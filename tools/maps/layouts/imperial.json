@@ -2571,9 +2571,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 9,
-                "scale": 1.35,
+                "pierced": true,
                 "height": 2.6,
                 "seed": 1
               }
@@ -2592,9 +2592,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 6,
-                "scale": 1.2,
+                "pierced": true,
                 "height": 2.0,
                 "seed": 2
               }
@@ -2613,9 +2613,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 12,
-                "scale": 1.5,
+                "pierced": true,
                 "height": 3.0,
                 "seed": 3
               }
@@ -2634,9 +2634,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 9,
-                "scale": 1.35,
+                "pierced": true,
                 "height": 2.6,
                 "seed": 4
               }
@@ -2655,9 +2655,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 12,
-                "scale": 1.5,
+                "pierced": true,
                 "height": 3.4,
                 "seed": 5
               }
@@ -2676,9 +2676,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 6,
-                "scale": 1.2,
+                "pierced": true,
                 "height": 2.0,
                 "seed": 6
               }
@@ -2697,9 +2697,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 6,
-                "scale": 1.2,
+                "pierced": true,
                 "height": 2.0,
                 "seed": 7
               }
@@ -2718,9 +2718,9 @@
             {
               "look": {
                 "kind": "rockery",
+                "occludes": true,
                 "cover": true,
-                "count": 6,
-                "scale": 1.2,
+                "pierced": true,
                 "height": 2.0,
                 "seed": 8
               }
@@ -2740,7 +2740,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 0,
                 "scale": 1.0
@@ -2760,7 +2762,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 1,
                 "scale": 1.15
@@ -2780,7 +2784,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 2,
                 "scale": 0.9
@@ -2800,7 +2806,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 3,
                 "scale": 1.1
@@ -2820,7 +2828,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 4,
                 "scale": 1.0
@@ -2840,7 +2850,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 5,
                 "scale": 0.95
@@ -2860,7 +2872,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 6,
                 "scale": 1.2
@@ -2880,7 +2894,9 @@
             {
               "look": {
                 "kind": "tree",
+                "occludes": true,
                 "species": "cypress",
+                "layered": true,
                 "cover": true,
                 "variant": 7,
                 "scale": 1.05
@@ -2901,8 +2917,10 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431",
+                "braided": true
               }
             }
           ],
@@ -2919,8 +2937,9 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431"
               }
             }
           ],
@@ -2937,8 +2956,9 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431"
               }
             }
           ],
@@ -2955,8 +2975,10 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431",
+                "braided": true
               }
             }
           ],
@@ -2973,8 +2995,9 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431"
               }
             }
           ],
@@ -2991,8 +3014,10 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431",
+                "braided": true
               }
             }
           ],
@@ -3009,8 +3034,10 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431",
+                "braided": true
               }
             }
           ],
@@ -3027,8 +3054,9 @@
             {
               "look": {
                 "kind": "post",
+                "occludes": true,
                 "height": 2.7,
-                "wood": "6a5a48"
+                "wood": "744431"
               }
             }
           ],
@@ -3046,7 +3074,12 @@
             {
               "look": {
                 "kind": "lantern_post",
-                "light": 120
+                "occludes": true,
+                "light": 120,
+                "finial": "c59543",
+                "lamp": "ffcb64",
+                "tassel": "bf3b2b",
+                "glow": "ff9a4f"
               }
             }
           ],
@@ -3063,7 +3096,12 @@
             {
               "look": {
                 "kind": "lantern_post",
-                "light": 120
+                "occludes": true,
+                "light": 120,
+                "finial": "c59543",
+                "lamp": "ffcb64",
+                "tassel": "bf3b2b",
+                "glow": "ff9a4f"
               }
             }
           ],
@@ -3081,7 +3119,8 @@
             {
               "look": {
                 "kind": "incense_burner",
-                "bronze": "5c6650"
+                "cast": "patina",
+                "bronze": "476553"
               }
             }
           ],

@@ -75,6 +75,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 							dark_hooks += 0 if (hung["node"] as Node3D).visible else 1
 					_check(lit == 6 and dark_hooks > 0, "the lit lanterns of a wall cut away (%s view) leave their pools on the ground, where the watch sees further: %d lit, %d without their hooks" % ["left" if left else "right", lit, dark_hooks])
 			&"imperial.yuhua_garden":
+				_check_garden(_view_of(map))
 				_check(kinds.count("rockery") == 8 and kinds.count("tree") == 8 and kinds.count("lantern_post") == 2 and "wisteria_trellis" in kinds and kinds.count("post") == 8 and kinds.count("camellia_bed") == 2 and "incense_burner" in kinds, "the 御花园: the Taihu rocks, the old cypresses, the trellis on its posts, the peony terraces, the burner, two lanterns: %s" % [kinds])
 				_check(_view_of(map).layout.get("buildings", []).size() == 1, "the small hall stands beyond the garden's north wall")
 			&"imperial.yangxin_hall":
@@ -89,6 +90,49 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_garden(view: WorldVoxelView) -> void:
+	const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+	var crowns := view.geometry.find_children("CypressCrown","MeshInstance3D",true,false)
+	var revealed := 0
+	for mesh: MeshInstance3D in crowns:
+		if view.occlusion.surfaces.any(func(entry: Dictionary) -> bool: return entry["node"]==mesh):
+			revealed += 1
+	_check(revealed==8, "all eight cypresses give way over a walker: %d" % revealed)
+	var cover := 0
+	for look: Dictionary in _looks(view.map):
+		if look.get("cover",false) and look.get("occludes",false):
+			cover += 1
+	_check(cover==16, "the eight trees and eight rocks hide one from the watch but open to the camera")
+	var actors: Dictionary = view.layout["actors"]
+	var maid := Person.new()
+	maid.configure(PersonLooks.resolve(actors,"native.npc.palace_maid"))
+	view.add_child(maid)
+	var twig := maid.find_child("FallenTwig",true,false) as Node3D
+	for i: int in 58:
+		maid._process(1.0/60.0)
+	_check(twig!=null and twig.visible and twig.position.y < 0.16 and maid.torso.rotation.x>0.85,
+		"when she bends down the twig is still on the ground")
+	for i: int in 54:
+		maid._process(1.0/60.0)
+	_check(twig!=null and twig.visible and twig.position.y>0.5, "the hand carries the twig across to the basket")
+	for i: int in 53:
+		maid._process(1.0/60.0)
+	_check(twig!=null and not twig.visible and is_zero_approx(maid.torso.rotation.x), "she puts it away and straightens")
+	maid.free()
+	var patrol := Person.new()
+	patrol.configure(PersonLooks.resolve(actors,"native.npc.night_guard_garden"))
+	view.add_child(patrol)
+	patrol.walking = true
+	patrol._process(0.1)
+	var lamp := patrol.find_child("HandLamp",true,false) as Node3D
+	_check(lamp!=null and lamp.visible and lamp.find_children("*","OmniLight3D",true,false).size()==1,
+		"the watchman's light goes with his hand")
+	patrol.fighting = true
+	patrol._process(0.1)
+	_check(lamp!=null and not lamp.visible, "the lamp is put away in a fight")
+	patrol.free()
 
 
 func _check_bridge_court(view: WorldVoxelView) -> void:

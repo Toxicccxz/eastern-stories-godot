@@ -2,631 +2,232 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 26,
+  "camera_size": 15.65,
   "note": "御花园、西北角门 (native:imperial/garden, cold_gate; 第九章 B): Taihu rocks piled on each other with grass in their holes, old cypresses with bark split in strips, a pebble path with half its pattern gone, a small hall north with its lacquer flaking; the narrow north-west gate, its lock rusted, its hinges oiled, one trodden line through the weeds beyond. At night the wind in the cypresses; dark behind every rock.",
-  "palette": {
-    "wood": [
-      "7a2a22",
-      "8a3428",
-      "6a2420"
-    ],
-    "wall": "a8362a"
-  },
+  "palette": {"wood": ["7a2a22", "8a3428", "6a2420"], "wall": "a8362a"},
   "wall_height": 4.4,
   "wall_looks": [
     {
-      "rect": [
-        -2000,
-        -2000,
-        2000,
-        2000
-      ],
+      "rect": [-2000, -2000, 2000, 2000],
       "style": "palace",
-      "colors": [
-        "a8362a",
-        "b03c2e",
-        "9c3226",
-        "ac3a2c"
-      ],
-      "coping": "b0862c:gloss",
-      "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot"
+      "colors": ["90352b", "99342a", "873126", "952e29"],
+      "coping": "aa732a:gloss",
+      "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot, plaster gone in patches",
+      "glazed": true,
+      "foot": "65595a",
+      "brick": "81675b",
+      "alkali": "be9674"
     }
   ],
   "door_looks": {},
   "ground": {
     "floor_yard": {
       "style": "slabs",
-      "lengths": [
-        2,
-        3
-      ],
-      "depths": [
-        2,
-        2
-      ],
-      "cracks": 0.1,
-      "broken": 0.04,
+      "lengths": [2, 3, 4],
+      "depths": [2, 2],
+      "cracks": 0.09,
+      "broken": 0.06,
       "sunk": 0.03,
       "tufts": 0.03,
-      "stones": [
-        "8e8c86",
-        "96948c",
-        "86847e",
-        "9c9a92"
-      ],
-      "worn": [
-        "a6a49c",
-        "aeaca4"
-      ],
-      "bed": "6a6862",
-      "joint": 0.04,
+      "stones": ["6e7573", "717375", "838276", "77787a", "6d716f", "626769"],
+      "worn": ["918c82", "868482"],
+      "bed": "4c4d48",
+      "joint": 0.016,
       "mud": "7a7870",
       "crack": "5a5852",
-      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through"
+      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through",
+      "hewn": true,
+      "moss": "768340",
+      "moss_chance": 0.34
     },
-    "boundary": {
-      "style": "scree",
-      "colors": [
-        "8a8478",
-        "948e82",
-        "807a6e"
-      ],
-      "gravel": 0.3,
-      "stones": 0.02,
-      "pebbles": [
-        "a8a294",
-        "9a9486"
-      ]
-    },
+    "boundary": {"style": "scree", "colors": ["8a8478", "948e82", "807a6e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["a8a294", "9a9486"]},
     "street": {
       "style": "mosaic",
       "panel": 4,
-      "stones": [
-        "a09a8a",
-        "aaa494",
-        "969080",
-        "b4ae9c"
-      ],
-      "accents": [
-        "e4dccc",
-        "9c4a38",
-        "4a4640",
-        "6a7a52"
-      ],
-      "bed": "6e6a5c",
-      "missing": 0.22,
-      "note": "native:imperial/garden: 石子拼成的花纹缺了好些 — pebble mosaic panels, a good part of the pattern gone"
+      "stones": ["a89374", "a5957c", "ad9979", "96876c", "998c7a"],
+      "accents": ["e1cda8", "924d37", "54504c", "486052"],
+      "bed": "59524f",
+      "missing": 0.185,
+      "note": "native:imperial/garden: 石子拼成的花纹缺了好些 — pebble mosaic panels, a good part of the pattern gone",
+      "emblems": [["222222222222", "20...33...02", "2.33.00.33.2", "2.30011003.2", "2..010010..2", "230101101032", "230101101032", "2..010010..2", "2.30011003.2", "2.33.00.33.2", "20...33...02", "222222222222"], ["222222222222", "203..00..302", "23..0110..32", "2..010010..2", "2.01.33.10.2", "201032230102", "201032230102", "2.01.33.10.2", "2..010010..2", "23..0110..32", "203..00..302", "222222222222"]]
     },
-    "grass": {
-      "colors": [
-        "5e7248",
-        "68804e",
-        "566a44",
-        "728854"
-      ],
-      "note": "the planted beds round the rocks and the cypresses"
+    "grass": {"colors": ["546744", "67763e", "4c6239", "5c6d44"], "note": "the planted beds round the rocks and the cypresses"},
+    "path": {
+      "style": "slabs",
+      "lengths": [1, 2, 3],
+      "depths": [1, 2],
+      "stones": ["857460", "706a59", "7c745f", "746853"],
+      "bed": "5e613f",
+      "moss": "787733",
+      "moss_chance": 0.8,
+      "hewn": true,
+      "tufts": 0.13,
+      "broken": 0.24,
+      "joint": 0.028
     }
   },
   "flora": {
-    "grass_density": 0.5,
-    "density": {
-      "floor_yard": 0.03,
-      "grass": 0.9,
-      "town_ground": 0.4,
-      "boundary": 0.4
+    "grass_density": 0.77,
+    "density": {"floor_yard": 0.03, "grass": 0.9, "town_ground": 0.4, "boundary": 0.4},
+    "grass_colors": ["596d35", "607c41", "7b9944", "96a948", "a4af55"],
+    "flower_threshold": 0.48,
+    "tree_kinds": ["cypress"],
+    "wind": 0.44,
+    "butterflies": 5,
+    "flower_colors": ["d4c9ed", "f4d4bc", "edb256", "dfc0ec", "e79da6"],
+    "petal_drifts": {
+      "colors": ["b998cb", "ad78ae", "d9b1e0", "95619b", "dab8e7"],
+      "runs": [[173, 173, 165, -97, 30, 50], [269, 179, 277, -115, 42, 66], [212, 134, 306, 94, 19, 18], [173, -122, 198, -86, 21, 12], [327, -105, 329, -35, 44, 17], [211, 227, 276, 245, 32, 9], [245, -235, 267, -168, 42, 9]]
     },
-    "grass_colors": [
-      "7a8a4a",
-      "8a9a54",
-      "6e7e42",
-      "96a25c"
-    ],
-    "flower_threshold": 1.0,
-    "tree_kinds": [
-      "cypress"
-    ],
-    "wind": 0.5,
-    "butterflies": 0
+    "prevailing": [0.78, 0.22]
   },
   "life": {},
   "props": [
     {
       "kind": "red_door",
-      "at": [
-        224,
-        -382
-      ],
-      "size": [
-        72,
-        16
-      ],
+      "at": [224, -382],
+      "size": [72, 16],
       "elevation": 0.45,
-      "leaf": "7e3a30",
-      "trim": "9a8468",
-      "note": "native:imperial/garden: 殿门上的漆掉得斑斑驳驳 — the small hall's door, shut, its lacquer flaked"
+      "leaf": "892d21",
+      "trim": "af8654",
+      "note": "native:imperial/garden: 殿门上的漆掉得斑斑驳驳 — the small hall's door, shut, its lacquer flaked",
+      "flakes": ["6c3422", "b06536", "75341f", "bb8b61"]
     },
-    {
-      "kind": "wisteria_trellis",
-      "at": [
-        224,
-        32
-      ],
-      "size": [
-        128,
-        304
-      ],
-      "occludes": true,
-      "note": "native:imperial/garden: 藤萝架下一条石子路 — the trellis over the path (its posts are the layout's)"
-    },
-    {
-      "kind": "stains",
-      "at": [
-        224,
-        -8
-      ],
-      "size": [
-        900,
-        600
-      ],
-      "count": 18,
-      "colors": [
-        "5a6a4a",
-        "6a7a52"
-      ],
-      "note": "moss on the paving"
-    },
-    {
-      "kind": "trail",
-      "points": [
-        [
-          -726,
-          -224
-        ],
-        [
-          -616,
-          -230
-        ],
-        [
-          -486,
-          -218
-        ],
-        [
-          -352,
-          -224
-        ]
-      ],
-      "color": "8a8a62",
-      "note": "native:imperial/cold_gate: 门外的路上长满了草——只有一行被人踩倒的"
-    },
+    {"kind": "wisteria_trellis", "at": [224, 32], "size": [128, 304], "occludes": true, "note": "native:imperial/garden: 藤萝架下一条石子路 — the trellis over the path (its posts are the layout's)", "braided": true},
     {
       "kind": "gateway",
       "posts": "8e2a22",
-      "timber": "4a6258",
-      "roof": "b0862c",
-      "height": 3.9,
+      "timber": "214849",
+      "roof": "ac6b1f",
+      "height": 3.32,
       "lanterns": false,
-      "at": [
-        224,
-        352
-      ],
-      "size": [
-        176,
-        32
-      ],
+      "at": [224, 364],
+      "size": [149, 32],
       "lotus": true,
-      "note": "the 垂花门 seen from the garden"
+      "note": "the 垂花门 seen from the garden",
+      "pendants": true,
+      "bud": "edb85f",
+      "carving": "943228",
+      "frieze": "348780",
+      "occludes": true
     },
     {
       "kind": "closed_door",
-      "at": [
-        -733,
-        -224
-      ],
-      "size": [
-        80,
-        16
-      ],
+      "at": [-733, -224],
+      "size": [80, 16],
       "rotation": 90,
       "ajar": true,
-      "color": "5a4636",
-      "trim": "6a7a5a",
-      "note": "native:imperial/cold_gate: 一道窄窄的角门，门上的铜锁锈死了，可是门轴是新上过油的"
+      "color": "733526",
+      "trim": "854635",
+      "note": "native:imperial/cold_gate: 一道窄窄的角门，门上的铜锁锈死了，可是门轴是新上过油的",
+      "oiled": "875425",
+      "ajar_angle": 0.38
     },
-    {
-      "kind": "ferns",
-      "at": [
-        -666,
-        -312
-      ],
-      "size": [
-        40,
-        32
-      ],
-      "note": "the forgotten corner of the garden, grown over"
-    },
-    {
-      "kind": "mossy_rock",
-      "at": [
-        -436,
-        -282
-      ],
-      "size": [
-        40,
-        32
-      ]
-    },
-    {
-      "kind": "ferns",
-      "at": [
-        -696,
-        -142
-      ],
-      "size": [
-        40,
-        32
-      ]
-    },
-    {
-      "kind": "mossy_rock",
-      "at": [
-        -406,
-        -112
-      ],
-      "size": [
-        40,
-        32
-      ]
-    }
+    {"kind": "ferns", "at": [-666, -312], "size": [40, 32], "note": "the forgotten corner of the garden, grown over"},
+    {"kind": "mossy_rock", "at": [-436, -282], "size": [40, 32]},
+    {"kind": "ferns", "at": [-696, -142], "size": [40, 32]},
+    {"kind": "mossy_rock", "at": [-406, -112], "size": [40, 32]}
   ],
   "actors": {
-    "default": {
-      "coat": "6a5a48"
-    },
-    "native.npc.feng_ce": {
-      "coat": "e0dcd4",
-      "note": "素白的武官袍服"
-    }
+    "default": {"coat": "6a5a48"},
+    "native.npc.feng_ce": {"coat": "e0dcd4", "note": "素白的武官袍服"},
+    "native.npc.palace_maid": {"prop": "flower_basket", "basket_twigs": ["7a4322", "b37942", "97653c", "bba04b"]},
+    "native.npc.night_guard_garden": {"lantern_color": "ffba67", "lantern_glow": "ff9848", "sentry": "c89e4c"}
   },
-  "surfaces": {
-    "imperial.garden": "floor_yard",
-    "imperial.cold_gate": "floor_yard"
-  },
+  "surfaces": {"imperial.garden": "floor_yard", "imperial.cold_gate": "floor_yard"},
   "reshape": [
-    {
-      "rect": [
-        -144,
-        -176,
-        32,
-        -32
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass",
-      "note": "planted beds under the rocks and the cypresses (the picture only: the 2D floor is one yard)"
-    },
-    {
-      "rect": [
-        16,
-        -32,
-        144,
-        96
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -224,
-        80,
-        -32,
-        240
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        352,
-        -208,
-        528,
-        -64
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        496,
-        16,
-        688,
-        176
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        304,
-        176,
-        448,
-        304
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        560,
-        -288,
-        688,
-        -160
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -48,
-        208,
-        80,
-        320
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -272,
-        -96,
-        -176,
-        0
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        0,
-        -208,
-        96,
-        -112
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        272,
-        -80,
-        368,
-        16
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        432,
-        -64,
-        528,
-        32
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        592,
-        176,
-        688,
-        272
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -208,
-        224,
-        -112,
-        320
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        384,
-        -336,
-        480,
-        -240
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -80,
-        -352,
-        16,
-        -288
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -256,
-        -352,
-        -96,
-        -272
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        528,
-        -128,
-        688,
-        -48
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass"
-    },
-    {
-      "rect": [
-        -736,
-        -352,
-        -352,
-        -80
-      ],
-      "from": [
-        "floor_yard",
-        "blocked"
-      ],
-      "to": "grass",
-      "note": "the north-west corner, grown over"
-    },
-    {
-      "rect": [
-        -736,
-        -256,
-        -352,
-        -192
-      ],
-      "from": [
-        "grass"
-      ],
-      "to": "path"
-    }
+    {"rect": [-144, -176, 32, -32], "from": ["floor_yard", "blocked"], "to": "grass", "note": "planted beds under the rocks and the cypresses (the picture only: the 2D floor is one yard)"},
+    {"rect": [16, -32, 144, 96], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-224, 80, -32, 240], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [352, -208, 528, -64], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [496, 16, 688, 176], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [304, 176, 448, 304], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [560, -288, 688, -160], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-48, 208, 80, 320], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-272, -96, -176, 0], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [0, -208, 96, -112], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [272, -80, 368, 16], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [432, -64, 528, 32], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [592, 176, 688, 272], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-208, 224, -112, 320], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [384, -336, 480, -240], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-80, -352, 16, -288], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-256, -352, -96, -272], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [528, -128, 688, -48], "from": ["floor_yard", "blocked"], "to": "grass"},
+    {"rect": [-736, -352, -352, -80], "from": ["floor_yard", "blocked"], "to": "grass", "note": "the north-west corner, grown over"},
+    {"rect": [-736, -256, -352, -192], "from": ["grass"], "to": "path"}
   ],
   "buildings": [
     {
-      "rect": [
-        64,
-        -576,
-        384,
-        -352
-      ],
+      "rect": [64, -576, 384, -352],
       "note": "native:imperial/garden: 北面一座小殿，殿门上的漆掉得斑斑驳驳 — the small hall beyond the garden's north wall line, shut",
       "yard": "9a988e",
-      "platform": {
-        "tiers": 1,
-        "tier": 0.45,
-        "setback": 0.8,
-        "apron": 0.8,
-        "stairs": 3.0,
-        "stone": [
-          "d2cec2",
-          "e2ded2",
-          "b8b4a6"
-        ],
-        "rail": [
-          "dcd8cc",
-          "eae6da"
-        ],
-        "ramp": "c6c2b4",
-        "moss": "7c8a5c"
-      },
+      "platform": {"tiers": 1, "tier": 0.45, "setback": 0.8, "apron": 0.8, "stairs": 3, "stone": ["d2cec2", "e2ded2", "b8b4a6"], "rail": ["dcd8cc", "eae6da"], "ramp": "c6c2b4", "moss": "7c8a5c"},
       "construction": "plaster",
-      "wall": "9c3226",
-      "timber": "4a6258",
+      "wall": "a0392b",
+      "timber": "365a58",
       "columns": "8e2a22",
-      "posts": "8e2a22",
-      "plinth": [
-        "d2cec2",
-        "c6c2b4",
-        "dcd8cc"
-      ],
+      "posts": "872621",
+      "plinth": ["d2cec2", "c6c2b4", "dcd8cc"],
       "foundation": 0.3,
-      "roof": "b88a2c:gloss",
-      "roof_form": "hip",
-      "height": 3.6,
-      "rise": 1.8,
-      "overhang": 1.5,
-      "eave_lift": 0.4,
-      "worn": 0.16,
-      "worn_colors": [
-        "a88a3a",
-        "8e8448",
-        "98884a"
-      ],
-      "ridge_ends": "a8842c",
-      "ridge_beasts": {
-        "count": 3,
-        "color": "a8842c"
-      },
+      "roof": "246c66:gloss",
+      "roof_form": "juanpeng",
+      "height": 3.75,
+      "rise": 1.68,
+      "overhang": 1.18,
+      "eave_lift": 0.21,
+      "worn": 0.2,
+      "worn_colors": ["ecc66c", "558472", "59705a", "b39759"],
       "eave_tiles": true,
       "bay": 3,
       "lattice": "diamond",
       "porch": "none",
       "goods": "none",
-      "peel": [
-        "9a8a78",
-        "8b7c6c",
-        "a39483"
-      ],
+      "peel": ["9a8a78", "8b7c6c", "a39483"],
       "stains": 0.3,
       "cracks": 0.15,
-      "damp": {
-        "height": 0.4,
-        "share": 0.5
-      },
-      "roof_weeds": 0.08
+      "damp": {"height": 0.4, "share": 0.5},
+      "roof_weeds": 0.08,
+      "stepped_tiles": true,
+      "roof_tiles": "glazed_pan",
+      "tile_border": "bd812d",
+      "frieze": {"pattern": "clouds"},
+      "gable": "75342b",
+      "bell": "daa555"
     }
-  ]
+  ],
+  "detailed_people": true,
+  "player_reveal": 2.04,
+  "npc_reveal": 1.62,
+  "light": {
+    "ambient": {"dawn": "9da7cd", "day": "a7bdd4", "dusk": "828ac6", "night": "768be1", "midnight": "5165ad"},
+    "ambient_energy": {"dawn": 0.74, "day": 0.72, "dusk": 0.74, "night": 0.71, "midnight": 0.56},
+    "sun": {"dawn": "ffc285", "day": "ffdfae", "dusk": "ff975f", "night": "9ac7ff", "midnight": "99adfb"},
+    "sun_energy": {"dawn": 1.26, "day": 1.36, "dusk": 1.3, "night": 0.64, "midnight": 0.45},
+    "sun_angle": {"dawn": [-19, -76], "day": [-46, -52], "dusk": [-17, 57], "night": [-54, -62], "midnight": [-40, -27]},
+    "sky": {"dawn": "a18082", "day": "557676", "dusk": "944d4b"},
+    "lamp_glow": 1.15,
+    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+  },
+  "outside": "mist",
+  "sunbreaks": {"rect": [-768, -580, 768, 420], "axis": [-0.87, 0.47], "shade": "334565", "amount": 0.74, "flecks": 0.56, "stone_wear": 0.32},
+  "canopy_light": {
+    "height": 8,
+    "mist": "ffcf86",
+    "haze": 0.185,
+    "openings": [[-587, -211, 55, 0.74], [-146, 136, 84, 0.91], [154, -33, 56, 1.35], [275, 170, 66, 0.85], [123, -268, 78, 0.83], [498, 145, 75, 1.12], [332, -137, 68, 1.25], [-165, -230, 95, 0.62]]
+  },
+  "ambience": {
+    "dust": [{"rect": [-249, -282, 618, 302], "count": 61, "color": "ffe4a0", "height": [0.24, 3], "wind": [0.48, 0.13], "size": [0.032, 0.042, 0.035], "day": true}],
+    "fall": [
+      {"rect": [150, -117, 292, 181], "count": 21, "height": 2.7, "colors": ["deb2f6", "a580ce", "ffdde1"], "wind": [0.29, 0.19]},
+      {"rect": [-218, -330, 464, 264], "count": 19, "height": 4.45, "colors": ["da9536", "c8b162", "94673d"], "wind": [0.54, 0.14]}
+    ],
+    "fireflies": [
+      {"rect": [-235, -176, 81, 279], "count": 19, "height": 1.18, "color": "cbf781"},
+      {"rect": [290, -166, 644, 305], "count": 16, "height": 1.22, "color": "e2f7a8"},
+      {"rect": [-650, -300, -392, -133], "count": 12, "height": 1.11, "color": "b7da75"}
+    ],
+    "orioles": [{"at": [105, 164], "cover": [-54, 192], "size": 0.92}, {"at": [453, 109], "cover": [542, 112], "size": 0.98}]
+  }
 }

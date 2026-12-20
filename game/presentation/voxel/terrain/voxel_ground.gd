@@ -92,6 +92,9 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 	var stones: Array = style.get("stones",["8e8c82","9a978c","84827a","a4a196"])
 	var accents: Array = style.get("accents",["ece6d6","b8452f","3e3c38","5e7a4a"])
 	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(0.51,0.12,0.51),String(style.get("bed","6a6658")))
+	if not style.get("emblems",[]).is_empty():
+		_tesserae(p,local,panel,size,stones,accents,style)
+		return
 	if style.get("inlay",false):
 		_inlay(p,local,panel,size,stones,accents,style)
 		return
@@ -134,6 +137,34 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 				continue
 			var at: Vector3 = p+Vector3((sx-0.5)*0.25+rng.randf_range(-0.02,0.02),-0.01+rng.randf_range(-0.01,0.008),(sy-0.5)*0.25+rng.randf_range(-0.02,0.02))
 			shapes.box(parent,at,Vector3(0.21,0.07,0.21),tint)
+
+## Small square tesserae laid from a repeating chart. The joint between
+## panels and the chipped-out runs expose the same bed as the loose pebbles.
+## Keep the top below the ground projections, including a sentry's sight line.
+func _tesserae(p: Vector3, local: Vector2i, panel: Vector2i, size: int, stones: Array, accents: Array, style: Dictionary) -> void:
+	var charts: Array = style["emblems"]
+	var chart: Array = charts[posmod(panel.x+panel.y,charts.size())]
+	if chart.size()<size or chart.size()%size!=0:
+		return
+	var n := chart.size()/size
+	var unit := 0.5/n
+	for j: int in n:
+		for i: int in n:
+			var x := local.x*n+i
+			var y := local.y*n+j
+			var at := p + Vector3((i+0.5)*unit-0.25,0,(j+0.5)*unit-0.25)
+			var seed := Shapes.place_seed(roundi(at.x*32),roundi(at.z*32),842)
+			var patch := noise.get_noise_2d(at.x*84.0,at.z*84.0)
+			if seed%1000 < float(style.get("missing",0.1))*1000.0*clampf(1.0+patch*2.9,0.05,3.5):
+				continue
+			var row := String(chart[y])
+			var slot := row.unicode_at(x)-48 if x<row.length() else -1
+			var tile := Color(String(accents[slot] if slot>=0 and slot<accents.size() else stones[(seed/1000)%stones.size()]))
+			tile = tile.lerp(Color(String(style.get("bed","6a6658"))),0.035*((seed/71)%5))
+			at.y = -0.016+0.002*((seed/43)%5)
+			var side := unit*(0.95 if seed%11>1 else 0.84)
+			shapes.box(parent,at,Vector3(side,0.056,unit*0.94),tile.to_html(false))
+
 
 ## A single rounded cap, eight triangles with their outer edges buried in the
 ## mortar. No flat face to flicker against a neighbouring stone. The pebble

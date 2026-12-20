@@ -51,6 +51,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(leaf,Vector3(0,y,0.14),Vector3(w*0.94,0.13,0.06),String(data.get("trim","634b35")))
 			for x: float in [-0.12,0.12]:
 				s.box(leaf,Vector3(x,1.2,0.17),Vector3(0.10,0.17,0.08),"ac9767")
+			if data.has("oiled"):
+				_oiled_gate(leaf,w,String(data["oiled"]))
 		"great_shield":
 			# 铁盾会's great shields (native:fanfang/bazaar_north): taller than a man, oblong, bent
 			# into half a drum; leather over wood, an iron rim and rings of rivets, a spread eagle
@@ -275,6 +277,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for y: float in [0.38,1.52,2.1]:
 				s.box(root,Vector3(0,y,0.13),Vector3(wide-0.2,0.09,0.10),String(data.get("trim","c09563")))
 			s.box(root,Vector3(0,1.0,0.15),Vector3(0.035,2.0,0.04),"65432e")
+			if data.has("flakes"):
+				_weathered_lacquer(wide,data["flakes"])
 			for x: float in [-wide/2-0.03,wide/2+0.03]:
 				s.box(root,Vector3(x,1.3,0.13),Vector3(0.035,2.58,0.025),"e0eadb")
 			s.box(root,Vector3(0,2.62,0.13),Vector3(wide+0.1,0.035,0.025),"e0eadb")
@@ -1422,4 +1426,59 @@ func _set_lamp(node: Node3D, day: float, night: float, radius: float, flicker: f
 			child.set_meta("night_energy",night)
 			if flicker > 0.0:
 				child.set_meta("flicker",flicker)
+
+
+## A weathered lock, but a pivot still in use. All the ironwork moves
+## with the leaf. The lintel and the tile drip stay on the jamb.
+func _oiled_gate(leaf: Node3D, w: float, glaze: String) -> void:
+	for side: float in [-1.0,1.0]:
+		var x := (w*0.5+0.08)*side
+		s.box(root,Vector3(x,1.43,0),Vector3(0.23,2.86,0.4),"703326")
+		s.box(root,Vector3(x,0.21,0),Vector3(0.34,0.42,0.47),"686255")
+		s.box(root,Vector3(x,2.62,0.14),Vector3(0.42,0.23,0.54),"365951")
+	s.box(root,Vector3(0,2.888,0),Vector3(w+0.68,0.24,0.55),"7a3827")
+	var cols := ceili((w+0.95)/0.31)
+	for i: int in cols:
+		var x := (i-(cols-1)*0.5)*0.31
+		var lip := Vector3(x,3.02+0.06*maxi(0,2-mini(i,cols-1-i)),0.31)
+		s.box(root,lip,Vector3(0.31,0.13,1.16),"453a33")
+		s.box(root,lip+Vector3(0,0.115,-0.12),Vector3(0.31,0.14,0.86),glaze+":gloss")
+		s.box(root,lip+Vector3(0,0.245,-0.27),Vector3(0.133,0.15,0.69),"a97939:gloss")
+		s.box(root,lip+Vector3(0,0.039,0.48),Vector3(0.161,0.19,0.28),"936639:gloss")
+	for y: float in [0.44,2.18]:
+		var pivot := Vector3(-w*0.475,y,0.18)
+		s.box(leaf,pivot,Vector3(0.126,0.38,0.131),"211c1c:gloss")
+		s.box(leaf,pivot+Vector3(0.028,0,0.074),Vector3(0.041,0.24,0.016),"d0a360:gloss")
+		s.box(leaf,pivot+Vector3(0.29,0,0.014),Vector3(0.52,0.11,0.069),"453328")
+		for bolt: int in 3:
+			s.box(leaf,pivot+Vector3(0.142+bolt*0.168,0,0.059),Vector3.ONE*0.057,"9a6d37")
+	s.box(leaf,Vector3(0,1.19,0.22),Vector3(0.44,0.087,0.084),"786143")
+	s.box(leaf,Vector3(0.03,1.039,0.255),Vector3(0.32,0.206,0.14),"9e6934")
+	s.box(leaf,Vector3(0.081,1.003,0.332),Vector3(0.192,0.074,0.023),"497461")
+	s.box(leaf,Vector3(-0.034,1.066,0.338),Vector3(0.037,0.085,0.031),"3b2821")
+
+
+## Exposed wood follows the vertical grain in broken islands below
+## the lowest rail, thinning to pinholes around the brass bosses.
+func _weathered_lacquer(w: float, tints: Array) -> void:
+	if tints.is_empty():
+		return
+	var rng := Shapes.spot_rng(root.global_position,3801)
+	for side: float in [-1.0,1.0]:
+		for i: int in 13:
+			var x := side*rng.randf_range(0.046,w*0.5-0.21)
+			var bottom := rng.randf_range(0.029,0.31) if i<9 else rng.randf_range(0.4,1.78)
+			for j: int in rng.randi_range(2,6):
+				var chip := Vector3(x+rng.randf_range(-0.06,0.06),bottom+j*0.065,0.101+j*0.002)
+				s.box(root,chip,Vector3(rng.randf_range(0.047,0.13),0.086,0.012),tints[rng.randi()%tints.size()])
+		for row: int in 5:
+			for col: int in 3:
+				var boss := Vector3(side*(0.105+col*(w-0.8)*0.19),0.596+row*0.345,0.143)
+				s.box(root,boss,Vector3.ONE*0.094,"783e1d")
+				s.box(root,boss+Vector3.BACK*0.045,Vector3.ONE*0.068,"c48e43:gloss")
+		var centre := Vector3(side*0.219,1.149,0.163)
+		s.box(root,centre,Vector3(0.224,0.223,0.104),"694e35")
+		for i: int in 8:
+			var angle := i*PI*0.25
+			s.box(root,centre+Vector3(cos(angle)*0.095,sin(angle)*0.095-0.088,0.094),Vector3.ONE*0.074,"cea152:gloss")
 

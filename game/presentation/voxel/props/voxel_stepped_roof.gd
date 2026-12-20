@@ -137,6 +137,11 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			var p := Vector3(x,h+level+0.17,z)
 			var mark := Shapes.place_seed(i,j,seed)
 			var color := rim if straw or split or iron or felt else _tile(mark,p)
+			# 剪边: a continuous band of contrasting glaze wraps the eaves
+			# and climbs both gable ends, following each solid course.
+			var border := glazed_pans and data.has("tile_border") and mini(side,course)<=1
+			if border:
+				color = shapes.color(data["tile_border"]).lightened(0.023*(mark%5)).to_html(false)+glaze
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
 			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
@@ -224,7 +229,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				# beyond the lap. Keep chips in the runs of reflected sky.
 				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
 				var rib := Vector3(dx-0.012,0.11,dz*0.36) if flank else Vector3(dx*0.36,0.11,dz-0.012)
-				shapes.box(root,p+fall*0.032+Vector3.UP*0.046,rib,color if mark%9<2 else cover_tile)
+				var rib_tint := shapes.color(color).lightened(0.18).to_html(false)+glaze if border else cover_tile
+				shapes.box(root,p+fall*0.032+Vector3.UP*0.046,rib,color if mark%9<2 else rib_tint)
 				if material=="kingfisher_pan":
 					# Staggered fan of pale laps across the first courses.
 					# At each mouth the rolled lip projects beyond the eave.

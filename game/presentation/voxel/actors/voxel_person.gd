@@ -9,6 +9,7 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
+const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
 const HEIGHTS: Dictionary = {
@@ -238,6 +239,8 @@ var _shade_eyes := false
 var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
+var _twigs: TwigGathering
+var _hand_lamp: Node3D
 var _cutting: Node3D
 var _incense: Node3D
 var _kerchief: Node3D
@@ -351,10 +354,14 @@ func _ready() -> void:
 			var paper: String = _hex("lantern_color", "c8402a")
 			var cap: String = Color(paper).darkened(0.55).to_html(false)
 			var hang := Vector3(0, -0.62*reach, 0.08)
-			_held(arm, Vector3(0, -0.47*reach, 0.05), Vector3(0.03, 0.12*reach, 0.03), cap)
-			_held(arm, hang, Vector3(0.2, 0.24, 0.2), paper)
-			_held(arm, hang + Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
-			_held(arm, hang - Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
+			var glow := _hex("lantern_glow", "")
+			if not glow.is_empty() and stone.is_empty() and rot == 0.0:
+				_hang_lamp(arm, hang, paper, cap, glow)
+			else:
+				_held(arm, Vector3(0, -0.47*reach, 0.05), Vector3(0.03, 0.12*reach, 0.03), cap)
+				_held(arm, hang, Vector3(0.2, 0.24, 0.2), paper)
+				_held(arm, hang + Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
+				_held(arm, hang - Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
 		var leg := Node3D.new()
 		var hip: float = 0.57*_legs_k
 		leg.position = Vector3(side*0.17*maxf(_wide, 0.9), hip, 0)
@@ -395,6 +402,31 @@ func _ready() -> void:
 	# draws, a street of forty people a thousand.
 	_s.pool_plain_colours()
 	_s.flush()
+
+
+## A short paper shade with dark bamboo ribs. This pool follows the hand,
+## independent of the sight test and the ground markings of a watch.
+func _hang_lamp(arm: Node3D, hang: Vector3, paper: String, cap: String, glow: String) -> void:
+	_hand_lamp = Node3D.new()
+	_hand_lamp.name = "HandLamp"
+	arm.add_child(_hand_lamp)
+	_hand_lamp.position = hang + Vector3.UP * 0.126
+	_hand_lamp.set_meta("light_fixture", true)
+	_held(_hand_lamp, Vector3(0, 0.044, 0), Vector3(0.027, 0.105, 0.027), cap)
+	_held(_hand_lamp, Vector3(0, -0.126, 0), Vector3(0.235, 0.25, 0.235), paper + ":glow")
+	for y: float in [0.013, -0.265]:
+		_held(_hand_lamp, Vector3(0, y, 0), Vector3(0.249, 0.036, 0.249), cap)
+	for x: float in [-0.113, 0.113]:
+		for z: float in [-0.113, 0.113]:
+			_held(_hand_lamp, Vector3(x, -0.126, z), Vector3(0.027, 0.25, 0.027), cap)
+	_held(_hand_lamp, Vector3(0, -0.345, 0), Vector3(0.052, 0.134, 0.052), "ba3927")
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, -0.1, 0.07)
+	light.light_color = Color(glow)
+	light.omni_range = 2.0
+	light.light_energy = 1.65
+	light.shadow_enabled = false
+	_hand_lamp.add_child(light)
 
 
 ## Optional fine work in a dressed area. Keep the same body, pose, picking and effects
@@ -696,7 +728,13 @@ func _draw_prop(prop: String) -> void:
 			_basket.name = "FlowerBasket"
 			arms[1].add_child(_basket)
 			_basket.position = grip + Vector3(0.085, 0.015, 0.03)
-			_flower_basket(_basket)
+			var twigs: Array = look.get("basket_twigs", [])
+			_wicker_basket(_basket)
+			if not twigs.is_empty() and stone.is_empty() and rot == 0.0:
+				_twigs = TwigGathering.new(_s, _basket, grip, twigs)
+				frame.add_child(_twigs)
+				return
+			_fill_flowers(_basket)
 			_sprig = Node3D.new()
 			hand.add_child(_sprig)
 			_sprig.position = grip
@@ -908,13 +946,16 @@ func _gathered_herbs(hand: Node3D, grip: Vector3, herbs: Array) -> void:
 	_held(_cutting, Vector3(0, 0.176, 0.053), Vector3(0.102, 0.064, 0.09), "cf3930")
 
 
-func _flower_basket(basket: Node3D) -> void:
+func _wicker_basket(basket: Node3D) -> void:
 	for side: int in [-1, 1]:
 		_held(basket, Vector3(0, -0.098, side * 0.154), Vector3(0.04, 0.24, 0.039), "b16e33")
 	_held(basket, Vector3.ZERO, Vector3(0.044, 0.043, 0.34), "f2ba6b")
 	for i: int in 5:
 		_held(basket, Vector3(0, -0.38 + 0.044 * i, 0), Vector3(0.33 + i * 0.039, 0.049, 0.29 + i * 0.031),
 			"a46229" if i % 2 else "dea958")
+
+
+func _fill_flowers(basket: Node3D) -> void:
 	for i: int in 5:
 		var at := Vector3(cos(i * TAU / 5.0) * 0.167, -0.117 - 0.032 * (i % 2), sin(i * TAU / 5.0) * 0.137)
 		_held(basket, at + Vector3.DOWN * 0.058, Vector3(0.19, 0.071, 0.14), "5f823b")
@@ -1020,6 +1061,8 @@ func _process(delta: float) -> void:
 			_lap_sword.visible = resting and posed
 	# One that lies at rest (LIE) is laid down as one fallen is, while it is up and about.
 	var flat: float = maxf(limp, 1.0 if pose == LIE and not walking and at_ease else 0.0)
+	if _hand_lamp != null:
+		_hand_lamp.visible = flat == 0.0 and at_ease and not fighting and _guard == 0.0
 	var lying := Vector3(-PI/2.0*flat, 0.0, 0.0)
 	if not frame.rotation.is_equal_approx(lying):
 		frame.rotation = lying
@@ -1052,8 +1095,12 @@ func _process(delta: float) -> void:
 		var free := at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
 			and staged_amount == 0.0 and pose == "stand" and showing.is_empty() and gesture.is_empty()
 		_basket.visible = free
-		_sprig.visible = free
-		_welcome = move_toward(_welcome, 1.0 if free and not walking and not working else 0.0, delta * 2.6)
+		if _twigs != null:
+			if not free:
+				_twigs.interrupt(torso)
+		else:
+			_sprig.visible = free
+			_welcome = move_toward(_welcome, 1.0 if free and not walking and not working else 0.0, delta * 2.6)
 	if _incense != null:
 		_incense.visible = at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
 			and staged_amount == 0.0 and pose == "stand" and gesture.is_empty() and showing.is_empty()
@@ -1129,6 +1176,8 @@ func _process(delta: float) -> void:
 		for arm: Node3D in arms:
 			_turn(arm, Vector3(angle, 0, 0))
 		_turn(torso, _stoop())
+	elif _twigs != null and _basket.visible:
+		_twigs.gather(torso, arms, delta, stride, working and not walking)
 	elif _basket != null and _basket.visible:
 		# Keep the handle upright. Offer a bloom when a passer-by has our attention.
 		var offer := smoothstep(0.0, 1.0, _welcome)
@@ -1160,6 +1209,12 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+	if _hand_lamp != null and _hand_lamp.visible:
+		# Carry the lamp ahead of the scabbard through the entire stride.
+		_turn(arms[1], Vector3(-0.94 + stride * 0.18, 0.0, 0.19))
+		# Keep the suspension vertical with a small swing at each step.
+		var swing := sin(pace - 0.45) * 0.16 if walking else sin(clock * 3.5) * 0.035
+		_hand_lamp.basis = (torso.basis * arms[1].basis).inverse() * Basis(Vector3.RIGHT, swing)
 
 
 ## Pause to dab the brow between breaths. Keep the bundle upright while

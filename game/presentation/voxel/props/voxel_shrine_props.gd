@@ -760,6 +760,9 @@ func _post() -> void:
 		Stockyard.watch_lamp(s,root,Vector3.ZERO,data["watch_lamp"])
 	var wood: String = String(data.get("wood","6b4b33"))
 	var height: float = float(data.get("height",3.1))
+	if data.get("braided",false):
+		const Wisteria = preload("res://presentation/voxel/props/voxel_wisteria.gd")
+		Wisteria.twine(s,root,height)
 	if data.get("brace",false):
 		for side: int in [-1,1]:
 			s.tilted_box(root,Vector3(side*0.37,0.73,0),Vector3(0.13,1.58,0.19),wood,Vector3(0,0,side*0.39))

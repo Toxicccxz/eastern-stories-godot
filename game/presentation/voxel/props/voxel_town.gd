@@ -1146,7 +1146,9 @@ func _gateway(w: float, d: float) -> void:
 	s.box(root,Vector3(0,height+0.05,0),Vector3(w+0.5,0.18,0.42),timber)
 	var tint := Color(String(data.get("roof","7a7a72" if stone else "4a5560")))
 	var swept: bool = data.get("swept",false)
-	if swept:
+	if data.get("pendants",false):
+		_pendant_roof(w,height,timber,tint)
+	elif swept:
 		_swept_gateway(w,height,timber,tint)
 	else:
 		for row: int in 4:
@@ -1212,6 +1214,49 @@ func _gateway(w: float, d: float) -> void:
 		for x: float in [-w/2+0.2,w/2-0.2]:
 			s.box(root,Vector3(x,height-0.6,0),Vector3(0.44,0.16,0.44),String(data.get("carving","a8a89e")))
 			s.shard(root,Vector3(x+0.2,0.06,0.3),Vector3(0.5,0.1,0.4),"56713f",3)
+
+## The short suspended posts of a 垂花门 hang off two cantilevered
+## crossbeams. A pair of gilded lotus cups face out from each end.
+func _pendant_roof(w: float, h: float, timber: String, tint: Color) -> void:
+	const Roof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+	var paint := String(data.get("frieze","256767"))
+	var bud := String(data.get("bud","dfa749"))
+	var gilding := Color(bud).lightened(0.23).to_html(false)
+	var carving := String(data.get("carving","742a26"))
+	var width := w+1.83
+	var roof := Roof.new(s,root,null,{
+		"roof":tint.to_html(false)+":gloss","roof_tiles":"glazed_pan","roof_form":"xieshan",
+		"gable":carving,"timber":timber,"rise":0.85,"eave_lift":0.32,"eave_tiles":true,
+		"ridge_tips":true,"worn":0.17,"worn_colors":[bud,"866138","658169"],
+	})
+	roof.build(Vector2(width,3.12),h+0.44)
+	for sign_x: float in [-1.0,1.0]:
+		var foot := sign_x*(w*0.5-0.2)
+		s.box(root,Vector3(foot,h+0.07,0),Vector3(0.35,0.28,2.58),carving)
+		for i: int in 3:
+			s.box(root,Vector3(foot,0.49+i*0.12,0),Vector3(0.54-i*0.065,0.13,0.54-i*0.065),"afa799" if i!=1 else "796d62")
+		for side: float in [-1.0,1.0]:
+			var out := Vector3.BACK*side
+			var at := Vector3(foot,h,0.72*side)
+			for i: int in 3:
+				var block := at+Vector3(sign_x*i*0.121,0.055+i*0.128,side*i*0.14)
+				s.box(root,block,Vector3(0.47+i*0.23,0.151,0.34),paint if i!=1 else timber)
+				s.box(root,block+out*0.175,Vector3(0.15,0.104,0.085),gilding)
+			for i: int in 4:
+				var leaf := Vector3.RIGHT.rotated(Vector3.UP,PI*0.5*i)
+				s.box(root,at+leaf*0.152-Vector3.UP*0.79,Vector3(0.108,0.22,0.108),paint)
+				s.box(root,at+leaf*0.113-Vector3.UP*0.938,Vector3(0.097,0.14,0.097),bud)
+			s.box(root,at-Vector3.UP*1.087,Vector3(0.10,0.106,0.10),gilding)
+			for i: int in 6:
+				var corner := at - Vector3(sign_x*(0.23+i*0.14),0.71-i*0.06,0)
+				s.box(root,corner,Vector3(0.156,0.28,0.148),carving)
+				s.box(root,corner+out*0.083,Vector3(0.114,0.07,0.035),bud)
+	for side: float in [-1.0,1.0]:
+		var count := floori(w/0.48)
+		for i: int in count:
+			var x := (i-(count-1)/2.0)*0.43
+			s.box(root,Vector3(x,h-0.22,0.79*side),Vector3(0.12,0.12,0.065),gilding if i%2==0 else "9bb894")
+
 
 ## Capped wings over the adjoining wall step up to the gate's own hip
 ## and gable. Wind bells hang from the high corners, clear of the silk lamps.
