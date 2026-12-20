@@ -130,6 +130,34 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(not row.read() and other.read() and is_equal_approx(row.custom_minimum_size.y, LedgerRow.LINE) and other.custom_minimum_size.y > LedgerRow.LINE, "the next line read: this one closes, that one opens")
 	other.disabled = true
 	check(not other.read(), "a line that cannot be pressed does not open")
+	# A teacher's route, with the same available width as the Russian page at 720p.
+	var route := LedgerRow.new()
+	route.theme = GameTheme.shared()
+	route.title = "Кулак семьи Лю — ступенью выше"
+	route.figure = "до ур. 20"
+	route.note = "Основы рукопашного боя 16 · Кулак семьи Лю 16"
+	route.act = "Открыть лист"
+	route.aside = "Потенциал: около 89"
+	route.ledger = true
+	tree.root.add_child(route)
+	route.size.x = 215.0
+	route.wrap_caption()
+	route.grab_focus()
+	for i: int in 30:
+		route._process(0.02)
+	var figure_width := route.get_theme_default_font().get_string_size(route.figure, HORIZONTAL_ALIGNMENT_LEFT, -1, route.get_theme_default_font_size()).x
+	check(route._title_lines != null and route._title_lines.get_line_count() > 1 and route._last_width + figure_width <= route.size.x, "the long title wraps clear of the target level")
+	check(route.custom_minimum_size.y > LedgerRow.LINE + route._opened() and route.custom_minimum_size.y <= 187.0, "the open route fits above the teacher's reply")
+	route.aside = "Только упражнения, без Потенциала"
+	route.wrap_caption()
+	route._process(0.02)
+	check(route._aside_lines != null and route._aside_lines.get_line_count() == 2 and route.custom_minimum_size.y <= 187.0, "the practice cost gets two lines above the plate")
+	route.size.x = 480.0
+	# Give the aside at the foot a frame to move beside its plate again.
+	for i: int in 3:
+		await tree.process_frame
+	check(route._title_lines == null and route._aside_lines == null and is_equal_approx(route.custom_minimum_size.y, LedgerRow.LINE + route._opened()), "the wider road fits on a single line again")
+	route.queue_free()
 	row.ledger = false
 	check(not row.has_theme_stylebox_override("normal") and is_equal_approx(row.custom_minimum_size.y, row.plain_height) and beside.visible, "off paper again: the row it was")
 	check(row.focus_neighbor_right.is_empty() and beside.focus_neighbor_left.is_empty() and beside.focus_neighbor_right.is_empty() and row.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and the paper's ways between them are let go")
@@ -227,6 +255,37 @@ func _test_panel(tree: SceneTree) -> void:
 		await tree.process_frame
 	var area: ScrollContainer = panel.page_area() as ScrollContainer
 	check(area != null and area.scroll_vertical == 0, "the list from its top")
+	var first := asked.get_child(0) as Button
+	first.grab_focus()
+	for i: int in 3:
+		await tree.process_frame
+	area.scroll_vertical = 50
+	for i: int in 3:
+		await tree.process_frame
+	check(area.scroll_vertical == 50, "the reader can scroll down immediately after focusing the first topic")
+	# Resize after the initial focus tracking has stopped, as with 练 on a long 修炼帖.
+	var choice := asked.get_child(4) as Button
+	var full: Vector2 = panel.size
+	first.custom_minimum_size.y = full.y
+	choice.grab_focus()
+	for i: int in 65:
+		await tree.process_frame
+	check(area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "focused choice visible before resizing")
+	panel.size.y -= 120.0
+	for i: int in 65:
+		await tree.process_frame
+	check(choice.has_focus() and area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "shrinking keeps the focused choice on the page")
+	# The text above the choice takes fewer lines when the paper widens.
+	first.custom_minimum_size.y = 40.0
+	panel.size = full
+	for i: int in 65:
+		await tree.process_frame
+	check(choice.has_focus() and area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "the focused choice stays visible when the rows above shrink")
+	area.scroll_vertical = 0
+	for i: int in 5:
+		await tree.process_frame
+	check(area.scroll_vertical == 0, "after the resize the reader can scroll away from the focus")
+	choice.release_focus()
 	answer.text = "他接过信，看了很久，又折好还给你。".repeat(9)
 	answer.show()
 	# Written out letter by letter, as 打听's answer is: the label grows a line at a time.
