@@ -11,8 +11,8 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
-const SCENES: Array[String] = ["waterfog_mountain", "waterfog_pavilion", "waterfog_upstairs"]
-const MAPS: Array[StringName] = [&"waterfog.mountain", &"waterfog.pavilion", &"waterfog.upstairs"]
+const SCENES: Array[String] = ["waterfog_mountain", "waterfog_pavilion", "waterfog_upstairs", "waterfog_terrace"]
+const MAPS: Array[StringName] = [&"waterfog.mountain", &"waterfog.pavilion", &"waterfog.upstairs", &"waterfog.terrace"]
 ## The climb from the road to the platform, and the west path to 葬剑亭.
 const CLIMB: Array[StringName] = [&"waterfog.sroad1", &"waterfog.sroad2", &"waterfog.sroad3", &"waterfog.stair1", &"waterfog.stair2",
 	&"waterfog.stair3", &"waterfog.stair4", &"waterfog.clifftop", &"waterfog.stair5", &"waterfog.frontyard"]
@@ -227,6 +227,22 @@ func _walk(tree: SceneTree, session: WorldSessionController, mountain: WorldMapC
 		return
 	for zone: StringName in WEST.slice(1):
 		_check(await MapPlaces.drive_to_zone(tree, back, zone), "the west path into " + String(zone))
+	_check(await MapPlaces.take_passage(tree, back, &"waterfog.swordtomb.south"), "south from 葬剑亭 to the bare 虹台")
+	await MapPlaces.until_built(tree, session)
+	var terrace := session.active_map() as WorldMapController
+	if terrace == null or terrace.map_id() != &"waterfog.terrace":
+		return
+	await _check_map(tree, session, terrace, "虹台")
+	var bare := 0
+	var raised := 0
+	for entry: Dictionary in _view_of(terrace).geometry.staged_props:
+		var look: Dictionary = entry["look"]
+		if look.get("kind") == "flag_seat" and (entry["node"] as Node3D).visible:
+			if look.has("cloth"):
+				raised += 1
+			else:
+				bare += 1
+	_check(bare == 9 and raised == 0, "nine bare poles and no faction cloth before the assembly")
 
 
 ## What the hall shows inside: the three gateways and the board too wild to read, the black

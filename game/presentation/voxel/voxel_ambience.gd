@@ -401,7 +401,11 @@ func _rainbow(bow: Dictionary) -> void:
 		arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arch.position = centre
 		add_child(arch)
-		_sunbeams.append({"node":arch,"material":haze,"alpha":alpha})
+		_sunbeams.append({"node":arch,"material":haze,"alpha":alpha,"rainbow":true})
+	# A little spindrift curling up from the near lip of the gorge.
+	var spray := int(bow.get("spray",0))
+	if spray > 0:
+		mist(self,centre+Vector3(radius-1.37,0.96,0),1.74,"e3f5fa",spray)
 
 ## A bolt (zigzag of white-hot boxes, lit by itself) and the light it throws, both hidden but
 ## for a flash or two every `every` seconds; the light's energy is its own (VoxelLighting skips
@@ -847,7 +851,12 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	for beam: Dictionary in _sunbeams:
 		var node: GeometryInstance3D = beam["node"]
 		node.visible = daylight
-		(beam["material"] as StandardMaterial3D).albedo_color.a = float(beam["alpha"])*clampf(1.0-night*2.0,0.0,1.0)
+		var light := clampf(1.0-night*2.0,0.0,1.0)
+		if beam.get("rainbow",false):
+			# The sun catches the spray in gusts. The arch fades under heavy cloud.
+			var mist_light := 0.81+0.14*sin(clock*0.78)+0.09*sin(clock*1.37+wind_blow)
+			light *= mist_light*(1.0-smoothstep(0.1,0.9,rain))
+		(beam["material"] as StandardMaterial3D).albedo_color.a = float(beam["alpha"])*light
 	for puff: Dictionary in _near["_puffs"]:
 		_pose_puff(puff)
 	if lamp_shadows != _flags_still_shadow or _flags.size() != _flags_shadowed:

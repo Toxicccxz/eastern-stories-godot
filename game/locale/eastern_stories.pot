@@ -5086,6 +5086,14 @@ msgstr ""
 msgid "北 · 葬剑亭"
 msgstr ""
 
+#. common.npc.fighter.champion inquiry topic
+#. native.npc.wei_canglan name
+#. native.npc.wei_canglan_lake name
+#. native.npc.assembly_wei_canglan name
+#: scenes/world/waterfog/waterfog_terrace.tscn data/common/npcs.json data/imperial/npcs.json data/native/npcs.json
+msgid "卫沧澜"
+msgstr ""
+
 #. native.npc.wei_zhizhong inquiry topic
 #. native.npc.he_ping inquiry topic
 #: scenes/world/waterfog/waterfog_terrace.tscn data/imperial/npcs.json data/native/npcs.json data/cloud/voxel/outdoor.json
@@ -21713,14 +21721,6 @@ msgstr ""
 #. common.npc.fighter.champion inquiry.岚城.rules.say
 #: data/common/npcs.json
 msgid "樵夫撞进去过，先帝的人没有。老夫不信那些。"
-msgstr ""
-
-#. common.npc.fighter.champion inquiry topic
-#. native.npc.wei_canglan name
-#. native.npc.wei_canglan_lake name
-#. native.npc.assembly_wei_canglan name
-#: data/common/npcs.json data/imperial/npcs.json data/native/npcs.json
-msgid "卫沧澜"
 msgstr ""
 
 #. common.npc.fighter.champion inquiry.卫沧澜.rules.say
