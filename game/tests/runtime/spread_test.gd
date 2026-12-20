@@ -66,6 +66,7 @@ func _test_data() -> void:
 	_check(not skill.performs(PERFORM, state), "untaught: not theirs")
 	state.marks[MARK] = 1 # TEST-ONLY
 	_check(skill.performs(PERFORM, state), "taught: theirs")
+	_check(skill.perform_cooldowns.get(PERFORM, -1) == 0 and skill.perform_cooldowns.get(&"furl", -1) == 0, "both names share the cooldown exemption")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
 	_check(tip.contains("「挡」来的那一拍") and tip.contains("用 15 点内力") and tip.contains("重招照样克它"), "its button says when it can be played, that a 重 still beats it, and what it costs: %s" % tip)
 
@@ -110,6 +111,7 @@ func _test_only_the_earned_hand() -> void:
 	# What the enemy held as the blow came (read after it: its plan for the next beat is not yet drawn).
 	var theirs: StringName = f.scheduler._modifiers.read(ENEMY).move_tag
 	var spent: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(f.scheduler.player_tactics().cooldown_left(ACTION) == 0, "the earned beat already gates this move")
 	_check(spent.spent.has(KEY) and spent.remaining == 0, "one hand paid: spent %s left %d" % [spent.spent, spent.remaining])
 	_check(f.bindings[0].state.recovery.inner_force.current == 85, "15 force spent (%d)" % f.bindings[0].state.recovery.inner_force.current)
 	var special: SpecialReport = _special(f)
@@ -216,6 +218,7 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	registry.register_policy(AnyMode.new(PERFORM))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
+	f.scheduler.player_tactics().set_cooldown_rounds(2)
 	f.scheduler.configure_styles(func(_id: StringName) -> CombatStyle: return null)
 	_npc_beats = {}
 	var costs: Dictionary[StringName, int] = {

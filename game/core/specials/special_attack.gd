@@ -34,6 +34,15 @@ func attacked() -> bool:
 	return forward != null
 
 
+## An aborted strike or a guarding action must not spend an opening.
+func struck() -> bool:
+	return forward != null and forward.ordinary_attack_result != null and forward.ordinary_attack_result.has_base_result
+
+
+func riposted() -> bool:
+	return chain != null and chain.reverse_execution_reached and chain.reverse_ordinary_result != null and chain.reverse_ordinary_result.has_base_result
+
+
 ## The attack and its riposte ran to the end (an aborting fight's chain does not); a
 ## fight() that only guarded is complete.
 func is_complete() -> bool:

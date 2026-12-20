@@ -118,7 +118,13 @@ func _test_focused_roar() -> void:
 	var result: ExertResult = use.call()
 	_check(result.succeeded() and result.killers.is_empty() and busy.is_busy(), "no escalation")
 	_check(target.state.spirit.current == 250 and target.state.spirit.effective == 300 and bystander.state.spirit.current == 300, "one enemy loses sen, no wound or collateral damage")
-	_check(user.recovery.inner_force.current == 350 and user.vitality.current == 190, "same cost as roar")
+	_check(user.recovery.inner_force.current == 440 and user.vitality.current == 190 and busy.busy_value == 1, "束啸: 60 force, 10 kee and one beat")
+	busy.advance()
+	target.state.attributes.composure = 30
+	_check(use.call().succeeded() and target.state.spirit.current == 250 and user.recovery.inner_force.current == 410 and user.vitality.current == 180, "guarded: half force, same kee")
+	busy.advance()
+	user.recovery.inner_force.current = 59
+	_check(not use.call().succeeded() and user.recovery.inner_force.current == 59 and not busy.is_busy(), "must cover the full cost before trying")
 
 
 func _test_offered() -> void:

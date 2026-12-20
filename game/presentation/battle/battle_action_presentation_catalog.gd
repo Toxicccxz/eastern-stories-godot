@@ -58,7 +58,8 @@ func tooltip_for(action_id: StringName) -> String:
 			# TRANSLATORS: hover of 运功天邪虎啸 (roar.c): {force} internal power and {kee} kee; the roar hurts everyone else in the room who cannot withstand it.
 			what = tr("用 {force} 点内力和 {kee} 点气长啸，在场受不住的人都会受伤").format({"force": RoarExertFunction.COST, "kee": RoarExertFunction.KEE_COST})
 		&"focused_roar":
-			what = tr("用 {force} 点内力和 {kee} 点气，只震当前对手的神，不伤旁人").format({"force": RoarExertFunction.COST, "kee": RoarExertFunction.KEE_COST})
+			var costs: Dictionary = GameContent.catalog().skill(&"celestial").exert_numbers[&"focused_roar"]
+			what = tr("用 {force} 点内力和 {kee} 点气，只震当前对手的神，忙 {busy} 拍。对手定力高时容易守住，守住则只耗一半内力").format({"force": costs["force"], "kee": RoarExertFunction.KEE_COST, "busy": costs["busy"]})
 		&"chillgaze":
 			# TRANSLATORS: hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
 			what = tr("用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）").format({"force": ChillgazeExertFunction.COST, "sen": ChillgazeExertFunction.SEN_COST})
@@ -75,7 +76,7 @@ func tooltip_for(action_id: StringName) -> String:
 		# TRANSLATORS: hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
 		what = tr("困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）").format({"mana": DunSpell.MANA_COST})
 	elif spell_id == &"afterimage":
-		what = tr("比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）").format({"mana": DunSpell.MANA_COST, "sen": DunSpell.SEN_COST})
+		what = tr("敌方接下来 {beats} 拍内，影子替你接下第一记重招，令出手者露空。用 {mana} 法力、{sen} 神").format(GameContent.catalog().skill(AfterimageSpell.SKILL).cast_numbers[spell_id])
 	elif spell_id == &"saveme":
 		# TRANSLATORS: hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
 		what = tr("召来一名天将相助（{mana} 法力，可能失败）").format({"mana": SavemeSpell.MANA_COST})

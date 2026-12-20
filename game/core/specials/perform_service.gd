@@ -70,11 +70,13 @@ static func perform(context: SpecialContext, function_id: StringName) -> bool:
 	if function == null:
 		return false
 	if _has(context.catalog.skill(mapped), function_id, me.state) and function.perform(context):
+		context.cooldown = context.catalog.skill(mapped).perform_cooldowns.get(function_id, -1)
 		_left_busy(me, function)
 		if context.random.call(ROLL) < me.query_skill(mapped):
 			context.improve(mapped, 1, true)
 		return true
 	if _has(context.catalog.skill(martial), function_id, me.state) and function.perform(context):
+		context.cooldown = context.catalog.skill(martial).perform_cooldowns.get(function_id, -1)
 		_left_busy(me, function)
 		if context.random.call(ROLL) < me.state.skills.raw_level(martial):
 			context.improve(martial, 1, true)

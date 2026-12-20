@@ -64,6 +64,9 @@ var perform_functions: Array[StringName] = []
 ## refused as one the skill does not have). `numbers` are what the action's file reads
 ## (PerformFunction.number_keys), all of them, each 0 or more.
 var perform_when: Dictionary[StringName, JournalEntryDefinition] = {}
+var perform_cooldowns: Dictionary[StringName, int] = {}
+var exert_numbers: Dictionary[StringName, Dictionary] = {}
+var cast_numbers: Dictionary[StringName, Dictionary] = {}
 var perform_numbers: Dictionary[StringName, Dictionary] = {}
 var cast_functions: Array[StringName] = []
 var cast_marks: Dictionary[String, String] = {}
@@ -313,7 +316,9 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 	for function_id: String in definition.conjure_marks:
 		if not definition.conjure_functions.has(StringName(function_id)) or definition.conjure_marks[function_id].is_empty():
 			reader.fail("conjure_marks", "%s must name a conjure of this skill and a required mark" % function_id)
-	_read_conjure_rules(reader, definition)
+	_read_action_rules(reader, "conjure_rules", definition.conjure_functions, definition.conjure_numbers, SpecialFunctions.conjure)
+	_read_action_rules(reader, "cast_rules", definition.cast_functions, definition.cast_numbers, SpecialFunctions.cast)
+	_read_action_rules(reader, "exert_rules", definition.exert_functions, definition.exert_numbers, ExertFunctions.find)
 	var id_prefix: String = "es2:%s/" % definition.legacy_source_path.trim_suffix(".c")
 	for action: ContentRecordReader in reader.children("actions"):
 		definition._actions.append(CombatActionDefinition.from_record(action, id_prefix))
@@ -381,14 +386,14 @@ func performs(function_id: StringName, state: CharacterState) -> bool:
 	return state != null and JournalLog.holds(when, state, no_temps, nothing_held)
 
 
-static func _read_conjure_rules(reader: ContentRecordReader, definition: SkillDefinition) -> void:
-	var rules: ContentRecordReader = reader.child("conjure_rules") if reader.has("conjure_rules") else null
+static func _read_action_rules(reader: ContentRecordReader, group: String, actions: Array[StringName], values: Dictionary[StringName, Dictionary], lookup: Callable) -> void:
+	var rules: ContentRecordReader = reader.child(group) if reader.has(group) else null
 	var ruled: Array[String] = []
 	if rules != null:
 		ruled = rules.keys()
 	for function_id: String in ruled:
-		if not definition.conjure_functions.has(StringName(function_id)):
-			rules.fail(function_id, "the skill has no such conjure")
+		if not actions.has(StringName(function_id)):
+			rules.fail(function_id, "the skill has no such action")
 			continue
 		var rule: ContentRecordReader = rules.child(function_id)
 		if rule == null:
@@ -401,18 +406,18 @@ static func _read_conjure_rules(reader: ContentRecordReader, definition: SkillDe
 				if int(read[key]) < 0:
 					numbers.fail(key, "must be 0 or more")
 			numbers.finish()
-			definition.conjure_numbers[StringName(function_id)] = read
+			values[StringName(function_id)] = read
 		rule.finish()
 	if rules != null:
 		rules.finish()
-	for function_id: StringName in definition.conjure_functions:
-		var function: ConjureFunction = SpecialFunctions.conjure(function_id)
-		var given: Dictionary = definition.conjure_numbers.get(function_id, {})
+	for function_id: StringName in actions:
+		var function: Variant = lookup.call(function_id)
+		var given: Dictionary = values.get(function_id, {})
 		if function == null:
 			continue
 		for key: String in function.number_keys:
 			if not given.has(key):
-				reader.fail("conjure_rules", "%s needs the number '%s'" % [function_id, key])
+				reader.fail(group, "%s needs the number '%s'" % [function_id, key])
 
 
 static func _read_perform_rules(reader: ContentRecordReader, definition: SkillDefinition) -> void:
@@ -427,6 +432,11 @@ static func _read_perform_rules(reader: ContentRecordReader, definition: SkillDe
 		var rule: ContentRecordReader = rules.child(function_id)
 		if rule == null:
 			continue
+		if rule.has("cooldown"):
+			var cooldown: int = rule.required_integer("cooldown")
+			if cooldown < 0:
+				rule.fail("cooldown", "must be 0 or more")
+			definition.perform_cooldowns[StringName(function_id)] = cooldown
 		if rule.has("when"):
 			var when := JournalEntryDefinition.new()
 			JournalEntryDefinition.read_when(rule, when)

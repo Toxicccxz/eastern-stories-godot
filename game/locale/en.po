@@ -38309,8 +38309,8 @@ msgstr "When you're not fighting, Essence, Qi and Spirit slowly come back on the
 #~ msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来。"
 #~ msgstr "Rest whenever you like: \"Rest Until Full\" on the Learn page and the Martial Arts page sits you down while time runs on (much faster), and you get up once Essence, Qi and Spirit are full; if you run out of strength halfway through continuous training, you also rest like this on your own before carrying on. The world doesn't wait for you: if someone comes looking for trouble while you rest, you're startled up and the fight starts as usual; and when you're thirsty with no water, resting brings nothing back."
 
-msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能疗伤。"
-msgstr "To go faster: wound salve heals wounds when applied; those who have learned neigong can Exert to restore Essence, Qi and Spirit, and some neigong can also Exert to heal wounds, all at a cost in Inner Force. You can't heal wounds during a fight."
+msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能运功疗伤。"
+msgstr "To go faster: wound salve heals wounds when applied; those who have learned neigong can Exert to restore Essence, Qi and Spirit, and some neigong can also Exert to heal wounds, all at a cost in Inner Force. You can't use the Heal exertion during a fight."
 
 msgid "昏倒以后过一会儿自己会醒。昏着的时候任人宰割，所以别在仇人眼前耗到最后一口气。"
 msgstr "After fainting, you wake on your own after a while. While you're out, you're at anyone's mercy, so don't spend yourself to your last breath in front of an enemy."
@@ -50947,8 +50947,8 @@ msgstr "$N {N:use|uses} \"Resting Cloud,\" the head of the staff skimming the gr
 msgid "$N顺势收杖，杖尾轻轻一点地，气息便匀了。"
 msgstr "$N {N:draw|draws} the staff back in the same motion, and with a light tap of the butt on the ground, {N:his} breathing steadies."
 
-msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。"
-msgstr "Spend {force} Inner Force on one staff strike. If your opponent dodges or parries, drawing back the staff restores up to {kee} Qi without healing wounds."
+msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多回 {kee} 点气，其中最多 {cure} 点可补回受伤损失的气上限。"
+msgstr "Spend {force} Inner Force on a staff strike. If the foe dodges or parries, recover up to {kee} Qi, including up to {cure} points of maximum Qi lost to wounds."
 
 msgid "山烟寺后殿廊下，风吹了一夜，灯没灭。玄智方丈后来也学会了那一收。"
 msgstr "The wind blew all night along the gallery of the Rear Hall at Mountain Mist Temple, and the lamp stayed lit. In time, Abbot Xuanzhi too learned to draw the staff back that way."
@@ -51400,8 +51400,8 @@ msgstr "$N {N:use|uses} \"Gathering Snow,\" holding a little in reserve as the l
 msgid "$N一收腕，鞭梢贴地折回。$n脚下让了半步，门户一空。"
 msgstr "$N {N:snap|snaps} the whip back low over the ground. $n {n:give|gives} half a step, leaving an opening."
 
-msgid "耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。"
-msgstr "Spend {force} Inner Force to strike once. If your opponent dodges or parries, the returning lash leaves an opening, reducing Dodge and Parry by {percent}% against the next blow."
+msgid "耗 {force} 点内力出一鞭，命中则返还。对方若闪开或架住，收鞭的回劲使其露出破绽，只在你下次打向此人时，其闪避和招架降低 {percent}%。"
+msgstr "Spend {force} Inner Force on a lash, refunded on hit. If the foe dodges or parries, their Dodge and Parry fall by {percent}% against your next strike at them only."
 
 msgid "第四鞭"
 msgstr "The Fourth Lash"
@@ -51658,8 +51658,8 @@ msgstr "$N {N:draw|draws} the roar into a single thread and {N:send|sends} it st
 msgid "$N凝神守住了这一声。"
 msgstr "$N {N:resist|resists} the sound."
 
-msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，不伤旁人"
-msgstr "Spend {force} inner power and {kee} Vitality to strike only your opponent's Spirit, sparing bystanders"
+msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，忙 {busy} 拍。对手定力高时容易守住，守住则只耗一半内力"
+msgstr "Spend {force} Inner Force and {kee} Vitality to damage only your target's Spirit. Keeps you busy for {busy} beat. High Composure helps resist it. On resistance, only half the Inner Force is spent."
 
 msgid "孤亭剑泣"
 msgstr "The Sword Weeps Alone"
@@ -51952,8 +51952,8 @@ msgstr "Afterimage"
 msgid "留形只能对敌人施展。"
 msgstr "Afterimage can only be cast on an enemy."
 
-msgid "$n扑向阵眼，只扑散了$N留在原地的一道影子。"
-msgstr "$n lunges for the heart of the array, scattering only the shadow $N left behind."
+msgid "$N脚下一错，阵眼里只留了一道影子。"
+msgstr "$N {N:step|steps} aside, leaving only a shadow at the heart of the array."
 
 #~ msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
 #~ msgstr "Holds for one turn less than Trap. If the foe breaks free, your shadow takes the blow and you can still act ({mana} Arcane Power, {sen} Spirit)."
@@ -53254,8 +53254,8 @@ msgstr "The arm's at its end and the feet still want to go forward. Now when I p
 #~ msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
 #~ msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one beat less. Does not shorten your own recovery."
 
-msgid "比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）"
-msgstr "Holds for one beat less than Trap. If the foe breaks free, you lose no time ({mana} Arcane Power, {sen} Spirit)."
+msgid "敌方接下来 {beats} 拍内，影子替你接下第一记重招，令出手者露空。用 {mana} 法力、{sen} 神"
+msgstr "Over the next {beats} enemy beats, your shadow takes the first Heavy aimed at you, leaving the attacker exposed. Costs {mana} Arcane Power and {sen} Spirit."
 
 msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
 msgstr "Ask about this lesson again once you are a disciple of Mount Mao, eighteen years old, with level 30 in Mount Mao Sorcery."
@@ -53272,8 +53272,8 @@ msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple who 
 msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。"
 msgstr "Rank is the main hall's ledger. Outside the hall I don't keep it. In this pavilion, just call me Martial Aunt."
 
-msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一拍，对手挣脱时你不会陷入忙乱。\n"
-msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one beat less than Trap, but you lose no time if the foe breaks free.\n"
+msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。敌方接下来两拍内，影子替你接下第一记重招，出手的人就会露出破绽。\n"
+msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. Over the next two enemy beats, your shadow takes the first Heavy aimed at you, leaving the attacker exposed.\n"
 
 msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
 msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe a little less, but when the array breaks, it is the shadow that takes what comes back."
@@ -53398,3 +53398,6 @@ msgstr "Only while busy after Wild Dance of the Dark Feather. Costs no beat. Rec
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, two beats with nothing he can do—and that is exactly what the one facing him is waiting for."
+
+msgid "$N一记重招，只打散了那道影子。"
+msgstr "$N {N:strike|strikes} hard, scattering only the shadow."

@@ -4,6 +4,7 @@ extends RefCounted
 ## One spell file (cast <id>, a spells skill's cast_spell_file()): cast() returns 1
 ## after its effect, or notify_fail() and 0.
 var id: StringName
+var number_keys: Array[String] = []
 ## Its name on the player's battle panel when cast at an enemy (or at nobody), e.g. 困;
 ## empty for a spell no player casts at an enemy.
 var label: String

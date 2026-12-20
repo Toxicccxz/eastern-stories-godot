@@ -7,6 +7,7 @@ extends RefCounted
 ## never show. A file that aims at an enemy (`aims`, chillgaze.c) takes the player's
 ## current target as its <target>, else its own offensive_target(me).
 var id: StringName
+var number_keys: Array[String] = []
 ## The file refuses outside a fight whatever else holds (roar.c): the game offers it
 ## only in one.
 var fight_only: bool = false

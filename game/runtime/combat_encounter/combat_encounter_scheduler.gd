@@ -157,6 +157,10 @@ var _note_wound: Callable = Callable()
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): who stands open after a 重 of theirs was dodged
 ## or parried (露空), until the next blow at them.
 var _exposed: Dictionary[StringName, int] = {}
+## 收雪 leaves a gap only its author can exploit. Target -> attacker -> percent.
+var _private_openings: Dictionary[StringName, Dictionary] = {}
+## 留形: caster -> remaining opposing beats. Both expire with the encounter.
+var _images: Dictionary[StringName, int] = {}
 ## Who owes a beat to 失衡 still (until their busy beat is paid, or the fight ends).
 var _staggered: Dictionary[StringName, bool] = {}
 ## 「回锋」 guard by starting cycle. It survives the last beat of 玄羽乱舞's busy
@@ -1145,7 +1149,12 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		if tag == CombatMoveTags.GUARD:
 			theirs.add(0, 0, bonus, bonus)
 	# 战斗拍数 E: one standing open (露空) dodges and parries the next blow worse.
+	for caster: StringName in _images:
+		_modifiers.side(caster).guarded_by_image = true
+	for victim_id: StringName in _private_openings:
+		_modifiers.side(victim_id).private_openings = _private_openings[victim_id].duplicate()
 	for open_id: StringName in _exposed:
+		_modifiers.side(open_id).exposed_percent = _exposed[open_id]
 		_modifiers.side(open_id).add(0, 0, -_exposed[open_id], -_exposed[open_id])
 	# 师娘彩蛋 花紫会 H1: a guide who takes the blows in its lesson dodges and parries nothing
 	# (the resolver keeps a power of 1): the player's blows land, so 讨 can show.
@@ -1216,9 +1225,21 @@ func _apply_special(actor: CombatSliceCharacterBinding, report: SpecialReport, b
 ## 师娘彩蛋 A: a special left these fighters open (SpecialReport.opened()): the next blow at each
 ## finds their dodge and parry that much lower, as after a 重 of theirs missed.
 func _open_by(report: SpecialReport) -> void:
+	if report.shadow_beats > 0:
+		_images[report.me_id] = report.shadow_beats
+	for attack: SpecialAttack in report.attacks():
+		if attack.struck():
+			_spend_private(attack.attacker_id, attack.victim_id)
+		if attack.riposted():
+			_spend_private(attack.chain.reverse_attacker_id, attack.chain.reverse_victim_id)
 	var opened: Dictionary[StringName, int] = report.opened()
 	for open_id: StringName in opened:
-		if opened[open_id] > 0:
+		if report.private_opening and opened[open_id] > 0:
+			if not _private_openings.has(open_id):
+				var owners: Dictionary[StringName, int] = {}
+				_private_openings[open_id] = owners
+			_private_openings[open_id][report.me_id] = opened[open_id]
+		elif opened[open_id] > 0:
 			_exposed[open_id] = maxi(opened[open_id], _exposed.get(open_id, 0))
 
 
@@ -1237,7 +1258,24 @@ func release_stagger(participants: Array[CombatParticipant]) -> void:
 
 ## 战斗拍数 E: whether `actor_id` stands open after a 重 of theirs missed (露空).
 func exposed(actor_id: StringName) -> bool:
-	return _exposed.has(actor_id)
+	return _exposed.has(actor_id) or _private_openings.get(actor_id, {}).has(_player_id)
+
+
+func _spend_private(attacker_id: StringName, victim_id: StringName) -> void:
+	if _private_openings.has(victim_id):
+		_private_openings[victim_id].erase(attacker_id)
+		if _private_openings[victim_id].is_empty():
+			_private_openings.erase(victim_id)
+
+
+func _age_images(actor: CombatSliceCharacterBinding, cost: int) -> void:
+	if actor == null or cost <= 0:
+		return
+	for caster: StringName in _images.keys():
+		if actor.relationship.has_opponent(caster):
+			_images[caster] -= cost
+			if _images[caster] <= 0:
+				_images.erase(caster)
 
 
 ## Whether the round is ES2's one beat (round_beats 1, not interleaved): then every draw and
@@ -1913,6 +1951,7 @@ func _run_round(
 		if _player_beat_waits(actor_id, bindings):
 			return RoundStep.WAITING
 		_round_progress = true
+		var spent_before: int = beats.spent.size()
 		if not _take_beat(actor_id, beats, bindings, random_source, effect_registry, boundary):
 			_round_running = false
 			_rounds_completed += 1
@@ -1924,7 +1963,11 @@ func _run_round(
 			_steady.clear()
 			_guard_bonus = 0
 			_return_bonus = 0
+			_private_openings.clear()
+			_images.clear()
 			return RoundStep.ENDED
+		if not _images.is_empty() and beats.spent.size() > spent_before:
+			_age_images(_find_binding(bindings, actor_id), _beat_rules.cost_of_action(beats.spent.back()))
 		# Interleaved: the next fighter's beat; else this one's beats together.
 		if _beat_rules.interleaved:
 			_round_cursor += 1
@@ -2439,6 +2482,7 @@ func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[Co
 
 ## A blow struck (`own_beat` false: a riposte, which is no link of its striker's 换招 chain).
 func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActionDefinition, landed: bool, bindings: Array[CombatSliceCharacterBinding], own_beat: bool = true) -> void:
+	_spend_private(attacker_id, victim_id)
 	var attacker: CombatSliceCharacterBinding = _find_binding(bindings, attacker_id)
 	var victim: CombatSliceCharacterBinding = _find_binding(bindings, victim_id)
 	var mine: CombatSchoolSkeleton = _skeleton_of(attacker)
@@ -2498,6 +2542,8 @@ func _note_heavy(attacker_id: StringName, victim_id: StringName, move: CombatAct
 	if _one_beat():
 		return
 	_exposed.erase(victim_id)
+	if move.tag == CombatMoveTags.HEAVY and outcome == CombatAttackResult.Outcome.DODGE and _images.erase(victim_id):
+		_emit(_note_event(attacker_id, TranslationServer.translate("$N一记重招，只打散了那道影子。"), ColoredLine.HIC))
 	# A blow that fells someone (the victim, or the striker on the riposte): no 失衡, no 露空.
 	if move.tag != CombatMoveTags.HEAVY or felled:
 		return

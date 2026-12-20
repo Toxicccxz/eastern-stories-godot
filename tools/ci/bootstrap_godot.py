@@ -43,12 +43,12 @@ class BootstrapError(RuntimeError):
     """Raised when the pinned toolchain cannot be prepared safely."""
 
 
-# GitHub's release downloads time out now and then (HTTP 502/503/504) for runners: a server error
-# or a dropped connection is tried again after these pauses (seconds); a client error is not.
+# A release download can end early even without an HTTP error. Transport failures
+# and bad payloads share one retry budget. Never cache an unverified download.
 RETRY_PAUSES = (5, 15, 30, 60, 90)
 
 
-def _download(url: str, destination: Path, pause=time.sleep) -> None:
+def _download(url: str, destination: Path, expected: str, pause=time.sleep) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
     for attempt, wait in enumerate((0,) + RETRY_PAUSES):
@@ -71,6 +71,13 @@ def _download(url: str, destination: Path, pause=time.sleep) -> None:
                 raise
             print(f"Download failed: {error}")
             continue
+        if _sha512(temporary) != expected:
+            temporary.unlink()
+            message = f"SHA-512 mismatch for {destination.name}"
+            if attempt == len(RETRY_PAUSES):
+                raise BootstrapError(message)
+            print(f"Download failed: {message}")
+            continue
         temporary.replace(destination)
         return
 
@@ -91,10 +98,7 @@ def _verified_download(filename: str, downloads: Path, checksums: dict[str, str]
     if not destination.is_file() or _sha512(destination) != expected:
         if destination.exists():
             destination.unlink()
-        _download(f"{RELEASE_BASE}/{filename}", destination)
-    actual = _sha512(destination)
-    if actual != expected:
-        raise BootstrapError(f"SHA-512 mismatch for {filename}")
+        _download(f"{RELEASE_BASE}/{filename}", destination, expected)
     print(f"SHA-512 PASS: {filename}")
     return destination
 

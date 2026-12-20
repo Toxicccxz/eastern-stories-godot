@@ -212,12 +212,13 @@
 			],
 			"perform_rules": {
 				"longpavilion": {
+					"cooldown": 0,
 					"when": {"all": [{"mark": "学了长亭送人远"}, {"not": {"mark": "学了孤灯照人眠"}}]},
 					"numbers": {
 						"force": 15
 					}
 				},
-				"lonelylamp": {"when": {"mark": "学了孤灯照人眠"}}
+				"lonelylamp": {"cooldown": 0, "when": {"mark": "学了孤灯照人眠"}}
 			},
 			"skeleton": {
 				"earn": "chain_changed_move",
@@ -466,6 +467,7 @@
 				"focused_roar"
 			],
 			"exert_marks": {"focused_roar": "学了束啸"},
+			"exert_rules": {"focused_roar": {"numbers": {"force": 60, "busy": 1}}},
 			"practice": {
 				"refuses": true,
 				"fail": "天邪神功只能用学的，或是从运用中增加熟练度。"
@@ -936,7 +938,8 @@
 				"saveme",
 				"afterimage"
 			],
-			"cast_marks": {"afterimage": "学了留形"}
+			"cast_marks": {"afterimage": "学了留形"},
+			"cast_rules": {"afterimage": {"numbers": {"mana": 100, "sen": 40, "beats": 2}}}
 		},
 		{
 			"id": "juechen-force",
@@ -1020,7 +1023,7 @@
 			"perform_rules": {
 				"rest_cloud": {
 					"when": { "all": [{ "mark": "学了息云" }, { "not": { "mark": "学了留云" } }] },
-					"numbers": { "force": 15, "kee": 20 }
+					"numbers": { "force": 15, "kee": 20, "cure": 10 }
 				},
 				"linger_cloud": {
 					"when": { "mark": "学了留云" }
@@ -1256,7 +1259,7 @@
 			"perform_rules": {
 				"gather_snow": {
 					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }] },
-					"numbers": { "force": 15, "open_percent": 20 }
+					"numbers": { "force": 15, "open_percent": 50 }
 				},
 				"draw_silk": {
 					"when": { "mark": "学了牵丝" }
@@ -1949,10 +1952,12 @@
 			"perform": ["spread", "furl"],
 			"perform_rules": {
 				"spread": {
+					"cooldown": 0,
 					"when": { "all": [{ "mark": "学了展翼" }, { "not": { "mark": "学了敛翼" } }] },
 					"numbers": { "force": 15 }
 				},
 				"furl": {
+					"cooldown": 0,
 					"when": { "mark": "学了敛翼" }
 				}
 			},

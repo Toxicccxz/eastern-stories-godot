@@ -5,6 +5,7 @@ extends RestCloudPerform
 
 
 func _init() -> void:
+	super()
 	id = &"linger_cloud"
 	label = "「留云」"
 	number_keys = []
