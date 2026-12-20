@@ -26,7 +26,7 @@ var _cycle: Button
 ## 蓄势: shown only to one whose school holds (鬼笠刀法's 按刀), ticked while 连战 holds for them.
 var _hold_chip: Button
 ## Its word in the language now, and whether it is written (lent to a row too short for it and
-## the sentence beside it, the tick stands alone; the hover names it all the same).
+## the sentence beside it, a switch stands alone; the hover names it all the same).
 var _hold_word: String = ""
 var _hold_worded: bool = true
 var _hold_wanted: bool = false
@@ -144,13 +144,14 @@ func _words() -> void:
 	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
 	var hold_hint: String = tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")
 	var free_note: String = tr("仅影响自动选招，切换不耗拍。")
-	_hold_chip.tooltip_text = hold_hint + "\n" + free_note
+	_hold_chip.accessibility_name = _hold_word
+	_hold_chip.tooltip_text = _hold_word + "\n" + hold_hint + "\n" + free_note
 	_size_hold()
 	_show_cycle()
 
 
 ## 蓄势 as wide as a preference button, or as its own word needs (a language's longer one);
-## without its word, its tick alone.
+## without its word, the switch fits in the same margins.
 func _size_hold() -> void:
 	_hold_chip.text = _hold_word if _hold_worded else ""
 	_hold_chip.custom_minimum_size.x = _hold_width(_hold_worded)
@@ -306,8 +307,17 @@ func _show_lent() -> void:
 	_hold_chip.visible = shown and _hold_wanted
 
 
+## When 蓄势 gives up its word a tick alone would leave an empty button while off.
+func _hold_icon() -> Texture2D:
+	return _hold_chip.get_theme_icon(&"checked" if _hold_chip.button_pressed else &"unchecked", &"CheckButton")
+
+
 func _check_mark(button: Button) -> void:
-	if button.button_pressed:
+	if button == _hold_chip and not _hold_worded:
+		var icon: Texture2D = _hold_icon()
+		var icon_size := Vector2(button.size.x, roundf(button.size.x * icon.get_height() / icon.get_width()))
+		button.draw_texture_rect(icon, Rect2(((button.size - icon_size) * 0.5).floor(), icon_size), false)
+	elif button.button_pressed:
 		var y: float = floorf(button.size.y * 0.5)
 		button.draw_polyline(PackedVector2Array([Vector2(5, y), Vector2(9, y + 4), Vector2(16, y - 5)]), UiPalette.LORE.lightened(0.4), 2.5, true)
 
