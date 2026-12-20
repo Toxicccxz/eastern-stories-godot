@@ -10841,6 +10841,21 @@ msgstr ""
 msgid "拜师　{master}"
 msgstr ""
 
+#. Quest scroll, the first time a quest enters the journal.
+#: presentation/growth/growth_moments.gd
+msgid "任务开启　{title}"
+msgstr ""
+
+#. Quest scroll, a new step on an existing quest.
+#: presentation/growth/growth_moments.gd
+msgid "任务更新　{title}"
+msgstr ""
+
+#. Quest scroll, a quest cut short.
+#: presentation/growth/growth_moments.gd
+msgid "任务中止　{title}"
+msgstr ""
+
 #. 成长时刻, a quest ended: {title} its name.
 #: presentation/growth/growth_moments.gd
 msgid "任务完成　{title}"
