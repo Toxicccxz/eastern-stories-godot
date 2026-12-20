@@ -1284,11 +1284,11 @@
               ["forest_floor", 912, 2016, 960, 2144],
               ["forest_floor", 736, 1920, 864, 1968],
               ["forest_floor", 736, 2192, 864, 2240],
-              ["blocked", 1120, 752, 1152, 784, "the bamboo standing in the clearings", {"look": {"kind": "tree", "species": "bamboo", "variant": 0}}],
-              ["blocked", 160, 1488, 192, 1520, {"look": {"kind": "tree", "species": "bamboo", "variant": 1}}],
-              ["blocked", 864, 1360, 896, 1392, {"look": {"kind": "tree", "species": "bamboo", "variant": 2}}],
-              ["blocked", 1440, 1488, 1472, 1520, {"look": {"kind": "tree", "species": "bamboo", "variant": 3}}],
-              ["blocked", 704, 2144, 736, 2176, {"look": {"kind": "tree", "species": "bamboo", "variant": 4}}],
+              ["blocked", 1120, 752, 1152, 784, "the bamboo standing in the clearings", {"look": {"kind": "tree", "species": "bamboo", "variant": 0, "mottled": true, "occludes": true, "height": 5.31, "scale": 0.86}}],
+              ["blocked", 160, 1488, 192, 1520, {"look": {"kind": "tree", "species": "bamboo", "variant": 1, "mottled": true, "occludes": true, "height": 3.83, "scale": 0.76}}],
+              ["blocked", 864, 1360, 896, 1392, {"look": {"kind": "tree", "species": "bamboo", "variant": 2, "mottled": true, "occludes": true, "height": 4.6, "scale": 0.91}}],
+              ["blocked", 1440, 1488, 1472, 1520, {"look": {"kind": "tree", "species": "bamboo", "variant": 3, "mottled": true, "occludes": true, "height": 3.47, "scale": 0.7}}],
+              ["blocked", 704, 2144, 736, 2176, {"look": {"kind": "tree", "species": "bamboo", "variant": 4, "mottled": true, "occludes": true, "height": 4.12, "scale": 0.8}}],
               ["blocked", 1280, 400, 1312, 432, "sroad4.c: a mossy stone by the way", {"look": {"kind": "mossy_rock"}}]
             ]
           },
