@@ -949,6 +949,24 @@
           [
             "blocked",
             "canyon.camp1",
+            ["rel", 0.29, 0.85],
+            2.84,
+            1.05,
+            "a saddled remount by the south fence",
+            {"look": {"kind": "tethered_horse", "coat": "853e23", "mane": "231d22", "saddle": true, "cloth": "41485b", "occludes": true}}
+          ],
+          [
+            "blocked",
+            "canyon.camp2",
+            ["rel", 0.21, 0.19],
+            2.3,
+            1.88,
+            "grain unloaded by the mess fire",
+            {"look": {"kind": "cart", "cargo": "sacks", "sparrows": 3, "occludes": true}}
+          ],
+          [
+            "blocked",
+            "canyon.camp1",
             ["rel", 0.8, 0.06],
             1.88,
             0.6,
@@ -970,7 +988,8 @@
             {
               "look": {
                 "kind": "table",
-                "set": "dice"
+                "set": "dice",
+                "throw_dice": true
               }
             }
           ],
@@ -1026,6 +1045,8 @@
             {
               "look": {
                 "kind": "campfire",
+                "cookfire": true,
+                "occludes": true,
                 "pot": true,
                 "range": 9.0
               }
@@ -1041,7 +1062,9 @@
             {
               "look": {
                 "kind": "well",
-                "cups": true
+                "cups": true,
+                "lantern": "efae46:glow",
+                "colors": ["735143", "936548", "ad8154", "735948"]
               }
             }
           ],
@@ -1279,11 +1302,51 @@
         "placed": {
           "canyon.camp1.door_guard.1": [
             "canyon.camp1",
-            ["rel", 0.125, 0.083]
+            ["rel", 0.14, 0.276]
           ],
           "canyon.camp1.door_guard.2": [
             "canyon.camp1",
-            ["rel", 0.125, 0.917]
+            ["rel", 0.14, 0.724]
+          ],
+          "canyon.camp3.guard1.1": [
+            "canyon.camp3",
+            ["rel", 0.27, 0.31]
+          ],
+          "canyon.camp3.guard1.2": [
+            "canyon.camp3",
+            ["rel", 0.73, 0.72]
+          ],
+          "canyon.camp4.guard1.1": [
+            "canyon.camp4",
+            ["rel", 0.865, 0.44]
+          ],
+          "canyon.camp4.guard1.2": [
+            "canyon.camp4",
+            ["rel", 0.835, 0.842]
+          ],
+          "canyon.camp4.guard2.1": [
+            "canyon.camp4",
+            ["rel", 0.728, 0.65]
+          ],
+          "canyon.camp5.leader1.1": [
+            "canyon.camp5",
+            ["rel", 0.25, 0.29]
+          ],
+          "canyon.camp5.leader1.2": [
+            "canyon.camp5",
+            ["rel", 0.75, 0.32]
+          ],
+          "canyon.camp7.vice_general.1": [
+            "canyon.camp7",
+            ["rel", 0.39, 0.426]
+          ],
+          "canyon.camp8.general.1": [
+            "canyon.camp8",
+            ["rel", 0.44, 0.205]
+          ],
+          "canyon.camp8.adviser.1": [
+            "canyon.camp8",
+            ["rel", 0.72, 0.45]
           ],
           "canyon.camp6.captain.1": [
             "canyon.camp6",

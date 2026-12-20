@@ -5,7 +5,7 @@ extends RefCounted
 ## yellow-earth path between ochre cliffs, the garrison's tents of cloth behind their iron
 ## palisade, the smooth west wall, the raised iron gate and its winch, the valley and the far
 ## camel humps, the 黄石穿林路 through giant grass in fog to the sunlit clearing and the mirror;
-## the camp's yards and eight tents (the general's tiger head, dragon pillars, gold chair and
+## the camp's yards and six tents (the general's tiger head, dragon pillars, gold chair and
 ## silver table); the 兵器库 cut in the rock with its 「武」; the 梦幻迷境 with its two sealed ways
 ## and the 竹林道 in the gale to the great yellow stone; the 洞内石室 and its blue-lit bookcase.
 ## The 2D maps decide every way through: each is walked end to end past the blocked furniture.
@@ -236,6 +236,43 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 		cloth += 1 if look.get("style", "") == "cloth" else 0
 		bars += 1 if look.get("style", "") == "iron_bars" else 0
 	_check(cloth >= 6 and bars >= 2, "six tents walled in cloth, two yards in iron bars: %d, %d" % [cloth, bars])
+	var covers := view.geometry.cutaway_roofs
+	_check(covers.size() == 6, "each tent has a fly")
+	var hidden := map.runtime_body_for_spawn_point(&"canyon.camp8.general.1")
+	_check(hidden != null and view._under_canvas(hidden.global_position), "the closed fly covers the general from the yard")
+	if hidden != null and view.actors.has(hidden.character_id):
+		_check(not view.actors[hidden.character_id].visible, "a person inside a distant tent cannot punch a hole through its roof")
+	var fire := view.geometry.find_child("Cookfire", true, false) as MultiMeshInstance3D
+	_check(fire != null and fire.multimesh.visible_instance_count > 16, "the kettle has a live bed of coals")
+	_check("tethered_horse" in kinds and "cart" in kinds, "a remount and grain cart stand along the fences")
+	var games := view.geometry.life.dice_games
+	_check(games.size() == 1 and games[0].dice.size() == 3, "one bowl of dice on the soldiers' table")
+	if games.size() == 1:
+		var game := games[0]
+		var seated := 0
+		for id: StringName in [&"canyon.camp4.guard1.1", &"canyon.camp4.guard1.2", &"canyon.camp4.guard2.1"]:
+			var soldier := map.runtime_body_for_spawn_point(id)
+			if soldier != null and VoxelMapGeometry.point(soldier.global_position).distance_to(game.centre) <= VoxelLife.Dice.THROW_REACH:
+				seated += 1
+		_check(seated == 3, "the soldiers can actually reach the dice from their starting places")
+		var before := game.throws
+		for step: int in 8:
+			game.advance(1.0, {}, &"", true)
+		_check(game.throws == before, "an empty table cannot start a throw")
+		const Companion = preload("res://presentation/voxel/actors/voxel_person.gd")
+		var actor := Node3D.new()
+		var guest := Companion.new()
+		actor.add_child(guest)
+		var roster: Dictionary[StringName, Node3D] = {&"guest":actor}
+		actor.position = game.centre + Vector3.RIGHT * 1.75
+		game.advance(2.0, roster, &"guest", true)
+		_check(game.throws == before, "the player's presence alone never throws the soldiers' dice")
+		game.advance(2.0, roster, &"", true)
+		game.advance(0.5, roster, &"", true)
+		_check(game.throws == before + 1 and game.dice[0].position.y > VoxelLife.Dice.REST, "an idle table companion can throw")
+		game.advance(0.8, roster, &"", true)
+		_check(is_equal_approx(game.dice[0].position.y, VoxelLife.Dice.REST) and guest.gesture.is_empty(), "after the rebound, the dice and the soldier settle")
+		actor.free()
 	var life: VoxelLife = view.geometry.life
 	var worn: int = 0
 	var hung: int = 0
@@ -261,11 +298,21 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 			narrow.append(String(row[0]))
 	_check(narrow.is_empty(), "the ways between the tents are 128 wide: narrow at %s" % [narrow])
 	_check(await MapPlaces.drive_through(tree, map, [&"canyon.camp3", &"canyon.camp1", &"canyon.camp4", &"canyon.camp1", &"canyon.camp2", &"canyon.camp5", &"canyon.camp2", &"canyon.camp6", &"canyon.camp2", &"canyon.camp7", &"canyon.camp8"]), "walk every tent from the gate to the general's")
+	await _frames(tree, 3)
+	var lifted := 0
+	for entry: Dictionary in covers:
+		var roof: Node3D = entry["node"]
+		if not roof.visible:
+			lifted += 1
+			_check(map.physical_zone(&"canyon.camp8").global_rect().has_point(Vector2(roof.global_position.x, roof.global_position.z) * VoxelMapGeometry.UNIT), "only the general's tent opens over the party")
+	_check(lifted == 1, "one canopy open at the end of the walk")
 	var general: WorldCharacterBody2D = map.runtime_body_for_spawn_point(&"canyon.camp8.general.1")
 	_check(general != null, "严廷殷 is in his tent")
 	if general != null:
 		var near: Vector2 = MapPlaces.spot(map, &"canyon.camp8", general.global_position + Vector2(0, 60), 64.0)
 		_check(await MapPlaces.drive(tree, map, near) and map.player_body.global_position.distance_to(general.global_position) < 96.0, "up to 严廷殷 between the pillars and the silver table")
+		_check(not view._under_canvas(general.global_position) and view.actors[general.character_id].visible,
+			"approaching the general reveals both him and his pick target")
 
 
 ## The 兵器库: the rock chamber, the racks on three walls, 「武」 on the north one.

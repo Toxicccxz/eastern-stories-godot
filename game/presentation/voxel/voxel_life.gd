@@ -6,6 +6,7 @@ extends RefCounted
 ## door, walls yellowed, stained, patched and smoked above fires and lamps, the room's things
 ## hung on its walls, what is left on its tables, chairs pushed back, litter and cobwebs in its
 ## corners. Presentation only: it reads the map, never changes it, and draws nothing that blocks.
+const Dice = preload("res://presentation/voxel/props/voxel_dice.gd")
 const PRESETS: String = "res://data/common/room_life.json"
 const HEAT: Array[String] = ["forge","tea_stove","altar","cauldron","censer","incense_burner","candles","brazier","wall_lamp","hearth","fire_altar"]
 const TABLES: Array[String] = ["table","square_table"]
@@ -45,6 +46,7 @@ var presets: Dictionary = {}
 ## Zone id -> {"rect", "life" (the room's spec merged with its use and wealth), "rng"}.
 var rooms: Dictionary = {}
 var _tables: Array[Dictionary] = []
+var dice_games: Array[Dice] = []
 ## What each room got, for the tests: zone id -> floor cells worn by feet, things hung on its walls.
 var worn_cells: Dictionary[StringName,int] = {}
 var hung: Dictionary[StringName,int] = {}
@@ -342,6 +344,9 @@ func set_table(data: Dictionary, node: Node3D) -> void:
 	if data["kind"]=="square_table" and data["set"] in ["tea","wine","incense"]:
 		return
 	var top: float = 1.0 if data["kind"]=="table" else 0.945
+	if data["set"] == "dice" and data.get("throw_dice", false):
+		dice_games.append(Dice.new(geometry.shapes, node, top, Vector2(size[0], size[1]) / 32.0, geometry.ambience))
+		return
 	household.table_set(geometry.shapes,node,top,float(size[0])/32.0*0.8,float(size[1])/32.0*0.7,String(data["set"]),hash(data["at"]))
 
 ## How worn each floor cell is, 0..1: the shortest walks from each way in (a passage, a door,

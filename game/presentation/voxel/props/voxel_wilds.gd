@@ -910,6 +910,11 @@ func _coals(w: float, d: float) -> void:
 			"wind":[-0.3,-0.06],"count":7,"up":true,"glow":true,"colors":["ffb74b","ff802a","ffda74"]}]})
 
 func _campfire(w: float, d: float) -> void:
+	if data.get("pot",false) and data.get("cookfire",false):
+		var fire := preload("res://presentation/voxel/props/voxel_cookfire.gd").new()
+		root.add_child(fire)
+		fire.build(s,ambience,minf(w,d),float(data.get("range",6.0)))
+		return
 	var embers: bool = data.get("embers",false)
 	for i: int in 9:
 		var a: float = i*TAU/9.0
