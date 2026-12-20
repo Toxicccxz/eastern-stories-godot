@@ -11,6 +11,7 @@ const ChainAnchor = preload("res://presentation/voxel/props/voxel_chain_anchor.g
 const GateHoist = preload("res://presentation/voxel/props/voxel_gate_hoist.gd")
 const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
+const SlidingStone = preload("res://presentation/voxel/props/voxel_sliding_stone.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
 const Algae = preload("res://presentation/voxel/props/voxel_algae.gd")
@@ -20,6 +21,7 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var data: Dictionary
+var sliders: Array[SlidingStone] = []
 var _eyes: Dictionary[String, Vector3] = {}
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -40,6 +42,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"dry_stream": _dry_stream()
 		"stone_beam": _stone_beam(w,d)
 		"crack": _crack(w)
+		"bronze_inlay": preload("res://presentation/voxel/props/voxel_mineral_arch.gd").inlay(s, root, w, d, data["colors"])
 		"cave_mouth": _cave_mouth(w,d)
 		"campfire": _campfire(w,d)
 		"banner": _banner()
@@ -255,6 +258,11 @@ func _pick(colors: Array) -> String:
 func _boulder(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["8f7f63","9d8c6c","7c6e58"])
 	var tall: float = float(data.get("tall",0.7))
+	if data.has("slide_for"):
+		var stone := SlidingStone.new()
+		stone.build(s,root,data,rock,w,d,tall*minf(w,d))
+		sliders.append(stone)
+		return
 	s.shard(root,Vector3(0,tall*minf(w,d)*0.42,0),Vector3(w,tall*minf(w,d),d),_pick(rock),rng.randi(),rng.randf()*TAU)
 	for i: int in int(data.get("chips",3)):
 		var a: float = rng.randf()*TAU
@@ -671,6 +679,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if data.has("druse"):
+		preload("res://presentation/voxel/props/voxel_mineral_arch.gd").build(s, root, Vector3(w,height,d), rock, data["druse"])
+		return
 	if data.has("lip_moss"):
 		_hanging_grotto(w, d, height, rock)
 		return

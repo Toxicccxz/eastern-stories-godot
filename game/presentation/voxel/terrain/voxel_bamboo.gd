@@ -3,6 +3,7 @@ extends RefCounted
 ## 湘妃竹. The culms and their sprays share one crown mesh, so the wind
 ## bends them together from the foot and the moving shadow follows.
 const HEIGHT := 5.4
+const JADE_HEIGHT := 6.4
 const LEAVES := ["163e36", "245540", "34714a", "568945", "88a94c", "c6cb6e"]
 const CANES := ["5a763f", "7d9447", "749452"]
 var _clumps: Dictionary[String, ArrayMesh] = {}
@@ -57,6 +58,132 @@ func _build(variant: int) -> ArrayMesh:
 				_spray(b, Vector3(cos(turn), 0, sin(turn)), t)
 	_surface.index()
 	return _surface.commit()
+
+
+## A tall open stand for a grove. The same six silhouettes are instanced
+## throughout a wood, including the joint rings, shoots and thin twigs.
+func jade(variant: int, leaves: PackedColorArray, canes: Array) -> ArrayMesh:
+	_random.seed = 2027 + variant * 151
+	_leaves = leaves
+	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 3 if variant % 3 == 0 else 2
+	var spin := _random.randf() * TAU
+	for index: int in count:
+		var turn := spin + index * TAU / count + _random.randf_range(-0.35, 0.35)
+		var outward := Vector3(cos(turn), 0, sin(turn))
+		var height := JADE_HEIGHT * (1.0 if index == 0 else _random.randf_range(0.66, 0.9))
+		var root := outward * _random.randf_range(0.17, 0.31) - Vector3.UP * 0.06
+		var lean := outward * _random.randf_range(0.18, 0.57)
+		var cane := Color(String(canes[(index + variant) % canes.size()])).srgb_to_linear()
+		_culm(root, lean, height, cane)
+	if variant % 2 == 1:
+		_shoot(Vector3(-sin(spin), 0, cos(spin)) * 0.37)
+	_surface.index()
+	return _surface.commit()
+
+
+## Shorter internodes at both ends. Young tips bow away from the clump.
+func _culm(root: Vector3, lean: Vector3, height: float, cane: Color) -> void:
+	var joints := roundi(height / _random.randf_range(0.65, 0.77))
+	var start := root
+	var angle := _random.randf() * TAU
+	var diameter := 0.15 * height / JADE_HEIGHT
+	var first := _random.randi_range(joints - 5, joints - 3)
+	var paired := true
+	for i: int in joints:
+		var t := float(i + 1) / joints
+		var rise := t - 0.05 * sin(TAU * t)
+		var end := root + Vector3.UP * rise * height + lean * (0.4 * rise + 0.6 * rise * rise)
+		var width := diameter * (1.0 - 0.65 * t * t)
+		var frame := Basis(Quaternion(Vector3.UP, start.direction_to(end)))
+		var body := cane.darkened(0.46 * (1.0 - t))
+		_shaft(start, end, width, body, frame)
+		var rim := body.lerp(Color("ced780").srgb_to_linear(), 0.39)
+		_box(end, Vector3(width + 0.031, 0.038, width + 0.031), rim, frame)
+		# Leave a clear joint below the tip of the longer branches.
+		if i >= first and not (i == joints - 3 and first < i):
+			angle += PI + _random.randf_range(-0.57, 0.57)
+			_bough(end, Vector3(cos(angle), 0, sin(angle)), t, body, paired)
+			paired = not paired
+		start = end
+
+
+## The raised rings already cap both ends. The dark band just beneath
+## a ring is part of the shaft, without another box wrapped around it.
+func _shaft(start: Vector3, end: Vector3, width: float, shade: Color, frame: Basis) -> void:
+	for i: int in 4:
+		var face := frame * Basis(Vector3.UP, i * PI * 0.5)
+		var across := face.x * width
+		var offset := (face.z - face.x) * width * 0.5
+		var bottom := start + offset
+		var top := end + offset
+		var band := top - frame.y * 0.064
+		_surface.set_normal(face.z)
+		_surface.set_color(shade)
+		for p: Vector3 in [bottom, band, bottom + across, bottom + across, band, band + across]:
+			_surface.add_vertex(p)
+		_surface.set_color(shade.darkened(0.61))
+		for p: Vector3 in [band, top, band + across, band + across, top, top + across]:
+			_surface.add_vertex(p)
+
+
+## Single twigs alternate with forks. The blades on a twig fan
+## down around a longer central one, in a loose 个 silhouette.
+func _bough(root: Vector3, out: Vector3, level: float, bark: Color, paired: bool) -> void:
+	var reach := _random.randf_range(0.62, 0.95) * (1.47 - level * 0.87)
+	var elbow := root + out * reach * 0.54 + Vector3.UP * _random.randf_range(0.18, 0.38)
+	_stick(root, elbow, 0.041, bark)
+	var tone := roundi((level - 0.27) * (_leaves.size() - 1))
+	for fork: int in ([-1, 1] if paired else [0]):
+		var yaw := fork * _random.randf_range(0.32, 0.83) if paired else _random.randf_range(-0.34, 0.34)
+		var twig := out.rotated(Vector3.UP, yaw)
+		var tip := elbow + twig * reach * _random.randf_range(0.35, 0.82)
+		tip.y += _random.randf_range(0.01, 0.27)
+		_stick(elbow, tip, 0.028, bark)
+		var length := _random.randf_range(0.54, 0.79)
+		for blade: int in [-2, -1, 0, 1, 2]:
+			var start := tip.lerp(elbow, 0.14 * absi(blade))
+			var turn := 0.45 * blade + _random.randf_range(-0.13, 0.13)
+			var span := length * (1.0 - 0.14 * absi(blade))
+			var shade := clampi(tone + _random.randi_range(-1, 1), 0, _leaves.size() - 1)
+			_blade(start, twig.rotated(Vector3.UP, turn), span, _leaves[shade])
+
+
+## A sharp fold down the midrib catches light on just half of a blade.
+## Both faces show through the gaps when the leaf turns in the wind.
+func _blade(base: Vector3, out: Vector3, span: float, shade: Color) -> void:
+	var rib := base + out * span * 0.41 + Vector3.UP * _random.randf_range(-0.07, 0.16)
+	var edge := rib - Vector3.UP * 0.031
+	var side := Vector3.UP.cross(out).rotated(out, _random.randf_range(-0.8, 0.8)) * span * 0.12
+	var tip := base + out * span - Vector3.UP * _random.randf_range(0.04, 0.4)
+	_facet(base, edge + side, rib, shade)
+	_facet(rib, edge + side, tip, shade)
+	_facet(base, rib, edge - side, shade.darkened(0.24))
+	_facet(rib, tip, edge - side, shade.darkened(0.24))
+
+
+func _facet(a: Vector3, b: Vector3, c: Vector3, shade: Color) -> void:
+	var normal := (c - a).cross(b - a).normalized()
+	_surface.set_normal(normal)
+	_surface.set_color(shade)
+	for p: Vector3 in [a, b, c]:
+		_surface.add_vertex(p)
+	_surface.set_normal(-normal)
+	_surface.set_color(shade.darkened(0.3))
+	for p: Vector3 in [a, c, b]:
+		_surface.add_vertex(p)
+
+
+## Young shoots push up through overlapping ochre sheaths.
+func _shoot(at: Vector3) -> void:
+	var height := _random.randf_range(0.5, 0.95)
+	for i: int in 5:
+		var width := 0.24 - 0.042 * i
+		var shade := Color("764334").lerp(Color("e4ce79"), i / 4.0)
+		var turn := Basis(Vector3.UP, i * 0.62)
+		var middle := at + Vector3.UP * (i + 0.4) * height / 5.0
+		_box(middle, Vector3(width, height * 0.23, width), shade.srgb_to_linear(), turn)
+	_blade(at + Vector3.UP * height * 0.97, at.normalized(), 0.32, _leaves[-1])
 
 
 ## A raised pale joint over a dark band. The paired brown marks fall in

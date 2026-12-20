@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Cached silhouettes, then varied in height, width and rotation at each planting.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Bamboo = preload("res://presentation/voxel/terrain/voxel_bamboo.gd")
 const PINES: Array[String] = ["pine","mountain_pine","old_pine","tall_pine","young_pine","stunted_pine"]
 ## Bark colours by species where they differ from the default brown: trunk, limbs, (bark
 ## plates and stubs).
@@ -21,6 +22,8 @@ var _still_material: StandardMaterial3D
 ## (flora `bark_colors`). A map without them keeps the defaults below.
 var palettes: Dictionary = {}
 var barks: Dictionary = {}
+## flora.jade_bamboo: the culms grow as part of the swaying crown.
+var jade_bamboo: bool = false
 
 ## Draws one tree into `parent`. With `crowns` (mesh -> Array of transforms) the crown is
 ## collected for a grove's shared MultiMesh instead of getting its own instance, and every
@@ -52,7 +55,9 @@ func build(parent: Node3D, shapes: Shapes, species: String, variant: int, frame 
 		"old_pine": _old_pine_wood(parent,shapes,variant)
 		"tall_pine": _tall_pine_wood(parent,shapes,variant)
 		"willow": _willow_wood(parent,shapes,variant)
-		"bamboo": _bamboo_wood(parent,shapes,variant)
+		"bamboo":
+			if not jade_bamboo:
+				_bamboo_wood(parent,shapes,variant)
 		"plum", "crabapple", "osmanthus", "apricot", "peach": _blossom_wood(parent,shapes,species,variant)
 		"banana": _banana_wood(parent,shapes,variant)
 		"banyan": _banyan_wood(parent,shapes,variant)
@@ -91,6 +96,12 @@ func leaf_tones(species: String, variant: int, colors: Array = []) -> PackedColo
 		variant %= 3
 	_crown(species,variant,colors)
 	return _tones.get(_crown_key(species,variant,colors),PackedColorArray())
+
+## Match VoxelLeafFall's shedding height to the tops of the stand.
+func leaf_scale(species: String, scale: Vector3) -> Vector3:
+	if jade_bamboo and species == "bamboo":
+		scale.y *= Bamboo.JADE_HEIGHT / 3.4
+	return scale
 
 func _crown_key(species: String, variant: int, colors: Array) -> String:
 	# The same colours by either way (given, or the map's palette) share one cached crown.
@@ -131,6 +142,14 @@ func _greens(species: String, fallback: Array[String]) -> Array[String]:
 func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 	var key: String = _crown_key(species,variant,colors)
 	if crowns.has(key):
+		return crowns[key]
+	if jade_bamboo and species == "bamboo":
+		var leaves := PackedColorArray()
+		var shades: Array = colors if not colors.is_empty() else palettes.get(species, Bamboo.LEAVES)
+		for hex: String in shades:
+			leaves.append(Color(hex).srgb_to_linear())
+		crowns[key] = Bamboo.new().jade(variant, leaves, barks.get(species, Bamboo.CANES))
+		_tones[key] = leaves.slice(leaves.size() >> 1)
 		return crowns[key]
 	var own: Dictionary = palettes
 	if not colors.is_empty():

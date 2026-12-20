@@ -191,6 +191,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
 	tree_shapes.barks = flora.get("bark_colors",{})
+	tree_shapes.jade_bamboo = bool(flora.get("jade_bamboo",false))
 	# flora `areas`: [{"rect": px, overrides}] for a stretch inside a zone (npath3's starved
 	# pines); they come before the zones, so the smaller patch wins. An area's or zone's
 	# `crown_colors` override the map's species by species (`merge_flora`).
@@ -1428,8 +1429,9 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 		random = rng
 	var choices: Array = local.get("tree_types",["pine","broadleaf","broadleaf","slender","shrub"])
 	var species: String = "blossom" if pink else String(choices[random.randi_range(0,choices.size()-1)])
-	var size: float = random.randf_range(0.82,1.32)
+	var size: float = random.randf_range(0.82,1.32) * float(local.get("tree_scale",1.0))
 	var scale := Vector3(size*random.randf_range(0.86,1.18),size*random.randf_range(0.90,1.23),size)
+	scale.y *= float(local.get("tree_height_scale",1.0))
 	var frame := Transform3D(Basis(Vector3.UP,random.randf()*TAU)*Basis.from_scale(scale),at)
 	# Trees near each other share one grove node: one batch per colour and one crown
 	# MultiMesh per silhouette instead of a handful of draws for every tree.
@@ -1442,7 +1444,7 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 	var variant: int = random.randi_range(0,5)
 	tree_shapes.build(_groves[chunk]["node"],shapes,species,variant,frame,_groves[chunk]["crowns"],colors)
 	if leaf_fall != null:
-		leaf_fall.plant(at,species,scale,tree_shapes.leaf_tones(species,variant,colors))
+		leaf_fall.plant(at,species,tree_shapes.leaf_scale(species,scale),tree_shapes.leaf_tones(species,variant,colors))
 	if ground != null and species!="shrub":
 		ground.roots(at,size)
 	for petal: int in 10 if pink else 3:

@@ -14,6 +14,7 @@ const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const SlidingStone = preload("res://presentation/voxel/props/voxel_sliding_stone.gd")
 const Remains = preload("res://presentation/voxel/actors/voxel_remains.gd")
 const VIEW_ROTATION_SECONDS: float = 0.6
 const VIEW_SIDE_ANGLE: float = PI/4.0
@@ -243,6 +244,8 @@ func _process(delta: float) -> void:
 			_build()
 		if not _built:
 			return
+	for stone: SlidingStone in geometry.wilds.sliders:
+		stone.advance(map, delta if _active else 0.0)
 	if not _active:
 		_activate()
 	if _quality_applied != GraphicsQuality.revision:
