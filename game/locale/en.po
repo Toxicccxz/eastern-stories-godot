@@ -53367,7 +53367,7 @@ msgid "蓄势"
 msgstr "Bide"
 
 msgid "各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"
-msgstr "Each strategy remembers its own setting. Off by default for Assault. Hold only on the first beat. Adapt favors counters, interruptions and openings. Auto pauses when charged. Resume favors a heavy blow."
+msgstr "Each strategy remembers its own setting. Rush starts with it off. Hand on Hilt is used only on the first beat. Adapt favors counters, interruptions and openings. Auto pauses at Ready. Choose Continue to favor a heavy blow."
 
 msgid "蓄满"
 msgstr "Ready"

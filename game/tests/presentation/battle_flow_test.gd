@@ -201,18 +201,36 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 			var ink: float = chip.get_theme_font("font").get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip.get_theme_font_size("font_size")).x
 			var pad: float = chip.get_theme_stylebox("normal").get_minimum_size().x
 			_check(chip.is_visible_in_tree() and ink + pad <= chip.size.x and room.encloses(chip.get_global_rect()), "%s: 蓄势 (%s) fits with its rims on %s" % [locale, chip.text, view.size])
-			_check(chip.tooltip_text.begins_with(chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")), locale + ": its hover says what it does")
+			var word: String = chip.tr("蓄势", "连战")
+			var hint: String = word + chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。") + chip.tr("仅影响自动选招，切换不耗拍。")
+			_check(chip.accessibility_name == word and chip.tooltip_text.replace("\n", "").replace(" ", "") == hint.replace(" ", ""), locale + ": its name and complete hint stay available even without the label")
 			if ui.action_panel._compact:
+				var tip := Label.new()
+				tip.theme_type_variation = &"TooltipLabel"
+				tip.text = chip.tooltip_text
+				tree.root.add_child(tip)
+				var extent: Vector2 = tip.get_combined_minimum_size() + chip.get_theme_stylebox("panel", &"TooltipPanel").get_minimum_size()
+				_check(extent.x < room.size.x and extent.y + 16 < chip.get_global_rect().position.y, locale + ": the complete hint fits above the strip before the popup opens")
+				tip.free()
 				var row: HBoxContainer = ui.action_panel.strip_row
 				_check(chip.get_parent() == row and row.get_global_rect().grow(1).encloses(chip.get_global_rect()) and room.encloses(ui.action_panel.manual_button.get_global_rect()), "%s: closed up it stands in the one row, and the row still fits" % locale)
 				var words: Label = ui.action_panel.strip_text
 				var line: float = words.get_theme_font("font").get_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.get_theme_font_size("font_size")).x
 				_check(not words.text.is_empty() and line <= words.size.x + 0.5, "%s: the sentence at rest still stands whole beside it (%s: %d in %d, 蓄势 written: %s)" % [locale, words.text, int(line), int(words.size.x), bar_worded(ui)])
 				seen_small[bar_worded(ui)] = true
+				if not bar_worded(ui):
+					var width: float = chip.size.x
+					var bar: BattleFlowBar = ui.flow_bar
+					for strategy: int in [CombatStance.Value.EVADE, CombatStance.Value.ATTACK, CombatStance.Value.GUARD]:
+						bar._cycle.pressed.emit()
+						await tree.process_frame
+						var on: bool = strategy != CombatStance.Value.ATTACK
+						var icon: Texture2D = chip.get_theme_icon(&"checked" if on else &"unchecked", &"CheckButton")
+						_check(ui._flow.strategy == strategy and chip.button_pressed == on and bar._hold_icon() == icon and chip.size.x == width, "%s: the switch follows each preference without moving the row" % locale)
 			else:
 				_check(chip.text == chip.tr("蓄势", "连战") and chip.get_parent() == ui.flow_bar, "%s: on the bar it is written whole" % locale)
 	_check(seen_small.has(true), "closed up 蓄势 is written where the row has room")
-	_check(seen_small.has(false), "and stands as its tick alone where the sentence needs the room (ru)")
+	_check(seen_small.has(false), "and stands as a switch alone where the sentence needs the room (ru)")
 	language.release()
 	ui._safe.set_capability(previous)
 	ui.refresh_projection()
