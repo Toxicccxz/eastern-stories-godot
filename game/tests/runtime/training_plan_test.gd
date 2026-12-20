@@ -20,6 +20,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_offered()
 	_test_run_as_told()
 	_test_budget_is_a_cap()
+	_test_budget_across_reset()
 	_test_lowest_first()
 	_test_waits_on_experience()
 	_test_stopped_midway()
@@ -137,9 +138,8 @@ func _test_run_as_told() -> void:
 	_check(absi(spent - likely.lessons) <= maxi(3, likely.lessons / 6) and run.result.spent == spent and run.result.left == 300 - spent, "the potential about as told: %d spent, %d told" % [spent, likely.lessons])
 	_check(run.training.steps > likely.lessons and run.training.rests > 0 and run.result.rests == run.training.rests, "lessons and practices counted together, the rests on the way: %d steps, %d rests" % [run.training.steps, run.training.rests])
 	var told: String = "\n".join(ColoredLine.texts(run.lines))
-	_check(told.contains("照「柳家拳再进一层」练了一趟（其间歇了 ") and told.contains("基本拳脚 14→20 级，柳家拳 12→20 级，潜能 -%d。" % spent), "told in one piece: %s" % told)
-	_check(told.contains("这一趟能练的都练到了，收手。还留着 %d 点潜能。" % (300 - spent)), "and why it ended: %s" % told)
-	_check(run.lines[0].text.begins_with("柳淳风说道：") and (run.lines[0].text.contains("柳家拳不怕贴") or run.lines[0].text.contains("一拳比一拳沉")), "the master's word on the art first: %s" % run.lines[0].text)
+	_check(told.begins_with("潜能  花了 %d 点 · 还剩 %d 点\n基本拳脚 14→20 级\n柳家拳 12→20 级\n柳淳风说道：" % [spent, 300 - spent]), "cost and gains before the teacher's words: %s" % told)
+	_check(told.contains("照「柳家拳再进一层」练了一趟（其间歇了 ") and (told.contains("柳家拳不怕贴") or told.contains("一拳比一拳沉")), "the drill and rest are kept: %s" % told)
 	_check(_school.last_lines == ColoredLine.texts(run.lines), "they are the page's last lines")
 
 
@@ -152,11 +152,26 @@ func _test_budget_is_a_cap() -> void:
 	_check(_state.progression.potential_spent == 7 and run.training.stop == TrainingRun.Stop.BUDGET and run.result.budget_out, "seven set aside, seven spent: %d" % _state.progression.potential_spent)
 	_check(_state.skills.raw_level(&"unarmed") == 14 and _state.skills.raw_level(&"liuh-ken") == 14, "the practice went on for nothing")
 	var told: String = "\n".join(ColoredLine.texts(run.lines))
-	_check(told.contains("说好的 7 点潜能花完了，收手。还留着 293 点。") and told.contains("基本拳脚进度 +"), "said so: %s" % told)
+	_check(told.begins_with("潜能  花了 7 点 · 还剩 293 点") and told.contains("说好的潜能用完了") and told.contains("基本拳脚进度 +"), "said so: %s" % told)
 	# One point, and none: never more.
 	_stand({&"unarmed": 14, &"liuh-ken": 14}, 1)
 	run = _walk(_road(ROAD_FIST), 20, 1)
 	_check(_state.progression.potential_spent == 1 and "\n".join(ColoredLine.texts(run.lines)).contains("潜能花完了，收手。"), "the last point, and it says the potential is out")
+
+
+## TEST-ONLY: the player's next reset falls in the first rest. Its gift must
+## still be there after crossing several levels and practising for free.
+func _test_budget_across_reset() -> void:
+	_stand({&"unarmed": 5, &"liuh-ken": 5}, 50)
+	_state.essence.current = 1
+	var resets: WorldRoomResets = _session._player_resets
+	for key: String in resets.rooms():
+		resets._remaining_ms[key] = 1000
+	var run: PlayerPlanRun = _walk(_road(ROAD_FIST), 20, 25)
+	var total: int = _state.progression.potential
+	_check(total > 50 and _state.skills.raw_level(&"unarmed") > 5, "a reset and a level during the plan")
+	_check(_state.progression.potential_spent == 25 and run.result.spent == 25, "only the 25 authorised lessons, including across levels")
+	_check(run.result.left == total - 25 and run.result.budget_out, "rest gains stay in the purse")
 
 
 func _test_lowest_first() -> void:
@@ -181,7 +196,7 @@ func _test_waits_on_experience() -> void:
 	var run: PlayerPlanRun = _walk(plan, 11, 300)
 	var told: String = "\n".join(ColoredLine.texts(run.lines))
 	_check(_state.skills.raw_level(&"liuh-ken") == 11 and _state.progression.potential_spent == 0 and run.result.next == &"experience", "practised up, nothing spent")
-	_check(told.contains("柳家拳 9→11 级") and told.contains("下一步：「基本拳脚」要再往上，得先攒实战经验。"), "and told what is next: %s" % told)
+	_check(told.begins_with("潜能  花了 0 点 · 还剩 300 点\n柳家拳 9→11 级") and told.contains("下一步：「基本拳脚」要再往上，得先攒实战经验。"), "and told what is next: %s" % told)
 	_state.progression.combat_experience = 4000 # TEST-ONLY
 
 
@@ -247,7 +262,7 @@ func _test_page(tree: SceneTree) -> void:
 	await tree.process_frame
 	var spent: int = _state.progression.potential_spent
 	_check(not slip.visible and not panel.progress.running() and _state.skills.raw_level(&"unarmed") == 16 and _state.skills.raw_level(&"liuh-ken") == 16 and spent > 0 and spent <= 100, "练: both to 16 within the 100 set aside: %d" % spent)
-	_check(panel.feedback.text.contains("照「柳家拳再进一层」练了一趟") and panel.feedback.text.contains("柳淳风说道：") and panel.paths_box.is_visible_in_tree() and panel.path_rows[1].has_focus(), "the page says it, the road focused again: %s" % panel.feedback.text)
+	_check(panel.feedback.text.contains("照「柳家拳再进一层」练了一趟") and panel.feedback.text.begins_with("潜能  花了 ") and panel.feedback.text.contains("柳淳风说道：") and panel.paths_box.is_visible_in_tree() and panel.path_rows[1].has_focus(), "the page says it, the road focused again: %s" % panel.feedback.text)
 	# What was kept back is offered again; nothing is spent by that.
 	panel.path_rows[1].pressed.emit()
 	_check(slip.visible and int(slip.budget.value) == (300 - spent) - 200 and _state.progression.potential_spent == spent, "kept 200 back last time: offered again: %d" % int(slip.budget.value))

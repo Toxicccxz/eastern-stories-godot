@@ -65,6 +65,8 @@ var follow_button: Button
 ## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
 var _asides: HFlowContainer
 var _follow: PracticeOffer
+## One nudge per teacher panel, only when the player can actually follow it.
+var _practice_hint_shown: bool = false
 ## 修炼帖 (练功 三; DECISIONS「修炼帖」): over the skills, what the master asks (where his family has
 ## the words) and the roads open now (TeacherService.training_plans()), a line each; pressed, the
 ## slip asks how far and how much for the whole road. 「我自己分」 unfolds the skills, a line each
@@ -830,8 +832,8 @@ func _learn(skill_id: StringName) -> void:
 		_last_ran = false
 		_last_was_road = false
 		_rest_down(null)
-		_contact.request_learn(skill_id)
-		_show_last()
+		var lesson: LearnResult = _contact.request_learn(skill_id)
+		_show_last(lesson.completion in [LearnResult.Completion.PROGRESSED, LearnResult.Completion.LEVEL_INCREASED])
 
 
 ## 连续请教: learn again and again until something stops it (TrainingRun). With 快结算 (pacing
@@ -981,6 +983,7 @@ func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watc
 
 func _run_finished(lines: Array[ColoredLine]) -> void:
 	var road: bool = _plan != null
+	var learned: bool = not road and _practice_use.is_empty() and progress.last_stop in [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
 	_plan = null
 	# A 练习 run is the player's own: its lines are this page's last all the same.
 	if not _practice_use.is_empty():
@@ -991,7 +994,7 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	# On paper the run's lines are the reply at the paper's foot: not a second time under its line.
 	if panel.on_paper:
 		progress.hide()
-	_show_last()
+	_show_last(learned)
 	# Stopped for want of 精: the rest is the next thing to do.
 	var tired: bool = progress.last_stop == TrainingRun.Stop.WASTE_ESSENCE
 	if tired:
@@ -1042,12 +1045,20 @@ func _focus_run_button() -> void:
 		line.focus_companion(focus)
 
 
-func _show_last() -> void:
-	feedback.text = ShownText.of("\n".join(_contact.last_lines))
+func _show_last(learned: bool) -> void:
+	_find_follow(_last_skill)
+	var reply: String = "\n".join(_contact.last_lines)
+	if learned and _follow != null and not _practice_hint_shown and NpcApprenticeship.is_master_of(_contact.map.player_runtime().state, _contact.npc.definition()):
+		_practice_hint_shown = true
+		# TRANSLATORS: the player's master points out an available practice after a lesson. {skill} is the martial art, {level} the reachable level.
+		var hint: String = tr("「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。").format({
+			"skill": tr(GameContent.catalog().skill(_follow.skill_id).display_name), "level": _follow.ceiling,
+		})
+		reply = tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": hint}) + "\n" + reply
+	feedback.text = ShownText.of(reply)
 	_reply.scroll.scroll_vertical = 0
 	_quotes_dirty = true
 	_plans_dirty = true
-	_find_follow(_last_skill)
 	refresh()
 	# On paper the reply grows at the foot and the page over it shortens: the line just asked
 	# (the focus) stays in view, as with 打听's answer.

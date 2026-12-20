@@ -51677,8 +51677,14 @@ msgstr "O poder arcano só dá para praticar até o nível {level}"
 msgid "照「{path}」练了一趟"
 msgstr "Você treina seguindo \"{path}\""
 
-msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
-msgstr "Você treinou tudo o que dava desta vez e para por aí. Potencial restante: {left}."
+msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
+msgstr "Potencial  Gasto: {spent} · Restante: {left}"
+
+msgid "说好的潜能用完了，先练到这里。"
+msgstr "Você gastou o Potencial que separou para as lições."
+
+msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
+msgstr "Você pode praticar {skill} por conta própria até o nível {level}. Guarde seu Potencial para outras artes."
 
 msgid "潜能花完了，收手。"
 msgstr "Você gastou todo o Potencial e para por aí."
