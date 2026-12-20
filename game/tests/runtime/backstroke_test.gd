@@ -76,7 +76,7 @@ func _test_data() -> void:
 	var policy := CombatPerformTacticalPolicy.new(PERFORM)
 	_check(not policy.blocks_when_busy and CombatPerformTacticalPolicy.new(&"hasten").blocks_when_busy, "the busy holds every perform back but this one")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("「玄羽乱舞」之后") and tip.contains("不占拍") and tip.contains("收回 1 拍的忙；忙还有剩") and tip.contains("用 10 点内力"), "its button says when it can be played, what it does and costs: %s" % tip)
+	_check(tip.contains("「玄羽乱舞」之后") and tip.contains("不占拍") and tip.contains("收回 1 拍的忙") and tip.contains("各加 50%") and tip.contains("用 10 点内力"), "its button says when it can be played, what it does and costs: %s" % tip)
 
 
 ## 「玄羽乱舞」 ordered: its busy is marked as its; the round waits on the busy beat, only 「回锋」 lit;
@@ -119,6 +119,12 @@ func _test_game_busy() -> void:
 	_check(_order(f, ACTION), "「回锋」 ordered")
 	_advance(f, 0.0)
 	_check(not player.busy.is_busy() and f.scheduler.waiting_for_player(f.bindings) and f.scheduler.choose_attack(_any_move(f), f.bindings), "the busy gone whole: the hand is theirs again, and a move is taken")
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._modifiers.read(PLAYER).steady and f.scheduler._guard_bonus == 50, "guard survives easing the final beat")
+	f.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.DODGE, false, f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50 and not f.scheduler._steady.has(PLAYER), "dodge readies one return stroke")
+	_advance(f, 1.0)
+	_check(f.scheduler._return_bonus == 0 and _logged(f, "笔锋一转"), "an ordinary move spends the bonus even on a miss")
 
 
 ## A busy no perform left (失衡), or one untaught: no opening, no wait.
@@ -192,15 +198,15 @@ func _test_guard_settles() -> void:
 	h.scheduler._steady[PLAYER] = h.scheduler._logical_cycle - 2 # TEST-ONLY: two cycles on
 	h.scheduler._fill_modifiers(h.bindings) # TEST-ONLY
 	_check(not h.scheduler._steady.has(PLAYER) and not h.scheduler._modifiers.read(PLAYER).steady and h.bindings[0].busy.busy_value == 2, "no blow came: the guard lapsed, the busy left as it was")
-	# The busy paid off before any blow came: the guard goes with it (the player free again picks
-	# their own move), and a blow landing then says nothing of 「回锋」.
+	# The guard remains even when the busy has already ended.
 	var k: Fixtures.SchedulerFixture = _fixture(_zeros())
 	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY: on guard, the busy already over
 	k.scheduler._fill_modifiers(k.bindings) # TEST-ONLY
-	_check(not k.scheduler._steady.has(PLAYER) and not k.scheduler._modifiers.read(PLAYER).steady, "the busy over: no guard left")
+	_check(k.scheduler._steady.has(PLAYER) and k.scheduler._modifiers.read(PLAYER).steady, "the busy over: still on guard")
 	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY
 	k.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.HIT, false, k.bindings) # TEST-ONLY
 	_check(not _logged(k, "这一笔没收住"), "not busy: a landed blow says nothing of the stroke")
+	_check(k.scheduler._return_bonus == 0, "a landed blow never earns the return")
 	# An NPC's special at one on guard: the guard is down before its blows (as one busy), the busy goes on.
 	var m: Fixtures.SchedulerFixture = _fixture(_zeros())
 	m.bindings[0].busy.start_busy(2) # TEST-ONLY
@@ -324,6 +330,14 @@ func _test_hidden() -> void:
 	_advance(f, 0.0)
 	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty() and player.busy.busy_value == 1, "「回锋」's 10 force and its one beat, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
 	_check((hidden as BackstrokePerform)._guard_line().contains("锋芒收进了笔画里头") and (hidden as BackstrokePerform)._short_line().contains("「藏锋」"), "its own lines, its own name in them")
+	f.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.PARRY, false, f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50 and not player.busy.is_busy(), "藏锋 on a parry earns the same return and clears any remaining busy")
+	f.scheduler._logical_cycle += 1 # TEST-ONLY
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50, "return remains available in the next round")
+	f.scheduler._logical_cycle += 1 # TEST-ONLY
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 0, "no move played by the deadline: bonus lapses")
 
 
 ## Every draw 0 (TEST-ONLY): the attack's gates fail, the blow is dodged or parried.

@@ -12,13 +12,18 @@ extends RefCounted
 ## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): for one whose school wins its beat by holding
 ## (蓄: 鬼笠刀法's 按刀) it gives that hold too (next_hold()) — the school's basic act, not a perform:
 ## it costs no inner force, as the 守 it leads with for a 挡 school — in a round no held hand came
-## to; the round one comes, it stops (&"full") and the round is the player's (继续 lets it pick as
-## ever). `holds` off, it never holds. It still plays no perform: 「待潮」 is the player's.
+## to. It stops for the earned beat (&"full"); on 继续 it favors a heavy opening if 蓄势 is on.
+## It never orders 「待潮」. The hold preference belongs to the selected strategy.
 var available: bool = false
 var manual: bool = false
 var strategy: int = CombatStance.Value.GUARD
-## 蓄势: whether 连战 holds the blade for a 蓄 school. Follows the player across encounters.
-var holds: bool = true
+## 蓄势 is remembered per preference across encounters. 抢攻 starts with it off.
+var _hold_choices: Dictionary[int, bool] = {}
+var holds: bool:
+	get:
+		return _hold_choices.get(strategy, strategy != CombatStance.Value.ATTACK)
+	set(value):
+		_hold_choices[strategy] = value
 var started: bool = false
 var running: bool = false
 var waiting: bool = false
@@ -289,7 +294,16 @@ func next_hold(coordinator: CombatEncounterCoordinator) -> bool:
 		return false
 	if not read.hold_offered() or not read.hold_reason().is_empty():
 		return false
-	return read.beats_now(scheduler.player_id()).earned.is_empty()
+	var beats: CombatRoundBeats = read.beats_now(scheduler.player_id())
+	if not beats.spent.is_empty() or not beats.earned.is_empty():
+		return false
+	if strategy == CombatStance.Value.EVADE:
+		# Keep a known counter, an opening or a chance to interrupt. Never inspect hidden orders.
+		var target: StringName = scheduler.player_blow_target(read.bindings())
+		if target.is_empty() or scheduler.exposed(target) or not scheduler.pending_special_label(target).is_empty():
+			return false
+		return _known_tag(scheduler, read, target).is_empty()
+	return true
 
 
 ## Revalidate the decision just before the order, including a target changed since
@@ -313,6 +327,7 @@ func next_move(coordinator: CombatEncounterCoordinator) -> StringName:
 		tactic.last_move = read.chain_last_move(me)
 	var beats: CombatRoundBeats = read.beats_now(me)
 	tactic.turn = scheduler.rounds_completed() + beats.beats_taken()
+	tactic.held_opening = holds and own != null and own.holds() and not beats.earned.is_empty() and beats.spent.is_empty() and _earned_round == scheduler.rounds_completed()
 	tactic.guarded = CombatMoveTags.GUARD in beats.spent
 	if scheduler.can_target(me, _target, read.bindings()):
 		tactic.opponent_tag = _known_tag(scheduler, read, _target)

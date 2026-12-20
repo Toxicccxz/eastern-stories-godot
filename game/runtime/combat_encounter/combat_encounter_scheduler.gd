@@ -159,10 +159,14 @@ var _note_wound: Callable = Callable()
 var _exposed: Dictionary[StringName, int] = {}
 ## Who owes a beat to 失衡 still (until their busy beat is paid, or the fight ends).
 var _staggered: Dictionary[StringName, bool] = {}
-## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): who stands guard in their busy (a perform that
-## ends_busy_on_guard: 「回锋」), by the cycle they began: their busy held until the next blow at
-## them settles it, or for the rest of that round and the next at most (no blow came: it goes on).
+## 「回锋」 guard by starting cycle. It survives the last beat of 玄羽乱舞's busy
+## and stands until the next blow or the end of the next round (DECISIONS「按刀与回锋」).
 var _steady: Dictionary[StringName, int] = {}
+## The player's guard stores the taught bonus. A dodge or parry readies it until
+## the end of the following round. Only an ordinary blow of the player's own spends it.
+var _guard_bonus: int = 0
+var _return_bonus: int = 0
+var _return_until: int = -1
 ## 师娘彩蛋 花紫会 H2 (DECISIONS「七娘与解缆」): who stands in 「解缆」's 守势 (PerformFunction.
 ## earns_on_next_blow), by the round it is for (the index rounds_completed() has while it runs): the
 ## next blow at them wins them a hand by their school, landed or not; the round ends, it is spent.
@@ -1090,18 +1094,20 @@ func planned_perform_label(actor_id: StringName) -> String:
 ## beats a fighter holds its next planned move, else the one it last used this round.
 func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	_modifiers.clear()
+	if _logical_cycle > _return_until:
+		_return_bonus = 0
 	var bonus: int = GameContent.catalog().pacing().combat_rules().action_tag_bonus_percent
 	if not _player_id.is_empty():
 		var mine: CombatRoundModifiers.Fighter = _modifiers.side(_player_id)
 		if _decisions.has_stances():
 			CombatStance.apply(mine, BattlePace.stance, _decisions)
 		mine.move_tag = _player_choice_tag if not _player_choice_tag.is_empty() else _round_tags.get(_player_id, &"")
-		# 师娘彩蛋第二批 B1: 「回锋」 holds a 守 in the busy, as one not busy, until the next blow at
-		# them, the busy's end, or the round after the one it began (no blow came) — whichever first.
+		# 「回锋」 still guards after it cleared the busy. Never guard a new, unrelated busy.
 		if _steady.has(_player_id):
 			var player: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
-			if player == null or not player.busy.is_busy() or _logical_cycle > _steady[_player_id] + 1:
+			if player == null or not player.busy.left_by.is_empty() or _logical_cycle > _steady[_player_id] + 1:
 				_steady.erase(_player_id)
+				_guard_bonus = 0
 			else:
 				mine.steady = true
 				mine.move_tag = CombatMoveTags.GUARD
@@ -1749,7 +1755,9 @@ func advance(
 		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL and not _one_beat():
 			var guard: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id))
 			if guard != null and guard.ends_busy_on_guard:
-				_steady[_player_id] = _logical_cycle
+				# Between rounds the order belongs to the coming round.
+				_steady[_player_id] = _logical_cycle if _round_running else _logical_cycle + 1
+				_guard_bonus = guard.guard_edge_percent(GameContent.catalog())
 			# 师娘彩蛋 花紫会 H2: 「解缆」 played: the next blow at the player this round wins them a hand.
 			if guard != null and guard.earns_on_next_blow:
 				_untied[_player_id] = _rounds_completed
@@ -1913,6 +1921,9 @@ func _run_round(
 			_tide.clear()
 			_edge_owed.clear()
 			_edge_live.clear()
+			_steady.clear()
+			_guard_bonus = 0
+			_return_bonus = 0
 			return RoundStep.ENDED
 		# Interleaved: the next fighter's beat; else this one's beats together.
 		if _beat_rules.interleaved:
@@ -2157,9 +2168,12 @@ func _take_beat(
 	# 战斗拍数 E: the blow of this beat is the beat's own (a 重 weighs two); none other is.
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = true
-	# 师娘线修补二 乙: the first blow of the round a 「待潮」 hold's hand came in is surer and heavier
-	# (only a blow of the holder's own beat: a riposte in someone else's is filled without it).
-	var edge: int = held_edge(actor_id)
+	# Only a plain attack can meet the guard. Help the defender slip or turn that blow.
+	if not is_player and _guard_bonus > 0 and _steady.has(_player_id):
+		_modifiers.side(_player_id).add(0, 0, _guard_bonus, _guard_bonus)
+	# Both the return and the held cut apply on the player’s own beat, never a riposte.
+	var returning: bool = is_player and _return_bonus > 0
+	var edge: int = _return_bonus if returning else held_edge(actor_id)
 	if edge > 0:
 		_modifiers.side(actor_id).add(edge, edge, 0, 0)
 	event = _process_participant(participant, bindings, random_source, effect_registry, pick.chosen, pick.courage, pick.ordered)
@@ -2173,9 +2187,14 @@ func _take_beat(
 	# The blow's event stands first (its sequence and order were taken when it resolved); the
 	# line on the edge it carried follows it.
 	if edge > 0 and event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null and _struck_move(event.resolution) != null:
-		_edge_live.erase(actor_id)
-		# TRANSLATORS: the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
-		_emit(_note_event(actor_id, TranslationServer.translate("$N这头一刀是按着刀等来的，又准又重。"), ColoredLine.HIC))
+		if returning:
+			_return_bonus = 0
+			# TRANSLATORS: $N is the player striking after a successful 回锋 or 藏锋.
+			_emit(_note_event(actor_id, TranslationServer.translate("$N笔锋一转，借着来势落下了这一笔。"), ColoredLine.HIY))
+		else:
+			_edge_live.erase(actor_id)
+			# TRANSLATORS: the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
+			_emit(_note_event(actor_id, TranslationServer.translate("$N这头一刀是按着刀等来的，又准又重。"), ColoredLine.HIC))
 	var npc_beat: bool = false
 	if event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null:
 		var resolution: CombatSliceOpportunityResult = event.resolution
@@ -2507,14 +2526,19 @@ func _settle_guard(victim_id: StringName, outcome: CombatAttackResult.Outcome, f
 	if not _steady.has(victim_id):
 		return
 	_steady.erase(victim_id)
+	var bonus: int = _guard_bonus
+	_guard_bonus = 0
 	var victim: CombatSliceCharacterBinding = _find_binding(bindings, victim_id)
 	if victim == null or felled or victim.life_status != CombatSliceLifeStatus.Value.ACTIVE:
 		return
-	if outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY] and victim.busy.is_busy():
-		victim.busy.restore(0, 0)
+	if outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY]:
+		if victim.busy.is_busy() and victim.busy.left_by.is_empty():
+			victim.busy.restore(0, 0)
+		_return_bonus = bonus
+		_return_until = _logical_cycle + 1
 		# TRANSLATORS: 「回锋」 met the enemy's blow: $N the player, whose busy (忙) after 「玄羽乱舞」 ends here.
 		_emit(_note_event(victim_id, TranslationServer.translate("$N这一笔收住了，身形重又活泛起来。"), ColoredLine.HIY))
-	elif outcome == CombatAttackResult.Outcome.HIT and victim.busy.is_busy():
+	elif outcome == CombatAttackResult.Outcome.HIT and victim.busy.is_busy() and victim.busy.left_by.is_empty():
 		# TRANSLATORS: 「回锋」 did not meet the enemy's blow: $N the player, still busy (忙) after 「玄羽乱舞」.
 		_emit(_note_event(victim_id, TranslationServer.translate("$N这一笔没收住，身形还滞着。"), ColoredLine.HIR))
 

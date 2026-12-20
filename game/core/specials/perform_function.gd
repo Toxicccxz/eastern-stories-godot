@@ -63,6 +63,11 @@ func held_edge_percent(_catalog: ContentCatalog) -> int:
 	return 0
 
 
+## Dodge/parry while guarding, then attack/damage on one stroke if the guard succeeds.
+func guard_edge_percent(_catalog: ContentCatalog) -> int:
+	return 0
+
+
 func perform(_context: SpecialContext) -> bool:
 	return false
 

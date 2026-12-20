@@ -285,12 +285,13 @@ func _holds() -> void:
 	_check(fight.read().beats_now(PLAYER).earned.size() == 1 and fight.read().beats_now(PLAYER).remaining == 3 and not fight.read().unaffordable_moves().has(tide._quick(f)), "what it stopped for is there to play: three beats, a move affordable")
 	flow.resume()
 	_check(flow.running and not flow.next_hold(fight), "继续: no hold in the round the hand came to")
-	for beat: int in 3:
+	for beat: int in 2:
 		move = flow.next_move(fight)
 		_check(not move.is_empty() and f.scheduler.choose_attack(move, f.bindings), "继续: beat %d of that round is a move" % (beat + 1))
 		flow.ordered(true)
 		tide._advance(f, 1.0)
-		_check(beat == 2 or not flow.next_hold(fight), "and never a hold in it")
+		if beat == 0:
+			_check(fight.read().beats_now(PLAYER).spent == [CombatMoveTags.HEAVY] and not flow.next_hold(fight), "继续 on 蓄满 leads with a heavy blow")
 	steps = 0
 	while f.scheduler.round_running() and steps < 6:
 		tide._advance(f, 1.0)
@@ -300,6 +301,38 @@ func _holds() -> void:
 	flow.holds = false
 	_check(not flow.next_hold(fight) and not flow.next_move(fight).is_empty(), "蓄势 off: no hold, a move")
 	flow.holds = true
+	flow.strategy = CombatStance.Value.ATTACK
+	_check(not flow.holds and not flow.next_hold(fight), "抢攻 starts without 按刀")
+	flow.holds = true
+	_check(flow.next_hold(fight), "抢攻 may opt in")
+	flow.strategy = CombatStance.Value.GUARD
+	flow.holds = false
+	flow.strategy = CombatStance.Value.ATTACK
+	_check(flow.holds, "the two preferences keep independent choices")
+	# 应变 only reacts to what the player could read.
+	var reading: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	Beats._learn(reading.bindings[1], Beats.SPRING)
+	var planned := CombatNpcBeatPlan.new(ENEMY)
+	planned.append(CombatNpcBeatPlan.Entry.new(Beats.SPRING_HEAVY, CombatMoveTags.HEAVY, 2))
+	reading.scheduler._plans[ENEMY] = planned # TEST-ONLY
+	reading.encounter.set_current_target(ENEMY, PLAYER)
+	var adapt := CombatBattleFlow.new().update(fight.use(reading))
+	adapt.strategy = CombatStance.Value.EVADE
+	adapt.resume()
+	_check(adapt.next_hold(fight), "应变 does not see a hidden heavy")
+	for _index: int in reading.scheduler.decisions().recognise_after:
+		MoveRecognition.note(reading.bindings[0].state, Beats.SPRING_HEAVY)
+	_check(not adapt.next_hold(fight) and not adapt.next_move(fight).is_empty(), "应变 counters the recognised move instead of holding")
+	# Resuming after a manual quick move must never turn the last beat into an automatic hold.
+	var quick: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	tide._advance(quick)
+	var resumed := CombatBattleFlow.new().update(fight.use(quick))
+	_check(quick.scheduler.choose_attack(tide._quick(quick), quick.bindings), "manual quick move")
+	resumed.ordered()
+	tide._advance(quick)
+	resumed.update(fight)
+	resumed.resume()
+	_check(fight.read().beats_now(PLAYER).remaining == 1 and not resumed.next_hold(fight) and not resumed.next_move(fight).is_empty(), "继续 after a move spends the last beat on a move")
 	# A hold taken by hand stops it for 蓄满 too (the stop is the school's, not the switch's).
 	var g: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
 	tide._advance(g)

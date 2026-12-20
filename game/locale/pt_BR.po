@@ -42959,8 +42959,8 @@ msgstr "Essa é a primeira forma dos Sete segredos do Passo Místico. Pergunte a
 msgid "回锋"
 msgstr "Traço de retorno"
 
-msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
-msgstr "Quando terminar de girar, não se apresse em tomar fôlego. Quando vier o golpe do outro lado, traga a ponta do pincel de volta."
+msgid "转完就收。等他一招走空，你的下一笔就该落下去了。"
+msgstr "Recolha a ponta do pincel assim que parar de girar. Quando ele errar o golpe, faça o próximo traço."
 
 msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
 msgstr "Quando você termina de girar, o corpo fica vazio. Nesse vazio, não pense em girar de novo; pense em recolher."
@@ -52127,8 +52127,8 @@ msgstr "O oponente não pode agir nesta rodada"
 msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
 msgstr "Se firmar não custa turno nenhum seu. Mas se nessa rodada ele não tiver mais turno, você vai se firmar para quem? Aí não se firme. E, depois de se firmar, não vá você tirar o equilíbrio dele: se ele não fica de pé, aquele golpe não vem, e você se firmou à toa."
 
-msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
-msgstr "Com esse puxão você recupera primeiro um fôlego, venha ele ou não. Depois, se o outro ataca e você recolhe a tempo, os turnos ocupados acabam; se não recolhe e leva o golpe, os que restam seguem seu curso."
+msgid "这一勒，先勒回一口气。他若追来，闪过去也好，架开也好，趁他的力道还没收回去，落下一笔。你试试，这一笔是不是又准又重？"
+msgstr "Esse puxão dá tempo de respirar. Se ele vier atrás, esquive ou apare e faça o próximo traço antes que ele recue o braço. Experimente. Não ficou mais certeiro e pesado?"
 
 msgid "逆灵宫 · 收管"
 msgstr "Palácio Negro · custódia"
@@ -52140,8 +52140,8 @@ msgctxt "连战"
 msgid "蓄势"
 msgstr "Espera"
 
-msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
-msgstr "Ligado: numa rodada sem turno ganho esperando, o Auto põe primeiro a mão no cabo; quando esse turno chega, ele para, e essa rodada quem decide é você."
+msgid "各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"
+msgstr "Cada estratégia lembra sua opção. Desativado por padrão na ofensiva. Só segura a lâmina no primeiro tempo. A adaptação prioriza contra-ataques, interrupções e brechas. Pausa ao carregar. Continuar prioriza um golpe pesado."
 
 msgid "蓄满"
 msgstr "Pronto"
@@ -52158,14 +52158,17 @@ msgstr "O turno ganho esperando: o primeiro corte sai mais certeiro que de costu
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. O primeiro corte do turno ganho esperando é mais certeiro e mais pesado. Mão no cabo só uma vez por rodada."
 
+msgid "$N笔锋一转，借着来势落下了这一笔。"
+msgstr "$N{:o} vira o pincel e aproveita o impulso do golpe para traçar outra linha."
+
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente causa {soften}% menos dano a você e — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
-msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa, e não gasta turno: tira {ease} desses turnos ocupados; se ainda restar algum, protege do próximo golpe do oponente, e se você esquivar ou aparar os que restam também acabam; usa {force} de Força interior"
+msgid "只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力"
+msgstr "Só durante a recuperação da Dança selvagem da pena escura. Sem gastar tempo, reduz a recuperação em {ease} e concede +{edge}% de esquiva e aparo até o próximo golpe ou o fim da próxima rodada. Esquivar ou aparar o próximo golpe comum dá +{edge}% de ataque e dano no próximo golpe até o fim da rodada após a defesa. Custa {force} de Força interior."
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, dois turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."

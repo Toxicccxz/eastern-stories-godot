@@ -42873,8 +42873,8 @@ msgstr "Esa es la primera forma de los Siete secretos del Paso Místico. Pregún
 msgid "回锋"
 msgstr "Trazo de retorno"
 
-msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
-msgstr "Al terminar de girar, no te apures a tomar aire. Cuando venga el golpe del de enfrente, devuelve la punta del pincel."
+msgid "转完就收。等他一招走空，你的下一笔就该落下去了。"
+msgstr "Recoge la punta al terminar de girar. En cuanto falle el golpe, da la siguiente pincelada."
 
 msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
 msgstr "Cuando terminas de girar, el cuerpo queda vacío. En ese vacío, no pienses en girar otra vez; piensa en recoger."
@@ -52041,8 +52041,8 @@ msgstr "El rival no puede moverse en esta ronda"
 msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
 msgstr "Plantarte no te cuesta ningún turno. Pero si en esa ronda ya no le queda turno, ¿para quién te plantas? Entonces no lo hagas. Y una vez que te plantes, no vayas a tumbarlo por tu cuenta: si no se tiene en pie, ese golpe no llega, y te has plantado para nada."
 
-msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
-msgstr "Con ese tirón recuperas primero un respiro, venga él o no. Después, si el de enfrente ataca y tú recoges a tiempo, se acaban los turnos ocupados; si no recoges y te golpean, los que quedan siguen su curso."
+msgid "这一勒，先勒回一口气。他若追来，闪过去也好，架开也好，趁他的力道还没收回去，落下一笔。你试试，这一笔是不是又准又重？"
+msgstr "Así recuperas el aliento. Si te sigue, esquiva o desvía el golpe y da otra pincelada antes de que retire el brazo. Prueba. ¿A que es más certera y contundente?"
 
 msgid "逆灵宫 · 收管"
 msgstr "Palacio Negro · custodia"
@@ -52054,8 +52054,8 @@ msgctxt "连战"
 msgid "蓄势"
 msgstr "Espera"
 
-msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
-msgstr "Activado: en un asalto sin turno contenido, Auto pone primero la mano en la empuñadura; cuando llega el turno contenido se detiene, y ese asalto lo decides tú."
+msgid "各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"
+msgstr "Cada táctica recuerda su ajuste. Desactivado de inicio en ofensiva. Solo retiene la espada en el primer tiempo. Adaptación prioriza contrarrestar, interrumpir y aprovechar fisuras. Pausa al cargar. Continuar da prioridad al golpe fuerte."
 
 msgid "蓄满"
 msgstr "Listo"
@@ -52072,14 +52072,17 @@ msgstr "El turno ganado esperando: su primer tajo sale más certero que de costu
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. El primer tajo del turno ganado esperando es más certero y más fuerte. La mano en la empuñadura, solo una vez por asalto."
 
+msgid "$N笔锋一转，借着来势落下了这一笔。"
+msgstr "$N{:el} {N:giras|gira} el pincel y {N:aprovechas|aprovecha} el impulso del golpe para dar otra pincelada."
+
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Toma una guardia sin gastar turno: en esta ronda, el siguiente golpe del rival te hace un {soften}% menos de daño y, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda). Solo puedes tomarla si al rival aún le queda algún movimiento en esta ronda; si después lo dejas sin equilibrio por tu cuenta, ese golpe no llega; usa {force} de Fuerza interior"
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
-msgstr "Solo en los turnos ocupados que deja \"Danza salvaje de la pluma oscura\", y no gasta turno: quita {ease} de esos turnos ocupados; si aún queda alguno, cubre el siguiente golpe del rival, y si lo esquivas o lo bloqueas se acaban también los que quedaban; usa {force} de Fuerza interior"
+msgid "只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力"
+msgstr "Solo durante la recuperación de Danza salvaje de la pluma oscura. Sin gastar tiempo, acorta la recuperación en {ease} y otorga +{edge}% a la evasión y al bloqueo hasta el próximo golpe o el final de la ronda siguiente. Esquivar o desviar el próximo golpe normal otorga +{edge}% al ataque y al daño del siguiente golpe hasta el final de la ronda posterior a la defensa. Cuesta {force} de Fuerza interior."
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "Su 'Danza salvaje de la pluma oscura' da siete vueltas, cada una más rápida que la anterior. ¿Y cuando termina? Cuando termina, se queda ahí plantado, dos turnos sin poder hacer nada; y eso es justo lo que espera el de enfrente."

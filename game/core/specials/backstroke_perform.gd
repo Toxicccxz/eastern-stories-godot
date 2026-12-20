@@ -13,22 +13,27 @@ extends PerformFunction
 ## (measured, the guard alone met a blow it stopped in under a third of the plays, and
 ## 「玄羽乱舞」 with 「回锋」 still lost more fights than no 「玄羽乱舞」 at all); the guard may end the rest.
 ## DECISIONS「玄羽乱舞的忙」: with the game's busy 2 after 「玄羽乱舞」 one beat of it is left, so
-## EASE 1 ends it whole and the guard has nothing to settle; it stands for a longer busy (the
-## knob at hasten.c's 3).
+## EASE 1 ends it whole. The guard still stands: meeting the next blow earns EDGE on the
+## player's following ordinary attack. EDGE also strengthens the guard. At hasten.c's 3 the guard can also clear the rest.
 ## Its number is the skill's own (skills.json `perform_rules.backstroke.numbers`):
 ## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
 const SKILL: StringName = &"mysterrier"
 const NUMBERS: StringName = &"backstroke"
 const FORCE: String = "force"
 const EASE: String = "ease"
+const EDGE: String = "edge"
 
 
 func _init() -> void:
 	id = &"backstroke"
 	label = "「回锋」"
-	number_keys = [FORCE, EASE]
+	number_keys = [FORCE, EASE, EDGE]
 	in_busy_of = &"hasten"
 	ends_busy_on_guard = true
+
+
+func guard_edge_percent(catalog: ContentCatalog) -> int:
+	return catalog.skill(SKILL).perform_number(NUMBERS, EDGE)
 
 
 func perform(context: SpecialContext) -> bool:
@@ -76,5 +81,5 @@ func hint(catalog: ContentCatalog) -> String:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	if skill == null:
 		return ""
-	# TRANSLATORS: hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once (all of it, as the game's numbers stand; the guard is for a longer busy). 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
-	return TranslationServer.translate("只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "ease": skill.perform_number(NUMBERS, EASE)})
+	# TRANSLATORS: {ease} beats recovered, {edge} percent bonus, {force} internal power cost.
+	return TranslationServer.translate("只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "ease": skill.perform_number(NUMBERS, EASE), "edge": guard_edge_percent(catalog)})

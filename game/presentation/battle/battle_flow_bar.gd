@@ -141,7 +141,7 @@ func _words() -> void:
 	# TRANSLATORS: a switch on the 连战 (continuous combat) bar, shown to a 鬼笠馆 fighter: on, 连战 holds the blade (按刀) for them in a round with no held move. Keep it short (a chip).
 	_hold_word = tr("蓄势", "连战")
 	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
-	var hold_hint: String = tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。")
+	var hold_hint: String = tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")
 	var free_note: String = tr("仅影响自动选招，切换不耗拍。")
 	_hold_chip.tooltip_text = hold_hint + "\n" + free_note
 	_size_hold()

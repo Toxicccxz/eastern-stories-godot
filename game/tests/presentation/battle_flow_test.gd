@@ -201,7 +201,7 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 			var ink: float = chip.get_theme_font("font").get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip.get_theme_font_size("font_size")).x
 			var pad: float = chip.get_theme_stylebox("normal").get_minimum_size().x
 			_check(chip.is_visible_in_tree() and ink + pad <= chip.size.x and room.encloses(chip.get_global_rect()), "%s: 蓄势 (%s) fits with its rims on %s" % [locale, chip.text, view.size])
-			_check(chip.tooltip_text.begins_with(chip.tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。")), locale + ": its hover says what it does")
+			_check(chip.tooltip_text.begins_with(chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")), locale + ": its hover says what it does")
 			if ui.action_panel._compact:
 				var row: HBoxContainer = ui.action_panel.strip_row
 				_check(chip.get_parent() == row and row.get_global_rect().grow(1).encloses(chip.get_global_rect()) and room.encloses(ui.action_panel.manual_button.get_global_rect()), "%s: closed up it stands in the one row, and the row still fits" % locale)
