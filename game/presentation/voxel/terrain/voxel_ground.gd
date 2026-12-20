@@ -962,7 +962,9 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 	var shoulder := 0.0
 	if packed:
 		shoulder = _shoulder(cell,cells)
-		if style.has("paddock"):
+		if style.has("shale"):
+			_shale(cell,colors,shoulder,style["shale"])
+		elif style.has("paddock"):
 			_paddock(cell,colors,shoulder,style["paddock"])
 		else:
 			_packed_earth(cell,colors,shoulder)
@@ -1024,6 +1026,37 @@ func press_wheels(points: Array, gauge: float) -> void:
 					_wheel_marks[at] = -2 if pressure>0.3 else -1
 				elif distance<9.0 and pressure>0.1 and not _wheel_marks.has(at):
 					_wheel_marks[at] = 1
+
+
+## Broad shelves of split rock exposed through the worn track. Sample the
+## grain in world space, so a fracture can cross the trail and its verges.
+func _shale(cell: Vector2i, colors: Array, shoulder: float, rock: Array) -> void:
+	for z: int in [-6,-2,2,6]:
+		for x: int in [-4,4]:
+			var at := cell + Vector2i(x,z)
+			var grain := noise.get_noise_2d(at.x*0.79,at.y*0.79)
+			var chip := noise.get_noise_2d(at.x*2.6,at.y*2.6)
+			var seam := (at.y + at.x*0.28 + grain*24.0 + chip*3.2) / 29.0
+			var row := floori(seam)
+			var cross := (at.x - at.y*0.35 + row*37.0 + grain*24.0) / 53.0
+			var mark := Shapes.place_seed(floori(cross),row)
+			var split := fposmod(seam,1.0)
+			var edge := split < 0.10 or fposmod(cross,1.0) < 0.047
+			var broken := mark%11 < 2 or grain + shoulder*0.23 < -0.18
+			var palette := colors if broken else rock
+			var grade := 0.54 + 0.27*grain + 0.12*chip - 0.22*shoulder
+			var top := 0.0
+			if not broken:
+				grade += 0.045*((mark>>4)%7-3)
+				top = 0.012 + 0.01*((mark>>9)%3)
+				if edge:
+					top -= 0.021
+					grade -= 0.26
+				elif split < 0.22:
+					grade += 0.13
+					top += 0.012
+			var tint := String(palette[clampi(roundi(grade*(palette.size()-1)),0,palette.size()-1)])
+			shapes.box(parent,_point(at)+Vector3.UP*(top-0.07),Vector3(0.25,0.14,0.125),tint)
 
 
 ## Four adjoining clods per ground cell. Sample across the cell boundaries

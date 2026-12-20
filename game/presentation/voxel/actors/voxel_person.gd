@@ -11,6 +11,7 @@ const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
 const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd")
 const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
+const DoorPeek = preload("res://presentation/voxel/actors/voxel_door_peek.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
 const HEIGHTS: Dictionary = {
@@ -224,6 +225,7 @@ var look: Dictionary = {}
 var drawn: PackedStringArray = []
 
 var costume: Costume
+var peek: DoorPeek
 var _idle_offset: float = 0.0
 var _towel: Node3D
 var _tea: TeaService
@@ -265,6 +267,8 @@ func configure(data: Dictionary) -> void:
 	look = data
 	_palms = data.get("palms",false)
 	_shade_eyes = data.get("shade_eyes",false)
+	if data.has("peek_door"):
+		peek = DoorPeek.new(StringName(data["peek_door"]))
 	coat = String(data.get("coat", coat))
 	hat = bool(data.get("hat", false))
 	headless = bool(data.get("headless", false))
@@ -1029,6 +1033,12 @@ func _tone(hex: String) -> String:
 	var shade: float = Color(hex).get_luminance()-0.45
 	return (base.lightened(shade*0.5) if shade>0 else base.darkened(-shade*0.6)).to_html(false)
 
+func can_peek() -> bool:
+	return at_ease and not walking and not fighting and _guard == 0.0 and limp == 0.0 \
+		and not sitting and _sit == 0.0 and staged_amount == 0.0 and showing.is_empty() \
+		and pose == "stand" and gesture.is_empty()
+
+
 func _process(delta: float) -> void:
 	if not stone.is_empty():
 		return
@@ -1152,6 +1162,10 @@ func _process(delta: float) -> void:
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
 	if sentry:
 		_stand_watch(delta)
+	elif peek != null and peek.active and can_peek():
+		_turn(torso, _stoop() + peek.lean)
+		_turn(arms[0], peek.right)
+		_turn(arms[1], peek.left)
 	elif _tea != null and _tea.bowl.visible:
 		_tea.offer(torso, arms)
 		gesturing = false
