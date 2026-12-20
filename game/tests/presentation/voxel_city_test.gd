@@ -84,7 +84,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"city.biaoju_house": _check_escort(map)
 			&"city.shangshu": await _check_shangshu(tree, map)
 			&"city.wall_top": _check_wall_top(map)
-			&"city.cellar": _check_cellar(map)
+			&"city.cellar": await _check_cellar(tree, map)
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -583,10 +583,42 @@ func _check_wall_top(map: WorldMapController) -> void:
 	_check(kinds.count("far_ground") == 2, "wall.c: the street below on the north, the busy yards on the south")
 
 
-func _check_cellar(map: WorldMapController) -> void:
+func _check_cellar(tree: SceneTree, map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(_view_of(map))
 	var life: Node = map.get_node_or_null("RoomLife")
 	_check("straw_patch" in kinds and (life == null or (life.get_meta("rooms", {}) as Dictionary).is_empty()), "midao1.c: the old bed, straw; a cell, no lived-in layer")
+	var view := _view_of(map)
+	var fixtures := view.geometry.fixtures
+	var up := &"city.midao1.up"
+	var down := &"city.midao1.down"
+	_check(fixtures.stairs.has(up) and fixtures.covers.has(down), "both mechanisms follow their own passage")
+	if not fixtures.stairs.has(up) or not fixtures.covers.has(down):
+		return
+	var stair := fixtures.stairs[up]
+	var straw := fixtures.covers[down]
+	var arrow := view.entrances[down]["node"] as Node3D
+	_check(not stair._flight.visible and not straw.uncovered and not arrow.visible, "closed ceiling and undisturbed bed straw")
+	var arrival := map.resolve_spawn_marker(&"city.midao1.stone_return")
+	_check(map.place_player(&"city.midao1", arrival.global_position), "stand within reach of both clues")
+	await _frames(tree, 4)
+	for id: StringName in [&"city.midao1.landmark.bed", &"city.midao1.landmark.ceiling"]:
+		var glint := view.glints.points[id]
+		_check(view.pick_at(view.camera.unproject_position(glint.global_position)) == id, "pick the raised glint for %s" % id)
+	_check(map.select_landmark(&"city.midao1.landmark.ceiling"), "can reach the ceiling")
+	map.traverse_selected_portal()
+	await _frames(tree, 46)
+	_check(map.is_portal_open(up) and stair._flight.visible and stair._lid.position.x > 0.0, "the stair unfolds when the stone moves")
+	map.session.advance_hidden_passages(3.0)
+	await _frames(tree, 35)
+	_check(not map.is_portal_open(up) and not stair._flight.visible and not straw.uncovered, "closing the ceiling leaves the straw alone")
+	_check(map.select_landmark(&"city.midao1.landmark.bed") and map.inspect_selected(), "can inspect the cot")
+	await _frames(tree, 54)
+	_check(map.session.shared_ui().details_shown() and not straw.uncovered and not arrow.visible, "the player can finish reading before the straw moves")
+	map.session.shared_ui().dismiss_current_panel()
+	await _frames(tree, 10)
+	_check(straw.is_processing() and not arrow.visible, "closing the page sets the straw moving before the arrow appears")
+	await _frames(tree, 56)
+	_check(straw.uncovered and not straw.is_processing() and arrow.visible, "inspection parts the straw and shows the passage")
 
 
 func _life_of(map: WorldMapController, zone: StringName) -> Dictionary:

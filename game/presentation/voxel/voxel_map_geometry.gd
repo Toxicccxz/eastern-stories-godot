@@ -939,6 +939,15 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 			if look.has("cornice") and height>1.0:
 				_brick_cornice(into,p,height,horizontal,look["cornice"])
 				return
+			if look.has("capstones"):
+				var caps: Array = look["capstones"]
+				var chips := Shapes.spot_rng(p, 793)
+				var top := p + Vector3.UP * (height + chips.randf_range(0.035, 0.058))
+				shapes.box(into,top,Vector3(0.491,0.139,0.491),String(caps[chips.randi_range(0,caps.size()-1)]))
+				for i: int in chips.randi_range(0, 4):
+					var at := top + Vector3(chips.randf_range(-0.16,0.16),0.071,chips.randf_range(-0.18,0.18))
+					shapes.box(into,at,Vector3(0.102,0.012,0.064),String(caps[chips.randi_range(0,caps.size()-1)]))
+				return
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"5c5a52")
 			return
 	if look.get("style","rock")=="cloth":

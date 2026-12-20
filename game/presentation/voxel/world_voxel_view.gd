@@ -246,7 +246,8 @@ func _process(delta: float) -> void:
 			return
 	for stone: SlidingStone in geometry.wilds.sliders:
 		stone.advance(map, delta if _active else 0.0)
-	if not _active:
+	var arriving := not _active
+	if arriving:
 		_activate()
 	if _quality_applied != GraphicsQuality.revision:
 		_apply_quality()
@@ -264,7 +265,7 @@ func _process(delta: float) -> void:
 	_sync_objects()
 	_sync_words()
 	geometry.sync_passages(map)
-	_reveal_entrances()
+	_reveal_entrances(arriving)
 	_bob_arrows(delta)
 	_sync_quest_marker()
 	_sync_glints(delta)
@@ -435,6 +436,8 @@ func _build() -> void:
 				shadow.reparent(roof.get_parent(),true)
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
+	for stair: Node3D in geometry.fixtures.stairs.values():
+		occlusion.register(stair, true)
 	if layout.has("street_life"):
 		var street: Dictionary = layout["street_life"]
 		var district: WorldPhysicalZoneArea2D = map.physical_zone(StringName(street["zone"]))
@@ -1873,6 +1876,7 @@ func _make_entrances() -> void:
 		s.flush()
 		entrances[passage.portal_id] = {"passage":passage,"node":marker,"label":label}
 		var arrow: Node3D = _arrow(marker,_outward(passage,portal))
+		arrow.scale *= float(settings.get("arrow_scale", 1.0))
 		arrow.set_meta("height", float(settings.get("arrow_height", 1.0)))
 		arrows[passage.portal_id] = arrow
 	for id: StringName in map.doors_by_id:
@@ -2039,6 +2043,10 @@ func _sync_quest_marker() -> void:
 	if quest_marker == null:
 		return
 	quest_marker.visible = not _marks_away()
+	# A route arrow must not betray a covered exit before the clue it uses.
+	var way: StringName = quest_marker.get_meta("way",&"")
+	if geometry.fixtures.covers.has(way) and not geometry.fixtures.covers[way].revealed():
+		quest_marker.visible = false
 	var bob: float = sin(_arrow_clock * 3.2) * 0.2
 	if quest_marker.has_meta("npc_ids"):
 		_follow_quest_person(bob)
@@ -2139,7 +2147,7 @@ func _place_quest_marker(goal: MapAtlas.Goal, state: CharacterState) -> void:
 	quest_marker.set_meta("way", step.portal.portal_id)
 	add_child(quest_marker)
 	var arrow: Node3D = _arrow(quest_marker, direction)
-	arrow.scale = Vector3.ONE * ARROW_SCALE * QUEST_ARROW_SCALE
+	arrow.scale = (arrows[step.portal.portal_id] as Node3D).scale * QUEST_ARROW_SCALE
 	arrow.rotation.y = atan2(direction.x, direction.y)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(QUEST_GLOW)
@@ -2315,13 +2323,27 @@ func _room_door(leaf: Node3D, s: Shapes, size: Vector3) -> void:
 		s.box(leaf,Vector3(0,y,0),Vector3(width-0.42,0.66,0.2),"a46a44")
 	s.box(leaf,Vector3(width*0.28,1.1,0),Vector3(0.07,0.18,0.24),"c9a35e")
 
-func _reveal_entrances() -> void:
+func _reveal_entrances(arriving: bool) -> void:
+	var fixtures := geometry.fixtures
 	for id: StringName in entrances:
 		var entry: Dictionary = entrances[id]
 		var passage: WorldPassageArea2D = entry["passage"]
+		var visible_way := passage.is_open()
+		if fixtures.stairs.has(id):
+			fixtures.stairs[id].reveal(visible_way, arriving)
+		if fixtures.covers.has(id):
+			# The clue is learned immediately. Keep the motion for when the
+			# inspection page no longer covers it, unless restoring the room.
+			var cover := fixtures.covers[id]
+			var hud := map.hud()
+			if arriving or hud == null or not hud.details_shown():
+				var player := map.player_runtime()
+				var found := player != null and player.state != null and not VoxelGlints.still_teaches(fixtures.lessons[id], player.state.marks)
+				cover.set_uncovered(found, arriving)
+			visible_way = visible_way and cover.revealed()
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
 		# The map is the backdrop while figures stand at their places in a fight.
-		(entry["node"] as Node3D).visible = passage.is_open() and distance<900.0 and not placing() and not _scene_has_screen()
+		(entry["node"] as Node3D).visible = visible_way and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:
 	var contacts := PackedVector3Array()
@@ -2421,7 +2443,16 @@ func pick_at(at: Vector2) -> StringName:
 			picked = id
 	if not picked.is_empty():
 		return picked
-	for thing: WorldNearbyThing in map.selection.nearby():
+	var nearby := map.selection.nearby()
+	# A raised glint can be several body lengths from the ground projection.
+	if glints != null and layout.has("glint_heights"):
+		for thing: WorldNearbyThing in nearby:
+			if not layout["glint_heights"].has(thing.id):
+				continue
+			var point: MeshInstance3D = glints.points.get(thing.id)
+			if point != null and point.is_visible_in_tree() and camera.unproject_position(point.global_position).distance_to(at) < 30.0:
+				return thing.id
+	for thing: WorldNearbyThing in nearby:
 		var focus: WorldFocus = map.selection.focus_of(thing,"")
 		if focus != null and map.screen_position(focus.at()).distance_to(at)<30:
 			return thing.id

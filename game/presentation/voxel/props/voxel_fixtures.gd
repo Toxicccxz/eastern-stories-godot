@@ -5,6 +5,12 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
 const PaperWindow = preload("res://presentation/voxel/props/voxel_paper_window.gd")
+const FoldingStair = preload("res://presentation/voxel/props/voxel_folding_stair.gd")
+const StrawCover = preload("res://presentation/voxel/props/voxel_straw_cover.gd")
+const CofferBay = preload("res://presentation/voxel/props/voxel_coffer_bay.gd")
+var stairs: Dictionary[StringName, FoldingStair] = {}
+var covers: Dictionary[StringName, StrawCover] = {}
+var lessons: Dictionary[StringName, Array] = {}
 var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
@@ -219,7 +225,22 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,0.93,0.07),Vector3(0.22,0.2,0.08),"3a3634")
 				s.box(root,Vector3(0,1.09,0.07),Vector3(0.16,0.14,0.03),"55514c")
 				s.box(root,Vector3(0,1.0,0.115),Vector3(0.04,0.06,0.01),"9a8a60")
+		"coffer_bay":
+			CofferBay.draw(s,root,data,w,d)
+		"folding_stair":
+			var stair := FoldingStair.new()
+			root.add_child(stair)
+			stair.build(s,data,w,d)
+			stairs[StringName(data["on_passage"])] = stair
 		"straw_patch":
+			if data.has("uncover_at"):
+				var id := StringName(data["on_passage"])
+				var cover := StrawCover.new()
+				root.add_child(cover)
+				cover.build(s,data,w,d)
+				covers[id] = cover
+				lessons[id] = GameContent.catalog().landmark(StringName(data["uncover_at"])).teaches
+				return true
 			for i: int in 32:
 				var x: float = sin(i*7.13)*w*0.43
 				var z: float = cos(i*4.31)*d*0.43
