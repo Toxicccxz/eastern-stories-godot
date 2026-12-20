@@ -54,7 +54,29 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	_session.free()
 	await tree.process_frame
+	await _test_narrow_band(tree)
 	return {"assertions": _count, "failures": _failures}
+
+
+## A rest with a target adds a long sentence. Keep the whole bar and 停止 inside after resizing.
+func _test_narrow_band(tree: SceneTree) -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(1440, 810)
+	tree.root.add_child(screen)
+	var progress := TrainingProgress.new()
+	screen.add_child(progress)
+	progress._build_band()
+	progress.band.visible = true
+	progress.band_status.text = "连续打坐：已做 13 次，歇息中……".repeat(4)
+	for size: Vector2i in [Vector2i(960, 540), Vector2i(1440, 810)]:
+		screen.size = size
+		for frame: int in 6:
+			await tree.process_frame
+		var room := screen.get_visible_rect()
+		_check(room.encloses(progress.band_status.get_global_rect()) and room.encloses(progress.band_bar.get_global_rect()) and room.encloses(progress.band_stop.get_global_rect()), "the long count, bar and 停止 fit on %s" % size)
+		if size.x == 960:
+			_check(progress.band_status.get_line_count() > 1, "the long count wraps on a small canvas")
+	screen.free()
 
 
 ## 连续请教 on the panel: three lessons, then it stops before the fourth would take the
@@ -260,6 +282,11 @@ func _test_while_running(tree: SceneTree) -> void:
 	_state.recovery.inner_force.current = 0
 	page.exercise_run_button.pressed.emit()
 	_check(page.progress.running() and page.exercise_button.disabled and not page.exercise_amount.editable, "连续打坐 runs, 打坐 and its amount grey")
+	var run: PlayerTrainingRun = page.progress._run
+	page.set_compact(true)
+	_check(page.sheet_open() and page.progress._run == run and page.progress.stop_button.has_focus(), "shrinking keeps the same 连续打坐 and its 停止 on the sheet")
+	page.set_compact(false)
+	_check(page.progress._run == run and page.progress.is_visible_in_tree(), "the same run continues beside the chart on widening")
 	_hud.menu.show_tab(GameMenu.Tab.CHARACTER)
 	_check(not page.progress.running() and ColoredLine.texts(_session.martial_arts().last_lines).back() == "你停了下来。", "another tab stops it")
 	# A run started further down shows under its own row (the bar sat above it).
