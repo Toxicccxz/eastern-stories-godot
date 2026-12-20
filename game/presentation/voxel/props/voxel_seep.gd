@@ -5,6 +5,7 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const GATHER := 0.37
 const SPREAD := 0.48
+const GLINT := 0.72
 const GRAVITY := 9.8
 const STREAKS := 6
 
@@ -19,6 +20,7 @@ var _period: float
 var _age := 0.0
 var _foot: Vector3
 var _spray := PackedVector3Array()
+var _grain: Array[Rect2] = []
 var _count := 0
 
 
@@ -41,7 +43,7 @@ func build(s: Shapes, data: Dictionary, w: float, d: float) -> void:
 	_water.transform_format = MultiMesh.TRANSFORM_3D
 	_water.use_colors = true
 	_water.mesh = s.cube
-	_water.instance_count = STREAKS + 4 + 3 # Four broken edges and up to three beads.
+	_water.instance_count = 2 * STREAKS + 4 + 3 # Damp strokes, their glints, four edges and the spray.
 	_water.custom_aabb = AABB(Vector3(-w * 0.5, 0, -d * 0.5), Vector3(w, _height, d)).grow(0.1)
 	var drops := MultiMeshInstance3D.new()
 	drops.multimesh = _water
@@ -52,17 +54,18 @@ func build(s: Shapes, data: Dictionary, w: float, d: float) -> void:
 	for i: int in STREAKS:
 		var z := (i - 2.5) * 0.064
 		var at := Vector3(_rng.randf_range(-0.12, 0.12), 0.05, z)
-		var length := _rng.randf_range(0.31, 0.51) - absf(z)
-		_box(at * _span, Vector3(length, 0.006, 0.052) * _span, Color("14202a"), 0.38 - absf(z))
+		var size := Vector2(_rng.randf_range(0.31, 0.51) - absf(z), 0.052)
+		_grain.append(Rect2(Vector2(at.x, z) - size * 0.5, size))
+		_box(at * _span, Vector3(size.x, 0.006, size.y) * _span, Color("14202a"), 0.38 - absf(z))
 	_next()
 	_process(_rng.randf() * _period)
 
 
 func _next() -> void:
 	# Vary the pause, never the acceleration or the time it takes to splash.
-	var rest := maxf(0.14, _interval - _impact - SPREAD)
-	_period = _impact + SPREAD + rest * _rng.randf_range(0.34, 1.66)
-	_foot = Vector3(_rng.randf_range(-0.08, 0.08), 0.061, _rng.randf_range(-0.06, 0.06)) * _span
+	var rest := maxf(0.14, _interval - _impact - GLINT)
+	_period = _impact + GLINT + rest * _rng.randf_range(0.34, 1.66)
+	_foot = Vector3(_rng.randf_range(-0.08, 0.08), 0.061, _rng.randf_range(-0.06, 0.06))
 	_spray.resize(_rng.randi_range(2, 3))
 	var angle := _rng.randf() * TAU
 	for i: int in _spray.size():
@@ -78,13 +81,15 @@ func _process(delta: float) -> void:
 	while _age >= _period:
 		_age -= _period
 		_next()
-	if _age >= _impact + SPREAD and _water.visible_instance_count == STREAKS:
+	if _age >= _impact + GLINT and _water.visible_instance_count == STREAKS:
 		return
 	_count = STREAKS
 	if _age < _impact:
 		_fall()
-	elif _age < _impact + SPREAD:
-		_splash(_age - _impact)
+	elif _age < _impact + GLINT:
+		if _age < _impact + SPREAD:
+			_splash(_age - _impact)
+		_glints(_age - _impact)
 	if _water.visible_instance_count != _count:
 		_water.visible_instance_count = _count
 
@@ -93,7 +98,7 @@ func _fall() -> void:
 	var growth := smoothstep(0.0, GATHER, _age)
 	var flight := maxf(0.0, _age - GATHER)
 	var y := _height - 0.1 * growth - 0.5 * GRAVITY * flight * flight
-	var tip := _foot + Vector3.UP * y
+	var tip := _foot * _span + Vector3.UP * y
 	var tail := 0.055 * growth + 0.12 * flight
 	_box(tip + Vector3.UP * (0.04 + tail * 0.5), Vector3(0.031, tail, 0.031), _tint, 0.55 * growth)
 	_box(tip + Vector3.UP * 0.033, Vector3(0.061, 0.069, 0.061) * growth, _tint, 0.87 * growth)
@@ -110,11 +115,28 @@ func _splash(t: float) -> void:
 		var offset := Vector3(side * radius, 0, shift) if i % 2 else Vector3(shift, 0, side * radius)
 		var length := minf(radius, 0.105 + 0.04 * sin(i * 1.67))
 		var size := Vector3(0.024, 0.009, length) if i % 2 else Vector3(length, 0.009, 0.024)
-		_box(_foot + offset * _span, size * _span, _tint, maxf(0.0, 0.79 - u * (0.79 + i * 0.12)))
+		_box((_foot + offset) * _span, size * _span, _tint, maxf(0.0, 0.79 - u * (0.79 + i * 0.12)))
 	for v: Vector3 in _spray:
 		var at := t * (v - Vector3.UP * (0.5 * GRAVITY * t))
 		if at.y > 0.0:
-			_box(_foot + at, Vector3.ONE * (0.046 - t * 0.052), _tint.lightened(0.35), 0.91 - u * 0.61)
+			_box(_foot * _span + at, Vector3.ONE * (0.046 - t * 0.052), _tint.lightened(0.35), 0.91 - u * 0.61)
+
+
+## The light travels along the wet grain after the spray has fallen.
+## Only part of each damp stroke catches it, nearest the impact first.
+func _glints(t: float) -> void:
+	for strip: Rect2 in _grain:
+		var center := strip.get_center()
+		var distance := absf(center.y - _foot.z)
+		var age := t - distance * 1.8
+		if age <= 0.0 or age >= 0.32:
+			continue
+		var flash := smoothstep(0.0, 0.075, age) * (1.0 - smoothstep(0.075, 0.32, age))
+		var length := strip.size.x * (0.21 + 0.41 * flash)
+		var x := clampf(_foot.x, strip.position.x + length / 2, strip.end.x - length / 2)
+		var at := Vector3(x, 0.055, center.y) * _span
+		var size := Vector3(length, 0.003, strip.size.y * 0.76) * _span
+		_box(at, size, _tint.lightened(0.32), flash * (0.58 - distance))
 
 
 func _box(at: Vector3, size: Vector3, tone: Color, alpha: float) -> void:

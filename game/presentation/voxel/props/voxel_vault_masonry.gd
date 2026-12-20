@@ -3,6 +3,7 @@ extends RefCounted
 ## Brickwork in local coordinates. +Z faces the open space, y=0 is the floor.
 ## Arches are stepped courses, with individual projecting headers and a stone key.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const CandleMoth = preload("res://presentation/voxel/props/voxel_candle_moth.gd")
 var _s: Shapes
 var _root: Node3D
 var _look: Dictionary
@@ -89,16 +90,25 @@ func arch(w: float, d: float) -> void:
 ## The surviving haunch of a barrel vault. Course by course the arch reaches
 ## further in from the side wall. Breaks in the top rows expose the bond.
 func haunch(w: float, d: float) -> void:
+	_s.compact[_root] = true
 	var spring := float(_look.get("spring", 2.06))
 	var rise := float(_look.get("rise", 1.98))
 	var courses := 10
 	var count := maxi(3, roundi(w / 0.59))
 	var pitch := w / count
 	var pier := float(_look.get("pier", 0.53))
+	# Across the bay, only the strengthened strip of a ruined vault survives
+	# to its full reach. Its neighbours break away at different courses.
+	var rib := -1
+	if count >= 5 and _look.has("rib"):
+		rib = clampi(roundi(float(_look["rib"]) * (count - 1)), 2, count - 3)
 	for i: int in count:
 		var x := (i + 0.5) * pitch - w / 2
 		var pillar := i == 0 or i == count - 1
 		var stagger := 0 if pillar else _rng.randi_range(0, 1)
+		var bound := rib >= 0 and absi(i - rib) <= 1
+		if rib >= 0:
+			stagger = 0 if bound else mini(5, absi(i - rib) + _rng.randi_range(-2, 0))
 		var ledge := pier if pillar else 0.13
 		for row: int in 11:
 			var h := spring / 11
@@ -118,22 +128,59 @@ func haunch(w: float, d: float) -> void:
 			var last := reach
 			reach = ledge + d * (1.0 - cos(theta))
 			var crown := spring + rise * sin(theta)
-			var thickness := 0.41 if pillar else 0.28
+			var thickness := 0.48 if bound else (0.41 if pillar else 0.28)
 			var tile := Vector3(x, y + thickness / 2, (reach + last) / 2)
 			var width := reach - last + 0.042
 			var h := crown - y + thickness
 			var tone := _pick() if not pillar else "705446"
+			if bound and i != rib:
+				tone = "664238" if row % 3 else "84503c"
 			_box(tile + Vector3.UP * (crown - y) / 2, Vector3(pitch - 0.009, h, width), tone)
 			# Lime crust, isolated on the upward faces. Retain the curved
 			# silhouette on the exposed side of the arch as well as below it.
 			var cap := Vector3(x, crown + thickness, tile.z)
-			if pillar:
+			if bound and i != rib:
+				var trim := "926c4b" if row % 3 else "684338"
+				_box(cap, Vector3(pitch + 0.011, 0.091, width), trim)
+				_box(cap + Vector3.UP * 0.052, Vector3(pitch * 0.67, 0.082, width - 0.026), tone)
+				if row > 4 and _rng.randf() < 0.68:
+					var flake := cap + Vector3(_rng.randf_range(-0.16, 0.16), 0.099, 0)
+					_box(flake, Vector3(0.244, 0.032, width * 0.43), "6e6a47")
+					_box(flake + Vector3(0.04, 0.019, 0.061), Vector3(0.169, 0.035, 0.126), "758043")
+			elif pillar:
 				_box(cap, Vector3(pitch + 0.015, 0.096, width), "837157" if row % 3 else "6e6455")
 			elif _rng.randf() < 0.39:
 				_box(cap, Vector3(pitch * 0.5, 0.024, width * 0.63), "656948" if i % 2 else "797369")
 			if row > 4 and _rng.randf() < 0.17:
 				_fringe(Vector3(x, y + 0.048, reach), 0.91, i % 2 == 0)
 			y = crown
+		if bound and i == rib:
+			_bind_rib(Vector3(x, y + 0.48, reach), pitch)
+		elif rib >= 0 and stagger >= 2:
+			var scar := Vector3(x, y, reach)
+			_box(scar + Vector3(0, 0.092, 0.055), Vector3(pitch * 0.72, 0.178, 0.122), "85705b")
+			_fringe(scar + Vector3(0, 0.041, 0.088), _rng.randf_range(0.43, 1.57), i % 3 == 0)
+
+
+## Red brick bands terminate in a riveted bronze cramp. The patina remains
+## in the recesses, with a few bright facets on the tips of the fasteners.
+func _bind_rib(edge: Vector3, pitch: float) -> void:
+	var green := "42665e:gloss"
+	var metal := "947042:gloss"
+	var band := pitch * 3.0
+	_box(edge + Vector3(0, 0.099, -0.22), Vector3(band + 0.083, 0.128, 0.466), "473c31")
+	_box(edge + Vector3(0, 0.168, -0.21), Vector3(band + 0.101, 0.035, 0.28), green)
+	_box(edge + Vector3(0, -0.197, 0.039), Vector3(band + 0.081, 0.56, 0.109), "433931")
+	for index: int in [-1, 0, 1]:
+		var center := edge + Vector3(pitch * index, -0.195, 0.11)
+		_box(center, Vector3(pitch - 0.033, 0.472, 0.096), green)
+		_box(center, Vector3(0.29, 0.29, 0.158), "55432f")
+		for axis: Vector3 in [Vector3.RIGHT, Vector3.UP]:
+			_box(center, Vector3(0.138, 0.138, 0.192) + axis * 0.212, metal)
+		_box(center + Vector3.BACK * 0.117, Vector3.ONE * 0.118, "dcac60:gloss")
+		_box(center + Vector3(0, 0.401, -0.31), Vector3(0.134, 0.07, 0.139), metal)
+		if index != 0:
+			_fringe(center + Vector3(0, -0.228, 0.032), 1.28, index == 1)
 
 
 ## A shaft seen in section. The iron loops are set directly into the
@@ -247,10 +294,15 @@ func tapers(air: VoxelAmbience) -> void:
 		_s.box(flame, Vector3(0.012, 0.135, 0), Vector3(0.067, 0.144, 0.065), "fff6a2:glow")
 		if air != null:
 			air.flame(flame)
+			if _look.has("moth"):
+				var moth := CandleMoth.new()
+				moth.position = base + Vector3(-0.32, 0.152, 0.137)
+				_root.add_child(moth)
+				moth.build(_s, air, String(_look["moth"]))
 		var light := OmniLight3D.new()
 		light.position = flame.position + Vector3(0, 0.116, 0.235)
 		light.light_color = Color("ffaf56")
-		light.omni_range = 5.23
+		light.omni_range = 4.38
 		light.set_meta("flicker", 0.18)
 		light.set_meta("day_energy", fire)
 		light.set_meta("night_energy", fire * 1.07)
@@ -264,14 +316,24 @@ func drain(w: float, d: float) -> void:
 	var pitch := d / n
 	for i: int in n:
 		var site := Vector3(0, 0.072, pitch * (i + 0.5) - d * 0.5)
-		var broken := _rng.randf() < 0.28
+		var broken := _rng.randf() < 0.34
 		_box(site, Vector3(w, 0.039, pitch), "2a2726")
 		for side: int in [-1, 1]:
 			var edge := site + Vector3(side * w * 0.419, 0.006, 0)
 			_box(edge, Vector3(w * 0.172, 0.082, pitch - 0.021), _pick())
-		var cut := _rng.randf_range(0.32, 0.67) if broken else 0.914
+		var cut := _rng.randf_range(0.32, 0.67) if broken else _rng.randf_range(0.89, 0.98)
 		var lid := site - Vector3(0, -0.028, pitch * (1 - cut) / 2)
-		_box(lid, Vector3(w * 0.619, 0.052, pitch * cut), _pick())
+		var tone := _pick()
+		var tilt := _rng.randf_range(-0.17, 0.17) if broken else _rng.randf_range(-0.027, 0.027)
+		_s.tilted_box(_root, lid, Vector3(w * 0.619, 0.052, pitch * cut), tone, Vector3(0, tilt, 0))
+		# The rim has been levered up here. A few shards and a flake
+		# of old plaster remain on the damp face of the slab.
+		var scar := lid + Vector3(w * _rng.randf_range(-0.18, 0.18), 0.027, pitch * cut * 0.36)
+		if broken or _rng.randf() < 0.33:
+			for j: int in _rng.randi_range(3, 7):
+				var at := scar + Vector3(_rng.randf_range(-0.084, 0.084), j * 0.001, -0.035 * j)
+				var tint := "8a806c" if j % 4 == 2 else Color(tone).darkened(0.37).to_html(false)
+				_box(at, Vector3(_rng.randf_range(0.044, 0.15), 0.009, 0.049), tint)
 		if broken:
 			for j: int in 4:
 				var bar := site + Vector3(w * (j - 1.5) * 0.156, 0.04, pitch * cut / 2)
@@ -285,8 +347,10 @@ func drain(w: float, d: float) -> void:
 		# Fan of missing brick faces, with damp moss in the seam.
 		if broken:
 			var edge := (1.0 if i % 2 else -1.0) * w * 0.68
-			for j: int in 11:
+			for j: int in 17:
 				var x := edge * (1 + _rng.randf() * 1.4)
 				var spot := site + Vector3(x, 0.022, _rng.randf_range(-0.266, 0.266))
 				var size := _rng.randf_range(0.048, 0.144)
 				_box(spot, Vector3(size, 0.053, size * 1.24), "766652" if j % 4 else "4a552d")
+				if j % 5 == 0:
+					_box(spot + Vector3(0.035, 0.038, 0), Vector3(0.082, 0.035, 0.117), "6b743a")
