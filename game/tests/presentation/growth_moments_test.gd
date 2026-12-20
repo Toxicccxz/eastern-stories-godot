@@ -17,6 +17,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_data()
 	_check_forms()
 	await _check_banner(tree)
+	await _check_quests(tree)
 	_check_languages()
 	await _check_person(tree)
 	await _check_in_a_session(tree)
@@ -73,7 +74,8 @@ func _check_data() -> void:
 		check(
 			not look.is_empty() and float(tier.get("seconds", 0.0)) > 0.0 and int(tier.get("font", 0)) >= 18
 			and BattleArts.KINDS.has(String(look.get("art", ""))) and Color.html_is_valid(String(look.get("accent", ""))) and Color.html_is_valid(String(look.get("colour", "")))
-			and BattleSounds.FILES.has(StringName(String(look.get("sound", "")))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
+			and (look.get("sound") == "" or BattleSounds.FILES.has(StringName(String(look.get("sound", "")))))
+			and (look.get("fold_sound", "") == "" or BattleSounds.FILES.has(StringName(String(look.fold_sound)))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
 			"moment %s: a tier, an art, colours, a sound the fight has, a pose the figure has" % kind,
 		)
 	check(kinds.size() == GrowthWatch.KINDS.size(), "no moment the watch never tells")
@@ -108,6 +110,60 @@ func _check_banner(tree: SceneTree) -> void:
 	await tree.process_frame
 	banner.clear()
 	check(not banner.showing() and not banner.visible, "cleared")
+	layer.free()
+
+
+## The first look after Continue is silent. Several changes before the next
+## look have one destination, and a queued scroll takes the latest state.
+func _check_quests(tree: SceneTree) -> void:
+	var watch := GrowthWatch.new()
+	var state := CharacterState.new()
+	var chains := GameContent.catalog().journal_chains()
+	state.quests["old#started"] = 1
+	check(watch.look(state, [], 3, chains).is_empty(), "no scroll for a restored quest")
+	state.quests["main.prologue#started"] = 2
+	state.quests["main.prologue/waiter"] = 3
+	state.journal["snow.newcomer/woke"] = 1
+	var fresh := watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and GrowthMoments.text_of(fresh[0]) == "任务开启　寻剑令", "a fast first question has a single opening")
+	var moments := GrowthMoments.new()
+	moments._enqueue(fresh[0], 4)
+	state.quests["main.prologue/square/crowd"] = 4
+	state.quests["main.prologue/pass"] = 5
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and GrowthMoments.text_of(fresh[0]) == "任务更新　寻剑令", "a branch and its next step together")
+	moments._enqueue(fresh[0], 4)
+	check(moments.waiting() == 1 and moments._queue.front().kind == GrowthWatch.QUEST_STARTED, "still waiting for its opening")
+	state.quests["main.prologue#done"] = 6
+	fresh = watch.look(state, [], 3, chains)
+	moments._enqueue(fresh[0], 4)
+	check(moments.waiting() == 1 and moments._queue.front().kind == GrowthWatch.QUEST_DONE, "completion replaces pending steps")
+	moments.free()
+	state.journal["snow.newcomer/errand"] = 2
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and fresh[0].chain.line == "errand" and fresh[0].entry.next == "上楼收拾老鼠。", "the first actual errand")
+	state.quests["old#lapsed"] = 7
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and fresh[0].kind == GrowthWatch.QUEST_LAPSED and watch.look(state, [], 3, chains).is_empty(), "lapse once")
+	var layer := CanvasLayer.new()
+	tree.root.add_child(layer)
+	var target := Label.new()
+	layer.add_child(target)
+	target.position = Vector2(19, 97)
+	target.text = "目标"
+	var scroll := QuestBanner.new()
+	layer.add_child(scroll)
+	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场，看看官爷们在做什么。", UiPalette.GOLD, 3.0, target, &"")
+	scroll.advance(0.5)
+	check(scroll._box.size.y < 165 and scroll._detail.visible and scroll._clip.visible, "first unroll fits all three lines: %s" % [scroll._box])
+	scroll.advance(2.1)
+	check(not scroll._clip.visible and scroll.visible and scroll.landing() == target.position + HudArt.NOTE_MARK, "the seal heads for the actual note")
+	target.position += Vector2(21, 31)
+	check(scroll.landing() == target.position + HudArt.NOTE_MARK, "the landing follows a reflow")
+	target.hide()
+	check(not scroll.landing().is_finite(), "no flight to a hidden row")
+	scroll.advance(0.5)
+	check(not scroll.visible, "the seal is gone")
 	layer.free()
 
 
@@ -384,6 +440,13 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	hud.dismiss_current_panel()
 	await tree.create_timer(0.5).timeout
 
+	# A guide can have advanced on the jump to 1000 force. Let that scroll
+	# land before timing the two independent gains and the bow below.
+	for frame: int in 360:
+		if hud.growth_moments.waiting() == 0 and hud.growth_moments._busy <= 0.0:
+			break
+		await tree.process_frame
+	check(hud.growth_moments._busy <= 0.0, "the training gains have all been shown")
 	# Gains that no run made: read off the state, told one at a time.
 	hud.growth_moments.watch.look(state)
 	told_before = hud.growth_moments.shown.size()

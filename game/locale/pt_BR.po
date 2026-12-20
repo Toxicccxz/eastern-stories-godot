@@ -9585,6 +9585,15 @@ msgstr "Admissão  {family}"
 msgid "拜师　{master}"
 msgstr "Novo Shifu  {master}{:0}"
 
+msgid "任务开启　{title}"
+msgstr "Missão iniciada  {title}"
+
+msgid "任务更新　{title}"
+msgstr "Missão atualizada  {title}"
+
+msgid "任务中止　{title}"
+msgstr "Missão interrompida  {title}"
+
 msgid "任务完成　{title}"
 msgstr "Missão concluída  {title}"
 

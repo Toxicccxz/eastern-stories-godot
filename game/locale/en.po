@@ -6914,6 +6914,15 @@ msgstr "Joined  {family}"
 msgid "拜师　{master}"
 msgstr "Became the disciple of  {master}"
 
+msgid "任务开启　{title}"
+msgstr "Quest Started  {title}"
+
+msgid "任务更新　{title}"
+msgstr "Quest Updated  {title}"
+
+msgid "任务中止　{title}"
+msgstr "Quest Interrupted  {title}"
+
 msgid "任务完成　{title}"
 msgstr "Quest Complete  {title}"
 

@@ -299,6 +299,10 @@ static func record(state: CharacterState, temps: Dictionary[String, int], held: 
 ## The player asked `npc_id` about `topic` and was answered.
 static func heard(state: CharacterState, npc_id: StringName, topic: String, quests: Array[StoryQuestDefinition]) -> Array[Fresh]:
 	var test: Callable = func(condition: JournalEntryDefinition) -> bool:
+		# The speaker may have been met on this very question. The next periodic
+		# check cannot replay HEARD, so resolve their SEEN condition in this pass.
+		if condition.when == JournalEntryDefinition.When.SEEN:
+			return StringName(condition.key) == npc_id and state.seen_npcs.has(condition.key)
 		return condition.when == JournalEntryDefinition.When.HEARD and StringName(condition.key) == npc_id and condition.topic == topic
 	return _look(state, quests, test)
 
