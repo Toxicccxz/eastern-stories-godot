@@ -106,12 +106,11 @@ func _test_focused_roar(tree: SceneTree) -> void:
 	_state.marks["学了束啸"] = 1 # TEST-ONLY: completed 《孤亭剑泣》.
 	_state.progression.combat_experience = 20000000
 	var first: NpcRuntimeState = _npc(&"snow.school2.trainee.1")
-	first.character_state.attributes.composure = 1
 	_check(await _beside(&"snow.school2", &"snow.school2.trainee.1"), "beside a 武馆弟子")
 	await tree.physics_frame
 	_map.select_npc(first.character_id)
 	_check(_map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a spar starts")
-	_session.configure_combat_random_source(Specials.Pattern.new([]))
+	_session.configure_combat_random_source(Specials.Zero.new()) # TEST-ONLY: win 束啸's force contest.
 	_ui.refresh_projection()
 	_press(_ui.action_panel, "运功束啸")
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
@@ -120,7 +119,7 @@ func _test_focused_roar(tree: SceneTree) -> void:
 	var encounter := coordinator.active_encounter()
 	_advance()
 	_check(encounter.mode == CombatEncounterMode.Value.SPAR and encounter.participants().size() == 2, "no bystander or escalation")
-	_check(first.character_state.spirit.current < first.character_state.spirit.maximum and _log().contains("啸声束成一线"), "the sparring partner heard it")
+	_check(first.character_state.spirit.current < first.character_state.spirit.maximum and _log().contains("啸声束成一线"), "the sparring partner heard it: " + _log())
 	_end_fight()
 	await tree.process_frame
 
