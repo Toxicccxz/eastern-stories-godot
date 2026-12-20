@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import sys
 import tempfile
 import unittest
@@ -30,16 +31,12 @@ class BootstrapGodotTest(unittest.TestCase):
 
     def test_no_sums_file_is_fetched(self) -> None:
         # The pins are the only source: the bootstrap downloads the archives and nothing else.
-        downloaded: list[str] = []
-
-        def record(url: str, destination: Path) -> None:
-            downloaded.append(url)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(b"x")
-
-        with mock.patch.object(bootstrap_godot, "_download", side_effect=record):
+        with mock.patch.object(bootstrap_godot, "RETRY_PAUSES", ()), mock.patch.object(
+            bootstrap_godot.urllib.request, "urlopen", return_value=io.BytesIO(b"x")
+        ) as fetch:
             self.assertEqual(1, bootstrap_godot.main(["--platform", "linux", "--output", str(self.root), "--skip-templates"]))
-        self.assertEqual([f"{bootstrap_godot.RELEASE_BASE}/{bootstrap_godot.EDITOR_ARCHIVES['linux']}"], downloaded)
+        fetch.assert_called_once()
+        self.assertEqual(f"{bootstrap_godot.RELEASE_BASE}/{bootstrap_godot.EDITOR_ARCHIVES['linux']}", fetch.call_args.args[0])
 
     def test_verified_download_rejects_missing_checksum_entry(self) -> None:
         with self.assertRaises(bootstrap_godot.BootstrapError):
@@ -48,13 +45,32 @@ class BootstrapGodotTest(unittest.TestCase):
     def test_verified_download_fails_on_downloaded_checksum_mismatch(self) -> None:
         filename = "archive.zip"
 
-        def write_wrong_archive(_url: str, destination: Path) -> None:
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(b"wrong")
-
-        with mock.patch.object(bootstrap_godot, "_download", side_effect=write_wrong_archive):
-            with self.assertRaises(bootstrap_godot.BootstrapError):
+        with mock.patch.object(bootstrap_godot, "RETRY_PAUSES", (0,)), mock.patch.object(
+            bootstrap_godot.urllib.request, "urlopen", side_effect=[io.BytesIO(b"wrong"), io.BytesIO(b"wrong")]
+        ) as fetch:
+            with self.assertRaisesRegex(bootstrap_godot.BootstrapError, "SHA-512 mismatch"):
                 bootstrap_godot._verified_download(filename, self.root, {filename: "0" * 128})
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_verified_download_retries_bad_payload_before_publishing(self) -> None:
+        filename = "archive.zip"
+        archive = self.root / filename
+        digest = hashlib.sha512(b"verified").hexdigest()
+        payloads = iter([b"short", b"verified"])
+
+        def retry(_url: str, timeout: float) -> io.BytesIO:
+            self.assertFalse(archive.exists())
+            self.assertFalse((self.root / (filename + ".part")).exists())
+            return io.BytesIO(next(payloads))
+
+        with mock.patch.object(bootstrap_godot, "RETRY_PAUSES", (0,)), mock.patch.object(
+            bootstrap_godot.urllib.request, "urlopen", side_effect=retry
+        ) as fetch:
+            result = bootstrap_godot._verified_download(filename, self.root, {filename: digest})
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(result.read_bytes(), b"verified")
+        self.assertEqual(list(self.root.iterdir()), [archive])
 
     def test_verified_download_accepts_matching_cached_archive_without_network(self) -> None:
         filename = "archive.zip"
@@ -69,7 +85,6 @@ class BootstrapGodotTest(unittest.TestCase):
         download.assert_not_called()
 
     def test_download_retries_server_errors_then_succeeds(self) -> None:
-        import io
         import urllib.error
 
         attempts: list[str] = []
@@ -83,7 +98,9 @@ class BootstrapGodotTest(unittest.TestCase):
         pauses: list[float] = []
         destination = self.root / "file.txt"
         with mock.patch.object(bootstrap_godot.urllib.request, "urlopen", side_effect=flaky):
-            bootstrap_godot._download("https://example.invalid/file.txt", destination, pause=pauses.append)
+            bootstrap_godot._download(
+                "https://example.invalid/file.txt", destination, hashlib.sha512(b"payload").hexdigest(), pause=pauses.append
+            )
         self.assertEqual(destination.read_bytes(), b"payload")
         self.assertEqual(len(attempts), 3)
         self.assertEqual(pauses, list(bootstrap_godot.RETRY_PAUSES[:2]))
@@ -99,7 +116,9 @@ class BootstrapGodotTest(unittest.TestCase):
 
         with mock.patch.object(bootstrap_godot.urllib.request, "urlopen", side_effect=missing):
             with self.assertRaises(urllib.error.HTTPError):
-                bootstrap_godot._download("https://example.invalid/missing", self.root / "missing", pause=lambda _seconds: None)
+                bootstrap_godot._download(
+                    "https://example.invalid/missing", self.root / "missing", "0" * 128, pause=lambda _seconds: None
+                )
         self.assertEqual(len(attempts), 1)
 
 

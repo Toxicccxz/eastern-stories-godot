@@ -86,10 +86,12 @@ func _process(delta: float) -> void:
 ## right or left (a battle card is too tall for the first two). The text may change while it
 ## shows (a card's numbers): sized and placed every frame.
 func _show(shown: String) -> void:
-	_text.text = shown
 	var font: Font = _text.get_theme_font("font")
 	var font_size: int = _text.get_theme_font_size("font_size")
 	_text.custom_minimum_size.x = minf(MAX_WIDTH, font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 1.0)
+	# Wrap at the new width before measuring height, even on the tip's first frame.
+	_text.size.x = _text.custom_minimum_size.x
+	_text.text = shown
 	panel.reset_size()
 	var screen: Vector2 = panel.get_viewport_rect().size
 	var tip: Vector2 = panel.size

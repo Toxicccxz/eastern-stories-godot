@@ -1043,8 +1043,26 @@ func _vines(w: float) -> void:
 			s.box(vine,Vector3(side*0.08+sin(y*1.7)*0.05,-y-0.1,0.02),Vector3(0.14,0.06,0.1),String(leaves[leaf%leaves.size()]))
 			y += 0.28
 			leaf += 1
+		if i == (int(data.get("count",5)) >> 1) and data.has("cord"):
+			_tie(vine, minf(length*0.62,top*0.53),String(data["cord"]))
 		if ambience != null:
 			ambience.sway(vine,i*1.3,float(data.get("swing",0.06)))
+
+
+## A sun-bleached knot at the middle tendril, two ribbons of unequal
+## length left on it. The knot and tails ride the same strand.
+func _tie(vine: Node3D, drop: float, dye: String) -> void:
+	var p := Vector3(sin(drop*1.7)*0.05,-drop,0.088)
+	for side: int in [-1,1]:
+		var loop := p+Vector3(side*0.18,0.062,0.0)
+		for j: int in 12:
+			var a := TAU*j/12.0
+			s.box(vine,loop+Vector3(0.15*cos(a),0.088*sin(a)+side*0.084*cos(a),0),Vector3(0.091,0.069,0.089),dye)
+		for i: int in (12 if side<0 else 9):
+			var tail := Vector3(side*(0.045+0.11*sin(i*0.30)),-0.1*i,0.062*sin(i*0.69))
+			s.box(vine,p+tail,Vector3(0.107,0.115,0.056),"ce693e" if i==7 else dye)
+	s.box(vine,p,Vector3(0.204,0.173,0.19),"ac3926")
+	s.box(vine,p+Vector3(0,0,0.1),Vector3(0.114,0.048,0.034),"ffa65a")
 
 
 ## A thick creeper hangs from the crook of a splintered trunk. Its

@@ -12,6 +12,8 @@ const CONTACT_LIMIT: int = 32
 var material: ShaderMaterial
 var roots := PackedVector3Array()
 var flowers := PackedVector3Array()
+## Optional sampler for grass seed carried on the wind (VoxelAmbience).
+var collect_plumes: Callable
 var contacts := PackedVector4Array()
 var trails: Array[Vector4] = []
 var clock: float = 0.0
@@ -72,6 +74,8 @@ func finish() -> void:
 			transforms = kept
 			if transforms.is_empty():
 				continue
+		if kind == PLUME and collect_plumes.is_valid():
+			collect_plumes.call(transforms)
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = _meshes[kind]

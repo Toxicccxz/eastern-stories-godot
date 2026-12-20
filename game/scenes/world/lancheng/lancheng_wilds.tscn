@@ -466,82 +466,82 @@ layout_path = "res://data/lancheng/voxel/wilds.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(680, 800)
-metadata/look = {"kind": "standing_rock", "height": 3.8, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 20, "height": 4.3, "colors": ["cbc3a6", "e7d7ae", "9f958a", "f0e4ca"], "cap": "547056", "fluted": "split", "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(1000, 800)
-metadata/look = {"kind": "standing_rock", "height": 4.0, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": -16, "height": 4.6, "colors": ["d9c6a3", "f0e4cc", "b7aca4", "fff0cf"], "cap": "778348", "fluted": "shelf", "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(640, 608)
-metadata/look = {"kind": "standing_rock", "height": 3.2, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 9, "height": 3.6, "colors": ["ccd0bf", "ede3cd", "a4acaf", "e9d8af"], "cap": "436459", "fluted": "spire", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(1024, 608)
-metadata/look = {"kind": "standing_rock", "height": 3.4, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": -14, "height": 3.9, "colors": ["cbc3a6", "e7d7ae", "9f958a", "f0e4ca"], "cap": "657c6c", "fluted": "split", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(376, 1000)
-metadata/look = {"kind": "standing_rock", "height": 4.4, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 12, "height": 5, "colors": ["d9c6a3", "f0e4cc", "b7aca4", "fff0cf"], "cap": "547056", "fluted": "shelf", "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(1288, 1000)
-metadata/look = {"kind": "standing_rock", "height": 4.2, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 13, "height": 4.8, "colors": ["ccd0bf", "ede3cd", "a4acaf", "e9d8af"], "cap": "778348", "fluted": "split", "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(336, 720)
-metadata/look = {"kind": "standing_rock", "height": 3.4, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": -29, "height": 3.9, "colors": ["cbc3a6", "e7d7ae", "9f958a", "f0e4ca"], "cap": "436459", "fluted": "spire", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(1344, 720)
-metadata/look = {"kind": "standing_rock", "height": 3.0, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 18, "height": 3.4, "colors": ["d9c6a3", "f0e4cc", "b7aca4", "fff0cf"], "cap": "657c6c", "fluted": "shelf", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 1200)
-metadata/look = {"kind": "standing_rock", "height": 2.6, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 9, "height": 3, "colors": ["ccd0bf", "ede3cd", "a4acaf", "e9d8af"], "cap": "547056", "fluted": "shelf", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(1088, 1216)
-metadata/look = {"kind": "standing_rock", "height": 2.8, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": -23, "height": 3.2, "colors": ["cbc3a6", "e7d7ae", "9f958a", "f0e4ca"], "cap": "778348", "fluted": "spire", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(752, 928)
-metadata/look = {"kind": "standing_rock", "height": 2.4, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": -9, "height": 2.7, "colors": ["d9c6a3", "f0e4cc", "b7aca4", "fff0cf"], "cap": "436459", "fluted": "spire", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(960, 928)
-metadata/look = {"kind": "standing_rock", "height": 2.6, "colors": ["e6dcc6", "efe6d2", "d8ccb2", "f4ecdc"], "cap": "8a9a7a"}
+metadata/look = {"kind": "standing_rock", "rotation": 27, "height": 3, "colors": ["ccd0bf", "ede3cd", "a4acaf", "e9d8af"], "cap": "657c6c", "fluted": "split", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(88, 888)
-metadata/look = {"kind": "standing_rock", "height": 1.9, "colors": ["2e2a2e", "3a3438", "262226", "443c40"], "cap": "5a5048"}
+metadata/look = {"kind": "standing_rock", "height": 2.35, "colors": ["2e2a2e", "3a3438", "262226", "443c40"], "cap": "5a5048", "brazier": "cf8b47", "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(56, 808)
-metadata/look = {"kind": "banner", "height": 3.0, "cloth": "1e1a1e", "trim": "5a2a2a"}
+metadata/look = {"kind": "banner", "height": 4.4, "cloth": "222237", "trim": "d98247", "brocade_width": 1.24, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(56, 984)
-metadata/look = {"kind": "banner", "height": 2.6, "cloth": "1e1a1e", "trim": "5a2a2a"}
+metadata/look = {"kind": "banner", "height": 3.6, "cloth": "20182b", "trim": "ce5635", "brocade_width": 1.06, "rotation": 135, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(1520, 936)
-metadata/look = {"kind": "banner", "height": 1.0, "cloth": "8a2a20", "trim": "c8a040", "rotation": 80}
+metadata/look = {"kind": "banner", "height": 1, "cloth": "962e23", "trim": "e2be69", "rotation": 32, "snapped": true}
 metadata/footprint = Vector2(32, 16)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
@@ -556,20 +556,20 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(832, 256)
-metadata/look = {"kind": "boulder", "tall": 0.35, "colors": ["e8dcc6", "f0e6d2", "dcd0b8"], "lichen_color": "8a9a7a"}
+metadata/look = {"kind": "boulder", "tall": 0.35, "colors": ["e8dcc6", "f0e6d2", "dcd0b8"], "lichen_color": "8a9a7a", "imprint": true}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(1528, 808)
-metadata/look = {"kind": "lean_to", "rotation": 200}
+metadata/look = {"kind": "lean_to", "rotation": 20, "damage": "torn", "height": 2.12, "canvas": "b39567", "trim": "8f3932", "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(1592, 920)
-metadata/look = {"kind": "lean_to", "rotation": 160}
+metadata/look = {"kind": "lean_to", "rotation": 160, "damage": "buckled", "height": 1.04, "canvas": "9c895e", "trim": "704039"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(1512, 1000)
-metadata/look = {"kind": "lean_to", "rotation": 230}
+metadata/look = {"kind": "lean_to", "rotation": 230, "damage": "flattened", "height": 0.62, "canvas": "837a5e", "trim": "774338"}
 metadata/footprint = Vector2(48, 48)
