@@ -12975,7 +12975,7 @@ msgstr ""
 #. {title} is a school lesson. Progress is retained on changing schools.
 #: ui/teacher/teacher_panel.gd
 msgid ""
-"· 「{title}」暂时搁下，回原门派后可接着学。\n"
+"· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr ""
 
 #. native (势力线复查): before joining another family, a line already walked to its end: {title} its name.

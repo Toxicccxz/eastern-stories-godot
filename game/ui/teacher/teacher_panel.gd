@@ -94,7 +94,7 @@ const FIRST_MASTER_WARNING: String = "拜{master}为师，便成为{family}的�
 # TRANSLATORS: in the question before a change of family, one line per 势力 line it cuts short for good (DECISIONS「改投提示」): {title} the line's name on the 任务 page.
 const LINE_ENDS: String = "· 「{title}」这条线就此中止，以后再也接不上。\n"
 # TRANSLATORS: {title} is a school lesson. Progress is retained on changing schools.
-const LINE_PAUSES: String = "· 「{title}」暂时搁下，回原门派后可接着学。\n"
+const LINE_RETAINED: String = "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 # TRANSLATORS: native (势力线复查): before joining another family, a line already walked to its end: {title} its name.
 const LINE_TAKES_BACK: String = "· 「{title}」这条线已经走完：它给你的名分和虹台上那一票，就此收回。\n"
 # TRANSLATORS: native (势力线复查): before joining a family, its own line that will not open because a line already walked excludes it: {title} its name.
@@ -656,8 +656,8 @@ static func line_changes(player: WorldPlayerRuntimeState, master: NpcDefinition,
 	var text: String = ""
 	for quest: StoryQuestDefinition in change.ends:
 		text += _t(LINE_ENDS).format({"title": _t(quest.title)})
-	for quest: StoryQuestDefinition in change.pauses:
-		text += _t(LINE_PAUSES).format({"title": _t(quest.title)})
+	for quest: StoryQuestDefinition in change.retained_lessons:
+		text += _t(LINE_RETAINED).format({"title": _t(quest.title)})
 	for quest: StoryQuestDefinition in change.takes_back:
 		text += _t(LINE_TAKES_BACK).format({"title": _t(quest.title)})
 	for quest: StoryQuestDefinition in change.blocked:

@@ -53594,5 +53594,5 @@ msgstr "That book... have you read it? Would you keep it from him that I asked a
 msgid "剑秋没学过这一招。他从没问过，我也就没说。快清明了……有件事，得回温家坟前办。"
 msgstr "Jianqiu never learned this one. He never asked, so I never told him. Tomb Sweeping Day is near... There's something I must do at the Wen family grave."
 
-msgid "· 「{title}」暂时搁下，回原门派后可接着学。\n"
-msgstr "· \"{title}\" will be put on hold. Rejoin your school to resume it.\n"
+msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
+msgstr "· Progress in \"{title}\" is kept. Return for any lessons reserved for disciples.\n"

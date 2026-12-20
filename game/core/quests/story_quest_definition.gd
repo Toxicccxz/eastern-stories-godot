@@ -293,8 +293,8 @@ var summary: String = ""
 var sources: Array[String] = []
 ## The condition the quest appears on; null: it is there from the start.
 var starts: JournalEntryDefinition
-## The existing condition for a lesson that may be resumed. Used to preview
-## lost access before changing schools. Only lapses can end a quest.
+## The school's entry condition identifies its lessons in the change preview.
+## Individual steps can still be taken on an earlier invitation. Only lapses end a quest early.
 var lesson_access: JournalEntryDefinition
 var requires: Array[StringName] = []
 var excludes: Array[StringName] = []

@@ -52407,5 +52407,5 @@ msgstr "Aquele livro... você leu? Pode guardar segredo de que perguntei pelas t
 msgid "剑秋没学过这一招。他从没问过，我也就没说。快清明了……有件事，得回温家坟前办。"
 msgstr "Jianqiu nunca aprendeu este. Nunca perguntou e nunca contei. A festa dos mortos se aproxima... Tenho algo a fazer no túmulo dos Wen."
 
-msgid "· 「{title}」暂时搁下，回原门派后可接着学。\n"
-msgstr "· \"{title}\" ficará em pausa. Volte à sua escola para continuar.\n"
+msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
+msgstr "· Seu progresso em \"{title}\" fica salvo. Volte para as aulas exclusivas da escola.\n"
