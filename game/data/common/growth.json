@@ -57,18 +57,16 @@
 		"hold": {"plain": 0.2, "moment": 1.0}
 	},
 	"moments": {
-		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest or errand begun, advanced or ended (sound on opening, fold_sound when the seal flies, empty for silence), a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). A moment is a dark silk scroll (MomentBanner) unrolled with its words, in the interface's own face, centred at `y` of the screen's height (banner: the silk, its mounting's edge, the fine line in it, the words' colour), and, on the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the seal pigment on the paper for quests, the moment colour otherwise), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
+		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest or errand begun, advanced or ended (sound on opening, fold_sound when the seal flies, empty for silence), a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). The HUD paper opens between wooden rollers, with either a pixel picture or a quest seal. On the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the seal pigment on the paper for quests, the picture pigment otherwise), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
 		"check_seconds": 0.25,
 		"bulk": 3,
 		"queue": 4,
-		"y": 0.3,
-		"banner": {"silk": "2b211b", "mount": "4a3626", "trim": "b08a4a", "ink": "f1e4c6"},
 		"light": {"energy": 1.4, "range": 3.4},
 		"kinds": {
-			"skill_level": {"tier": "small", "accent": "d9a441", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
-			"maximum_up": {"tier": "small", "accent": "6fc3d6", "art": "surge", "colour": "9fe0f0", "sound": "clapper", "pitch": 1.3, "db": -8.0},
-			"skill_learned": {"tier": "medium", "accent": "e2b64f", "art": "descend", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
-			"key_item": {"tier": "medium", "accent": "b69ae0", "art": "mend", "colour": "d9c2ff", "sound": "seal", "pitch": 1.2, "db": -4.0},
+			"skill_level": {"tier": "small", "accent": "b46a19", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
+			"maximum_up": {"tier": "small", "accent": "d46022", "art": "surge", "colour": "9fe0f0", "sound": "clapper", "pitch": 1.3, "db": -8.0},
+			"skill_learned": {"tier": "medium", "accent": "854326", "art": "descend", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
+			"key_item": {"tier": "medium", "accent": "ad3820", "art": "mend", "colour": "d9c2ff", "sound": "seal", "pitch": 1.2, "db": -4.0},
 			"quest_started": {"tier": "large", "accent": "96431e", "art": "mend", "colour": "ffdc8f", "sound": "", "fold_sound": ""},
 			"quest_updated": {"tier": "medium", "accent": "a43521", "art": "mend", "colour": "edbb74", "sound": "", "fold_sound": ""},
 			"quest_lapsed": {"tier": "medium", "accent": "69513b", "art": "mend", "colour": "cfaf88", "sound": "", "fold_sound": ""},

@@ -1,194 +1,173 @@
 class_name MomentBanner
-extends Control
+extends PaperScroll
+## DECISIONS「成长纸卷」: one picture and a short line of ink. Rolls up on the spot.
+## The larger the occasion, the longer the rollers take to open and close.
 
-## 成长时刻's words (DECISIONS「成长横幅」): a dark silk scroll unrolled from its middle between two
-## rollers, what was gained on it in light letters of the interface's own face (the pixel face of
-## the shown language, so every language reads it whole), a seal in the moment's colour by the
-## words; it stays to be read and rolls up. A long line wraps. One at a time: a new one takes the
-## old one's place. Presentation only.
+const LEFT := 94.0
+const RIGHT := 32.0
+const MOST_WIDE := 0.6
+const MIN_COLUMN := 320.0
 
-## How the time is spent: unrolling, then (at the end) rolling up.
-const ENTER_SHARE: float = 0.14
-const LEAVE_SHARE: float = 0.16
-## Room round the words (the seal's beside them), the screen's edge kept clear, the widest a line
-## goes (share of the screen).
-const PAD := Vector2(58.0, 16.0)
-const EDGE: float = 12.0
-const MOST_WIDE: float = 0.6
-const ROLLER: float = 12.0
-const SEAL: float = 22.0
-## The silk's mounting: its edge top and bottom.
-const MOUNT_EDGE: float = 6.0
+# 14 dots at three pixels each. Ink, the occasion's pigment, gold and ivory.
+const PICTURES := {
+	GrowthWatch.KEY_ITEM: [
+		"...##....##...",
+		"...#r####r#...",
+		"...#grrrrg#...",
+		"....######....",
+		"....#gggg#....",
+		"...###rr###...",
+		"..#gr#rr#rr#..",
+		".#gwgrrrrgrr#.",
+		".#ggrr##rrgr#.",
+		".#grr#gg#rrr#.",
+		".#rrr#gg#rrr#.",
+		"..#rrr##rrr#..",
+		"...########...",
+		"..............",
+	],
+	GrowthWatch.SKILL_LEARNED: [
+		"..##########..",
+		".#grrrrrrrr#..",
+		".#g#rrrwwwr#..",
+		".#wwrrrw#wr#..",
+		".#g#rrrwwwr#..",
+		".#g#rrrw#wr#..",
+		".#wwrrrwwwr#..",
+		".#g#rrrrrrr#..",
+		".#g#rrrrrrr#..",
+		".#wwrrrrrrr#..",
+		".############.",
+		".#gwwwwwwwwg#.",
+		"..##########..",
+		"..............",
+	],
+	GrowthWatch.SKILL_LEVEL: [
+		"......##......",
+		".....#gg#.....",
+		"....#gwwg#....",
+		"...#gwrrwg#...",
+		"..#grr##rrg#..",
+		"..#rr#..#rr#..",
+		"..###.##.###..",
+		".....#gg#.....",
+		"....#gwwg#....",
+		"...#gwrrwg#...",
+		"..#grr##rrg#..",
+		"..#rr#..#rr#..",
+		"..###....###..",
+		"..............",
+	],
+	GrowthWatch.MAXIMUM_UP: [
+		"......#.......",
+		"......##......",
+		".....#rr#.....",
+		".....#rg#.....",
+		"....#rgg#.#...",
+		"..#.#rgg##r#..",
+		"..##rgggrgr#..",
+		".#rrggwgggrr#.",
+		".#rggwwggrrr#.",
+		".#rrgwwwggrr#.",
+		"..#rrgwwgrr#..",
+		"...##rggg##...",
+		".....####.....",
+		"..............",
+	],
+	GrowthWatch.APPRENTICED: [
+		"......rr......",
+		".....rggr.....",
+		"....rr..rr....",
+		".rrr..rr..rrr.",
+		"rg..rr..rr..gr",
+		"r..rr.gg.rr..r",
+		".rr..rggr..rr.",
+		"..rrr.rr.rrr..",
+		"....rr..rr....",
+		".....rrrr.....",
+		".....#gg#.....",
+		".....rrrr.....",
+		"....rr..rr....",
+		"....r....r....",
+	],
+}
 
-## The scroll's silk, its mounting's edge and fine line, and the words (growth.json `banner`).
-var silk: Color = Color("2b211b")
-var mount: Color = Color("4a3626")
-var trim: Color = Color("b08a4a")
-var ink: Color = Color("f1e4c6")
-## The banner's time: 0 just begun .. 1 over.
-var progress: float = 1.0
-var _text: String = ""
-var _colour: Color = UiPalette.GOLD
-var _middle: Vector2 = Vector2.ZERO
-var _box: Rect2 = Rect2()
-var _tween: Tween
-var _clip: Control
-var _label: Label
+## Right edge of the status card in the same canvas.
+var card_right := 0.0
+var _kind: StringName
+var _points: int
 
 
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = GameTheme.shared()
-	_clip = Control.new()
-	_clip.name = "Clip"
-	_clip.clip_contents = true
-	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_clip)
-	_label = Label.new()
-	_label.name = "Words"
-	_label.theme_type_variation = &"PlaceCaption"
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The words come in the shown language already.
-	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_clip.add_child(_label)
-	visible = false
-
-
-## `text` shown round `middle` (this control's space) for `seconds`, `colour` the moment's, the
-## words `font_size` (the nearest size the face is crisp at). False (nothing shown) with no words
-## or no time.
-func present(text: String, middle: Vector2, colour: Color, seconds: float, font_size: int) -> bool:
-	clear()
+func present(text: String, kind: StringName, accent: Color, seconds: float, font_size: int) -> bool:
 	if text.is_empty() or seconds <= 0.0:
+		hide()
 		return false
-	_text = text
-	_colour = colour
-	_middle = middle
-	_label.text = text
-	_label.add_theme_font_size_override("font_size", GameTheme.text_size(font_size))
-	_label.add_theme_color_override("font_color", ink)
-	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	_kind = kind
+	_accent = accent
+	_heading.text = text
+	_points = GameTheme.text_size(font_size)
+	_age = 0.0
+	_duration = seconds
+	show()
 	_fit()
-	progress = 0.0
-	visible = true
-	_tween = create_tween()
-	_tween.tween_property(self, "progress", 1.0, seconds)
-	_tween.tween_callback(clear)
-	_follow()
 	return true
 
 
-## Nothing shown.
-func clear() -> void:
-	if _tween != null and _tween.is_valid():
-		_tween.kill()
-	_tween = null
-	_text = ""
-	progress = 1.0
-	modulate.a = 1.0
-	visible = false
-	queue_redraw()
-
-
 func showing() -> bool:
-	return not _text.is_empty() and progress < 1.0
+	return visible
 
 
 func shown_text() -> String:
-	return _text if showing() else ""
+	return _heading.text if visible else ""
 
 
-## Where the scroll stands open (tests).
-func box() -> Rect2:
-	return _box
-
-
-## How far it has unrolled (0..1) and how much of it is still open at the end (1..0).
-func enter() -> float:
-	return clampf(progress / ENTER_SHARE, 0.0, 1.0)
-
-
-func stay() -> float:
-	return clampf((1.0 - progress) / LEAVE_SHARE, 0.0, 1.0)
-
-
-## The words' lines at most MOST_WIDE of the screen; the scroll round them kept on the screen.
 func _fit() -> void:
-	var area: Vector2 = get_size()
-	var font: Font = _label.get_theme_font("font")
-	var font_size: int = _label.get_theme_font_size("font_size")
-	var most: float = maxf(120.0, minf(area.x * MOST_WIDE, area.x - 2.0 * EDGE) - 2.0 * PAD.x)
-	var wide: float = ceilf(font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 4.0
-	_label.autowrap_mode = TextServer.AUTOWRAP_OFF if wide <= most else TextServer.AUTOWRAP_WORD_SMART
-	var width: float = minf(wide, most)
-	_label.custom_minimum_size = Vector2(width, 0.0)
-	_label.size = Vector2(width, 0.0)
-	var high: float = _label.get_minimum_size().y
-	_label.size = Vector2(width, high)
-	var outer := Vector2(width, high) + 2.0 * PAD
-	_box = Rect2((_middle - outer / 2.0).round(), outer)
-	var room: Rect2 = Rect2(Vector2.ZERO, area).grow(-EDGE)
-	if room.size.x > _box.size.x and room.size.y > _box.size.y:
-		_box.position = _box.position.clamp(room.position, room.end - _box.size)
-
-
-func _process(_delta: float) -> void:
-	if showing():
-		_follow()
-
-
-## The words show only on the silk unrolled so far; they do not move with it.
-func _follow() -> void:
-	modulate.a = minf(1.0, stay() * 1.6)
-	var half: float = _open_half()
-	_clip.position = Vector2(_box.get_center().x - half, _box.position.y)
-	_clip.size = Vector2(half * 2.0, _box.size.y)
-	_label.position = (_box.position + PAD - _clip.position).round()
-	queue_redraw()
-
-
-## How far the scroll is open from its middle (pixels): out as it comes, back as it goes.
-func _open_half() -> float:
-	var full: float = _box.size.x / 2.0
-	if progress >= 1.0 - LEAVE_SHARE:
-		return lerpf(ROLLER, full, _ease_out(stay()))
-	return lerpf(ROLLER, full, _ease_out(enter()))
-
-
-func _draw() -> void:
-	if not showing():
+	if not visible or _heading == null:
 		return
-	var half: float = _open_half()
-	var middle: float = _box.get_center().x
-	var cloth := Rect2(Vector2(middle - half, _box.position.y), Vector2(half * 2.0, _box.size.y))
-	# The silk in its mounting: an edge top and bottom, a fine line inside each, a faint weave.
-	draw_rect(cloth, silk)
-	draw_rect(Rect2(cloth.position, Vector2(cloth.size.x, MOUNT_EDGE)), mount)
-	draw_rect(Rect2(Vector2(cloth.position.x, cloth.end.y - MOUNT_EDGE), Vector2(cloth.size.x, MOUNT_EDGE)), mount)
-	draw_rect(Rect2(cloth.position + Vector2(0, MOUNT_EDGE + 2.0), Vector2(cloth.size.x, 2.0)), Color(trim, 0.8))
-	draw_rect(Rect2(Vector2(cloth.position.x, cloth.end.y - MOUNT_EDGE - 4.0), Vector2(cloth.size.x, 2.0)), Color(trim, 0.8))
-	var row: float = cloth.position.y + MOUNT_EDGE + 7.0
-	while row < cloth.end.y - MOUNT_EDGE - 6.0:
-		draw_rect(Rect2(Vector2(cloth.position.x, row), Vector2(cloth.size.x, 1.0)), Color(silk.lightened(0.12), 0.35))
-		row += 5.0
-	# The seal by the words, once the silk is open past it.
-	var seal := Rect2(Vector2(_box.position.x + 18.0, _box.get_center().y - SEAL / 2.0), Vector2(SEAL, SEAL))
-	if cloth.encloses(seal):
-		draw_rect(seal, _colour)
-		draw_rect(seal.grow(-3.0), silk.lerp(_colour, 0.45), false, 2.0)
-		draw_rect(seal.grow(-8.0), silk.lerp(_colour, 0.45))
-	# The rollers, gilt at their ends.
-	for x: float in [cloth.position.x - ROLLER / 2.0, cloth.end.x - ROLLER / 2.0]:
-		var roller := Rect2(Vector2(x, _box.position.y - 8.0), Vector2(ROLLER, _box.size.y + 16.0))
-		draw_rect(roller.grow(1.0), Color(0, 0, 0, 0.35))
-		draw_rect(roller, UiPalette.WOOD_SIDE)
-		draw_rect(Rect2(roller.position + Vector2(2, 0), Vector2(4, roller.size.y)), UiPalette.WOOD)
-		draw_rect(Rect2(roller.position + Vector2(-3, -6), Vector2(ROLLER + 6, 7)), UiPalette.GOLD.darkened(0.35))
-		draw_rect(Rect2(Vector2(roller.position.x - 3, roller.end.y - 1), Vector2(ROLLER + 6, 7)), UiPalette.GOLD.darkened(0.35))
+	var font := _heading.get_theme_font("font")
+	# Allow for both rollers between the status card and the room note.
+	# On a narrow canvas keep a readable column beside the card.
+	var room_left := size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	var column := maxf(MIN_COLUMN, room_left - card_right - 2.0 * EDGE)
+	var limit := maxf(100.0, minf(size.x * MOST_WIDE, column) - LEFT - RIGHT)
+	var wide := ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _points).x) + 6.0
+	# Try the smaller pixel face before wrapping over a conversation.
+	var points := _points if wide <= limit else GameTheme.BODY_SIZE
+	_heading.add_theme_font_size_override("font_size", points)
+	if points != _points:
+		wide = ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 6.0
+	var width := minf(floorf(limit), wide)
+	_heading.size = Vector2(width, 0)
+	_heading.size.y = _heading.get_minimum_size().y
+	var height := maxf(68.0, _heading.size.y + 22.0)
+	_heading.position = Vector2(LEFT, roundf((height - _heading.size.y) * 0.5))
+	_place(Vector2(LEFT + width + RIGHT, height))
+	_box.position.x = roundf(minf(size.x - EDGE - _box.size.x, maxf(_box.position.x, card_right + EDGE)))
+	_layout()
 
 
-static func _ease_out(t: float) -> float:
-	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
+func advance(delta: float) -> void:
+	_age += delta
+	if _age >= _duration:
+		hide()
+		return
+	_layout()
+
+
+func _layout() -> void:
+	var progress := _age / _duration
+	_reveal(minf(1.0, minf(progress / 0.14, (1.0 - progress) / 0.16)))
+
+
+func _paper() -> void:
+	super()
+	var mid := roundf(_sheet.size.y * 0.5)
+	_sheet.draw_rect(Rect2(78, mid - 19, 1, 38), BRASS)
+	Ink.diamond(_sheet, Vector2(78, mid), 4, _accent)
+	var rows: Array = PICTURES[_kind]
+	var colours := {"#": HudArt.PEN, "r": _accent, "g": HudArt.GOLD, "w": HudArt.LIGHT}
+	for y: int in rows.size():
+		var row: String = rows[y]
+		for x: int in row.length():
+			if row[x] != ".":
+				_sheet.draw_rect(Rect2(26 + x * 3, mid - 21 + y * 3, 3, 3), colours[row[x]])
