@@ -9,6 +9,7 @@ extends RefCounted
 ## silver table); the 兵器库 cut in the rock with its 「武」; the 梦幻迷境 with its two sealed ways
 ## and the 竹林道 in the gale to the great yellow stone; the 洞内石室 and its blue-lit bookcase.
 ## The 2D maps decide every way through: each is walked end to end past the blocked furniture.
+const Hawk := preload("res://presentation/voxel/props/voxel_perched_hawk.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -102,6 +103,21 @@ func _check_clifftop(tree: SceneTree, map: WorldMapController) -> void:
 	_check(cliffs != null and cliffs.holes().size() > 40, "the cliff's edge drops away to the pass far below (a sunken rim): %d" % (0 if cliffs == null else cliffs.holes().size()))
 	_check(view.geometry.terrain_cells.get(Vector2i(488, 56), "") == "street" and view.geometry.terrain_cells.get(Vector2i(264, 136), "") == "path",
 		"the 青石官道's slabs give way to the gravel path (road.c)")
+	_check(cliffs != null and cliffs.sink.get("open", false) and cliffs.lowest() < -9.0, "the chain hangs into an open drop")
+	for part: String in ["ChainMooring", "HangingChain"]:
+		_check(view.geometry.find_child(part, true, false) != null, "the iron chain has its %s" % part)
+	var hawk := view.geometry.find_child("PerchedHawk", true, false) as Hawk
+	_check(hawk != null, "the western crag has a perched hawk")
+	if hawk != null:
+		var perch := hawk.position
+		hawk.pose(0.0, Vector2.RIGHT, true)
+		_check(not hawk.flying, "the roosting hawk stays put at night")
+		hawk.pose(0.1, Vector2.RIGHT, false)
+		hawk.pose(1.0, Vector2.RIGHT, false)
+		_check(hawk.flying and hawk.position.distance_to(perch) > 0.5, "the hawk flushes when approached in daylight")
+		hawk.pose(2.0, Vector2(7, 0), false)
+		hawk.pose(16.0, Vector2(7, 0), false)
+		_check(not hawk.flying and hawk.position.is_equal_approx(perch), "once clear it circles back to its own perch")
 	var arrow: Node3D = view.arrows.get(&"canyon.road.northeast")
 	_check(arrow != null and (arrow.get_meta("direction") as Vector2).is_equal_approx(Vector2(1, -1).normalized()), "the arrow by the 官道 points north-east")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"canyon.road.chain")), "walk from the 官道 to the mound and the chain")

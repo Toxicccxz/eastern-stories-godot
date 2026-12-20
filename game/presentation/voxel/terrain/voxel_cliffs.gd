@@ -422,8 +422,34 @@ func _pit(surface: SurfaceTool, cell: Vector2i, h: float, shade: float, box: Vec
 			var course: int = floori(y/band+0.001)
 			var tint := Color(String(strata[posmod(course+roundi(shade*2.0),strata.size())]))
 			tint = tint.darkened(clampf(-y/maxf(1.0,-h),0.0,1.0)*float(sink.get("gloom",0.45)))
-			_quad(surface,a+Vector3.UP*next_y,b+Vector3.UP*next_y,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
+			var relief := float(sink.get("relief", 0.0))
+			if relief > 0.0 and not outside and rim == 0.0:
+				_scarp(surface, a, b, y, next_y, normal, tint, relief)
+			else:
+				_quad(surface,a+Vector3.UP*next_y,b+Vector3.UP*next_y,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
 			y = next_y
+
+## Project the hard beds into an open drop. Long vertical splits interrupt
+## the ledges. Each step is part of the wall mesh, including its lit top
+## and dark soffit. The upper edge remains below the walkable surface.
+func _scarp(surface: SurfaceTool, a: Vector3, b: Vector3, lo: float, hi: float, normal: Vector3, tint: Color, relief: float) -> void:
+	var u := (a.x + b.x + a.z + b.z) * 0.5
+	var joint := noise.get_noise_2d(u * 16.0, hi * 3.0)
+	var bed := noise.get_noise_2d(u * 2.0, hi * 28.0)
+	var cut := clampf(snappedf(0.55 + joint * 0.75 + bed * 0.52, 0.125), 0.125, 1.0)
+	var toe := normal * relief * cut
+	var along := (b - a).normalized()
+	var cap := Vector3.UP * hi
+	var base := Vector3.UP * lo
+	var left := a + toe
+	var right := b + toe
+	var rock := tint.darkened((1.0 - cut) * 0.36)
+	_quad(surface, left + cap, right + cap, right + base, left + base, normal, rock)
+	_quad(surface, a + cap, b + cap, right + cap, left + cap, Vector3.UP, rock.lightened(0.1))
+	_quad(surface, a + base, b + base, right + base, left + base, Vector3.DOWN, rock.darkened(0.26))
+	_quad(surface, a + cap, left + cap, left + base, a + base, -along, rock)
+	_quad(surface, b + cap, right + cap, right + base, b + base, along, rock)
+
 
 ## The floor of the deepest pit (0 with none).
 func lowest() -> float:
