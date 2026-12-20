@@ -168,6 +168,7 @@ func _ready() -> void:
 	panel.add_child(_rows)
 	_title = _label("", "Title")
 	status = _label("", "Status")
+	status.set_meta(InteractionPanel.WHOLE_ROW, true)
 	if _contact.takes_apprentices():
 		# Above their buttons: the focus stays on the button, so the lines just above show.
 		# Not "Feedback" either (see below).
@@ -194,6 +195,7 @@ func _ready() -> void:
 	_rows.add_child(paths_box)
 	ask_label = Label.new()
 	ask_label.name = "MasterAsks"
+	ask_label.set_meta(InteractionPanel.WHOLE_ROW, true)
 	ask_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ask_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	paths_box.add_child(ask_label)
@@ -210,6 +212,7 @@ func _ready() -> void:
 		# a plate, 连续请教 beside it. Elsewhere the button it was.
 		var line := LedgerRow.new()
 		line.name = "Learn_" + String(skill_id)
+		line.set_meta(InteractionPanel.WHOLE_ROW, true)
 		line.custom_minimum_size.y = 44
 		line.theme_type_variation = &""
 		line.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -246,6 +249,7 @@ func _ready() -> void:
 	_foot.add_child(_reply)
 	_asides = HFlowContainer.new()
 	_asides.name = "Asides"
+	_asides.set_meta(InteractionPanel.WHOLE_ROW, true)
 	_asides.add_theme_constant_override("h_separation", 8)
 	_rows.add_child(_asides)
 	rest_button = _button("Rest", "", rest, _asides)
@@ -278,6 +282,7 @@ func _present() -> void:
 ## A road's line (a ledger's on paper, a plain row elsewhere), before 「我自己分」.
 func _road_row(node_name: String, action: Callable) -> LedgerRow:
 	var row := LedgerRow.new()
+	row.set_meta(InteractionPanel.WHOLE_ROW, true)
 	row.name = node_name
 	row.custom_minimum_size.y = 44
 	row.theme_type_variation = &""

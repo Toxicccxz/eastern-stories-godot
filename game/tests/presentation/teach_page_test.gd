@@ -99,8 +99,15 @@ func _test_lesson(tree: SceneTree, skill: StringName) -> void:
 	var scroll: SharedUiAskPanel.AnswerScroll = _ui.panel.get(&"foot").find_child("Reply", false, false) as SharedUiAskPanel.AnswerScroll if _ui.panel.get(&"foot") != null else null
 	_check(scroll != null and scroll.lines == SharedUiAskPanel.ANSWER_LINES, "four lines at most, a longer one scrolls")
 	_check(line.has_focus() and _seen(line) > 0.99, "the line asked keeps the focus, whole in view: %.2f" % _seen(line))
+	_check_whole_rows()
 	_check(_rest().is_visible_in_tree() and _rest().get_parent().get_index() == _ui.status.get_index() + 1 and not _popup.foot_mount().is_ancestor_of(_rest()), "歇到回满 under the 精 line, not at the foot")
 	_check(_shown_words("离开").is_empty(), "still no 离开")
+
+
+func _check_whole_rows() -> void:
+	for button: Button in _ui.learn_buttons.values():
+		var seen := _seen(button)
+		_check(seen == 0.0 or seen > 0.99, "no partial skill at the edge: %s %.2f" % [button.name, seen])
 
 
 ## 连续请教 until 精 would be wasted: its lines once, in the reply; 歇到回满 has the focus, ↓ from it
@@ -126,6 +133,7 @@ func _test_run_stops_tired(tree: SceneTree, skill: StringName) -> void:
 	await _frames(tree, 40)
 	_check(tree.root.gui_get_focus_owner() == line, "↓ from it: the line run (on %s)" % _focused_name(tree))
 	_check(_seen(line) > 0.99, "the line run whole in view over a full reply: %.2f" % _seen(line))
+	_check_whole_rows()
 	var first: LedgerRow = _ui.learn_buttons.values()[0] as LedgerRow
 	FocusNav.give(first)
 	await _frames(tree, 20)
@@ -157,6 +165,24 @@ func _test_rest_comes_back(tree: SceneTree, skill: StringName) -> void:
 	var line: LedgerRow = _ui.learn_buttons[skill] as LedgerRow
 	var owner: Control = tree.root.gui_get_focus_owner()
 	_check(owner == _ui.run_buttons[skill] or owner == line, "on the line run last, its 连续请教 (on %s)" % _focused_name(tree))
+	await _frames(tree, 30)
+	_check_whole_rows()
+	var area := _popup.page_area() as ScrollContainer
+	line.grab_focus()
+	await _frames(tree, 5)
+	area.scroll_vertical = 0
+	await _frames(tree, 5)
+	_check(area.scroll_vertical == 0, "manual scroll can leave the active lesson")
+	var run := _ui.run_buttons[skill] as Button
+	run.grab_focus()
+	tree.root.content_scale_factor = 1.0
+	await _frames(tree, 35)
+	_check(run.has_focus() and _seen(line) > 0.99, "the skill name stays with 连续请教 on a wider page: %s %s in %s" % [_focused_name(tree), line.get_global_rect(), area.get_global_rect()])
+	_check_whole_rows()
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 35)
+	_check(run.has_focus() and _seen(line) > 0.99, "the whole lesson stays above the reply after shrinking: %s %s in %s" % [_focused_name(tree), line.get_global_rect(), area.get_global_rect()])
+	_check_whole_rows()
 	_check(_session.world_time_held(), "the popup holds world time again")
 
 
