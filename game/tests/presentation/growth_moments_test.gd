@@ -91,25 +91,45 @@ func _check_banner(tree: SceneTree) -> void:
 	tree.root.add_child(layer)
 	var banner := MomentBanner.new()
 	layer.add_child(banner)
+	banner.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	banner.size = Vector2(1152, 648)
-	check(not banner.present("", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and not banner.showing(), "no words, nothing shown")
-	check(not banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 0.0, 36), "no time, nothing shown")
-	check(banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and banner.shown_text() == "获得　信件", "words shown")
-	check(is_equal_approx(banner.box().get_center().x, 576.0) and banner.box().size.x < 500.0, "a short line, round the middle asked (%s)" % [banner.box()])
+	var kind := GrowthWatch.KEY_ITEM
+	var ink := Color(GrowthFx.moments().kinds.key_item.accent)
+	check(not banner.present("", kind, ink, 2.0, 36) and not banner.showing(), "no words, nothing shown")
+	check(not banner.present("获得　荐信", kind, ink, 0.0, 36), "no time, nothing shown")
+	check(banner.present("获得　荐信", kind, ink, 2.0, 36) and banner.shown_text() == "获得　荐信", "words shown")
+	var at := banner._heading.global_position
+	banner.advance(0.08)
+	check(banner._clip.size.x < banner._sheet.size.x and banner._heading.get_theme_color("font_color") == HudArt.PEN, "a short roll in the same ink as a quest")
+	banner.advance(0.92)
+	check(banner._heading.global_position == at and banner._sheet.position == Vector2.ZERO, "the ink stays put under the rollers")
+	check(is_equal_approx(banner._box.get_center().x, 576.0) and banner._box.size.x < 500.0 and banner._box.size.y < 100.0, "a compact one-line gain (%s)" % [banner._box])
+	banner.advance(0.9)
+	check(banner._clip.size.x < banner._sheet.size.x and banner._clip.visible, "folds in place")
+	banner.advance(0.11)
+	check(not banner.showing() and banner.shown_text().is_empty(), "gone without a flight")
+	banner.size = Vector2(1280, 720)
+	banner.card_right = 416.0
+	banner.present("Получено: рекомендательное письмо", kind, ink, 2.0, 36)
+	var room_left := banner.size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	check(banner._box.position.x >= banner.card_right + PaperScroll.EDGE and banner._box.end.x <= room_left - PaperScroll.EDGE, "long gains and both rollers fit between the two HUD papers")
 	var long: String = "Новая школа: Охранная контора Чжэньюань, Задание выполнено: Дворец Нилин"
-	check(banner.present(long, Vector2(20, 10), UiPalette.GOLD, 2.0, 36), "a long line shown")
-	var screen := Rect2(Vector2.ZERO, banner.size)
-	check(screen.encloses(banner.box()) and banner.box().size.x <= banner.size.x * MomentBanner.MOST_WIDE + 2.0 * MomentBanner.PAD.x + 1.0, "kept inside the screen, at most %.0f%% of it wide (%s)" % [MomentBanner.MOST_WIDE * 100.0, banner.box()])
-	check(banner.box().size.y > 80.0, "wrapped onto lines of its own (%s)" % [banner.box()])
-	banner.progress = MomentBanner.ENTER_SHARE * 0.5
-	var coming: float = banner.enter()
-	banner.progress = 0.5
-	var staying: float = banner.stay()
-	banner.progress = 1.0 - MomentBanner.LEAVE_SHARE * 0.5
-	check(is_equal_approx(coming, 0.5) and is_equal_approx(staying, 1.0) and is_equal_approx(banner.stay(), 0.5), "comes in, stays, goes")
+	check(banner.present(long, kind, ink, 2.0, 36), "a long line shown")
+	banner.advance(0.5)
+	banner.size = Vector2(940, 540)
 	await tree.process_frame
-	banner.clear()
-	check(not banner.showing() and not banner.visible, "cleared")
+	var screen := Rect2(Vector2.ZERO, banner.size)
+	check(screen.encloses(banner._box) and banner._box.size.x <= banner.size.x * MomentBanner.MOST_WIDE + 1.0, "kept inside the screen after resizing (%s)" % [banner._box])
+	check(banner._heading.get_line_count() > 1 and banner._heading.position.x >= MomentBanner.LEFT, "wrapped clear of the picture (%s)" % [banner._box])
+	var seen: Array[Array] = []
+	for gain: StringName in GrowthWatch.KINDS:
+		if GrowthWatch.QUEST_KINDS.has(gain):
+			continue
+		var picture: Array = MomentBanner.PICTURES.get(gain, [])
+		check(picture.size() == 14 and not seen.has(picture), "distinct picture for %s" % gain)
+		seen.append(picture)
+		for row: String in picture:
+			check(row.length() == 14, "square picture for %s" % gain)
 	layer.free()
 
 

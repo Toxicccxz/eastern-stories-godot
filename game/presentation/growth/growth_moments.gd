@@ -2,7 +2,7 @@ class_name GrowthMoments
 extends CanvasLayer
 
 ## 成长时刻 (DECISIONS「练功演出」): a gain of the player's marked for a moment — a banner in the
-## interface's own face (MomentBanner, a dark scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
+## interface's own face (MomentBanner, a short paper scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
 ## a sound, and on the player's own figure an art of light (growth.json `moments`). What was
 ## gained is read off the player's state (GrowthWatch) every check_seconds, whatever gave it.
 ## One at a time, the others waiting their turn; during a fight they wait for its end (its own
@@ -78,10 +78,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	banner = MomentBanner.new()
 	banner.name = "Banner"
-	var look: Dictionary = GrowthFx.moments().get("banner", {})
-	for key: String in ["silk", "mount", "trim", "ink"]:
-		if Color.html_is_valid(String(look.get(key, ""))):
-			banner.set(key, Color(String(look[key])))
 	add_child(banner)
 	quest_banner = QuestBanner.new()
 	add_child(quest_banner)
@@ -107,6 +103,11 @@ func _process(delta: float) -> void:
 		_objectives.clear()
 	if quest_banner.visible:
 		_advance_quest(delta)
+	elif banner.visible:
+		if _may_show():
+			banner.advance(delta)
+		else:
+			banner.hide()
 	# A fight (or a scene) has the figure now: the bow lets go of it.
 	if _pose != null and _pose.is_valid() and not _may_show():
 		_pose.kill()
@@ -193,7 +194,7 @@ func take_in() -> void:
 	if is_instance_valid(quest_banner):
 		quest_banner.hide()
 	if is_instance_valid(banner):
-		banner.clear()
+		banner.hide()
 
 
 ## The story's things in the player's pack now (items.json `quest`), by definition id.
@@ -312,8 +313,6 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	var text: String = text_of(moment)
 	if text.is_empty() or seconds <= 0.0:
 		return
-	var area: Vector2 = banner.get_size()
-	var middle := Vector2(area.x / 2.0, area.y * float(data.get("y", 0.3)))
 	var accent := Color(String(look.get("accent", "d9a441")))
 	if GrowthWatch.QUEST_KINDS.has(moment.kind):
 		if not _show_quest(moment, text, accent, seconds, look, objective_only):
@@ -323,7 +322,8 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 			_busy = seconds + GAP
 			return
 	else:
-		banner.present(text, middle, accent, seconds, int(tier.get("font", 36)))
+		banner.card_right = _session.shared_ui().card_rect().end.x
+		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
 	var sound := StringName(String(look.get("sound", "")))
