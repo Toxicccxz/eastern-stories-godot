@@ -202,8 +202,16 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 			var pad: float = chip.get_theme_stylebox("normal").get_minimum_size().x
 			_check(chip.is_visible_in_tree() and ink + pad <= chip.size.x and room.encloses(chip.get_global_rect()), "%s: 蓄势 (%s) fits with its rims on %s" % [locale, chip.text, view.size])
 			var word: String = chip.tr("蓄势", "连战")
-			_check(chip.accessibility_name == word and chip.tooltip_text.begins_with(word + "\n" + chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")), locale + ": its name and hint stay available even without the label")
+			var hint: String = word + chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。") + chip.tr("仅影响自动选招，切换不耗拍。")
+			_check(chip.accessibility_name == word and chip.tooltip_text.replace("\n", "").replace(" ", "") == hint.replace(" ", ""), locale + ": its name and complete hint stay available even without the label")
 			if ui.action_panel._compact:
+				var tip := Label.new()
+				tip.theme_type_variation = &"TooltipLabel"
+				tip.text = chip.tooltip_text
+				tree.root.add_child(tip)
+				var extent: Vector2 = tip.get_combined_minimum_size() + chip.get_theme_stylebox("panel", &"TooltipPanel").get_minimum_size()
+				_check(extent.x < room.size.x and extent.y + 16 < chip.get_global_rect().position.y, locale + ": the complete hint fits above the strip before the popup opens")
+				tip.free()
 				var row: HBoxContainer = ui.action_panel.strip_row
 				_check(chip.get_parent() == row and row.get_global_rect().grow(1).encloses(chip.get_global_rect()) and room.encloses(ui.action_panel.manual_button.get_global_rect()), "%s: closed up it stands in the one row, and the row still fits" % locale)
 				var words: Label = ui.action_panel.strip_text
