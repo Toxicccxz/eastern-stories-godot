@@ -1120,6 +1120,9 @@ func _tea_tray(at: Vector3, diameter: float, tea: String, vary: RandomNumberGene
 ## 镇口门楼: a timber gateway over the road, its plaque on the beam (`text`), a little tiled
 ## roof on top. Its posts stand at the ends of its width, on blocked boxes of the layout.
 func _gateway(w: float, d: float) -> void:
+	if data.get("wicket",false):
+		preload("res://presentation/voxel/props/voxel_wicket.gd").new().build(s,root,ambience,w,d,data)
+		return
 	if data.has("lintel"):
 		Stockyard.lintel(s,root,ambience,maxf(w,d),data)
 		return

@@ -1132,6 +1132,14 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 	var local: Dictionary = _flora_at(Vector2(cell))
 	var density: float = float(local.get("grass_density",0.72)) if grassy else (0.38 if roadside else 0.025)
 	density = float(local.get("density",{}).get(kind,density))
+	# Small flowers spread from the verge into the tread. Seed them separately
+	# so a change in flower density never moves the rest of the planting.
+	if kind == "path" and local.has("trail_flowers"):
+		var flowers := Shapes.spot_rng(p, 344)
+		var chance := float(local["trail_flowers"]) * (1.0 if roadside else 0.11)
+		if flowers.randf() < chance:
+			var bud := p + Vector3(flowers.randf_range(-0.2, 0.2), 0.025, flowers.randf_range(-0.2, 0.2))
+			foliage.plant(bud, flowers.randi_range(1, 4), flowers.randf_range(0.52, 0.81), flowers.randf() * TAU)
 	var tall: Dictionary = _meadow(Vector2(cell),kind)
 	if not tall.is_empty():
 		# Long grass (layout flora `meadows`): taller tufts, thick enough to read as a sward.

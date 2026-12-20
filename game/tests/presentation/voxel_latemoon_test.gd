@@ -287,6 +287,60 @@ func _check_hills(map: WorldMapController) -> void:
 	_check(flora.get("tree_types", []) == ["bamboo"], "bamboo*.c: 这是一座茂密的竹林")
 	_check(not (flora.get("meadows", []) as Array).is_empty(), "sroad1.c: 小径的两旁是半个人高的杂草")
 	_check(view.geometry.cliffs != null and "cave_mouth" in _kinds(view), "sroad2.c: 一道峭壁; sroad5.c: the tunnel to 山烟寺")
+	_check("gateway" in _kinds(view), "park/moondoor.c: 湘园's little timber gate from outside")
+	var stands := 0
+	for look: Dictionary in _looks(map):
+		if look.get("species", "") == "bamboo":
+			stands += 1
+			_check(look.get("occludes", false), "the bamboo parts when a traveller walks behind it")
+	_check(stands == 5, "a clump in each of the five clearings")
+	_check_butterfly(view)
+	var clearing := &"latemoon.bamboo"
+	var centre := MapPlaces.zone_centre(map, clearing)
+	_check(map.place_player(clearing, MapPlaces.spot(map, clearing, centre, 48)), "enter the four-way clearing")
+	view._reveal_entrances(false)
+	var exits := 0
+	for id: StringName in view.entrances:
+		if (view.entrances[id]["node"] as Node3D).visible:
+			exits += 1
+			_check(GameContent.catalog().portal(id).source_zone_id == clearing, "no marker from the next clearing")
+	_check(exits == 4, "bamboo.c: all four ways are marked")
+
+
+## Follow the live NPC's projected body, including the part of the flight
+## spent down among the petals. The 2D body stays put throughout.
+func _check_butterfly(view: WorldVoxelView) -> void:
+	const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
+	var count := 0
+	for id: StringName in view.actors:
+		var actor: Node3D = view.actors[id]
+		var wing := actor.get_child(0) as Flyer if actor.get_child_count() > 0 else null
+		if wing == null or not wing.swallowtail:
+			continue
+		count += 1
+		var body := view.map.runtime_body_for_character(id)
+		var start := body.global_position
+		_check(not wing.flowers.is_empty(), "the path has flowers for the butterfly to visit")
+		var old := wing.flowers
+		var blossom := wing.global_position + Vector3(0.32, 0.58, 0.0)
+		wing.flowers = PackedVector3Array([blossom, wing.global_position + Vector3(1.4, 0.66, 0.0)])
+		wing._search_at = Vector3.INF
+		wing.walking = false
+		wing.proximity = 0.0
+		wing.clock = 0.0
+		for step: int in 60:
+			wing._process(1.0 / 60.0)
+		_check(wing._body.global_position.distance_to(blossom) < 0.17, "the butterfly alights on the nearby bloom")
+		_check(view.pick_at(view.camera.unproject_position(wing._body.global_position)) == id, "the resting butterfly is selectable")
+		wing.proximity = 1.0
+		for step: int in 30:
+			wing._process(1.0 / 60.0)
+		_check(wing._body.global_position.y > blossom.y + 0.38, "approaching footsteps lift the butterfly")
+		_check(view.pick_at(view.camera.unproject_position(wing._body.global_position)) == id, "the butterfly is selectable in flight")
+		_check(body.global_position == start, "landing and taking off leave the NPC in place")
+		wing.flowers = old
+		wing._search_at = Vector3.INF
+	_check(count > 0, "sroad4.c and sroad5.c: the NPCs wear marked wings")
 
 
 ## Each stretch of the way between neighbouring rooms, with a body standing anywhere on it, can

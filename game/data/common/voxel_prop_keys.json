@@ -150,7 +150,7 @@
     "gate_frame": {"keys": ["board", "colors", "frame", "frieze", "height", "lantern", "moon", "opening", "plaque", "scrawl", "text"]},
     "gate_pier": {"keys": ["colors", "guide_side", "height", "iron", "rook"], "tall": true},
     "gate_tower": {"keys": ["arch", "board", "chains", "colors", "count", "depth", "double", "eave_lift", "face", "flags", "floor", "frame", "fresh", "frieze", "height", "inlay", "lantern", "lanterns", "lattice", "leaves", "letters", "notices", "opening", "plaque", "posts", "ridge_ends", "rise", "roof", "roof_form", "roof_tiles", "studs", "text", "timber", "tower", "voussoir", "wall", "wear", "width"]},
-    "gateway": {"keys": ["board", "brackets", "bud", "carving", "faded", "frieze", "height", "lantern", "lanterns", "letters", "lintel", "lotus", "pendants", "posts", "roof", "stone", "swept", "text", "timber", "worn"], "tall": true},
+    "gateway": {"keys": ["board", "brackets", "bud", "carving", "faded", "frieze", "height", "lantern", "lanterns", "letters", "lintel", "lotus", "pendants", "posts", "roof", "stone", "swept", "text", "timber", "wicket", "worn"], "tall": true},
     "glow": {"keys": ["color", "day", "flicker", "height", "night", "range"]},
     "glow_algae": {"keys": ["colors", "count", "energy", "fronds", "glow", "lift", "range"]},
     "grain_sacks": {"keys": ["cloth"]},

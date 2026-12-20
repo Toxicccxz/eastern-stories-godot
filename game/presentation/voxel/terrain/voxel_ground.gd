@@ -997,6 +997,8 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 			_paddock(cell,colors,shoulder,style["paddock"])
 		else:
 			_packed_earth(cell,colors,shoulder)
+			if style.has("treads"):
+				_treads(cell, style["treads"], shoulder)
 			if shoulder==1.0 and not style.get("verge",[]).is_empty():
 				_turf_edge(cell,cells,style["verge"],colors)
 	else:
@@ -1174,6 +1176,37 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 				var face := Vector3(1 if mark&8 else -1,0,1 if mark&16 else -1)
 				var fleck := clampi(index+(1 if mark&32 else -1),0,colors.size()-1)
 				shapes.box(parent,p+face*0.0625+Vector3.UP*top,Vector3(0.125,0.025,0.125),colors[fleck])
+
+
+## Flat pieces of local rock pressed into earth. Give each tile a few
+## samples of the same staggered bed, so worn tops and chipped corners
+## can cross cell boundaries without drawing beyond the path.
+func _treads(cell: Vector2i, stone: Array, shoulder: float) -> void:
+	for z: int in [-6, -2, 2, 6]:
+		for x: int in [-6, -2, 2, 6]:
+			var at := cell + Vector2i(x, z)
+			var bank := noise.get_noise_2d(at.x, at.y)
+			var row := floori((at.y + bank * 9.0) / 21.0)
+			var col := floori((at.x + row * 17) / 35.0)
+			var seed := Shapes.place_seed(col, row, 391)
+			var chip := noise.get_noise_2d(at.x * 4.0, at.y * 4.0)
+			var wear := bank * 0.72 + chip * 0.18 - shoulder * 0.42
+			if wear + float(seed % 11) * 0.057 < 0.35:
+				continue
+			var u := absf(at.x + row * 17 - (col + 0.5) * 35.0) / 17.0
+			var v := absf(at.y + bank * 9.0 - (row + 0.5) * 21.0) / 10.5
+			var rim := maxf(maxf(u, v), (u + v) * 0.63) + chip * 0.14
+			if rim > 0.94:
+				continue
+			var level := 0.63 + 0.047 * ((seed >> 4) % 7 - 3) + chip * 0.16
+			var top := 0.053 + 0.006 * ((seed >> 9) % 4)
+			if rim > 0.78:
+				level -= 0.29
+				top -= 0.018
+			elif rim > 0.64:
+				level += 0.12
+			var face := clampi(roundi(level * (stone.size() - 1)), 0, stone.size() - 1)
+			shapes.box(parent, _point(at) + Vector3.UP * (top - 0.05), Vector3(0.125, 0.1, 0.125), stone[face])
 
 
 ## Broken turf beside packed soil. Follow the real grass boundary, never
