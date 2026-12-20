@@ -505,6 +505,9 @@ func _test_swap(tree: SceneTree) -> void:
 	await tree.process_frame
 	var panel: TeacherPanel = _school.ui
 	var slip: TrainingSlip = panel.slip
+	var folded: bool = not panel.learn_buttons[&"liuh-ken"].is_visible_in_tree()
+	if folded:
+		panel.own_row.pressed.emit()
 	panel.run_buttons[&"sword"].pressed.emit()
 	_check(slip.visible and not slip.swap_button.visible, "a basic skill: lessons only")
 	slip.cancel()
@@ -529,6 +532,15 @@ func _test_swap(tree: SceneTree) -> void:
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.has_focus(), "after the lessons, 接着练习 has the focus: %s" % follow.text)
 	_check(panel.feedback.text.begins_with("柳淳风说道：「柳家拳」你自己就能练到 20 级。把潜能留给别的功夫吧。"), "the master points out the free practice: %s" % panel.feedback.text)
 	_check(follow.tooltip_text == "「柳家拳」可以练到 20 级（基本拳脚的等级），练习不花潜能。", "and says how far: %s" % follow.tooltip_text)
+	# Both entrances offer the same practice. Cancelling returns to the one we took.
+	var repeat_lesson: Button = panel.run_buttons[&"liuh-ken"]
+	repeat_lesson.grab_focus()
+	repeat_lesson.pressed.emit()
+	slip.swap_button.pressed.emit()
+	_check(slip.is_visible_in_tree() and not slip.budget.visible, "改成练习 while 接着练习 offers the same skill")
+	slip.cancel()
+	await tree.process_frame
+	_check(repeat_lesson.has_focus(), "算了 after 改成练习: back on 连续请教, even with 接着练习 available")
 	# 歇到回满 opens the page again: the 接着练习 that stood beside it is still there.
 	panel._reopen()
 	await tree.process_frame
@@ -554,12 +566,21 @@ func _test_swap(tree: SceneTree) -> void:
 	await tree.process_frame
 	_check(not panel.feedback.text.contains("把潜能留给别的功夫"), "the same master does not nag")
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.tooltip_text.contains("24 级"), "请教 基本拳脚: 柳家拳 offered: %s / %s" % [follow.text, follow.tooltip_text])
+	# Looking at a different skill's slip is not a lesson in it.
+	panel.run_buttons[&"sword"].pressed.emit()
+	_check(slip.is_visible_in_tree() and slip.budget.visible, "the sword lesson is still only an offer")
+	slip.cancel()
+	panel._reopen()
+	await tree.process_frame
+	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳", "after a rest: cancelling a sword lesson kept the practice from 基本拳脚")
 	# Not enabled: practice.c would refuse, nothing is offered.
 	for use_id: StringName in [&"unarmed", &"parry"]:
 		_state.skills.unmap_skill(use_id) # TEST-ONLY
 	panel.run_buttons[&"liuh-ken"].pressed.emit()
 	_check(slip.visible and not slip.swap_button.visible, "not enabled: no offer")
 	slip.cancel()
+	if folded:
+		panel.own_row.pressed.emit()
 	panel.close_panel()
 	await tree.process_frame
 

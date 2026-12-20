@@ -74,7 +74,7 @@ func _init() -> void:
 	cancel_button = _button(actions, "Cancel", "算了")
 	# 改成练习 on a row of its own under them: 练 / 跟着练一会儿 / 算了 stay one row.
 	swap_button = _button(self, "Swap", "")
-	swap_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	swap_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Last: where the page is narrow (a language with long words) the sliders and 练 stay in view.
 	bound_text = _label("Bound")
 	bound_text.theme_type_variation = &"MutedLabel"

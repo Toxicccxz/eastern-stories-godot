@@ -49,7 +49,7 @@ var progress: TrainingProgress
 var slip: TrainingSlip
 ## 歇到回满 (DECISIONS「歇到回满」): while 精, 气 or 神 is below full; the page opens again after.
 var rest_button: Button
-## The skill of the continuous 请教 last started (its button takes the focus back).
+## The 连续请教 button to return to, empty when 接着练习 opened the practice slip.
 var _run_skill: StringName = &""
 ## The skill last asked for, once or on and on (`_last_ran`): its line has the focus when the
 ## page comes back after 歇到回满.
@@ -248,6 +248,9 @@ func _ready() -> void:
 	_rows.add_child(_asides)
 	rest_button = _button("Rest", "", rest, _asides)
 	follow_button = _button("PracticeOn", "", _follow_on, _asides)
+	follow_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	follow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	follow_button.custom_minimum_size.x = 180.0
 	_place_rest(status)
 	_close = _button("Close", "离开", close_panel)
 	_present()
@@ -517,14 +520,18 @@ func refresh() -> void:
 		var run: Button = run_buttons[skill_id]
 		(row.get_parent() as Control).visible = own_shown and not is_confirming()
 		row.ledger = paper
-		row.title = tr(catalog.skill(skill_id).display_name)
+		var title: String = tr(catalog.skill(skill_id).display_name)
 		# TRANSLATORS: a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
-		row.figure = tr("%d 级") % state.skills.raw_level(skill_id)
+		var level: String = tr("%d 级") % state.skills.raw_level(skill_id)
 		var hint: String = quote_labels[skill_id].text
 		# TRANSLATORS: under a skill's opened ledger line on a teacher's 请教 page: {progress} points learned toward the next level, {cost} the 精 one lesson takes.
 		var facts: String = tr("学习进度 {progress} · 耗精 {cost}").format({"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id)})
 		row.note = hint
-		row.aside = facts
+		if row.title != title or row.figure != level or row.aside != facts:
+			row.title = title
+			row.figure = level
+			row.aside = facts
+			row.wrap_caption()
 		# TRANSLATORS: on a skill's opened ledger line: what pressing the line does (one lesson).
 		row.act = tr("请教")
 		# 连续请教 stands at the foot of its opened line on paper, beside the line elsewhere.
@@ -851,8 +858,6 @@ func _run_learn(skill_id: StringName) -> void:
 		_begin_run(skill_id)
 		return
 	_run_skill = skill_id
-	_last_skill = skill_id
-	_last_ran = true
 	_put_aside(true, slip)
 	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
 	var offer: PracticeOffer = _practice_offer(skill_id)
@@ -894,6 +899,7 @@ func _follow_on() -> void:
 	if not panel.visible or progress.running() or _follow == null:
 		return
 	var special: StringName = _follow.skill_id
+	_run_skill = &""
 	_put_aside(true, slip)
 	_ask_practice(_practice_offer(special))
 	refresh()
@@ -924,7 +930,6 @@ func _slip_chosen(target: int, budget: int, watched: bool) -> void:
 
 
 func _slip_cancelled() -> void:
-	var followed: bool = not _practice_use.is_empty() and _follow != null and _practice_skill == _follow.skill_id and follow_button != null
 	_practice_use = &""
 	_practice_skill = &""
 	_put_aside(false, slip)
@@ -932,7 +937,7 @@ func _slip_cancelled() -> void:
 		_plan = null
 		_focus_road()
 		return
-	if followed and follow_button.is_visible_in_tree():
+	if _run_skill.is_empty() and follow_button.is_visible_in_tree():
 		follow_button.grab_focus()
 		return
 	_focus_run_button()
