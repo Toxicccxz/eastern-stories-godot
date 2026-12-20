@@ -8839,14 +8839,19 @@ msgstr ""
 msgid "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 msgstr ""
 
-#. the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …). The changes follow after a colon.
+#. the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …).
 #: core/training/training_lines.gd
 msgid "照「{path}」练了一趟"
 msgstr ""
 
-#. such a run ended with everything it could raise raised: {left} the potential still unspent.
+#. first row of a training result. Actual potential spent and balance after resting.
 #: core/training/training_lines.gd
-msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
+msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
+msgstr ""
+
+#. reached the spending cap before all the lessons were done.
+#: core/training/training_lines.gd
+msgid "说好的潜能用完了，先练到这里。"
 msgstr ""
 
 #. such a run ended with all the potential spent and a lesson still to take.
@@ -13161,6 +13166,11 @@ msgstr ""
 #. a continuous 练习 under way: %s the skill practised.
 #: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
 msgid "连续练习%s"
+msgstr ""
+
+#. the player's master points out an available practice after a lesson. {skill} is the martial art, {level} the reachable level.
+#: ui/teacher/teacher_panel.gd
+msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
 msgstr ""
 
 #: ui/teacher/teacher_panel.gd

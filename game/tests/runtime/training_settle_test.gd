@@ -469,6 +469,9 @@ func _test_practice_page(tree: SceneTree) -> void:
 	_check(slip.heading.text == "「柳家拳」12 级，练习不花潜能" and slip.estimate_text.text.begins_with("要练 ") and slip.estimate_text.text.contains(" 次，连练带歇约") and slip.bound_text.text == "练习可练到 20 级（基本拳脚的等级）", "said: %s / %s / %s" % [slip.heading.text, slip.estimate_text.text, slip.bound_text.text])
 	slip.target.value = 13
 	_check(slip.target_text.text == "练到 13 级" and slip.estimate_text.text.begins_with("要练 34 次"), "told anew: %s / %s" % [slip.target_text.text, slip.estimate_text.text])
+	page.set_compact(true)
+	_check(page.sheet_open() and slip.is_visible_in_tree() and slip.go_button.has_focus() and int(slip.target.value) == 13, "shrinking keeps the practice offer and the chosen level on the sheet")
+	page.set_compact(false)
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and page.card_actions.visible and button.has_focus() and _state.skills.learned_progress(&"liuh-ken") == 0, "算了: back on the card, nothing practised")
@@ -524,6 +527,7 @@ func _test_swap(tree: SceneTree) -> void:
 	# 接着练习: lessons in the basic skill leave 柳家拳 behind it, and the page offers the practice.
 	var follow: Button = panel.follow_button
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.has_focus(), "after the lessons, 接着练习 has the focus: %s" % follow.text)
+	_check(panel.feedback.text.begins_with("柳淳风说道：「柳家拳」你自己就能练到 20 级。把潜能留给别的功夫吧。"), "the master points out the free practice: %s" % panel.feedback.text)
 	_check(follow.tooltip_text == "「柳家拳」可以练到 20 级（基本拳脚的等级），练习不花潜能。", "and says how far: %s" % follow.tooltip_text)
 	# 歇到回满 opens the page again: the 接着练习 that stood beside it is still there.
 	panel._reopen()
@@ -548,6 +552,7 @@ func _test_swap(tree: SceneTree) -> void:
 	_state.essence.current = _state.essence.maximum # TEST-ONLY
 	panel.learn_buttons[&"unarmed"].pressed.emit()
 	await tree.process_frame
+	_check(not panel.feedback.text.contains("把潜能留给别的功夫"), "the same master does not nag")
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.tooltip_text.contains("24 级"), "请教 基本拳脚: 柳家拳 offered: %s / %s" % [follow.text, follow.tooltip_text])
 	# Not enabled: practice.c would refuse, nothing is offered.
 	for use_id: StringName in [&"unarmed", &"parry"]:

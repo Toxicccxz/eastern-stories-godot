@@ -52447,8 +52447,14 @@ msgstr "法力只夠練到 {level} 級"
 msgid "照「{path}」练了一趟"
 msgstr "照「{path}」練了一趟"
 
-msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
-msgstr "這一趟能練的都練到了，收手。還留著 {left} 點潛能。"
+msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
+msgstr "潛能  花了 {spent} 點 · 還剩 {left} 點"
+
+msgid "说好的潜能用完了，先练到这里。"
+msgstr "說好的潛能用完了，先練到這裡。"
+
+msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
+msgstr "「{skill}」你自己就能練到 {level} 級。把潛能留給別的功夫吧。"
 
 msgid "潜能花完了，收手。"
 msgstr "潛能花完了，收手。"

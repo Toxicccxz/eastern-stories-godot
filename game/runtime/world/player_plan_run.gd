@@ -25,7 +25,7 @@ var _queue: Array[TrainingPlan.Member] = []
 var _budget_out: bool = false
 ## The step that broke the run off.
 var _ended_by: PlayerTrainingRun
-var _potential_from: int = 0
+var _spent: int = 0
 var _learned_from: Dictionary[StringName, int] = {}
 ## What the steps over came to (the one under way is added as it goes: _mirror()).
 var _steps: int = 0
@@ -42,7 +42,6 @@ func _init(session: WorldSessionController, teacher: TeacherService, p_plan: Tra
 	target = p_target
 	budget = maxi(0, p_budget)
 	var state: CharacterState = _state()
-	_potential_from = state.progression.potential - state.progression.potential_spent
 	for member: TrainingPlan.Member in plan.members:
 		member.closed = false
 		member.closed_lines = []
@@ -97,8 +96,9 @@ func _wind_up() -> void:
 
 ## The potential the run has spent so far.
 func spent() -> int:
-	var state: CharacterState = _state()
-	return _potential_from - (state.progression.potential - state.progression.potential_spent)
+	# obj/user.c reset() can give potential back during a rest. Each leg already
+	# separates those gains from the potential paid for its own lessons.
+	return _spent + (_leg.training.spent() if _leg != null and _leg.training.kind == TrainingRun.Kind.LEARN else 0)
 
 
 ## The next step: a lesson for the lowest skill short of the level aimed at while potential set
@@ -163,6 +163,7 @@ func _mirror() -> void:
 ## The step under way is over: what it came to is the run's.
 func _fold() -> void:
 	var leg: TrainingRun = _leg.training
+	_spent = spent()
 	_steps += leg.steps
 	_rests += leg.rests
 	_rest_minutes += leg.rest_minutes

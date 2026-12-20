@@ -52414,8 +52414,14 @@ msgstr "Your Arcane Power only carries practice to level {level}"
 msgid "照「{path}」练了一趟"
 msgstr "You train along \"{path}\""
 
-msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
-msgstr "Everything this run could raise is raised, so you stop there. Potential left: {left}."
+msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
+msgstr "Potential  {spent} spent · {left} left"
+
+msgid "说好的潜能用完了，先练到这里。"
+msgstr "You’ve spent what you set aside for lessons."
+
+msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
+msgstr "You can practice {skill} up to level {level} on your own. Save your Potential for other arts."
 
 msgid "潜能花完了，收手。"
 msgstr "Your Potential is spent, so you stop there."

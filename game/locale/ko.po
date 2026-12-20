@@ -51674,8 +51674,14 @@ msgstr "법력으로는 {level}급까지만 연습할 수 있습니다"
 msgid "照「{path}」练了一趟"
 msgstr "“{path}” 길로 한 차례 수련"
 
-msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
-msgstr "이번에 올릴 수 있는 것은 모두 올려 여기서 멈춥니다. 남은 잠재력: {left}."
+msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
+msgstr "잠재력  {spent} 소모 · {left} 남음"
+
+msgid "说好的潜能用完了，先练到这里。"
+msgstr "가르침을 받는 데 쓰기로 한 잠재력을 다 썼습니다."
+
+msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
+msgstr "혼자 연습해도 {skill} 실력을 {level}급까지 올릴 수 있다. 잠재력은 다른 무공을 위해 아껴 두거라."
 
 msgid "潜能花完了，收手。"
 msgstr "잠재력을 다 써서 여기서 멈춥니다."

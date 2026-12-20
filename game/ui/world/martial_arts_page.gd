@@ -910,8 +910,8 @@ func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
-	if not on:
-		_sheet = false
+	# Hiding the card cancels a run. Keep it open while training or choosing a target.
+	_sheet = on and (progress.running() or slip.visible)
 	_lay_out()
 
 
