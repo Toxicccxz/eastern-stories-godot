@@ -8,6 +8,7 @@ const PaperWindow = preload("res://presentation/voxel/props/voxel_paper_window.g
 const FoldingStair = preload("res://presentation/voxel/props/voxel_folding_stair.gd")
 const StrawCover = preload("res://presentation/voxel/props/voxel_straw_cover.gd")
 const CofferBay = preload("res://presentation/voxel/props/voxel_coffer_bay.gd")
+const CliffDoors = preload("res://presentation/voxel/props/voxel_cliff_doors.gd")
 var stairs: Dictionary[StringName, FoldingStair] = {}
 var covers: Dictionary[StringName, StrawCover] = {}
 var lessons: Dictionary[StringName, Array] = {}
@@ -575,6 +576,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# cave0.c: 一道厚厚的木门, 上面用一条手臂粗的铁链拴著 — thick planks, iron bands, the
 			# chain hung across in links as thick as an arm, a padlock; frost at its foot.
 			var wood: Array = data.get("colors",["5a4634","64503c","4e3d2e"])
+			if data.has("eave_stones"):
+				CliffDoors.new(root,w,d).chained(wood,data["eave_stones"],data.get("open",false))
+				return true
 			s.box(root,Vector3(0,1.2,0),Vector3(w,2.4,0.3),String(wood[2]))
 			for plank: int in maxi(3,roundi(w/0.32)):
 				var x: float = -w/2+(plank+0.5)*w/maxi(3,roundi(w/0.32))
@@ -597,6 +601,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# face carved in panels, moss creeping up it, a crack across.
 			var stone: Array = data.get("colors",["6e7266","787b6e","646a5e"])
 			var moss: Array = data.get("moss",["4d6a3c","5d7a45","3f5a33"])
+			if data.has("inlay"):
+				CliffDoors.new(root,w,d).carved(stone,moss,String(data["inlay"]),data.get("open",false))
+				return true
 			s.box(root,Vector3(0,1.3,0),Vector3(w,2.6,0.34),String(stone[0]))
 			for y: float in [0.75,1.85]:
 				s.box(root,Vector3(0,y,0.18),Vector3(w*0.78,0.78,0.04),String(stone[1]))

@@ -1119,6 +1119,18 @@ func performance_rect() -> Rect2:
 	return Rect2(centre - Vector2(2.6, 1.8) * span, Vector2(4.8, 3.6) * span)
 
 
+## Someone actually here watching the same door. A lone watcher keeps
+## looking at the doorway instead of turning towards an empty spawn point.
+func _fellow_watcher(actor: Node3D, door_id: StringName) -> Vector3:
+	for other: Node3D in actors.values():
+		if other == actor or not other.visible or other.get_child_count() == 0:
+			continue
+		var person := other.get_child(0) as Person
+		if person != null and person.at_ease and person.peek != null and person.peek.door_id == door_id:
+			return other.position - actor.position
+	return Vector3.ZERO
+
+
 func _sync_actors(delta: float) -> void:
 	var hovered: StringName = pick_at(get_viewport().get_mouse_position()) if _context_names else &""
 	var bodies: Array[WorldCharacterBody2D] = [map.player_body]
@@ -1178,6 +1190,19 @@ func _sync_actors(delta: float) -> void:
 			var direction: float = atan2(body.facing.x,body.facing.y) if place.is_empty() else float(place[1])
 			if place.is_empty() and _turned.has(id):
 				direction = _turned[id]
+			if model is Person and (model as Person).peek != null:
+				var person := model as Person
+				var peek := person.peek
+				var door := map.door(peek.door_id)
+				# The nearest person is selected even just walking past. ATTENDING already
+				# interrupts the peek, but that person can still react to the door opening.
+				var directed := staged or not place.is_empty() or _turned.has(id)
+				if directed or door == null or not actor.visible or not person.can_peek() or not _door_open.has(peek.door_id):
+					peek.interrupt()
+				else:
+					var toward := VoxelMapGeometry.point(door.wall_shape().global_position) - actor.position
+					var opened_now: bool = door.is_open() and not _door_open[door.door_id]
+					direction = peek.face(delta, direction, toward, _fellow_watcher(actor, door.door_id), person.working, door.is_open(), opened_now)
 			# One lying at rest (VoxelPerson.LIE) keeps the way it was first laid: turning to the player
 			# it attends to would swing the whole body about its heels across the floor.
 			if model is Person and (model as Person).pose == Person.LIE and (model as Person).at_ease:
@@ -1885,7 +1910,8 @@ func _make_entrances() -> void:
 		holder.position = VoxelMapGeometry.point(door.wall_shape().global_position)
 		world.add_child(holder)
 		arrows[id] = _arrow(holder,Vector2.ZERO)
-		arrows[id].set_meta("door",true)
+		var look: Dictionary = layout.get("door_looks",{}).get(String(id),{})
+		arrows[id].set_meta("height",float(look.get("arrow_height",2.85)))
 		# A building's door over the passage into it (one door, two maps): while the passage's own
 		# arrow shows (the door open), the door's would stand over it, a second arrow on one way.
 		var through: Array[StringName] = []
@@ -1997,7 +2023,7 @@ func _bob_arrows(delta: float) -> void:
 		arrow.visible = near and not _marks_away()
 		arrow.rotation.y = atan2(direction.x,direction.y)
 		# A door's floats over its lintel, clear of the shut leaf; a passage's over the floor.
-		arrow.position.y = (2.85 if arrow.get_meta("door",false) else float(arrow.get_meta("height",1.0)))+sin(_arrow_clock*3.2)*0.2
+		arrow.position.y = float(arrow.get_meta("height",1.0))+sin(_arrow_clock*3.2)*0.2
 
 ## The glints, made once the world stands, beside it like the quest marker; away while staged.
 func _sync_glints(delta: float) -> void:

@@ -12,6 +12,7 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const SCENES: Array[String] = ["green_village", "green_mountain", "green_maze", "shop0_house", "house0_house", "house1_house",
 	"house2_house", "house3_house", "house4_house", "temple0_house", "cave", "stone_house"]
 const MAPS: Array[StringName] = [&"green.village", &"green.mountain", &"green.maze", &"green.shop0_house", &"green.house0_house",
@@ -226,6 +227,7 @@ func _walk(tree: SceneTree, session: WorldSessionController, village: WorldMapCo
 		return
 	await _check_map(tree, session, foot, "the mountain")
 	_check_mountain(foot)
+	_check_watchers(foot)
 	var cave := MapPlaces.enter(session, &"green.cave1", &"green.cave1.cave0_entry") # TEST-ONLY: past the chained door
 	_check(cave != null, "in the cave")
 	if cave == null:
@@ -255,9 +257,87 @@ func _check_mountain(map: WorldMapController) -> void:
 	var doors: Dictionary = view.layout.get("door_looks", {})
 	_check(doors.get("green.cave.door", {}).get("kind", "") == "chained_door", "cave0.c: 一道厚厚的木门, 上面用一条手臂粗的铁链拴著")
 	_check(doors.get("green.entrance.door", {}).get("kind", "") == "stone_door", "entrance.c: 北面是一扇大石门，门上苔迹斑斑")
+	var ground: Dictionary = view.layout["ground"]
+	_check(not ground["rock"].get("shale", []).is_empty() and not ground["path"].has("shale"), "split ledges above the gravel track")
+	_check(not view.layout["water"]["kinds"]["water"].get("shingle", []).is_empty(), "pebbles along the clear stream")
+	for id: StringName in [&"green.cave.door", &"green.entrance.door"]:
+		var marker: Node3D = view.arrows[id]
+		var height: float = marker.get_meta("height", 0.0)
+		_check(height > 3.0, "the closed door marker clears the eaves")
 	_check(view.geometry.cliffs.holes().size() > 150, "mpath.c: 西面是深不见底的悬崖")
 	_check(view.geometry.water.levels.size() > 40, "water.c: 溪水很清澈，缓缓地向南流去")
 	_check(view.geometry.ambience._bolts.size() >= 1 and view.geometry.ambience._motes.size() >= 20, "洞内隐隐发出风雷之声; 一股寒气从里面透出来")
+
+
+## kid4.c: 小孩很好奇地往门缝里看去. Advance only the view, between
+## physics ticks, so the two walkers remain at the spots they chose.
+func _check_watchers(map: WorldMapController) -> void:
+	var view := _view_of(map)
+	var door := map.door(&"green.cave.door")
+	_check(door != null and view.shutters.has(door.door_id) and view.opened.has(door.door_id), "the chained door has both forms")
+	if door == null or not view.shutters.has(door.door_id) or not view.opened.has(door.door_id):
+		return
+	var shut: Node3D = view.shutters[door.door_id]
+	var open: Node3D = view.opened[door.door_id]
+	_check(shut.visible and not open.visible, "the chained leaf covers the opening")
+	var kids: Array[Person] = []
+	var attending: Dictionary[WorldCharacterBody2D, Variant] = {}
+	for id: StringName in view.actors:
+		var kid := view.actors[id].get_child(0) as Person
+		if kid != null and kid.peek != null and kid.peek.door_id == door.door_id:
+			kids.append(kid)
+			kid.peek.interrupt()
+			var body := map.runtime_body_for_character(id)
+			attending[body] = body.get_meta(WorldMapNpcIdle.ATTENDING) if body.has_meta(WorldMapNpcIdle.ATTENDING) else null
+	_check(kids.size() == 2 and not door.is_open(), "both children watch the chained door")
+	if kids.size() != 2 or door.is_open():
+		return
+	var saved := GameSaveJsonCodec.encode(Work.capture(map.session)).text
+	# TEST-ONLY: first no visitor, then one standing between the two,
+	# regardless of where the route into this room left the player.
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, false)
+	_watch_frame(view, kids, 0.85)
+	_check((kids[0].torso.rotation.x > 0.3) != (kids[1].torso.rotation.x > 0.3), "one child leans in first")
+	_watch_frame(view, kids, 0.95)
+	for kid: Person in kids:
+		var toward := VoxelMapGeometry.point(door.wall_shape().global_position) - kid.global_position
+		_check(kid.global_basis.z.dot(toward.normalized()) > 0.99 and kid.torso.rotation.x > 0.3, "peering at the real door")
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, true)
+	_watch_frame(view, kids, 0.32)
+	_check(is_zero_approx(kids[0].torso.rotation.x) and is_zero_approx(kids[1].torso.rotation.x), "a visitor interrupts the peek")
+	# They stopped at different times, both with a friend to their right.
+	# Only one of them is still on the left when the door opens.
+	for kid: Person in kids:
+		kid.peek.interrupt()
+		kid.peek.face(0.3, 0.0, Vector3.FORWARD, Vector3.RIGHT, false, false, false)
+	door.set_open(true)
+	_watch_frame(view, kids, 0.16)
+	_check(open.visible and not shut.visible, "the open doorway replaces the chained leaf")
+	_check((kids[0].torso.rotation.x < -0.3) != (kids[1].torso.rotation.x < -0.3), "one starts, then the other")
+	_watch_frame(view, kids, 0.2)
+	_check(kids[0].torso.rotation.x < -0.3 and kids[1].torso.rotation.x < -0.3, "both recoil")
+	_watch_frame(view, kids, 0.67)
+	for i: int in 2:
+		var toward := kids[i].global_position.direction_to(kids[1 - i].global_position)
+		_check(kids[i].global_basis.z.dot(toward) > 0.99, "the children look at one another")
+	_watch_frame(view, kids, 2.0)
+	for kid: Person in kids:
+		_check(is_zero_approx(kid.torso.rotation.x), "no repeated start at an open doorway")
+	door.set_open(false)
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, attending[body])
+	_watch_frame(view, kids, 0.1)
+	_check(shut.visible and not open.visible, "shutting it restores the chain")
+	_check(GameSaveJsonCodec.encode(Work.capture(map.session)).text == saved, "watching leaves positions, facing and RNG untouched")
+
+
+func _watch_frame(view: WorldVoxelView, kids: Array[Person], delta: float) -> void:
+	view._sync_actors(delta)
+	view._sync_objects()
+	for kid: Person in kids:
+		kid._process(delta)
 
 
 ## The eight illusions: each under its own sky and on its own ground, its sign naming its 卦; 离's

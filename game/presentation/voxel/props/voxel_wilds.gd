@@ -26,6 +26,7 @@ const ColdCamp = preload("res://presentation/voxel/props/voxel_cold_camp.gd")
 const FlutedRock = preload("res://presentation/voxel/props/voxel_fluted_rock.gd")
 const PolishedSeam = preload("res://presentation/voxel/props/voxel_polished_seam.gd")
 const CeremonialStone = preload("res://presentation/voxel/props/voxel_ceremonial_stone.gd")
+const RockCleft = preload("res://presentation/voxel/props/voxel_rock_cleft.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -723,6 +724,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if data.has("cleft"):
+		RockCleft.new(s,root).mouth(Vector3(w,height,d),rock,String(data["cleft"]),bool(data.get("open_top",false)))
+		return
 	if data.has("druse"):
 		preload("res://presentation/voxel/props/voxel_mineral_arch.gd").build(s, root, Vector3(w,height,d), rock, data["druse"])
 		return
@@ -2091,6 +2095,9 @@ func _bagua() -> void:
 	var r: float = float(data.get("radius",0.8))
 	var stone: String = String(data.get("stone","6d6c62"))
 	var paint: String = String(data.get("paint","b8a46a"))
+	if data.get("incised",false):
+		RockCleft.new(s,root).carving(y,r,stone,paint)
+		return
 	s.box(root,Vector3(0,y,0),Vector3(r*2.1,r*2.1,0.06),stone)
 	for side: int in 8:
 		var a: float = side*TAU/8.0
