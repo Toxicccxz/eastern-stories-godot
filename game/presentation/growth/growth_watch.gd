@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 成长时刻 (DECISIONS「练功演出」): what the player gained since the last look, read off their own
 ## state — a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master
-## taken, a quest ended, a story's thing first come by. It asks no rule and no command what
+## taken, a quest begun, advanced or ended, a story's thing first come by. It asks no rule and no command what
 ## happened: whatever raised the number (a master's lesson, a blow in a fight, a book, a
 ## quest's reward) is seen the same way, and nothing has to remember to tell it.
 ## A skill counts as learned once it has a level or some progress (a first lesson refused leaves
@@ -17,16 +17,20 @@ const SKILL_LEVEL: StringName = &"skill_level"
 const SKILL_LEARNED: StringName = &"skill_learned"
 const MAXIMUM_UP: StringName = &"maximum_up"
 const APPRENTICED: StringName = &"apprenticed"
+const QUEST_STARTED: StringName = &"quest_started"
+const QUEST_UPDATED: StringName = &"quest_updated"
+const QUEST_LAPSED: StringName = &"quest_lapsed"
 const QUEST_DONE: StringName = &"quest_done"
 const KEY_ITEM: StringName = &"key_item"
-## Every kind, in the order one look tells them.
-const KINDS: Array[StringName] = [APPRENTICED, SKILL_LEARNED, SKILL_LEVEL, MAXIMUM_UP, QUEST_DONE, KEY_ITEM]
+## Every kind, in the order one look tells them. A handover reads before
+## the new destination, so that destination is the last thing the player sees.
+const KINDS: Array[StringName] = [APPRENTICED, SKILL_LEARNED, SKILL_LEVEL, MAXIMUM_UP, KEY_ITEM, QUEST_DONE, QUEST_LAPSED, QUEST_STARTED, QUEST_UPDATED]
 ## The maxima watched (MAXIMUM_UP's subject).
 const INNER_FORCE: StringName = &"inner_force"
 const MANA: StringName = &"mana"
 const ATMAN: StringName = &"atman"
-## A done quest's key in CharacterState.quests (StoryQuestLog.key_done()).
-const DONE_SUFFIX: String = "#done"
+## Lowest to highest precedence when the same action produces several records.
+const QUEST_KINDS: Array[StringName] = [QUEST_UPDATED, QUEST_STARTED, QUEST_DONE, QUEST_LAPSED]
 
 
 ## One gain: what it is, whose (the skill's id, the maximum's name, the master's teacher id, the
@@ -39,6 +43,9 @@ class Moment:
 	## APPRENTICED: the family now (&"" none) and the master's name as the state keeps it.
 	var family_id: StringName = &""
 	var master_name: String = ""
+	## A guide/errand on the same page as the story quests.
+	var chain: JournalChainDefinition
+	var entry: JournalEntryDefinition
 
 	func _init(p_kind: StringName, p_subject: StringName, p_value: int = 0) -> void:
 		kind = p_kind
@@ -50,8 +57,8 @@ var _seen: bool = false
 var _levels: Dictionary[StringName, int] = {}
 var _maxima: Dictionary[StringName, int] = {}
 var _master: StringName = &""
-var _quests: Dictionary[StringName, bool] = {}
-var _quest_keys: int = -1
+var _journal_keys: int = -1
+var _quest_keys: Dictionary[String, int] = {}
 ## Each story's thing held at some look since reset(): put down and picked up, it is no gain.
 var _items: Dictionary[StringName, bool] = {}
 
@@ -62,14 +69,20 @@ func reset() -> void:
 	_levels.clear()
 	_maxima.clear()
 	_master = &""
-	_quests.clear()
-	_quest_keys = -1
+	_journal_keys = -1
+	_quest_keys.clear()
 	_items.clear()
+
+
+## A handover and its destination should be read together even on a look
+## that would normally skip rebuilding the inventory.
+func journal_changed(state: CharacterState) -> bool:
+	return state.quests.size() != _quest_keys.size() or state.journal.size() != _journal_keys
 
 
 ## The gains since the last look, in KINDS' order. `key_items`: the definition ids of the
 ## story's things the player holds now.
-func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3) -> Array[Moment]:
+func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = []) -> Array[Moment]:
 	var found: Array[Moment] = []
 	if state == null:
 		return found
@@ -105,16 +118,20 @@ func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 
 		if maxima[power] > int(_maxima.get(power, maxima[power])):
 			found.append(Moment.new(MAXIMUM_UP, power, maxima[power]))
 	_maxima = maxima
-	# Quests: the ledger's done keys, read again only when the ledger grew or shrank.
-	if state.quests.size() != _quest_keys:
-		_quest_keys = state.quests.size()
-		for key: Variant in state.quests:
-			var text: String = String(key)
-			if text.ends_with(DONE_SUFFIX):
-				var quest_id := StringName(text.trim_suffix(DONE_SUFFIX))
-				if not _quests.has(quest_id):
-					_quests[quest_id] = true
-					found.append(Moment.new(QUEST_DONE, quest_id))
+	# Both ledgers number their entries from one and only append. A load/reset
+	# takes a new baseline, even when the other journey had the same size.
+	if state.quests.size() != _quest_keys.size():
+		if not first:
+			found.append_array(_story_changes(state, _quest_keys))
+		_quest_keys = state.quests.duplicate()
+	if not first and state.journal.size() > _journal_keys:
+		for view: JournalLog.Shown in JournalLog.shown(state, chains):
+			if view.latest <= _journal_keys:
+				break
+			var change := _errand_change(state, view, _journal_keys)
+			if change != null:
+				found.append(change)
+	_journal_keys = state.journal.size()
 	for item_id: StringName in key_items:
 		if not _items.has(item_id):
 			_items[item_id] = true
@@ -132,3 +149,48 @@ func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 
 			if moment.kind == kind:
 				told.append(moment)
 	return told
+
+
+## StoryQuestLog keys: one notice for the whole change, even for a branch and
+## several steps together. A terminal result takes precedence over a start.
+static func _story_changes(state: CharacterState, previous: Dictionary[String, int]) -> Array[Moment]:
+	var changes: Dictionary[StringName, Moment] = {}
+	for key: String in state.quests:
+		if previous.has(key):
+			continue
+		var id := StringName(key.get_slice("#", 0).get_slice("/", 0))
+		var kind := QUEST_UPDATED
+		if key.ends_with("#done"):
+			kind = QUEST_DONE
+		elif key.ends_with("#lapsed"):
+			kind = QUEST_LAPSED
+		elif key.ends_with("#started"):
+			kind = QUEST_STARTED
+		if not changes.has(id) or QUEST_KINDS.find(kind) > QUEST_KINDS.find(changes[id].kind):
+			changes[id] = Moment.new(kind, id)
+	return changes.values()
+
+
+## Only actionable chains belong on a scroll. Seeing somebody (the opening
+## greeting, for example) by itself gives no second scroll beside the main quest.
+static func _errand_change(state: CharacterState, view: JournalLog.Shown, since: int) -> Moment:
+	var chain := view.chain
+	var entry: JournalEntryDefinition = view.entries[-1]
+	if not announces(chain, entry):
+		return null
+	var kind := QUEST_STARTED
+	for previous: JournalEntryDefinition in view.entries:
+		if state.journal[chain.key_of(previous)] <= since and announces(chain, previous):
+			if previous.final:
+				return null
+			kind = QUEST_UPDATED
+	if JournalLog.finished(state, chain):
+		kind = QUEST_DONE
+	var change := Moment.new(kind, chain.chain_id)
+	change.chain = chain
+	change.entry = entry
+	return change
+
+
+static func announces(chain: JournalChainDefinition, entry: JournalEntryDefinition) -> bool:
+	return (chain.guide or chain.line == StoryQuestDefinition.LINE_ERRAND) and entry.when != JournalEntryDefinition.When.SEEN

@@ -550,6 +550,9 @@ func ask_selected(topic: String) -> Array[String]:
 	var heard: Array[JournalLog.Fresh] = []
 	var quests_heard: Array[StoryQuestLog.Fresh] = []
 	if answer.answered and target.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
+		# A quick question can precede the first greeting and the journal tick. Record
+		# the meeting before the answer, while this speaker is still present.
+		_map.npc_life.meet(target)
 		heard = JournalLog.heard_entries(_player.state, target.definition().definition_id, NpcInquiry.asked_key(target.definition(), topic), GameContent.catalog().journal_chains())
 		quests_heard = StoryQuestLog.heard(_player.state, target.definition().definition_id, NpcInquiry.asked_key(target.definition(), topic), GameContent.catalog().story_quests())
 	for temp: String in answer.temps:

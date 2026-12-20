@@ -68,6 +68,20 @@ func append_colored_lines(lines: Array[ColoredLine]) -> void:
 	_append(lines, true)
 
 
+func append_journal(entry: JournalLog.Fresh) -> void:
+	var lines := JournalLog.told_lines(entry, ObjectiveHints.shown)
+	if GrowthWatch.announces(entry.chain, entry.entry):
+		append_quest(lines)
+	else:
+		append_colored_lines(lines)
+
+
+## The log keeps the full account. When the growth scrolls are on, do not
+## also toast the same quest summary and destination over the conversation.
+func append_quest(lines: Array[ColoredLine]) -> void:
+	_append(lines, not is_instance_valid(_ui.growth_moments) or GameContent.catalog().pacing().feel.growth_moment_seconds <= 0.0)
+
+
 ## What an NPC says (its bubble shows it): in 消息; a toast only while the feel shows no
 ## bubbles. `read`: the lines are read in the dialogue box, and lit here as they are there.
 func append_speech(lines: Array[ColoredLine], read: bool = false) -> void:

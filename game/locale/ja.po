@@ -18404,6 +18404,15 @@ msgstr "入門　{family}"
 msgid "拜师　{master}"
 msgstr "師事　{master}"
 
+msgid "任务开启　{title}"
+msgstr "任務開始　{title}"
+
+msgid "任务更新　{title}"
+msgstr "任務更新　{title}"
+
+msgid "任务中止　{title}"
+msgstr "任務中止　{title}"
+
 msgid "任务完成　{title}"
 msgstr "任務達成　{title}"
 
