@@ -10,6 +10,7 @@ extends RefCounted
 ## from the data.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
+const Gallery = preload("res://presentation/voxel/props/voxel_gallery.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 var s: Shapes
 var root: Node3D
@@ -24,6 +25,10 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	match String(look["kind"]):
 		"pavilion": _pavilion(w,d)
+		"dry_shaft": Gallery.new(s,root,data).shaft(w,d)
+		"lath_window": Gallery.new(s,root,data).window(w,ambience)
+		"gallery_eaves": Gallery.new(s,root,data).eaves(w,d)
+		"root_shoot": Gallery.new(s,root,data).shoot(ambience)
 		"rockery": _rockery(w,d)
 		"lotus": _lotus(w,d)
 		"swing_frame": _swing_frame(w,d)

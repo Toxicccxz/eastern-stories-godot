@@ -235,7 +235,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	for prop: Dictionary in layout.get("props", []):
 		if prop.has("verge") and prop.get("ruts",false):
 			_cart_tracks.append(prop)
-		if prop.get("kind","") in ["stairwell","drop"]:
+		if prop.get("kind","") == "dry_shaft":
+			# The passage is both the mouth and the hole under its masonry.
+			for area: Node in areas:
+				if area is WorldPassageArea2D and area.portal_id == StringName(prop["on_passage"]):
+					floor_openings.append(area.global_rect())
+					break
+		elif prop.get("kind","") in ["stairwell","drop"]:
 			var at: Array = prop["at"]
 			var size: Array = prop["size"]
 			var extent := Vector2(size[0],size[1])
@@ -346,6 +352,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
+	if leaf_fall != null:
+		# Use the same landing test for litter under trees and windblown leaves.
+		leaf_fall.lands = _leaf_lands
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
@@ -422,7 +431,6 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.finish()
 		await breathe()
 	if leaf_fall != null:
-		leaf_fall.lands = _leaf_lands
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	if outside != null:
 		outside.lower(lowest)
@@ -1322,6 +1330,9 @@ func _plant_groves() -> void:
 ## there; NAN off the land's edge, where it falls on out of sight.
 func _leaf_lands(at: Vector3) -> float:
 	var px := Vector2(at.x,at.z)*UNIT
+	# An indoor courtyard has no landmass. Leaves fall past its rim and down open shafts.
+	if indoor and ground_kind(px).is_empty():
+		return NAN
 	if landmass != null and not landmass.contains(px):
 		return NAN
 	return cliffs.height(Vector2i(floori(px.x/16.0)*16+8,floori(px.y/16.0)*16+8)) if cliffs != null else 0.0

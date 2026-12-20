@@ -3,6 +3,7 @@ extends RefCounted
 ## Furniture: what stands on a blocked box of the map layout (its `look`, read from the
 ## scene's Furnishings nodes). The box is the footprint; these forms only render it.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
@@ -146,6 +147,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,1.6,0),Vector3(0.03,1.7,d-0.2),gauze)
 				for x: float in [-w*0.35,w*0.35]:
 					s.box(root,Vector3(x,1.8,d/2-0.06),Vector3(w*0.22,1.3,0.03),gauze)
+		"embroidery_frame":
+			Embroidery.new().desk(s,root,data,w,d)
 		"writing_desk":
 			# `wood`: the desk's and its stool's own wood.
 			var wood: String = String(data.get("wood",""))
