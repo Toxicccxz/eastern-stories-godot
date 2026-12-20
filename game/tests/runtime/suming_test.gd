@@ -105,7 +105,15 @@ func _play() -> void:
 	_step(&"bell")
 	_check(_look(DAY), "day")
 	var change := StoryQuestLog.family_change(_state, &"family.huazi", catalog.story_quests(), _session.quest_condition_test())
-	_check(change.ends.has(_quest), "leaving lapses quest")
+	_check(change.retained_lessons.has(_quest) and not change.ends.has(_quest), "changing school retains the lesson")
+	var school := _state.family
+	_state.family = FamilyState.new(&"family.huazi", 1)
+	_session.record_journal()
+	_check(StoryQuestLog.is_active(_state, _quest) and not _session.quest_condition_test().call(_quest.lesson_access), "the lesson survives leaving without granting access")
+	_check(StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test()).size() == 1, "the journal explains how to return")
+	_state.family = school
+	_session.record_journal()
+	_check(_session.quest_condition_test().call(_quest.lesson_access), "the lesson opens again on return")
 	await _spot(ROOM, BELL)
 	await _use(BELL)
 	if not await _choose("按住"):

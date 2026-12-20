@@ -65,6 +65,22 @@
 			}
 		},
 		{
+			"id": "latemoon.elon_away",
+			"sources": ["native: 瑷伦应召赴湖，宣诏后湖边散场，未留冰才回东厢。"],
+			"when": {"any": [
+				{"mark": "瑷伦留在了冰里"},
+				{"all": [{"mark": "叫来了瑷伦"}, {"not": {"mark": "终章"}}]}
+			]}
+		},
+		{
+			"id": "latemoon.whip_student",
+			"sources": ["native: 晚月庄《第四鞭》弟子与护法的资格，独立于晚月庄势力线。"],
+			"when": {"any": [
+				{"all": [{"family": "family.latemoon"}, {"skill_at_least": {"skill": "snowwhip", "level": 40}}]},
+				{"all": [{"not": {"family": "family.latemoon"}}, {"mark": "晚月庄护法"}, {"skill_at_least": {"skill": "snowwhip", "level": 20}}]}
+			]}
+		},
+		{
 			"id": "latemoon.fourth_whip",
 			"sources": ["native: 晚月庄《第四鞭》· elon.c 的三鞭与第四章守衣人的一问，护法可从无名老妇的 whip_book.c 读到寒雪鞭法二十级。"],
 			"when": {"all": [
@@ -72,13 +88,8 @@
 				{"mark": "接下了瑷伦三鞭"},
 				{"mark": "宝衣一章"},
 				{"cond": "latemoon.robe_home"},
-				{"not": {"mark": "晚月庄的线断了"}},
-				{"not": {"mark": "叫来了瑷伦"}},
-				{"not": {"mark": "瑷伦留在了冰里"}},
-				{"any": [
-					{"all": [{"family": "family.latemoon"}, {"skill_at_least": {"skill": "snowwhip", "level": 40}}]},
-					{"all": [{"not": {"family": "family.latemoon"}}, {"mark": "晚月庄护法"}, {"skill_at_least": {"skill": "snowwhip", "level": 20}}]}
-				]}
+				{"not": {"cond": "latemoon.elon_away"}},
+				{"cond": "latemoon.whip_student"}
 			]}
 		},
 		{

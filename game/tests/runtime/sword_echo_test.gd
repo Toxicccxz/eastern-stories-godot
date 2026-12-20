@@ -80,7 +80,15 @@ func _play() -> void:
 		return
 	_step(&"wind")
 	var change := StoryQuestLog.family_change(_state, &"family.huazi", GameContent.catalog().story_quests(), _session.quest_condition_test())
-	_check(change.ends.has(_quest), "leaving ends the lesson")
+	_check(change.retained_lessons.has(_quest) and not change.ends.has(_quest), "changing school retains the lesson")
+	var school := _state.family
+	_state.family = FamilyState.new(&"family.huazi", 1)
+	_session.record_journal()
+	_check(StoryQuestLog.is_active(_state, _quest) and not _session.quest_condition_test().call(_quest.lesson_access), "the lesson survives leaving without granting access")
+	_check(StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test()).size() == 1, "the journal explains how to return")
+	_state.family = school
+	_session.record_journal()
+	_check(_session.quest_condition_test().call(_quest.lesson_access), "the lesson opens again on return")
 	if not await _enter(true) or not await _wait():
 		return
 	_check(_look(TOMB, NIGHT), "first night full figure at railing")

@@ -51388,9 +51388,6 @@ msgstr "The Fourth Lash"
 msgid "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。"
 msgstr "You could swear there were only three lashes. Why does Ailun ask where the fourth fell?"
 
-msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
-msgstr "The tea in the East Wing has gone cold. Your lesson with Ailun went unfinished."
-
 msgid "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。"
 msgstr "At night, pour tea at the Plum Blossom Table by the window in Latemoon Manor's East Wing. By day you can wait there for nightfall."
 
@@ -51636,9 +51633,6 @@ msgstr "The Sword Weeps Alone"
 
 msgid "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。"
 msgstr "The wind through Sword Tomb Pavilion sounds like weeping. Pei Lingyi wants you to pick out the one voice meant for you alone."
-
-msgid "离了天邪派，验功簿上便勾去了你的名字。"
-msgstr "When you left the Wayward School, your name was struck from the register."
 
 msgid "入夜到葬剑亭，在石碑东侧的亭栏听风。白天可在栏边等到入夜。"
 msgstr "Listen at the railing east of the stele in Sword Tomb Pavilion at night. You can wait there until dark."
@@ -51933,9 +51927,6 @@ msgstr "Sitting Alone"
 
 msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。"
 msgstr "Juechenzi meditates in the west hall. On two cushions next door, Xie Zhaowei wants you to hide two shadows in one."
-
-msgid "你已离开绝尘派，不必再去守阵了。"
-msgstr "You have left the Dustless School. You need no longer guard the array."
 
 msgid "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。"
 msgstr "Sit on the cushions at the south end of the east chamber at night. By day, you can wait there for nightfall."
@@ -52669,9 +52660,6 @@ msgstr "Her Worldly Name"
 msgid "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十九年。"
 msgstr "Jilian says that to understand Silent Sense, you need only hear one toll of the bell to its end. In India she listened for forty-nine years."
 
-msgid "你已离开日陀罗寺，师姑收起了钟槌。"
-msgstr "You left Ritola Temple. Your master's sister has put the striker away."
-
 msgid "在日陀罗寺院东南角敲铜钟，告诉师姑，钟声何时才算消尽。"
 msgstr "Ring the bronze bell in the southeast corner of the temple yard. Tell your master's sister when the sound dies away."
 
@@ -53230,12 +53218,6 @@ msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. Over th
 msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
 msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe a little less, but when the array breaks, it is the shadow that takes what comes back."
 
-msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
-msgstr "Once she goes, the East Wing lesson, the Fourth Lash, will not be offered again. One left unfinished ends here."
-
-msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
-msgstr "Once she goes, there will be no more cup of tea to pour in the East Wing at night."
-
 #~ msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
 #~ msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one beat.\n"
 
@@ -53596,3 +53578,21 @@ msgstr "Jianqiu never learned this one. He never asked, so I never told him. Tom
 
 msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr "· Progress in \"{title}\" is kept. Return for any lessons reserved for disciples.\n"
+
+msgid "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
+msgstr "Ailun stayed in the ice beneath the lake. The lesson in the east wing will remain unfinished."
+
+msgid "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。"
+msgstr "Lessons in the east wing pause while Ailun is at the lake. You can learn The Fourth Lash when she returns. If she stays in the ice, the lesson ends."
+
+msgid "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。"
+msgstr "Tea in the east wing can wait until Ailun returns. If she stays in the ice, there will be no more evenings over tea."
+
+msgid "湖底的事，已经了了。往后要找我，就来东厢。"
+msgstr "Our business at the lake is done. Come to the east wing when you want to see me."
+
+msgid "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"
+msgstr "Ailun has gone to Jade Conch Lake. Return to the east wing after the edict is read in Snow Pavilion and she comes home."
+
+msgid "离门后进度保留。重回师门，再续这一课。"
+msgstr "Leaving keeps your progress. Rejoin the school to resume the lesson."

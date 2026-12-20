@@ -12,15 +12,10 @@
 			"starts": {
 				"mark": "龙若提了寂莲"
 			},
-			"lapses": {
-				"when": {
-					"not": {
-						"family": "family.ritola_temple"
-					}
-				},
-				"mark": "错过了俗名",
-				"text": "你已离开日陀罗寺，师姑收起了钟槌。"
-			},
+			"lesson_access": {"cond": "ritola.suming"},
+			"checklist": [
+				{"if": {"not": {"family": "family.ritola_temple"}}, "label": "离门后进度保留。重回师门，再续这一课。"}
+			],
 			"reward": {
 				"milestone": true
 			},

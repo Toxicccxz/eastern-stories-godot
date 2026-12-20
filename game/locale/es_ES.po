@@ -51231,9 +51231,6 @@ msgstr "El cuarto latigazo"
 msgid "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。"
 msgstr "Solo recibiste tres latigazos. Pero Ailun te preguntó dónde cayó el cuarto."
 
-msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
-msgstr "Se enfrió el té del ala este. Ailun y tú no pudisteis terminar la lección."
-
 msgid "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。"
 msgstr "Al caer la noche, servir té en la mesita de la flor, bajo la ventana del ala este de la Mansión Luna Tardía. De día se puede esperar allí hasta el anochecer."
 
@@ -51966,12 +51963,6 @@ msgstr "El hermano menor dice en voz baja: \"El cuerpo sigue yendo hacia adelant
 msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr "El brazo ya ha llegado al final y los pies todavía quieren seguir. Ahora, cuando golpeo, primero me miro los pies."
 
-msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
-msgstr "Cuando se vaya, la lección del cuarto latigazo, en el ala este, no volverá a darse; la que quedó a medias termina aquí."
-
-msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
-msgstr "Cuando se vaya, se acaba la taza de té de cada noche en el ala este."
-
 #~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
 #~ msgstr "Solo en los turnos ocupados que deja \"Danza salvaje de la pluma oscura\", y no gasta turno: primero quita {ease} de esos turnos ocupados y luego cubre el siguiente golpe del rival. Si lo esquivas o lo bloqueas, se acaban también los que quedaban; si te alcanza, los que quedan siguen corriendo; usa {force} de Fuerza interior"
 
@@ -52323,3 +52314,21 @@ msgstr "Jianqiu no aprendió este. Nunca preguntó y no se lo dije. Se acerca la
 
 msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr "· Conservas tu progreso en «{title}». Vuelve para las lecciones exclusivas de la escuela.\n"
+
+msgid "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
+msgstr "Ailun se quedó en el hielo bajo el lago. La lección del ala este quedó a medias."
+
+msgid "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。"
+msgstr "Mientras Ailun esté en el lago, no habrá clase en el ala este. A su regreso podrás aprender El cuarto latigazo. Si se queda en el hielo, la lección termina."
+
+msgid "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。"
+msgstr "El té nocturno en el ala este puede esperar a que Ailun regrese. Si se queda en el hielo, no habrá más citas."
+
+msgid "湖底的事，已经了了。往后要找我，就来东厢。"
+msgstr "Lo del fondo del lago ya se resolvió. Si quieres verme, ven al ala este."
+
+msgid "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"
+msgstr "Ailun se ha ido al lago. Vuelve al ala este cuando se haya leído el edicto en Pabellón Nevado y ella regrese."
+
+msgid "离门后进度保留。重回师门，再续这一课。"
+msgstr "Conservas tu progreso al irte. Vuelve a la escuela para continuar la lección."

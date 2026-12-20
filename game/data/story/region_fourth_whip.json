@@ -10,15 +10,15 @@
 			],
 			"summary": "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。",
 			"starts": {"mark": "瑷伦约了第四鞭"},
+			"lesson_access": {"cond": "latemoon.whip_student"},
+			"checklist": [
+				{"if": {"cond": "latemoon.elon_away"}, "label": "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"},
+				{"if": {"not": {"any": [{"family": "family.latemoon"}, {"mark": "晚月庄护法"}]}}, "label": "离门后进度保留。重回师门，再续这一课。"}
+			],
 			"lapses": {
-				"when": {"any": [
-					{"mark": "叫来了瑷伦"},
-					{"mark": "瑷伦留在了冰里"},
-					{"mark": "晚月庄的线断了"},
-					{"all": [{"not": {"family": "family.latemoon"}}, {"not": {"mark": "晚月庄护法"}}]}
-				]},
+				"when": {"mark": "瑷伦留在了冰里"},
 				"mark": "错过了第四鞭",
-				"text": "东厢的茶凉了。你和瑷伦没能上完这一课。"
+				"text": "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
 			},
 			"reward": {"milestone": true},
 			"steps": [
