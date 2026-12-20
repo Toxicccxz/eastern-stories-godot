@@ -4,7 +4,7 @@ extends RefCounted
 ## 解缆」): 七娘, who ties 花紫会's knots — by day at the 南门广场's well, by night on her 乌篷船 on
 ## 翠柳湖's south shore (a map of its own off the 西南 road). To one grown, of 花紫会, 油流麻香手 at 40
 ## she calls out; 「结」 reads their hands (none, five, nine — her own count, not the 会's title, and
-## the same on either side of the 福林大街 split); 「讨三手」 on her boat only: three hands won by
+## the same on either side of the 福林大街 split); 「讨三拍」 on her boat only: three hands won by
 ## 讨 before half the blood is gone, six rounds at most; failed, not again until the next night;
 ## passed, the 船缆 by her is 「解缆」. She reads and writes no mark of the 花紫会 line.
 ## TEST-ONLY fixtures, each marked where used: the player's family, skills, experience and kee,
@@ -66,7 +66,7 @@ func _test_data() -> void:
 	_check(guide != null and catalog.family(&"family.huazi").guides.has(guide) and guide.skill_id == SPICY and guide.when != null and catalog.guide_for(SPICY) != guide, "her trial: 花紫会's second guide, behind her mark; 瓢儿张 still the school's own")
 	_check(guide.has_goal() and guide.goal_earned == 3 and guide.goal_rounds == 6 and guide.kee_floor_percent == 50 and guide.lesson_rounds(3) == 6, "three hands by 讨, six rounds at most, before half the blood")
 	_check(guide.pass_mark == PASSED and guide.fail_mark == FAILED and guide.retry_at == &"dawn" and catalog.marks_lapsing().get(FAILED, &"") == &"dawn", "passed 「%s」; failed 「%s」, gone at dawn" % [PASSED, FAILED])
-	_check(guide.at_zone == BOAT and not guide.refuse_elsewhere.is_empty() and not guide.refuse_again.is_empty() and guide.row == "讨三手", "on her boat only; a line for elsewhere and for tonight again")
+	_check(guide.at_zone == BOAT and not guide.refuse_elsewhere.is_empty() and not guide.refuse_again.is_empty() and guide.row == "讨三拍", "on her boat only; a line for elsewhere and for tonight again")
 	_check(guide.done_mark.is_empty(), "no done mark: pass and fail say what happened")
 	var state := CharacterState.new()
 	_check(guide.row_hint.contains("六回合") and guide.row_hint.contains("不能掉到一半") and guide.rounds[2].contains("讨到手就算"), "her terms: six rounds, over half the blood remaining, a hand won counts at once")
@@ -78,7 +78,7 @@ func _test_data() -> void:
 	state.marks[ASKED] = 1 # TEST-ONLY
 	_check(guide.offered_to(state), "offered once she asked")
 	for said: String in [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_elsewhere, guide.refuse_again] + guide.rounds + guide.teach:
-		_check(not said.contains("拍") and not said.contains("骨架") and not said.contains("标签"), "no system word: " + said)
+		_check(not said.contains("一手") and not said.contains("两手") and not said.contains("骨架") and not said.contains("标签"), "no system word: " + said)
 	# 「解缆」.
 	var skill: SkillDefinition = catalog.skill(SPICY)
 	var learned := CharacterState.new()
@@ -165,7 +165,7 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_of_npc(QINIANG)
 	await _stand_by(tree, town, session.player_runtime(), qiniang)
 	ui.refresh_exploration()
-	_check(ui.nearby.actions_of(qiniang.short_name()).has("请教打法") and not ui.nearby.actions_of(qiniang.short_name()).has("讨三手"), "at the well her 讨三手 is greyed (%s)" % [ui.nearby.actions_of(qiniang.short_name())])
+	_check(ui.nearby.actions_of(qiniang.short_name()).has("请教打法") and not ui.nearby.actions_of(qiniang.short_name()).has("讨三拍"), "at the well her 讨三手 is greyed (%s)" % [ui.nearby.actions_of(qiniang.short_name())])
 	_check(town.select_npc(qiniang.character_id) and town.selection.selected_guide() == guide and town.selection.lesson_refusal(qiniang, guide) == guide.refuse_elsewhere, "at the well: 「%s」" % guide.refuse_elsewhere)
 	# Night: off to the boat.
 	_check(session.wait_until_phase([&"night"]), "night")
@@ -193,7 +193,7 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	state.marks[ASKED] = 1
 	_check(boat.select_npc(qiniang.character_id) and boat.selection.selected_guide() == guide, "her trial, on the boat")
 	ui.refresh_exploration()
-	_check(ui.nearby.actions_of(qiniang.short_name()).has("讨三手"), "her row on the boat: 讨三手 (%s)" % [ui.nearby.actions_of(qiniang.short_name())])
+	_check(ui.nearby.actions_of(qiniang.short_name()).has("讨三拍"), "her row on the boat: 讨三手 (%s)" % [ui.nearby.actions_of(qiniang.short_name())])
 	state.vitality = CharacterResourceState.new(100, 200, 200) # TEST-ONLY: hurt
 	_check(boat.selection.lesson_refusal(qiniang, guide) == guide.refuse_hurt, "hurt: she waits")
 	# Failed: a thin body loses half its blood before three hands.

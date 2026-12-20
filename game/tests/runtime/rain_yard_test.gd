@@ -62,7 +62,7 @@ func _test_data() -> void:
 	var rules: Array[ZoneExitRuleDefinition] = catalog.exit_rules_between(&"snow.eroad2", &"snow.rain_yard")
 	_check(rules.size() == 1 and rules[0].mark == OPEN, "the yard's gate is shut until 「%s」" % OPEN)
 	var knock: RoomActDefinition = catalog.service(GATE).act
-	_check(knock.acts.size() == 3 and knock.acts[0].mark == OPEN and knock.acts[1].when != null and knock.acts[2].when == null and knock.acts[2].mark.is_empty(), "the knock: open already, opened to one welcome, else nobody answers")
+	_check(knock.acts.size() == 4 and knock.acts[0].mark == OPEN and knock.acts[1].when != null and knock.acts[2].when != null and knock.acts[3].when == null and knock.acts[3].mark.is_empty(), "the knock: open already, a welcome, a hint for disciples, silence for outsiders")
 	# The two people.
 	var shen: NpcDefinition = catalog.npc(SHEN)
 	var he: NpcDefinition = catalog.npc(HE)

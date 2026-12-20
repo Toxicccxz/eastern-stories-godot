@@ -223,6 +223,8 @@ class FamilyChange:
 	extends RefCounted
 	## Lines under way that it cuts short for good (their `lapses` would hold).
 	var ends: Array[StoryQuestDefinition] = []
+	## Ongoing lessons that lose access but keep their progress.
+	var pauses: Array[StoryQuestDefinition] = []
 	## Lines not begun that could begin now and that a line it begins would exclude for good.
 	var closes: Array[StoryQuestDefinition] = []
 	## Lines walked to their end whose name and vote it takes back (`lapses.after_done`).
@@ -233,7 +235,7 @@ class FamilyChange:
 	var gone: Array[StoryQuestDefinition] = []
 
 	func is_empty() -> bool:
-		return ends.is_empty() and closes.is_empty() and takes_back.is_empty() and blocked.is_empty() and gone.is_empty()
+		return ends.is_empty() and pauses.is_empty() and closes.is_empty() and takes_back.is_empty() and blocked.is_empty() and gone.is_empty()
 
 
 ## What becoming one of `family_id` would do to the lines (DECISIONS「改投提示」): the lines under way
@@ -251,6 +253,8 @@ static func family_change(state: CharacterState, family_id: StringName, quests: 
 		if is_active(state, quest):
 			if _lapses_now(quest, as_family) and not _lapses_now(quest, test):
 				change.ends.append(quest)
+			elif quest.lesson_access != null and test.call(quest.lesson_access) and not as_family.call(quest.lesson_access):
+				change.pauses.append(quest)
 		elif is_done(state, quest) and quest.lapses_after_done and int(state.marks.get(quest.lapsed_mark, 0)) == 0 and as_family.call(quest.lapses) and not test.call(quest.lapses):
 			change.takes_back.append(quest)
 		elif is_lapsed(state, quest) and quest.starts != null and as_family.call(quest.starts) and not test.call(quest.starts):

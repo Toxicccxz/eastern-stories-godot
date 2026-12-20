@@ -9,6 +9,7 @@
 				"native: 师娘彩蛋第二批 B1 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.2–§4.4, owner 2026-12-04「都照推荐」「开始做 B1」; DECISIONS「顾停云与回锋」) — 包 B1: the new note, the 草堂, 顾停云 and 「回锋」 by her word alone; the night of grinding ink and the brush are 包 B2."
 			],
 			"summary": "乔阴县东边的桃林里，多了一张新字条。",
+			"lesson_access": {"cond": "buxuan.gu_welcome"},
 			"starts": {
 				"mark": "找到草堂"
 			},

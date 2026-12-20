@@ -9,6 +9,7 @@
 				"native: 师娘彩蛋 花紫会 H3 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.4 第 4–6 场, owner 2026-12-05「都照推荐」, 2026-12-07「继续」; DECISIONS「湖心那一夜」) — 包 H3: some nights after 「解缆」, 七娘 has the boat poled to the lake's middle, and the choice: tie the line to the post and stay (「系缆」, a 红绳结) or pole back to the south shore (「解缆」, her mother's old 络子)."
 			],
 			"summary": "七娘请你哪天夜里替她撑一回船，到湖心去。",
+			"lesson_access": {"cond": "huazi.qiniang_welcome"},
 			"starts": {
 				"mark": "七娘约了湖心"
 			},

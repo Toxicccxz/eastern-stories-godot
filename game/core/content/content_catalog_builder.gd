@@ -723,6 +723,8 @@ func _check_story_quests() -> void:
 		var origin: String = "quests.%s" % quest.quest_id
 		if quest.starts != null:
 			_check_condition(origin + ".starts", quest.starts)
+		if quest.lesson_access != null:
+			_check_condition(origin + ".lesson_access", quest.lesson_access)
 		if quest.lapses != null:
 			_check_condition(origin + ".lapses", quest.lapses)
 		for lapse: StoryQuestDefinition.Lapse in quest.lapses_also:

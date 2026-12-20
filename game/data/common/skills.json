@@ -223,7 +223,7 @@
 			"skeleton": {
 				"earn": "chain_changed_move",
 				"style_word": "换刀",
-				"style_line": "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。",
+				"style_line": "刀不停：这一拍换一招，就多一拍；一招使两遍，刀就断了。",
 				"earn_label": "连"
 			},
 			"actions": [
@@ -1618,7 +1618,7 @@
 			"skeleton": {
 				"earn": "opponent_landed",
 				"style_word": "讨打",
-				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。",
+				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一拍；不挨打，就没有这一拍。",
 				"earn_label": "讨",
 				"npc_if": {
 					"when": "own_last_struck",
@@ -1969,7 +1969,7 @@
 			"skeleton": {
 				"earn": "own_guard_met",
 				"style_word": "立盾",
-				"style_line": "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。",
+				"style_line": "盾举在前：你出守招的时候对方打过来，就多一拍；盾没举，就没有这一拍。",
 				"earn_label": "挡",
 				"npc_if": {
 					"when": "own_last_guarded",
@@ -2094,7 +2094,7 @@
 			"skeleton": {
 				"earn": "held_beat",
 				"style_word": "按刀",
-				"style_line": "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。",
+				"style_line": "刀不急着出：这一回合按着一拍不出，下一回合就多一拍，一刀和别的招能放在同一回合里。",
 				"earn_label": "蓄",
 				"npc_if": {
 					"when": "own_held",

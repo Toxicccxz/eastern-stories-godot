@@ -58,4 +58,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「点」字诀: {force} the internal power one thrust takes.
-	return TranslationServer.translate("用 {force} 点内力把劲力聚在剑尖，这一剑伤得更重；内力不够，剑会险些脱手，白白耽误几手").format({"force": skill.perform_number(id, FORCE)})
+	return TranslationServer.translate("用 {force} 点内力把劲力聚在剑尖，这一剑伤得更重；内力不够，剑会险些脱手，白白耽误几拍").format({"force": skill.perform_number(id, FORCE)})

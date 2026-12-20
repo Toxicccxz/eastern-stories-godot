@@ -128,7 +128,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_hands",
-			"hint": "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+			"hint": "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_foe",
@@ -138,7 +138,7 @@
 			"after": "fight_hands",
 			"style": "guide",
 			"points_at": "fight_foe",
-			"hint": "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+			"hint": "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_move",
@@ -156,7 +156,7 @@
 				"ui_down"
 			],
 			"keeps_focus": true,
-			"hint": "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+			"hint": "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
 		},
 		{
 			"id": "fight_ring",
@@ -188,7 +188,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_exert",
-			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_spare",
@@ -216,7 +216,7 @@
 			"after": "fight_self",
 			"wait_ms": 1500,
 			"points_at": "fight_stances",
-			"hint": "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+			"hint": "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 		},
 		{
 			"id": "apprentice",

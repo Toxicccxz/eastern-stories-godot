@@ -9,6 +9,7 @@
 				"native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。"
 			],
 			"summary": "夜行收魂，身后纵有至亲呼唤，也莫回头。林忌让你去后殿找他师妹，学一门收眼的功夫。",
+			"lesson_access": {"cond": "maoshan.bell"},
 			"starts": {
 				"mark": "林忌指点收眼"
 			},
