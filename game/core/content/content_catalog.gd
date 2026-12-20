@@ -50,6 +50,7 @@ var _loadout_items_by_id: Dictionary[StringName, NpcLoadoutItemDefinition] = {}
 var _loadout_items_indexed: bool = false
 var _skills: Dictionary[StringName, SkillDefinition] = {}
 var _families: Dictionary[StringName, FamilyDefinition] = {}
+var _family_arts: Dictionary[StringName, Dictionary] = {}
 var _journal_chains: Array[JournalChainDefinition] = []
 var _lodgers: Array[NpcSpawnDefinition] = []
 var ladder := SparLadder.new()
@@ -152,6 +153,7 @@ func set_item_spawns(p_item_spawns: Dictionary[StringName, ItemSpawnDefinition])
 func set_teaching(p_skills: Dictionary[StringName, SkillDefinition], p_families: Dictionary[StringName, FamilyDefinition]) -> void:
 	_skills = p_skills.duplicate()
 	_families = p_families.duplicate()
+	_family_arts.clear()
 
 
 ## Called once by ContentCatalogBuilder.
@@ -261,6 +263,22 @@ func family_named(display_name: String) -> FamilyDefinition:
 		if definition.display_name == display_name:
 			return definition
 	return null
+
+
+## The school's weapon arts come from the same teachers as the martial chart.
+func family_teaches(family_id: StringName, skill_id: StringName) -> bool:
+	var school: FamilyDefinition = family(family_id)
+	if school == null:
+		return false
+	if not _family_arts.has(family_id):
+		var arts: Dictionary[StringName, bool] = {}
+		for master: NpcDefinition in _npcs.values():
+			var teaching: NpcTeaching = master.teaching()
+			if teaching != null and teaching.family_name == school.display_name:
+				for taught: StringName in NpcTeacher.teachable_skills(master, self):
+					arts[taught] = true
+		_family_arts[family_id] = arts
+	return _family_arts[family_id].has(skill_id)
 
 
 ## 战斗拍数 D: the guide of the school `skill_id` (families.json `guides`), or null.

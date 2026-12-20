@@ -40,6 +40,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_strikes_with_the_kind()
 	_test_only_the_earned_hand()
 	_test_refusals()
+	_test_guardian()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -148,6 +149,46 @@ func _test_only_the_earned_hand() -> void:
 	_check(f.scheduler._modifiers.read(PLAYER).strike_tag.is_empty(), "the next beat strikes with its own move again (%s)" % f.scheduler._modifiers.read(PLAYER).strike_tag) # TEST-ONLY
 
 
+## A guardian can use the blade of the school without switching to a whip.
+func _test_guardian() -> void:
+	var action: StringName = &"perform.retract"
+	for test: String in ["take", "pass", "short", "foreign", "unarmed", "untaught"]:
+		var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+		var state: CharacterState = f.bindings[0].state
+		state.family = FamilyState.new(&"family.zhenyuan" if test != "foreign" else &"family.juechen", 2)
+		if test != "untaught":
+			state.marks["学了收劲"] = 1
+		if test == "unarmed":
+			Beats._learn(f.bindings[0], Beats.LIUH)
+			_check(not PerformService.offered(state, GameContent.catalog()).has(&"retract"), "no weapon, no 收劲")
+			continue
+		if test == "short":
+			state.recovery.inner_force.current = 9
+		f.scheduler.configure_beats(Beats._modern().with_heavy(1, 30), func(_id: StringName) -> int: return 1)
+		_advance(f)
+		_check(not f.scheduler.unaffordable_action_reason(&"perform/retract", f.bindings).is_empty(), "cannot prepare 收劲 before the miss")
+		_check(f.scheduler.choose_attack(Beats.SPRING_HEAVY, f.bindings), "a two-beat heavy")
+		_advance(f)
+		var ready: bool = f.scheduler.busy_opening(f.bindings) == action
+		_check(ready == (test in ["take", "pass"]), test + ": answer before the enemy can spend 露空")
+		if not ready:
+			continue
+		_check(f.scheduler._exposed.get(PLAYER) == 30 and f.scheduler.waiting_for_player(f.bindings), "full opening before answering")
+		if test == "pass":
+			_check(f.scheduler.yield_round(f.bindings) and f.scheduler._exposed.get(PLAYER) == 30 and state.recovery.inner_force.current == 100, "pass keeps the full penalty and costs nothing")
+		else:
+			var request := CombatTacticalRequest.new(&"recover", ID, PLAYER, action, CombatTacticalRequest.Category.MARTIAL_SPECIAL)
+			_check(f.scheduler.player_tactics().submit(request, true, ID, f.bindings).accepted(), "may answer on zero remaining beats")
+			_advance(f, 0.0)
+			_check(state.recovery.inner_force.current == 90, "one payment")
+			_check(f.scheduler._modifiers.read(PLAYER).exposed_percent == 15 and not f.scheduler.exposed(PLAYER), "the enemy's reply spends the halved penalty: %d" % f.scheduler._modifiers.read(PLAYER).exposed_percent)
+			_check(f.scheduler.choose_attack(Beats.SPRING_HEAVY, f.bindings), "another heavy next round")
+			_advance(f)
+			_check(f.scheduler.busy_opening(f.bindings).is_empty(), "no second answer while cooling down")
+			_check(f.scheduler.player_tactics().cooldown_left(action) == 2, "two rounds left after the current round: %d" % f.scheduler.player_tactics().cooldown_left(action))
+		_check(f.scheduler.busy_opening(f.bindings).is_empty(), "once per miss")
+
+
 ## Untaught or short of force: refused, no force spent.
 func _test_refusals() -> void:
 	var short: Fixtures.SchedulerFixture = _earned(_fixture(_zeros()))
@@ -194,6 +235,7 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	var f: Fixtures.SchedulerFixture = Fixtures.new()._fixture(false)
 	var registry := CombatTacticalActionRegistry.new()
 	registry.register_policy(AnyMode.new(PERFORM))
+	registry.register_policy(AnyMode.new(&"retract"))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
 	f.scheduler.player_tactics().set_cooldown_rounds(2)

@@ -1230,7 +1230,8 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				var perform: PerformFunction = SpecialFunctions.perform(item.id)
 				if perform != null and not perform.hint(catalog).is_empty():
 					lines.append(tr(perform.hint(catalog)))
-				lines.append_array(_hang_line(item, catalog))
+				if perform == null or perform.cross_weapon_art.is_empty():
+					lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.EXERT, MartialChart.Kind.CONJURE, MartialChart.Kind.CAST:
 			if item.kind == MartialChart.Kind.EXERT:
 				# What it does and costs: the fight's own hover for its button.
@@ -1243,7 +1244,10 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 					lines.append(tr(hint))
 			if item.kind == MartialChart.Kind.CAST:
 				var hint: String = SPELL_HINTS.get(item.id, "")
-				if not hint.is_empty():
+				var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if item.id == CharacterState.ASTRAL_VISION else 0
+				if refund > 0:
+					lines.append(BattleActionPresentationCatalog.close_eyes_hint(refund))
+				elif not hint.is_empty():
 					lines.append(tr(hint))
 			lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.CAP:
@@ -1479,8 +1483,9 @@ func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRo
 				buttons[key].tooltip_text = tr(CONJURE_HINTS.get(conjure.id, ""))
 			"cast":
 				var spell: CastFunction = SpecialFunctions.cast(StringName(parts[1]))
-				buttons[key].text = tr(spell.self_label)
-				buttons[key].tooltip_text = tr(SPELL_HINTS.get(spell.id, ""))
+				var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if spell.id == CharacterState.ASTRAL_VISION else 0
+				buttons[key].text = tr("收眼") if refund > 0 else tr(spell.self_label)
+				buttons[key].tooltip_text = BattleActionPresentationCatalog.close_eyes_hint(refund) if refund > 0 else tr(SPELL_HINTS.get(spell.id, ""))
 	for skill_id: StringName in learnable:
 		if buttons.has("self_learn:%s" % skill_id):
 			buttons["self_learn:%s" % skill_id].text = tr("自学%s") % tr(catalog.skill(skill_id).display_name)

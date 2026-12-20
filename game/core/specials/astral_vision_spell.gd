@@ -17,6 +17,7 @@ const LABEL: String = "阴阳眼"
 
 func _init() -> void:
 	id = &"astral_vision"
+	number_keys = ["refund_cap", "seconds_per_sen"]
 	self_label = LABEL
 	self_anywhere = true
 	effect_id = CharacterState.ASTRAL_VISION
@@ -25,9 +26,9 @@ func _init() -> void:
 func cast(context: SpecialContext) -> bool:
 	var me: SpecialSide = context.me
 	if me.state.timed_applies.value(CharacterState.ASTRAL_VISION) > 0:
-		var school: SkillDefinition = context.catalog.skill(me.state.skills.mapped_skill(CastService.SPELLS)) if context.catalog != null else null
-		var mark: String = school.cast_end_marks.get(id, "") if school != null else ""
-		if not mark.is_empty() and int(me.state.marks.get(mark, 0)) != 0 and me.state.timed_applies.stop(effect_id):
+		var refund: int = closing_refund(me.state, context.catalog)
+		if refund > 0 and me.state.timed_applies.stop(effect_id):
+			me.state.spirit.heal(refund)
 			context.write("你默运收眼诀，眼前的阴影渐渐散去。")
 			return true
 		return context.refuse("你已经施展过阴阳眼的法术了。")
@@ -43,6 +44,23 @@ func cast(context: SpecialContext) -> bool:
 	if context.is_fighting():
 		me.busy.start_busy(BUSY)
 	return true
+
+
+## A positive result also identifies a learned, active release. Read the saved
+## timer rather than the current spells level (which can change after opening).
+static func closing_refund(state: CharacterState, catalog: ContentCatalog) -> int:
+	if state == null or catalog == null or not state.timed_applies.has(CharacterState.ASTRAL_VISION):
+		return 0
+	var school: SkillDefinition = catalog.skill(state.skills.mapped_skill(CastService.SPELLS))
+	var mark: String = school.cast_end_marks.get(&"astral_vision", "") if school != null else ""
+	if mark.is_empty() or int(state.marks.get(mark, 0)) == 0:
+		return 0
+	var numbers: Dictionary = school.cast_numbers[&"astral_vision"]
+	var cap: int = clampi(numbers["refund_cap"], 1, floori(SEN_COST * 0.5))
+	for entry: CharacterTimedApplies.Entry in state.timed_applies.entries():
+		if entry.effect_id == CharacterState.ASTRAL_VISION:
+			return mini(cap, ceili(float(entry.remaining_ms) / (1000 * maxi(1, numbers["seconds_per_sen"]))))
+	return 0
 
 
 func self_sen_cost(state: CharacterState) -> int:

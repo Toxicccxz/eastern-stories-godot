@@ -38,6 +38,14 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 ## PREFIXED_USES whose enabled skill (or the use's own) has it; &"" when none does.
 static func martial_for(character: CharacterState, catalog: ContentCatalog, function_id: StringName) -> StringName:
 	var martial: StringName = martial_of(character)
+	var function: PerformFunction = SpecialFunctions.perform(function_id)
+	if function != null and not function.cross_weapon_art.is_empty():
+		if martial == UNARMED or not _has(catalog.skill(function.cross_weapon_art), function_id, character):
+			return &""
+		var mapped: StringName = character.skills.mapped_skill(martial)
+		if mapped.is_empty() or character.skills.raw_level(mapped) <= 0:
+			return &""
+		return martial if catalog.family_teaches(character.family.family_id, mapped) else &""
 	if _reaches(character, catalog, martial, function_id):
 		return martial
 	for use: StringName in PREFIXED_USES:
@@ -61,6 +69,11 @@ static func perform(context: SpecialContext, function_id: StringName) -> bool:
 	if me.busy.is_busy() and (function == null or function.in_busy_of.is_empty()):
 		return context.refuse("( 你上一个动作还没有完成，不能施用外功。)")
 	var martial: StringName = martial_for(me.state, context.catalog, function_id)
+	if function != null and not function.cross_weapon_art.is_empty():
+		if martial.is_empty():
+			return context.refuse("你所使用的外功中没有这种功能。")
+		# A recovery, not a second attack or an opportunity to practise the weapon.
+		return function.perform(context)
 	if martial.is_empty():
 		martial = martial_of(me.state)
 	var mapped: StringName = me.state.skills.mapped_skill(martial)

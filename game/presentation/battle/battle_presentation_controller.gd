@@ -960,6 +960,7 @@ func refresh_projection() -> void:
 	var others: Array[StringName] = _choice_ids()
 	others.erase(_shown_choice_id(others))
 	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
+	action_panel.eye_refund = AstralVisionSpell.closing_refund(_session.player_runtime().state, GameContent.catalog())
 	action_panel.present(_projection)
 	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.

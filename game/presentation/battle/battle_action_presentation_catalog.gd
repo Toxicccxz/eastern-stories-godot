@@ -6,7 +6,7 @@ extends Resource
 @export var labels: Array[String] = ["逃跑", "投降", "攻击"]
 
 
-func label_for(action_id: StringName) -> String:
+func label_for(action_id: StringName, eye_refund: int = 0) -> String:
 	var index: int = action_ids.find(action_id)
 	if index >= 0 and index < labels.size() and not labels[index].strip_edges().is_empty():
 		return tr(labels[index])
@@ -26,6 +26,8 @@ func label_for(action_id: StringName) -> String:
 		return tr(conjure.label)
 	var spell: CastFunction = SpecialFunctions.cast(CombatCastTacticalPolicy.function_for(action_id))
 	if spell != null:
+		if spell.id == CharacterState.ASTRAL_VISION and eye_refund > 0:
+			return tr("收眼")
 		var name: String = spell.self_label if CombatCastTacticalPolicy.is_self(action_id) else spell.label
 		# TRANSLATORS: a battle button: cast.c with one of the player's spells ({spell}, e.g. 遁 or 召天将).
 		return tr("施法「{spell}」").format({"spell": tr(String(spell.id) if name.is_empty() else name)})
@@ -35,8 +37,8 @@ func label_for(action_id: StringName) -> String:
 ## What an exert or a spell does and costs, for its button's hover (owner, modern fixes
 ## II); "" for the others. The numbers are the files' own. 运功疗伤 has none: it is greyed
 ## in every fight with heal.c's own line.
-func tooltip_for(action_id: StringName) -> String:
-	var label: String = label_for(action_id)
+func tooltip_for(action_id: StringName, eye_refund: int = 0) -> String:
+	var label: String = label_for(action_id, eye_refund)
 	var what: String = ""
 	match CombatExertTacticalPolicy.function_for(action_id):
 		&"recover", &"refresh", &"regenerate":
@@ -83,6 +85,8 @@ func tooltip_for(action_id: StringName) -> String:
 	elif spell_id == &"invocation":
 		# TRANSLATORS: hover of 施法「召护法」 (invocation.c): a heavenly soldier or a ghost guard comes to fight on the player's side; {mana} mana and {sen} sen; it can fail.
 		what = tr("召来一名天将或阴鬼卒相助（{mana} 法力、{sen} 神，可能失败）").format({"mana": InvocationSpell.MANA_COST, "sen": InvocationSpell.SEN_COST})
+	elif spell_id == CharacterState.ASTRAL_VISION and eye_refund > 0:
+		return close_eyes_hint(eye_refund)
 	elif spell_id == &"astral_vision":
 		# TRANSLATORS: hover of 施法「阴阳眼」 (astral_vision.c): ghosts can be seen for as many seconds as the player's effective 基本咒文; {mana} mana and {sen} sen.
 		what = tr("看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神").format({"mana": AstralVisionSpell.MANA_COST, "sen": AstralVisionSpell.SEN_COST})
@@ -103,6 +107,10 @@ func tooltip_for(action_id: StringName) -> String:
 		return ""
 	# TRANSLATORS: a battle button's hover: {action} its label (施法「遁」), {what} what it does.
 	return tr("{action}：{what}").format({"action": label, "what": what})
+
+
+static func close_eyes_hint(refund: int) -> String:
+	return TranslationServer.translate("主动收眼，不耗法力。按余时最多回 {sen} 点神，自然失效不返。").format({"sen": refund})
 
 
 ## The settle (还瓜钱) a battle button is for, or null.

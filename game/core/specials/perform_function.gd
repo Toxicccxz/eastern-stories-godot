@@ -54,6 +54,13 @@ var holds_till_blow: bool = false
 ## (「解缆」: the stance is taken with the move, not instead of one); its inner force and the
 ## performs' shared cooldown are what it costs.
 var costs_no_hand: bool = false
+## A lesson carried over to a weapon taught by the wielder's current family.
+var cross_weapon_art: StringName = &""
+var answers_heavy_miss: bool = false
+
+
+func miss_ready(_state: CharacterState, _catalog: ContentCatalog) -> bool:
+	return false
 
 
 ## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): played as its performer's hold of the round

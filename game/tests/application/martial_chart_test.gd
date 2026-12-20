@@ -45,6 +45,14 @@ func _renamed() -> void:
 	_check_pair(&"ghost-hat-sword", &"sword", &"wait_tide", &"wait_moon", "学了待潮", "学了待月")
 	_check_pair(&"cloudstaff", &"staff", &"rest_cloud", &"linger_cloud", "学了息云", "学了留云")
 	_check_pair(&"snowwhip", &"whip", &"gather_snow", &"draw_silk", "学了收雪", "学了牵丝")
+	var guardian := CharacterState.new()
+	guardian.skills.set_raw_level(&"snowwhip", 20)
+	guardian.marks["学了收雪"] = 1 # TEST-ONLY
+	guardian.marks["学了收劲"] = 1 # TEST-ONLY
+	var chart := MartialChart.of(guardian, _catalog())
+	var recovery: MartialChart.Entry = chart.entry("perform:snowwhip:retract")
+	_check(recovery != null and recovery.status == MartialChart.Status.LEARNED, "收劲 does not need an enabled whip")
+	_check(chart.entry("sealed:snowwhip") == null and chart.entry("perform:snowwhip:gather_snow") == null, "no second secret or whip attack for a guardian")
 
 
 func _check_pair(skill: StringName, use: StringName, original: StringName, renamed: StringName, taught: String, changed: String) -> void:

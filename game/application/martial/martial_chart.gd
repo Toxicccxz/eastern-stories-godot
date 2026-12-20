@@ -294,7 +294,9 @@ func _functions(skill: SkillDefinition, under: Entry) -> Array[Entry]:
 			item.name = _function_name(item.kind, function_id)
 			if item.name.is_empty():
 				continue
-			if under.status != Status.LEARNED or (under.kind == Kind.SPECIAL and under.mapped_uses.is_empty()):
+			var move: PerformFunction = SpecialFunctions.perform(function_id) if item.kind == Kind.PERFORM else null
+			var needs_mapping: bool = move == null or move.cross_weapon_art.is_empty()
+			if under.status != Status.LEARNED or (needs_mapping and under.kind == Kind.SPECIAL and under.mapped_uses.is_empty()):
 				# Learn the skill, or 激发 it: then the function is there.
 				item.status = Status.OPEN
 			out.append(item)
