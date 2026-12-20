@@ -78,6 +78,9 @@ func register(root: Node3D, moves: bool = false) -> void:
 		# A crown's leaves stir in the wind (VoxelTree's material): a surface of their own.
 		var sways: bool = original.get_meta("sways",false)
 		var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))+("sways" if sways else "")
+		var multiply := original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY
+		if multiply:
+			key += "multiply"
 		var glazed: bool = original.get_meta("glazed",false)
 		if glazed:
 			key += "glaze"+str(original.roughness)
@@ -98,6 +101,9 @@ func register(root: Node3D, moves: bool = false) -> void:
 			flat.set_shader_parameter("emission_tint",emission)
 			flat.set_shader_parameter("night_only",original.get_meta("night_only",false))
 			plain_materials[key] = flat
+			if multiply:
+				material.set_shader_parameter("multiply_emission", true)
+				flat.set_shader_parameter("multiply_emission", true)
 			if glazed:
 				material.set_shader_parameter("surface_roughness",original.roughness)
 				flat.set_shader_parameter("surface_roughness",original.roughness)

@@ -295,7 +295,7 @@ func _boulder(w: float, d: float) -> void:
 	if data.get("imprint",false):
 		Relics.worn_slab(s,root,Vector3(w,tall*minf(w,d),d),rock)
 		return
-	if data.has("slide_for"):
+	if data.has("slide_for") or data.has("stir_for"):
 		var stone := SlidingStone.new()
 		stone.build(s,root,data,rock,w,d,tall*minf(w,d))
 		sliders.append(stone)
@@ -1942,23 +1942,35 @@ func _burnt_roof(w: float, d: float) -> void:
 
 
 func _flames(w: float, d: float) -> void:
-	s.box(root,Vector3(0,0.02,0),Vector3(w*0.9,0.04,d*0.9),"1f1a17")
-	for ember: int in 9:
-		s.box(root,Vector3(rng.randf_range(-0.4,0.4)*w,0.05,rng.randf_range(-0.4,0.4)*d),Vector3(0.16,0.05,0.12),_pick(["d4562c:glow","e8873a:glow","9e3a22:glow"]))
 	var tall: float = float(data.get("height",2.4))
-	# `colors`: the tongues' three colours, base to tip (终章 B: 侮天鬼's black flame over the 封坛).
-	var tongues: Array = _colors("colors",["e8622f:glow","ffa24a:glow","ffe09a:glow"])
-	for tongue: int in int(data.get("count",8)):
-		var flame := Node3D.new()
-		flame.position = Vector3(rng.randf_range(-0.35,0.35)*w,0.04,rng.randf_range(-0.35,0.35)*d)
-		flame.set_meta("light_fixture",true)
-		root.add_child(flame)
-		var h: float = tall*rng.randf_range(0.35,1.0)
-		s.box(flame,Vector3(0,h*0.3,0),Vector3(0.34,h*0.6,0.34),String(tongues[0]))
-		s.box(flame,Vector3(0,h*0.62,0),Vector3(0.22,h*0.5,0.22),String(tongues[1]))
-		s.box(flame,Vector3(0,h*0.9,0),Vector3(0.1,h*0.28,0.1),String(tongues[2]))
-		if ambience != null:
-			ambience.flame(flame)
+	var wildfire := bool(data.get("wildfire", false))
+	if wildfire:
+		var ash := Shapes.spot_rng(root.position, 14)
+		for i: int in 17:
+			var angle := i * 2.4
+			var at := Vector3(cos(angle) * w, 0, sin(angle) * d) * ash.randf_range(0.14, 0.47)
+			var size := Vector3(w, 0.51, d) * ash.randf_range(0.13, 0.25)
+			s.shard(root, at + Vector3.UP * 0.04, size, ["38232a", "bb3116:glow", "231e22"][i % 3], i % 3, angle)
+		var fire := preload("res://presentation/voxel/props/voxel_wildfire.gd").new()
+		root.add_child(fire)
+		fire.build(ambience, Vector3(w, tall, d), int(data.get("count", 8)), _colors("colors", ["ef3b0d", "ff9617", "fff0a4"]))
+	else:
+		s.box(root,Vector3(0,0.02,0),Vector3(w*0.9,0.04,d*0.9),"1f1a17")
+		for ember: int in 9:
+			s.box(root,Vector3(rng.randf_range(-0.4,0.4)*w,0.05,rng.randf_range(-0.4,0.4)*d),Vector3(0.16,0.05,0.12),_pick(["d4562c:glow","e8873a:glow","9e3a22:glow"]))
+		# `colors`: the tongues' three colours, base to tip (终章 B: 侮天鬼's black flame over the 封坛).
+		var tongues: Array = _colors("colors",["e8622f:glow","ffa24a:glow","ffe09a:glow"])
+		for tongue: int in int(data.get("count",8)):
+			var flame := Node3D.new()
+			flame.position = Vector3(rng.randf_range(-0.35,0.35)*w,0.04,rng.randf_range(-0.35,0.35)*d)
+			flame.set_meta("light_fixture",true)
+			root.add_child(flame)
+			var h: float = tall*rng.randf_range(0.35,1.0)
+			s.box(flame,Vector3(0,h*0.3,0),Vector3(0.34,h*0.6,0.34),String(tongues[0]))
+			s.box(flame,Vector3(0,h*0.62,0),Vector3(0.22,h*0.5,0.22),String(tongues[1]))
+			s.box(flame,Vector3(0,h*0.9,0),Vector3(0.1,h*0.28,0.1),String(tongues[2]))
+			if ambience != null:
+				ambience.flame(flame)
 	var light := OmniLight3D.new()
 	light.position = Vector3(0,tall*0.6,0)
 	light.light_color = Color(String(data.get("glow","ff8a3d")))
@@ -1968,7 +1980,10 @@ func _flames(w: float, d: float) -> void:
 	light.set_meta("flicker",0.22)
 	root.add_child(light)
 	if ambience != null:
-		ambience.smoke(root,Vector3(0,tall,0),"4a3a32",5,0.4)
+		if wildfire:
+			ambience.smoke(root, Vector3(0, tall * 0.81, 0), "542f27", 4, 0.24)
+		else:
+			ambience.smoke(root,Vector3(0,tall,0),"4a3a32",5,0.4)
 
 ## 采石场的石壁 (field1.c): broad cuts follow the beds of the rock. Cut back
 ## the top of the face first so each ledge still supports the one above it.

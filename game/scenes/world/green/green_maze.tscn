@@ -772,55 +772,55 @@ layout_path = "res://data/green/voxel/maze.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(568, 312)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "坤——"}
+metadata/look = {"kind": "notice_post", "text": "坤——", "trigram": 0, "eaves": "thatch", "colors": ["45301f", "9b663d", "bf8b43"], "paper": "eed49b", "tilt": -0.032, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(2600, 312)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "艮——"}
+metadata/look = {"kind": "notice_post", "text": "艮——", "trigram": 4, "eaves": "slate", "colors": ["352627", "ac7144", "73695b"], "paper": "f5c986", "tilt": 0.017, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(4616, 328)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "坎——"}
+metadata/look = {"kind": "notice_post", "text": "坎——", "trigram": 2, "eaves": "tile", "colors": ["251f22", "945938", "336b69"], "paper": "ecd195", "tilt": 0.039, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(568, 2184)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "巽——"}
+metadata/look = {"kind": "notice_post", "text": "巽——", "trigram": 6, "eaves": "shingle", "colors": ["283039", "946549", "b9d5d7"], "paper": "ebdfbe", "tilt": -0.081, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(2600, 2184)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "震——"}
+metadata/look = {"kind": "notice_post", "text": "震——", "trigram": 1, "eaves": "slate", "colors": ["211f2b", "866067", "45506a"], "paper": "e8d3ae", "tilt": 0.066, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(4456, 2344)
-metadata/look = {"kind": "flames", "height": 2.6}
+metadata/look = {"kind": "flames", "wildfire": true, "occludes": true, "range": 5.2, "height": 2.6}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(4696, 2168)
-metadata/look = {"kind": "flames", "height": 2.2}
+metadata/look = {"kind": "flames", "wildfire": true, "occludes": true, "range": 5.2, "height": 2.2}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(4632, 2184)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "离——"}
+metadata/look = {"kind": "notice_post", "text": "离——", "trigram": 5, "eaves": "shingle", "colors": ["2c1616", "9a4020", "541c1c"], "paper": "e9ba75", "tilt": -0.049, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(552, 4072)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "兑——"}
+metadata/look = {"kind": "notice_post", "text": "兑——", "trigram": 3, "eaves": "thatch", "colors": ["382521", "a25233", "a06339"], "paper": "f6cd8e", "tilt": 0.046, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(2600, 4056)
-metadata/look = {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "乾——"}
+metadata/look = {"kind": "notice_post", "text": "乾——", "trigram": 7, "eaves": "tile", "colors": ["48211b", "be6636", "37707d"], "paper": "f1db9a", "tilt": -0.011, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(4672, 4128)
-metadata/look = {"kind": "boulder", "colors": ["5e5c56", "6a6862", "54524d"], "tall": 1.6}
+metadata/look = {"kind": "boulder", "colors": ["5e5c56", "6a6862", "54524d"], "tall": 1.6, "stir_for": "green.closed.landmark.stone", "occludes": true}
 metadata/footprint = Vector2(64, 64)

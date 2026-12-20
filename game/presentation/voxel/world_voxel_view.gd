@@ -1880,7 +1880,7 @@ func _make_entrances() -> void:
 		var zone: ZoneDefinition = null if portal == null else GameContent.catalog().zone(portal.destination_zone_id)
 		if zone == null:
 			continue
-		var settings: Dictionary = layout.get("entrances",{}).get(String(passage.portal_id),{})
+		var settings: Dictionary = layout.get("entrances",{}).get(String(passage.portal_id),layout.get("entrance_defaults",{}))
 		var title: String = tr(String(settings.get("title",zone.display_name)))
 		var marker := Node3D.new()
 		marker.position = VoxelMapGeometry.point(passage.global_position)
@@ -2480,6 +2480,14 @@ func pick_at(at: Vector2) -> StringName:
 				return thing.id
 	for thing: WorldNearbyThing in nearby:
 		var focus: WorldFocus = map.selection.focus_of(thing,"")
-		if focus != null and map.screen_position(focus.at()).distance_to(at)<30:
+		if focus == null:
+			continue
+		var base := map.screen_position(focus.at())
+		if base.distance_to(at)<30:
 			return thing.id
+		# A board's lettering sits well above the foot of the post.
+		if layout.has("prompt_height") and not layout.get("glint_heights", {}).has(thing.id):
+			var top := map.screen_position(focus.at(), float(layout["prompt_height"]) * VoxelMapGeometry.UNIT)
+			if Geometry2D.get_closest_point_to_segment(at, base, top).distance_to(at)<30:
+				return thing.id
 	return &""

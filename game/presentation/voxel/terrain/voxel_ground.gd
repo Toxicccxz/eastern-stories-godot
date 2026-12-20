@@ -395,6 +395,30 @@ func _water_rail(at: Vector2i, side: Vector2i, cells: Dictionary[Vector2i,String
 		shapes.box(parent, p + Vector3.UP * 0.55, Vector3(0.25, 0.08, 0.25), cap)
 		shapes.box(parent, p + Vector3.UP * 0.64, Vector3(0.14, 0.12, 0.14), stone)
 
+## Close-set boards can use the same contiguous runs as paving. Each
+## crosspiece has two narrow planks with a worn lip and recessed pegs.
+func _deck(at: Vector3, span: Vector2i, timber: Array) -> void:
+	var length := maxf(span.x, span.y)*0.5
+	var width := minf(span.x, span.y)*0.5
+	var along := Vector3.RIGHT if span.x >= span.y else Vector3.BACK
+	var across := Vector3.BACK if span.x >= span.y else Vector3.RIGHT
+	var wear_rng := Shapes.spot_rng(at, 242)
+	for side: int in [-1,1]:
+		var p := at + across*(width*side*0.25)
+		var top := wear_rng.randf_range(0.013,0.039)
+		var tint := Color(timber[wear_rng.randi_range(0,timber.size()-1)])
+		var body := along*(length-0.026) + across*(width*0.5-0.019)
+		shapes.box(parent,p+Vector3.UP*(top-0.052),body+Vector3.UP*0.104,tint.to_html(false))
+		var lip := p+across*(width*0.25-0.029)+Vector3.UP*(top+0.004)
+		shapes.box(parent,lip,along*(length-0.074)+across*0.038+Vector3.UP*0.012,tint.lightened(0.16).to_html(false))
+		for end: int in [-1,1]:
+			var peg := p+along*end*(length*0.5-0.099)+Vector3.UP*(top+0.009)
+			shapes.box(parent,peg,Vector3(0.052,0.023,0.052),"483633")
+			var split := wear_rng.randf_range(0.11,length*0.44)
+			var nick := p + along*end*(length-split-0.028)*0.5 + across*wear_rng.randf_range(-0.074,0.055)
+			shapes.box(parent,nick+Vector3.UP*top,along*split+across*0.023+Vector3.UP*0.014,tint.darkened(0.23).to_html(false))
+
+
 ## One flag of an old pavement from `start` (its north-west cell), as long and deep as the cells
 ## left free allow.
 func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool], style: Dictionary) -> void:
@@ -411,6 +435,9 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 			painted[start+Vector2i(x,y)*16] = true
 	var p: Vector3 = _point(start)+Vector3((across-1)*0.25,0,(deep-1)*0.25)
 	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(across*0.5+0.01,0.12,deep*0.5+0.01),String(style.get("bed","6f6c5e")))
+	if style.has("timber"):
+		_deck(p, Vector2i(across,deep), style["timber"])
+		return
 	var worn: float = wear(p)
 	var stones: Array = style.get("stones",STONE)
 	var tint: String = String(stones[rng.randi_range(0,stones.size()-1)])
@@ -958,11 +985,13 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 	if style.has("wheel_rut"):
 		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
 		return
-	var packed := bool(style.get("packed",false)) or style.has("paddock")
+	var packed := bool(style.get("packed",false)) or style.has("paddock") or style.has("lava")
 	var shoulder := 0.0
 	if packed:
 		shoulder = _shoulder(cell,cells)
-		if style.has("shale"):
+		if style.has("lava"):
+			_lava(cell,colors,style["lava"],shoulder)
+		elif style.has("shale"):
 			_shale(cell,colors,shoulder,style["shale"])
 		elif style.has("paddock"):
 			_paddock(cell,colors,shoulder,style["paddock"])
@@ -1026,6 +1055,70 @@ func press_wheels(points: Array, gauge: float) -> void:
 					_wheel_marks[at] = -2 if pressure>0.3 else -1
 				elif distance<9.0 and pressure>0.1 and not _wheel_marks.has(at):
 					_wheel_marks[at] = 1
+
+
+## Cooled lava. The same cellular field gives each plate its own tone and
+## the difference between the two nearest distances marks a fracture.
+## Keep the field continuous across tiles, independent of the scatter RNG.
+var _plates: FastNoiseLite
+var _fractures: FastNoiseLite
+
+func _lava(cell: Vector2i, colors: Array, lava: Array, shoulder: float) -> void:
+	if _plates == null:
+		_plates = FastNoiseLite.new()
+		_plates.noise_type = FastNoiseLite.TYPE_CELLULAR
+		_plates.fractal_type = FastNoiseLite.FRACTAL_NONE
+		_plates.frequency = 1.0/39.0
+		_plates.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
+		_plates.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		_fractures = _plates.duplicate() as FastNoiseLite
+		_fractures.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	# Two-pixel steps for narrow cracks. Combine identical rows and runs
+	# so an unbroken stretch of rock still takes just one box per tile.
+	# The outer three tiles cool and close up towards the bank.
+	var rim := maxf(0.0,shoulder*2.0-1.0)
+	var rows: Array[PackedInt32Array] = []
+	for z: int in range(-7,8,2):
+		var samples := PackedInt32Array()
+		for x: int in range(-7,8,2):
+			samples.append(_crust(Vector2(cell+Vector2i(x,z)),colors.size(),lava.size(),rim))
+		rows.append(samples)
+	var north := 0
+	for south: int in range(1,rows.size()+1):
+		var row := rows[north]
+		if south<rows.size() and rows[south]==row:
+			continue
+		var start := 0
+		while start<row.size():
+			var tone := row[start]
+			var end := start+1
+			while end<row.size() and row[end]==tone:
+				end += 1
+			var at := _point(cell+Vector2i(start+end-8,north+south-8))
+			var size := Vector3((end-start)/16.0,0.14,(south-north)/16.0)
+			var top := clampf((tone-1)*0.007,-0.012,0.028)
+			var tint: String = lava[-tone-1] if tone<0 else colors[tone]
+			shapes.box(parent,at+Vector3.UP*(top-0.07),size,tint)
+			start = end
+		north = south
+
+
+## Non-negative tones run from the bed to the lifted lip. Negative tones
+## pick from the lava palette, from banked coals to an incandescent core.
+func _crust(at: Vector2, stone_count: int, heat_count: int, rim: float) -> int:
+	var chip := noise.get_noise_2dv(at*1.9)
+	var sample_at := Vector2(at.x*0.8-at.y*0.23,at.y+at.x*0.34) + Vector2(4,3)*chip
+	var gap := 1.0 + _fractures.get_noise_2dv(sample_at)
+	if gap<0.077+chip*0.02-rim*0.026:
+		var heat := noise.get_noise_2dv(at*0.76)-rim*0.21
+		if heat_count==0 or heat<0.045:
+			return 0
+		var core := clampf(heat*1.95-gap*4.0,0.0,1.0)
+		return -1-roundi(core*(heat_count-1))
+	var grade := 0.56+_plates.get_noise_2dv(sample_at)*0.27+chip*0.13
+	if gap<0.16 and chip>-0.05:
+		grade += 0.17
+	return clampi(roundi(grade*(stone_count-1)),0,stone_count-1)
 
 
 ## Broad shelves of split rock exposed through the worn track. Sample the

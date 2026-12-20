@@ -364,14 +364,25 @@ func _check_maze(tree: SceneTree, session: WorldSessionController) -> void:
 		if kind in ["water", "deep_water"]:
 			tint = String(view.layout["water"]["kinds"][kind]["colors"][0])
 		grounds[kind + ":" + tint] = true
+		if zone != &"green.closed":
+			var sign := StringName(String(zone) + ".landmark.sign")
+			var face := maze.screen_position(maze.landmark_areas[sign].global_position, 1.19 * VoxelMapGeometry.UNIT)
+			_check(view.pick_at(face) == sign, "the lettering itself can be picked in " + String(zone))
+		if zone == &"green.eight2" or zone == &"green.eight6":
+			var lake := "water" if zone == &"green.eight2" else "deep_water"
+			var shore := Vector2i(at) + Vector2i(312, 88)
+			_check(view.geometry.terrain_cells.get(shore) == lake, "water runs beyond the crossing in " + String(zone))
+			var bridge := view.geometry._ground_style(at + Vector2.RIGHT * 144, "bridge")
+			_check(bridge.has("timber") == (lake == "deep_water"), "坎 rests on stone and 兑 on wood")
 	_check(skies.size() == CLEARINGS.size(), "every illusion of the 迷阵 has a sky of its own: %d of %d" % [skies.size(), CLEARINGS.size()])
 	_check(grounds.size() == CLEARINGS.size(), "every illusion of the 迷阵 has a ground of its own: %s" % [grounds.keys()])
-	var signs: Dictionary[String, bool] = {}
+	var signs: Dictionary[String, int] = {}
 	for node: Node in maze.get_node("Furnishings").get_children():
 		var look: Dictionary = node.get_meta("look")
 		if look["kind"] == "notice_post":
-			signs[String(look.get("text", ""))] = true
-	_check(signs.size() == 8, "a 路牌 in each of the eight, naming its 卦: %s" % [signs.keys()])
+			signs[String(look.get("text", ""))] = int(look.get("trigram", -1))
+	# Numbers start at the bottom line. A continuous line sets its bit.
+	_check(signs == {"坤——": 0, "艮——": 4, "坎——": 2, "巽——": 6, "震——": 1, "离——": 5, "兑——": 3, "乾——": 7}, "the eight inscriptions agree with the carved lines: %s" % [signs])
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["flames", "far_peak", "cloud_sea", "boulder", "dead_log", "notice_post"]:
 		_check(kind in kinds, "the 迷阵 has its %s" % kind)
@@ -380,6 +391,35 @@ func _check_maze(tree: SceneTree, session: WorldSessionController) -> void:
 	for spark: Dictionary in view.geometry.ambience._falling:
 		sparks = sparks or spark["up"]
 	_check(sparks, "离: sparks rise from the fire")
+	_check_loose_stone(maze, view)
+
+
+func _check_loose_stone(maze: WorldMapController, view: WorldVoxelView) -> void:
+	var stones := view.geometry.wilds.sliders
+	_check(stones.size() == 1, "closed.c: only the loose boulder stirs")
+	if stones.is_empty():
+		return
+	var stone := stones[0]
+	var landmark := GameContent.catalog().landmark(&"green.closed.landmark.stone")
+	_check(stone._landmark == landmark and stone._grit != null, "the moving face belongs to the pushable landmark")
+	if stone._grit == null:
+		return
+	var far := maze.landmark_areas[&"green.closed.landmark.fog"].global_position
+	var close := maze.landmark_areas[landmark.landmark_id].global_position
+	_check(maze.place_player(landmark.zone_id, MapPlaces.spot(maze, landmark.zone_id, far)), "across the clearing")
+	stone.advance(maze, 2.0)
+	stone.advance(maze, 0.1)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count == 0, "quiet out of reach")
+	_check(maze.place_player(landmark.zone_id, MapPlaces.spot(maze, landmark.zone_id, close)), "within reach of the boulder")
+	var saved := GameSaveJsonCodec.encode(Work.capture(maze.session)).text
+	stone.advance(maze, 0.1)
+	_check(absf(stone.position.x) > 0.01 and stone._grit.visible_instance_count > 0, "大石动了一下 and grit breaks loose")
+	stone.advance(maze, 1.0)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count > 0, "dust hangs briefly after the face settles")
+	stone.advance(maze, 2.0)
+	stone.advance(maze, 0.1)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count == 0, "no looping while standing by the stone")
+	_check(GameSaveJsonCodec.encode(Work.capture(maze.session)).text == saved, "no push, cost or roll from the visual cue")
 
 
 ## What every room shows inside, after its text.
