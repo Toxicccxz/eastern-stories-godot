@@ -1226,7 +1226,7 @@ func _sync_actors(delta: float) -> void:
 				_falls.erase(id)
 			else:
 				_falls[id] = fall
-			if model is Tiger:
+			if model is Tiger or (model is Flyer and model.swallowtail):
 				model.proximity = 1.0-smoothstep(32.0,112.0,at.distance_to(map.player_body.global_position))
 			if model is Person:
 				(model as Person).limp = fall_turn(fall,felled)
@@ -1681,6 +1681,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.scale = Vector3.ONE*size
 		model.wings = look.get("wings",model.wings)
 		model.hover = float(look.get("hover",model.hover))
+		model.swallowtail = bool(look.get("swallowtail",false))
+		if model.swallowtail and geometry.foliage != null:
+			model.flowers = geometry.foliage.flower_heads
 		actor.add_child(model)
 	elif body_kind=="tiger":
 		model = Tiger.new()
@@ -1763,6 +1766,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		label_height = 0.98*size+0.35
 	if body_kind=="flyer":
 		label_height = float(look.get("hover",1.1))*size+0.5
+		if model.swallowtail:
+			label_height += 0.27 * size
 	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
 	var label: Label3D = labels[body.character_id]
 	label.set_meta("name_alpha",float(look.get("name_alpha",1.0)))
@@ -1900,6 +1905,12 @@ func _make_entrances() -> void:
 				s.box(marker,Vector3(0,0.04,side*size.y/2),Vector3(size.x+0.1,0.05,0.1),EXIT_GLOW)
 		s.flush()
 		entrances[passage.portal_id] = {"passage":passage,"node":marker,"label":label}
+		# Disconnected clearings can be close enough to share a corner of
+		# the screen. Only show an exit while approaching its own clearing.
+		if settings.has("zone_margin"):
+			var source := map.physical_zone(portal.source_zone_id)
+			if source != null:
+				entrances[passage.portal_id]["bounds"] = source.global_rect().grow(float(settings["zone_margin"]))
 		var arrow: Node3D = _arrow(marker,_outward(passage,portal))
 		arrow.scale *= float(settings.get("arrow_scale", 1.0))
 		arrow.set_meta("height", float(settings.get("arrow_height", 1.0)))
@@ -2369,6 +2380,8 @@ func _reveal_entrances(arriving: bool) -> void:
 			visible_way = visible_way and cover.revealed()
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
 		# The map is the backdrop while figures stand at their places in a fight.
+		if entry.has("bounds") and not (entry["bounds"] as Rect2).has_point(map.player_body.global_position):
+			visible_way = false
 		(entry["node"] as Node3D).visible = visible_way and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:
@@ -2448,8 +2461,8 @@ func pick_at(at: Vector2) -> StringName:
 		var width: float = float(actor.get_meta("pick_width",20.0))
 		var bounds := Rect2(head-Vector2(width,8),Vector2(width*2,feet.y-head.y+16))
 		var figure := actor.get_child(0) if actor.get_child_count() > 0 else null
-		if figure is Crawler and figure.leech:
-			var distance := (figure as Crawler).pick_distance(camera,at)
+		if (figure is Crawler and figure.leech) or (figure is Flyer and figure.swallowtail):
+			var distance: float = figure.pick_distance(camera,at)
 			if distance < nearest:
 				nearest = distance
 				picked = id

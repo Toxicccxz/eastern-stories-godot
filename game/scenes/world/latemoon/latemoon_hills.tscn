@@ -603,27 +603,27 @@ layout_path = "res://data/latemoon/voxel/hills.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(1136, 768)
-metadata/look = {"kind": "tree", "species": "bamboo", "variant": 0}
+metadata/look = {"kind": "tree", "species": "bamboo", "variant": 0, "mottled": true, "occludes": true, "height": 5.31, "scale": 0.86}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(176, 1504)
-metadata/look = {"kind": "tree", "species": "bamboo", "variant": 1}
+metadata/look = {"kind": "tree", "species": "bamboo", "variant": 1, "mottled": true, "occludes": true, "height": 3.83, "scale": 0.76}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(880, 1376)
-metadata/look = {"kind": "tree", "species": "bamboo", "variant": 2}
+metadata/look = {"kind": "tree", "species": "bamboo", "variant": 2, "mottled": true, "occludes": true, "height": 4.6, "scale": 0.91}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(1456, 1504)
-metadata/look = {"kind": "tree", "species": "bamboo", "variant": 3}
+metadata/look = {"kind": "tree", "species": "bamboo", "variant": 3, "mottled": true, "occludes": true, "height": 3.47, "scale": 0.7}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(720, 2160)
-metadata/look = {"kind": "tree", "species": "bamboo", "variant": 4}
+metadata/look = {"kind": "tree", "species": "bamboo", "variant": 4, "mottled": true, "occludes": true, "height": 4.12, "scale": 0.8}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
