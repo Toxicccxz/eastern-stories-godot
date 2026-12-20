@@ -3326,11 +3326,11 @@ msgstr "不是{npc}的嫡傳弟子，只學得到{npc}等級（{teacher}）的�
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr "背叛師門 {count} 次，{npc}能教你的都教了"
 
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
-msgstr "{level} 級要再學，須實戰經驗 ≥ {required}"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+msgstr "能學到 {level} 級，再學須實戰經驗 ≥ {required}"
 
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
-msgstr "經驗不足，要再學須實戰經驗 ≥ {required}（你 {have}）"
+msgid "实战经验不足，需 {required}，现有 {have}"
+msgstr "實戰經驗不足，需 {required}，現有 {have}"
 
 msgid "学不了：{npc}不肯指点你。"
 msgstr "學不了：{npc}不肯指點你。"

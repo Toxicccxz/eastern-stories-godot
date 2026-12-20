@@ -126,7 +126,7 @@ func _test_quotes() -> void:
 	_state.progression.potential = 1000
 	_school.interact()
 	var panel: TeacherPanel = _school.ui
-	_check(panel.quote_labels[&"sword"].text == "还能学到 22 级（22 级要再学，须实战经验 ≥ 1064）。", "the experience gate: " + panel.quote_labels[&"sword"].text)
+	_check(panel.quote_labels[&"sword"].text == "能学到 22 级，再学须实战经验 ≥ 1064。", "the experience gate: " + panel.quote_labels[&"sword"].text)
 	_check(panel.quote_labels[&"sword"].get_index() + 1 == panel.learn_buttons[&"sword"].get_parent().get_index(), "right above its buttons")
 	_check(panel.quote_labels[&"fonxansword"].text == "学不了：你的内力不够，没有办法练封山剑法。", "valid_learn()'s refusal: " + panel.quote_labels[&"fonxansword"].text)
 	_state.progression.combat_experience = 100000000

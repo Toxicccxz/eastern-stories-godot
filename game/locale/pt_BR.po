@@ -14199,11 +14199,11 @@ msgstr "Não é {jogador:discípulo direto|discípula direta} de {npc}{:o}: só 
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr "Traições: {count}; {npc}{:o} já te ensinou tudo o que podia"
 
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
-msgstr "Para passar do nível {level}, é preciso Experiência de combate ≥ {required}"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+msgstr "Até o nível {level}. Para avançar, precisa de {required} de Experiência de combate"
 
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
-msgstr "Experiência insuficiente: para aprender mais é preciso Experiência de combate ≥ {required} (você tem {have})"
+msgid "实战经验不足，需 {required}，现有 {have}"
+msgstr "Você precisa de {required} de Experiência de combate e tem {have}"
 
 msgid "学不了：{npc}不肯指点你。"
 msgstr "Não dá para aprender: {npc}{:o} não quer te orientar."

@@ -7559,11 +7559,11 @@ msgstr "Not {npc}'s direct disciple: you can reach only about a third of {npc}'s
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr "Betrayals: {count}, so {npc} has taught you all {npc} will"
 
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
-msgstr "To go past level {level} you need Combat Experience ≥ {required}"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+msgstr "To go past level {level} you need {required} Combat Experience"
 
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
-msgstr "Not enough experience: to learn more you need Combat Experience ≥ {required} (you have {have})"
+msgid "实战经验不足，需 {required}，现有 {have}"
+msgstr "You need {required} Combat Experience and have {have}"
 
 msgid "学不了：{npc}不肯指点你。"
 msgstr "Can't learn: {npc} won't guide you."
@@ -52430,7 +52430,7 @@ msgid "我自己分"
 msgstr "I'll Divide It Myself"
 
 msgid "一门一门地请教：一次，或连着请教到说好的等级。"
-msgstr "Learn one art at a time: a single lesson, or keep learning to the level you set."
+msgstr "Pick an art. Take one lesson or set a target level."
 
 msgid "到 %d 级"
 msgstr "to level %d"

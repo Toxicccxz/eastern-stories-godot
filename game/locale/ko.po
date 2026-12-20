@@ -37964,11 +37964,11 @@ msgstr "{npc}의 직계 제자가 아니라서 {npc}의 등급({teacher})의 3�
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr "사문 배신 {count}회: {npc}이(가) 가르칠 수 있는 것은 이미 다 가르침"
 
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
-msgstr "{level}급을 더 배우려면 실전 경험 ≥ {required} 필요"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+msgstr "{level}급까지 학습 가능. 그 이상은 실전 경험 {required} 이상 필요"
 
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
-msgstr "경험 부족: 더 배우려면 실전 경험 ≥ {required} 필요 (현재 {have})"
+msgid "实战经验不足，需 {required}，现有 {have}"
+msgstr "실전 경험 부족. 필요 {required}, 현재 {have}"
 
 msgid "学不了：{npc}不肯指点你。"
 msgstr "배울 수 없음: {npc}이(가) 가르침을 주려 하지 않음."
