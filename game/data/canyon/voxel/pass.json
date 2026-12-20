@@ -97,7 +97,7 @@
       "note": "the camp's trodden yard"
     },
     "forest_floor": {"style": "scree", "packed": true, "colors": ["3b4924", "465834", "657138", "64793b", "748d42", "89984a", "9da744"], "pebbles": ["a6ab6a", "4b6137", "748652"], "gravel": 0.28, "stones": 0.02},
-    "grass": {"colors": ["36582d", "557439", "64803b", "94973e"]},
+    "grass": {"colors": ["686e36", "84833d", "99954a", "b4a257"]},
     "boundary": {"style": "scree", "colors": ["784934", "8a572f", "674b36", "8e5f3e"], "gravel": 0.26, "stones": 0.04, "pebbles": ["c8a86a", "b89858", "d4b878"]},
     "street": {
       "style": "slabs",
