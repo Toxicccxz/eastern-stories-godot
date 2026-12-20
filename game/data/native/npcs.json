@@ -60,11 +60,6 @@
 									"not": {
 										"mark": "龙若提了寂莲"
 									}
-								},
-								{
-									"not": {
-										"mark": "错过了俗名"
-									}
 								}
 							]
 						},
@@ -185,7 +180,7 @@
 			"inquiry": {
 				"阵眼": {
 					"rules": [
-						{"asker_marks": ["错过了独坐"], "say": "你已出了师门，阵眼就由我一个人守吧。"},
+						{"asker_marks": ["谢照微约了试阵"], "asker_lacks": ["学了留形"], "asker_when": {"not": {"family": "family.juechen"}}, "say": "阵眼我先守着。等你重入绝尘，再来换我。"},
 						{"asker_when": {"not": {"cond": "juechen.duzuo"}}, "lines": [{"say": "先把自己的影子带出八卦阵，再来借我的。"}, {"line": "【试阵】绝尘弟子，年满十八，亲自走出八卦阵，奇门遁甲四十五级。"}]},
 						{"asker_marks": ["与谢照微约了独坐"], "say": "铜钱字朝上，便是我在等你。还是老地方，入夜来。"},
 						{"asker_marks": ["学了留形"], "say": "留形只能骗过人一时。那一刻，够你抽身了。"},
@@ -248,7 +243,7 @@
 				"孤亭剑泣": {
 					"listed_any": ["值守回了话", "天邪的线断了"],
 					"rules": [
-						{"asker_marks": ["错过了孤亭剑泣"], "say": "你既已离门，这一课就到这里。"},
+						{"asker_marks": ["裴令仪约了听风"], "asker_lacks": ["学了束啸"], "asker_when": {"not": {"family": "family.celestial"}}, "say": "验功簿上，你那一页还在。回了天邪，再来复令。"},
 						{"asker_marks": ["天邪的线断了"], "asker_lacks": ["值守回了话"], "asker_when": {"not": {"cond": "celestial.echo"}}, "lines": [{"say": "山门的差事，军禅不会再派给走过一回的人。功夫到了，我照样教。"}, {"line": "【听风】重归天邪，年满十八，天邪神功四十级。"}]},
 						{"asker_when": {"not": {"cond": "celestial.echo"}}, "lines": [{"say": "山门口的风，跟亭子里的风，有什么分别？想明白了再来。"}, {"line": "【听风】天邪弟子，年满十八，守山门后向潘军禅复命，天邪神功四十级。"}]},
 						{"asker_marks": ["与裴令仪有约"], "say": "入夜，老地方。"},

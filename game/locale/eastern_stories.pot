@@ -77889,7 +77889,7 @@ msgstr ""
 
 #. fanfang.npc.lama_master inquiry.寂识.rules.say
 #: data/fanfang/npcs.json
-msgid "你已离寺。钟声传得远，在哪里都听得见。"
+msgid "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
 msgstr ""
 
 #. fanfang.npc.lama_master inquiry.寂识.rules.lines.say
@@ -84662,7 +84662,7 @@ msgstr ""
 
 #. native.npc.xie_zhaowei inquiry.阵眼.rules.say
 #: data/native/npcs.json
-msgid "你已出了师门，阵眼就由我一个人守吧。"
+msgid "阵眼我先守着。等你重入绝尘，再来换我。"
 msgstr ""
 
 #. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.say
@@ -84779,7 +84779,7 @@ msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
 #: data/native/npcs.json
-msgid "你既已离门，这一课就到这里。"
+msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
 msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.say

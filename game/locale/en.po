@@ -51871,9 +51871,6 @@ msgstr "Stood watch at the gate? Come, a question. Have you heard \"The Sword We
 msgid "军禅头一回练啸，把刑堂的瓦震落了三片。你瞧他如今，走路还往檐上看。"
 msgstr "Junchan shook three tiles off the roof with his first roar. Even now he watches the eaves as he walks."
 
-msgid "你既已离门，这一课就到这里。"
-msgstr "You left the school. The lesson ends here."
-
 #~ msgid "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"
 #~ msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan and reached 12,000 combat experience and level 40 in Wayward Art."
 
@@ -52194,9 +52191,6 @@ msgstr "Two cushions. I only sat on one last night, so why did both cast shadows
 
 msgid "阵眼"
 msgstr "Heart of the array"
-
-msgid "你已出了师门，阵眼就由我一个人守吧。"
-msgstr "You've left the school. I'll guard the array alone."
 
 msgid "铜钱字朝上，便是我在等你。还是老地方，入夜来。"
 msgstr "Inscription up means I'm waiting for you. Our usual place, after dark."
@@ -52689,9 +52683,6 @@ msgstr "Learned Silent Sense · Still the Mind from Venerable Jilian at Ritola T
 
 msgid "寂识"
 msgstr "Silent Sense"
-
-msgid "你已离寺。钟声传得远，在哪里都听得见。"
-msgstr "You have left the temple. The bell carries far. You can hear it wherever you go."
 
 msgid "她肯把这一识传你，往后可要常来听钟。"
 msgstr "She has agreed to teach you this sense. Come listen to the bell often."
@@ -53596,3 +53587,12 @@ msgstr "Ailun has gone to Jade Conch Lake. Return to the east wing after the edi
 
 msgid "离门后进度保留。重回师门，再续这一课。"
 msgstr "Leaving keeps your progress. Rejoin the school to resume the lesson."
+
+msgid "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
+msgstr "The bell carries far. You can hear it anywhere. Rejoin the temple and come back for this lesson."
+
+msgid "阵眼我先守着。等你重入绝尘，再来换我。"
+msgstr "I'll guard the heart of the array for now. Come relieve me when you're back with the Dustless School."
+
+msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
+msgstr "Your page is still in the register. Come report to me when you're back with the Wayward School."

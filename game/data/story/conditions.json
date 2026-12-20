@@ -24,11 +24,6 @@
 							"skill": "essencemagic",
 							"level": 45
 						}
-					},
-					{
-						"not": {
-							"mark": "错过了俗名"
-						}
 					}
 				]
 			}
@@ -43,8 +38,7 @@
 					{"family": "family.juechen"},
 					{"cond": "shiniang.grown"},
 					{"mark": "走出了八卦阵"},
-					{"skill_at_least": {"skill": "magic-array", "level": 45}},
-					{"not": {"mark": "错过了独坐"}}
+					{"skill_at_least": {"skill": "magic-array", "level": 45}}
 				]
 			}
 		},
@@ -59,8 +53,7 @@
 					{"family": "family.celestial"},
 					{"cond": "shiniang.grown"},
 					{"any": [{"mark": "值守回了话"}, {"mark": "天邪的线断了"}]},
-					{"skill_at_least": {"skill": "celestial", "level": 40}},
-					{"not": {"mark": "错过了孤亭剑泣"}}
+					{"skill_at_least": {"skill": "celestial", "level": 40}}
 				]
 			}
 		},

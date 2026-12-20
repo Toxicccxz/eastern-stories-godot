@@ -1024,10 +1024,10 @@
 				"寂识": {
 					"rules": [
 						{
-							"asker_marks": [
-								"错过了俗名"
-							],
-							"say": "你已离寺。钟声传得远，在哪里都听得见。"
+							"asker_marks": ["龙若提了寂莲"],
+							"asker_lacks": ["学了寂识止念"],
+							"asker_when": {"not": {"family": "family.ritola_temple"}},
+							"say": "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
 						},
 						{
 							"asker_when": {

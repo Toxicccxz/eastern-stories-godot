@@ -52418,3 +52418,12 @@ msgstr "Ailun foi ao lago. Volte à ala leste quando o decreto for lido no Pavil
 
 msgid "离门后进度保留。重回师门，再续这一课。"
 msgstr "Seu progresso foi mantido. Volte à escola para retomar a aula."
+
+msgid "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
+msgstr "Dá para ouvir o sino de qualquer lugar. Quando voltar a fazer parte do templo, venha ouvir esta lição."
+
+msgid "阵眼我先守着。等你重入绝尘，再来换我。"
+msgstr "Vou vigiar o centro da formação por enquanto. Venha me render quando voltar à Escola do Desapego."
+
+msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
+msgstr "Sua página continua no registro. Venha se apresentar quando voltar à Escola Rebelde."

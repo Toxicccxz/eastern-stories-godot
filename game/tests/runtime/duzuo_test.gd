@@ -105,6 +105,7 @@ func _play() -> void:
 	_session.record_journal()
 	_check(StoryQuestLog.is_active(_state, _quest) and not _session.quest_condition_test().call(_quest.lesson_access), "the lesson survives leaving without granting access")
 	_check(StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test()).size() == 1, "the journal explains how to return")
+	_check(_ask().contains("重入绝尘"), "the teacher invites a return instead of closing the lesson")
 	_state.family = school
 	_session.record_journal()
 	_check(_session.quest_condition_test().call(_quest.lesson_access), "the lesson opens again on return")
@@ -248,14 +249,15 @@ func _look(outfit: String) -> bool:
 	)
 
 
-func _ask() -> void:
+func _ask() -> String:
 	var map: WorldMapController = _session.active_map() as WorldMapController
 	var npc: NpcRuntimeState = MapPlaces.npc_at(_session, POINT)
 	if not _check(npc != null and map.select_npc(npc.character_id), "select " + String(POINT)):
-		return
-	map.ask_selected("阵眼")
+		return ""
+	var reply: Array[String] = map.ask_selected("阵眼")
 	if _ui.dialogue_box.is_open():
 		_ui.dialogue_box.close()
+	return "".join(reply)
 
 
 func _use(id: StringName, faces: Dictionary[String, Texture2D] = {}) -> void:
