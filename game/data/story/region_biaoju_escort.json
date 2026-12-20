@@ -8,14 +8,22 @@
 			"sources": [
 				"native: 师娘彩蛋第二批 Z3 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.4–§3.5, owner 2026-12-04「都照推荐」, 2026-12-05「开始做 Z3」; DECISIONS「温家坟与孤灯照人眠」) — 包 Z3: after 「长亭送人远」, 温芦雪 asks to be taken to the 温 family's grave by 老松林 to burn the page of the eighth move, hidden from 陈剑秋; a night at 饮风客栈 on the way, and the choice: one room (「孤灯照人眠」, her old red tassel) or the corridor outside her door (「长亭送人远」 kept, the page at the grave)."
 			],
-			"summary": "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。",
+			"summary": "教完第八招，温芦雪提起了娘家的坟。",
+			"lesson_access": {"cond": "zhenyuan.wen_welcome"},
 			"starts": {
-				"mark": "答应了温芦雪"
+				"mark": "学了长亭送人远"
 			},
 			"reward": {
 				"milestone": true
 			},
 			"steps": [
+				{
+					"id": "ask",
+					"objective": "到绮云镇镖局账房，问温芦雪「温家坟」，听完再决定是否同行。",
+					"target": {"map": "cloud.biaoju_back", "zone": "cloud.biaoju_account", "npcs": ["native.npc.wen_luxue"]},
+					"done": {"mark": "答应了温芦雪"},
+					"text": "你答应陪温芦雪回一趟娘家的坟，瞒着陈剑秋。"
+				},
 				{
 					"id": "inn",
 					"objective": "陪温芦雪到雪亭镇的饮风客栈，天黑以后在柜台投宿。",

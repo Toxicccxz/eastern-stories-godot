@@ -9,6 +9,7 @@
 				"native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」) — 包 G2: the 研刀房, the 喂招 and 「待潮」; the typhoon night is 包 G3."
 			],
 			"summary": "鬼笠馆板地后头的研刀房里，磨刀的女人抬眼看了你一下。",
+			"lesson_access": {"cond": "ronin.shizu_welcome"},
 			"starts": {
 				"mark": "静看过你"
 			},
@@ -43,7 +44,7 @@
 				},
 				{
 					"id": "trial",
-					"objective": "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。",
+					"objective": "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一拍还她一下。",
 					"done": {
 						"any": [
 							{

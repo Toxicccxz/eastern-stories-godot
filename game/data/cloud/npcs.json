@@ -758,7 +758,7 @@
 				{ "after": 1, "reaction": true, "when": { "all": [{ "quest": "faction.zhenyuan#started" }, { "not": { "quest": "faction.zhenyuan#lapsed" } }] }, "not_mark": "陈剑秋说了走镖", "steps": [{ "emote": "从柜台后面抬起头，上下打量了你一眼。" }, { "say": "来得正好。有一趟红货要走京师总局，镖局里的人手都派出去了。" }, { "say": "你肯跟车走一趟吗？问我「走镖」。" }, { "mark": "陈剑秋说了走镖" }] },
 				{ "after": 1, "reaction": true, "mark": "振远旧账查到底", "not_mark": "陈剑秋关了分局", "steps": [{ "emote": "坐在柜台后面，门板上了一半。" }, { "say": "天星的人来过了，账押去了乔阴。" }, { "say": "分局不接镖了。我在这儿坐着——振远的事，总得有个人在。" }, { "mark": "陈剑秋关了分局" }] },
 				{ "after": 1, "reaction": true, "paged": true, "mark": "温家坟去过了", "not_mark": "陈剑秋谢过", "steps": [{ "emote": "从柜台后面站起来，抱了抱拳。" }, { "say": "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。" }, { "mark": "陈剑秋谢过" }] },
-				{ "after": 1, "reaction": true, "paged": true, "npc_in": "cloud.biaoju", "marks": ["客栈留下了", "温家坟去过了"], "not_mark": "陈剑秋问过这一手", "present_in": { "npc": "native.npc.wen_luxue", "zone": "cloud.biaoju_account" }, "steps": [{ "emote": "抬手来拍你的肩膀。你顺势轻轻一送，他拍了个空。" }, { "say": "咦？这一手，谁教你的？" }, { "line": "你还没开口，后院的算盘先响了一串。温芦雪隔着账房的窗子应道：「我教的。怎么，你有意见？」\n" }, { "emote": "朝后院哈哈一笑。" }, { "say": "我哪敢。" }, { "mark": "陈剑秋问过这一手" }] }
+				{ "after": 1, "reaction": true, "paged": true, "npc_in": "cloud.biaoju", "marks": ["客栈留下了", "温家坟去过了"], "not_mark": "陈剑秋问过这一手", "when": { "not": { "any": [{ "mark": "陈剑秋关了分局" }, { "mark": "振远旧账查到底" }, { "mark": "振远的线断了" }] } }, "present_in": { "npc": "native.npc.wen_luxue", "zone": "cloud.biaoju_account" }, "steps": [{ "emote": "抬手来拍你的肩膀。你顺势轻轻一送，他拍了个空。" }, { "say": "咦？这一手，谁教你的？" }, { "line": "你还没开口，后院的算盘先响了一串。温芦雪隔着账房的窗子应道：「我教的。怎么，你有意见？」\n" }, { "emote": "朝后院哈哈一笑。" }, { "say": "我哪敢。" }, { "mark": "陈剑秋问过这一手" }] }
 			],
 			"apprentice": {
 				"requires": { "cor": 25 },

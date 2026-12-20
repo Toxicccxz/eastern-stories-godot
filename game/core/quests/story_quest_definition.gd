@@ -293,6 +293,9 @@ var summary: String = ""
 var sources: Array[String] = []
 ## The condition the quest appears on; null: it is there from the start.
 var starts: JournalEntryDefinition
+## The school's entry condition identifies its lessons in the change preview.
+## Individual steps can still be taken on an earlier invitation. Only lapses end a quest early.
+var lesson_access: JournalEntryDefinition
 var requires: Array[StringName] = []
 var excludes: Array[StringName] = []
 ## Native (势力线第一批 封山 B; DECISIONS「线断了」): `lapses` {when, text}: a quest begun and not
@@ -358,6 +361,9 @@ static func from_record(reader: ContentRecordReader) -> StoryQuestDefinition:
 	definition.region = reader.required_text("region")
 	definition.summary = reader.required_text("summary")
 	definition.sources = reader.text_list("sources")
+	if reader.has("lesson_access"):
+		definition.lesson_access = JournalEntryDefinition.new()
+		JournalEntryDefinition.read_when(reader, definition.lesson_access, "lesson_access")
 	if reader.has("starts"):
 		definition.starts = JournalEntryDefinition.new()
 		JournalEntryDefinition.read_when(reader, definition.starts, "starts")

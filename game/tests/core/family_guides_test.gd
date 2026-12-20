@@ -37,9 +37,9 @@ func _test_data() -> void:
 		# 师娘彩蛋 C (DECISIONS「师娘彩蛋 C」): 封山剑法's three after the doctor's, the earlier keys kept.
 		_check(lines.size() == (8 if skill_id == &"fonxansword" else 5) and lines[4].npc_id == &"snow.npc.herbalist" and lines[4].asker_marks == ["wounded_by/" + String(skill_id)] and lines[4].key == "hearsay/%s/5" % skill_id, "%s: the doctor's fifth, asking for the wound's mark: %s" % [skill_id, lines.map(func(line: FamilyDefinition.Hearsay) -> String: return String(line.npc_id))])
 		var skill: SkillDefinition = catalog.skill(skill_id)
-		_check(skill.skeleton != null and not skill.skeleton.style_line.is_empty() and not skill.skeleton.style_line.contains("拍"), "%s has its way in one plain sentence, no system word: %s" % [skill_id, skill.skeleton.style_line])
+		_check(skill.skeleton != null and not skill.skeleton.style_line.is_empty() and not skill.skeleton.style_line.contains("一手"), "%s has its way in one plain sentence, no system word: %s" % [skill_id, skill.skeleton.style_line])
 	for line: FamilyDefinition.Hearsay in family.hearsay:
-		_check(not line.say.contains("拍") and not line.say.contains("骨架"), "no system word in the hearsay: " + line.say)
+		_check(not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架"), "no system word in the hearsay: " + line.say)
 	for guide: FamilyDefinition.SchoolGuide in family.guides:
 		for said: String in guide.teach + guide.rounds + [guide.earned, guide.not_earned, guide.player_earned]:
 			_check(not said.contains("骨架") and not said.contains("标签"), "no system word in the guide's lines: " + said)
@@ -65,13 +65,13 @@ func _test_zhenyuan() -> void:
 	var npcs: Array[StringName] = []
 	for line: FamilyDefinition.Hearsay in family.hearsay.slice(0, 4):
 		npcs.append(line.npc_id)
-		_check(line.skill_id == &"spring-blade" and line.topic == "春风快意刀" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架"), "a line on 春风快意刀, to anyone, no system word: " + line.say)
+		_check(line.skill_id == &"spring-blade" and line.topic == "春风快意刀" and line.asker_marks.is_empty() and not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架"), "a line on 春风快意刀, to anyone, no system word: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("春风快意刀"), "%s can be asked 春风快意刀" % line.npc_id)
 	_check(npcs == ([&"cloud.npc.tea_waiter", &"cloud.npc.room_gua", &"cloud.npc.weaponor", &"cloud.npc.butcher"] as Array[StringName]), "绮云镇's 茶博士, 保镖, 兵器贩子, 郑屠夫: %s" % [npcs])
 	var after: Array = family.hearsay.slice(4).map(func(line: FamilyDefinition.Hearsay) -> Array: return [line.npc_id, line.topic, line.asker_marks])
 	_check(after == [[&"cloud.npc.tea_waiter", "温芦雪", ["温家坟去过了"]], [&"cloud.npc.bfighter", "师娘", ["温家坟去过了", "客栈告辞了"]], [&"cloud.npc.bfighter", "师娘", ["温家坟去过了", "客栈留下了"]]], "Z3: the 茶博士 on 温芦雪, the 趟子手 on 师娘 (each night), only after the grave: %s" % [after])
 	for said: String in guide.teach + guide.rounds + [guide.earned, guide.not_earned, guide.player_earned]:
-		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍"), "no system word in the guide's lines: " + said)
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手"), "no system word in the guide's lines: " + said)
 	var skill: SkillDefinition = catalog.skill(&"spring-blade")
 	_check(skill.groups == (["护", "撩", "劈"] as Array[String]), "春风快意刀's groups: 护 / 撩 / 劈: %s" % [skill.groups])
 	for move: CombatActionDefinition in skill.action_set().actions():
@@ -82,12 +82,12 @@ func _test_zhenyuan() -> void:
 ## 南门广场 (two beats, so his 讨 can show), his master 陆得财, whose only condition (poor) has
 ## no number to quote; three lines of hearsay in 乔阴 on 油流麻香手, none in system words, none
 ## naming 七娘 (her line is H2's, after one is grown); the groups the moves fall in. H2 (DECISIONS
-## 「七娘与解缆」) adds 七娘's 讨三手 as the second guide, gated by her own mark (qiniang_test).
+## 「七娘与解缆」) adds 七娘's 讨三拍 as the second guide, gated by her own mark (qiniang_test).
 func _test_huazi() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.huazi")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"spicyclaw")
-	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].npc_id == &"native.npc.qiniang" and family.guides[1].when != null and family.guides[1].has_goal() and family.hearsay.size() == 3 and family.origin.begins_with("native"), "花紫会: 瓢儿张 the town points to, 七娘's 讨三手 behind her mark, three lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].npc_id == &"native.npc.qiniang" and family.guides[1].when != null and family.guides[1].has_goal() and family.hearsay.size() == 3 and family.origin.begins_with("native"), "花紫会: 瓢儿张 the town points to, 七娘's 讨三拍 behind her mark, three lines of hearsay, the origin named")
 	_check(guide != null and guide.npc_id == &"native.npc.piao_zhang" and guide.master_id == &"common.npc.beggar.master" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and catalog.guide_of_npc(&"native.npc.piao_zhang") == guide, "油流麻香手's guide is 瓢儿张, 陆得财 his master, four lines, three rounds")
 	_check(guide.takes_blows and not catalog.guide_for(&"liuh-ken").takes_blows and not catalog.guide_for(&"spring-blade").takes_blows, "瓢儿张 takes the blows in his lesson (讨 needs the player's blow to land); the other guides keep their guard")
 	var piao: NpcDefinition = catalog.npc(&"native.npc.piao_zhang")
@@ -97,11 +97,11 @@ func _test_huazi() -> void:
 	var npcs: Array[StringName] = []
 	for line: FamilyDefinition.Hearsay in family.hearsay:
 		npcs.append(line.npc_id)
-		_check(line.skill_id == &"spicyclaw" and line.topic == "油流麻香手" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("七娘"), "a line on 油流麻香手, to anyone, no system word, no 七娘: " + line.say)
+		_check(line.skill_id == &"spicyclaw" and line.topic == "油流麻香手" and line.asker_marks.is_empty() and not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架") and not line.say.contains("七娘"), "a line on 油流麻香手, to anyone, no system word, no 七娘: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("油流麻香手"), "%s can be asked 油流麻香手" % line.npc_id)
 	_check(npcs == ([&"choyin.npc.dumpling_seller", &"choyin.npc.cake_vendor", &"choyin.npc.cityguard"] as Array[StringName]), "乔阴's 卖包子的, 卖饼大叔, 守城官兵: %s" % [npcs])
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
-		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("七娘"), "no system word, no 七娘 in the guide's lines: " + said)
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手") and not said.contains("七娘"), "no system word, no 七娘 in the guide's lines: " + said)
 	var skill: SkillDefinition = catalog.skill(&"spicyclaw")
 	_check(skill.groups == (["黏", "晃", "掼"] as Array[String]), "油流麻香手's groups: 黏 / 晃 / 掼: %s" % [skill.groups])
 	var grouped: Dictionary[String, Array] = {}
@@ -109,7 +109,7 @@ func _test_huazi() -> void:
 		_check(skill.groups.has(move.group), "%s falls in a group: %s" % [move.action_id, move.group])
 		grouped.get_or_add(move.group, []).append(move.tag)
 	_check(grouped.get("黏", []) == [CombatMoveTags.QUICK, CombatMoveTags.GUARD, CombatMoveTags.QUICK] and grouped.get("晃", []) == [CombatMoveTags.FEINT, CombatMoveTags.FEINT] and grouped.get("掼", []) == [CombatMoveTags.HEAVY, CombatMoveTags.HEAVY], "黏: 毒龙扑舟 / 青蛇十段锦 / 随棍上身; 晃 the two feints; 掼 the two heavies: %s" % [grouped])
-	_check(skill.skeleton != null and skill.skeleton.style_word == "讨打" and skill.skeleton.style_line.begins_with("先挨一下") and not skill.skeleton.style_line.contains("拍"), "麻香手's way in one plain sentence: " + skill.skeleton.style_line)
+	_check(skill.skeleton != null and skill.skeleton.style_word == "讨打" and skill.skeleton.style_line.begins_with("先挨一下") and not skill.skeleton.style_line.contains("一手"), "麻香手's way in one plain sentence: " + skill.skeleton.style_line)
 
 
 ## 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): 铁盾会's guide is 老塞维 in the yard (two
@@ -136,11 +136,11 @@ func _test_shield_guild() -> void:
 	var npcs: Array[StringName] = []
 	for line: FamilyDefinition.Hearsay in family.hearsay:
 		npcs.append(line.npc_id)
-		_check(line.skill_id == &"shield-sword" and line.topic == "铁盾剑法" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("盾娘"), "a line on 铁盾剑法, to anyone, no system word, no 盾娘: " + line.say)
+		_check(line.skill_id == &"shield-sword" and line.topic == "铁盾剑法" and line.asker_marks.is_empty() and not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架") and not line.say.contains("盾娘"), "a line on 铁盾剑法, to anyone, no system word, no 盾娘: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("铁盾剑法"), "%s can be asked 铁盾剑法" % line.npc_id)
 	_check(npcs == ([&"native.npc.storyteller", &"native.npc.copper_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 铜器商 (both out at night): %s" % [npcs])
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
-		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
 	var swordsman: NpcDefinition = catalog.npc(&"native.npc.shield_swordsman")
 	_check(swordsman.skill_map().get(&"sword", &"") == &"shield-sword" and swordsman.skill_map().get(&"parry", &"") == &"shield-sword", "the 大秦剑手 fight with 铁盾剑法 (its 挡 shows in their fights)")
 
@@ -171,13 +171,13 @@ func _test_ghost_hat() -> void:
 	var npcs: Array[StringName] = []
 	for line: FamilyDefinition.Hearsay in family.hearsay:
 		npcs.append(line.npc_id)
-		_check(line.skill_id == &"ghost-hat-sword" and line.topic == "鬼笠刀法" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("静") and not line.say.contains("奥方"), "a line on 鬼笠刀法, to anyone, no system word, no 静: " + line.say)
+		_check(line.skill_id == &"ghost-hat-sword" and line.topic == "鬼笠刀法" and line.asker_marks.is_empty() and not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架") and not line.say.contains("静") and not line.say.contains("奥方"), "a line on 鬼笠刀法, to anyone, no system word, no 静: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("鬼笠刀法"), "%s can be asked 鬼笠刀法" % line.npc_id)
 		var mode: Variant = life["people"].get(String(line.npc_id), "")
 		_check(not (mode is Dictionary and (mode as Dictionary).get("night", "") == "home"), "%s stays out at night (no hearsay on one who goes home)" % line.npc_id)
 	_check(npcs == ([&"native.npc.storyteller", &"native.npc.spice_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 香料商: %s" % [npcs])
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
-		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("静") and not said.contains("师娘"), "no system word, no 静 in the guide's lines: " + said)
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手") and not said.contains("静") and not said.contains("师娘"), "no system word, no 静 in the guide's lines: " + said)
 	var ronin: NpcDefinition = catalog.npc(&"native.npc.ronin")
 	_check(ronin.skill_map().get(&"sword", &"") == &"ghost-hat-sword" and ronin.skill_map().get(&"parry", &"") == &"ghost-hat-sword" and ronin.beats == 1, "the 板地's 浪人 fight with 鬼笠刀法, one hand (it stands a round, then 一刀)")
 	# 冯禄's four at the 争地 (第七章) as they were: mapped, they won the must-win fight.
@@ -255,7 +255,7 @@ func _test_insights() -> void:
 	for candidate: CodexContent.Entry in CodexContent.entries(CodexContent.Section.ARTS, state, catalog):
 		if candidate.key == "moves/fonxansword":
 			hers_entry = candidate
-	_check(hers_entry != null and hers_entry.text().contains("柳绘心的第 1 手总是绝招招") == false and hers_entry.text().contains("柳绘心的第 1 手总是绝招"), "封山剑法's entry from her habit alone: %s" % ("-" if hers_entry == null else hers_entry.text()))
+	_check(hers_entry != null and hers_entry.text().contains("柳绘心的第 1 拍总是绝招招") == false and hers_entry.text().contains("柳绘心的第 1 拍总是绝招"), "封山剑法's entry from her habit alone: %s" % ("-" if hers_entry == null else hers_entry.text()))
 
 
 func _test_records() -> void:

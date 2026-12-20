@@ -64,7 +64,7 @@ func _test_data() -> void:
 	var quest: StoryQuestDefinition = catalog.story_quest(QUEST)
 	_check(quest != null and quest.line == StoryQuestDefinition.LINE_REGION, "温家坟: a 地区 line")
 	var ids: Array = [] if quest == null else quest.steps.map(func(step: StoryQuestDefinition.Step) -> StringName: return step.step_id)
-	_check(ids == [&"inn", &"grave"] and quest.step(&"inn").is_branch() and quest.step(&"inn").options.size() == 2, "the inn (a choice of two), then the grave: %s" % [ids])
+	_check(ids == [&"ask", &"inn", &"grave"] and quest.step(&"inn").is_branch() and quest.step(&"inn").options.size() == 2, "the inn (a choice of two), then the grave: %s" % [ids])
 	var counter: ServiceDefinition = catalog.service(COUNTER)
 	_check(counter != null and counter.map_id == &"snow.inn" and counter.act.acts.size() == 3, "the counter at 饮风客栈: the night, waiting for it, without her")
 	_check(counter.act.acts[0].phase == ([&"night", &"midnight"] as Array[StringName]) and not counter.act.acts[1].ask.is_empty(), "by night at once, by day asking to wait")
@@ -84,9 +84,16 @@ func _test_data() -> void:
 		facts.marks[STAYED] = 1
 		facts.marks[VISITED] = 1
 		facts.marks[THANKED] = 1
+		var state := CharacterState.new()
+		state.marks = facts.marks
+		facts.holds = func(entry: JournalEntryDefinition) -> bool: return JournalLog.holds(entry, state, {}, {})
 		_check(not call.act.applies_to(&"", &"", facts), "no answer from an empty 账房")
 		facts.standing_in = func(npc: StringName, zone: StringName) -> bool: return npc == WEN and zone == ACCOUNT
 		_check(call.act.applies_to(&"", &"", facts), "she can still answer if he already gave thanks")
+		for closed: String in ["陈剑秋关了分局", "振远旧账查到底", "振远的线断了"]:
+			facts.marks[closed] = 1
+			_check(not call.act.applies_to(&"", &"", facts), closed + ": no lighthearted exchange")
+			facts.marks.erase(closed)
 		facts.marks[ASKED_HAND] = 1
 		_check(not call.act.applies_to(&"", &"", facts), "he asks only once")
 		facts.marks.erase(ASKED_HAND)
@@ -111,6 +118,9 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	_taught(session)
 	var yard: WorldMapController = await _at_wen(tree, session)
 	var wen: NpcRuntimeState = _first(session, ACCOUNT, WEN)
+	session.record_journal()
+	var next: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, catalog.story_quest(QUEST))
+	_check(next != null and next.step_id == &"ask" and not state.marks.has(AGREED), "knowing the move gives a lead without accepting the errand")
 	_check(wen != null, "she sits in the 账房")
 	if wen == null:
 		return

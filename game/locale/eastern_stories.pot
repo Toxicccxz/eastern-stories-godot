@@ -8035,7 +8035,7 @@ msgstr ""
 
 #. hover of 使出「点」字诀: {force} the internal power one thrust takes.
 #: core/specials/powerfocus_perform.gd
-msgid "用 {force} 点内力把劲力聚在剑尖，这一剑伤得更重；内力不够，剑会险些脱手，白白耽误几手"
+msgid "用 {force} 点内力把劲力聚在剑尖，这一剑伤得更重；内力不够，剑会险些脱手，白白耽误几拍"
 msgstr ""
 
 #: core/specials/rainpress_perform.gd
@@ -10822,12 +10822,12 @@ msgstr ""
 
 #. a beat habit read of an NPC: {npc} who, {beat} which beat of a round (1 the first), {tag} 快 / 重 / 虚 / 守 / 绝招.
 #: presentation/codex/codex_content.gd
-msgid "{npc}的第 {beat} 手总是{tag}（看过 {n} 回）。"
+msgid "{npc}的第 {beat} 拍总是{tag}（看过 {n} 回）。"
 msgstr ""
 
 #. the same, most of the time.
 #: presentation/codex/codex_content.gd
-msgid "{npc}的第 {beat} 手多半是{tag}（{m} 回里有 {n} 回）。"
+msgid "{npc}的第 {beat} 拍多半是{tag}（{m} 回里有 {n} 回）。"
 msgstr ""
 
 #: presentation/codex/codex_content.gd
@@ -12970,6 +12970,12 @@ msgstr ""
 #: ui/teacher/teacher_panel.gd
 msgid ""
 "· 「{title}」这条线就此中止，以后再也接不上。\n"
+msgstr ""
+
+#. {title} is a school lesson. Progress is retained on changing schools.
+#: ui/teacher/teacher_panel.gd
+msgid ""
+"· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr ""
 
 #. native (势力线复查): before joining another family, a line already walked to its end: {title} its name.
@@ -16884,7 +16890,7 @@ msgstr ""
 
 #. spring-blade skeleton.style_line
 #: data/common/skills.json
-msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
+msgid "刀不停：这一拍换一招，就多一拍；一招使两遍，刀就断了。"
 msgstr ""
 
 #. spring-blade actions.action
@@ -18214,7 +18220,7 @@ msgstr ""
 
 #. spicyclaw skeleton.style_line
 #: data/common/skills.json
-msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
+msgid "先挨一下：对方打中你，你就顺着那一下讨回一拍；不挨打，就没有这一拍。"
 msgstr ""
 
 #. spicyclaw actions.action
@@ -18606,7 +18612,7 @@ msgstr ""
 
 #. shield-sword skeleton.style_line
 #: data/common/skills.json
-msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。"
+msgid "盾举在前：你出守招的时候对方打过来，就多一拍；盾没举，就没有这一拍。"
 msgstr ""
 
 #. shield-sword actions.action
@@ -18697,7 +18703,7 @@ msgstr ""
 
 #. ghost-hat-sword skeleton.style_line
 #: data/common/skills.json
-msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
+msgid "刀不急着出：这一回合按着一拍不出，下一回合就多一拍，一刀和别的招能放在同一回合里。"
 msgstr ""
 
 #. ghost-hat-sword actions.action
@@ -19519,7 +19525,7 @@ msgstr ""
 
 #. family.fonxan guides liuh-ken lesson.rounds
 #: data/common/families.json
-msgid "记住：一回合不是一招，是几手的事。你出一手，我出一手；谁手上还有余力，谁就多出一手。"
+msgid "记住：一回合不是一招，是几拍的事。你出一拍，我出一拍；谁手上还有余力，谁就多出一拍。"
 msgstr ""
 
 #. family.fonxan guides liuh-ken lesson.rounds
@@ -19539,12 +19545,12 @@ msgstr ""
 
 #. family.fonxan guides fonxansword teach
 #: data/common/families.json
-msgid "多出来的那一剑最要紧：可以追着刺，也可以用「封」字诀把他封住，一封住，他好几手都出不来。"
+msgid "多出来的那一剑最要紧：可以追着刺，也可以用「封」字诀把他封住，一封住，他好几拍都出不来。"
 msgstr ""
 
 #. family.fonxan guides fonxansword teach
 #: data/common/families.json
-msgid "可是贪不得。多出来的那一剑要是只顾着攻，对方的下一手就没人守了。爹爹说，封山的剑是等出来的。"
+msgid "可是贪不得。多出来的那一剑要是只顾着攻，对方的下一拍就没人守了。爹爹说，封山的剑是等出来的。"
 msgstr ""
 
 #. family.fonxan guides fonxansword teach
@@ -19584,7 +19590,7 @@ msgstr ""
 
 #. family.fonxan guides fonxansword lesson.rounds
 #: data/common/families.json
-msgid "一回合里你出几手，我也出几手——你出完了，我才接着出。不急。"
+msgid "一回合里你出几拍，我也出几拍——你出完了，我才接着出。不急。"
 msgstr ""
 
 #. family.fonxan guides fonxansword lesson.rounds
@@ -19614,7 +19620,7 @@ msgstr ""
 
 #. family.fonxan hearsay snow.npc.trainee say
 #: data/common/families.json
-msgid "绘心师妹的剑最吓人的是那记「封」字诀，被封住了好几手都出不来。不过她说剑要等——等什么，我也说不上来。"
+msgid "绘心师妹的剑最吓人的是那记「封」字诀，被封住了好几拍都出不来。不过她说剑要等——等什么，我也说不上来。"
 msgstr ""
 
 #. family.fonxan hearsay snow.npc.herbalist topic
@@ -19774,7 +19780,7 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.not_earned
 #: data/common/families.json
-msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
+msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两拍。你看，断了就是这个样子。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.player_earned
@@ -19794,7 +19800,7 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.rounds
 #: data/common/families.json
-msgid "一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。"
+msgid "一回合不是一刀，是几拍的事。你出一拍，我出一拍；谁的刀不停，谁就多一拍。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.rounds
@@ -19804,7 +19810,7 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.rounds
 #: data/common/families.json
-msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgid "最后一回合。你也试试，一拍换一招，别使两遍。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade teach
@@ -19814,7 +19820,7 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade teach
 #: data/common/families.json
-msgid "对面出虚的，克它的只有守。你上一手刚出了守，连来的那一手就得换——换成什么，都砍不准。"
+msgid "对面出虚的，克它的只有守。你上一拍刚出了守，连来的那一拍就得换——换成什么，都砍不准。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade teach
@@ -19834,17 +19840,17 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.earned
 #: data/common/families.json
-msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
+msgid "我连上了，你没连上。你眼睛一直追着我的刀，可曾看见，我的手早换了方向？七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.not_earned
 #: data/common/families.json
-msgid "咱俩都没连上。下一刀换个招，打空了也能连。七招是写给人看的。"
+msgid "咱俩都没连上。刀停了，倒好看清。你瞧，刀尖还向东，我这只手呢？七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.player_earned
 #: data/common/families.json
-msgid "你连上了。多出来的那一刀，你可看清我手上怎么动了？七招是写给人看的。"
+msgid "你连上了。可我手一偏，你多出来的那一刀，正好送到我刀背上。七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.refuse_hurt
@@ -19864,7 +19870,7 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.rounds
 #: data/common/families.json
-msgid "你这一手出了守，下一手连来的，就只能换别的了——看它落在哪儿。"
+msgid "你这一拍出了守，下一拍连来的，就只能换别的了——看它落在哪儿。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.rounds
@@ -19879,7 +19885,7 @@ msgstr ""
 
 #. family.zhenyuan hearsay cloud.npc.room_gua say
 #: data/common/families.json
-msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一拍就没了。想拜陈镖头？他只看{requires}。"
 msgstr ""
 
 #. family.zhenyuan hearsay cloud.npc.weaponor say
@@ -20174,7 +20180,7 @@ msgstr ""
 
 #. family.huazi training.by_skill.lines
 #: data/common/families.json
-msgid "疼不疼？疼就对了。挨这一下换回来一手，你自己算算值不值。"
+msgid "疼不疼？疼就对了。挨这一下换回来一拍，你自己算算值不值。"
 msgstr ""
 
 #. family.huazi training.by_skill.lines
@@ -20194,17 +20200,17 @@ msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
+msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一拍。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
+msgid "所以这一拍是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
+msgid "可讨来的那一拍，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一拍，不划算。碰上只守不打、只晃不实的人，一拍也讨不着。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
@@ -20219,12 +20225,12 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.earned
 #: data/common/families.json
-msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
+msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一拍——这就叫「讨」。麻香手多出的这一拍，是挨打挨出来的。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.not_earned
 #: data/common/families.json
-msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
+msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两拍。麻香手碰上不出手的人，就是这个样子。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.player_earned
@@ -20244,7 +20250,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
 #: data/common/families.json
-msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
+msgid "一回合不是一招，是几拍的事。你出一拍，我出一拍；谁挨了打还站得住，谁就多一拍。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
@@ -20264,12 +20270,12 @@ msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "我给你六回合。讨满三手，我就点头。可你这身血要是只剩一半，讨满了也不算。"
+msgid "我给你六回合。讨满三拍，我就点头。可你这身血要是只剩一半，讨满了也不算。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
+msgid "重的来了，硬挨就是拿一大口血换一拍，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
@@ -20280,7 +20286,7 @@ msgstr ""
 #. family.huazi guides spicyclaw teach_topic
 #. family.huazi guides spicyclaw lesson.row
 #: data/common/families.json
-msgid "讨三手"
+msgid "讨三拍"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.accept
@@ -20295,12 +20301,12 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.not_earned
 #: data/common/families.json
-msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
+msgid "停手。三拍还没讨满，今夜就到这儿。回去歇着，明晚再来。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.player_earned
 #: data/common/families.json
-msgid "三手，讨满了，血也还剩着。……行。到船头去，看我解缆。"
+msgid "三拍，讨满了，血也还剩着。……行。到船头去，看我解缆。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.refuse_hurt
@@ -20320,7 +20326,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.row_hint
 #: data/common/families.json
-msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
+msgid "在{npc}手上六回合内讨满三拍，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.goal.refuse_again
@@ -20330,7 +20336,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
 #: data/common/families.json
-msgid "第一手。我来了。"
+msgid "第一拍。我来了。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
@@ -20367,7 +20373,7 @@ msgstr ""
 
 #. family.huazi hearsay choyin.npc.cake_vendor say
 #: data/common/families.json
-msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
+msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一拍。可挨得多了，也是要躺下的。"
 msgstr ""
 
 #. family.huazi hearsay choyin.npc.cityguard say
@@ -20412,17 +20418,17 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword teach
 #: data/common/families.json
-msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
+msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一拍。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword teach
 #: data/common/families.json
-msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
+msgid "所以这一拍是举出来的。盾没举，对面打你，一拍也没有；盾举着，对面不打你，也没有。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword teach
 #: data/common/families.json
-msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
+msgid "可盾举着的那一拍，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一拍，要用在盾底下那一剑上。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword teach
@@ -20437,17 +20443,17 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.earned
 #: data/common/families.json
-msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
+msgid "看见没有？我盾举着，你打过来，我就多出一拍——这就叫「挡」。铁盾会多出的这一拍，是盾举出来的。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.not_earned
 #: data/common/families.json
-msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
+msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两拍。铁盾剑法碰上不出手的人，就是这个样子。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.player_earned
 #: data/common/families.json
-msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
+msgid "你盾举着，我打过去，你就多了一拍——举得对。记着：盾要举在那一下前头。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.refuse_hurt
@@ -20463,7 +20469,7 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.rounds
 #: data/common/families.json
-msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁的盾挡住了来的那一下，谁就多一手。"
+msgid "一回合不是一招，是几拍的事。你出一拍，我出一拍；谁的盾挡住了来的那一下，谁就多一拍。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.rounds
@@ -20483,12 +20489,12 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword teach
 #: data/common/families.json
-msgid "挨归挨——盾举着，我砸过来那一下，你就多一手。这一手，别再拿去举盾。"
+msgid "挨归挨——盾举着，我砸过来那一下，你就多一拍。这一拍，别再拿去举盾。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword teach
 #: data/common/families.json
-msgid "三回合。拿挡出来的那一手，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。"
+msgid "三回合。拿挡出来的那一拍，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword teach
@@ -20503,17 +20509,17 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.earned
 #: data/common/families.json
-msgid "血掉了一半，那一手还没用到我身上。盾放下，明天再来。"
+msgid "血掉了一半，那一拍还没用到我身上。盾放下，明天再来。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.not_earned
 #: data/common/families.json
-msgid "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。"
+msgid "三回合了。挡是挡下来了，那一拍没伤着我。盾放下，明天再来。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.player_earned
 #: data/common/families.json
-msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
+msgid "……伤到了。挡出来的那一拍，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.refuse_hurt
@@ -20533,7 +20539,7 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.row_hint
 #: data/common/families.json
-msgid "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。没做到，明天再来，不罚。"
+msgid "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一拍伤她一下，血别掉过一半。没做到，明天再来，不罚。"
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.goal.refuse_again
@@ -20548,12 +20554,12 @@ msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.rounds
 #: data/common/families.json
-msgid "挡下来了？那一手，往我身上用。"
+msgid "挡下来了？那一拍，往我身上用。"
 msgstr ""
 
 #. family.shield_guild hearsay native.npc.storyteller say
 #: data/common/families.json
-msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
+msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一拍。"
 msgstr ""
 
 #. family.shield_guild hearsay native.npc.copper_merchant say
@@ -20605,17 +20611,17 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
 #: data/common/families.json
-msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
+msgid "鬼笠刀法，先按刀。这一拍你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一拍。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
 #: data/common/families.json
-msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
+msgid "所以这一拍是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
 #: data/common/families.json
-msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
+msgid "按刀那一拍是白给对面的——你少打一拍，他一拍不少。等一回合，换一刀：多出来那一拍，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
@@ -20630,17 +20636,17 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.earned
 #: data/common/families.json
-msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
+msgid "看见没有？上一回合我按着不出，这一回合就多出一拍——这就叫「蓄」。鬼笠馆多出的这一拍，是等出来的。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.not_earned
 #: data/common/families.json
-msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
+msgid "三回合，我一拍也没蓄出来。刀按不住的人，就只剩眼前那两拍。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.player_earned
 #: data/common/families.json
-msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
+msgid "你上一回合按着刀，这一回合就多了一拍——等得对。记着：刀不急着出。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.refuse_family
@@ -20650,17 +20656,17 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
+msgid "一回合不是一招，是几拍的事。你看我这一回合——手按着刀，先不出。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgid "看好：上一回合我按了刀，这一回合就多一拍。一刀，加一记快的。你也试试——这一回合先按刀。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一拍；没按，就还是两拍。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
@@ -20675,7 +20681,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
 #: data/common/families.json
-msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
+msgid "我出过手，你按着的那一拍也就到了。拿它还我一下。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword teach
@@ -20695,7 +20701,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.not_earned
 #: data/common/families.json
-msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
+msgid "三回合，你按着的那一拍一直没还过来。今天到这儿，明天再来。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.player_earned
@@ -20720,7 +20726,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.row_hint
 #: data/common/families.json
-msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一拍到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.goal.refuse_again
@@ -20740,7 +20746,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "按着的那一手，到了，就还我。"
+msgid "按着的那一拍，到了，就还我。"
 msgstr ""
 
 #. family.ghost_hat_ronin hearsay native.npc.storyteller say
@@ -20750,7 +20756,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin hearsay native.npc.spice_merchant say
 #: data/common/families.json
-msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
+msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合就多出一拍。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 msgstr ""
 
 #. family.ritola_temple training.ask
@@ -23358,10 +23364,16 @@ msgstr ""
 msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
 msgstr ""
 
-#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
-#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#. native.npc.rong_suzhen inquiry.莫回头.rules.lines.say
 #: data/common/npcs.json data/native/npcs.json
-msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
+msgid "还没看清，怎么教你收眼？先去把道术练熟。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.line
+#. native.npc.rong_suzhen inquiry.莫回头.rules.lines.line
+#: data/common/npcs.json data/native/npcs.json
+msgid "【收眼】茅山弟子，年满十八，茅山道术三十级。"
 msgstr ""
 
 #. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
@@ -25329,9 +25341,16 @@ msgstr ""
 msgid "你师伯从小到大，没在佛前说过一句妄语。往后问话，我也得挑地方了。"
 msgstr ""
 
-#. common.npc.bonze.master inquiry.守灯.rules.say
+#. common.npc.bonze.master inquiry.守灯.rules.lines.say
 #: data/common/npcs.json
-msgid "师姐的香还替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgid "师姐的香还替你留着。先回去练杖罢。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.line
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.line
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.line
+#: data/common/npcs.json data/native/npcs.json
+msgid "【守灯】山烟寺弟子，年满十八，流云杖法四十级。"
 msgstr ""
 
 #. common.npc.bonze.master inquiry.守灯.rules.say
@@ -27243,6 +27262,76 @@ msgstr ""
 msgid "邢千慧"
 msgstr ""
 
+#. school.word title
+#: data/common/journal.json
+msgid "师门口信"
+msgstr ""
+
+#. school.word region
+#: data/common/journal.json
+msgid "江湖"
+msgstr ""
+
+#. school.word/rain text
+#: data/common/journal.json
+msgid "雪亭镇往东，黄土小径北边有扇柴门。带上你的剑，去叩一叩。"
+msgstr ""
+
+#. school.word/spring text
+#: data/common/journal.json
+msgid "绮云镇镖局后院的木桩空着。去走一趟刀，账房的窗子正对着那里。"
+msgstr ""
+
+#. school.word/ink text
+#: data/common/journal.json
+msgid "乔阴城外桃林深处有座草堂。想知道玄羽乱舞怎么收，去问问写字的人。"
+msgstr ""
+
+#. school.word/knot text
+#: data/common/journal.json
+msgid "乔阴南门广场的井边，七娘在打络子。去问她一个「结」字。"
+msgstr ""
+
+#. school.word/shield text
+#: data/common/journal.json
+msgid "番坊铁盾会的盾坊里，莉维娅在画鹰。去问她「盾」。"
+msgstr ""
+
+#. school.word/stone text
+#: data/common/journal.json
+msgid "番坊鬼笠馆的研刀房里还有水声。带刀去给静看看。"
+msgstr ""
+
+#. school.word/incense text
+#: data/common/journal.json
+msgid "玄照师太回山守灯了。去山烟寺后殿，问她「流云杖法」。"
+msgstr ""
+
+#. school.word/bell text
+#: data/common/journal.json
+msgid "灵心观大殿里，林忌把一张符折了又展开。去问他「阴阳眼」。"
+msgstr ""
+
+#. school.word/whip text
+#: data/common/journal.json
+msgid "晚月庄东厢的梅花几上多了一只茶盏。去问瑷伦「第四鞭」。"
+msgstr ""
+
+#. school.word/echo text
+#: data/common/journal.json
+msgid "水烟阁正厅里，裴令仪收起了验功簿。趁她还在，问问「孤亭剑泣」。"
+msgstr ""
+
+#. school.word/image text
+#: data/common/journal.json
+msgid "青石村东石室的两个蒲团又并在了一处。去问谢照微「阵眼」。"
+msgstr ""
+
+#. school.word/name text
+#: data/common/journal.json
+msgid "日陀罗寺的钟声停了，龙若法王还在听。去问他「寂识」。"
+msgstr ""
+
 #. snow.newcomer title
 #: data/common/journal.json
 msgid "雪亭镇的头几天"
@@ -29142,12 +29231,12 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "战斗时世界停住，回合等你出招。一回合你有两手，对手看身手有一到两手；你点一招就结算一手，接着轮到对手。"
+msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍；你点一招就结算一拍，接着轮到对手。"
 msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两手，打实了伤得重，还能打掉对手一手；落空了就露出空门。"
+msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
 msgstr ""
 
 #. guide.combat paragraphs
@@ -29167,7 +29256,7 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "有些门派的功夫能多挣一手：封山剑法等对手打空，柳家拳贴身打实。"
+msgid "有些门派的功夫能多挣一拍：封山剑法等对手打空，柳家拳贴身打实。"
 msgstr ""
 
 #. guide.combat paragraphs
@@ -29615,17 +29704,17 @@ msgstr ""
 
 #. fight_hands hint
 #: data/common/tips.json
-msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_foe hint
 #: data/common/tips.json
-msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_move hint
 #: data/common/tips.json
-msgid "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+msgid "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
 msgstr ""
 
 #. fight_ring hint
@@ -29640,7 +29729,7 @@ msgstr ""
 
 #. fight_exert hint
 #: data/common/tips.json
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_spare hint
@@ -29655,7 +29744,7 @@ msgstr ""
 
 #. fight_stance hint
 #: data/common/tips.json
-msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 msgstr ""
 
 #. apprentice hint
@@ -31608,6 +31697,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "水烟阁又有弟子来验啸。裴令仪把朱印往旁边一推：「这一课，已有验功的人了。」"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "裴令仪交还了验功簿。接簿的弟子查了半日，少了一页。那页倒印还在她袖里。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "五长老的椅子空着，说是等一个回不来的人。正月十七还没到，阁里没人提虹台。"
 msgstr ""
 
@@ -31708,6 +31807,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "瑷伦教人试鞭，先斟满一盏茶。弟子只怕洒了，她却指着毯上一大片旧茶渍，笑个不住。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "东厢的铜镜前，瑷伦自己梳好了头。蓝绢绕到左边，她便停了手。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "野羊寨的旗子又插回了山顶。霍铮说，逆灵宫的黑砖，拆下来正好砌寨墙。"
 msgstr ""
 
@@ -31719,6 +31828,16 @@ msgstr ""
 #. ending cards.lines.text
 #: data/story/epilogue.json
 msgid "有人说在北边的雪里见过商玦：一身黑衣结着霜，说话还像念经。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "林忌数过灵心观的铜铃，少了一只。容素真说：「师兄，你只教了两夜，怎么连第三夜的铃也算进去？」"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "林忌教小道士夜里走回廊。走到井边，容素真替最小的一个理好衣领，放他过去了。"
 msgstr ""
 
 #. ending cards.lines.text
@@ -31783,6 +31902,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "谢照微从蒲团上起身，壁上那道影子迟了一息才动。她等它一同出了石室。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "石室里的两个蒲团，谢照微叫人只翻晒一个。另一个底下，压着一枚阵钱。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "青石村北边那个山洞，门上换了一条新铁链。阿牛背着小翠从门口走过，再也不往里钻了。"
 msgstr ""
 
@@ -31825,6 +31954,16 @@ msgstr ""
 #. ending cards.lines.text
 #: data/story/epilogue.json
 msgid "唤首那一夜，玄冥子没有下湖——他等的是商玦回不来。北麓的黑砖道观里，添灯的人换成了他。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "七娘教小叫花子打络子。打得歪歪扭扭的，她也收下：「我最早的一个，比这还歪。有人要。」"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "七娘照旧每年往湖心去一趟。船上带两截红绳，一截系船，一截量过手腕，收进袖里。"
 msgstr ""
 
 #. ending cards.lines.text
@@ -31959,6 +32098,41 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "如今撞晨钟的小僧都知道，最后一声散尽，寂莲才肯从榕树下起身。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "番坊的晨钟又迟了一回。龙若走到树下，见寂莲正侧耳听着。他也站了一会儿，没催。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "榕树下，有个卖梨的孩子沿街叫卖。寂莲应了一声。龙若转过身去，替她买下了一篮。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "鬼笠馆的研刀房外，静添了一张矮凳。早川走过几回，始终没坐。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "静磨完最后一把刀，推开船屋的窗。海上没灯。她等月亮。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "海崖上的石屋换了扇新门。莉维娅特意嘱咐，门外那方生过火的石头，别搬。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "莉维娅画的第十只鹰，翅膀一直收着。卢卡问它几时飞，她说：「等风停。」"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "铁盾会的院子里又练起了盾。卢卡说，等他攒够了钱，要回海那边去看一看。"
 msgstr ""
 
@@ -32065,6 +32239,16 @@ msgstr ""
 #. ending cards.lines.text
 #: data/story/epilogue.json
 msgid "冰下封坛的冰柱里，站着一个年轻人。没有人知道他的名字。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "冰里那只接过第四鞭的手，五指松松的，像还托着一盏茶。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "隔着三尺冰，仍看得清瑷伦发间那一小截蓝绢。结在左边。"
 msgstr ""
 
 #. ending cards.lines.text
@@ -33690,7 +33874,7 @@ msgstr ""
 
 #. region.lake_boat/trial objective
 #: data/story/region_lake_boat.json
-msgid "夜里到翠柳湖南岸的乌篷船上找七娘。六回合内讨满三手，血不能掉到一半。"
+msgid "夜里到翠柳湖南岸的乌篷船上找七娘。六回合内讨满三拍，血不能掉到一半。"
 msgstr ""
 
 #. region.lake_boat/trial text
@@ -33705,7 +33889,7 @@ msgstr ""
 
 #. region.lake_boat/learn text
 #: data/story/region_lake_boat.json
-msgid "三手讨满了。她要你到船头去，看她怎么解那根缆。"
+msgid "三拍讨满了。她要你到船头去，看她怎么解那根缆。"
 msgstr ""
 
 #. region.lake_boat/learn reward.deed
@@ -33735,12 +33919,12 @@ msgstr ""
 
 #. region.shield_workshop/trial objective
 #: data/story/region_shield_workshop.json
-msgid "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。"
+msgid "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一拍伤她一下，血别掉过一半。"
 msgstr ""
 
 #. region.shield_workshop/trial text
 #: data/story/region_shield_workshop.json
-msgid "她说你的盾都是正面挨的：「挡下来的那一手，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一手。"
+msgid "她说你的盾都是正面挨的：「挡下来的那一拍，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一拍。"
 msgstr ""
 
 #. region.shield_workshop/learn objective
@@ -33750,7 +33934,7 @@ msgstr ""
 
 #. region.shield_workshop/learn text
 #: data/story/region_shield_workshop.json
-msgid "挡出来的那一手伤到了她。她要你到案子前头去，看她漆一只鹰。"
+msgid "挡出来的那一拍伤到了她。她要你到案子前头去，看她漆一只鹰。"
 msgstr ""
 
 #. region.shield_workshop/learn reward.deed
@@ -33780,7 +33964,7 @@ msgstr ""
 
 #. region.whetstone_room/trial objective
 #: data/story/region_whetstone_room.json
-msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
+msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一拍还她一下。"
 msgstr ""
 
 #. region.whetstone_room/trial text
@@ -34406,7 +34590,17 @@ msgstr ""
 
 #. region.biaoju_escort summary
 #: data/story/region_biaoju_escort.json
-msgid "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。"
+msgid "教完第八招，温芦雪提起了娘家的坟。"
+msgstr ""
+
+#. region.biaoju_escort/ask objective
+#: data/story/region_biaoju_escort.json
+msgid "到绮云镇镖局账房，问温芦雪「温家坟」，听完再决定是否同行。"
+msgstr ""
+
+#. region.biaoju_escort/ask text
+#: data/story/region_biaoju_escort.json
+msgid "你答应陪温芦雪回一趟娘家的坟，瞒着陈剑秋。"
 msgstr ""
 
 #. region.biaoju_escort/inn objective
@@ -38991,6 +39185,18 @@ msgstr ""
 #. snow.eroad2.rain_gate act.acts.steps.line
 #: data/snow/world.json
 msgid ""
+"斧声一顿。老人隔着门道：「是本门的剑。等我隔着门也听不出你起手，便来罢。」\n"
+msgstr ""
+
+#. snow.eroad2.rain_gate act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"【叩门】年满十八，封山剑法四十级。\n"
+msgstr ""
+
+#. snow.eroad2.rain_gate act.acts.steps.line
+#: data/snow/world.json
+msgid ""
 "你叩了叩柴门。院里有劈柴的声音，没有人应。\n"
 msgstr ""
 
@@ -39040,7 +39246,7 @@ msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.say
 #: data/snow/world.json
-msgid "你替我瞒了一回。这一回，换我不瞒你。"
+msgid "竹书里只写了怎么等，没写等不来怎么办。我等了半辈子，才想出了这一剑。"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.emote
@@ -39311,7 +39517,7 @@ msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.steps.say
 #: data/snow/world.json
-msgid "连来的那一手，夜里也是一样——他出什么，你就送他什么。"
+msgid "连来的那一拍，夜里也是一样——他出什么，你就送他什么。"
 msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.steps.say
@@ -50294,7 +50500,7 @@ msgstr ""
 #. temple.inneryard.well act.acts.steps.line
 #: data/temple/world.json
 msgid ""
-"茅山门下，年满十八，茅山道术练到三十级，再来问这一课。\n"
+"【收眼】茅山弟子，年满十八，茅山道术三十级。\n"
 msgstr ""
 
 #. temple.temple2.sword act.acts.steps.line
@@ -51741,19 +51947,29 @@ msgstr ""
 msgid "今夜我叫她们早些歇。你一个人来，替我斟茶。东厢窗下，梅花几。"
 msgstr ""
 
-#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.lines.say
 #: data/latemoon/npcs.json
-msgid "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"
+msgid "前三鞭接得，第四鞭可未必。把腕子练活了再来。"
 msgstr ""
 
-#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.lines.line
 #: data/latemoon/npcs.json
-msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgid "【第四鞭】晚月庄弟子，年满十八，寒雪鞭法四十级。"
 msgstr ""
 
-#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.lines.say
 #: data/latemoon/npcs.json
-msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，再来找我。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.lines.line
+#: data/latemoon/npcs.json
+msgid "【第四鞭】晚月庄护法，年满十八，寒雪鞭法二十级。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.lines.say
+#: data/latemoon/npcs.json
+msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读懂，我便教你收劲。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
@@ -54902,10 +55118,16 @@ msgid ""
 msgstr ""
 
 #. sanyen.back_temple.incense act.acts.steps.say
-#. native.npc.xuanzhao inquiry.一炷香.rules.say
-#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.say
 #: data/sanyen/world.json data/native/npcs.json
-msgid "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgid "香我替你留着。杖先拿稳了，再来续这一课。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"【守灯】山烟寺弟子，年满十八，流云杖法四十级。\n"
 msgstr ""
 
 #. sanyen.back_temple.incense act.acts.steps.line
@@ -59370,7 +59592,7 @@ msgstr ""
 
 #. choyin.wupeng_boat.mooring act.acts.steps.say
 #: data/choyin/world.json
-msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
+msgid "摆这一下不占拍。可他这一回合要是没拍了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
 msgstr ""
 
 #. choyin.wupeng_boat.mooring act.acts.steps.emote
@@ -77303,12 +77525,12 @@ msgstr ""
 
 #. native.npc.livia inquiry.盾.rules.lines.say
 #: data/fanfang/npcs.json
-msgid "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+msgid "正面挨得多了，盾会裂。挡下来的那一拍，你也只拿去再举一回盾——守得住，打不死人。"
 msgstr ""
 
 #. native.npc.livia inquiry.盾.rules.lines.say
 #: data/fanfang/npcs.json
-msgid "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+msgid "盾举出来的那一拍，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一拍，伤我一下。"
 msgstr ""
 
 #. native.npc.livia inquiry.盾.rules.lines.say
@@ -77333,7 +77555,7 @@ msgstr ""
 
 #. native.npc.livia inquiry.展翼.rules.say
 #: data/fanfang/npcs.json
-msgid "先举盾，等对面砸过来——挡下了，多出来那一手，就出这一剑。重的砸过来的时候，别指望它护你。"
+msgid "先举盾，等对面砸过来——挡下了，多出来那一拍，就出这一剑。重的砸过来的时候，别指望它护你。"
 msgstr ""
 
 #. native.npc.livia inquiry.展翼.rules.say
@@ -77667,9 +77889,14 @@ msgstr ""
 msgid "你已离寺。钟声传得远，在哪里都听得见。"
 msgstr ""
 
-#. fanfang.npc.lama_master inquiry.寂识.rules.say
+#. fanfang.npc.lama_master inquiry.寂识.rules.lines.say
 #: data/fanfang/npcs.json
-msgid "本寺弟子成年后，大乘佛法六十级、八识神通四十五级，才好去问你师姑。"
+msgid "听钟容易，听不见钟声的时候才难。先把经义和八识参透些。"
+msgstr ""
+
+#. fanfang.npc.lama_master inquiry.寂识.rules.lines.line
+#: data/fanfang/npcs.json
+msgid "【听钟】日陀罗寺弟子，年满十八，大乘佛法六十级，八识神通四十五级。"
 msgstr ""
 
 #. fanfang.npc.lama_master inquiry.寂识.rules.say
@@ -78476,7 +78703,7 @@ msgstr ""
 
 #. native.npc.shizu inquiry.待潮.rules.say
 #: data/fanfang/npcs.json
-msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
+msgid "按着的时候，你也在守。对面打空了，那一拍当时就到；打中了，就等下一回合。等来的那一拍，头一刀又准又重。一回合只按一次。"
 msgstr ""
 
 #. native.npc.shizu inquiry.待潮.rules.say
@@ -79448,12 +79675,12 @@ msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.say
 #: data/fanfang/world.json
-msgid "只是一样：这一剑得是挡出来的那一手。盾没挡下东西，就没有这一剑。"
+msgid "只是一样：这一剑得是挡出来的那一拍。盾没挡下东西，就没有这一剑。"
 msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.say
 #: data/fanfang/world.json
-msgid "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一手，能伤人。"
+msgid "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一拍，能伤人。"
 msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.emote
@@ -79878,7 +80105,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
-msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
+msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一拍当时就到，用不着等下一回合。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
@@ -79888,7 +80115,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
-msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
+msgid "等来的那一拍，头一刀比平日准，也比平日重。等过的刀，是这样的。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
@@ -80175,7 +80402,7 @@ msgstr ""
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
 #: data/fanfang/world.json
 msgid ""
-"你们顶着风雨回了鬼笠馆。她进了研刀房，你在门外的板地上坐着，听雨一直下到天亮。\n"
+"你们顶着风雨回了鬼笠馆。她进了研刀房。早川坐在门外的板地上，往旁边挪了半尺。你挨着他坐下。两个人听了一夜雨。\n"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
@@ -84435,9 +84662,14 @@ msgstr ""
 msgid "你已出了师门，阵眼就由我一个人守吧。"
 msgstr ""
 
-#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.say
 #: data/native/npcs.json
-msgid "本门弟子成年后，亲自走出八卦阵，奇门遁甲学到四十五级，再来找我试阵。"
+msgid "先把自己的影子带出八卦阵，再来借我的。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.line
+#: data/native/npcs.json
+msgid "【试阵】绝尘弟子，年满十八，亲自走出八卦阵，奇门遁甲四十五级。"
 msgstr ""
 
 #. native.npc.xie_zhaowei inquiry.阵眼.rules.say
@@ -84547,14 +84779,24 @@ msgstr ""
 msgid "你既已离门，这一课就到这里。"
 msgstr ""
 
-#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
+#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.say
 #: data/native/npcs.json
-msgid "山门的差事，军禅不会再派给走过一回的人。回了天邪，年满十八，天邪神功练到四十级，我照样教。"
+msgid "山门的差事，军禅不会再派给走过一回的人。功夫到了，我照样教。"
 msgstr ""
 
-#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
+#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.line
 #: data/native/npcs.json
-msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
+msgid "【听风】重归天邪，年满十八，天邪神功四十级。"
+msgstr ""
+
+#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.say
+#: data/native/npcs.json
+msgid "山门口的风，跟亭子里的风，有什么分别？想明白了再来。"
+msgstr ""
+
+#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.line
+#: data/native/npcs.json
+msgid "【听风】天邪弟子，年满十八，守山门后向潘军禅复命，天邪神功四十级。"
 msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
@@ -84703,9 +84945,9 @@ msgstr ""
 msgid "先师考我们两个，一人一盏灯，守到天亮。你师父那一盏，灭过几回？"
 msgstr ""
 
-#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.say
 #: data/native/npcs.json
-msgid "把流云杖的四招各练熟些，练到四十级，再来问我。"
+msgid "把流云杖的四招各练熟些。尤其是收杖那一下。"
 msgstr ""
 
 #. native.npc.rong_suzhen name
@@ -91693,7 +91935,7 @@ msgstr ""
 
 #. native.npc.shen_shuyu inquiry.雨.rules.lines.say
 #: data/native/npcs.json
-msgid "那卷书……你读过吗？"
+msgid "那卷书……你读过吗？我问过这卷竹书的事，能不能别告诉他？"
 msgstr ""
 
 #. native.npc.shen_shuyu inquiry.雨.rules.say
@@ -91958,7 +92200,7 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.say
 #: data/native/npcs.json
-msgid "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
+msgid "连来的那一拍，别再换着砍。看他出的是什么，就送他什么。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
@@ -91988,12 +92230,12 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
 #: data/native/npcs.json
-msgid "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
+msgid "连来的那一拍，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
 #: data/native/npcs.json
-msgid "剑秋没学过这一招。他从没问过，我也就没说。"
+msgid "剑秋没学过这一招。他从没问过，我也就没说。快清明了……有件事，得回温家坟前办。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.say
@@ -92158,7 +92400,7 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.孤灯照人眠.rules.say
 #: data/native/npcs.json
-msgid "连来的那一手，夜里也是一样：他出什么，你就送他什么。"
+msgid "连来的那一拍，夜里也是一样：他出什么，你就送他什么。"
 msgstr ""
 
 #. native.npc.wen_luxue chat_msg
@@ -92331,7 +92573,7 @@ msgstr ""
 
 #. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.say
 #: data/native/npcs.json
-msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两拍的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.emote
@@ -92595,12 +92837,12 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.say
 #: data/native/npcs.json
-msgid "三手讨满了。船头那根缆，去解一解看。"
+msgid "三拍讨满了。船头那根缆，去解一解看。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.say
 #: data/native/npcs.json
-msgid "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+msgid "夜里，湖南岸，乌篷船。要讨，就来讨三拍。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.emote
@@ -92615,7 +92857,7 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.say
 #: data/native/npcs.json
-msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换拍。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.say
@@ -92630,7 +92872,7 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.say
 #: data/native/npcs.json
-msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几拍？"
 msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.say
@@ -92640,7 +92882,7 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.lines.say
 #: data/native/npcs.json
-msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一拍，不值那口血。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.结.rules.say
@@ -92650,7 +92892,7 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.解缆.rules.say
 #: data/native/npcs.json
-msgid "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+msgid "摆个守势，等对面那一下。对面这一回合没拍了，就别摆。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.解缆.rules.say
@@ -92665,7 +92907,7 @@ msgstr ""
 
 #. native.npc.qiniang inquiry.系缆.rules.say
 #: data/native/npcs.json
-msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没拍了，就别摆。"
 msgstr ""
 
 #. native.npc.qiniang inquiry.系缆.rules.say

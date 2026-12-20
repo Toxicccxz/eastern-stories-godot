@@ -645,7 +645,7 @@ func _test_shield_dang() -> void:
 	var pool: Array[StringName] = [wall, back, side, short]
 	var skill: SkillDefinition = GameContent.catalog().skill(SHIELD)
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
-	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and skeleton.style_line.contains("一拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_GUARDED and skeleton.npc_do == under and skeleton.npc_else_pool == pool and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 盾下一剑 once a blow was met on the shield, else 盾墙 / 回盾 / 侧刺 / 短锋")
 	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "举盾挡下得 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "挡", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["墙", "锋", "撞"] as Array[String]), "铁盾剑法's groups: 墙 / 锋 / 撞: %s" % [skill.groups])
@@ -773,7 +773,7 @@ func _test_ghost_hat_xu() -> void:
 	var one_cut: StringName = _ghost("yi-dao")
 	var skill: SkillDefinition = GameContent.catalog().skill(GHOST)
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
-	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and skeleton.style_line.contains("一拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_HELD and skeleton.npc_do == one_cut and skeleton.npc_else_pool == ([draw, step] as Array[StringName]) and skeleton.line_spent_by_own_beat() and skeleton.line_reads_next_round(), "the line: 一刀 the round after a hold, else 拔刀 / 退步; read for the next round")
 	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "按刀一拍，下回合多 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "蓄", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["出鞘", "斩", "收"] as Array[String]), "鬼笠刀法's groups: 出鞘 / 斩 / 收: %s" % [skill.groups])

@@ -9,6 +9,7 @@
 				"native: 师娘彩蛋 番坊 G3 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.3 第 3–5 条, §4.4, owner 2026-12-07「都照推荐」; DECISIONS「台风夜与待月」) — 包 G3: the letter home 静 writes every year, the typhoon night at the 码头 the boat from 倭国 does not come, the 船屋, and the choice: bar the door and stay (「待月」, her small 研石, the letter unsent) or walk her back through the rain (「待潮」 kept, the oiled paper; she will wait again next year)."
 			],
 			"summary": "静想托船工捎一封信回倭国。你答应瞒着早川，陪她到码头等船。",
+			"lesson_access": {"cond": "ronin.shizu_welcome"},
 			"starts": {
 				"mark": "答应了静"
 			},

@@ -1,6 +1,27 @@
 {
 	"journal_chains": [
 		{
+			"id": "school.word",
+			"title": "师门口信",
+			"region": "江湖",
+			"line": "region",
+			"sources": ["native: 师娘线修补三。沿用各门夜课的入门条件，课前留一条见闻。"],
+			"entries": [
+				{"id": "rain", "when": {"all": [{"cond": "rain.welcome"}, {"not": {"mark": "小院开了门"}}]}, "text": "雪亭镇往东，黄土小径北边有扇柴门。带上你的剑，去叩一叩。"},
+				{"id": "spring", "when": {"all": [{"cond": "zhenyuan.wen_welcome"}, {"not": {"mark": "见过温芦雪"}}]}, "text": "绮云镇镖局后院的木桩空着。去走一趟刀，账房的窗子正对着那里。"},
+				{"id": "ink", "when": {"all": [{"cond": "buxuan.gu_welcome"}, {"not": {"mark": "找到草堂"}}]}, "text": "乔阴城外桃林深处有座草堂。想知道玄羽乱舞怎么收，去问问写字的人。"},
+				{"id": "knot", "when": {"all": [{"cond": "huazi.qiniang_welcome"}, {"not": {"mark": "七娘看过你"}}]}, "text": "乔阴南门广场的井边，七娘在打络子。去问她一个「结」字。"},
+				{"id": "shield", "when": {"all": [{"cond": "shield.livia_welcome"}, {"not": {"mark": "莉维娅看过你"}}]}, "text": "番坊铁盾会的盾坊里，莉维娅在画鹰。去问她「盾」。"},
+				{"id": "stone", "when": {"all": [{"cond": "ronin.shizu_welcome"}, {"not": {"mark": "静看过你"}}]}, "text": "番坊鬼笠馆的研刀房里还有水声。带刀去给静看看。"},
+				{"id": "incense", "when": {"all": [{"cond": "sanyen.xuanzhao_welcome"}, {"not": {"mark": "玄照让你问守灯"}}]}, "text": "玄照师太回山守灯了。去山烟寺后殿，问她「流云杖法」。"},
+				{"id": "bell", "when": {"all": [{"cond": "maoshan.bell"}, {"not": {"mark": "林忌指点收眼"}}]}, "text": "灵心观大殿里，林忌把一张符折了又展开。去问他「阴阳眼」。"},
+				{"id": "whip", "when": {"all": [{"cond": "latemoon.fourth_whip"}, {"not": {"mark": "瑷伦约了第四鞭"}}, {"not": {"mark": "错过了第四鞭"}}]}, "text": "晚月庄东厢的梅花几上多了一只茶盏。去问瑷伦「第四鞭」。"},
+				{"id": "echo", "when": {"all": [{"cond": "celestial.echo"}, {"not": {"mark": "裴令仪约了听风"}}]}, "text": "水烟阁正厅里，裴令仪收起了验功簿。趁她还在，问问「孤亭剑泣」。"},
+				{"id": "image", "when": {"all": [{"cond": "juechen.duzuo"}, {"not": {"mark": "谢照微约了试阵"}}]}, "text": "青石村东石室的两个蒲团又并在了一处。去问谢照微「阵眼」。"},
+				{"id": "name", "when": {"all": [{"cond": "ritola.suming"}, {"not": {"mark": "龙若提了寂莲"}}]}, "text": "日陀罗寺的钟声停了，龙若法王还在听。去问他「寂识」。"}
+			]
+		},
+		{
 			"id": "snow.newcomer",
 			"title": "雪亭镇的头几天",
 			"region": "雪亭镇",
