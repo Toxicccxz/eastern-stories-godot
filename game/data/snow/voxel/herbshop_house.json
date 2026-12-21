@@ -1,22 +1,58 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {
-    "wood": ["8d7555", "99815e", "a58c66"],
-    "wall": "c3c39f"
+  "camera_size": 15.27,
+  "wall_height": 4.36,
+  "detailed_people": true,
+  "actors": {
+    "default": {"coat": "887b56"},
+    "snow.npc.herbalist": {"prop": "basket_back", "prop_color": "bb8646", "gathered_herbs": ["5b8a38", "8ca848", "c4cb73", "bf5635"]}
+  },
+  "palette": {"footing": ["36292c", "54403a", "765649", "75513f", "895b3e"], "wall": "d1c7a3", "beam": "512e26", "wood": ["83a998", "7c9079", "90a485", "92a68e"], "floor_wear": {"floor_wood": "906343"}},
+  "surfaces": {"snow.herbshop": "floor_wood"},
+  "ground": {
+    "boundary": {"colors": ["443539", "594239", "4b3831"]},
+    "floor_wood": {"style": "planks", "colors": ["633d32", "704533", "855039", "613a31", "795343"], "worn": ["b47e50", "b17c55"]}
+  },
+  "light": {
+    "ambient": {"dawn": "c5d0b9", "day": "c4e1cc", "dusk": "ddb299", "night": "9da8dc", "midnight": "8792d1"},
+    "ambient_energy": {"dawn": 0.46, "day": 0.45, "dusk": 0.43, "night": 0.37, "midnight": 0.32},
+    "sun": {"dawn": "ffcb8f", "day": "fff2cc", "dusk": "ffb379", "night": "a2c1ec", "midnight": "96a7de"},
+    "sun_energy": {"dawn": 0.48, "day": 0.5, "dusk": 0.43, "night": 0.23, "midnight": 0.16},
+    "window_glow": 1.31, "lamp_glow": 1.1,
+    "bloom": {"intensity": 0.72, "strength": 0.8, "threshold": 0.89, "bloom": 0.027},
+    "carried": {"day": 0.04, "night": 0.5, "range": 4.4, "color": "ffdaaa"}
+  },
+  "life": {
+    "snow.herbshop": {"tidy": true, "hangings": [], "ambience": [{"kind": "incense"}, {"kind": "sunbeam", "max": 1, "count": 10, "color": "eee9b9"}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [126, 7, 285, 121], "count": 16, "height": [0.25, 2.38], "size": [0.041, 0.036, 0.041], "wind": [-0.18, 0.08], "color": "f6e098", "alpha": 0.7, "day": true}]
   },
   "props": [
-    {"kind": "window", "at": [-316, 64], "size": [72, 16], "rotation": 90},
-    {"kind": "window", "at": [300, 64], "size": [72, 16], "rotation": -90},
-    {"kind": "hanging_lantern", "at": [-112, -8]},
-    {"kind": "hanging_lantern", "at": [152, 64]},
-    {"kind": "rug", "at": [-8, 40], "size": [224, 128], "cloth": "7b8461", "border": "b4a078"},
-    {"kind": "sign", "at": [-256, -204], "size": [64, 16], "text": "药铺", "wall_mounted": true}
-  ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+    {"kind": "sign", "at": [-260, -203], "size": [87, 16], "text": "药铺", "height": 2.78, "hanger": 0.09, "board": "254840", "frame": "b18042", "letters": "f5d69c", "pixel_size": 0.014, "wall_mounted": true},
+    {"kind": "wall_shelf", "at": [-261, -206], "size": [46, 16], "elevation": -0.27, "seed": 57, "wall_mounted": true},
+    {"kind": "string_hang", "goods": "herbs", "at": [202, -206], "elevation": 0.42, "wall_mounted": true, "seed": 6},
+    {"kind": "string_hang", "goods": "herbs", "at": [220, -206], "elevation": 0.56, "wall_mounted": true, "seed": 8},
+    {"kind": "string_hang", "goods": "herbs", "at": [238, -206], "elevation": 0.28, "wall_mounted": true, "seed": 1},
+    {"kind": "wall_shelf", "at": [270, -206], "size": [38, 16], "seed": 18, "wall_mounted": true},
+    {"kind": "window", "at": [-316, 96], "size": [110, 16], "rotation": 90, "paper_lattice": true},
+    {"kind": "window", "at": [300, 103], "size": [94, 16], "rotation": -90, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [292, 94], "size": [109, 109], "rotation": -105, "height": 2.88, "rays": 5, "soft": true, "floor_patch": false, "day": 1.2, "night": 0.25, "haze": [0.074, 0.008], "light": "f4f8cd", "color": "fcf5b4", "range": 6.57},
+    {"kind": "wall_scroll", "at": [-316, -128], "size": [48, 16], "rotation": 90, "chart": true},
+    {"kind": "ledger_hook", "at": [302, -83], "rotation": -90, "wall_mounted": true},
+    {"kind": "wall_shelf", "at": [302, -136], "rotation": -90, "size": [46, 16], "seed": 59, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-195, -78], "height": 3.35, "ribbed": 1.04, "paper": "df9938", "glow": "ffbd58", "flicker": 0.041},
+    {"kind": "hanging_lantern", "at": [176, -86], "height": 3.42, "ribbed": 1.06, "paper": "df9938", "glow": "ffbd58", "flicker": 0.055},
+    {"kind": "hanging_lantern", "at": [-151, 135], "height": 3.24, "ribbed": 0.91, "paper": "cf5c30", "glow": "ffae51", "flicker": 0.04},
+    {"kind": "rug", "at": [-15, -31], "size": [309, 114], "cloth": "50501e", "border": "cc9a4d", "motif": "b3c36d", "medallion": "67752a", "weave": "leaf"},
+    {"kind": "light_shaft", "at": [-15, -150], "size": [58, 33], "height": 3.4, "rays": 0, "floor_patch": false, "light": "ffddaa", "day": 0.43, "night": 1.15, "range": 5.22, "note": "Warm light on the drawer pulls and the apothecary's hands."},
+    {"kind": "pot", "at": [291, 86], "size": [20, 20]},
+    {"kind": "pot", "at": [-300, 66], "size": [20, 20]},
+    {"kind": "pot", "at": [205, -193], "size": [22, 22]},
+    {"kind": "herb_mortar", "at": [-305, 98], "size": [44, 20], "rotation": 90, "wood": "713821"},
+    {"kind": "tea_basket", "at": [-304, 133], "leaves": "9ea447"},
+    {"kind": "tea_basket", "at": [288, 116], "leaves": "dc9140"},
+    {"kind": "tea_basket", "at": [274, 143], "leaves": "78993c"}
+  ]
 }

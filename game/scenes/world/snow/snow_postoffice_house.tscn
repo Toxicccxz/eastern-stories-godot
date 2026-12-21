@@ -155,7 +155,7 @@ layout_path = "res://data/snow/voxel/postoffice_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -88)
-metadata/look = {"kind": "shop_counter", "goods": "mail", "cloth": "657b8a"}
+metadata/look = {"kind": "shop_counter", "goods": "mail", "counting": true, "wood": "675034", "cloth": "39617a"}
 metadata/footprint = Vector2(112, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -165,12 +165,12 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, -160)
-metadata/look = {"kind": "bookcase", "occludes": true}
+metadata/look = {"kind": "bookcase", "wood": "604933", "books": 9, "occludes": true}
 metadata/footprint = Vector2(112, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(152, 152)
-metadata/look = {"kind": "travel_chest", "cloth": "526c7c"}
+metadata/look = {"kind": "travel_chest", "packed": true, "cloth": "486871"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]

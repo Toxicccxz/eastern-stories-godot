@@ -1207,8 +1207,8 @@
           ["wall", -192, -160, 192, 160],
           ["rock", -160, -128, 160, 128],
           ["path", 32, 32, 128, 112, "乾草"],
-          ["blocked", 64, -112, 144, -48, "破旧的小床", {"look": {"kind": "bed", "quilt": "867e61"}}],
-          ["blocked", -144, -112, -128, -96, "blocks: nobody walks through it", {"look": {"kind": "lantern"}}]
+          ["blocked", 64, -112, 144, -48, "破旧的小床", {"look": {"kind": "bed", "quilt": "866347", "straw_cot": true}}],
+          ["blocked", -144, -112, -128, -96, "the solitary lamp", {"look": {"kind": "lantern", "paper": "e69345", "flicker": 0.19}}]
         ]
       },
       "scene": {
@@ -1299,8 +1299,8 @@
           }
         },
         "props": [
-          ["blocked", "snow.bank", ["n", 0, 2], 8, 1, "the counter, its sign on it", {"look": {"kind": "shop_counter", "goods": "coins", "cloth": "596b67"}}],
-          ["blocked", "snow.bank", ["nw", 1, 0], 1, 1, "the strongbox", {"look": {"kind": "strongbox"}}],
+          ["blocked", "snow.bank", ["n", 0, 2], 8, 1, "the counter, its sign on it", {"look": {"kind": "shop_counter", "goods": "coins", "counting": true, "wood": "673320", "cloth": "245153"}}],
+          ["blocked", "snow.bank", ["nw", 1, 0], 1, 1, "the strongbox", {"look": {"kind": "strongbox", "bindings": {"wood": "213d3d", "lid": "315558", "metal": "8c5c24", "lock": "d6a34c:gloss"}}}],
           ["blocked", "snow.bank", ["sw", 1, 0], 3, 1, {"look": {"kind": "bookcase", "occludes": true}}]
         ],
         "placed": {
@@ -1357,17 +1357,18 @@
             "size": "room",
             "floor": "floor_shop",
             "wall": "wall",
-            "life": {"use": "smithy", "seed": 1}
+            "life": {"use": "smithy", "seed": 1, "count": 6}
           }
         },
         "props": [
-          ["blocked", "snow.smithy", ["nw", 1, 0], 2, 2, "the forge", {"look": {"kind": "forge", "occludes": true}}],
-          ["blocked", "snow.smithy", ["n", 1, 2], 1, 1, "the anvil", {"look": {"kind": "anvil"}}],
-          ["blocked", "snow.smithy", ["sw", 0, 0], 2, 1, "iron goods, finished and not", {"look": {"kind": "tool_rack"}}],
-          ["blocked", "snow.smithy", ["ne", 0, 0], 1, 1, {"look": {"kind": "washstand"}}]
+          ["blocked", "snow.smithy", ["nw", 1, 0], 2, 2, "the forge", {"look": {"kind": "forge", "bellows": true, "occludes": true}}],
+          ["blocked", "snow.smithy", ["n", 1, 2], 1, 1, "the anvil", {"look": {"kind": "anvil", "horseshoe": true}}],
+          ["blocked", "snow.smithy", ["sw", 0, 0], 2, 1, "iron goods, finished and not", {"look": {"kind": "tool_rack", "wood": "522e23", "rotation": 180}}],
+          ["blocked", "snow.smithy", ["ne", 0, 0], 1, 1, {"look": {"kind": "washstand", "cloth": "556878"}}],
+          ["blocked", "snow.smithy", ["n", 0.25, 0], 1, 0.5, "coal sacks behind the anvil", {"look": {"kind": "sacks", "cloth": "4a4640", "rotation": 0, "seed": 761}}]
         ],
         "placed": {
-          "snow.smithy.smith.1": ["snow.smithy", ["n", 3, 1]]
+          "snow.smithy.smith.1": ["snow.smithy", ["n", 1.52, 0.79]]
         },
         "reach_from": "SmithySmithyEntry"
       },
@@ -1432,9 +1433,9 @@
           }
         },
         "props": [
-          ["blocked", "snow.herbshop", ["n", 0, 0], 11, 0.5, "the great medicine cabinet, its drawers unlabelled", {"look": {"kind": "herb_cabinet", "occludes": true}}],
-          ["blocked", "snow.herbshop", ["n", 0, 2.4], 9, 0.5, "the counter along the north side", {"look": {"kind": "shop_counter", "goods": "herbs", "wood": "75503b", "cloth": "7d8861"}}],
-          ["blocked", "snow.herbshop", ["sw", 1, 0], 2, 1, {"look": {"kind": "shelf", "occludes": true}}]
+          ["blocked", "snow.herbshop", ["n", 0, 0], 11, 0.5, "the great medicine cabinet, its drawers unlabelled", {"look": {"kind": "herb_cabinet", "cedar": true, "occludes": true}}],
+          ["blocked", "snow.herbshop", ["n", 0, 2.4], 9, 0.5, "the counter along the north side", {"look": {"kind": "shop_counter", "goods": "herbs", "counting": true, "wood": "5e3024", "cloth": "458378"}}],
+          ["blocked", "snow.herbshop", ["sw", 1, 0], 2, 1, "sliced roots, petals and leaves drying in bamboo sieves", {"look": {"kind": "drying_rack", "trays": true, "tiers": 4, "wood": "915933", "colors": ["bd8c45", "92aa54", "d07138", "748b38", "e9c07d"], "rotation": 180, "occludes": true}}]
         ],
         "placed": {
           "snow.herbshop.herbalist.1": ["snow.herbshop", ["n", 0, 0.95]]
@@ -1494,10 +1495,10 @@
           }
         },
         "props": [
-          ["blocked", "snow.postoffice", ["n", 0, 2], 3, 1, "the post's desk", {"look": {"kind": "shop_counter", "goods": "mail", "cloth": "657b8a"}}],
+          ["blocked", "snow.postoffice", ["n", 0, 2], 3, 1, "the post's desk", {"look": {"kind": "shop_counter", "goods": "mail", "counting": true, "wood": "675034", "cloth": "39617a"}}],
           ["blocked", "snow.postoffice", ["sw", 1, 1], 1, 1, "mail sacks", {"look": {"kind": "grain_sacks", "cloth": "87937c"}}],
-          ["blocked", "snow.postoffice", ["nw", 1, 0], 3, 0.5, {"look": {"kind": "bookcase", "occludes": true}}],
-          ["blocked", "snow.postoffice", ["se", 1, 0], 2, 1, {"look": {"kind": "travel_chest", "cloth": "526c7c"}}]
+          ["blocked", "snow.postoffice", ["nw", 1, 0], 3, 0.5, {"look": {"kind": "bookcase", "wood": "604933", "books": 9, "occludes": true}}],
+          ["blocked", "snow.postoffice", ["se", 1, 0], 2, 1, {"look": {"kind": "travel_chest", "packed": true, "cloth": "486871"}}]
         ],
         "placed": {
           "snow.postoffice.post_officer.1": ["snow.postoffice", ["n", 0, 0]]
@@ -1550,10 +1551,10 @@
           }
         },
         "props": [
-          ["blocked", "snow.workplace", ["c", 2, 0], 2, 2, "the millstone", {"look": {"kind": "millstone"}}],
-          ["blocked", "snow.workplace", ["ne", 0, 0], 2, 1, "sacks of grain", {"look": {"kind": "grain_sacks", "cloth": "b29d69"}}],
-          ["blocked", "snow.workplace", ["se", 0, 0], 2, 1, {"look": {"kind": "grain_sacks", "cloth": "9e9065"}}],
-          ["blocked", "snow.workplace", ["nw", 1, 0], 2, 1, {"look": {"kind": "tool_rack"}}]
+          ["blocked", "snow.workplace", ["c", 2, 0], 2, 2, "the millstone", {"look": {"kind": "millstone", "milling": {"coat": "637875", "pants": "3e3835", "waist": "apron", "apron_color": "61462e", "hair": "2c2524", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "aa7038", "extras": ["towel_neck"], "accent": "cc973d"}}}],
+          ["blocked", "snow.workplace", ["ne", 0, 0], 2, 1, "unhulled grain", {"look": {"kind": "sacks", "shipment": true, "cloth": "bd8543", "grain": "deaa42"}}],
+          ["blocked", "snow.workplace", ["se", 0, 0], 2, 1, "rice ready to go", {"look": {"kind": "sacks", "shipment": true, "cloth": "a39b68", "grain": "fff1c3", "rotation": 180}}],
+          ["blocked", "snow.workplace", ["nw", 1, 0], 2, 1, {"look": {"kind": "tool_rack", "wood": "77442c"}}]
         ],
         "placed": {},
         "reach_from": "WorkplaceWorkplaceEntry"
@@ -1617,11 +1618,11 @@
           }
         },
         "props": [
-          ["blocked", "snow.hockshop", ["n", 1, 2], 4, 1, "the old counter", {"look": {"kind": "shop_counter", "goods": "silver", "wood": "6b5141"}}],
-          ["blocked", "snow.hockshop2", ["n", -2, 0], 2, 1, "locked chests", {"look": {"kind": "strongbox"}}],
-          ["blocked", "snow.hockshop2", ["n", 2, 0], 2, 1, {"look": {"kind": "strongbox"}}],
-          ["blocked", "snow.hockshop2", ["s", 0, 0], 2, 1, {"look": {"kind": "strongbox"}}],
-          ["blocked", "snow.hockshop", ["nw", 1, 0], 2, 0.5, {"look": {"kind": "shelf", "occludes": true}}]
+          ["blocked", "snow.hockshop", ["n", 1, 2], 4, 1, "the old counter", {"look": {"kind": "shop_counter", "goods": "silver", "counting": true, "cloth": "79333a", "wood": "5f3d32"}}],
+          ["blocked", "snow.hockshop2", ["n", -2, 0], 2, 1, "locked chests", {"look": {"kind": "strongbox", "bindings": {"wood": "723225", "lid": "963e2d", "metal": "482925", "lock": "d9a151:gloss"}}}],
+          ["blocked", "snow.hockshop2", ["n", 2, 0], 2, 1, {"look": {"kind": "strongbox", "bindings": {"wood": "664534", "lid": "9e774e", "metal": "37404b", "lock": "bf9056:gloss"}}}],
+          ["blocked", "snow.hockshop2", ["s", 0, 0], 2, 1, {"look": {"kind": "strongbox", "rotation": 180, "bindings": {"wood": "334449", "lid": "456469", "metal": "473933", "lock": "bf8d44:gloss"}}}],
+          ["blocked", "snow.hockshop", ["nw", 1, 0], 2, 0.5, {"look": {"kind": "shelf", "wood": "52392c", "curios": true, "occludes": true}}]
         ],
         "placed": {},
         "reach_from": "HockshopHockshopEntry"
@@ -1728,20 +1729,20 @@
           }
         },
         "props": [
-          ["blocked", "snow.school2", ["s", 0, 0], 12, 0.5, "weapon racks along the yard's south wall", {"look": {"kind": "weapon_rack", "occludes": true}}],
-          ["blocked", "snow.weapon_storage", ["w", 1, 0], 0.5, 4, "weapons by kind and length", {"look": {"kind": "weapon_rack", "rotation": 90, "occludes": true}}],
+          ["blocked", "snow.school2", ["s", 0, 0], 12, 0.5, "weapon racks along the yard's south wall", {"look": {"kind": "weapon_rack", "open_rack": "drill", "wood": "613b2b", "occludes": true}}],
+          ["blocked", "snow.weapon_storage", ["w", 1, 0], 0.5, 4, "weapons by kind and length", {"look": {"kind": "weapon_rack", "open_rack": "arsenal", "wood": "412f25", "rotation": 90, "occludes": true}}],
           ["blocked", "snow.schoolhall", ["c", 4, -3], 1, 1, "five 太师椅 facing the door", {"look": {"kind": "chair", "rotation": -90, "wood": "79503b", "cloth": "526c66"}}],
           ["blocked", "snow.schoolhall", ["c", 4, -1.5], 1, 1, {"look": {"kind": "chair", "rotation": -90, "wood": "79503b", "cloth": "526c66"}}],
           ["blocked", "snow.schoolhall", ["c", 4, 0], 1, 1, {"look": {"kind": "chair", "rotation": -90, "wood": "79503b", "cloth": "526c66"}}],
           ["blocked", "snow.schoolhall", ["c", 4, 1.5], 1, 1, {"look": {"kind": "chair", "rotation": -90, "wood": "79503b", "cloth": "526c66"}}],
           ["blocked", "snow.schoolhall", ["c", 4, 3], 1, 1, {"look": {"kind": "chair", "rotation": -90, "wood": "79503b", "cloth": "526c66"}}],
           ["blocked", "snow.inneryard", ["c", 0, 0], 1, 1, "the stone pillar with writing on it", {"look": {"kind": "stone_pillar", "occludes": true}}],
-          ["blocked", "snow.inneryard", ["nw", 1, 1], 2, 1.5, "flowers and rare herbs", {"look": {"kind": "flower_bed"}}],
-          ["blocked", "snow.inneryard", ["ne", 1, 1], 2, 1.5, {"look": {"kind": "flower_bed"}}],
-          ["blocked", "snow.inneryard", ["se", 1, 1], 2, 1.5, {"look": {"kind": "flower_bed"}}],
-          ["blocked", "snow.nyard", ["w", 0, 0], 0.5, 4, "the bookshelf of old books", {"look": {"kind": "bookcase", "rotation": 90, "occludes": true}}],
-          ["blocked", "snow.nyard", ["c", 1.5, 0], 2, 1, "the red-wood desk", {"look": {"kind": "writing_desk", "cloth": "486981"}}],
-          ["blocked", "snow.guestroom", ["sw", 0, 0], 2, 2, "the bed", {"look": {"kind": "bed", "quilt": "a5786c"}}],
+          ["blocked", "snow.inneryard", ["nw", 1, 1], 2, 1.5, "flowers and rare herbs", {"look": {"kind": "camellia_bed", "bloom": "peony", "petals": ["d06765", "e9a18b", "bd5856"]}}],
+          ["blocked", "snow.inneryard", ["ne", 1, 1], 2, 1.5, {"look": {"kind": "camellia_bed", "bloom": "snowball", "petals": ["d1deeb", "e9d6ef", "f0ece9"]}}],
+          ["blocked", "snow.inneryard", ["se", 1, 1], 2, 1.5, {"look": {"kind": "flower_bed", "flowers": ["ffa825", "fff4d9", "f1c95c"]}}],
+          ["blocked", "snow.nyard", ["w", 0, 0], 0.5, 4, "the bookshelf of old books", {"look": {"kind": "bookcase", "wood": "533327", "rotation": 90, "occludes": true}}],
+          ["blocked", "snow.nyard", ["c", 1.5, 0], 2, 1, "the red-wood desk", {"look": {"kind": "writing_desk", "wood": "702a27", "cloth": "386891", "vase": "9bb59b", "flowers": ["fad898","f9ecbf"]}}],
+          ["blocked", "snow.guestroom", ["sw", 0, 0], 2, 2, "the bed", {"look": {"kind": "bed", "quilt": "a55a59", "drape": "e2b882"}}],
           ["blocked", "snow.weapon_storage", ["e", 0, 0], 0.5, 2.5, {"look": {"kind": "empty_shelf", "rotation": -90, "occludes": true}}],
           ["blocked", "snow.guestroom", ["se", 0, 0], 1.5, 1, {"look": {"kind": "washstand"}}],
           ["blocked", "snow.guestroom", ["nw", 0, 0], 2.5, 1.5, {"look": {"kind": "tea_table", "cloth": "8f7065"}}],
@@ -1913,7 +1914,7 @@
           }
         },
         "props": [
-          ["blocked", "snow.temple", ["n", 0, 1], 4, 1.5, "the altar and the red-faced 城隍", {"look": {"kind": "altar", "occludes": true}}],
+          ["blocked", "snow.temple", ["n", 0, 1], 4, 1.5, "the altar and the red-faced 城隍", {"look": {"kind": "altar", "magistrate": true, "occludes": true}}],
           ["blocked", "snow.temple", ["ne", 1, 0], 2, 1, {"look": {"kind": "travel_chest", "packed": false}}]
         ],
         "placed": {
@@ -1983,12 +1984,12 @@
           }
         },
         "props": [
-          ["blocked", "snow.school", ["c", -3, 0], 1.5, 0.5, "the 书院's desks", {"look": {"kind": "writing_desk"}}],
-          ["blocked", "snow.school", ["c", 3, 0], 1.5, 0.5, {"look": {"kind": "writing_desk"}}],
-          ["blocked", "snow.school", ["c", -3, 2], 1.5, 0.5, {"look": {"kind": "writing_desk"}}],
-          ["blocked", "snow.school", ["c", 3, 2], 1.5, 0.5, {"look": {"kind": "writing_desk"}}],
-          ["blocked", "snow.school", ["s", 0, 1], 2.5, 0.5, "the teacher's desk", {"look": {"kind": "writing_desk"}}],
-          ["blocked", "snow.school", ["se", 0, 0], 0.5, 4, {"look": {"kind": "bookcase", "rotation": -90, "occludes": true}}]
+          ["blocked", "snow.school", ["c", -3, 0], 1.5, 0.5, "the 书院's desks", {"look": {"kind": "writing_desk", "wood": "816040", "rotation": 180}}],
+          ["blocked", "snow.school", ["c", 3, 0], 1.5, 0.5, {"look": {"kind": "writing_desk", "wood": "926845", "rotation": 180, "cloth": "5b807a"}}],
+          ["blocked", "snow.school", ["c", -3, 2], 1.5, 0.5, {"look": {"kind": "writing_desk", "wood": "885e3f", "rotation": 180, "cloth": "456567"}}],
+          ["blocked", "snow.school", ["c", 3, 2], 1.5, 0.5, {"look": {"kind": "writing_desk", "wood": "785737", "rotation": 180}}],
+          ["blocked", "snow.school", ["s", 0, 1], 2.5, 0.5, "the teacher's desk", {"look": {"kind": "writing_desk", "wood": "603f2f", "cloth": "365859", "vase": "b4bb95", "flowers": ["f5c99e","e7965b"]}}],
+          ["blocked", "snow.school", ["se", 0, 0], 0.5, 4, {"look": {"kind": "bookcase", "wood": "5b3829", "rotation": -90, "occludes": true}}]
         ],
         "placed": {
           "snow.school.teacher.1": ["snow.school", ["s", 0, 0]]
@@ -2072,8 +2073,8 @@
         "props": [
           ["blocked", "snow.rain_yard", ["rel", 0.88, 0.3], 1.0, 2.0, "the woodpile against the east wall, every billet one length", {"look": {"kind": "firewood"}}],
           ["blocked", "snow.rain_yard", ["rel", 0.74, 0.7], 0.8, 0.8, "the chopping block", {"look": {"kind": "chopping_block"}}],
-          ["blocked", "snow.rain_house", ["rel", 0.25, 0.3], 1.8, 0.9, "the old desk by the window: a coarse teapot and two cups, one upside down", {"look": {"kind": "writing_desk", "wood": "5a4634"}}],
-          ["blocked", "snow.rain_house", ["rel", 0.85, 0.75], 0.8, 0.8, "the stove with its kettle", {"look": {"kind": "tea_stove"}}]
+          ["blocked", "snow.rain_house", ["rel", 0.25, 0.3], 1.8, 0.9, "the old desk by the window: a coarse teapot and two cups, one upside down", {"look": {"kind": "writing_desk", "wood": "794b30", "tea_pair": true}}],
+          ["blocked", "snow.rain_house", ["rel", 0.85, 0.75], 0.8, 0.8, "the stove with its kettle", {"look": {"kind": "tea_stove", "kettle": ["3d4042", "625043", "cb8a42"]}}]
         ],
         "placed": {
           "snow.rain_yard.shen_shuyu.1": ["snow.rain_yard", ["rel", 0.45, 0.5]],
