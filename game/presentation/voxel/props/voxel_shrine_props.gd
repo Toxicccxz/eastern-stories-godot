@@ -819,6 +819,9 @@ func _incense_burner(w: float) -> void:
 
 ## 蒲团: a round straw cushion, worn through on one side.
 func _cushion(w: float) -> void:
+	if data.has("braid"):
+		preload("res://presentation/voxel/props/voxel_votives.gd").cushion(s, root, w, data)
+		return
 	if data.get("desk",false):
 		# A low reader's desk and a single mat share the furnished bay.
 		for x: float in [-0.38,0.38]:
@@ -975,6 +978,9 @@ func _paper_burner(w: float, d: float) -> void:
 ## lotus base, hands in its lap, the pearl on its crown glowing pale blue-white and lighting the
 ## hall day and night (`stone`: the figure's colours).
 func _buddha(w: float, d: float) -> void:
+	if data.has("pearl"):
+		preload("res://presentation/voxel/props/voxel_votives.gd").statue(s, root, w, d, data)
+		return
 	if data.get("gilt",false):
 		_gilt_buddha(w,d)
 		return
@@ -1075,6 +1081,8 @@ func _gilt_buddha(w: float, d: float) -> void:
 			for side: float in [-1.0,1.0]:
 				s.tilted_box(root,Vector3(side*span/2,seat+0.55*k+tier*0.5*k,back+0.02),Vector3(0.22*k,0.4*k,0.06),"c8442a",Vector3(0,0,-side*0.5))
 		s.tilted_box(root,Vector3(0,seat+3.85*k,back),Vector3(0.36*k,0.6*k,0.08),"c8442a",Vector3(0,0,PI/4))
+	if data.has("lotus_trim"):
+		preload("res://presentation/voxel/props/voxel_lotus_carving.gd").carve(s, root, data, w, deep, k, seat, gold)
 	var light := OmniLight3D.new()
 	light.position = Vector3(0,head,deep*0.8)
 	light.light_color = Color("ffd9a0")

@@ -92,7 +92,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,0.64,d/2+0.073),Vector3(0.04,0.09,0.012),"4d4435")
 		"herb_cabinet":
 			if data.get("cedar",false):
-				Fittings.apothecary(s,root,w,d)
+				Fittings.apothecary(s,root,w,d,data.get("dried_herbs",[]))
 				return true
 			if data.get("jars",false):
 				_jar_rack(w,d)
@@ -912,6 +912,9 @@ func _steelyard(data: Dictionary) -> void:
 ## 大锅灶: a brick stove with a great iron pot of rice gruel, its fire showing under it, steam
 ## rising, a ladle and a stack of bowls by it (斋院's kitchen).
 func _cauldron(w: float, d: float, data: Dictionary) -> void:
+	if data.get("firebox", false):
+		preload("res://presentation/voxel/props/voxel_masonry_stove.gd").new(s, root).build(w, d, data, ambience)
+		return
 	if data.get("suspended", false):
 		# A broad stone pit in a low room. Keep the bail below the beams.
 		var fire := preload("res://presentation/voxel/props/voxel_cookfire.gd").new()

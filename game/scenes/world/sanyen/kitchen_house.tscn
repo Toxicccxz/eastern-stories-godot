@@ -182,32 +182,32 @@ layout_path = "res://data/sanyen/voxel/kitchen_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-256, -160)
-metadata/look = {"kind": "cauldron", "brick": "8a5a48"}
+metadata/look = {"kind": "cauldron", "brick": "88472f", "firebox": true, "gruel": "edbd5a"}
 metadata/footprint = Vector2(96, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-128, -160)
-metadata/look = {"kind": "cauldron", "brick": "8a5a48", "steamer": true}
+metadata/look = {"kind": "cauldron", "brick": "925039", "steamer": true, "firebox": true}
 metadata/footprint = Vector2(96, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(224, -176)
-metadata/look = {"kind": "sundry_shelf"}
+metadata/look = {"kind": "sundry_shelf", "wood": "704329", "height": 2.66}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(48, 8)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "wood": "94613f", "set": "dumplings"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(216, 104)
-metadata/look = {"kind": "water_vat", "lid": true}
+metadata/look = {"kind": "water_vat", "lid": true, "glaze": "417267"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(56, -160)
-metadata/look = {"kind": "chopping_block", "meat": "5a8a3a"}
+metadata/look = {"kind": "chopping_block", "meat": "73a042"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

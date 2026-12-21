@@ -1,38 +1,65 @@
 {
   "indoor": true,
+  "palette": {"footing": ["262834", "36373a", "404044", "55504e"]},
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 12.45,
   "note": "隧道 (tunnel.c, tunnele.c): a tunnel cut through the cliff, seven or eight 丈 long, the west mouth in sight from the east; a smell of sulphur out of the rock (想必左近便有温泉或是火山) — yellow crust in the cracks, thin fumes. Daylight at both ends.",
-  "wall_looks": [
-    {"rect": [-560, -224, 560, 224], "style": "rock", "colors": ["6a6458", "75705f", "5e594f", "807a66"], "note": "凿穿山壁: the chisel marks in the rock"}
-  ],
+  "wall_looks": [{"rect": [-560, -224, 560, 224], "style": "rock", "colors": ["384046", "444447", "4f5556", "576064", "545149"], "note": "凿穿山壁: the chisel marks in the rock", "grime": 0.18}],
   "surfaces": {"sanyen.tunnel": "cave_floor", "sanyen.tunnele": "cave_floor"},
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["625c50", "6a6458", "5a5448"], "gravel": 0.4, "stones": 0.06, "note": "chips of rock trodden into the floor"}
+    "boundary": {"colors": ["393940", "3b4045", "4a4a50"]},
+    "cave_floor": {"style": "scree", "colors": ["424c4f", "495557", "535a57", "61605b", "69665d"], "gravel": 0.29, "stones": 0.017, "note": "chips of rock trodden into the floor", "packed": true, "shale": ["464646", "4f534d", "665e55", "6b665d", "818078"], "wet": true, "wet_chance": 0.084, "sheen": "779192"}
   },
   "light": {
-    "ambient": ["a8a090", "7a7a8a"],
-    "ambient_energy": [0.5, 0.42],
-    "sun": ["b3a792", "9fa3b4"],
-    "sun_energy": [0.28, 0.22],
-    "carried": {"color": "ffd8a8", "range": 7.0, "day": 1.6, "night": 2.0, "attenuation": 1.0}
+    "sky": ["292738", "121021"],
+    "ambient": ["94adc4", "8198b5"],
+    "ambient_energy": [0.61, 0.52],
+    "sun": ["b5d2d3", "82aac3"],
+    "sun_energy": [0.41, 0.23],
+    "sun_angle": {"day": [-46, -71], "night": [-42, 62]},
+    "carried": {"color": "ffcf8b", "day": 1.25, "night": 1.58, "range": 5.82, "attenuation": 0.91},
+    "bloom": {"intensity": 0.82, "strength": 0.8, "threshold": 0.93, "bloom": 0.014}
   },
   "props": [
-    {"kind": "light_shaft", "at": [500, 0], "size": [64, 128], "note": "tunnele.c: 东边是隧道的出口"},
-    {"kind": "light_shaft", "at": [-500, 0], "size": [64, 128], "note": "tunnele.c: 往西不远处也可以从这里瞧见西边的出口"},
-    {"kind": "vent", "at": [-300, -70], "size": [48, 24], "note": "tunnel.c: 隧道中你可以闻到一股硫磺的味道"},
-    {"kind": "vent", "at": [200, 80], "size": [40, 24]},
-    {"kind": "vent", "at": [-120, 90], "size": [32, 20]},
-    {"kind": "stains", "at": [-260, -90], "size": [200, 40], "count": 6, "colors": ["c8b44a", "b8a440", "d8c45a"], "note": "tunnele.c: 一股硫磺的味道从隧道壁中传来"},
-    {"kind": "stains", "at": [240, 96], "size": [200, 40], "count": 5, "colors": ["c8b44a", "b8a440", "d8c45a"]},
-    {"kind": "tracks", "at": [0, 0], "size": [800, 60]}
+    {"kind": "light_shaft", "at": [453, 4], "size": [101, 109], "height": 4.5, "soft": true, "rotation": -90, "day": 2.92, "night": 0.98, "light": "bce9f0", "color": "ccf2ee", "haze": [0.067, 0.028], "rays": 5, "range": 8.9, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-457, -7], "size": [90, 117], "height": 4.21, "soft": true, "rotation": 90, "day": 2.68, "night": 0.49, "light": "ffdb9c", "color": "ffdf9e", "haze": [0.057, 0.017], "rays": 4, "range": 8.3, "floor_patch": false},
+    {"kind": "vines", "at": [457, -171], "size": [102, 20], "height": 4.33, "length": [0.65, 2.3], "count": 7, "colors": ["355c49", "55815a", "7f8651"]},
+    {"kind": "ferns", "at": [447, -110], "size": [127, 21], "count": 6, "scale": 0.87},
+    {"kind": "ferns", "at": [459, 87], "size": [51, 16], "count": 3, "scale": 0.69},
+    {"kind": "mushrooms", "at": [386, -119], "size": [57, 20], "count": 8, "colors": ["c0a86a", "af8060", "af502c"]},
+    {"kind": "overhang", "at": [348, -157], "size": [104, 47], "height": 3.8, "colors": ["444a4c", "52585a", "444748", "68655c"], "drips": true, "flowstone": ["394a41", "546842", "687241"], "count": 8},
+    {"kind": "drip", "at": [331, -119], "height": 3.54},
+    {"kind": "overhang", "at": [145, -127], "size": [137, 50], "height": 3.35, "colors": ["444a4c", "52585a", "444748", "68655c"], "bats": 3},
+    {"kind": "overhang", "at": [-244, -129], "size": [91, 53], "height": 2.97, "colors": ["444a4c", "52585a", "444748", "68655c"], "bats": 2},
+    {"kind": "overhang", "at": [-111, -148], "size": [107, 53], "height": 3.98, "colors": ["444a4c", "52585a", "444748", "68655c"], "drips": false, "flowstone": ["685c36", "867136", "b68e36"], "count": 7},
+    {"kind": "overhang", "at": [-452, -153], "size": [151, 58], "height": 3.72, "colors": ["444a4c", "52585a", "444748", "68655c"], "drips": false, "flowstone": ["6a7432", "817e48", "847a5b"], "count": 4},
+    {"kind": "vines", "at": [-475, -158], "size": [111, 23], "height": 3.72, "length": [0.59, 1.57], "count": 5, "colors": ["554330", "636836", "93854c"]},
+    {"kind": "ferns", "at": [-485, -85], "size": [84, 37], "count": 7, "scale": 0.8, "fern": ["4c5d36", "878135", "a39643"]},
+    {"kind": "tracks", "at": [-308, 12], "size": [390, 84], "print": "boot", "points": [[-506, -25], [-370, 27], [-340, 12]], "spacing": 0.61, "color": "59534a"},
+    {"kind": "tracks", "at": [321, -51], "size": [235, 62], "print": "boot", "points": [[468, -15], [323, -43], [214, -25]], "spacing": 0.66, "color": "39474c", "wet": true},
+    {"kind": "vent", "at": [-218, -108], "size": [98, 17], "rotation": -7, "fissure": "201e1b", "crust": ["996a28", "bf9433", "d8b554", "706234"], "fumes": "cbc2a3"},
+    {"kind": "rubble", "at": [-218, -108], "size": [126, 32], "count": 7, "colors": ["676152", "9b8547", "6e664a", "504c40"]},
+    {"kind": "vent", "at": [-128, 91], "size": [53, 17], "rotation": -13, "fissure": "201e1b", "crust": ["996a28", "bf9433", "d8b554", "706234"], "fumes": "cbc2a3"},
+    {"kind": "rubble", "at": [-128, 91], "size": [81, 32], "count": 7, "colors": ["676152", "9b8547", "6e664a", "504c40"]},
+    {"kind": "vent", "at": [286, 93], "size": [67, 17], "rotation": 6, "fissure": "201e1b", "crust": ["996a28", "bf9433", "d8b554", "706234"], "fumes": "cbc2a3"},
+    {"kind": "rubble", "at": [286, 93], "size": [95, 32], "count": 7, "colors": ["676152", "9b8547", "6e664a", "504c40"]},
+    {"kind": "vent", "at": [174, -104], "size": [101, 17], "rotation": 3, "fissure": "201e1b", "crust": ["996a28", "bf9433", "d8b554", "706234"], "fumes": "cbc2a3"},
+    {"kind": "rubble", "at": [174, -104], "size": [129, 32], "count": 7, "colors": ["676152", "9b8547", "6e664a", "504c40"]},
+    {"kind": "rubble", "at": [-428, 83], "size": [114, 36], "count": 12, "colors": ["444a4c", "52585a", "444748", "68655c"]},
+    {"kind": "rubble", "at": [-67, -101], "size": [114, 36], "count": 12, "colors": ["444a4c", "52585a", "444748", "68655c"]},
+    {"kind": "rubble", "at": [57, 87], "size": [114, 36], "count": 12, "colors": ["444a4c", "52585a", "444748", "68655c"]},
+    {"kind": "rubble", "at": [362, -79], "size": [114, 36], "count": 12, "colors": ["444a4c", "52585a", "444748", "68655c"]},
+    {"kind": "glow", "at": [-180, -61], "height": 2.83, "color": "ffc872", "range": 5.18, "day": 0.77, "night": 0.6},
+    {"kind": "glow", "at": [198, -69], "height": 2.96, "color": "ffd586", "range": 5.04, "day": 0.71, "night": 0.57}
   ],
-  "actors": {
-    "default": {"coat": "8a7a5a"}
-  },
-  "entrances": {
-    "sanyen.tunnel.west": {"title": "晚月庄"},
-    "sanyen.tunnele.east": {"title": "山烟寺山门"}
+  "actors": {"default": {"coat": "8a7a5a"}},
+  "entrances": {"sanyen.tunnel.west": {"title": "晚月庄"}, "sanyen.tunnele.east": {"title": "山烟寺山门"}},
+  "wall_height": 4.79,
+  "detailed_people": true,
+  "player_reveal": 1.95,
+  "edge": {"minimum_margin": 14, "maximum_margin": 26, "depth": 2.22, "top": "242735", "bottom": "111220", "strata": ["2e3036", "242634", "0f131c"]},
+  "ambience": {
+    "dust": [{"rect": [365, -106, 524, 106], "count": 29, "height": [0.25, 3.45], "size": [0.026, 0.027, 0.036], "color": "ceedec", "wind": [-0.38, 0.013], "alpha": 0.48, "day": true}, {"rect": [-540, -110, -352, 111], "count": 17, "height": [0.31, 3.9], "size": [0.029, 0.031, 0.022], "color": "fff2d5", "wind": [0.31, 0.04], "alpha": 0.57, "day": true}]
   }
 }

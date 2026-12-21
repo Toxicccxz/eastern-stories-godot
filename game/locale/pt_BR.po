@@ -52424,3 +52424,9 @@ msgstr "Vou vigiar o centro da formação por enquanto. Venha me render quando v
 
 msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
 msgstr "Sua página continua no registro. Venha se apresentar quando voltar à Escola Rebelde."
+
+msgid "妙手回春"
+msgstr "Mãos que trazem a primavera de volta"
+
+msgid "悬壶济世"
+msgstr "Pendura a cabaça e salva o mundo"

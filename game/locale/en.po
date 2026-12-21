@@ -53593,3 +53593,9 @@ msgstr "I'll guard the heart of the array for now. Come relieve me when you're b
 
 msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
 msgstr "Your page is still in the register. Come report to me when you're back with the Wayward School."
+
+msgid "妙手回春"
+msgstr "Hand That Brings Back Spring"
+
+msgid "悬壶济世"
+msgstr "Gourd Hung Out to Save the World"

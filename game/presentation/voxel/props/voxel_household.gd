@@ -652,6 +652,9 @@ func _plaques(w: float) -> void:
 ## (`robes`) with their halos, clouds between, a column of writing beside each; the paint faded
 ## and flaked low down where hands and shoulders rub it. `figures` across, else one a unit.
 func _mural(w: float) -> void:
+	if data.has("mineral"):
+		preload("res://presentation/voxel/props/voxel_mineral_mural.gd").paint(s, root, w, data)
+		return
 	var robes: Array = data.get("robes",["a8483a","c88a3a","4a6a8a","6a8a5a","8a5a7a","c8b890"])
 	if data.get("dragons",false):
 		# 双龙吐珠图 (camp8.c): two gold dragons facing across a flaming pearl on a dark silk ground.

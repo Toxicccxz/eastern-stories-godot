@@ -96434,6 +96434,14 @@ msgstr ""
 msgid "药师殿"
 msgstr ""
 
+#: data/sanyen/voxel/heal_room_house.json
+msgid "妙手回春"
+msgstr ""
+
+#: data/sanyen/voxel/heal_room_house.json
+msgid "悬壶济世"
+msgstr ""
+
 #: data/snow/voxel/hockshop_house.json
 msgid "非请莫入"
 msgstr ""

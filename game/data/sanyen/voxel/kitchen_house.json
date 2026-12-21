@@ -1,29 +1,97 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "note": "香积厨 (kitchen.c): a kitchen kept clean, two great stoves built in the north-west corner, fires blazing in them, on one a big iron pot of millet gruel, on the other a bamboo steamer, both steaming and smelling good.",
-  "palette": {"wood": ["7a6a52", "84745a", "6e604a"], "wall": "d0c4a8"},
-  "surfaces": {"sanyen.kitchen": "rock"},
+  "camera_size": 14.55,
+  "wall_height": 3.92,
+  "detailed_people": true,
+  "note": "kitchen.c · 香积厨，西北角两座砖灶，一锅小米粥和一笼馒头。",
+  "palette": {
+    "wood": ["815838", "764f32", "704331", "7e4b2e"],
+    "wall": "ae8960",
+    "beam": "4c3028",
+    "footing": ["453637", "564238", "6b5142", "7d5a42"],
+    "floor_wear": {"floor_wood": "a67d4f", "floor_yard": "948369"}
+  },
+  "wall_looks": [
+    {"rect": [-368, -256, 352, 256], "style": "brick", "wall": "927158"}
+  ],
+  "reshape": [
+    {"rect": [-320, -224, -66, -80], "from": ["floor_yard"], "to": "rock", "note": "烟熏的青砖环着两眼灶。"}
+  ],
   "ground": {
-    "rock": {"colors": ["8a7e6c", "948874", "807462"], "note": "a beaten earth floor, swept"}
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 4], "depths": [1, 2, 2], "stones": ["87725d", "806f58", "958069", "8b755e", "837058", "866752", "725d4c"], "bed": "564838", "joint": 0.016, "cracks": 0.124, "broken": 0.047, "sunk": 0.018, "tufts": 0, "worn": ["9e825f", "afa078"]},
+    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 2, 3], "depths": [1, 1], "stones": ["655955", "524c4a", "60524b", "584e49"], "bed": "393338", "joint": 0.016, "cracks": 0.068, "broken": 0.021, "sunk": 0.018, "tufts": 0, "worn": ["7f7063", "877767"]},
+    "boundary": {"colors": ["44302a", "503930", "362529"]}
   },
   "light": {
-    "ambient": ["dccab0", "6a6a82"],
-    "ambient_energy": [0.42, 0.3]
+    "ambient": ["c8d1cb", "9296ad"],
+    "ambient_energy": [0.46, 0.39],
+    "sun": ["ffe0a5", "a7c3e7"],
+    "sun_energy": [0.49, 0.205],
+    "sun_angle": {"day": [-40, 39], "night": [-44, 54]},
+    "window_glow": 1.07,
+    "lamp_glow": 1.09,
+    "carried": {"color": "ffdcab", "range": 4.2, "day": 0, "night": 0.47}
+  },
+  "life": {
+    "sanyen.kitchen": {
+      "hangings": [],
+      "grime": 0.36,
+      "scatter": ["husks", "grains", "chips"],
+      "spread": 0.03,
+      "ambience": [
+        {"kind": "moths", "max": 1, "count": 2}
+      ]
+    }
   },
   "props": [
-    {"kind": "firewood", "at": [-60, -196], "size": [64, 32], "note": "wood for the stoves"},
-    {"kind": "stains", "at": [-190, -110], "size": [200, 60], "count": 6, "colors": ["4a443c", "5a524a"], "note": "soot and ash before the stoves"},
-    {"kind": "string_hang", "at": [140, -206], "size": [32, 16], "wall_mounted": true, "note": "garlic and peppers"},
-    {"kind": "hanging_lantern", "at": [40, 0]},
-    {"kind": "sacks", "at": [-300, 150], "size": [40, 40], "note": "sacks of millet and rice"},
-    {"kind": "baskets", "at": [260, 160], "size": [32, 32], "note": "greens from the garden"}
+    {
+      "kind": "window",
+      "at": [49, -204],
+      "size": [94, 12],
+      "wall_mounted": true,
+      "open_view": {"sky": "bcd5d2", "bands": ["82a182", "627f60", "46683c", "375938"]}
+    },
+    {"kind": "window", "at": [298, 105], "size": [85, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
+    {"kind": "window", "at": [-315, 51], "size": [107, 12], "wall_mounted": true, "rotation": 90, "paper_lattice": true},
+    {"kind": "window", "at": [-160, 204], "size": [83, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
+    {"kind": "window", "at": [108, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [48, -200], "size": [94, 126], "height": 2.78, "rotation": 14, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "fff1bc", "light": "fff1bc", "day": 1.43, "night": 0.12, "range": 5.55, "floor_patch": false},
+    {"kind": "light_shaft", "at": [294, 106], "size": [86, 98], "height": 2.78, "rotation": -86, "rays": 0, "light": "ffe8a9", "day": 1.26, "night": 0.17, "range": 5.91, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-310, 51], "size": [108, 94], "height": 2.78, "rotation": 90, "rays": 0, "light": "ffe7bd", "day": 1.11, "night": 0.15, "range": 5.5, "floor_patch": false},
+    {"kind": "hanging_lantern", "at": [-48, 74], "height": 3.26, "ribbed": 0.88, "paper": "b5682b", "glow": "ffae56", "flicker": 0.054},
+    {"kind": "hanging_lantern", "at": [157, -59], "height": 3.23, "ribbed": 0.76, "paper": "cb7041", "glow": "ffaa50", "flicker": 0.04},
+    {"kind": "string_hang", "at": [113, -205], "size": [9, 12], "wall_mounted": true, "goods": "garlic", "elevation": 0.2, "seed": 1},
+    {"kind": "string_hang", "at": [129, -205], "size": [9, 12], "wall_mounted": true, "goods": "chili", "elevation": 0.43, "seed": 5},
+    {"kind": "string_hang", "at": [145, -205], "size": [9, 12], "wall_mounted": true, "goods": "garlic", "elevation": 0.34, "seed": 3},
+    {"kind": "string_hang", "at": [161, -205], "size": [9, 12], "wall_mounted": true, "goods": "corn", "elevation": 0.19, "seed": 7},
+    {"kind": "string_hang", "at": [-315, -39], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "garlic", "elevation": 0.19, "seed": 2},
+    {"kind": "string_hang", "at": [-315, -22], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "chili", "elevation": 0.49, "seed": 6},
+    {"kind": "string_hang", "at": [298, -119], "size": [9, 12], "wall_mounted": true, "rotation": -90, "goods": "chili", "elevation": 0.38, "seed": 5},
+    {"kind": "string_hang", "at": [298, -98], "size": [9, 12], "wall_mounted": true, "rotation": -90, "goods": "corn", "elevation": 0.48, "seed": 8},
+    {"kind": "string_hang", "at": [298, -80], "size": [9, 12], "wall_mounted": true, "rotation": -90, "goods": "corn", "elevation": 0.27, "seed": 1},
+    {"kind": "wall_shelf", "at": [-315, 144], "size": [51, 12], "wall_mounted": true, "rotation": 90, "seed": 127},
+    {"kind": "wall_shelf", "at": [298, 178], "size": [36, 12], "wall_mounted": true, "rotation": -90, "seed": 37},
+    {"kind": "stains", "at": [-175, -110], "size": [196, 28], "count": 4, "colors": ["574236", "51443c"]},
+    {"kind": "firewood", "at": [-302, -66], "size": [24, 42], "layers": 4, "colors": ["a16739", "82442b", "59402e"]},
+    {"kind": "sacks", "at": [-293, 157], "size": [35, 33], "cloth": "b98e54"},
+    {"kind": "baskets", "at": [271, 166], "size": [32, 32]},
+    {"kind": "pot", "at": [269, 132], "size": [20, 20]},
+    {"kind": "tea_basket", "at": [288, 95], "leaves": "688534"},
+    {"kind": "wall_shelf", "at": [-13, -205], "size": [32, 12], "seed": 14, "wall_mounted": true},
+    {"kind": "ledger_hook", "at": [-314, 117], "rotation": 90, "wall_mounted": true},
+    {"kind": "string_hang", "goods": "corn", "at": [-315, 182], "size": [9, 12], "rotation": 90, "wall_mounted": true, "seed": 83}
   ],
+  "ambience": {
+    "dust": [
+      {"rect": [67, -153, 161, -10], "count": 9, "color": "ffe4b0", "wind": [-0.052, 0.072], "height": [0.38, 2.72], "alpha": 0.64, "day": true, "size": [0.028, 0.024, 0.028]}
+    ]
+  },
   "actors": {
     "default": {"coat": "8a7a5a"}
   },
   "entrances": {
     "sanyen.kitchen.east": {"title": "走廊"}
-  }
+  },
+  "surfaces": {"sanyen.kitchen": "floor_yard"}
 }

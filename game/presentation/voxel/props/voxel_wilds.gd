@@ -313,6 +313,9 @@ func _boulder(w: float, d: float) -> void:
 		s.shard(root,Vector3(w*0.12,tall*minf(w,d)*0.92,-d*0.1),Vector3(w*0.45,0.04,d*0.35),String(data.get("lichen_color","9a9a5e")),rng.randi())
 
 func _rock_pile(w: float, d: float) -> void:
+	if data.has("crystals"):
+		preload("res://presentation/voxel/props/voxel_mineral_beds.gd").outcrop(s, root, w, d, data)
+		return
 	var rock: Array = _colors("colors",["8f7f63","9d8c6c","7c6e58","a8987a"])
 	for i: int in int(data.get("count",14)):
 		var r: float = sqrt(rng.randf())
@@ -1306,6 +1309,9 @@ func _stalagmites(w: float, d: float) -> void:
 
 ## A lip of rock jutting from a cave wall at `height`, stalactites hanging from it.
 func _overhang(w: float, d: float) -> void:
+	if data.has("bats"):
+		preload("res://presentation/voxel/props/voxel_bat_roost.gd").hang(s, root, w, d, data, ambience)
+		return
 	var stone: Array = _colors("colors",["5c574d","6a6458","787163"])
 	var height: float = float(data.get("height",2.4))
 	if data.has("flowstone"):
@@ -1660,6 +1666,9 @@ func _skull_pit(w: float, d: float) -> void:
 ## 便有温泉或是火山): the split edged with a yellow crust (`crust`), a few crystals, thin fumes
 ## (`fumes`) curling up from it.
 func _vent(w: float, d: float) -> void:
+	if data.has("fissure"):
+		preload("res://presentation/voxel/props/voxel_mineral_beds.gd").vent(s, root, w, d, data, ambience)
+		return
 	var crust: Array = _colors("crust",["c8b44a","d8c45a","b8a440"])
 	s.box(root,Vector3(0,0.01,0),Vector3(w*0.8,0.02,0.08),"1e1a16")
 	for i: int in 9:

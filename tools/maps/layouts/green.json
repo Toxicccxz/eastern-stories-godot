@@ -1621,10 +1621,10 @@
           }
         },
         "props": [
-          ["blocked", "green.outdoor", ["w", 0, -2], 1.2, 1.2, "outdoor.c: 西边有两张石椅", {"look": {"kind": "stone_seat", "rotation": 90}}],
-          ["blocked", "green.outdoor", ["w", 0, 2], 1.2, 1.2, {"look": {"kind": "stone_seat", "rotation": 90, "seed": 4}}],
-          ["blocked", "green.cavehall", ["n", 0, 0], 2.4, 2, "cavehall.c: 北面是一座佛像，佛像顶部有一颗夜明珠发出莹莹的光芒", {"look": {"kind": "buddha", "occludes": true}}],
-          ["blocked", "green.cavehall", ["rel", 0.5213, 0.3167], 0.9411, 0.9411, "before the Buddha, its ash swept (a tall piece: blocks, review fix P)", {"look": {"kind": "incense_burner", "size": [32, 32]}}]
+          ["blocked", "green.outdoor", ["w", 0, -2], 1.2, 1.2, "outdoor.c: 西边有两张石椅", {"look": {"kind": "stone_seat", "rotation": 90, "colors": ["49565a", "93a199", "627771"]}}],
+          ["blocked", "green.outdoor", ["w", 0, 2], 1.2, 1.2, {"look": {"kind": "stone_seat", "rotation": 90, "seed": 4, "colors": ["56605e", "8d9789", "6a7667"]}}],
+          ["blocked", "green.cavehall", ["n", 0, 0], 2.4, 2, "cavehall.c: 北面是一座佛像，佛像顶部有一颗夜明珠发出莹莹的光芒", {"look": {"kind": "buddha", "occludes": true, "stone": ["828879", "b4bba1", "525c5a"], "robe": "597677", "pearl": "bcf8f5", "base": "454646", "height": 4.12, "range": 9.6}}],
+          ["blocked", "green.cavehall", ["rel", 0.5213, 0.3167], 0.9411, 0.9411, "before the Buddha, its ash swept (a tall piece: blocks, review fix P)", {"look": {"kind": "incense_burner", "size": [32, 32], "cast": "iron", "lit": true, "draught": 0.18, "smoke": "cbd8ca"}}]
         ],
         "placed": {
           "green.stoneroom.xie_zhaowei.1": [
