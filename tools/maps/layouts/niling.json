@@ -413,11 +413,16 @@
           {
             "op": "fill",
             "fills": [
-              ["wall", 128, 64, 224, 1024, "the 道观's black back wall, the whole west side"],
+              ["wall", 128, 64, 224, 224, "the black brick back wall of the 道观", {"look": {"kind": "tiled_parapet", "cap": "end", "occludes": true}}],
+              ["wall", 128, 224, 224, 384, {"look": {"kind": "tiled_parapet", "cap": "run", "occludes": true}}],
+              ["wall", 128, 384, 224, 544, {"look": {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}}],
+              ["wall", 128, 544, 224, 704, {"look": {"kind": "tiled_parapet", "cap": "run", "occludes": true}}],
+              ["wall", 128, 704, 224, 864, {"look": {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}}],
+              ["wall", 128, 864, 224, 1024, {"look": {"kind": "tiled_parapet", "cap": "end", "rotation": 180, "occludes": true}}],
               ["chasm", 480, 64, 640, 1024, "the drop, the whole east side"],
               ["chasm", 224, 64, 480, 160, "and north of the 断崖"],
-              ["blocked", 336, 176, 368, 208, "the iron stake the rope is tied to", {"look": {"kind": "post", "height": 1.2, "wood": "3a3733"}}],
-              ["blocked", 256, 864, 272, 880, "one 黑幡 by the small door, torn (a tall piece: blocks, review fix P)", {"look": {"kind": "banner", "height": 3.6, "cloth": "100e0e", "trim": "6a1414"}}]
+              ["blocked", 336, 176, 368, 208, "the iron stake the rope is tied to", {"look": {"kind": "post", "height": 1.32, "cut_rope": 1.25, "landmark": "niling.cliff.landmark.rope", "wood": "292832"}}],
+              ["blocked", 256, 864, 272, 880, "one torn 黑幡 by the small door", {"look": {"kind": "banner", "height": 3.85, "cloth": "171525", "trim": "bd4631", "ragged": true, "occludes": true}}]
             ]
           }
         ],

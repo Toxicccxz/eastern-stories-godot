@@ -159,11 +159,41 @@ layout_path = "res://data/niling/voxel/backhill.json"
 [node name="Furnishings" type="Node2D" parent="."]
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
-position = Vector2(352, 192)
-metadata/look = {"kind": "post", "height": 1.2, "wood": "3a3733"}
-metadata/footprint = Vector2(32, 32)
+position = Vector2(176, 144)
+metadata/look = {"kind": "tiled_parapet", "cap": "end", "occludes": true}
+metadata/footprint = Vector2(96, 160)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
+position = Vector2(176, 304)
+metadata/look = {"kind": "tiled_parapet", "cap": "run", "occludes": true}
+metadata/footprint = Vector2(96, 160)
+
+[node name="Furnishing03" type="Node2D" parent="Furnishings"]
+position = Vector2(176, 464)
+metadata/look = {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}
+metadata/footprint = Vector2(96, 160)
+
+[node name="Furnishing04" type="Node2D" parent="Furnishings"]
+position = Vector2(176, 624)
+metadata/look = {"kind": "tiled_parapet", "cap": "run", "occludes": true}
+metadata/footprint = Vector2(96, 160)
+
+[node name="Furnishing05" type="Node2D" parent="Furnishings"]
+position = Vector2(176, 784)
+metadata/look = {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}
+metadata/footprint = Vector2(96, 160)
+
+[node name="Furnishing06" type="Node2D" parent="Furnishings"]
+position = Vector2(176, 944)
+metadata/look = {"kind": "tiled_parapet", "cap": "end", "rotation": 180, "occludes": true}
+metadata/footprint = Vector2(96, 160)
+
+[node name="Furnishing07" type="Node2D" parent="Furnishings"]
+position = Vector2(352, 192)
+metadata/look = {"kind": "post", "height": 1.32, "cut_rope": 1.25, "landmark": "niling.cliff.landmark.rope", "wood": "292832"}
+metadata/footprint = Vector2(32, 32)
+
+[node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 872)
-metadata/look = {"kind": "banner", "height": 3.6, "cloth": "100e0e", "trim": "6a1414"}
+metadata/look = {"kind": "banner", "height": 3.85, "cloth": "171525", "trim": "bd4631", "ragged": true, "occludes": true}
 metadata/footprint = Vector2(16, 16)

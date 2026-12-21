@@ -8,6 +8,7 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chaff = preload("res://presentation/voxel/terrain/voxel_chaff.gd")
 const Gull = preload("res://presentation/voxel/voxel_gull.gd")
+const Crow = preload("res://presentation/voxel/actors/voxel_perching_crow.gd")
 const Forager = preload("res://presentation/voxel/terrain/voxel_forager.gd")
 const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
 const Tumbleweed = preload("res://presentation/voxel/terrain/voxel_tumbleweed.gd")
@@ -15,6 +16,7 @@ var clock: float = 0.0
 var _birds: Array[Dictionary] = []
 var _chaff: Chaff
 var _gulls: Array[Gull] = []
+var crows: Array[Crow] = []
 var _foragers: Array[Forager] = []
 var _tumbleweeds: Array[Tumbleweed] = []
 var _motes: Array[Dictionary] = []
@@ -793,6 +795,8 @@ func light_liquids(lamp: OmniLight3D) -> void:
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
+	for crow: Crow in crows:
+		crow.advance(delta, VoxelMapGeometry.point(observer))
 	for bush: Tumbleweed in _tumbleweeds:
 		bush.advance(delta,guiding_wind)
 	if observer.is_finite():
