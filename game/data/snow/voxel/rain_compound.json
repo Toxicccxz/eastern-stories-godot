@@ -67,7 +67,7 @@
     "sun_angle": {"dawn": [-19, -44], "day": [-43, -52], "dusk": [-22, 57], "night": [-47, -57]},
     "sun": {"day": "ffedbd", "dawn": "ffd78e", "dusk": "ff9e60", "night": "a2c1ff", "midnight": "7891d3"},
     "sun_energy": [0.99, 0.52],
-    "sky": {"day": "739192", "dawn": "ab8874", "dusk": "95534a", "night": "18263a"},
+    "sky": {"day": "739192", "dawn": "ab8874", "dusk": "95534a"},
     "ambient": ["97b8c6", "7392d6"],
     "ambient_energy": [0.71, 0.72],
     "bloom": {"threshold": 0.8, "intensity": 0.79, "strength": 0.93, "bloom": 0.043},

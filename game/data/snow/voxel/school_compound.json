@@ -15,7 +15,7 @@
   "surfaces": {"snow.school2": "path", "snow.innerhall": "floor_yard"},
   "light": {
     "sun_angle": {"dawn": [-20, -61], "day": [-40, -50], "dusk": [-24, 65], "night": [-42, -55]},
-    "sky": {"dawn": "ad7570", "day": "879fa0", "dusk": "aa5c4e", "night": "19273f"},
+    "sky": {"dawn": "ad7570", "day": "879fa0", "dusk": "aa5c4e"},
     "sun": {"dawn": "ffd698", "day": "ffe8bc", "dusk": "ff9459", "night": "a3c3ff", "midnight": "7891cc"},
     "sun_energy": [1.13, 0.54],
     "ambient": ["aab3c9", "8295d1"],
