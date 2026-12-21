@@ -1,70 +1,153 @@
 {
   "indoor": true,
-  "cutaway_rooms": true,
-  "camera_size": 27,
   "courtyard": true,
+  "cutaway_rooms": true,
+  "camera_size": 15.95,
+  "detailed_people": true,
+  "note": "school2.c: yellow sand for the drills. A tall dark gable over the weapons, blue hip over the five chairs, a low green roll over the scholar's room and lighter grey over the guest bed. The cutaway follows each crossing.",
   "palette": {
-    "wood": ["967858", "a07f5b", "a68862"],
-    "wall": "c6b697"
+    "footing": ["2e2828", "514039", "594539", "66503e", "865738"],
+    "wood": ["713927", "6c3321", "803c27"],
+    "wall": "cfbb9c",
+    "beam": "592f22",
+    "floor_wear": {"floor_wood": "935935", "floor_yard": "7e817b"}
   },
-  "surfaces": {
-    "snow.school2": "path",
-    "snow.innerhall": "floor_yard"
+  "surfaces": {"snow.school2": "path", "snow.innerhall": "floor_yard"},
+  "light": {
+    "sun_angle": {"dawn": [-20, -61], "day": [-40, -50], "dusk": [-24, 65], "night": [-42, -55]},
+    "sky": {"dawn": "ad7570", "day": "879fa0", "dusk": "aa5c4e"},
+    "sun": {"dawn": "ffd698", "day": "ffe8bc", "dusk": "ff9459", "night": "a3c3ff", "midnight": "7891cc"},
+    "sun_energy": [1.13, 0.54],
+    "ambient": ["aab3c9", "8295d1"],
+    "ambient_energy": [0.69, 0.69],
+    "window_glow": 1.37,
+    "lamp_glow": 1.28,
+    "bloom": {"intensity": 0.78, "strength": 0.88, "threshold": 0.75, "bloom": 0.044},
+    "areas": [
+      {"rect": [-1520, -780, -938, -367], "ambient": ["9aafbd", "7181a6"], "ambient_energy": [0.56, 0.42], "sun": ["c8e5f4", "a4b5e8"], "sun_energy": [0.46, 0.23]},
+      {"rect": [-753, -284, 51, 252], "ambient": ["c6aba2", "94859f"], "ambient_energy": [0.49, 0.36], "sun_energy": [0.51, 0.22]},
+      {"rect": [189, -778, 740, -365], "ambient": ["bac4d7", "7185a9"], "sun_energy": [0.68, 0.27], "ambient_energy": [0.62, 0.47]},
+      {"rect": [184, 354, 756, 769], "ambient": ["d8b3b2", "9482a4"], "ambient_energy": [0.54, 0.37], "sun_energy": [0.73, 0.25]},
+      {"rect": [-1712, -346, -754, 336], "sun_energy": [0.97, 0.54], "ambient_energy": [0.63, 0.72]}
+    ],
+    "carried": {"color": "ffcf91", "range": 4.6, "day": 0.08, "night": 0.61}
+  },
+  "wall_height": 3.58,
+  "wall_looks": [
+    {"rect": [-1504, -768, -960, -352], "style": "boards", "wall": "57423a", "colors": ["403031", "462f29", "4c3533", "533626"], "tile_roof": "gable", "tiles": ["313c44", "4f565a", "4f6064", "445058"]},
+    {"rect": [-752, -288, 64, 256], "style": "plaster", "wall": "c6b69f", "tile_roof": "hip", "tiles": ["293e43", "3d6264", "4b545a", "344b58"]},
+    {"rect": [192, -768, 736, -352], "style": "plaster", "wall": "e3d6b8", "tile_roof": "scroll", "tiles": ["324e4e", "497263", "4d7468", "53666c"]},
+    {"rect": [192, 336, 736, 752], "style": "plaster", "wall": "e2c7b0", "tile_roof": "gable", "tiles": ["554b55", "656376", "796669", "695967"]},
+    {"rect": [-1723, -358, -752, 356], "style": "brick", "colors": ["696665", "635f59", "767065", "675e5c"], "mortar": "514845"},
+    {"rect": [58, -370, 1740, 361], "style": "palace", "colors": ["cdbca2", "d7c6ad", "caba9f", "d3bda3"], "coping": "374e52", "brick": "967964", "foot": "5b5b58", "alkali": "d8caaf"}
+  ],
+  "ground": {
+    "path": {"style": "scree", "packed": true, "clean": true, "colors": ["856139", "9b7444", "b18753", "bc935b", "c7a56e", "d2b77d"], "gravel": 0.11, "pebbles": ["906b47", "caa66b"], "stones": 0.006},
+    "floor_wood": {"style": "planks", "colors": ["663120", "6b3527", "753921", "71402a", "7e432c"]},
+    "floor_yard": {"style": "slabs", "lengths": [3, 4, 5], "depths": [2, 3], "hewn": true, "stones": ["646969", "6b7473", "787f75", "676e6b"], "bed": "4c504b", "cracks": 0.15, "joint": 0.021, "broken": 0.085, "tufts": 0.04, "sunk": 0.02, "moss": "6d743a", "moss_chance": 0.17},
+    "grass": {"colors": ["465f35", "546a39", "61773e", "59683a", "67783b"]}
+  },
+  "flora": {
+    "grass_density": 0.42,
+    "density": {"floor_yard": 0},
+    "wind": 0.37,
+    "butterflies": 7,
+    "areas": [
+      {"rects": [[61, -65, 866, 48], [407, -370, 529, 354]], "grass_density": 0.01, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "stones": ["938366", "8f8676", "9e927e", "978d76"], "joint": 0.025, "bed": "4e4e39", "cracks": 0.26, "broken": 0.15, "tufts": 0.064, "sunk": 0.04, "hewn": true, "moss": "556d38", "moss_chance": 0.52}}},
+      {"rect": [-1498, -765, -965, -351], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["473d38", "59483d", "4d3e3a", "534138"]}}},
+      {"rect": [180, -764, 737, -346], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["885230", "905934", "955438", "7a4734"]}}},
+      {"rect": [180, 346, 737, 752], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["905640", "a1644e", "8f4f40", "9d5e49"]}}}
+    ]
+  },
+  "life": {
+    "snow.schoolhall": {
+      "hangings": ["couplet", "wall_lamp"],
+      "hang": 0.07,
+      "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "moths", "max": 2}]
+    },
+    "snow.weapon_storage": {
+      "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "dust", "count": 9, "color": "b7cbd2"}]
+    }
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-1618, -275, -879, 187], "count": 37, "color": "e5c487", "height": [0.1, 1.15], "wind": [0.68, 0.13], "size": [0.045, 0.028, 0.038], "day": true}
+    ],
+    "fall": [
+      {"rect": [91, -254, 400, 165], "count": 17, "height": 3.83, "colors": ["e88d82", "ffe1c7", "f3bb98"], "wind": [0.55, 0.17]},
+      {"rect": [946, -262, 1308, 125], "count": 9, "height": 4.08, "colors": ["af6e29", "cc8731", "ce993a"], "wind": [0.5, 0.28]}
+    ],
+    "fireflies": [
+      {"rect": [119, -218, 795, 228], "count": 18, "height": 1.16, "color": "e0f88c"}
+    ],
+    "orioles": [
+      {"at": [299, -177], "cover": [168, -256], "size": 0.8},
+      {"at": [633, 144], "cover": [756, 227], "size": 0.67}
+    ]
   },
   "props": [
-    {"kind": "hanging_lantern", "at": [-1560, -208]},
-    {"kind": "hanging_lantern", "at": [-900, 192]},
-    {"kind": "hanging_lantern", "at": [-1360, -640]},
-    {"kind": "hanging_lantern", "at": [-1120, -448]},
-    {"kind": "window", "at": [-1232, -732], "size": [64, 16], "rotation": 0},
+    {"kind": "hanging_lantern", "at": [-1617, -284], "paper": "db6031", "glow": "ffb563", "ribbed": 0.82, "height": 3.11, "flicker": 0.068},
+    {"kind": "hanging_lantern", "at": [-800, 250], "paper": "db6031", "glow": "ffb563", "ribbed": 1, "height": 3.22, "flicker": 0.075},
+    {"kind": "hanging_lantern", "at": [-1360, -640], "paper": "db6031", "glow": "ffb563", "ribbed": 0.82, "height": 3.33, "flicker": 0.082},
+    {"kind": "hanging_lantern", "at": [-1120, -448], "paper": "db6031", "glow": "ffb563", "ribbed": 1, "height": 3.11, "flicker": 0.056},
+    {"kind": "window", "at": [-1232, -732], "size": [86, 16], "paper_lattice": true},
     {"kind": "stairwell", "at": [-1208, -568], "size": [48, 48], "portal": "snow.weapon_storage.down"},
-    {"kind": "wall_scroll", "at": [-560, -252], "size": [40, 8], "rotation": 0, "calligraphy": true},
-    {"kind": "wall_scroll", "at": [-272, -252], "size": [40, 8], "rotation": 0, "calligraphy": true},
-    {"kind": "window", "at": [-416, -252], "size": [64, 16], "rotation": 0},
-    {"kind": "rug", "at": [-352, -16], "size": [352, 176], "cloth": "775a4d", "border": "b4a078"},
-    {"kind": "hanging_lantern", "at": [-560, -96]},
-    {"kind": "hanging_lantern", "at": [-176, 128]},
-    {"kind": "hanging_lantern", "at": [200, -176]},
-    {"kind": "hanging_lantern", "at": [736, 144]},
+    {"kind": "wall_scroll", "at": [-560, -252], "size": [51, 12], "rotation": 0, "calligraphy": true, "ink": "38292b"},
+    {"kind": "wall_scroll", "at": [-272, -252], "size": [51, 12], "rotation": 0, "calligraphy": true, "ink": "38292b"},
+    {"kind": "window", "at": [-416, -252], "size": [86, 16], "paper_lattice": true},
+    {"kind": "rug", "at": [-352, -16], "size": [352, 176], "cloth": "7a2e25", "border": "a77938", "motif": "d7ad63", "medallion": "2d3c41", "weave": "waves"},
+    {"kind": "hanging_lantern", "at": [-560, -96], "paper": "cf4828", "glow": "ffb563", "ribbed": 0.82, "height": 3.22, "flicker": 0.068},
+    {"kind": "hanging_lantern", "at": [-176, 128], "paper": "cf4828", "glow": "ffb563", "ribbed": 1, "height": 3.33, "flicker": 0.075},
+    {"kind": "hanging_lantern", "at": [136, -178], "paper": "f4bd84", "glow": "ffd181", "ribbed": 0.82, "height": 3.11, "flicker": 0.082},
+    {"kind": "hanging_lantern", "at": [786, 164], "paper": "f2a071", "glow": "ffd181", "ribbed": 1, "height": 3.22, "flicker": 0.056},
     {"kind": "pot", "at": [144, 144]},
     {"kind": "pot", "at": [736, -144]},
-    {"kind": "window", "at": [368, -732], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [592, -732], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [464, -464]},
-    {"kind": "runner", "at": [464, -432], "size": [176, 48]},
-    {"kind": "window", "at": [304, 372], "size": [64, 16], "rotation": 180},
-    {"kind": "window", "at": [624, 372], "size": [64, 16], "rotation": 180},
-    {"kind": "wall_scroll", "at": [700, 512], "size": [40, 8], "rotation": -90, "portrait": true},
-    {"kind": "hanging_lantern", "at": [368, 512]},
-    {"kind": "hanging_lantern", "at": [592, 624]},
-    {"kind": "rug", "at": [448, 560], "size": [176, 112], "cloth": "88736c", "border": "b4a078"},
+    {"kind": "window", "at": [368, -732], "size": [86, 16], "paper_lattice": true},
+    {"kind": "window", "at": [592, -732], "size": [86, 16], "paper_lattice": true},
+    {"kind": "hanging_lantern", "at": [464, -464], "paper": "f4bd84", "glow": "ffd181", "ribbed": 0.82, "height": 3.33, "flicker": 0.068},
+    {"kind": "runner", "at": [464, -432], "size": [176, 48], "cloth": "364d64", "motif": "b2b79e", "border": "998563", "weave": "leaf"},
+    {"kind": "window", "at": [304, 372], "size": [86, 16], "paper_lattice": true},
+    {"kind": "window", "at": [624, 372], "size": [86, 16], "paper_lattice": true},
+    {"kind": "wall_scroll", "at": [700, 512], "size": [92, 12], "rotation": -90, "portrait": true, "robe": "bb4e44", "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [368, 512], "paper": "f2a071", "glow": "ffd181", "ribbed": 1, "height": 3.11, "flicker": 0.075},
+    {"kind": "hanging_lantern", "at": [592, 624], "paper": "f2a071", "glow": "ffd181", "ribbed": 0.82, "height": 3.22, "flicker": 0.082},
+    {"kind": "rug", "at": [448, 560], "size": [176, 112], "cloth": "834348", "border": "b4a078", "motif": "d2a579", "medallion": "583741", "weave": "peony"},
     {"kind": "slippers", "at": [304, 608], "cloth": "827766"},
-    {"kind": "closed_door", "at": [1660, -16], "size": [80, 16], "rotation": -90},
-    {"kind": "closed_door", "at": [1280, -284], "size": [80, 16]},
-    {"kind": "closed_door", "at": [1280, 252], "size": [80, 16], "rotation": 180},
-    {"kind": "hanging_lantern", "at": [1024, -176]},
-    {"kind": "hanging_lantern", "at": [1536, 144]},
+    {"kind": "closed_door", "at": [1660, -16], "size": [80, 16], "rotation": -90, "color": "712621", "oiled": "712621", "trim": "bd8852"},
+    {"kind": "closed_door", "at": [1280, -284], "size": [80, 16], "color": "5a3829", "oiled": "5a3829", "trim": "90704c"},
+    {"kind": "closed_door", "at": [1280, 252], "size": [80, 16], "rotation": 180, "color": "5a3829", "oiled": "5a3829", "trim": "90704c"},
+    {"kind": "hanging_lantern", "at": [1011, -221], "paper": "cf4b33", "glow": "ffd181", "ribbed": 1, "height": 3.33, "flicker": 0.056},
+    {"kind": "hanging_lantern", "at": [1614, 161], "paper": "cf4b33", "glow": "ffd181", "ribbed": 0.82, "height": 3.11, "flicker": 0.068},
     {"kind": "pot", "at": [960, -240]},
-    {"kind": "pot", "at": [1616, 208]}
+    {"kind": "pot", "at": [1616, 208]},
+    {"kind": "banner_cloth", "at": [-1551, -317], "size": [52, 16], "cloth": "942d24", "wall_mounted": true},
+    {"kind": "banner_cloth", "at": [-902, -317], "size": [52, 16], "cloth": "a13028", "wall_mounted": true},
+    {"kind": "wall_sword", "at": [-1339, -734], "size": [56, 12], "blade": "a2b3b7", "height": 2.05, "wall_mounted": true},
+    {"kind": "wall_sword", "at": [-1339, -734], "size": [56, 12], "blade": "ccc9ba", "height": 1.55, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-136, -253], "size": [104, 12], "birds": true, "bloom": "a63331", "ink": "42262d"},
+    {"kind": "wall_scroll", "at": [490, -733], "size": [60, 12], "ink": "384041"},
+    {"kind": "lantern_string", "points": [[88, -271, 3.58], [220, -320, 3.59]], "paper": "fc9865", "spacing": 1.62, "reach": 4.28, "night": 1.24, "sag": 0.32},
+    {"kind": "lantern_string", "points": [[1320, -286, 3.48], [1660, -184, 3.52]], "paper": "d94d22", "spacing": 2.24, "reach": 4.68, "night": 1.64, "sag": 0.25},
+    {"kind": "tree", "at": [88, -200], "size": [12, 12], "occludes": true, "species": "crabapple", "scale": 0.92, "variant": 3, "layered": true, "colors": ["754042", "984951", "b95c5c", "c66667", "e08c79", "e8aca1", "ffc4ae", "ffe8cc"], "wall_mounted": true, "rotation": 52},
+    {"kind": "tree", "at": [856, 184], "size": [12, 12], "occludes": true, "species": "osmanthus", "scale": 0.97, "variant": 4, "layered": true, "colors": ["294239", "41613c", "557b40", "7b9345", "a7b344", "efb134", "ffcc5c", "ffe49c"], "wall_mounted": true, "rotation": -72},
+    {"kind": "tree", "at": [968, -296], "size": [12, 12], "occludes": true, "species": "maple", "scale": 0.94, "variant": 5, "layered": true, "colors": ["48412f", "6f4a2e", "8a5f23", "b77935", "d9962b", "e4b351", "f5c854", "ffd475"], "wall_mounted": true, "rotation": 20},
+    {"kind": "tree", "at": [-1576, -328], "size": [12, 12], "occludes": true, "species": "old_pine", "scale": 1.18, "variant": 1, "layered": true, "colors": ["283939", "2f503d", "496d47", "71894a", "819056", "bbc870"], "wall_mounted": true},
+    {"kind": "ferns", "at": [167, -197], "count": 6, "scale": 0.63},
+    {"kind": "ferns", "at": [731, 264], "count": 5, "scale": 0.56},
+    {"kind": "ferns", "at": [703, -266], "count": 5, "scale": 0.6},
+    {"kind": "ferns", "at": [111, -123], "count": 7, "scale": 0.7},
+    {"kind": "ferns", "at": [993, -251], "count": 5, "scale": 0.64},
+    {"kind": "tracks", "points": [[-1250, -297], [-1240, -183], [-1197, -108]], "print": "boot", "color": "986943", "spacing": 0.6},
+    {"kind": "ferns", "at": [1610, -242], "count": 7, "scale": 0.78},
+    {"kind": "ferns", "at": [1598, 224], "count": 5, "scale": 0.82},
+    {"kind": "ferns", "at": [1041, 239], "count": 6, "scale": 0.81}
   ],
   "actors": {
-    "default": {
-      "coat": "887b56"
-    },
-    "native.npc.wooden_dummy.1": {
-      "coat": "a07c4e"
-    },
-    "native.npc.wooden_dummy.2": {
-      "coat": "94703f"
-    },
-    "native.npc.wooden_dummy.3": {
-      "coat": "7a5a35"
-    },
-    "native.npc.wooden_dummy.4": {
-      "coat": "6b4e2c"
-    },
-    "native.npc.wooden_dummy.5": {
-      "coat": "3a2e24"
-    }
+    "default": {"coat": "887b56"},
+    "native.npc.wooden_dummy.1": {"coat": "a07c4e"},
+    "native.npc.wooden_dummy.2": {"coat": "94703f"},
+    "native.npc.wooden_dummy.3": {"coat": "7a5a35"},
+    "native.npc.wooden_dummy.4": {"coat": "6b4e2c"},
+    "native.npc.wooden_dummy.5": {"coat": "3a2e24"}
   }
 }

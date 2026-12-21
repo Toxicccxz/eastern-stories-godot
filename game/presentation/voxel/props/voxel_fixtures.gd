@@ -691,6 +691,20 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var y: float = float(data.get("height",1.7))
 			for x: float in [-0.3,0.3]:
 				s.box(root,Vector3(x,y-0.02,0.06),Vector3(0.06,0.06,0.12),"5a4634")
+			if data.has("sheath"):
+				# The blade is gone. Worn lacquer shows bare wood, the tassel is new.
+				s.box(root,Vector3(0,y+0.06,0.1),Vector3(1.56,0.132,0.093),String(data["sheath"]))
+				for x: float in [-0.77,-0.55,0.67,0.77]:
+					s.box(root,Vector3(x,y+0.06,0.1),Vector3(0.068,0.156,0.111),"bd9153")
+				s.box(root,Vector3(-0.805,y+0.06,0.1),Vector3(0.008,0.09,0.065),"211625")
+				for i: int in 6:
+					s.box(root,Vector3(-0.42+i*0.183,y+0.04+0.034*sin(i),0.148),Vector3(0.086,0.038,0.012),"af7650")
+				s.box(root,Vector3(-0.55,y-0.113,0.126),Vector3(0.04,0.216,0.046),"cd4133")
+				s.box(root,Vector3(-0.55,y-0.23,0.126),Vector3(0.104,0.112,0.095),"efb451")
+				for i: int in 5:
+					var length := 0.28+0.068*sin(i*1.73)
+					s.box(root,Vector3(-0.63+i*0.04,y-0.27-length/2,0.126),Vector3(0.04,length,0.06),"dc2927" if i%2==0 else "ae1f2d")
+				return true
 			s.box(root,Vector3(0.1,y+0.04,0.1),Vector3(1.05,0.07,0.035),String(data.get("blade","a47c4e")))
 			s.box(root,Vector3(-0.47,y+0.04,0.1),Vector3(0.05,0.22,0.06),"6b4a32")
 			s.box(root,Vector3(-0.6,y+0.04,0.1),Vector3(0.22,0.06,0.05),"7a5a3e")

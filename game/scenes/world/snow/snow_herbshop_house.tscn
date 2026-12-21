@@ -151,17 +151,17 @@ layout_path = "res://data/snow/voxel/herbshop_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -192)
-metadata/look = {"kind": "herb_cabinet", "occludes": true}
+metadata/look = {"kind": "herb_cabinet", "cedar": true, "occludes": true}
 metadata/footprint = Vector2(384, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -112)
-metadata/look = {"kind": "shop_counter", "goods": "herbs", "wood": "75503b", "cloth": "7d8861"}
+metadata/look = {"kind": "shop_counter", "goods": "herbs", "counting": true, "wood": "5e3024", "cloth": "458378"}
 metadata/footprint = Vector2(320, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, 184)
-metadata/look = {"kind": "shelf", "occludes": true}
+metadata/look = {"kind": "drying_rack", "trays": true, "tiers": 4, "wood": "915933", "colors": ["bd8c45", "92aa54", "d07138", "748b38", "e9c07d"], "rotation": 180, "occludes": true}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]

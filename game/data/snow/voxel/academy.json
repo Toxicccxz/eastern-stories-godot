@@ -1,24 +1,58 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
+  "camera_size": 13.4,
+  "detailed_people": true,
+  "note": "school.c: a swept schoolroom with a landscape, the only door to the street on the north. Students face the south desk.",
   "palette": {
-    "wood": ["967f5f", "a48c69", "ac9370"],
-    "wall": "c9c6a9"
+    "footing": ["363136", "564844", "585050", "71645e", "815437"],
+    "wood": ["79503a", "60402e", "895c39"],
+    "wall": "ded4b8",
+    "beam": "594129",
+    "floor_wear": {"floor_wood": "b67f4c"}
+  },
+  "wall_height": 3.56,
+  "light": {
+    "sun_angle": {"dawn": [-25, -63], "day": [-37, -41], "dusk": [-24, 62], "night": [-43, -55]},
+    "sun": ["ffefc0", "99b9ef"],
+    "sun_energy": [0.91, 0.36],
+    "ambient": ["b2cccf", "7b9bc8"],
+    "ambient_energy": [0.65, 0.52],
+    "sky": {"dawn": "ac907b", "day": "85a3a5", "dusk": "ae7162", "night": "152539"},
+    "window_glow": 1.38,
+    "lamp_glow": 1.07,
+    "bloom": {"threshold": 0.77, "intensity": 0.71, "strength": 0.83, "bloom": 0.04},
+    "carried": {"color": "ffe0b2", "range": 4.6, "day": 0.04, "night": 0.58}
+  },
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["89542f", "844d2e", "935e3b", "986846", "a3724b"]}
+  },
+  "wall_looks": [
+    {"rect": [-352, -240, 336, -174], "style": "plaster", "wall": "e3daba"},
+    {"rect": [-352, -174, -288, 240], "style": "boards", "colors": ["66442f", "65412e", "735139"]}
+  ],
+  "life": {
+    "snow.school": {
+      "hangings": ["wall_scroll:calligraphy", "calendar", "wall_shelf"],
+      "hang": 0.105,
+      "ambience": [{"kind": "sunbeam", "max": 3}, {"kind": "moths", "max": 1}]
+    }
   },
   "props": [
-    {"kind": "window", "at": [-192, -204], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [176, -204], "size": [64, 16], "rotation": 0},
-    {"kind": "closed_door", "at": [-316, 0], "size": [80, 16], "rotation": 90},
-    {"kind": "wall_scroll", "at": [232, -204], "size": [40, 8], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-112, -48]},
-    {"kind": "hanging_lantern", "at": [112, 64]},
-    {"kind": "runner", "at": [-8, -96], "size": [176, 48]},
-    {"kind": "sign", "at": [-8, 204], "size": [80, 16], "rotation": 180, "text": "书院", "wall_mounted": true}
+    {"kind": "window", "at": [-201, -204], "size": [106, 16], "paper_lattice": true},
+    {"kind": "window", "at": [106, -204], "size": [86, 16], "paper_lattice": true},
+    {"kind": "window", "at": [301, -56], "size": [96, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [236, -204], "size": [108, 8], "ink": "344c51", "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-104, -204], "size": [35, 8], "calligraphy": true, "ink": "37403c", "wall_mounted": true},
+    {"kind": "closed_door", "at": [-316, 0], "size": [80, 16], "rotation": 90, "oiled": "6b422c", "color": "6b422c", "trim": "896244"},
+    {"kind": "hanging_lantern", "at": [-109, -81], "paper": "f0d894", "glow": "ffcb76", "height": 3.17, "ribbed": 0.77, "flicker": 0.036},
+    {"kind": "hanging_lantern", "at": [153, 103], "paper": "eee0b3", "glow": "ffdda1", "height": 3.07, "ribbed": 0.77, "flicker": 0.054},
+    {"kind": "runner", "at": [-16, -101], "size": [258, 52], "cloth": "365753", "border": "c8ac72", "motif": "91a792", "weave": "waves"},
+    {"kind": "rug", "at": [-16, 152], "size": [207, 95], "cloth": "2b4946", "border": "967953", "motif": "879b76", "medallion": "854740", "weave": "leaf"},
+    {"kind": "sign", "at": [-8, 204], "size": [80, 16], "rotation": 180, "text": "书院", "wall_mounted": true},
+    {"kind": "glow", "at": [-48, 126], "color": "ffdda0", "range": 3.5, "height": 2.14, "day": 0.51, "night": 1.03, "flicker": 0.04}
   ],
   "actors": {
-    "default": {
-      "coat": "887b56"
-    }
+    "default": {"coat": "887b56"}
   }
 }

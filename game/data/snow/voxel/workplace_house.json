@@ -1,25 +1,64 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {
-    "wall": "c0b28e"
+  "camera_size": 15.12,
+  "wall_height": 3.75,
+  "detailed_people": true,
+  "actors": {"default": {"coat": "887b56"}},
+  "palette": {"footing": ["362526", "655042", "715344", "6b4b37", "855739"], "wall": "c6a45e", "wood": ["986548", "b17d4a", "8a5536", "a07245"], "beam": "523526", "floor_wear": {"floor_wood": "9a7650", "floor_yard": "9d7f65"}},
+  "surfaces": {"snow.workplace": "floor_wood"},
+  "reshape": [
+    {"rect": [-64, -96, 176, 96], "from": ["floor_wood"], "to": "floor_yard"},
+    {"rect": [-320, -48, -64, 48], "from": ["floor_wood"], "to": "floor_yard", "note": "A hard brick apron from the millstone out to the street. Drier boards along both walls for storing grain."}
+  ],
+  "ground": {
+    "boundary": {"colors": ["534234", "433327", "47342b"]},
+    "floor_wood": {"style": "planks", "colors": ["735239", "82603b", "7f5538", "674229", "956f4b"], "worn": ["b38653", "bb9966"]},
+    "floor_yard": {"style": "slabs", "lengths": [2, 2], "depths": [1, 1], "stones": ["7b6560", "8c7463", "896850", "7f6359", "99775f", "8f725d"], "bed": "543e2e", "hewn": true, "joint": 0.019, "cracks": 0.11, "broken": 0.028, "sunk": 0.03, "tufts": 0, "worn": ["ad8663", "b08c6b"]}
   },
-  "surfaces": {
-    "snow.workplace": "path"
+  "light": {
+    "ambient": {"dawn": "cfbaa4", "day": "d1d1bf", "dusk": "d2a386", "night": "9699c9", "midnight": "868dc5"},
+    "ambient_energy": {"dawn": 0.45, "day": 0.43, "dusk": 0.41, "night": 0.38, "midnight": 0.35},
+    "sun": {"dawn": "ffd38c", "day": "ffe5a1", "dusk": "ff984e", "night": "a5b6de", "midnight": "a8b2dd"},
+    "sun_energy": {"dawn": 0.52, "day": 0.45, "dusk": 0.52, "night": 0.24, "midnight": 0.19},
+    "lamp_glow": 1.12, "window_glow": 1.26,
+    "bloom": {"intensity": 0.78, "strength": 0.81, "threshold": 0.91, "bloom": 0.032},
+    "carried": {"day": 0.03, "night": 0.51, "range": 4.28, "color": "ffdb9b"}
+  },
+  "life": {
+    "snow.workplace": {"hangings": [], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-52, -192, 94, -16], "count": 36, "color": "fff4bb", "size": [0.04, 0.028, 0.04], "alpha": 0.69, "day": true, "height": [0.48, 2.85], "wind": [0.18, 0.14]},
+      {"rect": [35, -33, 161, 68], "count": 16, "color": "f8df97", "size": [0.042, 0.023, 0.036], "alpha": 0.66, "height": [0.16, 1.2], "wind": [0.3, 0.06]}
+    ]
   },
   "props": [
-    {"kind": "window", "at": [80, -204], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [300, 32], "size": [72, 16], "rotation": -90},
-    {"kind": "hanging_lantern", "at": [-96, 56]},
-    {"kind": "hanging_lantern", "at": [176, -80]},
-    {"kind": "straw_patch", "at": [152, -112], "size": [112, 80]},
-    {"kind": "straw_patch", "at": [224, 112], "size": [88, 72]},
-    {"kind": "sign", "at": [-8, -204], "size": [80, 16], "text": "米厂", "wall_mounted": true}
-  ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+    {"kind": "window", "at": [-15, -204], "size": [87, 16], "paper_lattice": true},
+    {"kind": "window", "at": [78, -204], "size": [84, 16], "paper_lattice": true},
+    {"kind": "light_shaft", "at": [26, -191], "size": [167, 126], "rotation": 12, "height": 2.74, "soft": true, "rays": 6, "floor_patch": false, "haze": [0.102, 0.021], "light": "ffedb1", "color": "ffedaa", "day": 1.04, "night": 0.21, "range": 7.6},
+    {"kind": "window", "at": [300, 46], "size": [83, 16], "rotation": -90},
+    {"kind": "sign", "at": [-316, -108], "size": [83, 16], "rotation": 90, "height": 2.86, "frame": "97652d", "letters": "2f251c", "board": "deb265", "pixel_size": 0.014, "tall": 0.72, "text": "米厂", "wall_mounted": true},
+    {"kind": "notices", "at": [-318, -106], "size": [67, 16], "rotation": 90, "elevation": -0.22, "colors": ["ddcc97", "e5d6ae", "e0b679"], "wall_mounted": true},
+    {"kind": "ledger_hook", "at": [-318, 88], "rotation": 90, "wall_mounted": true},
+    {"kind": "straw_cape", "at": [-318, 148], "rotation": 90, "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [-244, -206], "size": [62, 16], "tools": "sickles", "wall_mounted": true},
+    {"kind": "straw_cape", "at": [-191, -206], "size": [22, 18], "wall_mounted": true},
+    {"kind": "string_hang", "at": [302, -144], "rotation": -90, "goods": "corn", "elevation": 0.35, "seed": 6, "wall_mounted": true},
+    {"kind": "string_hang", "at": [302, -126], "rotation": -90, "goods": "corn", "elevation": 0.15, "seed": 7, "wall_mounted": true},
+    {"kind": "string_hang", "at": [302, -108], "rotation": -90, "goods": "corn", "elevation": 0.44, "seed": 8, "wall_mounted": true},
+    {"kind": "string_hang", "at": [168, -206], "goods": "corn", "elevation": 0.46, "seed": 3, "wall_mounted": true},
+    {"kind": "string_hang", "at": [189, -206], "goods": "corn", "elevation": 0.21, "seed": 4, "wall_mounted": true},
+    {"kind": "wall_shelf", "at": [253, -206], "size": [52, 16], "seed": 19, "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [302, -64], "rotation": -90, "size": [49, 16], "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-153, 94], "height": 3.1, "ribbed": 0.94, "paper": "cd5825", "glow": "ffac4b", "flicker": 0.047},
+    {"kind": "hanging_lantern", "at": [149, -69], "height": 3.16, "ribbed": 0.88, "paper": "e59538", "glow": "ffb551", "flicker": 0.065},
+    {"kind": "hanging_lantern", "at": [212, 131], "height": 2.94, "ribbed": 0.82, "glow": "ffb063", "paper": "bb471c", "flicker": 0.057},
+    {"kind": "rope_coil", "at": [-181, -172], "size": [27, 26], "seed": 4},
+    {"kind": "rope_coil", "at": [290, 124], "size": [27, 28], "seed": 6},
+    {"kind": "straw_patch", "at": [201, -139], "size": [109, 48]},
+    {"kind": "straw_patch", "at": [222, 142], "size": [100, 49]},
+    {"kind": "straw_patch", "at": [-274, 158], "size": [78, 46]}
+  ]
 }

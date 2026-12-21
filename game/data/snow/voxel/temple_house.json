@@ -1,22 +1,60 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 25,
+  "camera_size": 15.55,
+  "detailed_people": true,
+  "note": "temple.c: a red-faced city god. Decades of incense blacken the shrine between two old windows.",
   "palette": {
-    "wood": ["74634c", "806c51", "8d7759"],
-    "wall": "969781"
+    "footing": ["322023", "453738", "513835", "523837", "773b25"],
+    "wood": ["59372b", "523024", "714538"],
+    "wall": "aa8561",
+    "beam": "4f2822",
+    "floor_wear": {"floor_yard": "886950"}
+  },
+  "wall_height": 4.14,
+  "surfaces": {"snow.temple": "floor_yard"},
+  "light": {
+    "sun_angle": {"dawn": [-25, 64], "day": [-46, 51], "dusk": [-27, -41], "night": [-45, -65]},
+    "sun": ["ffc786", "abbef7"],
+    "sun_energy": [0.52, 0.25],
+    "ambient": ["b2999d", "8a86b8"],
+    "ambient_energy": [0.41, 0.37],
+    "window_glow": 1.11,
+    "lamp_glow": 1.36,
+    "sky": {"dawn": "80585c", "day": "846c60", "dusk": "814e43", "night": "1a1529"},
+    "bloom": {"threshold": 0.78, "intensity": 0.74, "strength": 0.94, "bloom": 0.04},
+    "carried": {"color": "ffc17a", "range": 4.3, "day": 0.08, "night": 0.52}
+  },
+  "ground": {
+    "floor_yard": {"style": "slabs", "lengths": [2, 3, 4], "depths": [2, 2, 3], "joint": 0.022, "bed": "352e32", "hewn": true, "stones": ["655353", "715e55", "755d4f", "5d4e4b"], "cracks": 0.34, "broken": 0.12, "sunk": 0.03, "tufts": 0}
+  },
+  "wall_looks": [
+    {"rect": [-202, -288, 177, -224], "style": "brick", "colors": ["453633", "3a2e2c", "352f31", "4f3830"], "mortar": "282428"},
+    {"rect": [-419, -275, 400, 273], "style": "boards", "colors": ["703932", "562c2a", "62382b", "663829"]}
+  ],
+  "life": {
+    "snow.temple": {
+      "hangings": ["talismans", "banner_cloth", "couplet"],
+      "hang": 0.12,
+      "grime": 0.86,
+      "ambience": [{"kind": "moths", "max": 2}, {"kind": "sunbeam", "max": 1}, {"kind": "dust", "color": "ecc795", "count": 11}]
+    }
   },
   "props": [
-    {"kind": "window", "at": [-240, -236], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [240, -236], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-240, -64]},
-    {"kind": "hanging_lantern", "at": [256, 48]},
-    {"kind": "rug", "at": [-8, -32], "size": [160, 112], "cloth": "766b51", "border": "b4a078"},
-    {"kind": "sign", "at": [-8, -236], "size": [112, 16], "text": "城隍庙", "wall_mounted": true}
+    {"kind": "window", "at": [-258, -236], "size": [78, 16], "paper_lattice": true},
+    {"kind": "window", "at": [246, -236], "size": [78, 16], "paper_lattice": true},
+    {"kind": "sign", "at": [-8, -236], "size": [112, 16], "text": "城隍庙", "wall_mounted": true, "height": 3.65, "letters": "f7ce6d", "board": "471e14", "frame": "a46a37"},
+    {"kind": "paper_charms", "at": [-147, -237], "size": [88, 16], "height": 2.14, "count": 9, "wall_mounted": true},
+    {"kind": "paper_charms", "at": [138, -237], "size": [99, 16], "height": 2.13, "count": 11, "wall_mounted": true},
+    {"kind": "rug", "at": [-8, -58], "size": [253, 137], "cloth": "732721", "border": "c6813d", "motif": "bd7042", "medallion": "422631", "weave": "peony", "elevation": 0.116},
+    {"kind": "prayer_cushion", "at": [-83, -61], "rotation": -6, "size": [41, 41], "elevation": 0.148},
+    {"kind": "prayer_cushion", "at": [-14, -53], "size": [45, 45], "elevation": 0.148},
+    {"kind": "prayer_cushion", "at": [65, -63], "size": [41, 41], "rotation": 7, "worn": false, "elevation": 0.148},
+    {"kind": "hanging_lantern", "at": [-190, -150], "paper": "d04221", "glow": "ff853a", "height": 3.52, "ribbed": 1.1, "flicker": 0.11},
+    {"kind": "hanging_lantern", "at": [178, -150], "paper": "e74e25", "glow": "ffa84a", "height": 3.47, "ribbed": 1.1, "flicker": 0.076},
+    {"kind": "hanging_lantern", "at": [232, 123], "paper": "ca582d", "glow": "ffbe68", "height": 3.23, "ribbed": 0.83, "flicker": 0.093}
   ],
   "actors": {
-    "default": {
-      "coat": "887b56"
-    }
+    "default": {"coat": "887b56"}
   }
 }

@@ -1071,10 +1071,14 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 ## leaves its empty corners open. Rows with the same runs merge into one slab.
 func _plinth(cells: Dictionary[Vector2i, String]) -> void:
 	var rows: Dictionary[int, Array] = {}
+	var masonry: Array = palette.get("footing", [])
+	var footprint: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in cells:
 		# A pool indoors (晚月庄's 小花池) sinks below the floor: no plinth over it.
 		if _floor_opening(Vector2(cell)) or water.levels.has(cell):
 			continue
+		if not masonry.is_empty():
+			footprint[cell] = true
 		if not rows.has(cell.y):
 			rows[cell.y] = []
 		rows[cell.y].append(cell.x)
@@ -1103,6 +1107,50 @@ func _plinth(cells: Dictionary[Vector2i, String]) -> void:
 		open = still
 	for slab: Rect2 in slabs:
 		shapes.box(self,point(slab.get_center())-Vector3(0,0.18,0),Vector3(slab.size.x/UNIT,0.14,slab.size.y/UNIT),"776b51")
+
+	# The heavy first course follows the perimeter of the painted floor,
+	# including a nook or a recessed entry. Keep the original clearance
+	# around stairwells and pools, with no ledge running across a hole.
+	if not masonry.is_empty():
+		_courses(footprint,masonry)
+
+
+func _courses(footprint: Dictionary[Vector2i, bool], stone: Array) -> void:
+	for pos: Vector2i in footprint:
+		for side: Vector2i in [Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP]:
+			if footprint.has(pos+side*16):
+				continue
+			var stride := Vector2i(-side.y,side.x)
+			var previous := pos-stride*16
+			if footprint.has(previous) and not footprint.has(previous+side*16):
+				continue
+			var count := 1
+			var next := pos+stride*16
+			while footprint.has(next) and not footprint.has(next+side*16):
+				count += 1
+				next += stride*16
+			_footing(pos,side,stride,count,stone)
+
+
+func _footing(pos: Vector2i, side: Vector2i, stride: Vector2i, count: int, stone: Array) -> void:
+	var front := Vector3(side.x,0,side.y)
+	var along := Vector3(stride.x,0,stride.y)
+	var start := point(Vector2(pos))-along*0.25+front*0.25
+	var vary := Shapes.spot_rng(start, 201)
+	# Dark mortar behind two staggered rows and a more even coping.
+	var mid := start+along*(count*0.25)
+	shapes.box(self,mid-front*0.075-Vector3.UP*0.55,along.abs()*(count*0.5)+front.abs()*0.08+Vector3.UP*0.64,stone[0])
+	for row: int in 2:
+		var offset := 0
+		while offset < count:
+			var units := mini(vary.randi_range(2,4) if offset>0 else 1+row,count-offset)
+			var size := units*0.5
+			var center := start+along*(offset*0.5+size*0.5)-Vector3.UP*(0.388+row*0.314)
+			var depth := vary.randf_range(0.078,0.119)
+			shapes.box(self,center-front*0.023,along.abs()*(size-0.014)+front.abs()*depth+Vector3.UP*0.299,stone[vary.randi_range(0,stone.size()-1)])
+			offset += units
+	shapes.box(self,mid-Vector3.UP*0.153,along.abs()*(count*0.5-0.008)+front.abs()*0.145+Vector3.UP*0.15,stone[-1])
+
 
 ## A narrow tiled cap on the high sections alone. The brackets, end tiles
 ## and uprights are part of the wall, so they disappear with the near side.

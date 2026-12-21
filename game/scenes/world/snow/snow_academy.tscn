@@ -162,32 +162,32 @@ layout_path = "res://data/snow/voxel/academy.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-112, 0)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "816040", "rotation": 180}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 0)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "926845", "rotation": 180, "cloth": "5b807a"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-112, 64)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "885e3f", "rotation": 180, "cloth": "456567"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 64)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "785737", "rotation": 180}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, 144)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "603f2f", "cloth": "365859", "vase": "b4bb95", "flowers": ["f5c99e", "e7965b"]}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(288, 136)
-metadata/look = {"kind": "bookcase", "rotation": -90, "occludes": true}
+metadata/look = {"kind": "bookcase", "wood": "5b3829", "rotation": -90, "occludes": true}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

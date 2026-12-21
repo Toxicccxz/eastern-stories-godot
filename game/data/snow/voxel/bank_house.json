@@ -1,23 +1,41 @@
 {
+  "note": "bank.c: a scholar's tidy counting room. Celadon silk, paired windows and two racks of silver on the lacquer counter.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {
-    "wood": ["8d7252", "967a57", "9e805b"],
-    "wall": "c8c1a0"
+  "camera_size": 14.4,
+  "wall_height": 4.28,
+  "detailed_people": true,
+  "palette": {"footing": ["292633", "443637", "523f3c", "67584f", "956842"], "wall": "dbcda8", "beam": "5b3425"},
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["653825", "925737", "c08b58"]},
+    "floor_wood": {"style": "planks", "colors": ["653825", "925737", "c08b58"]},
+    "boundary": {"colors": ["3a2821", "37241c", "41302b"]}
+  },
+  "light": {
+    "ambient": ["d7d7c2", "819dbe"], "ambient_energy": [0.49, 0.43],
+    "sun": ["ffedc3", "aecce8"], "sun_energy": [0.69, 0.25],
+    "sun_angle": {"dawn": [-21, -53], "day": [-38, -49], "dusk": [-21, 62], "night": [-38, 55], "midnight": [-51, 55]},
+    "lamp_glow": 1.16, "window_glow": 1.37,
+    "carried": {"color": "ffe3b1", "range": 4.5, "day": 0.06, "night": 0.5}
+  },
+  "ambience": {
+    "dust": [{"rect": [103, -199, 211, -47], "height": [0.19, 3.1], "count": 28, "size": [0.021, 0.035, 0.019], "wind": [0.08, 0.035], "color": "ffe5a8", "beam": true, "soft": true, "beam_from": [161, -202]}]
   },
   "props": [
-    {"kind": "window", "at": [-160, -204], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [144, -204], "size": [64, 16], "rotation": 0},
-    {"kind": "wall_scroll", "at": [-316, 32], "size": [40, 8], "rotation": 90, "calligraphy": true},
-    {"kind": "hanging_lantern", "at": [-112, 8]},
-    {"kind": "hanging_lantern", "at": [152, 24]},
-    {"kind": "rug", "at": [-8, 0], "size": [224, 112], "cloth": "64766c", "border": "b4a078"},
-    {"kind": "sign", "at": [80, -202], "size": [100, 16], "text": "钱庄", "wall_mounted": true}
+    {"kind": "window", "at": [-176, -204], "size": [106, 16], "paper_lattice": true},
+    {"kind": "window", "at": [160, -204], "size": [106, 16], "paper_lattice": true},
+    {"kind": "light_shaft", "at": [161, -202], "size": [93, 92], "height": 2.91, "soft": true, "rays": 6, "day": 1.57, "night": 0.12, "range": 5.12, "color": "fff1c7", "haze": [0.105, 0.013], "floor_patch": false},
+    {"kind": "sign", "at": [-8, -202], "size": [101, 12], "height": 3.13, "tall": 1.01, "text": "钱庄", "board": "143638", "frame": "88562c", "letters": "ffcf70:gloss", "pixel_size": 0.012, "wall_mounted": true},
+    {"kind": "ledger_hook", "at": [-87, -204], "wall_mounted": true},
+    {"kind": "steelyard", "at": [73, -201], "height": 2.47, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-316, -45], "size": [34, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-316, 20], "size": [68, 8], "rotation": 90, "birds": true, "bloom": "b7332a", "bird": "397c77", "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-316, 85], "size": [34, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
+    {"kind": "window", "at": [300, 109], "size": [83, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-216, -67], "height": 3.69, "paper": "c6411e", "glow": "ffae59", "ribbed": 1.13},
+    {"kind": "hanging_lantern", "at": [200, -67], "height": 3.69, "paper": "c6411e", "glow": "ffae59", "ribbed": 1.13},
+    {"kind": "glow", "at": [-6, -122], "height": 2.45, "color": "ffdf94", "day": 0.92, "night": 1.67, "range": 4.8},
+    {"kind": "rug", "at": [-8, 17], "size": [296, 183], "cloth": "17354a", "border": "dec286", "motif": "70b5c2", "weave": "waves"}
   ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+  "actors": {"default": {"coat": "887b56"}}
 }
