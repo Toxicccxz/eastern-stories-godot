@@ -11,7 +11,7 @@
     "ambient_energy": [0.42, 0.41],
     "sun": ["f8d892", "83adcd"],
     "sun_energy": [0.47, 0.19],
-    "areas": [{"rect": [-224, 32, 224, 368], "sky": ["acceda", "133050"], "ambient": ["b0cddc", "577bb7"], "ambient_energy": [0.67, 0.52], "sun": ["ffe6ae", "a3cff5"], "sun_energy": [1.35, 0.51]}],
+    "areas": [{"rect": [-224, 32, 224, 368], "sky": ["acceda", "0e2a34"], "ambient": ["b0cddc", "577bb7"], "ambient_energy": [0.67, 0.52], "sun": ["ffe6ae", "a3cff5"], "sun_energy": [1.35, 0.51]}],
     "bloom": {"intensity": 0.67, "strength": 1.04, "threshold": 0.83, "bloom": 0.036}
   },
   "ambience": {"dust": [{"rect": [47, -293, 201, -60], "count": 19, "color": "f7ce87", "wind": [0.03, -0.1]}]},
