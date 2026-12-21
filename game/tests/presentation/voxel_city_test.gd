@@ -75,6 +75,14 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"city.main":
 				await _check_main(tree, session, map)
 				Shapes.flushed.clear()
+			&"city.jail_hall", &"city.inn_upstairs":
+				var lamp := _view_of(map).geometry.find_child("OilLamp", true, false) as OmniLight3D
+				_check(lamp != null and lamp.get_meta("night_energy") > lamp.get_meta("day_energy"),
+					"%s: the desk wick casts a local light, brighter at night" % map_id)
+			&"city.huguo_hall":
+				var kinds := _kinds(_view_of(map))
+				_check("censer" in kinds and "temple_bell" in kinds and "buddha" in kinds,
+					"护国寺: the open incense bowl in the bell court, the Buddha beyond it")
 			&"city.bank_house": _check_bank(map)
 			&"city.weapon_house": _check_weapon(map)
 			&"city.cloth_house": _check_cloth(map)
@@ -411,6 +419,8 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 ## Both slopes must face up for backface culling. A reversed run can leave one half of
 ## a complete-looking roof invisible when seen from the other side of the street.
 func _check_pan_tiles(view: WorldVoxelView) -> void:
+	_check(view.geometry.find_children("RidgePigeon*", "Node3D", true, false).size() == 3,
+		"the inn vent has two pigeons on the cap and one on the exposed side ridge")
 	# The main slopes and porch tilework now share the facade's reveal batches.
 	_check(view.geometry.find_children("PanTiles*", "MeshInstance3D", true, false).is_empty(), "no curved skin over a stepped roof")
 	var revealed: Dictionary = {}

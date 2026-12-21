@@ -167,6 +167,20 @@ func _crocks(w: float, d: float) -> void:
 ## 铺盖: bedding rolled and tied, a spare quilt folded on top (`cloth`: their colour, one
 ## for both; picked otherwise).
 func _bedding(w: float, d: float) -> void:
+	if data.get("couch",false):
+		var cloth: String = data.get("cloth","77765a")
+		for x: float in [-w*0.44,w*0.44]:
+			for z: float in [-d*0.39,d*0.39]:
+				s.box(root,Vector3(x,0.18,z),Vector3(0.11,0.36,0.11),"4a2f22")
+		s.box(root,Vector3(0,0.38,0),Vector3(w,0.14,d),"75492f")
+		s.box(root,Vector3(0,0.49,0),Vector3(w*0.97,0.1,d*0.94),"ac8957")
+		s.box(root,Vector3(-w*0.36,0.62,0),Vector3(w*0.2,0.18,d*0.67),"c8b694")
+		s.box(root,Vector3(w*0.11,0.59,0),Vector3(w*0.67,0.12,d*0.97),cloth)
+		for i: int in 5:
+			s.box(root,Vector3(w*(0.33-0.124*i),0.66,0),Vector3(0.024,0.022,d*0.94),"a29368")
+		s.box(root,Vector3(-w*0.19,0.69,0),Vector3(w*0.16,0.094,d*0.99),"948d69")
+		s.box(root,Vector3(w*0.27,0.67,d*0.19),Vector3(0.17,0.024,0.16),"48594d")
+		return
 	for i: int in 2:
 		var shift: float = _jitter(0.05)
 		var picked: String = _pick(["6f8f86","8a6a5a","b8a374","5a6e86"])

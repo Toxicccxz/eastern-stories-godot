@@ -1566,6 +1566,9 @@ func _well(w: float) -> void:
 ## "wattle", "bamboo"), along the box's long side.
 func _fence(w: float, d: float) -> void:
 	var style: String = String(data.get("style","wattle"))
+	if style=="beans":
+		_bean_frame(w,d,float(data.get("height",1.64)))
+		return
 	if style=="palisade":
 		Stockyard.palisade(s,root,w,float(data.get("height",1.6)))
 		return
@@ -2143,6 +2146,56 @@ func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 			_span(tackle,knot,load_at+Vector3(x,0.21,z),0.043,"dfb66f")
 	if ambience!=null:
 		ambience.sway(swing,root.position.z,0.016)
+
+## Pole beans climb paired canes, their tendrils hanging free beyond the ridge.
+func _bean_frame(w: float, d: float, h: float) -> void:
+	var rack := Node3D.new()
+	root.add_child(rack)
+	if d>w:
+		rack.rotation.y = PI/2
+	var length: float = maxf(w,d)
+	var width: float = minf(w,d)
+	var count: int = maxi(2,roundi(length/0.68))
+	var vary := Shapes.spot_rng(root.position)
+	s.box(rack,Vector3(0,h,0),Vector3(length,0.066,0.072),"b49153")
+	for side: int in [-1,1]:
+		s.box(rack,Vector3(0,0.062,side*width*0.308),Vector3(length-0.067,0.124,width*0.295),"65462f")
+		s.box(rack,Vector3(0,h*0.396,side*width*0.192),Vector3(length-0.075,0.041,0.045),"a27d4d")
+	for i: int in count:
+		var x: float = (float(i)/(count-1)-0.5)*(length-0.374)
+		var top := Vector3(x,h,0)
+		for side: int in [-1,1]:
+			var foot := Vector3(x,0.083,side*width*0.322)
+			_span(rack,foot,foot.lerp(top,1.086),0.061,"c8aa70" if i%3 else "a58754")
+			var reach: float = vary.randf_range(0.59,1.0) if (i+side)%3==0 else 1.0
+			var previous := foot
+			for leaf: int in 8:
+				var t: float = (leaf+1)*reach/8
+				var at := foot.lerp(top,t)+Vector3(sin(t*9)*0.079,0,side*0.03)
+				_span(rack,previous,at,0.035,"587939")
+				previous = at
+				if vary.randf()<0.18:
+					continue
+				var sign_x: int = -1 if leaf%2 else 1
+				var size: float = vary.randf_range(0.124,0.21)
+				var color: String = String(["39673a","55863a","789843","97b554"][clampi(floori(leaf/3.0)+vary.randi_range(0,1),0,3)])
+				var offset := Vector3(sign_x*size*0.473,0,side*size*0.294)
+				s.box(rack,at+offset,Vector3(size,0.076,size*0.829),color)
+				s.box(rack,at+offset*1.6-Vector3.UP*0.054,Vector3(size*0.648,0.068,size*0.644),color)
+			if reach<1.0:
+				continue
+			var tip := Node3D.new()
+			tip.position = top+Vector3(0.092,0.04,side*0.196)
+			rack.add_child(tip)
+			_span(rack,top,tip.position,0.042,"7a9e48")
+			s.box(tip,Vector3.ZERO,Vector3(0.19,0.085,0.175),"8dae42")
+			for pod: int in vary.randi_range(2,3):
+				var end := Vector3((pod-1)*0.087,-vary.randf_range(0.23,0.508),side*vary.randf_range(0.05,0.14))
+				var tint: String = "b2bf55" if pod%2 else "86aa47"
+				_span(tip,Vector3((pod-1)*0.046,0,0),end,0.047,tint)
+				_span(tip,end,end+Vector3(-0.031,-0.082,0),0.033,tint)
+			if ambience != null:
+				ambience.sway(tip,x+side*1.493,0.081)
 
 func _span(into: Node3D, a: Vector3, b: Vector3, thickness: float, color: String) -> void:
 	var line := b-a

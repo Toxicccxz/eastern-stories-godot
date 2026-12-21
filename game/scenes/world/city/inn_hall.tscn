@@ -202,47 +202,47 @@ layout_path = "res://data/city/voxel/inn_hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -144)
-metadata/look = {"kind": "shop_counter", "goods": "coins"}
+metadata/look = {"kind": "shop_counter", "goods": "coins", "counting": true, "wood": "633520", "cloth": "913d2c"}
 metadata/footprint = Vector2(208, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(120, -208)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "865435", "cloth": "82402a"}
 metadata/footprint = Vector2(112, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-72, -216)
-metadata/look = {"kind": "bookcase", "books": 8}
+metadata/look = {"kind": "bookcase", "books": 8, "wood": "5d3527"}
 metadata/footprint = Vector2(144, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-208, -16)
-metadata/look = {"kind": "square_table", "set": "meal", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "set": "meal", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "top": "945a34", "legs": "532e21", "trim": "bd8749", "stool": "753e20", "banquet": "vinegar_fish", "diner": {"coat": "475566", "pants": "342733", "hair": "291c1e", "hair_style": "topknot", "headwear": "none", "headwear_color": "423133", "accent": "dbab63"}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(160, -16)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "top": "845231", "legs": "532e21", "trim": "b38048", "stool": "753e20", "banquet": "red_wine", "diner": {"coat": "88412c", "pants": "342b23", "hair": "291c1e", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "423133", "accent": "bd9051", "late": true}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-216, 64)
-metadata/look = {"kind": "bench"}
+metadata/look = {"kind": "bench", "wood": "804927", "tea_bowls": "8a9a87"}
 metadata/footprint = Vector2(144, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(168, 64)
-metadata/look = {"kind": "bench"}
+metadata/look = {"kind": "bench", "wood": "915d35", "cups": true}
 metadata/footprint = Vector2(144, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-280, 160)
-metadata/look = {"kind": "travel_chest"}
+metadata/look = {"kind": "travel_chest", "packed": true, "cloth": "395f62"}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(248, 168)
-metadata/look = {"kind": "chest_stack"}
+metadata/look = {"kind": "chest_stack", "paper_seal": "e2c27f"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
@@ -252,12 +252,12 @@ metadata/footprint = Vector2(48, 112)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(304, -192)
-metadata/look = {"kind": "tea_stove"}
+metadata/look = {"kind": "tea_stove", "kettle": ["6a5752", "463431", "d79457"]}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-360, 40)
-metadata/look = {"kind": "clothes_rack", "rotation": 90}
+metadata/look = {"kind": "clothes_rack", "rotation": 90, "cloth": "86372c"}
 metadata/footprint = Vector2(48, 112)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]

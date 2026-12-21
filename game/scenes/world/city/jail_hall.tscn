@@ -209,12 +209,12 @@ layout_path = "res://data/city/voxel/jail_hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, -80)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "4d3025", "cloth": "514234", "register": true}
 metadata/footprint = Vector2(144, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, -184)
-metadata/look = {"kind": "bookcase", "books": 24}
+metadata/look = {"kind": "bookcase", "volumes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -224,22 +224,22 @@ metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-88, 152)
-metadata/look = {"kind": "bench"}
+metadata/look = {"kind": "bench", "wood": "583627"}
 metadata/footprint = Vector2(144, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(216, -208)
-metadata/look = {"kind": "board"}
+metadata/look = {"kind": "board", "rewards": true}
 metadata/footprint = Vector2(144, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(240, 48)
-metadata/look = {"kind": "barred_door", "height": 1.8}
+metadata/look = {"kind": "barred_door", "height": 2.07, "iron": "312c29", "bars": "413832", "forged": true, "occludes": true}
 metadata/footprint = Vector2(256, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(112, 104)
-metadata/look = {"kind": "barred_door", "height": 1.8, "rotation": 90}
+metadata/look = {"kind": "barred_door", "height": 2.07, "rotation": 90, "iron": "312c29", "bars": "413832", "forged": true, "occludes": true, "lock": false}
 metadata/footprint = Vector2(32, 112)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]

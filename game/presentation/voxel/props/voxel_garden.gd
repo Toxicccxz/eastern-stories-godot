@@ -2166,6 +2166,9 @@ func _herb_bed(w: float, d: float) -> void:
 	var leaves: Array = data.get("leaves",["4e7a3a","5e8a44","6e9a4e"])
 	var herb: String = String(data.get("herb","leafy"))
 	s.box(root,Vector3(0,0.1,0),Vector3(w-0.1,0.2,d-0.1),String(data.get("earth","4a3628")))
+	if herb=="cabbage":
+		_cabbages(w,d,leaves)
+		return
 	if data.has("edging") or data.has("picker"):
 		_raised_herbs(w, d, herb, leaves)
 		return
@@ -2197,6 +2200,31 @@ func _herb_bed(w: float, d: float) -> void:
 	s.box(root,Vector3(-w/2+0.2,0.68,d/2-0.02),Vector3(0.16,0.2,0.02),"e8dcc0")
 	for weed: int in 2:
 		s.tilted_box(root,Vector3(rng.randf_range(-w,w)*0.4,0.02,d/2+0.12),Vector3(0.2,0.03,0.05),"7a8a4a",Vector3(0,rng.randf()*TAU,0))
+
+## Two ridges of pale cabbage hearts wrapped in darker outer leaves.
+func _cabbages(w: float, d: float, leaves: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var count: int = maxi(1,roundi(w/0.609))
+	var pitch: float = minf(w/count,d*0.46)
+	for side: int in [-1,1]:
+		var z: float = d*0.22*side
+		s.box(root,Vector3(0,0.224,z),Vector3(w-0.159,0.078,d*0.312),"795139")
+		s.box(root,Vector3(0,0.129,side*(d/2-0.056)),Vector3(w-0.045,0.258,0.087),"8b6846")
+		for seedling: int in count:
+			var x: float = w*((seedling+0.5)/count-0.5)+vary.randf_range(-0.021,0.021)
+			var head := Vector3(x,0.268,z+vary.randf_range(-0.051,0.051))
+			var size: float = pitch*vary.randf_range(0.71,1.016)
+			s.box(root,head,Vector3(0.688,0.032,0.691)*size,"4c3528")
+			for i: int in 4:
+				var radial := Vector3.RIGHT if i%2 else Vector3.BACK
+				var out := radial*(1.0 if i<2 else -1.0)
+				var leaf := head+size*(out*0.326+Vector3.UP*vary.randf_range(0.119,0.253))
+				var tint: String = String(leaves[vary.randi_range(0,1)%leaves.size()])
+				s.box(root,leaf,(Vector3(0.49,0.237,0.49)-radial*0.216)*size,tint)
+				s.box(root,leaf+Vector3.UP*size*0.15,(Vector3(0.34,0.133,0.34)-radial*0.169)*size,String(leaves[2%leaves.size()]))
+				s.box(root,leaf+out*size*0.142,(Vector3(0.063,0.289,0.063)-radial*0.015)*size,String(leaves.back()))
+			s.box(root,head+Vector3.UP*0.253*size,Vector3(0.47,0.495,0.47)*size,String(leaves[leaves.size()-2] if leaves.size()>1 else leaves[0]))
+			s.box(root,head+Vector3.UP*0.518*size,Vector3(0.35,0.146,0.321)*size,String(leaves.back()))
 
 ## A planted border with weathered boards. A worker and the basket share one
 ## unplanted end of the bed, leaving the paths between plots entirely clear.

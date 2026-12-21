@@ -201,11 +201,20 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.get("lots",false):
+				preload("res://presentation/voxel/props/voxel_shrine_props.gd").divination(s,root,w,d)
+				return true
+			if data.get("register",false):
+				_register(w,d)
+				return true
+			if data.get("storyteller",false):
+				_storyteller(w,d)
+				return true
 			if data.get("memorials",false):
 				_memorials(w,d)
 				return true
 			if data.get("copying",false):
-				_copy_roll(w,d)
+				_copy_roll(w,d,data.get("lamp",false))
 				return true
 			if data.get("tea_pair",false):
 				Tableware.new(s,root,ambience).tea_pair(Vector3(0,1.245,-d*0.15))
@@ -441,7 +450,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	return true
 
 ## A half-copied text on a silk-backed roll, with ink and a vermilion seal.
-func _copy_roll(w: float, d: float) -> void:
+func _copy_roll(w: float, d: float, lamp: bool) -> void:
 	var p := Vector3(0,1.26,-d*0.15)
 	s.box(root,p,Vector3(w*0.5,0.03,d*0.53),"ba8541")
 	s.box(root,p+Vector3(0,0.026,0),Vector3(w*0.46,0.023,d*0.46),"f3dba5")
@@ -454,7 +463,9 @@ func _copy_roll(w: float, d: float) -> void:
 			s.box(root,p+Vector3(w*(0.17-i*0.048),0.045,d*(j-2)*0.075),Vector3(0.044+0.022*((i+j)%2),0.014,0.071),"503826")
 	s.box(root,p+Vector3(-w*0.17,0.045,d*0.12),Vector3(0.129,0.014,0.129),"c01d0f")
 	for i: int in 3:
-		_book(p+Vector3(-w*0.383,0.036+0.102*i,-0.06+i*0.045),"215059" if i%2 else "2e3858")
+		_book(p+Vector3(-w*0.383,0.036+0.102*i,-0.06+i*0.045 - (0.22 if lamp else 0.0)),"215059" if i%2 else "2e3858")
+	if lamp:
+		_oil_lamp(Vector3(-w*0.36,1.245,d*0.035))
 	var cup := p+Vector3(w*0.36,0,-d*0.143)
 	s.box(root,cup+Vector3(0,0.12,0),Vector3(0.22,0.26,0.22),"846032")
 	for i: int in 3:
@@ -666,6 +677,9 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		Dining.meal(s, root, ambience, span, look)
 		return
 	match String(look.get("set","tea")):
+		"lamp":
+			_oil_lamp(Vector3(w*0.22,0.94,-d*0.2))
+			Tableware.new(s,root,ambience).tea_pair(Vector3(-w*0.12,0.94,0))
 		"tea":
 			_teapot(Vector3(-0.15,0.94,0.0),String(look.get("teapot","6c9690")))
 			for c: int in 4:
@@ -959,6 +973,66 @@ func _book_cases(w: float, d: float, y: float, title: String) -> void:
 
 ## An accordion-fold memorial has been opened on top of the bundle.
 ## The brush is still on the inkstone, its tip red with dried cinnabar.
+# A low brass saucer and a charred wick. The flame moves independently of the light.
+func _oil_lamp(at: Vector3) -> void:
+	s.box(root,at+Vector3.UP*0.045,Vector3(0.36,0.09,0.36),"644831")
+	s.box(root,at+Vector3.UP*0.18,Vector3(0.12,0.24,0.12),"a9793e")
+	s.box(root,at+Vector3.UP*0.33,Vector3(0.32,0.1,0.32),"6f5035")
+	s.box(root,at+Vector3.UP*0.4,Vector3(0.43,0.065,0.43),"bc8e4e")
+	s.box(root,at+Vector3.UP*0.44,Vector3(0.34,0.028,0.34),"72401b")
+	s.box(root,at+Vector3(0.1,0.49,0),Vector3(0.035,0.095,0.035),"302123")
+	var wick := Node3D.new()
+	root.add_child(wick)
+	wick.position = at+Vector3(0.1,0.53,0)
+	s.box(wick,Vector3.UP*0.07,Vector3(0.095,0.15,0.095),"ffdb82:glow")
+	s.box(wick,Vector3(0.02,0.18,0),Vector3(0.053,0.08,0.052),"ff912a:glow")
+	if ambience != null:
+		ambience.flame(wick)
+	var light := OmniLight3D.new()
+	root.add_child(light)
+	light.name = "OilLamp"
+	light.position = wick.position+Vector3.UP*0.24
+	light.light_color = Color("ffb962")
+	light.omni_range = 5.1
+	light.set_meta("day_energy",0.75)
+	light.set_meta("night_energy",1.65)
+	light.set_meta("flicker",0.10)
+
+func _register(w: float, d: float) -> void:
+	# Two leaves bowed up against the binding, red thumbprints and a weighted file.
+	var at := Vector3(-0.08*w,1.27,-0.1*d)
+	for side: float in [-1.0,1.0]:
+		s.box(root,at+Vector3(0.41*side,0.04,0),Vector3(0.79,0.08,0.91),"b0976a")
+		s.box(root,at+Vector3(0.39*side,0.09,0),Vector3(0.75,0.04,0.88),"e4cf99")
+		s.box(root,at+Vector3(0.08*side,0.12,0),Vector3(0.12,0.035,0.88),"d6b883")
+		for i: int in 4:
+			var x: float = side*(0.21+i*0.15)
+			for j: int in 3+i%2:
+				s.box(root,at+Vector3(x,0.116,-0.29+j*0.14),Vector3(0.045,0.012,0.079+0.01*i),"453538")
+			if i%3 == 0:
+				s.box(root,at+Vector3(x,0.118,0.31),Vector3(0.087,0.014,0.105),"b32c20")
+	for i: int in 3:
+		s.box(root,Vector3(-w*0.36,1.33+i*0.135,-0.16*d+i*0.042),Vector3(0.68,0.13,0.85),"ab8452" if i%2 else "835332")
+	s.box(root,Vector3(-w*0.36,1.68,-0.16*d+0.084),Vector3(0.66,0.04,0.074),"d7b57f")
+	s.box(root,Vector3(0.21*w,1.32,0),Vector3(0.36,0.13,0.41),"2b2625")
+	s.box(root,Vector3(0.21*w,1.39,0),Vector3(0.27,0.02,0.28),"151213")
+	_oil_lamp(Vector3(0.36*w,1.27,-d*0.19))
+
+func _storyteller(w: float, d: float) -> void:
+	# A half-open bamboo fan and a polished jujube-wood 醒木 within arm's reach.
+	var at := Vector3(-w*0.17,1.28,0.08*d)
+	for i: int in 11:
+		var a: float = (i-5)*0.125+0.19
+		var ray := Vector3(sin(a),0,-cos(a))
+		var turn := Vector3(0,-a,0)
+		var offset: Vector3 = at+Vector3.UP*i*0.004
+		s.tilted_box(root,offset+ray*0.62,Vector3(0.125,0.018,0.46),"eccb85" if i%2 else "ce9b51",turn)
+		s.tilted_box(root,offset+ray*0.47+Vector3.UP*0.014,Vector3(0.025,0.016,0.9),"87502a",turn)
+		s.tilted_box(root,offset+ray*0.77+Vector3.UP*0.028,Vector3(0.113,0.014,0.064),"9c3723",turn)
+	s.box(root,Vector3(0.13*w,1.36,-0.08*d),Vector3(0.68,0.19,0.28),"853122")
+	s.box(root,Vector3(0.13*w,1.458,-0.08*d),Vector3(0.63,0.02,0.23),"b95223")
+	_teapot(Vector3(0.34*w,1.27,-0.17*d),"b2bb91")
+
 func _memorials(w: float, d: float) -> void:
 	var top := Vector3(0,1.245,-d*0.15)
 	for file: int in 6:
