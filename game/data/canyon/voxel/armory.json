@@ -2,35 +2,53 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 19,
+  "camera_size": 13.4,
   "note": "兵器库 (blackmarket.c): a chamber cut into the rock behind 隘口中道's smooth west wall; 墙上挂满了各式各样的武器, a great 「武」 written on the north wall; the 后备兵 among the racks. Its one door opens east onto the pass.",
-  "palette": {"wood": ["5a4a3c", "645446", "4e3e32"], "wall": "b89458"},
-  "wall_height": 3.4,
+  "palette": {
+    "wood": ["643628", "7f4731", "623c29", "854b28"],
+    "wall": "977048",
+    "floor_wear": {"rock": "b08e63"}
+  },
+  "wall_height": 3.64,
   "surfaces": {"canyon.blackmarket": "rock"},
   "wall_looks": [
-    {"rect": [-32, -32, 416, 352], "style": "rock", "colors": ["b8945a", "c4a064", "a88450", "cca870", "9c7a48"], "seam": "6a5a3a", "note": "黄石: the yellow rock the room is cut in"}
+    {"rect": [-32, -32, 416, 352], "style": "rock", "colors": ["ac7847", "9b683e", "b88654", "c69258", "7d553c", "8b5c3b"], "seam": "493432"}
   ],
   "ground": {
-    "rock": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.2, "broken": 0.08, "sunk": 0.04, "tufts": 0.0, "stones": ["a08a58", "aa9462", "968250", "b49c68"], "worn": ["b8a470", "b09c68"], "bed": "5a4a30", "joint": 0.05, "mud": "7a6a48", "crack": "5a4a30", "note": "the floor chiselled flat in the rock"}
+    "boundary": {"style": "scree", "packed": true, "colors": ["51392c", "49372e", "44322a"], "gravel": 0.32, "stones": 0.038, "pebbles": ["664837", "53392a", "78573b"]},
+    "rock": {"style": "slabs", "hewn": true, "lengths": [1, 3], "depths": [1, 2], "stones": ["7d664d", "80604a", "946f51", "88684e", "977457", "756052"], "worn": ["ad8563", "997855"], "mud": "79553d", "crack": "392e2b", "bed": "392e2b", "joint": 0.024, "cracks": 0.26, "broken": 0.092, "sunk": 0.012, "tufts": 0.0}
   },
   "light": {
-    "ambient": ["c8b090", "6a6478"],
-    "ambient_energy": [0.44, 0.36],
-    "sun_energy": [0.3, 0.1]
+    "sky": ["322e33", "191a24"],
+    "bloom": {"threshold": 1.09, "intensity": 0.37, "strength": 0.68, "bloom": 0.022},
+    "ambient": ["c7b9b1", "9494aa"],
+    "ambient_energy": [0.47, 0.36],
+    "sun": ["ffe9c4", "bccce3"],
+    "sun_energy": [0.54, 0.19],
+    "sun_angle": {"day": [-40, -69], "night": [-52, 38]},
+    "lamp_glow": 1.02,
+    "carried": {"color": "ffce95", "range": 4.05, "attenuation": 1.3, "day": 0, "night": 0.31}
   },
   "props": [
-    {"kind": "carved_wall", "at": [192, 46], "wall_mounted": true, "size": [160, 16], "text": "武", "from": 2.2, "color": "a8382a", "shade": "5a4630", "note": "blackmarket.c: 墙上写了个诺大的「武」字"},
-    {"kind": "weapon_pegs", "at": [96, 32], "size": [64, 16], "wall_mounted": true, "seed": 3, "note": "墙上挂满了各式各样的武器: above the racks too"},
-    {"kind": "weapon_pegs", "at": [288, 32], "size": [64, 16], "wall_mounted": true, "seed": 4},
-    {"kind": "weapon_pegs", "at": [32, 160], "size": [64, 16], "wall_mounted": true, "rotation": 90, "seed": 5},
-    {"kind": "weapon_pegs", "at": [176, 288], "size": [64, 16], "wall_mounted": true, "rotation": 180, "seed": 6},
-    {"kind": "wall_lamp", "at": [352, 80], "size": [32, 16], "wall_mounted": true, "rotation": -90},
-    {"kind": "wall_lamp", "at": [352, 240], "size": [32, 16], "wall_mounted": true, "rotation": -90},
-    {"kind": "stone_door", "at": [368, 160], "size": [64, 16], "rotation": -90, "colors": ["4a4642", "56524c", "3e3a36"], "moss": ["5a4a30", "6a5a3a"], "note": "the iron-dark door east onto 隘口中道 (seen from within)"},
-    {"kind": "glow", "at": [192, 160], "color": "ffc890", "day": 0.5, "night": 0.9, "range": 7.0, "height": 2.4, "flicker": 0.08},
-    {"kind": "stains", "at": [120, 120], "size": [180, 120], "count": 5, "colors": ["8a7a4e", "7a6a44"], "note": "the floor worn pale where the racks are gone over"}
+    {"kind": "carved_wall", "at": [192, 33], "size": [68, 8], "text": "武", "quarried": true, "wall_mounted": true, "color": "ac2115", "shade": "774124", "from": 2.57, "note": "blackmarket.c: 墙上写了个诺大的「武」字"},
+    {"kind": "weapon_pegs", "at": [352, 74], "size": [51, 12], "rotation": -90, "wall_mounted": true, "seed": 3},
+    {"kind": "weapon_pegs", "at": [352, 238], "size": [47, 12], "rotation": -90, "wall_mounted": true, "seed": 5},
+    {"kind": "weapon_pegs", "at": [173, 288], "size": [54, 12], "rotation": 180, "wall_mounted": true, "seed": 6},
+    {"kind": "torch", "at": [140, 32], "size": [16, 16], "sconce": "48372c", "height": 2.06, "range": 5.77, "day": 0.67, "night": 1.2, "moth": true},
+    {"kind": "torch", "at": [243, 32], "size": [16, 16], "sconce": "48372c", "height": 1.92, "range": 5.41, "day": 0.46, "night": 0.88},
+    {"kind": "torch", "at": [87, 288], "size": [16, 16], "rotation": 180, "sconce": "42352b", "height": 1.75, "range": 5.42, "day": 0.63, "night": 1.29, "wall_mounted": true, "light": "ffb369"},
+    {"kind": "stone_door", "at": [354, 160], "wall_mounted": true, "size": [64, 16], "rotation": -90, "colors": ["37373d", "484341", "55483a"], "moss": ["6b563d", "756048"]},
+    {"kind": "rough_steps", "at": [349, 160], "size": [66, 10], "rotation": -90, "count": 1, "colors": ["746454", "8f7057"]},
+    {"kind": "light_shaft", "at": [347, 160], "size": [55, 72], "rotation": -90, "height": 2.81, "rays": 2, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "f1ecda", "light": "f1ecda", "day": 1.18, "night": 0.41, "range": 4.92},
+    {"kind": "cobweb", "at": [50, 46], "size": [27, 8], "rotation": -45, "height": 3.05, "color": "857968"},
+    {"kind": "rug", "at": [176, 248], "size": [151, 42], "cloth": "633428", "motif": "b58048", "border": "915f37"},
+    {"kind": "rubble", "at": [324, 262], "size": [46, 34], "count": 6, "colors": ["8f633b", "86583b", "694530"]},
+    {"kind": "rubble", "at": [54, 227], "size": [19, 48], "count": 5, "colors": ["8d6747", "815936", "664534"]}
   ],
-  "actors": {
-    "default": {"coat": "7a6a52"}
+  "actors": {"default": {"coat": "7a6a52"}},
+  "detailed_people": true,
+  "player_reveal": 1.76,
+  "ambience": {
+    "dust": [{"rect": [142, 83, 350, 241], "count": 18, "size": [0.034, 0.035, 0.035], "color": "d7ae74", "wind": [-0.38, 0.07], "height": [0.42, 2.27]}]
   }
 }

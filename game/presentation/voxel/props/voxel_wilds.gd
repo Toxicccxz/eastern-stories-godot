@@ -2356,6 +2356,9 @@ func _quarry_plumb(at: Vector3, d: float) -> void:
 ## 八卦古阵 (entrance.c: 洞口上方似乎刻着一副图): the eight trigrams carved round a 太极 in a
 ## disc cut into the rock face, the paint long faded (`height` of its centre, `radius`).
 func _bagua() -> void:
+	if data.get("floor", false) and data.has("inlay"):
+		preload("res://presentation/voxel/props/voxel_finery.gd").trigrams(s, root, data)
+		return
 	var y: float = float(data.get("height",2.6))
 	if data.get("floor",false):
 		# latemoon8.c: 地板上隐约看到一幅先天八卦图 — the same disc laid flat in the floor, face up.

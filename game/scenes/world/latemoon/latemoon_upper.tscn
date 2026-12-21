@@ -501,7 +501,7 @@ layout_path = "res://data/latemoon/voxel/upper.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 816)
-metadata/look = {"kind": "altar_table", "fresh": true}
+metadata/look = {"kind": "altar_table", "fresh": true, "wood": "68251c", "apron": "893021", "brocade": "c99454", "flowers": ["ffe6b3", "f68c84", "d14b46", "f3af8e"], "fruit": ["eea94d", "dd4a2d", "93a139"]}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -526,32 +526,32 @@ metadata/footprint = Vector2(32, 112)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(848, 208)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "642e24", "copying": true}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(912, 1704)
-metadata/look = {"kind": "incense_burner", "lit": true, "tall": true}
+metadata/look = {"kind": "incense_burner", "lit": true, "tall": true, "cast": "iron", "draught": 0.31, "smoke": "cdc7bf"}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(1520, 888)
-metadata/look = {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["e8e6dc", "f0eee6", "dcdad0"]}
+metadata/look = {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["ddd4ad", "efe6cf", "a59878"], "carving": "vine", "height": 0.95}
 metadata/footprint = Vector2(32, 368)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
-position = Vector2(432, 720)
-metadata/look = {"kind": "clutter", "items": ["bucket", "broom"], "rotation": 90, "seed": 767}
-metadata/footprint = Vector2(32, 32)
-
-[node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(48, 856)
 metadata/look = {"kind": "prayer_cushions", "rotation": 90, "seed": 88}
 metadata/footprint = Vector2(32, 48)
 
-[node name="Furnishing11" type="Node2D" parent="Furnishings"]
+[node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 1056)
 metadata/look = {"kind": "crocks", "rotation": 180, "seed": 899}
+metadata/footprint = Vector2(32, 32)
+
+[node name="Furnishing11" type="Node2D" parent="Furnishings"]
+position = Vector2(432, 720)
+metadata/look = {"kind": "clutter", "items": ["bucket", "broom"], "rotation": 90, "seed": 767}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
@@ -580,4 +580,4 @@ metadata/look = {"kind": "crocks", "scrolls": true, "rotation": 0, "seed": 113}
 metadata/footprint = Vector2(32, 32)
 
 [node name="RoomLife" type="Node" parent="."]
-metadata/rooms = {"latemoon.upstar.upcenter": {"seed": 54, "tidy": true, "use": "corridor", "wealth": "rich"}, "latemoon.upstar.uproom": {"seed": 51, "tidy": true, "use": "temple", "wealth": "rich"}, "latemoon.upstar.uproom2": {"seed": 52, "use": "dance_hall", "wealth": "rich"}, "latemoon.upstar.uproom3": {"seed": 53, "tidy": true, "use": "temple", "wealth": "plain"}, "latemoon.upstar.upstarc": {"seed": 55, "use": "hall", "wealth": "rich"}}
+metadata/rooms = {"latemoon.upstar.upcenter": {"seed": 54, "tidy": true, "use": "corridor", "wealth": "rich"}, "latemoon.upstar.uproom": {"count": 0, "seed": 51, "tidy": true, "use": "temple", "wealth": "rich"}, "latemoon.upstar.uproom2": {"seed": 52, "use": "dance_hall", "wealth": "rich"}, "latemoon.upstar.uproom3": {"seed": 53, "tidy": true, "use": "temple", "wealth": "plain"}, "latemoon.upstar.upstarc": {"seed": 55, "use": "hall", "wealth": "rich"}}

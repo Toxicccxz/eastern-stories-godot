@@ -320,8 +320,16 @@ func _check_armory(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("weapon_rack") == 3 and "carved_wall" in kinds and "weapon_pegs" in kinds and "stone_door" in kinds, "racks on three walls, weapons hung above them, the 「武」, the door east")
+	var stock: Array[String] = []
+	for look: Dictionary in _looks(map):
+		if look["kind"] == "weapon_rack":
+			stock.append(String(look.get("arsenal", "")))
+	_check("bows" in stock and "pikes" in stock and "honing" in stock, "bows and arrows, polearms and a rack laid out for oiling blades")
 	var carved: bool = false
 	for prop: Dictionary in view.layout.get("props", []):
+		if prop["kind"] == "stone_door":
+			var at := Vector2(prop["at"][0], prop["at"][1])
+			_check(prop.get("wall_mounted", false) and view.geometry._mounted_cut(at, false) and not view.geometry._mounted_cut(at, true), "the east slab cuts away on the near side so it cannot hide the exit arrow")
 		carved = carved or (prop["kind"] == "carved_wall" and prop.get("text", "") == "武")
 	_check(carved, "blackmarket.c: 墙上写了个诺大的「武」字")
 	_check(view.geometry.life.hung.get(&"canyon.blackmarket", 0) >= 1 and view.geometry.life.worn_cells.get(&"canyon.blackmarket", 0) > 0, "the armory lived in: things on its walls, the floor worn")
@@ -400,8 +408,9 @@ func _check_stoneroom(tree: SceneTree, map: WorldMapController) -> void:
 	_check(kinds.count("tree") >= 8 and kinds.count("light_shaft") == 4 and "bookcase" in kinds and "glow" in kinds, "bamboo outside the four holes, the stone bookcase glowing blue")
 	var stone_case: bool = false
 	for look: Dictionary in _looks(map):
-		stone_case = stone_case or (look["kind"] == "bookcase" and look.get("stone", false))
-	_check(stone_case, "train.c: 石制书柜")
+		stone_case = stone_case or (look["kind"] == "bookcase" and look.get("stone", false) and look.has("inlay"))
+	_check(stone_case, "train.c: 石制书柜 with a concealed compartment")
+	_check(view.geometry.tree_shapes.jade_bamboo, "the same jointed bamboo as on the path outside")
 	_check(view.geometry.ambience._motes.size() >= 30, "train.c: 飕飕的风不停地向你身上袭卷而来 — dust and leaves on the wind")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"canyon.train.bookcase")), "walk from the gap to the bookcase")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"canyon.train", Vector2(160, 224), 48.0)), "and back toward the way out")

@@ -381,6 +381,39 @@ func _wind_eave(length: float, step: float, colours: Array, air: VoxelAmbience) 
 	Chimes.hang(root,air,pegs,"bronze",1.39,"73917e","aa3827")
 
 
+## Cut plum sprigs tied to the upright. The paper and its silk tail
+## share a pivot on the stem, clear of the carved panel below.
+func _plum_spray(base: Vector3, side: float, air: VoxelAmbience) -> void:
+	var bark := "56322b"
+	var cord := "b54835"
+	var turn := Vector3(side, 0, 0)
+	var tip := base + Vector3.UP * 0.98 + turn * 0.17
+	_rod(base, tip, 0.09, 0.094, bark)
+	for h: float in [0.015, 0.13]:
+		s.box(root, base + Vector3.UP * h, Vector3(0.243, 0.048, 0.226), cord)
+	for i: int in 3:
+		var off := turn * (-1.0 if i == 1 else 1.0)
+		var start := base.lerp(tip, 0.52 + i * 0.23)
+		var joint := start + off * (0.58 - i * 0.096) + Vector3.UP * (0.23 + i * 0.067)
+		var twig := joint + off * 0.32 + Vector3(0, 0.35, 0.08 * (1 - i))
+		_rod(start, joint, 0.062, 0.068, bark)
+		_rod(joint, twig, 0.046, 0.046, bark)
+		_bloom(twig, 0.091, "ffdad3" if i == 1 else "e57279", float(i))
+		_bloom(joint.lerp(twig, 0.19), 0.06, "ba3d58", 1.3 * i)
+		if i == 2:
+			continue
+		var note := Node3D.new()
+		note.position = joint
+		root.add_child(note)
+		s.box(note, Vector3(0, -0.09, 0), Vector3(0.026, 0.22, 0.026), cord)
+		s.box(note, Vector3(0, -0.4, 0), Vector3(0.185, 0.43, 0.031), "efd298" if i == 1 else "c54136")
+		for row: int in 3:
+			s.box(note, Vector3(0, -0.28 - 0.082 * row, 0), Vector3(0.066, 0.046, 0.038), "714028" if i == 1 else "e7ae61")
+		s.box(note, Vector3(0, -0.7, 0), Vector3(0.046, 0.18, 0.044), cord)
+		if air != null:
+			air.sway(note, joint.x + root.position.z + i * 3.1, 0.17 + 0.05 * i)
+
+
 ## Rails are built along local x. Insetting each post by half a bay
 ## avoids doubled finials where one length ends at right angles to another.
 func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNumberGenerator, air: VoxelAmbience) -> void:
@@ -397,6 +430,10 @@ func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNu
 	if data.has("wind_eave") and count >= 3:
 		_wind_eave(length, step, colours, air)
 	var high := h+0.044
+	for fraction: float in data.get("blossom_notes", []):
+		var bay := roundi(clampf(fraction, 0.0, 1.0) * (count - 1))
+		var x := (bay + 0.5) * step - length * 0.5
+		_plum_spray(Vector3(x, high, 0), -1.0 if x > 0 else 1.0, air)
 	var low := 0.51 if seat else 0.2
 	var mid := (low+high)*0.5
 	var accent := "edba6c" if not birds else "97b2af"

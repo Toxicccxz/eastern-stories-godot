@@ -14,6 +14,7 @@ const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd"
 const Gallery = preload("res://presentation/voxel/props/voxel_gallery.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 const Lily = preload("res://presentation/voxel/props/voxel_water_lily.gd")
+const SoundingStone = preload("res://presentation/voxel/props/voxel_sounding_stone.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -2362,6 +2363,9 @@ class HerbPicker extends Town.Bystander:
 ## 怪石: one tall stone stood alone (forehall.c's 灰绿色的怪石), leaning and pinched in the
 ## middle, pocked with dark holes, moss in its hollows; `height` units.
 func _strange_stone(w: float, d: float) -> void:
+	if data.has("channel"):
+		SoundingStone.build(s, root, Vector2(w, d), data)
+		return
 	var stone: Array = _colors("colors",["7a877d","8b978c","6a766d","9aa597"])
 	var height: float = float(data.get("height",2.0))
 	var size: float = minf(w,d)
@@ -2396,12 +2400,23 @@ func _lintel(w: float, height: float, wood: Array) -> void:
 		if data.get("lantern", false):
 			s.box(root, Vector3(x, height - 0.38, 0.86), Vector3(0.052, 0.54, 0.052), "ad753d")
 			s.lantern(root, Vector3(x, height - 1.04, 0.86), false, "ea5228:glow", 1.36)
-	var count := ceili((span + 0.64) / 0.29)
-	var step := (span + 0.64) / count
+	_hood_tiles(span + 0.64, -(span + 0.64) * 0.5, height, false)
+	for i: int in 7:
+		var x := (i - 3) * w / 7.0
+		for side: float in [-1.0, 1.0]:
+			s.tilted_box(root, Vector3(x, height + 0.232, 0.266 * side), Vector3(0.126, 0.126, 0.031), "d6ac6a", Vector3(0, 0, PI / 4))
+
+
+## Paired half-frames meet at the centre of the door. Only turn up
+## the free end of each run, keeping the ridge level at the joint.
+func _hood_tiles(span: float, start: float, height: float, half: bool) -> void:
+	var count := ceili(span / 0.29)
+	var step := span / count
 	var slate := String(data.get("frame", "30414c"))
 	for i: int in count:
-		var x := (i - (count - 1) * 0.5) * step
-		var rise := 0.08 * maxi(0, 3 - mini(i, count - 1 - i))
+		var x := start + (i + 0.5) * step
+		var edge := i if half else mini(i, count - 1 - i)
+		var rise := 0.08 * maxi(0, 3 - edge)
 		for row: int in range(-3, 4):
 			var y := height + 0.43 + rise + (3 - absi(row)) * 0.11
 			var p := Vector3(x, y, row * 0.314)
@@ -2411,10 +2426,45 @@ func _lintel(w: float, height: float, wood: Array) -> void:
 				s.box(root, p - Vector3.UP * 0.09, Vector3(0.17, 0.12, 0.32), "65412b")
 				s.box(root, p + Vector3(0, 0.01, signi(row) * 0.17), Vector3(0.12, 0.13, 0.045), "827360")
 		s.box(root, Vector3(x, height + 0.962 + rise, 0), Vector3(step, 0.26, 0.23), "556268")
-	for i: int in 7:
-		var x := (i - 3) * w / 7.0
-		for side: float in [-1.0, 1.0]:
-			s.tilted_box(root, Vector3(x, height + 0.232, 0.266 * side), Vector3(0.126, 0.126, 0.031), "d6ac6a", Vector3(0, 0, PI / 4))
+
+
+## The openwork sits above the folded leaves. Keep each carved beam
+## with its own frame so the two cut away independently.
+func _transom(w: float, half: float, height: float, wood: Array) -> void:
+	var top := String(data["crest"])
+	var band := String(data.get("frieze", "315958"))
+	var gilt := "c09654"
+	var post := w * 0.5 - 0.16
+	var gap := height - 2.55
+	var bars := maxi(3, roundi((w - 0.5) / 0.32))
+	for i: int in bars:
+		var x := ((i + 0.5) / bars - 0.5) * (w - 0.5) - 0.05
+		s.box(root, Vector3(x, 2.55 + gap * 0.5, 0), Vector3(0.06, gap, 0.12), String(wood[1]))
+		if i % 2 == 1:
+			s.box(root, Vector3(x, height - 0.28, 0), Vector3(0.13, 0.12, 0.14), gilt)
+	for x: float in [-post, post]:
+		s.box(root, Vector3(x, height - 0.39, 0), Vector3(0.4, 0.14, 0.45), band)
+		s.box(root, Vector3(x, height - 0.3, 0), Vector3(0.52, 0.05, 0.56), gilt)
+		s.box(root, Vector3(x, height - 0.18, 0), Vector3(0.68, 0.18, 0.62), String(wood[1]))
+		s.box(root, Vector3(x, height + 0.14, 0), Vector3(0.23, 0.25, 0.84), band)
+		for face: float in [-1.0, 1.0]:
+			s.box(root, Vector3(x, height + 0.14, face * 0.427), Vector3(0.1, 0.1, 0.032), gilt)
+	var span := w + half + 0.34
+	if top == "tiles":
+		s.box(root, Vector3(half * 0.5 - 0.17, height + 0.28, 0), Vector3(span, 0.14, 0.6), band)
+		_hood_tiles(span, -w * 0.5 - 0.34, height, true)
+		return
+	# A row of timber fretwork, or a short wing flanking a central plaque.
+	var cut := minf(1.45, half) if top == "wing" else 0.0
+	var width := span - cut
+	var mid := (half - cut - 0.34) * 0.5
+	var cells := maxi(3, roundi(width / 0.45))
+	for i: int in cells:
+		var x := mid + ((i + 0.5) / cells - 0.5) * width
+		s.box(root, Vector3(x, height + 0.41, 0), Vector3(0.075, 0.34, 0.19), band)
+		s.box(root, Vector3(x, height + 0.41, 0), Vector3(0.15, 0.09, 0.2), gilt)
+	s.box(root, Vector3(mid, height + 0.61, 0), Vector3(width, 0.135, 0.35), String(wood[1]))
+	s.box(root, Vector3(mid, height + 0.7, 0), Vector3(width, 0.05, 0.36), band)
 
 
 ## 檀木门: one side of a carved sandalwood gateway across a hall (entrance.c's 正门共分三进): its
@@ -2431,6 +2481,8 @@ func _gate_frame(w: float, d: float) -> void:
 	if data.get("moon",false):
 		preload("res://presentation/voxel/props/voxel_moon_arch.gd").build(s,root,half,height,data)
 		return
+	if data.has("crest"):
+		_transom(w, half, height, wood)
 	var post_x: float = w/2-0.16
 	s.box(root,Vector3(post_x,0.1,0),Vector3(0.46,0.2,0.46),"a8a497")
 	s.box(root,Vector3(post_x,height/2,0),Vector3(0.32,height,0.32),String(wood[0]))
@@ -2438,12 +2490,15 @@ func _gate_frame(w: float, d: float) -> void:
 	var leaf: float = w-0.5
 	var leaf_x: float = -0.05
 	s.box(root,Vector3(leaf_x,0.55,0),Vector3(leaf,0.9,d*0.4),String(wood[1]))
-	s.box(root,Vector3(leaf_x,0.55,d*0.21),Vector3(leaf-0.2,0.66,0.02),String(wood[2]))
 	s.box(root,Vector3(leaf_x,1.7,0),Vector3(leaf,1.3,d*0.25),String(wood[2]))
-	for bar: int in 5:
-		s.box(root,Vector3(leaf_x,1.15+bar*0.27,d*0.14),Vector3(leaf-0.1,0.05,0.04),String(wood[1]))
-	for bar: int in maxi(2,floori(leaf/0.3)):
-		s.box(root,Vector3(-leaf/2+leaf_x+0.15+bar*0.3,1.7,d*0.14),Vector3(0.05,1.25,0.04),String(wood[1]))
+	# In a paired gate the opposite leaf is rotated, exposing its reverse.
+	var faces := [-1.0, 1.0] if data.has("crest") else [1.0]
+	for face: float in faces:
+		s.box(root,Vector3(leaf_x,0.55,face*d*0.21),Vector3(leaf-0.2,0.66,0.02),String(wood[2]))
+		for bar: int in 5:
+			s.box(root,Vector3(leaf_x,1.15+bar*0.27,face*d*0.14),Vector3(leaf-0.1,0.05,0.04),String(wood[1]))
+		for bar: int in maxi(2,floori(leaf/0.3)):
+			s.box(root,Vector3(-leaf/2+leaf_x+0.15+bar*0.3,1.7,face*d*0.14),Vector3(0.05,1.25,0.04),String(wood[1]))
 	s.box(root,Vector3(leaf_x,2.45,0),Vector3(leaf,0.2,d*0.4),String(wood[1]))
 	# The lintel over its half of the opening, cloud brackets under it at the post.
 	var reach: float = w+half
