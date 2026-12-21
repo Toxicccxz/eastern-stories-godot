@@ -29,6 +29,7 @@ LAYOUTS = ROOT / "tools" / "maps" / "layouts"
 SCRATCH = ROOT / "build" / "atlas"
 SCRIPT = Path(__file__).with_name("bake_atlas.gd")
 LAND = Path(__file__).with_name("bake_land.gd")
+LAND_SOURCES = [ATLAS, LAND, LAND.with_name("scenery.json"), LAND.with_name("scenery.gd")]
 LAND_FILES = ("land", "land_far", "mist", "shade", "clouds")
 PX = 4.0
 BATCH = 10
@@ -60,7 +61,7 @@ def region_prints() -> dict[str, str]:
 
 def fingerprint() -> str:
     """Of everything the pictures are shot from: the regions, the rooms' life, the atlas."""
-    digest = hashlib.sha256(_digest([ATLAS, ROOM_LIFE]).encode("utf8"))
+    digest = hashlib.sha256(_digest([*LAND_SOURCES, ROOM_LIFE]).encode("utf8"))
     for region, printed in region_prints().items():
         digest.update(f"{region}:{printed}".encode("utf8"))
     return digest.hexdigest()
@@ -142,7 +143,7 @@ def _write(cells: dict[str, dict], viewless: list[str], places: dict[str, list[i
         "viewless": sorted(viewless),
         "regions": region_prints(),
         "common": _digest([ROOM_LIFE]),
-        "places": _digest([ATLAS]),
+        "places": _digest(LAND_SOURCES),
         "px": PX,
         "frame": _frame(places),
         "cells": cells,
@@ -199,7 +200,7 @@ def bake(godot: str, whole: bool, land_too: bool) -> None:
         OUT.mkdir(parents=True, exist_ok=True)
         cells = {map_id: cell for map_id, cell in old_cells.items() if map_id in places and map_id not in stale}
         kept_viewless = [map_id for map_id in old_viewless if map_id in places and map_id not in stale]
-        moved = whole or land_too or not old.get("land_done", False) or old.get("places") != _digest([ATLAS])
+        moved = whole or land_too or not old.get("land_done", False) or old.get("places") != _digest(LAND_SOURCES)
         moved = moved or any(_shape(old_cells.get(map_id)) != _shape(shot.get(map_id)) for map_id in stale)
         cells.update(shot)
         viewless = sorted({*kept_viewless, *viewless})

@@ -94,10 +94,12 @@ func _test_pictures() -> void:
 	_check(pictures.roads.size() == 39, "a road for each pair of places an ordinary way joins (the 36th from 葬剑亭 up to 虹台, 大会 A; the 37th between 青石官道 and 雪亭镇, 路甲; two more from 老松岭南坡 up to 老松岭 and down to 乔阴县城, 路乙): %d" % pictures.roads.size())
 	for road: AtlasPictures.Road in pictures.roads:
 		_check(catalog.atlas().cell(road.a) != null and catalog.atlas().cell(road.b) != null, "%s joins places" % road.file)
-		# Two places that touch (青石官道 and 雪亭镇) have a line and no picture.
+		# Two places that touch may have a line and no picture.
 		_check((road.at == Vector2.INF or pictures.layer(road.file) != null) and road.line.size() >= 2, "%s has its layer and its line" % road.file)
 		if road.stub_a != Vector2.INF:
 			_check(pictures.layer(road.file + "_a") != null, "%s has its stub" % road.file)
+		if road.stub_b != Vector2.INF:
+			_check(pictures.layer(road.file + "_b") != null, "%s has its reverse stub" % road.file)
 		var joined: bool = false
 		for portal: PortalDefinition in catalog.portals():
 			var ends: Array[StringName] = [catalog.atlas().home_of(catalog, portal.source_map_id), catalog.atlas().home_of(catalog, portal.destination_map_id)]
@@ -106,6 +108,8 @@ func _test_pictures() -> void:
 		_check(joined, "%s stands for a real ordinary way: %s to %s" % [road.file, road.a, road.b])
 	_check(pictures.road_between(&"snow.outdoor", &"cloud.outdoor") != null and pictures.road_between(&"cloud.outdoor", &"snow.outdoor") != null, "either way round")
 	_check(pictures.road_between(&"snow.outdoor", &"green.maze") == null, "the 迷阵's hidden way has no road")
+	var west: AtlasPictures.Road = pictures.road_between(&"snow.outdoor", &"snow.highway")
+	_check(west != null and west.at != Vector2.INF and west.stub_a != Vector2.INF and west.stub_b != Vector2.INF, "the west gate and 青石官道 are separated by visible road, with a stub from either end")
 	for portal: PortalDefinition in catalog.portals():
 		var from: StringName = catalog.atlas().home_of(catalog, portal.source_map_id)
 		var to: StringName = catalog.atlas().home_of(catalog, portal.destination_map_id)

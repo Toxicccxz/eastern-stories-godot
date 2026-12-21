@@ -4,6 +4,7 @@ extends SceneTree
 ## miniatures' own sun, and the roads: found over the land from each ordinary way's real doors,
 ## cut into it, each its own layer so a road can show once it has been walked. Run by bake.py
 ## after the miniatures: `-- <out dir>`.
+const Scenery := preload("scenery.gd")
 const BLOCK: float = 1.5
 ## Half the land's columns on a side.
 const SPAN: int = 694
@@ -139,6 +140,17 @@ func _run() -> void:
 	cut_height.resize(count * count)
 	var roads: Array = _lay_roads(_links(catalog), cells, trims, doors, raw, flat, distance, count, span, centre, nodes, cut_gap, cut_height)
 	print("ROADS ", roads.size(), " ", Time.get_ticks_msec() - began, " ms")
+	# Dress the gaps after solving the roads. Offsets are on the projected ground,
+	# relative to each miniature, so moving a place carries its landscape with it.
+	var scenery := Scenery.new(centre, BLOCK, count, distance, cut_gap)
+	var file: String = get_script().resource_path.get_base_dir().path_join("scenery.json")
+	var groups: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	for id: String in groups:
+		var anchor: Vector2 = catalog.atlas().cell(StringName(id)).at
+		for patch: Dictionary in groups[id]:
+			var delta := Vector2(patch["at"][0], patch["at"][1])
+			var offset: Vector3 = _ground(delta)
+			scenery.paint(patch, anchor + Vector2(offset.x, offset.z), raw)
 	# Columns.
 	var boxes: Array = []
 	var trees: Array = []
@@ -183,13 +195,16 @@ func _run() -> void:
 				if near > 0.0 and near < 8.0:
 					colour = colour.darkened(0.14 * (1.0 - near / 8.0))
 			ground[j * count + i] = height
+			if scenery.colours.has(j * count + i):
+				colour = scenery.colours[j * count + i]
+				scenery.plant_at(j * count + i, plane, height)
 			boxes.append(Vector3(plane.x, height, plane.y))
 			colours.append(colour)
 			var wisp: float = smoothstep(5.0, 34.0, gap) * rise * (1.0 - smoothstep(4.0, 46.0, height)) * clampf(0.5 + cloud.get_noise_2d(plane.x * 0.6, plane.y * 0.6) * 1.6, 0.0, 1.0)
 			var spot: Vector2i = Vector2i((seen - low) * PX / 8.0)
 			if wisp > 0.0 and spot.x >= 0 and spot.y >= 0 and spot.x < mist_size.x and spot.y < mist_size.y:
 				mist[spot.y * mist_size.x + spot.x] = maxf(mist[spot.y * mist_size.x + spot.x], wisp)
-			if not water and near > 8.0 and gap > 6.0 and height < 66.0 and tone not in ["steppe", "black", "yellow", "ochre"]:
+			if not water and near > 8.0 and gap > 6.0 and height < 66.0 and tone not in ["steppe", "black", "yellow", "ochre"] and not scenery.colours.has(j * count + i):
 				var stand: float = terrain.get_noise_2d(plane.y * 2.3, plane.x * 2.3)
 				if stand > 0.14 and rng.randf() < 0.42 * pow(BLOCK / 2.0, 2.0):
 					trees.append([plane, height, region, rng.randf(), rng.randf()])
@@ -247,6 +262,8 @@ func _run() -> void:
 	world.add_child(land)
 	var forest: MultiMeshInstance3D = _trees(trees)
 	world.add_child(forest)
+	var details: MultiMeshInstance3D = _parts(scenery.parts)
+	world.add_child(details)
 	await _shoot(viewport, 8)
 	var whole_land: Image = viewport.get_texture().get_image()
 	whole_land.save_png(out.path_join("land.png"))
@@ -258,6 +275,7 @@ func _run() -> void:
 	# Each road alone: the land only throws its shadows on it, what the land hides is left out.
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	forest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	details.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	var routes: Array = []
 	for index: int in roads.size():
 		var road: Dictionary = roads[index]
@@ -278,6 +296,7 @@ func _run() -> void:
 	print("ROAD PNG ", Time.get_ticks_msec() - began, " ms")
 	land.visible = false
 	forest.visible = false
+	details.visible = false
 	var anchors: Array[Vector2] = []
 	for node: Array in nodes:
 		anchors.append(_screen(node[0]))

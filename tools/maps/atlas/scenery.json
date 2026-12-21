@@ -1,0 +1,48 @@
+{
+	"snow.outdoor": [
+		{"kind":"fields", "at":[-5,-49], "radius":29, "farmhouse":true},
+		{"kind":"fields", "at":[-36,-34], "radius":20},
+		{"kind":"fields", "at":[70,1], "radius":21},
+		{"kind":"peach", "at":[-27,-27], "radius":18},
+		{"kind":"peach", "at":[-56,-14], "radius":19},
+		{"kind":"peach", "at":[-47,41], "radius":19},
+		{"kind":"peach", "at":[9,72], "radius":24},
+		{"kind":"peach", "at":[73,-14], "radius":14}
+	],
+	"snow.highway": [
+		{"kind":"peach", "at":[-46,-18], "radius":23},
+		{"kind":"peach", "at":[-38,-45], "radius":14},
+		{"kind":"peach", "at":[40,7], "radius":19},
+		{"kind":"peach", "at":[4,47], "radius":23},
+		{"kind":"peach", "at":[48,57], "radius":12}
+	],
+	"waterfog.mountain": [
+		{"kind":"maple", "at":[-29,-4], "radius":17},
+		{"kind":"maple", "at":[-32,22], "radius":22},
+		{"kind":"maple", "at":[18,30], "radius":16},
+		{"kind":"maple", "at":[31,-16], "radius":20},
+		{"kind":"peak", "at":[68,36], "radius":20, "height":42},
+		{"kind":"cascade", "at":[46,52], "radius":31, "height":44}
+	],
+	"temple.mountain": [
+		{"kind":"pine", "at":[-18,-28], "radius":26},
+		{"kind":"pine", "at":[33,-23], "radius":19},
+		{"kind":"peak", "at":[48,-43], "radius":26, "height":48},
+		{"kind":"peak", "at":[6,-30], "radius":24, "height":40},
+		{"kind":"peak", "at":[25,-35], "radius":31, "height":68}
+	],
+	"temple.grounds": [
+		{"kind":"pine", "at":[-39,4], "radius":29},
+		{"kind":"pine", "at":[-19,-21], "radius":25},
+		{"kind":"pine", "at":[-8,37], "radius":22},
+		{"kind":"pine", "at":[25,27], "radius":20},
+		{"kind":"peak", "at":[46,5], "radius":18, "height":58}
+	],
+	"oldpine.outdoor": [
+		{"kind":"pine", "at":[-12,-24], "radius":30},
+		{"kind":"pine", "at":[43,35], "radius":34},
+		{"kind":"pine", "at":[9,64], "radius":28},
+		{"kind":"peak", "at":[-27,40], "radius":20, "height":43},
+		{"kind":"peak", "at":[-13,52], "radius":12, "height":26}
+	]
+}

@@ -653,7 +653,7 @@ func _show_roads() -> void:
 		var a: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.a)
 		var b: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.b)
 		if a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.REACHED:
-			# Two places that touch (青石官道 and 雪亭镇) have a road with no picture.
+			# Two places that touch may have a road with no picture.
 			if road.at != Vector2.INF:
 				_road_sprite(_road_layer, road.file, road.at)
 		elif a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.ROAD and road.stub_a != Vector2.INF:
