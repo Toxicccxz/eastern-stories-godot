@@ -176,6 +176,24 @@ func _bedding(w: float, d: float) -> void:
 
 ## 箱笼: a big chest with a smaller one and a bundle on it, brass corners.
 func _chest_stack(w: float, d: float) -> void:
+	if data.has("paper_seal"):
+		# The paper folds over the lid and bridges the joint at the clasp.
+		var strip := String(data["paper_seal"])
+		s.box(root,Vector3.UP*0.343,Vector3(w*0.941,0.686,d*0.927),"79482b")
+		s.box(root,Vector3.UP*0.764,Vector3(w*0.98,0.151,d*0.967),"a0683e")
+		for side: int in [-1,1]:
+			var x := w*0.338*side
+			s.box(root,Vector3(x,0.427,0),Vector3(0.095,0.851,d*0.981),"504139")
+			for y: float in [0.117,0.602,0.762]:
+				s.box(root,Vector3(x,y,d*0.493),Vector3(0.052,0.051,0.022),"d6ad57")
+		s.box(root,Vector3(0,0.644,d*0.487),Vector3(0.256,0.235,0.032),"c6943c")
+		s.box(root,Vector3(0,0.847,d*0.144),Vector3(0.147,0.02,d*0.744),strip)
+		s.box(root,Vector3(0,0.579,d*0.511),Vector3(0.147,0.541,0.019),strip)
+		s.box(root,Vector3(0,0.861,d*0.36),Vector3(0.11,0.018,0.125),"bc341b")
+		for i: int in 2:
+			s.box(root,Vector3(0,0.862,d*0.129-i*0.163),Vector3(0.064,0.012,0.098),"46251c")
+		s.box(root,Vector3(0,0.412,d*0.526),Vector3(0.095,0.12,0.021),"bc341b")
+		return
 	var wood: Array = ["7a573c","6a4a34","8d6744","5c3f2b"]
 	var low: String = _pick(wood)
 	s.box(root,Vector3(0,0.3,0),Vector3(w*0.92,0.6,d*0.82),low)
@@ -498,6 +516,18 @@ func _couplet() -> void:
 ## Clothes on wooden pegs: a coat, a hat, a cloth bag.
 func _clothes_peg() -> void:
 	s.box(root,Vector3(0,2.05,0.03),Vector3(1.0,0.1,0.05),"6a5039")
+	if data.has("coat"):
+		var robe := Color(String(data["coat"]))
+		s.box(root,Vector3(0,1.48,0.108),Vector3(0.52,1.14,0.111),robe.to_html(false))
+		for side: int in [-1,1]:
+			s.box(root,Vector3(side*0.368,1.655,0.096),Vector3(0.214,0.72,0.111),robe.darkened(0.13).to_html(false))
+			s.box(root,Vector3(side*0.368,1.32,0.098),Vector3(0.225,0.061,0.122),"475065")
+			for i: int in 4:
+				s.box(root,Vector3(side*(0.145-0.04*i),1.99-0.084*i,0.17),Vector3(0.062,0.09,0.021),"575568")
+			s.box(root,Vector3(side*0.18,1.17,0.164),Vector3(0.04,0.5,0.03),robe.darkened(0.16).to_html(false))
+		s.box(root,Vector3(0,1.49,0.116),Vector3(0.547,0.083,0.145),"503437")
+		s.box(root,Vector3(0,1.49,0.2),Vector3(0.136,0.092,0.029),"c18b45")
+		return
 	var coat: String = _pick(["5a6e86","6b5a4a","4a5a4a","8a5a48","7a7a6a"])
 	s.box(root,Vector3(-0.25,1.6,0.08),Vector3(0.42,0.8,0.08),coat)
 	s.box(root,Vector3(-0.25,1.95,0.1),Vector3(0.5,0.14,0.08),coat)

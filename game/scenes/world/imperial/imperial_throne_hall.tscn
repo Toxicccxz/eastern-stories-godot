@@ -242,67 +242,67 @@ layout_path = "res://data/imperial/voxel/taihe_hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -264)
-metadata/look = {"kind": "throne_dais"}
+metadata/look = {"kind": "throne_dais", "gilt": "e9b04b", "cushion": "f1b72a", "carpet": "a82717", "screen": "144441"}
 metadata/footprint = Vector2(176, 112)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, -208)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, -96)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, 16)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, 128)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, 240)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(336, -208)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(336, -96)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(336, 16)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(336, 128)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(336, 240)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-208, -256)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(192, -256)
-metadata/look = {"kind": "dragon_pillar", "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
+metadata/look = {"kind": "dragon_pillar", "occludes": true, "height": 5.0, "column": "a8842c", "gilt": "e0c060", "peeled": "8a2a24"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]

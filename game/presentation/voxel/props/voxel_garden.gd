@@ -19,6 +19,7 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var ties: Dictionary[String, Array] = {}
+var _vat_perches: Dictionary[String, Vector3] = {}
 var data: Dictionary
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -322,6 +323,21 @@ func _screen_wall(w: float, d: float) -> void:
 		for side: float in [-1.0,1.0]:
 			s.box(root,Vector3(t,height+0.1,side*0.18) if along_x else Vector3(side*0.18,height+0.1,t),Vector3(0.38,0.12,0.4) if along_x else Vector3(0.4,0.12,0.38),tint.lightened((i%3)*0.03).to_html(false))
 	s.box(root,Vector3(0,height+0.26,0),Vector3(length+0.5,0.16,0.2) if along_x else Vector3(0.2,0.16,length+0.5),tint.darkened(0.1).to_html(false))
+	if data.has("cuts"):
+		# Bare limewash with the edges flaked off along old sabre cuts.
+		var wear := Shapes.spot_rng(root.position,65)
+		for side: int in [-1,1]:
+			for scar: int in 9:
+				var x := wear.randf_range(-0.37,0.37)*length
+				var y := wear.randf_range(0.42,0.77)*height
+				var slope := wear.randf_range(-0.94,0.66)
+				for step: int in wear.randi_range(3,7):
+					var u := x+step*slope*0.069
+					var v := y-step*0.071
+					var pos := Vector3(u,v,side*0.206) if along_x else Vector3(side*0.206,v,u)
+					var size := Vector3(0.064,0.084,0.019) if along_x else Vector3(0.019,0.084,0.064)
+					s.box(root,pos,size,String(data["cuts"]) if step>0 else "c3ad8b")
+		return
 	var panel := Vector3(0,height*0.55,0.21) if along_x else Vector3(0.21,height*0.55,0)
 	var face := Vector2(minf(length*0.45,1.4),minf(height*0.5,1.2))
 	if data.get("mural",false) or data.get("cranes",false):
@@ -1935,6 +1951,37 @@ func _bronze_vat(w: float) -> void:
 		s.tilted_box(root,Vector3(w*0.1,0.24+h*0.45,w*0.497),Vector3(0.03,h*0.7,0.02),"2a241a",Vector3(0,0,0.18))
 		s.tilted_box(root,Vector3(w*0.16,0.24+h*0.6,w*0.497),Vector3(0.025,h*0.3,0.02),"2a241a",Vector3(0,0,-0.4))
 		s.shard(root,Vector3(w*0.3,0.08,w*0.66),Vector3(0.3,0.1,0.2),String(bronze[0]),3,0.6)
+	if data.get("mirror",false) and not water.is_empty():
+		_vat_reflection(w,top+0.085,vary)
+	if ambience != null and data.has("flight"):
+		# Match the two real lips, including the small difference in their casting heights.
+		var flight := String(data["flight"])
+		var perch := Vector3(0,top+0.08,w*0.415)
+		if _vat_perches.has(flight):
+			const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+			var start := root.transform.affine_inverse()*_vat_perches[flight]
+			root.add_child(Magpie.new(s,ambience,start,perch))
+			_vat_perches.erase(flight)
+		else:
+			_vat_perches[flight] = root.transform*perch
+
+
+## A band of sky broken by ripples, leaving the middle dark. Reflective
+## facets sit just above the water and stay within the clipped corners.
+func _vat_reflection(w: float, y: float, vary: RandomNumberGenerator) -> void:
+	var side := -1 if vary.randf()<0.5 else 1
+	for i: int in 4:
+		var x := (i-1.5)*0.106
+		var z := side*(0.21-0.025*absi(2-i))
+		var color := "b3dadd:gloss" if i==1 else "638e93:gloss"
+		s.box(root,Vector3(x*w,y+0.006,z*w),Vector3(0.105,0.01,vary.randf_range(0.042,0.099))*w,color)
+	for i: int in 3:
+		s.box(root,Vector3((-0.1+i*0.088)*w,y+0.006,-side*(0.26-i*0.017)*w),Vector3(0.081*w,0.009,0.027*w),"cf9e55:gloss")
+	if vary.randf()<0.46:
+		var leaf := Vector3(vary.randf_range(-0.16,0.16)*w,y+0.014,vary.randf_range(-0.07,0.06)*w)
+		s.box(root,leaf,Vector3(0.148,0.015,0.079),"c37722")
+		s.box(root,leaf+Vector3(0.045,0.002,0.05),Vector3(0.105,0.016,0.042),"e7ac43")
+		s.box(root,leaf-Vector3(0.09,0,0.027),Vector3(0.063,0.014,0.025),"934830")
 
 ## A round of boxes: a thing `across` wide and `tall` high about `at`, its corners cut the way a
 ## turned or cast thing's are (a square, and a cross through it).
@@ -2469,6 +2516,24 @@ func _wall_lantern() -> void:
 		lamp.set_meta("night_energy",2.0)
 		lamp.set_meta("flicker",0.08)
 		root.add_child(lamp)
+	if data.get("tassels",false):
+		# Split silk skirts on surviving paper, faded corner beads on torn lamps.
+		for u: int in [-1,1]:
+			for v: int in [-1,1]:
+				var edge := at+Vector3(u*0.205,0,v*0.205)
+				s.box(root,edge,Vector3(0.03,0.51,0.03),"543023")
+				s.box(root,edge+Vector3.DOWN*0.35,Vector3(0.058,0.1,0.058),"cc9c50:gloss")
+				if not torn:
+					var length := 0.18+0.027*(u+v)
+					s.box(root,edge+Vector3.DOWN*(0.4+length/2),Vector3(0.048,length,0.048),"af3925")
+		for y: float in [-0.213,0.213]:
+			s.box(root,at+Vector3.UP*y,Vector3(0.406,0.025,0.406),"da9638")
+	if ambience!=null and not torn and data.get("moth",false):
+		const Moth = preload("res://presentation/voxel/props/voxel_candle_moth.gd")
+		var moth := Moth.new()
+		root.add_child(moth)
+		moth.position = at+out*0.34
+		moth.build(s,ambience,"fbd58e")
 
 ## 藤萝架 (native:imperial/garden: 藤萝架下一条石子路): the head of a trellis over a path — two long
 ## beams (`wood`) on the layout's posts, rafters across them, laths along; the old vine's

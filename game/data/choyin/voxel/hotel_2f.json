@@ -19,7 +19,7 @@
     "carried": {"color": "ffdd93", "range": 4.4, "day": 0.04, "night": 0.42}
   },
   "life": {
-    "choyin.hotel2": {"ambience": [{"kind": "moths", "max": 2}, {"kind": "sunbeam", "max": 2}], "note": "雅座: no kitchen steam up here; moths at the lanterns, the afternoon in at the lake windows"}
+    "choyin.hotel2": {"ambience": [{"kind": "moths", "max": 2}, {"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}], "note": "雅座: no kitchen steam up here; moths at the lanterns, the afternoon in at the lake windows"}
   },
   "props": [
     {"kind": "stairs", "at": [328, -216], "size": [64, 48], "rotation": -90},
@@ -53,18 +53,18 @@
     {"kind": "slippers", "at": [220, 60], "rotation": 20, "cloth": "4a4a6a"},
     {"kind": "slippers", "at": [-330, -40], "rotation": -30, "cloth": "6a3a4a"},
     {"kind": "stains", "at": [-60, 0], "size": [400, 240], "count": 6, "colors": ["6a5040", "74583a"], "note": "spilt wine under the 雅座"},
-    {"kind": "light_shaft", "at": [-374, 118], "size": [85, 158], "height": 2.89, "soft": true, "rotation": 91, "rays": 6, "color": "ffecab", "light": "ffecab", "day": 1.23, "night": 0.1, "range": 5.1, "haze": [0.095, 0.011], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-98, -232], "size": [85, 161], "height": 2.89, "soft": true, "rotation": 19, "rays": 6, "color": "fff4c5", "light": "fff4c5", "day": 1.43, "night": 0.1, "range": 5.1, "haze": [0.095, 0.011], "floor_patch": false},
-    {"kind": "light_shaft", "at": [177, -232], "size": [85, 163], "height": 2.89, "soft": true, "rotation": -17, "rays": 6, "color": "ffeabb", "light": "ffeabb", "day": 1.44, "night": 0.1, "range": 5.1, "haze": [0.095, 0.011], "floor_patch": false},
-    {"kind": "light_shaft", "at": [358, 0], "size": [85, 137], "height": 2.89, "soft": true, "rotation": -114, "rays": 6, "color": "bfece5", "light": "bfece5", "day": 0.88, "night": 0.1, "range": 5.1, "haze": [0.095, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-374, 118], "size": [85, 158], "height": 2.89, "rays": 0, "light": "ffecab", "day": 1.23, "night": 0.1, "range": 5.1, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-98, -232], "size": [85, 97], "height": 2.89, "soft": true, "rotation": 19, "rays": 3, "color": "fff4c5", "light": "fff4c5", "day": 1.43, "night": 0.1, "range": 5.1, "haze": [0.039, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [177, -232], "size": [85, 125], "height": 2.89, "soft": true, "rotation": 15, "rays": 5, "color": "ffeabb", "light": "ffeabb", "day": 1.44, "night": 0.1, "range": 5.1, "haze": [0.065, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [358, 0], "size": [85, 67], "height": 2.89, "soft": true, "rotation": -114, "rays": 3, "color": "bfece5", "light": "bfece5", "day": 0.88, "night": 0.1, "range": 5.1, "haze": [0.024, 0.011], "floor_patch": false},
     {"kind": "silk_curtain", "at": [-21, -235], "size": [43, 16], "wall_mounted": true, "height": 3.22, "colors": ["3b6053", "47756b", "477269", "56857f"], "rod": "93663b"}
   ],
   "ambience": {
     "dust": [
-      {"rect": [-362, 69, -266, 165], "count": 20, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffecab", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [-374, 118]},
-      {"rect": [-126, -222, -30, -126], "count": 20, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "fff4c5", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [-98, -232]},
-      {"rect": [111, -221, 207, -125], "count": 20, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffeabb", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [177, -232]},
-      {"rect": [262, -69, 358, 27], "count": 20, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "bfece5", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [358, 0]}
+      {"rect": [-362, 82, -292, 153], "count": 9, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffecab", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [-374, 118]},
+      {"rect": [-126, -222, -30, -126], "count": 8, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "fff4c5", "wind": [0.061, 0.052]},
+      {"rect": [111, -221, 207, -125], "count": 12, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffeabb", "wind": [0.061, 0.052]},
+      {"rect": [262, -69, 358, 27], "count": 5, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "bfece5", "wind": [0.061, 0.052]}
     ]
   },
   "actors": {

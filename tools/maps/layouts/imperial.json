@@ -636,7 +636,10 @@
             "the bronze vats in rows either side of the 御道 (缸身生了绿锈，缸沿有一圈被手摸亮的铜色)",
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "c9963c:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -652,7 +655,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "d8ab52:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -668,7 +674,11 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "a98043:gloss",
+                "water": "213e4b:gloss",
+                "flight": "inner"
               }
             }
           ],
@@ -684,7 +694,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "e2ac5a:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -700,7 +713,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "c9963c:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -716,7 +732,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "d8ab52:gloss",
+                "water": "213e4b:gloss"
               }
             }
           ],
@@ -732,7 +751,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "a98043:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -748,7 +770,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "e2ac5a:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -764,7 +789,11 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "c9963c:gloss",
+                "water": "213e4b:gloss",
+                "flight": "inner"
               }
             }
           ],
@@ -780,7 +809,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "d8ab52:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -796,7 +828,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "a98043:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -812,7 +847,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "e2ac5a:gloss",
+                "water": "213e4b:gloss"
               }
             }
           ],
@@ -829,7 +867,10 @@
             "the rows along the east and west walls",
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "c9963c:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -845,7 +886,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "d8ab52:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -861,7 +905,11 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "a98043:gloss",
+                "water": "213e4b:gloss",
+                "flight": "outer"
               }
             }
           ],
@@ -877,7 +925,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "e2ac5a:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -893,7 +944,11 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "c9963c:gloss",
+                "water": "3b6664:gloss",
+                "flight": "outer"
               }
             }
           ],
@@ -909,7 +964,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "d8ab52:gloss",
+                "water": "213e4b:gloss"
               }
             }
           ],
@@ -925,7 +983,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "a98043:gloss",
+                "water": "375559:gloss"
               }
             }
           ],
@@ -941,7 +1002,10 @@
             1.3,
             {
               "look": {
-                "kind": "bronze_vat"
+                "kind": "bronze_vat",
+                "mirror": true,
+                "rim": "e2ac5a:gloss",
+                "water": "3b6664:gloss"
               }
             }
           ],
@@ -1080,7 +1144,11 @@
             "the seven-step dais with the dragon throne and the screen behind it",
             {
               "look": {
-                "kind": "throne_dais"
+                "kind": "throne_dais",
+                "gilt": "e9b04b",
+                "cushion": "f1b72a",
+                "carpet": "a82717",
+                "screen": "144441"
               }
             }
           ],
@@ -1098,6 +1166,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1118,6 +1187,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1138,6 +1208,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1158,6 +1229,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1178,6 +1250,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1198,6 +1271,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1218,6 +1292,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1238,6 +1313,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1258,6 +1334,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1278,6 +1355,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1298,6 +1376,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1318,6 +1397,7 @@
             {
               "look": {
                 "kind": "dragon_pillar",
+                "occludes": true,
                 "height": 5.0,
                 "column": "a8842c",
                 "gilt": "e0c060",
@@ -1579,7 +1659,9 @@
             "the hacked wooden posts",
             {
               "look": {
-                "kind": "training_post"
+                "kind": "training_post",
+                "sword_cuts": true,
+                "wood": "7b4324"
               }
             }
           ],
@@ -1595,7 +1677,9 @@
             2.4,
             {
               "look": {
-                "kind": "training_post"
+                "kind": "training_post",
+                "sword_cuts": true,
+                "wood": "673728"
               }
             }
           ],
@@ -1613,7 +1697,9 @@
             {
               "look": {
                 "kind": "weapon_rack",
-                "rotation": 90
+                "rotation": 90,
+                "open_rack": "blades",
+                "wood": "581f19"
               }
             }
           ],
@@ -1631,7 +1717,8 @@
             {
               "look": {
                 "kind": "writing_desk",
-                "wood": "5a4634"
+                "wood": "733e28",
+                "copying": true
               }
             }
           ],
@@ -1649,7 +1736,7 @@
             {
               "look": {
                 "kind": "bedding",
-                "cloth": "8a8478"
+                "cloth": "39505b"
               }
             }
           ]
@@ -1947,7 +2034,8 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -1966,7 +2054,8 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -1985,7 +2074,10 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "moth": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2004,7 +2096,8 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -2023,7 +2116,9 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2042,7 +2137,8 @@
                 "kind": "wall_lantern",
                 "wall": "east",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -2061,7 +2157,9 @@
                 "kind": "wall_lantern",
                 "wall": "east",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2080,7 +2178,8 @@
                 "kind": "wall_lantern",
                 "wall": "east",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -2099,7 +2198,9 @@
                 "kind": "wall_lantern",
                 "wall": "east",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2118,7 +2219,8 @@
                 "kind": "wall_lantern",
                 "wall": "east",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -2137,8 +2239,9 @@
               "look": {
                 "kind": "bronze_vat",
                 "cracked": true,
-                "water": "2a3a34",
-                "cover": true
+                "water": "516e69:gloss",
+                "cover": true,
+                "mirror": true
               }
             }
           ],
@@ -2156,9 +2259,10 @@
               "look": {
                 "kind": "bronze_vat",
                 "cracked": true,
-                "water": "2a3a34",
+                "water": "516e69:gloss",
                 "cover": true,
-                "rotation": 90
+                "rotation": 90,
+                "mirror": true
               }
             }
           ],
@@ -2176,8 +2280,9 @@
               "look": {
                 "kind": "bronze_vat",
                 "cracked": true,
-                "water": "2a3a34",
-                "cover": true
+                "water": "516e69:gloss",
+                "cover": true,
+                "mirror": true
               }
             }
           ],
@@ -2195,9 +2300,10 @@
               "look": {
                 "kind": "bronze_vat",
                 "cracked": true,
-                "water": "2a3a34",
+                "water": "516e69:gloss",
                 "cover": true,
-                "rotation": 90
+                "rotation": 90,
+                "mirror": true
               }
             }
           ],
@@ -2216,7 +2322,10 @@
                 "kind": "wall_lantern",
                 "wall": "north",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "moth": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2235,7 +2344,8 @@
                 "kind": "wall_lantern",
                 "wall": "north",
                 "wall_mounted": true,
-                "torn": true
+                "torn": true,
+                "tassels": true
               }
             }
           ],
@@ -2254,7 +2364,9 @@
                 "kind": "wall_lantern",
                 "wall": "west",
                 "wall_mounted": true,
-                "light": 110
+                "light": 110,
+                "tassels": true,
+                "lamp": "e9983c"
               }
             }
           ],
@@ -2272,7 +2384,8 @@
             {
               "look": {
                 "kind": "bronze_vat",
-                "scum": "6a8a52"
+                "scum": "6a8a52",
+                "mirror": true
               }
             }
           ],
@@ -2289,7 +2402,8 @@
             {
               "look": {
                 "kind": "bronze_vat",
-                "scum": "6a8a52"
+                "scum": "6a8a52",
+                "mirror": true
               }
             }
           ],
@@ -3792,7 +3906,12 @@
             {
               "look": {
                 "kind": "tree",
-                "species": "peach"
+                "species": "crabapple",
+                "occludes": true,
+                "scale": 0.69,
+                "variant": 3,
+                "layered": true,
+                "colors": ["38241e", "5b362a", "314129", "574128", "8b3944", "d9585d", "ff9c91", "ffe1c8"]
               }
             }
           ],
@@ -3810,8 +3929,10 @@
             {
               "look": {
                 "kind": "grand_chair",
-                "cushion": "d8a830",
-                "wood": "8a2a22"
+                "cushion": "efb738",
+                "trim": "e2a94b",
+                "wood": "7d2215",
+                "dais_color": "513022"
               }
             }
           ],
@@ -3829,7 +3950,8 @@
             {
               "look": {
                 "kind": "writing_desk",
-                "wood": "6a2a22"
+                "wood": "812c20",
+                "memorials": true
               }
             }
           ],
@@ -3846,8 +3968,9 @@
             "the kang, the lamp and the notes on its table",
             {
               "look": {
-                "kind": "bedding",
-                "cloth": "c8b888"
+                "kind": "kang",
+                "colors": ["54413d", "7d5d4c", "6b4a3c"],
+                "supper": "2e6767"
               }
             }
           ],
@@ -3865,7 +3988,8 @@
             {
               "look": {
                 "kind": "writing_desk",
-                "wood": "6a2a22"
+                "wood": "583026",
+                "copying": true
               }
             }
           ],
@@ -3882,7 +4006,9 @@
             "shelves of yellow-labelled cases",
             {
               "look": {
-                "kind": "shelf"
+                "kind": "shelf",
+                "wood": "612c22",
+                "cases": "f9cd51"
               }
             }
           ],
@@ -3899,7 +4025,8 @@
             "the camphor chest sealed 寻剑",
             {
               "look": {
-                "kind": "chest_stack"
+                "kind": "chest_stack",
+                "paper_seal": "f9dfa4"
               }
             }
           ],

@@ -55,7 +55,7 @@
     {"kind": "banner_cloth", "at": [160, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30", "note": "a strip of ochre cloth with a 梵 letter"},
     {"kind": "banner_cloth", "at": [512, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30"},
     {"kind": "window", "at": [575, 20], "wall_mounted": true, "size": [70, 16], "rotation": -90, "paper_lattice": true, "note": "A window in the shrine's east wall."},
-    {"kind": "light_shaft", "at": [573, 22], "size": [65, 149], "rotation": -99, "soft": true, "rays": 5, "height": 2.8, "color": "ffe09c", "light": "ffde99", "day": 1.48, "night": 0.09, "range": 5.6, "haze": [0.095, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [573, 22], "size": [65, 108], "rotation": -99, "soft": true, "rays": 4, "height": 2.8, "color": "ffe09c", "light": "ffde99", "day": 1.48, "night": 0.09, "range": 5.6, "haze": [0.068, 0.009], "floor_patch": false},
     {"kind": "slippers", "at": [120, 120], "rotation": -10, "cloth": "8a5a3a", "note": "a monk's sandals inside the door"},
     {"kind": "far_ground", "at": [-280, -600], "size": [1400, 400], "colors": ["b09a6a", "bca676", "a48e60"], "elevation": 0.0, "trees": 0, "note": "the lane's beaten earth beyond the gate"}
   ],
@@ -63,7 +63,7 @@
     "fall": [{"rect": [-354, -115, -92, 152], "count": 11, "height": 3.89, "colors": ["4a7048", "8da433", "dbab36", "bf7332"], "wind": [-0.31, 0.19]}],
     "orioles": [{"at": [-438, 65], "cover": [-284, -45], "size": 0.75}],
     "fireflies": [{"rect": [-559, -125, -323, 158], "count": 7, "height": 1.32, "color": "c3fc8b"}],
-    "dust": [{"rect": [386, -42, 568, 71], "count": 15, "height": [0.34, 2.78], "color": "ffc786", "wind": [-0.14, 0.06], "size": [0.032, 0.037, 0.025], "day": true}],
+    "dust": [{"rect": [386, -42, 568, 71], "count": 11, "height": [0.34, 2.78], "color": "ffc786", "wind": [-0.14, 0.06], "size": [0.032, 0.037, 0.025], "day": true}],
     "birds": [{"at": [-280, 0], "radius": 400, "count": 2, "height": 6, "color": "f0f0ec"}]
   },
   "actors": {

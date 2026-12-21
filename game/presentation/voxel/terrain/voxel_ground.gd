@@ -581,7 +581,8 @@ func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> v
 		far += pitch
 		var toe := edge+axis*sign_x*(cut-lip*0.5)+across*(near-far)*0.5
 		var worn := 0.009+0.01*((bits>>7)%3)
-		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,Color(tint).darkened(0.085).to_html(false))
+		# The face may be polished (:gloss), but its chipped ends stay matte.
+		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,shapes.color(tint).darkened(0.085).to_html(false))
 	if _ring != null:
 		_ring.inlay(shapes, parent, face, size, axis, left, right, mark)
 	var side := across if mark&32 else -across

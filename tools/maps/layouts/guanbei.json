@@ -1709,7 +1709,8 @@
             "the hearth sunk in the floor, the black pot over it",
             {
               "look": {
-                "kind": "cauldron"
+                "kind": "cauldron",
+                "suspended": true
               }
             }
           ],
@@ -1727,7 +1728,8 @@
             {
               "look": {
                 "kind": "counter",
-                "rotation": 90
+                "rotation": -90,
+                "serving": "tavern"
               }
             }
           ],
@@ -1744,7 +1746,8 @@
             "her chopping block",
             {
               "look": {
-                "kind": "chopping_block"
+                "kind": "chopping_block",
+                "meat": "a03e2a"
               }
             }
           ],
@@ -1763,7 +1766,7 @@
               "look": {
                 "kind": "table",
                 "set": "wine",
-                "wood": "6a5240"
+                "wood": "82452f"
               }
             }
           ],
@@ -1780,7 +1783,8 @@
             {
               "look": {
                 "kind": "bench_seat",
-                "wood": "6a5240"
+                "wood": "6a5240",
+                "cloth": "8f3324"
               }
             }
           ],
@@ -1799,7 +1803,7 @@
               "look": {
                 "kind": "table",
                 "set": "tea_used",
-                "wood": "5a4634"
+                "wood": "70381f"
               }
             }
           ],
@@ -1816,7 +1820,8 @@
             {
               "look": {
                 "kind": "bench_seat",
-                "wood": "5a4634"
+                "wood": "5a4634",
+                "cloth": "254851"
               }
             }
           ],
@@ -1835,7 +1840,7 @@
               "look": {
                 "kind": "table",
                 "set": "meal",
-                "wood": "6a5240"
+                "wood": "6c361e"
               }
             }
           ],
@@ -1854,7 +1859,12 @@
               "look": {
                 "kind": "wine_jars",
                 "count": 3,
-                "tipped": 1
+                "tipped": 1,
+                "colors": [
+                  "723827",
+                  "543a31",
+                  "4c3332"
+                ]
               }
             }
           ],
@@ -1889,7 +1899,7 @@
             {
               "look": {
                 "kind": "sacks",
-                "cloth": "a08a58"
+                "cloth": "ad7a42"
               }
             }
           ],
@@ -1907,7 +1917,7 @@
             {
               "look": {
                 "kind": "bedding",
-                "cloth": "7a6a58"
+                "cloth": "355860"
               }
             }
           ],
@@ -1925,7 +1935,13 @@
             {
               "look": {
                 "kind": "meat_rack",
-                "rotation": 90
+                "rotation": 90,
+                "wood": "60301b",
+                "colors": [
+                  "682f1e",
+                  "9b5633",
+                  "663322"
+                ]
               }
             }
           ]
@@ -2062,7 +2078,11 @@
             {
               "look": {
                 "kind": "screen_wall",
-                "height": 2.6
+                "height": 2.6,
+                "wall": "e7dcc5",
+                "roof": "294853",
+                "occludes": true,
+                "cuts": "86674e"
               }
             }
           ],
@@ -2084,7 +2104,8 @@
                   "9a9288",
                   "a8a098",
                   "8a8278"
-                ]
+                ],
+                "dressed": true
               }
             }
           ],
@@ -2105,7 +2126,8 @@
                   "9a9288",
                   "a8a098",
                   "8a8278"
-                ]
+                ],
+                "dressed": true
               }
             }
           ],
@@ -2124,7 +2146,8 @@
               "look": {
                 "kind": "post",
                 "height": 4.6,
-                "wood": "6a4a3a"
+                "wood": "71452b",
+                "brace": true
               }
             }
           ],
@@ -2142,7 +2165,8 @@
               "look": {
                 "kind": "post",
                 "height": 4.6,
-                "wood": "6a4a3a"
+                "wood": "71452b",
+                "brace": true
               }
             }
           ],
@@ -2159,7 +2183,8 @@
             "water vats by the gate",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "water_vat",
+                "glaze": "27636b"
               }
             }
           ],
@@ -2176,7 +2201,9 @@
             "the row of wooden posts, left shoulders hacked away",
             {
               "look": {
-                "kind": "training_post"
+                "kind": "training_post",
+                "wood": "834527",
+                "sword_cuts": true
               }
             }
           ],
@@ -2192,7 +2219,9 @@
             0.9,
             {
               "look": {
-                "kind": "training_post"
+                "kind": "training_post",
+                "wood": "6d3524",
+                "sword_cuts": true
               }
             }
           ],
@@ -2208,7 +2237,9 @@
             0.9,
             {
               "look": {
-                "kind": "training_post"
+                "kind": "training_post",
+                "wood": "824422",
+                "sword_cuts": true
               }
             }
           ],
@@ -2226,7 +2257,10 @@
             {
               "look": {
                 "kind": "stakes",
-                "rotation": 90
+                "rotation": -90,
+                "height": 0.94,
+                "targets": true,
+                "rope": "b8894d"
               }
             }
           ],
@@ -2244,7 +2278,9 @@
             {
               "look": {
                 "kind": "weapon_rack",
-                "rotation": 90
+                "rotation": -90,
+                "wood": "602c18",
+                "open_rack": "blades"
               }
             }
           ],
@@ -2261,7 +2297,17 @@
             "the hitching rail along the south wall",
             {
               "look": {
-                "kind": "fence"
+                "kind": "fence",
+                "style": "corral",
+                "height": 1.12,
+                "lashing": "9b3023",
+                "tack": "186270",
+                "watch_lamp": {
+                  "bay": 2,
+                  "side": -1,
+                  "height": 2.58,
+                  "reach": 5.74
+                }
               }
             }
           ]
@@ -2419,7 +2465,11 @@
               "look": {
                 "kind": "grand_chair",
                 "cushion": "a8702a",
-                "wood": "5a4634"
+                "wood": "4e2d21",
+                "trim": "bc8034",
+                "dais_color": "7d4528",
+                "hide": "tiger",
+                "fur": "cd8039"
               }
             }
           ],
@@ -2436,7 +2486,9 @@
             "the weapon rack: the saber above, the sword below",
             {
               "look": {
-                "kind": "weapon_rack"
+                "kind": "weapon_rack",
+                "wood": "5f2918",
+                "open_rack": "paired"
               }
             }
           ],
@@ -2455,7 +2507,8 @@
               "look": {
                 "kind": "bench_seat",
                 "rotation": 90,
-                "wood": "5a4634"
+                "wood": "5a4634",
+                "cloth": "82462b"
               }
             }
           ],
@@ -2473,7 +2526,8 @@
               "look": {
                 "kind": "bench_seat",
                 "rotation": 90,
-                "wood": "5a4634"
+                "wood": "5a4634",
+                "cloth": "1c555c"
               }
             }
           ],
@@ -2492,7 +2546,8 @@
               "look": {
                 "kind": "bench_seat",
                 "rotation": 90,
-                "wood": "5a4634"
+                "wood": "5a4634",
+                "cloth": "15444b"
               }
             }
           ],
@@ -2511,7 +2566,7 @@
               "look": {
                 "kind": "table",
                 "set": "tea_used",
-                "wood": "5a4634"
+                "wood": "81452b"
               }
             }
           ],
@@ -2528,7 +2583,10 @@
             "the brazier by the door",
             {
               "look": {
-                "kind": "brazier"
+                "kind": "brazier",
+                "range": 4.8,
+                "day": 0.32,
+                "night": 1.15
               }
             }
           ],
@@ -2546,7 +2604,9 @@
             {
               "look": {
                 "kind": "writing_desk",
-                "wood": "5a4634"
+                "wood": "773e25",
+                "cloth": "233f45",
+                "incense": true
               }
             }
           ],
@@ -2580,7 +2640,10 @@
             "the brazier, its ash still warm",
             {
               "look": {
-                "kind": "brazier"
+                "kind": "brazier",
+                "range": 5.1,
+                "day": 0.26,
+                "night": 0.91
               }
             }
           ],

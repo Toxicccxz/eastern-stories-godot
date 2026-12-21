@@ -362,97 +362,97 @@ metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, -184)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, -8)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, 72)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110, "tassels": true, "moth": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, 344)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, 424)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110, "tassels": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, -184)
-metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, -104)
-metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "light": 110, "tassels": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing18" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, 168)
-metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, 248)
-metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "light": 110, "tassels": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, 520)
-metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "east", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(-440, -648)
-metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "516e69:gloss", "cover": true, "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(-456, -584)
-metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true, "rotation": 90}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "516e69:gloss", "cover": true, "rotation": 90, "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]
 position = Vector2(-392, -552)
-metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "516e69:gloss", "cover": true, "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]
 position = Vector2(-440, -504)
-metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true, "rotation": 90}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "516e69:gloss", "cover": true, "rotation": 90, "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing25" type="Node2D" parent="Furnishings"]
 position = Vector2(-408, -776)
-metadata/look = {"kind": "wall_lantern", "wall": "north", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "north", "wall_mounted": true, "light": 110, "tassels": true, "moth": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing26" type="Node2D" parent="Furnishings"]
 position = Vector2(-168, -776)
-metadata/look = {"kind": "wall_lantern", "wall": "north", "wall_mounted": true, "torn": true}
+metadata/look = {"kind": "wall_lantern", "wall": "north", "wall_mounted": true, "torn": true, "tassels": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing27" type="Node2D" parent="Furnishings"]
 position = Vector2(-472, -376)
-metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110}
+metadata/look = {"kind": "wall_lantern", "wall": "west", "wall_mounted": true, "light": 110, "tassels": true, "lamp": "e9983c"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing28" type="Node2D" parent="Furnishings"]
 position = Vector2(440, -664)
-metadata/look = {"kind": "bronze_vat", "scum": "6a8a52"}
+metadata/look = {"kind": "bronze_vat", "scum": "6a8a52", "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing29" type="Node2D" parent="Furnishings"]
 position = Vector2(440, -424)
-metadata/look = {"kind": "bronze_vat", "scum": "6a8a52"}
+metadata/look = {"kind": "bronze_vat", "scum": "6a8a52", "mirror": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing30" type="Node2D" parent="Furnishings"]

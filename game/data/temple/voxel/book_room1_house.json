@@ -13,11 +13,12 @@
     "sun": ["ffdbab", "91bee8"], "sun_energy": [0.39, 0.17],
     "carried": {"color": "ffc878", "range": 4.4, "day": 0, "night": 0.47}
   },
+  "life": {"temple.book_room1": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}]}},
   "props": [
     {"kind": "stairs", "at": [-248, -104], "size": [48, 48], "rotation": 90, "note": "book_room1.c: 角落里有一座小小的木梯通往二楼"},
     {"kind": "window", "at": [-105, 204], "size": [66, 16], "wall_mounted": true, "rotation": 180, "shut": true, "note": "road2.c: 屋子四周的门窗都紧紧的关著"},
     {"kind": "window", "at": [-219, -204], "size": [78, 16], "wall_mounted": true, "shut": true},
-    {"kind": "light_shaft", "at": [-218, -203], "size": [65, 129], "height": 2.96, "soft": true, "rotation": 15, "rays": 5, "color": "fff1c0", "light": "fff3d5", "day": 1.38, "night": 0.11, "range": 5.25, "haze": [0.083, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-218, -203], "size": [65, 113], "height": 2.96, "soft": true, "rotation": 15, "rays": 4, "color": "fff1c0", "light": "fff3d5", "day": 1.38, "night": 0.11, "range": 5.25, "haze": [0.067, 0.011], "floor_patch": false},
     {"kind": "glow", "at": [-119, 122], "color": "8fbaf1", "day": 0.58, "night": 0.72, "range": 5.63, "height": 2.37},
     {"kind": "candle_ends", "at": [-101, -204], "size": [24, 12], "wall_mounted": true, "height": 1.51, "flame": 1.06, "moth": "ffe193"},
     {"kind": "hanging_lantern", "at": [125, -116], "height": 3.28, "paper": "ec953a", "glow": "ffad56", "ribbed": 0.87, "flicker": 0.063},
@@ -28,8 +29,8 @@
     {"kind": "stains", "at": [138, -145], "size": [154, 36], "count": 9, "colors": ["d1b474", "b58e53", "daba8d"], "note": "书脊散落的纸屑"}
   ],
   "ambience": {"dust": [
-    {"rect": [-246, -186, -146, -36], "height": [0.23, 2.86], "count": 25, "color": "ffdd9c", "wind": [0.12, 0.06], "size": [0.023, 0.023, 0.029], "day": true},
-    {"rect": [-268, -150, 244, 158], "count": 21, "color": "dfc387", "wind": [0.05, 0.02], "size": [0.034, 0.034, 0.034]}
+    {"rect": [-246, -186, -146, -36], "height": [0.23, 2.86], "count": 14, "color": "ffdd9c", "wind": [0.12, 0.06], "size": [0.023, 0.023, 0.029], "day": true},
+    {"rect": [-268, -150, 244, 158], "count": 13, "color": "dfc387", "wind": [0.05, 0.02], "size": [0.034, 0.034, 0.034]}
   ]},
   "actors": {"default": {"coat": "4a5a7a"}}
 }

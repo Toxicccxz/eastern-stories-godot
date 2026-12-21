@@ -1928,8 +1928,8 @@ func _turf_shelves(tones: Array) -> void:
 						terrain.add_child(tree)
 						tree.position = spot-Vector3.UP*0.27
 						tree.rotation.y = -dir.x*PI/2.0+0.14*((mark>>2)%7-3)
-						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))
 						var choice: Dictionary = grove[(mark>>8)%grove.size()]
+						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))*float(choice.get("scale",1.0))
 						Boughs.new().build(tree,choice["species"],mark,choice["colors"],ambience,leaf_fall)
 						terrain.occluders.append({"node":tree})
 				if garden and row>0 and mark%9<5:

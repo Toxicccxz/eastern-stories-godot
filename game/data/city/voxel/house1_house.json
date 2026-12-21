@@ -24,14 +24,14 @@
     "city.house1": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "count": 16}]}
   },
   "ambience": {
-    "dust": [{"rect": [68, -171, 190, 31], "height": [0.2, 2.8], "color": "fce5ae", "count": 27, "day": true, "wind": [0.3, 0.08]}]
+    "dust": [{"rect": [68, -171, 190, 31], "height": [0.2, 2.8], "color": "fce5ae", "count": 16, "day": true, "wind": [0.3, 0.08], "size": [0.028, 0.036, 0.024]}]
   },
   "props": [
     {"kind": "window", "at": [147, -172], "size": [113, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [-236, 69], "size": [74, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "cobweb", "at": [-232, -168], "size": [53, 43], "height": 3.14},
     {"kind": "cobweb", "at": [230, -167], "size": [34, 32], "height": 2.51, "rotation": 90},
-    {"kind": "light_shaft", "at": [147, -168], "size": [108, 180], "height": 2.76, "soft": true, "rays": 7, "color": "ffdf95", "day": 1.73, "night": 0.11, "range": 6, "haze": [0.136, 0.013], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-231, 69], "size": [73, 136], "height": 2.59, "rotation": 90, "soft": true, "rays": 4, "color": "bcd6ed", "day": 0.79, "night": 0.55, "range": 5.3, "haze": [0.043, 0.06], "floor_patch": false}
+    {"kind": "light_shaft", "at": [147, -168], "size": [108, 133], "height": 2.76, "soft": true, "rays": 5, "color": "ffdf95", "day": 1.73, "night": 0.11, "range": 6, "haze": [0.081, 0.013], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-231, 69], "size": [73, 85], "height": 2.59, "rotation": 90, "soft": true, "rays": 3, "color": "bcd6ed", "day": 0.79, "night": 0.55, "range": 5.3, "haze": [0.018, 0.04], "floor_patch": false}
   ]
 }

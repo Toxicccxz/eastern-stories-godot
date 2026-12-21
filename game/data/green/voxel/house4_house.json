@@ -8,8 +8,8 @@
   "props": [
     {"kind": "window", "at": [-257, -204], "size": [73, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [194, -204], "size": [87, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-246, -200], "size": [70, 148], "height": 2.85, "soft": true, "rotation": 8, "rays": 5, "color": "bedffa", "light": "bedffa", "day": 0.67, "night": 0.35, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
-    {"kind": "light_shaft", "at": [197, -198], "size": [78, 175], "height": 2.85, "soft": true, "rotation": -14, "rays": 5, "color": "ffde91", "light": "ffde91", "day": 1.48, "night": 0.17, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-246, -200], "size": [70, 87], "height": 2.85, "soft": true, "rotation": 8, "rays": 3, "color": "bedffa", "light": "bedffa", "day": 0.67, "night": 0.35, "range": 4.8, "haze": [0.023, 0.026], "floor_patch": false},
+    {"kind": "light_shaft", "at": [197, -198], "size": [78, 122], "height": 2.85, "soft": true, "rotation": -14, "rays": 5, "color": "ffde91", "light": "ffde91", "day": 1.48, "night": 0.17, "range": 4.8, "haze": [0.069, 0.038], "floor_patch": false},
     {"kind": "wall_scroll", "at": [-142, -204], "size": [54, 16], "wall_mounted": true, "birds": true, "bloom": "cf5936", "bird": "24363b"},
     {"kind": "wall_scroll", "at": [92, -204], "size": [56, 16], "wall_mounted": true, "calligraphy": true, "ink": "4c2615"},
     {"kind": "wall_scroll", "at": [-316, 120], "size": [54, 16], "wall_mounted": true, "rotation": 90, "calligraphy": true, "ink": "382016"},
@@ -25,5 +25,5 @@
   "life": {"green.house4": {"hang": 0, "hangings": []}},
   "wall_looks": [{"rect":[-352, -240, 336, 240], "style":"boards", "colors":["733e26", "6f3224", "592b1e", "65321c", "612922"]}],
   "ground": {"floor_wood": {"style": "planks", "colors": ["825138", "8f5a3d", "704330", "7a4535", "744227"]}},
-  "ambience": {"fall": [{"rect":[-31, 2, -2, 31], "count":12, "height":2.98, "colors":["ffbd45", "fc831d", "ffe19d"], "glow":true, "up":true, "wind":[0.06, 0.16]}], "dust": [{"rect":[125, -173, 240, -32], "color":"ffdeb1", "count":16, "day":true, "wind":[0.11, 0.02], "height":[0.34, 2.9]}]}
+  "ambience": {"fall": [{"rect":[-31, 2, -2, 31], "count":12, "height":2.98, "colors":["ffbd45", "fc831d", "ffe19d"], "glow":true, "up":true, "wind":[0.06, 0.16]}], "dust": [{"rect": [125, -173, 240, -32], "color": "ffdeb1", "count": 12, "day": true, "wind": [0.11, 0.02], "height": [0.34, 2.9], "size": [0.028, 0.036, 0.024]}]}
 }

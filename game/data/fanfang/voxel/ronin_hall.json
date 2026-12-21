@@ -62,13 +62,13 @@
     {"kind": "glow", "at": [184, -271], "color": "ffd8a0", "day": 0.2, "night": 1.2, "range": 9.7, "height": 2.5},
     {"kind": "window", "at": [-43, -415], "size": [73, 16], "paper_lattice": true, "note": "The high north window."},
     {"kind": "window", "at": [-20, 64], "size": [77, 16], "rotation": 180, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-44, -408], "size": [83, 151], "soft": true, "rotation": 18, "rays": 6, "height": 3.35, "light": "bccffa", "color": "cce9ff", "day": 1.66, "night": 0.15, "range": 6.2, "haze": [0.087, 0.007], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-20, 54], "size": [86, 122], "soft": true, "rotation": 159, "rays": 5, "height": 3.02, "light": "b6e5ed", "color": "b6e5ed", "day": 1.18, "night": 0.16, "range": 5.8, "haze": [0.071, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-44, -408], "size": [83, 123], "soft": true, "rotation": 18, "rays": 5, "height": 3.35, "light": "bccffa", "color": "cce9ff", "day": 1.66, "night": 0.15, "range": 6.2, "haze": [0.06, 0.007], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-20, 54], "size": [86, 72], "soft": true, "rotation": 159, "rays": 3, "height": 3.02, "light": "b6e5ed", "color": "b6e5ed", "day": 1.18, "night": 0.16, "range": 5.8, "haze": [0.023, 0.009], "floor_patch": false},
     {"kind": "slippers", "at": [-120, -116], "rotation": 15, "cloth": "4a4038", "note": "straw sandals left inside the door"},
     {"kind": "slippers", "at": [-120, -246], "rotation": -25, "cloth": "5a5048"},
     {"kind": "stains", "at": [420, 24], "size": [80, 60], "count": 4, "colors": ["3e3a34", "484440"], "note": "dust swept into the far corner"},
     {"kind": "window", "at": [256, 400], "size": [102, 16], "rotation": 180, "paper_lattice": true, "note": "师娘彩蛋 番坊 G2, the 研刀房 (native:fanfang/whetstone_room): the south window over the trough (南窗底下一条长水槽)"},
-    {"kind": "light_shaft", "at": [254, 392], "size": [105, 79], "soft": true, "rotation": 187, "rays": 5, "height": 2.97, "light": "acf4ed", "color": "b7eafb", "day": 2.17, "night": 0.3, "range": 6.11, "haze": [0.119, 0.018], "floor_patch": false, "note": "Cold reflected sea light on the honing stones."},
+    {"kind": "light_shaft", "at": [254, 392], "size": [105, 70], "soft": true, "rotation": 187, "rays": 4, "height": 2.97, "light": "acf4ed", "color": "b7eafb", "day": 2.17, "night": 0.3, "range": 6.11, "haze": [0.08, 0.018], "floor_patch": false, "note": "Cold reflected sea light on the honing stones."},
     {"kind": "wall_lamp", "at": [448, 236], "size": [16, 12], "rotation": -90, "wall_mounted": true, "note": "her lamp for the dark hours"},
     {"kind": "glow", "at": [200, 300], "color": "ffc890", "day": 0.1, "night": 0.9, "range": 8.0, "height": 1.4, "note": "the lamp on the whetstone"},
     {"kind": "rug", "at": [194, 268], "size": [40, 32], "elevation": 0.04, "cloth": "4a3a40", "border": "8a7a6a", "note": "the kneeling mat before the stone, pressed shiny (研石前一块跪垫，压得发亮)"},
@@ -82,8 +82,8 @@
   ],
   "ambience": {
     "dust": [
-      {"rect": [-84, -378, 59, -119], "count": 17, "height": [0.24, 3.0], "color": "c4eaff", "size": [0.038, 0.027, 0.035], "wind": [0.067, 0.092], "day": true},
-      {"rect": [158, 227, 279, 385], "count": 9, "height": [0.73, 2.85], "color": "b9eceb", "size": [0.023, 0.041, 0.02], "wind": [-0.031, -0.11], "day": true}
+      {"rect": [-84, -378, 59, -119], "count": 12, "height": [0.24, 3.0], "color": "c4eaff", "size": [0.038, 0.027, 0.035], "wind": [0.067, 0.092], "day": true},
+      {"rect": [158, 227, 279, 385], "count": 8, "height": [0.73, 2.85], "color": "b9eceb", "size": [0.023, 0.041, 0.02], "wind": [-0.031, -0.11], "day": true}
     ],
     "fall": [{"rect": [-583, -407, -296, -202], "count": 4, "height": 3.81, "wind": [0.26, 0.36], "colors": ["d8aa55", "a77845", "d88a40"]}],
     "birds": [{"at": [-320, -176], "radius": 300, "count": 1, "height": 7, "color": "f0f0ec"}]
