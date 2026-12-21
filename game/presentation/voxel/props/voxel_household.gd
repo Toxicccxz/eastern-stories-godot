@@ -149,6 +149,19 @@ func _baskets(w: float, d: float) -> void:
 ## 坛罐: big and small clay crocks, one with a cloth over its mouth (`scrolls`: a tall vase of
 ## rolled paintings, as a study keeps them).
 func _crocks(w: float, d: float) -> void:
+	if data.has("sealed_urn"):
+		var glaze := String(data["sealed_urn"])
+		var band := Color(glaze).lightened(0.16).to_html(false)
+		var width := minf(w, d)
+		for row: int in 6:
+			var span: float = [0.57, 0.69, 0.76, 0.76, 0.66, 0.53][row] * width
+			s.box(root, Vector3(0, 0.05 + row * 0.094, 0), Vector3(span, 0.097, span), glaze if row != 4 else band)
+		s.box(root, Vector3(0, 0.59, 0), Vector3(width * 0.69, 0.062, width * 0.69), "93593c")
+		for side: int in [-1, 1]:
+			s.box(root, Vector3(0, 0.307, side * 0.38 * width), Vector3(0.148, 0.258, 0.023), "d2aa71")
+			s.box(root, Vector3(0, 0.314, side * 0.398 * width), Vector3(0.042, 0.174, 0.017), "933833")
+			s.box(root, Vector3(0, 0.351, side * 0.398 * width), Vector3(0.108, 0.044, 0.017), "933833")
+		return
 	var clay: Array = ["6b4a35","7b5a3e","5d6b60","8b5440","9a8466"]
 	if data.get("scrolls",false):
 		s.box(root,Vector3(0,0.42,-d*0.08),Vector3(0.46,0.84,0.46),_pick(["5d7f78","9a8466","4f6a73"]))
@@ -168,6 +181,9 @@ func _crocks(w: float, d: float) -> void:
 ## 铺盖: bedding rolled and tied, a spare quilt folded on top (`cloth`: their colour, one
 ## for both; picked otherwise).
 func _bedding(w: float, d: float) -> void:
+	if data.has("rushes"):
+		preload("res://presentation/voxel/props/voxel_rush_mat.gd").mat(s, root, w, d, data)
+		return
 	if data.get("couch",false):
 		var cloth: String = data.get("cloth","77765a")
 		for x: float in [-w*0.44,w*0.44]:

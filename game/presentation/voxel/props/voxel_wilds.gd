@@ -327,6 +327,9 @@ func _boulder(w: float, d: float) -> void:
 		s.shard(root,Vector3(w*0.12,tall*minf(w,d)*0.92,-d*0.1),Vector3(w*0.45,0.04,d*0.35),String(data.get("lichen_color","9a9a5e")),rng.randi())
 
 func _rock_pile(w: float, d: float) -> void:
+	if data.get("row", false):
+		preload("res://presentation/voxel/props/voxel_rush_mat.gd").pebbles(s, root, w, data)
+		return
 	if data.has("crystals"):
 		preload("res://presentation/voxel/props/voxel_mineral_beds.gd").outcrop(s, root, w, d, data)
 		return
@@ -1323,6 +1326,9 @@ func _stalagmites(w: float, d: float) -> void:
 
 ## A lip of rock jutting from a cave wall at `height`, stalactites hanging from it.
 func _overhang(w: float, d: float) -> void:
+	if data.has("rootlets"):
+		preload("res://presentation/voxel/props/voxel_hanging_roots.gd").rootlets(s, root, w, d, data)
+		return
 	if data.has("bats"):
 		preload("res://presentation/voxel/props/voxel_bat_roost.gd").hang(s, root, w, d, data, ambience)
 		return
@@ -1515,6 +1521,9 @@ func _rough_steps(w: float, d: float) -> void:
 
 ## A pitch torch stuck in the ground: a watch fire for the night.
 func _torch() -> void:
+	if data.has("sconce"):
+		preload("res://presentation/voxel/props/voxel_oil_sconce.gd").build(s, root, data, ambience)
+		return
 	var height: float = float(data.get("height",1.8))
 	s.tilted_box(root,Vector3(0,height/2,0),Vector3(0.1,height,0.1),"5c4635",Vector3(0.08,0,0.05))
 	s.box(root,Vector3(0,height,0),Vector3(0.2,0.26,0.2),"3b2f26")

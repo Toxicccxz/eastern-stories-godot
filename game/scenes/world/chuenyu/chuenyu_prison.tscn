@@ -763,22 +763,22 @@ metadata/footprint = Vector2(96, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(400, 1800)
-metadata/look = {"kind": "punishment_tools"}
+metadata/look = {"kind": "punishment_tools", "variant": 0, "wood": "573423"}
 metadata/footprint = Vector2(96, 16)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(624, 1800)
-metadata/look = {"kind": "punishment_tools"}
+metadata/look = {"kind": "punishment_tools", "variant": 1, "wood": "683727"}
 metadata/footprint = Vector2(96, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(2448, 1800)
-metadata/look = {"kind": "punishment_tools"}
+metadata/look = {"kind": "punishment_tools", "variant": 2, "wood": "543d32"}
 metadata/footprint = Vector2(96, 16)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(2672, 1800)
-metadata/look = {"kind": "punishment_tools"}
+metadata/look = {"kind": "punishment_tools", "variant": 3, "wood": "352928"}
 metadata/footprint = Vector2(96, 16)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
