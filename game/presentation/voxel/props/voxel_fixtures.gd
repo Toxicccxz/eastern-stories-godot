@@ -18,6 +18,34 @@ var ambience: VoxelAmbience
 ## Named points where a lantern string can be tied, from the actual posts.
 var ties: Dictionary[String, Array] = {}
 
+## Gaps between the narrow folds let the water show through. The
+## selvedge and bronze weights move with the silk, from the same pivot.
+func _pleats(w: float, height: float, colors: Array, trim: String) -> void:
+	var count := ceili(w / 0.22)
+	var step := w / count
+	var folds := Shapes.spot_rng(root.position, 472)
+	for i: int in count:
+		var x := (i + 0.5) * step - w * 0.5
+		var gap := smoothstep(0.0, 0.38, absf(x) / w)
+		var length := height * (folds.randf_range(0.91, 0.99) - (1.0 - gap) * 0.27)
+		var strip := Node3D.new()
+		strip.position = Vector3(x, height, 0.037 * sin(i * 1.58))
+		root.add_child(strip)
+		var span := step * (0.48 + gap * 0.39)
+		var mid := Vector3(0, -length * 0.5, 0)
+		s.box(strip, mid, Vector3(span, length, 0.021), colors[i % colors.size()])
+		s.box(strip, mid + Vector3(span * 0.32, 0, 0.018), Vector3(span * 0.18, length, 0.026), colors[-1])
+		s.box(strip, Vector3(0, 0.043, 0), Vector3(0.07, 0.19, 0.137), trim)
+		var hem := Vector3(0, -length, 0)
+		s.box(strip, hem, Vector3(span, 0.044, 0.039), trim)
+		s.box(strip, hem + Vector3.UP * 0.123, Vector3(span, 0.027, 0.034), trim)
+		if i % 3 == 1:
+			s.box(strip, hem - Vector3.UP * 0.093, Vector3(0.038, 0.165, 0.038), trim)
+			s.box(strip, hem - Vector3.UP * 0.185, Vector3(0.075, 0.096, 0.075), colors[-1])
+		if ambience != null:
+			ambience.sway(strip, i * 0.45 + folds.randf_range(-0.34, 0.34), folds.randf_range(0.041, 0.083))
+
+
 func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) -> bool:
 	s = shapes
 	root = parent
@@ -547,6 +575,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if ambience != null:
 				ambience.flutter(cloth,root.position.x*0.7+root.position.z*0.3)
 		"bear_skin":
+			if data.has("guard_hairs"):
+				preload("res://presentation/voxel/props/voxel_trophies.gd").pelt(s, root, w, d, data)
+				return true
 			# 熊皮 (keep3.c): a great bear's hide spread flat, head and paws at its corners.
 			var fur: String = String(data.get("fur","4a3426"))
 			var dark: String = String(data.get("dark","3a281d"))
@@ -573,6 +604,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var height: float = float(data.get("height",2.6))
 			s.box(root,Vector3(0,height+0.06,0),Vector3(w+0.2,0.1,0.1),String(data.get("rod","8a6a32")))
 			var colors: Array = data.get("colors",["d8e4e8","c4d6dc","e8f0f2"])
+			if data.has("selvedge"):
+				_pleats(w, height, colors, data["selvedge"])
+				return true
 			for i: int in ceili(w/0.22):
 				var strip := Node3D.new()
 				strip.position = Vector3(-w/2+0.11+i*0.22,height,0)

@@ -1,85 +1,143 @@
 {
   "indoor": false,
   "outside": "mist",
-  "camera_size": 20,
+  "camera_size": 11.35,
   "detailed_people": true,
   "edge": {
-    "minimum_margin": 24,
-    "maximum_margin": 56,
-    "depth": 2.8,
-    "top": "2a2c26",
-    "bottom": "181915",
-    "strata": ["3e423a", "343730", "2a2c26"]
+    "minimum_margin": 16,
+    "maximum_margin": 24,
+    "depth": 1.36,
+    "top": "121720",
+    "bottom": "070913",
+    "strata": ["1d2229", "151921", "0d1118"]
   },
   "light": {
-    "sky": ["0f0d0b", "0a0908"],
-    "ambient": ["9b9282", "8a8a96"],
-    "ambient_energy": [0.95, 0.85],
-    "sun": ["b3a792", "9fa3b4"],
-    "sun_energy": [0.28, 0.22],
-    "carried": {"color": "ffd8a8", "range": 9.0, "day": 2.4, "night": 2.6, "attenuation": 0.9}
+    "sky": ["0f131b", "080b12"],
+    "ambient": ["8b9ca5", "7185a2"],
+    "ambient_energy": [0.7, 0.59],
+    "sun": ["c0cbd1", "a8c4df"],
+    "sun_energy": [0.31, 0.25],
+    "sun_angle": {"day": [-58, 68], "dawn": [-49, 57], "dusk": [-38, -53], "night": [-52, 51], "midnight": [-48, 59]},
+    "carried": {"color": "ffd6a6", "range": 5.47, "day": 0.91, "night": 1.06, "attenuation": 0.95},
+    "bloom": {"intensity": 0.92, "strength": 1.01, "threshold": 0.9, "bloom": 0.012}
   },
   "cliffs": {
-    "low": 1.8,
-    "high": 3.8,
+    "low": 1.57,
+    "high": 3.87,
     "rise": 90,
-    "step": 0.5,
-    "rough": 0.55,
-    "keep": 88,
+    "step": 0.25,
+    "rough": 0.93,
+    "keep": 134,
     "trim": ["cliff"],
-    "grooves": 0.18,
-    "strata": ["4a4a42", "55554b", "5f5f54", "68685c", "505048"],
-    "tops": ["3c4a32", "465638", "50603e"],
-    "areas": [{"rect": [-256, 80, 256, 460], "strata": ["4c4944", "57534d", "625d56", "6c665e", "524f49"], "tops": ["3f3d36", "48453d", "514d44"], "note": "the passage: dry grey rock, soot over the candles"}, {"rect": [-256, -200, 256, 80], "strata": ["3f4a36", "48553c", "526044", "5b6a4b", "44503a"], "tops": ["3a5230", "446036", "4f6e3e"], "grooves": 0.26, "note": "secrectpath1: 岩壁上生著厚厚的青苔"}, {"rect": [-256, -540, 256, -200], "strata": ["3a3d36", "43463e", "4c4f46", "55584e", "3f423a"], "tops": ["364430", "3e4e36", "47583c"], "note": "path3: 阴森森"}]
+    "grooves": 0.14,
+    "strata": ["464143", "514844", "5a4f47", "61564b", "685f54", "544944"],
+    "tops": ["36343a", "423d42", "4b4541", "5d5245"],
+    "areas": [
+      {"rect": [-256, 110, 256, 460], "strata": ["473935", "54423e", "614e42", "685344", "725c4c", "645146", "55453b"], "tops": ["38343a", "4d4341", "625546"], "note": "passage.c · 铜烛下的赭色岩层"},
+      {"rect": [-256, -217, 256, 110], "strata": ["2a3a38", "354947", "415250", "48574e", "506052", "4a544d"], "tops": ["283e34", "3a5141", "4e6542", "50674e"], "moss": {"colors": ["344736", "44593b", "5a6d43", "62764a"], "amount": 0.45, "hang": 2.3}, "note": "secrectpath1.c · 岩壁上生著厚厚的青苔"},
+      {"rect": [-256, -540, 256, -217], "strata": ["313943", "384949", "445254", "4f595b", "546260", "444e50"], "tops": ["27333c", "334745", "4c5d4e"], "moss": {"colors": ["344736", "44593b", "5a6d43", "62764a"], "amount": 0.22, "hang": 1.6}, "note": "path3.c · 青石背后"}
+    ],
+    "band": 0.5,
+    "south_rise": 1.68,
+    "grade_blend": 54,
+    "roughness": 1,
+    "bedding": 0.29
   },
   "water": {
-    "kinds": {"shallow_water": {"life": {"fish": {"max": 0}, "weed": 0, "finds": {"max": 0}}, "level": 0.04, "colors": ["b9d4d8", "9cbcc2", "86a8ae"], "rapids": 0.72, "foam": 0.12, "flow": [0.0, 1.0], "speed": 1.2}}
+    "kinds": {"shallow_water": {"life": {"fish": {"max": 0}, "weed": 0, "finds": {"max": 0}}, "level": 0.04, "colors": ["b9d4d8", "9cbcc2", "86a8ae"], "rapids": 0.72, "foam": 0.12, "flow": [0, 1], "speed": 1.2}}
   },
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["443e36", "4d463d", "575045"], "gravel": 0.3, "stones": 0.05, "wet": true, "wet_chance": 0.3, "pebbles": ["4f483f", "5a5248", "463f37", "625a4e"], "sheen": "4a5a5e"},
-    "boundary": {"style": "scree", "colors": ["2f302b", "363731"], "gravel": 0.1}
+    "cave_floor": {"style": "scree", "packed": true, "colors": ["2b3639", "434747", "505451", "635b4e", "756750", "8c7660"], "shale": ["354342", "535854", "666c64", "7b7e71", "988f7d", "a49f90"], "gravel": 0.29, "stones": 0.066, "pebbles": ["4f544d", "666c5e", "848071", "aca089"]},
+    "boundary": {"style": "scree", "colors": ["0c1017", "11161b"], "gravel": 0, "stones": 0}
   },
   "flora": {
-    "grass_density": 0.0,
+    "grass_density": 0,
     "density": {"cave_floor": 0.04},
-    "grass_colors": ["2f3a2a", "3d4b33", "4f5f3e", "64754a"],
+    "grass_colors": ["2f4037", "455b43", "6a8248", "9b9b53"],
     "tree_kinds": [],
-    "cliff_tufts": 0.08,
-    "cliff_flowers": 0.0,
+    "cliff_tufts": 0.071,
+    "cliff_flowers": 0,
     "outcrop_colors": ["4a5444", "55604d", "404a3b"],
-    "wind": 0.0,
-    "butterflies": 0
+    "wind": 0,
+    "butterflies": 0,
+    "cliff_foot_tufts": 0.34,
+    "petals": ["897253", "716144", "a0845e"],
+    "areas": [
+      {"rect": [-240, -520, 240, 105], "ground_styles": {"cave_floor": {"style": "scree", "packed": true, "colors": ["293638", "404542", "4d524c", "59564b", "645c50", "726451"], "shale": ["364241", "505953", "61655d", "74786f", "827d73", "9a9486"], "gravel": 0.34, "stones": 0.053, "pebbles": ["4f544d", "666c5e", "847f70", "98907e"]}}}
+    ]
   },
   "props": [
-    {"kind": "silk_curtain", "at": [0, 410], "size": [136, 8], "height": 2.7, "colors": ["dde8ec", "c8d8de", "eef4f6", "d2e0e6"], "note": "passage.c: 一片亮晶晶的帘幕，似乎是用一种极薄的丝绸织成的"},
-    {"kind": "waterfall", "cascade": true, "at": [0, 438], "size": [136, 24], "rotation": 180, "top": 3.4, "bottom": -0.2, "puffs": 6, "speed": 3.4, "color": "cfe0e6", "shade": "7d9ca6", "opacity": 0.42, "note": "帘幕后面传来阵阵轰隆隆的水声: the falls seen from behind"},
-    {"kind": "glow", "at": [0, 424], "color": "d8ecf4", "day": 1.3, "night": 0.3, "range": 6.0, "height": 1.6, "note": "daylight through the falling water"},
-    {"kind": "drip", "at": [-150, 300], "height": 3.0},
-    {"kind": "drip", "at": [140, 250], "height": 3.0},
-    {"kind": "cobweb", "at": [-160, 168], "size": [40, 8], "rotation": 45, "height": 2.6},
-    {"kind": "cobweb", "at": [168, 176], "size": [36, 8], "rotation": -45, "height": 2.4},
-    {"kind": "drip", "at": [-48, 40], "height": 2.6},
-    {"kind": "drip", "at": [40, -80], "height": 2.8},
+    {"kind": "silk_curtain", "at": [0, 410], "size": [136, 8], "height": 2.54, "colors": ["688d99", "8fb8be", "b1d9d9", "d7e8df"], "note": "passage.c: 一片亮晶晶的帘幕，似乎是用一种极薄的丝绸织成的", "rod": "694b32", "selvedge": "c89c59", "occludes": true},
+    {"kind": "waterfall", "cascade": true, "at": [0, 425], "size": [143, 16], "rotation": 180, "top": 3.38, "bottom": -0.2, "puffs": 9, "speed": 3.4, "color": "b6d6e0", "shade": "4d7884", "opacity": 0.34, "note": "帘幕后面传来阵阵轰隆隆的水声: the falls seen from behind", "backlight": "1b353f", "foam": ["b8d0cd", "c3d6d2", "d9e6df"], "lip": "506c6e"},
+    {"kind": "glow", "at": [6, 411], "height": 1.53, "color": "b2e1fa", "range": 5.6, "day": 1.78, "night": 0.89},
+    {"kind": "glow", "at": [-47, 246], "height": 1.95, "color": "ffbb72", "range": 6.2, "day": 0.53, "night": 0.62},
+    {"kind": "light_shaft", "at": [15, 123], "size": [65, 54], "height": 3.74, "rotation": 11, "color": "9ccfc9", "light": "9ccfc9", "haze": [0.045, 0.022], "soft": true, "rays": 5, "floor_patch": false, "day": 1.33, "night": 0.73, "range": 5.6},
+    {"kind": "glow", "at": [-18, -44], "height": 1.65, "color": "79bea9", "range": 5.55, "day": 0.93, "night": 0.63},
+    {"kind": "light_shaft", "at": [54, -454], "size": [96, 94], "height": 4.25, "rotation": -23, "color": "b8deea", "light": "b8deea", "haze": [0.04, 0.021], "soft": true, "rays": 5, "floor_patch": false, "day": 2.36, "night": 1.22, "range": 7.4},
+    {"kind": "glow", "at": [6, -383], "height": 1.25, "color": "b4d4c0", "range": 4.17, "day": 1.19, "night": 0.94},
+    {"kind": "cobweb", "at": [-160, 168], "size": [40, 8], "rotation": 45, "height": 2.6, "fan": true, "color": "958674"},
+    {"kind": "cobweb", "at": [168, 176], "size": [36, 8], "rotation": -45, "height": 2.4, "fan": true, "color": "958674"},
     {"kind": "slime", "at": [10, -150], "size": [40, 32], "color": "5a4a32", "lobes": 3, "trails": 2, "note": "a beast's droppings (一股恶臭从北边传来)"},
     {"kind": "bones", "at": [-20, -200], "size": [40, 32], "skull": false},
     {"kind": "bones", "at": [90, -300], "size": [44, 32]},
     {"kind": "bones", "at": [-110, -330], "size": [36, 28], "ribs": false, "skull": false},
     {"kind": "rubble", "at": [-130, -280], "size": [56, 24], "count": 7},
-    {"kind": "light_shaft", "at": [50, -380], "size": [72, 72], "height": 5.0, "day": 1.3, "night": 0.35, "range": 6.5, "light": "e8e2c8", "floor": "5e6a4e", "note": "secrectpath1/passage: 往北似乎有亮光"},
-    {"kind": "glow", "at": [0, 290], "color": "ffb867", "day": 0.6, "night": 1.2, "range": 7.0, "height": 2.0},
-    {"kind": "stalagmites", "at": [-166, 200], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [150, 184], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [-108, 0], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [106, -112], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [-182, -380], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [166, -436], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "stalagmites", "at": [0, -498], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.3, "colors": ["5d6857", "6a7563", "78826f", "8a9480"]},
-    {"kind": "overhang", "at": [-120, 100], "size": [64, 40], "on_cliff": true, "perch": "highest", "height": 0.0, "count": 4, "colors": ["4e5a48", "5a6652", "66725c"]},
-    {"kind": "overhang", "at": [110, 60], "size": [64, 40], "on_cliff": true, "perch": "highest", "height": 0.0, "count": 4, "colors": ["4e5a48", "5a6652", "66725c"]},
-    {"kind": "overhang", "at": [-90, -60], "size": [64, 40], "on_cliff": true, "perch": "highest", "height": 0.0, "count": 4, "colors": ["4e5a48", "5a6652", "66725c"]},
-    {"kind": "overhang", "at": [120, -260], "size": [64, 40], "on_cliff": true, "perch": "highest", "height": 0.0, "count": 4, "colors": ["4e5a48", "5a6652", "66725c"]}
+    {"kind": "stalagmites", "at": [-166, 200], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.23, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [150, 184], "size": [36, 36], "on_cliff": true, "count": 4, "height": 0.74, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [-108, 0], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.71, "colors": ["344a40", "51674b", "769170", "a2b481"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [106, -112], "size": [36, 36], "on_cliff": true, "count": 2, "height": 0.91, "colors": ["344a40", "51674b", "769170", "a2b481"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [-182, -380], "size": [36, 36], "on_cliff": true, "count": 4, "height": 1.48, "colors": ["344a40", "51674b", "769170", "a2b481"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [166, -436], "size": [36, 36], "on_cliff": true, "count": 3, "height": 0.64, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [0, -498], "size": [36, 36], "on_cliff": true, "count": 5, "height": 1.13, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "overhang", "at": [-86, 135], "size": [86, 53], "count": 8, "colors": ["433d39", "5a4d41", "735842", "a08059"], "rotation": 2, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [105, 137], "size": [62, 49], "count": 6, "colors": ["433d39", "5a4d41", "735842", "a08059"], "rotation": -22, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [-78, 36], "size": [68, 46], "count": 6, "colors": ["33473c", "445646", "627458", "839b70"], "rotation": 68, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [64, -53], "size": [79, 37], "count": 7, "colors": ["33473c", "445646", "627458", "839b70"], "rotation": -72, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [-51, -156], "size": [68, 43], "count": 6, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 78, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [-130, -401], "size": [83, 54], "count": 7, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 22, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [116, -417], "size": [76, 51], "count": 8, "colors": ["324148", "46595f", "587571", "819590"], "rotation": -19, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [9, -484], "size": [107, 41], "count": 10, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "pool", "at": [-73, 285], "size": [57, 36], "height": 3.34, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "pool", "at": [33, 333], "size": [79, 41], "height": 2.76, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "vault_drip", "at": [127, 254], "size": [28, 28], "height": 2.7, "interval": 3.72},
+    {"kind": "vault_drip", "at": [-42, 65], "size": [28, 28], "height": 2.43, "interval": 2.54},
+    {"kind": "vault_drip", "at": [49, -71], "size": [28, 28], "height": 3.11, "interval": 3.37},
+    {"kind": "pool", "at": [-25, -269], "size": [61, 27], "height": 3.47, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "ferns", "at": [-70, 161], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [60, 133], "size": [21, 19], "scale": 0.82, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [-49, 47], "size": [21, 19], "scale": 0.84, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [27, 17], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [-23, -115], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [73, -419], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "mushrooms", "at": [-110, 181], "size": [29, 19], "caps": true, "count": 6, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [-68, 50], "size": [29, 19], "caps": true, "count": 5, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [42, -99], "size": [29, 19], "caps": true, "count": 7, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [-92, -402], "size": [29, 19], "caps": true, "count": 6, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mud_print", "at": [3, 349], "size": [7, 14], "rotation": -13, "sole": "cloth", "left": false, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [-7, 328], "size": [7, 14], "rotation": 9, "sole": "cloth", "left": true, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [-1, 307], "size": [7, 14], "rotation": -3, "sole": "cloth", "left": false, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [-13, 289], "size": [7, 14], "rotation": 14, "sole": "cloth", "left": true, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "torn_cord", "at": [84, 194], "rotation": 27, "size": [35, 16], "color": "933c28", "elevation": 0.024},
+    {"kind": "ferns", "at": [-140, 265], "size": [25, 21], "scale": 0.87, "count": 3, "fern": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "ferns", "at": [86, 320], "size": [19, 18], "scale": 0.81, "count": 3, "fern": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "rubble", "at": [-84, 247], "size": [27, 20], "count": 5, "colors": ["5c4a43", "66594d", "605143"]},
+    {"kind": "vault_drip", "at": [37, -389], "size": [22, 24], "height": 1.64, "interval": 3.83}
   ],
   "actors": {
     "default": {"coat": "7d6a4e"}
+  },
+  "glint_heights": {
+    "oldpine.cave.landmark.passage_curtain": 2.73,
+    "oldpine.cave.landmark.stone": 2.25
+  },
+  "entrances": {
+    "oldpine.cave.passage_to_waterfall": {"floor_guides": false, "label_height": 3.57, "arrow_height": 3.07, "arrow_scale": 0.62}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-64, 337, 64, 418], "count": 21, "height": [0.2, 2.65], "size": [0.017, 0.026, 0.021], "color": "c8e7f4", "wind": [0.14, -0.78]},
+      {"rect": [-136, 187, -79, 294], "height": [0.65, 2.71], "count": 12, "color": "deb074", "wind": [0.033, -0.062], "size": [0.017, 0.026, 0.021]},
+      {"rect": [-32, -444, 70, -309], "height": [0.2, 3.42], "count": 19, "color": "a6c7cf", "wind": [0.071, 0.05], "size": [0.017, 0.026, 0.021]}
+    ]
   }
 }

@@ -686,22 +686,22 @@ metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(3032, 368)
-metadata/look = {"kind": "sandbags"}
+metadata/look = {"kind": "sandbags", "colors": ["7f5531", "937646", "b6955d"]}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(3288, 368)
-metadata/look = {"kind": "sandbags", "rows": 2}
+metadata/look = {"kind": "sandbags", "colors": ["785332", "89633d", "aa8352"], "rows": 2}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(3032, 592)
-metadata/look = {"kind": "sandbags", "rotation": 180}
+metadata/look = {"kind": "sandbags", "colors": ["79603d", "877244", "a88149"], "rotation": 180}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(3288, 592)
-metadata/look = {"kind": "sandbags", "rotation": 180, "rows": 2}
+metadata/look = {"kind": "sandbags", "colors": ["795632", "a57846", "bc9052"], "rotation": 180, "rows": 2}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

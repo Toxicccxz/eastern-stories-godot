@@ -216,5 +216,5 @@ metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -432)
-metadata/look = {"kind": "mossy_rock", "size": [104, 76], "tall": 1.45, "fern": false, "colors": ["4f5a4c", "5a6556", "465043", "626e5c"], "moss": ["3f6a34", "4a783a", "558442", "35592c"]}
+metadata/look = {"kind": "mossy_rock", "flowstone": true, "size": [104, 76], "tall": 1.45, "fern": false, "colors": ["4f5a4c", "5a6556", "465043", "626e5c"], "moss": ["3f6a34", "4a783a", "558442", "35592c"]}
 metadata/footprint = Vector2(64, 32)

@@ -151,10 +151,10 @@
               ["floor_yard", 2992, 336, 3344, 624, "keep2"],
               ["floor_yard", 2960, 448, 2992, 512, "the gate in the west wall"],
               ["floor_wood", 3344, 448, 3360, 512, "past the row of stakes"],
-              ["blocked", 3008, 352, 3056, 384, "sandbags and stone piles at the wall's strong points (keep2.c: 许多险要的位置都放了不少沙包石堆)", {"look": {"kind": "sandbags"}}],
-              ["blocked", 3264, 352, 3312, 384, {"look": {"kind": "sandbags", "rows": 2}}],
-              ["blocked", 3008, 576, 3056, 608, {"look": {"kind": "sandbags", "rotation": 180}}],
-              ["blocked", 3264, 576, 3312, 608, {"look": {"kind": "sandbags", "rotation": 180, "rows": 2}}],
+              ["blocked", 3008, 352, 3056, 384, "sandbags and stone piles at the wall's strong points (keep2.c: 许多险要的位置都放了不少沙包石堆)", {"look": {"kind": "sandbags", "colors": ["7f5531", "937646", "b6955d"]}}],
+              ["blocked", 3264, 352, 3312, 384, {"look": {"kind": "sandbags", "colors": ["785332", "89633d", "aa8352"], "rows": 2}}],
+              ["blocked", 3008, 576, 3056, 608, {"look": {"kind": "sandbags", "colors": ["79603d", "877244", "a88149"], "rotation": 180}}],
+              ["blocked", 3264, 576, 3312, 608, {"look": {"kind": "sandbags", "colors": ["795632", "a57846", "bc9052"], "rotation": 180, "rows": 2}}],
               ["blocked", 3328, 352, 3344, 368, "the row of stakes before the hall (keep2.c: 东边越过一排木桩之后就是大厅)", {"look": {"kind": "stakes"}}],
               ["blocked", 3328, 400, 3344, 416, {"look": {"kind": "stakes"}}],
               ["blocked", 3328, 544, 3344, 560, {"look": {"kind": "stakes"}}],
@@ -592,7 +592,7 @@
               ["blocked", 112, 224, 128, 240, {"look": {"kind": "candlestick"}}],
               ["blocked", -112, 336, -96, 352, {"look": {"kind": "candlestick", "height": 1.25}}],
               ["blocked", 96, 336, 112, 352, {"look": {"kind": "candlestick", "height": 1.25}}],
-              ["blocked", -32, -448, 32, -416, "path3.c: 一块比人还高的钟乳石, 长满了青苔 (inside the blob above; its look only)", {"look": {"kind": "mossy_rock", "size": [104, 76], "tall": 1.45, "fern": false, "colors": ["4f5a4c", "5a6556", "465043", "626e5c"], "moss": ["3f6a34", "4a783a", "558442", "35592c"]}}]
+              ["blocked", -32, -448, 32, -416, "path3.c: 一块比人还高的钟乳石, 长满了青苔 (inside the blob above; its look only)", {"look": {"kind": "mossy_rock", "flowstone": true, "size": [104, 76], "tall": 1.45, "fern": false, "colors": ["4f5a4c", "5a6556", "465043", "626e5c"], "moss": ["3f6a34", "4a783a", "558442", "35592c"]}}]
             ]
           }
         ],
@@ -1448,20 +1448,20 @@
           }
         },
         "props": [
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.026, 0.031], 0.5, 0.5, "braziers (keep3.c: 大厅四周散落著几个取暖用的火盆)", {"look": {"kind": "brazier"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.974, 0.031], 0.5, 0.5, {"look": {"kind": "brazier"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.026, 0.969], 0.5, 0.5, {"look": {"kind": "brazier"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.974, 0.969], 0.5, 0.5, {"look": {"kind": "brazier"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.5, 0.56], 2.5, 1.75, "the pit in the middle, skulls soaking in stinking yellow water (keep3.c: 中央掘了一个大坑)", {"look": {"kind": "skull_pit"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.4, 0.04], 0.5, 0.5, "three chairs on the bear skin by the north wall (keep3.c)", {"look": {"kind": "chair", "rotation": 180, "wood": "5a3e2c"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.5, 0.03], 0.75, 0.5, {"look": {"kind": "chair", "rotation": 180, "wood": "6b2f24"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.6, 0.04], 0.5, 0.5, {"look": {"kind": "chair", "rotation": 180, "wood": "5a3e2c"}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.42], 0.5, 0.75, "locked chests (keep3.c: 几个上了锁的木箱子)", {"look": {"kind": "travel_chest", "packed": false, "rotation": -90}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.6], 0.5, 0.75, {"look": {"kind": "travel_chest", "packed": false, "rotation": -90}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.2, 0.985], 0.75, 0.5, {"look": {"kind": "travel_chest", "packed": false}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.12, 0.015], 0.75, 0.5, {"look": {"kind": "travel_chest", "packed": false, "rotation": 180}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.18], 0.5, 1.25, "their weapons on a rack", {"look": {"kind": "weapon_rack", "rotation": -90}}],
-          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.8, 0.985], 0.75, 0.5, "plunder: wine jars", {"look": {"kind": "wine_jars", "count": 4, "tipped": 2}}]
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.026, 0.031], 0.5, 0.5, "braziers (keep3.c: 大厅四周散落著几个取暖用的火盆)", {"look": {"kind": "brazier", "colors": ["3d3639", "946c48", "2d2729"], "coals": "ed6427:glow", "range": 5.45, "day": 1.61, "night": 2.45}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.974, 0.031], 0.5, 0.5, {"look": {"kind": "brazier", "colors": ["342c31", "776153", "291f23"], "coals": "cf451e:glow", "range": 4.86, "day": 1.3, "night": 2.13}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.026, 0.969], 0.5, 0.5, {"look": {"kind": "brazier", "colors": ["443c38", "72604d", "362833"], "coals": "d74d1e:glow", "range": 5.26, "day": 1.44, "night": 2.26}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.974, 0.969], 0.5, 0.5, {"look": {"kind": "brazier", "colors": ["483437", "895433", "312831"], "coals": "f5762b:glow", "range": 5.72, "day": 1.55, "night": 2.52}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.5, 0.56], 2.5, 1.75, "the pit in the middle, skulls soaking in stinking yellow water (keep3.c: 中央掘了一个大坑)", {"look": {"kind": "skull_pit", "rim": ["55413b", "6b5445", "483839", "7b6150", "564642"], "skulls": 9, "water": "b99a29", "scum": "d6b952", "fumes": "ada458"}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.4, 0.04], 0.5, 0.5, "three chairs on the bear skin by the north wall (keep3.c)", {"look": {"kind": "chair", "rotation": 9, "wood": "723f29", "cloth": "7a3029"}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.5, 0.03], 0.75, 0.5, {"look": {"kind": "grand_chair", "dais": true, "dais_color": "5d3626", "wood": "4a2424", "trim": "be7d3f", "cushion": "a43726", "hide": "tiger", "fur": "c97e39"}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.6, 0.04], 0.5, 0.5, {"look": {"kind": "chair", "rotation": -8, "wood": "673723", "cloth": "872f24"}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.42], 0.5, 0.75, "locked chests (keep3.c: 几个上了锁的木箱子)", {"look": {"kind": "strongbox", "bindings": {"wood": "673629", "lid": "945331", "metal": "3a302d", "lock": "c89152"}, "rotation": -87}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.6], 0.5, 0.75, {"look": {"kind": "strongbox", "bindings": {"wood": "634135", "lid": "875c3a", "metal": "423734", "lock": "d9a85c"}, "rotation": -94}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.2, 0.985], 0.75, 0.5, {"look": {"kind": "travel_chest", "packed": false, "rotation": 175}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.12, 0.015], 0.75, 0.5, {"look": {"kind": "travel_chest", "packed": false, "rotation": -4}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.985, 0.18], 0.5, 1.25, "their weapons on a rack", {"look": {"kind": "weapon_rack", "wood": "703f2a", "open_rack": "blades", "rotation": -90}}],
+          ["blocked", "oldpine.outdoor.keep_hall", ["rel", 0.8, 0.985], 0.75, 0.5, "plunder: wine jars", {"look": {"kind": "wine_jars", "colors": ["58332a", "773a29", "3e4b4e"], "count": 4, "tipped": 2, "broken": 1}}]
         ],
         "placed": {
           "oldpine.outdoor.keep_hall.keep3.bandit_leader.1": [

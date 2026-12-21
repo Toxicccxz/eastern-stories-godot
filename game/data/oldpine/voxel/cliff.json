@@ -1,68 +1,82 @@
 {
   "indoor": false,
-  "camera_size": 18,
-  "edge": {
-    "minimum_margin": 24,
-    "maximum_margin": 48,
-    "depth": 3.0,
-    "top": "3a3c36",
-    "bottom": "24261f",
-    "strata": ["5a5c54", "4c4e47", "3e403a"]
-  },
+  "camera_size": 12.2,
+  "edge": {"minimum_margin": 16, "maximum_margin": 21, "depth": 5.9, "top": "525954", "bottom": "24261f", "strata": ["3a484a", "445053", "525954"]},
   "light": {
-    "sky": {"day": "9fb5b0", "night": "16343a"},
-    "ambient": {"day": "b2bcae", "night": "568e94"},
-    "ambient_energy": {"day": 0.5, "night": 0.4},
-    "sun_energy": {"day": 0.85, "night": 0.42},
-    "fog": {"color": ["54645f", "0b1214"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.06}
+    "sun_angle": {"dawn": [-25, -46], "day": [-56, -30], "dusk": [-24, 55], "night": [-51, -45]},
+    "sky": ["8cbaba", "203e53"],
+    "ambient": ["accdc8", "7d9cc6"],
+    "ambient_energy": [0.63, 0.58],
+    "sun": ["fff1c9", "9fd7fa"],
+    "sun_energy": [0.96, 0.45],
+    "fog": {"color": ["527976", "1b3145"], "density": [0.0, 0.0], "height": -3.4, "height_density": 0.045},
+    "carried": {"color": "ffd585", "day": 0.0, "night": 0.44, "range": 4.52}
   },
   "cliffs": {
     "kinds": ["cliff", "chasm"],
-    "low": 1.6,
-    "high": 6.0,
-    "rise": 120,
-    "step": 0.5,
-    "rough": 0.7,
+    "low": 1.03,
+    "high": 5.1,
+    "rise": 142,
+    "step": 0.375,
+    "rough": 1.05,
     "keep": 140,
     "trim": ["cliff"],
-    "grooves": 0.18,
-    "strata": ["5d625d", "676b65", "71746c", "7b7d74", "63675f"],
-    "tops": ["3b5634", "46643c", "527145"],
-    "sink": {"kinds": ["chasm"], "depth": 12.0, "floor": ["2c2f2b", "343732"], "strata": ["5d625d", "676b65", "71746c", "7b7d74", "63675f"], "gloom": 0.55, "bed": "water", "bed_level": 0.3},
-    "lifts": [{"rect": [232, 1652, 632, 1812], "by": 3.0, "note": "the cliff goes on far above"}]
+    "grooves": 0.14,
+    "strata": ["3a484a", "445053", "525954", "485658", "4b5d5b", "536461", "4e5a61"],
+    "tops": ["3c6c42", "568346", "699448"],
+    "sink": {"kinds": ["chasm"], "depth": 6.23, "floor": ["2c2f2b", "343732"], "strata": ["35484a", "536263", "475255", "465258", "515d58"], "gloom": 0.5, "bed": "water", "bed_level": 0.3, "erosion": 0.84},
+    "lifts": [{"rect": [236, 1690, 640, 1819], "by": 1.38}, {"rect": [322, 1724, 398, 1790], "by": 1.1}, {"rect": [479, 1708, 602, 1777], "by": 0.36}],
+    "band": 0.75,
+    "bedding": 0.24,
+    "south_rise": 1.55,
+    "moss": {"colors": ["324d37", "345639", "466038", "60713e"], "amount": 0.34, "hang": 1.74}
   },
   "ground": {
-    "rock": {"style": "scree", "colors": ["6f6d63", "7a776b", "858174"], "gravel": 0.7, "stones": 0.08},
-    "boundary": {"style": "scree", "colors": ["4a4c45", "53554c"], "gravel": 0.2}
+    "rock": {"style": "scree", "packed": true, "shale": ["4d6367", "566f71", "69867d", "879486", "95a49b"], "colors": ["445657", "4c6358", "6d825b", "919260"], "gravel": 0.34, "stones": 0.052, "wet": true, "wet_chance": 0.17, "sheen": "90b4b4"},
+    "boundary": {"style": "scree", "colors": ["324748", "405453", "475b5b"], "gravel": 0.2}
   },
   "flora": {
-    "grass_density": 0.0,
+    "grass_density": 0.12,
     "density": {"rock": 0.12},
-    "grass_colors": ["4a5a30", "566637", "62723e", "6f7f45"],
+    "grass_colors": ["345831", "438440", "728638", "7caa53"],
     "tree_kinds": [],
-    "cliff_tufts": 0.3,
-    "cliff_flowers": 0.06,
-    "cliff_trees": 0.04,
+    "cliff_tufts": 0.37,
+    "cliff_flowers": 0.081,
+    "cliff_trees": 0.0,
     "cliff_tree_types": ["mountain_pine", "shrub"],
     "outcrop_colors": ["5e605a", "6a6c65"],
-    "wind": 0.3,
+    "wind": 0.53,
     "butterflies": 0
   },
   "ambience": {
-    "birds": [{"at": [432, 2072], "radius": 180, "count": 3, "height": -3.0, "color": "2a2a2e", "note": "swallows wheeling below the ledge"}]
+    "birds": [{"at": [432, 2072], "radius": 134, "count": 3, "height": -1.84, "color": "2a2a2e", "note": "swallows wheeling below the ledge"}],
+    "dust": [{"rect": [272, 1748, 576, 1998], "count": 23, "height": [0.18, 3.58], "size": [0.024, 0.02, 0.023], "color": "cdeff3", "wind": [0.38, 0.03], "alpha": 0.57, "day": true}]
   },
   "props": [
-    {"kind": "crack", "at": [432, 1798], "size": [30, 8], "from": 0.2, "to": 5.0, "note": "the crack in its back wall: the way up"},
-    {"kind": "rubble", "at": [502, 1882], "size": [48, 24], "count": 6},
-    {"kind": "glow", "at": [432, 1872], "color": "a9c0f0", "day": 0.0, "night": 1.0, "range": 6.0, "height": 4.0},
-    {"kind": "bones", "at": [360, 1880], "size": [24, 20], "skull": false, "ribs": false, "count": 2, "note": "a bird's leavings"},
-    {"kind": "ferns", "at": [500, 1860], "size": [32, 24], "count": 2}
+    {"kind": "crack", "at": [432, 1776], "size": [21, 8], "from": 0.16, "to": 3.16, "handholds": ["34484a", "405256", "586463", "626e66", "819080"], "nest": true},
+    {"kind": "rubble", "at": [486, 1891], "size": [54, 22], "count": 7, "colors": ["324748", "405453", "475b5b", "536566", "41545b", "526564", "586e6d"]},
+    {"kind": "glow", "at": [440, 1894], "height": 3.5, "range": 6.1, "day": 0.24, "night": 0.64, "color": "b8e6ff"},
+    {"kind": "ferns", "at": [498, 1852], "size": [31, 15], "count": 5, "scale": 1.07},
+    {"kind": "ferns", "at": [352, 1880], "size": [21, 29], "count": 3, "scale": 0.78},
+    {"kind": "bones", "at": [386, 1886], "size": [24, 20], "skull": false, "ribs": false, "count": 2},
+    {"kind": "vines", "at": [501, 1806], "size": [43, 10], "height": 2.75, "length": [0.74, 1.8], "count": 4, "colors": ["365e34", "61903d", "7eb041"]},
+    {"kind": "waterfall", "at": [310, 1954], "size": [24, 11], "top": 0.64, "bottom": -5.95, "color": "82c1b1", "shade": "659791", "opacity": 0.83, "speed": 1.7, "puffs": 4, "foam": ["71a39f", "92bfbc", "819e98"]},
+    {"kind": "tree", "at": [308, 1816], "size": [16, 16], "on_cliff": true, "species": "mountain_pine", "scale": 0.8, "variant": 2, "occludes": true},
+    {"kind": "drip", "at": [356, 1874], "height": 2.1},
+    {"kind": "mushrooms", "at": [376, 1856], "size": [27, 18], "count": 4, "colors": ["da9950", "b77239", "d9a766"]},
+    {"kind": "standing_rock", "at": [552, 1992], "size": [30, 24], "elevation": -6.32, "height": 5.86, "colors": ["35484a", "536263", "475255", "465258", "515d58"], "cap": "557447", "fluted": "spire"},
+    {"kind": "standing_rock", "at": [568, 2024], "size": [40, 32], "elevation": -6.32, "height": 4.27, "colors": ["35484a", "536263", "475255", "465258", "515d58"], "cap": "587844", "fluted": "split"},
+    {"kind": "mossy_rock", "at": [336, 1960], "size": [57, 27], "elevation": -6.27, "tall": 0.81, "colors": ["35484a", "536263", "475255", "465258", "515d58"], "fern": false},
+    {"kind": "mossy_rock", "at": [276, 2014], "size": [45, 18], "elevation": -6.21, "tall": 0.53, "colors": ["35484a", "536263", "475255", "465258", "515d58"], "fern": false},
+    {"kind": "mossy_rock", "at": [596, 2003], "size": [56, 46], "elevation": -6.24, "tall": 0.87, "colors": ["35484a", "536263", "475255", "465258", "515d58"], "fern": false},
+    {"kind": "ferns", "at": [504, 1906], "size": [36, 20], "count": 3, "scale": 0.74}
   ],
-  "actors": {
-    "default": {"coat": "6d5a44"}
-  },
-  "note": "cliff1.c: a hollow in the gorge wall above riverbank1; the stream far below",
+  "actors": {"default": {"coat": "6d5a44"}},
+  "note": "cliff1.c · 涌泉上的窄穴。石缝潮湿，崖燕在岩檐下衔泥筑窝。",
   "water": {
-    "kinds": {"water": {"colors": ["a7cbc2", "84b0a8", "689a92"], "depth": 48, "flow": [0.0, 1.0], "speed": 0.9, "sky": 0.3}}
-  }
+    "kinds": {"water": {"colors": ["416365", "496f6b", "4b8283"], "depth": 48, "flow": [0.0, 1.0], "speed": 0.93, "sky": 0.13, "rock_foam": 0.24, "bank_foam": 0.1, "rapids": 0.21}},
+    "open_sea": {"kind": "chasm", "rects": [[-480, 1010, 1376, 2530]], "note": "The gorge runs past the cutaway edge below the perch."}
+  },
+  "detailed_people": true,
+  "reshape": [{"rect": [227, 1950, 637, 2254], "to": "chasm", "from": ["cliff"]}]
 }
