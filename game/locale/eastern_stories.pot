@@ -11019,6 +11019,14 @@ msgstr ""
 msgid "返回"
 msgstr ""
 
+#: presentation/voxel/props/voxel_salon.gd presentation/voxel/props/voxel_trade_props.gd
+msgid "大"
+msgstr ""
+
+#: presentation/voxel/props/voxel_salon.gd presentation/voxel/props/voxel_trade_props.gd
+msgid "小"
+msgstr ""
+
 #. guide.money paragraphs
 #. snow.mstreet4.coach name
 #. cloud.entrance.coach name
@@ -11034,14 +11042,6 @@ msgstr ""
 #. fanfang.bazaar_west.coach name
 #: presentation/voxel/props/voxel_town.gd data/common/codex.json data/snow/world.json data/cloud/world.json data/waterfog/world.json data/green/world.json data/temple/world.json data/latemoon/world.json data/sanyen/world.json data/choyin/world.json data/village/world.json data/city/world.json data/guanbei/world.json data/fanfang/world.json
 msgid "车马行"
-msgstr ""
-
-#: presentation/voxel/props/voxel_trade_props.gd
-msgid "大"
-msgstr ""
-
-#: presentation/voxel/props/voxel_trade_props.gd
-msgid "小"
 msgstr ""
 
 #: presentation/voxel/world_voxel_view.gd

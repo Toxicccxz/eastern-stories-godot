@@ -4,6 +4,8 @@ extends RefCounted
 ## come from Furnishings; these reusable forms contain no region or gameplay logic.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+const Weaver = preload("res://presentation/voxel/props/voxel_weaver.gd")
+const Salon = preload("res://presentation/voxel/props/voxel_salon.gd")
 const Counting = preload("res://presentation/voxel/props/voxel_counting_desk.gd")
 const Fittings = preload("res://presentation/voxel/props/voxel_craft_fittings.gd")
 const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
@@ -529,6 +531,9 @@ func _cloth_shelf(w: float, d: float, data: Dictionary) -> void:
 ## 裁衣案: a long cutting table, a length of cloth spread on it, the ruler, shears, chalk and a
 ## pincushion; a finished robe folded at its end.
 func _cutting_table(w: float, d: float, data: Dictionary) -> void:
+	if data.has("winding"):
+		Weaver.new().build(s,root,w,d,ambience,data)
+		return
 	_cutting_top(w,d)
 	s.box(root,Vector3(-w*0.1,0.92,0),Vector3(w*0.7,0.015,d*0.8),String(data.get("cloth","4a6f8f")))
 	s.box(root,Vector3(-w*0.1,0.94,-d*0.3),Vector3(w*0.6,0.02,0.06),"c9a96a")
@@ -547,6 +552,9 @@ func _cutting_top(w: float, d: float) -> void:
 ## 赌桌: a gaming table, its top marked out for 大 and 小, a dice cup and bowl, strings of
 ## cash, dominoes and the croupier's rake (赌，胜者赢双).
 func _gaming_table(w: float, d: float, data: Dictionary) -> void:
+	if data.has("guests"):
+		Salon.new().build(s,root,w,d,ambience,data)
+		return
 	_cutting_top(w,d)
 	s.box(root,Vector3(0,0.92,0),Vector3(w-0.12,0.02,d-0.12),String(data.get("felt","2f4a3a")))
 	for side: float in [-1.0,1.0]:

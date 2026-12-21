@@ -141,7 +141,7 @@ layout_path = "res://data/cloud/voxel/duchang_upstairs.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, -96)
-metadata/look = {"kind": "gaming_table", "stools": 3}
+metadata/look = {"kind": "gaming_table", "stools": 3, "guests": [{"coat": "46767d", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "423233", "accent": "dfb43a"}, {"coat": "a55242", "pants": "373344", "hair": "281c20", "hair_style": "topknot", "headwear": "none", "headwear_color": "423233", "accent": "c28443"}], "occludes": true}
 metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -151,12 +151,12 @@ metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(240, -96)
-metadata/look = {"kind": "gaming_table", "stools": 3}
+metadata/look = {"kind": "gaming_table", "stools": 3, "guests": [{"coat": "877466", "pants": "373344", "hair": "281c20", "hair_style": "topknot", "headwear": "none", "headwear_color": "423233", "accent": "c28443"}, {"coat": "c48544", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "none", "headwear_color": "423233", "accent": "eeddb5"}], "occludes": true}
 metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, 96)
-metadata/look = {"kind": "gaming_table", "stools": 3, "felt": "3a2f4a"}
+metadata/look = {"kind": "gaming_table", "stools": 3, "felt": "3a2f4a", "guests": [{"coat": "725261", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "423233", "accent": "be8a4c"}, {"coat": "47678d", "pants": "373344", "hair": "281c20", "hair_style": "topknot", "headwear": "none", "headwear_color": "423233", "accent": "a69a79"}], "occludes": true}
 metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]

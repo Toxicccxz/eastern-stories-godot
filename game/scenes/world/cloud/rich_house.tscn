@@ -202,7 +202,7 @@ layout_path = "res://data/cloud/voxel/rich_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, 296)
-metadata/look = {"kind": "screen_wall", "text": "福", "height": 2.3}
+metadata/look = {"kind": "screen_wall", "text": "福", "height": 2.3, "wall": "4e766f", "panel": "ebd8af", "roof": "364b56", "letters": "942e21"}
 metadata/footprint = Vector2(160, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -227,17 +227,17 @@ metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-344, 408)
-metadata/look = {"kind": "tree", "species": "blossom", "size": [16, 16], "scale": 0.8}
+metadata/look = {"kind": "tree", "species": "blossom", "size": [16, 16], "scale": 1.02, "layered": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(328, 408)
-metadata/look = {"kind": "tree", "species": "locust", "size": [16, 16], "scale": 0.8}
+metadata/look = {"kind": "tree", "species": "locust", "size": [16, 16], "scale": 1.1, "layered": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -448)
-metadata/look = {"kind": "couch", "cloth": "8a2f2a", "wood": "3d2a20", "panel": "6a4a34"}
+metadata/look = {"kind": "couch", "cloth": "8a2f2a", "wood": "3d2a20", "panel": "6a4a34", "cushion": "287470"}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
@@ -272,7 +272,7 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(272, -456)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "3c2023", "lid": "8c4732", "metal": "aa7436", "lock": "efc973:gloss"}}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]

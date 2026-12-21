@@ -184,12 +184,12 @@ layout_path = "res://data/cloud/voxel/biaoju_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, -232)
-metadata/look = {"kind": "weapon_rack", "occludes": true}
+metadata/look = {"kind": "weapon_rack", "occludes": true, "open_rack": "drill", "wood": "4c2922"}
 metadata/footprint = Vector2(256, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(160, -232)
-metadata/look = {"kind": "weapon_rack", "occludes": true}
+metadata/look = {"kind": "weapon_rack", "occludes": true, "open_rack": "arsenal", "wood": "613928"}
 metadata/footprint = Vector2(160, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -214,12 +214,12 @@ metadata/footprint = Vector2(80, 144)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, 136)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "55321e", "lid": "855034", "metal": "51302b", "lock": "dfac51:gloss"}}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, 200)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "253536", "lid": "405255", "metal": "976234", "lock": "dca052:gloss"}}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

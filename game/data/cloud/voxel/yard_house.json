@@ -1,43 +1,114 @@
 {
+  "note": "woodboxy.c, god1.c and god2.c. Sawdust below new coffins; behind a closed door an unkept pleasure ground with a ruined pavilion and an abandoned swing. A black lacquer table still polished in the hall beyond.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
-  "palette": {"wood": ["6a5644", "735e4a", "7c664f"], "wall": "c4bba3"},
-  "courtyard": true,
-  "surfaces": {},
-  "flora": {
-    "grass_density": 0.95,
-    "flower_threshold": 0.0,
-    "wind": 0.14,
-    "butterflies": 6,
-    "meadows": [{"rect": [-240, -272, 512, -48], "on": ["grass"], "scale": [1.2, 2.0], "density": 0.55, "tufts": 2, "note": "荒草场"}, {"rect": [-240, 48, 512, 272], "on": ["grass"], "scale": [1.1, 1.9], "density": 0.5, "tufts": 2}, {"rect": [-240, -48, 512, 48], "on": ["grass"], "scale": [0.5, 0.9], "density": 0.15, "tufts": 1, "note": "a way trodden through it, the coffin shop's door to the hall"}]
+  "camera_size": 15.62,
+  "wall_height": 3.71,
+  "detailed_people": true,
+  "palette": {
+    "footing": ["25232d", "343239", "594435", "62483d", "715541"],
+    "beam": "492925",
+    "wall": "bca98e",
+    "wood": ["733b26", "6e4537", "7d4231"],
+    "floor_wear": {"floor_shop": "ad956b", "floor_wood": "825337", "grass": "676437", "path": "797141"}
   },
-  "props": [
-    {"kind": "rubble", "at": [-60, -150], "size": [48, 32]},
-    {"kind": "cobweb", "at": [-200, -250], "size": [32, 16], "elevation": 2.4},
-    {"kind": "sign", "at": [880, -174], "size": [32, 16], "text": "棺", "wall_mounted": true, "board": "262220", "letters": "e8e4d6"},
-    {"kind": "wall_scroll", "at": [-688, -238], "size": [56, 8], "wall_mounted": true},
-    {"kind": "rug", "at": [-688, 0], "size": [224, 224], "cloth": "5a2622", "border": "b89548", "motif": "c9a35e"},
-    {"kind": "hanging_lantern", "at": [-688, -120], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [-880, 100], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [-480, 100], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [816, -20], "flicker": 0.06, "paper": "e8e4d6:glow"},
-    {"kind": "window", "at": [-900, -238], "size": [72, 16], "rotation": 0},
-    {"kind": "window", "at": [-480, -238], "size": [72, 16], "rotation": 0},
-    {"kind": "window", "at": [700, -174], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [700, 80], "paper": "e8e4d6:glow"},
-    {"kind": "clutter", "at": [-880, 200], "size": [64, 32], "items": ["jar", "gourd"], "rotation": 0},
-    {"kind": "clutter", "at": [-480, -200], "size": [64, 32], "items": ["cups", "books"], "rotation": 0},
-    {"kind": "clutter", "at": [1000, 120], "size": [64, 32], "items": ["bucket", "broom"], "rotation": 0},
-    {"kind": "clutter", "at": [620, 40], "size": [64, 32], "items": ["bundle", "bundle"], "rotation": 0},
-    {"kind": "incense_burner", "at": [-688, -224], "size": [32, 32], "elevation": 0.95}
-  ],
   "actors": {
-    "default": {"coat": "7d7a62"}
+    "default": {"coat": "7d7a62"},
+    "cloud.npc.box_waiter": {"coat": "4a6260", "waist": "apron", "apron_color": "75503b"}
+  },
+  "courtyard": true,
+  "surfaces": {"cloud.god1": "grass"},
+  "reshape": [{"rect": [-272, -16, 560, 16], "from": ["grass"], "to": "path"}],
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["675444", "78604c", "645846", "736250", "826b50"], "worn": ["b38a5c", "b49063"]},
+    "floor_wood": {"style": "planks", "colors": ["733422", "733824", "874733", "633328", "673628"]},
+    "grass": {"colors": ["495525", "585e30", "636435", "596436", "656833"]},
+    "path": {"colors": ["646037", "747043", "706230"]},
+    "boundary": {"colors": ["493334", "503b39", "453437"]}
+  },
+  "wall_looks": [
+    {"rect": [-1104, -288, -284, 292], "style": "plaster", "wall": "d0be99", "tile_roof": "hip", "tiles": ["333d3c", "3a5350", "405557", "426056"]},
+    {"rect": [548, -218, 1121, 218], "style": "boards", "colors": ["553a2b", "694430", "654535", "5f463d"], "tile_roof": "gable", "tiles": ["545557", "625e57", "686461", "777160"]},
+    {"rect": [-295, -328, 565, 324], "style": "earth", "wall": "90754c", "colors": ["8d7955", "9a8357", "7f6b4b", "a78d60"]}
+  ],
+  "light": {
+    "sun_angle": {"dawn": [-20, -57], "day": [-39, -48], "dusk": [-25, 64], "night": [-41, -46]},
+    "ambient": ["b9c9be", "87aec9"],
+    "ambient_energy": [0.62, 0.65],
+    "sun": ["ffedb0", "afdbff"],
+    "sun_energy": [1.07, 0.48],
+    "lamp_glow": 1.24,
+    "window_glow": 1.38,
+    "carried": {"color": "ffcf8d", "range": 4.35, "day": 0.06, "night": 0.57},
+    "areas": [
+      {"rect": [-1104, -285, -284, 285], "ambient": ["c9ab95", "947fae"], "ambient_energy": [0.49, 0.38], "sun": ["ffdb9e", "abc9fa"], "sun_energy": [0.48, 0.24]},
+      {"rect": [551, -208, 1113, 208], "ambient": ["b6b2b7", "7d91af"], "ambient_energy": [0.42, 0.39], "sun": ["f9f2d2", "a6cde0"], "sun_energy": [0.48, 0.18]}
+    ]
+  },
+  "life": {
+    "cloud.god1": {"walls": "earth", "hang": 0.04, "spread": 0.05, "hangings": ["straw_cape"]},
+    "cloud.god2": {"tidy": true, "hang": 0.04, "hangings": ["wall_scroll"], "ambience": [{"kind": "moths", "max": 1}, {"kind": "incense", "max": 1}]},
+    "cloud.woodboxy": {"hang": 0.09, "hangings": ["tool_hooks:chisels"], "ambience": [{"kind": "moths", "max": 1}]}
+  },
+  "flora": {
+    "grass_colors": ["263720", "43552d", "728437", "926f31"],
+    "flower_colors": ["eddaa8", "ab8cca", "ce9e42", "bf6f54"],
+    "prevailing": [-0.93, 0.25],
+    "wind": 0.39,
+    "butterflies": 5,
+    "sward": {"height": 1.13, "ripe": 0.32, "density": 0.72, "flowers": 0.12, "tips": "d8ab5f"}
   },
   "ambience": {
-    "dust": [{"rect": [-520, 60, -440, 140], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp in the front hall"}],
-    "fireflies": [{"rect": [-200, -240, 480, 240], "count": 12, "height": 1.0}],
+    "dust": [
+      {"rect": [637, -168, 746, -46], "count": 18, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "e6dddd", "wind": [0.08, 0.08], "day": true, "alpha": 0.72},
+      {"rect": [-536, -214, -421, -36], "count": 21, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "ffe7a6", "wind": [-0.08, 0.19], "day": true, "alpha": 0.72},
+      {"rect": [-210, -194, 472, 247], "height": [0.83, 3.12], "size": [0.075, 0.044, 0.092], "color": "bfa659", "wind": [0.52, 0.17], "count": 14}
+    ],
+    "fireflies": [{"rect": [-183, -210, 443, 228], "count": 18, "height": 1.07}],
     "birds": [{"at": [100, 0], "radius": 180, "count": 2, "height": 7, "color": "4a3f36"}]
-  }
+  },
+  "props": [
+    {"kind": "sign", "at": [914, -170], "text": "棺", "size": [44, 13], "height": 2.62, "tall": 1.16, "frame": "694a2b", "board": "20201d", "letters": "eae4d9", "pixel_size": 0.017, "wall_mounted": true},
+    {"kind": "window", "at": [690, -171], "size": [83, 16], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [690, -154], "size": [73, 102], "rotation": -2, "height": 2.86, "rays": 4, "soft": true, "floor_patch": false, "color": "c3deed", "light": "c3deed", "day": 1.35, "night": 0.21, "range": 5.65, "haze": [0.064, 0.013]},
+    {"kind": "tool_hooks", "at": [824, -171], "size": [78, 14], "tools": "chisels", "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [991, -173], "size": [66, 12], "tools": "sickles", "wall_mounted": true},
+    {"kind": "paper_charms", "at": [580, -109], "rotation": 90, "count": 4, "height": 2.3, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [779, -47], "height": 3.08, "paper": "e1d1b1", "glow": "ffc989", "ribbed": 0.95, "flicker": 0.054},
+    {"kind": "hanging_lantern", "at": [925, 70], "height": 3.23, "paper": "eee4c9", "glow": "ffce91", "ribbed": 0.91, "flicker": 0.06},
+    {"kind": "glow", "at": [800, 129], "height": 1.81, "color": "fbbe6f", "day": 0.21, "night": 1.03, "range": 4.67},
+    {"kind": "straw_patch", "at": [847, 137], "size": [126, 62]},
+    {"kind": "straw_patch", "at": [979, -132], "size": [79, 45]},
+    {"kind": "clutter", "at": [1000, 120], "size": [64, 32], "items": ["bucket", "broom"]},
+    {"kind": "clutter", "at": [620, 40], "size": [64, 32], "items": ["bundle", "bundle"]},
+    {"kind": "trail", "points": [[-255, 0], [-160, -8], [-56, 10], [22, 11], [115, -9], [255, -8], [383, 14], [472, 0], [530, -1]], "stepping_stones": ["868569", "73715b", "968b6d", "807f69", "8c8763"]},
+    {"kind": "rubble", "at": [-60, -150], "size": [52, 36], "count": 8},
+    {"kind": "rubble", "at": [-162, -108], "size": [61, 47], "count": 5},
+    {"kind": "cobweb", "at": [-201, -248], "size": [37, 19], "elevation": 2.32},
+    {"kind": "bush", "at": [62, -202], "size": [52, 55], "colors": ["33472b", "576937", "829144"]},
+    {"kind": "bush", "at": [359, 208], "size": [52, 49], "colors": ["373d1e", "5a6638", "776d3f"]},
+    {"kind": "ferns", "at": [-130, -127], "count": 7, "scale": 0.84},
+    {"kind": "ferns", "at": [-228, 64], "count": 5, "scale": 0.74},
+    {"kind": "ferns", "at": [289, -100], "count": 7, "scale": 0.66},
+    {"kind": "ferns", "at": [216, 239], "count": 9, "scale": 0.72},
+    {"kind": "ferns", "at": [452, -177], "count": 7, "scale": 0.69},
+    {"kind": "tree", "at": [328, -296], "size": [12, 12], "species": "locust", "colors": ["283527", "475e28", "59692e", "768633", "88923c", "a19650", "c0b155"], "occludes": true, "variant": 3, "scale": 1.2, "layered": true, "wall_mounted": true},
+    {"kind": "tree", "at": [-248, -89], "size": [12, 12], "species": "willow", "variant": 4, "scale": 0.85, "occludes": true, "layered": true},
+    {"kind": "tree", "at": [8, 296], "size": [12, 12], "species": "maple", "variant": 6, "scale": 0.92, "colors": ["3a321d", "6e4b2c", "97642e", "a77631", "ce8628", "deb056"], "occludes": true, "layered": true, "wall_mounted": true},
+    {"kind": "window", "at": [-881, -236], "size": [78, 16], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [-486, -236], "size": [87, 16], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-487, -217], "size": [83, 132], "rotation": 11, "height": 2.86, "rays": 5, "soft": true, "floor_patch": false, "color": "ffe6b6", "light": "ffe6b6", "day": 1.21, "night": 0.17, "range": 5.65, "haze": [0.063, 0.013]},
+    {"kind": "wall_scroll", "at": [-688, -237], "size": [74, 8], "birds": true, "bird": "3d4342", "bloom": "aa4856", "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-756, -237], "size": [36, 8], "calligraphy": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-620, -237], "size": [36, 8], "calligraphy": true, "wall_mounted": true},
+    {"kind": "silk_curtain", "at": [-1050, 8], "rotation": 90, "size": [92, 12], "colors": ["383b45", "414357", "393147", "54303b"], "height": 2.93, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-805, -124], "height": 3.04, "paper": "a62f1c", "glow": "ff9854", "ribbed": 1.15, "flicker": 0.05},
+    {"kind": "hanging_lantern", "at": [-556, -124], "height": 3.04, "paper": "a62f1c", "glow": "ff9854", "ribbed": 1.15, "flicker": 0.059},
+    {"kind": "hanging_lantern", "at": [-833, 117], "height": 3.26, "paper": "be5924", "glow": "ffb156", "ribbed": 0.96, "flicker": 0.043},
+    {"kind": "glow", "at": [-686, 5], "height": 2.45, "color": "ffdc90", "day": 0.68, "night": 1.59, "range": 5.3},
+    {"kind": "rug", "at": [-688, 0], "size": [299, 209], "weave": "waves", "cloth": "501c1d", "border": "c89445", "motif": "c58250"},
+    {"kind": "clutter", "at": [-880, 200], "size": [64, 32], "items": ["jar", "gourd"]},
+    {"kind": "clutter", "at": [-480, -200], "size": [64, 32], "items": ["cups", "books"]},
+    {"kind": "incense_burner", "at": [-688, -224], "size": [32, 32], "elevation": 0.95}
+  ]
 }

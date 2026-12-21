@@ -146,17 +146,17 @@ layout_path = "res://data/cloud/voxel/tailory_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-200, -192)
-metadata/look = {"kind": "cloth_shelf", "occludes": true}
+metadata/look = {"kind": "cloth_shelf", "occludes": true, "wood": "542f32", "height": 3.02, "colors": ["3e647a", "4e938e", "cab48b", "b9d0c3", "6d8295", "34555a", "433e64", "688e9a"]}
 metadata/footprint = Vector2(208, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(160, -192)
-metadata/look = {"kind": "cloth_shelf", "occludes": true}
+metadata/look = {"kind": "cloth_shelf", "occludes": true, "wood": "72382f", "height": 2.67, "colors": ["c8584b", "e49c62", "ebe0b1", "9d3938", "843541", "a86478", "ba8074", "d4ab60"]}
 metadata/footprint = Vector2(224, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, 0)
-metadata/look = {"kind": "cutting_table", "cloth": "3d5a7a"}
+metadata/look = {"kind": "cutting_table", "cloth": "31557b", "winding": {"coat": "43756e", "pants": "302b3d", "waist": "apron", "apron_color": "655534", "hair": "35251d", "hair_style": "double_bun", "hair_tie": "cd6947", "accent": "eca961"}, "robe": "ce5a47", "occludes": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
