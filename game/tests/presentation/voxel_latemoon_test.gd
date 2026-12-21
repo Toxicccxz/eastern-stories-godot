@@ -235,12 +235,14 @@ func _check_upper(tree: SceneTree, map: WorldMapController) -> void:
 	if roofs.size() != 1:
 		return
 	var roof: Node3D = roofs[0]["node"]
+	var shrine := MapPlaces.zone_spot(map, &"latemoon.upstar.uproom")
 	for zone: StringName in [&"latemoon.upstar.uproom", &"latemoon.upstar.upcenter"]:
 		_check(map.place_player(zone, MapPlaces.zone_spot(map, zone)), "inspect the shrine from %s" % zone)
 		for left: bool in [true, false]:
 			view.set_view_side(left, true)
 			await _frames(tree, 3)
 			_check(roof.visible == (zone == &"latemoon.upstar.upcenter"), "the roof lifts inside and returns in the gallery")
+			_check(view._under_canvas(shrine) == roof.visible, "the statue does not show through the closed tiles")
 
 
 func _check_garden(map: WorldMapController) -> void:

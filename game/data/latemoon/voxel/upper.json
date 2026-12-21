@@ -10,7 +10,7 @@
   "wall_looks": [
     {"rect": [768, 672, 1152, 1104], "style": "boards", "colors": ["a07a4e", "aa8456", "96704a", "b08a5a"], "note": "upstarc.c: 由上好的桧木搭建而成"},
     {"rect": [768, 0, 1152, 336], "style": "boards", "colors": ["875554", "844a43", "734341", "844645"]},
-    {"rect": [0, 672, 384, 1104], "style": "boards", "colors": ["703730", "74342e", "682b2c", "753937"]},
+    {"rect": [0, 672, 384, 1104], "style": "boards", "colors": ["703730", "74342e", "682b2c", "753937"], "tile_roof": "pyramid", "roof": "355e65:gloss", "timber": "7d3025", "frieze": "2c635d", "rise": 2.94, "overhang": 0.48, "bells": true, "finial": "dbad5d", "gilt": "c98c35", "cutaway": true, "note": "uproom.c: 屋顶覆以琉璃瓦，四角钻尖覆以鎏金铜瓦。"},
     {"rect": [384, 672, 768, 1104], "style": "boards", "colors": ["884938", "9c543d", "854432", "7c422f"]},
     {"rect": [768, 1440, 1152, 1776], "style": "boards", "colors": ["8d6541", "9c764f", "8c684b", "977151"]}
   ],
@@ -77,7 +77,6 @@
     {"kind": "far_ground", "at": [810, 846], "size": [2632, 2896], "elevation": -9, "atlas": false, "colors": ["334d42"], "crowns": ["203834", "274235", "365442", "486047", "577050"], "trees": 674, "clearing": [25, -7, 11, 17], "hamlet": true, "roofs": 10, "clearing_color": "908676", "walls": ["cbc1ac", "bcaa9c", "aebaa8"], "roof_colors": ["33494a", "4e5565", "434458"], "note": "uplook.c: 正下方是前院", "pines": true},
     {"kind": "far_peak", "at": [1660, 453], "size": [350, 370], "height": 10.1, "tower": 1, "haze": true, "colors": ["587675", "65817e", "8a998e"], "elevation": -9, "atlas": false, "note": "uplook.c: 远处山寺的钟声"},
     {"kind": "far_peak", "at": [1879, 718], "size": [330, 312], "height": 13, "haze": true, "colors": ["517061", "759484", "7a8a78"], "elevation": -9, "atlas": false, "note": "瀚烟山"},
-    {"kind": "pavilion_roof", "at": [192, 888], "size": [384, 432], "elevation": 3.45, "roof": "355e65:gloss", "timber": "7d3025", "frieze": "2c635d", "rise": 2.94, "overhang": 0.48, "bells": true, "finial": "dbad5d", "gilt": "c98c35", "swept": true, "cutaway": true, "note": "uproom.c: 屋顶覆以琉璃瓦，四角钻尖覆以鎏金铜瓦。"},
     {"kind": "gallery_eaves", "at": [1162, 888], "size": [392, 68], "elevation": 3.45, "rotation": 90, "battens": "8c3c2c", "moss": "7d8641", "tiles": ["50445c", "47465a", "5e5670", "514866"], "wear": 0.11, "occludes": true, "wall_mounted": true},
     {"kind": "lantern_string", "at": [376, 328], "points": [[376, 328, 2.92], [776, 328, 3.16]], "spacing": 1.7, "sag": 0.42, "silk": true, "lined": true, "paper": "dc5737", "night": 1.27, "reach": 2.74, "cord": "966441"},
     {"kind": "lantern_string", "at": [376, 1448], "points": [[376, 1448, 2.92], [776, 1448, 3.13]], "spacing": 1.91, "sag": 0.37, "silk": true, "lined": true, "paper": "e26631", "night": 1.34, "reach": 2.9, "cord": "966441"},
@@ -96,7 +95,7 @@
     {"kind": "window", "at": [734, 970], "size": [82, 12], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "hanging_lantern", "at": [611, 778], "height": 3.18, "ribbed": 0.8, "paper": "ae3f2b", "glow": "ffbd72", "flicker": 0.033},
     {"kind": "hanging_lantern", "at": [544, 1012], "height": 3.18, "ribbed": 0.8, "paper": "c45733", "glow": "ffbd72", "flicker": 0.033},
-    {"kind": "hanging_lantern", "at": [92, 811], "height": 3.18, "ribbed": 0.66, "paper": "ab3731", "glow": "ffbd72", "flicker": 0.033},
+    {"kind": "hanging_lantern", "at": [128, 888], "height": 3.18, "ribbed": 0.66, "paper": "ab3731", "glow": "ffbd72", "flicker": 0.033},
     {"kind": "hanging_lantern", "at": [292, 811], "height": 3.18, "ribbed": 0.66, "paper": "ba4728", "glow": "ffbd72", "flicker": 0.033},
     {"kind": "rug", "at": [192, 942], "size": [158, 118], "cloth": "73322b", "border": "c68d54", "motif": "c05740", "weave": "leaf"},
     {"kind": "rug", "at": [987, 171], "size": [179, 167], "cloth": "783344", "border": "d69567", "motif": "c26367", "weave": "peony"},

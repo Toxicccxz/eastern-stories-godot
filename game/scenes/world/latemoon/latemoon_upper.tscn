@@ -540,18 +540,18 @@ metadata/look = {"kind": "balustrade", "rotation": 90, "jade": true, "colors": [
 metadata/footprint = Vector2(32, 368)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
+position = Vector2(432, 720)
+metadata/look = {"kind": "clutter", "items": ["bucket", "broom"], "rotation": 90, "seed": 767}
+metadata/footprint = Vector2(32, 32)
+
+[node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(48, 856)
 metadata/look = {"kind": "prayer_cushions", "rotation": 90, "seed": 88}
 metadata/footprint = Vector2(32, 48)
 
-[node name="Furnishing10" type="Node2D" parent="Furnishings"]
+[node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 1056)
 metadata/look = {"kind": "crocks", "rotation": 180, "seed": 899}
-metadata/footprint = Vector2(32, 32)
-
-[node name="Furnishing11" type="Node2D" parent="Furnishings"]
-position = Vector2(432, 720)
-metadata/look = {"kind": "clutter", "items": ["bucket", "broom"], "rotation": 90, "seed": 767}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
@@ -580,4 +580,4 @@ metadata/look = {"kind": "crocks", "scrolls": true, "rotation": 0, "seed": 113}
 metadata/footprint = Vector2(32, 32)
 
 [node name="RoomLife" type="Node" parent="."]
-metadata/rooms = {"latemoon.upstar.upcenter": {"seed": 54, "tidy": true, "use": "corridor", "wealth": "rich"}, "latemoon.upstar.uproom": {"count": 0, "seed": 51, "tidy": true, "use": "temple", "wealth": "rich"}, "latemoon.upstar.uproom2": {"seed": 52, "use": "dance_hall", "wealth": "rich"}, "latemoon.upstar.uproom3": {"seed": 53, "tidy": true, "use": "temple", "wealth": "plain"}, "latemoon.upstar.upstarc": {"seed": 55, "use": "hall", "wealth": "rich"}}
+metadata/rooms = {"latemoon.upstar.upcenter": {"seed": 54, "tidy": true, "use": "corridor", "wealth": "rich"}, "latemoon.upstar.uproom": {"seed": 51, "tidy": true, "use": "temple", "wealth": "rich"}, "latemoon.upstar.uproom2": {"seed": 52, "use": "dance_hall", "wealth": "rich"}, "latemoon.upstar.uproom3": {"seed": 53, "tidy": true, "use": "temple", "wealth": "plain"}, "latemoon.upstar.upstarc": {"seed": 55, "use": "hall", "wealth": "rich"}}

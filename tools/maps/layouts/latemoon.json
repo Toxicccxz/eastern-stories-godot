@@ -1024,9 +1024,7 @@
           ["blocked", 320, 960, 352, 1072, {"look": {"kind": "screen_wall", "rotation": -90, "height": 2.6, "wall": "3a7a7a", "panel": "e8f0ec", "roof": "5a3a7a", "cranes": true}}],
           ["blocked", 816, 192, 880, 224, {"look": {"kind": "writing_desk", "wood": "642e24", "copying": true}}],
           ["blocked", 880, 1680, 944, 1728, "uproom3.c: 简单的布置加上一座檀香炉", {"look": {"kind": "incense_burner", "lit": true, "tall": true, "cast": "iron", "draught": 0.31, "smoke": "cdc7bf"}}],
-          ["blocked", 1504, 704, 1536, 1072, "uplook.c: the railing over the forecourt", {"look": {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["ddd4ad", "efe6cf", "a59878"], "carving": "vine", "height": 0.95}}],
-          ["blocked", 32, 832, 64, 880, "The cushions and crocks stay under the liftable roof, clear of the door", {"look": {"kind": "prayer_cushions", "rotation": 90, "seed": 88}}],
-          ["blocked", 208, 1040, 240, 1072, {"look": {"kind": "crocks", "rotation": 180, "seed": 899}}]
+          ["blocked", 1504, 704, 1536, 1072, "uplook.c: the railing over the forecourt", {"look": {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["ddd4ad", "efe6cf", "a59878"], "carving": "vine", "height": 0.95}}]
         ],
         "reach_from": "Upstar1StairsArrival",
         "markers_in_middle": ["latemoon.upstar.uplook"],
@@ -1047,7 +1045,6 @@
         "life": {
           "latemoon.upstar.uproom": {
             "use": "temple",
-            "count": 0,
             "wealth": "rich",
             "tidy": true,
             "seed": 51
