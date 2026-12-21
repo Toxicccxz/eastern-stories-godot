@@ -200,7 +200,7 @@
     "long_bed": {"keys": ["quilts", "step", "wood"]},
     "loot_crates": {"keys": ["brand", "colors"]},
     "lost_pack": {"keys": []},
-    "lotus": {"keys": ["colors", "count", "flower", "level"]},
+    "lotus": {"keys": ["colors", "count", "flower", "level", "skimmer"]},
     "lotus_lamp": {"keys": ["glow", "paper"]},
     "lumber": {"keys": ["staves"], "tall": true},
     "marble_bridge": {"keys": ["colors", "moss", "paving"]},
@@ -294,7 +294,7 @@
     "snail_shells": {"keys": ["colors", "count"]},
     "spinning_wheel": {"keys": []},
     "spirit_tablets": {"keys": ["count", "stand", "tablets"], "tall": true},
-    "square_table": {"keys": ["border", "cloth", "dish", "legs", "set", "stool", "stools", "tea_service", "teapot", "top", "trim"]},
+    "square_table": {"keys": ["border", "cloth", "dish", "legs", "meal", "set", "stool", "stools", "tea_service", "teapot", "top", "trim"]},
     "stains": {"keys": ["colors", "count"]},
     "stair_flight": {"keys": ["colors", "quartz", "step", "veins", "worn"]},
     "stair_run": {"keys": ["colors", "rail", "rise"], "tall": true},
@@ -320,7 +320,7 @@
     "stone_slabs": {"keys": ["colors", "lean"]},
     "stone_table": {"keys": ["chess", "colors"]},
     "stone_weights": {"keys": ["lifter"]},
-    "stool": {"keys": ["cloth", "wood"]},
+    "stool": {"keys": ["cloth", "diner", "wood"]},
     "strange_stone": {"keys": ["colors", "height"], "tall": true},
     "straw_cape": {"keys": []},
     "straw_patch": {"keys": ["on_passage", "stone", "uncover_at"]},
@@ -394,6 +394,6 @@
     "wreck": {"keys": ["colors", "rag"], "tall": true},
     "writing_desk": {"keys": ["cloth", "flowers", "gavel", "incense", "tea_pair", "vase", "wood"]},
     "yurt": {"keys": ["band", "door", "felt", "height", "patch", "pattern"], "tall": true},
-    "zither_table": {"keys": ["height", "zither"]}
+    "zither_table": {"keys": ["height", "player", "zither"]}
   }
 }

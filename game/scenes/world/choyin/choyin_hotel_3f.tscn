@@ -161,17 +161,17 @@ metadata/footprint = Vector2(64, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(336, -144)
-metadata/look = {"kind": "weapon_rack", "rotation": 90}
+metadata/look = {"kind": "weapon_rack", "rotation": 90, "open_rack": "drill"}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(64, 192)
-metadata/look = {"kind": "travel_chest"}
+metadata/look = {"kind": "travel_chest", "packed": true, "cloth": "306b63"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 192)
-metadata/look = {"kind": "travel_chest"}
+metadata/look = {"kind": "travel_chest", "packed": true, "cloth": "9f3727"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]

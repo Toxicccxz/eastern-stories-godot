@@ -679,6 +679,10 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 	_check(out_of_reach.is_empty(), "every NPC of %s can be walked up to within reach: %s" % [map.map_id(), out_of_reach])
 	session.set_process(false)
 	var saved: String = GameSaveJsonCodec.encode(Work.capture(session)).text
+	if map.map_id() == &"choyin.town":
+		_check_lakeside(view.geometry)
+	if map.map_id() in [&"choyin.hotel_house", &"choyin.hotel_2f"]:
+		_check_dining(view.geometry, map.map_id() == &"choyin.hotel_2f")
 	for left: bool in [true, false]:
 		view.set_view_side(left, true)
 		for night: bool in [true, false]:
@@ -686,6 +690,93 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 			view._process(0.1)
 	_check(GameSaveJsonCodec.encode(Work.capture(session)).text == saved, "%s: light, view side, petals and fumes leave the save and RNG unchanged" % map.map_id())
 	session.set_process(true)
+
+
+func _check_lakeside(geometry: VoxelMapGeometry) -> void:
+	const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+	const Lily = preload("res://presentation/voxel/props/voxel_water_lily.gd")
+	var air := geometry.ambience
+	var camera := air.camera
+	var night := air.night
+	var clock := air.clock
+	var observer := air.observer
+	air.camera = null
+	var hawkers := geometry.find_children("Hawker", "Node3D", true, false)
+	_check(hawkers.size() == 3, "fish, sweets and clay toys each have a vendor")
+	for vendor: Market.Hawker in hawkers:
+		air.night = 0.0
+		air.observer = Vector2(vendor.centre.x, vendor.centre.z) * VoxelMapGeometry.UNIT
+		for i: int in 24:
+			air.clock += 0.05
+			vendor._process(0.05)
+		_check(vendor.visible and vendor.attention > 0.9, "passing shoppers draw the vendor's attention")
+		air.night = 1.0
+		vendor._process(0.0)
+		_check(not vendor.visible, "the market closes at night")
+	var lily := geometry.find_child("Skimmer", true, false) as Lily
+	_check(lily != null, "dragonflies perch on the water lilies")
+	if lily != null:
+		air.night = 0.0
+		air.observer = Vector2.INF
+		air.clock = lily.start + 6.0
+		lily._process(0.05)
+		_check(lily.body.position.is_equal_approx(lily.rest), "a dragonfly waits on the blossom")
+		air.observer = Vector2(lily.centre.x, lily.centre.z) * VoxelMapGeometry.UNIT
+		air.clock += 0.1
+		lily._process(0.1)
+		air.clock += 1.9
+		lily._process(1.9)
+		_check(lily.rings.visible and lily.body.position.y < lily.rest.y, "the startled dragonfly dips and leaves a ripple")
+		air.clock += 2.0
+		lily._process(2.0)
+		_check(not lily.rings.visible and lily.body.position.is_equal_approx(lily.rest), "the dragonfly lands and the ripple fades")
+	air.clock = clock
+	air.camera = camera
+	air.observer = observer
+	air.night = night
+
+
+## Inspect even the seats outside the stair camera, between the save snapshots.
+func _check_dining(geometry: VoxelMapGeometry, upstairs: bool) -> void:
+	const Dining = preload("res://presentation/voxel/props/voxel_dining.gd")
+	var air := geometry.ambience
+	var camera := air.camera
+	var night := air.night
+	var clock := air.clock
+	air.camera = null
+	air.night = 0.0
+	if upstairs:
+		var player := geometry.find_child("StringPlayer", true, false) as Dining.Musician
+		_check(player != null, "a musician sits at the zither in the 雅座")
+		if player != null:
+			var presses := false
+			var releases := false
+			for i: int in 80:
+				air.clock += 0.05
+				player._process(0.05)
+				presses = presses or player.arms[0].rotation.x > -1.35
+				releases = releases or player.arms[0].rotation.x < -1.43
+			_check(player.visible and presses and releases, "the right hand plucks and releases the strings")
+	else:
+		var diners := geometry.find_children("Diner", "Node3D", true, false)
+		var remaining := 0
+		for diner: Dining.Diner in diners:
+			air.night = 0.0
+			var lifted := false
+			var swallowed := false
+			for i: int in 160:
+				air.clock += 0.05
+				diner._process(0.05)
+				lifted = lifted or (diner.bite.visible and diner.bite.position.y > 1.35)
+				swallowed = swallowed or (lifted and not diner.bite.visible)
+			_check(diner.visible and swallowed, "a regular takes a bite from the rice bowl")
+			air.night = 1.0
+			diner._process(0.0)
+			remaining += 1 if diner.visible else 0
+		_check(remaining > 0 and remaining < diners.size(), "only the late diners stay for supper")
+	air.clock = clock
+	air.camera = camera
+	air.night = night
 
 
 func _walkable_to(map: WorldMapController, starts: Array[Vector2], to: Vector2) -> bool:

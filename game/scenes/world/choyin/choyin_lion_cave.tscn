@@ -155,20 +155,20 @@ layout_path = "res://data/choyin/voxel/lion_cave.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(328, 56)
-metadata/look = {"kind": "standing_rock", "height": 1.6, "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "standing_rock", "height": 1.6, "colors": ["47394b", "574858", "413746", "716062"], "fluted": "split", "cap": "6a5c67"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(56, 48)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "rock_pile", "colors": ["4b3940", "674b45", "3b3240", "745855"]}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(352, 288)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "rock_pile", "colors": ["4b3940", "674b45", "3b3240", "745855"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(56, 120)
-metadata/look = {"kind": "stalagmites", "size": [48, 48]}
+metadata/look = {"kind": "stalagmites", "size": [48, 48], "colors": ["453648", "57465d", "735660", "b68e75"], "karst": true, "height": 1.85}
 metadata/footprint = Vector2(48, 48)

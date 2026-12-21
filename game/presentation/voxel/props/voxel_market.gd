@@ -41,7 +41,7 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	var cloth := Color(String(colours[0]))
 	var trim: String = String(colours[1])
 	# Leave standing room behind the boards on the same blocked footprint.
-	staffed = data.has("keeper") and goods in ["tea","cakes"]
+	staffed = data.has("keeper") and goods in ["tea","cakes","toys","sweets","fish"]
 	var counter := root
 	var run := d
 	if staffed:
@@ -59,6 +59,9 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	_trestle(counter,w,run,cloth.darkened(0.24).to_html(false),trim,goods)
 	_canopy(w,d,cloth,trim,float(data["drape"]),goods)
 	if staffed:
+		if goods in ["toys","sweets","fish"]:
+			_show_wares(goods, data["keeper"], w, d)
+			return
 		_attend(data["keeper"],goods,d)
 	match goods:
 		"glass": _glass(w,d,trim)
@@ -580,6 +583,124 @@ class Keeper extends "res://presentation/voxel/actors/voxel_person.gd":
 			var fall := cup-start
 			var flow := 0.045*smoothstep(0.75,0.98,tip)
 			stream.transform = Transform3D(Basis.looking_at(fall,Vector3.RIGHT).scaled_local(Vector3(flow,flow,fall.length())),start+fall*0.5)
+
+
+## Handheld wares share the grip, but a haw dipped in syrup, a dough bird
+## turned to show its crest and a flapping fish each move differently.
+class Hawker extends Keeper:
+	var goods: String
+	var phase: float
+	var attention := 0.0
+	var tail: Node3D
+
+	func _process(delta: float) -> void:
+		if not is_instance_valid(ambience):
+			return
+		visible = ambience.night < 0.63 + phase * 0.028
+		super._process(delta)
+
+	func _work(now: float) -> void:
+		last = now
+		clock = now + phase
+		_blink()
+		var watcher := ambience.observer / VoxelMapGeometry.UNIT if is_instance_valid(ambience) else Vector2.INF
+		var here := Vector2(centre.x, centre.z)
+		var close := watcher.distance_squared_to(here) < 13.0
+		attention = move_toward(attention, 1.0 if close else 0.0, 0.054)
+		var t := fposmod(clock + 0.34 * sin(clock * 0.91), 6.4 + phase * 0.28)
+		var lift := smoothstep(1.9, 3.1, t) - smoothstep(4.2, 5.3, t)
+		var pitch := maxf(lift, attention * (0.67 + 0.17 * sin(clock * 2.6)))
+		var twist := sin(clock * 5.0)
+		torso.position.y = _breath()
+		torso.rotation = Vector3(0.16 - pitch * 0.24, 0.21 * sin(clock * 1.45), 0)
+		arms[1].rotation.x = -1.0 - 0.23 * twist - 0.3 * attention
+		var angle := 0.0
+		match goods:
+			"fish":
+				arms[0].rotation.x = -1.93 - pitch * 0.91
+				tail.rotation.z = 0.47 * sin(clock * 15.0) * pitch
+				angle = 0.21 * sin(clock * 3.4)
+			"sweets":
+				arms[0].rotation.x = -1.56 - pitch * 0.87
+				angle = lerpf(-1.97 + twist * 0.07, -0.22, pitch)
+			"toys":
+				arms[0].rotation.x = -1.19 - pitch * 1.12
+				angle = 0.34 + 0.15 * twist
+		var wrist := torso.basis * arms[0].basis
+		utensil.basis = wrist.inverse() * Basis(Vector3.BACK, angle) * Basis(Vector3.UP, twist * 0.87)
+
+
+func _show_wares(goods: String, look: Dictionary, w: float, d: float) -> void:
+	var worker := Hawker.new()
+	worker.name = "Hawker"
+	worker.configure(look)
+	worker.ambience = air
+	worker.centre = root.position + Vector3.UP
+	worker.position = Vector3(0.04, 0, 0.275 - d * 0.5)
+	worker.goods = goods
+	worker.phase = Shapes.spot_rng(root.position, 120).randf_range(0.3, 5.7)
+	var grip := worker.utensil
+	var board := Vector3(0, 0.904, 0.29)
+	if goods == "fish":
+		worker.tail = Node3D.new()
+		grip.add_child(worker.tail)
+		worker.tail.position.y = -0.35
+		s.box(grip, Vector3(0,-0.18,0), Vector3(0.14,0.37,0.105), "8ec3bf:gloss")
+		s.box(grip, Vector3(0.053,-0.18,0), Vector3(0.079,0.29,0.12), "355260")
+		s.box(grip, Vector3(-0.052,-0.075,0), Vector3(0.045,0.042,0.123), "1e2931")
+		for side: int in [-1, 1]:
+			s.tilted_box(worker.tail, Vector3(side * 0.04,-0.052,0), Vector3(0.076,0.148,0.064), "ce8256", Vector3(0,0,side * 0.51))
+		s.box(root, board, Vector3(w * 0.93,0.062,0.37), "764427")
+		for i: int in 5:
+			var p := board + Vector3(-w*0.35 + i*w*0.176,0.098,0)
+			s.box(root, p, Vector3(0.15,0.14,0.33), "264a4d")
+			s.box(root, p + Vector3(-0.03,0.048,0), Vector3(0.114,0.087,0.295), "bbcfc6:gloss")
+			s.box(root, p + Vector3(0,0.047,0.19), Vector3(0.169,0.058,0.078), "c48851")
+	else:
+		_stick(grip, goods, 0)
+		for side: int in [-1,1]:
+			var rack := board + Vector3(w * 0.335 * side, 0.076, 0)
+			s.box(root, rack, Vector3(w * 0.24,0.19,0.31), "8d3923")
+			s.box(root, rack + Vector3.UP * 0.065, Vector3(w * 0.255,0.043,0.325), GOLD)
+			for k: int in 3:
+				var skewer := Node3D.new()
+				skewer.position = rack + Vector3((k - 1) * 0.121, 0.04, 0.125 * (k % 2) - 0.048)
+				skewer.rotation.z = (1 - k) * 0.26
+				root.add_child(skewer)
+				s.merge(skewer, root)
+				_stick(skewer, goods, k + 1)
+		if goods == "sweets":
+			_roll(root, board + Vector3.UP * 0.055, 0.39, 0.13, "a56124")
+			_roll(root, board + Vector3.UP * 0.125, 0.34, 0.022, "e58c1e:gloss")
+	root.add_child(worker)
+
+
+func _stick(target: Node3D, goods: String, variant: int) -> void:
+	s.box(target, Vector3(0,0.207,0), Vector3(0.029,0.54,0.029), "ebc178")
+	if goods == "sweets":
+		for i: int in 4:
+			var p := Vector3(0,0.21 + 0.132 * i,0)
+			s.box(target, p, Vector3.ONE * 0.122, "e63419:gloss" if i % 2 else "aa1718:gloss")
+			s.box(target, p + Vector3(-0.038,0.034,0.062), Vector3(0.036,0.03,0.012), "ffd493")
+	else:
+		var p := Vector3(0,0.45,0)
+		var hue: String = ["d64525", "18838b", "b04c7b", "458046"][variant]
+		if variant == 0:
+			# Red dough lion, with white eyes and a ruff around its muzzle.
+			s.box(target, p, Vector3(0.272,0.204,0.22), hue)
+			for side: int in [-1, 1]:
+				s.box(target, p + Vector3(side * 0.109,0.104,0), Vector3.ONE * 0.081, "eba328")
+				s.box(target, p + Vector3(side * 0.071,0.03,0.114), Vector3.ONE * 0.091, "fff2d2")
+				s.box(target, p + Vector3(side * 0.071,0.026,0.161), Vector3.ONE * 0.045, "251428")
+			s.box(target, p + Vector3(0,-0.056,0.136), Vector3(0.181,0.063,0.083), "efa427")
+			s.box(target, p + Vector3(0,-0.114,0.076), Vector3(0.188,0.064,0.104), "fff5c9")
+			return
+		s.box(target, p, Vector3(0.133,0.193,0.156), hue)
+		s.box(target, p + Vector3(0,0.111,0.055), Vector3(0.105,0.115,0.108), "ffe19c")
+		s.box(target, p + Vector3(0,0.119,0.069), Vector3(0.117,0.03,0.032), "261923")
+		s.box(target, p + Vector3(0,0.093,0.137), Vector3(0.05,0.042,0.09), "eb7123")
+		for i: int in 3:
+			s.tilted_box(target, p + Vector3((i-1)*0.055,0.042,-0.125), Vector3(0.045,0.065,0.204), "f0a033" if i == 1 else hue, Vector3(0.68,0,0))
 
 
 func _attend(look: Dictionary, goods: String, depth: float) -> void:

@@ -199,12 +199,12 @@ metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 128)
-metadata/look = {"kind": "incense_burner", "tall": true, "lit": true}
+metadata/look = {"kind": "incense_burner", "tall": true, "lit": true, "cast": "iron", "draught": 0.56}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(304, 128)
-metadata/look = {"kind": "incense_burner", "tall": true, "lit": true}
+metadata/look = {"kind": "incense_burner", "tall": true, "lit": true, "cast": "iron", "draught": 0.83}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
@@ -214,12 +214,12 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(96, 160)
-metadata/look = {"kind": "pavilion_post", "height": 3.2, "column": "a8382a"}
+metadata/look = {"kind": "pavilion_post", "height": 3.2, "column": "a8382a", "dragon": ["b4853a", "edd583", "604931"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(416, 160)
-metadata/look = {"kind": "pavilion_post", "height": 3.2, "column": "a8382a"}
+metadata/look = {"kind": "pavilion_post", "height": 3.2, "column": "a8382a", "dragon": ["b4853a", "edd583", "604931"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]

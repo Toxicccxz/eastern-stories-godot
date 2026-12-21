@@ -185,15 +185,15 @@ layout_path = "res://data/choyin/voxel/valley.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(696, 72)
-metadata/look = {"kind": "vase_hollow"}
+metadata/look = {"kind": "vase_hollow", "height": 2.3, "colors": ["405569", "547c83", "719694", "314459"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(48, 288)
-metadata/look = {"kind": "mossy_rock"}
+metadata/look = {"kind": "mossy_rock", "colors": ["405267", "697a89", "515671"], "moss": ["457871", "5f905e", "345550"], "fern": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(616, 448)
-metadata/look = {"kind": "mossy_rock"}
+metadata/look = {"kind": "mossy_rock", "colors": ["405267", "697a89", "515671"], "moss": ["457871", "5f905e", "345550"], "fern": true}
 metadata/footprint = Vector2(48, 32)

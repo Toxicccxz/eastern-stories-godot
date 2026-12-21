@@ -2,56 +2,90 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 14.59,
   "note": "顾停云's 草堂 (native:choyin/cottage_clearing, native:choyin/cottage; 师娘彩蛋第二批 B1): a clearing deep in the 桃林, soft grass under a fall of peach petals, a low woven fence with the peach trees crowding over it, a stone pool by the door gone grey-black from washing brushes, dried peach sprigs under the low thatch; inside, straw-and-daub walls, a writing desk with felt and a paperweight and the ink still wet, a shelf of books, a narrow bed, and on every wall 楷书, not one scroll of 狂草. 乔阴's warm peach pinks and earth; the room lamplit and quiet.",
-  "palette": {
-    "wood": ["6b4a32", "77553a", "5f412c"],
-    "wall": "c8b888"
-  },
-  "wall_height": 2.5,
+  "palette": {"wood": ["6b4a32", "77553a", "5f412c"], "wall": "c8b888", "beam": "5a2c27", "footing": ["38232b", "503622", "73503d", "856049", "9a774c"]},
+  "wall_height": 3.12,
   "low_walls": [[-416, 480, 400, 512], [-416, -96, -384, 512], [368, -96, 400, 512]],
   "wall_looks": [
-    {"rect": [-416, -64, 400, 512], "style": "palisade", "colors": ["7a6446", "866e4e", "6e5a3e", "927a58"], "tips": "a08862", "rope": "8e7c55", "note": "the low woven fence round the clearing, the peach boughs over it"},
+    {
+      "rect": [-416, -64, 400, 512],
+      "style": "palisade",
+      "colors": ["7a6446", "866e4e", "6e5a3e", "927a58"],
+      "tips": "a08862",
+      "rope": "8e7c55",
+      "note": "the low woven fence round the clearing, the peach boughs over it"
+    },
     {"rect": [-416, -512, 400, -64], "style": "earth", "colors": ["c8b888", "d0c090", "b8a878", "d8c898"], "note": "the 草堂's straw-and-daub walls"}
   ],
   "ground": {
-    "grass": {"colors": ["6a8a48", "76964e", "628042"], "note": "soft grass, petals fallen in it"},
-    "floor_wood": {"style": "boards", "colors": ["7a5e48", "866a52", "6e5440"], "note": "old boards, swept"}
+    "grass": {"colors": ["576631", "728037", "7a903e", "648040"], "note": "soft grass, petals fallen in it"},
+    "floor_wood": {"style": "planks", "colors": ["543423", "683e2b", "754634", "874e36", "8e553b"]}
   },
   "flora": {
-    "grass_density": 0.6,
-    "density": {"grass": 0.5, "floor_wood": 0.0},
+    "grass_density": 0.63,
+    "density": {"grass": 0.54, "floor_wood": 0},
     "grass_colors": ["5e8a42", "6e9a4c", "7ea858", "92b466"],
     "flower_colors": ["f0c0cc", "e8a8b8", "f8e0e4", "e0d8a0"],
-    "flower_threshold": 0.45,
+    "flower_threshold": 0.24,
     "tree_kinds": [],
-    "wind": 0.4,
-    "butterflies": 2
+    "wind": 0.45,
+    "butterflies": 3,
+    "areas": [
+      {"rects": [[-328, 8, -196, 373], [225, 42, 365, 424], [-232, 251, -117, 435]], "grass_density": 1.19, "flower_threshold": 0.12, "flower_colors": ["f9b09b", "ff8a89", "f7d3b0", "fce1d2"]}
+    ]
   },
-  "life": {
-    "choyin.cottage_room": {"walls": "plaster"}
-  },
+  "life": {"choyin.cottage_room": {"walls": "plaster"}},
   "props": [
-    {"kind": "wall_scroll", "at": [-150, -494], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "note": "楷书 on every wall, one stroke after another, each one held"},
-    {"kind": "wall_scroll", "at": [-40, -494], "size": [48, 8], "calligraphy": true, "wall_mounted": true},
-    {"kind": "wall_scroll", "at": [238, -260], "size": [48, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
-    {"kind": "window", "at": [-270, -200], "size": [80, 16], "rotation": 90, "note": "the window paper new, the peach shadows moving on it"},
+    {"kind": "wall_scroll", "at": [-150, -478], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "note": "楷书 on every wall, one stroke after another, each one held", "ink": "433127", "rope": true},
+    {"kind": "wall_scroll", "at": [-40, -478], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "ink": "352e26", "rope": true},
+    {"kind": "wall_scroll", "at": [222, -260], "size": [48, 8], "rotation": -90, "calligraphy": true, "wall_mounted": true, "ink": "433127", "rope": true},
+    {"kind": "window", "at": [-255, -200], "size": [80, 16], "rotation": 90, "note": "the window paper new, the peach shadows moving on it", "paper_lattice": true},
     {"kind": "candlestick", "at": [40, -400], "size": [12, 12], "elevation": 1.2, "height": 0.4, "note": "the lamp on the writing desk"},
-    {"kind": "glow", "at": [20, -380], "color": "ffc078", "day": 0.1, "night": 0.8, "range": 5.0, "height": 1.0},
-    {"kind": "glow", "at": [180, -160], "color": "ffd090", "day": 0.0, "night": 0.5, "range": 3.5, "height": 1.0},
+    {"kind": "glow", "at": [20, -380], "color": "ffc078", "day": 0.1, "night": 0.8, "range": 5, "height": 1},
+    {"kind": "glow", "at": [180, -160], "color": "ffd090", "day": 0, "night": 0.5, "range": 3.5, "height": 1},
     {"kind": "clutter", "at": [-200, -180], "size": [64, 32], "items": ["books", "books"], "rotation": 0, "note": "copybooks of 楷书, stacked square"},
     {"kind": "clutter", "at": [100, -150], "size": [32, 32], "items": ["cups"], "rotation": 0, "note": "a teapot and one cup"},
     {"kind": "slippers", "at": [120, -330], "size": [24, 16]},
-    {"kind": "hanging_lantern", "at": [-20, -60], "flicker": 0.05, "note": "a lantern under the low eaves, dried peach sprigs beside it"},
+    {"kind": "hanging_lantern", "at": [-20, -60], "flicker": 0.05, "note": "a lantern under the low eaves, dried peach sprigs beside it", "height": 3.12, "ribbed": 0.89, "paper": "ce5439", "glow": "ff9146"},
     {"kind": "clutter", "at": [200, -40], "size": [48, 32], "items": ["bucket", "broom"], "rotation": 0},
     {"kind": "clutter", "at": [-140, 0], "size": [48, 32], "items": ["basket", "gourd"], "rotation": 0, "note": "a basket of fallen petals swept up by the door"},
-    {"kind": "straw_patch", "at": [40, 200], "size": [64, 48]}
+    {"kind": "straw_patch", "at": [40, 200], "size": [64, 48]},
+    {"kind": "light_shaft", "at": [-251, -200], "size": [77, 163], "height": 2.67, "rotation": 90, "soft": true, "rays": 6, "day": 1.8, "night": 0.17, "range": 5.23, "color": "ffde99", "light": "ffde99", "haze": [0.107, 0.014], "floor_patch": false},
+    {"kind": "window", "at": [74, -479], "size": [94, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [76, -475], "size": [92, 128], "height": 2.76, "rotation": -17, "soft": true, "rays": 6, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffe1b1", "light": "ffe1b1", "haze": [0.107, 0.014], "floor_patch": false},
+    {"kind": "trail", "points": [[-323, 194], [-245, 200], [-174, 185], [-109, 173], [-62, 136], [-36, 76], [-17, 13], [-16, -58]], "stepping_stones": ["786e66", "908473", "8c8676", "96907a", "989b84"]},
+    {"kind": "leaf_drift", "at": [-235, 17], "size": [112, 67], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": -30, "elevation": 0.046},
+    {"kind": "leaf_drift", "at": [205, 46], "size": [89, 64], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": 24, "elevation": 0.046},
+    {"kind": "leaf_drift", "at": [-155, 353], "size": [105, 38], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": 41, "elevation": 0.046},
+    {"kind": "leaf_drift", "at": [190, 311], "size": [79, 51], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": -46, "elevation": 0.046},
+    {"kind": "leaf_drift", "at": [45, 57], "size": [52, 31], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": -31, "elevation": 0.046}
   ],
   "ambience": {
-    "fall": [{"rect": [-416, -96, 400, 512], "count": 22, "height": 4.5, "colors": ["f0c0cc", "e8a8b8", "f8e0e4"], "wind": [0.3, 0.15], "note": "peach petals"}],
-    "dust": [{"rect": [-20, -440, 60, -360], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the desk lamp"}]
+    "fall": [
+      {"rect": [-416, -96, 400, 512], "count": 22, "height": 4.5, "colors": ["f0c0cc", "e8a8b8", "f8e0e4"], "wind": [0.3, 0.15], "note": "peach petals"},
+      {"rect": [-322, -8, -129, 171], "count": 9, "height": 4.18, "colors": ["e87a81", "ff9c96", "ffc2ab"], "wind": [0.46, -0.18]}
+    ],
+    "dust": [
+      {"rect": [-20, -440, 60, -360], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the desk lamp"},
+      {"rect": [-251, -242, -85, -158], "height": [0.18, 2.88], "count": 22, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffde99", "beam": true, "soft": true, "beam_from": [-251, -200]},
+      {"rect": [15, -475, 99, -351], "height": [0.18, 2.88], "count": 22, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffe1b1", "beam": true, "soft": true, "beam_from": [76, -475]}
+    ],
+    "orioles": [{"at": [169, 168], "cover": [307, 39], "size": 0.76}],
+    "fireflies": [{"rect": [119, 44, 332, 198], "count": 5, "height": 1.22, "color": "fde39a"}, {"rect": [-360, 243, -151, 398], "count": 7, "height": 1.04, "color": "cbea72"}]
   },
-  "actors": {
-    "default": {"coat": "6e7a62"}
-  }
+  "actors": {"default": {"coat": "6e7a62"}},
+  "detailed_people": true,
+  "light": {
+    "ambient": ["b8c4cc", "7e9bcb"],
+    "ambient_energy": [0.62, 0.52],
+    "sun": {"dawn": "ffdaa4", "day": "fff0ca", "dusk": "ffb166", "night": "a6c9fc", "midnight": "86a9da"},
+    "sun_energy": [1.08, 0.43],
+    "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
+    "window_glow": 1.53,
+    "lamp_glow": 1.22,
+    "carried": {"color": "ffe2ac", "range": 4.95, "day": 0.07, "night": 0.55},
+    "areas": [{"rect": [-308, -517, 285, -60], "fade": 83, "sun_energy": [0.53, 0.21], "ambient_energy": [0.47, 0.39], "ambient": ["d9baae", "9d8da9"]}]
+  },
+  "sunbreaks": {"rect": [-413, -65, 408, 509], "axis": [-0.67, 0.54], "shade": "7b7688", "amount": 0.52, "flecks": 0.56, "stone_wear": 0.51, "clearings": ["choyin.cottage_clearing"]}
 }

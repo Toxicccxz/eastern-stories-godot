@@ -198,37 +198,37 @@ layout_path = "res://data/choyin/voxel/hotel_2f.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, -104)
-metadata/look = {"kind": "square_table", "cloth": "8a2a22", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "cloth": "235454", "stools": [[-0.38, 0], [0.38, 0]], "meal": "fish", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-72, -104)
-metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "wine_jar", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(120, -104)
-metadata/look = {"kind": "square_table", "cloth": "2a4a6a", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "cloth": "364969", "stools": [[-0.38, 0], [0.38, 0]], "meal": "satchel", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, 88)
-metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "chicken", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-72, 88)
-metadata/look = {"kind": "square_table", "cloth": "8a2a22", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "cloth": "4c6963", "stools": [[-0.38, 0], [0.38, 0]], "meal": "fish", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 88)
-metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "wine_jar", "top": "5c3c2d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -216)
-metadata/look = {"kind": "zither_table"}
+metadata/look = {"kind": "zither_table", "player": {"coat": "7f3451", "hair": "261927", "hair_style": "double_bun", "hair_tie": "e89b53", "pants": "453944", "accent": "edc869"}, "occludes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
