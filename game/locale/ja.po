@@ -51551,8 +51551,8 @@ msgstr "レベル{level}まで"
 msgid "最多花 {budget} 点潜能，至少留 {left} 点"
 msgstr "使う潜在力は最大{budget}、少なくとも{left}は残す"
 
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "おそらくレベル{level}まで届く。潜在力はおよそ{count}、休みも入れて{time}ほど。"
+msgid "连练带歇约{time}。"
+msgstr "休憩を含めて約{time}。"
 
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
 msgstr "おそらくレベル{level}まで届く。潜在力はおよそ{count}。"
@@ -51674,14 +51674,11 @@ msgstr "{skill} レベル{level} · 今回はそのまま"
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr "「{skill}」はどこにも充てていないので、練習できません。充てれば、練習は潜在力を使いません。"
 
-msgid "只练习，不花潜能，连练带歇约{time}。"
-msgstr "練習のみで、潜在力は使わない。休みも入れて{time}ほど。"
-
 msgid "只练习，不花潜能。"
 msgstr "練習のみで、潜在力は使わない。"
 
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "潜在力はおよそ{count}、休みも入れて{time}ほど。"
+msgid "约花 {count} 点潜能，可能达不到目标。"
+msgstr "潜在力を約{count}消費。目標に届かない見込み。"
 
 msgid "大约花 {count} 点潜能。"
 msgstr "潜在力はおよそ{count}。"

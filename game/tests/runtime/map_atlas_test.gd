@@ -15,6 +15,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_table()
 	_test_compass()
 	_test_pictures()
+	_test_relief()
 	_test_knowing()
 	_test_hidden_ways()
 	_test_marks()
@@ -94,7 +95,7 @@ func _test_pictures() -> void:
 	_check(pictures.roads.size() == 39, "a road for each pair of places an ordinary way joins (the 36th from 葬剑亭 up to 虹台, 大会 A; the 37th between 青石官道 and 雪亭镇, 路甲; two more from 老松岭南坡 up to 老松岭 and down to 乔阴县城, 路乙): %d" % pictures.roads.size())
 	for road: AtlasPictures.Road in pictures.roads:
 		_check(catalog.atlas().cell(road.a) != null and catalog.atlas().cell(road.b) != null, "%s joins places" % road.file)
-		# Two places that touch (青石官道 and 雪亭镇) have a line and no picture.
+		# Touching places can have a line and no picture.
 		_check((road.at == Vector2.INF or pictures.layer(road.file) != null) and road.line.size() >= 2, "%s has its layer and its line" % road.file)
 		if road.stub_a != Vector2.INF:
 			_check(pictures.layer(road.file + "_a") != null, "%s has its stub" % road.file)
@@ -111,6 +112,30 @@ func _test_pictures() -> void:
 		var to: StringName = catalog.atlas().home_of(catalog, portal.destination_map_id)
 		if from != to and not from.is_empty() and not to.is_empty() and MapAtlas.plain(catalog, portal):
 			_check(pictures.road_between(from, to) != null, "%s to %s is an ordinary way with no road: run tools.maps.atlas.bake --land" % [from, to])
+
+
+func _test_relief() -> void:
+	var pictures := AtlasPictures.read()
+	var table: AtlasTable = GameContent.catalog().atlas()
+	var last_lift: float = 0.0
+	for id: StringName in [&"snow.outdoor", &"snow.highway", &"temple.mountain", &"temple.grounds"]:
+		var at: Vector2 = table.cell(id).at
+		var middle: Vector2 = pictures.middle(id, at)
+		var lift: float = pictures.to_stage(at).y - middle.y
+		_check(pictures.on_terrain(id) and lift > last_lift, "%s climbs from the valley to the temple" % id)
+		last_lift = lift
+		var rect := Rect2(pictures.corner(id, at), pictures.texture(id).get_size())
+		_check(rect.has_point(middle) and pictures.below(id) > 0.0, "%s has its focus and label on the raised model" % id)
+	var road: AtlasPictures.Road = pictures.road_between(&"temple.mountain", &"temple.grounds")
+	_check(road != null and road.at != Vector2.INF, "the last climb remains visible")
+	if road == null or road.line.is_empty():
+		return
+	for id: StringName in [&"temple.mountain", &"temple.grounds"]:
+		var other: StringName = road.b if road.a == id else road.a
+		var pin: Vector2 = pictures.pin(id, "door:" + String(other))
+		var door: Vector2 = pictures.corner(id, table.cell(id).at) + pin
+		var end: Vector2 = road.line[0] if road.a == id else road.line[-1]
+		_check(door.distance_to(end) < 16.0, "%s: uphill route meets the gate (%s vs %s)" % [id, door, end])
 
 
 func _test_knowing() -> void:
@@ -177,6 +202,10 @@ func _test_stubs(tree: SceneTree, session: WorldSessionController) -> void:
 		shown.append((sprite as Sprite2D).texture.resource_path)
 	_check(road != null and not shown.has(AtlasPictures.DIRECTORY + road.file + "_a.png") and not shown.has(AtlasPictures.DIRECTORY + road.file + "_b.png"), "no stub towards what the player has no road to: %s" % [shown])
 	_check(page._way.is_empty() or page._way_length > 0.0, "a way has a length")
+	page.fill(_player(["snow.outdoor", "snow.highway"]), &"snow.outdoor", &"")
+	_check(page._sprites[&"snow.highway"].visible and page._sprites[&"snow.highway"].get_parent() == page._relief, "walked highway shares the terrain lighting")
+	page.fill(_player(["snow.outdoor"]), &"snow.outdoor", &"")
+	_check(not page._sprites[&"snow.highway"].visible and page._sprites[&"snow.outdoor"].visible, "switching saves hides the unexplored highway again")
 
 
 func _test_marks() -> void:

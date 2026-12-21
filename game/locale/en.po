@@ -52283,16 +52283,16 @@ msgid "「{skill}」{level} 级，可用潜能 {potential} 点"
 msgstr "{skill}, level {level}. Potential available: {potential}"
 
 msgid "练到 {level} 级"
-msgstr "Up to level {level}"
+msgstr "Target level {level}"
 
 msgid "最多花 {budget} 点潜能，至少留 {left} 点"
-msgstr "Spend up to {budget} Potential, keep at least {left}"
+msgstr "Spend ≤ {budget} · Keep ≥ {left}"
 
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "Likely: level {level}, for about {count} Potential and {time}, rests included."
+msgid "连练带歇约{time}。"
+msgstr "About {time}, including rests."
 
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
-msgstr "Likely: level {level}, for about {count} Potential."
+msgstr "Est. Lv. {level} · Cost ≈ {count}"
 
 msgid "跟着练"
 msgstr "Train Along"
@@ -52411,17 +52411,14 @@ msgstr "{skill} level {level} · unchanged this run"
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr "{skill} is not applied, so it can't be practiced; once applied, practice costs no Potential."
 
-msgid "只练习，不花潜能，连练带歇约{time}。"
-msgstr "Practice only, no Potential, about {time} with rests."
-
 msgid "只练习，不花潜能。"
 msgstr "Practice only, no Potential."
 
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "Likely: about {count} Potential and {time}, rests included."
+msgid "约花 {count} 点潜能，可能达不到目标。"
+msgstr "≈ {count} Potential · May fall short"
 
 msgid "大约花 {count} 点潜能。"
-msgstr "Likely: about {count} Potential."
+msgstr "Cost ≈ {count} Potential"
 
 msgid "潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。"
 msgstr "Potential will likely run short: {skills} won't reach level {level} (the lowest is raised first)."

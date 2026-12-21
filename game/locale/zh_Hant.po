@@ -52321,8 +52321,8 @@ msgstr "練到 {level} 級"
 msgid "最多花 {budget} 点潜能，至少留 {left} 点"
 msgstr "最多花 {budget} 點潛能，至少留 {left} 點"
 
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "多半到 {level} 級，大約花 {count} 點潛能，連練帶歇約{time}。"
+msgid "连练带歇约{time}。"
+msgstr "連練帶歇約{time}。"
 
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
 msgstr "多半到 {level} 級，大約花 {count} 點潛能。"
@@ -52444,14 +52444,11 @@ msgstr "{skill} {level} 級 · 這一趟不動"
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr "「{skill}」沒有激發，練習不了；激發以後練習不花潛能。"
 
-msgid "只练习，不花潜能，连练带歇约{time}。"
-msgstr "只練習，不花潛能，連練帶歇約{time}。"
-
 msgid "只练习，不花潜能。"
 msgstr "只練習，不花潛能。"
 
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "大約花 {count} 點潛能，連練帶歇約{time}。"
+msgid "约花 {count} 点潜能，可能达不到目标。"
+msgstr "約花 {count} 點潛能，可能達不到目標。"
 
 msgid "大约花 {count} 点潜能。"
 msgstr "大約花 {count} 點潛能。"

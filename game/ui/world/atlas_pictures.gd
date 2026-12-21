@@ -43,6 +43,10 @@ static func read() -> AtlasPictures:
 		pictures.low = Vector2(frame[0], frame[1])
 		pictures.high = Vector2(frame[2], frame[3])
 		pictures._cells = parsed["cells"]
+		for id: String in pictures._cells:
+			var source: Dictionary = pictures._cells[id]
+			if source.has("relief"):
+				pictures._cells[id] = source["relief"]
 		for row: Dictionary in parsed.get("roads", []):
 			pictures.roads.append(_road(row))
 	return pictures
@@ -93,7 +97,15 @@ func has_picture(map_id: StringName) -> bool:
 
 
 func texture(map_id: StringName) -> Texture2D:
-	return load(DIRECTORY + String(map_id) + ".png") as Texture2D
+	return layer(String(map_id) + (".relief" if on_terrain(map_id) else ""))
+
+
+func on_terrain(map_id: StringName) -> bool:
+	return _cells.get(String(map_id), {}).has("lift")
+
+
+func middle(map_id: StringName, at: Vector2) -> Vector2:
+	return to_stage(at) - Vector2.DOWN * float(_cells.get(String(map_id), {}).get("lift", 0.0))
 
 
 ## The top left of the picture of the place at `at`.
@@ -105,7 +117,7 @@ func corner(map_id: StringName, at: Vector2) -> Vector2:
 ## How far below the place's middle its picture ends.
 func below(map_id: StringName) -> float:
 	var cell: Dictionary = _cells[String(map_id)]
-	return float(cell["size"][1]) - float(cell["anchor"][1])
+	return float(cell.get("bottom", float(cell["size"][1]) - float(cell["anchor"][1]))) + float(cell.get("lift", 0.0))
 
 
 ## A room ("zone:<id>") or the door to another map ("door:<id>") in the place's picture;
