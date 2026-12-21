@@ -53,7 +53,7 @@
     {"kind": "slippers", "at": [220, 60], "rotation": 20, "cloth": "4a4a6a"},
     {"kind": "slippers", "at": [-330, -40], "rotation": -30, "cloth": "6a3a4a"},
     {"kind": "stains", "at": [-60, 0], "size": [400, 240], "count": 6, "colors": ["6a5040", "74583a"], "note": "spilt wine under the 雅座"},
-    {"kind": "glow", "at": [-374, 118], "height": 2.023, "color": "ffecab", "range": 5.1, "day": 1.23, "night": 0.1},
+    {"kind": "light_shaft", "at": [-374, 118], "size": [85, 158], "height": 2.89, "rays": 0, "light": "ffecab", "day": 1.23, "night": 0.1, "range": 5.1, "floor_patch": false},
     {"kind": "light_shaft", "at": [-98, -232], "size": [85, 97], "height": 2.89, "soft": true, "rotation": 19, "rays": 3, "color": "fff4c5", "light": "fff4c5", "day": 1.43, "night": 0.1, "range": 5.1, "haze": [0.039, 0.011], "floor_patch": false},
     {"kind": "light_shaft", "at": [177, -232], "size": [85, 125], "height": 2.89, "soft": true, "rotation": 15, "rays": 5, "color": "ffeabb", "light": "ffeabb", "day": 1.44, "night": 0.1, "range": 5.1, "haze": [0.065, 0.01], "floor_patch": false},
     {"kind": "light_shaft", "at": [358, 0], "size": [85, 67], "height": 2.89, "soft": true, "rotation": -114, "rays": 3, "color": "bfece5", "light": "bfece5", "day": 0.88, "night": 0.1, "range": 5.1, "haze": [0.024, 0.011], "floor_patch": false},

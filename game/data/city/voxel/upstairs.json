@@ -51,7 +51,7 @@
     {"kind": "light_shaft", "at": [-138, -232], "size": [87, 102], "height": 2.83, "soft": true, "rotation": -26, "rays": 4, "color": "fff6d3", "light": "fff3cc", "day": 1.35, "night": 0.11, "range": 5.2, "haze": [0.045, 0.01], "floor_patch": false},
     {"kind": "light_shaft", "at": [131, -232], "size": [96, 138], "height": 2.82, "soft": true, "rotation": -28, "rays": 5, "color": "fff3cd", "light": "fff3cc", "day": 1.41, "night": 0.09, "range": 5.4, "haze": [0.068, 0.01], "floor_patch": false},
     {"kind": "light_shaft", "at": [358, 93], "size": [103, 78], "height": 2.87, "soft": true, "rotation": -109, "rays": 3, "color": "adddf5", "light": "a6e1fb", "day": 1.11, "night": 0.17, "range": 5.4, "haze": [0.019, 0.017], "floor_patch": false},
-    {"kind": "glow", "at": [-375, 88], "height": 2.037, "color": "bfe1e6", "range": 5.2, "day": 1.17, "night": 0.12}
+    {"kind": "light_shaft", "at": [-375, 88], "size": [90, 160], "height": 2.91, "rays": 0, "light": "bfe1e6", "day": 1.17, "night": 0.12, "range": 5.2, "floor_patch": false}
   ],
   "ambience": {
     "dust": [
