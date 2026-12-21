@@ -29,6 +29,8 @@ LAYOUTS = ROOT / "tools" / "maps" / "layouts"
 SCRATCH = ROOT / "build" / "atlas"
 SCRIPT = Path(__file__).with_name("bake_atlas.gd")
 LAND = Path(__file__).with_name("bake_land.gd")
+RELIEF = LAND.with_name("relief.json")
+LAND_SOURCES = [ATLAS, LAND, RELIEF, LAND.with_name("relief.gd")]
 LAND_FILES = ("land", "land_far", "mist", "shade", "clouds")
 PX = 4.0
 BATCH = 10
@@ -60,7 +62,7 @@ def region_prints() -> dict[str, str]:
 
 def fingerprint() -> str:
     """Of everything the pictures are shot from: the regions, the rooms' life, the atlas."""
-    digest = hashlib.sha256(_digest([ATLAS, ROOM_LIFE]).encode("utf8"))
+    digest = hashlib.sha256(_digest([*LAND_SOURCES, ROOM_LIFE]).encode("utf8"))
     for region, printed in region_prints().items():
         digest.update(f"{region}:{printed}".encode("utf8"))
     return digest.hexdigest()
@@ -142,7 +144,7 @@ def _write(cells: dict[str, dict], viewless: list[str], places: dict[str, list[i
         "viewless": sorted(viewless),
         "regions": region_prints(),
         "common": _digest([ROOM_LIFE]),
-        "places": _digest([ATLAS]),
+        "places": _digest(LAND_SOURCES),
         "px": PX,
         "frame": _frame(places),
         "cells": cells,
@@ -151,11 +153,18 @@ def _write(cells: dict[str, dict], viewless: list[str], places: dict[str, list[i
     BAKE.write_text(json.dumps(written, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf8", newline="\n")
 
 
-def _bake_land(godot: str) -> list[dict]:
+def _bake_land(godot: str, cells: dict[str, dict]) -> list[dict]:
     land = SCRATCH / "land"
     shutil.rmtree(land, ignore_errors=True)
     print(_run(godot, LAND, [land.as_posix()])[-200:], flush=True)
     roads = json.loads((land / "roads.json").read_text(encoding="utf8"))
+    layers = json.loads((land / "relief.json").read_text(encoding="utf8"))
+    for map_id, cell in cells.items():
+        cell.pop("relief", None)
+        if map_id in layers:
+            cell["relief"] = layers[map_id]
+            name = f"{map_id}.relief.png"
+            shutil.copyfile(land / name, OUT / name)
     missing = [name for name in LAND_FILES if not (land / f"{name}.png").is_file()]
     if missing:
         raise SystemExit(f"the land was not finished: {missing}")
@@ -199,7 +208,9 @@ def bake(godot: str, whole: bool, land_too: bool) -> None:
         OUT.mkdir(parents=True, exist_ok=True)
         cells = {map_id: cell for map_id, cell in old_cells.items() if map_id in places and map_id not in stale}
         kept_viewless = [map_id for map_id in old_viewless if map_id in places and map_id not in stale]
-        moved = whole or land_too or not old.get("land_done", False) or old.get("places") != _digest([ATLAS])
+        moved = whole or land_too or not old.get("land_done", False) or old.get("places") != _digest(LAND_SOURCES)
+        # The shared terrain also depends on streets and buildings inside these maps.
+        moved |= any(name in stale or not (OUT / f"{name}.relief.png").is_file() for name in json.loads(RELIEF.read_text(encoding="utf8")))
         moved = moved or any(_shape(old_cells.get(map_id)) != _shape(shot.get(map_id)) for map_id in stale)
         cells.update(shot)
         viewless = sorted({*kept_viewless, *viewless})
@@ -215,7 +226,7 @@ def bake(godot: str, whole: bool, land_too: bool) -> None:
         roads = old.get("roads", [])
         _write(cells, viewless, places, roads, False)
         if moved or any(not (OUT / f"{name}.png").is_file() for name in LAND_FILES):
-            roads = _bake_land(godot)
+            roads = _bake_land(godot, cells)
         _write(cells, viewless, places, roads, True)
     finally:
         (GAME / "project.godot").write_bytes(keep)
