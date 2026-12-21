@@ -371,7 +371,7 @@
     "vines": {"keys": ["colors", "cord", "count", "height", "length", "loop", "runner", "stem", "swing"]},
     "wall_lamp": {"keys": []},
     "wall_lantern": {"keys": ["height", "lamp", "torn", "wall"], "tall": true},
-    "wall_scroll": {"keys": ["beard", "bird", "birds", "bloom", "calligraphy", "chart", "hat", "ink", "portrait", "robe", "rope", "steps"]},
+    "wall_scroll": {"keys": ["beard", "bird", "birds", "bloom", "calligraphy", "chart", "hat", "ink", "portrait", "reeds", "robe", "rope", "steps"]},
     "wall_shelf": {"keys": []},
     "wall_sword": {"keys": ["blade", "height", "sheath"]},
     "wardrobe": {"keys": ["cloth", "count", "height", "panel", "trim", "wood"]},
