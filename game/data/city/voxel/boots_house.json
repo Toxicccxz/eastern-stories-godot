@@ -27,13 +27,13 @@
     "city.boots": {"hangings": ["ledger_hook", "animal_hide"], "grime": 0.46, "hang": 0.11, "scatter": ["dust", "chips"], "spread": 0.043, "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
   },
   "ambience": {
-    "dust": [{"rect": [96, -79, 235, 3], "count": 26, "height": [0.45, 2.71], "size": [0.027, 0.023, 0.027], "color": "ffdfa4", "wind": [-0.15, 0.058], "day": true, "alpha": 0.73}]
+    "dust": [{"rect": [96, -79, 235, 3], "count": 14, "height": [0.45, 2.71], "size": [0.027, 0.023, 0.027], "color": "ffdfa4", "wind": [-0.15, 0.058], "day": true, "alpha": 0.73}]
   },
   "props": [
     {"kind": "window", "at": [236, -44], "rotation": -90, "size": [81, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 124], "rays": 5, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffe0b3", "light": "ffdeb3", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.084, 0.012]},
+    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 90], "rays": 4, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffe0b3", "light": "ffdeb3", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.061, 0.012]},
     {"kind": "window", "at": [-164, -173], "size": [69, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-164, -167], "size": [61, 89], "rays": 4, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffeac2", "light": "ffeac2", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.06, 0.012]},
+    {"kind": "light_shaft", "at": [-164, -167], "size": [61, 68], "rays": 3, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffeac2", "light": "ffeac2", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.026, 0.012]},
     {"kind": "animal_hide", "at": [139, -174], "size": [48, 12], "fur": [["b87742", "8a522d"]], "elevation": 0.52, "wall_mounted": true},
     {"kind": "animal_hide", "at": [191, -174], "size": [48, 12], "fur": [["9f7651", "603b30"]], "elevation": 0.73, "wall_mounted": true},
     {"kind": "tool_hooks", "tools": "chisels", "at": [236, 48], "rotation": -90, "size": [57, 12], "wall_mounted": true},

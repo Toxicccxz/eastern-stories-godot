@@ -63,7 +63,7 @@
     {"kind": "notices", "at": [326, -527], "size": [40, 12], "wall_mounted": true, "note": "the wooden tablet with the guild's one rule, by the old shield (fanfang.hall.landmark.tablet)"},
     {"kind": "weapon_pegs", "at": [152, -527], "size": [48, 12], "wall_mounted": true, "note": "short swords hung on pegs"},
     {"kind": "window", "at": [449, -527], "size": [61, 16], "note": "A barred window above the rolled bedding."},
-    {"kind": "light_shaft", "at": [446, -515], "size": [67, 157], "rotation": -31, "soft": true, "rays": 5, "color": "ffce83", "light": "ffe5b7", "day": 1.32, "night": 0.05, "height": 2.78, "range": 4.9, "haze": [0.114, 0.008], "floor_patch": false},
+    {"kind": "light_shaft", "at": [446, -515], "size": [67, 107], "rotation": -31, "soft": true, "rays": 4, "color": "ffce83", "light": "ffe5b7", "day": 1.32, "night": 0.05, "height": 2.78, "range": 4.9, "haze": [0.065, 0.008], "floor_patch": false},
     {"kind": "wall_lamp", "at": [511, -400], "size": [16, 12], "rotation": -90, "wall_mounted": true},
     {"kind": "glow", "at": [492, -400], "color": "ffc078", "day": 0.1, "night": 0.6, "range": 5.0, "height": 1.8},
     {"kind": "stains", "at": [272, -540], "size": [400, 20], "count": 5, "colors": ["5a524a", "6a625a"], "note": "the wall smoked over the lamp"},
@@ -71,7 +71,7 @@
     {"kind": "stains", "at": [272, -200], "size": [140, 60], "count": 3, "colors": ["5e5a52", "66625a"], "note": "the flags worn inside the hut's door"},
     {"kind": "curtain", "at": [-233, 192], "size": [64, 16], "rotation": 90, "note": "native:fanfang/shield_workshop: 门上没有门板，只挂一块油布帘子"},
     {"kind": "window", "at": [-414, 16], "size": [98, 16], "note": "the window the long bench stands under (窗下一张长案子)"},
-    {"kind": "light_shaft", "at": [-419, 23], "size": [99, 111], "rotation": -12, "soft": true, "rays": 6, "color": "f3e7c5", "light": "e0edff", "day": 2.08, "night": 0.12, "height": 2.8, "range": 5.94, "haze": [0.142, 0.012], "floor_patch": false, "note": "The shield painter's one good light comes across the long bench."},
+    {"kind": "light_shaft", "at": [-419, 23], "size": [99, 99], "rotation": -12, "soft": true, "rays": 5, "color": "f3e7c5", "light": "e0edff", "day": 2.08, "night": 0.12, "height": 2.8, "range": 5.94, "haze": [0.089, 0.012], "floor_patch": false, "note": "The shield painter's one good light comes across the long bench."},
     {"kind": "tool_hooks", "at": [-508, 17], "size": [47, 12], "wall_mounted": true, "tools": "chisels"},
     {"kind": "wall_lamp", "at": [-720, 260], "size": [16, 12], "rotation": 90, "wall_mounted": true},
     {"kind": "glow", "at": [-700, 260], "color": "ffc078", "day": 0.1, "night": 0.6, "range": 5.0, "height": 1.8},
@@ -86,7 +86,7 @@
     "birds": [{"at": [272, 200], "radius": 540, "count": 2, "height": 9.2, "color": "f0f0ec", "note": "gulls over the yard"}],
     "dust": [
       {"rect": [-37, -42, 643, 423], "count": 34, "color": "e8bd72", "height": [0.11, 0.91], "size": [0.038, 0.026, 0.039], "wind": [0.58, -0.17], "day": true, "note": "Low sand in the sea breeze."},
-      {"rect": [-511, 30, -391, 187], "height": [0.38, 2.68], "count": 16, "color": "ffdb9c", "size": [0.04, 0.02, 0.021], "wind": [-0.054, 0.118], "day": true}
+      {"rect": [-511, 30, -391, 187], "height": [0.38, 2.68], "count": 13, "color": "ffdb9c", "size": [0.04, 0.02, 0.021], "wind": [-0.054, 0.118], "day": true}
     ],
     "fall": [{"rect": [-334, 290, -305, 319], "count": 4, "height": 2.02, "glow": true, "up": true, "colors": ["ffd456", "ef5126"], "wind": [0.11, 0.17]}]
   },

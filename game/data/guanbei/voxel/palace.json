@@ -20,19 +20,19 @@
     "ambient": ["9aaac3", "7f95be"], "ambient_energy": [0.38, 0.36], "sun": ["ffd08b", "83b4ee"], "sun_energy": [0.46, 0.2],
     "window_glow": 0.66, "carried": {"color": "ffd488", "range": 3.52, "day": 0.06, "night": 0.47}
   },
-  "ambience": {"dust": [{"rect": [-551, -201, -156, 144], "count": 46, "height": [0.12, 3.2], "size": [0.04, 0.042, 0.042], "day": true, "color": "ffdb93", "wind": [0.31, 0.1]}]},
+  "ambience": {"dust": [{"rect": [-505, -210, -281, -42], "count": 21, "height": [0.12, 3.2], "size": [0.04, 0.042, 0.042], "day": true, "color": "ffdb93", "wind": [0.31, 0.1]}]},
   "life": {
     "guanbei.palace_hall": {"walls": "earth"},
-    "guanbei.side_hall": {"walls": "boards"}
+    "guanbei.side_hall": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}], "walls": "boards"}
   },
   "props": [
     {"kind": "rug", "at": [-280, -113], "size": [163, 237], "elevation": 0.064, "cloth": "1c4351", "border": "dda75d", "medallion": "9c3223", "motif": "ffe19a", "note": "Stone-blue saddle felt, its gold worn off the edges by the dais."},
     {"kind": "window", "at": [-470, -238], "size": [114, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-470, -234], "size": [94, 247], "soft": true, "rays": 7, "height": 3.42, "rotation": 29, "color": "ffd282", "light": "ffd790", "range": 7.25, "day": 1.55, "night": 0.16, "haze": [0.083, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-470, -234], "size": [94, 149], "soft": true, "rays": 5, "height": 3.42, "rotation": 29, "color": "ffd282", "light": "ffd790", "range": 7.25, "day": 1.55, "night": 0.16, "haze": [0.063, 0.011], "floor_patch": false},
     {"kind": "window", "at": [-63, -238], "size": [104, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-63, -234], "size": [92, 205], "soft": true, "rays": 6, "height": 3.43, "rotation": -30, "color": "ffdb9d", "light": "ffe4af", "range": 7.5, "day": 1.16, "night": 0.12, "haze": [0.058, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-63, -234], "size": [92, 96], "soft": true, "rays": 3, "height": 3.43, "rotation": 19, "color": "ffdb9d", "light": "ffe4af", "range": 7.5, "day": 1.16, "night": 0.12, "haze": [0.029, 0.01], "floor_patch": false},
     {"kind": "window", "at": [-654, 106], "size": [92, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-650, 106], "size": [89, 182], "soft": true, "rays": 7, "height": 3.3, "rotation": 79, "color": "b9d4fd", "light": "c7defc", "range": 6.87, "day": 0.93, "night": 0.51, "haze": [0.066, 0.026], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-650, 106], "size": [89, 77], "soft": true, "rays": 3, "height": 3.3, "rotation": 79, "color": "b9d4fd", "light": "c7defc", "range": 6.87, "day": 0.93, "night": 0.51, "haze": [0.016, 0.018], "floor_patch": false},
     {"kind": "wall_sword", "at": [-283, -238], "size": [92, 16], "height": 2.85, "wall_mounted": true, "sheath": "733124"},
     {"kind": "hanging_lantern", "at": [-410, -174], "paper": "cf5924", "height": 3.53, "ribbed": 1.04, "flicker": 0.058, "glow": "ffb34a"},
     {"kind": "hanging_lantern", "at": [-153, -174], "paper": "c95729", "height": 3.53, "ribbed": 1.04, "flicker": 0.041, "glow": "ffba53"},
@@ -42,7 +42,7 @@
     {"kind": "rug", "at": [400, -45], "size": [177, 157], "cloth": "67271c", "border": "c79b5e", "medallion": "2e4d54", "motif": "d9b67e"},
     {"kind": "wall_scroll", "at": [533, -174], "size": [156, 16], "wall_mounted": true, "terrain": "e6ba79", "marker": "east", "note": "native:guanbei/side_hall: the field map pinned in the north-east corner by the candle. A red ring at the eastern dig."},
     {"kind": "window", "at": [330, -176], "size": [125, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [332, -172], "size": [118, 214], "soft": true, "rays": 7, "height": 3.25, "rotation": 21, "color": "ffe1a4", "light": "ffda8f", "range": 6.4, "day": 1.24, "night": 0.2, "haze": [0.071, 0.021], "floor_patch": false},
+    {"kind": "light_shaft", "at": [332, -172], "size": [118, 116], "soft": true, "rays": 5, "height": 3.25, "rotation": 21, "color": "ffe1a4", "light": "ffda8f", "range": 6.4, "day": 1.24, "night": 0.2, "haze": [0.053, 0.021], "floor_patch": false},
     {"kind": "glow", "at": [540, -110], "color": "ffd790", "day": 0.41, "night": 1.1, "range": 4.5, "height": 2.14},
     {"kind": "hanging_lantern", "at": [245, 63], "paper": "b95527", "height": 3.32, "ribbed": 0.82, "glow": "ffaf4f"},
     {"kind": "paper_slip", "at": [489, 40], "size": [14, 18], "rotation": 25, "note": "a sheet of the 王府's accounts"}

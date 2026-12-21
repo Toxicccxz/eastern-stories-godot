@@ -10,7 +10,7 @@
   "life": {"green.house3": {"ambience": [{"kind":"dust", "color":"8a8478", "count":5, "height":[0.2, 1], "wind":[0.05, 0.03]}], "note": "house3.c: 死气沉沉 — none of a home's smoke or moths; only dust turning in the grey light"}},
   "props": [
     {"kind": "window", "at": [106, -172], "size": [61, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [107, -169], "size": [68, 161], "height": 2.85, "soft": true, "rotation": 9, "rays": 5, "color": "b4e2f8", "light": "b4e2f8", "day": 1.76, "night": 0.85, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
+    {"kind": "light_shaft", "at": [107, -169], "size": [68, 122], "height": 2.85, "soft": true, "rotation": 9, "rays": 5, "color": "b4e2f8", "light": "b4e2f8", "day": 1.76, "night": 0.85, "range": 4.8, "haze": [0.076, 0.038], "floor_patch": false},
     {"kind": "glow", "at": [208, -124], "color": "a7cee2", "day": 0.86, "night": 0.66, "range": 3.97, "height": 2.08},
     {"kind": "cobweb", "at": [194, -152], "size": [98, 16], "rotation": -17, "height": 2.88, "fan": true, "color": "e6edf1"},
     {"kind": "cobweb", "at": [204, -139], "size": [78, 16], "rotation": -29, "height": 1.74, "color": "a9bbc2"},

@@ -14,7 +14,7 @@
     "areas": [{"rect": [-224, 32, 224, 368], "sky": ["acceda", "0e2a34"], "ambient": ["b0cddc", "577bb7"], "ambient_energy": [0.67, 0.52], "sun": ["ffe6ae", "a3cff5"], "sun_energy": [1.35, 0.51]}],
     "bloom": {"intensity": 0.67, "strength": 1.04, "threshold": 0.83, "bloom": 0.036}
   },
-  "ambience": {"dust": [{"rect": [47, -293, 201, -60], "count": 19, "color": "f7ce87", "wind": [0.03, -0.1]}]},
+  "ambience": {"dust": [{"rect": [47, -293, 201, -60], "count": 14, "color": "f7ce87", "wind": [0.03, -0.1], "size": [0.028, 0.036, 0.024]}]},
   "note": "市舶司公事房、市舶司后院 (native:fanfang/office, yard; 番坊 A): a square, stiff office — grey plaster walls gone yellow with lamp smoke, a floor of 青砖 worn hollow at the door, 冯禄's great desk with ledgers, an ink stone and the 兵部文书 under a weight, the notices on the west wall with 京师's wanted notice newest among them, the seized goods heaped and sealed with paper strips in the corner (a roll of felt, two copper kettles, a sack of pepper), the clerk's little table and his copies, a bench for the runners by the door; the back yard of grey brick, seized crates stacked with 胡 letters on them, a cart with a chain on its shafts; a crate pried open in the corner by someone who came over the wall for his own goods. Old and used: lamp soot, ink spilt, paper everywhere, a crate pried open.",
   "palette": {"wood": ["4e3a2c", "5a4434", "3e2e24"], "wall": "b8b0a0"},
   "wall_height": 2.9,
@@ -54,7 +54,7 @@
     {"kind": "iron_chain", "at": [104, 150], "size": [40, 16], "note": "the chain on the cart's shafts"},
     {"kind": "straw_patch", "at": [160, 320], "size": [60, 30], "note": "packing straw from the crates"},
     {"kind": "glow", "at": [0, 200], "color": "ffc078", "day": 0.15, "night": 0.6280000000000001, "range": 5, "height": 2, "note": "a lantern left by the runners at night"},
-    {"kind": "light_shaft", "at": [158, -52], "size": [65, 139], "height": 2.54, "rotation": 180, "soft": true, "rays": 5, "day": 1.43, "night": 0.23, "range": 5.4, "color": "ffe1a3", "light": "ffdb94", "haze": [0.09, 0.018], "floor_patch": false}
+    {"kind": "light_shaft", "at": [158, -52], "size": [65, 108], "height": 2.54, "rotation": 180, "soft": true, "rays": 4, "day": 1.43, "night": 0.23, "range": 5.4, "color": "ffe1a3", "light": "ffdb94", "haze": [0.065, 0.018], "floor_patch": false}
   ],
   "actors": {
     "default": {"coat": "4a5a6a"}

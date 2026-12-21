@@ -91,14 +91,14 @@
   },
   "ambience": {
     "dust": [
-      {"rect": [-136, 52, 67, 266], "count": 38, "height": [0.36, 3.66], "size": [0.018, 0.025, 0.028], "color": "ffe4ad", "wind": [-0.06, -0.12], "alpha": 0.77, "day": true},
-      {"rect": [40, -301, 284, -118], "count": 25, "height": [0.5, 4.04], "size": [0.021, 0.026, 0.031], "color": "ffd68a", "wind": [-0.14, 0.059], "alpha": 0.66, "day": true},
-      {"rect": [-410, -172, -214, -16], "count": 15, "height": [0.61, 3.91], "size": [0.018, 0.023, 0.03], "color": "cbe2ee", "wind": [0.1, 0.07], "alpha": 0.46, "day": true}
+      {"rect": [-74, 119, 101, 266], "count": 21, "height": [0.36, 3.66], "size": [0.018, 0.025, 0.028], "color": "ffe4ad", "wind": [-0.06, -0.12], "alpha": 0.77, "day": true},
+      {"rect": [40, -301, 284, -118], "count": 14, "height": [0.5, 4.04], "size": [0.021, 0.026, 0.031], "color": "ffd68a", "wind": [-0.14, 0.059], "alpha": 0.66, "day": true},
+      {"rect": [-410, -172, -214, -16], "count": 9, "height": [0.61, 3.91], "size": [0.018, 0.023, 0.03], "color": "cbe2ee", "wind": [0.1, 0.07], "alpha": 0.46, "day": true}
     ]
   },
   "props": [
     {"kind": "runner", "at": [-8, -171], "size": [112, 74], "cloth": "781c1a", "border": "c58e48", "motif": "a13b20", "weave": "waves", "elevation": 0.081, "note": "a short tab of silk at the foot of the seven steps"},
-    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 239], "height": 4.9, "rotation": 194, "soft": true, "rays": 9, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.051, 0.007], "note": "the high doors open on the bright court"},
+    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 149], "height": 4.9, "rotation": 194, "soft": true, "rays": 6, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.033, 0.007], "note": "the high doors open on the bright court"},
     {"kind": "window", "at": [-446, -145], "rotation": 90, "size": [125, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "glow", "at": [-426, -141], "color": "b9cbe9", "height": 3.06, "range": 6.84, "day": 0.58, "night": 0.46},
     {"kind": "window", "at": [-446, 91], "rotation": 90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
@@ -106,7 +106,7 @@
     {"kind": "window", "at": [446, 91], "rotation": -90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "glow", "at": [425, 93], "color": "adc7e0", "height": 3.22, "range": 6.27, "day": 0.52, "night": 0.24},
     {"kind": "window", "at": [272, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [271, -315], "size": [93, 203], "height": 4.19, "rotation": -48, "soft": true, "rays": 6, "floor_patch": false, "light": "ffe3aa", "color": "ffda96", "range": 9.6, "day": 1.39, "night": 0.19, "haze": [0.063, 0.009]},
+    {"kind": "light_shaft", "at": [271, -315], "size": [93, 128], "height": 4.19, "rotation": -48, "soft": true, "rays": 4, "floor_patch": false, "light": "ffe3aa", "color": "ffda96", "range": 9.6, "day": 1.39, "night": 0.19, "haze": [0.029, 0.009]},
     {"kind": "window", "at": [-288, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "banner_cloth", "at": [-143, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},
     {"kind": "banner_cloth", "at": [127, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},

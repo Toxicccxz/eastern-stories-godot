@@ -53,7 +53,7 @@
     {
       "kind": "light_shaft",
       "at": [-104, -422],
-      "size": [109, 210],
+      "size": [109, 110],
       "height": 3.1,
       "rotation": 22,
       "color": "ffd496",
@@ -63,7 +63,7 @@
       "range": 5.9,
       "day": 1.66,
       "night": 0.1,
-      "haze": [0.107, 0.014],
+      "haze": [0.065, 0.014],
       "floor_patch": false
     },
     {"kind": "wall_sword", "at": [-206, -212], "size": [74, 16], "wall_mounted": true, "sheath": "371d19", "height": 2.23, "rotation": 90},
@@ -123,7 +123,7 @@
   "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0.102, "openings": [[178, 246, 144, 1.22], [-204, 36, 119, 1.25], [28, -11, 86, 1.21], [-68, -329, 98, 0.75]]},
   "ambience": {
     "dust": [
-      {"rect": [-169, -458, 78, -261], "count": 33, "color": "ffc67a", "height": [0.29, 2.99], "wind": [0.09, 0.012], "day": true},
+      {"rect": [-164, -427, -58, -307], "count": 13, "color": "ffc67a", "height": [0.29, 2.99], "wind": [0.09, 0.012], "day": true, "size": [0.028, 0.036, 0.024]},
       {"rect": [-194, -44, 317, 390], "count": 62, "color": "f7c288", "height": [0.06, 1.5], "wind": [0.44, 0.21], "day": true}
     ],
     "fall": [{"rect": [183, 188, 339, 394], "count": 8, "height": 4.6, "colors": ["994331", "d9891b", "ce9f42"], "wind": [-0.45, -0.28]}]

@@ -17,14 +17,14 @@
   },
   "life": {"temple.restroom2": {"hang": 0.06, "hangings": ["wall_shelf"], "ambience": [{"kind": "moths", "max": 1}]}},
   "ambience": {
-    "dust": [{"rect": [-52, -167, 102, 47], "color": "ffe0a7", "count": 11, "day": true, "height": [0.24, 2.85], "wind": [-0.14, 0.06]}],
+    "dust": [{"rect": [-52, -167, 102, 47], "color": "ffe0a7", "count": 9, "day": true, "height": [0.24, 2.85], "wind": [-0.14, 0.06], "size": [0.028, 0.036, 0.024]}],
     "fall": [{"rect": [-211, 59, -65, 121], "count": 6, "height": 2.46, "colors": ["ffd1bc", "f09881", "fff3e0", "cf5b5b"], "wind": [0.38, -0.14]}]
   },
   "props": [
     {"kind": "window", "at": [-237, 95], "size": [88, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "bce1df", "bands": ["668372", "9bbf72", "cf796a", "487754"]}},
-    {"kind": "light_shaft", "at": [-232, 95], "size": [84, 135], "rotation": 106, "soft": true, "rays": 5, "height": 2.79, "color": "fff1bc", "light": "ffebae", "range": 4.7, "day": 1.26, "night": 0.14, "haze": [0.087, 0.015], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-232, 95], "size": [84, 92], "rotation": 106, "soft": true, "rays": 4, "height": 2.79, "color": "fff1bc", "light": "ffebae", "range": 4.7, "day": 1.26, "night": 0.14, "haze": [0.048, 0.015], "floor_patch": false},
     {"kind": "window", "at": [74, -173], "size": [94, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [74, -168], "size": [85, 149], "rotation": -19, "soft": true, "height": 2.86, "rays": 6, "color": "ffde9b", "light": "ffde9b", "range": 4.9, "day": 1.42, "night": 0.23, "haze": [0.097, 0.02], "floor_patch": false},
+    {"kind": "light_shaft", "at": [74, -168], "size": [85, 109], "rotation": -19, "soft": true, "height": 2.86, "rays": 4, "color": "ffde9b", "light": "ffde9b", "range": 4.9, "day": 1.42, "night": 0.23, "haze": [0.049, 0.02], "floor_patch": false},
     {"kind": "window", "at": [237, -1], "size": [55, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "hanging_lantern", "at": [99, 124], "paper": "e87943", "glow": "ffa967", "height": 3.21, "ribbed": 0.87, "flicker": 0.083},
     {"kind": "wall_scroll", "at": [-40, -173], "size": [51, 16], "birds": true, "bird": "353438", "bloom": "c3412e", "wall_mounted": true},

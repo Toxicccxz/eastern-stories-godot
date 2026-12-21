@@ -17,14 +17,14 @@
   },
   "life": {"temple.restroom1": {"hang": 0.06, "hangings": ["clothes_peg", "wall_shelf"], "ambience": [{"kind": "moths", "max": 1}]}},
   "ambience": {
-    "dust": [{"rect": [-80, -162, 33, 42], "color": "ffde9d", "count": 17, "day": true, "height": [0.23, 2.75], "wind": [0.06, 0.13]}],
+    "dust": [{"rect": [-80, -162, 33, 42], "color": "ffde9d", "count": 11, "day": true, "height": [0.23, 2.75], "wind": [0.06, 0.13], "size": [0.028, 0.036, 0.024]}],
     "fall": [{"rect": [-214, 77, -140, 122], "count": 3, "height": 2.06, "colors": ["fff1d7", "f8c4ad"], "wind": [0.28, -0.05]}]
   },
   "props": [
     {"kind": "window", "at": [-237, 106], "size": [73, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "b2ced0", "bands": ["809480", "4c704f", "819755", "446448"]}},
-    {"kind": "light_shaft", "at": [-232, 106], "size": [62, 107], "rotation": 103, "soft": true, "rays": 4, "height": 2.73, "color": "d1ecd5", "light": "d1ecd5", "range": 4.1, "day": 0.64, "night": 0.17, "haze": [0.059, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-232, 106], "size": [62, 73], "rotation": 103, "soft": true, "rays": 3, "height": 2.73, "color": "d1ecd5", "light": "d1ecd5", "range": 4.1, "day": 0.64, "night": 0.17, "haze": [0.026, 0.014], "floor_patch": false},
     {"kind": "window", "at": [-53, -173], "size": [79, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-53, -168], "size": [74, 139], "rotation": 14, "soft": true, "rays": 6, "height": 2.89, "color": "ffe1a5", "light": "ffe1a5", "range": 5.2, "day": 1.54, "night": 0.2, "haze": [0.112, 0.019], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-53, -168], "size": [74, 97], "rotation": 14, "soft": true, "rays": 4, "height": 2.89, "color": "ffe1a5", "light": "ffe1a5", "range": 5.2, "day": 1.54, "night": 0.2, "haze": [0.067, 0.019], "floor_patch": false},
     {"kind": "wall_scroll", "at": [62, -173], "size": [48, 16], "wall_mounted": true, "calligraphy": true, "ink": "394444"},
     {"kind": "wall_shelf", "at": [237, -12], "size": [74, 16], "rotation": -90, "wall_mounted": true},
     {"kind": "straw_cape", "at": [-237, -78], "size": [48, 16], "rotation": 90, "wall_mounted": true},

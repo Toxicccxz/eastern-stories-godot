@@ -35,7 +35,7 @@
       {"rects": [[-328, 8, -196, 373], [225, 42, 365, 424], [-232, 251, -117, 435]], "grass_density": 1.19, "flower_threshold": 0.12, "flower_colors": ["f9b09b", "ff8a89", "f7d3b0", "fce1d2"]}
     ]
   },
-  "life": {"choyin.cottage_room": {"walls": "plaster"}},
+  "life": {"choyin.cottage_room": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}], "walls": "plaster"}},
   "props": [
     {"kind": "wall_scroll", "at": [-150, -478], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "note": "楷书 on every wall, one stroke after another, each one held", "ink": "433127", "rope": true},
     {"kind": "wall_scroll", "at": [-40, -478], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "ink": "352e26", "rope": true},
@@ -51,9 +51,9 @@
     {"kind": "clutter", "at": [200, -40], "size": [48, 32], "items": ["bucket", "broom"], "rotation": 0},
     {"kind": "clutter", "at": [-140, 0], "size": [48, 32], "items": ["basket", "gourd"], "rotation": 0, "note": "a basket of fallen petals swept up by the door"},
     {"kind": "straw_patch", "at": [40, 200], "size": [64, 48]},
-    {"kind": "light_shaft", "at": [-251, -200], "size": [77, 163], "height": 2.67, "rotation": 90, "soft": true, "rays": 6, "day": 1.8, "night": 0.17, "range": 5.23, "color": "ffde99", "light": "ffde99", "haze": [0.107, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-251, -200], "size": [77, 115], "height": 2.67, "rotation": 90, "soft": true, "rays": 4, "day": 1.8, "night": 0.17, "range": 5.23, "color": "ffde99", "light": "ffde99", "haze": [0.068, 0.014], "floor_patch": false},
     {"kind": "window", "at": [74, -479], "size": [94, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [76, -475], "size": [92, 128], "height": 2.76, "rotation": -17, "soft": true, "rays": 6, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffe1b1", "light": "ffe1b1", "haze": [0.107, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [76, -475], "size": [92, 79], "height": 2.76, "rotation": -17, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffe1b1", "light": "ffe1b1", "haze": [0.033, 0.014], "floor_patch": false},
     {"kind": "trail", "points": [[-323, 194], [-245, 200], [-174, 185], [-109, 173], [-62, 136], [-36, 76], [-17, 13], [-16, -58]], "stepping_stones": ["786e66", "908473", "8c8676", "96907a", "989b84"]},
     {"kind": "leaf_drift", "at": [-235, 17], "size": [112, 67], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": -30, "elevation": 0.046},
     {"kind": "leaf_drift", "at": [205, 46], "size": [89, 64], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": 24, "elevation": 0.046},
@@ -68,8 +68,8 @@
     ],
     "dust": [
       {"rect": [-20, -440, 60, -360], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the desk lamp"},
-      {"rect": [-251, -242, -85, -158], "height": [0.18, 2.88], "count": 22, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffde99", "beam": true, "soft": true, "beam_from": [-251, -200]},
-      {"rect": [15, -475, 99, -351], "height": [0.18, 2.88], "count": 22, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffe1b1", "beam": true, "soft": true, "beam_from": [76, -475]}
+      {"rect": [-251, -242, -85, -158], "height": [0.18, 2.88], "count": 12, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffde99"},
+      {"rect": [15, -475, 99, -351], "height": [0.18, 2.88], "count": 7, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffe1b1"}
     ],
     "orioles": [{"at": [169, 168], "cover": [307, 39], "size": 0.76}],
     "fireflies": [{"rect": [119, 44, 332, 198], "count": 5, "height": 1.22, "color": "fde39a"}, {"rect": [-360, 243, -151, 398], "count": 7, "height": 1.04, "color": "cbea72"}]
