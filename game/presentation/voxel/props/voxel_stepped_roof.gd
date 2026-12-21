@@ -18,6 +18,7 @@ var glaze: String
 var material: String
 var thatch: String
 var glazed_pans: bool
+var glazed_eaves: String
 var timber: String
 var rim: String
 var cap: String
@@ -44,6 +45,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	material = data.get("roof_tiles","")
 	thatch = data.get("thatch","")
 	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan","kingfisher_pan"]
+	glazed_eaves = data.get("glazed_eaves","") if material=="court_pan" else ""
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -84,6 +86,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var iron := material=="iron_sheet"
 	var felt := material=="felt"
 	var court := material=="court_pan"
+	var spouts := glazed_eaves=="dragon" and data.has("corner_beasts")
 	var dragon_toe := Vector3.ZERO
 	var split := plates and data.has("slates")
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
@@ -142,6 +145,13 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			var border := glazed_pans and data.has("tile_border") and mini(side,course)<=1
 			if border:
 				color = shapes.color(data["tile_border"]).lightened(0.023*(mark%5)).to_html(false)+glaze
+			# A narrow celadon return on a lotus eave. Each bud steps
+			# back up the fall of the roof, including the two short ends.
+			var bud := absi((row if flank else side)%5-3) if glazed_eaves=="lotus" else -1
+			if bud>=0 and (course==0 or (course==1 and bud<=1)):
+				color = timber+glaze
+			elif glazed_eaves=="dragon" and course==0:
+				color = rim
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
 			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
@@ -182,7 +192,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				shapes.box(root,p+Vector3.UP*0.058,Vector3(dx,0.12,dz),rim)
 				shapes.box(root,p+Vector3.UP*0.162,Vector3(dx*0.67,0.097,dz),cap)
 				# The first step already carries a corner beast or a raised tip.
-				if court and not pent and x>0 and z<0 and row<rows-1:
+				if court and not pent and x>0 and z<0 and row<rows-1 and not (spouts and row==0):
 					# The file starts at the toe and climbs the stepped bevel,
 					# leaving the very top step for the ridge-end casting.
 					shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
@@ -194,7 +204,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					# Strap down the caps where the ridge turns into the wind.
 					shapes.box(root,p+Vector3.UP*0.185,Vector3(dx*0.78,0.11,dz*0.81),data.get("iron","3c5353"))
 					shapes.box(root,p+Vector3.UP*0.255,Vector3(0.11,0.062,0.11),data.get("bell","be9150"))
-				if course==0 and data.has("corner_beasts") and not pent:
+				if spouts and shoulder and course==0:
+					_dragon_spout(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
+				elif course==0 and data.has("corner_beasts") and not pent:
 					if material=="dragon_pan" and shoulder:
 						dragon_toe = Vector3(absf(x),p.y+0.21,absf(z))
 					else:
@@ -224,6 +236,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					var mouth := seam+fall*(dx if flank else dz)*0.54
 					shapes.box(root,mouth,width*0.54+fall.abs()*0.092+Vector3.UP*0.19,cap)
 					shapes.box(root,mouth+fall*0.053,width*0.23+fall.abs()*0.045+Vector3.UP*0.085,rim)
+					if bud==0:
+						_lotus_drip(mouth,fall,width)
 			elif glazed_pans:
 				# A short convex cap over each pan seam, projecting just
 				# beyond the lap. Keep chips in the runs of reflected sky.
@@ -714,6 +728,63 @@ func _brackets(span: Vector2, h: float, height: float) -> void:
 				shapes.box(root,p-Vector3.UP*0.45+along*0.29*side+out*0.24,a*0.26+b*0.27+Vector3.UP*0.28,gold)
 
 
+## A pendant lotus cast into the drip tile. The outside petals climb
+## back towards the eave, leaving a single point to shed the water.
+func _lotus_drip(mouth: Vector3, fall: Vector3, across: Vector3) -> void:
+	var at := mouth+fall*0.101-Vector3.UP*0.136
+	var depth := fall.abs()
+	shapes.box(root,at,across*1.32+depth*0.14+Vector3.UP*0.18,timber)
+	shapes.box(root,at-Vector3.UP*0.12,across*0.68+depth*0.17+Vector3.UP*0.20,timber+glaze)
+	shapes.box(root,at+fall*0.082-Vector3.UP*0.19,across*0.35+depth*0.10+Vector3.UP*0.26,cap)
+	for side: float in [-1.0,1.0]:
+		var petal := at+across*0.51*side+fall*0.074
+		shapes.box(root,petal,across*0.43+depth*0.088+Vector3.UP*0.14,cap)
+		shapes.box(root,petal-across*0.21*side-Vector3.UP*0.10,across*0.24+depth*0.095+Vector3.UP*0.11,cap)
+
+
+## The first hip cap carries the open jaws. Start the file of smaller
+## beasts one course higher so no animal stands inside the casting.
+func _dragon_spout(p: Vector3, out: Vector3, metal: String) -> void:
+	var side := Vector3(out.x,0,-out.z)
+	var neck := p+Vector3.UP*0.36
+	var jaw := neck+out*0.325
+	shapes.box(root,neck,Vector3(0.47,0.35,0.47),rim)
+	shapes.box(root,neck+out*0.12+Vector3.UP*0.15,Vector3(0.49,0.22,0.49),metal)
+	shapes.box(root,jaw,Vector3(0.39,0.25,0.39),timber)
+	shapes.box(root,jaw+Vector3.UP*0.145,Vector3(0.46,0.145,0.46),cap)
+	shapes.box(root,jaw-Vector3.UP*0.113,Vector3(0.43,0.085,0.43),metal)
+	for sign_x: float in [-1.0,1.0]:
+		var eye := neck+out*0.14+sign_x*side*0.233+Vector3.UP*0.23
+		shapes.box(root,eye,Vector3(0.123,0.136,0.123),timber)
+		shapes.box(root,eye+Vector3.UP*0.089,Vector3(0.18,0.083,0.18),cap)
+		var horn := eye-out*0.16+Vector3.UP*0.114
+		shapes.box(root,horn,Vector3(0.188,0.245,0.188),metal)
+		shapes.box(root,horn-out*0.076+Vector3.UP*0.15,Vector3(0.135,0.148,0.135),cap)
+
+
+## 鸱吻. The jaws close round the last coping tile. A stepped fan
+## sweeps up behind each eye and curls back over the gilded brow.
+func _chiwen(p: Vector3, out: Vector3, dark: String, gold: String) -> void:
+	var jaw := p+out*0.109
+	shapes.box(root,jaw,Vector3(0.67,0.81,0.68),rim)
+	shapes.box(root,p-out*0.28+Vector3.UP*0.07,Vector3(0.84,0.20,0.72),gold)
+	shapes.box(root,p-out*0.28-Vector3.UP*0.36,Vector3(0.74,0.14,0.65),cap)
+	for side: float in [-1.0,1.0]:
+		var face := Vector3.BACK*side
+		var cheek := jaw+face*0.343
+		shapes.box(root,cheek+Vector3.UP*0.08,Vector3(0.59,0.52,0.112),cap)
+		shapes.box(root,cheek-out*0.55-Vector3.UP*0.05,Vector3(0.14,0.23,0.10),gold)
+		shapes.box(root,cheek+face*0.07+Vector3.UP*0.17,Vector3(0.175,0.18,0.111),dark)
+		shapes.box(root,cheek+face*0.054+Vector3.UP*0.316,Vector3(0.49,0.109,0.16),gold)
+	for i: int in 7:
+		var x := 0.53-0.053*(i-2)*(i-2)
+		var plume := p+out*x+Vector3.UP*(0.24+0.20*i)
+		var breadth := 0.61-0.055*i
+		shapes.box(root,plume,Vector3(0.64,0.212,breadth),rim)
+		shapes.box(root,plume-out*0.075,Vector3(0.37,0.183,breadth+0.09),cap)
+		shapes.box(root,plume+out*0.324+Vector3.UP*0.074,Vector3(0.142,0.23,breadth*0.7),gold)
+
+
 ## Give the two ridge tails a fish's jaw, flared cheeks and scales.
 ## The casting wraps around the standard ridge ends, facing inwards.
 func _ridge_castings() -> void:
@@ -723,6 +794,9 @@ func _ridge_castings() -> void:
 	var base := Vector3(0,ridge_top,ridge_z)
 	for end: float in [-1.0,1.0]:
 		var p := base+Vector3.RIGHT*end*ridge_length*0.5
+		if glazed_eaves=="dragon" and ridge_length>3.2:
+			_chiwen(p,Vector3.RIGHT*end,dark,gold)
+			continue
 		shapes.box(root,p+Vector3(-end*0.12,0.09,0),Vector3(0.66,0.18,0.46),dark)
 		shapes.box(root,p+Vector3(-end*0.34,0.23,0),Vector3(0.26,0.16,0.38),gold)
 		shapes.box(root,p+Vector3(end*0.16,0.36,0),Vector3(0.16,0.38,0.34),cap)

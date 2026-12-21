@@ -266,8 +266,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"armor_stand": _armor_stand(data)
 		"tea_shelf": _tea_shelf(w,d,data)
 		"steelyard": _steelyard(data)
-		"cauldron": _cauldron(w,data)
-		"training_post": _training_post(data)
+		"cauldron": _cauldron(w,d,data)
+		"training_post": _training_post(data, d)
 		"shield_rack": _shield_rack(w,d,data)
 		"stone_weights": _stone_weights(data, w, d)
 		"stone_goods": _stone_goods(w,d,data)
@@ -367,6 +367,26 @@ func _open_rack(w: float, d: float, wood: String, stock: String) -> void:
 		s.box(root, Vector3(x, 0.83, 0), Vector3(0.19, 1.36, 0.42), wood)
 		s.box(root, Vector3(x, 1.48, 0), Vector3(0.23, 0.09, 0.45), "c59750")
 		s.box(root, Vector3(x, 1.18, 0), Vector3(0.1, 0.1, 0.46), "b78a4e")
+	if stock == "paired":
+		# On each pair of hooks, a sabre above a straight sword.
+		for i: int in bays:
+			var centre := (i+0.5-bays*0.5)*span
+			for upper: bool in [false,true]:
+				var y := 1.34 if upper else 0.65
+				for side: int in [-1,1]:
+					s.box(root, Vector3(centre+side*span*0.26,y-0.08,0.15), Vector3(0.077,0.105,0.53), "ae7b3c")
+				var hilt := Vector3(centre-span*0.26,y,0.31)
+				s.box(root, hilt-Vector3.RIGHT*span*0.1, Vector3(span*0.22,0.098,0.1), "843827" if upper else "2d4548")
+				s.box(root, hilt, Vector3(0.075,0.28,0.18), "deab54")
+				s.box(root, hilt-Vector3.RIGHT*span*0.208, Vector3(0.08,0.127,0.12), "c78a41")
+				for part: int in 10:
+					var t := float(part)/10.0
+					var rise := maxf(0,t-0.5) if upper else 0.0
+					var edge := hilt+Vector3((t+0.05)*span*0.73,rise*rise*0.91,0)
+					var thick := 0.149 if upper else 0.094
+					s.box(root,edge,Vector3(span*0.073,thick,0.068),"97a8ae:gloss" if upper else "275158")
+					s.box(root,edge-Vector3.UP*thick*0.46,Vector3(span*0.073,0.028,0.075),"e3eddf" if upper else "c18b47")
+		return
 	for i: int in bays * slots:
 		var x := (i + 0.5) * span / slots - span * bays * 0.5
 		s.box(root, Vector3(x, 0.31, 0), Vector3(0.19, 0.02, 0.2), "241923")
@@ -889,7 +909,13 @@ func _steelyard(data: Dictionary) -> void:
 
 ## 大锅灶: a brick stove with a great iron pot of rice gruel, its fire showing under it, steam
 ## rising, a ladle and a stack of bowls by it (斋院's kitchen).
-func _cauldron(w: float, data: Dictionary) -> void:
+func _cauldron(w: float, d: float, data: Dictionary) -> void:
+	if data.get("suspended", false):
+		# A broad stone pit in a low room. Keep the bail below the beams.
+		var fire := preload("res://presentation/voxel/props/voxel_cookfire.gd").new()
+		root.add_child(fire)
+		fire.build(s, ambience, minf(minf(w, d), 1.53), 4.2)
+		return
 	s.box(root,Vector3(0,0.45,0),Vector3(w*0.9,0.9,w*0.8),String(data.get("brick","8a6a54")))
 	s.box(root,Vector3(0,0.92,0),Vector3(w*0.95,0.06,w*0.85),"6e5646")
 	s.box(root,Vector3(0,0.28,w*0.4+0.01),Vector3(0.4,0.3,0.02),"ff8a3a:glow")
@@ -972,7 +998,43 @@ func _padded_post(wood: String, wrap: String) -> void:
 	s.box(root,Vector3(0,0.505,0.409),Vector3(0.113,0.24,0.114),"8f582f")
 
 
-func _training_post(data: Dictionary) -> void:
+## Mounted sabre practice. The left shoulder of the target faces the viewer's
+## right. Fresh cuts climb the shoulder, exposing heartwood under the bark.
+func _sabre_target(wood: String, at: Vector3) -> void:
+	var wear := Shapes.spot_rng(root.position + at, 82)
+	s.box(root, at + Vector3(0,0.075,0), Vector3(0.85,0.15,0.75), "584136")
+	s.box(root, at + Vector3(0,0.19,0), Vector3(0.59,0.10,0.56), "917457")
+	s.box(root, at + Vector3(0,1.02,0), Vector3(0.27,1.63,0.26), wood)
+	s.box(root, at + Vector3(0,1.11,0), Vector3(0.44,0.78,0.41), wood)
+	s.box(root, at + Vector3(0,1.80,0), Vector3(0.335,0.39,0.32), wood)
+	s.box(root, at + Vector3(0,2.01,0), Vector3(0.32,0.03,0.31), "d29a53")
+	s.box(root, at + Vector3(0,1.82,0), Vector3(0.35,0.094,0.34), "9a3d25")
+	s.box(root, at + Vector3(-0.325,1.40,0), Vector3(0.21,0.26,0.34), wood)
+	s.box(root, at + Vector3(-0.33,1.40,0.175), Vector3(0.054,0.24,0.027), "362623")
+	for band: int in 5:
+		s.box(root, at + Vector3(0,0.79+0.064*band,0), Vector3(0.47,0.057,0.435),
+			"9a6335" if band%2 else "c99856")
+	for i: int in 4:
+		var h := 0.185 - 0.042 * i
+		var x := 0.246 + 0.058 * i
+		s.box(root, at + Vector3(x,1.25+h*0.5,0), Vector3(0.058,h,0.32), wood)
+		s.box(root, at + Vector3(x,1.263+h,0), Vector3(0.058,0.03,0.325), "f2c179" if i%2 else "da9346")
+	for i: int in 3:
+		s.tilted_box(root, at + Vector3(0.11,1.19+i*0.1,0.216), Vector3(0.22,0.037,0.018),
+			"eec688" if i==1 else "d59656", Vector3(0,0,-0.40))
+	for i: int in 19:
+		var p := Vector3(wear.randf_range(-0.21,0.84),0.028,wear.randf_range(0.40,0.97))
+		s.tilted_box(root, at + p, Vector3(wear.randf_range(0.055,0.143),0.028,0.038),
+			["bf7a42","864723","eec285"][i%3], Vector3(0,wear.randf_range(0,PI),0))
+
+
+func _training_post(data: Dictionary, depth: float) -> void:
+	if data.get("sword_cuts", false):
+		var count := maxi(1,roundi(depth))
+		for i: int in count:
+			var offset := ((i+0.5)/count-0.5)*depth
+			_sabre_target(String(data.get("wood", "7a4b2a")),Vector3(0,0,offset))
+		return
 	if data.has("wrap"):
 		_padded_post(String(data.get("wood","845033")),String(data["wrap"]))
 		return

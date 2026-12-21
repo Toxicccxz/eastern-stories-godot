@@ -8,6 +8,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 if str(REPOSITORY) not in sys.path:
@@ -27,6 +28,12 @@ def drawn_entry(key: str):
 
 
 class MapsLifeTest(unittest.TestCase):
+    def test_distant_ground_does_not_move_furnishings(self) -> None:
+        entry, drawn, rows = drawn_entry('smithy')
+        backdrop = {'kind': 'far_ground', 'at': [0, 0], 'size': [3200, 3200]}
+        with patch.object(life, 'config_props', return_value=[*life.config_props(entry), backdrop]):
+            self.assertEqual(life.dress(entry, drawn), rows)
+
     def test_every_use_names_known_pieces(self) -> None:
         table = life.presets()
         for use, spec in table['uses'].items():

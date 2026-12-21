@@ -2,32 +2,15 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 30,
+  "camera_size": 22.35,
   "note": "太和殿广场 (native:imperial/square; 第九章 A): the endless paving, the 御道 down its middle worn to a shine, rows of bronze vats green with age with a rim rubbed bright, the three-tiered marble terrace on the north with the 太和殿 on it (金瓦红柱), the sundial and the bronze tortoise before it. On court mornings it fills; otherwise the wind goes over it and there is nothing.",
-  "palette": {
-    "wood": [
-      "7a2a22",
-      "8a3428",
-      "6a2420"
-    ],
-    "wall": "a8362a"
-  },
+  "palette": {"wood": ["7a2a22", "8a3428", "6a2420"], "wall": "a8362a", "floor_wear": {"floor_yard": "837d80", "street": "bcb1a3"}},
   "wall_height": 4.4,
   "wall_looks": [
     {
-      "rect": [
-        -2000,
-        -2000,
-        2000,
-        2000
-      ],
+      "rect": [-2000, -2000, 2000, 2000],
       "style": "palace",
-      "colors": [
-        "a8362a",
-        "b03c2e",
-        "9c3226",
-        "ac3a2c"
-      ],
+      "colors": ["a8362a", "b03c2e", "9c3226", "ac3a2c"],
       "coping": "b0862c:gloss",
       "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot, plaster gone in patches"
     }
@@ -36,212 +19,129 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
-      "lengths": [
-        2,
-        3
-      ],
-      "depths": [
-        2,
-        2
-      ],
-      "cracks": 0.1,
-      "broken": 0.04,
+      "lengths": [3, 4, 5],
+      "depths": [2, 2],
+      "cracks": 0.104,
+      "broken": 0.064,
       "sunk": 0.03,
       "tufts": 0.03,
-      "stones": [
-        "8e8c86",
-        "96948c",
-        "86847e",
-        "9c9a92"
-      ],
-      "worn": [
-        "a6a49c",
-        "aeaca4"
-      ],
-      "bed": "6a6862",
-      "joint": 0.04,
+      "stones": ["676677", "706f79", "737381", "77757f", "676677"],
+      "worn": ["817e83", "878285"],
+      "bed": "47424a",
+      "joint": 0.016,
       "mud": "7a7870",
       "crack": "5a5852",
-      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through"
+      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through",
+      "hewn": true,
+      "moss": "8a7546",
+      "moss_chance": 0.12,
+      "drain": ["877668", "645358", "43383b", "675254"]
     },
-    "boundary": {
-      "style": "scree",
-      "colors": [
-        "8a8478",
-        "948e82",
-        "807a6e"
-      ],
-      "gravel": 0.3,
-      "stones": 0.02,
-      "pebbles": [
-        "a8a294",
-        "9a9486"
-      ]
-    },
+    "boundary": {"style": "scree", "colors": ["8a8478", "948e82", "807a6e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["a8a294", "9a9486"]},
     "street": {
       "style": "slabs",
-      "lengths": [
-        5,
-        6
-      ],
-      "depths": [
-        3,
-        4
-      ],
+      "lengths": [5, 6],
+      "depths": [3, 3],
       "cracks": 0.07,
-      "broken": 0.02,
+      "broken": 0.064,
       "sunk": 0.01,
-      "tufts": 0.0,
-      "stones": [
-        "b6b2a4",
-        "c0bcae",
-        "aca89a",
-        "c6c2b4"
-      ],
-      "worn": [
-        "d0ccbe",
-        "d8d4c6"
-      ],
-      "bed": "7a786e",
-      "joint": 0.03,
+      "tufts": 0,
+      "stones": ["afaa9c", "b8ad9d", "aa9f94", "bdb2a0"],
+      "worn": ["c0b7a7:gloss", "d1c4aa:gloss"],
+      "bed": "6c6262",
+      "joint": 0.015,
       "mud": "8a887e",
       "crack": "6a685e",
-      "note": "the 御道 (native:imperial/square: 中间一条御道是整块的石板，被车轮和脚磨得发亮): whole pale slabs, polished"
+      "note": "the 御道 (native:imperial/square: 中间一条御道是整块的石板，被车轮和脚磨得发亮): whole pale slabs, polished",
+      "hewn": true,
+      "stone_ribbon": ["a38b69", "d8b66b", "796053"]
     }
   },
-  "flora": {
-    "grass_density": 0.02,
-    "density": {
-      "floor_yard": 0.01,
-      "boundary": 0.2
-    },
-    "grass_colors": [
-      "8a8a52",
-      "9a9458",
-      "a8a062",
-      "7e8048"
-    ],
-    "flower_threshold": 1.0,
-    "tree_kinds": [],
-    "wind": 0.3,
-    "butterflies": 0
-  },
+  "flora": {"grass_density": 0.02, "density": {"floor_yard": 0.01, "boundary": 0.2}, "grass_colors": ["8a8a52", "9a9458", "a8a062", "7e8048"], "flower_threshold": 1, "tree_kinds": [], "wind": 0.3, "butterflies": 0},
   "life": {},
   "props": [
     {
-      "kind": "stains",
-      "at": [
-        -16,
-        0
-      ],
-      "size": [
-        176,
-        860
-      ],
-      "count": 16,
-      "colors": [
-        "d0ccbe",
-        "d8d4c6"
-      ],
-      "note": "the 御道 worn to a shine"
-    }
-  ],
-  "actors": {
-    "default": {
-      "coat": "6a5a48"
+      "kind": "far_ground",
+      "swells": true,
+      "atlas": false,
+      "at": [0, -68],
+      "size": [3200, 3600],
+      "colors": ["293b36", "5f6641", "635044"],
+      "elevation": -1.5,
+      "shelves": ["273834", "394529", "444e32", "696434", "585331", "3c4b32"],
+      "grove": [{"species": "maple", "colors": ["252426", "33282b", "13363a", "233c37", "335645", "4f6941", "849349", "bcbd64"], "scale": 0.83}, {"species": "maple", "colors": ["413124", "664025", "5e381e", "8e5623", "c78125", "e9ab22", "ffc745", "ffe694"], "scale": 0.76}]
     },
-    "native.npc.feng_ce": {
-      "coat": "e0dcd4",
-      "note": "素白的武官袍服"
-    }
-  },
+    {"kind": "glow", "at": [-220, -437], "height": 1.86, "range": 7.6, "day": 0.11, "night": 1.48, "color": "ffaf57"},
+    {"kind": "glow", "at": [196, -430], "height": 2.1, "range": 6.2, "day": 0.1, "night": 1.2, "color": "ffaf57"},
+    {"kind": "glow", "at": [-15, -477], "height": 2.8, "range": 8.2, "day": 0.34, "night": 1.55, "color": "ffda9b"}
+  ],
+  "actors": {"default": {"coat": "6a5a48"}, "native.npc.feng_ce": {"coat": "e0dcd4", "note": "素白的武官袍服"}},
   "buildings": [
     {
-      "rect": [
-        -464,
-        -992,
-        432,
-        -448
-      ],
-      "portals": [
-        "imperial.square.north"
-      ],
+      "rect": [-464, -992, 432, -448],
+      "portals": ["imperial.square.north"],
       "note": "native:imperial/square: 北面是三层汉白玉的台基，台上立着太和殿，金瓦红柱 — the hall on its terraces beyond the square's north wall line; the foot of its steps is the way in (the hall itself is imperial.taihe_hall)",
       "yard": "9a988e",
-      "platform": {
-        "tiers": 3,
-        "tier": 0.5,
-        "setback": 1.0,
-        "apron": 1.4,
-        "stairs": 6.0,
-        "stone": [
-          "d2cec2",
-          "e2ded2",
-          "b8b4a6"
-        ],
-        "rail": [
-          "dcd8cc",
-          "eae6da"
-        ],
-        "ramp": "c6c2b4",
-        "moss": "7c8a5c"
-      },
+      "platform": {"tiers": 3, "tier": 0.5, "setback": 1, "apron": 1.4, "stairs": 6, "stone": ["d2cec2", "e2ded2", "b8b4a6"], "rail": ["dcd8cc", "eae6da"], "ramp": "c6c2b4", "moss": "7c8a5c"},
       "construction": "plaster",
       "wall": "a8362a",
       "timber": "4a6258",
       "columns": "9a2e24",
       "posts": "9a2e24",
-      "plinth": [
-        "d2cec2",
-        "c6c2b4",
-        "dcd8cc"
-      ],
+      "plinth": ["d2cec2", "c6c2b4", "dcd8cc"],
       "foundation": 0.3,
-      "roof": "c89a30:gloss",
+      "roof": "c48320:gloss",
       "roof_form": "hip",
       "height": 6.4,
       "rise": 2.8,
       "overhang": 2.6,
       "eave_lift": 0.5,
       "skirt": 3.5,
-      "skirt_depth": 1.5,
+      "skirt_depth": 2.1,
       "worn": 0.12,
-      "worn_colors": [
-        "a88a3a",
-        "8e8448",
-        "b8a44e"
-      ],
-      "ridge_ends": "b08a2e",
-      "ridge_beasts": {
-        "count": 9,
-        "color": "b08a2e"
-      },
+      "worn_colors": ["e6ae4c", "ad6b2c", "aa8135"],
+      "ridge_ends": "cc8c2b",
+      "ridge_beasts": {"count": 9, "color": "b08a2e"},
       "corner_beasts": "d8b048",
       "eave_tiles": true,
       "bells": true,
       "bay": 5,
       "lattice": "diamond",
-      "doorway_width": 6.0,
+      "doorway_width": 6,
       "gate": "red",
       "porch": "none",
       "goods": "none",
       "lanterns": true,
       "lantern": "e8b050:glow",
-      "signboard": {
-        "text": "太和殿",
-        "board": "1e2c52",
-        "letters": "efcd6c:glow",
-        "frame": "c89a30",
-        "width": 2.6,
-        "height": 1.0,
-        "y": 4.6
-      },
+      "signboard": {"text": "太和殿", "board": "1e2c52", "letters": "efcd6c:glow", "frame": "c89a30", "width": 2.6, "height": 1, "y": 5.05},
       "stains": 0.1,
       "cracks": 0.05,
-      "damp": {
-        "height": 0.3,
-        "share": 0.3
-      }
+      "damp": {"height": 0.3, "share": 0.3},
+      "stepped_tiles": true,
+      "roof_tiles": "court_pan",
+      "glazed_eaves": "dragon",
+      "frieze": {"pattern": "clouds"},
+      "bell": "c79338"
     }
-  ]
+  ],
+  "detailed_people": true,
+  "npc_reveal": 1.31,
+  "player_reveal": 1.48,
+  "light": {
+    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
+    "ambient_energy": {"dawn": 0.65, "day": 0.73, "dusk": 0.68, "night": 0.66, "midnight": 0.45},
+    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
+    "sun_energy": {"dawn": 1.28, "day": 1.52, "dusk": 1.12, "night": 0.62, "midnight": 0.33},
+    "sun_angle": {"dawn": [-16, -81], "day": [-30, -32], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
+    "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
+    "lamp_glow": 1.28,
+    "bloom": {"day": 0.79, "intensity": 0.86, "strength": 1.16, "threshold": 0.76, "bloom": 0.037}
+  },
+  "sunbreaks": {"rect": [-760, -940, 760, 970], "axis": [-0.86, 0.52], "shade": "434470", "amount": 0.63, "flecks": 0.55, "stone_wear": 0.37},
+  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0.088, "openings": [[-158, 239, 166, 1.21], [287, -341, 182, 0.96], [-411, -321, 94, 1.26]]},
+  "ambience": {
+    "birds": [{"at": [220, 7], "radius": 442, "count": 4, "height": 6.2, "color": "382838", "size": 0.73}],
+    "dust": [{"rect": [-555, -377, 415, 340], "count": 74, "color": "ffd589", "height": [0.26, 3.6], "wind": [0.87, -0.31], "day": true}],
+    "fall": [{"rect": [-577, -298, -341, 418], "count": 10, "height": 4.75, "colors": ["da912d", "cc5221", "e6b345"], "wind": [1.26, 0.25]}]
+  }
 }

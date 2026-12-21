@@ -2,7 +2,9 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 15.6,
+  "detailed_people": true,
+  "player_reveal": 2.11,
   "note": "养心殿前院、养心殿、西暖阁、御书房 (native:imperial/yangxin_yard, front_hall, west_room, study; 第九章 C): a small swept yard inside the 养心门 — two vats, a crab-apple, a stone stool with a book left open in the dew; the hall, warmer than the 太和殿, the throne on a low dais and a side table piled with memorials, the vermilion brush dry on the stone; the 西暖阁 with the kang, the boy's lamp, a cold bowl of lotus soup, his father's notes and the map with 岚城？ ringed in red; the 御书房's yellow-labelled cases and the camphor chest sealed 寻剑. Lived in by a boy who reads late.",
   "palette": {
     "wood": [
@@ -10,10 +12,14 @@
       "8a3428",
       "6a2420"
     ],
-    "wall": "a8362a"
+    "wall": "a8362a",
+    "beam": "4e2a22",
+    "floor_wear": {"rock": "352e29", "floor_yard": "6c6356", "floor_wood": "673922", "floor_shop": "492d25"}
   },
   "wall_height": 4.4,
   "wall_looks": [
+    {"rect": [-960, -416, -416, 0], "style": "boards", "colors": ["653328", "6e3b29", "78422e", "663326"], "wall": "733628", "tile_roof": "scroll", "tiles": ["a46827", "895324", "bd8d45", "a67631"]},
+    {"rect": [400, -416, 944, 0], "style": "plaster", "wall": "a37456", "tile_roof": "gable", "tiles": ["604c32", "6b6044", "966937", "8f7044"]},
     {
       "rect": [
         -416,
@@ -52,34 +58,11 @@
   "door_looks": {},
   "ground": {
     "floor_yard": {
-      "style": "slabs",
-      "lengths": [
-        2,
-        3
-      ],
-      "depths": [
-        2,
-        2
-      ],
-      "cracks": 0.1,
-      "broken": 0.04,
-      "sunk": 0.03,
-      "tufts": 0.03,
-      "stones": [
-        "8e8c86",
-        "96948c",
-        "86847e",
-        "9c9a92"
-      ],
-      "worn": [
-        "a6a49c",
-        "aeaca4"
-      ],
-      "bed": "6a6862",
-      "joint": 0.04,
-      "mud": "7a7870",
-      "crack": "5a5852",
-      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through"
+      "style": "slabs", "hewn": true, "lengths": [3, 5], "depths": [2, 2],
+      "joint": 0.028, "bed": "534e4b", "broken": 0.059, "crack": "615755",
+      "stones": ["867f73", "958c7e", "8b847b", "9e9687", "a09884", "8a8176"],
+      "worn": ["b7aa92", "aca48c:gloss", "9f937f"],
+      "note": "native:imperial/yangxin_yard: 地上的砖扫得很干净"
     },
     "boundary": {
       "style": "scree",
@@ -95,36 +78,13 @@
         "9a9486"
       ]
     },
-    "floor_wood": {
-      "style": "slabs",
-      "lengths": [
-        1,
-        1
-      ],
-      "depths": [
-        1,
-        1
-      ],
-      "cracks": 0.06,
-      "broken": 0.02,
-      "sunk": 0.0,
-      "tufts": 0.0,
-      "stones": [
-        "3a3a3e",
-        "424246",
-        "36363a",
-        "46464a"
-      ],
-      "worn": [
-        "5a5a5e",
-        "606064"
-      ],
-      "bed": "26262a",
-      "joint": 0.03,
-      "mud": "2e2e32",
-      "crack": "1e1e22",
-      "note": "金砖 (native:imperial/throne_hall: 其实是深灰的，磨得能照见人影，边上几块裂了缝)"
-    }
+    "rock": {
+      "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2], "joint": 0.017,
+      "stones": ["62554f", "5a5351", "635855", "716157", "675b54:glazed_clay"],
+      "worn": ["726458", "7e6959"], "bed": "3f322f", "broken": 0.028, "crack": "3b3031"
+    },
+    "floor_wood": {"style": "planks", "colors": ["783f29", "813f25", "8b4b2a", "6c3928", "8f5332"]},
+    "floor_shop": {"style": "planks", "colors": ["523526", "4c3025", "643a2b", "503126", "5b3628"]}
   },
   "flora": {
     "grass_density": 0.02,
@@ -141,7 +101,8 @@
     "flower_threshold": 1.0,
     "tree_kinds": [],
     "wind": 0.3,
-    "butterflies": 0
+    "butterflies": 0,
+    "petal_drifts": {"colors": ["ddb59b", "c45a58", "d68476", "e7b3a6"], "runs": [[84, 354, 179, 401, 42, 36], [193, 380, 268, 397, 29, 31], [132, 312, 202, 320, 34, 17]]}
   },
   "life": {
     "imperial.front_hall": {
@@ -154,64 +115,64 @@
       "walls": "plaster"
     }
   },
+  "light": {
+    "ambient": ["c8b4a5", "8e80ac"], "ambient_energy": [0.42, 0.43],
+    "sun": ["ffd799", "a8b7f1"], "sun_energy": [0.48, 0.23],
+    "sun_angle": {"dawn": [-25, -32], "day": [-47, -44], "dusk": [-21, 76], "night": [-42, -52], "midnight": [-47, -56]},
+    "window_glow": 0.76, "lamp_glow": 1.17,
+    "areas": [
+      {"rect": [-416, 64, 400, 480], "ambient": ["acbeca", "777ec0"], "ambient_energy": [0.69, 0.55], "sun": ["ffeecc", "9bc8ff"], "sun_energy": [1.47, 0.51]},
+      {"rect": [-960, -416, -416, 0], "ambient": ["cd9c79", "9880a0"], "ambient_energy": [0.45, 0.4], "sun": ["ffcc90", "d6c9ea"], "sun_energy": [0.38, 0.23]},
+      {"rect": [400, -416, 944, 0], "ambient": ["a8bdc1", "627d9f"], "ambient_energy": [0.41, 0.46], "sun": ["ffebbb", "94b7f3"], "sun_energy": [0.38, 0.22]}
+    ],
+    "carried": {"color": "ffcc8c", "range": 4.57, "day": 0.14, "night": 0.57}
+  },
+  "sunbreaks": {"rect": [-371, 92, 366, 442], "axis": [-0.74, 0.65], "shade": "47426b", "amount": 0.63, "flecks": 0.53, "stone_wear": 0.26},
+  "ambience": {"dust": [
+    {"rect": [-295, -372, -76, -196], "count": 31, "height": [0.84, 3.17], "size": [0.019, 0.027, 0.033], "color": "ffdd98", "wind": [0.07, 0.1], "day": true},
+    {"rect": [-872, -305, -610, -153], "count": 23, "height": [0.64, 2.8], "size": [0.015, 0.021, 0.031], "color": "ffce84", "wind": [0.126, 0.041], "day": true},
+    {"rect": [636, -257, 888, -127], "count": 24, "height": [0.58, 3.14], "size": [0.019, 0.022, 0.032], "color": "cfdbde", "wind": [-0.12, 0.058], "day": true}
+  ]},
   "props": [
     {
-      "kind": "hanging_lantern",
-      "at": [
-        -100,
-        -300
-      ],
-      "paper": "e8b050",
-      "height": 3.2,
-      "note": "the hall's lamps"
+      "kind": "far_ground",
+      "swells": true,
+      "atlas": false,
+      "at": [0, 0],
+      "size": [3152, 2376],
+      "colors": ["293b36", "5f6641", "635044"],
+      "elevation": -1.5,
+      "shelves": ["42432c", "304638", "384434", "515131", "393831", "403626"]
     },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        100,
-        -300
-      ],
-      "paper": "e8b050",
-      "height": 3.2
-    },
-    {
-      "kind": "glow",
-      "at": [
-        -690,
-        -230
-      ],
-      "color": "ffd090",
-      "day": 0.2,
-      "night": 0.9,
-      "range": 6.0,
-      "height": 1.2
-    },
-    {
-      "kind": "wall_scroll",
-      "at": [
-        -690,
-        -370
-      ],
-      "size": [
-        80,
-        16
-      ],
-      "wall_mounted": true,
-      "note": "the map with 岚城？ ringed in red"
-    },
-    {
-      "kind": "paper_slip",
-      "at": [
-        640,
-        -150
-      ],
-      "size": [
-        14,
-        18
-      ],
-      "rotation": 20,
-      "note": "a 黄签 fallen from a case"
-    }
+    {"kind": "glow", "at": [77, 297], "color": "ffd8ac", "day": 0.16, "night": 0.66, "height": 3.82, "range": 6.4},
+    {"kind": "stool", "at": [116, 381], "size": [20, 20], "reading": "45655e", "note": "a book open in the dew, on the stone seat beneath the crab-apple"},
+    {"kind": "gate_frame", "lintel": true, "at": [-8, 66], "size": [177, 40], "colors": ["9a2f20", "623027", "805223"], "frieze": "2f5754", "lantern": true, "height": 3.56, "occludes": true},
+    {"kind": "window", "at": [-241, 94], "size": [138, 14], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [219, 94], "size": [138, 14], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "rug", "at": [-8, -312], "size": [199, 227], "weave": "peony", "cloth": "651822", "border": "d99749", "motif": "bc3e25", "elevation": 0.083},
+    {"kind": "window", "at": [-245, -446], "size": [124, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-242, -444], "size": [113, 221], "height": 3.78, "rotation": 33, "soft": true, "rays": 7, "floor_patch": false, "light": "ffe2ab", "color": "ffd587", "range": 8.16, "day": 1.57, "night": 0.23, "haze": [0.069, 0.012]},
+    {"kind": "window", "at": [235, -446], "size": [119, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [236, -443], "size": [94, 163], "height": 3.62, "rotation": -21, "soft": true, "rays": 8, "floor_patch": false, "light": "cbe5ff", "color": "cde4ee", "range": 7.39, "day": 0.92, "night": 0.38, "haze": [0.028, 0.019]},
+    {"kind": "wall_scroll", "at": [-8, -446], "size": [138, 15], "wall_mounted": true, "ink": "365956"},
+    {"kind": "hanging_lantern", "at": [-139, -328], "paper": "c8531f", "glow": "ffc364", "ribbed": 1.29, "height": 3.64, "flicker": 0.046},
+    {"kind": "hanging_lantern", "at": [123, -328], "paper": "c8531f", "glow": "ffc364", "ribbed": 1.29, "height": 3.64, "flicker": 0.055},
+    {"kind": "glow", "at": [-8, -316], "color": "ffca71", "day": 0.72, "night": 1.08, "range": 5.88, "height": 3.34},
+    {"kind": "curtain", "at": [-414, -208], "rotation": 90, "size": [144, 16], "occludes": true, "note": "西边一道帘子是西暖阁"},
+    {"kind": "runner", "at": [-657, -132], "size": [187, 82], "cloth": "216361", "border": "cb9851", "motif": "488372", "weave": "leaf", "petals": "e99f70", "elevation": 0.042},
+    {"kind": "window", "at": [-926, -207], "size": [101, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true, "note": "the loose west latch"},
+    {"kind": "light_shaft", "at": [-923, -209], "size": [90, 170], "height": 3.38, "rotation": 102, "soft": true, "rays": 7, "floor_patch": false, "light": "ffc983", "color": "ffce8e", "range": 7.86, "day": 1.39, "night": 0.11, "haze": [0.074, 0.009]},
+    {"kind": "glow", "at": [-692, -241], "color": "ffb457", "day": 0.45, "night": 1.78, "range": 6.31, "height": 1.94, "note": "lamp by the cold bowl of lotus soup"},
+    {"kind": "wall_scroll", "at": [-688, -382], "size": [126, 16], "wall_mounted": true, "terrain": "dfc795", "marker": "southwest", "note": "舆图西南角用朱笔圈了一个地方"},
+    {"kind": "window", "at": [-516, -382], "size": [81, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-515, -379], "size": [64, 185], "height": 3.45, "rotation": -32, "soft": true, "rays": 5, "floor_patch": false, "light": "c8e0ff", "color": "cccced", "range": 6.94, "day": 0.48, "night": 0.65, "haze": [0.021, 0.036]},
+    {"kind": "hanging_lantern", "at": [623, -231], "paper": "e5b65d", "glow": "ffb358", "ribbed": 0.99, "height": 3.21, "flicker": 0.035},
+    {"kind": "glow", "at": [673, -288], "color": "ffcc87", "day": 0.51, "night": 1.09, "range": 4.64, "height": 2.28},
+    {"kind": "window", "at": [910, -257], "size": [128, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [907, -255], "size": [113, 244], "height": 3.73, "rotation": -75, "soft": true, "rays": 8, "floor_patch": false, "light": "c9e3f9", "color": "c7e2fa", "range": 9.71, "day": 1.14, "night": 0.59, "haze": [0.065, 0.022]},
+    {"kind": "window", "at": [503, -382], "size": [75, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "candle_ends", "at": [791, -382], "size": [29, 12], "wall_mounted": true, "height": 1.68, "flame": 1.06, "moth": "f3c58a"},
+    {"kind": "paper_slip", "at": [639, -149], "size": [14, 18], "rotation": 20, "note": "a 黄签 fallen from a case"}
   ],
   "actors": {
     "default": {
@@ -223,6 +184,9 @@
     }
   },
   "surfaces": {
-    "imperial.yangxin_yard": "floor_yard"
+    "imperial.yangxin_yard": "floor_yard",
+    "imperial.front_hall": "rock",
+    "imperial.west_room": "floor_wood",
+    "imperial.study": "floor_shop"
   }
 }

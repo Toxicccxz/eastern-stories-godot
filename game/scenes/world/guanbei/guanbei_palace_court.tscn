@@ -230,62 +230,62 @@ layout_path = "res://data/guanbei/voxel/palace_court.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, -112)
-metadata/look = {"kind": "screen_wall", "height": 2.6}
+metadata/look = {"kind": "screen_wall", "height": 2.6, "wall": "e7dcc5", "roof": "294853", "occludes": true, "cuts": "86674e"}
 metadata/footprint = Vector2(128, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-456, -240)
-metadata/look = {"kind": "stone_blocks", "colors": ["9a9288", "a8a098", "8a8278"]}
+metadata/look = {"kind": "stone_blocks", "colors": ["9a9288", "a8a098", "8a8278"], "dressed": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, -240)
-metadata/look = {"kind": "stone_blocks", "colors": ["9a9288", "a8a098", "8a8278"]}
+metadata/look = {"kind": "stone_blocks", "colors": ["9a9288", "a8a098", "8a8278"], "dressed": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-672, -208)
-metadata/look = {"kind": "post", "height": 4.6, "wood": "6a4a3a"}
+metadata/look = {"kind": "post", "height": 4.6, "wood": "71452b", "brace": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-32, -208)
-metadata/look = {"kind": "post", "height": 4.6, "wood": "6a4a3a"}
+metadata/look = {"kind": "post", "height": 4.6, "wood": "71452b", "brace": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-664, 200)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "water_vat", "glaze": "27636b"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(208, -160)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wood": "834527", "sword_cuts": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(352, -160)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wood": "6d3524", "sword_cuts": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(480, -160)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wood": "824422", "sword_cuts": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(656, -88)
-metadata/look = {"kind": "stakes", "rotation": 90}
+metadata/look = {"kind": "stakes", "rotation": -90, "height": 0.94, "targets": true, "rope": "b8894d"}
 metadata/footprint = Vector2(32, 80)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(656, 80)
-metadata/look = {"kind": "weapon_rack", "rotation": 90}
+metadata/look = {"kind": "weapon_rack", "rotation": -90, "wood": "602c18", "open_rack": "blades"}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(176, 160)
-metadata/look = {"kind": "fence"}
+metadata/look = {"kind": "fence", "style": "corral", "height": 1.12, "lashing": "9b3023", "tack": "186270", "watch_lamp": {"bay": 2, "side": -1, "height": 2.58, "reach": 5.74}}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]

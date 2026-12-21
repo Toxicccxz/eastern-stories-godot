@@ -58,6 +58,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check(_terrace_tiers(_view_of(map)) == [1], "the 太和门 stands on its terrace beyond the court's north wall")
 			&"imperial.court_square":
 				_check(kinds.count("bronze_vat") == 20 and "sundial" in kinds and "bronze_tortoise" in kinds, "the square: the rows of bronze vats, the sundial, the tortoise: %s" % [kinds])
+				_check_vat_flight(_view_of(map))
 				_check(_terrace_tiers(_view_of(map)) == [3], "the 太和殿 stands on three marble tiers beyond the square's north wall")
 			&"imperial.taihe_hall":
 				_check(kinds.count("dragon_pillar") == 12 and "throne_dais" in kinds, "the 太和殿: 十几根金漆的柱子 and the seven-step dais")
@@ -65,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check("herb_bed" in kinds and "writing_desk" in kinds and "bedding" in kinds, "相国府: cabbages, the desk, the couch")
 			&"imperial.lanes":
 				_check(kinds.count("gate_cheek") == 10 and kinds.count("red_door") == 5 and kinds.count("wall_lantern") == 13 and kinds.count("bronze_vat") == 6 and kinds.count("gateway") == 2 and kinds.count("lantern_post") == 2, "the 西长街: five side gates between their cheeks, the lanterns on their hooks, the cracked vats and the 养心门's two, the 垂花门 and the 养心门: %s" % [kinds])
+				_check(_view_of(map).geometry.find_children("CandleMoth","Node3D",true,false).size()==2, "two intact lanterns shelter moths")
 				var geometry: VoxelMapGeometry = _view_of(map).geometry
 				for left: bool in [true, false]:
 					geometry.set_view_side(left)
@@ -250,6 +252,35 @@ func _check_sewing_room(view: WorldVoxelView, kinds: Array[String]) -> void:
 	woman._process(0.1)
 	_check(work != null and not work.visible, "the sewing pose gives way to combat")
 	woman.free()
+
+
+func _check_vat_flight(view: WorldVoxelView) -> void:
+	const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+	var birds := view.geometry.find_children("RailMagpie","Node3D",true,false)
+	_check(birds.size()==2, "two birds use the paired rims in the square")
+	if birds.is_empty():
+		return
+	var air := view.geometry.ambience
+	var bird := birds[0] as Magpie
+	var other := bird.last
+	var old_time := air.clock
+	var old_night := air.night
+	var old_observer := air.observer
+	var old_camera := air.camera
+	air.camera = null
+	air.night = 0.0
+	air.clock += 8.0
+	var here := air.to_local(bird.global_position)
+	air.observer = Vector2(here.x,here.z)*VoxelMapGeometry.UNIT
+	bird._process(0.0)
+	_check(not bird.perched and other.distance_to(bird.first)>3.2, "a walker by the first vat flushes the bird to a different vat")
+	air.clock += bird.duration+0.1
+	bird._process(0.0)
+	_check(bird.perched and bird.position.is_equal_approx(other), "the bird lands on the opposite lip")
+	air.camera = old_camera
+	air.clock = old_time
+	air.night = old_night
+	air.observer = old_observer
 
 
 func _check_bridge_court(view: WorldVoxelView) -> void:

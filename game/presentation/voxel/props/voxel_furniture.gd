@@ -116,6 +116,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,y,0),Vector3(w,0.1,d),_shade(wood,0.02,"755137"))
 				if y>2.5:
 					continue
+				if data.has("cases"):
+					_book_cases(w,d,y,String(data["cases"]))
+					continue
 				if data.get("boots",false):
 					# `boots` (boots.c: 大柜台后面的架子上放满了各式的皮靴): pairs of leather boots, toe out.
 					for x: int in floori(w/0.42):
@@ -198,6 +201,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.get("memorials",false):
+				_memorials(w,d)
+				return true
 			if data.get("copying",false):
 				_copy_roll(w,d)
 				return true
@@ -319,6 +325,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					for leaf: int in 3:
 						s.tilted_box(panel,Vector3(stem+0.08,tall*0.4+leaf*tall*0.17,0.115),Vector3(pw*0.28,0.055,0.02),tone,Vector3(0,0,-0.45))
 		"wall_scroll":
+			if data.has("terrain"):
+				_terrain_chart(w,String(data["terrain"]),String(data.get("marker","")))
+				return true
 			if data.get("aureole",false):
 				_gilt_portrait(w,data)
 				return true
@@ -404,6 +413,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"bench_seat": _bench_seat(w,d,data)
 		"clutter": _clutter(w,d,data)
 		"stool":
+			if data.has("reading"):
+				_reading_stone(minf(w,d),String(data["reading"]))
+				return true
 			_stool(Vector3.ZERO,minf(w,d)*0.85,_wood(data,"wood",tone))
 			if data.has("diner"):
 				Dining.sit(root, ambience, data["diner"])
@@ -932,6 +944,87 @@ func _long_bed(w: float, d: float, look: Dictionary) -> void:
 			for side: float in [-0.09,0.09]:
 				s.box(frame,Vector3(x+side,0.05,depth/2+0.34),Vector3(0.12,0.06,0.24),"4a3a2c")
 
+## Stitched blue cases. The yellow titles hang down the exposed ends,
+## including a few cases pushed back half a palm into their compartment.
+func _book_cases(w: float, d: float, y: float, title: String) -> void:
+	for cell: int in 4:
+		var count := 3+posmod(cell+roundi(y*11),3)
+		for i: int in count:
+			var back := 0.07 if (cell+i)%4==0 else 0.0
+			var at := Vector3(w*(cell-1.5)*0.25,y+0.114+i*0.129,d*0.024-back)
+			var color: String = ["243442","335e71","354e59","943e2c"][(i+cell)%4]
+			s.box(root,at,Vector3(w*0.198,0.122,d*0.71),color)
+			s.box(root,at+Vector3(0,0,d*0.36),Vector3(w*0.145,0.059,0.015),"d2b882")
+			s.box(root,at+Vector3(-w*0.047,0.01,d*0.374),Vector3(0.076,0.107,0.022),title)
+
+## An accordion-fold memorial has been opened on top of the bundle.
+## The brush is still on the inkstone, its tip red with dried cinnabar.
+func _memorials(w: float, d: float) -> void:
+	var top := Vector3(0,1.245,-d*0.15)
+	for file: int in 6:
+		var paper := top+Vector3(-w*0.33+0.02*(file%3),0.042+file*0.083,0.015*(file%2))
+		s.box(root,paper,Vector3(0.45,0.082,0.52),"d59939" if file%3 else "983228")
+		s.box(root,paper+Vector3(0.012,0,0.011),Vector3(0.43,0.041,0.511),"e7ce9f")
+	for page: int in 5:
+		var at := top+Vector3(-0.347+page*0.172,0.019,0)
+		s.box(root,at,Vector3(0.165,0.037,0.515),"f3daa8" if page%2 else "e2c48d")
+		for i: int in 2:
+			s.box(root,at+Vector3(i*0.081-0.04,0.024,-0.047),Vector3(0.019,0.011,0.21+0.044*((i+page)%3)),"4a3523")
+	s.box(root,top+Vector3(-0.336,0.044,0.176),Vector3(0.083,0.015,0.079),"be2c21")
+	var stone := top+Vector3(w*0.353,0.045,0.019)
+	s.box(root,stone,Vector3(0.323,0.09,0.349),"282629")
+	s.box(root,stone+Vector3.UP*0.049,Vector3(0.215,0.014,0.199),"84381d")
+	s.box(root,stone+Vector3(0,0.078,-0.102),Vector3(0.47,0.048,0.047),"c79042")
+	s.box(root,stone+Vector3(-0.261,0.077,-0.102),Vector3(0.082,0.051,0.05),"b1241f")
+
+## A pinned survey. The ink follows the river down between stepped
+## mountains. Red octagonal annotations mark a place, not a quest icon.
+func _terrain_chart(w: float, paper: String, marker: String) -> void:
+	var at := Vector3(0,2.06,0.036)
+	s.box(root,at,Vector3(w,2.19,0.058),"74512b")
+	s.box(root,at+Vector3(0,0,0.044),Vector3(w-0.12,2.08,0.046),paper)
+	for side: int in [-1,1]:
+		s.box(root,at+Vector3(0,side*1.105,0.021),Vector3(w+0.15,0.097,0.112),"513223")
+		for edge: int in [-1,1]:
+			s.box(root,at+Vector3(edge*(w*0.5-0.11),side*0.967,0.084),Vector3(0.076,0.073,0.044),"574027")
+	var eastern := marker=="east"
+	var river: Array[int] = [-8,-7,-6,-6,-5,-5,-4,-3,-3,-4,-4,-5,-4,-3,-2,-1,-1,0,1,1,2,3,3]
+	var scale := w/34.0
+	for i: int in river.size():
+		var left := river[i] if eastern else -river[i]
+		s.box(root,at+Vector3(left*scale,0.917-i*0.082,0.076),Vector3(1.27*scale,0.084,0.017),"496c71")
+	for i: int in 9:
+		var ridge := at+Vector3((-12+i*3)*scale,(-0.74 if eastern else 0.51)+0.035*(i%3),0.081)
+		for j: int in (2+i%3):
+			s.box(root,ridge+Vector3(0,0.063*j,0),Vector3(scale*(2.98-j*0.72),0.063,0.024),"857039" if eastern else "547366")
+	if eastern:
+		s.box(root,at+Vector3(0,0,0.079),Vector3(0.35,0.264,0.021),"58402a")
+		s.box(root,at+Vector3(0,0,0.098),Vector3(0.226,0.155,0.022),paper)
+		for i: int in 6:
+			s.box(root,at+Vector3(scale*(3+i*2),0.45-0.094*(i%3),0.084),Vector3(0.136,0.043,0.021),"7a8144")
+	if marker.is_empty():
+		return
+	var site := at+Vector3(w*0.321,0.0,0.112) if eastern else at+Vector3(-w*0.258,-0.49,0.112)
+	for side: int in [-1,1]:
+		for edge: int in [-1,1]:
+			s.box(root,site+Vector3(side*0.134,edge*0.134,0),Vector3(0.096,0.096,0.025),"af261d")
+		s.box(root,site+Vector3(0,side*0.181,0),Vector3(0.213,0.061,0.024),"af261d")
+		s.box(root,site+Vector3(side*0.181,0,0),Vector3(0.061,0.207,0.024),"af261d")
+	for i: int in (3 if eastern else 2):
+		s.box(root,site+Vector3((0.262+i*0.09)*(-1 if eastern else 1),-0.09,0),Vector3(0.039,0.143-i*0.023,0.021),"562e23")
+
+## An open book on a low garden seat, its outer corner darkened by dew.
+func _reading_stone(w: float, cloth: String) -> void:
+	s.box(root,Vector3.UP*0.195,Vector3(w*0.64,0.39,w*0.64),"89867d")
+	s.box(root,Vector3.UP*0.428,Vector3(w,0.104,w),"b2afa2")
+	s.box(root,Vector3.UP*0.493,Vector3(w*0.91,0.027,w*0.68),cloth)
+	for side: int in [-1,1]:
+		var at := Vector3(w*0.216*side,0.531,0)
+		s.box(root,at,Vector3(w*0.404,0.048,w*0.626),"ddd0a2" if side>0 else "f3dda9")
+		for line: int in 3:
+			s.box(root,at+Vector3(w*0.089*(line-1),0.029,-0.018),Vector3(0.014,0.012,w*0.35-line*0.026),"654531")
+	s.box(root,Vector3(w*0.318,0.562,w*0.216),Vector3(w*0.187,0.012,0.064),"c7b17e:gloss")
+
 ## 炕: a brick sleeping platform warmed from beneath, its fire mouth at one end (cold: the
 ## servants are home for the winter only on frosty nights), a reed mat and a quilt chest on it.
 func _kang(w: float, d: float, look: Dictionary) -> void:
@@ -944,6 +1037,24 @@ func _kang(w: float, d: float, look: Dictionary) -> void:
 	s.box(root,Vector3(w/2+0.02,0.25,0),Vector3(0.06,0.3,0.36),"1e1a17")
 	s.box(root,Vector3(-w*0.25,0.86,-d*0.3),Vector3(w*0.38,0.3,d*0.3),"7a573c")
 	s.box(root,Vector3(-w*0.25,1.04,-d*0.3),Vector3(w*0.34,0.08,d*0.26),"6b5a8a")
+	if look.has("supper"):
+		# Quilt, brass corners on the pillow chest, a low table at the foot.
+		s.box(root,Vector3(-w*0.248,0.756,d*0.16),Vector3(w*0.416,0.116,d*0.52),String(look["supper"]))
+		for side: int in [-1,1]:
+			s.box(root,Vector3(-w*0.248,0.82,d*0.16+side*d*0.2),Vector3(w*0.416,0.014,0.025),"d7ac57")
+			s.box(root,Vector3(-w*0.25+side*w*0.136,0.86,-d*0.144),Vector3(0.045,0.3,0.021),"c99948")
+		var table := Vector3(w*0.193,1.071,-0.054)
+		s.box(root,table,Vector3(1.198,0.077,0.836),"75352a")
+		for side: int in [-1,1]:
+			s.box(root,table+Vector3(0.482*side,-0.19,0),Vector3(0.114,0.347,0.614),"502621")
+		_book(table+Vector3(-0.258,0.09,-0.072),"394860")
+		_book(table+Vector3(-0.216,0.201,-0.056),"967441")
+		var bowl := table+Vector3(0.295,0.074,0.038)
+		s.box(root,bowl,Vector3(0.209,0.073,0.209),"487071")
+		s.box(root,bowl+Vector3.UP*0.092,Vector3(0.329,0.116,0.329),"83b0a1")
+		s.box(root,bowl+Vector3.UP*0.153,Vector3(0.256,0.015,0.256),"d2a963")
+		for i: int in 3:
+			s.box(root,bowl+Vector3((i-1)*0.055,0.169,0.041-i%2*0.071),Vector3(0.046,0.024,0.042),"fff2cc")
 
 ## 太师椅: a black lacquered armchair, its tall back with a carved panel, the arms stepped down,
 ## a footrest in front; set on a low dais (`dais`, its colour `dais_color`) in a hall.

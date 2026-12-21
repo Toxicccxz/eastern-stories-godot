@@ -218,7 +218,9 @@ func _dragon_pillar(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.1,0),Vector3(r*2,0.2,r*2),"6a5a4a")
 	s.box(root,Vector3(0,height/2,0),Vector3(r*1.1,height,r*1.1),column)
 	s.box(root,Vector3(0,height-0.1,0),Vector3(r*1.5,0.2,r*1.5),gilt)
-	var turns: int = 18
+	# On worn lacquer, broad scales dovetail round the post. The gilding
+	# survives best under the capital and inside the joints of its brackets.
+	var turns: int = 72 if data.has("peeled") else 18
 	for i: int in turns:
 		var a: float = i*TAU*2.4/turns
 		var y: float = 0.4+(height-1.0)*float(i)/turns
@@ -226,6 +228,14 @@ func _dragon_pillar(w: float, d: float) -> void:
 	# `peeled` (native:imperial/throne_hall: 漆掉了的地方露出底下的红): the lacquer gone in patches,
 	# what is under it showing, never the same on two pillars.
 	if data.has("peeled"):
+		for i: int in 3:
+			var span := r*(1.92-i*0.23)
+			s.box(root,Vector3(0,0.22+i*0.075,0),Vector3(span,0.074,span),["8c7551","a68c5a","713529"][i])
+			var reach := 1.25+i*0.45
+			var at := Vector3.UP*(height-0.59+i*0.16)
+			s.box(root,at,Vector3(r*reach,0.15,r*1.18),"316063" if i==1 else "943523")
+			s.box(root,at+Vector3.UP*0.076,Vector3(r*1.19,0.07,r*reach),gilt)
+		s.box(root,Vector3(0,height-0.085,0),Vector3(r*2.12,0.09,r*2.12),"304149")
 		var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,13)
 		for patch: int in vary.randi_range(4,7):
 			var a: float = floorf(vary.randf()*4.0)*PI/2
@@ -256,6 +266,9 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,at,Vector3(sw,0.12,sd),String(wood[step%2]))
 		s.box(root,at+Vector3(0,0.05,sd/2-0.02),Vector3(sw,0.025,0.05),gilt)
 		s.box(root,at+Vector3(0,0.061,sd/2-tread/2),Vector3(w*0.26,0.006,tread+0.02),carpet)
+		if data.has("screen"):
+			for side: int in [-1,1]:
+				s.box(root,at+Vector3(side*w*0.112,0.068,sd/2-tread/2),Vector3(0.042,0.012,tread),gilt)
 	var top: float = steps*0.12
 	var deck: float = d-steps*tread
 	var back: float = -d/2+0.12
@@ -270,8 +283,11 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,Vector3(x,top+0.1,z+0.02),Vector3(w*0.27,0.2,0.12),String(wood[2]))
 		for edge: float in [-1.0,1.0]:
 			s.box(root,Vector3(x+edge*w*0.125,top+tall/2,z+0.02),Vector3(0.06,tall,0.1),String(wood[1]))
-		for coil: int in 9:
-			s.box(root,Vector3(x+sin(coil*1.3+leaf)*w*0.07,top+0.4+coil*(tall-0.7)/9.0,z+0.07),Vector3(0.2,0.12,0.03),gilt if coil%3 else "e8d890")
+		if data.has("screen"):
+			_carved_leaf(Vector3(x,top,z),w*0.23,tall,leaf,gilt,String(data["screen"]))
+		else:
+			for coil: int in 9:
+				s.box(root,Vector3(x+sin(coil*1.3+leaf)*w*0.07,top+0.4+coil*(tall-0.7)/9.0,z+0.07),Vector3(0.2,0.12,0.03),gilt if coil%3 else "e8d890")
 	# The chair: too big for whoever sits in it.
 	var seat := Vector3(0,top,back+0.75)
 	s.box(root,seat+Vector3(0,0.3,0),Vector3(1.3,0.6,0.9),String(wood[1]))
@@ -285,6 +301,47 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,seat+Vector3(side*0.66,1.08,0.52),Vector3(0.1,0.08,0.1),"e8d890")
 		s.box(root,seat+Vector3(side*0.75,2.1,-0.4),Vector3(0.16,0.2,0.18),gilt)
 	s.box(root,seat+Vector3(0,0.12,0.62),Vector3(0.8,0.24,0.36),String(wood[0]))
+	if data.has("screen"):
+		# A second, thick bolster, and a matching low footrest.
+		s.box(root,seat+Vector3(0,0.715,0.048),Vector3(1.07,0.11,0.73),String(data.get("cushion","d8a830")))
+		s.box(root,seat+Vector3(0,0.25,0.62),Vector3(0.83,0.033,0.38),gilt)
+		for side: int in [-1,1]:
+			s.box(root,seat+Vector3(side*0.662,0.981,-0.04),Vector3(0.175,0.087,0.76),gilt)
+			s.box(root,seat+Vector3(side*0.458,1.281,-0.3),Vector3(0.052,1.16,0.074),"f4ce73")
+			# Tall bronze lamps, behind the front edge of the top step.
+			var foot := Vector3(side*(w*0.5-steps*tread-0.26),top,d*0.5-steps*tread-0.28)
+			s.box(root,foot+Vector3.UP*0.078,Vector3(0.445,0.155,0.445),"66442c")
+			s.box(root,foot+Vector3.UP*0.844,Vector3(0.113,1.38,0.113),"98733f")
+			for tier: int in 3:
+				s.box(root,foot+Vector3.UP*(0.23+0.59*tier),Vector3(0.19,0.1,0.19),gilt)
+			s.box(root,foot+Vector3.UP*1.56,Vector3(0.43,0.075,0.43),"dfad57")
+			s.box(root,foot+Vector3.UP*1.736,Vector3(0.209,0.294,0.209),"c44b2a")
+			s.box(root,foot+Vector3.UP*1.982,Vector3(0.085,0.217,0.085),"ffb754:glow")
+
+## Relief on the three folding screen leaves. Mirror the outer two so the
+## heads turn inwards and raise the pearl and horns above the throne.
+func _carved_leaf(foot: Vector3, w: float, h: float, leaf: int, gilt: String, lacquer: String) -> void:
+	s.box(root,foot+Vector3(0,h*0.5,0.066),Vector3(w,h-0.34,0.046),lacquer)
+	for side: int in [-1,1]:
+		s.box(root,foot+Vector3(side*w*0.48,h*0.5,0.102),Vector3(0.034,h-0.26,0.042),gilt)
+	for tier: int in 4:
+		s.box(root,foot+Vector3(0,h+0.146+tier*0.088,0),Vector3(w*(0.84-tier*0.23),0.091,0.16),gilt if tier%2 else lacquer)
+	var chart := [
+		"..+.#.....+..","...#..#...#..",".+..####+....","..##+##.###..",
+		"...##.##++++.","..##..#...#..",".+#.....+....","..##.....#.+.",
+		"...##..###...","....##.#.....",".+..+###...+.",
+		".###..####+..","...#....###..",".......+##...",
+		"....####.....","...##.....+#.",".+..###+.##..",".......##...."]
+	var mirror := -1.0 if leaf==2 else 1.0
+	var unit := Vector2(w/13.0,(h-0.42)/chart.size())
+	for y: int in chart.size():
+		var line: String = chart[y]
+		for x: int in line.length():
+			if line[x]==".":
+				continue
+			var raised := line[x]=="+"
+			var at := foot+Vector3((x-6)*mirror*unit.x,h-0.21-(y+0.5)*unit.y,0.115)
+			s.box(root,at,Vector3(unit.x,unit.y,0.083 if raised else 0.059),"ffe292" if raised else gilt)
 
 ## A sacred beast in gilt and glaze on its plinth beside a god (uproom.c: 雨神「天龙」、火神
 ## 「凤凰」): `beast` "dragon" (coiled, rearing, whiskered), "phoenix" (wings raised, a long

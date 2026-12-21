@@ -1,7 +1,9 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
+  "camera_size": 17.7,
+  "detailed_people": true,
+  "player_reveal": 2.16,
   "note": "太和殿 (native:imperial/throne_hall; 第九章 A): high and dark, the gilded dragon pillars with their lacquer gone in places to the red, 金砖 worn to a shine and cracked at the edges, the seven-step dais and the dragon throne with a thick cushion on it and a footstool before it (the boy's feet do not reach the floor); a carved dragon screen behind. Lamps on tall stands; the light falls in from the door.",
   "palette": {
     "wood": [
@@ -9,9 +11,11 @@
       "9a3428",
       "7a2420"
     ],
-    "wall": "8a3026"
+    "wall": "85271f",
+    "beam": "51271d",
+    "floor_wear": {"rock": "232328", "floor_wood": "443830"}
   },
-  "wall_height": 5.0,
+  "wall_height": 5.34,
   "wall_looks": [
     {
       "rect": [
@@ -32,35 +36,13 @@
     }
   ],
   "door_looks": {},
+  "surfaces": {"imperial.throne_hall": "rock"},
   "ground": {
-    "floor_wood": {
-      "style": "slabs",
-      "lengths": [
-        1,
-        1
-      ],
-      "depths": [
-        1,
-        1
-      ],
-      "cracks": 0.06,
-      "broken": 0.02,
-      "sunk": 0.0,
-      "tufts": 0.0,
-      "stones": [
-        "3a3a3e",
-        "424246",
-        "36363a",
-        "46464a"
-      ],
-      "worn": [
-        "5a5a5e",
-        "606064"
-      ],
-      "bed": "26262a",
-      "joint": 0.03,
-      "mud": "2e2e32",
-      "crack": "1e1e22",
+    "rock": {
+      "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2],
+      "joint": 0.018, "bed": "211f25", "broken": 0.036, "crack": "23252a",
+      "stones": ["414650:glazed_clay", "404453:glazed_clay", "4d4f58:glazed_clay", "4b4b52:glazed_clay", "494d55:glazed_clay", "424550:glazed_clay"],
+      "worn": ["5f5c60:glazed_clay", "55555d:glazed_clay", "4d4f58:glazed_clay"],
       "note": "金砖 (native:imperial/throne_hall: 其实是深灰的，磨得能照见人影，边上几块裂了缝)"
     },
     "boundary": {
@@ -100,73 +82,39 @@
       "walls": "plaster"
     }
   },
+  "light": {
+    "ambient": ["a1b4cd", "7978ad"], "ambient_energy": [0.39, 0.36],
+    "sun": ["ffe1ae", "b4b9ef"], "sun_energy": [0.32, 0.16],
+    "sun_angle": {"dawn": [-28, 122], "day": [-47, 150], "dusk": [-24, -138], "night": [-52, -109], "midnight": [-44, -158]},
+    "window_glow": 0.57, "lamp_glow": 1.03,
+    "carried": {"color": "ffc877", "range": 4.83, "day": 0.18, "night": 0.61}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-136, 52, 67, 266], "count": 38, "height": [0.36, 3.66], "size": [0.018, 0.025, 0.028], "color": "ffe4ad", "wind": [-0.06, -0.12], "alpha": 0.77, "day": true},
+      {"rect": [40, -301, 284, -118], "count": 25, "height": [0.5, 4.04], "size": [0.021, 0.026, 0.031], "color": "ffd68a", "wind": [-0.14, 0.059], "alpha": 0.66, "day": true},
+      {"rect": [-410, -172, -214, -16], "count": 15, "height": [0.61, 3.91], "size": [0.018, 0.023, 0.03], "color": "cbe2ee", "wind": [0.1, 0.07], "alpha": 0.46, "day": true}
+    ]
+  },
   "props": [
-    {
-      "kind": "stains",
-      "at": [
-        0,
-        60
-      ],
-      "size": [
-        120,
-        420
-      ],
-      "count": 10,
-      "colors": [
-        "5a5a5e",
-        "606064"
-      ],
-      "note": "the 金砖 worn bright from the door to the dais"
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        -260,
-        -120
-      ],
-      "paper": "e8b050",
-      "height": 3.8
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        260,
-        -120
-      ],
-      "paper": "e8b050",
-      "height": 3.8
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        -260,
-        160
-      ],
-      "paper": "e8b050",
-      "height": 3.8
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        260,
-        160
-      ],
-      "paper": "e8b050",
-      "height": 3.8
-    },
-    {
-      "kind": "glow",
-      "at": [
-        0,
-        -200
-      ],
-      "color": "ffd090",
-      "day": 0.3,
-      "night": 0.8,
-      "range": 9.0,
-      "height": 2.4,
-      "note": "the lamps by the throne"
-    }
+    {"kind": "runner", "at": [-8, -171], "size": [112, 74], "cloth": "781c1a", "border": "c58e48", "motif": "a13b20", "weave": "waves", "elevation": 0.081, "note": "a short tab of silk at the foot of the seven steps"},
+    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 239], "height": 4.9, "rotation": 194, "soft": true, "rays": 9, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.051, 0.007], "note": "the high doors open on the bright court"},
+    {"kind": "window", "at": [-446, -145], "rotation": 90, "size": [125, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "glow", "at": [-426, -141], "color": "b9cbe9", "height": 3.06, "range": 6.84, "day": 0.58, "night": 0.46},
+    {"kind": "window", "at": [-446, 91], "rotation": 90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [446, -145], "rotation": -90, "size": [125, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [446, 91], "rotation": -90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "glow", "at": [425, 93], "color": "adc7e0", "height": 3.22, "range": 6.27, "day": 0.52, "night": 0.24},
+    {"kind": "window", "at": [272, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [271, -315], "size": [93, 203], "height": 4.19, "rotation": -48, "soft": true, "rays": 6, "floor_patch": false, "light": "ffe3aa", "color": "ffda96", "range": 9.6, "day": 1.39, "night": 0.19, "haze": [0.063, 0.009]},
+    {"kind": "window", "at": [-288, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "banner_cloth", "at": [-143, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},
+    {"kind": "banner_cloth", "at": [127, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-290, -96], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.049},
+    {"kind": "hanging_lantern", "at": [274, -96], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.053},
+    {"kind": "hanging_lantern", "at": [-290, 153], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.04},
+    {"kind": "hanging_lantern", "at": [274, 153], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.032},
+    {"kind": "glow", "at": [-8, -225], "color": "ffcf77", "day": 1.07, "night": 1.43, "range": 6.83, "height": 3.94, "note": "the lamps by the throne"}
   ],
   "actors": {
     "default": {

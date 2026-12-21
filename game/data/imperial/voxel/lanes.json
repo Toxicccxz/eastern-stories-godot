@@ -2,33 +2,16 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
+  "camera_size": 15.9,
   "note": "西长街、养心门外 (native:imperial/lanes_south, lanes_north, yangxin_gate; 第九章 B): two red walls and a strip of sky, palace lanterns on iron hooks at the wall heads with torn paper, moss in a line at the walls' foot, the brick worn down the middle, shut side gates between their cheeks; the north end wider, cracked vats full of rain by the west wall, the garden's 垂花门 north; the 养心门's faded gold board, a light in the crack. By night: the lanterns' pools of light and the dark between them — the 禁军's lantern going up and down.",
-  "palette": {
-    "wood": [
-      "7a2a22",
-      "8a3428",
-      "6a2420"
-    ],
-    "wall": "a8362a"
-  },
-  "wall_height": 5.2,
+  "palette": {"wood": ["7a2a22", "8a3428", "6a2420"], "wall": "a8362a", "floor_wear": {"floor_yard": "6b676c"}},
+  "wall_height": 4.74,
   "wall_looks": [
     {
-      "rect": [
-        -2000,
-        -2000,
-        2000,
-        2000
-      ],
+      "rect": [-2000, -2000, 2000, 2000],
       "style": "palace",
-      "colors": [
-        "a8362a",
-        "b03c2e",
-        "9c3226",
-        "ac3a2c"
-      ],
-      "coping": "b0862c:gloss",
+      "colors": ["933427", "922924", "a03527", "9c3023"],
+      "coping": "cb8532:gloss",
       "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot"
     }
   ],
@@ -36,286 +19,132 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
-      "lengths": [
-        2,
-        3
-      ],
-      "depths": [
-        2,
-        2
-      ],
-      "cracks": 0.1,
-      "broken": 0.04,
+      "lengths": [2, 3],
+      "depths": [1, 2],
+      "cracks": 0.088,
+      "broken": 0.089,
       "sunk": 0.03,
       "tufts": 0.03,
-      "stones": [
-        "8e8c86",
-        "96948c",
-        "86847e",
-        "9c9a92"
-      ],
-      "worn": [
-        "a6a49c",
-        "aeaca4"
-      ],
-      "bed": "6a6862",
-      "joint": 0.04,
+      "stones": ["535567", "565666", "484f61", "5b5d68", "625e6a"],
+      "worn": ["797475", "72727a:gloss"],
+      "bed": "47424a",
+      "joint": 0.018,
       "mud": "7a7870",
       "crack": "5a5852",
-      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through"
+      "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through",
+      "hewn": true,
+      "moss": "565f38",
+      "moss_chance": 0.37,
+      "drain": ["746762", "554f52", "292330", "62575b"]
     },
-    "boundary": {
-      "style": "scree",
-      "colors": [
-        "8a8478",
-        "948e82",
-        "807a6e"
-      ],
-      "gravel": 0.3,
-      "stones": 0.02,
-      "pebbles": [
-        "a8a294",
-        "9a9486"
-      ]
-    }
+    "boundary": {"style": "scree", "colors": ["8a8478", "948e82", "807a6e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["a8a294", "9a9486"]}
   },
   "flora": {
     "grass_density": 0.05,
-    "density": {
-      "floor_yard": 0.04,
-      "town_ground": 0.4,
-      "boundary": 0.4
-    },
-    "grass_colors": [
-      "7a8a4a",
-      "8a9a54",
-      "6e7e42",
-      "96a25c"
-    ],
-    "flower_threshold": 1.0,
+    "density": {"floor_yard": 0.04, "town_ground": 0.4, "boundary": 0.4},
+    "grass_colors": ["7a8a4a", "8a9a54", "6e7e42", "96a25c"],
+    "flower_threshold": 1,
     "tree_kinds": [],
     "wind": 0.5,
     "butterflies": 0
   },
   "life": {},
   "props": [
-    {
-      "kind": "trail",
-      "points": [
-        [
-          -272,
-          744
-        ],
-        [
-          -272,
-          260
-        ],
-        [
-          -272,
-          -240
-        ],
-        [
-          -272,
-          -724
-        ]
-      ],
-      "color": "a6a49c",
-      "note": "the lane worn down the middle"
-    },
-    {
-      "kind": "stains",
-      "at": [
-        -386,
-        272
-      ],
-      "size": [
-        28,
-        1000
-      ],
-      "count": 26,
-      "colors": [
-        "5a6a4a",
-        "4e5e42",
-        "66744e"
-      ],
-      "note": "moss in a line at the walls' foot (native:imperial/lanes_south: 墙根长着一溜青苔)"
-    },
-    {
-      "kind": "stains",
-      "at": [
-        -158,
-        272
-      ],
-      "size": [
-        28,
-        1000
-      ],
-      "count": 26,
-      "colors": [
-        "5a6a4a",
-        "4e5e42",
-        "66744e"
-      ]
-    },
-    {
-      "kind": "stains",
-      "at": [
-        -410,
-        -584
-      ],
-      "size": [
-        150,
-        220
-      ],
-      "count": 12,
-      "colors": [
-        "4a5a52",
-        "3e4c46",
-        "5a6a4a"
-      ],
-      "note": "the wet under the cracked vats"
-    },
-    {
-      "kind": "glow",
-      "at": [
-        474,
-        -544
-      ],
-      "color": "ffc078",
-      "day": 0.0,
-      "night": 0.7,
-      "range": 4.0,
-      "height": 1.2,
-      "note": "native:imperial/yangxin_gate: 门缝里透出一点灯光"
-    },
+    {"kind": "trail", "points": [[-272, 744], [-272, 260], [-272, -240], [-272, -724]], "color": "797475", "note": "脚步磨亮的青砖"},
+    {"kind": "stains", "at": [-386, 272], "size": [28, 1000], "count": 26, "colors": ["5a6a4a", "4e5e42", "66744e"], "note": "moss in a line at the walls' foot (native:imperial/lanes_south: 墙根长着一溜青苔)"},
+    {"kind": "stains", "at": [-158, 272], "size": [28, 1000], "count": 26, "colors": ["5a6a4a", "4e5e42", "66744e"]},
+    {"kind": "stains", "at": [-410, -584], "size": [150, 220], "count": 12, "colors": ["4a5a52", "3e4c46", "5a6a4a"], "note": "the wet under the cracked vats"},
+    {"kind": "glow", "at": [474, -544], "color": "ffc078", "day": 0.26, "night": 1.29, "range": 4, "height": 1.2, "note": "native:imperial/yangxin_gate: 门缝里透出一点灯光"},
     {
       "kind": "red_door",
-      "at": [
-        -397,
-        -112
-      ],
-      "size": [
-        64,
-        16
-      ],
+      "at": [-397, -112],
+      "size": [64, 16],
       "rotation": 90,
       "leaf": "8a2a22",
-      "trim": "b08a2e",
+      "trim": "a38547",
       "wall_mounted": true,
-      "note": "the lane's side gates, shut: red leaves, dull gilt bands"
+      "note": "the lane's side gates, shut: red leaves, dull gilt bands",
+      "flakes": ["6c3422", "a35c39", "75341f", "bb8b61"]
     },
-    {
-      "kind": "red_door",
-      "at": [
-        -147,
-        64
-      ],
-      "size": [
-        64,
-        16
-      ],
-      "rotation": 270,
-      "leaf": "7e2620",
-      "trim": "b08a2e",
-      "wall_mounted": true
-    },
-    {
-      "kind": "red_door",
-      "at": [
-        -397,
-        240
-      ],
-      "size": [
-        64,
-        16
-      ],
-      "rotation": 90,
-      "leaf": "92302a",
-      "trim": "b08a2e",
-      "wall_mounted": true
-    },
-    {
-      "kind": "red_door",
-      "at": [
-        -147,
-        416
-      ],
-      "size": [
-        64,
-        16
-      ],
-      "rotation": 270,
-      "leaf": "8a2a22",
-      "trim": "b08a2e",
-      "wall_mounted": true
-    },
-    {
-      "kind": "red_door",
-      "at": [
-        -397,
-        592
-      ],
-      "size": [
-        64,
-        16
-      ],
-      "rotation": 90,
-      "leaf": "7e2620",
-      "trim": "b08a2e",
-      "wall_mounted": true
-    },
+    {"kind": "red_door", "at": [-147, 64], "size": [64, 16], "rotation": 270, "leaf": "7e2620", "trim": "a38547", "wall_mounted": true, "flakes": ["6c3422", "a35c39", "75341f", "bb8b61"]},
+    {"kind": "red_door", "at": [-397, 240], "size": [64, 16], "rotation": 90, "leaf": "92302a", "trim": "a38547", "wall_mounted": true, "flakes": ["6c3422", "a35c39", "75341f", "bb8b61"]},
+    {"kind": "red_door", "at": [-147, 416], "size": [64, 16], "rotation": 270, "leaf": "8a2a22", "trim": "a38547", "wall_mounted": true, "flakes": ["6c3422", "a35c39", "75341f", "bb8b61"]},
+    {"kind": "red_door", "at": [-397, 592], "size": [64, 16], "rotation": 90, "leaf": "7e2620", "trim": "a38547", "wall_mounted": true, "flakes": ["6c3422", "a35c39", "75341f", "bb8b61"]},
     {
       "kind": "gateway",
       "posts": "8e2a22",
       "timber": "4a6258",
-      "roof": "b0862c",
+      "roof": "567773",
       "height": 3.9,
       "lanterns": false,
-      "at": [
-        -272,
-        -800
-      ],
-      "size": [
-        176,
-        32
-      ],
+      "at": [-272, -800],
+      "size": [176, 32],
       "lotus": true,
-      "note": "native:imperial/lanes_north: 北头一道垂花门通御花园 — hanging posts with lotus buds under a glazed cap"
+      "note": "native:imperial/lanes_north: 北头一道垂花门通御花园 — hanging posts with lotus buds under a glazed cap",
+      "swept": true,
+      "faded": "896e4c",
+      "worn": true,
+      "lantern": "f6a53e:glow",
+      "frieze": "3b6a61",
+      "pendants": true
     },
     {
       "kind": "gateway",
       "posts": "8e2a22",
       "timber": "4a6258",
-      "roof": "b0862c",
+      "roof": "bd853b",
       "height": 3.9,
-      "lanterns": false,
-      "at": [
-        496,
-        -544
-      ],
-      "size": [
-        176,
-        32
-      ],
+      "lanterns": true,
+      "at": [496, -544],
+      "size": [176, 32],
       "rotation": 90,
       "text": "养心门",
       "board": "1e2c52",
       "letters": "a89048",
-      "note": "native:imperial/yangxin_gate: 门楣上的匾写着「养心门」，金字褪成了土黄"
-    }
-  ],
-  "actors": {
-    "default": {
-      "coat": "6a5a48"
+      "note": "native:imperial/yangxin_gate: 门楣上的匾写着「养心门」，金字褪成了土黄",
+      "swept": true,
+      "faded": "896e4c",
+      "worn": true,
+      "lantern": "f6a53e:glow",
+      "frieze": "464d51"
     },
-    "native.npc.feng_ce": {
-      "coat": "e0dcd4",
-      "note": "素白的武官袍服"
-    }
+    {
+      "kind": "far_ground",
+      "swells": true,
+      "atlas": false,
+      "at": [0, -68],
+      "size": [3200, 3600],
+      "colors": ["293b36", "5f6641", "635044"],
+      "elevation": -1.5,
+      "shelves": ["273834", "394529", "444e32", "696434", "585331", "3c4b32"],
+      "grove": [{"species": "maple", "colors": ["252426", "33282b", "13363a", "233c37", "335645", "4f6941", "849349", "bcbd64"], "scale": 0.73}, {"species": "maple", "colors": ["413124", "664025", "5e381e", "8e5623", "c78125", "e9ab22", "ffc745", "ffe694"], "scale": 0.63}]
+    },
+    {"kind": "glow", "at": [-327, 342], "height": 2.98, "range": 5.6, "day": 0.05, "night": 1.55, "color": "ffac61"},
+    {"kind": "glow", "at": [-204, 65], "height": 2.65, "range": 5.65, "day": 0.04, "night": 1.69, "color": "ffac61"},
+    {"kind": "glow", "at": [-314, -628], "height": 2.1, "range": 5.7, "day": 0.19, "night": 1.39, "color": "ffac61"},
+    {"kind": "glow", "at": [-193, 572], "height": 2.3, "range": 5.4, "day": 0.09, "night": 1.35, "color": "ffac61"},
+    {"kind": "glow", "at": [316, -538], "height": 1.83, "range": 6.6, "day": 0.39, "night": 1.02, "color": "ffac61"}
+  ],
+  "actors": {"default": {"coat": "6a5a48"}, "native.npc.feng_ce": {"coat": "e0dcd4", "note": "素白的武官袍服"}},
+  "surfaces": {"imperial.lanes_south": "floor_yard", "imperial.lanes_north": "floor_yard", "imperial.yangxin_gate": "floor_yard"},
+  "detailed_people": true,
+  "npc_reveal": 1.31,
+  "player_reveal": 1.48,
+  "light": {
+    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
+    "ambient_energy": {"dawn": 0.65, "day": 0.79, "dusk": 0.68, "night": 0.73, "midnight": 0.45},
+    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
+    "sun_energy": {"dawn": 1.28, "day": 1.53, "dusk": 1.12, "night": 0.5, "midnight": 0.33},
+    "sun_angle": {"dawn": [-16, -81], "day": [-49, -22], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
+    "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
+    "lamp_glow": 1.06,
+    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 0.88, "threshold": 0.65, "bloom": 0.024},
+    "carried": {"color": "ffbd7d", "range": 3.7, "day": 0, "night": 0.39}
   },
-  "surfaces": {
-    "imperial.lanes_south": "floor_yard",
-    "imperial.lanes_north": "floor_yard",
-    "imperial.yangxin_gate": "floor_yard"
+  "sunbreaks": {"rect": [-760, -940, 760, 970], "axis": [-0.86, 0.52], "shade": "383655", "amount": 0.64, "flecks": 0.55, "stone_wear": 0.36},
+  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0.104, "openings": [[-264, 531, 80, 0.97], [-266, 124, 68, 1.13], [-263, -201, 74, 1.24], [-314, -684, 130, 0.81], [190, -567, 74, 1.06], [387, -545, 94, 1.24]]},
+  "ambience": {
+    "dust": [{"rect": [-382, -704, -160, 696], "count": 82, "color": "ffca7c", "height": [0.33, 4.1], "wind": [0.08, 0.59], "day": true}],
+    "fall": [{"rect": [-499, -742, -310, -481], "count": 11, "height": 4.4, "colors": ["ad5636", "ffbc38", "b27831"], "wind": [0.37, 0.24]}]
   }
 }

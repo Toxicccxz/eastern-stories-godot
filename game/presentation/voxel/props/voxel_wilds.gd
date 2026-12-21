@@ -1537,6 +1537,35 @@ func _stakes(w: float, d: float) -> void:
 		s.tilted_box(root,Vector3(x,h/2,0),Vector3(0.18,h,0.18),_pick(wood),Vector3(rng.randf_range(-0.06,0.06),0,rng.randf_range(-0.06,0.06)))
 		s.box(root,Vector3(x,h+0.06,0),Vector3(0.1,0.14,0.1),"b59d78")
 	s.box(root,Vector3(0,0.5,0),Vector3(w,0.06,0.22),String(data.get("rope","8e7c55")))
+	if data.get("targets", false):
+		_straw_targets(w, d, float(data.get("height", 1.6)))
+
+
+## Rolled straw discs rested on the stake tops. Keep the shafts within the
+## butt's footprint even at the deep end of the fletching.
+func _straw_targets(w: float, d: float, height: float) -> void:
+	var count := maxi(1, floori(w / 1.16))
+	var pitch := w / count
+	var unit := minf(pitch / 10.0, 0.118)
+	s.box(root, Vector3.UP * height, Vector3(w,0.115,0.24), "573720")
+	for i: int in count:
+		var centre := Vector3((i+0.5)*pitch-w/2, height+unit*4.6, 0)
+		for row: int in range(-4,5):
+			var columns := 9 - 2*maxi(0, absi(row)-2)
+			var p := centre + Vector3.UP * (unit*row)
+			s.box(root, p, Vector3(unit*columns,unit,0.22), "c58332" if row%2 else "d89440")
+			for side: int in [-1,1]:
+				var face := p + Vector3(0,0,side*0.122)
+				s.box(root, face, Vector3(unit*(columns-0.48),unit*0.94,0.03), "ebc36e" if row%2 else "f4d48d")
+				if absi(row) <= 2:
+					s.box(root, face+Vector3(0,0,side*0.022), Vector3(unit*(3 if absi(row)==2 else 5),unit,0.023), "733623")
+				if absi(row) <= 1:
+					s.box(root, face+Vector3(0,0,side*0.043), Vector3(unit*(3 if row==0 else 1),unit,0.022), "ec4221")
+		for j: int in 1+i%2:
+			var at := centre + Vector3((0.52-i%2-j)*unit, (1.45-i%2-2*j)*unit, 0.18)
+			var reach := minf(0.31,d*0.3)
+			s.box(root, at+Vector3.BACK*reach*0.5, Vector3(0.026,0.026,reach), "422418")
+			s.box(root, at+Vector3.BACK*reach*0.83, Vector3(0.039,0.075,reach*0.32), "fbf3d5")
 
 ## 大坑 (keep3.c): a pit dug in the floor, skulls soaking in a stinking yellow water.
 func _skull_pit(w: float, d: float) -> void:

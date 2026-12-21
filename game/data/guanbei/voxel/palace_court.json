@@ -2,44 +2,51 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
+  "camera_size": 16.8,
+  "detailed_people": true,
   "note": "王府前院、王府校场 (native:guanbei/palace_yard, drill; 关北 B): the forecourt behind the faded red gate — the whitewashed screen wall scored with old knife marks, the yard swept bare (the one clean place in town), two flag poles with the 王府's banners, the lanterns under the hall's eave, three steps up to its door; the drill yard east of it — the posts with their left shoulders hacked away, the butts, the hitching rail with two ponies, chips and sand, 郭承 and his men. Old and plain: rammed-earth walls, faded red woodwork, the 石青 scrollwork on the beams.",
-  "palette": {"wood": ["7a4a3a", "8a5a48", "6a4030"], "wall": "b89a66"},
+  "palette": {"wood": ["7a4a3a", "8a5a48", "6a4030"], "wall": "b89a66", "floor_wear": {"town_ground": "b97944", "floor_yard": "ba9d78"}},
   "wall_height": 3.2,
   "wall_looks": [
-    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["b89a66", "c4a670", "ac8e5c", "ccb07c"], "note": "rammed earth round both yards, pale at the foot"}
+    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["c79058", "c08451", "b67c4c", "cb985d"], "note": "rammed earth round both yards, pale at the foot"}
   ],
   "surfaces": {"guanbei.palace_yard": "floor_yard"},
   "door_looks": {
     "guanbei.palace.gate": {"kind": "old_gate", "leaf": "c8867a", "studs": "1a1816", "open": true, "size": [104, 32], "note": "王府大门 (native:guanbei/palace_front: 朱漆的大门褪得发白，门钉倒是黑亮的): faded red leaves, black studs, swung open once the guards let one in; narrowed to the gate house's doorway"}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.08, "broken": 0.03, "sunk": 0.03, "tufts": 0.0, "stones": ["b4a06c", "bca876", "ac9864", "c0ac7a"], "worn": ["a89460", "b09c68"], "bed": "9a8a5a", "joint": 0.05, "mud": "a89460", "crack": "8a7a4e", "note": "the forecourt paved in yellow stone, swept"},
-    "town_ground": {"style": "scree", "colors": ["a89060", "b49c6a", "9c8456"], "gravel": 0.3, "stones": 0.02, "pebbles": ["c4ac74", "b49c64"], "note": "the drill yard, trodden hard (native:guanbei/drill: 踩得比石头还硬)"},
+    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.08, "broken": 0.03, "sunk": 0.03, "tufts": 0.0, "stones": ["be9f74", "c4a980", "cbae82", "b7986e", "ac926e"], "worn": ["ceac7b", "d5b588"], "bed": "785239", "joint": 0.043, "mud": "b6875e", "crack": "83583c", "note": "the forecourt paved in yellow stone, swept"},
+    "town_ground": {"style": "scree", "colors": ["764833", "905531", "9c6339", "a76b38", "b1753d", "bc8750", "c7985f", "d7ac73"], "gravel": 0.2, "stones": 0.012, "pebbles": ["dbb87b", "a76540", "8d5437"], "paddock": {"chaff": ["ae6f32", "d29848", "f4c576"], "hoofprints": [[[178, 144], [258, 112], [356, 95], [550, 72]], [[453, 28], [386, -38], [331, -85], [211, -91]]]}, "note": "the drill yard, trodden hard (native:guanbei/drill: 踩得比石头还硬)"},
     "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
   },
   "flora": {"grass_density": 0.02, "density": {"floor_yard": 0.0, "town_ground": 0.01, "boundary": 0.3}, "grass_colors": ["9a8c52", "8a9458", "a89e62", "b8aa6a"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.4, "butterflies": 0},
+  "sunbreaks": {"rect": [-790, -332, 770, 320], "axis": [-0.72, 0.58], "shade": "424579", "amount": 0.58, "flecks": 0.24},
+  "ambience": {"dust": [{"rect": [122, -143, 601, 70], "height": [0.1, 1.65], "wind": [1.27, 0.21], "day": true, "color": "efc58c", "count": 49, "size": [0.042, 0.034, 0.034]}]},
   "light": {
-    "areas": [
-      {"rect": [-1000, -1000, 1000, 1000], "sky": ["ccd6e0", "162639"], "ambient": ["ece4cc", "5878a9"], "ambient_energy": [0.5, 0.3], "sun": ["fff4d0", "beb6a7"], "sun_energy": [1.0, 0.32], "note": "both yards lie open to the sky"}
-    ]
+    "ambient": ["a2b8df", "7590ce"], "ambient_energy": [0.68, 0.52], "sun": ["ffdda2", "a6caff"], "sun_energy": [1.19, 0.42],
+    "sun_angle": {"dawn": [-18, -56], "day": [-43, -42], "dusk": [-21, 63], "night": [-41, 37]},
+    "carried": {"color": "ffc777", "range": 4.0, "day": 0, "night": 0.49}
   },
   "life": {
     "guanbei.palace_yard": {"walls": "earth"},
     "guanbei.drill": {"walls": "earth"}
   },
   "props": [
-    {"kind": "banner", "at": [-672, -208], "size": [16, 16], "height": 4.6, "cloth": "8a4a3a", "trim": "d8b050", "note": "the 王府's banners on the two flag poles (the layout's posts)"},
-    {"kind": "banner", "at": [-32, -208], "size": [16, 16], "height": 4.6, "cloth": "8a4a3a", "trim": "d8b050"},
-    {"kind": "hanging_lantern", "at": [-120, -296], "paper": "e0b060", "height": 2.8, "note": "lanterns under the hall's eave, either side of its door (native:guanbei/palace_yard: 廊下两盏灯笼)"},
-    {"kind": "hanging_lantern", "at": [120, -296], "paper": "e0b060", "height": 2.8},
-    {"kind": "glow", "at": [0, -280], "color": "ffc080", "day": 0.0, "night": 0.8, "range": 8.0, "height": 2.6, "note": "the eave's light at night"},
-    {"kind": "stains", "at": [0, 0], "size": [300, 400], "count": 6, "colors": ["b09c68", "bca876"], "note": "the yard swept — only the trodden line from the gate round the screen wall to the steps"},
-    {"kind": "trail", "points": [[0, 240], [-120, 160], [-120, 0], [0, -120], [0, -240]], "color": "a89460", "note": "the way round the screen wall"},
-    {"kind": "torch", "at": [236, -224], "size": [16, 16], "height": 2.0, "note": "torches on the drill yard's north wall"},
-    {"kind": "torch", "at": [580, -224], "size": [16, 16], "height": 2.0},
-    {"kind": "stains", "at": [700, -100], "size": [400, 300], "count": 10, "colors": ["8a7a4e", "9a8858", "7a6a44"], "note": "the drill yard trodden hard, chips round the posts"},
-    {"kind": "straw_patch", "at": [560, 60], "size": [80, 40], "note": "straw by the hitching rail"}
+    {"kind": "far_ground", "atlas": false, "swells": true, "at": [0, 0], "size": [3392, 2464], "colors": ["4c523f", "777048", "9f794b"], "shelves": ["715937", "80613e", "795839", "756239", "81633b", "8f6a43"], "elevation": -1.55},
+    {"kind": "far_ground", "atlas": false, "at": [985, -46], "size": [586, 1344], "colors": ["625e38", "8f863a", "b78e45"], "clearing": [0.8, 0.3, 4.74, 10.8], "clearing_color": "b17b43", "yurts": [{"offset": [-1.23, -5.8], "radius": 2.46, "height": 2.17, "felt": "d2c39c", "band": "872d1d", "door": "813424", "pattern": "deer"}, {"offset": [1.91, 0.85], "radius": 1.88, "height": 1.92, "felt": "b8b294", "band": "255862", "door": "73422c", "pattern": "cloud"}, {"offset": [-1.63, 6.14], "radius": 2.18, "height": 2.12, "felt": "dfc6a3", "band": "3e6562", "door": "a76130"}], "elevation": -0.79, "note": "The felt roofs beyond the eastern wall, just visible from the drill yard."},
+    {"kind": "banner", "at": [-672, -208], "size": [16, 16], "height": 4.6, "brocade_width": 1.29, "pole": "694028", "cloth": "913227", "trim": "e2a64b", "wall_mounted": true, "occludes": true, "note": "Cloth and crossbar only. The stays and masts come from the two blocking posts."},
+    {"kind": "banner", "at": [-32, -208], "size": [16, 16], "height": 4.6, "brocade_width": 1.29, "pole": "694028", "cloth": "832d29", "trim": "d79d48", "wall_mounted": true, "occludes": true},
+    {"kind": "gallery_eaves", "at": [-352, -272], "size": [531, 92], "elevation": 3.24, "battens": "752922", "moss": "ac7d49", "tiles": ["314852", "285058", "2d5c5f", "2b464f", "446568"], "wear": 0.13, "occludes": true, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-442, -232], "ribbed": 1.22, "paper": "d74721", "glow": "ffad4e", "height": 2.91, "flicker": 0.055},
+    {"kind": "hanging_lantern", "at": [-262, -232], "ribbed": 1.22, "paper": "d74721", "glow": "ffad4e", "height": 2.91, "flicker": 0.044},
+    {"kind": "glow", "at": [0, -280], "color": "ffc080", "day": 0, "night": 0.8, "range": 8, "height": 2.6, "note": "the eave's light at night"},
+    {"kind": "glow", "at": [-352, -231], "color": "ffb867", "day": 0.04, "night": 1.19, "range": 6.1, "height": 1.9},
+    {"kind": "glow", "at": [-352, 245], "color": "ffa457", "day": 0, "night": 1.03, "range": 6.7, "height": 1.4},
+    {"kind": "stains", "at": [-352, -10], "size": [254, 438], "count": 8, "colors": ["b1916a", "cfaf86"], "note": "Only the worn edges round the screen betray the traffic."},
+    {"kind": "torch", "at": [236, -203], "size": [16, 16], "wall_mounted": true, "height": 2.35, "range": 7.4, "day": 0.21, "night": 2.14},
+    {"kind": "torch", "at": [580, -203], "size": [16, 16], "wall_mounted": true, "height": 2.35, "range": 7.7, "day": 0.21, "night": 2.22},
+    {"kind": "tracks", "points": [[148, -56], [216, -93], [320, -59], [476, -92]], "print": "boot", "color": "87502c"},
+    {"kind": "straw_patch", "at": [221, 139], "size": [116, 62], "note": "Chaff trampled in by the two saddles on the hitching rail."}
   ],
   "actors": {
     "default": {"coat": "6a5a48"}
