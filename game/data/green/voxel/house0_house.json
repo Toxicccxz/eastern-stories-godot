@@ -1,17 +1,27 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
+  "camera_size": 13.8,
   "note": "house0.c: 一间简陋的民宅，阴暗窄小的屋内散著一地的柴火和各式工具。屋角的石炉上闪著微弱的火光… Dark: one small window, the stove's weak fire.",
-  "palette": {"wood": ["5e4f3c", "6a5843", "735f48", "584a38"], "wall": "8a7a5e"},
-  "light": {"ambient": ["a39684", "5f6676"], "ambient_energy": [0.36, 0.28], "sun_energy": [0.22, 0.06]},
+  "palette": {"wood": ["5e4f3c", "6a5843", "735f48", "584a38"], "wall": "8a7a5e", "beam": "472724"},
+  "light": {"ambient": ["819dad", "7788aa"], "ambient_energy": [0.41, 0.41], "sun": ["ffcc87", "93c2f7"], "sun_energy": [0.43, 0.2], "sun_angle": {"dawn": [-27, -41], "day": [-43, 36], "dusk": [-24, 68], "night": [-54, 53]}, "window_glow": 1.03, "carried": {"color": "ffc581", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49}},
   "props": [
-    {"kind": "window", "at": [90, -192], "size": [48, 16], "rotation": 0},
+    {"kind": "window", "at": [142, -172], "size": [64, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [142, -169], "size": [65, 120], "height": 2.85, "soft": true, "rotation": -6, "rays": 5, "color": "f9d897", "light": "f9d897", "day": 1.22, "night": 0.21, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
+    {"kind": "glow", "at": [-189, -129], "color": "ff8540", "day": 0.72, "night": 1.13, "range": 4.68, "height": 1.13},
+    {"kind": "tool_hooks", "at": [-30, -172], "size": [50, 16], "wall_mounted": true, "tools": "sickles"},
+    {"kind": "straw_cape", "at": [-235, 47], "size": [44, 16], "wall_mounted": true, "rotation": 90},
     {"kind": "straw_patch", "at": [-150, 110], "size": [64, 40]},
     {"kind": "firewood", "at": [60, 40], "size": [48, 24], "note": "散著一地的柴火"},
     {"kind": "clutter", "items": ["bucket"], "at": [-120, -110], "size": [24, 24]},
     {"kind": "clutter", "items": ["sandals"], "at": [-60, 150], "size": [24, 16]},
     {"kind": "clutter", "items": ["bowls"], "at": [-150, -60], "size": [24, 24]}
   ],
-  "actors": {"default": {"coat": "b3a98c"}}
+  "actors": {"default": {"coat": "b3a98c"}},
+  "detailed_people": true,
+  "wall_height": 3.46,
+  "life": {"green.house0": {"hang": 0.07, "hangings": ["string_hang:chili", "string_hang:garlic"]}},
+  "wall_looks": [{"rect":[-272, -208, 272, 208], "style":"boards", "colors":["654636", "644338", "765339", "714932", "634535"]}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["856044", "785239", "865035", "8b5f3e", "704937"]}},
+  "ambience": {"dust": [{"rect":[100, -157, 172, 32], "color":"ffdfaa", "count":11, "day":true, "wind":[0.11, 0.02], "height":[0.34, 2.9]}]}
 }

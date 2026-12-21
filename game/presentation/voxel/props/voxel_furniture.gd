@@ -39,6 +39,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,0.43,z),Vector3(0.15,0.86,0.15),_shade(wood,0.3,"765138"))
 			if data.has("awning"):
 				_desk_awning(w, d, data["awning"])
+			if data.get("stonework", false):
+				_masons_bench(w, d)
+				return true
 			# Tucked seats remain inside the authored table collision footprint; `askew` (a seed)
 			# leaves them pushed back and turned, as the last sitters left them.
 			var served: bool = data.get("set","") in Tableware.SETTINGS
@@ -857,7 +860,7 @@ func _kang(w: float, d: float, look: Dictionary) -> void:
 ## a footrest in front; set on a low dais (`dais`, its colour `dais_color`) in a hall.
 func _grand_chair(w: float, d: float, look: Dictionary) -> void:
 	if look.has("carved_stone"):
-		_carved_chair(w, d, String(look["carved_stone"]))
+		_carved_chair(w, d, String(look["carved_stone"]), String(look.get("cushion", "")))
 		return
 	var lacquer: String = _wood(look,"wood","1f1b19")
 	var trim: String = _wood(look,"trim","b8923e")
@@ -890,7 +893,7 @@ func _grand_chair(w: float, d: float, look: Dictionary) -> void:
 
 ## A seat cut in one piece. Weather takes the corners off the high back
 ## but the palms have left pale, polished hollows in the armrests.
-func _carved_chair(w: float, d: float, stone: String) -> void:
+func _carved_chair(w: float, d: float, stone: String, cushion: String) -> void:
 	var base := s.color(stone)
 	var edge := base.lightened(0.24).to_html(false)
 	var dark := base.darkened(0.26).to_html(false)
@@ -917,6 +920,14 @@ func _carved_chair(w: float, d: float, stone: String) -> void:
 		s.box(root, Vector3(x, 1.124, 0.219), Vector3(0.15, 0.009, 0.156), "97aaa4:gloss")
 		for j: int in 4:
 			s.box(root, Vector3(x + (j - 1.5) * 0.034, 1.124, 0.325), Vector3(0.024, 0.008, 0.081 - absf(j - 1.5) * 0.023), "96a9a3:gloss")
+	if not cushion.is_empty():
+		# Fitted seat pad with piping and a row of short tassels down the front edge.
+		s.box(root, Vector3(0, 0.765, d * 0.072), Vector3(w * 0.58, 0.091, d * 0.56), cushion)
+		s.box(root, Vector3(0, 0.797, d * 0.355), Vector3(w * 0.56, 0.022, 0.021), "d7aa59")
+		for i: int in range(-3, 4):
+			var x := w * 0.081 * i
+			s.box(root, Vector3(x, 0.719, d * 0.369), Vector3(w * 0.047, 0.13, 0.035), "d99b44" if i % 2 else cushion)
+		return
 	for j: int in 11:
 		var leaf := Vector3(rng_local.randf_range(-0.5, 0.48), 0.732 + j * 0.002, rng_local.randf_range(-0.31, 0.33))
 		s.tilted_box(root, leaf, Vector3(0.13, 0.018, 0.071), ["ae4824", "ce8029", "884623"][j % 3], Vector3(0, j * 1.47, 0.12))
@@ -1069,14 +1080,81 @@ func _chimney(w: float, d: float, stone: Array) -> void:
 		s.box(root,at+Vector3.RIGHT*span*split/2,Vector3(span*(1.0-split)-0.01,0.205,depth),String(stone[(row+1)%stone.size()]))
 	s.box(root,Vector3(0,3.23,-d*0.275),Vector3(w*0.52,0.12,d*0.55),"463b38")
 
+## 半成品。一半莲瓣还只划了线，靠近手边的几瓣已经凿出高低。
+func _masons_bench(w: float, d: float) -> void:
+	var span := minf(w * 0.76, d * 0.44)
+	var block := Vector3(0, 1.11, -d * 0.15)
+	s.box(root, block, Vector3(span, 0.23, span), "77817a")
+	s.box(root, block + Vector3.UP * 0.12, Vector3(span * 0.94, 0.044, span * 0.94), "abb09e")
+	for i: int in 8:
+		var a := i * TAU / 8.0
+		var at := block + Vector3(sin(a) * span * 0.27, 0.148, cos(a) * span * 0.27)
+		var height := 0.078 if i < 3 or i > 6 else 0.012
+		s.tilted_box(root, at + Vector3.UP * (height * 0.5 - 0.005), Vector3(span * 0.125, height, span * 0.23), "c3cab7" if height > 0.02 else "6c776e", Vector3(0, a, 0))
+	s.box(root, block + Vector3.UP * 0.18, Vector3(span * 0.19, 0.083, span * 0.19), "dae0c9")
+	# A boxwood mallet and two flat chisels, steel tips facing away from the hand.
+	var hammer := Vector3(-0.16 * w, 1.107, d * 0.21)
+	s.box(root, hammer, Vector3(w * 0.37, 0.22, 0.212), "9e622d")
+	s.box(root, hammer + Vector3(0, 0, d * 0.13), Vector3(0.08, 0.084, d * 0.25), "d79245")
+	for i: int in 2:
+		var p := Vector3(w * (0.17 + i * 0.115), 1.033, d * (0.22 + i * 0.05))
+		s.box(root, p, Vector3(0.075, 0.075, d * 0.18), "444748")
+		s.box(root, p + Vector3.FORWARD * d * 0.11, Vector3(0.099, 0.053, d * 0.044), "c1d3d3:gloss")
+	for i: int in 9:
+		var x := (0.397 + 0.024 * sin(i * 2.7)) * w
+		s.box(root, Vector3(x, 1.018, d * (-0.32 + i * 0.048)), Vector3(0.075, 0.045, 0.046 + 0.02 * cos(i * 4.1)), "c9c5ae")
+
+## A square ash bed with stones bonded across the corners and brass staples on the cap.
+func _hewn_hearth(w: float, d: float, stone: Array) -> void:
+	s.box(root, Vector3(0, 0.054, 0), Vector3(w * 0.95, 0.108, d * 0.95), "3d3631")
+	for row: int in 3:
+		var y := 0.19 + row * 0.16
+		for i: int in 4:
+			var axis := Vector3.RIGHT if i % 2 == 0 else Vector3.BACK
+			var normal := Vector3.BACK if i % 2 == 0 else Vector3.RIGHT
+			var across := w if i % 2 == 0 else d
+			var depth := d if i % 2 == 0 else w
+			var reaches_edge := i % 2 == row % 2
+			var span := across * (0.96 if reaches_edge else 0.68)
+			var centre := normal * depth * (0.41 if i < 2 else -0.41) + Vector3.UP * y
+			for k: int in 3:
+				var p := centre + axis * (k - 1) * span / 3
+				var size := normal * depth * 0.138 + axis * (span / 3 - 0.016) + Vector3.UP * 0.156
+				s.box(root, p, size, String(stone[(k + i + row) % stone.size()]))
+			if row == 2:
+				for side: float in [-1, 1]:
+					var p := centre + axis * span * side / 6
+					s.box(root, p + Vector3.UP * 0.084, normal * 0.062 + axis * 0.18 + Vector3.UP * 0.026, "c58a47:gloss")
+	for i: int in 5:
+		var p := Vector3(0, 0.255 + i * 0.058, 0)
+		s.tilted_box(root, p, Vector3(w * 0.54, 0.132, 0.16), "441f16" if i % 2 else "782d16", Vector3(0, 1.43 * i, 0))
+
+## An iron pot with a stepped belly, two ears and an open broth.
+func _stew() -> void:
+	for side: float in [-1.0, 1.0]:
+		s.box(root, Vector3(side * 0.3, 0.487, 0), Vector3(0.079, 0.11, 1.39), "433b37")
+		s.box(root, Vector3(side * 0.505, 0.844, 0), Vector3(0.19, 0.08, 0.17), "6e6661:gloss")
+	s.box(root, Vector3(0, 0.603, 0), Vector3(0.7, 0.124, 0.65), "381f1c")
+	s.box(root, Vector3(0, 0.754, 0), Vector3(0.84, 0.19, 0.79), "262834")
+	s.box(root, Vector3(0, 0.865, 0), Vector3(0.902, 0.042, 0.84), "70625a:gloss")
+	s.box(root, Vector3(0, 0.897, 0), Vector3(0.764, 0.027, 0.702), "b96928:gloss")
+	for i: int in 11:
+		var p := Vector3(0.25 * sin(i * 2.1), 0.912, 0.25 * cos(i * 2.8))
+		s.box(root, p, Vector3(0.098, 0.045, 0.085), ["e4bf78", "829448", "d78232"][i % 3])
+	if ambience != null:
+		ambience.smoke(root, Vector3(0, 0.97, 0), "ffedcf", 7, 0.261)
+
 ## 石炉: a hearth of stacked stones with the fire in it (`fire`: "low" a few embers and a weak
-## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks), a
-## pot on it steaming (`pot`: true for a kettle, "vinegar_fish" for 西湖醋鱼), ash and a few sticks by it.
+## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks).
+## `pot`: true for a kettle, "stew" for an open iron pot, "vinegar_fish" for 西湖醋鱼.
 func _hearth(w: float, d: float, look: Dictionary) -> void:
 	var stone: Array = look.get("colors",["6f6a5e","7c766a","666257","88816f"])
 	var chimney: bool = look.get("chimney",false)
+	var courses: bool = look.get("courses", false)
 	if chimney:
 		_chimney(w,d,stone)
+	elif courses:
+		_hewn_hearth(w, d, stone)
 	else:
 		var ring: int = maxi(8,roundi((w+d)*3.0))
 		for i: int in ring:
@@ -1097,7 +1175,13 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 	flames.position = Vector3(0,0.16,0)
 	var pot: Variant = look.get("pot",false)
 	var fish: bool = pot is String and pot == "vinegar_fish"
-	if chimney:
+	var stew: bool = pot is String and pot == "stew"
+	if courses:
+		flames.position.y = 0.37
+		flames.scale = Vector3(2.53, 1.62, 2.19)
+	elif stew:
+		flames.scale = Vector3(1.52, 1.38, 1.5)
+	elif chimney:
 		flames.scale = Vector3(1.6,2.1 if not high else 1.0,1.0)
 		flames.position.z = d*0.17
 	elif fish:
@@ -1130,6 +1214,8 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 	root.add_child(light)
 	if fish:
 		_vinegar_fish(w,d)
+	elif stew:
+		_stew()
 	elif pot:
 		for leg: int in 3:
 			var a: float = leg*TAU/3.0

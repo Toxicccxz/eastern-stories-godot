@@ -157,12 +157,12 @@ layout_path = "res://data/green/voxel/shop0_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(232, -8)
-metadata/look = {"kind": "shop_counter", "rotation": 270}
+metadata/look = {"kind": "shop_counter", "goods": "joss", "wood": "583327", "rotation": 270}
 metadata/footprint = Vector2(48, 144)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-184, -184)
-metadata/look = {"kind": "sundry_shelf"}
+metadata/look = {"kind": "sundry_shelf", "brooms": true}
 metadata/footprint = Vector2(144, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

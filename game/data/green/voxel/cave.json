@@ -2,29 +2,48 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "note": "黑暗山洞 (cave1.c, cave2.c): 山洞很矮，几乎站不直身子，脚下偶尔踩到石头或是些莫名其妙的东西，洞内奇寒澈骨。cave1: 南面是一扇木门，北面隐隐地有些亮光; cave2: 北面是一出口. Rock low overhead, cold blue-grey, a glimmer from the way out north.",
-  "palette": {"wood": ["4a4c48", "54564f", "42443f"], "wall": "5c5f5a"},
-  "ground": {"cave_floor": {"style": "scree", "colors": ["3e403c", "464843", "4e504a"], "gravel": 0.6, "stones": 0.1}},
-  "wall_looks": [{"rect": [-272, -416, 272, 416], "style": "rock", "colors": ["4e524c", "585c55", "474b45", "62655d"], "seam": "33362f"}],
+  "camera_size": 15.6,
+  "detailed_people": true,
+  "note": "黑暗山洞 (cave1.c, cave2.c): 山洞很矮，几乎站不直身子，脚下偶尔踩到石头或是些莫名其妙的东西，洞内奇寒澈骨。cave1: 南面是一扇木门，北面隐隐地有些亮光; cave2: 北面是一出口.",
+  "palette": {"wood": ["54413a", "463639", "604c40"], "wall": "414957"},
+  "ground": {
+    "boundary": {"colors": ["263244", "313a47", "353948"]},
+    "wall": {"colors": ["303643", "303b49"]},
+    "cave_floor": {"style": "scree", "colors": ["222331", "28303c", "373f49", "414755", "484c50"], "shale": ["232737", "2f3846", "393f4b", "47525e", "566371", "627584", "7c8d96"], "packed": true, "clean": true, "pebbles": ["5b6164", "485659", "697784", "4b565d"], "gravel": 0.22, "stones": 0.022}
+  },
+  "wall_looks": [
+    {"rect": [-272, -416, 272, 0], "style": "rock", "colors": ["36475b", "4d6274", "4b6373", "58727f", "435464"], "seam": "233145"},
+    {"rect": [-272, 0, 272, 416], "style": "rock", "colors": ["323742", "4d555d", "41444d", "464e5d", "52515b"], "seam": "282532"}
+  ],
   "light": {
-    "carried": {"color": "c8d4e0", "range": 5.5, "attenuation": 1.3, "day": 0.8, "night": 1.0, "note": "the cave is as dark by day as by night"},
-    "sky": ["0c0f12", "07080a"], "ambient": ["5a6878", "3a4454"], "ambient_energy": [0.28, 0.24], "sun": ["b8c8d8", "8a9ab8"], "sun_energy": [0.08, 0.04]
+    "carried": {"color": "ffe1bc", "range": 5.0, "attenuation": 1.42, "day": 0.86, "night": 1.0},
+    "sky": ["0c1221", "080c17"], "ambient": ["7997ae", "7685ad"], "ambient_energy": [0.41, 0.36], "sun": ["b5cde8", "91b7dc"], "sun_energy": [0.14, 0.09]
   },
   "props": [
-    {"kind": "overhang", "at": [-200, -380], "size": [120, 40], "height": 2.2, "count": 6, "note": "很矮: rock hangs low along the walls"},
-    {"kind": "overhang", "at": [236, -200], "size": [40, 140], "height": 2.1, "count": 6},
-    {"kind": "overhang", "at": [-236, 120], "size": [40, 160], "height": 2.2, "count": 6},
-    {"kind": "overhang", "at": [150, 380], "size": [120, 40], "height": 2.3, "count": 5},
+    {"kind": "overhang", "at": [-152, -389], "size": [138, 61], "height": 2.9, "count": 16, "wall_mounted": true, "colors": ["435775", "475e78", "627c93", "779497"], "rime": "96d7e7"},
+    {"kind": "overhang", "at": [237, -199], "size": [173, 58], "height": 2.84, "rotation": 270, "count": 21, "wall_mounted": true, "colors": ["394c5e", "284655", "597185"], "rime": "7fbedc"},
+    {"kind": "overhang", "at": [-237, -234], "size": [99, 46], "height": 2.92, "rotation": 90, "count": 10, "wall_mounted": true, "drips": false, "colors": ["334250", "546877", "5e7887"], "rime": "6baac4"},
+    {"kind": "overhang", "at": [149, 11], "size": [134, 51], "height": 2.86, "count": 19, "wall_mounted": true, "colors": ["344151", "3c465a", "414451"], "rime": "6599b2"},
+    {"kind": "overhang", "at": [-237, 163], "size": [164, 62], "height": 2.96, "rotation": 90, "count": 20, "wall_mounted": true, "colors": ["443b49", "3d4556", "536270", "455265"], "rime": "7999ae"},
+    {"kind": "overhang", "at": [237, 290], "size": [136, 58], "height": 2.82, "rotation": 270, "count": 15, "wall_mounted": true, "drips": false, "colors": ["363f52", "445564", "4e5963"], "rime": "7aadc3"},
     {"kind": "bones", "at": [90, 210], "size": [64, 40], "count": 5, "ribs": false, "note": "些莫名其妙的东西"},
     {"kind": "bones", "at": [-120, -120], "size": [48, 32], "count": 3, "ribs": true},
-    {"kind": "rubble", "at": [40, -250], "size": [64, 48], "count": 8, "colors": ["4e504a", "5a5c55", "44463f"]},
-    {"kind": "drip", "at": [-160, 60], "height": 2.2},
-    {"kind": "drip", "at": [130, -60], "height": 2.2},
-    {"kind": "pool", "at": [-60, 300], "size": [56, 40], "color": "2a343a", "drip": false},
-    {"kind": "light_shaft", "at": [0, -384], "size": [64, 48], "height": 2.6, "day": 1.4, "night": 0.3, "light": "dfe6ea", "range": 6.0, "note": "cave2: 北面是一出口 — daylight from the mountain road"},
-    {"kind": "closed_door", "at": [0, 400], "size": [64, 16], "rotation": 0, "note": "cave1: 南面是一扇木门"}
+    {"kind": "rubble", "at": [110, -280], "size": [72, 48], "count": 6, "colors": ["4b5861", "647075", "57636a"]},
+    {"kind": "pool", "at": [-138, 211], "size": [102, 62], "color": "163852", "rim": "324055", "ripples": true, "height": 2.42},
+    {"kind": "pool", "at": [-78, 252], "size": [57, 33], "color": "253b4f", "rim": "374656", "ripples": true, "drip": false},
+    {"kind": "pool", "at": [111, -107], "size": [82, 108], "color": "173745", "rim": "353e4b", "ripples": true, "height": 2.26},
+    {"kind": "pool", "at": [81, -182], "size": [50, 39], "color": "1b4153", "rim": "3b495e", "ripples": true, "drip": false},
+    {"kind": "glow", "at": [-145, 168], "height": 1.71, "range": 4.24, "day": 0.95, "night": 0.81, "color": "79bfd4"},
+    {"kind": "glow", "at": [136, -133], "height": 1.58, "range": 5.16, "day": 1.04, "night": 0.91, "color": "70c2de"},
+    {"kind": "light_shaft", "at": [0, -369], "size": [116, 91], "height": 3.15, "day": 2.16, "night": 1.12, "light": "bce5f2", "range": 7.3, "soft": true, "floor_patch": false, "rays": 5, "color": "b3eefe", "haze": [0.17, 0.092], "note": "cave2: 北面是一出口"},
+    {"kind": "light_shaft", "at": [-5, 381], "size": [37, 43], "height": 1.99, "rotation": 180, "day": 1.03, "night": 0.24, "light": "ffc984", "range": 4.6, "soft": true, "floor_patch": false, "rays": 3, "color": "ffe89d", "haze": [0.09, 0.012], "note": "Daylight through the gaps in the boards"}
   ],
-  "ambience": {"dust": [{"rect": [-240, -380, 240, 380], "count": 20, "color": "c8d4dc", "wind": [0.3, -0.8], "size": [0.05, 0.04, 0.05], "note": "奇寒澈骨: a breath of cold air moving north"}]},
+  "ambience": {
+    "dust": [
+      {"rect": [-176, 26, 173, 382], "count": 22, "color": "b0e1ef", "wind": [0.21, -0.45], "height": [0.09, 1.46], "size": [0.041, 0.03, 0.056], "alpha": 0.71},
+      {"rect": [-119, -400, 89, -164], "count": 30, "color": "d5f1ff", "wind": [0.04, 0.19], "height": [0.05, 2.77], "size": [0.039, 0.05, 0.031], "alpha": 0.58},
+      {"rect": [-119, -147, 149, 91], "count": 12, "color": "97cde5", "wind": [-0.06, 0.64], "height": [0.06, 0.47], "size": [0.082, 0.023, 0.26], "alpha": 0.25}
+    ]
+  },
   "actors": {"default": {"coat": "b3a98c"}}
 }

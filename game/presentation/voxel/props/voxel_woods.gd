@@ -448,6 +448,22 @@ func _aerial_roots(arms: PackedVector3Array, radius: float, bark: Array[String])
 			var a := i+j*TAU/count
 			var at := Vector3(0.09*cos(a),-length*0.5,0.09*sin(a))
 			s.box(node,at,Vector3(width,length,width),strand)
+		if data.has("wishes") and i % 2 == 0 and hang > 0.69:
+			# A folded slip is tied to the young root, clear of the path below.
+			# Keep this deterministic without consuming the canopy's random stream.
+			var knot := Vector3(0.09*cos(i), -hang + 0.37, 0.09*sin(i))
+			s.box(node, knot, Vector3(0.16,0.083,0.14), "bd8135")
+			if i % 6 == 0:
+				s.lantern(node, knot - Vector3.UP*0.263, false, "ff672a:glow", 0.78)
+			else:
+				var tag := Vector3(knot.x,knot.y-0.191,knot.z)
+				s.box(node, tag, Vector3(0.196,0.32,0.087), "c79750")
+				for j: int in 3:
+					s.box(node, tag + Vector3(0,0.092-0.081*j,0), Vector3(0.079,0.031,0.091), "713125")
+				for side: int in [-1,1]:
+					var drop := 0.47 + 0.132 * ((i + side + 2) % 3)
+					var tie := knot + Vector3(side*0.13, -drop*0.5, 0)
+					s.tilted_box(node, tie, Vector3(0.087,drop,0.05), data["wishes"], Vector3(0.09*side,0,0.25*side))
 		if ambience != null:
 			ambience.sway(node,i*2.4,0.034)
 

@@ -162,7 +162,7 @@ layout_path = "res://data/green/voxel/house3_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-136, -120)
-metadata/look = {"kind": "stone_bed", "mat": false}
+metadata/look = {"kind": "stone_bed", "mat": false, "colors": ["484f58", "718080", "59656a"]}
 metadata/footprint = Vector2(144, 80)
 
 [node name="RoomLife" type="Node" parent="."]

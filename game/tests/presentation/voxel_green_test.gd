@@ -12,6 +12,7 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
+const Town := preload("res://presentation/voxel/props/voxel_town.gd")
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const SCENES: Array[String] = ["green_village", "green_mountain", "green_maze", "shop0_house", "house0_house", "house1_house",
 	"house2_house", "house3_house", "house4_house", "temple0_house", "cave", "stone_house"]
@@ -115,6 +116,51 @@ func _check_snow_seam() -> void:
 	_check(green_ground and mossed, "雪亭镇's col turns to 青石村's moss-green ground and mossed grey-green rock at its east end")
 
 
+func _check_stonework(view: WorldVoxelView) -> void:
+	var mason := view.geometry.find_child("StoneCutter", true, false) as Town.Mason
+	if mason == null:
+		_check(false, "a mason behind the cut blocks")
+		return
+	var old := mason.clock
+	var chipped := false
+	var moved := false
+	var shaft := mason.mallet.basis.z
+	for sample: int in 36:
+		mason.clock = float(sample) / 30.0
+		mason._work()
+		chipped = chipped or mason.flakes[0].visible
+		moved = moved or not shaft.is_equal_approx(mason.mallet.basis.z)
+	_check(chipped and moved, "a hammer strike releases stone chips")
+	mason.clock = 4.6
+	mason._work()
+	_check(not mason.flakes[0].visible, "no chipping while inspecting the cut")
+	_check(is_equal_approx(mason.mallet.basis.z.length(), mason.lever_length), "the hammer stays rigid")
+	mason.clock = old
+	mason._work()
+	var sling := view.geometry.find_child("StoneSling", true, false)
+	if sling == null:
+		_check(false, "a sling under the pulley")
+		return
+	var rig := sling.get_child(0) as Town.StoneLift
+	if rig == null:
+		_check(false, "the stone block can be hoisted")
+		return
+	var air := rig.air
+	var clock := air.clock
+	var night := air.night
+	air.night = 0.0
+	air.clock = 0.0
+	rig._process(0.0)
+	var rest := rig.load_hook.position.y
+	air.clock = 5.0
+	rig._process(0.0)
+	_check(rig.load_hook.position.y > rest and is_equal_approx(-rig.load_hook.position.y, rig.rope.scale.y),
+		"the line shortens to the knot without deforming the cut stone")
+	air.clock = clock
+	air.night = night
+	rig._process(0.0)
+
+
 func _check_village(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	await _check_map(tree, session, map, "青石村")
@@ -156,6 +202,7 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 	_check(profiles.size() >= 6, "stone and straw roofs differ in silhouette as well as colour")
 	_check(view.geometry.find_child("StoneSling", true, false) != null and view.geometry.find_child("PlumbLine", true, false) != null,
 		"the stone hangs from the tackle beside the mason's plumb line")
+	_check_stonework(view)
 	_check(view.geometry.cliffs.heights.get(Vector2i(2152, 1160), 0.0) == 0.0, "the cliff does not bury the innermost quarry bench")
 	var quarry: Dictionary = view.geometry.cliffs._look(Vector2i(2168, 1160))
 	_check(float(quarry.get("grooves", 0.0)) > 0.15 and view.geometry.cliffs.heights.get(Vector2i(2200, 1160), 0.0) > 5.0,
@@ -435,7 +482,7 @@ func _check_interior(map: WorldMapController) -> void:
 		&"green.house0_house":
 			var stove: bool = false
 			for look: Dictionary in looks:
-				stove = stove or look["kind"] == "hearth" and look.get("fire", "") == "low" and look.get("pot", false)
+				stove = stove or look["kind"] == "hearth" and look.get("fire", "") == "low" and look.get("pot", "") == "stew"
 			_check(stove and "bed" in kinds and "chair" in kinds and "tool_rack" in kinds, "house0.c: 石炉上闪著微弱的火光，一锅…冒出阵阵香味; 木床和几张椅子; 各式工具")
 		&"green.house1_house":
 			_check(kinds.count("stone_slabs") >= 2 and kinds.count("stone_goods") >= 2, "house1.c: 一排排的石板; 石桌、石椅、墓碑")
@@ -453,12 +500,14 @@ func _check_interior(map: WorldMapController) -> void:
 		&"green.house4_house":
 			var blaze: bool = false
 			for look: Dictionary in looks:
-				blaze = blaze or look["kind"] == "hearth" and look.get("fire", "") == "high"
+				blaze = blaze or look["kind"] == "hearth" and look.get("fire", "") == "high" and look.get("courses", false)
 			_check(blaze and "bookcase" in kinds and "grand_chair" in kinds and kinds.count("wall_scroll") >= 2,
 				"house4.c: 熊熊的火光; 木制的书架; 手工精美的石椅; 墙上挂著几幅字画")
 		&"green.temple0_house":
 			_check("earth_god" in kinds and "altar_table" in kinds and "candles" in kinds, "temple0.c: 供桌…一尊木刻的土地公像")
 		&"green.cave":
+			var air := _view_of(map).geometry.ambience
+			_check(air.liquid_surfaces.size() >= 2 and air._drops.size() >= 4, "drips and cold pools beneath the low ceiling")
 			_check("overhang" in kinds and "bones" in kinds and "light_shaft" in kinds, "cave1/2.c: 山洞很矮…些莫名其妙的东西…北面隐隐地有些亮光")
 		&"green.stone_house":
 			var inscription: bool = false

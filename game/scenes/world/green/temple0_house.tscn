@@ -138,12 +138,12 @@ layout_path = "res://data/green/voxel/temple0_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-168, -16)
-metadata/look = {"kind": "earth_god", "robe": "7a5a3a", "broken": false, "rotation": 90}
+metadata/look = {"kind": "earth_god", "carved": true, "robe": "7a5a3a", "broken": false, "rotation": 90}
 metadata/footprint = Vector2(48, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-136, -8)
-metadata/look = {"kind": "altar_table", "rotation": 90}
+metadata/look = {"kind": "altar_table", "rotation": 90, "scant": true}
 metadata/footprint = Vector2(48, 112)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
