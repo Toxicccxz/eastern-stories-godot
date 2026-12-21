@@ -32,7 +32,7 @@
     "bark_colors": {"bamboo": ["427453", "638e45", "86ac57"]}
   },
   "light": {
-    "sky": ["344d47", "172c36"],
+    "sky": ["344d47", "161d39"],
     "bloom": {"threshold": 1.09, "intensity": 0.37, "strength": 0.68, "bloom": 0.022},
     "ambient": ["b4d2cd", "8bafcb"],
     "ambient_energy": [0.486, 0.377],

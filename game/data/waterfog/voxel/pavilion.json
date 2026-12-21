@@ -150,7 +150,7 @@
   "life": {
     "waterfog.weststair": {"walls": "plaster"},
     "waterfog.eaststair": {"walls": "plaster"},
-    "waterfog.guildhall": {"hang": 0, "note": "Keep the plaque and calligraphy clear of random wall scrolls."}
+    "waterfog.guildhall": {"hang": 0.01, "hangings": ["wall_lamp"]}
   },
   "actors": {
     "default": {"coat": "7a7a6a"}

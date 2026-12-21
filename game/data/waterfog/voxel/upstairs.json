@@ -78,7 +78,7 @@
   "life": {
     "waterfog.west_2f": {"walls": "plaster"},
     "waterfog.east_2f": {"walls": "plaster"},
-    "waterfog.forehall": {"hang": 0}
+    "waterfog.forehall": {"hang": 0.01, "hangings": ["wall_scroll:calligraphy"]}
   },
   "actors": {
     "default": {"coat": "6a6a5a"}
