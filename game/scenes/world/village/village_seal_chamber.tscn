@@ -319,5 +319,5 @@ layout_path = "res://data/village/voxel/seal_chamber.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(0, 0)
-metadata/look = {"kind": "seal_altar"}
+metadata/look = {"kind": "seal_altar", "stages": [{"until": {"all": [{"any": [{"mark": "拔了穿灵"}, {"mark": "侮天鬼成形"}, {"mark": "侮天鬼灭了"}]}, {"not": {"any": [{"mark": "瑷伦留在了冰里"}, {"mark": "璃虹留在了冰里"}, {"mark": "南危水留在了冰里"}, {"mark": "萧辟尘留在了冰里"}, {"mark": "你留在了冰里"}]}}]}}, {"present": {"mark": "拔了穿灵"}, "until": {"any": [{"mark": "侮天鬼成形"}, {"mark": "侮天鬼灭了"}]}, "fracture": "exposed"}, {"present": {"mark": "侮天鬼成形"}, "until": {"any": [{"mark": "侮天鬼灭了"}, {"mark": "瑷伦留在了冰里"}, {"mark": "璃虹留在了冰里"}, {"mark": "南危水留在了冰里"}, {"mark": "萧辟尘留在了冰里"}, {"mark": "你留在了冰里"}]}, "fracture": "suspended"}, {"present": {"mark": "侮天鬼灭了"}, "fracture": "empty"}]}
 metadata/footprint = Vector2(128, 96)

@@ -4,8 +4,10 @@ extends RefCounted
 ## travelling inside the ice without sorting overlapping transparent crystals.
 ## Only the thin skin across the opening lets the actual rock show through.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Relief = preload("res://presentation/voxel/props/voxel_ice_relief.gd")
 const PALETTE: Array[String] = ["f5ffff","77d9e7","316896","b9e9fb"]
 
+var _shapes: Shapes
 var root: Node3D
 var look: Dictionary
 var rng: RandomNumberGenerator
@@ -17,6 +19,7 @@ var milk: Color
 
 
 func _init(s: Shapes, parent: Node3D, data: Dictionary) -> void:
+	_shapes = s
 	root = parent
 	look = data
 	rng = Shapes.spot_rng(root.position)
@@ -76,6 +79,8 @@ func _ray(a: float) -> Vector3:
 ## Borrow the cliff's uneven rim. Shoots and hanging points follow its
 ## surveyed faces and never add a second outline to the map.
 func fringe(cliffs: VoxelCliffs) -> void:
+	if look.has("inscription"):
+		Relief.frieze(_shapes, cliffs, look["inscription"])
 	var empty := true
 	for cell: Vector2i in cliffs.heights:
 		var h := cliffs.heights[cell]

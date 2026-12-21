@@ -952,9 +952,40 @@ func _lay_boards(chunks: Dictionary, start: Vector2i, count: int) -> void:
 var _ice_corners: Dictionary[Vector2i,int] = {}
 var _sheets: Dictionary[Array,Array] = {}
 
+## Staggered sheets of ice. The interior is left unbroken, with short
+## hairlines on the edges where the blocks touch and air has frozen in.
+func _ice_course(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	var row := floori(cell.y / 32.0)
+	var shift := Shapes.place_seed(row, 171)
+	var span := 2 + shift % 3
+	var col := floori(cell.x / 16.0) + shift % span
+	var block := Shapes.place_seed(floori(float(col) / span), row, 287)
+	var shade := growth * 0.64 + 0.48 + (block % 7 - 3) * 0.032
+	var index := roundi(clampf(shade, 0.0, 1.0) * (colors.size() - 1))
+	shapes.box(parent, p - Vector3.UP * 0.06, Vector3(0.5, 0.12, 0.5), colors[index])
+	if posmod(cell.y, 32) == 8 or posmod(col, span) == 0:
+		var horizontal := posmod(cell.y, 32) == 8
+		var edge := Vector3.RIGHT if horizontal else Vector3.BACK
+		var inward := Vector3.BACK if horizontal else Vector3.RIGHT
+		var start := p - inward * 0.238
+		var cut := Shapes.spot_rng(p, 160)
+		if cut.randf() < float(style.get("cracks", 0.42)):
+			var size := edge * cut.randf_range(0.18, 0.49) + Vector3.UP * 0.006 + inward * 0.019
+			shapes.box(parent, start + Vector3.UP * 0.003, size, style.get("crack", "558697"))
+		if cut.randf() < float(style.get("frost", 0.23)):
+			var flake := start + Vector3.UP * 0.011 - edge * 0.18
+			for i: int in cut.randi_range(2, 5):
+				var size := Vector3(cut.randf_range(0.039, 0.096), 0.013, cut.randf_range(0.042, 0.082))
+				shapes.box(parent, flake, size, style.get("frost_color", "b4dce6"))
+				flake += edge * cut.randf_range(0.041, 0.091) + inward * cut.randf_range(-0.026, 0.053)
+
+
 ## 玄冰 (layout `ground`, style "ice"; lakebottom1.c: 冰的色泽纯正洁白): a floor of ice, polished by
 ## nothing but cold, pale in broad patches, frost in specks and hair cracks running through it.
 func ice(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	if style.get("courses", false):
+		_ice_course(cell, p, colors, growth, style)
+		return
 	if style.get("glacier",false):
 		if not _sheets.has(colors):
 			_sheets[colors] = []

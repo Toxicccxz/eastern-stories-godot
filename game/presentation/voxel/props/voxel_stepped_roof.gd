@@ -93,6 +93,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var drying: bool = plates and form == "gable" and not pent and data.get("roof_stock") == "herbs"
 	var upper_rail := Vector3.ZERO
 	var lower_rail := Vector3.ZERO
+	var vine: bool = straw and not pent and data.get("roof_stock", "") == "vine"
+	var tendril := PackedVector3Array()
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
 	var depth := rows*2
@@ -143,6 +145,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				profile = pow(1.0-edge,1.80 if not pent else 1.25)
 			var level := snappedf(slope*profile+curl*tip,STEP)
 			var p := Vector3(x,h+level+0.17,z)
+			if vine and j < mini(9, rows) and i == 4 + floori(j * 0.5 + sin(j * 0.8) * 1.28):
+				tendril.append(p + Vector3.UP * 0.225)
 			if drying and i == 0 and j >= peak:
 				if row == 2:
 					lower_rail = p
@@ -314,6 +318,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	if not pendants.is_empty():
 		var size := 1.34 if material=="dragon_pan" else 0.95
 		Chimes.hang(root,air,pendants,"bronze" if pent or glazed_pans or data.has("skirt") else "mixed",size,String(data.get("bell","669282")))
+	if not tendril.is_empty():
+		const Rack = preload("res://presentation/voxel/props/voxel_eave_rack.gd")
+		Rack.trellis(shapes, root, tendril, air)
 	if pyramid and split:
 		var crown := Vector3.UP*(h+snappedf(rise,STEP)+0.31)
 		for tier: int in 3:

@@ -172,6 +172,9 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		painted.beams(w,d,height)
 	elif data.has("frieze"):
 		_painted_beam(body,w,d,data)
+	if data.get("roof_stock", "") in ["indigo", "flowers"]:
+		const Rack = preload("res://presentation/voxel/props/voxel_eave_rack.gd")
+		Rack.drying(shapes, body, Vector2(w, d), height, data["roof_stock"], ambience)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
 

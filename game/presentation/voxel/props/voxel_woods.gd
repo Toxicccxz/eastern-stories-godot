@@ -1660,6 +1660,42 @@ func _notice_post(w: float) -> void:
 		title.outline_size = 0
 		root.add_child(title)
 
+## Low tilled rows in the field beyond a cut-away building. Each ridge
+## has its own run of shoots, interrupted by small stretches of bare sand.
+func _furrows(w: float, d: float, soil: Array) -> void:
+	var local := Shapes.spot_rng(root.position, 649)
+	var n := ceili(w/1.79)
+	var span := w/n
+	for i: int in n:
+		var x := (i+0.5)*span-w/2
+		var z := -d/2
+		while z < d/2-0.01:
+			var length := minf(d/2-z,local.randf_range(1.45,2.67))
+			var bed := Vector3(x,0.024,z+length*0.5)
+			z += length
+			# The centre is under the building. Leave that part of the backdrop plain.
+			if absf(x)+span*0.5 < w*0.2 and absf(bed.z)+length*0.5 < d*0.17:
+				continue
+			var width := span*local.randf_range(0.76,0.96)
+			s.box(root,bed,Vector3(width,0.059,length),soil[local.randi_range(1,soil.size()-1)])
+			var top := bed+Vector3(local.randf_range(-0.069,0.069),0.063,0)
+			s.box(root,top,Vector3(width*0.746,0.079,length),soil[local.randi_range(1,soil.size()-1)])
+			if local.randf() < 0.13:
+				continue
+			var runner := top+Vector3(local.randf_range(-0.33,0.33),0.057,0)
+			s.box(root,runner,Vector3(0.068,0.042,length),"61742b")
+			var leaves := local.randi_range(3,6)
+			for j: int in leaves:
+				var side := 2*(j%2)-1
+				var start := runner+Vector3(side*local.randf_range(0.076,0.398),local.randf_range(0.017,0.084),(float(j)/leaves-0.5)*length)
+				var angle := Vector3(0.22,local.randf_range(-0.78,0.78),side*0.19)
+				var leaf: String = ["2c5429","395e24","50732d","688436","8d9a36"][local.randi_range(0,4)]
+				s.tilted_box(root,start,Vector3(local.randf_range(0.34,0.66),0.066,0.362),leaf,angle)
+				if j == 3:
+					s.tilted_box(root,start+Vector3.UP*0.033,Vector3(0.257,0.073,0.421),leaf,angle)
+				if j == 1 and local.randf()<0.127:
+					s.box(root,start+Vector3.UP*0.061,Vector3(0.127,0.083,0.113),"efb02e")
+
 ## The ground far below (under a tree's crown, a ledge): a slab of forest floor and the
 ## tops of the trees on it, set down by `elevation` into the haze, a lighter `clearing` patch
 ## (`roofs`: that many little houses in it, a town far below).
@@ -1674,6 +1710,8 @@ func _far_ground(w: float, d: float) -> void:
 		_grass_swells(w, d, floor_colors)
 		return
 	s.box(root,Vector3(0,-0.2,0),Vector3(w,0.4,d),String(floor_colors[0]))
+	if data.get("furrows",false) and floor_colors.size() > 1:
+		_furrows(w, d, floor_colors)
 	if data.has("clearing"):
 		var c: Array = data["clearing"]
 		s.box(root,Vector3(float(c[0]),0.01,float(c[1])),Vector3(float(c[2]),0.04,float(c[3])),String(data.get("clearing_color","5f7a3e")))
