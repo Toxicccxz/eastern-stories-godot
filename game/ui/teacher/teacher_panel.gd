@@ -224,6 +224,10 @@ func _ready() -> void:
 		line.companions = [run_buttons[skill_id]]
 	slip = TrainingSlip.new()
 	_rows.add_child(slip)
+	for part: Control in [slip.heading, slip.target_text, slip.target, slip.budget_text, slip.budget,
+			slip.estimate_text, slip.swap_button, slip.bound_text]:
+		part.set_meta(InteractionPanel.WHOLE_ROW, true)
+	slip.resized.connect(_fit_slip)
 	slip.chosen.connect(_slip_chosen)
 	slip.cancelled.connect(_slip_cancelled)
 	slip.swapped.connect(_slip_swapped)
@@ -576,8 +580,10 @@ func refresh() -> void:
 		})
 	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
 	_close.visible = not paper and not is_confirming()
-	_reply.visible = not feedback.text.is_empty()
-	_foot.visible = not is_confirming() and _reply.visible
+	_reply.visible = not is_confirming() and not feedback.text.is_empty()
+	if panel.on_paper:
+		slip.actions.visible = slip.visible
+	_foot.visible = _reply.visible or (panel.on_paper and slip.visible)
 
 
 ## Shown as the interaction popup's page (its rows do 拜师 and what follows).
@@ -834,6 +840,13 @@ func _put_aside(on: bool, asking: Control) -> void:
 			progress.visible = not on and progress.running()
 		elif child != _title and child is CanvasItem:
 			(child as CanvasItem).visible = not on
+	if on and asking == slip and panel.on_paper:
+		# The foot was hidden while there was no reply. Make it focusable
+		# before ask() gives 练 the focus, and start the text at its heading.
+		slip.show()
+		var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
+		popup.foot_mount().show()
+		popup.reveal(slip.heading)
 	refresh()
 
 
@@ -886,6 +899,20 @@ func _practice_offer(skill_id: StringName) -> PracticeOffer:
 		return 100 if spot == null else spot.percent)
 
 
+## When the buttons have focus, the popup has no focused row to refit on
+## resize. Refit the first page without interrupting a reader farther down.
+func _fit_slip() -> void:
+	if not panel.on_paper or not slip.is_visible_in_tree():
+		return
+	var focus := slip.get_viewport().gui_get_focus_owner()
+	if focus == null or not slip.actions.is_ancestor_of(focus):
+		return
+	var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
+	var area := popup.page_area() as ScrollContainer
+	if area != null and area.scroll_vertical == 0:
+		popup.reveal(slip.heading)
+
+
 ## 改成练习 on the slip: the same slip asks how far to practise.
 func _slip_swapped() -> void:
 	if slip.visible:
@@ -899,6 +926,7 @@ func _ask_practice(offer: PracticeOffer) -> void:
 		return
 	_practice_use = offer.use_id
 	_practice_skill = offer.skill_id
+	_put_aside(true, slip)
 	var catalog: ContentCatalog = GameContent.catalog()
 	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(offer.use_id).display_name))
 
@@ -909,7 +937,6 @@ func _follow_on() -> void:
 		return
 	var special: StringName = _follow.skill_id
 	_run_skill = &""
-	_put_aside(true, slip)
 	_ask_practice(_practice_offer(special))
 	refresh()
 
@@ -1124,6 +1151,8 @@ func _rest_down(line: Control) -> void:
 ## the lines again before 离开.
 func _seat(hosted: bool) -> void:
 	_rest_down(null)
+	slip.pin_actions(_foot if hosted else null)
+	slip.actions.set_meta(FocusTip.KEEP_CLEAR, hosted)
 	_reply.lines = SharedUiAskPanel.ANSWER_LINES if hosted else 0
 	_reply.update_minimum_size()
 	if not hosted and _foot.get_parent() != _rows:

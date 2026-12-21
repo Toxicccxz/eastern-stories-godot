@@ -215,6 +215,14 @@ func _test_focus_tip(tree: SceneTree) -> void:
 	second.tooltip_text = "乙的新说明"
 	tip._process(0.0)
 	_check(tip._text.text == "乙的新说明", "the text follows the control's")
+	box.set_meta(FocusTip.KEEP_CLEAR, true)
+	box.position.x = screen.size.x - box.size.x
+	tip._process(0.0)
+	_check(tip.panel.get_global_rect().end.x < box.position.x and screen.encloses(tip.panel.get_global_rect()), "beside all the buttons, clear of the page above")
+	box.position.x = 0.0
+	tip._process(0.0)
+	_check(not tip.panel.get_global_rect().intersects(box.get_global_rect()), "without space to the left the whole group stays clear")
+	box.remove_meta(FocusTip.KEEP_CLEAR)
 	await _joy(tree, JOY_BUTTON_A)
 	_check(not tip.panel.visible, "any other press puts it away")
 	await _joy(tree, JOY_BUTTON_DPAD_DOWN)
