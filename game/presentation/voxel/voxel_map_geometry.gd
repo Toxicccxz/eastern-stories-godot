@@ -17,6 +17,7 @@ const Household = preload("res://presentation/voxel/props/voxel_household.gd")
 const Critter = preload("res://presentation/voxel/actors/voxel_critter.gd")
 const PetalDrift = preload("res://presentation/voxel/terrain/voxel_petal_drift.gd")
 const Canvas = preload("res://presentation/voxel/props/voxel_canvas.gd")
+const TiledRoof = preload("res://presentation/voxel/props/voxel_tiled_roof.gd")
 const UNIT: float = 32.0
 ## Kinds hung overhead, between the camera and whoever walks beneath (a lantern over a shop's
 ## counter covered the head of the player standing there to trade, owner 2026-11-11): they open
@@ -355,17 +356,20 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
-	# An existing cloth wall defines the whole fly, including the opening
-	# distance. It lifts like a pavilion and shares the wall's 2D source.
+	# Roofs lift before the player can reach anyone inside. The walls
+	# supply their dimensions and position for both cloth and tile.
 	for i: int in _wall_rects.size():
 		var look: Dictionary = wall_looks[i]
-		if not look.has("canopy"):
+		if not look.has("canopy") and not look.has("tile_roof"):
 			continue
 		var rect := _wall_rects[i]
 		var span := rect.size / UNIT
 		var frame := _node(point(rect.get_center()) + Vector3.UP * (wall_height + 0.35))
 		var roof := _node(Vector3.ZERO, frame)
-		Canvas.fly(shapes, roof, span, look)
+		if look.has("tile_roof"):
+			TiledRoof.build(shapes, roof, span, look)
+		else:
+			Canvas.fly(shapes, roof, span, look)
 		occluders.append({"node":frame})
 		cutaway_roofs.append({"node":roof, "half":span * 0.5 + Vector2.ONE * 3.25, "enclosure":rect})
 		await breathe()

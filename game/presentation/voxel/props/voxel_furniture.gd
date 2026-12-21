@@ -986,7 +986,7 @@ func _chimney(w: float, d: float, stone: Array) -> void:
 
 ## 石炉: a hearth of stacked stones with the fire in it (`fire`: "low" a few embers and a weak
 ## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks), a
-## pot on it steaming (`pot`), ash and a few sticks by it.
+## pot on it steaming (`pot`: true for a kettle, "vinegar_fish" for 西湖醋鱼), ash and a few sticks by it.
 func _hearth(w: float, d: float, look: Dictionary) -> void:
 	var stone: Array = look.get("colors",["6f6a5e","7c766a","666257","88816f"])
 	var chimney: bool = look.get("chimney",false)
@@ -1010,9 +1010,14 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(sin(ember*2.3)*w*0.18,0.12,cos(ember*1.7)*d*0.18),Vector3(0.1,0.05,0.1),"e2703a:glow" if ember%2 else "b8452a:glow")
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.16,0)
+	var pot: Variant = look.get("pot",false)
+	var fish: bool = pot is String and pot == "vinegar_fish"
 	if chimney:
 		flames.scale = Vector3(1.6,2.1 if not high else 1.0,1.0)
 		flames.position.z = d*0.17
+	elif fish:
+		# Spread the flame under the iron bath. Its highest flicker just meets the bottom.
+		flames.scale = Vector3(1.7,0.58 if high else 1.0,1.25)
 	root.add_child(flames)
 	for tongue: int in 7 if high else 3:
 		var a: float = tongue*1.7
@@ -1038,7 +1043,9 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		light.set_meta("day_energy",3.4)
 		light.set_meta("night_energy",3.4)
 	root.add_child(light)
-	if look.get("pot",false):
+	if fish:
+		_vinegar_fish(w,d)
+	elif pot:
 		for leg: int in 3:
 			var a: float = leg*TAU/3.0
 			s.tilted_box(root,Vector3(cos(a)*w*0.34,0.55,sin(a)*d*0.34),Vector3(0.05,1.0,0.05),"3d3530",Vector3(-sin(a)*0.3,0,cos(a)*0.3))
@@ -1048,8 +1055,57 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 			ambience.smoke(root,Vector3(0,0.9,0),"d8d4c8",4,0.18)
 	for ash: int in 3:
 		s.box(root,Vector3(w*0.45+ash*0.08,0.015,-d*0.2+ash*0.17),Vector3(0.16,0.02,0.12),"8a857c")
-	if ambience != null and high and not chimney:
+	if ambience != null and high and not chimney and not fish:
 		ambience.smoke(root,Vector3(0,1.4,0),"8d877c",5,0.26)
+
+## A whole carp kept hot in a blue-rimmed porcelain dish above the coals.
+func _vinegar_fish(w: float, d: float) -> void:
+	var span := minf(w*0.5,d)
+	var bath := Node3D.new()
+	bath.position.y = 0.71
+	bath.scale = Vector3.ONE*span
+	root.add_child(bath)
+	if s.merged.has(root):
+		s.merge(bath,s.merged[root])
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*span*0.48,0.59,0),Vector3(span*0.09,0.25,d*0.79),"393535")
+		for end: float in [-1.0,1.0]:
+			s.box(bath,Vector3(side*0.89,0.15,end*0.115),Vector3(0.18,0.06,0.05),"3a3032")
+		s.box(bath,Vector3(side*0.97,0.15,0),Vector3(0.06,0.08,0.28),"856040")
+	# Stepped oval sections leave a fine cobalt line inside the white lip.
+	_platter(bath,0.00,0.10,1.44,0.74,"342c2b")
+	_platter(bath,0.10,0.08,1.76,0.97,"484145")
+	_platter(bath,0.18,0.07,1.67,0.89,"f4edda")
+	_platter(bath,0.25,0.01,1.57,0.79,"357489")
+	_platter(bath,0.26,0.01,1.51,0.73,"fff1d3")
+	_platter(bath,0.27,0.02,1.37,0.61,"8b3113:gloss")
+	# The forked tail and paired fins stand out against the dark sauce.
+	for side: float in [-1.0,1.0]:
+		s.tilted_box(bath,Vector3(-0.53,0.335,side*0.089),Vector3(0.31,0.08,0.105),"d27328",Vector3(0,side*0.60,0))
+		s.tilted_box(bath,Vector3(0.16,0.34,side*0.202),Vector3(0.22,0.055,0.105),"ef9840",Vector3(0,side*0.4,0))
+	s.box(bath,Vector3(-0.31,0.356,0),Vector3(0.28,0.134,0.205),"c46121")
+	s.box(bath,Vector3(0,0.37,0),Vector3(0.60,0.16,0.36),"e99b43")
+	s.box(bath,Vector3(0.44,0.359,0),Vector3(0.28,0.138,0.27),"bc541b")
+	s.box(bath,Vector3(0.61,0.334,0),Vector3(0.06,0.09,0.155),"da7029")
+	s.box(bath,Vector3(0.482,0.44,0.058),Vector3(0.085,0.024,0.085),"fff0af")
+	s.box(bath,Vector3(0.482,0.46,0.058),Vector3(0.050,0.018,0.050),"301e17")
+	# Scored skin, amber glaze, fresh scallion and ginger slivers.
+	for i: int in 4:
+		s.box(bath,Vector3(-0.225+0.15*i,0.461,0),Vector3(0.131,0.022,0.328),"cb5716:gloss")
+		s.box(bath,Vector3(-0.209+0.15*i,0.475,-0.127),Vector3(0.077,0.007,0.024),"ffcd78")
+	for i: int in 5:
+		s.tilted_box(bath,Vector3(0.094*(i-2),0.488,0.037*sin(i*2.0)),Vector3(0.043,0.031,0.237),
+			"84bf43" if i%2 else "ffe398",Vector3(0,-0.52+0.8*(i%2),0))
+	if ambience != null:
+		Tableware.steam(bath,Vector3(-0.14,0.49,-0.04),0.84,1.28)
+
+
+func _platter(bath: Node3D, base: float, thick: float, length: float, depth: float, tone: String) -> void:
+	s.box(bath,Vector3.UP*(base+thick*0.5),Vector3(length*0.66,thick,depth),tone)
+	for side: float in [-1.0,1.0]:
+		s.box(bath,Vector3(side*length*0.38,base+thick*0.5,0),Vector3(length*0.1,thick,depth*0.81),tone)
+		s.box(bath,Vector3(side*length*0.465,base+thick*0.5,0),Vector3(length*0.07,thick,depth*0.51),tone)
+
 
 ## 石床: a platform of dressed stone, a mat of straw on it (`mat` false: bare and dusty).
 func _stone_bed(w: float, d: float, look: Dictionary) -> void:

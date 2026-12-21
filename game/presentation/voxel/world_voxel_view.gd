@@ -256,6 +256,8 @@ func _process(delta: float) -> void:
 	_follow(delta)
 	_open_roofs()
 	_sync_actors(delta)
+	for board: VoxelLife.FishBoard in geometry.life.fish_boards:
+		board.advance(delta, VoxelMapGeometry.point(map.player_body.global_position))
 	for game: VoxelLife.Dice in geometry.life.dice_games:
 		game.advance(delta, actors, map.player_body.character_id, not placing() and not staged)
 	for animal: VoxelMapGeometry.Critter in geometry.critters:
@@ -433,10 +435,14 @@ func _build() -> void:
 	# A cutaway opens the view, not a hole in the shade over the seats.
 	# Keep the static shadow copies on the frame, outside the lifted roof.
 	for entry: Dictionary in geometry.cutaway_roofs:
-		# Thin canvas lets daylight through when the roof opens.
-		if entry.has("enclosure"):
-			continue
 		var roof: Node3D = entry["node"]
+		if entry.has("enclosure"):
+			# The moving smoke needs its own translucent material. Add it
+			# after registering the solid roof with the occlusion shader.
+			var vent := roof.get_node_or_null(^"Vent") as Node3D
+			if vent != null:
+				geometry.ambience.smoke(vent, Vector3.ZERO, "b4a99e", 7, 0.22)
+			continue
 		for shadow: GeometryInstance3D in roof.find_children("*","GeometryInstance3D",true,false):
 			if shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				shadow.reparent(roof.get_parent(),true)
@@ -1138,6 +1144,8 @@ func _fellow_watcher(actor: Node3D, door_id: StringName) -> Vector3:
 
 
 func _sync_actors(delta: float) -> void:
+	# Keep clothing details across the thresholds surrounding a lit courtyard.
+	var detail_area := _detail_bounds.grow(float(layout.get("sunbreaks", {}).get("detail_margin", 0.0)))
 	var hovered: StringName = pick_at(get_viewport().get_mouse_position()) if _context_names else &""
 	var bodies: Array[WorldCharacterBody2D] = [map.player_body]
 	# Everyone here by id, once a frame (asking the map for each is a search through them all).
@@ -1187,7 +1195,7 @@ func _sync_actors(delta: float) -> void:
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
 			if _detail_bounds.has_area():
-				(model as Person).set_detail(_detail_bounds.has_point(at))
+				(model as Person).set_detail(detail_area.has_point(at))
 			# One attending to the player puts its work down (WorldMapNpcIdle); one fighting or lying
 			# senseless neither works nor sits.
 			(model as Person).working = not bool(body.get_meta(WorldMapNpcIdle.ATTENDING, false))

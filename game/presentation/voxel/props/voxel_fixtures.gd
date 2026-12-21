@@ -1057,6 +1057,12 @@ func _old_gate(w: float, data: Dictionary) -> void:
 		for row: int in 4:
 			for col: int in maxi(4,roundi(wide/0.36)):
 				s.box(root,Vector3(-wide/2+0.2+col*(wide-0.4)/maxf(1,maxi(4,roundi(wide/0.36))-1),0.5+row*0.5,0.095),Vector3(0.05,0.05,0.03),stud)
+	# Only the closed gate carries the removable crossbar.
+	if data.has("brace"):
+		s.box(root, Vector3(0, 1.2, -0.095), Vector3(0.048, 2.38, 0.042), "080b10")
+		for side: float in [-1.0, 1.0]:
+			_iron_straps(root, side * wide * 0.25, wide * 0.5, side, data["brace"])
+		s.box(root, Vector3(0, 1.26, -0.228), Vector3(wide * 0.44, 0.138, 0.132), "ae8450")
 	if data.has("text"):
 		# A great character painted across the leaves (mstreet3.c: 一扇门上面写著一个大大的「当」字),
 		# on a round of pale paint (`panel`), in `letters`, `text_y` up the door (lower, the door's
@@ -1075,6 +1081,14 @@ func _old_gate(w: float, data: Dictionary) -> void:
 		title.modulate = Color(String(data.get("letters","2a2622")))
 		root.add_child(title)
 
+func _iron_straps(parent: Node3D, x: float, span: float, side: float, metal: String) -> void:
+	for y: float in [0.43, 1.22, 2.04]:
+		s.box(parent, Vector3(x, y, -0.109), Vector3(span * 0.94, 0.142, 0.075), "594636")
+		for i: int in 4:
+			s.box(parent, Vector3(x + (i - 1.5) * span * 0.254, y, -0.165), Vector3.ONE * 0.076, metal)
+		s.box(parent, Vector3(x + side * span * 0.484, y, -0.136), Vector3(0.124, 0.278, 0.113), metal)
+	s.box(parent, Vector3(x - side * span * 0.26, 1.25, -0.141), Vector3(0.22, 0.35, 0.142), metal)
+
 ## The same gate standing open (a door look's `open`, shown while the door is open): its two leaves
 ## swung out on their hinges past square, their painted faces turned along the street, each with
 ## the gate's `text` on its round of `panel`, so the great character is still read from the street.
@@ -1087,6 +1101,8 @@ func _old_gate_open(wide: float, leaf: String, data: Dictionary) -> void:
 		hinge.rotation.y = side*deg_to_rad(100.0)
 		root.add_child(hinge)
 		s.box(hinge,Vector3(-side*span/2,1.2,0),Vector3(span,2.4,0.12),leaf)
+		if data.has("brace"):
+			_iron_straps(hinge, -side * span * 0.5, span, side, data["brace"])
 		s.box(hinge,Vector3(-side*span*0.5,1.1,0.065),Vector3(span*0.7,0.5,0.012),Color(leaf).lightened(0.16).to_html(false))
 		if data.has("text"):
 			if data.has("panel"):

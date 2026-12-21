@@ -9,6 +9,7 @@ extends RefCounted
 ## plastered wall round a compound, a city wall and a city gate with its 城楼. Sizes and colours
 ## from the data.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const FloweringBush = preload("res://presentation/voxel/props/voxel_flowering_bush.gd")
 const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
 const Gallery = preload("res://presentation/voxel/props/voxel_gallery.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
@@ -2054,6 +2055,9 @@ func _stone_lantern() -> void:
 ## hearts, a few petals fallen on the earth under them. `peony` (芍药, road1.c): lower, lighter
 ## leaves and big layered blooms, each its own colour from `flowers`.
 func _camellia_bed(w: float, d: float) -> void:
+	if data.has("bloom"):
+		FloweringBush.build(s, root, Vector2(w, d), data)
+		return
 	if data.get("peony",false):
 		_peony_bed(w,d)
 		return
@@ -2295,6 +2299,45 @@ func _strange_stone(w: float, d: float) -> void:
 		if rng.randf()<0.4:
 			s.box(root,at+Vector3(-girth*0.3,height/courses*0.4,0),Vector3(0.16,0.04,0.14),_pick(["5d7a45","6c8a4c"]))
 
+## A short tiled hood across an existing opening. The supports are the
+## returns of the plaster wall, so the space below stays clear for the door.
+func _lintel(w: float, height: float, wood: Array) -> void:
+	var span := w + 1.32
+	var face := String(data.get("frieze", "31585d"))
+	s.box(root, Vector3(0, height, 0), Vector3(span, 0.23, 0.57), String(wood[0]))
+	s.box(root, Vector3(0, height + 0.24, 0), Vector3(span, 0.26, 0.52), face)
+	for side: float in [-1.0, 1.0]:
+		var x := (w * 0.5 + 0.28) * side
+		s.box(root, Vector3(x, height - 0.37, 0), Vector3(0.36, 0.82, 1.24), String(wood[1]))
+		for i: int in 3:
+			var reach := 0.65 + 0.28 * i
+			s.box(root, Vector3(x, height - 0.57 + i * 0.2, 0), Vector3(reach, 0.16, reach + 0.61),
+				face if i == 1 else String(wood[0]))
+			s.box(root, Vector3(x, height - 0.47 + i * 0.2, 0), Vector3(reach * 0.82, 0.05, reach + 0.47), "ba8551")
+		if data.get("lantern", false):
+			s.box(root, Vector3(x, height - 0.38, 0.86), Vector3(0.052, 0.54, 0.052), "ad753d")
+			s.lantern(root, Vector3(x, height - 1.04, 0.86), false, "ea5228:glow", 1.36)
+	var count := ceili((span + 0.64) / 0.29)
+	var step := (span + 0.64) / count
+	var slate := String(data.get("frame", "30414c"))
+	for i: int in count:
+		var x := (i - (count - 1) * 0.5) * step
+		var rise := 0.08 * maxi(0, 3 - mini(i, count - 1 - i))
+		for row: int in range(-3, 4):
+			var y := height + 0.43 + rise + (3 - absi(row)) * 0.11
+			var p := Vector3(x, y, row * 0.314)
+			s.box(root, p, Vector3(step, 0.152, 0.328), slate)
+			s.box(root, p + Vector3(0, 0.086, 0), Vector3(step * 0.49, 0.1, 0.339), "455457")
+			if absi(row) == 3:
+				s.box(root, p - Vector3.UP * 0.09, Vector3(0.17, 0.12, 0.32), "65412b")
+				s.box(root, p + Vector3(0, 0.01, signi(row) * 0.17), Vector3(0.12, 0.13, 0.045), "827360")
+		s.box(root, Vector3(x, height + 0.962 + rise, 0), Vector3(step, 0.26, 0.23), "556268")
+	for i: int in 7:
+		var x := (i - 3) * w / 7.0
+		for side: float in [-1.0, 1.0]:
+			s.tilted_box(root, Vector3(x, height + 0.232, 0.266 * side), Vector3(0.126, 0.126, 0.031), "d6ac6a", Vector3(0, 0, PI / 4))
+
+
 ## 檀木门: one side of a carved sandalwood gateway across a hall (entrance.c's 正门共分三进): its
 ## post at the opening's edge (local +x), the panelled leaf folded back along the box, the lintel
 ## reaching over half the opening (`opening` px), and over the middle a board (`plaque`:
@@ -2302,6 +2345,9 @@ func _strange_stone(w: float, d: float) -> void:
 func _gate_frame(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["7a4a32","8e5a3a","5e3826"])
 	var height: float = float(data.get("height",3.0))
+	if data.get("lintel", false):
+		_lintel(w, height, wood)
+		return
 	var half: float = float(data.get("opening",160))/32.0/2.0
 	if data.get("moon",false):
 		preload("res://presentation/voxel/props/voxel_moon_arch.gd").build(s,root,half,height,data)

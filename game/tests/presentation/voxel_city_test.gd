@@ -563,12 +563,47 @@ func _check_escort(map: WorldMapController) -> void:
 func _check_shangshu(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var tiger: bool = false
+	var roofs: Dictionary = {}
+	for look: Dictionary in view.layout["wall_looks"]:
+		if look.has("tile_roof"):
+			roofs[look["tile_roof"]] = true
+	_check(roofs.size() == 6 and view.geometry.cutaway_roofs.size() == 6, "the six houses have different tiled roofs")
+	var enclosures := {}
+	var translucent_smoke := false
+	for entry: Dictionary in view.geometry.cutaway_roofs:
+		var panel := entry["node"] as Node3D
+		var vent := panel.get_node_or_null(^"Vent")
+		if vent != null and vent.get_child_count() > 0:
+			var puff := vent.get_child(0) as MeshInstance3D
+			var haze := puff.material_override as StandardMaterial3D if puff != null else null
+			translucent_smoke = haze != null and haze.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		var enclosure: Rect2 = entry["enclosure"]
+		enclosures[enclosure] = true
+		_check(panel.visible and view._under_canvas(enclosure.get_center()), "a distant room stays under its tiles")
+	_check(enclosures.size() == 6, "each roof belongs to a separate room")
+	_check(translucent_smoke, "kitchen smoke keeps its translucency when tiles can occlude the player")
+	var boards := view.geometry.life.fish_boards
+	_check(boards.size() == 1, "chufang.c: a single table for preparing fish")
+	if not boards.is_empty():
+		var board := boards[0]
+		for i: int in 100:
+			board.advance(0.05, Vector3.INF)
+			if board._stretch > 0.8:
+				break
+		var reaching := board._stretch
+		board.advance(0.05, board._cat.global_position)
+		_check(reaching > board._stretch and board._stretch > 0.0, "the cat starts drawing its paw back as a visitor arrives")
+		board.advance(0.5, board._cat.global_position)
+		_check(is_zero_approx(board._stretch), "the cat has withdrawn its paw")
 	var peonies: int = 0
+	var snowballs := 0
 	for look: Dictionary in _looks(map):
 		tiger = tiger or (look["kind"] == "grand_chair" and look.get("hide", "") == "tiger" and Color(String(look.get("fur", "000000"))).v > 0.8)
+		snowballs += 1 if look.get("bloom") == "snowball" else 0
 		peonies += 1 if look["kind"] == "camellia_bed" and look.get("peony", false) else 0
 	_check(tiger, "keting.c: 当中的椅子尤其大，并铺以少见的白虎皮")
 	_check(peonies >= 3, "huayuan.c: 洛阳的牡丹: %d beds" % peonies)
+	_check(snowballs >= 2, "huayuan.c: white flower clusters separate from the peonies")
 	_check("wall_sword" in (view.layout["life"]["city.shangshu.kefang"]["hangings"] as Array), "kefang.c: 墙上则挂了把宝剑")
 	_check((view.layout["life"]["city.shangshu.xiaowu"]["ambience"] as Array).is_empty(), "xiaowu.c: 什么也看不见 — nothing stirs in the dark")
 	var yard: Dictionary = view.layout["ground"]["floor_yard"]
@@ -576,6 +611,10 @@ func _check_shangshu(tree: SceneTree, map: WorldMapController) -> void:
 	for door_id: StringName in map.doors_by_id: # TEST-ONLY: the doors open for the walk
 		map.set_door_open(door_id, true)
 	_check(await MapPlaces.drive_through(tree, map, [&"city.shangshu.road3", &"city.shangshu.huayuan", &"city.shangshu.road4", &"city.shangshu.feiwu"]), "through the garden to the 废屋")
+	view._open_roofs()
+	for entry: Dictionary in view.geometry.cutaway_roofs:
+		var inside := (entry["enclosure"] as Rect2).has_point(map.player_body.global_position)
+		_check((entry["node"] as Node3D).visible != inside, "walking into the ruin lifts only its own roof")
 
 
 func _check_wall_top(map: WorldMapController) -> void:

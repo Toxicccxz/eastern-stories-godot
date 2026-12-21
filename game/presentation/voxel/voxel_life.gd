@@ -7,6 +7,7 @@ extends RefCounted
 ## hung on its walls, what is left on its tables, chairs pushed back, litter and cobwebs in its
 ## corners. Presentation only: it reads the map, never changes it, and draws nothing that blocks.
 const Dice = preload("res://presentation/voxel/props/voxel_dice.gd")
+const FishBoard = preload("res://presentation/voxel/props/voxel_fish_board.gd")
 const PRESETS: String = "res://data/common/room_life.json"
 const HEAT: Array[String] = ["forge","tea_stove","altar","cauldron","censer","incense_burner","candles","brazier","wall_lamp","hearth","fire_altar"]
 const TABLES: Array[String] = ["table","square_table"]
@@ -47,6 +48,7 @@ var presets: Dictionary = {}
 var rooms: Dictionary = {}
 var _tables: Array[Dictionary] = []
 var dice_games: Array[Dice] = []
+var fish_boards: Array[FishBoard] = []
 ## What each room got, for the tests: zone id -> floor cells worn by feet, things hung on its walls.
 var worn_cells: Dictionary[StringName,int] = {}
 var hung: Dictionary[StringName,int] = {}
@@ -344,6 +346,9 @@ func set_table(data: Dictionary, node: Node3D) -> void:
 	if data["kind"]=="square_table" and data["set"] in ["tea","wine","incense"]:
 		return
 	var top: float = 1.0 if data["kind"]=="table" else 0.945
+	if data["set"] == "fish_prep":
+		fish_boards.append(FishBoard.new(geometry.shapes, node, top, Vector2(size[0], size[1]) / 32.0))
+		return
 	if data["set"] == "dice" and data.get("throw_dice", false):
 		dice_games.append(Dice.new(geometry.shapes, node, top, Vector2(size[0], size[1]) / 32.0, geometry.ambience))
 		return
