@@ -6,6 +6,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const StrawCot = preload("res://presentation/voxel/props/voxel_straw_cot.gd")
 const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
+const TeaHouse = preload("res://presentation/voxel/props/voxel_tea_house.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
@@ -480,6 +481,12 @@ func _chest(w: float, d: float) -> void:
 ## 八仙桌: a square table for eight, its apron and corner brackets; black lacquer inlaid with
 ## gold where a grand house has it (`top`, `legs`, `trim`), a tea set or wine on it (`set`).
 func _square_table(w: float, d: float, look: Dictionary) -> void:
+	var span := Vector2(w, d)
+	var service := look.has("tea_service")
+	if service:
+		# Keep the stools in the same footprint but leave room to sit.
+		w *= 0.48
+		d *= 0.48
 	var top: String = _wood(look,"top","8d6744")
 	var legs: String = _wood(look,"legs","6e4d37")
 	var trim: String = _wood(look,"trim","a88255")
@@ -499,6 +506,14 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(0,0.74,side*(d/2-0.05)),Vector3(w-0.2,0.12,0.04),legs)
 		s.box(root,Vector3(side*(w/2-0.05),0.74,0),Vector3(0.04,0.12,d-0.2),legs)
 		s.box(root,Vector3(0,0.75,side*(d/2-0.03)),Vector3(w*0.3,0.05,0.02),trim)
+	if service:
+		for stool: Array in look.get("stools", []):
+			var x := float(stool[0]) * span.x
+			var z := float(stool[1]) * span.y
+			_stool(Vector3(x, 0, z), 0.49, _wood(look,"stool","69331f"))
+		_teapot(Vector3(-0.17,0.992,-0.276),String(look.get("teapot","6c9690")))
+		TeaHouse.new(s,root,ambience).serve(look,span)
+		return
 	match String(look.get("set","tea")):
 		"tea":
 			_teapot(Vector3(-0.15,0.94,0.0),String(look.get("teapot","6c9690")))
@@ -524,6 +539,9 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 func _chess_table(w: float, d: float, look: Dictionary) -> void:
 	_table(w,d,float(look.get("height",0.72)))
 	var y: float = float(look.get("height",0.72))+0.13
+	if look.get("inlaid",false):
+		TeaHouse.new(s,root,ambience).board(w,d,y)
+		return
 	var board: float = minf(w,d)*0.62
 	s.box(root,Vector3(0,y,-d*0.15),Vector3(board,0.06,board),"c9a96a")
 	for i: int in 7:
@@ -604,6 +622,9 @@ func _tea_stove(w: float, d: float, iron: Array) -> void:
 
 ## 大竹箩: great round bamboo baskets brimming with tea, a scoop in one.
 func _tea_baskets(w: float, d: float, look: Dictionary) -> void:
+	if look.get("woven",false):
+		TeaHouse.new(s,root,ambience).leaf_baskets(w,d,look)
+		return
 	var count: int = int(look.get("count",maxi(1,floori(w/0.9))))
 	var leaves: Array = look.get("leaves",["4f5a32","5c6b38","6f7c42","3f4a2c"])
 	for i: int in count:
@@ -933,7 +954,20 @@ func _ink_wash(w: float, data: Dictionary) -> void:
 	var stroke := ink.to_html(false)
 	var pale := ink.lerp(Color("ddd3af"),0.52).to_html(false)
 	s.box(root,Vector3(-0.3*w,1.58,0.11),Vector3(0.12,0.14,0.01),"b43428")
-	if data.get("birds",false):
+	if data.has("reeds"):
+		# Reflections in the marsh and brush-white plumes leaning in the wind.
+		for i: int in 5:
+			var x := w * (0.072 if i % 2 else -0.043)
+			s.box(root, Vector3(x, 1.61 + 0.058 * i, 0.071), Vector3(w * (0.58 - 0.063 * i), 0.035, 0.01), pale)
+		for i: int in 7:
+			var foot := Vector3((i - 3.75) * w * 0.072, 1.64, 0.083 + i * 0.004)
+			var rise := 0.62 + 0.13 * cos(1.87 * i) + 0.12 * sin(0.57 * i)
+			var tip := Vector3(w * (0.056 + 0.033 * sin(i * 1.6)), rise, 0)
+			s.tilted_box(root, foot + tip * 0.5, Vector3(0.021, tip.length(), 0.007), stroke, Vector3(0, 0, -atan2(tip.x, rise)))
+			for j: int in 4:
+				var fluff := foot + tip + Vector3(w * 0.019 * j, 0.042 * j, 0.01)
+				s.box(root, fluff, Vector3(0.092, 0.06 if j == 3 else 0.094, 0.008), String(data["reeds"]))
+	elif data.get("birds",false):
 		for i: int in 8:
 			var branch := Vector3((i-3.5)*w*0.082,1.75+i*0.084+0.06*sin(i*1.9),0.082)
 			s.tilted_box(root,branch,Vector3(w*0.15,0.078-i*0.006,0.016),stroke,Vector3(0,0,0.61))

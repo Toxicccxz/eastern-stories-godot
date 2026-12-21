@@ -242,7 +242,7 @@ layout_path = "res://data/cloud/voxel/tearoom_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-232, -16)
-metadata/look = {"kind": "tea_shelf", "occludes": true}
+metadata/look = {"kind": "tea_shelf", "occludes": true, "wood": "56331e", "height": 3.09, "colors": ["37675e", "905a32", "874332", "8c906f"]}
 metadata/footprint = Vector2(240, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -252,32 +252,32 @@ metadata/footprint = Vector2(192, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-88, -8)
-metadata/look = {"kind": "tea_stove"}
+metadata/look = {"kind": "tea_stove", "kettle": ["3a3639", "634d37", "bda064"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, 336)
-metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "top": "743e25", "teapot": "876348", "tea_service": {"seats": [{"coat": "687859", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "423233", "accent": "bf733d"}, {"coat": "a55242", "pants": "373344", "hair": "281c20", "hair_style": "topknot", "headwear": "none", "headwear_color": "423233", "accent": "c28443"}], "setting": "cakes", "late": true}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 336)
-metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "teapot": "8b5440"}
+metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "teapot": "537d69", "top": "593422", "tea_service": {"seats": [], "setting": "peel"}, "occludes": false}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 176)
-metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}
+metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "top": "723c20", "teapot": "5b887c", "tea_service": {"seats": [{"coat": "46767d", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "423233", "accent": "dfb43a"}, {"coat": "896494", "pants": "373344", "hair": "281c20", "hair_style": "double_bun", "headwear": "none", "headwear_color": "423233", "accent": "ebcb81"}], "setting": "cakes", "late": true}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-128, 160)
-metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0, 0.38]], "teapot": "5d7f78"}
+metadata/look = {"kind": "square_table", "set": "tea", "stools": [[-0.38, 0], [0, 0.38]], "teapot": "943b25", "top": "694328", "tea_service": {"seats": [{"coat": "c48544", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "none", "headwear_color": "423233", "accent": "eeddb5"}], "setting": "peel"}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(288, 336)
-metadata/look = {"kind": "square_table", "set": "tea", "stools": [[0, -0.38], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "set": "tea", "stools": [[0, -0.38], [0, 0.38]], "top": "77462c", "teapot": "37665e", "tea_service": {"seats": [{"coat": "47678d", "pants": "373344", "hair": "281c20", "hair_style": "topknot", "headwear": "none", "headwear_color": "423233", "accent": "a69a79"}], "setting": "cakes"}, "occludes": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
@@ -292,17 +292,17 @@ metadata/footprint = Vector2(128, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(-128, -416)
-metadata/look = {"kind": "tea_baskets", "count": 3}
+metadata/look = {"kind": "tea_baskets", "count": 3, "woven": true}
 metadata/footprint = Vector2(192, 64)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(112, -416)
-metadata/look = {"kind": "tea_baskets", "count": 2}
+metadata/look = {"kind": "tea_baskets", "count": 2, "woven": true, "leaves": ["5a7437", "92a458"]}
 metadata/footprint = Vector2(160, 64)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, -248)
-metadata/look = {"kind": "tea_shelf", "rotation": 90, "occludes": true}
+metadata/look = {"kind": "tea_shelf", "rotation": 90, "occludes": true, "wood": "563f31", "height": 2.59, "colors": ["716443", "967246", "925438", "61493a"]}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
@@ -312,7 +312,7 @@ metadata/footprint = Vector2(64, 80)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(-112, -224)
-metadata/look = {"kind": "tea_baskets", "count": 2, "leaves": ["3f4a2c", "4f5a32", "5c6b38"]}
+metadata/look = {"kind": "tea_baskets", "count": 2, "leaves": ["3f4a2c", "4f5a32", "5c6b38"], "woven": true, "sorting": {"coat": "687859", "pants": "373344", "hair": "281c20", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "304b48", "accent": "bf733d", "extras": ["towel_neck"]}, "occludes": true}
 metadata/footprint = Vector2(96, 64)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
