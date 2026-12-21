@@ -51563,8 +51563,8 @@ msgstr "{level}급까지"
 msgid "最多花 {budget} 点潜能，至少留 {left} 点"
 msgstr "잠재력을 최대 {budget} 쓰고, 적어도 {left} 남김"
 
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "아마 {level}급까지 오를 것입니다. 잠재력 약 {count}, 쉬는 시간까지 합쳐 약 {time}."
+msgid "连练带歇约{time}。"
+msgstr "휴식 포함 약 {time}."
 
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
 msgstr "아마 {level}급까지 오를 것입니다. 잠재력 약 {count}."
@@ -51686,14 +51686,11 @@ msgstr "{skill} {level}급 · 이번에는 그대로"
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr "“{skill}”은(는) 적용하지 않아 연습할 수 없습니다. 적용한 뒤에는 연습에 잠재력이 들지 않습니다."
 
-msgid "只练习，不花潜能，连练带歇约{time}。"
-msgstr "연습만 하며 잠재력은 쓰지 않습니다. 쉬는 시간까지 합쳐 약 {time}."
-
 msgid "只练习，不花潜能。"
 msgstr "연습만 하며 잠재력은 쓰지 않습니다."
 
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "잠재력 약 {count}, 쉬는 시간까지 합쳐 약 {time}."
+msgid "约花 {count} 点潜能，可能达不到目标。"
+msgstr "잠재력 약 {count} 소모. 목표에 못 미칠 수 있음."
 
 msgid "大约花 {count} 点潜能。"
 msgstr "잠재력 약 {count}."

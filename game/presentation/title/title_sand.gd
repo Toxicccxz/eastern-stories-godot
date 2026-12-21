@@ -62,6 +62,8 @@ func _dress() -> void:
 		sprite.centered = false
 		sprite.position = road.at
 		roads.add_child(sprite)
+	var relief := Node2D.new()
+	_stage.add_child(relief)
 	var mist: Sprite2D = _layer("mist")
 	mist.scale = whole / _layer_size("mist")
 	mist.modulate.a = 0.3
@@ -73,8 +75,11 @@ func _dress() -> void:
 			mini.texture = _pictures.texture(cell.map_id)
 			mini.centered = false
 			mini.position = _pictures.corner(cell.map_id, cell.at)
-			mini.modulate = Color(1.18, 1.14, 1.08)
-			_stage.add_child(mini)
+			if _pictures.on_terrain(cell.map_id):
+				relief.add_child(mini)
+			else:
+				mini.modulate = Color(1.18, 1.14, 1.08)
+				_stage.add_child(mini)
 	_clouds = _layer("clouds")
 	_clouds.scale = whole / _layer_size("clouds")
 	_clouds.modulate = Color(1.3, 1.22, 1.14, 0.3)
@@ -108,6 +113,8 @@ func place_of(map_id: StringName) -> Vector2:
 		cell = atlas.cell(atlas.home_of(catalog, map_id))
 	if cell == null or _pictures == null:
 		return stage_size() / 2.0
+	if _pictures.on_terrain(cell.map_id):
+		return _pictures.middle(cell.map_id, cell.at)
 	if _pictures.has_picture(cell.map_id):
 		return _pictures.corner(cell.map_id, cell.at) + _pictures.texture(cell.map_id).get_size() / 2.0
 	return _pictures.to_stage(cell.at)

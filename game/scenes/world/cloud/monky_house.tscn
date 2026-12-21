@@ -171,7 +171,7 @@ layout_path = "res://data/cloud/voxel/monky_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(224, -168)
-metadata/look = {"kind": "cauldron"}
+metadata/look = {"kind": "cauldron", "steamer": true, "brick": "755040"}
 metadata/footprint = Vector2(96, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

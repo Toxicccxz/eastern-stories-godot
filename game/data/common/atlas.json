@@ -1,11 +1,11 @@
 {
 	"atlas": [
-		{"map": "snow.outdoor", "name": "雪亭镇", "x": 476, "y": 306},
-		{"map": "snow.highway", "name": "青石官道", "x": 372, "y": 385},
+		{"map": "snow.outdoor", "name": "雪亭镇", "x": 470, "y": 322},
+		{"map": "snow.highway", "name": "青石官道", "x": 385, "y": 405},
 		{"map": "goathill.mountain", "name": "野羊山", "x": 482, "y": 176},
 		{"map": "goathill.caverns", "name": "岩洞", "x": 571, "y": 112},
-		{"map": "temple.mountain", "name": "茅山", "x": 619, "y": 339},
-		{"map": "temple.grounds", "name": "灵心观", "x": 640, "y": 208},
+		{"map": "temple.mountain", "name": "茅山", "x": 607, "y": 338},
+		{"map": "temple.grounds", "name": "灵心观", "x": 644, "y": 232},
 		{"map": "green.village", "name": "青石村", "x": 588, "y": 459},
 		{"map": "green.mountain", "name": "青石山路", "x": 706, "y": 347},
 		{"map": "green.maze", "name": "迷阵", "x": 818, "y": 246},

@@ -93,6 +93,7 @@ var _move: Tween
 ## The stage sprites by map ID.
 var _sprites: Dictionary[StringName, Sprite2D] = {}
 var _land: Sprite2D
+var _relief: Node2D
 var _road_layer: Node2D
 var _shade: Sprite2D
 var _mist: Sprite2D
@@ -154,6 +155,7 @@ func _init() -> void:
 	sand.add_child(stage)
 	_land = _stage_sprite("Land")
 	_road_layer = _stage_layer("Roads")
+	_relief = _stage_layer("Relief")
 	_way_layer = _stage_layer("Way")
 	_shade = _stage_sprite("CloudShade")
 	_mist = _stage_sprite("Mist")
@@ -653,7 +655,7 @@ func _show_roads() -> void:
 		var a: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.a)
 		var b: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.b)
 		if a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.REACHED:
-			# Two places that touch may have a road with no picture.
+			# Places touching each other can have a road with no picture.
 			if road.at != Vector2.INF:
 				_road_sprite(_road_layer, road.file, road.at)
 		elif a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.ROAD and road.stub_a != Vector2.INF:
@@ -693,11 +695,14 @@ func _show_picture(cell: AtlasCell) -> void:
 		sprite.texture = _pictures.texture(cell.map_id)
 		sprite.centered = false
 		sprite.position = _pictures.corner(cell.map_id, cell.at)
-		sprite.modulate = MINI_LIGHT
 		_sprites[cell.map_id] = sprite
-		_mini_layer.add_child(sprite)
+		if _pictures.on_terrain(cell.map_id):
+			_relief.add_child(sprite)
+		else:
+			sprite.modulate = MINI_LIGHT
+			_mini_layer.add_child(sprite)
 	sprite.show()
-	_mini_layer.move_child(sprite, -1)
+	sprite.get_parent().move_child(sprite, -1)
 
 
 func _add_cell_button(cell: AtlasCell, seen: MapAtlas.Seen) -> void:
@@ -743,7 +748,7 @@ func _cell(map_id: StringName) -> AtlasCell:
 
 ## The middle of a place on the 沙盘.
 func _middle(map_id: StringName) -> Vector2:
-	return _pictures.to_stage(_cell(map_id).at)
+	return _pictures.middle(map_id, _cell(map_id).at)
 
 
 ## The page on the place `map_id` belongs to (the 任务 page's 在地图上看); a place the 沙盘 does

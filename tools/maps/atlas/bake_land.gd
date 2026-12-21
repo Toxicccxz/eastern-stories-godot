@@ -5,6 +5,7 @@ extends SceneTree
 ## cut into it, each its own layer so a road can show once it has been walked. Run by bake.py
 ## after the miniatures: `-- <out dir>`.
 const Scenery := preload("scenery.gd")
+const Relief := preload("relief.gd")
 const BLOCK: float = 1.5
 ## Half the land's columns on a side.
 const SPAN: int = 694
@@ -45,6 +46,7 @@ var ridges := FastNoiseLite.new()
 var warp := FastNoiseLite.new()
 var grain := FastNoiseLite.new()
 var cloud := FastNoiseLite.new()
+var _relief: Dictionary[String, Relief] = {}
 
 
 func _initialize() -> void:
@@ -65,6 +67,11 @@ func _run() -> void:
 		cells[String(cell.map_id)] = [cell.at.x / PITCH, cell.at.y / PITCH]
 		nodes.append([cell.at, String(cell.map_id).get_slice(".", 0)])
 	var trims: Dictionary = {}
+	var style_file: String = get_script().resource_path.get_base_dir().path_join("relief.json")
+	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(style_file))
+	for id: String in styles:
+		var pos: Vector2 = catalog.atlas().cell(StringName(id)).at
+		_relief[id] = Relief.new(catalog.map(StringName(id)).scene_path, pos, styles[id])
 	var doors: Dictionary = {}
 	for map_id: String in bake["cells"]:
 		var baked: Dictionary = bake["cells"][map_id]
@@ -72,7 +79,11 @@ func _run() -> void:
 		doors[map_id] = {}
 		for key: String in baked["pins"]:
 			if key.begins_with("door:"):
-				doors[map_id][key.trim_prefix("door:")] = Vector2(baked["pins"][key][0], baked["pins"][key][1])
+				var pin := Vector2(baked["pins"][key][0], baked["pins"][key][1])
+				if _relief.has(map_id):
+					var origin := Vector2(baked["anchor"][0], baked["anchor"][1])
+					pin = origin + (pin - origin) * _relief[map_id].scale
+				doors[map_id][key.trim_prefix("door:")] = pin
 	terrain.seed = 31
 	terrain.frequency = 0.007
 	terrain.fractal_octaves = 5
@@ -98,6 +109,8 @@ func _run() -> void:
 	var minis: String = ProjectSettings.globalize_path(AtlasPictures.DIRECTORY)
 	# Under each miniature the land lies flat.
 	for map_id: String in trims:
+		if _relief.has(map_id):
+			continue
 		var trim: Array = trims[map_id]
 		var cell: Array = cells[map_id]
 		var plane := Vector2(float(cell[0]), float(cell[1])) * PITCH
@@ -133,6 +146,12 @@ func _run() -> void:
 			var seen: Vector2 = _screen(plane)
 			if absf(seen.x - middle.x) <= half.x + 30 and absf(seen.y - middle.y) <= half.y + 90:
 				raw[j * count + i] = _rough(plane, seen, distance[j * count + i] * BLOCK, _region(plane, nodes), middle, half)
+	for place: Relief in _relief.values():
+		place.sculpt(raw, flat, centre, count, BLOCK)
+	# A neighbouring high plateau can cover a lower pass. Keep the line from
+	# its paving to the camera clear before finding roads around these hills.
+	for place: Relief in _relief.values():
+		place.clear_view(raw, flat, count, BLOCK)
 	var cut_gap := PackedFloat32Array()
 	cut_gap.resize(count * count)
 	cut_gap.fill(1e6)
@@ -142,7 +161,12 @@ func _run() -> void:
 	print("ROADS ", roads.size(), " ", Time.get_ticks_msec() - began, " ms")
 	# Dress the gaps after solving the roads. Offsets are on the projected ground,
 	# relative to each miniature, so moving a place carries its landscape with it.
-	var scenery := Scenery.new(centre, BLOCK, count, distance, cut_gap)
+	# The island distance field predates the inset streets and their planted
+	# shoulders. Reserve those sites too, without changing road or mist heights.
+	var margins := distance.duplicate()
+	for place: Relief in _relief.values():
+		place.reserve_sites(margins)
+	var scenery := Scenery.new(centre, BLOCK, count, margins, cut_gap)
 	var file: String = get_script().resource_path.get_base_dir().path_join("scenery.json")
 	var groups: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	for id: String in groups:
@@ -151,6 +175,8 @@ func _run() -> void:
 			var delta := Vector2(patch["at"][0], patch["at"][1])
 			var offset: Vector3 = _ground(delta)
 			scenery.paint(patch, anchor + Vector2(offset.x, offset.z), raw)
+	for place: Relief in _relief.values():
+		place.clear_view(raw, flat, count, BLOCK)
 	# Columns.
 	var boxes: Array = []
 	var trees: Array = []
@@ -172,10 +198,10 @@ func _run() -> void:
 			var near: float = distance[j * count + i] * BLOCK
 			var region: String = _region(plane, nodes)
 			var tone: String = REGION.get(region, "green")
-			var rise: float = smoothstep(7.0, 62.0, near)
+			var rise: float = 0.0 if flat[j * count + i] != 0 else smoothstep(7.0, 62.0, near)
 			var height: float = raw[j * count + i]
 			var gap: float = cut_gap[j * count + i]
-			if gap < CUT and height >= -2.0:
+			if gap < CUT and height >= -2.0 and flat[j * count + i] == 0:
 				height = lerpf(cut_height[j * count + i], height, smoothstep(4.5, CUT, gap))
 			height = -0.0 if near <= 0.0 else round(height / 2.0) * 2.0
 			var colour: Color
@@ -204,7 +230,7 @@ func _run() -> void:
 			var spot: Vector2i = Vector2i((seen - low) * PX / 8.0)
 			if wisp > 0.0 and spot.x >= 0 and spot.y >= 0 and spot.x < mist_size.x and spot.y < mist_size.y:
 				mist[spot.y * mist_size.x + spot.x] = maxf(mist[spot.y * mist_size.x + spot.x], wisp)
-			if not water and near > 8.0 and gap > 6.0 and height < 66.0 and tone not in ["steppe", "black", "yellow", "ochre"] and not scenery.colours.has(j * count + i):
+			if flat[j * count + i] == 0 and not water and near > 8.0 and gap > 6.0 and height < 66.0 and tone not in ["steppe", "black", "yellow", "ochre"] and not scenery.colours.has(j * count + i):
 				var stand: float = terrain.get_noise_2d(plane.y * 2.3, plane.x * 2.3)
 				if stand > 0.14 and rng.randf() < 0.42 * pow(BLOCK / 2.0, 2.0):
 					trees.append([plane, height, region, rng.randf(), rng.randf()])
@@ -267,6 +293,18 @@ func _run() -> void:
 	await _shoot(viewport, 8)
 	var whole_land: Image = viewport.get_texture().get_image()
 	whole_land.save_png(out.path_join("land.png"))
+	# Bake the visible change made by each place, including contact shadows on
+	# the actual hills. The bare land remains available before the first visit.
+	var layers: Dictionary = {}
+	for id: String in _relief:
+		var place: Relief = _relief[id]
+		place.dress(ground, cut_gap, BLOCK)
+		var model: MultiMeshInstance3D = _parts(place.parts)
+		world.add_child(model)
+		await _shoot(viewport, 4)
+		layers[id] = _capture_place(place, bake["cells"][id], viewport.get_texture().get_image(), whole_land, low, out.path_join(id + ".relief.png"))
+		model.free()
+	FileAccess.open(out.path_join("relief.json"), FileAccess.WRITE).store_string(JSON.stringify(layers))
 	# The same land, small: what shows far under every map (VoxelOutside; DECISIONS「地图外面」).
 	whole_land.resize(FAR_WIDTH, roundi(float(FAR_WIDTH) * whole_land.get_height() / whole_land.get_width()), Image.INTERPOLATE_LANCZOS)
 	whole_land.convert(Image.FORMAT_RGB8)
@@ -311,6 +349,34 @@ func _run() -> void:
 	sky.save_png(out.path_join("shade.png"))
 	print("DONE ", Time.get_ticks_msec() - began, " ms")
 	quit()
+
+
+func _capture_place(place: Relief, source: Dictionary, frame: Image, bare: Image, low: Vector2, path: String) -> Dictionary:
+	var origin: Vector2 = (_screen(place.anchor) - low) * PX
+	var region := Rect2i(Vector2i(origin), Vector2i.ONE)
+	for part: Array in place.parts:
+		var pos: Vector3 = part[0]
+		var screen := (_screen(Vector2(pos.x, pos.z)) - low - Vector2.DOWN * pos.y * STEP_UP) * PX
+		region = region.expand(Vector2i(screen))
+	# Allow for the low sun's long shadows and the eaves beyond the wall centres.
+	region = region.grow(190).intersection(Rect2i(Vector2i.ZERO, frame.get_size()))
+	var patch: Image = frame.get_region(region)
+	for y: int in patch.get_height():
+		for x: int in patch.get_width():
+			if patch.get_pixel(x, y) == bare.get_pixel(x + region.position.x, y + region.position.y):
+				patch.set_pixel(x, y, Color.TRANSPARENT)
+	var used: Rect2i = patch.get_used_rect()
+	patch.get_region(used).save_png(path)
+	var anchor := origin - Vector2(region.position + used.position)
+	var old := Vector2(source["anchor"][0], source["anchor"][1])
+	var pins := {}
+	for key: String in source["pins"]:
+		var pin: Array = source["pins"][key]
+		var delta: Vector2 = (Vector2(pin[0], pin[1]) - old) * place.scale
+		var local: Vector3 = _ground(delta / PX)
+		var p: Vector2 = anchor + delta - Vector2.DOWN * place.height(Vector2(local.x, local.z)) * PX * STEP_UP
+		pins[key] = [snappedf(p.x, 0.1), snappedf(p.y, 0.1)]
+	return {"anchor": [anchor.x, anchor.y], "size": [used.size.x, used.size.y], "pins": pins, "lift": place.level * PX * STEP_UP, "bottom": place.bottom * PX}
 
 
 func _shoot(viewport: SubViewport, frames: int) -> void:
@@ -564,6 +630,18 @@ func _road(link: Dictionary, path: Array[Vector2], raw: PackedFloat32Array, dist
 				taken += 1
 			eased[index] = total / taken
 		heights = eased
+	# The final ramp meets both doorsteps at their exact elevations. Smoothing
+	# a short connection between plateaus otherwise raises the lower gate.
+	for side: String in ["a", "b"]:
+		if not _relief.has(link[side]):
+			continue
+		var place: Relief = _relief[link[side]]
+		var first: int = 0 if side == "a" else path.size() - 1
+		var level: float = place.height(path[first] - place.anchor)
+		var run: int = mini(28, path.size() - 1)
+		for i: int in run:
+			var idx: int = absi(first - i)
+			heights[idx] = lerpf(level, heights[idx], float(i) / run)
 	# Over water the road is a bridge: its deck arches between the banks.
 	var index: int = 0
 	var spans: Array = []

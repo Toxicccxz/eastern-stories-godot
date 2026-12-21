@@ -122,6 +122,7 @@ class Bystander extends "res://presentation/voxel/actors/voxel_person.gd":
 	var air: VoxelAmbience
 	var centre: Vector3
 	var delay: float
+	var stays_late := false
 	var last := -1.0
 
 	func _ready() -> void:
@@ -133,7 +134,7 @@ class Bystander extends "res://presentation/voxel/actors/voxel_person.gd":
 		if not is_instance_valid(air):
 			return
 		# Dusk reaches each worker at a slightly different point in the shift.
-		visible = air.night < 0.58 + 0.04 * delay
+		visible = stays_late or air.night < 0.58 + 0.04 * delay
 		if not is_visible_in_tree() or (air.camera != null and not air._seen(centre, 1.7)):
 			return
 		var now := floorf(air.clock * 30.0) / 30.0
