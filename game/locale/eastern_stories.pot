@@ -6631,7 +6631,7 @@ msgstr ""
 msgid "学不了：{why}"
 msgstr ""
 
-#. ends the teacher panel's line under a skill: {head} QUOTE_UP_TO or QUOTE_NOT_NOW.
+#. ends the teacher panel's line under a skill: {head} says how far the student can learn, or what stops them now.
 #. a continuous run's summary when nothing it shows changed: {head} what was done.
 #: core/learning/learn_lines.gd core/training/training_lines.gd
 msgid "{head}。"
@@ -6667,14 +6667,14 @@ msgstr ""
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr ""
 
-#. why the student can learn no higher than {level} for now: learning at {level} needs {required} combat_exp (learn.c: level³/10).
+#. two lines on the teacher page. The student can reach {level} now. Going beyond it needs {required} combat_exp.
 #: core/learning/learn_lines.gd
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
 msgstr ""
 
-#. why the student cannot learn now: their level needs {required} combat_exp, they have {have}.
+#. two lines on the teacher page. The next lesson needs {required} combat_exp, the student has only {have}.
 #: core/learning/learn_lines.gd
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
+msgid "实战经验不足，需 {required}，现有 {have}"
 msgstr ""
 
 #. the teacher panel under a skill when the teacher ({npc}) does not teach the student (recognize_apprentice()).
