@@ -56,7 +56,7 @@
     "boundary": {"style": "litter", "colors": ["36342a", "3d3a2c", "44412f"], "strew": 0.0, "cones": 0.0, "moss": 0.0},
     "grass": {"colors": ["4e6a34", "58763b", "638242"]},
     "path": {"colors": ["a08460", "ab8e67", "b4986e"]},
-    "floor_yard": {"style": "scree", "colors": ["6f5f4a", "7a6952", "84735a"], "gravel": 0.45, "stones": 0.04},
+    "floor_yard": {"style": "scree", "colors": ["584635", "77553a", "896242", "937050", "947252"], "gravel": 0.42, "stones": 0.03, "packed": true, "treads": ["5f5444", "786751", "937d5f", "a38c68", "b59771"], "pebbles": ["6e583c", "886d50", "b39468"]},
     "rock": {"style": "scree", "colors": ["6d6c62", "78766b", "828074"], "gravel": 0.6, "stones": 0.08},
     "bridge": {"style": "void"}
   },
@@ -87,13 +87,13 @@
     "meadows": [{"rect": [1400, 360, 1600, 540], "on": ["forest_floor", "grass"], "scale": [0.9, 1.4], "density": 0.55, "note": "epath3: grass at the plank road's foot"}]
   },
   "ambience": {
-    "dust": [{"rect": [126, 160, 820, 590], "count": 105, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [850, 224, 1500, 420], "count": 34, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [-525, -555, 146, 300], "count": 70, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}],
+    "dust": [{"rect": [2824, 387, 3251, 572], "count": 56, "height": [0.3, 4.14], "size": [0.035, 0.032, 0.035], "color": "ffdc91", "wind": [-0.29, 0.092], "alpha": 0.72, "day": true, "follows_wind": true}, {"rect": [126, 160, 820, 590], "count": 105, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [850, 224, 1500, 420], "count": 34, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [-525, -555, 146, 300], "count": 70, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}],
     "birds": [{"at": [-340, -250], "radius": 170, "count": 4, "height": 8.5, "color": "4a3f36", "note": "npath2: 从林间传来阵阵鸟叫声"}, {"at": [1300, 150], "radius": 220, "count": 2, "height": 14, "color": "3a3029", "note": "over the gorge"}, {"at": [560, 300], "radius": 260, "count": 2, "height": 12, "color": "3d342c"}],
-    "fall": [{"rect": [300, 100, 860, 520], "count": 26, "height": 9.0, "colors": ["8a5a36", "a8794a", "6e5232"], "wind": [0.5, 0.2], "note": "needles off the great pine"}, {"rect": [0, 620, 900, 1100], "count": 22, "height": 5.5, "colors": ["8a5a36", "a8794a", "7a4f31"], "wind": [0.3, 0.1]}, {"rect": [-560, -520, 100, 300], "count": 20, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [0.4, 0.3]}, {"rect": [1520, -500, 3300, 700], "count": 34, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [-0.4, 0.1]}],
-    "fireflies": [{"rect": [380, 140, 760, 460], "count": 39, "color": "dfff76", "height": 1.1, "note": "the clearing at night"}, {"rect": [2140, -300, 2260, -170], "count": 6}, {"rect": [1920, 600, 2050, 700], "count": 6}, {"rect": [1600, 800, 1800, 960], "count": 6}, {"rect": [1600, 60, 1760, 220], "count": 6}]
+    "fall": [{"rect": [2660, 355, 2890, 573], "count": 14, "height": 5.44, "colors": ["b87532", "c79859", "996934"]}, {"rect": [300, 100, 860, 520], "count": 26, "height": 9.0, "colors": ["8a5a36", "a8794a", "6e5232"], "wind": [0.5, 0.2], "note": "needles off the great pine"}, {"rect": [0, 620, 900, 1100], "count": 22, "height": 5.5, "colors": ["8a5a36", "a8794a", "7a4f31"], "wind": [0.3, 0.1]}, {"rect": [-560, -520, 100, 300], "count": 20, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [0.4, 0.3]}, {"rect": [1520, -500, 3300, 700], "count": 34, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [-0.4, 0.1]}],
+    "fireflies": [{"rect": [2632, 326, 2819, 471], "count": 8, "height": 0.85, "color": "bfdd58"}, {"rect": [380, 140, 760, 460], "count": 39, "color": "dfff76", "height": 1.1, "note": "the clearing at night"}, {"rect": [2140, -300, 2260, -170], "count": 6}, {"rect": [1920, 600, 2050, 700], "count": 6}, {"rect": [1600, 800, 1800, 960], "count": 6}, {"rect": [1600, 60, 1760, 220], "count": 6}]
   },
   "buildings": [
-    {"rect": [3360, 320, 3728, 640], "portals": ["oldpine.outdoor.keep_yard.east"], "note": "聚义厅 behind the row of stakes: a hall of logs under a bark roof", "construction": "timber", "wall": "6b5640", "roof": "4f4436", "timber": "4a3a2c", "height": 3.4, "roof_tiles": "bark", "worn": 0.22, "worn_colors": ["66543a", "756247", "44392e"], "stepped_tiles": true, "roof_form": "gable", "ridge": "x", "rise": 1.76, "eave_lift": 0.03, "foundation": 0.25, "porch": "wood", "lanterns": false, "goods": "none", "step": "6e5e48"}
+    {"rect": [3360, 320, 3728, 640], "portals": ["oldpine.outdoor.keep_yard.east"], "note": "聚义厅 behind the row of stakes: a hall of logs under a bark roof", "construction": "timber", "wall": "8b5431", "roof": "684936", "timber": "4f3021", "height": 3.4, "roof_tiles": "bark", "worn": 0.35, "worn_colors": ["715641", "80613f", "605441", "574431"], "stepped_tiles": true, "roof_form": "gable", "ridge": "x", "rise": 1.92, "eave_lift": 0.03, "foundation": 0.36, "porch": "wood", "lanterns": false, "goods": "none", "step": "6e5e48", "roof_stock": "pine_cache", "overhang": 0.42, "posts": "7a3820", "chimney": true, "chimney_at": [0.22, -0.18], "smoke": true, "door_glow": {"color": "ff914c", "day": 0.35, "night": 1.86}, "soot": {"eaves": 0.28, "color": "432825"}, "plinth": ["736450", "6b604d", "7f7058"]}
   ],
   "wall_looks": [
     {"rect": [2944, 288, 3760, 672], "style": "palisade", "colors": ["5e4a36", "6a543d", "54412f", "725b42"], "tips": "8a7254", "rope": "8e7c55", "note": "老松寨: 围绕著你的墙都是木头搭成的"}
@@ -188,13 +188,23 @@
     {"kind": "ferns", "at": [1960, 650], "size": [64, 40], "count": 4},
     {"kind": "ferns", "at": [1720, 890], "size": [64, 48], "count": 3},
     {"kind": "tracks", "points": [[1700, 100], [1672, 128], [1648, 140]], "print": "paw", "color": "4a3a2c"},
-    {"kind": "bone_gate", "at": [2976, 480], "size": [112, 32], "rotation": 90, "height": 3.6, "skulls": 5, "note": "keep1.c: 门框上挂著四、五的动物的头骨跟一些铁链，外面再铺上一层乾枯的松枝"},
-    {"kind": "torch", "at": [2968, 416], "height": 2.0, "range": 6.0},
-    {"kind": "torch", "at": [2968, 544], "height": 2.0, "range": 6.0},
-    {"kind": "torch", "at": [3152, 312], "height": 2.0, "range": 6.0},
-    {"kind": "torch", "at": [3152, 648], "height": 2.0, "range": 6.0},
-    {"kind": "torch", "at": [3336, 312], "height": 2.0, "range": 6.0},
-    {"kind": "torch", "at": [3336, 648], "height": 2.0, "range": 6.0},
+    {"kind": "stains", "at": [3034, 401], "size": [65, 20], "count": 13, "colors": ["4e3a28", "664934", "59432f"]},
+    {"kind": "stains", "at": [3280, 571], "size": [78, 17], "count": 16, "colors": ["463121", "634629"]},
+    {"kind": "rope_coil", "at": [3233, 593], "size": [26, 21], "colors": ["866335", "b18245"]},
+    {"kind": "ferns", "at": [3110, 344], "size": [60, 17], "count": 6, "scale": 0.86},
+    {"kind": "ferns", "at": [3018, 564], "size": [42, 14], "count": 4, "scale": 0.77},
+    {"kind": "mushrooms", "at": [3128, 609], "size": [45, 16], "count": 5, "colors": ["a6532f", "d69336"]},
+    {"kind": "bones", "at": [3082, 586], "size": [46, 19], "count": 4, "ribs": true, "skull": false},
+    {"kind": "sun_flecks", "at": [3098, 463], "size": [153, 147], "count": 6, "alpha": 0.085},
+    {"kind": "glow", "at": [3162, 472], "color": "ffdb99", "day": 1.21, "night": 0.11, "range": 9.96, "height": 4.8},
+    {"kind": "glow", "at": [2810, 479], "color": "ffe4b7", "day": 0.83, "night": 0.0, "range": 7.2, "height": 4.55},
+    {"kind": "bone_gate", "at": [2976, 480], "size": [112, 32], "rotation": 90, "height": 3.96, "skulls": 5, "note": "keep1.c: 门框上挂著四、五的动物的头骨跟一些铁链，外面再铺上一层乾枯的松枝", "occludes": true, "colors": ["714426", "966139", "583322"], "boughs": ["836338", "7d5e2c", "69522b", "89794b", "5e582f"]},
+    {"kind": "torch", "at": [2968, 416], "height": 2.26, "range": 4.9, "day": 0.72, "night": 1.38},
+    {"kind": "torch", "at": [2968, 544], "height": 2.26, "range": 4.9, "day": 0.72, "night": 1.38},
+    {"kind": "torch", "at": [3152, 312], "height": 1.84, "range": 4.9, "day": 0.72, "night": 1.38},
+    {"kind": "torch", "at": [3152, 648], "height": 1.84, "range": 4.9, "day": 0.72, "night": 1.38},
+    {"kind": "torch", "at": [3336, 312], "height": 2.26, "range": 4.9, "day": 0.72, "night": 1.38},
+    {"kind": "torch", "at": [3336, 648], "height": 2.26, "range": 4.9, "day": 0.72, "night": 1.38},
     {"kind": "tracks", "points": [[2800, 480], [2880, 476], [2952, 480]], "print": "boot", "color": "5a4532"},
     {"kind": "tracks", "points": [[2996, 480], [3156, 476], [3316, 480]], "print": "boot", "color": "5a4532"},
     {"kind": "mossy_rock", "at": [-260, -520], "size": [36, 32], "tall": 0.6},

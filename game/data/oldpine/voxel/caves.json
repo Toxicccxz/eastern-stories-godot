@@ -1,88 +1,158 @@
 {
   "indoor": false,
   "outside": "mist",
-  "camera_size": 20,
+  "camera_size": 10.85,
   "edge": {
-    "minimum_margin": 24,
-    "maximum_margin": 56,
-    "depth": 2.8,
-    "top": "2f2a25",
-    "bottom": "1a1714",
-    "strata": ["4a4239", "3d3630", "2f2a25"]
+    "minimum_margin": 16,
+    "maximum_margin": 24,
+    "depth": 1.36,
+    "top": "121720",
+    "bottom": "070913",
+    "strata": ["1d2229", "151921", "0d1118"]
   },
   "light": {
-    "sky": ["0f0d0b", "0a0908"],
-    "ambient": ["9b9282", "8a8a96"],
-    "ambient_energy": [0.8, 0.75],
-    "sun": ["b3a792", "9fa3b4"],
-    "sun_energy": [0.28, 0.22],
-    "carried": {"color": "ffd8a8", "range": 8.5, "day": 2.6, "night": 2.8, "attenuation": 0.9}
+    "sky": ["0f131b", "080b12"],
+    "ambient": ["8b9ca5", "7185a2"],
+    "ambient_energy": [0.66, 0.55],
+    "sun": ["c0cbd1", "a8c4df"],
+    "sun_energy": [0.31, 0.25],
+    "sun_angle": {"day": [-58, 68], "dawn": [-49, 57], "dusk": [-38, -53], "night": [-52, 51], "midnight": [-48, 59]},
+    "carried": {"color": "ffd6a6", "range": 5.95, "day": 1.29, "night": 1.45, "attenuation": 0.95},
+    "bloom": {"intensity": 0.92, "strength": 1.01, "threshold": 0.9, "bloom": 0.012}
   },
   "cliffs": {
-    "low": 1.2,
-    "high": 3.2,
+    "low": 0.97,
+    "high": 2.8,
     "rise": 70,
-    "step": 0.5,
-    "rough": 0.5,
-    "keep": 72,
+    "step": 0.25,
+    "rough": 0.69,
+    "keep": 106,
     "trim": ["cliff"],
-    "grooves": 0.24,
-    "strata": ["3b3631", "45403a", "4f4942", "58524a", "423d37"],
-    "tops": ["302c28", "38332e", "403b35"],
-    "areas": [{"rect": [752, 280, 1100, 520], "strata": ["4c4a46", "57544f", "615e58", "6b6862"], "tops": ["3d4a3e", "475446"], "note": "cave5: the falls' spray greens the rock"}]
+    "grooves": 0.14,
+    "strata": ["464143", "514844", "5a4f47", "61564b", "685f54", "544944"],
+    "tops": ["36343a", "423d42", "4b4541", "5d5245"],
+    "areas": [
+      {"rect": [752, 224, 1100, 549], "low": 1.09, "high": 3.23, "strata": ["2a3a38", "354947", "415250", "48574e", "506052", "4a544d"], "tops": ["2e4443", "445b51", "596d58"], "moss": {"colors": ["344736", "44593b", "5a6d43", "62764a"], "amount": 0.19, "hang": 1.78}, "note": "cave5.c · 水雾从东口飘进来"},
+      {"rect": [-32, -32, 765, 207], "strata": ["313943", "384949", "445254", "4f595b", "546260", "444e50"], "tops": ["313e42", "414d4f", "505f5f"]},
+      {"rect": [396, 205, 755, 789], "strata": ["473935", "54423e", "614e42", "685344", "725c4c", "645146", "55453b"], "tops": ["3e3034", "4d3b39", "5f493f"]},
+      {"rect": [-36, 433, 395, 780], "tops": ["36383b", "424c46", "535347"], "moss": {"colors": ["344736", "44593b", "5a6d43", "62764a"], "amount": 0.19, "hang": 1.25}, "strata": ["464143", "514844", "5a4f47", "61564b", "685f54", "544944"]}
+    ],
+    "band": 0.5,
+    "south_rise": 1.68,
+    "grade_blend": 54,
+    "roughness": 1,
+    "lifts": [
+      {"rect": [798, 241, 976, 304], "by": 1.24},
+      {"rect": [806, 512, 967, 551], "by": -0.72},
+      {"rect": [1008, 432, 1062, 507], "by": -0.55}
+    ],
+    "bedding": 0.29
   },
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["443e36", "4d463d", "575045"], "gravel": 0.3, "stones": 0.05, "wet": true, "wet_chance": 0.3, "pebbles": ["4f483f", "5a5248", "463f37", "625a4e"], "sheen": "4a5a5e"},
-    "boundary": {"style": "scree", "colors": ["2a2723", "312d29"], "gravel": 0.1}
+    "cave_floor": {"style": "scree", "packed": true, "colors": ["382f30", "524036", "685447", "6f5d4e", "84684d", "927757"], "shale": ["53413b", "664d40", "7e6151", "8d7761", "9e886d", "a39488"], "gravel": 0.29, "stones": 0.066, "pebbles": ["4c4039", "835f46", "7d6d59", "a18c73"]},
+    "boundary": {"style": "scree", "colors": ["0c1017", "11161b"], "gravel": 0, "stones": 0}
   },
   "flora": {
-    "grass_density": 0.0,
+    "grass_density": 0,
     "density": {"cave_floor": 0.02},
-    "grass_colors": ["2f3a30", "3f4b3a", "566249", "6e7a5a"],
+    "grass_colors": ["2f4037", "455b43", "6a8248", "9b9b53"],
     "tree_kinds": [],
-    "cliff_tufts": 0.02,
+    "cliff_tufts": 0.025,
     "outcrop_colors": ["4e463d", "5a5146", "3f3932"],
-    "wind": 0.0,
-    "butterflies": 0
+    "wind": 0,
+    "butterflies": 0,
+    "cliff_foot_tufts": 0.164,
+    "petals": ["897253", "716144", "a0845e"],
+    "areas": [
+      {"rect": [752, 280, 1096, 570], "ground_styles": {"cave_floor": {"style": "scree", "packed": true, "colors": ["293638", "404542", "4d524c", "59564b", "645c50", "726451"], "shale": ["364241", "505953", "61655d", "74786f", "827d73", "9a9486"], "gravel": 0.34, "stones": 0.053, "pebbles": ["4f544d", "666c5e", "847f70", "98907e"]}}},
+      {"rect": [-40, -40, 750, 211], "ground_styles": {"cave_floor": {"style": "scree", "packed": true, "colors": ["293638", "404542", "4d524c", "59564b", "645c50", "726451"], "shale": ["364241", "505953", "61655d", "74786f", "827d73", "9a9486"], "gravel": 0.34, "stones": 0.053, "pebbles": ["4f544d", "666c5e", "847f70", "98907e"]}}}
+    ]
   },
   "ambience": {
-    "birds": [{"at": [380, 380], "radius": 90, "count": 3, "height": 2.6, "color": "1e1b19", "note": "bats"}],
-    "dust": [{"rect": [960, 360, 1060, 460], "count": 14, "color": "dfe8ea", "wind": [-1.0, 0.1], "note": "spray from the falls drifting in"}]
+    "birds": [
+      {"at": [380, 380], "radius": 90, "count": 2, "height": 2.6, "color": "1e1b19", "note": "bats"}
+    ],
+    "dust": [
+      {"rect": [913, 337, 1060, 449], "count": 24, "color": "dfe8ea", "wind": [-0.46, 0.051], "note": "spray from the falls drifting in", "height": [0.1, 2.58], "size": [0.017, 0.026, 0.021]},
+      {"rect": [37, 45, 121, 105], "height": [0.32, 2.57], "count": 15, "color": "adceda", "wind": [0.06, 0.09], "size": [0.017, 0.026, 0.021]}
+    ]
   },
   "items": {
     "es2:d/oldpine/npc/skeleton": {"kind": "bones", "size": [64, 40], "count": 8, "ribs": true, "skull": true, "colors": ["d4cbb0", "c7bc9d", "b8ad8c"], "note": "cave5.c: 南危水 lies where he died; buried, he goes"}
   },
   "props": [
-    {"kind": "carved_wall", "at": [888, 296], "size": [168, 8], "from": 0.8, "rows": 5, "note": "cave5.c: 石壁上有一些用利剑雕刻的字"},
-    {"kind": "light_shaft", "at": [1016, 408], "size": [64, 64], "rotation": -90, "height": 2.8, "day": 2.4, "night": 0.5, "range": 9.5, "light": "e8f0f0", "note": "cave5.c: 东面就是洞口了"},
-    {"kind": "drip", "at": [800, 360], "height": 2.8},
-    {"kind": "drip", "at": [950, 470], "height": 2.8},
-    {"kind": "pool", "at": [930, 360], "size": [44, 32], "height": 2.8, "color": "3a4a4e"},
-    {"kind": "glow", "at": [24, 70], "color": "c9d4d0", "day": 0.7, "night": 0.25, "range": 4.0, "height": 2.0},
-    {"kind": "glow", "at": [216, 70], "color": "c9d4d0", "day": 0.7, "night": 0.25, "range": 4.0, "height": 2.0},
-    {"kind": "glow", "at": [408, 70], "color": "c9d4d0", "day": 0.7, "night": 0.25, "range": 4.0, "height": 2.0},
-    {"kind": "glow", "at": [600, 70], "color": "c9d4d0", "day": 0.7, "night": 0.25, "range": 4.0, "height": 2.0},
-    {"kind": "stalagmites", "at": [32, 256], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.2793735926268632, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [32, 352], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.2814414286692983, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [224, 352], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.3262565155415582, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [608, 352], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.1300378802783089, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [736, 368], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.5498072230851312, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [320, 448], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.4782881948587225, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [512, 448], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.37047151227967, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [32, 544], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.0010649173215207, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [512, 544], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.1292887015348394, "colors": ["5a5348", "665f52", "72695b", "807664"]},
-    {"kind": "stalagmites", "at": [416, 640], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.57688679337005, "colors": ["5a5348", "665f52", "72695b", "807664"]},
+    {"kind": "carved_wall", "at": [888, 296], "size": [168, 8], "from": 0.63, "rows": 5, "note": "cave5.c: 石壁上有一些用利剑雕刻的字", "incisions": ["605f54", "272727", "cbaa7a"]},
+    {"kind": "light_shaft", "at": [1038, 408], "size": [68, 125], "height": 2.72, "rotation": -90, "color": "b9e6f5", "light": "b9e6f5", "haze": [0.075, 0.033], "soft": true, "rays": 5, "floor_patch": false, "day": 2.18, "night": 0.83, "range": 7.43},
+    {"kind": "glow", "at": [972, 395], "height": 1.65, "color": "88cdda", "range": 5.68, "day": 1.42, "night": 0.96},
+    {"kind": "glow", "at": [854, 337], "height": 2.08, "color": "f0c381", "range": 3.94, "day": 1.39, "night": 0.97},
+    {"kind": "glow", "at": [881, 473], "height": 1.16, "color": "b0c1be", "range": 3.49, "day": 0.7, "night": 0.59},
+    {"kind": "light_shaft", "at": [68, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
+    {"kind": "light_shaft", "at": [291, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
+    {"kind": "light_shaft", "at": [626, 43], "size": [43, 56], "height": 2.51, "rotation": 8, "color": "aed4f1", "light": "aed4f1", "haze": [0.045, 0.023], "soft": true, "rays": 5, "floor_patch": false, "day": 1.03, "night": 0.53, "range": 4.44},
+    {"kind": "glow", "at": [266, 366], "height": 1.74, "color": "70a6ad", "range": 4.53, "day": 0.93, "night": 0.76},
+    {"kind": "glow", "at": [604, 499], "height": 1.54, "color": "d18a59", "range": 4.15, "day": 0.74, "night": 0.59},
+    {"kind": "glow", "at": [131, 563], "height": 1.6, "color": "719f94", "range": 5.43, "day": 1.01, "night": 0.7},
+    {"kind": "stalagmites", "at": [32, 256], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.23, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [32, 352], "size": [32, 32], "on_cliff": true, "count": 4, "height": 0.74, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [224, 352], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.71, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [608, 352], "size": [32, 32], "on_cliff": true, "count": 2, "height": 0.91, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [736, 368], "size": [32, 32], "on_cliff": true, "count": 4, "height": 1.48, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [320, 448], "size": [32, 32], "on_cliff": true, "count": 3, "height": 0.64, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [512, 448], "size": [32, 32], "on_cliff": true, "count": 5, "height": 1.13, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [32, 544], "size": [32, 32], "on_cliff": true, "count": 3, "height": 0.94, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [512, 544], "size": [32, 32], "on_cliff": true, "count": 2, "height": 1.44, "colors": ["39434a", "496168", "749496", "aad1c7"], "flowstone": true, "occludes": true},
+    {"kind": "stalagmites", "at": [416, 640], "size": [32, 32], "on_cliff": true, "count": 3, "height": 0.81, "colors": ["524339", "755b43", "a27f59", "bd9c73"], "flowstone": true, "occludes": true},
     {"kind": "bones", "at": [56, 360], "size": [36, 28], "skull": false, "ribs": true, "note": "others who lost their way"},
     {"kind": "bones", "at": [360, 456], "size": [36, 28], "skull": false, "ribs": false, "note": "others who lost their way"},
     {"kind": "bones", "at": [600, 648], "size": [36, 28], "skull": false, "ribs": false, "note": "others who lost their way"},
     {"kind": "bones", "at": [216, 648], "size": [36, 28], "skull": true, "ribs": true, "note": "others who lost their way"},
     {"kind": "bones", "at": [456, 168], "size": [36, 28], "skull": true, "ribs": true, "note": "others who lost their way"},
-    {"kind": "drip", "at": [120, 264], "height": 2.6},
-    {"kind": "drip", "at": [504, 360], "height": 2.6},
-    {"kind": "drip", "at": [312, 552], "height": 2.6},
-    {"kind": "drip", "at": [648, 264], "height": 2.6}
+    {"kind": "overhang", "at": [121, 25], "size": [72, 37], "count": 6, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [323, 28], "size": [54, 37], "count": 5, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": []},
+    {"kind": "overhang", "at": [142, 206], "size": [57, 38], "count": 6, "colors": ["433d39", "5a4d41", "735842", "a08059"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [372, 309], "size": [87, 42], "count": 7, "colors": ["324148", "46595f", "587571", "819590"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": []},
+    {"kind": "overhang", "at": [595, 216], "size": [72, 46], "count": 7, "colors": ["433d39", "5a4d41", "735842", "a08059"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [142, 508], "size": [98, 49], "count": 8, "colors": ["33473c", "445646", "627458", "839b70"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [599, 512], "size": [74, 42], "count": 7, "colors": ["433d39", "5a4d41", "735842", "a08059"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": false, "flowstone": []},
+    {"kind": "overhang", "at": [66, 685], "size": [64, 39], "count": 5, "colors": ["33473c", "445646", "627458", "839b70"], "rotation": 0, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [787, 288], "size": [54, 58], "count": 6, "colors": ["33473c", "445646", "627458", "839b70"], "rotation": 26, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [994, 288], "size": [74, 55], "count": 7, "colors": ["324148", "46595f", "587571", "819590"], "rotation": -25, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "overhang", "at": [1025, 354], "size": [45, 46], "count": 5, "colors": ["324148", "46595f", "587571", "819590"], "rotation": -50, "on_cliff": true, "perch": "highest", "occludes": true, "height": -0.47, "drips": true, "flowstone": ["344736", "44593b", "5a6d43", "62764a"]},
+    {"kind": "vault_drip", "at": [120, 264], "size": [28, 28], "height": 2.6, "interval": 4.13},
+    {"kind": "vault_drip", "at": [507, 360], "size": [28, 28], "height": 2.66, "interval": 3.75},
+    {"kind": "vault_drip", "at": [311, 553], "size": [28, 28], "height": 2.41, "interval": 2.73},
+    {"kind": "vault_drip", "at": [648, 264], "size": [28, 28], "height": 2.34, "interval": 4.14},
+    {"kind": "vault_drip", "at": [799, 360], "size": [28, 28], "height": 2.71, "interval": 3.63},
+    {"kind": "pool", "at": [951, 450], "size": [68, 29], "height": 2.75, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "pool", "at": [939, 351], "size": [54, 38], "height": 2.77, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "pool", "at": [72, 262], "size": [48, 24], "height": 2.81, "drip": true, "color": "375b5b", "rim": "50615b", "ripples": true, "elevation": 0.021},
+    {"kind": "ferns", "at": [786, 322], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [806, 311], "size": [21, 19], "scale": 0.78, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [977, 320], "size": [21, 19], "scale": 1.11, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [994, 346], "size": [21, 19], "scale": 1, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "ferns", "at": [985, 477], "size": [21, 19], "scale": 0.91, "count": 2, "fern": ["314833", "4b6439", "83934e"]},
+    {"kind": "mushrooms", "at": [780, 409], "size": [29, 19], "caps": true, "count": 5, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [104, 89], "size": [29, 19], "caps": true, "count": 4, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [182, 347], "size": [29, 19], "caps": true, "count": 5, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [295, 566], "size": [29, 19], "caps": true, "count": 6, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "mushrooms", "at": [654, 183], "size": [29, 19], "caps": true, "count": 3, "colors": ["bb712b", "a4512e", "d2ad63"]},
+    {"kind": "torn_cord", "at": [206, 647], "rotation": 47, "size": [35, 16], "color": "933c28", "elevation": 0.024},
+    {"kind": "torn_cord", "at": [372, 447], "rotation": -17, "size": [35, 16], "color": "933c28", "elevation": 0.024},
+    {"kind": "mud_print", "at": [78, 67], "size": [7, 14], "rotation": -77, "sole": "cloth", "left": false, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [104, 78], "size": [7, 14], "rotation": -93, "sole": "cloth", "left": true, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [129, 68], "size": [7, 14], "rotation": -95, "sole": "cloth", "left": false, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [151, 78], "size": [7, 14], "rotation": -111, "sole": "cloth", "left": true, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [119, 555], "size": [7, 14], "rotation": -76, "sole": "cloth", "left": false, "mud": "6b5747", "elevation": 0.02},
+    {"kind": "mud_print", "at": [139, 568], "size": [7, 14], "rotation": -94, "sole": "cloth", "left": true, "mud": "6b5747", "elevation": 0.02}
   ],
   "actors": {
     "default": {"coat": "7d6a4e"}
+  },
+  "detailed_people": true,
+  "glint_heights": {
+    "oldpine.caves.landmark.wall": 1.73
+  },
+  "entrances": {
+    "oldpine.caves.eastdown": {"floor_guides": false, "label_height": 2.77, "arrow_height": 2.23, "arrow_scale": 0.63}
   }
 }

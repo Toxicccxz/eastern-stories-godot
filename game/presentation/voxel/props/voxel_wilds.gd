@@ -13,6 +13,7 @@ const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squ
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const SlidingStone = preload("res://presentation/voxel/props/voxel_sliding_stone.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
+const Flowstone = preload("res://presentation/voxel/props/voxel_flowstone.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
 const Masonry = preload("res://presentation/voxel/props/voxel_vault_masonry.gd")
 const Remnants = preload("res://presentation/voxel/props/voxel_remnants.gd")
@@ -713,6 +714,9 @@ func _stone_beam(w: float, d: float) -> void:
 func _crack(w: float) -> void:
 	var low: float = float(data.get("from",2.6))
 	var high: float = float(data.get("to",5.0))
+	if data.has("handholds"):
+		_handholds(w,low,high,data["handholds"])
+		return
 	var y: float = low
 	var i: int = 0
 	while y < high:
@@ -722,6 +726,62 @@ func _crack(w: float) -> void:
 		i += 1
 	for lip: int in 4:
 		s.shard(root,Vector3((lip-1.5)*w*0.4,low-0.1+lip*0.5,0.08),Vector3(0.2,0.14,0.12),"6e604d",lip)
+
+## A climbing seam: outcrops on either side, with steps polished by passing hands.
+func _handholds(w: float, low: float, high: float, rock: Array) -> void:
+	var steps := maxi(3,ceili((high-low)/0.33))
+	var h := (high-low)/steps
+	var span := w*0.31
+	for i: int in steps:
+		var y := low+(i+0.5)*h
+		var centre := Vector3(roundf(sin(i*0.88)*2)*0.064,y,0.0)
+		var split := span*(0.75+0.23*sin(i*1.47))
+		s.box(root,centre+Vector3.FORWARD*0.48,Vector3(split*2,h,1.04),"202223")
+		for side: int in [-1,1]:
+			var mark := i*3+side
+			var lip := 0.11 if mark%4==0 else 0.01
+			var width := w*(0.34+posmod(mark,5)*0.071)
+			var front := centre+Vector3(side*(width*0.5+split),0,0.09+lip)
+			s.box(root,front+Vector3.FORWARD*0.6,Vector3(width,h,1.2),String(rock[posmod(mark,rock.size())]))
+			if posmod(mark,4)==2:
+				s.box(root,front+Vector3(-side*width*0.18,-h*0.21,0.054),Vector3(width*0.8,0.092,0.18),String(rock.back()))
+	if data.get("nest",false):
+		_swallow_shelf(Vector3(-w*0.95,high*0.63,0.22),rock)
+	if data.has("twine"):
+		# An old climber has marked a purchase in the wall with a strip of red cloth.
+		var peg := Vector3(w*0.51,low+0.44*(high-low),0.16)
+		s.box(root,peg,Vector3(0.13,0.116,0.62),"553e29")
+		s.box(root,peg+Vector3.BACK*0.26,Vector3(0.16,0.18,0.094),"b69a66")
+		var end := Node3D.new()
+		root.add_child(end)
+		end.position = peg+Vector3.BACK*0.18
+		for i: int in 6:
+			var at := Vector3(0.023*i,-i*0.124,0.024*sin(i))
+			s.box(end,at,Vector3(0.157 if i<5 else 0.083,0.129,0.052),String(data["twine"]))
+		if ambience != null:
+			ambience.sway(end,0.47,0.23)
+
+## A mud cup against the underside of a crumbling ledge. The parent dives out over
+## the open face and returns to the chicks, as under the eaves of a gate.
+func _swallow_shelf(p: Vector3, rock: Array) -> void:
+	const Flight = preload("res://presentation/voxel/props/voxel_nest_flight.gd")
+	s.box(root,p+Vector3(0.06,0.025,-0.66),Vector3(1.08,0.89,1.12),String(rock[0]))
+	s.box(root,p+Vector3(0,0.47,-0.35),Vector3(1.27,0.2,1.22),String(rock[1]))
+	for i: int in 8:
+		var x := (i-3.5)*0.145
+		s.box(root,p+Vector3(x,0.6,0.08),Vector3(0.145,0.074+0.025*(i%3),0.29+sin(i)*0.13),"6a8e3e" if i%3 else "446136")
+	s.box(root,p+Vector3(0,-0.15,-0.03),Vector3(0.43,0.156,0.31),"50321e")
+	for i: int in 11:
+		var a := i*PI*0.1
+		var at := p+Vector3(0.29*cos(a),-0.06+0.02*(i%2),0.18*sin(a))
+		s.box(root,at,Vector3(0.12,0.18,0.104),["75402a","96613f","b78b52"][i%3])
+		if i%3==1:
+			s.tilted_box(root,at+Vector3.UP*0.09,Vector3(0.16,0.028,0.059),"e9c980",Vector3(0,a,0))
+	var rim := Flight.new(s,ambience,s.frame*p)
+	rim.name = "CliffSwallows"
+	rim.position = s.frame*p
+	root.add_child(rim)
+
 
 ## A black cave mouth in a rock face, opening toward +z.
 func _cave_mouth(w: float, d: float) -> void:
@@ -1227,6 +1287,9 @@ func _fallen_body() -> void:
 ## Dripstone rising from a cave floor, wet and pale at the tips.
 func _stalagmites(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["6f6a5f","7f796b","918a79","a8a08c"])
+	if data.get("flowstone",false):
+		Flowstone.new(s,root,stone).cluster(w,d,float(data.get("height",1.6)),int(data.get("count",5)))
+		return
 	if data.get("karst",false):
 		Karst.new(s,root,stone).cluster(w,d,float(data.get("height",1.6)),int(data.get("count",5)))
 		return
@@ -1245,6 +1308,10 @@ func _stalagmites(w: float, d: float) -> void:
 func _overhang(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["5c574d","6a6458","787163"])
 	var height: float = float(data.get("height",2.4))
+	if data.has("flowstone"):
+		var drops: VoxelAmbience = ambience if data.get("drips",true) else null
+		Flowstone.new(s,root,stone).shelf(w,d,height,int(data.get("count",6)),data["flowstone"],drops)
+		return
 	if data.has("rime"):
 		_frost_shelf(w, d, height, stone)
 		return
@@ -1569,6 +1636,12 @@ func _straw_targets(w: float, d: float, height: float) -> void:
 
 ## 大坑 (keep3.c): a pit dug in the floor, skulls soaking in a stinking yellow water.
 func _skull_pit(w: float, d: float) -> void:
+	if data.has("scum"):
+		preload("res://presentation/voxel/props/voxel_trophies.gd").pool(s, root, w, d, data)
+		if ambience != null:
+			ambience.smoke(root, Vector3(0, 0.13, 0), String(data.get("fumes", "9a9a58")), 4, 0.132)
+			ambience.bubbles(root, Vector3(0, 0.105, 0), minf(w, d) * 0.31, String(data["scum"]))
+		return
 	var rim: Array = _colors("rim",["5c5446","6b6150","4f483c"])
 	for i: int in ceili((w+d)*2/0.4):
 		var t: float = float(i)/ceili((w+d)*2/0.4)
@@ -1601,6 +1674,9 @@ func _vent(w: float, d: float) -> void:
 ## (sroad1.c: 山壁上刻著「山烟寺」几个大字, 看起来岁月已经颇久了) great characters cut deep, the red
 ## that once filled them faded, lichen in the strokes.
 func _carved_wall(w: float) -> void:
+	if data.has("incisions"):
+		_incisions(w, data["incisions"])
+		return
 	# Soil piled against a closed threshold. A pale rim of displaced
 	# grit surrounds two hollows worn down through the surface crust.
 	if data.has("kneeling"):
@@ -1657,6 +1733,34 @@ func _carved_wall(w: float) -> void:
 			var tall: bool = rng.randf()<0.5
 			s.tilted_box(root,Vector3(x,y,0),Vector3(0.025 if tall else 0.12,0.2 if tall else 0.025,0.03),String(data.get("color","c9bea2")),Vector3(0,0,rng.randf_range(-0.5,0.5)))
 
+## Rows cut into a flaked rock face. A dark nick and a glint on its
+## lower lip meet at each stroke. The actual words are read on inspection.
+func _incisions(w: float, stone: Array) -> void:
+	var cuts := Shapes.spot_rng(root.position, 197)
+	var rows := int(data.get("rows", 5))
+	var low := float(data.get("from", 0.9))
+	var front := float(data["size"][1]) / (VoxelMapGeometry.UNIT * 2.0) + 0.212
+	var n := maxi(1, floori(w / 0.332))
+	for i: int in n:
+		var x := ((i + 0.5) / n - 0.5) * w
+		var face := front + cuts.randf_range(-0.018, 0.024)
+		var top := low + rows * 0.29 + cuts.randf_range(0.05, 0.31)
+		var foot := cuts.randf_range(0.09, low * 0.77)
+		var pt := Vector3(x, (foot + top) * 0.5, face - 0.22)
+		s.box(root, pt, Vector3(w / n, top - foot, 0.44), Shapes.tinted(stone[0], cuts))
+		for row: int in rows:
+			if row == 0 and cuts.randf() < 0.31:
+				continue
+			var centre := Vector3(x, low + row * 0.29, face)
+			for mark: int in cuts.randi_range(3, 5):
+				var at := centre + Vector3(cuts.randf_range(-0.07, 0.07), cuts.randf_range(-0.078, 0.078), 0.005)
+				var angle := Vector3(0, 0, cuts.randf_range(-0.24, 0.17) + (1.26 if mark % 2 else 0.0))
+				var span := cuts.randf_range(0.058, 0.163)
+				s.tilted_box(root, at, Vector3(span, 0.042, 0.016), stone[1], angle)
+				var edge := at + Vector3(0.012, -0.018, 0.008)
+				s.tilted_box(root, edge, Vector3(span, 0.026, 0.02), stone[2], angle)
+
+
 ## 铜铸的烛台 (passage.c): a bronze candlestick taller than a man's waist, three candles
 ## burning on its arms.
 func _candlestick() -> void:
@@ -1696,6 +1800,8 @@ func _brazier(w: float) -> void:
 	s.box(root,Vector3(0,0.66,0),Vector3(w*0.75,0.22,w*0.75),String(iron[0]))
 	s.box(root,Vector3(0,0.78,0),Vector3(w*0.8,0.05,w*0.8),String(iron[1]))
 	s.box(root,Vector3(0,0.79,0),Vector3(w*0.6,0.04,w*0.6),"8a3a1e")
+	if data.has("coals"):
+		preload("res://presentation/voxel/props/voxel_trophies.gd").coals(s, root, w, data["coals"])
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.8,0)
 	flames.set_meta("light_fixture",true)
@@ -1716,7 +1822,7 @@ func _brazier(w: float) -> void:
 	light.set_meta("flicker",0.16)
 	root.add_child(light)
 	if ambience != null:
-		ambience.smoke(root,Vector3(0,1.2,0),"6f6a62",3)
+		ambience.smoke(root,Vector3(0,1.2,0),"6f6a62",3,0.175 if data.has("coals") else 0.3)
 
 ## 云海: a sea of cloud below a peak or along a gorge's depths (clifftop.c: 一片云雾之中突出几座
 ## 山峰): billows of mist in see-through slabs (`colors`, ":haze") that drift slowly about where

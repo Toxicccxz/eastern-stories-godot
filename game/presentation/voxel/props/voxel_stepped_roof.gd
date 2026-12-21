@@ -81,6 +81,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var shed := form=="shed"
 	var pyramid := form=="pyramid"
 	var boards := material=="bark"
+	var pine: bool = boards and form=="gable" and not pent and data.get("roof_stock","")=="pine_cache"
 	var plates := material=="slate"
 	var straw := material=="thatch"
 	var iron := material=="iron_sheet"
@@ -122,6 +123,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		var row := depth-1-j if shed or j>=peak else j
 		var run := depth if shed else (peak if j<peak else depth-peak)
 		var facing := 1.0 if shed or j>=peak else -1.0
+		var next_lap := 0
 		for i: int in cols:
 			var x := (i+0.5)*dx-span.x/2
 			var side := mini(i,cols-1-i)
@@ -186,6 +188,18 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			elif felt:
 				var below := snappedf(slope*_profile(minf(1.0,edge+1.0/(run-1))),STEP)
 				_felt(p,Vector2(dx,dz),i,row,facing,mark,level-below)
+			elif pine:
+				# Keep the solid substrate, but stagger joints across each slope.
+				if i==next_lap:
+					var count := mini(cols-i,1+int(mark%7<4)+int(mark%7==0))
+					next_lap += count
+					var at := p+Vector3.RIGHT*(count-1)*dx*0.5
+					_pine_lap(at,Vector2(dx*count,dz),span,mark,color)
+				if i==cols/2 and span.x>5.0 and run>=9 and (row==2 or row==run-4):
+					var offset := -0.24 if facing<0 else -0.10
+					var rail := Vector3(0 if row==2 else span.x*offset,p.y+0.22,z)
+					var above := snappedf(slope*_profile(edge-1.0/(run-1)),STEP)
+					_pine_pole(rail,span.x-0.21 if row==2 else span.x*0.45,0.13,above-level)
 			elif not tiled:
 				_lap(p,Vector2(dx,dz),mark,i,j,color,boards)
 			elif verge or shoulder:
@@ -313,6 +327,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
 	if straw and not thatch.is_empty():
 		_straw_ridge(seat,ridge_length+minf(1.0,hip)*dx)
+		return
+	if pine:
+		_pine_ridge(seat,span.x,air)
 		return
 	if boards or straw:
 		_tie_ridge(seat,span.x)
@@ -909,6 +926,110 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 	elif mark%3!=0 and not frayed:
 		var straw_at := centre+Vector3(((mark/4)%3-1)*0.095,0.076,0.05*side)
 		shapes.box(root,straw_at,Vector3(0.055,0.018,size.y*0.87),hue.lightened(0.22).to_html(false))
+
+
+## The split shakes are as wide as the bark that came off each trunk.
+## New wood runs in a short patch below one of the binding poles.
+func _pine_lap(p: Vector3, size: Vector2, span: Vector2, mark: int, color: String) -> void:
+	var out := signf(p.z)
+	var bark := shapes.color(color)
+	var repair := Vector2(p.x+span.x*0.17,p.z-span.y*0.24)
+	if absf(repair.x)+absf(repair.y)*1.4<1.22+0.09*(mark%5):
+		bark = shapes.color(data.get("patch","b77c46")).darkened(0.058*(mark%5))
+	elif mark%7<3:
+		bark = bark.darkened(0.065*(1+mark%3))
+	var lip := 0.065+0.022*((mark>>5)%6)
+	var thick := 0.092+0.012*((mark>>9)%5)
+	var top := p+Vector3(0,thick-0.012,out*lip*0.5)
+	var width := size.x-0.017
+	var depth := size.y+lip
+	shapes.box(root,top-Vector3.UP*thick*0.5,Vector3(width,thick,depth),bark.to_html(false))
+	# A ragged, darker return, broken away in places to reveal the pale split.
+	if mark%4!=1:
+		var edge := top+Vector3(width*0.072,-thick*0.75,out*depth*0.5)
+		shapes.box(root,edge,Vector3(width*0.77,thick*1.27,0.072),bark.darkened(0.28).to_html(false))
+	if mark%5!=2:
+		var split := top+Vector3(width*0.061*((mark>>6)%9-4),0.013,out*depth*0.1)
+		var grain := bark.darkened(0.36) if mark%3 else bark.lightened(0.17)
+		shapes.box(root,split,Vector3(width*0.13,0.036,depth*0.79),grain.to_html(false))
+	if facade==null or facade.noise==null:
+		return
+	var spot := root.global_transform*p
+	var wet := facade.noise.get_noise_2d(spot.x*24.0,spot.z*26.0)
+	if wet+0.053*(mark%5)>0.74-float(data.get("mossy",0.21)):
+		var moss := shapes.color(data.get("moss","717c40"))
+		var clump := top+Vector3(0,0.035,-out*0.044)
+		shapes.box(root,clump,Vector3(width*0.88,0.082,0.31),moss.darkened(0.23).to_html(false))
+		shapes.box(root,clump+Vector3(width*0.15,0.057,out*0.06),Vector3(width*0.49,0.074,0.19),moss.to_html(false))
+		if mark%3==1:
+			shapes.box(root,clump+Vector3(-width*0.23,0.11,0),Vector3(0.065,0.19,0.062),"a9a04e")
+
+
+## Cut ends and paired turns of hemp. The lower poles stop the stones
+## from sliding downhill. The short upper poles leave the flue clear.
+func _pine_pole(at: Vector3, length: float, radius: float, step_up: float = 0.0) -> void:
+	var wood := shapes.color(timber)
+	var d := radius*2.0
+	shapes.box(root,at,Vector3(length,d,d*0.73),wood.lightened(0.15).to_html(false))
+	shapes.box(root,at,Vector3(length+0.037,d*0.68,d),timber)
+	for end: float in [-1.0,1.0]:
+		var cut := at+Vector3.RIGHT*end*(length*0.5+0.024)
+		shapes.box(root,cut,Vector3(0.058,d*0.73,d*0.71),"bc8a56")
+		shapes.box(root,cut+Vector3.RIGHT*end*0.032,Vector3(0.023,radius,radius),"7e482c")
+	var ties := maxi(2,roundi(length/2.5)+1)
+	for i: int in ties:
+		var knot := at+Vector3.RIGHT*(float(i)/(ties-1)-0.5)*(length-0.82)
+		for turn: float in [-1.0,1.0]:
+			var loop := knot+Vector3.RIGHT*turn*0.064
+			shapes.box(root,loop,Vector3(0.091,d+0.049,d+0.044),"bb8e53" if turn>0 else "926439")
+		shapes.box(root,knot+Vector3(0,radius+0.027,0.065),Vector3(0.154,0.102,0.123),"d5ad6f")
+		if i==ties-1:
+			continue
+		var gap := (length-0.82)/(ties-1)
+		var mark := Shapes.place_seed(i,roundi(at.z*10.0))
+		if mark%3!=1:
+			var peel := knot+Vector3(gap*0.41,radius,0)
+			shapes.box(root,peel,Vector3(gap*(0.17+0.064*(mark%5)),0.026,d*0.32),"a5693d")
+		if at.z==ridge_z or mark%5==3:
+			continue
+		# Sit the weight on the next lap, whose rise is greater near the ridge.
+		var stone := knot+Vector3(gap*(0.26+0.096*(mark%6)),step_up-0.041,-signf(at.z)*0.31)
+		var width := 0.37+0.072*((mark>>5)%5)
+		shapes.box(root,stone,Vector3(width,0.21,0.349),"706352")
+		shapes.box(root,stone+Vector3(0.04,0.13,0),Vector3(width*0.69,0.105,0.24),"958773")
+
+
+## A horned trophy on the projecting end of the ridge. Just the two
+## torn strips of cloth move. The skull cuts away with the gable.
+func _pine_ridge(seat: float, span: float, air: VoxelAmbience) -> void:
+	var beam := Vector3(0,seat+0.30,ridge_z)
+	for side: float in [-1.0,1.0]:
+		shapes.box(root,beam+Vector3(0,-0.134,side*0.208),Vector3(span+0.25,0.221,0.24),timber)
+	_pine_pole(beam,span+0.86,0.237)
+	ridge_top = beam.y + 0.237
+	var brow := beam+Vector3(-span*0.5-0.44,0.20,0)
+	shapes.box(root,brow,Vector3(0.48,0.44,0.69),"c5a779")
+	shapes.box(root,brow+Vector3(0,0.22,0),Vector3(0.38,0.167,0.53),"ead5a6")
+	shapes.box(root,brow+Vector3(-0.24,-0.153,0),Vector3(0.322,0.382,0.32),"dfc48e")
+	shapes.box(root,brow+Vector3(-0.277,-0.36,0),Vector3(0.262,0.132,0.254),"b89163")
+	for side: float in [-1.0,1.0]:
+		var eye := brow+Vector3(-0.24,0.0,side*0.241)
+		shapes.box(root,eye,Vector3(0.097,0.165,0.138),"2c1e19")
+		shapes.box(root,eye+Vector3(0,0.134,0),Vector3(0.164,0.126,0.224),"f0d6a2")
+		shapes.box(root,brow+Vector3(-0.406,-0.255,side*0.072),Vector3(0.038,0.119,0.058),"51331e")
+		var horn := brow+Vector3(0.063,0.122,side*0.414)
+		shapes.box(root,horn,Vector3(0.227,0.194,0.36),"987251")
+		shapes.box(root,horn+Vector3(0.059,0.113,side*0.23),Vector3(0.19,0.22,0.252),"d3af72")
+		shapes.box(root,horn+Vector3(0.124,0.277,side*0.327),Vector3(0.13,0.232,0.144),"f2d29a")
+		shapes.box(root,horn,Vector3(0.315,0.275,0.153),"b33e28")
+		var rag := Node3D.new()
+		rag.position = horn-Vector3.UP*0.106
+		root.add_child(rag)
+		var drop := 0.83+side*0.147
+		shapes.box(rag,Vector3(0,-drop*0.48,0),Vector3(0.077,drop,0.211),"a22c24")
+		shapes.box(rag,Vector3(-0.04,-drop*0.54,0.046),Vector3(0.037,drop*1.19,0.085),"cf4d2e")
+		if air!=null:
+			air.flutter(rag,side*1.06)
 
 
 ## Overlap the lower row, staggering the joints of bark shingles and split stone.

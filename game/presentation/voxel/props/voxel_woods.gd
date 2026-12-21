@@ -623,6 +623,11 @@ func _mossy_rock(w: float, d: float) -> void:
 	var moss: Array = _colors("moss",["4b6a36","58773d","6a8a46","3f5c30"])
 	var tall: float = float(data.get("tall",0.65))
 	var h: float = tall*minf(w,d)
+	if data.get("flowstone",false):
+		preload("res://presentation/voxel/props/voxel_flowstone.gd").new(s,root,rock).pillar(w,d,h,moss)
+		if data.get("fern",true):
+			_fern_at(Vector3(-w*0.55,0,d*0.3),0.7)
+		return
 	s.shard(root,Vector3(0,h*0.42,0),Vector3(w,h,d),_pick(rock),rng.randi(),rng.randf()*TAU)
 	s.shard(root,Vector3(w*0.3,h*0.25,d*0.25),Vector3(w*0.45,h*0.5,d*0.4),_pick(rock),rng.randi(),rng.randf()*TAU)
 	s.shard(root,Vector3(0,h*0.9,0),Vector3(w*0.8,0.08,d*0.75),_pick(moss),rng.randi(),rng.randf()*TAU)

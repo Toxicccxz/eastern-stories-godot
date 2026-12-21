@@ -2,30 +2,70 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 20,
-  "palette": {"wall": "5e4a38", "wood": ["6a5440", "735b45", "6f5843", "7a614a"]},
+  "detailed_people": true,
+  "camera_size": 14.8,
+  "wall_height": 4.12,
+  "note": "keep3.c。北首熊皮三座，铁盆里松炭未尽。西门踏进来的泥与松针，一直带到黄水坑边。",
+  "palette": {
+    "wall": "513328", "wood": ["59392e", "704431", "5d382c", "78513d"],
+    "footing": ["302226", "432d2a", "593934", "623e31"], "floor_wear": {"floor_wood": "885539"}
+  },
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["432d2b", "57382d", "76503a", "896445"]},
+    "boundary": {"colors": ["262329", "32282b", "392e2e"]}
+  },
   "light": {
-    "sky": ["3d342b", "14110e"],
-    "ambient": ["c4ae8e", "8f8a9a"],
-    "ambient_energy": [0.46, 0.34]
+    "sky": ["484045", "1b1b26"],
+    "sun_angle": {"day": [-43, -68], "dawn": [-22, -54], "dusk": [-26, 43], "night": [-51, -62]},
+    "sun": ["ffdfc8", "98b9df"], "sun_energy": [0.54, 0.21],
+    "ambient": ["a2b0bb", "8d9ab1"], "ambient_energy": [0.66, 0.58],
+    "carried": {"color": "ffc187", "range": 4.85, "day": 0.04, "night": 0.68}
   },
   "wall_looks": [
-    {"rect": [-480, -300, 400, 300], "style": "palisade", "colors": ["5e4a36", "6a543d", "54412f", "725b42"], "tips": "8a7254", "rope": "8e7c55", "note": "a hall of logs like the stockade"}
+    {"rect": [-480, -300, 400, 300], "style": "palisade", "colors": ["52302a", "663928", "482e29", "713e2d", "50302a"], "tips": "95663e", "rope": "916842"}
   ],
+  "life": {
+    "oldpine.outdoor.keep_hall": {"hangings": ["weapon_pegs", "tool_hooks", "straw_cape"], "hang": 0.08, "grime": 0.85, "spread": 0.094, "ambience": [{"kind": "sparks", "anchor": "stove", "max": 3, "count": 3}, {"kind": "moths", "count": 3}]}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-380, -49, -261, 42], "count": 17, "height": [0.14, 2.81], "size": [0.026, 0.023, 0.025], "color": "ffdfa2", "wind": [0.21, -0.034], "day": true, "alpha": 0.73},
+      {"rect": [198, -215, 273, -117], "count": 10, "height": [0.35, 2.55], "size": [0.03, 0.025, 0.028], "color": "fde8ce", "wind": [-0.064, 0.063], "day": true, "alpha": 0.62}
+    ]
+  },
   "props": [
-    {"kind": "bear_skin", "at": [-48, -196], "size": [224, 96], "note": "keep3.c: 靠北边的地面上铺了一张巨大的熊皮"},
-    {"kind": "banner", "at": [-48, -240], "height": 1.8, "elevation": 1.2, "cloth": "6b2a22", "trim": "b08a4a", "note": "the band's flag on the wall behind the chairs"},
-    {"kind": "bones", "at": [-300, 150], "size": [40, 28], "skull": false, "note": "gnawed bones under the benches"},
-    {"kind": "straw_patch", "at": [200, 170], "size": [96, 56]},
-    {"kind": "bedroll", "at": [210, 170], "rotation": 90, "blanket": "5a4a3a"},
-    {"kind": "straw_patch", "at": [-330, -150], "size": [64, 64]},
-    {"kind": "rug", "at": [-420, 0], "size": [40, 96], "cloth": "5a3a2a", "border": "7a5a3a"},
-    {"kind": "bones", "at": [-200, -236], "size": [28, 20], "ribs": false, "count": 1, "skull": true, "wall_mounted": true, "note": "beasts' skulls on the walls"},
-    {"kind": "bones", "at": [104, -236], "size": [28, 20], "ribs": false, "count": 1, "skull": true, "wall_mounted": true, "note": "beasts' skulls on the walls"},
-    {"kind": "bones", "at": [320, -100], "size": [28, 20], "ribs": false, "count": 1, "skull": true, "wall_mounted": true, "note": "beasts' skulls on the walls"},
-    {"kind": "bones", "at": [320, 100], "size": [28, 20], "ribs": false, "count": 1, "skull": true, "wall_mounted": true, "note": "beasts' skulls on the walls"},
-    {"kind": "torch", "at": [-300, -244], "height": 1.2, "elevation": 1.0, "range": 5.0, "wall_mounted": true, "note": "torches in brackets on the wall"},
-    {"kind": "torch", "at": [200, -244], "height": 1.2, "elevation": 1.0, "range": 5.0, "wall_mounted": true, "note": "torches in brackets on the wall"}
+    {"kind": "bear_skin", "at": [-16, -180], "size": [287, 122], "fur": "453332", "dark": "201921", "guard_hairs": "806457", "elevation": 0.031, "note": "靠北边的地面上铺了一张巨大的熊皮"},
+    {"kind": "banner", "at": [-16, -244], "height": 3.42, "elevation": 0.68, "brocade_width": 1.85, "cloth": "92241e", "trim": "d0994a", "wall_mounted": true},
+    {"kind": "banner", "at": [-91, -244], "height": 2.75, "elevation": 0.94, "brocade_width": 1.05, "cloth": "213335", "trim": "a27045", "wall_mounted": true},
+    {"kind": "banner", "at": [59, -244], "height": 2.66, "elevation": 1.02, "brocade_width": 1.05, "cloth": "273337", "trim": "a27045", "wall_mounted": true},
+    {"kind": "ox_head", "at": [-16, -237], "height": 3.4, "hide": "d1a575", "wall_mounted": true},
+    {"kind": "torch", "at": [-151, -236], "height": 1.16, "elevation": 1.08, "range": 5.94, "day": 1.37, "night": 2.38, "wall_mounted": true},
+    {"kind": "torch", "at": [119, -236], "height": 1.22, "elevation": 1.01, "range": 5.54, "day": 1.22, "night": 2.16, "wall_mounted": true},
+    {"kind": "glow", "at": [-20, -166], "height": 3.06, "color": "ffc27c", "range": 5.68, "day": 0.98, "night": 1.53},
+    {"kind": "animal_hide", "at": [-213, -241], "size": [52, 12], "fur": [["b87b47", "79462f"]], "elevation": 0.53, "wall_mounted": true},
+    {"kind": "weapon_pegs", "at": [-300, -240], "wall_mounted": true},
+    {"kind": "bones", "at": [-259, -240], "size": [28, 20], "elevation": 2.55, "ribs": false, "count": 0, "skull": true, "wall_mounted": true},
+    {"kind": "bones", "at": [157, -240], "size": [28, 20], "elevation": 2.36, "ribs": false, "count": 0, "skull": true, "wall_mounted": true},
+    {"kind": "bones", "at": [368, 43], "size": [28, 20], "rotation": -90, "elevation": 2.46, "ribs": false, "count": 0, "skull": true, "wall_mounted": true},
+    {"kind": "bones", "at": [368, 151], "size": [28, 20], "rotation": -90, "elevation": 2.32, "ribs": false, "count": 0, "skull": true, "wall_mounted": true},
+    {"kind": "window", "at": [241, -241], "size": [84, 16], "iron_grille": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [243, -234], "rotation": -4, "size": [88, 86], "rays": 3, "soft": true, "floor_patch": false, "height": 3.14, "color": "b3d1dc", "light": "a5d8eb", "day": 1.87, "night": 0.8, "range": 6.24, "haze": [0.039, 0.009]},
+    {"kind": "animal_hide", "at": [365, -87], "rotation": -90, "size": [48, 12], "fur": [["c88047", "805032"]], "elevation": 0.47, "wall_mounted": true},
+    {"kind": "animal_hide", "at": [365, -36], "rotation": -90, "size": [48, 12], "fur": [["94614a", "664438"]], "elevation": 0.66, "wall_mounted": true},
+    {"kind": "torch", "at": [364, 0], "height": 1.05, "elevation": 1.18, "range": 5.69, "day": 0.86, "night": 2.19, "wall_mounted": true},
+    {"kind": "weapon_pegs", "at": [365, 89], "rotation": -90, "wall_mounted": true},
+    {"kind": "rope_coil", "at": [293, 48], "size": [47, 38], "elevation": 0.024},
+    {"kind": "straw_patch", "at": [203, 176], "size": [113, 48], "elevation": 0.02},
+    {"kind": "bedroll", "at": [178, 173], "rotation": 86, "blanket": "405553"},
+    {"kind": "stains", "at": [236, 192], "size": [62, 39], "colors": ["573428", "673629", "733e29"], "count": 11, "elevation": 0.035},
+    {"kind": "bones", "at": [-299, 172], "size": [49, 31], "skull": false, "count": 4},
+    {"kind": "straw_patch", "at": [-327, -163], "size": [69, 53], "elevation": 0.017},
+    {"kind": "straw_cape", "at": [-383, -129], "rotation": 90, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-382, -3], "rotation": 78, "size": [83, 124], "rays": 3, "soft": true, "floor_patch": false, "height": 2.98, "color": "f0e5bf", "light": "ffe6bf", "day": 1.72, "night": 0.53, "range": 6.45, "haze": [0.055, 0.009]},
+    {"kind": "rug", "at": [-284, -3], "size": [68, 79], "cloth": "32282c", "border": "704635", "motif": "624438", "weave": "leaf", "elevation": 0.04},
+    {"kind": "leaf_drift", "at": [-330, 58], "size": [39, 17], "colors": ["805336", "916138", "65512c", "8b743d"], "elevation": 0.035},
+    {"kind": "stains", "at": [-112, 24], "size": [92, 65], "colors": ["52352b", "77442d", "644132"], "count": 9, "elevation": 0.031},
+    {"kind": "stains", "at": [43, 37], "size": [43, 62], "colors": ["4e3627", "70502b", "69502d"], "count": 8, "elevation": 0.033}
   ],
   "actors": {
     "default": {"coat": "6d5a44"}
