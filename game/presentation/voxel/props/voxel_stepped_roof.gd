@@ -90,6 +90,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var spouts := glazed_eaves=="dragon" and data.has("corner_beasts")
 	var dragon_toe := Vector3.ZERO
 	var split := plates and data.has("slates")
+	var drying: bool = plates and form == "gable" and not pent and data.get("roof_stock") == "herbs"
+	var upper_rail := Vector3.ZERO
+	var lower_rail := Vector3.ZERO
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
 	var depth := rows*2
@@ -140,6 +143,11 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				profile = pow(1.0-edge,1.80 if not pent else 1.25)
 			var level := snappedf(slope*profile+curl*tip,STEP)
 			var p := Vector3(x,h+level+0.17,z)
+			if drying and i == 0 and j >= peak:
+				if row == 2:
+					lower_rail = p
+				elif row == 5:
+					upper_rail = p
 			var mark := Shapes.place_seed(i,j,seed)
 			var color := rim if straw or split or iron or felt else _tile(mark,p)
 			# 剪边: a continuous band of contrasting glaze wraps the eaves
@@ -297,6 +305,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				shapes.box(root,face,Vector3(0.09,level,dz),wall)
 				if j%3==0:
 					shapes.box(root,face+Vector3.RIGHT*signf(x)*0.055,Vector3(0.09,level,0.11),shapes.color(wall).darkened(0.32).to_html(false))
+	if drying and rows >= 7 and span.x > 5.5:
+		preload("res://presentation/voxel/props/voxel_herb_loft.gd").stage(shapes, root, -span.x * 0.06, minf(5.82, span.x * 0.78), upper_rail, lower_rail)
 	if dragon_toe!=Vector3.ZERO:
 		for side: float in [-1.0,1.0]:
 			for face: float in [-1.0,1.0]:
@@ -373,6 +383,8 @@ func _ridge_emblem(motif: String) -> void:
 	shapes.box(root,foot+Vector3.UP*0.09,Vector3(1.44,0.19,0.55),patina)
 	shapes.box(root,foot+Vector3.UP*0.215,Vector3(1.19,0.075,0.62),bronze)
 	match motif:
+		"gourd":
+			preload("res://presentation/voxel/props/voxel_herb_loft.gd").gourd(shapes, root, foot, bronze)
 		"pearl":
 			# Three open tiers over the book repository, each with its own drip edge.
 			for i: int in 3:

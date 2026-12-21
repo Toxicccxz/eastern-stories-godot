@@ -179,80 +179,80 @@ layout_path = "res://data/sanyen/voxel/tunnels.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-448, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 1, "height": 0.94}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-448, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 0, "height": 0.31}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 2, "height": 0.64}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 1, "height": 0.52}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 5, "height": 1.31}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 2, "height": 0.44}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 4, "height": 1.08}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 0, "height": 0.33}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(96, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 2, "height": 0.81}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(96, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 4, "height": 0.58}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(208, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 6, "height": 1.24}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 1, "height": 0.44}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(320, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3c4045", "554d44", "685e50", "807152"], "crystals": 3, "height": 0.68}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 0, "height": 0.33}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(448, -152)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 1, "height": 0.96}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(448, 136)
-metadata/look = {"kind": "rock_pile", "count": 22, "colors": ["6a6458", "75705f", "5e594f", "807a66"]}
+metadata/look = {"kind": "rock_pile", "colors": ["3a4345", "536060", "5d6460", "697474"], "crystals": 0, "height": 0.41}
 metadata/footprint = Vector2(128, 48)

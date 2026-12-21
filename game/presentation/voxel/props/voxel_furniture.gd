@@ -201,6 +201,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.has("pulse_pillow"):
+				_consultation(w, d, 1.264 if data.has("cloth") else 1.245, String(data["pulse_pillow"]))
+				return true
 			if data.get("lots",false):
 				preload("res://presentation/voxel/props/voxel_shrine_props.gd").divination(s,root,w,d)
 				return true
@@ -448,6 +451,41 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## The pulse pillow rests at the patient's edge. Behind it lie the balance,
+## its little brass pan and weight, wrapped medicine and a signed prescription.
+func _consultation(w: float, d: float, top: float, pillow: String) -> void:
+	var tray := Node3D.new()
+	tray.position = Vector3(0, top, -0.15 * d)
+	tray.scale = Vector3.ONE * minf(w / 2.96, d / 1.48)
+	root.add_child(tray)
+	if s.merged.has(root):
+		s.merge(tray, s.merged[root])
+	var pad := Vector3(0, 0.072, 0.196)
+	s.box(tray, pad, Vector3(0.82, 0.144, 0.394), pillow)
+	s.box(tray, pad + Vector3.UP * 0.089, Vector3(0.77, 0.051, 0.293), pillow)
+	for side: int in [-1, 1]:
+		s.box(tray, pad + Vector3.RIGHT * 0.352 * side, Vector3(0.032, 0.158, 0.403), "e6b262")
+		s.box(tray, pad + Vector3(0.352 * side, 0.096, 0), Vector3(0.032, 0.054, 0.306), "f4d283")
+	# The beam lies flat. Brass graduations on one arm, the pan on the other.
+	s.box(tray, Vector3(0, 0.036, -0.313), Vector3(1.087, 0.072, 0.061), "53321e")
+	for i: int in 7:
+		s.box(tray, Vector3(0.471 - i * 0.076, 0.076, -0.313), Vector3(0.017, 0.014, 0.055), "f9d68e")
+	s.box(tray, Vector3(0.224, 0.053, -0.152), Vector3(0.115, 0.106, 0.121), "ba8135")
+	s.box(tray, Vector3(-0.427, 0.073, -0.248), Vector3(0.277, 0.052, 0.272), "ebaf58")
+	s.box(tray, Vector3(-0.427, 0.106, -0.248), Vector3(0.195, 0.021, 0.188), "a76b27")
+	for i: int in 3:
+		var bundle := Vector3(-1.146 + i * 0.184, 0.086, -0.213 + i * 0.227)
+		s.box(tray, bundle, Vector3(0.397, 0.172, 0.219), ["d2a059", "b97e36", "e7bb72"][i])
+		s.box(tray, bundle + Vector3.UP * 0.094, Vector3(0.31, 0.039, 0.155), "f4cc88")
+		s.box(tray, bundle, Vector3(0.031, 0.24, 0.225), "853727")
+	var sheet := Vector3(0.877, 0.014, -0.024)
+	s.box(tray, sheet, Vector3(0.594, 0.028, 0.756), "f3dbad")
+	for i: int in 5:
+		var length := 0.427 - (i % 3) * 0.074
+		s.box(tray, sheet + Vector3(0.194 - i * 0.093, 0.022, length * 0.5 - 0.29), Vector3(0.027, 0.016, length), "654333")
+	s.box(tray, sheet + Vector3(-0.138, 0.023, 0.235), Vector3(0.097, 0.02, 0.104), "b44228")
+	s.tilted_box(tray, Vector3(1.263, 0.039, -0.013), Vector3(0.049, 0.068, 0.694), "754d2d", Vector3(0, 0.19, 0))
 
 ## A half-copied text on a silk-backed roll, with ink and a vermilion seal.
 func _copy_roll(w: float, d: float, lamp: bool) -> void:

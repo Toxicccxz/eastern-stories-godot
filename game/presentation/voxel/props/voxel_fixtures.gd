@@ -501,6 +501,11 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if data.get("wrap",false):
 				title.width = (w-0.1)/title.pixel_size
 				title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+			elif data.get("fit", false):
+				# A translated inscription can be longer than a single carved panel.
+				var font := title.font if title.font != null else ThemeDB.fallback_font
+				var width := font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.font_size).x
+				title.pixel_size = minf(title.pixel_size, w * 0.9 / maxf(1.0, width))
 			root.add_child(title)
 			if String(data.get("letters","")).ends_with(":glow"):
 				for edge: float in [-1.0,1.0]:

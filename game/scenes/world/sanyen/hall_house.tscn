@@ -206,62 +206,62 @@ layout_path = "res://data/sanyen/voxel/hall_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, -144)
-metadata/look = {"kind": "buddha", "gilt": true, "height": 6.6, "halo": true, "mudra": "earth"}
+metadata/look = {"kind": "buddha", "gilt": true, "height": 6.6, "halo": true, "mudra": "earth", "occludes": true, "lotus_trim": "b54e2a", "robe": "a94c21", "base": "6c3020", "curls": "222736", "range": 6.3, "gold": ["da9d43", "f1c968", "905026"]}
 metadata/footprint = Vector2(240, 160)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, 40)
-metadata/look = {"kind": "censer"}
+metadata/look = {"kind": "censer", "open_bowl": true, "colors": ["364f46", "ba8647", "563a28"], "base": "645849", "smoke": "d6c6ad"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-152, -8)
-metadata/look = {"kind": "altar_table", "fresh": true, "wood": "8a5a34", "apron": "c9a24a"}
+metadata/look = {"kind": "altar_table", "fresh": true, "wood": "783825", "apron": "a05024", "cloth": "99291f", "brocade": "edb253", "flowers": ["ffce75", "fff2bc", "ec9543", "dc6342"], "fruit": ["cd512a", "e7ae5a", "b12922", "beb849"]}
 metadata/footprint = Vector2(176, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, -176)
-metadata/look = {"kind": "column", "height": 2.9, "column": "b8895a", "band": "c9a24a"}
+metadata/look = {"kind": "column", "height": 3.64, "column": "994626", "band": "be8c4c", "occludes": true, "clouds": ["b88b4b", "5d795d", "ac6532"], "painted": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(320, -176)
-metadata/look = {"kind": "column", "height": 2.9, "column": "b8895a", "band": "c9a24a"}
+metadata/look = {"kind": "column", "height": 3.64, "column": "994626", "band": "be8c4c", "occludes": true, "clouds": ["b88b4b", "5d795d", "ac6532"], "painted": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, 144)
-metadata/look = {"kind": "column", "height": 2.9, "column": "b8895a", "band": "c9a24a"}
+metadata/look = {"kind": "column", "height": 3.64, "column": "994626", "band": "be8c4c", "occludes": true, "clouds": ["b88b4b", "5d795d", "ac6532"], "painted": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 144)
-metadata/look = {"kind": "column", "height": 2.9, "column": "b8895a", "band": "c9a24a"}
+metadata/look = {"kind": "column", "height": 3.64, "column": "994626", "band": "be8c4c", "occludes": true, "clouds": ["b88b4b", "5d795d", "ac6532"], "painted": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(184, -216)
-metadata/look = {"kind": "temple_bell"}
+metadata/look = {"kind": "temple_bell", "cast": "votive", "frame": "683722", "colors": ["705f42", "536051", "373b34"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(400, -8)
-metadata/look = {"kind": "bookcase", "rotation": -90}
+metadata/look = {"kind": "bookcase", "rotation": -90, "volumes": true}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, -16)
-metadata/look = {"kind": "incense_burner", "tall": true, "lit": true}
+metadata/look = {"kind": "incense_burner", "tall": true, "lit": true, "bronze": "866435", "smoke": "cacbbc"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -16)
-metadata/look = {"kind": "incense_burner", "tall": true, "lit": true}
+metadata/look = {"kind": "incense_burner", "tall": true, "lit": true, "bronze": "866435", "smoke": "cacbbc"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, -272)
-metadata/look = {"kind": "scripture_table", "cloth": "c8902a", "fish": true}
+metadata/look = {"kind": "scripture_table", "cloth": "c8902a", "fish": true, "silk": true, "covers": ["173848", "884635", "464354", "a98138"]}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]

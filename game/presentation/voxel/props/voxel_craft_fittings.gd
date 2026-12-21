@@ -7,7 +7,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 
 ## A wall of unmarked heartwood drawers. The apothecary leaves a few pulled
 ## forward, with a paler, unworn shoulder and a dark recess above each.
-static func apothecary(s: Shapes, root: Node3D, w: float, d: float) -> void:
+static func apothecary(s: Shapes, root: Node3D, w: float, d: float, herbs: Array = []) -> void:
 	var rng := Shapes.spot_rng(root.position, 47)
 	var cols := maxi(4, floori((w - 0.22) / 0.235))
 	var pitch := (w - 0.22) / cols
@@ -29,6 +29,38 @@ static func apothecary(s: Shapes, root: Node3D, w: float, d: float) -> void:
 		s.box(root,Vector3(side*(w*0.5-0.05),1.62,d*0.5),Vector3(0.105,3.12,0.09),"8e4d36")
 	for y: float in [0.11,1.14,2.11,3.12]:
 		s.box(root,Vector3(0,y,d*0.5),Vector3(w,0.037,0.072),"ac6744")
+	if not herbs.is_empty():
+		_herb_stock(s, root, w, d, herbs)
+
+
+## Labelled medicine jars and shallow split-bamboo baskets, with room
+## between groups to lift a jar or stack the baskets.
+static func _herb_stock(s: Shapes, root: Node3D, w: float, d: float, herbs: Array) -> void:
+	var rng := Shapes.spot_rng(root.position, 923)
+	var unit := minf(1.0, minf(w / 11.0, d / 1.1))
+	var glaze := ["375451", "618177", "704a33"]
+	for i: int in 3:
+		var centre := Vector3(w * float([-0.38, 0.034, 0.344][i]), 3.43, d * rng.randf_range(-0.07, 0.07))
+		s.box(root, centre + Vector3.UP * 0.052 * unit, Vector3(1.06, 0.104, 0.798) * unit, "855126")
+		for side: int in [-1, 1]:
+			s.box(root, centre + Vector3(0, 0.154, side * 0.369) * unit, Vector3(1.072, 0.166, 0.078) * unit, "d49c51")
+			s.box(root, centre + Vector3(side * 0.5, 0.141, 0) * unit, Vector3(0.062, 0.184, 0.692) * unit, "b67c38")
+			for j: int in 5:
+				s.box(root, centre + Vector3((j - 2) * 0.212, 0.148, side * 0.374) * unit, Vector3(0.052, 0.197, 0.094) * unit, "915021")
+		var tone := String(herbs[i % herbs.size()])
+		for j: int in 35:
+			var h := rng.randf_range(0.092, 0.198)
+			var p := Vector3((j % 7 - 3) * 0.127, 0.103 + h * 0.5, (floorf(j / 7.0) - 2) * 0.118)
+			s.box(root, centre + p * unit, Vector3(0.119, h, 0.116) * unit, Shapes.tinted(tone, rng, 0.074))
+		for j: int in range(3 - i):
+			var x := w * float([-0.295, 0.128, 0.43][i]) + 0.518 * j * unit
+			var base := Vector3(x, 3.43, d * rng.randf_range(-0.16, 0.16))
+			var h := rng.randf_range(0.31, 0.455)
+			s.box(root, base + Vector3.UP * h * 0.5 * unit, Vector3(0.412, h, 0.412) * unit, glaze[(i + j) % 3])
+			s.box(root, base + Vector3(0, h * 0.48, 0.209) * unit, Vector3(0.138, 0.237, 0.015) * unit, "f3da99")
+			s.box(root, base + Vector3(0, h * 0.48, 0.221) * unit, Vector3(0.039, 0.127, 0.017) * unit, "63321b")
+			s.box(root, base + Vector3.UP * (h + 0.041) * unit, Vector3(0.264, 0.084, 0.264) * unit, "342923")
+			s.box(root, base + Vector3.UP * (h + 0.119) * unit, Vector3(0.364, 0.072, 0.364) * unit, "a93d20")
 
 
 ## Firebrick arch. Keep the side opening low enough to see the coals
