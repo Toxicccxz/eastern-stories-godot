@@ -212,30 +212,30 @@ layout_path = "res://data/green/voxel/cave.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-200, 64)
-metadata/look = {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}
+metadata/look = {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 320)
-metadata/look = {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}
+metadata/look = {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(200, -352)
-metadata/look = {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}
+metadata/look = {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-208, -56)
-metadata/look = {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}
+metadata/look = {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-216, -264)
-metadata/look = {"kind": "stalagmites", "size": [48, 48], "count": 4, "height": 0.9}
+metadata/look = {"kind": "stalagmites", "colors": ["35475a", "486675", "69969e", "95bdc3"], "size": [48, 48], "count": 4, "height": 0.9}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(216, 264)
-metadata/look = {"kind": "stalagmites", "size": [40, 40], "count": 3, "height": 0.8}
+metadata/look = {"kind": "stalagmites", "colors": ["35475a", "486675", "69969e", "95bdc3"], "size": [40, 40], "count": 3, "height": 0.8}
 metadata/footprint = Vector2(48, 48)

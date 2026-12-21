@@ -177,7 +177,11 @@
     {"kind": "ferns", "at": [1094, 432], "size": [55, 66], "count": 6, "scale": 0.96},
     {"kind": "ferns", "at": [1375, 534], "size": [55, 66], "count": 6, "scale": 1.28},
     {"kind": "ferns", "at": [1400, 354], "size": [55, 66], "count": 6, "scale": 1.25},
-    {"kind": "glow", "at": [700, 2306], "height": 2.34, "range": 5.25, "color": "ccdfff", "day": 0.79, "night": 0.7, "note": "Cold light sifts through the timbers onto the watchers."},
+    {"kind": "overhang", "at": [625, 2233], "size": [61, 59], "height": 2.92, "count": 9, "colors": ["3e5456", "5d716b", "788579"], "rime": "82b6c6", "occludes": true, "note": "cave0.c: 你仍可以感到一股寒气从里面透出来。背阴的岩檐结着霜。"},
+    {"kind": "overhang", "at": [784, 2232], "size": [71, 65], "height": 2.89, "count": 10, "colors": ["445758", "53655e", "738471"], "rime": "659bab", "occludes": true, "drips": false},
+    {"kind": "glow", "at": [700, 2298], "height": 2.34, "range": 5.25, "color": "c5e6ff", "day": 0.93, "night": 0.83, "note": "Cold light sifts through the timbers onto the watchers."},
+    {"kind": "glow", "at": [700, 1583], "height": 0.83, "range": 3.48, "color": "6dbace", "day": 0.45, "night": 0.74},
+    {"kind": "pool", "at": [744, 1562], "size": [60, 34], "color": "254453", "rim": "495c62", "ripples": true, "drip": false},
     {"kind": "glow", "at": [895, 666], "height": 1.94, "range": 4.23, "color": "69bdf5", "day": 0.64, "night": 0.94},
     {"kind": "glow", "at": [689, 625], "height": 2.2, "range": 4.19, "color": "95bea9", "day": 0.47, "night": 0.44},
     {"kind": "mossy_rock", "at": [774, 2228], "size": [28, 20], "tall": 0.6, "colors": ["475c58", "72807a", "595f58"]},
@@ -225,6 +229,7 @@
     ],
     "dust": [
       {"rect": [640, 2228, 770, 2300], "count": 14, "color": "dfe6ea", "wind": [0, 0.5], "size": [0.28, 0.03, 0.18], "note": "cave0.c: 你仍可以感到一股寒气从里面透出来", "height": [0.24, 1.21], "alpha": 0.46},
+      {"rect": [640, 1506, 769, 1590], "count": 17, "color": "bfecff", "wind": [0.07, -0.79], "size": [0.082, 0.023, 0.26], "height": [0.06, 0.48], "alpha": 0.4},
       {"rect": [790, 630, 964, 714], "count": 18, "color": "d8dcd8", "wind": [-2.2, 0], "size": [0.5, 0.03, 0.05], "note": "entrance.c: 洞内隐隐发出风雷之声 — wind gusting out of the cave", "height": [0.2, 2.06], "alpha": 0.41},
       {"rect": [564, 2160, 862, 2460], "height": [0.3, 4.2], "size": [0.024, 0.04, 0.023], "day": true, "wind": [-0.22, 0.13], "count": 45, "color": "ffdf87", "follows_wind": true},
       {"rect": [1140, 302, 1430, 630], "height": [0.09, 2.13], "size": [0.03, 0.026, 0.034], "day": true, "wind": [0.15, 0.11], "count": 41, "color": "faee94"}

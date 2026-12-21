@@ -1,18 +1,29 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
+  "camera_size": 17.9,
   "note": "村长的家 (house4.c): 屋子的中央有一个石制的炉子，上面生著一堆火，熊熊的火光把屋内照得像白天似的光亮。墙上挂著几幅字画… The 木屋 that stands out: dark red-brown boards, the fire lighting everything.",
-  "palette": {"wood": ["7a5e44", "86684a", "6e543c", "8e7050"], "wall": "9a8466"},
-  "light": {"ambient": ["d2bc9c", "8a7c70"], "ambient_energy": [0.5, 0.42]},
+  "palette": {"wood": ["7a5e44", "86684a", "6e543c", "8e7050"], "wall": "9a8466", "beam": "4c2219"},
+  "light": {"ambient": ["afad99", "7788aa"], "ambient_energy": [0.48, 0.5], "sun": ["ffe0af", "93c2f7"], "sun_energy": [0.59, 0.27], "sun_angle": {"dawn": [-27, -41], "day": [-43, -37], "dusk": [-24, 68], "night": [-54, 53]}, "window_glow": 1.03, "carried": {"color": "ffc581", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49}},
   "props": [
-    {"kind": "window", "at": [-270, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [240, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "wall_scroll", "at": [-150, -224], "size": [40, 16], "rotation": 0, "note": "墙上挂著几幅字画"},
-    {"kind": "wall_scroll", "at": [110, -224], "size": [40, 16], "rotation": 0},
+    {"kind": "window", "at": [-257, -204], "size": [73, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [194, -204], "size": [87, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-246, -200], "size": [70, 148], "height": 2.85, "soft": true, "rotation": 8, "rays": 5, "color": "bedffa", "light": "bedffa", "day": 0.67, "night": 0.35, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
+    {"kind": "light_shaft", "at": [197, -198], "size": [78, 175], "height": 2.85, "soft": true, "rotation": -14, "rays": 5, "color": "ffde91", "light": "ffde91", "day": 1.48, "night": 0.17, "range": 4.8, "haze": [0.102, 0.038], "floor_patch": false},
+    {"kind": "wall_scroll", "at": [-142, -204], "size": [54, 16], "wall_mounted": true, "birds": true, "bloom": "cf5936", "bird": "24363b"},
+    {"kind": "wall_scroll", "at": [92, -204], "size": [56, 16], "wall_mounted": true, "calligraphy": true, "ink": "4c2615"},
+    {"kind": "wall_scroll", "at": [-316, 120], "size": [54, 16], "wall_mounted": true, "rotation": 90, "calligraphy": true, "ink": "382016"},
+    {"kind": "glow", "at": [-35, 22], "color": "ff9d41", "day": 0.78, "night": 1.23, "range": 6.7, "height": 1.66},
+    {"kind": "hanging_lantern", "at": [189, 76], "paper": "b83e25", "glow": "ffba57", "height": 3.38, "ribbed": 0.94, "flicker": 0.095},
     {"kind": "bear_skin", "at": [-40, 150], "size": [96, 64], "note": "a hide before the fire"},
     {"kind": "clutter", "items": ["basket"], "at": [-200, 150], "size": [24, 24]},
     {"kind": "clutter", "items": ["sandals"], "at": [-60, -150], "size": [24, 16]}
   ],
-  "actors": {"default": {"coat": "b3a98c"}}
+  "actors": {"default": {"coat": "b3a98c"}},
+  "detailed_people": true,
+  "wall_height": 4.56,
+  "life": {"green.house4": {"hang": 0, "hangings": []}},
+  "wall_looks": [{"rect":[-352, -240, 336, 240], "style":"boards", "colors":["733e26", "6f3224", "592b1e", "65321c", "612922"]}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["825138", "8f5a3d", "704330", "7a4535", "744227"]}},
+  "ambience": {"fall": [{"rect":[-31, 2, -2, 31], "count":12, "height":2.98, "colors":["ffbd45", "fc831d", "ffe19d"], "glow":true, "up":true, "wind":[0.06, 0.16]}], "dust": [{"rect":[125, -173, 240, -32], "color":"ffdeb1", "count":16, "day":true, "wind":[0.11, 0.02], "height":[0.34, 2.9]}]}
 }

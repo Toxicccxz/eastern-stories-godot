@@ -3,10 +3,12 @@ extends RefCounted
 ## A street seller's sample stays on the actual resident's wrist. The same
 ## attention that turns a resident to a visitor interrupts the idle cycle.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
-const KINDS := ["beads", "brocade", "scoop", "call", "boot", "edge", "silk"]
+const KINDS := ["beads", "brocade", "scoop", "call", "boot", "edge", "silk", "pinwheel", "abacus"]
 var kind: String
 var grip := Node3D.new()
 var _fringe: Node3D
+var _rotor: Node3D
+var _beads: Node3D
 var _offer := 0.0
 
 func _init(shapes: Shapes, hand: Node3D, reach: float, sample: String) -> void:
@@ -15,6 +17,36 @@ func _init(shapes: Shapes, hand: Node3D, reach: float, sample: String) -> void:
 	grip.position = Vector3(0, -0.37 * reach, 0.02)
 	hand.add_child(grip)
 	match kind:
+		"pinwheel":
+			# Paper folded over a bamboo spindle. The hub is fixed to the shaft.
+			shapes.box(grip, Vector3(0,0.17,0.085), Vector3(0.041,0.69,0.041), "cf9048")
+			_rotor = Node3D.new()
+			grip.add_child(_rotor)
+			_rotor.position = Vector3(0,0.46,0.143)
+			for i: int in 4:
+				var spoke := Node3D.new()
+				_rotor.add_child(spoke)
+				spoke.rotation.z = i * PI * 0.5
+				var dye := "da321c" if i % 2 else "ffc34a"
+				shapes.box(spoke, Vector3(0,0.11,0), Vector3(0.065,0.24,0.025), dye)
+				shapes.box(spoke, Vector3(0.065,0.169,0.012), Vector3(0.086,0.13,0.021), dye)
+				shapes.box(spoke, Vector3(0.093,0.21,0.034), Vector3(0.08,0.065,0.024), "fff1ab")
+			shapes.box(grip, Vector3(0,0.46,0.186), Vector3(0.092,0.096,0.08), "62c9bd")
+		"abacus":
+			# A thumb-sized reckoning board with two loose beads on the centre wire.
+			for side: int in [-1,1]:
+				shapes.box(grip, Vector3(0.29 + side*0.35,0,0), Vector3(0.064,0.37,0.082), "612a1b")
+				shapes.box(grip, Vector3(0.29,side*0.175,0), Vector3(0.65,0.043,0.084), "8c4724")
+			for i: int in 7:
+				var x := 0.29 + (i - 3) * 0.091
+				shapes.box(grip, Vector3(x,0,0), Vector3(0.015,0.35,0.021), "bfa271")
+				shapes.box(grip, Vector3(x,0.118,0), Vector3(0.071,0.061,0.071), "bb6525")
+				if i != 3:
+					shapes.box(grip, Vector3(x,-0.11 + 0.035*(i%3),0), Vector3(0.071,0.088,0.075), "e9a646")
+			_beads = Node3D.new()
+			grip.add_child(_beads)
+			for j: int in 2:
+				shapes.box(_beads, Vector3(0.29,j*0.059,0), Vector3(0.071,0.054,0.074), "ffe193")
 		"boot":
 			# A high cuff, stitched welt and a curl at the toe, held across the palm.
 			shapes.box(grip, Vector3(0.12,0.045,0.07), Vector3(0.54,0.063,0.24), "cf9d5a")
@@ -80,6 +112,17 @@ func present(torso: Node3D, arms: Array[Node3D], delta: float, time: float, work
 	var tilt := 0.0
 	var yaw := 0.0
 	match kind:
+		"pinwheel":
+			arms[0].rotation = Vector3(-0.82 - 0.69 * lift, -0.21, -0.13)
+			arms[1].rotation = Vector3(-0.17 + 0.14 * wave, 0, 0.18)
+			_rotor.rotation.z += delta * (1.2 + 8.7 * lift + 1.04 * wave)
+			tilt = 0.19 + 0.13 * wave
+		"abacus":
+			var flick := smoothstep(-0.43, 0.28, sin(time * 9.6)) * (1.0 - lift)
+			arms[0].rotation.x = -1.25 - lift * 0.21
+			arms[1].rotation = Vector3(-1.32 - 0.23 * flick, -0.57, 0.12)
+			_beads.position.y = -0.12 + 0.111 * flick
+			tilt = -0.14 + 0.17 * lift
 		"beads":
 			arms[0].rotation = Vector3(-1.48 - lift * 1.07, -0.26, -0.25)
 			arms[1].rotation = Vector3(-0.63 - 0.76 * lift, -0.62, 0)

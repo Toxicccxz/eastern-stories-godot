@@ -153,7 +153,7 @@ metadata/footprint = Vector2(112, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -144)
-metadata/look = {"kind": "hearth", "fire": "none"}
+metadata/look = {"kind": "hearth", "fire": "none", "chimney": true}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -163,7 +163,7 @@ metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-192, 24)
-metadata/look = {"kind": "table", "askew": 3}
+metadata/look = {"kind": "table", "askew": 3, "set": "cleared"}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]

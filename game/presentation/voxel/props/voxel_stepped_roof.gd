@@ -281,6 +281,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		for tier: int in 3:
 			var side := 1.02-0.28*tier
 			shapes.box(root,crown+Vector3.UP*tier*0.17,Vector3(side,0.18,side),cap if tier==1 else rim)
+		if data.get("roof_stock","") == "votive_lamp":
+			_votive_cap(crown + Vector3.UP * 0.48)
 	if pent or pyramid:
 		return
 	if shed and data.get("roof_stock","")=="pelts":
@@ -317,6 +319,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
 		_ridge_vent(seat-0.17,span.x*0.57)
+	if data.get("roof_stock","") == "carving" and ridge_length > 2.4:
+		_pierced_stone()
 	if material=="dragon_pan" and ridge_length>1.65:
 		_lotus()
 	if material=="eagle_pan":
@@ -325,6 +329,38 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+## A carved stone lamp on a shrine's square cap. Open faces under the
+## shelter catch the last light; the four slate feet sit on the top course.
+func _votive_cap(foot: Vector3) -> void:
+	var bronze := String(data.get("bell", "b58243"))
+	shapes.box(root, foot, Vector3(0.58,0.16,0.58), "73897c")
+	shapes.box(root, foot + Vector3.UP*0.14, Vector3(0.69,0.12,0.69), bronze)
+	shapes.box(root, foot + Vector3.UP*0.46, Vector3(0.32,0.51,0.32), "ffa942:glow")
+	for x: float in [-0.221,0.221]:
+		for z: float in [-0.221,0.221]:
+			shapes.box(root, foot + Vector3(x,0.46,z), Vector3(0.099,0.54,0.099), "714a32")
+			shapes.box(root, foot + Vector3(x*1.49,0.83,z*1.49), Vector3(0.23,0.106,0.23), cap)
+	for i: int in 4:
+		var side := 0.81 - 0.194*i
+		shapes.box(root, foot + Vector3.UP*(0.764+i*0.115), Vector3(side,0.116,side), bronze if i==3 else rim)
+	shapes.box(root, foot + Vector3.UP*1.28, Vector3(0.14,0.24,0.14), bronze)
+
+
+## Pairs of slate uprights frame a pierced ornament cut from a single slab.
+func _pierced_stone() -> void:
+	var at := Vector3(0,ridge_top,ridge_z)
+	for i: int in 2:
+		shapes.box(root, at + Vector3.UP*(0.07+i*0.14), Vector3(1.68-0.31*i,0.14,0.45), rim if i==0 else cap)
+	for side: int in [-1,1]:
+		shapes.box(root, at + Vector3(side*0.425,0.47,0), Vector3(0.187,0.47,0.296), rim)
+		shapes.box(root, at + Vector3(side*0.49,0.53,0), Vector3(0.288,0.104,0.316), "bf8742")
+		shapes.box(root, at + Vector3(side*0.255,0.624,0), Vector3(0.18,0.14,0.23), cap)
+		for i: int in 3:
+			shapes.box(root, at + Vector3(side*(0.71+i*0.23),0.14,0), Vector3(0.22,0.47-i*0.1,0.274), rim)
+	shapes.box(root, at + Vector3.UP*0.74, Vector3(0.94,0.134,0.31), rim)
+	shapes.box(root, at + Vector3.UP*0.86, Vector3(0.53,0.12,0.346), cap)
 
 
 ## A low wall of glazed relief tiles between the two fish jaws. Leave

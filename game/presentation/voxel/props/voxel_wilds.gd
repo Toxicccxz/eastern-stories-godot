@@ -1245,6 +1245,9 @@ func _stalagmites(w: float, d: float) -> void:
 func _overhang(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["5c574d","6a6458","787163"])
 	var height: float = float(data.get("height",2.4))
+	if data.has("rime"):
+		_frost_shelf(w, d, height, stone)
+		return
 	if data.get("karst",false):
 		var water: VoxelAmbience = ambience if data.get("drips",true) else null
 		Karst.new(s,root,stone).shelf(w,d,height,int(data.get("count",6)),water)
@@ -1259,6 +1262,44 @@ func _overhang(w: float, d: float) -> void:
 			s.box(root,at-Vector3(0,c*0.18+0.09,0),Vector3(span,0.18,span),String(stone[mini(stone.size()-1,floori(float(c)*stone.size()/courses))]))
 		if ambience != null and i==0 and data.get("drips",true):
 			ambience.drip(root,Vector3(at.x,0.02,at.z),height-0.3-length)
+
+## Meltwater freezes at the lip of a shaded ledge. Each split block has
+## its own reach. The longest tooth sheds a drop from its actual tip.
+func _frost_shelf(w: float, d: float, height: float, stone: Array) -> void:
+	var wear := Shapes.spot_rng(root.position, 213)
+	var cold := Color(String(data["rime"]))
+	var tips := int(data.get("count", 8))
+	var pitch := w / maxi(tips, 1)
+	var lowest := Vector3(0, height, 0)
+	var depth := d
+	for i: int in tips:
+		var x := -w * 0.5 + pitch * (i + 0.5)
+		if i % 2 == 0 or wear.randf() < 0.32:
+			depth = d * wear.randf_range(0.74, 1.0)
+		var lip := depth - d * 0.5
+		var thick := wear.randf_range(0.14, 0.27)
+		var slab := Vector3(x, height, (depth - d) * 0.5)
+		s.box(root, slab, Vector3(pitch, 2.0 * thick, depth), stone[wear.randi_range(0, stone.size() - 1)])
+		var out := wear.randf_range(0.02, 0.115)
+		var seam := Vector3(x, height + thick * 0.39, lip - 0.14 + out)
+		s.box(root, seam, Vector3(pitch - 0.004, 0.078, 0.28), stone[wear.randi_range(0, stone.size() - 1)])
+		if wear.randf() < 0.25:
+			continue
+		var tint := cold.lerp(Color.WHITE, wear.randf_range(0.05, 0.39))
+		var point := Vector3(x, height - thick, lip - 0.043)
+		var size := minf(pitch, 0.22)
+		s.box(root, point + Vector3.UP * 0.066, Vector3(pitch * 0.91, 0.16, 0.16), cold.darkened(0.21).to_html(false) + Shapes.GLAZED_CLAY)
+		var length := wear.randf_range(0.09, 0.59)
+		for stage: int in 3:
+			var step := length / 3.0
+			var side := size * (1.0 - stage * 0.34)
+			var shade := tint.lerp(Color.WHITE, stage * 0.19).to_html(false)
+			s.box(root, point - Vector3.UP * step * 0.5, Vector3(side, step, side), shade + Shapes.GLAZED_CLAY)
+			point.y -= step
+		if point.y < lowest.y:
+			lowest = point
+	if ambience != null and lowest.y < height and data.get("drips", true):
+		ambience.drip(root, Vector3(lowest.x, 0.052, lowest.z), lowest.y - 0.052)
 
 ## Slime the leeches leave: glossy puddles and trailing smears (cavern4's 暗黄色的黏稠物).
 func _slime(w: float, d: float) -> void:

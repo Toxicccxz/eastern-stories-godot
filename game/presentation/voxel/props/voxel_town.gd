@@ -1871,8 +1871,94 @@ func _drum_stone(span: float, stones: Array) -> void:
 					s.box(root,face+Vector3(0.085*side,0,z*step),Vector3(0.05,step,step),rim if r2>6 or r2==0 else stones[0])
 
 
+## A mason works from the back half of the existing block stack. The wedges
+## and splinters share the hammer's contact point, even on rotated stacks.
+func _splitting_bench(w: float, d: float, stones: Array) -> void:
+	var face := Vector3(0, 0, d * 0.225)
+	for side: float in [-1.0, 1.0]:
+		var base := face + Vector3.RIGHT * side * w * 0.315
+		s.box(root, base + Vector3.UP * 0.12, Vector3(0.25, 0.24, d * 0.53), "604735")
+		s.box(root, base + Vector3.UP * 0.28, Vector3(0.31, 0.083, d * 0.48), "bd8747")
+	# The split exposes a pale edge under the iron wedges.
+	for i: int in 4:
+		var width := w * (0.85 - i * 0.018)
+		var slab := face + Vector3(0, 0.39 + i * 0.139, 0)
+		s.box(root, slab, Vector3(width, 0.138, d * 0.45), String(stones[i % stones.size()]))
+		for j: int in 5:
+			s.box(root, slab + Vector3(width * (j - 2) * 0.19, 0.018, d * 0.226),
+				Vector3(0.097, 0.037, 0.019), "b2beb0")
+	var split := face + Vector3(0, 0.882, 0)
+	s.box(root, split, Vector3(w * 0.76, 0.016, 0.035), "44483f")
+	for slot: int in 6:
+		var stake := split + Vector3.RIGHT * (slot - 2.5) * 0.29
+		s.box(root, stake + Vector3.UP * 0.045, Vector3(0.079, 0.11, 0.064), "393331")
+		s.box(root, stake + Vector3.UP * 0.112, Vector3(0.096, 0.035, 0.09), "a68d63:gloss")
+	var mason := Mason.new()
+	mason.name = "StoneCutter"
+	mason.air = ambience
+	mason.configure(data["splitter"])
+	mason.centre = root.position + Vector3.UP
+	mason.delay = Shapes.spot_rng(root.position).randf_range(0.0, 3.0)
+	mason.position = Vector3(0.13, 0, -d * 0.24)
+	mason.strike = split + Vector3(-0.145, 0.13, 0) - mason.position
+	root.add_child(mason)
+
+
+class Mason extends Bystander:
+	var strike: Vector3
+	var mallet := Node3D.new()
+	var lever_length := 0.0
+	var flakes: Array[Node3D] = []
+
+	func _prop() -> void:
+		add_child(mallet)
+		_held(mallet, Vector3(0, 0, -0.42), Vector3(0.057, 0.058, 1.16), "b67b42")
+		_held(mallet, Vector3(0, 0, -1), Vector3(0.16, 0.19, 0.28), "443b34")
+		_held(mallet, Vector3(0, 0.11, -1), Vector3(0.18, 0.063, 0.32), "928678:gloss")
+		for i: int in 7:
+			var chip := Node3D.new()
+			add_child(chip)
+			_held(chip, Vector3.ZERO, Vector3(0.043, 0.039, 0.076), "d7d5bb" if i % 2 else "98a596")
+			flakes.append(chip)
+
+	func _work() -> void:
+		# Two light taps to set a wedge, a longer swing, then check the seam.
+		var t := fposmod(clock + 0.24 * sin(clock * 0.85), 5.92)
+		var hit := 0.88 if t < 1.26 else (1.63 if t < 2.12 else 3.09)
+		var age := t - hit
+		var up := smoothstep(-0.48, -0.16, age) * (1.0 - smoothstep(-0.16, 0.0, age))
+		up *= 1.0 if hit > 2.0 else 0.53
+		var check := smoothstep(0.39, 0.96, age) - smoothstep(1.84, 2.74, age)
+		if is_zero_approx(lever_length):
+			_reach(0.0, 0.0)
+			lever_length = to_local(hand(0)).distance_to(strike + Vector3.UP * 0.097)
+		_reach(up, check)
+		var fist := to_local(hand(0))
+		var end := strike + Vector3(-0.075 * up, 0.097 + 1.12 * up + check * 0.17, -0.42 * up)
+		var delta := end - fist
+		mallet.transform = Transform3D(Basis.looking_at(delta, Vector3.UP).scaled_local(Vector3(1, 1, lever_length)), fist)
+		for i: int in flakes.size():
+			var chip := flakes[i]
+			var u := age - i * 0.008
+			var v := (1.55 if hit > 2.0 else 0.95) + i * 0.092
+			chip.visible = u > 0.0 and u < 2.0 * v / 10.0
+			if chip.visible:
+				chip.position = strike + u * Vector3(cos(i * 2.4) * 1.37, v - 5.0 * u, 0.44 + 0.78 * sin(i * 2.4))
+				chip.rotation = Vector3(9.0 * u, float(i), 15.0 * u)
+
+	func _reach(up: float, check: float) -> void:
+		torso.rotation = Vector3(0.34 - up * 0.44 + 0.22 * check, 0.19 * check, -0.066 * up)
+		var hip := Vector3.UP * 0.59
+		torso.position = hip - torso.basis * hip
+		arms[0].rotation.x = -0.89 - 1.71 * up
+		arms[1].rotation.x = -0.99 + 0.31 * check
+
+
 func _stone_blocks(w: float, d: float) -> void:
 	var stones: Array = _colors("colors",["8b8d80","96978a","7f8276","a19f90","888a7c"])
+	if data.has("splitter"):
+		_splitting_bench(w, d, stones)
+		return
 	if data.get("drum",false):
 		_drum_stone(minf(w,d),stones)
 		return
@@ -1990,6 +2076,25 @@ class SoilWinder extends Bystander:
 		arms[1].rotation.x = -0.42 + 0.33 * torso.rotation.x
 
 
+## The block stays rigid while only the paid-out length of rope changes.
+class StoneLift extends Node3D:
+	var air: VoxelAmbience
+	var drop: float
+	var load_hook := Node3D.new()
+	var rope := Node3D.new()
+	var stroke: float
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(air) or not is_visible_in_tree():
+			return
+		var t := fposmod(air.clock, 12.7)
+		var haul := smoothstep(1.0, 3.4, t) - smoothstep(7.2, 10.4, t)
+		var turn := 0.028 * sin(t * 17.5) * haul * (1.0 - haul)
+		var length := drop + (0.81 - stroke * haul + turn) * (1.0 - smoothstep(0.43, 0.68, air.night))
+		load_hook.position.y = -length
+		rope.scale.y = length
+
+
 func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 	var pulley := apex-Vector3.UP*0.26
 	_span(root,windlass+Vector3.UP*0.36,pulley,0.046,"c49052")
@@ -2000,8 +2105,23 @@ func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 	tackle.position = pulley
 	root.add_child(tackle)
 	var knot := Vector3.DOWN*apex.y*0.49
+	var swing := tackle
+	if data.has("lift"):
+		var rig := StoneLift.new()
+		rig.air = ambience
+		rig.drop = -knot.y
+		rig.stroke = float(data["lift"])
+		swing.add_child(rig)
+		rig.add_child(rig.rope)
+		rig.add_child(rig.load_hook)
+		rig.rope.scale.y = rig.drop
+		s.box(rig.rope, Vector3.DOWN * 0.5, Vector3(0.052, 1, 0.052), "d3a764")
+		rig.load_hook.position = knot
+		tackle = rig.load_hook
+		knot = Vector3.ZERO
+	else:
+		_span(tackle,Vector3.ZERO,knot,0.052,"d3a764")
 	var load_at := knot+Vector3.DOWN*0.69
-	_span(tackle,Vector3.ZERO,knot,0.052,"d3a764")
 	s.box(tackle,knot,Vector3(0.16,0.22,0.13),"423936")
 	s.box(tackle,load_at,Vector3(0.77,0.39,0.53),stone)
 	for x: float in [-0.24,0.24]:
@@ -2009,7 +2129,7 @@ func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 		for z: float in [-0.27,0.27]:
 			_span(tackle,knot,load_at+Vector3(x,0.21,z),0.043,"dfb66f")
 	if ambience!=null:
-		ambience.sway(tackle,root.position.z,0.016)
+		ambience.sway(swing,root.position.z,0.016)
 
 func _span(into: Node3D, a: Vector3, b: Vector3, thickness: float, color: String) -> void:
 	var line := b-a
