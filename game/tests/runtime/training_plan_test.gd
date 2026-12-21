@@ -371,13 +371,51 @@ func _test_narrow_lessons(tree: SceneTree) -> void:
 		await _frames(tree, 12)
 		var slip: TrainingSlip = panel.slip
 		_check(slip.swap_button.is_visible_in_tree() and slip.swap_button.get_global_rect().end.x <= edge and slip.budget.get_global_rect().end.x <= edge, "改成练习 and the end of the spending slider fit")
-		slip.cancel()
+		await _test_pinned_actions(tree, slip)
 		panel.learn_buttons[&"unarmed"].pressed.emit()
 		await _frames(tree, 30)
 		_check(panel.follow_button.is_visible_in_tree() and panel.follow_button.get_global_rect().end.x <= edge and line.get_global_rect().end.x <= edge, "接着练习 keeps the other skills on the paper too")
 	_hud._presentation_layout.close_frame()
 	language.release()
 	await _frames(tree, 2)
+
+
+## The Russian buttons used to occupy three rows inside the scroll, with 算了
+## or the sliders off screen. The decisions now stay below a scrollable offer.
+func _test_pinned_actions(tree: SceneTree, slip: TrainingSlip) -> void:
+	var popup: InteractionPanel = _hud.interaction_panel
+	var scroll := popup.page_area() as ScrollContainer
+	var foot: Control = popup.foot_mount()
+	_check(slip.go_button.has_focus() and foot.is_ancestor_of(slip.actions), "练 focused in the foot")
+	_check(scroll.get_global_rect().encloses(slip.heading.get_global_rect()), "the slip starts at its heading")
+	var buttons: Rect2 = slip.actions.get_global_rect()
+	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
+		_check(button.is_visible_in_tree() and foot.get_global_rect().encloses(button.get_global_rect()), "on paper: %s" % button.name)
+	_check(slip.go_button.position.y == slip.cancel_button.position.y and buttons.position.y >= scroll.get_global_rect().end.y, "练 and 算了 together below the offer")
+	tree.root.content_scale_factor = 1.0
+	await _frames(tree, 35)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 35)
+	_check(slip.go_button.has_focus() and foot.get_global_rect().encloses(slip.actions.get_global_rect()), "buttons still in the foot after resizing")
+	buttons = slip.actions.get_global_rect()
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	await _frames(tree, 5)
+	_check(scroll.scroll_vertical > 0 and buttons == slip.actions.get_global_rect(), "scroll the terms without moving the decisions")
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(slip.swap_button.has_focus(), "↑ to 改成练习: %s" % _focused(tree))
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(slip.budget.has_focus(), "↑ to the budget: %s" % _focused(tree))
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	await _press(tree, JOY_BUTTON_A)
+	await _frames(tree, 15)
+	_check(not slip.budget.visible and slip.go_button.has_focus() and slip.cancel_button.is_visible_in_tree(), "switched to practice, decisions still available")
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(slip.target.has_focus(), "practice goes straight to the target")
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(slip.cancel_button.has_focus(), "→ to 算了: %s" % _focused(tree))
+	await _press(tree, JOY_BUTTON_A)
+	_check(not slip.actions.is_visible_in_tree() and _state.progression.potential_spent == 0, "the decisions leave with the slip, nothing spent")
 
 
 func _frames(tree: SceneTree, count: int) -> void:

@@ -12,6 +12,8 @@ const DELAY_SECONDS: float = 0.4
 const MAX_WIDTH: float = 380.0
 ## Between the control and the tip, and the tip and the screen's edge.
 const GAP: float = 6.0
+## On a button group: a tip for one button must leave its neighbours visible too.
+const KEEP_CLEAR := &"focus_tip_keep_clear"
 const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 
 var panel: PanelContainer
@@ -96,6 +98,14 @@ func _show(shown: String) -> void:
 	var screen: Vector2 = panel.get_viewport_rect().size
 	var tip: Vector2 = panel.size
 	var around: Rect2 = _control.get_global_rect()
+	var group := _control.get_parent_control()
+	if group != null and group.get_meta(KEEP_CLEAR, false):
+		around = group.get_global_rect()
+		# Prefer the space beside the paper to covering the terms above its buttons.
+		if around.position.x >= tip.x + 2.0 * GAP:
+			var top := clampf(around.end.y - tip.y, GAP, maxf(GAP, screen.y - tip.y - GAP))
+			panel.position = Vector2(around.position.x - GAP - tip.x, top)
+			return
 	var x: float = clampf(around.position.x, GAP, maxf(GAP, screen.x - tip.x - GAP))
 	if around.end.y + GAP + tip.y <= screen.y - GAP:
 		panel.position = Vector2(x, around.end.y + GAP)
