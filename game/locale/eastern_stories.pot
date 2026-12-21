@@ -3846,7 +3846,7 @@ msgid "石阶 · 下地牢"
 msgstr ""
 
 #. native:niling/master short
-#: scenes/world/niling/niling_master_house.tscn data/niling/rooms.json
+#: scenes/world/niling/niling_master_house.tscn data/niling/rooms.json data/niling/voxel/backhill.json
 msgid "宫主居所"
 msgstr ""
 
