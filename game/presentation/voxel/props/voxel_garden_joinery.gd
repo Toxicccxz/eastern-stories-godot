@@ -348,6 +348,39 @@ func stepped_canopy(w: float, d: float, air: VoxelAmbience) -> void:
 		s.box(root,top+Vector3.UP*0.963,Vector3(0.094,0.47,0.094),finial)
 
 
+## An open lookout keeps its view between the rail and the little tiled
+## windbreak at one end. Its uprights grow out of the actual rail posts.
+func _wind_eave(length: float, step: float, colours: Array, air: VoxelAmbience) -> void:
+	var look: Dictionary = data["wind_eave"]
+	var tiles: Array = look["tiles"]
+	var span := step*2.0
+	var centre := (length-step-span)*0.5
+	var height := float(look["height"])
+	for x: float in [centre-span*0.5, centre+span*0.5]:
+		s.box(root, Vector3(x, height*0.5, 0), Vector3(0.22, height, 0.23), colours[0])
+		for j: int in 3:
+			s.box(root, Vector3(x, height-0.34+j*0.14, 0), Vector3(0.32+j*0.161, 0.14, 0.38+j*0.39), colours[1 if j==1 else 2])
+		s.box(root, Vector3(x, height-0.566, 0), Vector3(0.243, 0.082, 0.253), "ce914d")
+	var width := span+1.146
+	s.box(root, Vector3(centre, height+0.073, 0), Vector3(width, 0.18, 0.26), colours[0])
+	for i: int in 13:
+		var edge := (i-6)/6.0
+		var x := centre+edge*width*0.462
+		s.box(root, Vector3(x, height+0.191, 0), Vector3(0.145, 0.128, 1.785), colours[1])
+		for j: int in 7:
+			var lift := (2-absf(j-3))*0.123+snappedf(pow(absf(edge),4)*0.252,0.081)
+			var p := Vector3(x, height+0.43+lift, (j-3)*0.293)
+			s.box(root, p, Vector3(width/13.0+0.003, 0.165, 0.301), tiles[(i*3+j)%tiles.size()])
+			s.box(root, p+Vector3.UP*0.123, Vector3(0.113, 0.093, 0.314), tiles[(i+2)%tiles.size()])
+		s.box(root, Vector3(x, height+0.84, 0), Vector3(width/13.0+0.005, 0.184, 0.21), tiles[1])
+	var pegs := PackedVector3Array()
+	for side: int in [-1,1]:
+		var p := Vector3(centre+width*0.43*side, height+0.106, 0.806)
+		s.box(root, p, Vector3(0.36, 0.169, 0.185), "99623a")
+		pegs.append(p)
+	Chimes.hang(root,air,pegs,"bronze",1.39,"73917e","aa3827")
+
+
 ## Rails are built along local x. Insetting each post by half a bay
 ## avoids doubled finials where one length ends at right angles to another.
 func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNumberGenerator, air: VoxelAmbience) -> void:
@@ -361,6 +394,8 @@ func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNu
 		# Twenty birds all told above the carved white panels (bridge2.c).
 		count = maxi(1,ceili(length/1.7))
 	var step := length/count
+	if data.has("wind_eave") and count >= 3:
+		_wind_eave(length, step, colours, air)
 	var high := h+0.044
 	var low := 0.51 if seat else 0.2
 	var mid := (low+high)*0.5

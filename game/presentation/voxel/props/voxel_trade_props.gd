@@ -622,6 +622,9 @@ func _cutting_table(w: float, d: float, data: Dictionary) -> void:
 		return
 	_cutting_top(w,d)
 	match String(data.get("workpiece", "")):
+		"roast":
+			_carving_board(w, d)
+			return
 		"cobbler":
 			_cobblers_last(w, d)
 			return
@@ -634,6 +637,28 @@ func _cutting_table(w: float, d: float, data: Dictionary) -> void:
 	s.tilted_box(root,Vector3(w*0.2,0.95,0.16),Vector3(0.22,0.02,0.06),"8a8d82",Vector3(0,-0.5,0))
 	s.box(root,Vector3(w*0.38,0.98,-d*0.2),Vector3(0.14,0.1,0.14),"b8412f")
 	s.box(root,Vector3(w*0.38,0.98,d*0.2),Vector3(0.36,0.14,0.3),String(data.get("robe","8a3a3a")))
+
+## A butcher's block, cleaver and the first slices set out on celadon.
+func _carving_board(w: float, d: float) -> void:
+	var board := Vector3(-w*0.167, 0.973, 0)
+	s.box(root, board, Vector3(w*0.52, 0.134, d*0.61), "d09955")
+	for i: int in 13:
+		var cut := board+Vector3(-0.24+sin(i*1.86)*w*0.13, 0.07, d*0.14*sin(i*3.4))
+		s.tilted_box(root, cut, Vector3(0.014, 0.008, 0.42), "955332", Vector3(0, 0.4*sin(i), 0))
+	s.box(root, board+Vector3(-0.37, 0.201, 0.11), Vector3(0.58, 0.266, 0.641), "af481d")
+	s.box(root, board+Vector3(-0.37, 0.35, 0.11), Vector3(0.548, 0.09, 0.51), "d3691d")
+	s.box(root, board+Vector3(-0.071, 0.212, 0.11), Vector3(0.024, 0.246, 0.522), "eeb58f")
+	s.tilted_box(root, board+Vector3(0.46, 0.177, 0.06), Vector3(0.057, 0.252, 0.46), "a6a797", Vector3(0.29, 0, 0))
+	s.tilted_box(root, board+Vector3(0.46, 0.332, 0.43), Vector3(0.084, 0.086, 0.38), "673624", Vector3(-0.16, 0, 0))
+	var plate := Vector3(w*0.278, 0.956, -0.132)
+	s.box(root, plate, Vector3(1.043, 0.086, 0.914), "60927c")
+	s.box(root, plate+Vector3.UP*0.055, Vector3(0.953, 0.051, 0.823), "b3d3ad")
+	for i: int in 6:
+		var p := plate+Vector3((i-2.5)*0.139, 0.141, sin(i)*0.04)
+		s.box(root, p, Vector3(0.12, 0.134, 0.51), "eac099")
+		s.box(root, p+Vector3.UP*0.08, Vector3(0.121, 0.052, 0.54), "bb5327")
+		s.box(root, p+Vector3(0, 0.127, sin(i*2.4)*0.17), Vector3(0.088, 0.042, 0.068), "78902c")
+
 
 ## A shoe part-way around its wooden last, the other sole still being stitched.
 func _cobblers_last(w: float, d: float) -> void:

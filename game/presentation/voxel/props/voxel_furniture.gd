@@ -3,6 +3,7 @@ extends RefCounted
 ## Furniture: what stands on a blocked box of the map layout (its `look`, read from the
 ## scene's Furnishings nodes). The box is the footprint; these forms only render it.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const VacantStudy = preload("res://presentation/voxel/props/voxel_vacant_study.gd")
 const StrawCot = preload("res://presentation/voxel/props/voxel_straw_cot.gd")
 const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
@@ -105,6 +106,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				for bead: int in 7:
 					s.box(root,Vector3(-w*0.23-0.30+bead*0.1,1.47,(row-0.5)*0.12),Vector3(0.06,0.06,0.07),"b29462")
 		"shelf":
+			if data.has("dust_marks"):
+				VacantStudy.shelf(s, root, w, d, String(data.get("wood", "462e27")), String(data["dust_marks"]))
+				return true
 			if data.has("valance"):
 				Textiles.new().valance(s,root,w,d,String(data["valance"]))
 			# `wood`: the shelves' own wood, the back board darker.
@@ -201,6 +205,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.has("brush_rest"):
+				VacantStudy.desk(s, root, w, d, String(data["brush_rest"]), ambience)
+				return true
 			if data.has("pulse_pillow"):
 				_consultation(w, d, 1.264 if data.has("cloth") else 1.245, String(data["pulse_pillow"]))
 				return true
@@ -262,6 +269,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(x,0.85,0.05),Vector3(0.14,0.12,0.14),"e3d5b4")
 				s.box(root,Vector3(x,0.914,0.05),Vector3(0.085,0.012,0.085),"756248")
 		"travel_chest":
+			if data.has("empty_box"):
+				VacantStudy.case_open(s, root, w, d, String(data["empty_box"]))
+				return true
 			_chest(w,d)
 			if data.get("packed",true):
 				s.box(root,Vector3(-w*0.15,0.94,0),Vector3(w*0.48,0.30,d*0.65),tone)
@@ -355,6 +365,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,2.17,0.05),Vector3(w*0.76,1.46,0.025),"ddd3af")
 			for y: float in [1.27,3.03]:
 				s.box(root,Vector3(0,y,0.04),Vector3(w+0.16,0.07,0.09),"71563c")
+			if data.get("evening_peaks", false):
+				_evening_peaks(w)
+				return true
 			if data.has("ink"):
 				_ink_wash(w,data)
 				return true
@@ -1465,6 +1478,36 @@ func _hewn_hearth(w: float, d: float, stone: Array) -> void:
 		var p := Vector3(0, 0.255 + i * 0.058, 0)
 		s.tilted_box(root, p, Vector3(w * 0.54, 0.132, 0.16), "441f16" if i % 2 else "782d16", Vector3(0, 1.43 * i, 0))
 
+## The lacquer roller carries a sunset landscape. Distant ridges rise
+## behind a strip of water. The last three columns leave room for the seal.
+func _evening_peaks(w: float) -> void:
+	for side: int in [-1, 1]:
+		s.box(root, Vector3(side*w*0.426, 2.15, 0.051), Vector3(w*0.077, 1.682, 0.023), "274946")
+		for y: float in [1.27, 3.03]:
+			s.box(root, Vector3(side*w*0.49, y, 0.04), Vector3(0.11, 0.111, 0.111), "c89241")
+		for i: int in 9:
+			s.box(root, Vector3(side*w*0.427, 1.45+i*0.178, 0.067), Vector3(w*0.032, 0.053, 0.012), "b59c58")
+	var sun := Vector3(-0.177*w, 2.522, 0.076)
+	s.box(root, sun, Vector3(0.279, 0.196, 0.02), "d35d2e")
+	s.box(root, sun, Vector3(0.192, 0.273, 0.017), "d35d2e")
+	for i: int in 25:
+		var x := (0.1-i*0.018)*w
+		var h := snappedf(0.49+0.21*sin(i*0.441)+0.113*cos(i*0.86), 0.063)
+		s.box(root, Vector3(x, 1.76+h*0.5, 0.095), Vector3(w*0.0181, h, 0.012), "7f9d8e")
+		h = snappedf(0.31+0.198*cos(i*0.285)+0.091*sin(i*1.12), 0.056)
+		s.box(root, Vector3(x, 1.7+h*0.5, 0.113), Vector3(w*0.0182, h, 0.014), "35574d")
+	for i: int in 6:
+		s.box(root, Vector3(w*(-0.17+0.132*cos(i*3.5)), 1.672-0.036*i, 0.09), Vector3(0.31+sin(i)*0.12, 0.022, 0.011), "af885a")
+	for col: int in 3:
+		var x := (0.314-0.067*col)*w
+		for row: int in (7 if col == 0 else 5):
+			var at := Vector3(x, 2.735-row*0.173, 0.078)
+			s.box(root, at, Vector3(0.132, 0.027, 0.012), "483328")
+			s.box(root, at+Vector3(sin(row+col)*0.033, -0.018, 0), Vector3(0.031, 0.128, 0.014), "342825")
+			s.box(root, at+Vector3(0, -0.055, 0), Vector3(0.094, 0.024, 0.012), "473625")
+	s.box(root, Vector3(0.18*w, 1.675, 0.078), Vector3(0.118, 0.139, 0.018), "b73324")
+
+
 ## An iron pot with a stepped belly, two ears and an open broth.
 func _stew() -> void:
 	for side: float in [-1.0, 1.0]:
@@ -1548,7 +1591,11 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		light.set_meta("day_energy",3.4)
 		light.set_meta("night_energy",3.4)
 	root.add_child(light)
-	if fish:
+	if look.get("spit", false):
+		var spit := preload("res://presentation/voxel/props/voxel_roasting_spit.gd").new()
+		root.add_child(spit)
+		spit.build(s, w, ambience)
+	elif fish:
 		_vinegar_fish(w,d)
 	elif stew:
 		_stew()
