@@ -56,7 +56,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"fanfang.port": await _check_port(tree, map)
 			&"fanfang.bazaar": await _check_bazaar(tree, map)
 			&"fanfang.customs": await _check_customs(tree, map)
-			&"fanfang.hall": await _check_shield_hall(tree, map)
+			&"fanfang.shield_hall": await _check_shield_hall(tree, map)
 			&"fanfang.fire_temple": await _check_fire_temple(tree, map)
 			&"fanfang.lama_temple": await _check_lama_temple(tree, map)
 			&"fanfang.ronin_hall": await _check_ronin_hall(tree, map)
@@ -170,18 +170,86 @@ func _check_port(tree: SceneTree, map: WorldMapController) -> void:
 	var shore := view.geometry.waterside
 	_check(shore._bows.is_empty() and shore._posts.is_empty(), "all three merchants are tied up to nearby posts")
 	_check(view.geometry.ambience._floating.size() == 4, "the skiff and all three merchantmen ride the swell")
+	var west := Vector2(616, 1000)
+	_check_moorings(view, west)
 	var open: int = 0
 	for cell: Vector2i in view.geometry.water.levels:
 		open += 1 if cell.y > 1152 else 0
 	_check(open > 1000 and view.geometry.landmass.sea.size() > 100, "the sea runs on south under the sky: %d cells past the map" % open)
 	_check(view.geometry.terrain_cells.get(Vector2i(616, 904), "") == "bridge", "the west jetty is a way over the water")
 	_check(await MapPlaces.drive_through(tree, map, [&"fanfang.shed", &"fanfang.dock"]), "walk to the shed and back")
-	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"fanfang.dock", Vector2(616, 1000), 40.0)), "and out to the west jetty's head")
+	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"fanfang.dock", west, 40.0)), "and out to the west jetty's head")
+
+
+func _check_moorings(view: WorldVoxelView, west: Vector2) -> void:
+	const Ship = preload("res://presentation/voxel/props/voxel_merchant_ship.gd")
+	var lines := view.geometry.find_children("Mooring", "", true, false)
+	_check(lines.size() == 3, "one mooring line per merchant ship")
+	var flushed := 0
+	for node: Node in lines:
+		var line := node as Ship.Mooring
+		_check(line != null and line.gull != null, "a gull perches on the spare bitt")
+		if line == null or line.gull == null:
+			continue
+		line.advance(0.0, Vector2.INF, 0.0)
+		var post := line.knots[0]
+		var eye := line.knots[-1]
+		var original := line._hull.position
+		line._hull.position.y += 0.12
+		line.advance(0.0, Vector2.INF, 0.0)
+		_check(line.knots[0] == post and line.knots[-1].is_equal_approx(eye + Vector3.UP * 0.12),
+			"the swell lifts the deck end, the shore end stays tied")
+		_check(line._perch.position.is_equal_approx(line._hull.transform * line._cap), "the bird rides the bow")
+		line._hull.position = original
+		line.advance(1.0, west, 0.0)
+		flushed += 1 if line.gull.flying else 0
+		line.advance(11.0, Vector2.INF, 1.0)
+		_check(not line.gull.bird.visible, "no gull over the harbour at night")
+		line.advance(0.1, Vector2.INF, 0.0)
+		_check(not line.gull.flying and line.gull.bird.position.is_zero_approx(), "return after the walker leaves")
+		line.advance(0.0, west, 1.0)
+		_check(not line.gull.bird.visible, "no birds startled off the bows at night")
+		line.advance(0.0, Vector2.INF, view.geometry.ambience.night)
+	_check(flushed == 2, "the walker on the west jetty startles only the two nearby gulls")
+
+
+func _check_samples(view: WorldVoxelView) -> void:
+	const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+	var seen: Array[String] = []
+	for actor: Node3D in view.actors.values():
+		if actor.get_child_count() == 0:
+			continue
+		var person := actor.get_child(0) as Person
+		if person == null or person._sample == null:
+			continue
+		var sample := person._sample
+		seen.append(sample.kind)
+		_check(sample.grip.get_parent() == person.arms[0], "the sample travels with its owner's hand")
+		var working := person.working
+		var walking := person.walking
+		person.walking = false
+		person.working = false
+		person._process(0.45)
+		_check(sample.grip.visible and sample._offer > 0.9, "%s: show the goods or call to a visitor" % sample.kind)
+		person.walking = true
+		person._process(0.1)
+		_check(not sample.grip.visible, "stop the demonstration while moving")
+		person.walking = false
+		person.fighting = true
+		person._process(0.1)
+		_check(not sample.grip.visible, "keep the hands free in combat")
+		person.fighting = false
+		person.working = working
+		person.walking = walking
+		person._process(0.4)
+	seen.sort()
+	_check(seen == ["beads", "brocade", "call", "scoop"], "the actual market residents carry the wares: %s" % [seen])
 
 
 ## The bazaar: the four stalls, flat roofs and tiled ones, the 拜火祠's smoke, the shields.
 func _check_bazaar(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	_check_samples(view)
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["stall", "cloth_bolts", "whetstone", "great_shield", "rug", "laundry_line", "hanging_lantern", "torch", "notices", "cart"]:
 		_check(kind in kinds, "the bazaar has its %s" % kind)
@@ -283,7 +351,7 @@ func _check_shield_hall(tree: SceneTree, map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["shield_rack", "training_post", "weapon_rack", "water_vat", "bench", "sandbags", "tea_table", "bedding", "great_shield", "chest_stack", "rug", "torch", "banner", "candlestick", "notices", "window", "trail"]:
 		_check(kind in kinds, "铁盾会 has its %s" % kind)
-	_check(kinds.count("shield_rack") == 2 and kinds.count("training_post") == 3, "two shield racks, three posts")
+	_check(kinds.count("shield_rack") == 4 and kinds.count("training_post") == 3, "two racks each in yard and workshop, three training posts")
 	_check(view.layout.get("courtyard", false) and (view.layout.get("light", {}) as Dictionary).has("areas"), "the yard lies open to the sky")
 	_check(await MapPlaces.drive_through(tree, map, [&"fanfang.hall", &"fanfang.shield_yard"]), "walk into the 会首's hut and back")
 

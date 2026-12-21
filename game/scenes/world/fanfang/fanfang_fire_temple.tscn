@@ -211,7 +211,7 @@ layout_path = "res://data/fanfang/voxel/fire_temple.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-184, -8)
-metadata/look = {"kind": "fire_altar"}
+metadata/look = {"kind": "fire_altar", "fire": ["d44d1e", "ff9c35"]}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

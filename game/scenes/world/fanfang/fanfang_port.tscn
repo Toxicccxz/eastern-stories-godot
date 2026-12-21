@@ -263,12 +263,12 @@ layout_path = "res://data/fanfang/voxel/port.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(1200, 408)
-metadata/look = {"kind": "table", "wood": "5a4434", "set": "incense"}
+metadata/look = {"kind": "table", "wood": "5a4434", "set": "ledger", "awning": ["1a6064", "d3a950", "245861"], "occludes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(1280, 408)
-metadata/look = {"kind": "steelyard"}
+metadata/look = {"kind": "steelyard", "frame": "562c19"}
 metadata/footprint = Vector2(32, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -318,12 +318,12 @@ metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(312, 448)
-metadata/look = {"kind": "lean_to", "straw": ["bf9a58", "cba968", "ba9051", "ad844a", "d9b875"]}
+metadata/look = {"kind": "lean_to", "height": 3.34, "eave": 2.06, "occludes": true, "straw": ["967241", "b08951", "a6753c", "9e7136", "d5ad68"]}
 metadata/footprint = Vector2(240, 96)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(312, 616)
-metadata/look = {"kind": "cauldron"}
+metadata/look = {"kind": "cauldron", "brick": "624438", "gruel": "f2cd8f"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]

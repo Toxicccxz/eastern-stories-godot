@@ -134,10 +134,13 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	if data.get("chimney",false):
 		var spot: Array = data.get("chimney_at",[-0.24,0.17])
 		var chimney_at := Vector3(w*float(spot[0]),height+0.65,d*float(spot[1]))
-		for course: int in 10:
-			shapes.box(body,chimney_at+Vector3(0,course*0.19,0),Vector3(0.77,0.175,0.79),["625e51","77705d","686659"][course%3])
-		shapes.box(body,chimney_at+Vector3(0,1.95,0),Vector3(0.94,0.2,0.95),"525649")
-		shapes.box(body,chimney_at+Vector3(0,2.06,0),Vector3(0.55,0.02,0.56),"303c36")
+		if data.get("roof_stock","") in ["soot","copper"]:
+			Market.flue(shapes,body,chimney_at,data)
+		else:
+			for course: int in 10:
+				shapes.box(body,chimney_at+Vector3(0,course*0.19,0),Vector3(0.77,0.175,0.79),["625e51","77705d","686659"][course%3])
+			shapes.box(body,chimney_at+Vector3(0,1.95,0),Vector3(0.94,0.2,0.95),"525649")
+			shapes.box(body,chimney_at+Vector3(0,2.06,0),Vector3(0.55,0.02,0.56),"303c36")
 		# 炊烟: smoke curling up from the kitchen fire.
 		if data.get("smoke",false) and ambience != null:
 			# On a node of its own beside the body: the body is an occluder, whose reveal
@@ -1134,19 +1137,20 @@ func _terrace(root: Node3D, wide: float, deep: float, height: float, data: Dicti
 	var rail: Array = data.get("rail",["d9d6cc","e8e5dc"])
 	shapes.box(root,Vector3(0,height+0.1,0),Vector3(wide,0.2,deep),slab)
 	shapes.box(root,Vector3(0,height+0.21,0),Vector3(wide-0.3,0.02,deep-0.3),Color(slab).darkened(0.06).to_html(false))
-	for side: int in 4:
-		var along_x: bool = side<2
-		var length: float = wide if along_x else deep
-		var fixed: float = (deep if along_x else wide)/2*(1 if side%2 else -1)
-		var posts: int = ceili(length/0.5)
-		for post: int in posts+1:
-			var along: float = -length/2+post*length/posts
-			var at := Vector3(along,height+0.6,fixed) if along_x else Vector3(fixed,height+0.6,along)
-			shapes.box(root,at,Vector3(0.12,0.8,0.12),String(rail[0]))
-		shapes.box(root,(Vector3(0,height+1.0,fixed) if along_x else Vector3(fixed,height+1.0,0)),Vector3(length,0.08,0.12) if along_x else Vector3(0.12,0.08,length),String(rail[1]))
-		shapes.box(root,(Vector3(0,height+0.5,fixed) if along_x else Vector3(fixed,height+0.5,0)),Vector3(length,0.3,0.05) if along_x else Vector3(0.05,0.3,length),String(rail[0]))
 	if data.has("roof_stock"):
 		Market.new().terrace(shapes,root,wide,deep,height+0.22,data)
+	else:
+		for side: int in 4:
+			var along_x: bool = side<2
+			var length: float = wide if along_x else deep
+			var fixed: float = (deep if along_x else wide)/2*(1 if side%2 else -1)
+			var posts: int = ceili(length/0.5)
+			for post: int in posts+1:
+				var along: float = -length/2+post*length/posts
+				var at := Vector3(along,height+0.6,fixed) if along_x else Vector3(fixed,height+0.6,along)
+				shapes.box(root,at,Vector3(0.12,0.8,0.12),String(rail[0]))
+			shapes.box(root,(Vector3(0,height+1.0,fixed) if along_x else Vector3(fixed,height+1.0,0)),Vector3(length,0.08,0.12) if along_x else Vector3(0.12,0.08,length),String(rail[1]))
+			shapes.box(root,(Vector3(0,height+0.5,fixed) if along_x else Vector3(fixed,height+0.5,0)),Vector3(length,0.3,0.05) if along_x else Vector3(0.05,0.3,length),String(rail[0]))
 	var stones: Array = data.get("rock_colors",["7a877d","8b978c","6a766d"])
 	var rocks: int = int(data.get("rocks",0))
 	for i: int in rocks:

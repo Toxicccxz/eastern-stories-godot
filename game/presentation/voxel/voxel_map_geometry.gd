@@ -1635,7 +1635,7 @@ func _prop(data: Dictionary) -> void:
 		var overhang := float(data.get("overhang",0.0))
 		cutaway_roofs.append({"node":drawing,"half":Vector2(w,d)*0.5+Vector2.ONE*overhang})
 	if _draw_kind(shapes,drawing,data,w,d):
-		if staged and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
+		if (staged or data.has("awning")) and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
 			life.set_table(data,root)
 		if stub:
 			# Its foot alone, shown in its place where its wall is cut away.

@@ -74,7 +74,7 @@ func _fire_altar(w: float, d: float) -> void:
 	for side: float in [-1.0,1.0]:
 		s.box(root,Vector3(side*w*0.34,height+0.06,0),Vector3(w*0.12,0.12,d*0.8),String(stone[2]))
 		s.box(root,Vector3(0,height+0.06,side*d*0.34),Vector3(w*0.8,0.12,d*0.12),String(stone[2]))
-	s.box(root,Vector3(0,height+0.02,0),Vector3(w*0.56,0.04,d*0.56),"9a948a")
+	s.box(root,Vector3(0,height+0.02,0),Vector3(w*0.56,0.04,d*0.56),"5e534c")
 	var flames := Node3D.new()
 	flames.position = Vector3(0,height+0.04,0)
 	flames.set_meta("light_fixture",true)
@@ -84,13 +84,17 @@ func _fire_altar(w: float, d: float) -> void:
 		var flame := Node3D.new()
 		flame.position = Vector3(cos(a)*w*0.14,0,sin(a)*d*0.14)
 		flames.add_child(flame)
-		var tall: float = 0.46-(tongue%3)*0.08
-		s.box(flame,Vector3(0,tall/2,0),Vector3(0.14,tall,0.14),String(fire[tongue%2]))
+		var tall := 0.53 + 0.17 * (tongue % 3)
+		s.box(flame,Vector3(0,tall*0.31,0),Vector3(0.217,tall*0.62,0.217),String(fire[0])+":glow")
+		s.box(flame,Vector3(-cos(a)*0.041,tall*0.69,0),Vector3(0.141,tall*0.27,0.141),String(fire[1])+":glow")
+		s.box(flame,Vector3(-cos(a)*0.074,tall*0.91,0),Vector3(0.084,tall*0.21,0.084),String(fire[0])+":glow")
 		if ambience != null:
 			ambience.flame(flame)
-	s.box(flames,Vector3(0,0.14,0),Vector3(w*0.3,0.28,d*0.3),String(fire[0]))
+	for coal: int in 5:
+		var bed := Vector3((coal-2)*w*0.081,0.064,0.042*sin(coal*1.84))
+		s.box(flames,bed,Vector3(w*0.08,0.135,d*(0.37-absf(coal-2)*0.074)),"782617:glow")
 	var light := OmniLight3D.new()
-	light.position = Vector3(0,height+0.9,0)
+	light.position = Vector3(0,height+1.46,0)
 	light.light_color = Color("ff9a4a")
 	light.omni_range = float(data.get("range",9.0))
 	light.set_meta("day_energy",1.4)

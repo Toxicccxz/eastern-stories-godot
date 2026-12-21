@@ -7,6 +7,7 @@ extends Node3D
 ## everyday person (the colours and parts every figure had before the cards).
 
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const TradeSample = preload("res://presentation/voxel/actors/voxel_trade_sample.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
 const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd")
@@ -227,6 +228,7 @@ var drawn: PackedStringArray = []
 var costume: Costume
 var peek: DoorPeek
 var _idle_offset: float = 0.0
+var _sample: TradeSample
 var _towel: Node3D
 var _tea: TeaService
 var _needlework: Needlework
@@ -387,6 +389,8 @@ func _ready() -> void:
 		if look.has("sentry") and not headless and _word("headwear","")=="helmet":
 			_lamellar(plate,_hex("sentry","dcad56"))
 	_prop()
+	if look.get("sample", "") in TradeSample.KINDS and _word("prop","none") == "none" and _tool.is_empty() and stone.is_empty():
+		_sample = TradeSample.new(_s, arms[0], _torso_k, look["sample"])
 	_pose()
 	if look.has("cangue"):
 		_cangue(_hex("cangue", "936038"))
@@ -1123,6 +1127,10 @@ func _process(delta: float) -> void:
 		_incense.visible = at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
 			and staged_amount == 0.0 and pose == "stand" and gesture.is_empty() and showing.is_empty()
 		_kerchief.visible = _incense.visible
+	if _sample != null:
+		_sample.grip.visible = at_ease and not walking and not fighting and stance == 0.0 and flat == 0.0 \
+			and not sitting and _sit == 0.0 and staged_amount == 0.0 and pose in ["stand", "sit_ground"] \
+			and gesture.is_empty() and showing.is_empty()
 	if _cutting != null:
 		if walking:
 			_turn(_cutting, Vector3.ZERO)
@@ -1166,6 +1174,8 @@ func _process(delta: float) -> void:
 		_turn(torso, _stoop() + peek.lean)
 		_turn(arms[0], peek.right)
 		_turn(arms[1], peek.left)
+	elif _sample != null and _sample.grip.visible:
+		_sample.present(torso, arms, delta, clock + _idle_offset, working)
 	elif _tea != null and _tea.bowl.visible:
 		_tea.offer(torso, arms)
 		gesturing = false
