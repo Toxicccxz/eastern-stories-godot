@@ -115,6 +115,17 @@ func _cup(at: Vector3, drink: String) -> void:
 	_round(at+Vector3.UP*0.12, 0.135, 0.011, drink)
 
 
+## One cup filled, the other upside down with an unglazed foot.
+func tea_pair(at: Vector3) -> void:
+	_teapot(at+Vector3(-0.29,0,-0.04))
+	_cup(at+Vector3(0.21,0,0.12), "9e601f:gloss")
+	var other := at+Vector3(0.55,0,-0.08)
+	_round(other, 0.196, 0.021, "39737b")
+	_round(other+Vector3.UP*0.019, 0.185, 0.071, "e4ddbc")
+	_round(other+Vector3.UP*0.083, 0.137, 0.043, "b58463")
+	_round(other+Vector3.UP*0.123, 0.091, 0.006, "7e5946")
+
+
 func _dish(at: Vector3, diameter: float) -> void:
 	_round(at, diameter*0.78, 0.036, "a6b9a1")
 	_round(at+Vector3.UP*0.031, diameter, 0.037, "fff2ca")

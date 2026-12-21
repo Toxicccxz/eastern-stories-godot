@@ -495,12 +495,12 @@ layout_path = "res://data/snow/voxel/school_compound.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-1232, 288)
-metadata/look = {"kind": "weapon_rack", "occludes": true}
+metadata/look = {"kind": "weapon_rack", "open_rack": "drill", "wood": "613b2b", "occludes": true}
 metadata/footprint = Vector2(416, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-1424, -568)
-metadata/look = {"kind": "weapon_rack", "rotation": 90, "occludes": true}
+metadata/look = {"kind": "weapon_rack", "open_rack": "arsenal", "wood": "412f25", "rotation": 90, "occludes": true}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -535,32 +535,32 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(168, -256)
-metadata/look = {"kind": "flower_bed"}
+metadata/look = {"kind": "camellia_bed", "bloom": "peony", "petals": ["d06765", "e9a18b", "bd5856"]}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(760, -256)
-metadata/look = {"kind": "flower_bed"}
+metadata/look = {"kind": "camellia_bed", "bloom": "snowball", "petals": ["d1deeb", "e9d6ef", "f0ece9"]}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(760, 224)
-metadata/look = {"kind": "flower_bed"}
+metadata/look = {"kind": "flower_bed", "flowers": ["ffa825", "fff4d9", "f1c95c"]}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(240, -568)
-metadata/look = {"kind": "bookcase", "rotation": 90, "occludes": true}
+metadata/look = {"kind": "bookcase", "wood": "533327", "rotation": 90, "occludes": true}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(504, -568)
-metadata/look = {"kind": "writing_desk", "cloth": "486981"}
+metadata/look = {"kind": "writing_desk", "wood": "702a27", "cloth": "386891", "vase": "9bb59b", "flowers": ["fad898", "f9ecbf"]}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 680)
-metadata/look = {"kind": "bed", "quilt": "a5786c"}
+metadata/look = {"kind": "bed", "quilt": "a55a59", "drape": "e2b882"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]

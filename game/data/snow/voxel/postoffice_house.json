@@ -1,21 +1,38 @@
 {
+  "note": "postoffice.c: the couriers have mostly taken the other road. Open pigeonholes, two sealed letters and an almanac by the clerk.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "palette": {
-    "wood": ["997c58", "a48660", "ad8d66"]
+  "camera_size": 12.65,
+  "detailed_people": true,
+  "wall_height": 3.96,
+  "palette": {"footing": ["342a28", "4b3e34", "774e38", "675249", "815b43"], "wood": ["8b7856", "978660", "96805c", "a68f66"], "beam": "604432"},
+  "life": {"snow.postoffice": {"hangings": ["straw_cape", "clothes_peg"], "hang": 0.14}},
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["644731", "8b6844", "b88b54"]},
+    "boundary": {"colors": ["4a372e", "493532", "42322f"]}
+  },
+  "light": {
+    "ambient": ["b9cad0", "96a5ce"], "ambient_energy": [0.46, 0.39],
+    "sun": ["ffdf9f", "91b6f4"], "sun_energy": [0.68, 0.27],
+    "window_glow": 1.25, "lamp_glow": 1.21,
+    "carried": {"color": "ffdb97", "range": 4.2, "day": 0.03, "night": 0.54}
+  },
+  "ambience": {
+    "dust": [{"rect": [33, -160, 171, -24], "color": "fff6af", "count": 29, "size": [0.021, 0.035, 0.019], "height": [0.16, 2.8], "beam": true, "soft": true, "beam_from": [118, -168], "wind": [-0.09, 0.065]}]
   },
   "props": [
-    {"kind": "window", "at": [96, -172], "size": [64, 16], "rotation": 0},
-    {"kind": "wall_scroll", "at": [-236, 32], "size": [40, 8], "rotation": 90, "calligraphy": true},
-    {"kind": "hanging_lantern", "at": [-104, 16]},
-    {"kind": "hanging_lantern", "at": [112, 32]},
-    {"kind": "runner", "at": [16, 80], "size": [192, 48]},
-    {"kind": "sign", "at": [16, -172], "size": [80, 16], "text": "驿站", "wall_mounted": true}
+    {"kind": "window", "at": [118, -172], "size": [126, 16], "paper_lattice": true},
+    {"kind": "light_shaft", "at": [118, -168], "size": [103, 96], "height": 2.78, "rotation": -14, "soft": true, "color": "ffe7a7", "light": "ffe5a4", "haze": [0.11, 0.02], "day": 1.69, "night": 0.17, "range": 5.58, "rays": 5, "floor_patch": false},
+    {"kind": "wall_scroll", "at": [-236, 46], "size": [82, 8], "rotation": 90, "birds": true, "bloom": "c25c4a", "bird": "466f78", "wall_mounted": true},
+    {"kind": "new_year_print", "at": [-236, -93], "rotation": 90, "wall_mounted": true},
+    {"kind": "calendar", "at": [-61, -171], "wall_mounted": true},
+    {"kind": "notices", "at": [236, -77], "size": [62, 8], "rotation": -90, "wall_mounted": true},
+    {"kind": "sign", "at": [-18, -171], "size": [78, 16], "height": 3.01, "tall": 0.84, "text": "驿站", "board": "283e4b", "frame": "885833", "letters": "f0d197", "pixel_size": 0.011, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-156, -38], "height": 3.43, "ribbed": 1.17, "paper": "dd6b2f", "glow": "ffac54"},
+    {"kind": "candle_ends", "at": [235, 90], "size": [22, 12], "height": 1.31, "flame": 1.12, "moth": "e0d1a2", "rotation": -90, "wall_mounted": true},
+    {"kind": "glow", "at": [23, -64], "height": 2.19, "color": "ffd295", "day": 0.54, "night": 1.43, "range": 4.36},
+    {"kind": "rug", "at": [73, 26], "size": [174, 76], "medallion": "375672", "cloth": "283f52", "border": "ad8d5c", "motif": "a3aba2"},
+    {"kind": "rope_coil", "at": [-143, 99], "size": [32, 37], "elevation": 0.03}
   ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+  "actors": {"default": {"coat": "887b56"}}
 }

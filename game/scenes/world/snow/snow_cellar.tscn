@@ -129,12 +129,12 @@ layout_path = "res://data/snow/voxel/cellar.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(104, -80)
-metadata/look = {"kind": "bed", "quilt": "867e61"}
+metadata/look = {"kind": "bed", "quilt": "866347", "straw_cot": true}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-136, -104)
-metadata/look = {"kind": "lantern"}
+metadata/look = {"kind": "lantern", "paper": "e69345", "flicker": 0.19}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

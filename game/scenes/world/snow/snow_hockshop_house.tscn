@@ -194,27 +194,27 @@ layout_path = "res://data/snow/voxel/hockshop_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, -88)
-metadata/look = {"kind": "shop_counter", "goods": "silver", "wood": "6b5141"}
+metadata/look = {"kind": "shop_counter", "goods": "silver", "counting": true, "cloth": "79333a", "wood": "5f3d32"}
 metadata/footprint = Vector2(144, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(200, -152)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "723225", "lid": "963e2d", "metal": "482925", "lock": "d9a151:gloss"}}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(328, -152)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "664534", "lid": "9e774e", "metal": "37404b", "lock": "bf9056:gloss"}}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 152)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "rotation": 180, "bindings": {"wood": "334449", "lid": "456469", "metal": "473933", "lock": "bf8d44:gloss"}}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-440, -160)
-metadata/look = {"kind": "shelf", "occludes": true}
+metadata/look = {"kind": "shelf", "wood": "52392c", "curios": true, "occludes": true}
 metadata/footprint = Vector2(80, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]

@@ -4,6 +4,10 @@ extends RefCounted
 ## come from Furnishings; these reusable forms contain no region or gameplay logic.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+const Counting = preload("res://presentation/voxel/props/voxel_counting_desk.gd")
+const Fittings = preload("res://presentation/voxel/props/voxel_craft_fittings.gd")
+const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
+const Magistrate = preload("res://presentation/voxel/props/voxel_magistrate.gd")
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 var irons: Array[HotIron] = []
@@ -24,6 +28,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	var cloth: String = String(data.get("cloth","728478"))
 	match String(data["kind"]):
 		"shop_counter":
+			if data.get("counting",false):
+				Counting.new(s,root).draw(w,d,wood,cloth,String(data.get("goods","coins")))
+				return true
 			s.box(root,Vector3(0,0.57,0),Vector3(w,1.14,d),wood)
 			s.box(root,Vector3(0,1.18,0),Vector3(w+0.06,0.13,d+0.06),"ad875c")
 			for i: int in maxi(1,floori(w/0.8)):
@@ -68,6 +75,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				else:
 					s.box(root,p+Vector3(0,0.04+i*0.025,0),Vector3(0.22,0.08+i*0.05,0.22),"ba9b53" if goods=="coins" else "aea99b")
 		"strongbox":
+			if data.has("bindings"):
+				Counting.new(s,root).strongbox(w,d,data["bindings"])
+				return true
 			s.box(root,Vector3(0,0.47,0),Vector3(w,0.90,d),"625a4b")
 			s.box(root,Vector3(0,0.96,0),Vector3(w+0.03,0.10,d+0.03),"897b5b")
 			for x: float in [-w*0.34,w*0.34]:
@@ -76,6 +86,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,0.66,d/2+0.035),Vector3(0.22,0.28,0.07),"c1a158")
 			s.box(root,Vector3(0,0.64,d/2+0.073),Vector3(0.04,0.09,0.012),"4d4435")
 		"herb_cabinet":
+			if data.get("cedar",false):
+				Fittings.apothecary(s,root,w,d)
+				return true
 			if data.get("jars",false):
 				_jar_rack(w,d)
 				return true
@@ -89,6 +102,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"936a49")
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
+			if kind == "weapon_rack" and data.has("open_rack"):
+				_open_rack(w, d, wood, data["open_rack"] == "drill")
+				return true
 			var height: float = 2.35 if kind=="weapon_rack" else 2.8
 			for x: float in [-w/2+0.07,w/2-0.07]:
 				s.box(root,Vector3(x,height/2,0),Vector3(0.14,height,d),wood)
@@ -115,6 +131,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					if i%3==1:
 						s.box(root,p+Vector3(0.08,2.14,0),Vector3(0.25,0.25,0.07),"899a9b")
 		"forge":
+			if data.get("bellows",false):
+				Fittings.hearth(s,root,ambience,w,d)
+				_lamp(Vector3(0,1.13,d*0.34),"ff6b29",2.45,2.84,8.4)
+				return true
 			s.box(root,Vector3(0,0.28,0),Vector3(w,0.55,d),"555b54")
 			for x: float in [-w*0.38,w*0.38]:
 				s.box(root,Vector3(x,1.0,-d*0.12),Vector3(w*0.24,1.0,d*0.75),"746c5b")
@@ -153,6 +173,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				if i%2==0:
 					s.box(root,p+Vector3(0,0.40,d*0.405),Vector3(0.035,0.58,0.012),"907b54")
 		"millstone":
+			if data.has("milling"):
+				Mill.new().build(s,root,minf(w,d),ambience,data["milling"])
+				return true
 			_disk(Vector3(0,0.22,0),minf(w,d)*0.48,0.44,"827e66")
 			_disk(Vector3(0,0.60,0),minf(w,d)*0.39,0.28,"aaa78a")
 			_disk(Vector3(0,0.83,0),minf(w,d)*0.36,0.17,"b9b599")
@@ -196,6 +219,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for i: int in 8:
 				s.box(root,Vector3(-0.12+(i%2)*0.20,2.75-floori(i/2.0)*0.36,d*0.325),Vector3(0.08,0.17,0.018),"697a73")
 		"altar":
+			if data.get("magistrate",false):
+				Magistrate.draw(s,root,ambience,w,d)
+				_lamp(Vector3(0,2.24,d*0.64),"ffab5c",0.94,1.48,6.3)
+				return true
 			s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"4b372e")
 			s.box(root,Vector3(0,1.23,0),Vector3(w+0.08,0.15,d+0.08),"806344")
 			s.box(root,Vector3(0,1.65,-d*0.13),Vector3(1.25,0.64,0.8),"8f6545")
@@ -272,6 +299,44 @@ func _book_stall(w: float, d: float, data: Dictionary) -> void:
 	s.box(root,Vector3(w/2-0.1,top+0.14,d*0.16),Vector3(0.16,0.22,0.16),"6b4a35")
 	for roll: int in 4:
 		s.tilted_box(root,Vector3(w/2-0.1+(roll%2-0.5)*0.06,top+0.36,d*0.16+(roll/2-0.5)*0.06),Vector3(0.03,0.42,0.03),["d8ccb0","c8b890"][roll%2],Vector3((roll-1.5)*0.05,0,(roll%2-0.5)*0.1))
+
+## Low slotted rails leave the heads clear from either side. A drill rack
+## has empty slots and red tassels, an armoury groups blades by length.
+func _open_rack(w: float, d: float, wood: String, drill: bool) -> void:
+	var bays := maxi(1, roundi(w / 4.4))
+	var span := (w - 0.24) / bays
+	var slots := maxi(1, floori(span / 0.56))
+	s.box(root, Vector3(0, 0.23, 0), Vector3(w, 0.16, d * 0.64), wood)
+	for z: float in [-0.14, 0.14]:
+		s.box(root, Vector3(0, 1.18, z), Vector3(w, 0.17, 0.1), wood)
+		s.box(root, Vector3(0, 1.27, z), Vector3(w, 0.035, 0.106), "9c6038")
+	for i: int in bays + 1:
+		var x := (i - bays * 0.5) * span
+		s.box(root, Vector3(x, 0.08, 0), Vector3(0.24, 0.16, d), "423132")
+		s.box(root, Vector3(x, 0.83, 0), Vector3(0.19, 1.36, 0.42), wood)
+		s.box(root, Vector3(x, 1.48, 0), Vector3(0.23, 0.09, 0.45), "c59750")
+		s.box(root, Vector3(x, 1.18, 0), Vector3(0.1, 0.1, 0.46), "b78a4e")
+	for i: int in bays * slots:
+		var x := (i + 0.5) * span / slots - span * bays * 0.5
+		s.box(root, Vector3(x, 0.31, 0), Vector3(0.19, 0.02, 0.2), "241923")
+		if drill and i % 8 == 4:
+			continue
+		var halberd := i % 5 == 0 if drill else i % slots < slots / 2.0
+		var length := 1.84 + 0.12 * (i % 3) if drill else 2.41 - 0.84 * (i % slots) / slots
+		var neck := Vector3(x, 0.31 + length, 0)
+		var shaft := "a46a39" if drill else "80382a"
+		s.box(root, neck - Vector3.UP * length * 0.5, Vector3(0.094, length, 0.094), shaft)
+		s.box(root, neck - Vector3.UP * 0.08, Vector3(0.129, 0.17, 0.13), "d9ab62")
+		s.box(root, neck + Vector3.UP * 0.17, Vector3(0.166, 0.35, 0.08), "8ca3ae")
+		s.box(root, neck + Vector3.UP * 0.24, Vector3(0.075, 0.46, 0.092), "e3e7da")
+		if halberd:
+			s.box(root, neck + Vector3(0.117, 0.11, 0), Vector3(0.21, 0.27, 0.072), "8ca3ae")
+			s.box(root, neck + Vector3(0.223, 0.11, 0), Vector3(0.064, 0.36, 0.077), "dbe4e4")
+		if drill:
+			s.box(root, neck - Vector3.UP * 0.16, Vector3(0.18, 0.1, 0.18), "cf2924")
+			for sign_z: int in [-1, 1]:
+				s.box(root, neck + Vector3(-0.056, -0.313, sign_z * 0.081), Vector3(0.12, 0.26 + 0.07 * sign_z, 0.064), "b1221f")
+
 
 ## Open ebony racks, several courses of pots in one batch of turned clay.
 ## The two columns of ink read as place and date. The landmark gives the words.
