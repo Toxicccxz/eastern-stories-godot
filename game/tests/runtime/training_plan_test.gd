@@ -247,7 +247,8 @@ func _test_page(tree: SceneTree) -> void:
 	_check(slip.plan_text.text == "基本拳脚 14 → 15 级 · 请教\n柳家拳 12 → 15 级 · 练习，不花潜能" and not slip.watch_button.visible and not slip.swap_button.visible, "a line a skill: %s" % slip.plan_text.text)
 	_check(slip.estimate_text.text.begins_with("大约花 ") and slip.budget_text.text == "最多花 300 点潜能，至少留 0 点", "what it comes to: %s" % slip.estimate_text.text)
 	slip.budget.value = 3
-	_check(slip.plan_text.text.begins_with("基本拳脚 14 → 14 级 · 请教\n柳家拳 12 → 14 级") and slip.estimate_text.text.contains("潜能多半不够：基本拳脚到不了 15 级（先补等级最低的）。"), "three points: told what falls short: %s" % slip.estimate_text.text)
+	_check(slip.estimate_text.text == "约花 3 点潜能，可能达不到目标。" and slip.estimate_details.visible, "the cost stays separate from a long warning")
+	_check(slip.plan_text.text.begins_with("基本拳脚 14 → 14 级 · 请教\n柳家拳 12 → 14 级") and slip.estimate_details.text.begins_with("潜能多半不够：基本拳脚到不了 15 级（先补等级最低的）。"), "three points: told what falls short: %s" % slip.estimate_details.text)
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and panel.paths_box.is_visible_in_tree() and panel.path_rows[1].has_focus() and _state.progression.potential_spent == 0, "算了: back on the road, nothing spent")
@@ -305,6 +306,9 @@ func _test_paper_by_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_A)
 	var slip: TrainingSlip = panel.slip
 	_check(slip.is_visible_in_tree() and slip.go_button.has_focus() and slip.heading.text.begins_with("「柳家拳再进一层」"), "A: its slip, 练 focused: %s" % _focused(tree))
+	await _frames(tree, 30)
+	_check_estimate(_hud.interaction_panel.page_area() as ScrollContainer, slip)
+	_check(slip.estimate_text.get_index() < slip.target_text.get_index() and slip.budget.get_index() < slip.plan_text.get_index(), "the forecast first, the skill breakdown below the controls")
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(slip.budget.has_focus(), "↑ from 练: the potential set aside: %s" % _focused(tree))
 	# What was kept back on this slip last time (200 of 300) is still kept back.
@@ -388,6 +392,7 @@ func _test_pinned_actions(tree: SceneTree, slip: TrainingSlip) -> void:
 	var foot: Control = popup.foot_mount()
 	_check(slip.go_button.has_focus() and foot.is_ancestor_of(slip.actions), "练 focused in the foot")
 	_check(scroll.get_global_rect().encloses(slip.heading.get_global_rect()), "the slip starts at its heading")
+	_check_estimate(scroll, slip)
 	var buttons: Rect2 = slip.actions.get_global_rect()
 	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
 		_check(button.is_visible_in_tree() and foot.get_global_rect().encloses(button.get_global_rect()), "on paper: %s" % button.name)
@@ -397,6 +402,7 @@ func _test_pinned_actions(tree: SceneTree, slip: TrainingSlip) -> void:
 	tree.root.content_scale_factor = 4.0 / 3.0
 	await _frames(tree, 35)
 	_check(slip.go_button.has_focus() and foot.get_global_rect().encloses(slip.actions.get_global_rect()), "buttons still in the foot after resizing")
+	_check_estimate(scroll, slip)
 	buttons = slip.actions.get_global_rect()
 	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 	await _frames(tree, 5)
@@ -409,6 +415,7 @@ func _test_pinned_actions(tree: SceneTree, slip: TrainingSlip) -> void:
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 15)
 	_check(not slip.budget.visible and slip.go_button.has_focus() and slip.cancel_button.is_visible_in_tree(), "switched to practice, decisions still available")
+	_check(not slip.estimate_details.visible, "practice does not keep the lesson's rest time")
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(slip.target.has_focus(), "practice goes straight to the target")
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
@@ -416,6 +423,11 @@ func _test_pinned_actions(tree: SceneTree, slip: TrainingSlip) -> void:
 	_check(slip.cancel_button.has_focus(), "→ to 算了: %s" % _focused(tree))
 	await _press(tree, JOY_BUTTON_A)
 	_check(not slip.actions.is_visible_in_tree() and _state.progression.potential_spent == 0, "the decisions leave with the slip, nothing spent")
+
+
+func _check_estimate(scroll: ScrollContainer, slip: TrainingSlip) -> void:
+	for part: Control in [slip.estimate_text, slip.target_text, slip.target, slip.budget_text, slip.budget]:
+		_check(part.is_visible_in_tree() and scroll.get_global_rect().encloses(part.get_global_rect()), "no scrolling for %s: %s in %s" % [part.name, part.get_global_rect(), scroll.get_global_rect()])
 
 
 func _frames(tree: SceneTree, count: int) -> void:
