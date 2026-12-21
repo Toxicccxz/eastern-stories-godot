@@ -332,7 +332,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,tip,Vector3(0.38,0.32,0.36),rim)
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
-		_ridge_vent(seat-0.17,span.x*0.57)
+		_ridge_vent(seat-0.17,span.x*0.57,air)
 	if data.get("roof_stock","") == "carving" and ridge_length > 2.4:
 		_pierced_stone()
 	if data.has("ridge_emblem") and ridge_length >= 2.9:
@@ -1052,7 +1052,7 @@ func _fire_gable(at: Vector3, deep: float, plaster: String) -> void:
 
 ## A short, raised smoke hood over the ridge, with soot behind the louvres
 ## and a broad drip edge on either side.
-func _ridge_vent(h: float, span: float) -> void:
+func _ridge_vent(h: float, span: float, air: VoxelAmbience) -> void:
 	var bays := maxi(2,roundi(span/0.88))
 	var seat := Vector3.UP*h
 	shapes.box(root,seat+Vector3.UP*0.42,Vector3(span,1.0,0.94),"251f1b")
@@ -1084,3 +1084,67 @@ func _ridge_vent(h: float, span: float) -> void:
 							shapes.box(root,seat+Vector3(at.x,1.45,0),Vector3(0.17,0.234,0.31),steel)
 				shapes.box(root,at,Vector3(pitch*0.90,0.08,0.32),tone)
 	shapes.box(root,seat+Vector3.UP*1.44,Vector3(span+0.68,0.18,0.25),rim)
+	if data.get("roof_stock","") == "roost":
+		# Two birds share the hood. The third settles lower on the exposed ridge.
+		var rail := seat+Vector3.UP*1.53
+		_pigeon(air,rail+Vector3.LEFT*span*0.19,1.18,"bec1ba",0)
+		if span>2.65:
+			_pigeon(air,rail+Vector3.RIGHT*span*0.07,-1.91,"808c9e",1)
+		var end := (span+0.68)*0.5
+		if ridge_length*0.5-end>0.88:
+			_pigeon(air,Vector3(-end-0.39,ridge_top,ridge_z),0.52,"aab3bc",2)
+
+
+## Folded wings and feet stay in the roof batch. Only the heads move.
+func _pigeon(air: VoxelAmbience, foot: Vector3, yaw: float, plumage: String, index: int) -> void:
+	var saved := shapes.frame
+	shapes.frame = saved*Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*1.12),foot)
+	shapes.box(root,Vector3(0,0.147,0),Vector3(0.182,0.168,0.279),plumage)
+	shapes.box(root,Vector3(0,0.167,-0.198),Vector3(0.145,0.043,0.167),"41495f")
+	for side: float in [-1.0,1.0]:
+		shapes.box(root,Vector3(side*0.049,0.044,0),Vector3(0.022,0.088,0.033),"bf6946")
+		shapes.box(root,Vector3(side*0.049,0.012,0.028),Vector3(0.047,0.023,0.082),"ce8350")
+		shapes.box(root,Vector3(side*0.108,0.161,-0.052),Vector3(0.057,0.115,0.24),plumage)
+		for stripe: int in 2:
+			shapes.box(root,Vector3(side*0.112,0.166,-0.123+stripe*0.056),Vector3(0.061,0.117,0.026),"475365")
+	var head := PigeonHead.new()
+	head.name = "RidgePigeon%d" % index
+	head.air = air
+	head.index = index
+	head.transform = shapes.frame.translated_local(Vector3(0,0.2,0.047))
+	head.rest = head.basis
+	root.add_child(head)
+	shapes.frame = Transform3D.IDENTITY
+	shapes.box(head,Vector3(0,0.027,0.04),Vector3(0.132,0.134,0.122),"366360")
+	shapes.box(head,Vector3(0,0.104,0.071),Vector3(0.142,0.121,0.133),"536076")
+	shapes.box(head,Vector3(0,0.086,0.162),Vector3(0.052,0.041,0.078),"e3aa69")
+	shapes.box(head,Vector3(0,0.121,0.098),Vector3(0.154,0.028,0.024),"271d1a")
+	shapes.frame = saved
+
+
+class PigeonHead extends Node3D:
+	var air: VoxelAmbience
+	var rest: Basis
+	var index: int
+	var centre: Vector3
+	var last := -1.0
+
+	func _ready() -> void:
+		if is_instance_valid(air) and air.is_inside_tree():
+			centre = air.to_local(global_position)
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(air) or air.clock == last or not is_visible_in_tree():
+			return
+		last = air.clock
+		if air._watching and not air._seen(centre,0.6):
+			return
+		# Glance about, turn back to preen one wing, then tuck in at dusk.
+		var t := last*(0.89+index*0.077)+index*3.13
+		var phase := fposmod(t,8.6)
+		var turn := smoothstep(4.6,5.2,phase)*(1.0-smoothstep(6.8,7.23,phase))
+		var sleep := smoothstep(0.58,0.98,air.night)
+		var side := -1.0 if index==1 else 1.0
+		var yaw := lerpf(0.44*sin(t*1.86),side*2.14,maxf(turn,sleep))
+		var nod := lerpf(turn*(0.53+0.34*sin(t*11.4)),0.69,sleep)
+		basis = rest*Basis.from_euler(Vector3(nod,yaw,0))

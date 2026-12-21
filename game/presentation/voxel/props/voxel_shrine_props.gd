@@ -726,6 +726,32 @@ func _scant_offerings(w: float, d: float) -> void:
 	_candles(rim+Vector3(w*0.403,0,-0.07),1)
 	_candles(rim+Vector3(-w*0.404,0,-0.1),2)
 
+## A bamboo lot on the desk matches the red-tipped sticks in the lacquer pot.
+static func divination(shapes: Shapes, parent: Node3D, w: float, d: float) -> void:
+	var at := Vector3(-w*0.24,1.24,-d*0.08)
+	for strip: int in 4:
+		var angle: float = PI*strip/4
+		for band: Array in [[0.21,0.42,0.401,"873625"],[0.055,0.05,0.424,"bc8947"],[0.39,0.044,0.434,"d2ab5c"]]:
+			shapes.tilted_box(parent,at+Vector3.UP*float(band[0]),Vector3(0.167,float(band[1]),float(band[2])),String(band[3]),Vector3(0,angle,0))
+	shapes.box(parent,at+Vector3.UP*0.422,Vector3(0.29,0.01,0.29),"47251c")
+	for i: int in 11:
+		var a: float = i*TAU/11
+		var lean := Vector3(sin(a)*0.19,0,-cos(a)*0.19)
+		var h: float = 0.28+0.037*(i*7%5)
+		var base := at+Vector3(cos(a)*0.13,0.402,sin(a)*0.13)
+		var up: Vector3 = Basis.from_euler(lean).y
+		shapes.tilted_box(parent,base+up*h*0.5,Vector3(0.055,h,0.041),"e1bc79" if i%2 else "ca934d",lean)
+		shapes.tilted_box(parent,base+up*h,Vector3(0.06,0.068,0.045),"be4325",lean)
+	var slips := Vector3(w*0.2,1.24,-d*0.12)
+	for i: int in 4:
+		shapes.tilted_box(parent,slips+Vector3.UP*(0.026+i*0.057),Vector3(0.51,0.056,0.68),"c5a875" if i%2 else "e1c999",Vector3(0,0.055*i,0))
+	for line: int in 3:
+		shapes.box(parent,slips+Vector3(0.086-line*0.078,0.231,-0.044),Vector3(0.03,0.009,0.375-0.064*line),"644935")
+	shapes.box(parent,slips+Vector3(-0.129,0.231,0.188),Vector3(0.107,0.009,0.107),"ae412a")
+	var drawn := Vector3(-w*0.047,1.265,d*0.065)
+	shapes.tilted_box(parent,drawn,Vector3(0.86,0.04,0.069),"e6c580",Vector3(0,0.21,0))
+	shapes.box(parent,drawn+Vector3(0.398,0.003,-0.084),Vector3(0.069,0.047,0.081),"ae412a")
+
 ## 供桌: the offering table, an incense burner, offerings and candle stubs on it.
 func _altar_table(w: float, d: float) -> void:
 	var wood: String = String(data.get("wood","5a3a28"))
@@ -1003,6 +1029,11 @@ func _gilt_buddha(w: float, d: float) -> void:
 	# Crossed legs, the robe over them, the body, one shoulder bare.
 	s.box(root,Vector3(0,seat+0.22*k,0.05*k),Vector3(1.9*k,0.44*k,1.1*k),String(gold[1]))
 	s.box(root,Vector3(0,seat+0.3*k,0.48*k),Vector3(1.7*k,0.3*k,0.18*k),robe)
+	if data.has("knee_chip"):
+		var wear: String = String(data["knee_chip"])
+		s.box(root,Vector3(-0.794*k,seat+0.38*k,0.602*k),Vector3(0.19*k,0.114*k,0.016*k),wear)
+		s.box(root,Vector3(-0.861*k,seat+0.297*k,0.602*k),Vector3(0.079*k,0.052*k,0.016*k),wear)
+		s.box(root,Vector3(-0.778*k,seat+0.444*k,0.54*k),Vector3(0.104*k,0.016*k,0.12*k),wear)
 	s.box(root,Vector3(0,seat+1.05*k,-0.05*k),Vector3(1.1*k,1.25*k,0.72*k),String(gold[0]))
 	s.tilted_box(root,Vector3(-0.18*k,seat+1.1*k,0.08*k),Vector3(0.4*k,1.28*k,0.62*k),robe,Vector3(0,0,0.3))
 	for side: float in [-1.0,1.0]:
@@ -1221,6 +1252,35 @@ func _reliquary_eave(y: float, width: float, clay: Color, gilt: String, variant:
 			s.box(root,edge-ray*0.05-Vector3.UP*0.18,Vector3(0.126,0.12,0.126),gilt)
 			s.box(root,edge-ray*0.05-Vector3.UP*0.26,Vector3(0.042,0.06,0.042),"ca7428")
 
+## Three courses of old green tile on the bell's beam, a pull-rope tied off
+## on the right. The free tail of the rope can move without moving the bell.
+func _bell_canopy(w: float, d: float, frame: String) -> void:
+	var step: float = minf(d*0.16,0.263)
+	s.box(root,Vector3(0,2.912,0),Vector3(w+0.19,0.092,step*5.65),frame)
+	for side: int in [-1,1]:
+		for row: int in 3:
+			var at := Vector3(0,3.225-row*0.108,side*step*(row+0.5))
+			var length: float = w+0.036+row*0.132
+			s.box(root,at,Vector3(length,0.115,step*1.09),String(["33473f","3b564b","496555"][row]))
+			var count: int = maxi(5,roundi(length/0.239))
+			for i: int in count:
+				var x: float = length*((i+0.5)/count-0.5)
+				s.box(root,at+Vector3(x,0.069,0),Vector3(0.059,0.044,step*1.03),"66806b" if i%3==0 else "536e5f")
+		s.box(root,Vector3(side*w*0.5,3.388,0),Vector3(0.159,0.149,0.156),"738067")
+	s.box(root,Vector3(0,3.313,0),Vector3(w+0.16,0.105,0.177),"5c7562")
+	var knot := Vector3(w*0.372,2.772,0.147)
+	s.box(root,knot,Vector3(0.123,0.208,0.375),"947043")
+	var rope := Node3D.new()
+	rope.position = knot+Vector3(0,0,0.145)
+	root.add_child(rope)
+	s.box(rope,Vector3(0,-0.827,0),Vector3(0.056,1.656,0.056),"c49c63")
+	for tie: int in 4:
+		s.box(rope,Vector3(0,-1.427-tie*0.059,0),Vector3(0.116,0.055,0.109),"823328" if tie%2 else "b44827")
+	for end: int in 3:
+		s.tilted_box(rope,Vector3((end-1)*0.042,-1.709,0),Vector3(0.035,0.205+0.031*end,0.042),"d6ae6d",Vector3(0,0,(end-1)*0.213))
+	if ambience != null:
+		ambience.sway(rope,root.position.x,0.026)
+
 ## 铜钟: a great bronze bell hung from a beam on a red frame, the striking log on its ropes.
 func _temple_bell(w: float, d: float) -> void:
 	var frame: String = String(data.get("frame","8a3226"))
@@ -1228,6 +1288,8 @@ func _temple_bell(w: float, d: float) -> void:
 	if data.has("cast"):
 		const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
 		Chimes.foundry(s,root,data,w,d)
+		if data["cast"]=="votive":
+			_bell_canopy(w,d,frame)
 		return
 	var bell: float = minf(w,1.4)
 	for x: float in [-w/2+0.12,w/2-0.12]:

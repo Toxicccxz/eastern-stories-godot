@@ -1,20 +1,50 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
-  "note": "监狱前厅 · 旧铁栅与犯由簿",
-  "palette": {"wood": ["754532", "774330", "6c3929", "814931"], "wall": "5e6059"},
-  "light": {"carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}},
-  "props": [
-    {"kind": "window", "at": [-162, -224], "size": [64, 16]},
-    {"kind": "window", "at": [145, -224], "size": [64, 16]},
-    {"kind": "hanging_lantern", "at": [-196, -110], "elevation": -0.4, "paper": "d89045:glow"},
-    {"kind": "hanging_lantern", "at": [-196, 100], "elevation": -0.4, "paper": "d89045:glow"},
-    {"kind": "hanging_lantern", "at": [168, -110], "elevation": -0.4, "paper": "d89045:glow"},
-    {"kind": "hanging_lantern", "at": [168, 100], "elevation": -0.4, "paper": "d89045:glow"},
-    {"kind": "straw_patch", "at": [239, 148], "size": [144, 72]},
-    {"kind": "window", "at": [-368, -8], "size": [64, 16], "rotation": 90}
+  "camera_size": 16.4,
+  "wall_height": 4.38,
+  "detailed_people": true,
+  "note": "监狱前厅 · 高窗下的冷砖，案上一盏油灯照着犯由簿。靠墙张榜，栅后留一铺旧草。",
+  "palette": {
+    "wood": ["4c342b", "54392d", "382824", "493128"], "beam": "282225", "wall": "4e4c48",
+    "footing": ["312a28", "413934", "5d4b3c", "604635"], "floor_wear": {"floor_wood": "8c8476"}
+  },
+  "ground": {
+    "floor_wood": {
+      "style": "slabs", "lengths": [1, 2], "depths": [1, 1], "hewn": true,
+      "stones": ["575861", "676562", "626062", "6a6965", "5f5f62", "616065"],
+      "worn": ["79716a", "807564"], "bed": "363237", "joint": 0.024, "mud": "53463b",
+      "cracks": 0.079, "crack": "403a3b", "broken": 0.042, "sunk": 0.018, "tufts": 0.0
+    },
+    "boundary": {"colors": ["2b2324", "332726", "362d2a"]}
+  },
+  "wall_looks": [
+    {"rect": [-440, -278, 428, 271], "style": "brick", "colors": ["555252", "62584e", "4f4c4b", "5c5854", "4c4b4c"], "mortar": "352f2e", "capstones": ["353033", "322929", "403a37"]}
   ],
-  "wall_looks": [{"rect": [-440, -278, 428, 271], "style": "plaster", "wall": "5e6059"}],
-  "life": {"city.jail": {"hangings": ["plaques", "banner_cloth"], "ambience": [{"kind": "moths"}]}}
+  "light": {
+    "sun_angle": {"dawn": [-29, -46], "day": [-43, -35], "dusk": [-23, 61], "night": [-42, 55]},
+    "sun": ["dee7f6", "a4bded"], "sun_energy": [0.69, 0.33],
+    "ambient": ["bfc6d9", "889bbf"], "ambient_energy": [0.61, 0.5],
+    "lamp_glow": 1.17, "window_glow": 1.12,
+    "carried": {"color": "ffddb0", "range": 4.8, "attenuation": 1.28, "day": 0.03, "night": 0.63}
+  },
+  "props": [
+    {"kind": "window", "at": [-156, -224], "size": [62, 16], "iron_grille": true},
+    {"kind": "window", "at": [26, -224], "size": [53, 16], "iron_grille": true},
+    {"kind": "window", "at": [-368, -8], "size": [57, 16], "rotation": 90, "iron_grille": true},
+    {"kind": "light_shaft", "at": [-140, -178], "size": [65, 128], "rotation": 12, "height": 3.36, "rays": 4, "soft": true, "floor_patch": false, "color": "bfddff", "light": "bddcff", "range": 6.2, "day": 1.63, "night": 0.38, "haze": [0.056, 0.019]},
+    {"kind": "light_shaft", "at": [34, -181], "size": [53, 102], "rotation": 12, "height": 3.36, "rays": 3, "soft": true, "floor_patch": false, "color": "d3eaff", "light": "c9ddff", "range": 5.7, "day": 1.28, "night": 0.28, "haze": [0.032, 0.014]},
+    {"kind": "wall_lamp", "at": [112, -223], "size": [16, 12], "wall_mounted": true},
+    {"kind": "straw_patch", "at": [235, 146], "size": [142, 72]},
+    {"kind": "rope_coil", "at": [144, 174], "size": [27, 22], "colors": ["99754c", "64452f"]},
+    {"kind": "cobweb", "at": [238, -215], "size": [44, 23], "height": 3.73, "color": "867e71"},
+    {"kind": "stains", "at": [190, 74], "size": [98, 30], "count": 14, "colors": ["4d4744", "48413c", "584b41"]},
+    {"kind": "stains", "at": [-215, -35], "size": [98, 33], "count": 11, "colors": ["574d45", "594d43", "4b4541"]}
+  ],
+  "life": {
+    "city.jail": {"hangings": ["weapon_pegs", "plaques"], "hang": 0.15, "grime": 0.41, "spread": 0.02, "scatter": ["dust", "stone_chips"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [-187, -191, -89, -77], "count": 17, "height": [0.58, 3.15], "size": [0.027, 0.024, 0.02], "color": "d4efff", "wind": [0.09, 0.035], "day": true, "alpha": 0.67}]
+  }
 }

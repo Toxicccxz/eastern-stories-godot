@@ -2,160 +2,87 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 20,
-  "note": "相国府 (native:city/xiangguo_yard, hall, study; 第九章 A; xiangguo/gate.c: 寒酸得多): a small swept yard with cabbages, a bean trellis and a hen; the old hall with its few chairs, the square table and a chipped teapot, a yellowed scroll (先天下之忧而忧); the study buried in books, an oil lamp with a short wick, a couch with an old quilt by the window. Poor and plain, used every day.",
-  "palette": {
-    "wood": [
-      "5a4634",
-      "6a5240",
-      "4a3a2c"
-    ],
-    "wall": "c0baae"
-  },
-  "wall_height": 3.0,
+  "camera_size": 14.55,
+  "detailed_people": true,
+  "player_reveal": 2.06,
+  "note": "相国府（native:city/xiangguo_yard、hall、study，xiangguo/gate.c）。前院墙皮剥落，扫净的土地上只留两垄菜和豆架。正厅旧纸题字，西窗一盏短芯油灯。",
+  "palette": {"wood": ["724b33", "764c37", "694430", "815a3c"], "wall": "c9bd9f", "beam": "533b29", "floor_wear": {"floor_yard": "9f875d", "floor_wood": "765540", "floor_shop": "67493a"}},
+  "wall_height": 3.53,
   "wall_looks": [
-    {
-      "rect": [
-        -1000,
-        -1000,
-        1000,
-        1000
-      ],
-      "style": "plaster",
-      "wall": "c0baae",
-      "colors": [
-        "c0baae",
-        "b4aea2",
-        "aca69a",
-        "c8c2b6"
-      ],
-      "note": "whitewash flaking to the brick"
-    }
+    {"rect": [-496, -384, -48, -48], "style": "boards", "colors": ["594331", "5d4534", "70503a", "694734"], "tile_roof": "shed", "tiles": ["473b31", "514437", "564936", "443932"]},
+    {"rect": [-48, -416, 496, 0], "style": "plaster", "wall": "c8b994", "tile_roof": "gable", "tiles": ["36414b", "404d54", "475456", "5d625c"]},
+    {"rect": [-48, 0, 496, 416], "style": "palace", "colors": ["d7d1b4", "d0caa7", "cdc9af", "dacfb3"], "foot": "626560", "alkali": "afa68d", "brick": "728182", "coping": "4b5656", "eave": "463e35"}
   ],
-  "door_looks": {},
   "ground": {
-    "floor_yard": {
-      "style": "scree",
-      "colors": [
-        "8a8070",
-        "948a78",
-        "7e7466"
-      ],
-      "gravel": 0.2,
-      "stones": 0.02,
-      "pebbles": [
-        "a49a88",
-        "968c7a"
-      ],
-      "note": "the yard swept to the earth"
-    },
-    "floor_wood": {
-      "style": "boards",
-      "colors": [
-        "6a5240",
-        "7a6048",
-        "5a4634"
-      ],
-      "note": "old boards, worn grey by the door"
-    },
-    "boundary": {
-      "style": "scree",
-      "colors": [
-        "8a8478",
-        "948e82",
-        "807a6e"
-      ],
-      "gravel": 0.3,
-      "stones": 0.02,
-      "pebbles": [
-        "a8a294",
-        "9a9486"
-      ]
-    }
+    "floor_yard": {"style": "scree", "packed": true, "colors": ["775638", "8d6845", "a17b53", "aa895c", "b59566"], "gravel": 0.08, "stones": 0.012, "pebbles": ["b09973", "a98762", "b8a480"]},
+    "floor_wood": {"style": "planks", "colors": ["74523d", "886140", "78553f", "906846", "805c3f"]},
+    "floor_shop": {"style": "planks", "colors": ["644837", "604531", "715239", "6b4f39", "795738"]},
+    "boundary": {"style": "scree", "colors": ["8a8478", "948e82", "807a6e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["a8a294", "9a9486"]}
   },
+  "surfaces": {"city.xiangguo_yard": "floor_yard", "city.xiangguo_hall": "floor_wood", "city.xiangguo_study": "floor_shop"},
   "flora": {
     "grass_density": 0.04,
-    "density": {
-      "floor_yard": 0.03,
-      "floor_wood": 0.0,
-      "boundary": 0.3
-    },
-    "grass_colors": [
-      "7a8a4a",
-      "8a9a54",
-      "6e7e42",
-      "96a25c"
-    ],
-    "flower_threshold": 1.0,
+    "density": {"floor_yard": 0.019, "floor_wood": 0, "floor_shop": 0, "boundary": 0.3},
+    "grass_colors": ["55733e", "819048", "697e39", "9a9d4d"],
     "tree_kinds": [],
-    "wind": 0.3,
-    "butterflies": 0
+    "wind": 0.42,
+    "butterflies": 0,
+    "flower_threshold": 1
+  },
+  "light": {
+    "ambient": ["abbabe", "8d89b0"],
+    "ambient_energy": [0.52, 0.49],
+    "sun": ["ffe0b3", "a1b7ed"],
+    "sun_energy": [0.59, 0.28],
+    "sun_angle": {"dawn": [-26, -41], "day": [-47, -54], "dusk": [-20, 63], "night": [-48, -48], "midnight": [-47, -53]},
+    "window_glow": 0.72,
+    "lamp_glow": 1.09,
+    "areas": [
+      {"rect": [-48, 0, 496, 416], "ambient": ["a7bfc8", "778cb0"], "ambient_energy": [0.67, 0.58], "sun": ["ffebc1", "9fc5f3"], "sun_energy": [1.36, 0.51]},
+      {"rect": [-496, -384, -48, -48], "ambient": ["bd9e85", "a0888e"], "ambient_energy": [0.52, 0.44], "sun": ["ffd08d", "abc8f3"], "sun_energy": [0.41, 0.19]}
+    ],
+    "carried": {"color": "ffe2ac", "range": 4.3, "attenuation": 1.25, "day": 0.05, "night": 0.52}
+  },
+  "sunbreaks": {"rect": [-8, 44, 439, 372], "axis": [-0.78, 0.68], "shade": "3c4a62", "amount": 0.38, "flecks": 0.35, "stone_wear": 0.18},
+  "ambience": {
+    "dust": [
+      {"rect": [261, -348, 366, -193], "count": 9, "height": [0.56, 2.75], "size": [0.026, 0.028, 0.024], "color": "ffe6ac", "wind": [-0.11, 0.065], "day": true},
+      {"rect": [-316, -317, -210, -174], "count": 8, "height": [0.86, 2.61], "size": [0.023, 0.029, 0.023], "color": "f0d399", "wind": [0.047, 0.08], "day": true}
+    ],
+    "fireflies": [
+      {"rect": [54, 90, 146, 306], "count": 4, "height": 0.81, "color": "c3db71"}
+    ]
   },
   "life": {
-    "city.xiangguo_hall": {
-      "walls": "plaster"
-    },
-    "city.xiangguo_study": {
-      "walls": "plaster"
-    }
+    "city.xiangguo_yard": {"tidy": true, "ambience": [], "hangings": [], "spread": 0.016},
+    "city.xiangguo_hall": {"walls": "plaster", "hangings": ["calendar", "wall_lamp"], "hang": 0.054, "ambience": []},
+    "city.xiangguo_study": {"walls": "boards", "hangings": ["wall_scroll:calligraphy", "wall_lamp"], "hang": 0.085, "ambience": [{"kind": "moths"}]}
   },
   "props": [
-    {
-      "kind": "wall_scroll",
-      "at": [
-        224,
-        -360
-      ],
-      "size": [
-        56,
-        14
-      ],
-      "wall_mounted": true,
-      "note": "先天下之忧而忧, yellowed"
-    },
-    {
-      "kind": "candlestick",
-      "at": [-256, -288],
-      "size": [
-        12,
-        12
-      ], "elevation": 1.25, "height": 0.4,
-      "note": "the oil lamp in the study"
-    },
-    {
-      "kind": "glow",
-      "at": [
-        -200,
-        -260
-      ],
-      "color": "ffc078",
-      "day": 0.1,
-      "night": 0.7,
-      "range": 5.0,
-      "height": 1.0
-    }
+    {"kind": "window", "at": [106, 33], "size": [87, 15], "shut": true, "wall_mounted": true},
+    {"kind": "window", "at": [350, 33], "size": [83, 15], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [278, 38], "height": 3.21, "ribbed": 0.88, "paper": "dfad6e", "glow": "ffd499", "flicker": 0.048, "occludes": true},
+    {"kind": "vines", "at": [-13, 84], "size": [92, 9], "rotation": 90, "height": 3.53, "count": 6, "length": [0.5, 1.76], "runner": 0.072, "wall_mounted": true, "colors": ["3d5c33", "597431", "758b3f", "97a943"]},
+    {"kind": "vines", "at": [-13, 324], "size": [65, 9], "rotation": 90, "height": 3.51, "count": 4, "length": [0.36, 1.3], "runner": 0.065, "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [-13, 192], "rotation": 90, "wall_mounted": true, "size": [52, 9], "tools": "sickles"},
+    {"kind": "ferns", "at": [-3, 136], "size": [16, 78], "count": 5, "scale": 0.85, "fern": ["465c36", "69803f", "839947"]},
+    {"kind": "ferns", "at": [88, 358], "size": [45, 18], "count": 3, "scale": 0.88},
+    {"kind": "ferns", "at": [438, 287], "size": [36, 14], "count": 3, "scale": 0.72},
+    {"kind": "ferns", "at": [372, 51], "size": [28, 18], "count": 2, "scale": 0.79},
+    {"kind": "wall_scroll", "at": [224, -381], "size": [56, 14], "wall_mounted": true, "ink": "3c392a", "calligraphy": true, "note": "先天下之忧而忧"},
+    {"kind": "window", "at": [335, -381], "size": [83, 15], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [326, -329], "size": [68, 86], "height": 3.17, "rotation": 27, "soft": true, "rays": 4, "floor_patch": false, "light": "ffebcd", "color": "ffdaa5", "range": 6.65, "day": 1.12, "night": 0.16, "haze": [0.042, 0.007]},
+    {"kind": "glow", "at": [-44, -212], "color": "ffbf76", "day": 0.095, "night": 0.66, "height": 1.42, "range": 4.8, "flicker": 0.03},
+    {"kind": "window", "at": [-276, -348], "size": [92, 15], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [-159, -84], "size": [65, 15], "rotation": 180, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "clutter", "at": [-353, -281], "size": [34, 16], "items": ["books", "books"], "rotation": -7},
+    {"kind": "clutter", "at": [-387, -197], "size": [19, 16], "items": ["books"], "rotation": 9},
+    {"kind": "clutter", "at": [-390, -158], "size": [23, 17], "items": ["books", "books"], "rotation": -11},
+    {"kind": "clutter", "at": [-214, -116], "size": [16, 16], "items": ["books"], "rotation": -16},
+    {"kind": "slippers", "at": [-178, -177], "size": [15, 16], "cloth": "3f4d4d", "rotation": -14}
   ],
   "critters": [
-    {
-      "kind": "chicken",
-      "rect": [
-        80,
-        120,
-        360,
-        320
-      ],
-      "count": 1,
-      "colors": [
-        "e8dcc8",
-        "c8b89a",
-        "c83a2a"
-      ],
-      "note": "the 相国's one hen in the cabbages"
-    }
+    {"kind": "chicken", "rect": [64, 180, 181, 239], "count": 1, "speed": 0.73, "scale": 1.18, "colors": ["f4e4c2", "ac7140", "c83926"]}
   ],
-  "actors": {
-    "default": {
-      "coat": "6a5a48"
-    }
-  }
+  "actors": {"default": {"coat": "6a5a48"}}
 }

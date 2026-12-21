@@ -202,12 +202,12 @@ layout_path = "res://data/city/voxel/xiangguo.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(128, 136)
-metadata/look = {"kind": "herb_bed"}
+metadata/look = {"kind": "herb_bed", "herb": "cabbage", "earth": "694030", "leaves": ["375e32", "558838", "82ad4e", "aec960", "d6df91"]}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 288)
-metadata/look = {"kind": "fence"}
+metadata/look = {"kind": "fence", "style": "beans", "height": 1.64}
 metadata/footprint = Vector2(80, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -227,17 +227,17 @@ metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-280, -280)
-metadata/look = {"kind": "writing_desk", "wood": "5a4634"}
+metadata/look = {"kind": "writing_desk", "copying": true, "lamp": true, "wood": "5a4634"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-416, -176)
-metadata/look = {"kind": "shelf", "rotation": 90}
+metadata/look = {"kind": "bookcase", "volumes": true, "rotation": 90}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, -144)
-metadata/look = {"kind": "bedding", "cloth": "6a6458"}
+metadata/look = {"kind": "bedding", "couch": true, "cloth": "69715a"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

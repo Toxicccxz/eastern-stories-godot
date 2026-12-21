@@ -871,12 +871,14 @@ func _tea_shelf(w: float, d: float, data: Dictionary) -> void:
 		s.box(root,Vector3(x,height/2,0),Vector3(0.1,height,d),wood)
 	s.box(root,Vector3(0,height/2,-d/2+0.03),Vector3(w,height,0.06),wood)
 	var jars: Array = data.get("colors",["5d7f78","8b5440","3f5a52","b08a5e","6b5a3e"])
+	# Keep the labels at the front lip, clear of the shelf above in the high view.
+	var front := maxf(0.0,d*0.5-0.17) if data.get("front",false) else 0.0
 	for row: int in 4:
 		var y: float = 0.1+row*(height-0.2)/4.0
 		s.box(root,Vector3(0,y,0),Vector3(w,0.06,d),wood)
 		var count: int = maxi(2,floori(w/0.3))
 		for i: int in count:
-			var at := Vector3(-w/2+0.2+i*(w-0.4)/maxf(1,count-1),y+0.03,0)
+			var at := Vector3(-w/2+0.2+i*(w-0.4)/maxf(1,count-1),y+0.03,front)
 			if (i+row)%3==2:
 				s.box(root,at+Vector3(0,0.08,0),Vector3(0.24,0.16,0.18),"d8ccaa")
 				s.box(root,at+Vector3(0,0.08,0.092),Vector3(0.08,0.1,0.01),"b8412f")

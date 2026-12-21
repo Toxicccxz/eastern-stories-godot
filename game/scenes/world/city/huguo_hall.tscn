@@ -244,17 +244,17 @@ layout_path = "res://data/city/voxel/huguo_hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, 200)
-metadata/look = {"kind": "incense_burner", "lit": true, "tall": true}
+metadata/look = {"kind": "censer", "occludes": true, "open_bowl": true, "colors": ["455d4d", "a6783e", "38372e"], "base": "796f5a", "smoke": "d4c7ac"}
 metadata/footprint = Vector2(96, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 128)
-metadata/look = {"kind": "temple_bell"}
+metadata/look = {"kind": "temple_bell", "occludes": true, "cast": "votive", "frame": "77352a", "colors": ["687257", "48695a", "4b5147"]}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, 136)
-metadata/look = {"kind": "great_tree"}
+metadata/look = {"kind": "great_tree", "occludes": true, "cones": false, "fallen": ["91a549", "a9b960", "e7cf83"], "species": "locust", "height": 5.9, "canopy": 4.2, "trunk": 0.62, "roots": 0.48, "moss": "718a4d", "blossoms": "fff0bb", "needles": ["1d4732", "367246", "5d9447", "8eaf4f", "b4c865"]}
 metadata/footprint = Vector2(112, 112)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -264,27 +264,27 @@ metadata/footprint = Vector2(144, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(256, 448)
-metadata/look = {"kind": "crocks", "seed": 11}
+metadata/look = {"kind": "bronze_vat", "mirror": true, "stand": "878372"}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -504)
-metadata/look = {"kind": "buddha", "halo": true, "gilt": true}
+metadata/look = {"kind": "buddha", "halo": true, "gilt": true, "robe": "943926", "gold": ["c58e41", "dcb959", "936036"], "base": "70312c", "height": 4.75, "mudra": "earth", "knee_chip": "745033"}
 metadata/footprint = Vector2(144, 80)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -424)
-metadata/look = {"kind": "altar_table", "flowers": ["fff1ca", "efddbb", "eee7e3"], "fruit": ["b44c28", "db8d2d", "f2ca64"]}
+metadata/look = {"kind": "altar_table", "fresh": true, "brocade": "d29945", "flowers": ["fff1ca", "efddbb", "eee7e3"], "fruit": ["b44c28", "db8d2d", "f2ca64"]}
 metadata/footprint = Vector2(176, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-256, -408)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "lots": true, "wood": "743025"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, -504)
-metadata/look = {"kind": "bookcase", "books": 9}
+metadata/look = {"kind": "bookcase", "volumes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
@@ -304,7 +304,7 @@ metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(-328, 448)
-metadata/look = {"kind": "crocks", "seed": 55}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "stand": "757064"}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
@@ -314,7 +314,7 @@ metadata/footprint = Vector2(112, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(280, -504)
-metadata/look = {"kind": "bookcase", "books": 13}
+metadata/look = {"kind": "bookcase", "volumes": true}
 metadata/footprint = Vector2(112, 48)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]

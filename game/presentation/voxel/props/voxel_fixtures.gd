@@ -205,6 +205,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(w/2-0.28,tall*0.5,0.08),Vector3(0.2,0.08,0.05),"4a4642")
 				s.box(root,Vector3(w/2-0.28,tall*0.5-0.14,0.09),Vector3(0.14,0.18,0.07),"3a3634")
 				s.box(root,Vector3(w/2-0.28,tall*0.5-0.04,0.13),Vector3(0.03,0.05,0.01),"9a8a60")
+			if data.get("forged",false):
+				_straps(w,tall,data.get("lock",true))
 		"seal_strip":
 			# 封条 (corridor6.c: 一间上了锁的房间): two paper strips crossed over a shut door, each
 			# with its column of ink and a red seal, yellowed and curling at the ends; a hasp and a
@@ -316,6 +318,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			light.omni_range = 3.5
 			root.add_child(light)
 		"board":
+			if data.get("rewards",false):
+				_reward_board(w)
+				return true
 			if data.get("worn",false):
 				_worn_board(w,d)
 				return true
@@ -334,6 +339,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,0.35+i*0.15,d*0.4-i*d*0.25),Vector3(0.10,0.7+i*0.3,0.10),String(colors[1]))
 				s.tilted_box(root,Vector3(x,0.95,0),Vector3(0.12,0.12,d*1.04),String(colors[2]),Vector3(0.4,0,0))
 		"window":
+			if data.get("iron_grille",false):
+				_grille(w)
+				return true
 			if data.get("paper_lattice",false) and not data.get("shut",false) and not data.has("open_view"):
 				PaperWindow.draw(s,root,ambience,w)
 				_window_light()
@@ -715,6 +723,67 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 
 ## An old notice frame on trestles. The lintel has split along the grain and
 ## someone has bound the loose end back to the post with straw rope.
+func _grille(w: float) -> void:
+	# Recessed ironwork, high enough that the room gets skylight alone.
+	var y := 3.15
+	s.box(root,Vector3(0,y,0.11),Vector3(w,1.14,0.21),"32343a")
+	s.box(root,Vector3(0,y,0.23),Vector3(w-0.21,0.86,0.05),"94bccc")
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(0,y+side*0.51,0.24),Vector3(w+0.22,0.18,0.42),"606064")
+		s.box(root,Vector3(side*(w/2-0.05),y,0.2),Vector3(0.14,0.86,0.27),"4c5058")
+	var n: int = maxi(3,roundi(w/0.28))
+	for i: int in n:
+		var x: float = (float(i+1)/(n+1)-0.5)*(w-0.13)
+		s.box(root,Vector3(x,y,0.3),Vector3(0.073,0.91,0.076),"2f2928")
+		s.box(root,Vector3(x,y-0.32,0.3),Vector3(0.087,0.16,0.09),"674533")
+	s.box(root,Vector3(0,y+0.06,0.34),Vector3(w,0.07,0.044),"44352d")
+
+func _straps(w: float, tall: float, locked: bool) -> void:
+	# Both faces are visible as the player moves alongside a partition.
+	for side: float in [-1.0,1.0]:
+		for end: float in [-1.0,1.0]:
+			var x: float = end*(w/2-0.09)
+			for h: float in [0.1,0.66,0.91]:
+				s.box(root,Vector3(x,tall*h,0.081*side),Vector3(0.21,0.13,0.06),"73412c")
+				s.box(root,Vector3(x,tall*h,0.12*side),Vector3(0.06,0.061,0.03),"bb8953")
+		if not locked:
+			continue
+		var latch := Vector3(w*0.5-0.42,tall*0.51,side*0.105)
+		s.box(root,latch,Vector3(0.72,0.13,0.095),"69503a")
+		for i: int in 2:
+			var at := latch+Vector3(-0.21,-0.06-i*0.18,side*(0.05-i*0.018))
+			for edge: float in [-1.0,1.0]:
+				s.box(root,at+Vector3(edge*0.079,0,0),Vector3(0.04,0.22,0.046),"ac874e")
+				s.box(root,at+Vector3(0,edge*0.11,0),Vector3(0.197,0.038,0.048),"816846")
+		s.box(root,latch+Vector3(-0.21,-0.42,0.028*side),Vector3(0.37,0.23,0.1),"ad7335")
+		s.box(root,latch+Vector3(-0.21,-0.42,0.084*side),Vector3(0.058,0.088,0.021),"342829")
+
+func _reward_board(w: float) -> void:
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*w*0.43,1.26,0),Vector3(0.2,2.52,0.23),"432b20")
+	for row: int in 6:
+		s.box(root,Vector3(0,0.9+0.27*row,0),Vector3(w-0.14,0.255,0.19),"69412c" if row%2 else "573426")
+	s.box(root,Vector3(0,2.42,0),Vector3(w,0.11,0.5),"342323")
+	for i: int in 3:
+		var page := Node3D.new()
+		root.add_child(page)
+		page.position = Vector3((i-1)*w*0.28,2.27-0.07*(i%2),0.145)
+		page.rotation.z = [0.052,-0.03,-0.089][i]
+		s.box(page,Vector3(0,-0.67,0),Vector3(1.03,1.34,0.023),"e5c68f" if i == 1 else "c9ab77")
+		s.box(page,Vector3(0,-0.055,0.035),Vector3(0.08,0.08,0.04),"67442b")
+		# The paper is pinned at the head. Hair, brows, beard, reward and the official seal.
+		s.box(page,Vector3(0,-0.38,0.022),Vector3(0.51,0.38,0.024),"382622")
+		s.box(page,Vector3(0,-0.54,0.04),Vector3(0.36,0.38,0.024),"d6b37a")
+		for side: float in [-1.0,1.0]:
+			s.box(page,Vector3(side*0.11,-0.44,0.062),Vector3(0.105,0.063,0.017),"31211e")
+			s.box(page,Vector3(side*0.355,-0.53,0.022),Vector3(0.048,0.56-i*0.069,0.016),"7a5536")
+		s.box(page,Vector3(0,-0.66,0.062),Vector3(0.16+0.05*i,0.06+0.089*i,0.016),"472b21")
+		for j: int in 5:
+			s.box(page,Vector3(-0.36+0.126*j,-1.02,0.023),Vector3(0.059,0.19+0.072*(j%2),0.016),"5b3826")
+		s.box(page,Vector3(0.29,-1.12,0.023),Vector3(0.221,0.218,0.02),"b43120")
+		if ambience != null and i == 2:
+			ambience.sway(page,1.2,0.026)
+
 func _worn_board(w: float, d: float) -> void:
 	root.scale = Vector3.ONE*minf(w/3.0,d/1.5)
 	for side: float in [-1.0,1.0]:
