@@ -550,6 +550,20 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 			var rail_at := Vector3(0,height-0.65,fixed) if along_x else Vector3(fixed,height-0.65,0)
 			shapes.box(body,rail_at+out*0.32,Vector3(w,0.13,0.12) if along_x else Vector3(0.12,0.13,d),timber)
 			shapes.box(body,rail_at+out*0.26-Vector3(0,0.55,0),Vector3(w,0.13,0.55) if along_x else Vector3(0.55,0.13,d),"8a6546")
+			# The rail carries a run of little silk lamps. Only the large
+			# porch lanterns cast light. The small lights share its batches.
+			if data.has("gallery_lanterns"):
+				var along_rail := Vector3.RIGHT if along_x else Vector3.BACK
+				var count := maxi(1,floori(length/1.42))
+				for i: int in count:
+					var base := rail_at+along_rail*length*((i+0.5)/count-0.5)
+					var p := base+out*0.62-Vector3.UP*0.32
+					shapes.box(body,base+out*0.42,Vector3(0.09,0.09,0.52) if along_x else Vector3(0.52,0.09,0.09),"b99450")
+					shapes.box(body,p,Vector3(0.36,0.47,0.36),data["gallery_lanterns"])
+					shapes.box(body,p+out*0.185,Vector3(0.18,0.32,0.02) if along_x else Vector3(0.02,0.32,0.18),"ff9132:glow")
+					for end: float in [-1.0,1.0]:
+						shapes.box(body,p+Vector3.UP*end*0.24,Vector3(0.27,0.075,0.27),"732616")
+					shapes.box(body,p-Vector3.UP*0.36,Vector3(0.058,0.2,0.058),"dc6c22")
 			for post: int in ceili(length/0.55):
 				var along: float = -length/2+post*0.55
 				shapes.box(body,(Vector3(along,height-0.90,fixed) if along_x else Vector3(fixed,height-0.90,along))+out*0.32,Vector3(0.065,0.5,0.065),timber)
@@ -986,6 +1000,24 @@ func _tile_color(tint: Color, shade: int, glaze: String, root: Node3D, at: Vecto
 
 ## 鸱吻 at the ridge ends, and a file of 脊兽 along the cap between them.
 func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary, ridge_z: float = 0.0) -> void:
+	# Cast in two steps around a real square hole. Both faces are visible
+	# when the player reverses the view, including the backs of the scrolls.
+	if data.has("ridge_medallion"):
+		var brass := String(data["ridge_medallion"])
+		var ledge := Vector3(0,top,ridge_z)
+		shapes.box(root,ledge+Vector3.UP*0.06,Vector3(2.27,0.13,0.38),"38433d")
+		var coin := ledge+Vector3.UP*0.65
+		for side: float in [-1.0,1.0]:
+			shapes.box(root,coin+Vector3(side*0.31,0,0),Vector3(0.33,0.79,0.209),brass)
+			shapes.box(root,coin+Vector3(0,side*0.323,0),Vector3(0.31,0.36,0.209),brass)
+			shapes.box(root,coin+Vector3(0,side*0.46,0),Vector3(0.57,0.113,0.22),brass)
+			shapes.box(root,coin+Vector3(side*0.485,0,0),Vector3(0.123,0.54,0.22),brass)
+			for face: float in [-1.0,1.0]:
+				shapes.box(root,coin+Vector3(side*0.195,0,face*0.114),Vector3(0.055,0.44,0.031),"72472a")
+				shapes.box(root,coin+Vector3(0,side*0.191,face*0.114),Vector3(0.35,0.061,0.031),"72472a")
+			for step: int in 4:
+				var rise := 0.1+0.08*absf(1.75-step)
+				shapes.box(root,ledge+Vector3(side*(0.49+0.15*step),0.13+rise*0.5,0),Vector3(0.17,rise,0.18),brass)
 	if data.has("ridge_ends"):
 		var clay := String(data["ridge_ends"])
 		for end: float in [-1.0,1.0]:
@@ -1610,6 +1642,33 @@ func _hanging_flag(front: Node3D, flag_data: Dictionary) -> void:
 ## What a shop sets out either side of its door, by trade (`goods`); false for the older kinds.
 func _trade_goods(front: Node3D, pos: Vector3, side: float, goods: String) -> bool:
 	match goods:
+		"footwear":
+			# Pairs in dyed and plain hide, on the worn timber shelf.
+			shapes.box(front,pos+Vector3(0,0.33,0),Vector3(0.94,0.62,0.43),"693822")
+			shapes.box(front,pos+Vector3(0,0.66,0),Vector3(1.04,0.08,0.47),"985c37")
+			for i: int in 3:
+				var toe := pos+Vector3((i-1)*0.31,0.72,0.06)
+				var hide := "632d1c" if i==1 else "241c1b"
+				shapes.box(front,toe,Vector3(0.224,0.041,0.45),"e0c491")
+				shapes.box(front,toe+Vector3.UP*0.094,Vector3(0.214,0.145,0.42),hide)
+				shapes.box(front,toe+Vector3(0,0.23,-0.065),Vector3(0.216,0.28,0.24),hide)
+				shapes.box(front,toe+Vector3(0,0.37,-0.065),Vector3(0.23,0.056,0.26),"b47d39")
+		"silk":
+			# Two samples hang from the porch, held away from the entrance.
+			var pin := pos+Vector3(-side*0.14,2.55,0.9)
+			shapes.box(front,pin+Vector3.UP*0.135,Vector3(0.063,0.296,0.067),"b9863a")
+			shapes.box(front,pin,Vector3(0.57,0.065,0.075),"ac732c")
+			var pennon := _node(pin,front,true)
+			var silk := "c23241" if side<0 else "1d6a6d"
+			shapes.box(pennon,Vector3(0,-0.64,0),Vector3(0.47,1.28,0.046),silk)
+			for i: int in 7:
+				var x := (i-3)*0.061
+				var y := 0.078*absi(i-3)
+				for drop: float in [0.38+y,0.846-y]:
+					shapes.box(pennon,Vector3(x,-drop,0),Vector3(0.066,0.089,0.057),"f4c266")
+				shapes.box(pennon,Vector3(x,-1.33,0),Vector3(0.041,0.21-0.03*(i%3),0.034),"e8b456")
+			if ambience!=null:
+				ambience.sway(pennon,0.82+side*1.2,0.11)
 		"cloth":
 			# Bolts of cloth stood in a rack, the bright ones outermost.
 			shapes.box(front,pos+Vector3(0,0.06,0),Vector3(0.8,0.12,0.55),"6a5039")

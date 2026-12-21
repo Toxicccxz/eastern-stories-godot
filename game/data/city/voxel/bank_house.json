@@ -1,31 +1,44 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "note": "bank.c: 旺金钱庄 — 素来不讲信用, but 里里外外都打扫得乾乾净净: grey brick, a dark polished floor, the counter along the north wall with its sign, the master's desk and his books, iron chests in the corners, a bench for those who wait.",
-  "palette": {
-    "wood": ["5a4434", "624a38", "54402f", "6a5240"],
-    "wall": "b4b0a6"
-  },
+  "camera_size": 15.75,
+  "detailed_people": true,
+  "wall_height": 4.15,
+  "note": "bank.c · 旺金钱庄。窄窗底下数钱，蓝绿毡子上等候，柜台有兑换牌。铜钱与漆木都擦得发亮。",
+  "palette": {"wood": ["503228", "613e2d", "58372c", "643827"], "wall": "c6bfab", "beam": "4b2720", "footing": ["293637", "484237", "384648", "453427", "67442c"]},
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["c2d8d8", "8494be"],
+    "ambient_energy": [0.51, 0.43],
+    "sun": {"dawn": "ffb579", "day": "fff1c7", "dusk": "ffa152", "night": "89b6da"},
+    "sun_energy": {"dawn": 0.56, "day": 0.71, "dusk": 0.61, "night": 0.19},
+    "sun_angle": {"dawn": [-26, -74], "day": [-41, 64], "dusk": [-19, 55], "night": [-47, -27]},
+    "window_glow": 1.27,
+    "lamp_glow": 1.22,
+    "carried": {"color": "ffd9a0", "range": 5.4, "attenuation": 1.3, "day": 0.0, "night": 0.48}
+  },
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["613927", "70432f", "58352c", "6a3a28", "673b2c"]}
   },
   "wall_looks": [
-    {"rect": [-400, -288, 384, 288], "style": "plaster", "wall": "c8c4b8", "note": "打扫得乾乾净净"}
+    {"rect": [-352, -240, 336, 240], "style": "plaster", "wall": "d8ceb5"}
   ],
   "life": {
-    "city.bank": {"hangings": ["ledger_hook", "couplet", "calendar", "plaques"], "ambience": [{"kind": "dust", "count": 4}]}
+    "city.bank": {"hangings": ["ledger_hook", "couplet", "calendar", "plaques"], "hang": 0.12, "ambience": [{"kind": "dust", "count": 4}]}
   },
   "props": [
-    {"kind": "window", "at": [-200, -192], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [180, -192], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [-304, 150], "size": [64, 16], "rotation": 90},
-    {"kind": "hanging_lantern", "at": [-160, -60], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [170, -60], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [0, 120], "elevation": -0.4},
-    {"kind": "rug", "at": [0, 40], "size": [224, 128], "elevation": 0.05, "cloth": "3a4a6a", "motif": "4a5a7a", "border": "c8a860"},
-    {"kind": "wall_scroll", "at": [-80, -206], "size": [48, 16], "calligraphy": true},
-    {"kind": "wall_scroll", "at": [80, -206], "size": [48, 16], "calligraphy": true},
-    {"kind": "sign", "at": [90, -186], "size": [32, 16], "text": "兑换", "elevation": 1.2, "note": "bank.c: 柜台上放著一块牌子(sign)"}
+    {"kind": "window", "at": [-212, -204], "size": [107, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [182, -204], "size": [83, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [300, 59], "size": [111, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-212, -200], "size": [104, 148], "height": 2.86, "soft": true, "rays": 6, "color": "fff1ca", "day": 1.35, "night": 0.14, "range": 5.14, "haze": [0.075, 0.013], "floor_patch": false},
+    {"kind": "light_shaft", "at": [296, 59], "size": [104, 156], "rotation": -90, "height": 2.8, "soft": true, "rays": 5, "color": "ffe0ab", "day": 1.31, "night": 0.09, "range": 5.52, "haze": [0.08, 0.017], "floor_patch": false},
+    {"kind": "wall_scroll", "at": [-101, -204], "size": [44, 16], "wall_mounted": true, "calligraphy": true, "ink": "4b2922"},
+    {"kind": "wall_scroll", "at": [92, -204], "size": [44, 16], "wall_mounted": true, "calligraphy": true, "ink": "4b2922"},
+    {"kind": "sign", "at": [-8, -202], "size": [112, 16], "wall_mounted": true, "text": "旺金钱庄", "height": 2.95, "tall": 1.13, "board": "281d19", "letters": "ffd575", "pixel_size": 0.013, "frame": "b58542"},
+    {"kind": "sign", "at": [-83, -180], "size": [32, 16], "text": "兑换", "height": 1.57, "tall": 0.64, "board": "5c241b", "letters": "ffda87", "pixel_size": 0.0095, "frame": "b48b48", "note": "bank.c 柜台上的牌子"},
+    {"kind": "rug", "at": [-8, 40], "size": [204, 176], "elevation": 0.042, "cloth": "194453", "motif": "2e6766", "border": "c99153"},
+    {"kind": "hanging_lantern", "at": [-134, -140], "height": 3.48, "paper": "e2bc6b", "glow": "ffb64e", "ribbed": 0.84, "flicker": 0.046},
+    {"kind": "hanging_lantern", "at": [111, -137], "height": 3.48, "paper": "e2bc6b", "glow": "ffba54", "ribbed": 0.84, "flicker": 0.063},
+    {"kind": "glow", "at": [-26, -138], "day": 0.53, "night": 1.43, "range": 5.62, "height": 2.65, "color": "ffca7a"},
+    {"kind": "glow", "at": [198, 89], "day": 0.14, "night": 0.83, "range": 4.4, "height": 2.36, "color": "ffbb66"}
   ]
 }

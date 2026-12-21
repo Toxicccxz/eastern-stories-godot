@@ -189,32 +189,32 @@ layout_path = "res://data/city/voxel/jiulou_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(200, 88)
-metadata/look = {"kind": "round_table", "set": "feast"}
+metadata/look = {"kind": "round_table", "banquet": "snow_cakes", "seats": 2}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, 112)
-metadata/look = {"kind": "stool"}
+metadata/look = {"kind": "stool", "diner": {"coat": "32605b", "pants": "342637", "hair_style": "topknot", "accent": "fdc554", "facing": 1, "late": true}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-56, -104)
-metadata/look = {"kind": "round_table", "set": "feast"}
+metadata/look = {"kind": "round_table", "banquet": "vinegar_fish", "seats": 4, "cloth": "8e2526", "border": "d6a348"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(136, -104)
-metadata/look = {"kind": "round_table"}
+metadata/look = {"kind": "round_table", "banquet": "red_wine", "seats": 5, "cloth": "25504c", "border": "d6a348"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-56, 104)
-metadata/look = {"kind": "round_table", "set": "feast"}
+metadata/look = {"kind": "round_table", "banquet": "snow_cakes", "seats": 6, "cloth": "b54329", "border": "d6a348"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, 56)
-metadata/look = {"kind": "round_table"}
+metadata/look = {"kind": "round_table", "banquet": "vinegar_fish", "seats": 4, "cloth": "8a3629", "border": "d6a348"}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

@@ -1,36 +1,52 @@
 {
   "indoor": false,
-  "camera_size": 18,
-  "note": "wall.c: 你爬上了尚书府的院墙，墙里面人来人往的，很是热闹 — a narrow way of coping tiles along the wall top, the 东街 below on the north, the 尚书府's busy yards and roofs below on the south.",
-  "edge": {
-    "none": true
-  },
+  "camera_size": 14.6,
+  "detailed_people": true,
+  "note": "wall.c · 登临尚书府院墙。脚下青砖墁顶，北望东街店面，南望府内的红廊和往来提灯人。",
+  "edge": {"none": true},
   "light": {
-    "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.45}
+    "ambient": ["b4cfdf", "8095db"], "ambient_energy": [0.55, 0.43],
+    "sun": {"dawn": "ffd097", "day": "ffe5ae", "dusk": "ff803a", "night": "a4bdf8"},
+    "sun_energy": {"dawn": 0.78, "day": 1.18, "dusk": 0.93, "night": 0.46},
+    "sun_angle": {"dawn": [-19, -62], "day": [-41, -44], "dusk": [-21, 60], "night": [-35, -58]},
+    "window_glow": 1.43,
+    "carried": {"color": "ffd9a0", "range": 4.75, "attenuation": 1.2, "day": 0.0, "night": 0.41}
   },
   "reshape": [
     {"rect": [-32, -32, 352, 192], "from": ["wall"], "to": "blocked", "note": "the wall's faces are the props"}
   ],
   "ground": {
-    "path": {"style": "slabs", "lengths": [1, 2], "depths": [1, 1], "cracks": 0.14, "broken": 0.08, "sunk": 0.0, "tufts": 0.1, "stones": ["5a6268", "626a70", "545c62"], "worn": ["6a7276"], "bed": "3e4448", "joint": 0.06, "mud": "4a4a44", "crack": "3a4044", "moss": "56704a", "moss_chance": 0.2, "note": "the coping tiles of the wall top"},
-    "blocked": {"colors": ["aca89e", "b4b0a6", "a4a096"]},
+    "path": {"style": "slabs", "lengths": [2, 3], "depths": [1, 1], "cracks": 0.23, "broken": 0.1, "sunk": 0.012, "tufts": 0.058, "stones": ["424a58", "5b606d", "525868", "3d4650"], "worn": ["757984", "757469"], "bed": "2a363b", "joint": 0.044, "mud": "464742", "crack": "343840", "moss": "5c6841", "moss_chance": 0.17},
+    "blocked": {"style": "slabs", "stones": ["4a515b", "384657", "606570"], "lengths": [2, 3], "depths": [1, 1], "worn": ["78786f"], "bed": "273035", "joint": 0.045, "mud": "444844", "crack": "26282b", "moss": "576738", "moss_chance": 0.16, "sunk": 0.0},
     "boundary": {"style": "void"}
   },
   "flora": {
-    "grass_density": 0.1,
-    "butterflies": 0,
-    "wind": 0.3,
-    "density": {"path": 0.1},
-    "tree_chance": 0.0,
-    "tree_types": [],
-    "blossom_trees": 0.0
+    "grass_density": 0.06, "butterflies": 0, "wind": 0.45, "density": {"path": 0.08},
+    "tree_chance": 0.0, "tree_types": [], "blossom_trees": 0.0
   },
   "props": [
-    {"kind": "far_ground", "at": [160, -260], "size": [900, 420], "elevation": -4.2, "colors": ["8a969a"], "roofs": 6, "walls": ["b4b0a6", "c0bcb2"], "roof_colors": ["424a50", "505860"], "trees": 2, "crowns": ["3e6638", "4e7840"], "note": "north, below: the 东街, its houses"},
-    {"kind": "far_ground", "at": [160, 420], "size": [900, 460], "elevation": -4.2, "colors": ["8e908a"], "roofs": 10, "walls": ["c4beb0", "b4b0a6"], "roof_colors": ["3e4448", "4a5056"], "trees": 5, "crowns": ["3e6638", "4e7840", "62894a"], "clearing": [0, -2, 18, 4], "clearing_color": "9a9c94", "note": "wall.c: 墙里面人来人往的 — the 尚书府's yards"},
-    {"kind": "compound_wall", "at": [160, 8], "size": [320, 16], "wall": "aca89e", "roof": "3e4448", "height": 0.7, "wear": 0.0, "note": "the coping's low edge"},
-    {"kind": "compound_wall", "at": [160, 152], "size": [320, 16], "wall": "aca89e", "roof": "3e4448", "height": 0.7, "wear": 0.0},
-    {"kind": "lantern", "at": [304, 24], "size": [24, 24], "note": "a watchman's lantern on the wall"},
-    {"kind": "bush", "at": [300, 152], "size": [32, 16], "note": "a weed rooted in the coping"}
+    {"kind": "far_ground", "at": [160, -304], "size": [1472, 576], "elevation": -4.2, "colors": ["62665f"], "trees": 0, "lane": {
+      "side": "north", "brick": "76756c", "stones": ["7f8279", "858680", "878679", "6f716d"], "tiles": ["2e3a48", "343d50", "455463", "4b5155"], "posts": "633525", "plaster": "b5ad96", "paper": "f6b746",
+      "people": [
+        {"coat": "b67340", "waist": "sash", "pants": "272b35", "hair_style": "short", "headwear": "headscarf", "headwear_color": "494353"},
+        {"coat": "266865", "waist": "sash", "accent": "cb9639", "pants": "293338", "extras": ["lantern"], "lantern_color": "e95425", "lantern_glow": "ffa84c"},
+        {"coat": "7d4e58", "pants": "40302c", "waist": "sash", "hair_style": "short"}
+      ]
+    }},
+    {"kind": "far_ground", "at": [160, 464], "size": [1472, 576], "elevation": -4.2, "colors": ["707568"], "trees": 0, "lane": {
+      "side": "south", "brick": "9a9180", "stones": ["a49e92", "8b877e", "9c9687", "8c9186"], "tiles": ["1e3236", "244240", "2e494a", "375257"], "posts": "94261c", "plaster": "90301c", "paper": "f25522",
+      "people": [
+        {"coat": "774543", "waist": "sash", "pants": "382827", "extras": ["lantern"], "lantern_color": "fe9c2e", "lantern_glow": "ffac4a"},
+        {"coat": "445b65", "waist": "sash", "pants": "332c2a", "accent": "946e4c", "headwear": "headscarf", "headwear_color": "252d32"},
+        {"coat": "a96d51", "waist": "sash", "pants": "593d34"}
+      ]
+    }},
+    {"kind": "compound_wall", "at": [160, 8], "size": [320, 16], "wall": "8a877e", "roof": "364452", "height": 0.58, "wear": 0.12},
+    {"kind": "compound_wall", "at": [160, 152], "size": [320, 16], "wall": "9b9181", "roof": "394454", "height": 0.58, "wear": 0.23},
+    {"kind": "lantern", "at": [304, 24], "size": [24, 24]},
+    {"kind": "glow", "at": [300, 29], "height": 1.12, "day": 0.06, "night": 1.57, "color": "ffae5b", "range": 4.3},
+    {"kind": "bush", "at": [300, 152], "size": [32, 16]},
+    {"kind": "bush", "at": [14, 5], "size": [24, 18]},
+    {"kind": "sun_flecks", "at": [24, 50], "size": [91, 112], "alpha": 0.085, "count": 14, "color": "f3af5b"}
   ]
 }

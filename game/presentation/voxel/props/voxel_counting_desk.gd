@@ -54,9 +54,12 @@ func draw(w: float, d: float, wood: String, cloth: String, goods: String) -> voi
 		_ledger(surface+Vector3(0.97,0,0),cloth)
 	else:
 		_notice(surface+Vector3(-w/2+0.42,0,0.23))
-		_ledger(surface+Vector3(-0.19*w,0,-0.1),cloth)
+		# On narrow cash desks only the letters fit beside the abacus.
+		if goods != "coins" or w >= 4.8:
+			_ledger(surface+Vector3(-0.19*w,0,-0.1),cloth)
 		if goods == "coins":
-			_abacus(surface+Vector3(0.18*w,0,0))
+			# Keep the frame clear of the tray on a short counter.
+			_abacus(surface+Vector3(minf(0.18*w,w/2-2.18),0,0))
 			_tray(surface+Vector3(w/2-0.86,0,0.03))
 			for i: int in 3:
 				_letter(surface+Vector3(-w/2+0.91,i*0.06,-0.33))
@@ -67,7 +70,7 @@ func draw(w: float, d: float, wood: String, cloth: String, goods: String) -> voi
 				s.box(root,p+Vector3(0.03*i,0.065+i*0.13,0),Vector3(0.81-i*0.06,0.128,0.66),["995037","bb8548",cloth][i])
 			s.box(root,p+Vector3(0.05,0.415,0),Vector3(0.29,0.058,0.22),"8cc4a6:gloss")
 			s.box(root,p+Vector3(0.05,0.444,0),Vector3(0.096,0.034,0.136),BRASS)
-		_tray(surface+Vector3(0.22,0,0.19))
+			_tray(surface+Vector3(0.22,0,0.19))
 
 
 func _medicines(at: Vector3, w: float, cloth: String) -> void:

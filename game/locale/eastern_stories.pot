@@ -1585,7 +1585,7 @@ msgid "大床"
 msgstr ""
 
 #. es2:d/city/bank short
-#: scenes/world/city/bank_house.tscn data/city/rooms.json data/city/voxel/main.json
+#: scenes/world/city/bank_house.tscn data/city/rooms.json data/city/voxel/bank_house.json data/city/voxel/main.json
 msgid "旺金钱庄"
 msgstr ""
 
@@ -1594,7 +1594,7 @@ msgid "钱庄 · 兑换"
 msgstr ""
 
 #. es2:d/city/biaoju short
-#: scenes/world/city/biaoju_house.tscn data/city/rooms.json data/city/voxel/main.json
+#: scenes/world/city/biaoju_house.tscn data/city/rooms.json data/city/voxel/biaoju_house.json data/city/voxel/main.json
 msgid "振远总局"
 msgstr ""
 

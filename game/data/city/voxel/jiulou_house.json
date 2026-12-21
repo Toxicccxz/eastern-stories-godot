@@ -1,31 +1,60 @@
 {
+  "note": "jiulou.c · 太白一楼。门前铺牡丹迎宾毯，朱漆明金，南边是酒柜。客人面前的西湖醋鱼、雪花糕与状元红见 npc/waiter.c。",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
-  "note": "jiulou.c: 四周的装饰金壁辉煌，令人眼花缭乱，连餐具的做工也极讲究，不愧是京城的第一大酒楼 — red lacquer and gilt, round tables with fine sets, gilt plaques and lanterns, the stairs up to the 雅座. Not 福林楼, not 饮风客栈: richer, redder, gold.",
+  "camera_size": 17.8,
+  "detailed_people": true,
+  "wall_height": 4.28,
   "palette": {
-    "wood": ["7a3a2a", "843f2e", "6e3426", "8e4632"],
-    "wall": "b8402e"
+    "wood": ["733c2b", "8a4b31", "773f2d", "87482c"],
+    "wall": "ac3e26",
+    "beam": "511f19",
+    "footing": ["3a2523", "572719", "79442b", "986038", "91572e"]
+  },
+  "wall_looks": [{"rect": [-464, -320, 448, 320], "style": "plaster", "wall": "af3f22"}],
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["713d2d", "83432a", "804830", "905033"], "worn": ["b4704a", "ba8352"]}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["dfd9c6", "9683ac"],
+    "ambient_energy": [0.48, 0.40],
+    "sun": ["ffe099", "a7c5fa"],
+    "sun_energy": [0.72, 0.19],
+    "sun_angle": {"dawn": [-23, -72], "day": [-42, -47], "dusk": [-24, 79], "night": [-42, 50], "midnight": [-54, 55]},
+    "window_glow": 1.3,
+    "lamp_glow": 1.19,
+    "carried": {"color": "ffd9a0", "range": 4.3, "attenuation": 1.3, "day": 0.0, "night": 0.42}
   },
-  "wall_looks": [
-    {"rect": [-464, -320, 448, 320], "style": "plaster", "wall": "a8382a", "note": "金壁辉煌: red walls, gilt"}
-  ],
   "life": {
-    "city.jiulou": {"hangings": ["plaques", "menu_boards", "couplet", "plaques", "banner_cloth"], "ambience": [{"kind": "steam"}]}
+    "city.jiulou": {"hangings": ["plaques", "menu_boards", "couplet", "plaques", "banner_cloth"], "ambience": [{"kind": "moths", "max": 2}]}
   },
   "props": [
-    {"kind": "window", "at": [-200, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [80, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [260, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-200, -60], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [60, -60], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [260, -60], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-200, 140], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [60, 140], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [260, 140], "elevation": -0.4, "paper": "d8452f:glow"},
-    {"kind": "rug", "at": [40, 0], "size": [448, 288], "elevation": 0.05, "cloth": "8a2a24", "motif": "9a3428", "border": "d8b050"}
-  ]
+    {"kind": "stairs", "at": [-296, -184], "size": [56, 56], "rotation": 90, "colors": ["a15a32", "5c241e", "d28c32"]},
+    {"kind": "rug", "at": [83, 0], "size": [514, 84], "elevation": 0.05, "cloth": "872120", "motif": "f5a04b", "border": "d9a845", "weave": "peony"},
+    {"kind": "window", "at": [-74, -236], "size": [106, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [204, -236], "size": [95, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-380, -69], "size": [94, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-380, 87], "size": [98, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-213, 236], "size": [102, 16], "rotation": 180, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [364, -123], "size": [94, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "silk_curtain", "at": [-7, -235], "size": [31, 12], "wall_mounted": true, "height": 3.36, "colors": ["184542", "165555", "2c7268", "2a635a"], "rod": "c38b39"},
+    {"kind": "silk_curtain", "at": [137, -235], "size": [30, 12], "wall_mounted": true, "height": 3.36, "colors": ["184542", "165555", "2c7268", "2a635a"], "rod": "c38b39"},
+    {"kind": "wall_scroll", "at": [66, -236], "size": [82, 10], "wall_mounted": true, "birds": true, "bloom": "c8312a"},
+    {"kind": "hanging_lantern", "at": [-212, -78], "paper": "d8452f", "glow": "ff992d", "height": 3.38, "ribbed": 1.02},
+    {"kind": "hanging_lantern", "at": [21, -147], "paper": "d8452f", "glow": "ffb747", "height": 3.58, "ribbed": 1.12},
+    {"kind": "hanging_lantern", "at": [224, -126], "paper": "d8452f", "glow": "ffb644", "height": 3.48, "ribbed": 1.02},
+    {"kind": "hanging_lantern", "at": [-267, 146], "paper": "d8452f", "glow": "ff992d", "height": 3.43, "ribbed": 1.02},
+    {"kind": "hanging_lantern", "at": [-43, 168], "paper": "d8452f", "glow": "ffb34b", "height": 3.55, "ribbed": 1.12},
+    {"kind": "hanging_lantern", "at": [232, 193], "paper": "d8452f", "glow": "ff9d37", "height": 3.46, "ribbed": 1.02},
+    {"kind": "light_shaft", "at": [-74, -232], "size": [92, 186], "height": 2.85, "soft": true, "rotation": 18, "rays": 6, "color": "ffe7a4", "light": "ffe6ac", "day": 1.45, "night": 0.08, "range": 5.2, "haze": [0.095, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [204, -232], "size": [82, 168], "height": 2.91, "soft": true, "rotation": -17, "rays": 5, "color": "ffe8aa", "light": "ffedc9", "day": 1.34, "night": 0.08, "range": 5.3, "haze": [0.08, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-375, -69], "size": [86, 140], "height": 2.86, "soft": true, "rotation": 75, "rays": 6, "color": "ffd384", "light": "ffd892", "day": 1.29, "night": 0.13, "range": 5.4, "haze": [0.086, 0.015], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-375, 87], "size": [83, 158], "height": 2.84, "soft": true, "rotation": 71, "rays": 5, "color": "ffcd80", "light": "ffe293", "day": 1.36, "night": 0.1, "range": 5.3, "haze": [0.1, 0.014], "floor_patch": false}
+  ],
+  "ambience": {
+    "dust": [
+      {"rect": [-119, -219, -25, -74], "count": 17, "height": [0.22, 3.0], "size": [0.023, 0.036, 0.017], "color": "ffe7a4", "wind": [0.051, 0.044], "beam": true, "soft": true, "beam_from": [-74, -232]},
+      {"rect": [-372, 54, -221, 139], "count": 16, "height": [0.31, 3.1], "size": [0.024, 0.034, 0.017], "color": "ffcd80", "wind": [0.047, 0.036], "beam": true, "soft": true, "beam_from": [-375, 87]}
+    ]
+  }
 }

@@ -110,7 +110,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 						for side: float in [-0.07,0.07]:
 							s.box(root,pair+Vector3(side,0.2,-0.04),Vector3(0.11,0.4,0.16),leather)
 							s.box(root,pair+Vector3(side,0.05,0.08),Vector3(0.11,0.1,0.18),leather)
-							s.box(root,pair+Vector3(side,0.38,-0.04),Vector3(0.12,0.04,0.17),"8a6a4a")
+							s.box(root,pair+Vector3(side,0.38,-0.04),Vector3(0.12,0.04,0.17),"d7934d" if x%3 else "a85632")
+							s.box(root,pair+Vector3(side,0.014,0.025),Vector3(0.118,0.033,0.303),"c58f5e")
 					continue
 				for x: int in floori(w/0.62):
 					var jar := Vector3(-w/2+0.38+x*0.62,y+0.07,0)
@@ -518,7 +519,7 @@ func _chest(w: float, d: float) -> void:
 func _square_table(w: float, d: float, look: Dictionary) -> void:
 	var span := Vector2(w, d)
 	var service := look.has("tea_service")
-	if service:
+	if service or look.has("banquet"):
 		# Keep the stools in the same footprint but leave room to sit.
 		w *= 0.48
 		d *= 0.48
@@ -541,11 +542,16 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(0,0.74,side*(d/2-0.05)),Vector3(w-0.2,0.12,0.04),legs)
 		s.box(root,Vector3(side*(w/2-0.05),0.74,0),Vector3(0.04,0.12,d-0.2),legs)
 		s.box(root,Vector3(0,0.75,side*(d/2-0.03)),Vector3(w*0.3,0.05,0.02),trim)
-	if service:
+	if service or look.has("banquet"):
 		for stool: Array in look.get("stools", []):
 			var x := float(stool[0]) * span.x
 			var z := float(stool[1]) * span.y
 			_stool(Vector3(x, 0, z), 0.49, _wood(look,"stool","69331f"))
+			if look.has("banquet") and look.has("diner") and stool == look["stools"][0]:
+				Dining.sit(root, ambience, look["diner"], Vector3(x, 0, z), String(look["banquet"]))
+		if look.has("banquet"):
+			_banquet(minf(w, d), 0.965 if look.has("cloth") else 0.943, String(look["banquet"]))
+			return
 		_teapot(Vector3(-0.17,0.992,-0.276),String(look.get("teapot","6c9690")))
 		TeaHouse.new(s,root,ambience).serve(look,span)
 		return
@@ -1227,6 +1233,9 @@ func _vase(at: Vector3, vase: String, flowers: Array, tall: float = 0.42) -> voi
 ## `seats` chairs round it turned to the middle (cane seats: `cane`), and on it `set`: "feast"
 ## (purple jade plates, porcelain bowls, gold chopsticks) or "meal" (bowls and a pot).
 func _round_table(w: float, d: float, look: Dictionary) -> void:
+	if look.has("banquet"):
+		_lacquer_table(minf(w, d), look)
+		return
 	var wood: Array = look.get("colors",["8a5a3a","9a6640","7a4e32"])
 	var r: float = minf(w,d)*0.31
 	var top: float = 0.82
@@ -1275,6 +1284,80 @@ func _round_table(w: float, d: float, look: Dictionary) -> void:
 			s.box(root,Vector3(cos(a)*r*0.28,top+0.17,sin(a)*r*0.28),Vector3(0.18,0.06,0.18),["c84a2a","8a6a3a","5a8a4a"][i])
 	else:
 		_teapot(Vector3(0,top+0.07,0),"6c8a80")
+
+## The narrow table by the door still has to fit both stools inside its box.
+func _lacquer_table(span: float, look: Dictionary) -> void:
+	var diameter := span * 0.60
+	var gold := String(look.get("border", "d8a952"))
+	var cloth := String(look.get("cloth", "53241d"))
+	var timber := "4b211d"
+	s.box(root, Vector3(0, 0.40, 0), Vector3(0.24, 0.80, 0.24), timber)
+	for y: float in [0.09, 0.69]:
+		s.box(root, Vector3.UP * y, Vector3(0.31, 0.04, 0.31), gold)
+	for yaw: float in [0.0, PI * 0.5]:
+		s.tilted_box(root, Vector3.UP * 0.05, Vector3(diameter * 0.81, 0.10, 0.13), timber, Vector3.UP * yaw)
+	_platter(root, 0.76, 0.086, diameter, diameter, timber)
+	_platter(root, 0.846, 0.029, diameter, diameter, gold)
+	_platter(root, 0.875, 0.025, diameter * 0.93, diameter * 0.93, cloth)
+	var count := int(look.get("seats", 4))
+	for i: int in count:
+		var angle := i * TAU / count
+		var feet := Vector3(cos(angle), 0, sin(angle)) * span * 0.40
+		_stool(feet, span * 0.19, "9d582b", timber)
+		s.box(root, feet + Vector3.UP * 0.559, Vector3(span * 0.17, 0.028, span * 0.17), cloth)
+	_banquet(diameter, 0.90, String(look["banquet"]))
+
+
+## A service scales with its tabletop. The fish uses the same whole carp,
+## hot glaze and steam as a meal elsewhere. The other dishes share the
+## blue-rimmed china, chopstick rests and gilt chopsticks.
+func _banquet(span: float, top: float, course: String) -> void:
+	var tray := Node3D.new()
+	tray.position.y = top
+	tray.scale = Vector3.ONE * span / 1.5
+	root.add_child(tray)
+	if s.merged.has(root):
+		s.merge(tray, s.merged[root])
+	if course == "vinegar_fish":
+		Dining.fish(s, tray, 0.0)
+		return
+	for side: float in [-1.0, 1.0]:
+		var cup := Vector3(side * 0.494, 0, side * 0.19)
+		s.box(tray, cup + Vector3.UP * 0.032, Vector3(0.126, 0.064, 0.126), "306475")
+		s.box(tray, cup + Vector3.UP * 0.094, Vector3(0.177, 0.060, 0.177), "f4efd9")
+		s.box(tray, cup + Vector3.UP * 0.130, Vector3(0.132, 0.012, 0.132), "bf5d1a:gloss")
+		var rest := Vector3(-0.047 * side, 0.022, 0.417 * side)
+		s.box(tray, rest, Vector3(0.064, 0.044, 0.145), "83ad97")
+		for stick: float in [-0.026, 0.026]:
+			s.box(tray, rest + Vector3(side * 0.14, 0.034, stick), Vector3(0.49, 0.024, 0.025), "f0bd5b:gloss")
+	match course:
+		"snow_cakes":
+			# Snow-white squares on a stepped celadon platter, one taken.
+			_platter(tray, 0, 0.06, 0.82, 0.62, "29647a")
+			_platter(tray, 0.06, 0.023, 0.76, 0.56, "8bc8bc")
+			for i: int in 5:
+				var cake := Vector3((i % 3 - 1) * 0.201, 0.155, (i / 3 - 0.5) * 0.20)
+				s.box(tray, cake, Vector3(0.18, 0.144, 0.17), "ffebc5")
+				s.box(tray, cake + Vector3.UP * 0.084, Vector3(0.163, 0.024, 0.152), "fffdf4")
+				s.box(tray, cake + Vector3.UP * 0.106, Vector3(0.055, 0.020, 0.047), "c33220")
+		"red_wine":
+			_platter(tray, 0.0, 0.072, 0.36, 0.36, "41231f")
+			_platter(tray, 0.072, 0.33, 0.46, 0.46, "75311b:gloss")
+			_platter(tray, 0.402, 0.09, 0.37, 0.37, "984d28")
+			_platter(tray, 0.492, 0.065, 0.24, 0.24, "4c221b")
+			s.box(tray, Vector3.UP * 0.589, Vector3(0.304, 0.064, 0.304), "cf261e")
+			for side: float in [-1.0, 1.0]:
+				var patch := Vector3(0, 0.245, side * 0.24)
+				s.tilted_box(tray, patch, Vector3(0.214, 0.214, 0.02), "cf261e", Vector3.BACK * PI / 4)
+				s.box(tray, patch + Vector3.BACK * side * 0.017, Vector3(0.082, 0.106, 0.014), "fac364")
+		"letter":
+			# The folded calling card between two cups of wine.
+			s.box(tray, Vector3.UP * 0.017, Vector3(0.70, 0.034, 0.46), "ac3722")
+			s.box(tray, Vector3.UP * 0.042, Vector3(0.64, 0.016, 0.4), "ffdda0")
+			for i: int in 4:
+				s.box(tray, Vector3(0.235 - i * 0.094, 0.055, -0.018), Vector3(0.034, 0.01, 0.26 - 0.053 * (i%3)), "392121")
+			s.box(tray, Vector3(-0.199, 0.058, 0.088), Vector3(0.10, 0.016, 0.10), "d53722")
+
 
 ## 紫檀雕案 in a row along a wall (latemoon1.c: 东西两面各设著七张): `count` carved tables,
 ## each with a white jade vase of flowers (`vase`, `flowers`); dark wood (`colors`), gilt `trim`.

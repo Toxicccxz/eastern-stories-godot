@@ -1667,6 +1667,8 @@ func _far_ground(w: float, d: float) -> void:
 			var at := Vector3(float(c[0])+rng.randf_range(-0.42,0.42)*float(c[2]),0,float(c[1])+rng.randf_range(-0.42,0.42)*float(c[3]))
 			s.box(root,at+Vector3(0,0.3,0),Vector3(size.x,0.6,size.y),_pick(_colors("walls",["c8c0ac","b8b09c","d0c8b4"])))
 			s.box(root,at+Vector3(0,0.68,0),Vector3(size.x+0.2,0.2,size.y+0.2),_pick(_colors("roof_colors",["4a4e50","3e4446","565a58"])))
+	if data.has("lane"):
+		preload("res://presentation/voxel/props/voxel_lane.gd").draw(s, root, ambience, data["lane"], w, d)
 	var crowns: Array = _colors("crowns",["1f3a2c","2b4b35","264430","345a3b"])
 	var pines: bool = data.get("pines", false)
 	var grove := Shapes.spot_rng(root.position, 49)
