@@ -1542,6 +1542,19 @@ func _well(w: float) -> void:
 		for turn: int in 6:
 			s.box(root,Vector3(0.056*(turn-2.5),1.55,0),Vector3(0.043,0.245,0.245),"c8a368")
 		s.box(root,Vector3(0,0.691,0),Vector3(w*0.46,0.019,w*0.46),"3b7270:gloss")
+	if data.get("bamboo_spout", false):
+		# A split bamboo channel behind the windlass feeds the well.
+		var lip := Vector3(-w*0.065,1.26,-w*0.14)
+		var post := lip+Vector3(0,-0.31,-w*0.255)
+		s.box(root,post,Vector3(0.116,0.75,0.128),"51452b")
+		s.box(root,lip+Vector3(0,0,-w*0.158),Vector3(0.164,0.072,w*0.338),"897536")
+		s.box(root,lip+Vector3(0,0.042,-w*0.158),Vector3(0.088,0.02,w*0.336),"b7d6b6:gloss")
+		for side: int in [-1,1]:
+			s.box(root,lip+Vector3(0.068*side,0.048,-w*0.158),Vector3(0.042,0.104,w*0.338),"637033")
+		for j: int in 3:
+			s.box(root,post+Vector3(0,0.35,0.051*(j-1)),Vector3(0.206,0.177,0.039),"c59653")
+		if ambience != null:
+			ambience.drip(root,Vector3(lip.x,0.709,lip.z+0.04),lip.y-0.675)
 	if data.get("cups",false):
 		# s_street1.c: 井旁用绳索绑著几只杯子供人取水喝 — cups on cords from the crossbar.
 		for i: int in 3:

@@ -222,32 +222,32 @@ layout_path = "res://data/temple/voxel/temple1_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -272)
-metadata/look = {"kind": "deity", "height": 2.3, "base": 0.8}
+metadata/look = {"kind": "deity", "height": 3.15, "base": 0.82, "mandorla": "237976", "gold": ["d69a36", "b46527", "ffd472"], "robe": "982523", "silk": ["b73525", "eeaa4b", "ffd573"]}
 metadata/footprint = Vector2(176, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -200)
-metadata/look = {"kind": "altar_table", "fresh": true, "wood": "7a2a22", "apron": "a8382a"}
+metadata/look = {"kind": "altar_table", "fresh": true, "wood": "7a2a22", "apron": "a8382a", "brocade": "ffc667", "flowers": ["ffc56c", "fff1d7", "e25342", "ed905f"], "fruit": ["ef7d36", "f5bd47", "be4133", "bdcc68"]}
 metadata/footprint = Vector2(208, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, -144)
-metadata/look = {"kind": "column", "height": 2.9, "column": "a8382a"}
+metadata/look = {"kind": "column", "height": 4.2, "column": "a8382a", "dragon": ["ce8d38", "e0a54e", "8e4821"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(256, -144)
-metadata/look = {"kind": "column", "height": 2.9, "column": "a8382a"}
+metadata/look = {"kind": "column", "height": 4.2, "column": "a8382a", "dragon": ["ce8d38", "e0a54e", "8e4821"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, 160)
-metadata/look = {"kind": "column", "height": 2.9, "column": "a8382a"}
+metadata/look = {"kind": "column", "height": 4.47, "column": "a8382a", "painted": ["28645f", "a73d2a", "dbad5c", "9b5627"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(256, 160)
-metadata/look = {"kind": "column", "height": 2.9, "column": "a8382a"}
+metadata/look = {"kind": "column", "height": 4.47, "column": "a8382a", "painted": ["28645f", "a73d2a", "dbad5c", "9b5627"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

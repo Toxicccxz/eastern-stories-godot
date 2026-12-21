@@ -773,7 +773,7 @@ func _charms(w: float) -> void:
 		s.box(paper,Vector3(0,0.16,0.01),Vector3(0.12,0.04,0.01),"a8473a")
 
 ## Candle stubs in their wax, each flame a flickering little light.
-func _candles(at: Vector3, count: int) -> void:
+func _candles(at: Vector3, count: int, bounce: bool = true) -> void:
 	for i: int in count:
 		var base: Vector3 = at+Vector3(i*0.1-(count-1)*0.05,0,sin(i*2.0)*0.06)
 		var height: float = [0.18,0.1,0.14][i%3]
@@ -786,6 +786,8 @@ func _candles(at: Vector3, count: int) -> void:
 		s.box(flame,Vector3(0,0.05,0),Vector3(0.04,0.1,0.04),"ffd88a")
 		if ambience != null:
 			ambience.flame(flame)
+	if not bounce:
+		return
 	var light := OmniLight3D.new()
 	light.position = at+Vector3(0,0.45,0)
 	light.light_color = Color("ffb867")
@@ -1197,6 +1199,9 @@ func _offerings(w: float, d: float) -> void:
 	var flowers: Array = data.get("flowers",["e04a5a","f2d24a","f4f0e6","d86ab0"])
 	for end: float in [-1.0,1.0]:
 		var at := Vector3(end*(w/2-0.25),0.88,-d*0.15)
+		if data.has("brocade"):
+			_flowering_bough(at, end, flowers)
+			continue
 		s.box(root,at+Vector3(0,0.14,0),Vector3(0.18,0.28,0.18),"3f6f8a")
 		s.box(root,at+Vector3(0,0.3,0),Vector3(0.12,0.06,0.12),"4f86a2")
 		for stem: int in 7:
@@ -1205,6 +1210,15 @@ func _offerings(w: float, d: float) -> void:
 			s.box(root,tip-Vector3(0,0.12,0),Vector3(0.025,0.2,0.025),"4f7a3a")
 			s.box(root,tip,Vector3(0.11,0.09,0.11),String(flowers[(stem+int(end+1.0))%flowers.size()]))
 	var fruit: Array = data.get("fruit",["e8823a","f0a43a","d8503a","e8d06a"])
+	if data.has("brocade"):
+		var thread := String(data["brocade"])
+		for i: int in 17:
+			var x := w*0.022*(i-8)
+			var depth := 0.095 + 0.046 * cos(i * PI * 0.5)
+			s.box(root,Vector3(x,0.37-depth*0.5,d*0.5+0.023),Vector3(w*0.014,depth,0.028),thread)
+			s.box(root,Vector3(x,0.62-depth,d*0.5+0.038),Vector3(w*0.024,0.047,0.012),thread)
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*w*0.35,0.76,d*0.5+0.004),Vector3(w*0.27,0.032,0.023),thread)
 	for plate: int in 4:
 		var x: float = -w*0.33+plate*w*0.22
 		var at := Vector3(x,0.89,d*0.18)
@@ -1240,6 +1254,26 @@ func _offerings(w: float, d: float) -> void:
 	light.set_meta("flicker",0.08)
 	root.add_child(light)
 
+## Cut branches in celadon, with the two sprays growing outwards over the rim.
+func _flowering_bough(at: Vector3, side: float, colors: Array) -> void:
+	s.box(root,at+Vector3.UP*0.18,Vector3(0.25,0.36,0.25),"32625b")
+	s.box(root,at+Vector3.UP*0.21,Vector3(0.33,0.23,0.33),"4d9180")
+	s.box(root,at+Vector3.UP*0.41,Vector3(0.17,0.13,0.17),"437065")
+	s.box(root,at+Vector3.UP*0.48,Vector3(0.22,0.045,0.22),"91be9f")
+	for i: int in 6:
+		var stem := at + Vector3(0,0.48,0)
+		for step: int in 4:
+			var offset := Vector3(side*0.033*(i-2),0.09+0.045*((i+1)%3),0.042*(-1 if i%2 else 1))
+			s.box(root,stem+offset*0.5,Vector3(absf(offset.x)+0.03,offset.y+0.012,0.05),"496034")
+			stem += offset
+			if step == 2:
+				s.box(root,stem+Vector3(0,0,0.045),Vector3(0.16,0.043,0.085),"819143")
+		var petal := String(colors[(i+int(side+1))%colors.size()])
+		s.box(root,stem,Vector3(0.11,0.09,0.19),petal)
+		s.box(root,stem,Vector3(0.19,0.11,0.09),petal)
+		s.box(root,stem+Vector3.UP*0.067,Vector3(0.072,0.043,0.069),"ffdb62")
+
+
 ## A god in his hall (temple1.c: 一尊真武大帝的金身): a gilt figure seated on a throne on a
 ## stepped altar, black hair loose on his shoulders, armour over his robe, a sword upright in his
 ## right hand, his bare feet on a tortoise wound about by a snake (`tortoise`); a flame-shaped
@@ -1266,10 +1300,13 @@ func _deity(w: float, d: float) -> void:
 	s.box(root,Vector3(0,seat+2.28*k,-d*0.42),Vector3(w*0.64,0.12,0.16),String(gold[0]))
 	# The nimbus: a ring of flame-tongues behind the head.
 	var crown := Vector3(0,seat+1.95*k,-d*0.36)
-	for tongue: int in 9:
-		var a: float = PI*0.1+tongue*PI*0.8/8.0
-		s.tilted_box(root,crown+Vector3(cos(a)*0.62*k,sin(a)*0.5*k,0),Vector3(0.12*k,0.34*k,0.04),"c8502a" if tongue%3==0 else String(gold[tongue%2]),Vector3(0,0,a-PI/2))
-	s.box(root,crown+Vector3(0,0,0.01),Vector3(0.9*k,0.9*k,0.03),"e8c868")
+	if data.has("mandorla"):
+		_lotus_back(crown,k,gold,String(data["mandorla"]))
+	else:
+		for tongue: int in 9:
+			var a: float = PI*0.1+tongue*PI*0.8/8.0
+			s.tilted_box(root,crown+Vector3(cos(a)*0.62*k,sin(a)*0.5*k,0),Vector3(0.12*k,0.34*k,0.04),"c8502a" if tongue%3==0 else String(gold[tongue%2]),Vector3(0,0,a-PI/2))
+		s.box(root,crown+Vector3(0,0,0.01),Vector3(0.9*k,0.9*k,0.03),"e8c868")
 	# The figure: lap and shins, armoured chest over the robe, broad shoulders, arms.
 	var front: float = d*0.05
 	s.box(root,Vector3(0,seat+0.42*k,front),Vector3(0.9*k,0.36*k,0.7*k),String(gold[1]))
@@ -1307,8 +1344,25 @@ func _deity(w: float, d: float) -> void:
 		for shoulder: float in [-1.0,1.0]:
 			s.box(root,Vector3(shoulder*0.56*k,seat+1.36*k,-d*0.1),Vector3(0.24*k,0.12*k,0.46*k),String(gold[2]))
 		s.box(root,Vector3(0.44*k,seat+1.9*k,front+0.16*k),Vector3(0.14*k,0.3*k,0.03),"c8ccc8")
-	s.box(root,head+Vector3(0,-0.04*k,0.205*k),Vector3(0.22*k,0.03,0.01),"3a2a20")
-	s.box(root,head+Vector3(0,-0.2*k,0.205*k),Vector3(0.14*k,0.03,0.01),"7a3a2a")
+	if data.has("mandorla"):
+		# Crown pins, beard and layered pauldrons framing the face.
+		for side: float in [-1.0,1.0]:
+			s.box(root,head+Vector3(side*0.094,0.038,0.212)*k,Vector3(0.13,0.048,0.04)*k,hair)
+			s.box(root,head+Vector3(side*0.096,-0.029,0.208)*k,Vector3(0.059,0.038,0.025)*k,"50281a")
+			s.box(root,head+Vector3(side*0.115,0.39,0)*k,Vector3(0.056,0.18,0.12)*k,String(gold[0]))
+			for row: int in 3:
+				var edge := head+Vector3(side*(0.51+row*0.045),-0.28-row*0.095,0)*k
+				s.box(root,edge,Vector3(0.32,0.105,0.5)*k,String(gold[row]))
+				s.box(root,edge+Vector3(0,0,0.265*k),Vector3(0.16,0.054,0.04)*k,robe)
+		for lock: int in 5:
+			var length := 0.35-absf(lock-2)*0.095
+			s.box(root,head+Vector3((lock-2)*0.066,-0.14-length*0.5,0.254)*k,Vector3(0.067,length,0.16)*k,hair)
+		s.box(root,head+Vector3(0,-0.074,0.232)*k,Vector3(0.063,0.1,0.08)*k,String(gold[2]))
+		s.box(root,head+Vector3(0,0.317,0.095)*k,Vector3(0.111,0.136,0.056)*k,robe)
+		s.box(root,Vector3(0,seat+0.69*k,-d*0.1+0.312*k),Vector3(0.18,0.15,0.055)*k,String(gold[2]))
+	else:
+		s.box(root,head+Vector3(0,-0.04*k,0.205*k),Vector3(0.22*k,0.03,0.01),"3a2a20")
+		s.box(root,head+Vector3(0,-0.2*k,0.205*k),Vector3(0.14*k,0.03,0.01),"7a3a2a")
 	if data.get("tortoise",true):
 		# On the lower step, in front of the upper tier.
 		var at := Vector3(0,base*0.6+0.08*k,d*0.42)
@@ -1338,6 +1392,21 @@ func _deity(w: float, d: float) -> void:
 	glow.set_meta("night_energy",0.9)
 	root.add_child(glow)
 
+## Stepped lacquer aureole, gilt edge over overlapping enamel petals.
+func _lotus_back(at: Vector3, k: float, gold: Array, enamel: String) -> void:
+	for rib: int in range(-9,10):
+		var edge := absi(rib)
+		var peak := 1.25 - floorf(edge*0.66)*0.12 - (0.15 if edge%2 else 0.0)
+		var x := rib*0.12
+		var foot := -1.26 + 0.085*edge
+		s.box(root,at+Vector3(x,(peak+foot)*0.5,0.04)*k,Vector3(0.12,peak-foot,0.115)*k,String(gold[0]))
+		s.box(root,at+Vector3(x,(peak+foot)*0.5,0.116)*k,Vector3(0.112,peak-foot-0.14,0.056)*k,enamel)
+		var arc := floorf(9.0*sqrt(1.0-pow(edge*0.1,2.0)))*0.091
+		s.box(root,at+Vector3(x,arc,0.15)*k,Vector3(0.12,0.083,0.054)*k,String(gold[2]))
+		if edge%2 == 0:
+			s.box(root,at+Vector3(x,peak+0.062,0.04)*k,Vector3(0.063,0.13,0.061)*k,"ffcf6d")
+
+
 ## 牌位 (temple2.c: 剑的两旁陪祀著历代掌门人的牌位): a lacquered stand of three steps, on each a
 ## row of spirit tablets, red with gold edges and a gilt inscription, their heights uneven, a
 ## lamp of everlasting oil before them.
@@ -1350,6 +1419,8 @@ func _spirit_tablets(w: float, d: float) -> void:
 		var z: float = d*0.3-step*d*0.28
 		s.box(root,Vector3(0,y/2,z),Vector3(w,y,d*0.3),String(lacquer[step%lacquer.size()]))
 		var row: int = count-step%2
+		if data.has("votive"):
+			s.box(root,Vector3(0,y-0.045,z+d*0.15),Vector3(w,0.045,0.04),"aa6c34")
 		for i: int in row:
 			var x: float = -w*0.4+(i+0.5)*w*0.8/row
 			var th: float = 0.46+fposmod(i*0.29+step*0.41,0.2)
@@ -1357,6 +1428,21 @@ func _spirit_tablets(w: float, d: float) -> void:
 			s.box(root,Vector3(x,y+0.08+th/2,z),Vector3(0.14,th,0.04),String(tablet[(i+step)%tablet.size()]))
 			s.box(root,Vector3(x,y+0.1+th,z),Vector3(0.18,0.05,0.06),"c8a24a")
 			s.box(root,Vector3(x,y+0.08+th*0.5,z+0.022),Vector3(0.03,th*0.7,0.005),"d8b45a")
+			if data.has("votive"):
+				s.box(root,Vector3(x,y+0.149+th,z),Vector3(0.1,0.05,0.06),"e6b871")
+				s.box(root,Vector3(x,y+0.095,z),Vector3(0.29,0.047,0.19),"733822")
+				s.box(root,Vector3(x,y+0.08+th*0.86,z+0.03),Vector3(0.076,0.063,0.019),"ffbd4e")
+	if data.has("votive"):
+		for side: float in [-1.0,1.0]:
+			_candles(Vector3(side*w*0.425,0.3,d*0.373),1,false)
+		var oil := OmniLight3D.new()
+		oil.position = Vector3(0,1.1,d*0.46)
+		oil.light_color = Color(String(data["votive"]))
+		oil.omni_range = minf(w,3.1)
+		oil.set_meta("day_energy",0.58)
+		oil.set_meta("night_energy",1.17)
+		oil.set_meta("flicker",0.044)
+		root.add_child(oil)
 	s.box(root,Vector3(0,0.34,d*0.4),Vector3(0.16,0.08,0.16),"8a7a5a")
 	var flame := Node3D.new()
 	flame.position = Vector3(0,0.42,d*0.4)
@@ -1383,12 +1469,29 @@ func _sword_stand(w: float, d: float) -> void:
 		s.box(root,Vector3(rest*w*0.22,1.08,0),Vector3(0.08,0.2,0.16),"5a3428")
 		s.box(root,Vector3(rest*w*0.22,1.2,0),Vector3(0.1,0.06,0.2),"c8a24a")
 	var blade := Vector3(0,1.26,0)
-	s.box(root,blade,Vector3(w*0.62,0.07,0.08),"2a2a30")
-	s.box(root,blade+Vector3(w*0.33,0,0),Vector3(0.08,0.16,0.14),"c8a24a")
-	s.box(root,blade+Vector3(w*0.41,0,0),Vector3(0.18,0.06,0.06),"5a2a22")
-	s.box(root,blade-Vector3(w*0.31,0,0),Vector3(0.06,0.09,0.1),"c8a24a")
-	for star: int in 7:
-		s.box(root,blade+Vector3(-w*0.22+star*0.09,0.04,sin(star*1.9)*0.02),Vector3(0.025,0.01,0.025),"e8d07a")
+	if data.has("enamel"):
+		# The seven stars follow the ridge of the scabbard, visible from above.
+		var enamel := String(data["enamel"])
+		s.box(root,blade,Vector3(w*0.65,0.136,0.176),enamel)
+		for band: float in [-0.31,-0.21,0.21,0.31]:
+			s.box(root,blade+Vector3(w*band,0,0),Vector3(0.065,0.158,0.198),"e5bb65")
+		s.box(root,blade+Vector3(w*0.334,0,0),Vector3(0.09,0.288,0.27),"c8a24a")
+		s.box(root,blade+Vector3(w*0.42,0,0),Vector3(w*0.16,0.098,0.115),"752621")
+		for ring: int in 5:
+			s.box(root,blade+Vector3(w*(0.366+ring*0.032),0,0),Vector3(0.034,0.108,0.132),"e1b35d")
+		var stars: Array[float] = [-0.04,0.047,0.047,-0.04,0.0,0.047,0.047]
+		for star: int in stars.size():
+			s.box(root,blade+Vector3((star-3)*w*0.054,0.08,stars[star]),Vector3(0.045,0.026,0.045),"fae2a8:glow")
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*w*0.37,0.673,d*0.5+0.024),Vector3(0.034,0.358,0.019),enamel)
+		s.box(root,Vector3(0,0.522,d*0.5+0.024),Vector3(w*0.74,0.026,0.019),"ffe38e")
+	else:
+		s.box(root,blade,Vector3(w*0.62,0.07,0.08),"2a2a30")
+		s.box(root,blade+Vector3(w*0.33,0,0),Vector3(0.08,0.16,0.14),"c8a24a")
+		s.box(root,blade+Vector3(w*0.41,0,0),Vector3(0.18,0.06,0.06),"5a2a22")
+		s.box(root,blade-Vector3(w*0.31,0,0),Vector3(0.06,0.09,0.1),"c8a24a")
+		for star: int in 7:
+			s.box(root,blade+Vector3(-w*0.22+star*0.09,0.04,sin(star*1.9)*0.02),Vector3(0.025,0.01,0.025),"e8d07a")
 	var tassel := Node3D.new()
 	tassel.position = blade+Vector3(w*0.5,0,0)
 	root.add_child(tassel)
@@ -1409,12 +1512,28 @@ func _scripture_table(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.44,d/2+0.03),Vector3(w+0.04,0.84,0.02),cloth)
 	s.box(root,Vector3(0,0.1,d/2+0.04),Vector3(w+0.04,0.06,0.02),"d8b04a")
 	var covers: Array = data.get("covers",["2f4a7a","c8a03a","3a5a8a","b89030"])
+	var silk: bool = data.get("silk",false)
+	if silk:
+		# Silk panels alternate with brass knots and short tassels below the hem.
+		var panels := maxi(2,roundi(w/0.52))
+		for i: int in panels:
+			var at := Vector3((i-(panels-1)*0.5)*w/panels,0.46,d/2+0.055)
+			s.box(root,at,Vector3(w/panels*0.92,0.65,0.02),"ad2717" if i%2 else "931917")
+			s.box(root,at,Vector3(0.039,0.75,0.053),"692321")
+			s.box(root,at+Vector3(0,0,0.038),Vector3(0.16,0.078,0.034),"e8b658")
+			s.box(root,at+Vector3(0,0,0.064),Vector3(0.074,0.163,0.032),"fcc767")
+			s.box(root,at+Vector3(0,-0.308,0.038),Vector3(0.068,0.24,0.05),"dfa846")
 	var stacks: int = maxi(2,floori(w/0.5))
 	for stack: int in stacks:
 		var x: float = -w*0.38+stack*w*0.76/maxf(1,stacks-1)
 		for book: int in 2+stack%3:
 			s.box(root,Vector3(x,0.92+book*0.07,0),Vector3(0.34,0.06,0.46),String(covers[(stack+book)%covers.size()]))
 			s.box(root,Vector3(x+0.172,0.92+book*0.07,0),Vector3(0.01,0.05,0.44),"e8e0c8")
+		if silk:
+			var top := Vector3(x,0.961+(1+stack%3)*0.07,0)
+			s.box(root,top+Vector3(0.07,0,-0.03),Vector3(0.094,0.023,0.29),"ffe1a3")
+			for stitch: int in 3:
+				s.box(root,top+Vector3(-0.13,0,(stitch-1)*0.141),Vector3(0.081,0.021,0.032),"edc06c")
 	_candles(Vector3(-w/2+0.2,0.88,-d*0.25),1)
 	# 木鱼 (`fish`): the wooden fish and its beater, for the chanting.
 	if data.get("fish",false):

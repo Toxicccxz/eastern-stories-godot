@@ -65,6 +65,17 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(seat,Vector3(0,0.42,0),Vector3(w*0.69,0.12,d*0.27),_shade(wood,0.12,"987149"))
 				for x: float in [-w*0.26,w*0.26]:
 					s.box(seat,Vector3(x,0.19,0),Vector3(0.13,0.38,0.17),_shade(wood,0.4,"654933"))
+			if data.get("reading", false):
+				_book(Vector3(-w*0.24,1.045,-0.12),"365155")
+				_book(Vector3(-w*0.21,1.145,-0.096),"b77938")
+				# An unrolled letter between a pair of turned wooden rods.
+				s.box(root,Vector3(0.24,1.013,0.04),Vector3(0.62,0.035,0.49),"f1dba1")
+				for side: int in [-1,1]:
+					s.box(root,Vector3(0.24+0.316*side,1.035,0.04),Vector3(0.067,0.068,0.55),"864531")
+				for i: int in 5:
+					s.box(root,Vector3(0.422-0.088*i,1.036,-0.015),Vector3(0.028,0.011,0.30-0.035*(i%3)),"49382a")
+				s.box(root,Vector3(0.09,1.036,0.20),Vector3(0.063,0.01,0.063),"af3017")
+				return true
 			# `set`: what is on it instead (VoxelLife draws it); a plain setting otherwise.
 			if data.has("set"):
 				return true
@@ -145,6 +156,24 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w/2+0.08,w/2-0.08]:
 				for z: float in [-d/2+0.08,d/2-0.08]:
 					s.box(root,Vector3(x,0.5,z),Vector3(0.16,1.0 if x<0 else 0.86,0.16),"5c3f2b")
+			if data.has("stitch"):
+				# A doubled cuff with a running lozenge stitch and a rolled blanket at the foot.
+				var yarn := String(data["stitch"])
+				for i: int in 2:
+					s.box(root,Vector3(w*(-0.197+0.052*i),0.71,0),Vector3(0.14,0.057,d-0.16),"e9d9af" if i==0 else yarn)
+				for i: int in 7:
+					var z := (i-3)*(d-0.28)/7.0
+					s.box(root,Vector3(-0.19*w,0.743,z),Vector3(0.102,0.013,0.058),quilt)
+					s.box(root,Vector3(-0.19*w,0.742,z),Vector3(0.05,0.013,0.117),quilt)
+				var roll := Vector3(w*0.362,0.798,0)
+				s.box(root,roll,Vector3(0.32,0.216,d*0.75),quilt)
+				s.box(root,roll+Vector3.UP*0.129,Vector3(0.232,0.063,d*0.75),quilt)
+				for side: int in [-1,1]:
+					s.box(root,roll+Vector3(0,0.018,side*d*0.224),Vector3(0.333,0.30,0.065),yarn)
+					s.box(root,roll+Vector3(0,0,side*d*0.38),Vector3(0.19,0.10,0.025),"efe0c3")
+				for slat: int in 9:
+					var z := (slat-4)*(d-0.34)/9.0
+					s.box(root,Vector3(-w/2+0.134,1.09,z),Vector3(0.047,0.368,0.081),"ae7541")
 			if data.has("drape"):
 				Textiles.new().bed(s,root,w,d,String(data["drape"]))
 			elif data.has("canopy"):
@@ -169,6 +198,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.get("copying",false):
+				_copy_roll(w,d)
+				return true
 			if data.get("tea_pair",false):
 				Tableware.new(s,root,ambience).tea_pair(Vector3(0,1.245,-d*0.15))
 				return true
@@ -287,6 +319,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					for leaf: int in 3:
 						s.tilted_box(panel,Vector3(stem+0.08,tall*0.4+leaf*tall*0.17,0.115),Vector3(pw*0.28,0.055,0.02),tone,Vector3(0,0,-0.45))
 		"wall_scroll":
+			if data.get("aureole",false):
+				_gilt_portrait(w,data)
+				return true
 			if data.get("rope",false):
 				# center.c: 整幅字画是用一条很粗的绳子挂起来的 — a thick cord from the roller's ends up
 				# to an iron hook under the beam.
@@ -392,6 +427,60 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## A half-copied text on a silk-backed roll, with ink and a vermilion seal.
+func _copy_roll(w: float, d: float) -> void:
+	var p := Vector3(0,1.26,-d*0.15)
+	s.box(root,p,Vector3(w*0.5,0.03,d*0.53),"ba8541")
+	s.box(root,p+Vector3(0,0.026,0),Vector3(w*0.46,0.023,d*0.46),"f3dba5")
+	for side: int in [-1,1]:
+		var at := p+Vector3(side*w*0.25,0.06,0)
+		s.box(root,at,Vector3(0.083,0.083,d*0.63),"40201a")
+		s.box(root,at,Vector3(0.15,0.15,d*0.52),"e3c08b")
+	for i: int in 6:
+		for j: int in (2 if i==5 else 5):
+			s.box(root,p+Vector3(w*(0.17-i*0.048),0.045,d*(j-2)*0.075),Vector3(0.044+0.022*((i+j)%2),0.014,0.071),"503826")
+	s.box(root,p+Vector3(-w*0.17,0.045,d*0.12),Vector3(0.129,0.014,0.129),"c01d0f")
+	for i: int in 3:
+		_book(p+Vector3(-w*0.383,0.036+0.102*i,-0.06+i*0.045),"215059" if i%2 else "2e3858")
+	var cup := p+Vector3(w*0.36,0,-d*0.143)
+	s.box(root,cup+Vector3(0,0.12,0),Vector3(0.22,0.26,0.22),"846032")
+	for i: int in 3:
+		var at := cup+Vector3((i-1)*0.073,0.38-i*0.043,0)
+		s.tilted_box(root,at,Vector3(0.044,0.47,0.044),"d29857",Vector3(0,0,(1-i)*0.17))
+		s.box(root,at+Vector3((i-1)*0.04,0.24,0),Vector3(0.049,0.089,0.049),"231e1c")
+	s.box(root,p+Vector3(w*0.36,0.02,0.184),Vector3(0.36,0.068,0.24),"485250")
+	s.box(root,p+Vector3(w*0.36,0.06,0.184),Vector3(0.24,0.017,0.17),"181c21")
+
+
+## Brocade hanging: the halo, cap and beard are bands of colour in the paper.
+func _gilt_portrait(w: float, data: Dictionary) -> void:
+	var robe := String(data.get("robe","354a73"))
+	var hat := String(data.get("hat","201e1f"))
+	var beard := String(data.get("beard","f1e3c8"))
+	s.box(root,Vector3(0,2.43,0.03),Vector3(w,2.74,0.06),"296063")
+	s.box(root,Vector3(0,2.5,0.08),Vector3(w*0.84,2.25,0.046),"f2d399")
+	for y: float in [1.06,3.8]:
+		s.box(root,Vector3(0,y,0.05),Vector3(w+0.09,0.091,0.11),"532216")
+		for side: int in [-1,1]:
+			s.box(root,Vector3(side*(w*0.5+0.06),y,0.05),Vector3(0.12,0.13,0.13),"c79c49")
+	var width: Array[int] = [3,6,8,9,9,9,8,6,3]
+	for i: int in width.size():
+		s.box(root,Vector3(0,2.47+i*0.126,0.118),Vector3(w*width[i]*0.062,0.126,0.033),"d89430")
+	s.box(root,Vector3(0,2.91,0.151),Vector3(w*0.25,0.55,0.047),"ba6637")
+	s.box(root,Vector3(0,3.15,0.18),Vector3(w*0.32,0.14,0.041),hat)
+	s.box(root,Vector3(0,3.32,0.18),Vector3(w*0.18,0.21,0.041),hat)
+	s.box(root,Vector3(0,3.24,0.211),Vector3(0.081,0.11,0.025),"edc264")
+	for i: int in 5:
+		s.box(root,Vector3(0,2.537-i*0.227,0.161),Vector3(w*(0.34+minf(i,3)*0.107),0.227,0.039),robe)
+	for side: int in [-1,1]:
+		s.box(root,Vector3(side*w*0.068,2.93,0.189),Vector3(w*0.077,0.06,0.033),hat)
+		s.box(root,Vector3(side*w*0.10,2.58,0.204),Vector3(w*0.061,0.41,0.035),beard)
+		s.box(root,Vector3(side*w*0.173,2.13,0.203),Vector3(w*0.048,0.52,0.032),"d69844")
+	for i: int in 3:
+		s.box(root,Vector3(0,2.63-i*0.257,0.225),Vector3(w*(0.18-i*0.057),0.257,0.036),beard)
+	s.box(root,Vector3(-w*0.333,1.54,0.128),Vector3(0.135,0.14,0.04),"c02e13")
+
 
 ## 纺车 (farmhouse1.c: 屋角落里的纺车): a low bench, the big spoked wheel upright at one end, the
 ## spindle and a hank of thread at the other, a bobbin basket beside it.

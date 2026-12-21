@@ -176,27 +176,27 @@ layout_path = "res://data/temple/voxel/book_room1_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(88, -192)
-metadata/look = {"kind": "bookcase"}
+metadata/look = {"kind": "bookcase", "volumes": true}
 metadata/footprint = Vector2(240, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(288, -8)
-metadata/look = {"kind": "bookcase", "rotation": -90}
+metadata/look = {"kind": "bookcase", "rotation": -90, "volumes": true}
 metadata/footprint = Vector2(32, 208)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-304, 104)
-metadata/look = {"kind": "bookcase", "rotation": 90}
+metadata/look = {"kind": "bookcase", "rotation": 90, "volumes": true}
 metadata/footprint = Vector2(32, 112)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(152, 192)
-metadata/look = {"kind": "bookcase", "rotation": 180}
+metadata/look = {"kind": "bookcase", "rotation": 180, "volumes": true}
 metadata/footprint = Vector2(144, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(16, -8)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "copying": true, "wood": "693326"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]

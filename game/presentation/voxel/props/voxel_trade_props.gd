@@ -107,6 +107,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"936a49")
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
+			if kind == "bookcase" and data.get("volumes",false):
+				_archive(w, d)
+				return true
 			if kind == "weapon_rack" and data.has("open_rack"):
 				_open_rack(w, d, wood, data["open_rack"])
 				return true
@@ -272,6 +275,47 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## Books lie flat in open bays, next to tied cases and rolls. The ends of the
+## paper have gone yellow; the cloth covers reach just beyond their edges.
+func _archive(w: float, d: float) -> void:
+	var bays := maxi(1, floori(w / 1.02))
+	var pitch := (w - 0.14) / bays
+	var oak := "683223"
+	for col: int in bays+1:
+		s.box(root, Vector3(-w/2+0.07+pitch*col,1.4,0), Vector3(0.105,2.78,d), oak)
+	for row: int in 4:
+		var y := 0.18+row*0.87
+		s.box(root, Vector3(0,y,0), Vector3(w,0.10,d*0.982), "895032")
+		if row == 3:
+			break
+		# Low rails keep the paper on the shelves, still visible from the back.
+		s.box(root,Vector3(0,y+0.13,-d*0.447),Vector3(w-0.11,0.075,0.06),"5c2b1e")
+		for col: int in bays:
+			var roll := col * 5 + row * 3 + bays
+			var p := Vector3((col-(bays-1)*0.5)*pitch,y+0.05,0)
+			var breadth := pitch*0.74
+			var binding: String = ["315162","37585a","9a5230","474157","77522d"][(roll+col)%5]
+			if roll%4 == 1:
+				for i: int in 3:
+					var half := 0.24+0.052*((i+row)%3)
+					var centre := p + Vector3((i-1)*pitch*0.25,half,0)
+					s.box(root,centre,Vector3(0.19,half*2,0.20),"dac08b")
+					s.box(root,centre,Vector3(0.22,0.089,0.22),binding)
+				continue
+			if roll%3 == 1:
+				s.box(root,p+Vector3(0,0.235,0),Vector3(breadth,0.47,d*0.72),binding)
+				for side: int in [-1,1]:
+					s.box(root,p+Vector3(side*breadth*0.31,0.24,0),Vector3(0.048,0.49,d*0.735),"bd944d")
+				s.box(root,p+Vector3(0,0.28,d*0.37),Vector3(breadth*0.25,0.23,0.045),"f5dfaa")
+				continue
+			for i: int in 2 + roll%3:
+				var at := p + Vector3(0.038*sin(roll+i),0.08+i*0.16,d*0.041*cos(roll+i))
+				s.box(root,at,Vector3(breadth-0.04,0.13,d*0.68),"c29965" if (i+row)%2 else "e6c88c")
+				s.box(root,at+Vector3(0,0.079,0),Vector3(breadth,0.03,d*0.71),binding)
+				s.box(root,at+Vector3(breadth*0.29,0,d*0.339),Vector3(0.11,0.14,0.043),"7b2e20")
+	s.box(root,Vector3(0,2.87,0),Vector3(w,0.09,d),"492019")
+	s.box(root,Vector3(0,2.83,d*0.502),Vector3(w*0.95,0.025,0.035),"c5964e")
 
 ## 书摊 (w_street1.c: 南边则是一间书肆): a low board on two trestles before the shop, stacks of
 ## stitched books in their blue and brown covers, a few scrolls in a crock at one end, one book
@@ -906,7 +950,32 @@ func _shield_rack(w: float, d: float, data: Dictionary) -> void:
 		if i%3==1:
 			s.box(shield,Vector3(0.1,radius+0.14,0.035),Vector3(0.05,0.14,0.02),"c8b08a")
 
+## A laced striking pad over a square core, with worn dowels projecting
+## through the bindings. Keep even the toe inside the one-tile plinth.
+func _padded_post(wood: String, wrap: String) -> void:
+	s.box(root,Vector3(0,0.075,0),Vector3(0.9,0.15,0.87),"484343")
+	s.box(root,Vector3(0,0.192,0),Vector3(0.73,0.09,0.70),"7c7261")
+	for side: int in [-1,1]:
+		s.box(root,Vector3(side*0.28,0.28,-0.08),Vector3(0.09,0.14,0.39),"392a20")
+		s.box(root,Vector3(side*0.18,1.47,0.14),Vector3(0.109,0.115,0.58),"b87c43")
+		s.box(root,Vector3(side*0.18,1.47,0.435),Vector3(0.09,0.096,0.022),"d5a874")
+	s.box(root,Vector3(0,1.08,-0.092),Vector3(0.36,1.78,0.34),wood)
+	s.box(root,Vector3(0,1.986,-0.092),Vector3(0.31,0.032,0.29),"ba8653")
+	for y: float in [0.40,0.81,1.63,1.85]:
+		s.box(root,Vector3(0,y,-0.092),Vector3(0.39,0.072,0.37),"473127")
+	for i: int in 7:
+		s.box(root,Vector3(0,0.91+0.077*i,-0.09),Vector3(0.43,0.075,0.42),
+			"cd9c68" if i==0 or i==6 else wrap)
+	for j: int in 3:
+		s.box(root,Vector3(-0.115,1.023+0.083*j,0.127),Vector3(0.078,0.023,0.017),"e1be84")
+	s.box(root,Vector3(0,0.662,0.23),Vector3(0.11,0.11,0.47),"ae7038")
+	s.box(root,Vector3(0,0.505,0.409),Vector3(0.113,0.24,0.114),"8f582f")
+
+
 func _training_post(data: Dictionary) -> void:
+	if data.has("wrap"):
+		_padded_post(String(data.get("wood","845033")),String(data["wrap"]))
+		return
 	var wood: String = String(data.get("wood","7a5a3e"))
 	s.box(root,Vector3(0,0.1,0),Vector3(0.6,0.2,0.6),"6a5a48")
 	s.box(root,Vector3(0,1.0,0),Vector3(0.3,1.8,0.3),wood)
