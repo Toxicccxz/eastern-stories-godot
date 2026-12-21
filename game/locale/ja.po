@@ -16409,11 +16409,11 @@ msgstr "{npc}の直弟子ではないので、{npc}のレベル（{teacher}）�
 msgid "背叛师门 {count} 次，{npc}能教你的都教了"
 msgstr "師門に背いた回数{count}回、{npc}が教えてくれることはもうない"
 
-msgid "{level} 级要再学，须实战经验 ≥ {required}"
-msgstr "レベル{level}から先へ学ぶには実戦経験 ≥ {required}が必要"
+msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+msgstr "レベル{level}まで学べる。それ以上は実戦経験が{required}以上必要"
 
-msgid "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
-msgstr "経験不足：先へ学ぶには実戦経験 ≥ {required}が必要（現在 {have}）"
+msgid "实战经验不足，需 {required}，现有 {have}"
+msgstr "実戦経験が不足。必要値 {required}、現在値 {have}"
 
 msgid "学不了：{npc}不肯指点你。"
 msgstr "学べない：{npc}が教えてくれない。"

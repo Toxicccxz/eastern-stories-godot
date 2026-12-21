@@ -102,6 +102,7 @@ static func quote_line(quote: LearnQuote, teacher: String, skill: SkillDefinitio
 		if quote.now.failure_reason in [LearnResult.FailureReason.RECOGNITION_REJECTED, LearnResult.FailureReason.RECOGNITION_POLICY_ABSENT]:
 			return _t(QUOTE_NOT_TAUGHT).format({"npc": npc})
 		return ""
+	var heading: String = QUOTE_UP_TO if quote.ceiling > quote.level else QUOTE_NOT_NOW
 	var why: String = ""
 	match quote.bound:
 		LearnQuote.Bound.TEACHER:
@@ -116,7 +117,8 @@ static func quote_line(quote: LearnQuote, teacher: String, skill: SkillDefinitio
 			# valid_learn()'s refusal is a sentence: inside the brackets, without its full stop.
 			why = _t(refusal if not refusal.is_empty() else "依你目前的能力，没有办法学习这种技能。").trim_suffix("。") # NO_TRANSLATE
 		LearnQuote.Bound.EXPERIENCE:
-			why = _t(QUOTE_EXPERIENCE if quote.ceiling > quote.level else QUOTE_EXPERIENCE_NOW)
+			# The two-line preview needs the numbers, not a second copy of the level.
+			heading = QUOTE_EXPERIENCE if quote.ceiling > quote.level else QUOTE_EXPERIENCE_NOW
 		LearnQuote.Bound.AUTHORED:
 			# 番坊 D: the skill's own `learn` refusal, as the master would say it.
 			var authored: String = skill.learn_armor_refusal if quote.now.failure_reason == LearnResult.FailureReason.ARMOR_TYPE_MISSING else skill.learn_forbidden_refusal
@@ -126,8 +128,8 @@ static func quote_line(quote: LearnQuote, teacher: String, skill: SkillDefinitio
 		"cap": quote.teacher_level - quote.betrayals * 20, "level": quote.ceiling,
 		"required": quote.required_experience, "have": quote.experience,
 	}
-	why = why.format(values)
-	var head: String = _t(QUOTE_UP_TO if quote.ceiling > quote.level else QUOTE_NOT_NOW).format({"level": quote.ceiling, "why": why})
+	values["why"] = why.format(values)
+	var head: String = _t(heading).format(values)
 	var problem: String = ""
 	match quote.now.failure_reason:
 		LearnResult.FailureReason.POTENTIAL_EXHAUSTED:
@@ -148,7 +150,7 @@ static func quote_line(quote: LearnQuote, teacher: String, skill: SkillDefinitio
 const QUOTE_UP_TO: String = "还能学到 {level} 级（{why}）"
 # TRANSLATORS: the teacher panel under a skill the student cannot learn now: {why} one of the QUOTE_ reasons below.
 const QUOTE_NOT_NOW: String = "学不了：{why}"
-# TRANSLATORS: ends the teacher panel's line under a skill: {head} QUOTE_UP_TO or QUOTE_NOT_NOW.
+# TRANSLATORS: ends the teacher panel's line under a skill: {head} says how far the student can learn, or what stops them now.
 const QUOTE_LINE: String = "{head}。"
 # TRANSLATORS: the same with what stops a learn right now: {problem} (潜能已经用完, 精不够 …).
 const QUOTE_LINE_NOW: String = "{head}；{problem}。"
@@ -162,10 +164,10 @@ const QUOTE_BETRAYAL: String = "背叛师门 {count} 次，{npc}只教到 {teach
 const QUOTE_NOT_DIRECT: String = "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
 # TRANSLATORS: why the student cannot learn (master.c prevent_learn()): betrayed a family {count} times, {npc} teaches them no more of it.
 const QUOTE_BETRAYAL_DONE: String = "背叛师门 {count} 次，{npc}能教你的都教了"
-# TRANSLATORS: why the student can learn no higher than {level} for now: learning at {level} needs {required} combat_exp (learn.c: level³/10).
-const QUOTE_EXPERIENCE: String = "{level} 级要再学，须实战经验 ≥ {required}"
-# TRANSLATORS: why the student cannot learn now: their level needs {required} combat_exp, they have {have}.
-const QUOTE_EXPERIENCE_NOW: String = "经验不足，要再学须实战经验 ≥ {required}（你 {have}）"
+# TRANSLATORS: two lines on the teacher page. The student can reach {level} now. Going beyond it needs {required} combat_exp.
+const QUOTE_EXPERIENCE: String = "能学到 {level} 级，再学须实战经验 ≥ {required}"
+# TRANSLATORS: two lines on the teacher page. The next lesson needs {required} combat_exp, the student has only {have}.
+const QUOTE_EXPERIENCE_NOW: String = "实战经验不足，需 {required}，现有 {have}"
 # TRANSLATORS: the teacher panel under a skill when the teacher ({npc}) does not teach the student (recognize_apprentice()).
 const QUOTE_NOT_TAUGHT: String = "学不了：{npc}不肯指点你。"
 # TRANSLATORS: what stops a learn now: no potential left.
