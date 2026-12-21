@@ -1,47 +1,77 @@
 {
   "indoor": true,
   "courtyard": true,
-  "camera_size": 20,
+  "camera_size": 13.7,
   "note": "melonguard.c: 茅草铺顶，竹竿作架的棚子: no walls, bamboo poles and a low rail, the melon field north through them; the watchmen's pallet and jar.",
   "palette": {
     "wood": ["b8a878", "c0b080", "ac9c70"],
-    "wall": "8a8a4a"
+    "wall": "8a8a4a",
+    "beam": "7c592e",
+    "footing": ["554228", "694927", "886734", "987a40"],
+    "floor_wear": {"floor_yard": "ad8b57"}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["b4cabc", "8897b8"],
+    "ambient_energy": [0.52, 0.405],
+    "sun": ["ffebc6", "abbddd"],
+    "sun_energy": [0.69, 0.32],
+    "sun_angle": {"day": [-37, 51], "night": [-43, -52]},
+    "window_glow": 1.03,
+    "lamp_glow": 1.06,
+    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44}
   },
   "wall_height": 2.8,
   "life": {
-    "village.melonguard": {"hang": 0.0, "ambience": [{"kind": "flies", "max": 1}, {"kind": "dust", "color": "d8c49a", "count": 8, "height": [0.1, 1.0]}], "note": "the watchmen's things are the layout's: no walls to hang on"}
+    "village.melonguard": {"hang": 0.0, "ambience": [{"kind": "flies", "max": 1}, {"kind": "moths", "count": 1, "max": 1}], "note": "the watchmen's things are the layout's: no walls to hang on"}
   },
   "wall_looks": [
-    {"rect": [-320, -256, 320, 256], "style": "posts", "colors": ["8e8e4c", "82823f", "9a9a58"], "every": 3, "note": "melonguard.c: 竹竿作架"}
+    {"rect": [-320, -256, 320, 256], "style": "posts", "colors": ["947737", "92873d", "687539", "a99943"], "every": 3, "note": "melonguard.c: 竹竿作架"}
   ],
   "ground": {
-    "floor_yard": {"style": "scree", "colors": ["b8a478", "c4b084", "ac986c"], "gravel": 0.3, "stones": 0.02, "pebbles": ["d0bc8c", "b8a478"], "note": "sand tracked in from the field"}
+    "floor_yard": {"style": "scree", "packed": true, "colors": ["a78352", "af905d", "c2a36c", "ad8f62", "af9357"], "gravel": 0.145, "stones": 0.017, "pebbles": ["bda07c", "937551", "806244", "a28b64"]},
+    "boundary": {"colors": ["877143", "8e803e", "aa9250"]}
   },
   "flora": {
     "grass_density": 0.0,
     "butterflies": 3,
-    "wind": 0.2,
-    "density": {"floor_yard": 0.04}
+    "wind": 0.19,
+    "density": {"floor_yard": 0.195}
   },
-  "actors": {
-  },
+  "actors": {},
   "props": [
-    {"kind": "far_ground", "at": [120, 0], "size": [1500, 1600], "elevation": -0.32, "colors": ["b8a06c"], "trees": 0, "note": "the field all round"},
-    {"kind": "far_ground", "at": [-620, 120], "size": [520, 1500], "elevation": -0.26, "colors": ["669848"], "trees": 10, "crowns": ["527e3e", "628e46", "749e4e"], "note": "west: the path and its willows"},
-    {"kind": "far_ground", "at": [120, 640], "size": [1500, 500], "elevation": -0.24, "colors": ["6e9c4c"], "trees": 6, "crowns": ["527e3e", "628e46"], "clearing": [0, 2.5, 14, 4], "clearing_color": "7e9a5c", "roofs": 3, "walls": ["9c9e96"], "roof_colors": ["596064", "555c60"], "note": "melonguard.c: 往南能看到地主田老财的宅院"},
-    {"kind": "melon_vines", "at": [-160, -330], "size": [128, 56], "count": 6},
-    {"kind": "melon_vines", "at": [60, -310], "size": [128, 56], "count": 6},
-    {"kind": "melon_vines", "at": [240, -340], "size": [112, 56], "count": 5},
-    {"kind": "melon_vines", "at": [-40, -420], "size": [128, 56], "count": 6},
-    {"kind": "melon_vines", "at": [160, -440], "size": [128, 56], "count": 5},
-    {"kind": "melon_vines", "at": [400, -120], "size": [112, 64], "count": 5},
-    {"kind": "melon_vines", "at": [400, 80], "size": [112, 56], "count": 5},
-    {"kind": "melon_vines", "at": [440, -300], "size": [112, 56], "count": 5},
+    {"kind": "far_ground", "at": [0, 0], "size": [1184, 1120], "elevation": -0.32, "colors": ["644e35", "84683b", "887044", "906d39", "84613a", "a78346"], "trees": 0, "note": "the field all round", "furrows": true},
+    {"kind": "far_ground", "at": [-620, 120], "size": [520, 1500], "elevation": -0.26, "colors": ["557039"], "trees": 10, "crowns": ["527e3e", "628e46", "749e4e"], "note": "west: the path and its willows"},
+    {"kind": "far_ground", "at": [120, 640], "size": [1500, 500], "elevation": -0.24, "colors": ["7c8041"], "trees": 6, "crowns": ["527e3e", "628e46"], "clearing": [0, 2.5, 14, 4], "clearing_color": "7e9a5c", "roofs": 3, "walls": ["9c9e96"], "roof_colors": ["596064", "555c60"], "note": "melonguard.c: 往南能看到地主田老财的宅院"},
+    {"kind": "melon_vines", "at": [-160, -330], "size": [128, 56], "count": 6, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [60, -310], "size": [128, 56], "count": 6, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [240, -340], "size": [112, 56], "count": 5, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [-40, -420], "size": [128, 56], "count": 6, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [160, -440], "size": [128, 56], "count": 5, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [400, -120], "size": [112, 64], "count": 5, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [400, 80], "size": [112, 56], "count": 5, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
+    {"kind": "melon_vines", "at": [440, -300], "size": [112, 56], "count": 5, "colors": ["365d33", "487530", "668939", "97ac38"], "elevation": -0.17},
     {"kind": "straw_patch", "at": [120, 150], "size": [120, 40]},
-    {"kind": "hanging_lantern", "at": [40, 40], "elevation": 2.2, "note": "the watchman's lamp"},
-    {"kind": "pole_eaves", "at": [0, 0], "size": [640, 512], "note": "茅草铺顶: only its eaves drawn, so the room stays in view"}
-  ]
+    {"kind": "hanging_lantern", "at": [28, 23], "height": 2.51, "ribbed": 0.72, "paper": "b94c26", "glow": "ffc27a"},
+    {"kind": "pole_eaves", "at": [0, 0], "size": [544, 416], "note": "茅草铺顶: only its eaves drawn, so the room stays in view", "height": 2.86, "deep": 0.74, "gourds": 3, "colors": ["b18436", "b58c42", "d2a257", "926b2b"]},
+    {"kind": "straw_patch", "at": [181, -107], "size": [81, 32]},
+    {"kind": "rug", "at": [95, 136], "size": [100, 51], "cloth": "a8854c", "border": "594b24", "weave": "waves", "motif": "d6b57a"},
+    {"kind": "melon_vines", "at": [-348, -312], "size": [179, 98], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [-490, -170], "size": [185, 161], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [-356, 42], "size": [96, 199], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [-294, 314], "size": [239, 122], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [-53, 321], "size": [145, 89], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [167, 313], "size": [148, 114], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [397, 247], "size": [229, 107], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [383, -418], "size": [198, 100], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [40, -590], "size": [165, 80], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "melon_vines", "at": [632, -194], "size": [184, 177], "elevation": -0.17, "count": 4, "colors": ["315832", "507b32", "5b8f35", "83a33b"]},
+    {"kind": "ferns", "at": [-146, -232], "size": [131, 32], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [207, -217], "size": [90, 42], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [264, -72], "size": [37, 180], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [-269, -110], "size": [52, 167], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [-269, 109], "size": [42, 123], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [217, 201], "size": [98, 33], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]},
+    {"kind": "ferns", "at": [-80, 199], "size": [127, 32], "count": 7, "scale": 0.71, "fern": ["355724", "628131", "899c43"]}
+  ],
+  "detailed_people": true
 }

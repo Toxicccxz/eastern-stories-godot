@@ -5,6 +5,7 @@ extends RefCounted
 ## what is left on a table and small litter on the floor. Wall things stand on the wall's face
 ## with +z into the room; `seed` varies a piece without changing where it stands.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Crafts = preload("res://presentation/voxel/props/voxel_table_crafts.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
@@ -716,10 +717,22 @@ func _meat_hooks(w: float) -> void:
 		if data.get("cured",false):
 			# 风干了的卤肉 (smallstorage.c): dark, shrunken slabs on strings, gnawed along one edge.
 			var long: float = rng.randf_range(0.4,0.62)
-			s.box(root,Vector3(x,2.02-long*0.6,0.14),Vector3(0.015,long*0.5,0.015),"8a7a5a")
-			s.shard(root,Vector3(x,1.78-long*0.5,0.15),Vector3(0.24,long,0.1),_pick(["4e2a1e","5a3222","643a26"]),rng.randi())
-			s.box(root,Vector3(x+0.04,1.86-long*0.5,0.21),Vector3(0.08,long*0.5,0.01),"7a4a30")
-			s.box(root,Vector3(x+0.11,1.56-long*0.5,0.15),Vector3(0.05,0.07,0.12),"e0d0b0")
+			if not data.get("gnawed",false):
+				s.box(root,Vector3(x,2.02-long*0.6,0.14),Vector3(0.015,long*0.5,0.015),"8a7a5a")
+				s.shard(root,Vector3(x,1.78-long*0.5,0.15),Vector3(0.24,long,0.1),_pick(["4e2a1e","5a3222","643a26"]),rng.randi())
+				s.box(root,Vector3(x+0.04,1.86-long*0.5,0.21),Vector3(0.08,long*0.5,0.01),"7a4a30")
+				s.box(root,Vector3(x+0.11,1.56-long*0.5,0.15),Vector3(0.05,0.07,0.12),"e0d0b0")
+				continue
+			s.box(root,Vector3(x,1.943,0.14),Vector3(0.022,0.34,0.022),"a48652")
+			# The exposed fat stops at each ragged bite along the edge.
+			var rind := _pick(["6b2c1b","963723","783423"])
+			for band: int in 6:
+				var bitten := (band + i * 2) % 5 == 0
+				var width_piece := 0.153 if bitten else 0.259
+				var y := 1.8 - (band + 0.5)*long/6
+				s.box(root, Vector3(x + width_piece*0.5-0.123,y,0.154),Vector3(width_piece,long/6+0.004,0.137), "c88554" if band == 2 else rind)
+				if not bitten:
+					s.box(root,Vector3(x+0.082,y,0.225),Vector3(0.045,long/6,0.028),"d4a066")
 			continue
 		match (i+int(data.get("seed",0)))%3:
 			0:
@@ -877,20 +890,9 @@ func table_set(shapes: Shapes, parent: Node3D, top: float, w: float, d: float, c
 				s.box(root,Vector3(w*0.2-0.17+bead*0.07,top+0.07,0),Vector3(0.05,0.04,0.18),"b79c66")
 			s.tilted_box(root,Vector3(_jitter(w*0.3),top+0.02,d*0.25),Vector3(0.03,0.03,0.3),"b99b68",Vector3(0,_jitter(0.8),0))
 		"toys":
-			# 泥老虎 (farmhouse1.c: 特别是那泥老虎捏的形态生动活泼, 色彩逼真) and the other clay toys, a
-			# wooden sword beside them: what a father made for his child.
-			var tiger := Vector3(-w*0.2,top,0)
-			s.box(root,tiger+Vector3(0,0.09,0),Vector3(0.18,0.14,0.32),"e0a030")
-			s.box(root,tiger+Vector3(0,0.18,0.14),Vector3(0.16,0.14,0.14),"e0a030")
-			for stripe: int in 3:
-				s.box(root,tiger+Vector3(0,0.165,-0.08+stripe*0.08),Vector3(0.19,0.025,0.025),"2a2420")
-			s.box(root,tiger+Vector3(0,0.2,0.215),Vector3(0.1,0.04,0.015),"d84a30")
-			s.box(root,tiger+Vector3(0,0.14,-0.2),Vector3(0.03,0.1,0.1),"2a2420")
-			for x: float in [w*0.02,w*0.14]:
-				s.box(root,Vector3(x,top+0.08,d*0.2),Vector3(0.1,0.16,0.1),_pick(["c84a3a","4a7aa8","e8d8b0"]))
-				s.box(root,Vector3(x,top+0.19,d*0.2),Vector3(0.08,0.07,0.08),"d8b890")
-			s.tilted_box(root,Vector3(w*0.26,top+0.03,-d*0.12),Vector3(0.07,0.03,0.62),"b08a58",Vector3(0,0.5,0))
-			s.tilted_box(root,Vector3(w*0.2,top+0.04,-d*0.02),Vector3(0.22,0.04,0.05),"8a6a42",Vector3(0,0.5,0))
+			Crafts.toys(s, root, top, w, d)
+		"cut_flowers":
+			Crafts.cut_flowers(s, root, top, w, d)
 		"sewing":
 			s.box(root,Vector3(_jitter(w*0.2),top+0.06,_jitter(d*0.15)),Vector3(0.4,0.1,0.32),"a68a55")
 			for spool: int in 3:

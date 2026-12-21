@@ -530,6 +530,45 @@ func _check_furnace(map: WorldMapController) -> void:
 			boxed.append(id)
 	_check(not view.layout.get("items", {}).has("es2:d/choyin/obj/tablet") and not view.objects.is_empty() and boxed.is_empty(),
 		"stove.c: 仙丹 on the floor lie as pills, none a plain box (%d on the floor, boxed %s)" % [view.objects.size(), boxed])
+	_check(view.geometry.cliffs != null and view.geometry.cliffs.face_count > 0, "tongbhill.c: the furnace is inside the cliff")
+	var state := map.session.player_runtime().state
+	_check_firebox(view, true)
+	state.marks["云台说破了"] = 1 # TEST-ONLY: both attendants have left.
+	view.restage()
+	_check_firebox(view, false)
+	state.marks.erase("云台说破了")
+	view.restage()
+
+
+func _check_firebox(view: WorldVoxelView, lit: bool) -> void:
+	const Bed = preload("res://presentation/voxel/props/voxel_iron_furnace.gd")
+	var visible := 0
+	for row: Dictionary in view.geometry.staged_props:
+		var piece: Node3D = row["node"]
+		if row["look"]["kind"] != "pill_furnace" or not piece.visible:
+			continue
+		visible += 1
+		var bed := piece.find_child("Pills", true, false) as Bed
+		var fire := not piece.find_children("*", "OmniLight3D", true, false).is_empty()
+		_check(fire == lit and bed != null and bed.is_processing() == lit, "the fire and pills cool once the boys leave")
+		if not lit or bed == null:
+			continue
+		var air := view.geometry.ambience
+		var clock := air.clock
+		var times := bed._struck.duplicate()
+		var storm: Dictionary = air._bolts[0]
+		air.clock = (10.0 - float(storm["phase"])) * float(storm["every"]) + 0.02
+		air.advance(0.0)
+		bed._process(0.0)
+		var red := 0
+		for at: float in bed._struck:
+			if is_equal_approx(at, air.clock):
+				red += 1
+		_check(red == 1, "a bolt reaches a single pill on the open furnace")
+		bed._struck = times
+		air.clock = clock
+		air.advance(0.0)
+	_check(visible == 1, "one furnace at a time")
 
 
 func _check_guye(map: WorldMapController) -> void:

@@ -1,22 +1,32 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
+  "camera_size": 14.5,
   "note": "home.c: 很破旧的木屋, creaking in the mountain wind; smallstorage.c: 简陋的小厨房, 四壁已被油烟薰的分不出原来的颜色, cured meat on every wall, gnawed; the big rats.",
   "palette": {
-    "wood": ["7a6a52", "82725a", "6e5e48", "8a7a60"],
-    "wall": "7a6a52"
+    "wood": ["64402d", "795238", "76513b", "6f4733", "855633"],
+    "wall": "7a6a52",
+    "beam": "57342b",
+    "footing": ["392923", "60442b", "6e4e3b", "85633c"],
+    "floor_wear": {"floor_wood": "946840", "floor_yard": "5b4735"}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["b7c7c2", "8d9fc3"],
+    "ambient_energy": [0.48, 0.365],
+    "sun": ["f8e2b9", "abbddd"],
+    "sun_energy": [0.47, 0.18],
+    "sun_angle": {"day": [-47, -38], "night": [-54, 42]},
+    "window_glow": 1.03,
+    "lamp_glow": 1.06,
+    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44}
   },
   "wall_looks": [
     {"rect": [-576, -176, -96, 160], "style": "boards", "colors": ["3a3028", "443830", "2e2620", "4a3e34"], "grime": 1.0, "note": "smallstorage.c: 四壁已被油烟薰的分不出原来的颜色"},
-    {"rect": [-128, -240, 560, 240], "style": "boards", "colors": ["7a6a52", "6e5e48", "86765c", "5e5040", "8e7e64"], "grime": 0.7, "note": "home.c: 很破旧的木屋: plank walls, the gaps showing"}
+    {"rect": [-128, -240, 560, 240], "style": "boards", "colors": ["674432", "7b5739", "8d603d", "53352a", "7f5946"], "grime": 0.7, "note": "home.c: 很破旧的木屋: plank walls, the gaps showing"}
   ],
   "life": {
-    "village.smallstorage": {"grime": 1.0, "hangings": ["meat_hooks:cured", "meat_hooks:cured", "string_hang:garlic", "meat_hooks:cured"], "hang": 0.75, "ambience": [{"kind": "smoke"}, {"kind": "flies", "max": 1}]},
-    "village.home": {"hangings": ["straw_cape", "clothes_peg", "tool_hooks:sickles"], "ambience": [{"kind": "dust", "color": "b8ac94", "count": 12, "height": [0.2, 2.2]}]}
+    "village.smallstorage": {"grime": 1.0, "hangings": ["meat_hooks:cured", "meat_hooks:cured", "string_hang:garlic", "meat_hooks:cured", "meat_hooks:cured"], "hang": 0.86, "ambience": [{"kind": "smoke"}, {"kind": "flies", "max": 1}]},
+    "village.home": {"hangings": ["straw_cape", "clothes_peg", "tool_hooks:sickles", "string_hang:garlic"], "ambience": [{"kind": "dust", "count": 6, "color": "ceb697", "height": [0.23, 1.6]}, {"kind": "moths", "count": 1, "max": 1}]}
   },
   "actors": {
     "village.npc.rat": {"body": "crawler", "scale": 0.55, "colors": ["6a5c50", "5a4e44", "7a6c5e"], "spots": "", "name_distance": 200}
@@ -25,9 +35,31 @@
     "village.home.door": {"kind": "old_gate", "leaf": "6a5038", "studs": false}
   },
   "props": [
-    {"kind": "window", "at": [320, -192], "size": [48, 16], "shut": true, "note": "shutters that no longer quite meet"},
-    {"kind": "hanging_lantern", "at": [100, 40], "elevation": 2.3},
-    {"kind": "hanging_lantern", "at": [-340, 20], "elevation": 2.2},
-    {"kind": "bones", "at": [-260, 90], "size": [32, 24], "colors": ["d8ccb0", "c8bca0"], "note": "what the rats left"}
-  ]
+    {"kind": "window", "at": [332, -207], "size": [51, 12], "rotation": 0, "wall_mounted": true, "shut": true},
+    {"kind": "window", "at": [37, -207], "size": [78, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "hanging_lantern", "at": [271, -67], "height": 2.97, "ribbed": 0.8, "paper": "b2672c", "glow": "ffc27a"},
+    {"kind": "hanging_lantern", "at": [-314, 14], "height": 2.78, "ribbed": 0.72, "paper": "ab3f21", "glow": "ffc27a"},
+    {"kind": "light_shaft", "at": [57, -181], "size": [33, 57], "height": 2.57, "rays": 1, "light": "deedcb", "day": 0.36, "night": 0.027, "soft": true, "haze": [0.026, 0.003], "floor_patch": false, "range": 4.1},
+    {"kind": "bones", "at": [-263, 79], "size": [32, 24], "colors": ["bdac8c", "92836d"]},
+    {"kind": "bones", "at": [-404, -65], "size": [21, 14]},
+    {"kind": "meat_hooks", "at": [-380, -143], "size": [69, 12], "wall_mounted": true, "cured": true, "gnawed": true},
+    {"kind": "meat_hooks", "at": [-543, 44], "size": [45, 13], "wall_mounted": true, "rotation": 90, "cured": true, "gnawed": true},
+    {"kind": "rug", "at": [432, 26], "size": [90, 60], "cloth": "72523e", "weave": "waves", "motif": "9e774f", "border": "383523"},
+    {"kind": "slippers", "at": [449, 25], "size": [27, 14], "rotation": -13},
+    {"kind": "leaf_drift", "at": [142, -98], "size": [45, 27], "colors": ["cf4f39", "bc7c53", "9f9a51", "ecad60"]},
+    {"kind": "leaf_drift", "at": [402, 113], "size": [31, 24], "colors": ["7d8f36", "b8513b", "d69a6d"]}
+  ],
+  "wall_height": 3.27,
+  "detailed_people": true,
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["64402d", "795238", "76513b", "6f4733", "855633"], "worn": ["946840", "a77851"]},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 4], "depths": [1, 2], "stones": ["514338", "534839", "624e41", "483c34", "524339"], "bed": "342721", "joint": 0.025, "cracks": 0.077, "broken": 0.024, "sunk": 0.022, "tufts": 0.015, "moss": "46452c", "worn": ["937d61", "a9997c"]},
+    "boundary": {"colors": ["362829", "45302a", "43312c"]}
+  },
+  "reshape": [{"rect": [-544, -144, -112, 144], "from": ["floor_wood", "blocked"], "to": "floor_yard"}],
+  "ambience": {
+    "fall": [
+      {"rect": [95, -180, 265, -94], "count": 4, "height": 2.75, "colors": ["d9877a", "de784c", "f6d999"], "wind": [0.1, 0.18]}
+    ]
+  }
 }

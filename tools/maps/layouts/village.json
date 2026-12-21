@@ -818,7 +818,13 @@
                 "the 封坛: black stone, the ice, the head, the hilt",
                 {
                   "look": {
-                    "kind": "seal_altar"
+                    "kind": "seal_altar",
+                    "stages": [
+                      {"until": {"all": [{"any": [{"mark": "拔了穿灵"}, {"mark": "侮天鬼成形"}, {"mark": "侮天鬼灭了"}]}, {"not": {"any": [{"mark": "瑷伦留在了冰里"}, {"mark": "璃虹留在了冰里"}, {"mark": "南危水留在了冰里"}, {"mark": "萧辟尘留在了冰里"}, {"mark": "你留在了冰里"}]}}]}},
+                      {"present": {"mark": "拔了穿灵"}, "until": {"any": [{"mark": "侮天鬼成形"}, {"mark": "侮天鬼灭了"}]}, "fracture": "exposed"},
+                      {"present": {"mark": "侮天鬼成形"}, "until": {"any": [{"mark": "侮天鬼灭了"}, {"mark": "瑷伦留在了冰里"}, {"mark": "璃虹留在了冰里"}, {"mark": "南危水留在了冰里"}, {"mark": "萧辟尘留在了冰里"}, {"mark": "你留在了冰里"}]}, "fracture": "suspended"},
+                      {"present": {"mark": "侮天鬼灭了"}, "fracture": "empty"}
+                    ]
                   }
                 }
               ]
@@ -1042,7 +1048,8 @@
             "fmhousback.c: 左侧有个猪圈, 几只小白猪",
             {
               "look": {
-                "kind": "pigsty"
+                "kind": "pigsty",
+                "colors": ["82674d", "6e6452", "8d7156", "9a825b"]
               }
             }
           ],
@@ -1056,6 +1063,7 @@
             {
               "look": {
                 "kind": "chicken_coop",
+                "reed": "ba853c",
                 "eggs": 2
               }
             }
@@ -1069,6 +1077,7 @@
             {
               "look": {
                 "kind": "laundry_line",
+                "hem": "efdba6",
                 "clothes": ["6a8aa8", "c8b8a0", "b86a5a"]
               }
             }
@@ -1082,7 +1091,8 @@
             "farmhouse1.c: 阳光顺着窗缝撒在屋角落里的纺车上",
             {
               "look": {
-                "kind": "spinning_wheel"
+                "kind": "spinning_wheel",
+                "yarn": "efe4bd"
               }
             }
           ],
@@ -1097,7 +1107,8 @@
               "look": {
                 "kind": "bed",
                 "rotation": 90,
-                "quilt": "7a8f6a",
+                "quilt": "346f78",
+                "stitch": "d0e0b1",
                 "size": [112, 80]
               }
             }
@@ -1112,7 +1123,8 @@
               "look": {
                 "kind": "bed",
                 "rotation": 90,
-                "quilt": "b8705a",
+                "quilt": "bb4934",
+                "stitch": "ffcc71",
                 "size": [96, 48]
               }
             }
@@ -1140,6 +1152,7 @@
             {
               "look": {
                 "kind": "table",
+                "wood": "8d5736",
                 "set": "toys"
               }
             }
@@ -1232,6 +1245,8 @@
             {
               "look": {
                 "kind": "table",
+                "wood": "674633",
+                "set": "cut_flowers",
                 "askew": 41
               }
             }
@@ -1246,6 +1261,7 @@
             {
               "look": {
                 "kind": "bed",
+                "stitch": "cb975e",
                 "rotation": 90,
                 "quilt": "6a6a5a",
                 "size": [112, 80]
@@ -1326,6 +1342,7 @@
             {
               "look": {
                 "kind": "baskets",
+                "sewing": true,
                 "rotation": 270,
                 "seed": 5
               }
@@ -1439,11 +1456,17 @@
             {
               "look": {
                 "kind": "great_tree",
+                "species": "locust",
+                "moss": "74883d",
+                "roots": 0.53,
+                "blossoms": "f4e7b9",
+                "cones": false,
+                "fallen": ["829d46", "c9b64b", "e7d892"],
                 "occludes": true,
                 "trunk": 1.0,
                 "height": 6.0,
                 "canopy": 6.4,
-                "needles": ["3e6636", "4e7a3e", "5e8a46", "6e9a4e"],
+                "needles": ["214134", "305e38", "4e803c", "7a9f3b", "aabb59"],
                 "bark": ["4e4236", "5e5040", "443a30", "6a5a48"]
               }
             }
@@ -1457,7 +1480,11 @@
             "lordhouse2.c: 很大的八仙桌",
             {
               "look": {
-                "kind": "square_table"
+                "kind": "square_table",
+                "top": "602e23",
+                "trim": "b8874a",
+                "legs": "40231d",
+                "set": "offerings"
               }
             }
           ],
@@ -1471,6 +1498,11 @@
             {
               "look": {
                 "kind": "guan_gong",
+                "back": "74261d",
+                "robe": "136052",
+                "cloth": "a34226",
+                "wood": "522b24",
+                "face": "cb502f",
                 "rotation": 0
               }
             }
@@ -1499,6 +1531,7 @@
             {
               "look": {
                 "kind": "bookcase",
+                "wood": "4b3023",
                 "rotation": 90,
                 "books": 8,
                 "size": [192, 32]
@@ -1515,6 +1548,9 @@
             {
               "look": {
                 "kind": "writing_desk",
+                "copying": true,
+                "lamp": true,
+                "wood": "744932",
                 "size": [136, 64]
               }
             }
@@ -1580,7 +1616,8 @@
             0.94,
             {
               "look": {
-                "kind": "side_table"
+                "kind": "side_table",
+                "flowers": ["e7c078", "d48773"]
               }
             }
           ],
@@ -1704,7 +1741,9 @@
             2,
             {
               "look": {
-                "kind": "well"
+                "kind": "well",
+                "cups": true,
+                "bamboo_spout": true
               }
             }
           ],
@@ -1874,7 +1913,7 @@
               "look": {
                 "kind": "bedroll",
                 "rotation": 90,
-                "blanket": "6a5a42"
+                "blanket": "5b7468"
               }
             }
           ],
@@ -1902,6 +1941,8 @@
             {
               "look": {
                 "kind": "melon_vines",
+                "cut": true,
+                "occludes": true,
                 "count": 5,
                 "heap": true
               }
@@ -1916,7 +1957,8 @@
             "where they sit the watch",
             {
               "look": {
-                "kind": "bench_seat"
+                "kind": "bench_seat",
+                "cloth": "416978"
               }
             }
           ],

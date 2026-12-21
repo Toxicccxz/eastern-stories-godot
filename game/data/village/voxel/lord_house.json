@@ -2,46 +2,86 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 16.7,
   "note": "lordhouse1.c: 灰色的低矮院墙围着三间屋子, the great locust's shade, the black gate; lordhouse2.c: the great table, 关公 pointing at the wall, three thick sticks burning, the iron stick; the open east window, the road and 黑松山 far off; lordhouse3.c: the study, the shelf with its eight books, windows south on 京城's towers and west on the fields.",
   "palette": {
-    "wood": ["8a6e50", "927656", "82684a", "9a7e5c"],
-    "wall": "a0a298"
+    "wood": ["73432a", "603626", "74402b", "804932", "784527"],
+    "wall": "bfb08c",
+    "beam": "542d20",
+    "footing": ["392723", "513428", "64452c", "84513a"],
+    "floor_wear": {"floor_wood": "975934", "floor_yard": "a48f6f"}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["c0d2c7", "8d9fc3"],
+    "ambient_energy": [0.48, 0.386],
+    "sun": ["fff0c9", "abbddd"],
+    "sun_energy": [0.735, 0.27],
+    "sun_angle": {"day": [-47, -38], "night": [-54, 42]},
+    "window_glow": 1.03,
+    "lamp_glow": 1.06,
+    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44}
   },
   "wall_looks": [
     {"rect": [-752, -544, 64, 64], "style": "plaster", "wall": "8e9088", "grime": 0.5, "note": "lordhouse1.c: 灰色的低矮院墙"}
   ],
   "ground": {
-    "floor_yard": {"style": "paving", "stones": ["9a9c90", "a6a89a", "8e9086", "b0b0a2"], "worn": ["8a8c80", "969888"], "bed": "6a6a5e", "mud": "7a7260", "crack": "6a6a60", "moss": "5e7a4a", "moss_chance": 0.18}
+    "floor_wood": {"style": "planks", "colors": ["73432a", "603626", "74402b", "804932", "784527"], "worn": ["975934", "a17550"]},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 4], "depths": [1, 2], "stones": ["74756b", "898473", "75766a", "848273", "838679"], "bed": "4c473c", "joint": 0.016, "cracks": 0.077, "broken": 0.024, "sunk": 0.022, "tufts": 0.015, "moss": "56673b", "worn": ["937d61", "a9997c"]},
+    "boundary": {"colors": ["453330", "513a33", "392b25"]}
   },
   "flora": {
     "grass_density": 0.0,
     "butterflies": 2,
-    "wind": 0.1,
-    "density": {"floor_yard": 0.05}
+    "wind": 0.135,
+    "density": {"floor_yard": 0.14}
   },
   "life": {
-    "village.lordhouse2": {"ambience": [{"kind": "incense"}]}
+    "village.lordhouse2": {"ambience": [{"kind": "incense"}]},
+    "village.lordhouse3": {"ambience": [{"kind": "moths", "count": 1, "max": 1}, {"kind": "dust", "count": 7}]}
   },
   "ambience": {
-    "fall": [{"rect": [-620, -500, -60, 10], "count": 26, "height": 5.0, "colors": ["e8e4c0", "d8d4a8", "a4b868"], "wind": [0.3, 0.2], "note": "off the great locust"}],
+    "fall": [
+      {"rect": [-620, -500, -60, 10], "count": 18, "height": 4.4, "colors": ["e8e4c0", "d8d4a8", "a4b868"], "wind": [0.23, 0.17], "note": "off the great locust"}
+    ],
     "birds": [{"at": [-340, -280], "radius": 180, "count": 2, "height": 8, "color": "3a3029"}]
   },
   "door_looks": {
     "village.lordhouse1.door": {"kind": "old_gate", "leaf": "26221f", "note": "lordhouse1.c: 一扇漆黑的大门"}
   },
   "props": [
-    {"kind": "window", "at": [718, -240], "size": [64, 16], "rotation": 270, "open_view": {"sky": "a8c8d8", "bands": ["2e3a34", "4a5a4a", "c4b080"], "note": "官道上来来往往的人群和遥远处阴森的黑松山"}, "note": "lordhouse2.c: 东侧打开的窗子"},
-    {"kind": "window", "at": [-654, 170], "size": [64, 16], "rotation": 90, "open_view": {"sky": "a8c8d8", "bands": ["6a8a70", "6a9a48", "7cb656"]}, "note": "lordhouse3.c: 向西可以看到在田间忙碌的田农"},
-    {"kind": "far_ground", "at": [-344, 720], "size": [900, 180], "elevation": -4.0, "colors": ["8aa08e:haze"], "clearing": [0, 0, 25, 4.8], "clearing_color": "9aaca0:haze", "roofs": 26, "walls": ["c8c8c0:haze", "b8b8b0:haze", "d4d0c4:haze"], "roof_colors": ["7a8088:haze", "6e7680:haze", "868e98:haze"], "trees": 8, "crowns": ["7a9a7e:haze", "86a488:haze"], "note": "lordhouse3.c: 向南望去，能模模糊糊地望见京城林立的楼阁"},
+    {"kind": "window", "at": [718, -240], "size": [93, 14], "rotation": 270, "open_view": {"sky": "a8c8d8", "bands": ["2e3a34", "4a5a4a", "c4b080"], "note": "官道上来来往往的人群和遥远处阴森的黑松山"}, "note": "lordhouse2.c: 东侧打开的窗子", "wall_mounted": true},
+    {"kind": "window", "at": [-654, 170], "size": [76, 12], "rotation": 90, "open_view": {"sky": "a8c8d8", "bands": ["6a8a70", "6a9a48", "7cb656"]}, "note": "lordhouse3.c: 向西可以看到在田间忙碌的田农", "wall_mounted": true},
+    {
+      "kind": "far_ground",
+      "at": [-344, 720],
+      "size": [900, 180],
+      "elevation": -4.0,
+      "colors": ["8aa08e:haze"],
+      "clearing": [0, 0, 25, 4.8],
+      "clearing_color": "9aaca0:haze",
+      "roofs": 26,
+      "walls": ["c8c8c0:haze", "b8b8b0:haze", "d4d0c4:haze"],
+      "roof_colors": ["7a8088:haze", "6e7680:haze", "868e98:haze"],
+      "trees": 8,
+      "crowns": ["7a9a7e:haze", "86a488:haze"],
+      "note": "lordhouse3.c: 向南望去，能模模糊糊地望见京城林立的楼阁"
+    },
     {"kind": "window_sill", "at": [-344, 526], "size": [96, 16], "note": "lordhouse3.c: 向南开的大窗户: the near wall is cut low, its sill and thrown-back shutters stay"},
-    {"kind": "hanging_lantern", "at": [-344, -120], "elevation": 2.6},
-    {"kind": "hanging_lantern", "at": [408, -240], "elevation": 2.8},
-    {"kind": "hanging_lantern", "at": [-344, 304], "elevation": 2.8},
+    {"kind": "hanging_lantern", "at": [-302, -100], "height": 3.19, "ribbed": 0.79, "paper": "a8351c", "glow": "ffc27a"},
+    {"kind": "hanging_lantern", "at": [295, -256], "height": 3.41, "ribbed": 0.92, "paper": "a93e22", "glow": "ffc27a"},
+    {"kind": "hanging_lantern", "at": [548, -241], "height": 3.49, "ribbed": 0.89, "paper": "ac4222", "glow": "ffc27a"},
+    {"kind": "hanging_lantern", "at": [-283, 206], "height": 3.44, "ribbed": 0.69, "paper": "af672b", "glow": "ffc27a"},
     {"kind": "wall_scroll", "at": [300, -448], "size": [48, 16], "calligraphy": true},
-    {"kind": "wall_scroll", "at": [560, -448], "size": [48, 16], "calligraphy": true}
-  ]
+    {"kind": "wall_scroll", "at": [560, -448], "size": [48, 16], "calligraphy": true},
+    {"kind": "rug", "at": [-342, 304], "size": [225, 187], "cloth": "2d514b", "weave": "leaf", "motif": "739475", "border": "a37945"},
+    {"kind": "rug", "at": [407, -249], "size": [215, 91], "cloth": "742e23", "weave": "peony", "motif": "d28455", "border": "c1934d"},
+    {"kind": "leaf_drift", "at": [-302, -284], "size": [117, 106], "colors": ["a1b340", "c9cb6a", "8d983f", "f9e89c"]},
+    {"kind": "leaf_drift", "at": [-515, -194], "size": [79, 48], "colors": ["b8ad48", "a49043", "d8cd7c"]},
+    {"kind": "straw_patch", "at": [509, -96], "size": [52, 25]},
+    {"kind": "window", "at": [-241, 97], "size": [88, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [120, -447], "size": [42, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "wall_scroll", "at": [-490, 97], "size": [61, 12], "wall_mounted": true, "calligraphy": true}
+  ],
+  "wall_height": 3.64,
+  "detailed_people": true
 }

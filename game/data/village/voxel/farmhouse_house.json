@@ -2,45 +2,77 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
+  "camera_size": 15.5,
   "note": "farmhouse1.c: plain and in good order, the spinning wheel in its corner in the light through the window's crack, clay toys and a wooden sword on the table, a big bed and a small one; fmhousback.c: the sty on the left, little white pigs, the coops on the right, two red eggs in the trough.",
   "palette": {
-    "wood": ["a07c56", "a88460", "b08c64", "98754e"],
-    "wall": "a4a69c"
+    "wood": ["915735", "97663f", "875133", "99663f", "945e3f"],
+    "wall": "a4a69c",
+    "beam": "6d3c24",
+    "footing": ["5a322c", "845031", "926435", "ae7753"],
+    "floor_wear": {"floor_wood": "be8859", "floor_yard": "997349"}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["c8dac9", "8d9fc3"],
+    "ambient_energy": [0.51, 0.39],
+    "sun": ["fff1c9", "abbddd"],
+    "sun_energy": [0.71, 0.27],
+    "sun_angle": {"day": [-43, -39], "night": [-51, 44]},
+    "window_glow": 1.03,
+    "lamp_glow": 1.06,
+    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44}
   },
-  "wall_height": 2.8,
+  "wall_height": 3.31,
   "wall_looks": [
-    {"rect": [-416, -544, 400, 64], "style": "earth", "colors": ["a08c6a", "94805e", "ac9874", "8a7858"], "note": "the yard's low earth wall"}
+    {"rect": [-416, -544, 400, 64], "style": "earth", "colors": ["856340", "805a3a", "946f48", "866240"], "note": "the yard's low earth wall"}
   ],
   "ground": {
-    "floor_yard": {"style": "scree", "colors": ["a08c62", "ac986c", "94805a"], "gravel": 0.4, "stones": 0.03, "pebbles": ["b8a478", "a08c62", "8a7a56"], "note": "trodden earth"}
+    "floor_wood": {"style": "planks", "colors": ["915735", "97663f", "875133", "99663f", "945e3f"], "worn": ["be8859", "b78248"]},
+    "floor_yard": {"style": "scree", "packed": true, "colors": ["896c49", "987249", "a78457", "a58054", "96734e"], "gravel": 0.24, "stones": 0.017, "pebbles": ["bda07c", "937551", "806244", "a28b64"]},
+    "boundary": {"colors": ["504032", "453327", "604633"]}
   },
   "flora": {
     "grass_density": 0.0,
     "butterflies": 2,
-    "wind": 0.1,
-    "density": {"floor_yard": 0.06}
+    "wind": 0.16,
+    "density": {"floor_yard": 0.17}
   },
   "life": {
-    "village.farmhouse1": {"walls": "plaster", "hangings": ["straw_cape", "string_hang:garlic", "clothes_peg", "calendar"], "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "dust", "count": 8}]}
+    "village.farmhouse1": {"walls": "plaster", "hangings": ["straw_cape", "clothes_peg", "calendar", "string_hang:garlic"], "ambience": [{"kind": "dust", "count": 5}, {"kind": "moths", "max": 1, "count": 1}]}
   },
   "ambience": {
-    "dust": [{"rect": [168, 120, 300, 240], "count": 12, "color": "f4e8c0", "height": [0.2, 2.0], "day": true, "beam": true, "beam_from": [304, 120], "note": "farmhouse1.c: 阳光顺着窗缝撒在屋角落里的纺车上"}]
+    "dust": [
+      {"rect": [188, 120, 302, 221], "count": 8, "color": "f4e8c0", "height": [0.22, 2.16], "day": true, "size": [0.022, 0.023, 0.021]}
+    ]
   },
   "critters": [
     {"kind": "pig", "rect": [-368, -472, -160, -384], "count": 4, "penned": true, "speed": 0.5, "note": "fmhousback.c: 几只小白猪 (owner Q2): only in the sty"},
     {"kind": "chicken", "rect": [-120, -470, 350, -120], "count": 5, "colors": ["e8dcc8", "c8a878", "c83a2a"]}
   ],
-  "actors": {
-  },
+  "actors": {},
   "props": [
-    {"kind": "window", "at": [288, 112], "size": [64, 16], "rotation": 0, "note": "the window with the crack in it, by the wheel"},
-    {"kind": "window", "at": [-160, 112], "size": [64, 16]},
-    {"kind": "hanging_lantern", "at": [140, 300], "elevation": 2.5},
-    {"kind": "slippers", "at": [-180, 240], "size": [32, 16], "note": "by the beds"},
-    {"kind": "straw_patch", "at": [-200, -460], "size": [64, 40]}
-  ]
+    {"kind": "window", "at": [253, 98], "size": [82, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-179, 98], "size": [67, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [262, 110], "size": [43, 62], "height": 2.69, "rays": 2, "light": "ffedbf", "day": 0.31, "night": 0.02, "soft": true, "haze": [0.035, 0.003], "floor_patch": false, "range": 4.6},
+    {"kind": "hanging_lantern", "at": [98, 253], "height": 3.18, "ribbed": 0.86, "paper": "be5825", "glow": "ffc27a"},
+    {"kind": "hanging_lantern", "at": [-118, 39], "height": 2.6, "ribbed": 0.62, "paper": "c47e39", "glow": "ffc27a"},
+    {"kind": "rug", "at": [-204, 264], "size": [155, 62], "cloth": "887047", "border": "403d2d", "weave": "leaf", "motif": "c9ad79"},
+    {"kind": "slippers", "at": [-171, 247], "size": [32, 16]},
+    {"kind": "slippers", "at": [-266, 253], "size": [25, 13], "rotation": -17},
+    {"kind": "straw_patch", "at": [-252, -379], "size": [77, 42]},
+    {"kind": "straw_patch", "at": [167, -437], "size": [70, 34]},
+    {"kind": "straw_patch", "at": [94, -422], "size": [51, 25]},
+    {"kind": "leaf_drift", "at": [274, -375], "size": [89, 71], "colors": ["9f842e", "bba449", "c5994b"]},
+    {"kind": "leaf_drift", "at": [-85, -76], "size": [61, 38], "colors": ["bba34d", "918839", "be773a"]},
+    {"kind": "vines", "at": [-92, -502], "size": [104, 16], "count": 9, "height": 2.88, "length": [0.36, 1.43], "colors": ["42592e", "698336", "839740"]},
+    {"kind": "vines", "at": [312, -500], "size": [152, 24], "count": 12, "height": 2.84, "length": [0.41, 1.58], "colors": ["36552d", "628439", "7d9a49"]},
+    {"kind": "vines", "at": [-378, -169], "size": [144, 15], "wall_mounted": true, "count": 8, "height": 2.86, "rotation": 90, "length": [0.53, 1.54], "colors": ["486431", "748c39", "81984b"]},
+    {"kind": "ferns", "at": [-304, -293], "size": [120, 33], "count": 9, "scale": 0.69, "fern": ["4c6a2c", "718937", "98a354"]},
+    {"kind": "ferns", "at": [-306, -166], "size": [40, 68], "count": 6, "scale": 0.69, "fern": ["4c6a2c", "718937", "98a354"]},
+    {"kind": "ferns", "at": [331, -331], "size": [54, 115], "count": 9, "scale": 0.69, "fern": ["4c6a2c", "718937", "98a354"]},
+    {"kind": "ferns", "at": [82, -464], "size": [52, 24], "count": 4, "scale": 0.69, "fern": ["4c6a2c", "718937", "98a354"]},
+    {"kind": "ferns", "at": [238, -68], "size": [72, 38], "count": 4, "scale": 0.69, "fern": ["4c6a2c", "718937", "98a354"]},
+    {"kind": "clothes_peg", "at": [319, 257], "size": [63, 17], "wall_mounted": true, "rotation": -90, "coat": "45757b"},
+    {"kind": "straw_cape", "at": [319, 359], "size": [52, 15], "wall_mounted": true, "rotation": -90}
+  ],
+  "detailed_people": true
 }

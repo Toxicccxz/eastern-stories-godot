@@ -1557,9 +1557,9 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 144, 80, 240, 176, "stove.c: 雷霆不断击向一粒粒仙丹, 仙丹慢慢由黑转为红色. 炉门好象开着", {"look": {"kind": "pill_furnace", "height": 2.6}}],
-          ["blocked", 32, 32, 96, 80, {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 304, 240, 352, 288, {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
+          ["blocked", 144, 80, 240, 176, "stove.c: 雷霆不断击向一粒粒仙丹, 仙丹慢慢由黑转为红色. 炉门好象开着", {"look": {"kind": "pill_furnace", "cast": "iron", "height": 2.6, "colors": ["423e43", "54726a", "292831", "c49253"], "flame": "f15322", "flame_tip": "ffc663", "range": 5.8, "occludes": true, "stages": [{"until": {"mark": "云台说破了"}, "lit": true}, {"present": {"mark": "云台说破了"}, "lit": false}]}}],
+          ["blocked", 32, 32, 96, 80, {"look": {"kind": "rock_pile", "colors": ["534047", "625555", "484756", "6c5550"], "crystals": 3, "height": 1.23}}],
+          ["blocked", 304, 240, 352, 288, {"look": {"kind": "coal_heap"}}],
           ["blocked", 320, 32, 352, 64, "bellows and tongs by the furnace", {"look": {"kind": "iron_goods"}}]
         ],
         "reach_from": "StovePlatformArrival",

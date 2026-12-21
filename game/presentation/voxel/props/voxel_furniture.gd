@@ -447,7 +447,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"table_row": _table_row(w,d,data)
 		"chair_row": _chair_row(w,d,data)
 		"side_table": _side_table(w,d,data)
-		"spinning_wheel": _spinning_wheel(w,d)
+		"spinning_wheel": _spinning_wheel(w, d, String(data.get("yarn", "efe6d0")))
 		_:
 			return false
 	return true
@@ -545,26 +545,40 @@ func _gilt_portrait(w: float, data: Dictionary) -> void:
 
 ## 纺车 (farmhouse1.c: 屋角落里的纺车): a low bench, the big spoked wheel upright at one end, the
 ## spindle and a hank of thread at the other, a bobbin basket beside it.
-func _spinning_wheel(w: float, d: float) -> void:
-	s.box(root,Vector3(0,0.3,0),Vector3(w*0.8,0.08,0.3),"8a6a46")
-	for x: float in [-w*0.34,w*0.34]:
-		for z: float in [-0.1,0.1]:
-			s.box(root,Vector3(x,0.14,z),Vector3(0.07,0.28,0.07),"6e5038")
-	var hub := Vector3(-w*0.14,0.86,0)
-	for post: float in [-0.08,0.08]:
-		s.box(root,Vector3(hub.x,0.58,post),Vector3(0.07,0.56,0.05),"6e5038")
-	for spoke: int in 8:
-		var a: float = spoke*TAU/8.0
-		s.tilted_box(root,hub+Vector3(cos(a)*0.24,sin(a)*0.24,0),Vector3(0.48,0.03,0.03),"a88255",Vector3(0,0,a))
-		s.box(root,hub+Vector3(cos(a)*0.5,sin(a)*0.5,0),Vector3(0.1,0.1,0.05),"8a6a46")
-		s.box(root,hub+Vector3(cos(a+PI/8)*0.5,sin(a+PI/8)*0.5,0),Vector3(0.08,0.08,0.05),"96764e")
-	s.box(root,hub,Vector3(0.1,0.1,0.2),"5c4433")
-	s.box(root,Vector3(w*0.3,0.44,0),Vector3(0.05,0.2,0.05),"6e5038")
-	s.tilted_box(root,Vector3(w*0.3,0.56,0),Vector3(0.3,0.03,0.03),"c9b98e",Vector3(0,0,0.1))
-	s.box(root,Vector3(w*0.3,0.57,0),Vector3(0.14,0.1,0.1),"efe6d0")
-	s.tilted_box(root,Vector3(w*0.06,0.72,0),Vector3(w*0.42,0.012,0.012),"efe6d0",Vector3(0,0,-0.42))
-	s.box(root,Vector3(w*0.26,0.1,d*0.3),Vector3(0.24,0.2,0.24),"b39a5c")
-	s.box(root,Vector3(w*0.26,0.22,d*0.3),Vector3(0.18,0.06,0.18),"efe6d0")
+func _spinning_wheel(w: float, d: float, yarn: String) -> void:
+	# Treadle, forked axle and a double rim. The drive loop kisses both rims.
+	var hub := Vector3(-w * 0.125, 1.002, 0)
+	var radius := minf(0.605, w * 0.37)
+	s.box(root,Vector3(0,0.29,0),Vector3(w * 0.91,0.12,0.437),"896039")
+	for x: float in [-w * 0.35, w * 0.35]:
+		for z: float in [-0.164,0.164]:
+			s.box(root,Vector3(x,0.126,z),Vector3(0.092,0.254,0.093),"5d3821")
+	s.tilted_box(root,Vector3(0,0.12,0.325),Vector3(w * 0.69,0.063,0.17),"aa7041",Vector3(0,0,0.064))
+	for i: int in 12:
+		var a := i * TAU / 12
+		var ray := Vector3(cos(a), sin(a), 0)
+		s.tilted_box(root, hub + ray * radius * 0.5, Vector3(radius,0.038,0.04),"c6874a",Vector3(0,0,a))
+		for h: float in [-0.055,0.055]:
+			var rim := hub + ray * radius + Vector3.BACK * h
+			s.tilted_box(root, rim, Vector3(0.065,radius * 0.55,0.045),"774028",Vector3(0,0,a))
+			s.box(root, rim, Vector3(0.055,0.055,0.084),"cd9c5c")
+	for z: float in [-0.14,0.14]:
+		s.box(root,Vector3(hub.x,0.69,z),Vector3(0.079,0.76,0.077),"744323")
+	s.box(root,hub,Vector3(0.117,0.127,0.474),"583021")
+	s.box(root,hub + Vector3.BACK * 0.244,Vector3(0.077,0.081,0.046),"d69749")
+	var spindle := Vector3(w * 0.346,0.57,0.013)
+	s.box(root, spindle - Vector3.UP * 0.114, Vector3(0.086,0.27,0.075),"643b21")
+	s.box(root, spindle, Vector3(0.064,0.065,0.356),"b88048")
+	s.box(root, spindle + Vector3.BACK * 0.111, Vector3(0.141,0.136,0.161), yarn)
+	for k: int in [-1,1]:
+		var a := hub + Vector3(0.095,radius * k,0)
+		var b := spindle + Vector3(0,0.055 * k,0.051)
+		s.tilted_box(root,(a+b)*0.5,Vector3(a.distance_to(b),0.018,0.018),yarn,Vector3(0,0,atan2(b.y-a.y,b.x-a.x)))
+	var basket := Vector3(w * 0.269, 0.098, d * 0.315)
+	s.box(root, basket, Vector3(0.43,0.19,0.34),"ba8449")
+	s.box(root, basket + Vector3.UP * 0.092, Vector3(0.48,0.045,0.38),"88542a")
+	for i: int in 4:
+		s.box(root,basket + Vector3(i%2*0.19-0.096,0.14+i*0.011,(i>>1)*0.139-0.068),Vector3(0.179,0.143,0.135),[yarn,"c34f31","407787",yarn][i])
 
 ## A short, patched awning over the back of a recorder's desk. Both
 ## uprights belong to the same footprint as the table.
@@ -715,6 +729,16 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		Dining.meal(s, root, ambience, span, look)
 		return
 	match String(look.get("set","tea")):
+		"offerings":
+			for i: int in 3:
+				var tray := Vector3((i-1)*w*0.287,0.975,0.052)
+				s.box(root,tray,Vector3(0.683,0.065,0.635),"301e1a")
+				s.box(root,tray+Vector3.UP*0.041,Vector3(0.616,0.03,0.572),"ac6230")
+				for k: int in 5:
+					var fruit := Vector3(0,0.306,0) if k == 4 else Vector3((k%2-0.5)*0.242,0.141,((k>>1)-0.5)*0.238)
+					s.box(root,tray+fruit,Vector3(0.207,0.183,0.201),["de8228","f5e3b2","b7432b"][i])
+					if i != 1:
+						s.box(root,tray+fruit+Vector3.UP*0.101,Vector3(0.085,0.025,0.057),"648c39")
 		"lamp":
 			_oil_lamp(Vector3(w*0.22,0.94,-d*0.2))
 			Tableware.new(s,root,ambience).tea_pair(Vector3(-w*0.12,0.94,0))

@@ -5,6 +5,7 @@ extends RefCounted
 ## canyon, cave mouths, dripstone, slime and pools; the cloud sea below a peak and far
 ## peaks across the valleys. Sizes and colours come from the data;
 ## what stands on walkable ground is a blocked box in the map layout.
+const Relief = preload("res://presentation/voxel/props/voxel_ice_relief.gd")
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const ChainAnchor = preload("res://presentation/voxel/props/voxel_chain_anchor.gd")
@@ -151,8 +152,11 @@ const ICE: Array = ["e6f2f8","d4e8f2","f2fafd","c0dcea"]
 ## shards seen through (haze), the figure inside it showing.
 func _ice_pillar(w: float, d: float) -> void:
 	var tall: float = float(data.get("height",3.4))
-	if data.get("faceted",false) and not data.get("clear",false):
-		Prisms.new(s,root,data).pillar(w,d)
+	if data.get("faceted",false):
+		if data.get("clear",false):
+			Relief.pillar(s, root, w, d, tall, _colors("colors", ICE))
+		else:
+			Prisms.new(s,root,data).pillar(w,d)
 	else:
 		var colors: Array = _colors("colors",ICE)
 		var finish: String = ":haze" if data.get("clear",false) else ":gloss"
@@ -272,6 +276,16 @@ func _glow_algae(w: float, d: float) -> void:
 ## Worn cuts on the lip of the ice. The player reads the inscription by
 ## inspecting the existing landmark, including any story-dependent wording.
 func _ice_script(w: float) -> void:
+	if data.has("gold"):
+		var saved := s.frame
+		var width := w / 4.0
+		for i: int in 4:
+			var at := Vector3((i - 1.5) * width, 0.044, -0.19)
+			s.box(root, at - Vector3.UP * 0.028, Vector3(width - 0.009, 0.038, 0.43), "446982")
+			s.frame = saved * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), at)
+			Relief.signs(s, root, String(data["gold"]))
+			s.frame = saved
+		return
 	var facet := Node3D.new()
 	facet.name = "Incisions"
 	root.add_child(facet)
@@ -2123,41 +2137,57 @@ func _stuck_swords(w: float, d: float) -> void:
 ## (`rise` to the ridge, `ridge` "x" along the width or "z"), holes burnt through it, the blackened
 ## rafters standing out of them, soot down the eaves and ash heaped at the foot. `colors`: the char.
 func _burnt_roof(w: float, d: float) -> void:
-	var char_colors: Array = _colors("colors",["1a1614","24201c","0e0c0a","302a26"])
+	var char_colors: Array = _colors("colors",["322724","43362f","503929","2b2424","594842"])
 	# `lift`: a little above the house's own thatch, so the char shows over it, not inside it.
-	var base: float = float(data.get("height",2.9))+float(data.get("lift",0.35))
+	var eave := float(data.get("height", 2.9))
+	var base := eave + float(data.get("lift", 0.35))
 	var rise: float = float(data.get("rise",1.6))
 	var along_x: bool = String(data.get("ridge","x")) == "x"
 	var span: float = d if along_x else w
 	var length: float = w if along_x else d
-	var slope: float = sqrt(rise*rise+(span/2)*(span/2))
-	var pitch: float = atan2(rise,span/2)
-	for side: float in [-1.0,1.0]:
-		var pieces: int = maxi(3,int(length/1.2))
-		for i: int in pieces:
-			# Gaps where the straw burnt through: every fourth piece gone, the rest a thick black crust.
-			if (i+int(side>0))%4 == 1:
-				continue
-			var u: float = -length/2+(i+0.5)*length/pieces
-			var at := Vector3(u if along_x else side*span/4, base+rise/2-0.08, side*span/4 if along_x else u)
-			var size := Vector3(length/pieces*1.02, 0.3, slope*0.98) if along_x else Vector3(slope*0.98, 0.3, length/pieces*1.02)
-			var tilt := Vector3(side*pitch,0,0) if along_x else Vector3(0,0,-side*pitch)
-			s.tilted_box(root,at,size,_pick(char_colors),tilt)
-	# The rafters: the beams the straw hung on, bare and black, a few standing askew.
-	var rafters: int = maxi(4,int(length/0.9))
-	for i: int in rafters:
-		var u: float = -length/2+0.3+i*(length-0.6)/maxf(1.0,rafters-1)
-		for side: float in [-1.0,1.0]:
-			var at := Vector3(u if along_x else side*span/4, base+rise/2+0.02, side*span/4 if along_x else u)
-			var size := Vector3(0.1,0.1,slope) if along_x else Vector3(slope,0.1,0.1)
-			var tilt := Vector3(side*pitch,0,rng.randf_range(-0.08,0.08)) if along_x else Vector3(rng.randf_range(-0.08,0.08),0,-side*pitch)
-			s.tilted_box(root,at,size,String(char_colors[3]),tilt)
-	# The ridge beam, and one end of it fallen in.
-	s.tilted_box(root,Vector3(0,base+rise+0.04,0),Vector3(length*0.7,0.14,0.14) if along_x else Vector3(0.14,0.14,length*0.7),String(char_colors[0]),Vector3(0,0,0.06) if along_x else Vector3(0.06,0,0))
-	# Soot down the eaves, ash at the foot.
-	for side: float in [-1.0,1.0]:
-		var at := Vector3(0,base-0.3,side*span/2) if along_x else Vector3(side*span/2,base-0.3,0)
-		s.box(root,at,Vector3(length*0.96,0.6,0.06) if along_x else Vector3(0.06,0.6,length*0.96),"141210")
+	# Lay the cinders in broken courses. The wind took more of one
+	# slope, leaving an irregular rim of brown straw around each scar.
+	var saved := s.frame
+	if not along_x:
+		s.frame = saved * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO)
+	var rows := maxi(4, roundi(span / 0.8))
+	var cols := maxi(4, roundi(length / 0.43))
+	var dx := length / cols
+	var dz := span / (2 * rows)
+	for side: float in [-1.0, 1.0]:
+		for row: int in rows:
+			var t := float(row) / (rows - 1)
+			var z := side * (rows - row - 0.5) * dz
+			for col: int in cols:
+				var x := (col + 0.5) * dx - length * 0.5
+				var mark := Shapes.place_seed(col, row, int(side))
+				var plume := (x / length + 0.07 * side) * 7.0 + t * 0.58
+				var burn := t + 0.38 * cos(plume) - 0.23 * sin(2.5 * plume) + 0.041 * (mark % 9)
+				if burn < 0.02:
+					continue
+				var dry := s.color(char_colors[mark % char_colors.size()])
+				var cinder := Color("976038").lerp(dry, smoothstep(0.0, 0.65, burn))
+				var at := Vector3(x, base + rise * t, z)
+				s.box(root, at + Vector3.DOWN * 0.08, Vector3(dx, 0.27, dz), cinder.to_html(false))
+				if row == 0 and burn > 0.27:
+					# Scorched ends hang under the same patches as the cinders above.
+					var drop := 0.13 + 0.045 * (mark % 4)
+					var tip := Vector3(x, eave + 0.15 - drop * 0.5, side * (span * 0.5 + 0.46))
+					s.box(root, tip, Vector3(dx * 0.92, drop, 0.157), cinder.darkened(0.12).to_html(false))
+				# Blackened spars stand proud of the ash. Short broken
+				# fibres catch the light between them.
+				if col % 4 == 1 and burn > 0.38 and mark % 5 != 0:
+					s.box(root, at + Vector3.UP * 0.08, Vector3(0.13, 0.204, dz + 0.02), "292323")
+				elif mark % 4 != 1:
+					var ash := cinder.lightened(0.05 + 0.047 * (mark % 5))
+					s.box(root, at + Vector3((mark % 3 - 1) * 0.11, 0.064, side * 0.055), Vector3(0.127, 0.084, dz * 0.86), ash.to_html(false))
+	for i: int in cols:
+		var at := Vector3((i + 0.5) * dx - length * 0.5, base + rise + 0.084, 0)
+		s.box(root, at, Vector3(dx, 0.214, 0.84), char_colors[i % char_colors.size()])
+		if i % 4 != 2:
+			s.box(root, at + Vector3.UP * 0.104, Vector3(dx, 0.24, 0.45), "352623")
+	s.frame = saved
+	# Ash at the foot.
 	for heap: int in 6:
 		s.box(root,Vector3(rng.randf_range(-0.45,0.45)*w,0.08,rng.randf_range(-0.45,0.45)*d),Vector3(rng.randf_range(0.5,1.1),0.16,rng.randf_range(0.4,0.9)),_pick(["2a2420","3a3430","1e1a18"]))
 

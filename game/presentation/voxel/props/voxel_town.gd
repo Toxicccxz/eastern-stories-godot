@@ -8,6 +8,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const Shades = preload("res://presentation/voxel/props/voxel_shades.gd")
+const Sparrow = preload("res://presentation/voxel/props/voxel_feeding_sparrow.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
 const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
@@ -94,13 +95,48 @@ func _shears() -> void:
 ## left open so the room stays in view; the bare poles run across.
 func _pole_eaves(w: float, d: float) -> void:
 	var straw: Array = _colors("colors",["b8a862","a89a5a","c4b470","9a8c52"])
-	var y: float = float(data.get("height",2.9))
-	var deep: float = float(data.get("deep",0.9))
+	var y := float(data.get("height",2.9))
+	var deep := float(data.get("deep",0.9))
+	var local := Shapes.spot_rng(root.position, 193)
+	var bundles := ceili(w / 0.219)
+	var pitch := w / bundles
 	for side: float in [-1.0,1.0]:
-		for i: int in ceili(w/0.5):
-			s.tilted_box(root,Vector3(-w/2+0.25+i*0.5,y+rng.randf_range(-0.03,0.03),side*(d/2-deep/2)),Vector3(0.52,0.14,deep),_pick(straw),Vector3(side*0.16,0,0))
-	s.box(root,Vector3(0,y+0.1,0),Vector3(w,0.07,0.07),"8e8e4c")
-	s.box(root,Vector3(0,y+0.1,0),Vector3(0.07,0.07,d),"8e8e4c")
+		var edge := side*d/2
+		s.box(root,Vector3(0,y-0.133,edge-side*0.32),Vector3(w,0.133,0.135),"614822")
+		for row: int in 3:
+			for i: int in bundles:
+				var x := (i + 0.5) * pitch - w/2
+				var step := (row+0.5)/3.0
+				var length := deep * local.randf_range(0.37,0.59)
+				var at := Vector3(x,y+0.106*row,edge-side*step*deep)
+				var color: String = straw[local.randi_range(0,straw.size()-1)]
+				s.box(root, at, Vector3(pitch+0.006,0.129,length), color)
+				if row == 0 and local.randf() < 0.47:
+					s.box(root, at + Vector3(0,-0.078,side*0.087),Vector3(pitch*0.48,0.086,length*0.98),color)
+		for i: int in 7:
+			var tie := Vector3((i-3)*w*0.152,y+0.063,edge-side*deep*0.44)
+			s.tilted_box(root,tie,Vector3(0.074,0.108,deep*1.22),"886633",Vector3(side*0.37,0,0))
+		s.box(root,Vector3(0,y+0.21,edge-side*0.37),Vector3(w,0.065,0.073),"74611d")
+	# Leave the middle open for the camera and keep vines to the corners.
+	for side: int in [-1,1]:
+		var x := side*(w/2-0.21)
+		s.box(root,Vector3(x,y-0.045,0),Vector3(0.113,0.12,d),"726223")
+		for i: int in 9:
+			var at := Vector3(x,y-0.045,d*(i-4)*0.113)
+			s.box(root,at,Vector3(0.142,0.144,0.067),"b4a14a")
+		for i: int in 23:
+			var leaf := Vector3(x+local.randf_range(-0.16,0.16), y+0.07+local.randf_range(-0.14,0.16),-d*0.435+i*0.129)
+			s.tilted_box(root,leaf,Vector3(0.325,0.078,0.32),["598034","407038","86a236"][i%3],Vector3(0,0.71*i,0.31*sin(i)))
+		for i: int in int(data.get("gourds",0)):
+			var plant := Node3D.new()
+			root.add_child(plant)
+			plant.position = Vector3(x,y-0.085,-d*0.4+i*0.71)
+			var drop := local.randf_range(0.278,0.834)
+			s.box(plant,Vector3(0,-drop/2,0),Vector3(0.03,drop,0.025),"58832c")
+			s.box(plant,Vector3(0,-drop,0),Vector3(0.17,0.216,0.165),"91a83b")
+			s.box(plant,Vector3(0,-drop-0.172,0),Vector3(0.23,0.23,0.221),"b8b749")
+			if ambience != null:
+				ambience.sway(plant,side*2.15+i*1.39,0.043)
 
 ## A field hand working in a flooded plot, beyond the walkable bank.
 func _reaper() -> void:
@@ -254,11 +290,27 @@ func _chicken_coop(w: float, d: float) -> void:
 		s.box(root,Vector3(x,0.72,d*0.12+d*0.31),Vector3(span*0.62,0.46,0.02),"2a2018")
 		for slat: int in 5:
 			s.box(root,Vector3(x-span*0.26+slat*span*0.13,0.72,d*0.12+d*0.325),Vector3(0.035,0.46,0.03),"b08a58")
-		s.tilted_box(root,Vector3(x,1.1,d*0.12),Vector3(span*0.98,0.1,d*0.74),["b8a262","a89254"][i%2],Vector3(0.14,0,0))
+		if data.has("reed"):
+			# Reed shingles, pegged through the row of laths.
+			for course: int in 3:
+				for bundle: int in 7:
+					var dx := (bundle-3)*span/7
+					var top := Vector3(x+dx,1.11+course*0.103,d*(0.39-course*0.27))
+					var reed := Shapes.tinted(String(data["reed"]),rng,0.12)
+					s.box(root,top,Vector3(span/7+0.004,0.116,d*rng.randf_range(0.3,0.47)),reed)
+			s.box(root,Vector3(x,1.36,-d*0.14),Vector3(span,0.081,0.077),"6a4325")
+			s.box(root,Vector3(x,0.467,d*0.476),Vector3(span*0.935,0.083,0.102),"ad7342")
+		else:
+			s.tilted_box(root,Vector3(x,1.1,d*0.12),Vector3(span*0.98,0.1,d*0.74),["b8a262","a89254"][i%2],Vector3(0.14,0,0))
 	s.box(root,Vector3(0,0.16,-d*0.34),Vector3(w*0.9,0.3,0.28),"6e5a42")
 	s.box(root,Vector3(0,0.3,-d*0.34),Vector3(w*0.86,0.03,0.2),"c8b474")
 	for i: int in int(data.get("eggs",2)):
-		s.box(root,Vector3(-w*0.44+i*0.3,0.35,-d*0.34),Vector3(0.11,0.13,0.15),"c8603a")
+		if not data.has("reed"):
+			s.box(root,Vector3(-w*0.44+i*0.3,0.35,-d*0.34),Vector3(0.11,0.13,0.15),"c8603a")
+			continue
+		var egg := Vector3(-w*0.439+i*0.233,0.393,-d*0.34)
+		s.box(root,egg,Vector3(0.152,0.159,0.167),"c8603a")
+		s.box(root,egg+Vector3.UP*0.092,Vector3(0.103,0.053,0.112),"ed9460")
 
 ## 晾的衣服: a line between two forked poles, washing on it stirring; `clothes`: their colours.
 func _laundry_line(w: float, d: float) -> void:
@@ -276,6 +328,12 @@ func _laundry_line(w: float, d: float) -> void:
 		root.add_child(hang)
 		var size := Vector2(minf(0.6,length/count*0.8),0.7+0.15*(i%2))
 		s.box(hang,Vector3(0,-size.y/2,0),Vector3(size.x,size.y,0.03) if along_x else Vector3(0.03,size.y,size.x),String(cloths[i%cloths.size()]))
+		if data.has("hem"):
+			for edge: float in [0.07,0.146]:
+				s.box(hang, Vector3(0,edge-size.y,0),Vector3(size.x,0.038,0.042) if along_x else Vector3(0.042,0.038,size.x),String(data["hem"]))
+			for side: int in [-1,1]:
+				var pin := Vector3(side*size.x*0.354,0,0) if along_x else Vector3(0,0,side*size.x*0.354)
+				s.box(hang,pin,Vector3(0.056,0.112,0.059),"764e27")
 		if ambience != null:
 			ambience.sway(hang,root.position.x+i*1.3,0.08)
 
@@ -284,6 +342,9 @@ func _laundry_line(w: float, d: float) -> void:
 ## brought in and piled.
 func _melon_vines(w: float, d: float) -> void:
 	var heap: bool = data.get("heap",false)
+	if heap and data.get("cut",false):
+		Sparrow.lunch(s, root, w, d, int(data.get("count",5)), ambience)
+		return
 	var leaves: Array = _colors("colors",["4a7a3a","5a8a42","3e6a34","6a9a4a"])
 	if not heap:
 		for i: int in ceili(w*d*5.0):

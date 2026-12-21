@@ -182,7 +182,6 @@ func _guan_gong(w: float, d: float) -> void:
 		s.box(root,Vector3(x,base+0.85,d*0.34),Vector3(0.12,1.7,0.12),wood)
 	# Its little roof shelters only the back: from above the god stays in view.
 	s.box(root,Vector3(0,base+1.76,-d*0.3),Vector3(w+0.32,0.12,d*0.46),wood)
-	s.tilted_box(root,Vector3(0,base+1.9,-d*0.32),Vector3(w+0.5,0.1,d*0.42),"4c4a44",Vector3(0.22,0,0))
 	s.box(root,Vector3(0,base+1.62,-d*0.05),Vector3(w*0.84,0.16,0.03),String(data.get("cloth","a8342a")))
 	s.box(root,Vector3(0,base+1.53,-d*0.04),Vector3(w*0.84,0.03,0.03),"c9a24a")
 	var at := Vector3(0,base+0.06,-d*0.12)
@@ -199,6 +198,29 @@ func _guan_gong(w: float, d: float) -> void:
 	s.box(root,at+Vector3(0.36,0.55,0.26),Vector3(0.16,0.16,0.56),robe)
 	s.box(root,at+Vector3(0.36,0.58,0.58),Vector3(0.12,0.12,0.14),face)
 	s.box(root,at+Vector3(0.36,0.59,0.7),Vector3(0.04,0.04,0.14),face)
+	# Bracket ends, rolled tiles and the green robe's gold hem.
+	for i: int in 3:
+		s.box(root, Vector3(0,base+1.765+0.099*i,-d*(0.17+i*0.114)),Vector3(w+0.47-i*0.078,0.114,d*0.17),"414944")
+	var ribs := ceili(w / 0.213)
+	for i: int in ribs:
+		var x := w * 1.1 * ((i+0.5) / ribs - 0.5)
+		s.tilted_box(root,Vector3(x,base+1.932,-d*0.296),Vector3(0.074,0.083,d*0.47),"64706a",Vector3(0.435,0,0))
+	for side: int in [-1,1]:
+		var post := Vector3(side*(w/2-0.06),base,d*0.34)
+		for k: int in 3:
+			s.box(root,post+Vector3(0,1.358+k*0.121,0), Vector3(0.22+k*0.148,0.113,0.185),["9c5326","692b20","b78a45"][k])
+		s.box(root,post+Vector3.UP*0.223,Vector3(0.194,0.39,0.184),"835630")
+		s.box(root,post+Vector3.UP*0.425,Vector3(0.205,0.057,0.204),"c19754")
+		s.tilted_box(root,at+Vector3(side*0.084,0.54,0.269),Vector3(0.188,0.034,0.036),"d7ab56",Vector3(0,0,0.51*side))
+		s.box(root,at+Vector3(side*0.143,0.559,0.311),Vector3(0.062,0.374,0.087),"201812")
+		s.box(root,at+Vector3(side*0.082,0.862,0.166),Vector3(0.114,0.027,0.03),"261615")
+		s.box(root,at+Vector3(side*0.175,0.82,0.017),Vector3(0.06,0.193,0.145),face)
+		s.box(root,at+Vector3(side*0.176,0.956,0.099),Vector3(0.054,0.078,0.115),"d7a44b")
+		for k: int in 3:
+			s.box(root,at+Vector3(side*(0.386+k*0.071),0.565-k*0.049,0.055),Vector3(0.104,0.133,0.348),["ad8032","dda954","865e27"][k])
+	for k: int in 3:
+		s.box(root, at+Vector3(0,0.604-k*0.119,0.327+k*0.036),Vector3(0.161-0.036*k,0.16,0.061),"1e1917")
+	s.box(root,at+Vector3(0.36,0.55,0.463),Vector3(0.19,0.18,0.059),"ce9c45")
 	var burner := Vector3(0,base+0.06,d*0.36)
 	s.box(root,burner+Vector3(0,0.08,0),Vector3(0.34,0.16,0.26),"7a6a4a")
 	s.box(root,burner+Vector3(0,0.17,0),Vector3(0.38,0.03,0.3),"9a8a5a")
@@ -472,6 +494,9 @@ func _brick_shrine(w: float, d: float) -> void:
 ## furnace — a bronze tripod with a round belly, a domed lid with a knob, the door open on +z and
 ## the pills reddening inside, flames licking round them, smoke out of the lid.
 func _pill_furnace(w: float, d: float) -> void:
+	if data.get("cast","") == "iron":
+		preload("res://presentation/voxel/props/voxel_iron_furnace.gd").build(s, root, ambience, data, minf(w, d))
+		return
 	if data.get("cast","") == "bronze":
 		Burners.furnace(s,root,ambience,data,minf(w,d))
 		return
