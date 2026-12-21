@@ -1,16 +1,39 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 20,
-  "note": "厢房 (restroom1.c): a guest room with a few plain pieces, where the old taoist stays; the scent of flowers comes in from the courtyard west. His things about: a gourd, books, his slippers.",
-  "palette": {"wood": ["7e5e42", "886448", "74563c"], "wall": "e2dccb"},
-  "light": {"ambient": ["dccfb4", "6e6a80"], "ambient_energy": [0.44, 0.3]},
+  "detailed_people": true,
+  "camera_size": 14.4,
+  "wall_height": 3.8,
+  "note": "restroom1.c, corridor7.c, old_taoist.c · 云游老道挂单的厢房。旧褥和坐垫，窗下留着葫芦，西窗对着天井。",
+  "palette": {"wood": ["78513b", "81593b", "6a4638"], "wall": "cbc5a4", "beam": "493329"},
+  "wall_looks": [{"rect": [-272, -208, 272, 208], "style": "plaster", "wall": "c3bfaa"}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["775039", "704937", "6a4332", "845837", "74482e"], "worn": ["947251", "92603d"]}},
+  "light": {
+    "ambient": ["98b2b7", "7789a7"], "ambient_energy": [0.44, 0.42],
+    "sun": ["ffdfaa", "a2d8f5"], "sun_energy": [0.56, 0.28],
+    "sun_angle": {"dawn": [-24, -39], "day": [-42, -34], "dusk": [-24, 59], "night": [-48, 48]},
+    "window_glow": 1.02,
+    "carried": {"color": "ffc58b", "range": 3.7, "attenuation": 1.21, "day": 0, "night": 0.44}
+  },
+  "life": {"temple.restroom1": {"hang": 0.06, "hangings": ["clothes_peg", "wall_shelf"], "ambience": [{"kind": "moths", "max": 1}]}},
+  "ambience": {
+    "dust": [{"rect": [-80, -162, 33, 42], "color": "ffde9d", "count": 17, "day": true, "height": [0.23, 2.75], "wind": [0.06, 0.13]}],
+    "fall": [{"rect": [-214, 77, -140, 122], "count": 3, "height": 2.06, "colors": ["fff1d7", "f8c4ad"], "wind": [0.28, -0.05]}]
+  },
   "props": [
-    {"kind": "window", "at": [-252, -120], "size": [64, 16], "rotation": 90, "note": "the courtyard's flowers beyond"},
-    {"kind": "window", "at": [100, -192], "size": [64, 16]},
-    {"kind": "hanging_lantern", "at": [0, -20]},
-    {"kind": "slippers", "at": [104, -76], "size": [24, 24], "cloth": "4a4a52"},
-    {"kind": "rug", "at": [40, 0], "size": [128, 96], "cloth": "5f6e7a", "border": "a8946a"}
+    {"kind": "window", "at": [-237, 106], "size": [73, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "b2ced0", "bands": ["809480", "4c704f", "819755", "446448"]}},
+    {"kind": "light_shaft", "at": [-232, 106], "size": [62, 107], "rotation": 103, "soft": true, "rays": 4, "height": 2.73, "color": "d1ecd5", "light": "d1ecd5", "range": 4.1, "day": 0.64, "night": 0.17, "haze": [0.059, 0.014], "floor_patch": false},
+    {"kind": "window", "at": [-53, -173], "size": [79, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-53, -168], "size": [74, 139], "rotation": 14, "soft": true, "rays": 6, "height": 2.89, "color": "ffe1a5", "light": "ffe1a5", "range": 5.2, "day": 1.54, "night": 0.2, "haze": [0.112, 0.019], "floor_patch": false},
+    {"kind": "wall_scroll", "at": [62, -173], "size": [48, 16], "wall_mounted": true, "calligraphy": true, "ink": "394444"},
+    {"kind": "wall_shelf", "at": [237, -12], "size": [74, 16], "rotation": -90, "wall_mounted": true},
+    {"kind": "straw_cape", "at": [-237, -78], "size": [48, 16], "rotation": 90, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [93, 135], "height": 3.12, "ribbed": 0.77, "paper": "db9550", "glow": "ffc477", "flicker": 0.067},
+    {"kind": "clutter", "items": ["gourd"], "at": [-75, -147], "size": [18, 22]},
+    {"kind": "slippers", "at": [129, -70], "size": [24, 24], "cloth": "474c51"},
+    {"kind": "rug", "at": [110, -12], "size": [119, 67], "cloth": "475963", "border": "978561", "motif": "78827b"},
+    {"kind": "prayer_cushion", "at": [21, 93], "size": [42, 39], "worn": true},
+    {"kind": "clutter", "items": ["books"], "at": [67, 106], "size": [26, 20]}
   ],
   "actors": {"default": {"coat": "4a5a7a"}}
 }

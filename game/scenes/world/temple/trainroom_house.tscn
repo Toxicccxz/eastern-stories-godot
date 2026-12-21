@@ -163,42 +163,42 @@ layout_path = "res://data/temple/voxel/trainroom_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, -184)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "b98c51"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-120, -184)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "9a3827"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(88, -184)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "d6b47d"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(232, -184)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "9a3827"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-296, -8)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "b07046"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(280, -8)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "wrap": "3e6361"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, 184)
-metadata/look = {"kind": "weapon_rack"}
+metadata/look = {"kind": "weapon_rack", "open_rack": "drill"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 184)
-metadata/look = {"kind": "stone_weights"}
+metadata/look = {"kind": "stone_weights", "lifter": {"coat": "376471", "pants": "35404d", "skin": "dfa27a", "hair": "292029", "hair_style": "topknot", "waist": "sash", "accent": "af4323", "extras": ["bracers", "leg_wraps"], "wrap_color": "dbceac", "bracer_color": "603624", "shoes": "dark"}}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

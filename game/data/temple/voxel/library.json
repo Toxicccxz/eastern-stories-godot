@@ -1,18 +1,31 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 18,
-  "note": "藏经楼 above (book_room2.c): up the ladder, 张天师's portrait on the far wall and under it the table covered in red cloth, 茅山's sacred books laid on it in order. The rafters low, the room kept clean.",
-  "palette": {"wood": ["6e5038", "785840", "644a34", "806046"], "wall": "b09c74"},
-  "light": {"ambient": ["d0c0a0", "5e5a70"], "ambient_energy": [0.38, 0.26], "sun_energy": [0.4, 0.08]},
+  "camera_size": 12.8,
+  "detailed_people": true,
+  "wall_height": 4.49,
+  "note": "book_room2.c，天师像下红布案上的一列镇教秘籍。红案受纱窗冷光，东南角小梯直通下层。",
+  "palette": {"wood": ["724228", "794529", "623921"], "wall": "866440", "beam": "502315"},
+  "wall_looks": [{"rect": [32, 32, 416, 320], "style": "boards", "colors": ["49201b", "60251a", "6c3020", "5c211a", "562116"]}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["743b26", "77341d", "692d23", "773b2a", "653022"], "worn": ["935636", "865238"]}},
+  "light": {
+    "ambient": ["b9c2bb", "8596bb"], "ambient_energy": [0.46, 0.41],
+    "sun": ["ffdeb0", "8dbef4"], "sun_energy": [0.69, 0.28],
+    "sun_angle": {"dawn": [-25, -41], "day": [-45, -41], "dusk": [-28, 67], "night": [-49, 55]},
+    "window_glow": 1.08, "carried": {"color": "ffc474", "range": 3.4, "day": 0, "night": 0.33}
+  },
   "props": [
     {"kind": "stairwell", "at": [352, 256], "size": [48, 48], "note": "the ladder down"},
-    {"kind": "window", "at": [64, 52], "size": [64, 16]},
-    {"kind": "window", "at": [384, 140], "size": [64, 16], "rotation": -90},
-    {"kind": "hanging_lantern", "at": [224, 200], "paper": "f0c878"},
-    {"kind": "rug", "at": [224, 200], "size": [128, 96], "cloth": "6e2a24", "border": "c8a24a"},
-    {"kind": "couplet", "at": [128, 52], "size": [40, 16], "wall_mounted": true},
-    {"kind": "couplet", "at": [320, 52], "size": [40, 16], "wall_mounted": true}
+    {"kind": "window", "at": [102, 68], "size": [62, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [384, 142], "size": [84, 16], "wall_mounted": true, "paper_lattice": true, "rotation": -90},
+    {"kind": "light_shaft", "at": [375, 135], "size": [68, 176], "height": 3.16, "soft": true, "rotation": -78, "rays": 5, "color": "c7e6ff", "light": "b5ddff", "day": 1.12, "night": 0.77, "range": 4.5, "haze": [0.083, 0.063], "floor_patch": false},
+    {"kind": "light_shaft", "at": [99, 72], "size": [44, 109], "height": 2.74, "soft": true, "rotation": 11, "rays": 4, "color": "ffe4a5", "light": "ffe5b6", "day": 1.05, "night": 0.14, "range": 4.55, "haze": [0.119, 0.024], "floor_patch": false},
+    {"kind": "hanging_lantern", "at": [128, 239], "height": 3.37, "ribbed": 0.86, "paper": "aa331e", "glow": "ff8b44", "flicker": 0.07},
+    {"kind": "glow", "at": [222, 133], "color": "ffbe69", "day": 0.67, "night": 1.25, "range": 4.32, "height": 2.66, "flicker": 0.074},
+    {"kind": "rug", "at": [224, 189], "size": [145, 124], "weave": "waves", "cloth": "192f49", "border": "e6b564", "motif": "9f6334"},
+    {"kind": "couplet", "at": [154, 68], "size": [29, 16], "wall_mounted": true},
+    {"kind": "couplet", "at": [294, 68], "size": [29, 16], "wall_mounted": true}
   ],
+  "ambience": {"dust": [{"rect": [232, 91, 365, 183], "count": 16, "height": [0.22, 2.59], "color": "c0e5ff", "size": [0.019, 0.019, 0.025], "wind": [-0.1, -0.032]}]},
   "actors": {"default": {"coat": "4a5a7a"}}
 }

@@ -163,12 +163,12 @@ layout_path = "res://data/temple/voxel/library.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 72)
-metadata/look = {"kind": "wall_scroll", "portrait": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc"}
+metadata/look = {"kind": "wall_scroll", "portrait": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc", "aureole": true}
 metadata/footprint = Vector2(64, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 112)
-metadata/look = {"kind": "scripture_table"}
+metadata/look = {"kind": "scripture_table", "silk": true}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

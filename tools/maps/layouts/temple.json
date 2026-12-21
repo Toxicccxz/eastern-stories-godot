@@ -222,7 +222,7 @@
           ["forest", 1216, 416, 1264, 464],
           ["blocked", 896, 416, 944, 464, "road2.c: 门旁立著一个石碑 — 非茅山弟子不得进入 (look: slab)", {"look": {"kind": "stele", "height": 1.9, "colors": ["d6d3c9", "e2dfd6", "b8b4a8"]}}],
           ["blocked", 544, 400, 560, 1008, "the compound's wall west of the path, on between the training hall and the rear hall", {"look": {"kind": "compound_wall", "height": 3.0}}],
-          ["blocked", 576, 1264, 640, 1328, "inneryard.c: 在西北角落里有著一口水井", {"look": {"kind": "well", "cups": true, "lantern": "eb8628:glow"}}],
+          ["blocked", 576, 1264, 640, 1328, "inneryard.c: 在西北角落里有著一口水井", {"look": {"kind": "well", "cups": true, "lantern": "eb8628:glow", "bamboo_spout": true}}],
           ["blocked", 544, 1232, 560, 1248, "the walkways' vermilion columns round the courtyard, its roofs on them (voxel config)", {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
           ["blocked", 1040, 1232, 1056, 1248, {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
           ["blocked", 544, 1328, 560, 1344, {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
@@ -479,8 +479,8 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 192, 64, 256, 80, "book_room2.c: 首先你看到一幅张天师的画像挂在对面的墙上", {"look": {"kind": "wall_scroll", "portrait": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc"}}],
-          ["blocked", 176, 96, 272, 128, "画像的下方摆著一张覆著红布的桌子, 桌上整齐地放著茅山的镇教秘籍", {"look": {"kind": "scripture_table"}}]
+          ["blocked", 192, 64, 256, 80, "book_room2.c: 首先你看到一幅张天师的画像挂在对面的墙上", {"look": {"kind": "wall_scroll", "portrait": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc", "aureole": true}}],
+          ["blocked", 176, 96, 272, 128, "画像的下方摆著一张覆著红布的桌子, 桌上整齐地放著茅山的镇教秘籍", {"look": {"kind": "scripture_table", "silk": true}}]
         ],
         "reach_from": "BookRoom2StairsArrival",
         "life": {"temple.book_room2": {"use": "library", "wealth": "rich", "tidy": true, "seed": 17}},
@@ -558,12 +558,12 @@
           }
         },
         "props": [
-          ["blocked", "temple.temple1", ["n", 0, 0], 5, 2.6, "temple1.c: 一尊真武大帝的金身", {"look": {"kind": "deity", "height": 2.3, "base": 0.8}}],
-          ["blocked", "temple.temple1", ["n", 0, 3.2], 6, 1.4, "在金身的下方是一张朱红色的大供桌, 上面排满了鲜花素果", {"look": {"kind": "altar_table", "fresh": true, "wood": "7a2a22", "apron": "a8382a"}}],
-          ["blocked", "temple.temple1", ["rel", 0.2, 0.3], 0.9, 0.9, "the hall's vermilion columns", {"look": {"kind": "column", "height": 2.9, "column": "a8382a"}}],
-          ["blocked", "temple.temple1", ["rel", 0.8, 0.3], 0.9, 0.9, {"look": {"kind": "column", "height": 2.9, "column": "a8382a"}}],
-          ["blocked", "temple.temple1", ["rel", 0.2, 0.78], 0.9, 0.9, {"look": {"kind": "column", "height": 2.9, "column": "a8382a"}}],
-          ["blocked", "temple.temple1", ["rel", 0.8, 0.78], 0.9, 0.9, {"look": {"kind": "column", "height": 2.9, "column": "a8382a"}}],
+          ["blocked", "temple.temple1", ["n", 0, 0], 5, 2.6, "temple1.c: 一尊真武大帝的金身", {"look": {"kind": "deity", "height": 3.15, "base": 0.82, "mandorla": "237976", "gold": ["d69a36", "b46527", "ffd472"], "robe": "982523", "silk": ["b73525", "eeaa4b", "ffd573"]}}],
+          ["blocked", "temple.temple1", ["n", 0, 3.2], 6, 1.4, "在金身的下方是一张朱红色的大供桌, 上面排满了鲜花素果", {"look": {"kind": "altar_table", "fresh": true, "wood": "7a2a22", "apron": "a8382a", "brocade": "ffc667", "flowers": ["ffc56c", "fff1d7", "e25342", "ed905f"], "fruit": ["ef7d36", "f5bd47", "be4133", "bdcc68"]}}],
+          ["blocked", "temple.temple1", ["rel", 0.2, 0.3], 0.9, 0.9, "the hall's vermilion columns", {"look": {"kind": "column", "height": 4.2, "column": "a8382a", "dragon": ["ce8d38", "e0a54e", "8e4821"]}}],
+          ["blocked", "temple.temple1", ["rel", 0.8, 0.3], 0.9, 0.9, {"look": {"kind": "column", "height": 4.2, "column": "a8382a", "dragon": ["ce8d38", "e0a54e", "8e4821"]}}],
+          ["blocked", "temple.temple1", ["rel", 0.2, 0.78], 0.9, 0.9, {"look": {"kind": "column", "height": 4.47, "column": "a8382a", "painted": ["28645f", "a73d2a", "dbad5c", "9b5627"]}}],
+          ["blocked", "temple.temple1", ["rel", 0.8, 0.78], 0.9, 0.9, {"look": {"kind": "column", "height": 4.47, "column": "a8382a", "painted": ["28645f", "a73d2a", "dbad5c", "9b5627"]}}],
           ["blocked", "temple.temple1", ["n", -5, 3.4], 1.2, 1.2, "a tall censer burning beside the altar table", {"look": {"kind": "incense_burner", "tall": true, "lit": true}}]
         ],
         "placed": {"temple.temple1.gardener.1": ["temple.temple1", ["rel", 0.58, 0.84]]},
@@ -621,9 +621,9 @@
           }
         },
         "props": [
-          ["blocked", "temple.temple2", ["n", 0, 0], 2.8, 1.2, "temple2.c: 在画像的下方摆放著当年张天师收妖伏魔时所用的宝剑", {"look": {"kind": "sword_stand"}}],
-          ["blocked", "temple.temple2", ["n", -5, 0], 3.4, 1.6, "剑的两旁陪祀著历代掌门人的牌位", {"look": {"kind": "spirit_tablets", "count": 4}}],
-          ["blocked", "temple.temple2", ["n", 5, 0], 3.4, 1.6, {"look": {"kind": "spirit_tablets", "count": 5}}],
+          ["blocked", "temple.temple2", ["n", 0, 0], 2.8, 1.2, "temple2.c: 在画像的下方摆放著当年张天师收妖伏魔时所用的宝剑", {"look": {"kind": "sword_stand", "enamel": "167672", "cloth": "c99837"}}],
+          ["blocked", "temple.temple2", ["n", -5, 0], 3.4, 1.6, "剑的两旁陪祀著历代掌门人的牌位", {"look": {"kind": "spirit_tablets", "count": 4, "votive": "ff994b"}}],
+          ["blocked", "temple.temple2", ["n", 5, 0], 3.4, 1.6, {"look": {"kind": "spirit_tablets", "count": 5, "votive": "ff994b"}}],
           ["blocked", "temple.temple2", ["n", 0, 2.4], 1.2, 1.2, "incense before the founder", {"look": {"kind": "incense_burner", "tall": true, "lit": true}}]
         ],
         "placed": {
@@ -689,14 +689,14 @@
           }
         },
         "props": [
-          ["blocked", "temple.trainroom", ["nw", 1, 0], 1, 1, "trainroom.c: 靠近墙壁的地上则摆著一个个练功用的木人", {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["n", -3, 0], 1, 1, {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["n", 3, 0], 1, 1, {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["ne", 1, 0], 1, 1, {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["w", 0, 0], 1, 1, {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["e", 0, 0], 1, 1, {"look": {"kind": "training_post"}}],
-          ["blocked", "temple.trainroom", ["sw", 0, 0], 2.4, 1, "staves and wooden swords on their rack", {"look": {"kind": "weapon_rack"}}],
-          ["blocked", "temple.trainroom", ["se", 1, 0], 1.6, 1, "stone locks to train the arms", {"look": {"kind": "stone_weights"}}]
+          ["blocked", "temple.trainroom", ["nw", 1, 0], 1, 1, "trainroom.c: 靠近墙壁的地上则摆著一个个练功用的木人", {"look": {"kind": "training_post", "wrap": "b98c51"}}],
+          ["blocked", "temple.trainroom", ["n", -3, 0], 1, 1, {"look": {"kind": "training_post", "wrap": "9a3827"}}],
+          ["blocked", "temple.trainroom", ["n", 3, 0], 1, 1, {"look": {"kind": "training_post", "wrap": "d6b47d"}}],
+          ["blocked", "temple.trainroom", ["ne", 1, 0], 1, 1, {"look": {"kind": "training_post", "wrap": "9a3827"}}],
+          ["blocked", "temple.trainroom", ["w", 0, 0], 1, 1, {"look": {"kind": "training_post", "wrap": "b07046"}}],
+          ["blocked", "temple.trainroom", ["e", 0, 0], 1, 1, {"look": {"kind": "training_post", "wrap": "3e6361"}}],
+          ["blocked", "temple.trainroom", ["sw", 0, 0], 2.4, 1, "staves and wooden swords on their rack", {"look": {"kind": "weapon_rack", "open_rack": "drill"}}],
+          ["blocked", "temple.trainroom", ["se", 1, 0], 1.6, 1, "stone locks to train the arms", {"look": {"kind": "stone_weights", "lifter": {"coat": "376471", "pants": "35404d", "skin": "dfa27a", "hair": "292029", "hair_style": "topknot", "waist": "sash", "accent": "af4323", "extras": ["bracers", "leg_wraps"], "wrap_color": "dbceac", "bracer_color": "603624", "shoes": "dark"}}}]
         ],
         "placed": {},
         "doors": {
@@ -751,9 +751,9 @@
           }
         },
         "props": [
-          ["blocked", "temple.restroom1", ["ne", 0, 0], 3, 2, "restroom1.c: 屋子里只是简单地摆放著几件家俱 — the old taoist's bed", {"look": {"kind": "bed", "quilt": "5f6e7a"}}],
+          ["blocked", "temple.restroom1", ["ne", 0, 0], 3, 2, "restroom1.c: 屋子里只是简单地摆放著几件家俱 — the old taoist's bed", {"look": {"kind": "bed", "quilt": "305668", "stitch": "e4c17e"}}],
           ["blocked", "temple.restroom1", ["nw", 1, 0], 1, 1, {"look": {"kind": "washstand"}}],
-          ["blocked", "temple.restroom1", ["s", 1, 0], 2, 1.4, {"look": {"kind": "table", "askew": 3}}],
+          ["blocked", "temple.restroom1", ["s", 1, 0], 2, 1.4, {"look": {"kind": "table", "askew": 3, "reading": true}}],
           ["blocked", "temple.restroom1", ["se", 0, 0], 1.2, 1, {"look": {"kind": "clothes_rack"}}]
         ],
         "placed": {},
@@ -809,9 +809,9 @@
           }
         },
         "props": [
-          ["blocked", "temple.restroom2", ["nw", 2, 0], 2, 3, "restroom2.c: 简单地摆放著几件家俱 — a bed made up for the next guest", {"look": {"kind": "bed", "quilt": "8a6a4a", "rotation": 90}}],
+          ["blocked", "temple.restroom2", ["nw", 2, 0], 2, 3, "restroom2.c: 简单地摆放著几件家俱 — a bed made up for the next guest", {"look": {"kind": "bed", "quilt": "477956", "rotation": 90, "stitch": "ffd989"}}],
           ["blocked", "temple.restroom2", ["ne", 0, 0], 2, 1, {"look": {"kind": "linen_cabinet"}}],
-          ["blocked", "temple.restroom2", ["se", 1, 0], 1.5, 1.5, {"look": {"kind": "tea_table"}}]
+          ["blocked", "temple.restroom2", ["se", 1, 0], 1.5, 1.5, {"look": {"kind": "tea_table", "cloth": "a8462c"}}]
         ],
         "placed": {},
         "doors": {
@@ -866,11 +866,11 @@
           }
         },
         "props": [
-          ["blocked", "temple.book_room1", ["n", 3, 0], 7, 0.9, "book_room1.c: 四周的书架上堆了满满的书", {"look": {"kind": "bookcase"}}],
-          ["blocked", "temple.book_room1", ["e", 0, 0], 0.9, 6, {"look": {"kind": "bookcase", "rotation": -90}}],
-          ["blocked", "temple.book_room1", ["sw", 0, 1], 0.9, 3, {"look": {"kind": "bookcase", "rotation": 90}}],
-          ["blocked", "temple.book_room1", ["se", 2, 0], 4, 0.9, {"look": {"kind": "bookcase", "rotation": 180}}],
-          ["blocked", "temple.book_room1", ["c", 1, 0], 2.4, 1.4, "a table to read at, a book left open", {"look": {"kind": "writing_desk"}}]
+          ["blocked", "temple.book_room1", ["n", 3, 0], 7, 0.9, "book_room1.c: 四周的书架上堆了满满的书", {"look": {"kind": "bookcase", "volumes": true}}],
+          ["blocked", "temple.book_room1", ["e", 0, 0], 0.9, 6, {"look": {"kind": "bookcase", "rotation": -90, "volumes": true}}],
+          ["blocked", "temple.book_room1", ["sw", 0, 1], 0.9, 3, {"look": {"kind": "bookcase", "rotation": 90, "volumes": true}}],
+          ["blocked", "temple.book_room1", ["se", 2, 0], 4, 0.9, {"look": {"kind": "bookcase", "rotation": 180, "volumes": true}}],
+          ["blocked", "temple.book_room1", ["c", 1, 0], 2.4, 1.4, "a table to read at, a book left open", {"look": {"kind": "writing_desk", "copying": true, "wood": "693326"}}]
         ],
         "placed": {},
         "doors": {

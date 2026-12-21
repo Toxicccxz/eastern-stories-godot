@@ -321,6 +321,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_vent(seat-0.17,span.x*0.57)
 	if data.get("roof_stock","") == "carving" and ridge_length > 2.4:
 		_pierced_stone()
+	if data.has("ridge_emblem") and ridge_length >= 2.9:
+		_ridge_emblem(String(data["ridge_emblem"]))
 	if material=="dragon_pan" and ridge_length>1.65:
 		_lotus()
 	if material=="eagle_pan":
@@ -329,6 +331,54 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+## The centre casting sits on the finished ridge, so it follows hip trims,
+## a shortened upper eave, or a pitched roof without a separate occluder.
+func _ridge_emblem(motif: String) -> void:
+	var foot := Vector3(0,ridge_top,ridge_z)
+	var bronze := String(data.get("bell","c59952"))
+	var patina := "26625f"
+	shapes.box(root,foot+Vector3.UP*0.09,Vector3(1.44,0.19,0.55),patina)
+	shapes.box(root,foot+Vector3.UP*0.215,Vector3(1.19,0.075,0.62),bronze)
+	match motif:
+		"pearl":
+			# Three open tiers over the book repository, each with its own drip edge.
+			for i: int in 3:
+				var p := foot+Vector3.UP*(0.25+0.34*i)
+				var w := 0.58-0.118*i
+				shapes.box(root,p+Vector3.UP*0.11,Vector3(w,0.23,w),"573722")
+				for side: float in [-1.0,1.0]:
+					shapes.box(root,p+Vector3(0,0.11,side*w*0.51),Vector3(w*0.48,0.15,0.035),"ffbf60:glow")
+				shapes.box(root,p+Vector3.UP*0.235,Vector3(w+0.42,0.061,w+0.42),bronze)
+				shapes.box(root,p+Vector3.UP*0.31,Vector3(w+0.27,0.10,w+0.27),"254456")
+			shapes.box(root,foot+Vector3.UP*1.45,Vector3(0.16,0.42,0.16),bronze)
+			shapes.box(root,foot+Vector3.UP*1.56,Vector3(0.24,0.20,0.24),"ffe09a")
+		"mirror":
+			# A gilt sun between two stepped cloud scrolls, open sky between the curls.
+			var centre := foot+Vector3.UP*0.878
+			for i: int in 9:
+				var cells: int = [3,5,7,9,9,9,7,5,3][i]
+				var p := centre+Vector3.UP*(i-4)*0.16
+				shapes.box(root,p,Vector3(0.16*cells,0.16,0.24),bronze)
+				if cells>3:
+					shapes.box(root,p,Vector3(0.16*(cells-2),0.16,0.29),patina)
+				if cells>5:
+					shapes.box(root,p,Vector3(0.16*(cells-4),0.16,0.36),"ffcf67")
+			for side: float in [-1.0,1.0]:
+				for i: int in 5:
+					var p := foot+Vector3(side*(0.47+i*0.224),0.30+0.056*i*i,0)
+					shapes.box(root,p,Vector3(0.235,0.16+0.083*i,0.27),patina)
+					shapes.box(root,p+Vector3.UP*(0.104+0.041*i),Vector3(0.231,0.061,0.3),bronze)
+				shapes.box(root,foot+Vector3(1.125*side,1.40,0),Vector3(0.26,0.20,0.28),bronze)
+		"seal":
+			# Low, stepped sword rest with seven bronze studs on each face.
+			for i: int in 7:
+				var height := 0.22+0.15*(3-absi(i-3))
+				var p := foot+Vector3((i-3)*0.37,0.24,0)
+				shapes.box(root,p+Vector3.UP*height*0.5,Vector3(0.372,height,0.32),"334a44")
+				shapes.box(root,p+Vector3.UP*height,Vector3(0.37,0.073,0.43),patina)
+				shapes.box(root,p+Vector3.UP*(height-0.13),Vector3(0.099,0.101,0.358),bronze)
 
 
 ## A carved stone lamp on a shrine's square cap. Open faces under the
