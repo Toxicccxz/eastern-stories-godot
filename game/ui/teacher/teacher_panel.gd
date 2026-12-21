@@ -225,7 +225,7 @@ func _ready() -> void:
 	slip = TrainingSlip.new()
 	_rows.add_child(slip)
 	for part: Control in [slip.heading, slip.target_text, slip.target, slip.budget_text, slip.budget,
-			slip.estimate_text, slip.swap_button, slip.bound_text]:
+			slip.estimate_text, slip.estimate_details, slip.plan_text, slip.swap_button, slip.bound_text]:
 		part.set_meta(InteractionPanel.WHOLE_ROW, true)
 	slip.resized.connect(_fit_slip)
 	slip.chosen.connect(_slip_chosen)

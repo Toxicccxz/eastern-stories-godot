@@ -12899,22 +12899,17 @@ msgstr ""
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr ""
 
-#. on the 修炼帖, what a run of practice alone comes to: the {time} the rests on the way take.
+#. brief forecast above the sliders. The details below say which skills fall short.
 #: ui/common/training_slip.gd
-msgid "只练习，不花潜能，连练带歇约{time}。"
+msgid "约花 {count} 点潜能，可能达不到目标。"
 msgstr ""
 
-#. the same with no rest on the way.
+#. on the 修炼帖, a run of practice alone.
 #: ui/common/training_slip.gd
 msgid "只练习，不花潜能。"
 msgstr ""
 
-#. on the 修炼帖, what the run likely comes to (an average, not a promise): the {count} points of potential and the {time} the rests on the way take.
-#: ui/common/training_slip.gd
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr ""
-
-#. the same for a run with no rest on the way.
+#. estimated cost of the whole training plan, in points of potential.
 #: ui/common/training_slip.gd
 msgid "大约花 {count} 点潜能。"
 msgstr ""
@@ -12939,14 +12934,14 @@ msgstr ""
 msgid "要练 {count} 次。"
 msgstr ""
 
-#. on the slip before 请教, what it likely comes to (an average, not a promise): the {level}, the {count} points of potential, the {time} the rests on the way take (半个时辰 …).
-#: ui/common/training_slip.gd
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr ""
-
-#. the same for a run with no rest on the way.
+#. the likely level and estimated cost, which can differ from the target and spending limit.
 #: ui/common/training_slip.gd
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
+msgstr ""
+
+#. approximate elapsed time for a lesson or a whole training plan, including rests.
+#: ui/common/training_slip.gd
+msgid "连练带歇约{time}。"
 msgstr ""
 
 #. on the slip before 请教, over a slider: the most potential to spend and what is kept at least.

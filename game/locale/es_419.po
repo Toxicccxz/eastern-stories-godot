@@ -51480,8 +51480,8 @@ msgstr "Hasta el nivel {level}"
 msgid "最多花 {budget} 点潜能，至少留 {left} 点"
 msgstr "Potencial: gastar hasta {budget}, guardar al menos {left}"
 
-msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "Probable: nivel {level}, con cerca de {count} de Potencial y {time}, descansos incluidos."
+msgid "连练带歇约{time}。"
+msgstr "Aproximadamente {time}, con descansos."
 
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
 msgstr "Probable: nivel {level}, con cerca de {count} de Potencial."
@@ -51603,14 +51603,11 @@ msgstr "{skill} nivel {level} · esta vez no cambia"
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr "{skill}: sin activar no se puede practicar; después de activar, practicar no gasta Potencial."
 
-msgid "只练习，不花潜能，连练带歇约{time}。"
-msgstr "Solo práctica, sin Potencial; cerca de {time} con descansos."
-
 msgid "只练习，不花潜能。"
 msgstr "Solo práctica, sin Potencial."
 
-msgid "大约花 {count} 点潜能，连练带歇约{time}。"
-msgstr "Cerca de {count} de Potencial y {time}, descansos incluidos."
+msgid "约花 {count} 点潜能，可能达不到目标。"
+msgstr "Unos {count} de Potencial. Puede que no alcances la meta."
 
 msgid "大约花 {count} 点潜能。"
 msgstr "Cerca de {count} de Potencial."
