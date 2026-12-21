@@ -170,5 +170,5 @@ layout_path = "res://data/choyin/voxel/crown.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 144)
-metadata/look = {"kind": "stump", "height": 0.9, "colors": ["5d4b3c", "6b5746", "4f4034"], "rings": "b39a72"}
+metadata/look = {"kind": "stump", "height": 0.9, "colors": ["513129", "8a5135", "4a342c"], "rings": "deac64", "moss": "83a552"}
 metadata/footprint = Vector2(32, 32)

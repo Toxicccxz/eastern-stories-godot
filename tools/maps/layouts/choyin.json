@@ -85,23 +85,23 @@
           ["blocked", 1552, 144, 1584, 176, "n_gate.c: 石牌楼旁蹲著两只石狮", {"look": {"kind": "stone_lion", "mirror": true}}],
           ["blocked", 1808, 144, 1840, 176, {"look": {"kind": "stone_lion"}}],
           ["blocked", 1360, 144, 1408, 208, "a cart left by the road west", {"look": {"kind": "cart", "cargo": "straw", "rotation": 90}}],
-          ["blocked", 1552, 448, 1616, 480, "n_street1.c: 卖饼大叔 at his stall", {"look": {"kind": "stall", "goods": "sweets"}}],
+          ["blocked", 1552, 448, 1616, 480, "n_street1.c: 卖饼大叔 at his stall", {"look": {"kind": "stall", "goods": "cakes", "awning": ["ce6c37", "f3cb7e"], "occludes": true, "drape": 0.21}}],
           ["blocked", 1808, 560, 1856, 624, "n_street1.c: 有做粗活的 — a cart of sacks", {"look": {"kind": "cart", "cargo": "sacks"}}],
           ["blocked", 1536, 592, 1584, 624, {"look": {"kind": "firewood"}}],
           ["blocked", 1808, 672, 1840, 704, "a water vat at the tavern door", {"look": {"kind": "water_vat"}}],
           ["blocked", 1536, 752, 1568, 784, "a basket of bolts outside 老姚布庄", {"look": {"kind": "baskets"}}],
-          ["blocked", 1552, 960, 1616, 992, "n_street3.c: 卖包子的 — steamers on his stall", {"look": {"kind": "stall", "goods": "eggs"}}],
-          ["blocked", 1904, 944, 1968, 976, "n_street3.c: 许多小贩客商都聚集在这里交易买卖 — the ring east of the street", {"look": {"kind": "stall", "goods": "pottery"}}],
-          ["blocked", 1904, 1040, 1968, 1072, {"look": {"kind": "stall", "goods": "fruit"}}],
+          ["blocked", 1552, 960, 1616, 992, "n_street3.c: 卖包子的 — steamers on his stall", {"look": {"kind": "stall", "goods": "buns", "awning": ["dbb478", "b8492a"], "occludes": true, "drape": 0.17}}],
+          ["blocked", 1904, 944, 1968, 976, "n_street3.c: 许多小贩客商都聚集在这里交易买卖 — the ring east of the street", {"look": {"kind": "stall", "goods": "pottery", "awning": ["317175", "9cc2ae"], "occludes": true, "drape": 0.24}}],
+          ["blocked", 1904, 1040, 1968, 1072, {"look": {"kind": "stall", "goods": "fruit", "awning": ["bb6c2c", "f1ca56"], "occludes": true}}],
           ["blocked", 1776, 1152, 1808, 1184, "n_street3.c: 石台前有块石碑, 上书「树王坟」三个大字", {"look": {"kind": "stele", "text": "树王坟", "height": 1.8, "colors": ["8e8e86", "9c9c94", "76766e"]}}],
           ["blocked", 1248, 928, 1296, 944, "nw_street.c: 百姓散步休憩的地方 — a bench", {"look": {"kind": "bench", "cups": true}}],
           ["blocked", 1456, 1104, 1488, 1136, "a stone table for the old men's chess", {"look": {"kind": "stone_table", "chess": true}}],
-          ["blocked", 1232, 1088, 1280, 1136, "a locust tree shading the flagstones", {"look": {"variant": 1, "kind": "tree", "species": "locust"}}],
+          ["blocked", 1232, 1088, 1280, 1136, "a locust tree shading the flagstones", {"look": {"variant": 1, "kind": "tree", "species": "locust", "layered": true}}],
           ["blocked", 912, 912, 944, 944, "w_street4: a water vat at a door", {"look": {"kind": "water_vat"}}],
           ["blocked", 1152, 1104, 1200, 1136, {"look": {"kind": "firewood"}}],
-          ["blocked", 1632, 1264, 1760, 1392, "tree_tomb.c: 一截巨大的树桩, 少说有三, 四十人合抱那么粗, 树桩中间有一个大洞(hole)", {"look": {"kind": "great_stump", "height": 1.4}}],
+          ["blocked", 1632, 1264, 1760, 1392, "tree_tomb.c: 一截巨大的树桩, 少说有三, 四十人合抱那么粗, 树桩中间有一个大洞(hole)", {"look": {"kind": "great_stump", "height": 1.4, "colors": ["392625", "603d28", "483423", "81572f", "513624"], "rings": "ca9358", "moss": "577232"}}],
           ["blocked", 1664, 1440, 1728, 1488, "tree_tomb.c: 一间砖砌的小庙, 庙里供奉的当然就是「树王公」 — his wooden image, its left hand gone, termite tracks in it", {"look": {"kind": "brick_shrine"}}],
-          ["blocked", 1680, 1488, 1712, 1520, "incense before the shrine", {"look": {"kind": "incense_burner", "lit": true}}],
+          ["blocked", 1680, 1488, 1712, 1520, "incense before the shrine", {"look": {"kind": "incense_burner", "lit": true, "cast": "iron", "draught": 0.67}}],
           ["blocked", 576, 1184, 608, 1232, "w_street1.c: 一座巨大的牌楼上刻著「西门」二字 — the gate's posts; the gate is shut", {"look": {"kind": "column", "height": 4.6, "column": "8e8e86", "base": "7a7a72", "band": "8e8e86"}}],
           ["blocked", 576, 1376, 608, 1424, {"look": {"kind": "column", "height": 4.6, "column": "8e8e86", "base": "7a7a72", "band": "8e8e86"}}],
           ["blocked", 576, 1248, 592, 1376, "the 西门's leaves, shut (no room beyond)", {"look": {"kind": "red_door", "rotation": 90, "leaf": "4a3a30", "trim": "6a5a4a"}}],
@@ -115,11 +115,11 @@
           ["blocked", 1872, 1200, 1920, 1232, "e_street1.c: 民宅 — firewood at a door", {"look": {"kind": "firewood"}}],
           ["blocked", 2192, 1472, 2224, 1504, {"look": {"kind": "water_vat"}}],
           ["blocked", 2416, 1456, 2448, 1504, "e_gate.c: 偶见几个采药, 砍柴之人由此出入 — a woodcutter cart by the gate", {"look": {"kind": "cart", "cargo": "straw", "rotation": 90}}],
-          ["blocked", 1408, 1568, 1472, 1600, "s_street3.c: 平常的市集便在此处 — stalls west of the street", {"look": {"kind": "stall", "goods": "greens"}}],
-          ["blocked", 1408, 1680, 1472, 1712, {"look": {"kind": "stall", "goods": "cloth"}}],
+          ["blocked", 1408, 1568, 1472, 1600, "s_street3.c: 平常的市集便在此处 — stalls west of the street", {"look": {"kind": "stall", "goods": "greens", "awning": ["457056", "d2c887"], "occludes": true}}],
+          ["blocked", 1408, 1680, 1472, 1712, {"look": {"kind": "stall", "goods": "cloth", "awning": ["486485", "a8c3c2"], "occludes": true, "drape": 0.18}}],
           ["blocked", 1408, 1744, 1456, 1776, {"look": {"kind": "baskets"}}],
-          ["blocked", 1904, 1568, 1968, 1600, "and east of it", {"look": {"kind": "stall", "goods": "fish"}}],
-          ["blocked", 1904, 1680, 1968, 1712, {"look": {"kind": "stall", "goods": "jars"}}],
+          ["blocked", 1904, 1568, 1968, 1600, "and east of it", {"look": {"kind": "stall", "goods": "fish", "awning": ["32636d", "c5d6c4"], "occludes": true, "keeper": {"coat": "395266", "pants": "353542", "hair": "281c20", "hair_style": "short", "accent": "ebba57", "headwear": "cloth_cap", "headwear_color": "363a45", "waist": "apron", "apron_color": "517672"}, "drape": 0.14}}],
+          ["blocked", 1904, 1680, 1968, 1712, {"look": {"kind": "stall", "goods": "jars", "awning": ["a16a36", "ebbe77"], "occludes": true}}],
           ["blocked", 1904, 1744, 1952, 1776, {"look": {"kind": "sacks"}}],
           ["blocked", 1936, 1104, 1984, 1136, "the ring's east side: sacks by the stalls", {"look": {"kind": "sacks"}}],
           ["blocked", 1552, 1824, 1600, 1888, "s_street2.c: 富商大贾常来此楼 — a cart unloading at 福林楼", {"look": {"kind": "cart", "cargo": "crates", "covered": true}}],
@@ -127,16 +127,16 @@
           ["blocked", 1200, 1456, 1216, 1472, "幌杆 at the 西大街 杂货's west corner (w_street3.c: 街道两边有许多的商店): door north", {"look": {"kind": "pole_banner", "text": "杂货", "cloth": "8a6a3a", "letters": "f1e3bd", "height": 7.8, "length": 3.0}}],
           ["blocked", 1520, 1456, 1536, 1472, "幌杆 at the 米店's east corner: door north", {"look": {"kind": "pole_banner", "text": "米", "cloth": "e8dcc0", "letters": "3a2e26", "trim": "8a3a2a", "height": 7.4, "width": 0.7, "rotation": 180}}],
           ["blocked", 1840, 2080, 1856, 2096, "幌杆 at 福林楼's corner on the square (s_street2.c: 乔阴县最大的酒楼): the right view sees only its roofs and south wall, so its name hangs out over the square", {"look": {"kind": "pole_banner", "text": "福林楼", "cloth": "8a2a22", "letters": "efcd6c", "trim": "c9a24a", "height": 8.4, "length": 3.4, "rotation": 180}}],
-          ["blocked", 1568, 2208, 1632, 2272, "s_street1.c: 广场中央有一口大井, 井旁用绳索绑著几只杯子", {"look": {"kind": "well", "cups": true}}],
+          ["blocked", 1568, 2208, 1632, 2272, "s_street1.c: 广场中央有一口大井, 井旁用绳索绑著几只杯子", {"look": {"kind": "well", "cups": true, "colors": ["5b6760", "77817b", "8f9781"], "lantern": "ff8539:glow"}}],
           ["blocked", 1632, 2304, 1664, 2336, "师娘彩蛋 花紫会 H2: 七娘's bamboo rack of 络子 for sale by the well, a half-tied one on its end (she tied the knots that bind the cups to the well rope)", {"look": {"kind": "knotwork", "rack": true, "cords": ["b8412f", "3f6f5a", "d6b862", "2e4a6e", "8a3a6a"]}}],
-          ["blocked", 1360, 2096, 1424, 2128, "s_street1.c: 卖糖葫芦的", {"look": {"kind": "stall", "goods": "sweets"}}],
-          ["blocked", 1360, 2336, 1424, 2368, "s_street1.c: 卖包子的", {"look": {"kind": "stall", "goods": "eggs"}}],
-          ["blocked", 1808, 2096, 1856, 2128, "s_street1.c: 捏面人的", {"look": {"kind": "stall", "goods": "toys"}}],
+          ["blocked", 1360, 2096, 1424, 2128, "s_street1.c: 卖糖葫芦的", {"look": {"kind": "stall", "goods": "sweets", "awning": ["a52e27", "f3b450"], "occludes": true, "keeper": {"coat": "7f3d29", "pants": "353542", "hair": "281c20", "hair_style": "short", "accent": "ebba57", "headwear": "cloth_cap", "headwear_color": "482e29", "waist": "apron", "apron_color": "554132"}, "drape": 0.14}}],
+          ["blocked", 1360, 2336, 1424, 2368, "s_street1.c: 卖包子的", {"look": {"kind": "stall", "goods": "buns", "awning": ["c76534", "e7ce89"], "occludes": true, "drape": 0.26}}],
+          ["blocked", 1808, 2096, 1856, 2128, "s_street1.c: 捏面人的", {"look": {"kind": "stall", "goods": "toys", "awning": ["226258", "e7b66a"], "occludes": true, "keeper": {"coat": "476c55", "pants": "353542", "hair": "281c20", "hair_style": "short", "accent": "ebba57", "headwear": "cloth_cap", "headwear_color": "363a45", "waist": "apron", "apron_color": "554132"}, "drape": 0.14}}],
           ["blocked", 1456, 2352, 1520, 2384, "s_street1.c: 卖艺的 — the showman's rack of blades", {"look": {"kind": "weapon_rack"}}],
           ["blocked", 1840, 2352, 1872, 2384, {"look": {"kind": "water_vat"}}],
           ["forest", 1888, 2112, 1920, 2432, "the willows along 翠柳湖"],
           ["forest", 1536, 2400, 1664, 2432],
-          ["blocked", 1072, 2096, 1136, 2128, "s_street4.c: 贩卖南北货 — grain by a shop door", {"look": {"kind": "stall", "goods": "sacks"}}],
+          ["blocked", 1072, 2096, 1136, 2128, "s_street4.c: 贩卖南北货 — grain by a shop door", {"look": {"kind": "stall", "goods": "sacks", "awning": ["a17948", "e9d39b"], "occludes": true}}],
           ["blocked", 1200, 2336, 1248, 2384, "a cart on the 承安街", {"look": {"kind": "cart", "cargo": "sacks", "rotation": 90}}],
           ["blocked", 832, 2336, 880, 2368, "s_street5.c: 南边则是一块空地 — wood stacked under the wall", {"look": {"kind": "firewood"}}],
           ["blocked", 496, 2352, 528, 2384, {"look": {"kind": "water_vat"}}],
@@ -168,7 +168,7 @@
           ["forest", 3776, 2672, 3984, 2816],
           ["forest", 4080, 2672, 4096, 2752],
           ["forest", 4080, 2752, 4176, 2816],
-          ["blocked", 4016, 2544, 4048, 2576, "taolin.c: 一些先行者在桃树枝上挂了些字条以指示道路 — the peach tree the 字条 hangs on", {"look": {"kind": "tree", "species": "peach", "variant": 2}}],
+          ["blocked", 4016, 2544, 4048, 2576, "taolin.c: 一些先行者在桃树枝上挂了些字条以指示道路 — the peach tree the 字条 hangs on", {"look": {"kind": "tree", "species": "peach", "variant": 2, "layered": true, "occludes": true, "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]}}],
           ["forest", 3936, 2640, 3968, 2672],
           ["forest", 4112, 2448, 4144, 2480],
           ["blocked", 2448, 2432, 2464, 2448, "entrance.c: 北边和南边各有数十根梁柱, 士人的作品贴在这里", {"look": {"kind": "column", "height": 3.0, "column": "8a5a3a", "band": "8a5a3a", "posted": true}}],
@@ -688,23 +688,23 @@
           ["street", 176, 704, 336, 1152, "the flagstone path through the garden (路和空间: 160)"]
         ],
         "props": [
-          ["blocked", 192, 432, 320, 480, "yamen.c: 匾下的书案上放着笔, 墨, 纸, 砚, 惊堂木等物", {"look": {"kind": "writing_desk", "wood": "5a3a2a", "gavel": true}}],
-          ["blocked", 64, 400, 96, 496, "yamen.c: 两旁各置屏风", {"look": {"kind": "folding_screen", "rotation": 90}}],
-          ["blocked", 416, 400, 448, 496, {"look": {"kind": "folding_screen", "rotation": -90}}],
+          ["blocked", 192, 432, 320, 480, "yamen.c: 匾下的书案上放着笔, 墨, 纸, 砚, 惊堂木等物", {"look": {"kind": "writing_desk", "wood": "5a3a2a", "gavel": true, "cloth": "304644"}}],
+          ["blocked", 64, 400, 96, 496, "yamen.c: 两旁各置屏风", {"look": {"kind": "folding_screen", "rotation": 90, "cloth": "833328"}}],
+          ["blocked", 416, 400, 448, 496, {"look": {"kind": "folding_screen", "rotation": -90, "cloth": "833328"}}],
           ["blocked", 64, 576, 160, 624, "yamen.c: 堂下摆着各式刑具, 你从未见过", {"look": {"kind": "punishment_tools"}}],
           ["blocked", 352, 576, 448, 624, {"look": {"kind": "punishment_tools", "variant": 1}}],
           ["blocked", 80, 96, 144, 144, "yamen_iner.c: 叙话, 品茶 — the tea table", {"look": {"kind": "tea_table"}}],
           ["blocked", 48, 96, 80, 128, {"look": {"kind": "chair", "rotation": 90}}],
           ["blocked", 144, 96, 176, 128, {"look": {"kind": "chair", "rotation": -90}}],
           ["blocked", 400, 32, 464, 64, "yamen_iner.c: 吟诗, 作画之所 — a zither on its table", {"look": {"kind": "zither_table"}}],
-          ["blocked", 272, 32, 368, 64, "yamen_iner.c: 作画 — the painting table, brushes and paper", {"look": {"kind": "writing_desk", "wood": "6a4a32"}}],
+          ["blocked", 272, 32, 368, 64, "yamen_iner.c: 作画 — the painting table, brushes and paper", {"look": {"kind": "writing_desk", "wood": "6a4a32", "cloth": "495f60", "vase": "457363", "flowers": ["edb353", "f9dfab"]}}],
           ["blocked", 32, 192, 80, 224, {"look": {"kind": "flower_stand"}}],
           ["forest", 32, 736, 128, 832, "yamen_yard.c: 院内草木繁茂"],
           ["water", 32, 864, 144, 928, "a little pond"],
-          ["blocked", 384, 768, 448, 832, "yamen_yard.c: 亭榭错落有致", {"look": {"kind": "pavilion", "roof": "4a5560", "posts": "8a3a2c"}}],
+          ["blocked", 384, 768, 448, 832, "yamen_yard.c: 亭榭错落有致", {"look": {"kind": "pavilion", "roof": "305665", "posts": "8a3a2c", "height": 2.85, "timber": "532c25", "swept": true, "occludes": true}}],
           ["blocked", 400, 880, 464, 928, {"look": {"kind": "rockery", "height": 2.0, "pine": true}}],
           ["forest", 384, 960, 480, 1056],
-          ["blocked", 64, 992, 128, 1056, {"look": {"kind": "pavilion", "roof": "4a5560", "posts": "8a3a2c", "finial": "c9a24a"}}]
+          ["blocked", 64, 992, 128, 1056, {"look": {"kind": "pavilion", "roof": "536444", "posts": "8a3a2c", "finial": "c9a24a", "height": 2.31, "timber": "543c2a", "occludes": true, "swept": true}}]
         ],
         "reach_from": "YamenHallEntry",
         "markers_in_middle": ["choyin.yamen_yard"],
@@ -850,11 +850,11 @@
           ["blocked", 304, 48, 336, 80, {"look": {"kind": "beast_statue", "beast": "bear"}}],
           ["blocked", 336, 48, 368, 80, {"look": {"kind": "beast_statue", "beast": "eagle"}}],
           ["blocked", 224, 112, 288, 144, "the offerings before the general", {"look": {"kind": "altar_table", "fresh": true, "wood": "6a3a2a", "apron": "c9a24a"}}],
-          ["blocked", 192, 112, 224, 144, "a tall burner either side of the offerings", {"look": {"kind": "incense_burner", "tall": true, "lit": true}}],
-          ["blocked", 288, 112, 320, 144, {"look": {"kind": "incense_burner", "tall": true, "lit": true}}],
+          ["blocked", 192, 112, 224, 144, "a tall burner either side of the offerings", {"look": {"kind": "incense_burner", "tall": true, "lit": true, "cast": "iron", "draught": 0.56}}],
+          ["blocked", 288, 112, 320, 144, {"look": {"kind": "incense_burner", "tall": true, "lit": true, "cast": "iron", "draught": 0.83}}],
           ["blocked", 0, 48, 32, 80, "candles for the faithful", {"look": {"kind": "candles", "count": 4}}],
-          ["blocked", 80, 144, 112, 176, "the posts that carry the roof over the general", {"look": {"kind": "pavilion_post", "height": 3.2, "column": "a8382a"}}],
-          ["blocked", 400, 144, 432, 176, {"look": {"kind": "pavilion_post", "height": 3.2, "column": "a8382a"}}],
+          ["blocked", 80, 144, 112, 176, "the posts that carry the roof over the general", {"look": {"kind": "pavilion_post", "height": 3.2, "column": "a8382a", "dragon": ["b4853a", "edd583", "604931"]}}],
+          ["blocked", 400, 144, 432, 176, {"look": {"kind": "pavilion_post", "height": 3.2, "column": "a8382a", "dragon": ["b4853a", "edd583", "604931"]}}],
           ["blocked", 480, 48, 512, 80, {"look": {"kind": "candles", "count": 3}}]
         ],
         "reach_from": "AltarStairsArrival",
@@ -945,13 +945,13 @@
           }
         },
         "props": [
-          ["blocked", "choyin.hotel2", ["rel", 0.16, 0.3], 1.4, 1.4, "hotel2.c: 二楼雅座 — tables by the windows", {"look": {"kind": "square_table", "cloth": "8a2a22", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.42, 0.3], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.68, 0.3], 1.4, 1.4, {"look": {"kind": "square_table", "cloth": "2a4a6a", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.16, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.42, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "cloth": "8a2a22", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.68, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]]}}],
-          ["blocked", "choyin.hotel2", ["rel", 0.5, 0.03], 2.8235, 1.4117, "hotel2.c: 秀才举人, 使你不知不觉跟著斯文起来 — a zither", {"look": {"kind": "zither_table"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.16, 0.3], 1.4, 1.4, "hotel2.c: 二楼雅座 — tables by the windows", {"look": {"kind": "square_table", "cloth": "235454", "stools": [[-0.38, 0], [0.38, 0]], "meal": "fish", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.42, 0.3], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "wine_jar", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.68, 0.3], 1.4, 1.4, {"look": {"kind": "square_table", "cloth": "364969", "stools": [[-0.38, 0], [0.38, 0]], "meal": "satchel", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.16, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "chicken", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.42, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "cloth": "4c6963", "stools": [[-0.38, 0], [0.38, 0]], "meal": "fish", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.68, 0.7], 1.4, 1.4, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0]], "meal": "wine_jar", "top": "5c3c2d"}}],
+          ["blocked", "choyin.hotel2", ["rel", 0.5, 0.03], 2.8235, 1.4117, "hotel2.c: 秀才举人, 使你不知不觉跟著斯文起来 — a zither", {"look": {"kind": "zither_table", "player": {"coat": "7f3451", "hair": "261927", "hair_style": "double_bun", "hair_tie": "e89b53", "pants": "453944", "accent": "edc869"}, "occludes": true}}],
           ["blocked", "choyin.hotel2", ["rel", 0.05, 0.95], 1.8823, 1.4117, "wine for the gentry", {"look": {"kind": "wine_jars", "count": 3}}],
           ["blocked", "choyin.hotel2", ["rel", 0.25, 0.02], 2.3529, 0.4705, "hotel2.c: 雅座 — a painted screen along the north wall", {"look": {"kind": "folding_screen", "cloth": "8a2a22"}}],
           ["blocked", "choyin.hotel2", ["rel", 0.97, 0.5], 0.9411, 0.9411, {"look": {"kind": "flower_stand", "flower": "f1e3bd"}}],
@@ -1034,9 +1034,9 @@
           ["wall_wood", "choyin.hotel3", ["nw", 0, 0], 14.1176, 4.2352, "the merchants' rooms, north row (their insides never written)"],
           ["wall_wood", "choyin.hotel3", ["sw", 0, 0], 14.1176, 3.0, "the merchants' rooms, south row (shallower: the view looks in over it)"],
           ["blocked", "choyin.hotel3", ["rel", 0.85, 0.06], 1.8823, 0.4705, "hotel3.c: 雇请了许多武师担任守卫 — the guards' bench", {"look": {"kind": "bench"}}],
-          ["blocked", "choyin.hotel3", ["rel", 0.97, 0.2], 0.9411, 1.8823, "the guards' blades", {"look": {"kind": "weapon_rack", "rotation": 90}}],
-          ["blocked", "choyin.hotel3", ["rel", 0.6, 0.92], 1.8823, 0.9411, "hotel3.c: 从外地来的富商大贾 — their luggage", {"look": {"kind": "travel_chest"}}],
-          ["blocked", "choyin.hotel3", ["rel", 0.71, 0.92], 0.9411, 0.9411, {"look": {"kind": "travel_chest"}}],
+          ["blocked", "choyin.hotel3", ["rel", 0.97, 0.2], 0.9411, 1.8823, "the guards' blades", {"look": {"kind": "weapon_rack", "rotation": 90, "open_rack": "drill"}}],
+          ["blocked", "choyin.hotel3", ["rel", 0.6, 0.92], 1.8823, 0.9411, "hotel3.c: 从外地来的富商大贾 — their luggage", {"look": {"kind": "travel_chest", "packed": true, "cloth": "306b63"}}],
+          ["blocked", "choyin.hotel3", ["rel", 0.71, 0.92], 0.9411, 0.9411, {"look": {"kind": "travel_chest", "packed": true, "cloth": "9f3727"}}],
           ["blocked", "choyin.hotel3", ["rel", 0.97, 0.5], 0.4705, 0.9411, {"look": {"kind": "flower_stand", "size": [16, 32]}}]
         ],
         "placed": {},
@@ -1101,13 +1101,13 @@
         "roads": [],
         "props": [
           ["blocked", 48, 400, 112, 464, "tomb2.c: 地面上铺著一堆乾草, 似乎有人睡过的样子", {"look": {"kind": "haystack", "tiers": 3, "colors": ["b0a070", "a09060", "c0b080", "908050"]}}],
-          ["blocked", 272, 272, 304, 304, "tomb1.c: 攀附粗糙的洞壁往上离开 — the roots", {"look": {"seed": 1, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 448, 272, 480, 304, {"look": {"seed": 2, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 16, 272, 48, 304, "tomb2.c: 北, 西, 南三面都是盘根错节的树根", {"look": {"seed": 3, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 192, 448, 224, 480, {"look": {"seed": 4, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 272, 16, 304, 48, {"look": {"seed": 5, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 448, 192, 480, 224, {"look": {"seed": 6, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}],
-          ["blocked", 272, 192, 304, 224, {"look": {"seed": 7, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}}]
+          ["blocked", 272, 272, 304, 304, "tomb1.c: 攀附粗糙的洞壁往上离开 — the roots", {"look": {"seed": 1, "kind": "pillar_root", "height": 2.82, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 448, 272, 480, 304, {"look": {"seed": 2, "kind": "pillar_root", "height": 1.78, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 16, 272, 48, 304, "tomb2.c: 北, 西, 南三面都是盘根错节的树根", {"look": {"seed": 3, "kind": "pillar_root", "height": 2.97, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 192, 448, 224, 480, {"look": {"seed": 4, "kind": "pillar_root", "height": 2.12, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 272, 16, 304, 48, {"look": {"seed": 5, "kind": "pillar_root", "height": 3.25, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 448, 192, 480, 224, {"look": {"seed": 6, "kind": "pillar_root", "height": 2.54, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}],
+          ["blocked", 272, 192, 304, 224, {"look": {"seed": 7, "kind": "pillar_root", "height": 2.75, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}}]
         ],
         "reach_from": "Tomb1HoleArrival",
         "markers_in_middle": [],
@@ -1190,10 +1190,10 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 304, 32, 352, 80, "lionroom.c: 在一个角落里有两点红光闪烁 — the beast's corner", {"look": {"kind": "standing_rock", "height": 1.6, "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 32, 32, 80, 64, {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 336, 272, 368, 304, {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 32, 96, 80, 144, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [48, 48]}}]
+          ["blocked", 304, 32, 352, 80, "lionroom.c: 在一个角落里有两点红光闪烁 — the beast's corner", {"look": {"kind": "standing_rock", "height": 1.6, "colors": ["47394b", "574858", "413746", "716062"], "fluted": "split", "cap": "6a5c67"}}],
+          ["blocked", 32, 32, 80, 64, {"look": {"kind": "rock_pile", "colors": ["4b3940", "674b45", "3b3240", "745855"]}}],
+          ["blocked", 336, 272, 368, 304, {"look": {"kind": "rock_pile", "colors": ["4b3940", "674b45", "3b3240", "745855"]}}],
+          ["blocked", 32, 96, 80, 144, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [48, 48], "colors": ["453648", "57465d", "735660", "b68e75"], "karst": true, "height": 1.85}}]
         ],
         "reach_from": "LionroomFallArrival",
         "markers_in_middle": [],
@@ -1797,7 +1797,7 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 176, 128, 208, 160, "craneroom.c: 树冠白雾升腾 — the trunk's top", {"look": {"kind": "stump", "height": 0.9, "colors": ["5d4b3c", "6b5746", "4f4034"], "rings": "b39a72"}}]
+          ["blocked", 176, 128, 208, 160, "craneroom.c: 树冠白雾升腾 — the trunk's top", {"look": {"kind": "stump", "height": 0.9, "colors": ["513129", "8a5135", "4a342c"], "rings": "deac64", "moss": "83a552"}}]
         ],
         "reach_from": "CraneroomClimbArrival",
         "markers_in_middle": ["choyin.craneroom"],
@@ -1871,9 +1871,9 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 32, 32, 80, 64, "halfhole.c: 四壁空无一物, 极为荒凉", {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 256, 192, 304, 240, {"look": {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}}],
-          ["blocked", 240, 32, 288, 80, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [48, 40]}}]
+          ["blocked", 32, 32, 80, 64, "halfhole.c: 四壁空无一物, 极为荒凉", {"look": {"kind": "rock_pile", "colors": ["5e5663", "766777", "917e7c", "b6977f"], "count": 8}}],
+          ["blocked", 256, 192, 304, 240, {"look": {"kind": "rock_pile", "colors": ["5e5663", "766777", "917e7c", "b6977f"], "count": 8}}],
+          ["blocked", 240, 32, 288, 80, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [48, 40], "colors": ["534962", "786773", "ab8e84", "d0b997"], "karst": true, "height": 2.15, "count": 4}}]
         ],
         "reach_from": "HalfholeVineArrival",
         "markers_in_middle": [],
@@ -1947,8 +1947,8 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 160, 112, 224, 160, "platform.c: 一座精雕细琢的玉台, 放有一矮几; 几上立有玉瓶, 几株寒谷幽兰绽放其中 (the orchids are the voxel config's: fresh, then withered)", {"look": {"kind": "jade_dais", "flowers": false}}],
-          ["blocked", 256, 112, 272, 160, "platform.c: 台旁置一云幡(flag), 可是仙家宝物", {"look": {"kind": "banner", "height": 3.6, "cloth": "eef2f8", "trim": "7a9ac8", "text": "云"}}]
+          ["blocked", 160, 112, 224, 160, "platform.c: 一座精雕细琢的玉台, 放有一矮几; 几上立有玉瓶, 几株寒谷幽兰绽放其中 (the orchids are the voxel config's: fresh, then withered)", {"look": {"kind": "jade_dais", "flowers": false, "colors": ["8cc2bc", "e8f6dd", "639193", "fff7d8"]}}],
+          ["blocked", 256, 112, 272, 160, "platform.c: 台旁置一云幡(flag), 可是仙家宝物", {"look": {"kind": "banner", "height": 3.6, "cloth": "fff1cf", "trim": "514386", "text": "云", "pole": "744029"}}]
         ],
         "reach_from": "PlatformCraneArrival",
         "markers_in_middle": [],
@@ -2038,9 +2038,9 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 672, 48, 720, 96, "hollow3.c: 山壁天然行成一空穴(vase), 积满寒露", {"look": {"kind": "vase_hollow"}}],
-          ["blocked", 32, 272, 64, 304, "a stone fallen from the walls", {"look": {"kind": "mossy_rock"}}],
-          ["blocked", 592, 432, 640, 464, {"look": {"kind": "mossy_rock"}}]
+          ["blocked", 672, 48, 720, 96, "hollow3.c: 山壁天然行成一空穴(vase), 积满寒露", {"look": {"kind": "vase_hollow", "height": 2.3, "colors": ["405569", "547c83", "719694", "314459"]}}],
+          ["blocked", 32, 272, 64, 304, "a stone fallen from the walls", {"look": {"kind": "mossy_rock", "colors": ["405267", "697a89", "515671"], "moss": ["457871", "5f905e", "345550"], "fern": true}}],
+          ["blocked", 592, 432, 640, 464, {"look": {"kind": "mossy_rock", "colors": ["405267", "697a89", "515671"], "moss": ["457871", "5f905e", "345550"], "fern": true}}]
         ],
         "reach_from": "HollowFallArrival",
         "markers_in_middle": [],
@@ -2122,7 +2122,8 @@
             "hotel1.c: 近百年老店, 传到现在的这位掌柜已经是第三代 — the counter",
             {
               "look": {
-                "kind": "counter"
+                "kind": "counter",
+                "serving": "tavern"
               }
             }
           ],
@@ -2149,7 +2150,9 @@
             "hotel1.c: 酒楼一楼多半是县城里熟客人 — the tables",
             {
               "look": {
-                "kind": "square_table"
+                "kind": "square_table",
+                "meal": "fish",
+                "top": "84442b"
               }
             }
           ],
@@ -2162,7 +2165,9 @@
             {
               "look": {
                 "kind": "square_table",
-                "cloth": "8a2a22"
+                "cloth": "8a2a22",
+                "meal": "wine_jar",
+                "top": "69392a"
               }
             }
           ],
@@ -2174,7 +2179,9 @@
             1.4,
             {
               "look": {
-                "kind": "square_table"
+                "kind": "square_table",
+                "meal": "chicken",
+                "top": "84442b"
               }
             }
           ],
@@ -2186,7 +2193,9 @@
             1.4,
             {
               "look": {
-                "kind": "square_table"
+                "kind": "square_table",
+                "meal": "dumplings",
+                "top": "69392a"
               }
             }
           ],
@@ -2199,7 +2208,9 @@
             {
               "look": {
                 "kind": "square_table",
-                "cloth": "2a4a6a"
+                "cloth": "2a4a6a",
+                "meal": "fish",
+                "top": "84442b"
               }
             }
           ],
@@ -2211,7 +2222,9 @@
             1.4,
             {
               "look": {
-                "kind": "square_table"
+                "kind": "square_table",
+                "meal": "wine_jar",
+                "top": "69392a"
               }
             }
           ],
@@ -2223,7 +2236,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "395b63", "pants": "383143", "hair": "292132", "hair_style": "short", "accent": "dda630", "facing": 1, "late": true}
               }
             }
           ],
@@ -2235,7 +2250,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "9c4b2f", "pants": "383143", "hair": "292132", "hair_style": "topknot", "accent": "f4cb6b", "facing": -1, "late": true}
               }
             }
           ],
@@ -2271,7 +2288,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "82536b", "pants": "383143", "hair": "292132", "hair_style": "short", "accent": "f1925a", "facing": 1, "late": false}
               }
             }
           ],
@@ -2307,7 +2326,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "808049", "pants": "383143", "hair": "292132", "hair_style": "topknot", "accent": "eebc75", "facing": -1, "late": true}
               }
             }
           ],
@@ -2319,7 +2340,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "496d50", "pants": "383143", "hair": "292132", "hair_style": "short", "accent": "cc7951", "facing": 1, "late": false}
               }
             }
           ],
@@ -2331,7 +2354,9 @@
             0.6,
             {
               "look": {
-                "kind": "stool"
+                "kind": "stool",
+                "occludes": true,
+                "diner": {"coat": "53568a", "pants": "383143", "hair": "292132", "hair_style": "topknot", "accent": "df923c", "facing": -1, "late": false}
               }
             }
           ],
@@ -2490,7 +2515,10 @@
                 "kind": "tree",
                 "species": "peach",
                 "variant": 0,
-                "scale": 1.1
+                "scale": 1.1,
+                "layered": true,
+                "occludes": true,
+                "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]
               }
             }
           ],
@@ -2509,7 +2537,9 @@
                 "kind": "tree",
                 "species": "peach",
                 "variant": 3,
-                "scale": 0.85
+                "scale": 0.85,
+                "layered": true,
+                "occludes": true
               }
             }
           ],
@@ -2528,7 +2558,10 @@
               "look": {
                 "kind": "tree",
                 "species": "peach",
-                "variant": 1
+                "variant": 1,
+                "layered": true,
+                "occludes": true,
+                "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]
               }
             }
           ],
@@ -2546,7 +2579,9 @@
               "look": {
                 "kind": "tree",
                 "species": "peach",
-                "variant": 3
+                "variant": 3,
+                "layered": true,
+                "occludes": true
               }
             }
           ],
@@ -2564,7 +2599,10 @@
               "look": {
                 "kind": "tree",
                 "species": "peach",
-                "variant": 2
+                "variant": 2,
+                "layered": true,
+                "occludes": true,
+                "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]
               }
             }
           ],
@@ -2582,7 +2620,9 @@
               "look": {
                 "kind": "tree",
                 "species": "peach",
-                "variant": 4
+                "variant": 4,
+                "layered": true,
+                "occludes": true
               }
             }
           ],
@@ -2601,7 +2641,9 @@
               "look": {
                 "kind": "pool",
                 "color": "3a3d44",
-                "rim": "8a8478"
+                "rim": "8a8478",
+                "ripples": true,
+                "height": 2.93
               }
             }
           ],
@@ -2788,9 +2830,9 @@
           ["water", 400, 320, 416, 336],
           ["bridge", 208, 160, 272, 256, "跳板: a plank from the shore to the boat, trodden smooth"],
           ["blocked", 288, 112, 320, 144, "the mooring post, driven slantwise into the mud; the line runs from it to the bow", {"look": {"kind": "mooring_post", "rope": "a8925a"}}],
-          ["blocked", 32, 32, 64, 64, "old willows along the shore (s_street1.c: 绿柳环绕的湖泊)", {"look": {"kind": "tree", "species": "willow", "variant": 0, "scale": 1.15}}],
-          ["blocked", 416, 48, 448, 80, {"look": {"kind": "tree", "species": "willow", "variant": 2}}],
-          ["blocked", 96, 96, 128, 128, {"look": {"kind": "tree", "species": "willow", "variant": 1, "scale": 0.9}}],
+          ["blocked", 32, 32, 64, 64, "old willows along the shore (s_street1.c: 绿柳环绕的湖泊)", {"look": {"kind": "tree", "species": "willow", "variant": 0, "scale": 1.15, "layered": true}}],
+          ["blocked", 416, 48, 448, 80, {"look": {"kind": "tree", "species": "willow", "variant": 2, "layered": true}}],
+          ["blocked", 96, 96, 128, 128, {"look": {"kind": "tree", "species": "willow", "variant": 1, "scale": 0.9, "layered": true}}],
           ["blocked", 368, 288, 400, 320, "a coil of hemp rope at the bow", {"look": {"kind": "rope_coil", "colors": ["a8925a", "8f7a48", "b8a26a"]}}],
           ["blocked", 112, 272, 144, 304, "the stern: a small clay stove and a water jar", {"look": {"kind": "crocks", "seed": 3}}]
         ],

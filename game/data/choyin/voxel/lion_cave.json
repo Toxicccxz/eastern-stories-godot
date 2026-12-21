@@ -2,33 +2,44 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 13.4,
   "note": "lionroom.c: 洞内黑漆漆的, 几乎什么都看不见, 只是在一个角落里有两点红光闪烁 — the beast's cave under the stone lion: nearly black, two red points in the corner, bones, dripping rock.",
-  "palette": {"wood": ["4a4642", "544f4a", "3e3a36"], "wall": "4a4642"},
+  "palette": {"wood": ["322637", "4d3947", "553944"], "wall": "322637"},
   "surfaces": {"choyin.lionroom": "cave_floor"},
   "wall_looks": [
-    {"rect": [-32, -32, 416, 352], "style": "rock", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+    {"rect": [-32, -32, 416, 352], "style": "rock", "colors": ["322637", "4d3947", "553944", "473445", "684448", "44374a"]}
   ],
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["3e3a36", "46423e", "36322e"], "gravel": 0.4, "stones": 0.08}
+    "cave_floor": {"style": "scree", "limestone": true, "colors": ["342834", "53404a", "6a504b"], "gravel": 0.17, "stones": 0.043, "wet": true, "wet_chance": 0.18, "pebbles": ["5a4758", "41374b", "675161", "7a605c"], "sheen": "34455c"}
   },
   "light": {
-    "ambient": ["4a4a50", "34343e"],
-    "ambient_energy": [0.19, 0.16],
-    "sun": ["6a6a70", "5a5a66"],
-    "sun_energy": [0.06, 0.04],
-    "carried": {"color": "ffc890", "range": 5.5, "day": 1.3, "night": 1.4, "attenuation": 1.3}
+    "sky": ["0b0818", "060613"],
+    "ambient": ["94a6e3", "819bd5"],
+    "ambient_energy": [0.19, 0.17],
+    "sun": ["abc5ec", "9fbde5"],
+    "sun_energy": [0.27, 0.23],
+    "sun_angle": [[-51, -46], [-51, -46]],
+    "carried": {"color": "ffbe77", "range": 5.95, "day": 1.64, "night": 1.85, "attenuation": 1.12},
+    "bloom": {"intensity": 0.85, "strength": 0.92, "threshold": 0.86, "bloom": 0.06}
   },
   "props": [
-    {"kind": "glow", "at": [316, 52], "size": [16, 16], "color": "ff2a1a", "day": 1.4, "night": 1.4, "range": 1.6, "height": 1.0, "flicker": 0.3, "note": "lionroom.c: 两点红光闪烁 — the beast's eyes"},
-    {"kind": "glow", "at": [340, 52], "size": [16, 16], "color": "ff2a1a", "day": 1.4, "night": 1.4, "range": 1.6, "height": 1.0, "flicker": 0.3},
-    {"kind": "bones", "at": [250, 60], "size": [56, 32]},
-    {"kind": "bones", "at": [60, 280], "size": [40, 24]},
-    {"kind": "drip", "at": [200, 280]},
-    {"kind": "drip", "at": [120, 60]},
-    {"kind": "slime", "at": [180, 60], "size": [48, 32]},
-    {"kind": "tracks", "at": [200, 200], "size": [200, 120], "note": "the beast's tracks"},
-    {"kind": "light_shaft", "at": [60, 240], "size": [32, 32], "height": 2.6, "rays": 2, "day": 0.5, "night": 0.2, "floor_patch": false, "note": "w_street1.c: 漏出向下的洞穴 — a grey glimmer from the lion's stone above"}
+    {"kind": "glow", "at": [313, 79], "size": [16, 16], "color": "ff2a1a", "day": 3.1, "night": 3.1, "range": 0.81, "height": 1.15, "flicker": 0.24, "note": "lionroom.c: 两点红光闪烁 — the beast's eyes"},
+    {"kind": "glow", "at": [343, 79], "size": [16, 16], "color": "ff2a1a", "day": 3.1, "night": 3.1, "range": 0.81, "height": 1.15, "flicker": 0.24},
+    {"kind": "bones", "at": [250, 60], "size": [56, 32], "count": 6, "rotation": 42, "colors": ["bca683", "c1a99a", "917f74"]},
+    {"kind": "bones", "at": [60, 280], "size": [40, 24], "skull": false, "count": 3},
+    {"kind": "tracks", "at": [193, 167], "size": [200, 120], "note": "the beast's tracks", "points": [[65, 253], [131, 205], [163, 143], [242, 125], [293, 74]], "print": "paw", "spacing": 0.54, "color": "311f2d", "wet": true},
+    {"kind": "light_shaft", "at": [47, 261], "size": [71, 85], "rotation": 126, "height": 3.95, "rays": 4, "range": 6.3, "color": "93d4ff", "light": "93d4ff", "soft": true, "day": 1.88, "night": 1.14, "haze": [0.155, 0.08], "floor_patch": false, "note": "w_street1.c: 漏出向下的洞穴 — a grey glimmer from the lion's stone above"},
+    {"kind": "glow", "at": [104, 57], "size": [16, 16], "color": "7c93eb", "day": 1.03, "night": 0.85, "range": 5.6, "height": 1.75},
+    {"kind": "glow", "at": [292, 255], "size": [16, 16], "color": "898fff", "day": 0.73, "night": 0.73, "range": 5.2, "height": 2.08},
+    {"kind": "overhang", "at": [80, 0], "size": [108, 38], "height": 3.08, "count": 6, "karst": true, "occludes": true, "colors": ["46304c", "6f4951", "855a57"]},
+    {"kind": "overhang", "at": [320, 0], "size": [77, 38], "height": 3.08, "count": 4, "karst": true, "occludes": true, "colors": ["46304c", "6f4951", "855a57"]},
+    {"kind": "rubble", "at": [51, 160], "size": [58, 58], "count": 9, "colors": ["46304c", "6f4951", "855a57"]},
+    {"kind": "rubble", "at": [318, 284], "size": [77, 38], "count": 10, "colors": ["46304c", "6f4951", "855a57"]},
+    {"kind": "rubble", "at": [262, 61], "size": [77, 23], "count": 6, "colors": ["46304c", "6f4951", "855a57"]},
+    {"kind": "drip", "at": [125, 39], "height": 2.4},
+    {"kind": "vault_drip", "at": [282, 254], "height": 3.1, "interval": 2.36, "color": "919bbd", "size": [21, 15]},
+    {"kind": "cobweb", "at": [30, 28], "size": [45, 24], "height": 1.72, "fan": true, "color": "917c85"},
+    {"kind": "cobweb", "at": [347, 20], "size": [44, 32], "height": 2.46, "fan": true, "color": "99787c"}
   ],
   "actors": {
     "default": {"coat": "7a7462"},
@@ -38,5 +49,31 @@
     "choyin.npc.lion": {"body": "crawler", "colors": ["4a4034", "5a4c3c", "c83a2a"], "scale": 1.4, "note": "护草神兽"}
   },
   "entrances": {
+  },
+  "detailed_people": true,
+  "player_reveal": 2.1,
+  "npc_reveal": 1.74,
+  "cliffs": {
+    "kinds": ["boundary"],
+    "low": 0.3,
+    "high": 3.46,
+    "rise": 42,
+    "step": 0.25,
+    "rough": 0.62,
+    "south_rise": 5,
+    "bedding": 0.53,
+    "fluted": true,
+    "grooves": 0.14,
+    "strata": ["322637", "4d3947", "553944", "473445", "684448", "44374a"],
+    "tops": ["2a1e31", "322135", "493244"],
+    "lifts": [{"rect": [-32, -32, 416, 0], "by": 1.84}, {"rect": [-32, 0, 0, 175], "by": 0.88}, {"rect": [384, 110, 416, 352], "by": -1.69}, {"rect": [-32, 320, 416, 352], "by": -2.9}]
+  },
+  "ambience": {
+    "dust": [{"rect": [28, 143, 152, 285], "beam_from": [43, 261], "count": 17, "color": "bfe8ff", "wind": [0.15, -0.16], "height": [0.15, 3.4], "beam": true, "soft": true, "day": true}]
+  },
+  "flora": {
+    "outcrop_colors": ["46344a", "4f4052", "5c424d"],
+    "cliff_tufts": 0,
+    "cliff_foot_tufts": 0
   }
 }

@@ -7,6 +7,7 @@ const StrawCot = preload("res://presentation/voxel/props/voxel_straw_cot.gd")
 const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
 const TeaHouse = preload("res://presentation/voxel/props/voxel_tea_house.gd")
+const Dining = preload("res://presentation/voxel/props/voxel_dining.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
@@ -361,7 +362,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"wardrobe": _wardrobe(w,d,data)
 		"bench_seat": _bench_seat(w,d,data)
 		"clutter": _clutter(w,d,data)
-		"stool": _stool(Vector3.ZERO,minf(w,d)*0.85,_wood(data,"wood",tone))
+		"stool":
+			_stool(Vector3.ZERO,minf(w,d)*0.85,_wood(data,"wood",tone))
+			if data.has("diner"):
+				Dining.sit(root, ambience, data["diner"])
 		"long_bed": _long_bed(w,d,data)
 		"kang": _kang(w,d,data)
 		"grand_chair": _grand_chair(w,d,data)
@@ -514,6 +518,12 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		_teapot(Vector3(-0.17,0.992,-0.276),String(look.get("teapot","6c9690")))
 		TeaHouse.new(s,root,ambience).serve(look,span)
 		return
+	# `stools`: [[x, z], ...] as fractions of the table's size (outside it: inside its box).
+	for stool: Array in look.get("stools",[]):
+		_stool(Vector3(float(stool[0])*w,0,float(stool[1])*d),0.45,_wood(look,"stool","896b49"))
+	if look.has("meal"):
+		Dining.meal(s, root, ambience, span, look)
+		return
 	match String(look.get("set","tea")):
 		"tea":
 			_teapot(Vector3(-0.15,0.94,0.0),String(look.get("teapot","6c9690")))
@@ -530,9 +540,6 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		"incense":
 			s.box(root,Vector3(0,1.0,-0.1),Vector3(0.3,0.12,0.24),"7a6a4a")
 			s.box(root,Vector3(0,1.15,-0.1),Vector3(0.02,0.2,0.02),"c9a35e")
-	# `stools`: [[x, z], ...] as fractions of the table's size (outside it: inside its box).
-	for stool: Array in look.get("stools",[]):
-		_stool(Vector3(float(stool[0])*w,0,float(stool[1])*d),0.45,_wood(look,"stool","896b49"))
 
 ## 棋桌: a low table with a Go board ruled on it, bowls of black and white stones, a game
 ## half played.
@@ -557,6 +564,10 @@ func _chess_table(w: float, d: float, look: Dictionary) -> void:
 
 ## 琴桌: a long low table with a seven-stringed 琴 laid along it, an incense burner at its end.
 func _zither_table(w: float, d: float, look: Dictionary) -> void:
+	if look.has("player"):
+		_stool(Vector3(0,0,-d*0.325), 0.49, "6a3727")
+		Dining.strings(s, root, ambience, w, d, look)
+		return
 	_table(w,d,float(look.get("height",0.7)))
 	var y: float = float(look.get("height",0.7))+0.15
 	var long_x: bool = w>=d

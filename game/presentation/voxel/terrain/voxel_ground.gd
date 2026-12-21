@@ -351,9 +351,19 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 	order.sort()
 	if style.has("waterside_rail"):
 		# Only the banks over water get rails. Both approaches stay clear.
+		var posts: Dictionary[Vector2i, bool] = {}
+		var seat: Array = style.get("rail_seat", [])
+		var seat_area := Rect2i()
+		if seat.size() == 4:
+			seat_area = Rect2i(seat[0], seat[1], seat[2] - seat[0], seat[3] - seat[1])
 		for at: Vector2i in stretch:
 			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-				if cells.get(at + side * 16, "") == "water":
+				if cells.get(at + side * 16, "") != "water":
+					continue
+				if style.has("timber"):
+					var mid := at + side * 8
+					_timber_rail(mid, side, posts, style["waterside_rail"], seat_area.has_point(mid))
+				else:
 					_water_rail(at, side, cells, style["waterside_rail"])
 	# A jointed run of dressed stone down each side of a processional way.
 	if style.has("stone_ribbon"):
@@ -376,6 +386,31 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 		var start := Vector2i(key.y,key.x)
 		if not painted.has(start):
 			_flag(start,stretch,painted,style)
+
+## Each panel is centred on one deck/water boundary. Sharing the end posts
+## closes both convex and re-entrant corners, even a one-cell return.
+func _timber_rail(mid: Vector2i, side: Vector2i, posts: Dictionary[Vector2i, bool], lacquer: String, seat: bool) -> void:
+	var along := Vector2i(absi(side.y), absi(side.x))
+	var p := _point(mid)
+	var run := Vector3(along.x, 0, along.y)
+	var cross := Vector3(side.x, 0, side.y)
+	var cap := Color(lacquer).lightened(0.12).to_html(false)
+	var panel := Color(lacquer).darkened(0.26).to_html(false)
+	for end: Vector2i in [mid - along * 8, mid + along * 8]:
+		if posts.has(end):
+			continue
+		posts[end] = true
+		var foot := _point(end)
+		shapes.box(parent, foot + Vector3.UP * 0.43, Vector3(0.13, 0.9, 0.13), lacquer)
+		shapes.box(parent, foot + Vector3.UP * 0.94, Vector3(0.105, 0.12, 0.105), cap)
+	shapes.box(parent, p + Vector3.UP * 0.05, run * 0.37 + cross.abs() * 0.13 + Vector3.UP * 0.13, "5c3f2b")
+	shapes.box(parent, p + Vector3.UP * 0.18, run * 0.37 + cross.abs() * 0.09 + Vector3.UP * 0.06, cap)
+	shapes.box(parent, p + Vector3.UP * 0.41, run * 0.28 + cross.abs() * 0.06 + Vector3.UP * 0.42, panel)
+	shapes.box(parent, p + Vector3.UP * 0.85, run * 0.37 + cross.abs() * 0.12 + Vector3.UP * 0.08, cap)
+	if seat:
+		shapes.box(parent, p + Vector3.UP * 0.44 - cross * 0.14, run * 0.5 + cross.abs() * 0.25 + Vector3.UP * 0.07, cap)
+	else:
+		shapes.box(parent, p + Vector3.UP * 0.41, run * 0.1 + cross.abs() * 0.08 + Vector3.UP * 0.1, cap)
 
 ## Stone curbs and a cap rail on the water side of the last flag. A
 ## post at each end, with intermediate posts clear of the end posts.

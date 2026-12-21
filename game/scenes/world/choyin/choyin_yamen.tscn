@@ -263,17 +263,17 @@ layout_path = "res://data/choyin/voxel/yamen.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(256, 456)
-metadata/look = {"kind": "writing_desk", "wood": "5a3a2a", "gavel": true}
+metadata/look = {"kind": "writing_desk", "wood": "5a3a2a", "gavel": true, "cloth": "304644"}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 448)
-metadata/look = {"kind": "folding_screen", "rotation": 90}
+metadata/look = {"kind": "folding_screen", "rotation": 90, "cloth": "833328"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(432, 448)
-metadata/look = {"kind": "folding_screen", "rotation": -90}
+metadata/look = {"kind": "folding_screen", "rotation": -90, "cloth": "833328"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -308,7 +308,7 @@ metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 48)
-metadata/look = {"kind": "writing_desk", "wood": "6a4a32"}
+metadata/look = {"kind": "writing_desk", "wood": "6a4a32", "cloth": "495f60", "vase": "457363", "flowers": ["edb353", "f9dfab"]}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
@@ -318,7 +318,7 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(416, 800)
-metadata/look = {"kind": "pavilion", "roof": "4a5560", "posts": "8a3a2c"}
+metadata/look = {"kind": "pavilion", "roof": "305665", "posts": "8a3a2c", "height": 2.85, "timber": "532c25", "swept": true, "occludes": true}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
@@ -328,7 +328,7 @@ metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(96, 1024)
-metadata/look = {"kind": "pavilion", "roof": "4a5560", "posts": "8a3a2c", "finial": "c9a24a"}
+metadata/look = {"kind": "pavilion", "roof": "536444", "posts": "8a3a2c", "finial": "c9a24a", "height": 2.31, "timber": "543c2a", "occludes": true, "swept": true}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]

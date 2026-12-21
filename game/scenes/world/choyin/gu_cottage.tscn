@@ -176,37 +176,37 @@ layout_path = "res://data/choyin/voxel/gu_cottage.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-200, 408)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 0, "scale": 1.1}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 0, "scale": 1.1, "layered": true, "occludes": true, "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-344, 104)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 3, "scale": 0.85}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 3, "scale": 0.85, "layered": true, "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-296, 40)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 1}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 1, "layered": true, "occludes": true, "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 40)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 3}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 3, "layered": true, "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(248, 360)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 2}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 2, "layered": true, "occludes": true, "colors": ["702744", "9c3452", "c9496a", "e96079", "fb8598", "ffaca5", "ffcfba", "ffe5ce"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-168, 408)
-metadata/look = {"kind": "tree", "species": "peach", "variant": 4}
+metadata/look = {"kind": "tree", "species": "peach", "variant": 4, "layered": true, "occludes": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(104, -8)
-metadata/look = {"kind": "pool", "color": "3a3d44", "rim": "8a8478"}
+metadata/look = {"kind": "pool", "color": "3a3d44", "rim": "8a8478", "ripples": true, "height": 2.93}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]

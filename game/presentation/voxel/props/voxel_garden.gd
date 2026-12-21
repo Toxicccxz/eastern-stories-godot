@@ -13,6 +13,7 @@ const FloweringBush = preload("res://presentation/voxel/props/voxel_flowering_bu
 const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
 const Gallery = preload("res://presentation/voxel/props/voxel_gallery.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
+const Lily = preload("res://presentation/voxel/props/voxel_water_lily.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -214,6 +215,9 @@ func _lake_stones(frame: Node3D, span: float, depth: float, h: float, stone: Arr
 
 ## Lotus pads on the water, a few flowers standing out of them (on water cells).
 func _lotus(w: float, d: float) -> void:
+	if data.has("skimmer"):
+		Lily.new().bed(s, root, ambience, w, d, data)
+		return
 	var pads: Array = _colors("colors",["4f7a3c","5f8a46","6e9a4f"])
 	var count: int = int(data.get("count",10))
 	var level: float = float(data.get("level",-0.14))

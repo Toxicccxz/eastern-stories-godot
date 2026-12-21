@@ -169,10 +169,10 @@ layout_path = "res://data/choyin/voxel/summit.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 136)
-metadata/look = {"kind": "jade_dais", "flowers": false}
+metadata/look = {"kind": "jade_dais", "flowers": false, "colors": ["8cc2bc", "e8f6dd", "639193", "fff7d8"]}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 136)
-metadata/look = {"kind": "banner", "height": 3.6, "cloth": "eef2f8", "trim": "7a9ac8", "text": "云"}
+metadata/look = {"kind": "banner", "height": 3.6, "cloth": "fff1cf", "trim": "514386", "text": "云", "pole": "744029"}
 metadata/footprint = Vector2(16, 48)

@@ -342,8 +342,8 @@ func _table_items(data: Dictionary) -> void:
 
 func set_table(data: Dictionary, node: Node3D) -> void:
 	var size: Array = data.get("size",[64,32])
-	# A square table draws its own tea, wine or incense (VoxelMapGeometry's furniture).
-	if data["kind"]=="square_table" and data["set"] in ["tea","wine","incense"]:
+	# A square table draws its own meals, tea, wine or incense (VoxelMapGeometry's furniture).
+	if data["kind"]=="square_table" and (data.has("meal") or data["set"] in ["tea","wine","incense"]):
 		return
 	var top: float = 1.0 if data["kind"]=="table" else 0.945
 	if data["set"] == "fish_prep":

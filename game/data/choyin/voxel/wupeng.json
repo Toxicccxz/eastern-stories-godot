@@ -1,34 +1,64 @@
 {
   "indoor": false,
-  "camera_size": 18,
+  "camera_size": 14.8,
+  "player_reveal": 1.39,
+  "npc_reveal": 1.32,
+  "detailed_people": true,
+  "sunbreaks": {"rect": [0, 0, 512, 208], "axis": [-0.8, 0.6], "shade": "789bb8", "amount": 0.62, "flecks": 0.5, "stone_wear": 0.48},
   "note": "翠柳湖's south shore and 七娘's 乌篷船 (native:choyin/south_shore, native:choyin/wupeng_boat; 师娘彩蛋 花紫会 H2): the path from the 街道 ends on a strip of grass under old willows (s_street1.c: 绿柳环绕的湖泊), a mooring post slanting out of the mud, a gangplank trodden smooth; the boat lies along the shore, its bamboo canopy oiled black, a coil of hemp at the bow, a half-tied 络子 and skeins of cord by the canopy, two old shirts on a line at the stern, a wind lantern lit there at night. Duckweed and red carp in the water (bridge1.c), fireflies over it at night. 乔阴's willow green and warm wood, old and lived in.",
   "edge": {
     "none": true
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 4.5, "attenuation": 1.2, "day": 0.0, "night": 0.5}
+    "ambient": {"dawn": "96b7d9", "day": "97c9dd", "dusk": "ad92b1", "night": "638dbc", "midnight": "506c9b"},
+    "ambient_energy": {"dawn": 0.54, "day": 0.63, "dusk": 0.51, "night": 0.5, "midnight": 0.41},
+    "sun": {"dawn": "ffba73", "day": "ffdea4", "dusk": "ff9851", "night": "95dffe", "midnight": "75b0db"},
+    "sun_energy": {"dawn": 0.84, "day": 1.53, "dusk": 1.26, "night": 0.42, "midnight": 0.3},
+    "sun_angle": {"dawn": [-32, -72], "day": [-42, -46], "dusk": [-31, 47], "night": [-43, -42], "midnight": [-54, -44]},
+    "carried": {"color": "ffd9a0", "range": 4.5, "attenuation": 1.2, "day": 0, "night": 0.5},
+    "bloom": {"intensity": 1.04, "strength": 1.1, "threshold": 0.51, "bloom": 0.035}
   },
   "ground": {
     "grass": {"colors": ["4e6e3a", "58783f", "628246", "6a8a4c"], "note": "the shore's grass, trodden thin by the path"},
-    "path": {"colors": ["a8885a", "b29262", "9c7e52", "b89a6a"], "note": "sw_road1.c: 往南是一条小路继续沿著湖岸 — yellow earth worn into the grass"},
-    "bridge": {"colors": ["7e6040", "8a6a48", "74583a"], "note": "跳板: one plank, trodden smooth"},
+    "path": {
+      "style": "scree",
+      "packed": true,
+      "clean": true,
+      "gravel": 0.48,
+      "stones": 0.044,
+      "colors": ["84724e", "9d8460", "ae9669", "bfa476", "d1b680"],
+      "pebbles": ["766653", "a99c7e", "8f805f"],
+      "verge": ["594f37", "797443", "738445", "889048"],
+      "note": "sw_road1.c: 往南是一条小路继续沿著湖岸 — yellow earth worn into the grass"
+    },
+    "bridge": {
+      "style": "slabs",
+      "lengths": [2, 4],
+      "depths": [1, 1],
+      "bed": "392b24",
+      "timber": ["633e34", "89543b", "966447", "a07150", "846049"],
+      "note": "跳板: one plank, trodden smooth"
+    },
     "floor_wood": {"colors": ["6e5438", "7a5e3e", "634a32", "86684a"], "note": "the boat's deck boards, dark with years of water"}
   },
   "water": {
-    "life": {"fish": {"kind": "red_koi", "per": 40, "max": 8}, "finds": {"kinds": ["coins", "jar"]}, "note": "bridge1.c: 浮萍底下有不少艳红锦鲤穿梭来去"},
-    "kinds": {"water": {"colors": ["7aa094", "5a8478", "3e6460"], "depth": 220, "flow": [0.04, 0.02], "speed": 0.1, "swell": 0.016, "swell_speed": 1.1, "foam": 0.0, "bank_foam": 0.1, "sky": 0.3, "bank": ["6e6a52", "5e5a44", "7a7458"], "clear": true, "bed": ["3e5a4a", "4a6656", "36503e"], "stones": 0.1, "note": "翠柳湖, clear and green, as the town's"}}
+    "life": {"fish": {"kind": "red_koi", "per": 40, "max": 8, "startle": 2.3}, "finds": {"kinds": ["coins", "jar"]}, "note": "bridge1.c: 浮萍底下有不少艳红锦鲤穿梭来去"},
+    "kinds": {
+      "water": {"colors": ["669886", "347979", "184753"], "depth": 220, "flow": [0.05, 0.02], "speed": 0.19, "swell": 0.036, "swell_speed": 1.2, "foam": 0, "bank_foam": 0.18, "sky": 0.39, "bank": ["7a7a6a", "6a6a5a", "8a8a78"], "clear": true, "bed": ["3e5a4a", "4a6656", "36503e"], "stones": 0.12, "note": "翠柳湖, clear and green, as the town's"}
+    }
   },
   "flora": {
     "grass_density": 0.6,
-    "density": {"grass": 0.6, "path": 0.12, "bridge": 0.0, "floor_wood": 0.0},
+    "density": {"grass": 0.6, "path": 0.12, "bridge": 0, "floor_wood": 0},
     "flower_threshold": 0.3,
     "tree_types": ["willow"],
-    "crown_colors": {"willow": ["5a8a3a", "6a9a44", "7aaa50", "9aba5e"], "note": "柳绿, the town's willows"},
+    "crown_colors": {"willow": ["396e4a", "58913d", "8db43b", "c9d662"], "note": "柳绿, the town's willows"},
     "tree_kinds": ["forest"],
     "tree_chance": 0.8,
     "tree_spacing": 56,
     "wind": 0.2,
-    "butterflies": 2
+    "butterflies": 2,
+    "petal_drifts": {"colors": ["789d46", "9eb74c", "decb73", "b39c42"], "runs": [[198, 54, 226, 146, 41, 19], [316, 46, 320, 115, 32, 16]]}
   },
   "ambience": {
     "birds": [{"at": [256, 400], "radius": 360, "count": 2, "height": 6.0, "color": "e8e4dc", "note": "egrets over 翠柳湖"}],
@@ -36,11 +66,14 @@
     "fireflies": [{"rect": [-64, 176, 576, 480], "count": 14, "height": 0.8, "note": "over the water at night"}]
   },
   "props": [
-    {"kind": "ferry", "at": [256, 296], "size": [336, 96], "float": 0.02, "swell": 0.0, "roll": 0.0, "lamp": true, "night": 2.2, "colors": ["4e3a2a", "5b4433", "43322a"], "canopy": ["24221e", "2e2a24", "1c1a18"], "mat": "8a7a52", "note": "乌篷船: the bamboo canopy oiled black, the pole along its side, the wind lantern at the stern lit at night; moored, it barely moves"},
+    {"kind": "ferry", "at": [256, 296], "size": [336, 96], "float": 0.02, "swell": 0, "roll": 0, "lamp": true, "night": 3.65, "colors": ["603d2c", "795136", "432b22"], "canopy": ["212d37", "36424b", "151d25"], "mat": "be914c", "note": "乌篷船: the bamboo canopy oiled black, the pole along its side, the wind lantern at the stern lit at night; moored, it barely moves", "bent_bamboo": true, "lantern": "ffad46:glow", "reach": 5.4, "occludes": true},
     {"kind": "knotwork", "at": [324, 318], "size": [32, 24], "cords": ["b8412f", "3f6f5a", "d6b862", "8a3a6a"], "note": "a half-tied 络子 and skeins of cord by the canopy, where 七娘 sits"},
     {"kind": "laundry_line", "at": [156, 296], "size": [16, 64], "clothes": ["c8c2b4", "8a9aa4"], "note": "two old shirts washed white, drying at the stern"},
-    {"kind": "reeds", "at": [64, 184], "size": [112, 24], "count": 14, "height": 1.0, "note": "reeds where the grass meets the water"},
+    {"kind": "reeds", "at": [64, 184], "size": [112, 24], "count": 14, "height": 1, "note": "reeds where the grass meets the water"},
     {"kind": "reeds", "at": [448, 180], "size": [96, 24], "count": 10, "height": 0.9},
-    {"kind": "koi", "at": [256, 440], "size": [192, 96], "count": 5, "level": -0.25, "note": "bridge1.c: 艳红锦鲤"}
+    {"kind": "koi", "at": [256, 440], "size": [192, 96], "count": 5, "level": -0.25, "note": "bridge1.c: 艳红锦鲤"},
+    {"kind": "lotus", "at": [128, 401], "size": [110, 68], "count": 8, "flower": "f694b4", "level": -0.118, "colors": ["296042", "398059", "668e40", "8ba742"], "skimmer": "328caa"},
+    {"kind": "lotus", "at": [398, 205], "size": [76, 46], "count": 5, "flower": "ffe5e1", "level": -0.118, "colors": ["296042", "398059", "668e40", "8ba742"], "skimmer": "de532f"},
+    {"kind": "lotus", "at": [52, 218], "size": [76, 46], "count": 5, "flower": "f694b4", "level": -0.118, "colors": ["296042", "398059", "668e40", "8ba742"], "skimmer": "de532f"}
   ]
 }

@@ -183,10 +183,10 @@ func _check_own_colours() -> void:
 		"town: 瓦灰 in three tiers — new, bleached, mossy (%s)" % [tiers])
 	_check(walls.has("brick") and walls.has("whitewash") and walls.has("earth") and forms.has("xieshan") and forms.has("hip") and forms.has("shed") and heights.size() >= 8,
 		"town: brick, whitewash and earth walls; gable, hip, shed and 歇山 roofs; storeys of many heights (%s, %s, %d)" % [walls.keys(), forms.keys(), heights.size()])
-	var vermilion: int = 0
+	var terrace_rail := false
 	for prop: Dictionary in layout.get("props", []):
-		vermilion += 1 if String(prop.get("rail", "")) == "a8382a" or (prop["kind"] == "balustrade" and prop.get("wooden", false)) else 0
-	_check(vermilion >= 10, "town: 朱红点缀 — the bridge's rails and the terrace's")
+		terrace_rail = terrace_rail or prop.get("rail", "") == "a8382a"
+	_check(terrace_rail and layout["ground"]["bridge"].get("waterside_rail") == "8e3a2c", "town: 朱红点缀 — the bridge's rails and the terrace's")
 
 
 func _check_town(map: WorldMapController) -> void:
@@ -243,7 +243,8 @@ func _check_town(map: WorldMapController) -> void:
 	_check("paper_money" in kinds and kinds.count("candles") >= 3, "n_street3.c: 石台前有块石碑 — candle ends and paper money before it")
 	_check("overpass" in kinds and stair_runs == 2 and general_up, "dragon_temple.c: 神像立在横跨道路的一个高台上, 从南北两边的阶梯爬上高台")
 	_check("koi" in kinds and lotus >= 6 and view.geometry.water.levels.size() > 1500, "bridge1.c: 翠柳湖 — 睡莲, 浮萍, 艳红锦鲤")
-	_check(kinds.count("balustrade") >= 14, "bridge1-5.c: 一座弯弯曲曲的曲桥 — its rails along every turn")
+	_check(not "balustrade" in kinds, "曲桥: no hand-placed rail can cross the deck")
+	_check_bridge_rails(view)
 	_check(posted >= 12 and peach_tree and "paper_slip" in kinds, "entrance.c: 数十根梁柱, 作品贴在这里; taolin.c: 桃树枝上挂了些字条")
 	var tall: Dictionary = {}
 	for building: Dictionary in view.layout.get("buildings", []):
@@ -255,6 +256,54 @@ func _check_town(map: WorldMapController) -> void:
 	_check(view.lighting.lamps.size() >= 20, "lanterns along the streets for the night")
 	_check_facades(view.layout, _looks(map))
 	_check_facade_view(view)
+
+
+## Check rendered rails against the walkable surface, including the two
+## open landings and the single-cell jog beside the viewing platform.
+func _check_bridge_rails(view: WorldVoxelView) -> void:
+	var cells := view.geometry.terrain_cells
+	var edges: Dictionary[Vector2i, Vector2i] = {}
+	var corners: Dictionary[Vector2i, bool] = {}
+	var ground := VoxelGround.new()
+	ground.parent = Node3D.new()
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.rng = RandomNumberGenerator.new()
+	ground.rng.seed = 1
+	var painted: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		if cells[cell] != "bridge":
+			continue
+		if not painted.has(cell):
+			ground.slabs(cell, cells, painted, view.layout["ground"]["bridge"])
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var neighbour := cell + side * 16
+			if cells.get(neighbour, "") != "water":
+				continue
+			var mid := (cell + neighbour) / 2
+			var tangent := Vector2i(side.y, -side.x)
+			edges[mid] = tangent.abs()
+			corners[mid - tangent * 8] = true
+			corners[mid + tangent * 8] = true
+	var rails: Dictionary[Vector2i, Vector2i] = {}
+	var posts: Dictionary[Vector2i, bool] = {}
+	var unique := true
+	var seat_boards := 0
+	for batch: Dictionary in ground.shapes.batches.values():
+		for pose: Transform3D in batch["transforms"]:
+			var p := Vector2i(roundi(pose.origin.x * VoxelMapGeometry.UNIT), roundi(pose.origin.z * VoxelMapGeometry.UNIT))
+			if is_equal_approx(pose.origin.y, 0.85):
+				unique = unique and not rails.has(p)
+				rails[p] = Vector2i.RIGHT if pose.basis.x.x > pose.basis.z.z else Vector2i.DOWN
+			elif is_equal_approx(pose.origin.y, 0.43):
+				unique = unique and not posts.has(p)
+				posts[p] = true
+			elif is_equal_approx(pose.origin.y, 0.44):
+				seat_boards += 1
+				_check(pose.basis.z.z > pose.basis.x.x, "the viewing seat stays on the east rail without doubling back at the corner")
+	ground.parent.free()
+	_check(not edges.is_empty() and rails == edges, "曲桥: a rail along every water edge and none across the deck or either landing")
+	_check(unique and posts == corners, "曲桥: one post at each joint")
+	_check(seat_boards == 15, "曲桥: a continuous seat along the viewing platform")
 
 
 ## 乔阴县城立面细化: each shop's mark in the building data, the 幌杆 of the shops whose doors look
@@ -679,6 +728,10 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 	_check(out_of_reach.is_empty(), "every NPC of %s can be walked up to within reach: %s" % [map.map_id(), out_of_reach])
 	session.set_process(false)
 	var saved: String = GameSaveJsonCodec.encode(Work.capture(session)).text
+	if map.map_id() == &"choyin.town":
+		_check_lakeside(view.geometry)
+	if map.map_id() in [&"choyin.hotel_house", &"choyin.hotel_2f"]:
+		_check_dining(view.geometry, map.map_id() == &"choyin.hotel_2f")
 	for left: bool in [true, false]:
 		view.set_view_side(left, true)
 		for night: bool in [true, false]:
@@ -686,6 +739,93 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 			view._process(0.1)
 	_check(GameSaveJsonCodec.encode(Work.capture(session)).text == saved, "%s: light, view side, petals and fumes leave the save and RNG unchanged" % map.map_id())
 	session.set_process(true)
+
+
+func _check_lakeside(geometry: VoxelMapGeometry) -> void:
+	const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+	const Lily = preload("res://presentation/voxel/props/voxel_water_lily.gd")
+	var air := geometry.ambience
+	var camera := air.camera
+	var night := air.night
+	var clock := air.clock
+	var observer := air.observer
+	air.camera = null
+	var hawkers := geometry.find_children("Hawker", "Node3D", true, false)
+	_check(hawkers.size() == 3, "fish, sweets and clay toys each have a vendor")
+	for vendor: Market.Hawker in hawkers:
+		air.night = 0.0
+		air.observer = Vector2(vendor.centre.x, vendor.centre.z) * VoxelMapGeometry.UNIT
+		for i: int in 24:
+			air.clock += 0.05
+			vendor._process(0.05)
+		_check(vendor.visible and vendor.attention > 0.9, "passing shoppers draw the vendor's attention")
+		air.night = 1.0
+		vendor._process(0.0)
+		_check(not vendor.visible, "the market closes at night")
+	var lily := geometry.find_child("Skimmer", true, false) as Lily
+	_check(lily != null, "dragonflies perch on the water lilies")
+	if lily != null:
+		air.night = 0.0
+		air.observer = Vector2.INF
+		air.clock = lily.start + 6.0
+		lily._process(0.05)
+		_check(lily.body.position.is_equal_approx(lily.rest), "a dragonfly waits on the blossom")
+		air.observer = Vector2(lily.centre.x, lily.centre.z) * VoxelMapGeometry.UNIT
+		air.clock += 0.1
+		lily._process(0.1)
+		air.clock += 1.9
+		lily._process(1.9)
+		_check(lily.rings.visible and lily.body.position.y < lily.rest.y, "the startled dragonfly dips and leaves a ripple")
+		air.clock += 2.0
+		lily._process(2.0)
+		_check(not lily.rings.visible and lily.body.position.is_equal_approx(lily.rest), "the dragonfly lands and the ripple fades")
+	air.clock = clock
+	air.camera = camera
+	air.observer = observer
+	air.night = night
+
+
+## Inspect even the seats outside the stair camera, between the save snapshots.
+func _check_dining(geometry: VoxelMapGeometry, upstairs: bool) -> void:
+	const Dining = preload("res://presentation/voxel/props/voxel_dining.gd")
+	var air := geometry.ambience
+	var camera := air.camera
+	var night := air.night
+	var clock := air.clock
+	air.camera = null
+	air.night = 0.0
+	if upstairs:
+		var player := geometry.find_child("StringPlayer", true, false) as Dining.Musician
+		_check(player != null, "a musician sits at the zither in the 雅座")
+		if player != null:
+			var presses := false
+			var releases := false
+			for i: int in 80:
+				air.clock += 0.05
+				player._process(0.05)
+				presses = presses or player.arms[0].rotation.x > -1.35
+				releases = releases or player.arms[0].rotation.x < -1.43
+			_check(player.visible and presses and releases, "the right hand plucks and releases the strings")
+	else:
+		var diners := geometry.find_children("Diner", "Node3D", true, false)
+		var remaining := 0
+		for diner: Dining.Diner in diners:
+			air.night = 0.0
+			var lifted := false
+			var swallowed := false
+			for i: int in 160:
+				air.clock += 0.05
+				diner._process(0.05)
+				lifted = lifted or (diner.bite.visible and diner.bite.position.y > 1.35)
+				swallowed = swallowed or (lifted and not diner.bite.visible)
+			_check(diner.visible and swallowed, "a regular takes a bite from the rice bowl")
+			air.night = 1.0
+			diner._process(0.0)
+			remaining += 1 if diner.visible else 0
+		_check(remaining > 0 and remaining < diners.size(), "only the late diners stay for supper")
+	air.clock = clock
+	air.camera = camera
+	air.night = night
 
 
 func _walkable_to(map: WorldMapController, starts: Array[Vector2], to: Vector2) -> bool:
