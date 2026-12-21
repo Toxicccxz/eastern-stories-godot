@@ -13,9 +13,9 @@ var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var water: VoxelWater
 var data: Dictionary
-## Unpaired bows and posts in the same batch. Positions only, in their
-## common parent's space. The two props may arrive in either order.
-var _bows: Array[PackedVector3Array] = []
+## Unpaired bows and posts in the same batch, in either order. Keep the
+## floating hull until we can run a line to a fixed point on shore.
+var _bows: Array[MerchantShip] = []
 var _posts: Array[Vector3] = []
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -316,16 +316,33 @@ func _boat(w: float, d: float, ferry: bool) -> void:
 	var beam: float = minf(w,d)
 	var burnt: bool = data.get("burnt",false)
 	if not burnt and data.has("rig"):
-		var bitts := MerchantShip.new().draw(s,hull,ambience,beam,length,String(data["rig"]))
-		if not bitts.is_empty():
-			_bows.append(root.transform*bitts)
+		var ship := MerchantShip.new()
+		ship.draw(s,hull,ambience,beam,length,String(data["rig"]))
+		if not ship.bitts.is_empty():
+			_bows.append(ship)
 			_tie_up()
 	else:
 		_river_boat(hull,beam,length,ferry,burnt)
 	if data.get("lamp",true) and not burnt:
 		_stern_lamp(hull,length)
-	if ambience != null:
+	if data.has("trestles"):
+		_shore_up(hull, beam, length, data["trestles"])
+	elif ambience != null:
 		ambience.bob(hull,root.position.x*0.7+root.position.z*0.3,float(data.get("swell",0.07)),float(data.get("roll",0.05)))
+
+## A hull laid up ashore rests on crossbeams. Its keel cannot bob with
+## the water, even when a storm is blowing outside the shed.
+func _shore_up(hull: Node3D, beam: float, length: float, timber: String) -> void:
+	hull.position.y = 0.54
+	for side: int in [-1,1]:
+		var z := side * length * 0.23
+		s.box(hull,Vector3(0,-0.02,z),Vector3(beam*0.97,0.096,0.166),timber)
+		for end: int in [-1,1]:
+			var foot := Vector3(beam*end*0.34,-0.285,z)
+			s.tilted_box(hull,foot,Vector3(0.13,0.55,0.137),timber,Vector3(0,0,0.31*end))
+			s.box(hull,foot+Vector3(0.061*end,-0.207,0),Vector3(0.24,0.092,0.27),"39231d")
+			s.box(hull,Vector3(end*beam*0.38,0.04,z),Vector3(0.19,0.09,0.17),"be8a55")
+
 
 func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: bool) -> void:
 	var wood: Array = _colors("colors",["5b4433","6a5039","4f3a2b"])
@@ -335,6 +352,7 @@ func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: b
 		wood = ["1e1a17","2a2422","141210"]
 		hull.position.y -= 0.14
 	var segments: int = maxi(4,ceili(length/0.4))
+	var support: String = data.get("trestles", "")
 	for i: int in segments:
 		if burnt and i > segments/3 and i < segments*2/3 and i%2 == 0:
 			var z_gap: float = -length/2+((float(i)+0.5)/segments)*length
@@ -348,6 +366,12 @@ func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: b
 		s.box(hull,Vector3(0,0.05+rise*0.5,z),Vector3(beam*taper*0.8,0.18,length/segments+0.02),String(wood[2]))
 		for side: float in [-1.0,1.0]:
 			s.box(hull,Vector3(side*beam*taper*0.44,0.3+rise,z),Vector3(0.08,0.42,length/segments+0.02),String(wood[i%2]))
+			if not support.is_empty():
+				var rail := Vector3(side*beam*taper*0.44,0.3+rise,z)
+				s.box(hull,rail+Vector3.UP*0.229,Vector3(0.116,0.051,length/segments),"b58550" if i%5 else support)
+				if i >= 3 and i <= 6:
+					s.box(hull,rail+Vector3.RIGHT*side*0.05,Vector3(0.029,0.163,length/segments-0.01),"94603e")
+					s.box(hull,rail+Vector3.RIGHT*side*0.072,Vector3(0.034,0.061,0.062),"342a24")
 		if i%3==1 and t>0.15 and t<0.85:
 			s.box(hull,Vector3(0,0.38,z),Vector3(beam*taper*0.82,0.06,0.16),"8a6a45")
 	if burnt:
@@ -531,27 +555,21 @@ func _tie_up() -> void:
 	var reach: float = 2.0
 	var post: int = -1
 	var bow: int = -1
-	var end: Vector3
+	var end: int = -1
 	for i: int in _posts.size():
 		for j: int in _bows.size():
-			for bitt: Vector3 in _bows[j]:
-				var span: float = _posts[i].distance_to(bitt)
+			var ship := _bows[j]
+			var pose := ship.hull.get_parent_node_3d().transform * ship.hull.transform
+			for index: int in ship.bitts.size():
+				var span := _posts[i].distance_to(pose * ship.bitts[index])
 				if span < reach:
 					reach = span
 					post = i
 					bow = j
-					end = bitt
+					end = index
 	if post < 0:
 		return
-	var local := root.transform.affine_inverse()
-	var start: Vector3 = local*_posts[post]
-	var from := start
-	for k: int in 6:
-		var t: float = (k+1)/6.0
-		var to := start.lerp(local*end,t)-Vector3.UP*0.17*sin(PI*t)
-		var size := Vector3(0.061,0.061,from.distance_to(to)+0.015)
-		s.tilted_box(root,(from+to)/2,size,"c59659",Basis.looking_at(to-from).get_euler())
-		from = to
+	_bows[bow].moor(_posts[post], end, ambience)
 	_posts.remove_at(post)
 	_bows.remove_at(bow)
 

@@ -37,6 +37,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w*0.4,w*0.4]:
 				for z: float in [-d*0.35,d*0.35]:
 					s.box(root,Vector3(x,0.43,z),Vector3(0.15,0.86,0.15),_shade(wood,0.3,"765138"))
+			if data.has("awning"):
+				_desk_awning(w, d, data["awning"])
 			# Tucked seats remain inside the authored table collision footprint; `askew` (a seed)
 			# leaves them pushed back and turned, as the last sitters left them.
 			var served: bool = data.get("set","") in Tableware.SETTINGS
@@ -409,6 +411,35 @@ func _spinning_wheel(w: float, d: float) -> void:
 	s.tilted_box(root,Vector3(w*0.06,0.72,0),Vector3(w*0.42,0.012,0.012),"efe6d0",Vector3(0,0,-0.42))
 	s.box(root,Vector3(w*0.26,0.1,d*0.3),Vector3(0.24,0.2,0.24),"b39a5c")
 	s.box(root,Vector3(w*0.26,0.22,d*0.3),Vector3(0.18,0.06,0.18),"efe6d0")
+
+## A short, patched awning over the back of a recorder's desk. Both
+## uprights belong to the same footprint as the table.
+func _desk_awning(w: float, d: float, cloth: Array) -> void:
+	var back := -d * 0.42
+	for side: int in [-1,1]:
+		var x := side * (w * 0.5 - 0.09)
+		s.box(root,Vector3(x,1.42,back),Vector3(0.12,2.84,0.12),"612f21")
+		s.box(root,Vector3(x,2.81,back),Vector3(0.155,0.15,0.16),"c5a057")
+		s.tilted_box(root,Vector3(x,2.29,back+0.4),Vector3(0.072,1.08,0.082),"72422a",Vector3(0.83,0,0))
+		s.box(root,Vector3(x,2.68,0),Vector3(0.081,0.08,d+0.61),"9a6b3d")
+	var width := w + 0.56
+	for stripe: int in 9:
+		var x := (stripe-4)*width/9.0
+		var colour := String(cloth[stripe%cloth.size()])
+		for row: int in 5:
+			var z := (row-2) * (d+0.6)/5.0
+			var sag := (4-absf(stripe-4))*0.027
+			s.box(root,Vector3(x,2.92-0.046*row-sag,z),Vector3(width/9.0,0.073,(d+0.6)/5.0),colour)
+		var drop := 0.19 if stripe%2 else 0.28
+		s.box(root,Vector3(x,2.77-drop*0.5,d*0.5+0.26),Vector3(width/9.0,drop,0.052),colour)
+		s.box(root,Vector3(x,2.77-drop,d*0.5+0.28),Vector3(width/9.0,0.051,0.058),"eeb651")
+	# A brass-bound cash box at one end, beside the ledger.
+	var box := Vector3(-w*0.34,1.14,-0.08)
+	s.box(root,box,Vector3(0.57,0.28,0.42),"64281c")
+	for side: int in [-1,1]:
+		s.box(root,box+Vector3.RIGHT*side*0.17,Vector3(0.046,0.298,0.434),"ca883c")
+	s.box(root,box+Vector3.BACK*0.22,Vector3(0.096,0.106,0.031),"fac262")
+
 
 ## The colours of a lacquered or plain piece: `top`, `legs`, `trim` (defaults plain wood).
 func _wood(look: Dictionary, key: String, fallback: String) -> String:

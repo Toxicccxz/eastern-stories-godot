@@ -255,7 +255,7 @@ layout_path = "res://data/fanfang/voxel/lama_temple.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-208, 0)
-metadata/look = {"kind": "tree", "species": "banyan", "variant": 1, "scale": 1.3}
+metadata/look = {"kind": "tree", "species": "banyan", "occludes": true, "variant": 1, "scale": 1.3}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

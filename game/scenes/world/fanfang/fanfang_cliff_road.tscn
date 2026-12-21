@@ -240,7 +240,7 @@ layout_path = "res://data/fanfang/voxel/cliff_road.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(552, 336)
-metadata/look = {"kind": "shrine_niche", "roof": "3e3a36"}
+metadata/look = {"kind": "shrine_niche", "roof": "286364", "painted": true, "broken": false, "plinth": "666665", "wood": "673628", "robe": "167674", "cloth": "c74224"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

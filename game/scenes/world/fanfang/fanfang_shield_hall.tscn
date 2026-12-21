@@ -351,7 +351,7 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-128, 112)
-metadata/look = {"kind": "weapon_rack", "rotation": 90}
+metadata/look = {"kind": "weapon_rack", "open_rack": "blades", "rotation": 90}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

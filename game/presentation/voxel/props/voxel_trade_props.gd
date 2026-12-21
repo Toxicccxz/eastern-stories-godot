@@ -105,7 +105,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
 			if kind == "weapon_rack" and data.has("open_rack"):
-				_open_rack(w, d, wood, data["open_rack"] == "drill")
+				_open_rack(w, d, wood, data["open_rack"])
 				return true
 			var height: float = 2.35 if kind=="weapon_rack" else 2.8
 			for x: float in [-w/2+0.07,w/2-0.07]:
@@ -304,7 +304,9 @@ func _book_stall(w: float, d: float, data: Dictionary) -> void:
 
 ## Low slotted rails leave the heads clear from either side. A drill rack
 ## has empty slots and red tassels, an armoury groups blades by length.
-func _open_rack(w: float, d: float, wood: String, drill: bool) -> void:
+func _open_rack(w: float, d: float, wood: String, stock: String) -> void:
+	var drill := stock == "drill"
+	var blades := stock == "blades"
 	var bays := maxi(1, roundi(w / 4.4))
 	var span := (w - 0.24) / bays
 	var slots := maxi(1, floori(span / 0.56))
@@ -321,6 +323,23 @@ func _open_rack(w: float, d: float, wood: String, drill: bool) -> void:
 	for i: int in bays * slots:
 		var x := (i + 0.5) * span / slots - span * bays * 0.5
 		s.box(root, Vector3(x, 0.31, 0), Vector3(0.19, 0.02, 0.2), "241923")
+		if blades:
+			# Leave a spare slot. Grip and guard are below the long bright edge.
+			if i == slots - 2 and slots > 3:
+				continue
+			var start := Vector3(x,0.61,0)
+			s.box(root,start-Vector3.UP*0.144,Vector3(0.1,0.334,0.109),"4b2923")
+			for wrap: int in 3:
+				s.box(root,start-Vector3.UP*(0.05+wrap*0.098),Vector3(0.112,0.041,0.118),"ad7942")
+			s.box(root,start,Vector3(0.32,0.074,0.17),"d6a449")
+			var count := 8 + i % 3
+			for step: int in count:
+				var bright := step >= count-3
+				var dx := 0.031 * maxi(0,step-count+4)
+				var steel := start + Vector3(dx,0.13+step*0.176,0)
+				s.box(root,steel,Vector3(0.104 if bright else 0.15,0.18,0.064),"899ca4:gloss")
+				s.box(root,steel-Vector3.RIGHT*(0.052 if bright else 0.074),Vector3(0.037,0.18,0.074),"f8efce:gloss")
+			continue
 		if drill and i % 8 == 4:
 			continue
 		var halberd := i % 5 == 0 if drill else i % slots < slots / 2.0
@@ -666,6 +685,18 @@ func _tea_shelf(w: float, d: float, data: Dictionary) -> void:
 ## 秤: a steelyard hung from a beam or hook, its pan and sliding weight.
 func _steelyard(data: Dictionary) -> void:
 	var y: float = float(data.get("height",2.2))
+	if data.has("frame"):
+		var wood := String(data["frame"])
+		for sign_x: int in [-1,1]:
+			var x := sign_x * 0.43
+			s.box(root,Vector3(x,y*0.5+0.08,-0.28),Vector3(0.083,y+0.16,0.09),wood)
+			s.box(root,Vector3(x,0.07,-0.08),Vector3(0.132,0.14,1.04),wood)
+			s.box(root,Vector3(x,y-0.075,-0.28),Vector3(0.116,0.086,0.12),"dcac63")
+		s.box(root,Vector3(0,y+0.16,-0.28),Vector3(1.0,0.081,0.09),wood)
+		s.box(root,Vector3(0,y+0.16,-0.12),Vector3(0.078,0.085,0.48),"976137")
+		for i: int in 6:
+			s.box(root,Vector3(0.048*i,y-0.177+0.003*i,0.019),Vector3(0.014,0.042,0.009),"efc57a")
+		s.box(root,Vector3(-0.35,y-0.7,0),Vector3(0.23,0.075,0.17),"d7a04f")
 	s.box(root,Vector3(0,y,0),Vector3(0.03,0.3,0.03),"8a8d82")
 	s.tilted_box(root,Vector3(0,y-0.2,0),Vector3(0.9,0.03,0.03),"8a6a45",Vector3(0,0,0.06))
 	s.box(root,Vector3(-0.35,y-0.5,0),Vector3(0.02,0.5,0.02),"8a8d82")

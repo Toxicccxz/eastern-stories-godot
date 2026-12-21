@@ -167,7 +167,8 @@ func dress(data: Dictionary) -> void:
 		_heat.append(at)
 	_blocked_props.append(data)
 	_anchor(data)
-	if room.is_empty():
+	if room.is_empty() or (data["kind"] == "table" and data.has("awning")):
+		# Covered tables carry their settings with the shade as it fades.
 		return
 	var life: Dictionary = room["life"]
 	var random: RandomNumberGenerator = room["rng"]

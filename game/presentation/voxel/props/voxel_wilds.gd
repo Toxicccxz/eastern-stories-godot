@@ -1036,27 +1036,52 @@ func _lean_to(w: float, d: float) -> void:
 		preload("res://presentation/voxel/props/voxel_torn_canvas.gd").new().build(s, root, data, w, d, ambience)
 		return
 	var height: float = float(data.get("height",1.9))
+	var eave := float(data.get("eave",0.6))
 	for x: float in [-w/2+0.1,w/2-0.1]:
 		s.box(root,Vector3(x,height/2,-d/2+0.1),Vector3(0.12,height,0.12),"6a5038")
-		s.box(root,Vector3(x,0.3,d/2-0.1),Vector3(0.1,0.6,0.1),"6a5038")
+		s.box(root,Vector3(x,eave*0.5,d/2-0.1),Vector3(0.1,eave,0.1),"6a5038")
 	var straw := _colors("straw",[])
 	if not straw.is_empty():
-		_thatch(w+0.3,d,height,straw)
+		_thatch(w+0.3,d,height,straw,eave)
 	else:
-		var slope: float = atan2(height-0.6,d)
+		var slope: float = atan2(height-eave,d)
 		for row: int in 6:
-			s.tilted_box(root,Vector3(0,height-0.1-(height-0.6)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
+			s.tilted_box(root,Vector3(0,height-0.1-(height-eave)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
+	if data.has("eave"):
+		# Raised weather side. Braces and a lashed rack of spare oars under the thatch.
+		var z := d * 0.5 - 0.1
+		s.box(root, Vector3(0,eave-0.12,z), Vector3(w,0.15,0.14), "68412c")
+		for side: int in [-1,1]:
+			var x := side * (w * 0.5 - 0.1)
+			s.tilted_box(root,Vector3(x-side*0.31,eave-0.43,z),Vector3(0.11,1.0,0.1),"805237",Vector3(0,0,side*0.78))
+			for i: int in 3:
+				s.box(root,Vector3(x,eave-0.25-0.06*i,z),Vector3(0.16,0.047,0.17),"c29654")
+		var rail := z - 0.15
+		s.box(root,Vector3(0,1.61,rail),Vector3(w*0.65,0.065,0.065),"98623c")
+		for side: int in [-1,1]:
+			s.tilted_box(root,Vector3(side*w*0.28,(1.61+eave-0.12)*0.5,z-0.075),Vector3(0.036,eave-1.64,0.036),"d3ac65",Vector3(atan2(0.15,eave-1.73),0,0))
+			s.box(root,Vector3(side*w*0.19,0.61,-d*0.36-0.074),Vector3(0.145,1.22,0.095),"583827")
+			for i: int in 3:
+				s.box(root,Vector3(side*w*0.19,0.41+i*0.29,-d*0.36),Vector3(0.109,0.064,0.25),"955c33")
+		for i: int in 3:
+			var at := Vector3(0,0.47+i*0.29,-d*0.36)
+			s.box(root,at,Vector3(w*0.66,0.08,0.08),"ce8850")
+			s.box(root,at+Vector3.RIGHT*(w*0.31 if i%2 else -w*0.31),Vector3(w*0.18,0.21,0.1),"93603c")
+		for row: int in 2:
+			for i: int in 10:
+				var x := (i-4.5)*w*0.059
+				s.tilted_box(root,Vector3(x,0.96,rail),Vector3(0.029,1.49,0.032),"bb935d",Vector3(0,0,0.53 if row else -0.53))
 	s.box(root,Vector3(0,0.04,0),Vector3(w*0.85,0.06,d*0.8),"a8955f")
 	_bedroll_at(Vector3(-w*0.2,0,0))
 
 ## Bundles stagger by half a sheaf. Each lip reaches the next course,
 ## with a few loose reeds hanging beyond the cut ends.
-func _thatch(w: float, d: float, height: float, straw: Array) -> void:
+func _thatch(w: float, d: float, height: float, straw: Array, eave: float) -> void:
 	var vary := Shapes.spot_rng(root.position)
 	var rows := maxi(5,roundi(d/0.39))
 	var cols := maxi(3,roundi(w/0.35))
 	var run := d/rows
-	var drop := (height-0.6)/(rows-1)
+	var drop := (height-eave)/(rows-1)
 	for row: int in rows:
 		var y := height-row*drop
 		var z := (row+0.5)*run-d/2

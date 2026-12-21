@@ -304,12 +304,12 @@ metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(40, -384)
-metadata/look = {"kind": "weapon_rack"}
+metadata/look = {"kind": "weapon_rack", "open_rack": "blades"}
 metadata/footprint = Vector2(112, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(296, -384)
-metadata/look = {"kind": "weapon_rack"}
+metadata/look = {"kind": "weapon_rack", "open_rack": "blades"}
 metadata/footprint = Vector2(112, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
@@ -344,7 +344,7 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 232)
-metadata/look = {"kind": "weapon_rack", "rotation": 90, "wood": "2a2622"}
+metadata/look = {"kind": "weapon_rack", "open_rack": "blades", "rotation": 90, "wood": "2a2622"}
 metadata/footprint = Vector2(32, 112)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
