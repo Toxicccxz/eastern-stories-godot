@@ -554,12 +554,88 @@ func _cutting_table(w: float, d: float, data: Dictionary) -> void:
 		Weaver.new().build(s,root,w,d,ambience,data)
 		return
 	_cutting_top(w,d)
+	match String(data.get("workpiece", "")):
+		"cobbler":
+			_cobblers_last(w, d)
+			return
+		"brocade":
+			_silk_patterns(w, d, String(data.get("cloth", "1c6962")), String(data.get("robe", "b73147")))
+			return
 	s.box(root,Vector3(-w*0.1,0.92,0),Vector3(w*0.7,0.015,d*0.8),String(data.get("cloth","4a6f8f")))
 	s.box(root,Vector3(-w*0.1,0.94,-d*0.3),Vector3(w*0.6,0.02,0.06),"c9a96a")
 	s.tilted_box(root,Vector3(w*0.2,0.95,0.1),Vector3(0.22,0.02,0.06),"8a8d82",Vector3(0,0.5,0))
 	s.tilted_box(root,Vector3(w*0.2,0.95,0.16),Vector3(0.22,0.02,0.06),"8a8d82",Vector3(0,-0.5,0))
 	s.box(root,Vector3(w*0.38,0.98,-d*0.2),Vector3(0.14,0.1,0.14),"b8412f")
 	s.box(root,Vector3(w*0.38,0.98,d*0.2),Vector3(0.36,0.14,0.3),String(data.get("robe","8a3a3a")))
+
+## A shoe part-way around its wooden last, the other sole still being stitched.
+func _cobblers_last(w: float, d: float) -> void:
+	var top := Vector3.UP * 0.91
+	for i: int in 6:
+		var strip := top + Vector3(-w*0.14, 0.016, (i-2.5)*d*0.133)
+		s.box(root, strip, Vector3(w*(0.52 if i == 1 or i == 4 else 0.43), 0.032, d*0.133), "9b4926")
+	for i: int in 2:
+		var heel := top + Vector3(-w*0.27, 0.065, (i-0.5)*d*0.33)
+		s.box(root, heel+Vector3.RIGHT*0.253, Vector3(0.72,0.066,0.284), "38211c")
+		s.box(root, heel+Vector3(0.283,0.055,0), Vector3(0.696,0.049,0.295), "d09b54")
+		if i == 0:
+			s.box(root, heel+Vector3(0.25,0.136,0), Vector3(0.65,0.123,0.249), "d8a568")
+			s.box(root, heel+Vector3(0.078,0.253,0), Vector3(0.336,0.135,0.246), "efc589")
+			s.box(root, heel+Vector3(0.022,0.37,0), Vector3(0.207,0.104,0.217), "c99054")
+			s.box(root, heel+Vector3(0.452,0.153,0), Vector3(0.326,0.156,0.308), "482625")
+			s.box(root, heel+Vector3(0.324,0.179,0), Vector3(0.056,0.184,0.324), "c18039")
+		else:
+			for stitch: int in 6:
+				for side: int in [-1,1]:
+					s.box(root, heel+Vector3(0.014+stitch*0.102,0.084,0.118*side), Vector3(0.059,0.012,0.027), "fff0ba")
+	# A dark iron mallet, bone-handled awl and two reels of waxed thread.
+	var handle := top + Vector3(w*0.27,0.047,0.16)
+	s.box(root, handle, Vector3(0.077,0.086,0.72), "573124")
+	s.box(root, handle+Vector3(0,0.067,-0.28), Vector3(0.421,0.198,0.191), "424042")
+	s.box(root, handle+Vector3(0.2,0.067,-0.28), Vector3(0.072,0.202,0.199), "a3acc0:gloss")
+	s.box(root, handle+Vector3(0.224,0,0.191), Vector3(0.095,0.094,0.262), "ebce97")
+	s.box(root, handle+Vector3(0.224,0,-0.039), Vector3(0.035,0.035,0.199), "ccd6dd:gloss")
+	for i: int in 2:
+		var spool := top + Vector3(w*0.228+i*0.227,0.1,-d*0.336)
+		s.box(root, spool, Vector3(0.187,0.2,0.187), "fde3a3" if i == 0 else "51271a")
+		s.box(root, spool+Vector3.UP*0.106, Vector3(0.103,0.059,0.103), "65422c")
+
+## The pattern continues over the edge of the board onto the loose end.
+func _silk_patterns(w: float, d: float, silk: String, robe: String) -> void:
+	var top := Vector3(-w*0.154, 0.931, 0)
+	var width := w*0.517
+	s.box(root, top, Vector3(width,0.042,d), silk)
+	s.box(root, top+Vector3(0,-0.318,d*0.5+0.019), Vector3(width,0.678,0.038), silk)
+	for side: int in [-1,1]:
+		var trim := top + Vector3.RIGHT * (side*(width*0.5-0.076))
+		s.box(root, trim+Vector3.UP*0.026, Vector3(0.051,0.012,d), "ffc764")
+		s.box(root, trim+Vector3(0,-0.315,d*0.5+0.044), Vector3(0.051,0.67,0.012), "edaa4f")
+	for i: int in 5:
+		var bloom := top + Vector3((i-2)*width*0.155, -0.35 if i%2 else -0.235, d*0.5+0.049)
+		s.tilted_box(root,bloom,Vector3(0.149,0.149,0.032),"ffcc77",Vector3(0,0,PI/4))
+		s.box(root,bloom+Vector3.BACK*0.02,Vector3(0.067,0.067,0.019),robe)
+	for i: int in 15:
+		s.box(root,top+Vector3((i-7)*width/15,-0.703,d*0.5+0.019),Vector3(0.059,0.092,0.033),"dfad62")
+	# Brocade rolled onto a bamboo rod, a tailor's ruler and open shears.
+	var roll := top + Vector3(0,0.204,-d*0.31)
+	s.box(root,roll,Vector3(width+0.38,0.094,0.094),"77412c")
+	s.box(root,roll,Vector3(width,0.366,0.384),robe)
+	for side: int in [-1,1]:
+		s.box(root,roll+Vector3.RIGHT*side*(width*0.5-0.097),Vector3(0.059,0.377,0.396),"efc686")
+	s.box(root,top+Vector3(0,0.043,0),Vector3(width*0.88,0.043,0.11),"f4d399")
+	for tick: int in 13:
+		s.box(root,top+Vector3((tick-6)*width*0.065,0.069,-0.018),Vector3(0.022,0.011,0.069 if tick%3 == 0 else 0.036),"542e1e")
+	var pivot := top + Vector3(0,0.067,d*0.26)
+	for side: int in [-1,1]:
+		s.tilted_box(root,pivot+Vector3(-0.082,0.019*side,0.02*side),Vector3(0.67,0.036,0.062),"cfeef4:gloss",Vector3(0,side*0.259,0))
+		var grip := pivot+Vector3(0.31,0.036,-0.092*side)
+		s.box(root,grip,Vector3(0.198,0.069,0.148),"d48b32")
+		s.box(root,grip+Vector3.UP*0.036,Vector3(0.108,0.012,0.072),"68331f")
+	s.box(root,pivot+Vector3.UP*0.043,Vector3(0.08,0.044,0.076),"fbd364")
+	for i: int in 3:
+		var bundle := Vector3(w*0.288,0.983+0.146*i,0.031*(i-1))
+		s.box(root,bundle,Vector3(w*0.22,0.146,d*0.61),[robe,"e9b994","3b446a"][i])
+	s.box(root, Vector3(w*0.288,1.357,0),Vector3(w*0.223,0.023,0.164),"ffd997")
 
 func _cutting_top(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.86,0),Vector3(w,0.1,d),"9a7a52")

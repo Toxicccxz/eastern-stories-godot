@@ -322,6 +322,8 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 		and not bank.has("cracks") and not bank.has("patches") and not bank.has("notices"),
 		"bank.c: 里里外外都打扫得乾乾净净 — the 钱幌, two steps and drum stones, the board before the porch, nothing mended or torn")
 	var weapon: Dictionary = _building(layout, [1920, 1280, 2208, 1520])
+	_check(bank.has("ridge_medallion") and weapon.get("roof_form") == "vented_gable" and weapon.get("smoke", false), "moneychanger's pierced coin and vented roof over the weapons")
+	_check(bank.get("stepped_tiles", false) and weapon.get("stepped_tiles", false), "both roofs keep their stepped courses")
 	_check(String(weapon.get("signboard", {}).get("letters", "")).ends_with(":glow") and _hung(weapon, "weapon_pegs", "south") >= 2 and weapon.get("hanging_flag", {}).get("text", "") == "兵",
 		"weapon.c: 金字招牌 — gilt that flashes, blades pegged either side of the door, the 兵 pennant")
 	var boots: Dictionary = _building(layout, [1552, 3312, 1856, 3536])
@@ -516,7 +518,46 @@ func _check_bank(map: WorldMapController) -> void:
 
 
 ## weapon.c: 红砖铺地, blades on every wall, the spears in their rack, the counter by the north wall.
+## A counter job uses the resident's hands, including when their sword stays
+## sheathed. A greeting interrupts work. Walking and combat clear the display.
+func _check_goods(view: WorldVoxelView, kind: String) -> void:
+	const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+	for actor: Node3D in view.actors.values():
+		if actor.get_child_count() == 0:
+			continue
+		var vendor := actor.get_child(0) as Person
+		if vendor == null or vendor._sample == null or vendor._sample.kind != kind:
+			continue
+		var working := vendor.working
+		var walking := vendor.walking
+		var fighting := vendor.fighting
+		var item := vendor._sample
+		vendor.walking = false
+		vendor.working = true
+		vendor._process(0.5)
+		# Counting must not overwrite the arm after the wrist cancelled its pitch.
+		var held := vendor.arms[0].basis * item.grip.basis
+		_check(item.grip.visible and is_zero_approx(held.z.y), "%s: keep the display level while working" % kind)
+		vendor.working = false
+		vendor._process(0.5)
+		_check(item.grip.visible and item.grip.get_parent() == vendor.arms[0] and item._offer > 0.9, "%s: hold the sample up for the visitor" % kind)
+		vendor.walking = true
+		vendor._process(0.1)
+		_check(not item.grip.visible, "%s: put it down before walking" % kind)
+		vendor.walking = false
+		vendor.fighting = true
+		vendor._process(0.1)
+		_check(not item.grip.visible, "%s: put it down before combat" % kind)
+		vendor.working = working
+		vendor.walking = walking
+		vendor.fighting = fighting
+		vendor._process(0.8)
+		return
+	_check(false, "missing resident's sample: %s" % kind)
+
+
 func _check_weapon(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "edge")
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	var brick := Color(String(view.layout["ground"]["floor_shop"]["stones"][0]))
@@ -525,12 +566,14 @@ func _check_weapon(map: WorldMapController) -> void:
 
 
 func _check_cloth(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "silk")
 	var kinds: Array[String] = _kinds(_view_of(map))
 	_check("cloth_shelf" in kinds and "empty_shelf" in kinds and "cutting_table" in kinds and "cloth_bolts" in kinds, "cloth.c: 刚刚开业, half-stocked, bolts lying about")
 	_check(not _life_of(map, &"city.cloth").get("tidy", true), "cloth.c: 凌乱")
 
 
 func _check_boots(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "boot")
 	var boots: int = 0
 	for look: Dictionary in _looks(map):
 		boots += 1 if look["kind"] == "shelf" and look.get("boots", false) else 0
@@ -620,6 +663,13 @@ func _check_shangshu(tree: SceneTree, map: WorldMapController) -> void:
 func _check_wall_top(map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(_view_of(map))
 	_check(kinds.count("far_ground") == 2, "wall.c: the street below on the north, the busy yards on the south")
+	const Lane = preload("res://presentation/voxel/props/voxel_lane.gd")
+	var walkers := 0
+	for node: Node in _view_of(map).geometry.find_children("*", "Node3D", true, false):
+		if node is Lane.Passer:
+			walkers += 1
+			_check(node.global_position.y < 0.0, "passers-by stay below the wall walk")
+	_check(walkers >= 2, "wall.c: 墙里面人来人往")
 
 
 func _check_cellar(tree: SceneTree, map: WorldMapController) -> void:

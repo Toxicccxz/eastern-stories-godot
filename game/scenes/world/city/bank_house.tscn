@@ -179,7 +179,7 @@ layout_path = "res://data/city/voxel/bank_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -192)
-metadata/look = {"kind": "shop_counter", "goods": "coins"}
+metadata/look = {"kind": "shop_counter", "goods": "coins", "counting": true, "wood": "613623", "cloth": "1d5050"}
 metadata/footprint = Vector2(176, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

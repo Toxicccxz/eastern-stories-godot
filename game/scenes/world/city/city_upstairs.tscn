@@ -159,32 +159,32 @@ layout_path = "res://data/city/voxel/upstairs.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, -96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "letter", "top": "582322", "legs": "47211d", "trim": "bf9044"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(16, -96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "red_wine", "top": "69291f", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "455879", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": true}}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(208, -96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "vinegar_fish", "top": "582322", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "6b293b", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": true}}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, 96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "snow_cakes", "top": "69291f", "legs": "47211d", "trim": "bf9044"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(16, 96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "letter", "top": "582322", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "456055", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": false}}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 96)
-metadata/look = {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}
+metadata/look = {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "red_wine", "top": "69291f", "legs": "47211d", "trim": "bf9044"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

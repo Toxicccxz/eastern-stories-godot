@@ -389,7 +389,7 @@ func _ready() -> void:
 		if look.has("sentry") and not headless and _word("headwear","")=="helmet":
 			_lamellar(plate,_hex("sentry","dcad56"))
 	_prop()
-	if look.get("sample", "") in TradeSample.KINDS and _word("prop","none") == "none" and _tool.is_empty() and stone.is_empty():
+	if look.get("sample", "") in TradeSample.KINDS and _word("prop","none") in ["none", "sword_waist"] and _tool.is_empty() and stone.is_empty():
 		_sample = TradeSample.new(_s, arms[0], _torso_k, look["sample"])
 	_pose()
 	if look.has("cangue"):
@@ -1130,7 +1130,7 @@ func _process(delta: float) -> void:
 	if _sample != null:
 		_sample.grip.visible = at_ease and not walking and not fighting and stance == 0.0 and flat == 0.0 \
 			and not sitting and _sit == 0.0 and staged_amount == 0.0 and pose in ["stand", "sit_ground"] \
-			and gesture.is_empty() and showing.is_empty()
+			and gesture in ["", "count"] and showing.is_empty()
 	if _cutting != null:
 		if walking:
 			_turn(_cutting, Vector3.ZERO)
@@ -1176,6 +1176,7 @@ func _process(delta: float) -> void:
 		_turn(arms[1], peek.left)
 	elif _sample != null and _sample.grip.visible:
 		_sample.present(torso, arms, delta, clock + _idle_offset, working)
+		gesturing = false # The sample already poses both hands, including the counting gesture.
 	elif _tea != null and _tea.bowl.visible:
 		_tea.offer(torso, arms)
 		gesturing = false

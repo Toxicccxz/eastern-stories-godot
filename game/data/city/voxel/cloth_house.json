@@ -1,26 +1,48 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "note": "cloth.c: 刚刚开业的专营衣帽的商店。店内顾客稀少，显得店铺空荡荡的。柜台上凌乱地摊着几匹绸缎 — fresh paint, shelves not yet full, bolts left lying about, a new board.",
+  "camera_size": 16.3,
+  "wall_height": 4.18,
+  "detailed_people": true,
+  "actors": {"city.npc.clother": {"sample": "silk"}},
+  "note": "cloth.c: 四喜绸缎庄，刚开业。空架和浅色新板，胭脂红软帘，湖绿绣样从案头垂下。",
   "palette": {
-    "wood": ["a07c5a", "a88462", "b08c66", "987452"],
-    "wall": "e0d8c4"
+    "wood": ["916347", "a6754e", "956947"], "beam": "803c32", "wall": "e9dcc5",
+    "footing": ["4a343a", "5b4040", "775343", "905d44"], "floor_wear": {"floor_shop": "ba825a"}
+  },
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["976849", "a97451", "ab825d", "b38059", "a77151"], "worn": ["c5966d", "b88456"]},
+    "boundary": {"colors": ["6c4d47", "755247", "5e4741"]}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "sun_angle": {"dawn": [-26, -43], "day": [-46, 53], "dusk": [-24, 67], "night": [-36, -31]},
+    "ambient": ["e0cccb", "a098c7"], "ambient_energy": [0.49, 0.51],
+    "sun": ["ffeccf", "cbbafa"], "sun_energy": [0.64, 0.28],
+    "carried": {"color": "ffdaa7", "range": 4.62, "day": 0.04, "night": 0.48}
   },
   "wall_looks": [
-    {"rect": [-400, -288, 384, 288], "style": "plaster", "wall": "ece4d2", "note": "刚刚开业: the plaster new"}
+    {"rect": [-400, -288, 384, 288], "style": "plaster", "wall": "ede0c7"}
   ],
   "life": {
-    "city.cloth": {"hangings": ["banner_cloth", "couplet", "double_happiness"], "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "dust", "count": 6}]}
+    "city.cloth": {"hangings": ["clothes_peg", "double_happiness"], "grime": 0.07, "hang": 0.065, "spread": 0.014, "ambience": [{"kind": "moths", "max": 1}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [-248, -189, -132, -55], "count": 16, "height": [0.35, 2.84], "size": [0.022, 0.024, 0.025], "color": "fff4cf", "wind": [0.11, 0.15], "day": true, "alpha": 0.65}]
   },
   "props": [
-    {"kind": "window", "at": [-160, -192], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [160, -192], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-120, -40], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [160, 60], "elevation": -0.4},
-    {"kind": "rug", "at": [-40, 40], "size": [160, 96], "elevation": 0.05, "cloth": "b8402e", "motif": "c8503a", "border": "e8c070"}
+    {"kind": "window", "at": [-188, -203], "size": [119, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-189, -196], "size": [105, 143], "rotation": 17, "height": 2.8, "rays": 6, "soft": true, "floor_patch": false, "color": "ffebce", "light": "ffe8cf", "range": 6.1, "day": 1.31, "night": 0.16, "haze": [0.084, 0.008]},
+    {"kind": "silk_curtain", "at": [184, -201], "size": [42, 12], "colors": ["224954", "2c6977", "388685", "446e7d", "609c87"], "height": 3.21, "rod": "853f2a", "wall_mounted": true},
+    {"kind": "banner_cloth", "at": [222, -201], "cloth": "407e78", "wall_mounted": true},
+    {"kind": "silk_curtain", "at": [-314, 116], "size": [81, 12], "rotation": 90, "colors": ["973446", "b3314e", "cb4a53", "e1756a", "cb4756"], "height": 3.32, "rod": "753c30", "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-313, -111], "size": [57, 9], "rotation": 90, "birds": true, "bloom": "e56970", "bird": "39454a", "wall_mounted": true},
+    {"kind": "window", "at": [299, 136], "size": [103, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [292, 136], "size": [94, 137], "rotation": -100, "height": 2.72, "rays": 7, "soft": true, "floor_patch": false, "color": "d4eeee", "light": "d4eeee", "range": 6.0, "day": 1.01, "night": 0.32, "haze": [0.069, 0.019]},
+    {"kind": "hanging_lantern", "at": [-131, -116], "height": 3.46, "paper": "d0394f", "glow": "ff9661", "ribbed": 1.11, "flicker": 0.041},
+    {"kind": "hanging_lantern", "at": [161, -64], "height": 3.63, "paper": "d45560", "glow": "ff9970", "ribbed": 0.88, "flicker": 0.049},
+    {"kind": "hanging_lantern", "at": [-206, 86], "height": 3.19, "paper": "bc3756", "glow": "ffa260", "ribbed": 0.98, "flicker": 0.074},
+    {"kind": "glow", "at": [-55, -18], "height": 2.26, "range": 4.8, "color": "ffdfb1", "day": 0.47, "night": 1.38},
+    {"kind": "rug", "at": [-64, 16], "size": [215, 183], "weave": "peony", "cloth": "6b2040", "motif": "e08181", "border": "f3c363"},
+    {"kind": "slippers", "at": [-118, 141], "rotation": 159, "cloth": "325e5b"}
   ]
 }

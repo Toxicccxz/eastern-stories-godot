@@ -1,27 +1,49 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "note": "boots.c: 京师中最大的一家鞋店…历经几代，已是百年老店…弥漫着一种特殊皮革的气味。大柜台后面的架子上放满了各式的皮靴 — dark old wood worn smooth, boots on every shelf, hides, the 伙计 at work.",
+  "camera_size": 14.6,
+  "wall_height": 3.9,
+  "detailed_people": true,
+  "actors": {"city.npc.shoer": {"sample": "boot"}},
+  "note": "boots.c: 李记鞋店，历经几代。暗色老榆木、包浆发亮的门槛，西架放成靴，东窗下楦上一只靴，另一只还在纳底。",
   "palette": {
-    "wood": ["5a4030", "624834", "50382a", "6a4e38"],
-    "wall": "a89676"
+    "wood": ["5f4134", "6b4533", "47332c", "774a31"], "beam": "422d25", "wall": "89613f",
+    "footing": ["2d2930", "433430", "594238", "634934"], "floor_wear": {"floor_shop": "98603d"}
+  },
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["603c2d", "754b33", "694029", "804f32", "62392a"], "worn": ["a66c44", "b2774d"]},
+    "boundary": {"colors": ["3f3331", "392e2a", "43352f"]}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "sun_angle": {"dawn": [-26, -55], "day": [-43, -63], "dusk": [-19, 63], "night": [-52, 41]},
+    "sun": ["ffdaa5", "9bb9ed"], "sun_energy": [0.64, 0.28],
+    "ambient": ["c4b7a8", "878bb7"], "ambient_energy": [0.58, 0.5],
+    "carried": {"color": "ffd199", "range": 4.55, "day": 0.05, "night": 0.63}
   },
   "wall_looks": [
-    {"rect": [-320, -256, 320, 256], "style": "boards", "colors": ["6a5038", "5e4630", "745a40", "584230"], "note": "百年老店: the boards dark with age"}
+    {"rect": [-320, -256, 320, 256], "style": "boards", "colors": ["623a2c", "503528", "704832", "563429"]}
   ],
   "life": {
-    "city.boots": {"hangings": ["animal_hide", "tool_hooks", "ledger_hook", "animal_hide"], "ambience": [{"kind": "dust", "count": 6}]}
+    "city.boots": {"hangings": ["ledger_hook", "animal_hide"], "grime": 0.46, "hang": 0.11, "scatter": ["dust", "chips"], "spread": 0.043, "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [96, -79, 235, 3], "count": 26, "height": [0.45, 2.71], "size": [0.027, 0.023, 0.027], "color": "ffdfa4", "wind": [-0.15, 0.058], "day": true, "alpha": 0.73}]
   },
   "props": [
-    {"kind": "window", "at": [-160, -160], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [150, -160], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-100, -20], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [140, 60], "elevation": -0.4},
-    {"kind": "rug", "at": [0, 40], "size": [160, 80], "elevation": 0.05, "cloth": "6a4a34", "motif": "7a5a40", "border": "b89060"},
-    {"kind": "stains", "at": [180, -20], "size": [64, 48], "colors": ["5a4434", "4e3a2c"], "count": 4, "note": "leather offcuts and dye"}
+    {"kind": "window", "at": [236, -44], "rotation": -90, "size": [81, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 124], "rays": 5, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffe0b3", "light": "ffdeb3", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.084, 0.012]},
+    {"kind": "window", "at": [-164, -173], "size": [69, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-164, -167], "size": [61, 89], "rays": 4, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffeac2", "light": "ffeac2", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.06, 0.012]},
+    {"kind": "animal_hide", "at": [139, -174], "size": [48, 12], "fur": [["b87742", "8a522d"]], "elevation": 0.52, "wall_mounted": true},
+    {"kind": "animal_hide", "at": [191, -174], "size": [48, 12], "fur": [["9f7651", "603b30"]], "elevation": 0.73, "wall_mounted": true},
+    {"kind": "tool_hooks", "tools": "chisels", "at": [236, 48], "rotation": -90, "size": [57, 12], "wall_mounted": true},
+    {"kind": "ledger_hook", "at": [-237, -92], "rotation": 90, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-124, -80], "height": 3.18, "ribbed": 0.97, "paper": "c75925", "glow": "ff963a", "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [152, -11], "height": 3.32, "ribbed": 0.88, "paper": "df9f56", "glow": "ffc174", "flicker": 0.064},
+    {"kind": "glow", "at": [-12, -94], "height": 1.98, "color": "ffc579", "range": 5.4, "day": 0.37, "night": 1.36},
+    {"kind": "rug", "at": [-140, 92], "size": [129, 64], "elevation": 0.05, "cloth": "4a4640", "motif": "856849", "border": "b37645"},
+    {"kind": "slippers", "at": [-115, 103], "rotation": 153, "cloth": "612d20"},
+    {"kind": "slippers", "at": [-156, 98], "rotation": 179, "cloth": "283745"},
+    {"kind": "stains", "at": [167, -10], "size": [59, 60], "colors": ["593222", "4e2c22", "804126"], "count": 8, "elevation": 0.05}
   ]
 }

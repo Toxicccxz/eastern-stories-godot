@@ -13,8 +13,12 @@ static func meal(s: Shapes, table: Node3D, air: VoxelAmbience, span: Vector2, lo
 	if dish != "fish":
 		Tableware.new(s, table, air).setting(top, span.x * 0.93, span.y * 0.9, dish)
 		return
-	# A whole steamed fish on a stepped celadon platter, with scored skin,
-	# a ginger garnish, and two small cups of yellow wine.
+	fish(s, table, top)
+
+
+## A whole steamed fish on a stepped celadon platter, with scored skin,
+## a ginger garnish, and two small cups of yellow wine.
+static func fish(s: Shapes, table: Node3D, top: float) -> void:
 	var at := Vector3.UP * top
 	for i: int in range(-3, 4):
 		var row := at + Vector3(0, 0.04, i * 0.105)
@@ -39,16 +43,24 @@ static func meal(s: Shapes, table: Node3D, air: VoxelAmbience, span: Vector2, lo
 	Tableware.steam(table, at + Vector3.UP * 0.31, 0.73, 0.99)
 
 
-static func sit(stool: Node3D, air: VoxelAmbience, look: Dictionary) -> void:
-	var diner := Diner.new()
-	diner.name = "Diner"
+static func sit(stool: Node3D, air: VoxelAmbience, look: Dictionary, seat: Vector3 = Vector3.ZERO, course: String = "") -> void:
+	var diner: Town.Bystander = WineGuest.new() if course == "red_wine" else Diner.new()
+	diner.name = "WineGuest" if diner is WineGuest else "Diner"
 	diner.configure(look)
 	diner.air = air
-	diner.centre = stool.position + Vector3.UP
+	diner.position = seat
+	diner.centre = stool.transform * seat + Vector3.UP
 	diner.delay = Shapes.spot_rng(stool.position, 142).randf_range(0.0, 6.0)
 	diner.stays_late = bool(look.get("late", false))
-	diner.rotation.y = float(look.get("facing", 0)) * PI * 0.5
+	diner.rotation.y = float(look.get("facing", 0)) * PI * 0.5 if seat.is_zero_approx() else atan2(-seat.x, -seat.z)
 	stool.add_child(diner)
+
+
+class WineGuest extends Town.Traveller:
+	func _work() -> void:
+		super._work()
+		# A dining stool sits higher than the roadside bench.
+		torso.position.y += 0.16
 
 
 class Diner extends Town.Bystander:

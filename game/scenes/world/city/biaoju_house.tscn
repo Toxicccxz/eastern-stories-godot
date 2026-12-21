@@ -152,7 +152,7 @@ layout_path = "res://data/city/voxel/biaoju_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -128)
-metadata/look = {"kind": "flagpole", "text": "镖", "flutter": true}
+metadata/look = {"kind": "flagpole", "text": "镖", "flutter": true, "cloth": "b23221"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -172,12 +172,12 @@ metadata/footprint = Vector2(128, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-344, -176)
-metadata/look = {"kind": "cart", "rotation": 90}
+metadata/look = {"kind": "cart", "cargo": "sacks", "tarp": "99311e", "trim": "f2b957", "packer": {"coat": "345961", "pants": "403132", "skin": "c18253", "accent": "b64425", "hair_style": "short", "waist": "sash", "headwear": "headscarf", "headwear_color": "cb7b35", "extras": ["bracers"]}}
 metadata/footprint = Vector2(80, 128)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(328, -176)
-metadata/look = {"kind": "cart", "rotation": 90}
+metadata/look = {"kind": "cart", "cargo": "crates", "covered": true, "tarp": "355454", "flag": "镖", "cloth": "932f25", "trim": "ecac41"}
 metadata/footprint = Vector2(80, 128)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

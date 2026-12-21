@@ -910,12 +910,12 @@
           }
         },
         "props": [
-          ["blocked", "city.jiulou_2", ["rel", 0.3, 0.3], 2.8235, 2.8235, "the 雅座's tables", {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}}],
-          ["blocked", "city.jiulou_2", ["rel", 0.55, 0.3], 2.8235, 2.8235, {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}}],
-          ["blocked", "city.jiulou_2", ["rel", 0.8, 0.3], 2.8235, 2.8235, {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]]}}],
-          ["blocked", "city.jiulou_2", ["rel", 0.3, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}}],
-          ["blocked", "city.jiulou_2", ["rel", 0.55, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}}],
-          ["blocked", "city.jiulou_2", ["rel", 0.8, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "set": "wine", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]]}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.3, 0.3], 2.8235, 2.8235, "the 雅座's tables", {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "letter", "top": "582322", "legs": "47211d", "trim": "bf9044"}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.55, 0.3], 2.8235, 2.8235, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "red_wine", "top": "69291f", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "455879", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": true}}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.8, 0.3], 2.8235, 2.8235, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, -0.38]], "banquet": "vinegar_fish", "top": "582322", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "6b293b", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": true}}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.3, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "snow_cakes", "top": "69291f", "legs": "47211d", "trim": "bf9044"}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.55, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "letter", "top": "582322", "legs": "47211d", "trim": "bf9044", "diner": {"coat": "456055", "pants": "272537", "hair_style": "topknot", "accent": "dca74c", "late": false}}}],
+          ["blocked", "city.jiulou_2", ["rel", 0.8, 0.7], 2.8235, 2.8235, {"look": {"kind": "square_table", "stools": [[-0.38, 0], [0.38, 0], [0, 0.38]], "banquet": "red_wine", "top": "69291f", "legs": "47211d", "trim": "bf9044"}}],
           ["blocked", "city.jiulou_2", ["rel", 0.425, 0.5], 0.4705, 2.3529, "painted screens between the 雅座", {"look": {"kind": "folding_screen", "rotation": 90, "cloth": "8a2f2a", "occludes": true}}],
           ["blocked", "city.jiulou_2", ["rel", 0.675, 0.5], 0.4705, 2.3529, {"look": {"kind": "folding_screen", "rotation": 90, "cloth": "2a4a6a", "occludes": true}}],
           ["blocked", "city.jiulou_2", ["rel", 0.03, 0.6], 0.9411, 3.7647, "a bench along the west wall", {"look": {"kind": "bench_seat", "rotation": 90, "cloth": "8a2f2a"}}],
@@ -1138,7 +1138,7 @@
           }
         },
         "props": [
-          ["blocked", "city.bank", ["rel", 0.5, 0.062], 4.71, 0.5, "the bank's counter", {"look": {"kind": "shop_counter", "goods": "coins"}}],
+          ["blocked", "city.bank", ["rel", 0.5, 0.062], 4.71, 0.5, "the bank's counter", {"look": {"kind": "shop_counter", "goods": "coins", "counting": true, "wood": "613623", "cloth": "1d5050"}}],
           ["blocked", "city.bank", "ne", 1.41, 1.41, "a 钱庄 keeps its silver in iron-bound chests", {"look": {"kind": "strongbox"}}],
           ["blocked", "city.bank", "nw", 1.41, 1.41, {"look": {"kind": "strongbox"}}],
           ["blocked", "city.bank", ["rel", 0.2, 0.17], 2.82, 1.41, "the master's desk, his abacus and ledgers (bank.c: 老板倒是读过几年书)", {"look": {"kind": "writing_desk"}}],
@@ -1227,12 +1227,12 @@
           }
         },
         "props": [
-          ["blocked", "city.biaoju", ["rel", 0.5, 0.25], 0.94, 0.94, "the 镖局's flagpole (镖)", {"look": {"kind": "flagpole", "text": "镖", "flutter": true}}],
+          ["blocked", "city.biaoju", ["rel", 0.5, 0.25], 0.94, 0.94, "the 镖局's flagpole (镖)", {"look": {"kind": "flagpole", "text": "镖", "flutter": true, "cloth": "b23221"}}],
           ["blocked", "city.biaoju", ["n", 0, 0], 1.88, 1.41, "the 总镖头's chair before the hall", {"look": {"kind": "grand_chair", "wood": "4e2a20"}}],
           ["blocked", "city.biaoju", ["n", -4, 0], 3.76, 0.94, {"look": {"kind": "bench_seat", "cloth": "6a2a24"}}],
           ["blocked", "city.biaoju", ["n", 4, 0], 3.76, 0.94, {"look": {"kind": "bench_seat", "cloth": "6a2a24"}}],
-          ["blocked", "city.biaoju", ["nw", 0, 0], 2.35, 3.76, "a 镖车 with its banner, ready", {"look": {"kind": "cart", "rotation": 90}}],
-          ["blocked", "city.biaoju", ["ne", 0, 0], 2.35, 3.76, {"look": {"kind": "cart", "rotation": 90}}],
+          ["blocked", "city.biaoju", ["nw", 0, 0], 2.35, 3.76, "a 镖车 with its banner, ready", {"look": {"kind": "cart", "cargo": "sacks", "tarp": "99311e", "trim": "f2b957", "packer": {"coat": "345961", "pants": "403132", "skin": "c18253", "accent": "b64425", "hair_style": "short", "waist": "sash", "headwear": "headscarf", "headwear_color": "cb7b35", "extras": ["bracers"]}}}],
+          ["blocked", "city.biaoju", ["ne", 0, 0], 2.35, 3.76, {"look": {"kind": "cart", "cargo": "crates", "covered": true, "tarp": "355454", "flag": "镖", "cloth": "932f25", "trim": "ecac41"}}],
           ["blocked", "city.biaoju", "w", 0.94, 3.76, {"look": {"kind": "weapon_rack", "rotation": 90}}],
           ["blocked", "city.biaoju", "e", 0.94, 3.76, {"look": {"kind": "weapon_rack", "rotation": 270}}],
           ["blocked", "city.biaoju", ["sw", 1, 0], 1.88, 1.41, {"look": {"kind": "stone_weights"}}],
@@ -1300,7 +1300,7 @@
           ["blocked", "city.boots", ["rel", 0.5, 0.062], 5.65, 0.5, "the boot shelves behind the counter", {"look": {"kind": "shelf", "boots": true}}],
           ["blocked", "city.boots", ["n", 0, 1.2], 5.65, 1.0, "boots.c: 大柜台后面的架子上放满了各式的皮靴", {"look": {"kind": "shop_counter", "goods": "boots"}}],
           ["blocked", "city.boots", "w", 0.94, 2.82, {"look": {"kind": "shelf", "boots": true, "rotation": 90}}],
-          ["blocked", "city.boots", ["e", 0, -1], 1.88, 1.41, "the 伙计 at work on the leather", {"look": {"kind": "cutting_table"}}],
+          ["blocked", "city.boots", ["e", 0, -1], 1.88, 1.41, "the 伙计 at work on the leather", {"look": {"kind": "cutting_table", "workpiece": "cobbler"}}],
           ["blocked", "city.boots", ["e", 0, 1.5], 0.94, 0.94, {"look": {"kind": "stool"}}],
           ["blocked", "city.boots", ["sw", 1, 0], 2.82, 0.94, {"look": {"kind": "bench_seat", "cloth": "6a4a34"}}],
           ["blocked", "city.boots", ["rel", 0.35, 0.6], 0.94, 0.94, {"look": {"kind": "stool"}}]
@@ -1370,9 +1370,9 @@
         },
         "props": [
           ["blocked", "city.cloth", ["rel", 0.167, 0.125], 1.88, 0.94, "bolts of silk on the counter", {"look": {"kind": "shop_counter", "goods": "cloth"}}],
-          ["blocked", "city.cloth", ["n", 2, 0], 5.65, 0.94, "cloth.c: 刚刚开业 — shelves not yet full", {"look": {"kind": "cloth_shelf"}}],
+          ["blocked", "city.cloth", ["n", 2, 0], 5.65, 0.94, "cloth.c: 刚刚开业 — shelves not yet full", {"look": {"kind": "cloth_shelf", "wood": "84432e", "colors": ["3a7990", "bf3757", "4b8e74", "fbce77", "824361", "697f94", "c6daac", "f2b59a", "f9dec8"]}}],
           ["blocked", "city.cloth", "w", 0.94, 3.76, {"look": {"kind": "empty_shelf", "rotation": 90}}],
-          ["blocked", "city.cloth", ["rel", 0.45, 0.5], 2.82, 1.41, "cloth.c: 柜台上凌乱地摊着几匹绸缎", {"look": {"kind": "cutting_table"}}],
+          ["blocked", "city.cloth", ["rel", 0.45, 0.5], 2.82, 1.41, "cloth.c: 柜台上凌乱地摊着几匹绸缎", {"look": {"kind": "cutting_table", "workpiece": "brocade", "cloth": "1b766d", "robe": "c8374a"}}],
           ["blocked", "city.cloth", ["sw", 0, 0], 1.88, 1.88, {"look": {"kind": "folding_screen", "cloth": "b8402e"}}],
           ["blocked", "city.cloth", ["s", -2, 0], 2.82, 0.94, {"look": {"kind": "bench_seat", "cloth": "b8402e"}}],
           ["blocked", "city.cloth", ["se", 0, 0], 0.94, 0.94, {"look": {"kind": "flower_stand", "flower": "f0c8d0"}}],
@@ -1499,12 +1499,12 @@
           }
         },
         "props": [
-          ["blocked", "city.jiulou", ["rel", 0.792, 0.708], 1.41, 1.41, "the 酒楼's tables", {"look": {"kind": "round_table", "set": "feast"}}],
-          ["blocked", "city.jiulou", ["rel", 0.333, 0.75], 0.94, 0.94, {"look": {"kind": "stool"}}],
-          ["blocked", "city.jiulou", ["rel", 0.45, 0.3], 2.35, 2.35, "jiulou.c: 连餐具的做工也极讲究", {"look": {"kind": "round_table", "set": "feast"}}],
-          ["blocked", "city.jiulou", ["rel", 0.7, 0.3], 2.35, 2.35, {"look": {"kind": "round_table"}}],
-          ["blocked", "city.jiulou", ["rel", 0.45, 0.72], 2.35, 2.35, {"look": {"kind": "round_table", "set": "feast"}}],
-          ["blocked", "city.jiulou", ["rel", 0.2, 0.62], 2.35, 2.35, {"look": {"kind": "round_table"}}],
+          ["blocked", "city.jiulou", ["rel", 0.792, 0.708], 1.41, 1.41, "the 酒楼's tables", {"look": {"kind": "round_table", "banquet": "snow_cakes", "seats": 2}}],
+          ["blocked", "city.jiulou", ["rel", 0.333, 0.75], 0.94, 0.94, {"look": {"kind": "stool", "diner": {"coat": "32605b", "pants": "342637", "hair_style": "topknot", "accent": "fdc554", "facing": 1, "late": true}}}],
+          ["blocked", "city.jiulou", ["rel", 0.45, 0.3], 2.35, 2.35, "jiulou.c: 连餐具的做工也极讲究", {"look": {"kind": "round_table", "banquet": "vinegar_fish", "seats": 4, "cloth": "8e2526", "border": "d6a348"}}],
+          ["blocked", "city.jiulou", ["rel", 0.7, 0.3], 2.35, 2.35, {"look": {"kind": "round_table", "banquet": "red_wine", "seats": 5, "cloth": "25504c", "border": "d6a348"}}],
+          ["blocked", "city.jiulou", ["rel", 0.45, 0.72], 2.35, 2.35, {"look": {"kind": "round_table", "banquet": "snow_cakes", "seats": 6, "cloth": "b54329", "border": "d6a348"}}],
+          ["blocked", "city.jiulou", ["rel", 0.2, 0.62], 2.35, 2.35, {"look": {"kind": "round_table", "banquet": "vinegar_fish", "seats": 4, "cloth": "8a3629", "border": "d6a348"}}],
           ["blocked", "city.jiulou", "s", 5.65, 0.94, "the counter and its wine, by the door", {"look": {"kind": "shop_counter", "goods": "wine"}}],
           ["blocked", "city.jiulou", ["sw", 0, 0], 1.88, 1.41, {"look": {"kind": "wine_jars", "count": 4}}],
           ["blocked", "city.jiulou", ["ne", 0, 0], 2.82, 0.94, {"look": {"kind": "folding_screen", "cloth": "c8a040"}}],
@@ -1581,12 +1581,12 @@
           }
         },
         "props": [
-          ["blocked", "city.weapon", ["rel", 0.5, 0.062], 5.65, 0.5, "the weapon racks on the north wall", {"look": {"kind": "weapon_rack"}}],
-          ["blocked", "city.weapon", ["rel", 0.875, 0.562], 1.41, 2.35, "the spear rack on the east wall", {"look": {"kind": "weapon_rack", "rotation": 270}}],
+          ["blocked", "city.weapon", ["rel", 0.5, 0.062], 5.65, 0.5, "the weapon racks on the north wall", {"look": {"kind": "weapon_rack", "open_rack": "blades", "wood": "542d26"}}],
+          ["blocked", "city.weapon", ["rel", 0.875, 0.562], 1.41, 2.35, "the spear rack on the east wall", {"look": {"kind": "weapon_rack", "rotation": 270, "open_rack": "drill", "wood": "542d26"}}],
           ["blocked", "city.weapon", ["n", 0, 1.2], 5.65, 1.0, "weapon.c: 靠北墙的大柜台一尘不染", {"look": {"kind": "shop_counter", "goods": "blades"}}],
           ["blocked", "city.weapon", "nw", 1.41, 1.41, {"look": {"kind": "armor_stand"}}],
           ["blocked", "city.weapon", "ne", 1.41, 1.41, {"look": {"kind": "armor_stand"}}],
-          ["blocked", "city.weapon", ["w", 0, -1], 0.94, 3.76, "weapon.c: 四周的墙壁上挂满了各式的刀剑", {"look": {"kind": "weapon_rack", "rotation": 90}}],
+          ["blocked", "city.weapon", ["w", 0, -1], 0.94, 3.76, "weapon.c: 四周的墙壁上挂满了各式的刀剑", {"look": {"kind": "weapon_rack", "rotation": 90, "open_rack": "pikes", "wood": "542d26"}}],
           ["blocked", "city.weapon", ["rel", 0.42, 0.62], 1.88, 1.41, {"look": {"kind": "tool_rack"}}],
           ["blocked", "city.weapon", ["se", 2, 0], 2.82, 0.94, {"look": {"kind": "bench_seat", "cloth": "6a2a24"}}],
           ["blocked", "city.weapon", ["rel", 0.62, 0.62], 1.41, 1.41, "a whetstone by the counter", {"look": {"kind": "stone_weights"}}]

@@ -3,7 +3,7 @@ extends RefCounted
 ## A street seller's sample stays on the actual resident's wrist. The same
 ## attention that turns a resident to a visitor interrupts the idle cycle.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
-const KINDS := ["beads", "brocade", "scoop", "call"]
+const KINDS := ["beads", "brocade", "scoop", "call", "boot", "edge", "silk"]
 var kind: String
 var grip := Node3D.new()
 var _fringe: Node3D
@@ -15,6 +15,35 @@ func _init(shapes: Shapes, hand: Node3D, reach: float, sample: String) -> void:
 	grip.position = Vector3(0, -0.37 * reach, 0.02)
 	hand.add_child(grip)
 	match kind:
+		"boot":
+			# A high cuff, stitched welt and a curl at the toe, held across the palm.
+			shapes.box(grip, Vector3(0.12,0.045,0.07), Vector3(0.54,0.063,0.24), "cf9d5a")
+			shapes.box(grip, Vector3(0.12,0.12,0.07), Vector3(0.5,0.1,0.235), "72331e")
+			shapes.box(grip, Vector3(0.345,0.176,0.07), Vector3(0.095,0.07,0.23), "9e512a")
+			shapes.box(grip, Vector3(0,0.26,0.07), Vector3(0.245,0.26,0.224), "421d17")
+			shapes.box(grip, Vector3(0,0.39,0.07), Vector3(0.264,0.052,0.24), "b47831")
+			shapes.box(grip, Vector3(0,0.421,0.07), Vector3(0.183,0.02,0.16), "201516")
+			for i: int in 3:
+				shapes.box(grip, Vector3(0.042,0.18+i*0.07,0.19), Vector3(0.077,0.023,0.014), "e4bb78")
+		"edge":
+			# Turn the polished edge to the window, above a guard and wrapped hilt.
+			shapes.box(grip, Vector3(0.03,0,0.06), Vector3(0.36,0.09,0.087), "824127")
+			shapes.box(grip, Vector3(0.21,0,0.06), Vector3(0.08,0.266,0.14), "dbac56:gloss")
+			shapes.box(grip, Vector3(0.68,0,0.06), Vector3(0.89,0.105,0.065), "91b8c3:gloss")
+			shapes.box(grip, Vector3(0.718,0.055,0.06), Vector3(0.945,0.029,0.065), "eef9e6:gloss")
+			shapes.box(grip, Vector3(1.159,0.016,0.06), Vector3(0.08,0.051,0.065), "b1ced6:gloss")
+		"silk":
+			# The selvedge is fixed at both hands. A loose fold hangs under it.
+			shapes.box(grip, Vector3(0.33,0,0.04), Vector3(0.83,0.098,0.12), "046d6a")
+			_fringe = Node3D.new()
+			grip.add_child(_fringe)
+			_fringe.position = Vector3(0.33,-0.031,0.1)
+			for i: int in 11:
+				var drop := 0.48 + 0.024 * mini(i,10-i)
+				var fold := Vector3((i-5)*0.071,-drop,0.025*(i%3))
+				shapes.box(_fringe, fold+Vector3.UP*drop*0.5, Vector3(0.073,drop,0.056), ["157d78","219594","2eaaa1"][i%3])
+				for band: float in [0.039,0.22 if i%2 else 0.16]:
+					shapes.box(_fringe, fold+Vector3.UP*band, Vector3(0.073,0.04,0.067), "f5c35c")
 		"beads":
 			# Two different drops, threaded around the fingers.
 			for i: int in 14:
@@ -65,6 +94,24 @@ func present(torso: Node3D, arms: Array[Node3D], delta: float, time: float, work
 			arms[0].rotation = Vector3(-0.65 - lift * 1.39, 0.36 * wave, -0.12)
 			arms[1].rotation = Vector3(-1.12 - 0.35 * lift, -0.48, 0)
 			tilt = 0.21 * wave * lift
+		"boot":
+			var polish := sin(10.0*time) * (1.0-lift)
+			arms[0].rotation = Vector3(-1.03-0.71*lift,0.23,0)
+			arms[1].rotation = Vector3(-1.22+0.16*polish,-0.83+0.28*polish,0.0)
+			yaw = 0.4*wave*lift
+			tilt = 0.11*wave
+		"edge":
+			var inspect := lift*0.65 + 0.22*wave
+			arms[0].rotation = Vector3(-1.45-inspect,-0.37,0)
+			arms[1].rotation = Vector3(-1.55-inspect*0.83,0,0)
+			tilt = 0.13*wave
+			yaw = 0.12*wave
+		"silk":
+			var spread := -1.32-lift*0.76
+			arms[0].rotation = Vector3(spread,0.06,0)
+			arms[1].rotation = Vector3(spread,-0.06,0)
+			_fringe.rotation.x = -0.28-0.18*lift+0.082*sin(time*3.4)
+			_fringe.scale.y = 0.76+0.24*lift
 		"call":
 			# Cup a hand to the mouth, wave the other above the counter.
 			arms[0].rotation = Vector3(-0.2 - 2.2 * lift, 0.58, 0)

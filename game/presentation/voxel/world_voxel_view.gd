@@ -42,6 +42,7 @@ var _street_life: StreetLife
 var _shade: MeshInstance3D
 var _shade_amount: float = 0.0
 var _detail_bounds := Rect2()
+var _performance_bounds := Rect2()
 var _traffic := VoxelTraffic.new()
 var _canopy: CanopyLight
 var world: Node3D
@@ -455,11 +456,20 @@ func _build() -> void:
 		var district: WorldPhysicalZoneArea2D = map.physical_zone(StringName(street["zone"]))
 		if district != null:
 			# Dress approaching figures well before they enter the frame.
-			_detail_bounds = district.global_rect().grow(float(street.get("approach", 320)))
+			var roads: Dictionary = street.get("roads", {})
+			var extent := district.global_rect()
+			var approach := float(street.get("approach", 320))
+			# Only use tighter cutaways around the crowd watching the performance.
+			_performance_bounds = extent.grow(approach)
+			for zone_id: String in roads.get("clearings", []):
+				var lane := map.physical_zone(StringName(zone_id))
+				if lane != null:
+					extent = extent.merge(lane.global_rect())
+			_detail_bounds = extent.grow(approach)
 			if geometry.wet != null and street.has("pool_margin"):
-				geometry.wet.reflect_street(world, district.global_rect().grow(float(street["pool_margin"])))
+				geometry.wet.reflect_street(world, extent.grow(float(street["pool_margin"])))
 			if street.has("dapple"):
-				_build_shade(district.global_rect().get_center(), float(street["dapple"]))
+				_build_shade(district.global_rect().get_center(), float(street["dapple"]), roads)
 			_street_life = StreetLife.new()
 			world.add_child(_street_life)
 			_street_life.build(street)
@@ -563,6 +573,7 @@ func release_world() -> void:
 	_shade = null
 	_canopy = null
 	_detail_bounds = Rect2()
+	_performance_bounds = Rect2()
 	_falls.clear()
 	fall_holds.clear()
 	_lingering.clear()
@@ -1087,6 +1098,7 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 	if not light.is_empty():
 		var axis: Array = light["axis"]
 		layer.set_shader_parameter("axis", Vector2(axis[0], axis[1]).normalized())
+		layer.set_shader_parameter("focus_radius", float(light.get("focus_radius", 0.0)))
 		layer.set_shader_parameter("shadow_tint", Color(String(light["shade"])))
 		layer.set_shader_parameter("grit", float(light.get("grit", 0.0)))
 		layer.set_shader_parameter("flecks", float(light.get("flecks", 0.0)))
@@ -2456,7 +2468,7 @@ func _update_occlusion() -> void:
 			var reach := float(layout.get("npc_reveal",1.75))
 			if actor == actors.get(map.player_body.character_id):
 				reach = float(layout.get("player_reveal",1.75))
-			if _street_life != null and _detail_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
+			if _street_life != null and _performance_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
 	# The player's opening reveals an approached door too. An empty threshold must
