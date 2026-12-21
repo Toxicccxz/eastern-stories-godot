@@ -11,6 +11,8 @@ var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
 var data: Dictionary
+## Successive pick points along a raised or moving landmark.
+var pick_lines: Dictionary[StringName, Array] = {}
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
 	s = shapes
@@ -27,6 +29,8 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"cobweb": _cobweb(w)
 		"rubble": _rubble(w,d)
 		"post": _post()
+		"tiled_postern": preload("res://presentation/voxel/props/voxel_parapet.gd").postern(s, root, Vector2(w, d))
+		"tiled_parapet": preload("res://presentation/voxel/props/voxel_parapet.gd").build(s, root, Vector2(w, d), data)
 		"paper_burner": _paper_burner(w,d)
 		"buddha": _buddha(w,d)
 		"deity": _deity(w,d)
@@ -755,6 +759,11 @@ func _rubble(w: float, d: float) -> void:
 		s.shard(root,Vector3(cos(a)*r*w*0.45,size*0.3,sin(a)*r*d*0.45),Vector3(size*1.3,size*0.6,size),String(colors[i%colors.size()]),i,a)
 
 func _post() -> void:
+	if data.has("cut_rope"):
+		var points := preload("res://presentation/voxel/props/voxel_rigging.gd").anchor(s, root, ambience, data)
+		if data.has("landmark"):
+			pick_lines[StringName(data["landmark"])] = points
+		return
 	if data.has("watch_lamp"):
 		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
 		Stockyard.watch_lamp(s,root,Vector3.ZERO,data["watch_lamp"])

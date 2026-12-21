@@ -2524,6 +2524,16 @@ func pick_at(at: Vector2) -> StringName:
 		var focus: WorldFocus = map.selection.focus_of(thing,"")
 		if focus == null:
 			continue
+		# A rope can swing far from its ground prompt. Only test the
+		# projected line once the 2D selection has admitted the landmark.
+		if geometry.shrine_props.pick_lines.has(thing.id):
+			var line: Array = geometry.shrine_props.pick_lines[thing.id]
+			var last := Vector2.INF
+			for joint: Node3D in line:
+				var here := camera.unproject_position(joint.global_position)
+				if last.is_finite() and Geometry2D.get_closest_point_to_segment(at, last, here).distance_to(at) < 24.0:
+					return thing.id
+				last = here
 		var base := map.screen_position(focus.at())
 		if base.distance_to(at)<30:
 			return thing.id

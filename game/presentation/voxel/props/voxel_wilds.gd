@@ -61,6 +61,9 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"cave_mouth": _cave_mouth(w,d)
 		"campfire": _campfire(w,d)
 		"banner": _banner()
+		"perching_crow":
+			if ambience != null:
+				ambience.crows.append(VoxelAmbience.Crow.new(s,root,data))
 		"tied_cord": _tied_cord()
 		"barricade": _barricade(w,d)
 		"lean_to": _lean_to(w,d)
@@ -966,6 +969,9 @@ func _campfire(w: float, d: float) -> void:
 
 ## 破旗: a tattered flag on a pole, its strips stirring in the wind.
 func _banner() -> void:
+	if data.get("ragged", false):
+		preload("res://presentation/voxel/props/voxel_rigging.gd").standard(s, root, ambience, data)
+		return
 	if data.get("snapped",false):
 		Relics.standard(s,root,data)
 		return
