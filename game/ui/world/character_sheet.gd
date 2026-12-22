@@ -159,9 +159,6 @@ func _init() -> void:
 	_build_nature()
 	_build_gear()
 	_build_deeds()
-	for label: Node in find_children("*", "Label", true, false):
-		if label is StatCell:
-			label.draw.connect(Folio.focus.bind(label))
 	var exits: Dictionary = {}
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		exits[side] = _cross.bind(side)
@@ -445,7 +442,6 @@ func _show_gear(player: WorldPlayerRuntimeState) -> void:
 		row.add_child(picture)
 		var cell := StatCell.new("Name")
 		cell.add_theme_color_override("font_color", UiPalette.INK)
-		cell.draw.connect(Folio.focus.bind(cell))
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 		cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

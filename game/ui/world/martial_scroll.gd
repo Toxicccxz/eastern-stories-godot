@@ -193,10 +193,10 @@ static func _mark(c: Control, coords: Array[int], tint: Color) -> void:
 static func heading(label: Label, px: int) -> void:
 	var brush: bool = MessageGrammar.shows_chinese() and GameTheme.brush_hand
 	label.add_theme_font_override("font", GameTheme.brush_font() if brush else GameTheme.text_font())
-	lettering(label, PEN, px if brush else 23)
+	lettering(label, PEN, px if brush else GameTheme.BODY_SIZE)
 
 
-static func lettering(label: Label, color: Color = PEN, px: int = 17) -> void:
+static func lettering(label: Label, color: Color = PEN, px: int = GameTheme.BODY_SIZE) -> void:
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_font_size_override("font_size", px)
 
@@ -215,7 +215,7 @@ static func button(btn: Button, fill: Color = TAN) -> void:
 		btn.add_theme_stylebox_override(key, box)
 		btn.add_theme_color_override("font_color" if key == "normal" else "font_" + key + "_color", ink)
 	btn.add_theme_color_override("font_focus_color", PEN if fill == TAN else UiPalette.LIGHT_TEXT)
-	btn.add_theme_font_size_override("font_size", 19 if btn.toggle_mode else 17)
+	btn.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	Paper.rim(btn)
 
 
@@ -223,8 +223,8 @@ static func number(spin: SpinBox) -> void:
 	var edit: LineEdit = spin.get_line_edit()
 	edit.add_theme_stylebox_override("normal", Paper.box(Color("e7ce9f"), BRASS, 1, 8))
 	edit.add_theme_color_override("font_color", PEN)
-	edit.add_theme_font_size_override("font_size", 17)
-	spin.self_modulate = Color("6b412c")
+	edit.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
+	GameTheme.spin_colours(spin, PEN, UiPalette.LACQUER, Color(PEN, 0.4))
 
 
 static func scroll_bar(bar: ScrollBar) -> void:

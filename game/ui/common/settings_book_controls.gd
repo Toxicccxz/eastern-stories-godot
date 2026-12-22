@@ -62,7 +62,8 @@ static func _option(item: OptionButton, height: int) -> void:
 	item.add_theme_color_override("font_focus_color", UiPalette.INK)
 	item.add_theme_constant_override("modulate_arrow", 1)
 	item.add_theme_constant_override("arrow_margin", 10)
-	item.add_theme_font_size_override("font_size", 22)
+	item.set_meta(Art.ASKED, 24)
+	item.set_meta(Art.TAKEN, 52)
 	Art.rim(item)
 	Art.place(item, Rect2(273, 5, 359, height - 10))
 	var pop: PopupMenu = item.get_popup()
@@ -70,7 +71,8 @@ static func _option(item: OptionButton, height: int) -> void:
 	pop.add_theme_stylebox_override("hover", Art.box(Art.RED, Art.RED, 0, 6))
 	pop.add_theme_color_override("font_color", UiPalette.INK)
 	pop.add_theme_color_override("font_hover_color", UiPalette.LIGHT_TEXT)
-	pop.add_theme_constant_override("v_separation", 14)
+	pop.add_theme_constant_override("v_separation", 10)
+	GameTheme.list_marks(pop, Art.RED, UiPalette.LIGHT_TEXT)
 
 
 static func _check(item: CheckButton) -> void:

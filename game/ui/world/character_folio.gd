@@ -92,8 +92,3 @@ static func gear_socket(row: Control) -> void:
 	var rect := Rect2(0, roundf((row.size.y - 28) * 0.5), 28, 28)
 	row.draw_rect(rect, Color("9c683022"))
 	row.draw_rect(rect, Color("ad8046b3"), false)
-
-
-static func focus(cell: StatCell) -> void:
-	if cell.has_focus():
-		cell.draw_rect(Rect2(Vector2.ZERO, cell.size).grow(1), HudArt.RED, false, 2)

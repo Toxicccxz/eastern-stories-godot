@@ -832,6 +832,27 @@ static func icon(image: Image) -> ImageTexture:
 	return texture
 
 
+## A number box's arrow: up, or down. White; the theme's colours tint it.
+static func wedge_image(up: bool) -> Image:
+	var image := Image.create_empty(8, 4, false, Image.FORMAT_RGBA8)
+	for y: int in 4:
+		for x: int in range(y, 8 - y):
+			image.set_pixel(x, 3 - y if up else y, Color.WHITE)
+	return image
+
+
+## The mark beside a list's chosen line: a diamond of `face` round a lighter `core`. Clear
+## colours give the empty place beside the lines not chosen.
+static func diamond_image(face: Color, core: Color) -> Image:
+	var image := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	for y: int in 8:
+		for x: int in 8:
+			var off: int = mini(x, 7 - x) + mini(y, 7 - y)
+			if off >= 3:
+				image.set_pixel(x, y, core if off >= 4 else face)
+	return image
+
+
 ## The bobbing focus cursor: a voxel wedge pointing right (lit face over a shaded underside),
 ## the same sign as the arrows over a map's exits.
 static func arrow_image() -> Image:

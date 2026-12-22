@@ -88,6 +88,7 @@ func _init() -> void:
 		set_color(state, "OptionButton", UiPalette.INK)
 	set_color("font_disabled_color", "OptionButton", Color(UiPalette.INK_SOFT, 0.7))
 	set_constant("modulate_arrow", "OptionButton", 1)
+	GameTheme.spin_colours(self, UiPalette.INK_SOFT, UiPalette.LACQUER, Color(UiPalette.INK_SOFT, 0.4))
 
 
 func _label(name: StringName, colour: Color) -> void:

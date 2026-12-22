@@ -3,8 +3,6 @@ extends Label
 ## One number on a page (现代基线 C; DECISIONS「数值用到才出现」): the mouse rests on it for its
 ## line, the keys and the pad stop on it (FocusTip shows the same line).
 
-const FOCUS_FRAME: Color = Color("75d9ee") # The cyan of input focus, as on the battle cards.
-
 
 func _init(node_name: String) -> void:
 	name = node_name
@@ -45,5 +43,11 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	if has_focus():
-		draw_rect(Rect2(Vector2.ZERO, size), FOCUS_FRAME, false, 1.0)
+	frame(self)
+
+
+## The hand on `item`, a thing on paper: one rim in the lacquer, as PaperTheme's buttons wear.
+## Called while `item` draws.
+static func frame(item: Control) -> void:
+	if item.has_focus():
+		item.draw_rect(Rect2(Vector2.ZERO, item.size).grow(1), HudArt.RED, false, 2)
