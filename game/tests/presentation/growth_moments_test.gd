@@ -534,6 +534,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1] == [GrowthWatch.SKILL_LEVEL, "读书识字　2 级"], "the fight over: it is told (%s)" % [hud.growth_moments.shown[-1]])
 	await tree.create_timer(1.5).timeout
 	_check_objectives(hud, state)
+	_check_cut_short(hud, state)
 	TestFeel.restore()
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	# The feel off again: nothing more is looked at.
@@ -595,6 +596,80 @@ func _check_objectives(hud: SharedGameplayUI, state: CharacterState) -> void:
 	ObjectiveHints.shown = false
 	moments._process(0.1)
 	check(not paper.visible and moments._objectives.is_empty(), "disabling hints dismisses a resumed destination")
+	state.quests.assign(saved)
+	ObjectiveHints.shown = hints
+	moments.take_in()
+	moments.held = false
+
+
+## Someone speaks while a scroll is up: what it told has its turn again once the screen is free,
+## unless it had been up long enough to read.
+func _check_cut_short(hud: SharedGameplayUI, state: CharacterState) -> void:
+	var moments := hud.growth_moments
+	var paper := moments.quest_banner
+	var gain := moments.banner
+	var hints := ObjectiveHints.shown
+	ObjectiveHints.shown = true
+	moments.take_in()
+	moments.held = true
+	var quest := GameContent.catalog().story_quest(&"main.prologue")
+	var saved := state.quests.duplicate()
+	state.quests.clear() # TEST-ONLY
+	state.quests[StoryQuestLog.key_started(quest)] = 1 # TEST-ONLY
+	var speak: Callable = func() -> void:
+		hud.dialogue_box.say("店小二", ["客官，里边请。"] as Array[String])
+		moments._process(0.1)
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_STARTED, quest.quest_id), 4)
+	moments._process(0.1)
+	moments._process(0.5)
+	check(paper.visible, "the opening scroll is up")
+	var heading := paper._heading.text
+	speak.call()
+	check(not paper.visible and moments.waiting() == 1, "someone speaks: it makes way and waits")
+	moments._process(5.0)
+	check(not paper.visible and moments.waiting() == 1, "however long they talk")
+	hud.dialogue_box.close()
+	moments._process(0.1)
+	check(not paper.visible, "not at once: another line may follow")
+	speak.call()
+	check(not paper.visible and moments.waiting() == 1, "the next line: nothing flashed between the two")
+	hud.dialogue_box.close()
+	moments._process(0.1)
+	moments._process(0.3)
+	check(paper.visible and paper._heading.text == heading and paper._detail.visible, "the talk over: the same scroll, whole")
+	# A newer step came meanwhile: one scroll, the opening's heading over the latest destination.
+	moments._process(0.2)
+	moments._current_quest = null # TEST-ONLY: the newer word waits behind the one shown
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	speak.call()
+	check(moments.waiting() == 1 and moments._queue[0].kind == GrowthWatch.QUEST_STARTED, "cut short with a newer step waiting: the two are one")
+	hud.dialogue_box.close()
+	moments._process(0.4)
+	check(paper.visible, "told again")
+	moments._process(2.0)
+	speak.call()
+	check(not paper.visible and moments.waiting() == 0, "long enough to have been read: it is not told a third time")
+	hud.dialogue_box.close()
+	moments._process(1.0)
+	check(not paper.visible, "and stays gone")
+	# A gain's short scroll, and a destination read after a panel, the same.
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.MAXIMUM_UP, GrowthWatch.MANA, 40), 4)
+	moments._process(0.1)
+	moments._process(0.2)
+	check(gain.showing(), "a gain's scroll is up")
+	speak.call()
+	check(not gain.showing() and moments.waiting() == 1, "a gain waits too")
+	hud.dialogue_box.close()
+	moments._process(0.4)
+	check(gain.showing() and gain.shown_text() == "法力上限　40", "and is told whole after")
+	moments._process(5.0)
+	moments._process(0.1)
+	moments._objectives.append(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id))
+	moments._process(0.2)
+	check(paper.visible and moments._showing_objective, "a destination kept for the map")
+	speak.call()
+	check(not paper.visible and moments.waiting() == 0 and moments._objectives.size() == 1, "it waits as a destination, not as a new gain")
+	hud.dialogue_box.close()
 	state.quests.assign(saved)
 	ObjectiveHints.shown = hints
 	moments.take_in()

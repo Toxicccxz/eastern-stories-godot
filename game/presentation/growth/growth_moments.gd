@@ -6,7 +6,8 @@ extends CanvasLayer
 ## a sound, and on the player's own figure an art of light (growth.json `moments`). What was
 ## gained is read off the player's state (GrowthWatch) every check_seconds, whatever gave it.
 ## One at a time, the others waiting their turn; during a fight they wait for its end (its own
-## show has the screen). Over every window (a level gained in the menu is seen there too).
+## show has the screen). One a fight or a scene cuts short before it could be read has its turn
+## again after. Over every window (a level gained in the menu is seen there too).
 ## Presentation only: it takes no input, holds nothing and changes nothing; with the feel's
 ## growth_moment_ms at 0 nothing is looked at or shown.
 
@@ -17,6 +18,8 @@ const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const LAYER: int = 63
 ## The gap between one moment and the next.
 const GAP: float = 0.15
+## How long the screen has been free before a moment takes it: not between two lines of a scene.
+const SETTLE: float = 0.3
 ## The story's things are looked for every this many looks (the pack is put together for it).
 const ITEMS_EVERY: int = 4
 # TRANSLATORS: 成长时刻, a skill gained a level: {skill} its name, {level} the level now.
@@ -53,9 +56,13 @@ var _queue: Array[GrowthWatch.Moment] = []
 ## Already announced on a panel. Only the destination still needs to be read on the map.
 var _objectives: Array[GrowthWatch.Moment] = []
 var _current_quest: GrowthWatch.Moment
+## The one whose scroll is up (or was last).
+var _current: GrowthWatch.Moment
 var _showing_objective: bool = false
 var _wait: float = 0.0
 var _busy: float = 0.0
+## Seconds since something else last had the screen (_may_show()).
+var _free: float = SETTLE
 var _looks: int = 0
 ## Whose state was looked at last: another one (a journey loaded) is taken in afresh.
 var _state: CharacterState
@@ -101,6 +108,7 @@ func _process(delta: float) -> void:
 		return
 	if not _objectives.is_empty() and not ObjectiveHints.shown:
 		_objectives.clear()
+	_free = _free + delta if _may_show() else 0.0
 	if quest_banner.visible:
 		_advance_quest(delta)
 	elif banner.visible:
@@ -108,7 +116,7 @@ func _process(delta: float) -> void:
 			_fit_hud(banner)
 			banner.advance(delta)
 		else:
-			banner.hide()
+			_cut_short(banner)
 	# A fight (or a scene) has the figure now: the bow lets go of it.
 	if _pose != null and _pose.is_valid() and not _may_show():
 		_pose.kill()
@@ -116,7 +124,7 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0 and not held:
 		look_now()
 	_busy = maxf(0.0, _busy - delta)
-	if _busy > 0.0 or (_queue.is_empty() and _objectives.is_empty()) or not _may_show():
+	if _busy > 0.0 or (_queue.is_empty() and _objectives.is_empty()) or _free < SETTLE:
 		return
 	if not _queue.is_empty():
 		_show(_queue.pop_front())
@@ -124,9 +132,30 @@ func _process(delta: float) -> void:
 		_show(_objectives.pop_front(), true)
 
 
+## A fight, a scene or a spoken line has taken the screen from `scroll`. Unless it had been up
+## long enough to read, what it told goes first in the queue again (a newer word of the same thing
+## already waiting replaces it, as ever).
+func _cut_short(scroll: PaperScroll) -> void:
+	var unread: bool = not scroll.was_read()
+	scroll.hide()
+	_busy = 0.0
+	_current_quest = null
+	if not unread or _current == null:
+		return
+	if _showing_objective:
+		_objectives.push_front(_current)
+		return
+	var later: Array[GrowthWatch.Moment] = _queue
+	_queue = []
+	var most := int(GrowthFx.moments().get("queue", 4))
+	_enqueue(_current, most)
+	for moment: GrowthWatch.Moment in later:
+		_enqueue(moment, most)
+
+
 func _advance_quest(delta: float) -> void:
 	if not _may_show():
-		quest_banner.hide()
+		_cut_short(quest_banner)
 		return
 	var reading := _reading()
 	if _showing_objective and (reading or not ObjectiveHints.shown or not _queue.is_empty()):
@@ -202,6 +231,7 @@ func take_in() -> void:
 	_queue.clear()
 	_objectives.clear()
 	_current_quest = null
+	_current = null
 	_showing_objective = false
 	_looks = 0
 	_busy = 0.0
@@ -328,6 +358,7 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	if text.is_empty() or seconds <= 0.0:
 		return
 	var accent := Color(String(look.get("accent", "d9a441")))
+	_current = moment
 	if GrowthWatch.QUEST_KINDS.has(moment.kind):
 		if not _show_quest(moment, text, accent, seconds, look, objective_only):
 			return
@@ -336,6 +367,7 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 			_busy = seconds + GAP
 			return
 	else:
+		_showing_objective = false
 		_fit_hud(banner)
 		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])

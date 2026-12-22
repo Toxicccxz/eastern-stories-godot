@@ -45,7 +45,9 @@ static func martial_for(character: CharacterState, catalog: ContentCatalog, func
 		var mapped: StringName = character.skills.mapped_skill(martial)
 		if mapped.is_empty() or character.skills.raw_level(mapped) <= 0:
 			return &""
-		return martial if catalog.family_teaches(character.family.family_id, mapped) else &""
+		# The art it was taught with is always one of them: a guardian whose school has no weapon
+		# art, or who left it, still has the whip.
+		return martial if mapped == function.cross_weapon_art or catalog.family_teaches(character.family.family_id, mapped) else &""
 	if _reaches(character, catalog, martial, function_id):
 		return martial
 	for use: StringName in PREFIXED_USES:

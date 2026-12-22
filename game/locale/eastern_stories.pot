@@ -8101,7 +8101,7 @@ msgid "「收劲」"
 msgstr ""
 
 #: core/specials/retract_perform.gd runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "本门兵器的重招落空后才能收劲。"
+msgid "本门兵器或寒雪鞭法的重招落空后才能收劲。"
 msgstr ""
 
 #: core/specials/retract_perform.gd
@@ -8109,7 +8109,7 @@ msgid "你顺着落空的劲道一收，护住了半边门户。"
 msgstr ""
 
 #: core/specials/retract_perform.gd
-msgid "本门兵器重招被闪开或架住时，耗 {force} 点内力，使这次露空的闪避、招架损失减少 {percent}%。不占拍。"
+msgid "本门兵器或寒雪鞭法的重招被闪开或架住时，耗 {force} 点内力，使这次露空的闪避、招架损失减少 {percent}%。不占拍。"
 msgstr ""
 
 #: core/specials/saveme_spell.gd
@@ -53822,7 +53822,7 @@ msgstr ""
 
 #. latemoon.room.eastroom.tea act.acts.steps.say
 #: data/latemoon/world.json
-msgid "鞭子还我。你拿惯了自家的兵器，何苦换？方才那半寸，叫作「收劲」。重招落了空，肯往回收这半寸，便能护住半边门户。"
+msgid "鞭子还我。你若有使惯的自家兵器，不必换。若没有，寻条鞭子也使得。方才那半寸，叫作「收劲」。重招落了空，肯往回收这半寸，便能护住半边门户。"
 msgstr ""
 
 #. latemoon.room.eastroom.tea act.acts.steps.line
