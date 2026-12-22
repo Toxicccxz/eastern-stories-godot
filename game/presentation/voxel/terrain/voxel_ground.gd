@@ -326,6 +326,14 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 	if foliage != null and (rng.randf()<0.10 or worn>0.15 and rng.randf()<0.25):
 		foliage.plant(p+Vector3(-width*0.25+0.03,0.03,depth*0.19),0,rng.randf_range(0.19,0.40),rng.randf()*TAU)
 
+## Keep the original centre for wear and weathering. Only the fitted edges move.
+class DressedFlag:
+	var bed: Rect2i
+	var tint: String
+	var joint: float
+	var mark: int
+
+
 ## Old 大石板 (layout `ground`: {"style": "slabs", "lengths": [min, max] cells along a row,
 ## "depths": [min, max] cells deep, "stones": [...], "worn": [...], "bed": the joints,
 ## "cracks", "broken", "sunk": chances, "moss", "tufts"}): big flags laid long ago and walked on
@@ -382,10 +390,13 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 					_channel_cover(at,side,style["drain"])
 					painted[at] = true
 					break
+	var flags: Array[DressedFlag] = []
 	for key: Vector2i in order:
 		var start := Vector2i(key.y,key.x)
 		if not painted.has(start):
-			_flag(start,stretch,painted,style)
+			_flag(start,stretch,painted,style,flags)
+	if not flags.is_empty():
+		_fit_courses(flags,style)
 
 ## Each panel is centred on one deck/water boundary. Sharing the end posts
 ## closes both convex and re-entrant corners, even a one-cell return.
@@ -456,7 +467,7 @@ func _deck(at: Vector3, span: Vector2i, timber: Array) -> void:
 
 ## One flag of an old pavement from `start` (its north-west cell), as long and deep as the cells
 ## left free allow.
-func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool], style: Dictionary) -> void:
+func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool], style: Dictionary, flags: Array[DressedFlag]) -> void:
 	var lengths: Array = style.get("lengths",[2,3])
 	var depths: Array = style.get("depths",[1,2])
 	var across: int = rng.randi_range(int(lengths[0]),int(lengths[1]))
@@ -469,7 +480,9 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 		for x: int in across:
 			painted[start+Vector2i(x,y)*16] = true
 	var p: Vector3 = _point(start)+Vector3((across-1)*0.25,0,(deep-1)*0.25)
-	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(across*0.5+0.01,0.12,deep*0.5+0.01),String(style.get("bed","6f6c5e")))
+	var hewn: bool = style.get("hewn",false) and not style.has("timber")
+	if not hewn:
+		_mortar(p,Vector3(across*0.5,0,deep*0.5),style)
 	if style.has("timber"):
 		_deck(p, Vector2i(across,deep), style["timber"])
 		return
@@ -479,13 +492,17 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	if worn>0.15:
 		var worn_stones: Array = style.get("worn",stones)
 		tint = String(worn_stones[rng.randi_range(0,worn_stones.size()-1)])
-	var hewn: bool = style.get("hewn",false)
 	var joint := float(style.get("joint",0.04))
 	joint += rng.randf_range(0.0,0.016 if hewn else 0.035)
-	var stone := Vector3(across*0.5-joint,0.09,deep*0.5-joint)
 	if hewn:
-		_hewn_flag(p,stone,tint,style)
+		var flag := DressedFlag.new()
+		flag.bed = Rect2i(start-Vector2i(8,8),Vector2i(across,deep)*16)
+		flag.tint = tint
+		flag.joint = joint
+		flag.mark = Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+		flags.append(flag)
 		return
+	var stone := Vector3(across*0.5-joint,0.09,deep*0.5-joint)
 	var mud: String = String(style.get("mud","81775f"))
 	if worn>0.43 and rng.randf()>=0.20 or rng.randf()<float(style.get("sunk",0.025)):
 		# A flag lifted or sunk: mud on the bed where a puddle can lie, grass at its edge.
@@ -553,21 +570,87 @@ func _channel_cover(cell: Vector2i, side: Vector2i, colors: Array) -> void:
 		shapes.box(parent,p+across*0.044,across*0.048+along*0.21+Vector3.UP*0.035,colors[3])
 
 
+func _mortar(p: Vector3, span: Vector3, style: Dictionary) -> void:
+	shapes.box(parent,p-Vector3.UP*0.075,Vector3(span.x+0.01,0.12,span.z+0.01),String(style.get("bed","6f6c5e")))
+
+
+func _fit_courses(flags: Array[DressedFlag], style: Dictionary) -> void:
+	# Broad, well kept courses and ribboned processional ways keep their set-out.
+	var damage := float(style.get("broken",0.11))
+	var depths: Array = style.get("depths",[1,2])
+	var variation := 0.0
+	if not style.has("stone_ribbon") and (int(depths[0])<2 or damage>=0.1):
+		variation = minf(1.0,0.2+damage*2+float(style.get("joint",0.04))*10)
+		_shift_joints(flags,Vector2i.AXIS_Y,variation)
+		_shift_joints(flags,Vector2i.AXIS_X,variation)
+	for flag: DressedFlag in flags:
+		var rect := flag.bed
+		var span := _point(rect.size)
+		var p := _point(rect.position)+span*0.5
+		var gap := flag.joint+variation*0.005*((flag.mark>>9)%6)
+		_mortar(p,span,style)
+		_hewn_flag(p,span+Vector3(-gap,0.09,-gap),flag,style,variation)
+
+
+## Match whole edges only, in map pixels. Shift the shared cut, never a loose
+## stone. Rebuild the matches after changing course depths so T joints stay shut.
+func _shift_joints(flags: Array[DressedFlag], axis: int, variation: float) -> void:
+	var edges: Dictionary[Vector2i,DressedFlag] = {}
+	var along := Vector2i.RIGHT if axis==Vector2i.AXIS_X else Vector2i.DOWN
+	for flag: DressedFlag in flags:
+		var rect := flag.bed
+		var other: DressedFlag = edges.get(rect.position)
+		var end := rect.position+along*rect.size[axis]
+		edges[end] = flag
+		if other==null or other.bed.size[1-axis]!=rect.size[1-axis]:
+			continue
+		var seed_at := Shapes.place_seed(rect.position.x,rect.position.y,axis)
+		# Only occasional changes of row depth. Most of the variation is in length.
+		if axis==Vector2i.AXIS_Y:
+			var pair := rect.merge(other.bed)
+			if pair.size.x>=32 and pair.size.y<=pair.size.x*1.5 and seed_at%100<variation*42:
+				# A pair of stones laid crosswise ties two courses together.
+				var cut := roundi(pair.size.x*0.5)
+				other.bed = Rect2i(pair.position,Vector2i(cut,pair.size.y))
+				flag.bed = Rect2i(pair.position+Vector2i(cut,0),Vector2i(pair.size.x-cut,pair.size.y))
+				edges.erase(end)
+				continue
+			if seed_at%3!=0:
+				continue
+		var width := mini(other.bed.size[axis],rect.size[axis])
+		# Keep at least three quarters of a cell, even between two shifted joints.
+		var limit := mini(roundi(variation*14),width-12)
+		var shift := along*((seed_at>>4)%(2*limit+1)-limit)
+		other.bed.size += shift
+		flag.bed = Rect2i(rect.position+shift,rect.size-shift)
+
+
 ## Each dressed flag has one continuous face. The weather shader bevels every
 ## box separately, so splitting the ends would draw false joints across it.
-func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> void:
-	var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+func _hewn_flag(p: Vector3, size: Vector3, flag: DressedFlag, style: Dictionary, variation: float) -> void:
+	var mark := flag.mark
+	var tint := flag.tint
 	var axis := Vector3.RIGHT if size.x>=size.z else Vector3.BACK
 	var across := Vector3.BACK if size.x>=size.z else Vector3.RIGHT
 	var length := size.dot(axis)
 	var width := size.dot(across)
 	# Settle into the mortar (top -0.015) without opening gaps beneath the stones.
-	var top := 0.029+0.004*(mark%5)
+	var top := 0.029+0.004*(mark%5)+variation*0.004*(((mark>>5)%7)-3)
 	var face := p+Vector3.UP*top
 	shapes.box(parent,face-Vector3.UP*size.y*0.5,size,tint)
 	if _ring != null:
 		_ring.inlay(shapes,parent,face,size,mark)
 	var side := across if mark&32 else -across
+	if _ring==null and (mark>>12)%100<variation*48:
+		# An occasional worn edge; the shallow steps sit inside the face.
+		var bite := minf(width*0.14,0.0625)
+		var edge := axis if mark&64 else -axis
+		var along := length*0.5-bite*((mark>>18)%4)
+		var chip := face+edge*along+side*(width*0.5)
+		var cut := shapes.color(tint).lerp(Color(style.get("bed","6f6c5e")),0.55).to_html(false)
+		shapes.box(parent,chip-edge*bite-side*bite*0.5,axis*bite*2+across*bite+Vector3.UP*0.008,cut)
+		if mark&256:
+			shapes.box(parent,chip-edge*bite*0.5-side*bite*1.5,axis*bite+across*bite+Vector3.UP*0.008,cut)
 	if mark%100<float(style.get("broken",0.11))*100:
 		# A short, turned fissure from one edge.
 		var pitch := minf(width*0.108,0.0625)
