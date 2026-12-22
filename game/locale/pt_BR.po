@@ -52886,3 +52886,189 @@ msgstr "Também vai ao salão ver o treino de punhos?"
 
 msgid "我瞧的是刀。你听，刚才那一碰！"
 msgstr "Eu vou pelos sabres. Ouviu aquele choque?"
+
+msgid "桩边的白马 · 看看"
+msgstr "Cavalo branco da estaca · Olhar"
+
+msgid "散开的羊皮 · 帮踩住"
+msgstr "Peles soltas · Segurar com o pé"
+
+msgid "晾皮架 · 看看"
+msgstr "Varal de peles · Olhar"
+
+msgid "送鞍姑娘 · 帮理鞍带"
+msgstr "Moça com a sela · Ajeitar a cilha"
+
+msgid "皮货铺"
+msgstr "Loja de peles"
+
+msgid "你叩了叩门板。里头应道：打烊了！明早来试靴，穿双厚袜子！"
+msgstr "Você bate à porta. Lá de dentro respondem: \"Já fechamos! Se vier provar as botas amanhã cedo, venha de meias grossas!\""
+
+msgid "你叩了叩门板。里头有人含糊地问：又刮风了？……哦，买皮衣的，天亮再来。"
+msgstr "Você bate à porta. Uma voz sonolenta pergunta lá de dentro: \"O vento de novo?... Ah, quer comprar uma jaqueta de couro? Volte ao amanhecer.\""
+
+msgid "马具铺"
+msgstr "Selaria"
+
+msgid "你叩了叩门板。鞍匠隔门喊道：打烊了！天一亮我就支摊。"
+msgstr "Você bate à porta. O seleiro grita do outro lado: \"Já fechamos! Assim que clarear, armo a banca.\""
+
+msgid "你叩了叩门板。里头的鼾声断了一下，又响了起来。"
+msgstr "Você bate à porta. O ronco lá dentro para por um instante e recomeça."
+
+msgid "散开的羊皮"
+msgstr "Peles soltas"
+
+msgid "帮踩住"
+msgstr "Segurar com o pé"
+
+msgid "城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n车把式赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
+msgstr "Um fardo de peles de ovelha rola de uma carroça que descarregam junto ao portão da cidade. A corda se solta. Você pisa numa ponta e uma pele branquinha se estica de repente ao vento.\nO carroceiro te alcança e enfia um pedaço de cordeiro na sua mão. \"Que pé ligeiro! Essa pele vale o que eu ganho em três dias!\"\n"
+
+msgid "晾皮架"
+msgstr "Varal de peles"
+
+msgid "皮货铺掌柜把白羊皮往你脚边一垂。皮角上一个黄土印，跟你的鞋底严丝合缝。\n"
+msgstr "A dona da loja de peles deixa a pele branca pender junto aos seus pés. A marca de terra amarela num canto se encaixa direitinho na sola do seu sapato.\n"
+
+msgid "白羊皮上，两道车辙。皮货铺掌柜拿剪子比划了半天：“裁手套吧。还能凑两双。”\n"
+msgstr "Dois sulcos de roda na pele branca. A dona da loja de peles mede e remede com a tesoura. \"Vou cortar umas luvas. Ainda dá para dois pares.\"\n"
+
+msgid "送鞍姑娘"
+msgstr "Moça com a sela"
+
+msgid "帮理鞍带"
+msgstr "Ajeitar a cilha"
+
+msgid "你托起鞍子，姑娘腾出手来，一抖一抽，把拧在铜扣里的带子捋顺了。\n她朝东一努嘴：“给马市桩上那匹白马的。它脾气大，想跟它亲近，挠挠耳根！”\n"
+msgstr "Você ergue a sela. Com a mão livre, a moça dá uma sacudida e um puxão e endireita a cilha torcida na fivela de latão.\nEla aponta com os lábios para o leste. \"É para o cavalo branco amarrado à estaca no mercado. Ele é genioso. Se quiser fazer amizade, coce atrás da orelha dele!\"\n"
+
+msgid "桩边的白马"
+msgstr "Cavalo branco da estaca"
+
+msgid "新鞍带平平整整地贴着马腹。你挠了挠白马的耳根，它把脑袋往你肩上一搁，压得你矮了半头。\n"
+msgstr "A cilha nova se ajusta à barriga do cavalo sem uma dobra. Você coça atrás da orelha do cavalo branco e ele larga a cabeça no seu ombro. Com todo aquele peso, você encolhe meia cabeça.\n"
+
+msgid "白马一扭头，叼住了鞍带。铜扣上已经有两排齐齐的牙印了。\n"
+msgstr "O cavalo branco vira a cabeça e prende a cilha entre os dentes. A fivela de latão já tem duas fileiras bem alinhadas de marcas de dentes.\n"
+
+msgid "皮货铺掌柜"
+msgstr "Dona da loja de peles"
+
+msgid "她把皮衣翻了个面，抖落一地细沙。袖口沾着几绺白羊毛。\n"
+msgstr "Ela vira uma jaqueta de couro do avesso e a sacode, espalhando areia fina pelo chão. Uns fios de lã branca ficaram presos nos punhos.\n"
+
+msgid "皮货铺掌柜说道：试靴就蹲下。挤不挤脚，站直了哪知道？\n"
+msgstr "A dona da loja de peles diz: \"Para provar as botas, fique de cócoras. De pé, como vai saber se apertam?\"\n"
+
+msgid "鞍匠"
+msgstr "Seleiro"
+
+msgid "鞍匠把半副鞍子夹在膝间。锥子起落，鞍边那道红线一寸寸长了起来。\n"
+msgstr "O seleiro prende entre os joelhos uma sela ainda por acabar. O furador sobe e desce, e a costura vermelha na borda cresce ponto a ponto.\n"
+
+msgid "鞍匠说道：捆货拿麻绳。试鞭子往空里甩，别挨着马！\n"
+msgstr "O seleiro diz: \"Para amarrar a carga, use corda de cânhamo. Se for experimentar o chicote, estale no ar, longe dos cavalos!\"\n"
+
+msgid "她胳膊底下夹着一副新鞍子，牙咬着一头皮带，偏偏那铜扣跟她作对，越拽越紧。\n"
+msgstr "Ela leva uma sela nova debaixo do braço e segura nos dentes a ponta de uma correia de couro. Mas a fivela de latão teima em não ceder. Quanto mais ela puxa, mais aperta.\n"
+
+msgid "脚夫"
+msgstr "Carregador"
+
+msgid "盐包破了，拿针来！"
+msgstr "O saco de sal rasgou! Traga uma agulha!"
+
+msgid "点清了？我可背走了！"
+msgstr "Já contou tudo? Vou levar!"
+
+msgid "送皮子的"
+msgstr "Entregadora de peles"
+
+msgid "白的单搁，别跟花皮子混了。"
+msgstr "As brancas à parte, sem misturar com as malhadas."
+
+msgid "趁日头好，赶紧晾上！"
+msgstr "Depressa, ponham para secar enquanto faz sol!"
+
+msgid "赶驼的"
+msgstr "Cameleiro"
+
+msgid "驼铃掉了个舌头。"
+msgstr "Caiu o badalo do sino de um camelo."
+
+msgid "谁有麻绳？匀我一截！"
+msgstr "Quem tem corda de cânhamo? Me dê um pedaço!"
+
+msgid "相马的"
+msgstr "Avaliador de cavalos"
+
+msgid "卖马的嘴，哪有马牙准。"
+msgstr "Confio mais nos dentes do cavalo que na boca do vendedor."
+
+msgid "走两步！我看它瘸不瘸。"
+msgstr "Faça ele andar! Quero ver se manca."
+
+msgid "枣红那匹，留给我！"
+msgstr "Guarde aquele alazão para mim!"
+
+msgid "喂马的"
+msgstr "Tratador de cavalos"
+
+msgid "把草抖松了再过秤！"
+msgstr "Sacuda o feno antes de pesar!"
+
+msgid "白马认得我这声哨。"
+msgstr "O cavalo branco conhece meu assobio."
+
+msgid "三娘，肉切厚点！"
+msgstr "Sanniang, corte a carne mais grossa!"
+
+msgid "一碗马奶酒，先洗洗嗓子！"
+msgstr "Uma tigela de vinho de leite de égua para limpar a garganta!"
+
+msgid "收绳，套车！"
+msgstr "Recolham as cordas e atrelem os cavalos!"
+
+msgid "回去这趟跑空车，马都乐了！"
+msgstr "A carroça volta vazia. Até o cavalo fica contente!"
+
+msgid "头一峰骆驼刚屈了前腿，驼铃一阵乱响。车把式喊：“腾块地，卸货！”"
+msgstr "Mal o primeiro camelo dobra as patas da frente, os sinos todos se põem a tocar. O carroceiro grita: \"Abram espaço, vamos descarregar!\""
+
+msgid "驼铃叮当，马车旁两个人拆开茶包验货。一个掰了块砖茶，另一个伸手来接。"
+msgstr "Ao tilintar dos sinos dos camelos, dois homens abrem um fardo de chá junto à carroça para conferir a mercadoria. Um quebra um pedaço do tijolo de chá e o outro estende a mão para receber."
+
+msgid "最后一车货卸净了。车轮一轻，过车辙时蹦了一下。"
+msgstr "Acabam de descarregar a última carroça. Sem o peso da carga, a roda dá um salto ao cruzar um sulco."
+
+msgid "风把晾着的羊皮吹得啪啪响。东边马市上有人喊价，压过了打马蹄铁的声响。"
+msgstr "As peles de ovelha estendidas para secar estalam ao vento. No mercado de cavalos, a leste, a voz de quem anuncia o preço abafa as marteladas nas ferraduras."
+
+msgid "一声长哨，栏里十来匹关北矮脚马齐刷刷竖起了耳朵。"
+msgstr "Um assobio longo e os dez ou doze cavalos de pernas curtas do Norte do Passo erguem as orelhas todos de uma vez no curral."
+
+msgid "栏里一匹矮脚马打了个响鼻。有人拍着栏杆喊：“嫌腿短？拉出来跑一趟！”"
+msgstr "Um cavalo de pernas curtas bufa no curral. Alguém bate na cerca e grita: \"Acha as pernas curtas? Solte o bicho e veja como corre!\""
+
+msgid "马栏边还没谈拢。酒旗下有人喊：“肉都凉了！你俩进来接着还！”"
+msgstr "Ainda não houve acordo junto ao curral. Alguém grita sob a bandeira da taverna: \"A carne já esfriou! Entrem os dois e continuem a pechinchar aqui!\""
+
+msgid "短了一包盐？"
+msgstr "Está faltando um saco de sal?"
+
+msgid "你屁股底下那包也算上！"
+msgstr "Conte também o que está debaixo do seu traseiro!"
+
+msgid "巴朗，再压价我可牵回去了！"
+msgstr "Balang, se baixar mais o preço, levo o cavalo de volta!"
+
+msgid "成。先把攥在手里的银子还我！"
+msgstr "Pois leve. Primeiro me devolva a prata que está apertando na mão!"
+
+msgid "皮"
+msgstr "Pele"
+
+msgid "鞍"
+msgstr "Sela"

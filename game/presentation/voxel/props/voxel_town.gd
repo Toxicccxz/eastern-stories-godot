@@ -33,6 +33,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"tea_bushes": _tea_bushes(w,d)
 		"tea_basket": _tea_basket()
 		"drying_rack": _drying_rack(w,d)
+		"sheepskin": _loose_pelt(w,d)
 		"gateway": _gateway(w,d)
 		"boundary_stone": _boundary_stone(w,d)
 		"lantern_string": _lantern_string()
@@ -1081,14 +1082,25 @@ func _pelt_rack(w: float, d: float, wood: String, pelts: Array) -> void:
 			ambience.sway(skin,root.position.z+i*1.72,0.055 if i%2 else 0.037)
 
 
-func _sheepskin(skin: Node3D, wool: String) -> void:
+## Lay the same fleece wool-side up, without the pegs on the drying rack.
+func _loose_pelt(w: float, d: float) -> void:
+	var skin := Node3D.new()
+	skin.rotation.x = -PI / 2.0
+	skin.scale = Vector3(w / 0.9, d / 1.37, 1.0)
+	skin.position.z = -d * 0.67
+	root.add_child(skin)
+	_sheepskin(skin, String(data.get("wool", "f5e6c7")), false)
+
+
+func _sheepskin(skin: Node3D, wool: String, hanging: bool = true) -> void:
 	var shade := Color(wool).darkened(0.19).to_html(false)
 	var tip := Color(wool).lightened(0.15).to_html(false)
 	for side: float in [-1.0,1.0]:
-		var x := side*0.367
-		s.box(skin,Vector3(x,0,0),Vector3(0.055,0.142,0.164),"e7b66c")
-		s.box(skin,Vector3(x,-0.156,0.062),Vector3(0.046,0.25,0.046),"cb8d46")
-		s.box(skin,Vector3(x,-0.26,0.064),Vector3(0.14,0.085,0.13),"61371f")
+		if hanging:
+			var x := side*0.367
+			s.box(skin,Vector3(x,0,0),Vector3(0.055,0.142,0.164),"e7b66c")
+			s.box(skin,Vector3(x,-0.156,0.062),Vector3(0.046,0.25,0.046),"cb8d46")
+			s.box(skin,Vector3(x,-0.26,0.064),Vector3(0.14,0.085,0.13),"61371f")
 		s.tilted_box(skin,Vector3(side*0.32,-0.406,0.039),Vector3(0.165,0.316,0.115),wool,Vector3(0,0,-side*0.39))
 		s.tilted_box(skin,Vector3(side*0.323,-1.41,0.036),Vector3(0.154,0.375,0.107),shade,Vector3(0,0,side*0.31))
 	# Broad shoulders, a pinch at the waist and two ragged hind shanks.

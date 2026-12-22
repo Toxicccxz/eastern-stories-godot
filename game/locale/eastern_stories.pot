@@ -317,6 +317,7 @@ msgstr ""
 #. native.npc.lan_weng_terrace gender
 #. native.npc.yulan_tianwu_wind gender
 #. native.npc.xiao_pichen_home gender
+#. native.npc.guanbei_saddler gender
 #. native.npc.choyin_tap gender
 #. native.npc.choyin_smith gender
 #. native.npc.choyin_road gender
@@ -567,6 +568,7 @@ msgstr ""
 #. native.npc.pei_lingyi gender
 #. native.npc.xuanzhao gender
 #. native.npc.rong_suzhen gender
+#. native.npc.guanbei_furrier gender
 #. native.npc.choyin_yao gender
 #. native.npc.choyin_dye gender
 #. native.npc.choyin_sewing gender
@@ -574,6 +576,7 @@ msgstr ""
 #. native.npc.choyin_farmer gender
 #. native.npc.cloud_sorter gender
 #. native.npc.snow_cook gender
+#. native.npc.guanbei_saddle_girl gender
 #. native.npc.cult_killer gender
 #. native.npc.lihong gender
 #. native.npc.lihong_weak gender
@@ -3044,6 +3047,10 @@ msgstr ""
 msgid "酒肆后屋"
 msgstr ""
 
+#: scenes/world/guanbei/guanbei_market.tscn
+msgid "桩边的白马 · 看看"
+msgstr ""
+
 #. name
 #. native:guanbei/market short
 #: scenes/world/guanbei/guanbei_market.tscn data/common/atlas.json data/guanbei/rooms.json
@@ -3134,6 +3141,18 @@ msgstr ""
 #. native.npc.huaiyang_rider title
 #: scenes/world/guanbei/guanbei_town.tscn data/guanbei/npcs.json data/guanbei/voxel/town.json
 msgid "槐阳王府"
+msgstr ""
+
+#: scenes/world/guanbei/guanbei_town.tscn
+msgid "散开的羊皮 · 帮踩住"
+msgstr ""
+
+#: scenes/world/guanbei/guanbei_town.tscn
+msgid "晾皮架 · 看看"
+msgstr ""
+
+#: scenes/world/guanbei/guanbei_town.tscn
+msgid "送鞍姑娘 · 帮理鞍带"
 msgstr ""
 
 #: scenes/world/guanbei/guanbei_town.tscn
@@ -39198,7 +39217,9 @@ msgstr ""
 #. choyin.s_street1.child_after act.verb
 #. choyin.s_street3.farmer_after act.verb
 #. city.bridge.quarrel act.verb
-#: data/snow/world.json data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json
+#. guanbei.street.hides_after act.verb
+#. guanbei.market.girth_after act.verb
+#: data/snow/world.json data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json data/guanbei/world.json
 msgid "看看"
 msgstr ""
 
@@ -76437,6 +76458,105 @@ msgid ""
 "你见过这只鸟：逆灵宫人腰牌上的徽记，也是这个样子。\n"
 msgstr ""
 
+#. guanbei.door.furrier name
+#: data/guanbei/world.json
+msgid "皮货铺"
+msgstr ""
+
+#. guanbei.door.furrier knock.own.answers
+#: data/guanbei/world.json
+msgid "你叩了叩门板。里头应道：打烊了！明早来试靴，穿双厚袜子！"
+msgstr ""
+
+#. guanbei.door.furrier knock.own.answers
+#: data/guanbei/world.json
+msgid "你叩了叩门板。里头有人含糊地问：又刮风了？……哦，买皮衣的，天亮再来。"
+msgstr ""
+
+#. guanbei.door.saddler name
+#: data/guanbei/world.json
+msgid "马具铺"
+msgstr ""
+
+#. guanbei.door.saddler knock.own.answers
+#: data/guanbei/world.json
+msgid "你叩了叩门板。鞍匠隔门喊道：打烊了！天一亮我就支摊。"
+msgstr ""
+
+#. guanbei.door.saddler knock.own.answers
+#: data/guanbei/world.json
+msgid "你叩了叩门板。里头的鼾声断了一下，又响了起来。"
+msgstr ""
+
+#. guanbei.street.hides name
+#: data/guanbei/world.json
+msgid "散开的羊皮"
+msgstr ""
+
+#. guanbei.street.hides act.verb
+#: data/guanbei/world.json
+msgid "帮踩住"
+msgstr ""
+
+#. guanbei.street.hides act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n"
+"车把式赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
+msgstr ""
+
+#. guanbei.street.hides_after name
+#: data/guanbei/world.json
+msgid "晾皮架"
+msgstr ""
+
+#. guanbei.street.hides_after act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"皮货铺掌柜把白羊皮往你脚边一垂。皮角上一个黄土印，跟你的鞋底严丝合缝。\n"
+msgstr ""
+
+#. guanbei.street.hides_after act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"白羊皮上，两道车辙。皮货铺掌柜拿剪子比划了半天：“裁手套吧。还能凑两双。”\n"
+msgstr ""
+
+#. guanbei.street.girth name
+#. native.npc.guanbei_saddle_girl name
+#: data/guanbei/world.json data/native/npcs.json
+msgid "送鞍姑娘"
+msgstr ""
+
+#. guanbei.street.girth act.verb
+#: data/guanbei/world.json
+msgid "帮理鞍带"
+msgstr ""
+
+#. guanbei.street.girth act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"你托起鞍子，姑娘腾出手来，一抖一抽，把拧在铜扣里的带子捋顺了。\n"
+"她朝东一努嘴：“给马市桩上那匹白马的。它脾气大，想跟它亲近，挠挠耳根！”\n"
+msgstr ""
+
+#. guanbei.market.girth_after name
+#: data/guanbei/world.json
+msgid "桩边的白马"
+msgstr ""
+
+#. guanbei.market.girth_after act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"新鞍带平平整整地贴着马腹。你挠了挠白马的耳根，它把脑袋往你肩上一搁，压得你矮了半头。\n"
+msgstr ""
+
+#. guanbei.market.girth_after act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"白马一扭头，叼住了鞍带。铜扣上已经有两排齐齐的牙印了。\n"
+msgstr ""
+
 #. guanbei.palace_front.knock act.acts.steps.line
 #: data/guanbei/world.json
 msgid ""
@@ -85592,6 +85712,40 @@ msgstr ""
 msgid "去灵心观大殿，问林忌「阴阳眼」。"
 msgstr ""
 
+#. native.npc.guanbei_furrier name
+#: data/native/npcs.json
+msgid "皮货铺掌柜"
+msgstr ""
+
+#. native.npc.guanbei_furrier long
+#: data/native/npcs.json
+msgid ""
+"她把皮衣翻了个面，抖落一地细沙。袖口沾着几绺白羊毛。\n"
+msgstr ""
+
+#. native.npc.guanbei_furrier chat_msg
+#: data/native/npcs.json
+msgid ""
+"皮货铺掌柜说道：试靴就蹲下。挤不挤脚，站直了哪知道？\n"
+msgstr ""
+
+#. native.npc.guanbei_saddler name
+#: data/native/npcs.json
+msgid "鞍匠"
+msgstr ""
+
+#. native.npc.guanbei_saddler long
+#: data/native/npcs.json
+msgid ""
+"鞍匠把半副鞍子夹在膝间。锥子起落，鞍边那道红线一寸寸长了起来。\n"
+msgstr ""
+
+#. native.npc.guanbei_saddler chat_msg
+#: data/native/npcs.json
+msgid ""
+"鞍匠说道：捆货拿麻绳。试鞭子往空里甩，别挨着马！\n"
+msgstr ""
+
 #. native.npc.choyin_tap name
 #: data/native/npcs.json
 msgid "酒馆伙计"
@@ -85877,6 +86031,12 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "他躲在石狮子旁，跟着院里的吆喝声出拳。头两拳有模有样，第三拳一出，脚下就乱了。\n"
+msgstr ""
+
+#. native.npc.guanbei_saddle_girl long
+#: data/native/npcs.json
+msgid ""
+"她胳膊底下夹着一副新鞍子，牙咬着一头皮带，偏偏那铜扣跟她作对，越拽越紧。\n"
 msgstr ""
 
 #. native.npc.wooden_dummy.1 name
@@ -93771,7 +93931,7 @@ msgstr ""
 
 #. native.npc.road_carter title
 #. native.npc.city_carters_boy inquiry topic
-#: data/native/npcs.json
+#: data/native/npcs.json data/guanbei/passersby.json
 msgid "赶车的"
 msgstr ""
 
@@ -96410,7 +96570,7 @@ msgid ""
 "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "借过。"
 msgstr ""
 
@@ -96418,7 +96578,7 @@ msgstr ""
 msgid "劳驾。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "当心脚下。"
 msgstr ""
 
@@ -96430,7 +96590,7 @@ msgstr ""
 msgid "又涨价了。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "赶路要紧。"
 msgstr ""
 
@@ -96442,27 +96602,27 @@ msgstr ""
 msgid "好久不见。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json
 msgid "别挤呀。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "走这边。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "快跟上。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "慢些走。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json
 msgid "来迟一步。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "这就来。"
 msgstr ""
 
@@ -96470,19 +96630,19 @@ msgstr ""
 msgid "前头拐弯。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "救命啊！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "别打我！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "快跑！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "住手！街上不许撒野！"
 msgstr ""
 
@@ -96566,7 +96726,7 @@ msgstr ""
 msgid "南门外的菜，还带着露呢！"
 msgstr ""
 
-#: data/choyin/passersby.json
+#: data/choyin/passersby.json data/guanbei/passersby.json
 msgid "酒客"
 msgstr ""
 
@@ -96924,6 +97084,130 @@ msgstr ""
 
 #: data/cloud/passersby.json
 msgid "郑屠夫也开门了呗！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "脚夫"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "盐包破了，拿针来！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "点清了？我可背走了！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "送皮子的"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "白的单搁，别跟花皮子混了。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "趁日头好，赶紧晾上！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "赶驼的"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "驼铃掉了个舌头。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "谁有麻绳？匀我一截！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "相马的"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "卖马的嘴，哪有马牙准。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "走两步！我看它瘸不瘸。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "枣红那匹，留给我！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "喂马的"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "把草抖松了再过秤！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "白马认得我这声哨。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "三娘，肉切厚点！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "一碗马奶酒，先洗洗嗓子！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "收绳，套车！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "回去这趟跑空车，马都乐了！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "头一峰骆驼刚屈了前腿，驼铃一阵乱响。车把式喊：“腾块地，卸货！”"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "驼铃叮当，马车旁两个人拆开茶包验货。一个掰了块砖茶，另一个伸手来接。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "最后一车货卸净了。车轮一轻，过车辙时蹦了一下。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "风把晾着的羊皮吹得啪啪响。东边马市上有人喊价，压过了打马蹄铁的声响。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "一声长哨，栏里十来匹关北矮脚马齐刷刷竖起了耳朵。"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "栏里一匹矮脚马打了个响鼻。有人拍着栏杆喊：“嫌腿短？拉出来跑一趟！”"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "马栏边还没谈拢。酒旗下有人喊：“肉都凉了！你俩进来接着还！”"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "短了一包盐？"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "你屁股底下那包也算上！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "巴朗，再压价我可牵回去了！"
+msgstr ""
+
+#: data/guanbei/passersby.json
+msgid "成。先把攥在手里的银子还我！"
 msgstr ""
 
 #: data/snow/passersby.json

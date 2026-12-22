@@ -110,7 +110,9 @@ var cries: Array[String] = []
 var chimes: Dictionary = {}
 
 
-static func read(data: Dictionary, paths: Dictionary[String, PackedVector2Array]) -> StreetSchedule:
+## A region shares its roles and hours. A shift, call or exchange can belong
+## to just one map. Resolve it there, against that map's painted walks.
+static func read(data: Dictionary, paths: Dictionary[String, PackedVector2Array], map_id: StringName) -> StreetSchedule:
 	var book := StreetSchedule.new()
 	if data.has("show"):
 		book.show = Show.new(data.show)
@@ -135,6 +137,8 @@ static func read(data: Dictionary, paths: Dictionary[String, PackedVector2Array]
 		role.bodies = 2 if not role.chair.is_empty() else int(row.get("pair", 1))
 		roles[key] = role
 	for row: Dictionary in data.shifts:
+		if row.has("map") and StringName(row.map) != map_id:
+			continue
 		var route := Route.new()
 		route.key = row.id
 		route.points = paths[row.path].duplicate()
@@ -151,12 +155,16 @@ static func read(data: Dictionary, paths: Dictionary[String, PackedVector2Array]
 			route.roles.append(roles[key])
 		book.routes.append(route)
 	for row: Dictionary in data.get("calls", []):
+		if row.has("map") and StringName(row.map) != map_id:
+			continue
 		var cry := Call.new()
 		cry.zone = StringName(row.zone)
 		cry.phases.assign(data.hours[row.hours])
 		cry.line = row.line
 		book.calls.append(cry)
 	for row: Dictionary in data.exchanges:
+		if row.has("map") and StringName(row.map) != map_id:
+			continue
 		var pair := Exchange.new()
 		pair.first = StringName(row.first)
 		pair.second = StringName(row.second)

@@ -807,10 +807,10 @@
           [
             "blocked",
             816,
-            944,
+            896,
             848,
-            992,
-            "the saddler's trestle",
+            944,
+            "the saddler's trestles stand together north of his doorway, clear of the knock at night",
             {
               "look": {
                 "kind": "saw_horse",
@@ -844,9 +844,9 @@
           [
             "blocked",
             816,
-            992,
+            944,
             848,
-            1056,
+            1008,
             "the saddler's saddles on a trestle",
             {
               "look": {
@@ -882,6 +882,9 @@
             584,
             1072
           ],
+          "guanbei.street.furrier.1": [584, 656],
+          "guanbei.street.saddler.1": [824, 1072],
+          "guanbei.street.saddle_girl.1": [792, 944],
           "guanbei.palace_front.gate_guard.1": [
             616,
             288
@@ -951,6 +954,11 @@
         "style": "map",
         "root": "GuanbeiTown",
         "map": "guanbei.town",
+        "walks": {
+          "hides": [[604, 1368], [652, 1296], [673, 1224], [678, 1096], [672, 945], [684, 832], [674, 730], [637, 645]],
+          "saddles": [[759, 1392], [739, 1280], [745, 1160], [736, 988], [738, 858], [746, 829], [793, 753]],
+          "bales": [[586, 1399], [679, 1348], [767, 1364]]
+        },
         "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
         "shapes": {
           "Rect_96_32": [
@@ -1024,6 +1032,10 @@
             ],
             "shape": "Rect_32_96"
           },
+          {"generated": "knocks"},
+          {"node": "service", "name": "CatchHides", "id": "guanbei.street.hides", "at": [672, 1160], "text": "散开的羊皮 · 帮踩住"},
+          {"node": "service", "name": "AfterHides", "id": "guanbei.street.hides_after", "at": [616, 552], "text": "晾皮架 · 看看"},
+          {"node": "service", "name": "FreeGirth", "id": "guanbei.street.girth", "at": [784, 912], "text": "送鞍姑娘 · 帮理鞍带"},
           {
             "node": "service",
             "name": "NoticeService",
@@ -1552,6 +1564,11 @@
         "style": "map",
         "root": "GuanbeiMarket",
         "map": "guanbei.horse_market",
+        "walks": {
+          "horses": [[420, 540], [465, 566], [506, 611], [526, 672], [549, 720], [589, 743], [632, 744], [679, 721], [712, 679], [722, 624], [721, 551], [740, 484], [772, 434], [824, 397], [888, 383], [934, 376]],
+          "wine": [[529, 771], [488, 693], [483, 630], [490, 526], [495, 458], [523, 416], [555, 384]],
+          "trough": [[503, 366], [536, 425], [567, 455], [614, 478], [661, 489], [704, 483], [742, 455], [768, 409], [772, 369]]
+        },
         "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
         "shapes": {
           "Rect_32_96": [
@@ -1568,6 +1585,7 @@
           ]
         },
         "nodes": [
+          {"node": "service", "name": "AfterGirth", "id": "guanbei.market.girth_after", "at": [672, 648], "text": "桩边的白马 · 看看"},
           {
             "node": "service",
             "name": "MarketCoach",
