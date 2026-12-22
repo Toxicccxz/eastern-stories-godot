@@ -789,13 +789,27 @@ func _sediment(at: Vector3, span: Vector3, tint: String, mark: int, cut: float =
 	var ridge := at + Vector3.UP*(span.y-depth*0.5)
 	var rise := Vector3.UP*depth
 	var lip := width*(0.21+cut*0.14)
-	shapes.box(parent,ridge,along*length+across*(width-2*lip)+rise,tint)
+	_lay_sediment(ridge,along*length+across*(width-2*lip)+rise,tint)
 	for end: int in 2:
 		var bits := mark>>(end*7)
 		var start := length*0.06*(1+bits%5)
 		var stop := length*0.06*(1+(bits>>4)%5)
 		var centre := ridge+along*((start-stop)*0.5)+across*((end-0.5)*(width-lip))
-		shapes.box(parent,centre-Vector3.UP*span.y*0.31,along*(length-start-stop)+across*lip+rise,tint)
+		_lay_sediment(centre-Vector3.UP*span.y*0.31,along*(length-start-stop)+across*lip+rise,tint)
+
+## One strip of it. An edge that falls on a line between two ground cells would lie in the plane
+## of their sides and fight with them (voxel_coplanar_test): it is drawn back off the line.
+func _lay_sediment(centre: Vector3, size: Vector3, tint: String) -> void:
+	for axis: int in [0,2]:
+		var low := centre[axis]-size[axis]*0.5
+		var high := centre[axis]+size[axis]*0.5
+		if absf(low-snappedf(low,Shapes.GROUND_CELL)) < Shapes.COPLANAR_STEP:
+			low += Shapes.COPLANAR_STEP*2.0
+		if absf(high-snappedf(high,Shapes.GROUND_CELL)) < Shapes.COPLANAR_STEP:
+			high -= Shapes.COPLANAR_STEP*2.0
+		centre[axis] = (low+high)*0.5
+		size[axis] = high-low
+	shapes.box(parent,centre,size,tint)
 
 
 ## In a hollow the water lies level. The local wear field that sank the
