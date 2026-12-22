@@ -787,8 +787,8 @@
         "props": [
           ["blocked", 432, 528, 592, 576, "a cart for the inland road on the bazaar's north side (native, 车马行)", {"look": {"kind": "coach", "rotation": 90, "hood": "2a7a7a", "curtain": "c08a3a"}}],
           ["blocked", 288, 528, 400, 576, "the glass stall: beads and cups laid out on felt", {"look": {"kind": "stall", "goods": "glass", "awning": ["117d88", "ffcb6a"], "drape": 0.26, "occludes": true}}],
-          ["blocked", 640, 528, 768, 576, "the carpet stall: rugs laid out and hung under its awning", {"look": {"kind": "stall", "goods": "cloth", "awning": ["b92543", "ffc660"], "drape": 0.43, "occludes": true}}],
-          ["blocked", 784, 528, 832, 576, "carpets rolled and stacked", {"look": {"kind": "cloth_bolts"}}],
+          ["blocked", 608, 528, 736, 576, "the carpet stall: rugs laid out and hung under its awning", {"look": {"kind": "stall", "goods": "cloth", "awning": ["b92543", "ffc660"], "drape": 0.43, "occludes": true}}],
+          ["blocked", 736, 528, 784, 576, "carpets rolled and stacked", {"look": {"kind": "cloth_bolts"}}],
           ["blocked", 944, 736, 1056, 784, "the spice sacks, open-mouthed", {"look": {"kind": "stall", "goods": "spice", "awning": ["6a326d", "f7ad33"], "drape": 0.18, "occludes": true, "rotation": 180}}],
           ["blocked", 1312, 528, 1408, 576, "the coppersmith's rack of kettles and plates", {"look": {"kind": "stall", "goods": "copper", "awning": [], "drape": 0.00, "occludes": true}}],
           ["blocked", 352, 768, 368, 784, "番坊立面: the 市舶司's banner on a pole at the kerb west of its gate (its board hangs over a door that looks north, never seen)", {"look": {"kind": "pole_banner", "text": "市舶司", "cloth": "2e3a5a", "letters": "e6d6a0", "trim": "8a8278", "height": 8.0, "length": 3.0, "width": 1.0}}],
@@ -808,6 +808,7 @@
           "fanfang.bazaar_east.spice_merchant.1": [1000, 704],
           "fanfang.bazaar_east.stall_child.1": [1088, 728],
           "fanfang.bazaar_east.copper_merchant.1": [1360, 608],
+          "fanfang.bazaar_east.innkeeper.1": [1344, 752],
           "fanfang.bazaar_north.luca.1": [1136, 400]
         },
         "gap_at": [],
@@ -825,7 +826,16 @@
       "scene": {
         "style": "map", "root": "FanfangBazaar", "map": "fanfang.bazaar", "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
         "shapes": {"Rect_32_96": [32, 96], "Rect_64_32": [64, 32], "Rect_96_32": [96, 32]},
+        "walks": {
+          "unload": [[340, 672], [460, 658], [612, 664], [786, 678], [908, 654], [1068, 610], [1188, 632], [1260, 666]],
+          "wares": [[902, 590], [1080, 568], [1260, 590]]
+        },
         "nodes": [
+          {"generated": "knocks"},
+          {"node": "service", "name": "Beads", "id": "fanfang.bazaar_west.beads", "at": [396, 604], "text": "断线的琉璃珠 · 帮兜住"},
+          {"node": "service", "name": "BeadsAfter", "id": "fanfang.bazaar_west.beads_after", "at": [300, 604], "text": "蓝珠串 · 看看"},
+          {"node": "service", "name": "Handle", "id": "fanfang.bazaar_east.handle", "at": [1308, 604], "text": "晃动的壶把 · 帮扶稳"},
+          {"node": "service", "name": "HandleAfter", "id": "fanfang.bazaar_east.handle_after", "at": [1416, 600], "text": "架上的铜壶 · 看看"},
           {
             "node": "service",
             "name": "BazaarWestCoach",

@@ -410,7 +410,7 @@ script = ExtResource("map_view")
 layout_path = "res://data/guanbei/voxel/town.json"
 
 [node name="Walks" type="Node" parent="."]
-metadata/hides = PackedVector2Array(604, 1368, 652, 1296, 673, 1224, 678, 1096, 672, 945, 684, 832, 674, 730, 637, 645)
+metadata/hides = PackedVector2Array(604, 1368, 638, 1296, 630, 1216, 628, 1152, 648, 1072, 672, 945, 684, 832, 674, 730, 637, 645)
 metadata/saddles = PackedVector2Array(759, 1392, 739, 1280, 745, 1160, 736, 988, 738, 858, 746, 829, 793, 753)
 metadata/bales = PackedVector2Array(586, 1399, 679, 1348, 767, 1364)
 

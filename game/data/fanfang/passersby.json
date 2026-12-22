@@ -1,0 +1,37 @@
+{
+	"source": "native: 番坊市集（京师活起来 §6）续写。native:fanfang/dock、bazaar_west、bazaar_east，香料商母子和铜器商的原话。",
+	"limit": 6,
+	"radius": 940,
+	"guard": "native.npc.customs_runner",
+	"warning": "住手！街上不许撒野！",
+	"cries": ["救命啊！", "别打我！", "快跑！"],
+	"greetings": ["借过。", "当心脚下。", "别挤呀。", "这就来。"],
+	"chimes": {},
+	"hours": {
+		"early": ["dawn", "sunrise"],
+		"busy": ["morning", "noon", "afternoon"],
+		"open": ["dawn", "sunrise", "morning", "noon", "afternoon"],
+		"late": ["evening"]
+	},
+	"calls": [
+		{"zone": "fanfang.bazaar_west", "hours": "early", "line": "竹竿吱呀一弯，两张毡毯抖开了。毯底下钻出个背货的，头上沾满了红绒。"},
+		{"zone": "fanfang.bazaar_west", "hours": "busy", "line": "有人挑起一串琉璃珠，彩光从一张张仰起的脸上滑过去。"},
+		{"zone": "fanfang.bazaar_east", "hours": "open", "line": "叮，叮，当！小锤敲在壶身上，满架的铜盘都跟着响。"},
+		{"zone": "fanfang.bazaar_east", "hours": "late", "line": "巷口飘来烤胡饼的香气。客栈楼上有人抖毡子，底下接连响了三个喷嚏。"}
+	],
+	"roles": {
+		"porter": {"name": "脚夫", "card": "native.npc.salt_porter", "lines": ["让让，底下那箱是琉璃！", "这袋胡椒搁哪儿？"]},
+		"merchant": {"name": "胡商", "card": "native.npc.cargo_merchant", "lines": ["红底的毯子留两张！", "这壶嘴，颠上三天也不洒？"]},
+		"boatman": {"name": "船工", "card": "native.npc.boatman", "lines": ["船上缺口锅，挑口厚的。", "潮水上来就开船！"]},
+		"guest": {"name": "住店的客人", "card": "native.npc.cargo_merchant", "lines": ["找着了，黄幌子底下！", "掌柜的，临窗还有铺么？"]}
+	},
+	"shifts": [
+		{"id": "cargo", "path": "unload", "speed": 64, "interval": 9, "roles": ["porter", "merchant"], "hours": "open"},
+		{"id": "pots", "path": "wares", "speed": 81, "interval": 6, "roles": ["boatman", "merchant"], "hours": "busy"},
+		{"id": "beds", "path": "unload", "speed": 79, "interval": 17, "roles": ["guest"], "hours": "late"}
+	],
+	"exchanges": [
+		{"first": "fanfang.bazaar_east.stall_child.1", "second": "fanfang.bazaar_east.spice_merchant.1", "hours": "busy", "ask": "娘，三样话我都喊了，怎么还不买？", "answer": "你倒把价钱也喊一遍呀！"},
+		{"first": "fanfang.bazaar_east.innkeeper.1", "second": "fanfang.bazaar_east.copper_merchant.1", "hours": "late", "ask": "还敲？我楼上的客人都醒了！", "answer": "正好，叫他们下来挑壶！"}
+	]
+}

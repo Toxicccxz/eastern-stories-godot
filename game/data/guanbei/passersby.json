@@ -33,13 +33,13 @@
 	},
 	"shifts": [
 		{"map": "guanbei.town", "id": "unload", "path": "bales", "speed": 63, "interval": 5, "roles": ["porter"], "hours": "open"},
-		{"map": "guanbei.town", "id": "pelts", "path": "hides", "speed": 76, "interval": 10, "roles": ["pelts", "porter"], "hours": "open"},
-		{"map": "guanbei.town", "id": "buy", "path": "saddles", "speed": 83, "interval": 8, "roles": ["buyer", "drover"], "hours": "open"},
+		{"map": "guanbei.town", "id": "pelts", "path": "hides", "speed": 76, "interval": 12, "roles": ["pelts"], "hours": "open"},
+		{"map": "guanbei.town", "id": "buy", "path": "saddles", "speed": 83, "interval": 7.5, "roles": ["buyer", "drover"], "hours": "open"},
 		{"map": "guanbei.town", "id": "empty", "path": "saddles", "speed": 89, "interval": 11, "roles": ["home"], "hours": "late", "reverse": true},
 		{"map": "guanbei.horse_market", "id": "first", "path": "horses", "speed": 89, "interval": 6, "roles": ["groom", "buyer"], "hours": "early"},
-		{"map": "guanbei.horse_market", "id": "feed", "path": "trough", "speed": 76, "interval": 7, "roles": ["groom", "porter"], "hours": "open"},
-		{"map": "guanbei.horse_market", "id": "bidding", "path": "horses", "speed": 79, "interval": 5, "roles": ["buyer", "drover", "buyer", "groom"], "hours": "busy"},
-		{"map": "guanbei.horse_market", "id": "wine", "path": "wine", "speed": 73, "interval": 5, "roles": ["guest", "buyer"], "hours": "busy"},
+		{"map": "guanbei.horse_market", "id": "feed", "path": "trough", "speed": 76, "interval": 6, "roles": ["groom"], "hours": "open"},
+		{"map": "guanbei.horse_market", "id": "bidding", "path": "horses", "speed": 79, "interval": 4.3, "roles": ["buyer", "drover", "buyer"], "hours": "busy"},
+		{"map": "guanbei.horse_market", "id": "wine", "path": "wine", "speed": 73, "interval": 7, "roles": ["guest"], "hours": "busy"},
 		{"map": "guanbei.horse_market", "id": "supper", "path": "wine", "speed": 91, "interval": 8, "roles": ["guest"], "hours": "late"},
 		{"map": "guanbei.horse_market", "id": "home", "path": "horses", "speed": 84, "interval": 13, "roles": ["home"], "hours": "late", "reverse": true}
 	],
