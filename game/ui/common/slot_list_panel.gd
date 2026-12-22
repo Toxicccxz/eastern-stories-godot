@@ -26,8 +26,8 @@ const SHEET_LEAST: Vector2 = Vector2(300.0, 240.0)
 const OPEN_SECONDS: float = 0.22
 const SLIDE: float = 90.0
 ## How far everything round the page's paper steps back, and the title round the sheet.
-const SHADE: float = 0.62
-const SHADE_SHEET: float = 0.5
+const SHADE: float = 0.5
+const SHADE_SHEET: float = 0.4
 ## The note a question is asked on: no narrower, and this far inside the screen.
 const NOTE_LEAST: float = 300.0
 const BACK_SIZE: Vector2 = Vector2(104.0, 34.0)

@@ -23,8 +23,8 @@ const PETALS: int = 5
 const SEALS_MOST: int = 7
 const SEAL_HALF: float = 7.0
 const SEAL_STEP: float = 19.0
-const SILK := Color("5a3420")
-const SILK_LIGHT := Color("7a4c2e")
+const SILK := Color("95602f")
+const SILK_LIGHT := Color("b8844a")
 const PETAL := Color("cf8a63")
 
 var picture: Texture2D

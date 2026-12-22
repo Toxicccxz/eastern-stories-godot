@@ -7,11 +7,11 @@ extends RefCounted
 ## verdigris, worn-through lacquer). Every UI colour comes from here.
 
 const INK := Color("1d1612")
-const EBONY := Color("2e2119")
-const EBONY_SIDE := Color("1a120d")
-const WOOD := Color("8a5a35")
-const WOOD_SIDE := Color("5a3820")
-const PLANK := Color("a06a3e")
+const EBONY := Color("553823")
+const EBONY_SIDE := Color("2f1d12")
+const WOOD := Color("9a683e")
+const WOOD_SIDE := Color("6a4428")
+const PLANK := Color("b67e4b")
 const STONE := Color("6f7a80")
 const STONE_SIDE := Color("454d52")
 const LACQUER := Color("a3301f")
@@ -25,9 +25,9 @@ const MUTED := Color("b8a689")
 const DIM := Color("7c6b58")
 const WARNING := Color("ff9f86")
 ## The ordinary button's wood, and the iron used for fittings and scroll thumbs.
-const BUTTON_WOOD := Color("583825")
-const BUTTON_SIDE := Color("31190e")
-const BUTTON_SUNK := Color("432319")
+const BUTTON_WOOD := Color("7a4f31")
+const BUTTON_SIDE := Color("472a1a")
+const BUTTON_SUNK := Color("5c3823")
 const BUTTON_TEXT := Color("ffedc6")
 const BUTTON_LIT := Color("fff7d8")
 const BUTTON_BRASS := Color("b08956")
@@ -58,16 +58,22 @@ const BONE_TILE := Color("d8cdb6")
 const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
-## Indigo in the interaction panels. The bag uses warm wood and a padded green lining.
-const INDIGO := Color("5a3822")
-const INDIGO_HOVER := Color("70492d")
+## The interaction window's cloth bookmarks. The bag: paper sheets in a tray of honey wood.
+const INDIGO := Color("7a4e2e")
+const INDIGO_HOVER := Color("91603a")
 const COTTON := Color("dccbad")
 const COTTON_TEXT := Color("f3e8d2")
-const BAG_LINING := Color("2d1b12")
-const BAG_HOVER := Color("56351f")
-const BAG_SELECTED := Color("704628")
-const BAG_SLOT := Color("21130c")
-const BAG_WORN := Color("64402a")
+## Honey wood: the light boards things are laid out on (the bag's tray, 声望's wall).
+const HONEY := Color("b98a55")
+const HONEY_FOOT := Color("d2a76d")
+const BAG_LINING := Color("efd9ac")
+const BAG_HOVER := Color("f6e6c1")
+const BAG_SELECTED := Color("dfba7a")
+const BAG_SLOT := Color("e4cd9c")
+const BAG_WORN := Color("fbefd0")
+const BAG_LINING_FOOT := Color("fdf1d3")
+const BAG_INK := Color("6b4a2c")
+const BAG_EDGE := Color("a07a48")
 ## The paper tag: the wash behind the thing, a number's tile, better and worse in ink, its nail.
 const PAPER_WASH := Color("d9c9a3")
 const PAPER_TILE := Color("e3d6b4")
@@ -84,7 +90,7 @@ const SEPIA := Color("7a6247")
 ## The focus rim and cursor.
 const FOCUS := LANTERN
 ## A recess cut into the wood (a text field, a scroll track).
-const WELL := Color("251b15")
+const WELL := Color("3a2719")
 ## A name on a plate.
 const LIGHT_TEXT := Color("fff3dc")
 ## The title's voxel letters: the face over two darker side layers.
@@ -93,7 +99,7 @@ const SIDE_LIGHT := Color("6b3a22")
 const SIDE_DARK := Color("2a160d")
 ## Full-screen dims behind a dialog: warm ink, not blue-black.
 const SCRIM := Color(0.06, 0.04, 0.03, 0.9)
-const SCRIM_LIGHT := Color(0.06, 0.04, 0.03, 0.72)
+const SCRIM_LIGHT := Color(0.06, 0.04, 0.03, 0.5)
 ## 战斗演出 A (DECISIONS「战斗演出 A」): the shade over the scene in a fight — lighter in a
 ## 切磋 (the scene reads through), deeper and blood-dark in a 死斗.
 const SCRIM_SPAR := Color(0.06, 0.04, 0.03, 0.45)

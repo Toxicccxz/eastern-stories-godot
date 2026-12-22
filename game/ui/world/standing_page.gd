@@ -329,8 +329,9 @@ func _arrange() -> void:
 
 
 func _draw() -> void:
-	# The beam, and a plaque over each layer's run of banners.
+	# The wall, the beam, and a plaque over each layer's run of banners.
 	var w: float = size.x
+	BagCloth.draw_boards(self, Rect2(Vector2.ZERO, size))
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP, w - BEAM_INSET * 2.0, BEAM_HIGH), UiPalette.WOOD)
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP + BEAM_HIGH - 5.0, w - BEAM_INSET * 2.0, 5.0), UiPalette.WOOD_SIDE)
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP, w - BEAM_INSET * 2.0, 2.0), UiPalette.PLANK)

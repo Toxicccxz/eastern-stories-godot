@@ -178,7 +178,7 @@ static func button(item: Button, rect: Rect2, primary: bool = false) -> void:
 
 
 static func backdrop(c: Control) -> void:
-	Ink.grad(c, Rect2(Vector2.ZERO, c.size), Color("201e1cce"), Color("201209ee"), true)
+	Ink.grad(c, Rect2(Vector2.ZERO, c.size), Color("4a3221c0"), Color("3a2415dd"), true)
 
 
 static func line(c: Control, x: float, y: float, width: float, color: Color) -> void:
@@ -193,8 +193,8 @@ static func paper(c: Control, split: float) -> void:
 	var sheet := Rect2(56, 46, 1168, 622)
 	for i: int in 10:
 		c.draw_rect(Rect2(60, 59, 1168, 622).grow(i * 2.0), Color(0, 0, 0, 0.037))
-	c.draw_rect(sheet.grow(17), Color("241b13"))
-	c.draw_rect(sheet.grow(15), Color("5b331f"))
+	c.draw_rect(sheet.grow(17), Color("4a2f1c"))
+	c.draw_rect(sheet.grow(15), Color("85532f"))
 	c.draw_rect(sheet.grow(11), Color("c8a469"), false, 2)
 	for y: int in range(37, 680, 8):
 		for x: int in [45, 1233]:

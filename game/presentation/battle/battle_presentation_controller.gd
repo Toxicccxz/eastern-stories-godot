@@ -1288,7 +1288,7 @@ func _build() -> void:
 	_strip.name = "RecentStrip"
 	var strip_style := StyleBoxFlat.new()
 	# Open, the strip lies over the cards: nearly opaque so their rows do not read through.
-	strip_style.bg_color = UiPalette.SCRIM
+	strip_style.bg_color = Color(UiPalette.EBONY_SIDE, 0.85)
 	strip_style.content_margin_left = 10
 	strip_style.content_margin_right = 10
 	strip_style.content_margin_top = 1
@@ -1375,7 +1375,7 @@ func _build() -> void:
 func _draw_header() -> void:
 	var width: float = _header.size.x
 	var foot: float = _header.size.y + 3.0
-	var ink := Color("21170ff2")
+	var ink := Color("4a2f1df2")
 	var fade := Color(ink, 0.0)
 	_header.draw_rect(Rect2(-64, -64, width + 128, foot + 64), ink)
 	_header.draw_polygon(PackedVector2Array([

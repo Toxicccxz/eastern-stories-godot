@@ -210,7 +210,7 @@ func _draw_toast(toast: Toast) -> void:
 	var c := toast.panel
 	var h := c.size.y
 	var area := Rect2(Vector2.ZERO, c.size)
-	HudArt.Ink.grad(c, area, Color("2b1a11fc"), Color("4b2e1def"))
+	HudArt.Ink.grad(c, area, Color("5a3823fc"), Color("7a4f31ef"))
 	c.draw_rect(area.grow(-1), Color("c2965d"), false)
 	var colored := toast.entry != null and toast.entry.colored
 	c.draw_rect(Rect2(3, 3, 28, h - 6), HudArt.RED if colored else Color("937039"))

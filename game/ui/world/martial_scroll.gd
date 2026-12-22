@@ -7,7 +7,7 @@ const Paper := preload("res://ui/common/settings_book_art.gd")
 const BRASS := Color("bf9158")
 const PEN := Color("392819")
 const TAN := Color("e3ca98")
-const JADE := Color("5f3a22")
+const JADE := Color("7a4e2e")
 const MARGIN := 20
 
 var _body: HBoxContainer

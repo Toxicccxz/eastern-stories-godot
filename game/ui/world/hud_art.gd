@@ -5,7 +5,7 @@ extends RefCounted
 
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Book := preload("res://ui/common/settings_book_art.gd")
-const JADE := Color("5a3822")
+const JADE := Color("654026")
 const PAPER := Color("f6e7c4")
 const RED := Color("a43521")
 const PEN := Color("3e2d20")
@@ -24,7 +24,7 @@ static func margins(left: int, top: int, right: int, bottom: int) -> StyleBoxEmp
 
 
 static func button(item: Button, primary: bool) -> void:
-	var fill: Color = RED if primary else Color("6b452b")
+	var fill: Color = RED if primary else Color("85573a")
 	for key: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		var box := Book.box(fill if key == "normal" else fill.lightened(0.14), Color("bf995f"), 1, 8)
 		box.set_corner_radius_all(2)
@@ -139,10 +139,10 @@ static func note(label: Label) -> void:
 ## The heading scrolls with its numbers even when the rest of the card is taller than the screen.
 static func heading(c: Control, hero: Texture2D) -> void:
 	var r := Rect2(Vector2.ZERO, c.size)
-	Ink.grad(c, r, Color("2d1b12"), Color("633d25"), true)
+	Ink.grad(c, r, Color("6b4329"), Color("915f3a"), true)
 	c.draw_rect(r.grow(-3), Color("b9925c"), false)
 	var p := Vector2(41, roundf(c.size.y * 0.5))
-	c.draw_circle(p, 35, Color("24160e"))
+	c.draw_circle(p, 35, Color("5a3822"))
 	c.draw_circle(p, 33, Color("f0cf92"))
 	c.draw_circle(p + Vector2(11, -11), 16, Color("c64f30"))
 	if hero != null:

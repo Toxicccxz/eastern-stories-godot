@@ -1,7 +1,7 @@
 extends RefCounted
 ## Stationary cloth and paper. Only the birds and the traveller's mark redraw each frame.
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const JADE := Color("5a3822")
+const JADE := Color("6b4428")
 const NIGHT := Color("2f1a10")
 const PALE := Color("ffefcf")
 const DARK := Color("31251b")
@@ -37,7 +37,7 @@ static func binding(c: Control, split: float, title: String) -> void:
 			c.draw_rect(Rect2(a - 5, b - 5, 10, 10), tint, false, 1)
 			Ink.diamond(c, Vector2(a, b), 2.3, tint)
 	var cloth := Rect2(0, 0, split, h)
-	Ink.grad(c, cloth, Color("74432a"), Color("3b2014"), true)
+	Ink.grad(c, cloth, Color("9c633b"), Color("6e4429"), true)
 	for y: int in range(12, int(h) - 2, 9):
 		for x: int in range(13 + (y % 18), int(split) - 11, 27):
 			for radius: float in [4, 8, 12]:
@@ -109,7 +109,7 @@ static func hills(c: Control) -> void:
 	noise.frequency = 0.009
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2544
-	var shades: Array[Color] = [Color("dcc597"), Color("c3a173"), Color("98704a"), Color("65432b"), Color("3d2517")]
+	var shades: Array[Color] = [Color("e3cda0"), Color("cfae7e"), Color("aa8055"), Color("7d5537"), Color("553721")]
 	for k: int in shades.size():
 		var tint: Color = shades[k]
 		noise.seed = 1783 + k * 5
@@ -139,4 +139,4 @@ static func hills(c: Control) -> void:
 		for xx: int in [-3, 1]:
 			c.draw_rect(Rect2(xx, py + 6, 2, 3), GOLD)
 	c.draw_set_transform(Vector2.ZERO)
-	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("3d251700"), Color("2b190fef"), true)
+	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("55372100"), Color("402818ef"), true)

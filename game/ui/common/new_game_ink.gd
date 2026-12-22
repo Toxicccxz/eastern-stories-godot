@@ -146,7 +146,7 @@ static func swash(c: Control) -> void:
 	for i: int in 38:
 		var t := i / 38.0
 		var x := rng.randf_range(4, 52) + absf(t - 0.5) * 75
-		c.draw_rect(Rect2(x, i * 3, 580 - x - rng.randf_range(5, 57) - absf(t - 0.5) * 65, 4), Color("141917", clampf(sin(t * PI) * 2.8, 0, 0.97)))
+		c.draw_rect(Rect2(x, i * 3, 580 - x - rng.randf_range(5, 57) - absf(t - 0.5) * 65, 4), Color("2b1c13", clampf(sin(t * PI) * 2.8, 0, 0.97)))
 	for i: int in 2:
 		c.draw_rect(Rect2(90 + i * 27, 101 + 4 * i, 387 - 54 * i, 2), Color("dcb46a"))
 

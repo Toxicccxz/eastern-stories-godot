@@ -573,7 +573,7 @@ func _frame(pick: Button) -> void:
 
 func _draw() -> void:
 	var box := Rect2(Vector2(-6, -2), size + Vector2(12, 4))
-	draw_rect(box, Color("22170ff5"))
+	draw_rect(box, Color("4a2f1df2"))
 	for y: float in [box.position.y, box.end.y]:
 		draw_line(Vector2(-6, y), Vector2(box.end.x, y), Color(UiPalette.GOLD, 0.64))
 

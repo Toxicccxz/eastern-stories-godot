@@ -275,11 +275,11 @@ func _buttons(kind_name: StringName, kind: int, top: Color, side: Color, text: C
 	set_font_size("font_size", kind_name, BODY_SIZE)
 
 
-## A wood index and jade lining. The red tab is the category, gold marks the selected item.
+## A ledger on paper. The red tab is the category, a red edge marks the selected item.
 func _bag_rows(row_pad: Vector4) -> void:
 	_variation(&"BagRowButton", &"RowButton")
 	var plain := StyleBoxFlat.new()
-	plain.bg_color = Color(UiPalette.OUTLINE, 0.08)
+	plain.bg_color = Color.TRANSPARENT
 	plain.border_width_bottom = 1
 	plain.border_color = Color(UiPalette.PAPER_SIDE, 0.35)
 	var under := StyleBoxFlat.new()
@@ -289,7 +289,7 @@ func _bag_rows(row_pad: Vector4) -> void:
 	read.border_width_left = 3
 	read.border_width_top = 1
 	read.border_width_bottom = 1
-	read.border_color = UiPalette.LANTERN
+	read.border_color = UiPalette.LACQUER
 	for box: StyleBoxFlat in [plain, under, read]:
 		box.content_margin_left = 10.0
 		box.content_margin_top = 3.0
@@ -301,21 +301,22 @@ func _bag_rows(row_pad: Vector4) -> void:
 	set_stylebox("hover", &"BagRowButton", under)
 	for state: String in ["pressed", "hover_pressed"]:
 		set_stylebox(state, &"BagRowButton", read)
-	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
-		set_color(state, &"BagRowButton", UiPalette.COTTON_TEXT)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		set_color(state, &"BagRowButton", UiPalette.INK)
+	set_color("font_shadow_color", &"BagRowButton", Color.TRANSPARENT)
 	_variation(&"BagPatchButton", &"Button")
 	var patch := Vector4(8, 5, 8, 6)
-	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.BUTTON_WOOD, patch))
-	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.WOOD, patch))
-	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.NAIL, patch))
+	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.BAG_SLOT, patch))
+	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.BAG_WORN, patch))
+	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.BAG_SELECTED, patch))
 	for state: String in ["pressed", "hover_pressed"]:
 		set_stylebox(state, &"BagPatchButton", _patch(UiPalette.LACQUER, patch))
 	set_stylebox("focus", &"BagPatchButton", UiBlocks.rim())
 	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
-		set_color(state, &"BagPatchButton", UiPalette.COTTON)
+		set_color(state, &"BagPatchButton", UiPalette.INK)
 	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
 		set_color(state, &"BagPatchButton", UiPalette.LIGHT_TEXT)
-	set_color("font_disabled_color", &"BagPatchButton", Color(UiPalette.COTTON, 0.4))
+	set_color("font_disabled_color", &"BagPatchButton", Color(UiPalette.BAG_INK, 0.5))
 	set_font_size("font_size", &"BagPatchButton", BODY_SIZE)
 
 
@@ -323,7 +324,7 @@ func _patch(face: Color, content: Vector4) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = face
 	box.set_border_width_all(2)
-	box.border_color = UiPalette.NAIL
+	box.border_color = UiPalette.BAG_EDGE
 	box.anti_aliasing = false
 	box.content_margin_left = content.x
 	box.content_margin_top = content.y
@@ -345,7 +346,7 @@ func _rows() -> void:
 	set_stylebox("normal", &"RowButton", flat)
 	set_stylebox("disabled", &"RowButton", flat)
 	set_stylebox("hover", &"RowButton", _mat(KIND.WOOD, UiPalette.EBONY.lightened(0.1), UiPalette.EBONY_SIDE, 64, 20, 5, 1, 71, row_pad))
-	var chosen: PixelBox = _mat(KIND.WOOD, Color("5a3a22"), Color("2e1d10"), 64, 20, 5, 1, 71, row_pad)
+	var chosen: PixelBox = _mat(KIND.WOOD, Color("8a5d3a"), Color("452b19"), 64, 20, 5, 1, 71, row_pad)
 	for state: String in ["pressed", "hover_pressed"]:
 		set_stylebox(state, &"RowButton", chosen)
 	set_stylebox("focus", &"RowButton", UiBlocks.rim())
@@ -361,8 +362,8 @@ func _rows() -> void:
 	var slot_sunk := Vector4(30, 13, 16, 9)
 	var board: Color = UiPalette.EBONY.lightened(0.06)
 	set_stylebox("normal", &"SlotButton", _mat(KIND.WOOD, board, UiPalette.EBONY_SIDE, 64, 22, 6, 3, 79, slot_pad, true, 0, true))
-	set_stylebox("hover", &"SlotButton", _mat(KIND.WOOD, Color("4a3220"), Color("24170e"), 64, 22, 6, 3, 79, slot_pad, true, 0, true))
-	set_stylebox("pressed", &"SlotButton", _mat(KIND.WOOD, Color("5a3a22"), Color("2e1d10"), 64, 22, 6, 1, 79, slot_sunk, true, 0, true, 2))
+	set_stylebox("hover", &"SlotButton", _mat(KIND.WOOD, Color("7a5233"), Color("3d2616"), 64, 22, 6, 3, 79, slot_pad, true, 0, true))
+	set_stylebox("pressed", &"SlotButton", _mat(KIND.WOOD, Color("8a5d3a"), Color("452b19"), 64, 22, 6, 1, 79, slot_sunk, true, 0, true, 2))
 	set_stylebox("hover_pressed", &"SlotButton", get_stylebox("pressed", &"SlotButton"))
 	set_stylebox("disabled", &"SlotButton", _mat(KIND.WOOD, board.lerp(UiPalette.INK, 0.5), UiPalette.EBONY_SIDE, 64, 22, 6, 3, 79, slot_pad, true, 0, true))
 	set_stylebox("focus", &"SlotButton", UiBlocks.rim())

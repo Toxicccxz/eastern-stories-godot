@@ -85,7 +85,7 @@ func _init() -> void:
 	list_scroll.name = "PlayerInventoryScroll"
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list_scroll.follow_focus = true
-	GameTheme.tint_scroll(list_scroll, UiPalette.NAIL, UiPalette.BUTTON_BRASS)
+	GameTheme.tint_scroll(list_scroll, UiPalette.PAPER_WASH, UiPalette.WOOD)
 	add_child(list_scroll)
 	rows = VBoxContainer.new()
 	rows.name = "PlayerInventoryRows"
@@ -95,7 +95,7 @@ func _init() -> void:
 	empty_label = Label.new()
 	empty_label.name = "PlayerInventoryEmptyLabel"
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	empty_label.add_theme_color_override("font_color", Color(UiPalette.COTTON, 0.8))
+	empty_label.add_theme_color_override("font_color", Color(UiPalette.BAG_INK, 0.8))
 	add_child(empty_label)
 	purse = Button.new()
 	purse.name = "PlayerInventoryPurse"
@@ -110,7 +110,7 @@ func _init() -> void:
 	burden_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	burden_note.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	burden_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	burden_note.add_theme_color_override("font_color", Color(UiPalette.COTTON, 0.9))
+	burden_note.add_theme_color_override("font_color", Color(UiPalette.BAG_INK, 0.9))
 	add_child(burden_note)
 	tag = BagTag.new()
 	add_child(tag)
@@ -306,25 +306,11 @@ func _draw_case() -> void:
 	var half := size * 0.5 - Vector2(5, 5)
 	var outside := Rect2(-half, half * 2.0)
 	draw_rect(Rect2(outside.position + Vector2(3, 5), outside.size), Color("0b0605ba"))
-	Ink.grad(self, outside, Color("844d2d"), Color("4b2d20"), true)
+	Ink.grad(self, outside, Color("9a6238"), Color("6b4027"), true)
 	draw_rect(outside, UiPalette.OUTLINE, false, 2)
 	draw_rect(outside.grow(-3), Color("ca985b"), false, 1)
 	var inside := outside.grow(-11)
-	Ink.grad(self, inside, Color("40271c"), Color("663e29"), true)
-	# Knots and grain are stable when the menu reopens and never use the game's RNG.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 719
-	for board: int in 6:
-		var start := inside.position.y + board * inside.size.y / 6.0
-		if board > 0:
-			draw_line(Vector2(inside.position.x, start), Vector2(inside.end.x, start), Color("24160fa8"), 2)
-			draw_line(Vector2(inside.position.x, start + 1), Vector2(inside.end.x, start + 1), Color("e4a3644a"))
-		for i: int in 26:
-			var y := start + rng.randf_range(1.0, inside.size.y / 6.0)
-			var x := rng.randf_range(inside.position.x, inside.end.x)
-			var end := minf(inside.end.x, x + rng.randf_range(15.0, 155.0))
-			draw_line(Vector2(x, y), Vector2(end, y), Color("ffc98a15") if i % 3 == 0 else Color("160a081e"))
-	draw_rect(inside, Color("29160e"), false, 3)
+	draw_boards(self, inside)
 	for sign_xy: Vector2 in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
 		var p := half * sign_xy
 		for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
@@ -338,13 +324,31 @@ func _draw_case() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## The same deep green lining holds both objects and the worn equipment.
-static func draw_patch(on: CanvasItem, rect: Rect2, shown: float = 1.0) -> void:
-	on.draw_rect(rect, Color(UiPalette.OUTLINE, shown))
-	on.draw_rect(rect.grow(-2), Color(UiPalette.BAG_LINING, shown))
-	on.draw_rect(rect.grow(-3), Color(UiPalette.OURS, 0.55 * shown), false, 1)
-	on.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), Color(UiPalette.NAIL, shown))
-	on.draw_rect(Rect2(rect.position + Vector2.DOWN * (rect.size.y - 1), Vector2(rect.size.x, 1)), Color(UiPalette.PAPER_SIDE, shown))
+## Six boards of honey wood, lighter toward the foot (the bag's tray, the wall behind 声望's banners).
+static func draw_boards(on: Control, inside: Rect2) -> void:
+	Ink.grad(on, inside, UiPalette.HONEY, UiPalette.HONEY_FOOT, true)
+	# Knots and grain are stable when the menu reopens and never use the game's RNG.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 719
+	for board: int in 6:
+		var start := inside.position.y + board * inside.size.y / 6.0
+		if board > 0:
+			on.draw_line(Vector2(inside.position.x, start), Vector2(inside.end.x, start), Color("7a4f2c90"), 2)
+			on.draw_line(Vector2(inside.position.x, start + 1), Vector2(inside.end.x, start + 1), Color("f4d29a70"))
+		for i: int in 26:
+			var y := start + rng.randf_range(1.0, inside.size.y / 6.0)
+			var x := rng.randf_range(inside.position.x, inside.end.x)
+			var end := minf(inside.end.x, x + rng.randf_range(15.0, 155.0))
+			on.draw_line(Vector2(x, y), Vector2(end, y), Color("fff0c830") if i % 3 == 0 else Color("6a3d1a22"))
+	on.draw_rect(inside, UiPalette.WOOD_SIDE, false, 3)
+
+
+## The sheets the list and the worn things lie on.
+static func draw_patch(on: Control, rect: Rect2, shown: float = 1.0) -> void:
+	on.draw_rect(Rect2(rect.position + Vector2(2, 4), rect.size), Color(UiPalette.WOOD_SIDE, 0.45 * shown))
+	Ink.grad(on, rect, Color(UiPalette.BAG_LINING, shown), Color(UiPalette.BAG_LINING_FOOT, shown), true)
+	on.draw_rect(rect, Color(UiPalette.WOOD_SIDE, shown), false, 1)
+	on.draw_rect(rect.grow(-4), Color(UiPalette.BAG_EDGE, 0.8 * shown), false, 1)
 
 
 ## A small vermilion seal (what is in hand, what is worn): `mark` on it where the shown
