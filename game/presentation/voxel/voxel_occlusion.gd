@@ -27,7 +27,7 @@ var roots: Array[Node3D] = []
 ## (occlusion_mask: show_reveal). Empty: none.
 var show: Dictionary = {}
 ## Painted words on a board or flag use the font renderer, outside the mesh shader.
-var _inscriptions: Dictionary[Label3D, float] = {}
+var _inscriptions: Dictionary[Label3D, Vector2] = {}
 ## Other materials sharing the same openings (the meadow's grass).
 var _sharing: Array[ShaderMaterial] = []
 ## Plain occluders (DECISIONS「手机画质」; the view sets it from the 画质): an occluder no subject
@@ -74,7 +74,7 @@ func register(root: Node3D, moves: bool = false) -> void:
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		if node is Label3D:
 			var label := node as Label3D
-			_inscriptions[label] = label.modulate.a
+			_inscriptions[label] = Vector2(label.modulate.a, label.outline_modulate.a)
 			continue
 		if not (node is MultiMeshInstance3D or node is MeshInstance3D):
 			continue
@@ -253,16 +253,34 @@ func _fade_inscriptions(basis: Basis, spines: PackedVector4Array) -> void:
 	for label: Label3D in _inscriptions:
 		if not is_instance_valid(label) or not label.is_visible_in_tree():
 			continue
-		var ink := (screen * label.global_transform) * label.get_aabb()
+		var face := screen * label.global_transform
+		var ink := face * label.get_aabb()
+		var normal := face.basis.z.normalized()
+		if normal.z < 0.0:
+			normal = -normal
 		var opacity := 1.0
 		for body: AABB in bodies:
-			if ink.end.z <= body.position.z + 0.12:
+			# At a counter the lettering can project beside a customer's head while
+			# the customer is on the front side of the board (local_reveal).
+			if ink.end.z <= body.position.z + 0.12 or normal.dot(body.get_center() - face.origin) > 0.3:
 				continue
 			var gap := (ink.position - body.end).max(body.position - ink.end)
 			opacity = minf(opacity, smoothstep(0.35, 0.78, maxf(gap.x, gap.y)))
+		if not show.is_empty():
+			# The same ray as show_reveal, accounting for the width of the lettering.
+			var inverse := Transform3D(show["inverse"] as Projection)
+			var letters := (inverse * label.global_transform) * label.get_aabb()
+			var box: Vector4 = show["box"]
+			var span: Vector2 = show["span"]
+			var low := Vector3(box.x, span.x, box.y) - letters.size * 0.5
+			var high := Vector3(box.z, span.y, box.w) + letters.size * 0.5
+			if AABB(low, high - low).intersects_ray(letters.get_center(), inverse.basis * -basis.z) != null:
+				opacity = 0.0
 		var alpha := _inscriptions[label] * opacity
-		if not is_equal_approx(label.modulate.a, alpha):
-			label.modulate.a = alpha
+		if not is_equal_approx(label.modulate.a, alpha.x):
+			label.modulate.a = alpha.x
+		if not is_equal_approx(label.outline_modulate.a, alpha.y):
+			label.outline_modulate.a = alpha.y
 
 
 ## plain_when_clear, under the loading screen: the grid for `camera`'s angle and every surface on
