@@ -79,7 +79,7 @@
       ]
     },
     "rock": {
-      "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2], "joint": 0.017,
+      "style": "slabs", "hewn": true, "grain": 0.4, "lengths": [2, 2], "depths": [2, 2], "joint": 0.017,
       "stones": ["62554f", "5a5351", "635855", "716157", "675b54:glazed_clay"],
       "worn": ["726458", "7e6959"], "bed": "3f322f", "broken": 0.028, "crack": "3b3031"
     },

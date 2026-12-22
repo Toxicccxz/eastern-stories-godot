@@ -3,8 +3,9 @@
 uniform float wet = 0.0;
 // 1: pools gather on the paving (the trial's third look).
 uniform float mirror = 0.0;
-// The paved map, a texel a cell (1 paving .. 0 earth and grass), and the map's place: its
-// north-west corner (x, z) and one over its size.
+// The paved map, a texel a cell (red: 1 paving .. 0 earth and grass; green: the grain of a
+// sheltered stone floor, `grain_at`), and the map's place: its north-west corner (x, z) and one
+// over its size.
 uniform sampler2D paved : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 paved_rect = vec4(0.0, 0.0, 1.0, 1.0);
 // Where pools begin on their noise once soaked (lower: more of them) and how broad they lie.
@@ -30,6 +31,14 @@ vec2 wet_block(vec2 at) {
 // How much of the ground at `at` (world x, z) is paving.
 float paved_at(vec2 at) {
 	return texture(paved, (at - paved_rect.xy) * paved_rect.zw).r;
+}
+
+// How strongly the stone laid at `at` shows its grain under a roof (a ground style's `grain`).
+// Read cell by cell: blended, the stones along a wall would lose theirs.
+float grain_at(vec2 at) {
+	ivec2 cells = textureSize(paved, 0);
+	ivec2 cell = ivec2(floor((at - paved_rect.xy) * paved_rect.zw * vec2(cells)));
+	return texelFetch(paved, clamp(cell, ivec2(0), cells - 1), 0).g;
 }
 
 // How much of a pool lies on the paving at `block` (wet_block()): where the low noise says the

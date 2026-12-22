@@ -9,7 +9,7 @@
   "surfaces": {"snow.smithy": "rock"},
   "ground": {
     "boundary": {"colors": ["302a31", "343238", "443937"]},
-    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["4f4e52", "625c5a", "685958", "55555a", "625d60", "78706a"], "bed": "353037", "joint": 0.024, "cracks": 0.28, "broken": 0.13, "sunk": 0.04, "tufts": 0, "worn": ["817372", "79716c"]}
+    "rock": {"style": "slabs", "grain": 0.7, "lengths": [2, 3], "depths": [1, 2], "stones": ["4f4e52", "625c5a", "685958", "55555a", "625d60", "78706a"], "bed": "353037", "joint": 0.024, "cracks": 0.28, "broken": 0.13, "sunk": 0, "tufts": 0, "worn": ["817372", "79716c"]}
   },
   "light": {
     "ambient": {"dawn": "b999a4", "day": "b5c6d2", "dusk": "bd9391", "night": "8888c1", "midnight": "817eb8"},

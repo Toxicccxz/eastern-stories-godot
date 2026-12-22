@@ -19,8 +19,8 @@
     {"rect": [-320, -224, -66, -80], "from": ["floor_yard"], "to": "rock", "note": "烟熏的青砖环着两眼灶。"}
   ],
   "ground": {
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 4], "depths": [1, 2, 2], "stones": ["87725d", "806f58", "958069", "8b755e", "837058", "866752", "725d4c"], "bed": "564838", "joint": 0.016, "cracks": 0.124, "broken": 0.047, "sunk": 0.018, "tufts": 0, "worn": ["9e825f", "afa078"]},
-    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 2, 3], "depths": [1, 1], "stones": ["655955", "524c4a", "60524b", "584e49"], "bed": "393338", "joint": 0.016, "cracks": 0.068, "broken": 0.021, "sunk": 0.018, "tufts": 0, "worn": ["7f7063", "877767"]},
+    "floor_yard": {"style": "slabs", "hewn": true, "grain": 0.65, "lengths": [2, 3, 4], "depths": [1, 2, 2], "stones": ["87725d", "806f58", "958069", "8b755e", "837058", "866752", "725d4c"], "bed": "564838", "joint": 0.016, "cracks": 0.124, "broken": 0.047, "sunk": 0.018, "tufts": 0, "worn": ["9e825f", "afa078"]},
+    "rock": {"style": "slabs", "hewn": true, "grain": 0.65, "lengths": [2, 2, 3], "depths": [1, 1], "stones": ["655955", "524c4a", "60524b", "584e49"], "bed": "393338", "joint": 0.016, "cracks": 0.068, "broken": 0.021, "sunk": 0.018, "tufts": 0, "worn": ["7f7063", "877767"]},
     "boundary": {"colors": ["44302a", "503930", "362529"]}
   },
   "light": {

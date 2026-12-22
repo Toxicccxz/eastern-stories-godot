@@ -526,6 +526,15 @@ func _check_courses(ground: VoxelGround, cells: Dictionary[Vector2i,String], fai
 				beds.append(rect)
 		if not covered or area!=23*16*16:
 			failures.append("shared cuts leave no overlaps, holes or stone in the doorway")
+		# No loose dark squares on the faces: they read as dirt lying on the floor.
+		var faces := 0
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]=="6f6c5e" or batch["color"]=="5e6968":
+				continue
+			for pose: Transform3D in batch["transforms"]:
+				faces += 1 if is_equal_approx(pose.basis.y.length(),0.09) else 1000
+		if hewn and faces!=beds.size():
+			failures.append("a hewn course is its stones and their cracks, nothing laid on top")
 		if fitted!=worn:
 			failures.append("old courses break the grid while formal stone keeps it")
 		if hewn and worn and stream!=ground.rng.state:

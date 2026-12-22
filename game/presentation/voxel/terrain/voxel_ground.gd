@@ -334,8 +334,9 @@ class DressedFlag:
 
 ## Old 大石板 (layout `ground`: {"style": "slabs", "lengths": [min, max] cells along a row,
 ## "depths": [min, max] cells deep, "stones": [...], "worn": [...], "bed": the joints,
-## "cracks", "broken", "sunk": chances, "moss", "tufts"}): big flags laid long ago and walked on
-## since (square.c: 整齐地铺著大石板). A whole stretch is laid at once, row by row in random
+## "cracks", "broken", "sunk": chances, "moss", "tufts", "grain": how strongly the stone's own
+## grain and worn rim show under a roof, 0 .. 1; out of doors the map's `stone_wear` says}): big
+## flags laid long ago and walked on since (square.c: 整齐地铺著大石板). A whole stretch is laid at once, row by row in random
 ## lengths and depths, so the joints wander instead of lining up; each stone is a little skewed,
 ## tilted and set high or low, worn at the corners, now and then cracked through, broken in two
 ## or sunk with mud and grass in the gap. No stone crosses a doorway, a building or other ground.
@@ -672,16 +673,6 @@ func _hewn_flag(p: Vector3, size: Vector3, flag: DressedFlag, style: Dictionary,
 	if _ring != null:
 		_ring.inlay(shapes,parent,face,size,mark)
 	var side := across if mark&32 else -across
-	if _ring==null and (mark>>12)%100<variation*48:
-		# An occasional worn edge; the shallow steps sit inside the face.
-		var bite := minf(width*0.14,0.0625)
-		var edge := axis if mark&64 else -axis
-		var along := length*0.5-bite*((mark>>18)%4)
-		var chip := face+edge*along+side*(width*0.5)
-		var cut := shapes.color(tint).lerp(Color(mortar_color(style)),0.55).to_html(false)
-		shapes.box(parent,chip-edge*bite-side*bite*0.5,axis*bite*2+across*bite+Vector3.UP*0.008,cut)
-		if mark&256:
-			shapes.box(parent,chip-edge*bite*0.5-side*bite*1.5,axis*bite+across*bite+Vector3.UP*0.008,cut)
 	if mark%100<float(style.get("broken",0.11))*100:
 		_fissure(face,size,mark,style)
 	if style.has("moss") and mark%997<float(style.get("moss_chance",0.1))*997:

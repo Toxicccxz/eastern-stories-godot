@@ -71,6 +71,8 @@ var _low_walls: Node3D
 var ground: VoxelGround
 ## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
 var wet: VoxelWetGround
+## The same material on the stone floors of a roofed map that ask for their `grain`: never wet.
+var stone_floor: VoxelWetGround
 ## DECISIONS「地图外面」: the land far below and the mist at the map's foot.
 var outside: VoxelOutside
 ## The lowest thing the map shows under itself (a pit's floor, a prop set down by `elevation`).
@@ -299,8 +301,11 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	set_meta("flat",true)
 	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
-		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
+		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)), _grained())
 		shapes.ground_material = wet.material
+	elif _grained():
+		stone_floor = VoxelWetGround.new(0.0, true)
+		shapes.ground_material = stone_floor.material
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -783,8 +788,9 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 				if cells[edge_cell] in ["path","riverbank"] and not ground_styles.get(cells[edge_cell],{}).get("clean",false):
 					ground.dirt(edge_cell)
 		ground.puddles()
-	if wet != null:
-		wet.lay(cells,ground.style_at)
+	for laid: VoxelWetGround in [wet, stone_floor]:
+		if laid != null:
+			laid.lay(cells,ground.style_at)
 
 ## A blocked box takes the nearest open ground along the four axes. Indoors
 ## only continue stone floors. An explicit stone course takes precedence.
@@ -1553,6 +1559,13 @@ func _static_chunk(at: Vector3, reveal: bool = false) -> Node3D:
 		if reveal:
 			occluders.append({"node": _static_chunks[chunk]})
 	return _static_chunks[chunk]
+
+## Whether any ground style of the map asks for the stone's own `grain`.
+func _grained() -> bool:
+	var laid: Array = ground_styles.values()
+	for entry: Dictionary in ground_areas:
+		laid.append_array((entry["styles"] as Dictionary).values())
+	return laid.any(func(style: Dictionary) -> bool: return float(style.get("grain",0.0))>0.0)
 
 ## The ground style at a spot; an area's edge wanders like a seam between kinds.
 func _ground_style(at: Vector2, kind: String) -> Dictionary:

@@ -11,10 +11,10 @@
   },
   "ground": {
     "floor_wood": {
-      "style": "slabs", "lengths": [1, 2], "depths": [1, 1], "hewn": true,
+      "style": "slabs", "lengths": [1, 2], "depths": [1, 1], "grain": 0.75,
       "stones": ["575861", "676562", "626062", "6a6965", "5f5f62", "616065"],
       "worn": ["79716a", "807564"], "bed": "363237", "joint": 0.024, "mud": "53463b",
-      "cracks": 0.079, "crack": "403a3b", "broken": 0.042, "sunk": 0.018, "tufts": 0.0
+      "cracks": 0.079, "crack": "403a3b", "broken": 0.042, "sunk": 0, "tufts": 0.0
     },
     "boundary": {"colors": ["2b2324", "332726", "362d2a"]}
   },
