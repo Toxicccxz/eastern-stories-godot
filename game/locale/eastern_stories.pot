@@ -76502,7 +76502,7 @@ msgstr ""
 #: data/guanbei/world.json
 msgid ""
 "城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n"
-"驼夫赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
+"车把式赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
 msgstr ""
 
 #. guanbei.street.hides_after name

@@ -52923,8 +52923,8 @@ msgstr "Peles soltas"
 msgid "帮踩住"
 msgstr "Segurar com o pé"
 
-msgid "城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n驼夫赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
-msgstr "Um fardo de peles de ovelha rola de uma carroça que descarregam junto ao portão da cidade. A corda se solta. Você pisa numa ponta e uma pele branquinha se estica de repente ao vento.\nO cameleiro te alcança e enfia um pedaço de cordeiro na sua mão. \"Que pé ligeiro! Essa pele vale o que eu ganho em três dias!\"\n"
+msgid "城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n车把式赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
+msgstr "Um fardo de peles de ovelha rola de uma carroça que descarregam junto ao portão da cidade. A corda se solta. Você pisa numa ponta e uma pele branquinha se estica de repente ao vento.\nO carroceiro te alcança e enfia um pedaço de cordeiro na sua mão. \"Que pé ligeiro! Essa pele vale o que eu ganho em três dias!\"\n"
 
 msgid "晾皮架"
 msgstr "Varal de peles"
