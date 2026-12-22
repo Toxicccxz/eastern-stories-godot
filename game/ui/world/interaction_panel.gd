@@ -230,12 +230,13 @@ class Versus extends Control:
 			draw_string(hand, Vector2(centre - room * 0.5, y), names[side], HORIZONTAL_ALIGNMENT_CENTER, room, big, UiPalette.INK)
 			var word: String = bare if holds[side].is_empty() else String(holds[side][1])
 			var picture: Texture2D = null if icons == null or holds[side].is_empty() else icons.icon(holds[side][0])
-			var chip_wide: float = minf((36.0 if picture != null else 12.0) + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, room)
+			var from: float = 36.0 if picture != null else 12.0
+			var chip_wide: float = minf(from + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, middle - 16.0)
 			var chip := Rect2(centre - chip_wide * 0.5, 62.0, chip_wide, 32.0)
 			Brush.stroke(get_canvas_item(), chip.grow_individual(2.0, 0.0, 6.0, 0.0), Color(UiPalette.STROKE_WASH, 0.75), 1.0, Brush.seed_of(word) + side, 14.0, false, Vector2(8.0, chip_wide - 8.0))
 			if picture != null:
 				draw_texture_rect(picture, Rect2(chip.position + Vector2(3.0, 2.0), Vector2(28.0, 28.0)), false)
-			draw_string(font, Vector2(chip.position.x + (36.0 if picture != null else 12.0), chip.position.y + (32.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, chip_wide - 16.0, px, UiPalette.INK)
+			draw_string(font, Vector2(chip.position.x + from, chip.position.y + (32.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, chip_wide - from, px, UiPalette.INK)
 		draw_circle(Vector2(middle, 34.0), 20.0, UiPalette.LACQUER)
 		draw_arc(Vector2(middle, 34.0), 16.0, 0.0, TAU, 24, Color(UiPalette.BONE, 0.6), 1.0)
 		var seal_wide: float = font.get_string_size(seal, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -309,6 +310,7 @@ var icons: ItemIcons:
 
 var _form: Form = Form.PERSON
 var _name: String = ""
+var _name_px: int = 44
 ## A slip's item (its turning model; "" none) and the line under its name.
 var _item: StringName = &""
 var _kind: String = ""
@@ -1360,7 +1362,9 @@ func _arrange() -> void:
 		kind_pitch = kind_font.get_height(kind_px) + _kind_label.get_theme_constant(&"line_spacing")
 	var low: bool = not slip and room.size.y <= LOW
 	var top: float = LOW_HEAD if low else HEAD
-	var head: float = (MODEL + 22.0) if with_model else top + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
+	# The line under the title keeps its distance from it.
+	var under: float = top - (8.0 if low else 16.0)
+	var head: float = (MODEL + 22.0) if with_model else (under + 40.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else top)
 	# A slip's plaques stand in rows at its foot; one that does not fit beside 关闭 starts the
 	# next row (三个动作的地标, longer words in another language).
 	var plaque_at: Array[Vector2] = []
@@ -1423,7 +1427,7 @@ func _arrange() -> void:
 		_heading.add_theme_font_override("font", name_font(_heading.text))
 	if heading_px != _heading.get_theme_font_size("font_size"):
 		_heading.add_theme_font_size_override("font_size", heading_px)
-	_kind_label.position = Vector2(name_x, margins.y + top - 16.0)
+	_kind_label.position = Vector2(name_x, margins.y + under)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
 	_page_space = Rect2(text_x, margins.y + head, inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
 	_place_page()
@@ -1485,7 +1489,11 @@ func _arrange() -> void:
 		else:
 			# Over the column's head: the name may reach over the bookmarks (they begin lower).
 			signed = Rect2(room.position.x + EDGE + 4.0, paper_y + 4.0, side + marks_wide - 20.0 - badge_wide, NAME_BAND)
-			var written: float = minf(name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size(_name, signed.size.x)).x, signed.size.x)
+			_name_px = name_size(_name, signed.size.x)
+			# On a low scroll the bookmarks begin close under a name that reaches over them.
+			if low and signed.position.x + name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_px).x > paper_x - marks_wide:
+				_name_px = name_size(_name, signed.size.x, 34)
+			var written: float = minf(name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_px).x, signed.size.x)
 			_badge.position = Vector2(signed.position.x + written + 10.0, signed.position.y + (NAME_BAND - _badge.size.y) * 0.5)
 	if signed != _signed:
 		_signed = signed
@@ -1536,7 +1544,7 @@ func _draw_scroll() -> void:
 			var wide: float = font.get_string_size(_name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 			_scroll_art.draw_string(font, Vector2(_signed.position.x + (_signed.size.x - wide) * 0.5, _signed.position.y + index * NAME_DOWN + (NAME_DOWN - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)).round(), _name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px, pen)
 		return
-	var px: int = name_size(_name, _signed.size.x)
+	var px: int = _name_px
 	_scroll_art.draw_string(font, Vector2(_signed.position.x, _signed.position.y + (NAME_BAND - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)).round(), _name, HORIZONTAL_ALIGNMENT_LEFT, _signed.size.x, px, pen)
 
 

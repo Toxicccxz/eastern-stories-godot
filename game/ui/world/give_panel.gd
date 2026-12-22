@@ -216,4 +216,5 @@ func _row(row: PlayerInventoryRowProjection) -> LedgerRow:
 				picks_changed.emit())
 		pick.add_child(amount)
 		pick.companions = [amount]
+	pick.wrap_caption()
 	return pick

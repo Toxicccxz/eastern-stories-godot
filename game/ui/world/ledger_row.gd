@@ -419,7 +419,12 @@ func _draw() -> void:
 		name_wide = _last_width
 		base = _heading_height - 6.0 - font.get_descent(px)
 	else:
-		draw_string(font, Vector2(begin, base), title, HORIZONTAL_ALIGNMENT_LEFT, name_room, px, ink)
+		var name_line := TextLine.new()
+		name_line.add_string(title, font, px)
+		if name_whole > name_room:
+			name_line.width = name_room
+			name_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_line.draw(get_canvas_item(), Vector2(begin, base - font.get_ascent(px)), ink)
 	draw_string(font, Vector2(size.x - figure_wide, base), figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.INK_SOFT if dull else UiPalette.INK, fade))
 	var dot: float = begin + name_wide + 10.0
 	while dot < size.x - figure_wide - 10.0:
