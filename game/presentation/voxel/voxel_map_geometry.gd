@@ -30,7 +30,10 @@ const SIGHT_BLOCKERS: Array[String] = [
 	"pavilion", "pavilion_post", "pole_eaves", "stair_run", "column", "tent_pole", "post",
 	"sign", "pole_banner", "flagpole", "lantern_post", "bookcase", "shelf", "empty_shelf",
 	"silk_curtain", "curtain", "shrine_niche", "deity", "temple_bell", "stele", "beast_statue",
-	"stone_door", "cave_mouth", "cairn", "reeds", "brazier", "cart", "cobweb",
+	"stone_door", "red_door", "iron_palisade", "fence", "banner", "stall", "cart",
+	"lamp_stand", "wall_lantern", "stone_lantern", "brazier", "incense_burner", "altar_terrace",
+	"jetty", "ferry", "torch", "brick_shrine", "crack", "vines", "animal_hide",
+	"cave_mouth", "cairn", "reeds", "cobweb", "rockery", "standing_rock",
 ]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
