@@ -122,9 +122,12 @@ func _check_wet(tree: SceneTree) -> void:
 	_check(VoxelWetGround.new().material.shader == VoxelWetGround.GROUND, "ordinary paving keeps the plain pass")
 	var wet := VoxelWetGround.new(0.82)
 	_check(is_equal_approx(wet.paved_share("town_ground", "slabs"), 1.0) and is_zero_approx(wet.paved_share("grass", "")) and wet.paved_share("street", "scree") < 0.5 and wet.paved_share("path", "") < 0.5, "paving takes the gloss, grass none, loose scree and a dirt path little")
-	# A map of four cells: two paved, one grass, one scree street.
-	var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "town_ground", Vector2i(24, 8): "street", Vector2i(8, 24): "grass", Vector2i(24, 24): "street"}
-	wet.lay(cells, func(cell: Vector2i, _kind: String) -> Dictionary: return {"style": "scree"} if cell == Vector2i(24, 24) else {})
+	# Stone, street, timber and scree. Only the first bridge has a stone deck.
+	var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "bridge", Vector2i(24, 8): "street", Vector2i(8, 24): "bridge", Vector2i(24, 24): "street"}
+	wet.lay(cells, func(cell: Vector2i, kind: String) -> Dictionary:
+		if kind == "bridge":
+			return {"style": "slabs"} if cell.y == 8 else {"style": "slabs", "timber": ["84623c"]}
+		return {"style": "scree"} if cell.y == 24 else {})
 	var mask: Image = (wet.material.get_shader_parameter("paved") as Texture2D).get_image()
 	_check(mask.get_size() == Vector2i(2, 2) and is_equal_approx(mask.get_pixel(0, 0).r, 1.0) and is_equal_approx(mask.get_pixel(1, 0).r, 1.0) and is_zero_approx(mask.get_pixel(0, 1).r) and mask.get_pixel(1, 1).r < 0.5 and mask.get_pixel(1, 1).r > 0.0, "the paved map: a texel a cell")
 	var rect: Vector4 = wet.material.get_shader_parameter("paved_rect")
