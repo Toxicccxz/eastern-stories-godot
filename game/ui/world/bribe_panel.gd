@@ -44,6 +44,7 @@ func _init() -> void:
 	cancel_button.name = "Cancel"
 	# TRANSLATORS: closes the 行贿 panel without bribing.
 	cancel_button.text = "算了"
+	cancel_button.theme_type_variation = &"QuietButton"
 	cancel_button.custom_minimum_size = Vector2(120, 44)
 	cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	cancel_button.pressed.connect(func() -> void: cancelled.emit())

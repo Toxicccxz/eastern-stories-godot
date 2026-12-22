@@ -27,29 +27,35 @@ static func seed_of(words: String) -> int:
 
 
 ## The stroke in `r`, written as far as `p` (0 … 1). `tail`: how long its dry end may be;
-## `flip`: written from the right.
-static func stroke(on: RID, r: Rect2, tint: Color, p: float, sd: int, tail: float = 26.0, flip: bool = false) -> void:
+## `flip`: written from the right. `word`: where the word on it begins and ends, from the left of
+## `r`: no bristle starts late or runs dry over it.
+static func stroke(on: RID, r: Rect2, tint: Color, p: float, sd: int, tail: float = 26.0, flip: bool = false, word: Vector2 = Vector2.ZERO) -> void:
 	if p <= 0.0 or tint.a <= 0.0 or r.size.x < 6.0 or r.size.y < 6.0:
 		return
-	var made: Array
-	if p >= 1.0:
-		var key: int = hash([sd, r.size.round(), tint, roundi(tail), flip])
-		if not _whole.has(key):
-			if _whole.size() >= KEPT:
-				_whole.clear()
-			_whole[key] = _write(r.size.round(), tint, 1.0, sd, tail, flip)
-		made = _whole[key]
-	else:
-		made = _write(r.size.round(), tint, p, sd, tail, flip)
-	if (made[0] as PackedInt32Array).is_empty():
-		return
+	var made: Array = whole(r.size, tint, sd, tail, flip, word) if p >= 1.0 else _write(r.size.round(), tint, p, sd, tail, flip, word)
 	RenderingServer.canvas_item_add_set_transform(on, Transform2D(0.0, r.position.round()))
-	RenderingServer.canvas_item_add_triangle_array(on, made[0], made[1], made[2])
+	lay(on, made)
 	RenderingServer.canvas_item_add_set_transform(on, Transform2D.IDENTITY)
 
 
+## The whole stroke in a box of `size`, kept: [indices, points, colours] from its corner.
+static func whole(size: Vector2, tint: Color, sd: int, tail: float = 26.0, flip: bool = false, word: Vector2 = Vector2.ZERO) -> Array:
+	var key: int = hash([sd, size.round(), tint, roundi(tail), flip, word.round()])
+	if not _whole.has(key):
+		if _whole.size() >= KEPT:
+			_whole.clear()
+		_whole[key] = _write(size.round(), tint, 1.0, sd, tail, flip, word)
+	return _whole[key]
+
+
+## Draws a stroke of whole() where the canvas item's own transform stands.
+static func lay(on: RID, made: Array) -> void:
+	if not (made[0] as PackedInt32Array).is_empty():
+		RenderingServer.canvas_item_add_triangle_array(on, made[0], made[1], made[2])
+
+
 ## [indices, points, colours] of a stroke in a box of `size`.
-static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, flip: bool) -> Array:
+static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, flip: bool, word: Vector2) -> Array:
 	var ink := Ink.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd * 7919 + 13
@@ -69,6 +75,7 @@ static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, f
 	# Opaque bristles lie a hair over one another; see-through ones meet edge to edge.
 	ink.lap = 0.3 if tint.a >= 0.99 else 0.0
 	var w := ink.w
+	var held := Vector2(w - word.y, w - word.x) if flip else word
 	var reach := p * (w + 30.0)
 	for i: int in rows:
 		var v := (i + 0.5) / rows * 2.0 - 1.0
@@ -90,6 +97,10 @@ static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, f
 					full += 4.0
 				dry += tail * 0.35 * rng.randf()
 		var solid := full - minf(dry, tail)
+		if word.y > word.x and absf(v) < 0.8:
+			from = minf(from, held.x - 2.0)
+			solid = maxf(solid, held.y + 1.0 + absf(v) * 2.0)
+			full = maxf(full, solid)
 		var lead := rng.randf_range(-16, 0)
 		var gap := rng.randf_range(0.05, 0.55)
 		var luck := rng.randf()

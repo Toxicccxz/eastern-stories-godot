@@ -14,25 +14,25 @@ const ROD: float = 8.0
 const KNOB: float = 15.0
 
 
-## The whole scroll open to `r`: `trim` the brocade's width, `sd` its fibres.
-static func draw(c: CanvasItem, r: Rect2, sd: int, trim: float) -> void:
+## The whole scroll open to `r`: `trim` the brocade's width, `sd` its fibres, `knob` how far
+## the rods' knobs stand past it.
+static func draw(c: Control, r: Rect2, sd: int, trim: float, knob: float = KNOB) -> void:
 	if r.size.x < 2.0 or r.size.y < trim * 2.0:
 		return
 	shadow(c, r)
 	paper(c, r, sd)
 	brocade(c, Rect2(r.position, Vector2(r.size.x, trim)))
 	brocade(c, Rect2(r.position.x, r.end.y - trim, r.size.x, trim))
-	var knob: float = minf(KNOB, trim + 2.0)
 	for x: float in [r.position.x, r.end.x]:
-		rod(c, x, r.position.y - 5.0, r.end.y + 5.0, knob)
+		rod(c, x, r.position.y - 4.0, r.end.y + 4.0, knob)
 
 
-static func shadow(c: CanvasItem, r: Rect2) -> void:
+static func shadow(c: Control, r: Rect2) -> void:
 	for spread: int in 7:
 		c.draw_rect(Rect2(r.position + Vector2(0, 6), r.size).grow(spread * 1.7), Color(0.09, 0.05, 0.03, 0.085))
 
 
-static func paper(c: CanvasItem, r: Rect2, sd: int) -> void:
+static func paper(c: Control, r: Rect2, sd: int) -> void:
 	if r.size.x < 2.0 or r.size.y < 2.0:
 		return
 	Ink.grad(c, r, PAPER_TOP, PAPER_FOOT, true)
@@ -43,7 +43,7 @@ static func paper(c: CanvasItem, r: Rect2, sd: int) -> void:
 		c.draw_rect(Rect2(at, Vector2(rng.randi_range(1, 4), 1)), Color("96562817") if i % 2 else Color("fff9d24a"))
 
 
-static func brocade(c: CanvasItem, r: Rect2) -> void:
+static func brocade(c: Control, r: Rect2) -> void:
 	c.draw_rect(r, Color("95602f"))
 	var half: float = clampf(r.size.y * 0.27, 2.0, 4.0)
 	var x := r.position.x + ROD + 6.0
@@ -56,7 +56,7 @@ static func brocade(c: CanvasItem, r: Rect2) -> void:
 
 
 ## An upright rod at `x`.
-static func rod(c: CanvasItem, x: float, top: float, foot: float, knob: float = KNOB) -> void:
+static func rod(c: Control, x: float, top: float, foot: float, knob: float = KNOB) -> void:
 	c.draw_rect(Rect2(x - 8, top - 2, 20, foot - top + 10), Color(0.08, 0.04, 0.02, 0.35))
 	c.draw_rect(Rect2(x - 8, top, 16, foot - top), Color("7a4a2b"))
 	c.draw_rect(Rect2(x - 6, top, 4, foot - top), Color("ab7043"))
@@ -71,7 +71,7 @@ static func rod(c: CanvasItem, x: float, top: float, foot: float, knob: float = 
 
 
 ## A rod lying across, at the head or the foot of a hanging slip.
-static func bar(c: CanvasItem, r: Rect2) -> void:
+static func bar(c: Control, r: Rect2) -> void:
 	c.draw_rect(Rect2(r.position + Vector2(1, 3), r.size), Color(0.08, 0.04, 0.02, 0.3))
 	c.draw_rect(r, Color("7a4a2b"))
 	c.draw_rect(Rect2(r.position + Vector2(0, 1), Vector2(r.size.x, 3)), Color("ab7043"))
@@ -84,7 +84,7 @@ static func bar(c: CanvasItem, r: Rect2) -> void:
 
 ## Hills in a wet wash and the sun over them, faded out at both sides: what stands behind a
 ## person on the paper. `a` how strong.
-static func wash(c: CanvasItem, r: Rect2, a: float) -> void:
+static func wash(c: Control, r: Rect2, a: float) -> void:
 	if a <= 0.0 or r.size.x < 60.0:
 		return
 	var sun := r.position + Vector2(r.size.x * 0.7, minf(120.0, r.size.y * 0.26))

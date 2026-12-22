@@ -69,6 +69,7 @@ func _init() -> void:
 	add_child(actions)
 	confirm_button = _button(actions, "Confirm")
 	cancel_button = _button(actions, "Cancel")
+	cancel_button.theme_type_variation = &"QuietButton"
 	confirm_button.pressed.connect(_answer.bind(true))
 	cancel_button.pressed.connect(_answer.bind(false))
 	InputGlyphs.decorate(cancel_button, cancel_action)

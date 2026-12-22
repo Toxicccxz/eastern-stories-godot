@@ -75,6 +75,7 @@ func _init() -> void:
 	watch_button.tooltip_text = "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
 	# TRANSLATORS: on the same slip: goes back without training.
 	cancel_button = _button(actions, "Cancel", "算了")
+	cancel_button.theme_type_variation = &"QuietButton"
 	# 改成练习 on a row of its own under them: 练 / 跟着练一会儿 / 算了 stay one row.
 	swap_button = _button(self, "Swap", "")
 	swap_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

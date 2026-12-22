@@ -1212,7 +1212,7 @@ func _build() -> void:
 	log_button.focus_mode = Control.FOCUS_CLICK
 	log_button.pressed.connect(_open_log)
 	log_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	BattleMovePlaque.dress_plain(log_button)
+	BrushLook.dress(log_button, BrushLook.Role.SIDE, false, BattleMovePlaque.PLAIN_PAD)
 	controls.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
 	# Cards hang at the sides. The stage between them is the nameplates' safe area.
@@ -2624,7 +2624,7 @@ func _tool_button(tag: String, parent: Control, handler: Callable) -> Button:
 	# The compact sizes are floors. Let the button reserve the translated word and both rims.
 	button.custom_minimum_size.y = STRIP_ROW_HEIGHT
 	button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
-	BattleMovePlaque.dress_plain(button)
+	BrushLook.dress(button, BrushLook.Role.SIDE, false, BattleMovePlaque.PLAIN_PAD)
 	button.pressed.connect(handler)
 	parent.add_child(button)
 	return button

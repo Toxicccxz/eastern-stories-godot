@@ -263,6 +263,7 @@ func _ready() -> void:
 	follow_button.custom_minimum_size.x = 180.0
 	_place_rest(status)
 	_close = _button("Close", "离开", close_panel)
+	_close.theme_type_variation = &"QuietButton"
 	_present()
 
 

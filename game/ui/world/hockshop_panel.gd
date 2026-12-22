@@ -64,6 +64,7 @@ func _init() -> void:
 	_rows.add_child(_actions)
 	value_button = _button(_actions, "Value", "估价", func() -> void: value_requested.emit())
 	sell_button = _button(_actions, "Sell", "卖断…", func() -> void: sell_requested.emit())
+	sell_button.theme_type_variation = &"PrimaryButton"
 	sale_prompt = ConfirmPrompt.new()
 	sale_prompt.name = "SaleConfirm"
 	sale_prompt.hide()
@@ -73,6 +74,7 @@ func _init() -> void:
 	sale_prompt.cancelled.connect(func() -> void: sale_cancelled.emit())
 	feedback = _label("", "Feedback")
 	_close = _button(_rows, "Close", "关闭", func() -> void: close_requested.emit())
+	_close.theme_type_variation = &"QuietButton"
 
 
 ## On the popup's paper: the lines instead of the buttons, the sale's question and what the

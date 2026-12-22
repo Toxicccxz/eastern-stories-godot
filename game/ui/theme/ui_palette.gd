@@ -94,7 +94,12 @@ const STROKE_INK := Color("2b1c13")
 const STROKE_PAPER := Color("f3e0b6")
 const STROKE_TEA := Color("d3b07c")
 const STROKE_WOOD := Color("8f5f39")
+## An order on planks (the fight's panel), where light wood would be lost: thinned ink.
+const STROKE_DEEP := Color("2b190f")
 const STROKE_WASH := Color("dcbd8a")
+## The forecast's word: a win likely, or an even fight (a likely loss is LACQUER).
+const VERDICT_GOOD := Color("9c6424")
+const VERDICT_EVEN := Color("7d6b58")
 ## The focus rim and cursor.
 const FOCUS := LANTERN
 ## A recess cut into the wood (a text field, a scroll track).

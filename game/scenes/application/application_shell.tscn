@@ -737,6 +737,7 @@ text = "开始新游戏"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
+theme_type_variation = &"QuietButton"
 text = "取消"
 
 [node name="BusyOverlay" type="ColorRect" parent="ShellCanvas"]

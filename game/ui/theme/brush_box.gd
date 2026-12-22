@@ -52,6 +52,8 @@ class Hand extends RefCounted:
 	var over: float = 1.0
 	var line: float = 0.0
 	var lit: bool = false
+	## Where the word stands in the box, from its left (from, to; nothing: not known).
+	var word := Vector2.ZERO
 	## What is drawn again while the hand moves (the control itself, or the part that shows it).
 	var face: CanvasItem
 	var _tweens: Dictionary[StringName, Tween] = {}
@@ -98,6 +100,12 @@ static func hand_of(item: Control) -> Hand:
 	return item.get_meta(HAND)
 
 
+## The stroke `item` wears is written again (its words are others now).
+static func write(item: Control) -> void:
+	if item.is_inside_tree():
+		hand_of(item).run(item, &"wrote", 0.0, 1.0, WRITE_SECONDS)
+
+
 ## The words `item` shows, for its seed (a control that draws its own words says them in
 ## `brush_words`).
 static func words_of(item: Control) -> String:
@@ -124,9 +132,11 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 
 
 ## Draws the box for `item`, moving its Hand on. A control that draws itself calls this from its
-## own _draw() with the box of the state it is in; one shown by another part (`face`) draws there.
-func paint(canvas: RID, rect: Rect2, item: Control, face: CanvasItem = null) -> void:
+## own _draw() with the box of the state it is in, and where its word stands in `rect` (from, to);
+## one shown by another part (`face`) draws there.
+func paint(canvas: RID, rect: Rect2, item: Control, face: CanvasItem = null, word: Vector2 = Vector2.ZERO) -> void:
 	var hand := hand_of(item)
+	hand.word = word if word.y > word.x else _word_in(rect, item)
 	hand.face = face
 	var sd := Brush.seed_of(words_of(item))
 	_follow(item, hand)
@@ -210,7 +220,20 @@ func _lay(canvas: RID, rect: Rect2, item: Control, sd: int, colour: Color, p: fl
 	# A small one keeps off its neighbour.
 	var past := Vector4(spread.x, spread.y, minf(spread.z, rect.size.x * 0.04), spread.w)
 	var out := Vector4(past.z, past.y, past.x, past.w) if flip else past
-	Brush.stroke(canvas, body.grow_individual(out.x, out.y, out.z, out.w), colour, p, sd, end, flip)
+	var word := Vector2.ZERO if item == null else hand_of(item).word
+	Brush.stroke(canvas, body.grow_individual(out.x, out.y, out.z, out.w), colour, p, sd, end, flip, word + Vector2(out.x, out.x) if word.y > word.x else word)
+
+
+## Where the word of `item` stands in its box: a button's one line where the button puts it, a
+## label's or a box's between the margins.
+func _word_in(rect: Rect2, item: Control) -> Vector2:
+	if item is Button:
+		var words := _span(item)
+		if words <= 0.0:
+			return Vector2.ZERO
+		var from := (rect.size.x - words) * 0.5 if _centred(item) else content_margin_left
+		return Vector2(maxf(from, 0.0), minf(from + words, rect.size.x))
+	return Vector2(content_margin_left, rect.size.x - content_margin_right) if item is Label or item is Container else Vector2.ZERO
 
 
 static func _centred(item: Control) -> bool:

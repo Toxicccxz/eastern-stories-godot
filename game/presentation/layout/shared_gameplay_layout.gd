@@ -291,7 +291,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	frame_badge_text.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	frame_badge.add_child(frame_badge_text)
 	close_button = _button(heading, "Close", "关闭", close_panel)
-	close_button.theme_type_variation = &"ChipButton"
+	close_button.theme_type_variation = &"QuietButton"
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	InputGlyphs.decorate(close_button, &"ui_cancel")
 	var heading_rule := ColorRect.new()

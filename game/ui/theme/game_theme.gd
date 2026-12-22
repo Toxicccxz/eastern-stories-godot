@@ -296,9 +296,11 @@ func _world() -> void:
 	set_stylebox("panel", &"PaperPanel", _mat(KIND.PAPER, UiPalette.PAPER, UiPalette.PAPER_SIDE, 64, 20, 5, 2, 97, Vector4(10, 5, 10, 8)))
 	_variation(&"BannerPanel", &"PanelContainer")
 	set_stylebox("panel", &"BannerPanel", _mat(KIND.WOOD, UiPalette.INK.lerp(UiPalette.EBONY, 0.4), UiPalette.EBONY_SIDE, 80, 24, 6, 2, 101, Vector4(18, 10, 18, 14), true, 0, false, 0, Color(1, 1, 1, 0.9)))
-	for entry: Array in [[&"VerdictGood", Color("3f7a5a"), Color("234a35"), 103], [&"VerdictEven", UiPalette.STONE, UiPalette.STONE_SIDE, 107], [&"VerdictBad", UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 109]]:
+	for entry: Array in [[&"VerdictGood", UiPalette.VERDICT_GOOD], [&"VerdictEven", UiPalette.VERDICT_EVEN], [&"VerdictBad", UiPalette.LACQUER]]:
 		_variation(entry[0], &"PanelContainer")
-		set_stylebox("panel", entry[0], _mat(KIND.LACQUER, entry[1], entry[2], 16, 10, 4, 2, entry[3], Vector4(8, 1, 8, 6), false))
+		var word: BrushBox = BrushBox.make(BrushBox.Mark.STROKE, entry[1], Color.TRANSPARENT, Vector4(10, 3, 14, 4))
+		word.tail = 12.0
+		set_stylebox("panel", entry[0], word)
 	_label(&"PaperLabel", UiPalette.INK, BODY_SIZE)
 	# A place's name as one arrives: the title's pixel size, a dark side under it.
 	_label(&"PlaceCaption", Color("fff3dc"), PIXEL_SIZE)
@@ -335,8 +337,8 @@ static func dress_bar(bar: ProgressBar, colour: Color) -> void:
 	bar.show_percentage = false
 
 
-## The forecast's plate for `verdict` (CombatForecast.Verdict): jade for a win, dark lacquer
-## for a loss, stone between.
+## The forecast's stroke for `verdict` (CombatForecast.Verdict): honey for a win, vermilion for
+## a loss, a grey tea between.
 static func verdict_plate(verdict: int) -> StringName:
 	if verdict <= CombatForecast.Verdict.FAVOURED:
 		return &"VerdictGood"

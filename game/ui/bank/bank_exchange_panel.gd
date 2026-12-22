@@ -43,6 +43,7 @@ func _init() -> void:
 	convert.name = "Convert"
 	convert.custom_minimum_size = Vector2(0, 48)
 	convert.text = "兑换"
+	convert.theme_type_variation = &"PrimaryButton"
 	rows.add_child(convert)
 	feedback = _label(rows, "Feedback", "请选择货币与数量。同币种亦可兑换。")
 	source.select(1)

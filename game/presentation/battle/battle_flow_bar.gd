@@ -45,7 +45,9 @@ var _strategy_label: Label
 var _picks: Array[Button] = []
 var _ids: Array[StringName] = []
 var _strategies: Array[Button] = []
-var _colour := Color("903b1f")
+var _colour := UiPalette.LACQUER
+const CHIP_PAD := Vector4(12, 2, 12, 3)
+const CYCLE_PAD := Vector4(22, 2, 5, 3)
 var _pulse: Tween
 var _reason_key: StringName
 var _narrow: bool = false
@@ -65,7 +67,7 @@ func _ready() -> void:
 	add_child(_seal)
 	_stamp = Label.new()
 	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stamp.add_theme_color_override("font_color", UiPalette.LANTERN)
+	_stamp.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
 	_stamp.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	_stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_stamp.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -85,7 +87,7 @@ func _ready() -> void:
 	_reason.add_theme_color_override("font_color", UiPalette.BONE)
 	add_child(_reason)
 	_lock = _chip()
-	BattleMovePlaque.dress_plain(_lock)
+	BrushLook.dress(_lock, BrushLook.Role.SIDE, false, BattleMovePlaque.PLAIN_PAD)
 	_lock.pressed.connect(func() -> void: target_requested.emit(_lock_id))
 	_order = HBoxContainer.new()
 	_order.add_theme_constant_override("separation", 3)
@@ -113,6 +115,7 @@ func _ready() -> void:
 	_hold_chip = _chip()
 	_hold_chip.name = "Holds"
 	dress_strategy(_hold_chip)
+	_hold_chip.draw.connect(_draw_switch)
 	_hold_chip.toggle_mode = true
 	_hold_chip.visible = false
 	_hold_chip.pressed.connect(func() -> void: holds_requested.emit(_hold_chip.button_pressed))
@@ -169,6 +172,14 @@ func _hold_tooltip(hint: String) -> String:
 ## without its word, the switch fits in the same margins.
 func _size_hold() -> void:
 	_hold_chip.text = _hold_word if _hold_worded else ""
+	dress_strategy(_hold_chip)
+	if not _hold_worded:
+		# The switch alone, no stroke behind it.
+		var bare := StyleBoxEmpty.new()
+		bare.content_margin_left = CHIP_PAD.x
+		bare.content_margin_right = CHIP_PAD.z
+		for state: String in BrushLook.STATES:
+			_hold_chip.add_theme_stylebox_override(state, bare)
 	_hold_chip.custom_minimum_size.x = _hold_width(_hold_worded)
 
 
@@ -220,27 +231,11 @@ func _chip() -> Button:
 	return button
 
 
-## A light jade tick and rule for a preference. Only the physical stance uses a lacquer plaque.
-## `tick`: one of the three side by side (the one held is ticked); without it the one button
-## that names the preference held (closed up).
-func dress_strategy(button: Button, tick: bool = true) -> void:
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var selected: bool = state in ["pressed", "hover_pressed"] or not tick
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(UiPalette.OURS, 0.35 if selected and tick else 0.2 if state == "hover" else 0.06)
-		box.border_color = UiPalette.BUTTON_GOLD if selected else UiPalette.OURS
-		box.border_width_bottom = 2 if selected else 1
-		box.content_margin_left = 19 if tick else 22
-		box.content_margin_right = 5
-		if state == "focus":
-			box.draw_center = false
-			box.set_border_width_all(1)
-		button.add_theme_stylebox_override(state, box)
-	button.add_theme_color_override("font_color", UiPalette.LORE)
-	for key: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(key, UiPalette.LORE.lightened(0.65))
-	if tick:
-		button.draw.connect(_check_mark.bind(button))
+## A preference: bare words, the one held in ink on a stroke of paper. `one` of three side by
+## side; without it the one button that names the preference held (closed up), its arrows at the
+## left. Only the physical stance is a button among the orders.
+func dress_strategy(button: Button, one: bool = true) -> void:
+	BrushLook.dress(button, BrushLook.Role.TAB if one else BrushLook.Role.SIDE, false, CHIP_PAD if one else CYCLE_PAD)
 
 
 ## Closed up: the stamp at the head of `row`; 锁定, the turn order and 连战选招's one button after
@@ -322,23 +317,21 @@ func _show_lent() -> void:
 	_hold_chip.visible = shown and _hold_wanted
 
 
-## When 蓄势 gives up its word a tick alone would leave an empty button while off.
+## 蓄势 without its word is a small switch.
 func _hold_icon() -> Texture2D:
 	return _hold_chip.get_theme_icon(&"checked" if _hold_chip.button_pressed else &"unchecked", &"CheckButton")
 
 
-func _check_mark(button: Button) -> void:
-	if button == _hold_chip and not _hold_worded:
-		var icon: Texture2D = _hold_icon()
-		var icon_size := Vector2(button.size.x, roundf(button.size.x * icon.get_height() / icon.get_width()))
-		button.draw_texture_rect(icon, Rect2(((button.size - icon_size) * 0.5).floor(), icon_size), false)
-	elif button.button_pressed:
-		var y: float = floorf(button.size.y * 0.5)
-		button.draw_polyline(PackedVector2Array([Vector2(5, y), Vector2(9, y + 4), Vector2(16, y - 5)]), UiPalette.LORE.lightened(0.4), 2.5, true)
+func _draw_switch() -> void:
+	if _hold_worded:
+		return
+	var icon: Texture2D = _hold_icon()
+	var icon_size := Vector2(_hold_chip.size.x, roundf(_hold_chip.size.x * icon.get_height() / icon.get_width()))
+	_hold_chip.draw_texture_rect(icon, Rect2(((_hold_chip.size - icon_size) * 0.5).floor(), icon_size), false)
 
 
 ## Two returning arrows distinguish the cycling preference from a status word. Draw them
-## in the margin like the full bar's tick, independent of the locale's font coverage.
+## in the margin, independent of the locale's font coverage.
 func _cycle_mark() -> void:
 	var center := Vector2(11, floorf(_cycle.size.y * 0.5))
 	var ink: Color = UiPalette.LORE.lightened(0.4)
@@ -448,7 +441,7 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 		if flow.manual and flow.reason in [&"choose", &"opening", &"takeover", &""]:
 			note = tr("逐拍手动")
 	strip_note = note if about else ""
-	_colour = Color("ae301a") if alarm else Color("7a5a26") if flow.running else Color("813c20")
+	_colour = UiPalette.LACQUER if alarm else UiPalette.STROKE_WOOD if flow.running else UiPalette.LACQUER.darkened(0.22)
 	_stamp.text = stamp
 	# Lent, the plain hint is the stamp's (the row has one sentence, the strip's).
 	_stamp.tooltip_text = note if _host != null else stamp
@@ -579,5 +572,6 @@ func _draw() -> void:
 
 
 func _draw_seal() -> void:
-	var patch := BattleMovePlaque.cut_box(Rect2(Vector2(1, 1), _seal.size - Vector2(2, 2)), 5, 6)
-	_seal.draw_colored_polygon(patch, _colour)
+	var wide: float = _stamp.get_minimum_size().x
+	var from: float = (_seal.size.x - wide) * 0.5
+	Brush.stroke(_seal.get_canvas_item(), Rect2(Vector2(0, 2), _seal.size - Vector2(3, 4)), _colour, 1.0, Brush.seed_of(_stamp.text), 14.0, false, Vector2(from, from + wide))

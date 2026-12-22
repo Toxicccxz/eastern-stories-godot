@@ -47,6 +47,7 @@ func _ready() -> void:
 	take_all_button.name = "TakeAll"
 	# TRANSLATORS: at the foot of a corpse's or a container's page: takes everything on it, one thing after another, until one will not come (too heavy).
 	take_all_button.text = "全部拿走"
+	take_all_button.theme_type_variation = &"PrimaryButton"
 	take_all_button.custom_minimum_size = Vector2(120, 40)
 	take_all_button.pressed.connect(func() -> void: take_all_requested.emit())
 	_foot.add_child(take_all_button)

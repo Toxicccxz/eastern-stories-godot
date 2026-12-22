@@ -76,6 +76,7 @@ func _ready() -> void:
 	continue_button = Button.new()
 	continue_button.name = "Continue"
 	continue_button.text = "继续"
+	BrushLook.dress(continue_button, BrushLook.Role.MAIN, true)
 	continue_button.custom_minimum_size = Vector2(168, 44)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.pressed.connect(close)

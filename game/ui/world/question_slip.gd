@@ -6,7 +6,6 @@ extends ConfirmPrompt
 ## the interaction page, the dialogue box or a save slip on the next line.
 const Roll := preload("res://ui/world/martial_scroll.gd")
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const Art := preload("res://ui/common/settings_book_art.gd")
 const RED := UiPalette.LACQUER
 
 var _head := HBoxContainer.new()
@@ -52,6 +51,7 @@ func unfold(frame: PanelContainer, title: String) -> void:
 	_frame = frame
 	_frame.draw.connect(_paper)
 	_frame.modulate.a = 0
+	theme = PaperTheme.shared()
 	_head.visible = not title.is_empty()
 	_title.text = title
 	Roll.heading(_title, 37)
@@ -122,6 +122,7 @@ func stop() -> void:
 	_frame.remove_theme_stylebox_override("panel")
 	_frame.modulate.a = 1
 	_frame = null
+	theme = null
 	_head.hide()
 	_answers.hide()
 	centered = false
@@ -147,23 +148,9 @@ func stop() -> void:
 		button.remove_meta(TitleMenuFx.NO_ARROW)
 
 
+## The answers are strokes of tea, one under another; one not open yet is faded.
 func _make_theme() -> void:
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		var hot := state not in ["normal", "disabled"]
-		var edge := Color("d7984d") if hot else Color("bc945967")
-		var fill := RED.lightened(0.16) if state == "hover" else RED
-		var box := Art.box(fill if hot else Color("d4b5765b"), edge, 1, 8)
-		if state == "focus":
-			box.border_color = HudArt.GOLD
-		box.border_width_bottom = 2
-		box.content_margin_top = 6
-		box.content_margin_bottom = 6
-		_answer_theme.set_stylebox(state, &"Button", box)
-		var key := "font_color" if state == "normal" else "font_" + state + "_color"
-		var ink := HudArt.FADE if state == "disabled" else Roll.PEN
-		_answer_theme.set_color(key, &"Button", HudArt.LIGHT if hot else ink)
-	_answer_theme.set_font_size(&"font_size", &"Button", GameTheme.BODY_SIZE)
-	_answer_theme.set_color(&"font_outline_color", &"Button", Color.TRANSPARENT)
+	BrushLook.dress(_answer_theme, BrushLook.Role.SIDE, true, Vector4(18, 8, 18, 9))
 
 
 func _rise(amount: float) -> void:

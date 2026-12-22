@@ -222,7 +222,6 @@ func _ready() -> void:
 		button.text = CombatStance.LABELS[value]
 		button.tooltip_text = CombatStance.DESCRIPTIONS[value]
 		button.toggle_mode = true
-		# 界面重做 4: the stance held is lacquer.
 		button.theme_type_variation = &"ToggleButton"
 		button.custom_minimum_size = STANCE_SIZE
 		button.pressed.connect(_stance_pressed.bind(value))
@@ -363,10 +362,10 @@ func _ready() -> void:
 	_cancel = Button.new()
 	_cancel.name = "CancelQueue"
 	_cancel.text = "取消已排定的操作"
-	_cancel.theme_type_variation = &"ChipButton"
+	_cancel.theme_type_variation = &"QuietButton"
 	_cancel.custom_minimum_size = Vector2(64, 36)
 	_cancel.pressed.connect(_cancel_pressed)
-	BattleMovePlaque.dress_plain(_cancel)
+	BrushLook.dress(_cancel, BrushLook.Role.QUIET, false, BattleMovePlaque.PLAIN_PAD)
 	status_row.add_child(_cancel)
 	InputGlyphs.decorate(_cancel, &"battle_back")
 	enforce_row = HBoxContainer.new()
@@ -447,7 +446,6 @@ func _build_slip() -> void:
 	flow_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	flow_button.visible = false
 	flow_button.pressed.connect(func() -> void: flow_requested.emit())
-	flow_button.draw.connect(_gild_seal)
 	_slip.add_child(flow_button)
 	resized.connect(_fit_slip)
 	_fit_slip()
@@ -462,6 +460,7 @@ func _fit_slip() -> void:
 		sheet.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	else:
 		sheet.add_theme_stylebox_override("panel", _slip_paper)
+	BrushLook.dress(flow_button, BrushLook.Role.MAIN, not _compact)
 	_fit_flow_text()
 
 
@@ -473,23 +472,6 @@ func _fit_flow_text() -> void:
 	flow_button.custom_minimum_size = Vector2(maxf(least.x, ceilf(wide) + 32.0), least.y)
 	flow_button.add_theme_font_override("font", font)
 	flow_button.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
-	flow_button.add_theme_color_override("font_color", UiPalette.BUTTON_LIT)
-	flow_button.add_theme_color_override("font_outline_color", UiPalette.LACQUER_SIDE)
-	flow_button.add_theme_constant_override("outline_size", 2)
-
-
-func _gild_seal() -> void:
-	var box := Rect2(Vector2(6, 5), flow_button.size - Vector2(12, 14))
-	var gold := Color(UiPalette.BUTTON_GOLD, 0.45 if flow_button.disabled else 0.95)
-	var rim: PackedVector2Array = BattleMovePlaque.cut_box(box, 5, 5)
-	rim.append(rim[0])
-	flow_button.draw_polyline(rim, gold, 1.0)
-	var inner: PackedVector2Array = BattleMovePlaque.cut_box(box.grow(-3), 4, 4)
-	inner.append(inner[0])
-	flow_button.draw_polyline(inner, Color(gold, gold.a * 0.65), 1.0)
-	for y: float in [box.position.y, box.end.y]:
-		var at := Vector2(box.get_center().x, y)
-		flow_button.draw_colored_polygon(PackedVector2Array([at + Vector2.LEFT * 7, at + Vector2.UP * 3, at + Vector2.RIGHT * 7, at + Vector2.DOWN * 3]), gold)
 
 
 func set_flow(label: String, enabled: bool = true) -> void:
@@ -1051,7 +1033,7 @@ func _order_caption(button: Button, caption: String, active: bool = false, pips:
 	if label.text == caption and int(button.get_meta(PIPS, 0)) == pips:
 		return
 	label.text = caption
-	label.add_theme_color_override("font_color", UiPalette.BUTTON_LIT if active else SUB_COLOR)
+	label.add_theme_color_override("font_color", UiPalette.INK if active else SUB_COLOR)
 	button.set_meta(PIPS, pips)
 	_fit_order_button(button)
 

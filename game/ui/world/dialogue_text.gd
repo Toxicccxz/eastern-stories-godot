@@ -7,7 +7,7 @@ extends Control
 ## glyph is drawn by itself (as Label draws them), which is what lets a span take its own colour
 ## and its light. A Label can do neither.
 ##
-## A lit word is in the lantern colour and shimmers for as long as the line shows (owner,
+## A lit word is in the lantern colour (on paper a seal's red) and shimmers for as long as the line shows (owner,
 ## 2026-11-26: 「亮一下那个不错，改成一直在闪烁着亮」, then of two rhythms 「一道光扫过」): it flares
 ## white as its last character is typed, and from then on a light runs along it from its first
 ## character to its last, again and again. The movement is what marks it for a reader who cannot
@@ -63,6 +63,10 @@ var color: Color = UiPalette.BONE:
 		color = value
 		queue_redraw()
 var key_color: Color = UiPalette.LANTERN
+## What the light turns a lit word toward, and the glow about it: white on what is dark; on paper
+## a hot vermilion.
+var flare: Color = Color.WHITE
+var halo := Color(1.0, 0.95, 0.8)
 
 var _paragraph := TextParagraph.new()
 ## Each line's top, and the control's height.
@@ -207,10 +211,10 @@ func _draw() -> void:
 ## One glyph of a lit word, `light` of the way from its colour to white, a glow about it.
 func _draw_lit(server: TextServer, canvas: RID, font: RID, size_of: int, at: Vector2, glyph_index: int, light: float, unit: float) -> void:
 	if light > 0.02:
-		var glow := Color(1.0, 0.95, 0.8, GLOW * light * light)
+		var glow := Color(halo, GLOW * light * light)
 		for step: Vector2 in _AROUND:
 			server.font_draw_glyph(font, canvas, size_of, at + step * unit * (1.0 + light), glyph_index, glow)
-	server.font_draw_glyph(font, canvas, size_of, at, glyph_index, key_color.lerp(Color.WHITE, light))
+	server.font_draw_glyph(font, canvas, size_of, at, glyph_index, key_color.lerp(flare, light))
 
 
 ## How bright the character at `index` of span `span` is now: the light running along the word,
