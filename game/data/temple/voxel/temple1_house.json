@@ -9,7 +9,7 @@
   "note": "灵心观大殿 (temple1.c): 真武大帝's golden statue on its altar, the vermilion table before it laid with fresh flowers and fruit, three or four prayer cushions before the table, round arches east and west, the red door south; white walls, vermilion columns, a floor of grey square tiles worn pale before the altar; the taoists' notice board on the wall (the hall loads their board).",
   "palette": {"wood": ["8a3a2e", "933f31", "7e3429"], "wall": "e8e4d8"},
   "surfaces": {"temple.temple1": "rock"},
-  "ground": {"rock": {"style": "slabs", "lengths": [2, 2], "depths": [2, 2], "stones": ["999385", "a29f90", "93978e", "b0ab99", "959488"], "bed": "5e564b", "joint": 0.034, "worn": ["bca98b", "af9e84"], "moss_chance": 0.0, "cracks": 0.08, "broken": 0.041, "sunk": 0.015, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
+  "ground": {"rock": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [2, 2], "stones": ["999385", "a29f90", "93978e", "b0ab99", "959488"], "bed": "5e564b", "joint": 0.034, "worn": ["bca98b", "af9e84"], "moss_chance": 0.0, "cracks": 0.08, "broken": 0.041, "sunk": 0, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
   "light": {
     "ambient": ["c9c4b4", "7b88ae"], "ambient_energy": [0.31, 0.35], "sun": ["ffdfa4", "8bb3dd"], "sun_energy": [0.35, 0.21],
     "window_glow": 0.55, "carried": {"color": "ffcc88", "range": 4.36, "day": 0.17, "night": 0.62}

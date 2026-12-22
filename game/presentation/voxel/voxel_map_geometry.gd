@@ -1330,7 +1330,9 @@ func _dress_cliffs() -> void:
 		if rng.randf()<0.025:
 			var size: float = rng.randf_range(0.3,0.6)
 			shapes.shard(cliffs.root,p+Vector3(rng.randf_range(-0.1,0.1),h+size*0.3,rng.randf_range(-0.1,0.1)),Vector3(size*1.3,size*0.8,size),_pick(rock),rng.randi(),rng.randf()*TAU)
-		if tree_chance>0.0 and rng.randf()<tree_chance:
+		# Seeded by its place, as the woods are: relaying a floor never moves a tree.
+		var growth := Shapes.spot_rng(p,911)
+		if tree_chance>0.0 and growth.randf()<tree_chance:
 			var choices: Array = flora.get("cliff_tree_types",["shrub"])
 			# A cliff can rise right beside a house. Keep only low growth under wide eaves.
 			var margin := float(flora.get("eave_clearance",0.0))
@@ -1340,10 +1342,10 @@ func _dress_cliffs() -> void:
 						choices = ["shrub"]
 						break
 			var tree: Node3D = _node(p+Vector3(0,h,0),cliffs.root)
-			var size: float = rng.randf_range(0.6,1.0)
+			var size: float = growth.randf_range(0.6,1.0)
 			tree.scale = Vector3.ONE*size
-			tree.rotation.y = rng.randf()*TAU
-			tree_shapes.build(tree,shapes,String(choices[rng.randi_range(0,choices.size()-1)]),rng.randi_range(0,5))
+			tree.rotation.y = growth.randf()*TAU
+			tree_shapes.build(tree,shapes,String(choices[growth.randi_range(0,choices.size()-1)]),growth.randi_range(0,5))
 
 ## A building's operable gate shares its jambs with the facade: local x
 ## from -0.5 to 0.5 spans the opening. The 2D passage stays out in front.

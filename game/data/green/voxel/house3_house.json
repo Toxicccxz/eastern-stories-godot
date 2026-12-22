@@ -4,7 +4,7 @@
   "camera_size": 13.9,
   "note": "house3.c: 屋内除了一张石床外其他一无所有. 昏暗的屋内看来死气沉沉的, 似乎这屋子的主人很久没回来了. 屋角有一个形状很奇怪的蜘蛛网. Dust, cobwebs, a cold grey light.",
   "palette": {"wood": ["6a685c", "747266", "605e54"], "wall": "84867a", "beam": "28303c"},
-  "ground": {"floor_yard": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "cracks": 0.31, "broken": 0.12, "sunk": 0.05, "tufts": 0.06, "stones": ["48565b", "505965", "6d7874", "596565"], "worn": ["636d68", "566163"], "bed": "4a4a42", "joint": 0.022, "mud": "6e6a5c", "crack": "56564c", "moss": "5c6a48", "moss_chance": 0.22}},
+  "ground": {"floor_yard": {"style": "slabs", "rough": 1, "lengths": [1, 3], "depths": [1, 2], "stones": ["6d6d63", "757468", "65655d", "7a786c"], "worn": ["6d6d63", "757468", "65655d", "7a786c"], "bed": "3e3e38", "joint": 0.05, "cracks": 0.2, "broken": 0.12, "sunk": 0.03, "tufts": 0.06, "mud": "5c584c", "moss": "5c6a48", "moss_chance": 0.1}},
   "wall_looks": [{"rect":[-272, -208, 272, 208], "style":"rock", "colors":["465051", "50605a", "435158", "586360"], "seam":"333e43"}],
   "light": {"ambient": ["7897ac", "7085a3"], "ambient_energy": [0.43, 0.37], "sun": ["b3d6df", "93c2f7"], "sun_energy": [0.37, 0.19], "sun_angle": {"dawn": [-27, -41], "day": [-43, 36], "dusk": [-24, 68], "night": [-54, 53]}, "window_glow": 0.46, "carried": {"color": "8ab6e3", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49}},
   "life": {"green.house3": {"ambience": [{"kind":"dust", "color":"8a8478", "count":5, "height":[0.2, 1], "wind":[0.05, 0.03]}], "note": "house3.c: 死气沉沉 — none of a home's smoke or moths; only dust turning in the grey light"}},

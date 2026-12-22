@@ -23,20 +23,20 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
-      "lengths": [2, 3, 4],
+      "rough": 0.2,
+      "lengths": [2, 3],
       "depths": [2, 2],
-      "cracks": 0.09,
-      "broken": 0.06,
-      "sunk": 0.03,
+      "cracks": 0.084,
+      "broken": 0.042,
+      "sunk": 0,
       "tufts": 0.03,
-      "stones": ["6e7573", "717375", "838276", "77787a", "6d716f", "626769"],
+      "stones": ["6f7573", "717375", "7f7f75", "767778", "6e7270", "656a6b"],
       "worn": ["918c82", "868482"],
       "bed": "4c4d48",
-      "joint": 0.016,
+      "joint": 0.03,
       "mud": "7a7870",
       "crack": "5a5852",
       "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through",
-      "hewn": true,
       "moss": "768340",
       "moss_chance": 0.34
     },
@@ -54,16 +54,19 @@
     "grass": {"colors": ["546744", "67763e", "4c6239", "5c6d44"], "note": "the planted beds round the rocks and the cypresses"},
     "path": {
       "style": "slabs",
-      "lengths": [1, 2, 3],
+      "rough": 0.9,
+      "lengths": [1, 2],
       "depths": [1, 2],
       "stones": ["857460", "706a59", "7c745f", "746853"],
-      "bed": "5e613f",
+      "bed": "46492f",
       "moss": "787733",
       "moss_chance": 0.8,
-      "hewn": true,
       "tufts": 0.13,
-      "broken": 0.24,
-      "joint": 0.028
+      "broken": 0.119,
+      "joint": 0.048,
+      "cracks": 0.08,
+      "sunk": 0.02,
+      "mud": "58563e"
     }
   },
   "flora": {

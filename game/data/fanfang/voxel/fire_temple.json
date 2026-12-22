@@ -12,14 +12,14 @@
   ],
   "surfaces": {"fanfang.fire_hall": "floor_yard", "fanfang.priest_room": "floor_yard"},
   "ground": {
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [3, 5], "depths": [2, 3], "stones": ["3d3842", "443e43", "352f39", "47454b", "3c3b42"], "worn": ["545258", "575157"], "bed": "24212c", "joint": 0.021, "broken": 0.13, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel."},
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [3, 5], "depths": [2, 3], "stones": ["3d3842", "443e43", "352f39", "47454b", "3c3b42"], "worn": ["545258", "575157"], "bed": "24212c", "joint": 0.033, "broken": 0.053, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel.", "cracks": 0.08, "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },
   "flora": {
     "grass_density": 0.0, "density": {"floor_yard": 0.0, "boundary": 0.2}, "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0,
     "areas": [
-      {"rect": [-298, -36, -248, 21], "ground_styles": {"floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 3], "joint": 0.018, "stones": ["948379", "a6978a", "897f74"], "bed": "3d3233", "broken": 0.04}}, "note": "火坛前的地上磨出一块白印子"},
-      {"rect": [112, -176, 560, 160], "ground_styles": {"floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 2], "joint": 0.015, "stones": ["64616a", "6b6469", "5c5961", "625d64"], "bed": "433f49", "broken": 0.01}}, "note": "The cell is swept clean of ash."}
+      {"rect": [-298, -36, -248, 21], "ground_styles": {"floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [2, 3], "depths": [2, 3], "joint": 0.033, "stones": ["948479", "a49589", "8a8075"], "bed": "635152", "broken": 0.04, "cracks": 0.08, "sunk": 0, "tufts": 0}}, "note": "火坛前的地上磨出一块白印子"},
+      {"rect": [112, -176, 560, 160], "ground_styles": {"floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [2, 3], "depths": [2, 2], "joint": 0.033, "stones": ["64616a", "6b6469", "5c5961", "625d64"], "bed": "433f49", "broken": 0.01, "cracks": 0.08, "sunk": 0, "tufts": 0}}, "note": "The cell is swept clean of ash."}
     ]
   },
   "light": {

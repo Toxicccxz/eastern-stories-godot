@@ -47,7 +47,7 @@
   "exit_trails": {"choyin.solidpath1.west": {"cells": 16, "kind": "path", "width": 10}, "note": "the road back to the 东城门"},
   "ground": {
     "path": {"colors": ["8d6038", "ac7d48", "b9925c", "986c42"], "note": "n_gate.c: 一条黄土路; sw_road1.c: 乡村气息", "style": "scree", "packed": true, "clean": true, "gravel": 0.28, "stones": 0.03, "pebbles": ["927656", "b3946c", "785e45"], "verge": ["6a613a", "7b7043", "63593c"]},
-    "street": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "broken": 0.18, "stones": ["51676b", "647d7b", "778983", "556970", "708380"], "worn": ["94a59c", "89a096"], "bed": "3c4736", "joint": 0.036, "crack": "394849", "moss": "637c3a", "moss_chance": 0.5, "note": "rockpath1.c: 铺路的青石采自桐柏山. 因行人稀少, 已快被茅草遮没", "hewn": true},
+    "street": {"style": "slabs", "rough": 1, "lengths": [1, 3], "depths": [1, 2], "broken": 0.13, "stones": ["566c6f", "647c7a", "718480", "596d72", "6c807e"], "worn": ["94a59c", "89a096"], "bed": "3c4736", "joint": 0.05, "crack": "394849", "moss": "637c3a", "moss_chance": 0.5, "note": "rockpath1.c: 铺路的青石采自桐柏山. 因行人稀少, 已快被茅草遮没", "cracks": 0.08, "sunk": 0.02, "tufts": 0.06, "mud": "4a584d"},
     "rock": {"style": "scree", "colors": ["423438", "594448", "4d3e42", "63504c"], "gravel": 0.43, "stones": 0.056, "note": "tongbhill.c: 终日烈焰雄雄, 烤得此地寸草不生 — scorched bare", "packed": true, "pebbles": ["6c5753", "806258", "3a3038"]},
     "riverbank": {"style": "scree", "colors": ["525e4c", "646e58", "7c795d", "657158"], "gravel": 0.3, "stones": 0.03, "wet": true, "wet_chance": 0.32, "note": "the marsh's edge, sodden", "packed": true, "clean": true, "pebbles": ["90836b", "626959", "747560"]},
     "grass": {"colors": ["455c2d", "596e36", "686f32"]},

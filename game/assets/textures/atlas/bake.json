@@ -38,21 +38,21 @@
   },
   "canyon.clifftop": {
    "anchor": [
-    56.9,
+    57.9,
     40.2
    ],
    "pins": {
     "door:snow.highway": [
-     83.8,
+     84.8,
      50.4
     ],
     "zone:canyon.road": [
-     56.9,
+     57.9,
      40.2
     ]
    },
    "size": [
-    111,
+    112,
     109
    ]
   },
@@ -172,7 +172,7 @@
     ]
    },
    "size": [
-    454,
+    455,
     313
    ]
   },
@@ -367,69 +367,69 @@
   "chuenyu.main": {
    "anchor": [
     216.5,
-    166.4
+    156.4
    ],
    "pins": {
     "door:chuenyu.prison": [
      314.8,
-     167.5
+     157.5
     ],
     "door:village.main": [
      97.7,
-     230.0
+     220.0
     ],
     "zone:chuenyu.base_b_m": [
      200.9,
-     200.4
+     190.4
     ],
     "zone:chuenyu.croad1": [
      82.1,
-     219.9
+     209.9
     ],
     "zone:chuenyu.croad2": [
      109.7,
-     201.8
+     191.8
     ],
     "zone:chuenyu.east_castle": [
      327.5,
-     166.6
+     156.6
     ],
     "zone:chuenyu.foot_b_mtn": [
      184.6,
-     162.0
+     152.0
     ],
     "zone:chuenyu.gate_castle": [
      279.4,
-     135.1
+     125.1
     ],
     "zone:chuenyu.high_b_mtn": [
      228.5,
-     141.6
+     131.6
     ],
     "zone:chuenyu.high_b_mtn2": [
      255.4,
-     177.7
+     167.7
     ],
     "zone:chuenyu.rope_bridge": [
      246.2,
-     156.9
+     146.9
     ],
     "zone:chuenyu.sunnyroad": [
      169.8,
-     219.9
+     209.9
     ],
     "zone:chuenyu.trap_castle": [
      285.8,
-     113.3
+     103.3
     ],
     "zone:chuenyu.west_castle": [
      228.5,
-     101.8
+     91.8
     ]
    },
    "size": [
     437,
-    317
+    307
    ]
   },
   "city.main": {
@@ -1071,57 +1071,57 @@
   "green.maze": {
    "anchor": [
     399.8,
-    264.1
+    263.1
    ],
    "pins": {
     "door:green.mountain": [
      370.1,
-     48.3
+     47.3
     ],
     "door:green.stone_house": [
      218.8,
-     382.6
+     381.6
     ],
     "zone:green.closed": [
      414.0,
-     490.1
+     489.1
     ],
     "zone:green.eight0": [
      385.7,
-     38.1
+     37.1
     ],
     "zone:green.eight1": [
      565.3,
-     155.7
+     154.7
     ],
     "zone:green.eight2": [
      744.9,
-     273.3
+     272.3
     ],
     "zone:green.eight3": [
      220.2,
-     146.4
+     145.4
     ],
     "zone:green.eight4": [
      399.8,
-     264.1
+     263.1
     ],
     "zone:green.eight5": [
      579.4,
-     381.7
+     380.7
     ],
     "zone:green.eight6": [
      54.8,
-     254.8
+     253.8
     ],
     "zone:green.eight7": [
      234.4,
-     372.4
+     371.4
     ]
    },
    "size": [
     802,
-    542
+    541
    ]
   },
   "green.mountain": {
@@ -1275,29 +1275,29 @@
   "guanbei.barrow": {
    "anchor": [
     73.2,
-    52.8
+    53.8
    ],
    "pins": {
     "door:guanbei.worksite": [
      52.0,
-     27.7
+     28.7
     ],
     "zone:guanbei.barrow_mouth": [
      70.4,
-     39.8
+     40.8
     ],
     "zone:guanbei.cart_stand": [
      39.3,
-     60.2
+     61.2
     ],
     "zone:guanbei.stone_door": [
      110.0,
-     58.3
+     59.3
     ]
    },
    "size": [
     145,
-    95
+    96
    ]
   },
   "guanbei.gorge": {
@@ -1983,32 +1983,32 @@
   "snow.highway": {
    "anchor": [
     293.5,
-    257.2
+    258.2
    ],
    "pins": {
     "door:canyon.clifftop": [
      103.7,
-     273.0
+     274.0
     ],
     "door:snow.outdoor": [
      505.0,
-     437.6
+     438.6
     ],
     "door:waterfog.mountain": [
      208.0,
-     54.2
+     55.2
     ],
     "zone:snow.sroad3": [
      389.7,
-     365.8
+     366.8
     ],
     "zone:snow.sroad4": [
      209.4,
-     262.6
+     263.6
     ],
     "zone:snow.sroad5": [
      281.5,
-     143.1
+     144.1
     ]
    },
    "relief": {
@@ -2045,13 +2045,13 @@
      ]
     },
     "size": [
-     499,
+     500,
      396
     ]
    },
    "size": [
     595,
-    512
+    513
    ]
   },
   "snow.outdoor": {
@@ -2303,7 +2303,7 @@
      ]
     },
     "size": [
-     676,
+     672,
      435
     ]
    },
@@ -2546,7 +2546,7 @@
     },
     "size": [
      559,
-     387
+     383
     ]
    },
    "size": [
@@ -2643,7 +2643,7 @@
      ]
     },
     "size": [
-     577,
+     584,
      374
     ]
    },
@@ -2848,41 +2848,41 @@
     ]
    },
    "size": [
-    233,
+    235,
     273
    ]
   },
   "waterfog.terrace": {
    "anchor": [
     100.0,
-    52.1
+    51.1
    ],
    "pins": {
     "door:waterfog.mountain": [
      166.0,
-     28.0
+     27.0
     ],
     "zone:waterfog.terrace_edge": [
      54.3,
-     43.8
+     42.8
     ],
     "zone:waterfog.terrace_stair": [
      149.0,
-     39.2
+     38.2
     ],
     "zone:waterfog.terrace_top": [
      96.7,
-     73.4
+     72.4
     ]
    },
    "size": [
     205,
-    158
+    157
    ]
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "4a03bd0907e26d684d0211f69cf2c1ad89a4b15f0d1acfeaf376cf6c365832b2",
+ "fingerprint": "bf568e45dbb09bac18e1ae4c50effb9f57e2cc446284271c9cc9f656a81f8c8e",
  "frame": [
   -769.1,
   14.6,
@@ -2893,26 +2893,26 @@
  "places": "b69511ff31a06ae417e100fb9f4f25c3c44733f825702e38de29b0123f15eaf3",
  "px": 4.0,
  "regions": {
-  "canyon": "88ea94d02aa17610850782bdb3153b40cc9e2a6ae7cc3ea62fea2ba95ef20b17",
-  "choyin": "c6d100fe9e413decdfe7097fe6f3c2930a263476b2924a3dbecea6e6b33c0bde",
-  "chuenyu": "2d3fbef44eae84910d0650bff0cd5d15acb188ad015f5329a33946643f0a53f5",
-  "city": "a5ff3b84908bf4954f5356ae82a21f1cfba0310afddeca519b4b69543f34931a",
-  "cloud": "474243f3e01401f24fdea97b9ae50787442100f95a04dc2cc44a3232f9310670",
-  "death": "62f8a994f0da72ed23777e037c5faf1649157986fd187377c4d2c3270a59168a",
-  "fanfang": "abd5ceb1e8a5abfb9887d3da01b332a9ff496982f1299874d2ae7010e58e43f5",
+  "canyon": "ec171cdf219d0c02a1f2f4ee190a1131676753dc32b48ee590cee04891d67e87",
+  "choyin": "7a983ba9b0edd9ad69067cae1d1a4c00eb29bae816552db8c51fa02e6cd49524",
+  "chuenyu": "d97eaf2eca52559f64bd9fa751733f8a91a422e4728a47c31dc3366675bf615a",
+  "city": "54c6925340f0b1e27a464c11e6938aa55fb3f7f9694b81069eac5751fa0736ab",
+  "cloud": "d452147c7cb3eb71ddf3bbfc18a7b994db32fdbe318e64077839d99fcb8b7ff9",
+  "death": "de4e82af0d50a92a467f8da0f9bee0cca00eb794d4267925fcf7917e94abb0c0",
+  "fanfang": "21d2be17671a19aba35ef9ffbeaa73e1837513587b2034804831269d9c1b2e7d",
   "goathill": "51852b14ed0e4f12c73e08d1fc84f44974c74e7596e9d148fb9e99788ab57a65",
-  "green": "df74930057198abdb251e10a0ff8b4e412f22623228b9cd509244e5144456a18",
-  "guanbei": "c969b6aecd01a9b90644693ca3bc9e545262ca4b47cfdfe84d9a9bf6c0c12869",
-  "imperial": "ee1164b988a64ed1c6f6c5206631d6b15b93217b44be8715e919dcd409fe02d0",
-  "lancheng": "3cbddac35d2358fd27458fbb777bb17a75a5475f6f2b5529ddeeb439841bcac5",
-  "latemoon": "9b18b1ea68f47ad63eb9f046fb36a48568f57c7140d08b7c0f2ed66c37a8e6e8",
-  "niling": "f27c6bad61b8e80ebfbabc381846b3111167cccc671f781eb3e8351bf101d5ac",
+  "green": "66a49b046fa5c8efad01c1b77c8184b464334cdde91285e4b77cc7ece8dc1f51",
+  "guanbei": "a76106a4e10fc90a1e5eca63030c0fdd809b44b11924bc5d2c262eef44ed8489",
+  "imperial": "4589557ac99aa6d0ded0f13a1fd3c826b33e7684261cc5e4877a7ba86ff65826",
+  "lancheng": "ce2286dffc58026d067b1ec0fe03d5ee3639170489a7abefd73493e69e48cdee",
+  "latemoon": "c0bf7efc51fe7b96b4226062a9888f329ccd5577e5dd4358807f364cb87a0bcb",
+  "niling": "3fff50885dc756c2e2e26b15b784986c76b8bb05b8aadb91e56ed02a198b8cf8",
   "oldpine": "a8bf01bd813fcabe9b88bcc7c0362bb9850757e66a53df2032b39b6a84e00590",
-  "sanyen": "fdd535e9156a3332648c10274cd2fe0db2c179b175b927474f0ad0d423f734cb",
-  "snow": "62a7eebf8aacd61c8cc7b573a0933050c29a7f2c574dcc4183ea949858213b9e",
-  "temple": "5c02e67a65b81352e5a7036ae6dd765833343e737c9ffc96e7adbb0d7c92d93a",
-  "village": "e8b27c8e517fd0fdbe2ce003462e811f6d93200e86d27733fb863ffed616f0c1",
-  "waterfog": "dfdbe4c498f33bcbcb898fa0dab91a79154ed9bdf97e804ea4a9ec98186d6571"
+  "sanyen": "6134f6cfb1e40d977ba6c55a8ded588deb660e97c3e74ca6863bbd159555afe8",
+  "snow": "14e8ad8146b79c3980ef6df7aa8f215be9ab22a613bddeda36dc30078ee9ce31",
+  "temple": "948de90d42eb74520abe58943f773895a8587370c8eda1e43780d1ffe4e546d0",
+  "village": "dceb21e49d046f4e048b0bd1f16e5b073db75ad35317d3975008c24e8494ac0a",
+  "waterfog": "43da8d5602034063b0006bc8cd5e63f86a6bce3a15d343193c9808f26021c1bc"
  },
  "roads": [
   {
@@ -3114,7 +3114,7 @@
     ],
     [
      2281.0,
-     471.0
+     477.0
     ],
     [
      2301.0,
@@ -4283,6 +4283,10 @@
     [
      2911.0,
      2594.0
+    ],
+    [
+     2897.0,
+     2584.0
     ],
     [
      2883.0,
@@ -6093,10 +6097,6 @@
      931.0
     ],
     [
-     3112.0,
-     940.0
-    ],
-    [
      3143.0,
      962.0
     ],
@@ -6118,7 +6118,7 @@
     ],
     [
      3239.0,
-     923.0
+     917.0
     ],
     [
      3258.0,

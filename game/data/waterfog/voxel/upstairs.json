@@ -30,8 +30,8 @@
   },
   "ground": {
     "floor_shop": {"style": "planks", "colors": ["9f6336", "975f3b", "975935", "a3693a", "905931"], "worn": ["b5804e", "ba7841"], "note": "west_2f: a walkway of honey-coloured boards"},
-    "town_ground": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 2], "stones": ["375754", "445c58", "384849", "4f6665", "465654"], "worn": ["697573", "817d73"], "bed": "282d32", "joint": 0.024, "cracks": 0.058, "broken": 0.012, "sunk": 0.018, "tufts": 0, "crack": "282d32", "note": "聆啸厅: grey-green stone, like its five stones"},
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [3, 4], "depths": [2, 2], "stones": ["c7cbba", "aab9ae", "b9c7bc", "c4c9b9", "adb8b2"], "worn": ["e4dcc3", "d7e2cd"], "bed": "7e8d88", "joint": 0.024, "cracks": 0.058, "broken": 0.012, "sunk": 0.018, "tufts": 0, "crack": "7e8d88", "moss": "597154", "note": "forehall.c: the terrace's white stone"},
+    "town_ground": {"style": "slabs", "rough": 0.2, "lengths": [2, 3], "depths": [2, 2], "stones": ["385754", "445c58", "394a4a", "4d6463", "455654"], "worn": ["697573", "817d73"], "bed": "282d32", "joint": 0.03, "cracks": 0.058, "broken": 0.012, "sunk": 0, "tufts": 0, "crack": "282d32", "note": "聆啸厅: grey-green stone, like its five stones"},
+    "floor_yard": {"style": "slabs", "rough": 0.2, "lengths": [3, 4], "depths": [2, 2], "stones": ["c6cbba", "abb9ae", "b9c7bc", "c4c9b9", "adb8b2"], "worn": ["e4dcc3", "d7e2cd"], "bed": "7e8d88", "joint": 0.03, "cracks": 0.058, "broken": 0.012, "sunk": 0, "tufts": 0, "crack": "7e8d88", "moss": "597154", "note": "forehall.c: the terrace's white stone"},
     "floor_wood": {"style": "planks", "colors": ["733b2b", "88472b", "81442e", "75402e", "8f4e35"], "worn": ["a75e36", "b77e4f"]},
     "boundary": {"style": "void"}
   },

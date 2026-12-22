@@ -16,8 +16,8 @@
     {"rect": [-32, -32, 352, 192], "from": ["wall"], "to": "blocked", "note": "the wall's faces are the props"}
   ],
   "ground": {
-    "path": {"style": "slabs", "lengths": [2, 3], "depths": [1, 1], "cracks": 0.23, "broken": 0.1, "sunk": 0.012, "tufts": 0.058, "stones": ["424a58", "5b606d", "525868", "3d4650"], "worn": ["757984", "757469"], "bed": "2a363b", "joint": 0.044, "mud": "464742", "crack": "343840", "moss": "5c6841", "moss_chance": 0.17},
-    "blocked": {"style": "slabs", "stones": ["4a515b", "384657", "606570"], "lengths": [2, 3], "depths": [1, 1], "worn": ["78786f"], "bed": "273035", "joint": 0.045, "mud": "444844", "crack": "26282b", "moss": "576738", "moss_chance": 0.16, "sunk": 0.0},
+    "path": {"style": "slabs", "rough": 0.8, "lengths": [2, 3], "depths": [1, 1], "cracks": 0.23, "broken": 0.1, "sunk": 0.012, "tufts": 0.058, "stones": ["424a58", "5b606d", "525868", "3d4650"], "worn": ["757984", "757469"], "bed": "2a363b", "joint": 0.045, "mud": "464742", "crack": "343840", "moss": "5c6841", "moss_chance": 0.17},
+    "blocked": {"style": "slabs", "rough": 0.8, "stones": ["4a515b", "384657", "606570"], "lengths": [2, 3], "depths": [1, 1], "worn": ["78786f"], "bed": "273035", "joint": 0.045, "mud": "444844", "crack": "26282b", "moss": "576738", "moss_chance": 0.16, "sunk": 0.0},
     "boundary": {"style": "void"}
   },
   "flora": {

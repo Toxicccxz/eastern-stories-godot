@@ -11,15 +11,15 @@
   "ground": {
     "rock": {
       "style": "slabs",
-      "lengths": [3, 5],
-      "depths": [2, 3],
-      "hewn": true,
+      "rough": 0.7,
+      "lengths": [2, 4],
+      "depths": [1, 2],
       "stones": ["64616a", "62565a", "525159", "53535b", "62616a", "5e5d65"],
       "bed": "323039",
-      "joint": 0.018,
+      "joint": 0.042,
       "cracks": 0.14,
       "broken": 0.07,
-      "sunk": 0.018,
+      "sunk": 0,
       "tufts": 0,
       "worn": ["73757b", "777780"]
     },
