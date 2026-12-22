@@ -8,10 +8,10 @@ const Book := HudArt.Book
 ## ES2 hues on light paper. Toasts and combat retain the bright palette on dark wood.
 const COLORS: Dictionary[StringName, Color] = {
 	ColoredLine.HIR: HudArt.RED, ColoredLine.HIY: Color("94501c"),
-	ColoredLine.HIC: Color("155b66"), ColoredLine.HIW: Color("241512"),
-	ColoredLine.HIM: Color("893864"), ColoredLine.HIG: Color("266044"),
-	ColoredLine.HIB: Color("354e89"), ColoredLine.CYN: Color("205454"),
-	ColoredLine.RED: Color("772320"), ColoredLine.GRN: Color("345127"),
+	ColoredLine.HIC: Color("3b566e"), ColoredLine.HIW: Color("241512"),
+	ColoredLine.HIM: Color("893864"), ColoredLine.HIG: Color("55601f"),
+	ColoredLine.HIB: Color("354e89"), ColoredLine.CYN: Color("4a5a62"),
+	ColoredLine.RED: Color("772320"), ColoredLine.GRN: Color("4d5526"),
 }
 
 class Entry:

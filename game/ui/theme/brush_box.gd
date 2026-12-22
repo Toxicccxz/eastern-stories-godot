@@ -123,6 +123,9 @@ static func words_of(item: Control) -> String:
 
 func _draw(canvas: RID, rect: Rect2) -> void:
 	var item := get_current_item_drawn() as Control
+	# A button that shows nothing of its own has its stroke from the part over it (paint()).
+	if item != null and item.self_modulate.a <= 0.0:
+		return
 	if still or item == null or not item.is_inside_tree():
 		_ground(canvas, rect)
 		if mark == Mark.STROKE:

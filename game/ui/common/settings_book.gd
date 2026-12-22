@@ -307,7 +307,7 @@ func _tab(c: Control, i: int, b: Button) -> void:
 	var col := UiPalette.LIGHT_TEXT if active else UiPalette.INK
 	if not active:
 		c.draw_line(Vector2(12, 50), Vector2(302, 50), Color("9d774f65"))
-	BrushLook.worn(BrushLook.Role.ROW, true, active).paint(c.get_canvas_item(), Rect2(6, 3, 296, 45), b, c, Vector2(14, 230))
+	BrushLook.worn(BrushLook.Role.ROW, true, active).paint(c.get_canvas_item(), Rect2(6, 3, 296, 45), b, c, Vector2(14, 284))
 	var value: String = tr(b.text) if b == _keys else b.text
 	var per_unit: float = Art.grain(c)
 	c.draw_string(GameTheme.text_font(), Vector2(25, 32), ROMAN[i], HORIZONTAL_ALIGNMENT_CENTER, 41, Art.whole(18, per_unit), UiPalette.LIGHT_TEXT if active else Art.RED)

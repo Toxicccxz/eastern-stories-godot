@@ -154,6 +154,19 @@ func _test_hand(tree: SceneTree) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	_check(not second.lit, "a disabled button has no line")
+	# A button that shows nothing of its own, its stroke drawn by the part over it (设置's tabs):
+	# its own theme box leaves the hand alone.
+	var hidden := Button.new()
+	hidden.self_modulate.a = 0.0
+	var face := Control.new()
+	hidden.add_child(face)
+	face.draw.connect(func() -> void: BrushLook.worn(BrushLook.Role.ROW, true, true).paint(face.get_canvas_item(), Rect2(0, 0, 120, 40), hidden, face, Vector2(8, 60)))
+	host.add_child(hidden)
+	for i: int in 3:
+		await tree.process_frame
+		hidden.queue_redraw()
+	var over: BrushBox.Hand = BrushBox.hand_of(hidden)
+	_check(over.worn != null and over.worn.chosen and is_equal_approx(over.wrote, 1.0) and not over.fading, "the chosen tab of 设置 keeps its stroke")
 	host.queue_free()
 	await tree.process_frame
 
