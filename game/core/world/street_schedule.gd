@@ -55,6 +55,12 @@ class Walker:
 		facing = (route.point(along + 18.0) - route.point(along - 18.0)).normalized()
 
 
+class Call:
+	var zone: StringName
+	var phases: Array[StringName] = []
+	var line: String
+
+
 class Exchange:
 	var first: StringName
 	var second: StringName
@@ -93,6 +99,7 @@ class Show:
 var show: Show
 var challenge: String
 var routes: Array[Route] = []
+var calls: Array[Call] = []
 var exchanges: Array[Exchange] = []
 var limit: int
 var radius: float
@@ -143,6 +150,12 @@ static func read(data: Dictionary, paths: Dictionary[String, PackedVector2Array]
 		for key: String in row.roles:
 			route.roles.append(roles[key])
 		book.routes.append(route)
+	for row: Dictionary in data.get("calls", []):
+		var cry := Call.new()
+		cry.zone = StringName(row.zone)
+		cry.phases.assign(data.hours[row.hours])
+		cry.line = row.line
+		book.calls.append(cry)
 	for row: Dictionary in data.exchanges:
 		var pair := Exchange.new()
 		pair.first = StringName(row.first)

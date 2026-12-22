@@ -52430,3 +52430,270 @@ msgstr "Mãos que trazem a primavera de volta"
 
 msgid "悬壶济世"
 msgstr "Pendura a cabaça e salva o mundo"
+
+msgid "新茶 · 帮拣花瓣"
+msgstr "Chá novo · Ajudar a tirar as pétalas"
+
+msgid "香茗坊檐下 · 看看"
+msgstr "Beiral da Folha Doce · Olhar"
+
+msgid "渡口茶篓 · 帮垫木条"
+msgstr "Cesto de chá do embarcadouro · Ajudar a calçar o cesto"
+
+msgid "渡口货堆 · 看看"
+msgstr "Carga do embarcadouro · Olhar"
+
+msgid "鲜肉摊"
+msgstr "Banca de carne fresca"
+
+msgid "认肉"
+msgstr "Distinguir os cortes"
+
+msgid "你比了比案上的两块肉。后腰肉的纹路细些，跟牛头招牌底下郑屠夫刀上的那块一样。\n"
+msgstr "Você compara os dois cortes na tábua. O contrafilé tem fibras mais finas, como a carne que o açougueiro Zheng corta sob a placa com a cabeça de boi.\n"
+
+msgid "新茶摊"
+msgstr "Banca de chá novo"
+
+msgid "试茶"
+msgstr "Provar o chá"
+
+msgid "摊主斟了浅浅一盏。入口微涩，咽下去，舌根慢慢泛起了甜味。\n"
+msgstr "O vendedor serve só um gole de chá. De início, amarra de leve a boca. Depois que você engole, um sabor doce vai nascendo no fundo da língua.\n"
+
+msgid "摊主拿盏盖扇来一缕清香：“闻见了么？想喝碧海银针，得去香茗坊问茶博士。”\n"
+msgstr "Com a tampa da xícara, o vendedor faz chegar até você um leve aroma. \"Sentiu? Para provar a Agulha de prata do mar de jade, fale com o moço do chá na Folha Doce.\"\n"
+
+msgid "糕点摊"
+msgstr "Banca de bolinhos"
+
+msgid "尝糕"
+msgstr "Provar um bolinho"
+
+msgid "你咬下一小块桂花糕，又想起了那盏新茶的回甘。卖糕姑娘笑着拿扇子指了指茶摊。\n"
+msgstr "Uma mordida no bolinho de osmanto te faz lembrar o gosto doce que o chá novo deixou na boca. A moça sorri e aponta o leque para a banca de chá.\n"
+
+msgid "你拈起一小块切来试吃的糕。扇子一摇，桂花糖粘了你一指头。\n"
+msgstr "Você pega um dos pedacinhos de bolo cortados para provar. Basta uma abanada do leque e o açúcar de osmanto gruda no seu dedo inteiro.\n"
+
+msgid "挑菜"
+msgstr "Escolher verduras"
+
+msgid "你拨开沾着泥的菜根，里头藏着一只青蛙。它蹬了你一手水，跳进了隔壁的空篓。\n"
+msgstr "Você afasta as raízes enlameadas e descobre uma rã escondida. Com um impulso das patas, ela te molha a mão toda e pula para o cesto vazio ao lado.\n"
+
+msgid "陶器摊"
+msgstr "Banca de cerâmica"
+
+msgid "听瓷声"
+msgstr "Ouvir a porcelana"
+
+msgid "你屈指一叩，青碗清响，白碗却哑。迎着光一照，碗沿有条细得像头发的裂纹。\n"
+msgstr "Você dá uma batidinha com o nó do dedo. A tigela verde soa límpida, a branca dá um som abafado. Contra a luz, aparece na borda uma rachadura fina como um fio de cabelo.\n"
+
+msgid "草编摊"
+msgstr "Banca de trançados de palha"
+
+msgid "试草鞋"
+msgstr "Experimentar as sandálias"
+
+msgid "你套上一只草鞋，踩了两脚。鞋底编得密，走泓水岸边的湿石头正合适。\n"
+msgstr "Você calça uma sandália de palha e bate o pé duas vezes. O trançado apertado da sola é perfeito para andar nas pedras molhadas da margem do Rio Fundo.\n"
+
+msgid "鲜果摊"
+msgstr "Banca de frutas frescas"
+
+msgid "掂果子"
+msgstr "Sentir o peso das frutas"
+
+msgid "你两手各掂一只橘子。小的倒重些，轻轻一捏，指尖都是橘油的香气。\n"
+msgstr "Você sente o peso de uma tangerina em cada mão. A menor é mais pesada. Basta apertar de leve e o óleo da casca perfuma a ponta dos dedos.\n"
+
+msgid "玩具摊"
+msgstr "Banca de brinquedos"
+
+msgid "吹风车"
+msgstr "Soprar o catavento"
+
+msgid "你朝风车吹了口气。它转了半圈，泓水上来的一阵风又把它吹得倒转起来。\n"
+msgstr "Você sopra o catavento. Ele dá meia volta e uma rajada do Rio Fundo o faz girar ao contrário.\n"
+
+msgid "渡口船户"
+msgstr "Casa do barqueiro"
+
+msgid "你叩了叩门。灶膛里噼啪一响：赶早船的饭还没焖好呢！"
+msgstr "Você bate à porta. A lenha estala no fogão. \"O arroz de quem vai no primeiro barco ainda não ficou pronto!\""
+
+msgid "你叩了叩门。里头有人应道：过江？去岸上找船夫，别往水里蹚！"
+msgstr "Você bate à porta. Alguém responde lá de dentro: \"Quer atravessar? Procure o barqueiro na margem, não entre na água!\""
+
+msgid "你叩了叩门。一个孩子喊道：爹，蓑衣挂外头，莫又滴一地水！"
+msgstr "Você bate à porta. Uma criança grita: \"Pai, pendure a capa de palha lá fora! Não molhe o chão todo de novo!\""
+
+msgid "你叩了叩门。有人低声哄道：睡吧，是泓水的浪在敲门呢。"
+msgstr "Você bate à porta. Uma voz murmura com carinho: \"Durma, são as ondas do Rio Fundo batendo à porta.\""
+
+msgid "货棚"
+msgstr "Galpão de carga"
+
+msgid "你叩了叩门。里头有人在数：一篓、两篓……唉，又得从头数了！"
+msgstr "Você bate à porta. Lá dentro, alguém conta: \"Um cesto, dois cestos... Ai, vou ter que contar tudo de novo!\""
+
+msgid "你叩了叩门。里头喊道：茶篓往上码，底下的席子返潮！"
+msgstr "Você bate à porta. Gritam lá de dentro: \"Empilhem os cestos de chá em cima! As esteiras embaixo estão úmidas!\""
+
+msgid "你叩了叩门。算盘一响：这船的货齐了，封门！"
+msgstr "Você bate à porta. Estalam as contas de um ábaco. \"A carga deste barco está completa! Lacrem a porta!\""
+
+msgid "你叩了叩门。铁锁晃了晃。门板那头，老鼠还在啃麻绳。"
+msgstr "Você bate à porta. O cadeado de ferro balança. Do outro lado, os ratos continuam roendo a corda de cânhamo."
+
+msgid "东街人家"
+msgstr "Casa da rua Leste"
+
+msgid "你叩了叩门。里头问：约了一道采茶的？她早走啦！"
+msgstr "Você bate à porta. Perguntam lá de dentro: \"Combinou de ir colher chá com ela? Já saiu faz tempo!\""
+
+msgid "你叩了叩门。有人隔窗指着街对面：找张家的？瞧那对石狮子。"
+msgstr "Você bate à porta. Alguém aponta pela janela para o outro lado da rua. \"Procura a família Zhang? Veja aquele par de leões de pedra.\""
+
+msgid "你叩了叩门。碗筷一阵响：快洗手，指头上还沾着茶汁呢！"
+msgstr "Você bate à porta. Ouve-se o barulho de tigelas e palitinhos. \"Vá lavar as mãos! Seus dedos ainda estão manchados do sumo das folhas de chá!\""
+
+msgid "你叩了叩门。门里有人轻声说：嘘，明儿还得早起采茶呢。"
+msgstr "Você bate à porta. Alguém sussurra do outro lado: \"Psiu, amanhã temos que levantar cedo para colher chá.\""
+
+msgid "茶场晒棚"
+msgstr "Galpão de secagem de chá"
+
+msgid "你叩了叩门。里头竹匾磕得响：等露水干了再往外抬！"
+msgstr "Você bate à porta. As peneiras de bambu batem umas nas outras. \"Esperem o orvalho secar para levar lá fora!\""
+
+msgid "你叩了叩门。里头的人忙着翻茶：问碧海银针？上香茗坊去！"
+msgstr "Você bate à porta. Lá dentro, continuam virando as folhas. \"Quer saber da Agulha de prata do mar de jade? Vá à Casa de Chá Folha Doce!\""
+
+msgid "你叩了叩门。沙沙一阵响，最后一匾茶也收了进来。"
+msgstr "Você bate à porta. As folhas farfalham ao entrar a última peneira de chá."
+
+msgid "你叩了叩门。无人应声，门缝里透着一丝茶香。"
+msgstr "Você bate à porta. Ninguém responde. Pela fresta escapa um leve aroma de chá."
+
+msgid "新茶"
+msgstr "Chá novo"
+
+msgid "帮拣花瓣"
+msgstr "Ajudar a tirar as pétalas"
+
+msgid "你伸袖挡住花雨，跟她一道拣净了新茶。她抓了一把茶叶给你，笑道：“这下，楼上那几位可猜不出什么花香了！”\n"
+msgstr "Você detém a chuva de pétalas com a manga e ajuda a moça a limpar o chá novo. Ela te dá um punhado de folhas e ri: \"Quero ver os lá de cima adivinharem agora que flor deu esse perfume!\"\n"
+
+msgid "香茗坊檐下"
+msgstr "Beiral da Folha Doce"
+
+msgid "楼上传来争论声。一个说茶里有花香，一个说没有。你看了看自己的衣袖。\n"
+msgstr "Lá em cima, ouve-se uma discussão. Um diz que o chá tem cheiro de flor, o outro diz que não. Você olha para a própria manga.\n"
+
+msgid "茶篓早收了。檐下晾着一方白布，四角各打了个结，正好蒙住篓口。\n"
+msgstr "Já levaram o cesto de chá. Sob o beiral seca um pano branco com um nó em cada ponta, do tamanho exato da boca do cesto.\n"
+
+msgid "渡口茶篓"
+msgstr "Cesto de chá do embarcadouro"
+
+msgid "帮垫木条"
+msgstr "Ajudar a calçar o cesto"
+
+msgid "你趁脚夫抬起茶篓，把两根木条塞进篓底。泓水又打上来一排浪，正从篓下钻过。\n脚夫抹了把汗：“要过江？给船夫两文就成。”\n"
+msgstr "Quando o carregador ergue o cesto de chá, você enfia duas ripas por baixo. Outra leva de ondas do Rio Fundo bate na margem e passa por baixo do cesto.\nO carregador enxuga o suor. \"Quer atravessar? É só dar dois wen ao barqueiro.\"\n"
+
+msgid "渡口货堆"
+msgstr "Carga do embarcadouro"
+
+msgid "等船的货底下都垫了木条。最外头那两根，一头干，一头湿，正是你垫的。\n"
+msgstr "Toda a carga à espera do barco descansa sobre ripas. As duas da ponta, secas de um lado e molhadas do outro, são as que você pôs.\n"
+
+msgid "茶篓已上了船。岸边留着一圈湿印，几片茶叶在水洼里慢慢舒展开来。\n"
+msgstr "O cesto de chá já está a bordo. Ficou uma marca redonda e úmida na margem. Numa poça, algumas folhas de chá se abrem devagar.\n"
+
+msgid "拣茶女"
+msgstr "Selecionadora de chá"
+
+msgid "她手指翻飞，才拣净一层新茶，檐上又飘下几瓣花。\n"
+msgstr "Os dedos dela voam. Mal acaba de limpar uma camada de chá novo, mais pétalas caem do beiral.\n"
+
+msgid "渡口脚夫"
+msgstr "Carregador do embarcadouro"
+
+msgid "他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n"
+msgstr "Com um pano velho no ombro, sustenta o cesto de chá, um lado mais alto que o outro. Não tem uma só mão livre.\n"
+
+msgid "挑茶的"
+msgstr "Carregador de chá"
+
+msgid "新茶来喽，给香茗坊让条道！"
+msgstr "Abram caminho para o chá novo da Folha Doce!"
+
+msgid "这一担，连篓子都香了！"
+msgstr "Com essa carga, até os cestos ficam perfumados!"
+
+msgid "弯儿急，当心扁担！"
+msgstr "Curva fechada, cuidado com a vara!"
+
+msgid "送货的"
+msgstr "Entregador"
+
+msgid "渡口刚卸的货，借过！"
+msgstr "Com licença! Carga recém-desembarcada!"
+
+msgid "泓水浪大，湿了半截裤腿。"
+msgstr "As ondas do Rio Fundo molharam minha calça até os joelhos."
+
+msgid "先送菜，再回去扛米。"
+msgstr "Primeiro entrego as verduras, depois volto para buscar o arroz."
+
+msgid "买只草编的，哄孩子去。"
+msgstr "Vou comprar um de palha para alegrar o menino."
+
+msgid "叫卖的"
+msgstr "Vendedor ambulante"
+
+msgid "热糕出笼喽！"
+msgstr "Bolinhos quentinhos, acabaram de sair do vapor!"
+
+msgid "赶早啊，第一锅茶开了！"
+msgstr "Quem madrugou, venha! O primeiro chá já ferveu!"
+
+msgid "楼上那盘棋，还没下完？"
+msgstr "Ainda não acabaram aquela partida lá em cima?"
+
+msgid "碧海银针？问茶博士去。"
+msgstr "Agulha de prata do mar de jade? Pergunte ao moço do chá."
+
+msgid "肉铺对面，认准那块金匾。"
+msgstr "Em frente ao açougue, procure a placa dourada."
+
+msgid "赶船的"
+msgstr "Passageira apressada"
+
+msgid "替我喊一声，船家等等！"
+msgstr "Grite para o barqueiro me esperar!"
+
+msgid "给对岸的娘捎了包茶。"
+msgstr "Levo um pacote de chá para minha mãe na outra margem."
+
+msgid "这担得赶在天黑前过江。"
+msgstr "Essa carga precisa atravessar antes de escurecer."
+
+msgid "南边传来一声长吆喝：“开市喽！头锅新茶，头笼热糕——”"
+msgstr "Do sul vem um pregão prolongado. \"Abriu a feira! Primeira chaleira de chá novo, primeira leva de bolinhos quentes!\""
+
+msgid "南边卖肉的嗓门大，还是盖不住那声“新茶哎，先尝后买！”"
+msgstr "Ao sul, nem o vozeirão do açougueiro abafa o grito: \"Chá novo! Prove antes de comprar!\""
+
+msgid "南边的叫卖声渐渐稀了。有人隔街喊：“收担子，赶船喽！”"
+msgstr "Os pregões ao sul vão rareando. Alguém grita do outro lado da rua: \"Recolham os cestos, vamos perder o barco!\""
+
+msgid "怎么今儿茶香里还带着肉味？"
+msgstr "Por que hoje o chá também cheira a carne?"
+
+msgid "郑屠夫也开门了呗！"
+msgstr "É que o açougueiro Zheng também abriu!"

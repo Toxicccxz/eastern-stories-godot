@@ -167,7 +167,7 @@ func _steam(at: Vector3, width: float, height: float) -> void:
 	steam(root, at, width, height)
 
 
-static func steam(parent: Node3D, at: Vector3, width: float, height: float) -> void:
+static func steam(parent: Node3D, at: Vector3, width: float, height: float) -> MeshInstance3D:
 	var plume := MeshInstance3D.new()
 	var sheet := QuadMesh.new()
 	sheet.size = Vector2(width, height)
@@ -178,6 +178,7 @@ static func steam(parent: Node3D, at: Vector3, width: float, height: float) -> v
 	plume.position = at+Vector3.UP*height*0.5
 	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(plume)
+	return plume
 
 
 func _basket(at: Vector3, diameter: float) -> void:

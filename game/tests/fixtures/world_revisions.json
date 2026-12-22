@@ -319,6 +319,11 @@
 			"revision": "SOURCE_ENTRY_JUNIOR_BROTHER_V1",
 			"spawn_points": 990,
 			"fingerprint": "5b134908d835454962559fcd1a3d7cd7006928e45f782387eefaf5ed337516b3"
+		},
+		{
+			"revision": "SOURCE_ENTRY_CLOUD_MARKET_V1",
+			"spawn_points": 992,
+			"fingerprint": "7468763a60b07341732678507d7209d51630ea6cb6e6be899a9411a36ea65268"
 		}
 	]
 }

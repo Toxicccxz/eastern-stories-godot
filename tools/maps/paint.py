@@ -98,6 +98,18 @@ def paint_map(region: Region, entry: dict, notes: list | None = None) -> str:
     entry = PREPARE.get(entry['draw']['technique'], lambda _region, e: copy.deepcopy(e))(region, entry)
     scene = entry['scene']
     style = scene['style']
+    # A counter's WorldServicePoint faces the street, on the second tile beyond the
+    # front edge of its blocked box. Turning the stall turns its service too.
+    for row in entry['draw'].get('props', []):
+        if not isinstance(row, list) or not row or not isinstance(row[-1], dict) or 'counter' not in row[-1]:
+            continue
+        _, x0, y0, x1, y1 = row[:5]
+        key = row[-1]['counter']
+        angle = row[-1]['look'].get('rotation', 0) % 360
+        x, y = (x0 + x1) // 2, (y0 + y1) // 2
+        front = {0: [x, y1 + 24], 90: [x1 + 24, y], 180: [x, y0 - 24], 270: [x0 - 24, y]}
+        name = ''.join(s.capitalize() for s in key.split('.'))
+        scene.setdefault('nodes', []).append(dict(node='service', id=key, name=name, at=front[angle], hidden=True))
     drawn = TECHNIQUES[entry['draw']['technique']](region, entry)
     # Rooms with a life get their corner pieces, placed on the drawing, then drawn again with
     # them (life.py): every check the technique makes covers them too.
