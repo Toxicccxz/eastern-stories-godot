@@ -686,6 +686,9 @@ func puddles() -> void:
 		var clay := Color(String(tints.get("mud","796b58")))
 		var tones: Array[String] = [clay.lightened(0.14).to_html(false),clay.lightened(0.07).to_html(false),clay.darkened(0.04).to_html(false),"617579:gloss"]
 		var levels: Array[float] = [0.017,0.026,0.021,0.032]
+		# Offset the entire bed a quarter pixel. Its vertical faces would
+		# otherwise coincide with the 16 px ground cells under the mud.
+		var bed := center+Vector3(1,0,1)/128.0
 		var width := ceili(size.x*4)
 		var depth := ceili(size.z*4)
 		for z: int in range(-depth,depth):
@@ -699,7 +702,7 @@ func puddles() -> void:
 				if next==band:
 					continue
 				if band>=0:
-					var p := center+Vector3((start+x)*0.0625,levels[band]-0.025,(z+0.5)*0.125)
+					var p := bed+Vector3((start+x)*0.0625,levels[band]-0.025,(z+0.5)*0.125)
 					shapes.box(parent,p,Vector3((x-start)*0.125,0.05,0.125),tones[band])
 				start = x
 				band = next
