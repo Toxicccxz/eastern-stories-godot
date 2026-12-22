@@ -1,0 +1,50 @@
+{
+	"source": "native: 关北马市（京师活起来 §6）续写。native:guanbei/gate、street、market、inn_hall；驼夫、巴朗、牧民的闲话与问答。",
+	"limit": 8,
+	"radius": 1250,
+	"guard": "native.npc.huaiyang_gate_guard",
+	"warning": "住手！街上不许撒野！",
+	"cries": ["救命啊！", "别打我！", "快跑！"],
+	"greetings": ["借过。", "当心脚下。", "赶路要紧。", "走这边。", "快跟上。", "慢些走。", "这就来。", "别挤呀。", "来迟一步。"],
+	"chimes": {},
+	"hours": {
+		"early": ["dawn", "sunrise"],
+		"open": ["dawn", "sunrise", "morning", "noon", "afternoon"],
+		"busy": ["morning", "noon", "afternoon"],
+		"late": ["evening"]
+	},
+	"calls": [
+		{"map": "guanbei.town", "zone": "guanbei.gate", "hours": "early", "line": "头一峰骆驼刚屈了前腿，驼铃一阵乱响。车把式喊：“腾块地，卸货！”"},
+		{"map": "guanbei.town", "zone": "guanbei.gate", "hours": "busy", "line": "驼铃叮当，马车旁两个人拆开茶包验货。一个掰了块砖茶，另一个伸手来接。"},
+		{"map": "guanbei.town", "zone": "guanbei.gate", "hours": "late", "line": "最后一车货卸净了。车轮一轻，过车辙时蹦了一下。"},
+		{"map": "guanbei.town", "zone": "guanbei.street", "hours": "open", "line": "风把晾着的羊皮吹得啪啪响。东边马市上有人喊价，压过了打马蹄铁的声响。"},
+		{"map": "guanbei.horse_market", "zone": "guanbei.market", "hours": "early", "line": "一声长哨，栏里十来匹关北矮脚马齐刷刷竖起了耳朵。"},
+		{"map": "guanbei.horse_market", "zone": "guanbei.market", "hours": "busy", "line": "栏里一匹矮脚马打了个响鼻。有人拍着栏杆喊：“嫌腿短？拉出来跑一趟！”"},
+		{"map": "guanbei.horse_market", "zone": "guanbei.market", "hours": "late", "line": "马栏边还没谈拢。酒旗下有人喊：“肉都凉了！你俩进来接着还！”"}
+	],
+	"roles": {
+		"porter": {"name": "脚夫", "card": "native.npc.salt_porter", "lines": ["盐包破了，拿针来！", "点清了？我可背走了！"]},
+		"pelts": {"name": "送皮子的", "card": "native.npc.camp_family", "lines": ["白的单搁，别跟花皮子混了。", "趁日头好，赶紧晾上！"]},
+		"drover": {"name": "赶驼的", "card": "native.npc.camel_driver", "lines": ["驼铃掉了个舌头。", "谁有麻绳？匀我一截！"]},
+		"buyer": {"name": "相马的", "card": "native.npc.shepherd", "lines": ["卖马的嘴，哪有马牙准。", "走两步！我看它瘸不瘸。", "枣红那匹，留给我！"]},
+		"groom": {"name": "喂马的", "card": "native.npc.herdsman", "lines": ["把草抖松了再过秤！", "白马认得我这声哨。"]},
+		"guest": {"name": "酒客", "card": "native.npc.camel_driver", "lines": ["三娘，肉切厚点！", "一碗马奶酒，先洗洗嗓子！"]},
+		"home": {"name": "赶车的", "card": "native.npc.herdsman", "lines": ["收绳，套车！", "回去这趟跑空车，马都乐了！"]}
+	},
+	"shifts": [
+		{"map": "guanbei.town", "id": "unload", "path": "bales", "speed": 63, "interval": 5, "roles": ["porter"], "hours": "open"},
+		{"map": "guanbei.town", "id": "pelts", "path": "hides", "speed": 76, "interval": 10, "roles": ["pelts", "porter"], "hours": "open"},
+		{"map": "guanbei.town", "id": "buy", "path": "saddles", "speed": 83, "interval": 8, "roles": ["buyer", "drover"], "hours": "open"},
+		{"map": "guanbei.town", "id": "empty", "path": "saddles", "speed": 89, "interval": 11, "roles": ["home"], "hours": "late", "reverse": true},
+		{"map": "guanbei.horse_market", "id": "first", "path": "horses", "speed": 89, "interval": 6, "roles": ["groom", "buyer"], "hours": "early"},
+		{"map": "guanbei.horse_market", "id": "feed", "path": "trough", "speed": 76, "interval": 7, "roles": ["groom", "porter"], "hours": "open"},
+		{"map": "guanbei.horse_market", "id": "bidding", "path": "horses", "speed": 79, "interval": 5, "roles": ["buyer", "drover", "buyer", "groom"], "hours": "busy"},
+		{"map": "guanbei.horse_market", "id": "wine", "path": "wine", "speed": 73, "interval": 5, "roles": ["guest", "buyer"], "hours": "busy"},
+		{"map": "guanbei.horse_market", "id": "supper", "path": "wine", "speed": 91, "interval": 8, "roles": ["guest"], "hours": "late"},
+		{"map": "guanbei.horse_market", "id": "home", "path": "horses", "speed": 84, "interval": 13, "roles": ["home"], "hours": "late", "reverse": true}
+	],
+	"exchanges": [
+		{"map": "guanbei.town", "first": "guanbei.gate.camel_driver.1", "second": "guanbei.gate.camel_driver.2", "hours": "busy", "ask": "短了一包盐？", "answer": "你屁股底下那包也算上！"},
+		{"map": "guanbei.horse_market", "first": "guanbei.market.herdsman.1", "second": "guanbei.market.balang.1", "hours": "busy", "ask": "巴朗，再压价我可牵回去了！", "answer": "成。先把攥在手里的银子还我！"}
+	]
+}
