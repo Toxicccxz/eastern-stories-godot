@@ -1,0 +1,38 @@
+{
+	"source": "native: 雪亭镇广场（京师活起来 §6）续写。d/snow/square、mstreet1–4、sroad1–2、inn、school1–2、workplace、temple、npc/trav_blade、npc/guard、npc/trainee、npc/waiter.c。",
+	"limit": 4,
+	"radius": 1250,
+	"guard": "snow.npc.guard",
+	"warning": "住手！街上不许撒野！",
+	"cries": ["救命啊！", "别打我！", "快跑！"],
+	"greetings": ["借过。", "劳驾。", "当心脚下。", "赶路要紧。", "有劳了。", "好久不见。", "走这边。", "快跟上。", "慢些走。", "这就来。", "前头拐弯。"],
+	"chimes": {},
+	"calls": [
+		{"zone": "snow.mstreet1", "hours": "early", "line": "武馆里一声喝，南边广场上几个赶早的也跟着喝了一声。"},
+		{"zone": "snow.mstreet1", "hours": "busy", "line": "南边广场上人声鼎沸，忽听一声脆响。武馆里两把刀又碰上了。"},
+		{"zone": "snow.mstreet1", "hours": "late", "line": "武馆里收了势，踩着石板的脚步声一路往饮风客栈去了。"}
+	],
+	"hours": {
+		"early": ["dawn", "sunrise"],
+		"busy": ["morning", "noon", "afternoon"],
+		"late": ["evening"]
+	},
+	"roles": {
+		"pupil": {"name": "练拳的", "card": "snow.npc.trainee", "lines": ["昨儿站的桩，今儿腿还抖呢。", "师兄，等等我！"]},
+		"spectator": {"name": "看拳的", "card": "choyin.npc.scholar", "lines": ["站在石狮子旁，瞧得真切。", "再看一趟就走。就一趟！"]},
+		"pilgrim": {"name": "进香客", "card": "city.npc.walker.female", "lines": ["娘的腿好了，还愿去。", "当心，别挤折了香。"]},
+		"worker": {"name": "打短工的", "card": "snow.npc.farmer", "lines": ["米厂今儿还要人么？", "听见打铁声就到了。"]},
+		"supper": {"name": "练拳的", "card": "snow.npc.trainee", "lines": ["饿得能吞下五个大包子！", "练了一天，筷子都拿不稳了。"]},
+		"home": {"name": "打短工的", "card": "snow.npc.farmer", "lines": ["一抖袖子，半把谷糠。", "工钱揣好了，走！"]}
+	},
+	"shifts": [
+		{"id": "drill", "path": "school", "speed": 95, "interval": 11, "roles": ["pupil"], "hours": "early"},
+		{"id": "first_shift", "path": "mill", "speed": 81, "interval": 25, "roles": ["worker"], "hours": "early"},
+		{"id": "practice", "path": "school", "speed": 88, "interval": 13, "roles": ["spectator", "pupil"], "hours": "busy"},
+		{"id": "incense", "path": "temple", "speed": 72, "interval": 16, "roles": ["pilgrim"], "hours": "busy"},
+		{"id": "grain", "path": "mill", "speed": 82, "interval": 32, "roles": ["worker"], "hours": "busy"},
+		{"id": "supper", "path": "school", "speed": 79, "interval": 17, "roles": ["supper"], "hours": "late", "reverse": true},
+		{"id": "home", "path": "mill", "speed": 86, "interval": 29, "roles": ["home"], "hours": "late", "reverse": true}
+	],
+	"exchanges": [{"first": "snow.square.trav_blade.2", "second": "snow.square.trav_blade.3", "hours": "busy", "ask": "你也去武馆瞧拳？", "answer": "我瞧的是刀。你听，刚才那一碰！"}]
+}

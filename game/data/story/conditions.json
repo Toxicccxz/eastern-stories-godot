@@ -1,6 +1,17 @@
 {
 	"conditions": [
 		{
+			"id": "snow.street_day",
+			"sources": ["native: 雪亭广场（京师活起来 §6）续写。序章问过官队的去处才遇得上，终章回镇宣诏时让出广场。"],
+			"when": {
+				"all": [
+					{"phase": ["dawn", "sunrise", "morning", "noon", "afternoon", "evening"]},
+					{"quest": "main.prologue/square"},
+					{"any": [{"not": {"mark": "终章上了岸"}}, {"mark": "宣过诏"}]}
+				]
+			}
+		},
+		{
 			"id": "ritola.suming",
 			"sources": [
 				"native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。"

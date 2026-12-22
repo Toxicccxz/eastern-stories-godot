@@ -40,7 +40,8 @@ func _init(map: WorldMapController) -> void:
 
 func arrive() -> void:
 	var paths: Node = _map.get_node_or_null("Walks")
-	if paths == null:
+	# A standalone map coordinator has no world clock or encounters.
+	if paths == null or _map.session == null:
 		return
 	if book == null:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s/passersby.json" % _map.region_id()))

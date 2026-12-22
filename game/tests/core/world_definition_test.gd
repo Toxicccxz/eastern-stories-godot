@@ -195,7 +195,11 @@ func _test_services_and_doors() -> void:
 	var outside: Array[StringName] = []
 	for service: ServiceDefinition in catalog.services_for_map(SnowWorld.OUTDOOR_MAP_ID):
 		outside.append(service.service_id)
-	_assert_eq(outside, [&"snow.mstreet4.coach", &"snow.mstreet4.bounty", &"snow.eroad2.rain_gate", &"snow.mstreet4.carter"], "the town's outside has no ES2 room service, only 雪亭驿's cart (车马行), its bounty board (A2), the wicker gate of 沈疏雨's yard (师娘彩蛋 A) and the carter by 雪亭驿's door (路甲), all native")
+	_assert_eq(outside, [
+		&"snow.square.bench", &"snow.square.bench_after", &"snow.school1.rhythm", &"snow.school1.rhythm_after",
+		&"snow.door.tiles", &"snow.door.west", &"snow.door.cart", &"snow.door.lime", &"snow.door.stove",
+		&"snow.mstreet4.coach", &"snow.mstreet4.bounty", &"snow.eroad2.rain_gate", &"snow.mstreet4.carter",
+	], "Snow's native outdoor services: square and school happenings with their aftermaths, five doors, coach, bounty board, wicker gate and carter")
 	# The shopkeepers sell from their bodies (4E): the vendor record is on the NPC.
 	for row: Array in [[&"snow.npc.herbalist", &"snow.vendor.herbalist"], [&"snow.npc.smith", &"snow.vendor.smith"], [&"snow.npc.waiter", &"snow.vendor.waiter"]]:
 		_assert_eq(catalog.npc(row[0]).dealings().vendor_id, row[1], "%s sells %s" % row)
