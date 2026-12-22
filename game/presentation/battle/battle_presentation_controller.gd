@@ -1643,10 +1643,14 @@ func _relay_panels() -> void:
 	if _relay_queued:
 		return
 	_relay_queued = true
-	(func() -> void:
-		_relay_queued = false
-		if is_instance_valid(self):
-			_lay_panels()).call_deferred()
+	# By name, not a lambda: the hint row losing its hints while the battle is freed queues this
+	# too, and a queued lambda reads the freed `self` (a crash); a freed object's method is skipped.
+	_relay_queued_panels.call_deferred()
+
+
+func _relay_queued_panels() -> void:
+	_relay_queued = false
+	_lay_panels()
 
 
 ## The bust's size in `room` (canvas units): the largest whole multiple of its pixels, zero when
