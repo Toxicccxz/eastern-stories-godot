@@ -54,6 +54,9 @@ func _ready() -> void:
 	Art.button(%TipsResetButton, Rect2(436, 416, 198, 40))
 	Art.button(%SettingsCancelButton, Rect2(738, 584, 190, 50))
 	Art.button(%SettingsApplyButton, Rect2(944, 584, 222, 50), true)
+	for action: Button in [%SettingsCancelButton, %SettingsApplyButton]:
+		action.set_meta(Art.ASKED, 24)
+	%SettingsCancelButton.set_meta(Art.TAKEN, 64)
 	Art.lettering(_status, STATUS, 18, Art.RED)
 	_hint = Art.label(_stage, "", STATUS, 18, Art.DIM)
 	for line: Label in [_status, _hint]:
@@ -77,6 +80,8 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	var safe := metrics.safe_rect()
 	Art.fit(_stage, safe)
 	key_page.fit(safe)
+	if is_visible_in_tree():
+		_language()
 
 
 func _make_chapter(index: int) -> void:
@@ -122,32 +127,15 @@ func _language() -> void:
 	for i: int in chapters.size():
 		chapters[i].text = captions[i]
 		_headings[i].text = captions[i]
-		_headings[i].add_theme_font_size_override("font_size", Art.fitted(captions[i], _headings[i].size.x, GameTheme.PIXEL_SIZE))
 	var title: Label = $Stage/Title
 	var chinese: bool = TranslationServer.get_locale().begins_with("zh")
-	var px_title: int = 76 if chinese else Art.fitted(tr(title.text), 263, 36)
-	Art.lettering(title, Rect2(112, 73, 272, 92), px_title, UiPalette.INK, true)
+	Art.lettering(title, Rect2(112, 73, 272, 92), 76 if chinese else 36, UiPalette.INK, true)
+	title.set_meta(Art.TAKEN, 9)
+	Art.set_text(_stage)
 	var width: float = title.get_theme_font("font").get_string_size(tr(title.text), HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
 	_seal.position.x = title.position.x + (title.size.x + width) * 0.5 + 10
 	for tab: Control in _tabs:
 		tab.queue_redraw()
-	for group: Array in _rows:
-		for item: Control in group:
-			if item is CheckButton:
-				var caption: Label = item.get_child(0) as Label
-				caption.add_theme_font_size_override("font_size", Art.fitted(tr(caption.text), 550, 24))
-			else:
-				var caption: Label = item.get_parent().get_node("Caption")
-				caption.add_theme_font_size_override("font_size", Art.fitted(tr(caption.text), caption.size.x, 24))
-				if item is OptionButton:
-					var option := item as OptionButton
-					var px: int = 22
-					for n: int in option.item_count:
-						px = Art.fitted(tr(option.get_item_text(n)), 307, px)
-					option.add_theme_font_size_override("font_size", px)
-	for action: Button in [%SettingsApplyButton, %SettingsCancelButton, %TipsResetButton]:
-		var space: float = action.size.x - (64 if action == %SettingsCancelButton else 20)
-		action.add_theme_font_size_override("font_size", Art.fitted(tr(action.text), space, 24 if action == %SettingsApplyButton else 20))
 
 
 func _notification(what: int) -> void:
@@ -167,7 +155,14 @@ func _visibility() -> void:
 	_language()
 	_platform_hint()
 	_show(0, false)
+	# The parts under this one are not showing yet while it says so.
+	_sharpen.call_deferred()
 	_enter()
+
+
+## Its own method, not Art's called later: a page freed the same frame takes the call with it.
+func _sharpen() -> void:
+	Art.sharpen(_stage)
 
 
 func _bindings() -> void:
@@ -200,6 +195,7 @@ func _show(index: int, animate: bool) -> void:
 	for i: int in _pages.size():
 		_pages[i].visible = i == index
 		_tabs[i].queue_redraw()
+	Art.sharpen(_stage)
 	var page: Control = _pages[index]
 	page.position = RIGHT
 	page.modulate.a = 1.0
@@ -228,6 +224,7 @@ func _process(_delta: float) -> void:
 	var hint: String = item.tooltip_text if item and item.is_visible_in_tree() and _stage.is_ancestor_of(item) else ""
 	if _hint.text != hint:
 		_hint.text = hint
+		Art.size_text(_hint)
 	_hint.visible = _status.text.is_empty()
 
 
@@ -305,8 +302,9 @@ func _tab(c: Control, i: int, b: Button) -> void:
 	else:
 		c.draw_line(Vector2(12, 50), Vector2(302, 50), Color("9d774f65"))
 	var value: String = tr(b.text) if b == _keys else b.text
-	c.draw_string(GameTheme.text_font(), Vector2(25, 32), ROMAN[i], HORIZONTAL_ALIGNMENT_CENTER, 41, 18, UiPalette.LIGHT_TEXT if active else Art.RED)
-	c.draw_string(GameTheme.text_font(), Vector2(87, 34), value, HORIZONTAL_ALIGNMENT_LEFT, 185, Art.fitted(value, 185, 24), col)
+	var per_unit: float = Art.grain(c)
+	c.draw_string(GameTheme.text_font(), Vector2(25, 32), ROMAN[i], HORIZONTAL_ALIGNMENT_CENTER, 41, Art.whole(18, per_unit), UiPalette.LIGHT_TEXT if active else Art.RED)
+	c.draw_string(GameTheme.text_font(), Vector2(87, 34), value, HORIZONTAL_ALIGNMENT_LEFT, 185, Art.crisp(value, 185, 24, per_unit), col)
 	if b.has_focus() or active or b.is_hovered():
 		Ink.diamond(c, Vector2(276, 25), 7, UiPalette.LANTERN if active else Art.RED)
 	if b.has_focus():

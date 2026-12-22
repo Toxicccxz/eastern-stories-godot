@@ -403,8 +403,6 @@ func _show_article(entry: CodexContent.Entry) -> void:
 		label.add_theme_constant_override("line_spacing", 6)
 		if note:
 			label.add_theme_stylebox_override("normal", Art.box(Color("ac672215"), Color.TRANSPARENT, 1, 8))
-		elif not head and _section != CodexContent.Section.LORE:
-			label.add_theme_font_size_override("font_size", 20)
 		article_body.add_child(label)
 	if is_visible_in_tree():
 		illustration.slide()

@@ -10,6 +10,7 @@ extends CanvasLayer
 ## time held under it (hold_world_time) until the player goes on; a death takes its place.
 const DeathCard := preload("res://ui/world/death/death_card.gd")
 const OpeningScroll := preload("res://ui/world/opening_scroll.gd")
+const Roll := preload("res://ui/world/martial_scroll.gd")
 const REVIVED_NOTICE_SECONDS: float = 4.0
 ## Each line past the first two of that notice keeps it up this much longer.
 const NOTICE_LINE_SECONDS: float = 1.5
@@ -21,7 +22,7 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 const CARD_HOLD: StringName = &"card"
 ## A story card's text is wider than a short notice.
 const CARD_WIDTH: float = 700.0
-const NOTICE_WIDTH: float = 300.0
+const NOTICE_WIDTH: float = 340.0
 ## Room the card leaves round it on the screen (owner 2026-11-22: the opening card ran off a
 ## phone's screen): it narrows to the screen, and a text taller than what is left scrolls.
 const SCREEN_MARGIN: float = 24.0
@@ -84,9 +85,10 @@ func _ready() -> void:
 	_dim.add_child(center)
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = Vector2(320, 0)
-	# 界面重做 3: the menu's planked slab under the text (a long card reads over the scene).
+	# The slip the game's questions are asked on (DECISIONS「纸笺与小处」), its words in ink.
 	_dim.theme = GameTheme.shared()
-	_panel.theme_type_variation = &"MenuWindow"
+	_panel.add_theme_stylebox_override("panel", HudArt.margins(34, 26, 34, 28))
+	_panel.draw.connect(func() -> void: HudArt.slip(_panel))
 	center.add_child(_panel)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 12)
@@ -95,18 +97,22 @@ func _ready() -> void:
 	_scroll.name = "TextScroll"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.add_to_group(PadSupport.SCROLL_GROUP)
+	Roll.scroll_bar(_scroll.get_v_scroll_bar())
 	rows.add_child(_scroll)
 	_text = Label.new()
 	_text.name = "LifeText"
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.custom_minimum_size = Vector2(NOTICE_WIDTH, 0)
+	Roll.lettering(_text)
+	_text.add_theme_constant_override("line_spacing", 6)
 	_scroll.add_child(_text)
 	_continue = Button.new()
 	_continue.name = "Continue"
 	_continue.text = "继续"
 	_continue.theme_type_variation = &"PrimaryButton"
-	_continue.custom_minimum_size = Vector2(0, 44)
+	_continue.custom_minimum_size = Vector2(146, 46)
+	_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_continue.pressed.connect(go_on)
 	rows.add_child(_continue)
 	visible = false
@@ -208,6 +214,9 @@ func _show(value: String, can_continue: bool, blocking: bool, width: float = NOT
 	if _text.text != value:
 		_text.text = value
 		_scroll.scroll_vertical = 0
+	# A word or two stands in the middle of its slip; what is read line by line begins at the left.
+	var short: bool = not can_continue and (blocking or not value.contains("\n"))
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if short else HORIZONTAL_ALIGNMENT_LEFT
 	_continue.visible = can_continue
 	_fit(width)
 	_present(_panel, _continue, can_continue, blocking)

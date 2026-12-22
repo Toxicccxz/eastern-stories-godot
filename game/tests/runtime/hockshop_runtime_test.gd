@@ -211,6 +211,7 @@ func equipment_and_error_tests(tree: SceneTree) -> void:
 	check(ui.item_label(&"h3.weapon1").contains("主手") and player.state.equipment.has_weapon_instance(&"h3.weapon1"), "Value labels equipped, never detaches")
 	ui.request_confirmation()
 	check(ui.panel.sale_prompt.message.text.contains("主手") and ui.panel.sale_prompt.message.text.contains("240"), "confirmation identifies equipped item/quote")
+	check(ui.panel.sale_prompt.confirm_button.theme_type_variation == &"DangerButton", "卖断 cannot be undone: dark red")
 	ui.confirm_sale()
 	check(player.state.equipment.is_primary_hand_empty() and not player.state.equipment.is_secondary_hand_empty(), "UI sale no auto promotion")
 	check(ui.last_sell.removal.weapon_detached and not ui.visible_ids().has(&"h3.weapon1"), "equipped sale live lifecycle + refresh")

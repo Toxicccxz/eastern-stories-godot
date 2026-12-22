@@ -294,6 +294,9 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	_check(shell.dismiss_current_result() and shell.cancel_slots() and shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and not page.paper.choosing() and page.paper.heading_text() == "存档栏", "取消, 返回: the pause, the slips at rest")
 	# Any other question keeps the box.
 	_check(shell.request_return_to_main_menu() and shell.result_overlay.visible and shell.result_prompt.get_parent() == home and shell.result_prompt.is_asking() and not panel.visible, "返回主菜单 asks in the box as ever")
+	await _frames(tree, 2)
+	var slip: QuestionSlip = shell.result_prompt as QuestionSlip
+	_check(slip.is_unfolded() and slip.confirm_button.theme_type_variation == &"DangerButton", "on the paper slip, in dark red: what is unsaved is lost")
 	_check(shell.confirm_current_result(), "返回主菜单")
 	await _until(tree, func() -> bool: return shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU)
 	await _frames(tree, 4)

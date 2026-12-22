@@ -1,8 +1,9 @@
 class_name QuestionSlip
 extends ConfirmPrompt
 
-## 山水问帖. Only the standalone question wears paper. The very same buttons
-## can be borrowed by the interaction page or the dialogue box on the next line.
+## 山水问帖. Only the standalone question wears paper: the shared frame's, and the shell's
+## (返回主菜单 and what a save or a load has to say). The very same buttons can be borrowed by
+## the interaction page, the dialogue box or a save slip on the next line.
 const Roll := preload("res://ui/world/martial_scroll.gd")
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
@@ -46,11 +47,12 @@ func _init() -> void:
 	_make_theme()
 
 
+## `title` is empty on a notice: it has only its words and the one button.
 func unfold(frame: PanelContainer, title: String) -> void:
 	_frame = frame
 	_frame.draw.connect(_paper)
 	_frame.modulate.a = 0
-	_head.show()
+	_head.visible = not title.is_empty()
 	_title.text = title
 	Roll.heading(_title, 37)
 	_seal.visible = confirm_button.visible and confirm_button.theme_type_variation == &"DangerButton"
@@ -90,6 +92,10 @@ func unfold(frame: PanelContainer, title: String) -> void:
 				delay = minf(0.30, delay + 0.035)
 
 
+func is_unfolded() -> bool:
+	return _frame != null
+
+
 ## Keep the frame's scroll and safe area. A narrower window gives the prose
 ## more of the sheet and lets the two wooden buttons flow onto separate rows.
 func fit(area: Rect2) -> float:
@@ -109,6 +115,8 @@ func fit(area: Rect2) -> float:
 ## Closing must settle the answer immediately, even mid-animation. Restore
 ## both the shared window and the original button order before the callback.
 func stop() -> void:
+	if _frame == null:
+		return
 	_motion.kill()
 	_frame.draw.disconnect(_paper)
 	_frame.remove_theme_stylebox_override("panel")
@@ -190,36 +198,4 @@ func _rules() -> void:
 
 
 func _paper() -> void:
-	var w := _frame.size.x
-	var h := _frame.size.y
-	if w < 40 or h < 40:
-		return
-	for spread: int in [3, 7, 11]:
-		_frame.draw_rect(Rect2(0, 5, w, h).grow(spread), Color("170e0a3b"))
-	HudArt.paper(_frame)
-	var tint := Color("a2703c")
-	_frame.draw_rect(Rect2(Vector2.ZERO, _frame.size).grow(-9), tint, false)
-	for x: float in [14.0, w - 14]:
-		for y: float in [14.0, h - 14]:
-			_frame.draw_rect(Rect2(x - 5, y - 5, 10, 10), tint, false)
-			Ink.diamond(_frame, Vector2(x, y), 2.5, RED)
-	_hills(w, h)
-
-
-func _hills(w: float, h: float) -> void:
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.018
-	var layers := [Color("ccb992"), Color("a2ab90"), Color("709185"), Color("416760")]
-	for k: int in layers.size():
-		noise.seed = 433 + 51 * k
-		var tone: Color = layers[k]
-		for x: int in range(10, int(w) - 11, 2):
-			var high := smoothstep(w * 0.24, w * 0.5, absf(x - w * 0.5)) * clampf((w - 300) / 165, 0.16, 1.0)
-			var crest := 0.87 + noise.get_noise_1d(x) * 0.5 + sin(0.067 * x + k) * 0.12
-			var y := h - 10 - roundf((5 + high * 55) * (1 - k * 0.209) * crest)
-			_frame.draw_rect(Rect2(x, y, 2, h - 10 - y), tone)
-			if k > 1 and high > 0.32 and (int(y) * 7 + x * 11) % 33 < 4:
-				for n: int in 4:
-					_frame.draw_rect(Rect2(x - n, y - 7 + n * 2, n * 2 + 1, 2), tone)
-		if k < 3:
-			Ink.grad(_frame, Rect2(10, h - 49 + k * 10, w - 20, 39 - k * 10), Color("ffefc700"), Color("ffefc7ac"), true)
+	HudArt.slip(_frame)

@@ -4,6 +4,7 @@ extends RefCounted
 ## the shell's surfaces wearing it — 设置's pairs in columns, a chosen 性别 that shows, the
 ## safe answer and the losing choice told apart, the focus arrow beside the focused button.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
+const BookArt := preload("res://ui/common/settings_book_art.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 
 var assertions: int = 0
@@ -18,6 +19,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_scene_sizes()
 	_test_faces()
 	_test_prompt()
+	_test_even_sizes()
+	_test_list_and_number()
 	await _test_shell(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -292,6 +295,34 @@ func _test_prompt() -> void:
 	prompt.free()
 
 
+## DECISIONS「字号与屏幕」: on a stage that is scaled, a text takes the size nearest the one asked
+## for that draws a dot as whole pixels, and a smaller one where its line is too long for it.
+func _test_even_sizes() -> void:
+	_check(GameTheme.title_size("天", 200.0) == GameTheme.PIXEL_SIZE and GameTheme.title_size("天地玄黄宇宙洪荒", 200.0) == GameTheme.BODY_SIZE, "a title is 36 where it fits, else 18")
+	# 1080p, 720p, 1440p: the 1280×720 stage fills the screen.
+	for screen: Array in [[1.5, [16, 24, 32]], [1.0, [24, 24, 36]], [2.0, [18, 24, 36]]]:
+		var got: Array[int] = []
+		for asked: int in [18, 24, 34]:
+			got.append(BookArt.whole(asked, screen[0]))
+		_check(got == Array(screen[1], TYPE_INT, "", null), "at %.1f pixels a unit: %s" % [screen[0], got])
+	_check(BookArt.crisp("窗口模式", 400.0, 24, 1.5) == 24 and BookArt.crisp("窗口模式", 80.0, 24, 1.5) == 16, "a line too long for its size takes the next even one down")
+
+
+## The engine's own grey dots and pale arrows are replaced on every list and number box.
+func _test_list_and_number() -> void:
+	var theme: GameTheme = GameTheme.shared()
+	var chosen: Texture2D = theme.get_icon("radio_checked", &"PopupMenu")
+	var other: Texture2D = theme.get_icon("radio_unchecked", &"PopupMenu")
+	_check(chosen.get_size() == other.get_size() and not chosen.get_image().is_invisible() and other.get_image().is_invisible(), "a mark beside the chosen line, as much room and nothing beside the others")
+	_check(theme.has_icon("up", &"SpinBox") and theme.has_icon("down", &"SpinBox"), "a number box has our arrows")
+	_check(PaperTheme.shared().get_color("up_icon_modulate", &"SpinBox") == UiPalette.INK_SOFT, "in ink on paper")
+
+
+func _even(px: int, per_unit: float) -> bool:
+	var dot: float = px * per_unit / 12.0
+	return absf(dot - roundf(dot)) < 0.05
+
+
 func _test_shell(tree: SceneTree) -> void:
 	var shell: ApplicationShellController = SHELL_SCENE.instantiate()
 	shell.configure_before_start(GameSaveStorageProfile.isolated_test("game-theme"), ShellTests.MemoryFiles.new(), null, ShellTests.MemoryFiles.new())
@@ -318,6 +349,16 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.process_frame
 	_check(cursor.focused_button() == shell.ui_scale_option and cursor.visible, "it points at the focused button")
 	_check(cursor.global_position.x < shell.ui_scale_option.global_position.x, "from its left")
+	var window: Vector2i = tree.root.size
+	tree.root.size = Vector2i(1920, 1080)
+	for i: int in 4:
+		await tree.process_frame
+	var grain: float = BookArt.grain(shell.ui_scale_option)
+	for text: Control in [shell.ui_scale_option, shell.ui_scale_option.get_parent().get_node("Caption") as Control, shell.settings_apply_button]:
+		_check(_even(text.get_theme_font_size("font_size"), grain), "%s: a dot of its letters is a whole number of pixels (%d at %.3f)" % [text.name, text.get_theme_font_size("font_size"), grain])
+	tree.root.size = window
+	for i: int in 4:
+		await tree.process_frame
 	shell.settings_cancel_button.grab_focus()
 	await tree.process_frame
 	_check(cursor.focused_button() == null, "buttons side by side show only their rim")

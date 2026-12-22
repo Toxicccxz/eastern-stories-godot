@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://runtime/application/mobile_touch_adapter.gd" id="4_touch"]
 [ext_resource type="Script" path="res://runtime/application/android_back_adapter.gd" id="5_back"]
 [ext_resource type="Script" path="res://runtime/application/mobile_lifecycle_adapter.gd" id="6_lifecycle"]
-[ext_resource type="Script" path="res://ui/common/confirm_prompt.gd" id="7_prompt"]
+[ext_resource type="Script" path="res://ui/world/question_slip.gd" id="7_prompt"]
 [ext_resource type="Script" path="res://presentation/title/title_screen.gd" id="8_title"]
 [ext_resource type="Script" path="res://ui/common/new_game_setup.gd" id="9_new"]
 [ext_resource type="Script" path="res://ui/common/settings_book.gd" id="10_book"]
@@ -774,7 +774,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.06, 0.04, 0.03, 0.86)
+color = Color(0.09803922, 0.05882353, 0.03529412, 0.49)
 
 [node name="ResultCenter" type="Control" parent="ShellCanvas/ResultOverlay"]
 layout_mode = 1
@@ -787,13 +787,10 @@ grow_vertical = 2
 [node name="Panel" type="PanelContainer" parent="ShellCanvas/ResultOverlay/ResultCenter"]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
+theme_type_variation = &"BarePanel"
 
 [node name="Margin" type="MarginContainer" parent="ShellCanvas/ResultOverlay/ResultCenter/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="ShellCanvas/ResultOverlay/ResultCenter/Panel/Margin"]
 layout_mode = 2
@@ -803,8 +800,6 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("7_prompt")
-message_min_height = 76.0
-centered = true
 
 [connection signal="pressed" from="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="activity_event" from="MobileLifecycle" to="." method="_on_mobile_activity_event"]

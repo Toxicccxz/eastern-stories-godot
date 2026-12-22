@@ -162,6 +162,13 @@ func _reveal_focused() -> void:
 		scroll.ensure_control_visible(focused)
 
 
+## The content's authors gave it new sizes of its own: what was learnt of the old ones goes.
+func remeasure() -> void:
+	_minimums.clear()
+	_font_sizes.clear()
+	restyle_dynamic_content()
+
+
 func restyle_dynamic_content() -> void:
 	_forget_removed_controls()
 	_prepare_controls(content)

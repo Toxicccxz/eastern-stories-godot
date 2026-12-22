@@ -602,7 +602,7 @@ func request_apprentice() -> void:
 	if question[0].is_empty():
 		request_apprentice_now()
 	else:
-		_ask(question[0], question[1], question[2], request_apprentice_now)
+		_ask(question[0], question[1], question[2], request_apprentice_now, costs_dearly())
 
 
 ## What 拜师 asks first, as [question, choice, cancel]; the question "" when it asks
@@ -620,6 +620,14 @@ func apprentice_question() -> Array[String]:
 	if awake and player.would_be_taken_by(master):
 		return _family_change_question(player, master, "确定改投", "确定拜师")
 	return ["", "", ""]
+
+
+## Whether that step loses the player something or draws steel on them: a betrayal, or a master
+## who attacks a family's member. Its question then has the dark red button (DECISIONS「界面样式」).
+func costs_dearly() -> bool:
+	var player: WorldPlayerRuntimeState = _contact.map.session.player_runtime()
+	var master: NpcDefinition = _contact.npc.definition()
+	return player.would_be_attacked_by(master) or NpcApprenticeship.would_betray(player.state, master)
 
 
 ## The family-change question before a step that makes the player `master`'s apprentice
@@ -716,7 +724,7 @@ func swear_oath() -> void:
 	if question[0].is_empty():
 		swear_now()
 	else:
-		_ask(question[0], question[1], question[2], swear_now)
+		_ask(question[0], question[1], question[2], swear_now, costs_dearly())
 
 
 ## What the oath asks first, as [question, choice, cancel] (question "" for nothing).
@@ -739,7 +747,7 @@ func take_trial() -> void:
 	if not panel.visible or _hosted() or not _contact.offers_trial():
 		return
 	var question: Array[String] = trial_question()
-	_ask(question[0], question[1], question[2], take_trial_now)
+	_ask(question[0], question[1], question[2], take_trial_now, true)
 
 
 ## The accept test's question, as [question, choice, cancel].
@@ -795,10 +803,10 @@ func _family_name() -> String:
 	return tr(family.display_name) if family != null else ""
 
 
-func _ask(text: String, choice: String, cancel: String, action: Callable) -> void:
+func _ask(text: String, choice: String, cancel: String, action: Callable, danger: bool = false) -> void:
 	_on_confirm = action
 	# Asking first: refresh() (from _set_confirming) keeps 拜师's buttons hidden while it asks.
-	confirm_box.ask(text, choice, cancel)
+	confirm_box.ask(text, choice, cancel, "", danger)
 	_set_confirming(true)
 	confirm_box.focus_default()
 

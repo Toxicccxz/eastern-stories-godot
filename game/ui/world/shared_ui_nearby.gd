@@ -645,7 +645,8 @@ func _apprentice(teacher: TeacherService) -> void:
 	var conditions: String = conditions_text(teacher)
 	if not conditions.is_empty():
 		about += "\n" + conditions
-	_ui.questions.ask_first(text, choice, teacher.ui.request_apprentice_now, teacher.can_teach, Callable(), about)
+	var dear: bool = not question[0].is_empty() and teacher.ui.costs_dearly()
+	_ui.questions.ask_first(text, choice, teacher.ui.request_apprentice_now, teacher.can_teach, Callable(), about, dear)
 
 
 ## A master's conditions as the 拜师 page lists them: a heading, then a row each, met (✓)
@@ -723,19 +724,20 @@ func _oath(teacher: TeacherService) -> void:
 	var question: Array[String] = teacher.ui.oath_question()
 	# TRANSLATORS: the oath page's question when no warning applies: {npc} the master.
 	var text: String = question[0] if not question[0].is_empty() else tr("确定向{npc}发誓恪守门规吗？").format({"npc": tr(teacher.npc.definition().display_name)})
-	_ui.questions.ask_first(text, "确定发誓", teacher.ui.swear_now, teacher.awaits_oath, Callable(), _profile(teacher))
+	var dear: bool = not question[0].is_empty() and teacher.ui.costs_dearly()
+	_ui.questions.ask_first(text, "确定发誓", teacher.ui.swear_now, teacher.awaits_oath, Callable(), _profile(teacher), dear)
 
 
 ## The master's accept test (三招, 三鞭), on its confirm page; told once the popup closes.
 func _trial(teacher: TeacherService) -> void:
 	var question: Array[String] = teacher.ui.trial_question()
-	_ui.questions.ask_first(question[0], question[1], teacher.ui.take_trial_now, teacher.offers_trial, Callable(), _profile(teacher))
+	_ui.questions.ask_danger(question[0], question[1], teacher.ui.take_trial_now, teacher.offers_trial, Callable(), _profile(teacher))
 
 
 ## An NPC's own test outside any 拜师 (NpcTrial), on its confirm page: its blows are real.
 func _story_trial(map: WorldMapController, npc: NpcRuntimeState, trial: NpcTrial) -> void:
 	var still: Callable = func() -> bool: return map.npc_life.offers_story_trial(npc, trial)
-	_ui.questions.ask_first(tr(trial.confirm), trial.label, map.npc_life.take_story_trial.bind(npc, trial), still)
+	_ui.questions.ask_danger(tr(trial.confirm), trial.label, map.npc_life.take_story_trial.bind(npc, trial), still)
 
 
 ## Withdrawing a 拜师 request still waiting (apprentice.c's cancel), on its confirm page.

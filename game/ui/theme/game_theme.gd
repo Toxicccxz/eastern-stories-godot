@@ -79,6 +79,12 @@ static func text_size(asked: int) -> int:
 	return BODY_SIZE * maxi(1, roundi(float(asked) / float(BODY_SIZE)))
 
 
+## A card's or a slip's title: the title size where `words` fit `room` on one line, else the body's.
+## Nothing between the two is even on every screen.
+static func title_size(words: String, room: float) -> int:
+	return PIXEL_SIZE if text_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, PIXEL_SIZE).x <= room else BODY_SIZE
+
+
 ## The pixel face, aliased and unhinted so its grid stays square; a glyph it lacks comes
 ## from 霞鹜文楷.
 static func pixel_font() -> FontFile:
@@ -177,6 +183,7 @@ func _init() -> void:
 	_option_button()
 	_check_button()
 	_popup()
+	_spin_box()
 	_scroll()
 	_tooltip()
 
@@ -556,6 +563,43 @@ func _popup() -> void:
 	set_color("font_disabled_color", "PopupMenu", UiPalette.DIM)
 	set_font_size("font_size", "PopupMenu", BODY_SIZE)
 	set_constant("v_separation", "PopupMenu", 9)
+	list_marks(self, UiPalette.LANTERN, UiPalette.LIGHT_TEXT)
+
+
+## A list's marks on `popup` (a PopupMenu, or this theme for every one): a diamond beside the
+## chosen line, nothing beside the others.
+static func list_marks(popup: Object, face: Color, core: Color) -> void:
+	var chosen: ImageTexture = UiBlocks.icon(UiBlocks.diamond_image(face, core))
+	var empty: ImageTexture = UiBlocks.icon(UiBlocks.diamond_image(Color.TRANSPARENT, Color.TRANSPARENT))
+	for mark: Array in [["checked", chosen], ["radio_checked", chosen], ["unchecked", empty], ["radio_unchecked", empty]]:
+		for state: String in ["", "_disabled"]:
+			var key: String = String(mark[0]) + state
+			if popup is Theme:
+				(popup as Theme).set_icon(key, &"PopupMenu", mark[1])
+			else:
+				(popup as Window).add_theme_icon_override(key, mark[1])
+
+
+## A number box's two arrows, on the interface's grid; `spin_colours` tints them.
+func _spin_box() -> void:
+	for side: String in ["up", "down"]:
+		var arrow: ImageTexture = UiBlocks.icon(UiBlocks.wedge_image(side == "up"))
+		for state: String in ["", "_hover", "_pressed", "_disabled"]:
+			set_icon(side + state, &"SpinBox", arrow)
+	set_constant("buttons_width", &"SpinBox", 20)
+	spin_colours(self, UiPalette.BONE, UiPalette.LANTERN, UiPalette.DIM)
+
+
+## The arrows' colours on `box` (a SpinBox, or a theme for every one): at rest, under the
+## pointer and pressed, and at the number's end.
+static func spin_colours(box: Object, rest: Color, lit: Color, off: Color) -> void:
+	for side: String in ["up", "down"]:
+		for state: Array in [["", rest], ["_hover", lit], ["_pressed", lit], ["_disabled", off]]:
+			var key: String = side + String(state[0]) + "_icon_modulate"
+			if box is Theme:
+				(box as Theme).set_color(key, &"SpinBox", state[1])
+			else:
+				(box as Control).add_theme_color_override(key, state[1])
 
 
 func _scroll() -> void:

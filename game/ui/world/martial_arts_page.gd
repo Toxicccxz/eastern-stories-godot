@@ -189,7 +189,7 @@ func _init() -> void:
 	steps_text = RichTextLabel.new()
 	steps_text.name = "StepsText"
 	steps_text.add_theme_color_override("default_color", UiPalette.LIGHT_TEXT)
-	steps_text.add_theme_font_size_override("normal_font_size", 17)
+	steps_text.add_theme_font_size_override("normal_font_size", GameTheme.BODY_SIZE)
 	steps_text.bbcode_enabled = true
 	steps_text.fit_content = true
 	steps_text.scroll_active = false
@@ -334,7 +334,7 @@ func _init() -> void:
 	card_lines = RichTextLabel.new()
 	card_lines.name = "Lines"
 	card_lines.add_theme_color_override("default_color", Scroll.PEN)
-	card_lines.add_theme_font_size_override("normal_font_size", 17)
+	card_lines.add_theme_font_size_override("normal_font_size", GameTheme.BODY_SIZE)
 	card_lines.bbcode_enabled = true
 	card_lines.fit_content = true
 	card_lines.scroll_active = false
@@ -350,7 +350,7 @@ func _init() -> void:
 	slip.cancelled.connect(_slip_cancelled)
 	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text]:
 		Scroll.lettering(label)
-	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT, 16)
+	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT)
 	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
 		Scroll.button(button)
 	drift_panel.bind_card(_card_acts)
@@ -363,7 +363,7 @@ func _init() -> void:
 	_build_cultivation(_card_acts)
 	_into = _card_acts
 	card_summary = _label("Summary")
-	Scroll.lettering(card_summary, UiPalette.INK_SOFT, 16)
+	Scroll.lettering(card_summary, UiPalette.INK_SOFT)
 	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log,
 	# and these lines are there already.
 	feedback = _label("LastLines")

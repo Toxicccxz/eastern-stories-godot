@@ -30,7 +30,7 @@ static func button(item: Button, primary: bool) -> void:
 		box.set_corner_radius_all(2)
 		item.add_theme_stylebox_override(key, box)
 		item.add_theme_color_override("font_color" if key == "normal" else "font_" + key + "_color", LIGHT)
-	item.add_theme_font_size_override("font_size", 16)
+	item.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 
 
 static func paper(c: Control) -> void:
@@ -70,6 +70,44 @@ static func hills(c: Control, area: Rect2) -> void:
 			for side: int in [-1, 1]:
 				c.draw_rect(Rect2(pt.x + side * 2 * j, pt.y - j, 2, 1), JADE)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+## The slip a question is asked on and a word is told on: a sheet with its corner tiles, the
+## hills along its foot, over whatever it lies on.
+static func slip(c: Control) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	if w < 40 or h < 40:
+		return
+	for spread: int in [3, 7, 11]:
+		c.draw_rect(Rect2(0, 5, w, h).grow(spread), Color("170e0a3b"))
+	paper(c)
+	var tint := Color("a2703c")
+	c.draw_rect(Rect2(Vector2.ZERO, c.size).grow(-9), tint, false)
+	for x: float in [14.0, w - 14]:
+		for y: float in [14.0, h - 14]:
+			c.draw_rect(Rect2(x - 5, y - 5, 10, 10), tint, false)
+			Ink.diamond(c, Vector2(x, y), 2.5, UiPalette.LACQUER)
+	_ranges(c, w, h)
+
+
+static func _ranges(c: Control, w: float, h: float) -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.018
+	var layers := [Color("ccb992"), Color("a2ab90"), Color("709185"), Color("416760")]
+	for k: int in layers.size():
+		noise.seed = 433 + 51 * k
+		var tone: Color = layers[k]
+		for x: int in range(10, int(w) - 11, 2):
+			var high := smoothstep(w * 0.24, w * 0.5, absf(x - w * 0.5)) * clampf((w - 300) / 165, 0.16, 1.0)
+			var crest := 0.87 + noise.get_noise_1d(x) * 0.5 + sin(0.067 * x + k) * 0.12
+			var y := h - 10 - roundf((5 + high * 55) * (1 - k * 0.209) * crest)
+			c.draw_rect(Rect2(x, y, 2, h - 10 - y), tone)
+			if k > 1 and high > 0.32 and (int(y) * 7 + x * 11) % 33 < 4:
+				for n: int in 4:
+					c.draw_rect(Rect2(x - n, y - 7 + n * 2, n * 2 + 1, 2), tone)
+		if k < 3:
+			Ink.grad(c, Rect2(10, h - 49 + k * 10, w - 20, 39 - k * 10), Color("ffefc700"), Color("ffefc7ac"), true)
 
 
 static func seal(c: Control, at: Vector2, word: String, dim: int) -> void:

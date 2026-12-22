@@ -7,6 +7,11 @@ var _widths: Array[float] = [330.0, 460.0, 580.0, 560.0]
 var _status: Label
 var _setup: NewGameSetup
 var _busy: Label
+## The shell's question or notice, on the paper slip the world's questions are asked on.
+var _slip: QuestionSlip
+var _result: Control
+## What the slip was opened with: another result in its place opens it anew.
+var _told: PackedStringArray = []
 ## The voxel animation over the busy note (owner, 2026-11-07: a wait shows it is working).
 var _busy_loader: VoxelLoader
 ## Below this content height (the 界面缩放 at 150%: 480) the dialogs close up their margins
@@ -44,6 +49,10 @@ func _ready() -> void:
 	_dialogs[0].touch_sized = false
 	_dialogs[0].content.minimum_size_changed.connect(_queue_reflow)
 	_status.minimum_size_changed.connect(_queue_reflow)
+	_slip = shell.get_node("%ResultPrompt") as QuestionSlip
+	_result = shell.get_node("%ResultOverlay") as Control
+	_result.visibility_changed.connect(_turn_result)
+	_slip.worded.connect(_turn_result)
 	_busy = shell.get_node("ShellCanvas/BusyOverlay/BusyCenter/BusyLabel") as Label
 	_busy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_busy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -65,6 +74,27 @@ static func _dress(node: Node) -> void:
 		(node as Control).theme = GameTheme.shared()
 
 
+## The slip opens once its words are on it (the shell shows the overlay, then asks), and is
+## the plain prompt again as it goes (a save slip may borrow it next).
+func _turn_result() -> void:
+	if _result.visible:
+		_unfold_result.call_deferred()
+	else:
+		_slip.stop()
+
+
+func _unfold_result() -> void:
+	if not _result.visible or _presenter == null:
+		return
+	var told: PackedStringArray = [_slip.message.text, _slip.confirm_button.text]
+	if _slip.is_unfolded():
+		if told == _told:
+			return
+		_slip.stop()
+	_told = told
+	_slip.unfold(_dialogs[3].panel, tr("请确认") if _slip.cancel_button.visible else "")
+	_dialogs[3].remeasure()
+	_reflow(_presenter.current_metrics())
 
 
 var _reflow_queued: bool = false
@@ -92,7 +122,8 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	var menu: ResponsivePanelLayout = _dialogs[0]
 	_fit_title(menu, metrics)
 	for index: int in range(1, _dialogs.size()):
-		_dialogs[index].apply(metrics, metrics.content_rect(), true, _widths[index])
+		var width: float = _slip.fit(metrics.content_rect()) if index == 3 and _slip.is_unfolded() else _widths[index]
+		_dialogs[index].apply(metrics, metrics.content_rect(), true, width)
 	# The animation above the middle, the note under it: the note's box loses twice the
 	# drop off its top, so its middle sits that much lower and it stays inside the area.
 	var area: Rect2 = metrics.content_rect()
