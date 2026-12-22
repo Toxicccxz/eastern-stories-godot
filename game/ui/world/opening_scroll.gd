@@ -123,7 +123,7 @@ func _unroll(amount: float) -> void:
 
 
 func _draw() -> void:
-	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("253732"), Color("132221"), true)
+	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("4b2f1e"), Color("23150d"), true)
 	if _clip != null:
 		_roller(self, _clip.position - Vector2(0, 18))
 

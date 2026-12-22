@@ -97,7 +97,7 @@ static func _check(item: CheckButton) -> void:
 
 static func _switch(c: Control, item: CheckButton) -> void:
 	var on: bool = item.button_pressed
-	c.draw_rect(Rect2(0, 1, 62, 26), Color("266a5d") if on else Color("92846e"))
+	c.draw_rect(Rect2(0, 1, 62, 26), Color("5c3822") if on else Color("92846e"))
 	c.draw_rect(Rect2(0, 1, 62, 26), Color("2419075e"), false, 1)
 	if on:
 		c.draw_polyline(PackedVector2Array([Vector2(9, 13), Vector2(15, 19), Vector2(25, 8)]), UiPalette.LIGHT_TEXT, 3)

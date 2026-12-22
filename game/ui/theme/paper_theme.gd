@@ -133,7 +133,7 @@ static func ink_for(colour: Color) -> Color:
 		return UiPalette.LACQUER
 	if colour.r > colour.g + 0.18 and colour.r > colour.b + 0.18:
 		return UiPalette.INK_WORSE
-	if colour.g > colour.r + 0.08 and colour.g >= colour.b:
+	if colour.is_equal_approx(UiPalette.LORE) or (colour.g > colour.r + 0.08 and colour.g >= colour.b):
 		return UiPalette.INK_LORE
 	if colour.is_equal_approx(UiPalette.BONE) or colour.is_equal_approx(UiPalette.LIGHT_TEXT):
 		return UiPalette.INK

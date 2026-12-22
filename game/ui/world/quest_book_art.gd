@@ -1,8 +1,8 @@
 extends RefCounted
 ## Stationary cloth and paper. Only the birds and the traveller's mark redraw each frame.
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const JADE := Color("204543")
-const NIGHT := Color("132e30")
+const JADE := Color("5a3822")
+const NIGHT := Color("2f1a10")
 const PALE := Color("ffefcf")
 const DARK := Color("31251b")
 const TEA := Color("72502d")
@@ -37,14 +37,14 @@ static func binding(c: Control, split: float, title: String) -> void:
 			c.draw_rect(Rect2(a - 5, b - 5, 10, 10), tint, false, 1)
 			Ink.diamond(c, Vector2(a, b), 2.3, tint)
 	var cloth := Rect2(0, 0, split, h)
-	Ink.grad(c, cloth, Color("314f48"), NIGHT, true)
+	Ink.grad(c, cloth, Color("74432a"), Color("3b2014"), true)
 	for y: int in range(12, int(h) - 2, 9):
 		for x: int in range(13 + (y % 18), int(split) - 11, 27):
 			for radius: float in [4, 8, 12]:
 				c.draw_arc(Vector2(x, y), radius, -PI, 0, 18, Color("d9cf9712") if y < 60 or y > h - 66 else Color("d9cf9707"))
 	c.draw_rect(cloth.grow(-4), Color("e8c07a9b"), false, 1)
 	Ink.grad(c, Rect2(split, 2, 41, h - 4), Color("73452150"), Color("996d4100"))
-	Ink.grad(c, Rect2(split - 34, 0, 34, h), Color("17262a00"), Color("121f2566"))
+	Ink.grad(c, Rect2(split - 34, 0, 34, h), Color("24160d00"), Color("1c100966"))
 	for dx: int in [-2, 0, 2]:
 		c.draw_rect(Rect2(split + dx, 0, 2, h), DARK if dx == 0 else BRASS)
 	for y: int in range(31, int(h) - 13, 49):
@@ -109,7 +109,7 @@ static func hills(c: Control) -> void:
 	noise.frequency = 0.009
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2544
-	var shades: Array[Color] = [Color("c6ba98"), Color("95a087"), Color("597b72"), Color("2c5652"), Color("183d3f")]
+	var shades: Array[Color] = [Color("dcc597"), Color("c3a173"), Color("98704a"), Color("65432b"), Color("3d2517")]
 	for k: int in shades.size():
 		var tint: Color = shades[k]
 		noise.seed = 1783 + k * 5
@@ -139,4 +139,4 @@ static func hills(c: Control) -> void:
 		for xx: int in [-3, 1]:
 			c.draw_rect(Rect2(xx, py + 6, 2, 3), GOLD)
 	c.draw_set_transform(Vector2.ZERO)
-	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("133b3900"), Color("112c2def"), true)
+	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("3d251700"), Color("2b190fef"), true)

@@ -227,8 +227,8 @@ func dress_strategy(button: Button, tick: bool = true) -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var selected: bool = state in ["pressed", "hover_pressed"] or not tick
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(UiPalette.PATINA, 0.35 if selected and tick else 0.2 if state == "hover" else 0.06)
-		box.border_color = UiPalette.LORE if selected else UiPalette.PATINA
+		box.bg_color = Color(UiPalette.OURS, 0.35 if selected and tick else 0.2 if state == "hover" else 0.06)
+		box.border_color = UiPalette.BUTTON_GOLD if selected else UiPalette.OURS
 		box.border_width_bottom = 2 if selected else 1
 		box.content_margin_left = 19 if tick else 22
 		box.content_margin_right = 5
@@ -448,7 +448,7 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 		if flow.manual and flow.reason in [&"choose", &"opening", &"takeover", &""]:
 			note = tr("逐拍手动")
 	strip_note = note if about else ""
-	_colour = Color("ae301a") if alarm else Color("226758") if flow.running else Color("813c20")
+	_colour = Color("ae301a") if alarm else Color("7a5a26") if flow.running else Color("813c20")
 	_stamp.text = stamp
 	# Lent, the plain hint is the stamp's (the row has one sentence, the strip's).
 	_stamp.tooltip_text = note if _host != null else stamp
@@ -551,7 +551,7 @@ func _roster(p: BattlePresentationProjection, portrait: Callable, width: float) 
 			pick.tooltip_text += " · " + tr("剩 %d 拍") % left
 		var count := pick.get_child(1) as Label
 		count.text = str(left) if value.beats != null else ""
-		var colour: Color = Color("bb5133") if value.hostile_to_player else Color("37887a")
+		var colour: Color = Color("bb5133") if value.hostile_to_player else UiPalette.OURS
 		if ids[i] == p.focused_target_id:
 			colour = UiPalette.LANTERN
 		if pick.self_modulate != colour:

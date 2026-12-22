@@ -841,7 +841,7 @@ func _mode_looks_and_one_size(tree: SceneTree) -> void:
 	var spar: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.SPAR)
 	var lethal: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.LETHAL)
 	var lesson: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.LESSON)
-	check(spar.title == "切磋" and spar.motto == "点到为止" and spar.scrim == UiPalette.SCRIM_SPAR and spar.accent == UiPalette.PATINA and not spar.outlined, "切磋: 点到为止, the light shade, patina")
+	check(spar.title == "切磋" and spar.motto == "点到为止" and spar.scrim == UiPalette.SCRIM_SPAR and spar.accent == UiPalette.OURS and not spar.outlined, "切磋: 点到为止, the light shade, our side's brass")
 	check(lethal.title == "死斗" and lethal.motto == "生死各安天命" and lethal.scrim == UiPalette.SCRIM_LETHAL and lethal.accent == UiPalette.LACQUER and lethal.outlined, "死斗: 生死各安天命, the blood-dark shade, lacquer")
 	check(lesson.title == "拆招" and lesson.motto == "三合为限" and lesson.scrim == UiPalette.SCRIM_SPAR and lesson.accent == UiPalette.GOLD, "拆招: 三合为限, gold")
 	check(BattleModeLook.of(CombatEncounterMode.Value.SCRIPTED).title == "交手" and BattleModeLook.of(CombatEncounterMode.Value.SCRIPTED).motto.is_empty(), "a story fight: 交手, no line")

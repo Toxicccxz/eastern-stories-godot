@@ -393,7 +393,7 @@ func _ready() -> void:
 	manual_button.custom_minimum_size = Vector2(96, 36)
 	manual_button.visible = false
 	manual_button.pressed.connect(_manual_pressed)
-	BattleMovePlaque.dress_plain(manual_button, UiPalette.PATINA)
+	BattleMovePlaque.dress_plain(manual_button, UiPalette.OURS)
 	status_row.add_child(manual_button)
 	_build_slip()
 	orders_scroll.resized.connect(_fit_fold)

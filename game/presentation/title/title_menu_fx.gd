@@ -187,7 +187,7 @@ func _process(_delta: float) -> void:
 		var x: float = roundf((52.0 + 18.0 * _offsets[button] - 30.0 * (1.0 - progress)) * unit)
 		face.scale = Vector2.ONE * unit
 		face.position = Vector2(x, mid - roundf(face.size.y * unit * 0.5))
-		var color := Color("9c2b1c") if button.has_focus() else Color("183936")
+		var color := Color("9c2b1c") if button.has_focus() else Color("3b2416")
 		if button.disabled:
 			color = Color("897555")
 		if face.get_theme_color("font_color") != color:

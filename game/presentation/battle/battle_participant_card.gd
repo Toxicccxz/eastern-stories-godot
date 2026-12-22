@@ -478,7 +478,7 @@ func _border(kind: int) -> StyleBox:
 ## 战斗演出 E: the card as a side panel in `style` ("banner"; "" back to an ordinary card) on
 ## `side` (0 the player's, on the left; 1 the other, on the right), `picture` its bust at
 ## `picture_size` (null: none), its cloth's edge `colour`, its name in `name_colour`.
-func set_panel(style: String, side: int, picture: Texture2D = null, picture_size: Vector2 = Vector2.ZERO, colour: Color = UiPalette.PATINA, name_colour: Color = UiPalette.GOLD) -> void:
+func set_panel(style: String, side: int, picture: Texture2D = null, picture_size: Vector2 = Vector2.ZERO, colour: Color = UiPalette.OURS, name_colour: Color = UiPalette.GOLD) -> void:
 	_panel_style = style
 	_panel_side = side
 	var panel: bool = not style.is_empty()

@@ -342,7 +342,7 @@ func _draw_case() -> void:
 static func draw_patch(on: CanvasItem, rect: Rect2, shown: float = 1.0) -> void:
 	on.draw_rect(rect, Color(UiPalette.OUTLINE, shown))
 	on.draw_rect(rect.grow(-2), Color(UiPalette.BAG_LINING, shown))
-	on.draw_rect(rect.grow(-3), Color(UiPalette.PATINA, 0.55 * shown), false, 1)
+	on.draw_rect(rect.grow(-3), Color(UiPalette.OURS, 0.55 * shown), false, 1)
 	on.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), Color(UiPalette.NAIL, shown))
 	on.draw_rect(Rect2(rect.position + Vector2.DOWN * (rect.size.y - 1), Vector2(rect.size.x, 1)), Color(UiPalette.PAPER_SIDE, shown))
 

@@ -823,7 +823,7 @@ func _stat(parent: Node, node_name: String, caption: String, color: Color, stret
 	bar_control.name = "Bar"
 	bar_control.show_percentage = false
 	bar_control.custom_minimum_size.y = 7
-	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("0d2424"), Color("987341"), 1))
+	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("22140c"), Color("987341"), 1))
 	bar_control.add_theme_stylebox_override("fill", HudArt.Book.box(color, Color("202419"), 1))
 	column.add_child(bar_control)
 	return [bar_control, value]

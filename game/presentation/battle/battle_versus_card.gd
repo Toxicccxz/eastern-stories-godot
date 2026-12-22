@@ -192,7 +192,7 @@ func _draw() -> void:
 	var away: float = (1.0 - in_share) * (middle + slant * 2.0)
 	var left_end: float = middle - gap - away
 	var right_end: float = middle + gap + away
-	var mine_colour: Color = _mine.get("colour", Color("4f8f78"))
+	var mine_colour: Color = _mine.get("colour", UiPalette.OURS)
 	var their_colour: Color = _theirs[0].get("colour", Color("b23a2e"))
 	var line: float = maxf(3.0, tall * 0.035)
 	# The player's band, its end leaning over the other's.

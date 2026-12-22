@@ -7,7 +7,7 @@ const Paper := preload("res://ui/common/settings_book_art.gd")
 const BRASS := Color("bf9158")
 const PEN := Color("392819")
 const TAN := Color("e3ca98")
-const JADE := Color("28584d")
+const JADE := Color("5f3a22")
 const MARGIN := 20
 
 var _body: HBoxContainer
@@ -144,8 +144,8 @@ static func _seal(label: Label) -> void:
 static func _sword_study(c: Control, w: float, h: float) -> void:
 	var ratio := minf(1.12, minf(w / 430.0, h / 400.0))
 	var density := lerpf(0.09, 0.76, smoothstep(450, 600, h))
-	var deep := Color("254441", density)
-	var wash := Color("446257", density * 0.55)
+	var deep := Color("3b2517", density)
+	var wash := Color("7a573a", density * 0.55)
 	var silk := Color("ad3925", density)
 	c.draw_set_transform(Vector2(w - 215 * ratio - 30, h - 90 * ratio - 24), 0.0, Vector2.ONE * ratio)
 	# The tip of the blade carries through into a dry arc with fine split bristles.

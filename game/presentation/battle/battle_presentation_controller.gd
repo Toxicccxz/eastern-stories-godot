@@ -1567,7 +1567,7 @@ func _fit_cards() -> void:
 		var key: String = "mine" if side == 0 else "theirs"
 		var picture: Texture2D = _portrait_of(card.participant_id(), side == 1)
 		card.custom_minimum_size = Vector2(width, 0)
-		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "4f8f78"))), Color(String(sides.get("name_" + key, "9fdcc4"))))
+		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "b0793c"))), Color(String(sides.get("name_" + key, "f2deb2"))))
 		if fresh and not _opening_pending and not opening.running():
 			card.unfurl(BattlePace.real_seconds(PANEL_UNFURL_SECONDS))
 	for slot: Control in _flank_slots:
@@ -1987,7 +1987,7 @@ func _present_versus() -> void:
 		return
 	var seconds: float = BattlePace.real_seconds(float(data.get("seconds", 0.0))) * (float(data.get("short", 0.5)) if opening.kind == BattleStageOpening.Kind.SHORT else 1.0)
 	var colours: Dictionary = BattleArena.data().get("sides", {})
-	var mine: Dictionary = {"name": player.display_name, "line": "", "bust": _portrait_of(player.participant_id, false), "colour": Color(String(colours.get("mine", "4f8f78")))}
+	var mine: Dictionary = {"name": player.display_name, "line": "", "bust": _portrait_of(player.participant_id, false), "colour": Color(String(colours.get("mine", "b0793c")))}
 	var theirs: Array[Dictionary] = []
 	for value: BattleParticipantProjection in _projection.participants():
 		if not value.hostile_to_player:

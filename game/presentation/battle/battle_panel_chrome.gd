@@ -10,7 +10,7 @@ extends Control
 
 var side: int = 0
 var current: bool = false
-var side_colour: Color = UiPalette.PATINA
+var side_colour: Color = UiPalette.OURS
 var banner: BattleVoxelBanner
 var _drawn: Rect2 = Rect2()
 ## owner 2026-11-11 (the words did not move with the cloth): the card turns and stretches about the

@@ -52,7 +52,7 @@ static func _rule(c: Control, start: float, end: float, y: float) -> void:
 
 
 static func name_plate(c: Control, rect: Rect2) -> void:
-	Ink.grad(c, rect, Color("325851"), Color("193a38"), true)
+	Ink.grad(c, rect, Color("70452a"), Color("3a2114"), true)
 	c.draw_rect(rect.grow(-3), Color("d5b274ae"), false)
 	for x: float in [rect.position.x + 3, rect.end.x - 3]:
 		Ink.diamond(c, Vector2(x, rect.get_center().y), 4, HudArt.GOLD)

@@ -108,11 +108,11 @@ func _draw() -> void:
 	draw_arc(centre, 130 * factor, 2.4, 6.5, 74, Color("a97947aa"), factor, true)
 	for n: int in 5:
 		var point := centre + Vector2.from_angle(0.60 + n * 0.15) * (118 + 10 * sin(n * 5.0)) * factor
-		draw_circle(point, (1 + n % 3) * factor, Color("36594e79"))
+		draw_circle(point, (1 + n % 3) * factor, Color("6b4a2f79"))
 
 
 func _emblem(c: Control) -> void:
-	const JADE := Color("36584d")
+	const JADE := Color("6a4429")
 	const BRASS := Color("b9884c")
 	const RED := Color("9f3825")
 	const WASH := Color("dbbf8e")
@@ -155,7 +155,7 @@ func _emblem(c: Control) -> void:
 			for i: int in 11:
 				var end := Vector2(0,17) + Vector2.UP.rotated(-0.97 + i * 0.194) * 35
 				c.draw_line(Vector2(0,17), end, BRASS, 1)
-				c.draw_line(Vector2(0,17).lerp(end,0.43), end, JADE if i % 2 else Color("61806b"), 6)
+				c.draw_line(Vector2(0,17).lerp(end,0.43), end, JADE if i % 2 else Color("a47c52"), 6)
 			c.draw_circle(Vector2(0,17), 3, RED)
 	c.draw_set_transform(Vector2.ZERO)
 
@@ -164,7 +164,7 @@ func _shadow() -> void:
 	if not _item.is_empty():
 		_picture.draw_set_transform(Vector2(146, 329), 0, Vector2(1, 0.15))
 		for radius: int in range(10, 101, 10):
-			_picture.draw_circle(Vector2.ZERO, radius, Color("1629201a"))
+			_picture.draw_circle(Vector2.ZERO, radius, Color("2016101a"))
 
 
 func _fog(c: Control) -> void:

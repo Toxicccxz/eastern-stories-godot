@@ -27,7 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 func _test_ink() -> void:
 	check(PaperTheme.ink_for(UiPalette.GOLD) == UiPalette.LACQUER and PaperTheme.ink_for(UiPalette.BONE) == UiPalette.INK and PaperTheme.ink_for(UiPalette.INK_SOFT) == UiPalette.INK_SOFT, "gold is a seal's red on paper, bone is ink, what reads already stays")
-	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == UiPalette.INK_LORE, "a pale warning and the pale jade get their inks")
+	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == UiPalette.INK_LORE, "a pale warning and the pale tea get their inks")
 	var page := VBoxContainer.new()
 	var gold := Label.new()
 	gold.add_theme_color_override("font_color", UiPalette.GOLD)

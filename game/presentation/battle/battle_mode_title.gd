@@ -25,7 +25,7 @@ const DROP_HEIGHT: float = 7.0
 
 ## The colours of each mode's word: [face, flecks, stroke]; by CombatEncounterMode.Value.
 const LOOKS: Dictionary[int, Array] = {
-	CombatEncounterMode.Value.SPAR: [Color("efe2c0"), Color("a8d0b8"), Color("2c5a4a")],
+	CombatEncounterMode.Value.SPAR: [Color("efe2c0"), Color("e4c48f"), Color("6b4527")],
 	CombatEncounterMode.Value.LESSON: [Color("f2cf72"), Color("fff0b8"), Color("6a4a14")],
 	CombatEncounterMode.Value.LETHAL: [Color("fff0cf"), Color("ffc96a"), Color("962819")],
 	CombatEncounterMode.Value.SCRIPTED: [Color("f1e4c6"), Color("e9b84c"), Color("6b1c12")],

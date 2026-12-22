@@ -194,11 +194,11 @@ static func paper(c: Control, split: float) -> void:
 	for i: int in 10:
 		c.draw_rect(Rect2(60, 59, 1168, 622).grow(i * 2.0), Color(0, 0, 0, 0.037))
 	c.draw_rect(sheet.grow(17), Color("241b13"))
-	c.draw_rect(sheet.grow(15), Color("2a4948"))
+	c.draw_rect(sheet.grow(15), Color("5b331f"))
 	c.draw_rect(sheet.grow(11), Color("c8a469"), false, 2)
 	for y: int in range(37, 680, 8):
 		for x: int in [45, 1233]:
-			c.draw_rect(Rect2(x, y, 3, 3), Color("537575"))
+			c.draw_rect(Rect2(x, y, 3, 3), Color("a9783f"))
 	for i: int in 5:
 		c.draw_rect(Rect2(52 + i, 50 - i, 1176 - 2 * i, 626 - i), Color("97734f"))
 		c.draw_rect(Rect2(53 + i, 50 - i, 1174 - 2 * i, 624 - i), Color("d6b57c"))

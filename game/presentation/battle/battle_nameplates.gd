@@ -22,10 +22,10 @@ const PLATE_GAP: float = 4.0
 ## Under the feet / over the head (units over the figure's feet).
 const UNDER_PX: float = 6.0
 const HEAD_RISE: float = 2.15
-const BAR_BACK: Color = Color("030b0d")
+const BAR_BACK: Color = Color("0d0805")
 const BAR_FILL: Color = Color("f35d48")
-const BAR_FILL_MINE: Color = Color("54ddbb")
-const PLATE: Color = Color("09171bf2")
+const BAR_FILL_MINE: Color = Color("f2c25c")
+const PLATE: Color = Color("1d120bf2")
 const LOCK: Color = Color("ffd477")
 const SHADOW: Color = Color("0a090acc")
 const LOCK_SECONDS: float = 0.24
@@ -119,8 +119,8 @@ func present(values: Array[BattleParticipantProjection], cards: Array[BattlePart
 		plate.planned = id == planned and id != current
 		plate.crowd = values.size() > 2
 		plate.pickable = hostile and (value.targetable or value.knockout != null)
-		plate.edge = Color(String(sides.get("theirs" if hostile else "mine", "c8402a" if hostile else "4f8f78")))
-		plate.name_colour = Color(String(sides.get("name_theirs" if hostile else "name_mine", "f39a80" if hostile else "9fdcc4")))
+		plate.edge = Color(String(sides.get("theirs" if hostile else "mine", "c8402a" if hostile else "b0793c")))
+		plate.name_colour = Color(String(sides.get("name_theirs" if hostile else "name_mine", "f39a80" if hostile else "f2deb2")))
 		plate.card = card
 		plate.mouse_filter = Control.MOUSE_FILTER_STOP if plate.pickable else Control.MOUSE_FILTER_IGNORE
 		plate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if plate.pickable else Control.CURSOR_ARROW
@@ -363,7 +363,7 @@ class Plate extends Control:
 	var head: Vector2
 	var pickable: bool = false
 	var back: bool = false
-	var edge: Color = UiPalette.PATINA
+	var edge: Color = UiPalette.OURS
 	var name_colour: Color = UiPalette.BONE
 	var card: BattleParticipantCard
 

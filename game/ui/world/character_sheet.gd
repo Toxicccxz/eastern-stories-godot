@@ -235,7 +235,7 @@ func _build_body() -> void:
 	_tracks.add_theme_constant_override("h_separation", 12)
 	_tracks.add_theme_constant_override("v_separation", 6)
 	rows.add_child(_tracks)
-	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("33816f"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
+	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("6f7a34"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
 		_track(entry[0], entry[1], entry[2])
 	force_bar = resource_bars[&"force"]
 	var spacer := Control.new()

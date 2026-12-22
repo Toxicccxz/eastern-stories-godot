@@ -504,7 +504,7 @@ func _title(pixel: FontFile) -> void:
 	spaced.spacing_glyph = 8
 	spaced.spacing_top = -4
 	spaced.spacing_bottom = -4
-	_label(&"TitleMenuLetters", Color("183936"), PIXEL_SIZE, spaced)
+	_label(&"TitleMenuLetters", Color("3b2416"), PIXEL_SIZE, spaced)
 	_label(&"TitleCaption", Color("ffefc8"), BODY_SIZE, text_font())
 	_variation(&"BarePanel", &"PanelContainer")
 	set_stylebox("panel", &"BarePanel", StyleBoxEmpty.new())

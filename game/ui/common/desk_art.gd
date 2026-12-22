@@ -4,7 +4,7 @@ extends RefCounted
 ## the supplied rectangle; a map note and a full save sheet use the same fine edge.
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Paper := preload("res://ui/common/settings_book_art.gd")
-const JADE := Color("26574e")
+const JADE := Color("5f3a22")
 const BRASS := Color("af8452")
 const TEA := Color("735237")
 const CARD := Color("f8eaca")

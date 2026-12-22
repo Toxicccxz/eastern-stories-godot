@@ -40,9 +40,11 @@ const RUST := Color("8f4a22")
 const BRONZE := Color("7a6034")
 const BRONZE_SIDE := Color("3d2d16")
 const PATINA := Color("4f8f78")
-## 打听's hearsay the 见识录 lacks (DECISIONS「打听话题」): a pale, greyed jade, darker and less
+## Our own side in a fight, and what is ours to press there: old brass.
+const OURS := Color("b0793c")
+## 打听's hearsay the 见识录 lacks (DECISIONS「打听话题」): a pale, greyed tea, darker and less
 ## saturated than GOLD, which stays the louder mark (the topics that lead somewhere).
-const LORE := Color("9fc2ad")
+const LORE := Color("c9b48c")
 ## A speech bubble's paper and its darker edge; a key's bone tile.
 const PAPER := Color("f1e6c8")
 const PAPER_SIDE := Color("a38a5e")
@@ -57,24 +59,24 @@ const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
 ## Indigo in the interaction panels. The bag uses warm wood and a padded green lining.
-const INDIGO := Color("27405a")
-const INDIGO_HOVER := Color("314c66")
-const COTTON := Color("c9d6dc")
-const COTTON_TEXT := Color("e4e9e6")
-const BAG_LINING := Color("193332")
-const BAG_HOVER := Color("2c5049")
-const BAG_SELECTED := Color("386353")
-const BAG_SLOT := Color("142727")
-const BAG_WORN := Color("345750")
+const INDIGO := Color("5a3822")
+const INDIGO_HOVER := Color("70492d")
+const COTTON := Color("dccbad")
+const COTTON_TEXT := Color("f3e8d2")
+const BAG_LINING := Color("2d1b12")
+const BAG_HOVER := Color("56351f")
+const BAG_SELECTED := Color("704628")
+const BAG_SLOT := Color("21130c")
+const BAG_WORN := Color("64402a")
 ## The paper tag: the wash behind the thing, a number's tile, better and worse in ink, its nail.
 const PAPER_WASH := Color("d9c9a3")
 const PAPER_TILE := Color("e3d6b4")
 const INK_BETTER := Color("3f7a2c")
 const INK_WORSE := Color("a3301f")
 const NAIL := Color("3a2b1c")
-## On the interaction popup's paper: a jade that reads there (LORE is for the dark window),
+## On the interaction popup's paper: a brown that reads there (LORE is for the dark window),
 ## and the light that sweeps down the sheet as a page turns.
-const INK_LORE := Color("2f6a55")
+const INK_LORE := Color("7c5220")
 const PAPER_SHEEN := Color("ffffff")
 ## Writing on paper: its lines, and the smaller words beside them.
 const UMBER := Color("4a3a28")

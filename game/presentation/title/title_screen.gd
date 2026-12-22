@@ -112,7 +112,7 @@ func _init() -> void:
 	brush.shader = TitleMenuFx.SWASH
 	brush.set_shader_parameter("reveal", 1.0)
 	brush.set_shader_parameter("seed", 53.0)
-	brush.set_shader_parameter("ink", Color("1b322fdc"))
+	brush.set_shader_parameter("ink", Color("2b1a11dc"))
 	_sign.material = brush
 	caption.add_child(_sign)
 	caption.draw.connect(_draw_pin)

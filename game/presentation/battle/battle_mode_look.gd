@@ -40,7 +40,7 @@ static func of(mode: int) -> BattleModeLook:
 			look.motto = MOTTO_LESSON if lesson else MOTTO_SPAR
 			look.scrim = UiPalette.SCRIM_SPAR
 			look.title_color = UiPalette.BONE
-			look.accent = UiPalette.GOLD if lesson else UiPalette.PATINA
+			look.accent = UiPalette.GOLD if lesson else UiPalette.OURS
 			look.outlined = false
 		CombatEncounterMode.Value.SCRIPTED:
 			look.title = TITLE_SCRIPTED

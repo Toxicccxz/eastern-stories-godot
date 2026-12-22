@@ -6,7 +6,7 @@ const DARK := Color("30231a")
 const FADE := Color("7c572f")
 const GOLD := Color("d2af6c")
 const RED := Color("9f3221")
-const GREEN := Color("264945")
+const GREEN := Color("5a3822")
 const PAPER := Color("f8eac9")
 const RIM := Color("b0884f")
 
@@ -24,7 +24,7 @@ func _draw() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 886
-	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("203235"), Color("375752"), true)
+	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("2d1b12"), Color("62402a"), true)
 	for y: int in range(0, 89, 18):
 		for x: int in range(y % 36, int(size.x), 36):
 			for radius: int in [6, 12, 17]:
