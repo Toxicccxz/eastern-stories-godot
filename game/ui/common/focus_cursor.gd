@@ -46,8 +46,8 @@ func focused_button() -> BaseButton:
 	return null
 
 
-## Buttons side by side (覆盖 | 取消, 应用 | 取消) leave no room for the arrow: their rim shows
-## the focus there.
+## Buttons side by side (覆盖 | 取消, 应用 | 取消) leave no room for the arrow: the line under
+## the word shows the focus there.
 static func _in_a_row(button: Control) -> bool:
 	var parent: Node = button.get_parent()
 	var across: bool = parent is HBoxContainer or parent is HFlowContainer

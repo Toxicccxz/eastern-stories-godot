@@ -366,6 +366,9 @@ func _ready() -> void:
 	_cancel.custom_minimum_size = Vector2(64, 36)
 	_cancel.pressed.connect(_cancel_pressed)
 	BrushLook.dress(_cancel, BrushLook.Role.QUIET, false, BattleMovePlaque.PLAIN_PAD)
+	# Boxes of its own: _fit_order_button() sets their margins, and dress() gives shared ones.
+	for state: String in BrushLook.STATES:
+		_cancel.add_theme_stylebox_override(state, _cancel.get_theme_stylebox(state).duplicate())
 	status_row.add_child(_cancel)
 	InputGlyphs.decorate(_cancel, &"battle_back")
 	enforce_row = HBoxContainer.new()
@@ -988,8 +991,8 @@ func _action_button(id: StringName) -> Button:
 	button.text = short_label(id)
 	button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_ACTION_HEIGHT) if _compact else ACTION_SIZE
 	button.pressed.connect(_action_pressed.bind(id))
-	# 逃跑 and 投降 read small (纪要 §九): chips at the row's end. 战斗观感 C: plaques of the
-	# panel's wood, a special's edged and worded in its gold.
+	# 逃跑 and 投降 read small (纪要 §九): chips at the row's end. 「一笔」: a stroke
+	# of deep ink, a special's worded in gold.
 	if id == CombatSurrenderTacticalPolicy.ACTION_ID or id == CombatFleeTacticalPolicy.ACTION_ID:
 		button.theme_type_variation = &"ChipButton"
 		BattleMovePlaque.dress_plain(button)
@@ -1915,7 +1918,7 @@ func _present_stances(projection: BattlePresentationProjection) -> void:
 		button.visible = shown
 		button.custom_minimum_size.x = width
 		button.set_pressed_no_signal(active)
-		# Closed up the stance held is the lacquer one; the others carry the price as lozenges.
+		# Closed up the stance held is on a stroke of paper; the others carry the price as lozenges.
 		_order_caption(button, held if active else change, active, 0 if active else price)
 
 
@@ -2103,13 +2106,6 @@ func move_order() -> Array[StringName]:
 static func _show_chosen(button: Button, chosen: bool) -> void:
 	if button is BattleMovePlaque:
 		(button as BattleMovePlaque).chosen = chosen
-		return
-	if chosen:
-		button.add_theme_stylebox_override("disabled", GameTheme.shared().get_stylebox("pressed", &"ToggleButton"))
-		button.add_theme_color_override("font_disabled_color", GameTheme.shared().get_color("font_pressed_color", &"ToggleButton"))
-	else:
-		button.remove_theme_stylebox_override("disabled")
-		button.remove_theme_color_override("font_disabled_color")
 
 
 func _move_pressed(action_id: StringName) -> void:

@@ -538,7 +538,10 @@ func _build_row(row: PlayerInventoryRowProjection) -> Button:
 	button.set_pressed_no_signal(row.item_instance_id == _selected)
 	var colour: Color = name_color_of(row.item_definition_id)
 	if colour != Color.TRANSPARENT:
-		for slot: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
+		# On the paper in its ink; bright once the row is chosen, on a stroke of ink.
+		for slot: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+			button.add_theme_color_override(slot, name_ink_of(row.item_definition_id))
+		for slot: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
 			button.add_theme_color_override(slot, colour)
 	button.pressed.connect(select_item.bind(row.item_instance_id))
 	button.focus_entered.connect(select_item.bind(row.item_instance_id))
@@ -748,9 +751,8 @@ func _show_item(row: PlayerInventoryRowProjection) -> void:
 		return
 	_detail_for(row.item_instance_id)
 	_show_model(row.item_definition_id)
-	# A name ES2 writes in a colour keeps it, darker: it is ink on paper here.
-	var colour: Color = name_color_of(row.item_definition_id)
-	inspect_well.retitle(tr(row.display_name), UiPalette.INK if colour == Color.TRANSPARENT else colour.darkened(0.45))
+	# A name ES2 writes in a colour keeps it, as ink on paper.
+	inspect_well.retitle(tr(row.display_name), name_ink_of(row.item_definition_id))
 	inspect_well.kind.text = " · ".join(_kinds(row))
 	inspect_well.tiles.show_cells(_tiles(row))
 	inspect_text.text = "\n".join(_words(row))
@@ -1057,6 +1059,12 @@ static func name_color_of(item_definition_id: StringName) -> Color:
 	if definition == null or definition.name_color.is_empty():
 		return Color.TRANSPARENT
 	return SharedGameplayUI.ES2_COLORS.get(definition.name_color, Color.TRANSPARENT)
+
+
+## The same on paper: that colour's ink (MessageLedger.COLORS), a plain name in black.
+static func name_ink_of(item_definition_id: StringName) -> Color:
+	var definition: ItemContentDefinition = GameContent.catalog().item(item_definition_id)
+	return UiPalette.INK if definition == null else MessageLedger.COLORS.get(definition.name_color, UiPalette.INK)
 
 
 ## A carried thing by its name, a stack with its amount: the 背包's own rows, where a seal says

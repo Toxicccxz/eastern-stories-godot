@@ -351,7 +351,7 @@ class Place:
 			var shown: String = BagFigure.mark_of(key)
 			if BagCloth.one_square(shown):
 				_write(shown, Color(UiPalette.BAG_INK, 0.75))
-		# The keys' place has the lantern's ring; the thing read, when the keys are elsewhere, a thin gold one.
+		# The keys' place has the lantern's ring; the thing read, when the keys are elsewhere, a thinner one.
 		if has_focus():
 			draw_rect(whole, UiPalette.LACQUER, false, 2.0)
 		elif read:

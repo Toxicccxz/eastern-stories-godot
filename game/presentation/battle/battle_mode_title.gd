@@ -4,7 +4,7 @@ extends Control
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」), owner 2026-11-09「那个死斗/切磋字样太难看了，没有体素的风格」:
 ## the mode's word at the top of the battle screen built of blocks — each pixel of the game's
 ## pixel face (GameTheme.PIXEL_FONT_PATH, at its own 12-pixel grid) one block, worn a shade here
-## and there, laid over a broad ragged brush stroke of blocks in the mode's ground (切磋 jade,
+## and there, laid over a broad ragged brush stroke of blocks in the mode's ground (切磋 brown,
 ## 死斗 soot, 拆招 dark gold) — the title screen's logo in small. Drawn in a world of its own,
 ## lit from the upper left, swaying a little; the blocks drop into place column by column when
 ## the word changes. The glyphs come straight from the font's outlines (TextServer contours,

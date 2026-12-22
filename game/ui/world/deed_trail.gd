@@ -251,7 +251,7 @@ func _draw() -> void:
 	if size.x <= 0.0:
 		return
 	var y: float = size.y * 0.5
-	var ink := Color(HudArt.JADE, 0.7)
+	var ink := Color(HudArt.BROWN, 0.7)
 	var from: float = _lead() - 6.0
 	var first: int = deeds.size() - shown
 	var last: float = mark_at(deeds.size() - 1).x if not deeds.is_empty() else from
@@ -263,7 +263,7 @@ func _draw() -> void:
 		x += 6.0
 	x = last + 14.0
 	while x < size.x - PAD:
-		draw_rect(Rect2(x, y - 1.0, 6.0, 2.0), Color(HudArt.JADE, 0.55 * (1.0 - (x - last) / maxf(1.0, size.x - last))))
+		draw_rect(Rect2(x, y - 1.0, 6.0, 2.0), Color(HudArt.BROWN, 0.55 * (1.0 - (x - last) / maxf(1.0, size.x - last))))
 		x += 14.0
 	for index: int in range(first, deeds.size()):
 		var came: float = clampf(struck * float(shown) - float(index - first), 0.0, 1.0)
@@ -273,7 +273,7 @@ func _draw() -> void:
 		var newest: bool = index == deeds.size() - 1
 		_draw_mark(String(deeds[index]["kind"]), at, newest, came)
 		var up: bool = (index - first) % 2 == 0
-		draw_rect(Rect2(at.x - 1.0, at.y - 16.0 if up else at.y + 10.0, 2.0, 6.0), Color(HudArt.JADE, 0.5 * came))
+		draw_rect(Rect2(at.x - 1.0, at.y - 16.0 if up else at.y + 10.0, 2.0, 6.0), Color(HudArt.BROWN, 0.5 * came))
 
 
 func _draw_mark(kind: String, at: Vector2, newest: bool, came: float) -> void:
@@ -282,11 +282,11 @@ func _draw_mark(kind: String, at: Vector2, newest: bool, came: float) -> void:
 		draw_seal(self, kind, at, half, came, newest)
 	elif kind == "spar" or kind == "force":
 		draw_circle(at, half * 0.8, Color(HudArt.PAPER, came))
-		draw_arc(at, half * 0.8, 0.0, TAU, 20, Color(HudArt.RED if newest else HudArt.JADE, came), 2.0)
+		draw_arc(at, half * 0.8, 0.0, TAU, 20, Color(HudArt.RED if newest else HudArt.BROWN, came), 2.0)
 		if kind == "force":
 			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(HudArt.RED, came))
 	else:
-		draw_circle(at, half * (0.75 if kind == "region" else 0.55), Color(HudArt.RED if newest else HudArt.JADE, came))
+		draw_circle(at, half * (0.75 if kind == "region" else 0.55), Color(HudArt.RED if newest else HudArt.BROWN, came))
 		if kind == "region":
 			draw_circle(at, half * 0.3, Color(HudArt.PAPER, came))
 

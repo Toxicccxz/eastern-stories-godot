@@ -5,7 +5,7 @@ extends RefCounted
 
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Book := preload("res://ui/common/settings_book_art.gd")
-const JADE := Color("654026")
+const BROWN := Color("654026")
 const PAPER := Color("f6e7c4")
 const RED := Color("a43521")
 const PEN := Color("3e2d20")
@@ -52,7 +52,7 @@ static func hills(c: Control, area: Rect2) -> void:
 	noise.frequency = 0.026
 	for k: int in 3:
 		noise.seed = 38 + k
-		var color: Color = [Color("cdb283"), Color("a27a50"), JADE][k]
+		var color: Color = [Color("cdb283"), Color("a27a50"), BROWN][k]
 		for i: int in range(0, w, 2):
 			var y := roundf(h * (0.48 + k * 0.16 + noise.get_noise_1d(i) * 0.25 + sin(i * 0.088 + k * 1.7) * 0.09))
 			color.a = clampf(float(i) / w * 2.3, 0, 1)
@@ -63,7 +63,7 @@ static func hills(c: Control, area: Rect2) -> void:
 	for pt: Vector2 in [Vector2(w * 0.35, h * 0.27), Vector2(w * 0.44, h * 0.17)]:
 		for j: int in 3:
 			for side: int in [-1, 1]:
-				c.draw_rect(Rect2(pt.x + side * 2 * j, pt.y - j, 2, 1), JADE)
+				c.draw_rect(Rect2(pt.x + side * 2 * j, pt.y - j, 2, 1), BROWN)
 	c.draw_set_transform(Vector2.ZERO)
 
 
@@ -142,7 +142,7 @@ static func heading(c: Control, hero: Texture2D) -> void:
 	c.draw_circle(p + Vector2(11, -11), 16, Color("c64f30"))
 	if hero != null:
 		c.draw_texture_rect(hero, Rect2(p - Vector2.ONE * 28, Vector2.ONE * 56), false)
-	c.draw_arc(p, 32, 0, TAU, 100, JADE, 5, true)
+	c.draw_arc(p, 32, 0, TAU, 100, BROWN, 5, true)
 	c.draw_arc(p, 33, 0, TAU, 100, GOLD, 2, true)
 	for side: int in [-1, 1]:
 		Ink.diamond(c, p + Vector2(33 * side, 0), 4, GOLD)

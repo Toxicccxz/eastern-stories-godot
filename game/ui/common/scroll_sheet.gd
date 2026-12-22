@@ -7,11 +7,13 @@ extends RefCounted
 ## gives the part that is open.
 
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const PAPER_TOP := Color("efd9ac")
-const PAPER_FOOT := Color("fdf1d3")
+## The fibres' picture, laid over a sheet in tiles.
+const FIBRE_TILE: int = 512
 ## A rod's half width, and how far its knob stands past the paper.
 const ROD: float = 8.0
 const KNOB: float = 15.0
+
+static var _fibres: ImageTexture
 
 
 ## The whole scroll open to `r`: `trim` the brocade's width, `sd` its fibres, `knob` how far
@@ -35,12 +37,35 @@ static func shadow(c: Control, r: Rect2) -> void:
 static func paper(c: Control, r: Rect2, sd: int) -> void:
 	if r.size.x < 2.0 or r.size.y < 2.0:
 		return
-	Ink.grad(c, r, PAPER_TOP, PAPER_FOOT, true)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = sd
-	for i: int in int(r.get_area() / 260.0):
-		var at := r.position + (r.size - Vector2(4, 1)) * Vector2(rng.randf(), rng.randf())
-		c.draw_rect(Rect2(at, Vector2(rng.randi_range(1, 4), 1)), Color("96562817") if i % 2 else Color("fff9d24a"))
+	Ink.grad(c, r, UiPalette.BAG_LINING, UiPalette.BAG_LINING_FOOT, true)
+	# They keep their places while the sheet unrolls; `sd` where in the picture it begins.
+	var picture := fibres()
+	var from := r.position + Vector2(sd * 37, sd * 91)
+	var y := r.position.y
+	while y < r.end.y:
+		var row := fposmod(from.y + y - r.position.y, FIBRE_TILE)
+		var high := minf(FIBRE_TILE - row, r.end.y - y)
+		var x := r.position.x
+		while x < r.end.x:
+			var column := fposmod(from.x + x - r.position.x, FIBRE_TILE)
+			var wide := minf(FIBRE_TILE - column, r.end.x - x)
+			c.draw_texture_rect_region(picture, Rect2(x, y, wide, high), Rect2(column, row, wide, high))
+			x += wide
+		y += high
+
+
+## Paper's fibres, light and dark, one hair in 260 dots.
+static func fibres() -> ImageTexture:
+	if _fibres == null:
+		var picture := Image.create_empty(FIBRE_TILE, FIBRE_TILE, false, Image.FORMAT_RGBA8)
+		# Clear, in the paper's own colour: nothing dark comes in where the picture is filtered.
+		picture.fill(Color(UiPalette.BAG_LINING_FOOT, 0.0))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 51
+		for i: int in FIBRE_TILE * FIBRE_TILE / 260:
+			picture.fill_rect(Rect2i(rng.randi_range(0, FIBRE_TILE - 5), rng.randi_range(0, FIBRE_TILE - 1), rng.randi_range(1, 4), 1), Color("96562817") if i % 2 else Color("fff9d24a"))
+		_fibres = ImageTexture.create_from_image(picture)
+	return _fibres
 
 
 static func brocade(c: Control, r: Rect2) -> void:

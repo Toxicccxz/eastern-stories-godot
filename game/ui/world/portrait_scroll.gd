@@ -254,7 +254,7 @@ func _paint_bamboo(sheet: Rect2) -> void:
 		return
 	_sheet.draw_set_transform(sheet.position, 0, sheet.size / Vector2(200, 360))
 	for side: int in [-1, 1]:
-		var ink := Color(HudArt.JADE, 0.26 if side == 1 else 0.14)
+		var ink := Color(HudArt.BROWN, 0.26 if side == 1 else 0.14)
 		var base := Vector2(100 + side * 94, 291)
 		var axis := Vector2(-side * 5, -48)
 		for joint: int in 6:

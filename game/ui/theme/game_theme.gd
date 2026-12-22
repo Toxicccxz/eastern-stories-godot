@@ -276,7 +276,7 @@ func _plaques() -> void:
 			set_font_size("font_size", name, size[2])
 
 
-## The plaque a row of the 系统 page wears: `primary` 继续's lacquer; `tall` with a line under its
+## The plaque a row of the 系统 page wears: `primary` 继续's cinnabar; `tall` with a line under its
 ## name, and then `big` its name in the title's letters.
 static func plaque(primary: bool, tall: bool, big: bool) -> StringName:
 	return StringName("%s%s" % ["PlaquePrimary" if primary else "Plaque", ("Big" if big else "Plain") if tall else "Low"])
@@ -292,8 +292,7 @@ func _menu() -> void:
 	set_constant("h_separation", &"TabButton", 6)
 
 
-## The world's surfaces (界面重做 3): the status card a panel a little see-through, the talk box
-## a deeper one, a speech bubble a torn scrap of paper, the banner and a room's text a cracked
+## The world's surfaces (界面重做 3): the status card a panel a little see-through, a speech bubble a torn scrap of paper, the banner and a room's text a cracked
 ## dark board, the fight forecast's word on a stroke of honey, tea or vermilion.
 func _world() -> void:
 	_variation(&"HudCard", &"PanelContainer")

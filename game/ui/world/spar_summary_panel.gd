@@ -128,7 +128,7 @@ func _gain(value: String) -> void:
 	row.add_child(leader)
 	leader.draw.connect(_dots.bind(leader))
 	leader.resized.connect(leader.queue_redraw)
-	var gain := _line(row, ScrollArt.RED if value.contains("→") else ScrollArt.MOSS)
+	var gain := _line(row, ScrollArt.RED if value.contains("→") else ScrollArt.BROWN)
 	gain.text = parts[1]
 	gain.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.custom_minimum_size.x = 294

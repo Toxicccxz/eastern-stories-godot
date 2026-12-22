@@ -12,6 +12,8 @@ extends RefCounted
 ## How far apart the bristles lie.
 const BRISTLE: float = 2.0
 const KEPT: int = 320
+## `p` of a stroke that is whole but fading: drawn as it is, not kept (each frame's is another).
+const PASSING: float = 0.999
 const GLEAM := Color(1.0, 0.95, 0.85, 0.13)
 
 static var _whole: Dictionary[int, Array] = {}
@@ -132,6 +134,23 @@ static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, f
 static func line(on: RID, at: Vector2, wide: float, tint: Color, p: float, sd: int) -> void:
 	if p <= 0.0 or tint.a <= 0.0 or wide < 4.0:
 		return
+	var made: Array
+	if p >= 1.0:
+		var key: int = hash([sd, roundi(wide), tint])
+		if not _whole.has(key):
+			if _whole.size() >= KEPT:
+				_whole.clear()
+			_whole[key] = _rule(wide, tint, 1.0, sd)
+		made = _whole[key]
+	else:
+		made = _rule(wide, tint, p, sd)
+	RenderingServer.canvas_item_add_set_transform(on, Transform2D(0.0, at))
+	lay(on, made)
+	RenderingServer.canvas_item_add_set_transform(on, Transform2D.IDENTITY)
+
+
+## [indices, points, colours] of a line `wide`, from its left end.
+static func _rule(wide: float, tint: Color, p: float, sd: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd * 7919 + 5
 	var tilt := rng.randf_range(0.8, 2.4) * (1.0 if rng.randf() < 0.5 else -1.0) * minf(wide / 80.0, 1.0)
@@ -147,25 +166,25 @@ static func line(on: RID, at: Vector2, wide: float, tint: Color, p: float, sd: i
 			var u := x / maxf(wide, 1.0)
 			var k := (x - from) / maxf(to - from, 1.0)
 			var thick := fat * (1.0 if k > 0.05 and k < 0.35 else (0.7 if k < 0.8 else 0.45))
-			ink.box(Rect2(at.x + x, at.y + dy + tilt * (u - 0.5) + bow * 4.0 * u * (1.0 - u), step, maxf(thick, 1.0)), Color(tint, tint.a * (1.0 if k < 0.9 else 0.6)))
+			ink.box(Rect2(x, dy + tilt * (u - 0.5) + bow * 4.0 * u * (1.0 - u), step, maxf(thick, 1.0)), Color(tint, tint.a * (1.0 if k < 0.9 else 0.6)))
 			x += step
 	match posmod(sd, 4):
 		0:
 			pull.call(0.0, wide, 0.0, 3.0)
 			if p >= 1.0:
 				for i: int in 4:
-					ink.box(Rect2(at.x + wide - 2.0 + i * 2.0, at.y + tilt * 0.5 - i * 1.4, 2.0, 1.5), tint)
+					ink.box(Rect2(wide - 2.0 + i * 2.0, tilt * 0.5 - i * 1.4, 2.0, 1.5), tint)
 		1:
 			pull.call(0.0, wide * 0.86, 0.0, 2.6)
 			pull.call(wide * 0.3, wide, 3.0, 1.6)
 		2:
-			ink.box(Rect2(at + Vector2(-3, -1.5 - tilt * 0.5), Vector2(5, 4)), tint)
+			ink.box(Rect2(-3.0, -1.5 - tilt * 0.5, 5.0, 4.0), tint)
 			pull.call(0.0, wide, 0.0, 2.2)
 		_:
 			var hole := rng.randf_range(0.55, 0.75)
 			pull.call(-3.0, wide * hole, 0.0, 3.0)
 			pull.call(wide * (hole + 0.05), wide, 1.0, 2.0)
-	RenderingServer.canvas_item_add_triangle_array(on, ink.indices, ink.points, ink.colours)
+	return [ink.indices, ink.points, ink.colours]
 
 
 ## A stroke being put together.

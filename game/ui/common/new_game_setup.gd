@@ -7,7 +7,6 @@ const Ink := preload("res://ui/common/new_game_ink.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
 const MOON := Vector2(650, 84)
 const SEPIA := Color("6a4427")
-const TILE := Color("e4ca97")
 const HINT := "请输入名称（1–24个字符），并选择性别。"
 
 @onready var _stage: Control = $Stage

@@ -90,7 +90,7 @@ class Bookmark extends Button:
 				# Its page is the one shown.
 				role = BrushLook.Role.TAB
 			(BrushLook.of(role, true)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, size), self, null, _span(font, px, Vector2.ZERO))
-			_word(font, px, Rect2(Vector2.ZERO, size), Color(UiPalette.LIGHT_TEXT if first or button_pressed else UiPalette.INK, fade))
+			_word(font, px, Rect2(Vector2.ZERO, size), Color(UiPalette.INK_SOFT, 0.75) if disabled else (UiPalette.LIGHT_TEXT if first or button_pressed else UiPalette.INK))
 			return
 		(BrushLook.of(BrushLook.Role.TAB, true)["pressed" if button_pressed else ("hover" if is_hovered() and not disabled else "normal")] as BrushBox).paint(get_canvas_item(), Rect2(Vector2(2.0, 0.0), size - Vector2(6.0, 0.0)), self, null, _span(font, px, Vector2(2.0, 0.0)))
 		_word(font, px, Rect2(Vector2.ZERO, size), Color(UiPalette.LIGHT_TEXT if button_pressed else (UiPalette.LACQUER if accent else UiPalette.INK), fade))
@@ -366,7 +366,6 @@ var _wanted: float = 0.0
 ## Seconds since the popup opened and since its page last turned.
 var _open_t: float = 10.0
 var _turn_t: float = 10.0
-var _clock: float = 0.0
 ## The scroll as last laid out (PERSON, BANNER: the window's room it takes) and how far it is
 ## open; what it was last drawn as; the hills behind the person; where the name is written.
 var _board := Rect2()
@@ -551,7 +550,7 @@ func _dress_heading() -> void:
 
 
 ## Who or what the popup is about: `person` an NPC (shown standing when set_portrait() gives
-## a picture, else the name on a cloth); anything else is a slip, `item` its item definition
+## a picture, else the name written there); anything else is a slip, `item` its item definition
 ## for the turning model ("" none). `kind` is the line under the name on 查看 (a person's
 ## whole title, a thing's kind). A new popup: the paper unrolls again.
 func set_subject(shown_name: String, person: bool, item: StringName = &"", kind: String = "") -> void:
@@ -559,8 +558,8 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_item = item if not person else &""
 	_kind = kind
 	_form = Form.SLIP if not person else (Form.PERSON if _portrait.texture != null else Form.BANNER)
-	# A place that does one thing, named in a language that does not hang upright: a plate
-	# beside its one bookmark would leave the board bare, so it is a slip, its name over the page.
+	# A place that does one thing, named in a language that is not written upright: its name and
+	# one bookmark would leave the scroll bare, so it is a slip, its name over the page.
 	if _form == Form.BANNER and single and not _upright():
 		_form = Form.SLIP
 	_length = -1.0
@@ -570,10 +569,10 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_place_marks()
 	_refresh_head()
 	queue_sort()
-	queue_redraw()
 
 
-## The person's whole picture (null: none, the name hangs on a cloth; a thing has none).
+## The person's whole picture (null: none, the name is written where they would stand; a thing
+## has none).
 func set_portrait(picture: Texture2D) -> void:
 	_portrait.texture = picture
 	_portrait.visible = picture != null
@@ -581,7 +580,6 @@ func set_portrait(picture: Texture2D) -> void:
 		_form = Form.PERSON if picture != null else Form.BANNER
 	_fit_portrait()
 	queue_sort()
-	queue_redraw()
 
 
 ## The picture shown now (null for none).
@@ -599,7 +597,7 @@ func form() -> Form:
 	return _form
 
 
-## The fight forecast's word on its plate at the window's top left (`verdict` a
+## The fight forecast's word beside the name (`verdict` a
 ## CombatForecast.Verdict; "" or -1 none), `line` its sentence as the hover.
 func set_badge(word: String, verdict: int, line: String = "") -> void:
 	_badge.visible = not word.is_empty() and verdict >= 0 and _form != Form.SLIP
@@ -1121,7 +1119,7 @@ func _focus_row(from: int) -> void:
 		FocusNav.give(_close)
 
 
-## The bookmark whose page shows is marked (red, further out): 查看's own without a page.
+## The bookmark whose page shows is marked (a stroke of ink): 查看's own without a page.
 func _mark_current() -> void:
 	var marked: Button = button_of(_current) if page_shown() else _look_mark
 	_look_mark.set_pressed_no_signal(marked == _look_mark)
@@ -1247,7 +1245,7 @@ func _bare() -> bool:
 	return _form == Form.SLIP and single and _buttons.size() <= 1
 
 
-## A slip's actions lie on its paper (over it); a ledger's bookmarks under the paper's edge.
+## A slip's actions lie on its paper (over it); a person's in a column beside the page.
 func _place_marks() -> void:
 	var slip: bool = _form == Form.SLIP
 	move_child(_marks, _sheet.get_index() + 1 if slip and _marks.get_index() < _sheet.get_index() else (_sheet.get_index() if not slip and _marks.get_index() > _sheet.get_index() else _marks.get_index()))
@@ -1269,7 +1267,6 @@ func _fit_portrait() -> void:
 
 
 func _process(delta: float) -> void:
-	_clock += delta
 	if not is_visible_in_tree():
 		return
 	var moving: bool = false
@@ -1522,9 +1519,6 @@ func _passed(x: float) -> float:
 	return 1.0 if _opened >= 1.0 else clampf((_board.position.x + _board.size.x * _opened - x) / 130.0 - 0.3, 0.0, 1.0)
 
 
-	queue_redraw()
-
-
 ## The scroll as far as it is open, the hills and the name on it.
 func _draw_scroll() -> void:
 	if _form == Form.SLIP or _board.size.x < 8.0:
@@ -1544,8 +1538,11 @@ func _draw_scroll() -> void:
 			var wide: float = font.get_string_size(_name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 			_scroll_art.draw_string(font, Vector2(_signed.position.x + (_signed.size.x - wide) * 0.5, _signed.position.y + index * NAME_DOWN + (NAME_DOWN - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)).round(), _name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px, pen)
 		return
-	var px: int = _name_px
-	_scroll_art.draw_string(font, Vector2(_signed.position.x, _signed.position.y + (NAME_BAND - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)).round(), _name, HORIZONTAL_ALIGNMENT_LEFT, _signed.size.x, px, pen)
+	var line := TextLine.new()
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.width = _signed.size.x
+	line.add_string(_name, font, _name_px)
+	line.draw(_scroll_art.get_canvas_item(), Vector2(_signed.position.x, _signed.position.y + (NAME_BAND - line.get_size().y) * 0.5).round(), pen)
 
 
 ## Puts `lines` into `box`; false when it showed them already.

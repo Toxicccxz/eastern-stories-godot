@@ -56,12 +56,9 @@ static func dress_ruled(target: Object, paper: bool, pad: Vector4 = ROW_PAD, typ
 
 
 static func ruled(paper: bool, pad: Vector4, state: String) -> BrushBox:
-	var box: BrushBox = of(Role.ROW, paper, pad)[state]
-	if "pressed" in state:
-		return box
 	var key: int = hash([paper, pad, state])
 	if not _ruled.has(key):
-		_ruled[key] = box.duplicate()
+		_ruled[key] = (of(Role.ROW, paper, pad)[state] as BrushBox).duplicate()
 		_ruled[key].rule = Color(UiPalette.PAPER_SIDE, 0.4) if paper else Color(UiPalette.LIGHT_TEXT, 0.13)
 	return _ruled[key]
 

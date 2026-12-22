@@ -775,13 +775,13 @@ func _draw() -> void:
 func _draw_journey() -> void:
 	var face: Rect2 = face_rect()
 	draw_rect(face.grow(5.0), Desk.BRASS, false, 1)
-	draw_rect(face.grow(3.0), Desk.JADE)
+	draw_rect(face.grow(3.0), Desk.BROWN)
 	draw_rect(face, UiPalette.WOOD_SIDE)
 	if _face != null:
 		draw_texture_rect(_face, face, false)
 	var words: Rect2 = _words()
 	var y: float = words.position.y
-	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), Desk.JADE, _name_px())
+	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), Desk.BROWN, _name_px())
 	y += float(_name_px()) + 12.0
 	var label: float = _label_wide()
 	var rows: Array[PackedStringArray] = journey_rows()

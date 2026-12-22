@@ -44,13 +44,11 @@ class Spec:
 	var margin: int = 5
 	## Iron on it: brackets at a window's corners, bands at a plate's ends, rivets on a button.
 	var fittings: bool = false
-	## One piece of wood, no joints through the lettering.
-	var single_plank: bool = false
 	var seed: int = 1
 
 	func copy() -> Spec:
 		var other := Spec.new()
-		for field: String in ["kind", "face", "side", "depth", "sunk", "frame", "w", "h", "margin", "fittings", "single_plank", "seed"]:
+		for field: String in ["kind", "face", "side", "depth", "sunk", "frame", "w", "h", "margin", "fittings", "seed"]:
 			other.set(field, get(field))
 		return other
 
@@ -77,15 +75,11 @@ static var _sheets: Dictionary = {}
 ## A box of `material` with `content` margins (logical pixels): `variants` versions of its
 ## image (each control takes one), its marks over it (`marked`).
 static func material(made: Spec, content: Vector4, variants: int = 3, marked: bool = true, modulate: Color = Color.WHITE) -> PixelBox:
-	return fill_material(PixelBox.new(), made, content, variants, marked, modulate)
-
-
-## A specialised PixelBox can add ornament over the same tiling, margins and wear.
-static func fill_material(style: PixelBox, made: Spec, content: Vector4, variants: int = 3, marked: bool = true, modulate: Color = Color.WHITE) -> PixelBox:
+	var style := PixelBox.new()
 	for index: int in variants:
 		var version: Spec = made.copy()
 		version.seed = made.seed + index * 101
-		var key: int = hash([version.kind, version.face.to_html(), version.side.to_html(), version.depth, version.sunk, version.frame, version.w, version.h, version.margin, version.fittings, version.single_plank, version.seed])
+		var key: int = hash([version.kind, version.face.to_html(), version.side.to_html(), version.depth, version.sunk, version.frame, version.w, version.h, version.margin, version.fittings, version.seed])
 		if not _sheets.has(key):
 			_sheets[key] = ImageTexture.create_from_image(sheet(version))
 		var texture: ImageTexture = _sheets[key]
@@ -360,9 +354,6 @@ static func _face(made: Spec, x: int, y: int, d: int, xx: int, yy: int, planks: 
 				return frame_wood
 			if made.frame > 0 and d == made.frame:
 				return face.darkened(0.55)
-			if made.single_plank:
-				var grain := _noise(xx / 7 + made.seed, yy) * 0.6 + _noise(xx / 3, yy + made.seed) * 0.4
-				return face.lerp(UiPalette.PLANK, (grain - 0.48) * 0.26)
 			return _plank(face, xx, yy, planks)
 		Kind.IRON, Kind.BRONZE:
 			var metal: Color = face

@@ -7,7 +7,7 @@ const Art := preload("res://ui/common/settings_book_art.gd")
 const Book := preload("res://ui/world/quest_book_art.gd")
 const PEN := Color("39271b")
 const RED := Color("a23620")
-const MOSS := Color("6b4428")
+const BROWN := Color("6b4428")
 const EDGE := Color("aa7945")
 const WIDTH := 564.0
 

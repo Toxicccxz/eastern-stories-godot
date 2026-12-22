@@ -22,7 +22,6 @@ const EDGE_COLD := Color("7f8a93")
 const VERMILION := Color("d43a1f")
 const FEAR := Color("6f8496")
 const WHITE_LIGHT := Color("fff4dc")
-const CUT: float = 5.0
 const SEAL_LIT: float = 18.0
 const STAMP: float = 22.0
 const RISE: float = 2.0
@@ -285,12 +284,14 @@ func _draw() -> void:
 	var away: float = gone()
 	var body: Color = _body_colour()
 	var held := Vector2(WORD_INSET, box.size.x - WORD_INSET)
+	# Coming or going its strength is another each frame.
+	var whole: float = 1.0 if away <= 0.0 else Brush.PASSING
 	if away > 0.0:
-		Brush.stroke(on, box, Color(HOLLOW, 0.4 * away), 1.0, sd, TAIL, false, held)
+		Brush.stroke(on, box, Color(HOLLOW, 0.4 * away), whole, sd, TAIL, false, held)
 	if away < 1.0:
-		Brush.stroke(on, box, Color(body, body.a * (1.0 - away)), 1.0, sd, TAIL, false, held)
+		Brush.stroke(on, box, Color(body, body.a * (1.0 - away)), whole, sd, TAIL, false, held)
 		if _hover > 0.0 and not short:
-			Brush.stroke(on, box, Color(body.lightened(0.16), _hover * (1.0 - away)), _inked, sd + 5, TAIL, false, held)
+			Brush.stroke(on, box, Color(body.lightened(0.16), _hover * (1.0 - away)), _inked if _hover >= 1.0 and away <= 0.0 else minf(_inked, Brush.PASSING), sd + 5, TAIL, false, held)
 	_draw_number(box, away)
 	# The line under what is pointed at: pale; vermilion, breathing, when it beats the opening,
 	# cold when the opening beats it.
@@ -300,7 +301,7 @@ func _draw() -> void:
 			line = Color(VERMILION, 0.65 + 0.35 * sin(_time * TAU / BREATH_SECONDS))
 		elif verdict < 0:
 			line = EDGE_COLD
-		Brush.line(on, Vector2(box.position.x + 6.0, box.end.y - 1.0), box.size.x - 12.0, Color(line, line.a * _hover), _inked, sd)
+		Brush.line(on, Vector2(box.position.x + 6.0, box.end.y - 1.0), box.size.x - 12.0, Color(line, line.a * _hover), _inked if _hover >= 1.0 and verdict <= 0 else minf(_inked, Brush.PASSING), sd)
 
 
 ## The little number is next to the cost, leaving the full width for long move names.

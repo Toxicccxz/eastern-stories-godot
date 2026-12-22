@@ -436,7 +436,7 @@ func _build_card() -> void:
 	card.draw.connect(_draw_survey.bind(scroll))
 	rows.minimum_size_changed.connect(card.queue_redraw)
 	scroll.resized.connect(card.queue_redraw)
-	status = _text(column, "", Desk.JADE)
+	status = _text(column, "", Desk.BROWN)
 	status.name = "Status"
 	status.hide()
 	zoom_button = Button.new()
@@ -817,7 +817,7 @@ func _fill_card() -> void:
 		_finish_rows()
 		return
 	var cell: AtlasCell = _cell(_selected)
-	var title: Label = _text(rows, tr(cell.name), Desk.JADE)
+	var title: Label = _text(rows, tr(cell.name), Desk.BROWN)
 	title.name = "Title"
 	title.add_theme_font_override("font", GameTheme.text_font())
 	title.add_theme_font_size_override("font_size", GameTheme.title_size(title.text, CARD_WIDTH - 40.0))
@@ -874,7 +874,7 @@ func _ride_lines() -> void:
 	var ride: CoachLines.Ride = _rides.get(_selected)
 	if ride != null:
 		# TRANSLATORS: the 地图 page's card at a 车马行: {fare} what the ride costs, {time} how long the road takes.
-		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), Desk.JADE)
+		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), Desk.BROWN)
 		# TRANSLATORS: the 地图 page's card at a 车马行: takes the cart to this place.
 		_row(tr("坐车去这里"), _ride.bind(ride), BrushLook.Role.SIDE)
 	elif catalog.atlas().home_of(catalog, _here_map) == _selected:

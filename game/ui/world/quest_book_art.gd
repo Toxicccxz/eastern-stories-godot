@@ -1,7 +1,7 @@
 extends RefCounted
 ## Stationary cloth and paper. Only the birds and the traveller's mark redraw each frame.
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const JADE := Color("6b4428")
+const BROWN := Color("6b4428")
 const NIGHT := Color("2f1a10")
 const PALE := Color("ffefcf")
 const DARK := Color("31251b")
@@ -62,7 +62,7 @@ static func binding(c: Control, split: float, title: String) -> void:
 	for i: int in 2:
 		var at := Vector2(split - 55 + i * 11, 29)
 		Ink.diamond(c, at, 3 + i * 2, GOLD)
-		Ink.diamond(c, at, 1 + i * 2, JADE)
+		Ink.diamond(c, at, 1 + i * 2, BROWN)
 
 
 static func words(c: Control, title: String, rect: Rect2, tint: Color, brush: int = 0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> void:
@@ -115,7 +115,7 @@ static func hills(c: Control) -> void:
 		if k < 4:
 			Ink.grad(c, Rect2(1, top + 89 * (0.25 + 0.125 * k), width - 3, 23), Color("faefca00"), Color("f6e8c5b0"), true)
 	c.draw_set_transform(Vector2(roundf(width * 0.67), top + 56), 0)
-	c.draw_rect(Rect2(-1, -39, 2, 43), JADE)
+	c.draw_rect(Rect2(-1, -39, 2, 43), BROWN)
 	for j: int in 3:
 		var py := -32 + j * 9
 		var half := 9 + 2 * j
@@ -124,7 +124,7 @@ static func hills(c: Control) -> void:
 			c.draw_rect(Rect2(-e, py + m, e * 2, 1), NIGHT)
 		for d: int in [-1, 1]:
 			c.draw_rect(Rect2(half * d - 1, py + 4, 3, 2), NIGHT)
-		c.draw_rect(Rect2(-half + 4, py + 6, half * 2 - 8, 6 if j < 2 else 22), JADE)
+		c.draw_rect(Rect2(-half + 4, py + 6, half * 2 - 8, 6 if j < 2 else 22), BROWN)
 		for xx: int in [-3, 1]:
 			c.draw_rect(Rect2(xx, py + 6, 2, 3), GOLD)
 	c.draw_set_transform(Vector2.ZERO)

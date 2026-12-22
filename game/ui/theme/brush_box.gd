@@ -32,8 +32,6 @@ const LINE_SECONDS: float = 0.2
 ## What lies under the ink (a paper patch), and a thin rule along the foot of a row not chosen.
 @export var base: StyleBox
 @export var rule: Color = Color.TRANSPARENT
-## Chosen, the stroke only reaches this far past the words (< 0: the whole box).
-@export var hug: float = -1.0
 ## Drawn whole each time, nothing moving: a line of a drop-down list, which is not a control.
 @export var still: bool = false
 
@@ -145,7 +143,7 @@ func paint(canvas: RID, rect: Rect2, item: Control, face: CanvasItem = null, wor
 	_follow(item, hand)
 	_ground(canvas, rect)
 	if hand.left > 0.0 and hand.worn != null and not chosen:
-		hand.worn._lay(canvas, rect, item, sd, Color(hand.worn.tint, hand.worn.tint.a * hand.left), 1.0)
+		hand.worn._lay(canvas, rect, item, sd, Color(hand.worn.tint, hand.worn.tint.a * hand.left), Brush.PASSING)
 	if wash.a > 0.0:
 		_lay(canvas, rect, item, sd + 2, wash, hand.line)
 	if mark == Mark.STROKE:
@@ -212,19 +210,15 @@ func _follow(item: Control, hand: Hand) -> void:
 func _lay(canvas: RID, rect: Rect2, item: Control, sd: int, colour: Color, p: float) -> void:
 	if colour.a <= 0.0 or p <= 0.0:
 		return
-	var flip := sd % 3 == 1 and hug < 0.0 and _centred(item)
+	var flip := sd % 3 == 1 and _centred(item)
+	var word := Vector2.ZERO if item == null else hand_of(item).word
 	var end := tail
-	var body := rect
-	var words := _span(item)
-	if words > 0.0 and _centred(item):
-		end = clampf((rect.size.x - words) * 0.5 - 4.0, 6.0, tail)
-	elif words > 0.0 and hug >= 0.0:
-		body.size.x = minf(rect.size.x, content_margin_left + words + hug)
+	if word.y > word.x and _centred(item):
+		end = clampf((word.x if flip else rect.size.x - word.y) - 4.0, 6.0, tail)
 	# A small one keeps off its neighbour.
 	var past := Vector4(spread.x, spread.y, minf(spread.z, rect.size.x * 0.04), spread.w)
 	var out := Vector4(past.z, past.y, past.x, past.w) if flip else past
-	var word := Vector2.ZERO if item == null else hand_of(item).word
-	Brush.stroke(canvas, body.grow_individual(out.x, out.y, out.z, out.w), colour, p, sd, end, flip, word + Vector2(out.x, out.x) if word.y > word.x else word)
+	Brush.stroke(canvas, rect.grow_individual(out.x, out.y, out.z, out.w), colour, p, sd, end, flip, word + Vector2(out.x, out.x) if word.y > word.x else word)
 
 
 ## Where the word of `item` stands in its box: a button's one line where the button puts it, a
@@ -238,7 +232,9 @@ func _word_in(rect: Rect2, item: Control) -> Vector2:
 		if (item as Button).icon != null and _centred(item):
 			# A key's picture stands at the left, the word in the middle of the rest.
 			return Vector2(content_margin_left, rect.size.x - content_margin_right)
-		var from := (rect.size.x - words) * 0.5 if _centred(item) else content_margin_left
+		var from := content_margin_left
+		if _centred(item):
+			from += (rect.size.x - content_margin_left - content_margin_right - words) * 0.5
 		return Vector2(maxf(from, 0.0), minf(from + words, rect.size.x))
 	return Vector2(content_margin_left, rect.size.x - content_margin_right) if item is Label or item is Container else Vector2.ZERO
 

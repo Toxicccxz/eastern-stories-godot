@@ -69,7 +69,7 @@ func _init() -> void:
 	_nothing = Label.new()
 	_nothing.name = "Nothing"
 	_nothing.text = NOTHING_YET
-	_nothing.theme_type_variation = &"MutedLabel"
+	_nothing.add_theme_color_override("font_color", UiPalette.INK)
 	_nothing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nothing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# The sentence is a message of its own (the POT knows it): translated as the page shows.

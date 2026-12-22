@@ -72,6 +72,12 @@ func _test_theme() -> void:
 		var letters: Color = (pair[0] as Theme).get_color(pair[3], pair[1])
 		_check(_contrast(letters, _ink(pair[0], pair[1], pair[2])) >= 4.5, "%s %s: its words read on its stroke (%.1f)" % [pair[1], pair[2], _contrast(letters, _ink(pair[0], pair[1], pair[2]))])
 
+	# ES2's line colours: as ink on paper (the journal, the bag's names), bright on a toast.
+	for hue: StringName in MessageLedger.COLORS:
+		_check(_contrast(MessageLedger.COLORS[hue], UiPalette.BAG_LINING) >= 4.3, "%s reads on paper (%.1f)" % [hue, _contrast(MessageLedger.COLORS[hue], UiPalette.BAG_LINING)])
+	for hue: StringName in SharedGameplayUI.ES2_COLORS:
+		_check(_contrast(SharedGameplayUI.ES2_COLORS[hue], MessageToasts.GROUND_FOOT) >= 3.9, "%s reads on a toast (%.1f)" % [hue, _contrast(SharedGameplayUI.ES2_COLORS[hue], MessageToasts.GROUND_FOOT)])
+
 
 ## The colour of the stroke `kind` wears in `state`.
 func _ink(theme: Theme, kind: StringName, state: String = "normal") -> Color:

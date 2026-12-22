@@ -26,7 +26,7 @@ func fill(story: OpeningDefinition, action: String) -> void:
 	_clip.clip_contents = true
 	_sheet = Art.layer(_clip, Rect2(), _paper)
 	_rod = Art.layer(self, Rect2(), _roller)
-	_title = _label(_sheet, TITLE, HudArt.JADE)
+	_title = _label(_sheet, TITLE, HudArt.BROWN)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_closing = _label(_sheet, BODY, HudArt.RED)
 	scroll = ScrollContainer.new()

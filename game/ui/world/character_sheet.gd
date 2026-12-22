@@ -304,7 +304,7 @@ func _build_gear() -> void:
 	rows.add_child(spacer)
 	cells[&"burden"] = PairCell.new("Burden")
 	rows.add_child(cells[&"burden"])
-	burden_bar = VitalBar.new("BurdenBar", HudArt.JADE, 6.0)
+	burden_bar = VitalBar.new("BurdenBar", HudArt.BROWN, 6.0)
 	rows.add_child(burden_bar)
 
 
@@ -347,7 +347,7 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
-	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.JADE)
+	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.BROWN)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
 	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
 	_show_track(state, &"vitality", state.vitality.current, state.vitality.effective, state.vitality.maximum, true)
@@ -853,7 +853,7 @@ func _well(node_name: String, heading: String) -> VBoxContainer:
 	title.name = "Heading"
 	title.text = heading
 	title.theme_type_variation = &"HeadingLabel"
-	title.add_theme_color_override("font_color", HudArt.JADE)
+	title.add_theme_color_override("font_color", HudArt.BROWN)
 	title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	head.add_child(title)
 	var rule := ColorRect.new()

@@ -176,7 +176,7 @@ func _heading() -> void:
 func _record(row: Control, entry: Entry) -> void:
 	var h := row.size.y
 	var w := row.size.x
-	var stamp: Color = HudArt.RED if not entry.place.is_empty() else COLORS.get(entry.color, HudArt.JADE)
+	var stamp: Color = HudArt.RED if not entry.place.is_empty() else COLORS.get(entry.color, HudArt.BROWN)
 	if row.get_index() % 2 == 0:
 		row.draw_rect(Rect2(0, 0, w - 10, h), Color("cc8f4121"))
 	row.draw_rect(Rect2(90, 0, 1, h), Color("b79965"))

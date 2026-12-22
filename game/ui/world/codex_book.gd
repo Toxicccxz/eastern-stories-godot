@@ -6,7 +6,7 @@ const DARK := Color("30231a")
 const FADE := Color("7c572f")
 const GOLD := Color("d2af6c")
 const RED := Color("9f3221")
-const GREEN := Color("6b4428")
+const BROWN := Color("6b4428")
 const PAPER := Color("f8eac9")
 const RIM := Color("b0884f")
 
@@ -56,7 +56,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), GameTheme.brush_font(), 39 if GameTheme.brush_hand else 22, PAPER)
 	var boxes := _directory_boxes()
-	_heading(section, boxes[0], GameTheme.text_font(), GameTheme.BODY_SIZE, GREEN)
+	_heading(section, boxes[0], GameTheme.text_font(), GameTheme.BODY_SIZE, BROWN)
 	_heading(index, boxes[1], GameTheme.text_font(), GameTheme.BODY_SIZE, FADE)
 
 
