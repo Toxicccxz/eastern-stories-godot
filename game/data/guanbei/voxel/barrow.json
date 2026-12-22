@@ -112,9 +112,10 @@
       {"rect": [734, 412, 797, 473], "height": [1.46, 3.64], "count": 6, "color": "ffdc87", "flit": 0.36, "size": [0.041, 0.052, 0.028]}
     ]
   },
+  "reshape": [{"rect": [816, 256, 848, 448], "from": ["wall"], "to": "path", "note": "the stone sill and piers occupy the front courses of the blocked doorway"}],
   "buildings": [
     {
-      "rect": [816, 256, 896, 448],
+      "rect": [848, 256, 896, 448],
       "portals": [],
       "construction": "stone_seal",
       "height": 3.1,
@@ -127,9 +128,10 @@
     }
   ],
   "props": [
+    {"kind": "stair_flight", "at": [832, 352], "size": [128, 32], "rotation": -90, "quartz": true, "colors": ["58676b", "728080", "89908a"], "veins": ["40515a", "58676b", "728080"], "worn": "89908a"},
     {
       "kind": "carved_wall",
-      "at": [815, 352],
+      "at": [847, 352],
       "size": [16, 1],
       "note": "the stone door: two leaves shut, the three-legged bird cut over them (the look's 长 says it)",
       "rotation": -90,
@@ -141,23 +143,21 @@
     },
     {
       "kind": "gate_pier",
-      "at": [806, 264],
+      "at": [832, 272],
       "size": [32, 32],
-      "height": 2.85,
+      "height": 3.12,
       "colors": ["40515a", "58676b", "728080", "89908a"],
       "note": "the piers either side",
-      "wall_mounted": true,
       "iron": "30464a",
       "occludes": true,
       "rook": [-3.66, 1.54]
     },
     {
       "kind": "gate_pier",
-      "at": [806, 440],
+      "at": [832, 432],
       "size": [32, 32],
-      "height": 2.85,
+      "height": 3.12,
       "colors": ["40515a", "58676b", "728080", "89908a"],
-      "wall_mounted": true,
       "iron": "30464a",
       "occludes": true,
       "rook": [-1.69, -1.39]
@@ -176,8 +176,8 @@
     {"kind": "wine_jars", "at": [480, 744], "size": [26, 26], "count": 2, "tipped": 1, "note": "the taoists' water"},
     {"kind": "bedroll", "at": [200, 690], "blanket": "2a2622", "note": "a taoist's black bedding by the cart"},
     {"kind": "straw_patch", "at": [392, 763], "size": [80, 40], "note": "the mule's fodder"},
-    {"kind": "torch", "at": [786, 264], "size": [16, 16], "height": 2.22, "note": "torches in the piers", "wall_mounted": true},
-    {"kind": "torch", "at": [786, 440], "size": [16, 16], "height": 2.22, "wall_mounted": true},
+    {"kind": "torch", "at": [816, 272], "size": [16, 16], "height": 2.3, "rotation": -90, "sconce": "30464a", "day": 0.2, "night": 2.0, "note": "torches in the piers", "wall_mounted": true},
+    {"kind": "torch", "at": [816, 432], "size": [16, 16], "height": 2.3, "rotation": -90, "sconce": "30464a", "day": 0.2, "night": 2.0, "wall_mounted": true},
     {"kind": "glow", "at": [759, 288], "color": "ff9039", "day": 0.48, "night": 2.2, "range": 4.6, "height": 2.56, "note": "the torches at night"},
     {"kind": "glow", "at": [759, 416], "color": "ff9039", "day": 0.48, "night": 2.2, "range": 4.6, "height": 2.56, "note": "the torches at night"},
     {"kind": "glow", "at": [924, 352], "color": "73bfce", "day": 0.57, "night": 0.98, "range": 6.35, "height": 4.6},

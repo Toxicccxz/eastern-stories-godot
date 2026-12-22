@@ -1318,6 +1318,10 @@ func _dress_cliffs() -> void:
 			tree.rotation.y = rng.randf()*TAU
 			tree_shapes.build(tree,shapes,String(choices[rng.randi_range(0,choices.size()-1)]),rng.randi_range(0,5))
 
+## A building's operable gate shares its jambs with the facade: local x
+## from -0.5 to 0.5 spans the opening. The 2D passage stays out in front.
+var portal_frames: Dictionary[StringName,Transform3D] = {}
+
 ## Round arches drawn in buildings' walls (`arches`: those portal ids found on the map).
 var arches_built: int = 0
 
@@ -1333,6 +1337,8 @@ func _building(map: WorldMapController, data: Dictionary) -> void:
 		for passage: Node in areas:
 			if passage is WorldPassageArea2D and String((passage as WorldPassageArea2D).portal_id) == portal_id:
 				entrances.append(point((passage as Node2D).global_position)-center)
+				var frame := VoxelArchitecture.door_frame(entrances[-1],w,d).translated(center)
+				portal_frames[StringName(portal_id)] = frame.scaled_local(Vector3(VoxelArchitecture.doorway_width(data),1,1))
 				if portal_id in data.get("arches",[]):
 					arches.append(entrances[-1])
 	arches_built += arches.size()

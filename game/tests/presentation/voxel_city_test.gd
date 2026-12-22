@@ -464,6 +464,7 @@ func _check_facade_view(view: WorldVoxelView) -> void:
 	var labels: Dictionary = {}
 	for node: Node in view.geometry.find_children("*", "Label3D", true, false):
 		labels[(node as Label3D).text] = (labels.get((node as Label3D).text, []) as Array) + [node]
+	_check(labels.get(tr("护国寺"), []).size() == 1, "the temple portal carries one board on one frame")
 	var low: Array[String] = []
 	for text: String in ["药", "面", "书", "饼", "笔墨"]:
 		var high: bool = false

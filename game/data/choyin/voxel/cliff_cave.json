@@ -23,10 +23,10 @@
     "bloom": {"intensity": 0.89, "strength": 0.92, "threshold": 0.87, "bloom": 0.045}
   },
   "props": [
-    {"kind": "light_shaft", "at": [47, 204], "size": [107, 100], "rotation": 128, "height": 4.2, "rays": 6, "range": 8.3, "color": "ffdfa6", "light": "ffdfa6", "soft": true, "day": 2.7, "night": 0.53, "haze": [0.155, 0.044], "floor_patch": false, "note": "halfhole.c: the mouth, cloud drifting past it"},
+    {"kind": "light_shaft", "at": [47, 204], "size": [107, 100], "rotation": 128, "height": 4.2, "rays": 4, "range": 6.8, "color": "ffdfa6", "light": "ffdfa6", "soft": true, "day": 1.91, "night": 0.53, "haze": [0.088, 0.034], "floor_patch": false, "note": "halfhole.c: the mouth, cloud drifting past it"},
     {"kind": "cloud_sea", "at": [39, 237], "size": [247, 151], "vapour": true, "atlas": false, "elevation": 0.84, "drift": 1.25, "colors": ["bfd9df", "5e73aa"]},
     {"kind": "cloud_sea", "at": [47, 275], "size": [834, 468], "vapour": true, "atlas": false, "elevation": -1.6, "drift": 0.84, "colors": ["9fb5cf", "394274"]},
-    {"kind": "glow", "at": [28, 170], "size": [16, 16], "color": "98efff", "day": 1.27, "night": 1.53, "range": 4.6, "height": 1.7},
+    {"kind": "glow", "at": [28, 170], "size": [16, 16], "color": "98efff", "day": 0.83, "night": 1.02, "range": 4.6, "height": 1.7},
     {"kind": "glow", "at": [223, 65], "size": [16, 16], "color": "b5b3ff", "day": 0.82, "night": 0.73, "range": 5.6, "height": 1.6},
     {"kind": "overhang", "at": [221, 0], "size": [86, 38], "height": 3.08, "count": 5, "karst": true, "occludes": true, "colors": ["594353", "8d6865", "d0946e"]},
     {"kind": "overhang", "at": [48, 0], "size": [74, 38], "height": 3.08, "count": 3, "karst": true, "occludes": true, "colors": ["594353", "8d6865", "d0946e"]},

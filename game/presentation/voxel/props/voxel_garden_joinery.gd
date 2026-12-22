@@ -294,11 +294,13 @@ func stepped_canopy(w: float, d: float, air: VoxelAmbience) -> void:
 				s.box(root,at,Vector3(0.087,0.35,0.087),timber if i%3 else gold)
 		h += 1.0
 	tiles.build(span-Vector2(0.51,1.25) if two_tiers else span,h)
-	# The posts and their painted beams remain when the canopy opens.
-	var frame := root.get_parent_node_3d() if data.get("cutaway",false) else root
+	# Lift the front beam with the roof. The side and rear beams still
+	# join the posts, without crossing the faces beneath the eaves.
+	var supports := root.get_parent_node_3d() if data.get("cutaway",false) else root
 	var low_rise := snappedf(lift*(0.78 if two_tiers else 1.0),Stepped.STEP)
 	for out: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.BACK,Vector3.FORWARD]:
 		var side := Vector3(out.z,0,-out.x)
+		var frame := root if out == Vector3.BACK else supports
 		var width := w if out.z!=0 else d
 		var a := side.abs()
 		var b := out.abs()

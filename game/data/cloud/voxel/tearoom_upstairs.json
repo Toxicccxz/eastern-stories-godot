@@ -56,9 +56,9 @@
     {"kind": "clutter", "at": [-300, -200], "size": [48, 24], "items": ["books", "cups"], "rotation": 0, "note": "a scholar's books by the desk"},
     {"kind": "clutter", "at": [60, 200], "size": [48, 24], "items": ["cups", "jar"], "rotation": 0},
     {"kind": "slippers", "at": [-160, 190], "rotation": 30, "cloth": "4e6967"},
-    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 6, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.47, "night": 0.12, "range": 5.4, "haze": [0.09, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 6, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.17, "night": 0.12, "range": 5.4, "haze": [0.09, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 6, "soft": true, "color": "ffe598", "light": "ffe598", "day": 1.45, "night": 0.12, "range": 5.4, "haze": [0.09, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 4, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.19, "night": 0.12, "range": 5.4, "haze": [0.047, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 3, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.04, "night": 0.12, "range": 5.4, "haze": [0.037, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 3, "soft": true, "color": "ffe598", "light": "ffe598", "day": 0.95, "night": 0.12, "range": 5.4, "haze": [0.033, 0.01], "floor_patch": false},
     {"kind": "glow", "at": [-305, 173], "height": 2.4, "color": "ffc765", "day": 0.48, "night": 1.47, "range": 3.48},
     {"kind": "glow", "at": [127, -199], "height": 1.5, "color": "ff8321", "day": 0.5, "night": 1.25, "range": 2.84, "flicker": 0.08}
   ],

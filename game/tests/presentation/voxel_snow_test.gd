@@ -163,10 +163,14 @@ func _check_door_looks(view: WorldVoxelView) -> void:
 	# The door stands open for good (world.json: open, closable false; DECISIONS「街门常开」): its
 	# leaves swung back, one 当 turned south to the camera.
 	var swung: Node3D = view.opened.get(&"snow.hockshop.door")
+	var wall_x := float(_building(view.layout, "snow.mstreet3.east")["rect"][0]) / VoxelMapGeometry.UNIT
+	_check(pawn != null and swung != null and is_equal_approx(pawn.position.x, wall_x) and swung.position.is_equal_approx(pawn.position),
+		"the pawnshop's gate stays in the west wall in both states, clear of the passage")
 	var still_read: bool = false
 	if swung != null:
 		for node: Node in swung.find_children("*", "Label3D", true, false):
-			still_read = still_read or ((node as Label3D).text == tr("当") and (node as Label3D).global_transform.basis.z.normalized().z > 0.9)
+			var sign := node as Label3D
+			still_read = still_read or (sign.text == tr("当") and sign.global_position.x > wall_x and sign.global_transform.basis.z.normalized().z > 0.9)
 	_check(still_read, "the pawnshop's door standing open still shows its 当 to the street")
 	_check(view.shutters.has(&"snow.school.gate") and view.opened.has(&"snow.school.gate"), "the 武馆's red gate is drawn, and drawn standing open (DECISIONS「街门常开」)")
 	# One arrow on one way: the gate's own gives way while the passage through it shows its arrow.

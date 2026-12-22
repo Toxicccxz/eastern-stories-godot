@@ -83,6 +83,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var boards := material=="bark"
 	var pine: bool = boards and form=="gable" and not pent and data.get("roof_stock","")=="pine_cache"
 	var plates := material=="slate"
+	var swept := material=="swept_slate"
 	var straw := material=="thatch"
 	var iron := material=="iron_sheet"
 	var felt := material=="felt"
@@ -117,7 +118,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var dx := span.x/cols
 	var dz := span.y/depth
 	var seed := Shapes.place_seed(roundi(root.global_position.x*8),roundi(h*8),roundi(root.global_position.z*8))
-	var cover_tile := clay.lightened(0.20 if material=="swept_slate" else 0.225).to_html(false)+glaze
+	var cover_tile := clay.lightened(0.225).to_html(false)+glaze
 	var reach := rows if court else (hip if pent else rows)
 	var tiled := not boards and not plates and not straw
 	var trim: bool = data.get("eave_tiles",false)
@@ -139,11 +140,10 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			if pent and course>=hip:
 				continue
 			var edge := 1.0-float(course)/(hip-1 if pent else run-1)
-			var tip := pow(maxf(0.0,1.0-float(maxi(side,row))/reach),3.0)
 			var profile := 1.0-edge if straw or split else _profile(edge)
 			if court:
 				profile = pow(1.0-edge,1.80 if not pent else 1.25)
-			var level := snappedf(slope*profile+curl*tip,STEP)
+			var level := _course_height(slope*profile,curl,maxi(side,row),reach)
 			var p := Vector3(x,h+level+0.17,z)
 			if vine and j < mini(9, rows) and i == 4 + floori(j * 0.5 + sin(j * 0.8) * 1.28):
 				tendril.append(p + Vector3.UP * 0.225)
@@ -168,9 +168,10 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				color = rim
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
-			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			var shoulder := side==row and side<hip
 			var verge := side==hip and row>=hip and hip<rows and form!="fire_gable" and not pent
+			if not swept or verge or shoulder:
+				shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			if straw and flank and not thatch.is_empty():
 				# The short ends at a hip shed rain across the gable. Turn the
 				# sheaves, their frayed tips and the pole that binds them together.
@@ -282,6 +283,24 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					if course==0:
 						shapes.box(root,mouth+fall*0.117+Vector3.UP*0.039,across*0.44+fall.abs()*0.22+Vector3.UP*0.123,cover_tile)
 						shapes.box(root,mouth+fall*0.23+Vector3.UP*0.035,across*0.19+fall.abs()*0.051+Vector3.UP*0.064,rim)
+			elif swept:
+				# Break joints by half a slate. Cut a single at a hip or
+				# where the eave lifts onto a different step.
+				if i>=next_lap:
+					var neighbour := mini(i+1,cols-2-i)
+					var pair := not flank and (i+j)%2==0 and neighbour>mini(row,hip) and mark%13!=0
+					if pair:
+						pair = level==_course_height(slope*profile,curl,maxi(neighbour,row),reach)
+					next_lap = i+(2 if pair else 1)
+					var centre := p+Vector3.RIGHT*dx*0.5 if pair else p
+					var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
+					_slate_lap(centre,Vector2(2*dx if pair else dx,dz),fall,level+0.17,mark,color,course==0)
+				if (j if flank else i)%2==1 and data.has("roof_weeds") and facade!=null:
+					facade.roof_tile(root,p-Vector3.UP*0.02,data)
+			elif material=="pan_tiles" and (j if flank else i)%2==0:
+				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
+				var across := Vector3.BACK*dz if flank else Vector3.RIGHT*dx
+				_pan_cover(p,fall,across,dx if flank else dz,mark,color,course==0)
 			elif (j if flank else i)%2==0:
 				# The cover tiles follow the fall of each roof face. A worn
 				# one occasionally breaks the highlight along a run.
@@ -379,6 +398,42 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+static func _course_height(base: float, curl: float, distance: int, reach: int) -> float:
+	var tip := pow(maxf(0.0,1.0-float(distance)/reach),3.0)
+	return snappedf(base+curl*tip,STEP)
+
+
+## A thin slate projects over a dark riser. Share the riser across the
+## whole stone, keeping the same solid step underneath a chipped edge.
+func _slate_lap(p: Vector3, size: Vector2, fall: Vector3, depth: float, mark: int, color: String, eave: bool) -> void:
+	shapes.box(root,p-Vector3.UP*depth*0.5,Vector3(size.x,depth,size.y),rim)
+	var lip := 0.062+0.017*(mark%4) if eave else 0.04+0.006*(mark%5)
+	var at := p+fall*lip+Vector3.UP*(0.026+0.005*((mark>>4)%4))
+	var extent := Vector3(size.x-0.031,0.092,size.y-0.031)
+	shapes.box(root,at,extent,color)
+	if (mark>>5)%5==0:
+		var along := Vector3(fall.z,0,-fall.x)
+		var edge := at+fall*(extent.dot(fall.abs())*0.5-0.026)+Vector3.UP*0.033
+		var width := extent.dot(along.abs())
+		var fleck := edge+along*width*0.072*((mark>>9)%7-3)
+		shapes.box(root,fleck,along.abs()*width*(0.29+0.06*(mark%5))+fall.abs()*0.064+Vector3.UP*0.068,cap)
+
+
+## Two widths to the round of a 筒瓦. The seams stay dark at the overlaps,
+## and the last cover ends with a thick rolled mouth over the fascia.
+func _pan_cover(p: Vector3, fall: Vector3, across: Vector3, pitch: float, mark: int, color: String, eave: bool) -> void:
+	var run := fall.abs()*pitch
+	var seat := p+fall*0.045
+	shapes.box(root,seat+Vector3.UP*0.038,across*0.62+run*0.98+Vector3.UP*0.096,rim)
+	var length := 0.72 if mark%11==0 else 0.90
+	var crown := color if mark%7<2 else cap
+	shapes.box(root,seat+Vector3.UP*0.117,across*0.33+run*length+Vector3.UP*0.078,crown)
+	if eave:
+		var mouth := seat+fall*pitch*0.52
+		shapes.box(root,mouth+Vector3.UP*0.048,across*0.68+fall.abs()*0.11+Vector3.UP*0.196,crown)
+		shapes.box(root,mouth+fall*0.067+Vector3.UP*0.042,across*0.39+fall.abs()*0.048+Vector3.UP*0.103,rim)
 
 
 ## The centre casting sits on the finished ridge, so it follows hip trims,

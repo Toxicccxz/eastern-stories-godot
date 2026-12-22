@@ -150,7 +150,11 @@ func _check_castle(map: WorldMapController) -> void:
 func _check_upstairs(map: WorldMapController) -> void:
 	var rails := 0
 	var carving := false
-	for look: Dictionary in _looks(map):
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		var look := VoxelMapGeometry.furnishing(node)
+		if look["kind"] == "wardrobe":
+			var turned := Vector2(look["size"][1], look["size"][0])
+			_check(turned == node.get_meta("footprint"), "the turned wardrobe fits its blocked strip by the balcony door")
 		if look["kind"] == "balustrade" and look.has("wind_eave"):
 			rails += 1
 		if look["kind"] == "cutting_table":

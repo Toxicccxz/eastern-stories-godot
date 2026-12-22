@@ -22,7 +22,7 @@
   },
   "props": [
     {"kind": "window", "at": [118, -172], "size": [126, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [118, -168], "size": [103, 96], "height": 2.78, "rotation": -14, "soft": true, "color": "ffe7a7", "light": "ffe5a4", "haze": [0.11, 0.02], "day": 1.69, "night": 0.17, "range": 5.58, "rays": 5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [118, -168], "size": [103, 96], "height": 2.78, "rotation": -14, "soft": true, "color": "ffe7a7", "light": "ffe5a4", "haze": [0.061, 0.016], "day": 1.24, "night": 0.17, "range": 5.58, "rays": 4, "floor_patch": false},
     {"kind": "wall_scroll", "at": [-236, 46], "size": [82, 8], "rotation": 90, "birds": true, "bloom": "c25c4a", "bird": "466f78", "wall_mounted": true},
     {"kind": "new_year_print", "at": [-236, -93], "rotation": 90, "wall_mounted": true},
     {"kind": "calendar", "at": [-61, -171], "wall_mounted": true},

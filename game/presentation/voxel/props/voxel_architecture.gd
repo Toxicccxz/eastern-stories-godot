@@ -9,6 +9,7 @@ const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
 const SteppedRoof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 const Shelter = preload("res://presentation/voxel/props/voxel_shelter.gd")
 const PaintedGate = preload("res://presentation/voxel/props/voxel_painted_gate.gd")
+const ENTRY_REACH := 1.6
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -107,7 +108,13 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		const Ruin = preload("res://presentation/voxel/props/voxel_ruin.gd")
 		Ruin.new(shapes,body).build(Vector2(w,d),enclosure,data,ambience)
 		return
-	_walls(body,w,d,enclosure,data,entrances)
+	# A deep porch can put the passage beyond the wall's cutting range.
+	# Keep nearer passages as-is: moving one to a corner can cut the return wall.
+	var openings: Array[Vector3] = []
+	for entrance: Vector3 in entrances:
+		var wall := door_frame(entrance,w,d).origin
+		openings.append(wall if entrance.distance_to(wall)>=ENTRY_REACH else entrance)
+	_walls(body,w,d,enclosure,data,openings)
 	if data.get("construction","") == "iron_bars" and data.has("yard"):
 		_dressed_yard(body, w, d, String(data["yard"]))
 	if ruined:
@@ -125,7 +132,7 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			config.merge(mass,true)
 			var mh: float = config.get("height",height)
 			var local_entries: Array[Vector3] = []
-			for entrance: Vector3 in entrances:
+			for entrance: Vector3 in openings:
 				local_entries.append(entrance-offset)
 			_walls(section,mw,md,mh,config,local_entries)
 			if config.get("roof_tiles","")=="kingfisher_pan" and config.get("roof_form","")!="terrace":
@@ -176,7 +183,7 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		const Rack = preload("res://presentation/voxel/props/voxel_eave_rack.gd")
 		Rack.drying(shapes, body, Vector2(w, d), height, data["roof_stock"], ambience)
 	if data.has("wall_hangings"):
-		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
+		facade.hangings(body,w,d,data,openings,func(node: Node3D) -> void: shapes.merge(node,body))
 
 ## A curtain wall with a clear way through it. Keep the lookout on one
 ## flank of a raised grille so the player can see the road beyond it.
@@ -234,7 +241,7 @@ func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3])
 	masonry.block(center,Vector2(width,d),eave,entrances,true,opening)
 	var frame := _node(center+Vector3.BACK*d/2,_body)
 	frame.scale.y = opening*0.96/2.4
-	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")},true)
+	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")})
 	if data.has("hanging_flag"):
 		_hanging_flag(_node(center+Vector3.BACK*d/2,_body), data["hanging_flag"])
 	var secondary := data.duplicate()
@@ -277,8 +284,19 @@ func _dressed_yard(body: Node3D, w: float, d: float, soil: String) -> void:
 
 
 ## Whether an entrance (from the building's middle) is in an east or west wall.
-func _x_face(door: Vector3, w: float, d: float) -> bool:
+static func _x_face(door: Vector3, w: float, d: float) -> bool:
 	return w/2-absf(door.x) < d/2-absf(door.z)
+
+static func doorway_width(data: Dictionary) -> float:
+	return float(data.get("doorway_width",2.3))
+
+## A passage can be outside the building. Both the facade and an operable
+## gate use the same wall plane, including on narrow, side-facing shops.
+static func door_frame(door: Vector3, w: float, d: float) -> Transform3D:
+	var side := _x_face(door,w,d)
+	var wall := Vector3(signf(door.x)*w/2,0,door.z) if side else Vector3(door.x,0,signf(door.z)*d/2)
+	var yaw := signf(door.x)*PI/2 if side else (0.0 if door.z>0 else PI)
+	return Transform3D(Basis(Vector3.UP,yaw),wall)
 
 ## 台基 (`platform`: {"tiers", "tier", "setback", "apron", "stone", "rail", "stairs", "ramp",
 ## "moss"}): a great hall on stepped terraces of white stone (三层汉白玉的台基), each `tier` high
@@ -385,7 +403,7 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 	var construction: String = data.get("construction","plaster")
 	var bay: int = int(data.get("bay",6))
 	var foundation: float = data.get("foundation",0.48)
-	var gap_half: float = float(data.get("doorway_width",2.3))/2.0
+	var gap_half: float = doorway_width(data)/2.0
 	var ruined: bool = data.get("ruined",false)
 	var wears: bool = facade != null and Facade.wears(data)
 	for side: int in 4:
@@ -403,7 +421,7 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 			# windows next to it.
 			var beside: bool = false
 			for door: Vector3 in entrances:
-				if absf((door.z if along_x else door.x)-fixed)<1.6 and absf((door.x if along_x else door.z)-along)<gap_half:
+				if absf((door.z if along_x else door.x)-fixed)<ENTRY_REACH and absf((door.x if along_x else door.z)-along)<gap_half:
 					gap = true
 				elif data.has("couplets") and absf((door.z if along_x else door.x)-fixed)<0.5 and absf((door.x if along_x else door.z)-along)<gap_half+0.8 and not Facade.facing_away(body,out):
 					beside = true
@@ -776,6 +794,11 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if cover in ["slate","thatch"]:
 		_rough_roof(root,wide,deep,height,rise,form,curve,tint,data,cover=="thatch")
 	else:
+		# On narrow wings the step between courses can exceed a tile's thickness.
+		# Extend each upper course downward, keeping the top, moss and ridge in place.
+		var run := deep if form=="shed" else deep*0.5
+		var step := maxf(spacing_x,spacing_z) if form in ["hip","xieshan"] else spacing_z
+		var lap := maxf(0.0,step*rise/run+0.04-0.14)
 		for z: int in rows:
 			var pz: float = -deep/2+(z+0.5)*spacing_z
 			for x: int in cols:
@@ -787,7 +810,8 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 				var tile_at := Vector3(px+rng.randf_range(-0.018,0.018),height+0.10+top+lift+sag+rng.randf_range(-0.018,0.018),pz+rng.randf_range(-0.018,0.018))
 				var shade: int = clampi(roundi(noise.get_noise_2d((px+into.position.x)*27,(pz+into.position.z)*27)*3)+2,0,4)
 				var tile_color: String = _tile_color(tint,shade,glaze,root,tile_at,data)
-				shapes.box(root,tile_at,Vector3(spacing_x+0.018,0.14,spacing_z+0.035),tile_color)
+				var overlap := minf(lap,top)
+				shapes.box(root,tile_at-Vector3.UP*(overlap*0.5),Vector3(spacing_x+0.038,0.14+overlap,spacing_z+0.038),tile_color)
 				# A few displaced/repaired tiles, and weathering concentrated on shaded eaves.
 				if (z<2 or z>rows-3) and rng.randf()<0.13:
 					shapes.box(root,tile_at+Vector3(0,0.077,0),Vector3(0.21,0.015,0.17),["748363","7e8d69","8c9775"][x%3])
@@ -1304,10 +1328,9 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 ## 圆形拱门: the wall's gap closed again above and round a circle (`arch_rim` its stone ring),
 ## the circle's lower part open to walk through.
 func _arch(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary) -> void:
-	var x_face: bool = absf(door.x)>w/2-1.7
-	# In the wall's own plane (the passage stands just outside it).
-	var front: Node3D = _node(Vector3(signf(door.x)*w/2,0,door.z) if x_face else Vector3(door.x,0,signf(door.z)*d/2),body)
-	front.rotation.y = signf(door.x)*PI/2 if x_face else (0.0 if door.z>0 else PI)
+	var frame := door_frame(door,w,d)
+	var front := _node(frame.origin,body)
+	front.basis = frame.basis
 	var plaster := Color(String(data.get("wall","c8b999")))
 	var height: float = data.get("enclosure_height",data.get("height",3.4))
 	var rim: String = String(data.get("arch_rim","cfcabd"))
@@ -1370,23 +1393,32 @@ func _painted_beam(body: Node3D, w: float, d: float, data: Dictionary) -> void:
 
 
 func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary) -> void:
-	var front: Node3D = _node(door,body)
-	var x_face: bool = absf(door.x)>w/2-1.7
-	front.rotation.y = signf(door.x)*PI/2 if x_face else (0.0 if door.z>0 else PI)
+	# The portal marks the standing spot out on the street. Only the porch
+	# spans that spot. The jambs and wares stay back against the nearest wall.
+	var frame := door_frame(door,w,d)
+	var front := _node(frame.origin,body)
+	front.basis = frame.basis
 	var timber: String = data.get("timber","79533d")
 	var posts: String = data.get("posts",timber)
+	var porch: String = data.get("porch","tiled")
+	var reach := maxf(0.0,(door-frame.origin).dot(frame.basis.z)) if porch!="none" else 0.0
+	var canopy := _node(Vector3.BACK*reach,front) if reach>0.0 else front
 	# `doorway_width` (units): the opening as wide as the 2D gate's (a 山门's 128 px).
-	var half: float = float(data.get("doorway_width",2.3))/2.0
+	var half: float = doorway_width(data)/2.0
 	for x: float in [-half+0.02,half-0.02]:
 		shapes.box(front,Vector3(x,1.3,0),Vector3(0.2,2.6,0.27),posts)
+		if reach>0.0:
+			shapes.box(front,Vector3(x,2.68,reach*0.5),Vector3(0.16,0.21,reach+0.3),timber)
+			shapes.tilted_box(front,Vector3(x,2.44,reach*0.26),Vector3(0.13,0.13,Vector2(reach*0.52,0.39).length()),timber,Vector3(-atan2(0.39,reach*0.52),0,0))
 		if data.get("lanterns",true):
-			shapes.lantern(front,Vector3(x*1.23,2.15,0.25),false,String(data.get("lantern","ffb858")))
+			shapes.lantern(canopy,Vector3(x*1.23,2.15,0.25),false,String(data.get("lantern","ffb858")))
 	shapes.box(front,Vector3(0,2.68,0),Vector3(half*2.0+0.25,0.25,0.38),timber)
 	shapes.box(front,Vector3(0,0.025,0),Vector3(half*2.0-0.1,0.07,1.0),String(data.get("step","b7b091")))
 	if data.has("gate"):
 		_gate_leaves(front,data)
 	if data.has("signboard"):
-		var mount := front
+		var board: Variant = data["signboard"]
+		var mount := canopy if board is Dictionary and board.get("mount","")=="porch" else front
 		if data.get("roof_tiles","")=="court_pan":
 			mount = _node(Vector3(0,0,0.60),front)
 		elif data.get("roof_tiles","")=="sun_pan":
@@ -1397,9 +1429,9 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 				shapes.box(front,arm,Vector3(0.17,0.17,0.98),timber)
 				shapes.box(front,arm+Vector3(0,0.34,0.36),Vector3(0.15,0.62,0.19),posts)
 				shapes.box(front,arm+Vector3(0,0,0.5),Vector3(0.13,0.13,0.055),data.get("bell","c79248"))
-		_signboard(mount,data["signboard"],String(data.get("porch","tiled")))
+		_signboard(mount,board,porch)
 	if data.has("hanging_flag"):
-		_hanging_flag(front,data["hanging_flag"])
+		_hanging_flag(canopy,data["hanging_flag"])
 	if data.get("doorway","")=="shut":
 		# A door nobody goes through stays shut: planks, a bar across.
 		shapes.box(front,Vector3(0,1.15,-0.05),Vector3(1.9,2.3,0.14),String(data.get("leaf","6b5038")))
@@ -1411,30 +1443,32 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 	elif data.get("doorway","")=="dark":
 		# An unlit doorway (黑漆漆): black within, one leaf hanging open on a hinge.
 		var gap: float = maxf(2.0,half*2.0-0.3)
-		shapes.box(front,Vector3(0,1.2,-0.3),Vector3(gap,2.4,0.5),"14110f")
-		shapes.tilted_box(front,Vector3(-gap*0.375,1.1,0.25),Vector3(gap*0.375,2.1,0.08),String(data.get("leaf","6b5038")),Vector3(0,-0.9,0))
-	var porch: String = data.get("porch","tiled")
+		var span := gap*0.375
+		var hinge := _node(Vector3(-gap*0.5,0,0.04),front)
+		hinge.rotation.y = 0.9
+		shapes.box(hinge,Vector3(span*0.5,1.1,0),Vector3(span,2.1,0.08),String(data.get("leaf","6b5038")))
+		shapes.box(front,Vector3(0,1.2,-span),Vector3(gap,2.4,0.14),"14110f")
 	if porch=="cloth":
 		# Two stripes, with an optional third yarn for the woven edge.
 		var stripes: Array = data.get("awning",[])
 		if stripes.size() < 2:
 			stripes = ["c8bc94","7c8c64"]
 		for stripe: int in 10:
-			shapes.tilted_box(front,Vector3(-1.65+stripe*0.37,2.90,0.68),Vector3(0.375,0.07,1.65),String(stripes[stripe%2]),Vector3(0.13,0,0))
-			shapes.box(front,Vector3(-1.65+stripe*0.37,2.67,1.49),Vector3(0.37,0.22,0.05),String(stripes[stripe%2]))
+			shapes.tilted_box(canopy,Vector3(-1.65+stripe*0.37,2.90,0.68),Vector3(0.375,0.07,1.65),String(stripes[stripe%2]),Vector3(0.13,0,0))
+			shapes.box(canopy,Vector3(-1.65+stripe*0.37,2.67,1.49),Vector3(0.37,0.22,0.05),String(stripes[stripe%2]))
 		if stripes.size()>2:
 			for k: int in 50:
 				var x := (k-24.5)*0.074
 				var edge := absf(k%5-2.0)
 				var dip := 0.035*(2.0-edge)
-				shapes.box(front,Vector3(x,2.55-dip,1.49),Vector3(0.075,0.094+dip*2.0,0.047),stripes[(k/5)%2])
-				shapes.box(front,Vector3(x,2.72-dip,1.521),Vector3(0.078,0.065,0.018),stripes[2])
-				shapes.box(front,Vector3(x,2.51-dip*2.0,1.49),Vector3(0.076,0.043,0.059),stripes[2])
+				shapes.box(canopy,Vector3(x,2.55-dip,1.49),Vector3(0.075,0.094+dip*2.0,0.047),stripes[(k/5)%2])
+				shapes.box(canopy,Vector3(x,2.72-dip,1.521),Vector3(0.078,0.065,0.018),stripes[2])
+				shapes.box(canopy,Vector3(x,2.51-dip*2.0,1.49),Vector3(0.076,0.043,0.059),stripes[2])
 				if k%5==2:
-					shapes.box(front,Vector3(x,2.27,1.49),Vector3(0.057,0.209,0.059),"992419")
-					shapes.box(front,Vector3(x,2.32,1.49),Vector3(0.075,0.057,0.075),stripes[2])
+					shapes.box(canopy,Vector3(x,2.27,1.49),Vector3(0.057,0.209,0.059),"992419")
+					shapes.box(canopy,Vector3(x,2.32,1.49),Vector3(0.075,0.057,0.075),stripes[2])
 			for z: float in [0.18,1.23,1.34]:
-				shapes.tilted_box(front,Vector3(0,2.94-(z-0.68)*0.13,z),Vector3(3.69,0.023,0.058),stripes[2],Vector3(0.13,0,0))
+				shapes.tilted_box(canopy,Vector3(0,2.94-(z-0.68)*0.13,z),Vector3(3.69,0.023,0.058),stripes[2],Vector3(0.13,0,0))
 	elif porch=="tiled":
 		var porch_roof: Dictionary = {"roof":data.get("roof","50626a"),"roof_form":"hip","ridge":"x","rise":0.55,"eave_lift":0.18,"timber":timber}
 		if data.get("roof_tiles","")=="pan_tiles":
@@ -1445,15 +1479,15 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 		for key: String in ["eave_tiles","roof_weeds","stepped_tiles"]:
 			if data.has(key):
 				porch_roof[key] = data[key]
-		_roof(front,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)
+		_roof(canopy,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)
 	elif porch=="wood" and Shelter.reed_gable(data):
-		Shelter.new(shapes,front,data).reed_porch(half)
+		Shelter.new(shapes,canopy,data).reed_porch(half)
 	elif porch=="wood":
 		for plank: int in 10:
-			shapes.tilted_box(front,Vector3(-1.6+plank*0.35,2.85,0.65),Vector3(0.34,0.10,1.65),["8e7451","9b7c53","806746"][plank%3],Vector3(0.12,0,0))
+			shapes.tilted_box(canopy,Vector3(-1.6+plank*0.35,2.85,0.65),Vector3(0.34,0.10,1.65),["8e7451","9b7c53","806746"][plank%3],Vector3(0.12,0,0))
 	var goods: String = data.get("goods","pots")
 	for side: float in [] if goods=="none" else [-1.0,1.0]:
-		var pos := Vector3(side*1.85,0,0.35)
+		var pos := Vector3(side*maxf(1.85,half+0.56),0,0.23)
 		if _trade_goods(front,pos,side,goods):
 			continue
 		if goods=="sacks":
@@ -1472,10 +1506,7 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 	for leaf: int in 10 if goods=="pots" else (0 if goods=="none" else 3):
 		shapes.box(front,Vector3(-2.3+sin(leaf*1.6)*0.15,0.35+leaf*0.20,-0.12),Vector3(0.27,0.15,0.18),["507855","739351","91a962"][leaf%3])
 	if facade != null:
-		# The wall's face, in the doorway's own frame: a shop's posts stand out in the street
-		# before it, a house's door is in it.
-		var wall_z: float = (w/2-absf(door.x) if x_face else d/2-absf(door.z))+Facade.skin(data)
-		facade.entrance(front,_body,data,half,wall_z,_height_at(door,w,d,data))
+		facade.entrance(front,_body,data,half,Facade.skin(data),_height_at(frame.origin,w,d,data),reach>0.0)
 
 ## A child's growth notched on the jamb and an empty brass hook on the lintel.
 func _height_marks(front: Node3D, half: float, name_mark: String) -> void:
@@ -1509,13 +1540,13 @@ func _height_at(door: Vector3, w: float, d: float, data: Dictionary) -> float:
 
 ## The open leaves of a gateway, folded back against its posts: vermilion with rows of
 ## gilt studs (`gate`: "red"), black lacquer ("black"), or a colour of its own.
-func _gate_leaves(front: Node3D, data: Dictionary, inward: bool = false) -> void:
+func _gate_leaves(front: Node3D, data: Dictionary) -> void:
 	var leaf: String = {"red":"9c3a2c","black":"2d2a28"}.get(String(data["gate"]),String(data["gate"]))
-	var half: float = float(data.get("doorway_width",2.3))/2.0
+	var half: float = doorway_width(data)/2.0
 	var span: float = half-0.19
 	for side: float in [-1.0,1.0]:
 		var hinge: Node3D = _node(Vector3(side*(half-0.2),0,-0.1),front)
-		hinge.rotation.y = side*(-1.34 if inward else 1.25)
+		hinge.rotation.y = -side*1.34
 		shapes.box(hinge,Vector3(-side*span/2,1.2,0),Vector3(span,2.36,0.1),leaf)
 		for row: int in 5:
 			for col: int in maxi(3,roundi(span/0.32)):
