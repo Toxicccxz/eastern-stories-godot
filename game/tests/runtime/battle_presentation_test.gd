@@ -247,7 +247,10 @@ func _test_shell_battle(tree: SceneTree) -> void:
 		var rect: Rect2 = safe.metrics.viewport_rect()
 		presenter.refresh()
 		await _settle(tree)
-		var content_rect: Rect2 = safe.metrics.content_rect()
+		# (A short screen's rows stand nearer its top and bottom edge than the shell's padding:
+		# DECISIONS「小屏战斗场景过半」.)
+		var content_rect: Rect2 = ui._content_rect(safe.metrics)
+		_check(safe.metrics.safe_rect().grow(-BattlePresentationController.SHORT_EDGE).encloses(content_rect) and is_equal_approx(content_rect.size.x, safe.metrics.content_rect().size.x), "the battle's rows inside the screen, the shell's padding at their sides")
 		_check(content_rect.encloses(ui._content.get_global_rect()), "battle content fits a %s window actual=%s" % [rect.size, ui._content.get_global_rect()])
 		_check(content_rect.encloses(ui.log_button.get_global_rect()), "log button inside the window")
 		for card: BattleParticipantCard in ui._cards:
@@ -311,7 +314,7 @@ func _test_shell_battle(tree: SceneTree) -> void:
 		var rect: Rect2 = safe.metrics.viewport_rect()
 		presenter.refresh()
 		await _settle(tree)
-		_check(safe.metrics.content_rect().encloses(ui._content.get_global_rect()), "queued QA content fits a %s window: %s" % [rect.size, ui._content.get_global_rect()])
+		_check(ui._content_rect(safe.metrics).encloses(ui._content.get_global_rect()), "queued QA content fits a %s window: %s" % [rect.size, ui._content.get_global_rect()])
 		if not safe.metrics.content_rect().encloses(ui._content.get_global_rect()):
 			for child: Node in ui._content.get_children():
 				print("CXR6 LAYOUT ", child.name, " size=", (child as Control).size, " min=", (child as Control).get_combined_minimum_size())
@@ -360,7 +363,7 @@ func _test_restored_session_battle(tree: SceneTree) -> void:
 	safe.metrics = _window(Vector2(1280, 800), 1.5)
 	presenter.refresh()
 	await _settle(tree)
-	_check(ui._content.get_global_rect() == safe.metrics.content_rect(), "restored Battle follows a later 界面缩放 change")
+	_check(ui._content.get_global_rect() == ui._content_rect(safe.metrics), "restored Battle follows a later 界面缩放 change")
 	_check(Setup.complete(session), "restored controlled encounter completes")
 	await _settle(tree)
 	_check(not ExplorationPresentationBlocker.is_blocked(tree) and session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).session.shared_ui().visible, "restored completion releases presentation context")
