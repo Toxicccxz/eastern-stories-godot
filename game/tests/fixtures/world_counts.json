@@ -1255,7 +1255,7 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 3133,
+	"npc_draws_after_oldpine": 3117,
 	"technical_maps": 10,
 	"technical_items": 77,
 	"technical_npcs": 47,
@@ -1263,6 +1263,6 @@
 		"inn_npcs": 5,
 		"outdoor_npcs": 25,
 		"items": 35,
-		"draws": 128
+		"draws": 112
 	}
 }
