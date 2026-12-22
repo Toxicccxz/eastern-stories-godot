@@ -11,7 +11,7 @@
   ],
   "door_looks": {},
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 2], "depths": [1, 1], "cracks": 0.1, "broken": 0.04, "sunk": 0.04, "tufts": 0.0, "stones": ["8c7161", "887061", "796259", "917567", "9a7c6d"], "worn": ["b2957c", "ab917b"], "bed": "4a3530", "joint": 0.04, "mud": "7a6a52", "crack": "5a4a3a", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
+    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [1, 1], "cracks": 0.1, "broken": 0.04, "sunk": 0, "tufts": 0.0, "stones": ["8c7161", "887061", "796259", "917567", "9a7c6d"], "worn": ["b2957c", "ab917b"], "bed": "4a3530", "joint": 0.04, "mud": "7a6a52", "crack": "5a4a3a", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
     "floor_wood": {"style": "planks", "colors": ["76391f", "884729", "6a361e", "7a3f24", "693320", "713820"], "worn": ["aa6534", "98522d"], "note": "the side hall's boards"},
     "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
   },

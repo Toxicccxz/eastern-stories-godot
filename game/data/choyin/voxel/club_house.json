@@ -21,22 +21,22 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
+      "rough": 0.9,
       "lengths": [2, 3],
       "depths": [1, 2],
       "cracks": 0.13,
       "broken": 0.081,
-      "sunk": 0.1,
+      "sunk": 0.03,
       "tufts": 0.33,
-      "stones": ["576656", "637361", "77836c", "798273", "79826a"],
+      "stones": ["5f6d5c", "677563", "737f6a", "757f6e", "757f69"],
       "worn": ["9a9a90"],
       "bed": "4e5448",
-      "joint": 0.023,
+      "joint": 0.048,
       "mud": "6a6450",
       "crack": "5a5e54",
       "moss": "4f6e3a",
       "moss_chance": 0.43,
-      "note": "yard.c: 什麽也没有的空房间 — old flags, grass in the joints",
-      "hewn": true
+      "note": "yard.c: 什麽也没有的空房间 — old flags, grass in the joints"
     },
     "boundary": {"colors": ["566a44", "5e7248", "667a4c"]},
     "floor_wood": {"style": "planks", "colors": ["8d6139", "a57944", "af824d", "967445", "b48650"]}

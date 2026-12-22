@@ -28,15 +28,15 @@
     "floor_shop": {"style": "planks", "colors": ["524137", "624c3a", "51433a", "58483f"], "worn": ["806751", "947350"]},
     "floor_yard": {
       "style": "slabs",
-      "hewn": true,
-      "lengths": [2, 3, 4],
+      "rough": 0.6,
+      "lengths": [2, 3],
       "depths": [1, 2],
-      "stones": ["505252", "646465", "73716a", "60585a", "786b59"],
+      "stones": ["585856", "656362", "6e6b65", "625c5b", "71685b"],
       "bed": "393534",
-      "joint": 0.018,
-      "cracks": 0.16,
+      "joint": 0.04,
+      "cracks": 0.152,
       "broken": 0.065,
-      "sunk": 0.035,
+      "sunk": 0,
       "tufts": 0,
       "worn": ["92806b", "9e846a"]
     }

@@ -58,11 +58,20 @@
   "door_looks": {},
   "ground": {
     "floor_yard": {
-      "style": "slabs", "hewn": true, "lengths": [3, 5], "depths": [2, 2],
-      "joint": 0.028, "bed": "534e4b", "broken": 0.059, "crack": "615755",
+      "style": "slabs",
+      "rough": 0.15,
+      "lengths": [3, 5],
+      "depths": [2, 2],
+      "joint": 0.029,
+      "bed": "534e4b",
+      "broken": 0.037,
+      "crack": "615755",
       "stones": ["867f73", "958c7e", "8b847b", "9e9687", "a09884", "8a8176"],
       "worn": ["b7aa92", "aca48c:gloss", "9f937f"],
-      "note": "native:imperial/yangxin_yard: 地上的砖扫得很干净"
+      "note": "native:imperial/yangxin_yard: 地上的砖扫得很干净",
+      "cracks": 0.076,
+      "sunk": 0,
+      "tufts": 0.02
     },
     "boundary": {
       "style": "scree",
@@ -79,9 +88,19 @@
       ]
     },
     "rock": {
-      "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2], "joint": 0.017,
+      "style": "slabs",
+      "rough": 0.15,
+      "lengths": [2, 2],
+      "depths": [2, 2],
+      "joint": 0.029,
       "stones": ["62554f", "5a5351", "635855", "716157", "675b54:glazed_clay"],
-      "worn": ["726458", "7e6959"], "bed": "3f322f", "broken": 0.028, "crack": "3b3031"
+      "worn": ["726458", "7e6959"],
+      "bed": "3f322f",
+      "broken": 0.028,
+      "crack": "3b3031",
+      "cracks": 0.076,
+      "sunk": 0,
+      "tufts": 0
     },
     "floor_wood": {"style": "planks", "colors": ["783f29", "813f25", "8b4b2a", "6c3928", "8f5332"]},
     "floor_shop": {"style": "planks", "colors": ["523526", "4c3025", "643a2b", "503126", "5b3628"]}

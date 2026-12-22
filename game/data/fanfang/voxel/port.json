@@ -42,7 +42,7 @@
     "note": "the road on east into the bazaar; the steps up to the cliff's foot"
   },
   "ground": {
-    "street": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.1, "broken": 0.08, "sunk": 0.02, "tufts": 0.03, "stones": ["887a66", "797876", "8f897b", "a09580", "7d7771"], "worn": ["b9ab92", "b4a189", "a39b84"], "bed": "474541", "joint": 0.031, "mud": "6a6658", "crack": "4e4a44", "moss": "5a6a4a", "moss_chance": 0.06, "note": "the quay's big worn stones, salt in the joints"},
+    "street": {"style": "slabs", "rough": 0.8, "lengths": [2, 4], "depths": [1, 2], "cracks": 0.1, "broken": 0.08, "sunk": 0.02, "tufts": 0.03, "stones": ["887a66", "797876", "8f897b", "a09580", "7d7771"], "worn": ["b9ab92", "b4a189", "a39b84"], "bed": "474541", "joint": 0.045, "mud": "6a6658", "crack": "4e4a44", "moss": "5a6a4a", "moss_chance": 0.06, "note": "the quay's big worn stones, salt in the joints"},
     "town_ground": {"style": "scree", "colors": ["6e665a", "7a7264", "645c50"], "gravel": 0.4, "stones": 0.04, "pebbles": ["9a9080", "86806e", "aaa290"], "wet": true, "wet_chance": 0.15, "sheen": "5a6a6e", "note": "the shed's beaten ground, fish scales and tar"},
     "path": {"style": "scree", "colors": ["8a8070", "968c7a", "7e7466"], "gravel": 0.5, "stones": 0.05, "pebbles": ["aaa290", "9a9080"]},
     "bridge": {"colors": ["6a5a46", "7a6a52", "5e4e3c"]},

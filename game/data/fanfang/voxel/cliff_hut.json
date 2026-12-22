@@ -44,7 +44,7 @@
   ],
   "ground": {
     "grass": {"colors": ["727e49", "748752", "708456", "839454"], "note": "the cliff top's turf, flattened by the wind"},
-    "floor_shop": {"style": "slabs", "stones": ["544f4a", "6d6761", "4f5250", "625850"], "worn": ["7e7a72", "8a867e"], "bed": "3e3a36", "mud": "4a4640", "crack": "3a3632", "moss": "5a6a4a", "moss_chance": 0.04, "note": "the hut's flags, a ring burnt black round the fire basin", "lengths": [2, 3], "depths": [1, 2], "joint": 0.035, "sunk": 0.015, "broken": 0.13, "cracks": 0.16, "tufts": 0.01},
+    "floor_shop": {"style": "slabs", "rough": 1, "stones": ["544f4a", "6d6761", "4f5250", "625850"], "worn": ["7e7a72", "8a867e"], "bed": "3e3a36", "mud": "4a4640", "crack": "3a3632", "moss": "5a6a4a", "moss_chance": 0.04, "note": "the hut's flags, a ring burnt black round the fire basin", "lengths": [2, 3], "depths": [1, 2], "joint": 0.05, "sunk": 0.015, "broken": 0.13, "cracks": 0.16, "tufts": 0.01},
     "path": {"style": "scree", "colors": ["6e6a62", "7a766c", "64605a"], "gravel": 0.5, "stones": 0.06, "pebbles": ["9a968c", "86827a", "aaa69c"], "note": "the track worn bare to the rock"},
     "boundary": {"colors": ["5e6c4e", "687656", "74805c"]}
   },

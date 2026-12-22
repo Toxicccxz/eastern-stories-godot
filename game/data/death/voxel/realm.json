@@ -41,9 +41,9 @@
     "note": "nothing but fog round the way"
   },
   "ground": {
-    "path": {"style": "slabs", "lengths": [1, 2, 3], "depths": [1, 2], "cracks": 0.38, "broken": 0.13, "sunk": 0.05, "tufts": 0, "stones": ["465766", "384351", "374961", "35394b"], "worn": ["718190", "526677"], "bed": "18202d", "joint": 0.07, "mud": "313a48", "crack": "1b222d", "note": "road2.c: 一条阴森森的路"},
-    "street": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.16, "broken": 0.06, "sunk": 0.04, "tufts": 0.04, "stones": ["4e4e4a", "56564f", "46463f"], "worn": ["5e5e56"], "bed": "2a2a28", "joint": 0.06, "mud": "3a3a36", "crack": "2e2e2a"},
-    "town_ground": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.05, "sunk": 0.03, "tufts": 0.0, "stones": ["3e3e3c", "46464a", "363638", "4a4a4c"], "worn": ["525254"], "bed": "1e1e20", "joint": 0.05, "mud": "2e2e2c", "crack": "262628", "note": "the squares before the black towers"},
+    "path": {"style": "slabs", "rough": 1, "lengths": [1, 2], "depths": [1, 2], "cracks": 0.38, "broken": 0.13, "sunk": 0.05, "tufts": 0, "stones": ["465766", "384351", "374961", "35394b"], "worn": ["718190", "526677"], "bed": "18202d", "joint": 0.07, "mud": "313a48", "crack": "1b222d", "note": "road2.c: 一条阴森森的路"},
+    "street": {"style": "slabs", "rough": 1, "lengths": [1, 2], "depths": [1, 2], "cracks": 0.16, "broken": 0.06, "sunk": 0.04, "tufts": 0.04, "stones": ["4e4e4a", "56564f", "46463f"], "worn": ["5e5e56"], "bed": "2a2a28", "joint": 0.06, "mud": "3a3a36", "crack": "2e2e2a"},
+    "town_ground": {"style": "slabs", "rough": 1, "lengths": [2, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.05, "sunk": 0.03, "tufts": 0.0, "stones": ["3e3e3c", "46464a", "363638", "4a4a4c"], "worn": ["525254"], "bed": "1e1e20", "joint": 0.05, "mud": "2e2e2c", "crack": "262628", "note": "the squares before the black towers"},
     "bridge": {"colors": ["6a6c68", "747672", "5e605c"]},
     "blocked": {"colors": ["5e6662", "666e6a", "565e5a"], "note": "the wall of fog at the road's end, the stele's footing"},
     "chasm": {"colors": ["6a7672", "6e7a76", "667270"]},

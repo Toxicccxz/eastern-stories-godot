@@ -13,7 +13,7 @@
   "surfaces": {"sanyen.back_temple": "rock"},
   "ground": {
     "boundary": {"colors": ["685047", "6e5746", "564b46"]},
-    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 2], "joint": 0.016, "bed": "50595a", "broken": 0.048, "crack": "414549", "stones": ["687472", "686f6d", "626e6e", "5b6769", "5e6d70", "697773"], "worn": ["8a9186", "928e79"], "moss_chance": 0.0, "tufts": 0}
+    "rock": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [2, 2], "joint": 0.038, "bed": "3e4546", "broken": 0.048, "crack": "414549", "stones": ["687472", "686f6d", "626e6e", "5b6769", "5e6d70", "697773"], "worn": ["8a9186", "928e79"], "moss_chance": 0.0, "tufts": 0, "cracks": 0.08, "sunk": 0}
   },
   "light": {
     "ambient": ["b0c5c9", "7d96ae"],

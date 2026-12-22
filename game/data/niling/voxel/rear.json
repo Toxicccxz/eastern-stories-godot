@@ -17,7 +17,7 @@
     "niling.master.door": {"kind": "closed_door", "color": "0a0808", "trim": "1a1416", "note": "the 黑门: no trim to speak of, no character on it (native:niling/altar)"}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [3, 4], "depths": [1, 2], "cracks": 0.07, "broken": 0.018, "sunk": 0.0, "tufts": 0.0, "stones": ["48434d", "434151", "47404a", "413d48", "403c45"], "worn": ["645c65", "605761", "615967"], "bed": "282632", "joint": 0.016, "mud": "3a3343", "crack": "272733", "note": "black brick, worn in a ring round the altar", "hewn": true, "stone_ribbon": ["312e39", "846049", "473c41"]},
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [3, 4], "depths": [1, 2], "cracks": 0.07, "broken": 0.018, "sunk": 0, "tufts": 0.0, "stones": ["48434d", "434151", "47404a", "413d48", "403c45"], "worn": ["645c65", "605761", "615967"], "bed": "282632", "joint": 0.033, "mud": "3a3343", "crack": "272733", "note": "black brick, worn in a ring round the altar", "stone_ribbon": ["312e39", "846049", "473c41"]},
     "boundary": {"style": "scree", "colors": ["565248", "625e54", "4e4a42"], "gravel": 0.5, "stones": 0.06, "pebbles": ["6e6a60", "7a766c", "5e5a50"]}
   },
   "flora": {"grass_density": 0.0, "density": {"floor_yard": 0.0, "boundary": 0.2}, "grass_colors": ["766c46", "8c8254"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},

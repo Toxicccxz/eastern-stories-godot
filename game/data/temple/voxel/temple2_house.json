@@ -8,7 +8,7 @@
   "note": "后殿 (temple2.c): 张天师's portrait hung in the middle, under it the sword he used against demons, the masters' tablets either side; the red door shut. Dimmer than the great hall, lamps that never go out, incense.",
   "palette": {"wood": ["8a3a2e", "933f31", "7e3429"], "wall": "e2ddd0"},
   "surfaces": {"temple.temple2": "rock"},
-  "ground": {"rock": {"style": "slabs", "lengths": [2, 2], "depths": [2, 2], "stones": ["4c5961", "565f65", "5a686a", "586569", "657173"], "bed": "29363b", "joint": 0.045, "worn": ["80786b"], "moss_chance": 0.0, "cracks": 0.14, "broken": 0.06, "sunk": 0.017, "tufts": 0, "crack": "3c4349", "note": "square grey floor tiles (方砖)"}},
+  "ground": {"rock": {"style": "slabs", "rough": 0.5, "lengths": [2, 2], "depths": [2, 2], "stones": ["4c5961", "565f65", "5a686a", "586569", "657173"], "bed": "29363b", "joint": 0.045, "worn": ["80786b"], "moss_chance": 0.0, "cracks": 0.14, "broken": 0.06, "sunk": 0, "tufts": 0, "crack": "3c4349", "note": "square grey floor tiles (方砖)"}},
   "light": {
     "ambient": ["abc3cc", "779ab8"], "ambient_energy": [0.38, 0.35], "sun": ["ccd9e5","82b0df"], "sun_energy": [0.35, 0.18],
     "window_glow": 0.54, "carried": {"color": "ffce98", "range": 4.4, "day": 0.2, "night": 0.67}

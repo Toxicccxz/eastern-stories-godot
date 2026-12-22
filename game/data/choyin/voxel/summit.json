@@ -30,7 +30,7 @@
     "lifts": [{"rect": [0, 0, 384, 32], "by": 0.63}, {"rect": [0, 193, 383, 320], "by": -0.5}]
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.058, "broken": 0.115, "sunk": 0, "tufts": 0.021, "stones": ["a49a8c", "b4a494", "a8a397", "988f91", "bcb2a2", "999292"], "worn": ["c7bbab", "d2b99e"], "bed": "605462", "joint": 0.027, "mud": "857376", "crack": "74646a", "moss": "687a58", "moss_chance": 0.067, "note": "platform.c: pale stone, warm in the cloud-light (never white: no snow)", "hewn": true},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 4], "depths": [1, 2], "cracks": 0.058, "broken": 0.075, "sunk": 0, "tufts": 0.021, "stones": ["a59b8f", "b0a294", "a8a196", "9d9492", "b6ac9e", "9e9693"], "worn": ["c7bbab", "d2b99e"], "bed": "605462", "joint": 0.038, "mud": "857376", "crack": "74646a", "moss": "687a58", "moss_chance": 0.067, "note": "platform.c: pale stone, warm in the cloud-light (never white: no snow)"},
     "boundary": {"style": "void"}
   },
   "flora": {
