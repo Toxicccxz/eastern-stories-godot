@@ -479,9 +479,11 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	if worn>0.15:
 		var worn_stones: Array = style.get("worn",stones)
 		tint = String(worn_stones[rng.randi_range(0,worn_stones.size()-1)])
-	var joint: float = float(style.get("joint",0.04))+rng.randf_range(0.0,0.035)
+	var hewn: bool = style.get("hewn",false)
+	var joint := float(style.get("joint",0.04))
+	joint += rng.randf_range(0.0,0.016 if hewn else 0.035)
 	var stone := Vector3(across*0.5-joint,0.09,deep*0.5-joint)
-	if style.get("hewn",false):
+	if hewn:
 		_hewn_flag(p,stone,tint,style)
 		return
 	var mud: String = String(style.get("mud","81775f"))
@@ -551,48 +553,31 @@ func _channel_cover(cell: Vector2i, side: Vector2i, colors: Array) -> void:
 		shapes.box(parent,p+across*0.044,across*0.048+along*0.21+Vector3.UP*0.035,colors[3])
 
 
-## Stepped stone ends reveal the joint bed. Vary the two ends independently
-## and let each course settle without rotating any of the blocks.
+## Each dressed flag has one continuous face. The weather shader bevels every
+## box separately, so splitting the ends would draw false joints across it.
 func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> void:
 	var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
 	var axis := Vector3.RIGHT if size.x>=size.z else Vector3.BACK
 	var across := Vector3.BACK if size.x>=size.z else Vector3.RIGHT
 	var length := size.dot(axis)
 	var width := size.dot(across)
-	var top := 0.021+0.012*(mark%6)
-	var face := p+Vector3.UP*top+axis*((mark>>7)%3-1)*0.012
-	var pitch := minf(width*0.108,0.0625)
-	var left := pitch*(1+((mark>>6)%3))
-	var right := pitch*(1+((mark>>9)%3))
-	var centre := face-Vector3.UP*size.y*0.5+axis*((left-right)*0.5)
-	shapes.box(parent,centre,size-axis*(left+right),tint)
-	for end: int in 2:
-		var sign_x := 2*end-1
-		var bits := mark>>(11+end*9)
-		var cut := left if end==0 else right
-		var near := pitch*(bits%3)
-		var far := pitch*((bits>>3)%3)
-		var lip := minf(pitch,cut)
-		var edge := face+axis*sign_x*(length*0.5-cut)-Vector3.UP*size.y*0.5
-		if cut>lip:
-			var at := edge+axis*sign_x*(cut-lip)*0.5+across*(near-far)*0.5
-			shapes.box(parent,at,axis*(cut-lip)+across*(width-near-far)+Vector3.UP*size.y,tint)
-		near += pitch*((bits>>6)%2)
-		far += pitch
-		var toe := edge+axis*sign_x*(cut-lip*0.5)+across*(near-far)*0.5
-		var worn := 0.009+0.01*((bits>>7)%3)
-		# The face may be polished (:gloss), but its chipped ends stay matte.
-		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,shapes.color(tint).darkened(0.085).to_html(false))
+	# Settle into the mortar (top -0.015) without opening gaps beneath the stones.
+	var top := 0.029+0.004*(mark%5)
+	var face := p+Vector3.UP*top
+	shapes.box(parent,face-Vector3.UP*size.y*0.5,size,tint)
 	if _ring != null:
-		_ring.inlay(shapes, parent, face, size, axis, left, right, mark)
+		_ring.inlay(shapes,parent,face,size,mark)
 	var side := across if mark&32 else -across
 	if mark%100<float(style.get("broken",0.11))*100:
 		# A short, turned fissure from one edge.
-		var start := face+side*width*0.5+axis*(left-right)*0.5
+		var pitch := minf(width*0.108,0.0625)
+		var offset := ((mark>>8)%7-3)*length*0.1
+		var start := face+side*width*0.5+axis*offset
+		var turn := axis*pitch if mark&4096 else -axis*pitch
 		var crack := String(style.get("crack","5e6968"))
 		shapes.box(parent,start-side*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
-		shapes.box(parent,start-side*(pitch*2+0.012)+axis*pitch*0.5,axis*(pitch+0.024)+across*0.024+Vector3.UP*0.009,crack)
-		shapes.box(parent,start-side*(pitch*3+0.024)+axis*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
+		shapes.box(parent,start-side*(pitch*2+0.012)+turn*0.5,axis*(pitch+0.024)+across*0.024+Vector3.UP*0.009,crack)
+		shapes.box(parent,start-side*(pitch*3+0.024)+turn,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
 	if style.has("moss") and mark%997<float(style.get("moss_chance",0.1))*997:
 		var joint := face-side*width*0.5-Vector3.UP*0.032
 		shapes.box(parent,joint,axis*length*0.31+across*0.044+Vector3.UP*0.052,style["moss"])

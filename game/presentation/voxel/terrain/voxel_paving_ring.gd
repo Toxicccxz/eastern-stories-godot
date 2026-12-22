@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## A segmented stone inlay centred on a furnishing. Cut each run to the
-## individual flag, leaving the mortar and the chipped corners exposed.
+## individual flag, leaving the mortar exposed.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const PITCH := 0.14
 var centre: Vector2
@@ -23,15 +23,14 @@ func _init(at: Vector2, pattern: Dictionary) -> void:
 	ochre = pattern["ochre"]
 
 
-func inlay(s: Shapes, into: Node3D, face: Vector3, size: Vector3, axis: Vector3, left: float, right: float, mark: int) -> void:
+func inlay(s: Shapes, into: Node3D, face: Vector3, size: Vector3, mark: int) -> void:
 	var p := Vector2(face.x, face.z) - centre
 	var extent := Vector2(size.x, size.z) * 0.5
 	var r := p.length()
 	if minf(absf(r - inner), absf(r - outer)) > extent.length() + 0.54:
 		return
-	var along := Vector2(axis.x, axis.z)
-	var low := p - extent + along * left
-	var high := p + extent - along * right
+	var low := p - extent
+	var high := p + extent
 	# Use a common grid on all the stones, even when a row is laid off-centre.
 	for iz: int in range(floori(low.y / PITCH), ceili(high.y / PITCH)):
 		for ix: int in range(floori(low.x / PITCH), ceili(high.x / PITCH)):
