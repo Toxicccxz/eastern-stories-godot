@@ -24,10 +24,11 @@ func _paths(map: WorldMapController) -> void:
 	var book: StreetSchedule = map.traffic.book
 	var turns: int = 0
 	for route: StreetSchedule.Route in book.routes:
-		var laden: bool = false
+		var carrier: StreetSchedule.Role
 		for role: StreetSchedule.Role in route.roles:
 			_check(not PersonLooks.card(role.card).is_empty() and not role.lines.is_empty(), role.card)
-			laden = laden or not role.load_kind.is_empty()
+			if not role.load_kind.is_empty():
+				carrier = role
 		var walker := StreetSchedule.Walker.new()
 		walker.route = route
 		for step: int in range(0, ceili(route.length) + 8, 8):
@@ -35,12 +36,15 @@ func _paths(map: WorldMapController) -> void:
 			if not map.traffic._open(walker.at):
 				_check(false, "%s blocked at %s" % [route.key, walker.at])
 				break
-			if laden:
+			if carrier != null:
 				var angle := atan2(walker.facing.x, walker.facing.y)
 				for side: float in [-1.0, 1.0]:
 					var basket := walker.at + (StreetSchedule.Role.BASKET * Vector2(1.0, side)).rotated(-angle)
 					if not map.traffic._open(basket):
 						_check(false, "%s basket blocked at %s" % [route.key, basket])
+		if route.key in ["cargo", "home"] and carrier == null:
+			_check(false, "missing carrier on " + route.key)
+			continue
 		if route.key == "cargo":
 			for zone: StringName in [&"cloud.nroad1", &"cloud.nwroad2"]:
 				var centre := MapPlaces.zone_centre(map, zone)
@@ -48,20 +52,21 @@ func _paths(map: WorldMapController) -> void:
 				for i: int in route.points.size():
 					if route.points[i].distance_to(centre) < route.points[bend].distance_to(centre):
 						bend = i
-				_pass(map, route, route.distances[bend])
+				_pass(map, route, carrier, route.distances[bend])
 				turns += 1
-			# Just off the bend, going round the player swings the front
-			# basket towards the corner of the tea stall.
-			var inside := Vector2(1018, 1642)
+		if route.key in ["cargo", "home"]:
+			# Coming from the ferry, the basket can swing into the tea stall.
+			# On the way back, keep it clear of the tea house wall as well.
+			var inside := Vector2(1018, 1642) if route.key == "cargo" else Vector2(1088, 1536)
 			var nearest: int = 0
 			for step: int in range(0, ceili(route.length), 4):
 				if route.point(step).distance_squared_to(inside) < route.point(nearest).distance_squared_to(inside):
 					nearest = step
-			_pass(map, route, nearest, inside)
+			_pass(map, route, carrier, nearest, inside)
 	_check(turns == 2, "both bends on the way from the ferry")
 
 
-func _pass(map: WorldMapController, route: StreetSchedule.Route, bend: float, player: Vector2 = Vector2.INF) -> void:
+func _pass(map: WorldMapController, route: StreetSchedule.Route, carrier: StreetSchedule.Role, bend: float, player: Vector2 = Vector2.INF) -> void:
 	var foot := WorldMapTraffic.Foot.new()
 	foot.body = Node2D.new()
 	map.add_child(foot.body)
@@ -73,7 +78,7 @@ func _pass(map: WorldMapController, route: StreetSchedule.Route, bend: float, pl
 	for step: int in range(-160, 161):
 		var walk := StreetSchedule.Walker.new()
 		walk.route = route
-		walk.role = route.roles[0]
+		walk.role = carrier
 		walk.place(bend + step)
 		map.traffic._move(foot, walk)
 		for side: float in [-1.0, 1.0]:
@@ -81,7 +86,7 @@ func _pass(map: WorldMapController, route: StreetSchedule.Route, bend: float, pl
 			closest = minf(closest, basket.distance_to(player))
 			if not map.traffic._open(basket):
 				_check(false, "passed into a stall at %s" % basket)
-	_check(not foot.walker.role.load_kind.is_empty() and closest >= 20.0, "both baskets clear the player at %s (%.1f)" % [player, closest])
+	_check(closest >= 20.0, "both baskets clear the player at %s (%.1f)" % [player, closest])
 	map.player_body.global_position = before
 	foot.body.free()
 
