@@ -230,7 +230,11 @@ func _word_in(rect: Rect2, item: Control) -> Vector2:
 	if item is Button:
 		var words := _span(item)
 		if words <= 0.0:
-			return Vector2.ZERO
+			# Several lines: as far as they may run.
+			return Vector2.ZERO if (item as Button).text.is_empty() else Vector2(content_margin_left, rect.size.x - content_margin_right)
+		if (item as Button).icon != null and _centred(item):
+			# A key's picture stands at the left, the word in the middle of the rest.
+			return Vector2(content_margin_left, rect.size.x - content_margin_right)
 		var from := (rect.size.x - words) * 0.5 if _centred(item) else content_margin_left
 		return Vector2(maxf(from, 0.0), minf(from + words, rect.size.x))
 	return Vector2(content_margin_left, rect.size.x - content_margin_right) if item is Label or item is Container else Vector2.ZERO

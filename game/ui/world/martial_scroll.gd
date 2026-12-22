@@ -6,7 +6,6 @@ const Ink := preload("res://ui/common/new_game_ink.gd")
 const Paper := preload("res://ui/common/settings_book_art.gd")
 const BRASS := Color("bf9158")
 const PEN := Color("392819")
-const JADE := Color("7a4e2e")
 const MARGIN := 20
 
 var _body: HBoxContainer

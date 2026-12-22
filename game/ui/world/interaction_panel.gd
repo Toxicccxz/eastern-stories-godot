@@ -223,8 +223,8 @@ class Versus extends Control:
 		var holds: Array[Array] = [left_holds, right_holds]
 		for side: int in 2:
 			var centre: float = middle * 0.5 if side == 0 else middle * 1.5
-			var room: float = middle - 40.0
-			var hand: Font = InteractionPanel.name_font()
+			var room: float = middle - 60.0
+			var hand: Font = InteractionPanel.name_font(names[side])
 			var big := InteractionPanel.name_size(names[side], room, 40)
 			var y := roundf(34.0 + (hand.get_ascent(big) - hand.get_descent(big)) * 0.5)
 			draw_string(hand, Vector2(centre - room * 0.5, y), names[side], HORIZONTAL_ALIGNMENT_CENTER, room, big, UiPalette.INK)
@@ -288,6 +288,11 @@ const SLIP_WIDTH: float = 500.0
 const HEAD: float = 68.0
 const INSET: float = 26.0
 const FOOT: float = 22.0
+## A scroll no taller than this (1280×720 at 大) keeps less paper over its title and under its
+## page: the rods and the trim take more of it than of a tall one.
+const LOW: float = 440.0
+const LOW_HEAD: float = 54.0
+const LOW_FOOT: float = 10.0
 ## A slip's plaques: their height, and from one row of them to the next.
 const PLAQUE_TALL: float = 40.0
 const PLAQUE_STEP: float = 48.0
@@ -517,16 +522,16 @@ func _notification(what: int) -> void:
 				queue_sort()
 
 
-## The face a name and a page's title are written in: the brush hand where it has the shown
-## language's letters.
-static func name_font() -> Font:
-	return GameTheme.brush_font() if GameTheme.brush_hand else GameTheme.text_font()
+## The face `value`, a name or a page's title, is written in: the brush hand where it has the
+## letters.
+static func name_font(value: String) -> Font:
+	return GameTheme.brush_font() if GameTheme.brush_writes(value) else GameTheme.text_font()
 
 
 ## The size for `value` in `width`: `most` in the brush hand, smaller when it is long; else short
 ## names at double size, long ones on the same grid as the body text.
 static func name_size(value: String, width: float, most: int = 44) -> int:
-	if GameTheme.brush_hand:
+	if GameTheme.brush_writes(value):
 		var px: int = most
 		while px > 24 and GameTheme.brush_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
 			px -= 2
@@ -536,7 +541,7 @@ static func name_size(value: String, width: float, most: int = 44) -> int:
 
 
 func _dress_heading() -> void:
-	_heading.add_theme_font_override("font", name_font())
+	_heading.add_theme_font_override("font", name_font(_heading.text))
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_heading.add_theme_color_override("font_color", UiPalette.INK)
@@ -1286,7 +1291,7 @@ static func _ease(x: float) -> float:
 
 ## The name can be written down the paper letter by letter: a few characters, none of them Latin.
 func _upright() -> bool:
-	if not GameTheme.brush_hand or _name.length() > 6:
+	if not GameTheme.brush_writes(_name) or _name.length() > 6:
 		return false
 	for index: int in _name.length():
 		if _name.unicode_at(index) < 0x2E80:
@@ -1353,7 +1358,9 @@ func _arrange() -> void:
 		kind_lines = clampi(roundi(kind_tall / maxf(kind_font.get_height(kind_px), 1.0)), 1, 2)
 		# A second line takes the label's own pitch (the face's height and the theme's gap).
 		kind_pitch = kind_font.get_height(kind_px) + _kind_label.get_theme_constant(&"line_spacing")
-	var head: float = (MODEL + 22.0) if with_model else HEAD + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
+	var low: bool = not slip and room.size.y <= LOW
+	var top: float = LOW_HEAD if low else HEAD
+	var head: float = (MODEL + 22.0) if with_model else top + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
 	# A slip's plaques stand in rows at its foot; one that does not fit beside 关闭 starts the
 	# next row (三个动作的地标, longer words in another language).
 	var plaque_at: Array[Vector2] = []
@@ -1368,7 +1375,7 @@ func _arrange() -> void:
 				along = 0.0
 			plaque_at.append(Vector2(along, (plaque_rows - 1) * PLAQUE_STEP))
 			along += plaque_wide + 10.0
-	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else FOOT
+	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else (LOW_FOOT if low else FOOT)
 	var longest: float = room.size.y - (0.0 if slip else EDGE_TOP * 2.0)
 	var step: float = clampf((longest - MARKS_TOP - 14.0) / maxf(count, 1), CLOSE_STEP, MARK_STEP)
 	var shortest: float = minf(maxf(MARKS_TOP + (count - 1) * step + (step - 6.0) + 14.0, 200.0), longest) if not slip else 0.0
@@ -1408,13 +1415,15 @@ func _arrange() -> void:
 		_model.position = Vector2(text_x - 6.0, margins.y + 12.0)
 		_model.size = Vector2(MODEL, MODEL)
 		name_x = text_x + MODEL + 8.0
-	_heading.position = Vector2(name_x, margins.y + 10.0)
+	_heading.position = Vector2(name_x, margins.y + (3.0 if low else 10.0))
 	# 关闭 stands at the scroll's top right, beside the title.
 	_heading.size = Vector2(maxf(text_x + inner - name_x - (0.0 if slip else _close.get_combined_minimum_size().x + 12.0), 1.0), 46.0)
-	var heading_px := name_size(_heading.text, _heading.size.x, 42)
+	var heading_px := name_size(_heading.text, _heading.size.x, 36 if low else 42)
+	if name_font(_heading.text) != _heading.get_theme_font("font"):
+		_heading.add_theme_font_override("font", name_font(_heading.text))
 	if heading_px != _heading.get_theme_font_size("font_size"):
 		_heading.add_theme_font_size_override("font_size", heading_px)
-	_kind_label.position = Vector2(name_x, margins.y + 52.0)
+	_kind_label.position = Vector2(name_x, margins.y + top - 16.0)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
 	_page_space = Rect2(text_x, margins.y + head, inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
 	_place_page()
@@ -1476,7 +1485,7 @@ func _arrange() -> void:
 		else:
 			# Over the column's head: the name may reach over the bookmarks (they begin lower).
 			signed = Rect2(room.position.x + EDGE + 4.0, paper_y + 4.0, side + marks_wide - 20.0 - badge_wide, NAME_BAND)
-			var written: float = minf(name_font().get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size(_name, signed.size.x)).x, signed.size.x)
+			var written: float = minf(name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size(_name, signed.size.x)).x, signed.size.x)
 			_badge.position = Vector2(signed.position.x + written + 10.0, signed.position.y + (NAME_BAND - _badge.size.y) * 0.5)
 	if signed != _signed:
 		_signed = signed
@@ -1519,7 +1528,7 @@ func _draw_scroll() -> void:
 	if there <= 0.0:
 		return
 	ScrollSheet.wash(_scroll_art, _hills, there * (1.0 if _form == Form.PERSON else 0.8))
-	var font: Font = name_font()
+	var font: Font = name_font(_name)
 	var pen := Color(UiPalette.STROKE_INK, there)
 	if _form == Form.BANNER and _upright():
 		var px: int = 44

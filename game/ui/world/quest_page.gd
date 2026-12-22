@@ -948,7 +948,7 @@ class BookButton:
 	## The stroke of a line of the list or of a key, under what it draws itself.
 	func brush(role: BrushLook.Role, words: String, paper: bool = false) -> void:
 		set_meta(&"brush_words", words)
-		BrushLook.worn(role, paper, button_pressed and toggle_mode).paint(get_canvas_item(), Rect2(Vector2(2, 2), size - Vector2(6, 4)), self)
+		BrushLook.worn(role, paper, button_pressed and toggle_mode).paint(get_canvas_item(), Rect2(Vector2(2, 2), size - Vector2(6, 4)), self, null, Vector2(8, size.x - 24))
 
 
 class IndexRow:

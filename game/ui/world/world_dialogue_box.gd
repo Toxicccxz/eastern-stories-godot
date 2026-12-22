@@ -651,8 +651,8 @@ func _write_name(speaker_name: String) -> void:
 	var other: bool = _name.text != speaker_name
 	_name.visible = not speaker_name.is_empty()
 	_name.text = speaker_name
-	_name.add_theme_font_override("font", GameTheme.brush_font() if GameTheme.brush_hand else GameTheme.text_font())
-	_name.add_theme_font_size_override("font_size", NAME_SIZE if GameTheme.brush_hand else GameTheme.BODY_SIZE)
+	_name.add_theme_font_override("font", GameTheme.brush_font() if GameTheme.brush_writes(speaker_name) else GameTheme.text_font())
+	_name.add_theme_font_size_override("font_size", NAME_SIZE if GameTheme.brush_writes(speaker_name) else GameTheme.BODY_SIZE)
 	_plate.set_meta(&"brush_words", speaker_name)
 	if other and _name.visible:
 		BrushBox.write(_plate)

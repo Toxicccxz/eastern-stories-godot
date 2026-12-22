@@ -3,22 +3,21 @@ extends Theme
 
 ## The interface's look (界面重做 / 像素界面, DECISIONS「界面样式」「像素界面」): old, used
 ## materials from UiBlocks in UiPalette's colours — ebony planks in chipped, iron-bound frames,
-## worn red lacquer, torn paper — strokes of a brush for what is pressed or chosen (一笔: Brush,
-## BrushBox, BrushLook), and every text in one pixel face. Controls take a type variation for their role instead of
-## colours of their own:
+## worn red lacquer, torn paper — strokes of a brush for what is pressed or chosen (DECISIONS
+## 「一笔」: Brush, BrushBox, BrushLook), and every text in one pixel face. Controls take a type
+## variation for their role instead of colours of their own:
 ##   labels   TitleLabel, HeadingLabel, MutedLabel, SmallLabel, WarningLabel, KeyCap
 ##   panels   PanelContainer (an iron-bound ebony panel), WellPanel (a recess), PlatePanel (a
-##            lacquer name plate), ToastPanel (a small cracked board)
+##            word on a stroke of vermilion), ToastPanel (a small cracked board)
 ##   buttons  Button, ChipButton (light wood), PrimaryButton (the thing to do: vermilion),
 ##            DangerButton (dark red), QuietButton (取消, 关闭, 返回: a line under the word),
 ##            ToggleButton (a choice that stays chosen), RowButton (a list row, bare until
 ##            chosen), TabButton (a page's tab), Plaque… (the 系统 page's rows),
 ##            BagRowButton, BagPatchButton (the 背包's rows and sections in the case)
 ##   menu     MenuWindow (the game menu's window: a panel with room inside)
-##   world    HudCard (the status card), DialoguePanel (the talk box), PaperPanel (a speech
-##            bubble: a torn scrap), BannerPanel (the arrival banner, a room's text) with
+##   world    HudCard (the status card), PaperPanel (a speech bubble: a torn scrap), BannerPanel (the arrival banner, a room's text) with
 ##            PlaceCaption (a place's name), VerdictGood / VerdictEven / VerdictBad (the fight
-##            forecast's word as a little plate); bars through dress_bar()
+##            forecast's word on a little stroke); bars through dress_bar()
 ## Focus: on a button a line under its word, elsewhere a lantern-yellow rim (and FocusCursor's
 ## bobbing arrow beside it).
 ##
@@ -103,6 +102,18 @@ static var brush_hand: bool = true
 ## changed in 设置 is followed.
 static func brush_font() -> Font:
 	return load(BRUSH_FONT_PATH) as Font if brush_hand else pixel_font()
+
+
+## Whether `words` can be written in the brush hand: the shown language is, and the face has every
+## letter (it lacks 玦 and 箓).
+static func brush_writes(words: String) -> bool:
+	if not brush_hand:
+		return false
+	var face: Font = brush_font()
+	for index: int in words.length():
+		if words[index] != " " and not face.has_char(words.unicode_at(index)):
+			return false
+	return true
 
 
 ## The size brush words asked at `asked` are put up at: as asked in the brush hand, the nearest
@@ -200,7 +211,7 @@ func _panels() -> void:
 	_variation(&"WellPanel", &"PanelContainer")
 	set_stylebox("panel", &"WellPanel", UiBlocks.box(UiBlocks.well_image(UiPalette.WELL.lerp(UiPalette.EBONY, 0.3), 48, 32), Vector4i(3, 3, 3, 3), Vector4(14, 12, 14, 12), true))
 	_variation(&"PlatePanel", &"PanelContainer")
-	set_stylebox("panel", &"PlatePanel", _mat(KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 32, 18, 5, 3, 61, Vector4(12, 4, 12, 9), true, 0, true))
+	set_stylebox("panel", &"PlatePanel", BrushLook.of(BrushLook.Role.MAIN, false, Vector4(12, 4, 16, 6))["normal"])
 	_variation(&"ToastPanel", &"PanelContainer")
 	set_stylebox("panel", &"ToastPanel", _mat(KIND.WOOD, UiPalette.EBONY.lerp(UiPalette.INK, 0.3), UiPalette.EBONY_SIDE, 64, 20, 5, 2, 67, Vector4(12, 7, 12, 10)))
 
@@ -283,15 +294,13 @@ func _menu() -> void:
 
 ## The world's surfaces (界面重做 3): the status card a panel a little see-through, the talk box
 ## a deeper one, a speech bubble a torn scrap of paper, the banner and a room's text a cracked
-## dark board, the fight forecast's word on a jade, stone or lacquer plate.
+## dark board, the fight forecast's word on a stroke of honey, tea or vermilion.
 func _world() -> void:
 	_variation(&"HudCard", &"PanelContainer")
 	set_stylebox("panel", &"HudCard", _window(17, Vector4(12, 8, 12, 12), Color(1, 1, 1, 0.95)))
 	# Touch screens: narrower sides, so five 64 px buttons fit a row at 480 px.
 	_variation(&"HudCardTouch", &"PanelContainer")
 	set_stylebox("panel", &"HudCardTouch", _window(17, Vector4(10, 10, 10, 14), Color(1, 1, 1, 0.95)))
-	_variation(&"DialoguePanel", &"PanelContainer")
-	set_stylebox("panel", &"DialoguePanel", _window(19, Vector4(26, 18, 26, 24)))
 	_variation(&"PaperPanel", &"PanelContainer")
 	set_stylebox("panel", &"PaperPanel", _mat(KIND.PAPER, UiPalette.PAPER, UiPalette.PAPER_SIDE, 64, 20, 5, 2, 97, Vector4(10, 5, 10, 8)))
 	_variation(&"BannerPanel", &"PanelContainer")

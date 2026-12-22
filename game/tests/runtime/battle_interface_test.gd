@@ -799,7 +799,7 @@ func _hold_plaque(tree: SceneTree) -> void:
 	var hold: Button = panel.hold_button
 	var cost: Label = hold.get_node("Cost") as Label
 	check(hold.visible and not hold.disabled and hold.text == "按刀" and cost.text == "1拍" and hold.tooltip_text.contains("下一回合开始时多一拍") and hold.get_parent() == panel.yield_button.get_parent() and hold.get_index() == panel.yield_button.get_index() - 1, "按刀 stands before 收势, 1 拍 in its corner, saying what it does: %s" % hold.tooltip_text)
-	check(hold.get_theme_stylebox(&"normal") is StyleBoxFlat and (hold.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color == BattleMovePlaque.WOOD, "a plaque of the panel's wood")
+	check(hold.get_theme_stylebox(&"normal") is BrushBox and (hold.get_theme_stylebox(&"normal") as BrushBox).tint == BattleMovePlaque.STROKE, "a stroke of the panel's ink")
 	check(panel.chips.earnable() and panel.chips.earn_hint() == "按刀一拍，下回合多 1 拍", "the dashed slot says how 蓄's hand comes: " + panel.chips.earn_hint())
 	var pressed: Array[int] = [0]
 	panel.hold_requested.connect(func() -> void: pressed[0] += 1)

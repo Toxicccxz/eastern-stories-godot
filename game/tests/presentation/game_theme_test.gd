@@ -1,6 +1,7 @@
 extends RefCounted
 
-## 界面重做 package 1 (DECISIONS「界面样式」「像素界面」): the interface's worn materials, its pixel face, and
+## 界面重做 package 1 (DECISIONS「界面样式」「像素界面」「一笔」): the interface's worn materials, its brush
+## strokes (no two buttons alike, the same words always the same), its pixel face, and
 ## the shell's surfaces wearing it — 设置's pairs in columns, a chosen 性别 that shows, the
 ## safe answer and the losing choice told apart, the focus arrow beside the focused button.
 const ShellTests = preload("res://tests/application/application_shell_test.gd")
@@ -14,7 +15,8 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_theme()
 	_test_materials()
-	await _test_thread(tree)
+	_test_strokes()
+	await _test_hand(tree)
 	_test_pixel_scale()
 	_test_scene_sizes()
 	_test_faces()
@@ -36,7 +38,7 @@ func _check(condition: bool, message: String) -> void:
 func _test_theme() -> void:
 	var theme: GameTheme = GameTheme.shared()
 	_check(theme == GameTheme.shared(), "one theme for every user")
-	for variation: StringName in [&"TitleLabel", &"HeadingLabel", &"MutedLabel", &"SmallLabel", &"WarningLabel", &"KeyCap", &"WellPanel", &"PlatePanel", &"ToastPanel", &"PrimaryButton", &"DangerButton", &"ChipButton", &"ToggleButton", &"RowButton", &"SlotButton", &"MenuWindow", &"TabButton", &"TitleMenuItem", &"TitleMenuLetters", &"TitleCaption", &"BarePanel"]:
+	for variation: StringName in [&"TitleLabel", &"HeadingLabel", &"MutedLabel", &"SmallLabel", &"WarningLabel", &"KeyCap", &"WellPanel", &"PlatePanel", &"ToastPanel", &"PrimaryButton", &"DangerButton", &"ChipButton", &"ToggleButton", &"RowButton", &"QuietButton", &"HudChipButton", &"BagRowButton", &"BagPatchButton", &"MenuWindow", &"TabButton", &"TitleMenuItem", &"TitleMenuLetters", &"TitleCaption", &"BarePanel"]:
 		_check(theme.is_type_variation(variation, theme.get_type_variation_base(variation)), "%s is a variation" % variation)
 	# 系统页's plaques (DECISIONS「系统页」): a tall one is PLAQUE_TALL high in the title's letters
 	# and in the body's alike, pressed or not; its left pad clears the picture's box.
@@ -52,70 +54,106 @@ func _test_theme() -> void:
 		var low: StringName = GameTheme.plaque(primary, false, true)
 		_check(low == GameTheme.plaque(primary, false, false) and theme.is_type_variation(low, &"Button") and theme.get_stylebox("normal", low).get_minimum_size().y + font.get_height(theme.get_font_size("font_size", low)) <= GameTheme.PLAQUE_LOW, "%s: one low plaque, its name inside %d" % [low, int(GameTheme.PLAQUE_LOW)])
 	_check(GameTheme.PLAQUE_PAD_BIG.x >= GameTheme.PLAQUE_TALL - GameTheme.PLAQUE_BOX_MARGIN + GameTheme.PLAQUE_BOX_GAP and GameTheme.PLAQUE_PAD_LOW.x >= GameTheme.PLAQUE_LOW - GameTheme.PLAQUE_BOX_MARGIN, "a plaque's name starts clear of its picture's box")
-	var normal: PixelBox = theme.get_stylebox("normal", &"Button") as PixelBox
-	var pressed: PixelBox = theme.get_stylebox("pressed", &"Button") as PixelBox
-	_check(normal != null and pressed != null and is_equal_approx(normal.scale, GameTheme.GRID), "a button is a box drawn on the pixel grid")
-	_check(normal.variants.size() == 3 and pressed.variants.size() == 3, "three versions of each material, one a control")
-	_check(normal.margins.y < pressed.margins.y and normal.margins.w > pressed.margins.w, "a pressed plate sinks: air above its face, less edge under it")
-	_check(normal.mark_seed == pressed.mark_seed and normal.mark_rects.size() > 0, "a button's marks are the same pressed or not")
-	_check(theme.get_stylebox("focus", &"Button") is PixelBox and theme.get_stylebox("focus", &"LineEdit") is PixelBox, "focus is the lantern rim")
-	_check(_face_near(normal, UiPalette.BUTTON_WOOD), "an ordinary button is wood")
-	for kind: StringName in [&"Button", &"ToggleButton", &"OptionButton"]:
-		var plate := theme.get_stylebox("normal", kind) as PixelBox
-		_check(plate is GameTheme.GoldThread and _face_near(plate, UiPalette.BUTTON_WOOD), "%s wears the wood and gold face" % kind)
-		_check(plate.content_margin_left == GameTheme.BUTTON_PAD.x and plate.content_margin_right == (34.0 if kind == &"OptionButton" else GameTheme.BUTTON_PAD.z), "%s keeps space for text, icons and the dropdown arrow" % kind)
-		_check(theme.get_stylebox("disabled", kind) is GameTheme.GoldThread, "%s disabled keeps the same material" % kind)
-	_check(_face_near(theme.get_stylebox("normal", &"PrimaryButton") as PixelBox, UiPalette.LACQUER), "the main choice is vermilion lacquer")
-	_check(_face_near(theme.get_stylebox("normal", &"DangerButton") as PixelBox, UiPalette.DANGER), "a losing one dark lacquer")
-	_check(_face_near(theme.get_stylebox("normal", &"ChipButton") as PixelBox, UiPalette.BRONZE), "a small one bronze")
-	_check(_face_near(theme.get_stylebox("pressed", &"ToggleButton") as PixelBox, UiPalette.LACQUER), "a chosen toggle is lacquer")
-	var window: PixelBox = theme.get_stylebox("panel", &"MenuWindow") as PixelBox
-	var talk: PixelBox = theme.get_stylebox("panel", &"DialoguePanel") as PixelBox
-	_check(window != null and talk != null and window.texture == talk.texture and window.mark_seed != talk.mark_seed, "windows share their images, not their marks")
+	var paper: PaperTheme = PaperTheme.shared()
+	for kind: StringName in [&"Button", &"PrimaryButton", &"DangerButton", &"ChipButton", &"ToggleButton", &"QuietButton", &"RowButton", &"TabButton", &"OptionButton"]:
+		var worn: bool = true
+		for state: String in BrushLook.STATES:
+			worn = worn and theme.get_stylebox(state, kind) is BrushBox
+		_check(worn, "%s is a stroke of the brush in every state" % kind)
+	_check(_ink(theme, &"PrimaryButton") == UiPalette.LACQUER and _ink(paper, &"PrimaryButton") == UiPalette.LACQUER, "the main choice is vermilion, on paper and off it")
+	_check(_ink(theme, &"DangerButton") == UiPalette.DANGER and _ink(paper, &"DangerButton") == UiPalette.DANGER, "a losing one dark red")
+	_check(_ink(theme, &"Button") == UiPalette.STROKE_WOOD and _ink(paper, &"PaperButton") == UiPalette.STROKE_TEA, "an ordinary one wood on the planks, tea on paper")
+	_check(_ink(theme, &"ToggleButton", "pressed") == UiPalette.STROKE_PAPER and _ink(paper, &"ToggleButton", "pressed") == UiPalette.STROKE_INK and _ink(paper, &"RowButton", "pressed") == UiPalette.STROKE_INK, "what is chosen is ink on paper, paper on what is dark")
+	var bare: BrushBox = theme.get_stylebox("normal", &"RowButton") as BrushBox
+	var cancel: BrushBox = theme.get_stylebox("normal", &"QuietButton") as BrushBox
+	_check(bare.mark == BrushBox.Mark.NONE and cancel.mark == BrushBox.Mark.LINE, "a line not chosen is bare, 取消 only a line under its word")
+	# A chosen word has to stand off its stroke as clearly as any other.
+	for pair: Array in [[theme, &"PrimaryButton", "normal", "font_color"], [theme, &"DangerButton", "normal", "font_color"], [theme, &"Button", "normal", "font_color"], [theme, &"ToggleButton", "pressed", "font_pressed_color"], [paper, &"ToggleButton", "pressed", "font_pressed_color"], [paper, &"PaperButton", "normal", "font_color"], [paper, &"RowButton", "pressed", "font_pressed_color"]]:
+		var letters: Color = (pair[0] as Theme).get_color(pair[3], pair[1])
+		_check(_contrast(letters, _ink(pair[0], pair[1], pair[2])) >= 4.5, "%s %s: its words read on its stroke (%.1f)" % [pair[1], pair[2], _contrast(letters, _ink(pair[0], pair[1], pair[2]))])
 
 
-## The middle of a box's face is (mostly) `colour`.
-func _face_near(style: PixelBox, colour: Color) -> bool:
-	if style == null or style.texture == null:
-		return false
-	var image: Image = style.texture.get_image()
-	var sum := Color(0, 0, 0, 0)
-	var count: int = 0
-	for y: int in range(style.margins.y + 1, image.get_height() - style.margins.w):
-		for x: int in range(image.get_width() / 3, image.get_width() * 2 / 3):
-			sum += image.get_pixel(x, y)
-			count += 1
-	if count == 0:
-		return false
-	var mean: Color = sum / float(count)
-	return absf(mean.r - colour.r) + absf(mean.g - colour.g) + absf(mean.b - colour.b) < 0.18
+## The colour of the stroke `kind` wears in `state`.
+func _ink(theme: Theme, kind: StringName, state: String = "normal") -> Color:
+	var box: BrushBox = theme.get_stylebox(state, kind) as BrushBox
+	return box.tint if box != null else Color.TRANSPARENT
 
 
-## One shared plate, two independent lights. Interrupting a sweep reverses it in place.
-func _test_thread(tree: SceneTree) -> void:
+func _contrast(one: Color, other: Color) -> float:
+	var light: float = maxf(one.srgb_to_linear().get_luminance(), other.srgb_to_linear().get_luminance())
+	var dark: float = minf(one.srgb_to_linear().get_luminance(), other.srgb_to_linear().get_luminance())
+	return (light + 0.05) / (dark + 0.05)
+
+
+## No two words have the same stroke; the same words always have, whatever number they carry;
+## the bristles are whole where the word stands.
+func _test_strokes() -> void:
+	var size := Vector2(140, 36)
+	var points: Dictionary[int, String] = {}
+	var words: Array[String] = ["确定", "取消", "购买", "交谈", "切磋", "继续", "菜单", "攻击", "离开", "查看"]
+	for word: String in words:
+		points[hash(Brush.whole(size, UiPalette.LACQUER, Brush.seed_of(word))[1])] = word
+	_check(points.size() == words.size(), "ten words, ten strokes: %d" % points.size())
+	_check(Brush.seed_of("背包 12") == Brush.seed_of("背包 13") and Brush.seed_of("背包 12") != Brush.seed_of("背包"), "a count does not change the hand")
+	_check(Brush.whole(size, UiPalette.LACQUER, 77)[1] == Brush._write(size, UiPalette.LACQUER, 1.0, 77, 26.0, false, Vector2.ZERO)[1], "a stroke is the same each time it is made")
+	var bitten: int = 0
+	for word: String in words:
+		var whole: Array = Brush.whole(size, UiPalette.LACQUER, Brush.seed_of(word), 40.0, false, Vector2(52, 88))
+		for x: float in [54.0, 70.0, 86.0]:
+			bitten += 0 if _covers(whole, Vector2(x, size.y * 0.5)) else 1
+	_check(bitten == 0, "the word stands on whole ink, never on a dry end: %d" % bitten)
+
+
+## The stroke `made` has ink at `at`.
+func _covers(made: Array, at: Vector2) -> bool:
+	var order: PackedInt32Array = made[0]
+	var points: PackedVector2Array = made[1]
+	for i: int in range(0, order.size(), 3):
+		if Geometry2D.point_is_inside_triangle(at, points[order[i]], points[order[i + 1]], points[order[i + 2]]):
+			return true
+	return false
+
+
+## The theme's boxes are shared; what moves is each control's own hand.
+func _test_hand(tree: SceneTree) -> void:
 	var host := VBoxContainer.new()
 	host.theme = GameTheme.shared()
 	tree.root.add_child(host)
-	var first := Button.new()
-	var second := Button.new()
-	host.add_child(first)
-	host.add_child(second)
+	var buttons: Array[Button] = []
+	for word: String in ["确定", "取消"]:
+		var button := Button.new()
+		button.text = word
+		button.toggle_mode = true
+		button.theme_type_variation = &"ToggleButton"
+		host.add_child(button)
+		buttons.append(button)
 	await tree.process_frame
-	first.grab_focus()
-	GameTheme.GoldThread._light(first)
-	var light: GameTheme.GoldThread.Light = first.get_meta(GameTheme.GoldThread.LIGHT)
-	light.tween.custom_step(0.1)
-	var halfway := light.value
-	_check(halfway > 0.0 and halfway < 1.0, "focus draws the thread out over time")
-	second.grab_focus()
-	var leaving := GameTheme.GoldThread._light(first)
-	GameTheme.GoldThread._light(second)
-	var next: GameTheme.GoldThread.Light = second.get_meta(GameTheme.GoldThread.LIGHT)
-	_check(halfway == leaving and not light.lit and next.lit and next != light, "moving focus reverses the old light without sharing it")
-	next.tween.custom_step(0.3)
-	_check(is_equal_approx(next.value, 1.0), "the new button lights completely")
-	second.disabled = true
-	_check(GameTheme.GoldThread._light(second) == 0.0, "a disabled button cannot glow")
+	await tree.process_frame
+	var first: BrushBox.Hand = BrushBox.hand_of(buttons[0])
+	var second: BrushBox.Hand = BrushBox.hand_of(buttons[1])
+	_check(first != second and buttons[0].get_theme_stylebox("normal") == buttons[1].get_theme_stylebox("normal"), "one box for both, a hand each")
+	buttons[0].grab_focus()
+	await tree.process_frame
+	await tree.process_frame
+	_check(first.lit and first.tween_of(&"line") != null and not second.lit, "focus draws a line under the one that has it")
+	buttons[1].grab_focus()
+	await tree.process_frame
+	await tree.process_frame
+	_check(not first.lit and is_zero_approx(first.line) and second.lit, "and takes it along")
+	buttons[1].button_pressed = true
+	await tree.process_frame
+	await tree.process_frame
+	_check(second.worn != null and second.worn.chosen and second.tween_of(&"wrote") != null and first.worn == null, "chosen, its stroke is written in")
+	second.tween_of(&"wrote").custom_step(1.0)
+	_check(is_equal_approx(second.wrote, 1.0), "to its end")
+	buttons[1].button_pressed = false
+	await tree.process_frame
+	await tree.process_frame
+	_check(second.fading, "let go, it fades")
+	buttons[1].disabled = true
+	await tree.process_frame
+	await tree.process_frame
+	_check(not second.lit, "a disabled button has no line")
 	host.queue_free()
 	await tree.process_frame
 
@@ -165,18 +203,6 @@ func _test_materials() -> void:
 	for id: int in range(102, 110):
 		differs = differs or box._layout(id, Vector2i(600, 400)) != first
 	_check(differs, "another control, other marks")
-	var theme: GameTheme = GameTheme.shared()
-	for kind: StringName in [&"Button", &"PrimaryButton", &"ChipButton", &"SlotButton"]:
-		var states: Array[PixelBox] = []
-		for state: String in ["normal", "hover", "pressed", "disabled"]:
-			states.append(theme.get_stylebox(state, kind) as PixelBox)
-		var same: bool = true
-		for style: PixelBox in states:
-			same = same and style.mark_rects == states[0].mark_rects and style._layout(7, Vector2i(80, 26)) == states[0]._layout(7, Vector2i(80, 26))
-		_check(same, "%s keeps its marks hovered, pressed and disabled" % kind)
-	var hovered: PixelBox = theme.get_stylebox("hover", &"RowButton") as PixelBox
-	var chosen: PixelBox = theme.get_stylebox("pressed", &"RowButton") as PixelBox
-	_check(hovered.mark_seed == chosen.mark_seed and hovered.variants[0].get_size() == chosen.variants[0].get_size(), "a row keeps its shape hovered and chosen")
 
 
 ## The pixel face at its whole steps; the interface's scale snapped so a font pixel is whole
@@ -392,11 +418,11 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(shell.request_new_game_from_menu(), "新游戏 opens its setup")
 	await tree.process_frame
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
-	_check(shell.female_button.theme_type_variation == &"ToggleButton" and shell.female_button.button_pressed and not shell.male_button.button_pressed, "the chosen 性别 stays down, in lacquer")
+	_check(shell.female_button.theme_type_variation == &"ToggleButton" and shell.female_button.button_pressed and not shell.male_button.button_pressed, "the chosen 性别 stays down")
 	_check(shell.journey_start_button.theme_type_variation == &"PrimaryButton", "开始旅程 is the main choice")
-	var start := shell.journey_start_button.get_theme_stylebox("normal") as StyleBoxFlat
-	var cancel := shell.setup_cancel_button.get_theme_stylebox("normal") as StyleBoxFlat
-	_check(start != null and cancel != null and start.border_color == cancel.border_color and start.bg_color == UiPalette.LACQUER and cancel.bg_color != start.bg_color, "开始旅程 and 取消 have the same paper border, with only the primary action in red")
+	var start := shell.journey_start_button.get_theme_stylebox("normal") as BrushBox
+	var cancel := shell.setup_cancel_button.get_theme_stylebox("normal") as BrushBox
+	_check(start != null and cancel != null and start.tint == UiPalette.LACQUER and cancel.mark == BrushBox.Mark.LINE, "开始旅程 a vermilion stroke, 取消 a thin line")
 	var setup: NewGameSetup = shell.new_game_setup_panel
 	var note: Label = setup.get_node("%SetupMessage")
 	setup.warn("名字里不能有空格。")

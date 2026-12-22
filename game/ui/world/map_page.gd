@@ -33,9 +33,9 @@ const PICK_RADIUS: float = 64.0
 ## The triggers (or = and -) held: the zoom doubles in this many seconds.
 const ZOOM_DOUBLING_SECONDS: float = 0.7
 const PIN_COLOURS: Dictionary[StringName, Color] = {
-	MapAtlas.TARGET: Color("c8351f"), MapAtlas.MASTER: Color("c98a2e"), MapAtlas.SHOP: Color("3f8a6a"), MapAtlas.BANK: Color("b8862e"),
+	MapAtlas.TARGET: Color("c8351f"), MapAtlas.MASTER: Color("c98a2e"), MapAtlas.SHOP: Color("8f5f39"), MapAtlas.BANK: Color("b8862e"),
 	MapAtlas.HOCKSHOP: Color("8a6a9a"), MapAtlas.BOUNTY: Color("b0432e"), MapAtlas.ERRAND: Color("3f6a9a"),
-	MapAtlas.CORPSE: Color("4a4038"), MapAtlas.FOLLOWER: Color("2f7a8a"),
+	MapAtlas.CORPSE: Color("4a4038"), MapAtlas.FOLLOWER: Color("8a4a5a"),
 }
 const GROUND: Color = Color("6c8294")
 const CLOUD_DRIFT: float = 70.0
@@ -1291,19 +1291,6 @@ func _sand_input(event: InputEvent) -> void:
 	if motion != null and _dragging and motion.button_mask & MOUSE_BUTTON_MASK_LEFT != 0:
 		_centre -= motion.relative / _zoom
 		_apply_view()
-
-
-func _plate_style(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 7
-	style.content_margin_right = 7
-	style.content_margin_top = 1
-	style.content_margin_bottom = 2
-	return style
 
 
 ## Every text the page shows on its card, one per line (tests).
