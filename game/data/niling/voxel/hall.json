@@ -19,7 +19,7 @@
     "niling.altar.door": {"kind": "closed_door", "color": "161414", "trim": "3a1a1a", "note": "北门 to the 后殿 (rear.json draws it from inside)"}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["4a3a3c", "47393c", "44343b", "423238"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c", "note": "the hall's black brick floor, worn grey where the 道士 kneel and walk"},
+    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0, "tufts": 0, "stones": ["4a3a3c", "47393c", "44343b", "423238"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.034, "mud": "544748", "crack": "24232c", "note": "the hall's black brick floor, worn grey where the 道士 kneel and walk"},
     "town_ground": {"style": "scree", "colors": ["574245", "50414a", "514544"], "gravel": 0.13, "stones": 0.02, "pebbles": ["4a4640", "3e3a36"], "note": "the 丹房's and the 账房's trodden floors, sooted"},
     "boundary": {"style": "scree", "colors": ["565248", "625e54", "4e4a42"], "gravel": 0.5, "stones": 0.06, "pebbles": ["6e6a60", "7a766c", "5e5a50"]}
   },

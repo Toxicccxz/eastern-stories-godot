@@ -10,9 +10,9 @@
   "surfaces": {"green.outdoor": "floor_yard", "green.cavehall": "rock", "green.stoneroom": "street"},
   "ground": {
     "boundary": {"colors": ["444e52", "46534e", "56625a"]},
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 4], "depths": [1, 2], "stones": ["56605c", "666e67", "676b60", "58645e", "6f7369"], "worn": ["89876d", "837e6e"], "bed": "303c3d", "joint": 0.025, "broken": 0.08, "crack": "374644"},
-    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 4], "depths": [2, 2], "stones": ["6a736d", "727973", "767f74", "6b726d", "7b8072"], "worn": ["999579", "8a9080"], "bed": "545d56", "joint": 0.018, "broken": 0.024, "crack": "374644"},
-    "street": {"style": "slabs", "hewn": true, "lengths": [3, 5], "depths": [1, 2], "stones": ["505c61", "596767", "637072", "616c70", "5b6662"], "worn": ["7e8072", "777669"], "bed": "40484a", "joint": 0.021, "broken": 0.038, "crack": "374644"}
+    "floor_yard": {"style": "slabs", "rough": 0.8, "lengths": [2, 4], "depths": [1, 2], "stones": ["56605c", "666e67", "676b60", "58645e", "6f7369"], "worn": ["89876d", "837e6e"], "bed": "303c3d", "joint": 0.045, "broken": 0.08, "crack": "374644", "cracks": 0.08, "sunk": 0, "tufts": 0},
+    "rock": {"style": "slabs", "rough": 0.6, "lengths": [2, 4], "depths": [1, 2], "stones": ["6a736d", "727973", "767f74", "6b726d", "7b8072"], "worn": ["999579", "8a9080"], "bed": "454c46", "joint": 0.04, "broken": 0.024, "crack": "374644", "cracks": 0.08, "sunk": 0, "tufts": 0},
+    "street": {"style": "slabs", "rough": 0.7, "lengths": [2, 4], "depths": [1, 2], "stones": ["505c61", "596767", "637072", "616c70", "5b6662"], "worn": ["7e8072", "777669"], "bed": "40484a", "joint": 0.042, "broken": 0.038, "crack": "374644", "cracks": 0.08, "sunk": 0, "tufts": 0}
   },
   "wall_looks": [
     {"rect": [-752, -32, 70, 576], "style": "rock", "colors": ["5b594e", "545846", "655f4e", "5b6056", "51574f"], "seam": "323836"},

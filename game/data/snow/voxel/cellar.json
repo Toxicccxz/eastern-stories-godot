@@ -15,7 +15,7 @@
   ],
   "reshape": [{"rect": [-160, -128, 160, 128], "from": ["path", "rock", "blocked"], "to": "cave_floor"}],
   "ground": {
-    "cave_floor": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "hewn": true, "joint": 0.023, "bed": "322a25", "stones": ["635851", "70604d", "514943", "584f4b", "73614b"], "broken": 0.28, "cracks": 0.36, "crack": "413737", "moss_chance": 0.22, "moss": "4a5734"},
+    "cave_floor": {"style": "slabs", "rough": 1, "lengths": [1, 3], "depths": [1, 2], "joint": 0.05, "bed": "3f352f", "stones": ["635850", "6d5e4d", "554c45", "5a514b", "6f5f4b"], "broken": 0.13, "cracks": 0.22, "crack": "413737", "moss_chance": 0.22, "moss": "4a5734", "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["1a1e26", "24222a", "1c1b22"]}
   },
   "light": {

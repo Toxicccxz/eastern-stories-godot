@@ -167,7 +167,9 @@ func _check_mountain(map: WorldMapController) -> void:
 	var stairs: Dictionary = view.geometry._ground_style(Vector2(736, 1664), "floor_yard")
 	_check(stairs.get("style", "") == "slabs" and Color(String((stairs.get("stones", ["000000"]) as Array)[0])).v > 0.85 and float(stairs.get("cracks", 0.0)) > 0.0,
 		"ladder5.c: 纯白色宽敞的石英岩阶梯 — white, worn by the years")
-	_check(view.geometry._ground_style(Vector2(200, 1824), "street").get("stones", [""])[0] == "7d8d8f", "sroad.c: 一条宽敞坚实的青石大道")
+	var road: Dictionary = view.geometry._ground_style(Vector2(200, 1824), "street")
+	var bluestone := Color(String((road.get("stones", ["000000"]) as Array)[0]))
+	_check(road.get("style", "") == "slabs" and bluestone.b > bluestone.r and bluestone.g > bluestone.r, "sroad.c: 一条宽敞坚实的青石大道")
 	var tall: int = 0
 	for prop: Dictionary in view.layout.get("flora", {}).get("bands", []):
 		tall += 1 if "tall_pine" in prop.get("types", []) else 0

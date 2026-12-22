@@ -12,10 +12,20 @@
   },
   "ground": {
     "floor_shop": {
-      "style": "slabs", "lengths": [2, 3], "depths": [1, 1], "hewn": true,
-      "stones": ["9e503d", "ad614a", "984538", "b96549", "a7523b", "934536"],
-      "worn": ["c57858", "b57553"], "bed": "4c3431", "joint": 0.023, "mud": "784934",
-      "cracks": 0.055, "crack": "633730", "broken": 0.027, "sunk": 0.012, "tufts": 0.0
+      "style": "slabs",
+      "rough": 0.25,
+      "lengths": [2, 3],
+      "depths": [1, 1],
+      "stones": ["a0513e", "aa5c46", "9c4a3a", "b25f46", "a6523c", "994a39"],
+      "worn": ["c57858", "b57553"],
+      "bed": "4c3431",
+      "joint": 0.031,
+      "mud": "784934",
+      "cracks": 0.055,
+      "crack": "633730",
+      "broken": 0.027,
+      "sunk": 0,
+      "tufts": 0.0
     },
     "boundary": {"colors": ["413544", "49383a", "45383d"]}
   },

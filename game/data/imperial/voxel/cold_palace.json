@@ -24,11 +24,12 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
+      "rough": 0.85,
       "lengths": [2, 4],
       "depths": [1, 2],
-      "cracks": 0.32,
-      "broken": 0.13,
-      "sunk": 0.08,
+      "cracks": 0.195,
+      "broken": 0.114,
+      "sunk": 0.03,
       "tufts": 0.18,
       "stones": ["676f6e", "676d65", "676664", "67656a", "697477"],
       "worn": ["9d977f", "8b8b7e", "a09988"],
@@ -37,7 +38,6 @@
       "mud": "645746",
       "crack": "4b473f",
       "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through",
-      "hewn": true,
       "moss": "566534",
       "moss_chance": 0.48
     },

@@ -67,60 +67,34 @@
   "ground": {
     "town_ground": {
       "style": "slabs",
-      "lengths": [
-        2,
-        4
-      ],
-      "depths": [
-        1,
-        2
-      ],
+      "rough": 0.35,
+      "lengths": [2, 4],
+      "depths": [1, 2],
       "cracks": 0.14,
       "broken": 0.06,
-      "sunk": 0.019,
+      "sunk": 0,
       "tufts": 0.07,
-      "stones": [
-        "b1bdb8",
-        "c6c5b8",
-        "c2beb0",
-        "cbcdba"
-      ],
-      "worn": [
-        "e7ddcc",
-        "d4c2a7"
-      ],
+      "stones": ["b1bdb8", "c6c5b8", "c2beb0", "cbcdba"],
+      "worn": ["e7ddcc", "d4c2a7"],
       "bed": "818780",
-      "joint": 0.026,
+      "joint": 0.034,
       "mud": "969880",
       "crack": "8a8170",
       "note": "white slabs in rows, worn smooth, moss in the joints on the lee side"
     },
     "street": {
       "style": "slabs",
-      "lengths": [
-        2,
-        4
-      ],
-      "depths": [
-        1,
-        2
-      ],
+      "rough": 0.35,
+      "lengths": [2, 4],
+      "depths": [1, 2],
       "cracks": 0.1,
       "broken": 0.04,
-      "sunk": 0.019,
+      "sunk": 0,
       "tufts": 0.031,
-      "stones": [
-        "e2d6c4",
-        "d9cdb1",
-        "e5dbc0",
-        "e6ddca"
-      ],
-      "worn": [
-        "e7ddcc",
-        "d4c2a7"
-      ],
+      "stones": ["e2d6c4", "d9cdb1", "e5dbc0", "e6ddca"],
+      "worn": ["e7ddcc", "d4c2a7"],
       "bed": "818780",
-      "joint": 0.026,
+      "joint": 0.034,
       "mud": "969880",
       "crack": "8a8170",
       "note": "the street's middle, a shallow groove walked into it"

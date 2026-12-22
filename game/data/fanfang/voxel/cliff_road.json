@@ -48,7 +48,7 @@
     "note": "the path runs on north into 忘情谷's woods, and the steps on south down to the dock"
   },
   "ground": {
-    "path": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.015, "tufts": 0.04, "stones": ["69747a", "818983", "635f58", "7b7873", "69767b"], "worn": ["a4a995", "9c9f94"], "bed": "424844", "joint": 0.025, "mud": "5a5850", "crack": "3e3c38", "moss": "5a6a4a", "moss_chance": 0.08, "note": "凿出来的台阶让背盐的脚夫踩得发亮: the cut road, wet and worn to a shine"},
+    "path": {"style": "slabs", "rough": 0.8, "lengths": [2, 4], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.015, "tufts": 0.04, "stones": ["69747a", "818983", "635f58", "7b7873", "69767b"], "worn": ["a4a995", "9c9f94"], "bed": "424844", "joint": 0.045, "mud": "5a5850", "crack": "3e3c38", "moss": "5a6a4a", "moss_chance": 0.08, "note": "凿出来的台阶让背盐的脚夫踩得发亮: the cut road, wet and worn to a shine"},
     "rock": {"style": "scree", "colors": ["6e6a62", "7a766c", "64605a"], "gravel": 0.5, "stones": 0.06, "pebbles": ["9a968c", "86827a", "aaa69c", "5a5650"], "wet": true, "wet_chance": 0.2, "sheen": "6a7a7e", "note": "the road's verges: grit and salt-crusted stone"},
     "grass": {"colors": ["76845e", "829066", "6a7856"], "note": "the headland's turf, flattened by the wind"},
     "forest": {"colors": ["4a6a44", "547448", "5e7e4e"]},

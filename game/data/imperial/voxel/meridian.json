@@ -11,9 +11,9 @@
   ],
   "door_looks": {},
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [3, 4], "depths": [2, 2], "cracks": 0.1, "broken": 0.089, "sunk": 0.03, "tufts": 0.03, "stones": ["676672", "646471", "6e6c72", "706d72", "737277", "6e707c"], "worn": ["787982", "7f7d81"], "bed": "47424a", "joint": 0.016, "mud": "7a7870", "crack": "5a5852", "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through", "hewn": true, "moss": "8a7546", "moss_chance": 0.22, "drain": ["877668", "645358", "43383b", "675254"]},
+    "floor_yard": {"style": "slabs", "rough": 0.15, "lengths": [3, 4], "depths": [2, 2], "cracks": 0.076, "broken": 0.037, "sunk": 0, "tufts": 0.03, "stones": ["676672", "646471", "6e6c72", "706d72", "737277", "6e707c"], "worn": ["787982", "7f7d81"], "bed": "47424a", "joint": 0.029, "mud": "7a7870", "crack": "5a5852", "note": "the 皇城's great paving (native:imperial/gate_court: 青砖大得一块能躺下一个人，砖缝里钻出几茎枯草), worn pale along the way through", "moss": "8a7546", "moss_chance": 0.22, "drain": ["877668", "645358", "43383b", "675254"]},
     "boundary": {"style": "scree", "colors": ["8a8478", "948e82", "807a6e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["a8a294", "9a9486"]},
-    "street": {"style": "slabs", "lengths": [5, 5], "depths": [3, 4], "cracks": 0.07, "broken": 0.064, "sunk": 0.01, "tufts": 0.0, "stones": ["aa9f90", "b5ac99", "ada28f", "b6ac9f"], "worn": ["c1b7aa", "c2b7a5"], "bed": "6c6262", "joint": 0.015, "mud": "8a887e", "crack": "6a685e", "note": "the 御道 (native:imperial/square: 中间一条御道是整块的石板，被车轮和脚磨得发亮): whole pale slabs, polished", "hewn": true, "stone_ribbon": ["827967", "c3ab7a", "796656"]}
+    "street": {"style": "slabs", "rough": 0.15, "lengths": [5, 5], "depths": [3, 4], "cracks": 0.07, "broken": 0.037, "sunk": 0, "tufts": 0.0, "stones": ["aa9f90", "b5ac99", "ada28f", "b6ac9f"], "worn": ["c1b7aa", "c2b7a5"], "bed": "6c6262", "joint": 0.029, "mud": "8a887e", "crack": "6a685e", "note": "the 御道 (native:imperial/square: 中间一条御道是整块的石板，被车轮和脚磨得发亮): whole pale slabs, polished", "stone_ribbon": ["827967", "c3ab7a", "796656"]}
   },
   "flora": {
     "grass_density": 0.02,

@@ -107,10 +107,10 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	var street: Dictionary = view.geometry._ground_style(Vector2(1832, 2776), "street")
 	var bank: Dictionary = view.geometry._ground_style(Vector2(1800, 3080), "riverbank")
 	var cross: Dictionary = view.geometry._ground_style(Vector2(1768, 2440), "street")
-	_check(street.get("hewn", false) and street.has("drain") and cross.get("hewn", false)
+	_check(street.get("rough", 0.0) > 0.5 and street.has("drain") and cross.get("rough", 0.0) > 0.5
 		and street["lengths"][0] == 1 and street["lengths"][1] > street["depths"][1]
 		and cross["depths"][0] == 1 and cross["depths"][1] > cross["lengths"][1],
-		"short and long 青石 laid across the two streets, street %s, crossing %s" % [street, cross])
+		"old short and long 青石 laid by eye across the two streets, street %s, crossing %s" % [street, cross])
 	_check(bank.get("style", "") == "scree" and bank.get("packed", false), "the 青石道 opens onto a gravel strand at 泓水")
 	var ridge: Dictionary = view.geometry._ground_style(Vector2(1000, 216), "path")
 	var tea_path: Dictionary = view.geometry._ground_style(Vector2(3256, 2392), "path")

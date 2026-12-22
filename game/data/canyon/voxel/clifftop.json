@@ -100,22 +100,22 @@
     },
     "street": {
       "style": "slabs",
+      "rough": 0.9,
       "lengths": [2, 4],
       "depths": [1, 2],
       "cracks": 0.16,
-      "broken": 0.23,
+      "broken": 0.119,
       "sunk": 0.017,
       "tufts": 0.065,
-      "stones": ["728487", "7d9091", "93a0a1", "62797d", "7b8c8a", "939689"],
+      "stones": ["78898a", "7d8f8f", "889797", "708384", "7c8d8b", "88928b"],
       "worn": ["96a19d", "a6aca2", "8c999a"],
-      "bed": "3a494a",
-      "joint": 0.019,
+      "bed": "485a5b",
+      "joint": 0.048,
       "mud": "956c41",
       "crack": "5e6866",
       "moss": "86672c",
       "moss_chance": 0.035,
-      "note": "The last worn flags of the road to 雪亭镇.",
-      "hewn": true
+      "note": "The last worn flags of the road to 雪亭镇."
     },
     "rock": {
       "style": "scree",

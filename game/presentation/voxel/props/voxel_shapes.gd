@@ -129,15 +129,6 @@ func shard(parent: Node3D, at: Vector3, size: Vector3, hex: String, variant: int
 		stones[variant] = _stone_mesh(variant)
 	_instance(parent, Transform3D(Basis(Vector3.UP, yaw).scaled_local(size), at), hex, stones[variant], true)
 
-## Dressed corners chip less deeply than a loose rock. The outside of each
-## rim stays within its measured bed, even for the widest chipped variant.
-func flagstone(parent: Node3D, at: Vector3, size: Vector3, hex: String, variant: int) -> void:
-	var key := 8+posmod(variant,8)
-	if not stones.has(key):
-		stones[key] = _stone_mesh(key,true)
-	_instance(parent,Transform3D(Basis.from_scale(size),at),hex,stones[key],true)
-
-
 func merge(node: Node3D, into: Node3D) -> void:
 	merged[node] = into
 	compact[into] = true
@@ -512,7 +503,7 @@ func _slot(thing: Variant) -> int:
 		_slots[thing] = slot
 	return slot
 
-func _stone_mesh(variant: int, fitted: bool = false) -> ArrayMesh:
+func _stone_mesh(variant: int) -> ArrayMesh:
 	var random := RandomNumberGenerator.new()
 	random.seed = 193 + variant * 97
 	var corners := PackedVector2Array([
@@ -520,16 +511,13 @@ func _stone_mesh(variant: int, fitted: bool = false) -> ArrayMesh:
 		Vector2(0.5,0.30), Vector2(0.31,0.5), Vector2(-0.33,0.5), Vector2(-0.5,0.32)])
 	for i: int in corners.size():
 		corners[i] += Vector2(random.randf_range(-0.065,0.065), random.randf_range(-0.065,0.065))
-		if fitted:
-			corners[i] = corners[i]*0.38+corners[i].sign()*0.285
-	var crown := 0.96 if fitted else 0.91
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in corners.size():
 		var a: Vector2 = corners[i]
 		var b: Vector2 = corners[(i+1)%corners.size()]
-		var top_a := Vector3(a.x*crown,0.5,a.y*crown)
-		var top_b := Vector3(b.x*crown,0.5,b.y*crown)
+		var top_a := Vector3(a.x*0.91,0.5,a.y*0.91)
+		var top_b := Vector3(b.x*0.91,0.5,b.y*0.91)
 		var rim_a := Vector3(a.x,0.12,a.y)
 		var rim_b := Vector3(b.x,0.12,b.y)
 		var low_a := Vector3(a.x,-0.5,a.y)

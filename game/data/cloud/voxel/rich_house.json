@@ -18,7 +18,7 @@
   ],
   "ground": {
     "floor_wood": {"style": "planks", "colors": ["552723", "6b3427", "804533", "85412c", "985032"]},
-    "floor_yard": {"style": "slabs", "lengths": [2, 4], "depths": [2, 3], "hewn": true, "stones": ["757e76", "868d81", "989585", "989e98", "a3a69c"], "bed": "565957", "joint": 0.018, "broken": 0.084, "moss": "648052", "moss_chance": 0.091}
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [2, 4], "depths": [2, 3], "stones": ["82887f", "8b9085", "949587", "949991", "9a9d93"], "bed": "565957", "joint": 0.033, "broken": 0.053, "moss": "648052", "moss_chance": 0.091, "cracks": 0.08, "sunk": 0, "tufts": 0.06}
   },
   "flora": {
     "density": {"floor_yard": 0.01, "floor_wood": 0},
@@ -28,7 +28,7 @@
     "flower_threshold": 1,
     "butterflies": 0,
     "areas": [
-      {"rects": [[-374, 183, -219, 462], [201, 190, 370, 461]], "ground_styles": {"floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "hewn": true, "stones": ["485c59", "596864", "6d7a6b", "75806e"], "bed": "3c5143", "joint": 0.02, "broken": 0.11, "moss": "657f45", "moss_chance": 0.28}}}
+      {"rects": [[-374, 183, -219, 462], [201, 190, 370, 461]], "ground_styles": {"floor_yard": {"style": "slabs", "rough": 0.4, "lengths": [2, 3], "depths": [1, 2], "stones": ["53645e", "5c6b65", "687569", "6c796a"], "bed": "3c5143", "joint": 0.035, "broken": 0.064, "moss": "657f45", "moss_chance": 0.28, "cracks": 0.08, "sunk": 0, "tufts": 0.06}}}
     ]
   },
   "props": [

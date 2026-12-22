@@ -28,6 +28,7 @@
   "ground": {
     "floor_wood": {
       "style": "slabs",
+      "rough": 0.35,
       "lengths": [2, 3],
       "depths": [2, 2],
       "cracks": 0.08,
@@ -37,11 +38,10 @@
       "stones": ["8b7362", "9a8270", "a08b71", "978267", "907669"],
       "worn": ["bb956b", "b8a487"],
       "bed": "50463f",
-      "joint": 0.022,
+      "joint": 0.034,
       "mud": "7a7464",
       "crack": "655145",
-      "note": "Broad, sunwarmed stone over the street.",
-      "hewn": true
+      "note": "Broad, sunwarmed stone over the street."
     },
     "boundary": {"style": "void"}
   },
@@ -88,7 +88,7 @@
     "flower_threshold": 1,
     "butterflies": 0,
     "areas": [
-      {"rects": [[112, 36, 386, 139], [140, 10, 364, 91]], "ground_styles": {"floor_wood": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["626163", "55555a", "494a51", "665c53"], "joint": 0.02, "bed": "3e3a3c", "cracks": 0.12}}}
+      {"rects": [[112, 36, 386, 139], [140, 10, 364, 91]], "ground_styles": {"floor_wood": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["615f61", "56555a", "4c4c52", "645b54"], "joint": 0.038, "bed": "3e3a3c", "cracks": 0.12, "broken": 0.075, "sunk": 0, "tufts": 0.06}}}
     ]
   }
 }

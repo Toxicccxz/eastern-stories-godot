@@ -21,8 +21,8 @@
   },
   "ground": {
     "town_ground": {"style": "scree", "colors": ["68554c", "634b46", "604843"], "gravel": 0.13, "stones": 0.02, "pebbles": ["5a564e", "4e4a44"], "note": "the gate tower's and the 货栈's trodden floors, black dust"},
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c", "note": "黑砖铺地, worn grey along the way from the gate to the hall and to the 货栈"},
-    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c"},
+    "floor_yard": {"style": "slabs", "rough": 0.4, "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.035, "mud": "544748", "crack": "24232c", "note": "黑砖铺地, worn grey along the way from the gate to the hall and to the 货栈"},
+    "street": {"style": "slabs", "rough": 0.4, "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.035, "mud": "544748", "crack": "24232c"},
     "boundary": {"style": "scree", "colors": ["565248", "625e54", "4e4a42"], "gravel": 0.5, "stones": 0.06, "pebbles": ["6e6a60", "7a766c", "5e5a50"]}
   },
   "flora": {
