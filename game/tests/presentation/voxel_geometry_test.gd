@@ -142,6 +142,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		if flag.origin.y-flag.basis.y.y*0.5>bed.origin.y+bed.basis.y.y*0.5:
 			failures.append("even the highest hewn flag must touch the mortar")
 			break
+	_check_courses(ground,square,failures)
 	# Switching from loose gravel to packed dirt must not move any later scenery.
 	var soil_levels: Dictionary = {}
 	var gravel_state: int = 0
@@ -468,7 +469,43 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":46,"failures":failures}
+	return {"assertions":49,"failures":failures}
+
+
+## The same stone stock, fitted tight in a hall and patched on an old road.
+func _check_courses(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String]) -> void:
+	var stream: int = 0
+	for worn: bool in [false,true]:
+		ground.shapes = VoxelGround.Shapes.new()
+		ground.rng.seed = 7
+		var laid: Dictionary[Vector2i,bool] = {}
+		var style := {"hewn":true,"lengths":[2,2],"depths":[2,2],"broken":0.22 if worn else 0.02}
+		ground.slabs(Vector2i(8,8),cells,laid,style)
+		var fitted := false
+		var covered := true
+		var area := 0
+		var beds: Array[Rect2i] = []
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]!="6f6c5e":
+				continue
+			for pose: Transform3D in batch["transforms"]:
+				# Remove the mortar's small overlap to recover the cut in map pixels.
+				var size := Vector2i(roundi(pose.basis.x.x*32),roundi(pose.basis.z.z*32))
+				var center := Vector2(pose.origin.x,pose.origin.z)*32
+				var rect := Rect2i(Vector2i((center-Vector2(size)*0.5).round()),size)
+				fitted = fitted or size.x%16!=0 or size.y%16!=0
+				covered = covered and Rect2i(0,0,96,64).encloses(rect) and not rect.intersects(Rect2i(ground.footprints[0]))
+				for prior: Rect2i in beds:
+					covered = covered and not rect.intersects(prior)
+				area += rect.get_area()
+				beds.append(rect)
+		if not covered or area!=23*16*16:
+			failures.append("shared cuts leave no overlaps, holes or stone in the doorway")
+		if fitted!=worn:
+			failures.append("old courses break the grid while formal stone keeps it")
+		if worn and stream!=ground.rng.state:
+			failures.append("moving the joints does not reshuffle later scenery")
+		stream = ground.rng.state
 
 
 func _check_soil(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String]) -> void:
