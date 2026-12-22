@@ -320,7 +320,9 @@ func _seams(zone: WorldPhysicalZoneArea2D) -> Array[Rect2]:
 ## A companion coming through a door with the player must leave a way back.
 ## Keep the usual order of nearby spots, away from thresholds and other bodies.
 func follower_spot(character_id: StringName, location: WorldLocationState) -> Vector2:
-	var seams := _seams(_map.physical_zone(location.zone_id))
+	var zone := _map.physical_zone(location.zone_id)
+	var seams := _seams(zone)
+	var origin := _map.player_body.global_position
 	var others := _occupied(character_id)
 	var clear := func(spot: Vector2) -> bool:
 		for seam: Rect2 in seams:
@@ -329,8 +331,13 @@ func follower_spot(character_id: StringName, location: WorldLocationState) -> Ve
 		for other: Vector2 in others:
 			if spot.distance_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x:
 				return false
+		# A companion can block the way through a room well before its
+		# far threshold. Keep a body's width clear to each exit here.
+		for passage: WorldPassageArea2D in _map.static_nodes().passages:
+			if zone.contains_center(passage.global_position) and _approaches(origin, passage.global_position, spot):
+				return false
 		return true
-	return _map.floor_items.at_feet(location, _map.player_body.global_position, false, WorldMapNpcs.BESIDE, clear)
+	return _map.floor_items.at_feet(location, origin, false, WorldMapNpcs.BESIDE, clear)
 
 
 ## The cells of `candidates` farther than SEAM_CLEAR from the zone's seams, maybe none.
