@@ -8,10 +8,10 @@ extends Button
 enum Style { SCROLL, MERIDIAN, PLUM }
 
 const PLAQUE_SIZE := Vector2(150, 36)
-const SLIP_FONT_SIZE := 16
+const SLIP_FONT_SIZE := GameTheme.BODY_SIZE
 const WRAPPED_SIZE := 14
 const SLIP_MARGIN := 34.0 # glyph and left inset 26, right inset 8
-const LABEL_FONT_SIZE := 17
+const LABEL_FONT_SIZE := GameTheme.BODY_SIZE
 const GLYPH_RADIUS: float = 11.0
 ## A label beside a glyph: this far from the glyph's centre.
 const LABEL_GAP: float = 18.0

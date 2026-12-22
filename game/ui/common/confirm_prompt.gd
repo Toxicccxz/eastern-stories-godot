@@ -11,6 +11,8 @@ signal confirmed
 signal cancelled
 ## ask_choices(): the answer picked, by its index.
 signal chosen(index: int)
+## A question or a notice was put on it (its buttons are set in the same frame).
+signal worded
 
 ## The question's least height and centring (the menu's dialog: 76, centred).
 @export var message_min_height: float = 0.0:
@@ -147,6 +149,7 @@ func _show(text: String) -> void:
 	for button: Button in choice_buttons:
 		button.hide()
 	show()
+	worded.emit()
 
 
 func is_asking() -> bool:

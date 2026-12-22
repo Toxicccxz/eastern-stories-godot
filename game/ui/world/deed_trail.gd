@@ -17,7 +17,6 @@ const PAD: float = 6.0
 ## The least gap between two lines of words in one row.
 const LABEL_GAP: float = 10.0
 const SEALED: Array[String] = ["chain", "quest", "defeat", "book"]
-const Folio := preload("res://ui/world/character_folio.gd")
 
 ## Oldest first: {"kind": String, "text": String}.
 var deeds: Array[Dictionary] = []
@@ -81,7 +80,6 @@ func show_deeds(lines: Array[Dictionary], all_given: int) -> void:
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.show_stat(String(deeds[index]["text"]), String(deeds[index]["text"]))
 		cell.add_theme_color_override("font_color", HudArt.PEN if index < deeds.size() - 1 else HudArt.RED)
-		cell.draw.connect(Folio.focus.bind(cell))
 		add_child(cell)
 		cells.append(cell)
 	_place()

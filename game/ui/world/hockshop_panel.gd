@@ -208,7 +208,7 @@ func show_selection(label: String) -> void:
 
 ## The sale's question in place of the selection and its buttons (the question names the item).
 func ask_sale(question: String) -> void:
-	sale_prompt.ask(question, "确认卖断（不可撤销）")
+	sale_prompt.ask(question, "确认卖断（不可撤销）", "取消", "", true)
 	_show_parts()
 
 

@@ -1925,11 +1925,11 @@ func _render_result() -> void:
 	if not _result_asks():
 		result_prompt.tell(text)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.END_SESSION:
-		result_prompt.ask(text, "返回主菜单")
+		result_prompt.ask(text, "返回主菜单", "取消", "", true)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.SAVE:
 		result_prompt.ask(text, "覆盖", "取消", _result_detail, true)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.LOAD:
-		result_prompt.ask(text, "读取", "取消", _result_detail)
+		result_prompt.ask(text, "读取", "取消", _result_detail, true)
 	else:
 		result_prompt.ask(text, "开始新游戏")
 

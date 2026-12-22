@@ -20,7 +20,7 @@ const HEAD_LEAST: float = 170.0
 const HEAD_MOST: float = 280.0
 ## Under this width the sentences go under the name instead of beside it.
 const ACROSS_LEAST: float = 620.0
-const TITLE_SIZES: Array[int] = [32, 24, 20]
+const TITLE_SIZES: Array[int] = [GameTheme.PIXEL_SIZE, GameTheme.BODY_SIZE]
 const NOTCH: float = 13.0
 const WRITE_STEP: float = 0.07
 const WRITE: float = 0.2

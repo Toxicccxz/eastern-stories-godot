@@ -39,11 +39,15 @@ const Art := preload("res://ui/common/settings_book_art.gd")
 const HALF := 12
 const KEY_START := 176
 const PAD_START := 409
+const ROOM := &"room"
 
 var back_button: Button
 var _return_focus: Control
 var _stage: Control
 var _bindings: Dictionary[String, Array] = {}
+## The rows' names, and their caps and buttons (each with its column's width, ROOM).
+var _captions: Array[Label] = []
+var _cells: Array[Control] = []
 var _arrival: Tween
 
 
@@ -63,6 +67,8 @@ func _init() -> void:
 	back_button.pressed.connect(close)
 	_stage.add_child(back_button)
 	Art.button(back_button, Rect2(979, 599, 203, 43), true)
+	back_button.set_meta(Art.ASKED, 24)
+	back_button.set_meta(Art.TAKEN, 64)
 	InputGlyphs.decorate(back_button, &"ui_cancel")
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		back_button.set_focus_neighbor(side, NodePath("."))
@@ -72,6 +78,14 @@ func _init() -> void:
 
 func fit(safe: Rect2) -> void:
 	Art.fit(_stage, safe)
+	resize()
+
+
+## The window's own pixels changed, with or without the page's place in it.
+func resize() -> void:
+	if visible:
+		Art.sharpen(_stage)
+		_size()
 
 
 ## Build the spread when it opens, using the current keyboard layout and last pad.
@@ -79,6 +93,7 @@ func open(return_focus: Control = null) -> void:
 	_return_focus = return_focus
 	_fill()
 	show()
+	Art.sharpen(_stage)
 	back_button.grab_focus()
 
 
@@ -102,33 +117,53 @@ func _fill() -> void:
 	if _arrival:
 		_arrival.kill()
 	_bindings.clear()
+	_captions.clear()
+	_cells.clear()
 	for child: Node in _stage.get_children():
 		if child != back_button:
 			_stage.remove_child(child)
 			child.queue_free()
 	Art.label(_stage, "按键一览", Rect2(95, 64, 476, 63), 52, UiPalette.INK, true)
-	var note: Label = Art.label(_stage, "", Rect2(677, 59, 514, 80), 16, Art.DIM)
+	var note: Label = Art.label(_stage, "", Rect2(677, 59, 514, 80), 18, Art.DIM)
 	note.add_theme_constant_override("line_spacing", 0)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# TRANSLATORS: under 按键一览's title (DECISIONS「按键」).
 	note.text = "字母键按键盘上的位置算，这里写的是你的键盘在那个位置印的字。暂时不能改键；手柄可以在 Steam 的控制器设置里改。"
-	for px: int in [16, 15, 14, 13, 12]:
-		note.add_theme_font_size_override("font_size", px)
-		if note.get_line_count() * note.get_line_height() <= note.size.y:
-			break
 	var style: int = InputDevices.shared().pad_style
 	_arrival = create_tween().set_parallel()
 	_arrival.tween_property(_stage, "modulate:a", 1.0, 0.22).from(0.0)
 	for side: int in 2:
 		var page: Control = Art.layer(_stage, Rect2(92 + side * 581, 138, 514, 494), _rules)
-		Art.label(page, "动作", Rect2(5, 0, 165, 33), 19, Art.RED)
-		Art.label(page, "键盘", Rect2(KEY_START, 0, 221, 33), 19, Art.RED)
-		Art.label(page, "手柄", Rect2(PAD_START, 0, 105, 33), 19, Art.RED)
+		Art.label(page, "动作", Rect2(5, 0, 165, 33), 18, Art.RED)
+		Art.label(page, "键盘", Rect2(KEY_START, 0, 221, 33), 18, Art.RED)
+		Art.label(page, "手柄", Rect2(PAD_START, 0, 105, 33), 18, Art.RED)
 		for i: int in range(side * HALF, mini(ROWS.size(), (side + 1) * HALF)):
 			var row: Control = Art.layer(page, Rect2(0, 37 + 38 * (i % HALF), 514, 38))
 			_row(row, ROWS[i], style)
 		_arrival.tween_property(page, "position:y", 138.0, 0.46).from(164.0).set_delay(side * 0.09).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		_arrival.tween_property(page, "modulate:a", 1.0, 0.28).from(0.0).set_delay(side * 0.09)
+	_size()
+
+
+## The page's texts, caps and buttons for the screen it is on. A column keeps one size: the even
+## one where every row has room for it, else the size it was laid out at.
+func _size() -> void:
+	Art.set_text(_stage)
+	var per_unit: float = Art.grain(_stage)
+	var even: int = Art.whole(GameTheme.BODY_SIZE, per_unit)
+	var fits: bool = _captions.all(func(label: Label) -> bool:
+		return GameTheme.text_font().get_string_size(tr(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, even).x <= label.size.x)
+	for label: Label in _captions:
+		var px: int = even if fits else Art.fitted(tr(label.text), label.size.x, GameTheme.BODY_SIZE)
+		label.add_theme_font_size_override("font_size", px)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if px <= 12 else TextServer.AUTOWRAP_OFF
+	# The caps are drawn on the interface's grid (GameTheme.GRID), as even as the words on them.
+	var step: float = maxf(2.0, roundf(GameTheme.GRID * per_unit)) / (GameTheme.GRID * per_unit)
+	if _cells.any(func(cell: Control) -> bool: return cell.get_combined_minimum_size().x * step > float(cell.get_meta(ROOM))):
+		step = minf(1.0, step)
+	for cell: Control in _cells:
+		cell.scale = Vector2.ONE * minf(step, float(cell.get_meta(ROOM)) / maxf(1.0, cell.get_combined_minimum_size().x))
+		cell.position.y = 19.0 * (1.0 - cell.scale.y)
 
 
 func _rules(c: Control) -> void:
@@ -151,42 +186,15 @@ func _row(host: Control, row: Array, style: int) -> void:
 				pads.append(pad)
 	keys = _collapse(keys, ["Up", "Left", "Down", "Right"], tr("方向键"))
 	var caption: String = row[0]
-	var text: String = tr(caption)
-	var px: int = Art.fitted(text, KEY_START - 10, 18)
-	var label: Label = Art.label(host, caption, Rect2(5, 0, KEY_START - 10, 38), px, UiPalette.INK)
-	if px <= 12:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_keys(host, keys)
-	var names: String = _pad_cell(host, _collapse_pad(pads))
-	_bindings[caption] = [" / ".join(keys) if not keys.is_empty() else "—", names]
-
-
-func _keys(host: Control, keys: PackedStringArray) -> void:
-	if keys.is_empty():
-		Art.label(host, "—", Rect2(KEY_START + 8, 0, 35, 38), 16, UiPalette.INK)
-		return
-	var sizes := PackedFloat32Array()
-	var width: float = 0
+	var label: Label = Art.label(host, caption, Rect2(5, 0, KEY_START - 10, 38), GameTheme.BODY_SIZE, UiPalette.INK)
+	label.remove_meta(Art.ASKED)
+	_captions.append(label)
+	var caps: Array[InputGlyphs.Glyph] = []
 	for key: String in keys:
-		var size: float = maxf(26, GameTheme.text_font().get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 16)
-		sizes.append(size)
-		width += size
-	var ratio: float = minf(1.0, (PAD_START - KEY_START - 6.0 - 4.0 * keys.size()) / width)
-	var x: float = KEY_START
-	for i: int in keys.size():
-		var span: float = floorf(sizes[i] * ratio)
-		var rect := Rect2(x, 6, span, 25)
-		Art.layer(host, rect, _cap)
-		var key: Label = Art.label(host, keys[i], rect, Art.fitted(keys[i], span - 4, 16), UiPalette.INK)
-		key.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		x += span + 4
-
-
-func _cap(c: Control) -> void:
-	c.draw_rect(Rect2(0, 3, c.size.x, 25), Color("967345"))
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color("fff0c9"))
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), Art.Ink.BRASS, false, 1)
+		caps.append(InputGlyphs.Glyph.new(InputGlyphs.Shape.KEY, key))
+	_cell(host, caps, Rect2(KEY_START, 0, PAD_START - KEY_START - 6, 38))
+	var names: String = _cell(host, _collapse_pad(pads), Rect2(PAD_START, 0, 105, 38))
+	_bindings[caption] = [" / ".join(keys) if not keys.is_empty() else "—", names]
 
 
 ## The four arrows (or the D-pad's four) written once, as one name at the end, where all four are there.
@@ -217,10 +225,12 @@ static func _collapse_pad(glyphs: Array[InputGlyphs.Glyph]) -> Array[InputGlyphs
 	return shown
 
 
-## The pad column: the buttons drawn as the pad shows them, their names in the tooltip.
-func _pad_cell(host: Control, glyphs: Array[InputGlyphs.Glyph]) -> String:
+## A column of `glyphs`, drawn as the rest of the game draws keys and buttons (InputGlyphs):
+## bone caps and pad buttons, in one line; _size() scales it. Their names are the tooltip and
+## what it returns.
+func _cell(host: Control, glyphs: Array[InputGlyphs.Glyph], rect: Rect2) -> String:
 	if glyphs.is_empty():
-		Art.label(host, "—", Rect2(PAD_START, 0, 35, 38), 16, Art.DIM)
+		Art.label(host, "—", rect, GameTheme.BODY_SIZE, Art.DIM)
 		return "—"
 	var cell := HBoxContainer.new()
 	cell.add_theme_constant_override("separation", 6)
@@ -235,10 +245,9 @@ func _pad_cell(host: Control, glyphs: Array[InputGlyphs.Glyph]) -> String:
 		cell.add_child(icon)
 	host.add_child(cell)
 	cell.tooltip_text = " / ".join(names)
-	Art.place(cell, Rect2(PAD_START, 0, 105, 38))
-	if cell.size.x > 105:
-		cell.scale = Vector2.ONE * (105 / cell.size.x)
-		cell.position.y = 19 * (1.0 - cell.scale.y)
+	Art.place(cell, rect)
+	cell.set_meta(ROOM, rect.size.x)
+	_cells.append(cell)
 	return cell.tooltip_text
 
 

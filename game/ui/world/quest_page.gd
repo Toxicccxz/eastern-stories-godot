@@ -1181,8 +1181,7 @@ class RoadMark:
 			queue_redraw()
 
 	func _draw() -> void:
-		if has_focus():
-			draw_rect(Rect2(Vector2.ZERO, size), StatCell.FOCUS_FRAME, false, 1.0)
+		StatCell.frame(self)
 
 
 ## The marks stay at the foot of the page while their sentences scroll with the text.

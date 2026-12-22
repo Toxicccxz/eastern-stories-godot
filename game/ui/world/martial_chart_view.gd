@@ -414,7 +414,7 @@ func _place_scroll() -> void:
 	if _dense:
 		# 下一步 can take a second line. Give up space between the slips, never their hit areas.
 		row_height = clampf(floorf((_room.y - DENSE_TOP - PAD) / maxi(1, rows)), MartialChartNode.PLAQUE_SIZE.y, DENSE_ROW_HEIGHT)
-		top = clampf(_room.y - PAD - rows * row_height, 32.0, DENSE_TOP)
+		top = clampf(_room.y - PAD - rows * row_height, 28.0, DENSE_TOP)
 	for column: MartialChart.Column in chart.columns:
 		var title: float = _font().get_string_size(tr(column.title), HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
 		var span: float = maxf(COLUMN_WIDTH, title + (22 if is_finite(limit) else 36))

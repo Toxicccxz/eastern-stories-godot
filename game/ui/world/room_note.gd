@@ -43,7 +43,7 @@ func _init() -> void:
 	prose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prose.size_flags_horizontal = SIZE_EXPAND_FILL
 	prose.add_theme_constant_override("line_spacing", 5)
-	Scroll.lettering(prose, Scroll.PEN, 17)
+	Scroll.lettering(prose, Scroll.PEN)
 	scroll.add_child(prose)
 	close_button.name = "Close"
 	close_button.text = "关闭"
@@ -73,7 +73,6 @@ func bounds(area: Rect2, card: Rect2, touch: bool) -> Rect2:
 		area.position.y = card.end.y + 8.0
 		area.size.y = bottom - area.position.y
 	var w := floorf(minf(WIDTH, area.size.x))
-	title.add_theme_font_size_override("font_size", HudArt.Book.fitted(title.text, w - 70, 24))
 	var span := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
 	_hills = clampf(w - span - 80, 0, 151)
 	if _hills < 60:
@@ -83,7 +82,7 @@ func bounds(area: Rect2, card: Rect2, touch: bool) -> Rect2:
 	title.tooltip_text = title.text if span > title.size.x else ""
 	# Measure after wrapping at the actual width. ResponsivePanelLayout applies
 	# touch sizes on reflow, including when the window crosses the compact limit.
-	prose.add_theme_font_size_override("font_size", 20 if touch else 17)
+	prose.add_theme_font_size_override("font_size", 20 if touch else GameTheme.BODY_SIZE)
 	prose.size.x = maxf(1, w - INSET * 2)
 	close_button.size = close_button.get_minimum_size().max(Vector2(110, 64 if touch else 40))
 	var foot := close_button.size.y + 33

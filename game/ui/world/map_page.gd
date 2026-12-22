@@ -812,7 +812,7 @@ func _fill_card() -> void:
 	var title: Label = _text(rows, tr(cell.name), Desk.JADE)
 	title.name = "Title"
 	title.add_theme_font_override("font", GameTheme.text_font())
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", GameTheme.title_size(title.text, CARD_WIDTH - 40.0))
 	title.draw.connect(func() -> void: title.draw_line(Vector2(0, title.size.y + 1), Vector2(title.size.x, title.size.y + 1), Desk.BRASS))
 	var region: RegionDefinition = catalog.region(catalog.map(_selected).region_id)
 	if region != null and region.recommended_exp > 0:

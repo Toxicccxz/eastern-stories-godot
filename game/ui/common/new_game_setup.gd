@@ -4,6 +4,7 @@ extends ColorRect
 ## 江湖初见. The shell keeps the draft and validates it. The two busts share the moon
 ## until a choice is made. Reuse all three views even when the player changes rapidly.
 const Ink := preload("res://ui/common/new_game_ink.gd")
+const Art := preload("res://ui/common/settings_book_art.gd")
 const MOON := Vector2(650, 84)
 const SEPIA := Color("6a4427")
 const TILE := Color("e4ca97")
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_frame()
 	_style()
 	visibility_changed.connect(_visibility)
+	get_viewport().size_changed.connect(_resize, CONNECT_DEFERRED)
 	set_process(false)
 
 
@@ -55,11 +57,25 @@ func fit(safe: Rect2) -> void:
 	var ratio: float = minf(safe.size.x / stage.size.x, safe.size.y / stage.size.y)
 	stage.scale = Vector2.ONE * ratio
 	stage.position = (safe.get_center() - stage.size * 0.5 * ratio).round()
+	if is_node_ready():
+		_resize()
+
+
+## The words for the screen they are on now; a warning stays up and the signature as it is.
+func _resize() -> void:
+	if not is_visible_in_tree():
+		return
+	Art.sharpen(_stage)
+	_language()
+	_size_name()
 
 
 func _visibility() -> void:
 	set_process(is_visible_in_tree())
-	if not is_visible_in_tree():
+	if is_visible_in_tree():
+		# The parts under this one are not showing yet while it says so.
+		_resize.call_deferred()
+	else:
 		for animation: Tween in [_arrival, _turn, _toss, _write]:
 			if animation != null:
 				animation.kill()
@@ -130,16 +146,16 @@ func warn(message: String) -> void:
 	_clouds.hide()
 	_note.text = message
 	_note.add_theme_color_override("font_color", UiPalette.INK_WORSE)
-	_note.add_theme_font_size_override("font_size", 16)
 	_note.size.y = 94
+	Art.size_text(_note)
 	_note.show()
 
 
 func _prompt() -> void:
 	_note.text = HINT
 	_note.add_theme_color_override("font_color", SEPIA)
-	_note.add_theme_font_size_override("font_size", 18)
 	_note.size.y = 94
+	Art.size_text(_note)
 	_clouds.visible = _shown != _pair and _stroke.visible
 	_note.visible = not _clouds.visible
 
@@ -149,8 +165,6 @@ func _name_changed(value: String) -> void:
 	_count.text = "%d / %d" % [value.length(), _limit]
 	var fits: bool = value.length() <= _limit
 	_count.add_theme_color_override("font_color", SEPIA if fits else UiPalette.INK_WORSE)
-	var large: bool = fits and not value.is_empty() and _field.get_theme_font("font").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x <= _field.size.x - 26
-	_field.add_theme_font_size_override("font_size", 36 if large else 18)
 	_stroke.visible = fits and not value.is_empty()
 	_prompt()
 	if _write != null:
@@ -158,10 +172,9 @@ func _name_changed(value: String) -> void:
 	_seal.hide()
 	var append: bool = value.begins_with(_signature.text) and value.length() == _signature.text.length() + 1
 	_signature.text = value if _stroke.visible else ""
+	_size_name()
 	if not _stroke.visible:
 		return
-	var width: float = _fit_text(_signature, GameTheme.text_font(), GameTheme.BODY_SIZE * 3, 426)
-	_seal.position.x = 310 + width * 0.5
 	_signature.visible_ratio = 1.0 if append else 0.0
 	_write = create_tween()
 	_write.tween_property(_signature, "visible_ratio", 1.0, 0.29)
@@ -170,8 +183,20 @@ func _name_changed(value: String) -> void:
 	_write.parallel().tween_property(_seal, "modulate:a", 1.0, 0.13).from(0.0)
 
 
+## The name in its field and as the signature, the seal after it.
+func _size_name() -> void:
+	var per_unit: float = Art.grain(_field)
+	var title: int = Art.whole(GameTheme.PIXEL_SIZE, per_unit)
+	var large: bool = _stroke.visible and _field.get_theme_font("font").get_string_size(_written, HORIZONTAL_ALIGNMENT_LEFT, -1, title).x <= _field.size.x - 26
+	_field.add_theme_font_size_override("font_size", title if large else Art.whole(GameTheme.BODY_SIZE, per_unit))
+	if _stroke.visible:
+		_seal.position.x = 310 + _fit_text(_signature, GameTheme.text_font(), GameTheme.BODY_SIZE * 3, 426) * 0.5
+
+
 func _fit_text(label: Label, font: Font, px: int, room: float) -> float:
 	var words: String = label.text if label == _signature else label.tr(label.text)
+	if font != GameTheme.brush_font() or not GameTheme.brush_hand:
+		px = Art.crisp(words, room, px, Art.grain(label))
 	var width: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if width > room:
 		px = maxi(12, floori(px * room / width))
@@ -185,7 +210,9 @@ func _language() -> void:
 	var chinese: bool = TranslationServer.get_locale().begins_with("zh")
 	_fit_text(_heading, GameTheme.brush_font(), 74 if chinese and GameTheme.brush_hand else 42, _heading.size.x)
 	for button: Button in [%MaleButton, %FemaleButton, %JourneyStartButton, %SetupCancelButton, _random]:
-		button.add_theme_font_size_override("font_size", 24 if chinese else 18)
+		button.set_meta(Art.ASKED, 24 if chinese else GameTheme.BODY_SIZE)
+		button.set_meta(Art.TAKEN, 48 if button == _random else 16)
+	Art.set_text(_form)
 
 
 func _layer(parent: Control, at: Vector2, paint: Callable = Callable()) -> Control:
@@ -244,7 +271,11 @@ func _style() -> void:
 	_heading.add_theme_color_override("font_color", UiPalette.INK)
 	for label: Label in [$Stage/Form/GenderLabel, $Stage/Form/NameLabel]:
 		label.add_theme_color_override("font_color", SEPIA)
-		label.add_theme_font_size_override("font_size", 24)
+		label.set_meta(Art.ASKED, 24)
+	for label: Label in [_note, _count]:
+		label.set_meta(Art.ASKED, GameTheme.BODY_SIZE)
+	# Else the label grows with its words and never looks too full.
+	_note.clip_text = true
 	_clouds = _layer(_form, Vector2(0, 436), Ink.clouds)
 	_die = _layer(_random, Vector2(18, 10), Ink.dice)
 	_die.pivot_offset = Vector2(13, 13)
