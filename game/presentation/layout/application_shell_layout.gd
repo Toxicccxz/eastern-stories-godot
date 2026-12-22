@@ -81,6 +81,8 @@ func _turn_result() -> void:
 		_unfold_result.call_deferred()
 	else:
 		_slip.stop()
+		# Its buttons are the plain prompt's size again: the box forgets the slip's.
+		_dialogs[3].remeasure()
 
 
 func _unfold_result() -> void:

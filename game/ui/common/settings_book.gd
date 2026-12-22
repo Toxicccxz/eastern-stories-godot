@@ -68,6 +68,7 @@ func _ready() -> void:
 	var presenter := SafeAreaPresenter.find_or_create(self)
 	presenter.metrics_changed.connect(_reflow)
 	_reflow(presenter.current_metrics())
+	get_viewport().size_changed.connect(_resize, CONNECT_DEFERRED)
 	key_page.visibility_changed.connect(_bindings)
 	_keys.pressed.connect(func() -> void: key_page.open(_keys))
 	visibility_changed.connect(_visibility)
@@ -80,8 +81,17 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	var safe := metrics.safe_rect()
 	Art.fit(_stage, safe)
 	key_page.fit(safe)
-	if is_visible_in_tree():
-		_language()
+	_resize()
+
+
+## Another 分辨率 can leave the interface's own size as it was (界面缩放 大: 960×540 on every
+## 16:9 screen), so the window says it, not the metrics.
+func _resize() -> void:
+	if not is_visible_in_tree():
+		return
+	Art.sharpen(_stage)
+	_language()
+	key_page.resize()
 
 
 func _make_chapter(index: int) -> void:

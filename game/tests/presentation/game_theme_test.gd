@@ -306,6 +306,7 @@ func _test_even_sizes() -> void:
 			got.append(BookArt.whole(asked, screen[0]))
 		_check(got == Array(screen[1], TYPE_INT, "", null), "at %.1f pixels a unit: %s" % [screen[0], got])
 	_check(BookArt.crisp("窗口模式", 400.0, 24, 1.5) == 24 and BookArt.crisp("窗口模式", 80.0, 24, 1.5) == 16, "a line too long for its size takes the next even one down")
+	_check(BookArt.whole(18, 0.5) == 18 and BookArt.crisp("窗口", 400.0, 24, 0.5) == 24, "a window too small for even dots keeps the size asked for")
 
 
 ## The engine's own grey dots and pale arrows are replaced on every list and number box.
@@ -396,6 +397,16 @@ func _test_shell(tree: SceneTree) -> void:
 	var start := shell.journey_start_button.get_theme_stylebox("normal") as StyleBoxFlat
 	var cancel := shell.setup_cancel_button.get_theme_stylebox("normal") as StyleBoxFlat
 	_check(start != null and cancel != null and start.border_color == cancel.border_color and start.bg_color == UiPalette.LACQUER and cancel.bg_color != start.bg_color, "开始旅程 and 取消 have the same paper border, with only the primary action in red")
+	var setup: NewGameSetup = shell.new_game_setup_panel
+	var note: Label = setup.get_node("%SetupMessage")
+	setup.warn("名字里不能有空格。")
+	tree.root.size = Vector2i(1920, 1080)
+	for i: int in 4:
+		await tree.process_frame
+	_check(note.visible and note.text == "名字里不能有空格。", "a warning stays up while the window changes")
+	_check(_even(note.get_theme_font_size("font_size"), BookArt.grain(note)), "and is even on the new one: %d at %.3f" % [note.get_theme_font_size("font_size"), BookArt.grain(note)])
+	tree.root.size = window
+	await tree.process_frame
 	shell.cancel_new_game_setup()
 	await tree.process_frame
 	shell.queue_free()

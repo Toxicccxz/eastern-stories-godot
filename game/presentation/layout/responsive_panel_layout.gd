@@ -18,6 +18,8 @@ const KEEPS_WIDTH: StringName = &"keeps_width"
 ## Metadata on a control that sets its own minimum size as it goes (the game menu's tabs: a
 ## name or only a picture): it is left as it is.
 const OWN_MINIMUM: StringName = &"own_minimum"
+## The least text size where the window is compact or played by touch.
+const TOUCH_FONT_SIZE: int = 20
 
 
 static func top_interaction_panel(tree: SceneTree) -> ResponsivePanelLayout:
@@ -100,7 +102,7 @@ func _prepare_controls(node: Node) -> void:
 			(control as RichTextLabel).scroll_active = true
 		var key: StringName = &"normal_font_size" if control is RichTextLabel else &"font_size"
 		if _touch:
-			control.add_theme_font_size_override(key, maxi(20, _font_sizes[control]))
+			control.add_theme_font_size_override(key, maxi(TOUCH_FONT_SIZE, _font_sizes[control]))
 		elif _font_sizes[control] >= 0:
 			control.add_theme_font_size_override(key, _font_sizes[control])
 		else:
@@ -164,6 +166,15 @@ func _reveal_focused() -> void:
 
 ## The content's authors gave it new sizes of its own: what was learnt of the old ones goes.
 func remeasure() -> void:
+	_forget_removed_controls()
+	# A compact window's size is ours, not the content's own.
+	for control: Control in _font_sizes:
+		var key: StringName = &"normal_font_size" if control is RichTextLabel else &"font_size"
+		if _touch and control.get_theme_font_size(key) == maxi(TOUCH_FONT_SIZE, _font_sizes[control]):
+			if _font_sizes[control] >= 0:
+				control.add_theme_font_size_override(key, _font_sizes[control])
+			else:
+				control.remove_theme_font_size_override(key)
 	_minimums.clear()
 	_font_sizes.clear()
 	restyle_dynamic_content()

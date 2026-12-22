@@ -78,7 +78,13 @@ func _init() -> void:
 
 func fit(safe: Rect2) -> void:
 	Art.fit(_stage, safe)
+	resize()
+
+
+## The window's own pixels changed, with or without the page's place in it.
+func resize() -> void:
 	if visible:
+		Art.sharpen(_stage)
 		_size()
 
 
@@ -153,10 +159,10 @@ func _size() -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if px <= 12 else TextServer.AUTOWRAP_OFF
 	# The caps are drawn on the interface's grid (GameTheme.GRID), as even as the words on them.
 	var step: float = maxf(2.0, roundf(GameTheme.GRID * per_unit)) / (GameTheme.GRID * per_unit)
-	if _cells.any(func(cell: Control) -> bool: return cell.size.x * step > float(cell.get_meta(ROOM))):
+	if _cells.any(func(cell: Control) -> bool: return cell.get_combined_minimum_size().x * step > float(cell.get_meta(ROOM))):
 		step = minf(1.0, step)
 	for cell: Control in _cells:
-		cell.scale = Vector2.ONE * minf(step, float(cell.get_meta(ROOM)) / cell.size.x)
+		cell.scale = Vector2.ONE * minf(step, float(cell.get_meta(ROOM)) / maxf(1.0, cell.get_combined_minimum_size().x))
 		cell.position.y = 19.0 * (1.0 - cell.scale.y)
 
 

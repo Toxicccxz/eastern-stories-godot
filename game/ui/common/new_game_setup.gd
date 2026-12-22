@@ -47,6 +47,7 @@ func _ready() -> void:
 	_frame()
 	_style()
 	visibility_changed.connect(_visibility)
+	get_viewport().size_changed.connect(_resize, CONNECT_DEFERRED)
 	set_process(false)
 
 
@@ -56,15 +57,25 @@ func fit(safe: Rect2) -> void:
 	var ratio: float = minf(safe.size.x / stage.size.x, safe.size.y / stage.size.y)
 	stage.scale = Vector2.ONE * ratio
 	stage.position = (safe.get_center() - stage.size * 0.5 * ratio).round()
-	Art.sharpen(stage)
-	if is_node_ready() and is_visible_in_tree():
-		_language()
-		_name_changed(_written)
+	if is_node_ready():
+		_resize()
+
+
+## The words for the screen they are on now; a warning stays up and the signature as it is.
+func _resize() -> void:
+	if not is_visible_in_tree():
+		return
+	Art.sharpen(_stage)
+	_language()
+	_size_name()
 
 
 func _visibility() -> void:
 	set_process(is_visible_in_tree())
-	if not is_visible_in_tree():
+	if is_visible_in_tree():
+		# The parts under this one are not showing yet while it says so.
+		_resize.call_deferred()
+	else:
 		for animation: Tween in [_arrival, _turn, _toss, _write]:
 			if animation != null:
 				animation.kill()
@@ -79,7 +90,6 @@ func _process(delta: float) -> void:
 
 
 func begin() -> void:
-	Art.sharpen(_stage)
 	_language()
 	_elapsed = 0.0
 	_shown = _pair
@@ -155,10 +165,6 @@ func _name_changed(value: String) -> void:
 	_count.text = "%d / %d" % [value.length(), _limit]
 	var fits: bool = value.length() <= _limit
 	_count.add_theme_color_override("font_color", SEPIA if fits else UiPalette.INK_WORSE)
-	var per_unit: float = Art.grain(_field)
-	var title: int = Art.whole(GameTheme.PIXEL_SIZE, per_unit)
-	var large: bool = fits and not value.is_empty() and _field.get_theme_font("font").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, title).x <= _field.size.x - 26
-	_field.add_theme_font_size_override("font_size", title if large else Art.whole(GameTheme.BODY_SIZE, per_unit))
 	_stroke.visible = fits and not value.is_empty()
 	_prompt()
 	if _write != null:
@@ -166,16 +172,25 @@ func _name_changed(value: String) -> void:
 	_seal.hide()
 	var append: bool = value.begins_with(_signature.text) and value.length() == _signature.text.length() + 1
 	_signature.text = value if _stroke.visible else ""
+	_size_name()
 	if not _stroke.visible:
 		return
-	var width: float = _fit_text(_signature, GameTheme.text_font(), GameTheme.BODY_SIZE * 3, 426)
-	_seal.position.x = 310 + width * 0.5
 	_signature.visible_ratio = 1.0 if append else 0.0
 	_write = create_tween()
 	_write.tween_property(_signature, "visible_ratio", 1.0, 0.29)
 	_write.tween_callback(_seal.show)
 	_write.tween_property(_seal, "scale", Vector2.ONE, 0.23).from(Vector2.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_write.parallel().tween_property(_seal, "modulate:a", 1.0, 0.13).from(0.0)
+
+
+## The name in its field and as the signature, the seal after it.
+func _size_name() -> void:
+	var per_unit: float = Art.grain(_field)
+	var title: int = Art.whole(GameTheme.PIXEL_SIZE, per_unit)
+	var large: bool = _stroke.visible and _field.get_theme_font("font").get_string_size(_written, HORIZONTAL_ALIGNMENT_LEFT, -1, title).x <= _field.size.x - 26
+	_field.add_theme_font_size_override("font_size", title if large else Art.whole(GameTheme.BODY_SIZE, per_unit))
+	if _stroke.visible:
+		_seal.position.x = 310 + _fit_text(_signature, GameTheme.text_font(), GameTheme.BODY_SIZE * 3, 426) * 0.5
 
 
 func _fit_text(label: Label, font: Font, px: int, room: float) -> float:
@@ -259,6 +274,8 @@ func _style() -> void:
 		label.set_meta(Art.ASKED, 24)
 	for label: Label in [_note, _count]:
 		label.set_meta(Art.ASKED, GameTheme.BODY_SIZE)
+	# Else the label grows with its words and never looks too full.
+	_note.clip_text = true
 	_clouds = _layer(_form, Vector2(0, 436), Ink.clouds)
 	_die = _layer(_random, Vector2(18, 10), Ink.dice)
 	_die.pivot_offset = Vector2(13, 13)

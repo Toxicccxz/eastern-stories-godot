@@ -79,20 +79,26 @@ static func grain(item: CanvasItem) -> float:
 	return (item.get_viewport().get_final_transform() * item.get_global_transform_with_canvas()).get_scale().x
 
 
-## The size nearest `px` that draws a dot of the face as a whole number of screen pixels, two at
-## least, `per_unit` screen pixels to a unit.
+## How many screen pixels a dot of a text of `px` takes, a whole number and two at least; 0 on a
+## screen so small that such a text would be far larger than what was asked for.
+static func _dot(px: int, per_unit: float) -> int:
+	var dot: int = maxi(2, roundi(px * per_unit / FACE_DOTS))
+	return dot if dot * FACE_DOTS / per_unit <= px * 1.4 else 0
+
+
+## The size nearest `px` that draws a dot of the face as a whole number of screen pixels,
+## `per_unit` screen pixels to a unit.
 static func whole(px: int, per_unit: float) -> int:
-	return roundi(maxf(2.0, roundf(px * per_unit / FACE_DOTS)) * FACE_DOTS / per_unit)
+	var dot: int = _dot(px, per_unit)
+	return roundi(dot * FACE_DOTS / per_unit) if dot > 0 else px
 
 
 ## The largest whole() size from `px` down that `value` fits `width` at; none: fitted().
 static func crisp(value: String, width: float, px: int, per_unit: float) -> int:
-	var dots: float = maxf(2.0, roundf(px * per_unit / FACE_DOTS))
-	while dots >= 2.0:
-		var size: int = roundi(dots * FACE_DOTS / per_unit)
+	for dot: int in range(_dot(px, per_unit), 1, -1):
+		var size: int = roundi(dot * FACE_DOTS / per_unit)
 		if GameTheme.text_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width:
 			return size
-		dots -= 1.0
 	return fitted(value, width, px)
 
 

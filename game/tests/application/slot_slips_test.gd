@@ -297,6 +297,11 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	var slip: QuestionSlip = shell.result_prompt as QuestionSlip
 	_check(slip.is_unfolded() and slip.confirm_button.theme_type_variation == &"DangerButton", "on the paper slip, in dark red: what is unsaved is lost")
+	_check(shell.dismiss_current_result() and not slip.is_unfolded() and shell.request_save_slots() and shell.choose_slot_row(0) and slip.get_parent() == panel.note(), "取消, then 覆盖: a save slip borrows it")
+	await _frames(tree, 2)
+	_check(slip.confirm_button.size.x < 146.0 and is_equal_approx(slip.confirm_button.position.y, slip.cancel_button.position.y), "with the plain prompt's buttons, side by side on the slip: %s, %s" % [slip.confirm_button.get_rect(), slip.cancel_button.get_rect()])
+	_check(shell.dismiss_current_result() and shell.cancel_slots() and shell.request_return_to_main_menu(), "and 返回主菜单 again")
+	await _frames(tree, 2)
 	_check(shell.confirm_current_result(), "返回主菜单")
 	await _until(tree, func() -> bool: return shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU)
 	await _frames(tree, 4)
