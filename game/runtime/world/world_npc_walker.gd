@@ -317,6 +317,22 @@ func _seams(zone: WorldPhysicalZoneArea2D) -> Array[Rect2]:
 	return seams
 
 
+## A companion coming through a door with the player must leave a way back.
+## Keep the usual order of nearby spots, away from thresholds and other bodies.
+func follower_spot(character_id: StringName, location: WorldLocationState) -> Vector2:
+	var seams := _seams(_map.physical_zone(location.zone_id))
+	var others := _occupied(character_id)
+	var clear := func(spot: Vector2) -> bool:
+		for seam: Rect2 in seams:
+			if seam.has_point(spot):
+				return false
+		for other: Vector2 in others:
+			if spot.distance_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x:
+				return false
+		return true
+	return _map.floor_items.at_feet(location, _map.player_body.global_position, false, WorldMapNpcs.BESIDE, clear)
+
+
 ## The cells of `candidates` farther than SEAM_CLEAR from the zone's seams, maybe none.
 func _strictly_off_seams(grid: Grid, zone: WorldPhysicalZoneArea2D, candidates: Array[Vector2i]) -> Array[Vector2i]:
 	var seams: Array[Rect2] = _seams(zone)
