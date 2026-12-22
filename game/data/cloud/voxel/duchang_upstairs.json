@@ -1,39 +1,57 @@
 {
+  "note": "duchang2.c: several tables draw a crowd upstairs. Lamps hung to one side of each table leave the crossing and stairs clear.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
-  "palette": {"wood": ["6e5643", "775d48", "6a513f"], "wall": "b19a7c"},
+  "camera_size": 16.54,
+  "detailed_people": true,
+  "wall_height": 4.23,
+  "palette": {"wall": "b79b74", "beam": "543320", "footing": ["342427", "48302a", "524031", "614534", "765635"]},
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["633e27", "613a2c", "62382d", "805136", "73442d"]}
+  },
+  "wall_looks": [
+    {"rect": [-410, -266, 412, 285], "style": "boards", "colors": ["5d3b2f", "6e4933", "623f2a", "69402d"]}
+  ],
+  "light": {
+    "sky": {"dawn": "c79b75", "day": "98a29d", "dusk": "b1784c"},
+    "ambient": ["c1b3ae", "7492ad"],
+    "ambient_energy": [0.49, 0.39],
+    "sun": ["ffe1b9", "92bed9"],
+    "sun_energy": [0.5, 0.29],
+    "sun_angle": {"dawn": [-19, 52], "day": [-44, -34], "dusk": [-24, 57], "night": [-41, 55]},
+    "window_glow": 1.59,
+    "lamp_glow": 1.17,
+    "carried": {"color": "ffd295", "range": 4.35, "day": 0.045, "night": 0.47}
+  },
+  "life": {
+    "cloud.duchang2": {"hangings": ["wall_lamp", "notices", "couplet"], "hang": 0.095, "ambience": [{"kind": "moths", "max": 2}]}
+  },
   "props": [
     {"kind": "stairwell", "at": [248, 152], "size": [48, 48]},
-    {"kind": "sign", "at": [330, 70], "size": [64, 16], "text": "", "wall_mounted": false, "board": "1e1a16", "height": 1.6, "tall": 0.5, "frame": "3a3028", "note": "duchang2.c: 靠近门口的地方有一块乌木雕成的招牌 — its words an empty TODO in ES2, so the ebony board is blank"},
-    {"kind": "hanging_lantern", "at": [-240, -120], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-40, -120], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [160, -120], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-240, 120], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-40, 120], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [160, 100], "flicker": 0.08, "paper": "d8452f:glow"},
-    {"kind": "rug", "at": [-40, 0], "size": [480, 288], "cloth": "6a2a24", "border": "b89548", "motif": "c9a35e"},
-    {"kind": "stains", "at": [-120, 160], "size": [96, 48], "count": 3, "colors": ["5a3a2a", "6a4a2a"]},
-    {"kind": "stains", "at": [120, -40], "size": [64, 48], "count": 3, "colors": ["5a3a2a", "6a4a2a"]},
-    {"kind": "stains", "at": [-280, -40], "size": [64, 48], "count": 2, "colors": ["5a3a2a", "6a4a2a"]},
-    {"kind": "window", "at": [-382, -120], "size": [80, 16], "rotation": 90},
-    {"kind": "window", "at": [-382, 120], "size": [80, 16], "rotation": 90},
-    {"kind": "window", "at": [-200, -238], "size": [80, 16], "rotation": 0},
-    {"kind": "window", "at": [60, -238], "size": [80, 16], "rotation": 0},
-    {"kind": "window", "at": [-100, 238], "size": [80, 16], "rotation": 180},
+    {"kind": "sign", "at": [330, 70], "size": [64, 16], "text": "", "wall_mounted": false, "board": "1e1a16", "height": 1.6, "tall": 0.5, "frame": "3a3028", "note": "duchang2.c promises two taels for one, but only the downstairs judge takes bets (DECISIONS). Keep the carved board without advertising a wager."},
+    {"kind": "window", "at": [-196, -235], "size": [107, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [98, -235], "size": [99, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [99, -234], "size": [84, 109], "height": 2.82, "soft": true, "rays": 5, "color": "fff0c8", "day": 1.13, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "window", "at": [-379, 115], "size": [86, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-379, -113], "size": [96, 16], "rotation": 90, "wall_mounted": true, "shut": true},
+    {"kind": "wall_scroll", "at": [377, -85], "size": [58, 16], "rotation": -90, "wall_mounted": true, "calligraphy": true, "ink": "2c302d"},
+    {"kind": "notices", "at": [-26, -235], "size": [89, 16], "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-239, -139], "height": 3.78, "paper": "da772e", "glow": "ffb459", "ribbed": 0.81, "flicker": 0.084},
+    {"kind": "hanging_lantern", "at": [23, -151], "height": 3.68, "paper": "b63616", "glow": "ff9c39", "ribbed": 0.78, "flicker": 0.067},
+    {"kind": "hanging_lantern", "at": [237, -137], "height": 3.81, "paper": "dd6624", "glow": "ffba66", "ribbed": 0.82, "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [-235, 50], "height": 3.64, "paper": "c44017", "glow": "ffac53", "ribbed": 0.83, "flicker": 0.082},
+    {"kind": "hanging_lantern", "at": [18, 67], "height": 3.73, "paper": "ce5b21", "glow": "ffbc60", "ribbed": 0.81, "flicker": 0.061},
+    {"kind": "glow", "at": [246, 133], "height": 2.36, "color": "ffbd72", "day": 0.57, "night": 1.32, "range": 5.47},
+    {"kind": "runner", "at": [-71, 0], "size": [485, 50], "cloth": "733021", "border": "ae783e", "motif": "dd9c42", "weave": "waves"},
     {"kind": "clutter", "at": [-300, 200], "size": [48, 32], "items": ["jar", "cups"], "rotation": 0},
     {"kind": "clutter", "at": [40, 200], "size": [64, 32], "items": ["cups", "bundle"], "rotation": 0},
     {"kind": "clutter", "at": [300, -100], "size": [48, 32], "items": ["abacus", "cups"], "rotation": 0},
     {"kind": "clutter", "at": [-180, -200], "size": [48, 32], "items": ["umbrella", "bundle"], "rotation": 0},
-    {"kind": "slippers", "at": [-330, 30], "rotation": 80, "cloth": "4a4a3a"}
+    {"kind": "slippers", "at": [-330, 30], "rotation": 80, "cloth": "4a4a3a"},
+    {"kind": "stains", "at": [101, -159], "size": [51, 35], "count": 2, "colors": ["552b20", "542f21"]},
+    {"kind": "stains", "at": [-294, -44], "size": [43, 22], "count": 2, "colors": ["592e1e", "522b18"]}
   ],
-  "ambience": {
-    "dust": [{"rect": [-80, -160, 0, -80], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}, {"rect": [120, 60, 200, 140], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}]
-  },
-  "actors": {
-    "default": {"coat": "7d7a62"}
-  },
-  "entrances": {
-    "cloud.duchang2.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}
-  }
+  "ambience": {"dust": [{"rect": [38, -230, 146, -63], "height": [0.18, 2.98], "count": 25, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "fce5ad", "beam": true, "soft": true, "beam_from": [99, -233]}]},
+  "actors": {"default": {"coat": "7d7a62"}},
+  "entrances": {"cloud.duchang2.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}}
 }

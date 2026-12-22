@@ -288,96 +288,101 @@ layout_path = "res://data/chuenyu/voxel/upstairs.json"
 [node name="Furnishings" type="Node2D" parent="."]
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
-position = Vector2(496, 576)
-metadata/look = {"kind": "bed", "size": [192, 128], "quilt": "6a2a24"}
-metadata/footprint = Vector2(192, 128)
+position = Vector2(344, 8)
+metadata/look = {"kind": "balustrade", "wooden": true, "height": 0.74, "carving": "cloud", "colors": ["803926", "b8623c", "502921"], "wind_eave": {"height": 3.47, "tiles": ["2d424c", "4e635c", "324e54", "36494b", "44575b"]}, "occludes": true}
+metadata/footprint = Vector2(496, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
-position = Vector2(128, 616)
-metadata/look = {"kind": "writing_desk", "size": [160, 48]}
-metadata/footprint = Vector2(160, 48)
+position = Vector2(496, 576)
+metadata/look = {"kind": "bed", "size": [192, 128], "quilt": "9a352b", "drape": "214948", "stitch": "d9a04b", "occludes": true}
+metadata/footprint = Vector2(192, 128)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
-position = Vector2(72, 272)
-metadata/look = {"kind": "wardrobe", "size": [48, 96], "rotation": 90}
-metadata/footprint = Vector2(48, 96)
+position = Vector2(128, 616)
+metadata/look = {"kind": "writing_desk", "size": [160, 48], "copying": true, "lamp": true, "wood": "693326"}
+metadata/footprint = Vector2(160, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
-position = Vector2(632, 264)
-metadata/look = {"kind": "flower_stand"}
-metadata/footprint = Vector2(48, 48)
+position = Vector2(72, 272)
+metadata/look = {"kind": "wardrobe", "rotation": 90, "wood": "542821", "panel": "773b26", "trim": "9f582a", "cloth": "326458", "count": 2, "height": 2.08}
+metadata/footprint = Vector2(48, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
-position = Vector2(192, 1008)
-metadata/look = {"kind": "hearth", "size": [128, 64]}
-metadata/footprint = Vector2(128, 64)
+position = Vector2(632, 264)
+metadata/look = {"kind": "flower_stand", "flower": "ed6a4c", "pot": "367372", "wood": "762e20"}
+metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
-position = Vector2(496, 768)
-metadata/look = {"kind": "square_table", "size": [128, 64], "set": "wine"}
+position = Vector2(192, 1008)
+metadata/look = {"kind": "hearth", "size": [128, 64], "colors": ["453b3e", "67534b", "755343", "5b4646"], "courses": true, "spit": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
+position = Vector2(496, 768)
+metadata/look = {"kind": "square_table", "size": [128, 64], "set": "wine", "top": "803e22", "legs": "54241a", "trim": "c28643", "cloth": "366158", "border": "a79d58"}
+metadata/footprint = Vector2(128, 64)
+
+[node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 728)
 metadata/look = {"kind": "wine_jars", "count": 4}
 metadata/footprint = Vector2(96, 48)
 
-[node name="Furnishing08" type="Node2D" parent="Furnishings"]
+[node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(632, 584)
 metadata/look = {"kind": "linen_cabinet", "rotation": 270}
 metadata/footprint = Vector2(48, 112)
 
-[node name="Furnishing09" type="Node2D" parent="Furnishings"]
+[node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(72, 488)
 metadata/look = {"kind": "clothes_rack", "rotation": 90}
 metadata/footprint = Vector2(48, 80)
 
-[node name="Furnishing10" type="Node2D" parent="Furnishings"]
+[node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 552)
-metadata/look = {"kind": "tea_table"}
+metadata/look = {"kind": "tea_table", "books": true, "cloth": "ab8e54"}
 metadata/footprint = Vector2(96, 48)
 
-[node name="Furnishing11" type="Node2D" parent="Furnishings"]
+[node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(632, 488)
 metadata/look = {"kind": "weapon_rack", "rotation": 270}
 metadata/footprint = Vector2(48, 48)
 
-[node name="Furnishing12" type="Node2D" parent="Furnishings"]
+[node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(496, 1000)
-metadata/look = {"kind": "cutting_table"}
+metadata/look = {"kind": "cutting_table", "workpiece": "roast"}
 metadata/footprint = Vector2(128, 80)
 
-[node name="Furnishing13" type="Node2D" parent="Furnishings"]
+[node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 720)
 metadata/look = {"kind": "water_vat"}
 metadata/footprint = Vector2(32, 32)
 
-[node name="Furnishing14" type="Node2D" parent="Furnishings"]
+[node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 816)
 metadata/look = {"kind": "shelf", "rotation": 90}
 metadata/footprint = Vector2(48, 96)
 
-[node name="Furnishing15" type="Node2D" parent="Furnishings"]
+[node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(464, 240)
 metadata/look = {"kind": "clutter", "items": ["bundle", "sandals"], "rotation": 0, "seed": 867}
 metadata/footprint = Vector2(32, 32)
 
-[node name="Furnishing16" type="Node2D" parent="Furnishings"]
+[node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 840)
 metadata/look = {"kind": "firewood", "rotation": -90, "seed": 258}
 metadata/footprint = Vector2(32, 48)
 
-[node name="Furnishing17" type="Node2D" parent="Furnishings"]
+[node name="Furnishing18" type="Node2D" parent="Furnishings"]
 position = Vector2(224, 720)
 metadata/look = {"kind": "crocks", "rotation": 0, "seed": 752}
 metadata/footprint = Vector2(32, 32)
 
-[node name="Furnishing18" type="Node2D" parent="Furnishings"]
+[node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(112, 896)
 metadata/look = {"kind": "sacks", "cloth": "a8946a", "rotation": 90, "seed": 950}
 metadata/footprint = Vector2(32, 32)
 
-[node name="Furnishing19" type="Node2D" parent="Furnishings"]
+[node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 912)
 metadata/look = {"kind": "baskets", "rotation": -90, "seed": 983}
 metadata/footprint = Vector2(32, 32)

@@ -1,26 +1,95 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "note": "流云轩 (heal_room.c): a sharp smell of medicine as you come in; a wide room where the abbot sees the sick and keeps his herbs, the cabinet of drawers up to the roof along the back, the side walls hung with sandalwood plaques from the grateful.",
-  "palette": {"wood": ["7a5a3e", "845f42", "6e5038"], "wall": "d8c8a4"},
+  "camera_size": 15.5,
+  "wall_height": 4.18,
+  "detailed_people": true,
+  "note": "heal_room.c · 流云轩，药柜前一张诊案，两面檀木匾之间是候诊和休养的地方。",
+  "palette": {
+    "wood": ["734c36", "815239", "784936", "72442e", "825d3e"],
+    "wall": "91aa94",
+    "beam": "4e3228",
+    "footing": ["3a2825", "603e2f", "79492f", "8c603c"],
+    "floor_wear": {"floor_wood": "a67d4f", "floor_yard": "7a7564"}
+  },
+  "wall_looks": [
+    {"rect": [-368, -256, 352, 256], "style": "plaster", "wall": "91aa94"}
+  ],
+  "reshape": [
+    {"rect": [-320, 64, -176, 176], "from": ["blocked", "floor_wood"], "to": "floor_yard", "note": "石铺护住熬药炉边的木地板。"}
+  ],
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["734c36", "815239", "784936", "72442e", "825d3e"], "worn": ["aa7851", "b48a5d"]},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["6c6256", "6d6359", "655c55", "766754"], "bed": "43372e", "joint": 0.016, "cracks": 0.068, "broken": 0.021, "sunk": 0.018, "tufts": 0, "worn": ["8b7f69", "9c9275"]},
+    "boundary": {"colors": ["453334", "514139", "392a2a"]}
+  },
   "light": {
-    "ambient": ["d8ccb0", "6a6a82"],
-    "ambient_energy": [0.42, 0.3]
+    "ambient": ["c5d6ca", "919ebd"],
+    "ambient_energy": [0.51, 0.42],
+    "sun": ["fff1ca", "a4bfde"],
+    "sun_energy": [0.56, 0.22],
+    "sun_angle": {"day": [-46, -42], "night": [-44, 54]},
+    "window_glow": 1.07,
+    "lamp_glow": 1.09,
+    "carried": {"color": "ffdcab", "range": 4.2, "day": 0, "night": 0.47}
+  },
+  "life": {
+    "sanyen.heal_room": {
+      "hangings": [],
+      "grime": 0.23,
+      "scatter": ["dust", "paper"],
+      "spread": 0.019,
+      "ambience": [
+        {"kind": "incense", "max": 1},
+        {"kind": "moths", "max": 1, "count": 1}
+      ]
+    }
   },
   "props": [
-    {"kind": "plaques", "at": [-318, 0], "size": [384, 16], "rotation": 90, "wall_mounted": true, "rows": 3, "note": "heal_room.c: 两侧的墙璧上挂了许许多多的檀木扁额(plaque)"},
-    {"kind": "plaques", "at": [302, 40], "size": [320, 16], "rotation": -90, "wall_mounted": true, "rows": 3},
-    {"kind": "string_hang", "at": [-200, -206], "size": [48, 16], "wall_mounted": true, "note": "herbs hung to dry"},
-    {"kind": "crocks", "at": [-300, 120], "size": [32, 32]},
-    {"kind": "baskets", "at": [260, -150], "size": [32, 32]},
-    {"kind": "stains", "at": [-60, 60], "size": [180, 80], "count": 5, "colors": ["6a5a40", "74644a"], "note": "the boards darkened where the sick wait"},
-    {"kind": "rug", "at": [29, 43], "size": [48, 80], "elevation": 0.05, "cloth": "b89a62", "border": "8a6a3e", "note": "native (势力线第三批 山烟寺 A): the straw pallet 老葛 lies on, before the cot"},
-    {"kind": "hanging_lantern", "at": [-120, -40]},
-    {"kind": "hanging_lantern", "at": [140, 80]}
+    {"kind": "plaques", "at": [-315, 51], "size": [200, 12], "wall_mounted": true, "rotation": 90, "rows": 3},
+    {"kind": "plaques", "at": [299, 20], "size": [181, 12], "wall_mounted": true, "rotation": -90, "rows": 3},
+    {"kind": "sign", "at": [-315, 52], "size": [95, 12], "wall_mounted": true, "rotation": 90, "height": 3.43, "tall": 0.64, "board": "613220", "frame": "ab7940", "letters": "fdd888", "pixel_size": 0.014, "fit": true, "text": "妙手回春"},
+    {"kind": "sign", "at": [299, 20], "size": [96, 12], "wall_mounted": true, "rotation": -90, "height": 3.43, "tall": 0.64, "board": "60321e", "frame": "ad7b39", "letters": "fbd487", "pixel_size": 0.014, "fit": true, "text": "悬壶济世"},
+    {
+      "kind": "window",
+      "at": [-315, -104],
+      "size": [94, 12],
+      "wall_mounted": true,
+      "rotation": 90,
+      "open_view": {"sky": "cde4cf", "bands": ["9cb894", "739469", "59734c", "3f5d42"]}
+    },
+    {"kind": "window", "at": [299, -141], "size": [94, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
+    {"kind": "window", "at": [299, 148], "size": [56, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
+    {"kind": "window", "at": [100, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
+    {"kind": "window", "at": [-144, 204], "size": [90, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "e7f3bc", "light": "e7f3bc", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false},
+    {"kind": "light_shaft", "at": [292, -140], "size": [88, 114], "height": 2.78, "rotation": -93, "rays": 0, "light": "ffe8b1", "day": 1.18, "night": 0.14, "range": 5.44, "floor_patch": false},
+    {"kind": "wall_scroll", "at": [-314, -179], "size": [36, 12], "wall_mounted": true, "rotation": 90, "chart": true},
+    {"kind": "string_hang", "at": [-314, 167], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.28, "seed": 3},
+    {"kind": "string_hang", "at": [-314, 180], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.42, "seed": 8},
+    {"kind": "string_hang", "at": [-314, 192], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.19, "seed": 4},
+    {"kind": "string_hang", "at": [270, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.37, "seed": 4},
+    {"kind": "string_hang", "at": [285, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.59, "seed": 3},
+    {"kind": "string_hang", "at": [300, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.22, "seed": 1},
+    {"kind": "hanging_lantern", "at": [-160, -119], "height": 3.41, "ribbed": 0.83, "paper": "d2a04a", "glow": "ffbd63", "flicker": 0.037},
+    {"kind": "hanging_lantern", "at": [160, -110], "height": 3.36, "ribbed": 0.83, "paper": "c99243", "glow": "ffc565", "flicker": 0.041},
+    {"kind": "hanging_lantern", "at": [-148, 131], "height": 3.34, "ribbed": 0.86, "paper": "be7338", "glow": "ffa655", "flicker": 0.04},
+    {"kind": "rug", "at": [-97, -6], "size": [158, 122], "cloth": "305555", "border": "a47a4e", "motif": "819d72", "weave": "leaf", "elevation": 0.05},
+    {"kind": "rug", "at": [29, 43], "size": [48, 80], "cloth": "b89a62", "border": "8a6a3e", "elevation": 0.05, "note": "山烟寺 A 老葛原有的草铺。"},
+    {"kind": "crocks", "at": [-299, 121], "size": [32, 32]},
+    {"kind": "tea_basket", "at": [-300, 79], "leaves": "97ac41"},
+    {"kind": "tea_basket", "at": [-280, 66], "leaves": "ca8e44"},
+    {"kind": "tea_basket", "at": [275, -127], "leaves": "769945"},
+    {"kind": "pot", "at": [288, -160], "size": [20, 20]}
   ],
+  "ambience": {
+    "dust": [
+      {"rect": [-299, -115, -171, 0], "count": 11, "color": "e6f5c3", "wind": [0.085, 0.024], "height": [0.38, 2.72], "alpha": 0.64, "day": true, "size": [0.028, 0.024, 0.028]}
+    ]
+  },
   "actors": {
-    "default": {"coat": "8a7a5a"}
+    "default": {"coat": "8a7a5a"},
+    "sanyen.npc.drug_bonze": {"prop": "basket_back", "prop_color": "9b683d", "gathered_herbs": ["4c7331", "608b43", "a8bf5a", "c5802a"]}
   },
   "entrances": {
     "sanyen.heal_room.south": {"title": "庭园"}

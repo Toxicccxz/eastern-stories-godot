@@ -2,35 +2,51 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 20,
+  "detailed_people": true,
+  "player_reveal": 2.1,
+  "camera_size": 11.85,
   "note": "stove.c: 雷霆不断击向一粒粒仙丹, 仙丹慢慢由黑转为红色. 你注意到炉门好象开着 — the immortal's furnace in the cliff: a rock chamber lit red by the fire, lightning striking the pills, the door open onto the mountain.",
-  "palette": {"wood": ["4a4642", "544f4a", "3e3a36"], "wall": "4a4642"},
+  "palette": {"wood": ["4a4642", "544f4a", "3e3a36"], "wall": "4a4642", "footing": ["282632", "393540", "4b4145", "584b4e"]},
   "surfaces": {"choyin.stove": "cave_floor"},
-  "wall_looks": [
-    {"rect": [-32, -32, 416, 352], "style": "rock", "colors": ["5a4e46", "66584e", "4e443c", "72645a"], "note": "the rock, smoke-blackened"}
-  ],
+  "cliffs": {
+    "kinds": ["boundary"], "low": 0.3, "high": 3.67, "rise": 46, "step": 0.25, "rough": 0.68, "south_rise": 4.5,
+    "bedding": 0.67, "fluted": true, "grooves": 0.11,
+    "strata": ["423b44", "4c4249", "634746", "80513c", "685047", "54464e", "413b46"],
+    "tops": ["453b40", "4f4549", "523f45"],
+    "lifts": [{"rect": [-32, -32, 416, 0], "by": 2.26}, {"rect": [70, -32, 162, 0], "by": 0.65}, {"rect": [197, -32, 276, 0], "by": -0.59}, {"rect": [-32, 0, 0, 134], "by": 0.91}, {"rect": [384, 0, 416, 104], "by": 0.69}, {"rect": [-32, 159, 416, 352], "by": -1.64}, {"rect": [133, 320, 245, 352], "by": -1.82}]
+  },
+  "flora": {"cliff_tufts": 0, "cliff_foot_tufts": 0, "outcrop_colors": ["785652", "5c4947", "685044", "443744"]},
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["3e3632", "4a403a", "36302c"], "gravel": 0.5, "stones": 0.08}
+    "cave_floor": {"style": "scree", "packed": true, "colors": ["453c40", "514446", "59484a", "604f4b", "544444"], "gravel": 0.29, "stones": 0.028, "shale": ["39363e", "554541", "725953", "644c46", "6f5e52"], "note": "tongbhill.c, the scorched east cliff. Ash trodden into the rock."}
   },
   "light": {
-    "ambient": ["9a7a66", "6a5058"],
-    "ambient_energy": [0.42, 0.36],
-    "sun": ["b3a792", "9fa3b4"],
-    "sun_energy": [0.12, 0.08],
-    "carried": {"color": "ffd8a8", "range": 5.0, "day": 0.8, "night": 1.0, "attenuation": 1.2}
+    "sky": ["362a3b", "191629"],
+    "ambient": ["a7a6ba", "8792b6"],
+    "ambient_energy": [0.52, 0.46],
+    "sun": ["ffdcb0", "91a6c2"],
+    "sun_energy": [0.54, 0.28],
+    "sun_angle": {"day": [-51, -32], "night": [-39, 20]},
+    "carried": {"color": "ffdbab", "range": 4.78, "day": 0.86, "night": 1.13, "attenuation": 1.12},
+    "bloom": {"intensity": 0.78, "strength": 0.84, "threshold": 0.93, "bloom": 0.012}
   },
   "props": [
-    {"kind": "light_shaft", "at": [192, 290], "size": [64, 48], "height": 2.8, "rays": 4, "light": "e8e4d0", "day": 1.6, "night": 0.3, "note": "stove.c: 炉门好象开着 — the door onto the mountain"},
-    {"kind": "stains", "at": [192, 128], "size": [220, 160], "count": 8, "colors": ["2a2420", "1e1a18", "3a302a"], "note": "soot"},
-    {"kind": "vent", "at": [60, 240], "size": [40, 24]},
-    {"kind": "vent", "at": [320, 160], "size": [32, 20]},
-    {"kind": "coal_heap", "at": [60, 120], "size": [48, 32]},
-    {"kind": "glow", "at": [192, 128], "size": [16, 16], "color": "ff6a2a", "day": 2.2, "night": 2.6, "range": 12.0, "height": 2.2, "flicker": 0.3, "note": "the fire (nobody feeds it once the boys went down)", "until": {"mark": "云台说破了"}},
-    {"kind": "glow", "at": [192, 40], "size": [16, 16], "color": "c8d8ff", "day": 0.6, "night": 0.8, "range": 6.0, "height": 3.0, "flicker": 0.5, "note": "the thunder's blue"}
+    {"kind": "light_shaft", "at": [193, 294], "size": [85, 96], "height": 3.32, "rotation": 180, "rays": 4, "soft": true, "haze": [0.061, 0.02], "floor_patch": false, "color": "e7dabe", "light": "e9d6bc", "range": 7.8, "day": 2.18, "night": 0.44, "note": "stove.c: 炉门好象开着 — the door onto the mountain"},
+    {"kind": "overhang", "at": [80, -3], "size": [108, 19], "height": 3.88, "count": 7, "drips": false, "colors": ["4e4243", "635554", "56434a", "493e40"], "flowstone": ["854632", "a35d34", "bf8451"]},
+    {"kind": "overhang", "at": [270, -2], "size": [108, 18], "height": 3.6, "count": 8, "drips": false, "colors": ["413c46", "51454c", "63494b", "55464a"], "flowstone": ["6c4645", "884e39", "ac6749"]},
+    {"kind": "tool_hooks", "at": [344, 0], "size": [55, 10], "tools": "chisels", "wall_mounted": true},
+    {"kind": "vent", "at": [54, 220], "size": [79, 21], "rotation": -19, "fumes": "876962", "fissure": "271e1f", "crust": ["5c3b38", "814835", "964e3b", "522c2a"]},
+    {"kind": "vent", "at": [315, 126], "size": [83, 21], "rotation": 21, "fumes": "836d6a", "fissure": "241c22", "crust": ["69403e", "91583c", "ae623f", "513331"]},
+    {"kind": "rubble", "at": [327, 227], "size": [79, 47], "count": 17, "colors": ["353338", "2b252b", "473b3d"]},
+    {"kind": "rubble", "at": [312, 106], "size": [94, 28], "count": 12, "colors": ["64403c", "54433e", "65413c", "925543"]},
+    {"kind": "rubble", "at": [72, 86], "size": [102, 67], "count": 15, "colors": ["624843", "6a4d3c", "493839", "856b50"]},
+    {"kind": "rubble", "at": [68, 231], "size": [89, 31], "count": 9, "colors": ["533937", "834633", "4e3e3b"]},
+    {"kind": "tracks", "at": [281, 219], "size": [110, 80], "print": "boot", "points": [[303, 252], [276, 222], [226, 190]], "spacing": 0.55, "color": "362d2c", "until": {"mark": "云台说破了"}, "note": "The last stoking, ash from the coal pile to the firebox."},
+    {"kind": "glow", "at": [192, 128], "size": [16, 16], "color": "ff7c39", "day": 1.38, "night": 1.59, "range": 7.8, "height": 2.56, "flicker": 0.16, "note": "the fire (nobody feeds it once the boys went down)", "until": {"mark": "云台说破了"}},
+    {"kind": "glow", "at": [192, 40], "size": [16, 16], "color": "92c1e8", "day": 0.95, "night": 1.22, "range": 7.0, "height": 3.15, "note": "the thunder's blue"}
   ],
   "ambience": {
-    "lightning": [{"rect": [144, 80, 240, 176], "every": 2.2, "height": 2.8, "range": 7.0, "energy": 2.4, "color": "dce8ff", "note": "stove.c: 雷霆不断击向一粒粒仙丹"}],
-    "dust": [{"rect": [150, 100, 240, 180], "count": 16, "color": "ffb060", "wind": [0.0, 0.0], "size": [0.05, 0.05, 0.05], "note": "sparks"}]
+    "lightning": [{"rect": [176, 112, 208, 144], "every": 2.9, "height": 4.55, "range": 5.9, "energy": 1.83, "color": "cfebff", "note": "stove.c: 雷霆不断击向一粒粒仙丹"}],
+    "dust": [{"rect": [139, 166, 252, 300], "count": 13, "beam_from": [193, 294], "wind": [-0.12, -0.34], "beam": true, "soft": true, "color": "ffe2b5", "day": true, "height": [0.2, 2.6]}]
   },
   "actors": {
     "default": {"coat": "7a7462"},

@@ -230,35 +230,35 @@ metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(288, 288)
-metadata/look = {"seed": 1, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 1, "kind": "pillar_root", "height": 2.82, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(464, 288)
-metadata/look = {"seed": 2, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 2, "kind": "pillar_root", "height": 1.78, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(32, 288)
-metadata/look = {"seed": 3, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 3, "kind": "pillar_root", "height": 2.97, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 464)
-metadata/look = {"seed": 4, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 4, "kind": "pillar_root", "height": 2.12, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(288, 32)
-metadata/look = {"seed": 5, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 5, "kind": "pillar_root", "height": 3.25, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(464, 208)
-metadata/look = {"seed": 6, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 6, "kind": "pillar_root", "height": 2.54, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(288, 208)
-metadata/look = {"seed": 7, "kind": "pillar_root", "height": 2.4, "thick": 0.3, "bark": ["6a5040", "7a5e4c", "5a4436", "857060"]}
+metadata/look = {"seed": 7, "kind": "pillar_root", "height": 2.75, "thick": 0.3, "bark": ["513126", "723f2b", "3d2722", "8a5a39"], "occludes": true}
 metadata/footprint = Vector2(32, 32)

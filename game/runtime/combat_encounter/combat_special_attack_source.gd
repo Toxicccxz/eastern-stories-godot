@@ -25,7 +25,18 @@ func attack(attacker_id: StringName, victim_id: StringName) -> SpecialAttack:
 	var result: CombatSliceOpportunityResult = CombatSliceOpportunityExecutor.execute_direct_attack(actor, victim, _bindings, _random, _effects, _modifiers, _move_of_kind(actor))
 	if result.forward_result == null:
 		return null
+	return _strike(attacker_id, victim_id, result)
+
+
+func _strike(attacker_id: StringName, victim_id: StringName, result: CombatSliceOpportunityResult) -> SpecialAttack:
 	var made := SpecialAttack.new(attacker_id, victim_id, result.forward_result, result.chain_result)
+	# Later strikes in this special share this projection. The scheduler consumes
+	# the actual opening when the full SpecialReport returns.
+	if _modifiers != null:
+		if made.struck():
+			_modifiers.read(victim_id).private_openings.erase(attacker_id)
+		if made.riposted():
+			_modifiers.read(made.chain.reverse_victim_id).private_openings.erase(made.chain.reverse_attacker_id)
 	made.told = result.post_action_lines()
 	made.reverse_told = result.reverse_post_action_lines()
 	return made
@@ -65,10 +76,7 @@ func fight(attacker_id: StringName, victim_id: StringName) -> SpecialAttack:
 		return null
 	var result: CombatSliceOpportunityResult = CombatSliceOpportunityExecutor.execute_opportunity(actor, _bindings, _random, _effects, victim_id, &"", _modifiers)
 	if result.forward_result != null:
-		var made := SpecialAttack.new(attacker_id, victim_id, result.forward_result, result.chain_result)
-		made.told = result.post_action_lines()
-		made.reverse_told = result.reverse_post_action_lines()
-		return made
+		return _strike(attacker_id, victim_id, result)
 	var decision: CombatFightDecisionResult = result.fight_decision_result
 	if result.outcome == CombatSliceOpportunityResult.Outcome.ENTERED_GUARDING and decision != null and decision.has_guard_presentation_index:
 		var guarded := SpecialAttack.new(attacker_id, victim_id)

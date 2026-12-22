@@ -15,10 +15,10 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 224, 208, 288, 256, "the half-round mound of earth at the path's end; the chain hangs from it down the cliff", {"look": {"kind": "mound", "colors": ["9a7d52", "a88a5c", "8c7049"], "chain": true}}],
-          ["blocked", 32, 32, 64, 64, "loose rocks along the gravel path", {"look": {"kind": "rock_pile", "count": 7, "colors": ["c9a85a", "d6b86a", "b9975a", "a08a58"]}}],
-          ["blocked", 96, 176, 128, 208, {"look": {"kind": "boulder", "colors": ["b9975a", "c9a85a", "9c8050"], "tall": 0.8, "lichen_color": "8a8a52"}}],
-          ["blocked", 416, 192, 448, 224, {"look": {"kind": "boulder", "colors": ["a88a5c", "b9975a", "8c7049"], "tall": 0.7}}],
+          ["blocked", 224, 208, 288, 256, "the half-round mound of earth at the path's end; the chain hangs from it down the cliff", {"look": {"kind": "mound", "chain": true, "height": 0.86, "colors": ["884128", "ad6033", "bd7043", "dc9d62"], "anchor": {"eye": "descent", "rag": "be3522", "lamp": "ffc468"}}}],
+          ["blocked", 32, 32, 64, 64, "loose rocks along the gravel path", {"look": {"kind": "rock_pile", "count": 9, "colors": ["a45938", "cf9054", "904532", "7a3f2e"]}}],
+          ["blocked", 96, 176, 128, 208, {"look": {"kind": "standing_rock", "colors": ["834431", "6e3a30", "b46639", "915237", "d29155"], "height": 1.62, "cap": "ce995d", "hawk": {"flight": [2.8, 5.9]}, "occludes": true}}],
+          ["blocked", 416, 192, 448, 224, {"look": {"kind": "boulder", "colors": ["9f4526", "994f30", "cd804b", "733930"], "tall": 0.7, "lichen_color": "8f7c38"}}],
           ["blocked", 0, 0, 32, 256, "the barren slope west of the path"]
         ],
         "reach_from": "RoadSnowArrival",
@@ -202,10 +202,10 @@
           ["forest", 128, 640, 192, 784],
           ["forest", 128, 896, 192, 960],
           ["forest", -96, 912, 128, 960],
-          ["blocked", -48, 640, 80, 672, "the strange mirror on the north side, throwing the sunlight back down the 黄石穿林路", {"look": {"kind": "mirror", "height": 3.2}}],
-          ["blocked", 784, 1712, 816, 1744, "the iron gate, raised high; its frame either side", {"look": {"kind": "gate_pier", "height": 5.6, "colors": ["8a7a5a", "9a8864", "7a6a4e", "a89470"]}}],
-          ["blocked", 976, 1712, 1008, 1744, {"look": {"kind": "gate_pier", "height": 5.6, "colors": ["8a7a5a", "9a8864", "7a6a4e", "a89470"]}}],
-          ["blocked", 976, 1792, 1024, 1856, "canyon6: the great winch behind the gate", {"look": {"kind": "winch", "rotation": 0}}],
+          ["blocked", -48, 640, 80, 672, "the strange mirror on the north side, throwing the sunlight back down the 黄石穿林路", {"look": {"kind": "mirror", "patina": "558576", "colors": ["945b2c", "e6ae54", "4a2a1c"], "height": 3.65}}],
+          ["blocked", 784, 1712, 816, 1744, "the iron gate, raised high; its frame either side", {"look": {"kind": "gate_pier", "guide_side": 1, "occludes": true, "height": 5.6, "colors": ["785340", "997054", "704435", "bb895c"]}}],
+          ["blocked", 976, 1712, 1008, 1744, {"look": {"kind": "gate_pier", "guide_side": -1, "occludes": true, "height": 5.6, "colors": ["785340", "997054", "704435", "bb895c"]}}],
+          ["blocked", 976, 1792, 1024, 1856, "canyon6: the great winch behind the gate", {"look": {"kind": "winch", "hoist": "pass_gate", "occludes": true, "rotation": 0}}],
           ["cliff", 960, 448, 1136, 480],
           ["cliff", 1296, 448, 1344, 480],
           ["cliff", 960, 480, 1120, 512],
@@ -511,9 +511,9 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 48, 32, 336, 48, "weapons hung along the north wall, under the great 「武」", {"look": {"kind": "weapon_rack", "wood": "5a4a3c"}}],
-          ["blocked", 32, 64, 48, 256, "racks along the west wall", {"look": {"kind": "weapon_rack", "rotation": 90, "wood": "5a4a3c"}}],
-          ["blocked", 64, 272, 288, 288, "racks along the south wall", {"look": {"kind": "weapon_rack", "rotation": 180, "wood": "5a4a3c"}}]
+          ["blocked", 48, 32, 336, 48, "weapons hung along the north wall, under the great 「武」", {"look": {"kind": "weapon_rack", "wood": "5d3124", "arsenal": "pikes"}}],
+          ["blocked", 32, 64, 48, 256, "racks along the west wall", {"look": {"kind": "weapon_rack", "rotation": 90, "wood": "693923", "arsenal": "bows", "occludes": true}}],
+          ["blocked", 64, 272, 288, 288, "racks along the south wall", {"look": {"kind": "weapon_rack", "rotation": 180, "wood": "70402a", "arsenal": "honing"}}]
         ],
         "reach_from": "BlackmarketSwearArrival",
         "markers_in_middle": [],
@@ -597,7 +597,7 @@
           ["forest", 304, 0, 384, 256],
           ["forest", 80, 0, 128, 96],
           ["forest", 256, 0, 304, 96],
-          ["blocked", 128, 0, 256, 64, "the great yellow stone blocking the way north, blue light seeping round it", {"look": {"kind": "boulder", "colors": ["c9a85a", "d6b86a", "b9975a", "e0c47a"], "tall": 1.35, "chips": 5, "lichen_color": "7a8a9a"}}],
+          ["blocked", 128, 0, 256, 64, "the great yellow stone blocking the way north, blue light seeping round it", {"look": {"kind": "boulder", "colors": ["bf8e48", "daa959", "936538", "ead088"], "tall": 1.35, "chips": 8, "lichen_color": "617839", "slide_for": "canyon.bamboo3.gap", "seam_color": "6bbaef"}}],
           ["path", 32, 784, 96, 832, "fantasy1: the upper way, heavy with incense, up to the 幻影道 (第十章 A: lancheng_wilds; dream/tmp.c was only 整修中)"],
           ["chasm", 288, 800, 352, 864, "the lower way, reeking (evil/tmp.c, 整修中: not placed)"],
           ["forest", 0, 256, 96, 288, "tall, straight bamboo either side of the path; birds sing in it"],
@@ -743,7 +743,7 @@
           ["forest", 288, 128, 320, 192],
           ["forest", 128, 288, 192, 320],
           ["forest", 0, 128, 32, 192],
-          ["blocked", 48, 32, 112, 64, "the stone bookcase on the wall, glowing blue", {"look": {"kind": "bookcase", "wood": "6b6a62", "stone": true}}]
+          ["blocked", 48, 32, 112, 64, "the stone bookcase on the wall, glowing blue", {"look": {"kind": "bookcase", "wood": "526364", "stone": true, "inlay": "ae7a45"}}]
         ],
         "reach_from": "TrainGapArrival",
         "markers_in_middle": [],
@@ -949,6 +949,24 @@
           [
             "blocked",
             "canyon.camp1",
+            ["rel", 0.29, 0.85],
+            2.84,
+            1.05,
+            "a saddled remount by the south fence",
+            {"look": {"kind": "tethered_horse", "coat": "853e23", "mane": "231d22", "saddle": true, "cloth": "41485b", "occludes": true}}
+          ],
+          [
+            "blocked",
+            "canyon.camp2",
+            ["rel", 0.21, 0.19],
+            2.3,
+            1.88,
+            "grain unloaded by the mess fire",
+            {"look": {"kind": "cart", "cargo": "sacks", "sparrows": 3, "occludes": true}}
+          ],
+          [
+            "blocked",
+            "canyon.camp1",
             ["rel", 0.8, 0.06],
             1.88,
             0.6,
@@ -960,6 +978,9 @@
               }
             }
           ],
+          ["blocked", "canyon.camp1", ["rel", 0.28, 0.03], 1.0, 1.0, {"look": {"kind": "wine_jars", "count": 3}}],
+          ["blocked", "canyon.camp3", ["rel", 0.23, 0.045], 1.0, 1.0, {"look": {"kind": "baskets", "sewing": true}}],
+          ["blocked", "canyon.camp4", ["rel", 0.30, 0.955], 1.0, 1.0, {"look": {"kind": "wine_jars", "count": 4, "tipped": 1}}],
           [
             "blocked",
             "canyon.camp4",
@@ -970,7 +991,8 @@
             {
               "look": {
                 "kind": "table",
-                "set": "dice"
+                "set": "dice",
+                "throw_dice": true
               }
             }
           ],
@@ -1026,6 +1048,8 @@
             {
               "look": {
                 "kind": "campfire",
+                "cookfire": true,
+                "occludes": true,
                 "pot": true,
                 "range": 9.0
               }
@@ -1041,7 +1065,9 @@
             {
               "look": {
                 "kind": "well",
-                "cups": true
+                "cups": true,
+                "lantern": "efae46:glow",
+                "colors": ["735143", "936548", "ad8154", "735948"]
               }
             }
           ],
@@ -1279,11 +1305,51 @@
         "placed": {
           "canyon.camp1.door_guard.1": [
             "canyon.camp1",
-            ["rel", 0.125, 0.083]
+            ["rel", 0.14, 0.276]
           ],
           "canyon.camp1.door_guard.2": [
             "canyon.camp1",
-            ["rel", 0.125, 0.917]
+            ["rel", 0.14, 0.724]
+          ],
+          "canyon.camp3.guard1.1": [
+            "canyon.camp3",
+            ["rel", 0.27, 0.31]
+          ],
+          "canyon.camp3.guard1.2": [
+            "canyon.camp3",
+            ["rel", 0.73, 0.72]
+          ],
+          "canyon.camp4.guard1.1": [
+            "canyon.camp4",
+            ["rel", 0.865, 0.44]
+          ],
+          "canyon.camp4.guard1.2": [
+            "canyon.camp4",
+            ["rel", 0.835, 0.842]
+          ],
+          "canyon.camp4.guard2.1": [
+            "canyon.camp4",
+            ["rel", 0.728, 0.65]
+          ],
+          "canyon.camp5.leader1.1": [
+            "canyon.camp5",
+            ["rel", 0.25, 0.29]
+          ],
+          "canyon.camp5.leader1.2": [
+            "canyon.camp5",
+            ["rel", 0.75, 0.32]
+          ],
+          "canyon.camp7.vice_general.1": [
+            "canyon.camp7",
+            ["rel", 0.39, 0.426]
+          ],
+          "canyon.camp8.general.1": [
+            "canyon.camp8",
+            ["rel", 0.44, 0.205]
+          ],
+          "canyon.camp8.adviser.1": [
+            "canyon.camp8",
+            ["rel", 0.72, 0.45]
           ],
           "canyon.camp6.captain.1": [
             "canyon.camp6",

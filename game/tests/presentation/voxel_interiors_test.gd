@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
 const Work = preload("res://tests/runtime/snow_work_income_test.gd")
 const Still = preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing = preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -67,6 +68,18 @@ func run_all(tree: SceneTree) -> Dictionary:
 		if zone_id in [&"snow.school2",&"snow.herbshop"]:
 			_check(view.geometry.occluders.size()>3,"large new furnishings participate in local actor reveal")
 		_check(await MapPlaces.drive_to_zone(tree,map,zone_id),"walk from entry to the interior of "+String(zone_id))
+		if zone_id==&"snow.workplace":
+			_check_mill(view)
+		if zone_id==&"snow.smithy":
+			var irons := view.geometry.trade_props.irons
+			_check(irons.size()==1,"one heated billet on the anvil")
+			var struck := false
+			for i: int in 160:
+				if not irons.is_empty() and irons[0].is_processing():
+					struck = true
+					break
+				await tree.process_frame
+			_check(struck,"the smith at the normal spawn can land a blow on the iron")
 		# Leave room to either side of the player's body (the mill stands at the centre).
 		var clear: Vector2 = _clear_floor(map,zone_id)
 		_check(await MapPlaces.drive(tree,map,clear),"walk to clear floor for both screen-direction checks in "+String(zone_id))
@@ -189,6 +202,30 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree,2)
 	_check(tree.root.get_camera_3d()==null and tree.root.msaa_3d==initial_msaa,"leaving the world restores the viewport's camera and MSAA")
 	return {"assertions":assertions,"failures":failures}
+
+func _check_mill(view: WorldVoxelView) -> void:
+	var mill := view.geometry.find_child("RunningMill",true,false) as Mill
+	_check(mill!=null,"the workplace has one hand mill")
+	if mill==null:
+		return
+	var air := view.geometry.ambience
+	var night := air.night
+	air.night = 0.0
+	mill._miller._process(0.0)
+	mill._elapsed = 0.0 # Sample a feed stroke, not a pause between bursts.
+	var before := mill._runner.rotation.y
+	mill._process(0.25)
+	_check(mill._miller.visible and before!=mill._runner.rotation.y,"the miller drives the upper stone by day")
+	_check(mill._rice.any(func(grain: Node3D) -> bool: return grain.visible),"grain falls into the measure")
+	air.night = 1.0
+	mill._miller._process(0.0)
+	before = mill._runner.rotation.y
+	mill._process(0.25)
+	_check(not mill._miller.visible and before==mill._runner.rotation.y,"the mill stops when the miller goes home")
+	_check(not mill._rice.any(func(grain: Node3D) -> bool: return grain.visible),"no grain falls from the idle mill")
+	air.night = night
+	mill._miller._process(0.0)
+
 
 func _check_hidden_floor(tree: SceneTree, session: WorldSessionController, map: WorldMapController, view: WorldVoxelView) -> void:
 	var entry: Dictionary = view.geometry.passage_props[0]

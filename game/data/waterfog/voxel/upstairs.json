@@ -1,58 +1,98 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "palette": {"wood": ["80484a", "8a4e50", "76444a", "945456"], "wall": "e9e5da"},
+  "courtyard": true,
+  "camera_size": 15.8,
+  "detailed_people": true,
+  "player_reveal": 2.16,
+  "wall_height": 3.47,
+  "outside": "mist",
+  "palette": {
+    "wood": ["7d4032", "934b39", "864832", "85352d"],
+    "wall": "d0c7ae",
+    "beam": "5a2721",
+    "footing": ["54271e", "682d24", "783b2b", "5a3027"],
+    "floor_wear": {"floor_wood": "a96542", "floor_shop": "a5774a", "town_ground": "455856", "street": "8b8677", "floor_yard": "adbbaf"}
+  },
+  "light": {
+    "ambient": ["c3dad9", "829ec1"],
+    "ambient_energy": [0.491, 0.376],
+    "sun": ["fff4d5", "99cfe2"],
+    "sun_energy": [0.79, 0.29],
+    "sun_angle": {"day": [-44, -37], "night": [-57, 32]},
+    "lamp_glow": 1.02,
+    "window_glow": 1.01,
+    "carried": {"color": "ffddaf", "range": 4.1, "attenuation": 1.3, "day": 0, "night": 0.4}
+  },
   "surfaces": {
     "waterfog.west_2f": "floor_shop",
     "waterfog.forehall": "town_ground"
   },
   "ground": {
-    "floor_shop": {"colors": ["a8845a", "b08c60", "9e7c54", "b69466"], "note": "west_2f: a walkway of honey-coloured boards"},
-    "town_ground": {"style": "paving", "stones": ["4a5250", "525a58", "5a6260", "4e5654"], "worn": ["626a68"], "bed": "2e3432", "crack": "6a7270", "note": "聆啸厅: grey-green stone, like its five stones"},
-    "floor_yard": {"style": "paving", "stones": ["e6eae2", "dfe4dc", "eef1ea", "e2e7df"], "worn": ["d6dcd2"], "bed": "b8beb4", "note": "forehall.c: the terrace's white stone"}
+    "floor_shop": {"style": "planks", "colors": ["9f6336", "975f3b", "975935", "a3693a", "905931"], "worn": ["b5804e", "ba7841"], "note": "west_2f: a walkway of honey-coloured boards"},
+    "town_ground": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 2], "stones": ["375754", "445c58", "384849", "4f6665", "465654"], "worn": ["697573", "817d73"], "bed": "282d32", "joint": 0.024, "cracks": 0.058, "broken": 0.012, "sunk": 0.018, "tufts": 0, "crack": "282d32", "note": "聆啸厅: grey-green stone, like its five stones"},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [3, 4], "depths": [2, 2], "stones": ["c7cbba", "aab9ae", "b9c7bc", "c4c9b9", "adb8b2"], "worn": ["e4dcc3", "d7e2cd"], "bed": "7e8d88", "joint": 0.024, "cracks": 0.058, "broken": 0.012, "sunk": 0.018, "tufts": 0, "crack": "7e8d88", "moss": "597154", "note": "forehall.c: the terrace's white stone"},
+    "floor_wood": {"style": "planks", "colors": ["733b2b", "88472b", "81442e", "75402e", "8f4e35"], "worn": ["a75e36", "b77e4f"]},
+    "boundary": {"style": "void"}
   },
   "reshape": [
     {"rect": [512, 400, 1024, 544], "from": ["town_ground", "blocked"], "to": "floor_yard", "note": "forehall.c: 南面是一个大露台"}
   ],
   "props": [
+    {"kind": "cloud_sea", "at": [768, 280], "size": [3560, 2800], "elevation": -5.65, "undercast": true, "stratified": true, "atlas": false, "colors": ["31545e", "548891", "accfcf", "facd99"]},
+    {"kind": "far_peak", "at": [1074, 928], "size": [276, 237], "height": 5.8, "elevation": -5.5, "stratified": true, "atlas": false, "colors": ["3b5c67", "64848b", "9ab1ad"]},
+    {"kind": "far_peak", "at": [290, 789], "size": [236, 202], "height": 5.1, "elevation": -5.5, "stratified": true, "atlas": false, "colors": ["3b5c67", "64848b", "9ab1ad"]},
+    {"kind": "far_peak", "at": [446, -248], "size": [241, 207], "height": 7.9, "elevation": -5.5, "stratified": true, "atlas": false, "colors": ["3b5c67", "64848b", "9ab1ad"]},
+    {"kind": "far_peak", "at": [1234, -304], "size": [380, 326], "height": 9.7, "elevation": -5.5, "stratified": true, "atlas": false, "colors": ["3b5c67", "64848b", "9ab1ad"]},
+    {"kind": "cloud_sea", "at": [682, 746], "size": [1246, 522], "elevation": -3.5, "stratified": true, "atlas": false, "count": 36, "drift": 1.12},
+    {"kind": "leaf_drift", "at": [907, 478], "size": [95, 19], "colors": ["ad7f37", "905328", "935c25", "d4a963"], "elevation": 0.055},
+    {"kind": "leaf_drift", "at": [599, 495], "size": [48, 35], "colors": ["ad7f37", "905328", "935c25", "d4a963"], "elevation": 0.055},
+    {"kind": "light_shaft", "at": [912, 142], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.21, "night": 0.01, "soft": true, "haze": [0.024, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
+    {"kind": "gallery_eaves", "at": [632, 398], "size": [162, 46], "rotation": 0, "elevation": 3.64, "battens": "76332a", "moss": "818644", "tiles": ["204a52", "20646a", "327176", "254f5d", "317573"], "wear": 0.054, "occludes": true, "wall_mounted": true},
+    {"kind": "lantern_string", "at": [632, 409], "points": [[568, 410, 3.42], [696, 410, 3.42]], "spacing": 1.05, "sag": 0.16, "bells": true, "chimes": "bronze", "cord": "71251e", "metal": "b2824c", "occludes": true},
+    {"kind": "gallery_eaves", "at": [904, 398], "size": [162, 46], "rotation": 0, "elevation": 3.64, "battens": "76332a", "moss": "818644", "tiles": ["204a52", "20646a", "327176", "254f5d", "317573"], "wear": 0.054, "occludes": true, "wall_mounted": true},
+    {"kind": "lantern_string", "at": [904, 409], "points": [[840, 410, 3.42], [968, 410, 3.42]], "spacing": 1.05, "sag": 0.16, "bells": true, "chimes": "bronze", "cord": "71251e", "metal": "b2824c", "occludes": true},
     {"kind": "stairwell", "at": [192, 216], "size": [64, 64], "note": "west_2f.c: the stairs down"},
     {"kind": "stairwell", "at": [1344, 216], "size": [64, 64]},
-    {"kind": "drop", "at": [288, 384], "size": [320, 128], "below": "e0ddd4", "rug": "6f8a96", "note": "west_2f.c: 侧厅是挑高建筑, the hall below with its white stone floor"},
-    {"kind": "drop", "at": [1248, 384], "size": [320, 128], "below": "8a5a3c", "rug": "7a3a30"},
-
-    {"kind": "window", "at": [320, 116], "size": [64, 16]},
-    {"kind": "hanging_lantern", "at": [336, 224], "flicker": 0.06},
-    {"kind": "wall_scroll", "at": [112, 220], "size": [40, 8], "rotation": 90, "wall_mounted": true},
-    {"kind": "runner", "at": [336, 240], "size": [224, 48], "note": "the walkway from the stairs to the door"},
-
-    {"kind": "window", "at": [1216, 116], "size": [64, 16]},
-    {"kind": "hanging_lantern", "at": [1200, 224], "flicker": 0.06, "paper": "d8452f:glow"},
+    {"kind": "drop", "at": [288, 384], "size": [320, 128], "below": "b5b9ab", "rug": "6f8a96", "note": "west_2f.c: 侧厅是挑高建筑, the hall below with its white stone floor", "depth": 3.0},
+    {"kind": "drop", "at": [1248, 384], "size": [320, 128], "below": "75402c", "rug": "7a3a30", "depth": 3.0},
+    {"kind": "window", "at": [320, 125], "size": [86, 12], "rotation": 0, "wall_mounted": true, "open_view": {"sky": "b5c8ca", "bands": ["8da5a7", "647c78", "426567", "3b5747"]}},
+    {"kind": "hanging_lantern", "at": [336, 224], "height": 3.27, "ribbed": 0.64, "paper": "ad4029", "glow": "ffca87", "flicker": 0.042},
+    {"kind": "wall_scroll", "at": [112, 220], "size": [40, 8], "rotation": 90, "wall_mounted": true, "birds": true, "bloom": "dc5e54", "bird": "375972"},
+    {"kind": "runner", "at": [336, 240], "size": [224, 48], "note": "the walkway from the stairs to the door", "weave": "leaf", "cloth": "83322a", "border": "c88a52", "motif": "c8754d"},
+    {"kind": "window", "at": [1216, 125], "size": [86, 12], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [1200, 224], "height": 3.27, "ribbed": 0.64, "paper": "cc7d39", "glow": "ffca87", "flicker": 0.042},
     {"kind": "wall_scroll", "at": [1424, 220], "size": [40, 8], "rotation": -90, "calligraphy": true, "wall_mounted": true},
-    {"kind": "runner", "at": [1200, 240], "size": [224, 48]},
-
-    {"kind": "closed_door", "at": [768, 104], "size": [96, 16], "wall_mounted": true, "note": "forehall.c: 往北则是水烟阁主所居的春秋水色斋 (no room: shut)"},
-    {"kind": "sign", "at": [768, 108], "size": [128, 16], "text": "春秋水色斋", "board": "1e3436", "letters": "efcd6c:glow", "frame": "b89548", "height": 3.0, "tall": 0.6, "wall_mounted": true},
-    {"kind": "window", "at": [608, 116], "size": [64, 16]},
-    {"kind": "window", "at": [928, 116], "size": [64, 16]},
-    {"kind": "wall_scroll", "at": [512, 220], "size": [48, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
-    {"kind": "rug", "at": [768, 256], "size": [352, 160], "cloth": "2f5a5c", "border": "c9a24a", "motif": "6a9a96"},
-    {"kind": "hanging_lantern", "at": [656, 288], "flicker": 0.05},
-    {"kind": "hanging_lantern", "at": [880, 288], "flicker": 0.05},
-    {"kind": "balustrade", "at": [768, 560], "size": [512, 16], "jade": true, "note": "the terrace's railing (the hall's south wall, cut low)"},
-    {"kind": "pot", "at": [536, 520]},
-    {"kind": "pot", "at": [1000, 520]},
-    {"kind": "pot", "at": [720, 448]},
-    {"kind": "hanging_lantern", "at": [560, 432], "flicker": 0.08, "note": "lanterns hung over the terrace's corners"},
-    {"kind": "hanging_lantern", "at": [976, 432], "flicker": 0.08}
+    {"kind": "runner", "at": [1200, 240], "size": [224, 48], "weave": "waves", "cloth": "29484a", "border": "c88a52", "motif": "648e80"},
+    {"kind": "closed_door", "at": [768, 129], "size": [96, 16], "wall_mounted": true, "note": "forehall.c: 往北则是水烟阁主所居的春秋水色斋 (no room: shut)", "color": "61241b", "trim": "b6884c"},
+    {"kind": "sign", "at": [768, 135], "size": [128, 16], "text": "春秋水色斋", "board": "1e3436", "letters": "e0bd78", "frame": "b58b50", "height": 2.91, "tall": 0.6, "wall_mounted": true, "fit": true, "pixel_size": 0.0115, "hanger": 0.21},
+    {"kind": "lath_window", "at": [608, 126], "size": [96, 10], "paper": "ebd0a2", "frame": "642a22", "torn": 0, "wall_mounted": true},
+    {"kind": "lath_window", "at": [928, 126], "size": [96, 10], "paper": "ebd0a2", "frame": "642a22", "torn": 0, "wall_mounted": true},
+    {"kind": "rug", "at": [768, 256], "size": [352, 160], "cloth": "1f484d", "border": "c29d5c", "motif": "679888", "weave": "waves", "elevation": 0.061},
+    {"kind": "hanging_lantern", "at": [617, 247], "height": 3.27, "ribbed": 0.745, "paper": "bd7c39", "glow": "ffca87", "flicker": 0.042},
+    {"kind": "hanging_lantern", "at": [919, 247], "height": 3.27, "ribbed": 0.745, "paper": "bd7c39", "glow": "ffca87", "flicker": 0.042},
+    {"kind": "hanging_lantern", "at": [560, 432], "height": 3.05, "ribbed": 0.56, "paper": "a74923", "glow": "ffc177", "flicker": 0.04},
+    {"kind": "hanging_lantern", "at": [976, 432], "height": 3.05, "ribbed": 0.56, "paper": "ad4d22", "glow": "ffc177", "flicker": 0.052},
+    {"kind": "balustrade", "at": [768, 560], "size": [512, 16], "jade": true, "note": "the terrace's railing (the hall's south wall, cut low)", "carving": "cloud", "height": 0.74, "colors": ["a8b5ae", "e1ddc7", "869a93"], "kerb": "83928c", "perches": [0.15, 0.78]}
   ],
-  "life": {"waterfog.west_2f": {"walls": "plaster"}, "waterfog.east_2f": {"walls": "plaster"}},
-  "ambience": {"dust": [{"rect": [616, 248, 696, 328], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp in 聆啸厅"}]},
+  "life": {
+    "waterfog.west_2f": {"walls": "plaster"},
+    "waterfog.east_2f": {"walls": "plaster"},
+    "waterfog.forehall": {"hang": 0.01, "hangings": ["wall_scroll:calligraphy"]}
+  },
   "actors": {
     "default": {"coat": "6a6a5a"}
   },
   "entrances": {
     "waterfog.west_2f.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false},
     "waterfog.east_2f.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}
+  },
+  "wall_looks": [
+    {"rect": [96, 96, 480, 480], "style": "boards", "colors": ["804221", "935335", "965035", "7e3924"]},
+    {"rect": [1056, 96, 1440, 480], "style": "boards", "colors": ["69382c", "86402d", "7e3b29", "866044"]}
+  ],
+  "ambience": {
+    "fall": [{"rect": [546, 408, 980, 523], "count": 14, "height": 3.7, "colors": ["ad7f37", "905328", "935c25", "d4a963"], "wind": [0.92, 0.11]}],
+    "birds": [{"at": [1020, 760], "radius": 180, "count": 2, "height": -0.6, "color": "293f46"}]
   }
 }

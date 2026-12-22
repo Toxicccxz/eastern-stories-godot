@@ -2,11 +2,12 @@ class_name GrowthMoments
 extends CanvasLayer
 
 ## 成长时刻 (DECISIONS「练功演出」): a gain of the player's marked for a moment — a banner in the
-## interface's own face (MomentBanner, a dark scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
+## interface's own face (MomentBanner, a short paper scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
 ## a sound, and on the player's own figure an art of light (growth.json `moments`). What was
 ## gained is read off the player's state (GrowthWatch) every check_seconds, whatever gave it.
 ## One at a time, the others waiting their turn; during a fight they wait for its end (its own
-## show has the screen). Over every window (a level gained in the menu is seen there too).
+## show has the screen). One a fight or a scene cuts short before it could be read has its turn
+## again after. Over every window (a level gained in the menu is seen there too).
 ## Presentation only: it takes no input, holds nothing and changes nothing; with the feel's
 ## growth_moment_ms at 0 nothing is looked at or shown.
 
@@ -17,6 +18,8 @@ const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const LAYER: int = 63
 ## The gap between one moment and the next.
 const GAP: float = 0.15
+## How long the screen has been free before a moment takes it: not between two lines of a scene.
+const SETTLE: float = 0.3
 ## The story's things are looked for every this many looks (the pack is put together for it).
 const ITEMS_EVERY: int = 4
 # TRANSLATORS: 成长时刻, a skill gained a level: {skill} its name, {level} the level now.
@@ -29,6 +32,12 @@ const TEXT_MAXIMUM_UP: String = "{power}上限　{value}"
 const TEXT_APPRENTICED: String = "拜入　{family}"
 # TRANSLATORS: 成长时刻, the player took a master who has no family: {master} the master.
 const TEXT_MASTER: String = "拜师　{master}"
+# TRANSLATORS: Quest scroll, the first time a quest enters the journal.
+const TEXT_QUEST_STARTED: String = "任务开启　{title}"
+# TRANSLATORS: Quest scroll, a new step on an existing quest.
+const TEXT_QUEST_UPDATED: String = "任务更新　{title}"
+# TRANSLATORS: Quest scroll, a quest cut short.
+const TEXT_QUEST_LAPSED: String = "任务中止　{title}"
 # TRANSLATORS: 成长时刻, a quest ended: {title} its name.
 const TEXT_QUEST_DONE: String = "任务完成　{title}"
 # TRANSLATORS: 成长时刻, a thing a story turns on came into the player's hands: {item} its name.
@@ -39,12 +48,21 @@ const POWER_NAMES: Dictionary[StringName, String] = {
 
 var watch := GrowthWatch.new()
 var banner: MomentBanner
+var quest_banner: QuestBanner
 ## Each moment shown so far, as [kind, text] (tests, kits), newest last.
 var shown: Array[Array] = []
 var _session: WorldSessionController
 var _queue: Array[GrowthWatch.Moment] = []
+## Already announced on a panel. Only the destination still needs to be read on the map.
+var _objectives: Array[GrowthWatch.Moment] = []
+var _current_quest: GrowthWatch.Moment
+## The one whose scroll is up (or was last).
+var _current: GrowthWatch.Moment
+var _showing_objective: bool = false
 var _wait: float = 0.0
 var _busy: float = 0.0
+## Seconds since something else last had the screen (_may_show()).
+var _free: float = SETTLE
 var _looks: int = 0
 ## Whose state was looked at last: another one (a journey loaded) is taken in afresh.
 var _state: CharacterState
@@ -67,11 +85,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	banner = MomentBanner.new()
 	banner.name = "Banner"
-	var look: Dictionary = GrowthFx.moments().get("banner", {})
-	for key: String in ["silk", "mount", "trim", "ink"]:
-		if Color.html_is_valid(String(look.get(key, ""))):
-			banner.set(key, Color(String(look[key])))
 	add_child(banner)
+	quest_banner = QuestBanner.new()
+	add_child(quest_banner)
 
 
 func _exit_tree() -> void:
@@ -90,6 +106,17 @@ func _process(delta: float) -> void:
 		visible = not paused
 	if paused or not _on():
 		return
+	if not _objectives.is_empty() and not ObjectiveHints.shown:
+		_objectives.clear()
+	_free = _free + delta if _may_show() else 0.0
+	if quest_banner.visible:
+		_advance_quest(delta)
+	elif banner.visible:
+		if _may_show():
+			_fit_hud(banner)
+			banner.advance(delta)
+		else:
+			_cut_short(banner)
 	# A fight (or a scene) has the figure now: the bow lets go of it.
 	if _pose != null and _pose.is_valid() and not _may_show():
 		_pose.kill()
@@ -97,8 +124,81 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0 and not held:
 		look_now()
 	_busy = maxf(0.0, _busy - delta)
-	if _busy <= 0.0 and not _queue.is_empty() and _may_show():
+	if _busy > 0.0 or (_queue.is_empty() and _objectives.is_empty()) or _free < SETTLE:
+		return
+	if not _queue.is_empty():
 		_show(_queue.pop_front())
+	elif not _reading():
+		_show(_objectives.pop_front(), true)
+
+
+## A fight, a scene or a spoken line has taken the screen from `scroll`. Unless it had been up
+## long enough to read, what it told goes first in the queue again (a newer word of the same thing
+## already waiting replaces it, as ever).
+func _cut_short(scroll: PaperScroll) -> void:
+	var unread: bool = not scroll.was_read()
+	scroll.hide()
+	_busy = 0.0
+	_current_quest = null
+	if not unread or _current == null:
+		return
+	if _showing_objective:
+		_objectives.push_front(_current)
+		return
+	var later: Array[GrowthWatch.Moment] = _queue
+	_queue = []
+	var most := int(GrowthFx.moments().get("queue", 4))
+	_enqueue(_current, most)
+	for moment: GrowthWatch.Moment in later:
+		_enqueue(moment, most)
+
+
+func _advance_quest(delta: float) -> void:
+	if not _may_show():
+		_cut_short(quest_banner)
+		return
+	var reading := _reading()
+	if _showing_objective and (reading or not ObjectiveHints.shown or not _queue.is_empty()):
+		# A destination only gets one turn. A new panel or a new gain takes priority.
+		quest_banner.hide()
+		_busy = 0.0
+		return
+	if reading or (not ObjectiveHints.shown and _current_quest != null):
+		if quest_banner.shorten() and _current_quest != null:
+			_remember(_current_quest)
+	elif quest_banner.compact and _objectives.has(_current_quest):
+		# Leaving mid-notice: go straight to the destination without first folding.
+		quest_banner.hide()
+		_busy = 0.0
+		return
+	_fit_hud(quest_banner)
+	quest_banner.advance(delta)
+
+
+func _fit_hud(scroll: PaperScroll) -> void:
+	var hud := _session.shared_ui()
+	var card_right := hud.card_rect().end.x if hud.visible and not hud.menu.is_presented() else 0.0
+	scroll.fit_hud(card_right, hud.frame_rect().position.y)
+
+
+func paper_rect() -> Rect2:
+	if not visible or not is_node_ready():
+		return Rect2()
+	return quest_banner.paper_rect() if quest_banner.visible else banner.paper_rect()
+
+
+## Going back from 打听 to 查看 is still inside the same window.
+func _reading() -> bool:
+	var hud := _session.shared_ui()
+	return hud.panel_open() or hud.menu.is_presented() or hud.dialogue_box.is_open() or (is_instance_valid(hud.rest_overlay) and hud.rest_overlay.shown())
+
+
+func _remember(moment: GrowthWatch.Moment) -> void:
+	if not ObjectiveHints.shown:
+		return
+	_objectives.append(moment)
+	if _objectives.size() > maxi(1, int(GrowthFx.moments().get("queue", 4))):
+		_objectives.pop_front()
 
 
 ## Whether moments are shown at all now: the feel asks for them and a journey is under way.
@@ -116,13 +216,11 @@ func look_now() -> void:
 	var state: CharacterState = _session.player_runtime().state
 	if state != _state:
 		_state = state
-		watch.reset()
-		_queue.clear()
-		_looks = 0
-	if _looks % ITEMS_EVERY == 0:
+		take_in()
+	if _looks % ITEMS_EVERY == 0 or watch.journal_changed(state):
 		_key_items = _held_key_items()
 	_looks += 1
-	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3))):
+	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains()):
 		_enqueue(moment, int(data.get("queue", 4)))
 
 
@@ -131,6 +229,16 @@ func look_now() -> void:
 func take_in() -> void:
 	watch.reset()
 	_queue.clear()
+	_objectives.clear()
+	_current_quest = null
+	_current = null
+	_showing_objective = false
+	_looks = 0
+	_busy = 0.0
+	if is_instance_valid(quest_banner):
+		quest_banner.hide()
+	if is_instance_valid(banner):
+		banner.hide()
 
 
 ## The story's things in the player's pack now (items.json `quest`), by definition id.
@@ -148,10 +256,29 @@ func _held_key_items() -> Array[StringName]:
 func _enqueue(moment: GrowthWatch.Moment, most: int) -> void:
 	if not GrowthFx.moments().get("kinds", {}).has(String(moment.kind)):
 		return
+	if GrowthWatch.QUEST_KINDS.has(moment.kind):
+		# An update supersedes the old destination, and a terminal result cancels it.
+		for index: int in _objectives.size():
+			if _objectives[index].subject == moment.subject and _objectives[index].chain == moment.chain:
+				_objectives.remove_at(index)
+				break
+		if _current_quest != null and _current_quest.subject == moment.subject and _current_quest.chain == moment.chain:
+			if quest_banner.visible:
+				quest_banner.hide()
+				_busy = 0.0
+			_current_quest = null
 	for index: int in _queue.size():
-		if _queue[index].kind == moment.kind and _queue[index].subject == moment.subject:
-			_queue[index] = moment
-			return
+		var pending := _queue[index]
+		if pending.subject != moment.subject or pending.chain != moment.chain:
+			continue
+		if GrowthWatch.QUEST_KINDS.has(moment.kind) and GrowthWatch.QUEST_KINDS.has(pending.kind):
+			# Keep the opening heading, but show only the most recent destination.
+			if pending.kind == GrowthWatch.QUEST_STARTED and moment.kind == GrowthWatch.QUEST_UPDATED:
+				moment.kind = pending.kind
+		elif pending.kind != moment.kind:
+			continue
+		_queue[index] = moment
+		return
 	_queue.append(moment)
 	while _queue.size() > maxi(1, most):
 		var drop: int = 0
@@ -206,18 +333,23 @@ static func _words_of(moment: GrowthWatch.Moment) -> String:
 			if family != null and not family.display_name.is_empty():
 				return _t(TEXT_APPRENTICED).format({"family": _t(family.display_name)})
 			return _t(TEXT_MASTER).format({"master": _t(moment.master_name)})
-		GrowthWatch.QUEST_DONE:
-			for quest: StoryQuestDefinition in catalog.story_quests():
-				if quest.quest_id == moment.subject:
-					return _t(TEXT_QUEST_DONE).format({"title": _t(quest.title)})
-			return ""
+		GrowthWatch.QUEST_STARTED, GrowthWatch.QUEST_UPDATED, GrowthWatch.QUEST_DONE, GrowthWatch.QUEST_LAPSED:
+			var quest := catalog.story_quest(moment.subject)
+			if moment.chain == null and quest == null:
+				return ""
+			var title := moment.chain.title if moment.chain != null else quest.title
+			var heading: String = {
+				GrowthWatch.QUEST_STARTED: TEXT_QUEST_STARTED, GrowthWatch.QUEST_UPDATED: TEXT_QUEST_UPDATED,
+				GrowthWatch.QUEST_DONE: TEXT_QUEST_DONE, GrowthWatch.QUEST_LAPSED: TEXT_QUEST_LAPSED,
+			}[moment.kind]
+			return _t(heading).format({"title": _t(title)})
 		GrowthWatch.KEY_ITEM:
 			var item: ItemContentDefinition = catalog.item(moment.subject)
 			return _t(TEXT_KEY_ITEM).format({"item": _t(item.display_name)}) if item != null else ""
 	return ""
 
 
-func _show(moment: GrowthWatch.Moment) -> void:
+func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	var data: Dictionary = GrowthFx.moments()
 	var look: Dictionary = data.get("kinds", {}).get(String(moment.kind), {})
 	var tier: Dictionary = data.get("tiers", {}).get(String(look.get("tier", "small")), {})
@@ -225,9 +357,19 @@ func _show(moment: GrowthWatch.Moment) -> void:
 	var text: String = text_of(moment)
 	if text.is_empty() or seconds <= 0.0:
 		return
-	var area: Vector2 = banner.get_size()
-	var middle := Vector2(area.x / 2.0, area.y * float(data.get("y", 0.3)))
-	banner.present(text, middle, Color(String(look.get("accent", "d9a441"))), seconds, int(tier.get("font", 36)))
+	var accent := Color(String(look.get("accent", "d9a441")))
+	_current = moment
+	if GrowthWatch.QUEST_KINDS.has(moment.kind):
+		if not _show_quest(moment, text, accent, seconds, look, objective_only):
+			return
+		if objective_only:
+			# The gain, its sound and the figure's reaction were already shown.
+			_busy = seconds + GAP
+			return
+	else:
+		_showing_objective = false
+		_fit_hud(banner)
+		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
 	var sound := StringName(String(look.get("sound", "")))
@@ -252,6 +394,43 @@ func _show(moment: GrowthWatch.Moment) -> void:
 		_pose.tween_interval(seconds * 0.45)
 		_pose.tween_property(person, "react_amount", 0.0, seconds * 0.25).set_ease(Tween.EASE_IN_OUT)
 		_pose.tween_callback(_stand.bind(person))
+
+
+## Resolve the objective when the queue reaches this scroll. The player can
+## keep talking, change language or turn hints off during another moment.
+func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, seconds: float, look: Dictionary, objective_only: bool) -> bool:
+	var hud := _session.shared_ui()
+	var line: String
+	var next: String = ""
+	var row := hud.player_objective
+	if moment.chain != null:
+		line = moment.chain.line
+		if not objective_only:
+			next = moment.entry.next
+		elif not JournalLog.finished(_state, moment.chain):
+			var views := JournalLog.shown(_state, [moment.chain])
+			if not views.is_empty():
+				next = views[0].entries[-1].next
+		if hud.player_advice.is_visible_in_tree():
+			row = hud.player_advice
+	else:
+		var quest := GameContent.catalog().story_quest(moment.subject)
+		line = quest.line
+		if StoryQuestLog.is_active(_state, quest):
+			var step := StoryQuestLog.current_step(_state, quest)
+			if step != null:
+				next = step.objective
+	var detail := ShownText.of(_t(next)) if ObjectiveHints.shown else ""
+	if objective_only and detail.is_empty():
+		return false
+	_current_quest = moment if not detail.is_empty() and moment.kind in [GrowthWatch.QUEST_STARTED, GrowthWatch.QUEST_UPDATED] else null
+	_showing_objective = objective_only
+	var brief := _reading()
+	if brief and _current_quest != null:
+		_remember(moment)
+	_fit_hud(quest_banner)
+	quest_banner.present(_t(StoryQuestDefinition.LINE_TITLES[line]), text, detail, accent, seconds, row, StringName(look.get("fold_sound", "")), brief)
+	return true
 
 
 func _stand(person: Variant) -> void:

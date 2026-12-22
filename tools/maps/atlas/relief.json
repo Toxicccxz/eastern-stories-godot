@@ -1,0 +1,6 @@
+{
+	"snow.outdoor":    {"height": 6, "scale": 1.0,  "trees": "peach"},
+	"snow.highway":    {"height": 8, "scale": 0.68, "trees": "blossom"},
+	"temple.mountain": {"height": 28, "scale": 1.12, "trees": "pine", "rise": 0.49},
+	"temple.grounds":  {"height": 72, "scale": 1.16, "trees": "pine"}
+}

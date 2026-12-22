@@ -2,47 +2,91 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
+  "camera_size": 13.1,
   "note": "镇外小院 (native:snow/rain_yard, rain_house; 师娘彩蛋 A): a small yard inside a low earth wall with grass on its top, the woodpile against the east wall, the middle trodden bare in a ring; three tiled rooms north of it — an old desk by the window, an empty scabbard on a peg, a blue curtain to the inner room, a kettle on the stove, a string of dried chillies under the eaves. Poor, plain, swept, used every day.",
   "palette": {
+    "footing": ["342629", "534133", "6b5243", "775944", "8b623f"],
     "wood": ["7a6248", "8a7054", "6a543c"],
-    "wall": "c2b596"
+    "wall": "c2b596",
+    "beam": "644330",
+    "floor_wear": {"floor_wood": "996544", "floor_yard": "a28160"}
   },
-  "wall_height": 2.5,
+  "wall_height": 3.13,
   "wall_looks": [
-    {"rect": [-400, -40, 400, 480], "style": "earth", "wall": "a88e66", "colors": ["a88e66", "9c8460", "b09670", "94794f"], "note": "the yard's rammed-earth wall"},
-    {"rect": [-320, -480, 300, -40], "style": "plaster", "wall": "c2b596", "colors": ["c2b596", "b8ab8c", "ae9f80", "cabf9e"], "note": "the house's old plaster"}
+    {"rect": [-288, -448, 256, -32], "style": "plaster", "wall": "c8b698", "tile_roof": "gable", "tiles": ["374248", "505d59", "556064", "5b605b"]},
+    {"rect": [-376, -32, 365, 464], "style": "earth", "wall": "a88e66", "colors": ["a88e66", "9c8460", "b09670", "94794f"], "note": "the yard's rammed-earth wall"}
   ],
   "door_looks": {},
   "ground": {
-    "floor_yard": {"style": "scree", "colors": ["9a8c70", "a4967a", "8e8066"], "gravel": 0.15, "stones": 0.02, "pebbles": ["b0a48a", "a09478"], "note": "bare earth, trodden pale"},
-    "floor_wood": {"style": "boards", "colors": ["7a6248", "8a7054", "6a543c"], "note": "old boards, scrubbed"},
+    "floor_wood": {"style": "planks", "colors": ["77492f", "915e3f", "83563a", "895631", "774934"]},
+    "floor_yard": {"style": "scree", "packed": true, "clean": true, "colors": ["674738", "79573c", "8c6545", "a37952", "ad8961"], "gravel": 0.13, "stones": 0.005, "pebbles": ["b78c64", "865c40", "b8a57e"]},
     "boundary": {"style": "scree", "colors": ["8c866e", "969078", "827c66"], "gravel": 0.3, "stones": 0.03, "pebbles": ["a8a28c", "9a947e"]}
   },
   "flora": {
     "grass_density": 0.05,
-    "density": {"floor_yard": 0.02, "floor_wood": 0.0, "boundary": 0.45},
+    "density": {"floor_yard": 0.02, "floor_wood": 0, "boundary": 0.45},
     "grass_colors": ["7c8c4c", "8c9c56", "6e7e42", "98a45e"],
-    "flower_threshold": 1.0,
+    "flower_threshold": 1,
     "tree_kinds": [],
     "wind": 0.35,
-    "butterflies": 0
+    "butterflies": 0,
+    "areas": [
+      {"rects": [[-118, 158, 26, 261], [-93, 135, 3, 286]], "ground_styles": {"floor_yard": {"style": "scree", "packed": true, "clean": true, "colors": ["775338", "835e40", "9c754c", "a87f59", "b79268"], "gravel": 0.13, "stones": 0.005, "pebbles": ["b78c64", "865c40", "b8a57e"]}}},
+      {"rects": [[-136, 96, 44, 318], [-177, 126, 85, 289], [-193, 163, 101, 254]], "ground_styles": {"floor_yard": {"style": "scree", "packed": true, "clean": true, "colors": ["936947", "a27c52", "b0895d", "bd986e", "c7a074"], "gravel": 0.02, "stones": 0.005, "pebbles": ["b78c64", "865c40", "b8a57e"]}}, "note": "rain_yard: a broken pale loop scuffed clear by the same footwork every day."}
+    ]
   },
   "life": {
-    "snow.rain_house": {"walls": "plaster"}
+    "snow.rain_house": {
+      "walls": "plaster",
+      "hangings": ["string_hang:garlic", "straw_cape", "calendar"],
+      "hang": 0.09,
+      "grime": 0.29,
+      "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "smoke", "max": 1}, {"kind": "moths", "max": 1}]
+    },
+    "snow.rain_yard": {"hangings": ["straw_cape", "tool_hooks:sickles"], "spread": 0.04}
   },
   "props": [
-    {"kind": "window", "at": [-144, -444], "size": [64, 16], "rotation": 0, "note": "the window over the desk, its paper new"},
-    {"kind": "wall_sword", "at": [112, -444], "size": [40, 8], "wall_mounted": true, "note": "the empty scabbard on its peg, the tassel new"},
-    {"kind": "curtain", "at": [-284, -200], "size": [64, 16], "rotation": 90, "note": "the blue curtain to the inner room"},
-    {"kind": "candlestick", "at": [-200, -360], "size": [12, 12], "elevation": 1.2, "height": 0.4, "note": "the lamp on the desk"},
-    {"kind": "glow", "at": [-160, -330], "color": "ffc078", "day": 0.1, "night": 0.75, "range": 5.0, "height": 1.0},
-    {"kind": "string_hang", "goods": "chili", "at": [120, -36], "size": [48, 16], "wall_mounted": true, "note": "a string of dried chillies under the eaves"},
-    {"kind": "hanging_lantern", "at": [-16, -8], "note": "a paper lantern under the eaves, over the door to the yard"}
+    {"kind": "window", "at": [-149, -411], "size": [103, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "wall_sword", "at": [106, -412], "size": [64, 12], "height": 2.1, "sheath": "492426", "wall_mounted": true},
+    {"kind": "silk_curtain", "at": [-250, -200], "rotation": 90, "size": [76, 12], "colors": ["31527a", "456a8d", "3b617d", "31506e"], "height": 2.56, "rod": "523424", "wall_mounted": true},
+    {"kind": "glow", "at": [-132, -290], "color": "ffd196", "day": 0.12, "night": 0.95, "range": 4.4, "height": 1.93},
+    {"kind": "string_hang", "goods": "chili", "at": [114, 3], "size": [54, 16], "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-84, 3], "height": 2.65, "glow": "ffc477", "paper": "eda55a", "ribbed": 0.78, "flicker": 0.073},
+    {"kind": "ferns", "at": [-296, 253], "count": 6, "scale": 0.57},
+    {"kind": "ferns", "at": [273, 205], "count": 5, "scale": 0.53},
+    {"kind": "ferns", "at": [-276, 107], "count": 4, "scale": 0.75},
+    {"kind": "bush", "at": [-289, 300], "size": [47, 45], "colors": ["526631", "69823d", "829043"]},
+    {"kind": "tree", "at": [-344, 88], "size": [12, 12], "occludes": true, "species": "maple", "scale": 0.84, "variant": 5, "layered": true, "colors": ["453c29", "544934", "656124", "728532", "86a736", "a6b943", "b5a836", "c9c13d"], "wall_mounted": true, "rotation": 51},
+    {"kind": "tree", "at": [328, 335], "size": [12, 12], "occludes": true, "species": "old_pine", "scale": 1.07, "variant": 1, "layered": true, "colors": ["283939", "2f503d", "496d47", "71894a", "819056", "bbc870"], "wall_mounted": true}
   ],
   "actors": {
-    "default": {
-      "coat": "887b56"
-    }
+    "default": {"coat": "887b56"}
+  },
+  "detailed_people": true,
+  "light": {
+    "sun_angle": {"dawn": [-19, -44], "day": [-43, -52], "dusk": [-22, 57], "night": [-47, -57]},
+    "sun": {"day": "ffedbd", "dawn": "ffd78e", "dusk": "ff9e60", "night": "a2c1ff", "midnight": "7891d3"},
+    "sun_energy": [0.99, 0.52],
+    "sky": {"day": "739192", "dawn": "ab8874", "dusk": "95534a"},
+    "ambient": ["97b8c6", "7392d6"],
+    "ambient_energy": [0.71, 0.72],
+    "bloom": {"threshold": 0.8, "intensity": 0.79, "strength": 0.93, "bloom": 0.043},
+    "window_glow": 1.51,
+    "lamp_glow": 1.26,
+    "carried": {"color": "ffe2a7", "range": 4.2, "day": 0.03, "night": 0.57},
+    "areas": [
+      {"rect": [-330, -493, 309, -29], "sun_energy": [0.59, 0.32], "ambient": ["bbb9c7", "84829f"], "ambient_energy": [0.53, 0.39]}
+    ]
+  },
+  "ambience": {
+    "fall": [
+      {"rect": [-297, 22, -120, 342], "count": 9, "height": 3.8, "colors": ["a0b360", "b89049", "889f50"], "wind": [0.36, 0.15]}
+    ],
+    "fireflies": [
+      {"rect": [-286, 22, -180, 378], "count": 6, "height": 0.88, "color": "c4f183"}
+    ],
+    "orioles": [
+      {"at": [-221, 128], "cover": [-299, 321], "size": 0.71}
+    ]
   }
 }

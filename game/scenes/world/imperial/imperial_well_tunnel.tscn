@@ -227,15 +227,15 @@ layout_path = "res://data/imperial/voxel/well_tunnel.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-208, -96)
-metadata/look = {"kind": "rock_pile"}
+metadata/look = {"kind": "fallen_bricks", "colors": ["645c58", "4d5358", "816c60", "655654"], "moss": "53653a"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(176, 80)
-metadata/look = {"kind": "rock_pile"}
+metadata/look = {"kind": "fallen_bricks", "colors": ["85675e", "55545a", "997a6c", "725956"], "mouse": [-138, 45], "stubs": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, 320)
-metadata/look = {"kind": "crocks"}
+metadata/look = {"kind": "broken_bucket", "wood": "905937", "iron": "52545a", "rope": "c9a060"}
 metadata/footprint = Vector2(32, 32)

@@ -4,8 +4,15 @@ extends RefCounted
 ## come from Furnishings; these reusable forms contain no region or gameplay logic.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+const Weaver = preload("res://presentation/voxel/props/voxel_weaver.gd")
+const Salon = preload("res://presentation/voxel/props/voxel_salon.gd")
+const Counting = preload("res://presentation/voxel/props/voxel_counting_desk.gd")
+const Fittings = preload("res://presentation/voxel/props/voxel_craft_fittings.gd")
+const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
+const Magistrate = preload("res://presentation/voxel/props/voxel_magistrate.gd")
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
+const Arsenal = preload("res://presentation/voxel/props/voxel_arsenal.gd")
 var irons: Array[HotIron] = []
 var s: Shapes
 var root: Node3D
@@ -24,10 +31,16 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	var cloth: String = String(data.get("cloth","728478"))
 	match String(data["kind"]):
 		"shop_counter":
+			if data.get("counting",false):
+				Counting.new(s,root).draw(w,d,wood,cloth,String(data.get("goods","coins")))
+				return true
 			s.box(root,Vector3(0,0.57,0),Vector3(w,1.14,d),wood)
 			s.box(root,Vector3(0,1.18,0),Vector3(w+0.06,0.13,d+0.06),"ad875c")
 			for i: int in maxi(1,floori(w/0.8)):
 				s.box(root,Vector3(-w/2+0.40+i*0.8,0.58,d/2+0.014),Vector3(0.62,0.77,0.028),"654a36")
+			if data.get("goods","") == "joss":
+				_joss_counter(w,d)
+				return true
 			# Ledger, abacus, sign and a working surface suited to the business.
 			_book(Vector3(-w*0.25,1.30,0),cloth)
 			s.box(root,Vector3(w*0.25,1.30,0),Vector3(0.75,0.06,d*0.70),"4b4031")
@@ -68,6 +81,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				else:
 					s.box(root,p+Vector3(0,0.04+i*0.025,0),Vector3(0.22,0.08+i*0.05,0.22),"ba9b53" if goods=="coins" else "aea99b")
 		"strongbox":
+			if data.has("bindings"):
+				Counting.new(s,root).strongbox(w,d,data["bindings"])
+				return true
 			s.box(root,Vector3(0,0.47,0),Vector3(w,0.90,d),"625a4b")
 			s.box(root,Vector3(0,0.96,0),Vector3(w+0.03,0.10,d+0.03),"897b5b")
 			for x: float in [-w*0.34,w*0.34]:
@@ -76,6 +92,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,0.66,d/2+0.035),Vector3(0.22,0.28,0.07),"c1a158")
 			s.box(root,Vector3(0,0.64,d/2+0.073),Vector3(0.04,0.09,0.012),"4d4435")
 		"herb_cabinet":
+			if data.get("cedar",false):
+				Fittings.apothecary(s,root,w,d,data.get("dried_herbs",[]))
+				return true
 			if data.get("jars",false):
 				_jar_rack(w,d)
 				return true
@@ -89,6 +108,18 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"936a49")
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
+			if kind == "weapon_rack" and data.has("arsenal"):
+				Arsenal.rack(s, root, w, d, wood, String(data["arsenal"]))
+				return true
+			if kind == "bookcase" and data.has("inlay"):
+				Arsenal.niche(s, root, w, d, wood, String(data["inlay"]))
+				return true
+			if kind == "bookcase" and data.get("volumes",false):
+				_archive(w, d)
+				return true
+			if kind == "weapon_rack" and data.has("open_rack"):
+				_open_rack(w, d, wood, data["open_rack"])
+				return true
 			var height: float = 2.35 if kind=="weapon_rack" else 2.8
 			for x: float in [-w/2+0.07,w/2-0.07]:
 				s.box(root,Vector3(x,height/2,0),Vector3(0.14,height,d),wood)
@@ -115,6 +146,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					if i%3==1:
 						s.box(root,p+Vector3(0.08,2.14,0),Vector3(0.25,0.25,0.07),"899a9b")
 		"forge":
+			if data.get("bellows",false):
+				Fittings.hearth(s,root,ambience,w,d)
+				_lamp(Vector3(0,1.13,d*0.34),"ff6b29",2.45,2.84,8.4)
+				return true
 			s.box(root,Vector3(0,0.28,0),Vector3(w,0.55,d),"555b54")
 			for x: float in [-w*0.38,w*0.38]:
 				s.box(root,Vector3(x,1.0,-d*0.12),Vector3(w*0.24,1.0,d*0.75),"746c5b")
@@ -153,6 +188,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				if i%2==0:
 					s.box(root,p+Vector3(0,0.40,d*0.405),Vector3(0.035,0.58,0.012),"907b54")
 		"millstone":
+			if data.has("milling"):
+				Mill.new().build(s,root,minf(w,d),ambience,data["milling"])
+				return true
 			_disk(Vector3(0,0.22,0),minf(w,d)*0.48,0.44,"827e66")
 			_disk(Vector3(0,0.60,0),minf(w,d)*0.39,0.28,"aaa78a")
 			_disk(Vector3(0,0.83,0),minf(w,d)*0.36,0.17,"b9b599")
@@ -196,6 +234,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for i: int in 8:
 				s.box(root,Vector3(-0.12+(i%2)*0.20,2.75-floori(i/2.0)*0.36,d*0.325),Vector3(0.08,0.17,0.018),"697a73")
 		"altar":
+			if data.get("magistrate",false):
+				Magistrate.draw(s,root,ambience,w,d)
+				_lamp(Vector3(0,2.24,d*0.64),"ffab5c",0.94,1.48,6.3)
+				return true
 			s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"4b372e")
 			s.box(root,Vector3(0,1.23,0),Vector3(w+0.08,0.15,d+0.08),"806344")
 			s.box(root,Vector3(0,1.65,-d*0.13),Vector3(1.25,0.64,0.8),"8f6545")
@@ -231,8 +273,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"armor_stand": _armor_stand(data)
 		"tea_shelf": _tea_shelf(w,d,data)
 		"steelyard": _steelyard(data)
-		"cauldron": _cauldron(w,data)
-		"training_post": _training_post(data)
+		"cauldron": _cauldron(w,d,data)
+		"training_post": _training_post(data, d)
 		"shield_rack": _shield_rack(w,d,data)
 		"stone_weights": _stone_weights(data, w, d)
 		"stone_goods": _stone_goods(w,d,data)
@@ -240,6 +282,47 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## Books lie flat in open bays, next to tied cases and rolls. The ends of the
+## paper have gone yellow; the cloth covers reach just beyond their edges.
+func _archive(w: float, d: float) -> void:
+	var bays := maxi(1, floori(w / 1.02))
+	var pitch := (w - 0.14) / bays
+	var oak := "683223"
+	for col: int in bays+1:
+		s.box(root, Vector3(-w/2+0.07+pitch*col,1.4,0), Vector3(0.105,2.78,d), oak)
+	for row: int in 4:
+		var y := 0.18+row*0.87
+		s.box(root, Vector3(0,y,0), Vector3(w,0.10,d*0.982), "895032")
+		if row == 3:
+			break
+		# Low rails keep the paper on the shelves, still visible from the back.
+		s.box(root,Vector3(0,y+0.13,-d*0.447),Vector3(w-0.11,0.075,0.06),"5c2b1e")
+		for col: int in bays:
+			var roll := col * 5 + row * 3 + bays
+			var p := Vector3((col-(bays-1)*0.5)*pitch,y+0.05,0)
+			var breadth := pitch*0.74
+			var binding: String = ["315162","37585a","9a5230","474157","77522d"][(roll+col)%5]
+			if roll%4 == 1:
+				for i: int in 3:
+					var half := 0.24+0.052*((i+row)%3)
+					var centre := p + Vector3((i-1)*pitch*0.25,half,0)
+					s.box(root,centre,Vector3(0.19,half*2,0.20),"dac08b")
+					s.box(root,centre,Vector3(0.22,0.089,0.22),binding)
+				continue
+			if roll%3 == 1:
+				s.box(root,p+Vector3(0,0.235,0),Vector3(breadth,0.47,d*0.72),binding)
+				for side: int in [-1,1]:
+					s.box(root,p+Vector3(side*breadth*0.31,0.24,0),Vector3(0.048,0.49,d*0.735),"bd944d")
+				s.box(root,p+Vector3(0,0.28,d*0.37),Vector3(breadth*0.25,0.23,0.045),"f5dfaa")
+				continue
+			for i: int in 2 + roll%3:
+				var at := p + Vector3(0.038*sin(roll+i),0.08+i*0.16,d*0.041*cos(roll+i))
+				s.box(root,at,Vector3(breadth-0.04,0.13,d*0.68),"c29965" if (i+row)%2 else "e6c88c")
+				s.box(root,at+Vector3(0,0.079,0),Vector3(breadth,0.03,d*0.71),binding)
+				s.box(root,at+Vector3(breadth*0.29,0,d*0.339),Vector3(0.11,0.14,0.043),"7b2e20")
+	s.box(root,Vector3(0,2.87,0),Vector3(w,0.09,d),"492019")
+	s.box(root,Vector3(0,2.83,d*0.502),Vector3(w*0.95,0.025,0.035),"c5964e")
 
 ## 书摊 (w_street1.c: 南边则是一间书肆): a low board on two trestles before the shop, stacks of
 ## stitched books in their blue and brown covers, a few scrolls in a crock at one end, one book
@@ -272,6 +355,83 @@ func _book_stall(w: float, d: float, data: Dictionary) -> void:
 	s.box(root,Vector3(w/2-0.1,top+0.14,d*0.16),Vector3(0.16,0.22,0.16),"6b4a35")
 	for roll: int in 4:
 		s.tilted_box(root,Vector3(w/2-0.1+(roll%2-0.5)*0.06,top+0.36,d*0.16+(roll/2-0.5)*0.06),Vector3(0.03,0.42,0.03),["d8ccb0","c8b890"][roll%2],Vector3((roll-1.5)*0.05,0,(roll%2-0.5)*0.1))
+
+## Low slotted rails leave the heads clear from either side. A drill rack
+## has empty slots and red tassels, an armoury groups blades by length.
+func _open_rack(w: float, d: float, wood: String, stock: String) -> void:
+	var drill := stock == "drill"
+	var blades := stock == "blades"
+	var bays := maxi(1, roundi(w / 4.4))
+	var span := (w - 0.24) / bays
+	var slots := maxi(1, floori(span / 0.56))
+	s.box(root, Vector3(0, 0.23, 0), Vector3(w, 0.16, d * 0.64), wood)
+	for z: float in [-0.14, 0.14]:
+		s.box(root, Vector3(0, 1.18, z), Vector3(w, 0.17, 0.1), wood)
+		s.box(root, Vector3(0, 1.27, z), Vector3(w, 0.035, 0.106), "9c6038")
+	for i: int in bays + 1:
+		var x := (i - bays * 0.5) * span
+		s.box(root, Vector3(x, 0.08, 0), Vector3(0.24, 0.16, d), "423132")
+		s.box(root, Vector3(x, 0.83, 0), Vector3(0.19, 1.36, 0.42), wood)
+		s.box(root, Vector3(x, 1.48, 0), Vector3(0.23, 0.09, 0.45), "c59750")
+		s.box(root, Vector3(x, 1.18, 0), Vector3(0.1, 0.1, 0.46), "b78a4e")
+	if stock == "paired":
+		# On each pair of hooks, a sabre above a straight sword.
+		for i: int in bays:
+			var centre := (i+0.5-bays*0.5)*span
+			for upper: bool in [false,true]:
+				var y := 1.34 if upper else 0.65
+				for side: int in [-1,1]:
+					s.box(root, Vector3(centre+side*span*0.26,y-0.08,0.15), Vector3(0.077,0.105,0.53), "ae7b3c")
+				var hilt := Vector3(centre-span*0.26,y,0.31)
+				s.box(root, hilt-Vector3.RIGHT*span*0.1, Vector3(span*0.22,0.098,0.1), "843827" if upper else "2d4548")
+				s.box(root, hilt, Vector3(0.075,0.28,0.18), "deab54")
+				s.box(root, hilt-Vector3.RIGHT*span*0.208, Vector3(0.08,0.127,0.12), "c78a41")
+				for part: int in 10:
+					var t := float(part)/10.0
+					var rise := maxf(0,t-0.5) if upper else 0.0
+					var edge := hilt+Vector3((t+0.05)*span*0.73,rise*rise*0.91,0)
+					var thick := 0.149 if upper else 0.094
+					s.box(root,edge,Vector3(span*0.073,thick,0.068),"97a8ae:gloss" if upper else "275158")
+					s.box(root,edge-Vector3.UP*thick*0.46,Vector3(span*0.073,0.028,0.075),"e3eddf" if upper else "c18b47")
+		return
+	for i: int in bays * slots:
+		var x := (i + 0.5) * span / slots - span * bays * 0.5
+		s.box(root, Vector3(x, 0.31, 0), Vector3(0.19, 0.02, 0.2), "241923")
+		if blades:
+			# Leave a spare slot. Grip and guard are below the long bright edge.
+			if i == slots - 2 and slots > 3:
+				continue
+			var start := Vector3(x,0.61,0)
+			s.box(root,start-Vector3.UP*0.144,Vector3(0.1,0.334,0.109),"4b2923")
+			for wrap: int in 3:
+				s.box(root,start-Vector3.UP*(0.05+wrap*0.098),Vector3(0.112,0.041,0.118),"ad7942")
+			s.box(root,start,Vector3(0.32,0.074,0.17),"d6a449")
+			var count := 8 + i % 3
+			for step: int in count:
+				var bright := step >= count-3
+				var dx := 0.031 * maxi(0,step-count+4)
+				var steel := start + Vector3(dx,0.13+step*0.176,0)
+				s.box(root,steel,Vector3(0.104 if bright else 0.15,0.18,0.064),"899ca4:gloss")
+				s.box(root,steel-Vector3.RIGHT*(0.052 if bright else 0.074),Vector3(0.037,0.18,0.074),"f8efce:gloss")
+			continue
+		if drill and i % 8 == 4:
+			continue
+		var halberd := i % 5 == 0 if drill else i % slots < slots / 2.0
+		var length := 1.84 + 0.12 * (i % 3) if drill else 2.41 - 0.84 * (i % slots) / slots
+		var neck := Vector3(x, 0.31 + length, 0)
+		var shaft := "a46a39" if drill else "80382a"
+		s.box(root, neck - Vector3.UP * length * 0.5, Vector3(0.094, length, 0.094), shaft)
+		s.box(root, neck - Vector3.UP * 0.08, Vector3(0.129, 0.17, 0.13), "d9ab62")
+		s.box(root, neck + Vector3.UP * 0.17, Vector3(0.166, 0.35, 0.08), "8ca3ae")
+		s.box(root, neck + Vector3.UP * 0.24, Vector3(0.075, 0.46, 0.092), "e3e7da")
+		if halberd:
+			s.box(root, neck + Vector3(0.117, 0.11, 0), Vector3(0.21, 0.27, 0.072), "8ca3ae")
+			s.box(root, neck + Vector3(0.223, 0.11, 0), Vector3(0.064, 0.36, 0.077), "dbe4e4")
+		if drill:
+			s.box(root, neck - Vector3.UP * 0.16, Vector3(0.18, 0.1, 0.18), "cf2924")
+			for sign_z: int in [-1, 1]:
+				s.box(root, neck + Vector3(-0.056, -0.313, sign_z * 0.081), Vector3(0.12, 0.26 + 0.07 * sign_z, 0.064), "b1221f")
+
 
 ## Open ebony racks, several courses of pots in one batch of turned clay.
 ## The two columns of ink read as place and date. The landmark gives the words.
@@ -464,13 +624,117 @@ func _cloth_shelf(w: float, d: float, data: Dictionary) -> void:
 ## 裁衣案: a long cutting table, a length of cloth spread on it, the ruler, shears, chalk and a
 ## pincushion; a finished robe folded at its end.
 func _cutting_table(w: float, d: float, data: Dictionary) -> void:
+	if data.has("winding"):
+		Weaver.new().build(s,root,w,d,ambience,data)
+		return
 	_cutting_top(w,d)
+	match String(data.get("workpiece", "")):
+		"roast":
+			_carving_board(w, d)
+			return
+		"cobbler":
+			_cobblers_last(w, d)
+			return
+		"brocade":
+			_silk_patterns(w, d, String(data.get("cloth", "1c6962")), String(data.get("robe", "b73147")))
+			return
 	s.box(root,Vector3(-w*0.1,0.92,0),Vector3(w*0.7,0.015,d*0.8),String(data.get("cloth","4a6f8f")))
 	s.box(root,Vector3(-w*0.1,0.94,-d*0.3),Vector3(w*0.6,0.02,0.06),"c9a96a")
 	s.tilted_box(root,Vector3(w*0.2,0.95,0.1),Vector3(0.22,0.02,0.06),"8a8d82",Vector3(0,0.5,0))
 	s.tilted_box(root,Vector3(w*0.2,0.95,0.16),Vector3(0.22,0.02,0.06),"8a8d82",Vector3(0,-0.5,0))
 	s.box(root,Vector3(w*0.38,0.98,-d*0.2),Vector3(0.14,0.1,0.14),"b8412f")
 	s.box(root,Vector3(w*0.38,0.98,d*0.2),Vector3(0.36,0.14,0.3),String(data.get("robe","8a3a3a")))
+
+## A butcher's block, cleaver and the first slices set out on celadon.
+func _carving_board(w: float, d: float) -> void:
+	var board := Vector3(-w*0.167, 0.973, 0)
+	s.box(root, board, Vector3(w*0.52, 0.134, d*0.61), "d09955")
+	for i: int in 13:
+		var cut := board+Vector3(-0.24+sin(i*1.86)*w*0.13, 0.07, d*0.14*sin(i*3.4))
+		s.tilted_box(root, cut, Vector3(0.014, 0.008, 0.42), "955332", Vector3(0, 0.4*sin(i), 0))
+	s.box(root, board+Vector3(-0.37, 0.201, 0.11), Vector3(0.58, 0.266, 0.641), "af481d")
+	s.box(root, board+Vector3(-0.37, 0.35, 0.11), Vector3(0.548, 0.09, 0.51), "d3691d")
+	s.box(root, board+Vector3(-0.071, 0.212, 0.11), Vector3(0.024, 0.246, 0.522), "eeb58f")
+	s.tilted_box(root, board+Vector3(0.46, 0.177, 0.06), Vector3(0.057, 0.252, 0.46), "a6a797", Vector3(0.29, 0, 0))
+	s.tilted_box(root, board+Vector3(0.46, 0.332, 0.43), Vector3(0.084, 0.086, 0.38), "673624", Vector3(-0.16, 0, 0))
+	var plate := Vector3(w*0.278, 0.956, -0.132)
+	s.box(root, plate, Vector3(1.043, 0.086, 0.914), "60927c")
+	s.box(root, plate+Vector3.UP*0.055, Vector3(0.953, 0.051, 0.823), "b3d3ad")
+	for i: int in 6:
+		var p := plate+Vector3((i-2.5)*0.139, 0.141, sin(i)*0.04)
+		s.box(root, p, Vector3(0.12, 0.134, 0.51), "eac099")
+		s.box(root, p+Vector3.UP*0.08, Vector3(0.121, 0.052, 0.54), "bb5327")
+		s.box(root, p+Vector3(0, 0.127, sin(i*2.4)*0.17), Vector3(0.088, 0.042, 0.068), "78902c")
+
+
+## A shoe part-way around its wooden last, the other sole still being stitched.
+func _cobblers_last(w: float, d: float) -> void:
+	var top := Vector3.UP * 0.91
+	for i: int in 6:
+		var strip := top + Vector3(-w*0.14, 0.016, (i-2.5)*d*0.133)
+		s.box(root, strip, Vector3(w*(0.52 if i == 1 or i == 4 else 0.43), 0.032, d*0.133), "9b4926")
+	for i: int in 2:
+		var heel := top + Vector3(-w*0.27, 0.065, (i-0.5)*d*0.33)
+		s.box(root, heel+Vector3.RIGHT*0.253, Vector3(0.72,0.066,0.284), "38211c")
+		s.box(root, heel+Vector3(0.283,0.055,0), Vector3(0.696,0.049,0.295), "d09b54")
+		if i == 0:
+			s.box(root, heel+Vector3(0.25,0.136,0), Vector3(0.65,0.123,0.249), "d8a568")
+			s.box(root, heel+Vector3(0.078,0.253,0), Vector3(0.336,0.135,0.246), "efc589")
+			s.box(root, heel+Vector3(0.022,0.37,0), Vector3(0.207,0.104,0.217), "c99054")
+			s.box(root, heel+Vector3(0.452,0.153,0), Vector3(0.326,0.156,0.308), "482625")
+			s.box(root, heel+Vector3(0.324,0.179,0), Vector3(0.056,0.184,0.324), "c18039")
+		else:
+			for stitch: int in 6:
+				for side: int in [-1,1]:
+					s.box(root, heel+Vector3(0.014+stitch*0.102,0.084,0.118*side), Vector3(0.059,0.012,0.027), "fff0ba")
+	# A dark iron mallet, bone-handled awl and two reels of waxed thread.
+	var handle := top + Vector3(w*0.27,0.047,0.16)
+	s.box(root, handle, Vector3(0.077,0.086,0.72), "573124")
+	s.box(root, handle+Vector3(0,0.067,-0.28), Vector3(0.421,0.198,0.191), "424042")
+	s.box(root, handle+Vector3(0.2,0.067,-0.28), Vector3(0.072,0.202,0.199), "a3acc0:gloss")
+	s.box(root, handle+Vector3(0.224,0,0.191), Vector3(0.095,0.094,0.262), "ebce97")
+	s.box(root, handle+Vector3(0.224,0,-0.039), Vector3(0.035,0.035,0.199), "ccd6dd:gloss")
+	for i: int in 2:
+		var spool := top + Vector3(w*0.228+i*0.227,0.1,-d*0.336)
+		s.box(root, spool, Vector3(0.187,0.2,0.187), "fde3a3" if i == 0 else "51271a")
+		s.box(root, spool+Vector3.UP*0.106, Vector3(0.103,0.059,0.103), "65422c")
+
+## The pattern continues over the edge of the board onto the loose end.
+func _silk_patterns(w: float, d: float, silk: String, robe: String) -> void:
+	var top := Vector3(-w*0.154, 0.931, 0)
+	var width := w*0.517
+	s.box(root, top, Vector3(width,0.042,d), silk)
+	s.box(root, top+Vector3(0,-0.318,d*0.5+0.019), Vector3(width,0.678,0.038), silk)
+	for side: int in [-1,1]:
+		var trim := top + Vector3.RIGHT * (side*(width*0.5-0.076))
+		s.box(root, trim+Vector3.UP*0.026, Vector3(0.051,0.012,d), "ffc764")
+		s.box(root, trim+Vector3(0,-0.315,d*0.5+0.044), Vector3(0.051,0.67,0.012), "edaa4f")
+	for i: int in 5:
+		var bloom := top + Vector3((i-2)*width*0.155, -0.35 if i%2 else -0.235, d*0.5+0.049)
+		s.tilted_box(root,bloom,Vector3(0.149,0.149,0.032),"ffcc77",Vector3(0,0,PI/4))
+		s.box(root,bloom+Vector3.BACK*0.02,Vector3(0.067,0.067,0.019),robe)
+	for i: int in 15:
+		s.box(root,top+Vector3((i-7)*width/15,-0.703,d*0.5+0.019),Vector3(0.059,0.092,0.033),"dfad62")
+	# Brocade rolled onto a bamboo rod, a tailor's ruler and open shears.
+	var roll := top + Vector3(0,0.204,-d*0.31)
+	s.box(root,roll,Vector3(width+0.38,0.094,0.094),"77412c")
+	s.box(root,roll,Vector3(width,0.366,0.384),robe)
+	for side: int in [-1,1]:
+		s.box(root,roll+Vector3.RIGHT*side*(width*0.5-0.097),Vector3(0.059,0.377,0.396),"efc686")
+	s.box(root,top+Vector3(0,0.043,0),Vector3(width*0.88,0.043,0.11),"f4d399")
+	for tick: int in 13:
+		s.box(root,top+Vector3((tick-6)*width*0.065,0.069,-0.018),Vector3(0.022,0.011,0.069 if tick%3 == 0 else 0.036),"542e1e")
+	var pivot := top + Vector3(0,0.067,d*0.26)
+	for side: int in [-1,1]:
+		s.tilted_box(root,pivot+Vector3(-0.082,0.019*side,0.02*side),Vector3(0.67,0.036,0.062),"cfeef4:gloss",Vector3(0,side*0.259,0))
+		var grip := pivot+Vector3(0.31,0.036,-0.092*side)
+		s.box(root,grip,Vector3(0.198,0.069,0.148),"d48b32")
+		s.box(root,grip+Vector3.UP*0.036,Vector3(0.108,0.012,0.072),"68331f")
+	s.box(root,pivot+Vector3.UP*0.043,Vector3(0.08,0.044,0.076),"fbd364")
+	for i: int in 3:
+		var bundle := Vector3(w*0.288,0.983+0.146*i,0.031*(i-1))
+		s.box(root,bundle,Vector3(w*0.22,0.146,d*0.61),[robe,"e9b994","3b446a"][i])
+	s.box(root, Vector3(w*0.288,1.357,0),Vector3(w*0.223,0.023,0.164),"ffd997")
 
 func _cutting_top(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.86,0),Vector3(w,0.1,d),"9a7a52")
@@ -482,6 +746,9 @@ func _cutting_top(w: float, d: float) -> void:
 ## 赌桌: a gaming table, its top marked out for 大 and 小, a dice cup and bowl, strings of
 ## cash, dominoes and the croupier's rake (赌，胜者赢双).
 func _gaming_table(w: float, d: float, data: Dictionary) -> void:
+	if data.has("guests"):
+		Salon.new().build(s,root,w,d,ambience,data)
+		return
 	_cutting_top(w,d)
 	s.box(root,Vector3(0,0.92,0),Vector3(w-0.12,0.02,d-0.12),String(data.get("felt","2f4a3a")))
 	for side: float in [-1.0,1.0]:
@@ -512,6 +779,41 @@ func _gaming_table(w: float, d: float, data: Dictionary) -> void:
 		s.box(root,at+Vector3(0,0.42,0),Vector3(0.36,0.06,0.36),"6b4e36")
 		s.box(root,at+Vector3(0,0.2,0),Vector3(0.26,0.4,0.26),"4f3a29")
 
+## 香烛冥纸. Bundles of joss paper, one torn open to show the foil, and a wooden price board.
+func _joss_counter(w: float, d: float) -> void:
+	var top := Vector3(0,1.245,0)
+	s.box(root,top+Vector3(0,0.012,0),Vector3(w*0.94,0.024,d*0.83),"335253")
+	for side: float in [-1,1]:
+		s.box(root,top+Vector3(0,0.027,side*d*0.37),Vector3(w*0.94,0.008,0.034),"cd914d")
+		s.box(root,Vector3(side*(w/2-0.07),0.55,d/2+0.02),Vector3(0.08,1.10,0.05),"c18b48")
+	for i: int in 3:
+		var stack := top+Vector3(-w*0.36+i*0.56,0.024,(i%2-0.5)*0.29)
+		var count := 6-i*2
+		for layer: int in count:
+			s.box(root,stack+Vector3(0.023*(layer%3),layer*0.064+0.032,0),Vector3(0.48,0.064,0.63),["dfbb67","f3d78f"][layer%2])
+		s.box(root,stack+Vector3(0,count*0.064+0.006,0),Vector3(0.27,0.012,0.32),"d89238:gloss")
+		if i < 2:
+			s.box(root,stack+Vector3(0,count*0.032+0.012,0),Vector3(0.045,count*0.064+0.024,0.65),"ab3928")
+	# The board's ink strokes are on the customer side.
+	var board := top+Vector3(w*0.036,0.024,d*0.24)
+	s.box(root,board+Vector3(0,0.03,0),Vector3(0.65,0.06,0.26),"492922")
+	s.box(root,board+Vector3(0,0.27,0),Vector3(0.57,0.43,0.08),"99602e")
+	for i: int in 4:
+		for line: int in 3:
+			s.box(root,board+Vector3((i-1.5)*0.12,0.39-line*0.096,0.045),Vector3(0.046+(line+i)%3*0.022,0.04,0.011),"341e1b")
+	s.box(root,board+Vector3(0.18,0.135,0.05),Vector3(0.067,0.067,0.021),"b73320")
+	# Unlit candles and incense tied up in red paper.
+	for i: int in 2:
+		var jar := top+Vector3(w*0.245+i*0.55,0.024,i*0.24-0.14)
+		s.box(root,jar+Vector3(0,0.18,0),Vector3(0.43,0.36,0.43),"693128")
+		s.box(root,jar+Vector3(0,0.36,0),Vector3(0.46,0.043,0.46),"d19744")
+		for j: int in 9:
+			var stalk := jar+Vector3((j%3-1)*0.11,0.38,(floori(j/3.0)-1)*0.11)
+			var h := 0.46+0.036*(j%4)-i*0.21
+			s.box(root,stalk+Vector3(0,h/2,0),Vector3(0.084,h,0.084),"b46932" if i == 0 else "cf3625")
+			s.box(root,stalk+Vector3(0,h+0.018,0),Vector3(0.026,0.038,0.026),"f6cd80")
+		s.box(root,jar+Vector3(0,0.49,0),Vector3(0.34,0.062,0.34),"eb9f36")
+
 ## 杂货架: a general store's shelves — baskets, brooms, oil jars, rope, lamps, bowls, sandals.
 func _sundry_shelf(w: float, d: float, data: Dictionary) -> void:
 	var wood: String = String(data.get("wood","6e5038"))
@@ -521,10 +823,13 @@ func _sundry_shelf(w: float, d: float, data: Dictionary) -> void:
 	for y: float in [0.1,height*0.36,height*0.68,height]:
 		s.box(root,Vector3(0,y,0),Vector3(w,0.07,d),wood)
 	var cols: int = maxi(2,floori(w/0.42))
+	# At the steep camera angle a deep shelf hides stock against the back.
+	var hanging: bool = data.get("brooms",false)
+	var lip := maxf(0.0,d/2-0.19) if hanging else 0.0
 	for row: int in 3:
 		var y: float = [0.14,height*0.36+0.04,height*0.68+0.04][row]
 		for col: int in cols:
-			var at := Vector3(-w/2+(col+0.5)*w/cols,y,0)
+			var at := Vector3(-w/2+(col+0.5)*w/cols,y,lip)
 			match (col+row*2)%6:
 				0:
 					s.box(root,at+Vector3(0,0.15,0),Vector3(0.28,0.3,0.28),"a68a55")
@@ -542,6 +847,29 @@ func _sundry_shelf(w: float, d: float, data: Dictionary) -> void:
 				5:
 					s.box(root,at+Vector3(0,0.14,0),Vector3(0.16,0.24,0.16),"8a6a3e")
 					s.box(root,at+Vector3(0,0.28,0),Vector3(0.1,0.05,0.1),"ffb858")
+	if hanging:
+		# Bundles stacked high, leaving one end free for a stock tally.
+		for i: int in 3:
+			var bale := Vector3((i-1)*0.81-0.41,height+0.036,0.04)
+			var tall := 0.27+0.092*i
+			s.box(root,bale+Vector3.UP*tall/2,Vector3(0.69,tall,0.77),["ae793f","95532f","c8a162"][i])
+			for side: float in [-1,1]:
+				s.box(root,bale+Vector3(0.196*side,tall/2+0.009,0),Vector3(0.049,tall+0.018,0.81),"704124")
+			s.box(root,bale+Vector3(0,tall/2,0.39),Vector3(0.17,0.17,0.018),"e2c288")
+			s.box(root,bale+Vector3(0,tall/2,0.405),Vector3(0.061,0.103,0.015),"a4371d")
+		# Bamboo handles hung from pegs along the high shelf, split straw bound in twine.
+		for i: int in 3:
+			var peg := Vector3(w*0.085+i*0.55,height,d/2)
+			s.box(root,peg+Vector3(0,0,0.085),Vector3(0.074,0.094,0.22),"b08a54")
+			var h := 1.19+i*0.084
+			s.box(root,peg+Vector3(0,-h/2,0.14),Vector3(0.064,h,0.064),"ad934f")
+			for band: int in 3:
+				s.box(root,peg+Vector3(0,-h*0.27*(band+1),0.14),Vector3(0.072,0.043,0.072),"80612e")
+			for strip: int in 7:
+				var delta := strip-3
+				s.tilted_box(root,peg+Vector3(0.045*delta,-h-0.28,0.14),Vector3(0.047,0.68+strip%3*0.044,0.09),["dbac63","b9863b","ce933b"][strip%3],Vector3(0,0,delta*0.069))
+			s.box(root,peg+Vector3(0,-h+0.025,0.14),Vector3(0.23,0.098,0.12),"a3341e")
+		return
 	for broom: int in 2:
 		s.tilted_box(root,Vector3(w/2+0.12,0.75,-d*0.2+broom*0.25),Vector3(0.04,1.4,0.04),"8a7044",Vector3(0,0,-0.12))
 		s.box(root,Vector3(w/2+0.2,0.12,-d*0.2+broom*0.25),Vector3(0.16,0.26,0.12),"c4ad72")
@@ -575,12 +903,14 @@ func _tea_shelf(w: float, d: float, data: Dictionary) -> void:
 		s.box(root,Vector3(x,height/2,0),Vector3(0.1,height,d),wood)
 	s.box(root,Vector3(0,height/2,-d/2+0.03),Vector3(w,height,0.06),wood)
 	var jars: Array = data.get("colors",["5d7f78","8b5440","3f5a52","b08a5e","6b5a3e"])
+	# Keep the labels at the front lip, clear of the shelf above in the high view.
+	var front := maxf(0.0,d*0.5-0.17) if data.get("front",false) else 0.0
 	for row: int in 4:
 		var y: float = 0.1+row*(height-0.2)/4.0
 		s.box(root,Vector3(0,y,0),Vector3(w,0.06,d),wood)
 		var count: int = maxi(2,floori(w/0.3))
 		for i: int in count:
-			var at := Vector3(-w/2+0.2+i*(w-0.4)/maxf(1,count-1),y+0.03,0)
+			var at := Vector3(-w/2+0.2+i*(w-0.4)/maxf(1,count-1),y+0.03,front)
 			if (i+row)%3==2:
 				s.box(root,at+Vector3(0,0.08,0),Vector3(0.24,0.16,0.18),"d8ccaa")
 				s.box(root,at+Vector3(0,0.08,0.092),Vector3(0.08,0.1,0.01),"b8412f")
@@ -593,6 +923,18 @@ func _tea_shelf(w: float, d: float, data: Dictionary) -> void:
 ## 秤: a steelyard hung from a beam or hook, its pan and sliding weight.
 func _steelyard(data: Dictionary) -> void:
 	var y: float = float(data.get("height",2.2))
+	if data.has("frame"):
+		var wood := String(data["frame"])
+		for sign_x: int in [-1,1]:
+			var x := sign_x * 0.43
+			s.box(root,Vector3(x,y*0.5+0.08,-0.28),Vector3(0.083,y+0.16,0.09),wood)
+			s.box(root,Vector3(x,0.07,-0.08),Vector3(0.132,0.14,1.04),wood)
+			s.box(root,Vector3(x,y-0.075,-0.28),Vector3(0.116,0.086,0.12),"dcac63")
+		s.box(root,Vector3(0,y+0.16,-0.28),Vector3(1.0,0.081,0.09),wood)
+		s.box(root,Vector3(0,y+0.16,-0.12),Vector3(0.078,0.085,0.48),"976137")
+		for i: int in 6:
+			s.box(root,Vector3(0.048*i,y-0.177+0.003*i,0.019),Vector3(0.014,0.042,0.009),"efc57a")
+		s.box(root,Vector3(-0.35,y-0.7,0),Vector3(0.23,0.075,0.17),"d7a04f")
 	s.box(root,Vector3(0,y,0),Vector3(0.03,0.3,0.03),"8a8d82")
 	s.tilted_box(root,Vector3(0,y-0.2,0),Vector3(0.9,0.03,0.03),"8a6a45",Vector3(0,0,0.06))
 	s.box(root,Vector3(-0.35,y-0.5,0),Vector3(0.02,0.5,0.02),"8a8d82")
@@ -601,7 +943,16 @@ func _steelyard(data: Dictionary) -> void:
 
 ## 大锅灶: a brick stove with a great iron pot of rice gruel, its fire showing under it, steam
 ## rising, a ladle and a stack of bowls by it (斋院's kitchen).
-func _cauldron(w: float, data: Dictionary) -> void:
+func _cauldron(w: float, d: float, data: Dictionary) -> void:
+	if data.get("firebox", false):
+		preload("res://presentation/voxel/props/voxel_masonry_stove.gd").new(s, root).build(w, d, data, ambience)
+		return
+	if data.get("suspended", false):
+		# A broad stone pit in a low room. Keep the bail below the beams.
+		var fire := preload("res://presentation/voxel/props/voxel_cookfire.gd").new()
+		root.add_child(fire)
+		fire.build(s, ambience, minf(minf(w, d), 1.53), 4.2)
+		return
 	s.box(root,Vector3(0,0.45,0),Vector3(w*0.9,0.9,w*0.8),String(data.get("brick","8a6a54")))
 	s.box(root,Vector3(0,0.92,0),Vector3(w*0.95,0.06,w*0.85),"6e5646")
 	s.box(root,Vector3(0,0.28,w*0.4+0.01),Vector3(0.4,0.3,0.02),"ff8a3a:glow")
@@ -662,7 +1013,68 @@ func _shield_rack(w: float, d: float, data: Dictionary) -> void:
 		if i%3==1:
 			s.box(shield,Vector3(0.1,radius+0.14,0.035),Vector3(0.05,0.14,0.02),"c8b08a")
 
-func _training_post(data: Dictionary) -> void:
+## A laced striking pad over a square core, with worn dowels projecting
+## through the bindings. Keep even the toe inside the one-tile plinth.
+func _padded_post(wood: String, wrap: String) -> void:
+	s.box(root,Vector3(0,0.075,0),Vector3(0.9,0.15,0.87),"484343")
+	s.box(root,Vector3(0,0.192,0),Vector3(0.73,0.09,0.70),"7c7261")
+	for side: int in [-1,1]:
+		s.box(root,Vector3(side*0.28,0.28,-0.08),Vector3(0.09,0.14,0.39),"392a20")
+		s.box(root,Vector3(side*0.18,1.47,0.14),Vector3(0.109,0.115,0.58),"b87c43")
+		s.box(root,Vector3(side*0.18,1.47,0.435),Vector3(0.09,0.096,0.022),"d5a874")
+	s.box(root,Vector3(0,1.08,-0.092),Vector3(0.36,1.78,0.34),wood)
+	s.box(root,Vector3(0,1.986,-0.092),Vector3(0.31,0.032,0.29),"ba8653")
+	for y: float in [0.40,0.81,1.63,1.85]:
+		s.box(root,Vector3(0,y,-0.092),Vector3(0.39,0.072,0.37),"473127")
+	for i: int in 7:
+		s.box(root,Vector3(0,0.91+0.077*i,-0.09),Vector3(0.43,0.075,0.42),
+			"cd9c68" if i==0 or i==6 else wrap)
+	for j: int in 3:
+		s.box(root,Vector3(-0.115,1.023+0.083*j,0.127),Vector3(0.078,0.023,0.017),"e1be84")
+	s.box(root,Vector3(0,0.662,0.23),Vector3(0.11,0.11,0.47),"ae7038")
+	s.box(root,Vector3(0,0.505,0.409),Vector3(0.113,0.24,0.114),"8f582f")
+
+
+## Mounted sabre practice. The left shoulder of the target faces the viewer's
+## right. Fresh cuts climb the shoulder, exposing heartwood under the bark.
+func _sabre_target(wood: String, at: Vector3) -> void:
+	var wear := Shapes.spot_rng(root.position + at, 82)
+	s.box(root, at + Vector3(0,0.075,0), Vector3(0.85,0.15,0.75), "584136")
+	s.box(root, at + Vector3(0,0.19,0), Vector3(0.59,0.10,0.56), "917457")
+	s.box(root, at + Vector3(0,1.02,0), Vector3(0.27,1.63,0.26), wood)
+	s.box(root, at + Vector3(0,1.11,0), Vector3(0.44,0.78,0.41), wood)
+	s.box(root, at + Vector3(0,1.80,0), Vector3(0.335,0.39,0.32), wood)
+	s.box(root, at + Vector3(0,2.01,0), Vector3(0.32,0.03,0.31), "d29a53")
+	s.box(root, at + Vector3(0,1.82,0), Vector3(0.35,0.094,0.34), "9a3d25")
+	s.box(root, at + Vector3(-0.325,1.40,0), Vector3(0.21,0.26,0.34), wood)
+	s.box(root, at + Vector3(-0.33,1.40,0.175), Vector3(0.054,0.24,0.027), "362623")
+	for band: int in 5:
+		s.box(root, at + Vector3(0,0.79+0.064*band,0), Vector3(0.47,0.057,0.435),
+			"9a6335" if band%2 else "c99856")
+	for i: int in 4:
+		var h := 0.185 - 0.042 * i
+		var x := 0.246 + 0.058 * i
+		s.box(root, at + Vector3(x,1.25+h*0.5,0), Vector3(0.058,h,0.32), wood)
+		s.box(root, at + Vector3(x,1.263+h,0), Vector3(0.058,0.03,0.325), "f2c179" if i%2 else "da9346")
+	for i: int in 3:
+		s.tilted_box(root, at + Vector3(0.11,1.19+i*0.1,0.216), Vector3(0.22,0.037,0.018),
+			"eec688" if i==1 else "d59656", Vector3(0,0,-0.40))
+	for i: int in 19:
+		var p := Vector3(wear.randf_range(-0.21,0.84),0.028,wear.randf_range(0.40,0.97))
+		s.tilted_box(root, at + p, Vector3(wear.randf_range(0.055,0.143),0.028,0.038),
+			["bf7a42","864723","eec285"][i%3], Vector3(0,wear.randf_range(0,PI),0))
+
+
+func _training_post(data: Dictionary, depth: float) -> void:
+	if data.get("sword_cuts", false):
+		var count := maxi(1,roundi(depth))
+		for i: int in count:
+			var offset := ((i+0.5)/count-0.5)*depth
+			_sabre_target(String(data.get("wood", "7a4b2a")),Vector3(0,0,offset))
+		return
+	if data.has("wrap"):
+		_padded_post(String(data.get("wood","845033")),String(data["wrap"]))
+		return
 	var wood: String = String(data.get("wood","7a5a3e"))
 	s.box(root,Vector3(0,0.1,0),Vector3(0.6,0.2,0.6),"6a5a48")
 	s.box(root,Vector3(0,1.0,0),Vector3(0.3,1.8,0.3),wood)

@@ -151,7 +151,7 @@ layout_path = "res://data/fanfang/voxel/boathouse.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(256, 152)
-metadata/look = {"kind": "skiff", "colors": ["4a3a2c", "56443a", "3e3026"], "net": "6a6650", "lamp": false}
+metadata/look = {"kind": "skiff", "trestles": "744729", "colors": ["73432e", "774f39", "4f362b"], "net": "47716c", "lamp": false}
 metadata/footprint = Vector2(224, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

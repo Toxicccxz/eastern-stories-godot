@@ -151,7 +151,7 @@ layout_path = "res://data/canyon/voxel/stoneroom.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 48)
-metadata/look = {"kind": "bookcase", "wood": "6b6a62", "stone": true}
+metadata/look = {"kind": "bookcase", "wood": "526364", "stone": true, "inlay": "ae7a45"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="RoomLife" type="Node" parent="."]

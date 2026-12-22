@@ -161,7 +161,9 @@ func release() -> void:
 ## a sign that is only looked at); null for one whose popup lists its options (an NPC, a
 ## corpse, a landmark with an action: 放弃 or 抓住藤蔓 is never done by a stray click).
 func direct(thing: WorldNearbyThing) -> InteractionOption:
-	if thing == null or thing.kind in [WorldNearbyThing.Kind.NPC, WorldNearbyThing.Kind.CORPSE]:
+	if thing != null and thing.kind == WorldNearbyThing.Kind.NPC:
+		return _direct_offer(_map(), thing)
+	if thing == null or thing.kind == WorldNearbyThing.Kind.CORPSE:
 		return null
 	var look: InteractionOption = null
 	var doing: Array[InteractionOption] = []
@@ -173,6 +175,17 @@ func direct(thing: WorldNearbyThing) -> InteractionOption:
 	if thing.kind == WorldNearbyThing.Kind.LANDMARK:
 		return look if doing.is_empty() else null
 	return doing[0] if doing.size() == 1 else null
+
+
+## 练功 五 (DECISIONS「小师弟」): the one thing an NPC is there for just now (NpcHooks.Offer.direct, while
+## it is offered: a boy standing with his arm out is pushed), or null: its popup lists its options.
+func _direct_offer(map: WorldMapController, thing: WorldNearbyThing) -> InteractionOption:
+	if map == null or thing.npc == null or thing.bribe_only:
+		return null
+	for offer: NpcHooks.Offer in map.npc_life.offers_for(thing.npc):
+		if offer.direct:
+			return InteractionOption.new(offer.label, _after(map.select_npc.bind(thing.id), map.npc_life.take_offer.bind(thing.npc, offer)), tr(offer.hint))
+	return null
 
 
 ## The prompt over the target: what E / A does there (开门, 拾取, a service's own title) or 交互.
@@ -525,6 +538,9 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 		offered.append(InteractionOption.new("捧个钱场", map.traffic.tip.bind(npc), tr("赏钱 {cost} 文").format({"cost": map.traffic.book.show.tip})))
 	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var here: bool = map.selection.npc_here(npc) == npc
+	# What this one is there for just now comes first (NpcHooks.offers; DECISIONS「小师弟」).
+	for offer: NpcHooks.Offer in map.npc_life.offers_for(npc):
+		offered.append(InteractionOption.new(offer.label, _after(select, map.npc_life.take_offer.bind(npc, offer)), tr(offer.hint)))
 	# DECISIONS「打听话题」: offered only when there is something to ask, say or do in it.
 	if map.selection.can_ask(npc) and (
 		map.selection.has_topics(npc) or not definition.talk().relay_phrases().is_empty()

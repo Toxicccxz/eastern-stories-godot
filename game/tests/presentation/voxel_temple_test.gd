@@ -139,6 +139,8 @@ func _check_snow_seam() -> void:
 
 func _check_mountain(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	_check(view.geometry.find_children("GroundSquirrels*", "", true, false).size() == 2,
+		"two families of foragers take cover along the quartz steps")
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("stone_lantern") >= 8, "a stone lantern at every landing and before the gate")
 	for kind: String in ["far_peak", "far_ground", "ferns", "mushrooms", "rock_pile"]:
@@ -248,6 +250,14 @@ func _check_grounds(map: WorldMapController) -> void:
 		dragons += 1 if look["kind"] == "column" and look.has("dragon") else 0
 	_check(ribbons==3, "votive strips on the three existing pines")
 	_check_watering(view)
+	_check(not view.geometry.ambience._drops.is_empty(), "the split bamboo feeds the courtyard well")
+	var motifs: Array[String] = []
+	for roof: Dictionary in view.layout["buildings"]:
+		if roof.has("ridge_emblem"):
+			_check(roof.get("stepped_tiles", false), "the centre casting needs a tiled ridge")
+			motifs.append(roof["ridge_emblem"])
+	_check("mirror" in motifs and "seal" in motifs and "pearl" in motifs,
+		"distinct ridges over the main hall, memorial hall and library")
 	_check(dragons == 2, "square.c: 狮子的两侧立著两根雕著龙纹的石柱")
 	var arches: bool = false
 	var library: bool = false
@@ -318,10 +328,13 @@ func _check_interior(map: WorldMapController) -> void:
 			_check(_view_of(map).layout.get("door_looks", {}).get("temple.corridor5.door", {}).get("kind", "") == "red_door", "temple2.c: 走出南边的红漆木门")
 		&"temple.trainroom_house":
 			var charts: int = 0
+			_check(_view_of(map).geometry.find_child("StoneLifter", true, false) != null,
+				"the lifting drill stays at the stone weights")
 			for prop: Dictionary in _view_of(map).layout.get("props", []):
 				charts += 1 if prop["kind"] == "wall_scroll" and prop.get("chart", false) else 0
 			_check(charts >= 4 and kinds.count("training_post") >= 4, "trainroom.c: 四周的墙壁上画著一幅幅经脉穴道图; 一个个练功用的木人")
 		&"temple.restroom1_house", &"temple.restroom2_house":
+			_check("light_shaft" in kinds, "courtyard light reaches both guest rooms")
 			_check("bed" in kinds and "window" in kinds, "%s: 屋子里只是简单地摆放著几件家俱" % map.map_id())
 		&"temple.book_room1_house":
 			_check(kinds.count("bookcase") >= 4 and "stairs" in kinds, "book_room1.c: 四周的书架上堆了满满的书; 角落里有一座小小的木梯")
@@ -329,6 +342,11 @@ func _check_interior(map: WorldMapController) -> void:
 			for prop: Dictionary in _view_of(map).layout.get("props", []):
 				shut = shut and (prop["kind"] != "window" or prop.get("shut", false))
 			_check(shut, "road2.c: 屋子四周的门窗都紧紧的关著")
+			var shelves := 0
+			for look: Dictionary in looks:
+				if look["kind"] == "bookcase" and look.get("volumes", false):
+					shelves += 1
+			_check(shelves == 4, "all four banks of shelves hold bound books and scrolls")
 		&"temple.library":
 			var portrait: bool = false
 			for look: Dictionary in looks:

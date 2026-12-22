@@ -106,6 +106,8 @@ func _test_vanish_rules() -> void:
 func _test_afterimage() -> void:
 	var pair := _pair()
 	var caster := pair[0].state
+	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(&"cast.afterimage")
+	_check(tip.contains("100 法力") and tip.contains("40 神") and tip.contains("重招") and _catalog.pacing().beat_rules().cost_of_action(CombatBeatRules.COST_CAST) == 1, "one beat and the displayed price: " + tip)
 	var context := _context(pair, Specials.Pattern.new([80, 1, 999999999]))
 	context.target = pair[1]
 	_check(not CastService.cast(context, &"afterimage", false) and caster.recovery.mana.current == 1000, "not taught: even a direct cast is refused")
@@ -115,14 +117,19 @@ func _test_afterimage() -> void:
 	_check(not CastService.cast(context, &"afterimage", false) and context.departure.is_empty(), "no second self teleport")
 	context.target = pair[1]
 	_check(CastService.cast(context, &"afterimage", false), "留形 cast through the school")
-	_check(pair[1].busy.busy_value == 5 and caster.recovery.mana.current == 800 and caster.spirit.current == 220, "same price, one turn less than 困")
+	_check(not pair[1].busy.is_busy() and caster.recovery.mana.current == 900 and caster.spirit.current == 260 and context.report().shadow_beats == 2, "two beats of protection, half the price of 困")
+	caster.recovery.mana.current = 99
+	_check(not CastService.cast(context, &"afterimage", false) and caster.spirit.current == 260, "short on mana, no spirit spent")
+	caster.recovery.mana.current = 100
+	caster.spirit.current = 39
+	_check(not CastService.cast(context, &"afterimage", false) and caster.recovery.mana.current == 100, "short on spirit, no mana spent")
 	for spell: StringName in [&"dun", &"afterimage"]:
 		pair = _pair()
 		pair[0].state.marks["学了留形"] = 1
 		context = _context(pair, Specials.Pattern.new([80, 1, 0]))
 		context.target = pair[1]
-		_check(CastService.cast(context, spell, false) and not pair[1].busy.is_busy(), "enemy breaks free")
-		_check(pair[0].busy.is_busy() == (spell == &"dun"), "only 留形 avoids recoil")
+		_check(CastService.cast(context, spell, false) and not pair[1].busy.is_busy(), "only 困 attempts a hold, a resisted one here")
+		_check(pair[0].busy.is_busy() == (spell == &"dun"), "only the resisted 困 has recoil")
 
 
 ## cast.c: busy, no_magic, an enabled spells skill, a spell that skill has.
@@ -262,7 +269,7 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	_submit(session, &"cast.afterimage")
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
-	_check(worker.busy.busy_value == held - 1 and player.state.recovery.mana.current == 800, "same foe, one less turn than 困")
+	_check(not worker.busy.is_busy() and player.state.recovery.mana.current == 900 and _battle_log(session).contains("阵眼里只留"), "留形 leaves an image without binding the enemy")
 	# A self-directed 神通 in the same encounter uses 灵力 even with 遁 enabled.
 	player.state.skills.set_raw_level(&"magic", 50)
 	player.state.skills.set_raw_level(&"essencemagic", 45)
@@ -270,11 +277,18 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	player.state.marks["学了寂识止念"] = 1
 	player.state.recovery.atman.maximum = 100
 	player.state.recovery.atman.current = 100
+	# 师娘线修补二 甲: an answer to a hold. Not held, the fight refuses it; held, it takes the busy off.
 	_submit(session, &"conjure.silent_sense")
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
-	_check(player.state.recovery.atman.current == 50 and player.relationship.restraint_guard_rounds == 2, "止念 through the battle panel")
-	_check(player.state.recovery.mana.current == 800, "no spell mana charged for a 神通")
+	_check(player.state.recovery.atman.current == 100 and not player.relationship.restraint_answered, "止念 not held: nothing spent")
+	player.busy.start_busy(2) # TEST-ONLY: held, as an enemy's 封 leaves them
+	player.busy.left_by = ActionBusyState.BY_FOE # TEST-ONLY
+	_submit(session, &"conjure.silent_sense")
+	coordinator.advance_scheduler(0.0)
+	_refresh(session)
+	_check(player.state.recovery.atman.current == 50 and player.relationship.restraint_answered and not player.busy.is_busy(), "止念 through the battle panel: 50 灵力, the hold off")
+	_check(player.state.recovery.mana.current == 900, "no spell mana charged for a 神通")
 	# TEST-ONLY: the next spar needs this worker free to turn on the summoned soldier.
 	while worker.busy.is_busy():
 		worker.busy.advance()

@@ -6,6 +6,10 @@ extends RefCounted
 ## `line_index` lines), and whom it hurt itself (their last_damage_from is `me_id`).
 ## Read-only once made.
 var me_id: StringName
+var private_opening: bool = false
+var shadow_beats: int = 0
+## Negative means use the encounter's perform cooldown, zero means ready immediately.
+var cooldown: int = -1
 var _lines: Array[VisionLine] = []
 var _attacks: Array[SpecialAttack] = []
 var _damaged: Array[StringName] = []

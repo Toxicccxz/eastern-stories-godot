@@ -68,8 +68,10 @@ func _test_probe_changes_nothing() -> void:
 func _test_lines() -> void:
 	var expected: Dictionary[String, Variant] = {
 		"还能学到 60 级（柳淳风自己是 60 级）。": _quote(_student(10, 100000), 60),
-		"还能学到 22 级（22 级要再学，须实战经验 ≥ 1064）。": _quote(_student(10, 1000), 60),
-		"学不了：经验不足，要再学须实战经验 ≥ 100（你 99）。": _quote(_student(10, 99), 60),
+		"能学到 22 级，再学须实战经验 ≥ 1064。": _quote(_student(10, 1000), 60),
+		"实战经验不足，需 1064，现有 1063。": _quote(_student(22, 1063), 60),
+		"能学到 23 级，再学须实战经验 ≥ 1216。": _quote(_student(22, 1064), 60),
+		"实战经验不足，需 100，现有 99。": _quote(_student(10, 99), 60),
 		"学不了：你已学到柳淳风的 60 级。": _quote(_student(60, 100000), 60),
 	}
 	var betrayer: CharacterState = _student(10, 100000)
@@ -84,6 +86,8 @@ func _test_lines() -> void:
 	var spent: CharacterState = _student(10, 100000)
 	spent.progression.potential_spent = spent.progression.potential
 	expected["还能学到 60 级（柳淳风自己是 60 级）；潜能已经用完。"] = _quote(spent, 60)
+	spent.progression.combat_experience = 1000
+	expected["能学到 22 级，再学须实战经验 ≥ 1064；潜能已经用完。"] = _quote(spent, 60)
 	var tired: CharacterState = _student(10, 100000)
 	tired.essence.current = 30
 	expected["还能学到 60 级（柳淳风自己是 60 级）；精不够：每次耗精 30，精须多于此数。"] = _quote(tired, 60)

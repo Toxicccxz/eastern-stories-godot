@@ -51,7 +51,7 @@ func _paving(width: float, span: float) -> void:
 			var tint := Color(String(stone[rng.randi_range(0,stone.size()-1)]))
 			if absf(at.x) < width*0.23:
 				tint = tint.lightened(0.09)
-			s.box(root,at,Vector3(length-0.035,0.06,step-0.036),tint.to_html(false))
+			s.box(root,at-Vector3.UP*0.01,Vector3(length-0.035,0.08,step-0.036),tint.to_html(false))
 			# A chipped corner and fallen petals in the lee of the parapet.
 			var corner := at+Vector3(length*0.45,0.034,step*0.39)
 			for chip: int in wear.randi_range(0,4):

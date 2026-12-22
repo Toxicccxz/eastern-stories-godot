@@ -1,23 +1,39 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
+  "camera_size": 15.8,
+  "detailed_people": true,
+  "wall_height": 4.41,
+  "wall_looks": [{"rect": [-416, -272, 400, 272], "style": "boards", "colors": ["402923", "573023", "57342c", "432728", "492927"]}],
   "note": "后殿 (temple2.c): 张天师's portrait hung in the middle, under it the sword he used against demons, the masters' tablets either side; the red door shut. Dimmer than the great hall, lamps that never go out, incense.",
   "palette": {"wood": ["8a3a2e", "933f31", "7e3429"], "wall": "e2ddd0"},
   "surfaces": {"temple.temple2": "rock"},
-  "ground": {"rock": {"colors": ["7e7e78", "888880", "747470", "8e8c84"], "note": "square grey floor tiles (方砖)"}},
-  "light": {"ambient": ["c8bea8", "5e5a70"], "ambient_energy": [0.32, 0.24], "sun_energy": [0.4, 0.1]},
+  "ground": {"rock": {"style": "slabs", "lengths": [2, 2], "depths": [2, 2], "stones": ["4c5961", "565f65", "5a686a", "586569", "657173"], "bed": "29363b", "joint": 0.045, "worn": ["80786b"], "moss_chance": 0.0, "cracks": 0.14, "broken": 0.06, "sunk": 0.017, "tufts": 0, "crack": "3c4349", "note": "square grey floor tiles (方砖)"}},
+  "light": {
+    "ambient": ["abc3cc", "779ab8"], "ambient_energy": [0.38, 0.35], "sun": ["ccd9e5","82b0df"], "sun_energy": [0.35, 0.18],
+    "window_glow": 0.54, "carried": {"color": "ffce98", "range": 4.4, "day": 0.2, "night": 0.67}
+  },
+  "ambience": {"dust": [
+    {"rect": [115, -126, 320, 19], "count": 18, "height": [0.43, 3.24], "size": [0.022, 0.026, 0.031], "color": "d5e8ee", "wind": [-0.09, 0.076], "alpha": 0.6, "day": true},
+    {"rect": [-330, -132, -213, 72], "count": 9, "height": [0.51, 2.82], "size": [0.022, 0.026, 0.031], "color": "bbcbdc", "wind": [0.11, 0.06], "alpha": 0.52, "day": true}
+  ]},
   "props": [
-    {"kind": "wall_scroll", "at": [-16, -256], "size": [96, 16], "portrait": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc", "wall_mounted": true, "note": "temple2.c: 正中央供奉著茅山派开山祖师张天师的画像"},
-    {"kind": "couplet", "at": [-104, -256], "size": [48, 16], "wall_mounted": true},
-    {"kind": "couplet", "at": [72, -256], "size": [48, 16], "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-16, -238], "size": [103, 16], "portrait": true, "aureole": true, "robe": "3a4a7a", "hat": "1e2026", "beard": "e8e4dc", "wall_mounted": true, "note": "temple2.c: 正中央供奉著茅山派开山祖师张天师的画像"},
+    {"kind": "couplet", "at": [-104, -238], "size": [48, 16], "wall_mounted": true},
+    {"kind": "couplet", "at": [72, -238], "size": [48, 16], "wall_mounted": true},
     {"kind": "prayer_cushion", "at": [-40, -72], "size": [32, 32]},
     {"kind": "prayer_cushion", "at": [8, -68], "size": [32, 32], "worn": false},
-    {"kind": "runner", "at": [-16, 80], "size": [80, 288], "elevation": 0.06, "cloth": "6e2a24"},
-    {"kind": "hanging_lantern", "at": [-200, 40], "paper": "f0c878"},
-    {"kind": "hanging_lantern", "at": [180, 40], "paper": "f0c878"},
-    {"kind": "window", "at": [-396, -100], "size": [64, 16], "rotation": 90},
-    {"kind": "window", "at": [380, -100], "size": [64, 16], "rotation": -90}
+    {"kind": "runner", "at": [-16, 80], "size": [92, 251], "elevation": 0.062, "weave": "waves", "cloth": "233d42", "motif": "2e7372", "border": "c69854"},
+    {"kind": "hanging_lantern", "at": [-259, 86], "paper": "f6c692", "height": 3.41, "ribbed": 0.98, "glow": "ffbf6e", "flicker": 0.066},
+    {"kind": "hanging_lantern", "at": [237, 86], "paper": "e2af6d", "height": 3.44, "ribbed": 1.02, "glow": "ffc178", "flicker": 0.038},
+    {"kind": "window", "at": [-382, -100], "size": [92, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-379, -99], "size": [81, 116], "rotation": 65, "height": 3.01, "soft": true, "rays": 4, "floor_patch": false, "light": "c5ddec", "color": "d2e3ed", "range": 6.61, "day": 0.87, "night": 0.39, "haze": [0.032, 0.031]},
+    {"kind": "window", "at": [366, -100], "size": [117, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [363, -98], "size": [104, 182], "rotation": -82, "height": 3.42, "soft": true, "rays": 6, "floor_patch": false, "light": "b4e2ed", "color": "a9ddff", "range": 8.73, "day": 1.62, "night": 0.68, "haze": [0.073, 0.035]},
+    {"kind": "paper_charms", "at": [-382, 103], "rotation": 90, "count": 4, "height": 1.91, "size": [61, 16], "wall_mounted": true},
+    {"kind": "paper_charms", "at": [366, 126], "rotation": -90, "count": 3, "height": 2.12, "size": [54, 16], "wall_mounted": true},
+    {"kind": "glow", "at": [-16, -181], "height": 2.54, "color": "ffcd75", "range": 4.82, "day": 1.01, "night": 1.29},
+    {"kind": "stains", "at": [-56, -92], "size": [123, 45], "colors": ["444c4f", "36454b", "b6ad9e"], "count": 6, "note": "cold incense ash"}
   ],
   "door_looks": {"temple.corridor5.door": {"kind": "red_door", "note": "corridor5.c: 红漆木门, shut (DOOR_CLOSED)"}},
   "actors": {"default": {"coat": "4a5a7a"}}

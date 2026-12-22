@@ -155,12 +155,12 @@ layout_path = "res://data/snow/voxel/bank_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -120)
-metadata/look = {"kind": "shop_counter", "goods": "coins", "cloth": "596b67"}
+metadata/look = {"kind": "shop_counter", "goods": "coins", "counting": true, "wood": "673320", "cloth": "245153"}
 metadata/footprint = Vector2(272, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, -184)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "213d3d", "lid": "315558", "metal": "8c5c24", "lock": "d6a34c:gloss"}}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

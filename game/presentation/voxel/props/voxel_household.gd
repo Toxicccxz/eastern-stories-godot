@@ -5,7 +5,9 @@ extends RefCounted
 ## what is left on a table and small litter on the floor. Wall things stand on the wall's face
 ## with +z into the room; `seed` varies a piece without changing where it stands.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Crafts = preload("res://presentation/voxel/props/voxel_table_crafts.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
+const Finery = preload("res://presentation/voxel/props/voxel_finery.gd")
 var s: Shapes
 var root: Node3D
 var data: Dictionary
@@ -19,6 +21,8 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	rng.seed = hash(int(look.get("seed",0)))
 	match String(look["kind"]):
+		"silk_fan": Finery.fan(s, root, data, w, d)
+		"floral_inlay": Finery.inlay(s, root, data, w, d)
 		"sacks": _sacks(w,d)
 		"baskets": _baskets(w,d)
 		"rope_coil": _rope_coil(w,d)
@@ -148,6 +152,19 @@ func _baskets(w: float, d: float) -> void:
 ## 坛罐: big and small clay crocks, one with a cloth over its mouth (`scrolls`: a tall vase of
 ## rolled paintings, as a study keeps them).
 func _crocks(w: float, d: float) -> void:
+	if data.has("sealed_urn"):
+		var glaze := String(data["sealed_urn"])
+		var band := Color(glaze).lightened(0.16).to_html(false)
+		var width := minf(w, d)
+		for row: int in 6:
+			var span: float = [0.57, 0.69, 0.76, 0.76, 0.66, 0.53][row] * width
+			s.box(root, Vector3(0, 0.05 + row * 0.094, 0), Vector3(span, 0.097, span), glaze if row != 4 else band)
+		s.box(root, Vector3(0, 0.59, 0), Vector3(width * 0.69, 0.062, width * 0.69), "93593c")
+		for side: int in [-1, 1]:
+			s.box(root, Vector3(0, 0.307, side * 0.38 * width), Vector3(0.148, 0.258, 0.023), "d2aa71")
+			s.box(root, Vector3(0, 0.314, side * 0.398 * width), Vector3(0.042, 0.174, 0.017), "933833")
+			s.box(root, Vector3(0, 0.351, side * 0.398 * width), Vector3(0.108, 0.044, 0.017), "933833")
+		return
 	var clay: Array = ["6b4a35","7b5a3e","5d6b60","8b5440","9a8466"]
 	if data.get("scrolls",false):
 		s.box(root,Vector3(0,0.42,-d*0.08),Vector3(0.46,0.84,0.46),_pick(["5d7f78","9a8466","4f6a73"]))
@@ -167,6 +184,23 @@ func _crocks(w: float, d: float) -> void:
 ## 铺盖: bedding rolled and tied, a spare quilt folded on top (`cloth`: their colour, one
 ## for both; picked otherwise).
 func _bedding(w: float, d: float) -> void:
+	if data.has("rushes"):
+		preload("res://presentation/voxel/props/voxel_rush_mat.gd").mat(s, root, w, d, data)
+		return
+	if data.get("couch",false):
+		var cloth: String = data.get("cloth","77765a")
+		for x: float in [-w*0.44,w*0.44]:
+			for z: float in [-d*0.39,d*0.39]:
+				s.box(root,Vector3(x,0.18,z),Vector3(0.11,0.36,0.11),"4a2f22")
+		s.box(root,Vector3(0,0.38,0),Vector3(w,0.14,d),"75492f")
+		s.box(root,Vector3(0,0.49,0),Vector3(w*0.97,0.1,d*0.94),"ac8957")
+		s.box(root,Vector3(-w*0.36,0.62,0),Vector3(w*0.2,0.18,d*0.67),"c8b694")
+		s.box(root,Vector3(w*0.11,0.59,0),Vector3(w*0.67,0.12,d*0.97),cloth)
+		for i: int in 5:
+			s.box(root,Vector3(w*(0.33-0.124*i),0.66,0),Vector3(0.024,0.022,d*0.94),"a29368")
+		s.box(root,Vector3(-w*0.19,0.69,0),Vector3(w*0.16,0.094,d*0.99),"948d69")
+		s.box(root,Vector3(w*0.27,0.67,d*0.19),Vector3(0.17,0.024,0.16),"48594d")
+		return
 	for i: int in 2:
 		var shift: float = _jitter(0.05)
 		var picked: String = _pick(["6f8f86","8a6a5a","b8a374","5a6e86"])
@@ -176,6 +210,24 @@ func _bedding(w: float, d: float) -> void:
 
 ## 箱笼: a big chest with a smaller one and a bundle on it, brass corners.
 func _chest_stack(w: float, d: float) -> void:
+	if data.has("paper_seal"):
+		# The paper folds over the lid and bridges the joint at the clasp.
+		var strip := String(data["paper_seal"])
+		s.box(root,Vector3.UP*0.343,Vector3(w*0.941,0.686,d*0.927),"79482b")
+		s.box(root,Vector3.UP*0.764,Vector3(w*0.98,0.151,d*0.967),"a0683e")
+		for side: int in [-1,1]:
+			var x := w*0.338*side
+			s.box(root,Vector3(x,0.427,0),Vector3(0.095,0.851,d*0.981),"504139")
+			for y: float in [0.117,0.602,0.762]:
+				s.box(root,Vector3(x,y,d*0.493),Vector3(0.052,0.051,0.022),"d6ad57")
+		s.box(root,Vector3(0,0.644,d*0.487),Vector3(0.256,0.235,0.032),"c6943c")
+		s.box(root,Vector3(0,0.847,d*0.144),Vector3(0.147,0.02,d*0.744),strip)
+		s.box(root,Vector3(0,0.579,d*0.511),Vector3(0.147,0.541,0.019),strip)
+		s.box(root,Vector3(0,0.861,d*0.36),Vector3(0.11,0.018,0.125),"bc341b")
+		for i: int in 2:
+			s.box(root,Vector3(0,0.862,d*0.129-i*0.163),Vector3(0.064,0.012,0.098),"46251c")
+		s.box(root,Vector3(0,0.412,d*0.526),Vector3(0.095,0.12,0.021),"bc341b")
+		return
 	var wood: Array = ["7a573c","6a4a34","8d6744","5c3f2b"]
 	var low: String = _pick(wood)
 	s.box(root,Vector3(0,0.3,0),Vector3(w*0.92,0.6,d*0.82),low)
@@ -498,6 +550,18 @@ func _couplet() -> void:
 ## Clothes on wooden pegs: a coat, a hat, a cloth bag.
 func _clothes_peg() -> void:
 	s.box(root,Vector3(0,2.05,0.03),Vector3(1.0,0.1,0.05),"6a5039")
+	if data.has("coat"):
+		var robe := Color(String(data["coat"]))
+		s.box(root,Vector3(0,1.48,0.108),Vector3(0.52,1.14,0.111),robe.to_html(false))
+		for side: int in [-1,1]:
+			s.box(root,Vector3(side*0.368,1.655,0.096),Vector3(0.214,0.72,0.111),robe.darkened(0.13).to_html(false))
+			s.box(root,Vector3(side*0.368,1.32,0.098),Vector3(0.225,0.061,0.122),"475065")
+			for i: int in 4:
+				s.box(root,Vector3(side*(0.145-0.04*i),1.99-0.084*i,0.17),Vector3(0.062,0.09,0.021),"575568")
+			s.box(root,Vector3(side*0.18,1.17,0.164),Vector3(0.04,0.5,0.03),robe.darkened(0.16).to_html(false))
+		s.box(root,Vector3(0,1.49,0.116),Vector3(0.547,0.083,0.145),"503437")
+		s.box(root,Vector3(0,1.49,0.2),Vector3(0.136,0.092,0.029),"c18b45")
+		return
 	var coat: String = _pick(["5a6e86","6b5a4a","4a5a4a","8a5a48","7a7a6a"])
 	s.box(root,Vector3(-0.25,1.6,0.08),Vector3(0.42,0.8,0.08),coat)
 	s.box(root,Vector3(-0.25,1.95,0.1),Vector3(0.5,0.14,0.08),coat)
@@ -608,6 +672,9 @@ func _plaques(w: float) -> void:
 ## (`robes`) with their halos, clouds between, a column of writing beside each; the paint faded
 ## and flaked low down where hands and shoulders rub it. `figures` across, else one a unit.
 func _mural(w: float) -> void:
+	if data.has("mineral"):
+		preload("res://presentation/voxel/props/voxel_mineral_mural.gd").paint(s, root, w, data)
+		return
 	var robes: Array = data.get("robes",["a8483a","c88a3a","4a6a8a","6a8a5a","8a5a7a","c8b890"])
 	if data.get("dragons",false):
 		# 双龙吐珠图 (camp8.c): two gold dragons facing across a flaming pearl on a dark silk ground.
@@ -669,10 +736,22 @@ func _meat_hooks(w: float) -> void:
 		if data.get("cured",false):
 			# 风干了的卤肉 (smallstorage.c): dark, shrunken slabs on strings, gnawed along one edge.
 			var long: float = rng.randf_range(0.4,0.62)
-			s.box(root,Vector3(x,2.02-long*0.6,0.14),Vector3(0.015,long*0.5,0.015),"8a7a5a")
-			s.shard(root,Vector3(x,1.78-long*0.5,0.15),Vector3(0.24,long,0.1),_pick(["4e2a1e","5a3222","643a26"]),rng.randi())
-			s.box(root,Vector3(x+0.04,1.86-long*0.5,0.21),Vector3(0.08,long*0.5,0.01),"7a4a30")
-			s.box(root,Vector3(x+0.11,1.56-long*0.5,0.15),Vector3(0.05,0.07,0.12),"e0d0b0")
+			if not data.get("gnawed",false):
+				s.box(root,Vector3(x,2.02-long*0.6,0.14),Vector3(0.015,long*0.5,0.015),"8a7a5a")
+				s.shard(root,Vector3(x,1.78-long*0.5,0.15),Vector3(0.24,long,0.1),_pick(["4e2a1e","5a3222","643a26"]),rng.randi())
+				s.box(root,Vector3(x+0.04,1.86-long*0.5,0.21),Vector3(0.08,long*0.5,0.01),"7a4a30")
+				s.box(root,Vector3(x+0.11,1.56-long*0.5,0.15),Vector3(0.05,0.07,0.12),"e0d0b0")
+				continue
+			s.box(root,Vector3(x,1.943,0.14),Vector3(0.022,0.34,0.022),"a48652")
+			# The exposed fat stops at each ragged bite along the edge.
+			var rind := _pick(["6b2c1b","963723","783423"])
+			for band: int in 6:
+				var bitten := (band + i * 2) % 5 == 0
+				var width_piece := 0.153 if bitten else 0.259
+				var y := 1.8 - (band + 0.5)*long/6
+				s.box(root, Vector3(x + width_piece*0.5-0.123,y,0.154),Vector3(width_piece,long/6+0.004,0.137), "c88554" if band == 2 else rind)
+				if not bitten:
+					s.box(root,Vector3(x+0.082,y,0.225),Vector3(0.045,long/6,0.028),"d4a066")
 			continue
 		match (i+int(data.get("seed",0)))%3:
 			0:
@@ -830,20 +909,9 @@ func table_set(shapes: Shapes, parent: Node3D, top: float, w: float, d: float, c
 				s.box(root,Vector3(w*0.2-0.17+bead*0.07,top+0.07,0),Vector3(0.05,0.04,0.18),"b79c66")
 			s.tilted_box(root,Vector3(_jitter(w*0.3),top+0.02,d*0.25),Vector3(0.03,0.03,0.3),"b99b68",Vector3(0,_jitter(0.8),0))
 		"toys":
-			# 泥老虎 (farmhouse1.c: 特别是那泥老虎捏的形态生动活泼, 色彩逼真) and the other clay toys, a
-			# wooden sword beside them: what a father made for his child.
-			var tiger := Vector3(-w*0.2,top,0)
-			s.box(root,tiger+Vector3(0,0.09,0),Vector3(0.18,0.14,0.32),"e0a030")
-			s.box(root,tiger+Vector3(0,0.18,0.14),Vector3(0.16,0.14,0.14),"e0a030")
-			for stripe: int in 3:
-				s.box(root,tiger+Vector3(0,0.165,-0.08+stripe*0.08),Vector3(0.19,0.025,0.025),"2a2420")
-			s.box(root,tiger+Vector3(0,0.2,0.215),Vector3(0.1,0.04,0.015),"d84a30")
-			s.box(root,tiger+Vector3(0,0.14,-0.2),Vector3(0.03,0.1,0.1),"2a2420")
-			for x: float in [w*0.02,w*0.14]:
-				s.box(root,Vector3(x,top+0.08,d*0.2),Vector3(0.1,0.16,0.1),_pick(["c84a3a","4a7aa8","e8d8b0"]))
-				s.box(root,Vector3(x,top+0.19,d*0.2),Vector3(0.08,0.07,0.08),"d8b890")
-			s.tilted_box(root,Vector3(w*0.26,top+0.03,-d*0.12),Vector3(0.07,0.03,0.62),"b08a58",Vector3(0,0.5,0))
-			s.tilted_box(root,Vector3(w*0.2,top+0.04,-d*0.02),Vector3(0.22,0.04,0.05),"8a6a42",Vector3(0,0.5,0))
+			Crafts.toys(s, root, top, w, d)
+		"cut_flowers":
+			Crafts.cut_flowers(s, root, top, w, d)
 		"sewing":
 			s.box(root,Vector3(_jitter(w*0.2),top+0.06,_jitter(d*0.15)),Vector3(0.4,0.1,0.32),"a68a55")
 			for spool: int in 3:

@@ -180,6 +180,9 @@ func _test_banner_clear(tree: SceneTree, session: WorldSessionController) -> voi
 	var banner: Control = overlay.get_node("MapBanner")
 	var room: Control = overlay.get_node("RoomText")
 	_check(hud.visible, "the HUD shows, the card counts")
+	# TEST-ONLY: the journey's own opening scroll would open among these; only the one below is wanted.
+	hud.growth_moments.take_in()
+	hud.growth_moments.held = true
 	for percent: int in ApplicationUiScale.PERCENTS:
 		tree.root.content_scale_factor = ApplicationUiScale.factor(percent) # TEST-ONLY: what the setting does
 		await tree.process_frame
@@ -196,6 +199,16 @@ func _test_banner_clear(tree: SceneTree, session: WorldSessionController) -> voi
 			_check(not banner.get_rect().intersects(room.get_rect()), "%s: the name clear of the room's text: %s %s" % [size, banner.get_rect(), room.get_rect()])
 			_check(not banner.get_rect().intersects(hud.card_rect()), "%s: and of the card: %s %s" % [size, banner.get_rect(), hud.card_rect()])
 			_check(hud.get_viewport().get_visible_rect().encloses(banner.get_rect()), "%s: on the screen: %s" % [size, banner.get_rect()])
+		var corner := room.position
+		var scroll := hud.growth_moments.quest_banner
+		scroll.fit_hud(hud.card_rect().end.x, 0.0)
+		scroll.present("主线", "任务更新　寻剑令", "去镇前的广场。", HudArt.RED, 3.0, hud.player_objective, &"")
+		overlay._place_room()
+		_check(not room.get_rect().intersects(scroll.paper_rect()) and hud.get_viewport().get_visible_rect().encloses(room.get_rect()), "room note clear of the open objective: %s %s" % [room.get_rect(), scroll.paper_rect()])
+		scroll.hide()
+		overlay._place_room()
+		_check(room.position == corner, "the room note returns to its corner")
+	hud.growth_moments.held = false
 	tree.root.content_scale_factor = 1.0
 	await tree.process_frame
 

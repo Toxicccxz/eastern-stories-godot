@@ -143,7 +143,7 @@ layout_path = "res://data/green/voxel/house4_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, 16)
-metadata/look = {"kind": "hearth", "fire": "high", "pot": true}
+metadata/look = {"kind": "hearth", "fire": "high", "courses": true}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -153,7 +153,7 @@ metadata/footprint = Vector2(48, 160)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(72, -40)
-metadata/look = {"kind": "grand_chair", "dais": false, "wood": "8d8b7e", "trim": "b9b3a0", "cushion": "6a3a2c"}
+metadata/look = {"kind": "grand_chair", "carved_stone": "829789", "cushion": "832422"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]

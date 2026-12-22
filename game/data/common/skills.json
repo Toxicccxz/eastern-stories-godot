@@ -212,17 +212,18 @@
 			],
 			"perform_rules": {
 				"longpavilion": {
+					"cooldown": 0,
 					"when": {"all": [{"mark": "学了长亭送人远"}, {"not": {"mark": "学了孤灯照人眠"}}]},
 					"numbers": {
 						"force": 15
 					}
 				},
-				"lonelylamp": {"when": {"mark": "学了孤灯照人眠"}}
+				"lonelylamp": {"cooldown": 0, "when": {"mark": "学了孤灯照人眠"}}
 			},
 			"skeleton": {
 				"earn": "chain_changed_move",
 				"style_word": "换刀",
-				"style_line": "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。",
+				"style_line": "刀不停：这一拍换一招，就多一拍；一招使两遍，刀就断了。",
 				"earn_label": "连"
 			},
 			"actions": [
@@ -466,6 +467,7 @@
 				"focused_roar"
 			],
 			"exert_marks": {"focused_roar": "学了束啸"},
+			"exert_rules": {"focused_roar": {"numbers": {"force": 60, "busy": 1}}},
 			"practice": {
 				"refuses": true,
 				"fail": "天邪神功只能用学的，或是从运用中增加熟练度。"
@@ -521,6 +523,7 @@
 				"astral_vision"
 			],
 			"cast_end_marks": {"astral_vision": "学了收眼诀"},
+			"cast_rules": {"astral_vision": {"numbers": {"refund_cap": 2, "seconds_per_sen": 20}}},
 			"scribe": [
 				"haunt"
 			]
@@ -936,7 +939,8 @@
 				"saveme",
 				"afterimage"
 			],
-			"cast_marks": {"afterimage": "学了留形"}
+			"cast_marks": {"afterimage": "学了留形"},
+			"cast_rules": {"afterimage": {"numbers": {"mana": 100, "sen": 40, "beats": 2}}}
 		},
 		{
 			"id": "juechen-force",
@@ -1020,7 +1024,7 @@
 			"perform_rules": {
 				"rest_cloud": {
 					"when": { "all": [{ "mark": "学了息云" }, { "not": { "mark": "学了留云" } }] },
-					"numbers": { "force": 15, "kee": 20 }
+					"numbers": { "force": 15, "kee": 20, "cure": 10 }
 				},
 				"linger_cloud": {
 					"when": { "mark": "学了留云" }
@@ -1143,7 +1147,8 @@
 				"void_sense",
 				"silent_sense"
 			],
-			"conjure_marks": {"silent_sense": "学了寂识止念"}
+			"conjure_marks": {"silent_sense": "学了寂识止念"},
+			"conjure_rules": {"silent_sense": {"numbers": {"atman": 50, "beats": 2}}}
 		},
 		{
 			"id": "whip",
@@ -1251,14 +1256,18 @@
 				"whip"
 			],
 			"legacy_source": "daemon/skill/snowwhip.c",
-			"perform": ["gather_snow", "draw_silk"],
+			"perform": ["gather_snow", "draw_silk", "retract"],
 			"perform_rules": {
 				"gather_snow": {
-					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }] },
-					"numbers": { "force": 15, "open_percent": 20 }
+					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }, { "not": { "mark": "学了收劲" } }] },
+					"numbers": { "force": 15, "open_percent": 50 }
 				},
 				"draw_silk": {
-					"when": { "mark": "学了牵丝" }
+					"when": { "all": [{ "mark": "学了牵丝" }, { "not": { "mark": "学了收劲" } }] }
+				},
+				"retract": {
+					"when": { "mark": "学了收劲" },
+					"numbers": { "force": 10, "soften": 50 }
 				}
 			},
 			"practice": {
@@ -1452,7 +1461,9 @@
 						]
 					},
 					"numbers": {
-						"force": 10
+						"force": 10,
+						"ease": 1,
+						"edge": 50
 					}
 				},
 				"hiddenstroke": {
@@ -1594,7 +1605,8 @@
 						]
 					},
 					"numbers": {
-						"force": 15
+						"force": 15,
+						"soften": 40
 					}
 				},
 				"moor": {
@@ -1606,7 +1618,7 @@
 			"skeleton": {
 				"earn": "opponent_landed",
 				"style_word": "讨打",
-				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。",
+				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一拍；不挨打，就没有这一拍。",
 				"earn_label": "讨",
 				"npc_if": {
 					"when": "own_last_struck",
@@ -1945,17 +1957,19 @@
 			"perform": ["spread", "furl"],
 			"perform_rules": {
 				"spread": {
+					"cooldown": 0,
 					"when": { "all": [{ "mark": "学了展翼" }, { "not": { "mark": "学了敛翼" } }] },
 					"numbers": { "force": 15 }
 				},
 				"furl": {
+					"cooldown": 0,
 					"when": { "mark": "学了敛翼" }
 				}
 			},
 			"skeleton": {
 				"earn": "own_guard_met",
 				"style_word": "立盾",
-				"style_line": "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。",
+				"style_line": "盾举在前：你出守招的时候对方打过来，就多一拍；盾没举，就没有这一拍。",
 				"earn_label": "挡",
 				"npc_if": {
 					"when": "own_last_guarded",
@@ -2067,7 +2081,8 @@
 						]
 					},
 					"numbers": {
-						"force": 10
+						"force": 10,
+						"edge": 20
 					}
 				},
 				"wait_moon": {
@@ -2079,7 +2094,7 @@
 			"skeleton": {
 				"earn": "held_beat",
 				"style_word": "按刀",
-				"style_line": "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。",
+				"style_line": "刀不急着出：这一回合按着一拍不出，下一回合就多一拍，一刀和别的招能放在同一回合里。",
 				"earn_label": "蓄",
 				"npc_if": {
 					"when": "own_held",

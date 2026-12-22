@@ -6,12 +6,18 @@ extends Node3D
 ## and dust; props add their own smoke and drips. Presentation only: no collision, no
 ## gameplay random draws, nothing saved.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Chaff = preload("res://presentation/voxel/terrain/voxel_chaff.gd")
 const Gull = preload("res://presentation/voxel/voxel_gull.gd")
+const Crow = preload("res://presentation/voxel/actors/voxel_perching_crow.gd")
+const Forager = preload("res://presentation/voxel/terrain/voxel_forager.gd")
 const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
 const Tumbleweed = preload("res://presentation/voxel/terrain/voxel_tumbleweed.gd")
 var clock: float = 0.0
 var _birds: Array[Dictionary] = []
+var _chaff: Chaff
 var _gulls: Array[Gull] = []
+var crows: Array[Crow] = []
+var _foragers: Array[Forager] = []
 var _tumbleweeds: Array[Tumbleweed] = []
 var _motes: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
@@ -116,6 +122,10 @@ var _flame_entries: Array[Dictionary] = []
 ## birds), `wader` (folded neck, trailing legs, slow beats) and `rise` (units between birds).
 ## `gulls`: [{"at": centre px, "radii": [x, z] px, "height": cruise altitude, "count": n,
 ## "size": scale}]. Leave the southern arc over open sea for the dive.
+## `orioles`, `hares`: [{"at": feeding place px, "cover": refuge px, "size": scale}].
+## Leave the ground between the hare's two places clear for its bounds.
+## `chaff`: {"count": limit on seeds in the air, "colors": hexes}. A guiding wind
+## carries them from the actual plumes in the meadow.
 ## `veils`: low to high, so a sheet always draws over the water and the one below it.
 ## A bank under the playable surface is opaque, with its own shadow and crest colours.
 ## `fish`: [{"rect", "count",
@@ -123,6 +133,12 @@ var _flame_entries: Array[Dictionary] = []
 ## 能模糊地看到顶外的小鱼游来游去).
 func configure(data: Dictionary) -> void:
 	add(data)
+	if data.has("chaff"):
+		var geometry := get_parent() as VoxelMapGeometry
+		if geometry != null and geometry.foliage != null:
+			_chaff = Chaff.new(data["chaff"])
+			add_child(_chaff)
+			geometry.foliage.collect_plumes = _chaff.gather
 	for scatter: Dictionary in data.get("veils", []):
 		var r: Array = scatter["rect"]
 		var plane := PlaneMesh.new()
@@ -162,6 +178,15 @@ func carry(sheet: ShaderMaterial) -> void:
 
 ## More of the same after `configure` (a room's life adds what its use calls for: VoxelLife).
 func add(data: Dictionary) -> void:
+	if data.has("orioles") or data.has("hares"):
+		var coats := Shapes.new()
+		for kind: String in ["orioles", "hares"]:
+			for patch: Dictionary in data.get(kind, []):
+				var animal := Forager.new(coats, patch, kind == "orioles")
+				add_child(animal)
+				_foragers.append(animal)
+		coats.pool_plain_colours()
+		coats.flush()
 	if data.has("gulls"):
 		var feathers := Shapes.new()
 		var group := 0
@@ -378,7 +403,11 @@ func _rainbow(bow: Dictionary) -> void:
 		arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arch.position = centre
 		add_child(arch)
-		_sunbeams.append({"node":arch,"material":haze,"alpha":alpha})
+		_sunbeams.append({"node":arch,"material":haze,"alpha":alpha,"rainbow":true})
+	# A little spindrift curling up from the near lip of the gorge.
+	var spray := int(bow.get("spray",0))
+	if spray > 0:
+		mist(self,centre+Vector3(radius-1.37,0.96,0),1.74,"e3f5fa",spray)
 
 ## A bolt (zigzag of white-hot boxes, lit by itself) and the light it throws, both hidden but
 ## for a flash or two every `every` seconds; the light's energy is its own (VoxelLighting skips
@@ -494,6 +523,7 @@ func bubbles(parent: Node3D, at: Vector3, radius: float, color: String = "c9d8c4
 
 ## A hanging thing (a vine, a curtain's strip) that swings gently about its top.
 func sway(node: Node3D, phase: float, amount: float = 0.08) -> void:
+	node.set_meta("swinging", true)
 	_swaying.append({"node":node,"phase":phase,"amount":amount})
 
 ## A fish swimming its round under a water's surface: about `centre` (local units) on an ellipse
@@ -555,9 +585,11 @@ func blink(node: Node3D, every: float, duty: float, phase: float = 0.0) -> void:
 func flame(node: Node3D) -> void:
 	_flames.append(node)
 
-## A strip of cloth (a flag's) that stirs about its pole end.
-func flutter(node: Node3D, phase: float) -> void:
-	_flags.append({"node":node,"phase":phase})
+## A strip of cloth (a flag's) that stirs about its pole end. A guided
+## strip hangs out along its parent's +x, blown to either side by the wind.
+func flutter(node: Node3D, phase: float, guided: bool = false) -> void:
+	node.set_meta("swinging", true)
+	_flags.append({"node":node,"phase":phase,"guided":guided})
 
 ## DECISIONS「氛围动画」: while lamps cast shadows a stirring cloth would have the lamps near it
 ## draw their shadows again every frame it moves. So then the cloth casts none, and a still copy
@@ -571,7 +603,7 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 		if not cloth.is_inside_tree() or not cloth.get_parent() is Node3D:
 			return false
 		var twin := Node3D.new()
-		twin.transform = Transform3D(Basis.from_euler(FLAG_REST),cloth.position)
+		twin.transform = Transform3D(Basis.IDENTITY if flag["guided"] else Basis.from_euler(FLAG_REST),cloth.position)
 		var parts: Array = []
 		for part: Node in cloth.find_children("*","GeometryInstance3D",true,false):
 			var shape := part as GeometryInstance3D
@@ -765,6 +797,8 @@ func light_liquids(lamp: OmniLight3D) -> void:
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
+	for crow: Crow in crows:
+		crow.advance(delta, VoxelMapGeometry.point(observer))
 	for bush: Tumbleweed in _tumbleweeds:
 		bush.advance(delta,guiding_wind)
 	if observer.is_finite():
@@ -779,6 +813,12 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 			sheet.set_shader_parameter("air", Vector4(night, dawn, rain, wind_blow))
 	_watch()
 	_refresh_near()
+	if _chaff != null:
+		var meadow := get_parent() as VoxelMapGeometry
+		_chaff.advance(delta,meadow.foliage.clock,guiding_wind,wind_blow,rain,meadow.leaf_fall.lands)
+	for animal: Forager in _foragers:
+		if not _watching or _seen(animal.centre, animal.reach):
+			animal.advance(delta, clock, observer / VoxelMapGeometry.UNIT, wind_heading * wind_blow, night)
 	for bird: Dictionary in _birds:
 		var t: float = clock*float(bird["speed"])+float(bird["phase"])
 		var node: Node3D = bird["node"]
@@ -817,7 +857,12 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	for beam: Dictionary in _sunbeams:
 		var node: GeometryInstance3D = beam["node"]
 		node.visible = daylight
-		(beam["material"] as StandardMaterial3D).albedo_color.a = float(beam["alpha"])*clampf(1.0-night*2.0,0.0,1.0)
+		var light := clampf(1.0-night*2.0,0.0,1.0)
+		if beam.get("rainbow",false):
+			# The sun catches the spray in gusts. The arch fades under heavy cloud.
+			var mist_light := 0.81+0.14*sin(clock*0.78)+0.09*sin(clock*1.37+wind_blow)
+			light *= mist_light*(1.0-smoothstep(0.1,0.9,rain))
+		(beam["material"] as StandardMaterial3D).albedo_color.a = float(beam["alpha"])*light
 	for puff: Dictionary in _near["_puffs"]:
 		_pose_puff(puff)
 	if lamp_shadows != _flags_still_shadow or _flags.size() != _flags_shadowed:
@@ -830,6 +875,15 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	for flag: Dictionary in _near["_flags"]:
 		var cloth: Node3D = flag["node"]
 		var t: float = clock*3.2+float(flag["phase"])
+		if flag["guided"]:
+			var pole := cloth.get_parent_node_3d()
+			var side := Vector3.BACK
+			if pole != null:
+				side = (pole.global_basis if pole.is_inside_tree() else pole.basis).z.normalized()
+			var crosswind := Vector2(side.x,side.z).dot(guiding_wind)
+			var flap := guiding_wind.length()*(0.4 + 0.6*wind_blow)
+			cloth.rotation = Vector3(0.13*sin(t*1.7)*flap, -0.69*crosswind+0.14*sin(t)*flap, 0.09*sin(t*2.3)*flap)
+			continue
 		cloth.rotation = Vector3(sin(t*1.7)*0.12*(1.0+wind_blow),sin(t)*0.45*(1.0+0.6*wind_blow)+FLAG_REST.y,sin(t*2.3)*0.08*(1.0+wind_blow))
 	for flame: Dictionary in _near["_flame_entries"]:
 		var node: Node3D = flame["node"]

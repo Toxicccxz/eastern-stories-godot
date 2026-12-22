@@ -81,7 +81,7 @@ func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
 	for cell: Vector2i in cells:
 		var kind: String = cells[cell]
 		var style: Dictionary = style_at.call(cell, kind) if style_at.is_valid() else {}
-		var share: float = paved_share(kind, String(style.get("style", "")))
+		var share := 0.0 if style.has("timber") else paved_share(kind, String(style.get("style", "")))
 		if share > 0.0:
 			var at: Vector2i = (cell - low) / 16
 			image.set_pixel(at.x, at.y, Color(share, 0.0, 0.0))

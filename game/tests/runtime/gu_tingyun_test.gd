@@ -115,7 +115,7 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_said(taught, "这一笔叫「回锋」") and state.marks.get(TAUGHT, 0) == 1, "「回锋」: the last stroke")
 	_check(_said(taught, "夜里来，替我研墨"), "and the writing not done: come at night, grind her ink (B2)")
 	_check(catalog.skill(MYST).performs(&"backstroke", state), "now theirs")
-	_check(_said(_ask(cottage, gu, "回锋"), "把笔锋收回来"), "asked again: when to use it")
+	_check(_said(_ask(cottage, gu, "回锋"), "等他一招走空"), "asked again: when to use the return stroke")
 	session.record_journal()
 	_check(state.quests.has("%s#done" % QUEST), "the line is done")
 	_check(StoryQuestLog.current_step(state, catalog.story_quest(&"region.taolin_ink")).step_id == &"grind", "一夜的墨 begins (B2: gu_ink_test)")

@@ -4,7 +4,8 @@ extends RefCounted
 ## one taught it, only in the busy 「玄羽乱舞」 left and once there; the round waits on the player's
 ## busy beat for it (or 收势, which passes it up), the rest greyed; played, the player stands guard
 ## as one not busy with a 守's bonus, and the next blow dodged or parried ends the busy, landed
-## leaves it. Data first, then the scheduler.
+## leaves it. 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): played, one beat of that busy is gone
+## at once, whatever the guard meets. Data first, then the scheduler.
 ## TEST-ONLY fixtures, each marked where used: the fighters' skills, marks and force, the scripted
 ## draws, a busy set by hand.
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
@@ -41,12 +42,18 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	var pace_turns: bool = BattlePace.manual_turns
 	var pace_stance: CombatStance.Value = BattlePace.stance
 	_test_data()
+	_test_game_busy()
+	# The rest plays 「回锋」 in hasten.c's own busy 3 (TEST-ONLY: Es2Pacing), where a beat of the
+	# busy is left after the one 「回锋」 takes back and its guard has something to settle; the
+	# game's shorter busy (DECISIONS「玄羽乱舞的忙」) is _test_game_busy()'s.
+	var pacing: PacingDefinition = Es2Pacing.use_es2_perform_busy()
 	_test_opening()
 	_test_no_opening()
 	_test_guard_settles()
 	_test_pass()
 	_test_hidden()
 	_test_steady_snapshot()
+	Es2Pacing.restore(pacing)
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -56,13 +63,20 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	var perform: PerformFunction = SpecialFunctions.perform(PERFORM)
-	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])) and skill.perform_number(PERFORM, "force") == 10, "步玄七诀 lists 「回锋」, her mark its condition, 10 force")
-	_check(perform.label == "「回锋」" and perform.in_busy_of == &"hasten" and perform.ends_busy_on_guard and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "one hand, only in 「玄羽乱舞」's busy, standing guard")
-	_check(SpecialFunctions.perform(&"hasten").own_busy == 3, "「玄羽乱舞」 still leaves busy 3 (hasten.c, untouched)")
+	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])) and skill.perform_number(PERFORM, "force") == 10 and skill.perform_number(PERFORM, "ease") == 1, "步玄七诀 lists 「回锋」, her mark its condition, 10 force, one beat of the busy")
+	_check(perform.label == "「回锋」" and perform.in_busy_of == &"hasten" and perform.ends_busy_on_guard and CombatEncounterScheduler.costs_no_hand(ACTION), "no hand of the player's, only in 「玄羽乱舞」's busy, standing guard")
+	var rules: CombatBeatRules = catalog.pacing().beat_rules()
+	_check(SpecialFunctions.perform(&"hasten").own_busy == 3 and HastenPerform.BUSY == 3 and rules.busy_of_perform(&"hasten", 3) == 2 and rules.busy_of_perform(&"counterattack", 2) == 2 and CombatBeatRules.classic().busy_of_perform(&"hasten", 3) == 3, "hasten.c's busy 3 stays its file's; the game's is 2 (pacing perform_busy), ES2's rules and another perform keep their own")
+	_check(CombatBeatRules.classic().is_classic() and not CombatBeatRules.classic().with_perform_busy({&"hasten": 2}).is_classic() and rules.duplicate_snapshot().busy_of_perform(&"hasten", 3) == 2, "a busy of the game's own is no longer ES2's beats; a snapshot keeps it")
+	_check(BattleActionPanel.own_busy_of(HASTEN) == 2 and BattleActionPanel.own_busy_of(ACTION) == 0, "the panel says the game's")
+	for bad: Dictionary in [{"hasten": -1}, {"backstroke": 1}, {"nosuch": 1}]:
+		var errors: Array[String] = []
+		CombatBeatRules.from_record(ContentRecordReader.new({"perform_busy": bad}, "pacing", errors))
+		_check(not errors.is_empty(), "perform_busy %s: refused" % [bad])
 	var policy := CombatPerformTacticalPolicy.new(PERFORM)
 	_check(not policy.blocks_when_busy and CombatPerformTacticalPolicy.new(&"hasten").blocks_when_busy, "the busy holds every perform back but this one")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("「玄羽乱舞」之后") and tip.contains("用 10 点内力"), "its button says when it can be played and what it costs: %s" % tip)
+	_check(tip.contains("「玄羽乱舞」之后") and tip.contains("不占拍") and tip.contains("收回 1 拍的忙") and tip.contains("各加 50%") and tip.contains("用 10 点内力"), "its button says when it can be played, what it does and costs: %s" % tip)
 
 
 ## 「玄羽乱舞」 ordered: its busy is marked as its; the round waits on the busy beat, only 「回锋」 lit;
@@ -76,7 +90,7 @@ func _test_opening() -> void:
 	_advance(f, 0.0)
 	var player: CombatSliceCharacterBinding = f.bindings[0]
 	_check(player.busy.is_busy() and player.busy.left_by == &"hasten", "its busy is its own (%d, %s)" % [player.busy.busy_value, player.busy.left_by])
-	_check(f.scheduler.busy_opening(f.bindings) == PERFORM, "the opening: 「回锋」")
+	_check(f.scheduler.busy_opening(f.bindings) == ACTION and not f.scheduler.held_opening(f.bindings), "the opening: 「回锋」 (their own busy, not one an enemy left)")
 	_check(f.scheduler.waiting_for_player(f.bindings), "busy, the round waits on the player's beat for it")
 	_check(f.scheduler.unaffordable_action_reason(KEY, f.bindings).is_empty(), "「回锋」 lit")
 	_check(f.scheduler.unaffordable_action_reason(&"perform/hasten", f.bindings) == ONLY and f.scheduler.unaffordable_moves(f.bindings).values().all(func(reason: String) -> bool: return reason == ONLY), "the rest greyed: 「%s」" % ONLY)
@@ -86,9 +100,31 @@ func _test_opening() -> void:
 	_check(_order(f, ACTION), "「回锋」 ordered")
 	_advance(f, 0.0)
 	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty(), "10 force spent, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
+	_check(busy == 2 and player.busy.busy_value == 1, "one beat of the busy gone at once (%d → %d)" % [busy, player.busy.busy_value])
 	_check(not f.scheduler.beats_now(PLAYER, f.bindings).spent.has(KEY), "played in a hand of the busy: no hand of the player's paid (%s)" % [f.scheduler.beats_now(PLAYER, f.bindings).spent])
 	_check(f.scheduler._steady.has(PLAYER) or _logged(f, "这一笔收住了") or _logged(f, "这一笔没收住"), "the player on guard (or the guard already met a blow, and the log says how)") # TEST-ONLY
 	_check(f.scheduler.busy_opening(f.bindings).is_empty(), "no second 「回锋」 in the same busy")
+
+
+## The game's 「玄羽乱舞」 (DECISIONS「玄羽乱舞的忙」): busy 2, of which the perform's own beat is
+## one — one beat lost after it; 「回锋」 takes that one back, and nothing of the busy is left.
+func _test_game_busy() -> void:
+	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+	_npc_beats[ENEMY] = 3
+	_advance(f)
+	_check(_order(f, HASTEN), "「玄羽乱舞」 ordered")
+	_advance(f, 0.0)
+	var player: CombatSliceCharacterBinding = f.bindings[0]
+	_check(player.busy.busy_value == 1 and player.busy.left_by == &"hasten" and f.scheduler.busy_opening(f.bindings) == ACTION, "one beat of busy left after its own (%d), 「回锋」's opening" % player.busy.busy_value)
+	_check(_order(f, ACTION), "「回锋」 ordered")
+	_advance(f, 0.0)
+	_check(not player.busy.is_busy() and f.scheduler.waiting_for_player(f.bindings) and f.scheduler.choose_attack(_any_move(f), f.bindings), "the busy gone whole: the hand is theirs again, and a move is taken")
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._modifiers.read(PLAYER).steady and f.scheduler._guard_bonus == 50, "guard survives easing the final beat")
+	f.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.DODGE, false, f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50 and not f.scheduler._steady.has(PLAYER), "dodge readies one return stroke")
+	_advance(f, 1.0)
+	_check(f.scheduler._return_bonus == 0 and _logged(f, "笔锋一转"), "an ordinary move spends the bonus even on a miss")
 
 
 ## A busy no perform left (失衡), or one untaught: no opening, no wait.
@@ -97,6 +133,7 @@ func _test_no_opening() -> void:
 	_npc_beats[ENEMY] = 1
 	_advance(f)
 	f.bindings[0].busy.start_busy(2) # TEST-ONLY: thrown off balance
+	f.bindings[0].busy.left_by = ActionBusyState.BY_FOE # TEST-ONLY: as the scheduler marks it
 	_check(f.scheduler.busy_opening(f.bindings).is_empty() and f.scheduler.unaffordable_action_reason(KEY, f.bindings) == "只在「玄羽乱舞」之后的忙里使得出", "失衡's busy: no opening")
 	var untaught: Fixtures.SchedulerFixture = _fixture(_zeros())
 	untaught.bindings[0].state.marks.erase(MARK)
@@ -139,10 +176,11 @@ func _test_guard_settles() -> void:
 	_advance(g)
 	_order(g, HASTEN)
 	_advance(g, 0.0)
+	g.bindings[0].busy._busy_value = 3 # TEST-ONLY: a longer busy, so that the guard still stands when the blow comes
 	var busy: int = g.bindings[0].busy.busy_value
 	_check(_order(g, ACTION), "「回锋」 ordered")
 	_advance(g, 0.0)
-	_check(g.scheduler._steady.has(PLAYER) and g.bindings[0].busy.busy_value == busy, "on guard, its hand its own: the busy as it was (%d)" % g.bindings[0].busy.busy_value) # TEST-ONLY
+	_check(g.scheduler._steady.has(PLAYER) and g.bindings[0].busy.busy_value == busy - 1, "on guard, its hand its own: one beat of the busy gone (%d)" % g.bindings[0].busy.busy_value) # TEST-ONLY
 	var steps: int = 0
 	while g.bindings[0].busy.is_busy() and steps < 12:
 		_advance(g, 1.0)
@@ -160,15 +198,15 @@ func _test_guard_settles() -> void:
 	h.scheduler._steady[PLAYER] = h.scheduler._logical_cycle - 2 # TEST-ONLY: two cycles on
 	h.scheduler._fill_modifiers(h.bindings) # TEST-ONLY
 	_check(not h.scheduler._steady.has(PLAYER) and not h.scheduler._modifiers.read(PLAYER).steady and h.bindings[0].busy.busy_value == 2, "no blow came: the guard lapsed, the busy left as it was")
-	# The busy paid off before any blow came: the guard goes with it (the player free again picks
-	# their own move), and a blow landing then says nothing of 「回锋」.
+	# The guard remains even when the busy has already ended.
 	var k: Fixtures.SchedulerFixture = _fixture(_zeros())
 	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY: on guard, the busy already over
 	k.scheduler._fill_modifiers(k.bindings) # TEST-ONLY
-	_check(not k.scheduler._steady.has(PLAYER) and not k.scheduler._modifiers.read(PLAYER).steady, "the busy over: no guard left")
+	_check(k.scheduler._steady.has(PLAYER) and k.scheduler._modifiers.read(PLAYER).steady, "the busy over: still on guard")
 	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY
 	k.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.HIT, false, k.bindings) # TEST-ONLY
 	_check(not _logged(k, "这一笔没收住"), "not busy: a landed blow says nothing of the stroke")
+	_check(k.scheduler._return_bonus == 0, "a landed blow never earns the return")
 	# An NPC's special at one on guard: the guard is down before its blows (as one busy), the busy goes on.
 	var m: Fixtures.SchedulerFixture = _fixture(_zeros())
 	m.bindings[0].busy.start_busy(2) # TEST-ONLY
@@ -285,13 +323,21 @@ func _test_hidden() -> void:
 	_check(f.scheduler.unaffordable_action_reason(&"perform/hiddenstroke", f.bindings) == "只在「玄羽乱舞」之后的忙里使得出", "not busy: 「藏锋」 greyed as 「回锋」 is")
 	_check(_order(f, HASTEN), "「玄羽乱舞」 ordered")
 	_advance(f, 0.0)
-	_check(f.scheduler.busy_opening(f.bindings) == HIDDEN and f.scheduler.waiting_for_player(f.bindings), "the opening: 「藏锋」, the round waits on it")
+	_check(f.scheduler.busy_opening(f.bindings) == &"perform.hiddenstroke" and f.scheduler.waiting_for_player(f.bindings), "the opening: 「藏锋」, the round waits on it")
 	_check(f.scheduler.unaffordable_action_reason(&"perform/hasten", f.bindings) == "忙着，只使得出「藏锋」", "the rest greyed, naming 「藏锋」")
 	var force: int = player.state.recovery.inner_force.current
 	_check(_order(f, &"perform.hiddenstroke"), "「藏锋」 ordered")
 	_advance(f, 0.0)
-	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty(), "「回锋」's 10 force, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
+	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty() and player.busy.busy_value == 1, "「回锋」's 10 force and its one beat, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
 	_check((hidden as BackstrokePerform)._guard_line().contains("锋芒收进了笔画里头") and (hidden as BackstrokePerform)._short_line().contains("「藏锋」"), "its own lines, its own name in them")
+	f.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.PARRY, false, f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50 and not player.busy.is_busy(), "藏锋 on a parry earns the same return and clears any remaining busy")
+	f.scheduler._logical_cycle += 1 # TEST-ONLY
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 50, "return remains available in the next round")
+	f.scheduler._logical_cycle += 1 # TEST-ONLY
+	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
+	_check(f.scheduler._return_bonus == 0, "no move played by the deadline: bonus lapses")
 
 
 ## Every draw 0 (TEST-ONLY): the attack's gates fail, the blow is dodged or parried.

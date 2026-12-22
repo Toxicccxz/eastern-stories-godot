@@ -24,6 +24,14 @@ extends RefCounted
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
 ## - step_back {from?}: a step away from a place (left out: from the player; the player, from
 ##   whoever speaks).
+## - punch {toward?, hold?} (练功 五; DECISIONS「小师弟」): a blow at the empty air, the arm straight
+##   out and the body gone after it (no place given: across the screen, seen from the side, on the
+##   side the player does not stand on — the empty air).
+##   With `hold` the arm stays out until that one's next action (to stay so after the scene, the
+##   step puts the NPC in a mood with that pose: NpcMood.pose).
+## - push {toward}: one hand out against someone standing by, and back.
+## - stumble {from?}: half a step lurched away from a place (left out: the way it faces — its
+##   weight was going there), the arms flung out, then standing again — looking where it looked.
 ## - on a `comes` step: enter {from} (walks in from a door or a point, not put beside the player).
 ## - on a `leave` step: exit {by} (walks to a door or a point, then is gone); dissolve (thins away
 ##   where it stands).
@@ -61,13 +69,16 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"hand": {"place": "to", "needs": true, "item": true, "person": true},
 	&"toss": {"place": "to", "needs": true, "item": true, "person": true},
 	&"step_back": {"place": "from"},
+	&"punch": {"place": "toward", "hold": true},
+	&"push": {"place": "toward", "needs": true, "person": true},
+	&"stumble": {"place": "from"},
 	&"enter": {"place": "from", "needs": true, "on": ["comes"]},
 	&"exit": {"place": "by", "needs": true, "on": ["leave"]},
 	&"dissolve": {"on": ["leave"], "as": true},
 	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
 const LEAVING: Array[StringName] = [&"exit", &"dissolve"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]

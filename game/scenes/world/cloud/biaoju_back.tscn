@@ -209,7 +209,7 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(104, -184)
-metadata/look = {"kind": "weapon_rack"}
+metadata/look = {"kind": "weapon_rack", "open_rack": "drill", "wood": "65361e"}
 metadata/footprint = Vector2(112, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
@@ -224,7 +224,7 @@ metadata/footprint = Vector2(32, 80)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-456, 112)
-metadata/look = {"kind": "strongbox"}
+metadata/look = {"kind": "strongbox", "bindings": {"wood": "55321e", "lid": "855034", "metal": "51302b", "lock": "dfac51:gloss"}}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]

@@ -12,6 +12,11 @@ const CONTACT_LIMIT: int = 32
 var material: ShaderMaterial
 var roots := PackedVector3Array()
 var flowers := PackedVector3Array()
+## The taller flower of each tuft left by the grass quality setting.
+var flower_heads := PackedVector3Array()
+const SECOND_STEM := Vector3(0.17, 0.84, 0.1)
+## Optional sampler for grass seed carried on the wind (VoxelAmbience).
+var collect_plumes: Callable
 var contacts := PackedVector4Array()
 var trails: Array[Vector4] = []
 var clock: float = 0.0
@@ -72,6 +77,11 @@ func finish() -> void:
 			transforms = kept
 			if transforms.is_empty():
 				continue
+		if kind > 0 and kind < 5:
+			for stem: Transform3D in transforms:
+				flower_heads.append(stem * SECOND_STEM)
+		if kind == PLUME and collect_plumes.is_valid():
+			collect_plumes.call(transforms)
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = _meshes[kind]
@@ -162,8 +172,9 @@ func _tuft(kind: int) -> ArrayMesh:
 	elif kind > 0:
 		var color: Color = Color(String(petals[(kind - 1) % 4]))
 		for stem: int in 2:
-			var at := Vector3(-0.12 if stem == 0 else 0.17, 0, 0.1 * stem)
-			var height: float = 0.65 + stem * 0.19
+			var head := Vector3(-0.12, 0.65, 0.0) if stem == 0 else SECOND_STEM
+			var at := Vector3(head.x, 0, head.z)
+			var height := head.y
 			_box(surface, at + Vector3.UP * height / 2.0, Vector3(0.045, height, 0.045), Color("698854"))
 			# Four disjoint petals meet the centre instead of overlapping five boxes.
 			for direction: Vector3 in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:

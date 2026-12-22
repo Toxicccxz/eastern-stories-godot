@@ -32,8 +32,88 @@ var _speed: float = 1.57
 var _wait: float = 0.0
 var _aside: float = 0.0
 var _pass_side: float = 0.0
+var _passing_player: bool = false
 var _pace: float = 0.0
 var _vary: RandomNumberGenerator
+var _places: Array[Place] = []
+var _last_visitor := Vector3.INF
+
+
+## Each member of the troupe can take a step sideways. Work in map space even
+## for those on the rotated rug. Neither the rug nor any real body moves.
+class Place:
+	var person: Person
+	var home: Vector3
+	var to_stage: Transform3D
+	var choices := PackedVector3Array()
+	var aside := Vector3.ZERO
+
+	func _init(figure: Person, frame: Transform3D) -> void:
+		person = figure
+		to_stage = frame.affine_inverse()
+		home = frame * person.position
+
+	func prepare(tiles: WorldMapStaticNodes, troupe: Array[Place]) -> void:
+		for i: int in 12:
+			var step := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 12.0) * 1.26
+			var to := home + step
+			var free := true
+			for other: Place in troupe:
+				if other != self and to.distance_squared_to(other.home) < 1.46**2:
+					free = false
+			# Test only once, including the shoulders beside the stall.
+			for t: float in [0.5, 1.0]:
+				var centre := Vector2(home.x + step.x*t, home.z + step.z*t) * VoxelMapGeometry.UNIT
+				for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+					if not tiles.walkable_tile(centre + side*16.0):
+						free = false
+			if free:
+				choices.append(step)
+
+	func yield_to(delta: float, nearby: PackedVector3Array, travel: Vector3, troupe: Array[Place]) -> void:
+		var gap := home.distance_to(nearby[0])
+		var approach := nearby[0] - home
+		# The player has first claim. Step away from passers too, but don't
+		# keep shuffling for the vendor who stands beside the drum.
+		if gap > 2.2:
+			for other: Vector3 in nearby:
+				if other.distance_squared_to(home) < minf(gap, 1.04)**2:
+					approach = other - home
+					gap = approach.length()
+					travel = Vector3.ZERO
+		if gap > 2.2:
+			aside = Vector3.ZERO
+		elif aside == Vector3.ZERO:
+			# A visitor may pass off centre. Step perpendicular to the track
+			# on the side we're already on, and stay there through the pass.
+			var side := travel.cross(Vector3.UP)
+			var offset := approach.dot(side)
+			var best := -INF
+			for step: Vector3 in choices:
+				var space := 1.45
+				for other: Vector3 in nearby:
+					space = minf(space, other.distance_to(home + step))
+				# Two people on the same side of the track shouldn't both
+				# retreat to the same spot. Respect a step already under way.
+				for partner: Place in troupe:
+					if partner != self and partner.aside != Vector3.ZERO:
+						var end := partner.home + partner.aside
+						var closest := Geometry3D.get_closest_point_to_segment(home + step, partner.home, end)
+						space = minf(space, (home + step).distance_to(closest))
+				var score := space - absf(step.dot(approach)) * 0.26
+				if side != Vector3.ZERO:
+					var across := step.dot(side)
+					score = space + absf(across) - maxf(0.0, across * offset) * 2.0
+				if space < 1.12:
+					score -= 2.0
+				if score > best:
+					best = score
+					aside = step
+		var target := home + aside * (1.0 - smoothstep(1.05, 2.2, gap))
+		var local := to_stage * target
+		person.walking = not person.position.is_equal_approx(local)
+		if person.walking:
+			person.position = person.position.move_toward(local, delta * 5.6)
 
 
 func build(data: Dictionary) -> void:
@@ -101,17 +181,29 @@ func advance(delta: float, view: WorldVoxelView, traffic: Dictionary[StringName,
 		act.sound.stop()
 		return
 	var nearby := PackedVector3Array([player])
+	var hero: Node3D = view.actors.get(map.player_body.character_id)
 	for actor: Node3D in view.actors.values():
-		if actor.visible and actor.position.distance_squared_to(feeding) < 12.0**2:
+		if actor.visible and actor != hero and actor.position.distance_squared_to(feeding) < 12.0**2:
 			nearby.append(actor.position)
 	for passer: Node3D in traffic.values():
 		if passer.position.distance_squared_to(feeding) < 12.0**2:
 			nearby.append(passer.position)
+	if _places.is_empty():
+		_places.append(Place.new(child, Transform3D.IDENTITY))
+		for figure: Person in [act.drummer, act.watcher, act.juggler]:
+			_places.append(Place.new(figure, act.transform))
+		for place: Place in _places:
+			place.prepare(map.static_nodes(), _places)
 	animate(delta, nearby, view.wind.at(child.position), map.traffic.artist != null)
 
 
 func animate(delta: float, nearby: PackedVector3Array, breeze: float, watching_artist: bool) -> void:
 	_clock += delta
+	var motion := nearby[0] - _last_visitor
+	_last_visitor = nearby[0]
+	var travel := motion.normalized() if motion.length_squared() < 1.0 else Vector3.ZERO
+	for place: Place in _places:
+		place.yield_to(delta, nearby, travel, _places)
 	_walk(delta, nearby)
 	_flock(delta, nearby)
 	_watch(delta, breeze)
@@ -169,18 +261,41 @@ func _walk(delta: float, nearby: PackedVector3Array) -> void:
 	var at: Vector3 = _from + _distance * forward
 	# Make room for a shoulder pole, not only its carrier. Hold the chosen side of
 	# the lane until both baskets are past the person. Nothing pushes a real walker.
-	var dodge: float = 0.0
+	var dodge := 0.0
+	var passing := false
+	var to_child := child.position - at
+	var across := to_child.dot(side)
+	# The baskets hang to one side of the shoulder. When threading a gap
+	# the carrier needs more clearance on that side, reversed coming back.
+	var free_side := 0.98
+	var load_side := free_side - beam.position.x
 	for body: Vector3 in nearby:
 		var gap: Vector3 = body - at
-		var spread: float = gap.dot(side)
-		var room: float = maxf(0.0, 1.32 - absf(spread)) * (1.0 - smoothstep(1.55, 3.5, absf(gap.dot(forward))))
-		if room > dodge:
-			dodge = room
-			if _pass_side == 0.0:
-				_pass_side = -1.0 if spread >= 0 else 1.0
-	if dodge == 0:
-		_pass_side = 0
-	_aside = move_toward(_aside, dodge * _pass_side, delta * 3.7)
+		var spread := gap.dot(side)
+		var along := absf(gap.dot(forward))
+		if absf(spread) >= 1.32 or along >= 3.5:
+			continue
+		var beside_child := absf((child.position - body).dot(forward)) < 3.0
+		# The visitor comes first in nearby. A choice made for another
+		# passer-by shouldn't carry across into this encounter.
+		if _pass_side == 0.0 or _passing_player != (body == nearby[0]):
+			_passing_player = body == nearby[0]
+			_pass_side = -1.0 if spread >= 0 else 1.0
+			if beside_child and across != 0.0 and absf(across - spread) < load_side + free_side:
+				_pass_side = -signf(across)
+		var offset := spread + 1.32 * _pass_side
+		if beside_child and (across - spread) * _pass_side > 0.0:
+			var margin := load_side if _pass_side > 0.0 else free_side
+			offset = _pass_side * minf(offset * _pass_side, across * _pass_side - margin)
+		dodge = offset * (1.0 - smoothstep(1.55, 3.5, along))
+		passing = true
+		break
+	if not passing:
+		_pass_side = 0.0
+		# The child can step into the lane while making way by the stall.
+		var margin := load_side if across > 0.0 else free_side
+		dodge = -signf(across) * maxf(0.0, margin - absf(across)) * (1.0 - smoothstep(1.55, 3.5, absf(to_child.dot(forward))))
+	_aside = move_toward(_aside, dodge, delta * 3.7)
 	hawker.position = at + side * _aside
 	hawker.rotation.y = lerp_angle(hawker.rotation.y, atan2(forward.x, forward.z), minf(1.0, delta*4.0))
 	_pace += step * 5.21

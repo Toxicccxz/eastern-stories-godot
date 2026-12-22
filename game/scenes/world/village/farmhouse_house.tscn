@@ -175,32 +175,32 @@ layout_path = "res://data/village/voxel/farmhouse_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-264, -424)
-metadata/look = {"kind": "pigsty"}
+metadata/look = {"kind": "pigsty", "colors": ["82674d", "6e6452", "8d7156", "9a825b"]}
 metadata/footprint = Vector2(240, 176)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(232, -480)
-metadata/look = {"kind": "chicken_coop", "eggs": 2}
+metadata/look = {"kind": "chicken_coop", "reed": "ba853c", "eggs": 2}
 metadata/footprint = Vector2(272, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(344, -192)
-metadata/look = {"kind": "laundry_line", "clothes": ["6a8aa8", "c8b8a0", "b86a5a"]}
+metadata/look = {"kind": "laundry_line", "hem": "efdba6", "clothes": ["6a8aa8", "c8b8a0", "b86a5a"]}
 metadata/footprint = Vector2(48, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(272, 128)
-metadata/look = {"kind": "spinning_wheel"}
+metadata/look = {"kind": "spinning_wheel", "yarn": "efe4bd"}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, 160)
-metadata/look = {"kind": "bed", "rotation": 90, "quilt": "7a8f6a", "size": [112, 80]}
+metadata/look = {"kind": "bed", "rotation": 90, "quilt": "346f78", "stitch": "d0e0b1", "size": [112, 80]}
 metadata/footprint = Vector2(96, 128)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-192, 144)
-metadata/look = {"kind": "bed", "rotation": 90, "quilt": "b8705a", "size": [96, 48]}
+metadata/look = {"kind": "bed", "rotation": 90, "quilt": "bb4934", "stitch": "ffcc71", "size": [96, 48]}
 metadata/footprint = Vector2(64, 96)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
@@ -210,7 +210,7 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(96, 320)
-metadata/look = {"kind": "table", "set": "toys"}
+metadata/look = {"kind": "table", "wood": "8d5736", "set": "toys"}
 metadata/footprint = Vector2(96, 64)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

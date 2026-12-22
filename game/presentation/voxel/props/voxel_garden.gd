@@ -9,13 +9,18 @@ extends RefCounted
 ## plastered wall round a compound, a city wall and a city gate with its 城楼. Sizes and colours
 ## from the data.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const FloweringBush = preload("res://presentation/voxel/props/voxel_flowering_bush.gd")
 const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
+const Gallery = preload("res://presentation/voxel/props/voxel_gallery.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
+const Lily = preload("res://presentation/voxel/props/voxel_water_lily.gd")
+const SoundingStone = preload("res://presentation/voxel/props/voxel_sounding_stone.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var ties: Dictionary[String, Array] = {}
+var _vat_perches: Dictionary[String, Vector3] = {}
 var data: Dictionary
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -24,6 +29,10 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	match String(look["kind"]):
 		"pavilion": _pavilion(w,d)
+		"dry_shaft": Gallery.new(s,root,data).shaft(w,d)
+		"lath_window": Gallery.new(s,root,data).window(w,ambience)
+		"gallery_eaves": Gallery.new(s,root,data).eaves(w,d)
+		"root_shoot": Gallery.new(s,root,data).shoot(ambience)
 		"rockery": _rockery(w,d)
 		"lotus": _lotus(w,d)
 		"swing_frame": _swing_frame(w,d)
@@ -134,8 +143,12 @@ func _pavilion(w: float, d: float) -> void:
 ## 假山: a pile of pale holed lake stones, tall and lean, moss in its hollows. `scale`: the
 ## stones' size (a garden's great pile, 一块叠着一块).
 func _rockery(w: float, d: float) -> void:
-	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	var height: float = float(data.get("height",2.2))
+	if data.get("pierced",false):
+		const PiercedStone = preload("res://presentation/voxel/props/voxel_pierced_stone.gd")
+		PiercedStone.draw(s,root,w,d,height,data)
+		return
+	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	if data.get("vines",false):
 		_lake_stones(_frame(0.0 if w>=d else PI/2),maxf(w,d),minf(w,d),height,stone)
 		return
@@ -204,6 +217,9 @@ func _lake_stones(frame: Node3D, span: float, depth: float, h: float, stone: Arr
 
 ## Lotus pads on the water, a few flowers standing out of them (on water cells).
 func _lotus(w: float, d: float) -> void:
+	if data.has("skimmer"):
+		Lily.new().bed(s, root, ambience, w, d, data)
+		return
 	var pads: Array = _colors("colors",["4f7a3c","5f8a46","6e9a4f"])
 	var count: int = int(data.get("count",10))
 	var level: float = float(data.get("level",-0.14))
@@ -308,6 +324,21 @@ func _screen_wall(w: float, d: float) -> void:
 		for side: float in [-1.0,1.0]:
 			s.box(root,Vector3(t,height+0.1,side*0.18) if along_x else Vector3(side*0.18,height+0.1,t),Vector3(0.38,0.12,0.4) if along_x else Vector3(0.4,0.12,0.38),tint.lightened((i%3)*0.03).to_html(false))
 	s.box(root,Vector3(0,height+0.26,0),Vector3(length+0.5,0.16,0.2) if along_x else Vector3(0.2,0.16,length+0.5),tint.darkened(0.1).to_html(false))
+	if data.has("cuts"):
+		# Bare limewash with the edges flaked off along old sabre cuts.
+		var wear := Shapes.spot_rng(root.position,65)
+		for side: int in [-1,1]:
+			for scar: int in 9:
+				var x := wear.randf_range(-0.37,0.37)*length
+				var y := wear.randf_range(0.42,0.77)*height
+				var slope := wear.randf_range(-0.94,0.66)
+				for step: int in wear.randi_range(3,7):
+					var u := x+step*slope*0.069
+					var v := y-step*0.071
+					var pos := Vector3(u,v,side*0.206) if along_x else Vector3(side*0.206,v,u)
+					var size := Vector3(0.064,0.084,0.019) if along_x else Vector3(0.019,0.084,0.064)
+					s.box(root,pos,size,String(data["cuts"]) if step>0 else "c3ad8b")
+		return
 	var panel := Vector3(0,height*0.55,0.21) if along_x else Vector3(0.21,height*0.55,0)
 	var face := Vector2(minf(length*0.45,1.4),minf(height*0.5,1.2))
 	if data.get("mural",false) or data.get("cranes",false):
@@ -1921,6 +1952,37 @@ func _bronze_vat(w: float) -> void:
 		s.tilted_box(root,Vector3(w*0.1,0.24+h*0.45,w*0.497),Vector3(0.03,h*0.7,0.02),"2a241a",Vector3(0,0,0.18))
 		s.tilted_box(root,Vector3(w*0.16,0.24+h*0.6,w*0.497),Vector3(0.025,h*0.3,0.02),"2a241a",Vector3(0,0,-0.4))
 		s.shard(root,Vector3(w*0.3,0.08,w*0.66),Vector3(0.3,0.1,0.2),String(bronze[0]),3,0.6)
+	if data.get("mirror",false) and not water.is_empty():
+		_vat_reflection(w,top+0.085,vary)
+	if ambience != null and data.has("flight"):
+		# Match the two real lips, including the small difference in their casting heights.
+		var flight := String(data["flight"])
+		var perch := Vector3(0,top+0.08,w*0.415)
+		if _vat_perches.has(flight):
+			const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+			var start := root.transform.affine_inverse()*_vat_perches[flight]
+			root.add_child(Magpie.new(s,ambience,start,perch))
+			_vat_perches.erase(flight)
+		else:
+			_vat_perches[flight] = root.transform*perch
+
+
+## A band of sky broken by ripples, leaving the middle dark. Reflective
+## facets sit just above the water and stay within the clipped corners.
+func _vat_reflection(w: float, y: float, vary: RandomNumberGenerator) -> void:
+	var side := -1 if vary.randf()<0.5 else 1
+	for i: int in 4:
+		var x := (i-1.5)*0.106
+		var z := side*(0.21-0.025*absi(2-i))
+		var color := "b3dadd:gloss" if i==1 else "638e93:gloss"
+		s.box(root,Vector3(x*w,y+0.006,z*w),Vector3(0.105,0.01,vary.randf_range(0.042,0.099))*w,color)
+	for i: int in 3:
+		s.box(root,Vector3((-0.1+i*0.088)*w,y+0.006,-side*(0.26-i*0.017)*w),Vector3(0.081*w,0.009,0.027*w),"cf9e55:gloss")
+	if vary.randf()<0.46:
+		var leaf := Vector3(vary.randf_range(-0.16,0.16)*w,y+0.014,vary.randf_range(-0.07,0.06)*w)
+		s.box(root,leaf,Vector3(0.148,0.015,0.079),"c37722")
+		s.box(root,leaf+Vector3(0.045,0.002,0.05),Vector3(0.105,0.016,0.042),"e7ac43")
+		s.box(root,leaf-Vector3(0.09,0,0.027),Vector3(0.063,0.014,0.025),"934830")
 
 ## A round of boxes: a thing `across` wide and `tall` high about `at`, its corners cut the way a
 ## turned or cast thing's are (a square, and a cross through it).
@@ -2045,6 +2107,9 @@ func _stone_lantern() -> void:
 ## hearts, a few petals fallen on the earth under them. `peony` (芍药, road1.c): lower, lighter
 ## leaves and big layered blooms, each its own colour from `flowers`.
 func _camellia_bed(w: float, d: float) -> void:
+	if data.has("bloom"):
+		FloweringBush.build(s, root, Vector2(w, d), data)
+		return
 	if data.get("peony",false):
 		_peony_bed(w,d)
 		return
@@ -2102,6 +2167,9 @@ func _herb_bed(w: float, d: float) -> void:
 	var leaves: Array = data.get("leaves",["4e7a3a","5e8a44","6e9a4e"])
 	var herb: String = String(data.get("herb","leafy"))
 	s.box(root,Vector3(0,0.1,0),Vector3(w-0.1,0.2,d-0.1),String(data.get("earth","4a3628")))
+	if herb=="cabbage":
+		_cabbages(w,d,leaves)
+		return
 	if data.has("edging") or data.has("picker"):
 		_raised_herbs(w, d, herb, leaves)
 		return
@@ -2133,6 +2201,31 @@ func _herb_bed(w: float, d: float) -> void:
 	s.box(root,Vector3(-w/2+0.2,0.68,d/2-0.02),Vector3(0.16,0.2,0.02),"e8dcc0")
 	for weed: int in 2:
 		s.tilted_box(root,Vector3(rng.randf_range(-w,w)*0.4,0.02,d/2+0.12),Vector3(0.2,0.03,0.05),"7a8a4a",Vector3(0,rng.randf()*TAU,0))
+
+## Two ridges of pale cabbage hearts wrapped in darker outer leaves.
+func _cabbages(w: float, d: float, leaves: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var count: int = maxi(1,roundi(w/0.609))
+	var pitch: float = minf(w/count,d*0.46)
+	for side: int in [-1,1]:
+		var z: float = d*0.22*side
+		s.box(root,Vector3(0,0.224,z),Vector3(w-0.159,0.078,d*0.312),"795139")
+		s.box(root,Vector3(0,0.129,side*(d/2-0.056)),Vector3(w-0.045,0.258,0.087),"8b6846")
+		for seedling: int in count:
+			var x: float = w*((seedling+0.5)/count-0.5)+vary.randf_range(-0.021,0.021)
+			var head := Vector3(x,0.268,z+vary.randf_range(-0.051,0.051))
+			var size: float = pitch*vary.randf_range(0.71,1.016)
+			s.box(root,head,Vector3(0.688,0.032,0.691)*size,"4c3528")
+			for i: int in 4:
+				var radial := Vector3.RIGHT if i%2 else Vector3.BACK
+				var out := radial*(1.0 if i<2 else -1.0)
+				var leaf := head+size*(out*0.326+Vector3.UP*vary.randf_range(0.119,0.253))
+				var tint: String = String(leaves[vary.randi_range(0,1)%leaves.size()])
+				s.box(root,leaf,(Vector3(0.49,0.237,0.49)-radial*0.216)*size,tint)
+				s.box(root,leaf+Vector3.UP*size*0.15,(Vector3(0.34,0.133,0.34)-radial*0.169)*size,String(leaves[2%leaves.size()]))
+				s.box(root,leaf+out*size*0.142,(Vector3(0.063,0.289,0.063)-radial*0.015)*size,String(leaves.back()))
+			s.box(root,head+Vector3.UP*0.253*size,Vector3(0.47,0.495,0.47)*size,String(leaves[leaves.size()-2] if leaves.size()>1 else leaves[0]))
+			s.box(root,head+Vector3.UP*0.518*size,Vector3(0.35,0.146,0.321)*size,String(leaves.back()))
 
 ## A planted border with weathered boards. A worker and the basket share one
 ## unplanted end of the bed, leaving the paths between plots entirely clear.
@@ -2270,6 +2363,9 @@ class HerbPicker extends Town.Bystander:
 ## 怪石: one tall stone stood alone (forehall.c's 灰绿色的怪石), leaning and pinched in the
 ## middle, pocked with dark holes, moss in its hollows; `height` units.
 func _strange_stone(w: float, d: float) -> void:
+	if data.has("channel"):
+		SoundingStone.build(s, root, Vector2(w, d), data)
+		return
 	var stone: Array = _colors("colors",["7a877d","8b978c","6a766d","9aa597"])
 	var height: float = float(data.get("height",2.0))
 	var size: float = minf(w,d)
@@ -2286,6 +2382,91 @@ func _strange_stone(w: float, d: float) -> void:
 		if rng.randf()<0.4:
 			s.box(root,at+Vector3(-girth*0.3,height/courses*0.4,0),Vector3(0.16,0.04,0.14),_pick(["5d7a45","6c8a4c"]))
 
+## A short tiled hood across an existing opening. The supports are the
+## returns of the plaster wall, so the space below stays clear for the door.
+func _lintel(w: float, height: float, wood: Array) -> void:
+	var span := w + 1.32
+	var face := String(data.get("frieze", "31585d"))
+	s.box(root, Vector3(0, height, 0), Vector3(span, 0.23, 0.57), String(wood[0]))
+	s.box(root, Vector3(0, height + 0.24, 0), Vector3(span, 0.26, 0.52), face)
+	for side: float in [-1.0, 1.0]:
+		var x := (w * 0.5 + 0.28) * side
+		s.box(root, Vector3(x, height - 0.37, 0), Vector3(0.36, 0.82, 1.24), String(wood[1]))
+		for i: int in 3:
+			var reach := 0.65 + 0.28 * i
+			s.box(root, Vector3(x, height - 0.57 + i * 0.2, 0), Vector3(reach, 0.16, reach + 0.61),
+				face if i == 1 else String(wood[0]))
+			s.box(root, Vector3(x, height - 0.47 + i * 0.2, 0), Vector3(reach * 0.82, 0.05, reach + 0.47), "ba8551")
+		if data.get("lantern", false):
+			s.box(root, Vector3(x, height - 0.38, 0.86), Vector3(0.052, 0.54, 0.052), "ad753d")
+			s.lantern(root, Vector3(x, height - 1.04, 0.86), false, "ea5228:glow", 1.36)
+	_hood_tiles(span + 0.64, -(span + 0.64) * 0.5, height, false)
+	for i: int in 7:
+		var x := (i - 3) * w / 7.0
+		for side: float in [-1.0, 1.0]:
+			s.tilted_box(root, Vector3(x, height + 0.232, 0.266 * side), Vector3(0.126, 0.126, 0.031), "d6ac6a", Vector3(0, 0, PI / 4))
+
+
+## Paired half-frames meet at the centre of the door. Only turn up
+## the free end of each run, keeping the ridge level at the joint.
+func _hood_tiles(span: float, start: float, height: float, half: bool) -> void:
+	var count := ceili(span / 0.29)
+	var step := span / count
+	var slate := String(data.get("frame", "30414c"))
+	for i: int in count:
+		var x := start + (i + 0.5) * step
+		var edge := i if half else mini(i, count - 1 - i)
+		var rise := 0.08 * maxi(0, 3 - edge)
+		for row: int in range(-3, 4):
+			var y := height + 0.43 + rise + (3 - absi(row)) * 0.11
+			var p := Vector3(x, y, row * 0.314)
+			s.box(root, p, Vector3(step, 0.152, 0.328), slate)
+			s.box(root, p + Vector3(0, 0.086, 0), Vector3(step * 0.49, 0.1, 0.339), "455457")
+			if absi(row) == 3:
+				s.box(root, p - Vector3.UP * 0.09, Vector3(0.17, 0.12, 0.32), "65412b")
+				s.box(root, p + Vector3(0, 0.01, signi(row) * 0.17), Vector3(0.12, 0.13, 0.045), "827360")
+		s.box(root, Vector3(x, height + 0.962 + rise, 0), Vector3(step, 0.26, 0.23), "556268")
+
+
+## The openwork sits above the folded leaves. Keep each carved beam
+## with its own frame so the two cut away independently.
+func _transom(w: float, half: float, height: float, wood: Array) -> void:
+	var top := String(data["crest"])
+	var band := String(data.get("frieze", "315958"))
+	var gilt := "c09654"
+	var post := w * 0.5 - 0.16
+	var gap := height - 2.55
+	var bars := maxi(3, roundi((w - 0.5) / 0.32))
+	for i: int in bars:
+		var x := ((i + 0.5) / bars - 0.5) * (w - 0.5) - 0.05
+		s.box(root, Vector3(x, 2.55 + gap * 0.5, 0), Vector3(0.06, gap, 0.12), String(wood[1]))
+		if i % 2 == 1:
+			s.box(root, Vector3(x, height - 0.28, 0), Vector3(0.13, 0.12, 0.14), gilt)
+	for x: float in [-post, post]:
+		s.box(root, Vector3(x, height - 0.39, 0), Vector3(0.4, 0.14, 0.45), band)
+		s.box(root, Vector3(x, height - 0.3, 0), Vector3(0.52, 0.05, 0.56), gilt)
+		s.box(root, Vector3(x, height - 0.18, 0), Vector3(0.68, 0.18, 0.62), String(wood[1]))
+		s.box(root, Vector3(x, height + 0.14, 0), Vector3(0.23, 0.25, 0.84), band)
+		for face: float in [-1.0, 1.0]:
+			s.box(root, Vector3(x, height + 0.14, face * 0.427), Vector3(0.1, 0.1, 0.032), gilt)
+	var span := w + half + 0.34
+	if top == "tiles":
+		s.box(root, Vector3(half * 0.5 - 0.17, height + 0.28, 0), Vector3(span, 0.14, 0.6), band)
+		_hood_tiles(span, -w * 0.5 - 0.34, height, true)
+		return
+	# A row of timber fretwork, or a short wing flanking a central plaque.
+	var cut := minf(1.45, half) if top == "wing" else 0.0
+	var width := span - cut
+	var mid := (half - cut - 0.34) * 0.5
+	var cells := maxi(3, roundi(width / 0.45))
+	for i: int in cells:
+		var x := mid + ((i + 0.5) / cells - 0.5) * width
+		s.box(root, Vector3(x, height + 0.41, 0), Vector3(0.075, 0.34, 0.19), band)
+		s.box(root, Vector3(x, height + 0.41, 0), Vector3(0.15, 0.09, 0.2), gilt)
+	s.box(root, Vector3(mid, height + 0.61, 0), Vector3(width, 0.135, 0.35), String(wood[1]))
+	s.box(root, Vector3(mid, height + 0.7, 0), Vector3(width, 0.05, 0.36), band)
+
+
 ## 檀木门: one side of a carved sandalwood gateway across a hall (entrance.c's 正门共分三进): its
 ## post at the opening's edge (local +x), the panelled leaf folded back along the box, the lintel
 ## reaching over half the opening (`opening` px), and over the middle a board (`plaque`:
@@ -2293,10 +2474,15 @@ func _strange_stone(w: float, d: float) -> void:
 func _gate_frame(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["7a4a32","8e5a3a","5e3826"])
 	var height: float = float(data.get("height",3.0))
+	if data.get("lintel", false):
+		_lintel(w, height, wood)
+		return
 	var half: float = float(data.get("opening",160))/32.0/2.0
 	if data.get("moon",false):
 		preload("res://presentation/voxel/props/voxel_moon_arch.gd").build(s,root,half,height,data)
 		return
+	if data.has("crest"):
+		_transom(w, half, height, wood)
 	var post_x: float = w/2-0.16
 	s.box(root,Vector3(post_x,0.1,0),Vector3(0.46,0.2,0.46),"a8a497")
 	s.box(root,Vector3(post_x,height/2,0),Vector3(0.32,height,0.32),String(wood[0]))
@@ -2304,12 +2490,15 @@ func _gate_frame(w: float, d: float) -> void:
 	var leaf: float = w-0.5
 	var leaf_x: float = -0.05
 	s.box(root,Vector3(leaf_x,0.55,0),Vector3(leaf,0.9,d*0.4),String(wood[1]))
-	s.box(root,Vector3(leaf_x,0.55,d*0.21),Vector3(leaf-0.2,0.66,0.02),String(wood[2]))
 	s.box(root,Vector3(leaf_x,1.7,0),Vector3(leaf,1.3,d*0.25),String(wood[2]))
-	for bar: int in 5:
-		s.box(root,Vector3(leaf_x,1.15+bar*0.27,d*0.14),Vector3(leaf-0.1,0.05,0.04),String(wood[1]))
-	for bar: int in maxi(2,floori(leaf/0.3)):
-		s.box(root,Vector3(-leaf/2+leaf_x+0.15+bar*0.3,1.7,d*0.14),Vector3(0.05,1.25,0.04),String(wood[1]))
+	# In a paired gate the opposite leaf is rotated, exposing its reverse.
+	var faces := [-1.0, 1.0] if data.has("crest") else [1.0]
+	for face: float in faces:
+		s.box(root,Vector3(leaf_x,0.55,face*d*0.21),Vector3(leaf-0.2,0.66,0.02),String(wood[2]))
+		for bar: int in 5:
+			s.box(root,Vector3(leaf_x,1.15+bar*0.27,face*d*0.14),Vector3(leaf-0.1,0.05,0.04),String(wood[1]))
+		for bar: int in maxi(2,floori(leaf/0.3)):
+			s.box(root,Vector3(-leaf/2+leaf_x+0.15+bar*0.3,1.7,face*d*0.14),Vector3(0.05,1.25,0.04),String(wood[1]))
 	s.box(root,Vector3(leaf_x,2.45,0),Vector3(leaf,0.2,d*0.4),String(wood[1]))
 	# The lintel over its half of the opening, cloud brackets under it at the post.
 	var reach: float = w+half
@@ -2410,12 +2599,34 @@ func _wall_lantern() -> void:
 		lamp.set_meta("night_energy",2.0)
 		lamp.set_meta("flicker",0.08)
 		root.add_child(lamp)
+	if data.get("tassels",false):
+		# Split silk skirts on surviving paper, faded corner beads on torn lamps.
+		for u: int in [-1,1]:
+			for v: int in [-1,1]:
+				var edge := at+Vector3(u*0.205,0,v*0.205)
+				s.box(root,edge,Vector3(0.03,0.51,0.03),"543023")
+				s.box(root,edge+Vector3.DOWN*0.35,Vector3(0.058,0.1,0.058),"cc9c50:gloss")
+				if not torn:
+					var length := 0.18+0.027*(u+v)
+					s.box(root,edge+Vector3.DOWN*(0.4+length/2),Vector3(0.048,length,0.048),"af3925")
+		for y: float in [-0.213,0.213]:
+			s.box(root,at+Vector3.UP*y,Vector3(0.406,0.025,0.406),"da9638")
+	if ambience!=null and not torn and data.get("moth",false):
+		const Moth = preload("res://presentation/voxel/props/voxel_candle_moth.gd")
+		var moth := Moth.new()
+		root.add_child(moth)
+		moth.position = at+out*0.34
+		moth.build(s,ambience,"fbd58e")
 
 ## 藤萝架 (native:imperial/garden: 藤萝架下一条石子路): the head of a trellis over a path — two long
 ## beams (`wood`) on the layout's posts, rafters across them, laths along; the old vine's
 ## leaves (`leaves`) lie on it in drifts with the path showing between, its racemes (`bloom`,
 ## [] for none) hang under the beams and stir. Across x, along z; `height` its posts'.
 func _wisteria_trellis(w: float, d: float) -> void:
+	if data.get("braided",false):
+		const Wisteria = preload("res://presentation/voxel/props/voxel_wisteria.gd")
+		Wisteria.new().trellis(s,root,w,d,data,ambience)
+		return
 	var wood: Array = _colors("wood",["6a5a48","5c4e3e","786650"])
 	var leaves: Array = _colors("leaves",["4a6a3a","5a7a44","3e5c34","6a8a4e"])
 	var bloom: Array = _colors("bloom",["8a6ab0","a084c4","7458a0","b8a0d4"])

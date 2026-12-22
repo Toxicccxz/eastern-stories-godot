@@ -191,7 +191,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var player_revealed: bool = false
 	for subject: Vector4 in street_view.occlusion.subjects:
 		player_revealed = player_revealed or Vector3(subject.x,subject.y,subject.z).distance_to(player_point)<0.1
-	_check(street_view.occlusion.subjects[0].w>1.6,"the local subject opening is wider than the original narrow radius")
+	_check(street_view.occlusion.subjects[0].w>1.6,"the map still sets the reach of the local opening")
 	_check(player_revealed,"the player has a compact world-space reveal centre")
 	_check(street_view.occlusion.subjects.size()>1,"nearby visible NPCs have their own local reveals")
 	var people_only: bool = true
@@ -199,10 +199,14 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var actual_person: bool = false
 		for actor: Node3D in street_view.actors.values():
 			var model := actor.get_child(0) as Node3D
-			var centre: Vector3 = model.to_global(Vector3.UP*(1.0 if model is Person else 0.5))
-			actual_person = actual_person or (actor.visible and centre.distance_to(Vector3(subject.x,subject.y,subject.z))<0.01)
+			var centre := model.to_global(Vector3.UP * 0.5)
+			if model is Person:
+				var human := model as Person
+				centre = human.frame.to_global(Vector3.UP * 0.22).lerp(human.torso.to_global(human.head_point(Vector3.UP * 1.78)), 0.5)
+			actual_person = actual_person or (actor.visible and centre.distance_to(Vector3(subject.x,subject.y,subject.z))<0.03)
 		people_only = people_only and actual_person
 	_check(people_only,"local transparency follows only the player and visible actors on screen, never an empty doorway")
+	_check_poses(street_view, outdoor.player_body.character_id)
 	var foliage: VoxelFoliage = street_view.geometry.foliage
 	_check(foliage.roots.size()>100 and foliage.flowers.size()>50,"real outdoor grass and flower clusters are instanced")
 	# Crossing foliage leaves a short contact trace, then it recovers without a save/state edit.
@@ -271,6 +275,33 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 ## Every furnishing the 3D view draws stands on its own blocked box: one footprint for the
 ## model and the collision (tools/maps/layouts, painted into the scene's Furnishings).
+## The walking body's foot stays in place through both poses. Look at the
+## actual values sent to the shader, including the one shared by tall grass.
+func _check_poses(view: WorldVoxelView, id: StringName) -> void:
+	var figure := (view.actors[id] as Node3D).get_child(0) as Person
+	var standing := view.occlusion.subjects[0]
+	figure.sitting = true
+	figure._process(1.0)
+	view._update_occlusion()
+	_check(view.occlusion.subjects[0].y < standing.y - 0.15, "the opening sinks with a seated player")
+	figure.sitting = false
+	figure._process(1.0)
+	figure.limp = 1.0
+	figure._process(0.1)
+	view._update_occlusion()
+	var fallen := view.occlusion.subjects[0]
+	var mat := view.occlusion.materials.values()[0] as ShaderMaterial
+	var axes: PackedVector4Array = mat.get_shader_parameter("spines")
+	var axis := Vector3(axes[0].x, axes[0].y, axes[0].z)
+	var head := Vector3(fallen.x, fallen.y, fallen.z) + axis
+	_check(fallen.y < standing.y - 0.5 and absf(axis.y) < 0.1 and axis.length() > 0.6, "the opening lies down with the person")
+	_check(head.distance_to(figure.torso.to_global(figure.head_point(Vector3.UP * 1.65))) < 0.25, "the fallen head stays inside the opening")
+	_check(view.geometry.foliage.material.get_shader_parameter("spines") == axes, "tall grass makes way for the same pose")
+	figure.limp = 0.0
+	figure._process(0.1)
+	view._update_occlusion()
+
+
 func _check_furnishings(packed: PackedScene, scene: String) -> void:
 	var map: Node2D = packed.instantiate()
 	var structures := map.find_child("TerrainStructures",true,false) as TileMapLayer

@@ -22,6 +22,7 @@ const Book := preload("res://ui/common/settings_book_controls.gd")
 const FIRST_GOAL: int = 5
 ## A press of ← / → moves the spending by about this share of it.
 const BUDGET_NOTCHES: int = 20
+const LINE_GAP: int = 5
 
 var heading: Label
 ## 修炼帖: the road's skills, a line each.
@@ -31,7 +32,9 @@ var target_text: Label
 var budget: HSlider
 var budget_text: Label
 var estimate_text: Label
+var estimate_details: Label
 var bound_text: Label
+var actions := HFlowContainer.new()
 var go_button: Button
 var watch_button: Button
 var swap_button: Button
@@ -49,16 +52,16 @@ var _kept_back: int = -1
 
 func _init() -> void:
 	name = "TrainingSlip"
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("separation", LINE_GAP)
 	heading = _label("Heading")
-	plan_text = _label("PlanSkills")
-	plan_text.hide()
 	target_text = _label("TargetText")
 	target = _slider("Target")
 	budget_text = _label("BudgetText")
 	budget = _slider("Budget")
 	estimate_text = _label("Estimate")
-	var actions := HFlowContainer.new()
+	estimate_details = _label("EstimateDetails")
+	plan_text = _label("PlanSkills")
+	plan_text.hide()
 	actions.name = "Actions"
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
@@ -74,8 +77,8 @@ func _init() -> void:
 	cancel_button = _button(actions, "Cancel", "算了")
 	# 改成练习 on a row of its own under them: 练 / 跟着练一会儿 / 算了 stay one row.
 	swap_button = _button(self, "Swap", "")
-	swap_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	# Last: where the page is narrow (a language with long words) the sliders and 练 stay in view.
+	swap_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Last in the scroll: the sliders come first even with a long explanation.
 	bound_text = _label("Bound")
 	bound_text.theme_type_variation = &"MutedLabel"
 	go_button.pressed.connect(_choose.bind(false))
@@ -86,6 +89,25 @@ func _init() -> void:
 	target.value_changed.connect(func(_value: float) -> void: _tell())
 	budget.value_changed.connect(func(_value: float) -> void: _tell())
 	hide()
+
+
+## The teacher's paper keeps the decisions below the scroll. Put 练 and 算了
+## together so only the longer 跟着练一会儿 needs a second line on narrow paper.
+func pin_actions(foot: Control) -> void:
+	# Leave room for both rails above two rows of buttons at 960 × 540.
+	add_theme_constant_override("separation", 4 if foot != null else LINE_GAP)
+	if foot != null:
+		# Keep the expected outcome next to the skill even if the terms wrap.
+		move_child(estimate_text, heading.get_index() + 1)
+		actions.reparent(foot, false)
+		actions.move_child(cancel_button, 1)
+		actions.visible = visible
+	else:
+		move_child(estimate_text, budget.get_index())
+		actions.reparent(self, false)
+		move_child(actions, swap_button.get_index())
+		actions.move_child(cancel_button, 2)
+		actions.show()
 
 
 func _label(node_name: String) -> Label:
@@ -183,6 +205,8 @@ func ask_practice(skill: String, level: int, ceiling: int, bound: String, estima
 	_estimate = Callable()
 	_plan = null
 	plan_text.hide()
+	estimate_details.hide()
+	estimate_text.theme_type_variation = &""
 	watch_button.show()
 	_potential = 0
 	_practice = true
@@ -228,21 +252,22 @@ func ask_plan(plan: TrainingPlan, title: String, teacher: String) -> void:
 	_wire_focus()
 	go_button.grab_focus()
 
-## The sliders lead down to 练, whichever buttons stand under them, and the buttons lead back up
-## to the slider nearest above (by the pad or the keys: a wide slider's nearest button by the
-## eye is not the one a player means).
+## From the sliders down to 练 and back. On the teacher's paper 改成练习
+## stays in the scroll between the sliders and the decisions at the foot.
 func _wire_focus() -> void:
-	var sliders: Array[Control] = []
+	var steps: Array[Control] = []
 	for slider: HSlider in [target, budget]:
-		if slider.visible:
-			sliders.append(slider)
-	for index: int in sliders.size():
-		var below: Control = sliders[index + 1] if index + 1 < sliders.size() else go_button
-		sliders[index].focus_neighbor_bottom = sliders[index].get_path_to(below)
-	if sliders.is_empty():
-		return
-	for button: Button in [go_button, watch_button, swap_button, cancel_button]:
-		button.focus_neighbor_top = button.get_path_to(sliders.back())
+		if slider.visible and slider.editable:
+			steps.append(slider)
+	swap_button.focus_neighbor_bottom = NodePath()
+	swap_button.focus_neighbor_top = swap_button.get_path_to(steps.back()) if not steps.is_empty() else NodePath()
+	if actions.get_parent() != self and swap_button.visible:
+		steps.append(swap_button)
+	for index: int in steps.size():
+		var below: Control = steps[index + 1] if index + 1 < steps.size() else go_button
+		steps[index].focus_neighbor_bottom = steps[index].get_path_to(below)
+	for button: Button in [go_button, watch_button, cancel_button]:
+		button.focus_neighbor_top = button.get_path_to(steps.back()) if not steps.is_empty() else NodePath()
 
 
 
@@ -296,27 +321,25 @@ func _tell_plan() -> void:
 	plan_text.text = ShownText.of("\n".join(rows))
 	if _potential > 0:
 		budget_text.text = ShownText.of(_budget_line(purse))
-	var told: Dictionary = {"count": likely.lessons, "time": RestLines.duration(likely.minutes)}
 	var line: String
-	if likely.lessons <= 0 and likely.minutes > 0:
-		# TRANSLATORS: on the 修炼帖, what a run of practice alone comes to: the {time} the rests on the way take.
-		line = tr("只练习，不花潜能，连练带歇约{time}。")
+	if not behind.is_empty():
+		# TRANSLATORS: brief forecast above the sliders. The details below say which skills fall short.
+		line = tr("约花 {count} 点潜能，可能达不到目标。").format({"count": likely.lessons})
 	elif likely.lessons <= 0:
-		# TRANSLATORS: the same with no rest on the way.
+		# TRANSLATORS: on the 修炼帖, a run of practice alone.
 		line = tr("只练习，不花潜能。")
-	elif likely.minutes > 0:
-		# TRANSLATORS: on the 修炼帖, what the run likely comes to (an average, not a promise): the {count} points of potential and the {time} the rests on the way take.
-		line = tr("大约花 {count} 点潜能，连练带歇约{time}。")
 	else:
-		# TRANSLATORS: the same for a run with no rest on the way.
-		line = tr("大约花 {count} 点潜能。")
-	line = line.format(told)
+		# TRANSLATORS: estimated cost of the whole training plan, in points of potential.
+		line = tr("大约花 {count} 点潜能。").format({"count": likely.lessons})
+	estimate_text.text = ShownText.of(line)
+	estimate_text.theme_type_variation = &"" if behind.is_empty() else &"WarningLabel"
+	var warning: String = ""
 	if not behind.is_empty():
 		# TRANSLATORS: joins the names of skills in a sentence (基本剑法、基本招架).
 		var joint: String = tr("、")
 		# TRANSLATORS: added on the 修炼帖 when the potential set aside likely gives out: {skills} (joined) fall short of {level}. The lowest skill is always raised first.
-		line += tr("潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。").format({"skills": joint.join(behind), "level": aim})
-	estimate_text.text = ShownText.of(line)
+		warning = tr("潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。").format({"skills": joint.join(behind), "level": aim})
+	_details(likely.minutes, warning)
 	var seen: PackedStringArray = []
 	for note: String in notes:
 		if not note.is_empty() and not seen.has(note):
@@ -357,15 +380,23 @@ func _tell() -> void:
 		return
 	budget_text.text = ShownText.of(_budget_line(int(budget.value)))
 	var likely: LearnEstimate = _estimate.call(int(target.value), int(budget.value))
-	var words: Dictionary = {"level": likely.level, "count": likely.lessons, "time": RestLines.duration(likely.minutes)}
-	var text: String
-	if likely.minutes > 0:
-		# TRANSLATORS: on the slip before 请教, what it likely comes to (an average, not a promise): the {level}, the {count} points of potential, the {time} the rests on the way take (半个时辰 …).
-		text = tr("多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。")
-	else:
-		# TRANSLATORS: the same for a run with no rest on the way.
-		text = tr("多半到 {level} 级，大约花 {count} 点潜能。")
-	estimate_text.text = ShownText.of(text.format(words))
+	estimate_text.theme_type_variation = &"WarningLabel" if likely.level < int(target.value) else &""
+	# TRANSLATORS: the likely level and estimated cost, which can differ from the target and spending limit.
+	estimate_text.text = ShownText.of(tr("多半到 {level} 级，大约花 {count} 点潜能。").format({"level": likely.level, "count": likely.lessons}))
+	_details(likely.minutes)
+
+
+## The time and any shortfall may take several lines. Keep them below the
+## sliders so that wrapping never pushes the projected cost off the paper.
+func _details(minutes: int, warning: String = "") -> void:
+	var lines: PackedStringArray = []
+	if not warning.is_empty():
+		lines.append(warning)
+	if minutes > 0:
+		# TRANSLATORS: approximate elapsed time for a lesson or a whole training plan, including rests.
+		lines.append(tr("连练带歇约{time}。").format({"time": RestLines.duration(minutes)}))
+	estimate_details.text = ShownText.of("\n".join(lines))
+	estimate_details.visible = not lines.is_empty()
 
 
 func _budget_line(purse: int) -> String:

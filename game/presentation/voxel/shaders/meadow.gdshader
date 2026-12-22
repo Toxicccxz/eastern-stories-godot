@@ -9,8 +9,7 @@ uniform float bend_radius = 1.05;
 uniform float gust = 0.0;
 uniform bool seed_heads = false;
 uniform vec2 gust_dir = vec2(0.8, 0.6);
-#include "show_space.gdshaderinc"
-varying vec3 world_vertex;
+#include "occlusion_mask.gdshaderinc"
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -53,6 +52,11 @@ void vertex() {
 void fragment() {
 	// A tuft in front of a fight's stage gives way with the ground it grows on.
 	if (show_reveal(world_vertex, INV_VIEW_MATRIX[2].xyz) >= 0.75) {
+		discard;
+	}
+	// Keep the short grass brushing the ankles. Tall, double-sided blades have
+	// no front plane to protect: only their depth along the view ray matters.
+	if (world_vertex.y > 0.65 && dithered_out(local_reveal(world_vertex, vec3(0.0)), 0.0, FRAGCOORD.xy, VIEWPORT_SIZE)) {
 		discard;
 	}
 	ALBEDO = COLOR.rgb;

@@ -75,6 +75,14 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"city.main":
 				await _check_main(tree, session, map)
 				Shapes.flushed.clear()
+			&"city.jail_hall", &"city.inn_upstairs":
+				var lamp := _view_of(map).geometry.find_child("OilLamp", true, false) as OmniLight3D
+				_check(lamp != null and lamp.get_meta("night_energy") > lamp.get_meta("day_energy"),
+					"%s: the desk wick casts a local light, brighter at night" % map_id)
+			&"city.huguo_hall":
+				var kinds := _kinds(_view_of(map))
+				_check("censer" in kinds and "temple_bell" in kinds and "buddha" in kinds,
+					"护国寺: the open incense bowl in the bell court, the Buddha beyond it")
 			&"city.bank_house": _check_bank(map)
 			&"city.weapon_house": _check_weapon(map)
 			&"city.cloth_house": _check_cloth(map)
@@ -84,7 +92,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"city.biaoju_house": _check_escort(map)
 			&"city.shangshu": await _check_shangshu(tree, map)
 			&"city.wall_top": _check_wall_top(map)
-			&"city.cellar": _check_cellar(map)
+			&"city.cellar": await _check_cellar(tree, map)
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -322,6 +330,8 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 		and not bank.has("cracks") and not bank.has("patches") and not bank.has("notices"),
 		"bank.c: 里里外外都打扫得乾乾净净 — the 钱幌, two steps and drum stones, the board before the porch, nothing mended or torn")
 	var weapon: Dictionary = _building(layout, [1920, 1280, 2208, 1520])
+	_check(bank.has("ridge_medallion") and weapon.get("roof_form") == "vented_gable" and weapon.get("smoke", false), "moneychanger's pierced coin and vented roof over the weapons")
+	_check(bank.get("stepped_tiles", false) and weapon.get("stepped_tiles", false), "both roofs keep their stepped courses")
 	_check(String(weapon.get("signboard", {}).get("letters", "")).ends_with(":glow") and _hung(weapon, "weapon_pegs", "south") >= 2 and weapon.get("hanging_flag", {}).get("text", "") == "兵",
 		"weapon.c: 金字招牌 — gilt that flashes, blades pegged either side of the door, the 兵 pennant")
 	var boots: Dictionary = _building(layout, [1552, 3312, 1856, 3536])
@@ -409,6 +419,8 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 ## Both slopes must face up for backface culling. A reversed run can leave one half of
 ## a complete-looking roof invisible when seen from the other side of the street.
 func _check_pan_tiles(view: WorldVoxelView) -> void:
+	_check(view.geometry.find_children("RidgePigeon*", "Node3D", true, false).size() == 3,
+		"the inn vent has two pigeons on the cap and one on the exposed side ridge")
 	# The main slopes and porch tilework now share the facade's reveal batches.
 	_check(view.geometry.find_children("PanTiles*", "MeshInstance3D", true, false).is_empty(), "no curved skin over a stepped roof")
 	var revealed: Dictionary = {}
@@ -452,6 +464,7 @@ func _check_facade_view(view: WorldVoxelView) -> void:
 	var labels: Dictionary = {}
 	for node: Node in view.geometry.find_children("*", "Label3D", true, false):
 		labels[(node as Label3D).text] = (labels.get((node as Label3D).text, []) as Array) + [node]
+	_check(labels.get(tr("护国寺"), []).size() == 1, "the temple portal carries one board on one frame")
 	var low: Array[String] = []
 	for text: String in ["药", "面", "书", "饼", "笔墨"]:
 		var high: bool = false
@@ -516,7 +529,46 @@ func _check_bank(map: WorldMapController) -> void:
 
 
 ## weapon.c: 红砖铺地, blades on every wall, the spears in their rack, the counter by the north wall.
+## A counter job uses the resident's hands, including when their sword stays
+## sheathed. A greeting interrupts work. Walking and combat clear the display.
+func _check_goods(view: WorldVoxelView, kind: String) -> void:
+	const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+	for actor: Node3D in view.actors.values():
+		if actor.get_child_count() == 0:
+			continue
+		var vendor := actor.get_child(0) as Person
+		if vendor == null or vendor._sample == null or vendor._sample.kind != kind:
+			continue
+		var working := vendor.working
+		var walking := vendor.walking
+		var fighting := vendor.fighting
+		var item := vendor._sample
+		vendor.walking = false
+		vendor.working = true
+		vendor._process(0.5)
+		# Counting must not overwrite the arm after the wrist cancelled its pitch.
+		var held := vendor.arms[0].basis * item.grip.basis
+		_check(item.grip.visible and is_zero_approx(held.z.y), "%s: keep the display level while working" % kind)
+		vendor.working = false
+		vendor._process(0.5)
+		_check(item.grip.visible and item.grip.get_parent() == vendor.arms[0] and item._offer > 0.9, "%s: hold the sample up for the visitor" % kind)
+		vendor.walking = true
+		vendor._process(0.1)
+		_check(not item.grip.visible, "%s: put it down before walking" % kind)
+		vendor.walking = false
+		vendor.fighting = true
+		vendor._process(0.1)
+		_check(not item.grip.visible, "%s: put it down before combat" % kind)
+		vendor.working = working
+		vendor.walking = walking
+		vendor.fighting = fighting
+		vendor._process(0.8)
+		return
+	_check(false, "missing resident's sample: %s" % kind)
+
+
 func _check_weapon(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "edge")
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	var brick := Color(String(view.layout["ground"]["floor_shop"]["stones"][0]))
@@ -525,12 +577,14 @@ func _check_weapon(map: WorldMapController) -> void:
 
 
 func _check_cloth(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "silk")
 	var kinds: Array[String] = _kinds(_view_of(map))
 	_check("cloth_shelf" in kinds and "empty_shelf" in kinds and "cutting_table" in kinds and "cloth_bolts" in kinds, "cloth.c: 刚刚开业, half-stocked, bolts lying about")
 	_check(not _life_of(map, &"city.cloth").get("tidy", true), "cloth.c: 凌乱")
 
 
 func _check_boots(map: WorldMapController) -> void:
+	_check_goods(_view_of(map), "boot")
 	var boots: int = 0
 	for look: Dictionary in _looks(map):
 		boots += 1 if look["kind"] == "shelf" and look.get("boots", false) else 0
@@ -563,12 +617,47 @@ func _check_escort(map: WorldMapController) -> void:
 func _check_shangshu(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var tiger: bool = false
+	var roofs: Dictionary = {}
+	for look: Dictionary in view.layout["wall_looks"]:
+		if look.has("tile_roof"):
+			roofs[look["tile_roof"]] = true
+	_check(roofs.size() == 6 and view.geometry.cutaway_roofs.size() == 6, "the six houses have different tiled roofs")
+	var enclosures := {}
+	var translucent_smoke := false
+	for entry: Dictionary in view.geometry.cutaway_roofs:
+		var panel := entry["node"] as Node3D
+		var vent := panel.get_node_or_null(^"Vent")
+		if vent != null and vent.get_child_count() > 0:
+			var puff := vent.get_child(0) as MeshInstance3D
+			var haze := puff.material_override as StandardMaterial3D if puff != null else null
+			translucent_smoke = haze != null and haze.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		var enclosure: Rect2 = entry["enclosure"]
+		enclosures[enclosure] = true
+		_check(panel.visible and view._under_canvas(enclosure.get_center()), "a distant room stays under its tiles")
+	_check(enclosures.size() == 6, "each roof belongs to a separate room")
+	_check(translucent_smoke, "kitchen smoke keeps its translucency when tiles can occlude the player")
+	var boards := view.geometry.life.fish_boards
+	_check(boards.size() == 1, "chufang.c: a single table for preparing fish")
+	if not boards.is_empty():
+		var board := boards[0]
+		for i: int in 100:
+			board.advance(0.05, Vector3.INF)
+			if board._stretch > 0.8:
+				break
+		var reaching := board._stretch
+		board.advance(0.05, board._cat.global_position)
+		_check(reaching > board._stretch and board._stretch > 0.0, "the cat starts drawing its paw back as a visitor arrives")
+		board.advance(0.5, board._cat.global_position)
+		_check(is_zero_approx(board._stretch), "the cat has withdrawn its paw")
 	var peonies: int = 0
+	var snowballs := 0
 	for look: Dictionary in _looks(map):
 		tiger = tiger or (look["kind"] == "grand_chair" and look.get("hide", "") == "tiger" and Color(String(look.get("fur", "000000"))).v > 0.8)
+		snowballs += 1 if look.get("bloom") == "snowball" else 0
 		peonies += 1 if look["kind"] == "camellia_bed" and look.get("peony", false) else 0
 	_check(tiger, "keting.c: 当中的椅子尤其大，并铺以少见的白虎皮")
 	_check(peonies >= 3, "huayuan.c: 洛阳的牡丹: %d beds" % peonies)
+	_check(snowballs >= 2, "huayuan.c: white flower clusters separate from the peonies")
 	_check("wall_sword" in (view.layout["life"]["city.shangshu.kefang"]["hangings"] as Array), "kefang.c: 墙上则挂了把宝剑")
 	_check((view.layout["life"]["city.shangshu.xiaowu"]["ambience"] as Array).is_empty(), "xiaowu.c: 什么也看不见 — nothing stirs in the dark")
 	var yard: Dictionary = view.layout["ground"]["floor_yard"]
@@ -576,17 +665,60 @@ func _check_shangshu(tree: SceneTree, map: WorldMapController) -> void:
 	for door_id: StringName in map.doors_by_id: # TEST-ONLY: the doors open for the walk
 		map.set_door_open(door_id, true)
 	_check(await MapPlaces.drive_through(tree, map, [&"city.shangshu.road3", &"city.shangshu.huayuan", &"city.shangshu.road4", &"city.shangshu.feiwu"]), "through the garden to the 废屋")
+	view._open_roofs()
+	for entry: Dictionary in view.geometry.cutaway_roofs:
+		var inside := (entry["enclosure"] as Rect2).has_point(map.player_body.global_position)
+		_check((entry["node"] as Node3D).visible != inside, "walking into the ruin lifts only its own roof")
 
 
 func _check_wall_top(map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(_view_of(map))
 	_check(kinds.count("far_ground") == 2, "wall.c: the street below on the north, the busy yards on the south")
+	const Lane = preload("res://presentation/voxel/props/voxel_lane.gd")
+	var walkers := 0
+	for node: Node in _view_of(map).geometry.find_children("*", "Node3D", true, false):
+		if node is Lane.Passer:
+			walkers += 1
+			_check(node.global_position.y < 0.0, "passers-by stay below the wall walk")
+	_check(walkers >= 2, "wall.c: 墙里面人来人往")
 
 
-func _check_cellar(map: WorldMapController) -> void:
+func _check_cellar(tree: SceneTree, map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(_view_of(map))
 	var life: Node = map.get_node_or_null("RoomLife")
 	_check("straw_patch" in kinds and (life == null or (life.get_meta("rooms", {}) as Dictionary).is_empty()), "midao1.c: the old bed, straw; a cell, no lived-in layer")
+	var view := _view_of(map)
+	var fixtures := view.geometry.fixtures
+	var up := &"city.midao1.up"
+	var down := &"city.midao1.down"
+	_check(fixtures.stairs.has(up) and fixtures.covers.has(down), "both mechanisms follow their own passage")
+	if not fixtures.stairs.has(up) or not fixtures.covers.has(down):
+		return
+	var stair := fixtures.stairs[up]
+	var straw := fixtures.covers[down]
+	var arrow := view.entrances[down]["node"] as Node3D
+	_check(not stair._flight.visible and not straw.uncovered and not arrow.visible, "closed ceiling and undisturbed bed straw")
+	var arrival := map.resolve_spawn_marker(&"city.midao1.stone_return")
+	_check(map.place_player(&"city.midao1", arrival.global_position), "stand within reach of both clues")
+	await _frames(tree, 4)
+	for id: StringName in [&"city.midao1.landmark.bed", &"city.midao1.landmark.ceiling"]:
+		var glint := view.glints.points[id]
+		_check(view.pick_at(view.camera.unproject_position(glint.global_position)) == id, "pick the raised glint for %s" % id)
+	_check(map.select_landmark(&"city.midao1.landmark.ceiling"), "can reach the ceiling")
+	map.traverse_selected_portal()
+	await _frames(tree, 46)
+	_check(map.is_portal_open(up) and stair._flight.visible and stair._lid.position.x > 0.0, "the stair unfolds when the stone moves")
+	map.session.advance_hidden_passages(3.0)
+	await _frames(tree, 35)
+	_check(not map.is_portal_open(up) and not stair._flight.visible and not straw.uncovered, "closing the ceiling leaves the straw alone")
+	_check(map.select_landmark(&"city.midao1.landmark.bed") and map.inspect_selected(), "can inspect the cot")
+	await _frames(tree, 54)
+	_check(map.session.shared_ui().details_shown() and not straw.uncovered and not arrow.visible, "the player can finish reading before the straw moves")
+	map.session.shared_ui().dismiss_current_panel()
+	await _frames(tree, 10)
+	_check(straw.is_processing() and not arrow.visible, "closing the page sets the straw moving before the arrow appears")
+	await _frames(tree, 56)
+	_check(straw.uncovered and not straw.is_processing() and arrow.visible, "inspection parts the straw and shows the passage")
 
 
 func _life_of(map: WorldMapController, zone: StringName) -> Dictionary:

@@ -418,6 +418,8 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 	await _frames(tree, 2)
 	session.set_process(false)
 	var saved: String = GameSaveJsonCodec.encode(Work.capture(session)).text
+	if map.map_id() in [&"cloud.tearoom_house", &"cloud.tearoom_upstairs", &"cloud.tailory_house", &"cloud.duchang_upstairs"]:
+		_check_shop_life(map.map_id(), view.geometry)
 	for left: bool in [true, false]:
 		view.set_view_side(left, true)
 		for night: bool in [true, false]:
@@ -425,6 +427,67 @@ func _check_access_and_saves(tree: SceneTree, session: WorldSessionController, m
 			view._process(0.1)
 	_check(GameSaveJsonCodec.encode(Work.capture(session)).text == saved, "%s: light, view side, water, boats and smoke leave the save and RNG unchanged" % map.map_id())
 	session.set_process(true)
+
+
+## Sample a full cycle, including tables beyond the doorway camera, inside the save/RNG check.
+func _check_shop_life(map_id: StringName, geometry: VoxelMapGeometry) -> void:
+	const Tea = preload("res://presentation/voxel/props/voxel_tea_house.gd")
+	const Weaver = preload("res://presentation/voxel/props/voxel_weaver.gd")
+	const Salon = preload("res://presentation/voxel/props/voxel_salon.gd")
+	var air := geometry.ambience
+	var camera := air.camera
+	var clock := air.clock
+	var night := air.night
+	air.camera = null
+	air.night = 0.0
+	if map_id == &"cloud.duchang_upstairs":
+		var parties := geometry.find_children("DiceParty", "Node3D", true, false)
+		_check(parties.size() == 3, "three occupied tables upstairs at the gaming house")
+		for party: Salon in parties:
+			var before := party.game.throws
+			for i: int in 100:
+				party._process(0.1)
+			_check(party.game.throws > before, "a guest throws without a bet from the player")
+	elif map_id == &"cloud.tailory_house":
+		var worker := geometry.find_child("Winder", true, false) as Weaver.Winder
+		_check(worker != null, "the silk winder at the cutting bench")
+		if worker != null:
+			var initial := worker.reel.rotation.x
+			air.clock += 0.1
+			worker._process(0.1)
+			var turned := worker.reel.rotation.x
+			_check(worker.visible and turned != initial, "the winder turns the reel")
+			air.night = 1.0
+			air.clock += 0.1
+			worker._process(0.1)
+			_check(not worker.visible and worker.reel.rotation.x == turned, "the reel stops when the winder leaves")
+	else:
+		var guests := geometry.find_children("TeaGuest*", "Node3D", true, false)
+		var sorter := geometry.find_child("LeafSorter", true, false) as Tea.Grader
+		var responding := false
+		var tossed := false
+		for i: int in 200:
+			air.clock += 0.05
+			for guest: Tea.Guest in guests:
+				guest._process(0.05)
+				responding = responding or (guest.visible and guest.listening > 0.5)
+			if sorter != null:
+				sorter._process(0.05)
+				tossed = tossed or (sorter.visible and sorter.flakes[0].position.y > 0.15)
+		_check(responding, "%s: a companion responds to a sip" % map_id)
+		air.night = 1.0
+		var remaining := 0
+		for guest: Tea.Guest in guests:
+			guest._process(0.0)
+			remaining += 1 if guest.visible else 0
+		_check(remaining > 0 and remaining < guests.size(), "%s: only some tea tables stay occupied at night" % map_id)
+		if map_id == &"cloud.tearoom_house":
+			if sorter != null:
+				sorter._process(0.0)
+			_check(tossed and not sorter.visible, "tea leaves rise off the tray by day, the tea store closes at night")
+	air.camera = camera
+	air.clock = clock
+	air.night = night
 
 
 func _view_of(map: WorldMapController) -> WorldVoxelView:

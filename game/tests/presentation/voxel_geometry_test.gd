@@ -111,19 +111,40 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	ground.slabs(Vector2i(40,40),square,courses,{"hewn":true,"drain":["2e4547","516362","677776","798941"]})
 	var hewn_boxes := true
 	var flag_heights: Dictionary = {}
+	var mortar: Dictionary[Vector2,Transform3D] = {}
+	var flags: Array[Transform3D] = []
 	var drip_cells: Array[Vector2i] = []
 	for entry: Dictionary in ground.shapes.batches.values():
 		hewn_boxes = hewn_boxes and entry["mesh"]==ground.shapes.cube
 		for pose: Transform3D in entry["transforms"]:
 			hewn_boxes = hewn_boxes and pose.basis==Basis.from_scale(pose.basis.get_scale())
+			if entry["color"]=="6f6c5e":
+				mortar[Vector2(pose.origin.x,pose.origin.z)] = pose
 			if is_equal_approx(pose.basis.y.y,0.09):
+				flags.append(pose)
 				flag_heights[roundi(pose.origin.y*1000)] = true
 			if entry["color"]=="2e4547":
 				drip_cells.append(Vector2i(roundi(pose.origin.x*32),roundi(pose.origin.z*32)))
 	if courses!=painted or not hewn_boxes or drip_cells.size()!=2 or not drip_cells.has(Vector2i(40,56)) or not drip_cells.has(Vector2i(72,24)):
 		failures.append("hewn flags and recessed drains fill the same floor in axis-aligned blocks: %s" % [drip_cells])
 	if flag_heights.size()<3:
-		failures.append("cut flagstones settle at different heights with worn ends below their faces")
+		failures.append("cut flagstones settle at different heights")
+	# Each extra box gets a separate weathered rim. One face per bed, seated in it.
+	if flags.size()!=mortar.size():
+		failures.append("hewn flags have one continuous surface per mortar bed")
+	for flag: Transform3D in flags:
+		var center := Vector2(flag.origin.x,flag.origin.z)
+		if not mortar.has(center):
+			failures.append("hewn flags stay centered over their beds")
+			break
+		var bed := mortar[center]
+		mortar.erase(center)
+		if flag.origin.y-flag.basis.y.y*0.5>bed.origin.y+bed.basis.y.y*0.5:
+			failures.append("even the highest hewn flag must touch the mortar")
+			break
+	_check_courses(ground,square,failures,true)
+	_check_courses(ground,square,failures,false)
+	_check_old_flags(ground,failures)
 	# Switching from loose gravel to packed dirt must not move any later scenery.
 	var soil_levels: Dictionary = {}
 	var gravel_state: int = 0
@@ -166,6 +187,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 				west_only = west_only and pose.origin.x<ground._point(road_cell).x and pose.basis==Basis.from_scale(pose.basis.get_scale())
 	if fringe==0 or not west_only or road_rng!=ground.rng.state:
 		failures.append("turf steps into the road only along open grass and preserves scenery draws")
+	_check_soil(ground,square,failures)
 	ground.parent.free()
 	# Seams between road surfaces wander within two cells either side; a one-cell rut keeps its line.
 	var geometry := VoxelMapGeometry.new()
@@ -192,6 +214,29 @@ func run_all(_tree: SceneTree) -> Dictionary:
 			rut += 1 if column in [3,4,5] else 0
 	if into_path < 4 or into_street < 4 or far > 0 or rut > 0:
 		failures.append("the street/path seam interlocks within two cells (%d into the path, %d into the street, %d too far) and the rut stays (%d)" % [into_path,into_street,far,rut])
+	geometry.indoor = true
+	geometry.ground_styles = {"floor_shop":{"style":"slabs"},"floor_yard":{"style":"slabs"}}
+	var floors: Dictionary[Vector2i,String] = {
+			Vector2i(-8,8):"boundary",Vector2i(8,8):"blocked",Vector2i(24,8):"floor_shop",
+			Vector2i(8,88):"floor_yard",Vector2i(24,88):"blocked"}
+	geometry._ground_under_blocks(floors)
+	if floors[Vector2i(8,8)]!="floor_shop" or floors[Vector2i(24,88)]!="floor_yard":
+		failures.append("the counter and the cart take their own room's stone, never the outside boundary")
+	geometry.life.geometry = geometry
+	geometry.ground = VoxelGround.new()
+	var track: Dictionary[Vector2i,bool] = {Vector2i(8,8):true}
+	var polish: Dictionary[Vector2i,float] = {Vector2i(8,8):1.0}
+	var room_rng := RandomNumberGenerator.new()
+	room_rng.seed = 19
+	var test_room := {"rng":room_rng,"life":{"grime":0.0,"cobwebs":0.0}}
+	geometry.ground_styles["floor_shop"]["bed"] = "262532"
+	geometry.life._floor(test_room,track,floors,polish,[])
+	var bedded := false
+	for batch: Dictionary in geometry.shapes.batches.values():
+		for mark: Transform3D in batch["transforms"]:
+			bedded = mark.origin.y<0.0 and mark.origin.y-mark.basis.y.y*0.5<=-0.015 and Color(batch["color"]).v<0.3
+	if not bedded:
+		failures.append("a polished path cannot show pale board-coloured strips through stone joints")
 	geometry.free()
 	# Trees in clumps: of each spacing cluster's cells one is chosen by the cluster's place, the
 	# same every time and not always in its first row; the roll is shaded by a slow noise, so a
@@ -336,6 +381,9 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		var square_tiles := roof_site.find_children("*","MeshInstance3D",true,false).is_empty()
 		var levels: Dictionary = {}
 		var highest := Vector3.ZERO
+		var broad_lap := false
+		var rolled_mouth := false
+		var eave_z := (5.0+float(spec.get("overhang",0.7)))*0.5
 		for batch: Dictionary in builder.shapes.batches.values():
 			for pose: Transform3D in batch["transforms"]:
 				if pose.origin.y>highest.y:
@@ -343,8 +391,19 @@ func run_all(_tree: SceneTree) -> Dictionary:
 				square_tiles = square_tiles and pose.basis.is_equal_approx(Basis.from_scale(pose.basis.get_scale()))
 				if is_equal_approx(pose.origin.y-pose.basis.y.y/2,3.2):
 					levels[roundi(pose.basis.y.y*100)] = true
+				# Sample the foot of the front slope, clear of ridge and hip caps.
+				if absf(pose.origin.x)<1.0 and pose.origin.z>eave_z*0.6 and pose.origin.y>3.2:
+					var tile := pose.basis.get_scale()
+					if tile.y<0.15 and tile.z>0.2 and tile.x>1.5*tile.z:
+						broad_lap = true
+					if pose.origin.z>eave_z and tile.y>0.14 and tile.x>tile.z:
+						rolled_mouth = true
 		if not square_tiles or levels.size()<4:
 			failures.append("%s: solid, axis-aligned courses must step up from the eaves" % style)
+		if spec["roof_tiles"]=="swept_slate" and (not broad_lap or rolled_mouth):
+			failures.append("%s: broad thin slates overlap at the eave" % style)
+		if spec["roof_tiles"]=="pan_tiles" and (not rolled_mouth or broad_lap):
+			failures.append("%s: the rolled mouths of the 筒瓦 project beyond the eave" % style)
 		if style=="saltbox" and highest.z<=0.5:
 			failures.append("the ridge of the asymmetric roof must leave a longer slope in front")
 		roof_site.free()
@@ -435,4 +494,124 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":38,"failures":failures}
+	return {"assertions":56,"failures":failures}
+
+
+## The same stone stock, fitted tight in a hall and patched on an old road.
+func _check_courses(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String], hewn: bool) -> void:
+	var stream: int = 0
+	for worn: bool in [false,true]:
+		ground.shapes = VoxelGround.Shapes.new()
+		ground.rng.seed = 7
+		var laid: Dictionary[Vector2i,bool] = {}
+		var style := {"hewn":hewn,"lengths":[2,2],"depths":[2,2],"broken":0.22 if worn else 0.0}
+		ground.slabs(Vector2i(8,8),cells,laid,style)
+		var fitted := false
+		var covered := true
+		var area := 0
+		var beds: Array[Rect2i] = []
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]!="6f6c5e":
+				continue
+			for pose: Transform3D in batch["transforms"]:
+				# Remove the mortar's small overlap to recover the cut in map pixels.
+				var size := Vector2i(roundi(pose.basis.x.x*32),roundi(pose.basis.z.z*32))
+				var center := Vector2(pose.origin.x,pose.origin.z)*32
+				var rect := Rect2i(Vector2i((center-Vector2(size)*0.5).round()),size)
+				fitted = fitted or size.x%16!=0 or size.y%16!=0
+				covered = covered and Rect2i(0,0,96,64).encloses(rect) and not rect.intersects(Rect2i(ground.footprints[0]))
+				for prior: Rect2i in beds:
+					covered = covered and not rect.intersects(prior)
+				area += rect.get_area()
+				beds.append(rect)
+		if not covered or area!=23*16*16:
+			failures.append("shared cuts leave no overlaps, holes or stone in the doorway")
+		if fitted!=worn:
+			failures.append("old courses break the grid while formal stone keeps it")
+		if hewn and worn and stream!=ground.rng.state:
+			failures.append("moving the joints does not reshuffle later scenery")
+		stream = ground.rng.state
+
+
+func _check_old_flags(ground: VoxelGround, failures: Array[String]) -> void:
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.rng.seed = 17
+	var cells: Dictionary[Vector2i,String] = {}
+	for y: int in 16:
+		for x: int in 6:
+			cells[Vector2i(x*16-88,y*16+8)] = "street"
+	var laid: Dictionary[Vector2i,bool] = {}
+	var style := {"lengths":[6,6],"depths":[1,1],"stones":["726553"],"crack":"412f25",
+			"joint":0.014,"sunk":0.0,"broken":0.0,"cracks":1.0}
+	ground.slabs(Vector2i(-88,8),cells,laid,style)
+	var flags: Array[Transform3D] = []
+	var cracks: Array[Transform3D] = []
+	for batch: Dictionary in ground.shapes.batches.values():
+		if batch["color"]=="726553":
+			flags.append_array(batch["transforms"])
+		elif batch["color"]=="412f25":
+			cracks.append_array(batch["transforms"])
+	var seated := flags.size()==16
+	for flag: Transform3D in flags:
+		# Even the high end of a long tilted slab touches the mortar.
+		for x: float in [-0.5,0.5]:
+			for z: float in [-0.5,0.5]:
+				var foot := flag*Vector3(x,-0.5,z)
+				seated = seated and foot.y<=-0.015 and absf(foot.z-flag.origin.z)<0.25
+	if not seated or ground.shapes.frame!=Transform3D.IDENTITY:
+		failures.append("worn slabs stay seated in their course and leave the next frame intact")
+	var attached := 0
+	for crack: Transform3D in cracks:
+		for flag: Transform3D in flags:
+			var at := flag.affine_inverse()*crack.origin
+			if absf(at.x)<0.5 and absf(at.z)<0.5 and is_equal_approx(at.y,0.5):
+				attached += 1
+				break
+	if attached!=48:
+		failures.append("every fissure lies on the worn face, including its slope")
+	var paving := {"style":"paving"}
+	var gravel := {"style":"scree"}
+	ground.style_at = func(cell: Vector2i, _kind: String) -> Dictionary: return paving if cell.x==-88 else gravel
+	laid.clear()
+	for cell: Vector2i in cells:
+		if cell.x==-88 and not laid.has(cell):
+			ground.paving(cell,cells,laid,paving)
+	if laid.size()!=16:
+		failures.append("paving stops at gravel even on the same street")
+	ground.style_at = Callable()
+
+
+func _check_soil(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String]) -> void:
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.rng.seed = 14
+	for cell: Vector2i in cells:
+		ground.scree(cell,ground._point(cell),["765433","9c8348"],0.0,{"wet":true,"wet_chance":1.0},cells)
+		ground.dirt(cell)
+	var loose := true
+	var sheen := false
+	for batch: Dictionary in ground.shapes.batches.values():
+		loose = loose and batch["mesh"]==ground.shapes.cube
+		sheen = sheen or String(batch["color"]).ends_with(":gloss")
+		for pose: Transform3D in batch["transforms"]:
+			loose = loose and pose.basis==Basis.from_scale(pose.basis.get_scale()) and pose.basis.determinant()>0
+	if not loose or not sheen:
+		failures.append("loose stone, wet seams and trodden dirt have solid, axis-aligned faces")
+	# A wet hollow and a dry one across the origin. The mud steps down
+	# in terraces but every stretch of the water has the same height.
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.weather = [{"at":[-96,0],"radius":[44,24],"water":true},{"at":[96,0],"radius":[44,24]}]
+	ground.puddles()
+	var heights: Dictionary = {}
+	var reaches: Dictionary = {}
+	var dry := true
+	for batch: Dictionary in ground.shapes.batches.values():
+		if not String(batch["color"]).ends_with(":gloss"):
+			continue
+		for pose: Transform3D in batch["transforms"]:
+			heights[roundi((pose.origin.y+pose.basis.y.y*0.5)*1000)] = true
+			reaches[roundi(pose.basis.x.x*32)] = true
+			dry = dry and pose.origin.x+pose.basis.x.x*0.5<0
+	if heights.size()!=1 or reaches.size()<2:
+		failures.append("one level pool fills the hollow in runs of unequal length")
+	if not dry:
+		failures.append("a hollow with no standing water stays matte")

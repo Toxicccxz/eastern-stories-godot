@@ -60,11 +60,6 @@
 									"not": {
 										"mark": "龙若提了寂莲"
 									}
-								},
-								{
-									"not": {
-										"mark": "错过了俗名"
-									}
 								}
 							]
 						},
@@ -185,8 +180,8 @@
 			"inquiry": {
 				"阵眼": {
 					"rules": [
-						{"asker_marks": ["错过了独坐"], "say": "你已出了师门，阵眼就由我一个人守吧。"},
-						{"asker_when": {"not": {"cond": "juechen.duzuo"}}, "say": "本门弟子成年后，亲自走出八卦阵，奇门遁甲学到四十五级，再来找我试阵。"},
+						{"asker_marks": ["谢照微约了试阵"], "asker_lacks": ["学了留形"], "asker_when": {"not": {"family": "family.juechen"}}, "say": "阵眼我先守着。等你重入绝尘，再来换我。"},
+						{"asker_when": {"not": {"cond": "juechen.duzuo"}}, "lines": [{"say": "先把自己的影子带出八卦阵，再来借我的。"}, {"line": "【试阵】绝尘弟子，年满十八，亲自走出八卦阵，奇门遁甲四十五级。"}]},
 						{"asker_marks": ["与谢照微约了独坐"], "say": "铜钱字朝上，便是我在等你。还是老地方，入夜来。"},
 						{"asker_marks": ["学了留形"], "say": "留形只能骗过人一时。那一刻，够你抽身了。"},
 						{"asker_marks": ["独坐未曾撤阵"], "say": "天亮了。师父在外头，快回蒲团边。"},
@@ -248,9 +243,9 @@
 				"孤亭剑泣": {
 					"listed_any": ["值守回了话", "天邪的线断了"],
 					"rules": [
-						{"asker_marks": ["错过了孤亭剑泣"], "say": "你既已离门，这一课就到这里。"},
-						{"asker_marks": ["天邪的线断了"], "asker_lacks": ["值守回了话"], "asker_when": {"not": {"cond": "celestial.echo"}}, "say": "山门的差事，军禅不会再派给走过一回的人。回了天邪，年满十八，天邪神功练到四十级，我照样教。"},
-						{"asker_when": {"not": {"cond": "celestial.echo"}}, "say": "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"},
+						{"asker_marks": ["裴令仪约了听风"], "asker_lacks": ["学了束啸"], "asker_when": {"not": {"family": "family.celestial"}}, "say": "验功簿上，你那一页还在。回了天邪，再来复令。"},
+						{"asker_marks": ["天邪的线断了"], "asker_lacks": ["值守回了话"], "asker_when": {"not": {"cond": "celestial.echo"}}, "lines": [{"say": "山门的差事，军禅不会再派给走过一回的人。功夫到了，我照样教。"}, {"line": "【听风】重归天邪，年满十八，天邪神功四十级。"}]},
+						{"asker_when": {"not": {"cond": "celestial.echo"}}, "lines": [{"say": "山门口的风，跟亭子里的风，有什么分别？想明白了再来。"}, {"line": "【听风】天邪弟子，年满十八，守山门后向潘军禅复命，天邪神功四十级。"}]},
 						{"asker_marks": ["与裴令仪有约"], "say": "入夜，老地方。"},
 						{"asker_marks": ["学了束啸"], "say": "束啸伤神，不伤旁人。你若在人群里对敌，记得这点分寸。"},
 						{"asker_marks": ["试过亭中私语"], "say": "趁天亮，到我身边翻开验功簿。军禅要亲耳听你复令。"},
@@ -312,7 +307,7 @@
 						},
 						{
 							"asker_when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
-							"say": "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+							"lines": [{"say": "香我替你留着。杖先拿稳了，再来续这一课。"}, {"line": "【守灯】山烟寺弟子，年满十八，流云杖法四十级。"}]
 						},
 						{"asker_marks": ["第九环没响"], "say": "还剩半炷。入夜，把杖放回佛前左边的香炉旁。"},
 						{"asker_marks": ["玄照留了一炷香"], "say": "入夜来后殿，到佛前左边的香炉上香。只带你自己来。"},
@@ -333,7 +328,7 @@
 						{"asker_marks": ["玄照留了一炷香"], "say": "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"},
 						{
 							"asker_when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
-							"say": "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+							"lines": [{"say": "香我替你留着。杖先拿稳了，再来续这一课。"}, {"line": "【守灯】山烟寺弟子，年满十八，流云杖法四十级。"}]
 						},
 						{"asker_marks": ["替玄照挡了风"], "say": "风从哪儿来，你已知道了。还有什么要问的？"},
 						{"asker_marks": ["玄智说了七盏灯"], "say": "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"},
@@ -348,7 +343,7 @@
 								{"say": "到大雄宝殿问你师父「守灯」。他若肯说，你再回来。"}
 							]
 						},
-						{"asker_when": {"all": [{"family": "family.sanyen"}, {"cond": "shiniang.grown"}]}, "say": "把流云杖的四招各练熟些，练到四十级，再来问我。"},
+						{"asker_when": {"all": [{"family": "family.sanyen"}, {"cond": "shiniang.grown"}]}, "lines": [{"say": "把流云杖的四招各练熟些。尤其是收杖那一下。"}, {"line": "【守灯】山烟寺弟子，年满十八，流云杖法四十级。"}]},
 						{"say": "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"}
 					]
 				}
@@ -379,12 +374,12 @@
 				"莫回头": {
 					"listed_marks": ["林忌指点收眼"],
 					"rules": [
-						{"asker_when": {"all": [{"mark": "林忌指点收眼"}, {"not": {"cond": "maoshan.bell"}}]}, "say": "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"},
+						{"asker_when": {"all": [{"mark": "林忌指点收眼"}, {"not": {"cond": "maoshan.bell"}}]}, "lines": [{"say": "还没看清，怎么教你收眼？先去把道术练熟。"}, {"line": "【收眼】茅山弟子，年满十八，茅山道术三十级。"}]},
 						{"asker_marks": ["听了第三夜的铃"], "say": "那夜你问我，井底那双眼睛是谁的。你怎么就没数数，井边站了几个人？"},
 						{"asker_marks": ["在井边叫了师叔"], "say": "好师侄。往后再听见那一声，也只管叫我师叔。"},
 						{"asker_marks": ["在井边回了头"], "say": "入夜直接到井边来。别叩剑，剑响了，你师父听得见。"},
 						{"asker_marks": ["与容素真同照井"], "say": "我问你的话，还没答呢。夜里再探一次井。"},
-						{"asker_marks": ["学了收眼诀"], "say": "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"},
+						{"asker_marks": ["学了收眼诀"], "say": "眼开着时，默念收眼诀就能收住。收好了，夜里再探井。"},
 						{"asker_marks": ["独走回廊"], "say": "这回一个人去。天井西北，开了阴阳眼，再探井。"},
 						{"asker_marks": ["过了三声唤"], "say": "今晚我不陪你走。入夜叩过祖师剑，自己去天井西北那口井。"},
 						{"asker_marks": ["叩了祖师剑"], "say": "出了红门往南，天井西北有口井。到井边再开阴阳眼，探井时别回头。"},
@@ -13491,7 +13486,7 @@
 									"emote": "停了一停。"
 								},
 								{
-									"say": "那卷书……你读过吗？"
+									"say": "那卷书……你读过吗？我问过这卷竹书的事，能不能别告诉他？"
 								}
 							]
 						},
@@ -13946,7 +13941,7 @@
 							"asker_marks": [
 								"学了长亭送人远"
 							],
-							"say": "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
+							"say": "连来的那一拍，别再换着砍。看他出的是什么，就送他什么。"
 						},
 						{
 							"asker_marks": [
@@ -13970,10 +13965,10 @@
 									"emote": "拿起丈夫的刀，没有摆架子，只是顺着你方才那一刀的去势，轻轻往前一送。"
 								},
 								{
-									"say": "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
+									"say": "连来的那一拍，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
 								},
 								{
-									"say": "剑秋没学过这一招。他从没问过，我也就没说。"
+									"say": "剑秋没学过这一招。他从没问过，我也就没说。快清明了……有件事，得回温家坟前办。"
 								}
 							]
 						},
@@ -14173,7 +14168,7 @@
 					],
 					"rules": [
 						{
-							"say": "连来的那一手，夜里也是一样：他出什么，你就送他什么。"
+							"say": "连来的那一拍，夜里也是一样：他出什么，你就送他什么。"
 						}
 					]
 				}
@@ -14449,7 +14444,7 @@
 									"say": "你走进来的那几步，是步玄七诀。云舟教的？"
 								},
 								{
-									"say": "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+									"say": "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两拍的工夫什么也做不了——对面的人，等的就是这个。"
 								},
 								{
 									"emote": "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
@@ -14473,7 +14468,7 @@
 							"asker_marks": [
 								"学了回锋"
 							],
-							"say": "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+							"say": "转完就收。等他一招走空，你的下一笔就该落下去了。"
 						},
 						{
 							"asker_marks": [
@@ -14488,7 +14483,7 @@
 									"emote": "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
 								},
 								{
-									"say": "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+									"say": "这一勒，先勒回一口气。他若追来，闪过去也好，架开也好，趁他的力道还没收回去，落下一笔。你试试，这一笔是不是又准又重？"
 								},
 								{
 									"say": "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
@@ -14764,13 +14759,13 @@
 							"asker_marks": [
 								"七娘点了头"
 							],
-							"say": "三手讨满了。船头那根缆，去解一解看。"
+							"say": "三拍讨满了。船头那根缆，去解一解看。"
 						},
 						{
 							"asker_marks": [
 								"七娘要讨三手"
 							],
-							"say": "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+							"say": "夜里，湖南岸，乌篷船。要讨，就来讨三拍。"
 						},
 						{
 							"asker_marks": [
@@ -14786,7 +14781,7 @@
 									"say": "会里给你打了几个结，我不管。看你这双手，我给九个。会里打到九个结的，我一只手数得过来。"
 								},
 								{
-									"say": "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+									"say": "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换拍。"
 								},
 								{
 									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
@@ -14807,7 +14802,7 @@
 									"emote": "手里的络子没停，眼睛从你的手看到你的胳膊。"
 								},
 								{
-									"say": "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+									"say": "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几拍？"
 								},
 								{
 									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
@@ -14830,7 +14825,7 @@
 									"say": "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
 								},
 								{
-									"say": "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+									"say": "可你那几块青紫我看得出来：挨了打，讨回来的那一拍，不值那口血。"
 								},
 								{
 									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
@@ -14851,7 +14846,7 @@
 							"asker_marks": [
 								"学了解缆"
 							],
-							"say": "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+							"say": "摆个守势，等对面那一下。对面这一回合没拍了，就别摆。"
 						},
 						{
 							"asker_marks": [
@@ -14870,7 +14865,7 @@
 							"asker_marks": [
 								"学了系缆"
 							],
-							"say": "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+							"say": "还是那一下：摆好了，等对面那一下过来。对面这一回合没拍了，就别摆。"
 						},
 						{
 							"say": "船要停，就系缆。"
@@ -15014,6 +15009,9 @@
 		{"id": "native.npc.city_gaoler", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "狱卒", "aliases": ["gaoler", "狱卒"], "gender": "男性", "age": 43, "long": "腰带上挂了一串长短不齐的钥匙。他把簿子反扣在案上，手掌还捂着书角。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["狱卒把钥匙拢在掌心，铁栅后头立刻没了声响。\n"], "inquiry": {"悬赏": ["雪亭驿和这儿抄的是同一块榜。你接走一张，那头也就揭了。"], "逃夫": ["黄石隘口拿的人，关在隘口。往这儿递什么饭？"], "惯窃": ["他自己说，有十回是让人冤枉的。我问他第十一回呢，他笑了。"]}},
 		{"id": "native.npc.city_pilferer", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "惯窃", "aliases": ["pilferer", "惯窃"], "gender": "男性", "age": 31, "long": "他盘腿坐在铁栅后，露在草席外头的十根脚趾，一根一根地在数数。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["铁栅后有人轻轻叫了一声。狱卒一回头，那人已经睡熟了。\n"], "inquiry": {"盘缠": ["南门那个举子，盘缠丢过一回。去笔墨铺门口瞧瞧，他还缺什么。"], "出路": ["看雪亭驿的榜，找不到差事就来这儿？这儿的纸也是从那边抄的。"]}, "fight_deferred": "铁栅横在当中。那人笑着往里缩了缩。"},
 		{"id": "native.npc.city_watch", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "看场老卒", "aliases": ["watch", "看场老卒"], "gender": "男性", "age": 61, "long": "草鞋上全是白土。老卒拿半截枯枝，蹲在木台底下逗一队蚂蚁绕路。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["老卒屈指敲敲台板，侧耳听里面有没有虫。\n"], "inquiry": {"刑场": ["有事那天，天不亮就有人来占地儿。你瞧今儿，蚂蚁都走得从容。"], "木台": ["三年换一遍台板。底下这根梁，还是我当小兵那年抬来的。"]}},
-		{"id": "native.npc.city_clerk", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "武选司书办", "aliases": ["clerk", "武选司书办"], "gender": "男性", "age": 36, "long": "右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["书办呵了一口气，拿袖子擦去名牌上的浮土。\n"], "inquiry": {"较技榜": ["揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"], "彩头": ["三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"]}}
+		{"id": "native.npc.city_clerk", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "武选司书办", "aliases": ["clerk", "武选司书办"], "gender": "男性", "age": 36, "long": "右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["书办呵了一口气，拿袖子擦去名牌上的浮土。\n"], "inquiry": {"较技榜": ["揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"], "彩头": ["三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"]}},
+		{"id": "native.npc.junior_brother", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n", "chat_chance": 4, "chat_msg": ["小师弟仰着脸，等你开口。\n", "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"], "inquiry": {"那一问": {"rules": [{"asker_marks": ["小师弟听了那一句"], "say": "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"}, {"asker_marks": ["小师弟推过了"], "say": "胳膊到头了，脚还想往前。我现在出拳，先看脚。"}, {"say": "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"}]}}, "scene_mark": "小师弟来问了", "moods": {"asking": {"passing": true}, "arm_out": {"pose": "punch", "passing": true, "chat_chance": 8, "chat_msg": ["小师弟伸着胳膊，一动也不敢动。\n", "小师弟的拳头悬在半空，微微发抖。\n"]}, "reciting": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟背着手念：胳膊伸直了，人还在往前走。\n", "小师弟掰着指头，把那一句又数了一遍。\n"]}, "pondering": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟低头看着自己的脚，把前脚往回收了半步。\n", "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"]}}, "calls": [{"after": 1, "scene": true, "not_mark": "小师弟来问了", "not_gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": "wide"}, {"say": "师兄！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}, {"after": 1, "scene": true, "not_mark": "小师弟来问了", "gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": "wide"}, {"say": "师姐！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}], "offers": [{"label": "告诉你。", "hint": "把那一句直接说给他听。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：胳膊伸直了，人还在往前走。", "shot": {"two": "player"}}, {"emote": "跟着念了一遍，又念了一遍，一个字一个字地数。", "shot": {"two": "player"}}, {"say": "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……", "shot": {"two": "player"}}, {"mark": "小师弟听了那一句"}, {"npc_mood": "reciting"}, {"emote": "嘴里念着这一句，转身跑开了。", "do": {"act": "walk", "to": "snow.school2.junior_brother.recite", "stay": true}, "shot": {"two": "player"}}]}, {"label": "你对着空处打一拳。", "hint": "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：先别问。你对着空处，使足了劲打一拳。", "shot": {"two": "player"}}, {"emote": "侧过身，憋足一口气，一拳打了出去。", "do": {"act": "punch", "hold": true}, "shot": {"two": "player"}}, {"npc_mood": "arm_out"}, {"line": "他打完了，胳膊还伸着，人定在那里，不知道该不该收。", "shot": {"two": "player"}}]}, {"label": "轻轻一推", "hint": "在他肩上轻轻推一下。", "direct": true, "mood": "arm_out", "scene": true, "steps": [{"line": "你走过去，在他肩上轻轻一推。", "do": [{"who": "player", "act": "push", "toward": "native.npc.junior_brother"}, {"act": "stumble"}], "shot": {"two": "player"}}, {"emote": "踉跄了半步，两只手在空里抓了一把，才站住。", "shot": {"two": "player"}}, {"say": "……哦！人还在往前走！", "shot": {"two": "player"}}, {"mark": "小师弟推过了"}, {"npc_mood": "pondering"}, {"emote": "收了拳，低头看着自己的脚。", "shot": {"two": "player"}}]}]},
+		{"id": "native.npc.junior_brother_reciting", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n", "chat_chance": 8, "chat_msg": ["小师弟背着手念：胳膊伸直了，人还在往前走。\n", "小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n", "小师弟背完一遍，自己点了点头，又从头背起。\n"], "inquiry": {"那一问": ["胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"]}},
+		{"id": "native.npc.junior_brother_drilling", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n", "chat_chance": 8, "chat_msg": ["小师弟一拳打空，停住，低头看自己的脚。\n", "小师弟把前脚往回收了半步，又打了一拳。\n", "小师弟小声说：人还在往前走……\n"], "inquiry": {"那一问": ["胳膊到头了，脚还想往前。我现在出拳，先看脚。"]}}
 	]
 }

@@ -1,63 +1,72 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 26,
+  "camera_size": 18.4,
   "wall_height": 6.8,
+  "detailed_people": true,
+  "player_reveal": 2.19,
   "note": "大雄宝殿 (temple.c): the eighteen-foot gilt Buddha on his three-foot lotus throne dazzling as you come in, incense rising from the burner before him; the whole hall of fine 桧木; the golden doors south standing open; the yellow curtain to his right over the way north; the sound of water from the garden west. Gilt hangings, the monks' board, cushions worn by the kneeling.",
-  "palette": {"wood": ["8e6a44", "9a744a", "845e3c"], "wall": "c49866"},
+  "palette": {"footing": ["392b26", "4e342d", "694a38", "715341"], "wood": ["813e28", "8b5036", "6d392a"], "wall": "975e3b", "beam": "513423"},
+  "wall_looks": [
+    {"rect": [-530, -400, 512, 384], "style": "boards", "colors": ["935433", "985b37", "915330", "8e5130", "a06141"], "grime": 0.18}
+  ],
   "surfaces": {"sanyen.temple": "rock"},
   "ground": {
-    "rock": {"colors": ["8e8678", "988e80", "867e70", "a09686"], "note": "square floor tiles (方砖), warm grey"}
+    "boundary": {"colors": ["7a5643", "654535", "77605a"]},
+    "rock": {"style": "slabs", "hewn": true, "lengths": [3, 3], "depths": [3, 3], "joint": 0.026, "bed": "514842", "sunk": 0.023, "broken": 0.038, "cracks": 0.079, "crack": "4c4441", "stones": ["857b68", "84796b", "817566", "908474", "79736b", "86796b"], "worn": ["ab9676", "a89378", "a99377"], "moss_chance": 0.0, "tufts": 0}
   },
-  "wall_looks": [
-    {"rect": [-480, -360, 480, 344], "style": "boards", "colors": ["b8895a", "c49866", "aa7c50", "bc9060"], "grime": 0.12, "note": "这整座山烟寺都是由上好的桧木搭建而成"}
-  ],
   "light": {
-    "ambient": ["e0d0b0", "6e6a80"],
-    "ambient_energy": [0.44, 0.3]
+    "ambient": ["c1b9a8", "8791b2"],
+    "ambient_energy": [0.42, 0.37],
+    "sun": ["ffe9b8", "a4b9df"],
+    "sun_energy": [0.41, 0.22],
+    "window_glow": 0.52,
+    "lamp_glow": 0.94,
+    "carried": {"color": "ffce83", "range": 4.41, "attenuation": 1.28, "day": 0.09, "night": 0.56}
+  },
+  "ambience": {
+    "dust": [{"rect": [-421, -182, -220, -75], "count": 19, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "f6d69c", "wind": [0.11, 0.045], "alpha": 0.56, "day": true}, {"rect": [174, -243, 334, -110], "count": 10, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "ffe7ba", "wind": [-0.07, 0.083], "alpha": 0.56, "day": true}]
   },
   "props": [
-    {"kind": "silk_curtain", "at": [0, -320], "size": [112, 16], "height": 2.8, "colors": ["d8b040", "e8c860", "c8a038"], "note": "temple.c: 在佛像的右侧有道黄布幔, 布幔后似乎是条通道"},
-    {"kind": "runner", "at": [0, 150], "size": [96, 300], "elevation": 0.06, "cloth": "a8342a", "note": "a red runner in from the golden doors"},
-    {"kind": "prayer_cushion", "at": [-224, 104], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [-176, 108], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [-128, 104], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [-80, 108], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [-200, 160], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [-104, 160], "size": [32, 32]},
-    {"kind": "stains", "at": [-150, 130], "size": [220, 70], "count": 6, "colors": ["a49a88", "aca290"], "note": "the tiles worn pale where they kneel"},
-    {"kind": "banner_cloth", "at": [-330, -326], "size": [48, 16], "wall_mounted": true, "cloth": "c8902a"},
-    {"kind": "banner_cloth", "at": [130, -326], "size": [48, 16], "wall_mounted": true, "cloth": "c8902a"},
-    {"kind": "banner_cloth", "at": [330, -326], "size": [48, 16], "wall_mounted": true, "cloth": "a8342a"},
-    {"kind": "couplet", "at": [-420, -326], "size": [64, 16], "wall_mounted": true},
-    {"kind": "notices", "at": [446, 120], "size": [96, 16], "rotation": -90, "wall_mounted": true, "note": "the monks' board (temple.c: call_other(\"/obj/board/bonze_b\"))"},
-    {"kind": "window", "at": [-462, -200], "size": [64, 16], "rotation": 90},
-    {"kind": "window", "at": [-462, 180], "size": [64, 16], "rotation": 90},
-    {"kind": "window", "at": [462, -200], "size": [64, 16], "rotation": -90},
-    {"kind": "hanging_lantern", "at": [-260, -60]},
-    {"kind": "hanging_lantern", "at": [0, -60]},
-    {"kind": "hanging_lantern", "at": [260, -60]},
-    {"kind": "hanging_lantern", "at": [-260, 200]},
-    {"kind": "hanging_lantern", "at": [260, 200]},
-    {"kind": "prayer_cushion", "at": [120, -20], "size": [32, 32], "note": "more cushions for the morning chant"},
-    {"kind": "prayer_cushion", "at": [180, -16], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [240, -20], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [120, 40], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [180, 44], "size": [32, 32]},
-    {"kind": "prayer_cushion", "at": [240, 40], "size": [32, 32]},
-    {"kind": "rug", "at": [180, 12], "size": [200, 120], "elevation": 0.05, "cloth": "8a6a2a", "border": "c9a24a"},
-    {"kind": "banner_cloth", "at": [446, -200], "size": [48, 16], "rotation": -90, "wall_mounted": true},
-    {"kind": "banner_cloth", "at": [-446, 60], "size": [48, 16], "rotation": 90, "wall_mounted": true}
+    {"kind": "silk_curtain", "at": [0, -320], "size": [112, 16], "height": 3.29, "colors": ["b07422", "d09325", "daac3b", "e7b954"], "selvedge": "975829", "note": "temple.c: 在佛像的右侧有道黄布幔, 布幔后似乎是条通道"},
+    {"kind": "runner", "at": [0, 150], "size": [94, 288], "elevation": 0.058, "weave": "peony", "cloth": "822a22", "border": "cc9046", "motif": "b24726", "petals": "ffb4a7", "note": "A few petals from the peonies by the entrance."},
+    {"kind": "rug", "at": [181, 12], "size": [206, 126], "elevation": 0.053, "weave": "leaf", "cloth": "564433", "border": "c89148", "motif": "79522a"},
+    {"kind": "prayer_cushion", "at": [-224, 101], "size": [35, 35], "elevation": 0.05, "rotation": -2, "worn": true},
+    {"kind": "prayer_cushion", "at": [-176, 109], "size": [36, 36], "elevation": 0.05, "rotation": 4, "worn": true},
+    {"kind": "prayer_cushion", "at": [-128, 107], "size": [36, 36], "elevation": 0.05, "rotation": -2, "worn": false},
+    {"kind": "prayer_cushion", "at": [-80, 107], "size": [35, 35], "elevation": 0.05, "rotation": 8, "worn": true},
+    {"kind": "prayer_cushion", "at": [-200, 160], "size": [36, 36], "elevation": 0.05, "rotation": 1, "worn": true},
+    {"kind": "prayer_cushion", "at": [-105, 166], "size": [35, 35], "elevation": 0.05, "rotation": -10, "worn": true},
+    {"kind": "prayer_cushion", "at": [120, -23], "size": [37, 37], "elevation": 0.097, "rotation": -5, "worn": true},
+    {"kind": "prayer_cushion", "at": [179, -18], "size": [36, 36], "elevation": 0.097, "rotation": 4, "worn": true},
+    {"kind": "prayer_cushion", "at": [244, -22], "size": [37, 37], "elevation": 0.097, "rotation": -3, "worn": false},
+    {"kind": "prayer_cushion", "at": [121, 40], "size": [36, 36], "elevation": 0.097, "rotation": -6, "worn": true},
+    {"kind": "prayer_cushion", "at": [178, 47], "size": [35, 35], "elevation": 0.097, "rotation": 2, "worn": false},
+    {"kind": "prayer_cushion", "at": [243, 38], "size": [36, 36], "elevation": 0.097, "rotation": 5, "worn": true},
+    {"kind": "slippers", "at": [88, 92], "size": [27, 21], "rotation": 22, "cloth": "453d37"},
+    {"kind": "slippers", "at": [272, 94], "size": [24, 21], "rotation": -12, "cloth": "7e5438"},
+    {"kind": "stains", "at": [-153, 83], "size": [168, 37], "count": 5, "colors": ["a9977d", "968773", "736754"]},
+    {"kind": "banner", "at": [-288, -317], "size": [47, 16], "rotation": 0, "wall_mounted": true, "cloth": "a22e1e", "trim": "dea055", "height": 4.6, "elevation": 1.4, "brocade_width": 1.42},
+    {"kind": "banner", "at": [-80, -317], "size": [34, 16], "rotation": 0, "wall_mounted": true, "cloth": "d1881e", "trim": "eec065", "height": 4.16, "elevation": 1.54, "brocade_width": 1.03},
+    {"kind": "banner", "at": [80, -317], "size": [34, 16], "rotation": 0, "wall_mounted": true, "cloth": "d1881e", "trim": "eec065", "height": 4.16, "elevation": 1.54, "brocade_width": 1.03},
+    {"kind": "banner", "at": [288, -317], "size": [47, 16], "rotation": 0, "wall_mounted": true, "cloth": "a22e1e", "trim": "dea055", "height": 4.6, "elevation": 1.4, "brocade_width": 1.42},
+    {"kind": "couplet", "at": [-385, -318], "size": [66, 16], "rotation": 0, "wall_mounted": true},
+    {"kind": "notices", "at": [446, 120], "size": [96, 16], "rotation": -90, "wall_mounted": true, "note": "temple.c: bonze_b"},
+    {"kind": "banner_cloth", "at": [-446, 75], "size": [46, 16], "rotation": 90, "wall_mounted": true, "cloth": "d0912f"},
+    {"kind": "window", "at": [-446, -209], "size": [112, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-442, -202], "size": [95, 148], "height": 4.16, "rotation": 69, "soft": true, "rays": 4, "floor_patch": false, "light": "ffdda7", "color": "ffdda7", "range": 8.3, "day": 1.16, "night": 0.16, "haze": [0.041, 0.01]},
+    {"kind": "window", "at": [-446, 192], "size": [103, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [446, -198], "size": [104, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [178, -318], "size": [101, 16], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [179, -312], "size": [90, 124], "height": 3.81, "rotation": -22, "soft": true, "rays": 4, "floor_patch": false, "light": "ffdfb0", "color": "ffdfb0", "range": 7.7, "day": 0.94, "night": 0.18, "haze": [0.03, 0.008]},
+    {"kind": "glow", "at": [-372, -17], "height": 2.47, "range": 7.1, "color": "bbd6de", "day": 0.86, "night": 0.16},
+    {"kind": "glow", "at": [-166, -79], "height": 4.85, "range": 5.14, "color": "ffdc95", "day": 0.77, "night": 0.91},
+    {"kind": "hanging_lantern", "at": [-278, -63], "height": 4.32, "ribbed": 1.18, "paper": "a5351c", "glow": "ffae53", "flicker": 0.047},
+    {"kind": "hanging_lantern", "at": [287, -66], "height": 4.35, "ribbed": 1.16, "paper": "ad3920", "glow": "ffb866", "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [-250, 216], "height": 3.72, "ribbed": 0.97, "paper": "b84c22", "glow": "ffb875", "flicker": 0.053},
+    {"kind": "hanging_lantern", "at": [236, 218], "height": 3.72, "ribbed": 0.98, "paper": "b5481d", "glow": "ffb378", "flicker": 0.039}
   ],
-  "door_looks": {
-    "sanyen.road1.door": {"kind": "red_door", "leaf": "c9a24a", "trim": "e8c25a", "note": "金门"}
-  },
-  "actors": {
-    "default": {"coat": "8a7a5a"}
-  },
-  "entrances": {
-    "sanyen.temple.north": {"title": "走廊"},
-    "sanyen.temple.west": {"title": "庭园"},
-    "sanyen.temple.south": {"title": "石板大道"}
-  }
+  "door_looks": {"sanyen.road1.door": {"kind": "red_door", "leaf": "c9a24a", "trim": "e8c25a", "note": "金门"}},
+  "actors": {"default": {"coat": "8a7a5a"}},
+  "entrances": {"sanyen.temple.north": {"title": "走廊"}, "sanyen.temple.west": {"title": "庭园"}, "sanyen.temple.south": {"title": "石板大道"}}
 }

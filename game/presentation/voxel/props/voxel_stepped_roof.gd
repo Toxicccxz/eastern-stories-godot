@@ -18,6 +18,7 @@ var glaze: String
 var material: String
 var thatch: String
 var glazed_pans: bool
+var glazed_eaves: String
 var timber: String
 var rim: String
 var cap: String
@@ -44,6 +45,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	material = data.get("roof_tiles","")
 	thatch = data.get("thatch","")
 	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan","kingfisher_pan"]
+	glazed_eaves = data.get("glazed_eaves","") if material=="court_pan" else ""
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -79,13 +81,21 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var shed := form=="shed"
 	var pyramid := form=="pyramid"
 	var boards := material=="bark"
+	var pine: bool = boards and form=="gable" and not pent and data.get("roof_stock","")=="pine_cache"
 	var plates := material=="slate"
+	var swept := material=="swept_slate"
 	var straw := material=="thatch"
 	var iron := material=="iron_sheet"
 	var felt := material=="felt"
 	var court := material=="court_pan"
+	var spouts := glazed_eaves=="dragon" and data.has("corner_beasts")
 	var dragon_toe := Vector3.ZERO
 	var split := plates and data.has("slates")
+	var drying: bool = plates and form == "gable" and not pent and data.get("roof_stock") == "herbs"
+	var upper_rail := Vector3.ZERO
+	var lower_rail := Vector3.ZERO
+	var vine: bool = straw and not pent and data.get("roof_stock", "") == "vine"
+	var tendril := PackedVector3Array()
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
 	var depth := rows*2
@@ -108,7 +118,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var dx := span.x/cols
 	var dz := span.y/depth
 	var seed := Shapes.place_seed(roundi(root.global_position.x*8),roundi(h*8),roundi(root.global_position.z*8))
-	var cover_tile := clay.lightened(0.20 if material=="swept_slate" else 0.225).to_html(false)+glaze
+	var cover_tile := clay.lightened(0.225).to_html(false)+glaze
 	var reach := rows if court else (hip if pent else rows)
 	var tiled := not boards and not plates and not straw
 	var trim: bool = data.get("eave_tiles",false)
@@ -119,6 +129,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		var row := depth-1-j if shed or j>=peak else j
 		var run := depth if shed else (peak if j<peak else depth-peak)
 		var facing := 1.0 if shed or j>=peak else -1.0
+		var next_lap := 0
 		for i: int in cols:
 			var x := (i+0.5)*dx-span.x/2
 			var side := mini(i,cols-1-i)
@@ -129,19 +140,38 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			if pent and course>=hip:
 				continue
 			var edge := 1.0-float(course)/(hip-1 if pent else run-1)
-			var tip := pow(maxf(0.0,1.0-float(maxi(side,row))/reach),3.0)
 			var profile := 1.0-edge if straw or split else _profile(edge)
 			if court:
 				profile = pow(1.0-edge,1.80 if not pent else 1.25)
-			var level := snappedf(slope*profile+curl*tip,STEP)
+			var level := _course_height(slope*profile,curl,maxi(side,row),reach)
 			var p := Vector3(x,h+level+0.17,z)
+			if vine and j < mini(9, rows) and i == 4 + floori(j * 0.5 + sin(j * 0.8) * 1.28):
+				tendril.append(p + Vector3.UP * 0.225)
+			if drying and i == 0 and j >= peak:
+				if row == 2:
+					lower_rail = p
+				elif row == 5:
+					upper_rail = p
 			var mark := Shapes.place_seed(i,j,seed)
 			var color := rim if straw or split or iron or felt else _tile(mark,p)
+			# 剪边: a continuous band of contrasting glaze wraps the eaves
+			# and climbs both gable ends, following each solid course.
+			var border := glazed_pans and data.has("tile_border") and mini(side,course)<=1
+			if border:
+				color = shapes.color(data["tile_border"]).lightened(0.023*(mark%5)).to_html(false)+glaze
+			# A narrow celadon return on a lotus eave. Each bud steps
+			# back up the fall of the roof, including the two short ends.
+			var bud := absi((row if flank else side)%5-3) if glazed_eaves=="lotus" else -1
+			if bud>=0 and (course==0 or (course==1 and bud<=1)):
+				color = timber+glaze
+			elif glazed_eaves=="dragon" and course==0:
+				color = rim
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
-			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			var shoulder := side==row and side<hip
 			var verge := side==hip and row>=hip and hip<rows and form!="fire_gable" and not pent
+			if not swept or verge or shoulder:
+				shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			if straw and flank and not thatch.is_empty():
 				# The short ends at a hip shed rain across the gable. Turn the
 				# sheaves, their frayed tips and the pole that binds them together.
@@ -171,13 +201,25 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			elif felt:
 				var below := snappedf(slope*_profile(minf(1.0,edge+1.0/(run-1))),STEP)
 				_felt(p,Vector2(dx,dz),i,row,facing,mark,level-below)
+			elif pine:
+				# Keep the solid substrate, but stagger joints across each slope.
+				if i==next_lap:
+					var count := mini(cols-i,1+int(mark%7<4)+int(mark%7==0))
+					next_lap += count
+					var at := p+Vector3.RIGHT*(count-1)*dx*0.5
+					_pine_lap(at,Vector2(dx*count,dz),span,mark,color)
+				if i==cols/2 and span.x>5.0 and run>=9 and (row==2 or row==run-4):
+					var offset := -0.24 if facing<0 else -0.10
+					var rail := Vector3(0 if row==2 else span.x*offset,p.y+0.22,z)
+					var above := snappedf(slope*_profile(edge-1.0/(run-1)),STEP)
+					_pine_pole(rail,span.x-0.21 if row==2 else span.x*0.45,0.13,above-level)
 			elif not tiled:
 				_lap(p,Vector2(dx,dz),mark,i,j,color,boards)
 			elif verge or shoulder:
 				shapes.box(root,p+Vector3.UP*0.058,Vector3(dx,0.12,dz),rim)
 				shapes.box(root,p+Vector3.UP*0.162,Vector3(dx*0.67,0.097,dz),cap)
 				# The first step already carries a corner beast or a raised tip.
-				if court and not pent and x>0 and z<0 and row<rows-1:
+				if court and not pent and x>0 and z<0 and row<rows-1 and not (spouts and row==0):
 					# The file starts at the toe and climbs the stepped bevel,
 					# leaving the very top step for the ridge-end casting.
 					shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
@@ -189,7 +231,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					# Strap down the caps where the ridge turns into the wind.
 					shapes.box(root,p+Vector3.UP*0.185,Vector3(dx*0.78,0.11,dz*0.81),data.get("iron","3c5353"))
 					shapes.box(root,p+Vector3.UP*0.255,Vector3(0.11,0.062,0.11),data.get("bell","be9150"))
-				if course==0 and data.has("corner_beasts") and not pent:
+				if spouts and shoulder and course==0:
+					_dragon_spout(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
+				elif course==0 and data.has("corner_beasts") and not pent:
 					if material=="dragon_pan" and shoulder:
 						dragon_toe = Vector3(absf(x),p.y+0.21,absf(z))
 					else:
@@ -219,12 +263,15 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					var mouth := seam+fall*(dx if flank else dz)*0.54
 					shapes.box(root,mouth,width*0.54+fall.abs()*0.092+Vector3.UP*0.19,cap)
 					shapes.box(root,mouth+fall*0.053,width*0.23+fall.abs()*0.045+Vector3.UP*0.085,rim)
+					if bud==0:
+						_lotus_drip(mouth,fall,width)
 			elif glazed_pans:
 				# A short convex cap over each pan seam, projecting just
 				# beyond the lap. Keep chips in the runs of reflected sky.
 				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
 				var rib := Vector3(dx-0.012,0.11,dz*0.36) if flank else Vector3(dx*0.36,0.11,dz-0.012)
-				shapes.box(root,p+fall*0.032+Vector3.UP*0.046,rib,color if mark%9<2 else cover_tile)
+				var rib_tint := shapes.color(color).lightened(0.18).to_html(false)+glaze if border else cover_tile
+				shapes.box(root,p+fall*0.032+Vector3.UP*0.046,rib,color if mark%9<2 else rib_tint)
 				if material=="kingfisher_pan":
 					# Staggered fan of pale laps across the first courses.
 					# At each mouth the rolled lip projects beyond the eave.
@@ -236,6 +283,24 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					if course==0:
 						shapes.box(root,mouth+fall*0.117+Vector3.UP*0.039,across*0.44+fall.abs()*0.22+Vector3.UP*0.123,cover_tile)
 						shapes.box(root,mouth+fall*0.23+Vector3.UP*0.035,across*0.19+fall.abs()*0.051+Vector3.UP*0.064,rim)
+			elif swept:
+				# Break joints by half a slate. Cut a single at a hip or
+				# where the eave lifts onto a different step.
+				if i>=next_lap:
+					var neighbour := mini(i+1,cols-2-i)
+					var pair := not flank and (i+j)%2==0 and neighbour>mini(row,hip) and mark%13!=0
+					if pair:
+						pair = level==_course_height(slope*profile,curl,maxi(neighbour,row),reach)
+					next_lap = i+(2 if pair else 1)
+					var centre := p+Vector3.RIGHT*dx*0.5 if pair else p
+					var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
+					_slate_lap(centre,Vector2(2*dx if pair else dx,dz),fall,level+0.17,mark,color,course==0)
+				if (j if flank else i)%2==1 and data.has("roof_weeds") and facade!=null:
+					facade.roof_tile(root,p-Vector3.UP*0.02,data)
+			elif material=="pan_tiles" and (j if flank else i)%2==0:
+				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
+				var across := Vector3.BACK*dz if flank else Vector3.RIGHT*dx
+				_pan_cover(p,fall,across,dx if flank else dz,mark,color,course==0)
 			elif (j if flank else i)%2==0:
 				# The cover tiles follow the fall of each roof face. A worn
 				# one occasionally breaks the highlight along a run.
@@ -263,6 +328,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				shapes.box(root,face,Vector3(0.09,level,dz),wall)
 				if j%3==0:
 					shapes.box(root,face+Vector3.RIGHT*signf(x)*0.055,Vector3(0.09,level,0.11),shapes.color(wall).darkened(0.32).to_html(false))
+	if drying and rows >= 7 and span.x > 5.5:
+		preload("res://presentation/voxel/props/voxel_herb_loft.gd").stage(shapes, root, -span.x * 0.06, minf(5.82, span.x * 0.78), upper_rail, lower_rail)
 	if dragon_toe!=Vector3.ZERO:
 		for side: float in [-1.0,1.0]:
 			for face: float in [-1.0,1.0]:
@@ -270,11 +337,16 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	if not pendants.is_empty():
 		var size := 1.34 if material=="dragon_pan" else 0.95
 		Chimes.hang(root,air,pendants,"bronze" if pent or glazed_pans or data.has("skirt") else "mixed",size,String(data.get("bell","669282")))
+	if not tendril.is_empty():
+		const Rack = preload("res://presentation/voxel/props/voxel_eave_rack.gd")
+		Rack.trellis(shapes, root, tendril, air)
 	if pyramid and split:
 		var crown := Vector3.UP*(h+snappedf(rise,STEP)+0.31)
 		for tier: int in 3:
 			var side := 1.02-0.28*tier
 			shapes.box(root,crown+Vector3.UP*tier*0.17,Vector3(side,0.18,side),cap if tier==1 else rim)
+		if data.get("roof_stock","") == "votive_lamp":
+			_votive_cap(crown + Vector3.UP * 0.48)
 	if pent or pyramid:
 		return
 	if shed and data.get("roof_stock","")=="pelts":
@@ -291,6 +363,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
 	if straw and not thatch.is_empty():
 		_straw_ridge(seat,ridge_length+minf(1.0,hip)*dx)
+		return
+	if pine:
+		_pine_ridge(seat,span.x,air)
 		return
 	if boards or straw:
 		_tie_ridge(seat,span.x)
@@ -310,7 +385,11 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,tip,Vector3(0.38,0.32,0.36),rim)
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
-		_ridge_vent(seat-0.17,span.x*0.57)
+		_ridge_vent(seat-0.17,span.x*0.57,air)
+	if data.get("roof_stock","") == "carving" and ridge_length > 2.4:
+		_pierced_stone()
+	if data.has("ridge_emblem") and ridge_length >= 2.9:
+		_ridge_emblem(String(data["ridge_emblem"]))
 	if material=="dragon_pan" and ridge_length>1.65:
 		_lotus()
 	if material=="eagle_pan":
@@ -319,6 +398,124 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+static func _course_height(base: float, curl: float, distance: int, reach: int) -> float:
+	var tip := pow(maxf(0.0,1.0-float(distance)/reach),3.0)
+	return snappedf(base+curl*tip,STEP)
+
+
+## A thin slate projects over a dark riser. Share the riser across the
+## whole stone, keeping the same solid step underneath a chipped edge.
+func _slate_lap(p: Vector3, size: Vector2, fall: Vector3, depth: float, mark: int, color: String, eave: bool) -> void:
+	shapes.box(root,p-Vector3.UP*depth*0.5,Vector3(size.x,depth,size.y),rim)
+	var lip := 0.062+0.017*(mark%4) if eave else 0.04+0.006*(mark%5)
+	var at := p+fall*lip+Vector3.UP*(0.026+0.005*((mark>>4)%4))
+	var extent := Vector3(size.x-0.031,0.092,size.y-0.031)
+	shapes.box(root,at,extent,color)
+	if (mark>>5)%5==0:
+		var along := Vector3(fall.z,0,-fall.x)
+		var edge := at+fall*(extent.dot(fall.abs())*0.5-0.026)+Vector3.UP*0.033
+		var width := extent.dot(along.abs())
+		var fleck := edge+along*width*0.072*((mark>>9)%7-3)
+		shapes.box(root,fleck,along.abs()*width*(0.29+0.06*(mark%5))+fall.abs()*0.064+Vector3.UP*0.068,cap)
+
+
+## Two widths to the round of a 筒瓦. The seams stay dark at the overlaps,
+## and the last cover ends with a thick rolled mouth over the fascia.
+func _pan_cover(p: Vector3, fall: Vector3, across: Vector3, pitch: float, mark: int, color: String, eave: bool) -> void:
+	var run := fall.abs()*pitch
+	var seat := p+fall*0.045
+	shapes.box(root,seat+Vector3.UP*0.038,across*0.62+run*0.98+Vector3.UP*0.096,rim)
+	var length := 0.72 if mark%11==0 else 0.90
+	var crown := color if mark%7<2 else cap
+	shapes.box(root,seat+Vector3.UP*0.117,across*0.33+run*length+Vector3.UP*0.078,crown)
+	if eave:
+		var mouth := seat+fall*pitch*0.52
+		shapes.box(root,mouth+Vector3.UP*0.048,across*0.68+fall.abs()*0.11+Vector3.UP*0.196,crown)
+		shapes.box(root,mouth+fall*0.067+Vector3.UP*0.042,across*0.39+fall.abs()*0.048+Vector3.UP*0.103,rim)
+
+
+## The centre casting sits on the finished ridge, so it follows hip trims,
+## a shortened upper eave, or a pitched roof without a separate occluder.
+func _ridge_emblem(motif: String) -> void:
+	var foot := Vector3(0,ridge_top,ridge_z)
+	var bronze := String(data.get("bell","c59952"))
+	var patina := "26625f"
+	shapes.box(root,foot+Vector3.UP*0.09,Vector3(1.44,0.19,0.55),patina)
+	shapes.box(root,foot+Vector3.UP*0.215,Vector3(1.19,0.075,0.62),bronze)
+	match motif:
+		"gourd":
+			preload("res://presentation/voxel/props/voxel_herb_loft.gd").gourd(shapes, root, foot, bronze)
+		"pearl":
+			# Three open tiers over the book repository, each with its own drip edge.
+			for i: int in 3:
+				var p := foot+Vector3.UP*(0.25+0.34*i)
+				var w := 0.58-0.118*i
+				shapes.box(root,p+Vector3.UP*0.11,Vector3(w,0.23,w),"573722")
+				for side: float in [-1.0,1.0]:
+					shapes.box(root,p+Vector3(0,0.11,side*w*0.51),Vector3(w*0.48,0.15,0.035),"ffbf60:glow")
+				shapes.box(root,p+Vector3.UP*0.235,Vector3(w+0.42,0.061,w+0.42),bronze)
+				shapes.box(root,p+Vector3.UP*0.31,Vector3(w+0.27,0.10,w+0.27),"254456")
+			shapes.box(root,foot+Vector3.UP*1.45,Vector3(0.16,0.42,0.16),bronze)
+			shapes.box(root,foot+Vector3.UP*1.56,Vector3(0.24,0.20,0.24),"ffe09a")
+		"mirror":
+			# A gilt sun between two stepped cloud scrolls, open sky between the curls.
+			var centre := foot+Vector3.UP*0.878
+			for i: int in 9:
+				var cells: int = [3,5,7,9,9,9,7,5,3][i]
+				var p := centre+Vector3.UP*(i-4)*0.16
+				shapes.box(root,p,Vector3(0.16*cells,0.16,0.24),bronze)
+				if cells>3:
+					shapes.box(root,p,Vector3(0.16*(cells-2),0.16,0.29),patina)
+				if cells>5:
+					shapes.box(root,p,Vector3(0.16*(cells-4),0.16,0.36),"ffcf67")
+			for side: float in [-1.0,1.0]:
+				for i: int in 5:
+					var p := foot+Vector3(side*(0.47+i*0.224),0.30+0.056*i*i,0)
+					shapes.box(root,p,Vector3(0.235,0.16+0.083*i,0.27),patina)
+					shapes.box(root,p+Vector3.UP*(0.104+0.041*i),Vector3(0.231,0.061,0.3),bronze)
+				shapes.box(root,foot+Vector3(1.125*side,1.40,0),Vector3(0.26,0.20,0.28),bronze)
+		"seal":
+			# Low, stepped sword rest with seven bronze studs on each face.
+			for i: int in 7:
+				var height := 0.22+0.15*(3-absi(i-3))
+				var p := foot+Vector3((i-3)*0.37,0.24,0)
+				shapes.box(root,p+Vector3.UP*height*0.5,Vector3(0.372,height,0.32),"334a44")
+				shapes.box(root,p+Vector3.UP*height,Vector3(0.37,0.073,0.43),patina)
+				shapes.box(root,p+Vector3.UP*(height-0.13),Vector3(0.099,0.101,0.358),bronze)
+
+
+## A carved stone lamp on a shrine's square cap. Open faces under the
+## shelter catch the last light; the four slate feet sit on the top course.
+func _votive_cap(foot: Vector3) -> void:
+	var bronze := String(data.get("bell", "b58243"))
+	shapes.box(root, foot, Vector3(0.58,0.16,0.58), "73897c")
+	shapes.box(root, foot + Vector3.UP*0.14, Vector3(0.69,0.12,0.69), bronze)
+	shapes.box(root, foot + Vector3.UP*0.46, Vector3(0.32,0.51,0.32), "ffa942:glow")
+	for x: float in [-0.221,0.221]:
+		for z: float in [-0.221,0.221]:
+			shapes.box(root, foot + Vector3(x,0.46,z), Vector3(0.099,0.54,0.099), "714a32")
+			shapes.box(root, foot + Vector3(x*1.49,0.83,z*1.49), Vector3(0.23,0.106,0.23), cap)
+	for i: int in 4:
+		var side := 0.81 - 0.194*i
+		shapes.box(root, foot + Vector3.UP*(0.764+i*0.115), Vector3(side,0.116,side), bronze if i==3 else rim)
+	shapes.box(root, foot + Vector3.UP*1.28, Vector3(0.14,0.24,0.14), bronze)
+
+
+## Pairs of slate uprights frame a pierced ornament cut from a single slab.
+func _pierced_stone() -> void:
+	var at := Vector3(0,ridge_top,ridge_z)
+	for i: int in 2:
+		shapes.box(root, at + Vector3.UP*(0.07+i*0.14), Vector3(1.68-0.31*i,0.14,0.45), rim if i==0 else cap)
+	for side: int in [-1,1]:
+		shapes.box(root, at + Vector3(side*0.425,0.47,0), Vector3(0.187,0.47,0.296), rim)
+		shapes.box(root, at + Vector3(side*0.49,0.53,0), Vector3(0.288,0.104,0.316), "bf8742")
+		shapes.box(root, at + Vector3(side*0.255,0.624,0), Vector3(0.18,0.14,0.23), cap)
+		for i: int in 3:
+			shapes.box(root, at + Vector3(side*(0.71+i*0.23),0.14,0), Vector3(0.22,0.47-i*0.1,0.274), rim)
+	shapes.box(root, at + Vector3.UP*0.74, Vector3(0.94,0.134,0.31), rim)
+	shapes.box(root, at + Vector3.UP*0.86, Vector3(0.53,0.12,0.346), cap)
 
 
 ## A low wall of glazed relief tiles between the two fish jaws. Leave
@@ -622,6 +819,63 @@ func _brackets(span: Vector2, h: float, height: float) -> void:
 				shapes.box(root,p-Vector3.UP*0.45+along*0.29*side+out*0.24,a*0.26+b*0.27+Vector3.UP*0.28,gold)
 
 
+## A pendant lotus cast into the drip tile. The outside petals climb
+## back towards the eave, leaving a single point to shed the water.
+func _lotus_drip(mouth: Vector3, fall: Vector3, across: Vector3) -> void:
+	var at := mouth+fall*0.101-Vector3.UP*0.136
+	var depth := fall.abs()
+	shapes.box(root,at,across*1.32+depth*0.14+Vector3.UP*0.18,timber)
+	shapes.box(root,at-Vector3.UP*0.12,across*0.68+depth*0.17+Vector3.UP*0.20,timber+glaze)
+	shapes.box(root,at+fall*0.082-Vector3.UP*0.19,across*0.35+depth*0.10+Vector3.UP*0.26,cap)
+	for side: float in [-1.0,1.0]:
+		var petal := at+across*0.51*side+fall*0.074
+		shapes.box(root,petal,across*0.43+depth*0.088+Vector3.UP*0.14,cap)
+		shapes.box(root,petal-across*0.21*side-Vector3.UP*0.10,across*0.24+depth*0.095+Vector3.UP*0.11,cap)
+
+
+## The first hip cap carries the open jaws. Start the file of smaller
+## beasts one course higher so no animal stands inside the casting.
+func _dragon_spout(p: Vector3, out: Vector3, metal: String) -> void:
+	var side := Vector3(out.x,0,-out.z)
+	var neck := p+Vector3.UP*0.36
+	var jaw := neck+out*0.325
+	shapes.box(root,neck,Vector3(0.47,0.35,0.47),rim)
+	shapes.box(root,neck+out*0.12+Vector3.UP*0.15,Vector3(0.49,0.22,0.49),metal)
+	shapes.box(root,jaw,Vector3(0.39,0.25,0.39),timber)
+	shapes.box(root,jaw+Vector3.UP*0.145,Vector3(0.46,0.145,0.46),cap)
+	shapes.box(root,jaw-Vector3.UP*0.113,Vector3(0.43,0.085,0.43),metal)
+	for sign_x: float in [-1.0,1.0]:
+		var eye := neck+out*0.14+sign_x*side*0.233+Vector3.UP*0.23
+		shapes.box(root,eye,Vector3(0.123,0.136,0.123),timber)
+		shapes.box(root,eye+Vector3.UP*0.089,Vector3(0.18,0.083,0.18),cap)
+		var horn := eye-out*0.16+Vector3.UP*0.114
+		shapes.box(root,horn,Vector3(0.188,0.245,0.188),metal)
+		shapes.box(root,horn-out*0.076+Vector3.UP*0.15,Vector3(0.135,0.148,0.135),cap)
+
+
+## 鸱吻. The jaws close round the last coping tile. A stepped fan
+## sweeps up behind each eye and curls back over the gilded brow.
+func _chiwen(p: Vector3, out: Vector3, dark: String, gold: String) -> void:
+	var jaw := p+out*0.109
+	shapes.box(root,jaw,Vector3(0.67,0.81,0.68),rim)
+	shapes.box(root,p-out*0.28+Vector3.UP*0.07,Vector3(0.84,0.20,0.72),gold)
+	shapes.box(root,p-out*0.28-Vector3.UP*0.36,Vector3(0.74,0.14,0.65),cap)
+	for side: float in [-1.0,1.0]:
+		var face := Vector3.BACK*side
+		var cheek := jaw+face*0.343
+		shapes.box(root,cheek+Vector3.UP*0.08,Vector3(0.59,0.52,0.112),cap)
+		shapes.box(root,cheek-out*0.55-Vector3.UP*0.05,Vector3(0.14,0.23,0.10),gold)
+		shapes.box(root,cheek+face*0.07+Vector3.UP*0.17,Vector3(0.175,0.18,0.111),dark)
+		shapes.box(root,cheek+face*0.054+Vector3.UP*0.316,Vector3(0.49,0.109,0.16),gold)
+	for i: int in 7:
+		var x := 0.53-0.053*(i-2)*(i-2)
+		var plume := p+out*x+Vector3.UP*(0.24+0.20*i)
+		var breadth := 0.61-0.055*i
+		shapes.box(root,plume,Vector3(0.64,0.212,breadth),rim)
+		shapes.box(root,plume-out*0.075,Vector3(0.37,0.183,breadth+0.09),cap)
+		shapes.box(root,plume+out*0.324+Vector3.UP*0.074,Vector3(0.142,0.23,breadth*0.7),gold)
+
+
 ## Give the two ridge tails a fish's jaw, flared cheeks and scales.
 ## The casting wraps around the standard ridge ends, facing inwards.
 func _ridge_castings() -> void:
@@ -631,6 +885,9 @@ func _ridge_castings() -> void:
 	var base := Vector3(0,ridge_top,ridge_z)
 	for end: float in [-1.0,1.0]:
 		var p := base+Vector3.RIGHT*end*ridge_length*0.5
+		if glazed_eaves=="dragon" and ridge_length>3.2:
+			_chiwen(p,Vector3.RIGHT*end,dark,gold)
+			continue
 		shapes.box(root,p+Vector3(-end*0.12,0.09,0),Vector3(0.66,0.18,0.46),dark)
 		shapes.box(root,p+Vector3(-end*0.34,0.23,0),Vector3(0.26,0.16,0.38),gold)
 		shapes.box(root,p+Vector3(end*0.16,0.36,0),Vector3(0.16,0.38,0.34),cap)
@@ -743,6 +1000,110 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 	elif mark%3!=0 and not frayed:
 		var straw_at := centre+Vector3(((mark/4)%3-1)*0.095,0.076,0.05*side)
 		shapes.box(root,straw_at,Vector3(0.055,0.018,size.y*0.87),hue.lightened(0.22).to_html(false))
+
+
+## The split shakes are as wide as the bark that came off each trunk.
+## New wood runs in a short patch below one of the binding poles.
+func _pine_lap(p: Vector3, size: Vector2, span: Vector2, mark: int, color: String) -> void:
+	var out := signf(p.z)
+	var bark := shapes.color(color)
+	var repair := Vector2(p.x+span.x*0.17,p.z-span.y*0.24)
+	if absf(repair.x)+absf(repair.y)*1.4<1.22+0.09*(mark%5):
+		bark = shapes.color(data.get("patch","b77c46")).darkened(0.058*(mark%5))
+	elif mark%7<3:
+		bark = bark.darkened(0.065*(1+mark%3))
+	var lip := 0.065+0.022*((mark>>5)%6)
+	var thick := 0.092+0.012*((mark>>9)%5)
+	var top := p+Vector3(0,thick-0.012,out*lip*0.5)
+	var width := size.x-0.017
+	var depth := size.y+lip
+	shapes.box(root,top-Vector3.UP*thick*0.5,Vector3(width,thick,depth),bark.to_html(false))
+	# A ragged, darker return, broken away in places to reveal the pale split.
+	if mark%4!=1:
+		var edge := top+Vector3(width*0.072,-thick*0.75,out*depth*0.5)
+		shapes.box(root,edge,Vector3(width*0.77,thick*1.27,0.072),bark.darkened(0.28).to_html(false))
+	if mark%5!=2:
+		var split := top+Vector3(width*0.061*((mark>>6)%9-4),0.013,out*depth*0.1)
+		var grain := bark.darkened(0.36) if mark%3 else bark.lightened(0.17)
+		shapes.box(root,split,Vector3(width*0.13,0.036,depth*0.79),grain.to_html(false))
+	if facade==null or facade.noise==null:
+		return
+	var spot := root.global_transform*p
+	var wet := facade.noise.get_noise_2d(spot.x*24.0,spot.z*26.0)
+	if wet+0.053*(mark%5)>0.74-float(data.get("mossy",0.21)):
+		var moss := shapes.color(data.get("moss","717c40"))
+		var clump := top+Vector3(0,0.035,-out*0.044)
+		shapes.box(root,clump,Vector3(width*0.88,0.082,0.31),moss.darkened(0.23).to_html(false))
+		shapes.box(root,clump+Vector3(width*0.15,0.057,out*0.06),Vector3(width*0.49,0.074,0.19),moss.to_html(false))
+		if mark%3==1:
+			shapes.box(root,clump+Vector3(-width*0.23,0.11,0),Vector3(0.065,0.19,0.062),"a9a04e")
+
+
+## Cut ends and paired turns of hemp. The lower poles stop the stones
+## from sliding downhill. The short upper poles leave the flue clear.
+func _pine_pole(at: Vector3, length: float, radius: float, step_up: float = 0.0) -> void:
+	var wood := shapes.color(timber)
+	var d := radius*2.0
+	shapes.box(root,at,Vector3(length,d,d*0.73),wood.lightened(0.15).to_html(false))
+	shapes.box(root,at,Vector3(length+0.037,d*0.68,d),timber)
+	for end: float in [-1.0,1.0]:
+		var cut := at+Vector3.RIGHT*end*(length*0.5+0.024)
+		shapes.box(root,cut,Vector3(0.058,d*0.73,d*0.71),"bc8a56")
+		shapes.box(root,cut+Vector3.RIGHT*end*0.032,Vector3(0.023,radius,radius),"7e482c")
+	var ties := maxi(2,roundi(length/2.5)+1)
+	for i: int in ties:
+		var knot := at+Vector3.RIGHT*(float(i)/(ties-1)-0.5)*(length-0.82)
+		for turn: float in [-1.0,1.0]:
+			var loop := knot+Vector3.RIGHT*turn*0.064
+			shapes.box(root,loop,Vector3(0.091,d+0.049,d+0.044),"bb8e53" if turn>0 else "926439")
+		shapes.box(root,knot+Vector3(0,radius+0.027,0.065),Vector3(0.154,0.102,0.123),"d5ad6f")
+		if i==ties-1:
+			continue
+		var gap := (length-0.82)/(ties-1)
+		var mark := Shapes.place_seed(i,roundi(at.z*10.0))
+		if mark%3!=1:
+			var peel := knot+Vector3(gap*0.41,radius,0)
+			shapes.box(root,peel,Vector3(gap*(0.17+0.064*(mark%5)),0.026,d*0.32),"a5693d")
+		if at.z==ridge_z or mark%5==3:
+			continue
+		# Sit the weight on the next lap, whose rise is greater near the ridge.
+		var stone := knot+Vector3(gap*(0.26+0.096*(mark%6)),step_up-0.041,-signf(at.z)*0.31)
+		var width := 0.37+0.072*((mark>>5)%5)
+		shapes.box(root,stone,Vector3(width,0.21,0.349),"706352")
+		shapes.box(root,stone+Vector3(0.04,0.13,0),Vector3(width*0.69,0.105,0.24),"958773")
+
+
+## A horned trophy on the projecting end of the ridge. Just the two
+## torn strips of cloth move. The skull cuts away with the gable.
+func _pine_ridge(seat: float, span: float, air: VoxelAmbience) -> void:
+	var beam := Vector3(0,seat+0.30,ridge_z)
+	for side: float in [-1.0,1.0]:
+		shapes.box(root,beam+Vector3(0,-0.134,side*0.208),Vector3(span+0.25,0.221,0.24),timber)
+	_pine_pole(beam,span+0.86,0.237)
+	ridge_top = beam.y + 0.237
+	var brow := beam+Vector3(-span*0.5-0.44,0.20,0)
+	shapes.box(root,brow,Vector3(0.48,0.44,0.69),"c5a779")
+	shapes.box(root,brow+Vector3(0,0.22,0),Vector3(0.38,0.167,0.53),"ead5a6")
+	shapes.box(root,brow+Vector3(-0.24,-0.153,0),Vector3(0.322,0.382,0.32),"dfc48e")
+	shapes.box(root,brow+Vector3(-0.277,-0.36,0),Vector3(0.262,0.132,0.254),"b89163")
+	for side: float in [-1.0,1.0]:
+		var eye := brow+Vector3(-0.24,0.0,side*0.241)
+		shapes.box(root,eye,Vector3(0.097,0.165,0.138),"2c1e19")
+		shapes.box(root,eye+Vector3(0,0.134,0),Vector3(0.164,0.126,0.224),"f0d6a2")
+		shapes.box(root,brow+Vector3(-0.406,-0.255,side*0.072),Vector3(0.038,0.119,0.058),"51331e")
+		var horn := brow+Vector3(0.063,0.122,side*0.414)
+		shapes.box(root,horn,Vector3(0.227,0.194,0.36),"987251")
+		shapes.box(root,horn+Vector3(0.059,0.113,side*0.23),Vector3(0.19,0.22,0.252),"d3af72")
+		shapes.box(root,horn+Vector3(0.124,0.277,side*0.327),Vector3(0.13,0.232,0.144),"f2d29a")
+		shapes.box(root,horn,Vector3(0.315,0.275,0.153),"b33e28")
+		var rag := Node3D.new()
+		rag.position = horn-Vector3.UP*0.106
+		root.add_child(rag)
+		var drop := 0.83+side*0.147
+		shapes.box(rag,Vector3(0,-drop*0.48,0),Vector3(0.077,drop,0.211),"a22c24")
+		shapes.box(rag,Vector3(-0.04,-drop*0.54,0.046),Vector3(0.037,drop*1.19,0.085),"cf4d2e")
+		if air!=null:
+			air.flutter(rag,side*1.06)
 
 
 ## Overlap the lower row, staggering the joints of bark shingles and split stone.
@@ -886,7 +1247,7 @@ func _fire_gable(at: Vector3, deep: float, plaster: String) -> void:
 
 ## A short, raised smoke hood over the ridge, with soot behind the louvres
 ## and a broad drip edge on either side.
-func _ridge_vent(h: float, span: float) -> void:
+func _ridge_vent(h: float, span: float, air: VoxelAmbience) -> void:
 	var bays := maxi(2,roundi(span/0.88))
 	var seat := Vector3.UP*h
 	shapes.box(root,seat+Vector3.UP*0.42,Vector3(span,1.0,0.94),"251f1b")
@@ -918,3 +1279,67 @@ func _ridge_vent(h: float, span: float) -> void:
 							shapes.box(root,seat+Vector3(at.x,1.45,0),Vector3(0.17,0.234,0.31),steel)
 				shapes.box(root,at,Vector3(pitch*0.90,0.08,0.32),tone)
 	shapes.box(root,seat+Vector3.UP*1.44,Vector3(span+0.68,0.18,0.25),rim)
+	if data.get("roof_stock","") == "roost":
+		# Two birds share the hood. The third settles lower on the exposed ridge.
+		var rail := seat+Vector3.UP*1.53
+		_pigeon(air,rail+Vector3.LEFT*span*0.19,1.18,"bec1ba",0)
+		if span>2.65:
+			_pigeon(air,rail+Vector3.RIGHT*span*0.07,-1.91,"808c9e",1)
+		var end := (span+0.68)*0.5
+		if ridge_length*0.5-end>0.88:
+			_pigeon(air,Vector3(-end-0.39,ridge_top,ridge_z),0.52,"aab3bc",2)
+
+
+## Folded wings and feet stay in the roof batch. Only the heads move.
+func _pigeon(air: VoxelAmbience, foot: Vector3, yaw: float, plumage: String, index: int) -> void:
+	var saved := shapes.frame
+	shapes.frame = saved*Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*1.12),foot)
+	shapes.box(root,Vector3(0,0.147,0),Vector3(0.182,0.168,0.279),plumage)
+	shapes.box(root,Vector3(0,0.167,-0.198),Vector3(0.145,0.043,0.167),"41495f")
+	for side: float in [-1.0,1.0]:
+		shapes.box(root,Vector3(side*0.049,0.044,0),Vector3(0.022,0.088,0.033),"bf6946")
+		shapes.box(root,Vector3(side*0.049,0.012,0.028),Vector3(0.047,0.023,0.082),"ce8350")
+		shapes.box(root,Vector3(side*0.108,0.161,-0.052),Vector3(0.057,0.115,0.24),plumage)
+		for stripe: int in 2:
+			shapes.box(root,Vector3(side*0.112,0.166,-0.123+stripe*0.056),Vector3(0.061,0.117,0.026),"475365")
+	var head := PigeonHead.new()
+	head.name = "RidgePigeon%d" % index
+	head.air = air
+	head.index = index
+	head.transform = shapes.frame.translated_local(Vector3(0,0.2,0.047))
+	head.rest = head.basis
+	root.add_child(head)
+	shapes.frame = Transform3D.IDENTITY
+	shapes.box(head,Vector3(0,0.027,0.04),Vector3(0.132,0.134,0.122),"366360")
+	shapes.box(head,Vector3(0,0.104,0.071),Vector3(0.142,0.121,0.133),"536076")
+	shapes.box(head,Vector3(0,0.086,0.162),Vector3(0.052,0.041,0.078),"e3aa69")
+	shapes.box(head,Vector3(0,0.121,0.098),Vector3(0.154,0.028,0.024),"271d1a")
+	shapes.frame = saved
+
+
+class PigeonHead extends Node3D:
+	var air: VoxelAmbience
+	var rest: Basis
+	var index: int
+	var centre: Vector3
+	var last := -1.0
+
+	func _ready() -> void:
+		if is_instance_valid(air) and air.is_inside_tree():
+			centre = air.to_local(global_position)
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(air) or air.clock == last or not is_visible_in_tree():
+			return
+		last = air.clock
+		if air._watching and not air._seen(centre,0.6):
+			return
+		# Glance about, turn back to preen one wing, then tuck in at dusk.
+		var t := last*(0.89+index*0.077)+index*3.13
+		var phase := fposmod(t,8.6)
+		var turn := smoothstep(4.6,5.2,phase)*(1.0-smoothstep(6.8,7.23,phase))
+		var sleep := smoothstep(0.58,0.98,air.night)
+		var side := -1.0 if index==1 else 1.0
+		var yaw := lerpf(0.44*sin(t*1.86),side*2.14,maxf(turn,sleep))
+		var nod := lerpf(turn*(0.53+0.34*sin(t*11.4)),0.69,sleep)
+		basis = rest*Basis.from_euler(Vector3(nod,yaw,0))

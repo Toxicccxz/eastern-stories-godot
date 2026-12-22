@@ -12,6 +12,8 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
+const Town := preload("res://presentation/voxel/props/voxel_town.gd")
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const SCENES: Array[String] = ["green_village", "green_mountain", "green_maze", "shop0_house", "house0_house", "house1_house",
 	"house2_house", "house3_house", "house4_house", "temple0_house", "cave", "stone_house"]
 const MAPS: Array[StringName] = [&"green.village", &"green.mountain", &"green.maze", &"green.shop0_house", &"green.house0_house",
@@ -114,6 +116,51 @@ func _check_snow_seam() -> void:
 	_check(green_ground and mossed, "雪亭镇's col turns to 青石村's moss-green ground and mossed grey-green rock at its east end")
 
 
+func _check_stonework(view: WorldVoxelView) -> void:
+	var mason := view.geometry.find_child("StoneCutter", true, false) as Town.Mason
+	if mason == null:
+		_check(false, "a mason behind the cut blocks")
+		return
+	var old := mason.clock
+	var chipped := false
+	var moved := false
+	var shaft := mason.mallet.basis.z
+	for sample: int in 36:
+		mason.clock = float(sample) / 30.0
+		mason._work()
+		chipped = chipped or mason.flakes[0].visible
+		moved = moved or not shaft.is_equal_approx(mason.mallet.basis.z)
+	_check(chipped and moved, "a hammer strike releases stone chips")
+	mason.clock = 4.6
+	mason._work()
+	_check(not mason.flakes[0].visible, "no chipping while inspecting the cut")
+	_check(is_equal_approx(mason.mallet.basis.z.length(), mason.lever_length), "the hammer stays rigid")
+	mason.clock = old
+	mason._work()
+	var sling := view.geometry.find_child("StoneSling", true, false)
+	if sling == null:
+		_check(false, "a sling under the pulley")
+		return
+	var rig := sling.get_child(0) as Town.StoneLift
+	if rig == null:
+		_check(false, "the stone block can be hoisted")
+		return
+	var air := rig.air
+	var clock := air.clock
+	var night := air.night
+	air.night = 0.0
+	air.clock = 0.0
+	rig._process(0.0)
+	var rest := rig.load_hook.position.y
+	air.clock = 5.0
+	rig._process(0.0)
+	_check(rig.load_hook.position.y > rest and is_equal_approx(-rig.load_hook.position.y, rig.rope.scale.y),
+		"the line shortens to the knot without deforming the cut stone")
+	air.clock = clock
+	air.night = night
+	rig._process(0.0)
+
+
 func _check_village(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	await _check_map(tree, session, map, "青石村")
@@ -155,6 +202,7 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 	_check(profiles.size() >= 6, "stone and straw roofs differ in silhouette as well as colour")
 	_check(view.geometry.find_child("StoneSling", true, false) != null and view.geometry.find_child("PlumbLine", true, false) != null,
 		"the stone hangs from the tackle beside the mason's plumb line")
+	_check_stonework(view)
 	_check(view.geometry.cliffs.heights.get(Vector2i(2152, 1160), 0.0) == 0.0, "the cliff does not bury the innermost quarry bench")
 	var quarry: Dictionary = view.geometry.cliffs._look(Vector2i(2168, 1160))
 	_check(float(quarry.get("grooves", 0.0)) > 0.15 and view.geometry.cliffs.heights.get(Vector2i(2200, 1160), 0.0) > 5.0,
@@ -226,6 +274,7 @@ func _walk(tree: SceneTree, session: WorldSessionController, village: WorldMapCo
 		return
 	await _check_map(tree, session, foot, "the mountain")
 	_check_mountain(foot)
+	_check_watchers(foot)
 	var cave := MapPlaces.enter(session, &"green.cave1", &"green.cave1.cave0_entry") # TEST-ONLY: past the chained door
 	_check(cave != null, "in the cave")
 	if cave == null:
@@ -255,9 +304,87 @@ func _check_mountain(map: WorldMapController) -> void:
 	var doors: Dictionary = view.layout.get("door_looks", {})
 	_check(doors.get("green.cave.door", {}).get("kind", "") == "chained_door", "cave0.c: 一道厚厚的木门, 上面用一条手臂粗的铁链拴著")
 	_check(doors.get("green.entrance.door", {}).get("kind", "") == "stone_door", "entrance.c: 北面是一扇大石门，门上苔迹斑斑")
+	var ground: Dictionary = view.layout["ground"]
+	_check(not ground["rock"].get("shale", []).is_empty() and not ground["path"].has("shale"), "split ledges above the gravel track")
+	_check(not view.layout["water"]["kinds"]["water"].get("shingle", []).is_empty(), "pebbles along the clear stream")
+	for id: StringName in [&"green.cave.door", &"green.entrance.door"]:
+		var marker: Node3D = view.arrows[id]
+		var height: float = marker.get_meta("height", 0.0)
+		_check(height > 3.0, "the closed door marker clears the eaves")
 	_check(view.geometry.cliffs.holes().size() > 150, "mpath.c: 西面是深不见底的悬崖")
 	_check(view.geometry.water.levels.size() > 40, "water.c: 溪水很清澈，缓缓地向南流去")
 	_check(view.geometry.ambience._bolts.size() >= 1 and view.geometry.ambience._motes.size() >= 20, "洞内隐隐发出风雷之声; 一股寒气从里面透出来")
+
+
+## kid4.c: 小孩很好奇地往门缝里看去. Advance only the view, between
+## physics ticks, so the two walkers remain at the spots they chose.
+func _check_watchers(map: WorldMapController) -> void:
+	var view := _view_of(map)
+	var door := map.door(&"green.cave.door")
+	_check(door != null and view.shutters.has(door.door_id) and view.opened.has(door.door_id), "the chained door has both forms")
+	if door == null or not view.shutters.has(door.door_id) or not view.opened.has(door.door_id):
+		return
+	var shut: Node3D = view.shutters[door.door_id]
+	var open: Node3D = view.opened[door.door_id]
+	_check(shut.visible and not open.visible, "the chained leaf covers the opening")
+	var kids: Array[Person] = []
+	var attending: Dictionary[WorldCharacterBody2D, Variant] = {}
+	for id: StringName in view.actors:
+		var kid := view.actors[id].get_child(0) as Person
+		if kid != null and kid.peek != null and kid.peek.door_id == door.door_id:
+			kids.append(kid)
+			kid.peek.interrupt()
+			var body := map.runtime_body_for_character(id)
+			attending[body] = body.get_meta(WorldMapNpcIdle.ATTENDING) if body.has_meta(WorldMapNpcIdle.ATTENDING) else null
+	_check(kids.size() == 2 and not door.is_open(), "both children watch the chained door")
+	if kids.size() != 2 or door.is_open():
+		return
+	var saved := GameSaveJsonCodec.encode(Work.capture(map.session)).text
+	# TEST-ONLY: first no visitor, then one standing between the two,
+	# regardless of where the route into this room left the player.
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, false)
+	_watch_frame(view, kids, 0.85)
+	_check((kids[0].torso.rotation.x > 0.3) != (kids[1].torso.rotation.x > 0.3), "one child leans in first")
+	_watch_frame(view, kids, 0.95)
+	for kid: Person in kids:
+		var toward := VoxelMapGeometry.point(door.wall_shape().global_position) - kid.global_position
+		_check(kid.global_basis.z.dot(toward.normalized()) > 0.99 and kid.torso.rotation.x > 0.3, "peering at the real door")
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, true)
+	_watch_frame(view, kids, 0.32)
+	_check(is_zero_approx(kids[0].torso.rotation.x) and is_zero_approx(kids[1].torso.rotation.x), "a visitor interrupts the peek")
+	# They stopped at different times, both with a friend to their right.
+	# Only one of them is still on the left when the door opens.
+	for kid: Person in kids:
+		kid.peek.interrupt()
+		kid.peek.face(0.3, 0.0, Vector3.FORWARD, Vector3.RIGHT, false, false, false)
+	door.set_open(true)
+	_watch_frame(view, kids, 0.16)
+	_check(open.visible and not shut.visible, "the open doorway replaces the chained leaf")
+	_check((kids[0].torso.rotation.x < -0.3) != (kids[1].torso.rotation.x < -0.3), "one starts, then the other")
+	_watch_frame(view, kids, 0.2)
+	_check(kids[0].torso.rotation.x < -0.3 and kids[1].torso.rotation.x < -0.3, "both recoil")
+	_watch_frame(view, kids, 0.67)
+	for i: int in 2:
+		var toward := kids[i].global_position.direction_to(kids[1 - i].global_position)
+		_check(kids[i].global_basis.z.dot(toward) > 0.99, "the children look at one another")
+	_watch_frame(view, kids, 2.0)
+	for kid: Person in kids:
+		_check(is_zero_approx(kid.torso.rotation.x), "no repeated start at an open doorway")
+	door.set_open(false)
+	for body: WorldCharacterBody2D in attending:
+		body.set_meta(WorldMapNpcIdle.ATTENDING, attending[body])
+	_watch_frame(view, kids, 0.1)
+	_check(shut.visible and not open.visible, "shutting it restores the chain")
+	_check(GameSaveJsonCodec.encode(Work.capture(map.session)).text == saved, "watching leaves positions, facing and RNG untouched")
+
+
+func _watch_frame(view: WorldVoxelView, kids: Array[Person], delta: float) -> void:
+	view._sync_actors(delta)
+	view._sync_objects()
+	for kid: Person in kids:
+		kid._process(delta)
 
 
 ## The eight illusions: each under its own sky and on its own ground, its sign naming its 卦; 离's
@@ -284,14 +411,25 @@ func _check_maze(tree: SceneTree, session: WorldSessionController) -> void:
 		if kind in ["water", "deep_water"]:
 			tint = String(view.layout["water"]["kinds"][kind]["colors"][0])
 		grounds[kind + ":" + tint] = true
+		if zone != &"green.closed":
+			var sign := StringName(String(zone) + ".landmark.sign")
+			var face := maze.screen_position(maze.landmark_areas[sign].global_position, 1.19 * VoxelMapGeometry.UNIT)
+			_check(view.pick_at(face) == sign, "the lettering itself can be picked in " + String(zone))
+		if zone == &"green.eight2" or zone == &"green.eight6":
+			var lake := "water" if zone == &"green.eight2" else "deep_water"
+			var shore := Vector2i(at) + Vector2i(312, 88)
+			_check(view.geometry.terrain_cells.get(shore) == lake, "water runs beyond the crossing in " + String(zone))
+			var bridge := view.geometry._ground_style(at + Vector2.RIGHT * 144, "bridge")
+			_check(bridge.has("timber") == (lake == "deep_water"), "坎 rests on stone and 兑 on wood")
 	_check(skies.size() == CLEARINGS.size(), "every illusion of the 迷阵 has a sky of its own: %d of %d" % [skies.size(), CLEARINGS.size()])
 	_check(grounds.size() == CLEARINGS.size(), "every illusion of the 迷阵 has a ground of its own: %s" % [grounds.keys()])
-	var signs: Dictionary[String, bool] = {}
+	var signs: Dictionary[String, int] = {}
 	for node: Node in maze.get_node("Furnishings").get_children():
 		var look: Dictionary = node.get_meta("look")
 		if look["kind"] == "notice_post":
-			signs[String(look.get("text", ""))] = true
-	_check(signs.size() == 8, "a 路牌 in each of the eight, naming its 卦: %s" % [signs.keys()])
+			signs[String(look.get("text", ""))] = int(look.get("trigram", -1))
+	# Numbers start at the bottom line. A continuous line sets its bit.
+	_check(signs == {"坤——": 0, "艮——": 4, "坎——": 2, "巽——": 6, "震——": 1, "离——": 5, "兑——": 3, "乾——": 7}, "the eight inscriptions agree with the carved lines: %s" % [signs])
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["flames", "far_peak", "cloud_sea", "boulder", "dead_log", "notice_post"]:
 		_check(kind in kinds, "the 迷阵 has its %s" % kind)
@@ -300,6 +438,35 @@ func _check_maze(tree: SceneTree, session: WorldSessionController) -> void:
 	for spark: Dictionary in view.geometry.ambience._falling:
 		sparks = sparks or spark["up"]
 	_check(sparks, "离: sparks rise from the fire")
+	_check_loose_stone(maze, view)
+
+
+func _check_loose_stone(maze: WorldMapController, view: WorldVoxelView) -> void:
+	var stones := view.geometry.wilds.sliders
+	_check(stones.size() == 1, "closed.c: only the loose boulder stirs")
+	if stones.is_empty():
+		return
+	var stone := stones[0]
+	var landmark := GameContent.catalog().landmark(&"green.closed.landmark.stone")
+	_check(stone._landmark == landmark and stone._grit != null, "the moving face belongs to the pushable landmark")
+	if stone._grit == null:
+		return
+	var far := maze.landmark_areas[&"green.closed.landmark.fog"].global_position
+	var close := maze.landmark_areas[landmark.landmark_id].global_position
+	_check(maze.place_player(landmark.zone_id, MapPlaces.spot(maze, landmark.zone_id, far)), "across the clearing")
+	stone.advance(maze, 2.0)
+	stone.advance(maze, 0.1)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count == 0, "quiet out of reach")
+	_check(maze.place_player(landmark.zone_id, MapPlaces.spot(maze, landmark.zone_id, close)), "within reach of the boulder")
+	var saved := GameSaveJsonCodec.encode(Work.capture(maze.session)).text
+	stone.advance(maze, 0.1)
+	_check(absf(stone.position.x) > 0.01 and stone._grit.visible_instance_count > 0, "大石动了一下 and grit breaks loose")
+	stone.advance(maze, 1.0)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count > 0, "dust hangs briefly after the face settles")
+	stone.advance(maze, 2.0)
+	stone.advance(maze, 0.1)
+	_check(stone.transform.is_equal_approx(Transform3D.IDENTITY) and stone._grit.visible_instance_count == 0, "no looping while standing by the stone")
+	_check(GameSaveJsonCodec.encode(Work.capture(maze.session)).text == saved, "no push, cost or roll from the visual cue")
 
 
 ## What every room shows inside, after its text.
@@ -315,7 +482,7 @@ func _check_interior(map: WorldMapController) -> void:
 		&"green.house0_house":
 			var stove: bool = false
 			for look: Dictionary in looks:
-				stove = stove or look["kind"] == "hearth" and look.get("fire", "") == "low" and look.get("pot", false)
+				stove = stove or look["kind"] == "hearth" and look.get("fire", "") == "low" and look.get("pot", "") == "stew"
 			_check(stove and "bed" in kinds and "chair" in kinds and "tool_rack" in kinds, "house0.c: 石炉上闪著微弱的火光，一锅…冒出阵阵香味; 木床和几张椅子; 各式工具")
 		&"green.house1_house":
 			_check(kinds.count("stone_slabs") >= 2 and kinds.count("stone_goods") >= 2, "house1.c: 一排排的石板; 石桌、石椅、墓碑")
@@ -333,12 +500,14 @@ func _check_interior(map: WorldMapController) -> void:
 		&"green.house4_house":
 			var blaze: bool = false
 			for look: Dictionary in looks:
-				blaze = blaze or look["kind"] == "hearth" and look.get("fire", "") == "high"
+				blaze = blaze or look["kind"] == "hearth" and look.get("fire", "") == "high" and look.get("courses", false)
 			_check(blaze and "bookcase" in kinds and "grand_chair" in kinds and kinds.count("wall_scroll") >= 2,
 				"house4.c: 熊熊的火光; 木制的书架; 手工精美的石椅; 墙上挂著几幅字画")
 		&"green.temple0_house":
 			_check("earth_god" in kinds and "altar_table" in kinds and "candles" in kinds, "temple0.c: 供桌…一尊木刻的土地公像")
 		&"green.cave":
+			var air := _view_of(map).geometry.ambience
+			_check(air.liquid_surfaces.size() >= 2 and air._drops.size() >= 4, "drips and cold pools beneath the low ceiling")
 			_check("overhang" in kinds and "bones" in kinds and "light_shaft" in kinds, "cave1/2.c: 山洞很矮…些莫名其妙的东西…北面隐隐地有些亮光")
 		&"green.stone_house":
 			var inscription: bool = false

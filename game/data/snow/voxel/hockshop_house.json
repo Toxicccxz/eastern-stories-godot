@@ -1,24 +1,50 @@
 {
+  "note": "hockshop.c, hockshop2.c: a dim pawnshop with a high counter and a cold room of locked chests beyond the blue curtain.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {
-    "wood": ["81664d", "896f53", "92785b"],
-    "wall": "b6aa8d"
+  "camera_size": 13.25,
+  "wall_height": 3.88,
+  "detailed_people": true,
+  "palette": {"footing": ["211e27", "3c3032", "4b3842", "493538", "743e2c"], "wood": ["785749", "855841", "774936", "906849"], "beam": "412729"},
+  "life": {
+    "snow.hockshop": {"hangings": ["clothes_peg", "calendar"], "hang": 0.11},
+    "snow.hockshop2": {"walls": "brick", "hangings": []}
+  },
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["48272a", "714237", "a16949"]},
+    "floor_wood": {"style": "planks", "colors": ["393038", "564342", "816553"]},
+    "boundary": {"colors": ["352229", "47312d", "35292d"]}
+  },
+  "light": {
+    "ambient": ["baa9aa", "8889bd"], "ambient_energy": [0.39, 0.32],
+    "sun": ["ffc280", "93b6f2"], "sun_energy": [0.37, 0.23],
+    "window_glow": 1.17, "lamp_glow": 1.09,
+    "carried": {"color": "ffd293", "range": 3.84, "day": 0.22, "night": 0.68}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [337, -170, 448, -14], "height": [0.18, 2.71], "count": 37, "size": [0.021, 0.035, 0.019], "wind": [-0.037, 0.059], "color": "c7e3fb", "beam": true, "soft": true, "beam_from": [416, -170]},
+      {"rect": [-396, -88, -351, -48], "height": [2.37, 3.22], "color": "ffc575", "count": 3, "flit": true}
+    ]
   },
   "props": [
-    {"kind": "window", "at": [-400, -172], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [400, -172], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-192, 16]},
-    {"kind": "hanging_lantern", "at": [432, 64]},
-    {"kind": "curtain", "at": [0, 0], "size": [64, 8], "rotation": 90, "text": "非请莫入"},
-    {"kind": "runner", "at": [-336, 0], "size": [256, 56]},
-    {"kind": "sign", "at": [-240, -172], "size": [80, 16], "text": "当铺", "wall_mounted": true},
-    {"kind": "straw_patch", "at": [288, 144], "size": [80, 48]}
+    {"kind": "window", "at": [-338, -172], "size": [82, 16], "shut": true},
+    {"kind": "sign", "at": [-225, -171], "size": [95, 14], "height": 2.77, "text": "当铺", "wall_mounted": true, "frame": "946140", "board": "421e25", "letters": "e1b069", "pixel_size": 0.012},
+    {"kind": "ledger_hook", "at": [-226, -172], "wall_mounted": true},
+    {"kind": "candle_ends", "at": [-157, -171], "size": [22, 12], "height": 1.35, "flame": 1.16, "wall_mounted": true},
+    {"kind": "notices", "at": [-103, -172], "size": [52, 9], "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [-375, -64], "height": 3.41, "ribbed": 1.21, "paper": "ae3827", "glow": "ff9953"},
+    {"kind": "glow", "at": [-230, -57], "height": 2.08, "range": 4.16, "color": "ffd68e", "day": 1.16, "night": 1.46},
+    {"kind": "curtain", "at": [0, 0], "size": [64, 8], "rotation": 90, "text": "非请莫入", "occludes": true},
+    {"kind": "runner", "at": [-281, 7], "size": [287, 70], "weave": "leaf", "cloth": "682332", "border": "bd874e", "motif": "a76048"},
+    {"kind": "window", "at": [416, -172], "size": [68, 16], "paper_lattice": true},
+    {"kind": "light_shaft", "at": [416, -170], "size": [56, 101], "height": 2.83, "rotation": 0, "soft": true, "color": "b2d7fd", "light": "a8ceef", "haze": [0.119, 0.067], "day": 1.84, "night": 1.12, "range": 5.64, "rays": 5, "floor_patch": false},
+    {"kind": "wall_shelf", "at": [264, -171], "size": [126, 12], "wall_mounted": true},
+    {"kind": "cobweb", "at": [54, -146], "height": 2.8, "size": [62, 9], "fan": true, "rotation": 44, "color": "91867a", "wall_mounted": true},
+    {"kind": "candle_ends", "at": [107, -171], "size": [22, 12], "height": 1.21, "flame": 1.05, "moth": "fbd690", "wall_mounted": true},
+    {"kind": "glow", "at": [215, 82], "height": 2.2, "color": "8baacc", "day": 0.89, "night": 0.75, "range": 5.45},
+    {"kind": "straw_patch", "at": [296, 118], "size": [75, 28], "elevation": 0.03},
+    {"kind": "straw_patch", "at": [89, -119], "size": [45, 35], "elevation": 0.03}
   ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+  "actors": {"default": {"coat": "887b56"}}
 }

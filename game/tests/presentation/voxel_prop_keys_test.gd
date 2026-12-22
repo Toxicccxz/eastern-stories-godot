@@ -51,6 +51,7 @@ func _check_kinds_drawn() -> void:
 func _check_kind_lists() -> void:
 	var lists: Dictionary = {
 		"VoxelMapGeometry.OVERHEAD_KINDS": VoxelMapGeometry.OVERHEAD_KINDS,
+		"VoxelMapGeometry.SIGHT_BLOCKERS": VoxelMapGeometry.SIGHT_BLOCKERS,
 		"VoxelMapGeometry.MOUNTED_KINDS": VoxelMapGeometry.MOUNTED_KINDS,
 		"VoxelLife.HEAT": VoxelLife.HEAT,
 		"VoxelLife.TABLES": VoxelLife.TABLES,

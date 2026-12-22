@@ -6,6 +6,8 @@ extends RefCounted
 ## door, walls yellowed, stained, patched and smoked above fires and lamps, the room's things
 ## hung on its walls, what is left on its tables, chairs pushed back, litter and cobwebs in its
 ## corners. Presentation only: it reads the map, never changes it, and draws nothing that blocks.
+const Dice = preload("res://presentation/voxel/props/voxel_dice.gd")
+const FishBoard = preload("res://presentation/voxel/props/voxel_fish_board.gd")
 const PRESETS: String = "res://data/common/room_life.json"
 const HEAT: Array[String] = ["forge","tea_stove","altar","cauldron","censer","incense_burner","candles","brazier","wall_lamp","hearth","fire_altar"]
 const TABLES: Array[String] = ["table","square_table"]
@@ -45,6 +47,8 @@ var presets: Dictionary = {}
 ## Zone id -> {"rect", "life" (the room's spec merged with its use and wealth), "rng"}.
 var rooms: Dictionary = {}
 var _tables: Array[Dictionary] = []
+var dice_games: Array[Dice] = []
+var fish_boards: Array[FishBoard] = []
 ## What each room got, for the tests: zone id -> floor cells worn by feet, things hung on its walls.
 var worn_cells: Dictionary[StringName,int] = {}
 var hung: Dictionary[StringName,int] = {}
@@ -163,7 +167,8 @@ func dress(data: Dictionary) -> void:
 		_heat.append(at)
 	_blocked_props.append(data)
 	_anchor(data)
-	if room.is_empty():
+	if room.is_empty() or (data["kind"] == "table" and data.has("awning")):
+		# Covered tables carry their settings with the shade as it fades.
 		return
 	var life: Dictionary = room["life"]
 	var random: RandomNumberGenerator = room["rng"]
@@ -298,7 +303,7 @@ static func plan_ambience(spec: Array, rect: Rect2, anchors: Array[Dictionary], 
 					var lo: Vector2 = Vector2(minf(inner.x,far.x),minf(inner.y,far.y))-across
 					var hi: Vector2 = Vector2(maxf(inner.x,far.x),maxf(inner.y,far.y))+across
 					out["dust"].append({"rect":[lo.x,lo.y,hi.x,hi.y],"count":count if count>0 else 9,"color":String(entry.get("color","f0e6c8")),"size":[0.05,0.04,0.05],"height":[0.4,2.2],
-						"wind":[0.12,0.08],"day":true,"beam":true,"beam_from":[anchor["at"].x,anchor["at"].y]})
+						"wind":[0.12,0.08],"day":true,"beam":true,"soft":true,"beam_from":[anchor["at"].x,anchor["at"].y]})
 				"flies":
 					out["dust"].append({"rect":[at.x-30,at.y-30,at.x+30,at.y+30],"count":count if count>0 else 5,"color":"3a342c","size":[0.04,0.03,0.04],"height":[0.9,1.6],"wind":[0.8,0.7],"flit":1.4})
 				_:
@@ -338,10 +343,16 @@ func _table_items(data: Dictionary) -> void:
 
 func set_table(data: Dictionary, node: Node3D) -> void:
 	var size: Array = data.get("size",[64,32])
-	# A square table draws its own tea, wine or incense (VoxelMapGeometry's furniture).
-	if data["kind"]=="square_table" and data["set"] in ["tea","wine","incense"]:
+	# A square table draws its own meals, tea, wine or incense (VoxelMapGeometry's furniture).
+	if data["kind"]=="square_table" and (data.has("meal") or data["set"] in ["tea","wine","incense"]):
 		return
 	var top: float = 1.0 if data["kind"]=="table" else 0.945
+	if data["set"] == "fish_prep":
+		fish_boards.append(FishBoard.new(geometry.shapes, node, top, Vector2(size[0], size[1]) / 32.0))
+		return
+	if data["set"] == "dice" and data.get("throw_dice", false):
+		dice_games.append(Dice.new(geometry.shapes, node, top, Vector2(size[0], size[1]) / 32.0, geometry.ambience))
+		return
 	household.table_set(geometry.shapes,node,top,float(size[0])/32.0*0.8,float(size[1])/32.0*0.7,String(data["set"]),hash(data["at"]))
 
 ## How worn each floor cell is, 0..1: the shortest walks from each way in (a passage, a door,
@@ -484,30 +495,38 @@ func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 	for cell: Vector2i in floor:
 		var p: Vector3 = VoxelMapGeometry.point(Vector2(cell))
 		var wood: bool = cells[cell] in ["floor_wood","floor_shop"]
+		var style := geometry._ground_style(Vector2(cell),cells[cell])
+		# Flags carry their own wear. The room's flat footpath and dust show
+		# only in the joints: bed them in that mortar and take its colour.
+		var patch := p
 		var base := Color(_floor_tone(cells[cell]))
+		if style.get("style","") in ["slabs","paving"] and not style.has("timber"):
+			base = Color(VoxelGround.mortar_color(style,style["style"]=="paving"))
+			patch.y -= 0.017
+			wood = false
 		var wear: float = worn.get(cell,0.0)
 		if wear>0.2 and not geometry.ground.polish_floor(cell,wear):
 			# Feet polish a path paler and smoother; greasy in its middle where the traffic is.
 			var tone: Color = base.lightened(0.10*wear) if wood else base.lightened(0.07*wear)
 			if wear>0.8 and grime>0.4:
 				tone = base.darkened(0.05)
-			shapes.tilted_box(geometry,p+Vector3(random.randf_range(-0.04,0.04),0.003,random.randf_range(-0.04,0.04)),Vector3(0.5,0.008,0.46*random.randf_range(0.7,1.0)),tone.to_html(false),Vector3(0,random.randf_range(-0.08,0.08),0))
+			shapes.tilted_box(geometry,patch+Vector3(random.randf_range(-0.04,0.04),0.003,random.randf_range(-0.04,0.04)),Vector3(0.5,0.008,0.46*random.randf_range(0.7,1.0)),tone.to_html(false),Vector3(0,random.randf_range(-0.08,0.08),0))
 		var edge: int = _wall_side_count(floor,cell)
 		if edge>0 and random.randf()<grime*0.75:
 			# Dust gathers against walls and furniture, thickest in corners.
 			var dust: Color = base.darkened(0.05+0.05*edge*grime)
-			shapes.tilted_box(geometry,p+Vector3(random.randf_range(-0.08,0.08),0.004,random.randf_range(-0.08,0.08)),Vector3(random.randf_range(0.3,0.52),0.008,random.randf_range(0.25,0.5)),dust.to_html(false),Vector3(0,random.randf()*TAU,0))
+			shapes.tilted_box(geometry,patch+Vector3(random.randf_range(-0.08,0.08),0.004,random.randf_range(-0.08,0.08)),Vector3(random.randf_range(0.3,0.52),0.008,random.randf_range(0.25,0.5)),dust.to_html(false),Vector3(0,random.randf()*TAU,0))
 		if wear<0.3 and random.randf()<float(life["spread"]) and not (life.get("scatter",[]) as Array).is_empty():
 			var kinds: Array = life["scatter"]
 			var kind: String = String(kinds[random.randi_range(0,kinds.size()-1)])
 			if kind=="dust":
 				# Grey fluff in the floor's own colour, a shade darker.
-				shapes.tilted_box(geometry,p+Vector3(0,0.005,0),Vector3(random.randf_range(0.18,0.32),0.008,random.randf_range(0.14,0.26)),base.darkened(0.12).lerp(Color("8a8478"),0.25).to_html(false),Vector3(0,random.randf()*TAU,0))
+				shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.18,0.32),0.008,random.randf_range(0.14,0.26)),base.darkened(0.12).lerp(Color("8a8478"),0.25).to_html(false),Vector3(0,random.randf()*TAU,0))
 			else:
 				household.scatter(shapes,geometry,p,kind,random.randi())
 		elif wear<0.3 and random.randf()<grime*0.04:
 			# A stain where something was spilt.
-			shapes.tilted_box(geometry,p+Vector3(0,0.005,0),Vector3(random.randf_range(0.2,0.45),0.008,random.randf_range(0.15,0.35)),base.darkened(0.2).to_html(false),Vector3(0,random.randf()*TAU,0))
+			shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.2,0.45),0.008,random.randf_range(0.15,0.35)),base.darkened(0.2).to_html(false),Vector3(0,random.randf()*TAU,0))
 	# At each way in: trodden earth and footprints a few steps into the room.
 	for door: Vector2 in doors:
 		if not (room["rect"] as Rect2).grow(16).has_point(door):

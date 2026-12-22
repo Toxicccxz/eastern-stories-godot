@@ -192,7 +192,7 @@ layout_path = "res://data/snow/voxel/temple_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -176)
-metadata/look = {"kind": "altar", "occludes": true}
+metadata/look = {"kind": "altar", "magistrate": true, "occludes": true}
 metadata/footprint = Vector2(144, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

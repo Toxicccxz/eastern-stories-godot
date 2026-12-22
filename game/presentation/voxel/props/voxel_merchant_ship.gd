@@ -1,7 +1,7 @@
 extends RefCounted
 
-## Flat-bottomed merchantmen and the boatmen's small skiff. One mesh for
-## tarred strakes, deck and arched matting, riding the existing swell.
+## Flat-bottomed merchantmen and the boatmen's small skiff. Tarred
+## strakes, planked deck and cane hoods ride the existing swell.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const TAR := "30212a"
 const HEMP := "e4b978"
@@ -14,8 +14,9 @@ var w: float
 var d: float
 var dye: String
 var bow_taper: float = 0.36
+var bitts := PackedVector3Array()
 
-func draw(shapes: Shapes, parent: Node3D, air: VoxelAmbience, beam: float, length: float, rig: String) -> PackedVector3Array:
+func draw(shapes: Shapes, parent: Node3D, air: VoxelAmbience, beam: float, length: float, rig: String) -> void:
 	s = shapes
 	hull = parent
 	w = beam
@@ -36,17 +37,17 @@ func draw(shapes: Shapes, parent: Node3D, air: VoxelAmbience, beam: float, lengt
 			_fishing_gear()
 		"indigo":
 			dye = "315965"
-			_hood(-0.33,-0.11,Color("385969"))
+			_hood(-0.33,-0.11,Color("385969"),[0.74,1.2,1.43,1.54,1.61,1.61,1.61,1.61,1.61])
 			_mast(air,0.015,4.45,0.24,"e19942")
 			_bales(0.18,3)
 		"vermilion":
 			dye = "a34634"
-			_hood(-0.34,0.045,Color("843e32"))
+			_hood(-0.34,0.045,Color("843e32"),[0.74,1.14,1.39,1.52,1.63,1.74,1.85,1.94,1.94])
 			_mast(air,0.15,3.64,-0.33,"dd472c")
 			_bales(0.245,1)
 		_:
 			dye = "b37034"
-			_hood(-0.32,-0.03,Color("aa7e52"))
+			_hood(-0.32,-0.03,Color("aa7e52"),[0.74,1.16,1.38,1.51,1.62,1.69,1.74,1.74,1.74])
 			_mast(air,0.08,4.92,-0.12,"cc2b28")
 			_bales(0.225,2)
 	_planking()
@@ -57,7 +58,8 @@ func draw(shapes: Shapes, parent: Node3D, air: VoxelAmbience, beam: float, lengt
 	wood.roughness = 0.83
 	shell.material_override = wood
 	hull.add_child(shell)
-	return PackedVector3Array() if rig=="fishing" else _bitts()
+	if rig != "fishing":
+		_bitts()
 
 ## A patch of net spread over the gunwale to dry, clay floats and a
 ## banded wicker creel behind the thwart. The sweep rests across it.
@@ -84,16 +86,22 @@ func _fishing_gear() -> void:
 	_spar(Vector3(-0.39,0.73,-d*0.3),Vector3(-1.25,1.0,d*0.41),0.086,"d89551")
 	s.tilted_box(hull,Vector3(-1.19,0.98,d*0.36),Vector3(0.29,0.079,0.89),"a35934",Vector3(-0.07,-0.22,0))
 
-## The line passes round the inshore bitt. Leave room above and below
-## the turn for the boat to rise and fall against the fixed post.
-func _bitts() -> PackedVector3Array:
-	var bitts := PackedVector3Array()
+## Store both eyes in deck space. One takes the line, the other a gull.
+func _bitts() -> void:
 	for side: float in [-1.0,1.0]:
 		var base: Vector3 = _rail(0.71)*Vector3(side*0.96,1,1)
 		s.box(hull,base+Vector3.UP*0.17,Vector3(0.158,0.57,0.158),TAR)
 		s.box(hull,base+Vector3.UP*0.43,Vector3(0.19,0.08,0.19),BRASS)
-		bitts.append(hull.transform*(base+Vector3.UP*0.22))
-	return bitts
+		bitts.append(base+Vector3.UP*0.22)
+
+func moor(post: Vector3, end: int, air: VoxelAmbience) -> void:
+	for turn: int in range(-1,2):
+		s.box(hull,bitts[end] + Vector3.UP*0.054*turn, Vector3(0.195,0.049,0.195), HEMP if turn else "b67b44")
+	var fixed := hull.get_parent_node_3d()
+	var line := Mooring.new()
+	line.name = "Mooring"
+	fixed.add_child(line)
+	line.rig(s, air, hull, fixed.transform.affine_inverse() * post, bitts[end], bitts[1-end])
 
 func _panel(a: Vector3, b: Vector3, c: Vector3, e: Vector3, paint: Color) -> void:
 	skin.set_color(paint.srgb_to_linear())
@@ -152,29 +160,32 @@ func _spar(a: Vector3, b: Vector3, thick: float, tint: String) -> void:
 	var size := Vector3(thick,thick,a.distance_to(b)+thick*0.3)
 	s.tilted_box(hull,(a+b)/2,size,tint,Basis.looking_at(b-a).get_euler())
 
-## Bamboo half hoops under sun-bleached woven reed mats.
-func _hood(start: float, finish: float, cloth: Color) -> void:
-	var last := PackedVector3Array()
-	for j: int in 17:
-		var z: float = lerpf(start,finish,j/16.0)*d
-		var arch := PackedVector3Array()
-		for k: int in 17:
-			var theta: float = (k-8)*PI/16.0
-			var p := Vector3(sin(theta)*w*0.397,0.76+(0.94-0.04*absf(sin(j*PI/4.0)))*cos(theta),z)
-			arch.append(p)
-			if k>0:
-				if j%4==0:
-					_spar(arch[k-1],p,0.046,"603628")
-				if j>0:
-					var stripe: Color = cloth.darkened(0.06*((j+3*k)%4))
-					if j in [2,15]:
-						stripe = Color("d9b783")
-					elif j in [1,16] or k in [2,15]:
-						stripe = Color(dye)
-					elif k in [7,8,9,10]:
-						stripe = stripe.lerp(Color("debf81"),0.07+0.035*sin(k*2.5+j))
-					_panel(last[k-1],last[k],p,arch[k-1],stripe)
-		last = arch
+## Stepped split-cane mats. The ribs turn down at each step. Two or
+## three bays, with broad sun-bleached bands lashed over the outer hoops.
+func _hood(start: float, finish: float, cloth: Color, rise: Array[float]) -> void:
+	var span := (finish-start)*d
+	var bays := 2 if span < 1.65 else 3
+	var step := w*0.794/15.0
+	for column: int in range(-7,8):
+		var k := 7-absi(column)
+		var x := column*step
+		var y := (rise[k]+rise[k+1])*0.5
+		var depth := rise[k+1]-rise[k]+0.076
+		for j: int in bays:
+			var z := start*d+(j+0.5)*span/bays
+			var stripe := cloth.darkened(0.052*posmod(2*j+column,4))
+			if k>=4:
+				stripe = stripe.lerp(Color("e8ce94"),0.08+0.047*sin(k*2.5+j))
+			s.box(hull, Vector3(x,y,z), Vector3(step,depth,span/bays), stripe.to_html(false))
+		for hoop: int in bays+1:
+			var z := start*d+hoop*span/bays
+			var edge := hoop==0 or hoop==bays
+			s.box(hull, Vector3(x,y,z), Vector3(step,depth+0.073,0.083), "583428")
+			if edge:
+				var inset := z + (0.109 if hoop==0 else -0.109)
+				s.box(hull, Vector3(x,y,inset), Vector3(step,depth+0.036,0.113), dye if k%3 else HEMP)
+			elif k==1 or k==4:
+				s.box(hull, Vector3(x,rise[k+1]+0.086,z), Vector3(step*0.65,0.04,0.115), HEMP)
 	# The front hangs open. A rolled flap and a deep shadow over the hold.
 	var face := Vector3(0,0.95,finish*d-0.065)
 	s.box(hull,face,Vector3(w*0.62,0.86,0.08),TAR)
@@ -224,3 +235,132 @@ func _mast(air: VoxelAmbience, fraction: float, height: float, skew: float, penn
 		s.tilted_box(flag,centre,Vector3(0.16,0.38-0.27*u,0.042),HEMP if i==1 else pennant,turn)
 	if air != null:
 		air.flutter(flag,z+height*2.3)
+
+
+## The tide lifts only the ship end of the hawser. Each segment follows the
+## changing slack, drawing as one mesh even in the normal walking view.
+class Mooring extends MultiMeshInstance3D:
+	var gull: HarbourGull
+	var knots := PackedVector3Array()
+	var _air: VoxelAmbience
+	var _hull: Node3D
+	var _post: Vector3
+	var _eye: Vector3
+	var _cap: Vector3
+	var _length: float
+	var _perch: Node3D
+	var _last: float
+
+	func rig(shapes: Shapes, air: VoxelAmbience, boat: Node3D, post: Vector3, eye: Vector3, spare: Vector3) -> void:
+		_air = air
+		_hull = boat
+		_post = post
+		_eye = eye
+		_cap = spare + Vector3.UP * 0.25
+		_length = post.distance_to(boat.transform * eye) + 0.071
+		material_override = shapes.material("d69b58")
+		multimesh = MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = shapes.cube
+		knots.resize(10)
+		multimesh.instance_count = knots.size()-1
+		_line()
+		if air == null:
+			set_process(false)
+			return
+		_last = air.clock
+		# The bird's flight rig launches along +X. Turn that out over
+		# the bow and a little to seaward, clear of the stays.
+		_perch = Node3D.new()
+		_perch.position = boat.transform * _cap
+		_perch.rotation.y = boat.rotation.y - PI/2 + signf(spare.x)*0.47
+		add_child(_perch)
+		var reach := 5.17 - signf(spare.x)*0.38
+		gull = HarbourGull.new(shapes, _perch, reach)
+		gull.bird.visible = air.night < 0.5
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(_air) or not is_instance_valid(_hull) or _last == _air.clock:
+			return
+		var delta := _air.clock - _last
+		_last = _air.clock
+		advance(delta, _air.observer, _air.night)
+
+	func advance(delta: float, observer: Vector2, night: float) -> void:
+		_line()
+		if _perch == null:
+			return
+		_perch.position = _hull.transform * _cap
+		gull.bird.visible = night < 0.5
+		# Finish an interrupted circuit under cover of darkness. A delayed
+		# take-off should not be saved up for the next morning.
+		var player := Vector3.INF
+		if gull.bird.visible and observer.is_finite():
+			var frame := get_parent_node_3d().transform * _perch.transform
+			player = gull._perch + frame.affine_inverse() * VoxelMapGeometry.point(observer)
+		gull.advance(delta, player)
+
+	func _line() -> void:
+		var end := _hull.transform * _eye
+		# Shallow parabolic sag approaches zero as the rope pulls taut.
+		var slack := sqrt(maxf(0.0, _length*_length - _post.distance_squared_to(end))) * 0.43
+		knots[0] = _post
+		for i: int in multimesh.instance_count:
+			var t := float(i + 1) / multimesh.instance_count
+			knots[i+1] = _post.lerp(end, t) - Vector3.UP * (4.0 * t * (1.0 - t) * slack)
+			var a := knots[i]
+			var b := knots[i+1]
+			var span := b - a
+			var basis := Basis.looking_at(span).scaled_local(Vector3(0.062, 0.062, span.length() + 0.015))
+			multimesh.set_instance_transform(i, Transform3D(basis, (a + b) * 0.5))
+
+
+## Same alert, preen, flush and return as the cliff birds, but with a white
+## breast, yellow webbed feet and long silver primaries with black tips.
+class HarbourGull extends "res://presentation/voxel/actors/voxel_perching_crow.gd":
+	func _init(shapes: Shapes, parent: Node3D, reach: float) -> void:
+		super(shapes, parent, {"flight_radius":reach})
+		bird.name = "BowGull"
+		# Launching from a low bow, climb enough for a downstroke at
+		# the lowest part of the turn, even at the trough of the swell.
+		_rim.y = 1.5
+
+	func _build(shapes: Shapes) -> void:
+		bird.add_child(_body)
+		bird.add_child(_feet)
+		_body.add_child(_head)
+		_body.add_child(_tail)
+		for joint: Node3D in [_body, _head, _feet, _tail]:
+			shapes.compact[joint] = true
+		shapes.box(_body, Vector3.ZERO, Vector3(0.29,0.246,0.466), "fff4d8")
+		shapes.box(_body, Vector3(0,0.092,-0.05), Vector3(0.254,0.14,0.409), "aab9c4")
+		shapes.box(_body, Vector3(0,-0.029,0.144), Vector3(0.253,0.22,0.224), "f4ede0")
+		_tail.position = Vector3(0,0.018,-0.181)
+		for k: int in range(-2,3):
+			var length := 0.313 - 0.037 * absi(k)
+			shapes.box(_tail, Vector3(k*0.057,0,-length*0.5), Vector3(0.057,0.052,length), "e4eff0")
+		shapes.box(_head, Vector3(0,0.02,0.03), Vector3(0.217,0.2,0.24), "fffaf0")
+		shapes.box(_head, Vector3(0,0,0.21), Vector3(0.087,0.061,0.17), "ffba31")
+		shapes.box(_head, Vector3(0,-0.018,0.289), Vector3(0.072,0.064,0.044), "df5325")
+		_feet.position.y = 0.192
+		for side: int in [-1,1]:
+			shapes.box(_head, Vector3(side*0.106,0.045,0.081), Vector3(0.026,0.047,0.055), "172532")
+			shapes.box(_feet, Vector3(side*0.048,-0.073,0), Vector3(0.035,0.194,0.039), "e88f22")
+			shapes.box(_feet, Vector3(side*0.048,-0.174,0.024), Vector3(0.075,0.036,0.121), "ffbd45")
+			var wing := Node3D.new()
+			var tips := Node3D.new()
+			_body.add_child(wing)
+			wing.add_child(tips)
+			_wings.append(wing)
+			_tips.append(tips)
+			shapes.compact[wing] = true
+			shapes.compact[tips] = true
+			wing.position = Vector3(side*0.135,0.082,0.106)
+			shapes.box(wing, Vector3(side*0.18,0,-0.061), Vector3(0.38,0.082,0.225), "c9d7db")
+			shapes.box(wing, Vector3(side*0.154,-0.016,-0.179), Vector3(0.306,0.053,0.102), "fbf7eb")
+			tips.position.x = side*0.345
+			shapes.box(tips, Vector3(side*0.116,-0.004,-0.065), Vector3(0.255,0.062,0.209), "a3b4c1")
+			for j: int in 4:
+				shapes.box(tips, Vector3(side*(0.225+j*0.066),-0.018-j*0.009,-0.094-j*0.049),
+					Vector3(0.081,0.044,0.149-j*0.019), "263343")
+			shapes.box(tips, Vector3(side*0.36,0.006,-0.181), Vector3(0.045,0.042,0.059), "f9f5e6")

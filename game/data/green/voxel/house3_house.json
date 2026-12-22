@@ -1,20 +1,24 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
+  "camera_size": 13.9,
   "note": "house3.c: 屋内除了一张石床外其他一无所有. 昏暗的屋内看来死气沉沉的, 似乎这屋子的主人很久没回来了. 屋角有一个形状很奇怪的蜘蛛网. Dust, cobwebs, a cold grey light.",
-  "palette": {"wood": ["6a685c", "747266", "605e54"], "wall": "84867a"},
-  "ground": {"floor_yard": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "cracks": 0.2, "broken": 0.12, "sunk": 0.05, "tufts": 0.06, "stones": ["7e7e72", "88877a", "74746a", "8e8c7e"], "worn": ["7a7a6e"], "bed": "4a4a42", "joint": 0.05, "mud": "6e6a5c", "crack": "56564c", "moss": "5c6a48", "moss_chance": 0.1}},
-  "wall_looks": [{"rect": [-272, -208, 272, 208], "style": "rock", "colors": ["686c62", "74776b", "5e6359", "7f8174"], "seam": "4a4e44"}],
-  "light": {"ambient": ["9c9a90", "565e6e"], "ambient_energy": [0.32, 0.24], "sun_energy": [0.18, 0.04]},
-  "life": {"green.house3": {"ambience": [{"kind": "dust", "color": "8a8478", "count": 5, "height": [0.2, 1.0], "wind": [0.05, 0.03]}], "note": "house3.c: 死气沉沉 — none of a home's smoke or moths; only dust turning in the grey light"}},
+  "palette": {"wood": ["6a685c", "747266", "605e54"], "wall": "84867a", "beam": "28303c"},
+  "ground": {"floor_yard": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "cracks": 0.31, "broken": 0.12, "sunk": 0.05, "tufts": 0.06, "stones": ["48565b", "505965", "6d7874", "596565"], "worn": ["636d68", "566163"], "bed": "4a4a42", "joint": 0.022, "mud": "6e6a5c", "crack": "56564c", "moss": "5c6a48", "moss_chance": 0.22}},
+  "wall_looks": [{"rect":[-272, -208, 272, 208], "style":"rock", "colors":["465051", "50605a", "435158", "586360"], "seam":"333e43"}],
+  "light": {"ambient": ["7897ac", "7085a3"], "ambient_energy": [0.43, 0.37], "sun": ["b3d6df", "93c2f7"], "sun_energy": [0.37, 0.19], "sun_angle": {"dawn": [-27, -41], "day": [-43, 36], "dusk": [-24, 68], "night": [-54, 53]}, "window_glow": 0.46, "carried": {"color": "8ab6e3", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49}},
+  "life": {"green.house3": {"ambience": [{"kind":"dust", "color":"8a8478", "count":5, "height":[0.2, 1], "wind":[0.05, 0.03]}], "note": "house3.c: 死气沉沉 — none of a home's smoke or moths; only dust turning in the grey light"}},
   "props": [
-    {"kind": "window", "at": [140, -192], "size": [48, 16], "rotation": 0},
-    {"kind": "glow", "at": [140, -150], "color": "b8c4d8", "range": 3.5, "day": 0.3, "night": 0.45, "height": 1.8, "note": "the only light: grey through the one window"},
-    {"kind": "cobweb", "at": [222, -158], "size": [72, 16], "height": 2.3, "color": "dcdad0", "note": "形状很奇怪的蜘蛛网"},
-    {"kind": "cobweb", "at": [214, -150], "size": [48, 16], "height": 1.7, "color": "cfcdc2"},
+    {"kind": "window", "at": [106, -172], "size": [61, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [107, -169], "size": [68, 122], "height": 2.85, "soft": true, "rotation": 9, "rays": 5, "color": "b4e2f8", "light": "b4e2f8", "day": 1.76, "night": 0.85, "range": 4.8, "haze": [0.076, 0.038], "floor_patch": false},
+    {"kind": "glow", "at": [208, -124], "color": "a7cee2", "day": 0.86, "night": 0.66, "range": 3.97, "height": 2.08},
+    {"kind": "cobweb", "at": [194, -152], "size": [98, 16], "rotation": -17, "height": 2.88, "fan": true, "color": "e6edf1"},
+    {"kind": "cobweb", "at": [204, -139], "size": [78, 16], "rotation": -29, "height": 1.74, "color": "a9bbc2"},
     {"kind": "cobweb", "at": [-236, -170], "size": [40, 16], "height": 2.7},
+    {"kind": "glow", "at": [-121, -93], "color": "a0bac6", "range": 4.01, "day": 0.53, "night": 0.28, "height": 2.36},
     {"kind": "stains", "at": [0, 40], "size": [320, 220], "count": 10, "colors": ["9a978c", "8e8b80", "a4a196"], "note": "dust over everything"}
   ],
-  "actors": {"default": {"coat": "b3a98c"}, "green.npc.spider": {"body": "crawler", "scale": 0.5, "colors": ["2a2622", "3a332c", "1e1b18"]}}
+  "actors": {"default": {"coat": "b3a98c"}, "green.npc.spider": {"body": "crawler", "scale": 0.5, "colors": ["2a2622", "3a332c", "1e1b18"]}},
+  "detailed_people": true,
+  "wall_height": 3.8
 }

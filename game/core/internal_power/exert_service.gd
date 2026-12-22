@@ -82,12 +82,12 @@ static func exert(
 	context.target_name = target_name
 	context.fail_line = _t("你所学的内功中没有这种功能。")
 	var function: ExertFunction = ExertFunctions.find(function_id)
-	if function != null and _has(catalog.skill(mapped), function_id, character) and function.exert(context):
+	if function != null and _try_exert(function, catalog.skill(mapped), context):
 		_took_effect(result, context)
 		if random.call(SPECIAL_ROLL) < force_level:
 			_improve(result, character, mapped, true, catalog, effects)
 		return result
-	if function != null and _has(catalog.skill(BASIC_FORCE), function_id, character) and function.exert(context):
+	if function != null and _try_exert(function, catalog.skill(BASIC_FORCE), context):
 		_took_effect(result, context)
 		var force: int = character.skills.raw_level(BASIC_FORCE)
 		if random.call(force * BASIC_ROLL_MULTIPLIER) < force:
@@ -98,10 +98,18 @@ static func exert(
 	return result
 
 
+static func _try_exert(function: ExertFunction, skill: SkillDefinition, context: ExertContext) -> bool:
+	if not _has(skill, function.id, context.character):
+		return false
+	context.numbers = skill.exert_numbers.get(function.id, {})
+	return function.exert(context)
+
+
 static func _took_effect(result: ExertResult, context: ExertContext) -> void:
 	result.lines = context.lines
 	result.fainted = context.fainted
 	result.killers = context.killers
+	result.interrupt_target = context.interrupt_target
 
 
 static func _improve(

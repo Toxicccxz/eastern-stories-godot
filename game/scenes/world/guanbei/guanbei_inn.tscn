@@ -188,47 +188,47 @@ layout_path = "res://data/guanbei/voxel/inn.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, 152)
-metadata/look = {"kind": "cauldron"}
+metadata/look = {"kind": "cauldron", "suspended": true}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(280, 128)
-metadata/look = {"kind": "counter", "rotation": 90}
+metadata/look = {"kind": "counter", "rotation": -90, "serving": "tavern"}
 metadata/footprint = Vector2(48, 128)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(280, 296)
-metadata/look = {"kind": "chopping_block"}
+metadata/look = {"kind": "chopping_block", "meat": "a03e2a"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, 40)
-metadata/look = {"kind": "table", "set": "wine", "wood": "6a5240"}
+metadata/look = {"kind": "table", "set": "wine", "wood": "82452f"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, 112)
-metadata/look = {"kind": "bench_seat", "wood": "6a5240"}
+metadata/look = {"kind": "bench_seat", "wood": "6a5240", "cloth": "8f3324"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, 280)
-metadata/look = {"kind": "table", "set": "tea_used", "wood": "5a4634"}
+metadata/look = {"kind": "table", "set": "tea_used", "wood": "70381f"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, 352)
-metadata/look = {"kind": "bench_seat", "wood": "5a4634"}
+metadata/look = {"kind": "bench_seat", "wood": "5a4634", "cloth": "254851"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 24)
-metadata/look = {"kind": "table", "set": "meal", "wood": "6a5240"}
+metadata/look = {"kind": "table", "set": "meal", "wood": "6c361e"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 320)
-metadata/look = {"kind": "wine_jars", "count": 3, "tipped": 1}
+metadata/look = {"kind": "wine_jars", "count": 3, "tipped": 1, "colors": ["723827", "543a31", "4c3332"]}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
@@ -238,17 +238,17 @@ metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(88, -336)
-metadata/look = {"kind": "sacks", "cloth": "a08a58"}
+metadata/look = {"kind": "sacks", "cloth": "ad7a42"}
 metadata/footprint = Vector2(80, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -208)
-metadata/look = {"kind": "bedding", "cloth": "7a6a58"}
+metadata/look = {"kind": "bedding", "cloth": "355860"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(112, -216)
-metadata/look = {"kind": "meat_rack", "rotation": 90}
+metadata/look = {"kind": "meat_rack", "rotation": 90, "wood": "60301b", "colors": ["682f1e", "9b5633", "663322"]}
 metadata/footprint = Vector2(32, 48)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]

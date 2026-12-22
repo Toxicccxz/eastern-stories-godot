@@ -17,6 +17,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_data()
 	_check_forms()
 	await _check_banner(tree)
+	await _check_quests(tree)
 	_check_languages()
 	await _check_person(tree)
 	await _check_in_a_session(tree)
@@ -73,7 +74,8 @@ func _check_data() -> void:
 		check(
 			not look.is_empty() and float(tier.get("seconds", 0.0)) > 0.0 and int(tier.get("font", 0)) >= 18
 			and BattleArts.KINDS.has(String(look.get("art", ""))) and Color.html_is_valid(String(look.get("accent", ""))) and Color.html_is_valid(String(look.get("colour", "")))
-			and BattleSounds.FILES.has(StringName(String(look.get("sound", "")))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
+			and (look.get("sound") == "" or BattleSounds.FILES.has(StringName(String(look.get("sound", "")))))
+			and (look.get("fold_sound", "") == "" or BattleSounds.FILES.has(StringName(String(look.fold_sound)))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
 			"moment %s: a tier, an art, colours, a sound the fight has, a pose the figure has" % kind,
 		)
 	check(kinds.size() == GrowthWatch.KINDS.size(), "no moment the watch never tells")
@@ -89,25 +91,130 @@ func _check_banner(tree: SceneTree) -> void:
 	tree.root.add_child(layer)
 	var banner := MomentBanner.new()
 	layer.add_child(banner)
+	banner.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	banner.size = Vector2(1152, 648)
-	check(not banner.present("", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and not banner.showing(), "no words, nothing shown")
-	check(not banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 0.0, 36), "no time, nothing shown")
-	check(banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and banner.shown_text() == "获得　信件", "words shown")
-	check(is_equal_approx(banner.box().get_center().x, 576.0) and banner.box().size.x < 500.0, "a short line, round the middle asked (%s)" % [banner.box()])
+	var kind := GrowthWatch.KEY_ITEM
+	var ink := Color(GrowthFx.moments().kinds.key_item.accent)
+	check(not banner.present("", kind, ink, 2.0, 36) and not banner.showing(), "no words, nothing shown")
+	check(not banner.present("获得　荐信", kind, ink, 0.0, 36), "no time, nothing shown")
+	check(banner.present("获得　荐信", kind, ink, 2.0, 36) and banner.shown_text() == "获得　荐信", "words shown")
+	var at := banner._heading.global_position
+	banner.advance(0.08)
+	check(banner._clip.size.x < banner._sheet.size.x and banner._heading.get_theme_color("font_color") == HudArt.PEN, "a short roll in the same ink as a quest")
+	banner.advance(0.92)
+	check(banner._heading.global_position == at and banner._sheet.position == Vector2.ZERO, "the ink stays put under the rollers")
+	check(is_equal_approx(banner._box.get_center().x, 576.0) and banner._box.size.x < 500.0 and banner._box.size.y < 100.0, "a compact one-line gain (%s)" % [banner._box])
+	banner.advance(0.9)
+	check(banner._clip.size.x < banner._sheet.size.x and banner._clip.visible, "folds in place")
+	banner.advance(0.11)
+	check(not banner.showing() and banner.shown_text().is_empty(), "gone without a flight")
+	banner.size = Vector2(1280, 720)
+	banner.fit_hud(416.0, 0.0)
+	banner.present("Получено: рекомендательное письмо", kind, ink, 2.0, 36)
+	var room_left := banner.size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	check(banner._box.position.x >= 416.0 + PaperScroll.EDGE and banner._box.end.x <= room_left - PaperScroll.EDGE, "long gains and both rollers fit between the two HUD papers")
+	banner.size = Vector2(960, 540)
+	banner.fit_hud(416.0, 60.0)
+	check(Rect2(416, 0, 544, 60).encloses(banner.paper_rect()), "letter and roller caps above the question: %s" % [banner.paper_rect()])
+	banner.fit_hud(416.0, 0.0)
 	var long: String = "Новая школа: Охранная контора Чжэньюань, Задание выполнено: Дворец Нилин"
-	check(banner.present(long, Vector2(20, 10), UiPalette.GOLD, 2.0, 36), "a long line shown")
-	var screen := Rect2(Vector2.ZERO, banner.size)
-	check(screen.encloses(banner.box()) and banner.box().size.x <= banner.size.x * MomentBanner.MOST_WIDE + 2.0 * MomentBanner.PAD.x + 1.0, "kept inside the screen, at most %.0f%% of it wide (%s)" % [MomentBanner.MOST_WIDE * 100.0, banner.box()])
-	check(banner.box().size.y > 80.0, "wrapped onto lines of its own (%s)" % [banner.box()])
-	banner.progress = MomentBanner.ENTER_SHARE * 0.5
-	var coming: float = banner.enter()
-	banner.progress = 0.5
-	var staying: float = banner.stay()
-	banner.progress = 1.0 - MomentBanner.LEAVE_SHARE * 0.5
-	check(is_equal_approx(coming, 0.5) and is_equal_approx(staying, 1.0) and is_equal_approx(banner.stay(), 0.5), "comes in, stays, goes")
+	check(banner.present(long, kind, ink, 2.0, 36), "a long line shown")
+	banner.advance(0.5)
+	banner.size = Vector2(940, 540)
 	await tree.process_frame
-	banner.clear()
-	check(not banner.showing() and not banner.visible, "cleared")
+	var screen := Rect2(Vector2.ZERO, banner.size)
+	check(screen.encloses(banner._box) and banner._box.size.x <= banner.size.x * MomentBanner.MOST_WIDE + 1.0, "kept inside the screen after resizing (%s)" % [banner._box])
+	check(banner._heading.get_line_count() > 1 and banner._heading.position.x >= MomentBanner.LEFT, "wrapped clear of the picture (%s)" % [banner._box])
+	var seen: Array[Array] = []
+	for gain: StringName in GrowthWatch.KINDS:
+		if GrowthWatch.QUEST_KINDS.has(gain):
+			continue
+		var picture: Array = MomentBanner.PICTURES.get(gain, [])
+		check(picture.size() == 14 and not seen.has(picture), "distinct picture for %s" % gain)
+		seen.append(picture)
+		for row: String in picture:
+			check(row.length() == 14, "square picture for %s" % gain)
+	layer.free()
+
+
+## The first look after Continue is silent. Several changes before the next
+## look have one destination, and a queued scroll takes the latest state.
+func _check_quests(tree: SceneTree) -> void:
+	var watch := GrowthWatch.new()
+	var state := CharacterState.new()
+	var chains := GameContent.catalog().journal_chains()
+	state.quests["old#started"] = 1
+	check(watch.look(state, [], 3, chains).is_empty(), "no scroll for a restored quest")
+	state.quests["main.prologue#started"] = 2
+	state.quests["main.prologue/waiter"] = 3
+	state.journal["snow.newcomer/woke"] = 1
+	check(watch.journal_changed(state), "check the pack on this look, even between inventory polls")
+	var fresh := watch.look(state, [&"native:snow/old_letter"], 3, chains)
+	check(fresh.size() == 2 and fresh[0].kind == GrowthWatch.KEY_ITEM and GrowthMoments.text_of(fresh[1]) == "任务开启　寻剑令", "a fast first question: one letter, one opening")
+	check(not watch.journal_changed(state), "already reported")
+	var moments := GrowthMoments.new()
+	moments._enqueue(fresh[1], 4)
+	state.quests["main.prologue/square/crowd"] = 4
+	state.quests["main.prologue/pass"] = 5
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and GrowthMoments.text_of(fresh[0]) == "任务更新　寻剑令", "a branch and its next step together")
+	moments._enqueue(fresh[0], 4)
+	check(moments.waiting() == 1 and moments._queue.front().kind == GrowthWatch.QUEST_STARTED, "still waiting for its opening")
+	state.quests["main.prologue#done"] = 6
+	fresh = watch.look(state, [], 3, chains)
+	moments._enqueue(fresh[0], 4)
+	check(moments.waiting() == 1 and moments._queue.front().kind == GrowthWatch.QUEST_DONE, "completion replaces pending steps")
+	moments.free()
+	state.journal["snow.newcomer/errand"] = 2
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and fresh[0].chain.line == "errand" and fresh[0].entry.next == "上楼收拾老鼠。", "the first actual errand")
+	state.quests["old#lapsed"] = 7
+	fresh = watch.look(state, [], 3, chains)
+	check(fresh.size() == 1 and fresh[0].kind == GrowthWatch.QUEST_LAPSED and watch.look(state, [], 3, chains).is_empty(), "lapse once")
+	var layer := CanvasLayer.new()
+	tree.root.add_child(layer)
+	var target := Label.new()
+	layer.add_child(target)
+	target.position = Vector2(19, 97)
+	target.text = "目标"
+	var scroll := QuestBanner.new()
+	layer.add_child(scroll)
+	var pigment := Color(GrowthFx.moments().kinds.quest_updated.accent)
+	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场，看看官爷们在做什么。", pigment, 3.0, target, &"")
+	scroll.advance(0.08)
+	var heading_at := scroll._heading.global_position
+	check(scroll._clip.size.x < scroll._sheet.size.x and scroll._heading.get_theme_color("font_color") == HudArt.PEN and scroll._detail.get_theme_color("font_color") == HudArt.PEN, "ink on the HUD paper, pigment only on the seal")
+	scroll.advance(0.42)
+	check(scroll._heading.global_position == heading_at and scroll._sheet.position == Vector2.ZERO, "unrolling reveals the stationary pixel letters")
+	check(scroll._box.size.y < 165 and scroll._detail.visible and scroll._clip.visible, "first unroll fits all three lines: %s" % [scroll._box])
+	scroll.advance(2.1)
+	check(not scroll._clip.visible and scroll.visible and scroll.landing() == target.position + HudArt.NOTE_MARK, "the paper roll heads for the actual note")
+	target.position += Vector2(21, 31)
+	check(scroll.landing() == target.position + HudArt.NOTE_MARK, "the landing follows a reflow")
+	target.hide()
+	check(not scroll.landing().is_finite(), "no flight to a hidden row")
+	scroll.advance(0.5)
+	check(not scroll.visible, "the scroll is gone")
+	scroll.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	scroll.size = Vector2(960, 540)
+	var title := "Задание начато: Семнадцатое число первой луны · Собрание на Радужной террасе"
+	scroll.present("Фракции", title, "Куда идти. ".repeat(35), pigment, 3.0, target, &"", true)
+	scroll.advance(0.5)
+	check(scroll._box.end.y <= 52 and scroll._heading.text == title and scroll._heading.get_line_count() == 1 and not scroll._detail.visible, "one full heading above the 720p panel: %s" % [scroll._box])
+	check(scroll._sheet.get_rect().encloses(scroll._heading.get_rect()), "the title stays inside the paper")
+	scroll.fit_hud(416.0, 60.0)
+	check(Rect2(416, 0, 544, 60).encloses(scroll.paper_rect()), "the strip clears both the status card and the 720p frame: %s" % [scroll.paper_rect()])
+	check(scroll._heading.get_line_count() == 2 and scroll._sheet.get_rect().encloses(scroll._heading.get_rect()) and scroll._age == 0.5, "reflow keeps both lines and the animation clock")
+	target.show()
+	check(not scroll.landing().is_finite(), "the short notice does not fly across the panel")
+	scroll.fit_hud(416.0, 0.0)
+	scroll.present("Фракции", title, "Куда идти. ".repeat(120), pigment, 3.0, target, &"")
+	check(Rect2(Vector2.ZERO, scroll.size).encloses(scroll.paper_rect()) and scroll.paper_rect().position.x >= 560.0, "a long dispatch clears the player and action prompt: %s" % [scroll.paper_rect()])
+	check(scroll._detail.max_lines_visible > 0 and scroll._detail.get_visible_line_count() < scroll._detail.get_line_count(), "an exceptionally long objective continues in the journal")
+	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场。", pigment, 3.0, target, &"")
+	check(scroll._detail.max_lines_visible == -1, "the next objective can use all its lines")
+	check(scroll.paper_rect().position.x > 416.0 and scroll.paper_rect().end.x <= scroll.size.x, "the full objective leaves the status card clear too")
+	check(scroll._category.visible and scroll._detail.visible and scroll._detail.position.y > scroll._heading.position.y, "the next full scroll has its seal and destination")
 	layer.free()
 
 
@@ -384,6 +491,13 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	hud.dismiss_current_panel()
 	await tree.create_timer(0.5).timeout
 
+	# A guide can have advanced on the jump to 1000 force. Let that scroll
+	# land before timing the two independent gains and the bow below.
+	for frame: int in 360:
+		if hud.growth_moments.waiting() == 0 and hud.growth_moments._busy <= 0.0:
+			break
+		await tree.process_frame
+	check(hud.growth_moments._busy <= 0.0, "the training gains have all been shown")
 	# Gains that no run made: read off the state, told one at a time.
 	hud.growth_moments.watch.look(state)
 	told_before = hud.growth_moments.shown.size()
@@ -419,6 +533,8 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	await tree.create_timer(0.5).timeout
 	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1] == [GrowthWatch.SKILL_LEVEL, "读书识字　2 级"], "the fight over: it is told (%s)" % [hud.growth_moments.shown[-1]])
 	await tree.create_timer(1.5).timeout
+	_check_objectives(hud, state)
+	_check_cut_short(hud, state)
 	TestFeel.restore()
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	# The feel off again: nothing more is looked at.
@@ -428,6 +544,136 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(hud.growth_moments.shown.size() == told_before and hud.growth_moments.waiting() == 0, "feel off: nothing told")
 	session.free()
 	await tree.process_frame
+
+
+## A panel is open when the objective arrives. Drive the presentation clock alone.
+func _check_objectives(hud: SharedGameplayUI, state: CharacterState) -> void:
+	var moments := hud.growth_moments
+	var paper := moments.quest_banner
+	var hints := ObjectiveHints.shown
+	ObjectiveHints.shown = true
+	moments.take_in()
+	moments.held = true
+	var quest := GameContent.catalog().story_quest(&"main.prologue")
+	var saved := state.quests.duplicate()
+	state.quests.clear() # TEST-ONLY
+	state.quests[StoryQuestLog.key_started(quest)] = 1 # TEST-ONLY
+	hud.open_martial_arts()
+	var before := moments.shown.size()
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_STARTED, quest.quest_id), 4)
+	moments._process(0.1)
+	check(paper.visible and paper.compact and not paper._detail.visible, "the panel gets the heading immediately")
+	moments._process(6.0)
+	check(not paper.visible and moments._objectives.size() == 1, "the destination waits for the map")
+	state.quests["main.prologue/waiter"] = 2 # TEST-ONLY
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	moments._process(6.0)
+	check(moments._objectives.size() == 1, "just the latest step waits")
+	hud.dismiss_current_panel()
+	moments._process(0.1)
+	check(paper.visible and not paper.compact and paper._detail.visible and paper._detail.text == StoryQuestLog.current_step(state, quest).objective, "the current destination opens outside")
+	check(moments.shown.size() == before + 2, "reading the destination is not another gain")
+	hud.open_martial_arts()
+	moments._process(0.1)
+	check(not paper.visible and moments._objectives.is_empty(), "opening another panel does not loop a resumed objective")
+	hud.dismiss_current_panel()
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	hud.open_martial_arts()
+	moments._process(0.1)
+	check(paper.visible and paper.compact and not paper._detail.visible and moments._objectives.size() == 1, "a panel shortens a new scroll already open")
+	state.quests[StoryQuestLog.key_done(quest)] = 3 # TEST-ONLY
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_DONE, quest.quest_id), 4)
+	check(moments._objectives.is_empty() and not paper.visible, "completion cancels the pending destination and its heading")
+	moments.take_in()
+	state.quests.erase(StoryQuestLog.key_done(quest))
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	hud.dismiss_current_panel()
+	moments._process(0.1)
+	check(paper.visible and paper._detail.visible and not paper.compact, "leaving during the short notice opens the objective immediately")
+	ObjectiveHints.shown = false
+	moments._process(0.1)
+	check(not paper.visible and moments._objectives.is_empty(), "disabling hints dismisses a resumed destination")
+	state.quests.assign(saved)
+	ObjectiveHints.shown = hints
+	moments.take_in()
+	moments.held = false
+
+
+## Someone speaks while a scroll is up: what it told has its turn again once the screen is free,
+## unless it had been up long enough to read.
+func _check_cut_short(hud: SharedGameplayUI, state: CharacterState) -> void:
+	var moments := hud.growth_moments
+	var paper := moments.quest_banner
+	var gain := moments.banner
+	var hints := ObjectiveHints.shown
+	ObjectiveHints.shown = true
+	moments.take_in()
+	moments.held = true
+	var quest := GameContent.catalog().story_quest(&"main.prologue")
+	var saved := state.quests.duplicate()
+	state.quests.clear() # TEST-ONLY
+	state.quests[StoryQuestLog.key_started(quest)] = 1 # TEST-ONLY
+	var speak: Callable = func() -> void:
+		hud.dialogue_box.say("店小二", ["客官，里边请。"] as Array[String])
+		moments._process(0.1)
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_STARTED, quest.quest_id), 4)
+	moments._process(0.1)
+	moments._process(0.5)
+	check(paper.visible, "the opening scroll is up")
+	var heading := paper._heading.text
+	speak.call()
+	check(not paper.visible and moments.waiting() == 1, "someone speaks: it makes way and waits")
+	moments._process(5.0)
+	check(not paper.visible and moments.waiting() == 1, "however long they talk")
+	hud.dialogue_box.close()
+	moments._process(0.1)
+	check(not paper.visible, "not at once: another line may follow")
+	speak.call()
+	check(not paper.visible and moments.waiting() == 1, "the next line: nothing flashed between the two")
+	hud.dialogue_box.close()
+	moments._process(0.1)
+	moments._process(0.3)
+	check(paper.visible and paper._heading.text == heading and paper._detail.visible, "the talk over: the same scroll, whole")
+	# A newer step came meanwhile: one scroll, the opening's heading over the latest destination.
+	moments._process(0.2)
+	moments._current_quest = null # TEST-ONLY: the newer word waits behind the one shown
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	speak.call()
+	check(moments.waiting() == 1 and moments._queue[0].kind == GrowthWatch.QUEST_STARTED, "cut short with a newer step waiting: the two are one")
+	hud.dialogue_box.close()
+	moments._process(0.4)
+	check(paper.visible, "told again")
+	moments._process(2.0)
+	speak.call()
+	check(not paper.visible and moments.waiting() == 0, "long enough to have been read: it is not told a third time")
+	hud.dialogue_box.close()
+	moments._process(1.0)
+	check(not paper.visible, "and stays gone")
+	# A gain's short scroll, and a destination read after a panel, the same.
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.MAXIMUM_UP, GrowthWatch.MANA, 40), 4)
+	moments._process(0.1)
+	moments._process(0.2)
+	check(gain.showing(), "a gain's scroll is up")
+	speak.call()
+	check(not gain.showing() and moments.waiting() == 1, "a gain waits too")
+	hud.dialogue_box.close()
+	moments._process(0.4)
+	check(gain.showing() and gain.shown_text() == "法力上限　40", "and is told whole after")
+	moments._process(5.0)
+	moments._process(0.1)
+	moments._objectives.append(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id))
+	moments._process(0.2)
+	check(paper.visible and moments._showing_objective, "a destination kept for the map")
+	speak.call()
+	check(not paper.visible and moments.waiting() == 0 and moments._objectives.size() == 1, "it waits as a destination, not as a new gain")
+	hud.dialogue_box.close()
+	state.quests.assign(saved)
+	ObjectiveHints.shown = hints
+	moments.take_in()
+	moments.held = false
 
 
 ## GrowthWatch on the player's own state (a watch of its own; nothing is shown).

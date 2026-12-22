@@ -8,6 +8,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const Shades = preload("res://presentation/voxel/props/voxel_shades.gd")
+const Sparrow = preload("res://presentation/voxel/props/voxel_feeding_sparrow.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
 const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
@@ -94,13 +95,48 @@ func _shears() -> void:
 ## left open so the room stays in view; the bare poles run across.
 func _pole_eaves(w: float, d: float) -> void:
 	var straw: Array = _colors("colors",["b8a862","a89a5a","c4b470","9a8c52"])
-	var y: float = float(data.get("height",2.9))
-	var deep: float = float(data.get("deep",0.9))
+	var y := float(data.get("height",2.9))
+	var deep := float(data.get("deep",0.9))
+	var local := Shapes.spot_rng(root.position, 193)
+	var bundles := ceili(w / 0.219)
+	var pitch := w / bundles
 	for side: float in [-1.0,1.0]:
-		for i: int in ceili(w/0.5):
-			s.tilted_box(root,Vector3(-w/2+0.25+i*0.5,y+rng.randf_range(-0.03,0.03),side*(d/2-deep/2)),Vector3(0.52,0.14,deep),_pick(straw),Vector3(side*0.16,0,0))
-	s.box(root,Vector3(0,y+0.1,0),Vector3(w,0.07,0.07),"8e8e4c")
-	s.box(root,Vector3(0,y+0.1,0),Vector3(0.07,0.07,d),"8e8e4c")
+		var edge := side*d/2
+		s.box(root,Vector3(0,y-0.133,edge-side*0.32),Vector3(w,0.133,0.135),"614822")
+		for row: int in 3:
+			for i: int in bundles:
+				var x := (i + 0.5) * pitch - w/2
+				var step := (row+0.5)/3.0
+				var length := deep * local.randf_range(0.37,0.59)
+				var at := Vector3(x,y+0.106*row,edge-side*step*deep)
+				var color: String = straw[local.randi_range(0,straw.size()-1)]
+				s.box(root, at, Vector3(pitch+0.006,0.129,length), color)
+				if row == 0 and local.randf() < 0.47:
+					s.box(root, at + Vector3(0,-0.078,side*0.087),Vector3(pitch*0.48,0.086,length*0.98),color)
+		for i: int in 7:
+			var tie := Vector3((i-3)*w*0.152,y+0.063,edge-side*deep*0.44)
+			s.tilted_box(root,tie,Vector3(0.074,0.108,deep*1.22),"886633",Vector3(side*0.37,0,0))
+		s.box(root,Vector3(0,y+0.21,edge-side*0.37),Vector3(w,0.065,0.073),"74611d")
+	# Leave the middle open for the camera and keep vines to the corners.
+	for side: int in [-1,1]:
+		var x := side*(w/2-0.21)
+		s.box(root,Vector3(x,y-0.045,0),Vector3(0.113,0.12,d),"726223")
+		for i: int in 9:
+			var at := Vector3(x,y-0.045,d*(i-4)*0.113)
+			s.box(root,at,Vector3(0.142,0.144,0.067),"b4a14a")
+		for i: int in 23:
+			var leaf := Vector3(x+local.randf_range(-0.16,0.16), y+0.07+local.randf_range(-0.14,0.16),-d*0.435+i*0.129)
+			s.tilted_box(root,leaf,Vector3(0.325,0.078,0.32),["598034","407038","86a236"][i%3],Vector3(0,0.71*i,0.31*sin(i)))
+		for i: int in int(data.get("gourds",0)):
+			var plant := Node3D.new()
+			root.add_child(plant)
+			plant.position = Vector3(x,y-0.085,-d*0.4+i*0.71)
+			var drop := local.randf_range(0.278,0.834)
+			s.box(plant,Vector3(0,-drop/2,0),Vector3(0.03,drop,0.025),"58832c")
+			s.box(plant,Vector3(0,-drop,0),Vector3(0.17,0.216,0.165),"91a83b")
+			s.box(plant,Vector3(0,-drop-0.172,0),Vector3(0.23,0.23,0.221),"b8b749")
+			if ambience != null:
+				ambience.sway(plant,side*2.15+i*1.39,0.043)
 
 ## A field hand working in a flooded plot, beyond the walkable bank.
 func _reaper() -> void:
@@ -122,6 +158,7 @@ class Bystander extends "res://presentation/voxel/actors/voxel_person.gd":
 	var air: VoxelAmbience
 	var centre: Vector3
 	var delay: float
+	var stays_late := false
 	var last := -1.0
 
 	func _ready() -> void:
@@ -133,7 +170,7 @@ class Bystander extends "res://presentation/voxel/actors/voxel_person.gd":
 		if not is_instance_valid(air):
 			return
 		# Dusk reaches each worker at a slightly different point in the shift.
-		visible = air.night < 0.58 + 0.04 * delay
+		visible = stays_late or air.night < 0.58 + 0.04 * delay
 		if not is_visible_in_tree() or (air.camera != null and not air._seen(centre, 1.7)):
 			return
 		var now := floorf(air.clock * 30.0) / 30.0
@@ -253,11 +290,27 @@ func _chicken_coop(w: float, d: float) -> void:
 		s.box(root,Vector3(x,0.72,d*0.12+d*0.31),Vector3(span*0.62,0.46,0.02),"2a2018")
 		for slat: int in 5:
 			s.box(root,Vector3(x-span*0.26+slat*span*0.13,0.72,d*0.12+d*0.325),Vector3(0.035,0.46,0.03),"b08a58")
-		s.tilted_box(root,Vector3(x,1.1,d*0.12),Vector3(span*0.98,0.1,d*0.74),["b8a262","a89254"][i%2],Vector3(0.14,0,0))
+		if data.has("reed"):
+			# Reed shingles, pegged through the row of laths.
+			for course: int in 3:
+				for bundle: int in 7:
+					var dx := (bundle-3)*span/7
+					var top := Vector3(x+dx,1.11+course*0.103,d*(0.39-course*0.27))
+					var reed := Shapes.tinted(String(data["reed"]),rng,0.12)
+					s.box(root,top,Vector3(span/7+0.004,0.116,d*rng.randf_range(0.3,0.47)),reed)
+			s.box(root,Vector3(x,1.36,-d*0.14),Vector3(span,0.081,0.077),"6a4325")
+			s.box(root,Vector3(x,0.467,d*0.476),Vector3(span*0.935,0.083,0.102),"ad7342")
+		else:
+			s.tilted_box(root,Vector3(x,1.1,d*0.12),Vector3(span*0.98,0.1,d*0.74),["b8a262","a89254"][i%2],Vector3(0.14,0,0))
 	s.box(root,Vector3(0,0.16,-d*0.34),Vector3(w*0.9,0.3,0.28),"6e5a42")
 	s.box(root,Vector3(0,0.3,-d*0.34),Vector3(w*0.86,0.03,0.2),"c8b474")
 	for i: int in int(data.get("eggs",2)):
-		s.box(root,Vector3(-w*0.44+i*0.3,0.35,-d*0.34),Vector3(0.11,0.13,0.15),"c8603a")
+		if not data.has("reed"):
+			s.box(root,Vector3(-w*0.44+i*0.3,0.35,-d*0.34),Vector3(0.11,0.13,0.15),"c8603a")
+			continue
+		var egg := Vector3(-w*0.439+i*0.233,0.393,-d*0.34)
+		s.box(root,egg,Vector3(0.152,0.159,0.167),"c8603a")
+		s.box(root,egg+Vector3.UP*0.092,Vector3(0.103,0.053,0.112),"ed9460")
 
 ## 晾的衣服: a line between two forked poles, washing on it stirring; `clothes`: their colours.
 func _laundry_line(w: float, d: float) -> void:
@@ -275,6 +328,12 @@ func _laundry_line(w: float, d: float) -> void:
 		root.add_child(hang)
 		var size := Vector2(minf(0.6,length/count*0.8),0.7+0.15*(i%2))
 		s.box(hang,Vector3(0,-size.y/2,0),Vector3(size.x,size.y,0.03) if along_x else Vector3(0.03,size.y,size.x),String(cloths[i%cloths.size()]))
+		if data.has("hem"):
+			for edge: float in [0.07,0.146]:
+				s.box(hang, Vector3(0,edge-size.y,0),Vector3(size.x,0.038,0.042) if along_x else Vector3(0.042,0.038,size.x),String(data["hem"]))
+			for side: int in [-1,1]:
+				var pin := Vector3(side*size.x*0.354,0,0) if along_x else Vector3(0,0,side*size.x*0.354)
+				s.box(hang,pin,Vector3(0.056,0.112,0.059),"764e27")
 		if ambience != null:
 			ambience.sway(hang,root.position.x+i*1.3,0.08)
 
@@ -283,6 +342,9 @@ func _laundry_line(w: float, d: float) -> void:
 ## brought in and piled.
 func _melon_vines(w: float, d: float) -> void:
 	var heap: bool = data.get("heap",false)
+	if heap and data.get("cut",false):
+		Sparrow.lunch(s, root, w, d, int(data.get("count",5)), ambience)
+		return
 	var leaves: Array = _colors("colors",["4a7a3a","5a8a42","3e6a34","6a9a4a"])
 	if not heap:
 		for i: int in ceili(w*d*5.0):
@@ -1120,6 +1182,9 @@ func _tea_tray(at: Vector3, diameter: float, tea: String, vary: RandomNumberGene
 ## 镇口门楼: a timber gateway over the road, its plaque on the beam (`text`), a little tiled
 ## roof on top. Its posts stand at the ends of its width, on blocked boxes of the layout.
 func _gateway(w: float, d: float) -> void:
+	if data.get("wicket",false):
+		preload("res://presentation/voxel/props/voxel_wicket.gd").new().build(s,root,ambience,w,d,data)
+		return
 	if data.has("lintel"):
 		Stockyard.lintel(s,root,ambience,maxf(w,d),data)
 		return
@@ -1146,7 +1211,9 @@ func _gateway(w: float, d: float) -> void:
 	s.box(root,Vector3(0,height+0.05,0),Vector3(w+0.5,0.18,0.42),timber)
 	var tint := Color(String(data.get("roof","7a7a72" if stone else "4a5560")))
 	var swept: bool = data.get("swept",false)
-	if swept:
+	if data.get("pendants",false):
+		_pendant_roof(w,height,timber,tint)
+	elif swept:
 		_swept_gateway(w,height,timber,tint)
 	else:
 		for row: int in 4:
@@ -1212,6 +1279,49 @@ func _gateway(w: float, d: float) -> void:
 		for x: float in [-w/2+0.2,w/2-0.2]:
 			s.box(root,Vector3(x,height-0.6,0),Vector3(0.44,0.16,0.44),String(data.get("carving","a8a89e")))
 			s.shard(root,Vector3(x+0.2,0.06,0.3),Vector3(0.5,0.1,0.4),"56713f",3)
+
+## The short suspended posts of a 垂花门 hang off two cantilevered
+## crossbeams. A pair of gilded lotus cups face out from each end.
+func _pendant_roof(w: float, h: float, timber: String, tint: Color) -> void:
+	const Roof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+	var paint := String(data.get("frieze","256767"))
+	var bud := String(data.get("bud","dfa749"))
+	var gilding := Color(bud).lightened(0.23).to_html(false)
+	var carving := String(data.get("carving","742a26"))
+	var width := w+1.83
+	var roof := Roof.new(s,root,null,{
+		"roof":tint.to_html(false)+":gloss","roof_tiles":"glazed_pan","roof_form":"xieshan",
+		"gable":carving,"timber":timber,"rise":0.85,"eave_lift":0.32,"eave_tiles":true,
+		"ridge_tips":true,"worn":0.17,"worn_colors":[bud,"866138","658169"],
+	})
+	roof.build(Vector2(width,3.12),h+0.44)
+	for sign_x: float in [-1.0,1.0]:
+		var foot := sign_x*(w*0.5-0.2)
+		s.box(root,Vector3(foot,h+0.07,0),Vector3(0.35,0.28,2.58),carving)
+		for i: int in 3:
+			s.box(root,Vector3(foot,0.49+i*0.12,0),Vector3(0.54-i*0.065,0.13,0.54-i*0.065),"afa799" if i!=1 else "796d62")
+		for side: float in [-1.0,1.0]:
+			var out := Vector3.BACK*side
+			var at := Vector3(foot,h,0.72*side)
+			for i: int in 3:
+				var block := at+Vector3(sign_x*i*0.121,0.055+i*0.128,side*i*0.14)
+				s.box(root,block,Vector3(0.47+i*0.23,0.151,0.34),paint if i!=1 else timber)
+				s.box(root,block+out*0.175,Vector3(0.15,0.104,0.085),gilding)
+			for i: int in 4:
+				var leaf := Vector3.RIGHT.rotated(Vector3.UP,PI*0.5*i)
+				s.box(root,at+leaf*0.152-Vector3.UP*0.79,Vector3(0.108,0.22,0.108),paint)
+				s.box(root,at+leaf*0.113-Vector3.UP*0.938,Vector3(0.097,0.14,0.097),bud)
+			s.box(root,at-Vector3.UP*1.087,Vector3(0.10,0.106,0.10),gilding)
+			for i: int in 6:
+				var corner := at - Vector3(sign_x*(0.23+i*0.14),0.71-i*0.06,0)
+				s.box(root,corner,Vector3(0.156,0.28,0.148),carving)
+				s.box(root,corner+out*0.083,Vector3(0.114,0.07,0.035),bud)
+	for side: float in [-1.0,1.0]:
+		var count := floori(w/0.48)
+		for i: int in count:
+			var x := (i-(count-1)/2.0)*0.43
+			s.box(root,Vector3(x,h-0.22,0.79*side),Vector3(0.12,0.12,0.065),gilding if i%2==0 else "9bb894")
+
 
 ## Capped wings over the adjoining wall step up to the gate's own hip
 ## and gable. Wind bells hang from the high corners, clear of the silk lamps.
@@ -1493,6 +1603,19 @@ func _well(w: float) -> void:
 		for turn: int in 6:
 			s.box(root,Vector3(0.056*(turn-2.5),1.55,0),Vector3(0.043,0.245,0.245),"c8a368")
 		s.box(root,Vector3(0,0.691,0),Vector3(w*0.46,0.019,w*0.46),"3b7270:gloss")
+	if data.get("bamboo_spout", false):
+		# A split bamboo channel behind the windlass feeds the well.
+		var lip := Vector3(-w*0.065,1.26,-w*0.14)
+		var post := lip+Vector3(0,-0.31,-w*0.255)
+		s.box(root,post,Vector3(0.116,0.75,0.128),"51452b")
+		s.box(root,lip+Vector3(0,0,-w*0.158),Vector3(0.164,0.072,w*0.338),"897536")
+		s.box(root,lip+Vector3(0,0.042,-w*0.158),Vector3(0.088,0.02,w*0.336),"b7d6b6:gloss")
+		for side: int in [-1,1]:
+			s.box(root,lip+Vector3(0.068*side,0.048,-w*0.158),Vector3(0.042,0.104,w*0.338),"637033")
+		for j: int in 3:
+			s.box(root,post+Vector3(0,0.35,0.051*(j-1)),Vector3(0.206,0.177,0.039),"c59653")
+		if ambience != null:
+			ambience.drip(root,Vector3(lip.x,0.709,lip.z+0.04),lip.y-0.675)
 	if data.get("cups",false):
 		# s_street1.c: 井旁用绳索绑著几只杯子供人取水喝 — cups on cords from the crossbar.
 		for i: int in 3:
@@ -1504,6 +1627,9 @@ func _well(w: float) -> void:
 ## "wattle", "bamboo"), along the box's long side.
 func _fence(w: float, d: float) -> void:
 	var style: String = String(data.get("style","wattle"))
+	if style=="beans":
+		_bean_frame(w,d,float(data.get("height",1.64)))
+		return
 	if style=="palisade":
 		Stockyard.palisade(s,root,w,float(data.get("height",1.6)))
 		return
@@ -1822,8 +1948,94 @@ func _drum_stone(span: float, stones: Array) -> void:
 					s.box(root,face+Vector3(0.085*side,0,z*step),Vector3(0.05,step,step),rim if r2>6 or r2==0 else stones[0])
 
 
+## A mason works from the back half of the existing block stack. The wedges
+## and splinters share the hammer's contact point, even on rotated stacks.
+func _splitting_bench(w: float, d: float, stones: Array) -> void:
+	var face := Vector3(0, 0, d * 0.225)
+	for side: float in [-1.0, 1.0]:
+		var base := face + Vector3.RIGHT * side * w * 0.315
+		s.box(root, base + Vector3.UP * 0.12, Vector3(0.25, 0.24, d * 0.53), "604735")
+		s.box(root, base + Vector3.UP * 0.28, Vector3(0.31, 0.083, d * 0.48), "bd8747")
+	# The split exposes a pale edge under the iron wedges.
+	for i: int in 4:
+		var width := w * (0.85 - i * 0.018)
+		var slab := face + Vector3(0, 0.39 + i * 0.139, 0)
+		s.box(root, slab, Vector3(width, 0.138, d * 0.45), String(stones[i % stones.size()]))
+		for j: int in 5:
+			s.box(root, slab + Vector3(width * (j - 2) * 0.19, 0.018, d * 0.226),
+				Vector3(0.097, 0.037, 0.019), "b2beb0")
+	var split := face + Vector3(0, 0.882, 0)
+	s.box(root, split, Vector3(w * 0.76, 0.016, 0.035), "44483f")
+	for slot: int in 6:
+		var stake := split + Vector3.RIGHT * (slot - 2.5) * 0.29
+		s.box(root, stake + Vector3.UP * 0.045, Vector3(0.079, 0.11, 0.064), "393331")
+		s.box(root, stake + Vector3.UP * 0.112, Vector3(0.096, 0.035, 0.09), "a68d63:gloss")
+	var mason := Mason.new()
+	mason.name = "StoneCutter"
+	mason.air = ambience
+	mason.configure(data["splitter"])
+	mason.centre = root.position + Vector3.UP
+	mason.delay = Shapes.spot_rng(root.position).randf_range(0.0, 3.0)
+	mason.position = Vector3(0.13, 0, -d * 0.24)
+	mason.strike = split + Vector3(-0.145, 0.13, 0) - mason.position
+	root.add_child(mason)
+
+
+class Mason extends Bystander:
+	var strike: Vector3
+	var mallet := Node3D.new()
+	var lever_length := 0.0
+	var flakes: Array[Node3D] = []
+
+	func _prop() -> void:
+		add_child(mallet)
+		_held(mallet, Vector3(0, 0, -0.42), Vector3(0.057, 0.058, 1.16), "b67b42")
+		_held(mallet, Vector3(0, 0, -1), Vector3(0.16, 0.19, 0.28), "443b34")
+		_held(mallet, Vector3(0, 0.11, -1), Vector3(0.18, 0.063, 0.32), "928678:gloss")
+		for i: int in 7:
+			var chip := Node3D.new()
+			add_child(chip)
+			_held(chip, Vector3.ZERO, Vector3(0.043, 0.039, 0.076), "d7d5bb" if i % 2 else "98a596")
+			flakes.append(chip)
+
+	func _work() -> void:
+		# Two light taps to set a wedge, a longer swing, then check the seam.
+		var t := fposmod(clock + 0.24 * sin(clock * 0.85), 5.92)
+		var hit := 0.88 if t < 1.26 else (1.63 if t < 2.12 else 3.09)
+		var age := t - hit
+		var up := smoothstep(-0.48, -0.16, age) * (1.0 - smoothstep(-0.16, 0.0, age))
+		up *= 1.0 if hit > 2.0 else 0.53
+		var check := smoothstep(0.39, 0.96, age) - smoothstep(1.84, 2.74, age)
+		if is_zero_approx(lever_length):
+			_reach(0.0, 0.0)
+			lever_length = to_local(hand(0)).distance_to(strike + Vector3.UP * 0.097)
+		_reach(up, check)
+		var fist := to_local(hand(0))
+		var end := strike + Vector3(-0.075 * up, 0.097 + 1.12 * up + check * 0.17, -0.42 * up)
+		var delta := end - fist
+		mallet.transform = Transform3D(Basis.looking_at(delta, Vector3.UP).scaled_local(Vector3(1, 1, lever_length)), fist)
+		for i: int in flakes.size():
+			var chip := flakes[i]
+			var u := age - i * 0.008
+			var v := (1.55 if hit > 2.0 else 0.95) + i * 0.092
+			chip.visible = u > 0.0 and u < 2.0 * v / 10.0
+			if chip.visible:
+				chip.position = strike + u * Vector3(cos(i * 2.4) * 1.37, v - 5.0 * u, 0.44 + 0.78 * sin(i * 2.4))
+				chip.rotation = Vector3(9.0 * u, float(i), 15.0 * u)
+
+	func _reach(up: float, check: float) -> void:
+		torso.rotation = Vector3(0.34 - up * 0.44 + 0.22 * check, 0.19 * check, -0.066 * up)
+		var hip := Vector3.UP * 0.59
+		torso.position = hip - torso.basis * hip
+		arms[0].rotation.x = -0.89 - 1.71 * up
+		arms[1].rotation.x = -0.99 + 0.31 * check
+
+
 func _stone_blocks(w: float, d: float) -> void:
 	var stones: Array = _colors("colors",["8b8d80","96978a","7f8276","a19f90","888a7c"])
+	if data.has("splitter"):
+		_splitting_bench(w, d, stones)
+		return
 	if data.get("drum",false):
 		_drum_stone(minf(w,d),stones)
 		return
@@ -1941,6 +2153,25 @@ class SoilWinder extends Bystander:
 		arms[1].rotation.x = -0.42 + 0.33 * torso.rotation.x
 
 
+## The block stays rigid while only the paid-out length of rope changes.
+class StoneLift extends Node3D:
+	var air: VoxelAmbience
+	var drop: float
+	var load_hook := Node3D.new()
+	var rope := Node3D.new()
+	var stroke: float
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(air) or not is_visible_in_tree():
+			return
+		var t := fposmod(air.clock, 12.7)
+		var haul := smoothstep(1.0, 3.4, t) - smoothstep(7.2, 10.4, t)
+		var turn := 0.028 * sin(t * 17.5) * haul * (1.0 - haul)
+		var length := drop + (0.81 - stroke * haul + turn) * (1.0 - smoothstep(0.43, 0.68, air.night))
+		load_hook.position.y = -length
+		rope.scale.y = length
+
+
 func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 	var pulley := apex-Vector3.UP*0.26
 	_span(root,windlass+Vector3.UP*0.36,pulley,0.046,"c49052")
@@ -1951,8 +2182,23 @@ func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 	tackle.position = pulley
 	root.add_child(tackle)
 	var knot := Vector3.DOWN*apex.y*0.49
+	var swing := tackle
+	if data.has("lift"):
+		var rig := StoneLift.new()
+		rig.air = ambience
+		rig.drop = -knot.y
+		rig.stroke = float(data["lift"])
+		swing.add_child(rig)
+		rig.add_child(rig.rope)
+		rig.add_child(rig.load_hook)
+		rig.rope.scale.y = rig.drop
+		s.box(rig.rope, Vector3.DOWN * 0.5, Vector3(0.052, 1, 0.052), "d3a764")
+		rig.load_hook.position = knot
+		tackle = rig.load_hook
+		knot = Vector3.ZERO
+	else:
+		_span(tackle,Vector3.ZERO,knot,0.052,"d3a764")
 	var load_at := knot+Vector3.DOWN*0.69
-	_span(tackle,Vector3.ZERO,knot,0.052,"d3a764")
 	s.box(tackle,knot,Vector3(0.16,0.22,0.13),"423936")
 	s.box(tackle,load_at,Vector3(0.77,0.39,0.53),stone)
 	for x: float in [-0.24,0.24]:
@@ -1960,7 +2206,57 @@ func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 		for z: float in [-0.27,0.27]:
 			_span(tackle,knot,load_at+Vector3(x,0.21,z),0.043,"dfb66f")
 	if ambience!=null:
-		ambience.sway(tackle,root.position.z,0.016)
+		ambience.sway(swing,root.position.z,0.016)
+
+## Pole beans climb paired canes, their tendrils hanging free beyond the ridge.
+func _bean_frame(w: float, d: float, h: float) -> void:
+	var rack := Node3D.new()
+	root.add_child(rack)
+	if d>w:
+		rack.rotation.y = PI/2
+	var length: float = maxf(w,d)
+	var width: float = minf(w,d)
+	var count: int = maxi(2,roundi(length/0.68))
+	var vary := Shapes.spot_rng(root.position)
+	s.box(rack,Vector3(0,h,0),Vector3(length,0.066,0.072),"b49153")
+	for side: int in [-1,1]:
+		s.box(rack,Vector3(0,0.062,side*width*0.308),Vector3(length-0.067,0.124,width*0.295),"65462f")
+		s.box(rack,Vector3(0,h*0.396,side*width*0.192),Vector3(length-0.075,0.041,0.045),"a27d4d")
+	for i: int in count:
+		var x: float = (float(i)/(count-1)-0.5)*(length-0.374)
+		var top := Vector3(x,h,0)
+		for side: int in [-1,1]:
+			var foot := Vector3(x,0.083,side*width*0.322)
+			_span(rack,foot,foot.lerp(top,1.086),0.061,"c8aa70" if i%3 else "a58754")
+			var reach: float = vary.randf_range(0.59,1.0) if (i+side)%3==0 else 1.0
+			var previous := foot
+			for leaf: int in 8:
+				var t: float = (leaf+1)*reach/8
+				var at := foot.lerp(top,t)+Vector3(sin(t*9)*0.079,0,side*0.03)
+				_span(rack,previous,at,0.035,"587939")
+				previous = at
+				if vary.randf()<0.18:
+					continue
+				var sign_x: int = -1 if leaf%2 else 1
+				var size: float = vary.randf_range(0.124,0.21)
+				var color: String = String(["39673a","55863a","789843","97b554"][clampi(floori(leaf/3.0)+vary.randi_range(0,1),0,3)])
+				var offset := Vector3(sign_x*size*0.473,0,side*size*0.294)
+				s.box(rack,at+offset,Vector3(size,0.076,size*0.829),color)
+				s.box(rack,at+offset*1.6-Vector3.UP*0.054,Vector3(size*0.648,0.068,size*0.644),color)
+			if reach<1.0:
+				continue
+			var tip := Node3D.new()
+			tip.position = top+Vector3(0.092,0.04,side*0.196)
+			rack.add_child(tip)
+			_span(rack,top,tip.position,0.042,"7a9e48")
+			s.box(tip,Vector3.ZERO,Vector3(0.19,0.085,0.175),"8dae42")
+			for pod: int in vary.randi_range(2,3):
+				var end := Vector3((pod-1)*0.087,-vary.randf_range(0.23,0.508),side*vary.randf_range(0.05,0.14))
+				var tint: String = "b2bf55" if pod%2 else "86aa47"
+				_span(tip,Vector3((pod-1)*0.046,0,0),end,0.047,tint)
+				_span(tip,end,end+Vector3(-0.031,-0.082,0),0.033,tint)
+			if ambience != null:
+				ambience.sway(tip,x+side*1.493,0.081)
 
 func _span(into: Node3D, a: Vector3, b: Vector3, thickness: float, color: String) -> void:
 	var line := b-a

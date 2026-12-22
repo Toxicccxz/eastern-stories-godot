@@ -9,6 +9,7 @@
 				"native: 师娘彩蛋第二批 Z2 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.2–§3.4 第 1、2 场, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — 包 Z2: the back yard, 温芦雪, the 账房 window, her three rounds and 「长亭送人远」 by trust alone; the private escort and the night are 包 Z3."
 			],
 			"summary": "绮云镇振远镖局的后院里有两个木桩，账房的窗子正对着它们。",
+			"lesson_access": {"cond": "zhenyuan.wen_welcome"},
 			"starts": {
 				"mark": "见过温芦雪"
 			},

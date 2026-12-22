@@ -61,6 +61,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_npc_special_costs()
 	_test_heavy_stagger()
 	_test_heavy_exposed()
+	_test_afterimage()
 	_test_combo_note()
 	_test_one_read()
 	BattlePace.manual_turns = manual_before
@@ -644,7 +645,7 @@ func _test_shield_dang() -> void:
 	var pool: Array[StringName] = [wall, back, side, short]
 	var skill: SkillDefinition = GameContent.catalog().skill(SHIELD)
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
-	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and skeleton.style_line.contains("一拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_GUARDED and skeleton.npc_do == under and skeleton.npc_else_pool == pool and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 盾下一剑 once a blow was met on the shield, else 盾墙 / 回盾 / 侧刺 / 短锋")
 	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "举盾挡下得 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "挡", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["墙", "锋", "撞"] as Array[String]), "铁盾剑法's groups: 墙 / 锋 / 撞: %s" % [skill.groups])
@@ -772,7 +773,7 @@ func _test_ghost_hat_xu() -> void:
 	var one_cut: StringName = _ghost("yi-dao")
 	var skill: SkillDefinition = GameContent.catalog().skill(GHOST)
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
-	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and skeleton.style_line.contains("一拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_HELD and skeleton.npc_do == one_cut and skeleton.npc_else_pool == ([draw, step] as Array[StringName]) and skeleton.line_spent_by_own_beat() and skeleton.line_reads_next_round(), "the line: 一刀 the round after a hold, else 拔刀 / 退步; read for the next round")
 	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "按刀一拍，下回合多 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "蓄", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["出鞘", "斩", "收"] as Array[String]), "鬼笠刀法's groups: 出鞘 / 斩 / 收: %s" % [skill.groups])
@@ -1270,6 +1271,25 @@ func _test_heavy_exposed() -> void:
 		dodge_at.append(-1 if forward == null or forward.ordinary_attack_result == null or not forward.ordinary_attack_result.has_base_result else forward.ordinary_attack_result.base_result.calculation.dodge_power)
 		_check(not f.scheduler.exposed(PLAYER), "the enemy's blow used the opening up (%d)" % exposed)
 	_check(dodge_at.size() == 2 and dodge_at[1] > 0 and dodge_at[0] < dodge_at[1], "the player's dodge against that blow: %s (open, then not)" % str(dodge_at))
+
+
+func _test_afterimage() -> void:
+	var f: Fixtures.SchedulerFixture = _lethal(_fixture(_modern().with_heavy(1, 30)))
+	_advance(f, 1.0)
+	var report := SpecialReport.new(ENEMY)
+	report.shadow_beats = 2
+	f.scheduler._open_by(report)
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.HEAVY).action_id, f.bindings)
+	var first: CombatSchedulerAdvanceResult = _advance(f, 1.0)
+	var mine: Array[CombatSchedulerEvent] = _ordinary_of(first, PLAYER)
+	_check(mine.size() == 1 and _base_outcome(mine[0]) == CombatAttackResult.Outcome.DODGE, "留形 takes a heavy that would have hit")
+	_check(_notes(first, "打散了那道影子") == 1 and _notes(first, "露出了破绽") == 1 and f.scheduler._images.is_empty(), "one shadow spent, normal heavy miss")
+	f.scheduler._open_by(report)
+	f.scheduler._age_images(f.bindings[1], 1)
+	f.scheduler._age_images(f.bindings[0], 1)
+	_check(f.scheduler._images.get(ENEMY, 0) == 1, "only opposing beats count")
+	f.scheduler._age_images(f.bindings[0], 1)
+	_check(f.scheduler._images.is_empty(), "unused shadow expires")
 
 
 ## 战斗拍数 E: a 头目 of two beats striking twice while the player's 重 took their beats: the log

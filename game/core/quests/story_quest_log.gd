@@ -223,6 +223,8 @@ class FamilyChange:
 	extends RefCounted
 	## Lines under way that it cuts short for good (their `lapses` would hold).
 	var ends: Array[StoryQuestDefinition] = []
+	## The old school's lessons that keep their progress. A prior invitation may still be usable.
+	var retained_lessons: Array[StoryQuestDefinition] = []
 	## Lines not begun that could begin now and that a line it begins would exclude for good.
 	var closes: Array[StoryQuestDefinition] = []
 	## Lines walked to their end whose name and vote it takes back (`lapses.after_done`).
@@ -233,7 +235,7 @@ class FamilyChange:
 	var gone: Array[StoryQuestDefinition] = []
 
 	func is_empty() -> bool:
-		return ends.is_empty() and closes.is_empty() and takes_back.is_empty() and blocked.is_empty() and gone.is_empty()
+		return ends.is_empty() and retained_lessons.is_empty() and closes.is_empty() and takes_back.is_empty() and blocked.is_empty() and gone.is_empty()
 
 
 ## What becoming one of `family_id` would do to the lines (DECISIONS「改投提示」): the lines under way
@@ -251,6 +253,8 @@ static func family_change(state: CharacterState, family_id: StringName, quests: 
 		if is_active(state, quest):
 			if _lapses_now(quest, as_family) and not _lapses_now(quest, test):
 				change.ends.append(quest)
+			elif quest.lesson_access != null and test.call(quest.lesson_access) and not as_family.call(quest.lesson_access):
+				change.retained_lessons.append(quest)
 		elif is_done(state, quest) and quest.lapses_after_done and int(state.marks.get(quest.lapsed_mark, 0)) == 0 and as_family.call(quest.lapses) and not test.call(quest.lapses):
 			change.takes_back.append(quest)
 		elif is_lapsed(state, quest) and quest.starts != null and as_family.call(quest.starts) and not test.call(quest.starts):
@@ -299,6 +303,10 @@ static func record(state: CharacterState, temps: Dictionary[String, int], held: 
 ## The player asked `npc_id` about `topic` and was answered.
 static func heard(state: CharacterState, npc_id: StringName, topic: String, quests: Array[StoryQuestDefinition]) -> Array[Fresh]:
 	var test: Callable = func(condition: JournalEntryDefinition) -> bool:
+		# The speaker may have been met on this very question. The next periodic
+		# check cannot replay HEARD, so resolve their SEEN condition in this pass.
+		if condition.when == JournalEntryDefinition.When.SEEN:
+			return StringName(condition.key) == npc_id and state.seen_npcs.has(condition.key)
 		return condition.when == JournalEntryDefinition.When.HEARD and StringName(condition.key) == npc_id and condition.topic == topic
 	return _look(state, quests, test)
 

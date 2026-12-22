@@ -104,7 +104,7 @@ script = ExtResource("marker")
 spawn_point_id = &"snow.smithy.smithy_entry"
 
 [node name="SmithySmith1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(102, -123)
+position = Vector2(51, -130)
 script = ExtResource("marker")
 spawn_point_id = &"snow.smithy.smith.1"
 
@@ -154,53 +154,53 @@ layout_path = "res://data/snow/voxel/smithy_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-168, -136)
-metadata/look = {"kind": "forge", "occludes": true}
+metadata/look = {"kind": "forge", "bellows": true, "occludes": true}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(24, -88)
-metadata/look = {"kind": "anvil"}
+metadata/look = {"kind": "anvil", "horseshoe": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-200, 152)
-metadata/look = {"kind": "tool_rack"}
+metadata/look = {"kind": "tool_rack", "wood": "522e23", "rotation": 180}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(216, -152)
-metadata/look = {"kind": "washstand"}
+metadata/look = {"kind": "washstand", "cloth": "556878"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
-position = Vector2(224, 152)
-metadata/look = {"kind": "iron_goods", "heap": "heads", "rotation": -90, "seed": 274}
-metadata/footprint = Vector2(32, 48)
-
-[node name="Furnishing06" type="Node2D" parent="Furnishings"]
-position = Vector2(-24, 160)
-metadata/look = {"kind": "coal_heap", "rotation": 180, "seed": 362}
-metadata/footprint = Vector2(48, 32)
-
-[node name="Furnishing07" type="Node2D" parent="Furnishings"]
-position = Vector2(-224, -48)
-metadata/look = {"kind": "iron_goods", "heap": "pots", "rotation": 90, "seed": 394}
-metadata/footprint = Vector2(32, 32)
-
-[node name="Furnishing08" type="Node2D" parent="Furnishings"]
-position = Vector2(-96, 160)
-metadata/look = {"kind": "water_vat", "rotation": 180, "seed": 875}
-metadata/footprint = Vector2(32, 32)
-
-[node name="Furnishing09" type="Node2D" parent="Furnishings"]
-position = Vector2(-48, -160)
-metadata/look = {"kind": "iron_goods", "heap": "heads", "rotation": 0, "seed": 788}
-metadata/footprint = Vector2(32, 32)
-
-[node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(8, -160)
 metadata/look = {"kind": "sacks", "cloth": "4a4640", "rotation": 0, "seed": 761}
 metadata/footprint = Vector2(48, 32)
 
+[node name="Furnishing06" type="Node2D" parent="Furnishings"]
+position = Vector2(224, 152)
+metadata/look = {"kind": "iron_goods", "heap": "heads", "rotation": -90, "seed": 274}
+metadata/footprint = Vector2(32, 48)
+
+[node name="Furnishing07" type="Node2D" parent="Furnishings"]
+position = Vector2(-24, 160)
+metadata/look = {"kind": "coal_heap", "rotation": 180, "seed": 362}
+metadata/footprint = Vector2(48, 32)
+
+[node name="Furnishing08" type="Node2D" parent="Furnishings"]
+position = Vector2(-224, -48)
+metadata/look = {"kind": "iron_goods", "heap": "pots", "rotation": 90, "seed": 394}
+metadata/footprint = Vector2(32, 32)
+
+[node name="Furnishing09" type="Node2D" parent="Furnishings"]
+position = Vector2(-96, 160)
+metadata/look = {"kind": "water_vat", "rotation": 180, "seed": 875}
+metadata/footprint = Vector2(32, 32)
+
+[node name="Furnishing10" type="Node2D" parent="Furnishings"]
+position = Vector2(-48, -160)
+metadata/look = {"kind": "iron_goods", "heap": "heads", "rotation": 0, "seed": 788}
+metadata/footprint = Vector2(32, 32)
+
 [node name="RoomLife" type="Node" parent="."]
-metadata/rooms = {"snow.smithy": {"seed": 1, "use": "smithy"}}
+metadata/rooms = {"snow.smithy": {"count": 6, "seed": 1, "use": "smithy"}}

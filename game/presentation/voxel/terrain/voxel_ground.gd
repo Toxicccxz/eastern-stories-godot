@@ -12,6 +12,8 @@ var parent: Node3D
 var foliage: VoxelFoliage
 var rng: RandomNumberGenerator
 var noise: FastNoiseLite
+const PavingRing = preload("res://presentation/voxel/terrain/voxel_paving_ring.gd")
+var _ring: PavingRing
 var footprints: Array[Rect2] = []
 var weather: Array = []
 ## Map colours for shoulders and chips (layout `ground_tints`); defaults are the town's.
@@ -34,6 +36,9 @@ const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
 const STONE: Array[String] = ["899794", "98a29d", "a6ada3", "939e9b", "afb4aa"]
 
+func set_ring(at: Vector2, pattern: Dictionary) -> void:
+	_ring = PavingRing.new(at / VoxelMapGeometry.UNIT, pattern)
+
 func _point(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x/32.0,0,cell.y/32.0)
 
@@ -44,10 +49,6 @@ func _same_style(cell: Vector2i, kind: String, style: Dictionary) -> bool:
 		return true
 	var other: Dictionary = style_at.call(cell,kind)
 	return is_same(other,style) or other.is_empty() and style.is_empty()
-
-## Laid in big slabs: other paving stops short of it rather than run its stones in.
-func _slab(cell: Vector2i, kind: String) -> bool:
-	return style_at.is_valid() and (style_at.call(cell,kind) as Dictionary).get("style","")=="slabs"
 
 ## A surface at least two cells thick round `cell`: a strip one cell wide (a cart rut, a
 ## narrow track) keeps its crisp line, it neither frays nor sheds onto its neighbours.
@@ -92,6 +93,9 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 	var stones: Array = style.get("stones",["8e8c82","9a978c","84827a","a4a196"])
 	var accents: Array = style.get("accents",["ece6d6","b8452f","3e3c38","5e7a4a"])
 	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(0.51,0.12,0.51),String(style.get("bed","6a6658")))
+	if not style.get("emblems",[]).is_empty():
+		_tesserae(p,local,panel,size,stones,accents,style)
+		return
 	if style.get("inlay",false):
 		_inlay(p,local,panel,size,stones,accents,style)
 		return
@@ -134,6 +138,34 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 				continue
 			var at: Vector3 = p+Vector3((sx-0.5)*0.25+rng.randf_range(-0.02,0.02),-0.01+rng.randf_range(-0.01,0.008),(sy-0.5)*0.25+rng.randf_range(-0.02,0.02))
 			shapes.box(parent,at,Vector3(0.21,0.07,0.21),tint)
+
+## Small square tesserae laid from a repeating chart. The joint between
+## panels and the chipped-out runs expose the same bed as the loose pebbles.
+## Keep the top below the ground projections, including a sentry's sight line.
+func _tesserae(p: Vector3, local: Vector2i, panel: Vector2i, size: int, stones: Array, accents: Array, style: Dictionary) -> void:
+	var charts: Array = style["emblems"]
+	var chart: Array = charts[posmod(panel.x+panel.y,charts.size())]
+	if chart.size()<size or chart.size()%size!=0:
+		return
+	var n := chart.size()/size
+	var unit := 0.5/n
+	for j: int in n:
+		for i: int in n:
+			var x := local.x*n+i
+			var y := local.y*n+j
+			var at := p + Vector3((i+0.5)*unit-0.25,0,(j+0.5)*unit-0.25)
+			var seed := Shapes.place_seed(roundi(at.x*32),roundi(at.z*32),842)
+			var patch := noise.get_noise_2d(at.x*84.0,at.z*84.0)
+			if seed%1000 < float(style.get("missing",0.1))*1000.0*clampf(1.0+patch*2.9,0.05,3.5):
+				continue
+			var row := String(chart[y])
+			var slot := row.unicode_at(x)-48 if x<row.length() else -1
+			var tile := Color(String(accents[slot] if slot>=0 and slot<accents.size() else stones[(seed/1000)%stones.size()]))
+			tile = tile.lerp(Color(String(style.get("bed","6a6658"))),0.035*((seed/71)%5))
+			at.y = -0.016+0.002*((seed/43)%5)
+			var side := unit*(0.95 if seed%11>1 else 0.84)
+			shapes.box(parent,at,Vector3(side,0.056,unit*0.94),tile.to_html(false))
+
 
 ## A single rounded cap, eight triangles with their outer edges buried in the
 ## mortar. No flat face to flicker against a neighbouring stone. The pebble
@@ -258,7 +290,7 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 		for y: int in extent.y:
 			for x: int in extent.x:
 				var next := cell+Vector2i(x,y)*16
-				free = free and cells.get(next,"") in PAVING and not painted.has(next) and not covered(next) and not _slab(next,cells[next])
+				free = free and cells.get(next,"")==cells[cell] and not painted.has(next) and not covered(next) and _same_style(next,cells[cell],style)
 		if free:
 			width = extent.x
 			depth = extent.y
@@ -267,28 +299,38 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 		for x: int in width:
 			painted[cell+Vector2i(x,y)*16] = true
 	p += Vector3((width-1)*0.25,0,(depth-1)*0.25)
-	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(width*0.5+0.01,0.12,depth*0.5+0.01),String(style.get("bed","787c66")))
+	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(width*0.5+0.01,0.12,depth*0.5+0.01),mortar_color(style,true))
 	var worn: float = wear(p)
 	if worn>0.25:
-		shapes.shard(parent,p+Vector3(0,0.002,0),Vector3(width*0.64,0.02,depth*0.64),String(style.get("mud","81775f")),rng.randi())
+		_sediment(p,Vector3(width*0.48,0.012,depth*0.48),String(style.get("mud","81775f")),rng.randi())
 	if worn<0.43 or rng.randf()<0.20:
-		var size := Vector3(width*0.5-0.02,0.09,depth*0.5-0.02)
-		var yaw: float = rng.randf_range(-0.065,0.065)
-		p += Vector3(rng.randf_range(-0.025,0.025),rng.randf_range(-0.02,0.015),rng.randf_range(-0.025,0.025))
+		var size := Vector3(width*0.5-0.038,0.09,depth*0.5-0.038)
+		var yaw := rng.randf_range(-0.017,0.017)/maxf(size.x,size.z)
+		p += Vector3(rng.randf_range(-0.008,0.008),rng.randf_range(-0.016,0.01),rng.randf_range(-0.008,0.008))
 		var stones: Array = style.get("stones",STONE)
 		var tint: String = String(stones[rng.randi_range(0,stones.size()-1)])
 		if worn>0.15:
 			var worn_stones: Array = style.get("worn",["7b8b83","89958b","939c8e"])
 			tint = String(worn_stones[rng.randi_range(0,worn_stones.size()-1)])
-		shapes.shard(parent,p,size,tint,rng.randi(),yaw)
-		# Selected broken corners and fissures, not a grid-wide noise overlay.
+		var frame := shapes.frame
+		shapes.frame = frame*Transform3D(Basis(Vector3.UP,yaw),p)
+		var mark := rng.randi()
+		shapes.flagstone(parent,Vector3.ZERO,size,tint,mark)
 		if rng.randf()<0.08:
-			shapes.tilted_box(parent,p+Vector3(size.x*0.26,0.047,0.04),Vector3(size.x*0.27,0.008,0.018),String(style.get("crack","707c72")),Vector3(0,-0.35,0))
+			_fissure(Vector3.UP*0.045,size*0.78,mark,style)
 		if style.has("moss") and rng.randf()<float(style.get("moss_chance",0.12)):
-			# Moss in the joints of old flags.
-			shapes.box(parent,p+Vector3(size.x*0.5,0.03,rng.randf_range(-0.2,0.2)*depth),Vector3(0.04,0.02,depth*0.4),String(style["moss"]))
+			shapes.box(parent,Vector3(size.x*0.5,0.004,rng.randf_range(-0.2,0.2)*depth),Vector3(0.04,0.068,depth*0.4),String(style["moss"]))
+		shapes.frame = frame
 	if foliage != null and (rng.randf()<0.10 or worn>0.15 and rng.randf()<0.25):
 		foliage.plant(p+Vector3(-width*0.25+0.03,0.03,depth*0.19),0,rng.randf_range(0.19,0.40),rng.randf()*TAU)
+
+## Keep the original centre for wear and weathering. Only the fitted edges move.
+class DressedFlag:
+	var bed: Rect2i
+	var tint: String
+	var joint: float
+	var mark: int
+
 
 ## Old 大石板 (layout `ground`: {"style": "slabs", "lengths": [min, max] cells along a row,
 ## "depths": [min, max] cells deep, "stones": [...], "worn": [...], "bed": the joints,
@@ -315,15 +357,27 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 	order.sort()
 	if style.has("waterside_rail"):
 		# Only the banks over water get rails. Both approaches stay clear.
+		var posts: Dictionary[Vector2i, bool] = {}
+		var seat: Array = style.get("rail_seat", [])
+		var seat_area := Rect2i()
+		if seat.size() == 4:
+			seat_area = Rect2i(seat[0], seat[1], seat[2] - seat[0], seat[3] - seat[1])
 		for at: Vector2i in stretch:
 			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-				if cells.get(at + side * 16, "") == "water":
+				if cells.get(at + side * 16, "") != "water":
+					continue
+				if style.has("timber"):
+					var mid := at + side * 8
+					_timber_rail(mid, side, posts, style["waterside_rail"], seat_area.has_point(mid))
+				else:
 					_water_rail(at, side, cells, style["waterside_rail"])
 	# A jointed run of dressed stone down each side of a processional way.
 	if style.has("stone_ribbon"):
 		for at: Vector2i in stretch:
 			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT]:
 				if not stretch.has(at+side*16) and stretch.has(at-side*16):
+					# Lap under the differently coloured court bed without a coplanar seam.
+					_mortar(_point(at)-Vector3.UP*0.004,Vector3(0.5,0,0.5),style)
 					_border_stone(at,side.x,style["stone_ribbon"])
 					painted[at] = true
 					break
@@ -336,10 +390,39 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 					_channel_cover(at,side,style["drain"])
 					painted[at] = true
 					break
+	var flags: Array[DressedFlag] = []
+	var cuts: Dictionary[Vector2i,int] = {}
 	for key: Vector2i in order:
 		var start := Vector2i(key.y,key.x)
 		if not painted.has(start):
-			_flag(start,stretch,painted,style)
+			_flag(start,stretch,painted,style,flags,cuts)
+	if not flags.is_empty():
+		_fit_courses(flags,style)
+
+## Each panel is centred on one deck/water boundary. Sharing the end posts
+## closes both convex and re-entrant corners, even a one-cell return.
+func _timber_rail(mid: Vector2i, side: Vector2i, posts: Dictionary[Vector2i, bool], lacquer: String, seat: bool) -> void:
+	var along := Vector2i(absi(side.y), absi(side.x))
+	var p := _point(mid)
+	var run := Vector3(along.x, 0, along.y)
+	var cross := Vector3(side.x, 0, side.y)
+	var cap := Color(lacquer).lightened(0.12).to_html(false)
+	var panel := Color(lacquer).darkened(0.26).to_html(false)
+	for end: Vector2i in [mid - along * 8, mid + along * 8]:
+		if posts.has(end):
+			continue
+		posts[end] = true
+		var foot := _point(end)
+		shapes.box(parent, foot + Vector3.UP * 0.43, Vector3(0.13, 0.9, 0.13), lacquer)
+		shapes.box(parent, foot + Vector3.UP * 0.94, Vector3(0.105, 0.12, 0.105), cap)
+	shapes.box(parent, p + Vector3.UP * 0.05, run * 0.37 + cross.abs() * 0.13 + Vector3.UP * 0.13, "5c3f2b")
+	shapes.box(parent, p + Vector3.UP * 0.18, run * 0.37 + cross.abs() * 0.09 + Vector3.UP * 0.06, cap)
+	shapes.box(parent, p + Vector3.UP * 0.41, run * 0.28 + cross.abs() * 0.06 + Vector3.UP * 0.42, panel)
+	shapes.box(parent, p + Vector3.UP * 0.85, run * 0.37 + cross.abs() * 0.12 + Vector3.UP * 0.08, cap)
+	if seat:
+		shapes.box(parent, p + Vector3.UP * 0.44 - cross * 0.14, run * 0.5 + cross.abs() * 0.25 + Vector3.UP * 0.07, cap)
+	else:
+		shapes.box(parent, p + Vector3.UP * 0.41, run * 0.1 + cross.abs() * 0.08 + Vector3.UP * 0.1, cap)
 
 ## Stone curbs and a cap rail on the water side of the last flag. A
 ## post at each end, with intermediate posts clear of the end posts.
@@ -359,9 +442,33 @@ func _water_rail(at: Vector2i, side: Vector2i, cells: Dictionary[Vector2i,String
 		shapes.box(parent, p + Vector3.UP * 0.55, Vector3(0.25, 0.08, 0.25), cap)
 		shapes.box(parent, p + Vector3.UP * 0.64, Vector3(0.14, 0.12, 0.14), stone)
 
+## Close-set boards can use the same contiguous runs as paving. Each
+## crosspiece has two narrow planks with a worn lip and recessed pegs.
+func _deck(at: Vector3, span: Vector2i, timber: Array) -> void:
+	var length := maxf(span.x, span.y)*0.5
+	var width := minf(span.x, span.y)*0.5
+	var along := Vector3.RIGHT if span.x >= span.y else Vector3.BACK
+	var across := Vector3.BACK if span.x >= span.y else Vector3.RIGHT
+	var wear_rng := Shapes.spot_rng(at, 242)
+	for side: int in [-1,1]:
+		var p := at + across*(width*side*0.25)
+		var top := wear_rng.randf_range(0.013,0.039)
+		var tint := Color(timber[wear_rng.randi_range(0,timber.size()-1)])
+		var body := along*(length-0.026) + across*(width*0.5-0.019)
+		shapes.box(parent,p+Vector3.UP*(top-0.052),body+Vector3.UP*0.104,tint.to_html(false))
+		var lip := p+across*(width*0.25-0.029)+Vector3.UP*(top+0.004)
+		shapes.box(parent,lip,along*(length-0.074)+across*0.038+Vector3.UP*0.012,tint.lightened(0.16).to_html(false))
+		for end: int in [-1,1]:
+			var peg := p+along*end*(length*0.5-0.099)+Vector3.UP*(top+0.009)
+			shapes.box(parent,peg,Vector3(0.052,0.023,0.052),"483633")
+			var split := wear_rng.randf_range(0.11,length*0.44)
+			var nick := p + along*end*(length-split-0.028)*0.5 + across*wear_rng.randf_range(-0.074,0.055)
+			shapes.box(parent,nick+Vector3.UP*top,along*split+across*0.023+Vector3.UP*0.014,tint.darkened(0.23).to_html(false))
+
+
 ## One flag of an old pavement from `start` (its north-west cell), as long and deep as the cells
 ## left free allow.
-func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool], style: Dictionary) -> void:
+func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool], style: Dictionary, flags: Array[DressedFlag], cuts: Dictionary[Vector2i,int]) -> void:
 	var lengths: Array = style.get("lengths",[2,3])
 	var depths: Array = style.get("depths",[1,2])
 	var across: int = rng.randi_range(int(lengths[0]),int(lengths[1]))
@@ -374,46 +481,83 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 		for x: int in across:
 			painted[start+Vector2i(x,y)*16] = true
 	var p: Vector3 = _point(start)+Vector3((across-1)*0.25,0,(deep-1)*0.25)
-	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(across*0.5+0.01,0.12,deep*0.5+0.01),String(style.get("bed","6f6c5e")))
+	var hewn: bool = style.get("hewn",false) and not style.has("timber")
+	if style.has("timber"):
+		_mortar(p,Vector3(across*0.5,0,deep*0.5),style)
+		_deck(p, Vector2i(across,deep), style["timber"])
+		return
 	var worn: float = wear(p)
 	var stones: Array = style.get("stones",STONE)
 	var tint: String = String(stones[rng.randi_range(0,stones.size()-1)])
 	if worn>0.15:
 		var worn_stones: Array = style.get("worn",stones)
 		tint = String(worn_stones[rng.randi_range(0,worn_stones.size()-1)])
-	var joint: float = float(style.get("joint",0.04))+rng.randf_range(0.0,0.035)
-	var stone := Vector3(across*0.5-joint,0.09,deep*0.5-joint)
-	if style.get("hewn",false):
-		_hewn_flag(p,stone,tint,style)
+	var joint := float(style.get("joint",0.04))
+	joint += rng.randf_range(0.0,0.016 if hewn else 0.035)
+	if hewn:
+		var flag := DressedFlag.new()
+		flag.bed = Rect2i(start-Vector2i(8,8),Vector2i(across,deep)*16)
+		flag.tint = tint
+		flag.joint = joint
+		flag.mark = Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+		flags.append(flag)
 		return
+	# Even fixed-size bricks were fitted by hand. Move the common cut only
+	# when the next stone can take the full depth, never at a step or a door.
+	var width := across*0.5
+	if lengths[0]==lengths[1] and deep==int(depths[1]) and depths[0]==depths[1] and float(style.get("broken",0.1))>0.0:
+		var east := start+Vector2i.RIGHT*across*16
+		var west_cut: int = cuts.get(start,0)
+		var east_cut := 0
+		if _free(east,1,deep,stretch,painted):
+			var limit := 2 if across==1 else 4
+			east_cut = Shapes.place_seed(east.x,east.y)%(limit*2+1)-limit
+			cuts[east] = east_cut
+		p.x += (east_cut+west_cut)/64.0
+		width += (east_cut-west_cut)/32.0
+		if int(lengths[0])==1:
+			joint *= 0.66
+	_mortar(p,Vector3(width,0,deep*0.5),style)
+	var stone := Vector3(width-joint,0.09,deep*0.5-joint)
 	var mud: String = String(style.get("mud","81775f"))
 	if worn>0.43 and rng.randf()>=0.20 or rng.randf()<float(style.get("sunk",0.025)):
 		# A flag lifted or sunk: mud on the bed where a puddle can lie, grass at its edge.
-		shapes.shard(parent,p+Vector3(0,0.002,0),Vector3(stone.x*1.15,0.02,stone.z*1.15),mud,rng.randi())
+		_sediment(p,Vector3(stone.x,0.012,stone.z),mud,rng.randi())
 		if foliage != null:
 			foliage.plant(p+Vector3(stone.x*0.4,0.02,-stone.z*0.3),0,rng.randf_range(0.3,0.55),rng.randf()*TAU)
 		return
-	var at: Vector3 = p+Vector3(rng.randf_range(-0.025,0.025),rng.randf_range(-0.022,0.012),rng.randf_range(-0.025,0.025))
-	var lean := Vector3(rng.randf_range(-0.035,0.035),rng.randf_range(-0.05,0.05),rng.randf_range(-0.035,0.035))
+	# Limit the rise at a corner, not the angle: a gate slab can be six
+	# cells long. Keep the split, soil and hairline cracks in its own frame.
+	var drift := joint*0.18
+	var at := p+Vector3(rng.randf_range(-drift,drift),rng.randf_range(-0.018,0.008),rng.randf_range(-drift,drift))
+	var turn := joint*0.45/maxf(stone.x,stone.z)
+	var lean := Vector3(rng.randf_range(-0.014,0.014)/stone.z,rng.randf_range(-turn,turn),rng.randf_range(-0.014,0.014)/stone.x)
+	var frame := shapes.frame
+	shapes.frame = frame*Transform3D(Basis.from_euler(lean),at)
+	var surface := Vector3.UP*0.045
+	var span := stone
 	if across>1 and rng.randf()<float(style.get("broken",0.10)):
-		# Broken in two across its length, the halves settled apart.
-		var cut: float = rng.randf_range(0.35,0.65)
-		var left := Vector3(stone.x*cut-0.02,stone.y,stone.z)
-		var right := Vector3(stone.x*(1.0-cut)-0.02,stone.y,stone.z)
-		shapes.tilted_box(parent,at+Vector3(-stone.x*0.5+left.x*0.5,0,0),left,tint,lean)
-		shapes.tilted_box(parent,at+Vector3(stone.x*0.5-right.x*0.5,-0.015,0),right,tint,-lean)
+		var cut := rng.randf_range(0.35,0.65)
+		var left := Vector3(stone.x*cut-0.016,stone.y,stone.z)
+		var right := Vector3(stone.x*(1.0-cut)-0.016,stone.y,stone.z)
+		var a := Vector3((left.x-stone.x)*0.5,0,0)
+		var b := Vector3((stone.x-right.x)*0.5,-0.009,0)
+		shapes.box(parent,a,left,tint)
+		shapes.box(parent,b,right,tint)
+		surface += a if cut>=0.5 else b
+		span = left if cut>=0.5 else right
 	elif rng.randf()<0.35:
-		# Worn round at the corners.
-		shapes.shard(parent,at,stone+Vector3(0.04,0,0.04),tint,rng.randi(),lean.y)
+		shapes.flagstone(parent,Vector3.ZERO,stone,tint,rng.randi())
 	else:
-		shapes.tilted_box(parent,at,stone,tint,lean)
+		shapes.box(parent,Vector3.ZERO,stone,tint)
 	if worn>0.3:
-		shapes.shard(parent,at+Vector3(0,0.047,0),Vector3(stone.x*0.6,0.012,stone.z*0.6),mud,rng.randi())
+		_sediment(surface,Vector3(span.x*0.45,0.007,span.z*0.36),shapes.color(mud).lerp(shapes.color(tint),0.46).to_html(false),rng.randi())
 	if rng.randf()<float(style.get("cracks",0.12)):
-		# A fissure across an old stone, not a grid-wide noise overlay.
-		shapes.tilted_box(parent,at+Vector3(rng.randf_range(-0.1,0.1)*across,0.048,0),Vector3(stone.x*0.55,0.008,0.02),String(style.get("crack","6a675a")),Vector3(0,rng.randf_range(-0.6,0.6),0))
+		var seed_at := Shapes.place_seed(roundi(rng.randf()*1024),roundi(rng.randf()*1024))
+		_fissure(surface,span*0.78,seed_at,style)
 	if style.has("moss") and rng.randf()<float(style.get("moss_chance",0.08)):
-		shapes.box(parent,p+Vector3(stone.x*0.5,0.03,0),Vector3(0.04,0.02,stone.z*0.7),String(style["moss"]))
+		shapes.box(parent,Vector3(stone.x*0.5,0,0),Vector3(0.04,0.064,stone.z*0.58),String(style["moss"]))
+	shapes.frame = frame
 	if foliage != null and rng.randf()<float(style.get("tufts",0.10)):
 		# Grass in a joint, at a corner where feet seldom go.
 		foliage.plant(p+Vector3(-stone.x*0.5,0.03,stone.z*0.5),0,rng.randf_range(0.19,0.36),rng.randf()*TAU)
@@ -453,50 +597,115 @@ func _channel_cover(cell: Vector2i, side: Vector2i, colors: Array) -> void:
 		shapes.box(parent,p+across*0.044,across*0.048+along*0.21+Vector3.UP*0.035,colors[3])
 
 
-## Stepped stone ends reveal the joint bed. Vary the two ends independently
-## and let each course settle without rotating any of the blocks.
-func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> void:
-	var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+static func mortar_color(style: Dictionary, paving: bool = false) -> String:
+	return String(style.get("bed","787c66" if paving else "6f6c5e"))
+
+
+func _mortar(p: Vector3, span: Vector3, style: Dictionary) -> void:
+	shapes.box(parent,p-Vector3.UP*0.075,Vector3(span.x+0.01,0.12,span.z+0.01),mortar_color(style))
+
+
+func _fit_courses(flags: Array[DressedFlag], style: Dictionary) -> void:
+	# Broad, well kept courses and ribboned processional ways keep their set-out.
+	var damage := float(style.get("broken",0.11))
+	var depths: Array = style.get("depths",[1,2])
+	var variation := 0.0
+	if not style.has("stone_ribbon") and (int(depths[0])<2 or damage>=0.1):
+		variation = minf(1.0,0.2+damage*2+float(style.get("joint",0.04))*10)
+		_shift_joints(flags,Vector2i.AXIS_Y,variation)
+		_shift_joints(flags,Vector2i.AXIS_X,variation)
+	for flag: DressedFlag in flags:
+		var rect := flag.bed
+		var span := _point(rect.size)
+		var p := _point(rect.position)+span*0.5
+		var gap := flag.joint+variation*0.005*((flag.mark>>9)%6)
+		_mortar(p,span,style)
+		_hewn_flag(p,span+Vector3(-gap,0.09,-gap),flag,style,variation)
+
+
+## Match whole edges only, in map pixels. Shift the shared cut, never a loose
+## stone. Rebuild the matches after changing course depths so T joints stay shut.
+func _shift_joints(flags: Array[DressedFlag], axis: int, variation: float) -> void:
+	var edges: Dictionary[Vector2i,DressedFlag] = {}
+	var along := Vector2i.RIGHT if axis==Vector2i.AXIS_X else Vector2i.DOWN
+	for flag: DressedFlag in flags:
+		var rect := flag.bed
+		var other: DressedFlag = edges.get(rect.position)
+		var end := rect.position+along*rect.size[axis]
+		edges[end] = flag
+		if other==null or other.bed.size[1-axis]!=rect.size[1-axis]:
+			continue
+		var seed_at := Shapes.place_seed(rect.position.x,rect.position.y,axis)
+		# Only occasional changes of row depth. Most of the variation is in length.
+		if axis==Vector2i.AXIS_Y:
+			var pair := rect.merge(other.bed)
+			if pair.size.x>=32 and pair.size.y<=pair.size.x*1.5 and seed_at%100<variation*42:
+				# A pair of stones laid crosswise ties two courses together.
+				var cut := roundi(pair.size.x*0.5)
+				other.bed = Rect2i(pair.position,Vector2i(cut,pair.size.y))
+				flag.bed = Rect2i(pair.position+Vector2i(cut,0),Vector2i(pair.size.x-cut,pair.size.y))
+				edges.erase(end)
+				continue
+			if seed_at%3!=0:
+				continue
+		var width := mini(other.bed.size[axis],rect.size[axis])
+		# Keep at least three quarters of a cell, even between two shifted joints.
+		var limit := mini(roundi(variation*14),width-12)
+		var shift := along*((seed_at>>4)%(2*limit+1)-limit)
+		other.bed.size += shift
+		flag.bed = Rect2i(rect.position+shift,rect.size-shift)
+
+
+## Each dressed flag has one continuous face. The weather shader bevels every
+## box separately, so splitting the ends would draw false joints across it.
+func _hewn_flag(p: Vector3, size: Vector3, flag: DressedFlag, style: Dictionary, variation: float) -> void:
+	var mark := flag.mark
+	var tint := flag.tint
 	var axis := Vector3.RIGHT if size.x>=size.z else Vector3.BACK
 	var across := Vector3.BACK if size.x>=size.z else Vector3.RIGHT
 	var length := size.dot(axis)
 	var width := size.dot(across)
-	var top := 0.021+0.012*(mark%6)
-	var face := p+Vector3.UP*top+axis*((mark>>7)%3-1)*0.012
-	var pitch := minf(width*0.108,0.0625)
-	var left := pitch*(1+((mark>>6)%3))
-	var right := pitch*(1+((mark>>9)%3))
-	var centre := face-Vector3.UP*size.y*0.5+axis*((left-right)*0.5)
-	shapes.box(parent,centre,size-axis*(left+right),tint)
-	for end: int in 2:
-		var sign_x := 2*end-1
-		var bits := mark>>(11+end*9)
-		var cut := left if end==0 else right
-		var near := pitch*(bits%3)
-		var far := pitch*((bits>>3)%3)
-		var lip := minf(pitch,cut)
-		var edge := face+axis*sign_x*(length*0.5-cut)-Vector3.UP*size.y*0.5
-		if cut>lip:
-			var at := edge+axis*sign_x*(cut-lip)*0.5+across*(near-far)*0.5
-			shapes.box(parent,at,axis*(cut-lip)+across*(width-near-far)+Vector3.UP*size.y,tint)
-		near += pitch*((bits>>6)%2)
-		far += pitch
-		var toe := edge+axis*sign_x*(cut-lip*0.5)+across*(near-far)*0.5
-		var worn := 0.009+0.01*((bits>>7)%3)
-		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,Color(tint).darkened(0.085).to_html(false))
+	# Settle into the mortar (top -0.015) without opening gaps beneath the stones.
+	var top := 0.029+0.004*(mark%5)+variation*0.004*(((mark>>5)%7)-3)
+	var face := p+Vector3.UP*top
+	shapes.box(parent,face-Vector3.UP*size.y*0.5,size,tint)
+	if _ring != null:
+		_ring.inlay(shapes,parent,face,size,mark)
 	var side := across if mark&32 else -across
+	if _ring==null and (mark>>12)%100<variation*48:
+		# An occasional worn edge; the shallow steps sit inside the face.
+		var bite := minf(width*0.14,0.0625)
+		var edge := axis if mark&64 else -axis
+		var along := length*0.5-bite*((mark>>18)%4)
+		var chip := face+edge*along+side*(width*0.5)
+		var cut := shapes.color(tint).lerp(Color(mortar_color(style)),0.55).to_html(false)
+		shapes.box(parent,chip-edge*bite-side*bite*0.5,axis*bite*2+across*bite+Vector3.UP*0.008,cut)
+		if mark&256:
+			shapes.box(parent,chip-edge*bite*0.5-side*bite*1.5,axis*bite+across*bite+Vector3.UP*0.008,cut)
 	if mark%100<float(style.get("broken",0.11))*100:
-		# A short, turned fissure from one edge.
-		var start := face+side*width*0.5+axis*(left-right)*0.5
-		var crack := String(style.get("crack","5e6968"))
-		shapes.box(parent,start-side*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
-		shapes.box(parent,start-side*(pitch*2+0.012)+axis*pitch*0.5,axis*(pitch+0.024)+across*0.024+Vector3.UP*0.009,crack)
-		shapes.box(parent,start-side*(pitch*3+0.024)+axis*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
+		_fissure(face,size,mark,style)
 	if style.has("moss") and mark%997<float(style.get("moss_chance",0.1))*997:
 		var joint := face-side*width*0.5-Vector3.UP*0.032
 		shapes.box(parent,joint,axis*length*0.31+across*0.044+Vector3.UP*0.052,style["moss"])
 		if foliage != null and mark%3!=0:
 			foliage.plant(joint,0,0.2+0.03*(mark%6),float(mark%13)*0.5)
+
+
+func _fissure(face: Vector3, size: Vector3, mark: int, style: Dictionary) -> void:
+	var axis := Vector3.RIGHT if size.x>=size.z else Vector3.BACK
+	var across := Vector3.BACK if size.x>=size.z else Vector3.RIGHT
+	var side := across if mark&32 else -across
+	var length := size.dot(axis)
+	var width := size.dot(across)
+	# A short, turned fissure from one edge.
+	var pitch := minf(width*0.108,0.0625)
+	var offset := ((mark>>8)%7-3)*length*0.1
+	var start := face+side*width*0.5+axis*offset
+	var turn := axis*pitch if mark&4096 else -axis*pitch
+	var crack := String(style.get("crack","5e6968"))
+	shapes.box(parent,start-side*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
+	shapes.box(parent,start-side*(pitch*2+0.012)+turn*0.5,axis*(pitch+0.024)+across*0.024+Vector3.UP*0.009,crack)
+	shapes.box(parent,start-side*(pitch*3+0.024)+turn,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
 
 func _free(start: Vector2i, across: int, deep: int, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool]) -> bool:
 	for y: int in deep:
@@ -526,16 +735,16 @@ func edge(cell: Vector2i, cells: Dictionary[Vector2i,String]) -> void:
 		var drift: float = noise.get_noise_2d(cell.x*2.2,cell.y*2.2)*0.30
 		# An uneven soil shoulder overlaps both original tiles and hides their hard seam.
 		var mud_at: Vector3 = edge_at+outward*drift
-		shapes.shard(parent,mud_at+Vector3(0,0.014,0),Vector3(0.70,0.025,0.80),String(tints.get("mud","91805c" if paved else "ae9669")),rng.randi(),rng.randf()*TAU)
+		_sediment(mud_at,Vector3(0.60,0.018,0.68),String(tints.get("mud","91805c" if paved else "ae9669")),rng.randi(),rng.randf())
 		if not paved:
 			var bank_at: Vector3 = edge_at+outward*(0.18+drift)+along*rng.randf_range(-0.13,0.13)
-			shapes.shard(parent,bank_at+Vector3(0,0.031,0),Vector3(rng.randf_range(0.42,0.67),0.035,rng.randf_range(0.38,0.66)),String(tints.get("bank","718a50")),rng.randi(),rng.randf()*TAU)
+			_sediment(bank_at,Vector3(rng.randf_range(0.42,0.67),0.033,rng.randf_range(0.38,0.66)),String(tints.get("bank","718a50")),rng.randi(),rng.randf())
 		if paved and rng.randf()<0.67:
 			var curb_at: Vector3 = edge_at+outward*(0.10+drift)+along*rng.randf_range(-0.08,0.08)
 			shapes.shard(parent,curb_at+Vector3(0,0.055,0),Vector3(0.24,0.14,rng.randf_range(0.32,0.49)),"8c9680",rng.randi(),atan2(outward.z,outward.x)+rng.randf_range(-0.12,0.12))
 		for chip: int in rng.randi_range(2,4):
 			var chip_at: Vector3 = edge_at+outward*rng.randf_range(-0.23,0.52)+along*rng.randf_range(-0.30,0.30)
-			shapes.shard(parent,chip_at+Vector3(0,0.04,0),Vector3(rng.randf_range(0.06,0.17),0.065,rng.randf_range(0.07,0.2)),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[chip%3]),rng.randi(),rng.randf()*TAU)
+			_scree_stone(chip_at,Vector3(rng.randf_range(0.06,0.17),0.08,rng.randf_range(0.07,0.2)),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[chip%3]),false,1.0)
 		for tuft: int in 2:
 			var tuft_at: Vector3 = edge_at+outward*rng.randf_range(0.03,0.55)+along*rng.randf_range(-0.25,0.25)
 			foliage.plant(tuft_at,1 if rng.randf()<0.17 else 0,rng.randf_range(0.32,0.73),rng.randf()*TAU)
@@ -546,13 +755,35 @@ func _spill(p: Vector3, outward: Vector3) -> void:
 	var along := Vector3(-outward.z,0,outward.x)
 	var edge_at: Vector3 = p+outward*0.25
 	if rng.randf()<0.4:
-		shapes.shard(parent,edge_at-outward*rng.randf_range(0.02,0.12)+along*rng.randf_range(-0.15,0.15)+Vector3(0,0.05,0),Vector3(rng.randf_range(0.25,0.45),0.012,rng.randf_range(0.2,0.4)),String(tints.get("dust","ae976d")),rng.randi(),rng.randf()*TAU)
+		_sediment(edge_at-outward*rng.randf_range(0.02,0.12)+along*rng.randf_range(-0.15,0.15)+Vector3(0,0.046,0),Vector3(rng.randf_range(0.25,0.45),0.009,rng.randf_range(0.2,0.4)),String(tints.get("dust","ae976d")),rng.randi(),rng.randf())
 	if rng.randf()<0.25:
 		var size: float = rng.randf_range(0.14,0.3)
 		shapes.shard(parent,edge_at+outward*rng.randf_range(0.08,0.4)+along*rng.randf_range(-0.2,0.2)+Vector3(0,size*0.15,0),Vector3(size*1.3,size*0.45,size),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[rng.randi_range(0,2)]),rng.randi(),rng.randf()*TAU)
 	for grit: int in rng.randi_range(0,2):
 		shapes.shard(parent,edge_at+outward*rng.randf_range(-0.1,0.45)+along*rng.randf_range(-0.25,0.25)+Vector3(0,0.035,0),Vector3(rng.randf_range(0.05,0.11),0.05,rng.randf_range(0.05,0.12)),String(tints.get("grit","b8ad8b")),rng.randi(),rng.randf()*TAU)
 
+## A clod has two worn edges at different offsets. Both are sunk into
+## the bed, with just a low step showing at the edge of the grass.
+func _sediment(at: Vector3, span: Vector3, tint: String, mark: int, cut: float = 0.5) -> void:
+	var along := Vector3.RIGHT if span.x>=span.z else Vector3.BACK
+	var across := Vector3(along.z,0,along.x)
+	var width := span.dot(across)
+	var length := span.dot(along)
+	var depth := 0.04
+	var ridge := at + Vector3.UP*(span.y-depth*0.5)
+	var rise := Vector3.UP*depth
+	var lip := width*(0.21+cut*0.14)
+	shapes.box(parent,ridge,along*length+across*(width-2*lip)+rise,tint)
+	for end: int in 2:
+		var bits := mark>>(end*7)
+		var start := length*0.06*(1+bits%5)
+		var stop := length*0.06*(1+(bits>>4)%5)
+		var centre := ridge+along*((start-stop)*0.5)+across*((end-0.5)*(width-lip))
+		shapes.box(parent,centre-Vector3.UP*span.y*0.31,along*(length-start-stop)+across*lip+rise,tint)
+
+
+## In a hollow the water lies level. The local wear field that sank the
+## flags shapes the exposed shoulders, drying from the outside in.
 func puddles() -> void:
 	for patch: Dictionary in weather:
 		var pos: Array = patch["at"]
@@ -560,21 +791,38 @@ func puddles() -> void:
 		var center := Vector3(float(pos[0])/32,0,float(pos[1])/32)
 		var size := Vector3(float(radius[0])/16,0.025,float(radius[1])/16)
 		var water: bool = patch.get("water",false)
-		for lobe: int in 3:
-			var at: Vector3 = center+Vector3((lobe-1)*size.x*0.16,0.024,sin(lobe*3.0)*size.z*0.17)
-			shapes.shard(parent,at,size*Vector3(0.65,1,0.72),"746d53",lobe*2,0.12*lobe)
-			if water:
-				shapes.shard(parent,at+Vector3(0,0.017,0),size*Vector3(0.54,0.3,0.61),"527581",lobe*2,0.12*lobe)
+		var clay := Color(String(tints.get("mud","796b58")))
+		var tones: Array[String] = [clay.lightened(0.14).to_html(false),clay.lightened(0.07).to_html(false),clay.darkened(0.04).to_html(false),"617579:gloss"]
+		var levels: Array[float] = [0.017,0.026,0.021,0.032]
+		# Offset the entire bed a quarter pixel. Its vertical faces would
+		# otherwise coincide with the 16 px ground cells under the mud.
+		var bed := center+Vector3(1,0,1)/128.0
+		var width := ceili(size.x*4)
+		var depth := ceili(size.z*4)
+		for z: int in range(-depth,depth):
+			# Join adjoining blocks of the same level in a row.
+			var start := -width
+			var band := -1
+			for x: int in range(-width,width+1):
+				var at := center+Vector3(x+0.5,0,z+0.5)*0.125
+				var worn := wear(at) if x<width else 0.0
+				var next := -1 if worn<0.22 else clampi(floori((worn-0.22)*10),0,3 if water else 2)
+				if next==band:
+					continue
+				if band>=0:
+					var p := bed+Vector3((start+x)*0.0625,levels[band]-0.025,(z+0.5)*0.125)
+					shapes.box(parent,p,Vector3((x-start)*0.125,0.05,0.125),tones[band])
+				start = x
+				band = next
 		if water:
-			var mat: StandardMaterial3D = shapes.material("527581")
-			mat.roughness = 0.19
-			mat.metallic = 0.28
 			for glint: int in 4:
-				shapes.tilted_box(parent,center+Vector3(rng.randf_range(-0.4,0.4),0.050,(glint-1.5)*size.z*0.09),Vector3(size.x*rng.randf_range(0.035,0.11),0.005,0.018),"9dafac",Vector3(0,-0.25,0))
+				var gleam := center+Vector3(size.x*rng.randf_range(-0.12,0.12),levels[3]+0.002,(glint-1.5)*size.z*0.077)
+				shapes.box(parent,gleam,Vector3(size.x*rng.randf_range(0.035,0.11),0.004,0.032),"879e99")
 		for pebble: int in 9:
 			var angle: float = rng.randf()*TAU
-			var pebble_at: Vector3 = center+Vector3(cos(angle)*size.x*0.47,0.045,sin(angle)*size.z*0.43)
-			shapes.shard(parent,pebble_at,Vector3(0.16,0.09,0.13),"8b927f",rng.randi(),angle)
+			var pebble_at: Vector3 = center+Vector3(cos(angle)*size.x*0.41,0.016,sin(angle)*size.z*0.41)
+			var side := 0.0625*(1+rng.randi()%2)
+			shapes.box(parent,pebble_at,Vector3(side,0.071,0.09375),"8b927f")
 
 func roots(at: Vector3, scale: float) -> void:
 	shapes.shard(parent,at-Vector3(0,0.015,0),Vector3(1.8*scale,0.12,1.65*scale),"6e7250",rng.randi(),rng.randf()*TAU)
@@ -592,10 +840,17 @@ func dirt(cell: Vector2i) -> void:
 	var p: Vector3 = _point(cell)
 	var grain: float = noise.get_noise_2d(cell.x*1.7,cell.y*1.7)
 	if grain>0.08:
-		shapes.shard(parent,p+Vector3(0,0.007,0),Vector3(0.62,0.016,0.46),String(tints.get("dust","ae976d")),rng.randi(),rng.randf()*TAU)
+		var chip := rng.randi()
+		var reach := rng.randf()
+		var span := Vector3(0.19+reach*0.29,0.007,0.11+0.24*grain)
+		if chip&128:
+			span = Vector3(span.z,span.y,span.x)
+		var offset := Vector3((chip%5-2)*0.0625,0,((chip>>4)%5-2)*0.0625)
+		_sediment(p+offset,span,String(tints.get("dust","ae976d")),chip,reach)
 	if rng.randf()<0.32:
 		var at: Vector3 = p+Vector3(rng.randf_range(-0.24,0.24),0.025,rng.randf_range(-0.24,0.24))
-		shapes.shard(parent,at,Vector3(0.09,0.035,0.12),String(tints.get("grit","b8ad8b")),rng.randi())
+		var width := 0.0625 if rng.randi()%3 else 0.125
+		shapes.box(parent,at-Vector3.UP*0.011,Vector3(width,0.039,0.0625),String(tints.get("grit","b8ad8b")))
 
 ## A forest floor (layout `ground`, style "litter"): a tile in broad tint patches strewn with
 ## fallen needles (`needles`: colours, `strew`: about how many to a tile), the odd cone,
@@ -851,9 +1106,40 @@ func _lay_boards(chunks: Dictionary, start: Vector2i, count: int) -> void:
 var _ice_corners: Dictionary[Vector2i,int] = {}
 var _sheets: Dictionary[Array,Array] = {}
 
+## Staggered sheets of ice. The interior is left unbroken, with short
+## hairlines on the edges where the blocks touch and air has frozen in.
+func _ice_course(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	var row := floori(cell.y / 32.0)
+	var shift := Shapes.place_seed(row, 171)
+	var span := 2 + shift % 3
+	var col := floori(cell.x / 16.0) + shift % span
+	var block := Shapes.place_seed(floori(float(col) / span), row, 287)
+	var shade := growth * 0.64 + 0.48 + (block % 7 - 3) * 0.032
+	var index := roundi(clampf(shade, 0.0, 1.0) * (colors.size() - 1))
+	shapes.box(parent, p - Vector3.UP * 0.06, Vector3(0.5, 0.12, 0.5), colors[index])
+	if posmod(cell.y, 32) == 8 or posmod(col, span) == 0:
+		var horizontal := posmod(cell.y, 32) == 8
+		var edge := Vector3.RIGHT if horizontal else Vector3.BACK
+		var inward := Vector3.BACK if horizontal else Vector3.RIGHT
+		var start := p - inward * 0.238
+		var cut := Shapes.spot_rng(p, 160)
+		if cut.randf() < float(style.get("cracks", 0.42)):
+			var size := edge * cut.randf_range(0.18, 0.49) + Vector3.UP * 0.006 + inward * 0.019
+			shapes.box(parent, start + Vector3.UP * 0.003, size, style.get("crack", "558697"))
+		if cut.randf() < float(style.get("frost", 0.23)):
+			var flake := start + Vector3.UP * 0.011 - edge * 0.18
+			for i: int in cut.randi_range(2, 5):
+				var size := Vector3(cut.randf_range(0.039, 0.096), 0.013, cut.randf_range(0.042, 0.082))
+				shapes.box(parent, flake, size, style.get("frost_color", "b4dce6"))
+				flake += edge * cut.randf_range(0.041, 0.091) + inward * cut.randf_range(-0.026, 0.053)
+
+
 ## 玄冰 (layout `ground`, style "ice"; lakebottom1.c: 冰的色泽纯正洁白): a floor of ice, polished by
 ## nothing but cold, pale in broad patches, frost in specks and hair cracks running through it.
 func ice(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	if style.get("courses", false):
+		_ice_course(cell, p, colors, growth, style)
+		return
 	if style.get("glacier",false):
 		if not _sheets.has(colors):
 			_sheets[colors] = []
@@ -904,7 +1190,8 @@ func finish_glacier() -> void:
 ## Loose ground on a wild map (layout `ground`, style "scree"): a tile in broad tint
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary, cells: Dictionary[Vector2i,String]) -> void:
-	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
+	var shade := clampf(growth+0.5,0.0,1.0)*(colors.size()-1)
+	var tint := String(colors[roundi(shade)])
 	# A worn strip between flagstones shares the path tile with dirt spurs.
 	# At a bend it can occupy two adjacent rows.
 	if style.has("inlaid_rut"):
@@ -920,14 +1207,20 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 	if style.has("wheel_rut"):
 		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
 		return
-	var packed := bool(style.get("packed",false)) or style.has("paddock")
+	var packed := bool(style.get("packed",false)) or style.has("paddock") or style.has("lava")
 	var shoulder := 0.0
 	if packed:
 		shoulder = _shoulder(cell,cells)
-		if style.has("paddock"):
+		if style.has("lava"):
+			_lava(cell,colors,style["lava"],shoulder)
+		elif style.has("shale"):
+			_shale(cell,colors,shoulder,style["shale"])
+		elif style.has("paddock"):
 			_paddock(cell,colors,shoulder,style["paddock"])
 		else:
 			_packed_earth(cell,colors,shoulder)
+			if style.has("treads"):
+				_treads(cell, style["treads"], shoulder)
 			if shoulder==1.0 and not style.get("verge",[]).is_empty():
 				_turf_edge(cell,cells,style["verge"],colors)
 	else:
@@ -936,6 +1229,12 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 			var sheet := limestone if style.get("limestone",false) else loess
 			sheet.collect(cell,Color(tint),CORNERS)
 			depth += 0.016 # Hide the plinth under the continuous surface.
+		elif not is_equal_approx(shade,roundf(shade)):
+			# Half-tones between neighbouring ochres soften the large steps
+			# in a loose track. Keep the sharper faces of the chips on top.
+			var from := Color(String(colors[floori(shade)]))
+			var to := Color(String(colors[ceili(shade)]))
+			tint = from.lerp(to,snappedf(shade-floorf(shade),0.25)).to_html(false)
 		shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
 	var pebbles: Array = style.get("pebbles",["9a8d72","847a64","b0a283","6f6656"])
 	var density: float = float(style.get("gravel",0.7))
@@ -948,7 +1247,15 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 		var size: float = rng.randf_range(0.18,0.34)
 		_scree_stone(p+Vector3(rng.randf_range(-0.12,0.12),size*0.18,rng.randf_range(-0.12,0.12)),Vector3(size*1.3,size*0.7,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),packed,shoulder)
 	if style.get("wet",false) and rng.randf()<float(style.get("wet_chance",0.12)):
-		shapes.shard(parent,p+Vector3(rng.randf_range(-0.15,0.15),0.008,rng.randf_range(-0.15,0.15)),Vector3(rng.randf_range(0.18,0.4),0.012,rng.randf_range(0.14,0.3)),String(style.get("sheen","4c5a5c"))+":gloss",rng.randi(),rng.randf()*TAU)
+		# A short wet seam in a depression, broken by the raised stones.
+		var where := p+Vector3(rng.randf_range(-0.15,0.15),0,rng.randf_range(-0.15,0.15))
+		var span := Vector3(rng.randf_range(0.18,0.4),0.016,rng.randf_range(0.09,0.19))
+		var mark := rng.randi()
+		var damp := rng.randf()
+		if mark&128:
+			span = Vector3(span.z,span.y,span.x)
+		if growth<0.11 or damp<0.24:
+			_sediment(where,span,String(style.get("sheen","4c5a5c"))+":gloss",mark,damp)
 
 
 ## Traffic packs the middle flat. Loose soil banks up against the actual
@@ -988,6 +1295,101 @@ func press_wheels(points: Array, gauge: float) -> void:
 					_wheel_marks[at] = 1
 
 
+## Cooled lava. The same cellular field gives each plate its own tone and
+## the difference between the two nearest distances marks a fracture.
+## Keep the field continuous across tiles, independent of the scatter RNG.
+var _plates: FastNoiseLite
+var _fractures: FastNoiseLite
+
+func _lava(cell: Vector2i, colors: Array, lava: Array, shoulder: float) -> void:
+	if _plates == null:
+		_plates = FastNoiseLite.new()
+		_plates.noise_type = FastNoiseLite.TYPE_CELLULAR
+		_plates.fractal_type = FastNoiseLite.FRACTAL_NONE
+		_plates.frequency = 1.0/39.0
+		_plates.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
+		_plates.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		_fractures = _plates.duplicate() as FastNoiseLite
+		_fractures.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	# Two-pixel steps for narrow cracks. Combine identical rows and runs
+	# so an unbroken stretch of rock still takes just one box per tile.
+	# The outer three tiles cool and close up towards the bank.
+	var rim := maxf(0.0,shoulder*2.0-1.0)
+	var rows: Array[PackedInt32Array] = []
+	for z: int in range(-7,8,2):
+		var samples := PackedInt32Array()
+		for x: int in range(-7,8,2):
+			samples.append(_crust(Vector2(cell+Vector2i(x,z)),colors.size(),lava.size(),rim))
+		rows.append(samples)
+	var north := 0
+	for south: int in range(1,rows.size()+1):
+		var row := rows[north]
+		if south<rows.size() and rows[south]==row:
+			continue
+		var start := 0
+		while start<row.size():
+			var tone := row[start]
+			var end := start+1
+			while end<row.size() and row[end]==tone:
+				end += 1
+			var at := _point(cell+Vector2i(start+end-8,north+south-8))
+			var size := Vector3((end-start)/16.0,0.14,(south-north)/16.0)
+			var top := clampf((tone-1)*0.007,-0.012,0.028)
+			var tint: String = lava[-tone-1] if tone<0 else colors[tone]
+			shapes.box(parent,at+Vector3.UP*(top-0.07),size,tint)
+			start = end
+		north = south
+
+
+## Non-negative tones run from the bed to the lifted lip. Negative tones
+## pick from the lava palette, from banked coals to an incandescent core.
+func _crust(at: Vector2, stone_count: int, heat_count: int, rim: float) -> int:
+	var chip := noise.get_noise_2dv(at*1.9)
+	var sample_at := Vector2(at.x*0.8-at.y*0.23,at.y+at.x*0.34) + Vector2(4,3)*chip
+	var gap := 1.0 + _fractures.get_noise_2dv(sample_at)
+	if gap<0.077+chip*0.02-rim*0.026:
+		var heat := noise.get_noise_2dv(at*0.76)-rim*0.21
+		if heat_count==0 or heat<0.045:
+			return 0
+		var core := clampf(heat*1.95-gap*4.0,0.0,1.0)
+		return -1-roundi(core*(heat_count-1))
+	var grade := 0.56+_plates.get_noise_2dv(sample_at)*0.27+chip*0.13
+	if gap<0.16 and chip>-0.05:
+		grade += 0.17
+	return clampi(roundi(grade*(stone_count-1)),0,stone_count-1)
+
+
+## Broad shelves of split rock exposed through the worn track. Sample the
+## grain in world space, so a fracture can cross the trail and its verges.
+func _shale(cell: Vector2i, colors: Array, shoulder: float, rock: Array) -> void:
+	for z: int in [-6,-2,2,6]:
+		for x: int in [-4,4]:
+			var at := cell + Vector2i(x,z)
+			var grain := noise.get_noise_2d(at.x*0.79,at.y*0.79)
+			var chip := noise.get_noise_2d(at.x*2.6,at.y*2.6)
+			var seam := (at.y + at.x*0.28 + grain*24.0 + chip*3.2) / 29.0
+			var row := floori(seam)
+			var cross := (at.x - at.y*0.35 + row*37.0 + grain*24.0) / 53.0
+			var mark := Shapes.place_seed(floori(cross),row)
+			var split := fposmod(seam,1.0)
+			var edge := split < 0.10 or fposmod(cross,1.0) < 0.047
+			var broken := mark%11 < 2 or grain + shoulder*0.23 < -0.18
+			var palette := colors if broken else rock
+			var grade := 0.54 + 0.27*grain + 0.12*chip - 0.22*shoulder
+			var top := 0.0
+			if not broken:
+				grade += 0.045*((mark>>4)%7-3)
+				top = 0.012 + 0.01*((mark>>9)%3)
+				if edge:
+					top -= 0.021
+					grade -= 0.26
+				elif split < 0.22:
+					grade += 0.13
+					top += 0.012
+			var tint := String(palette[clampi(roundi(grade*(palette.size()-1)),0,palette.size()-1)])
+			shapes.box(parent,_point(at)+Vector3.UP*(top-0.07),Vector3(0.25,0.14,0.125),tint)
+
+
 ## Four adjoining clods per ground cell. Sample across the cell boundaries
 ## so the tread reads as connected patches, with no joints between them.
 func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
@@ -997,7 +1399,7 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 			var mark := Shapes.place_seed(at.x,at.y)
 			var bank := noise.get_noise_2d(at.x,at.y)
 			var grit := noise.get_noise_2d(at.x*3.5,at.y*3.5)
-			var value := 0.71+0.32*bank+0.26*grit-0.52*shoulder
+			var value := 0.69+0.39*bank+0.16*grit-0.47*shoulder
 			var index := clampi(roundi(value*(colors.size()-1)),0,colors.size()-1)
 			var top := 0.015*roundi(1.6*shoulder+grit*1.35+0.2)
 			var tread: int = _wheel_marks.get(at,0)
@@ -1010,6 +1412,37 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 				var face := Vector3(1 if mark&8 else -1,0,1 if mark&16 else -1)
 				var fleck := clampi(index+(1 if mark&32 else -1),0,colors.size()-1)
 				shapes.box(parent,p+face*0.0625+Vector3.UP*top,Vector3(0.125,0.025,0.125),colors[fleck])
+
+
+## Flat pieces of local rock pressed into earth. Give each tile a few
+## samples of the same staggered bed, so worn tops and chipped corners
+## can cross cell boundaries without drawing beyond the path.
+func _treads(cell: Vector2i, stone: Array, shoulder: float) -> void:
+	for z: int in [-6, -2, 2, 6]:
+		for x: int in [-6, -2, 2, 6]:
+			var at := cell + Vector2i(x, z)
+			var bank := noise.get_noise_2d(at.x, at.y)
+			var row := floori((at.y + bank * 9.0) / 21.0)
+			var col := floori((at.x + row * 17) / 35.0)
+			var seed := Shapes.place_seed(col, row, 391)
+			var chip := noise.get_noise_2d(at.x * 4.0, at.y * 4.0)
+			var wear := bank * 0.72 + chip * 0.18 - shoulder * 0.42
+			if wear + float(seed % 11) * 0.057 < 0.35:
+				continue
+			var u := absf(at.x + row * 17 - (col + 0.5) * 35.0) / 17.0
+			var v := absf(at.y + bank * 9.0 - (row + 0.5) * 21.0) / 10.5
+			var rim := maxf(maxf(u, v), (u + v) * 0.63) + chip * 0.14
+			if rim > 0.94:
+				continue
+			var level := 0.63 + 0.047 * ((seed >> 4) % 7 - 3) + chip * 0.16
+			var top := 0.053 + 0.006 * ((seed >> 9) % 4)
+			if rim > 0.78:
+				level -= 0.29
+				top -= 0.018
+			elif rim > 0.64:
+				level += 0.12
+			var face := clampi(roundi(level * (stone.size() - 1)), 0, stone.size() - 1)
+			shapes.box(parent, _point(at) + Vector3.UP * (top - 0.05), Vector3(0.125, 0.1, 0.125), stone[face])
 
 
 ## Broken turf beside packed soil. Follow the real grass boundary, never
@@ -1133,25 +1566,26 @@ func _hoof_cut(at: Vector2i, colors: Array, tone: int, top: float, depths: Packe
 func _scree_stone(at: Vector3, size: Vector3, tint: String, packed: bool, shoulder: float) -> void:
 	# Use the same draws on all surfaces so dressing a road cannot move the trees.
 	var mark := rng.randi()
-	var yaw := rng.randf()*TAU
-	if not packed:
-		shapes.shard(parent,at,size,tint,mark,yaw)
-		return
-	# Half-buried chips gather at the edges. Keep the well-trodden lane clear.
-	if mark%100 > 27+71*shoulder:
+	var scatter := rng.randf()
+	# Cut by the same veins across neighbouring cells. Some stretches
+	# are swept bare. Gather the larger pieces on their own beds of chips.
+	var bed := noise.get_noise_2d(at.x*54.0,at.z*54.0)
+	var share := 0.27+0.71*shoulder if packed else 0.57+0.26*shoulder
+	if (packed or size.z<0.18) and scatter>share+bed*0.85:
 		return
 	var chip := size.snapped(Vector3(0.0625,0.03125,0.0625))
-	chip.y = clampf(chip.y,0.0625,0.125)
+	chip.y = clampf(chip.y,0.0625,0.15625)
 	at = at.snapped(Vector3(0.0625,0.0,0.0625))
 	at.y = 0.026*shoulder
 	shapes.box(parent,at,chip,tint)
-	if mark%4==0 or chip.x>0.2:
+	if mark%5==0 or chip.x>0.2:
 		var dir := Vector3.RIGHT if mark&16 else Vector3.BACK
 		if mark&32:
 			dir = -dir
-		var beside := at+dir*(chip.dot(dir.abs())*0.5+0.065)
-		shapes.box(parent,beside,Vector3(0.125,0.075,0.125),tint)
-		shapes.box(parent,beside+Vector3(dir.z,0,dir.x)*0.125,Vector3(0.0625,0.055,0.0625),tint)
+		var beside := at+dir*(chip.dot(dir.abs())*0.5+0.0625)
+		shapes.box(parent,beside,Vector3(0.125,chip.y*0.72,0.125),tint)
+		if chip.x>0.2:
+			shapes.box(parent,beside+Vector3(dir.z,0,dir.x)*0.09375,Vector3(0.0625,0.055,0.0625),tint)
 
 
 ## The groove follows the transport lane's own cells. Stone shoulders

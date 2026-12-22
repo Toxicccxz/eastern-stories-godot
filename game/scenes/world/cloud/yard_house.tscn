@@ -255,7 +255,7 @@ layout_path = "res://data/cloud/voxel/yard_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, -192)
-metadata/look = {"kind": "pavilion", "ruined": true, "height": 2.4, "occludes": true}
+metadata/look = {"kind": "pavilion", "ruined": true, "height": 2.4, "occludes": true, "roof": "506356", "timber": "594736"}
 metadata/footprint = Vector2(128, 128)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

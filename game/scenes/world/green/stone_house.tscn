@@ -331,22 +331,22 @@ layout_path = "res://data/green/voxel/stone_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-696, 200)
-metadata/look = {"kind": "stone_seat", "rotation": 90}
+metadata/look = {"kind": "stone_seat", "rotation": 90, "colors": ["49565a", "93a199", "627771"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-696, 328)
-metadata/look = {"kind": "stone_seat", "rotation": 90, "seed": 4}
+metadata/look = {"kind": "stone_seat", "rotation": 90, "seed": 4, "colors": ["56605e", "8d9789", "6a7667"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-352, -504)
-metadata/look = {"kind": "buddha", "occludes": true}
+metadata/look = {"kind": "buddha", "occludes": true, "stone": ["828879", "b4bba1", "525c5a"], "robe": "597677", "pearl": "bcf8f5", "base": "454646", "height": 4.12, "range": 9.6}
 metadata/footprint = Vector2(96, 80)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-336, -400)
-metadata/look = {"kind": "incense_burner", "size": [32, 32]}
+metadata/look = {"kind": "incense_burner", "size": [32, 32], "cast": "iron", "lit": true, "draught": 0.18, "smoke": "cbd8ca"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="RoomLife" type="Node" parent="."]

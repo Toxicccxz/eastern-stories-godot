@@ -50,6 +50,32 @@ var counts_as: StringName = &""
 ## next round; landed, it waits for the next round as any hold's. No cap is raised: one hand won a
 ## round, as ever, and one hold a round.
 var holds_till_blow: bool = false
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): under 战斗拍数 it costs no hand of the round
+## (「解缆」: the stance is taken with the move, not instead of one); its inner force and the
+## performs' shared cooldown are what it costs.
+var costs_no_hand: bool = false
+## A start-of-round reminder reads the original file's cost even for a renamed move.
+var reminder_skill: StringName
+var reminder_rule: StringName
+## A lesson carried over to a weapon taught by the wielder's current family.
+var cross_weapon_art: StringName = &""
+var answers_heavy_miss: bool = false
+
+
+func miss_ready(_state: CharacterState, _catalog: ContentCatalog) -> bool:
+	return false
+
+
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): played as its performer's hold of the round
+## (holds_till_blow), the percent their first blow carries — on its attack power and on its damage —
+## in the round the hand that hold brings comes to them (early, or with the next round); 0 none.
+func held_edge_percent(_catalog: ContentCatalog) -> int:
+	return 0
+
+
+## Dodge/parry while guarding, then attack/damage on one stroke if the guard succeeds.
+func guard_edge_percent(_catalog: ContentCatalog) -> int:
+	return 0
 
 
 func perform(_context: SpecialContext) -> bool:
@@ -65,3 +91,10 @@ func hint(_catalog: ContentCatalog) -> String:
 ## with the one it named as `context.target`. The entry's applies are gone already.
 func remove_effect(_context: SpecialContext, _entry: CharacterTimedApplies.Entry) -> void:
 	pass
+
+
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): the percent off the damage of the move that meets
+## this perform's 守势 (earns_on_next_blow) — CombatRoundModifiers.Fighter.taken_percent while it
+## stands; 0: none.
+func softens(_catalog: ContentCatalog) -> int:
+	return 0

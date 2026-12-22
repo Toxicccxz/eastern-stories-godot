@@ -310,6 +310,9 @@
 		"native.npc.city_cutpurse": "still",
 		"native.npc.city_scholar": "still",
 		"native.npc.city_soup": {"mode": "still", "gesture": "wipe"},
-		"native.npc.city_nuts": {"mode": "still", "gesture": "wipe"}
+		"native.npc.city_nuts": {"mode": "still", "gesture": "wipe"},
+		"native.npc.junior_brother": "still",
+		"native.npc.junior_brother_reciting": {"mode": "still", "gesture": "teach"},
+		"native.npc.junior_brother_drilling": {"mode": "work", "radius": 12, "gesture": "drill"}
 	}
 }

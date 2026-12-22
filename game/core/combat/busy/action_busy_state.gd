@@ -5,10 +5,15 @@ extends RefCounted
 ## function interrupt handlers are deliberately not representable here.
 var _busy_value: int = 0
 var _interrupt_threshold: int = 0
-## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform whose own busy this is (hasten.c's
-## 3 after 「玄羽乱舞」), &"" for any other busy or once that opening is spent; a perform that
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform whose own busy this is (after
+## 「玄羽乱舞」: hasten.c's 3, the game's 2), &"" for any other busy or once that opening is spent; a perform that
 ## may be played in it (PerformFunction.in_busy_of) asks it. Not saved: Continue starts no fight.
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): BY_FOE for a busy an enemy put them in (a 重 that
+## landed: 失衡; SpecialContext.restrain(): 封, 困), which 「寂识·止念」 answers.
 var left_by: StringName = &""
+
+## left_by for a busy an enemy's blow or special left (not the fighter's own doing).
+const BY_FOE: StringName = &"@foe"
 
 var busy_value: int:
 	get:
@@ -54,6 +59,15 @@ func advance() -> bool:
 	_interrupt_threshold = 0
 	left_by = &""
 	return changed
+
+
+## 师娘线修补二 甲: a move played in this busy (PerformFunction / ConjureFunction.in_busy_of) takes
+## `beats` off it, never below none, and spends the opening it was played in. A busy of ES2's
+## negative kind is left as it is.
+func ease(beats: int) -> void:
+	if _busy_value > 0 and beats > 0:
+		_busy_value = maxi(_busy_value - beats, 0)
+	left_by = &""
 
 
 ## feature/action.c uses a strict busy < interrupt comparison and clears only

@@ -16,11 +16,25 @@ const Garden = preload("res://presentation/voxel/props/voxel_garden.gd")
 const Household = preload("res://presentation/voxel/props/voxel_household.gd")
 const Critter = preload("res://presentation/voxel/actors/voxel_critter.gd")
 const PetalDrift = preload("res://presentation/voxel/terrain/voxel_petal_drift.gd")
+const Canvas = preload("res://presentation/voxel/props/voxel_canvas.gd")
+const TiledRoof = preload("res://presentation/voxel/props/voxel_tiled_roof.gd")
 const UNIT: float = 32.0
 ## Kinds hung overhead, between the camera and whoever walks beneath (a lantern over a shop's
 ## counter covered the head of the player standing there to trade, owner 2026-11-11): they open
 ## over a person like any occluder (VoxelOcclusion) unless their look says `occludes: false`.
 const OVERHEAD_KINDS: Array[String] = ["hanging_lantern","lantern_string","hanging_rope"]
+## Gate roofs, screens, tall fittings and even a shop flag can cover a whole face from
+## one of the two street views. As with hanging lanterns, a look can opt out explicitly.
+const SIGHT_BLOCKERS: Array[String] = [
+	"gate_tower", "gateway", "compound_wall", "city_wall", "moon_gate", "overhang", "screen_wall",
+	"pavilion", "pavilion_post", "pole_eaves", "stair_run", "column", "tent_pole", "post",
+	"sign", "pole_banner", "flagpole", "lantern_post", "bookcase", "shelf", "empty_shelf",
+	"silk_curtain", "curtain", "shrine_niche", "deity", "temple_bell", "stele", "beast_statue",
+	"stone_door", "red_door", "iron_palisade", "fence", "banner", "stall", "cart",
+	"lamp_stand", "wall_lantern", "stone_lantern", "brazier", "incense_burner", "altar_terrace",
+	"jetty", "ferry", "torch", "brick_shrine", "crack", "vines", "animal_hide",
+	"cave_mouth", "cairn", "reeds", "cobweb", "rockery", "standing_rock",
+]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
 ## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
@@ -191,6 +205,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
 	tree_shapes.barks = flora.get("bark_colors",{})
+	tree_shapes.jade_bamboo = bool(flora.get("jade_bamboo",false))
 	# flora `areas`: [{"rect": px, overrides}] for a stretch inside a zone (npath3's starved
 	# pines); they come before the zones, so the smaller patch wins. An area's or zone's
 	# `crown_colors` override the map's species by species (`merge_flora`).
@@ -234,7 +249,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	for prop: Dictionary in layout.get("props", []):
 		if prop.has("verge") and prop.get("ruts",false):
 			_cart_tracks.append(prop)
-		if prop.get("kind","") in ["stairwell","drop"]:
+		if prop.get("kind","") == "dry_shaft":
+			# The passage is both the mouth and the hole under its masonry.
+			for area: Node in areas:
+				if area is WorldPassageArea2D and area.portal_id == StringName(prop["on_passage"]):
+					floor_openings.append(area.global_rect())
+					break
+		elif prop.get("kind","") in ["stairwell","drop"]:
 			var at: Array = prop["at"]
 			var size: Array = prop["size"]
 			var extent := Vector2(size[0],size[1])
@@ -329,6 +350,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		for node: Node in furnishings.get_children():
 			var piece := furnishing(node as Node2D)
 			pieces.append(piece)
+			if piece.has("paving_ring"):
+				ground.set_ring((node as Node2D).global_position, piece["paving_ring"])
 			if (piece["kind"] == "dig_pit" and piece.has("strata")) or (piece["kind"] == "derrick" and piece.get("haul", false)):
 				var extent: Vector2 = node.get_meta("footprint")
 				# Keep one cell beneath the broken rim. The shaft lines the cut.
@@ -345,6 +368,26 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
+	# Roofs lift before the player can reach anyone inside. The walls
+	# supply their dimensions and position for both cloth and tile.
+	for i: int in _wall_rects.size():
+		var look: Dictionary = wall_looks[i]
+		if not look.has("canopy") and not look.has("tile_roof"):
+			continue
+		var rect := _wall_rects[i]
+		var span := rect.size / UNIT
+		var frame := _node(point(rect.get_center()) + Vector3.UP * (wall_height + 0.35))
+		var roof := _node(Vector3.ZERO, frame)
+		if look.has("tile_roof"):
+			TiledRoof.build(shapes, roof, span, look, ambience)
+		else:
+			Canvas.fly(shapes, roof, span, look)
+		occluders.append({"node":frame})
+		cutaway_roofs.append({"node":roof, "half":span * 0.5 + Vector2.ONE * 3.25, "enclosure":rect})
+		await breathe()
+	if leaf_fall != null:
+		# Use the same landing test for litter under trees and windblown leaves.
+		leaf_fall.lands = _leaf_lands
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
@@ -421,7 +464,6 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.finish()
 		await breathe()
 	if leaf_fall != null:
-		leaf_fall.lands = _leaf_lands
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	if outside != null:
 		outside.lower(lowest)
@@ -608,6 +650,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			cells.erase(cell)
 	var step: int = 0
 	terrain_cells = cells
+	if indoor and not ground_styles.has("blocked"):
+		for floor_kind: String in ["floor_wood","floor_shop"]:
+			if ground_styles.get(floor_kind,{}).get("style","")=="slabs":
+				# Extend each room's stone under its own furniture. Keep the blocked
+				# cells for life and movement, even when the paving is continuous.
+				cells = cells.duplicate()
+				_ground_under_blocks(cells)
+				break
 	for cell: Vector2i in cells:
 		step += 1
 		if step%BREATHE_CELLS == 0:
@@ -650,11 +700,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		if style.has("colors"):
 			palette = style["colors"]
 		var size := Vector3(0.5,0.12,0.5)
-		if wood:
+		# Only a plank can reserve neighbouring cells ahead of the stone courses.
+		if wood and style.get("style","")!="slabs":
 			var boards: int = 1
 			for next: int in range(1,rng.randi_range(2,5)):
 				var neighbor := cell+Vector2i(16*next,0)
 				if painted.has(neighbor) or _floor_opening(Vector2(neighbor)) or not cells.get(neighbor,"") in ["floor_wood","floor_shop","blocked"]:
+					break
+				if _ground_style(Vector2(neighbor),cells[neighbor]).get("style","")=="slabs":
 					break
 				painted[neighbor] = true
 				boards += 1
@@ -733,24 +786,28 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 	if wet != null:
 		wet.lay(cells,ground.style_at)
 
-## Outdoors a blocked box (a board, a stone lion) stands on the ground beside it, not on
-## grass: each blocked cell takes the nearest open ground kind along the four axes.
+## A blocked box takes the nearest open ground along the four axes. Indoors
+## only continue stone floors. An explicit stone course takes precedence.
 func _ground_under_blocks(cells: Dictionary[Vector2i, String]) -> void:
 	var under: Dictionary[Vector2i, String] = {}
 	for cell: Vector2i in cells:
-		if cells[cell] != "blocked":
+		if cells[cell] != "blocked" or _ground_style(Vector2(cell),"blocked").get("style","")=="slabs":
 			continue
-		under[cell] = "town_ground"
+		if not indoor:
+			under[cell] = "town_ground"
 		for reach: int in range(1,8):
 			var found: String = ""
 			for shift: Vector2i in [Vector2i(-16,0),Vector2i(16,0),Vector2i(0,-16),Vector2i(0,16)]:
 				var kind: String = cells.get(cell+shift*reach,"")
+				if indoor and kind=="boundary":
+					continue
 				if found.is_empty() and not kind.is_empty() and not kind in ["blocked","wall","wall_wood","shutter","shop_front"]:
 					found = kind
 			if not found.is_empty():
 				if _paddies != null and _ground_style(Vector2(cell), found).get("style", "") == "paddy":
 					found = "grass"
-				under[cell] = found
+				if not indoor or _ground_style(Vector2(cell),found).get("style","")=="slabs":
+					under[cell] = found
 				break
 	for cell: Vector2i in under:
 		cells[cell] = under[cell]
@@ -759,10 +816,22 @@ func _ground_under_blocks(cells: Dictionary[Vector2i, String]) -> void:
 ## grid): a sea that runs on past the map's edge (番坊's coast). Its rects' cells that the
 ## landmass left bare become open water, and a landmass patch that is all water carries no slab,
 ## so the view looks out over the sea to the sky instead of a cut-away edge. The picture only.
+## A list of these entries gives separate shores their own water and reflections.
 func _open_sea(cells: Dictionary[Vector2i, String]) -> void:
-	var sea: Dictionary = water_config.get("open_sea", {})
-	if sea.is_empty():
+	if not water_config.has("open_sea"):
 		return
+	var sea: Variant = water_config["open_sea"]
+	var shores: Array = sea if sea is Array else [sea]
+	for shore: Dictionary in shores:
+		_extend_shore(cells, shore)
+	# A sea in a pit (the 海崖道's drop: cliffs `sink` with the sea at its foot) is open sea too.
+	var open: Array[String] = VoxelWater.KINDS.duplicate()
+	if cliffs != null:
+		for sunk: Variant in cliffs.sink.get("kinds",[]):
+			open.append(String(sunk))
+	landmass.drop_water(cells,open)
+
+func _extend_shore(cells: Dictionary[Vector2i, String], sea: Dictionary) -> void:
 	var kind: String = String(sea.get("kind","deep_water"))
 	for r: Array in sea.get("rects",[]):
 		# Snapped onto the 16 px grid, so every cell it makes is a real cell's centre.
@@ -771,12 +840,6 @@ func _open_sea(cells: Dictionary[Vector2i, String]) -> void:
 				var at := Vector2i(x+8,y+8)
 				if String(cells.get(at,"boundary")) == "boundary":
 					cells[at] = kind
-	# A sea in a pit (the 海崖道's drop: cliffs `sink` with the sea at its foot) is open sea too.
-	var open: Array[String] = VoxelWater.KINDS.duplicate()
-	if cliffs != null:
-		for sunk: Variant in cliffs.sink.get("kinds",[]):
-			open.append(String(sunk))
-	landmass.drop_water(cells,open)
 
 ## Ground kinds a way is surfaced with: where two meet, their seam wanders (`_fray_seams`).
 const SURFACES: Array[String] = ["town_ground","street","floor_yard","rock","path","riverbank","gravel"]
@@ -930,8 +993,20 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 			if look.has("cornice") and height>1.0:
 				_brick_cornice(into,p,height,horizontal,look["cornice"])
 				return
+			if look.has("capstones"):
+				var caps: Array = look["capstones"]
+				var chips := Shapes.spot_rng(p, 793)
+				var top := p + Vector3.UP * (height + chips.randf_range(0.035, 0.058))
+				shapes.box(into,top,Vector3(0.491,0.139,0.491),String(caps[chips.randi_range(0,caps.size()-1)]))
+				for i: int in chips.randi_range(0, 4):
+					var at := top + Vector3(chips.randf_range(-0.16,0.16),0.071,chips.randf_range(-0.18,0.18))
+					shapes.box(into,at,Vector3(0.102,0.012,0.064),String(caps[chips.randi_range(0,caps.size()-1)]))
+				return
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"5c5a52")
 			return
+	if look.has("canopy"):
+		Canvas.curtain(shapes, into, p, height, look, horizontal)
+		return
 	if look.get("style","rock")=="cloth":
 		# 粗略的布料所搭成的营帐 (camp3.c): a tent's wall — coarse cloth between poles, sagging a
 		# little, a seam across it, a patch here and there, a rope along the top.
@@ -949,6 +1024,20 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 	if look.get("style","rock")=="iron_bars":
 		# 铁栅 (canyon3.c): iron bars close set, spiked, rusting, on a stone sill, two rails through them.
 		shapes.box(into,p+Vector3(0,0.1,0),Vector3(0.5,0.2,0.5),String(look.get("sill","7d7262")))
+		if look.get("braced",false):
+			var line := Vector3.RIGHT if horizontal else Vector3.BACK
+			var face := Vector3.BACK if horizontal else Vector3.RIGHT
+			var high := height > 1.0
+			Canvas.verge(shapes, into, p, line, face)
+			var rail: String = look["rail"]
+			shapes.box(into,p+Vector3.UP*0.29,line*0.5+face*0.46+Vector3.UP*0.18,rail)
+			if posmod(floori(line.dot(p)*2.0),6)==0:
+				var y := height+0.39
+				shapes.box(into,p+Vector3.UP*y*0.5,Vector3(0.28,y,0.28),"47291f")
+				for at: float in [0.38,y-0.18]:
+					shapes.box(into,p+Vector3.UP*at,Vector3(0.33,0.12,0.33),"ae7946")
+			if not high:
+				return
 		for bar: int in 2:
 			var offset: float = -0.125+bar*0.25
 			var at := p+(Vector3(offset,0,0) if horizontal else Vector3(0,0,offset))
@@ -1009,10 +1098,14 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 ## leaves its empty corners open. Rows with the same runs merge into one slab.
 func _plinth(cells: Dictionary[Vector2i, String]) -> void:
 	var rows: Dictionary[int, Array] = {}
+	var masonry: Array = palette.get("footing", [])
+	var footprint: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in cells:
 		# A pool indoors (晚月庄's 小花池) sinks below the floor: no plinth over it.
 		if _floor_opening(Vector2(cell)) or water.levels.has(cell):
 			continue
+		if not masonry.is_empty():
+			footprint[cell] = true
 		if not rows.has(cell.y):
 			rows[cell.y] = []
 		rows[cell.y].append(cell.x)
@@ -1041,6 +1134,50 @@ func _plinth(cells: Dictionary[Vector2i, String]) -> void:
 		open = still
 	for slab: Rect2 in slabs:
 		shapes.box(self,point(slab.get_center())-Vector3(0,0.18,0),Vector3(slab.size.x/UNIT,0.14,slab.size.y/UNIT),"776b51")
+
+	# The heavy first course follows the perimeter of the painted floor,
+	# including a nook or a recessed entry. Keep the original clearance
+	# around stairwells and pools, with no ledge running across a hole.
+	if not masonry.is_empty():
+		_courses(footprint,masonry)
+
+
+func _courses(footprint: Dictionary[Vector2i, bool], stone: Array) -> void:
+	for pos: Vector2i in footprint:
+		for side: Vector2i in [Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP]:
+			if footprint.has(pos+side*16):
+				continue
+			var stride := Vector2i(-side.y,side.x)
+			var previous := pos-stride*16
+			if footprint.has(previous) and not footprint.has(previous+side*16):
+				continue
+			var count := 1
+			var next := pos+stride*16
+			while footprint.has(next) and not footprint.has(next+side*16):
+				count += 1
+				next += stride*16
+			_footing(pos,side,stride,count,stone)
+
+
+func _footing(pos: Vector2i, side: Vector2i, stride: Vector2i, count: int, stone: Array) -> void:
+	var front := Vector3(side.x,0,side.y)
+	var along := Vector3(stride.x,0,stride.y)
+	var start := point(Vector2(pos))-along*0.25+front*0.25
+	var vary := Shapes.spot_rng(start, 201)
+	# Dark mortar behind two staggered rows and a more even coping.
+	var mid := start+along*(count*0.25)
+	shapes.box(self,mid-front*0.075-Vector3.UP*0.55,along.abs()*(count*0.5)+front.abs()*0.08+Vector3.UP*0.64,stone[0])
+	for row: int in 2:
+		var offset := 0
+		while offset < count:
+			var units := mini(vary.randi_range(2,4) if offset>0 else 1+row,count-offset)
+			var size := units*0.5
+			var center := start+along*(offset*0.5+size*0.5)-Vector3.UP*(0.388+row*0.314)
+			var depth := vary.randf_range(0.078,0.119)
+			shapes.box(self,center-front*0.023,along.abs()*(size-0.014)+front.abs()*depth+Vector3.UP*0.299,stone[vary.randi_range(0,stone.size()-1)])
+			offset += units
+	shapes.box(self,mid-Vector3.UP*0.153,along.abs()*(count*0.5-0.008)+front.abs()*0.145+Vector3.UP*0.15,stone[-1])
+
 
 ## A narrow tiled cap on the high sections alone. The brackets, end tiles
 ## and uprights are part of the wall, so they disappear with the near side.
@@ -1106,6 +1243,14 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 	var local: Dictionary = _flora_at(Vector2(cell))
 	var density: float = float(local.get("grass_density",0.72)) if grassy else (0.38 if roadside else 0.025)
 	density = float(local.get("density",{}).get(kind,density))
+	# Small flowers spread from the verge into the tread. Seed them separately
+	# so a change in flower density never moves the rest of the planting.
+	if kind == "path" and local.has("trail_flowers"):
+		var flowers := Shapes.spot_rng(p, 344)
+		var chance := float(local["trail_flowers"]) * (1.0 if roadside else 0.11)
+		if flowers.randf() < chance:
+			var bud := p + Vector3(flowers.randf_range(-0.2, 0.2), 0.025, flowers.randf_range(-0.2, 0.2))
+			foliage.plant(bud, flowers.randi_range(1, 4), flowers.randf_range(0.52, 0.81), flowers.randf() * TAU)
 	var tall: Dictionary = _meadow(Vector2(cell),kind)
 	if not tall.is_empty():
 		# Long grass (layout flora `meadows`): taller tufts, thick enough to read as a sward.
@@ -1200,6 +1345,10 @@ func _dress_cliffs() -> void:
 			tree.rotation.y = rng.randf()*TAU
 			tree_shapes.build(tree,shapes,String(choices[rng.randi_range(0,choices.size()-1)]),rng.randi_range(0,5))
 
+## A building's operable gate shares its jambs with the facade: local x
+## from -0.5 to 0.5 spans the opening. The 2D passage stays out in front.
+var portal_frames: Dictionary[StringName,Transform3D] = {}
+
 ## Round arches drawn in buildings' walls (`arches`: those portal ids found on the map).
 var arches_built: int = 0
 
@@ -1215,6 +1364,8 @@ func _building(map: WorldMapController, data: Dictionary) -> void:
 		for passage: Node in areas:
 			if passage is WorldPassageArea2D and String((passage as WorldPassageArea2D).portal_id) == portal_id:
 				entrances.append(point((passage as Node2D).global_position)-center)
+				var frame := VoxelArchitecture.door_frame(entrances[-1],w,d).translated(center)
+				portal_frames[StringName(portal_id)] = frame.scaled_local(Vector3(VoxelArchitecture.doorway_width(data),1,1))
 				if portal_id in data.get("arches",[]):
 					arches.append(entrances[-1])
 	arches_built += arches.size()
@@ -1321,6 +1472,9 @@ func _plant_groves() -> void:
 ## there; NAN off the land's edge, where it falls on out of sight.
 func _leaf_lands(at: Vector3) -> float:
 	var px := Vector2(at.x,at.z)*UNIT
+	# An indoor courtyard has no landmass. Leaves fall past its rim and down open shafts.
+	if indoor and ground_kind(px).is_empty():
+		return NAN
 	if landmass != null and not landmass.contains(px):
 		return NAN
 	return cliffs.height(Vector2i(floori(px.x/16.0)*16+8,floori(px.y/16.0)*16+8)) if cliffs != null else 0.0
@@ -1388,13 +1542,16 @@ func _critters(map: WorldMapController, layout: Dictionary) -> void:
 			critters.append(critter)
 		index += 1
 
-var _static_chunks: Dictionary[Vector2i, Node3D] = {}
+var _static_chunks: Dictionary[Vector3i, Node3D] = {}
 
 ## The shared node the still props of a neighbourhood (a GROVE square) batch in.
-func _static_chunk(at: Vector3) -> Node3D:
-	var chunk := Vector2i(floori(at.x/GROVE),floori(at.z/GROVE))
+## Keep long runs of courtyard walls batched, separate from the solid ground clutter.
+func _static_chunk(at: Vector3, reveal: bool = false) -> Node3D:
+	var chunk := Vector3i(floori(at.x/GROVE), floori(at.z/GROVE), int(reveal))
 	if not _static_chunks.has(chunk):
 		_static_chunks[chunk] = _node()
+		if reveal:
+			occluders.append({"node": _static_chunks[chunk]})
 	return _static_chunks[chunk]
 
 ## The ground style at a spot; an area's edge wanders like a seam between kinds.
@@ -1428,8 +1585,9 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 		random = rng
 	var choices: Array = local.get("tree_types",["pine","broadleaf","broadleaf","slender","shrub"])
 	var species: String = "blossom" if pink else String(choices[random.randi_range(0,choices.size()-1)])
-	var size: float = random.randf_range(0.82,1.32)
+	var size: float = random.randf_range(0.82,1.32) * float(local.get("tree_scale",1.0))
 	var scale := Vector3(size*random.randf_range(0.86,1.18),size*random.randf_range(0.90,1.23),size)
+	scale.y *= float(local.get("tree_height_scale",1.0))
 	var frame := Transform3D(Basis(Vector3.UP,random.randf()*TAU)*Basis.from_scale(scale),at)
 	# Trees near each other share one grove node: one batch per colour and one crown
 	# MultiMesh per silhouette instead of a handful of draws for every tree.
@@ -1442,7 +1600,7 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 	var variant: int = random.randi_range(0,5)
 	tree_shapes.build(_groves[chunk]["node"],shapes,species,variant,frame,_groves[chunk]["crowns"],colors)
 	if leaf_fall != null:
-		leaf_fall.plant(at,species,scale,tree_shapes.leaf_tones(species,variant,colors))
+		leaf_fall.plant(at,species,tree_shapes.leaf_scale(species,scale),tree_shapes.leaf_tones(species,variant,colors))
 	if ground != null and species!="shrub":
 		ground.roots(at,size)
 	for petal: int in 10 if pink else 3:
@@ -1496,11 +1654,12 @@ func _prop(data: Dictionary) -> void:
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
 	var cutaway: bool = data["kind"]=="pavilion_roof" and bool(data.get("cutaway",false))
-	var occludes: bool = cutaway or data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
+	var blocker: bool = data["kind"] in SIGHT_BLOCKERS and not data.has("occludes")
+	var occludes: bool = cutaway or blocker or data.get("occludes", data["kind"] in OVERHEAD_KINDS)
 	var stub: bool = data["kind"] in WALL_STUB_KINDS
-	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
+	var shown_alone: bool = staged or (occludes and not blocker) or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
-		shapes.merge(root,_static_chunk(at))
+		shapes.merge(root, _static_chunk(at, occludes))
 	if staged:
 		# Judged against the player before the build (WorldStoryPresence); with nobody to judge for
 		# (the 沙盘's bake, the preview) what waits for a `present` is off, what lasts `until` is on.
@@ -1513,7 +1672,7 @@ func _prop(data: Dictionary) -> void:
 		var overhang := float(data.get("overhang",0.0))
 		cutaway_roofs.append({"node":drawing,"half":Vector2(w,d)*0.5+Vector2.ONE*overhang})
 	if _draw_kind(shapes,drawing,data,w,d):
-		if staged and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
+		if (staged or data.has("awning")) and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
 			life.set_table(data,root)
 		if stub:
 			# Its foot alone, shown in its place where its wall is cut away.

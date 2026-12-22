@@ -372,6 +372,7 @@ func _check_back_temple(map: WorldMapController) -> void:
 func _check_heal_room(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
+	_check(kinds.count("sign") >= 2, "heal_room.c: the two inscribed plaques flank the consulting desk")
 	_check("herb_cabinet" in kinds, "heal_room.c: 与屋顶齐高的木柜, 画分成许多抽屉")
 	_check(kinds.count("plaques") >= 2, "heal_room.c: 两侧的墙璧上挂了许许多多的檀木扁额")
 
@@ -385,6 +386,7 @@ func _check_kitchen(tree: SceneTree, map: WorldMapController) -> void:
 			steamer = steamer or look.get("steamer", false)
 	_check(stoves == 2 and steamer, "kitchen.c: 西北边的角落里砌了两个大灶…一个大锅及一个蒸笼")
 	await _frames(tree, 2)
+	_check(not _view_of(map).geometry.ambience._bubbles.is_empty(), "the porridge is boiling beside the bamboo steamer")
 	var service := map.get_node_or_null("Steamer") as Node2D
 	var starts: Array[Vector2] = [map.player_body.global_position]
 	var near: Vector2 = Vector2.INF if service == null else MapPlaces.spot(map, &"sanyen.kitchen", service.global_position, 100.0)
@@ -395,6 +397,31 @@ func _check_kitchen(tree: SceneTree, map: WorldMapController) -> void:
 func _check_tunnels(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
+	const Roost = preload("res://presentation/voxel/props/voxel_bat_roost.gd")
+	var roost := view.find_child("BatRoost", true, false) as Roost
+	_check(roost != null, "the bats hang beneath a tunnel ledge")
+	if roost != null:
+		var air: VoxelAmbience = view.geometry.ambience
+		var watch := air._watching
+		var observer := air.observer
+		var clock := air.clock
+		air._watching = false
+		air.observer = Vector2.INF
+		air.clock += 5.0
+		roost._process(0)
+		var rest := roost._wings[0].rotation.z
+		var at := air.to_local(roost.global_position)
+		air.observer = Vector2(at.x, at.z) * VoxelMapGeometry.UNIT
+		roost._process(0)
+		air.clock += 0.4
+		roost._process(0)
+		_check(absf(roost._wings[0].rotation.z - rest) > 0.4, "the first bat stretches its wings as the walker approaches")
+		air.clock += 3.0
+		roost._process(0)
+		_check(is_equal_approx(roost._wings[0].rotation.z, rest), "the bats settle while the walker is still near")
+		air.clock = clock
+		air.observer = observer
+		air._watching = watch
 	_check(kinds.count("vent") >= 2, "tunnel.c: 隧道中你可以闻到一股硫磺的味道")
 	_check(kinds.count("light_shaft") == 2, "tunnele.c: 东边是隧道的出口, 往西不远处也可以从这里瞧见西边的出口")
 	_check(String(view.layout.get("wall_looks", [{}])[0].get("style", "")) == "rock", "凿穿山壁开成的隧道: walls of rock")

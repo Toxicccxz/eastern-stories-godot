@@ -8,6 +8,7 @@ uniform float wind_clock;
 uniform vec2 axis = vec2(0.0);
 uniform vec3 shadow_tint : source_color;
 uniform float flecks;
+uniform float focus_radius = 0.0;
 uniform float grit;
 uniform int clearing_count = 0;
 uniform vec4 clearings[4];
@@ -59,6 +60,7 @@ void fragment() {
 	float leaves = smoothstep(0.35, 0.94, wisps - 0.2) * (1.0 - night);
 	light *= 1.0 + (smoothstep(0.32, 0.68, lace) - 0.5) * leaves * 0.49;
 	if (dot(axis, axis) > 0.1) {
+		vec3 local = light;
 		// Oblique shafts sweep long exposed paths. World-space detail stays put
 		// as the view turns, even while the clouds drift over the grit.
 		float beam = dot(p, axis) * 0.39 + wisps * 3.4;
@@ -86,6 +88,11 @@ void fragment() {
 			float sand = wet_noise(p * vec2(6.0, 13.0)) + wet_noise(p * 22.0);
 			float groove = sin(p.x * 7.0 - p.y * 13.0 + 4.5 * wet_noise(p * 1.3));
 			light *= 1.0 + grit * ((sand - 1.0) * 0.39 + groove * 0.08);
+		}
+		// Keep the street act's moving pool of sunlight. Only the roads
+		// beyond it take their light from the gaps between the shop roofs.
+		if (focus_radius > 0.0) {
+			light = mix(local, light, smoothstep(focus_radius, focus_radius * 1.7, length(p)));
 		}
 	}
 	ALBEDO = mix(vec3(1.0), light * (1.0 - 0.15 * edges) * (1.0 - 0.086 * contact), amount);

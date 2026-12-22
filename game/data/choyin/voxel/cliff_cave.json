@@ -2,34 +2,44 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 20,
+  "camera_size": 12.8,
   "note": "halfhole.c: 这里就是半山腰处的山洞. 四壁空无一物, 极为荒凉 — a bare cave half way up the cliff, wind and cloud at its mouth, the 缚仙绳 on the floor.",
-  "palette": {"wood": ["6e7478", "7a8084", "62686c"], "wall": "6e7478"},
+  "palette": {"wood": ["554656", "756373", "976d5a"], "wall": "554656"},
   "surfaces": {"choyin.halfhole": "cave_floor"},
   "wall_looks": [
-    {"rect": [-32, -32, 352, 288], "style": "rock", "colors": ["6e7478", "7a8084", "62686c", "868c90"]}
+    {"rect": [-32, -32, 352, 288], "style": "rock", "colors": ["554656", "756373", "976d5a", "5a5064", "8d7367", "80707c"]}
   ],
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["5e6468", "6a7074", "565c60"], "gravel": 0.5, "stones": 0.05}
+    "cave_floor": {"style": "scree", "limestone": true, "colors": ["493f52", "76616b", "986e58"], "gravel": 0.225, "stones": 0.043, "wet": true, "wet_chance": 0.065, "pebbles": ["59546c", "857681", "b09682", "754c42"], "sheen": "576271"}
   },
   "light": {
-    "ambient": ["b8c0c8", "4a5060"],
-    "ambient_energy": [0.4, 0.3],
-    "sun": ["f0f0f0", "a8b4d0"],
-    "sun_energy": [0.3, 0.1],
-    "carried": {"color": "e8f0ff", "range": 5.0, "day": 0.4, "night": 1.0, "attenuation": 1.2}
+    "sky": {"dawn": "614f62", "day": "637d99", "dusk": "715474", "night": "242548", "midnight": "151834"},
+    "ambient": {"dawn": "9791b9", "day": "9dbad8", "dusk": "936c8c", "night": "616ab2", "midnight": "4e649a"},
+    "ambient_energy": {"dawn": 0.69, "day": 0.77, "dusk": 0.72, "night": 0.7, "midnight": 0.63},
+    "sun": {"dawn": "ffc583", "day": "ffe1aa", "dusk": "ff8c5a", "night": "9cd5f9", "midnight": "8abef2"},
+    "sun_energy": {"dawn": 0.48, "day": 0.54, "dusk": 0.47, "night": 0.38, "midnight": 0.21},
+    "sun_angle": {"dawn": [-23, -41], "day": [-49, -47], "dusk": [-28, 63], "night": [-48, 56], "midnight": [-61, 17]},
+    "carried": {"color": "ffbb6d", "range": 5.8, "day": 0.66, "night": 1.45, "attenuation": 1.18},
+    "bloom": {"intensity": 0.89, "strength": 0.92, "threshold": 0.87, "bloom": 0.045}
   },
   "props": [
-    {"kind": "light_shaft", "at": [48, 200], "size": [64, 48], "height": 3.0, "rays": 5, "light": "f0f4ff", "day": 2.0, "night": 0.4, "note": "halfhole.c: the mouth, cloud drifting past it"},
-    {"kind": "cloud_sea", "at": [20, 230], "size": [120, 60], "elevation": 0.3, "count": 4, "billow": 0.5, "drift": 1.5, "colors": ["e6ecef", "f2f5f6"], "thickness": [0.2, 0.4], "note": "guyehill.c: 流云出岫"},
-    {"kind": "drip", "at": [200, 60]},
-    {"kind": "drip", "at": [280, 180]},
-    {"kind": "rubble", "at": [120, 100], "size": [48, 32]},
-    {"kind": "stains", "at": [160, 128], "size": [200, 120], "count": 5, "colors": ["6a7074", "727a7e"], "note": "halfhole.c: 极为荒凉 — nothing but dust"},
-    {"kind": "tracks", "at": [100, 160], "size": [120, 80]}
+    {"kind": "light_shaft", "at": [47, 204], "size": [107, 100], "rotation": 128, "height": 4.2, "rays": 4, "range": 6.8, "color": "ffdfa6", "light": "ffdfa6", "soft": true, "day": 1.91, "night": 0.53, "haze": [0.088, 0.034], "floor_patch": false, "note": "halfhole.c: the mouth, cloud drifting past it"},
+    {"kind": "cloud_sea", "at": [39, 237], "size": [247, 151], "vapour": true, "atlas": false, "elevation": 0.84, "drift": 1.25, "colors": ["bfd9df", "5e73aa"]},
+    {"kind": "cloud_sea", "at": [47, 275], "size": [834, 468], "vapour": true, "atlas": false, "elevation": -1.6, "drift": 0.84, "colors": ["9fb5cf", "394274"]},
+    {"kind": "glow", "at": [28, 170], "size": [16, 16], "color": "98efff", "day": 0.83, "night": 1.02, "range": 4.6, "height": 1.7},
+    {"kind": "glow", "at": [223, 65], "size": [16, 16], "color": "b5b3ff", "day": 0.82, "night": 0.73, "range": 5.6, "height": 1.6},
+    {"kind": "overhang", "at": [221, 0], "size": [86, 38], "height": 3.08, "count": 5, "karst": true, "occludes": true, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "overhang", "at": [48, 0], "size": [74, 38], "height": 3.08, "count": 3, "karst": true, "occludes": true, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "drip", "at": [197, 40], "height": 2.45},
+    {"kind": "vault_drip", "at": [288, 168], "height": 2.58, "interval": 3.72, "color": "cde6f7", "size": [21, 15]},
+    {"kind": "rubble", "at": [265, 196], "size": [66, 49], "count": 14, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "rubble", "at": [84, 54], "size": [84, 40], "count": 11, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "rubble", "at": [189, 17], "size": [75, 23], "count": 8, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "rubble", "at": [268, 97], "size": [39, 58], "count": 6, "colors": ["594353", "8d6865", "d0946e"]},
+    {"kind": "rubble", "at": [107, 235], "size": [88, 26], "count": 8, "colors": ["594353", "8d6865", "d0946e"]}
   ],
   "ambience": {
-    "dust": [{"rect": [0, 160, 120, 256], "count": 14, "color": "e8ecf0", "wind": [1.2, 0.0], "size": [0.4, 0.03, 0.06], "note": "wind through the mouth"}]
+    "dust": [{"rect": [24, 70, 185, 232], "beam_from": [48, 209], "count": 23, "color": "ffd798", "wind": [0.23, -0.13], "height": [0.15, 3.4], "beam": true, "soft": true, "day": true}, {"rect": [26, 172, 218, 239], "height": [0.24, 0.93], "count": 8, "color": "dfedfa", "wind": [1.35, -0.5], "size": [0.12, 0.013, 0.027]}]
   },
   "actors": {
     "default": {"coat": "7a7462"},
@@ -42,5 +52,28 @@
     "es2:d/choyin/obj/goldenrope": {"kind": "rope_coil", "colors": ["d8b848", "c8a030", "e8c860"], "note": "halfhole.c: 缚仙绳"}
   },
   "entrances": {
+  },
+  "detailed_people": true,
+  "player_reveal": 2.1,
+  "npc_reveal": 1.74,
+  "cliffs": {
+    "kinds": ["boundary"],
+    "low": 0.3,
+    "high": 3.46,
+    "rise": 42,
+    "step": 0.25,
+    "rough": 0.62,
+    "south_rise": 5,
+    "bedding": 0.53,
+    "fluted": true,
+    "grooves": 0.14,
+    "strata": ["554656", "756373", "976d5a", "5a5064", "8d7367", "80707c"],
+    "tops": ["564856", "6b5257", "8b6759"],
+    "lifts": [{"rect": [-32, -32, 352, 0], "by": 1.84}, {"rect": [-32, 0, 0, 129], "by": 0.88}, {"rect": [320, 90, 352, 288], "by": -1.69}, {"rect": [-32, 256, 352, 288], "by": -2.9}]
+  },
+  "flora": {
+    "outcrop_colors": ["725665", "806978", "6b5b64"],
+    "cliff_tufts": 0,
+    "cliff_foot_tufts": 0
   }
 }

@@ -542,7 +542,14 @@
                 "gilt": true,
                 "height": 6.6,
                 "halo": true,
-                "mudra": "earth"
+                "mudra": "earth",
+                "occludes": true,
+                "lotus_trim": "b54e2a",
+                "robe": "a94c21",
+                "base": "6c3020",
+                "curls": "222736",
+                "range": 6.3,
+                "gold": ["da9d43", "f1c968", "905026"]
               }
             }
           ],
@@ -555,7 +562,11 @@
             "temple.c: 前方的香炉里香烟缓缓飘上天",
             {
               "look": {
-                "kind": "censer"
+                "kind": "censer",
+                "open_bowl": true,
+                "colors": ["364f46", "ba8647", "563a28"],
+                "base": "645849",
+                "smoke": "d6c6ad"
               }
             }
           ],
@@ -570,8 +581,12 @@
               "look": {
                 "kind": "altar_table",
                 "fresh": true,
-                "wood": "8a5a34",
-                "apron": "c9a24a"
+                "wood": "783825",
+                "apron": "a05024",
+                "cloth": "99291f",
+                "brocade": "edb253",
+                "flowers": ["ffce75", "fff2bc", "ec9543", "dc6342"],
+                "fruit": ["cd512a", "e7ae5a", "b12922", "beb849"]
               }
             }
           ],
@@ -585,9 +600,12 @@
             {
               "look": {
                 "kind": "column",
-                "height": 2.9,
-                "column": "b8895a",
-                "band": "c9a24a"
+                "height": 3.64,
+                "column": "994626",
+                "band": "be8c4c",
+                "occludes": true,
+                "clouds": ["b88b4b", "5d795d", "ac6532"],
+                "painted": true
               }
             }
           ],
@@ -600,9 +618,12 @@
             {
               "look": {
                 "kind": "column",
-                "height": 2.9,
-                "column": "b8895a",
-                "band": "c9a24a"
+                "height": 3.64,
+                "column": "994626",
+                "band": "be8c4c",
+                "occludes": true,
+                "clouds": ["b88b4b", "5d795d", "ac6532"],
+                "painted": true
               }
             }
           ],
@@ -615,9 +636,12 @@
             {
               "look": {
                 "kind": "column",
-                "height": 2.9,
-                "column": "b8895a",
-                "band": "c9a24a"
+                "height": 3.64,
+                "column": "994626",
+                "band": "be8c4c",
+                "occludes": true,
+                "clouds": ["b88b4b", "5d795d", "ac6532"],
+                "painted": true
               }
             }
           ],
@@ -630,9 +654,12 @@
             {
               "look": {
                 "kind": "column",
-                "height": 2.9,
-                "column": "b8895a",
-                "band": "c9a24a"
+                "height": 3.64,
+                "column": "994626",
+                "band": "be8c4c",
+                "occludes": true,
+                "clouds": ["b88b4b", "5d795d", "ac6532"],
+                "painted": true
               }
             }
           ],
@@ -645,7 +672,10 @@
             "a great bronze bell on its frame",
             {
               "look": {
-                "kind": "temple_bell"
+                "kind": "temple_bell",
+                "cast": "votive",
+                "frame": "683722",
+                "colors": ["705f42", "536051", "373b34"]
               }
             }
           ],
@@ -659,7 +689,8 @@
             {
               "look": {
                 "kind": "bookcase",
-                "rotation": -90
+                "rotation": -90,
+                "volumes": true
               }
             }
           ],
@@ -674,7 +705,9 @@
               "look": {
                 "kind": "incense_burner",
                 "tall": true,
-                "lit": true
+                "lit": true,
+                "bronze": "866435",
+                "smoke": "cacbbc"
               }
             }
           ],
@@ -688,7 +721,9 @@
               "look": {
                 "kind": "incense_burner",
                 "tall": true,
-                "lit": true
+                "lit": true,
+                "bronze": "866435",
+                "smoke": "cacbbc"
               }
             }
           ],
@@ -703,7 +738,9 @@
               "look": {
                 "kind": "scripture_table",
                 "cloth": "c8902a",
-                "fish": true
+                "fish": true,
+                "silk": true,
+                "covers": ["173848", "884635", "464354", "a98138"]
               }
             }
           ]
@@ -784,7 +821,14 @@
                 "height": 5.0,
                 "halo": true,
                 "mudra": "bowl",
-                "robe": "2f5a8a"
+                "robe": "24606b",
+                "occludes": true,
+                "lotus_trim": "42867d",
+                "base": "364442",
+                "bowl": "164581",
+                "curls": "142e49",
+                "range": 5.4,
+                "gold": ["c98d39", "ebbc65", "926140"]
               }
             }
           ],
@@ -799,8 +843,12 @@
               "look": {
                 "kind": "altar_table",
                 "fresh": true,
-                "wood": "7a4a2e",
-                "apron": "c9a24a"
+                "wood": "532921",
+                "apron": "276267",
+                "cloth": "24505d",
+                "brocade": "cb9a61",
+                "flowers": ["d9dfd8", "f4f5dc", "c8adce", "eead83"],
+                "fruit": ["cd8853", "e7b650", "a5b356"]
               }
             }
           ],
@@ -815,7 +863,9 @@
               "look": {
                 "kind": "incense_burner",
                 "tall": true,
-                "lit": true
+                "lit": true,
+                "bronze": "487269",
+                "smoke": "cacbbc"
               }
             }
           ],
@@ -829,7 +879,9 @@
               "look": {
                 "kind": "incense_burner",
                 "tall": true,
-                "lit": true
+                "lit": true,
+                "bronze": "487269",
+                "smoke": "cacbbc"
               }
             }
           ]
@@ -912,7 +964,10 @@
             "流云轩: 与屋顶齐高的木柜, 画分成许多抽屉, 里面分别摆放著药材",
             {
               "look": {
-                "kind": "herb_cabinet"
+                "kind": "herb_cabinet",
+                "cedar": true,
+                "occludes": true,
+                "dried_herbs": ["859846", "c17e32", "943c27"]
               }
             }
           ],
@@ -925,7 +980,10 @@
             "heal_room.c: 是玄智方丈为人看病的地方 — his table, the pulse pillow",
             {
               "look": {
-                "kind": "writing_desk"
+                "kind": "writing_desk",
+                "wood": "654433",
+                "cloth": "658d82",
+                "pulse_pillow": "94413a"
               }
             }
           ],
@@ -939,7 +997,8 @@
             {
               "look": {
                 "kind": "bed",
-                "quilt": "c8c0a8"
+                "quilt": "93b8ac",
+                "stitch": "f1d593"
               }
             }
           ],
@@ -952,7 +1011,9 @@
             "the stool for the sick before the desk",
             {
               "look": {
-                "kind": "chair"
+                "kind": "chair",
+                "wood": "754837",
+                "cloth": "9b7148"
               }
             }
           ],
@@ -965,7 +1026,8 @@
             "the herb grinder",
             {
               "look": {
-                "kind": "herb_mortar"
+                "kind": "herb_mortar",
+                "wood": "89553b"
               }
             }
           ],
@@ -978,7 +1040,8 @@
             "a little stove, the medicine pot on it",
             {
               "look": {
-                "kind": "tea_stove"
+                "kind": "tea_stove",
+                "kettle": ["433530", "84563a", "d8a257"]
               }
             }
           ]
@@ -1065,7 +1128,9 @@
             {
               "look": {
                 "kind": "cauldron",
-                "brick": "8a5a48"
+                "brick": "88472f",
+                "firebox": true,
+                "gruel": "edbd5a"
               }
             }
           ],
@@ -1079,8 +1144,9 @@
             {
               "look": {
                 "kind": "cauldron",
-                "brick": "8a5a48",
-                "steamer": true
+                "brick": "925039",
+                "steamer": true,
+                "firebox": true
               }
             }
           ],
@@ -1093,7 +1159,9 @@
             "the shelves of the kitchen's stores",
             {
               "look": {
-                "kind": "sundry_shelf"
+                "kind": "sundry_shelf",
+                "wood": "704329",
+                "height": 2.66
               }
             }
           ],
@@ -1106,7 +1174,9 @@
             "the table where the food is set out",
             {
               "look": {
-                "kind": "table"
+                "kind": "table",
+                "wood": "94613f",
+                "set": "dumplings"
               }
             }
           ],
@@ -1120,7 +1190,8 @@
             {
               "look": {
                 "kind": "water_vat",
-                "lid": true
+                "lid": true,
+                "glaze": "417267"
               }
             }
           ],
@@ -1134,7 +1205,7 @@
             {
               "look": {
                 "kind": "chopping_block",
-                "meat": "5a8a3a"
+                "meat": "73a042"
               }
             }
           ]
@@ -1230,8 +1301,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 1,
+                "height": 0.94
               }
             }
           ],
@@ -1244,8 +1316,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 0,
+                "height": 0.31
               }
             }
           ],
@@ -1258,8 +1331,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 2,
+                "height": 0.64
               }
             }
           ],
@@ -1272,8 +1346,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 1,
+                "height": 0.52
               }
             }
           ],
@@ -1286,8 +1361,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 5,
+                "height": 1.31
               }
             }
           ],
@@ -1300,8 +1376,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 2,
+                "height": 0.44
               }
             }
           ],
@@ -1314,8 +1391,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 4,
+                "height": 1.08
               }
             }
           ],
@@ -1328,8 +1406,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 0,
+                "height": 0.33
               }
             }
           ],
@@ -1342,8 +1421,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 2,
+                "height": 0.81
               }
             }
           ],
@@ -1356,8 +1436,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 4,
+                "height": 0.58
               }
             }
           ],
@@ -1370,8 +1451,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 6,
+                "height": 1.24
               }
             }
           ],
@@ -1384,8 +1466,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 1,
+                "height": 0.44
               }
             }
           ],
@@ -1398,8 +1481,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3c4045", "554d44", "685e50", "807152"],
+                "crystals": 3,
+                "height": 0.68
               }
             }
           ],
@@ -1412,8 +1496,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 0,
+                "height": 0.33
               }
             }
           ],
@@ -1426,8 +1511,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 1,
+                "height": 0.96
               }
             }
           ],
@@ -1440,8 +1526,9 @@
             {
               "look": {
                 "kind": "rock_pile",
-                "count": 22,
-                "colors": ["6a6458", "75705f", "5e594f", "807a66"]
+                "colors": ["3a4345", "536060", "5d6460", "697474"],
+                "crystals": 0,
+                "height": 0.41
               }
             }
           ]

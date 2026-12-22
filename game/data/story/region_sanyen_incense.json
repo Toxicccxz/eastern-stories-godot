@@ -9,6 +9,7 @@
 				"native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。 续写守灯与晨课，玄智从大雄宝殿（d/sanyen/temple.c）来，菩提禅杖只挂六环（daemon/class/bonze/buddha_staff.c）。"
 			],
 			"summary": "一盏灯，九只环。玄照师太要你先问明白，师父当年是怎么守灯的。",
+			"lesson_access": {"cond": "sanyen.xuanzhao_welcome"},
 			"starts": {
 				"mark": "玄照让你问守灯"
 			},

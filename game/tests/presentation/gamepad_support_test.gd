@@ -190,7 +190,7 @@ func _test_focus_tip(tree: SceneTree) -> void:
 	box.add_child(first)
 	var second := Button.new()
 	second.text = "乙"
-	second.tooltip_text = "乙的说明"
+	second.tooltip_text = "乙的说明".repeat(10)
 	box.add_child(second)
 	var bare := Button.new()
 	bare.text = "丙"
@@ -205,14 +205,24 @@ func _test_focus_tip(tree: SceneTree) -> void:
 	await _joy(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == second and not tip.panel.visible, "walked to: not yet, the delay first")
 	tip._process(FocusTip.DELAY_SECONDS)
-	_check(tip.panel.visible and tip._text.text == "乙的说明", "then its tooltip")
+	_check(tip.panel.visible and tip._text.text == second.tooltip_text, "then its tooltip")
+	var first_frame: Rect2 = tip.panel.get_global_rect()
 	await tree.process_frame
 	await tree.process_frame
+	_check(first_frame.is_equal_approx(tip.panel.get_global_rect()), "a long tooltip already fits on its first frame: %s then %s" % [first_frame, tip.panel.get_global_rect()])
 	var screen := Rect2(Vector2.ZERO, tip.panel.get_viewport_rect().size)
 	_check(screen.encloses(tip.panel.get_global_rect()) and not tip.panel.get_global_rect().intersects(second.get_global_rect()), "beside it, inside the screen: %s" % tip.panel.get_global_rect())
 	second.tooltip_text = "乙的新说明"
 	tip._process(0.0)
 	_check(tip._text.text == "乙的新说明", "the text follows the control's")
+	box.set_meta(FocusTip.KEEP_CLEAR, true)
+	box.position.x = screen.size.x - box.size.x
+	tip._process(0.0)
+	_check(tip.panel.get_global_rect().end.x < box.position.x and screen.encloses(tip.panel.get_global_rect()), "beside all the buttons, clear of the page above")
+	box.position.x = 0.0
+	tip._process(0.0)
+	_check(not tip.panel.get_global_rect().intersects(box.get_global_rect()), "without space to the left the whole group stays clear")
+	box.remove_meta(FocusTip.KEEP_CLEAR)
 	await _joy(tree, JOY_BUTTON_A)
 	_check(not tip.panel.visible, "any other press puts it away")
 	await _joy(tree, JOY_BUTTON_DPAD_DOWN)

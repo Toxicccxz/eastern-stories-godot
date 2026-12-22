@@ -203,5 +203,5 @@ layout_path = "res://data/city/voxel/cellar.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(200, 72)
-metadata/look = {"kind": "bed", "quilt": "6a5e4a", "note": "midao1.c: 一个破旧的小床"}
+metadata/look = {"kind": "bed", "straw_cot": true, "quilt": "72513a", "note": "midao1.c: 一个破旧的小床"}
 metadata/footprint = Vector2(48, 48)

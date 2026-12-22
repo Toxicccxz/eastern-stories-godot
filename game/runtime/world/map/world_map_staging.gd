@@ -41,6 +41,8 @@ const POSE_REACH: StringName = &"reach"
 const POSE_GIVE: StringName = &"give"
 const POSE_CATCH: StringName = &"catch"
 const POSE_SHIVER: StringName = &"shiver"
+const POSE_PUNCH: StringName = &"punch"
+const POSE_STUMBLE: StringName = &"stumble"
 
 
 ## One page of a scene (a line told): the dialogue box hands it back as the page shows and goes.
@@ -86,8 +88,10 @@ class Run:
 	## hand / toss: who takes it.
 	var other_id: StringName = &""
 	var leaves: bool = false
-	## rise: the pose it gets up from.
+	## rise: the pose it gets up from; punch, stumble: POSE_PUNCH when the arm was out already.
 	var pose: StringName = &""
+	## stumble: the hops begun on its way.
+	var hopped: int = 0
 
 	func progress() -> float:
 		return 1.0 if seconds <= 0.0 else clampf(elapsed / seconds, 0.0, 1.0)
@@ -462,12 +466,40 @@ func props_wait() -> bool:
 
 ## Whether the scene shows anything of its own now (the view asks the rest only then).
 func shows() -> bool:
-	return not _directed.is_empty() or not _unseen.is_empty() or not _runs.is_empty() or not _held.is_empty()
+	if not _directed.is_empty() or not _unseen.is_empty() or not _runs.is_empty() or not _held.is_empty():
+		return true
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		if not mood_pose(npc).is_empty():
+			return true
+	return false
 
 
 ## Whether `id` is one the scene directs: nothing else turns it or sends it strolling.
 func directed(id: StringName) -> bool:
 	return _directed.has(id)
+
+
+## 练功 五 (DECISIONS「小师弟」): the pose `npc` holds for as long as its mood lasts (NpcMood.pose: an arm
+## left out after a blow), whatever scene is or is not running; &"" none. It is the NPC's own state
+## (the mood's flag, saved with it): the picture shows it, the NPC's idle life leaves it standing.
+static func mood_pose(npc: NpcRuntimeState) -> StringName:
+	if npc == null or not npc.exists_in_map or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
+		return &""
+	var hooks: NpcHooks = npc.definition().hooks()
+	if hooks == null or hooks.moods.is_empty():
+		return &""
+	var mood: NpcMood = npc.mood()
+	return &"" if mood == null else StringName(mood.pose)
+
+
+## A scene begins (WorldMapNpcLife): whoever stands in a mood's pose is in it as the scene opens and
+## keeps it until its own next action — though a step of the scene ends the mood (steps are settled
+## at once; what they show comes page by page).
+func opening() -> void:
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		var pose: StringName = mood_pose(npc)
+		if not pose.is_empty() and not _held.has(npc.character_id):
+			_held[npc.character_id] = pose
 
 
 ## Whether `id` has left by the rules and only waits for its way out to be shown: nothing of the
@@ -522,6 +554,9 @@ func shivers(id: StringName) -> bool:
 		return true
 	for run: Run in _runs:
 		if run.id == id and run.act == &"shiver":
+			return true
+		# One hanging off its balance trembles until its feet go.
+		if run.id == id and run.act == &"stumble" and run.progress() >= SceneStage.stumble_times()[0] and run.progress() < SceneStage.stumble_times()[1]:
 			return true
 	return false
 
@@ -667,13 +702,14 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	if body == null:
 		return null
 	_directed[id] = true
-	# A new action lets go of what was only kept up (hands out, a shiver).
-	if _held.get(id, &"") in [POSE_REACH, POSE_SHIVER]:
+	# A new action lets go of what was only kept up (hands out, a shiver, an arm left out).
+	var arm_out: bool = _held.get(id, &"") == POSE_PUNCH
+	if _held.get(id, &"") in [POSE_REACH, POSE_SHIVER, POSE_PUNCH]:
 		_held.erase(id)
 	# One body moves by one action at a time: what moved it until now is at its end first.
-	if action.act in [&"walk", &"enter", &"exit", &"step_back"]:
+	if action.act in [&"walk", &"enter", &"exit", &"step_back", &"stumble"]:
 		for moving: Run in _runs.duplicate():
-			if moving.id == id and (moving.walks or moving.act == &"step_back") and _runs.has(moving):
+			if moving.id == id and (moving.walks or moving.act in [&"step_back", &"stumble"]) and _runs.has(moving):
 				_end_run(moving, true)
 		body = _body(id)
 		if body == null or (id != _player_id() and _map.npcs.find_resident_npc(id) != null and not _map.npcs.find_resident_npc(id).exists_in_map):
@@ -690,9 +726,39 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 		&"face":
 			if place.is_finite():
 				body.face_toward(place)
-		&"bow", &"reach":
+		&"bow", &"reach", &"push":
 			if place.is_finite():
 				body.face_toward(place)
+		&"punch":
+			# No place given: the empty air is across the screen (seen from the side: at the camera a
+			# blow is foreshortened to nothing), on the side the player does not stand on. The map
+			# direction of the screen's right is the one the player's own steps go by, whichever
+			# side the view looks from.
+			if not place.is_finite() and not arm_out:
+				var across: Vector2 = Vector2.RIGHT if _map.player_body == null else _map.player_body.movement_basis.x.normalized()
+				if across == Vector2.ZERO:
+					across = Vector2.RIGHT
+				if id != _player_id() and _map.player_body != null and across.dot(body.global_position - _map.player_body.global_position) < 0.0:
+					across = -across
+				place = body.global_position + across * 64.0
+			if place.is_finite() and not place.is_equal_approx(body.global_position):
+				body.face_toward(place)
+			# One whose arm is out already stays so: the blow is not struck again.
+			if arm_out and action.hold:
+				run.pose = POSE_PUNCH
+		&"stumble":
+			# No place given: the way it faces (its weight was going there already).
+			var away: Vector2 = (body.global_position - place).normalized() if place.is_finite() else body.facing.normalized()
+			if away == Vector2.ZERO:
+				away = body.facing.normalized()
+			if arm_out:
+				run.pose = POSE_PUNCH
+			run.from = body.global_position
+			run.to = body.global_position + away * SceneStage.stumble_px()
+			# Where it comes to it stays (no walk back: it was pushed there).
+			if not MapPlacementValidator.is_valid_character_position(_map, _zone_of(id), run.to):
+				run.to = run.from
+			body.facing_held = true
 		&"walk":
 			var to: Vector2 = _beside(action.place, bound.room, place, body)
 			if not _walk(run, body, to):
@@ -807,6 +873,15 @@ func _advance_run(run: Run, delta: float) -> void:
 		return
 	if run.act == &"step_back" and run.from.is_finite():
 		body.global_position = run.from.lerp(run.to, smoothstep(0.0, 1.0, run.progress()))
+	# Its feet go when it can hang there no longer; the rest is finding its balance where it came to.
+	if run.act == &"stumble" and run.from.is_finite():
+		var times: Array[float] = SceneStage.stumble_times()
+		var gone: float = clampf((run.progress() - times[1]) / (times[2] - times[1]), 0.0, 1.0)
+		body.global_position = run.from.lerp(run.to, gone if SceneStage.stumble_hops() > 0 else smoothstep(0.0, 1.0, gone))
+		# Each hop begins as its share of the way does.
+		while run.hopped < SceneStage.stumble_hops() and run.progress() > times[1] and gone >= float(run.hopped) / float(SceneStage.stumble_hops()):
+			run.hopped += 1
+			_hops[run.id] = int(_hops.get(run.id, 0)) + 1
 	if run.elapsed >= run.seconds:
 		_end_run(run, false)
 
@@ -828,7 +903,7 @@ func _end_run(run: Run, at_once: bool) -> void:
 				(body as WorldNpcBody2D).set_passing(false)
 			if run.act == &"walk" and run.action.stay:
 				_stays(run.id, body)
-		if run.act == &"step_back" and run.to.is_finite():
+		if run.act in [&"step_back", &"stumble"] and run.to.is_finite():
 			body.global_position = run.to
 			# No walk to turn by: it still looks at what it backed from.
 			body.forget_step()
@@ -845,6 +920,9 @@ func _end_run(run: Run, at_once: bool) -> void:
 		&"reach":
 			if run.action.hold:
 				_held[run.id] = POSE_REACH
+		&"punch":
+			if run.action.hold:
+				_held[run.id] = POSE_PUNCH
 		&"shiver":
 			if run.action.hold:
 				_held[run.id] = POSE_SHIVER
@@ -901,12 +979,29 @@ func _pose(id: StringName) -> Array:
 					return [run.pose, 1.0 - smoothstep(0.0, 1.0, t)]
 				&"reach":
 					return [POSE_REACH, smoothstep(0.0, 0.2, t) if run.action.hold else _bell(t)]
+				&"punch":
+					if run.pose == POSE_PUNCH:
+						return [POSE_PUNCH, 1.0]
+					return [POSE_PUNCH, smoothstep(0.0, 0.3, t) if run.action.hold else _bell(t)]
+				&"push":
+					return [POSE_GIVE, _bell(t)]
+				&"stumble":
+					# As it stood until the hand is there (an arm left out is out still); then thrown
+					# forward at once — a jolt, out of an arm held out — and gathered up again.
+					var times: Array[float] = SceneStage.stumble_times()
+					if t < times[0]:
+						return [run.pose, 0.0 if run.pose.is_empty() else 1.0]
+					var into: float = 1.0 if run.pose == POSE_PUNCH else smoothstep(times[0], times[0] + 0.08, t)
+					return [POSE_STUMBLE, into * (1.0 - smoothstep(times[3], 1.0, t))]
 				&"hand", &"toss":
 					return [POSE_GIVE, _bell(clampf(t / maxf(0.001, float(SceneStage.part("flight").get("to", 0.8))), 0.0, 1.0))]
 		elif run.other_id == id and run.act in [&"hand", &"toss"]:
 			var from: float = float(SceneStage.part("flight").get("from", 0.3))
 			return [POSE_CATCH, _bell(clampf((t - from) / maxf(0.001, 1.0 - from), 0.0, 1.0))]
 	var kept: StringName = _held.get(id, &"")
+	# Out of any scene, one in a mood that holds a pose stands so (NpcMood.pose).
+	if kept.is_empty() and not _map.npc_life.scene_running():
+		kept = mood_pose(_map.npcs.find_resident_npc(id))
 	return [&"" if kept == POSE_SHIVER else kept, 1.0 if not kept.is_empty() else 0.0]
 
 

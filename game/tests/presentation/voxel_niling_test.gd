@@ -57,10 +57,105 @@ func run_all(tree: SceneTree) -> Dictionary:
 			state.marks.erase(outcome)
 			state.marks.erase(SETTLED)
 		view.restage()
+	await _inner_rooms(tree, session, checks)
+	# Outside the master's back door there is no second route around the cliff.
+	var ledge := MapPlaces.enter(session,&"niling.cliff_path",&"niling.cliff_path.door_arrival") # TEST-ONLY
+	_check(ledge != null, "enter the back path")
+	if ledge != null:
+		await MapPlaces.until_built(tree, session)
+		var view := ledge.get_node("MapView") as WorldVoxelView
+		await checks._check_access_and_saves(tree, session, ledge, view)
+		await _check_ledge(tree, ledge, view)
 	session.free()
 	await tree.process_frame
 	failures.append_array(checks.failures)
 	return {"assertions":assertions+checks.assertions,"failures":failures}
+
+
+func _inner_rooms(tree: SceneTree, session: WorldSessionController, checks: Imperial) -> void:
+	var state := session.player_runtime().state
+	state.marks["见过唤首"] = 1 # TEST-ONLY: the scene has played and the back door is known
+	state.marks["祭坛的鬼卒倒了"] = 1 # TEST-ONLY: past the fight at the altar
+	for point: String in ["niling.corridor.stairs_arrival", "niling.altar.front_entry", "niling.master.altar_entry"]:
+		var map := MapPlaces.enter(session, StringName(point.get_basename()), StringName(point)) # TEST-ONLY
+		_check(map != null, "enter %s" % point)
+		if map == null:
+			continue
+		for frame: int in 4:
+			await tree.physics_frame
+			await tree.process_frame
+		await MapPlaces.until_built(tree, session)
+		var view := map.get_node("MapView") as WorldVoxelView
+		_check(view.geometry.unknown_kinds.is_empty() and view.layout.get("detailed_people",false), "all looks drawn in %s" % point)
+		for id: StringName in map.doors_by_id:
+			map.set_door_open(id, true) # TEST-ONLY: also check the space behind the doors
+		await checks._check_access_and_saves(tree, session, map, view)
+		if map.map_id() == &"niling.master_house":
+			var empty := false
+			for item: Node in map.get_node("Furnishings").get_children():
+				if item.get_meta("look").has("dust_marks"):
+					empty = true
+			_check(empty, "the empty bookcase retains its dust marks")
+			continue
+		var cells := map.map_id() == &"niling.dungeon"
+		for spent: bool in [false, true, false]:
+			if spent:
+				state.marks[SETTLED] = 1 # TEST-ONLY
+			else:
+				state.marks.erase(SETTLED)
+			view.restage()
+			var count := 0
+			for row: Dictionary in view.geometry.staged_props:
+				var prop := row["node"] as Node3D
+				if not prop.visible or row["look"]["kind"] != ("torch" if cells else "dark_altar"):
+					continue
+				count += 1
+				var lit := not prop.find_children("*", "OmniLight3D", true, false).is_empty()
+				_check(lit != spent, "only the active stage lights %s" % point)
+				if not cells:
+					_check((prop.find_child("ColdFlame",true,false) != null) != spent, "the cold altar retains no fire")
+			_check(count == 1, "one fixture remains after each change of stage at %s" % point)
+	state.marks.erase("见过唤首")
+	state.marks.erase("祭坛的鬼卒倒了")
+
+
+func _check_ledge(tree: SceneTree, map: WorldMapController, view: WorldVoxelView) -> void:
+	var geo := view.geometry
+	_check(geo.unknown_kinds.is_empty(), "backhill: all fittings drawn")
+	var has_line := false
+	var parapets := 0
+	for node: Node in map.get_node("Furnishings").get_children():
+		var look: Dictionary = node.get_meta("look")
+		has_line = has_line or (look["kind"] == "post" and look.has("cut_rope"))
+		if look["kind"] == "tiled_parapet":
+			parapets += 1
+	_check(has_line and parapets > 1, "the rope belongs to the stake and tiles to the black wall")
+	var crows := geo.ambience.crows
+	_check(crows.size() >= 2, "crows above the path and out by the fall")
+	for bird: VoxelAmbience.Crow in crows:
+		var perch := (bird.bird.get_parent() as Node3D).global_position
+		bird.advance(15.0, Vector3.INF)
+		bird.advance(1.0, perch)
+		_check(bird.flying and bird.bird.position.y > 0, "approaching the perch flushes the crow")
+		bird.advance(14.0, perch)
+		_check(bird.flying, "the crow stays out while its perch is occupied")
+		bird.advance(14.0, Vector3.INF)
+		_check(not bird.flying and bird.bird.position.is_zero_approx(), "the crow finds its perch again")
+	var id := &"niling.cliff.landmark.rope"
+	var line: Array = geo.shrine_props.pick_lines.get(id, [])
+	_check(line.size() == 4, "the rope follows the iron stake, knot, bend and swinging end")
+	for joint: Node3D in line:
+		_check(view.pick_at(view.camera.unproject_position(joint.global_position)) != id, "a distant rope cannot be inspected")
+	var anchor := map.landmark_areas[id].global_position
+	var to := MapPlaces.spot(map,&"niling.cliff",anchor + Vector2(52,32))
+	_check(await MapPlaces.drive(tree,map,to), "walk from the back door to the rope")
+	for left: bool in [false,true]:
+		view.set_view_side(left,true)
+		view._process(0.1)
+		_check(view.pick_at(map.screen_position(anchor)) == id, "the cut rope can be picked from either side")
+		for joint: Node3D in line:
+			_check(view.pick_at(view.camera.unproject_position(joint.global_position)) == id, "click the visible rope itself")
+	_check(map.select_landmark(id) and map.inspect_selected(), "inspect the cut rope within reach")
 
 
 func _check_stage(view: WorldVoxelView, outcome: String) -> void:

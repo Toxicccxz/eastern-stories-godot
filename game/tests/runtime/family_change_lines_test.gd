@@ -18,6 +18,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_fonxan_disciple_leaves()
 	_test_sanyen_shuts_dongfang()
 	_test_nothing_to_tell()
+	_test_lessons()
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
@@ -113,6 +114,38 @@ func _test_sanyen_shuts_dongfang() -> void:
 	back.quests[StoryQuestLog.key_lapsed(fonxan)] = 2 # TEST-ONLY: left 封山 with the line under way
 	change = StoryQuestLog.family_change(back, &"family.fonxan", _catalog.story_quests(), _test(back))
 	_check(_ids(change.gone) == [&"faction.fonxan"] and change.blocked.is_empty(), "back to 封山: its line was cut short once (%s)" % [_ids(change.gone)])
+
+
+func _test_lessons() -> void:
+	var state := CharacterState.new()
+	state.family = FamilyState.new(&"family.fonxan", 14)
+	state.skills.set_raw_level(&"fonxansword", 40)
+	state.marks["成年了"] = 1
+	_begin(state, &"region.rain_yard", 1)
+	var test: Callable = _test(state)
+	var quests: Array[StoryQuestDefinition] = _catalog.story_quests()
+	var change: StoryQuestLog.FamilyChange = StoryQuestLog.family_change(state, &"family.huazi", quests, test)
+	_check(_ids(change.retained_lessons) == [&"region.rain_yard"] and change.ends.is_empty() and not change.is_empty(), "the courtyard can be resumed")
+	var text: String = TeacherPanel.line_changes(_player(state, "封山剑派弟子"), _catalog.npc(BEGGAR_MASTER), test)
+	_check(text.contains("「镇外的小院」保留进度") and not text.contains("再也接不上"), "the question distinguishes a pause: " + text)
+	_check(StoryQuestLog.family_change(state, &"family.fonxan_north", quests, test).retained_lessons.is_empty(), "the northern branch still has access")
+	state.quests[StoryQuestLog.key_done(_quest(&"region.rain_yard"))] = 3
+	_check(StoryQuestLog.family_change(state, &"family.huazi", quests, test).retained_lessons.is_empty(), "finished lessons stay finished")
+
+	# A prior invitation can remain valid even outside the school.
+	var shield := CharacterState.new()
+	shield.family = FamilyState.new(&"family.shield_guild", 1)
+	shield.skills.set_raw_level(&"shield-sword", 40)
+	shield.marks["成年了"] = 1
+	shield.marks["答应了莉维娅"] = 1
+	_begin(shield, &"region.cliff_night", 0)
+	var warning: String = TeacherPanel.line_changes(_player(shield, "铁盾会弟子"), _catalog.npc(BEGGAR_MASTER), _test(shield))
+	_check(warning.contains("「崖上那一夜」保留进度") and not warning.contains("暂时搁下"), "the cliff invitation is not suspended: " + warning)
+	shield.family = FamilyState.new(&"family.huazi", 1)
+	shield.marks["盾扔下崖了"] = 1
+	shield.marks["崖上告辞了"] = 1
+	StoryQuestLog.record(shield, {}, {}, &"", quests)
+	_check(StoryQuestLog.is_done(shield, _quest(&"region.cliff_night")), "the cliff invitation survives leaving")
 
 
 func _test_nothing_to_tell() -> void:

@@ -1,23 +1,37 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 20,
-  "note": "house1.c: 这是一间什麽也没有的空房间 — truly empty: bare boards, the light through the window, dust in it.",
-  "palette": {
-    "wood": ["8a7458", "927c5e", "82684e", "9a8264"],
-    "wall": "b4ac9c"
+  "camera_size": 13.4,
+  "detailed_people": true,
+  "wall_height": 3.85,
+  "note": "house1.c · 空房间。退色的旧板壁，两道窗光，光里有尘，地上不放东西。",
+  "palette": {"wood": ["8a7458", "927c5e", "82684e", "9a8264"], "wall": "80644b", "beam": "453934", "footing": ["342e2b", "393936", "484642", "584c3e", "705940"]},
+  "wall_looks": [
+    {"rect": [-272, -208, 272, 208], "style": "boards", "colors": ["584237", "695039", "634d40", "594738", "70523c"]}
+  ],
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["806243", "6b513e", "76553b", "8c694d", "74593d", "736048"]}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["a2bbce", "7b95cf"], "ambient_energy": [0.44, 0.44],
+    "sun": {"dawn": "ffb562", "day": "ffe3b0", "dusk": "ff852e", "night": "96bdfb"},
+    "sun_energy": {"dawn": 0.46, "day": 0.68, "dusk": 0.74, "night": 0.34},
+    "sun_angle": {"dawn": [-23, -45], "day": [-42, 39], "dusk": [-17, 63], "night": [-38, 30]},
+    "window_glow": 0.71,
+    "carried": {"color": "ffd9a0", "range": 4.35, "attenuation": 1.36, "day": 0.0, "night": 0.56}
   },
   "life": {
-    "city.house1": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "sunbeam", "max": 1}, {"kind": "dust", "count": 14}]}
+    "city.house1": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "count": 16}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [68, -171, 190, 31], "height": [0.2, 2.8], "color": "fce5ae", "count": 16, "day": true, "wind": [0.3, 0.08], "size": [0.028, 0.036, 0.024]}]
   },
   "props": [
-    {"kind": "window", "at": [-120, -160], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [120, -160], "size": [48, 16], "rotation": 0},
-    {"kind": "cobweb", "at": [-240, -176], "size": [32, 32]},
-    {"kind": "cobweb", "at": [240, -176], "size": [32, 32], "rotation": 90},
-    {"kind": "light_shaft", "at": [-120, -110], "size": [64, 48], "height": 2.6, "rays": 3, "note": "the light through the window, the only thing here"}
+    {"kind": "window", "at": [147, -172], "size": [113, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [-236, 69], "size": [74, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "cobweb", "at": [-232, -168], "size": [53, 43], "height": 3.14},
+    {"kind": "cobweb", "at": [230, -167], "size": [34, 32], "height": 2.51, "rotation": 90},
+    {"kind": "light_shaft", "at": [147, -168], "size": [108, 133], "height": 2.76, "soft": true, "rays": 5, "color": "ffdf95", "day": 1.73, "night": 0.11, "range": 6, "haze": [0.081, 0.013], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-231, 69], "size": [73, 85], "height": 2.59, "rotation": 90, "soft": true, "rays": 3, "color": "bcd6ed", "day": 0.79, "night": 0.55, "range": 5.3, "haze": [0.018, 0.04], "floor_patch": false}
   ]
 }

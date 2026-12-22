@@ -42,6 +42,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 			await _guardian()
 		_session.free()
 		await tree.process_frame
+		if await _start(true):
+			StoryFixtures.latemoon_robe_settled(_session)
+			_state.skills.set_raw_level(&"snowwhip", 20)
+			_ask()
+			if await _lesson():
+				await _both_answers()
+		_session.free()
+		await tree.process_frame
 	TestFeel.restore()
 	TestDay.restore()
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -104,7 +112,16 @@ func _disciple() -> bool:
 	if not _check(_state.marks.has(INVITED) and _step(&"silk") and _looks(DAY, true), "disciple at the exact threshold, still daylight"):
 		return false
 	var change := StoryQuestLog.family_change(_state, &"family.huazi", GameContent.catalog().story_quests(), _session.quest_condition_test())
-	return _check(change.ends.has(_quest), "leaving the school warns about the unfinished lesson")
+	_check(change.retained_lessons.has(_quest) and not change.ends.has(_quest), "changing school retains the lesson")
+	var school := _state.family
+	_state.family = FamilyState.new(&"family.huazi", 1)
+	_session.record_journal()
+	_check(StoryQuestLog.is_active(_state, _quest) and not _session.quest_condition_test().call(_quest.lesson_access), "the lesson survives leaving without granting access")
+	_check(StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test()).size() == 1, "the journal explains how to return")
+	_state.family = school
+	_session.record_journal()
+	_check(_session.quest_condition_test().call(_quest.lesson_access), "the lesson opens again on return")
+	return _check(_step(&"silk") and _ask().contains("梅花几"), "the invitation survives a broken faction line")
 
 
 func _guardian() -> void:
@@ -125,27 +142,27 @@ func _guardian() -> void:
 	_ask()
 	_check(_state.marks.has(INVITED) and _step(&"silk") and _looks(NIGHT, false), "at the book's twenty levels the guardian is invited immediately")
 	_state.marks["岚城一章"] = 1 # TEST-ONLY: the summons is now available.
-	# The call ends the lesson for good: the question says so to one it would cost
-	# (DECISIONS「师娘线修补一」问之前的提醒), and to nobody else.
+	# The call pauses lessons and tea. Only staying in the ice ends them.
 	var elon: NpcRuntimeState = MapPlaces.npc_at(_session, ELON)
 	var talk: NpcTalk = elon.definition().talk()
 	var warned: Array[String] = talk.confirm_warnings("湖底", _session.quest_condition_test())
-	_check(warned.size() == 1 and warned[0].contains("第四鞭"), "the lesson unfinished: the question says the call ends it (%s)" % [warned])
+	_check(warned.size() == 1 and warned[0].contains("第四鞭") and warned[0].contains("回庄") and warned[0].contains("冰里"), "the lesson unfinished: both outcomes (%s)" % [warned])
 	_state.marks[SILK] = 1 # TEST-ONLY: her hair tied
 	warned = talk.confirm_warnings("湖底", _session.quest_condition_test())
-	_check(warned.size() == 1 and warned[0].contains("茶"), "her hair tied: the question says the night's tea ends (%s)" % [warned])
+	_check(warned.size() == 1 and warned[0].contains("茶") and warned[0].contains("回庄") and warned[0].contains("冰里"), "her hair tied: both outcomes (%s)" % [warned])
 	_state.marks.erase(SILK)
 	_state.marks[SNOW] = 1 # TEST-ONLY: the lesson finished, the silk let go
 	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the lesson finished and let go: nothing to lose, nothing said")
 	_state.marks.erase(SNOW)
 	_state.marks.erase("晚月庄护法") # TEST-ONLY: neither disciple nor 护法 yet
 	warned = talk.confirm_warnings("湖底", _session.quest_condition_test())
-	_check(warned.size() == 1 and warned[0].contains("第四鞭"), "not a 护法 yet: 蓝止萍 would still make one, so the call costs the lesson all the same (%s)" % [warned])
+	_check(warned.size() == 1 and warned[0].contains("第四鞭"), "not a 护法 yet: 蓝止萍 would still make one, so the call still suspends access (%s)" % [warned])
 	_state.marks["晚月庄护法"] = 1
-	_state.marks["晚月庄的线断了"] = 1 # TEST-ONLY: left the manor: the lesson is over already
-	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the manor left: nothing more to lose, nothing said")
+	_state.marks["晚月庄的线断了"] = 1
+	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()) == warned, "the faction cannot cancel a lesson")
 	_state.marks[SILK] = 1
-	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the manor left, her hair once tied: the tea is over already, nothing said")
+	warned = talk.confirm_warnings("湖底", _session.quest_condition_test())
+	_check(warned.size() == 1 and warned[0].contains("茶"), "tea is independent of the faction")
 	_state.marks.erase(SILK)
 	_state.marks.erase("晚月庄的线断了")
 	_check(_map.select_npc(elon.character_id), "select 瑷伦")
@@ -162,9 +179,28 @@ func _guardian() -> void:
 		_ui.dialogue_box.close()
 	await _settle()
 	_session.record_journal()
-	_check(_state.marks.has("叫来了瑷伦") and StoryQuestLog.is_lapsed(_state, _quest), "the call to the lake ends the unfinished lesson")
+	_check(_state.marks.has("叫来了瑷伦") and _step(&"silk"), "the call keeps the unfinished lesson")
+	var pending := StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test())
+	_check(pending.size() == 1 and pending[0].row.label.contains("宣诏"), "the journal says when to return")
 	await _tea()
-	_check(not _ui.is_asking() and _looks(DAY, true) and not _state.marks.has(CAUGHT), "no private lesson while she is at the lake")
+	_check(not _ui.is_asking() and not elon.exists_in_map and not _state.marks.has(CAUGHT), "no teacher or private lesson while she is at the lake")
+	# TEST-ONLY: the robe burned in the victory. The summons remains in the ledger.
+	_state.marks["宝衣烧了"] = 1
+	_state.marks["终章"] = 1
+	WorldStoryPresence.stage(_session, _map)
+	await _settle()
+	_check(_looks(NIGHT, false) and _ask().contains("梅花几") and _step(&"silk"), "the teacher and lesson return even after the robe burns")
+	_check(StoryQuestLog.checked_rows(_quest.checklist, _session.quest_condition_test()).is_empty(), "the journal clears the note after her return")
+	_check(_ask("湖底").contains("已经了了"), "no repeat summons")
+	await _tea()
+	if await _choose("松开两指"):
+		_check(_step(&"answer"), "the resumed lesson advances")
+	# Alternate outcome from the same invitation, now with the silk caught.
+	_state.marks.erase("宝衣烧了")
+	_state.marks["瑷伦留在了冰里"] = 1
+	WorldStoryPresence.stage(_session, _map)
+	_session.record_journal()
+	_check(StoryQuestLog.is_lapsed(_state, _quest) and _state.marks.has("错过了第四鞭") and not elon.exists_in_map, "only the ice ends an unfinished lesson")
 
 
 func _lesson() -> bool:
@@ -242,7 +278,9 @@ func _answer(stay: bool) -> void:
 	var whip: SkillDefinition = GameContent.catalog().skill(&"snowwhip")
 	_check(_state.marks.has(SILK) == stay and _state.marks.has(SNOW) != stay and StoryQuestLog.is_done(_state, _quest), "one answer, quest complete")
 	_check(StoryQuestLog.took(_state, _quest, &"tie") == stay and StoryQuestLog.took(_state, _quest, &"release") != stay, "only the chosen ending in the journal")
-	_check(whip.performs(&"draw_silk", _state) == stay and whip.performs(&"gather_snow", _state) != stay, "only the chosen name available")
+	var guardian: bool = _state.family.family_id != &"family.latemoon"
+	_check(whip.performs(&"retract", _state) == guardian, "only a guardian learns 收劲")
+	_check(whip.performs(&"draw_silk", _state) == (stay and not guardian) and whip.performs(&"gather_snow", _state) == (not stay and not guardian), "only a disciple gets the chosen whip move")
 	_check(_session.day_phase_id() == &"dawn" and _looks(DAY, true), "maid and daytime portrait back at dawn")
 	_check(_ask().contains("梳歪" if stay else "盏里的月亮"), "the teacher remembers the answer")
 	var walker := Work.new()
@@ -255,6 +293,20 @@ func _answer(stay: bool) -> void:
 	await _tea(faces)
 	_check(faces.values().has(PersonPortraits.bust(TURN)) == stay, "only the second night together gets the glance")
 	_check(not _ui.is_asking() and _state.marks.has(SILK) == stay and _state.marks.has(SNOW) != stay, "no second choice")
+	if stay:
+		_state.marks["叫来了瑷伦"] = 1
+		WorldStoryPresence.stage(_session, _map)
+		_check(not MapPlaces.npc_at(_session, ELON).exists_in_map and StoryQuestLog.is_done(_state, _quest), "a summons pauses tea and keeps the art")
+		_state.marks["终章"] = 1
+		WorldStoryPresence.stage(_session, _map)
+		await _settle()
+		faces.clear()
+		await _tea(faces)
+		_check(faces.values().has(PersonPortraits.bust(TURN)) and _ask().contains("梳歪"), "the tea and ribbon return after the finale")
+		_state.marks["瑷伦留在了冰里"] = 1
+		WorldStoryPresence.stage(_session, _map)
+		_session.record_journal()
+		_check(not MapPlaces.npc_at(_session, ELON).exists_in_map and StoryQuestLog.is_done(_state, _quest) and _state.marks.has(SILK), "the ice ends tea but keeps the finished lesson")
 
 
 func _step(expected: StringName) -> bool:

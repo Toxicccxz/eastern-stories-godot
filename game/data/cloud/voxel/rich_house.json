@@ -1,33 +1,93 @@
 {
   "indoor": true,
+  "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
-  "palette": {"wood": ["7a5a40", "845f45", "8d684a"], "wall": "d8d4c6"},
+  "camera_size": 15.9,
+  "sunbreaks": {"rect": [-522, -34, 506, 622], "axis": [-0.76, 0.61], "shade": "759eb4", "amount": 0.63, "flecks": 0.51, "stone_wear": 0.68, "clearings": ["cloud.rich"]},
+  "detailed_people": true,
+  "wall_height": 3.79,
+  "palette": {
+    "footing": ["272336", "3c393f", "495054", "636757", "827054"],
+    "wood": ["723e2d", "844431", "8d5243"],
+    "beam": "592624",
+    "wall": "dfd3bc", "floor_wear": {"floor_yard": "6a736e"}
+  },
+  "wall_looks": [
+    {"rect": [-352, -512, 336, -32], "style": "plaster", "wall": "e7d1ac", "tile_roof": "hip", "tiles": ["23373e", "2c514c", "416d5c", "516f67"]},
+    {"rect": [-416, -32, 400, 512], "style": "plaster", "wall": "ddd7bf"}
+  ],
   "ground": {
-    "floor_yard": {"style": "paving", "stones": ["a8aca2", "b2b5aa", "9ea397", "bbbdb2"], "worn": ["999d92"], "bed": "6e726a"}
+    "floor_wood": {"style": "planks", "colors": ["552723", "6b3427", "804533", "85412c", "985032"]},
+    "floor_yard": {"style": "slabs", "lengths": [2, 4], "depths": [2, 3], "hewn": true, "stones": ["757e76", "868d81", "989585", "989e98", "a3a69c"], "bed": "565957", "joint": 0.018, "broken": 0.084, "moss": "648052", "moss_chance": 0.091}
+  },
+  "flora": {
+    "density": {"floor_yard": 0.01, "floor_wood": 0},
+    "grass_colors": ["749557", "83a04a", "658853", "aec467"],
+    "tree_kinds": [],
+    "wind": 0.41,
+    "flower_threshold": 1,
+    "butterflies": 0,
+    "areas": [
+      {"rects": [[-374, 183, -219, 462], [201, 190, 370, 461]], "ground_styles": {"floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "hewn": true, "stones": ["485c59", "596864", "6d7a6b", "75806e"], "bed": "3c5143", "joint": 0.02, "broken": 0.11, "moss": "657f45", "moss_chance": 0.28}}}
+    ]
   },
   "props": [
-    {"kind": "rug", "at": [-16, -280], "size": [320, 224], "cloth": "6a2a24", "border": "c9a24e", "motif": "e0b070"},
-    {"kind": "wall_scroll", "at": [-120, -478], "size": [48, 8], "wall_mounted": true},
-    {"kind": "wall_scroll", "at": [120, -478], "size": [48, 8], "calligraphy": true, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-16, -360], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-16, -160], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-240, -400], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [200, -400], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [-200, 300], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [200, 300], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "window", "at": [-318, -300], "size": [80, 16], "rotation": 90},
+    {"kind": "rug", "at": [-25, -280], "size": [302, 224], "cloth": "752322", "border": "d3a355", "motif": "dfbc7a", "medallion": "215451", "weave": "peony"},
+    {"kind": "silk_curtain", "at": [-16, -477], "size": [136, 13], "colors": ["193e3d", "2c6961", "28574e", "37756f"], "height": 3.53, "rod": "ac7232", "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-122, -478], "size": [47, 8], "calligraphy": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [90, -478], "size": [47, 8], "calligraphy": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [188, -478], "size": [82, 8], "birds": true, "bird": "318b81", "bloom": "d6454c", "wall_mounted": true},
+    {"kind": "window", "at": [-318, -224], "size": [107, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "window", "at": [302, -359], "size": [106, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [299, -359], "size": [94, 124], "rotation": -90, "height": 2.91, "soft": true, "rays": 7, "day": 1.73, "night": 0.16, "range": 5.52, "color": "fff0ba", "haze": [0.116, 0.017], "floor_patch": false},
+    {"kind": "glow", "at": [-16, -399], "height": 2.37, "color": "ffd287", "day": 0.67, "night": 1.42, "range": 4.62},
+    {"kind": "hanging_lantern", "at": [-241, -349], "height": 3.46, "paper": "be322b", "glow": "ffb256", "ribbed": 1.02, "flicker": 0.053},
+    {"kind": "hanging_lantern", "at": [182, -349], "height": 3.46, "paper": "be322b", "glow": "ffb256", "ribbed": 1.02, "flicker": 0.042},
+    {"kind": "hanging_lantern", "at": [-187, -102], "height": 3.59, "paper": "d4482e", "glow": "ffbf63", "ribbed": 0.89, "flicker": 0.05},
+    {"kind": "hanging_lantern", "at": [155, -102], "height": 3.59, "paper": "d4482e", "glow": "ffbf63", "ribbed": 0.89, "flicker": 0.067},
+    {"kind": "clutter", "at": [201, -124], "size": [21, 14], "items": ["abacus"], "elevation": 1.25},
+    {"kind": "clutter", "at": [258, -414], "size": [64, 32], "items": ["jar", "gourd"], "rotation": 0},
+    {"kind": "lantern_string", "at": [-312, 5], "points": [[-312, 5, 3.75], [-98, 5, 3.65]], "silk": true, "sag": 0.29, "spacing": 1.54, "paper": "f05a28", "night": 2.05, "reach": 5.15},
+    {"kind": "lantern_string", "at": [66, 5], "points": [[66, 5, 3.65], [280, 5, 3.75]], "silk": true, "sag": 0.29, "spacing": 1.54, "paper": "f05a28", "night": 2.05, "reach": 5.15},
+    {"kind": "hanging_lantern", "at": [-181, 323], "height": 3.83, "paper": "dc412c", "glow": "ffae5b", "ribbed": 1.13, "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [152, 323], "height": 3.83, "paper": "dc412c", "glow": "ffae5b", "ribbed": 1.13, "flicker": 0.07},
+    {"kind": "glow", "at": [-16, 356], "color": "ffd088", "height": 1.92, "day": 0.18, "night": 1.43, "range": 4.26},
     {"kind": "pot", "at": [-112, 440]},
     {"kind": "pot", "at": [80, 440]},
     {"kind": "pot", "at": [-352, 300]},
     {"kind": "pot", "at": [336, 300]},
-    {"kind": "clutter", "at": [-240, -456], "size": [64, 32], "items": ["abacus", "books"], "rotation": 0},
-    {"kind": "clutter", "at": [240, -400], "size": [64, 32], "items": ["jar", "gourd"], "rotation": 0},
-    {"kind": "clutter", "at": [0, -150], "size": [32, 16], "items": ["cups"], "rotation": 0},
     {"kind": "clutter", "at": [280, 440], "size": [64, 32], "items": ["broom", "bucket"], "rotation": 0},
-    {"kind": "pot", "at": [-200, 180]}
+    {"kind": "pot", "at": [-200, 180]},
+    {"kind": "bush", "at": [346, 362], "size": [51, 44], "colors": ["365a41", "577832", "6f9b51", "93a65b"]},
+    {"kind": "ferns", "at": [294, 378], "scale": 0.68, "count": 6},
+    {"kind": "ferns", "at": [-302, 385], "scale": 0.74, "count": 7},
+    {"kind": "ferns", "at": [-354, 100], "scale": 0.59, "count": 4},
+    {"kind": "vines", "at": [-382, 232], "size": [113, 12], "rotation": 90, "height": 3.78, "length": [0.63, 2.1], "count": 5, "runner": 0.12, "stem": "5a402d", "colors": ["204932", "356641", "598545", "83a840", "a7b74c"], "wall_mounted": true},
+    {"kind": "leaf_drift", "at": [-245, 355], "size": [154, 164], "rotation": -19, "colors": ["da9f91", "ce8483", "c47073", "f8d5c1", "dbad9e"]}
   ],
-  "ambience": {"dust": [{"rect": [-56, -200, 24, -120], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}]},
+  "light": {
+    "sun_angle": {"dawn": [-22, -56], "day": [-40, -48], "dusk": [-19, 50], "night": [-55, -58]},
+    "sun": {"day": "ffedca", "dawn": "ffd392", "dusk": "ffa975", "night": "b2d1ff", "midnight": "819ede"},
+    "sun_energy": [0.98, 0.48],
+    "ambient": ["a5c6d8", "749edd"], "ambient_energy": [0.69, 0.62],
+    "window_glow": 1.35, "lamp_glow": 1.21,
+    "carried": {"color": "ffe6ab", "range": 4.6, "day": 0.05, "night": 0.55},
+    "areas": [
+      {"rect": [-352, -512, 336, -30], "sun_energy": [0.53, 0.26], "ambient": ["d7c6c0", "96a1c3"], "ambient_energy": [0.52, 0.42]}
+    ]
+  },
+  "ambience": {
+    "dust": [{"rect": [120, -407, 296, -309], "height": [0.23, 3.03], "count": 29, "size": [0.022, 0.029, 0.021], "wind": [-0.063, 0.048], "color": "ffe5af", "beam": true, "soft": true, "beam_from": [299, -359]}],
+    "fall": [
+      {"rect": [-354, 237, -165, 444], "count": 14, "height": 4.72, "colors": ["ffc5bb", "ee8891", "ffe7d1"], "wind": [0.38, -0.21]},
+      {"rect": [217, 261, 354, 430], "count": 4, "height": 4.29, "colors": ["bfc558", "9faa5b", "86a951"], "wind": [0.25, -0.17]}
+    ],
+    "orioles": [{"at": [-156, 194], "cover": [-291, 387], "size": 0.79}],
+    "fireflies": [
+      {"rect": [213, 161, 353, 390], "count": 8, "height": 0.88, "color": "c0ef78"},
+      {"rect": [-350, 154, -235, 337], "count": 5, "height": 0.81, "color": "e1f69a"}
+    ]
+  },
   "actors": {
     "default": {"coat": "7d7a62"}
   }

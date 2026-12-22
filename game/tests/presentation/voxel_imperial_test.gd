@@ -7,6 +7,7 @@ extends RefCounted
 ## 太和殿 — the files of dragon pillars, the seven-step dais; and 相国府 in 京师, plain and swept, its
 ## cabbages and its hen. Red, gold and white for the 皇城, set against the city's grey. The 2D maps decide
 ## every way through.
+const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -57,6 +58,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check(_terrace_tiers(_view_of(map)) == [1], "the 太和门 stands on its terrace beyond the court's north wall")
 			&"imperial.court_square":
 				_check(kinds.count("bronze_vat") == 20 and "sundial" in kinds and "bronze_tortoise" in kinds, "the square: the rows of bronze vats, the sundial, the tortoise: %s" % [kinds])
+				_check_vat_flight(_view_of(map))
 				_check(_terrace_tiers(_view_of(map)) == [3], "the 太和殿 stands on three marble tiers beyond the square's north wall")
 			&"imperial.taihe_hall":
 				_check(kinds.count("dragon_pillar") == 12 and "throne_dais" in kinds, "the 太和殿: 十几根金漆的柱子 and the seven-step dais")
@@ -64,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check("herb_bed" in kinds and "writing_desk" in kinds and "bedding" in kinds, "相国府: cabbages, the desk, the couch")
 			&"imperial.lanes":
 				_check(kinds.count("gate_cheek") == 10 and kinds.count("red_door") == 5 and kinds.count("wall_lantern") == 13 and kinds.count("bronze_vat") == 6 and kinds.count("gateway") == 2 and kinds.count("lantern_post") == 2, "the 西长街: five side gates between their cheeks, the lanterns on their hooks, the cracked vats and the 养心门's two, the 垂花门 and the 养心门: %s" % [kinds])
+				_check(_view_of(map).geometry.find_children("CandleMoth","Node3D",true,false).size()==2, "two intact lanterns shelter moths")
 				var geometry: VoxelMapGeometry = _view_of(map).geometry
 				for left: bool in [true, false]:
 					geometry.set_view_side(left)
@@ -75,8 +78,13 @@ func run_all(tree: SceneTree) -> Dictionary:
 							dark_hooks += 0 if (hung["node"] as Node3D).visible else 1
 					_check(lit == 6 and dark_hooks > 0, "the lit lanterns of a wall cut away (%s view) leave their pools on the ground, where the watch sees further: %d lit, %d without their hooks" % ["left" if left else "right", lit, dark_hooks])
 			&"imperial.yuhua_garden":
+				_check_garden(_view_of(map))
 				_check(kinds.count("rockery") == 8 and kinds.count("tree") == 8 and kinds.count("lantern_post") == 2 and "wisteria_trellis" in kinds and kinds.count("post") == 8 and kinds.count("camellia_bed") == 2 and "incense_burner" in kinds, "the 御花园: the Taihu rocks, the old cypresses, the trellis on its posts, the peony terraces, the burner, two lanterns: %s" % [kinds])
 				_check(_view_of(map).layout.get("buildings", []).size() == 1, "the small hall stands beyond the garden's north wall")
+			&"imperial.cold_palace":
+				_check_sewing_room(_view_of(map),kinds)
+			&"imperial.well_tunnel":
+				_check_tunnel(_view_of(map),kinds)
 			&"imperial.yangxin_hall":
 				_check("grand_chair" in kinds and "chest_stack" in kinds and kinds.count("writing_desk") == 2, "the 养心殿: the throne, the memorials, the 御案 and the camphor chest")
 			&"imperial.guard_camp":
@@ -89,6 +97,190 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_garden(view: WorldVoxelView) -> void:
+	var crowns := view.geometry.find_children("CypressCrown","MeshInstance3D",true,false)
+	var revealed := 0
+	for mesh: MeshInstance3D in crowns:
+		if view.occlusion.surfaces.any(func(entry: Dictionary) -> bool: return entry["node"]==mesh):
+			revealed += 1
+	_check(revealed==8, "all eight cypresses give way over a walker: %d" % revealed)
+	var cover := 0
+	for look: Dictionary in _looks(view.map):
+		if look.get("cover",false) and look.get("occludes",false):
+			cover += 1
+	_check(cover==16, "the eight trees and eight rocks hide one from the watch but open to the camera")
+	var actors: Dictionary = view.layout["actors"]
+	var maid := Person.new()
+	maid.configure(PersonLooks.resolve(actors,"native.npc.palace_maid"))
+	view.add_child(maid)
+	var twig := maid.find_child("FallenTwig",true,false) as Node3D
+	for i: int in 58:
+		maid._process(1.0/60.0)
+	_check(twig!=null and twig.visible and twig.position.y < 0.16 and maid.torso.rotation.x>0.85,
+		"when she bends down the twig is still on the ground")
+	for i: int in 54:
+		maid._process(1.0/60.0)
+	_check(twig!=null and twig.visible and twig.position.y>0.5, "the hand carries the twig across to the basket")
+	for i: int in 53:
+		maid._process(1.0/60.0)
+	_check(twig!=null and not twig.visible and is_zero_approx(maid.torso.rotation.x), "she puts it away and straightens")
+	maid.free()
+	var patrol := Person.new()
+	patrol.configure(PersonLooks.resolve(actors,"native.npc.night_guard_garden"))
+	view.add_child(patrol)
+	patrol.walking = true
+	patrol._process(0.1)
+	var lamp := patrol.find_child("HandLamp",true,false) as Node3D
+	_check(lamp!=null and lamp.visible and lamp.find_children("*","OmniLight3D",true,false).size()==1,
+		"the watchman's light goes with his hand")
+	patrol.fighting = true
+	patrol._process(0.1)
+	_check(lamp!=null and not lamp.visible, "the lamp is put away in a fight")
+	patrol.free()
+
+
+func _check_tunnel(view: WorldVoxelView, kinds: Array[String]) -> void:
+	const Mouse = preload("res://presentation/voxel/props/voxel_field_mouse.gd")
+	const Seep = preload("res://presentation/voxel/props/voxel_seep.gd")
+	const Moth = preload("res://presentation/voxel/props/voxel_candle_moth.gd")
+	var scene := view.geometry
+	for entrance: Array in [[&"imperial.well_bottom.up","Rungs"], [&"imperial.cellar_end.up","CappedSteps"]]:
+		var way: StringName = entrance[0]
+		var passage: WorldPassageArea2D = view.entrances[way]["passage"]
+		var origin := VoxelMapGeometry.point(view.map.to_local(passage.global_rect().get_center()))
+		var prop := scene.find_child(entrance[1],true,false) as Node3D
+		_check(prop != null and prop.position.is_equal_approx(origin), "the stairs are at their own 2D landing: %s" % way)
+	_check("broken_bucket" in kinds and kinds.count("fallen_bricks") == 2 and kinds.has("torn_cord"),
+		"the rotten bucket, both piles of broken bricks and the torn cord")
+	_check(scene.find_child("Wick",true,false) != null, "one of the candle ends is still alight")
+	var moth := scene.find_child("CandleMoth",true,false) as Moth
+	_check(moth != null, "a moth rests beside the candle")
+	if moth != null:
+		var air := scene.ambience
+		var observer := air.observer
+		var now := air.clock
+		var perch := air.to_local(moth.global_position)
+		air.observer = Vector2(perch.x,perch.z) * VoxelMapGeometry.UNIT
+		for i: int in 16:
+			air.clock += 0.05
+			moth._process(0.05)
+		_check(moth._body.position.y > 0.4, "the moth rises when the player comes close")
+		for i: int in 70:
+			air.clock += 0.05
+			moth._process(0.05)
+		_check(moth._body.position.is_zero_approx(), "the moth settles even if the player lingers")
+		air.clock = now
+		air.observer = observer
+	var seep := scene.find_child("Seep",true,false) as Seep
+	_check(seep != null, "water seeps through the brickwork")
+	if seep != null:
+		var drops := (seep.get_child(0) as MultiMeshInstance3D).multimesh
+		var least := drops.instance_count
+		var most := 0
+		for i: int in 120:
+			seep._process(0.05)
+			least = mini(least, drops.visible_instance_count)
+			most = maxi(most, drops.visible_instance_count)
+		_check(least > 0 and most > least, "the splash subsides, leaving the damp bricks")
+		seep._age = seep._impact + Seep.SPREAD
+		seep._process(0.0)
+		_check(drops.visible_instance_count > least, "wet stone catches light after the spray has fallen")
+		seep._process(Seep.GLINT - Seep.SPREAD + 0.01)
+		_check(drops.visible_instance_count == least, "the brief glints disappear before the next drop")
+	var mouse := scene.find_child("FieldMouse",true,false) as Mouse
+	_check(mouse != null, "the rubble shelters a mouse")
+	if mouse != null:
+		var air := scene.ambience
+		var observer := air.observer
+		var now := air.clock
+		var site := air.to_local(mouse.to_global(mouse._forage))
+		air.observer = Vector2(site.x,site.z) * VoxelMapGeometry.UNIT
+		for i: int in 25:
+			air.clock += 0.06
+			mouse._process(0.06)
+		_check(not mouse._body.visible, "a footstep sends the mouse into the bricks")
+		air.observer = Vector2(1024,1024)
+		for i: int in 90:
+			air.clock += 0.06
+			mouse._process(0.06)
+		_check(mouse._body.visible and mouse._along == 1.0, "it forages again only once the way is clear")
+		air.observer = observer
+		air.clock = now
+
+
+func _check_sewing_room(view: WorldVoxelView, kinds: Array[String]) -> void:
+	var scene := view.geometry
+	var way: StringName = &"imperial.cold_yard.down"
+	var opening := (view.entrances[way]["passage"] as WorldPassageArea2D).global_rect()
+	var clear := true
+	for cell: Vector2i in VoxelMapGeometry.cells_within(opening):
+		if not scene.ground_kind(Vector2(cell)).is_empty():
+			clear = false
+	_check(clear and kinds.count("dry_shaft") == 1 and not scene.ground_kind(opening.get_center()+Vector2.RIGHT*48).is_empty(),
+		"the mouth cuts all the stairs out of the paving and leaves ground at the landing")
+	var mouth := VoxelMapGeometry.point(opening.get_center())
+	_check(is_nan(scene._leaf_lands(mouth)) and is_finite(scene._leaf_lands(mouth + Vector3.RIGHT * 1.5)),
+		"falling leaves settle on the path but do not float over the well")
+	view._bob_arrows(0.0)
+	_check((view.arrows[way] as Node3D).position.y > 1.6, "the exit arrow clears the broken windlass and the rungs")
+	_check(scene.find_child("LoosePaper",true,false) != null and kinds.has("gallery_eaves"),
+		"loose paper in the casements beneath the tiled eaves")
+	var lamp := scene.find_child("OilLamp",true,false) as OmniLight3D
+	_check(kinds.count("embroidery_frame") == 1 and lamp != null and lamp.get_meta("night_energy") > lamp.get_meta("day_energy"),
+		"at night the oil lamp lights the unfinished embroidery")
+	var woman := Person.new()
+	woman.configure(PersonLooks.resolve(view.layout["actors"],"native.npc.zhong_momo"))
+	var life := NpcLifeBook.entry(&"native.npc.zhong_momo")
+	woman.activity(life.gesture,life.pose)
+	view.add_child(woman)
+	var work := woman.find_child("Needlework",true,false) as Node3D
+	var needle := woman.find_child("Needle",true,false) as Node3D
+	var silk := woman.find_child("SilkThread",true,false) as Node3D
+	woman.clock = 0.0
+	woman._process(0.01)
+	_check(work != null and work.visible and needle != null and silk != null, "the seated figure holds her needle and thread")
+	if needle != null and silk != null:
+		var low := needle.position.y
+		var slack := silk.transform.basis.z.length()
+		woman.clock = 0.93
+		woman._process(0.01)
+		_check(needle.position.y > low + 0.18 and silk.transform.basis.z.length() > slack,
+			"the silk draws out as the sewing hand rises")
+	woman.fighting = true
+	woman._process(0.1)
+	_check(work != null and not work.visible, "the sewing pose gives way to combat")
+	woman.free()
+
+
+func _check_vat_flight(view: WorldVoxelView) -> void:
+	const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+	var birds := view.geometry.find_children("RailMagpie","Node3D",true,false)
+	_check(birds.size()==2, "two birds use the paired rims in the square")
+	if birds.is_empty():
+		return
+	var air := view.geometry.ambience
+	var bird := birds[0] as Magpie
+	var other := bird.last
+	var old_time := air.clock
+	var old_night := air.night
+	var old_observer := air.observer
+	var old_camera := air.camera
+	air.camera = null
+	air.night = 0.0
+	air.clock += 8.0
+	var here := air.to_local(bird.global_position)
+	air.observer = Vector2(here.x,here.z)*VoxelMapGeometry.UNIT
+	bird._process(0.0)
+	_check(not bird.perched and other.distance_to(bird.first)>3.2, "a walker by the first vat flushes the bird to a different vat")
+	air.clock += bird.duration+0.1
+	bird._process(0.0)
+	_check(bird.perched and bird.position.is_equal_approx(other), "the bird lands on the opposite lip")
+	air.camera = old_camera
+	air.clock = old_time
+	air.night = old_night
+	air.observer = old_observer
 
 
 func _check_bridge_court(view: WorldVoxelView) -> void:

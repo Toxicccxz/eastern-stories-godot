@@ -31,6 +31,9 @@ const MAP_MARGIN: float = 24.0
 ## DECISIONS「小屏菜单排法」: on a short canvas (under ApplicationShellLayout.SHORT_HEIGHT: 960×540
 ## at 1280×720, 1600×900 and 1080p「大」) the window takes nearly all of it and its rows close up.
 const COMPACT_MARGIN: float = 4.0
+## Below this canvas width the tree's two-thirds share beside the sheet cannot
+## hold even four 180px columns with the paper and window margins.
+const MARTIAL_SPLIT_WIDTH: float = 1280.0
 ## A tab with its name, and one that shows only its picture (MenuTabIcons).
 const TAB_SIZE := Vector2(72, 38)
 const ICON_TAB_SIZE := Vector2(44, 38)
@@ -235,7 +238,8 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	_rows.add_theme_constant_override("separation", 6 if _compact else 10)
 	for page: Control in pages:
 		if page.has_method(&"set_compact"):
-			page.call(&"set_compact", _compact)
+			var narrow_chart: bool = page is MartialArtsPage and metrics.safe_rect().size.x < MARTIAL_SPLIT_WIDTH
+			page.call(&"set_compact", _compact or narrow_chart)
 	fit_tabs()
 
 

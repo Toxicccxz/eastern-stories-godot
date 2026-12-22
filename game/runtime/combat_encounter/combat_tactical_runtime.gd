@@ -56,6 +56,19 @@ func set_cooldown_rounds(rounds: int) -> void:
 	_cooldown_rounds = maxi(0, rounds)
 
 
+## 师娘线修补二 甲: whether `actor_id` can give the order `action_id` in this fight at all — it is
+## registered, its policy takes the fight's mode, and nothing bars it where they stand.
+func can_order(action_id: StringName, actor_id: StringName) -> bool:
+	var policy: CombatTacticalActionPolicy = _registry.find(action_id)
+	return policy != null and policy.supports_mode(_encounter.mode) and policy.barred_for(actor_id).is_empty()
+
+
+## What bars `action_id` where `actor_id` stands (CombatTacticalActionPolicy.barred_for()), "" nothing.
+func bar_reason(action_id: StringName, actor_id: StringName) -> String:
+	var policy: CombatTacticalActionPolicy = _registry.find(action_id)
+	return "" if policy == null else policy.barred_for(actor_id)
+
+
 ## Rounds left before `action_id` may run again (0: now).
 func cooldown_left(action_id: StringName) -> int:
 	return _cooldowns.get(action_id, 0)
@@ -190,7 +203,11 @@ func process_command_boundary(
 	# It runs at this round's boundary and the round itself counts down once: N + 1 keeps
 	# the N rounds after this one closed.
 	if _cooldown_rounds > 0 and result.outcome == CombatTacticalExecutionResult.Outcome.APPLIED and not CombatPerformTacticalPolicy.function_for(action.request.action_id).is_empty():
-		_cooldowns[action.request.action_id] = _cooldown_rounds + 1
+		var rounds: int = _cooldown_rounds
+		if result.special != null and result.special.cooldown >= 0:
+			rounds = result.special.cooldown
+		if rounds > 0:
+			_cooldowns[action.request.action_id] = rounds + 1
 	_emit(Kind.RESOLVED, action, Code.ACCEPTED, result)
 	return result
 

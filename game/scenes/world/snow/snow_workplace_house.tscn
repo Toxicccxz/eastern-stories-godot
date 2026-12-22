@@ -150,22 +150,22 @@ layout_path = "res://data/snow/voxel/workplace_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(56, -8)
-metadata/look = {"kind": "millstone"}
+metadata/look = {"kind": "millstone", "milling": {"coat": "637875", "pants": "3e3835", "waist": "apron", "apron_color": "61462e", "hair": "2c2524", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "aa7038", "extras": ["towel_neck"], "accent": "cc973d"}}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(264, -184)
-metadata/look = {"kind": "grain_sacks", "cloth": "b29d69"}
+metadata/look = {"kind": "sacks", "shipment": true, "cloth": "bd8543", "grain": "deaa42"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 184)
-metadata/look = {"kind": "grain_sacks", "cloth": "9e9065"}
+metadata/look = {"kind": "sacks", "shipment": true, "cloth": "a39b68", "grain": "fff1c3", "rotation": 180}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-248, -184)
-metadata/look = {"kind": "tool_rack"}
+metadata/look = {"kind": "tool_rack", "wood": "77442c"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]

@@ -138,17 +138,17 @@ layout_path = "res://data/canyon/voxel/armory.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 40)
-metadata/look = {"kind": "weapon_rack", "wood": "5a4a3c"}
+metadata/look = {"kind": "weapon_rack", "wood": "5d3124", "arsenal": "pikes"}
 metadata/footprint = Vector2(288, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(40, 160)
-metadata/look = {"kind": "weapon_rack", "rotation": 90, "wood": "5a4a3c"}
+metadata/look = {"kind": "weapon_rack", "rotation": 90, "wood": "693923", "arsenal": "bows", "occludes": true}
 metadata/footprint = Vector2(16, 192)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(176, 280)
-metadata/look = {"kind": "weapon_rack", "rotation": 180, "wood": "5a4a3c"}
+metadata/look = {"kind": "weapon_rack", "rotation": 180, "wood": "70402a", "arsenal": "honing"}
 metadata/footprint = Vector2(224, 16)
 
 [node name="RoomLife" type="Node" parent="."]

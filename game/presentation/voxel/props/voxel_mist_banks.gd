@@ -114,6 +114,22 @@ static func ridge(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float)
 		top.position.y = height
 		top.set_meta("no_shadow",true)
 		root.add_child(top)
+		if data.get("hall", false):
+			# Slabs cut into a crag, with split shoulders still standing under the corners.
+			for i: int in 15:
+				var rim := Vector2.from_angle(TAU * i / 15.0) * rng.randf_range(1.87, 2.43)
+				var lip := rng.randf_range(0.45, 1.73)
+				var span := rng.randf_range(1.05, 1.69)
+				var foot := Vector3(rim.x, -(height + lip) * 0.5, rim.y * 0.85)
+				var tint := Color("364e5c").lerp(Color("758e90"), rng.randf_range(0.0, 0.86))
+				s.box(top, foot, Vector3(span, height - lip, span * 0.89), tint.to_html(false))
+				if i % 3 != 0:
+					s.box(top, Vector3(foot.x, -lip, foot.z), Vector3(span, 0.12, span * 0.89), "456659")
+			for course: int in 5:
+				var width := 4.91 - 0.46 * course
+				s.box(top, Vector3.DOWN * (0.185 + course * 0.36), Vector3(width, 0.37, width * 0.84), "708489" if course > 0 else "b2c1bb")
+			preload("res://presentation/voxel/props/voxel_distant_hall.gd").draw(s, top, Vector3.ZERO, String(data.get("eaves", "106674")))
+			return
 		var width := radius*0.79
 		s.box(top,Vector3.DOWN*0.23,Vector3(width*0.71,0.34,width*0.71),"8ba5a6")
 		s.box(top,Vector3.ZERO,Vector3(width,0.31,width),"b9cac8")

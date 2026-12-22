@@ -220,15 +220,30 @@ func _check_facades(view: WorldVoxelView) -> void:
 		and not farmhouse.has("patches") and not farmhouse.has("cracks") and _hung(farmhouse, "winnow", "south") == 1 and _hung(farmhouse, "hat", "south") == 1,
 		"farmhouse1.c: 朴素，但十分井井有条 — one step, couplets gone pale, sashes propped, nothing mended or cracked, a winnow and a hat on the wall")
 	var liu: Dictionary = _building(layout, [800, 336, 1088, 608])
-	_check(float(liu.get("patches", 0.0)) > 0.3 and float(liu.get("cracks", 0.0)) > 0.0 and float(liu.get("damp", {}).get("height", 0.0)) >= 0.5 and _hung(liu, "broom", "south") == 1 and _hung(liu, "straw_cape", "south") == 1,
-		"home.c: 很破旧的木屋 — boards mended, cracked, deep damp, a broom and a straw cape by the door")
+	_check(float(liu.get("patches", 0.0)) > 0.3 and float(liu.get("cracks", 0.0)) > 0.0 and float(liu.get("damp", {}).get("height", 0.0)) >= 0.5 and _hung(liu, "broom", "south") == 1 and _hung(liu, "straw_cape", "east") == 1,
+		"home.c: 很破旧的木屋 — boards mended, cracked, deep damp, broom by the door, straw cape away from the flowers on the east wall")
 	var kitchen: Dictionary = _building(layout, [640, 416, 800, 608])
 	_check(float(kitchen.get("soot", {}).get("eaves", 0.0)) >= 0.5 and _hung(kitchen, "kindling", "south") == 1, "smallstorage.c: 四壁已被油烟薰 — the eaves sooted, kindling against the wall")
 	var east_room: Dictionary = _building(layout, [1504, 1792, 1744, 2048])
 	var south_room: Dictionary = _building(layout, [1184, 2048, 1504, 2288])
-	_check(east_room.get("eave_tiles", false) and east_room.get("ridge_tips", false) and south_room.get("eave_tiles", false) and south_room.get("ridge_tips", false)
+	_check(east_room.get("eave_tiles", false) and east_room.get("roof_form", "") == "fire_gable" and south_room.get("eave_tiles", false) and south_room.get("ridge_tips", false)
 		and float(south_room.get("windows", {}).get("share", 0.0)) > float(east_room.get("windows", {}).get("share", 0.0)) and east_room.get("windows", {}).get("style", "") == "propped",
-		"lordhouse2/3.c: old tiles with their 瓦当 and curled ends, the 东房's window open, the 南房's two great windows all open")
+		"lordhouse2/3.c: old 瓦当, 东房 fire walls and an open window, 南房 curled tips and wide windows")
+	_check(farmhouse.get("thatch", "") == "reed" and farmhouse.get("roof_stock", "") == "indigo"
+		and liu.get("roof_form", "") == "saltbox" and liu.has("patch") and liu.get("roof_stock", "") == "flowers"
+		and kitchen.get("roof_tiles", "") == "bark" and kitchen.get("roof_form", "") == "shed",
+		"bound reeds and printed cloth at the farm, mended thatch and flowers over 刘家, a lean-to of wooden shingles")
+	_check(south_room.get("roof_form", "") == "xieshan" and south_room.get("roof_stock", "") == "carving"
+		and view.geometry.find_child("LocustFlowers", true, false) != null,
+		"lordhouse1/3.c: a flowering locust shades the courtyard beside the study's carved ridge")
+	var shed: Dictionary = {}
+	for house: Dictionary in layout["buildings"]:
+		if house.get("construction", "") == "posts":
+			shed = house
+	_check(shed.get("roof_tiles", "") == "thatch" and shed.get("thatch", "") == "forks" and shed.get("roof_stock", "") == "vine",
+		"melonguard.c: an open bamboo frame, a vine climbing over tied straw")
+	for house: Dictionary in [farmhouse, liu, kitchen, east_room, south_room, shed]:
+		_check(house.get("stepped_tiles", false), "the roof is laid in voxel courses: %s" % house.get("note", ""))
 	for id: String in ["village.lordhouse1.door", "village.home.door"]:
 		var look: Dictionary = layout.get("door_looks", {}).get(id, {})
 		_check(look.get("kind", "") == "old_gate" and look.get("open", false) and view.shutters.has(StringName(id)) and view.opened.has(StringName(id))
@@ -342,6 +357,36 @@ func _check_seal_chamber(tree: SceneTree, map: WorldMapController) -> void:
 	_check(standing == 1, "璃虹 alone (商玦 waits for 看过封坛, the fallen 璃虹 for the sword): %d" % standing)
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"village.seal_altar.keep")), "from the pool's mouth round to the 封坛's south side")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"village.seal_altar.recite")), "and to 璃虹's pillar")
+	# TEST-ONLY: both times the sword may be drawn, destruction and re-sealing.
+	# None changes the one blocked furnishing or the position of the pillar.
+	var state: CharacterState = map.session.player_runtime().state
+	for step: Array in [
+			[[], "", true],
+			[["拔了穿灵"], "exposed", false],
+			[["拔了穿灵", "侮天鬼成形"], "suspended", false],
+			[["终章拔了穿灵", "侮天鬼成形"], "suspended", true],
+			[["拔了穿灵", "侮天鬼成形", "侮天鬼倒了"], "suspended", false],
+			[["终章拔了穿灵", "侮天鬼成形", "侮天鬼倒了", "侮天鬼灭了"], "empty", false],
+			[["拔了穿灵", "侮天鬼成形", "侮天鬼倒了", "瑷伦留在了冰里"], "", false],
+			[["终章拔了穿灵", "侮天鬼成形", "侮天鬼倒了", "璃虹留在了冰里"], "", true]]:
+		for mark: String in step[0]:
+			state.marks[mark] = 1
+		view.restage()
+		var visible_stones: Array[String] = []
+		var lights: Array[bool] = []
+		for row: Dictionary in view.geometry.staged_props:
+			var prop: Node3D = row["node"]
+			var look: Dictionary = row["look"]
+			if not prop.visible:
+				continue
+			if look["kind"] == "seal_altar":
+				visible_stones.append(look.get("fracture", ""))
+			elif look["kind"] == "ice_pillar":
+				lights.append(not prop.find_children("*", "OmniLight3D", true, false).is_empty())
+		_check(visible_stones == [step[1]] and lights == [step[2]], "one matching altar and pillar for %s: %s, %s" % [step[0], visible_stones, lights])
+		for mark: String in step[0]:
+			state.marks.erase(mark)
+	view.restage()
 
 
 func _check_farmhouse(tree: SceneTree, map: WorldMapController) -> void:
@@ -354,6 +399,7 @@ func _check_farmhouse(tree: SceneTree, map: WorldMapController) -> void:
 		toys = toys or look.get("set", "") == "toys"
 		eggs = maxi(eggs, int(look.get("eggs", 0)))
 	_check(toys and eggs == 2, "the clay toys and wooden sword on the table, two red eggs in the trough")
+	_check(view.layout.get("detailed_people", false) and view.layout["ground"]["floor_wood"]["style"] == "planks", "detailed people and planks under the two beds")
 	var pigs: int = 0
 	var hens: int = 0
 	for critter: Node3D in view.geometry.critters:
@@ -419,6 +465,24 @@ func _check_shed(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	_check(view.geometry.wall_looks[0].get("style", "") == "posts", "melonguard.c: 竹竿作架, no walls")
 	_check("melon_vines" in _kinds(view) and "pole_eaves" in _kinds(view), "the field through the poles, the thatch's eaves")
+	var bird := view.geometry.find_child("FeedingSparrow", true, false) as Node3D
+	_check(bird != null, "a sparrow at the cut melon")
+	if bird != null:
+		var air := view.geometry.ambience
+		var was := air.observer
+		var time := air.clock
+		var pos := air.to_local(bird.global_position)
+		air.observer = Vector2(pos.x,pos.z)*VoxelMapGeometry.UNIT
+		bird.call("_process", 1.0)
+		var high := (bird.get_child(0) as Node3D).position.y
+		air.observer += Vector2(205,0)
+		bird.call("_process", 1.0)
+		_check(high > 1.5 and is_equal_approx((bird.get_child(0) as Node3D).position.y, high), "the bird rises and waits, without flapping at the threshold")
+		air.clock += 2.0
+		bird.call("_process", 1.2)
+		_check((bird.get_child(0) as Node3D).position.y < 0.05, "the bird returns after the visitor leaves")
+		air.observer = was
+		air.clock = time
 	var meloners: int = 0
 	for npc: NpcRuntimeState in map.npc_runtimes():
 		meloners += 1 if npc.definition().definition_id == &"village.npc.meloner" else 0

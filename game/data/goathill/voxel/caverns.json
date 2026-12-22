@@ -95,7 +95,7 @@
     {"kind": "glow", "at": [690, 174], "height": 1.05, "color": "65e1dd", "day": 1.35, "night": 1.46, "range": 4.25},
     {"kind": "glow", "at": [1010, 136], "height": 1.9, "color": "9384ef", "day": 1.45, "night": 1.33, "range": 5.6},
     {"kind": "glow", "at": [562, 668], "height": 1.4, "color": "ffbb36", "day": 1.02, "night": 0.87, "range": 4.3},
-    {"kind": "light_shaft", "at": [36, 400], "size": [86, 88], "rotation": 90, "height": 3.4, "day": 2.7, "night": 0.56, "light": "ffca85", "range": 8.9, "note": "cavern1: the way out to the west 透著微光", "soft": true, "haze": [0.24, 0.06], "floor_patch": false, "rays": 5},
+    {"kind": "light_shaft", "at": [36, 400], "size": [86, 88], "rotation": 90, "height": 3.4, "day": 1.84, "night": 0.56, "light": "ffca85", "range": 7.6, "note": "cavern1: the way out to the west 透著微光", "soft": true, "haze": [0.119, 0.041], "floor_patch": false, "rays": 4},
     {"kind": "stalagmites", "at": [176, 268], "size": [40, 40], "on_cliff": true, "count": 4, "height": 1.86, "occludes": true, "karst": true, "colors": ["51313d", "96644c", "ffcb8a"]},
     {"kind": "stalagmites", "at": [150, 516], "size": [36, 36], "on_cliff": true, "count": 3, "height": 1.49, "karst": true, "occludes": true, "colors": ["51313d", "96644c", "ffcb8a"]},
     {"kind": "overhang", "at": [194, 236], "size": [106, 40], "on_cliff": true, "perch": "highest", "height": 0, "count": 7, "occludes": true, "karst": true, "colors": ["51313d", "96644c", "ffcb8a"]},

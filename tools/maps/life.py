@@ -32,9 +32,10 @@ REPOSITORY = Path(__file__).resolve().parents[2]
 PRESETS = REPOSITORY / 'game/data/common/room_life.json'
 COUNTERS = {'counter', 'shop_counter'}
 # Voxel config props that stand in a doorway (no piece within reach of them) or hang on a wall
-# (nothing tall leant in front of them); flat floor things (rugs, runners, straw) a piece may cover.
+# (nothing tall leant in front of them). Flat things can be covered, and distant scenery
+# can project over the whole room without occupying any of its floor.
 DOORWAYS = {'closed_door', 'red_door', 'curtain', 'silk_curtain'}
-FLAT = {'rug', 'runner', 'straw_patch', 'stains', 'stairwell', 'drop', 'light_shaft', 'sun_flecks', 'cloud_sea'}
+FLAT = {'rug', 'runner', 'straw_patch', 'stains', 'stairwell', 'drop', 'light_shaft', 'sun_flecks', 'cloud_sea', 'far_ground'}
 # Clear round what the player walks to or through (px beyond its box).
 CLEAR = 40
 

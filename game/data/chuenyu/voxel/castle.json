@@ -2,62 +2,109 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 17.2,
+  "detailed_people": true,
+  "player_reveal": 2.15,
   "note": "黑松阁: the sandalwood main hall (center.c: 完全是用檀香木打造的, the scroll on its rope), the west and east halls 雍荣典雅, the storeroom's dust; the four gardens of 奇花异草 inside the vine-hung walls, the north one closed by its 千斤巨石.",
   "palette": {
-    "wood": ["8a5a3e", "925e42", "7e5238", "9a6a48"],
-    "wall": "9a6a4a"
+    "wood": ["783826", "84472f", "8d4a30", "7f3927", "854228"],
+    "wall": "ab987d",
+    "beam": "552722",
+    "footing": ["3f2b24", "583226", "743921", "854327"],
+    "floor_wear": {"floor_wood": "ab6940", "floor_yard": "927f5d", "grass": "547436"}
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}
+    "ambient": ["c4d7d4", "8ca4ba"],
+    "ambient_energy": [0.503, 0.397],
+    "sun": ["fff0cf", "a0ccdc"],
+    "sun_energy": [0.72, 0.28],
+    "sun_angle": {"day": [-46, -41], "night": [-51, 44]},
+    "window_glow": 1.03,
+    "lamp_glow": 1.025,
+    "carried": {"color": "ffdc9f", "range": 4.36, "attenuation": 1.32, "day": 0, "night": 0.437}
   },
-  "wall_height": 3.2,
+  "wall_height": 3.34,
   "wall_looks": [
-    {"rect": [-448, -304, 432, 304], "style": "boards", "colors": ["8a5a3e", "7e5238", "925e42", "74503a"], "note": "center.c: 檀香木"},
-    {"rect": [-1136, 272, -528, 752], "style": "plaster", "wall": "9a968c", "note": "storage.c: 四壁上布满了灰尘"}
+    {"rect": [-448, -304, 432, 304], "style": "boards", "colors": ["723520", "85442d", "93472f", "864128"], "note": "center.c: 檀香木"},
+    {"rect": [-1136, 272, -528, 752], "style": "plaster", "wall": "928977", "note": "storage.c: 四壁上布满了灰尘", "grime": 0.96},
+    {"rect": [-2064, -336, -1236, 330], "style": "brick", "colors": ["565f5c", "777978", "686f6e", "687076"], "seam": "4a504e", "grime": 0.63},
+    {"rect": [1225, -336, 2064, 330], "style": "brick", "colors": ["565f5c", "777978", "686f6e", "687076"], "seam": "4a504e", "grime": 0.63},
+    {"rect": [-1248, -928, -400, -333], "style": "brick", "colors": ["565f5c", "777978", "686f6e", "687076"], "seam": "4a504e", "grime": 0.63},
+    {"rect": [390, 338, 1223, 920], "style": "brick", "colors": ["565f5c", "777978", "686f6e", "687076"], "seam": "4a504e", "grime": 0.63}
   ],
   "ground": {
-    "grass": {"colors": ["3a5232", "466038", "526c3e"]}
+    "floor_wood": {"style": "planks", "colors": ["783826", "84472f", "8d4a30", "7f3927", "854228"], "worn": ["a46642", "98542d"]},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 4], "depths": [1, 2], "stones": ["81837a", "808674", "828677", "8e9280", "787d74"], "bed": "504a40", "joint": 0.023, "cracks": 0.104, "broken": 0.034, "sunk": 0.022, "tufts": 0.032, "moss": "506338", "worn": ["a99b79", "978863"]},
+    "boundary": {"colors": ["382b29", "47342a", "63422d"]},
+    "grass": {"colors": ["374f34", "436437", "557638", "648040"]}
   },
+  "reshape": [
+    {"rect": [-2048, -304, -1232, 304], "from": ["blocked"], "to": "grass"},
+    {"rect": [1216, -304, 2032, 304], "from": ["blocked"], "to": "grass"},
+    {"rect": [-1232, -912, -416, -304], "from": ["blocked"], "to": "grass"},
+    {"rect": [400, 304, 1216, 912], "from": ["blocked"], "to": "grass"},
+    {"rect": [-1940, -34, -1220, 45], "from": ["grass"], "to": "floor_yard"},
+    {"rect": [-892, -796, -792, -301], "from": ["grass"], "to": "floor_yard"},
+    {"rect": [1216, -84, 1730, 12], "from": ["grass"], "to": "floor_yard"},
+    {"rect": [1650, -8, 1755, 284], "from": ["grass"], "to": "floor_yard"},
+    {"rect": [742, 296, 855, 650], "from": ["grass"], "to": "floor_yard"}
+  ],
   "flora": {
-    "grass_density": 0.9,
-    "butterflies": 5,
-    "wind": 0.2,
-    "blossom_trees": 0.0
+    "grass_density": 0.61,
+    "butterflies": 8,
+    "wind": 0.27,
+    "blossom_trees": 0,
+    "flower_threshold": 0.29,
+    "grass_colors": ["45753a", "4d6a2d", "5d8233", "7e933c"],
+    "flower_colors": ["efe8c6", "e2ae42", "faf0da", "e0424b"],
+    "meadows": [{"rect": [-2016, -273, -1840, 224], "on": ["grass"], "scale": [0.9, 1.52], "density": 0.49}, {"rect": [-1168, -831, -535, -737], "on": ["grass"], "scale": [0.9, 1.52], "density": 0.49}, {"rect": [1732, -282, 1968, 101], "on": ["grass"], "scale": [0.9, 1.52], "density": 0.49}, {"rect": [512, 730, 1080, 859], "on": ["grass"], "scale": [0.9, 1.52], "density": 0.49}]
   },
   "life": {
-    "chuenyu.center": {"hangings": ["plaques", "couplet", "plaques"], "ambience": [{"kind": "incense"}], "note": "center.c: 一阵阵的檀香飘过来"},
-    "chuenyu.storage": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "color": "b8ac94", "count": 14}]}
+    "chuenyu.center": {"hangings": ["plaques", "couplet", "plaques"], "ambience": [{"kind": "dust", "count": 7}], "note": "center.c: 一阵阵的檀香飘过来"},
+    "chuenyu.storage": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "color": "b8ac94", "count": 14}]},
+    "chuenyu.east_blackge": {"ambience": [{"kind": "moths", "max": 1, "count": 1}]}
   },
   "ambience": {
-    "birds": [{"at": [1620, 0], "radius": 200, "count": 2, "height": 6, "color": "e8e4dc", "note": "pigeons (信鸽)"}]
+    "birds": [{"at": [1620, 0], "radius": 200, "count": 2, "height": 6, "color": "e8e4dc", "note": "pigeons (信鸽)"}],
+    "fall": [{"rect": [476, 381, 689, 604], "count": 15, "height": 4.17, "colors": ["f3a49d", "ffc5b7", "dd607c"], "wind": [0.25, 0.16]}, {"rect": [1328, 61, 1518, 232], "count": 8, "height": 3.34, "colors": ["e38631", "db6938", "c98540"], "wind": [0.12, 0.23]}]
   },
   "actors": {
     "chuenyu.npc.bee": {"body": "flyer", "scale": 0.4, "wings": ["d8a830", "3a3024"], "hover": 1.2, "name_distance": 80, "note": "bee.c: 一只疯狂的杀人蜂"},
     "chuenyu.npc.wolfdog": {"animal": true, "fur": ["5a4c40", "463a30", "342c26"], "tail": true, "scale": 1.35, "note": "wolfdog.c: 凶猛无比，半人多高的巨型狼犬"}
   },
   "props": [
-    {"kind": "rug", "at": [-8, 0], "size": [384, 224], "elevation": 0.05, "cloth": "6a3a2a", "motif": "8a5a3e", "border": "c8a050"},
-    {"kind": "hanging_lantern", "at": [-200, -120], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [200, -120], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [-200, 140], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [200, 140], "elevation": -0.4},
-    {"kind": "window", "at": [-1010, -256], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [-600, -256], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-820, 0], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [-560, 120], "elevation": -0.4},
-    {"kind": "window", "at": [620, -256], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [1000, -256], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [640, 0], "elevation": -0.4},
-    {"kind": "hanging_lantern", "at": [980, 120], "elevation": -0.4},
-    {"kind": "rug", "at": [-820, 0], "size": [256, 192], "elevation": 0.05, "cloth": "3a4a3a", "motif": "5a6a4a", "border": "b89848"},
-    {"kind": "rug", "at": [800, 40], "size": [256, 192], "elevation": 0.05, "cloth": "6a2a24", "motif": "8a5a3e", "border": "c8a050"},
+    {"kind": "rug", "at": [-8, 0], "size": [384, 224], "cloth": "22474a", "motif": "679387", "border": "b78b46", "weave": "waves"},
+    {"kind": "rug", "at": [-820, 0], "size": [256, 192], "cloth": "42553f", "motif": "92a367", "border": "bb9250", "weave": "leaf"},
+    {"kind": "rug", "at": [800, 40], "size": [256, 192], "cloth": "872823", "motif": "d57649", "border": "d3a35d", "weave": "peony"},
     {"kind": "vines", "at": [-2010, 0], "size": [560, 12], "rotation": 90, "height": 3.0, "length": [1.6, 2.8], "count": 5, "colors": ["3a5a32", "466a3a", "527a42", "2e4a2a"], "wall_mounted": true},
     {"kind": "vines", "at": [1994, 0], "size": [560, 12], "rotation": 270, "height": 3.0, "length": [1.6, 2.8], "count": 5, "colors": ["3a5a32", "466a3a", "527a42", "2e4a2a"], "wall_mounted": true},
     {"kind": "vines", "at": [-1600, 310], "size": [420, 16], "height": 0.46, "length": [0.25, 0.46], "count": 24, "colors": ["3a5a32", "466a3a", "527a42", "2e4a2a"], "note": "west_garden.c: the climb (城墙 · 爬上去) is on the south wall, cut low in the view: vines down its face"},
     {"kind": "vines", "at": [1820, 310], "size": [400, 16], "height": 0.46, "length": [0.25, 0.46], "count": 24, "colors": ["3a5a32", "466a3a", "527a42", "2e4a2a"], "note": "east_garden.c: 蔓藤从墙顶一直垂到你的脚下 — over the low south wall by the climb and the vine"},
     {"kind": "hanging_rope", "at": [12, -238], "size": [16, 16], "height": 3.0, "wall_mounted": true, "note": "center.c: 这根绳子顺着墙垂下来，你似乎可以拉(pull)它"},
     {"kind": "cobweb", "at": [-1080, 320], "size": [32, 32]},
-    {"kind": "cobweb", "at": [-584, 320], "size": [32, 32], "rotation": 90}
+    {"kind": "cobweb", "at": [-584, 320], "size": [32, 32], "rotation": 90},
+    {"kind": "hanging_lantern", "at": [-303, -137], "height": 3.31, "ribbed": 0.78, "paper": "a63621", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [227, 178], "height": 3.31, "ribbed": 0.78, "paper": "a63621", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [179, -189], "height": 3.1, "ribbed": 0.65, "paper": "d37936", "glow": "ffc079"},
+    {"kind": "window", "at": [-339, -239], "size": [72, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [238, -239], "size": [91, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-326, -226], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffeac0", "day": 0.28, "night": 0.012, "soft": true, "haze": [0.031, 0.001], "floor_patch": false, "range": 4.83},
+    {"kind": "window", "at": [-1010, -271], "size": [88, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-646, -271], "size": [96, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-644, -248], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffeac0", "day": 0.28, "night": 0.012, "soft": true, "haze": [0.031, 0.001], "floor_patch": false, "range": 4.83},
+    {"kind": "window", "at": [603, -271], "size": [86, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [969, -271], "size": [103, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [939, -251], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffeac0", "day": 0.28, "night": 0.012, "soft": true, "haze": [0.031, 0.001], "floor_patch": false, "range": 4.83},
+    {"kind": "hanging_lantern", "at": [-579, 109], "height": 3.31, "ribbed": 0.78, "paper": "b44928", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [-925, -162], "height": 3.25, "ribbed": 0.69, "paper": "cf7b3e", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [603, 19], "height": 3.31, "ribbed": 0.78, "paper": "a63621", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [1020, -167], "height": 3.31, "ribbed": 0.78, "paper": "a63621", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [-739, 451], "height": 2.94, "ribbed": 0.58, "paper": "9b5c2b", "glow": "ffc079"},
+    {"kind": "leaf_drift", "at": [-1845, 131], "size": [94, 123], "colors": ["9a8041", "918642", "cf9a48", "e4ce8c"]},
+    {"kind": "leaf_drift", "at": [-698, -684], "size": [122, 102], "colors": ["92a555", "a6a25b", "d7dcbe"]},
+    {"kind": "leaf_drift", "at": [580, 480], "size": [137, 157], "colors": ["d77a64", "d09669", "ffade2", "fba2a1"]},
+    {"kind": "leaf_drift", "at": [1445, 96], "size": [121, 154], "colors": ["927832", "c6632a", "d97c3f", "f6c756"]},
+    {"kind": "sun_flecks", "at": [-1736, -126], "size": [104, 155], "alpha": 0.062, "count": 13, "color": "ffd977"},
+    {"kind": "sun_flecks", "at": [589, 519], "size": [113, 126], "alpha": 0.063, "count": 10, "color": "ffdd9b"}
   ]
 }

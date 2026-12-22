@@ -95,6 +95,7 @@ var exercise_target: OptionButton
 var meditate_target: OptionButton
 var respirate_target: OptionButton
 ## 快结算: the runs of this section watched step by step, as before (跟着练).
+var reminder_button: Button
 var watch_toggle: CheckButton
 ## 快结算: the slip before a 连续练习 (how far; 练, 跟着练一会儿 or 算了), on the card in its buttons' place.
 var slip: TrainingSlip
@@ -114,7 +115,9 @@ var respirate_run_button: Button
 ## DECISIONS「数值用到才出现」: the 冥思 and 修行 sections, there once 法力 and 灵力 are.
 var meditate_rows: Array[Control] = []
 var respirate_rows: Array[Control] = []
-var study_title: Label
+var _study_head := HBoxContainer.new()
+## The book's last answer belongs by 研读, even while the sheet is closed.
+var _study_lines: Array[ColoredLine] = []
 var study_row: HFlowContainer
 var feedback: Label
 ## The continuous 练习 / 打坐 / 冥思 / 修行 under way, under the row that started it.
@@ -157,10 +160,6 @@ var _viewport: Viewport
 const CONJURE_HINTS: Dictionary[StringName, String] = {
 	&"void_sense": "施展「空识神通」：静思入定，有机会把灵力化为潜能（50 灵力、50 精）；也可能潜能降低，或一无所获。",
 	&"drift_sense": "施展「游识神通」：去到一个你见过的人身边，可以跨地图（75 灵力、30 精）。对方的灵力越强，越难感应得到。",
-}
-# TRANSLATORS: the 武学 page's 法术 buttons' tooltips (daemon/class/taoist/necromancy/): their costs and what they do.
-const SPELL_HINTS: Dictionary[StringName, String] = {
-	&"astral_vision": "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。",
 }
 # TRANSLATORS: the 武学谱 card: what kind of entry is chosen.
 const KIND_NAMES: Dictionary[int, String] = {
@@ -252,6 +251,8 @@ func _init() -> void:
 	# DECISIONS「手柄焦点区」: past the picture's top the looks, past its right the card, under it 研读.
 	chart_view.focus_exits = {SIDE_TOP: _pressed_look, SIDE_RIGHT: _tree_right, SIDE_BOTTOM: _tree_under}
 	chart_scroll.add_child(chart_view)
+	# Recompute after the scroll has finished sorting its children and measuring its bars.
+	chart_scroll.resized.connect(_size_chart, CONNECT_DEFERRED)
 	_brief_rule = Scroll.divider(9)
 	_tree_rows.add_child(_brief_rule)
 	brief = HBoxContainer.new()
@@ -314,6 +315,8 @@ func _init() -> void:
 	back_button.hide()
 	_into = head
 	card_kind = _label("Kind")
+	# Leave the whole kind and its seal beside 返回 before sharing out the remaining width.
+	card_kind.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	card_kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Scroll.kind_label(card_kind)
 	_into = _card_info
@@ -351,6 +354,9 @@ func _init() -> void:
 	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
 		Scroll.button(button)
 	drift_panel.bind_card(_card_acts)
+	reminder_button = _button(_card_acts, "ArtReminder", "")
+	reminder_button.toggle_mode = true
+	reminder_button.toggled.connect(_toggle_reminder)
 	guide_button = _button(_card_acts, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	guide_button.pressed.connect(_point_the_way)
@@ -364,10 +370,16 @@ func _init() -> void:
 	rest_button = _button(_card_acts, "Rest", RestLines.BUTTON)
 	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rest_button.pressed.connect(_rest)
-	_into = self
-	study_title = _label("StudyTitle")
+	_study_head.name = "StudyHead"
+	_study_head.add_theme_constant_override("separation", 16)
+	add_child(_study_head)
+	var study_title := Label.new()
+	study_title.name = "StudyTitle"
+	study_title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	study_title.text = "研读"
 	study_title.theme_type_variation = &"HeadingLabel"
+	_study_head.add_child(study_title)
+	_into = self
 	study_row = HFlowContainer.new()
 	study_row.name = "Study"
 	study_row.add_theme_constant_override("h_separation", 8)
@@ -651,8 +663,7 @@ func refresh() -> void:
 	var refused: String = _session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _session.rest_hint() if refused.is_empty() else refused
-	feedback.text = "\n".join(ColoredLine.texts(_last_lines if _last_lines != null else arts.last_lines))
-	feedback.visible = not feedback.text.is_empty()
+	_show_feedback(_last_lines if _last_lines != null else arts.last_lines)
 	var before: Vector2 = chart_view.canvas()
 	for style: int in look_buttons.size():
 		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
@@ -667,9 +678,26 @@ func refresh() -> void:
 	_celebrate_rises()
 
 
+## Keep a single copy of the latest result beside its controls. A book has no chart entry.
+func _show_feedback(lines: Array[ColoredLine]) -> void:
+	var study: bool = _study_head.visible and is_same(lines, _study_lines)
+	var home: Container = _study_head if study else _card_acts
+	if feedback.get_parent() != home:
+		feedback.reparent(home, false)
+		feedback.size_flags_horizontal = Control.SIZE_EXPAND_FILL if study else Control.SIZE_FILL
+		feedback.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT if study else Scroll.PEN)
+		if not study:
+			home.move_child(feedback, rest_button.get_index())
+	feedback.text = "\n".join(ColoredLine.texts(lines))
+	feedback.visible = not feedback.text.is_empty()
+
+
 ## The player picks another look for the 武学谱: kept with the settings (the shell, when there is one).
 func _switch_look(style: int) -> void:
 	if style == MartialChartPreference.style or not MartialChartPreference.is_valid(style):
+		return
+	if not close_sheet():
+		look_buttons[MartialChartPreference.style].set_pressed_no_signal(true)
 		return
 	MartialChartPreference.style = style
 	var host: Node = get_tree().get_first_node_in_group(GameMenu.HOST_GROUP) if is_inside_tree() else null
@@ -877,13 +905,13 @@ func _on_entry_pressed(key: String) -> void:
 
 # --- 小屏: the tree, or the chosen entry's sheet -------------------------------------------------
 
-## The menu's canvas is short (GameMenu._reflow()): one thing at a time.
+## On short or narrow canvases (GameMenu._reflow()) the chart and its sheet take turns.
 func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
-	if not on:
-		_sheet = false
+	# Hiding the card cancels a run. Keep it open while training or choosing a target.
+	_sheet = on and (progress.running() or slip.visible)
 	_lay_out()
 
 
@@ -951,7 +979,7 @@ func _lay_out() -> void:
 	_looks_title.visible = not _compact
 	_looks_rule.visible = not _compact
 	chart_scroll.custom_minimum_size.y = COMPACT_CHART_HEIGHT if _compact else CHART_HEIGHT
-	chart_view.set_dense(_compact)
+	_size_chart()
 	# The paper's own margin over and under the tree.
 	var paper: StyleBox = _tree_well.get_theme_stylebox("panel")
 	paper.content_margin_top = 8 if _compact else 14
@@ -968,8 +996,15 @@ func _lay_out() -> void:
 		card_summary.get_parent().remove_child(card_summary)
 		home.add_child(card_summary)
 		if home == _card_acts:
-			home.move_child(card_summary, feedback.get_index())
+			home.move_child(card_summary, feedback.get_index() if feedback.get_parent() == home else rest_button.get_index())
 	_queue_wire()
+
+
+func _size_chart() -> void:
+	# Keep room for a vertical scrollbar even before the rows have been placed.
+	var room: Vector2 = chart_scroll.size
+	room.x -= chart_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	chart_view.set_room(room, _compact)
 
 
 ## ← and ↑ past the card: its entry on the tree. From the sheet the tree is under it: stay.
@@ -1090,6 +1125,9 @@ func _fill_card() -> void:
 		action_rows[key].visible = key == chosen
 	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
 	detail_button.disabled = item == null
+	reminder_button.visible = item != null and item.kind in [MartialChart.Kind.PERFORM, MartialChart.Kind.EXERT, MartialChart.Kind.CAST] and CombatArtReminder.supports(item.id)
+	if reminder_button.visible:
+		_show_reminder(not CombatArtReminder.muted.has(item.id))
 	if item == null:
 		brief_name.text = ""
 		brief_level.text = ""
@@ -1138,6 +1176,19 @@ func _fill_card() -> void:
 		guide_button.text = tr("指路：去找{who}").format({"who": tr(_guide[2])})
 
 
+func _show_reminder(on: bool) -> void:
+	reminder_button.set_pressed_no_signal(on)
+	reminder_button.text = tr("连战提醒：开") if on else tr("连战提醒：关")
+	reminder_button.tooltip_text = tr("回合开始时，若有机会使出这招，连战会停下来等你选择。每回合最多提醒一次。")
+
+
+func _toggle_reminder(on: bool) -> void:
+	var item: MartialChart.Entry = chart.entry(chosen)
+	if item != null and CombatArtReminder.supports(item.id):
+		CombatArtReminder.set_enabled(item.id, on)
+		_show_reminder(on)
+
+
 ## The D-pad's links once the card has settled (its rows show by entry, by the numbers shown
 ## and while a run goes on): a press reads them, so they follow every change.
 func _queue_wire() -> void:
@@ -1182,6 +1233,11 @@ func _card_controls(node: Node, into: Array[Control]) -> void:
 			_card_controls(control, into)
 
 
+func _spell_hint(id: StringName, catalog: ContentCatalog) -> String:
+	var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if id == CharacterState.ASTRAL_VISION else 0
+	return BattleActionPresentationCatalog.new().tooltip_for(CombatCastTacticalPolicy.action_id_for(id, id == CharacterState.ASTRAL_VISION), refund)
+
+
 func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:
 	var lines := PackedStringArray()
 	match item.kind:
@@ -1193,9 +1249,12 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				lines.append(tr("还有 {count} 招另有机缘，时候到了自然会知道。").format({"count": item.maximum}))
 			else:
 				var perform: PerformFunction = SpecialFunctions.perform(item.id)
-				if perform != null and not perform.hint(catalog).is_empty():
-					lines.append(tr(perform.hint(catalog)))
-				lines.append_array(_hang_line(item, catalog))
+				if perform != null:
+					var hint: String = BattleActionPresentationCatalog.perform_hint(perform, catalog)
+					if not hint.is_empty():
+						lines.append(hint)
+				if perform == null or perform.cross_weapon_art.is_empty():
+					lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.EXERT, MartialChart.Kind.CONJURE, MartialChart.Kind.CAST:
 			if item.kind == MartialChart.Kind.EXERT:
 				# What it does and costs: the fight's own hover for its button.
@@ -1203,13 +1262,15 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				if not what.is_empty():
 					lines.append(what)
 			if item.kind == MartialChart.Kind.CONJURE:
-				var hint: String = CONJURE_HINTS.get(item.id, "")
+				var conjure: ConjureFunction = SpecialFunctions.conjure(item.id)
+				var hint: String = conjure.hint(catalog) if conjure != null else ""
+				if hint.is_empty():
+					hint = tr(CONJURE_HINTS.get(item.id, ""))
 				if not hint.is_empty():
-					lines.append(tr(hint))
+					lines.append(hint)
 			if item.kind == MartialChart.Kind.CAST:
-				var hint: String = SPELL_HINTS.get(item.id, "")
-				if not hint.is_empty():
-					lines.append(tr(hint))
+				if item.id in [CharacterState.ASTRAL_VISION, CombatArtReminder.IMAGE]:
+					lines.append(_spell_hint(item.id, catalog))
 			lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.CAP:
 			pass
@@ -1312,7 +1373,8 @@ func _point_the_way() -> void:
 		return
 	MapAtlas.point_to(_session.player_runtime().state, _guide[0], _guide[1])
 	# TRANSLATORS: the 武学谱 after 指路: {who} the teacher the marker in the world now leads to.
-	_last_lines = [ColoredLine.new(tr("已指路：去找{who}。").format({"who": tr(_guide[2])}))]
+	var directions: Array[ColoredLine] = [ColoredLine.new(tr("已指路：去找{who}。").format({"who": tr(_guide[2])}))]
+	_last_lines = directions
 	refresh()
 
 
@@ -1413,7 +1475,7 @@ func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[Player
 		var action: String = "study:%s" % book.item_instance_id
 		buttons[action] = _button(study_row, action.replace(":", "_"), "")
 		buttons[action].pressed.connect(_act.bind(action))
-	study_title.visible = not books.is_empty()
+	_study_head.visible = not books.is_empty()
 	study_row.visible = not books.is_empty()
 	# New buttons get the frame's touch-sized targets too.
 	if _session != null and _session.shared_ui() != null and is_visible_in_tree():
@@ -1443,8 +1505,9 @@ func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRo
 				buttons[key].tooltip_text = tr(CONJURE_HINTS.get(conjure.id, ""))
 			"cast":
 				var spell: CastFunction = SpecialFunctions.cast(StringName(parts[1]))
-				buttons[key].text = tr(spell.self_label)
-				buttons[key].tooltip_text = tr(SPELL_HINTS.get(spell.id, ""))
+				var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if spell.id == CharacterState.ASTRAL_VISION else 0
+				buttons[key].text = tr("收眼") if refund > 0 else tr(spell.self_label)
+				buttons[key].tooltip_text = _spell_hint(spell.id, catalog)
 	for skill_id: StringName in learnable:
 		if buttons.has("self_learn:%s" % skill_id):
 			buttons["self_learn:%s" % skill_id].text = tr("自学%s") % tr(catalog.skill(skill_id).display_name)
@@ -1496,7 +1559,8 @@ func _act(action: String) -> void:
 		"self_learn":
 			arts.self_learn(StringName(subject))
 		"study":
-			arts.study(StringName(subject))
+			if arts.study(StringName(subject)) != null:
+				_study_lines = arts.last_lines
 	refresh()
 	_refocus(action)
 
@@ -1547,7 +1611,7 @@ func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
 	card_actions.hide()
 	guide_button.hide()
 	rest_button.hide()
-	study_title.hide()
+	_study_head.hide()
 	study_row.hide()
 	feedback.hide()
 	drift_panel.show_names(names, lines)
@@ -1564,8 +1628,8 @@ func end_drift() -> void:
 	_place_lines(false)
 	_tree_rows.show()
 	card_actions.show()
-	study_title.visible = study_row.get_child_count() > 0
-	study_row.visible = study_title.visible
+	_study_head.visible = study_row.get_child_count() > 0
+	study_row.visible = _study_head.visible
 	if is_visible_in_tree():
 		refresh()
 		_refocus("conjure:drift_sense")

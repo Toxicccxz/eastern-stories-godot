@@ -57,6 +57,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"chuenyu.main": await _check_main(tree, session, map)
 			&"chuenyu.castle": _check_castle(map)
 			&"chuenyu.prison": _check_prison(map)
+			&"chuenyu.upstairs": _check_upstairs(map)
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -129,7 +130,7 @@ func _check_castle(map: WorldMapController) -> void:
 	var scroll: bool = false
 	var rock: bool = false
 	for look: Dictionary in _looks(map):
-		scroll = scroll or (look["kind"] == "wall_scroll" and look.get("calligraphy", false))
+		scroll = scroll or (look["kind"] == "wall_scroll" and look.get("calligraphy", false) and look.get("evening_peaks", false))
 		rock = rock or look["kind"] == "boulder"
 	_check(scroll, "center.c: 厅口悬着一幅字画")
 	var view: WorldVoxelView = _view_of(map)
@@ -146,10 +147,33 @@ func _check_castle(map: WorldMapController) -> void:
 	_check(String(life.get("chuenyu.center", {}).get("use", "")) == "parlour", "center.c: the sandalwood hall receives guests")
 
 
+func _check_upstairs(map: WorldMapController) -> void:
+	var rails := 0
+	var carving := false
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		var look := VoxelMapGeometry.furnishing(node)
+		if look["kind"] == "wardrobe":
+			var turned := Vector2(look["size"][1], look["size"][0])
+			_check(turned == node.get_meta("footprint"), "the turned wardrobe fits its blocked strip by the balcony door")
+		if look["kind"] == "balustrade" and look.has("wind_eave"):
+			rails += 1
+		if look["kind"] == "cutting_table":
+			carving = look.get("workpiece") == "roast"
+	_check(rails == 1, "one wind bell and railing over the existing blocked edge of the balcony")
+	_check(carving and _view_of(map).find_child("RoastingSpit",true,false) != null, "kitchen.c: roasting boar and carving board")
+
+
 func _check_prison(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("torch") == 9, "tunnel1.c: 唯一的光亮来自墙上忽明忽暗的松油灯 — one in each of the nine rooms")
+	var lamps := 0
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] == "torch" and prop.has("sconce"):
+			lamps += 1
+		if prop["kind"] == "light_shaft":
+			_check(prop["haze"][0] > prop["haze"][1] and not prop["floor_patch"], "a slit of daylight through the slab, fading at night")
+	_check(lamps == 9, "each cell has a wall bracket and oil cup")
 	_check("light_shaft" in kinds, "tunnel4.c: 从石板的缝隙间射进几束阳光")
 	_check(kinds.count("chained_bones") == 2 and kinds.count("punishment_tools") == 4, "dungeon.c: 骷髅被生锈的铁链绑在墙上; tortureroom.c: 墙上挂满了各式各样的邢具")
 	var life: Node = map.get_node_or_null("RoomLife")

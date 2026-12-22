@@ -402,8 +402,11 @@ func _check_small(tree: SceneTree, session: WorldSessionController, zone: String
 		for actor: Node3D in _view_of(map).actors.values():
 			snake = snake or actor.get_child(0) is Snake and (actor.get_child(0) as Snake).rear
 		_check(snake, "the gold-and-silver snake rears on the stone")
+		_check(not _view_of(map).geometry.water.levels.is_empty(), "the boulder stands above the water")
 	if map.map_id() in [&"oldpine.cliff", &"oldpine.cliff2"]:
 		_check(_view_of(map).geometry.cliffs.holes().size() > 50, "%s: the drop below the hollow's lip goes far down" % map.map_id())
+		var bird := "CliffSwallows" if map.map_id() == &"oldpine.cliff" else "PerchedHawk"
+		_check(_view_of(map).find_child(bird, true, false) != null, "%s: the hollow has its own birds" % map.map_id())
 
 
 ## What every map must show: its view, every prop kind drawn, tall decor standing clear of the

@@ -5,10 +5,12 @@ extends RefCounted
 ## yellow-earth path between ochre cliffs, the garrison's tents of cloth behind their iron
 ## palisade, the smooth west wall, the raised iron gate and its winch, the valley and the far
 ## camel humps, the 黄石穿林路 through giant grass in fog to the sunlit clearing and the mirror;
-## the camp's yards and eight tents (the general's tiger head, dragon pillars, gold chair and
+## the camp's yards and six tents (the general's tiger head, dragon pillars, gold chair and
 ## silver table); the 兵器库 cut in the rock with its 「武」; the 梦幻迷境 with its two sealed ways
 ## and the 竹林道 in the gale to the great yellow stone; the 洞内石室 and its blue-lit bookcase.
 ## The 2D maps decide every way through: each is walked end to end past the blocked furniture.
+const Hawk := preload("res://presentation/voxel/props/voxel_perched_hawk.gd")
+const Mirror := preload("res://presentation/voxel/props/voxel_sun_mirror.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -102,6 +104,21 @@ func _check_clifftop(tree: SceneTree, map: WorldMapController) -> void:
 	_check(cliffs != null and cliffs.holes().size() > 40, "the cliff's edge drops away to the pass far below (a sunken rim): %d" % (0 if cliffs == null else cliffs.holes().size()))
 	_check(view.geometry.terrain_cells.get(Vector2i(488, 56), "") == "street" and view.geometry.terrain_cells.get(Vector2i(264, 136), "") == "path",
 		"the 青石官道's slabs give way to the gravel path (road.c)")
+	_check(cliffs != null and cliffs.sink.get("open", false) and cliffs.lowest() < -9.0, "the chain hangs into an open drop")
+	for part: String in ["ChainMooring", "HangingChain"]:
+		_check(view.geometry.find_child(part, true, false) != null, "the iron chain has its %s" % part)
+	var hawk := view.geometry.find_child("PerchedHawk", true, false) as Hawk
+	_check(hawk != null, "the western crag has a perched hawk")
+	if hawk != null:
+		var perch := hawk.position
+		hawk.pose(0.0, Vector2.RIGHT, true)
+		_check(not hawk.flying, "the roosting hawk stays put at night")
+		hawk.pose(0.1, Vector2.RIGHT, false)
+		hawk.pose(1.0, Vector2.RIGHT, false)
+		_check(hawk.flying and hawk.position.distance_to(perch) > 0.5, "the hawk flushes when approached in daylight")
+		hawk.pose(2.0, Vector2(7, 0), false)
+		hawk.pose(16.0, Vector2(7, 0), false)
+		_check(not hawk.flying and hawk.position.is_equal_approx(perch), "once clear it circles back to its own perch")
 	var arrow: Node3D = view.arrows.get(&"canyon.road.northeast")
 	_check(arrow != null and (arrow.get_meta("direction") as Vector2).is_equal_approx(Vector2(1, -1).normalized()), "the arrow by the 官道 points north-east")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"canyon.road.chain")), "walk from the 官道 to the mound and the chain")
@@ -115,12 +132,28 @@ func _check_pass(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	for kind: String in ["iron_chain", "iron_gate", "gate_pier", "winch", "iron_palisade", "far_peak", "mirror", "reeds", "light_shaft", "campfire", "tiger_head", "stone_door"]:
 		_check(kind in kinds, "the pass has its %s" % kind)
 	_check(kinds.count("far_peak") == 2 and kinds.count("iron_palisade") >= 4 and kinds.count("gate_pier") == 2, "the camel's two humps (canyon7.c), the palisade round the camp (canyon3.c), the gate's two piers on their blocked boxes (canyon5.c)")
+	for part: String in ["RaisedIronGate", "GateGuideLeft", "GateGuideRight", "GateWinch"]:
+		var node := view.geometry.find_child(part, true, false) as Node3D
+		_check(node != null and node in view.occlusion.roots, "walking under the gate can reveal the player through %s" % part)
+	var watches := view.geometry.find_children("WatchPosts", "Node3D", true, false)
+	_check(watches.size() == 2, "both sections of the road-facing palisade have watch posts")
+	for posts: Node in watches:
+		_check(posts.get_parent() in view.occlusion.roots, "the palisade reveals the player behind its posts")
+	_check(view.geometry.find_child("RailMagpie", true, false) != null, "a bird on the palisade can change perches")
+	var roofs: Array[String] = []
 	var tents: int = 0
 	var bars: int = 0
 	for building: Dictionary in view.layout.get("buildings", []):
 		tents += 1 if building.get("construction", "") == "cloth" and building.get("roof_tiles", "") == "cloth" else 0
 		bars += 1 if building.get("construction", "") == "iron_bars" else 0
+		if building.get("construction", "") == "cloth" and building.get("stepped_tiles", false):
+			var form := String(building["roof_form"])
+			if form not in roofs:
+				roofs.append(form)
 	_check(tents == 6 and bars == 2, "six tents of cloth and two yards in iron bars, by building data: %d, %d" % [tents, bars])
+	_check(roofs.size() == tents and view.geometry.find_children("CanvasRoof", "Node3D", true, false).size() == tents,
+		"the camp's six cloth roofs have distinct stepped profiles")
+	_check(view.geometry.terrain_cells.get(Vector2i(344, 840)) == "street", "the yellow stones continue through the reeds")
 	var cliffs: VoxelCliffs = view.geometry.cliffs
 	_check(cliffs != null and cliffs.heights.size() > 1500 and cliffs.face_count > 2000, "the barren mountains stand as raised rock")
 	_check(cliffs != null and cliffs.heights.get(Vector2i(1208, 424), 0.0) >= 6.0, "the chain wall stands 十七、八丈: %s" % [cliffs.heights.get(Vector2i(1208, 424), 0.0) if cliffs != null else null])
@@ -163,6 +196,17 @@ func _check_pass(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(await MapPlaces.drive_through(tree, map, [&"canyon.canyon3", &"canyon.canyon2", &"canyon.stone_forest1", &"canyon.stone_forest2", &"canyon.stone_forest3"]), "west along the 黄石穿林路 into the clearing")
 	# Short of the passage itself (stepping on it would take the mirror).
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"canyon.stone_forest3", Vector2(16, 760), 48.0)), "up to the mirror")
+	var glass := view.geometry.find_child("SunMirror", true, false) as Mirror.Reflection
+	_check(glass != null, "the bronze mirror in the clearing has a reflective face")
+	if glass != null:
+		var original := air.observer
+		air.observer = Vector2(344, 832)
+		glass._process(0.0)
+		var far := glass.last
+		air.observer = map.player_body.global_position
+		glass._process(0.0)
+		_check(far.x == 0.0 and glass.last.x > 0.45, "the reflection strengthens as the traveller nears the mirror")
+		air.observer = original
 	var button := session.shared_ui().find_child("ViewSide", true, false) as VoxelViewSideButton
 	_check(map.place_player(&"canyon.canyon3", MapPlaces.zone_spot(map, &"canyon.canyon3")), "TEST-ONLY: back on 隘口小路")
 	await _frames(tree, 2)
@@ -192,6 +236,43 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 		cloth += 1 if look.get("style", "") == "cloth" else 0
 		bars += 1 if look.get("style", "") == "iron_bars" else 0
 	_check(cloth >= 6 and bars >= 2, "six tents walled in cloth, two yards in iron bars: %d, %d" % [cloth, bars])
+	var covers := view.geometry.cutaway_roofs
+	_check(covers.size() == 6, "each tent has a fly")
+	var hidden := map.runtime_body_for_spawn_point(&"canyon.camp8.general.1")
+	_check(hidden != null and view._under_canvas(hidden.global_position), "the closed fly covers the general from the yard")
+	if hidden != null and view.actors.has(hidden.character_id):
+		_check(not view.actors[hidden.character_id].visible, "a person inside a distant tent cannot punch a hole through its roof")
+	var fire := view.geometry.find_child("Cookfire", true, false) as MultiMeshInstance3D
+	_check(fire != null and fire.multimesh.visible_instance_count > 16, "the kettle has a live bed of coals")
+	_check("tethered_horse" in kinds and "cart" in kinds, "a remount and grain cart stand along the fences")
+	var games := view.geometry.life.dice_games
+	_check(games.size() == 1 and games[0].dice.size() == 3, "one bowl of dice on the soldiers' table")
+	if games.size() == 1:
+		var game := games[0]
+		var seated := 0
+		for id: StringName in [&"canyon.camp4.guard1.1", &"canyon.camp4.guard1.2", &"canyon.camp4.guard2.1"]:
+			var soldier := map.runtime_body_for_spawn_point(id)
+			if soldier != null and VoxelMapGeometry.point(soldier.global_position).distance_to(game.centre) <= VoxelLife.Dice.THROW_REACH:
+				seated += 1
+		_check(seated == 3, "the soldiers can actually reach the dice from their starting places")
+		var before := game.throws
+		for step: int in 8:
+			game.advance(1.0, {}, &"", true)
+		_check(game.throws == before, "an empty table cannot start a throw")
+		const Companion = preload("res://presentation/voxel/actors/voxel_person.gd")
+		var actor := Node3D.new()
+		var guest := Companion.new()
+		actor.add_child(guest)
+		var roster: Dictionary[StringName, Node3D] = {&"guest":actor}
+		actor.position = game.centre + Vector3.RIGHT * 1.75
+		game.advance(2.0, roster, &"guest", true)
+		_check(game.throws == before, "the player's presence alone never throws the soldiers' dice")
+		game.advance(2.0, roster, &"", true)
+		game.advance(0.5, roster, &"", true)
+		_check(game.throws == before + 1 and game.dice[0].position.y > VoxelLife.Dice.REST, "an idle table companion can throw")
+		game.advance(0.8, roster, &"", true)
+		_check(is_equal_approx(game.dice[0].position.y, VoxelLife.Dice.REST) and guest.gesture.is_empty(), "after the rebound, the dice and the soldier settle")
+		actor.free()
 	var life: VoxelLife = view.geometry.life
 	var worn: int = 0
 	var hung: int = 0
@@ -217,11 +298,21 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 			narrow.append(String(row[0]))
 	_check(narrow.is_empty(), "the ways between the tents are 128 wide: narrow at %s" % [narrow])
 	_check(await MapPlaces.drive_through(tree, map, [&"canyon.camp3", &"canyon.camp1", &"canyon.camp4", &"canyon.camp1", &"canyon.camp2", &"canyon.camp5", &"canyon.camp2", &"canyon.camp6", &"canyon.camp2", &"canyon.camp7", &"canyon.camp8"]), "walk every tent from the gate to the general's")
+	await _frames(tree, 3)
+	var lifted := 0
+	for entry: Dictionary in covers:
+		var roof: Node3D = entry["node"]
+		if not roof.visible:
+			lifted += 1
+			_check(map.physical_zone(&"canyon.camp8").global_rect().has_point(Vector2(roof.global_position.x, roof.global_position.z) * VoxelMapGeometry.UNIT), "only the general's tent opens over the party")
+	_check(lifted == 1, "one canopy open at the end of the walk")
 	var general: WorldCharacterBody2D = map.runtime_body_for_spawn_point(&"canyon.camp8.general.1")
 	_check(general != null, "严廷殷 is in his tent")
 	if general != null:
 		var near: Vector2 = MapPlaces.spot(map, &"canyon.camp8", general.global_position + Vector2(0, 60), 64.0)
 		_check(await MapPlaces.drive(tree, map, near) and map.player_body.global_position.distance_to(general.global_position) < 96.0, "up to 严廷殷 between the pillars and the silver table")
+		_check(not view._under_canvas(general.global_position) and view.actors[general.character_id].visible,
+			"approaching the general reveals both him and his pick target")
 
 
 ## The 兵器库: the rock chamber, the racks on three walls, 「武」 on the north one.
@@ -229,8 +320,16 @@ func _check_armory(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("weapon_rack") == 3 and "carved_wall" in kinds and "weapon_pegs" in kinds and "stone_door" in kinds, "racks on three walls, weapons hung above them, the 「武」, the door east")
+	var stock: Array[String] = []
+	for look: Dictionary in _looks(map):
+		if look["kind"] == "weapon_rack":
+			stock.append(String(look.get("arsenal", "")))
+	_check("bows" in stock and "pikes" in stock and "honing" in stock, "bows and arrows, polearms and a rack laid out for oiling blades")
 	var carved: bool = false
 	for prop: Dictionary in view.layout.get("props", []):
+		if prop["kind"] == "stone_door":
+			var at := Vector2(prop["at"][0], prop["at"][1])
+			_check(prop.get("wall_mounted", false) and view.geometry._mounted_cut(at, false) and not view.geometry._mounted_cut(at, true), "the east slab cuts away on the near side so it cannot hide the exit arrow")
 		carved = carved or (prop["kind"] == "carved_wall" and prop.get("text", "") == "武")
 	_check(carved, "blackmarket.c: 墙上写了个诺大的「武」字")
 	_check(view.geometry.life.hung.get(&"canyon.blackmarket", 0) >= 1 and view.geometry.life.worn_cells.get(&"canyon.blackmarket", 0) > 0, "the armory lived in: things on its walls, the floor worn")
@@ -252,6 +351,24 @@ func _check_bamboo(tree: SceneTree, map: WorldMapController) -> void:
 		for crown: ArrayMesh in view.geometry._groves[chunk]["crowns"]:
 			trees += (view.geometry._groves[chunk]["crowns"][crown] as Array).size()
 	_check(trees >= 60, "bamboo stands thick either side of the 竹林道: %d" % trees)
+	_check(view.geometry.tree_shapes.jade_bamboo and "bronze_inlay" in kinds, "jointed bamboo beyond the bronze inlay")
+	var animals := view.geometry.ambience._foragers
+	_check(animals.size() == 3, "the forest has feeding places for the orioles and hare")
+	if not animals.is_empty():
+		var bird := animals[0]
+		# The preceding night check may have caught it in flight. Start at the feeding spot.
+		bird.advance(6.0, 6.0, Vector2.INF, Vector2.ZERO, 1.0)
+		bird.advance(6.0, 12.0, Vector2.INF, Vector2.ZERO, 0.0)
+		var from := bird.position
+		var walker := Vector2(from.x, from.z)
+		bird.advance(0.45, 0.45, walker, Vector2.RIGHT, 0.0)
+		_check(bird.position.y > from.y + 1.0, "a walker flushes the oriole")
+		bird.advance(1.5, 1.95, walker, Vector2.RIGHT, 0.0)
+		var shelter := bird.position
+		bird.advance(6.0, 7.95, walker, Vector2.RIGHT, 0.0)
+		_check(from.distance_to(shelter) > 2.0 and bird.position == shelter, "it waits for the walker to leave")
+		bird.advance(6.0, 13.95, Vector2.INF, Vector2.ZERO, 0.0)
+		_check(bird.position.is_equal_approx(from), "the oriole returns to feed when the path clears")
 	_check(view.geometry.foliage != null and view.geometry.foliage.gust >= 0.9, "bamboo3.c: 风势愈来愈强 — the wind strong over the grass")
 	var blue: int = 0
 	for prop: Dictionary in view.layout.get("props", []):
@@ -268,6 +385,20 @@ func _check_bamboo(tree: SceneTree, map: WorldMapController) -> void:
 		if not open:
 			narrow.append(str(y))
 	_check(narrow.is_empty(), "the 竹林道 is at least 160 wide between the bamboo: narrow at %s" % [narrow])
+	var stones := view.geometry.wilds.sliders
+	_check(stones.size() == 1, "the boulder has one sliding face")
+	if not stones.is_empty():
+		var stone := stones[0]
+		var rooms := map.session.room_states()
+		_check(is_zero_approx(stone.position.x), "the gap starts shut")
+		rooms.set_flag(&"canyon.bamboo3", "exits/enter") # TEST-ONLY: the runtime suite covers pushing.
+		stone.advance(map, 0.38)
+		var sliding := stone.position.x
+		stone.advance(map, 0.62)
+		_check(stone.position.x < sliding and sliding < 0.0, "the stone travels to the left as the gap opens")
+		rooms.clear_flag(&"canyon.bamboo3", "exits/enter")
+		stone.advance(map, 0.2)
+		_check(is_zero_approx(stone.position.x), "the stone shuts promptly when the way closes")
 
 
 ## The stone room: yellow rock, four holes on the bamboo in the gale, the bookcase's blue light.
@@ -277,8 +408,9 @@ func _check_stoneroom(tree: SceneTree, map: WorldMapController) -> void:
 	_check(kinds.count("tree") >= 8 and kinds.count("light_shaft") == 4 and "bookcase" in kinds and "glow" in kinds, "bamboo outside the four holes, the stone bookcase glowing blue")
 	var stone_case: bool = false
 	for look: Dictionary in _looks(map):
-		stone_case = stone_case or (look["kind"] == "bookcase" and look.get("stone", false))
-	_check(stone_case, "train.c: 石制书柜")
+		stone_case = stone_case or (look["kind"] == "bookcase" and look.get("stone", false) and look.has("inlay"))
+	_check(stone_case, "train.c: 石制书柜 with a concealed compartment")
+	_check(view.geometry.tree_shapes.jade_bamboo, "the same jointed bamboo as on the path outside")
 	_check(view.geometry.ambience._motes.size() >= 30, "train.c: 飕飕的风不停地向你身上袭卷而来 — dust and leaves on the wind")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"canyon.train.bookcase")), "walk from the gap to the bookcase")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"canyon.train", Vector2(160, 224), 48.0)), "and back toward the way out")

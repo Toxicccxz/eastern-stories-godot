@@ -10,6 +10,7 @@
 				"native: 师娘彩蛋 B (计划 build/plans/师娘彩蛋_计划.md, owner 2026-11-27「都照推荐」「做包 B」; DECISIONS「师娘彩蛋 B」) — 包 B: her errand (the 竹书 kept from 柳淳风) and the night (留下: 「夜雨」 / 告辞: 「听雨」)."
 			],
 			"summary": "雪亭镇东边的黄土小径旁有一座小院，住着一位「北宗的师娘」。",
+			"lesson_access": {"cond": "rain.welcome"},
 			"starts": {
 				"mark": "小院开了门"
 			},

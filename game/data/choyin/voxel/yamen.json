@@ -2,84 +2,167 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
+  "camera_size": 15.8,
   "note": "县府衙门 (yamen.c, yamen_iner.c, yamen_yard.c): the 大堂 with its plaque 明镜高悬 over the desk of brush, ink, paper, inkstone and gavel, screens either side, the instruments of torture below; the 内厅 behind it where the magistrate drinks tea and writes verse; the garden court of trees, a pond and pavilions. Grey brick and tiles, vermilion on the posts; old lacquer, swept flags.",
-  "palette": {"wood": ["6a4a36", "745240", "5e4030"], "wall": "c8c2b4"},
-  "surfaces": {"choyin.yamen": "rock", "choyin.yamen_iner": "rock"},
+  "palette": {
+    "wood": ["672e20", "874432", "924d35"],
+    "wall": "c8c2b4",
+    "beam": "4c2e24",
+    "footing": ["2a272b", "414345", "5a6466", "777d78", "91877b"],
+    "floor_wear": {"rock": "a19381", "floor_wood": "a3704e"}
+  },
+  "surfaces": {"choyin.yamen": "rock"},
   "ground": {
-    "rock": {"style": "slabs", "lengths": [1, 1], "depths": [1, 1], "cracks": 0.08, "broken": 0.03, "sunk": 0.0, "tufts": 0.0, "stones": ["8e8a82", "98948a", "847e78", "a09a92"], "worn": ["a8a498", "aeaa9e"], "bed": "5a5a54", "joint": 0.05, "mud": "7a7464", "crack": "6a6a62", "note": "square grey tiles (方砖)"},
-    "street": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.1, "broken": 0.05, "sunk": 0.03, "tufts": 0.1, "stones": ["9a9c96", "a4a6a0", "90928c", "aaaca6"], "worn": ["b2b4ae", "acaea8"], "bed": "565a56", "joint": 0.05, "mud": "7a7462", "crack": "6a6e6a", "moss": "5d7a45", "moss_chance": 0.14, "note": "nw_street.c, n_street3.c: 石板空地 — the paler flagstones round the 树王坟 and on the square"},
-    "grass": {"colors": ["4a6a3c", "527444", "5a7c48"]},
-    "boundary": {"colors": ["46623a", "4e6c40", "567444"]}
+    "rock": {
+      "style": "slabs",
+      "lengths": [2, 2],
+      "depths": [2, 2],
+      "cracks": 0.08,
+      "broken": 0.03,
+      "sunk": 0,
+      "tufts": 0,
+      "stones": ["525258", "6c6765", "77706c", "616266", "6d696e"],
+      "worn": ["887769", "978375"],
+      "bed": "3f3c43",
+      "joint": 0.021,
+      "mud": "7a7464",
+      "crack": "554a45",
+      "note": "square grey tiles (方砖)",
+      "hewn": true
+    },
+    "street": {
+      "style": "slabs",
+      "lengths": [2, 3],
+      "depths": [1, 2],
+      "cracks": 0.1,
+      "broken": 0.05,
+      "sunk": 0.03,
+      "tufts": 0.1,
+      "stones": ["889279", "758278", "8b9388", "797f78", "9a9d87"],
+      "worn": ["b2b4ae", "acaea8"],
+      "bed": "565a56",
+      "joint": 0.021,
+      "mud": "7a7462",
+      "crack": "6a6e6a",
+      "moss": "5d7a45",
+      "moss_chance": 0.2,
+      "note": "Broad flags swept clear between the two pavilions.",
+      "hewn": true
+    },
+    "grass": {"colors": ["35582f", "546d30", "688e44"]},
+    "boundary": {"colors": ["46623a", "4e6c40", "567444"]},
+    "floor_wood": {"style": "planks", "colors": ["603523", "774131", "82462e", "8f5535", "9b623f"]}
   },
   "wall_looks": [
-    {"rect": [-32, 320, 544, 704], "style": "brick", "colors": ["8a8a82", "949488", "7e7e76", "9a9a90"], "mortar": "a8a898", "grime": 0.3, "note": "yamen.c: the hall's grey brick"}
+    {
+      "rect": [-32, 320, 544, 704],
+      "style": "brick",
+      "colors": ["696662", "757571", "696961", "706f67"],
+      "mortar": "5c5551",
+      "grime": 0.3,
+      "note": "yamen.c: the hall's grey brick",
+      "tile_roof": "gable",
+      "tiles": ["1f3e49", "385458", "446568", "5b6168"],
+      "wall": "ab9a81"
+    },
+    {"rect": [-32, -16, 544, 320], "style": "plaster", "wall": "e5cfa8", "tile_roof": "scroll", "tiles": ["405953", "52655a", "688170", "807a58"]}
   ],
   "light": {
-    "ambient": ["d8d4c6", "598893"],
-    "ambient_energy": [0.48, 0.34],
-    "sun": ["fff0d8", "9bc2d1"],
-    "sun_energy": [0.7, 0.22],
-    "sky": ["b4c8d4", "172c30"]
+    "ambient": ["a4bac4", "81a7c3"],
+    "ambient_energy": [0.73, 0.57],
+    "sun": {"dawn": "ffd394", "day": "ffefc9", "dusk": "ffa46a", "night": "91c5ef", "midnight": "8fa8cd"},
+    "sun_energy": [1.08, 0.45],
+    "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
+    "window_glow": 1.36,
+    "lamp_glow": 1.22,
+    "carried": {"color": "ffe2ac", "range": 4.95, "day": 0.07, "night": 0.55},
+    "areas": [
+      {"rect": [0, -32, 512, 320], "fade": 76, "ambient": ["d5c5aa", "95a4be"], "ambient_energy": [0.48, 0.39], "sun_energy": [0.54, 0.25]},
+      {"rect": [0, 320, 512, 703], "fade": 90, "ambient": ["b3b7bd", "87a1b8"], "ambient_energy": [0.53, 0.4], "sun_energy": [0.45, 0.22]}
+    ]
   },
-  "water": {"life": {"fish": {"kind": "koi", "per": 10, "max": 4}, "lotus": 0.3, "finds": {"kinds": ["coins"], "every": 40, "max": 1}}, 
-    "kinds": {"water": {"colors": ["6a9a8e", "4e7e76", "3a6260"], "depth": 40, "flow": [0.0, 0.0], "speed": 0.1, "swell": 0.0, "sky": 0.3, "bank": ["8a8a7e", "7a7a70", "969688"], "note": "the court's little pond"}}
+  "water": {
+    "life": {"fish": {"kind": "koi", "per": 10, "max": 4}, "lotus": 0.3, "finds": {"kinds": ["coins"], "every": 40, "max": 1}},
+    "kinds": {
+      "water": {"colors": ["437866", "306457", "1f534a"], "depth": 40, "flow": [0.04, 0.12], "speed": 0.1, "swell": 0.008, "sky": 0.49, "bank": ["8a8a7e", "7a7a70", "969688"], "note": "the court's little pond"}
+    }
   },
   "flora": {
-    "grass_density": 0.8,
+    "grass_density": 0.68,
     "flower_colors": ["e8a0b4", "f2e6c8", "f4d47a", "e8e0f0"],
-    "flower_threshold": 0.08,
-    "tree_types": ["locust", "broadleaf", "willow"],
+    "flower_threshold": 0.21,
+    "tree_types": ["locust", "willow"],
     "tree_chance": 0.9,
-    "tree_spacing": 48,
+    "tree_spacing": 66,
     "tree_kinds": ["forest"],
-    "wind": 0.1,
+    "wind": 0.38,
     "butterflies": 4,
-    "blossom_trees": 0.0
+    "blossom_trees": 0,
+    "grass_colors": ["486e2d", "789143", "5b7e3d", "93a152"],
+    "density": {"street": 0.01, "rock": 0, "floor_wood": 0, "grass": 0.56},
+    "areas": [{"rects": [[10, 716, 159, 887], [363, 930, 486, 1109]], "grass_density": 1.25, "flower_threshold": 0.09, "flower_colors": ["efe2af", "f4a95d", "febd6f", "eee4cc"]}]
   },
+  "life": {"choyin.yamen_iner": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}]}},
   "props": [
-    {"kind": "sign", "at": [256, 338], "size": [160, 16], "text": "明镜高悬", "wall_mounted": true, "board": "1e2a3a", "letters": "e6c66e", "height": 2.6, "tall": 0.6, "note": "yamen.c: 正中高悬一匾(borad)"},
-    {"kind": "runner", "at": [256, 600], "size": [96, 200], "elevation": 0.05, "cloth": "8a2a22", "note": "a red runner in from the brass-studded gate"},
+    {"kind": "sign", "at": [256, 370], "size": [160, 16], "text": "明镜高悬", "wall_mounted": true, "board": "152935", "letters": "ffcf67", "height": 2.83, "tall": 0.73, "note": "yamen.c: 正中高悬一匾(borad)", "frame": "bc8641", "hanger": 0.89},
+    {"kind": "runner", "at": [256, 600], "size": [96, 200], "elevation": 0.059, "cloth": "7e2924", "note": "a red runner in from the brass-studded gate", "weave": "peony", "border": "bd834a", "motif": "e3aa6c"},
     {"kind": "sign", "at": [160, 690], "size": [48, 16], "text": "肃静", "wall_mounted": true, "board": "262220", "letters": "e6e0d0", "height": 2.2, "tall": 0.7, "wrap": true, "rotation": 180},
     {"kind": "sign", "at": [352, 690], "size": [48, 16], "text": "回避", "wall_mounted": true, "board": "262220", "letters": "e6e0d0", "height": 2.2, "tall": 0.7, "wrap": true, "rotation": 180},
-    {"kind": "hanging_lantern", "at": [128, 440], "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [384, 440], "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [128, 620]},
-    {"kind": "hanging_lantern", "at": [384, 620]},
-    {"kind": "window", "at": [-14, 520], "size": [72, 16], "rotation": 90},
-    {"kind": "window", "at": [526, 520], "size": [72, 16], "rotation": -90},
-    {"kind": "couplet", "at": [96, 338], "size": [64, 16], "wall_mounted": true},
-    {"kind": "couplet", "at": [416, 338], "size": [64, 16], "wall_mounted": true},
-    {"kind": "stains", "at": [256, 560], "size": [200, 120], "count": 5, "colors": ["a8a498", "b0ac9e"], "note": "the tiles worn where the people kneel"},
-    {"kind": "prayer_cushion", "at": [220, 540], "size": [32, 32], "note": "where the accused kneel"},
-    {"kind": "prayer_cushion", "at": [292, 540], "size": [32, 32]},
-    {"kind": "wall_scroll", "at": [200, 18], "size": [48, 8], "wall_mounted": true, "note": "yamen_iner.c: 作画 — a landscape"},
-    {"kind": "wall_scroll", "at": [320, 18], "size": [48, 8], "calligraphy": true, "wall_mounted": true},
-    {"kind": "wall_scroll", "at": [-14, 240], "size": [48, 8], "rotation": 90, "wall_mounted": true},
-    {"kind": "window", "at": [526, 160], "size": [72, 16], "rotation": -90},
-    {"kind": "window", "at": [526, 260], "size": [72, 16], "rotation": -90},
-    {"kind": "hanging_lantern", "at": [256, 160]},
-    {"kind": "rug", "at": [112, 120], "size": [160, 112], "elevation": 0.05, "cloth": "4a5a6a", "border": "c9a24a", "motif": "a8b8c8"},
+    {"kind": "hanging_lantern", "at": [128, 440], "paper": "b9321f", "glow": "ff8a41", "flicker": 0.041, "ribbed": 1.08, "height": 2.89},
+    {"kind": "hanging_lantern", "at": [384, 440], "paper": "b9321f", "glow": "ff8a41", "flicker": 0.047, "ribbed": 1.08, "height": 2.89},
+    {"kind": "hanging_lantern", "at": [128, 620], "paper": "b9321f", "glow": "ff8a41", "flicker": 0.053, "ribbed": 1.08, "height": 2.89},
+    {"kind": "hanging_lantern", "at": [384, 620], "paper": "b9321f", "glow": "ff8a41", "flicker": 0.059, "ribbed": 1.08, "height": 2.89},
+    {"kind": "window", "at": [31, 520], "size": [72, 16], "rotation": 90, "paper_lattice": true},
+    {"kind": "window", "at": [481, 520], "size": [72, 16], "rotation": -90, "paper_lattice": true},
+    {"kind": "couplet", "at": [96, 356], "size": [64, 16], "wall_mounted": true},
+    {"kind": "couplet", "at": [416, 356], "size": [64, 16], "wall_mounted": true},
+    {"kind": "stains", "at": [256, 560], "size": [200, 120], "count": 5, "colors": ["796860", "8a7568"], "note": "the tiles worn where the people kneel", "elevation": 0.033},
+    {"kind": "prayer_cushion", "at": [220, 540], "size": [32, 32], "note": "where the accused kneel", "worn": true},
+    {"kind": "prayer_cushion", "at": [292, 540], "size": [32, 32], "worn": true},
+    {"kind": "wall_scroll", "at": [200, 36], "size": [48, 8], "wall_mounted": true, "note": "yamen_iner.c: 作画 — a landscape", "ink": "4f4233"},
+    {"kind": "wall_scroll", "at": [320, 36], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "ink": "4f4233"},
+    {"kind": "wall_scroll", "at": [30, 240], "size": [48, 8], "rotation": 90, "wall_mounted": true, "ink": "35574d", "birds": true, "bloom": "e47a47"},
+    {"kind": "window", "at": [481, 160], "size": [72, 16], "rotation": -90, "paper_lattice": true},
+    {"kind": "window", "at": [481, 250], "size": [72, 16], "rotation": -90, "paper_lattice": true},
+    {"kind": "hanging_lantern", "at": [256, 160], "paper": "d49358", "glow": "ffce7b", "flicker": 0.065, "ribbed": 0.89, "height": 2.91},
+    {"kind": "rug", "at": [112, 120], "size": [160, 112], "elevation": 0.05, "cloth": "265251", "border": "c5a76c", "motif": "95b8a4", "weave": "peony"},
     {"kind": "pot", "at": [480, 288]},
     {"kind": "pot", "at": [32, 288]},
     {"kind": "clutter", "at": [320, 280], "size": [64, 32], "items": ["books", "cups"], "rotation": 0},
     {"kind": "clutter", "at": [200, 60], "size": [64, 32], "items": ["books", "books"], "rotation": 0},
-    {"kind": "compound_wall", "at": [-16, 928], "size": [16, 448], "height": 3.0, "wall": "c0bcb0", "wear": 0.3, "windows": 2, "note": "the court's wall"},
-    {"kind": "compound_wall", "at": [528, 928], "size": [16, 448], "height": 3.0, "wall": "c0bcb0", "wear": 0.3, "windows": 2},
-    {"kind": "compound_wall", "at": [88, 1160], "size": [176, 16], "height": 3.0, "wall": "c0bcb0", "wear": 0.3, "occludes": true, "note": "either side of the gate south"},
-    {"kind": "compound_wall", "at": [424, 1160], "size": [176, 16], "height": 3.0, "wall": "c0bcb0", "wear": 0.3, "occludes": true},
-    {"kind": "gateway", "at": [256, 1160], "size": [160, 16], "timber": "4a3a2e", "posts": "a8382a", "roof": "5a6266", "height": 3.6, "occludes": true, "lanterns": true, "lantern": "d8452f:glow", "note": "the gate hall seen from inside (court1.c: 高大的大门)"},
+    {"kind": "compound_wall", "at": [-16, 928], "size": [16, 448], "height": 3, "wall": "d9d1b9", "wear": 0.3, "windows": 2, "note": "the court's wall", "roof": "425453"},
+    {"kind": "compound_wall", "at": [528, 928], "size": [16, 448], "height": 3, "wall": "d9d1b9", "wear": 0.3, "windows": 2, "roof": "425453"},
+    {"kind": "compound_wall", "at": [88, 1160], "size": [176, 16], "height": 3, "wall": "d9d1b9", "wear": 0.3, "occludes": true, "note": "either side of the gate south", "roof": "425453"},
+    {"kind": "compound_wall", "at": [424, 1160], "size": [176, 16], "height": 3, "wall": "d9d1b9", "wear": 0.3, "occludes": true, "roof": "425453"},
+    {"kind": "gateway", "at": [256, 1160], "size": [160, 16], "timber": "573226", "posts": "a8382a", "roof": "324454", "height": 3.6, "occludes": true, "lanterns": true, "lantern": "d8452f:glow", "note": "the gate hall seen from inside (court1.c: 高大的大门)", "swept": true, "frieze": "603226"},
     {"kind": "lotus", "at": [88, 896], "size": [80, 48], "count": 6, "flower": "f4e4ec"},
     {"kind": "stone_lantern", "at": [80, 760], "size": [24, 24]},
     {"kind": "stone_lantern", "at": [432, 1000], "size": [24, 24]},
     {"kind": "ferns", "at": [60, 800], "size": [32, 24], "count": 3},
     {"kind": "ferns", "at": [440, 1040], "size": [32, 24], "count": 3},
     {"kind": "stains", "at": [256, 928], "size": [120, 400], "count": 8, "colors": ["b2b4ae", "acaea8"], "note": "the path worn to the hall"},
-    {"kind": "lantern_string", "at": [176, 720], "points": [[176, 720, 3.0], [336, 720, 3.0]]}
+    {"kind": "lantern_string", "at": [176, 720], "points": [[176, 720, 3], [336, 720, 3]], "silk": true, "lined": true, "spacing": 1.33, "paper": "cf442c", "sag": 0.23, "night": 2.1, "reach": 4.6},
+    {"kind": "light_shaft", "at": [36, 520], "size": [62, 94], "height": 2.84, "rotation": 90, "soft": true, "rays": 4, "day": 1.74, "night": 0.17, "range": 5.23, "color": "ffd397", "light": "ffd397", "haze": [0.053, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 520], "size": [62, 69], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffdfb1", "light": "ffdfb1", "haze": [0.021, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 160], "size": [62, 111], "height": 2.84, "rotation": -90, "soft": true, "rays": 5, "day": 1.55, "night": 0.17, "range": 5.23, "color": "ffeaac", "light": "ffeaac", "haze": [0.068, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 250], "size": [62, 78], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.19, "night": 0.17, "range": 5.23, "color": "fceabd", "light": "fceabd", "haze": [0.035, 0.014], "floor_patch": false},
+    {"kind": "glow", "at": [256, 368], "size": [12, 12], "color": "ffd78a", "day": 0.6, "night": 1.37, "range": 3.86, "height": 2.32},
+    {"kind": "leaf_drift", "at": [171, 950], "size": [51, 77], "colors": ["84702f", "97683e", "d1b34b", "6f8537"], "rotation": -24, "elevation": 0.056}
   ],
   "ambience": {
-    "birds": [{"at": [256, 900], "radius": 160, "count": 2, "height": 7.0, "color": "3a3029"}],
-    "fall": [{"rect": [32, 736, 480, 1056], "count": 10, "height": 4.0, "colors": ["9cb664", "eae6c8"], "wind": [0.3, 0.1]}]
+    "birds": [{"at": [256, 900], "radius": 160, "count": 2, "height": 7, "color": "3a3029"}],
+    "fall": [
+      {"rect": [19, 770, 204, 928], "count": 12, "height": 3.94, "colors": ["849937", "b5cd67", "dac449"], "wind": [0.37, 0.16]},
+      {"rect": [328, 967, 497, 1133], "count": 7, "height": 4.12, "colors": ["98b558", "cdba51"], "wind": [-0.22, 0.19]}
+    ],
+    "dust": [
+      {"rect": [36, 478, 174, 562], "height": [0.18, 2.88], "count": 10, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffd397"},
+      {"rect": [330, 478, 476, 562], "height": [0.18, 2.88], "count": 5, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffdfb1"},
+      {"rect": [294, 118, 476, 202], "height": [0.18, 2.88], "count": 12, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "ffeaac"},
+      {"rect": [314, 208, 476, 292], "height": [0.18, 2.88], "count": 7, "size": [0.019, 0.026, 0.018], "wind": [0.075, 0.061], "color": "fceabd"}
+    ],
+    "orioles": [{"at": [152, 951], "cover": [73, 805], "size": 0.86}],
+    "fireflies": [{"rect": [19, 782, 150, 949], "count": 9, "height": 0.88, "color": "d4f98e"}, {"rect": [366, 934, 481, 1094], "count": 4, "height": 1.15, "color": "ede878"}]
   },
   "actors": {
     "default": {"coat": "7a7462"},
@@ -88,8 +171,11 @@
     "choyin.npc.crane": {"body": "flyer", "wings": ["f4f4f0", "e8e8e4"], "hover": 0.5, "note": "crane.c: 白羽如雪"},
     "choyin.npc.lion": {"body": "crawler", "colors": ["4a4034", "5a4c3c", "c83a2a"], "scale": 1.4, "note": "护草神兽"}
   },
-  "door_looks": {"choyin.court1.gate": {"kind": "old_gate", "leaf": "9c3a2c", "studs": "d6b25a", "open": true, "size": [115, 32], "note": "court1.c: 高大的大门 — the yamen's red gate, gilt studs, opened by the drum (found_by)"}},
-  "entrances": {
-    "choyin.yamen_yard.south": {"title": "衙门口"}
-  }
+  "door_looks": {
+    "choyin.court1.gate": {"kind": "old_gate", "leaf": "9c3a2c", "studs": "d6b25a", "open": true, "size": [115, 32], "note": "court1.c: 高大的大门 — the yamen's red gate, gilt studs, opened by the drum (found_by)"}
+  },
+  "entrances": {"choyin.yamen_yard.south": {"title": "衙门口"}},
+  "wall_height": 3.57,
+  "detailed_people": true,
+  "sunbreaks": {"rect": [-41, 718, 546, 1170], "axis": [-0.67, 0.54], "shade": "6e859e", "amount": 0.54, "flecks": 0.54, "stone_wear": 0.51, "clearings": ["choyin.yamen_yard"]}
 }

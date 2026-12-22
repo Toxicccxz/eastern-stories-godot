@@ -40,21 +40,21 @@
         ],
         "props": [
           ["blocked", 288, 1616, 448, 1664, "a cart at the village's east road, for 绝尘派's callers (native, 车马行)", {"look": {"kind": "coach", "rotation": 270, "hood": "7a6a3a"}}],
-          ["blocked", 1408, 1056, 1488, 1136, "the great banyan in the square's middle, like a pavilion (field0.c: 像一座凉亭般地立在广场上)", {"look": {"kind": "great_tree", "height": 6.8, "canopy": 6.6, "trunk": 1.1, "roots": 0.9, "aerial_roots": 21, "occludes": true, "needles": ["17392d", "25543c", "397549", "609448", "94b44d", "c1cc67"], "bark": ["483526", "705037", "87644a", "ad835c"], "strands": "8b6849", "fallen": ["6f7a3e", "8a8a48", "a58d4e", "5c6a38"], "cones": false, "moss": "4f6a3a"}}],
+          ["blocked", 1408, 1056, 1488, 1136, "the great banyan in the square's middle, like a pavilion (field0.c: 像一座凉亭般地立在广场上)", {"look": {"kind": "great_tree", "height": 6.8, "canopy": 6.6, "trunk": 1.1, "roots": 0.9, "aerial_roots": 21, "wishes": "c63517", "occludes": true, "needles": ["17392d", "25543c", "397549", "609448", "94b44d", "c1cc67"], "bark": ["483526", "705037", "87644a", "ad835c"], "strands": "8b6849", "fallen": ["6f7a3e", "8a8a48", "a58d4e", "5c6a38"], "cones": false, "moss": "4f6a3a"}}],
           ["blocked", 1728, 960, 1808, 992, "cut stone blocks piled about the yard", {"look": {"kind": "stone_blocks", "dressed": true, "rows": 2, "colors": ["92a099", "85918d", "a4a99a", "6f807d"], "chips": 17}}],
           ["blocked", 1968, 1280, 2064, 1344, "rubble", {"look": {"kind": "rock_pile", "count": 16, "colors": ["9a9b8d", "8a8c80", "a8a798", "7f8276"]}}],
           ["wall_wood", 1504, 1840, 1632, 1952, "the small wooden hut at the station"],
           ["blocked", 1264, 1792, 1312, 1824, "the well", {"look": {"kind": "well", "colors": ["677b73", "939e8b", "53665f"], "cups": true, "lantern": "ffa955:glow"}}],
-          ["blocked", 1056, 1888, 1152, 1920, "carts loaded with stone", {"look": {"kind": "cart", "cargo": "stone", "rotation": 90, "stones": ["8e9892", "a7aba4", "738582", "869993"]}}],
+          ["blocked", 1056, 1888, 1152, 1920, "carts loaded with stone", {"look": {"kind": "cart", "cargo": "stone", "watch_lamp": {"height": 2.24, "dye": "a7311c"}, "rotation": 90, "stones": ["8e9892", "a7aba4", "738582", "869993"]}}],
           ["blocked", 1344, 1888, 1424, 1920, {"look": {"kind": "cart", "cargo": "stone", "rotation": 90, "stones": ["8e9892", "a7aba4", "738582", "869993"]}}],
           ["wall_wood", 1824, 1792, 1984, 1888, "the stable against the south hillside"],
           ["blocked", 2000, 1776, 2096, 1856, "hay piled like a hill", {"look": {"kind": "haystack", "fork": true, "tiers": 6}}],
-          ["blocked", 1824, 1440, 1904, 1488, "carts", {"look": {"kind": "cart", "cargo": "sacks", "rotation": 90, "covered": true, "tarp": "427177"}}],
+          ["blocked", 1824, 1440, 1904, 1488, "carts", {"look": {"kind": "cart", "cargo": "sacks", "rotation": 90, "watch_lamp": {"height": 2.56, "dye": "d5903c"}, "covered": true, "tarp": "376775"}}],
           ["wall_wood", 2000, 1424, 2112, 1664, "low huts along the cliff (station1.c: 几间矮小的房舍延著山壁建造)"],
           ["blocked", 688, 736, 736, 784, "temple0.c: 庙外的小空地边有一个简陋的金纸亭", {"look": {"kind": "paper_burner"}}],
-          ["blocked", 2048, 1104, 2096, 1168, "a hoist over the cut face", {"look": {"kind": "derrick", "height": 4.4, "sling": "9da99f", "occludes": true}}],
-          ["blocked", 1680, 1296, 1760, 1344, "field1.c: 四周堆著一些切割整齐的大石块和碎石", {"look": {"kind": "stone_blocks", "dressed": true, "rows": 3, "colors": ["92a099", "85918d", "a4a99a", "6f807d"], "chips": 17}}],
-          ["blocked", 2000, 976, 2080, 1024, {"look": {"kind": "stone_blocks", "dressed": true, "rows": 2, "mossy": 0.6, "colors": ["92a099", "85918d", "a4a99a", "6f807d"], "chips": 17}}],
+          ["blocked", 2048, 1104, 2096, 1168, "a hoist over the cut face", {"look": {"kind": "derrick", "height": 4.4, "sling": "9da99f", "lift": 1.73, "occludes": true}}],
+          ["blocked", 1680, 1296, 1760, 1344, "field1.c: 四周堆著一些切割整齐的大石块和碎石", {"look": {"kind": "stone_blocks", "dressed": true, "splitter": {"coat": "356276", "pants": "514136", "skin": "bf814d", "accent": "943f27", "headwear": "headscarf", "headwear_color": "a63720", "hair_style": "short", "waist": "sash", "extras": ["bracers"]}, "colors": ["7d9089", "adb8a9", "8c9991", "a4afa6"]}}],
+          ["blocked", 2000, 976, 2080, 1024, {"look": {"kind": "stone_blocks", "dressed": true, "rows": 3, "colors": ["92a099", "85918d", "a4a99a", "6f807d"], "chips": 17}}],
           ["blocked", 1440, 1872, 1488, 1936, "path5.c: 东边有一栋石屋，旁边的空地堆了一些石料", {"look": {"kind": "stone_blocks", "dressed": true, "rows": 2, "mossy": 0.4, "colors": ["92a099", "85918d", "a4a99a", "6f807d"], "chips": 17}}],
           ["blocked", 1328, 1056, 1344, 1072, "the banyan's pillar roots, each grown into the ground", {"look": {"kind": "pillar_root", "occludes": true, "height": 6.4, "thick": 0.22, "seed": 0, "bark": ["483526", "705037", "87644a", "ad835c"]}}],
           ["blocked", 1536, 1008, 1552, 1024, {"look": {"kind": "pillar_root", "occludes": true, "height": 6.1, "thick": 0.28, "seed": 1, "bark": ["483526", "705037", "87644a", "ad835c"]}}],
@@ -630,7 +630,7 @@
               ["grass", 432, 512, 592, 576],
               ["grass", 288, 304, 352, 464],
               ["grass", 672, 304, 736, 464],
-              ["blocked", 560, 304, 576, 320, "the sign (路牌): 路牌上写着：坤--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "坤——"}}],
+              ["blocked", 560, 304, 576, 320, "the sign (路牌): 路牌上写着：坤--", {"look": {"kind": "notice_post", "text": "坤——", "trigram": 0, "eaves": "thatch", "colors": ["45301f", "9b663d", "bf8b43"], "paper": "eed49b", "tilt": -0.032, "occludes": true}}],
               ["rock", 2384, 256, 2704, 512, "艮: mountains all round"],
               ["cliff", 2384, 256, 2448, 320, "crags"],
               ["cliff", 2640, 448, 2704, 512],
@@ -638,49 +638,49 @@
               ["rock", 2464, 512, 2624, 576],
               ["rock", 2320, 304, 2384, 464],
               ["rock", 2704, 304, 2768, 464],
-              ["blocked", 2592, 304, 2608, 320, "the sign (路牌): 路牌上写着：艮--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "艮——"}}],
+              ["blocked", 2592, 304, 2608, 320, "the sign (路牌): 路牌上写着：艮--", {"look": {"kind": "notice_post", "text": "艮——", "trigram": 4, "eaves": "slate", "colors": ["352627", "ac7144", "73695b"], "paper": "f5c986", "tilt": 0.017, "occludes": true}}],
               ["water", 4416, 256, 4736, 512, "坎: water on every side, a little land underfoot"],
               ["grass", 4480, 304, 4672, 464],
               ["bridge", 4496, 192, 4656, 304],
               ["bridge", 4496, 464, 4656, 576],
               ["bridge", 4352, 304, 4480, 464],
               ["bridge", 4672, 304, 4800, 464],
-              ["blocked", 4608, 320, 4624, 336, "the sign (路牌): 路牌上写着：坎--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "坎——"}}],
+              ["blocked", 4608, 320, 4624, 336, "the sign (路牌): 路牌上写着：坎--", {"look": {"kind": "notice_post", "text": "坎——", "trigram": 2, "eaves": "tile", "colors": ["251f22", "945938", "336b69"], "paper": "ecd195", "tilt": 0.039, "occludes": true}}],
               ["cave_floor", 352, 2128, 672, 2384, "巽: a freezing wind that blows the mist about"],
               ["cave_floor", 432, 2064, 592, 2128],
               ["cave_floor", 432, 2384, 592, 2448],
               ["cave_floor", 288, 2176, 352, 2336],
               ["cave_floor", 672, 2176, 736, 2336],
-              ["blocked", 560, 2176, 576, 2192, "the sign (路牌): 路牌上写着：巽--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "巽——"}}],
+              ["blocked", 560, 2176, 576, 2192, "the sign (路牌): 路牌上写着：巽--", {"look": {"kind": "notice_post", "text": "巽——", "trigram": 6, "eaves": "shingle", "colors": ["283039", "946549", "b9d5d7"], "paper": "ebdfbe", "tilt": -0.081, "occludes": true}}],
               ["rock", 2384, 2128, 2704, 2384, "震: lead-grey clouds, lightning and thunder"],
               ["rock", 2464, 2064, 2624, 2128],
               ["rock", 2464, 2384, 2624, 2448],
               ["rock", 2320, 2176, 2384, 2336],
               ["rock", 2704, 2176, 2768, 2336],
-              ["blocked", 2592, 2176, 2608, 2192, "the sign (路牌): 路牌上写着：震--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "震——"}}],
+              ["blocked", 2592, 2176, 2608, 2192, "the sign (路牌): 路牌上写着：震--", {"look": {"kind": "notice_post", "text": "震——", "trigram": 1, "eaves": "slate", "colors": ["211f2b", "866067", "45506a"], "paper": "e8d3ae", "tilt": 0.066, "occludes": true}}],
               ["floor_yard", 4416, 2128, 4736, 2384, "离: fire to the sky, scorching"],
-              ["blocked", 4432, 2320, 4480, 2368, "flames", {"look": {"kind": "flames", "height": 2.6}}],
-              ["blocked", 4672, 2144, 4720, 2192, {"look": {"kind": "flames", "height": 2.2}}],
+              ["blocked", 4432, 2320, 4480, 2368, "flames", {"look": {"kind": "flames", "wildfire": true, "occludes": true, "range": 5.2, "height": 2.6}}],
+              ["blocked", 4672, 2144, 4720, 2192, {"look": {"kind": "flames", "wildfire": true, "occludes": true, "range": 5.2, "height": 2.2}}],
               ["floor_yard", 4496, 2064, 4656, 2128],
               ["floor_yard", 4496, 2384, 4656, 2448],
               ["floor_yard", 4352, 2176, 4416, 2336],
               ["floor_yard", 4736, 2176, 4800, 2336],
-              ["blocked", 4624, 2176, 4640, 2192, "the sign (路牌): 路牌上写着：离--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "离——"}}],
+              ["blocked", 4624, 2176, 4640, 2192, "the sign (路牌): 路牌上写着：离--", {"look": {"kind": "notice_post", "text": "离——", "trigram": 5, "eaves": "shingle", "colors": ["2c1616", "9a4020", "541c1c"], "paper": "e9ba75", "tilt": -0.049, "occludes": true}}],
               ["deep_water", 352, 4000, 672, 4256, "兑: a great lake, four feet of land"],
               ["grass", 432, 4048, 592, 4208],
               ["bridge", 432, 3936, 592, 4080],
               ["bridge", 432, 4176, 592, 4320],
               ["bridge", 288, 4048, 464, 4208],
               ["bridge", 560, 4048, 736, 4208],
-              ["blocked", 544, 4064, 560, 4080, "the sign (路牌): 路牌上写着：兑--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "兑——"}}],
+              ["blocked", 544, 4064, 560, 4080, "the sign (路牌): 路牌上写着：兑--", {"look": {"kind": "notice_post", "text": "兑——", "trigram": 3, "eaves": "thatch", "colors": ["382521", "a25233", "a06339"], "paper": "f6cd8e", "tilt": 0.046, "occludes": true}}],
               ["grass", 2384, 4000, 2704, 4256, "乾: a clear sky over wide fields"],
               ["grass", 2464, 3936, 2624, 4000],
               ["grass", 2464, 4256, 2624, 4320],
               ["grass", 2320, 4048, 2384, 4208],
               ["grass", 2704, 4048, 2768, 4208],
-              ["blocked", 2592, 4048, 2608, 4064, "the sign (路牌): 路牌上写着：乾--", {"look": {"kind": "notice_post", "colors": ["5a4a3a", "6a5644", "7a6550"], "paper": "8a7a5e", "text": "乾——"}}],
+              ["blocked", 2592, 4048, 2608, 4064, "the sign (路牌): 路牌上写着：乾--", {"look": {"kind": "notice_post", "text": "乾——", "trigram": 7, "eaves": "tile", "colors": ["48211b", "be6636", "37707d"], "paper": "f1db9a", "tilt": -0.011, "occludes": true}}],
               ["rock", 4416, 4000, 4736, 4256, "绝地: no way out; a great stone that moves"],
-              ["blocked", 4640, 4096, 4704, 4160, "the great stone", {"look": {"kind": "boulder", "colors": ["5e5c56", "6a6862", "54524d"], "tall": 1.6}}]
+              ["blocked", 4640, 4096, 4704, 4160, "the great stone", {"look": {"kind": "boulder", "colors": ["5e5c56", "6a6862", "54524d"], "tall": 1.6, "stir_for": "green.closed.landmark.stone", "occludes": true}}]
             ]
           },
           {
@@ -1130,8 +1130,8 @@
           }
         },
         "props": [
-          ["blocked", "green.shop0", ["e", 1.2, 0], 1.2, 4, "the counter, 沈万年 behind it", {"look": {"kind": "shop_counter", "rotation": 270}}],
-          ["blocked", "green.shop0", ["nw", 2, 0], 4, 1, "shop0.c: 日常生活用品, 工具, 甚至于棺材", {"look": {"kind": "sundry_shelf"}}],
+          ["blocked", "green.shop0", ["e", 1.2, 0], 1.2, 4, "the counter, 沈万年 behind it", {"look": {"kind": "shop_counter", "goods": "joss", "wood": "583327", "rotation": 270}}],
+          ["blocked", "green.shop0", ["nw", 2, 0], 4, 1, "shop0.c: 日常生活用品, 工具, 甚至于棺材", {"look": {"kind": "sundry_shelf", "brooms": true}}],
           ["blocked", "green.shop0", ["n", 2.5, 0], 3, 1, {"look": {"kind": "tool_rack"}}],
           ["blocked", "green.shop0", ["sw", 2, 0], 3, 1.4, {"look": {"kind": "coffin"}}],
           ["blocked", "green.shop0", ["ne", 0, 0], 1.4, 1.4, "屋内相当的拥挤, 到处都是箱子和杂物", {"look": {"kind": "chest_stack"}}]
@@ -1200,7 +1200,7 @@
           }
         },
         "props": [
-          ["blocked", "green.house0", ["nw", 0, 0], 2, 2, "house0.c: 屋角的石炉上闪著微弱的火光，一锅不知是什么的东西正冒出阵阵香味", {"look": {"kind": "hearth", "fire": "low", "pot": true}}],
+          ["blocked", "green.house0", ["nw", 0, 0], 2, 2, "house0.c: 屋角的石炉上闪著微弱的火光，一锅不知是什么的东西正冒出阵阵香味", {"look": {"kind": "hearth", "fire": "low", "pot": "stew"}}],
           ["blocked", "green.house0", ["sw", 0, 0], 3.5, 1.6, "另一角放著一张简陋的木床和几张椅子", {"look": {"kind": "bed", "quilt": "6e5a44"}}],
           ["blocked", "green.house0", ["s", 0, 0], 1, 1, {"look": {"kind": "chair"}}],
           ["blocked", "green.house0", ["sw", 4.2, 0.2], 1, 1, {"look": {"kind": "chair", "rotation": 20}}],
@@ -1261,7 +1261,7 @@
           ["blocked", "green.house1", ["ne", 0, 0], 5, 1.2, {"look": {"kind": "stone_slabs"}}],
           ["blocked", "green.house1", ["se", 0, 0], 1.5, 4, "屋角放著各式的成品及半成品如石桌、石椅、墓碑等", {"look": {"kind": "stone_goods", "items": ["tombstone", "rough", "table"]}}],
           ["blocked", "green.house1", ["sw", 0, 0], 3, 1.5, {"look": {"kind": "stone_goods", "items": ["stool", "stool", "mortar"]}}],
-          ["blocked", "green.house1", ["w", 0, 0], 1.5, 3, "the mason's bench", {"look": {"kind": "table"}}]
+          ["blocked", "green.house1", ["w", 0, 0], 1.5, 3, "the mason's bench", {"look": {"kind": "table", "stonework": true}}]
         ],
         "placed": {},
         "doors": {
@@ -1315,9 +1315,9 @@
         },
         "props": [
           ["blocked", "green.house2", ["nw", 0, 0], 3, 1.5, "house2.c: 墙角堆著些柴火", {"look": {"kind": "firewood"}}],
-          ["blocked", "green.house2", ["n", 0, 0], 1.6, 1.6, "墙壁上还可以看到烟熏的痕迹: the cold hearth", {"look": {"kind": "hearth", "fire": "none"}}],
+          ["blocked", "green.house2", ["n", 0, 0], 1.6, 1.6, "墙壁上还可以看到烟熏的痕迹: the cold hearth", {"look": {"kind": "hearth", "fire": "none", "chimney": true}}],
           ["blocked", "green.house2", ["ne", 0, 0], 3.5, 1.6, "除了一些简陋的家具外屋内空空荡荡的", {"look": {"kind": "bed", "quilt": "5e5444"}}],
-          ["blocked", "green.house2", ["w", 0.5, 1], 1.8, 1.4, {"look": {"kind": "table", "askew": 3}}]
+          ["blocked", "green.house2", ["w", 0.5, 1], 1.8, 1.4, {"look": {"kind": "table", "askew": 3, "set": "cleared"}}]
         ],
         "placed": {},
         "doors": {
@@ -1370,7 +1370,7 @@
           }
         },
         "props": [
-          ["blocked", "green.house3", ["nw", 1, 0.5], 4, 2, "house3.c: 屋内除了一张石床外其他一无所有", {"look": {"kind": "stone_bed", "mat": false}}]
+          ["blocked", "green.house3", ["nw", 1, 0.5], 4, 2, "house3.c: 屋内除了一张石床外其他一无所有", {"look": {"kind": "stone_bed", "mat": false, "colors": ["484f58", "718080", "59656a"]}}]
         ],
         "placed": {},
         "doors": {
@@ -1431,9 +1431,9 @@
           }
         },
         "props": [
-          ["blocked", "green.house4", ["c", 0, 0.5], 2.6, 2.6, "house4.c: 屋子的中央有一个石制的炉子，上面生著一堆火", {"look": {"kind": "hearth", "fire": "high", "pot": true}}],
+          ["blocked", "green.house4", ["c", 0, 0.5], 2.6, 2.6, "house4.c: 屋子的中央有一个石制的炉子，上面生著一堆火", {"look": {"kind": "hearth", "fire": "high", "courses": true}}],
           ["blocked", "green.house4", ["w", 0, 0], 1.2, 4.5, "一边还放了一个木制的书架，上面整齐地排著一些旧得不能再旧的书", {"look": {"kind": "bookcase", "rotation": 90}}],
-          ["blocked", "green.house4", ["c", 2.8, -1], 1.4, 1.4, "炉子的旁边摆了一张手工精美的石椅", {"look": {"kind": "grand_chair", "dais": false, "wood": "8d8b7e", "trim": "b9b3a0", "cushion": "6a3a2c"}}],
+          ["blocked", "green.house4", ["c", 2.8, -1], 1.4, 1.4, "炉子的旁边摆了一张手工精美的石椅", {"look": {"kind": "grand_chair", "carved_stone": "829789", "cushion": "832422"}}],
           ["blocked", "green.house4", ["e", 0.5, 2], 2, 1.4, {"look": {"kind": "tea_table"}}]
         ],
         "placed": {},
@@ -1487,8 +1487,8 @@
           }
         },
         "props": [
-          ["blocked", "green.temple0", ["w", 0, 0], 1.2, 1.6, "temple0.c: 一尊木刻的土地公像孤独地立在前面", {"look": {"kind": "earth_god", "robe": "7a5a3a", "broken": false, "rotation": 90}}],
-          ["blocked", "green.temple0", ["w", 1.4, 0], 1.4, 3, "供桌上零星地放个一些水果", {"look": {"kind": "altar_table", "rotation": 90}}]
+          ["blocked", "green.temple0", ["w", 0, 0], 1.2, 1.6, "temple0.c: 一尊木刻的土地公像孤独地立在前面", {"look": {"kind": "earth_god", "carved": true, "robe": "7a5a3a", "broken": false, "rotation": 90}}],
+          ["blocked", "green.temple0", ["w", 1.4, 0], 1.4, 3, "供桌上零星地放个一些水果", {"look": {"kind": "altar_table", "rotation": 90, "scant": true}}]
         ],
         "placed": {},
         "doors": {
@@ -1545,12 +1545,12 @@
           }
         },
         "props": [
-          ["blocked", "green.cave1", ["nw", 0, 0], 2, 1.5, "cave1.c: 脚下偶尔踩到石头或是些莫名其妙的东西", {"look": {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}}],
-          ["blocked", "green.cave1", ["se", 0, 0.6], 1.6, 1.6, {"look": {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}}],
-          ["blocked", "green.cave2", ["ne", 0, 0.4], 2, 1.5, {"look": {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}}],
-          ["blocked", "green.cave2", ["sw", 0.4, 0], 1.6, 1.2, {"look": {"kind": "boulder", "colors": ["5c5f5a", "666963", "535652"]}}],
-          ["blocked", "green.cave2", ["rel", 0.0667, 0.3636], 1.4117, 1.4117, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [48, 48], "count": 4, "height": 0.9}}],
-          ["blocked", "green.cave1", ["rel", 1.0, 0.6818], 1.4117, 1.4117, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "size": [40, 40], "count": 3, "height": 0.8}}]
+          ["blocked", "green.cave1", ["nw", 0, 0], 2, 1.5, "cave1.c: 脚下偶尔踩到石头或是些莫名其妙的东西", {"look": {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}}],
+          ["blocked", "green.cave1", ["se", 0, 0.6], 1.6, 1.6, {"look": {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}}],
+          ["blocked", "green.cave2", ["ne", 0, 0.4], 2, 1.5, {"look": {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}}],
+          ["blocked", "green.cave2", ["sw", 0.4, 0], 1.6, 1.2, {"look": {"kind": "boulder", "colors": ["45535b", "677880", "3a414f"], "lichen_color": "839a9c", "chips": 2}}],
+          ["blocked", "green.cave2", ["rel", 0.0667, 0.3636], 1.4117, 1.4117, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "colors": ["35475a", "486675", "69969e", "95bdc3"], "size": [48, 48], "count": 4, "height": 0.9}}],
+          ["blocked", "green.cave1", ["rel", 1.0, 0.6818], 1.4117, 1.4117, "blocks: nobody walks through it", {"look": {"kind": "stalagmites", "colors": ["35475a", "486675", "69969e", "95bdc3"], "size": [40, 40], "count": 3, "height": 0.8}}]
         ],
         "placed": {},
         "doors": {
@@ -1621,10 +1621,10 @@
           }
         },
         "props": [
-          ["blocked", "green.outdoor", ["w", 0, -2], 1.2, 1.2, "outdoor.c: 西边有两张石椅", {"look": {"kind": "stone_seat", "rotation": 90}}],
-          ["blocked", "green.outdoor", ["w", 0, 2], 1.2, 1.2, {"look": {"kind": "stone_seat", "rotation": 90, "seed": 4}}],
-          ["blocked", "green.cavehall", ["n", 0, 0], 2.4, 2, "cavehall.c: 北面是一座佛像，佛像顶部有一颗夜明珠发出莹莹的光芒", {"look": {"kind": "buddha", "occludes": true}}],
-          ["blocked", "green.cavehall", ["rel", 0.5213, 0.3167], 0.9411, 0.9411, "before the Buddha, its ash swept (a tall piece: blocks, review fix P)", {"look": {"kind": "incense_burner", "size": [32, 32]}}]
+          ["blocked", "green.outdoor", ["w", 0, -2], 1.2, 1.2, "outdoor.c: 西边有两张石椅", {"look": {"kind": "stone_seat", "rotation": 90, "colors": ["49565a", "93a199", "627771"]}}],
+          ["blocked", "green.outdoor", ["w", 0, 2], 1.2, 1.2, {"look": {"kind": "stone_seat", "rotation": 90, "seed": 4, "colors": ["56605e", "8d9789", "6a7667"]}}],
+          ["blocked", "green.cavehall", ["n", 0, 0], 2.4, 2, "cavehall.c: 北面是一座佛像，佛像顶部有一颗夜明珠发出莹莹的光芒", {"look": {"kind": "buddha", "occludes": true, "stone": ["828879", "b4bba1", "525c5a"], "robe": "597677", "pearl": "bcf8f5", "base": "454646", "height": 4.12, "range": 9.6}}],
+          ["blocked", "green.cavehall", ["rel", 0.5213, 0.3167], 0.9411, 0.9411, "before the Buddha, its ash swept (a tall piece: blocks, review fix P)", {"look": {"kind": "incense_burner", "size": [32, 32], "cast": "iron", "lit": true, "draught": 0.18, "smoke": "cbd8ca"}}]
         ],
         "placed": {
           "green.stoneroom.xie_zhaowei.1": [

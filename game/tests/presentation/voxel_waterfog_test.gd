@@ -11,8 +11,8 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
-const SCENES: Array[String] = ["waterfog_mountain", "waterfog_pavilion", "waterfog_upstairs"]
-const MAPS: Array[StringName] = [&"waterfog.mountain", &"waterfog.pavilion", &"waterfog.upstairs"]
+const SCENES: Array[String] = ["waterfog_mountain", "waterfog_pavilion", "waterfog_upstairs", "waterfog_terrace"]
+const MAPS: Array[StringName] = [&"waterfog.mountain", &"waterfog.pavilion", &"waterfog.upstairs", &"waterfog.terrace"]
 ## The climb from the road to the platform, and the west path to 葬剑亭.
 const CLIMB: Array[StringName] = [&"waterfog.sroad1", &"waterfog.sroad2", &"waterfog.sroad3", &"waterfog.stair1", &"waterfog.stair2",
 	&"waterfog.stair3", &"waterfog.stair4", &"waterfog.clifftop", &"waterfog.stair5", &"waterfog.frontyard"]
@@ -227,26 +227,63 @@ func _walk(tree: SceneTree, session: WorldSessionController, mountain: WorldMapC
 		return
 	for zone: StringName in WEST.slice(1):
 		_check(await MapPlaces.drive_to_zone(tree, back, zone), "the west path into " + String(zone))
+	_check(await MapPlaces.take_passage(tree, back, &"waterfog.swordtomb.south"), "south from 葬剑亭 to the bare 虹台")
+	await MapPlaces.until_built(tree, session)
+	var terrace := session.active_map() as WorldMapController
+	if terrace == null or terrace.map_id() != &"waterfog.terrace":
+		return
+	await _check_map(tree, session, terrace, "虹台")
+	var bare := 0
+	var raised := 0
+	for entry: Dictionary in _view_of(terrace).geometry.staged_props:
+		var look: Dictionary = entry["look"]
+		if look.get("kind") == "flag_seat" and (entry["node"] as Node3D).visible:
+			if look.has("cloth"):
+				raised += 1
+			else:
+				bare += 1
+	_check(bare == 9 and raised == 0, "nine bare poles and no faction cloth before the assembly")
 
 
 ## What the hall shows inside: the three gateways and the board too wild to read, the black
 ## chair, the long bed and the kang, the camellias beyond the railings; upstairs the five stones,
 ## the drops into the tall side halls and the shut door to 春秋水色斋.
 func _check_interior(map: WorldMapController) -> void:
-	var kinds: Array[String] = _kinds(_view_of(map))
+	const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+	var view := _view_of(map)
+	var kinds := _kinds(view)
+	_check(view.layout.get("detailed_people", false), "the hall uses detailed figures")
+	_check("cloud_sea" in kinds and "far_peak" in kinds, "the valleys continue past the railings")
+	_check(view.geometry.find_child("RailMagpie", true, false) != null, "a magpie can fly between the rail posts")
+	var bells := 0
+	for node: Node in view.geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		if node is Chimes.Strand:
+			bells += (node as Chimes.Strand).multimesh.instance_count
+	_check(bells > 0, "wind bells hang from the eaves")
 	if map.map_id() == &"waterfog.pavilion":
-		var gates: int = 0
+		var crests: Array[String] = []
 		var scrawl: bool = false
+		var steamer := false
 		for node: Node in map.get_node("Furnishings").get_children():
 			var look: Dictionary = node.get_meta("look")
+			if look["kind"] == "cauldron":
+				steamer = look.get("firebox", false) and look.get("steamer", false)
 			if look["kind"] == "gate_frame":
-				gates += 1
+				crests.append(String(look.get("crest", "")))
 				scrawl = scrawl or (look.get("plaque", {}) as Dictionary).get("scrawl", false)
-		_check(gates == 6 and scrawl, "正门共分三进, its innermost board 龙飞凤舞 (entrance.c)")
+		_check(steamer, "the steaming basket sits on the great eastern stove (kitchen.c)")
+		_check(crests.size() == 6 and crests.count("tiles") == 2 and crests.count("fret") == 2
+				and crests.count("wing") == 2 and scrawl, "entrance.c: three paired gates, with the scrawled plaque")
 		for kind: String in ["grand_chair", "long_bed", "kang", "camellia_bed", "balustrade", "firewood", "cauldron", "sign", "stairs", "column"]:
 			_check(kind in kinds, "the ground floor has its %s" % kind)
 	else:
-		_check(kinds.count("strange_stone") == 5, "聆啸厅's five grey-green stones (forehall.c)")
+		var channels := 0
+		for node: Node in map.get_node("Furnishings").get_children():
+			var look: Dictionary = node.get_meta("look")
+			if look["kind"] == "strange_stone" and look.has("channel") and look.get("occludes", false):
+				channels += 1
+		_check(kinds.count("strange_stone") == 5 and channels == 5,
+			"聆啸厅's five wind-worn stones reveal a walker behind them (forehall.c)")
 		for kind: String in ["drop", "balustrade", "closed_door", "column", "stairwell"]:
 			_check(kind in kinds, "the upper floor has its %s" % kind)
 

@@ -1,11 +1,12 @@
 {
   "indoor": false,
   "cutaway_rooms": true,
-  "camera_size": 18,
+  "camera_size": 16.1,
+  "detailed_people": true,
   "note": "船屋 (native:fanfang/boathouse; 师娘彩蛋 番坊 G3, DECISIONS「台风夜与待月」): the boatmen's long plank shed behind the 码头's west jetty, the typhoon night — the sky held at its darkest so the rain falls and the wind is at its strongest (the existing 夜雨 and wind, hold.cloud; nothing new of weather), the rain kept off inside its walls (dry: the shed shown cut away like any room, its roof not drawn). Inside: an old boat up on trestles filling the middle, nets in the corner, planks and a broken mast, a saw-horse, tar pots, oars and straw capes on the boards, rope coiled, a rain butt brimming by the door; one wind lantern on the beam, swinging, the only light. Outside: wet black shingle, rocks, the sea running high with foam along the shore.",
   "hold": {"cloud": 4, "note": "the typhoon night: rain and the strongest wind whatever the session's sky (a lamp-lit night by the clock)"},
   "dry": [[0, 0, 512, 352, 3.0]],
-  "edge": {"none": true},
+  "edge": {"none": true, "minimum_margin": 354, "maximum_margin": 472},
   "low_walls": [[0, 320, 512, 352], [480, 0, 512, 352]],
   "low_walls_left": [[0, 320, 512, 352], [0, 0, 32, 352]],
   "palette": {"wood": ["3e342a", "4a3e32", "342c24"], "wall": "4a3e32"},
@@ -14,18 +15,21 @@
     {"rect": [0, 0, 512, 352], "style": "boards", "wall": "4a3e32", "colors": ["4a3e32", "56483a", "3e342a", "5e5040"], "note": "tarred planking gone grey with salt, darker where the rain drives in at the seams"}
   ],
   "light": {
-    "fog": {"color": ["8a9a9e", "1e2a30"], "density": [0.0, 0.0], "depth": [16.0, 44.0], "depth_density": 0.6},
-    "carried": {"color": "ffd9a0", "range": 4.0, "attenuation": 1.3, "day": 0.0, "night": 0.35}
+    "fog": {"color": ["95aeba", "1d344e"], "depth": [41, 90], "depth_density": 0.23},
+    "white": 1.22,
+    "ambient": ["92b6d4", "6596cf"],
+    "ambient_energy": [0.64, 0.67],
+    "sun": ["bbcddd", "87beff"],
+    "sun_energy": [0.46, 0.34],
+    "bloom": {"threshold": 0.92, "intensity": 0.73, "strength": 1.04, "bloom": 0.02},
+    "carried": {"color": "ffcd8a", "day": 0, "night": 0.35, "range": 3.9}
   },
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["4e4234", "584a3a", "463c30"], "worn": ["6a5e4e", "74685a"], "note": "the shed's plank floor, tarred, scuffed pale where the boats are dragged"},
-    "boundary": {"colors": ["3e3c38", "48453f", "36342f", "2e2c28"], "note": "the black wet shingle under the cliff, nobody's ground"}
+    "floor_wood": {"style": "planks", "colors": ["593f32", "5c463c", "694f3c", "69513d", "725748"], "worn": ["6a5e4e", "74685a"], "note": "the shed's plank floor, tarred, scuffed pale where the boats are dragged"},
+    "boundary": {"colors": ["332e2c", "2f2d2b", "302e32", "2a2929"], "note": "the black wet shingle under the cliff, nobody's ground"}
   },
   "water": {
-    "kinds": {
-      "deep_water": {"colors": ["4a6a72", "3a5a64", "2c4a54", "223e48"], "depth": 220, "flow": [0.1, 0.06], "speed": 0.45, "swell": 0.06, "swell_speed": 1.8, "foam": 0.25, "rock_foam": 0.9, "bank_foam": 0.9, "foam_color": "e8eeee", "bank": ["3e3c38", "48453f", "36342f"], "sky": 0.15, "glint": "5a7a82", "note": "the sea the typhoon night: grey-green, running high, white along the shore"},
-      "water": {"colors": ["6a8a8c", "56767a", "46666c"], "depth": 40, "flow": [0.12, 0.08], "speed": 0.5, "swell": 0.04, "swell_speed": 2.0, "foam": 0.6, "rock_foam": 0.9, "bank_foam": 0.9, "foam_color": "eef2f0", "bank": ["3e3c38", "48453f", "36342f"], "sky": 0.15, "note": "the surf on the shingle"}
-    }
+    "kinds": {"deep_water": {"colors": ["3e6879", "365967", "243e54", "172939"], "depth": 220, "flow": [0.1, 0.06], "speed": 0.26, "swell": 0.115, "swell_speed": 1.8, "foam": 0.25, "rock_foam": 0.9, "bank_foam": 0.9, "foam_color": "e8eeee", "bank": ["3e3c38", "48453f", "36342f"], "sky": 0.15, "glint": "5a7a82", "note": "the sea the typhoon night: grey-green, running high, white along the shore", "surf": 1.36, "sparkle": 0.66, "murk": 1.39, "tint": "7eabc4"}, "water": {"colors": ["578a92", "365265", "26485a"], "depth": 40, "flow": [0.12, 0.08], "speed": 0.32, "swell": 0.084, "swell_speed": 2, "foam": 0.6, "rock_foam": 0.9, "bank_foam": 0.9, "foam_color": "eef2f0", "bank": ["3e3c38", "48453f", "36342f"], "sky": 0.15, "note": "the surf on the shingle", "surf": 1.39, "sparkle": 0.42, "tint": "92b3c3"}}
   },
   "flora": {"grass_density": 0.0, "density": {"floor_wood": 0.0, "boundary": 0.0}, "tree_types": [], "tree_chance": 0.0, "wind": 1.0, "butterflies": 0},
   "ambience": {
@@ -35,7 +39,7 @@
   },
   "props": [
     {"kind": "hanging_lantern", "at": [176, 224], "paper": "e0b060", "height": 2.4, "flicker": 0.6, "note": "the one wind lantern on the beam, swinging in the draught: the act's 风灯"},
-    {"kind": "glow", "at": [176, 232], "color": "ffb070", "day": 0.6, "night": 1.0, "range": 6.5, "height": 2.2, "flicker": 0.5},
+    {"kind": "glow", "at": [176, 232], "color": "ff983c", "day": 1.45, "night": 2.52, "range": 8.8, "height": 1.8, "flicker": 0.38},
     {"kind": "closed_door", "at": [496, 208], "size": [16, 64], "rotation": 90, "color": "4a3e32", "trim": "2e2620", "note": "the shed's door onto the jetty, rattling on its bar"},
     {"kind": "window", "at": [256, 16], "size": [64, 16], "shut": true, "note": "a shuttered window on the cliff side, banging"},
     {"kind": "straw_cape", "at": [336, 16], "size": [32, 32], "wall_mounted": true, "note": "蓑衣 hung to drip"},
@@ -44,8 +48,8 @@
     {"kind": "rope_coil", "at": [368, 96], "size": [20, 20], "colors": ["8f7a48", "a8925a"]},
     {"kind": "stains", "at": [256, 160], "size": [320, 160], "count": 7, "colors": ["3a3028", "42362c", "2e2620"], "note": "tar dripped under the boat"},
     {"kind": "stains", "at": [464, 208], "size": [64, 96], "count": 4, "colors": ["3a3a3a", "44423e"], "note": "wet where the rain comes in under the door"},
-    {"kind": "drip", "at": [96, 176], "height": 3.0, "note": "the roof leaks over the nets"},
-    {"kind": "drip", "at": [400, 240], "height": 3.0},
+    {"kind": "drip", "at": [96, 176], "height": 3, "note": "the roof leaks over the nets"},
+    {"kind": "drip", "at": [400, 240], "height": 3},
     {"kind": "clutter", "at": [96, 320], "size": [48, 24], "items": ["basket", "bundle"]},
     {"kind": "rock_pile", "at": [-96, 288], "size": [96, 64], "count": 6, "colors": ["4a4844", "56534e", "3e3c38"], "note": "rocks fallen from the cliff on the shingle"},
     {"kind": "rock_pile", "at": [640, 320], "size": [96, 64], "count": 5, "colors": ["4a4844", "56534e", "3e3c38"]},
@@ -54,6 +58,9 @@
     {"kind": "rock_pile", "at": [64, -96], "size": [80, 56], "count": 4, "colors": ["3e3a36", "4a4440", "36322e"], "note": "rock fallen from the sea cliff behind the shed"},
     {"kind": "rock_pile", "at": [352, -112], "size": [96, 64], "count": 4, "colors": ["3e3a36", "4a4440", "36322e"]},
     {"kind": "rock_pile", "at": [208, -80], "size": [96, 48], "count": 5, "colors": ["4a4844", "56534e", "3e3c38"]},
-    {"kind": "dead_log", "at": [704, 192], "size": [96, 24], "colors": ["5a4a3a", "4a3c2e", "3e3226"], "note": "driftwood thrown up by the last storm"}
+    {"kind": "dead_log", "at": [704, 192], "size": [96, 24], "colors": ["5a4a3a", "4a3c2e", "3e3226"], "note": "driftwood thrown up by the last storm"},
+    {"kind": "light_shaft", "at": [255, 84], "size": [68, 130], "height": 2.1, "soft": true, "rays": 4, "day": 0.5, "night": 0.68, "range": 5.4, "color": "87ceff", "light": "8bc6fa", "haze": [0.046, 0.062], "floor_patch": false},
+    {"kind": "glow", "at": [460, 206], "height": 1.5, "day": 0.49, "night": 0.77, "range": 4.8, "color": "7ac4ed"},
+    {"kind": "far_ground", "at": [244, -128], "size": [2048, 1024], "elevation": -0.12, "colors": ["292a2c"], "trees": 0, "atlas": false}
   ]
 }

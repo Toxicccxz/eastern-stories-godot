@@ -155,15 +155,15 @@ layout_path = "res://data/choyin/voxel/cliff_cave.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(56, 48)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "rock_pile", "colors": ["5e5663", "766777", "917e7c", "b6977f"], "count": 8}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(280, 216)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "rock_pile", "colors": ["5e5663", "766777", "917e7c", "b6977f"], "count": 8}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 56)
-metadata/look = {"kind": "stalagmites", "size": [48, 40]}
+metadata/look = {"kind": "stalagmites", "size": [48, 40], "colors": ["534962", "786773", "ab8e84", "d0b997"], "karst": true, "height": 2.15, "count": 4}
 metadata/footprint = Vector2(48, 48)

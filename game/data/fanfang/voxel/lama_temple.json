@@ -2,50 +2,68 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 17.2,
+  "detailed_people": true,
   "note": "日陀罗寺、日陀罗寺佛殿 (native:fanfang/temple_yard, shrine; 番坊 B; daemon/class/lama/master.c's 龙若法王 placed here): a small temple of red-ochre walls with grass along their tops; the great banyan in the middle of the yard, its crown over half of it, air roots grown into trunks, the ground under it sat smooth, the master's cushion there; the bronze bell green with age on its frame in the corner, a water vat, a stone bench, leaves coming down; east the little shrine — the Buddha from 天竺 on his dais, the offering table with butter lamps guttering, cushions, palm-leaf sutras heaped in the corner, a lantern at its door. Old and used: moss in the yard's joints, the wall's plaster fallen in patches, lamp soot over the altar, leaves swept into the corners.",
-  "palette": {"wood": ["6a4a3a", "7a5a48", "5a3e30"], "wall": "9a4a3a"},
-  "wall_height": 3.0,
+  "palette": {"wood": ["653722", "78412c", "874e35"], "wall": "a34c39", "beam": "543227", "footing": ["203334", "394137", "475240", "586152", "736953"], "floor_wear": {"floor_yard": "787d68"}},
+  "wall_height": 3.62,
   "wall_looks": [
-    {"rect": [-624, -240, 64, 240], "style": "plaster", "wall": "9a4a3a", "colors": ["9a4a3a", "a65644", "8a3e32", "b06650"], "note": "赭红的墙，墙头长着草: red-ochre plaster, fallen in patches"},
-    {"rect": [64, -208, 608, 208], "style": "plaster", "wall": "a85a44", "colors": ["a85a44", "b4664e", "98503c", "c07a5e"], "note": "the shrine, a redder ochre"}
+    {"rect": [-624, -240, 64, 240], "style": "palace", "colors": ["a6412c", "b14d32", "ae4b2f", "a94635"], "foot": "545346", "coping": "344f44", "eave": "536354", "alkali": "c18055", "brick": "86523a", "note": "赭红的墙，墙头长着草"},
+    {"rect": [64, -208, 608, 208], "style": "plaster", "wall": "a85538", "tile_roof": "hip", "tiles": ["19433a", "386956", "497364", "527266"], "note": "The little shrine under a green-glazed hip roof."}
   ],
   "surfaces": {"fanfang.temple_yard": "floor_yard"},
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [1, 2], "depths": [1, 1], "cracks": 0.16, "broken": 0.08, "sunk": 0.08, "tufts": 0.3, "stones": ["8a8478", "96907e", "7e786c", "a29c8a"], "worn": ["aaa492", "b2ac9a"], "bed": "5a5448", "joint": 0.08, "mud": "6a6450", "crack": "5a5448", "moss": "4f6e3a", "moss_chance": 0.35, "note": "old flags, moss and grass in the joints, sat smooth under the tree"},
-    "floor_wood": {"style": "planks", "colors": ["7a5a44", "86644c", "6e503c"], "worn": ["92705a"], "note": "the shrine's boards, worn pale before the table"},
+    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 4], "depths": [1, 2], "broken": 0.15, "stones": ["67725f", "797e6e", "797c6b", "728075", "797966"], "worn": ["949580", "9b9984"], "bed": "465442", "joint": 0.026, "crack": "505343", "moss": "557833", "moss_chance": 0.43, "note": "Old green-grey flags, moss in the joints."},
+    "floor_wood": {"style": "planks", "colors": ["523028", "663823", "6b3824", "7a4229", "8d522c"], "note": "The shrine's boards, worn pale before the table."},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },
-  "flora": {"grass_density": 0.08, "density": {"floor_yard": 0.03, "floor_wood": 0.0, "boundary": 0.3}, "grass_colors": ["6e7e58", "7a8a62", "86966a", "92a072"], "flower_threshold": 0.9, "tree_kinds": [], "wind": 0.5, "butterflies": 1},
+  "flora": {"grass_density": 0.12, "density": {"floor_yard": 0.052, "floor_wood": 0, "boundary": 0.24}, "grass_colors": ["557738", "789138", "788547", "92a142"], "flower_threshold": 0.93, "tree_kinds": [], "wind": 0.38, "butterflies": 2},
   "light": {
+    "sun_angle": {"dawn": [-27, -57], "day": [-46, -49], "dusk": [-29, 55], "night": [-44, 35]},
+    "ambient": ["c0b5a5", "839fbd"],
+    "ambient_energy": [0.5, 0.43],
+    "sun": {"dawn": "ffcf86", "day": "ffde92", "dusk": "ff9959", "night": "8cc5e1"},
+    "sun_energy": [0.45, 0.23],
+    "bloom": {"intensity": 0.77, "strength": 0.87, "threshold": 0.8, "bloom": 0.048},
+    "carried": {"color": "ffde9a", "range": 4.3, "day": 0.04, "night": 0.54},
     "areas": [
-      {"rect": [-624, -240, 64, 240], "sky": ["bcd4e4", "0e2a34"], "ambient": ["e0e8ec", "4d71a0"], "ambient_energy": [0.52, 0.3], "sun": ["fff6e4", "a4c3d2"], "sun_energy": [1.0, 0.34], "note": "the yard lies open to the sea sky (light.json)"}
+      {"rect": [-624, -240, 64, 240], "fade": 78, "sky": {"day": "8baea8", "dusk": "ab6951", "night": "0e2a34"}, "ambient": ["98b4b4", "75a1b5"], "ambient_energy": [0.69, 0.57], "sun_energy": {"dawn": 0.84, "day": 1.15, "dusk": 0.88, "night": 0.49}}
     ]
   },
   "life": {
     "fanfang.temple_yard": {"walls": "plaster"},
-    "fanfang.shrine": {"walls": "plaster"}
+    "fanfang.shrine": {"walls": "plaster", "grime": 0.32, "spread": 0.021, "hang": 0.09, "ambience": [{"kind": "incense", "max": 1}, {"kind": "moths", "max": 1, "count": 2}]}
   },
   "props": [
     {"kind": "trail", "points": [[-288, -170], [-300, -60], [-320, 40], [-240, 120], [-100, 60], [60, 0]], "color": "9a9480", "note": "the way from the gate round the tree to the shrine's door"},
-    {"kind": "stains", "at": [-208, 40], "size": [220, 180], "count": 8, "colors": ["a8a090", "b4ac9c"], "note": "树下的地让人坐得光溜溜的"},
-    {"kind": "stains", "at": [-540, 60], "size": [80, 200], "count": 5, "colors": ["5a6a46", "667650"], "note": "leaves swept into the west corners"},
+    {"kind": "sun_flecks", "at": [-247, 39], "size": [254, 171], "count": 21, "elevation": 0.058, "alpha": 0.105, "color": "ffec97", "note": "Sun through the banyan."},
+    {"kind": "sun_flecks", "at": [-125, -47], "size": [148, 160], "count": 12, "elevation": 0.06, "night": true, "alpha": 0.069, "color": "98eadb"},
+    {"kind": "leaf_drift", "at": [-548, 65], "size": [71, 123], "rotation": -9, "elevation": 0.067, "colors": ["a4873c", "bf7033", "b29a42", "68793d"], "note": "Leaves swept into the west corner."},
+    {"kind": "leaf_drift", "at": [-164, -66], "size": [97, 43], "rotation": 36, "elevation": 0.062, "colors": ["d38736", "bcab58", "857a29"]},
+    {"kind": "ferns", "at": [-172, -26], "size": [31, 21], "count": 4, "scale": 0.9, "fern": ["345534", "5d8a42", "9bb83d"]},
+    {"kind": "ferns", "at": [-584, 14], "size": [23, 92], "count": 6, "scale": 0.8, "fern": ["46733c", "70a04c", "8ba639"]},
+    {"kind": "vines", "at": [-471, -206], "size": [162, 9], "wall_mounted": true, "height": 3.79, "length": [0.46, 2.37], "runner": 0.088, "count": 12, "colors": ["335c39", "487736", "74992e", "9db14b"]},
+    {"kind": "vines", "at": [-127, -207], "size": [103, 8], "wall_mounted": true, "height": 3.82, "length": [0.24, 1.49], "runner": 0.073, "count": 7, "colors": ["36623c", "648839", "91a731"]},
     {"kind": "straw_patch", "at": [-560, -100], "size": [50, 40]},
-    {"kind": "hanging_lantern", "at": [40, -60], "paper": "e8b058", "height": 2.6, "note": "a lantern at the shrine's door"},
+    {"kind": "hanging_lantern", "at": [40, -60], "paper": "e8b058", "height": 2.93, "ribbed": 0.91, "flicker": 0.063, "glow": "ffa638", "note": "a lantern at the shrine's door"},
     {"kind": "glow", "at": [40, -40], "color": "ffb878", "day": 0.0, "night": 0.7, "range": 7.0, "height": 2.4},
     {"kind": "glow", "at": [-208, 0], "color": "c8d8f0", "day": 0.0, "night": 0.6, "range": 9.0, "height": 5.0, "note": "moonlight through the banyan"},
     {"kind": "candles", "at": [336, -64], "size": [40, 12], "count": 3, "elevation": 0.9, "note": "酥油灯 on the offering table, guttering"},
-    {"kind": "glow", "at": [336, -64], "color": "ffc078", "day": 0.4, "night": 1.0, "range": 7.0, "height": 1.4, "note": "the butter lamps on the Buddha's face"},
+    {"kind": "glow", "at": [336, -64], "color": "ffc078", "day": 0.72, "night": 1.08, "flicker": 0.13, "range": 7.0, "height": 1.4, "note": "the butter lamps on the Buddha's face"},
     {"kind": "stains", "at": [336, -200], "size": [400, 20], "count": 6, "colors": ["5a4a3a", "6a5a4a"], "note": "lamp soot over the altar"},
     {"kind": "stains", "at": [336, 60], "size": [160, 80], "count": 4, "colors": ["92705a", "9a785e"], "note": "the boards worn pale before the table"},
-    {"kind": "banner_cloth", "at": [160, -200], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30", "note": "a strip of ochre cloth with a 梵 letter"},
-    {"kind": "banner_cloth", "at": [512, -200], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30"},
-    {"kind": "window", "at": [600, 20], "size": [56, 16], "rotation": 90, "note": "a window in the shrine's east wall"},
+    {"kind": "banner_cloth", "at": [160, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30", "note": "a strip of ochre cloth with a 梵 letter"},
+    {"kind": "banner_cloth", "at": [512, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30"},
+    {"kind": "window", "at": [575, 20], "wall_mounted": true, "size": [70, 16], "rotation": -90, "paper_lattice": true, "note": "A window in the shrine's east wall."},
+    {"kind": "light_shaft", "at": [573, 22], "size": [65, 108], "rotation": -99, "soft": true, "rays": 4, "height": 2.8, "color": "ffe09c", "light": "ffde99", "day": 1.48, "night": 0.09, "range": 5.6, "haze": [0.068, 0.009], "floor_patch": false},
     {"kind": "slippers", "at": [120, 120], "rotation": -10, "cloth": "8a5a3a", "note": "a monk's sandals inside the door"},
     {"kind": "far_ground", "at": [-280, -600], "size": [1400, 400], "colors": ["b09a6a", "bca676", "a48e60"], "elevation": 0.0, "trees": 0, "note": "the lane's beaten earth beyond the gate"}
   ],
   "ambience": {
-    "fall": [{"rect": [-400, -160, -16, 180], "count": 6, "height": 3.6, "colors": ["4a7048", "5e8452", "8a7a3a"], "wind": [0.2, 0.1], "note": "banyan leaves coming down"}],
+    "fall": [{"rect": [-354, -115, -92, 152], "count": 11, "height": 3.89, "colors": ["4a7048", "8da433", "dbab36", "bf7332"], "wind": [-0.31, 0.19]}],
+    "orioles": [{"at": [-438, 65], "cover": [-284, -45], "size": 0.75}],
+    "fireflies": [{"rect": [-559, -125, -323, 158], "count": 7, "height": 1.32, "color": "c3fc8b"}],
+    "dust": [{"rect": [386, -42, 568, 71], "count": 11, "height": [0.34, 2.78], "color": "ffc786", "wind": [-0.14, 0.06], "size": [0.032, 0.037, 0.025], "day": true}],
     "birds": [{"at": [-280, 0], "radius": 400, "count": 2, "height": 6, "color": "f0f0ec"}]
   },
   "actors": {

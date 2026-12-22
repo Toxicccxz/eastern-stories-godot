@@ -5,6 +5,7 @@ extends RefCounted
 ## and only through the spells skill enabled (its cast_spell_file(); std/skill.c
 ## cast_spell() says 你所选用的咒文系中没有这种咒文 for a spell it has not). The file's
 ## own notify_fail() is the line a refusal shows. Casting improves nothing.
+const NO_MAGIC_LINE: String = "这里不准念咒文。"
 const SPELLS: StringName = &"spells"
 
 
@@ -29,7 +30,7 @@ static func cast(context: SpecialContext, function_id: StringName, no_magic: boo
 	if me.busy.is_busy():
 		return context.refuse("( 你上一个动作还没有完成，不能念咒文。)")
 	if no_magic:
-		return context.refuse("这里不准念咒文。")
+		return context.refuse(NO_MAGIC_LINE)
 	var mapped: StringName = me.state.skills.mapped_skill(SPELLS)
 	if mapped.is_empty():
 		return context.refuse("你请先用 enable 指令选择你要使用的咒文系。")

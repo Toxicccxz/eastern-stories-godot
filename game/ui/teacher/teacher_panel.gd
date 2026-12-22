@@ -49,7 +49,7 @@ var progress: TrainingProgress
 var slip: TrainingSlip
 ## 歇到回满 (DECISIONS「歇到回满」): while 精, 气 or 神 is below full; the page opens again after.
 var rest_button: Button
-## The skill of the continuous 请教 last started (its button takes the focus back).
+## The 连续请教 button to return to, empty when 接着练习 opened the practice slip.
 var _run_skill: StringName = &""
 ## The skill last asked for, once or on and on (`_last_ran`): its line has the focus when the
 ## page comes back after 歇到回满.
@@ -65,6 +65,8 @@ var follow_button: Button
 ## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
 var _asides: HFlowContainer
 var _follow: PracticeOffer
+## One nudge per teacher panel, only when the player can actually follow it.
+var _practice_hint_shown: bool = false
 ## 修炼帖 (练功 三; DECISIONS「修炼帖」): over the skills, what the master asks (where his family has
 ## the words) and the roads open now (TeacherService.training_plans()), a line each; pressed, the
 ## slip asks how far and how much for the whole road. 「我自己分」 unfolds the skills, a line each
@@ -91,6 +93,8 @@ const BETRAYAL_WARNING: String = "你现在是{title}。改投{master}门下，�
 const FIRST_MASTER_WARNING: String = "拜{master}为师，便成为{family}的弟子。日后若再改投别派，就是背叛师门：\n· 综合评价清零。\n· 背叛师门的次数加一。以后能收徒的师父教你武功，只教到他自己的等级减去 20 × 背叛次数为止。\n{lines}确定要拜师吗？"
 # TRANSLATORS: in the question before a change of family, one line per 势力 line it cuts short for good (DECISIONS「改投提示」): {title} the line's name on the 任务 page.
 const LINE_ENDS: String = "· 「{title}」这条线就此中止，以后再也接不上。\n"
+# TRANSLATORS: {title} is a school lesson. Progress is retained on changing schools.
+const LINE_RETAINED: String = "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 # TRANSLATORS: native (势力线复查): before joining another family, a line already walked to its end: {title} its name.
 const LINE_TAKES_BACK: String = "· 「{title}」这条线已经走完：它给你的名分和虹台上那一票，就此收回。\n"
 # TRANSLATORS: native (势力线复查): before joining a family, its own line that will not open because a line already walked excludes it: {title} its name.
@@ -164,6 +168,7 @@ func _ready() -> void:
 	panel.add_child(_rows)
 	_title = _label("", "Title")
 	status = _label("", "Status")
+	status.set_meta(InteractionPanel.WHOLE_ROW, true)
 	if _contact.takes_apprentices():
 		# Above their buttons: the focus stays on the button, so the lines just above show.
 		# Not "Feedback" either (see below).
@@ -190,6 +195,7 @@ func _ready() -> void:
 	_rows.add_child(paths_box)
 	ask_label = Label.new()
 	ask_label.name = "MasterAsks"
+	ask_label.set_meta(InteractionPanel.WHOLE_ROW, true)
 	ask_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ask_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	paths_box.add_child(ask_label)
@@ -206,6 +212,7 @@ func _ready() -> void:
 		# a plate, 连续请教 beside it. Elsewhere the button it was.
 		var line := LedgerRow.new()
 		line.name = "Learn_" + String(skill_id)
+		line.set_meta(InteractionPanel.WHOLE_ROW, true)
 		line.custom_minimum_size.y = 44
 		line.theme_type_variation = &""
 		line.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -217,6 +224,10 @@ func _ready() -> void:
 		line.companions = [run_buttons[skill_id]]
 	slip = TrainingSlip.new()
 	_rows.add_child(slip)
+	for part: Control in [slip.heading, slip.target_text, slip.target, slip.budget_text, slip.budget,
+			slip.estimate_text, slip.estimate_details, slip.plan_text, slip.swap_button, slip.bound_text]:
+		part.set_meta(InteractionPanel.WHOLE_ROW, true)
+	slip.resized.connect(_fit_slip)
 	slip.chosen.connect(_slip_chosen)
 	slip.cancelled.connect(_slip_cancelled)
 	slip.swapped.connect(_slip_swapped)
@@ -242,10 +253,14 @@ func _ready() -> void:
 	_foot.add_child(_reply)
 	_asides = HFlowContainer.new()
 	_asides.name = "Asides"
+	_asides.set_meta(InteractionPanel.WHOLE_ROW, true)
 	_asides.add_theme_constant_override("h_separation", 8)
 	_rows.add_child(_asides)
 	rest_button = _button("Rest", "", rest, _asides)
 	follow_button = _button("PracticeOn", "", _follow_on, _asides)
+	follow_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	follow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	follow_button.custom_minimum_size.x = 180.0
 	_place_rest(status)
 	_close = _button("Close", "离开", close_panel)
 	_present()
@@ -271,6 +286,7 @@ func _present() -> void:
 ## A road's line (a ledger's on paper, a plain row elsewhere), before 「我自己分」.
 func _road_row(node_name: String, action: Callable) -> LedgerRow:
 	var row := LedgerRow.new()
+	row.set_meta(InteractionPanel.WHOLE_ROW, true)
 	row.name = node_name
 	row.custom_minimum_size.y = 44
 	row.theme_type_variation = &""
@@ -322,6 +338,7 @@ func _lay_roads() -> void:
 			row.aside = tr("只练习，不花潜能")
 		# TRANSLATORS: on a road's opened line: what pressing it does (shows the slip that says what the run comes to).
 		row.act = tr("看帖")
+		row.wrap_caption()
 	var family: FamilyDefinition = catalog.family(_contact.teaching().family_id) if _contact.teaching() != null else null
 	var asks: String = "" if family == null or _plans.is_empty() else family.training_ask
 	ask_label.text = "" if asks.is_empty() else ShownText.of(tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": tr(asks)}))
@@ -514,14 +531,18 @@ func refresh() -> void:
 		var run: Button = run_buttons[skill_id]
 		(row.get_parent() as Control).visible = own_shown and not is_confirming()
 		row.ledger = paper
-		row.title = tr(catalog.skill(skill_id).display_name)
+		var title: String = tr(catalog.skill(skill_id).display_name)
 		# TRANSLATORS: a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
-		row.figure = tr("%d 级") % state.skills.raw_level(skill_id)
+		var level: String = tr("%d 级") % state.skills.raw_level(skill_id)
 		var hint: String = quote_labels[skill_id].text
 		# TRANSLATORS: under a skill's opened ledger line on a teacher's 请教 page: {progress} points learned toward the next level, {cost} the 精 one lesson takes.
 		var facts: String = tr("学习进度 {progress} · 耗精 {cost}").format({"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id)})
 		row.note = hint
-		row.aside = facts
+		if row.title != title or row.figure != level or row.aside != facts:
+			row.title = title
+			row.figure = level
+			row.aside = facts
+			row.wrap_caption()
 		# TRANSLATORS: on a skill's opened ledger line: what pressing the line does (one lesson).
 		row.act = tr("请教")
 		# 连续请教 stands at the foot of its opened line on paper, beside the line elsewhere.
@@ -559,8 +580,10 @@ func refresh() -> void:
 		})
 	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
 	_close.visible = not paper and not is_confirming()
-	_reply.visible = not feedback.text.is_empty()
-	_foot.visible = not is_confirming() and _reply.visible
+	_reply.visible = not is_confirming() and not feedback.text.is_empty()
+	if panel.on_paper:
+		slip.actions.visible = slip.visible
+	_foot.visible = _reply.visible or (panel.on_paper and slip.visible)
 
 
 ## Shown as the interaction popup's page (its rows do 拜师 and what follows).
@@ -644,6 +667,8 @@ static func line_changes(player: WorldPlayerRuntimeState, master: NpcDefinition,
 	var text: String = ""
 	for quest: StoryQuestDefinition in change.ends:
 		text += _t(LINE_ENDS).format({"title": _t(quest.title)})
+	for quest: StoryQuestDefinition in change.retained_lessons:
+		text += _t(LINE_RETAINED).format({"title": _t(quest.title)})
 	for quest: StoryQuestDefinition in change.takes_back:
 		text += _t(LINE_TAKES_BACK).format({"title": _t(quest.title)})
 	for quest: StoryQuestDefinition in change.blocked:
@@ -815,6 +840,13 @@ func _put_aside(on: bool, asking: Control) -> void:
 			progress.visible = not on and progress.running()
 		elif child != _title and child is CanvasItem:
 			(child as CanvasItem).visible = not on
+	if on and asking == slip and panel.on_paper:
+		# The foot was hidden while there was no reply. Make it focusable
+		# before ask() gives 练 the focus, and start the text at its heading.
+		slip.show()
+		var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
+		popup.foot_mount().show()
+		popup.reveal(slip.heading)
 	refresh()
 
 
@@ -830,8 +862,8 @@ func _learn(skill_id: StringName) -> void:
 		_last_ran = false
 		_last_was_road = false
 		_rest_down(null)
-		_contact.request_learn(skill_id)
-		_show_last()
+		var lesson: LearnResult = _contact.request_learn(skill_id)
+		_show_last(lesson.completion in [LearnResult.Completion.PROGRESSED, LearnResult.Completion.LEVEL_INCREASED])
 
 
 ## 连续请教: learn again and again until something stops it (TrainingRun). With 快结算 (pacing
@@ -848,8 +880,6 @@ func _run_learn(skill_id: StringName) -> void:
 		_begin_run(skill_id)
 		return
 	_run_skill = skill_id
-	_last_skill = skill_id
-	_last_ran = true
 	_put_aside(true, slip)
 	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
 	var offer: PracticeOffer = _practice_offer(skill_id)
@@ -869,6 +899,20 @@ func _practice_offer(skill_id: StringName) -> PracticeOffer:
 		return 100 if spot == null else spot.percent)
 
 
+## When the buttons have focus, the popup has no focused row to refit on
+## resize. Refit the first page without interrupting a reader farther down.
+func _fit_slip() -> void:
+	if not panel.on_paper or not slip.is_visible_in_tree():
+		return
+	var focus := slip.get_viewport().gui_get_focus_owner()
+	if focus == null or not slip.actions.is_ancestor_of(focus):
+		return
+	var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
+	var area := popup.page_area() as ScrollContainer
+	if area != null and area.scroll_vertical == 0:
+		popup.reveal(slip.heading)
+
+
 ## 改成练习 on the slip: the same slip asks how far to practise.
 func _slip_swapped() -> void:
 	if slip.visible:
@@ -882,6 +926,7 @@ func _ask_practice(offer: PracticeOffer) -> void:
 		return
 	_practice_use = offer.use_id
 	_practice_skill = offer.skill_id
+	_put_aside(true, slip)
 	var catalog: ContentCatalog = GameContent.catalog()
 	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(offer.use_id).display_name))
 
@@ -891,7 +936,7 @@ func _follow_on() -> void:
 	if not panel.visible or progress.running() or _follow == null:
 		return
 	var special: StringName = _follow.skill_id
-	_put_aside(true, slip)
+	_run_skill = &""
 	_ask_practice(_practice_offer(special))
 	refresh()
 
@@ -921,7 +966,6 @@ func _slip_chosen(target: int, budget: int, watched: bool) -> void:
 
 
 func _slip_cancelled() -> void:
-	var followed: bool = not _practice_use.is_empty() and _follow != null and _practice_skill == _follow.skill_id and follow_button != null
 	_practice_use = &""
 	_practice_skill = &""
 	_put_aside(false, slip)
@@ -929,7 +973,7 @@ func _slip_cancelled() -> void:
 		_plan = null
 		_focus_road()
 		return
-	if followed and follow_button.is_visible_in_tree():
+	if _run_skill.is_empty() and follow_button.is_visible_in_tree():
 		follow_button.grab_focus()
 		return
 	_focus_run_button()
@@ -981,6 +1025,7 @@ func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watc
 
 func _run_finished(lines: Array[ColoredLine]) -> void:
 	var road: bool = _plan != null
+	var learned: bool = not road and _practice_use.is_empty() and progress.last_stop in [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
 	_plan = null
 	# A 练习 run is the player's own: its lines are this page's last all the same.
 	if not _practice_use.is_empty():
@@ -991,7 +1036,7 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	# On paper the run's lines are the reply at the paper's foot: not a second time under its line.
 	if panel.on_paper:
 		progress.hide()
-	_show_last()
+	_show_last(learned)
 	# Stopped for want of 精: the rest is the next thing to do.
 	var tired: bool = progress.last_stop == TrainingRun.Stop.WASTE_ESSENCE
 	if tired:
@@ -1042,12 +1087,20 @@ func _focus_run_button() -> void:
 		line.focus_companion(focus)
 
 
-func _show_last() -> void:
-	feedback.text = ShownText.of("\n".join(_contact.last_lines))
+func _show_last(learned: bool) -> void:
+	_find_follow(_last_skill)
+	var reply: String = "\n".join(_contact.last_lines)
+	if learned and _follow != null and not _practice_hint_shown and NpcApprenticeship.is_master_of(_contact.map.player_runtime().state, _contact.npc.definition()):
+		_practice_hint_shown = true
+		# TRANSLATORS: the player's master points out an available practice after a lesson. {skill} is the martial art, {level} the reachable level.
+		var hint: String = tr("「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。").format({
+			"skill": tr(GameContent.catalog().skill(_follow.skill_id).display_name), "level": _follow.ceiling,
+		})
+		reply = tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": hint}) + "\n" + reply
+	feedback.text = ShownText.of(reply)
 	_reply.scroll.scroll_vertical = 0
 	_quotes_dirty = true
 	_plans_dirty = true
-	_find_follow(_last_skill)
 	refresh()
 	# On paper the reply grows at the foot and the page over it shortens: the line just asked
 	# (the focus) stays in view, as with 打听's answer.
@@ -1098,6 +1151,8 @@ func _rest_down(line: Control) -> void:
 ## the lines again before 离开.
 func _seat(hosted: bool) -> void:
 	_rest_down(null)
+	slip.pin_actions(_foot if hosted else null)
+	slip.actions.set_meta(FocusTip.KEEP_CLEAR, hosted)
 	_reply.lines = SharedUiAskPanel.ANSWER_LINES if hosted else 0
 	_reply.update_minimum_size()
 	if not hosted and _foot.get_parent() != _rows:

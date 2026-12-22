@@ -69,6 +69,10 @@ func validate_execution(context: CombatTacticalContext) -> int:
 	return _validate(context)
 
 
+func barred_for(actor_id: StringName) -> String:
+	return CastService.NO_MAGIC_LINE if _no_magic.is_valid() and bool(_no_magic.call(actor_id)) else ""
+
+
 func supports_mode(mode: int) -> bool:
 	return mode in [CombatEncounterMode.Value.LETHAL, CombatEncounterMode.Value.SPAR, CombatEncounterMode.Value.LESSON]
 
@@ -98,7 +102,7 @@ func execute(context: CombatTacticalContext, random_source: CombatRandomSource) 
 		special.target = special.me
 	else:
 		special.target = null if context.target == null else special.other(context.target.participant_id)
-	var no_magic: bool = _no_magic.is_valid() and bool(_no_magic.call(actor.character_id))
+	var no_magic: bool = not barred_for(actor.character_id).is_empty()
 	var cast: bool = CastService.cast(special, _function_id, no_magic)
 	var allies: Array[StringName] = CombatNpcChat.bring_summons(actor.character_id, special, _summon_for, _npc_for)
 	var outcome: int = CombatTacticalExecutionResult.Outcome.APPLIED if cast else CombatTacticalExecutionResult.Outcome.FAILED

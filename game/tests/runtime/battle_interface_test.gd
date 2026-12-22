@@ -404,7 +404,7 @@ func _beats_panel(tree: SceneTree) -> void:
 	panel._exert_chosen(0)
 	panel._exert_chosen(1)
 	check(chosen == ([recover] as Array[StringName]), "a 运功 item asks for its exert; a greyed one does nothing: %s" % str(chosen))
-	check(BattleActionPanel.own_busy_of(&"perform.hasten") == 3 and BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3) == "「玄羽乱舞」占 1 拍，出完你这回合没拍了；出手后自己要忙 3 拍", "玄羽乱舞 is priced 1, its busy 3 takes what is left, and it says so: " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3))
+	check(BattleActionPanel.own_busy_of(&"perform.hasten") == 2 and BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2) == "「玄羽乱舞」占 1 拍，出完你这回合没拍了；出手后自己要忙 2 拍", "玄羽乱舞 is priced 1, its busy 2 (the game's; hasten.c's 3) takes what is left, and it says so: " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2))
 	check(BattleActionPanel.result_line(CombatEncounterScheduler.SPENT_BUSY, CombatMoveTags.GUARD) == "这一拍你在忙", "a beat lost to busy reads as such")
 	check(BattleActionPanel.pointed_line("「封」字诀", 2, 2, -1, 1) == "「封」字诀占 2 拍，出完你这回合没拍了", "a busy within the price is not mentioned")
 	check(panel._queue.text == "等你出招", "the last row: 等你出招 alone: " + panel._queue.text)
@@ -605,6 +605,21 @@ func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> voi
 		check(not flee.visible and not surrender.visible and panel.fold_menu.visible and popup.item_count == 2 and popup.get_item_text(0).begins_with(panel.catalog.label_for(CombatFleeTacticalPolicy.ACTION_ID)), "%s, 40 short: both behind 「…」, 运功 still its own (%d in %d)" % ["closed up" if closed else "full", panel._orders_need(), row.size.x])
 		check(not panel.fold_menu.has_theme_font_size_override("font_size") and not first.has_theme_font_size_override("font_size") and panel._orders_need() <= row.size.x, "the row keeps its face and fits, its status words whole (%d in %d)" % [panel._orders_need(), row.size.x])
 		check(panel._orders_line().has(panel.fold_menu) and not panel._orders_line().has(flee), "the keys walk to 「…」, not to what it holds")
+		panel.fold_menu.grab_focus()
+		panel.present(panel._projection)
+		await tree.process_frame
+		check(panel.fold_menu.has_focus(), "refreshing the orders keeps focus on 「…」 until the player confirms")
+		# At the bottom of the screen Godot would clamp the list under the opening click.
+		var previous_y: float = panel.position.y
+		panel.position.y += tree.root.get_visible_rect().end.y - panel.fold_menu.get_global_rect().end.y
+		panel.fold_menu.show_popup()
+		for frame: int in 3:
+			panel.present(panel._projection)
+			await tree.process_frame
+		check(panel.menu_open(), "refreshing the orders leaves the list open for mouse and pad selection")
+		check(popup.position.y + popup.size.y <= panel.fold_menu.get_global_rect().position.y, "the list opens above 「…」 so a release cannot choose a command")
+		popup.hide()
+		panel.position.y = previous_y
 		var asked: Array[StringName] = []
 		var note := func(id: StringName) -> void: asked.append(id)
 		panel.action_requested.connect(note)
@@ -619,6 +634,10 @@ func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> voi
 		panel.present(panel._projection)
 		await tree.process_frame
 		check(not panel.exert_menu.visible and popup.item_count == 4 and popup.get_item_text(0).begins_with(panel.catalog.label_for(panel.exert_items()[0])) and popup.is_item_disabled(1) and popup.get_item_tooltip(1) == "内力不够", "%s, 160 short: the exerts behind 「…」 as well, greyed with why: %d items" % ["closed up" if closed else "full", popup.item_count])
+		first.custom_minimum_size.x -= 120.0
+		panel.present(panel._projection)
+		await tree.process_frame
+		check(panel.exert_menu.visible and popup.item_count == 2 and panel.fold_menu.visible, "the row can unfold 运功 alone again")
 		first.custom_minimum_size.x = was
 		panel.present(panel._projection)
 		await tree.process_frame

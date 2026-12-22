@@ -16,6 +16,7 @@ var failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_boards_clear_of_roofs()
+	_test_gate_batches(tree)
 	var session: WorldSessionController = Work.create_session(tree)
 	session.configure_npc_ambience_random_source(Still.Still.new())
 	await _frames(tree, 4)
@@ -25,6 +26,37 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.queue_free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+## A closed central door can cover a face on the walkable side path at 山烟寺.
+## It must share the neighbouring door's reveal batch, never the solid scenery's.
+func _test_gate_batches(tree: SceneTree) -> void:
+	var geometry := VoxelMapGeometry.new()
+	tree.root.add_child(geometry)
+	for x: int in [64, 192, 320]:
+		var door := {"kind": "red_door", "at": [x, 64], "size": [96, 32]}
+		if x == 320:
+			door["occludes"] = false
+		geometry._prop(door)
+	geometry.shapes.flush()
+	var cover := VoxelOcclusion.new()
+	for entry: Dictionary in geometry.occluders:
+		cover.register(entry["node"])
+	var shown := 0
+	var solid := 0
+	var solid_batches := 0
+	for part: Node in geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		var batch := part as MultiMeshInstance3D
+		if batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		if batch.material_override is ShaderMaterial:
+			shown += batch.multimesh.instance_count
+		else:
+			solid += batch.multimesh.instance_count
+			solid_batches += 1
+	_check(solid > 0 and shown == solid * 2, "doors reveal by default without drawing solid neighbours into the opening")
+	_check(cover.surfaces.size() == solid_batches, "two adjacent doors use the same number of batches as one, glowing trim included")
+	geometry.free()
 
 
 ## Every board on every map stands clear of every building's roof and porch.
@@ -64,7 +96,7 @@ func _test_boards_clear_of_roofs() -> void:
 	_check(hidden.is_empty(), "no board stands under a roof or porch: %s" % [hidden])
 
 
-## 丰登当铺: the lantern over the counter opens over the player like any occluder.
+## 丰登当铺: wherever the lanterns hang, each must open over the player.
 func _test_lantern_over_the_counter(tree: SceneTree, session: WorldSessionController) -> void:
 	var def: MapDefinition = GameContent.catalog().map(&"snow.hockshop_house")
 	var map: WorldMapController = MapPlaces.enter(session, &"snow.hockshop", def.entry_spawn_id)
@@ -73,13 +105,21 @@ func _test_lantern_over_the_counter(tree: SceneTree, session: WorldSessionContro
 		return
 	var view := map.get_node("MapView") as WorldVoxelView
 	await _built(tree, view)
-	var lantern: Vector3 = VoxelMapGeometry.point(Vector2(-192, 16))
-	var found: bool = false
-	for occluder: Dictionary in view.geometry.occluders:
-		var node: Node3D = occluder["node"]
-		if Vector2(node.position.x, node.position.z).distance_to(Vector2(lantern.x, lantern.z)) < 0.05:
-			found = true
-	_check(found, "the lantern over the counter is one of the room's occluders")
+	var lanterns := 0
+	for prop: Dictionary in view.layout.get("props", []):
+		if prop.get("kind") != "hanging_lantern":
+			continue
+		lanterns += 1
+		var at: Array = prop["at"]
+		var lantern := VoxelMapGeometry.point(Vector2(at[0], at[1]))
+		var found := false
+		for occluder: Dictionary in view.geometry.occluders:
+			var node: Node3D = occluder["node"]
+			if Vector2(node.position.x, node.position.z).distance_to(Vector2(lantern.x, lantern.z)) < 0.05:
+				found = true
+				break
+		_check(found, "the hanging lantern at %s is one of the room's occluders" % [at])
+	_check(lanterns > 0, "the pawnshop still exercises overhead lantern occlusion")
 	_check(VoxelMapGeometry.OVERHEAD_KINDS.has("hanging_lantern"), "as every hanging lantern is")
 
 

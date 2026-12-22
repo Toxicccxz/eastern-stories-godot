@@ -3,13 +3,50 @@ extends RefCounted
 ## Fittings and decor that block nothing (lamps, windows, rugs, signs, stairs) or that the
 ## street layout places (boards, stone lions, flagpoles). Same materials and batching.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Relief = preload("res://presentation/voxel/props/voxel_ice_relief.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
 const PaperWindow = preload("res://presentation/voxel/props/voxel_paper_window.gd")
+const FoldingStair = preload("res://presentation/voxel/props/voxel_folding_stair.gd")
+const StrawCover = preload("res://presentation/voxel/props/voxel_straw_cover.gd")
+const CofferBay = preload("res://presentation/voxel/props/voxel_coffer_bay.gd")
+const CliffDoors = preload("res://presentation/voxel/props/voxel_cliff_doors.gd")
+const GATE_POST_DEPTH: float = 0.26
+var stairs: Dictionary[StringName, FoldingStair] = {}
+var covers: Dictionary[StringName, StrawCover] = {}
+var lessons: Dictionary[StringName, Array] = {}
 var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
 ## Named points where a lantern string can be tied, from the actual posts.
 var ties: Dictionary[String, Array] = {}
+
+## Gaps between the narrow folds let the water show through. The
+## selvedge and bronze weights move with the silk, from the same pivot.
+func _pleats(w: float, height: float, colors: Array, trim: String) -> void:
+	var count := ceili(w / 0.22)
+	var step := w / count
+	var folds := Shapes.spot_rng(root.position, 472)
+	for i: int in count:
+		var x := (i + 0.5) * step - w * 0.5
+		var gap := smoothstep(0.0, 0.38, absf(x) / w)
+		var length := height * (folds.randf_range(0.91, 0.99) - (1.0 - gap) * 0.27)
+		var strip := Node3D.new()
+		strip.position = Vector3(x, height, 0.037 * sin(i * 1.58))
+		root.add_child(strip)
+		var span := step * (0.48 + gap * 0.39)
+		var mid := Vector3(0, -length * 0.5, 0)
+		s.box(strip, mid, Vector3(span, length, 0.021), colors[i % colors.size()])
+		s.box(strip, mid + Vector3(span * 0.32, 0, 0.018), Vector3(span * 0.18, length, 0.026), colors[-1])
+		s.box(strip, Vector3(0, 0.043, 0), Vector3(0.07, 0.19, 0.137), trim)
+		var hem := Vector3(0, -length, 0)
+		s.box(strip, hem, Vector3(span, 0.044, 0.039), trim)
+		s.box(strip, hem + Vector3.UP * 0.123, Vector3(span, 0.027, 0.034), trim)
+		if i % 3 == 1:
+			s.box(strip, hem - Vector3.UP * 0.093, Vector3(0.038, 0.165, 0.038), trim)
+			s.box(strip, hem - Vector3.UP * 0.185, Vector3(0.075, 0.096, 0.075), colors[-1])
+		if ambience != null:
+			ambience.sway(strip, i * 0.45 + folds.randf_range(-0.34, 0.34), folds.randf_range(0.041, 0.083))
+
 
 func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) -> bool:
 	s = shapes
@@ -51,6 +88,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(leaf,Vector3(0,y,0.14),Vector3(w*0.94,0.13,0.06),String(data.get("trim","634b35")))
 			for x: float in [-0.12,0.12]:
 				s.box(leaf,Vector3(x,1.2,0.17),Vector3(0.10,0.17,0.08),"ac9767")
+			if data.has("oiled"):
+				_oiled_gate(leaf,w,String(data["oiled"]))
 		"great_shield":
 			# 铁盾会's great shields (native:fanfang/bazaar_north): taller than a man, oblong, bent
 			# into half a drum; leather over wood, an iron rim and rings of rivets, a spread eagle
@@ -104,74 +143,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,bottom+0.2,0.0),Vector3(width*0.7,0.18,0.05),String(tones[3]))
 			s.box(root,Vector3(0,0.02,0.05),Vector3(width*0.9,0.08,0.4),"6a5a44")
 		"dark_altar":
-			# 黑石坛 (native:niling/altar, 逆灵宫 C): a two-tiered dais of black stone, worn bright on
-			# top, bone chips in its foot's cracks, and on it a black flame — tongues that give no
-			# light of their own but a cold violet, flickering (`flame`, `tip`, `glow`), with the
-			# dim light below it (`range`, `energy`).
-			var stone: Array = data.get("colors",["141212","1e1a1a","0e0c0c","2a2626"])
-			var flame_color: String = String(data.get("flame","1a0c24"))
-			var tip: String = String(data.get("tip","5a3a8a"))
-			s.box(root,Vector3(0,0.3,0),Vector3(w,0.6,d),String(stone[0]))
-			for i: int in 6:
-				s.box(root,Vector3(-w/2+0.1+i*w/6+w/12,0.3,d/2+0.01),Vector3(w/6-0.04,0.56,0.02),String(stone[(i%2)+1]))
-			s.box(root,Vector3(0,0.8,0),Vector3(w*0.76,0.4,d*0.76),String(stone[1]))
-			s.box(root,Vector3(0,1.02,0),Vector3(w*0.8,0.06,d*0.8),String(stone[3]))
-			s.box(root,Vector3(0,1.06,0),Vector3(w*0.6,0.03,d*0.6),"3a3634")
-			for chip: int in 7:
-				s.box(root,Vector3(sin(chip*2.3)*w*0.42,0.05+(chip%2)*0.03,cos(chip*1.7)*d*0.42),Vector3(0.1,0.05,0.07),"c8c0a8")
-			for tongue: int in 5:
-				var flame := Node3D.new()
-				flame.position = Vector3(sin(tongue*1.9)*w*0.18,1.08,cos(tongue*2.6)*d*0.18)
-				flame.set_meta("light_fixture",true)
-				root.add_child(flame)
-				var h: float = 0.9+(tongue%3)*0.35
-				s.box(flame,Vector3(0,h*0.3,0),Vector3(0.3,h*0.6,0.3),flame_color+":glow")
-				s.box(flame,Vector3(0,h*0.66,0),Vector3(0.18,h*0.5,0.18),tip+":glow")
-				s.box(flame,Vector3(0,h*0.95,0),Vector3(0.08,h*0.2,0.08),"8a6ab0:glow")
-				if ambience != null:
-					ambience.flame(flame)
-			var light := OmniLight3D.new()
-			light.position = Vector3(0,2.0,0)
-			light.light_color = Color(String(data.get("glow","6a4a9a")))
-			light.omni_range = float(data.get("range",7.0))
-			light.set_meta("day_energy",float(data.get("energy",1.1)))
-			light.set_meta("night_energy",1.6)
-			light.set_meta("flicker",0.3)
-			root.add_child(light)
+			preload("res://presentation/voxel/props/voxel_cold_flame.gd").build(s, root, data, w, d, ambience)
 		"seal_altar":
-			# 封坛 (native:village/seal_altar, 第八章 A): a round dais of black stone, waist high, its top
-			# worn bright; set in it a block of clear ice (`ice`), the head inside (`head`: a dark shape,
-			# the brow and the shut eyes) and the sword driven through it from above, only its hilt and a
-			# hand of blade standing out of the ice, frost on the hilt (`hilt`, `guard`); black steps up
-			# to it all round.
-			var stone: Array = data.get("colors",["141418","1e1e24","0e0e12","2a2a30"])
-			var ice: String = String(data.get("ice","d8eef8"))
-			var head: String = String(data.get("head","2a2024"))
-			var hilt: String = String(data.get("hilt","e8f2f8"))
-			var guard: String = String(data.get("guard","4a6a80"))
-			# The steps round it: two rings of blocks laid tangent to the dais (the long side across the
-			# radius), the lower ring wider.
-			var sides: int = 12
-			for i: int in sides:
-				var a: float = i*TAU/sides
-				s.tilted_box(root,Vector3(cos(a)*w*0.42,0.12,sin(a)*d*0.42),Vector3(0.22,0.24,w*0.3),String(stone[i%2]),Vector3(0,-a,0))
-				s.tilted_box(root,Vector3(cos(a)*w*0.34,0.4,sin(a)*d*0.34),Vector3(0.2,0.32,w*0.24),String(stone[(i+1)%2+1]),Vector3(0,-a,0))
-			s.box(root,Vector3(0,0.5,0),Vector3(w*0.62,1.0,d*0.62),String(stone[0]))
-			s.box(root,Vector3(0,1.02,0),Vector3(w*0.66,0.05,d*0.66),String(stone[3]))
-			s.box(root,Vector3(0,1.06,0),Vector3(w*0.5,0.03,d*0.5),"3a3a42")
-			# The ice set in the top, seen into: the head in it, a little below the surface.
-			s.box(root,Vector3(0,1.36,0),Vector3(w*0.4,0.56,d*0.4),ice+":haze")
-			s.box(root,Vector3(0,1.3,0),Vector3(0.34,0.38,0.3),head)
-			s.box(root,Vector3(0,1.42,0.12),Vector3(0.3,0.08,0.08),Color(head).lightened(0.25).to_html(false))
-			for side: float in [-0.08,0.08]:
-				s.box(root,Vector3(side,1.36,0.16),Vector3(0.06,0.02,0.02),"4a4048")
-			# The sword through it from above: its blade down into the ice, the hilt out of it.
-			s.box(root,Vector3(0,1.42,0),Vector3(0.06,0.7,0.02),"bfe6f4:gloss")
-			s.box(root,Vector3(0,1.7,0),Vector3(0.34,0.06,0.08),guard)
-			s.box(root,Vector3(0,1.9,0),Vector3(0.09,0.36,0.09),hilt)
-			s.box(root,Vector3(0,2.1,0),Vector3(0.13,0.07,0.13),"f2fafd:gloss")
-			for flake: int in 6:
-				s.box(root,Vector3(sin(flake*1.7)*0.05,1.64+(flake%3)*0.12,cos(flake*2.3)*0.05),Vector3(0.12,0.02,0.12),"f6fcfe")
+			Relief.altar(s, root, data, w, d, ambience)
 		"barred_door":
 			# 铁栅门 (native:niling/corridor: 三扇铁栅门, 锁都是新的): a square iron frame the width of
 			# the doorway, upright bars a hand apart, two cross-bands riveted over them and a hasp
@@ -196,6 +170,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(w/2-0.28,tall*0.5,0.08),Vector3(0.2,0.08,0.05),"4a4642")
 				s.box(root,Vector3(w/2-0.28,tall*0.5-0.14,0.09),Vector3(0.14,0.18,0.07),"3a3634")
 				s.box(root,Vector3(w/2-0.28,tall*0.5-0.04,0.13),Vector3(0.03,0.05,0.01),"9a8a60")
+			if data.get("forged",false):
+				_straps(w,tall,data.get("lock",true))
 		"seal_strip":
 			# 封条 (corridor6.c: 一间上了锁的房间): two paper strips crossed over a shut door, each
 			# with its column of ink and a red seal, yellowed and curling at the ends; a hasp and a
@@ -217,7 +193,22 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,0.93,0.07),Vector3(0.22,0.2,0.08),"3a3634")
 				s.box(root,Vector3(0,1.09,0.07),Vector3(0.16,0.14,0.03),"55514c")
 				s.box(root,Vector3(0,1.0,0.115),Vector3(0.04,0.06,0.01),"9a8a60")
+		"coffer_bay":
+			CofferBay.draw(s,root,data,w,d)
+		"folding_stair":
+			var stair := FoldingStair.new()
+			root.add_child(stair)
+			stair.build(s,data,w,d)
+			stairs[StringName(data["on_passage"])] = stair
 		"straw_patch":
+			if data.has("uncover_at"):
+				var id := StringName(data["on_passage"])
+				var cover := StrawCover.new()
+				root.add_child(cover)
+				cover.build(s,data,w,d)
+				covers[id] = cover
+				lessons[id] = GameContent.catalog().landmark(StringName(data["uncover_at"])).teaches
+				return true
 			for i: int in 32:
 				var x: float = sin(i*7.13)*w*0.43
 				var z: float = cos(i*4.31)*d*0.43
@@ -275,6 +266,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for y: float in [0.38,1.52,2.1]:
 				s.box(root,Vector3(0,y,0.13),Vector3(wide-0.2,0.09,0.10),String(data.get("trim","c09563")))
 			s.box(root,Vector3(0,1.0,0.15),Vector3(0.035,2.0,0.04),"65432e")
+			if data.has("flakes"):
+				_weathered_lacquer(wide,data["flakes"])
 			for x: float in [-wide/2-0.03,wide/2+0.03]:
 				s.box(root,Vector3(x,1.3,0.13),Vector3(0.035,2.58,0.025),"e0eadb")
 			s.box(root,Vector3(0,2.62,0.13),Vector3(wide+0.1,0.035,0.025),"e0eadb")
@@ -290,6 +283,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			light.omni_range = 3.5
 			root.add_child(light)
 		"board":
+			if data.get("rewards",false):
+				_reward_board(w)
+				return true
 			if data.get("worn",false):
 				_worn_board(w,d)
 				return true
@@ -308,6 +304,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,0.35+i*0.15,d*0.4-i*d*0.25),Vector3(0.10,0.7+i*0.3,0.10),String(colors[1]))
 				s.tilted_box(root,Vector3(x,0.95,0),Vector3(0.12,0.12,d*1.04),String(colors[2]),Vector3(0.4,0,0))
 		"window":
+			if data.get("iron_grille",false):
+				_grille(w)
+				return true
 			if data.get("paper_lattice",false) and not data.get("shut",false) and not data.has("open_view"):
 				PaperWindow.draw(s,root,ambience,w)
 				_window_light()
@@ -439,6 +438,11 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if data.get("wrap",false):
 				title.width = (w-0.1)/title.pixel_size
 				title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+			elif data.get("fit", false):
+				# A translated inscription can be longer than a single carved panel.
+				var font := title.font if title.font != null else ThemeDB.fallback_font
+				var width := font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.font_size).x
+				title.pixel_size = minf(title.pixel_size, w * 0.9 / maxf(1.0, width))
 			root.add_child(title)
 			if String(data.get("letters","")).ends_with(":glow"):
 				for edge: float in [-1.0,1.0]:
@@ -513,6 +517,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if ambience != null:
 				ambience.flutter(cloth,root.position.x*0.7+root.position.z*0.3)
 		"bear_skin":
+			if data.has("guard_hairs"):
+				preload("res://presentation/voxel/props/voxel_trophies.gd").pelt(s, root, w, d, data)
+				return true
 			# 熊皮 (keep3.c): a great bear's hide spread flat, head and paws at its corners.
 			var fur: String = String(data.get("fur","4a3426"))
 			var dark: String = String(data.get("dark","3a281d"))
@@ -539,6 +546,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var height: float = float(data.get("height",2.6))
 			s.box(root,Vector3(0,height+0.06,0),Vector3(w+0.2,0.1,0.1),String(data.get("rod","8a6a32")))
 			var colors: Array = data.get("colors",["d8e4e8","c4d6dc","e8f0f2"])
+			if data.has("selvedge"):
+				_pleats(w, height, colors, data["selvedge"])
+				return true
 			for i: int in ceili(w/0.22):
 				var strip := Node3D.new()
 				strip.position = Vector3(-w/2+0.11+i*0.22,height,0)
@@ -550,6 +560,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# cave0.c: 一道厚厚的木门, 上面用一条手臂粗的铁链拴著 — thick planks, iron bands, the
 			# chain hung across in links as thick as an arm, a padlock; frost at its foot.
 			var wood: Array = data.get("colors",["5a4634","64503c","4e3d2e"])
+			if data.has("eave_stones"):
+				CliffDoors.new(root,w,d).chained(wood,data["eave_stones"],data.get("open",false))
+				return true
 			s.box(root,Vector3(0,1.2,0),Vector3(w,2.4,0.3),String(wood[2]))
 			for plank: int in maxi(3,roundi(w/0.32)):
 				var x: float = -w/2+(plank+0.5)*w/maxi(3,roundi(w/0.32))
@@ -572,6 +585,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# face carved in panels, moss creeping up it, a crack across.
 			var stone: Array = data.get("colors",["6e7266","787b6e","646a5e"])
 			var moss: Array = data.get("moss",["4d6a3c","5d7a45","3f5a33"])
+			if data.has("inlay"):
+				CliffDoors.new(root,w,d).carved(stone,moss,String(data["inlay"]),data.get("open",false))
+				return true
 			s.box(root,Vector3(0,1.3,0),Vector3(w,2.6,0.34),String(stone[0]))
 			for y: float in [0.75,1.85]:
 				s.box(root,Vector3(0,y,0.18),Vector3(w*0.78,0.78,0.04),String(stone[1]))
@@ -646,7 +662,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var y: float = float(data.get("height",1.5))
 			var cut: String = String(data.get("color","3a2e26"))
 			if data.get("wall_mounted",false):
-				_carving(w,y,cut,int(data.get("rows",4)))
+				if data.has("drawing"):
+					preload("res://presentation/voxel/props/voxel_charcoal.gd").marks(s, root, w, y, cut, data["drawing"])
+				else:
+					_carving(w,y,cut,int(data.get("rows",4)))
 				return true
 			for line: int in int(data.get("rows",4)):
 				for i: int in ceili(w/0.16):
@@ -659,6 +678,20 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var y: float = float(data.get("height",1.7))
 			for x: float in [-0.3,0.3]:
 				s.box(root,Vector3(x,y-0.02,0.06),Vector3(0.06,0.06,0.12),"5a4634")
+			if data.has("sheath"):
+				# The blade is gone. Worn lacquer shows bare wood, the tassel is new.
+				s.box(root,Vector3(0,y+0.06,0.1),Vector3(1.56,0.132,0.093),String(data["sheath"]))
+				for x: float in [-0.77,-0.55,0.67,0.77]:
+					s.box(root,Vector3(x,y+0.06,0.1),Vector3(0.068,0.156,0.111),"bd9153")
+				s.box(root,Vector3(-0.805,y+0.06,0.1),Vector3(0.008,0.09,0.065),"211625")
+				for i: int in 6:
+					s.box(root,Vector3(-0.42+i*0.183,y+0.04+0.034*sin(i),0.148),Vector3(0.086,0.038,0.012),"af7650")
+				s.box(root,Vector3(-0.55,y-0.113,0.126),Vector3(0.04,0.216,0.046),"cd4133")
+				s.box(root,Vector3(-0.55,y-0.23,0.126),Vector3(0.104,0.112,0.095),"efb451")
+				for i: int in 5:
+					var length := 0.28+0.068*sin(i*1.73)
+					s.box(root,Vector3(-0.63+i*0.04,y-0.27-length/2,0.126),Vector3(0.04,length,0.06),"dc2927" if i%2==0 else "ae1f2d")
+				return true
 			s.box(root,Vector3(0.1,y+0.04,0.1),Vector3(1.05,0.07,0.035),String(data.get("blade","a47c4e")))
 			s.box(root,Vector3(-0.47,y+0.04,0.1),Vector3(0.05,0.22,0.06),"6b4a32")
 			s.box(root,Vector3(-0.6,y+0.04,0.1),Vector3(0.22,0.06,0.05),"7a5a3e")
@@ -669,6 +702,67 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 
 ## An old notice frame on trestles. The lintel has split along the grain and
 ## someone has bound the loose end back to the post with straw rope.
+func _grille(w: float) -> void:
+	# Recessed ironwork, high enough that the room gets skylight alone.
+	var y := 3.15
+	s.box(root,Vector3(0,y,0.11),Vector3(w,1.14,0.21),"32343a")
+	s.box(root,Vector3(0,y,0.23),Vector3(w-0.21,0.86,0.05),"94bccc")
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(0,y+side*0.51,0.24),Vector3(w+0.22,0.18,0.42),"606064")
+		s.box(root,Vector3(side*(w/2-0.05),y,0.2),Vector3(0.14,0.86,0.27),"4c5058")
+	var n: int = maxi(3,roundi(w/0.28))
+	for i: int in n:
+		var x: float = (float(i+1)/(n+1)-0.5)*(w-0.13)
+		s.box(root,Vector3(x,y,0.3),Vector3(0.073,0.91,0.076),"2f2928")
+		s.box(root,Vector3(x,y-0.32,0.3),Vector3(0.087,0.16,0.09),"674533")
+	s.box(root,Vector3(0,y+0.06,0.34),Vector3(w,0.07,0.044),"44352d")
+
+func _straps(w: float, tall: float, locked: bool) -> void:
+	# Both faces are visible as the player moves alongside a partition.
+	for side: float in [-1.0,1.0]:
+		for end: float in [-1.0,1.0]:
+			var x: float = end*(w/2-0.09)
+			for h: float in [0.1,0.66,0.91]:
+				s.box(root,Vector3(x,tall*h,0.081*side),Vector3(0.21,0.13,0.06),"73412c")
+				s.box(root,Vector3(x,tall*h,0.12*side),Vector3(0.06,0.061,0.03),"bb8953")
+		if not locked:
+			continue
+		var latch := Vector3(w*0.5-0.42,tall*0.51,side*0.105)
+		s.box(root,latch,Vector3(0.72,0.13,0.095),"69503a")
+		for i: int in 2:
+			var at := latch+Vector3(-0.21,-0.06-i*0.18,side*(0.05-i*0.018))
+			for edge: float in [-1.0,1.0]:
+				s.box(root,at+Vector3(edge*0.079,0,0),Vector3(0.04,0.22,0.046),"ac874e")
+				s.box(root,at+Vector3(0,edge*0.11,0),Vector3(0.197,0.038,0.048),"816846")
+		s.box(root,latch+Vector3(-0.21,-0.42,0.028*side),Vector3(0.37,0.23,0.1),"ad7335")
+		s.box(root,latch+Vector3(-0.21,-0.42,0.084*side),Vector3(0.058,0.088,0.021),"342829")
+
+func _reward_board(w: float) -> void:
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*w*0.43,1.26,0),Vector3(0.2,2.52,0.23),"432b20")
+	for row: int in 6:
+		s.box(root,Vector3(0,0.9+0.27*row,0),Vector3(w-0.14,0.255,0.19),"69412c" if row%2 else "573426")
+	s.box(root,Vector3(0,2.42,0),Vector3(w,0.11,0.5),"342323")
+	for i: int in 3:
+		var page := Node3D.new()
+		root.add_child(page)
+		page.position = Vector3((i-1)*w*0.28,2.27-0.07*(i%2),0.145)
+		page.rotation.z = [0.052,-0.03,-0.089][i]
+		s.box(page,Vector3(0,-0.67,0),Vector3(1.03,1.34,0.023),"e5c68f" if i == 1 else "c9ab77")
+		s.box(page,Vector3(0,-0.055,0.035),Vector3(0.08,0.08,0.04),"67442b")
+		# The paper is pinned at the head. Hair, brows, beard, reward and the official seal.
+		s.box(page,Vector3(0,-0.38,0.022),Vector3(0.51,0.38,0.024),"382622")
+		s.box(page,Vector3(0,-0.54,0.04),Vector3(0.36,0.38,0.024),"d6b37a")
+		for side: float in [-1.0,1.0]:
+			s.box(page,Vector3(side*0.11,-0.44,0.062),Vector3(0.105,0.063,0.017),"31211e")
+			s.box(page,Vector3(side*0.355,-0.53,0.022),Vector3(0.048,0.56-i*0.069,0.016),"7a5536")
+		s.box(page,Vector3(0,-0.66,0.062),Vector3(0.16+0.05*i,0.06+0.089*i,0.016),"472b21")
+		for j: int in 5:
+			s.box(page,Vector3(-0.36+0.126*j,-1.02,0.023),Vector3(0.059,0.19+0.072*(j%2),0.016),"5b3826")
+		s.box(page,Vector3(0.29,-1.12,0.023),Vector3(0.221,0.218,0.02),"b43120")
+		if ambience != null and i == 2:
+			ambience.sway(page,1.2,0.026)
+
 func _worn_board(w: float, d: float) -> void:
 	root.scale = Vector3.ONE*minf(w/3.0,d/1.5)
 	for side: float in [-1.0,1.0]:
@@ -1006,14 +1100,15 @@ func _studded_gateway(w: float, d: float, data: Dictionary) -> void:
 func _old_gate(w: float, data: Dictionary) -> void:
 	var leaf: String = String(data.get("leaf","26221f"))
 	var wide: float = maxf(1.8,w-0.12)
+	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,GATE_POST_DEPTH),"3a342c")
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,GATE_POST_DEPTH),"3a342c")
 	if data.get("open",false):
 		_old_gate_open(wide,leaf,data)
 		return
 	s.box(root,Vector3(0,1.2,0),Vector3(wide,2.4,0.16),leaf)
 	s.box(root,Vector3(0,1.2,0.09),Vector3(0.03,2.36,0.02),"141210")
-	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,0.26),"3a342c")
 	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,0.26),"3a342c")
 		# A round of paint over the leaves (`panel`) covers their raised panels and rings.
 		if not data.has("panel"):
 			s.box(root,Vector3(side*wide*0.1,1.1,0.1),Vector3(wide*0.14,0.5,0.012),Color(leaf).lightened(0.16).to_html(false))
@@ -1025,6 +1120,12 @@ func _old_gate(w: float, data: Dictionary) -> void:
 		for row: int in 4:
 			for col: int in maxi(4,roundi(wide/0.36)):
 				s.box(root,Vector3(-wide/2+0.2+col*(wide-0.4)/maxf(1,maxi(4,roundi(wide/0.36))-1),0.5+row*0.5,0.095),Vector3(0.05,0.05,0.03),stud)
+	# Only the closed gate carries the removable crossbar.
+	if data.has("brace"):
+		s.box(root, Vector3(0, 1.2, -0.095), Vector3(0.048, 2.38, 0.042), "080b10")
+		for side: float in [-1.0, 1.0]:
+			_iron_straps(root, side * wide * 0.25, wide * 0.5, side, data["brace"])
+		s.box(root, Vector3(0, 1.26, -0.228), Vector3(wide * 0.44, 0.138, 0.132), "ae8450")
 	if data.has("text"):
 		# A great character painted across the leaves (mstreet3.c: 一扇门上面写著一个大大的「当」字),
 		# on a round of pale paint (`panel`), in `letters`, `text_y` up the door (lower, the door's
@@ -1043,31 +1144,46 @@ func _old_gate(w: float, data: Dictionary) -> void:
 		title.modulate = Color(String(data.get("letters","2a2622")))
 		root.add_child(title)
 
+func _iron_straps(parent: Node3D, x: float, span: float, side: float, metal: String) -> void:
+	for y: float in [0.43, 1.22, 2.04]:
+		s.box(parent, Vector3(x, y, -0.109), Vector3(span * 0.94, 0.142, 0.075), "594636")
+		for i: int in 4:
+			s.box(parent, Vector3(x + (i - 1.5) * span * 0.254, y, -0.165), Vector3.ONE * 0.076, metal)
+		s.box(parent, Vector3(x + side * span * 0.484, y, -0.136), Vector3(0.124, 0.278, 0.113), metal)
+	s.box(parent, Vector3(x - side * span * 0.26, 1.25, -0.141), Vector3(0.22, 0.35, 0.142), metal)
+
 ## The same gate standing open (a door look's `open`, shown while the door is open): its two leaves
-## swung out on their hinges past square, their painted faces turned along the street, each with
+## folded back into the passage, their painted faces turned along the street, each with
 ## the gate's `text` on its round of `panel`, so the great character is still read from the street.
 func _old_gate_open(wide: float, leaf: String, data: Dictionary) -> void:
 	var span: float = wide/2-0.04
 	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,0.26),"3a342c")
 		var hinge := Node3D.new()
-		hinge.position = Vector3(side*(wide/2-0.02),0,0.1)
-		hinge.rotation.y = side*deg_to_rad(100.0)
+		hinge.position = Vector3(side*(wide/2-0.08),0,-0.06)
+		hinge.rotation.y = -side*deg_to_rad(84.0)
 		root.add_child(hinge)
 		s.box(hinge,Vector3(-side*span/2,1.2,0),Vector3(span,2.4,0.12),leaf)
+		if data.has("brace"):
+			_iron_straps(hinge, -side * span * 0.5, span, side, data["brace"])
 		s.box(hinge,Vector3(-side*span*0.5,1.1,0.065),Vector3(span*0.7,0.5,0.012),Color(leaf).lightened(0.16).to_html(false))
+		var studs: Variant = data.get("studs",true)
+		if studs:
+			var metal: String = String(studs) if studs is String else "5a5448"
+			for row: int in 4:
+				for col: int in maxi(2,roundi(span/0.36)):
+					s.box(hinge,Vector3(-side*(0.17+col*0.36),0.5+row*0.5,0.08),Vector3(0.05,0.05,0.03),metal)
 		if data.has("text"):
+			var text_y := float(data.get("text_y",1.5))
 			if data.has("panel"):
-				s.box(hinge,Vector3(-side*span/2,1.5,0.07),Vector3(span*0.82,span*0.82,0.02),String(data["panel"]))
+				s.box(hinge,Vector3(-side*span/2,text_y,0.07),Vector3(span*0.82,span*0.82,0.02),String(data["panel"]))
 			var title := Label3D.new()
 			title.text = TranslationServer.translate(String(data["text"]))
-			title.position = Vector3(-side*span/2,1.5,0.085)
+			title.position = Vector3(-side*span/2,text_y,0.085)
 			title.pixel_size = minf(float(data.get("pixel_size",0.016))*0.8,0.0135)
 			title.font_size = 56
 			title.outline_size = 0
 			title.modulate = Color(String(data.get("letters","2a2622")))
 			hinge.add_child(title)
-	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,0.26),"3a342c")
 
 ## A lamp's reach and its day and night strength; `flicker` makes its flame waver (灯火摇曳).
 ## 纯金铸成的长灯架上挂了一排饰丽的宫灯 (晚月庄's corridors): a gilded standard on a square foot,
@@ -1422,4 +1538,59 @@ func _set_lamp(node: Node3D, day: float, night: float, radius: float, flicker: f
 			child.set_meta("night_energy",night)
 			if flicker > 0.0:
 				child.set_meta("flicker",flicker)
+
+
+## A weathered lock, but a pivot still in use. All the ironwork moves
+## with the leaf. The lintel and the tile drip stay on the jamb.
+func _oiled_gate(leaf: Node3D, w: float, glaze: String) -> void:
+	for side: float in [-1.0,1.0]:
+		var x := (w*0.5+0.08)*side
+		s.box(root,Vector3(x,1.43,0),Vector3(0.23,2.86,0.4),"703326")
+		s.box(root,Vector3(x,0.21,0),Vector3(0.34,0.42,0.47),"686255")
+		s.box(root,Vector3(x,2.62,0.14),Vector3(0.42,0.23,0.54),"365951")
+	s.box(root,Vector3(0,2.888,0),Vector3(w+0.68,0.24,0.55),"7a3827")
+	var cols := ceili((w+0.95)/0.31)
+	for i: int in cols:
+		var x := (i-(cols-1)*0.5)*0.31
+		var lip := Vector3(x,3.02+0.06*maxi(0,2-mini(i,cols-1-i)),0.31)
+		s.box(root,lip,Vector3(0.31,0.13,1.16),"453a33")
+		s.box(root,lip+Vector3(0,0.115,-0.12),Vector3(0.31,0.14,0.86),glaze+":gloss")
+		s.box(root,lip+Vector3(0,0.245,-0.27),Vector3(0.133,0.15,0.69),"a97939:gloss")
+		s.box(root,lip+Vector3(0,0.039,0.48),Vector3(0.161,0.19,0.28),"936639:gloss")
+	for y: float in [0.44,2.18]:
+		var pivot := Vector3(-w*0.475,y,0.18)
+		s.box(leaf,pivot,Vector3(0.126,0.38,0.131),"211c1c:gloss")
+		s.box(leaf,pivot+Vector3(0.028,0,0.074),Vector3(0.041,0.24,0.016),"d0a360:gloss")
+		s.box(leaf,pivot+Vector3(0.29,0,0.014),Vector3(0.52,0.11,0.069),"453328")
+		for bolt: int in 3:
+			s.box(leaf,pivot+Vector3(0.142+bolt*0.168,0,0.059),Vector3.ONE*0.057,"9a6d37")
+	s.box(leaf,Vector3(0,1.19,0.22),Vector3(0.44,0.087,0.084),"786143")
+	s.box(leaf,Vector3(0.03,1.039,0.255),Vector3(0.32,0.206,0.14),"9e6934")
+	s.box(leaf,Vector3(0.081,1.003,0.332),Vector3(0.192,0.074,0.023),"497461")
+	s.box(leaf,Vector3(-0.034,1.066,0.338),Vector3(0.037,0.085,0.031),"3b2821")
+
+
+## Exposed wood follows the vertical grain in broken islands below
+## the lowest rail, thinning to pinholes around the brass bosses.
+func _weathered_lacquer(w: float, tints: Array) -> void:
+	if tints.is_empty():
+		return
+	var rng := Shapes.spot_rng(root.global_position,3801)
+	for side: float in [-1.0,1.0]:
+		for i: int in 13:
+			var x := side*rng.randf_range(0.046,w*0.5-0.21)
+			var bottom := rng.randf_range(0.029,0.31) if i<9 else rng.randf_range(0.4,1.78)
+			for j: int in rng.randi_range(2,6):
+				var chip := Vector3(x+rng.randf_range(-0.06,0.06),bottom+j*0.065,0.101+j*0.002)
+				s.box(root,chip,Vector3(rng.randf_range(0.047,0.13),0.086,0.012),tints[rng.randi()%tints.size()])
+		for row: int in 5:
+			for col: int in 3:
+				var boss := Vector3(side*(0.105+col*(w-0.8)*0.19),0.596+row*0.345,0.143)
+				s.box(root,boss,Vector3.ONE*0.094,"783e1d")
+				s.box(root,boss+Vector3.BACK*0.045,Vector3.ONE*0.068,"c48e43:gloss")
+		var centre := Vector3(side*0.219,1.149,0.163)
+		s.box(root,centre,Vector3(0.224,0.223,0.104),"694e35")
+		for i: int in 8:
+			var angle := i*PI*0.25
+			s.box(root,centre+Vector3(cos(angle)*0.095,sin(angle)*0.095-0.088,0.094),Vector3.ONE*0.074,"cea152:gloss")
 

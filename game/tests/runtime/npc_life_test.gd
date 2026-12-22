@@ -239,6 +239,19 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 		if body != null and body.global_position.distance_to(places[character_id]) > 1.0:
 			moved.append(character_id)
 	_check(moved.is_empty(), "npc_idle off: nobody moves (%s)" % [moved])
+	# The end is free, but the line crosses a bystander between grid points.
+	var steps := PackedVector2Array([Vector2(16, 0), Vector2(80, 0)])
+	_check(not WorldNpcWalker._clear_path(Vector2.ZERO, steps, [Vector2(8, 33.5)]), "a stride cannot graze a resident between two clear ends")
+	_check(WorldNpcWalker._clear_path(Vector2.ZERO, steps, [Vector2(8, 34)]), "two bodies a diameter apart may pass")
+	# Step into a chosen route after the walker has set out. Even a single
+	# long heartbeat must not carry the farmer through, or push the player.
+	var before := map.player_body.global_position
+	started = walker.stroll(FARMER, farmer_body, map.physical_zone(&"snow.sroad2"), home, reach, 50.0, 140.0, 46.0, func() -> float: return 0.5)
+	ends = walker.rest_position(FARMER, farmer_body)
+	map.player_body.global_position = ends
+	walker.advance(10.0)
+	_check(started and not walker.is_walking(FARMER) and farmer_body.global_position.distance_to(ends) >= 34.0 and map.player_body.global_position == ends, "the player stepped into a stroll and the farmer gave way")
+	map.player_body.global_position = before
 	# 疯狗 on the 青石官道 (its own map since 路甲), the player far up the road from it.
 	var road: WorldMapController = MapPlaces.enter(session, &"snow.sroad3", &"snow.sroad3.town_entry")
 	await tree.physics_frame

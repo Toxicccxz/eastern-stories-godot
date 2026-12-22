@@ -1,21 +1,67 @@
 {
+  "note": "weapony.c: long polearms below an ebony board, short blades in the clear light. A worn strike post in the corner, straw underfoot and tassels for sale.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {"wood": ["7a6a58", "84735f", "6f6050"], "wall": "a9a293"},
+  "camera_size": 14.92,
+  "wall_height": 4.33,
+  "detailed_people": true,
+  "palette": {"footing": ["2e2828", "48454c", "56545b", "605658", "6c5850"], "wall": "796763", "beam": "402529", "floor_wear": {"rock": "727580"}},
+  "actors": {"default": {"coat": "7d7a62"}},
+  "surfaces": {"cloud.weapony": "rock"},
+  "ground": {
+    "rock": {
+      "style": "slabs",
+      "lengths": [3, 5],
+      "depths": [2, 3],
+      "hewn": true,
+      "stones": ["64616a", "62565a", "525159", "53535b", "62616a", "5e5d65"],
+      "bed": "323039",
+      "joint": 0.018,
+      "cracks": 0.14,
+      "broken": 0.07,
+      "sunk": 0.018,
+      "tufts": 0,
+      "worn": ["73757b", "777780"]
+    },
+    "boundary": {"colors": ["3c3438", "413a37", "3c3435"]}
+  },
+  "light": {
+    "sun_angle": {"dawn": [-20, -57], "day": [-37, 60], "dusk": [-25, 64], "night": [-41, -46]},
+    "ambient": ["b9c8d8", "7381be"],
+    "ambient_energy": [0.52, 0.41],
+    "sun": ["f0ecdb", "aecfff"],
+    "sun_energy": [0.69, 0.25],
+    "lamp_glow": 1.23,
+    "window_glow": 1.44,
+    "carried": {"color": "ffd5ad", "range": 4.35, "day": 0.06, "night": 0.57}
+  },
+  "life": {"cloud.weapony": {"hangings": ["weapon_pegs", "tool_hooks:sickles"], "grime": 0.39, "hang": 0.07, "ambience": [{"kind": "moths", "max": 1}]}},
+  "ambience": {
+    "dust": [
+      {"rect": [-307, -164, -122, -89], "count": 19, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "bcd4dd", "wind": [0.28, 0.06], "day": true, "alpha": 0.72},
+      {"rect": [146, -136, 287, -45], "count": 11, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "b6e1f5", "wind": [-0.28, 0.04], "day": true, "alpha": 0.72}
+    ]
+  },
   "props": [
-    {"kind": "sign", "at": [-264, -206], "size": [80, 16], "text": "专卖各式兵器", "wall_mounted": true, "board": "262220", "letters": "d9dcd4", "wrap": true, "tall": 0.7, "pixel_size": 0.0045},
-    {"kind": "window", "at": [-318, -120], "size": [64, 16], "rotation": 90},
-    {"kind": "hanging_lantern", "at": [-96, -60], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [144, 40], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [-200, 100], "flicker": 0.06},
-    {"kind": "straw_patch", "at": [-200, -60], "size": [64, 48]},
-    {"kind": "stone_weights", "at": [-160, 120]},
-    {"kind": "clutter", "at": [80, 176], "size": [64, 32], "items": ["bundle", "jar"], "rotation": 0},
-    {"kind": "clutter", "at": [-260, -170], "size": [64, 32], "items": ["bucket"], "rotation": 0}
-  ],
-  "ambience": {"dust": [{"rect": [104, 0, 184, 80], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}]},
-  "actors": {
-    "default": {"coat": "7d7a62"}
-  }
+    {"kind": "sign", "at": [-259, -203], "size": [95, 16], "text": "专卖各式兵器", "board": "202529", "frame": "ac763e", "letters": "efdfca:gloss", "tall": 0.85, "pixel_size": 0.0099, "height": 2.34, "wall_mounted": true},
+    {"kind": "wall_sword", "at": [-21, -202], "size": [61, 12], "height": 3.57, "blade": "cfe9ff:gloss", "wall_mounted": true},
+    {"kind": "wall_sword", "at": [60, -202], "size": [61, 12], "height": 3.57, "sheath": "753029", "wall_mounted": true},
+    {"kind": "window", "at": [-317, -122], "size": [93, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-310, -119], "size": [89, 122], "rotation": 84, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "cde5ff", "light": "cde5ff", "day": 1.3, "night": 0.28, "range": 5.65, "haze": [0.084, 0.013]},
+    {"kind": "weapon_pegs", "at": [-317, 99], "size": [51, 16], "rotation": 90, "elevation": 1.12, "wall_mounted": true},
+    {"kind": "window", "at": [300, -96], "size": [75, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [293, -94], "size": [69, 91], "rotation": -83, "height": 2.86, "rays": 4, "soft": true, "floor_patch": false, "color": "acd9f2", "light": "acd9f2", "day": 1.05, "night": 0.23, "range": 5.65, "haze": [0.061, 0.013]},
+    {"kind": "tool_hooks", "at": [299, -13], "tools": "chisels", "size": [58, 14], "rotation": -90, "elevation": 0.57, "wall_mounted": true},
+    {"kind": "wall_sword", "at": [299, 61], "size": [53, 12], "rotation": -90, "sheath": "442325", "height": 2.54, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [145, -124], "height": 3.2, "paper": "bc381f", "glow": "ff984c", "ribbed": 1.08, "flicker": 0.05},
+    {"kind": "hanging_lantern", "at": [-253, 90], "height": 3.44, "paper": "853522", "glow": "ff9456", "ribbed": 0.93, "flicker": 0.07},
+    {"kind": "hanging_lantern", "at": [131, 93], "height": 3.33, "paper": "be4828", "glow": "ff9c56", "ribbed": 0.94, "flicker": 0.045},
+    {"kind": "glow", "at": [-33, 65], "height": 2.12, "color": "ffe6b4", "day": 0.35, "night": 1.28, "range": 4.78},
+    {"kind": "glow", "at": [-33, -119], "height": 2.4, "color": "cadfff", "day": 0.42, "night": 0.11, "range": 5.48},
+    {"kind": "straw_patch", "elevation": 0.046, "at": [-205, -87], "size": [95, 70]},
+    {"kind": "stone_weights", "at": [-170, 133]},
+    {"kind": "clutter", "at": [58, 164], "size": [58, 32], "items": ["bundle", "jar"]},
+    {"kind": "clutter", "at": [-272, -154], "size": [44, 32], "items": ["bucket"]},
+    {"kind": "stains", "elevation": 0.056, "at": [-205, -75], "size": [91, 77], "colors": ["50484b", "605c59", "3f393d"], "count": 7}
+  ]
 }

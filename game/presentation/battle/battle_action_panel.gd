@@ -36,6 +36,7 @@ signal hold_requested
 ## Automatic exchange and takeover use a separate control. The controller owns the clock.
 signal flow_requested
 
+var eye_refund: int = 0
 var catalog: BattleActionPresentationCatalog = BattleActionPresentationCatalog.new()
 ## The order buttons (by action ID) in the row's order, the 运功 menu among them; the suites
 ## walk `_actions`. An exert has no button of its own: it is an item of `exert_menu`.
@@ -310,6 +311,7 @@ func _ready() -> void:
 	# A MenuButton is not walked to by default: the keys and the pad reach it along the orders.
 	exert_menu.focus_mode = Control.FOCUS_ALL
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
+	exert_menu.get_popup().visibility_changed.connect(_place_order_list.bind(exert_menu))
 	_add_cost_label(exert_menu)
 	BattleMovePlaque.dress_plain(exert_menu)
 	fold_menu = MenuButton.new()
@@ -321,6 +323,7 @@ func _ready() -> void:
 	fold_menu.focus_mode = Control.FOCUS_ALL
 	fold_menu.visible = false
 	fold_menu.get_popup().id_pressed.connect(_fold_chosen)
+	fold_menu.get_popup().visibility_changed.connect(_place_order_list.bind(fold_menu))
 	_add_cost_label(fold_menu)
 	BattleMovePlaque.dress_plain(fold_menu)
 	hold_button = Button.new()
@@ -681,6 +684,8 @@ func flow_changed() -> void:
 ## Closed up the row has one line for its sentence: whole first. The count gives its room to
 ## the words now (the slots beside it say as much); the turn order to the sentence at rest (a
 ## move pointed at has its card, and the order does not come and go as the pointer moves).
+## 蓄势 (a 鬼笠 disciple's switch) stays, and keeps its word while the sentence at rest has room
+## beside it; else its tick alone.
 func _fit_strip() -> void:
 	if flow_parts == null or not _compact:
 		return
@@ -688,18 +693,24 @@ func _fit_strip() -> void:
 	var px: int = strip_text.get_theme_font_size(&"font_size")
 	var gap: float = float(strip_row.get_theme_constant(&"separation"))
 	var order: Control = flow_parts.order_box()
+	var hold: Control = flow_parts.hold_box()
+	var hold_asks: Vector2 = flow_parts.hold_asks()
 	var room: float = strip_row.size.x
 	for child: Node in strip_row.get_children():
 		var piece := child as Control
 		if piece == null or piece == strip_text or piece == _left_word or piece == order or not piece.visible:
 			continue
-		room -= piece.get_combined_minimum_size().x + gap
+		room -= (hold_asks.x if piece == hold else piece.get_combined_minimum_size().x) + gap
 	var order_asks: float = order.get_combined_minimum_size().x + gap if flow_parts.order_wanted else 0.0
 	var rest: float = font.get_string_size(_rest_line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
 	var with_order: bool = flow_parts.order_wanted and rest <= room - order_asks
 	flow_parts.allow_order(with_order)
 	if with_order:
 		room -= order_asks
+	var worded: bool = with_order or rest <= room
+	flow_parts.word_hold(worded)
+	if not worded:
+		room += hold_asks.y
 	var now: float = font.get_string_size(strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
 	_left_word.visible = now <= room - _left_word.get_combined_minimum_size().x - gap
 
@@ -752,7 +763,8 @@ func _show_ring() -> void:
 
 ## The orders' row for its room: 逃跑 and 投降 on their own buttons while the row fits; behind
 ## 「…」 while it does not (the performs of a long language); 运功's exerts there too while it
-## still does not. Measured with them shown.
+## still does not. Measure without hiding a live MenuButton: that would dismiss its popup
+## and drop the player's focus every time the battle refreshes.
 func _fit_fold() -> void:
 	var tail: Array[Button] = []
 	for id: StringName in _fold_ids:
@@ -762,13 +774,18 @@ func _fit_fold() -> void:
 	var fold: int = 0
 	# 逃跑 and 投降 alone are never folded: one of them is then the row's first order.
 	if not tail.is_empty() and room > 0.0 and _actions.visible and _actions.get_child_count() > tail.size() + 1:
-		_show_fold(tail, 0)
-		if _orders_need() > room:
-			fold = 1
-			_show_fold(tail, 1)
-			if exerts and _orders_need() > room:
-				fold = 2
-	_show_fold(tail, fold)
+		# Each trailing button takes one gap as there is always an order before the tail.
+		var gap: float = _actions.get_theme_constant("separation")
+		var saved: float = -fold_menu.get_combined_minimum_size().x - gap
+		for button: Button in tail:
+			saved += button.get_combined_minimum_size().x + gap
+		var unfolded: float = _orders_need()
+		if _folded > 0:
+			unfolded += saved
+		if _folded > 1:
+			unfolded += exert_menu.get_combined_minimum_size().x + gap
+		if unfolded > room:
+			fold = 2 if exerts and unfolded - saved > room else 1
 	if fold > 0:
 		var ids: Array[StringName] = []
 		if fold > 1:
@@ -792,6 +809,7 @@ func _fit_fold() -> void:
 		fold_menu.disabled = all_out
 	if fold != _folded:
 		_folded = fold
+		_show_fold(tail, fold)
 		_wire_focus()
 
 
@@ -815,6 +833,17 @@ func _show_fold(tail: Array[Button], fold: int) -> void:
 	fold_menu.visible = fold > 0
 	if exert_menu.get_parent() == _actions:
 		exert_menu.visible = fold < 2
+
+
+## Godot clamps a list at the bottom of the viewport. If it lands under the opening
+## press, releasing the mouse can choose 逃跑. Open above the button in that case.
+func _place_order_list(button: MenuButton) -> void:
+	var popup: PopupMenu = button.get_popup()
+	if not popup.visible or not popup.is_embedded():
+		return
+	var top: int = floori(button.get_screen_position().y)
+	if popup.position.y < top + button.size.y:
+		popup.position.y = maxi(0, top - popup.size.y)
 
 
 func _fold_chosen(index: int) -> void:
@@ -882,12 +911,17 @@ func present(projection: BattlePresentationProjection) -> void:
 		if button == null:
 			continue
 		button.disabled = not reason.is_empty()
-		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id)
+		if CombatCastTacticalPolicy.function_for(info.action_id) == CharacterState.ASTRAL_VISION:
+			var title: String = short_label(info.action_id)
+			if button.text != title:
+				button.text = title
+				_fit_order_button(button)
+		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id, eye_refund)
 		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
 			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
 		if shown and reason.is_empty() and busy > cost:
-			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 3).
+			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 2).
 			var after: String = tr("出手后自己要忙 {busy} 拍。").format({"busy": busy})
 			button.tooltip_text = after if button.tooltip_text.is_empty() else button.tooltip_text + "\n" + after
 		_set_cost(button, cost if shown else 0)
@@ -907,7 +941,7 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
-		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": projection.fighter_name(queued.resolved_target_id)})
+		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id, eye_refund), "target": projection.fighter_name(queued.resolved_target_id)})
 	_cancel.visible = queued != null
 	_fit_fold()
 	_wire_focus()
@@ -1036,7 +1070,7 @@ func _exert_item_text(id: StringName, cost: int) -> String:
 func short_label(id: StringName) -> String:
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(id))
 	if perform == null or perform.label.is_empty():
-		return catalog.label_for(id)
+		return catalog.label_for(id, eye_refund)
 	return tr(perform.label).replace("「", "").replace("」", "")
 
 
@@ -1049,7 +1083,7 @@ func exert_items() -> Array[StringName]:
 ## greyed, hover], [] when there is none (tests).
 func action_by_label(label: String) -> Array:
 	for id: StringName in action_buttons:
-		if catalog.label_for(id) == label or action_buttons[id].text == label:
+		if catalog.label_for(id, eye_refund) == label or action_buttons[id].text == label:
 			return [id, action_buttons[id].disabled, action_buttons[id].tooltip_text]
 	var popup: PopupMenu = exert_menu.get_popup()
 	for index: int in _exert_ids.size():
@@ -1324,6 +1358,10 @@ func _show_sentence() -> void:
 ## The strip's sentence with nothing pointed at: what the stop is about (closed up, the flow
 ## bar's), what the last beat came to, the target's next move.
 func _rest_sentence() -> String:
+	# The compact row has one line. The seal carries the full sentence and
+	# the opponent's card still shows the tag. Danger stops keep their note.
+	if _compact and flow_parts != null and not flow_parts.strip_art.is_empty():
+		return flow_parts.strip_art
 	var parts := PackedStringArray()
 	if flow_parts != null and not flow_parts.strip_note.is_empty():
 		parts.append(flow_parts.strip_note)
@@ -1355,7 +1393,7 @@ func _pointed_line() -> String:
 	var cost: int = _pointed_cost_now()
 	if cost <= 0:
 		return ""
-	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed)
+	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed, eye_refund)
 	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed), _pointed_links())
 
 
@@ -1411,11 +1449,13 @@ func _pointed_cost_now() -> int:
 	return 0
 
 
-## The busy a perform always leaves its performer in (PerformFunction.own_busy), 0 for any
-## other order.
+## The busy a perform always leaves its performer in (PerformFunction.own_busy, or the game's
+## own number for it: CombatBeatRules.perform_busy), 0 for any other order.
 static func own_busy_of(id: StringName) -> int:
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(id))
-	return 0 if perform == null else perform.own_busy
+	if perform == null or perform.own_busy <= 0:
+		return 0
+	return GameContent.catalog().pacing().beat_rules().busy_of_perform(perform.id, perform.own_busy)
 
 
 ## The sentence for a move or action `name` costing `cost` with `left` 拍 left, the target

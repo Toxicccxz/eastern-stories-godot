@@ -26,7 +26,6 @@ var beat: float = 0.0
 var seconds: float = 0.445
 var throws: int = 18
 var rest: float = 0.0
-var _step: float = 0.0
 var _pause: float = 0.0
 var _cylinder := CylinderMesh.new()
 var _sphere := SphereMesh.new()
@@ -146,17 +145,8 @@ func _drum(s: Shapes, look: Dictionary) -> void:
 
 
 func advance(delta: float, audience: Vector3, watching_artist: bool) -> void:
-	# Keep the rug fixed. If someone cuts through it, take a step across it,
-	# keeping the moving arms and their trajectories in the same local frame.
-	var local: Vector3 = transform.affine_inverse() * audience
-	var distance: float = local.length()
-	if distance > 1.65:
-		_step = 0.0
-	elif _step == 0.0:
-		_step = -1.0 if local.x + local.z > 0.0 else 1.0
-	var aside: float = _step * (1.0 - smoothstep(0.75, 1.65, distance))
-	var space := Vector3(0.84*aside, 0.047, 0.68*aside)
-	juggler.position = juggler.position.move_toward(space, delta*3.6)
+	# StreetLife moves the players together. The drum still carries from the rug.
+	var distance: float = position.distance_to(audience)
 	if sound.playing and (watching_artist or distance >= 10.0):
 		sound.stop()
 	if watching_artist:

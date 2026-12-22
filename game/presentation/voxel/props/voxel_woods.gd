@@ -448,6 +448,22 @@ func _aerial_roots(arms: PackedVector3Array, radius: float, bark: Array[String])
 			var a := i+j*TAU/count
 			var at := Vector3(0.09*cos(a),-length*0.5,0.09*sin(a))
 			s.box(node,at,Vector3(width,length,width),strand)
+		if data.has("wishes") and i % 2 == 0 and hang > 0.69:
+			# A folded slip is tied to the young root, clear of the path below.
+			# Keep this deterministic without consuming the canopy's random stream.
+			var knot := Vector3(0.09*cos(i), -hang + 0.37, 0.09*sin(i))
+			s.box(node, knot, Vector3(0.16,0.083,0.14), "bd8135")
+			if i % 6 == 0:
+				s.lantern(node, knot - Vector3.UP*0.263, false, "ff672a:glow", 0.78)
+			else:
+				var tag := Vector3(knot.x,knot.y-0.191,knot.z)
+				s.box(node, tag, Vector3(0.196,0.32,0.087), "c79750")
+				for j: int in 3:
+					s.box(node, tag + Vector3(0,0.092-0.081*j,0), Vector3(0.079,0.031,0.091), "713125")
+				for side: int in [-1,1]:
+					var drop := 0.47 + 0.132 * ((i + side + 2) % 3)
+					var tie := knot + Vector3(side*0.13, -drop*0.5, 0)
+					s.tilted_box(node, tie, Vector3(0.087,drop,0.05), data["wishes"], Vector3(0.09*side,0,0.25*side))
 		if ambience != null:
 			ambience.sway(node,i*2.4,0.034)
 
@@ -607,6 +623,11 @@ func _mossy_rock(w: float, d: float) -> void:
 	var moss: Array = _colors("moss",["4b6a36","58773d","6a8a46","3f5c30"])
 	var tall: float = float(data.get("tall",0.65))
 	var h: float = tall*minf(w,d)
+	if data.get("flowstone",false):
+		preload("res://presentation/voxel/props/voxel_flowstone.gd").new(s,root,rock).pillar(w,d,h,moss)
+		if data.get("fern",true):
+			_fern_at(Vector3(-w*0.55,0,d*0.3),0.7)
+		return
 	s.shard(root,Vector3(0,h*0.42,0),Vector3(w,h,d),_pick(rock),rng.randi(),rng.randf()*TAU)
 	s.shard(root,Vector3(w*0.3,h*0.25,d*0.25),Vector3(w*0.45,h*0.5,d*0.4),_pick(rock),rng.randi(),rng.randf()*TAU)
 	s.shard(root,Vector3(0,h*0.9,0),Vector3(w*0.8,0.08,d*0.75),_pick(moss),rng.randi(),rng.randf()*TAU)
@@ -1043,8 +1064,26 @@ func _vines(w: float) -> void:
 			s.box(vine,Vector3(side*0.08+sin(y*1.7)*0.05,-y-0.1,0.02),Vector3(0.14,0.06,0.1),String(leaves[leaf%leaves.size()]))
 			y += 0.28
 			leaf += 1
+		if i == (int(data.get("count",5)) >> 1) and data.has("cord"):
+			_tie(vine, minf(length*0.62,top*0.53),String(data["cord"]))
 		if ambience != null:
 			ambience.sway(vine,i*1.3,float(data.get("swing",0.06)))
+
+
+## A sun-bleached knot at the middle tendril, two ribbons of unequal
+## length left on it. The knot and tails ride the same strand.
+func _tie(vine: Node3D, drop: float, dye: String) -> void:
+	var p := Vector3(sin(drop*1.7)*0.05,-drop,0.088)
+	for side: int in [-1,1]:
+		var loop := p+Vector3(side*0.18,0.062,0.0)
+		for j: int in 12:
+			var a := TAU*j/12.0
+			s.box(vine,loop+Vector3(0.15*cos(a),0.088*sin(a)+side*0.084*cos(a),0),Vector3(0.091,0.069,0.089),dye)
+		for i: int in (12 if side<0 else 9):
+			var tail := Vector3(side*(0.045+0.11*sin(i*0.30)),-0.1*i,0.062*sin(i*0.69))
+			s.box(vine,p+tail,Vector3(0.107,0.115,0.056),"ce693e" if i==7 else dye)
+	s.box(vine,p,Vector3(0.204,0.173,0.19),"ac3926")
+	s.box(vine,p+Vector3(0,0,0.1),Vector3(0.114,0.048,0.034),"ffa65a")
 
 
 ## A thick creeper hangs from the crook of a splintered trunk. Its
@@ -1428,6 +1467,87 @@ func _cloud_pine(variant: int) -> void:
 	crown.ellipsoid(spine[-1]-pivot,Vector3(1.076,0.39,0.855),greens.slice(maxi(0,greens.size()-4)),variant)
 	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
 
+## An old cypress. Long bark plates twist around a crooked trunk. Its lower
+## arms are almost bare, while the younger forks hold fans of upright sprays.
+func _old_cypress(variant: int) -> void:
+	root.set_meta("species","cypress")
+	var vary := Shapes.spot_rng(root.position,variant)
+	var greens: Array[String] = ["153330","205045","307053","55874e","85a64d","b5c861"]
+	if not data.get("colors",[]).is_empty():
+		greens.assign(data["colors"])
+	var tips: Array[String] = greens.slice(1) if greens.size()>4 else greens
+	var wood := VoxelCellSurface.new()
+	wood.cell_size = 0.084
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.184
+	crown.leafy = true
+	var pivot := Vector3.UP*2.45
+	var turn := Basis(Vector3.UP,variant*2.4)
+	var lean := vary.randf_range(0.52,1.15)
+	var spine: Array[Vector3] = [
+		Vector3.ZERO,Vector3(0.03,0.86,0),Vector3(-0.10,1.9,0.08),
+		Vector3(0.31,2.68,0.11),Vector3(0.11,3.55,-0.05),Vector3(0.62,4.17,-0.13),
+		Vector3(0.45,5.03,0.09),Vector3(0.74,5.75,0.12),Vector3(0.54,6.49,0.22)]
+	for i: int in spine.size():
+		spine[i] = turn*(spine[i]*Vector3(lean,1.0,1.0))
+	_cypress_bark(wood,spine,variant)
+
+	# Dry snag below the living wood. The broken tip has weathered silver.
+	var stub := spine[2]+turn*Vector3(-0.67,0.39,0.1)
+	_locust_limb(wood,spine[2],stub,0.129,"573828")
+	_locust_limb(wood,stub,stub+turn*Vector3(-0.22,0.29,-0.08),0.081,"a38d6c")
+	for i: int in 8:
+		var stem := spine[2+i/2].lerp(spine[3+i/2],0.28 if i%2==0 else 0.82)
+		var angle := i*2.4+vary.randf_range(-0.35,0.35)
+		var out := turn*Vector3(cos(angle),0,sin(angle))
+		var side := out.cross(Vector3.UP)
+		var reach := vary.randf_range(1.27,1.68)-0.095*i
+		var elbow := stem+out*reach*0.46+Vector3.UP*0.47
+		var joint := elbow+out*reach*0.43+side*vary.randf_range(-0.38,0.38)
+		joint.y += -0.17+0.055*i
+		_locust_limb(wood,stem,elbow,0.166-0.009*i,"503426")
+		_locust_limb(wood,elbow,joint,0.113,"694432")
+		for fan: int in range(-1,2):
+			var tip := joint+side*fan*0.36+out*(0.31 if fan==0 else 0.12)
+			tip.y += vary.randf_range(0.19,0.51)+0.042*i
+			_locust_limb(wood,joint,tip,0.083,"53372d")
+			var salt := variant*29+i*3+fan
+			crown.ellipsoid(tip-pivot,Vector3(0.38,0.32,0.36),greens,salt)
+			var shoot := tip+out*0.16+side*fan*0.12+Vector3.UP*vary.randf_range(0.21,0.42)
+			crown.ellipsoid(shoot-pivot,Vector3(0.24,0.38,0.23),tips,salt+7)
+	for i: int in 4:
+		var fork := turn*Vector3(cos(i*2.4),0,sin(i*2.4))
+		var top := spine[-1]-Vector3.UP*0.23*i+fork*0.14*i
+		crown.ellipsoid(top-pivot,Vector3(0.39,0.51,0.38),tips,variant+i)
+	_mesh_node(wood.mesh(),tree_shapes.still_material()).name = "CypressWood"
+	var leaves := _mesh_node(crown.mesh(),tree_shapes.material())
+	leaves.name = "CypressCrown"
+	leaves.position = pivot
+
+
+## Cut the stem in horizontal sections. A dark seam winds up between each
+## pair of pale strips, continuing over the bends and into the next section.
+func _cypress_bark(wood: VoxelCellSurface, spine: Array[Vector3], variant: int) -> void:
+	var bark: Array[Color] = [Color("352421"),Color("533326"),Color("764e39"),Color("94664a"),Color("a88665")]
+	for i: int in range(1,spine.size()):
+		var a := spine[i-1]/wood.cell_size
+		var b := spine[i]/wood.cell_size
+		for y: int in range(roundi(a.y),roundi(b.y)):
+			var center := a.lerp(b,inverse_lerp(a.y,b.y,float(y)))
+			var radius := maxf(1.4,3.23-0.029*y)+maxf(0.0,1.15-y*0.12)
+			var ring := ceili(radius)
+			for x: int in range(-ring,ring+1):
+				for z: int in range(-ring,ring+1):
+					var v := Vector2(x,z)
+					var rib := v.angle()*9.0+y*0.16+variant
+					var ridge := cos(rib)
+					if v.length()>radius+ridge*0.35:
+						continue
+					var tone := 0 if ridge< -0.48 else (1+posmod(roundi(rib/TAU),3))
+					if ridge>0.86 and y%17<6:
+						tone = 4
+					wood.cells[Vector3i(roundi(center.x)+x,y,roundi(center.z)+z)] = bark[tone]
+
 ## One tree placed by hand (a ring round a clearing, a pine marked by knives): `species`,
 ## `scale`, `variant`; `marks` cuts pale slashes in its bark toward +z (epath1.c's 记号).
 func _lone_tree() -> void:
@@ -1470,6 +1590,9 @@ func _lone_tree() -> void:
 	if species in ["mountain_pine","old_pine"] and data.get("layered",false):
 		_cloud_pine(variant)
 		return
+	if species=="cypress" and data.get("layered",false):
+		_old_cypress(variant)
+		return
 	if data.get("layered", false) and data.get("colors", []).size() == 8:
 		Boughs.new().build(root, species, variant, data["colors"], ambience, leaf_fall)
 		return
@@ -1509,6 +1632,10 @@ func _notice_post(w: float) -> void:
 	var tilt: float = float(data.get("tilt",0.0))
 	if tilt != 0.0:
 		root.rotation.z = tilt
+	if data.has("trigram"):
+		const TrigramPost = preload("res://presentation/voxel/props/voxel_trigram_post.gd")
+		TrigramPost.new(s, root).build(data, wood)
+		return
 	var worn: float = float(data.get("worn",0.0))
 	s.tilted_box(root,Vector3(0,0.75,0),Vector3(0.14,1.5,0.14),String(wood[0]),Vector3(0,0,0.04))
 	s.box(root,Vector3(0,1.42,0.04),Vector3(maxf(w,0.9),0.62,0.08),String(wood[2]))
@@ -1533,6 +1660,42 @@ func _notice_post(w: float) -> void:
 		title.outline_size = 0
 		root.add_child(title)
 
+## Low tilled rows in the field beyond a cut-away building. Each ridge
+## has its own run of shoots, interrupted by small stretches of bare sand.
+func _furrows(w: float, d: float, soil: Array) -> void:
+	var local := Shapes.spot_rng(root.position, 649)
+	var n := ceili(w/1.79)
+	var span := w/n
+	for i: int in n:
+		var x := (i+0.5)*span-w/2
+		var z := -d/2
+		while z < d/2-0.01:
+			var length := minf(d/2-z,local.randf_range(1.45,2.67))
+			var bed := Vector3(x,0.024,z+length*0.5)
+			z += length
+			# The centre is under the building. Leave that part of the backdrop plain.
+			if absf(x)+span*0.5 < w*0.2 and absf(bed.z)+length*0.5 < d*0.17:
+				continue
+			var width := span*local.randf_range(0.76,0.96)
+			s.box(root,bed,Vector3(width,0.059,length),soil[local.randi_range(1,soil.size()-1)])
+			var top := bed+Vector3(local.randf_range(-0.069,0.069),0.063,0)
+			s.box(root,top,Vector3(width*0.746,0.079,length),soil[local.randi_range(1,soil.size()-1)])
+			if local.randf() < 0.13:
+				continue
+			var runner := top+Vector3(local.randf_range(-0.33,0.33),0.057,0)
+			s.box(root,runner,Vector3(0.068,0.042,length),"61742b")
+			var leaves := local.randi_range(3,6)
+			for j: int in leaves:
+				var side := 2*(j%2)-1
+				var start := runner+Vector3(side*local.randf_range(0.076,0.398),local.randf_range(0.017,0.084),(float(j)/leaves-0.5)*length)
+				var angle := Vector3(0.22,local.randf_range(-0.78,0.78),side*0.19)
+				var leaf: String = ["2c5429","395e24","50732d","688436","8d9a36"][local.randi_range(0,4)]
+				s.tilted_box(root,start,Vector3(local.randf_range(0.34,0.66),0.066,0.362),leaf,angle)
+				if j == 3:
+					s.tilted_box(root,start+Vector3.UP*0.033,Vector3(0.257,0.073,0.421),leaf,angle)
+				if j == 1 and local.randf()<0.127:
+					s.box(root,start+Vector3.UP*0.061,Vector3(0.127,0.083,0.113),"efb02e")
+
 ## The ground far below (under a tree's crown, a ledge): a slab of forest floor and the
 ## tops of the trees on it, set down by `elevation` into the haze, a lighter `clearing` patch
 ## (`roofs`: that many little houses in it, a town far below).
@@ -1547,6 +1710,8 @@ func _far_ground(w: float, d: float) -> void:
 		_grass_swells(w, d, floor_colors)
 		return
 	s.box(root,Vector3(0,-0.2,0),Vector3(w,0.4,d),String(floor_colors[0]))
+	if data.get("furrows",false) and floor_colors.size() > 1:
+		_furrows(w, d, floor_colors)
 	if data.has("clearing"):
 		var c: Array = data["clearing"]
 		s.box(root,Vector3(float(c[0]),0.01,float(c[1])),Vector3(float(c[2]),0.04,float(c[3])),String(data.get("clearing_color","5f7a3e")))
@@ -1561,6 +1726,8 @@ func _far_ground(w: float, d: float) -> void:
 			var at := Vector3(float(c[0])+rng.randf_range(-0.42,0.42)*float(c[2]),0,float(c[1])+rng.randf_range(-0.42,0.42)*float(c[3]))
 			s.box(root,at+Vector3(0,0.3,0),Vector3(size.x,0.6,size.y),_pick(_colors("walls",["c8c0ac","b8b09c","d0c8b4"])))
 			s.box(root,at+Vector3(0,0.68,0),Vector3(size.x+0.2,0.2,size.y+0.2),_pick(_colors("roof_colors",["4a4e50","3e4446","565a58"])))
+	if data.has("lane"):
+		preload("res://presentation/voxel/props/voxel_lane.gd").draw(s, root, ambience, data["lane"], w, d)
 	var crowns: Array = _colors("crowns",["1f3a2c","2b4b35","264430","345a3b"])
 	var pines: bool = data.get("pines", false)
 	var grove := Shapes.spot_rng(root.position, 49)
@@ -1804,8 +1971,8 @@ func _turf_shelves(tones: Array) -> void:
 						terrain.add_child(tree)
 						tree.position = spot-Vector3.UP*0.27
 						tree.rotation.y = -dir.x*PI/2.0+0.14*((mark>>2)%7-3)
-						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))
 						var choice: Dictionary = grove[(mark>>8)%grove.size()]
+						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))*float(choice.get("scale",1.0))
 						Boughs.new().build(tree,choice["species"],mark,choice["colors"],ambience,leaf_fall)
 						terrain.occluders.append({"node":tree})
 				if garden and row>0 and mark%9<5:

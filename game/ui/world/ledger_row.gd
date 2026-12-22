@@ -59,6 +59,12 @@ var _open: float = 0.0
 var _plate_end: float = 0.0
 ## The aside has its own line over the plates (no room beside them).
 var _aside_over: bool = false
+## A long heading can wrap above the note, with the figure at the end of its last line.
+var _title_lines: TextParagraph
+var _aside_lines: TextParagraph
+var _wrap_width: float = -1.0
+var _heading_height: float = LINE
+var _last_width: float = 0.0
 ## A companion the focus is handed to once the line has opened (focus_companion()).
 var _hand_on: Control
 ## Seconds since the line was ticked, and since it began to leave (< 0: it stays).
@@ -217,11 +223,55 @@ func _pointed() -> void:
 		grab_focus()
 
 
+## Called after setting a heading whose full wording matters (a teacher's training routes).
+## Keep the usual dotted line when it fits. Otherwise the figure takes a line of its own
+## only when it cannot stand beside the last words.
+func wrap_caption() -> void:
+	if not resized.is_connected(_check_width):
+		resized.connect(_check_width)
+		theme_changed.connect(wrap_caption)
+	_wrap_width = size.x
+	_title_lines = null
+	_aside_lines = null
+	_heading_height = LINE
+	queue_redraw()
+	var width: float = size.x - _begin()
+	if width <= 0.0:
+		return
+	var font: Font = get_theme_default_font()
+	var px: int = get_theme_default_font_size()
+	if font.get_string_size(aside, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		_aside_lines = _wrap(aside, width, font, px)
+	var number: float = font.get_string_size(figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if title.is_empty() or font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0 + number <= width:
+		return
+	_title_lines = _wrap(title, width, font, px)
+	_heading_height = _title_lines.get_size().y + 6.0
+	_last_width = _title_lines.get_line_size(_title_lines.get_line_count() - 1).x
+	if not figure.is_empty() and _last_width + 8.0 + number > width:
+		_heading_height += font.get_height(px)
+		_last_width = 0.0
+	_heading_height = maxf(_heading_height, LINE)
+
+
+func _check_width() -> void:
+	if not is_equal_approx(_wrap_width, size.x):
+		wrap_caption()
+
+
+static func _wrap(value: String, width: float, font: Font, px: int) -> TextParagraph:
+	var lines := TextParagraph.new()
+	lines.width = width
+	lines.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	lines.add_string(value, font, px)
+	return lines
+
+
 ## The line's height now. A Button's minimum is its own (the script's _get_minimum_size() is
 ## not asked), so the line keeps it as its custom minimum, set again each frame:
 ## ResponsivePanelLayout writes minimums back as it first saw them.
 func _tall() -> float:
-	return (LINE + _opened() * _eased()) * (1.0 - _fold())
+	return (_heading_height + _opened() * _eased()) * (1.0 - _fold())
 
 
 ## How much opens: the note's lines, the aside's own line when it has one, and the foot.
@@ -230,7 +280,10 @@ func _tall() -> float:
 func _opened() -> float:
 	if note.is_empty() and act.is_empty() and aside.is_empty() and companions.is_empty() and _left() <= _begin():
 		return 0.0
-	return maxf(OPENED, NOTE_ROOM + (ASIDE_LINE if _aside_over else 0.0) + _foot_tall())
+	var aside_room: float = ASIDE_LINE if _aside_over else 0.0
+	if _aside_lines != null:
+		aside_room = _aside_lines.get_size().y + 4.0
+	return maxf(OPENED, NOTE_ROOM + aside_room + _foot_tall())
 
 
 ## The foot's height: the act's plate, or the tallest companion standing there.
@@ -276,7 +329,7 @@ func _process(delta: float) -> void:
 		if companion.get_parent() == self:
 			var room: Vector2 = companion.get_combined_minimum_size()
 			companion.size = room
-			companion.position = Vector2(right - room.x, LINE + _opened() - room.y - 4.0)
+			companion.position = Vector2(right - room.x, _heading_height + _opened() - room.y - 4.0)
 			right -= room.x + 10.0
 			# → from the line reaches it; ← and ↑ come back (on a number box ← steps it:
 			# PadSupport, so ↑ is the way back there); → goes on to the one right of it, the
@@ -340,7 +393,13 @@ func _draw() -> void:
 	var between: float = size.x - begin - figure_wide
 	var name_room: float = maxf(between - (40.0 if name_whole <= between - 40.0 else 12.0), 40.0)
 	var name_wide: float = minf(name_whole, name_room)
-	draw_string(font, Vector2(begin, base), title, HORIZONTAL_ALIGNMENT_LEFT, name_room, px, Color(UiPalette.LACQUER if ticked else UiPalette.INK, fade))
+	var ink := Color(UiPalette.LACQUER if ticked else UiPalette.INK, fade)
+	if _title_lines != null:
+		_title_lines.draw(get_canvas_item(), Vector2(begin, 0.0), ink)
+		name_wide = _last_width
+		base = _heading_height - 6.0 - font.get_descent(px)
+	else:
+		draw_string(font, Vector2(begin, base), title, HORIZONTAL_ALIGNMENT_LEFT, name_room, px, ink)
 	draw_string(font, Vector2(size.x - figure_wide, base), figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.INK_SOFT if dull else UiPalette.INK, fade))
 	var dot: float = begin + name_wide + 10.0
 	while dot < size.x - figure_wide - 10.0:
@@ -354,14 +413,15 @@ func _draw() -> void:
 	if eased <= 0.0:
 		return
 	# Read: a red stroke under the name, then what opens.
-	draw_rect(Rect2(begin, LINE - 4.0, name_wide * eased, 3.0), UiPalette.LACQUER)
+	var stroke: float = name_wide if _title_lines == null else size.x - begin
+	draw_rect(Rect2(begin, _heading_height - 4.0, stroke * eased, 3.0), UiPalette.LACQUER)
 	if eased < 0.55 or _opened() <= 0.0:
 		return
 	var show: float = clampf((eased - 0.55) / 0.45, 0.0, 1.0)
 	var left: float = begin
 	var picture: Texture2D = null if icons == null or item.is_empty() else icons.icon(item)
 	if picture != null:
-		var tile := Rect2(begin, LINE + 2.0, 48.0, 48.0)
+		var tile := Rect2(begin, _heading_height + 2.0, 48.0, 48.0)
 		draw_rect(tile, Color(UiPalette.PAPER_TILE, show))
 		draw_rect(tile, Color(UiPalette.PAPER_SIDE, show), false, 1.0)
 		draw_texture_rect(picture, tile.grow(-3.0), false, Color(1, 1, 1, show))
@@ -375,11 +435,13 @@ func _draw() -> void:
 		lines.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 		lines.add_string(note, font, px)
 		tooltip_text = note if lines.get_line_count() > 2 else ""
-		lines.draw(get_canvas_item(), Vector2(left, LINE + 2.0), Color(UiPalette.INK_SOFT, show))
+		lines.draw(get_canvas_item(), Vector2(left, _heading_height + 2.0), Color(UiPalette.INK_SOFT, show))
 	var foot_tall: float = _foot_tall()
-	var foot: float = LINE + _opened() - foot_tall
+	var foot: float = _heading_height + _opened() - foot_tall
 	var act_wide: float = 0.0 if act.is_empty() else font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28.0
-	if not aside.is_empty() and _aside_over:
+	if _aside_lines != null:
+		_aside_lines.draw(get_canvas_item(), Vector2(left, foot - _aside_lines.get_size().y - 4.0), Color(UiPalette.INK_SOFT, show))
+	elif not aside.is_empty() and _aside_over:
 		draw_string(font, Vector2(left, foot - ASIDE_LINE + (ASIDE_LINE - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), aside, HORIZONTAL_ALIGNMENT_LEFT, size.x - left, px, Color(UiPalette.INK_SOFT, show))
 	elif not aside.is_empty():
 		draw_string(font, Vector2(left, foot + (foot_tall - 4.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), aside, HORIZONTAL_ALIGNMENT_LEFT, maxf((_plate_end if _plate_end > 0.0 else size.x) - left - act_wide - 12.0, 40.0), px, Color(UiPalette.INK_SOFT, show))

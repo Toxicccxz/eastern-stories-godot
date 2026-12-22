@@ -3,7 +3,12 @@ extends RefCounted
 ## Furniture: what stands on a blocked box of the map layout (its `look`, read from the
 ## scene's Furnishings nodes). The box is the footprint; these forms only render it.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const VacantStudy = preload("res://presentation/voxel/props/voxel_vacant_study.gd")
+const StrawCot = preload("res://presentation/voxel/props/voxel_straw_cot.gd")
+const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
+const TeaHouse = preload("res://presentation/voxel/props/voxel_tea_house.gd")
+const Dining = preload("res://presentation/voxel/props/voxel_dining.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
@@ -33,6 +38,11 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w*0.4,w*0.4]:
 				for z: float in [-d*0.35,d*0.35]:
 					s.box(root,Vector3(x,0.43,z),Vector3(0.15,0.86,0.15),_shade(wood,0.3,"765138"))
+			if data.has("awning"):
+				_desk_awning(w, d, data["awning"])
+			if data.get("stonework", false):
+				_masons_bench(w, d)
+				return true
 			# Tucked seats remain inside the authored table collision footprint; `askew` (a seed)
 			# leaves them pushed back and turned, as the last sitters left them.
 			var served: bool = data.get("set","") in Tableware.SETTINGS
@@ -56,6 +66,17 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(seat,Vector3(0,0.42,0),Vector3(w*0.69,0.12,d*0.27),_shade(wood,0.12,"987149"))
 				for x: float in [-w*0.26,w*0.26]:
 					s.box(seat,Vector3(x,0.19,0),Vector3(0.13,0.38,0.17),_shade(wood,0.4,"654933"))
+			if data.get("reading", false):
+				_book(Vector3(-w*0.24,1.045,-0.12),"365155")
+				_book(Vector3(-w*0.21,1.145,-0.096),"b77938")
+				# An unrolled letter between a pair of turned wooden rods.
+				s.box(root,Vector3(0.24,1.013,0.04),Vector3(0.62,0.035,0.49),"f1dba1")
+				for side: int in [-1,1]:
+					s.box(root,Vector3(0.24+0.316*side,1.035,0.04),Vector3(0.067,0.068,0.55),"864531")
+				for i: int in 5:
+					s.box(root,Vector3(0.422-0.088*i,1.036,-0.015),Vector3(0.028,0.011,0.30-0.035*(i%3)),"49382a")
+				s.box(root,Vector3(0.09,1.036,0.20),Vector3(0.063,0.01,0.063),"af3017")
+				return true
 			# `set`: what is on it instead (VoxelLife draws it); a plain setting otherwise.
 			if data.has("set"):
 				return true
@@ -85,6 +106,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				for bead: int in 7:
 					s.box(root,Vector3(-w*0.23-0.30+bead*0.1,1.47,(row-0.5)*0.12),Vector3(0.06,0.06,0.07),"b29462")
 		"shelf":
+			if data.has("dust_marks"):
+				VacantStudy.shelf(s, root, w, d, String(data.get("wood", "462e27")), String(data["dust_marks"]))
+				return true
 			if data.has("valance"):
 				Textiles.new().valance(s,root,w,d,String(data["valance"]))
 			# `wood`: the shelves' own wood, the back board darker.
@@ -96,6 +120,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,y,0),Vector3(w,0.1,d),_shade(wood,0.02,"755137"))
 				if y>2.5:
 					continue
+				if data.has("cases"):
+					_book_cases(w,d,y,String(data["cases"]))
+					continue
 				if data.get("boots",false):
 					# `boots` (boots.c: 大柜台后面的架子上放满了各式的皮靴): pairs of leather boots, toe out.
 					for x: int in floori(w/0.42):
@@ -104,7 +131,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 						for side: float in [-0.07,0.07]:
 							s.box(root,pair+Vector3(side,0.2,-0.04),Vector3(0.11,0.4,0.16),leather)
 							s.box(root,pair+Vector3(side,0.05,0.08),Vector3(0.11,0.1,0.18),leather)
-							s.box(root,pair+Vector3(side,0.38,-0.04),Vector3(0.12,0.04,0.17),"8a6a4a")
+							s.box(root,pair+Vector3(side,0.38,-0.04),Vector3(0.12,0.04,0.17),"d7934d" if x%3 else "a85632")
+							s.box(root,pair+Vector3(side,0.014,0.025),Vector3(0.118,0.033,0.303),"c58f5e")
 					continue
 				for x: int in floori(w/0.62):
 					var jar := Vector3(-w/2+0.38+x*0.62,y+0.07,0)
@@ -117,6 +145,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,jar+Vector3(0,h,0),Vector3(0.26,0.08,0.26),"a75b43")
 					s.box(root,jar+Vector3(0,h*0.50,0.177),Vector3(0.12,0.18,0.018),"dcc598")
 		"bed":
+			if data.get("straw_cot",false):
+				StrawCot.new().build(s,root,w,d,String(data.get("quilt","72513a")))
+				return true
 			# Plain guest-room bed inside its authored blocked footprint, head at -x.
 			s.box(root,Vector3(0,0.24,0),Vector3(w,0.48,d),"7a573c")
 			s.box(root,Vector3(0,0.52,0),Vector3(w-0.16,0.14,d-0.16),"e4d9bf")
@@ -132,6 +163,24 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w/2+0.08,w/2-0.08]:
 				for z: float in [-d/2+0.08,d/2-0.08]:
 					s.box(root,Vector3(x,0.5,z),Vector3(0.16,1.0 if x<0 else 0.86,0.16),"5c3f2b")
+			if data.has("stitch"):
+				# A doubled cuff with a running lozenge stitch and a rolled blanket at the foot.
+				var yarn := String(data["stitch"])
+				for i: int in 2:
+					s.box(root,Vector3(w*(-0.197+0.052*i),0.71,0),Vector3(0.14,0.057,d-0.16),"e9d9af" if i==0 else yarn)
+				for i: int in 7:
+					var z := (i-3)*(d-0.28)/7.0
+					s.box(root,Vector3(-0.19*w,0.743,z),Vector3(0.102,0.013,0.058),quilt)
+					s.box(root,Vector3(-0.19*w,0.742,z),Vector3(0.05,0.013,0.117),quilt)
+				var roll := Vector3(w*0.362,0.798,0)
+				s.box(root,roll,Vector3(0.32,0.216,d*0.75),quilt)
+				s.box(root,roll+Vector3.UP*0.129,Vector3(0.232,0.063,d*0.75),quilt)
+				for side: int in [-1,1]:
+					s.box(root,roll+Vector3(0,0.018,side*d*0.224),Vector3(0.333,0.30,0.065),yarn)
+					s.box(root,roll+Vector3(0,0,side*d*0.38),Vector3(0.19,0.10,0.025),"efe0c3")
+				for slat: int in 9:
+					var z := (slat-4)*(d-0.34)/9.0
+					s.box(root,Vector3(-w/2+0.134,1.09,z),Vector3(0.047,0.368,0.081),"ae7541")
 			if data.has("drape"):
 				Textiles.new().bed(s,root,w,d,String(data["drape"]))
 			elif data.has("canopy"):
@@ -146,6 +195,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,1.6,0),Vector3(0.03,1.7,d-0.2),gauze)
 				for x: float in [-w*0.35,w*0.35]:
 					s.box(root,Vector3(x,1.8,d/2-0.06),Vector3(w*0.22,1.3,0.03),gauze)
+		"embroidery_frame":
+			Embroidery.new().desk(s,root,data,w,d)
 		"writing_desk":
 			# `wood`: the desk's and its stool's own wood.
 			var wood: String = String(data.get("wood",""))
@@ -154,6 +205,30 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(0,1.251,-d*0.15),Vector3(w*0.96,0.025,d*0.65),tone)
 			# A tucked stool, open paper, stitched books, inkstone and two brushes.
 			_stool(Vector3(0,0,d*0.34),0.64,_shade(wood,0.1,"896b49"),_shade(wood,0.3,"71513a"))
+			if data.has("brush_rest"):
+				VacantStudy.desk(s, root, w, d, String(data["brush_rest"]), ambience)
+				return true
+			if data.has("pulse_pillow"):
+				_consultation(w, d, 1.264 if data.has("cloth") else 1.245, String(data["pulse_pillow"]))
+				return true
+			if data.get("lots",false):
+				preload("res://presentation/voxel/props/voxel_shrine_props.gd").divination(s,root,w,d)
+				return true
+			if data.get("register",false):
+				_register(w,d)
+				return true
+			if data.get("storyteller",false):
+				_storyteller(w,d)
+				return true
+			if data.get("memorials",false):
+				_memorials(w,d)
+				return true
+			if data.get("copying",false):
+				_copy_roll(w,d,data.get("lamp",false))
+				return true
+			if data.get("tea_pair",false):
+				Tableware.new(s,root,ambience).tea_pair(Vector3(0,1.245,-d*0.15))
+				return true
 			s.box(root,Vector3(-w*0.15,1.25,-d*0.16),Vector3(w*0.4,0.035,d*0.40),"e4d8af")
 			for x: float in [-w*0.34,w*0.04]:
 				s.box(root,Vector3(x,1.28,-d*0.16),Vector3(0.06,0.06,d*0.46),"95714b")
@@ -194,6 +269,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(x,0.85,0.05),Vector3(0.14,0.12,0.14),"e3d5b4")
 				s.box(root,Vector3(x,0.914,0.05),Vector3(0.085,0.012,0.085),"756248")
 		"travel_chest":
+			if data.has("empty_box"):
+				VacantStudy.case_open(s, root, w, d, String(data["empty_box"]))
+				return true
 			_chest(w,d)
 			if data.get("packed",true):
 				s.box(root,Vector3(-w*0.15,0.94,0),Vector3(w*0.48,0.30,d*0.65),tone)
@@ -269,6 +347,12 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					for leaf: int in 3:
 						s.tilted_box(panel,Vector3(stem+0.08,tall*0.4+leaf*tall*0.17,0.115),Vector3(pw*0.28,0.055,0.02),tone,Vector3(0,0,-0.45))
 		"wall_scroll":
+			if data.has("terrain"):
+				_terrain_chart(w,String(data["terrain"]),String(data.get("marker","")))
+				return true
+			if data.get("aureole",false):
+				_gilt_portrait(w,data)
+				return true
 			if data.get("rope",false):
 				# center.c: 整幅字画是用一条很粗的绳子挂起来的 — a thick cord from the roller's ends up
 				# to an iron hook under the beam.
@@ -281,6 +365,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,2.17,0.05),Vector3(w*0.76,1.46,0.025),"ddd3af")
 			for y: float in [1.27,3.03]:
 				s.box(root,Vector3(0,y,0.04),Vector3(w+0.16,0.07,0.09),"71563c")
+			if data.get("evening_peaks", false):
+				_evening_peaks(w)
+				return true
 			if data.has("ink"):
 				_ink_wash(w,data)
 				return true
@@ -350,7 +437,13 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"wardrobe": _wardrobe(w,d,data)
 		"bench_seat": _bench_seat(w,d,data)
 		"clutter": _clutter(w,d,data)
-		"stool": _stool(Vector3.ZERO,minf(w,d)*0.85,_wood(data,"wood",tone))
+		"stool":
+			if data.has("reading"):
+				_reading_stone(minf(w,d),String(data["reading"]))
+				return true
+			_stool(Vector3.ZERO,minf(w,d)*0.85,_wood(data,"wood",tone))
+			if data.has("diner"):
+				Dining.sit(root, ambience, data["diner"])
 		"long_bed": _long_bed(w,d,data)
 		"kang": _kang(w,d,data)
 		"grand_chair": _grand_chair(w,d,data)
@@ -367,33 +460,167 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"table_row": _table_row(w,d,data)
 		"chair_row": _chair_row(w,d,data)
 		"side_table": _side_table(w,d,data)
-		"spinning_wheel": _spinning_wheel(w,d)
+		"spinning_wheel": _spinning_wheel(w, d, String(data.get("yarn", "efe6d0")))
 		_:
 			return false
 	return true
 
+## The pulse pillow rests at the patient's edge. Behind it lie the balance,
+## its little brass pan and weight, wrapped medicine and a signed prescription.
+func _consultation(w: float, d: float, top: float, pillow: String) -> void:
+	var tray := Node3D.new()
+	tray.position = Vector3(0, top, -0.15 * d)
+	tray.scale = Vector3.ONE * minf(w / 2.96, d / 1.48)
+	root.add_child(tray)
+	if s.merged.has(root):
+		s.merge(tray, s.merged[root])
+	var pad := Vector3(0, 0.072, 0.196)
+	s.box(tray, pad, Vector3(0.82, 0.144, 0.394), pillow)
+	s.box(tray, pad + Vector3.UP * 0.089, Vector3(0.77, 0.051, 0.293), pillow)
+	for side: int in [-1, 1]:
+		s.box(tray, pad + Vector3.RIGHT * 0.352 * side, Vector3(0.032, 0.158, 0.403), "e6b262")
+		s.box(tray, pad + Vector3(0.352 * side, 0.096, 0), Vector3(0.032, 0.054, 0.306), "f4d283")
+	# The beam lies flat. Brass graduations on one arm, the pan on the other.
+	s.box(tray, Vector3(0, 0.036, -0.313), Vector3(1.087, 0.072, 0.061), "53321e")
+	for i: int in 7:
+		s.box(tray, Vector3(0.471 - i * 0.076, 0.076, -0.313), Vector3(0.017, 0.014, 0.055), "f9d68e")
+	s.box(tray, Vector3(0.224, 0.053, -0.152), Vector3(0.115, 0.106, 0.121), "ba8135")
+	s.box(tray, Vector3(-0.427, 0.073, -0.248), Vector3(0.277, 0.052, 0.272), "ebaf58")
+	s.box(tray, Vector3(-0.427, 0.106, -0.248), Vector3(0.195, 0.021, 0.188), "a76b27")
+	for i: int in 3:
+		var bundle := Vector3(-1.146 + i * 0.184, 0.086, -0.213 + i * 0.227)
+		s.box(tray, bundle, Vector3(0.397, 0.172, 0.219), ["d2a059", "b97e36", "e7bb72"][i])
+		s.box(tray, bundle + Vector3.UP * 0.094, Vector3(0.31, 0.039, 0.155), "f4cc88")
+		s.box(tray, bundle, Vector3(0.031, 0.24, 0.225), "853727")
+	var sheet := Vector3(0.877, 0.014, -0.024)
+	s.box(tray, sheet, Vector3(0.594, 0.028, 0.756), "f3dbad")
+	for i: int in 5:
+		var length := 0.427 - (i % 3) * 0.074
+		s.box(tray, sheet + Vector3(0.194 - i * 0.093, 0.022, length * 0.5 - 0.29), Vector3(0.027, 0.016, length), "654333")
+	s.box(tray, sheet + Vector3(-0.138, 0.023, 0.235), Vector3(0.097, 0.02, 0.104), "b44228")
+	s.tilted_box(tray, Vector3(1.263, 0.039, -0.013), Vector3(0.049, 0.068, 0.694), "754d2d", Vector3(0, 0.19, 0))
+
+## A half-copied text on a silk-backed roll, with ink and a vermilion seal.
+func _copy_roll(w: float, d: float, lamp: bool) -> void:
+	var p := Vector3(0,1.26,-d*0.15)
+	s.box(root,p,Vector3(w*0.5,0.03,d*0.53),"ba8541")
+	s.box(root,p+Vector3(0,0.026,0),Vector3(w*0.46,0.023,d*0.46),"f3dba5")
+	for side: int in [-1,1]:
+		var at := p+Vector3(side*w*0.25,0.06,0)
+		s.box(root,at,Vector3(0.083,0.083,d*0.63),"40201a")
+		s.box(root,at,Vector3(0.15,0.15,d*0.52),"e3c08b")
+	for i: int in 6:
+		for j: int in (2 if i==5 else 5):
+			s.box(root,p+Vector3(w*(0.17-i*0.048),0.045,d*(j-2)*0.075),Vector3(0.044+0.022*((i+j)%2),0.014,0.071),"503826")
+	s.box(root,p+Vector3(-w*0.17,0.045,d*0.12),Vector3(0.129,0.014,0.129),"c01d0f")
+	for i: int in 3:
+		_book(p+Vector3(-w*0.383,0.036+0.102*i,-0.06+i*0.045 - (0.22 if lamp else 0.0)),"215059" if i%2 else "2e3858")
+	if lamp:
+		_oil_lamp(Vector3(-w*0.36,1.245,d*0.035))
+	var cup := p+Vector3(w*0.36,0,-d*0.143)
+	s.box(root,cup+Vector3(0,0.12,0),Vector3(0.22,0.26,0.22),"846032")
+	for i: int in 3:
+		var at := cup+Vector3((i-1)*0.073,0.38-i*0.043,0)
+		s.tilted_box(root,at,Vector3(0.044,0.47,0.044),"d29857",Vector3(0,0,(1-i)*0.17))
+		s.box(root,at+Vector3((i-1)*0.04,0.24,0),Vector3(0.049,0.089,0.049),"231e1c")
+	s.box(root,p+Vector3(w*0.36,0.02,0.184),Vector3(0.36,0.068,0.24),"485250")
+	s.box(root,p+Vector3(w*0.36,0.06,0.184),Vector3(0.24,0.017,0.17),"181c21")
+
+
+## Brocade hanging: the halo, cap and beard are bands of colour in the paper.
+func _gilt_portrait(w: float, data: Dictionary) -> void:
+	var robe := String(data.get("robe","354a73"))
+	var hat := String(data.get("hat","201e1f"))
+	var beard := String(data.get("beard","f1e3c8"))
+	s.box(root,Vector3(0,2.43,0.03),Vector3(w,2.74,0.06),"296063")
+	s.box(root,Vector3(0,2.5,0.08),Vector3(w*0.84,2.25,0.046),"f2d399")
+	for y: float in [1.06,3.8]:
+		s.box(root,Vector3(0,y,0.05),Vector3(w+0.09,0.091,0.11),"532216")
+		for side: int in [-1,1]:
+			s.box(root,Vector3(side*(w*0.5+0.06),y,0.05),Vector3(0.12,0.13,0.13),"c79c49")
+	var width: Array[int] = [3,6,8,9,9,9,8,6,3]
+	for i: int in width.size():
+		s.box(root,Vector3(0,2.47+i*0.126,0.118),Vector3(w*width[i]*0.062,0.126,0.033),"d89430")
+	s.box(root,Vector3(0,2.91,0.151),Vector3(w*0.25,0.55,0.047),"ba6637")
+	s.box(root,Vector3(0,3.15,0.18),Vector3(w*0.32,0.14,0.041),hat)
+	s.box(root,Vector3(0,3.32,0.18),Vector3(w*0.18,0.21,0.041),hat)
+	s.box(root,Vector3(0,3.24,0.211),Vector3(0.081,0.11,0.025),"edc264")
+	for i: int in 5:
+		s.box(root,Vector3(0,2.537-i*0.227,0.161),Vector3(w*(0.34+minf(i,3)*0.107),0.227,0.039),robe)
+	for side: int in [-1,1]:
+		s.box(root,Vector3(side*w*0.068,2.93,0.189),Vector3(w*0.077,0.06,0.033),hat)
+		s.box(root,Vector3(side*w*0.10,2.58,0.204),Vector3(w*0.061,0.41,0.035),beard)
+		s.box(root,Vector3(side*w*0.173,2.13,0.203),Vector3(w*0.048,0.52,0.032),"d69844")
+	for i: int in 3:
+		s.box(root,Vector3(0,2.63-i*0.257,0.225),Vector3(w*(0.18-i*0.057),0.257,0.036),beard)
+	s.box(root,Vector3(-w*0.333,1.54,0.128),Vector3(0.135,0.14,0.04),"c02e13")
+
+
 ## 纺车 (farmhouse1.c: 屋角落里的纺车): a low bench, the big spoked wheel upright at one end, the
 ## spindle and a hank of thread at the other, a bobbin basket beside it.
-func _spinning_wheel(w: float, d: float) -> void:
-	s.box(root,Vector3(0,0.3,0),Vector3(w*0.8,0.08,0.3),"8a6a46")
-	for x: float in [-w*0.34,w*0.34]:
-		for z: float in [-0.1,0.1]:
-			s.box(root,Vector3(x,0.14,z),Vector3(0.07,0.28,0.07),"6e5038")
-	var hub := Vector3(-w*0.14,0.86,0)
-	for post: float in [-0.08,0.08]:
-		s.box(root,Vector3(hub.x,0.58,post),Vector3(0.07,0.56,0.05),"6e5038")
-	for spoke: int in 8:
-		var a: float = spoke*TAU/8.0
-		s.tilted_box(root,hub+Vector3(cos(a)*0.24,sin(a)*0.24,0),Vector3(0.48,0.03,0.03),"a88255",Vector3(0,0,a))
-		s.box(root,hub+Vector3(cos(a)*0.5,sin(a)*0.5,0),Vector3(0.1,0.1,0.05),"8a6a46")
-		s.box(root,hub+Vector3(cos(a+PI/8)*0.5,sin(a+PI/8)*0.5,0),Vector3(0.08,0.08,0.05),"96764e")
-	s.box(root,hub,Vector3(0.1,0.1,0.2),"5c4433")
-	s.box(root,Vector3(w*0.3,0.44,0),Vector3(0.05,0.2,0.05),"6e5038")
-	s.tilted_box(root,Vector3(w*0.3,0.56,0),Vector3(0.3,0.03,0.03),"c9b98e",Vector3(0,0,0.1))
-	s.box(root,Vector3(w*0.3,0.57,0),Vector3(0.14,0.1,0.1),"efe6d0")
-	s.tilted_box(root,Vector3(w*0.06,0.72,0),Vector3(w*0.42,0.012,0.012),"efe6d0",Vector3(0,0,-0.42))
-	s.box(root,Vector3(w*0.26,0.1,d*0.3),Vector3(0.24,0.2,0.24),"b39a5c")
-	s.box(root,Vector3(w*0.26,0.22,d*0.3),Vector3(0.18,0.06,0.18),"efe6d0")
+func _spinning_wheel(w: float, d: float, yarn: String) -> void:
+	# Treadle, forked axle and a double rim. The drive loop kisses both rims.
+	var hub := Vector3(-w * 0.125, 1.002, 0)
+	var radius := minf(0.605, w * 0.37)
+	s.box(root,Vector3(0,0.29,0),Vector3(w * 0.91,0.12,0.437),"896039")
+	for x: float in [-w * 0.35, w * 0.35]:
+		for z: float in [-0.164,0.164]:
+			s.box(root,Vector3(x,0.126,z),Vector3(0.092,0.254,0.093),"5d3821")
+	s.tilted_box(root,Vector3(0,0.12,0.325),Vector3(w * 0.69,0.063,0.17),"aa7041",Vector3(0,0,0.064))
+	for i: int in 12:
+		var a := i * TAU / 12
+		var ray := Vector3(cos(a), sin(a), 0)
+		s.tilted_box(root, hub + ray * radius * 0.5, Vector3(radius,0.038,0.04),"c6874a",Vector3(0,0,a))
+		for h: float in [-0.055,0.055]:
+			var rim := hub + ray * radius + Vector3.BACK * h
+			s.tilted_box(root, rim, Vector3(0.065,radius * 0.55,0.045),"774028",Vector3(0,0,a))
+			s.box(root, rim, Vector3(0.055,0.055,0.084),"cd9c5c")
+	for z: float in [-0.14,0.14]:
+		s.box(root,Vector3(hub.x,0.69,z),Vector3(0.079,0.76,0.077),"744323")
+	s.box(root,hub,Vector3(0.117,0.127,0.474),"583021")
+	s.box(root,hub + Vector3.BACK * 0.244,Vector3(0.077,0.081,0.046),"d69749")
+	var spindle := Vector3(w * 0.346,0.57,0.013)
+	s.box(root, spindle - Vector3.UP * 0.114, Vector3(0.086,0.27,0.075),"643b21")
+	s.box(root, spindle, Vector3(0.064,0.065,0.356),"b88048")
+	s.box(root, spindle + Vector3.BACK * 0.111, Vector3(0.141,0.136,0.161), yarn)
+	for k: int in [-1,1]:
+		var a := hub + Vector3(0.095,radius * k,0)
+		var b := spindle + Vector3(0,0.055 * k,0.051)
+		s.tilted_box(root,(a+b)*0.5,Vector3(a.distance_to(b),0.018,0.018),yarn,Vector3(0,0,atan2(b.y-a.y,b.x-a.x)))
+	var basket := Vector3(w * 0.269, 0.098, d * 0.315)
+	s.box(root, basket, Vector3(0.43,0.19,0.34),"ba8449")
+	s.box(root, basket + Vector3.UP * 0.092, Vector3(0.48,0.045,0.38),"88542a")
+	for i: int in 4:
+		s.box(root,basket + Vector3(i%2*0.19-0.096,0.14+i*0.011,(i>>1)*0.139-0.068),Vector3(0.179,0.143,0.135),[yarn,"c34f31","407787",yarn][i])
+
+## A short, patched awning over the back of a recorder's desk. Both
+## uprights belong to the same footprint as the table.
+func _desk_awning(w: float, d: float, cloth: Array) -> void:
+	var back := -d * 0.42
+	for side: int in [-1,1]:
+		var x := side * (w * 0.5 - 0.09)
+		s.box(root,Vector3(x,1.42,back),Vector3(0.12,2.84,0.12),"612f21")
+		s.box(root,Vector3(x,2.81,back),Vector3(0.155,0.15,0.16),"c5a057")
+		s.tilted_box(root,Vector3(x,2.29,back+0.4),Vector3(0.072,1.08,0.082),"72422a",Vector3(0.83,0,0))
+		s.box(root,Vector3(x,2.68,0),Vector3(0.081,0.08,d+0.61),"9a6b3d")
+	var width := w + 0.56
+	for stripe: int in 9:
+		var x := (stripe-4)*width/9.0
+		var colour := String(cloth[stripe%cloth.size()])
+		for row: int in 5:
+			var z := (row-2) * (d+0.6)/5.0
+			var sag := (4-absf(stripe-4))*0.027
+			s.box(root,Vector3(x,2.92-0.046*row-sag,z),Vector3(width/9.0,0.073,(d+0.6)/5.0),colour)
+		var drop := 0.19 if stripe%2 else 0.28
+		s.box(root,Vector3(x,2.77-drop*0.5,d*0.5+0.26),Vector3(width/9.0,drop,0.052),colour)
+		s.box(root,Vector3(x,2.77-drop,d*0.5+0.28),Vector3(width/9.0,0.051,0.058),"eeb651")
+	# A brass-bound cash box at one end, beside the ledger.
+	var box := Vector3(-w*0.34,1.14,-0.08)
+	s.box(root,box,Vector3(0.57,0.28,0.42),"64281c")
+	for side: int in [-1,1]:
+		s.box(root,box+Vector3.RIGHT*side*0.17,Vector3(0.046,0.298,0.434),"ca883c")
+	s.box(root,box+Vector3.BACK*0.22,Vector3(0.096,0.106,0.031),"fac262")
+
 
 ## The colours of a lacquered or plain piece: `top`, `legs`, `trim` (defaults plain wood).
 func _wood(look: Dictionary, key: String, fallback: String) -> String:
@@ -470,6 +697,12 @@ func _chest(w: float, d: float) -> void:
 ## 八仙桌: a square table for eight, its apron and corner brackets; black lacquer inlaid with
 ## gold where a grand house has it (`top`, `legs`, `trim`), a tea set or wine on it (`set`).
 func _square_table(w: float, d: float, look: Dictionary) -> void:
+	var span := Vector2(w, d)
+	var service := look.has("tea_service")
+	if service or look.has("banquet"):
+		# Keep the stools in the same footprint but leave room to sit.
+		w *= 0.48
+		d *= 0.48
 	var top: String = _wood(look,"top","8d6744")
 	var legs: String = _wood(look,"legs","6e4d37")
 	var trim: String = _wood(look,"trim","a88255")
@@ -489,7 +722,39 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(0,0.74,side*(d/2-0.05)),Vector3(w-0.2,0.12,0.04),legs)
 		s.box(root,Vector3(side*(w/2-0.05),0.74,0),Vector3(0.04,0.12,d-0.2),legs)
 		s.box(root,Vector3(0,0.75,side*(d/2-0.03)),Vector3(w*0.3,0.05,0.02),trim)
+	if service or look.has("banquet"):
+		for stool: Array in look.get("stools", []):
+			var x := float(stool[0]) * span.x
+			var z := float(stool[1]) * span.y
+			_stool(Vector3(x, 0, z), 0.49, _wood(look,"stool","69331f"))
+			if look.has("banquet") and look.has("diner") and stool == look["stools"][0]:
+				Dining.sit(root, ambience, look["diner"], Vector3(x, 0, z), String(look["banquet"]))
+		if look.has("banquet"):
+			_banquet(minf(w, d), 0.965 if look.has("cloth") else 0.943, String(look["banquet"]))
+			return
+		_teapot(Vector3(-0.17,0.992,-0.276),String(look.get("teapot","6c9690")))
+		TeaHouse.new(s,root,ambience).serve(look,span)
+		return
+	# `stools`: [[x, z], ...] as fractions of the table's size (outside it: inside its box).
+	for stool: Array in look.get("stools",[]):
+		_stool(Vector3(float(stool[0])*w,0,float(stool[1])*d),0.45,_wood(look,"stool","896b49"))
+	if look.has("meal"):
+		Dining.meal(s, root, ambience, span, look)
+		return
 	match String(look.get("set","tea")):
+		"offerings":
+			for i: int in 3:
+				var tray := Vector3((i-1)*w*0.287,0.975,0.052)
+				s.box(root,tray,Vector3(0.683,0.065,0.635),"301e1a")
+				s.box(root,tray+Vector3.UP*0.041,Vector3(0.616,0.03,0.572),"ac6230")
+				for k: int in 5:
+					var fruit := Vector3(0,0.306,0) if k == 4 else Vector3((k%2-0.5)*0.242,0.141,((k>>1)-0.5)*0.238)
+					s.box(root,tray+fruit,Vector3(0.207,0.183,0.201),["de8228","f5e3b2","b7432b"][i])
+					if i != 1:
+						s.box(root,tray+fruit+Vector3.UP*0.101,Vector3(0.085,0.025,0.057),"648c39")
+		"lamp":
+			_oil_lamp(Vector3(w*0.22,0.94,-d*0.2))
+			Tableware.new(s,root,ambience).tea_pair(Vector3(-w*0.12,0.94,0))
 		"tea":
 			_teapot(Vector3(-0.15,0.94,0.0),String(look.get("teapot","6c9690")))
 			for c: int in 4:
@@ -505,15 +770,15 @@ func _square_table(w: float, d: float, look: Dictionary) -> void:
 		"incense":
 			s.box(root,Vector3(0,1.0,-0.1),Vector3(0.3,0.12,0.24),"7a6a4a")
 			s.box(root,Vector3(0,1.15,-0.1),Vector3(0.02,0.2,0.02),"c9a35e")
-	# `stools`: [[x, z], ...] as fractions of the table's size (outside it: inside its box).
-	for stool: Array in look.get("stools",[]):
-		_stool(Vector3(float(stool[0])*w,0,float(stool[1])*d),0.45,_wood(look,"stool","896b49"))
 
 ## 棋桌: a low table with a Go board ruled on it, bowls of black and white stones, a game
 ## half played.
 func _chess_table(w: float, d: float, look: Dictionary) -> void:
 	_table(w,d,float(look.get("height",0.72)))
 	var y: float = float(look.get("height",0.72))+0.13
+	if look.get("inlaid",false):
+		TeaHouse.new(s,root,ambience).board(w,d,y)
+		return
 	var board: float = minf(w,d)*0.62
 	s.box(root,Vector3(0,y,-d*0.15),Vector3(board,0.06,board),"c9a96a")
 	for i: int in 7:
@@ -529,6 +794,10 @@ func _chess_table(w: float, d: float, look: Dictionary) -> void:
 
 ## 琴桌: a long low table with a seven-stringed 琴 laid along it, an incense burner at its end.
 func _zither_table(w: float, d: float, look: Dictionary) -> void:
+	if look.has("player"):
+		_stool(Vector3(0,0,-d*0.325), 0.49, "6a3727")
+		Dining.strings(s, root, ambience, w, d, look)
+		return
 	_table(w,d,float(look.get("height",0.7)))
 	var y: float = float(look.get("height",0.7))+0.15
 	var long_x: bool = w>=d
@@ -594,6 +863,9 @@ func _tea_stove(w: float, d: float, iron: Array) -> void:
 
 ## 大竹箩: great round bamboo baskets brimming with tea, a scoop in one.
 func _tea_baskets(w: float, d: float, look: Dictionary) -> void:
+	if look.get("woven",false):
+		TeaHouse.new(s,root,ambience).leaf_baskets(w,d,look)
+		return
 	var count: int = int(look.get("count",maxi(1,floori(w/0.9))))
 	var leaves: Array = look.get("leaves",["4f5a32","5c6b38","6f7c42","3f4a2c"])
 	for i: int in count:
@@ -691,12 +963,33 @@ func _bench_seat(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(0,0.52,0),Vector3(w*0.85,0.05,d*0.85),String(look["cloth"]))
 
 ## Lived-in odds and ends in a little heap by a wall (`items`: jar, bowls, basket, books,
-## sandals, umbrella, broom, bucket, cups, bundle, gourd, abacus), low enough to walk round.
+## sandals, umbrella, broom, bucket, cups, bundle, gourd, abacus). Small finds laid flat on
+## a street cloth (coppers, snuff_bottle, chipped_bowl, inkstone) barely rise above the weave.
 func _clutter(w: float, d: float, look: Dictionary) -> void:
 	var items: Array = look.get("items",["jar","basket","bowls"])
 	for i: int in items.size():
 		var at := Vector3((float(i)/maxf(1,items.size()-1)-0.5)*w*0.7 if items.size()>1 else 0.0,0,sin(i*2.7)*d*0.25)
 		match String(items[i]):
+			"coppers":
+				for coin: int in 5:
+					var p := at + Vector3(0.072 * (coin % 2), 0.009, (coin - 2) * 0.066)
+					s.tilted_box(root, p, Vector3(0.088, 0.018, 0.088), "dca052" if coin % 2 else "b77835", Vector3(0, 0.37 * coin, 0))
+					s.box(root, p + Vector3.UP * 0.011, Vector3(0.029, 0.005, 0.029), "573826")
+			"snuff_bottle":
+				var glaze := _pick(["6bb7a2", "dbad69", "81adb8", "69a483"])
+				s.box(root, at + Vector3.UP * 0.038, Vector3(0.133, 0.076, 0.17), glaze)
+				s.box(root, at + Vector3(0, 0.04, -0.109), Vector3(0.07, 0.054, 0.05), "eed394")
+				s.box(root, at + Vector3(0, 0.041, -0.143), Vector3(0.079, 0.068, 0.036), "aa3823")
+				s.box(root, at + Vector3.UP * 0.078, Vector3(0.056, 0.012, 0.073), "f7e5c1")
+			"chipped_bowl":
+				s.box(root, at + Vector3.UP * 0.019, Vector3(0.17, 0.038, 0.17), "8bb7c3")
+				for rim: int in 7:
+					var a := rim * PI / 4.0
+					s.tilted_box(root, at + Vector3(sin(a)*0.095, 0.052, cos(a)*0.095), Vector3(0.083, 0.061, 0.034), "eee8da", Vector3(0.2, a, 0))
+			"inkstone":
+				s.box(root, at + Vector3.UP * 0.024, Vector3(0.21, 0.048, 0.23), "514d4b")
+				s.box(root, at + Vector3(-0.03, 0.024, 0.138), Vector3(0.15, 0.048, 0.05), "6b6362")
+				s.box(root, at + Vector3(0, 0.05, -0.014), Vector3(0.141, 0.009, 0.13), "23212a")
 			"jar":
 				s.box(root,at+Vector3(0,0.2,0),Vector3(0.3,0.38,0.3),_pick(["6b4a35","7b5a3e","5d7f78","8b5440"]))
 				s.box(root,at+Vector3(0,0.42,0),Vector3(0.18,0.06,0.18),"b23a2b")
@@ -761,6 +1054,147 @@ func _long_bed(w: float, d: float, look: Dictionary) -> void:
 			for side: float in [-0.09,0.09]:
 				s.box(frame,Vector3(x+side,0.05,depth/2+0.34),Vector3(0.12,0.06,0.24),"4a3a2c")
 
+## Stitched blue cases. The yellow titles hang down the exposed ends,
+## including a few cases pushed back half a palm into their compartment.
+func _book_cases(w: float, d: float, y: float, title: String) -> void:
+	for cell: int in 4:
+		var count := 3+posmod(cell+roundi(y*11),3)
+		for i: int in count:
+			var back := 0.07 if (cell+i)%4==0 else 0.0
+			var at := Vector3(w*(cell-1.5)*0.25,y+0.114+i*0.129,d*0.024-back)
+			var color: String = ["243442","335e71","354e59","943e2c"][(i+cell)%4]
+			s.box(root,at,Vector3(w*0.198,0.122,d*0.71),color)
+			s.box(root,at+Vector3(0,0,d*0.36),Vector3(w*0.145,0.059,0.015),"d2b882")
+			s.box(root,at+Vector3(-w*0.047,0.01,d*0.374),Vector3(0.076,0.107,0.022),title)
+
+## An accordion-fold memorial has been opened on top of the bundle.
+## The brush is still on the inkstone, its tip red with dried cinnabar.
+# A low brass saucer and a charred wick. The flame moves independently of the light.
+func _oil_lamp(at: Vector3) -> void:
+	s.box(root,at+Vector3.UP*0.045,Vector3(0.36,0.09,0.36),"644831")
+	s.box(root,at+Vector3.UP*0.18,Vector3(0.12,0.24,0.12),"a9793e")
+	s.box(root,at+Vector3.UP*0.33,Vector3(0.32,0.1,0.32),"6f5035")
+	s.box(root,at+Vector3.UP*0.4,Vector3(0.43,0.065,0.43),"bc8e4e")
+	s.box(root,at+Vector3.UP*0.44,Vector3(0.34,0.028,0.34),"72401b")
+	s.box(root,at+Vector3(0.1,0.49,0),Vector3(0.035,0.095,0.035),"302123")
+	var wick := Node3D.new()
+	root.add_child(wick)
+	wick.position = at+Vector3(0.1,0.53,0)
+	s.box(wick,Vector3.UP*0.07,Vector3(0.095,0.15,0.095),"ffdb82:glow")
+	s.box(wick,Vector3(0.02,0.18,0),Vector3(0.053,0.08,0.052),"ff912a:glow")
+	if ambience != null:
+		ambience.flame(wick)
+	var light := OmniLight3D.new()
+	root.add_child(light)
+	light.name = "OilLamp"
+	light.position = wick.position+Vector3.UP*0.24
+	light.light_color = Color("ffb962")
+	light.omni_range = 5.1
+	light.set_meta("day_energy",0.75)
+	light.set_meta("night_energy",1.65)
+	light.set_meta("flicker",0.10)
+
+func _register(w: float, d: float) -> void:
+	# Two leaves bowed up against the binding, red thumbprints and a weighted file.
+	var at := Vector3(-0.08*w,1.27,-0.1*d)
+	for side: float in [-1.0,1.0]:
+		s.box(root,at+Vector3(0.41*side,0.04,0),Vector3(0.79,0.08,0.91),"b0976a")
+		s.box(root,at+Vector3(0.39*side,0.09,0),Vector3(0.75,0.04,0.88),"e4cf99")
+		s.box(root,at+Vector3(0.08*side,0.12,0),Vector3(0.12,0.035,0.88),"d6b883")
+		for i: int in 4:
+			var x: float = side*(0.21+i*0.15)
+			for j: int in 3+i%2:
+				s.box(root,at+Vector3(x,0.116,-0.29+j*0.14),Vector3(0.045,0.012,0.079+0.01*i),"453538")
+			if i%3 == 0:
+				s.box(root,at+Vector3(x,0.118,0.31),Vector3(0.087,0.014,0.105),"b32c20")
+	for i: int in 3:
+		s.box(root,Vector3(-w*0.36,1.33+i*0.135,-0.16*d+i*0.042),Vector3(0.68,0.13,0.85),"ab8452" if i%2 else "835332")
+	s.box(root,Vector3(-w*0.36,1.68,-0.16*d+0.084),Vector3(0.66,0.04,0.074),"d7b57f")
+	s.box(root,Vector3(0.21*w,1.32,0),Vector3(0.36,0.13,0.41),"2b2625")
+	s.box(root,Vector3(0.21*w,1.39,0),Vector3(0.27,0.02,0.28),"151213")
+	_oil_lamp(Vector3(0.36*w,1.27,-d*0.19))
+
+func _storyteller(w: float, d: float) -> void:
+	# A half-open bamboo fan and a polished jujube-wood 醒木 within arm's reach.
+	var at := Vector3(-w*0.17,1.28,0.08*d)
+	for i: int in 11:
+		var a: float = (i-5)*0.125+0.19
+		var ray := Vector3(sin(a),0,-cos(a))
+		var turn := Vector3(0,-a,0)
+		var offset: Vector3 = at+Vector3.UP*i*0.004
+		s.tilted_box(root,offset+ray*0.62,Vector3(0.125,0.018,0.46),"eccb85" if i%2 else "ce9b51",turn)
+		s.tilted_box(root,offset+ray*0.47+Vector3.UP*0.014,Vector3(0.025,0.016,0.9),"87502a",turn)
+		s.tilted_box(root,offset+ray*0.77+Vector3.UP*0.028,Vector3(0.113,0.014,0.064),"9c3723",turn)
+	s.box(root,Vector3(0.13*w,1.36,-0.08*d),Vector3(0.68,0.19,0.28),"853122")
+	s.box(root,Vector3(0.13*w,1.458,-0.08*d),Vector3(0.63,0.02,0.23),"b95223")
+	_teapot(Vector3(0.34*w,1.27,-0.17*d),"b2bb91")
+
+func _memorials(w: float, d: float) -> void:
+	var top := Vector3(0,1.245,-d*0.15)
+	for file: int in 6:
+		var paper := top+Vector3(-w*0.33+0.02*(file%3),0.042+file*0.083,0.015*(file%2))
+		s.box(root,paper,Vector3(0.45,0.082,0.52),"d59939" if file%3 else "983228")
+		s.box(root,paper+Vector3(0.012,0,0.011),Vector3(0.43,0.041,0.511),"e7ce9f")
+	for page: int in 5:
+		var at := top+Vector3(-0.347+page*0.172,0.019,0)
+		s.box(root,at,Vector3(0.165,0.037,0.515),"f3daa8" if page%2 else "e2c48d")
+		for i: int in 2:
+			s.box(root,at+Vector3(i*0.081-0.04,0.024,-0.047),Vector3(0.019,0.011,0.21+0.044*((i+page)%3)),"4a3523")
+	s.box(root,top+Vector3(-0.336,0.044,0.176),Vector3(0.083,0.015,0.079),"be2c21")
+	var stone := top+Vector3(w*0.353,0.045,0.019)
+	s.box(root,stone,Vector3(0.323,0.09,0.349),"282629")
+	s.box(root,stone+Vector3.UP*0.049,Vector3(0.215,0.014,0.199),"84381d")
+	s.box(root,stone+Vector3(0,0.078,-0.102),Vector3(0.47,0.048,0.047),"c79042")
+	s.box(root,stone+Vector3(-0.261,0.077,-0.102),Vector3(0.082,0.051,0.05),"b1241f")
+
+## A pinned survey. The ink follows the river down between stepped
+## mountains. Red octagonal annotations mark a place, not a quest icon.
+func _terrain_chart(w: float, paper: String, marker: String) -> void:
+	var at := Vector3(0,2.06,0.036)
+	s.box(root,at,Vector3(w,2.19,0.058),"74512b")
+	s.box(root,at+Vector3(0,0,0.044),Vector3(w-0.12,2.08,0.046),paper)
+	for side: int in [-1,1]:
+		s.box(root,at+Vector3(0,side*1.105,0.021),Vector3(w+0.15,0.097,0.112),"513223")
+		for edge: int in [-1,1]:
+			s.box(root,at+Vector3(edge*(w*0.5-0.11),side*0.967,0.084),Vector3(0.076,0.073,0.044),"574027")
+	var eastern := marker=="east"
+	var river: Array[int] = [-8,-7,-6,-6,-5,-5,-4,-3,-3,-4,-4,-5,-4,-3,-2,-1,-1,0,1,1,2,3,3]
+	var scale := w/34.0
+	for i: int in river.size():
+		var left := river[i] if eastern else -river[i]
+		s.box(root,at+Vector3(left*scale,0.917-i*0.082,0.076),Vector3(1.27*scale,0.084,0.017),"496c71")
+	for i: int in 9:
+		var ridge := at+Vector3((-12+i*3)*scale,(-0.74 if eastern else 0.51)+0.035*(i%3),0.081)
+		for j: int in (2+i%3):
+			s.box(root,ridge+Vector3(0,0.063*j,0),Vector3(scale*(2.98-j*0.72),0.063,0.024),"857039" if eastern else "547366")
+	if eastern:
+		s.box(root,at+Vector3(0,0,0.079),Vector3(0.35,0.264,0.021),"58402a")
+		s.box(root,at+Vector3(0,0,0.098),Vector3(0.226,0.155,0.022),paper)
+		for i: int in 6:
+			s.box(root,at+Vector3(scale*(3+i*2),0.45-0.094*(i%3),0.084),Vector3(0.136,0.043,0.021),"7a8144")
+	if marker.is_empty():
+		return
+	var site := at+Vector3(w*0.321,0.0,0.112) if eastern else at+Vector3(-w*0.258,-0.49,0.112)
+	for side: int in [-1,1]:
+		for edge: int in [-1,1]:
+			s.box(root,site+Vector3(side*0.134,edge*0.134,0),Vector3(0.096,0.096,0.025),"af261d")
+		s.box(root,site+Vector3(0,side*0.181,0),Vector3(0.213,0.061,0.024),"af261d")
+		s.box(root,site+Vector3(side*0.181,0,0),Vector3(0.061,0.207,0.024),"af261d")
+	for i: int in (3 if eastern else 2):
+		s.box(root,site+Vector3((0.262+i*0.09)*(-1 if eastern else 1),-0.09,0),Vector3(0.039,0.143-i*0.023,0.021),"562e23")
+
+## An open book on a low garden seat, its outer corner darkened by dew.
+func _reading_stone(w: float, cloth: String) -> void:
+	s.box(root,Vector3.UP*0.195,Vector3(w*0.64,0.39,w*0.64),"89867d")
+	s.box(root,Vector3.UP*0.428,Vector3(w,0.104,w),"b2afa2")
+	s.box(root,Vector3.UP*0.493,Vector3(w*0.91,0.027,w*0.68),cloth)
+	for side: int in [-1,1]:
+		var at := Vector3(w*0.216*side,0.531,0)
+		s.box(root,at,Vector3(w*0.404,0.048,w*0.626),"ddd0a2" if side>0 else "f3dda9")
+		for line: int in 3:
+			s.box(root,at+Vector3(w*0.089*(line-1),0.029,-0.018),Vector3(0.014,0.012,w*0.35-line*0.026),"654531")
+	s.box(root,Vector3(w*0.318,0.562,w*0.216),Vector3(w*0.187,0.012,0.064),"c7b17e:gloss")
+
 ## 炕: a brick sleeping platform warmed from beneath, its fire mouth at one end (cold: the
 ## servants are home for the winter only on frosty nights), a reed mat and a quilt chest on it.
 func _kang(w: float, d: float, look: Dictionary) -> void:
@@ -773,10 +1207,31 @@ func _kang(w: float, d: float, look: Dictionary) -> void:
 	s.box(root,Vector3(w/2+0.02,0.25,0),Vector3(0.06,0.3,0.36),"1e1a17")
 	s.box(root,Vector3(-w*0.25,0.86,-d*0.3),Vector3(w*0.38,0.3,d*0.3),"7a573c")
 	s.box(root,Vector3(-w*0.25,1.04,-d*0.3),Vector3(w*0.34,0.08,d*0.26),"6b5a8a")
+	if look.has("supper"):
+		# Quilt, brass corners on the pillow chest, a low table at the foot.
+		s.box(root,Vector3(-w*0.248,0.756,d*0.16),Vector3(w*0.416,0.116,d*0.52),String(look["supper"]))
+		for side: int in [-1,1]:
+			s.box(root,Vector3(-w*0.248,0.82,d*0.16+side*d*0.2),Vector3(w*0.416,0.014,0.025),"d7ac57")
+			s.box(root,Vector3(-w*0.25+side*w*0.136,0.86,-d*0.144),Vector3(0.045,0.3,0.021),"c99948")
+		var table := Vector3(w*0.193,1.071,-0.054)
+		s.box(root,table,Vector3(1.198,0.077,0.836),"75352a")
+		for side: int in [-1,1]:
+			s.box(root,table+Vector3(0.482*side,-0.19,0),Vector3(0.114,0.347,0.614),"502621")
+		_book(table+Vector3(-0.258,0.09,-0.072),"394860")
+		_book(table+Vector3(-0.216,0.201,-0.056),"967441")
+		var bowl := table+Vector3(0.295,0.074,0.038)
+		s.box(root,bowl,Vector3(0.209,0.073,0.209),"487071")
+		s.box(root,bowl+Vector3.UP*0.092,Vector3(0.329,0.116,0.329),"83b0a1")
+		s.box(root,bowl+Vector3.UP*0.153,Vector3(0.256,0.015,0.256),"d2a963")
+		for i: int in 3:
+			s.box(root,bowl+Vector3((i-1)*0.055,0.169,0.041-i%2*0.071),Vector3(0.046,0.024,0.042),"fff2cc")
 
 ## 太师椅: a black lacquered armchair, its tall back with a carved panel, the arms stepped down,
 ## a footrest in front; set on a low dais (`dais`, its colour `dais_color`) in a hall.
 func _grand_chair(w: float, d: float, look: Dictionary) -> void:
+	if look.has("carved_stone"):
+		_carved_chair(w, d, String(look["carved_stone"]), String(look.get("cushion", "")))
+		return
 	var lacquer: String = _wood(look,"wood","1f1b19")
 	var trim: String = _wood(look,"trim","b8923e")
 	if look.get("dais",true):
@@ -804,6 +1259,52 @@ func _grand_chair(w: float, d: float, look: Dictionary) -> void:
 			s.box(root,Vector3(-w*0.22+stripe*w*0.15,y+0.775,0.0),Vector3(0.05,0.02,d*0.5),"1e1812")
 			s.box(root,Vector3(0,y+1.0+stripe*0.2,-d*0.2+0.035),Vector3(w*0.5,0.04,0.02),"1e1812")
 		s.tilted_box(root,Vector3(w*0.3,y+0.5,d*0.22),Vector3(0.06,0.5,0.06),fur,Vector3(0,0,0.3))
+
+
+## A seat cut in one piece. Weather takes the corners off the high back
+## but the palms have left pale, polished hollows in the armrests.
+func _carved_chair(w: float, d: float, stone: String, cushion: String) -> void:
+	var base := s.color(stone)
+	var edge := base.lightened(0.24).to_html(false)
+	var dark := base.darkened(0.26).to_html(false)
+	var rng_local := Shapes.spot_rng(root.position, 489)
+	s.box(root, Vector3(0, 0.12, 0), Vector3(w, 0.24, d), dark)
+	s.box(root, Vector3(0, 0.26, 0), Vector3(w * 0.96, 0.095, d * 0.96), edge)
+	s.box(root, Vector3(0, 0.49, -d * 0.06), Vector3(w * 0.79, 0.39, d * 0.72), stone)
+	s.box(root, Vector3(0, 0.67, -d * 0.04), Vector3(w * 0.85, 0.103, d * 0.81), edge)
+	var back := -d * 0.34
+	for rib: int in range(-6, 7):
+		var h := 1.28 - floorf(absf(rib) * 0.45) * 0.106
+		var x := rib * w * 0.064
+		s.box(root, Vector3(x, 0.71 + h / 2, back), Vector3(w * 0.064, h, 0.283), stone)
+		s.box(root, Vector3(x, 0.73 + h, back), Vector3(w * 0.064, 0.066, 0.303), edge)
+		if absi(rib) < 5:
+			for side: int in [-1, 1]:
+				var y := 1.41 + (2 - absi(rib)) * 0.076
+				s.box(root, Vector3(x, y, back + side * 0.15), Vector3(0.121, 0.087, 0.035), dark)
+				s.box(root, Vector3(x, y + 0.052, back + side * 0.181), Vector3(0.119, 0.075, 0.038), edge)
+	for side: int in [-1, 1]:
+		var x := w * 0.361 * side
+		s.box(root, Vector3(x, 0.883, -0.041), Vector3(w * 0.121, 0.348, d * 0.708), stone)
+		s.box(root, Vector3(x, 1.081, -0.078), Vector3(w * 0.156, 0.081, d * 0.701), edge)
+		s.box(root, Vector3(x, 1.124, 0.219), Vector3(0.15, 0.009, 0.156), "97aaa4:gloss")
+		for j: int in 4:
+			s.box(root, Vector3(x + (j - 1.5) * 0.034, 1.124, 0.325), Vector3(0.024, 0.008, 0.081 - absf(j - 1.5) * 0.023), "96a9a3:gloss")
+	if not cushion.is_empty():
+		# Fitted seat pad with piping and a row of short tassels down the front edge.
+		s.box(root, Vector3(0, 0.765, d * 0.072), Vector3(w * 0.58, 0.091, d * 0.56), cushion)
+		s.box(root, Vector3(0, 0.797, d * 0.355), Vector3(w * 0.56, 0.022, 0.021), "d7aa59")
+		for i: int in range(-3, 4):
+			var x := w * 0.081 * i
+			s.box(root, Vector3(x, 0.719, d * 0.369), Vector3(w * 0.047, 0.13, 0.035), "d99b44" if i % 2 else cushion)
+		return
+	for j: int in 11:
+		var leaf := Vector3(rng_local.randf_range(-0.5, 0.48), 0.732 + j * 0.002, rng_local.randf_range(-0.31, 0.33))
+		s.tilted_box(root, leaf, Vector3(0.13, 0.018, 0.071), ["ae4824", "ce8029", "884623"][j % 3], Vector3(0, j * 1.47, 0.12))
+	for i: int in 7:
+		var sprig := Vector3(-0.72 + i * 0.031, 0.39, 0.54)
+		s.tilted_box(root, sprig, Vector3(0.036, 0.24 + 0.11 * sin(i * 2.6), 0.061), "6f813d" if i % 2 else "939549", Vector3(0.31, 0, 0.69 - i * 0.21))
+
 
 ## 锯木架: a saw-horse with a log across it half cut through, the saw left in the cut, sawdust.
 func _saw_horse(w: float, d: float) -> void:
@@ -882,7 +1383,20 @@ func _ink_wash(w: float, data: Dictionary) -> void:
 	var stroke := ink.to_html(false)
 	var pale := ink.lerp(Color("ddd3af"),0.52).to_html(false)
 	s.box(root,Vector3(-0.3*w,1.58,0.11),Vector3(0.12,0.14,0.01),"b43428")
-	if data.get("birds",false):
+	if data.has("reeds"):
+		# Reflections in the marsh and brush-white plumes leaning in the wind.
+		for i: int in 5:
+			var x := w * (0.072 if i % 2 else -0.043)
+			s.box(root, Vector3(x, 1.61 + 0.058 * i, 0.071), Vector3(w * (0.58 - 0.063 * i), 0.035, 0.01), pale)
+		for i: int in 7:
+			var foot := Vector3((i - 3.75) * w * 0.072, 1.64, 0.083 + i * 0.004)
+			var rise := 0.62 + 0.13 * cos(1.87 * i) + 0.12 * sin(0.57 * i)
+			var tip := Vector3(w * (0.056 + 0.033 * sin(i * 1.6)), rise, 0)
+			s.tilted_box(root, foot + tip * 0.5, Vector3(0.021, tip.length(), 0.007), stroke, Vector3(0, 0, -atan2(tip.x, rise)))
+			for j: int in 4:
+				var fluff := foot + tip + Vector3(w * 0.019 * j, 0.042 * j, 0.01)
+				s.box(root, fluff, Vector3(0.092, 0.06 if j == 3 else 0.094, 0.008), String(data["reeds"]))
+	elif data.get("birds",false):
 		for i: int in 8:
 			var branch := Vector3((i-3.5)*w*0.082,1.75+i*0.084+0.06*sin(i*1.9),0.082)
 			s.tilted_box(root,branch,Vector3(w*0.15,0.078-i*0.006,0.016),stroke,Vector3(0,0,0.61))
@@ -936,14 +1450,111 @@ func _chimney(w: float, d: float, stone: Array) -> void:
 		s.box(root,at+Vector3.RIGHT*span*split/2,Vector3(span*(1.0-split)-0.01,0.205,depth),String(stone[(row+1)%stone.size()]))
 	s.box(root,Vector3(0,3.23,-d*0.275),Vector3(w*0.52,0.12,d*0.55),"463b38")
 
+## 半成品。一半莲瓣还只划了线，靠近手边的几瓣已经凿出高低。
+func _masons_bench(w: float, d: float) -> void:
+	var span := minf(w * 0.76, d * 0.44)
+	var block := Vector3(0, 1.11, -d * 0.15)
+	s.box(root, block, Vector3(span, 0.23, span), "77817a")
+	s.box(root, block + Vector3.UP * 0.12, Vector3(span * 0.94, 0.044, span * 0.94), "abb09e")
+	for i: int in 8:
+		var a := i * TAU / 8.0
+		var at := block + Vector3(sin(a) * span * 0.27, 0.148, cos(a) * span * 0.27)
+		var height := 0.078 if i < 3 or i > 6 else 0.012
+		s.tilted_box(root, at + Vector3.UP * (height * 0.5 - 0.005), Vector3(span * 0.125, height, span * 0.23), "c3cab7" if height > 0.02 else "6c776e", Vector3(0, a, 0))
+	s.box(root, block + Vector3.UP * 0.18, Vector3(span * 0.19, 0.083, span * 0.19), "dae0c9")
+	# A boxwood mallet and two flat chisels, steel tips facing away from the hand.
+	var hammer := Vector3(-0.16 * w, 1.107, d * 0.21)
+	s.box(root, hammer, Vector3(w * 0.37, 0.22, 0.212), "9e622d")
+	s.box(root, hammer + Vector3(0, 0, d * 0.13), Vector3(0.08, 0.084, d * 0.25), "d79245")
+	for i: int in 2:
+		var p := Vector3(w * (0.17 + i * 0.115), 1.033, d * (0.22 + i * 0.05))
+		s.box(root, p, Vector3(0.075, 0.075, d * 0.18), "444748")
+		s.box(root, p + Vector3.FORWARD * d * 0.11, Vector3(0.099, 0.053, d * 0.044), "c1d3d3:gloss")
+	for i: int in 9:
+		var x := (0.397 + 0.024 * sin(i * 2.7)) * w
+		s.box(root, Vector3(x, 1.018, d * (-0.32 + i * 0.048)), Vector3(0.075, 0.045, 0.046 + 0.02 * cos(i * 4.1)), "c9c5ae")
+
+## A square ash bed with stones bonded across the corners and brass staples on the cap.
+func _hewn_hearth(w: float, d: float, stone: Array) -> void:
+	s.box(root, Vector3(0, 0.054, 0), Vector3(w * 0.95, 0.108, d * 0.95), "3d3631")
+	for row: int in 3:
+		var y := 0.19 + row * 0.16
+		for i: int in 4:
+			var axis := Vector3.RIGHT if i % 2 == 0 else Vector3.BACK
+			var normal := Vector3.BACK if i % 2 == 0 else Vector3.RIGHT
+			var across := w if i % 2 == 0 else d
+			var depth := d if i % 2 == 0 else w
+			var reaches_edge := i % 2 == row % 2
+			var span := across * (0.96 if reaches_edge else 0.68)
+			var centre := normal * depth * (0.41 if i < 2 else -0.41) + Vector3.UP * y
+			for k: int in 3:
+				var p := centre + axis * (k - 1) * span / 3
+				var size := normal * depth * 0.138 + axis * (span / 3 - 0.016) + Vector3.UP * 0.156
+				s.box(root, p, size, String(stone[(k + i + row) % stone.size()]))
+			if row == 2:
+				for side: float in [-1, 1]:
+					var p := centre + axis * span * side / 6
+					s.box(root, p + Vector3.UP * 0.084, normal * 0.062 + axis * 0.18 + Vector3.UP * 0.026, "c58a47:gloss")
+	for i: int in 5:
+		var p := Vector3(0, 0.255 + i * 0.058, 0)
+		s.tilted_box(root, p, Vector3(w * 0.54, 0.132, 0.16), "441f16" if i % 2 else "782d16", Vector3(0, 1.43 * i, 0))
+
+## The lacquer roller carries a sunset landscape. Distant ridges rise
+## behind a strip of water. The last three columns leave room for the seal.
+func _evening_peaks(w: float) -> void:
+	for side: int in [-1, 1]:
+		s.box(root, Vector3(side*w*0.426, 2.15, 0.051), Vector3(w*0.077, 1.682, 0.023), "274946")
+		for y: float in [1.27, 3.03]:
+			s.box(root, Vector3(side*w*0.49, y, 0.04), Vector3(0.11, 0.111, 0.111), "c89241")
+		for i: int in 9:
+			s.box(root, Vector3(side*w*0.427, 1.45+i*0.178, 0.067), Vector3(w*0.032, 0.053, 0.012), "b59c58")
+	var sun := Vector3(-0.177*w, 2.522, 0.076)
+	s.box(root, sun, Vector3(0.279, 0.196, 0.02), "d35d2e")
+	s.box(root, sun, Vector3(0.192, 0.273, 0.017), "d35d2e")
+	for i: int in 25:
+		var x := (0.1-i*0.018)*w
+		var h := snappedf(0.49+0.21*sin(i*0.441)+0.113*cos(i*0.86), 0.063)
+		s.box(root, Vector3(x, 1.76+h*0.5, 0.095), Vector3(w*0.0181, h, 0.012), "7f9d8e")
+		h = snappedf(0.31+0.198*cos(i*0.285)+0.091*sin(i*1.12), 0.056)
+		s.box(root, Vector3(x, 1.7+h*0.5, 0.113), Vector3(w*0.0182, h, 0.014), "35574d")
+	for i: int in 6:
+		s.box(root, Vector3(w*(-0.17+0.132*cos(i*3.5)), 1.672-0.036*i, 0.09), Vector3(0.31+sin(i)*0.12, 0.022, 0.011), "af885a")
+	for col: int in 3:
+		var x := (0.314-0.067*col)*w
+		for row: int in (7 if col == 0 else 5):
+			var at := Vector3(x, 2.735-row*0.173, 0.078)
+			s.box(root, at, Vector3(0.132, 0.027, 0.012), "483328")
+			s.box(root, at+Vector3(sin(row+col)*0.033, -0.018, 0), Vector3(0.031, 0.128, 0.014), "342825")
+			s.box(root, at+Vector3(0, -0.055, 0), Vector3(0.094, 0.024, 0.012), "473625")
+	s.box(root, Vector3(0.18*w, 1.675, 0.078), Vector3(0.118, 0.139, 0.018), "b73324")
+
+
+## An iron pot with a stepped belly, two ears and an open broth.
+func _stew() -> void:
+	for side: float in [-1.0, 1.0]:
+		s.box(root, Vector3(side * 0.3, 0.487, 0), Vector3(0.079, 0.11, 1.39), "433b37")
+		s.box(root, Vector3(side * 0.505, 0.844, 0), Vector3(0.19, 0.08, 0.17), "6e6661:gloss")
+	s.box(root, Vector3(0, 0.603, 0), Vector3(0.7, 0.124, 0.65), "381f1c")
+	s.box(root, Vector3(0, 0.754, 0), Vector3(0.84, 0.19, 0.79), "262834")
+	s.box(root, Vector3(0, 0.865, 0), Vector3(0.902, 0.042, 0.84), "70625a:gloss")
+	s.box(root, Vector3(0, 0.897, 0), Vector3(0.764, 0.027, 0.702), "b96928:gloss")
+	for i: int in 11:
+		var p := Vector3(0.25 * sin(i * 2.1), 0.912, 0.25 * cos(i * 2.8))
+		s.box(root, p, Vector3(0.098, 0.045, 0.085), ["e4bf78", "829448", "d78232"][i % 3])
+	if ambience != null:
+		ambience.smoke(root, Vector3(0, 0.97, 0), "ffedcf", 7, 0.261)
+
 ## 石炉: a hearth of stacked stones with the fire in it (`fire`: "low" a few embers and a weak
-## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks), a
-## pot on it steaming (`pot`), ash and a few sticks by it.
+## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks).
+## `pot`: true for a kettle, "stew" for an open iron pot, "vinegar_fish" for 西湖醋鱼.
 func _hearth(w: float, d: float, look: Dictionary) -> void:
 	var stone: Array = look.get("colors",["6f6a5e","7c766a","666257","88816f"])
 	var chimney: bool = look.get("chimney",false)
+	var courses: bool = look.get("courses", false)
 	if chimney:
 		_chimney(w,d,stone)
+	elif courses:
+		_hewn_hearth(w, d, stone)
 	else:
 		var ring: int = maxi(8,roundi((w+d)*3.0))
 		for i: int in ring:
@@ -962,9 +1573,20 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(sin(ember*2.3)*w*0.18,0.12,cos(ember*1.7)*d*0.18),Vector3(0.1,0.05,0.1),"e2703a:glow" if ember%2 else "b8452a:glow")
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.16,0)
-	if chimney:
+	var pot: Variant = look.get("pot",false)
+	var fish: bool = pot is String and pot == "vinegar_fish"
+	var stew: bool = pot is String and pot == "stew"
+	if courses:
+		flames.position.y = 0.37
+		flames.scale = Vector3(2.53, 1.62, 2.19)
+	elif stew:
+		flames.scale = Vector3(1.52, 1.38, 1.5)
+	elif chimney:
 		flames.scale = Vector3(1.6,2.1 if not high else 1.0,1.0)
 		flames.position.z = d*0.17
+	elif fish:
+		# Spread the flame under the iron bath. Its highest flicker just meets the bottom.
+		flames.scale = Vector3(1.7,0.58 if high else 1.0,1.25)
 	root.add_child(flames)
 	for tongue: int in 7 if high else 3:
 		var a: float = tongue*1.7
@@ -990,7 +1612,15 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		light.set_meta("day_energy",3.4)
 		light.set_meta("night_energy",3.4)
 	root.add_child(light)
-	if look.get("pot",false):
+	if look.get("spit", false):
+		var spit := preload("res://presentation/voxel/props/voxel_roasting_spit.gd").new()
+		root.add_child(spit)
+		spit.build(s, w, ambience)
+	elif fish:
+		_vinegar_fish(w,d)
+	elif stew:
+		_stew()
+	elif pot:
 		for leg: int in 3:
 			var a: float = leg*TAU/3.0
 			s.tilted_box(root,Vector3(cos(a)*w*0.34,0.55,sin(a)*d*0.34),Vector3(0.05,1.0,0.05),"3d3530",Vector3(-sin(a)*0.3,0,cos(a)*0.3))
@@ -1000,8 +1630,57 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 			ambience.smoke(root,Vector3(0,0.9,0),"d8d4c8",4,0.18)
 	for ash: int in 3:
 		s.box(root,Vector3(w*0.45+ash*0.08,0.015,-d*0.2+ash*0.17),Vector3(0.16,0.02,0.12),"8a857c")
-	if ambience != null and high and not chimney:
+	if ambience != null and high and not chimney and not fish:
 		ambience.smoke(root,Vector3(0,1.4,0),"8d877c",5,0.26)
+
+## A whole carp kept hot in a blue-rimmed porcelain dish above the coals.
+func _vinegar_fish(w: float, d: float) -> void:
+	var span := minf(w*0.5,d)
+	var bath := Node3D.new()
+	bath.position.y = 0.71
+	bath.scale = Vector3.ONE*span
+	root.add_child(bath)
+	if s.merged.has(root):
+		s.merge(bath,s.merged[root])
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*span*0.48,0.59,0),Vector3(span*0.09,0.25,d*0.79),"393535")
+		for end: float in [-1.0,1.0]:
+			s.box(bath,Vector3(side*0.89,0.15,end*0.115),Vector3(0.18,0.06,0.05),"3a3032")
+		s.box(bath,Vector3(side*0.97,0.15,0),Vector3(0.06,0.08,0.28),"856040")
+	# Stepped oval sections leave a fine cobalt line inside the white lip.
+	_platter(bath,0.00,0.10,1.44,0.74,"342c2b")
+	_platter(bath,0.10,0.08,1.76,0.97,"484145")
+	_platter(bath,0.18,0.07,1.67,0.89,"f4edda")
+	_platter(bath,0.25,0.01,1.57,0.79,"357489")
+	_platter(bath,0.26,0.01,1.51,0.73,"fff1d3")
+	_platter(bath,0.27,0.02,1.37,0.61,"8b3113:gloss")
+	# The forked tail and paired fins stand out against the dark sauce.
+	for side: float in [-1.0,1.0]:
+		s.tilted_box(bath,Vector3(-0.53,0.335,side*0.089),Vector3(0.31,0.08,0.105),"d27328",Vector3(0,side*0.60,0))
+		s.tilted_box(bath,Vector3(0.16,0.34,side*0.202),Vector3(0.22,0.055,0.105),"ef9840",Vector3(0,side*0.4,0))
+	s.box(bath,Vector3(-0.31,0.356,0),Vector3(0.28,0.134,0.205),"c46121")
+	s.box(bath,Vector3(0,0.37,0),Vector3(0.60,0.16,0.36),"e99b43")
+	s.box(bath,Vector3(0.44,0.359,0),Vector3(0.28,0.138,0.27),"bc541b")
+	s.box(bath,Vector3(0.61,0.334,0),Vector3(0.06,0.09,0.155),"da7029")
+	s.box(bath,Vector3(0.482,0.44,0.058),Vector3(0.085,0.024,0.085),"fff0af")
+	s.box(bath,Vector3(0.482,0.46,0.058),Vector3(0.050,0.018,0.050),"301e17")
+	# Scored skin, amber glaze, fresh scallion and ginger slivers.
+	for i: int in 4:
+		s.box(bath,Vector3(-0.225+0.15*i,0.461,0),Vector3(0.131,0.022,0.328),"cb5716:gloss")
+		s.box(bath,Vector3(-0.209+0.15*i,0.475,-0.127),Vector3(0.077,0.007,0.024),"ffcd78")
+	for i: int in 5:
+		s.tilted_box(bath,Vector3(0.094*(i-2),0.488,0.037*sin(i*2.0)),Vector3(0.043,0.031,0.237),
+			"84bf43" if i%2 else "ffe398",Vector3(0,-0.52+0.8*(i%2),0))
+	if ambience != null:
+		Tableware.steam(bath,Vector3(-0.14,0.49,-0.04),0.84,1.28)
+
+
+func _platter(bath: Node3D, base: float, thick: float, length: float, depth: float, tone: String) -> void:
+	s.box(bath,Vector3.UP*(base+thick*0.5),Vector3(length*0.66,thick,depth),tone)
+	for side: float in [-1.0,1.0]:
+		s.box(bath,Vector3(side*length*0.38,base+thick*0.5,0),Vector3(length*0.1,thick,depth*0.81),tone)
+		s.box(bath,Vector3(side*length*0.465,base+thick*0.5,0),Vector3(length*0.07,thick,depth*0.51),tone)
+
 
 ## 石床: a platform of dressed stone, a mat of straw on it (`mat` false: bare and dusty).
 func _stone_bed(w: float, d: float, look: Dictionary) -> void:
@@ -1044,6 +1723,9 @@ func _vase(at: Vector3, vase: String, flowers: Array, tall: float = 0.42) -> voi
 ## `seats` chairs round it turned to the middle (cane seats: `cane`), and on it `set`: "feast"
 ## (purple jade plates, porcelain bowls, gold chopsticks) or "meal" (bowls and a pot).
 func _round_table(w: float, d: float, look: Dictionary) -> void:
+	if look.has("banquet"):
+		_lacquer_table(minf(w, d), look)
+		return
 	var wood: Array = look.get("colors",["8a5a3a","9a6640","7a4e32"])
 	var r: float = minf(w,d)*0.31
 	var top: float = 0.82
@@ -1092,6 +1774,80 @@ func _round_table(w: float, d: float, look: Dictionary) -> void:
 			s.box(root,Vector3(cos(a)*r*0.28,top+0.17,sin(a)*r*0.28),Vector3(0.18,0.06,0.18),["c84a2a","8a6a3a","5a8a4a"][i])
 	else:
 		_teapot(Vector3(0,top+0.07,0),"6c8a80")
+
+## The narrow table by the door still has to fit both stools inside its box.
+func _lacquer_table(span: float, look: Dictionary) -> void:
+	var diameter := span * 0.60
+	var gold := String(look.get("border", "d8a952"))
+	var cloth := String(look.get("cloth", "53241d"))
+	var timber := "4b211d"
+	s.box(root, Vector3(0, 0.40, 0), Vector3(0.24, 0.80, 0.24), timber)
+	for y: float in [0.09, 0.69]:
+		s.box(root, Vector3.UP * y, Vector3(0.31, 0.04, 0.31), gold)
+	for yaw: float in [0.0, PI * 0.5]:
+		s.tilted_box(root, Vector3.UP * 0.05, Vector3(diameter * 0.81, 0.10, 0.13), timber, Vector3.UP * yaw)
+	_platter(root, 0.76, 0.086, diameter, diameter, timber)
+	_platter(root, 0.846, 0.029, diameter, diameter, gold)
+	_platter(root, 0.875, 0.025, diameter * 0.93, diameter * 0.93, cloth)
+	var count := int(look.get("seats", 4))
+	for i: int in count:
+		var angle := i * TAU / count
+		var feet := Vector3(cos(angle), 0, sin(angle)) * span * 0.40
+		_stool(feet, span * 0.19, "9d582b", timber)
+		s.box(root, feet + Vector3.UP * 0.559, Vector3(span * 0.17, 0.028, span * 0.17), cloth)
+	_banquet(diameter, 0.90, String(look["banquet"]))
+
+
+## A service scales with its tabletop. The fish uses the same whole carp,
+## hot glaze and steam as a meal elsewhere. The other dishes share the
+## blue-rimmed china, chopstick rests and gilt chopsticks.
+func _banquet(span: float, top: float, course: String) -> void:
+	var tray := Node3D.new()
+	tray.position.y = top
+	tray.scale = Vector3.ONE * span / 1.5
+	root.add_child(tray)
+	if s.merged.has(root):
+		s.merge(tray, s.merged[root])
+	if course == "vinegar_fish":
+		Dining.fish(s, tray, 0.0)
+		return
+	for side: float in [-1.0, 1.0]:
+		var cup := Vector3(side * 0.494, 0, side * 0.19)
+		s.box(tray, cup + Vector3.UP * 0.032, Vector3(0.126, 0.064, 0.126), "306475")
+		s.box(tray, cup + Vector3.UP * 0.094, Vector3(0.177, 0.060, 0.177), "f4efd9")
+		s.box(tray, cup + Vector3.UP * 0.130, Vector3(0.132, 0.012, 0.132), "bf5d1a:gloss")
+		var rest := Vector3(-0.047 * side, 0.022, 0.417 * side)
+		s.box(tray, rest, Vector3(0.064, 0.044, 0.145), "83ad97")
+		for stick: float in [-0.026, 0.026]:
+			s.box(tray, rest + Vector3(side * 0.14, 0.034, stick), Vector3(0.49, 0.024, 0.025), "f0bd5b:gloss")
+	match course:
+		"snow_cakes":
+			# Snow-white squares on a stepped celadon platter, one taken.
+			_platter(tray, 0, 0.06, 0.82, 0.62, "29647a")
+			_platter(tray, 0.06, 0.023, 0.76, 0.56, "8bc8bc")
+			for i: int in 5:
+				var cake := Vector3((i % 3 - 1) * 0.201, 0.155, (i / 3 - 0.5) * 0.20)
+				s.box(tray, cake, Vector3(0.18, 0.144, 0.17), "ffebc5")
+				s.box(tray, cake + Vector3.UP * 0.084, Vector3(0.163, 0.024, 0.152), "fffdf4")
+				s.box(tray, cake + Vector3.UP * 0.106, Vector3(0.055, 0.020, 0.047), "c33220")
+		"red_wine":
+			_platter(tray, 0.0, 0.072, 0.36, 0.36, "41231f")
+			_platter(tray, 0.072, 0.33, 0.46, 0.46, "75311b:gloss")
+			_platter(tray, 0.402, 0.09, 0.37, 0.37, "984d28")
+			_platter(tray, 0.492, 0.065, 0.24, 0.24, "4c221b")
+			s.box(tray, Vector3.UP * 0.589, Vector3(0.304, 0.064, 0.304), "cf261e")
+			for side: float in [-1.0, 1.0]:
+				var patch := Vector3(0, 0.245, side * 0.24)
+				s.tilted_box(tray, patch, Vector3(0.214, 0.214, 0.02), "cf261e", Vector3.BACK * PI / 4)
+				s.box(tray, patch + Vector3.BACK * side * 0.017, Vector3(0.082, 0.106, 0.014), "fac364")
+		"letter":
+			# The folded calling card between two cups of wine.
+			s.box(tray, Vector3.UP * 0.017, Vector3(0.70, 0.034, 0.46), "ac3722")
+			s.box(tray, Vector3.UP * 0.042, Vector3(0.64, 0.016, 0.4), "ffdda0")
+			for i: int in 4:
+				s.box(tray, Vector3(0.235 - i * 0.094, 0.055, -0.018), Vector3(0.034, 0.01, 0.26 - 0.053 * (i%3)), "392121")
+			s.box(tray, Vector3(-0.199, 0.058, 0.088), Vector3(0.10, 0.016, 0.10), "d53722")
+
 
 ## 紫檀雕案 in a row along a wall (latemoon1.c: 东西两面各设著七张): `count` carved tables,
 ## each with a white jade vase of flowers (`vase`, `flowers`); dark wood (`colors`), gilt `trim`.

@@ -8,6 +8,7 @@ extends RefCounted
 ## to `vision_lines` as the others in the room read it ($N is `actor_id`): an NPC's
 ## exert is seen, not read.
 var character: CharacterState
+var numbers: Dictionary = {}
 var force_level: int
 var is_fighting: bool
 var busy: ActionBusyState
@@ -22,6 +23,8 @@ var random: Callable
 var room: Array[SpecialSide] = []
 ## me->unconcious() (powerfade.c in a fight): set when the file knocked its user out.
 var fainted: bool = false
+## A landed interruption names its actual victim, including a picked target.
+var interrupt_target: StringName
 ## Those the file had kill_ob() me (roar.c), in the room's order.
 var killers: Array[StringName] = []
 ## std/sserver.c offensive_target(me) for the files that aim at an enemy (chillgaze.c),

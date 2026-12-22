@@ -11,6 +11,8 @@ var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
 var data: Dictionary
+## Successive pick points along a raised or moving landmark.
+var pick_lines: Dictionary[StringName, Array] = {}
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
 	s = shapes
@@ -18,7 +20,11 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	match String(look["kind"]):
 		"shrine_niche": _niche(w,d)
-		"earth_god": _earth_god(Vector3.ZERO,1.0)
+		"earth_god":
+			if data.get("carved",false):
+				_carved_idol(w,d)
+			else:
+				_earth_god(Vector3.ZERO,1.0)
 		"altar_table": _altar_table(w,d)
 		"incense_burner": _incense_burner(w)
 		"prayer_cushion": _cushion(w)
@@ -27,6 +33,8 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"cobweb": _cobweb(w)
 		"rubble": _rubble(w,d)
 		"post": _post()
+		"tiled_postern": preload("res://presentation/voxel/props/voxel_parapet.gd").postern(s, root, Vector2(w, d))
+		"tiled_parapet": preload("res://presentation/voxel/props/voxel_parapet.gd").build(s, root, Vector2(w, d), data)
 		"paper_burner": _paper_burner(w,d)
 		"buddha": _buddha(w,d)
 		"deity": _deity(w,d)
@@ -70,7 +78,7 @@ func _fire_altar(w: float, d: float) -> void:
 	for side: float in [-1.0,1.0]:
 		s.box(root,Vector3(side*w*0.34,height+0.06,0),Vector3(w*0.12,0.12,d*0.8),String(stone[2]))
 		s.box(root,Vector3(0,height+0.06,side*d*0.34),Vector3(w*0.8,0.12,d*0.12),String(stone[2]))
-	s.box(root,Vector3(0,height+0.02,0),Vector3(w*0.56,0.04,d*0.56),"9a948a")
+	s.box(root,Vector3(0,height+0.02,0),Vector3(w*0.56,0.04,d*0.56),"5e534c")
 	var flames := Node3D.new()
 	flames.position = Vector3(0,height+0.04,0)
 	flames.set_meta("light_fixture",true)
@@ -80,13 +88,17 @@ func _fire_altar(w: float, d: float) -> void:
 		var flame := Node3D.new()
 		flame.position = Vector3(cos(a)*w*0.14,0,sin(a)*d*0.14)
 		flames.add_child(flame)
-		var tall: float = 0.46-(tongue%3)*0.08
-		s.box(flame,Vector3(0,tall/2,0),Vector3(0.14,tall,0.14),String(fire[tongue%2]))
+		var tall := 0.53 + 0.17 * (tongue % 3)
+		s.box(flame,Vector3(0,tall*0.31,0),Vector3(0.217,tall*0.62,0.217),String(fire[0])+":glow")
+		s.box(flame,Vector3(-cos(a)*0.041,tall*0.69,0),Vector3(0.141,tall*0.27,0.141),String(fire[1])+":glow")
+		s.box(flame,Vector3(-cos(a)*0.074,tall*0.91,0),Vector3(0.084,tall*0.21,0.084),String(fire[0])+":glow")
 		if ambience != null:
 			ambience.flame(flame)
-	s.box(flames,Vector3(0,0.14,0),Vector3(w*0.3,0.28,d*0.3),String(fire[0]))
+	for coal: int in 5:
+		var bed := Vector3((coal-2)*w*0.081,0.064,0.042*sin(coal*1.84))
+		s.box(flames,bed,Vector3(w*0.08,0.135,d*(0.37-absf(coal-2)*0.074)),"782617:glow")
 	var light := OmniLight3D.new()
-	light.position = Vector3(0,height+0.9,0)
+	light.position = Vector3(0,height+1.46,0)
 	light.light_color = Color("ff9a4a")
 	light.omni_range = float(data.get("range",9.0))
 	light.set_meta("day_energy",1.4)
@@ -170,7 +182,6 @@ func _guan_gong(w: float, d: float) -> void:
 		s.box(root,Vector3(x,base+0.85,d*0.34),Vector3(0.12,1.7,0.12),wood)
 	# Its little roof shelters only the back: from above the god stays in view.
 	s.box(root,Vector3(0,base+1.76,-d*0.3),Vector3(w+0.32,0.12,d*0.46),wood)
-	s.tilted_box(root,Vector3(0,base+1.9,-d*0.32),Vector3(w+0.5,0.1,d*0.42),"4c4a44",Vector3(0.22,0,0))
 	s.box(root,Vector3(0,base+1.62,-d*0.05),Vector3(w*0.84,0.16,0.03),String(data.get("cloth","a8342a")))
 	s.box(root,Vector3(0,base+1.53,-d*0.04),Vector3(w*0.84,0.03,0.03),"c9a24a")
 	var at := Vector3(0,base+0.06,-d*0.12)
@@ -187,6 +198,29 @@ func _guan_gong(w: float, d: float) -> void:
 	s.box(root,at+Vector3(0.36,0.55,0.26),Vector3(0.16,0.16,0.56),robe)
 	s.box(root,at+Vector3(0.36,0.58,0.58),Vector3(0.12,0.12,0.14),face)
 	s.box(root,at+Vector3(0.36,0.59,0.7),Vector3(0.04,0.04,0.14),face)
+	# Bracket ends, rolled tiles and the green robe's gold hem.
+	for i: int in 3:
+		s.box(root, Vector3(0,base+1.765+0.099*i,-d*(0.17+i*0.114)),Vector3(w+0.47-i*0.078,0.114,d*0.17),"414944")
+	var ribs := ceili(w / 0.213)
+	for i: int in ribs:
+		var x := w * 1.1 * ((i+0.5) / ribs - 0.5)
+		s.tilted_box(root,Vector3(x,base+1.932,-d*0.296),Vector3(0.074,0.083,d*0.47),"64706a",Vector3(0.435,0,0))
+	for side: int in [-1,1]:
+		var post := Vector3(side*(w/2-0.06),base,d*0.34)
+		for k: int in 3:
+			s.box(root,post+Vector3(0,1.358+k*0.121,0), Vector3(0.22+k*0.148,0.113,0.185),["9c5326","692b20","b78a45"][k])
+		s.box(root,post+Vector3.UP*0.223,Vector3(0.194,0.39,0.184),"835630")
+		s.box(root,post+Vector3.UP*0.425,Vector3(0.205,0.057,0.204),"c19754")
+		s.tilted_box(root,at+Vector3(side*0.084,0.54,0.269),Vector3(0.188,0.034,0.036),"d7ab56",Vector3(0,0,0.51*side))
+		s.box(root,at+Vector3(side*0.143,0.559,0.311),Vector3(0.062,0.374,0.087),"201812")
+		s.box(root,at+Vector3(side*0.082,0.862,0.166),Vector3(0.114,0.027,0.03),"261615")
+		s.box(root,at+Vector3(side*0.175,0.82,0.017),Vector3(0.06,0.193,0.145),face)
+		s.box(root,at+Vector3(side*0.176,0.956,0.099),Vector3(0.054,0.078,0.115),"d7a44b")
+		for k: int in 3:
+			s.box(root,at+Vector3(side*(0.386+k*0.071),0.565-k*0.049,0.055),Vector3(0.104,0.133,0.348),["ad8032","dda954","865e27"][k])
+	for k: int in 3:
+		s.box(root, at+Vector3(0,0.604-k*0.119,0.327+k*0.036),Vector3(0.161-0.036*k,0.16,0.061),"1e1917")
+	s.box(root,at+Vector3(0.36,0.55,0.463),Vector3(0.19,0.18,0.059),"ce9c45")
 	var burner := Vector3(0,base+0.06,d*0.36)
 	s.box(root,burner+Vector3(0,0.08,0),Vector3(0.34,0.16,0.26),"7a6a4a")
 	s.box(root,burner+Vector3(0,0.17,0),Vector3(0.38,0.03,0.3),"9a8a5a")
@@ -206,7 +240,9 @@ func _dragon_pillar(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.1,0),Vector3(r*2,0.2,r*2),"6a5a4a")
 	s.box(root,Vector3(0,height/2,0),Vector3(r*1.1,height,r*1.1),column)
 	s.box(root,Vector3(0,height-0.1,0),Vector3(r*1.5,0.2,r*1.5),gilt)
-	var turns: int = 18
+	# On worn lacquer, broad scales dovetail round the post. The gilding
+	# survives best under the capital and inside the joints of its brackets.
+	var turns: int = 72 if data.has("peeled") else 18
 	for i: int in turns:
 		var a: float = i*TAU*2.4/turns
 		var y: float = 0.4+(height-1.0)*float(i)/turns
@@ -214,6 +250,14 @@ func _dragon_pillar(w: float, d: float) -> void:
 	# `peeled` (native:imperial/throne_hall: 漆掉了的地方露出底下的红): the lacquer gone in patches,
 	# what is under it showing, never the same on two pillars.
 	if data.has("peeled"):
+		for i: int in 3:
+			var span := r*(1.92-i*0.23)
+			s.box(root,Vector3(0,0.22+i*0.075,0),Vector3(span,0.074,span),["8c7551","a68c5a","713529"][i])
+			var reach := 1.25+i*0.45
+			var at := Vector3.UP*(height-0.59+i*0.16)
+			s.box(root,at,Vector3(r*reach,0.15,r*1.18),"316063" if i==1 else "943523")
+			s.box(root,at+Vector3.UP*0.076,Vector3(r*1.19,0.07,r*reach),gilt)
+		s.box(root,Vector3(0,height-0.085,0),Vector3(r*2.12,0.09,r*2.12),"304149")
 		var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,13)
 		for patch: int in vary.randi_range(4,7):
 			var a: float = floorf(vary.randf()*4.0)*PI/2
@@ -244,6 +288,9 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,at,Vector3(sw,0.12,sd),String(wood[step%2]))
 		s.box(root,at+Vector3(0,0.05,sd/2-0.02),Vector3(sw,0.025,0.05),gilt)
 		s.box(root,at+Vector3(0,0.061,sd/2-tread/2),Vector3(w*0.26,0.006,tread+0.02),carpet)
+		if data.has("screen"):
+			for side: int in [-1,1]:
+				s.box(root,at+Vector3(side*w*0.112,0.068,sd/2-tread/2),Vector3(0.042,0.012,tread),gilt)
 	var top: float = steps*0.12
 	var deck: float = d-steps*tread
 	var back: float = -d/2+0.12
@@ -258,8 +305,11 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,Vector3(x,top+0.1,z+0.02),Vector3(w*0.27,0.2,0.12),String(wood[2]))
 		for edge: float in [-1.0,1.0]:
 			s.box(root,Vector3(x+edge*w*0.125,top+tall/2,z+0.02),Vector3(0.06,tall,0.1),String(wood[1]))
-		for coil: int in 9:
-			s.box(root,Vector3(x+sin(coil*1.3+leaf)*w*0.07,top+0.4+coil*(tall-0.7)/9.0,z+0.07),Vector3(0.2,0.12,0.03),gilt if coil%3 else "e8d890")
+		if data.has("screen"):
+			_carved_leaf(Vector3(x,top,z),w*0.23,tall,leaf,gilt,String(data["screen"]))
+		else:
+			for coil: int in 9:
+				s.box(root,Vector3(x+sin(coil*1.3+leaf)*w*0.07,top+0.4+coil*(tall-0.7)/9.0,z+0.07),Vector3(0.2,0.12,0.03),gilt if coil%3 else "e8d890")
 	# The chair: too big for whoever sits in it.
 	var seat := Vector3(0,top,back+0.75)
 	s.box(root,seat+Vector3(0,0.3,0),Vector3(1.3,0.6,0.9),String(wood[1]))
@@ -273,6 +323,47 @@ func _throne_dais(w: float, d: float) -> void:
 		s.box(root,seat+Vector3(side*0.66,1.08,0.52),Vector3(0.1,0.08,0.1),"e8d890")
 		s.box(root,seat+Vector3(side*0.75,2.1,-0.4),Vector3(0.16,0.2,0.18),gilt)
 	s.box(root,seat+Vector3(0,0.12,0.62),Vector3(0.8,0.24,0.36),String(wood[0]))
+	if data.has("screen"):
+		# A second, thick bolster, and a matching low footrest.
+		s.box(root,seat+Vector3(0,0.715,0.048),Vector3(1.07,0.11,0.73),String(data.get("cushion","d8a830")))
+		s.box(root,seat+Vector3(0,0.25,0.62),Vector3(0.83,0.033,0.38),gilt)
+		for side: int in [-1,1]:
+			s.box(root,seat+Vector3(side*0.662,0.981,-0.04),Vector3(0.175,0.087,0.76),gilt)
+			s.box(root,seat+Vector3(side*0.458,1.281,-0.3),Vector3(0.052,1.16,0.074),"f4ce73")
+			# Tall bronze lamps, behind the front edge of the top step.
+			var foot := Vector3(side*(w*0.5-steps*tread-0.26),top,d*0.5-steps*tread-0.28)
+			s.box(root,foot+Vector3.UP*0.078,Vector3(0.445,0.155,0.445),"66442c")
+			s.box(root,foot+Vector3.UP*0.844,Vector3(0.113,1.38,0.113),"98733f")
+			for tier: int in 3:
+				s.box(root,foot+Vector3.UP*(0.23+0.59*tier),Vector3(0.19,0.1,0.19),gilt)
+			s.box(root,foot+Vector3.UP*1.56,Vector3(0.43,0.075,0.43),"dfad57")
+			s.box(root,foot+Vector3.UP*1.736,Vector3(0.209,0.294,0.209),"c44b2a")
+			s.box(root,foot+Vector3.UP*1.982,Vector3(0.085,0.217,0.085),"ffb754:glow")
+
+## Relief on the three folding screen leaves. Mirror the outer two so the
+## heads turn inwards and raise the pearl and horns above the throne.
+func _carved_leaf(foot: Vector3, w: float, h: float, leaf: int, gilt: String, lacquer: String) -> void:
+	s.box(root,foot+Vector3(0,h*0.5,0.066),Vector3(w,h-0.34,0.046),lacquer)
+	for side: int in [-1,1]:
+		s.box(root,foot+Vector3(side*w*0.48,h*0.5,0.102),Vector3(0.034,h-0.26,0.042),gilt)
+	for tier: int in 4:
+		s.box(root,foot+Vector3(0,h+0.146+tier*0.088,0),Vector3(w*(0.84-tier*0.23),0.091,0.16),gilt if tier%2 else lacquer)
+	var chart := [
+		"..+.#.....+..","...#..#...#..",".+..####+....","..##+##.###..",
+		"...##.##++++.","..##..#...#..",".+#.....+....","..##.....#.+.",
+		"...##..###...","....##.#.....",".+..+###...+.",
+		".###..####+..","...#....###..",".......+##...",
+		"....####.....","...##.....+#.",".+..###+.##..",".......##...."]
+	var mirror := -1.0 if leaf==2 else 1.0
+	var unit := Vector2(w/13.0,(h-0.42)/chart.size())
+	for y: int in chart.size():
+		var line: String = chart[y]
+		for x: int in line.length():
+			if line[x]==".":
+				continue
+			var raised := line[x]=="+"
+			var at := foot+Vector3((x-6)*mirror*unit.x,h-0.21-(y+0.5)*unit.y,0.115)
+			s.box(root,at,Vector3(unit.x,unit.y,0.083 if raised else 0.059),"ffe292" if raised else gilt)
 
 ## A sacred beast in gilt and glaze on its plinth beside a god (uproom.c: 雨神「天龙」、火神
 ## 「凤凰」): `beast` "dragon" (coiled, rearing, whiskered), "phoenix" (wings raised, a long
@@ -403,6 +494,9 @@ func _brick_shrine(w: float, d: float) -> void:
 ## furnace — a bronze tripod with a round belly, a domed lid with a knob, the door open on +z and
 ## the pills reddening inside, flames licking round them, smoke out of the lid.
 func _pill_furnace(w: float, d: float) -> void:
+	if data.get("cast","") == "iron":
+		preload("res://presentation/voxel/props/voxel_iron_furnace.gd").build(s, root, ambience, data, minf(w, d))
+		return
 	if data.get("cast","") == "bronze":
 		Burners.furnace(s,root,ambience,data,minf(w,d))
 		return
@@ -598,6 +692,91 @@ func _earth_god(at: Vector3, scale: float) -> void:
 		s.box(root,at+Vector3(0.32*k,0.48*k,0.05*k),Vector3(0.14*k,0.3*k,0.16*k),robe)
 		s.box(root,at+Vector3(0.33*k,0.42*k,0.18*k),Vector3(0.14*k,0.1*k,0.1*k),"d7b45a")
 
+## A wooden carving raised above the offerings on a stepped stone pedestal.
+func _carved_idol(w: float, d: float) -> void:
+	var k := minf(1.94,minf(w,d*1.32))
+	var foot := Vector3(0,0,-d*0.165)
+	s.box(root,foot+Vector3(0,0.12,0),Vector3(w*0.98,0.24,d*0.66),"424747")
+	s.box(root,foot+Vector3(0,0.55,0),Vector3(w*0.86,0.62,d*0.55),"636357")
+	s.box(root,foot+Vector3(0,0.92,0),Vector3(w*0.95,0.12,d*0.64),"7b7462")
+	s.box(root,foot+Vector3(0,1.07,0),Vector3(w*0.89,0.18,d*0.62),"673728")
+	var base := foot+Vector3.UP*1.16
+	_earth_god(base,k)
+	# Brass cap ornament, bushy eyebrows and the beard's stepped curls.
+	s.box(root,base+Vector3(0,1.115,0.004)*k,Vector3(0.28,0.09,0.28)*k,"4a2b20")
+	s.box(root,base+Vector3(0,1.026,0.16)*k,Vector3(0.35,0.026,0.032)*k,"c49244")
+	s.box(root,base+Vector3(0,1.057,0.18)*k,Vector3(0.063,0.064,0.025)*k,"e3b45c:gloss")
+	s.box(root,base+Vector3(0,0.875,0.16)*k,Vector3(0.045,0.072,0.048)*k,"b77b4d")
+	for side: float in [-1,1]:
+		s.box(root,base+Vector3(side*0.086,0.938,0.151)*k,Vector3(0.109,0.03,0.031)*k,"ede1b7")
+		s.box(root,base+Vector3(side*0.079,0.889,0.145)*k,Vector3(0.056,0.022,0.018)*k,"40271d")
+		s.box(root,base+Vector3(side*0.164,0.835,0.015)*k,Vector3(0.048,0.088,0.061)*k,"bd8751")
+		s.box(root,base+Vector3(side*0.09,0.795,0.185)*k,Vector3(0.129,0.055,0.042)*k,"f3ebcb")
+		for i: int in 3:
+			s.box(root,base+Vector3(side*(0.021+i*0.034),0.626+i*0.037,0.195)*k,Vector3(0.031,0.227,0.031)*k,["e0ca9e","f2e5bd","c9b389"][i])
+		for row: int in 3:
+			s.box(root,base+Vector3(side*0.215,0.107+0.093*row,0.255)*k,Vector3(0.11+row*0.018,0.023,0.022)*k,"ae7638")
+	s.box(root,base+Vector3(-0.36,1.07,0.16)*k,Vector3(0.09,0.08,0.09)*k,"b78039")
+
+## A few drying fruits, joss paper and a smouldering censer.
+func _scant_offerings(w: float, d: float) -> void:
+	var rim := Vector3(0,0.88,d*0.12)
+	var dish := rim+Vector3(-w*0.237,0,0.072)
+	s.box(root,dish+Vector3.UP*0.02,Vector3(0.64,0.04,0.42),"639790")
+	s.box(root,dish+Vector3.UP*0.06,Vector3(0.7,0.04,0.49),"b6c8b1")
+	for i: int in 3:
+		var fruit := dish+Vector3((i-1)*0.203,0.08,0.08-i%2*0.18)
+		var color: String = ["c36d22","9b3922","d6912c"][i]
+		s.box(root,fruit+Vector3.UP*0.088,Vector3(0.17,0.176,0.152),color)
+		s.box(root,fruit+Vector3.UP*0.088,Vector3(0.132,0.1,0.194),color)
+		s.box(root,fruit+Vector3.UP*0.19,Vector3(0.034,0.032,0.034),"533d24")
+	var bronze := String(data.get("bronze","507267"))
+	s.box(root,rim+Vector3.UP*0.05,Vector3(0.42,0.1,0.32),bronze)
+	s.box(root,rim+Vector3.UP*0.205,Vector3(0.6,0.21,0.44),bronze)
+	s.box(root,rim+Vector3.UP*0.324,Vector3(0.65,0.033,0.49),"bc8441")
+	s.box(root,rim+Vector3.UP*0.345,Vector3(0.56,0.026,0.4),"b8ac96")
+	for side: float in [-1,1]:
+		s.box(root,rim+Vector3(side*0.334,0.193,0),Vector3(0.11,0.07,0.1),bronze)
+		s.box(root,rim+Vector3(side*0.384,0.27,0),Vector3(0.05,0.21,0.083),bronze)
+	for stick: int in 3:
+		var stem := rim+Vector3((stick-1)*0.081,0.35,0)
+		var h := 0.17+stick*0.166
+		s.box(root,stem+Vector3.UP*h*0.5,Vector3(0.024,h,0.024),"8b3921")
+		s.box(root,stem+Vector3.UP*h,Vector3(0.035,0.034,0.035),"ff7739:glow")
+	if ambience != null:
+		ambience.smoke(root,rim+Vector3(0.078,0.88,0),String(data.get("smoke","c8c0b3")),6,0.077)
+	for i: int in 5:
+		s.box(root,rim+Vector3(w*0.244-i*0.01,0.02+i*0.04,-0.018+i*0.018),Vector3(0.49,0.04,0.51),["b99148","e0be62"][i%2])
+	s.box(root,rim+Vector3(w*0.231,0.205,0.015),Vector3(0.26,0.013,0.28),"c0792e:gloss")
+	_candles(rim+Vector3(w*0.403,0,-0.07),1)
+	_candles(rim+Vector3(-w*0.404,0,-0.1),2)
+
+## A bamboo lot on the desk matches the red-tipped sticks in the lacquer pot.
+static func divination(shapes: Shapes, parent: Node3D, w: float, d: float) -> void:
+	var at := Vector3(-w*0.24,1.24,-d*0.08)
+	for strip: int in 4:
+		var angle: float = PI*strip/4
+		for band: Array in [[0.21,0.42,0.401,"873625"],[0.055,0.05,0.424,"bc8947"],[0.39,0.044,0.434,"d2ab5c"]]:
+			shapes.tilted_box(parent,at+Vector3.UP*float(band[0]),Vector3(0.167,float(band[1]),float(band[2])),String(band[3]),Vector3(0,angle,0))
+	shapes.box(parent,at+Vector3.UP*0.422,Vector3(0.29,0.01,0.29),"47251c")
+	for i: int in 11:
+		var a: float = i*TAU/11
+		var lean := Vector3(sin(a)*0.19,0,-cos(a)*0.19)
+		var h: float = 0.28+0.037*(i*7%5)
+		var base := at+Vector3(cos(a)*0.13,0.402,sin(a)*0.13)
+		var up: Vector3 = Basis.from_euler(lean).y
+		shapes.tilted_box(parent,base+up*h*0.5,Vector3(0.055,h,0.041),"e1bc79" if i%2 else "ca934d",lean)
+		shapes.tilted_box(parent,base+up*h,Vector3(0.06,0.068,0.045),"be4325",lean)
+	var slips := Vector3(w*0.2,1.24,-d*0.12)
+	for i: int in 4:
+		shapes.tilted_box(parent,slips+Vector3.UP*(0.026+i*0.057),Vector3(0.51,0.056,0.68),"c5a875" if i%2 else "e1c999",Vector3(0,0.055*i,0))
+	for line: int in 3:
+		shapes.box(parent,slips+Vector3(0.086-line*0.078,0.231,-0.044),Vector3(0.03,0.009,0.375-0.064*line),"644935")
+	shapes.box(parent,slips+Vector3(-0.129,0.231,0.188),Vector3(0.107,0.009,0.107),"ae412a")
+	var drawn := Vector3(-w*0.047,1.265,d*0.065)
+	shapes.tilted_box(parent,drawn,Vector3(0.86,0.04,0.069),"e6c580",Vector3(0,0.21,0))
+	shapes.box(parent,drawn+Vector3(0.398,0.003,-0.084),Vector3(0.069,0.047,0.081),"ae412a")
+
 ## 供桌: the offering table, an incense burner, offerings and candle stubs on it.
 func _altar_table(w: float, d: float) -> void:
 	var wood: String = String(data.get("wood","5a3a28"))
@@ -606,6 +785,9 @@ func _altar_table(w: float, d: float) -> void:
 	for x: float in [-w/2+0.1,w/2-0.1]:
 		for z: float in [-d/2+0.1,d/2-0.1]:
 			s.box(root,Vector3(x,0.4,z),Vector3(0.1,0.8,0.1),wood)
+	if data.get("scant",false):
+		_scant_offerings(w,d)
+		return
 	if data.get("fresh",false):
 		_offerings(w,d)
 		return
@@ -662,6 +844,9 @@ func _incense_burner(w: float) -> void:
 
 ## 蒲团: a round straw cushion, worn through on one side.
 func _cushion(w: float) -> void:
+	if data.has("braid"):
+		preload("res://presentation/voxel/props/voxel_votives.gd").cushion(s, root, w, data)
+		return
 	if data.get("desk",false):
 		# A low reader's desk and a single mat share the furnished bay.
 		for x: float in [-0.38,0.38]:
@@ -699,7 +884,7 @@ func _charms(w: float) -> void:
 		s.box(paper,Vector3(0,0.16,0.01),Vector3(0.12,0.04,0.01),"a8473a")
 
 ## Candle stubs in their wax, each flame a flickering little light.
-func _candles(at: Vector3, count: int) -> void:
+func _candles(at: Vector3, count: int, bounce: bool = true) -> void:
 	for i: int in count:
 		var base: Vector3 = at+Vector3(i*0.1-(count-1)*0.05,0,sin(i*2.0)*0.06)
 		var height: float = [0.18,0.1,0.14][i%3]
@@ -712,6 +897,8 @@ func _candles(at: Vector3, count: int) -> void:
 		s.box(flame,Vector3(0,0.05,0),Vector3(0.04,0.1,0.04),"ffd88a")
 		if ambience != null:
 			ambience.flame(flame)
+	if not bounce:
+		return
 	var light := OmniLight3D.new()
 	light.position = at+Vector3(0,0.45,0)
 	light.light_color = Color("ffb867")
@@ -755,11 +942,19 @@ func _rubble(w: float, d: float) -> void:
 		s.shard(root,Vector3(cos(a)*r*w*0.45,size*0.3,sin(a)*r*d*0.45),Vector3(size*1.3,size*0.6,size),String(colors[i%colors.size()]),i,a)
 
 func _post() -> void:
+	if data.has("cut_rope"):
+		var points := preload("res://presentation/voxel/props/voxel_rigging.gd").anchor(s, root, ambience, data)
+		if data.has("landmark"):
+			pick_lines[StringName(data["landmark"])] = points
+		return
 	if data.has("watch_lamp"):
 		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
 		Stockyard.watch_lamp(s,root,Vector3.ZERO,data["watch_lamp"])
 	var wood: String = String(data.get("wood","6b4b33"))
 	var height: float = float(data.get("height",3.1))
+	if data.get("braided",false):
+		const Wisteria = preload("res://presentation/voxel/props/voxel_wisteria.gd")
+		Wisteria.twine(s,root,height)
 	if data.get("brace",false):
 		for side: int in [-1,1]:
 			s.tilted_box(root,Vector3(side*0.37,0.73,0),Vector3(0.13,1.58,0.19),wood,Vector3(0,0,side*0.39))
@@ -808,6 +1003,9 @@ func _paper_burner(w: float, d: float) -> void:
 ## lotus base, hands in its lap, the pearl on its crown glowing pale blue-white and lighting the
 ## hall day and night (`stone`: the figure's colours).
 func _buddha(w: float, d: float) -> void:
+	if data.has("pearl"):
+		preload("res://presentation/voxel/props/voxel_votives.gd").statue(s, root, w, d, data)
+		return
 	if data.get("gilt",false):
 		_gilt_buddha(w,d)
 		return
@@ -862,6 +1060,11 @@ func _gilt_buddha(w: float, d: float) -> void:
 	# Crossed legs, the robe over them, the body, one shoulder bare.
 	s.box(root,Vector3(0,seat+0.22*k,0.05*k),Vector3(1.9*k,0.44*k,1.1*k),String(gold[1]))
 	s.box(root,Vector3(0,seat+0.3*k,0.48*k),Vector3(1.7*k,0.3*k,0.18*k),robe)
+	if data.has("knee_chip"):
+		var wear: String = String(data["knee_chip"])
+		s.box(root,Vector3(-0.794*k,seat+0.38*k,0.602*k),Vector3(0.19*k,0.114*k,0.016*k),wear)
+		s.box(root,Vector3(-0.861*k,seat+0.297*k,0.602*k),Vector3(0.079*k,0.052*k,0.016*k),wear)
+		s.box(root,Vector3(-0.778*k,seat+0.444*k,0.54*k),Vector3(0.104*k,0.016*k,0.12*k),wear)
 	s.box(root,Vector3(0,seat+1.05*k,-0.05*k),Vector3(1.1*k,1.25*k,0.72*k),String(gold[0]))
 	s.tilted_box(root,Vector3(-0.18*k,seat+1.1*k,0.08*k),Vector3(0.4*k,1.28*k,0.62*k),robe,Vector3(0,0,0.3))
 	for side: float in [-1.0,1.0]:
@@ -903,6 +1106,8 @@ func _gilt_buddha(w: float, d: float) -> void:
 			for side: float in [-1.0,1.0]:
 				s.tilted_box(root,Vector3(side*span/2,seat+0.55*k+tier*0.5*k,back+0.02),Vector3(0.22*k,0.4*k,0.06),"c8442a",Vector3(0,0,-side*0.5))
 		s.tilted_box(root,Vector3(0,seat+3.85*k,back),Vector3(0.36*k,0.6*k,0.08),"c8442a",Vector3(0,0,PI/4))
+	if data.has("lotus_trim"):
+		preload("res://presentation/voxel/props/voxel_lotus_carving.gd").carve(s, root, data, w, deep, k, seat, gold)
 	var light := OmniLight3D.new()
 	light.position = Vector3(0,head,deep*0.8)
 	light.light_color = Color("ffd9a0")
@@ -1080,6 +1285,35 @@ func _reliquary_eave(y: float, width: float, clay: Color, gilt: String, variant:
 			s.box(root,edge-ray*0.05-Vector3.UP*0.18,Vector3(0.126,0.12,0.126),gilt)
 			s.box(root,edge-ray*0.05-Vector3.UP*0.26,Vector3(0.042,0.06,0.042),"ca7428")
 
+## Three courses of old green tile on the bell's beam, a pull-rope tied off
+## on the right. The free tail of the rope can move without moving the bell.
+func _bell_canopy(w: float, d: float, frame: String) -> void:
+	var step: float = minf(d*0.16,0.263)
+	s.box(root,Vector3(0,2.912,0),Vector3(w+0.19,0.092,step*5.65),frame)
+	for side: int in [-1,1]:
+		for row: int in 3:
+			var at := Vector3(0,3.225-row*0.108,side*step*(row+0.5))
+			var length: float = w+0.036+row*0.132
+			s.box(root,at,Vector3(length,0.115,step*1.09),String(["33473f","3b564b","496555"][row]))
+			var count: int = maxi(5,roundi(length/0.239))
+			for i: int in count:
+				var x: float = length*((i+0.5)/count-0.5)
+				s.box(root,at+Vector3(x,0.069,0),Vector3(0.059,0.044,step*1.03),"66806b" if i%3==0 else "536e5f")
+		s.box(root,Vector3(side*w*0.5,3.388,0),Vector3(0.159,0.149,0.156),"738067")
+	s.box(root,Vector3(0,3.313,0),Vector3(w+0.16,0.105,0.177),"5c7562")
+	var knot := Vector3(w*0.372,2.772,0.147)
+	s.box(root,knot,Vector3(0.123,0.208,0.375),"947043")
+	var rope := Node3D.new()
+	rope.position = knot+Vector3(0,0,0.145)
+	root.add_child(rope)
+	s.box(rope,Vector3(0,-0.827,0),Vector3(0.056,1.656,0.056),"c49c63")
+	for tie: int in 4:
+		s.box(rope,Vector3(0,-1.427-tie*0.059,0),Vector3(0.116,0.055,0.109),"823328" if tie%2 else "b44827")
+	for end: int in 3:
+		s.tilted_box(rope,Vector3((end-1)*0.042,-1.709,0),Vector3(0.035,0.205+0.031*end,0.042),"d6ae6d",Vector3(0,0,(end-1)*0.213))
+	if ambience != null:
+		ambience.sway(rope,root.position.x,0.026)
+
 ## 铜钟: a great bronze bell hung from a beam on a red frame, the striking log on its ropes.
 func _temple_bell(w: float, d: float) -> void:
 	var frame: String = String(data.get("frame","8a3226"))
@@ -1087,6 +1321,8 @@ func _temple_bell(w: float, d: float) -> void:
 	if data.has("cast"):
 		const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
 		Chimes.foundry(s,root,data,w,d)
+		if data["cast"]=="votive":
+			_bell_canopy(w,d,frame)
 		return
 	var bell: float = minf(w,1.4)
 	for x: float in [-w/2+0.12,w/2-0.12]:
@@ -1115,6 +1351,9 @@ func _offerings(w: float, d: float) -> void:
 	var flowers: Array = data.get("flowers",["e04a5a","f2d24a","f4f0e6","d86ab0"])
 	for end: float in [-1.0,1.0]:
 		var at := Vector3(end*(w/2-0.25),0.88,-d*0.15)
+		if data.has("brocade"):
+			_flowering_bough(at, end, flowers)
+			continue
 		s.box(root,at+Vector3(0,0.14,0),Vector3(0.18,0.28,0.18),"3f6f8a")
 		s.box(root,at+Vector3(0,0.3,0),Vector3(0.12,0.06,0.12),"4f86a2")
 		for stem: int in 7:
@@ -1123,6 +1362,15 @@ func _offerings(w: float, d: float) -> void:
 			s.box(root,tip-Vector3(0,0.12,0),Vector3(0.025,0.2,0.025),"4f7a3a")
 			s.box(root,tip,Vector3(0.11,0.09,0.11),String(flowers[(stem+int(end+1.0))%flowers.size()]))
 	var fruit: Array = data.get("fruit",["e8823a","f0a43a","d8503a","e8d06a"])
+	if data.has("brocade"):
+		var thread := String(data["brocade"])
+		for i: int in 17:
+			var x := w*0.022*(i-8)
+			var depth := 0.095 + 0.046 * cos(i * PI * 0.5)
+			s.box(root,Vector3(x,0.37-depth*0.5,d*0.5+0.023),Vector3(w*0.014,depth,0.028),thread)
+			s.box(root,Vector3(x,0.62-depth,d*0.5+0.038),Vector3(w*0.024,0.047,0.012),thread)
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*w*0.35,0.76,d*0.5+0.004),Vector3(w*0.27,0.032,0.023),thread)
 	for plate: int in 4:
 		var x: float = -w*0.33+plate*w*0.22
 		var at := Vector3(x,0.89,d*0.18)
@@ -1158,6 +1406,26 @@ func _offerings(w: float, d: float) -> void:
 	light.set_meta("flicker",0.08)
 	root.add_child(light)
 
+## Cut branches in celadon, with the two sprays growing outwards over the rim.
+func _flowering_bough(at: Vector3, side: float, colors: Array) -> void:
+	s.box(root,at+Vector3.UP*0.18,Vector3(0.25,0.36,0.25),"32625b")
+	s.box(root,at+Vector3.UP*0.21,Vector3(0.33,0.23,0.33),"4d9180")
+	s.box(root,at+Vector3.UP*0.41,Vector3(0.17,0.13,0.17),"437065")
+	s.box(root,at+Vector3.UP*0.48,Vector3(0.22,0.045,0.22),"91be9f")
+	for i: int in 6:
+		var stem := at + Vector3(0,0.48,0)
+		for step: int in 4:
+			var offset := Vector3(side*0.033*(i-2),0.09+0.045*((i+1)%3),0.042*(-1 if i%2 else 1))
+			s.box(root,stem+offset*0.5,Vector3(absf(offset.x)+0.03,offset.y+0.012,0.05),"496034")
+			stem += offset
+			if step == 2:
+				s.box(root,stem+Vector3(0,0,0.045),Vector3(0.16,0.043,0.085),"819143")
+		var petal := String(colors[(i+int(side+1))%colors.size()])
+		s.box(root,stem,Vector3(0.11,0.09,0.19),petal)
+		s.box(root,stem,Vector3(0.19,0.11,0.09),petal)
+		s.box(root,stem+Vector3.UP*0.067,Vector3(0.072,0.043,0.069),"ffdb62")
+
+
 ## A god in his hall (temple1.c: 一尊真武大帝的金身): a gilt figure seated on a throne on a
 ## stepped altar, black hair loose on his shoulders, armour over his robe, a sword upright in his
 ## right hand, his bare feet on a tortoise wound about by a snake (`tortoise`); a flame-shaped
@@ -1184,10 +1452,13 @@ func _deity(w: float, d: float) -> void:
 	s.box(root,Vector3(0,seat+2.28*k,-d*0.42),Vector3(w*0.64,0.12,0.16),String(gold[0]))
 	# The nimbus: a ring of flame-tongues behind the head.
 	var crown := Vector3(0,seat+1.95*k,-d*0.36)
-	for tongue: int in 9:
-		var a: float = PI*0.1+tongue*PI*0.8/8.0
-		s.tilted_box(root,crown+Vector3(cos(a)*0.62*k,sin(a)*0.5*k,0),Vector3(0.12*k,0.34*k,0.04),"c8502a" if tongue%3==0 else String(gold[tongue%2]),Vector3(0,0,a-PI/2))
-	s.box(root,crown+Vector3(0,0,0.01),Vector3(0.9*k,0.9*k,0.03),"e8c868")
+	if data.has("mandorla"):
+		_lotus_back(crown,k,gold,String(data["mandorla"]))
+	else:
+		for tongue: int in 9:
+			var a: float = PI*0.1+tongue*PI*0.8/8.0
+			s.tilted_box(root,crown+Vector3(cos(a)*0.62*k,sin(a)*0.5*k,0),Vector3(0.12*k,0.34*k,0.04),"c8502a" if tongue%3==0 else String(gold[tongue%2]),Vector3(0,0,a-PI/2))
+		s.box(root,crown+Vector3(0,0,0.01),Vector3(0.9*k,0.9*k,0.03),"e8c868")
 	# The figure: lap and shins, armoured chest over the robe, broad shoulders, arms.
 	var front: float = d*0.05
 	s.box(root,Vector3(0,seat+0.42*k,front),Vector3(0.9*k,0.36*k,0.7*k),String(gold[1]))
@@ -1225,8 +1496,25 @@ func _deity(w: float, d: float) -> void:
 		for shoulder: float in [-1.0,1.0]:
 			s.box(root,Vector3(shoulder*0.56*k,seat+1.36*k,-d*0.1),Vector3(0.24*k,0.12*k,0.46*k),String(gold[2]))
 		s.box(root,Vector3(0.44*k,seat+1.9*k,front+0.16*k),Vector3(0.14*k,0.3*k,0.03),"c8ccc8")
-	s.box(root,head+Vector3(0,-0.04*k,0.205*k),Vector3(0.22*k,0.03,0.01),"3a2a20")
-	s.box(root,head+Vector3(0,-0.2*k,0.205*k),Vector3(0.14*k,0.03,0.01),"7a3a2a")
+	if data.has("mandorla"):
+		# Crown pins, beard and layered pauldrons framing the face.
+		for side: float in [-1.0,1.0]:
+			s.box(root,head+Vector3(side*0.094,0.038,0.212)*k,Vector3(0.13,0.048,0.04)*k,hair)
+			s.box(root,head+Vector3(side*0.096,-0.029,0.208)*k,Vector3(0.059,0.038,0.025)*k,"50281a")
+			s.box(root,head+Vector3(side*0.115,0.39,0)*k,Vector3(0.056,0.18,0.12)*k,String(gold[0]))
+			for row: int in 3:
+				var edge := head+Vector3(side*(0.51+row*0.045),-0.28-row*0.095,0)*k
+				s.box(root,edge,Vector3(0.32,0.105,0.5)*k,String(gold[row]))
+				s.box(root,edge+Vector3(0,0,0.265*k),Vector3(0.16,0.054,0.04)*k,robe)
+		for lock: int in 5:
+			var length := 0.35-absf(lock-2)*0.095
+			s.box(root,head+Vector3((lock-2)*0.066,-0.14-length*0.5,0.254)*k,Vector3(0.067,length,0.16)*k,hair)
+		s.box(root,head+Vector3(0,-0.074,0.232)*k,Vector3(0.063,0.1,0.08)*k,String(gold[2]))
+		s.box(root,head+Vector3(0,0.317,0.095)*k,Vector3(0.111,0.136,0.056)*k,robe)
+		s.box(root,Vector3(0,seat+0.69*k,-d*0.1+0.312*k),Vector3(0.18,0.15,0.055)*k,String(gold[2]))
+	else:
+		s.box(root,head+Vector3(0,-0.04*k,0.205*k),Vector3(0.22*k,0.03,0.01),"3a2a20")
+		s.box(root,head+Vector3(0,-0.2*k,0.205*k),Vector3(0.14*k,0.03,0.01),"7a3a2a")
 	if data.get("tortoise",true):
 		# On the lower step, in front of the upper tier.
 		var at := Vector3(0,base*0.6+0.08*k,d*0.42)
@@ -1256,6 +1544,21 @@ func _deity(w: float, d: float) -> void:
 	glow.set_meta("night_energy",0.9)
 	root.add_child(glow)
 
+## Stepped lacquer aureole, gilt edge over overlapping enamel petals.
+func _lotus_back(at: Vector3, k: float, gold: Array, enamel: String) -> void:
+	for rib: int in range(-9,10):
+		var edge := absi(rib)
+		var peak := 1.25 - floorf(edge*0.66)*0.12 - (0.15 if edge%2 else 0.0)
+		var x := rib*0.12
+		var foot := -1.26 + 0.085*edge
+		s.box(root,at+Vector3(x,(peak+foot)*0.5,0.04)*k,Vector3(0.12,peak-foot,0.115)*k,String(gold[0]))
+		s.box(root,at+Vector3(x,(peak+foot)*0.5,0.116)*k,Vector3(0.112,peak-foot-0.14,0.056)*k,enamel)
+		var arc := floorf(9.0*sqrt(1.0-pow(edge*0.1,2.0)))*0.091
+		s.box(root,at+Vector3(x,arc,0.15)*k,Vector3(0.12,0.083,0.054)*k,String(gold[2]))
+		if edge%2 == 0:
+			s.box(root,at+Vector3(x,peak+0.062,0.04)*k,Vector3(0.063,0.13,0.061)*k,"ffcf6d")
+
+
 ## 牌位 (temple2.c: 剑的两旁陪祀著历代掌门人的牌位): a lacquered stand of three steps, on each a
 ## row of spirit tablets, red with gold edges and a gilt inscription, their heights uneven, a
 ## lamp of everlasting oil before them.
@@ -1268,6 +1571,8 @@ func _spirit_tablets(w: float, d: float) -> void:
 		var z: float = d*0.3-step*d*0.28
 		s.box(root,Vector3(0,y/2,z),Vector3(w,y,d*0.3),String(lacquer[step%lacquer.size()]))
 		var row: int = count-step%2
+		if data.has("votive"):
+			s.box(root,Vector3(0,y-0.045,z+d*0.15),Vector3(w,0.045,0.04),"aa6c34")
 		for i: int in row:
 			var x: float = -w*0.4+(i+0.5)*w*0.8/row
 			var th: float = 0.46+fposmod(i*0.29+step*0.41,0.2)
@@ -1275,6 +1580,21 @@ func _spirit_tablets(w: float, d: float) -> void:
 			s.box(root,Vector3(x,y+0.08+th/2,z),Vector3(0.14,th,0.04),String(tablet[(i+step)%tablet.size()]))
 			s.box(root,Vector3(x,y+0.1+th,z),Vector3(0.18,0.05,0.06),"c8a24a")
 			s.box(root,Vector3(x,y+0.08+th*0.5,z+0.022),Vector3(0.03,th*0.7,0.005),"d8b45a")
+			if data.has("votive"):
+				s.box(root,Vector3(x,y+0.149+th,z),Vector3(0.1,0.05,0.06),"e6b871")
+				s.box(root,Vector3(x,y+0.095,z),Vector3(0.29,0.047,0.19),"733822")
+				s.box(root,Vector3(x,y+0.08+th*0.86,z+0.03),Vector3(0.076,0.063,0.019),"ffbd4e")
+	if data.has("votive"):
+		for side: float in [-1.0,1.0]:
+			_candles(Vector3(side*w*0.425,0.3,d*0.373),1,false)
+		var oil := OmniLight3D.new()
+		oil.position = Vector3(0,1.1,d*0.46)
+		oil.light_color = Color(String(data["votive"]))
+		oil.omni_range = minf(w,3.1)
+		oil.set_meta("day_energy",0.58)
+		oil.set_meta("night_energy",1.17)
+		oil.set_meta("flicker",0.044)
+		root.add_child(oil)
 	s.box(root,Vector3(0,0.34,d*0.4),Vector3(0.16,0.08,0.16),"8a7a5a")
 	var flame := Node3D.new()
 	flame.position = Vector3(0,0.42,d*0.4)
@@ -1301,12 +1621,29 @@ func _sword_stand(w: float, d: float) -> void:
 		s.box(root,Vector3(rest*w*0.22,1.08,0),Vector3(0.08,0.2,0.16),"5a3428")
 		s.box(root,Vector3(rest*w*0.22,1.2,0),Vector3(0.1,0.06,0.2),"c8a24a")
 	var blade := Vector3(0,1.26,0)
-	s.box(root,blade,Vector3(w*0.62,0.07,0.08),"2a2a30")
-	s.box(root,blade+Vector3(w*0.33,0,0),Vector3(0.08,0.16,0.14),"c8a24a")
-	s.box(root,blade+Vector3(w*0.41,0,0),Vector3(0.18,0.06,0.06),"5a2a22")
-	s.box(root,blade-Vector3(w*0.31,0,0),Vector3(0.06,0.09,0.1),"c8a24a")
-	for star: int in 7:
-		s.box(root,blade+Vector3(-w*0.22+star*0.09,0.04,sin(star*1.9)*0.02),Vector3(0.025,0.01,0.025),"e8d07a")
+	if data.has("enamel"):
+		# The seven stars follow the ridge of the scabbard, visible from above.
+		var enamel := String(data["enamel"])
+		s.box(root,blade,Vector3(w*0.65,0.136,0.176),enamel)
+		for band: float in [-0.31,-0.21,0.21,0.31]:
+			s.box(root,blade+Vector3(w*band,0,0),Vector3(0.065,0.158,0.198),"e5bb65")
+		s.box(root,blade+Vector3(w*0.334,0,0),Vector3(0.09,0.288,0.27),"c8a24a")
+		s.box(root,blade+Vector3(w*0.42,0,0),Vector3(w*0.16,0.098,0.115),"752621")
+		for ring: int in 5:
+			s.box(root,blade+Vector3(w*(0.366+ring*0.032),0,0),Vector3(0.034,0.108,0.132),"e1b35d")
+		var stars: Array[float] = [-0.04,0.047,0.047,-0.04,0.0,0.047,0.047]
+		for star: int in stars.size():
+			s.box(root,blade+Vector3((star-3)*w*0.054,0.08,stars[star]),Vector3(0.045,0.026,0.045),"fae2a8:glow")
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*w*0.37,0.673,d*0.5+0.024),Vector3(0.034,0.358,0.019),enamel)
+		s.box(root,Vector3(0,0.522,d*0.5+0.024),Vector3(w*0.74,0.026,0.019),"ffe38e")
+	else:
+		s.box(root,blade,Vector3(w*0.62,0.07,0.08),"2a2a30")
+		s.box(root,blade+Vector3(w*0.33,0,0),Vector3(0.08,0.16,0.14),"c8a24a")
+		s.box(root,blade+Vector3(w*0.41,0,0),Vector3(0.18,0.06,0.06),"5a2a22")
+		s.box(root,blade-Vector3(w*0.31,0,0),Vector3(0.06,0.09,0.1),"c8a24a")
+		for star: int in 7:
+			s.box(root,blade+Vector3(-w*0.22+star*0.09,0.04,sin(star*1.9)*0.02),Vector3(0.025,0.01,0.025),"e8d07a")
 	var tassel := Node3D.new()
 	tassel.position = blade+Vector3(w*0.5,0,0)
 	root.add_child(tassel)
@@ -1327,12 +1664,28 @@ func _scripture_table(w: float, d: float) -> void:
 	s.box(root,Vector3(0,0.44,d/2+0.03),Vector3(w+0.04,0.84,0.02),cloth)
 	s.box(root,Vector3(0,0.1,d/2+0.04),Vector3(w+0.04,0.06,0.02),"d8b04a")
 	var covers: Array = data.get("covers",["2f4a7a","c8a03a","3a5a8a","b89030"])
+	var silk: bool = data.get("silk",false)
+	if silk:
+		# Silk panels alternate with brass knots and short tassels below the hem.
+		var panels := maxi(2,roundi(w/0.52))
+		for i: int in panels:
+			var at := Vector3((i-(panels-1)*0.5)*w/panels,0.46,d/2+0.055)
+			s.box(root,at,Vector3(w/panels*0.92,0.65,0.02),"ad2717" if i%2 else "931917")
+			s.box(root,at,Vector3(0.039,0.75,0.053),"692321")
+			s.box(root,at+Vector3(0,0,0.038),Vector3(0.16,0.078,0.034),"e8b658")
+			s.box(root,at+Vector3(0,0,0.064),Vector3(0.074,0.163,0.032),"fcc767")
+			s.box(root,at+Vector3(0,-0.308,0.038),Vector3(0.068,0.24,0.05),"dfa846")
 	var stacks: int = maxi(2,floori(w/0.5))
 	for stack: int in stacks:
 		var x: float = -w*0.38+stack*w*0.76/maxf(1,stacks-1)
 		for book: int in 2+stack%3:
 			s.box(root,Vector3(x,0.92+book*0.07,0),Vector3(0.34,0.06,0.46),String(covers[(stack+book)%covers.size()]))
 			s.box(root,Vector3(x+0.172,0.92+book*0.07,0),Vector3(0.01,0.05,0.44),"e8e0c8")
+		if silk:
+			var top := Vector3(x,0.961+(1+stack%3)*0.07,0)
+			s.box(root,top+Vector3(0.07,0,-0.03),Vector3(0.094,0.023,0.29),"ffe1a3")
+			for stitch: int in 3:
+				s.box(root,top+Vector3(-0.13,0,(stitch-1)*0.141),Vector3(0.081,0.021,0.032),"edc06c")
 	_candles(Vector3(-w/2+0.2,0.88,-d*0.25),1)
 	# 木鱼 (`fish`): the wooden fish and its beater, for the chanting.
 	if data.get("fish",false):

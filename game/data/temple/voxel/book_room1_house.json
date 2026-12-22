@@ -1,19 +1,36 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
-  "note": "藏经楼 below (book_room1.c): shelves all round piled full of books, some so old the paper has yellowed and would crumble at a touch, only common books of the Way; a small wooden ladder in the corner to the floor above. Doors and windows shut (road2.c): dim, dust in the air.",
-  "palette": {"wood": ["6e5038", "785840", "644a34", "806046"], "wall": "a8946e"},
-  "light": {"ambient": ["c8b898", "5e5a70"], "ambient_energy": [0.34, 0.26], "sun_energy": [0.35, 0.08]},
+  "camera_size": 16.1,
+  "detailed_people": true,
+  "wall_height": 4.13,
+  "note": "book_room1.c 的旧卷和角落木梯。road2.c 门窗紧闭，仅剩从板缝钻进来的薄光。",
+  "palette": {"wood": ["5a3428", "79533b", "613521", "79442c"], "wall": "936644", "beam": "42251a"},
+  "wall_looks": [{"rect": [-352, -240, 336, 240], "style": "boards", "colors": ["56321f", "603823", "703d25", "623420"]}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["6a4432", "6a412a", "573023", "654030", "77422e"], "worn": ["996446", "995934"]}},
+  "light": {
+    "ambient": ["a3aeba", "8390b0"], "ambient_energy": [0.51, 0.49],
+    "sun": ["ffdbab", "91bee8"], "sun_energy": [0.39, 0.17],
+    "carried": {"color": "ffc878", "range": 4.4, "day": 0, "night": 0.47}
+  },
+  "life": {"temple.book_room1": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}]}},
   "props": [
     {"kind": "stairs", "at": [-248, -104], "size": [48, 48], "rotation": 90, "note": "book_room1.c: 角落里有一座小小的木梯通往二楼"},
-    {"kind": "window", "at": [-200, 228], "size": [64, 16], "rotation": 180, "shut": true, "note": "road2.c: 屋子四周的门窗都紧紧的关著"},
-    {"kind": "window", "at": [-240, -228], "size": [64, 16], "shut": true},
-    {"kind": "hanging_lantern", "at": [-60, -60], "paper": "f0c878"},
-    {"kind": "hanging_lantern", "at": [120, 100], "paper": "f0c878"},
-    {"kind": "candles", "at": [40, -10], "count": 1, "elevation": 0.9, "note": "a candle on the reading table"},
-    {"kind": "stains", "at": [60, 40], "size": [360, 260], "count": 8, "colors": ["d8c898", "c8b888", "e0d4a8"], "note": "yellowed leaves fallen from the shelves"}
+    {"kind": "window", "at": [-105, 204], "size": [66, 16], "wall_mounted": true, "rotation": 180, "shut": true, "note": "road2.c: 屋子四周的门窗都紧紧的关著"},
+    {"kind": "window", "at": [-219, -204], "size": [78, 16], "wall_mounted": true, "shut": true},
+    {"kind": "light_shaft", "at": [-218, -203], "size": [65, 113], "height": 2.96, "soft": true, "rotation": 15, "rays": 4, "color": "fff1c0", "light": "fff3d5", "day": 1.38, "night": 0.11, "range": 5.25, "haze": [0.067, 0.011], "floor_patch": false},
+    {"kind": "glow", "at": [-119, 122], "color": "8fbaf1", "day": 0.58, "night": 0.72, "range": 5.63, "height": 2.37},
+    {"kind": "candle_ends", "at": [-101, -204], "size": [24, 12], "wall_mounted": true, "height": 1.51, "flame": 1.06, "moth": "ffe193"},
+    {"kind": "hanging_lantern", "at": [125, -116], "height": 3.28, "paper": "ec953a", "glow": "ffad56", "ribbed": 0.87, "flicker": 0.063},
+    {"kind": "hanging_lantern", "at": [206, 134], "height": 3.05, "paper": "b96531", "glow": "ffb563", "ribbed": 0.73, "flicker": 0.098},
+    {"kind": "glow", "at": [12, 16], "day": 0.68, "night": 1.21, "height": 2.28, "range": 5.1, "color": "ffb152"},
+    {"kind": "rug", "at": [18, 4], "size": [152, 101], "cloth": "35484a", "border": "8e6431"},
+    {"kind": "glow", "at": [186, 103], "color": "ffd48a", "day": 0.45, "night": 0.77, "range": 4.9, "height": 2.35},
+    {"kind": "stains", "at": [138, -145], "size": [154, 36], "count": 9, "colors": ["d1b474", "b58e53", "daba8d"], "note": "书脊散落的纸屑"}
   ],
-  "ambience": {"dust": [{"rect": [-300, -200, 280, 200], "count": 26, "color": "e8dcb8", "wind": [0.05, 0.02], "size": [0.04, 0.04, 0.04], "note": "dust hanging in the shut room"}]},
+  "ambience": {"dust": [
+    {"rect": [-246, -186, -146, -36], "height": [0.23, 2.86], "count": 14, "color": "ffdd9c", "wind": [0.12, 0.06], "size": [0.023, 0.023, 0.029], "day": true},
+    {"rect": [-268, -150, 244, 158], "count": 13, "color": "dfc387", "wind": [0.05, 0.02], "size": [0.034, 0.034, 0.034]}
+  ]},
   "actors": {"default": {"coat": "4a5a7a"}}
 }

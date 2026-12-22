@@ -1,21 +1,45 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
-  "note": "沈记商行 (shop0.c): 青石村唯一的商店, 日常生活用品, 工具, 甚至于棺材; 屋内相当的拥挤, 到处都是箱子和杂物. An old wooden house: grey boards, a worn floor, goods to the rafters.",
-  "palette": {"wood": ["6e5c45", "7a6649", "84704f", "665540"], "wall": "8f8a74"},
+  "camera_size": 16.7,
+  "wall_height": 4.1,
+  "detailed_people": true,
+  "note": "shop0.c、npc/shen.c。满墙杂货，柜前是成捆的香烛与冥纸，柜后留出掌柜站脚的位置。",
+  "palette": {"wood": ["784226", "8e5035", "a2613b", "653726"], "wall": "957458", "beam": "4c2c21", "floor_wear": {"floor_shop": "a9784a"}},
+  "ground": {
+    "floor_shop": {"style": "planks", "colors": ["764229", "8b5737", "865134", "77482f", "975e3c"], "worn": ["a7714a", "b68256"]},
+    "boundary": {"colors": ["604035", "784e3a", "5c3a2c"]}
+  },
+  "light": {
+    "ambient": ["e3c7a5", "9186a0"], "ambient_energy": [0.48, 0.48],
+    "sun": ["ffe2ab", "a9cbe7"], "sun_energy": [0.66, 0.28],
+    "sun_angle": {"dawn": [-27, -43], "day": [-42, -38], "dusk": [-24, 67], "night": [-41, 53]},
+    "carried": {"color": "ffcf87", "range": 4.28, "day": 0, "night": 0.52}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [-282, -138, -158, -47], "count": 8, "height": [0.35, 2.97], "size": [0.021, 0.025, 0.029], "color": "ffedd4", "wind": [0.18, 0.11], "alpha": 0.6, "day": true},
+      {"rect": [-89, -183, 47, -54], "count": 14, "height": [0.48, 2.84], "size": [0.021, 0.024, 0.03], "color": "ffe2b9", "wind": [0.11, 0.18], "alpha": 0.57, "day": true}
+    ]
+  },
   "props": [
-    {"kind": "window", "at": [-200, -224], "size": [64, 16], "rotation": 0},
-    {"kind": "window", "at": [120, -224], "size": [48, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-40, -40], "paper": "f0b060"},
-    {"kind": "hanging_lantern", "at": [180, 120], "paper": "e8a858", "flicker": 0.06},
-    {"kind": "straw_patch", "at": [-240, 40], "size": [64, 48]},
+    {"kind": "window", "at": [-316, -104], "size": [89, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [-311, -103], "size": [77, 87], "height": 2.79, "rotation": 78, "soft": true, "rays": 3, "floor_patch": false, "light": "fff0ca", "color": "ffecbe", "range": 6.4, "day": 1.21, "night": 0.12, "haze": [0.031, 0.012]},
+    {"kind": "window", "at": [-49, -204], "size": [96, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-47, -199], "size": [84, 117], "height": 2.82, "rotation": 16, "soft": true, "rays": 5, "floor_patch": false, "light": "ffdeac", "color": "ffe7b9", "range": 6.1, "day": 1.03, "night": 0.12, "haze": [0.071, 0.015]},
+    {"kind": "window", "at": [300, -79], "size": [93, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [298, -76], "size": [78, 65], "height": 2.8, "rotation": -81, "soft": true, "rays": 3, "floor_patch": false, "light": "d7eff6", "color": "d7eff6", "range": 5.7, "day": 0.81, "night": 0.33, "haze": [0.019, 0.017]},
+    {"kind": "hanging_lantern", "at": [-153, -95], "height": 3.47, "ribbed": 0.96, "paper": "c73823", "glow": "ff9348", "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [138, -63], "height": 3.58, "ribbed": 1.13, "paper": "ecad4c", "glow": "ffc069", "flicker": 0.042},
+    {"kind": "hanging_lantern", "at": [78, 112], "height": 3.36, "ribbed": 0.85, "paper": "b63624", "glow": "ffab54", "flicker": 0.058},
+    {"kind": "glow", "at": [218, 34], "height": 2.32, "range": 4.87, "color": "ffca89", "day": 0.57, "night": 1.49},
+    {"kind": "glow", "at": [-189, -142], "height": 2.0, "range": 4.46, "color": "ffbf6c", "day": 0.72, "night": 1.17},
+    {"kind": "straw_patch", "at": [-245, 36], "size": [58, 36]},
+    {"kind": "stains", "at": [-240, 3], "size": [92, 63], "count": 5, "colors": ["5a3c28", "724226", "653825"]},
+    {"kind": "rug", "at": [124, 8], "size": [123, 180], "weave": "waves", "cloth": "235359", "motif": "c4773b", "border": "e1ba70"},
     {"kind": "clutter", "items": ["jar"], "at": [-120, 150], "size": [24, 24]},
     {"kind": "clutter", "items": ["basket"], "at": [-80, 160], "size": [24, 24]},
-    {"kind": "clutter", "items": ["bucket"], "at": [40, 180], "size": [24, 24]},
-    {"kind": "stains", "at": [-250, 0], "size": [96, 64], "count": 4, "colors": ["5a4a36", "4e4030", "62513b"], "note": "mud trodden in at the door"}
+    {"kind": "clutter", "items": ["bucket"], "at": [40, 180], "size": [24, 24]}
   ],
-  "actors": {
-    "default": {"coat": "b3a98c"}
-  }
+  "actors": {"green.npc.shen": {"sample": "abacus"}, "default": {"coat": "b3a98c"}}
 }

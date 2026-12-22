@@ -327,37 +327,37 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(136, 360)
-metadata/look = {"kind": "tree", "species": "peach"}
+metadata/look = {"kind": "tree", "species": "crabapple", "occludes": true, "scale": 0.69, "variant": 3, "layered": true, "colors": ["38241e", "5b362a", "314129", "574128", "8b3944", "d9585d", "ff9c91", "ffe1c8"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -376)
-metadata/look = {"kind": "grand_chair", "cushion": "d8a830", "wood": "8a2a22"}
+metadata/look = {"kind": "grand_chair", "cushion": "efb738", "trim": "e2a94b", "wood": "7d2215", "dais_color": "513022"}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(176, -352)
-metadata/look = {"kind": "writing_desk", "wood": "6a2a22"}
+metadata/look = {"kind": "writing_desk", "wood": "812c20", "memorials": true}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-736, -264)
-metadata/look = {"kind": "bedding", "cloth": "c8b888"}
+metadata/look = {"kind": "kang", "colors": ["54413d", "7d5d4c", "6b4a3c"], "supper": "2e6767"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(664, -232)
-metadata/look = {"kind": "writing_desk", "wood": "6a2a22"}
+metadata/look = {"kind": "writing_desk", "wood": "583026", "copying": true}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(664, -352)
-metadata/look = {"kind": "shelf"}
+metadata/look = {"kind": "shelf", "wood": "612c22", "cases": "f9cd51"}
 metadata/footprint = Vector2(112, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(840, -112)
-metadata/look = {"kind": "chest_stack"}
+metadata/look = {"kind": "chest_stack", "paper_seal": "f9dfa4"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]

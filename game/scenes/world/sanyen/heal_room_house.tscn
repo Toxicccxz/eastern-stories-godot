@@ -172,32 +172,32 @@ layout_path = "res://data/sanyen/voxel/heal_room_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -184)
-metadata/look = {"kind": "herb_cabinet"}
+metadata/look = {"kind": "herb_cabinet", "cedar": true, "occludes": true, "dried_herbs": ["859846", "c17e32", "943c27"]}
 metadata/footprint = Vector2(512, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, -24)
-metadata/look = {"kind": "writing_desk"}
+metadata/look = {"kind": "writing_desk", "wood": "654433", "cloth": "658d82", "pulse_pillow": "94413a"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(184, 48)
-metadata/look = {"kind": "bed", "quilt": "c8c0a8"}
+metadata/look = {"kind": "bed", "quilt": "93b8ac", "stitch": "f1d593"}
 metadata/footprint = Vector2(80, 128)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, 32)
-metadata/look = {"kind": "chair"}
+metadata/look = {"kind": "chair", "wood": "754837", "cloth": "9b7148"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-232, 8)
-metadata/look = {"kind": "herb_mortar"}
+metadata/look = {"kind": "herb_mortar", "wood": "89553b"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-240, 120)
-metadata/look = {"kind": "tea_stove"}
+metadata/look = {"kind": "tea_stove", "kettle": ["433530", "84563a", "d8a257"]}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

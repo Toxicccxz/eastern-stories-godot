@@ -3,56 +3,80 @@
   "outside": "mist",
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 18,
+  "camera_size": 12.8,
   "note": "洞内石室 (train.c): 飕飕的风不停地向你身上袭卷而来; four great holes in the walls, east, south, west and north, look out on bamboo bending in the gale; the stone bookcase on the north wall glows blue (正气的来源). The way out is the gap by the great yellow stone.",
-  "palette": {"wood": ["6b6a62", "75746c", "5f5e56"], "wall": "c4a060"},
-  "wall_height": 3.0,
+  "palette": {
+    "wood": ["526364", "69746e", "576361"],
+    "wall": "b79454"
+  },
+  "wall_height": 3.29,
   "wall_looks": [
-    {"rect": [-32, -32, 352, 352], "style": "rock", "colors": ["c4a060", "cca868", "b89458", "d4b070", "a88a50"], "seam": "7a6a3a", "note": "黄石 inside the great stone"}
+    {"rect": [-32, -32, 352, 352], "style": "rock", "colors": ["a57a42", "bd9151", "956b3b", "846b48", "b6894a", "83704a"], "seam": "4b4435"}
   ],
   "ground": {
-    "cave_floor": {"style": "scree", "colors": ["a89060", "b09868", "9c8458"], "gravel": 0.35, "stones": 0.06, "pebbles": ["c4a868", "b89858", "d0b878"], "note": "the stone floor, dust blown in"},
-    "forest": {"colors": ["5e7a3a", "6a8a42", "76964a"]},
-    "boundary": {"colors": ["5e7a3a", "6a8a42", "76964a"]}
+    "cave_floor": {"style": "slabs", "hewn": true, "lengths": [1, 3], "depths": [1, 2], "stones": ["656657", "5a6660", "6e6f60", "86816b", "5a605a", "6d7564"], "worn": ["929172", "7e866f"], "mud": "58503c", "crack": "2e3c39", "bed": "2e3c39", "joint": 0.032, "cracks": 0.31, "broken": 0.2, "sunk": 0.02, "tufts": 0.028, "moss": "52844b", "moss_chance": 0.17},
+    "forest": {"colors": ["2c553e", "446932", "616e35"]},
+    "boundary": {"colors": ["344336", "404e3a", "496038"]}
   },
   "flora": {
-    "grass_density": 0.9,
-    "grass_colors": ["4a7a3a", "5e9048", "76a654", "92bc66"],
-    "flower_colors": ["e8e0b0", "d8c870", "c8d8a0", "e0e8c0"],
-    "flower_threshold": 0.3,
+    "grass_density": 0.83,
+    "density": {"forest": 0.52, "boundary": 0.67, "cave_floor": 0},
+    "grass_colors": ["254f3a", "407638", "689d49", "8cb44b", "bdd16c"],
+    "flower_colors": ["f3dea2", "c6c46f", "d7cf80", "e4edc6"],
+    "flower_threshold": 0.086,
     "tree_kinds": [],
     "wind": 1.0,
-    "butterflies": 0
+    "butterflies": 0,
+    "jade_bamboo": true,
+    "crown_colors": {"bamboo": ["123e37", "21604a", "39865a", "69a956", "a4c75d", "d8dc86"]},
+    "bark_colors": {"bamboo": ["427453", "638e45", "86ac57"]}
   },
   "light": {
-    "ambient": ["b8c0b0", "717fda"],
-    "ambient_energy": [0.46, 0.36],
-    "sun_energy": [0.35, 0.12]
+    "sky": ["344d47", "161d39"],
+    "bloom": {"threshold": 1.09, "intensity": 0.37, "strength": 0.68, "bloom": 0.022},
+    "ambient": ["b4d2cd", "8bafcb"],
+    "ambient_energy": [0.486, 0.377],
+    "sun": ["faefc7", "b2d5ed"],
+    "sun_energy": [0.63, 0.24],
+    "sun_angle": {"day": [-58, -55], "night": [-48, 37]},
+    "lamp_glow": 1.0,
+    "carried": {"color": "e5cb96", "range": 3.88, "attenuation": 1.22, "day": 0, "night": 0.23}
   },
   "props": [
-    {"kind": "tree", "at": [160, -20], "size": [24, 24], "species": "bamboo", "scale": 1.3, "variant": 1, "note": "train.c: 向洞外望去亦是一遍遍的竹林 — bamboo outside each hole"},
-    {"kind": "tree", "at": [112, -20], "size": [24, 24], "species": "bamboo", "scale": 1.1, "variant": 3},
-    {"kind": "tree", "at": [208, -18], "size": [24, 24], "species": "bamboo", "scale": 1.2, "variant": 5},
-    {"kind": "tree", "at": [340, 160], "size": [24, 24], "species": "bamboo", "scale": 1.2, "variant": 2},
-    {"kind": "tree", "at": [338, 110], "size": [24, 24], "species": "bamboo", "scale": 1.0, "variant": 4},
-    {"kind": "tree", "at": [-20, 160], "size": [24, 24], "species": "bamboo", "scale": 1.25, "variant": 0},
-    {"kind": "tree", "at": [-18, 210], "size": [24, 24], "species": "bamboo", "scale": 1.05, "variant": 3},
-    {"kind": "tree", "at": [160, 340], "size": [24, 24], "species": "bamboo", "scale": 1.15, "variant": 1},
-    {"kind": "tree", "at": [112, 338], "size": [24, 24], "species": "bamboo", "scale": 0.95, "variant": 2},
-    {"kind": "light_shaft", "at": [160, 30], "size": [64, 32], "height": 2.6, "rays": 3, "slant": 0.4, "light": "e8f0d8", "day": 1.2, "night": 0.25, "floor": "b8a068", "note": "daylight and wind through the north hole"},
-    {"kind": "light_shaft", "at": [290, 160], "size": [64, 32], "rotation": -90, "height": 2.6, "rays": 3, "slant": 0.4, "light": "e8f0d8", "day": 1.2, "night": 0.25, "floor": "b8a068"},
-    {"kind": "light_shaft", "at": [30, 160], "size": [64, 32], "rotation": 90, "height": 2.6, "rays": 3, "slant": 0.4, "light": "e8f0d8", "day": 1.2, "night": 0.25, "floor": "b8a068"},
-    {"kind": "light_shaft", "at": [160, 290], "size": [64, 32], "rotation": 180, "height": 2.6, "rays": 3, "slant": 0.4, "light": "e8f0d8", "day": 1.2, "night": 0.25, "floor": "b8a068"},
-    {"kind": "glow", "at": [80, 60], "color": "6aa8ff", "day": 1.6, "night": 2.0, "range": 7.0, "height": 1.6, "flicker": 0.05, "note": "train.c: 石制书柜, 正散出阵阵的蓝光"},
-    {"kind": "stains", "at": [160, 160], "size": [200, 200], "count": 6, "colors": ["b8a068", "a89058"], "note": "dust blown in heaps by the holes"},
-    {"kind": "cobweb", "at": [300, 40], "size": [40, 8], "rotation": -45, "height": 2.6},
-    {"kind": "rubble", "at": [250, 300], "size": [56, 24], "count": 6, "colors": ["c4a060", "b89458", "a88a50"]}
+    {"kind": "tree", "at": [162, -20], "size": [24, 24], "species": "bamboo", "scale": 1.09, "variant": 0},
+    {"kind": "tree", "at": [111, -13], "size": [24, 24], "species": "bamboo", "scale": 1.29, "variant": 1},
+    {"kind": "tree", "at": [206, -20], "size": [24, 24], "species": "bamboo", "scale": 0.87, "variant": 2},
+    {"kind": "tree", "at": [339, 149], "size": [24, 24], "species": "bamboo", "scale": 0.87, "variant": 3},
+    {"kind": "tree", "at": [336, 101], "size": [24, 24], "species": "bamboo", "scale": 1.04, "variant": 4},
+    {"kind": "tree", "at": [-20, 160], "size": [24, 24], "species": "bamboo", "scale": 1.18, "variant": 5},
+    {"kind": "tree", "at": [-18, 210], "size": [24, 24], "species": "bamboo", "scale": 1.03, "variant": 0},
+    {"kind": "tree", "at": [163, 340], "size": [24, 24], "species": "bamboo", "scale": 0.84, "variant": 1},
+    {"kind": "tree", "at": [109, 339], "size": [24, 24], "species": "bamboo", "scale": 0.89, "variant": 2},
+    {"kind": "tree", "at": [-20, 42], "size": [24, 24], "species": "bamboo", "scale": 1.17, "variant": 3},
+    {"kind": "tree", "at": [45, -20], "size": [24, 24], "species": "bamboo", "scale": 1.19, "variant": 4},
+    {"kind": "tree", "at": [264, -20], "size": [24, 24], "species": "bamboo", "scale": 1.28, "variant": 5},
+    {"kind": "tree", "at": [337, 216], "size": [24, 24], "species": "bamboo", "scale": 0.76, "variant": 0},
+    {"kind": "tree", "at": [-16, 90], "size": [24, 24], "species": "bamboo", "scale": 0.81, "variant": 1},
+    {"kind": "light_shaft", "at": [155, 30], "size": [55, 72], "height": 2.81, "rays": 3, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "f8f0c2", "light": "f8f0c2", "day": 1.12, "night": 0.29, "range": 4.92},
+    {"kind": "light_shaft", "at": [289, 157], "size": [55, 72], "rotation": -90, "height": 2.81, "rays": 3, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "deefd5", "light": "deefd5", "day": 0.89, "night": 0.22, "range": 4.92},
+    {"kind": "light_shaft", "at": [30, 160], "size": [55, 72], "rotation": 90, "height": 2.81, "rays": 2, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "c5e9de", "light": "c5e9de", "day": 0.59, "night": 0.32, "range": 4.92},
+    {"kind": "light_shaft", "at": [166, 289], "size": [55, 72], "rotation": 180, "height": 2.81, "rays": 2, "soft": true, "haze": [0.066, 0.009], "floor_patch": false, "color": "d4ebde", "light": "d4ebde", "day": 0.41, "night": 0.19, "range": 4.92},
+    {"kind": "glow", "at": [83, 77], "color": "61bfff", "day": 1.38, "night": 1.52, "range": 4.66, "height": 1.67, "flicker": 0.046, "note": "train.c: 石制书柜正散出阵阵的蓝光"},
+    {"kind": "overhang", "at": [233, 28], "size": [82, 28], "height": 2.98, "colors": ["6e694b", "745731", "967443", "b78c4b"], "rootlets": ["584531", "51412c", "845f31"], "wall_mounted": true},
+    {"kind": "overhang", "at": [28, 82], "size": [72, 22], "rotation": 90, "height": 3.08, "colors": ["6b653e", "916738", "ac8943"], "wall_mounted": true},
+    {"kind": "rubble", "at": [241, 57], "size": [80, 36], "count": 8, "colors": ["967347", "625c4c", "857349"]},
+    {"kind": "rubble", "at": [65, 250], "size": [63, 31], "count": 7, "colors": ["6f663e", "857349", "63523e"]},
+    {"kind": "mossy_rock", "at": [149, 9], "size": [33, 29], "colors": ["7e714c", "596041", "635432"], "moss": ["678c35", "629742", "467533"], "tall": 0.38},
+    {"kind": "mossy_rock", "at": [301, 138], "size": [26, 21], "colors": ["7e714c", "596041", "635432"], "moss": ["678c35", "629742", "467533"], "tall": 0.63},
+    {"kind": "mossy_rock", "at": [18, 177], "size": [25, 24], "colors": ["7e714c", "596041", "635432"], "moss": ["678c35", "629742", "467533"], "tall": 0.73},
+    {"kind": "mossy_rock", "at": [295, 182], "size": [27, 24], "colors": ["7e714c", "596041", "635432"], "moss": ["678c35", "629742", "467533"], "tall": 0.52},
+    {"kind": "mossy_rock", "at": [184, 302], "size": [23, 22], "colors": ["7e714c", "596041", "635432"], "moss": ["678c35", "629742", "467533"], "tall": 0.46}
   ],
   "ambience": {
-    "dust": [
-      {"rect": [0, 0, 320, 320], "count": 30, "color": "d8d0a8", "wind": [1.0, -0.3], "height": [0.3, 2.4], "note": "train.c: 飕飕的风不停地向你身上袭卷而来"},
-      {"rect": [0, 0, 320, 320], "count": 14, "color": "8ab060", "wind": [-0.8, 0.5], "height": [0.5, 2.2], "size": [0.1, 0.03, 0.14], "note": "bamboo leaves blown through the holes"}
-    ]
+    "dust": [{"rect": [9, 107, 318, 199], "count": 22, "size": [0.046, 0.032, 0.043], "color": "d1d59e", "wind": [1.82, 0.16], "height": [0.17, 2.41]}, {"rect": [106, 18, 215, 307], "count": 14, "size": [0.032, 0.034, 0.045], "color": "a9c782", "wind": [0.15, 1.48], "height": [0.57, 2.25]}, {"rect": [19, 106, 314, 188], "count": 10, "color": "95b941", "wind": [1.39, 0.096], "height": [0.36, 2.03], "size": [0.136, 0.036, 0.061]}],
+    "fall": [{"rect": [-31, 97, 319, 227], "count": 15, "colors": ["bcba3f", "79ae43", "a9bd47", "e6ad48"], "height": 2.49, "wind": [1.91, 0.13]}]
   },
-  "actors": {"default": {"coat": "7a6a52"}}
+  "actors": {"default": {"coat": "7a6a52"}},
+  "detailed_people": true,
+  "player_reveal": 1.76
 }

@@ -8,6 +8,7 @@ extends RainpressPerform
 
 
 func _init() -> void:
+	super()
 	id = &"nightrain"
 	label = "「夜雨」"
 	number_keys = []

@@ -41,7 +41,7 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	var cloth := Color(String(colours[0]))
 	var trim: String = String(colours[1])
 	# Leave standing room behind the boards on the same blocked footprint.
-	staffed = data.has("keeper") and goods in ["tea","cakes"]
+	staffed = data.has("keeper") and goods in ["tea","cakes","toys","sweets","fish"]
 	var counter := root
 	var run := d
 	if staffed:
@@ -59,6 +59,9 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	_trestle(counter,w,run,cloth.darkened(0.24).to_html(false),trim,goods)
 	_canopy(w,d,cloth,trim,float(data["drape"]),goods)
 	if staffed:
+		if goods in ["toys","sweets","fish"]:
+			_show_wares(goods, data["keeper"], w, d)
+			return
 		_attend(data["keeper"],goods,d)
 	match goods:
 		"glass": _glass(w,d,trim)
@@ -435,6 +438,134 @@ func _coppers(w: float, d: float) -> void:
 		s.tilted_box(root,at+Vector3(-0.28,h*1.45,0),Vector3(0.09,0.34,0.10),"d38942",Vector3(0,0,0.62))
 		s.box(root,at+Vector3(0.22,h,0),Vector3(0.25,0.19,0.083),"693920")
 
+## A forge's brick stack has a hammered copper rain hood. The stone smoke
+## chamber has four tall vents beneath a basalt cap and an open square throat.
+## Both sit on the terrace and discharge at the architecture's smoke anchor.
+static func flue(shapes: Shapes, parent: Node3D, chimney: Vector3, data: Dictionary) -> void:
+	var base := chimney - Vector3.UP * 0.43
+	if data["roof_stock"] == "copper":
+		for row: int in 8:
+			var width := 1.32 - minf(row, 5) * 0.10
+			shapes.box(parent, base + Vector3.UP * (0.135 + row * 0.247), Vector3(width, 0.247, width), ["5a3528","815138","65392c"][row%3])
+		shapes.box(parent,base+Vector3.UP*1.89,Vector3(1.09,0.15,1.09),"3a2523")
+		for side: int in [-1,1]:
+			for end: int in [-1,1]:
+				shapes.box(parent,base+Vector3(0.38*side,2.12,0.38*end),Vector3(0.08,0.38,0.08),"824022")
+		for step: int in 3:
+			var brim := 1.32 - step * 0.28
+			shapes.box(parent,base+Vector3.UP*(2.29+step*0.11),Vector3(brim,0.12,brim),["975231","377575","c77f41:gloss"][step])
+		return
+	for course: int in 4:
+		var size := 3.52 - course * 0.39
+		shapes.box(parent,base+Vector3.UP*(0.15+course*0.28),Vector3(size,0.29,size),"382d29" if course%2 else "252129")
+	var vent := base + Vector3.UP * 1.57
+	shapes.box(parent,vent,Vector3(1.67,0.89,1.67),"351a16")
+	var glow: Dictionary = data["door_glow"] if data.get("door_glow") is Dictionary else {}
+	var fire: String = glow.get("color","ff591a")
+	shapes.box(parent,vent+Vector3.UP*0.52,Vector3(1.22,0.16,1.22),fire+":glow")
+	for bar: int in [-1,0,1]:
+		shapes.box(parent,vent+Vector3(0.32*bar,0.66,0),Vector3(0.086,0.13,1.38),"381f1d")
+	var lamp := OmniLight3D.new()
+	lamp.position = vent + Vector3.UP*1.19
+	lamp.light_color = Color(fire)
+	lamp.omni_range = 3.4
+	lamp.light_energy = float(glow.get("day",1.8))*0.57
+	lamp.set_meta("day_energy",lamp.light_energy)
+	lamp.set_meta("night_energy",float(glow.get("night",2.7))*0.68)
+	lamp.set_meta("flicker",0.14)
+	parent.add_child(lamp)
+	for outward: Vector3 in [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]:
+		var across := outward.cross(Vector3.UP)
+		shapes.box(parent,vent+outward*0.88+across*0.88,Vector3(0.39,0.92,0.39),"32282a")
+		for slot: int in [-1,0,1]:
+			var p := vent+outward*0.84+across*0.41*slot
+			shapes.box(parent,p,across.abs()*0.16+outward.abs()*0.03+Vector3.UP*0.48,fire+":glow")
+		var lintel := vent + outward*0.91
+		shapes.box(parent,lintel+across*0.31+Vector3.UP*0.55,across.abs()*1.82+outward.abs()*0.62+Vector3.UP*0.23,"56423a")
+		shapes.box(parent,lintel+across*0.245+Vector3.UP*0.77,across.abs()*1.82+outward.abs()*0.49+Vector3.UP*0.22,"241f24")
+
+## Trim each span back to its two piers. The last pier on a run is
+## the first on the next, with one cap at each corner.
+func _parapet(w: float, d: float, y: float, stock: String, colours: Array) -> void:
+	var base: String = colours[0]
+	var cap: String = colours[1]
+	var glass := stock == "glass"
+	var stone := stock == "soot"
+	var high := 0.82 if glass else (0.42 if stone else 0.56)
+	var inset := 0.32 if stone else 0.15
+	var width := 0.51 if stone else 0.27
+	for normal: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+		var side := normal.cross(Vector3.UP)
+		var middle := Vector3.UP*y+normal*((d if normal.z!=0.0 else w)*0.5-inset)
+		var run := (w if normal.z!=0.0 else d)-2*inset
+		var corner := middle+side*run*0.5
+		s.box(root,corner+Vector3.UP*high*0.5,Vector3(width,high+0.08,width),base)
+		s.box(root,corner+Vector3.UP*(high+0.08),Vector3(width+0.08,0.12,width+0.08),cap)
+		var length := run-width
+		var sill := 0.18 if glass else (0.26 if stock=="spice" else high-0.1)
+		s.box(root,middle+Vector3.UP*sill*0.5,side.abs()*length+normal.abs()*width*0.82+Vector3.UP*(sill+0.04),base)
+		if glass or stock=="spice":
+			var bays := ceili(length/(0.74 if glass else 0.45))
+			for i: int in bays:
+				var post := middle+side*length*((i+0.5)/bays-0.5)
+				s.box(root,post+Vector3.UP*(high-0.06)*0.5,side.abs()*(0.10 if glass else 0.24)+normal.abs()*0.16+Vector3.UP*(high-0.06),base)
+			s.box(root,middle+Vector3.UP*(high-0.05),side.abs()*length+normal.abs()*width+Vector3.UP*0.1,cap)
+		else:
+			var blocks := ceili(length/(0.83 if stone else 1.14))
+			var pitch := length/blocks
+			for i: int in blocks:
+				var p := middle+side*(pitch*(i+0.5)-length*0.5)
+				s.box(root,p+Vector3.UP*(high-0.054),side.abs()*(pitch-0.012)+normal.abs()*width+Vector3.UP*0.12,cap)
+				if not stone and i%2==0:
+					s.box(root,p+Vector3.UP*(high+0.096),side.abs()*(pitch*0.61)+normal.abs()*width+Vector3.UP*0.2,base)
+
+## A raked woven fly above the rolled stock, split into short courses.
+## The two long edges rest on different heights of bamboo.
+func _sunshade(w: float, d: float, y: float, timber: String) -> void:
+	var centre := Vector3(w*0.289,y,-d*0.22)
+	var span := w*0.30
+	var depth := d*0.32
+	for side: int in [-1,1]:
+		var h := 1.84-side*0.22
+		var line := centre+Vector3.BACK*depth*side*0.5
+		for end: int in [-1,1]:
+			var post := line+Vector3.RIGHT*span*end*0.5
+			s.box(root,post+Vector3.UP*h*0.5,Vector3(0.115,h,0.115),timber)
+			s.box(root,post+Vector3.UP*(h-0.14),Vector3(0.14,0.063,0.14),"dfad57")
+		s.box(root,line+Vector3.UP*h,Vector3(span+0.34,0.15,0.14),timber)
+	var pitch := (span+0.28)/9
+	for i: int in 9:
+		var stripe := "1e6668" if i%3 else "e1b874"
+		for j: int in 7:
+			var p := centre + Vector3((i-4)*pitch,2.14-0.073*j,(j-3)*depth/6)
+			s.box(root,p,Vector3(pitch,0.084,depth/6),stripe)
+			if j==6:
+				s.box(root,p+Vector3(0,-0.12,depth/12),Vector3(pitch,0.27,0.053),stripe)
+				s.box(root,p+Vector3(0,-0.24,depth/12),Vector3(pitch*0.82,0.064,0.071),GOLD)
+				s.box(root,p+Vector3(0,-0.329,depth/12),Vector3.ONE*0.115,"34a7ae:gloss" if i%2 else "db7a32:gloss")
+
+## Tied bunches of chillies and garlic under a short drying pole.
+func _drying_pole(w: float, d: float, y: float, timber: String) -> void:
+	var rail := Vector3(w*0.038,y+1.72,d*0.387)
+	var span := w*0.42
+	s.box(root,rail,Vector3(span+0.27,0.11,0.10),timber)
+	for side: int in [-1,1]:
+		var foot := rail + Vector3.RIGHT*span*0.5*side
+		s.box(root,foot-Vector3.UP*0.79,Vector3(0.115,1.86,0.125),timber)
+		s.box(root,foot,Vector3(0.16,0.09,0.16),"dbb56f")
+	for i: int in 9:
+		var tie := rail+Vector3.RIGHT*span*(i-4)/10
+		var count := 4+i*7%5
+		var garlic := i in [2,3,7]
+		s.box(root,tie-Vector3.UP*0.072*count,Vector3(0.03,0.145*count,0.03),"d69c54")
+		for j: int in count:
+			var hand := 1 if (i+j)%2 else -1
+			var p := tie+Vector3(0.071*hand,-0.14*(1+j),0.047*(j%3))
+			var shade: String = ["bf2514","e24615","8b180e"][j%3]
+			s.box(root,p,Vector3.ONE*0.166 if garlic else Vector3(0.15,0.21,0.135),"e2c795" if garlic else shade)
+			if not garlic:
+				s.box(root,p+Vector3(0.042*hand,-0.14,0),Vector3(0.078,0.103,0.083),shade)
+
 ## Shop terraces double as drying yards. Their floor and rail move with
 ## the building (and share its cutaway), never with the street props.
 func terrace(shapes: Shapes, parent: Node3D, w: float, d: float, y: float, data: Dictionary) -> void:
@@ -453,19 +584,21 @@ func terrace(shapes: Shapes, parent: Node3D, w: float, d: float, y: float, data:
 			var pos := Vector3(x+length*0.5,y+0.016,-d/2+0.155+(row+0.5)*pitch)
 			s.box(root,pos,Vector3(length,0.03,pitch),tone.to_html(false))
 			x += length
-	# The roof over the smoke hole stays bare except for the old ash courses.
+	var timber: String = data.get("timber",WOOD)
+	_parapet(w,d,y,stock,data.get("rail",["5a3628","b38150"]))
 	if stock == "soot":
-		for i: int in 4:
-			s.box(root,Vector3(0,y+0.122+i*0.17,0),Vector3(2.4-0.31*i,0.18,2.4-0.31*i),"41302c" if i%2 else "2d2927")
 		return
 	if stock == "glass":
+		_sunshade(w,d,y,timber)
+		s.box(root,Vector3(w*0.005,y+0.831,d/2-0.073),Vector3(w*0.37,0.046,0.27),"ae302f")
 		_rug(Vector3(-w*0.38,y+0.084,-d*0.36),Vector3(w*0.47,0,0.26),Vector3(-0.12,0,d*0.33),Color("293e7d"),Color("efaf52"))
 		_rug(Vector3(-w*0.2,y+0.084,d*0.11),Vector3(w*0.46,0,-0.32),Vector3(0.18,0,d*0.30),Color("236e72"),Color("f8c874"))
-		_rug(Vector3(-w*0.18,y+0.845,d/2+0.098),Vector3.RIGHT*w*0.37,Vector3.DOWN*1.14,Color("ae302f"),Color("ffd36c"))
+		_rug(Vector3(-w*0.18,y+0.845,d/2+0.063),Vector3.RIGHT*w*0.37,Vector3.DOWN*1.14,Color("ae302f"),Color("ffd36c"))
 		for i: int in 3:
 			var centre := Vector3(w*0.29,y+0.175,-d*0.31+i*0.30)
 			_disc(centre,0.27,w*0.25,["436769","df9352","a53032"][i],Vector3(0,0,PI/2))
 	elif stock == "spice":
+		_drying_pole(w,d,y,timber)
 		# A few different-sized rush mats in the sun, and spare baskets nested by the rail.
 		# Relative x and z on the terrace, middle value is diameter.
 		var trays: Array[Vector3] = [
@@ -479,18 +612,27 @@ func terrace(shapes: Shapes, parent: Node3D, w: float, d: float, y: float, data:
 		for i: int in 3:
 			_basket(root,Vector3(w*0.336,y+0.034+i*0.184,d*0.285),1.23-0.08*i,0.18)
 	elif stock == "copper":
-		# Plates cooling on two timber rails. Stack the smaller bowls at one end.
-		for sign_x: float in [-1.0,1.0]:
-			s.box(root,Vector3(-w*0.12,y+0.084,sign_x*0.32),Vector3(w*0.57,0.1,0.21),WOOD)
-		for i: int in 5:
-			var at := Vector3(w*(-0.35+0.121*i),y+0.2,0.094*sin(i*3.9))
-			for j: int in 1+i%3:
-				var centre := at+Vector3(0.04*j,0.127*j,0)
-				var size := 1.09-0.075*j
+		# The large plates hang by the rims. Stack the smaller bowls
+		# on rails out in the sun while they cool.
+		var pole := Vector3(-w*0.016,y+1.84,-d*0.18)
+		s.box(root,pole,Vector3(w*0.41,0.13,0.14),timber)
+		for side: int in [-1,1]:
+			s.box(root,pole+Vector3(side*w*0.185,-0.84,0),Vector3(0.13,1.94,0.13),timber)
+			s.box(root,Vector3(-w*0.13,y+0.084,0.67+side*0.32),Vector3(w*0.58,0.1,0.21),timber)
+			var hook := pole + Vector3(side*w*0.083,-0.13,0)
+			s.box(root,hook,Vector3(0.071,0.29,0.07),GOLD)
+			var radial := 1.34-0.11*side
+			for j: int in 4:
+				_disc(hook+Vector3(0,-radial*0.46,0),radial-0.098*j*j,0.086+j*0.047,["753624","de9548:gloss","984c27","eaa452"][j],Vector3(PI/2,0,0))
+		for i: int in 3:
+			var at := Vector3(w*(-0.322+0.184*i),y+0.2,0.72+0.13*sin(i*3.9))
+			for j: int in 1+(i+1)%3:
+				var centre := at+Vector3(0.053*j,0.174*j,0)
+				var size := 1.43-0.079*j-0.26*(i%2)
 				_roll(root,centre,size,0.13,"9d502d")
-				_roll(root,centre+Vector3.UP*0.083,size*0.93,0.056,"d88647")
+				_roll(root,centre+Vector3.UP*0.083,size*0.93,0.056,"d88647:gloss")
 				_roll(root,centre+Vector3.UP*0.12,size*0.78,0.032,"87441d" if i%3 else "27716e")
-				_roll(root,centre+Vector3.UP*0.154,size*0.23,0.054,"c48c47")
+				_roll(root,centre+Vector3.UP*0.154,size*0.23,0.054,"c48c47:gloss")
 	if stock != "glass":
 		var jars := 5 if stock == "spice" else 3
 		for i: int in jars:
@@ -502,15 +644,15 @@ func terrace(shapes: Shapes, parent: Node3D, w: float, d: float, y: float, data:
 			_roll(root,at+Vector3.UP*h*0.43,0.64,h*0.59,terracotta)
 			_roll(root,at+Vector3.UP*h,0.54,0.08,"cd894d")
 			_roll(root,at+Vector3.UP*(h+0.044),0.40,0.015,"532b25" if i%3 else "b89059")
-	var side := -1.0 if stock != "glass" else 1.0
+		return
 	for i: int in 56:
-		var p := Vector3(w*0.37*side+random.randf_range(-1.1,1.13),y+0.92,d*0.49+random.randf_range(-0.5,0.29))
+		var p := Vector3(w*0.37+random.randf_range(-1.1,1.13),y+0.92,d*0.49+random.randf_range(-0.5,0.29))
 		p.y -= 0.43*absf(p.z-d*0.49)+0.18*sin(i*2.32)
 		if i < 12:
-			p = Vector3(side*w*0.416+0.11*sin(i+0.42),y+0.92-0.136*i,d*0.5+0.18)
+			p = Vector3(w*0.416+0.11*sin(i+0.42),y+0.92-0.136*i,d*0.5+0.18)
 		s.tilted_box(root,p,Vector3(0.44,0.32,0.41),["395744","5b7839","819642"][i%3],Vector3(0,1.47*i,0.31))
 		if i%3 == 0:
-			s.box(root,p+Vector3(0,0.18,0.12),Vector3.ONE*0.16,"df3c7a" if i%2 else "aa3071")
+			s.box(root,p+Vector3(0,0.18,0.12),Vector3.ONE*0.16,"ec6748" if i%2 else "bf3860")
 
 func _basket(parent: Node3D, base: Vector3, d: float, h: float) -> void:
 	_roll(parent,base+Vector3.UP*h/2,d,h,"c8843e")
@@ -580,6 +722,124 @@ class Keeper extends "res://presentation/voxel/actors/voxel_person.gd":
 			var fall := cup-start
 			var flow := 0.045*smoothstep(0.75,0.98,tip)
 			stream.transform = Transform3D(Basis.looking_at(fall,Vector3.RIGHT).scaled_local(Vector3(flow,flow,fall.length())),start+fall*0.5)
+
+
+## Handheld wares share the grip, but a haw dipped in syrup, a dough bird
+## turned to show its crest and a flapping fish each move differently.
+class Hawker extends Keeper:
+	var goods: String
+	var phase: float
+	var attention := 0.0
+	var tail: Node3D
+
+	func _process(delta: float) -> void:
+		if not is_instance_valid(ambience):
+			return
+		visible = ambience.night < 0.63 + phase * 0.028
+		super._process(delta)
+
+	func _work(now: float) -> void:
+		last = now
+		clock = now + phase
+		_blink()
+		var watcher := ambience.observer / VoxelMapGeometry.UNIT if is_instance_valid(ambience) else Vector2.INF
+		var here := Vector2(centre.x, centre.z)
+		var close := watcher.distance_squared_to(here) < 13.0
+		attention = move_toward(attention, 1.0 if close else 0.0, 0.054)
+		var t := fposmod(clock + 0.34 * sin(clock * 0.91), 6.4 + phase * 0.28)
+		var lift := smoothstep(1.9, 3.1, t) - smoothstep(4.2, 5.3, t)
+		var pitch := maxf(lift, attention * (0.67 + 0.17 * sin(clock * 2.6)))
+		var twist := sin(clock * 5.0)
+		torso.position.y = _breath()
+		torso.rotation = Vector3(0.16 - pitch * 0.24, 0.21 * sin(clock * 1.45), 0)
+		arms[1].rotation.x = -1.0 - 0.23 * twist - 0.3 * attention
+		var angle := 0.0
+		match goods:
+			"fish":
+				arms[0].rotation.x = -1.93 - pitch * 0.91
+				tail.rotation.z = 0.47 * sin(clock * 15.0) * pitch
+				angle = 0.21 * sin(clock * 3.4)
+			"sweets":
+				arms[0].rotation.x = -1.56 - pitch * 0.87
+				angle = lerpf(-1.97 + twist * 0.07, -0.22, pitch)
+			"toys":
+				arms[0].rotation.x = -1.19 - pitch * 1.12
+				angle = 0.34 + 0.15 * twist
+		var wrist := torso.basis * arms[0].basis
+		utensil.basis = wrist.inverse() * Basis(Vector3.BACK, angle) * Basis(Vector3.UP, twist * 0.87)
+
+
+func _show_wares(goods: String, look: Dictionary, w: float, d: float) -> void:
+	var worker := Hawker.new()
+	worker.name = "Hawker"
+	worker.configure(look)
+	worker.ambience = air
+	worker.centre = root.position + Vector3.UP
+	worker.position = Vector3(0.04, 0, 0.275 - d * 0.5)
+	worker.goods = goods
+	worker.phase = Shapes.spot_rng(root.position, 120).randf_range(0.3, 5.7)
+	var grip := worker.utensil
+	var board := Vector3(0, 0.904, 0.29)
+	if goods == "fish":
+		worker.tail = Node3D.new()
+		grip.add_child(worker.tail)
+		worker.tail.position.y = -0.35
+		s.box(grip, Vector3(0,-0.18,0), Vector3(0.14,0.37,0.105), "8ec3bf:gloss")
+		s.box(grip, Vector3(0.053,-0.18,0), Vector3(0.079,0.29,0.12), "355260")
+		s.box(grip, Vector3(-0.052,-0.075,0), Vector3(0.045,0.042,0.123), "1e2931")
+		for side: int in [-1, 1]:
+			s.tilted_box(worker.tail, Vector3(side * 0.04,-0.052,0), Vector3(0.076,0.148,0.064), "ce8256", Vector3(0,0,side * 0.51))
+		s.box(root, board, Vector3(w * 0.93,0.062,0.37), "764427")
+		for i: int in 5:
+			var p := board + Vector3(-w*0.35 + i*w*0.176,0.098,0)
+			s.box(root, p, Vector3(0.15,0.14,0.33), "264a4d")
+			s.box(root, p + Vector3(-0.03,0.048,0), Vector3(0.114,0.087,0.295), "bbcfc6:gloss")
+			s.box(root, p + Vector3(0,0.047,0.19), Vector3(0.169,0.058,0.078), "c48851")
+	else:
+		_stick(grip, goods, 0)
+		for side: int in [-1,1]:
+			var rack := board + Vector3(w * 0.335 * side, 0.076, 0)
+			s.box(root, rack, Vector3(w * 0.24,0.19,0.31), "8d3923")
+			s.box(root, rack + Vector3.UP * 0.065, Vector3(w * 0.255,0.043,0.325), GOLD)
+			for k: int in 3:
+				var skewer := Node3D.new()
+				skewer.position = rack + Vector3((k - 1) * 0.121, 0.04, 0.125 * (k % 2) - 0.048)
+				skewer.rotation.z = (1 - k) * 0.26
+				root.add_child(skewer)
+				s.merge(skewer, root)
+				_stick(skewer, goods, k + 1)
+		if goods == "sweets":
+			_roll(root, board + Vector3.UP * 0.055, 0.39, 0.13, "a56124")
+			_roll(root, board + Vector3.UP * 0.125, 0.34, 0.022, "e58c1e:gloss")
+	root.add_child(worker)
+
+
+func _stick(target: Node3D, goods: String, variant: int) -> void:
+	s.box(target, Vector3(0,0.207,0), Vector3(0.029,0.54,0.029), "ebc178")
+	if goods == "sweets":
+		for i: int in 4:
+			var p := Vector3(0,0.21 + 0.132 * i,0)
+			s.box(target, p, Vector3.ONE * 0.122, "e63419:gloss" if i % 2 else "aa1718:gloss")
+			s.box(target, p + Vector3(-0.038,0.034,0.062), Vector3(0.036,0.03,0.012), "ffd493")
+	else:
+		var p := Vector3(0,0.45,0)
+		var hue: String = ["d64525", "18838b", "b04c7b", "458046"][variant]
+		if variant == 0:
+			# Red dough lion, with white eyes and a ruff around its muzzle.
+			s.box(target, p, Vector3(0.272,0.204,0.22), hue)
+			for side: int in [-1, 1]:
+				s.box(target, p + Vector3(side * 0.109,0.104,0), Vector3.ONE * 0.081, "eba328")
+				s.box(target, p + Vector3(side * 0.071,0.03,0.114), Vector3.ONE * 0.091, "fff2d2")
+				s.box(target, p + Vector3(side * 0.071,0.026,0.161), Vector3.ONE * 0.045, "251428")
+			s.box(target, p + Vector3(0,-0.056,0.136), Vector3(0.181,0.063,0.083), "efa427")
+			s.box(target, p + Vector3(0,-0.114,0.076), Vector3(0.188,0.064,0.104), "fff5c9")
+			return
+		s.box(target, p, Vector3(0.133,0.193,0.156), hue)
+		s.box(target, p + Vector3(0,0.111,0.055), Vector3(0.105,0.115,0.108), "ffe19c")
+		s.box(target, p + Vector3(0,0.119,0.069), Vector3(0.117,0.03,0.032), "261923")
+		s.box(target, p + Vector3(0,0.093,0.137), Vector3(0.05,0.042,0.09), "eb7123")
+		for i: int in 3:
+			s.tilted_box(target, p + Vector3((i-1)*0.055,0.042,-0.125), Vector3(0.045,0.065,0.204), "f0a033" if i == 1 else hue, Vector3(0.68,0,0))
 
 
 func _attend(look: Dictionary, goods: String, depth: float) -> void:

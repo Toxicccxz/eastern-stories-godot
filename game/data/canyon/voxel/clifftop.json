@@ -1,69 +1,416 @@
 {
   "indoor": false,
-  "camera_size": 22,
+  "camera_size": 14.7,
+  "detailed_people": true,
+  "player_reveal": 1.45,
   "note": "碎石小路 (road.c): the barren clifftop where the 青石官道 from 雪亭镇 ends and a gravel path crosses to the half-round mound at the cliff's edge; the iron chain hangs from it down the rock face to the pass 十七、八丈 below. 荒凉的景色, 人烟稀少.",
+  "light": {
+    "ambient": {"dawn": "c2a5bd", "day": "9dbce2", "dusk": "8492bd", "night": "728ccb", "midnight": "434f92"},
+    "ambient_energy": {"dawn": 0.75, "day": 0.89, "dusk": 0.94, "night": 1, "midnight": 0.54},
+    "sun": {"dawn": "ffce83", "day": "ffe7c6", "dusk": "ffb478", "night": "a7d8ff", "midnight": "91b9ee"},
+    "sun_energy": {"dawn": 1.32, "day": 1.53, "dusk": 1.33, "night": 0.96, "midnight": 0.52},
+    "sun_angle": {"dawn": [-19, -74], "day": [-35, -44], "dusk": [-22, 73], "night": [-42, -57], "midnight": [-64, -32]},
+    "sky": {"dawn": "fab372", "day": "9dcae0", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
+    "fog": {
+      "color": {"dawn": "f4ba88", "day": "828ba6", "dusk": "ba7667", "night": "2b4168", "midnight": "1c2341"},
+      "depth": [42, 80],
+      "depth_density": {"dawn": 0.42, "day": 0.28, "dusk": 0.46, "night": 0.48, "midnight": 0.5},
+      "height": -1.94,
+      "height_density": 0.33
+    },
+    "white": 2.42,
+    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
+    "lamp_glow": 1.37,
+    "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12}
+  },
+  "sunbreaks": {"rect": [-96, -150, 768, 440], "axis": [0.84, -0.5], "shade": "373963", "amount": 0.56, "flecks": 0.18},
   "edge": {
-    "minimum_margin": 32,
-    "maximum_margin": 72,
-    "depth": 3.0,
-    "top": "8a7446",
-    "bottom": "6a5636",
-    "strata": ["b08a52", "a07c48", "8c6a40"]
+    "minimum_margin": 55,
+    "maximum_margin": 109,
+    "depth": 9.7,
+    "top": "ac6e38",
+    "bottom": "542e33",
+    "strata": ["b9763d", "83422e", "964530"]
   },
   "cliffs": {
-    "kinds": ["cliff"],
-    "low": 0.5,
-    "high": 1.0,
-    "rise": 60,
-    "step": 0.5,
-    "rough": 0.3,
-    "sink": {"kinds": ["cliff"], "depth": 9.0, "rough": 0.6, "floor": ["6a5a40", "76644a", "5e5038"], "strata": ["b08a52", "a07c48", "c49a5e", "8c6a40", "b89058", "9a7444"], "gloom": 0.5, "note": "the cliff's edge: the rock drops away to the 黄石隘口 far below"}
+    "kinds": ["boundary"],
+    "low": 0.12,
+    "high": 1.38,
+    "rise": 94,
+    "step": 0.25,
+    "rough": 0.77,
+    "grooves": 0.2,
+    "band": 0.5,
+    "trim": [],
+    "strata": ["7d4537", "844532", "8d4e37", "a7653e", "a8603b", "a76444", "995a40", "7c4834", "734034", "8b4836", "a46040", "b3724f", "b16d48", "99583d", "905239", "93533d"],
+    "tops": ["955831", "995a37", "b8764b", "8e5034", "cd8851"],
+    "sink": {
+      "kinds": ["cliff"],
+      "open": true,
+      "depth": 11,
+      "relief": 0.62,
+      "strata": ["7d4537", "844532", "8d4e37", "a7653e", "a8603b", "a76444", "995a40", "7c4834", "734034", "8b4836", "a46040", "b3724f", "b16d48", "99583d", "905239", "93533d"],
+      "gloom": 0.55,
+      "note": "The chain descends into an open gorge. Hard bands survive as shelves in the cut face."
+    },
+    "grade_blend": 54,
+    "areas": [
+      {"rect": [-120, -180, 82, 115], "high": 3.2},
+      {"rect": [121, -150, 226, -40], "high": 2.95},
+      {"rect": [315, -128, 408, 0], "high": 0.25},
+      {"rect": [482, -120, 632, 72], "high": 0.1},
+      {"rect": [535, 102, 670, 188], "high": 2.4}
+    ]
+  },
+  "water": {
+    "open_sea": {
+      "kind": "cliff",
+      "rects": [[-224, 256, 800, 544], [576, -224, 800, 256], [544, 160, 576, 256], [-224, -224, -64, 256], [-64, 192, -32, 256]],
+      "note": "The rim drops away into the same gorge on three sides, without a cut-away base."
+    }
   },
   "reshape": [
-    {"rect": [416, 32, 512, 96], "from": ["path"], "to": "street", "note": "the last of the 青石官道 (road.c: 东北方是衔接至雪亭镇的青石官道)"}
+    {"rect": [400, -20, 544, 110], "from": ["path"], "to": "street", "note": "The last whole flags of the 青石官道."},
+    {"rect": [368, 32, 400, 96], "from": ["path"], "to": "street"},
+    {"rect": [352, 64, 384, 96], "from": ["path"], "to": "street"},
+    {"rect": [416, 96, 464, 128], "from": ["path"], "to": "street"},
+    {"rect": [0, 0, 256, 48], "from": ["path"], "to": "rock"},
+    {"rect": [0, 48, 144, 176], "from": ["path"], "to": "rock"},
+    {"rect": [0, 176, 192, 256], "from": ["path"], "to": "rock"},
+    {"rect": [144, 48, 224, 96], "from": ["path"], "to": "rock"},
+    {"rect": [320, 208, 512, 256], "from": ["path"], "to": "rock"},
+    {"rect": [368, 176, 512, 208], "from": ["path"], "to": "rock"},
+    {"rect": [400, 144, 512, 176], "from": ["path"], "to": "rock"},
+    {"rect": [320, 0, 400, 32], "from": ["path"], "to": "rock"},
+    {"rect": [256, 0, 336, 32], "from": ["path"], "to": "rock"},
+    {"rect": [176, 208, 224, 256], "from": ["path"], "to": "rock"},
+    {"rect": [224, 48, 304, 80], "from": ["path"], "to": "rock"},
+    {"rect": [144, 112, 176, 176], "from": ["path"], "to": "rock"}
   ],
-  "exit_trails": {"canyon.road.northeast": {"cells": 10, "kind": "street", "width": 6}, "note": "the 青石官道 runs on north-east into 雪亭镇"},
+  "exit_trails": {"canyon.road.northeast": {"cells": 3, "kind": "street", "width": 5}, "note": "the 青石官道 runs on north-east into 雪亭镇"},
   "ground": {
-    "path": {"style": "scree", "colors": ["a8946a", "b4a076", "9c8860"], "gravel": 0.9, "stones": 0.12, "pebbles": ["c4b088", "b8a478", "a09060", "d0bc90"], "note": "碎石小路"},
-    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.08, "sunk": 0.03, "tufts": 0.1, "stones": ["7d8d8f", "879697", "91a0a0", "788889"], "worn": ["8f9b98", "9aa5a1", "86928f"], "bed": "5d6a68", "joint": 0.045, "mud": "8a7c5c", "crack": "6a6e6a", "note": "雪亭镇's 青石官道, as on its own map"},
-    "boundary": {"style": "scree", "colors": ["b09060", "bc9c68", "a48456"], "gravel": 0.4, "stones": 0.04, "pebbles": ["c8a86a", "b89858", "d4b878"]}
+    "path": {
+      "style": "scree",
+      "colors": ["875534", "965b39", "a6693d", "b47b4a", "bc854e", "c9945e", "d5a670", "deaf75", "e4ba88"],
+      "packed": true,
+      "gravel": 0.41,
+      "stones": 0.018,
+      "pebbles": ["9a6d4a", "d59d62", "bb8345", "c39363", "7b5033", "dfb376"],
+      "clean": true
+    },
+    "street": {
+      "style": "slabs",
+      "lengths": [2, 4],
+      "depths": [1, 2],
+      "cracks": 0.16,
+      "broken": 0.23,
+      "sunk": 0.017,
+      "tufts": 0.065,
+      "stones": ["728487", "7d9091", "93a0a1", "62797d", "7b8c8a", "939689"],
+      "worn": ["96a19d", "a6aca2", "8c999a"],
+      "bed": "3a494a",
+      "joint": 0.019,
+      "mud": "956c41",
+      "crack": "5e6866",
+      "moss": "86672c",
+      "moss_chance": 0.035,
+      "note": "The last worn flags of the road to 雪亭镇.",
+      "hewn": true
+    },
+    "rock": {
+      "style": "scree",
+      "colors": ["6a3831", "793a2a", "934529", "9c5633", "a05834", "aa633e", "b66538", "c27c3e", "d38b4e"],
+      "packed": true,
+      "gravel": 0.6,
+      "stones": 0.075,
+      "pebbles": ["80442d", "cd7a48", "c5925f", "834130", "df9c50", "ae632c"]
+    }
   },
-  "ground_tints": {"bank": "8a7a46", "mud": "9a845a", "chips": ["b8a478", "c4b088", "a89060"], "dust": "c8b080", "grit": "d4c090"},
+  "ground_tints": {"bank": "8b633e", "mud": "9a6b4c", "chips": ["c89866", "be7947", "663a33", "854336"], "dust": "cb8857", "grit": "d7a066"},
   "flora": {
-    "grass_density": 0.5,
-    "density": {"path": 0.03, "boundary": 0.3, "street": 0.02},
+    "grass_density": 0.47,
+    "density": {"rock": 0.38, "path": 0.021, "boundary": 0.15, "street": 0.014},
     "flower_threshold": 0.3,
-    "blossom_trees": 0.0,
+    "blossom_trees": 0,
     "tree_types": ["scrub", "dead", "scrub", "mountain_pine"],
     "tree_kinds": ["boundary"],
-    "tree_chance": 0.25,
+    "tree_chance": 0,
     "tree_spacing": 80,
     "grove_contrast": 0.6,
-    "cliff_tufts": 0.1,
-    "cliff_flowers": 0.0,
-    "outcrop_colors": ["b08a52", "c09a5c", "9a7442"],
-    "wind": 0.4,
-    "butterflies": 0
+    "cliff_tufts": 0.14,
+    "cliff_flowers": 0,
+    "outcrop_colors": ["803d2e", "af6037", "ca8748"],
+    "wind": 0.95,
+    "butterflies": 0,
+    "cliff_trees": 0,
+    "grass_colors": ["624322", "858031", "c1902c", "e1be63"],
+    "flower_colors": ["ffb31a", "f8922c", "ac4e2d", "eed078"],
+    "prevailing": [-0.84, 0.48],
+    "meadows": [{"rect": [-8, 18, 518, 246], "on": ["rock"], "plumes": true, "scale": [0.76, 1.46], "density": 0.215, "tufts": 2}]
   },
   "ambience": {
-    "birds": [{"at": [256, 120], "radius": 220, "count": 2, "height": 9, "color": "3a3028", "note": "hawks over the drop"}],
-    "dust": [{"rect": [0, 0, 512, 256], "count": 20, "color": "c8b080", "wind": [0.8, -0.2]}]
+    "veils": [
+      {"atlas": false, "rect": [-40, 21, 524, 240], "color": "f1ba78", "night": "ab9f91", "speed": 1.18, "dry": true, "height": 0.27, "opacity": 0.25}
+    ],
+    "dust": [
+      {"rect": [-67, -66, 548, 328], "count": 46, "color": "ffce83", "height": [0.1, 1.09], "follows_wind": true, "size": [0.065, 0.028, 0.043]},
+      {"rect": [44, 264, 475, 337], "count": 22, "color": "d29252", "height": [-2.55, 0.57], "follows_wind": true, "size": [0.054, 0.041, 0.053]}
+    ]
   },
   "props": [
-    {"kind": "iron_chain", "at": [256, 266], "size": [16, 16], "drop": 9.0, "face": -0.2, "links": 44, "note": "road.c: 其下有一铁索 — over the rim and down into the drop"},
-    {"kind": "standing_rock", "at": [16, 72], "size": [28, 28], "height": 2.2, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"], "cap": "9a9452", "note": "the barren slope west of the path"},
-    {"kind": "boulder", "at": [16, 150], "size": [30, 28], "tall": 0.8, "colors": ["c09a5c", "b08a52", "9a7442"], "lichen_color": "8a8a52"},
-    {"kind": "rock_pile", "at": [16, 220], "size": [28, 28], "count": 6, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"]},
+    {
+      "kind": "iron_chain",
+      "at": [256, 282],
+      "size": [16, 16],
+      "drop": 11,
+      "links": 32,
+      "height": 0.72,
+      "anchor": {"eye": "descent", "steel": "435161", "wear": "c3c6b8", "rust": "a35030"},
+      "note": "road.c / canyon1.c — the same iron chain descends to 黄石隘口."
+    },
+    {
+      "kind": "standing_rock",
+      "at": [16, 72],
+      "size": [28, 28],
+      "height": 2.2,
+      "colors": ["a9512d", "bc6534", "88422f", "6f372b", "a75130", "ae6135"],
+      "cap": "c78d52",
+      "note": "the barren slope west of the path"
+    },
+    {
+      "kind": "boulder",
+      "at": [16, 150],
+      "size": [30, 28],
+      "tall": 0.8,
+      "colors": ["c67c46", "a9512d", "bc6534", "88422f"],
+      "lichen_color": "8a8a52"
+    },
+    {"kind": "rock_pile", "at": [16, 220], "size": [28, 28], "count": 6, "colors": ["a9512d", "bc6534", "88422f", "6f372b"]},
     {"kind": "bush", "at": [16, 110], "size": [28, 24], "colors": ["6a6238", "7e7440", "948a4a"]},
-    {"kind": "trail", "points": [[440, 72], [380, 96], [320, 128], [272, 160], [256, 184]], "color": "9c8a5e", "note": "the path worn from the 官道 to the mound"},
-    {"kind": "glow", "at": [256, 200], "color": "b8c8ff", "day": 0.0, "night": 0.9, "range": 9.0, "height": 3.0, "note": "moonlight on the mound and the chain's head"},
     {"kind": "bones", "at": [380, 150], "size": [36, 28], "skull": false, "count": 3},
-    {"kind": "cairn", "at": [524, 200], "size": [16, 16], "stones": 5, "colors": ["b08a52", "c09a5c", "9a7442"], "note": "a stone pile at the edge: the way down"},
-    {"kind": "far_peak", "at": [-120, 520], "size": [260, 220], "height": 13.0, "elevation": -9.0, "haze": false, "colors": ["a08c62", "ac976a", "b8a372", "94805a"], "note": "canyon1.c: 两侧是高耸入云的荒山 — the barren mountains either side of the pass, seen from the clifftop"},
-    {"kind": "far_peak", "at": [660, 540], "size": [280, 220], "height": 14.0, "elevation": -9.0, "haze": false, "colors": ["a08c62", "ac976a", "b8a372", "94805a"]}
+    {
+      "kind": "cairn",
+      "at": [524, 200],
+      "size": [16, 16],
+      "stones": 5,
+      "colors": ["b08a52", "c09a5c", "9a7442"],
+      "note": "a stone pile at the edge: the way down",
+      "on_cliff": true
+    },
+    {"kind": "rope_coil", "at": [198, 228], "size": [28, 21], "rotation": 24, "note": "Old rope beside the descent"},
+    {"kind": "stakes", "at": [182, 253], "size": [27, 10], "height": 0.59, "rope": "ac7745", "rotation": 4},
+    {"kind": "bones", "at": [78, 135], "size": [24, 23], "skull": true, "count": 3},
+    {"kind": "thorns", "at": [50, 198], "size": [27, 19], "colors": ["753927", "a0512e", "dc8e38"], "height": 0.34},
+    {"kind": "thorns", "at": [405, 235], "size": [43, 19], "colors": ["753927", "a0512e", "dc8e38"], "height": 0.26},
+    {
+      "kind": "tree",
+      "at": [16, 32],
+      "size": [16, 16],
+      "species": "dead",
+      "scale": 0.87,
+      "variant": 11,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [132, -20],
+      "size": [16, 16],
+      "species": "scrub",
+      "scale": 0.63,
+      "variant": 6,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [312, -23],
+      "size": [16, 16],
+      "species": "scrub",
+      "scale": 0.51,
+      "variant": 8,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [441, -22],
+      "size": [16, 16],
+      "species": "poplar",
+      "scale": 0.66,
+      "variant": 13,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true,
+      "colors": ["50291b", "4c3028", "6e481b", "726023", "96792a", "c69327", "eba929", "faca42"]
+    },
+    {
+      "kind": "tree",
+      "at": [532, 156],
+      "size": [16, 16],
+      "species": "poplar",
+      "scale": 0.39,
+      "variant": 9,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true,
+      "colors": ["50291b", "4c3028", "6e481b", "726023", "96792a", "c69327", "eba929", "faca42"]
+    },
+    {
+      "kind": "tree",
+      "at": [520, 224],
+      "size": [16, 16],
+      "species": "scrub",
+      "scale": 0.43,
+      "variant": 9,
+      "layered": true,
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "cloud_sea",
+      "at": [220, 112],
+      "size": [4560, 3820],
+      "stratified": true,
+      "undercast": true,
+      "atlas": false,
+      "elevation": -9.27,
+      "colors": ["242644", "594760", "83616b", "e2a377"]
+    },
+    {
+      "kind": "cloud_sea",
+      "at": [253, 369],
+      "size": [1043, 212],
+      "elevation": -6.3,
+      "colors": ["ebbf99", "635877"],
+      "vapour": true,
+      "drift": 1.16,
+      "atlas": false
+    },
+    {
+      "kind": "far_peak",
+      "at": [38, -173],
+      "size": [417, 176],
+      "height": 14.5,
+      "elevation": -10,
+      "colors": ["633638", "814638", "8f4d3b", "9b5941", "875045", "965e48", "af7652"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": -14
+    },
+    {
+      "kind": "far_peak",
+      "at": [256, -222],
+      "size": [293, 170],
+      "height": 12.6,
+      "elevation": -10,
+      "colors": ["473345", "62424b", "6c4344", "784240", "784249", "854f4f", "784845"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 4
+    },
+    {
+      "kind": "far_peak",
+      "at": [-172, 31],
+      "size": [178, 394],
+      "height": 12.35,
+      "elevation": -10,
+      "colors": ["633638", "814638", "8f4d3b", "9b5941", "875045", "965e48", "af7652"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 15
+    },
+    {
+      "kind": "far_peak",
+      "at": [802, 52],
+      "size": [240, 399],
+      "height": 10.8,
+      "elevation": -10,
+      "colors": ["473345", "62424b", "6c4344", "784240", "784249", "854f4f", "784845"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 12
+    },
+    {
+      "kind": "far_peak",
+      "at": [-6, 394],
+      "size": [110, 132],
+      "height": 8.7,
+      "elevation": -10,
+      "colors": ["633638", "814638", "8f4d3b", "9b5941", "875045", "965e48", "af7652"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": -14
+    },
+    {
+      "kind": "far_peak",
+      "at": [483, 490],
+      "size": [210, 260],
+      "height": 7.38,
+      "elevation": -10,
+      "colors": ["633638", "814638", "8f4d3b", "9b5941", "875045", "965e48", "af7652"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 8
+    },
+    {
+      "kind": "far_peak",
+      "at": [-236, 417],
+      "size": [296, 223],
+      "height": 11.35,
+      "elevation": -10,
+      "colors": ["473345", "62424b", "6c4344", "784240", "784249", "854f4f", "784845"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 18
+    },
+    {
+      "kind": "far_peak",
+      "at": [840, 465],
+      "size": [272, 200],
+      "height": 11.2,
+      "elevation": -10,
+      "colors": ["473345", "62424b", "6c4344", "784240", "784249", "854f4f", "784845"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": 20
+    },
+    {
+      "kind": "far_peak",
+      "at": [-422, -293],
+      "size": [580, 374],
+      "height": 12.2,
+      "elevation": -10,
+      "colors": ["424055", "584151", "705258", "5e4050", "705159", "6d4751"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": -9
+    },
+    {
+      "kind": "far_peak",
+      "at": [415, -482],
+      "size": [640, 278],
+      "height": 9.65,
+      "elevation": -10,
+      "colors": ["424055", "584151", "705258", "5e4050", "705159", "6d4751"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": -4
+    },
+    {
+      "kind": "far_peak",
+      "at": [875, -343],
+      "size": [260, 236],
+      "height": 13.21,
+      "elevation": -10,
+      "colors": ["473345", "62424b", "6c4344", "784240", "784249", "854f4f", "784845"],
+      "mesa": true,
+      "atlas": false,
+      "rotation": -9
+    }
   ],
-  "actors": {
-    "default": {"coat": "8a7a5a"},
-    "snow.npc.crazy_dog": {"animal": true}
-  }
+  "actors": {"default": {"coat": "8a7a5a"}, "snow.npc.crazy_dog": {"animal": true}}
 }

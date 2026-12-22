@@ -965,6 +965,7 @@ func refresh_projection() -> void:
 	var others: Array[StringName] = _choice_ids()
 	others.erase(_shown_choice_id(others))
 	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
+	action_panel.eye_refund = AstralVisionSpell.closing_refund(_session.player_runtime().state, GameContent.catalog())
 	action_panel.present(_projection)
 	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.
@@ -1256,6 +1257,7 @@ func _build() -> void:
 	flow_bar.name = "FlowBar"
 	flow_bar.target_requested.connect(_pick)
 	flow_bar.strategy_requested.connect(_prefer)
+	flow_bar.holds_requested.connect(_prefer_holds)
 	_content.add_child(flow_bar)
 	flow_bar.hide()
 	action_panel = BattleActionPanel.new()
@@ -2106,9 +2108,14 @@ func _move_card_room() -> Rect2:
 	var mine: BattleParticipantCard = side_card(0)
 	var theirs: BattleParticipantCard = side_card(1)
 	if mine != null and mine.is_visible_in_tree():
-		left = maxf(left, mine.get_global_rect().end.x + 4.0)
+		left = maxf(left, mine.laid_global_rect().end.x + 4.0)
 	if theirs != null and theirs.is_visible_in_tree():
-		right = minf(right, theirs.get_global_rect().position.x - 4.0)
+		# Measure the widest seal from the banner's resting edge. Its inset inside
+		# the banner leaves room for the cloth to sway without moving the card.
+		var edge: float = theirs.laid_global_rect().position.x
+		if not theirs.stamps.first_text().is_empty():
+			edge += theirs.stamps.first_rect().position.x
+		right = minf(right, edge - 4.0)
 	return Rect2(left, room.position.y, maxf(right - left, 0.0), room.size.y)
 
 
@@ -2612,7 +2619,7 @@ func _present_flow() -> void:
 	action_panel.flow_changed()
 	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.shown and not _flow.running and _projection.waiting)
 	var label: String = ""
-	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
+	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"held"]:
 		if _flow.manual and not _flow.takeover:
 			label = tr("连战")
 		elif _flow.running or _flow.takeover:
@@ -2637,6 +2644,14 @@ func _prefer(strategy: int) -> void:
 		_present_flow()
 
 
+## 师娘线修补二 乙: 蓄势 on or off (whether 连战 holds the blade for a 蓄 school); free, as 连战选招.
+func _prefer_holds(on: bool) -> void:
+	if _flow.available and not log_panel.visible:
+		_flow.holds = on
+	# Taken or not, the switch shows what 连战 holds to.
+	_present_flow()
+
+
 func _flow_pressed() -> void:
 	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
 		return
@@ -2653,9 +2668,39 @@ func _flow_pressed() -> void:
 func _follow_flow() -> void:
 	if not _flow.running or not _flow.waiting or not awaits_move() or get_tree().paused:
 		return
+	# 师娘线修补二 甲: in the busy the player's own perform left, 连战 gives its answer (「回锋」).
+	var answer: StringName = _flow.next_answer(_session.combat_encounter_coordinator())
+	if not answer.is_empty():
+		_answer_busy(answer)
+		return
+	# 师娘线修补二 乙: for a 蓄 school it holds the blade in a round no held hand came to.
+	if _flow.next_hold(_session.combat_encounter_coordinator()):
+		if _session.combat_encounter_coordinator().hold_blade():
+			_flow.ordered(true)
+			refresh_projection()
+		else:
+			_flow.request_takeover()
+		return
 	var move: StringName = _flow.next_move(_session.combat_encounter_coordinator())
 	if not move.is_empty():
 		_choose_move(move, true)
+
+
+## 师娘线修补二 甲: 连战's one order besides a move — the answer to the player's own busy. Refused
+## (no inner force for it), 连战 stops there for the player.
+func _answer_busy(id: StringName) -> void:
+	if _intent == null:
+		_flow.refused()
+		return
+	intent_submitting.emit()
+	var result: CombatTacticalResult = _intent.submit(id, &"")
+	if result.accepted():
+		_flow.ordered(true)
+	else:
+		_flow.refused()
+	_receipt.text = tr("下令：%s") % BattleFeedbackReader.reason(result.code)
+	_tell_tactical_refusal(result)
+	intent_received.emit(result)
 
 
 func _cycle_speed() -> void:

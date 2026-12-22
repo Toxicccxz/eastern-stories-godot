@@ -14,6 +14,7 @@ const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const SlidingStone = preload("res://presentation/voxel/props/voxel_sliding_stone.gd")
 const Remains = preload("res://presentation/voxel/actors/voxel_remains.gd")
 const VIEW_ROTATION_SECONDS: float = 0.6
 const VIEW_SIDE_ANGLE: float = PI/4.0
@@ -41,6 +42,7 @@ var _street_life: StreetLife
 var _shade: MeshInstance3D
 var _shade_amount: float = 0.0
 var _detail_bounds := Rect2()
+var _performance_bounds := Rect2()
 var _traffic := VoxelTraffic.new()
 var _canopy: CanopyLight
 var world: Node3D
@@ -243,14 +245,22 @@ func _process(delta: float) -> void:
 			_build()
 		if not _built:
 			return
-	if not _active:
+	for stone: SlidingStone in geometry.wilds.sliders:
+		stone.advance(map, delta if _active else 0.0)
+	var arriving := not _active
+	if arriving:
 		_activate()
 	if _quality_applied != GraphicsQuality.revision:
 		_apply_quality()
 	_watch_frames()
 	_advance_view_rotation(delta)
 	_follow(delta)
+	_open_roofs()
 	_sync_actors(delta)
+	for board: VoxelLife.FishBoard in geometry.life.fish_boards:
+		board.advance(delta, VoxelMapGeometry.point(map.player_body.global_position))
+	for game: VoxelLife.Dice in geometry.life.dice_games:
+		game.advance(delta, actors, map.player_body.character_id, not placing() and not staged)
 	for animal: VoxelMapGeometry.Critter in geometry.critters:
 		animal.observer = map.player_body.global_position
 	_traffic.sync(world, map, _detail_bounds)
@@ -261,7 +271,7 @@ func _process(delta: float) -> void:
 	_sync_objects()
 	_sync_words()
 	geometry.sync_passages(map)
-	_reveal_entrances()
+	_reveal_entrances(arriving)
 	_bob_arrows(delta)
 	_sync_quest_marker()
 	_sync_glints(delta)
@@ -427,21 +437,39 @@ func _build() -> void:
 	# Keep the static shadow copies on the frame, outside the lifted roof.
 	for entry: Dictionary in geometry.cutaway_roofs:
 		var roof: Node3D = entry["node"]
+		if entry.has("enclosure"):
+			# The moving smoke needs its own translucent material. Add it
+			# after registering the solid roof with the occlusion shader.
+			var vent := roof.get_node_or_null(^"Vent") as Node3D
+			if vent != null:
+				geometry.ambience.smoke(vent, Vector3.ZERO, "b4a99e", 7, 0.22)
+			continue
 		for shadow: GeometryInstance3D in roof.find_children("*","GeometryInstance3D",true,false):
 			if shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				shadow.reparent(roof.get_parent(),true)
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
+	for stair: Node3D in geometry.fixtures.stairs.values():
+		occlusion.register(stair, true)
 	if layout.has("street_life"):
 		var street: Dictionary = layout["street_life"]
 		var district: WorldPhysicalZoneArea2D = map.physical_zone(StringName(street["zone"]))
 		if district != null:
 			# Dress approaching figures well before they enter the frame.
-			_detail_bounds = district.global_rect().grow(float(street.get("approach", 320)))
+			var roads: Dictionary = street.get("roads", {})
+			var extent := district.global_rect()
+			var approach := float(street.get("approach", 320))
+			# Only use tighter cutaways around the crowd watching the performance.
+			_performance_bounds = extent.grow(approach)
+			for zone_id: String in roads.get("clearings", []):
+				var lane := map.physical_zone(StringName(zone_id))
+				if lane != null:
+					extent = extent.merge(lane.global_rect())
+			_detail_bounds = extent.grow(approach)
 			if geometry.wet != null and street.has("pool_margin"):
-				geometry.wet.reflect_street(world, district.global_rect().grow(float(street["pool_margin"])))
+				geometry.wet.reflect_street(world, extent.grow(float(street["pool_margin"])))
 			if street.has("dapple"):
-				_build_shade(district.global_rect().get_center(), float(street["dapple"]))
+				_build_shade(district.global_rect().get_center(), float(street["dapple"]), roads)
 			_street_life = StreetLife.new()
 			world.add_child(_street_life)
 			_street_life.build(street)
@@ -545,6 +573,7 @@ func release_world() -> void:
 	_shade = null
 	_canopy = null
 	_detail_bounds = Rect2()
+	_performance_bounds = Rect2()
 	_falls.clear()
 	fall_holds.clear()
 	_lingering.clear()
@@ -1069,6 +1098,7 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 	if not light.is_empty():
 		var axis: Array = light["axis"]
 		layer.set_shader_parameter("axis", Vector2(axis[0], axis[1]).normalized())
+		layer.set_shader_parameter("focus_radius", float(light.get("focus_radius", 0.0)))
 		layer.set_shader_parameter("shadow_tint", Color(String(light["shade"])))
 		layer.set_shader_parameter("grit", float(light.get("grit", 0.0)))
 		layer.set_shader_parameter("flecks", float(light.get("flecks", 0.0)))
@@ -1113,7 +1143,21 @@ func performance_rect() -> Rect2:
 	return Rect2(centre - Vector2(2.6, 1.8) * span, Vector2(4.8, 3.6) * span)
 
 
+## Someone actually here watching the same door. A lone watcher keeps
+## looking at the doorway instead of turning towards an empty spawn point.
+func _fellow_watcher(actor: Node3D, door_id: StringName) -> Vector3:
+	for other: Node3D in actors.values():
+		if other == actor or not other.visible or other.get_child_count() == 0:
+			continue
+		var person := other.get_child(0) as Person
+		if person != null and person.at_ease and person.peek != null and person.peek.door_id == door_id:
+			return other.position - actor.position
+	return Vector3.ZERO
+
+
 func _sync_actors(delta: float) -> void:
+	# Keep clothing details across the thresholds surrounding a lit courtyard.
+	var detail_area := _detail_bounds.grow(float(layout.get("sunbreaks", {}).get("detail_margin", 0.0)))
 	var hovered: StringName = pick_at(get_viewport().get_mouse_position()) if _context_names else &""
 	var bodies: Array[WorldCharacterBody2D] = [map.player_body]
 	# Everyone here by id, once a frame (asking the map for each is a search through them all).
@@ -1140,8 +1184,10 @@ func _sync_actors(delta: float) -> void:
 		var actor: Node3D = actors[id]
 		# Whether the figure was hidden until now (one dead and gone that is back: it stands at once).
 		var hidden_before: bool = not actor.visible and not fresh
-		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
+		actor.visible = body.visible and body.is_visible_in_tree() and (
+			geometry.cutaway_roofs.is_empty() or body == map.player_body or staged or placing()
+			or not _under_canvas(at))
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
 		var model: Node3D = actor.get_child(0) as Node3D
 		if model is Person:
@@ -1161,7 +1207,7 @@ func _sync_actors(delta: float) -> void:
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
 			if _detail_bounds.has_area():
-				(model as Person).set_detail(_detail_bounds.has_point(at))
+				(model as Person).set_detail(detail_area.has_point(at))
 			# One attending to the player puts its work down (WorldMapNpcIdle); one fighting or lying
 			# senseless neither works nor sits.
 			(model as Person).working = not bool(body.get_meta(WorldMapNpcIdle.ATTENDING, false))
@@ -1172,6 +1218,19 @@ func _sync_actors(delta: float) -> void:
 			var direction: float = atan2(body.facing.x,body.facing.y) if place.is_empty() else float(place[1])
 			if place.is_empty() and _turned.has(id):
 				direction = _turned[id]
+			if model is Person and (model as Person).peek != null:
+				var person := model as Person
+				var peek := person.peek
+				var door := map.door(peek.door_id)
+				# The nearest person is selected even just walking past. ATTENDING already
+				# interrupts the peek, but that person can still react to the door opening.
+				var directed := staged or not place.is_empty() or _turned.has(id)
+				if directed or door == null or not actor.visible or not person.can_peek() or not _door_open.has(peek.door_id):
+					peek.interrupt()
+				else:
+					var toward := VoxelMapGeometry.point(door.wall_shape().global_position) - actor.position
+					var opened_now: bool = door.is_open() and not _door_open[door.door_id]
+					direction = peek.face(delta, direction, toward, _fellow_watcher(actor, door.door_id), person.working, door.is_open(), opened_now)
 			# One lying at rest (VoxelPerson.LIE) keeps the way it was first laid: turning to the player
 			# it attends to would swing the whole body about its heels across the floor.
 			if model is Person and (model as Person).pose == Person.LIE and (model as Person).at_ease:
@@ -1195,7 +1254,7 @@ func _sync_actors(delta: float) -> void:
 				_falls.erase(id)
 			else:
 				_falls[id] = fall
-			if model is Tiger:
+			if model is Tiger or (model is Flyer and model.swallowtail):
 				model.proximity = 1.0-smoothstep(32.0,112.0,at.distance_to(map.player_body.global_position))
 			if model is Person:
 				(model as Person).limp = fall_turn(fall,felled)
@@ -1650,6 +1709,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.scale = Vector3.ONE*size
 		model.wings = look.get("wings",model.wings)
 		model.hover = float(look.get("hover",model.hover))
+		model.swallowtail = bool(look.get("swallowtail",false))
+		if model.swallowtail and geometry.foliage != null:
+			model.flowers = geometry.foliage.flower_heads
 		actor.add_child(model)
 	elif body_kind=="tiger":
 		model = Tiger.new()
@@ -1732,6 +1794,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		label_height = 0.98*size+0.35
 	if body_kind=="flyer":
 		label_height = float(look.get("hover",1.1))*size+0.5
+		if model.swallowtail:
+			label_height += 0.27 * size
 	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
 	var label: Label3D = labels[body.character_id]
 	label.set_meta("name_alpha",float(look.get("name_alpha",1.0)))
@@ -1849,7 +1913,7 @@ func _make_entrances() -> void:
 		var zone: ZoneDefinition = null if portal == null else GameContent.catalog().zone(portal.destination_zone_id)
 		if zone == null:
 			continue
-		var settings: Dictionary = layout.get("entrances",{}).get(String(passage.portal_id),{})
+		var settings: Dictionary = layout.get("entrances",{}).get(String(passage.portal_id),layout.get("entrance_defaults",{}))
 		var title: String = tr(String(settings.get("title",zone.display_name)))
 		var marker := Node3D.new()
 		marker.position = VoxelMapGeometry.point(passage.global_position)
@@ -1869,7 +1933,15 @@ func _make_entrances() -> void:
 				s.box(marker,Vector3(0,0.04,side*size.y/2),Vector3(size.x+0.1,0.05,0.1),EXIT_GLOW)
 		s.flush()
 		entrances[passage.portal_id] = {"passage":passage,"node":marker,"label":label}
+		# Disconnected clearings can be close enough to share a corner of
+		# the screen. Only show an exit while approaching its own clearing.
+		if settings.has("zone_margin"):
+			var source := map.physical_zone(portal.source_zone_id)
+			if source != null:
+				entrances[passage.portal_id]["bounds"] = source.global_rect().grow(float(settings["zone_margin"]))
 		var arrow: Node3D = _arrow(marker,_outward(passage,portal))
+		arrow.scale *= float(settings.get("arrow_scale", 1.0))
+		arrow.set_meta("height", float(settings.get("arrow_height", 1.0)))
 		arrows[passage.portal_id] = arrow
 	for id: StringName in map.doors_by_id:
 		var door: WorldDoor = map.doors_by_id[id]
@@ -1877,7 +1949,8 @@ func _make_entrances() -> void:
 		holder.position = VoxelMapGeometry.point(door.wall_shape().global_position)
 		world.add_child(holder)
 		arrows[id] = _arrow(holder,Vector2.ZERO)
-		arrows[id].set_meta("door",true)
+		var look: Dictionary = layout.get("door_looks",{}).get(String(id),{})
+		arrows[id].set_meta("height",float(look.get("arrow_height",2.85)))
 		# A building's door over the passage into it (one door, two maps): while the passage's own
 		# arrow shows (the door open), the door's would stand over it, a second arrow on one way.
 		var through: Array[StringName] = []
@@ -1989,7 +2062,7 @@ func _bob_arrows(delta: float) -> void:
 		arrow.visible = near and not _marks_away()
 		arrow.rotation.y = atan2(direction.x,direction.y)
 		# A door's floats over its lintel, clear of the shut leaf; a passage's over the floor.
-		arrow.position.y = (2.85 if arrow.get_meta("door",false) else 1.0)+sin(_arrow_clock*3.2)*0.2
+		arrow.position.y = float(arrow.get_meta("height",1.0))+sin(_arrow_clock*3.2)*0.2
 
 ## The glints, made once the world stands, beside it like the quest marker; away while staged.
 func _sync_glints(delta: float) -> void:
@@ -2035,6 +2108,10 @@ func _sync_quest_marker() -> void:
 	if quest_marker == null:
 		return
 	quest_marker.visible = not _marks_away()
+	# A route arrow must not betray a covered exit before the clue it uses.
+	var way: StringName = quest_marker.get_meta("way",&"")
+	if geometry.fixtures.covers.has(way) and not geometry.fixtures.covers[way].revealed():
+		quest_marker.visible = false
 	var bob: float = sin(_arrow_clock * 3.2) * 0.2
 	if quest_marker.has_meta("npc_ids"):
 		_follow_quest_person(bob)
@@ -2128,12 +2205,14 @@ func _place_quest_marker(goal: MapAtlas.Goal, state: CharacterState) -> void:
 	var direction: Vector2 = _outward(entrance["passage"], step.portal)
 	quest_marker = Node3D.new()
 	quest_marker.name = "QuestMarker"
-	quest_marker.position = (entrance["node"] as Node3D).position + Vector3(0, 1.0, 0)
-	quest_marker.set_meta("height", 1.0)
+	# Follow the exit arrow above raised entrances such as a well rim.
+	var lift := float((arrows[step.portal.portal_id] as Node3D).get_meta("height", 1.0))
+	quest_marker.position = (entrance["node"] as Node3D).position + Vector3.UP * lift
+	quest_marker.set_meta("height", lift)
 	quest_marker.set_meta("way", step.portal.portal_id)
 	add_child(quest_marker)
 	var arrow: Node3D = _arrow(quest_marker, direction)
-	arrow.scale = Vector3.ONE * ARROW_SCALE * QUEST_ARROW_SCALE
+	arrow.scale = (arrows[step.portal.portal_id] as Node3D).scale * QUEST_ARROW_SCALE
 	arrow.rotation.y = atan2(direction.x, direction.y)
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(QUEST_GLOW)
@@ -2239,6 +2318,25 @@ func _quest_label(parent: Node3D, height: float, waypoint: bool) -> void:
 	label.modulate = Color("ffd9c2")
 
 
+## Gate leaves fold away from the standing spot. The reverse view from
+## inside the courtyard has no exterior facade, just the far lip of the exit.
+func _fit_gate(node: Node3D, id: StringName, size: Vector3, look: Dictionary) -> void:
+	for portal_id: StringName in arrows[id].get_meta("passages",[]):
+		var frame: Transform3D
+		if geometry.portal_frames.has(portal_id):
+			frame = geometry.portal_frames[portal_id]
+			# A wide interaction shape can span the entire porch, beyond the jambs.
+			var span := frame.basis.x.length()*VoxelMapGeometry.UNIT
+			look["size"] = [minf(float(look["size"][0]),span),look["size"][1]]
+		else:
+			var outward := _shape_outward(entrances[portal_id]["passage"])
+			var offset := (minf(size.x,size.z)+VoxelMapGeometry.Fixtures.GATE_POST_DEPTH)*0.5
+			frame.origin = node.position+Vector3(outward.x,0,outward.y)*offset
+			frame.basis = Basis(Vector3.UP,atan2(-outward.x,-outward.y))
+		node.position = frame.origin
+		look["rotation"] = rad_to_deg(atan2(frame.basis.z.x,frame.basis.z.z))
+		return
+
 func _make_shutters() -> void:
 	for id: StringName in map.doors_by_id:
 		var door: WorldDoor = map.doors_by_id[id]
@@ -2258,6 +2356,8 @@ func _make_shutters() -> void:
 			if rect.size.y > rect.size.x and not look.has("rotation"):
 				look["rotation"] = 90
 				look["size"] = [rect.size.y,rect.size.x]
+			if look["kind"]=="old_gate":
+				_fit_gate(node,id,size,look)
 			var open_keys: Variant = look.get("open",null)
 			look.erase("open")
 			geometry.draw_look(s,node,look,"door %s" % id)
@@ -2309,13 +2409,29 @@ func _room_door(leaf: Node3D, s: Shapes, size: Vector3) -> void:
 		s.box(leaf,Vector3(0,y,0),Vector3(width-0.42,0.66,0.2),"a46a44")
 	s.box(leaf,Vector3(width*0.28,1.1,0),Vector3(0.07,0.18,0.24),"c9a35e")
 
-func _reveal_entrances() -> void:
+func _reveal_entrances(arriving: bool) -> void:
+	var fixtures := geometry.fixtures
 	for id: StringName in entrances:
 		var entry: Dictionary = entrances[id]
 		var passage: WorldPassageArea2D = entry["passage"]
+		var visible_way := passage.is_open()
+		if fixtures.stairs.has(id):
+			fixtures.stairs[id].reveal(visible_way, arriving)
+		if fixtures.covers.has(id):
+			# The clue is learned immediately. Keep the motion for when the
+			# inspection page no longer covers it, unless restoring the room.
+			var cover := fixtures.covers[id]
+			var hud := map.hud()
+			if arriving or hud == null or not hud.details_shown():
+				var player := map.player_runtime()
+				var found := player != null and player.state != null and not VoxelGlints.still_teaches(fixtures.lessons[id], player.state.marks)
+				cover.set_uncovered(found, arriving)
+			visible_way = visible_way and cover.revealed()
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
 		# The map is the backdrop while figures stand at their places in a fight.
-		(entry["node"] as Node3D).visible = passage.is_open() and distance<900.0 and not placing() and not _scene_has_screen()
+		if entry.has("bounds") and not (entry["bounds"] as Rect2).has_point(map.player_body.global_position):
+			visible_way = false
+		(entry["node"] as Node3D).visible = visible_way and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:
 	var contacts := PackedVector3Array()
@@ -2329,10 +2445,17 @@ func _plant_contacts() -> PackedVector3Array:
 			contacts.append(animal.position)
 	return contacts
 
-func _update_occlusion() -> void:
-	var targets := PackedVector4Array()
-	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
-	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
+## People inside a closed tent are behind the fly. Open it before they
+## come within reach, so neither a name nor a pick target leaks through.
+func _under_canvas(at: Vector2) -> bool:
+	for entry: Dictionary in geometry.cutaway_roofs:
+		if entry.has("enclosure") and (entry["node"] as Node3D).visible and (entry["enclosure"] as Rect2).has_point(at):
+			return true
+	return false
+
+
+func _open_roofs() -> void:
+	var player := VoxelMapGeometry.point(map.player_body.global_position)
 	# Open a pavilion as one piece when walking under its eaves. Keep the
 	# columns, seats, lights and any staged parent visible independently.
 	for entry: Dictionary in geometry.cutaway_roofs:
@@ -2341,6 +2464,13 @@ func _update_occlusion() -> void:
 		var half: Vector2 = entry["half"]
 		var margin := 0.0 if canopy.visible else 0.24
 		canopy.visible = absf(local.x)>half.x+margin or absf(local.z)>half.y+margin
+
+func _update_occlusion() -> void:
+	var targets := PackedVector4Array()
+	var axes := PackedVector3Array()
+	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
+	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
+
 	# Everyone on screen, not only those near the player: an opening that appeared only as a
 	# person came within a few steps popped in under the player's eyes (owner 2026-11-10).
 	var nearby: Array[Node3D] = []
@@ -2352,20 +2482,29 @@ func _update_occlusion() -> void:
 		if targets.size() >= VoxelOcclusion.LIMIT:
 			break
 		var model := actor.get_child(0) as Node3D
-		# Follow the body's middle even when it is lying unconscious; animals are lower.
-		var centre: Vector3 = model.to_global(Vector3.UP*(1.0 if model is Person else 0.5))
+		# The figure's root stays upright through sitting and falling. Follow the posed
+		# frame and the actual head instead, including a child's shorter proportions.
+		var centre := model.to_global(Vector3.UP * 0.5)
+		var axis := Vector3.ZERO
+		if model is Person:
+			var person := model as Person
+			var foot := person.frame.to_global(Vector3.UP * 0.22)
+			var crown := person.torso.to_global(person.head_point(Vector3.UP * 1.78))
+			axis = (crown - foot) * 0.5
+			centre = foot + axis
 		if visible.has_point(camera.unproject_position(centre)):
 			# In dense street scenes clear the figure without cutting away
 			# a neighbouring stall or string of lanterns as well.
 			var reach := float(layout.get("npc_reveal",1.75))
 			if actor == actors.get(map.player_body.character_id):
 				reach = float(layout.get("player_reveal",1.75))
-			if _street_life != null and _detail_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
+			if _street_life != null and _performance_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
+			axes.append(axis)
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
-	occlusion.update(camera, targets)
+	occlusion.update(camera, targets, axes)
 
 ## A projected click uses the same reach and permission checks as E and the old sprites.
 func _unhandled_input(event: InputEvent) -> void:
@@ -2394,8 +2533,8 @@ func pick_at(at: Vector2) -> StringName:
 		var width: float = float(actor.get_meta("pick_width",20.0))
 		var bounds := Rect2(head-Vector2(width,8),Vector2(width*2,feet.y-head.y+16))
 		var figure := actor.get_child(0) if actor.get_child_count() > 0 else null
-		if figure is Crawler and figure.leech:
-			var distance := (figure as Crawler).pick_distance(camera,at)
+		if (figure is Crawler and figure.leech) or (figure is Flyer and figure.swallowtail):
+			var distance: float = figure.pick_distance(camera,at)
 			if distance < nearest:
 				nearest = distance
 				picked = id
@@ -2415,8 +2554,35 @@ func pick_at(at: Vector2) -> StringName:
 			picked = id
 	if not picked.is_empty():
 		return picked
-	for thing: WorldNearbyThing in map.selection.nearby():
+	var nearby := map.selection.nearby()
+	# A raised glint can be several body lengths from the ground projection.
+	if glints != null and layout.has("glint_heights"):
+		for thing: WorldNearbyThing in nearby:
+			if not layout["glint_heights"].has(thing.id):
+				continue
+			var point: MeshInstance3D = glints.points.get(thing.id)
+			if point != null and point.is_visible_in_tree() and camera.unproject_position(point.global_position).distance_to(at) < 30.0:
+				return thing.id
+	for thing: WorldNearbyThing in nearby:
 		var focus: WorldFocus = map.selection.focus_of(thing,"")
-		if focus != null and map.screen_position(focus.at()).distance_to(at)<30:
+		if focus == null:
+			continue
+		# A rope can swing far from its ground prompt. Only test the
+		# projected line once the 2D selection has admitted the landmark.
+		if geometry.shrine_props.pick_lines.has(thing.id):
+			var line: Array = geometry.shrine_props.pick_lines[thing.id]
+			var last := Vector2.INF
+			for joint: Node3D in line:
+				var here := camera.unproject_position(joint.global_position)
+				if last.is_finite() and Geometry2D.get_closest_point_to_segment(at, last, here).distance_to(at) < 24.0:
+					return thing.id
+				last = here
+		var base := map.screen_position(focus.at())
+		if base.distance_to(at)<30:
 			return thing.id
+		# A board's lettering sits well above the foot of the post.
+		if layout.has("prompt_height") and not layout.get("glint_heights", {}).has(thing.id):
+			var top := map.screen_position(focus.at(), float(layout["prompt_height"]) * VoxelMapGeometry.UNIT)
+			if Geometry2D.get_closest_point_to_segment(at, base, top).distance_to(at)<30:
+				return thing.id
 	return &""

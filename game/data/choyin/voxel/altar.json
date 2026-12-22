@@ -1,38 +1,76 @@
 {
   "indoor": false,
   "cutaway_rooms": true,
-  "camera_size": 20,
+  "camera_size": 13.55,
   "note": "altar.c: 奉祀火龙将军的大殿 — the terrace over the street: the general's tall image with his tiger, leopard, bear and eagle generals beside him, offerings and incense before him, the parapet you look over at the street below, the stairs down.",
   "low_walls": [[0, 224, 512, 256], [0, 0, 32, 256], [480, 0, 512, 256], [0, 0, 512, 32]],
   "low_walls_left": [[0, 224, 512, 256], [0, 0, 32, 256], [480, 0, 512, 256], [0, 0, 512, 32]],
-  "edge": {"minimum_margin": 16, "maximum_margin": 32, "depth": 3.5, "top": "8a8a80", "bottom": "5a4a40", "strata": ["a85a48", "9a5040", "8a4a3a"], "note": "the temple's red walls fall away below the terrace"},
+  "edge": {
+    "minimum_margin": 16,
+    "maximum_margin": 32,
+    "depth": 3.5,
+    "top": "8a8a80",
+    "bottom": "5a4a40",
+    "strata": ["a85a48", "9a5040", "8a4a3a"],
+    "note": "the temple's red walls fall away below the terrace"
+  },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.5}
+    "ambient": ["a7c1c9", "7291c8"],
+    "ambient_energy": [0.68, 0.58],
+    "sun": {"dawn": "ffbf81", "day": "ffe5b6", "dusk": "ff8f52", "night": "b4d4ff", "midnight": "89afe6"},
+    "sun_energy": [1.2, 0.44],
+    "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
+    "window_glow": 1.15,
+    "lamp_glow": 0.89,
+    "carried": {"color": "ffe2ac", "range": 3.6, "day": 0, "night": 0.24}
   },
   "palette": {"wood": ["8a5a3a", "94643e", "7e5034"], "wall": "a85a48"},
   "ground": {
-    "floor_wood": {"style": "slabs", "lengths": [1, 1], "depths": [1, 1], "cracks": 0.08, "broken": 0.03, "sunk": 0.0, "tufts": 0.0, "stones": ["8e8a82", "98948a", "847e78", "a09a92"], "worn": ["a8a498", "aeaa9e"], "bed": "5a5a54", "joint": 0.05, "mud": "7a7464", "crack": "6a6a62", "note": "square grey tiles (方砖)"},
+    "floor_wood": {
+      "style": "slabs",
+      "lengths": [2, 3],
+      "depths": [2, 2],
+      "cracks": 0.08,
+      "broken": 0.03,
+      "sunk": 0,
+      "tufts": 0,
+      "stones": ["8b7362", "9a8270", "a08b71", "978267", "907669"],
+      "worn": ["bb956b", "b8a487"],
+      "bed": "50463f",
+      "joint": 0.022,
+      "mud": "7a7464",
+      "crack": "655145",
+      "note": "Broad, sunwarmed stone over the street.",
+      "hewn": true
+    },
     "boundary": {"style": "void"}
   },
   "props": [
     {"kind": "balustrade", "at": [256, 236], "size": [496, 16], "wooden": true, "height": 0.9, "note": "altar.c: 隔著栏杆可以看见下面的街道"},
-    {"kind": "pavilion_roof", "at": [256, 96], "size": [272, 160], "elevation": 3.8, "occludes": true, "roof": "4e5a62", "timber": "a8382a", "frieze": "8a2a22", "rise": 1.4, "overhang": 0.8, "bells": true, "finial": "c9a24a", "note": "the roof over the general"},
-    {"kind": "runner", "at": [256, 170], "size": [80, 100], "elevation": 0.05, "cloth": "a8342a"},
-    {"kind": "prayer_cushion", "at": [224, 180], "size": [32, 32], "note": "altar.c: 一个衣饰华丽的妇人正跪在这里虔诚地膜拜著"},
-    {"kind": "prayer_cushion", "at": [288, 180], "size": [32, 32]},
-    {"kind": "stains", "at": [256, 160], "size": [160, 80], "count": 5, "colors": ["a8a498", "b0ac9e"], "note": "the tiles worn by the kneeling"},
-    {"kind": "lantern_string", "at": [16, 8], "points": [[16, 8, 3.0], [496, 8, 3.0]], "note": "red lanterns along the back"},
-    {"kind": "hanging_lantern", "at": [64, 200], "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [448, 200], "paper": "d8452f:glow"},
+    {"kind": "pavilion_roof", "at": [256, 96], "size": [288, 144], "elevation": 3.31, "occludes": true, "roof": "394759", "timber": "69271e", "frieze": "8d321e", "rise": 1.71, "overhang": 1.08, "bells": true, "finial": "e1a04d", "note": "the roof over the general", "roof_form": "butterfly", "cutaway": true, "gilt": "c7964f"},
+    {"kind": "runner", "at": [256, 170], "size": [80, 100], "elevation": 0.055, "cloth": "971e16", "border": "cf9229", "motif": "ffbc3b", "weave": "peony"},
+    {"kind": "prayer_cushion", "at": [224, 180], "size": [32, 32], "note": "altar.c: 一个衣饰华丽的妇人正跪在这里虔诚地膜拜著", "worn": true},
+    {"kind": "prayer_cushion", "at": [288, 180], "size": [32, 32], "worn": true},
+    {"kind": "stains", "at": [256, 160], "size": [160, 80], "count": 5, "colors": ["ac8e6f", "937563"], "note": "the tiles worn by the kneeling", "elevation": 0.03},
+    {"kind": "lantern_string", "at": [119, 31], "points": [[119, 31, 3.28], [393, 31, 3.28]], "note": "red lanterns along the back", "paper": "d74128", "spacing": 1.25, "sag": 0.37, "silk": true, "lined": true, "night": 0.91, "reach": 2.35},
+    {"kind": "hanging_lantern", "at": [121, 151], "paper": "b92316", "height": 2.55, "ribbed": 0.84, "glow": "d6692b", "flicker": 0.08},
+    {"kind": "hanging_lantern", "at": [391, 151], "paper": "b92316", "height": 2.55, "ribbed": 0.84, "glow": "d6692b", "flicker": 0.08},
     {"kind": "banner_cloth", "at": [120, 4], "size": [48, 16], "wall_mounted": true, "cloth": "a8382a"},
     {"kind": "banner_cloth", "at": [392, 4], "size": [48, 16], "wall_mounted": true, "cloth": "c8902a"},
     {"kind": "paper_charms", "at": [460, 4], "size": [48, 16], "wall_mounted": true},
-    {"kind": "candles", "at": [256, 134], "size": [16, 12], "count": 1, "elevation": 0.95, "range": 3.0, "present": {"mark": "换了香"}, "note": "志怪甲 (DECISIONS「志怪甲」): a 长明灯 before the general once the incense below was changed"},
+    {"kind": "candles", "at": [256, 134], "size": [16, 12], "count": 1, "elevation": 0.95, "range": 3, "present": {"mark": "换了香"}, "note": "志怪甲 (DECISIONS「志怪甲」): a 长明灯 before the general once the incense below was changed"},
     {"kind": "stairs", "at": [256, 216], "size": [48, 48], "rotation": 180, "colors": ["9a9a90", "7a7a72", "8a8a82"], "note": "altar.c: 南北各有一道阶梯往下回到街道"},
-    {"kind": "far_ground", "at": [256, 420], "size": [1000, 200], "colors": ["868a88", "909492", "7c8280"], "trees": 0, "clearing": [0, 0, 26, 5], "roofs": 10, "clearing_color": "8a8e8c", "walls": ["c8c4b8", "b8b4a8"], "roof_colors": ["5a6266", "606a6e", "566062"], "note": "altar.c: 下面的街道川流不息的人群 — the roofs of the lake road below"}
+    {"kind": "far_ground", "at": [256, 457], "size": [1100, 274], "colors": ["716b5e", "877366", "675d53"], "trees": 19, "clearing": [0, 0, 27, 6], "roofs": 15, "clearing_color": "787169", "walls": ["b8b39d", "ae987d", "beb198"], "roof_colors": ["354052", "3c524d", "565f67", "553632", "4b5266"], "note": "altar.c: 下面的街道川流不息的人群 — the roofs of the lake road below", "hamlet": true, "elevation": -2.4, "crowns": ["273f32", "284942", "505b38", "577059"]},
+    {"kind": "leaf_drift", "at": [64, 200], "size": [32, 32], "colors": ["bc9f6e", "bd8044", "ac7445", "e0b05e"], "rotation": 30, "elevation": 0.042},
+    {"kind": "leaf_drift", "at": [448, 200], "size": [32, 32], "colors": ["bc9f6e", "bd8044", "ac7445", "e0b05e"], "rotation": -15, "elevation": 0.042}
   ],
   "ambience": {
-    "birds": [{"at": [256, 300], "radius": 200, "count": 3, "height": 6.0, "color": "3a3029"}]
+    "birds": [{"at": [256, 300], "radius": 200, "count": 3, "height": 6, "color": "3a3029"}],
+    "fall": [
+      {"rect": [190, 113, 212, 136], "count": 7, "height": 2.85, "colors": ["b19780", "bfb4a2", "d6cab5"], "wind": [0.25, 0.08], "up": true},
+      {"rect": [288, 116, 309, 139], "count": 5, "height": 2.93, "colors": ["c4b8b2", "dbd8d3"], "wind": [0.29, 0.06], "up": true}
+    ],
+    "dust": [{"rect": [22, 162, 104, 220], "height": [1.34, 2.88], "count": 4, "size": [0.044, 0.057, 0.075], "wind": [0.48, 0.52], "color": "fff2be"}]
   },
   "actors": {
     "default": {"coat": "7a7462"},
@@ -41,9 +79,16 @@
     "choyin.npc.crane": {"body": "flyer", "wings": ["f4f4f0", "e8e8e4"], "hover": 0.5, "note": "crane.c: 白羽如雪"},
     "choyin.npc.lion": {"body": "crawler", "colors": ["4a4034", "5a4c3c", "c83a2a"], "scale": 1.4, "note": "护草神兽"}
   },
-  "items": {
-    "es2:d/choyin/obj/denotation": {"kind": "strongbox", "note": "altar.c: 功德箱"}
-  },
-  "entrances": {
+  "items": {"es2:d/choyin/obj/denotation": {"kind": "strongbox", "note": "altar.c: 功德箱"}},
+  "entrances": {},
+  "detailed_people": true,
+  "flora": {
+    "tree_kinds": [],
+    "grass_density": 0,
+    "flower_threshold": 1,
+    "butterflies": 0,
+    "areas": [
+      {"rects": [[112, 36, 386, 139], [140, 10, 364, 91]], "ground_styles": {"floor_wood": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["626163", "55555a", "494a51", "665c53"], "joint": 0.02, "bed": "3e3a3c", "cracks": 0.12}}}
+    ]
   }
 }

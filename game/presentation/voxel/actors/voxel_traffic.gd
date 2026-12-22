@@ -66,11 +66,8 @@ func _make(world: Node3D, role: StreetSchedule.Role) -> Node3D:
 		model.add_child(person)
 		person.set_process(false)
 		if role.bodies > 1:
-			var side: float = 1.0 if i == 0 else -1.0
-			if role.chair.is_empty():
-				person.position.x = side * 0.64
-			else:
-				person.position.z = side * 1.64
+			var offset := role.offset_px() * (1.0 if i == 0 else -1.0)
+			person.position = VoxelMapGeometry.point(offset)
 	if role.chair.is_empty() and role.load_kind.is_empty():
 		return model
 	var prop := Node3D.new()
@@ -92,11 +89,12 @@ func _make(world: Node3D, role: StreetSchedule.Role) -> Node3D:
 			s.box(prop,Vector3(0,2.26+i*0.11,0),Vector3(1.68-i*0.32,0.12,1.99-i*0.4),"38252a")
 		s.box(prop,Vector3(0,2.75,0),Vector3.ONE*0.18,"e5b548")
 	else:
-		s.box(prop,Vector3(0.29,1.35,0),Vector3(0.08,0.08,2.52),"aa7640")
-		for z: float in [-1.06,1.06]:
-			s.box(prop,Vector3(0.29,1,z),Vector3(0.04,0.7,0.04),"7a492e")
-			s.box(prop,Vector3(0.29,0.5,z),Vector3(0.69,0.48,0.62),"bd833f")
-			s.box(prop,Vector3(0.29,0.72,z),Vector3(0.75,0.09,0.67),"795125")
+		var basket := StreetSchedule.Role.BASKET / VoxelMapGeometry.UNIT
+		s.box(prop,Vector3(basket.x,1.35,0),Vector3(0.08,0.08,2.52),"aa7640")
+		for z: float in [-basket.y, basket.y]:
+			s.box(prop,Vector3(basket.x,1,z),Vector3(0.04,0.7,0.04),"7a492e")
+			s.box(prop,Vector3(basket.x,0.5,z),Vector3(0.69,0.48,0.62),"bd833f")
+			s.box(prop,Vector3(basket.x,0.72,z),Vector3(0.75,0.09,0.67),"795125")
 			for i: int in 3:
 				s.box(prop,Vector3(0.1+i*0.18,0.79,z),Vector3(0.17,0.22,0.39),"64813e" if i != 1 else "92a74c")
 	s.flush()

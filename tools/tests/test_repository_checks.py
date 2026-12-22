@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -89,6 +90,28 @@ class ExportPresetTests(unittest.TestCase):
             ["export preset Windows Desktop exports into dist/, where build.py writes its build"],
             repository_checks.export_preset_errors(text),
         )
+
+
+class TilesetPreloadTests(unittest.TestCase):
+    TILESET = '[gd_resource type="TileSet" format=3]' + NL + '[sub_resource type="TileSetAtlasSource" id="1"]' + NL
+    MAP = '[gd_scene format=3]' + NL + '[ext_resource type="TileSet" path="res://tiles.tres" id="1"]' + NL
+
+    def _errors(self, script: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as folder:
+            for name, text in (("tiles.tres", self.TILESET), ("map.tscn", self.MAP), ("a_test.gd", script)):
+                Path(folder, name).write_text(text, encoding="utf-8")
+            return repository_checks.tileset_preload_errors(Path(folder))
+
+    def test_no_script_in_the_game_preloads_a_tileset(self) -> None:
+        self.assertEqual([], repository_checks.tileset_preload_errors(REPOSITORY / "game"))
+
+    def test_a_preload_that_reaches_a_tileset_through_a_scene_is_rejected(self) -> None:
+        errors = self._errors("const Map := preload(" + NL + chr(9) + '"res://map.tscn"' + NL + ")" + NL)
+        self.assertEqual(1, len(errors))
+        self.assertIn("res://a_test.gd -> res://map.tscn -> res://tiles.tres", errors[0])
+
+    def test_a_load_when_used_and_a_commented_preload_pass(self) -> None:
+        self.assertEqual([], self._errors('# preload("res://tiles.tres")' + NL + 'var tiles: TileSet = load("res://tiles.tres")' + NL))
 
 
 if __name__ == "__main__":

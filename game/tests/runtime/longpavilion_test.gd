@@ -16,6 +16,7 @@ const PERFORM: StringName = &"longpavilion"
 const ACTION: StringName = &"perform.longpavilion"
 const KEY: StringName = &"perform/longpavilion"
 const MARK: String = "学了长亭送人远"
+const WHIP_HEAVY: StringName = &"es2:daemon/skill/snowwhip/kuang-feng-zhou-xue"
 const GUARD_MOVE: StringName = &"es2:daemon/skill/spring-blade/cai-die-zhuo-ren-yi"
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -40,6 +41,8 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_strikes_with_the_kind()
 	_test_only_the_earned_hand()
 	_test_refusals()
+	_test_guardian()
+	_test_guardian_whip()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -62,6 +65,7 @@ func _test_data() -> void:
 	_check(not blade.performs(PERFORM, state), "untaught: not theirs")
 	state.marks[MARK] = 1 # TEST-ONLY
 	_check(blade.performs(PERFORM, state), "taught: theirs")
+	_check(blade.perform_cooldowns.get(PERFORM, -1) == 0 and blade.perform_cooldowns.get(&"lonelylamp", -1) == 0, "both names share the cooldown exemption")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
 	_check(tip.contains("「连」来的那一拍") and tip.contains("用 15 点内力"), "its button says when it can be played and what it costs: %s" % tip)
 
@@ -135,6 +139,7 @@ func _test_only_the_earned_hand() -> void:
 	_check(_order(f), "ordered")
 	_advance(f, 0.0)
 	var spent: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(f.scheduler.player_tactics().cooldown_left(ACTION) == 0, "the earned beat already gates this move")
 	_check(spent.spent.has(KEY) and spent.remaining == 0, "one hand paid: spent %s left %d" % [spent.spent, spent.remaining])
 	_check(f.bindings[0].state.recovery.inner_force.current == 85, "15 force spent (%d)" % f.bindings[0].state.recovery.inner_force.current)
 	var special: SpecialReport = _special(f)
@@ -144,6 +149,73 @@ func _test_only_the_earned_hand() -> void:
 	f.scheduler.choose_attack(Beats.SPRING_QUICK, f.bindings)
 	_advance(f, 1.0)
 	_check(f.scheduler._modifiers.read(PLAYER).strike_tag.is_empty(), "the next beat strikes with its own move again (%s)" % f.scheduler._modifiers.read(PLAYER).strike_tag) # TEST-ONLY
+
+
+## A guardian can use the blade of the school without switching to a whip.
+func _test_guardian() -> void:
+	var action: StringName = &"perform.retract"
+	for test: String in ["take", "pass", "short", "foreign", "unarmed", "untaught"]:
+		var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+		var state: CharacterState = f.bindings[0].state
+		state.family = FamilyState.new(&"family.zhenyuan" if test != "foreign" else &"family.juechen", 2)
+		if test != "untaught":
+			state.marks["学了收劲"] = 1
+		if test == "unarmed":
+			Beats._learn(f.bindings[0], Beats.LIUH)
+			_check(not PerformService.offered(state, GameContent.catalog()).has(&"retract"), "no weapon, no 收劲")
+			continue
+		if test == "short":
+			state.recovery.inner_force.current = 9
+		f.scheduler.configure_beats(Beats._modern().with_heavy(1, 30), func(_id: StringName) -> int: return 1)
+		_advance(f)
+		_check(not f.scheduler.unaffordable_action_reason(&"perform/retract", f.bindings).is_empty(), "cannot prepare 收劲 before the miss")
+		_check(f.scheduler.choose_attack(Beats.SPRING_HEAVY, f.bindings), "a two-beat heavy")
+		_advance(f)
+		var ready: bool = f.scheduler.busy_opening(f.bindings) == action
+		_check(ready == (test in ["take", "pass"]), test + ": answer before the enemy can spend 露空")
+		if not ready:
+			continue
+		_check(f.scheduler._exposed.get(PLAYER) == 30 and f.scheduler.waiting_for_player(f.bindings), "full opening before answering")
+		if test == "pass":
+			_check(f.scheduler.yield_round(f.bindings) and f.scheduler._exposed.get(PLAYER) == 30 and state.recovery.inner_force.current == 100, "pass keeps the full penalty and costs nothing")
+		else:
+			var request := CombatTacticalRequest.new(&"recover", ID, PLAYER, action, CombatTacticalRequest.Category.MARTIAL_SPECIAL)
+			_check(f.scheduler.player_tactics().submit(request, true, ID, f.bindings).accepted(), "may answer on zero remaining beats")
+			_advance(f, 0.0)
+			_check(state.recovery.inner_force.current == 90, "one payment")
+			_check(f.scheduler._modifiers.read(PLAYER).exposed_percent == 15 and not f.scheduler.exposed(PLAYER), "the enemy's reply spends the halved penalty: %d" % f.scheduler._modifiers.read(PLAYER).exposed_percent)
+			_check(f.scheduler.choose_attack(Beats.SPRING_HEAVY, f.bindings), "another heavy next round")
+			_advance(f)
+			_check(f.scheduler.busy_opening(f.bindings).is_empty(), "no second answer while cooling down")
+			_check(f.scheduler.player_tactics().cooldown_left(action) == 2, "two rounds left after the current round: %d" % f.scheduler.player_tactics().cooldown_left(action))
+		_check(f.scheduler.busy_opening(f.bindings).is_empty(), "once per miss")
+
+
+## The whip it was taught with takes it too, so a guardian whose school teaches no weapon art (花紫会,
+## 逍遥派), who has no school or who left it has a use for the lesson. Another school's art is still none.
+func _test_guardian_whip() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var schools: Array[StringName] = [&""]
+	for school: StringName in catalog._families:
+		schools.append(school)
+	_check(schools.has(&"family.huazi") and schools.has(&"family.xiaoyao"), "the schools with no weapon art among them")
+	var able: int = 0
+	for school: StringName in schools:
+		var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+		var state: CharacterState = f.bindings[0].state
+		state.family = FamilyState.new(school, 2)
+		state.marks["学了收劲"] = 1
+		Beats._learn(f.bindings[0], &"snowwhip", 20) # TEST-ONLY: ridden by the fixture's sword, as SPRING is
+		able += 1 if PerformService.offered(state, catalog).has(&"retract") else 0
+		if school in [&"", &"family.huazi"]:
+			f.scheduler.configure_beats(Beats._modern().with_heavy(1, 30), func(_id: StringName) -> int: return 1)
+			_advance(f)
+			_check(f.scheduler.choose_attack(WHIP_HEAVY, f.bindings), "school 「%s」: a heavy with the whip" % school)
+			_advance(f)
+			_check(f.scheduler.busy_opening(f.bindings) == &"perform.retract", "school 「%s」: missed, 收劲 may answer" % school)
+			Beats._learn(f.bindings[0], SPRING)
+			_check(not PerformService.offered(state, catalog).has(&"retract"), "school 「%s」: not with another school's blade" % school)
+	_check(able == schools.size(), "every guardian has a weapon 收劲 works with (%d of %d)" % [able, schools.size()])
 
 
 ## Untaught or short of force: refused, no force spent.
@@ -192,8 +264,10 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	var f: Fixtures.SchedulerFixture = Fixtures.new()._fixture(false)
 	var registry := CombatTacticalActionRegistry.new()
 	registry.register_policy(AnyMode.new(PERFORM))
+	registry.register_policy(AnyMode.new(&"retract"))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
+	f.scheduler.player_tactics().set_cooldown_rounds(2)
 	f.scheduler.configure_styles(func(_id: StringName) -> CombatStyle: return null)
 	_npc_beats = {}
 	var costs: Dictionary[StringName, int] = {

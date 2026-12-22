@@ -224,10 +224,10 @@
         "props": [
           ["blocked", "niling.corridor", ["rel", 0.12, 0.85], 1.4, 0.8, "the jailers' bench by the stair", {"look": {"kind": "bench_seat", "wood": "2a2422"}}],
           ["blocked", "niling.corridor", ["rel", 0.88, 0.85], 0.8, 0.8, "their wine", {"look": {"kind": "wine_jars", "count": 2, "tipped": 1}}],
-          ["blocked", "niling.cell_huo", ["rel", 0.5, 0.82], 1.6, 0.8, "霍铮's straw mat and his broken bowl", {"look": {"kind": "bedding", "cloth": "4a4238"}}],
-          ["blocked", "niling.cell_shitou", ["rel", 0.5, 0.2], 1.4, 0.7, "the boy's mat, the half cake on it", {"look": {"kind": "bedding", "cloth": "5a5044"}}],
-          ["blocked", "niling.cell_others", ["rel", 0.3, 0.8], 1.2, 0.7, "the two men's mats side by side", {"look": {"kind": "bedding", "cloth": "4a4238"}}],
-          ["blocked", "niling.cell_others", ["rel", 0.7, 0.8], 1.2, 0.7, {"look": {"kind": "bedding", "cloth": "524a3e"}}]
+          ["blocked", "niling.cell_huo", ["rel", 0.5, 0.82], 1.6, 0.8, "霍铮's straw mat and his broken bowl", {"look": {"kind": "bedding", "cloth": "ab8561", "rushes": "bowl"}}],
+          ["blocked", "niling.cell_shitou", ["rel", 0.5, 0.2], 1.4, 0.7, "the boy's mat, the half cake on it", {"look": {"kind": "bedding", "cloth": "b6a06f", "rushes": "bread"}}],
+          ["blocked", "niling.cell_others", ["rel", 0.3, 0.8], 1.2, 0.7, "the two men's mats side by side", {"look": {"kind": "bedding", "cloth": "94784d", "rushes": "bare"}}],
+          ["blocked", "niling.cell_others", ["rel", 0.7, 0.8], 1.2, 0.7, {"look": {"kind": "bedding", "cloth": "ad855b", "rushes": "bare"}}]
         ],
         "placed": {
           "niling.corridor.jailer.1": ["niling.corridor", ["rel", 0.3, 0.36]],
@@ -302,13 +302,13 @@
         "building": "temple",
         "rooms": {"niling.altar": {"floor": "floor_yard", "wall": "wall", "size": "large", "life": {"use": "temple", "wealth": "plain", "seed": 31, "tables": []}}},
         "props": [
-          ["blocked", "niling.altar", ["rel", 0.5, 0.5], 2.6, 2.6, "the black stone altar, the flame on it", {"look": {"kind": "dark_altar"}}],
-          ["blocked", "niling.altar", ["rel", 0.1, 0.2], 0.5, 0.5, "黑幡 on poles at the corners, taller than the hall's, the characters red", {"look": {"kind": "banner", "height": 4.2, "pole": "1e1a18", "cloth": "100e0e", "trim": "6a1414"}}],
-          ["blocked", "niling.altar", ["rel", 0.9, 0.2], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "1e1a18", "cloth": "100e0e", "trim": "6a1414"}}],
-          ["blocked", "niling.altar", ["rel", 0.1, 0.84], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "1e1a18", "cloth": "100e0e", "trim": "6a1414"}}],
-          ["blocked", "niling.altar", ["rel", 0.9, 0.84], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "1e1a18", "cloth": "100e0e", "trim": "6a1414"}}],
-          ["blocked", "niling.altar", ["rel", 0.22, 0.5], 0.9, 0.9, "bone urns either side of the altar", {"look": {"kind": "crocks"}}],
-          ["blocked", "niling.altar", ["rel", 0.78, 0.5], 0.9, 0.9, {"look": {"kind": "crocks"}}]
+          ["blocked", "niling.altar", ["rel", 0.5, 0.5], 2.6, 2.6, "the black stone altar, the flame on it", {"look": {"kind": "dark_altar", "colors": ["393444", "272431", "171521", "544d5a"], "censer": "98724b", "flame": "090914", "tip": "af8cf8", "glow": "9677e4", "energy": 1.68, "range": 6.4, "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "余孽有了去处"}, "cold": true}]}}],
+          ["blocked", "niling.altar", ["rel", 0.1, 0.2], 0.5, 0.5, "黑幡 on poles at the corners, taller than the hall's, the characters red", {"look": {"kind": "banner", "height": 4.2, "pole": "2e2022", "cloth": "211b27", "trim": "a03938", "brocade_width": 0.93, "occludes": true}}],
+          ["blocked", "niling.altar", ["rel", 0.9, 0.2], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "2e2022", "cloth": "211b27", "trim": "a03938", "brocade_width": 0.93, "occludes": true}}],
+          ["blocked", "niling.altar", ["rel", 0.1, 0.84], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "2e2022", "cloth": "211b27", "trim": "a03938", "brocade_width": 0.93, "occludes": true}}],
+          ["blocked", "niling.altar", ["rel", 0.9, 0.84], 0.5, 0.5, {"look": {"kind": "banner", "height": 4.2, "pole": "2e2022", "cloth": "211b27", "trim": "a03938", "brocade_width": 0.93, "occludes": true}}],
+          ["blocked", "niling.altar", ["rel", 0.22, 0.5], 0.9, 0.9, "bone urns either side of the altar", {"look": {"kind": "crocks", "sealed_urn": "524e55"}}],
+          ["blocked", "niling.altar", ["rel", 0.78, 0.5], 0.9, 0.9, {"look": {"kind": "crocks", "sealed_urn": "524e55"}}]
         ],
         "placed": {
           "niling.altar.shang_jue.1": ["niling.altar", ["rel", 0.4, 0.76]],
@@ -349,11 +349,11 @@
         "building": "house",
         "rooms": {"niling.master": {"floor": "floor_wood", "wall": "wall", "size": "room", "life": {"use": "study", "wealth": "rich", "seed": 32}}},
         "props": [
-          ["blocked", "niling.master", ["rel", 0.3, 0.42], 2.4, 1.1, "the ebony desk, brush and ink in order", {"look": {"kind": "writing_desk", "wood": "1a1614"}}],
-          ["blocked", "niling.master", ["rel", 0.78, 0.12], 2.6, 0.9, "the emptied shelf on the north wall", {"look": {"kind": "shelf", "wood": "1e1a18"}}],
-          ["blocked", "niling.master", ["rel", 0.08, 0.15], 0.9, 0.9, "the open black box on the desk's corner", {"look": {"kind": "travel_chest"}}],
-          ["blocked", "niling.master", ["rel", 0.92, 0.8], 0.9, 0.9, "a brazier", {"look": {"kind": "brazier"}}],
-          ["blocked", "niling.master", ["rel", 0.3, 0.86], 1.6, 0.8, "his couch", {"look": {"kind": "couch", "wood": "1e1a18"}}]
+          ["blocked", "niling.master", ["rel", 0.3, 0.42], 2.4, 1.1, "the ebony desk, brush and ink in order", {"look": {"kind": "writing_desk", "wood": "342321", "brush_rest": "88b8ab"}}],
+          ["blocked", "niling.master", ["rel", 0.78, 0.12], 2.6, 0.9, "the emptied shelf on the north wall", {"look": {"kind": "shelf", "wood": "462e27", "dust_marks": "b49a72"}}],
+          ["blocked", "niling.master", ["rel", 0.08, 0.15], 0.9, 0.9, "the open black box on the desk's corner", {"look": {"kind": "travel_chest", "empty_box": "201a20"}}],
+          ["blocked", "niling.master", ["rel", 0.92, 0.8], 0.9, 0.9, "a brazier", {"look": {"kind": "brazier", "colors": ["523832", "a17348", "44342b"], "coals": "f0692e:glow", "range": 5.6, "day": 1.82, "night": 2.1}}],
+          ["blocked", "niling.master", ["rel", 0.3, 0.86], 1.6, 0.8, "his couch", {"look": {"kind": "couch", "wood": "3d2b26", "panel": "8a553a", "table": "664434", "cloth": "774335", "cushion": "af834a"}}]
         ],
         "placed": {},
         "doors": {"niling.master.south": "south"},
@@ -413,11 +413,16 @@
           {
             "op": "fill",
             "fills": [
-              ["wall", 128, 64, 224, 1024, "the 道观's black back wall, the whole west side"],
+              ["wall", 128, 64, 224, 224, "the black brick back wall of the 道观", {"look": {"kind": "tiled_parapet", "cap": "end", "occludes": true}}],
+              ["wall", 128, 224, 224, 384, {"look": {"kind": "tiled_parapet", "cap": "run", "occludes": true}}],
+              ["wall", 128, 384, 224, 544, {"look": {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}}],
+              ["wall", 128, 544, 224, 704, {"look": {"kind": "tiled_parapet", "cap": "run", "occludes": true}}],
+              ["wall", 128, 704, 224, 864, {"look": {"kind": "tiled_parapet", "cap": "shrine", "occludes": true}}],
+              ["wall", 128, 864, 224, 1024, {"look": {"kind": "tiled_parapet", "cap": "end", "rotation": 180, "occludes": true}}],
               ["chasm", 480, 64, 640, 1024, "the drop, the whole east side"],
               ["chasm", 224, 64, 480, 160, "and north of the 断崖"],
-              ["blocked", 336, 176, 368, 208, "the iron stake the rope is tied to", {"look": {"kind": "post", "height": 1.2, "wood": "3a3733"}}],
-              ["blocked", 256, 864, 272, 880, "one 黑幡 by the small door, torn (a tall piece: blocks, review fix P)", {"look": {"kind": "banner", "height": 3.6, "cloth": "100e0e", "trim": "6a1414"}}]
+              ["blocked", 336, 176, 368, 208, "the iron stake the rope is tied to", {"look": {"kind": "post", "height": 1.32, "cut_rope": 1.25, "landmark": "niling.cliff.landmark.rope", "wood": "292832"}}],
+              ["blocked", 256, 864, 272, 880, "one torn 黑幡 by the small door", {"look": {"kind": "banner", "height": 3.85, "cloth": "171525", "trim": "bd4631", "ragged": true, "occludes": true}}]
             ]
           }
         ],

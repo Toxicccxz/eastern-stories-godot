@@ -4,7 +4,7 @@ extends RefCounted
 ## The perform and spell files the game has, by name. A martial skill's
 ## perform_action_file() and a spells skill's cast_spell_file() reach those
 ## skills.json lists under `perform` and `cast`; exert files are ExertFunctions.
-const PERFORMS: Array[StringName] = [&"counterattack", &"swordjab", &"fakefault", &"powerfocus", &"rainpress", &"nightrain", &"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp", &"untie", &"moor", &"spread", &"wait_tide", &"wait_moon", &"furl", &"rest_cloud", &"linger_cloud", &"gather_snow", &"draw_silk"]
+const PERFORMS: Array[StringName] = [&"counterattack", &"swordjab", &"fakefault", &"powerfocus", &"rainpress", &"nightrain", &"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp", &"untie", &"moor", &"spread", &"wait_tide", &"wait_moon", &"furl", &"rest_cloud", &"linger_cloud", &"gather_snow", &"draw_silk", &"retract"]
 const CASTS: Array[StringName] = [&"drainerbolt", &"feeblebolt", &"netherbolt", &"invocation", &"dun", &"saveme", &"afterimage", &"animate", &"astral_vision"]
 ## The 符 a spells skill's scribe_spell_file() reaches (scribe.c): HauntScribe.
 const SCRIBES: Array[StringName] = [&"haunt"]
@@ -19,7 +19,7 @@ static var _conjures: Dictionary[StringName, ConjureFunction] = {}
 
 static func perform(function_id: StringName) -> PerformFunction:
 	if _performs.is_empty():
-		for function: PerformFunction in [CounterattackPerform.new(), SwordjabPerform.new(), FakefaultPerform.new(), PowerfocusPerform.new(), RainpressPerform.new(), NightrainPerform.new(), HastenPerform.new(), LongpavilionPerform.new(), BackstrokePerform.new(), HiddenstrokePerform.new(), LonelylampPerform.new(), UntiePerform.new(), MoorPerform.new(), SpreadPerform.new(), WaitTidePerform.new(), WaitMoonPerform.new(), FurlPerform.new(), RestCloudPerform.new(), LingerCloudPerform.new(), GatherSnowPerform.new(), DrawSilkPerform.new()]:
+		for function: PerformFunction in [CounterattackPerform.new(), SwordjabPerform.new(), FakefaultPerform.new(), PowerfocusPerform.new(), RainpressPerform.new(), NightrainPerform.new(), HastenPerform.new(), LongpavilionPerform.new(), BackstrokePerform.new(), HiddenstrokePerform.new(), LonelylampPerform.new(), UntiePerform.new(), MoorPerform.new(), SpreadPerform.new(), WaitTidePerform.new(), WaitMoonPerform.new(), FurlPerform.new(), RestCloudPerform.new(), LingerCloudPerform.new(), GatherSnowPerform.new(), DrawSilkPerform.new(), RetractPerform.new()]:
 			_performs[function.id] = function
 	return _performs.get(function_id)
 
@@ -71,7 +71,7 @@ static func cast(function_id: StringName) -> CastFunction:
 		nether.flash_color = ColoredLine.HIC
 		nether.hit = "结果「嗤」地一声，青光从$p身上透体而过，拖出一条长长的血箭直射到两三丈外的地下！"
 		nether.miss = "结果「嗤」地一声，青光从$p身上透体而过，无声无息地钻入地下！"
-		for spell: CastFunction in [drainer, feeble, nether, InvocationSpell.new(), DunSpell.new(), SavemeSpell.new(), DunSpell.new(true), AnimateSpell.new(), AstralVisionSpell.new()]:
+		for spell: CastFunction in [drainer, feeble, nether, InvocationSpell.new(), DunSpell.new(), SavemeSpell.new(), AfterimageSpell.new(), AnimateSpell.new(), AstralVisionSpell.new()]:
 			_casts[spell.id] = spell
 	return _casts.get(function_id)
 

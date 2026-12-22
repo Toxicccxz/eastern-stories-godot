@@ -1,17 +1,30 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 20,
+  "camera_size": 17.4,
+  "detailed_people": true,
+  "courtyard": true,
+  "npc_reveal": 1.44,
+  "light": {
+    "white": 1.53,
+    "ambient": ["98acc3", "627fa3"],
+    "ambient_energy": [0.42, 0.41],
+    "sun": ["f8d892", "83adcd"],
+    "sun_energy": [0.47, 0.19],
+    "areas": [{"rect": [-224, 32, 224, 368], "sky": ["acceda", "0e2a34"], "ambient": ["b0cddc", "577bb7"], "ambient_energy": [0.67, 0.52], "sun": ["ffe6ae", "a3cff5"], "sun_energy": [1.35, 0.51]}],
+    "bloom": {"intensity": 0.67, "strength": 1.04, "threshold": 0.83, "bloom": 0.036}
+  },
+  "ambience": {"dust": [{"rect": [47, -293, 201, -60], "count": 14, "color": "f7ce87", "wind": [0.03, -0.1], "size": [0.028, 0.036, 0.024]}]},
   "note": "市舶司公事房、市舶司后院 (native:fanfang/office, yard; 番坊 A): a square, stiff office — grey plaster walls gone yellow with lamp smoke, a floor of 青砖 worn hollow at the door, 冯禄's great desk with ledgers, an ink stone and the 兵部文书 under a weight, the notices on the west wall with 京师's wanted notice newest among them, the seized goods heaped and sealed with paper strips in the corner (a roll of felt, two copper kettles, a sack of pepper), the clerk's little table and his copies, a bench for the runners by the door; the back yard of grey brick, seized crates stacked with 胡 letters on them, a cart with a chain on its shafts; a crate pried open in the corner by someone who came over the wall for his own goods. Old and used: lamp soot, ink spilt, paper everywhere, a crate pried open.",
   "palette": {"wood": ["4e3a2c", "5a4434", "3e2e24"], "wall": "b8b0a0"},
   "wall_height": 2.9,
   "wall_looks": [
-    {"rect": [-272, -384, 272, 32], "style": "plaster", "wall": "b8b0a0", "colors": ["b8b0a0", "c0b8a8", "aca494", "c8c0b0"], "note": "the office: grey plaster yellowed by lamp smoke"},
+    {"rect": [-272, -384, 272, 32], "style": "plaster", "wall": "b8b0a0", "colors": ["b8b0a0", "c0b8a8", "aca494", "c8c0b0"], "note": "the office: grey plaster yellowed by lamp smoke", "tile_roof": "gable", "tiles": ["303d51", "415266", "4a5360", "556175"]},
     {"rect": [-224, 32, 224, 368], "style": "brick", "mortar": "6a6864", "colors": ["7e7c78", "8a8884", "72706c", "96948e"], "note": "the yard's grey brick"}
   ],
   "ground": {
-    "floor_shop": {"style": "paving", "stones": ["6a6c6a", "767876", "5e605e", "828482"], "worn": ["8a8c8a", "929492"], "bed": "4a4c4a", "mud": "5a5850", "crack": "4a4a48", "moss": "5a6a4a", "moss_chance": 0.02, "note": "地上铺着青砖, worn hollow at the door"},
-    "floor_yard": {"style": "paving", "stones": ["8a8478", "96907e", "7e786c", "a29c8a"], "worn": ["aaa492", "b2ac9a"], "bed": "5a5448", "mud": "6a6458", "crack": "5a5448", "moss": "5e6e4a", "moss_chance": 0.12, "note": "the yard's paving, weed in the joints"},
+    "floor_shop": {"style": "slabs", "stones": ["52606a", "626769", "626b70", "4d6065", "5a6163"], "worn": ["808276", "7d8383"], "bed": "37474c", "mud": "5a5850", "crack": "474646", "moss": "5a6a4a", "moss_chance": 0.02, "note": "地上铺着青砖, worn hollow at the door", "lengths": [2, 3], "depths": [1, 1], "joint": 0.026, "cracks": 0.11, "broken": 0.04, "sunk": 0.008, "tufts": 0.009},
+    "floor_yard": {"style": "slabs", "stones": ["7c7162", "917e65", "686354", "887566", "7c7266"], "worn": ["aaa492", "b2ac9a"], "bed": "5a5448", "mud": "6a6458", "crack": "5a5448", "moss": "5e6e4a", "moss_chance": 0.14, "note": "the yard's paving, weed in the joints", "lengths": [2, 3], "depths": [1, 2], "joint": 0.04, "cracks": 0.11, "broken": 0.04, "sunk": 0.008, "tufts": 0.07},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },
   "flora": {"grass_density": 0.0, "density": {"floor_shop": 0.0, "floor_yard": 0.05, "boundary": 0.2}, "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},
@@ -23,11 +36,11 @@
     {"kind": "notices", "at": [-238, -176], "size": [16, 80], "rotation": 90, "wall_mounted": true, "note": "the notices on the west wall, 京师's wanted notice newest (fanfang.office.landmark.notice)"},
     {"kind": "notices", "at": [-238, -280], "size": [16, 48], "rotation": 90, "wall_mounted": true},
     {"kind": "paper_slip", "at": [100, -200], "size": [16, 12], "rotation": 10, "note": "the 兵部文书 on the desk's corner, a weight on it"},
-    {"kind": "candlestick", "at": [140, -160], "size": [12, 12], "elevation": 1.0, "note": "a candle on the desk"},
+    {"kind": "candlestick", "at": [140, -160], "size": [12, 12], "elevation": 1, "note": "a candle on the desk"},
     {"kind": "wall_lamp", "at": [200, -352], "size": [16, 12], "wall_mounted": true, "note": "an oil lamp by the door"},
     {"kind": "wall_lamp", "at": [-200, -16], "size": [16, 12], "wall_mounted": true},
-    {"kind": "glow", "at": [112, -150], "color": "ffc078", "day": 0.25, "night": 0.9, "range": 6.0, "height": 1.4, "note": "the desk's candle"},
-    {"kind": "glow", "at": [-120, -260], "color": "ffc078", "day": 0.15, "night": 0.7, "range": 5.0, "height": 1.6},
+    {"kind": "glow", "at": [112, -150], "color": "ffc078", "day": 0.4, "night": 1.413, "range": 6, "height": 1.4, "note": "the desk's candle"},
+    {"kind": "glow", "at": [-120, -260], "color": "ffc078", "day": 0.3, "night": 1.099, "range": 5, "height": 1.6},
     {"kind": "cloth_bolts", "at": [-200, -40], "size": [32, 24], "note": "a roll of felt seized, sealed with a paper strip"},
     {"kind": "paper_slip", "at": [-190, -110], "size": [10, 16], "rotation": 80, "note": "the seal strips"},
     {"kind": "paper_slip", "at": [-140, -270], "size": [14, 12], "rotation": -20, "note": "the clerk's copies"},
@@ -40,7 +53,8 @@
     {"kind": "window", "at": [160, 16], "size": [64, 16], "note": "a barred window onto the yard"},
     {"kind": "iron_chain", "at": [104, 150], "size": [40, 16], "note": "the chain on the cart's shafts"},
     {"kind": "straw_patch", "at": [160, 320], "size": [60, 30], "note": "packing straw from the crates"},
-    {"kind": "glow", "at": [0, 200], "color": "ffc078", "day": 0.0, "night": 0.4, "range": 5.0, "height": 2.0, "note": "a lantern left by the runners at night"}
+    {"kind": "glow", "at": [0, 200], "color": "ffc078", "day": 0.15, "night": 0.6280000000000001, "range": 5, "height": 2, "note": "a lantern left by the runners at night"},
+    {"kind": "light_shaft", "at": [158, -52], "size": [65, 108], "height": 2.54, "rotation": 180, "soft": true, "rays": 4, "day": 1.43, "night": 0.23, "range": 5.4, "color": "ffe1a3", "light": "ffdb94", "haze": [0.065, 0.018], "floor_patch": false}
   ],
   "actors": {
     "default": {"coat": "4a5a6a"}

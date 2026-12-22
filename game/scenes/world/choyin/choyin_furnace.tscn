@@ -167,17 +167,17 @@ layout_path = "res://data/choyin/voxel/furnace.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 128)
-metadata/look = {"kind": "pill_furnace", "height": 2.6}
+metadata/look = {"kind": "pill_furnace", "cast": "iron", "height": 2.6, "colors": ["423e43", "54726a", "292831", "c49253"], "flame": "f15322", "flame_tip": "ffc663", "range": 5.8, "occludes": true, "stages": [{"until": {"mark": "云台说破了"}, "lit": true}, {"present": {"mark": "云台说破了"}, "lit": false}]}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(64, 56)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "rock_pile", "colors": ["534047", "625555", "484756", "6c5550"], "crystals": 3, "height": 1.23}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(328, 264)
-metadata/look = {"kind": "rock_pile", "colors": ["4a4642", "544f4a", "3e3a36", "5e5852"]}
+metadata/look = {"kind": "coal_heap"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]

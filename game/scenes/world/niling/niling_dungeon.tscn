@@ -378,22 +378,22 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-400, 192)
-metadata/look = {"kind": "bedding", "cloth": "4a4238"}
+metadata/look = {"kind": "bedding", "cloth": "ab8561", "rushes": "bowl"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -240)
-metadata/look = {"kind": "bedding", "cloth": "5a5044"}
+metadata/look = {"kind": "bedding", "cloth": "b6a06f", "rushes": "bread"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(328, 192)
-metadata/look = {"kind": "bedding", "cloth": "4a4238"}
+metadata/look = {"kind": "bedding", "cloth": "94784d", "rushes": "bare"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(440, 192)
-metadata/look = {"kind": "bedding", "cloth": "524a3e"}
+metadata/look = {"kind": "bedding", "cloth": "ad855b", "rushes": "bare"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

@@ -88,7 +88,7 @@ func _test_data() -> void:
 	state.marks[ASKED] = 1 # TEST-ONLY
 	_check(guide.offered_to(state), "offered once she asked")
 	for said: String in [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_again, guide.struck_first, guide.row_hint] + guide.rounds + guide.teach:
-		_check(not said.contains("拍") and not said.contains("骨架") and not said.contains("标签"), "no system word: " + said)
+		_check(not said.contains("一手") and not said.contains("两手") and not said.contains("骨架") and not said.contains("标签"), "no system word: " + said)
 	# 「待潮」 and the line.
 	var skill: SkillDefinition = catalog.skill(GHOST)
 	var learned := CharacterState.new()

@@ -13,6 +13,7 @@ var charging: bool = false
 var exposed: bool = false
 var close: bool = false
 var guarded: bool = false
+var held_opening: bool = false
 var turn: int = 0
 
 
@@ -44,7 +45,7 @@ func _preferences() -> Array[StringName]:
 	var result: Array[StringName] = []
 	if charging:
 		result.append(CombatMoveTags.FEINT)
-	if exposed:
+	if exposed or held_opening:
 		result.append(CombatMoveTags.HEAVY)
 	if earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and not guarded:
 		result.append(CombatMoveTags.GUARD)

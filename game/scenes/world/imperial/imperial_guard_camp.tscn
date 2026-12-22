@@ -177,27 +177,27 @@ layout_path = "res://data/imperial/voxel/guard_camp.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(240, 48)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "sword_cuts": true, "wood": "7b4324"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(240, 256)
-metadata/look = {"kind": "training_post"}
+metadata/look = {"kind": "training_post", "sword_cuts": true, "wood": "673728"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-272, 40)
-metadata/look = {"kind": "weapon_rack", "rotation": 90}
+metadata/look = {"kind": "weapon_rack", "rotation": 90, "open_rack": "blades", "wood": "581f19"}
 metadata/footprint = Vector2(32, 80)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -368)
-metadata/look = {"kind": "writing_desk", "wood": "5a4634"}
+metadata/look = {"kind": "writing_desk", "wood": "733e28", "copying": true}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(112, -256)
-metadata/look = {"kind": "bedding", "cloth": "8a8478"}
+metadata/look = {"kind": "bedding", "cloth": "39505b"}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]

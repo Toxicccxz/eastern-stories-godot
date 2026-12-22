@@ -208,7 +208,16 @@ func _place_room() -> void:
 		top = card.end.y + BANNER_MARGIN
 	_room_text.custom_minimum_size.x = width - _room.get_theme_stylebox("panel").get_minimum_size().x
 	_room.reset_size()
-	_room.position = Vector2(view.end.x - _room.size.x - BANNER_MARGIN, top).round()
+	var at := Vector2(view.end.x - _room.size.x - BANNER_MARGIN, top)
+	if hud != null and is_instance_valid(hud.growth_moments):
+		var paper := hud.growth_moments.paper_rect()
+		if paper.intersects(Rect2(at, _room.size)):
+			at.y = paper.end.y + BANNER_MARGIN
+			# A long roll can take the whole right edge. Don't push the note
+			# off-screen or down over the action prompt in the middle.
+			if at.y + _room.size.y > view.end.y - BANNER_MARGIN or Rect2(at, _room.size).grow(4).intersects(hud.focus_marker.prompt_rect()):
+				at = Vector2(card.position.x, card.end.y + BANNER_MARGIN)
+	_room.position = at.round()
 
 
 ## How wide the room's text is beside the status card; 0 when it goes under the card.

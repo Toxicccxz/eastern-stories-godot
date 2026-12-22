@@ -146,12 +146,12 @@ layout_path = "res://data/cloud/voxel/drugstore_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -200)
-metadata/look = {"kind": "herb_cabinet", "occludes": true}
+metadata/look = {"kind": "herb_cabinet", "occludes": true, "jars": true}
 metadata/footprint = Vector2(320, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-8, -160)
-metadata/look = {"kind": "shop_counter", "goods": "herbs", "wood": "75503b", "cloth": "7d8861"}
+metadata/look = {"kind": "shop_counter", "goods": "herbs", "wood": "75503b", "cloth": "7d8861", "counting": true}
 metadata/footprint = Vector2(176, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -161,12 +161,12 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(256, -112)
-metadata/look = {"kind": "drying_rack", "colors": ["8a7a4a", "9a6a3a", "7d8a52", "a3955c"], "tiers": 3}
+metadata/look = {"kind": "drying_rack", "colors": ["8a7a4a", "9a6a3a", "7d8a52", "a3955c"], "tiers": 3, "trays": true}
 metadata/footprint = Vector2(96, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(264, 24)
-metadata/look = {"kind": "tea_stove"}
+metadata/look = {"kind": "tea_stove", "kettle": ["3a3639", "634d37", "bda064"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]

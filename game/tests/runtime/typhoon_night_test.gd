@@ -278,7 +278,7 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	await MapPlaces.until_built(tree, session)
 	await _settle(tree)
 	_check(state.marks.get(LEFT, 0) == 1 and not state.marks.has(STAYED) and not state.marks.has(MOON), "告辞: nothing of the night")
-	_check(_said(_recent(ui, 30), "听雨一直下到天亮") and _said(_recent(ui, 30), "明年再寄"), "walked her back, sat out till dawn, 「信，我明年再寄」")
+	_check(_said(_recent(ui, 30), "早川坐在门外") and _said(_recent(ui, 30), "听了一夜雨") and _said(_recent(ui, 30), "明年再寄"), "walked her back, sat out till dawn, 「信，我明年再寄」")
 	_check(not _said(_recent(ui, 30), "让我靠一会儿") and not _said(_recent(ui, 30), "靠在你肩上"), "her request and the shared wait belong to the barred door alone")
 	_check(_carries(session, PAPER) and not _carries(session, PEBBLE), "the 油纸, not the 小研石")
 	_check(catalog.skill(GHOST).performs(&"wait_tide", state) and not catalog.skill(GHOST).performs(&"wait_moon", state), "「待潮」 still theirs, not 「待月」")

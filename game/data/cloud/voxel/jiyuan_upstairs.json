@@ -1,43 +1,61 @@
 {
+  "note": "jiyuan2.c and npc/girl.c: tea and poetry, the Go board and a zither by the east window. A quieter, pearl-coloured room above the red hall.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
-  "palette": {"wood": ["8a5a44", "93624a", "7d523e"], "wall": "d4c2b2"},
+  "camera_size": 15.49,
+  "detailed_people": true,
+  "wall_height": 4.14,
+  "palette": {"wall": "ebd4ac", "beam": "6e3c2d", "footing": ["30303e", "433843", "59414b", "835c47", "996546"]},
+  "ground": {
+    "floor_wood": {"style": "planks", "colors": ["815139", "936548", "a26c49", "8d5d48", "94634c"]}
+  },
+  "wall_looks": [
+    {"rect": [-414, -290, 419, -178], "style": "plaster", "wall": "e6d2b3"},
+    {"rect": [-414, -178, 416, 288], "style": "boards", "colors": ["70443a", "713837", "733836"]}
+  ],
+  "light": {
+    "sky": {"dawn": "dfac90", "day": "b2aca3", "dusk": "c48070"},
+    "ambient": ["ded5cc", "8f9bb9"],
+    "ambient_energy": [0.59, 0.44],
+    "sun": ["ffecd0", "96bdd4"],
+    "sun_energy": [0.67, 0.36],
+    "sun_angle": {"dawn": [-29, -55], "day": [-41, 63], "dusk": [-20, -43], "night": [-37, 57]},
+    "window_glow": 1.54,
+    "lamp_glow": 1.13,
+    "carried": {"color": "ffdda8", "range": 4.35, "day": 0.045, "night": 0.48}
+  },
+  "life": {
+    "cloud.jiyuan2": {"hangings": ["banner_cloth:b38775", "wall_scroll:landscape", "wall_lamp"], "hang": 0.075, "ambience": [{"kind": "incense", "max": 1}, {"kind": "sunbeam", "max": 1}, {"kind": "moths", "max": 1}]}
+  },
   "props": [
     {"kind": "stairwell", "at": [248, -168], "size": [48, 48]},
-    {"kind": "silk_curtain", "at": [150, -236], "size": [96, 16], "height": 2.4, "colors": ["d8a4a8", "c48a90", "e8c0c4"]},
-    {"kind": "silk_curtain", "at": [-380, 100], "size": [96, 16], "height": 2.4, "rotation": 90, "colors": ["d8a4a8", "c48a90", "e8c0c4"]},
-    {"kind": "hanging_lantern", "at": [-240, -100], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [0, -100], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [200, -60], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [-240, 120], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [0, 120], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [220, 120], "flicker": 0.06, "paper": "d8452f:glow"},
-    {"kind": "rug", "at": [-80, -10], "size": [416, 288], "cloth": "8a2f2a", "border": "c9a24e", "motif": "e0b070"},
-    {"kind": "rug", "at": [260, 30], "size": [160, 128], "cloth": "a85a6a", "border": "e0b070", "note": "under 李师师's zither"},
-    {"kind": "wall_scroll", "at": [-382, -120], "size": [40, 8], "calligraphy": true, "rotation": 90, "wall_mounted": true},
-    {"kind": "wall_scroll", "at": [-100, -238], "size": [40, 8], "portrait": true, "wall_mounted": true},
-    {"kind": "wall_scroll", "at": [20, -238], "size": [40, 8], "calligraphy": true, "wall_mounted": true, "note": "verses the guests left (吟诗作赋)"},
-    {"kind": "wall_scroll", "at": [382, 60], "size": [40, 8], "calligraphy": true, "rotation": -90, "wall_mounted": true},
-    {"kind": "window", "at": [-382, 0], "size": [80, 16], "rotation": 90},
-    {"kind": "window", "at": [382, -40], "size": [80, 16], "rotation": -90, "note": "the east window 李师师 plays by"},
-    {"kind": "window", "at": [-200, 238], "size": [80, 16], "rotation": 180},
-    {"kind": "window", "at": [100, 238], "size": [80, 16], "rotation": 180},
     {"kind": "pot", "at": [-330, -200]},
     {"kind": "pot", "at": [340, 200]},
+    {"kind": "window", "at": [379, 0], "size": [102, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "light_shaft", "at": [376, 4], "size": [90, 111], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "f6edd8", "day": 1.54, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "silk_curtain", "at": [377, 70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["7f4b58", "ad6c74", "c58a8e", "c58883"], "height": 3.24, "rod": "a26545"},
+    {"kind": "silk_curtain", "at": [377, -70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["ad716f", "9e595b", "c6877f"], "height": 3.24, "rod": "a26545"},
+    {"kind": "window", "at": [-285, -235], "size": [108, 16], "wall_mounted": true, "paper_lattice": true},
+    {"kind": "window", "at": [-380, 92], "size": [91, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
+    {"kind": "wall_scroll", "at": [-378, -132], "size": [51, 16], "rotation": 90, "wall_mounted": true, "calligraphy": true, "ink": "314539"},
+    {"kind": "wall_scroll", "at": [-52, -235], "size": [64, 16], "wall_mounted": true, "birds": true, "ink": "5b3536"},
+    {"kind": "wall_scroll", "at": [17, -235], "size": [44, 16], "wall_mounted": true, "calligraphy": true, "ink": "5f3f38"},
+    {"kind": "silk_curtain", "at": [158, -235], "size": [82, 16], "wall_mounted": true, "colors": ["637e82", "8ba0a1", "688983", "628182"], "height": 2.97, "rod": "a26545"},
+    {"kind": "hanging_lantern", "at": [-250, -79], "height": 3.68, "paper": "e7907b", "glow": "ffd795", "ribbed": 0.86, "flicker": 0.057},
+    {"kind": "hanging_lantern", "at": [-127, 134], "height": 3.42, "paper": "ed936a", "glow": "ffb17c", "ribbed": 0.81, "flicker": 0.064},
+    {"kind": "hanging_lantern", "at": [107, -74], "height": 3.65, "paper": "dd867a", "glow": "ffad7c", "ribbed": 0.85, "flicker": 0.052},
+    {"kind": "hanging_lantern", "at": [262, 98], "height": 3.57, "paper": "ebb995", "glow": "ffe5be", "ribbed": 0.84, "flicker": 0.043},
+    {"kind": "glow", "at": [233, -2], "height": 2.28, "color": "ffdab0", "day": 0.19, "night": 1.48, "range": 4.5},
+    {"kind": "glow", "at": [266, -147], "height": 1.76, "color": "ffc68c", "day": 0.43, "night": 1, "range": 3.77},
+    {"kind": "rug", "at": [-117, -12], "size": [422, 274], "cloth": "303449", "border": "d5a990", "motif": "9dc5b7", "weave": "waves"},
+    {"kind": "rug", "at": [241, 22], "size": [181, 136], "cloth": "89344c", "border": "e8b893", "motif": "e8ac8f", "weave": "leaf"},
     {"kind": "slippers", "at": [-120, 60], "rotation": 12, "cloth": "b0567a"},
     {"kind": "slippers", "at": [160, 40], "rotation": -40, "cloth": "d88aa0"},
     {"kind": "clutter", "at": [-200, 200], "size": [48, 24], "items": ["cups", "jar"], "rotation": 0},
     {"kind": "clutter", "at": [60, -60], "size": [48, 24], "items": ["cups", "books"], "rotation": 0, "note": "books left by the Go table"},
     {"kind": "clutter", "at": [300, 170], "size": [48, 24], "items": ["jar", "gourd"], "rotation": 0}
   ],
-  "ambience": {
-    "dust": [{"rect": [-40, -140, 40, -60], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}, {"rect": [180, 80, 260, 160], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}]
-  },
-  "actors": {
-    "default": {"coat": "7d7a62"}
-  },
-  "entrances": {
-    "cloud.jiyuan2.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}
-  }
+  "ambience": {"dust": [{"rect": [182, -57, 372, 57], "height": [0.18, 2.98], "count": 28, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "fff5db", "beam": true, "soft": true, "beam_from": [375, 0]}]},
+  "actors": {"default": {"coat": "7d7a62"}},
+  "entrances": {"cloud.jiyuan2.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}}
 }

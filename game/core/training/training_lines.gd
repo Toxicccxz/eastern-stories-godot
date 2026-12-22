@@ -339,38 +339,31 @@ static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: Ski
 	return out
 
 
-## A run along a TrainingPlan (练功 三; DECISIONS「修炼帖」), in one piece: what the master says of
-## it (`said`, as authored; "" nothing), which skills went from where to where and what it cost,
-## the lines kept from its steps, the skills that went no further and why, why it ended, and what
-## would be next.
+## The paper shows four lines before it scrolls. Lead with the actual cost and
+## one change per line. A story cue still takes precedence (PlayerTrainingRun.finish).
 static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: String, said: String, catalog: ContentCatalog) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
-	if not said.is_empty():
-		out.append(master_says(teacher, said))
 	if result.steps > 0:
-		var changes: PackedStringArray = []
+		out.append(ColoredLine.new(_t(PLAN_COST).format({"spent": result.spent, "left": result.left})))
 		for row: TrainingPlan.Row in result.rows:
 			var skill_name: String = _t(catalog.skill(row.skill_id).display_name)
 			if row.to != row.from:
-				changes.append(_t(RUN_LEVELS).format({"skill": skill_name, "from": row.from, "to": row.to}))
+				out.append(ColoredLine.new(_t(RUN_LEVELS).format({"skill": skill_name, "from": row.from, "to": row.to})))
 			elif row.learned_to != row.learned_from:
-				changes.append(_t(RUN_PROGRESS).format({"skill": skill_name, "change": _signed(row.learned_to - row.learned_from)}))
-		if result.spent != 0:
-			changes.append(_t(RUN_CHANGE).format({"what": _t(RUN_POTENTIAL), "change": _signed(-result.spent)}))
+				out.append(ColoredLine.new(_t(RUN_PROGRESS).format({"skill": skill_name, "change": _signed(row.learned_to - row.learned_from)})))
+	if result.ended_by != null:
+		out.append_array(stop_lines(result.ended_by, result.ended_skill, result.ended_basic, 0))
+	elif result.budget_out:
+		out.append(ColoredLine.new(_t(PLAN_BUDGET if result.left > 0 else PLAN_SPENT)))
+	if not said.is_empty():
+		out.append(master_says(teacher, said))
+	if result.steps > 0:
 		var head: String = _t(PLAN_HEAD).format({"path": plan_title(made, catalog)})
 		if result.rests > 0:
 			head += _t(RUN_RESTS_FED if result.fed else RUN_RESTS).format({"rests": result.rests, "time": RestLines.duration(result.rest_minutes)})
-		out.append(ColoredLine.new(_t(RUN_SUMMARY_PLAIN if changes.is_empty() else RUN_SUMMARY).format({"head": head, "changes": _t(RUN_JOIN).join(changes)})))
+		out.append(ColoredLine.new(_t(RUN_SUMMARY_PLAIN).format({"head": head})))
 	out.append_array(result.kept)
 	out.append_array(result.notes)
-	if result.ended_by != null:
-		out.append_array(stop_lines(result.ended_by, result.ended_skill, result.ended_basic, 0))
-	elif result.budget_out and result.left > 0:
-		out.append(ColoredLine.new(_t(RUN_BUDGET).format({"count": result.spent, "left": result.left})))
-	elif result.budget_out:
-		out.append(ColoredLine.new(_t(PLAN_SPENT)))
-	else:
-		out.append(ColoredLine.new(_t(PLAN_DONE).format({"left": result.left})))
 	match result.next:
 		&"experience":
 			out.append(ColoredLine.new(_t(PLAN_NEXT_EXPERIENCE).format({"skill": _t(catalog.skill(result.next_skill).display_name)})))
@@ -499,10 +492,12 @@ const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basi
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 # TRANSLATORS: native (修炼帖, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.
 const PLAN_SAID: String = "{npc}说道：{line}"
-# TRANSLATORS: the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …). The changes follow after a colon.
+# TRANSLATORS: the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …).
 const PLAN_HEAD: String = "照「{path}」练了一趟"
-# TRANSLATORS: such a run ended with everything it could raise raised: {left} the potential still unspent.
-const PLAN_DONE: String = "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
+# TRANSLATORS: first row of a training result. Actual potential spent and balance after resting.
+const PLAN_COST: String = "潜能  花了 {spent} 点 · 还剩 {left} 点"
+# TRANSLATORS: reached the spending cap before all the lessons were done.
+const PLAN_BUDGET: String = "说好的潜能用完了，先练到这里。"
 # TRANSLATORS: such a run ended with all the potential spent and a lesson still to take.
 const PLAN_SPENT: String = "潜能花完了，收手。"
 # TRANSLATORS: after such a run, what to do next: {skill} waits on 实战经验.

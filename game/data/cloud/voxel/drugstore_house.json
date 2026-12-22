@@ -1,26 +1,64 @@
 {
+  "note": "drugstore.c: ebony 药 sign. Dried herbs kept away from the steaming decoction stove; an acupuncture chart and a waiting bench on the other side.",
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 23,
-  "palette": {"wood": ["8a6f52", "957a5a", "a08662"], "wall": "c3c39f"},
+  "camera_size": 14.52,
+  "wall_height": 3.95,
+  "detailed_people": true,
+  "palette": {
+    "footing": ["273232", "3f4e4a", "4f5850", "5c6553", "857658"],
+    "wall": "caccab",
+    "beam": "463021",
+    "wood": ["808e68", "889675", "778569", "778362"],
+    "floor_wear": {"floor_wood": "a98758"}
+  },
+  "actors": {"default": {"coat": "7d7a62"}},
+  "surfaces": {"cloud.drugstore": "floor_wood"},
+  "ground": {"floor_wood": {"style": "planks", "colors": ["8b643e", "876045", "a2764d", "774f35", "94683d"], "worn": ["cd9e6f", "b79060"]}, "boundary": {"colors": ["39332f", "4d4b3e", "595046"]}},
+  "light": {
+    "sun_angle": {"dawn": [-20, -57], "day": [-45, -44], "dusk": [-25, 64], "night": [-41, -46]},
+    "ambient": ["c0d3bb", "709bbd"],
+    "ambient_energy": [0.54, 0.42],
+    "sun": ["ffffcf", "b6ebda"],
+    "sun_energy": [0.73, 0.24],
+    "lamp_glow": 1.19,
+    "window_glow": 1.58,
+    "carried": {"color": "ffe1a8", "range": 4.35, "day": 0.06, "night": 0.57}
+  },
+  "life": {
+    "cloud.drugstore": {"tidy": true, "hangings": ["string_hang:herbs", "wall_shelf"], "hang": 0.08, "ambience": [{"kind": "steam", "max": 1, "count": 8}, {"kind": "incense", "max": 1, "count": 4}]}
+  },
+  "ambience": {
+    "dust": [
+      {"rect": [163, -196, 269, -56], "count": 23, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "fff7b4", "wind": [-0.08, 0.16], "day": true, "alpha": 0.72},
+      {"rect": [-310, -1, -125, 83], "count": 15, "height": [0.27, 2.64], "size": [0.026, 0.022, 0.026], "color": "f8e59e", "wind": [0.22, 0.097], "day": true, "alpha": 0.72}
+    ]
+  },
   "props": [
-    {"kind": "sign", "at": [-248, -206], "size": [40, 16], "text": "药", "wall_mounted": true, "board": "262220", "letters": "e6c66e"},
-    {"kind": "window", "at": [232, -206], "size": [72, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [-112, -40], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [144, 64], "flicker": 0.06},
-    {"kind": "hanging_lantern", "at": [-160, 120], "flicker": 0.06},
-    {"kind": "rug", "at": [-8, 40], "size": [224, 128], "cloth": "7b8461", "border": "b4a078"},
-    {"kind": "pot", "at": [-288, 160]},
+    {"kind": "sign", "at": [-251, -203], "size": [60, 14], "text": "药", "board": "222825", "frame": "9c7739", "letters": "ffcb74:gloss", "tall": 1.19, "height": 2.94, "pixel_size": 0.017, "wall_mounted": true},
+    {"kind": "wall_shelf", "at": [-248, -201], "size": [74, 16], "elevation": -0.34, "seed": 105, "wall_mounted": true},
+    {"kind": "window", "at": [208, -203], "size": [95, 16], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [211, -193], "size": [84, 101], "rotation": 2, "height": 2.86, "rays": 5, "soft": true, "floor_patch": false, "color": "fff7b6", "light": "fff7b6", "day": 1.22, "night": 0.09, "range": 5.65, "haze": [0.08, 0.013]},
+    {"kind": "string_hang", "at": [265, -203], "goods": "herbs", "seed": 1, "wall_mounted": true},
+    {"kind": "string_hang", "at": [283, -203], "goods": "herbs", "elevation": 0.31, "seed": 2, "wall_mounted": true},
+    {"kind": "window", "at": [-316, 37], "size": [97, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
+    {"kind": "light_shaft", "at": [-301, 35], "size": [94, 93], "rotation": 78, "height": 2.86, "rays": 4, "soft": true, "floor_patch": false, "color": "ffe3a1", "light": "ffe3a1", "day": 1.02, "night": 0.13, "range": 5.65, "haze": [0.059, 0.013]},
+    {"kind": "wall_scroll", "at": [-314, 130], "size": [66, 8], "rotation": 90, "chart": true, "wall_mounted": true},
+    {"kind": "wall_scroll", "at": [-315, 181], "size": [30, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
+    {"kind": "string_hang", "at": [300, -146], "rotation": -90, "goods": "herbs", "seed": 13, "wall_mounted": true},
+    {"kind": "string_hang", "at": [300, -124], "rotation": -90, "goods": "herbs", "seed": 7, "wall_mounted": true},
+    {"kind": "string_hang", "at": [300, -102], "rotation": -90, "goods": "herbs", "seed": 8, "wall_mounted": true},
+    {"kind": "window", "at": [300, 20], "size": [76, 16], "rotation": -90, "shut": true, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [111, -73], "height": 3.05, "paper": "f0b978", "glow": "ffc577", "ribbed": 0.9, "flicker": 0.064},
+    {"kind": "hanging_lantern", "at": [-220, 24], "height": 3.13, "paper": "edbc6c", "glow": "ffc36b", "ribbed": 0.93, "flicker": 0.05},
+    {"kind": "glow", "at": [-38, -156], "height": 2.27, "color": "ffe5a1", "day": 0.51, "night": 1.32, "range": 5.94},
+    {"kind": "glow", "at": [246, 24], "height": 1.02, "color": "ff9c32", "day": 0.25, "night": 1.36, "range": 3.74},
+    {"kind": "runner", "at": [18, 39], "size": [136, 239], "weave": "leaf", "cloth": "325751", "border": "c49853", "motif": "94bc83"},
     {"kind": "pot", "at": [272, 160]},
-    {"kind": "wall_scroll", "at": [-300, 24], "size": [40, 8], "rotation": 90, "wall_mounted": true},
-    {"kind": "clutter", "at": [-224, -170], "size": [64, 32], "items": ["gourd", "jar", "jar"], "rotation": 0},
-    {"kind": "clutter", "at": [176, -170], "size": [64, 32], "items": ["jar", "bowls", "gourd"], "rotation": 0},
-    {"kind": "clutter", "at": [-280, 40], "size": [64, 32], "items": ["basket", "basket"], "rotation": 0},
-    {"kind": "clutter", "at": [176, 120], "size": [64, 32], "items": ["bucket"], "rotation": 0},
-    {"kind": "pot", "at": [-60, 180]}
-  ],
-  "ambience": {"dust": [{"rect": [104, 24, 184, 104], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}]},
-  "actors": {
-    "default": {"coat": "7d7a62"}
-  }
+    {"kind": "pot", "at": [-288, 160]},
+    {"kind": "clutter", "at": [-224, -170], "size": [64, 32], "items": ["gourd", "jar", "jar"]},
+    {"kind": "clutter", "at": [176, -170], "size": [64, 32], "items": ["jar", "bowls", "gourd"]},
+    {"kind": "clutter", "at": [-273, 14], "size": [58, 32], "items": ["basket", "basket"]},
+    {"kind": "clutter", "at": [209, 67], "size": [36, 32], "items": ["bucket"]}
+  ]
 }

@@ -469,6 +469,9 @@ func _test_practice_page(tree: SceneTree) -> void:
 	_check(slip.heading.text == "「柳家拳」12 级，练习不花潜能" and slip.estimate_text.text.begins_with("要练 ") and slip.estimate_text.text.contains(" 次，连练带歇约") and slip.bound_text.text == "练习可练到 20 级（基本拳脚的等级）", "said: %s / %s / %s" % [slip.heading.text, slip.estimate_text.text, slip.bound_text.text])
 	slip.target.value = 13
 	_check(slip.target_text.text == "练到 13 级" and slip.estimate_text.text.begins_with("要练 34 次"), "told anew: %s / %s" % [slip.target_text.text, slip.estimate_text.text])
+	page.set_compact(true)
+	_check(page.sheet_open() and slip.is_visible_in_tree() and slip.go_button.has_focus() and int(slip.target.value) == 13, "shrinking keeps the practice offer and the chosen level on the sheet")
+	page.set_compact(false)
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and page.card_actions.visible and button.has_focus() and _state.skills.learned_progress(&"liuh-ken") == 0, "算了: back on the card, nothing practised")
@@ -502,6 +505,9 @@ func _test_swap(tree: SceneTree) -> void:
 	await tree.process_frame
 	var panel: TeacherPanel = _school.ui
 	var slip: TrainingSlip = panel.slip
+	var folded: bool = not panel.learn_buttons[&"liuh-ken"].is_visible_in_tree()
+	if folded:
+		panel.own_row.pressed.emit()
 	panel.run_buttons[&"sword"].pressed.emit()
 	_check(slip.visible and not slip.swap_button.visible, "a basic skill: lessons only")
 	slip.cancel()
@@ -524,7 +530,17 @@ func _test_swap(tree: SceneTree) -> void:
 	# 接着练习: lessons in the basic skill leave 柳家拳 behind it, and the page offers the practice.
 	var follow: Button = panel.follow_button
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.has_focus(), "after the lessons, 接着练习 has the focus: %s" % follow.text)
+	_check(panel.feedback.text.begins_with("柳淳风说道：「柳家拳」你自己就能练到 20 级。把潜能留给别的功夫吧。"), "the master points out the free practice: %s" % panel.feedback.text)
 	_check(follow.tooltip_text == "「柳家拳」可以练到 20 级（基本拳脚的等级），练习不花潜能。", "and says how far: %s" % follow.tooltip_text)
+	# Both entrances offer the same practice. Cancelling returns to the one we took.
+	var repeat_lesson: Button = panel.run_buttons[&"liuh-ken"]
+	repeat_lesson.grab_focus()
+	repeat_lesson.pressed.emit()
+	slip.swap_button.pressed.emit()
+	_check(slip.is_visible_in_tree() and not slip.budget.visible, "改成练习 while 接着练习 offers the same skill")
+	slip.cancel()
+	await tree.process_frame
+	_check(repeat_lesson.has_focus(), "算了 after 改成练习: back on 连续请教, even with 接着练习 available")
 	# 歇到回满 opens the page again: the 接着练习 that stood beside it is still there.
 	panel._reopen()
 	await tree.process_frame
@@ -548,13 +564,23 @@ func _test_swap(tree: SceneTree) -> void:
 	_state.essence.current = _state.essence.maximum # TEST-ONLY
 	panel.learn_buttons[&"unarmed"].pressed.emit()
 	await tree.process_frame
+	_check(not panel.feedback.text.contains("把潜能留给别的功夫"), "the same master does not nag")
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.tooltip_text.contains("24 级"), "请教 基本拳脚: 柳家拳 offered: %s / %s" % [follow.text, follow.tooltip_text])
+	# Looking at a different skill's slip is not a lesson in it.
+	panel.run_buttons[&"sword"].pressed.emit()
+	_check(slip.is_visible_in_tree() and slip.budget.visible, "the sword lesson is still only an offer")
+	slip.cancel()
+	panel._reopen()
+	await tree.process_frame
+	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳", "after a rest: cancelling a sword lesson kept the practice from 基本拳脚")
 	# Not enabled: practice.c would refuse, nothing is offered.
 	for use_id: StringName in [&"unarmed", &"parry"]:
 		_state.skills.unmap_skill(use_id) # TEST-ONLY
 	panel.run_buttons[&"liuh-ken"].pressed.emit()
 	_check(slip.visible and not slip.swap_button.visible, "not enabled: no offer")
 	slip.cancel()
+	if folded:
+		panel.own_row.pressed.emit()
 	panel.close_panel()
 	await tree.process_frame
 
@@ -596,6 +622,9 @@ func _test_slip(tree: SceneTree) -> void:
 	_check(slip.heading.text == "「基本剑法」12 级，可用潜能 300 点" and slip.estimate_text.text.begins_with("多半到 15 级，大约花 "), "said: %s / %s" % [slip.heading.text, slip.estimate_text.text])
 	slip.budget.value = 2
 	_check(slip.budget_text.text == "最多花 2 点潜能，至少留 298 点" and slip.estimate_text.text.begins_with("多半到 12 级，大约花 2 点潜能"), "told anew: %s / %s" % [slip.budget_text.text, slip.estimate_text.text])
+	_check(slip.estimate_text.theme_type_variation == &"WarningLabel", "the budget falls short of the target")
+	slip.budget.value = 300
+	_check(slip.estimate_text.theme_type_variation != &"WarningLabel", "a sufficient budget clears the warning")
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and panel.learn_buttons[&"sword"].is_visible_in_tree() and panel.run_buttons[&"sword"].has_focus() and _state.progression.potential_spent == 0, "算了: back on the page, nothing spent")
@@ -611,7 +640,7 @@ func _test_slip(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	panel.run_buttons[&"sword"].pressed.emit()
-	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text, slip.bound_text]:
+	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text, slip.estimate_details, slip.bound_text]:
 		_check(PseudoLocale.untranslated(label.text).is_empty(), "the slip is translated: %s" % label.text)
 	slip.go_button.pressed.emit()
 	for line: String in ColoredLine.texts(_school.last_colored):

@@ -72,7 +72,7 @@ func _test_reach() -> void:
 	for move: StringName in [SNOW, SILK]:
 		var action: StringName = CombatPerformTacticalPolicy.action_id_for(move)
 		var tip: String = buttons.tooltip_for(action)
-		_check(tip.contains("使出「收雪」" if move == SNOW else "使出「牵丝」") and tip.contains("15") and tip.contains("20%"), "named button and hint: " + tip)
+		_check(tip.contains("使出「收雪」" if move == SNOW else "使出「牵丝」") and tip.contains("15") and tip.contains("50%"), "named button and hint: " + tip)
 
 
 func _test_attack(move: StringName, outcome: CombatAttackResult.Outcome) -> void:
@@ -90,9 +90,9 @@ func _test_attack(move: StringName, outcome: CombatAttackResult.Outcome) -> void
 	_check(target.state.vitality.current == ordinary.enemies[0].state.vitality.current, name + " ordinary damage")
 	var report := ctx.report()
 	var cost: int = ctx.catalog.pacing().beat_rules().cost_of_action(CombatBeatRules.perform_key(move))
-	_check(ctx.me.state.recovery.inner_force.current == 0 and cost == 1 and not report.won_beat, name + " 15 force, one beat, none won")
 	var hit: bool = outcome == CombatAttackResult.Outcome.HIT
-	_check(report.opened().is_empty() if hit else report.opened() == {target.character_id: 20}, name + " only a defense leaves the opponent open")
+	_check(ctx.me.state.recovery.inner_force.current == (15 if hit else 0) and cost == 1 and not report.won_beat, name + " cost refunded on hit only, one beat, none won")
+	_check(report.opened().is_empty() if hit else report.private_opening and report.opened() == {target.character_id: 50}, name + " only a defense leaves the opponent open")
 	_check(ctx.lines.size() == (1 if hit else 2) and ctx.lines[0].template.contains(SpecialFunctions.perform(move).label), name + " the right name and recovery")
 
 
@@ -141,7 +141,11 @@ func _test_next_blow() -> void:
 	_check(mine.spent.has(CombatBeatRules.perform_key(SILK)) and mine.earned.is_empty(), "no extra beat for the recovery")
 	f.scheduler._fill_modifiers(f.bindings)
 	var victim: CombatRoundModifiers.Fighter = f.scheduler._modifiers.read(Fixtures.TARGET_ID)
-	_check(victim.dodge_percent == -20 and victim.parry_percent == -20, "the next blow finds dodge and parry 20% lower")
+	_check(victim.extra_opening(Fixtures.ACTOR_ID) == 50 and victim.extra_opening(&"ally") == 0, "only the whip owner gets the 50% opening")
+	victim.exposed_percent = 30
+	_check(victim.extra_opening(Fixtures.ACTOR_ID) == 20, "overlapping openings use the larger penalty")
+	f.scheduler._spend_private(&"ally", Fixtures.TARGET_ID)
+	_check(f.scheduler.exposed(Fixtures.TARGET_ID), "an ally cannot spend it")
 	_check(f.scheduler.choose_attack(&"es2:daemon/skill/snowwhip/han-feng-qi-xi", f.bindings), "follow with 寒风起兮")
 	beats._advance(f, 0.0)
 	_check(not f.scheduler.exposed(Fixtures.TARGET_ID), "the next blow used up the opening")

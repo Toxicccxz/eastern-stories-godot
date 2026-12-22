@@ -268,9 +268,14 @@ const SIDE: float = 236.0
 ## The least the paper keeps of the window's width: a picture that would leave it less (a
 ## small or narrow window, where the picture's whole pixels are large) does not stand.
 const PAPER_LEAST: float = 300.0
+## Try to leave this much writing space inside the margins for long actions and status lines.
+const TEXT_ROOM: float = 320.0
 ## reveal() lets go once what it follows has not grown for this long (longer than a written
 ## line takes to fill).
 const REVEAL_STILL: float = 0.8
+## A page can mark lines that should be shown whole when focus moves
+## to the line or one of its buttons.
+const WHOLE_ROW := &"whole_paper_row"
 const SIDE_BANNER: float = 96.0
 ## A bookmark's height and the step from one to the next; as close as CLOSE_STEP when many.
 const MARK_HEIGHT: float = 34.0
@@ -340,10 +345,12 @@ var _model: ItemModelView
 var _signature: String = ""
 ## The picture stands in its column (it has one, and the window has room for it and the paper).
 var _stands: bool = false
-## What reveal() keeps in view, how tall it was a frame ago, and how long it has stood still.
+## What reveal() keeps in view, its page bounds and the view height, and how long they held.
 var _revealed: Control
-var _revealed_tall: float = -1.0
+var _revealed_layout: Vector4 = Vector4.ZERO
 var _revealed_still: float = 0.0
+var _page_space: Rect2
+var _row_insets := Vector2.ZERO
 var _options: Array[InteractionOption] = []
 var _buttons: Array[Bookmark] = []
 ## The bookmark whose page shows ("" on 查看).
@@ -489,6 +496,8 @@ func _init() -> void:
 func _ready() -> void:
 	_dress_heading()
 	show_look()
+	# Reflow can move a focused button outside the paper without changing focus.
+	resized.connect(_reveal_focus)
 
 
 func _notification(what: int) -> void:
@@ -696,6 +705,7 @@ func _foot_shown() -> bool:
 ## The paper shows 查看; its bookmark is the marked one. `fresh`: a new popup (no bookmark
 ## chosen yet; else the one chosen stays known, its page may come back: 给予 after its question).
 func show_look(fresh: bool = false) -> void:
+	_row_insets = Vector2.ZERO
 	if fresh:
 		_current = ""
 	if fresh or _mount.visible:
@@ -716,6 +726,7 @@ func show_look(fresh: bool = false) -> void:
 
 ## The paper shows a page titled `title`; the bookmark that opened it is marked.
 func show_page(title: String) -> void:
+	_row_insets = Vector2.ZERO
 	_page_opened = true
 	_page_scroll.scroll_vertical = 0
 	_revealed = null
@@ -760,7 +771,7 @@ func dress_page() -> void:
 ## with it until it can no more. The page is the reader's again once both stand still.
 func reveal(control: Control) -> void:
 	_revealed = control
-	_revealed_tall = -1.0
+	_revealed_layout = Vector4.ZERO
 	_revealed_still = 0.0
 
 
@@ -770,16 +781,76 @@ func _follow_revealed(delta: float) -> void:
 	if not is_instance_valid(_revealed) or not _revealed.is_visible_in_tree() or not _page_scroll.is_ancestor_of(_revealed):
 		_revealed = null
 		return
-	# Its end into view; its beginning when it is longer than the view.
-	var top: float = _revealed.global_position.y - _page.global_position.y
-	var bottom: float = top + _revealed.size.y
-	if bottom > _page_scroll.scroll_vertical + _page_scroll.size.y:
-		_page_scroll.scroll_vertical = ceili(minf(top, bottom - _page_scroll.size.y))
-	var still: bool = is_equal_approx(_revealed.size.y, _revealed_tall) and is_equal_approx(_length, _wanted)
-	_revealed_tall = _revealed.size.y
+	# Keep the name and cost with 连续请教. When the row itself is too
+	# tall, the focused button still has priority.
+	var row := _revealed if _revealed.has_meta(WHOLE_ROW) else _revealed.get_parent_control()
+	var whole := row != null and row.has_meta(WHOLE_ROW) and row.size.y <= _page_space.size.y
+	var target := row if whole else _revealed
+	var top: float = target.global_position.y - _page.global_position.y
+	var bottom: float = top + target.size.y
+	# A reader scrolling the page changes none of these. Let them scroll straight away.
+	# The previous row can still be closing below an already open row.
+	var layout := Vector4(top, bottom, _page_space.size.y, _page.size.y if whole else 0.0)
+	var changed: bool = not layout.is_equal_approx(_revealed_layout)
+	if changed:
+		_revealed_layout = layout
+		var start := _page_scroll.scroll_vertical - int(_row_insets.x)
+		# Keep 精 and the rest buttons together whenever they fit on the first page.
+		if whole and bottom <= layout.z:
+			start = 0
+		elif top < start:
+			start = floori(top)
+		elif bottom > start + layout.z:
+			start = ceili(minf(top, bottom - layout.z))
+		_set_page_window(start, Vector2.ZERO)
+	var still: bool = not changed and is_equal_approx(_length, _wanted)
+	if whole and still and _revealed_still == 0.0:
+		var start := _page_scroll.scroll_vertical
+		if top >= start and bottom <= start + layout.z:
+			_fit_rows(start, start + layout.z)
 	_revealed_still = _revealed_still + delta if still else 0.0
 	if _revealed_still > REVEAL_STILL:
 		_revealed = null
+
+
+## Leave paper where a cut-off row would be. Trim the actual scroll area
+## so those fragments can't be clicked. Manual scrolling remains continuous.
+func _fit_rows(start: float, end: float) -> void:
+	var trim := Vector2.ZERO
+	var above := start
+	for child: Node in _mount.find_children("*", "Control", true, false):
+		var row := child as Control
+		if not row.has_meta(WHOLE_ROW) or not row.is_visible_in_tree():
+			continue
+		var top := row.global_position.y - _page.global_position.y
+		var bottom := top + row.size.y
+		if top < start and start < bottom:
+			above = top
+			trim.x = bottom - start
+		if top < end and end < bottom:
+			trim.y = end - top
+	# Use spare space below to recover a whole line above, without losing
+	# the focused line or any of its fully visible neighbours.
+	if start - above <= trim.y:
+		trim.y -= start - above
+		trim.x = 0.0
+		start = above
+	_set_page_window(roundi(start), trim)
+
+
+func _set_page_window(start: int, insets: Vector2) -> void:
+	if insets != _row_insets:
+		_row_insets = insets
+		_place_page()
+		# ScrollContainer updates the range on its next sort. At the bottom
+		# of the list the old page length would clamp away the new top inset.
+		_page_scroll.get_v_scroll_bar().page = _page_scroll.size.y
+	_page_scroll.scroll_vertical = start + int(insets.x)
+
+
+func _place_page() -> void:
+	_page_scroll.position = _page_space.position + Vector2(0, _row_insets.x)
+	_page_scroll.size = Vector2(_page_space.size.x, maxf(1.0, _page_space.size.y - _row_insets.x - _row_insets.y))
 
 
 ## The focus moved onto the page: kept in view while it settles (a ledger line opening under it).
@@ -1239,9 +1310,17 @@ func _arrange() -> void:
 	match _form:
 		Form.PERSON:
 			room = Rect2(Vector2.ZERO, size)
-			var most: float = room.size.x - EDGE * 2.0 - marks_wide - PAPER_LEAST
+			var available: float = room.size.x - EDGE * 2.0 - marks_wide
+			var most: float = available - PAPER_LEAST
 			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
 			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
+			# Long bookmarks can leave less than a line of actions on the paper. Give it
+			# the spare space beside the portrait, keeping the picture and name intact.
+			var needed: float = font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 24.0
+			if _stands:
+				needed = maxf(needed, _portrait.fit.x + 44.0)
+			var spare: float = available - INSET * 2.0 - 2.0 - TEXT_ROOM
+			side = minf(side, maxf(needed, spare))
 		Form.BANNER:
 			side = SIDE_BANNER if _upright() else clampf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 40.0, SIDE_BANNER, 200.0)
 			# A name written across takes more room than one hanging down: the window is wider
@@ -1320,8 +1399,8 @@ func _arrange() -> void:
 		_heading.add_theme_font_size_override("font_size", heading_px)
 	_kind_label.position = Vector2(name_x, margins.y + 52.0)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
-	_page_scroll.position = Vector2(text_x, margins.y + head)
-	_page_scroll.size = Vector2(inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
+	_page_space = Rect2(text_x, margins.y + head, inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
+	_place_page()
 	if _foot.visible:
 		_foot.position = Vector2(text_x, margins.y + _wanted - foot - pinned + 14.0)
 		_foot.size = Vector2(inner, pinned - 14.0)

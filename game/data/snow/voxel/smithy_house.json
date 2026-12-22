@@ -1,23 +1,45 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 21,
-  "palette": {
-    "wood": ["7e735b", "897b61", "8d8066"],
-    "wall": "98977f"
+  "camera_size": 13.72,
+  "wall_height": 3.85,
+  "detailed_people": true,
+  "actors": {"default": {"coat": "887b56"}},
+  "palette": {"footing": ["30272c", "493d3b", "473837", "55483f", "715248"], "wall": "7a635b", "beam": "3b2928", "floor_wear": {"rock": "625c5a"}},
+  "surfaces": {"snow.smithy": "rock"},
+  "ground": {
+    "boundary": {"colors": ["302a31", "343238", "443937"]},
+    "rock": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["4f4e52", "625c5a", "685958", "55555a", "625d60", "78706a"], "bed": "353037", "joint": 0.024, "cracks": 0.28, "broken": 0.13, "sunk": 0.04, "tufts": 0, "worn": ["817372", "79716c"]}
   },
-  "surfaces": {
-    "snow.smithy": "rock"
+  "light": {
+    "ambient": {"dawn": "b999a4", "day": "b5c6d2", "dusk": "bd9391", "night": "8888c1", "midnight": "817eb8"},
+    "ambient_energy": {"dawn": 0.38, "day": 0.45, "dusk": 0.39, "night": 0.37, "midnight": 0.31},
+    "sun": {"dawn": "ffdfa7", "day": "ffeed2", "dusk": "ffa573", "night": "9bb5ec", "midnight": "97aaf1"},
+    "sun_energy": {"dawn": 0.43, "day": 0.51, "dusk": 0.38, "night": 0.21, "midnight": 0.15},
+    "lamp_glow": 1.06, "window_glow": 1.04,
+    "bloom": {"intensity": 0.94, "strength": 0.96, "threshold": 0.82, "bloom": 0.041},
+    "carried": {"day": 0, "night": 0.5, "range": 4.2, "color": "ffcb8b"}
+  },
+  "life": {
+    "snow.smithy": {"hangings": ["tool_hooks:chisels"], "hang": 0.05, "ambience": [{"kind": "sparks"}, {"kind": "smoke", "color": "443b40", "count": 4}]}
+  },
+  "ambience": {
+    "dust": [{"rect": [97, -163, 169, -11], "count": 18, "height": [0.48, 2.12], "size": [0.032, 0.024, 0.032], "color": "cbe6ff", "alpha": 0.64, "day": true, "wind": [-0.11, 0.28]}]
   },
   "props": [
-    {"kind": "window", "at": [64, -172], "size": [64, 16], "rotation": 0},
-    {"kind": "hanging_lantern", "at": [144, 88]},
-    {"kind": "straw_patch", "at": [-180, 80], "size": [64, 40]},
-    {"kind": "sign", "at": [-52, -172], "size": [64, 16], "text": "打铁铺", "wall_mounted": true}
-  ],
-  "actors": {
-    "default": {
-      "coat": "887b56"
-    }
-  }
+    {"kind": "sign", "at": [-47, -172], "size": [89, 16], "height": 2.97, "tall": 0.79, "frame": "92552c", "board": "342529", "letters": "ffd79c", "pixel_size": 0.012, "text": "打铁铺", "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [-60, -174], "size": [50, 16], "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [-1, -174], "size": [44, 16], "tools": "horseshoes", "wall_mounted": true},
+    {"kind": "window", "at": [117, -172], "size": [95, 16], "paper_lattice": true},
+    {"kind": "light_shaft", "at": [125, -162], "size": [84, 78], "rotation": 8, "height": 2.61, "rays": 4, "soft": true, "floor_patch": false, "light": "bfdfff", "color": "d2edff", "haze": [0.043, 0.008], "day": 0.85, "night": 0.23, "range": 5.8},
+    {"kind": "wall_shelf", "at": [201, -173], "size": [40, 16], "seed": 29, "wall_mounted": true},
+    {"kind": "weapon_pegs", "at": [-238, -22], "rotation": 90, "size": [60, 16], "wall_mounted": true},
+    {"kind": "tool_hooks", "at": [-238, 47], "rotation": 90, "tools": "sickles", "wall_mounted": true},
+    {"kind": "window", "at": [236, 95], "rotation": -90, "size": [74, 16], "shut": true},
+    {"kind": "wall_sword", "at": [237, -92], "rotation": -90, "blade": "bfcad1:gloss", "height": 1.83, "wall_mounted": true},
+    {"kind": "hanging_lantern", "at": [147, 119], "ribbed": 0.88, "height": 2.96, "paper": "ab3921", "glow": "ff972d", "flicker": 0.08},
+    {"kind": "light_shaft", "at": [-111, -101], "size": [65, 49], "height": 1.87, "rays": 0, "floor_patch": false, "light": "ff6c32", "day": 0.86, "night": 1.25, "range": 6.95, "note": "Wall bounce from the forge mouth."},
+    {"kind": "stains", "at": [-135, -63], "size": [97, 59], "count": 13, "colors": ["332b2a", "483632", "483734", "5c4940"]},
+    {"kind": "stains", "at": [5, -76], "size": [113, 74], "count": 8, "colors": ["473c3d", "383536", "5c4b40"]}
+  ]
 }

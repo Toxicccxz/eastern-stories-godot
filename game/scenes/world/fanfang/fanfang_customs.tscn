@@ -206,7 +206,7 @@ layout_path = "res://data/fanfang/voxel/customs.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(112, -152)
-metadata/look = {"kind": "table", "set": "incense", "wood": "4e3a2c"}
+metadata/look = {"kind": "table", "set": "ledger", "wood": "4e3a2c"}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

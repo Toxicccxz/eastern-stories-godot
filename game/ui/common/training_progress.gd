@@ -30,6 +30,8 @@ signal finished(lines: Array[ColoredLine])
 
 ## The band's layer: above the menu (60) and the shared frame's dialogs (61).
 const BAND_LAYER: int = 62
+## Around the band and between its text and 停止.
+const BAND_GAP: int = 16
 ## 快结算: what the steps may take of a frame (more once they have gone on for LONG_AFTER seconds: a
 ## run of thousands), a run short enough for the short show, and the least the sky takes to roll
 ## once a long run's steps are done.
@@ -489,7 +491,9 @@ func _build_band() -> void:
 	foot.anchor_left = 0.0
 	foot.anchor_right = 1.0
 	foot.anchor_top = 0.84
-	foot.anchor_bottom = 0.84
+	foot.anchor_bottom = 1.0
+	foot.offset_bottom = -BAND_GAP
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sheet.add_child(foot)
 	var panel := PanelContainer.new()
@@ -497,7 +501,7 @@ func _build_band() -> void:
 	panel.theme_type_variation = &"MenuWindow"
 	foot.add_child(panel)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", BAND_GAP)
 	panel.add_child(row)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
@@ -506,6 +510,7 @@ func _build_band() -> void:
 	band_status = Label.new()
 	band_status.name = "Status"
 	band_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	band_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(band_status)
 	band_bar = ProgressBar.new()
 	band_bar.name = "Bar"
@@ -524,6 +529,17 @@ func _build_band() -> void:
 		band_stop.set(side, NodePath("."))
 	row.add_child(band_stop)
 	InputGlyphs.decorate(band_stop, &"ui_cancel")
+	sheet.resized.connect(_fit_band)
+	band_stop.minimum_size_changed.connect(_fit_band)
+
+
+## Keep short counts on one line. A translated rest and target can run past 停止.
+func _fit_band() -> void:
+	var rims: float = band_status.get_theme_stylebox("panel", &"MenuWindow").get_minimum_size().x
+	var room: float = get_viewport_rect().size.x - rims - band_stop.get_combined_minimum_size().x - 3 * BAND_GAP
+	var font: Font = band_status.get_theme_font("font")
+	var ink: float = font.get_string_size(band_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, band_status.get_theme_font_size("font_size")).x
+	band_status.custom_minimum_size.x = minf(ceilf(ink), maxf(0.0, room))
 
 
 ## A click anywhere cuts short the show of a run that is done (快结算).
@@ -577,7 +593,9 @@ func _show() -> void:
 		bar.max_value = 1.0
 		bar.value = _rolled()
 	if _staged and band_status != null:
-		band_status.text = status.text
+		if band_status.text != status.text:
+			band_status.text = status.text
+			_fit_band()
 		band_bar.max_value = bar.max_value
 		band_bar.value = bar.value
 

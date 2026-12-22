@@ -3199,10 +3199,8 @@ func tell_journal(fresh: Array[JournalLog.Fresh]) -> void:
 		return
 	var hud: SharedGameplayUI = shared_ui()
 	if hud != null:
-		var lines: Array[ColoredLine] = []
 		for entry: JournalLog.Fresh in fresh:
-			lines.append_array(JournalLog.told_lines(entry, ObjectiveHints.shown))
-		hud.append_colored_lines(lines)
+			hud.message_log.append_journal(entry)
 	for entry: JournalLog.Fresh in fresh:
 		if not entry.entry.deed.is_empty():
 			deeds().report(entry.entry.deed)
@@ -3229,7 +3227,7 @@ func chat_heard(npc: NpcRuntimeState, text: String) -> void:
 
 
 ## What the quests just recorded (StoryQuestLog; 任务系统, DECISIONS「任务系统」) is told once
-## in 消息 and as a toast (a step done with what to do next while 目标提示 is on), and what
+## in 消息 and by the HUD (a step done with what to do next while 目标提示 is on), and what
 ## it gives is given: the 历练 reward (WorldProgressionRewards.quest_done) and the deed
 ## (WorldDeeds.report), in the order recorded.
 func tell_quests(fresh: Array[StoryQuestLog.Fresh]) -> void:
@@ -3238,7 +3236,7 @@ func tell_quests(fresh: Array[StoryQuestLog.Fresh]) -> void:
 	var hud: SharedGameplayUI = shared_ui()
 	for entry: StoryQuestLog.Fresh in fresh:
 		if hud != null:
-			hud.append_colored_lines(StoryQuestLog.told_lines(entry, ObjectiveHints.shown, _player.state))
+			hud.message_log.append_quest(StoryQuestLog.told_lines(entry, ObjectiveHints.shown, _player.state))
 		var reward: StoryQuestDefinition.Reward = entry.reward()
 		if reward == null:
 			continue

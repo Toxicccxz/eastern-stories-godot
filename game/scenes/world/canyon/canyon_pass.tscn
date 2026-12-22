@@ -537,20 +537,20 @@ layout_path = "res://data/canyon/voxel/pass.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(16, 656)
-metadata/look = {"kind": "mirror", "height": 3.2}
+metadata/look = {"kind": "mirror", "patina": "558576", "colors": ["945b2c", "e6ae54", "4a2a1c"], "height": 3.65}
 metadata/footprint = Vector2(128, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(800, 1728)
-metadata/look = {"kind": "gate_pier", "height": 5.6, "colors": ["8a7a5a", "9a8864", "7a6a4e", "a89470"]}
+metadata/look = {"kind": "gate_pier", "guide_side": 1, "occludes": true, "height": 5.6, "colors": ["785340", "997054", "704435", "bb895c"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(992, 1728)
-metadata/look = {"kind": "gate_pier", "height": 5.6, "colors": ["8a7a5a", "9a8864", "7a6a4e", "a89470"]}
+metadata/look = {"kind": "gate_pier", "guide_side": -1, "occludes": true, "height": 5.6, "colors": ["785340", "997054", "704435", "bb895c"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(1000, 1824)
-metadata/look = {"kind": "winch", "rotation": 0}
+metadata/look = {"kind": "winch", "hoist": "pass_gate", "occludes": true, "rotation": 0}
 metadata/footprint = Vector2(48, 64)

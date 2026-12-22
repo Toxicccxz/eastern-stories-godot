@@ -3,17 +3,20 @@ extends PerformFunction
 
 ## 玄照的「息云」与「留云」（一炷香）。流云杖法的寻常一击，收杖时才回气。
 ## Both names share perform_rules.rest_cloud.numbers. feature/damage.c receive_heal
-## restores current kee up to eff_kee, leaving wounds alone.
+## restores current kee up to eff_kee. Cure part of the wound first, within the same budget.
 const SKILL: StringName = &"cloudstaff"
 const NUMBERS: StringName = &"rest_cloud"
 const FORCE: String = "force"
 const KEE: String = "kee"
+const CURE: String = "cure"
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = NUMBERS
 	label = "「息云」"
-	number_keys = [FORCE, KEE]
+	number_keys = [FORCE, KEE, CURE]
 
 
 func perform(context: SpecialContext) -> bool:
@@ -35,10 +38,12 @@ func perform(context: SpecialContext) -> bool:
 	if attack == null or not attack.is_complete() or not me.is_fighting(target.character_id) or me.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
 		return true
 	var kee: CharacterResourceState = me.state.vitality
-	if attack.forward != null and kee.current < kee.effective:
+	if attack.forward != null and kee.current < kee.maximum:
 		var blow: CombatOrdinaryAttackResult = attack.forward.ordinary_attack_result
 		if blow != null and blow.has_base_result and blow.base_result.outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY]:
-			kee.heal(skill.perform_number(NUMBERS, KEE))
+			var recovery: int = skill.perform_number(NUMBERS, KEE)
+			kee.cure(mini(recovery, skill.perform_number(NUMBERS, CURE)))
+			kee.heal(recovery)
 			context.say(_breath_line(), target.character_id, _color())
 	return true
 
@@ -68,6 +73,6 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: {force} is the cost of one blow, {kee} the most vitality it can restore.
-	return TranslationServer.translate("耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。").format({
-		"force": skill.perform_number(NUMBERS, FORCE), "kee": skill.perform_number(NUMBERS, KEE),
+	return TranslationServer.translate("耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多回 {kee} 点气，其中最多 {cure} 点可补回受伤损失的气上限。").format({
+		"force": skill.perform_number(NUMBERS, FORCE), "kee": skill.perform_number(NUMBERS, KEE), "cure": skill.perform_number(NUMBERS, CURE),
 	})
