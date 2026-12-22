@@ -24,12 +24,9 @@ void fragment() {
 	{
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec2 edge = stone_rect.zw - abs(at.xz - stone_rect.xy);
-		float open = smoothstep(0.0, 4.0, min(edge.x, edge.y));
-		// Outside the sunlit stretch only a floor that asks for it (`grain`) is dressed.
-		float room = grain_at(at.xz) * (1.0 - open);
-		float amount = stone_wear * open + room;
-		if (amount > 0.0 && flag_size.y > 0.07 && flag_size.y < 0.11 && (mat3(INV_VIEW_MATRIX) * NORMAL).y > 0.8 && (room > 0.0 || paved_at(at.xz) > 0.7)) {
-			dress_flag(base, NORMAL, dry_roughness, at, VIEW_MATRIX, amount, room / amount);
+		float amount = stone_wear * smoothstep(0.0, 4.0, min(edge.x, edge.y));
+		if (amount > 0.0 && flag_size.y > 0.07 && flag_size.y < 0.11 && (mat3(INV_VIEW_MATRIX) * NORMAL).y > 0.8 && paved_at(at.xz) > 0.7) {
+			dress_flag(base, NORMAL, dry_roughness, at, VIEW_MATRIX, amount);
 		}
 	}
 #endif

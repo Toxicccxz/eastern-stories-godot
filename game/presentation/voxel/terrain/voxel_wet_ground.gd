@@ -35,12 +35,10 @@ var _look: Dictionary = {}
 var _laid_for := Vector3.ZERO
 
 
-## `wear`: how worn the stones of the sunlit stretch are (`stone_wear`). `grained`: some floor of
-## the map asks for its own `grain`; under a roof the material is used for that alone, never wet.
-func _init(wear: float = 0.0, grained: bool = false) -> void:
+func _init(wear: float = 0.0) -> void:
 	_look = VoxelWeather.part("wet")
 	material = ShaderMaterial.new()
-	material.shader = STONE if wear > 0.0 or grained else GROUND
+	material.shader = STONE if wear > 0.0 else GROUND
 	if wear > 0.0:
 		material.set_shader_parameter("stone_wear", minf(wear, 1.0))
 	streak_material = ShaderMaterial.new()
@@ -69,8 +67,7 @@ func paved_share(kind: String, style: String) -> float:
 	return float(_look.get("ground", {}).get(kind, 0.0))
 
 
-## The paved map from the terrain's cells (centre px -> kind) and each cell's ground style, with
-## the stone's own `grain` (0 .. 1) beside it.
+## The paved map from the terrain's cells (centre px -> kind) and each cell's ground style.
 func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
 	if cells.is_empty():
 		return
@@ -80,15 +77,14 @@ func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
 		low = low.min(cell)
 		high = high.max(cell)
 	var size: Vector2i = (high - low) / 16 + Vector2i.ONE
-	var image: Image = Image.create_empty(size.x, size.y, false, Image.FORMAT_RG8)
+	var image: Image = Image.create_empty(size.x, size.y, false, Image.FORMAT_R8)
 	for cell: Vector2i in cells:
 		var kind: String = cells[cell]
 		var style: Dictionary = style_at.call(cell, kind) if style_at.is_valid() else {}
 		var share := 0.0 if style.has("timber") else paved_share(kind, String(style.get("style", "")))
-		var grain := clampf(float(style.get("grain", 0.0)), 0.0, 1.0)
-		if share > 0.0 or grain > 0.0:
+		if share > 0.0:
 			var at: Vector2i = (cell - low) / 16
-			image.set_pixel(at.x, at.y, Color(share, grain, 0.0))
+			image.set_pixel(at.x, at.y, Color(share, 0.0, 0.0))
 	_both("paved", ImageTexture.create_from_image(image))
 	# A texel's middle is its cell's middle: the map begins half a cell before the first.
 	var origin: Vector2 = (Vector2(low) - Vector2(8.0, 8.0)) / 32.0

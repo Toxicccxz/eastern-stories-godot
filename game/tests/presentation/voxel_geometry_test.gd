@@ -145,6 +145,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	_check_courses(ground,square,failures,true)
 	_check_courses(ground,square,failures,false)
 	_check_old_flags(ground,failures)
+	_check_rough_flags(ground,square,failures)
 	# Switching from loose gravel to packed dirt must not move any later scenery.
 	var soil_levels: Dictionary = {}
 	var gravel_state: int = 0
@@ -494,7 +495,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":56,"failures":failures}
+	return {"assertions":59,"failures":failures}
 
 
 ## The same stone stock, fitted tight in a hall and patched on an old road.
@@ -540,6 +541,47 @@ func _check_courses(ground: VoxelGround, cells: Dictionary[Vector2i,String], fai
 		if hewn and worn and stream!=ground.rng.state:
 			failures.append("moving the joints does not reshuffle later scenery")
 		stream = ground.rng.state
+
+
+## `rough`: flags laid by eye. Turned and off their beds, but each in its own, over the whole floor.
+func _check_rough_flags(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String]) -> void:
+	for seed_at: int in 12:
+		ground.shapes = VoxelGround.Shapes.new()
+		ground.rng.seed = seed_at
+		var laid: Dictionary[Vector2i,bool] = {}
+		ground.slabs(Vector2i(8,8),cells,laid,{"rough":true,"lengths":[1,3],"depths":[1,2],"stones":["8a7e6c"],"bed":"5c5243","crack":"000000","joint":0.045,"broken":0.0,"sunk":0.0,"tufts":0.0})
+		var beds: Array[Transform3D] = []
+		var flags: Array[Transform3D] = []
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]=="5c5243":
+				beds.append_array(batch["transforms"])
+			elif batch["color"]=="8a7e6c":
+				flags.append_array(batch["transforms"])
+		if laid.size()!=23 or flags.size()!=beds.size():
+			failures.append("rough flags cover the floor once, a flag to a bed (%d cells, %d flags, %d beds)" % [laid.size(),flags.size(),beds.size()])
+			return
+		var turned := 0
+		for flag: Transform3D in flags:
+			turned += 1 if absf(flag.basis.x.normalized().z)>0.005 else 0
+			var seated := false
+			for bed: Transform3D in beds:
+				var size := bed.basis.get_scale()
+				var own := absf(flag.origin.x-bed.origin.x)<0.023 and absf(flag.origin.z-bed.origin.z)<0.023
+				for x: float in [-0.5,0.5]:
+					for z: float in [-0.5,0.5]:
+						# A corner may lean over the joint, never into the next flag's middle.
+						var foot := flag*Vector3(x,-0.5,z)
+						own = own and foot.y<=bed.origin.y+size.y*0.5 and absf(foot.x-bed.origin.x)<size.x*0.5+0.05 and absf(foot.z-bed.origin.z)<size.z*0.5+0.05
+				seated = seated or own
+			if not seated:
+				failures.append("a rough flag sits in the mortar of its own bed")
+				return
+		if turned*2<flags.size():
+			failures.append("rough flags lie a little askew")
+			return
+		if ground.shapes.frame!=Transform3D.IDENTITY:
+			failures.append("a rough flag leaves the next frame intact")
+			return
 
 
 func _check_old_flags(ground: VoxelGround, failures: Array[String]) -> void:

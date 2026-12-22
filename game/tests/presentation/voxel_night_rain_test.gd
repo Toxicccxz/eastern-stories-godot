@@ -132,11 +132,6 @@ func _check_wet(tree: SceneTree) -> void:
 	_check(mask.get_size() == Vector2i(2, 2) and is_equal_approx(mask.get_pixel(0, 0).r, 1.0) and is_equal_approx(mask.get_pixel(1, 0).r, 1.0) and is_zero_approx(mask.get_pixel(0, 1).r) and mask.get_pixel(1, 1).r < 0.5 and mask.get_pixel(1, 1).r > 0.0, "the paved map: a texel a cell")
 	var rect: Vector4 = wet.material.get_shader_parameter("paved_rect")
 	_check(rect.is_equal_approx(Vector4(0.0, 0.0, 1.0, 1.0)), "placed on the map: its corner and one over its size (%s)" % str(rect))
-	# A stone floor under a roof asks for its own grain (`grain`): beside the gloss in the paved map.
-	var roofed := VoxelWetGround.new(0.0, true)
-	roofed.lay({Vector2i(8, 8): "floor_yard", Vector2i(24, 8): "floor_wood"} as Dictionary[Vector2i, String], func(_cell: Vector2i, kind: String) -> Dictionary: return {"style": "slabs", "grain": 0.6} if kind == "floor_yard" else {})
-	var grain: Image = (roofed.material.get_shader_parameter("paved") as Texture2D).get_image()
-	_check(roofed.material.shader == VoxelWetGround.STONE and is_zero_approx(float(roofed.material.get_shader_parameter("wet"))) and absf(grain.get_pixel(0, 0).g - 0.6) < 0.01 and is_zero_approx(grain.get_pixel(1, 0).g) and is_zero_approx(mask.get_pixel(0, 0).g), "a roofed stone floor shows its grain, the boards beside it none")
 	# The ground under the pooled colours wears the wet material; a prop's keep the plain one.
 	var shapes := Shapes.new()
 	shapes.ground_material = wet.material

@@ -303,7 +303,9 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 	var worn: float = wear(p)
 	if worn>0.25:
 		_sediment(p,Vector3(width*0.48,0.012,depth*0.48),String(style.get("mud","81775f")),rng.randi())
-	if worn<0.43 or rng.randf()<0.20:
+	if style.get("rough",false):
+		_rough_stone(p,Vector3(width*0.5-0.02,0.09,depth*0.5-0.02),style,worn)
+	elif worn<0.43 or rng.randf()<0.20:
 		var size := Vector3(width*0.5-0.038,0.09,depth*0.5-0.038)
 		var yaw := rng.randf_range(-0.017,0.017)/maxf(size.x,size.z)
 		p += Vector3(rng.randf_range(-0.008,0.008),rng.randf_range(-0.016,0.01),rng.randf_range(-0.008,0.008))
@@ -324,6 +326,53 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 	if foliage != null and (rng.randf()<0.10 or worn>0.15 and rng.randf()<0.25):
 		foliage.plant(p+Vector3(-width*0.25+0.03,0.03,depth*0.19),0,rng.randf_range(0.19,0.40),rng.randf()*TAU)
 
+## `rough`: field stones laid by eye. Each has its own outline with the corners worn off, sits a
+## little turned and a little off its bed, and leaves a broad earthen joint round itself.
+func _rough_stone(p: Vector3, size: Vector3, style: Dictionary, worn: float) -> void:
+	var stones: Array = style.get("worn",STONE) if worn>0.15 else style.get("stones",STONE)
+	var at := p+Vector3(rng.randf_range(-0.025,0.025),rng.randf_range(-0.02,0.015),rng.randf_range(-0.025,0.025))
+	var yaw := rng.randf_range(-0.065,0.065)
+	shapes.shard(parent,at,size,String(stones[rng.randi_range(0,stones.size()-1)]),rng.randi(),yaw)
+	if rng.randf()<float(style.get("cracks",0.08)):
+		var line := Vector3(size.x*rng.randf_range(0.27,0.5),0.008,0.018)
+		shapes.tilted_box(parent,at+Vector3(size.x*rng.randf_range(-0.2,0.2),0.047,0.04),line,String(style.get("crack",mortar_color(style,true))),Vector3(0,rng.randf_range(-0.6,0.6),0))
+
+
+## A flag of a `rough` pavement: near enough a rectangle, but a little turned in an uneven joint,
+## one in a few with its corners gone, some cracked, some broken in two and settled apart.
+func _rough_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dictionary) -> void:
+	_mortar(p,span,style)
+	var stone := Vector3(span.x-joint,0.09,span.z-joint)
+	if rng.randf()<float(style.get("sunk",0.025)):
+		_sediment(p,Vector3(stone.x,0.012,stone.z),String(style.get("mud","81775f")),rng.randi())
+		return
+	# A long flag turns less: its ends would ride over the next course.
+	var turn := 0.05*minf(1.0,1.2/maxf(stone.x,stone.z))
+	var lean := Vector3(rng.randf_range(-0.014,0.014)/stone.z,rng.randf_range(-turn,turn),rng.randf_range(-0.014,0.014)/stone.x)
+	var at := p+Vector3(rng.randf_range(-0.022,0.022),rng.randf_range(-0.02,0.01),rng.randf_range(-0.022,0.022))
+	var frame := shapes.frame
+	shapes.frame = frame*Transform3D(Basis.from_euler(lean),at)
+	if span.x>0.5 and rng.randf()<float(style.get("broken",0.10)):
+		var cut := rng.randf_range(0.35,0.65)
+		var left := stone.x*cut-0.02
+		var right := stone.x*(1.0-cut)-0.02
+		shapes.box(parent,Vector3((left-stone.x)*0.5,0,0),Vector3(left,stone.y,stone.z),tint)
+		shapes.tilted_box(parent,Vector3((stone.x-right)*0.5,-0.012,0),Vector3(right,stone.y,stone.z),tint,Vector3(0,-lean.y*2.0,0))
+	else:
+		if rng.randf()<0.35:
+			shapes.shard(parent,Vector3.ZERO,stone+Vector3(0.04,0,0.04),tint,rng.randi())
+		else:
+			shapes.box(parent,Vector3.ZERO,stone,tint)
+		if rng.randf()<float(style.get("cracks",0.12)):
+			var line := Vector3(stone.x*rng.randf_range(0.35,0.55),0.008,0.018)
+			shapes.tilted_box(parent,Vector3(rng.randf_range(-0.2,0.2)*stone.x,0.046,0),line,String(style.get("crack",mortar_color(style))),Vector3(0,rng.randf_range(-0.6,0.6),0))
+	if style.has("moss") and rng.randf()<float(style.get("moss_chance",0.08)):
+		shapes.box(parent,Vector3(stone.x*0.5,0,0),Vector3(0.04,0.064,stone.z*0.58),String(style["moss"]))
+	shapes.frame = frame
+	if foliage != null and rng.randf()<float(style.get("tufts",0.10)):
+		foliage.plant(p+Vector3(-stone.x*0.5,0.03,stone.z*0.5),0,rng.randf_range(0.19,0.36),rng.randf()*TAU)
+
+
 ## Keep the original centre for wear and weathering. Only the fitted edges move.
 class DressedFlag:
 	var bed: Rect2i
@@ -334,9 +383,9 @@ class DressedFlag:
 
 ## Old 大石板 (layout `ground`: {"style": "slabs", "lengths": [min, max] cells along a row,
 ## "depths": [min, max] cells deep, "stones": [...], "worn": [...], "bed": the joints,
-## "cracks", "broken", "sunk": chances, "moss", "tufts", "grain": how strongly the stone's own
-## grain and worn rim show under a roof, 0 .. 1; out of doors the map's `stone_wear` says}): big
-## flags laid long ago and walked on since (square.c: 整齐地铺著大石板). A whole stretch is laid at once, row by row in random
+## "cracks", "broken", "sunk": chances, "moss", "tufts"}): big flags laid long ago and walked on
+## since (square.c: 整齐地铺著大石板); `rough` ones by eye (_rough_flag), `hewn` ones fitted close
+## (_hewn_flag). A whole stretch is laid at once, row by row in random
 ## lengths and depths, so the joints wander instead of lining up; each stone is a little skewed,
 ## tilted and set high or low, worn at the corners, now and then cracked through, broken in two
 ## or sunk with mud and grass in the gap. No stone crosses a doorway, a building or other ground.
@@ -502,6 +551,9 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 		flag.joint = joint
 		flag.mark = Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
 		flags.append(flag)
+		return
+	if style.get("rough",false):
+		_rough_flag(p,Vector3(across*0.5,0,deep*0.5),joint,tint,style)
 		return
 	# Even fixed-size bricks were fitted by hand. Move the common cut only
 	# when the next stone can take the full depth, never at a step or a door.
