@@ -6,12 +6,10 @@ const HistoricalCombat := preload("res://tests/support/historical_world_combat_f
 const SessionScene := preload(
 	"res://scenes/world/oldpine/oldpine_world_session.tscn"
 )
-const OutdoorScene := preload(
-	"res://scenes/world/oldpine/oldpine_outdoor.tscn"
-)
-const CaveScene := preload(
-	"res://scenes/world/oldpine/oldpine_cave.tscn"
-)
+## Maps carry a TileSet: loaded when used, never preloaded (tileset_preload_errors in
+## tools/ci/repository_checks.py).
+const OUTDOOR_SCENE_PATH: String = "res://scenes/world/oldpine/oldpine_outdoor.tscn"
+const CAVE_SCENE_PATH: String = "res://scenes/world/oldpine/oldpine_cave.tscn"
 const OUTDOOR_PLAYER_START: StringName = (
 	&"oldpine.outdoor.central_clearing.player_start"
 )
@@ -51,7 +49,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 func _test_unconfigured_maps_remain_inert(tree: SceneTree) -> void:
 	var outdoor: WorldMapController = (
-		OutdoorScene.instantiate() as WorldMapController
+		(load(OUTDOOR_SCENE_PATH) as PackedScene).instantiate() as WorldMapController
 	)
 	tree.root.add_child(outdoor)
 	_assert_false(outdoor.is_map_initialized(), "direct Outdoor stays uninitialized without session authorities")
@@ -68,7 +66,7 @@ func _test_unconfigured_maps_remain_inert(tree: SceneTree) -> void:
 	await tree.process_frame
 
 	var cave: WorldMapController = (
-		CaveScene.instantiate() as WorldMapController
+		(load(CAVE_SCENE_PATH) as PackedScene).instantiate() as WorldMapController
 	)
 	tree.root.add_child(cave)
 	_assert_false(cave.is_map_initialized(), "direct Cave stays uninitialized without session authorities")
