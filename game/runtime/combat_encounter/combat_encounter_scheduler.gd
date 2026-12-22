@@ -702,7 +702,7 @@ func _busy_reason(order: StringName, bindings: Array[CombatSliceCharacterBinding
 func _outside_busy_reason(order: StringName, bindings: Array[CombatSliceCharacterBinding]) -> String:
 	var own: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(order))
 	if own != null and own.answers_heavy_miss:
-		return TranslationServer.translate("本门兵器的重招落空后才能收劲。")
+		return TranslationServer.translate("本门兵器或寒雪鞭法的重招落空后才能收劲。")
 	if own != null and not own.in_busy_of.is_empty():
 		var after: PerformFunction = SpecialFunctions.perform(own.in_busy_of)
 		# TRANSLATORS: a battle button greyed: the move ({move}, 「回锋」) can only be played in the busy (忙) another move ({after}, 「玄羽乱舞」) leaves.

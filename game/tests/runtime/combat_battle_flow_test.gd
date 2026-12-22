@@ -309,7 +309,21 @@ func _threat_reminders() -> void:
 	state.marks["学了留形"] = 1
 	state.recovery.mana = CharacterInternalResourceState.new(200, 100)
 	state.spirit = CharacterResourceState.new(100, 100, 100)
-	_check(CombatBattleFlow.new().update(fight).reminder == &"cast.afterimage", "an affordable image")
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "the shadow takes no announced special: no image suggested")
+	# TEST-ONLY: the target's next move a heavy the player knows.
+	Beats._learn(f.bindings[1], Beats.SPRING)
+	var plan := CombatNpcBeatPlan.new(ENEMY)
+	plan.append(CombatNpcBeatPlan.Entry.new(Beats.SPRING_HEAVY, CombatMoveTags.HEAVY, 2))
+	f.scheduler._plans[ENEMY] = plan
+	f.encounter.set_current_target(ENEMY, PLAYER)
+	for _index: int in f.scheduler.decisions().recognise_after:
+		MoveRecognition.note(state, Beats.SPRING_HEAVY)
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "the special comes before the heavy: still none")
+	f.scheduler._pending_labels.clear()
+	_check(CombatBattleFlow.new().update(fight).reminder == &"cast.afterimage", "a recognised heavy, an affordable image")
+	f.encounter._targets[f.encounter._target_index(ENEMY)] = CombatTargetAssignment.new(ENEMY, THIRD) # TEST-ONLY: a companion
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "the heavy is for another: the shadow would wait in vain")
+	f.encounter.set_current_target(ENEMY, PLAYER)
 	spell._no_magic = func(_id: StringName) -> bool: return true
 	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "no spell suggestion in a no-magic room")
 

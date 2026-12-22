@@ -268,9 +268,11 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 	# Only the start of a round, never the hand after a free order or a takeover.
 	if manual or not opening.is_empty() or not beats.spent.is_empty() or (not _before_draw and _reminded_round == scheduler.rounds_completed()):
 		return
-	var threat: bool = not _target.is_empty() and (not scheduler.pending_special_label(_target).is_empty()
-		or _known_tag(scheduler, read, _target) == CombatMoveTags.HEAVY)
-	var ready: StringName = CombatArtReminder.available(scheduler, read, player, _target, threat)
+	var announced: bool = not _target.is_empty() and not scheduler.pending_special_label(_target).is_empty()
+	var blow: bool = _known_tag(scheduler, read, _target) == CombatMoveTags.HEAVY
+	# The shadow takes an ordinary heavy aimed at its caster, never an announced special.
+	var for_shadow: bool = blow and not announced and _fight.current_target_for(_target) in [&"", me]
+	var ready: StringName = CombatArtReminder.available(scheduler, read, player, _target, announced or blow, for_shadow)
 	if not ready.is_empty():
 		_reminded_round = scheduler.rounds_completed()
 		if running or reason in [&"", &"choose"]:

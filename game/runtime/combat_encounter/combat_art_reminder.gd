@@ -22,7 +22,9 @@ static func set_enabled(id: StringName, on: bool) -> void:
 		muted[id] = true
 
 
-static func available(scheduler: CombatEncounterScheduler, read: CombatEncounterRead, player: CombatSliceCharacterBinding, target: StringName, threat: bool) -> StringName:
+## `threat`: the target announces a special or its next move is a heavy the player recognises (束啸
+## answers either). `for_shadow`: that move is a heavy the shadow of 留形 would take.
+static func available(scheduler: CombatEncounterScheduler, read: CombatEncounterRead, player: CombatSliceCharacterBinding, target: StringName, threat: bool, for_shadow: bool) -> StringName:
 	var state: CharacterState = player.state
 	if player.busy.is_busy() or target.is_empty() or not scheduler.can_target(player.character_id, target, read.bindings()):
 		return &""
@@ -34,12 +36,12 @@ static func available(scheduler: CombatEncounterScheduler, read: CombatEncounter
 				var roar: StringName = CombatExertTacticalPolicy.action_id_for(ROAR)
 				if _ready(scheduler, read, roar, CombatTacticalRequest.Category.INTERNAL_FORCE):
 					return roar
-		if not muted.has(IMAGE) and CastService.offered(state, catalog).has(IMAGE) and not scheduler.has_image(player.character_id):
-			var cost: Dictionary = catalog.skill(AfterimageSpell.SKILL).cast_numbers[IMAGE]
-			if state.recovery.mana.current >= cost["mana"] and state.spirit.current >= cost["sen"]:
-				var image: StringName = CombatCastTacticalPolicy.action_id_for(IMAGE)
-				if _ready(scheduler, read, image, CombatTacticalRequest.Category.SPELL):
-					return image
+	if for_shadow and not muted.has(IMAGE) and CastService.offered(state, catalog).has(IMAGE) and not scheduler.has_image(player.character_id):
+		var cost: Dictionary = catalog.skill(AfterimageSpell.SKILL).cast_numbers[IMAGE]
+		if state.recovery.mana.current >= cost["mana"] and state.spirit.current >= cost["sen"]:
+			var image: StringName = CombatCastTacticalPolicy.action_id_for(IMAGE)
+			if _ready(scheduler, read, image, CombatTacticalRequest.Category.SPELL):
+				return image
 	for id: StringName in PerformService.offered(state, catalog):
 		if not supports(id) or muted.has(id):
 			continue

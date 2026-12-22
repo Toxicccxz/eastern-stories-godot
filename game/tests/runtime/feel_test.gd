@@ -180,6 +180,9 @@ func _test_banner_clear(tree: SceneTree, session: WorldSessionController) -> voi
 	var banner: Control = overlay.get_node("MapBanner")
 	var room: Control = overlay.get_node("RoomText")
 	_check(hud.visible, "the HUD shows, the card counts")
+	# TEST-ONLY: the journey's own opening scroll would open among these; only the one below is wanted.
+	hud.growth_moments.take_in()
+	hud.growth_moments.held = true
 	for percent: int in ApplicationUiScale.PERCENTS:
 		tree.root.content_scale_factor = ApplicationUiScale.factor(percent) # TEST-ONLY: what the setting does
 		await tree.process_frame
@@ -205,6 +208,7 @@ func _test_banner_clear(tree: SceneTree, session: WorldSessionController) -> voi
 		scroll.hide()
 		overlay._place_room()
 		_check(room.position == corner, "the room note returns to its corner")
+	hud.growth_moments.held = false
 	tree.root.content_scale_factor = 1.0
 	await tree.process_frame
 

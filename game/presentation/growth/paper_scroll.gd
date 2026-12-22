@@ -58,6 +58,11 @@ func _label(id: String, colour: Color) -> Label:
 @abstract func advance(delta: float) -> void
 
 
+## Up for half its time or more: long enough to have been read.
+func was_read() -> bool:
+	return _age >= _duration * 0.5
+
+
 ## The frame and card can move while a roll is open. Refit without restarting it.
 func fit_hud(card_right: float, panel_top: float) -> void:
 	if _card_right == card_right and _panel_top == panel_top:

@@ -16,6 +16,7 @@ const PERFORM: StringName = &"longpavilion"
 const ACTION: StringName = &"perform.longpavilion"
 const KEY: StringName = &"perform/longpavilion"
 const MARK: String = "学了长亭送人远"
+const WHIP_HEAVY: StringName = &"es2:daemon/skill/snowwhip/kuang-feng-zhou-xue"
 const GUARD_MOVE: StringName = &"es2:daemon/skill/spring-blade/cai-die-zhuo-ren-yi"
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -41,6 +42,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_only_the_earned_hand()
 	_test_refusals()
 	_test_guardian()
+	_test_guardian_whip()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -187,6 +189,33 @@ func _test_guardian() -> void:
 			_check(f.scheduler.busy_opening(f.bindings).is_empty(), "no second answer while cooling down")
 			_check(f.scheduler.player_tactics().cooldown_left(action) == 2, "two rounds left after the current round: %d" % f.scheduler.player_tactics().cooldown_left(action))
 		_check(f.scheduler.busy_opening(f.bindings).is_empty(), "once per miss")
+
+
+## The whip it was taught with takes it too, so a guardian whose school teaches no weapon art (花紫会,
+## 逍遥派), who has no school or who left it has a use for the lesson. Another school's art is still none.
+func _test_guardian_whip() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var schools: Array[StringName] = [&""]
+	for school: StringName in catalog._families:
+		schools.append(school)
+	_check(schools.has(&"family.huazi") and schools.has(&"family.xiaoyao"), "the schools with no weapon art among them")
+	var able: int = 0
+	for school: StringName in schools:
+		var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+		var state: CharacterState = f.bindings[0].state
+		state.family = FamilyState.new(school, 2)
+		state.marks["学了收劲"] = 1
+		Beats._learn(f.bindings[0], &"snowwhip", 20) # TEST-ONLY: ridden by the fixture's sword, as SPRING is
+		able += 1 if PerformService.offered(state, catalog).has(&"retract") else 0
+		if school in [&"", &"family.huazi"]:
+			f.scheduler.configure_beats(Beats._modern().with_heavy(1, 30), func(_id: StringName) -> int: return 1)
+			_advance(f)
+			_check(f.scheduler.choose_attack(WHIP_HEAVY, f.bindings), "school 「%s」: a heavy with the whip" % school)
+			_advance(f)
+			_check(f.scheduler.busy_opening(f.bindings) == &"perform.retract", "school 「%s」: missed, 收劲 may answer" % school)
+			Beats._learn(f.bindings[0], SPRING)
+			_check(not PerformService.offered(state, catalog).has(&"retract"), "school 「%s」: not with another school's blade" % school)
+	_check(able == schools.size(), "every guardian has a weapon 收劲 works with (%d of %d)" % [able, schools.size()])
 
 
 ## Untaught or short of force: refused, no force spent.
