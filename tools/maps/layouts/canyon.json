@@ -978,6 +978,9 @@
               }
             }
           ],
+          ["blocked", "canyon.camp1", ["rel", 0.28, 0.03], 1.0, 1.0, {"look": {"kind": "wine_jars", "count": 3}}],
+          ["blocked", "canyon.camp3", ["rel", 0.23, 0.045], 1.0, 1.0, {"look": {"kind": "baskets", "sewing": true}}],
+          ["blocked", "canyon.camp4", ["rel", 0.30, 0.955], 1.0, 1.0, {"look": {"kind": "wine_jars", "count": 4, "tipped": 1}}],
           [
             "blocked",
             "canyon.camp4",

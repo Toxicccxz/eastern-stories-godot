@@ -4,6 +4,9 @@ extends RefCounted
 ## Native street traffic. The path and the clock decide each departure, never a random
 ## stream or a camera. No actor here belongs to a roster or a save.
 class Role:
+	## Centre of a carried basket from the shoulder, in map pixels.
+	const BASKET := Vector2(9.28, 33.92)
+
 	var title: String
 	var card: String
 	var lines: Array[String] = []
@@ -11,6 +14,13 @@ class Role:
 	var load_kind: String
 	var chair: Dictionary
 	var bodies: int = 1
+
+	## Half of a pair's spacing in map pixels: beside each other on patrol,
+	## one in front of the other carrying a chair.
+	func offset_px() -> Vector2:
+		if bodies == 1:
+			return Vector2.ZERO
+		return Vector2(20.48, 0) if chair.is_empty() else Vector2(0, 52.48)
 
 
 class Route:

@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	session.set_process(false)
 	session.configure_npc_ambience_random_source(SouthRoad.Still.new()) # TEST-ONLY: nobody chats or wanders
 	_test_clear_of(session)
+	_test_present(session)
 	_test_static_nodes(session)
 	await _test_grids_follow_doors(tree, session)
 	await _test_fight_bindings(tree, session)
@@ -60,6 +61,27 @@ func _test_clear_of(session: WorldSessionController) -> void:
 	var centre: Vector2 = grid.center_of(cells[0])
 	_check(WorldNpcWalker._clear_of(grid, [cells[0]], [centre + Vector2(WorldNpcWalker.KEEP_CLEAR, 0.0)]) == [cells[0]], "a body exactly KEEP_CLEAR away leaves the cell free")
 	_check(WorldNpcWalker._clear_of(grid, [cells[0]], [centre + Vector2(WorldNpcWalker.KEEP_CLEAR - 0.01, 0.0)]).is_empty(), "a body just inside KEEP_CLEAR takes it")
+
+
+## The interaction prompt used to query present() for every resident in town.
+## Compare the set for each occupied street, including repeated and named NPCs.
+func _test_present(session: WorldSessionController) -> void:
+	var map := _map(session, &"city.main")
+	var zones: Dictionary[StringName, bool] = {}
+	var kinds: Dictionary[StringName, bool] = {}
+	for npc: NpcRuntimeState in map.npcs.residents:
+		zones[npc.world_location().zone_id] = true
+		kinds[NpcDefinition.unnamed_id(npc.definition().definition_id)] = true
+	_check(zones.size() > 1, "the city has people on different streets")
+	for zone: StringName in zones:
+		var expected: Array[StringName] = []
+		for kind: StringName in kinds:
+			if map.npcs.npc_present_in_zone(kind, zone, true):
+				expected.append(kind)
+		var found := map.npcs.standing_kinds(zone)
+		expected.sort()
+		found.sort()
+		_check(found == expected, "%s offers exactly the same standing speakers, once per kind" % zone)
 
 
 ## What the map keeps is what a walk of its whole tree finds.
