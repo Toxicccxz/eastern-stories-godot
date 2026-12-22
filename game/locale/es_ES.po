@@ -52344,3 +52344,270 @@ msgstr "Manos que devuelven la primavera"
 
 msgid "悬壶济世"
 msgstr "Cuelga la calabaza y salva al mundo"
+
+msgid "新茶 · 帮拣花瓣"
+msgstr "Té nuevo · Ayudar a quitar los pétalos"
+
+msgid "香茗坊檐下 · 看看"
+msgstr "Alero de Hoja Dulce · Mirar"
+
+msgid "渡口茶篓 · 帮垫木条"
+msgstr "Cesto de té del embarcadero · Ayudar a poner los listones"
+
+msgid "渡口货堆 · 看看"
+msgstr "Carga del embarcadero · Mirar"
+
+msgid "鲜肉摊"
+msgstr "Puesto de carne fresca"
+
+msgid "认肉"
+msgstr "Distinguir los cortes"
+
+msgid "你比了比案上的两块肉。后腰肉的纹路细些，跟牛头招牌底下郑屠夫刀上的那块一样。\n"
+msgstr "Comparas los dos cortes sobre la tabla. El lomo bajo tiene la fibra más fina, igual que la carne que corta Zheng bajo el letrero de la cabeza de buey.\n"
+
+msgid "新茶摊"
+msgstr "Puesto de té nuevo"
+
+msgid "试茶"
+msgstr "Probar el té"
+
+msgid "摊主斟了浅浅一盏。入口微涩，咽下去，舌根慢慢泛起了甜味。\n"
+msgstr "El vendedor te sirve apenas un sorbo. El té es algo áspero al principio. Al tragar, asoma despacio un dulzor al fondo de la lengua.\n"
+
+msgid "摊主拿盏盖扇来一缕清香：“闻见了么？想喝碧海银针，得去香茗坊问茶博士。”\n"
+msgstr "Con la tapa de la taza, el vendedor te acerca un soplo de aroma fresco. \"¿Lo siente? Si quiere probar la Aguja de plata del mar de jade, pregúntele al mozo del té en Hoja Dulce\".\n"
+
+msgid "糕点摊"
+msgstr "Puesto de pastelitos"
+
+msgid "尝糕"
+msgstr "Probar un pastelito"
+
+msgid "你咬下一小块桂花糕，又想起了那盏新茶的回甘。卖糕姑娘笑着拿扇子指了指茶摊。\n"
+msgstr "Un bocado del pastelito de osmanto te recuerda el dulzor que dejó el té nuevo. La vendedora sonríe y señala el puesto de té con el abanico.\n"
+
+msgid "你拈起一小块切来试吃的糕。扇子一摇，桂花糖粘了你一指头。\n"
+msgstr "Coges un trocito de pastel que han cortado para probar. Al primer golpe de abanico, ya tienes un dedo cubierto de azúcar de osmanto.\n"
+
+msgid "挑菜"
+msgstr "Elegir verduras"
+
+msgid "你拨开沾着泥的菜根，里头藏着一只青蛙。它蹬了你一手水，跳进了隔壁的空篓。\n"
+msgstr "Apartas las raíces llenas de tierra y descubres una rana escondida. De una patada te salpica toda la mano y salta al cesto vacío de al lado.\n"
+
+msgid "陶器摊"
+msgstr "Puesto de cerámica"
+
+msgid "听瓷声"
+msgstr "Oír la porcelana"
+
+msgid "你屈指一叩，青碗清响，白碗却哑。迎着光一照，碗沿有条细得像头发的裂纹。\n"
+msgstr "Das un golpecito con el nudillo. El cuenco verde suena claro, el blanco da un sonido sordo. A contraluz ves en el borde una grieta fina como un cabello.\n"
+
+msgid "草编摊"
+msgstr "Artesanías de paja"
+
+msgid "试草鞋"
+msgstr "Probarse las sandalias"
+
+msgid "你套上一只草鞋，踩了两脚。鞋底编得密，走泓水岸边的湿石头正合适。\n"
+msgstr "Te calzas una sandalia de paja y pisas fuerte un par de veces. El trenzado apretado de la suela es ideal para las piedras mojadas de la orilla del Río Hondo.\n"
+
+msgid "鲜果摊"
+msgstr "Puesto de fruta fresca"
+
+msgid "掂果子"
+msgstr "Sopesar la fruta"
+
+msgid "你两手各掂一只橘子。小的倒重些，轻轻一捏，指尖都是橘油的香气。\n"
+msgstr "Sopesas una mandarina en cada mano. La más pequeña pesa más. Apenas la aprietas, el aceite de la cáscara te perfuma los dedos.\n"
+
+msgid "玩具摊"
+msgstr "Puesto de juguetes"
+
+msgid "吹风车"
+msgstr "Soplar el molinillo"
+
+msgid "你朝风车吹了口气。它转了半圈，泓水上来的一阵风又把它吹得倒转起来。\n"
+msgstr "Soplas el molinillo. Da media vuelta y una ráfaga del Río Hondo lo hace girar al revés.\n"
+
+msgid "渡口船户"
+msgstr "Casa del barquero"
+
+msgid "你叩了叩门。灶膛里噼啪一响：赶早船的饭还没焖好呢！"
+msgstr "Llamas a la puerta. Crepita el fogón. \"¡Todavía no está listo el arroz para los del primer barco!\""
+
+msgid "你叩了叩门。里头有人应道：过江？去岸上找船夫，别往水里蹚！"
+msgstr "Llamas a la puerta. Alguien responde desde dentro: \"¿Quiere cruzar? ¡Busque al barquero en la orilla, no se meta en el agua!\""
+
+msgid "你叩了叩门。一个孩子喊道：爹，蓑衣挂外头，莫又滴一地水！"
+msgstr "Llamas a la puerta. Un niño grita: \"¡Papá, cuelga la capa de paja fuera, que vas a mojar todo el suelo otra vez!\""
+
+msgid "你叩了叩门。有人低声哄道：睡吧，是泓水的浪在敲门呢。"
+msgstr "Llamas a la puerta. Una voz arrulla: \"Duérmete, son las olas del Río Hondo las que llaman\"."
+
+msgid "货棚"
+msgstr "Cobertizo de carga"
+
+msgid "你叩了叩门。里头有人在数：一篓、两篓……唉，又得从头数了！"
+msgstr "Llamas a la puerta. Dentro, alguien cuenta: \"Un cesto, dos cestos... ¡Ay, otra vez a empezar de cero!\""
+
+msgid "你叩了叩门。里头喊道：茶篓往上码，底下的席子返潮！"
+msgstr "Llamas a la puerta. Gritan desde dentro: \"¡Poned los cestos de té arriba, que las esteras de abajo están húmedas!\""
+
+msgid "你叩了叩门。算盘一响：这船的货齐了，封门！"
+msgstr "Llamas a la puerta. Repica un ábaco. \"¡Ya está toda la carga de este barco! ¡Sellad la puerta!\""
+
+msgid "你叩了叩门。铁锁晃了晃。门板那头，老鼠还在啃麻绳。"
+msgstr "Llamas a la puerta. Se balancea el candado de hierro. Del otro lado, los ratones siguen royendo la cuerda de cáñamo."
+
+msgid "东街人家"
+msgstr "Casa de la calle Este"
+
+msgid "你叩了叩门。里头问：约了一道采茶的？她早走啦！"
+msgstr "Llamas a la puerta. Preguntan desde dentro: \"¿Había quedado con ella para recoger té? ¡Se ha ido hace rato!\""
+
+msgid "你叩了叩门。有人隔窗指着街对面：找张家的？瞧那对石狮子。"
+msgstr "Llamas a la puerta. Alguien señala la otra acera desde la ventana: \"¿Busca a los Zhang? Mire esos dos leones de piedra\"."
+
+msgid "你叩了叩门。碗筷一阵响：快洗手，指头上还沾着茶汁呢！"
+msgstr "Llamas a la puerta. Traquetean los cuencos y los palillos. \"¡Lávate las manos, todavía tienes los dedos manchados del jugo de las hojas de té!\""
+
+msgid "你叩了叩门。门里有人轻声说：嘘，明儿还得早起采茶呢。"
+msgstr "Llamas a la puerta. Una voz susurra del otro lado: \"Shhh, mañana hay que madrugar para recoger té\"."
+
+msgid "茶场晒棚"
+msgstr "Secadero de té"
+
+msgid "你叩了叩门。里头竹匾磕得响：等露水干了再往外抬！"
+msgstr "Llamas a la puerta. Chocan las bandejas de bambú. \"¡Esperad a que se seque el rocío para sacarlas!\""
+
+msgid "你叩了叩门。里头的人忙着翻茶：问碧海银针？上香茗坊去！"
+msgstr "Llamas a la puerta. Dentro siguen volteando las hojas. \"¿Pregunta por la Aguja de plata del mar de jade? ¡Vaya a Hoja Dulce!\""
+
+msgid "你叩了叩门。沙沙一阵响，最后一匾茶也收了进来。"
+msgstr "Llamas a la puerta. Susurran las hojas al entrar la última bandeja de té."
+
+msgid "你叩了叩门。无人应声，门缝里透着一丝茶香。"
+msgstr "Llamas a la puerta. Nadie responde. Por la rendija se cuela un leve aroma a té."
+
+msgid "新茶"
+msgstr "Té nuevo"
+
+msgid "帮拣花瓣"
+msgstr "Ayudar a quitar los pétalos"
+
+msgid "你伸袖挡住花雨，跟她一道拣净了新茶。她抓了一把茶叶给你，笑道：“这下，楼上那几位可猜不出什么花香了！”\n"
+msgstr "Con la manga detienes la lluvia de pétalos y la ayudas a limpiar el té nuevo. Te da un puñado de hojas y se ríe: \"¡A ver si los de arriba adivinan ahora a qué flor huele!\"\n"
+
+msgid "香茗坊檐下"
+msgstr "Alero de Hoja Dulce"
+
+msgid "楼上传来争论声。一个说茶里有花香，一个说没有。你看了看自己的衣袖。\n"
+msgstr "Arriba discuten. Uno dice que el té huele a flores, otro que no. Te miras la manga.\n"
+
+msgid "茶篓早收了。檐下晾着一方白布，四角各打了个结，正好蒙住篓口。\n"
+msgstr "Ya se han llevado el cesto de té. Bajo el alero se seca un paño blanco con un nudo en cada esquina, justo a la medida de la boca del cesto.\n"
+
+msgid "渡口茶篓"
+msgstr "Cesto de té del embarcadero"
+
+msgid "帮垫木条"
+msgstr "Ayudar a poner los listones"
+
+msgid "你趁脚夫抬起茶篓，把两根木条塞进篓底。泓水又打上来一排浪，正从篓下钻过。\n脚夫抹了把汗：“要过江？给船夫两文就成。”\n"
+msgstr "En cuanto el cargador levanta el cesto de té, deslizas dos listones por debajo. Las olas del Río Hondo vuelven a romper en la orilla y pasan bajo el cesto.\nEl cargador se seca el sudor. \"¿Quiere cruzar? Con dos wen para el barquero basta\".\n"
+
+msgid "渡口货堆"
+msgstr "Carga del embarcadero"
+
+msgid "等船的货底下都垫了木条。最外头那两根，一头干，一头湿，正是你垫的。\n"
+msgstr "Toda la carga que espera el barco descansa sobre listones. Los dos de la orilla, secos de una punta y mojados de la otra, son los que pusiste tú.\n"
+
+msgid "茶篓已上了船。岸边留着一圈湿印，几片茶叶在水洼里慢慢舒展开来。\n"
+msgstr "El cesto de té ya está a bordo. Queda un círculo húmedo en la orilla y unas hojas de té se abren despacio en un charco.\n"
+
+msgid "拣茶女"
+msgstr "Escogedora de té"
+
+msgid "她手指翻飞，才拣净一层新茶，檐上又飘下几瓣花。\n"
+msgstr "Sus dedos vuelan. Apenas termina de limpiar una capa de té nuevo, caen más pétalos del alero.\n"
+
+msgid "渡口脚夫"
+msgstr "Cargador del embarcadero"
+
+msgid "他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n"
+msgstr "Con un trapo viejo sobre el hombro, sostiene el cesto de té en vilo, un lado más alto que el otro. No le queda una mano libre.\n"
+
+msgid "挑茶的"
+msgstr "Cargador de té"
+
+msgid "新茶来喽，给香茗坊让条道！"
+msgstr "¡Paso al té nuevo para Hoja Dulce!"
+
+msgid "这一担，连篓子都香了！"
+msgstr "¡Con esta carga hasta los cestos huelen bien!"
+
+msgid "弯儿急，当心扁担！"
+msgstr "¡Curva cerrada, cuidado con la vara!"
+
+msgid "送货的"
+msgstr "Repartidor"
+
+msgid "渡口刚卸的货，借过！"
+msgstr "¡Paso, carga recién desembarcada!"
+
+msgid "泓水浪大，湿了半截裤腿。"
+msgstr "Las olas del Río Hondo me han mojado hasta las rodillas."
+
+msgid "先送菜，再回去扛米。"
+msgstr "Primero reparto la verdura, luego vuelvo a por el arroz."
+
+msgid "买只草编的，哄孩子去。"
+msgstr "Compraré uno de paja para alegrar al niño."
+
+msgid "叫卖的"
+msgstr "Vendedor ambulante"
+
+msgid "热糕出笼喽！"
+msgstr "¡Pastelitos calientes, recién salidos del vapor!"
+
+msgid "赶早啊，第一锅茶开了！"
+msgstr "¡Madrugadores, ya hierve el primer té!"
+
+msgid "楼上那盘棋，还没下完？"
+msgstr "¿Aún siguen con esa partida arriba?"
+
+msgid "碧海银针？问茶博士去。"
+msgstr "¿La Aguja de plata del mar de jade? Pregunte al mozo del té."
+
+msgid "肉铺对面，认准那块金匾。"
+msgstr "Frente a la carnicería, busque el letrero dorado."
+
+msgid "赶船的"
+msgstr "Pasajera con prisa"
+
+msgid "替我喊一声，船家等等！"
+msgstr "¡Dígale al barquero que me espere!"
+
+msgid "给对岸的娘捎了包茶。"
+msgstr "Llevo un paquete de té para mi madre al otro lado del río."
+
+msgid "这担得赶在天黑前过江。"
+msgstr "Esta carga tiene que cruzar antes de que oscurezca."
+
+msgid "南边传来一声长吆喝：“开市喽！头锅新茶，头笼热糕——”"
+msgstr "Del sur llega un largo pregón: \"¡Abre el mercado! ¡Primera tetera de té nuevo, primera tanda de pastelitos calientes...!\""
+
+msgid "南边卖肉的嗓门大，还是盖不住那声“新茶哎，先尝后买！”"
+msgstr "Por más que grita el carnicero al sur, se oye por encima de su voz: \"¡Té nuevo! ¡Pruébelo antes de comprar!\""
+
+msgid "南边的叫卖声渐渐稀了。有人隔街喊：“收担子，赶船喽！”"
+msgstr "Al sur se van apagando los pregones. Alguien grita desde la otra acera: \"¡Recoged los cestos, que se nos va el barco!\""
+
+msgid "怎么今儿茶香里还带着肉味？"
+msgstr "¿Por qué hoy el té huele también a carne?"
+
+msgid "郑屠夫也开门了呗！"
+msgstr "¡Pues porque el carnicero Zheng también ha abierto!"

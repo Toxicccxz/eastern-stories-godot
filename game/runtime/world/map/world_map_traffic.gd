@@ -20,6 +20,7 @@ var feet: Dictionary[StringName, Foot] = {}
 var _map: WorldMapController
 var _seed: int
 var _gone: Dictionary[StringName, bool] = {}
+var _heard_calls: Dictionary[StringName, bool] = {}
 var _heard: Dictionary[int, bool] = {}
 var _answer: StreetSchedule.Exchange
 var _delay: float
@@ -71,6 +72,7 @@ func _drop(id: StringName) -> void:
 func reset_hour() -> void:
 	_last_time = -1.0
 	_challenged = false
+	_heard_calls.clear()
 	_heard.clear()
 	_answer = null
 	_gone.clear()
@@ -132,6 +134,16 @@ func _say(npc: NpcRuntimeState, text: String) -> void:
 
 
 func _converse(delta: float) -> void:
+	# A distant cry belongs to a street, even if the nearest walker is
+	# still around the corner. Hear it once per phase, also on arrival by coach.
+	for cry: StreetSchedule.Call in book.calls:
+		if _heard_calls.has(cry.zone) or not cry.phases.has(_phase):
+			continue
+		if _map.player_runtime().world_location().zone_id == cry.zone and _map.hud() != null:
+			_heard_calls[cry.zone] = true
+			_map.hud().append_log_lines([tr(cry.line)])
+			_cooldown = 2.8
+			return
 	_cooldown -= delta
 	if _answer != null:
 		_delay -= delta

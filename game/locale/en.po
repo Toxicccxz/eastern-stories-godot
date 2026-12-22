@@ -53599,3 +53599,270 @@ msgstr "Hand That Brings Back Spring"
 
 msgid "悬壶济世"
 msgstr "Gourd Hung Out to Save the World"
+
+msgid "新茶 · 帮拣花瓣"
+msgstr "Fresh Tea · Pick out petals"
+
+msgid "香茗坊檐下 · 看看"
+msgstr "Sweetleaf Eaves · Look"
+
+msgid "渡口茶篓 · 帮垫木条"
+msgstr "Tea Baskets at the Ferry · Slip slats underneath"
+
+msgid "渡口货堆 · 看看"
+msgstr "Cargo at the Ferry · Look"
+
+msgid "鲜肉摊"
+msgstr "Meat Stall"
+
+msgid "认肉"
+msgstr "Compare cuts"
+
+msgid "你比了比案上的两块肉。后腰肉的纹路细些，跟牛头招牌底下郑屠夫刀上的那块一样。\n"
+msgstr "You compare two cuts on the block. The loin has a finer grain, just like the cut under Butcher Zheng's blade by the ox-head sign.\n"
+
+msgid "新茶摊"
+msgstr "New Tea Stall"
+
+msgid "试茶"
+msgstr "Sample the tea"
+
+msgid "摊主斟了浅浅一盏。入口微涩，咽下去，舌根慢慢泛起了甜味。\n"
+msgstr "The seller pours you a shallow cup. A little sharp at first, the tea leaves a sweetness at the back of your tongue.\n"
+
+msgid "摊主拿盏盖扇来一缕清香：“闻见了么？想喝碧海银针，得去香茗坊问茶博士。”\n"
+msgstr "The seller wafts the scent your way with the lid. \"Smell that? For Sea-Jade Silver Needle, ask the tea waiter at Sweetleaf Teahouse.\"\n"
+
+msgid "糕点摊"
+msgstr "Cake Stall"
+
+msgid "尝糕"
+msgstr "Try a cake"
+
+msgid "你咬下一小块桂花糕，又想起了那盏新茶的回甘。卖糕姑娘笑着拿扇子指了指茶摊。\n"
+msgstr "A bite of osmanthus cake brings back the sweetness of that cup of new tea. The girl grins and points her fan at the tea stall.\n"
+
+msgid "你拈起一小块切来试吃的糕。扇子一摇，桂花糖粘了你一指头。\n"
+msgstr "You pick up a sliver of cake set out for tasting. One wave of the fan and your finger is sticky with osmanthus sugar.\n"
+
+msgid "挑菜"
+msgstr "Pick out greens"
+
+msgid "你拨开沾着泥的菜根，里头藏着一只青蛙。它蹬了你一手水，跳进了隔壁的空篓。\n"
+msgstr "You part the muddy roots and find a frog. It kicks water all over your hand and leaps into the empty basket next door.\n"
+
+msgid "陶器摊"
+msgstr "Pottery Stall"
+
+msgid "听瓷声"
+msgstr "Tap the bowls"
+
+msgid "你屈指一叩，青碗清响，白碗却哑。迎着光一照，碗沿有条细得像头发的裂纹。\n"
+msgstr "You tap the bowls with a knuckle. The blue one rings, the white one gives a dull clunk. Held up to the light, its rim shows a hairline crack.\n"
+
+msgid "草编摊"
+msgstr "Straw Goods"
+
+msgid "试草鞋"
+msgstr "Try on sandals"
+
+msgid "你套上一只草鞋，踩了两脚。鞋底编得密，走泓水岸边的湿石头正合适。\n"
+msgstr "You slip on a straw sandal and stamp twice. A tight weave, just the thing for the wet stones along the Deepwater.\n"
+
+msgid "鲜果摊"
+msgstr "Fruit Stall"
+
+msgid "掂果子"
+msgstr "Weigh in hand"
+
+msgid "你两手各掂一只橘子。小的倒重些，轻轻一捏，指尖都是橘油的香气。\n"
+msgstr "You heft a tangerine in each hand. The smaller one weighs more. A gentle squeeze leaves the scent of citrus oil on your fingers.\n"
+
+msgid "玩具摊"
+msgstr "Toy Stall"
+
+msgid "吹风车"
+msgstr "Blow on the pinwheel"
+
+msgid "你朝风车吹了口气。它转了半圈，泓水上来的一阵风又把它吹得倒转起来。\n"
+msgstr "You blow the pinwheel half a turn. A gust off the Deepwater sends it spinning the other way.\n"
+
+msgid "渡口船户"
+msgstr "Ferryman's House"
+
+msgid "你叩了叩门。灶膛里噼啪一响：赶早船的饭还没焖好呢！"
+msgstr "You knock. The hearth crackles. \"Rice for the early boat's still cooking!\""
+
+msgid "你叩了叩门。里头有人应道：过江？去岸上找船夫，别往水里蹚！"
+msgstr "You knock. A voice answers, \"Crossing over? Find the ferryman on the bank. Don't go wading in!\""
+
+msgid "你叩了叩门。一个孩子喊道：爹，蓑衣挂外头，莫又滴一地水！"
+msgstr "You knock. A child calls, \"Pa, hang your rain cape outside! Don't drip all over the floor again!\""
+
+msgid "你叩了叩门。有人低声哄道：睡吧，是泓水的浪在敲门呢。"
+msgstr "You knock. Someone murmurs, \"Go to sleep. It's only the waves of the Deepwater knocking.\""
+
+msgid "货棚"
+msgstr "Freight Shed"
+
+msgid "你叩了叩门。里头有人在数：一篓、两篓……唉，又得从头数了！"
+msgstr "You knock. Someone inside is counting. \"One basket, two baskets... Oh, now I've got to start over!\""
+
+msgid "你叩了叩门。里头喊道：茶篓往上码，底下的席子返潮！"
+msgstr "You knock. A shout from inside. \"Stack the tea baskets higher! The mats underneath are damp!\""
+
+msgid "你叩了叩门。算盘一响：这船的货齐了，封门！"
+msgstr "You knock. Abacus beads clack. \"That's the whole boatload. Seal it up!\""
+
+msgid "你叩了叩门。铁锁晃了晃。门板那头，老鼠还在啃麻绳。"
+msgstr "You knock. The iron lock rattles. On the other side, rats keep gnawing at a hemp rope."
+
+msgid "东街人家"
+msgstr "East Street Home"
+
+msgid "你叩了叩门。里头问：约了一道采茶的？她早走啦！"
+msgstr "You knock. \"Were you going to pick tea together? She's long gone!\""
+
+msgid "你叩了叩门。有人隔窗指着街对面：找张家的？瞧那对石狮子。"
+msgstr "You knock. A hand points across the street through a window. \"Looking for the Zhangs? See those two stone lions?\""
+
+msgid "你叩了叩门。碗筷一阵响：快洗手，指头上还沾着茶汁呢！"
+msgstr "You knock. Bowls and chopsticks clatter. \"Wash your hands! You've still got tea juice on your fingers!\""
+
+msgid "你叩了叩门。门里有人轻声说：嘘，明儿还得早起采茶呢。"
+msgstr "You knock. A voice whispers, \"Shh. We've got to be up early to pick tea tomorrow.\""
+
+msgid "茶场晒棚"
+msgstr "Tea Drying Shed"
+
+msgid "你叩了叩门。里头竹匾磕得响：等露水干了再往外抬！"
+msgstr "You knock. Bamboo trays clack inside. \"Wait for the dew to dry before you take them out!\""
+
+msgid "你叩了叩门。里头的人忙着翻茶：问碧海银针？上香茗坊去！"
+msgstr "You knock. A worker turning the leaves calls, \"Sea-Jade Silver Needle? Try Sweetleaf Teahouse!\""
+
+msgid "你叩了叩门。沙沙一阵响，最后一匾茶也收了进来。"
+msgstr "You knock. With a rustle, the last tray of tea comes in."
+
+msgid "你叩了叩门。无人应声，门缝里透着一丝茶香。"
+msgstr "You knock. No answer. A faint scent of tea drifts through the crack."
+
+msgid "新茶"
+msgstr "Fresh Tea"
+
+msgid "帮拣花瓣"
+msgstr "Pick out petals"
+
+msgid "你伸袖挡住花雨，跟她一道拣净了新茶。她抓了一把茶叶给你，笑道：“这下，楼上那几位可猜不出什么花香了！”\n"
+msgstr "You shield the fresh tea with your sleeve and help her pick out the last petals. She gives you a handful of leaves with a laugh. \"Now let's see if those folk upstairs can name the flower!\"\n"
+
+msgid "香茗坊檐下"
+msgstr "Sweetleaf Eaves"
+
+msgid "楼上传来争论声。一个说茶里有花香，一个说没有。你看了看自己的衣袖。\n"
+msgstr "An argument drifts down from upstairs. One swears the tea smells of flowers. Another swears it doesn't. You glance at your sleeve.\n"
+
+msgid "茶篓早收了。檐下晾着一方白布，四角各打了个结，正好蒙住篓口。\n"
+msgstr "The baskets are gone. A white cloth hangs drying under the eaves, knotted at each corner to fit snugly over a basket.\n"
+
+msgid "渡口茶篓"
+msgstr "Tea Baskets at the Ferry"
+
+msgid "帮垫木条"
+msgstr "Slip slats underneath"
+
+msgid "你趁脚夫抬起茶篓，把两根木条塞进篓底。泓水又打上来一排浪，正从篓下钻过。\n脚夫抹了把汗：“要过江？给船夫两文就成。”\n"
+msgstr "As the porter lifts the basket, you slip two slats beneath it. Another wave rolls in off the Deepwater and runs right underneath.\nThe porter wipes his brow. \"Going across? Two wen for the ferryman will do it.\"\n"
+
+msgid "渡口货堆"
+msgstr "Cargo at the Ferry"
+
+msgid "等船的货底下都垫了木条。最外头那两根，一头干，一头湿，正是你垫的。\n"
+msgstr "All the cargo waiting for the boat now rests on slats. The outermost pair, wet at one end and dry at the other, are yours.\n"
+
+msgid "茶篓已上了船。岸边留着一圈湿印，几片茶叶在水洼里慢慢舒展开来。\n"
+msgstr "The tea baskets are aboard. A wet ring marks the bank. A few tea leaves slowly unfurl in a puddle.\n"
+
+msgid "拣茶女"
+msgstr "Tea Sorter"
+
+msgid "她手指翻飞，才拣净一层新茶，檐上又飘下几瓣花。\n"
+msgstr "Her fingers fly. No sooner has she sorted one layer of fresh tea than more petals drift down from the eaves.\n"
+
+msgid "渡口脚夫"
+msgstr "Ferry Porter"
+
+msgid "他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n"
+msgstr "An old cloth pads his shoulder. He struggles to hold a tea basket level, both hands full.\n"
+
+msgid "挑茶的"
+msgstr "Tea Carrier"
+
+msgid "新茶来喽，给香茗坊让条道！"
+msgstr "Fresh tea coming through! Make way for Sweetleaf!"
+
+msgid "这一担，连篓子都香了！"
+msgstr "Even the baskets smell sweet today!"
+
+msgid "弯儿急，当心扁担！"
+msgstr "Sharp turn! Mind the pole!"
+
+msgid "送货的"
+msgstr "Delivery Hand"
+
+msgid "渡口刚卸的货，借过！"
+msgstr "Fresh off the boat! Coming through!"
+
+msgid "泓水浪大，湿了半截裤腿。"
+msgstr "Rough on the Deepwater. Wet up to my knees."
+
+msgid "先送菜，再回去扛米。"
+msgstr "Greens first, then back for the rice."
+
+msgid "买只草编的，哄孩子去。"
+msgstr "A little straw toy will cheer the child up."
+
+msgid "叫卖的"
+msgstr "Hawker"
+
+msgid "热糕出笼喽！"
+msgstr "Hot cakes, fresh from the steamer!"
+
+msgid "赶早啊，第一锅茶开了！"
+msgstr "Early birds! First pot of tea's boiling!"
+
+msgid "楼上那盘棋，还没下完？"
+msgstr "Still playing that same game upstairs?"
+
+msgid "碧海银针？问茶博士去。"
+msgstr "Sea-Jade Silver Needle? Ask the tea waiter."
+
+msgid "肉铺对面，认准那块金匾。"
+msgstr "Across from the butcher's. Look for the gold sign."
+
+msgid "赶船的"
+msgstr "Ferry Passenger"
+
+msgid "替我喊一声，船家等等！"
+msgstr "Call out for me! Tell the ferryman to wait!"
+
+msgid "给对岸的娘捎了包茶。"
+msgstr "A packet of tea for Ma across the river."
+
+msgid "这担得赶在天黑前过江。"
+msgstr "Got to get this load across before dark."
+
+msgid "南边传来一声长吆喝：“开市喽！头锅新茶，头笼热糕——”"
+msgstr "A long cry rises to the south. \"Market's open! First pot of new tea, first batch of hot cakes!\""
+
+msgid "南边卖肉的嗓门大，还是盖不住那声“新茶哎，先尝后买！”"
+msgstr "Loud as the butcher is, a cry carries over him from the south. \"Fresh tea! Try before you buy!\""
+
+msgid "南边的叫卖声渐渐稀了。有人隔街喊：“收担子，赶船喽！”"
+msgstr "The cries to the south die down. Someone calls across the street, \"Pack up! Time to catch the boat!\""
+
+msgid "怎么今儿茶香里还带着肉味？"
+msgstr "How come the tea smells of meat today?"
+
+msgid "郑屠夫也开门了呗！"
+msgstr "Butcher Zheng's opened up too!"
