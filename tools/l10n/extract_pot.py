@@ -708,6 +708,8 @@ def build_catalog(repository: Path = REPOSITORY) -> Catalog:
         for role in data["roles"].values():
             for text in [role["name"], *role["lines"]]:
                 catalog.add(text, source)
+        for call in data.get("calls", []):
+            catalog.add(call["line"], source)
         for pair in data["exchanges"]:
             for text in (pair["ask"], pair["answer"]):
                 catalog.add(text, source)

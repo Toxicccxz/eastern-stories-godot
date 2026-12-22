@@ -1,0 +1,40 @@
+{
+	"source": "native: 绮云早市（京师活起来 §6）续写。u/cloud/entrance、nwroad1–3、nroad1–2、cross、sroad1、dukou、eroad4、tearoom、butchery、npc/worker.c。",
+	"limit": 16,
+	"radius": 1250,
+	"guard": "common.npc.garrison",
+	"warning": "住手！街上不许撒野！",
+	"cries": ["救命啊！", "别打我！", "快跑！"],
+	"greetings": ["借过。", "劳驾。", "当心脚下。", "好热闹！", "又涨价了。", "赶路要紧。", "有劳了。", "好久不见。", "别挤呀。", "走这边。", "快跟上。", "慢些走。", "来迟一步。", "这就来。", "前头拐弯。"],
+	"chimes": {},
+	"calls": [
+		{"zone": "cloud.entrance", "hours": "early", "line": "南边传来一声长吆喝：“开市喽！头锅新茶，头笼热糕——”"},
+		{"zone": "cloud.entrance", "hours": "busy", "line": "南边卖肉的嗓门大，还是盖不住那声“新茶哎，先尝后买！”"},
+		{"zone": "cloud.entrance", "hours": "late", "line": "南边的叫卖声渐渐稀了。有人隔街喊：“收担子，赶船喽！”"}
+	],
+	"hours": {
+		"early": ["dawn", "sunrise"],
+		"open": ["dawn", "sunrise", "morning", "noon", "afternoon"],
+		"busy": ["morning", "noon", "afternoon"],
+		"late": ["evening"]
+	},
+	"roles": {
+		"tea": {"name": "挑茶的", "card": "cloud.npc.worker", "lines": ["新茶来喽，给香茗坊让条道！", "这一担，连篓子都香了！", "弯儿急，当心扁担！"], "load": "baskets"},
+		"porter": {"name": "送货的", "card": "native.npc.boatman", "lines": ["渡口刚卸的货，借过！", "泓水浪大，湿了半截裤腿。", "先送菜，再回去扛米。"], "load": "baskets"},
+		"market": {"name": "赶集人", "card": "city.npc.walker.female", "lines": ["带露的青菜！", "又忘了买针线。", "买只草编的，哄孩子去。"]},
+		"barker": {"name": "叫卖的", "card": "city.npc.walker.male", "lines": ["热糕出笼喽！", "赶早啊，第一锅茶开了！"]},
+		"guest": {"name": "茶客", "card": "choyin.npc.scholar", "lines": ["楼上那盘棋，还没下完？", "碧海银针？问茶博士去。", "肉铺对面，认准那块金匾。"]},
+		"home": {"name": "赶船的", "card": "city.npc.walker.female", "lines": ["替我喊一声，船家等等！", "给对岸的娘捎了包茶。"]},
+		"freight": {"name": "挑夫", "card": "native.npc.boatman", "lines": ["这担得赶在天黑前过江。", "当心脚下。", "担子沉，借个道！"], "load": "baskets"}
+	},
+	"shifts": [
+		{"id": "first_tea", "path": "fields", "speed": 72, "interval": 6, "roles": ["tea"], "hours": "early"},
+		{"id": "opening", "path": "gate", "speed": 78, "interval": 5, "roles": ["barker", "market"], "hours": "early"},
+		{"id": "cargo", "path": "ferry", "speed": 74, "interval": 9, "roles": ["porter", "market"], "hours": "open"},
+		{"id": "tea", "path": "fields", "speed": 72, "interval": 11, "roles": ["tea"], "hours": "busy"},
+		{"id": "fair", "path": "gate", "speed": 78, "interval": 7, "roles": ["market", "guest"], "hours": "busy"},
+		{"id": "tea_house", "path": "tea_house", "speed": 66, "interval": 4, "roles": ["guest", "market"], "hours": "busy"},
+		{"id": "home", "path": "ferry", "speed": 82, "interval": 6, "roles": ["home", "freight"], "hours": "late", "reverse": true}
+	],
+	"exchanges": [{"first": "cloud.nwroad3.garrison.1", "second": "cloud.nwroad3.garrison.2", "hours": "early", "ask": "怎么今儿茶香里还带着肉味？", "answer": "郑屠夫也开门了呗！"}]
+}

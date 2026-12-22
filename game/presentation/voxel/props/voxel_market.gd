@@ -56,8 +56,12 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	display.scale = Vector3(w/1.5,1.0,run)
 	counter.add_child(display)
 	s.merge(display,root)
-	_trestle(counter,w,run,cloth.darkened(0.24).to_html(false),trim,goods)
+	var packed: bool = data.get("packed",false)
+	_trestle(counter,w,run,cloth.darkened(0.24).to_html(false),trim,"" if packed else goods)
 	_canopy(w,d,cloth,trim,float(data["drape"]),goods)
+	if packed:
+		cover_stock(s,counter,w,run,cloth)
+		return
 	if staffed:
 		if goods in ["toys","sweets","fish"]:
 			_show_wares(goods, data["keeper"], w, d)
@@ -71,6 +75,21 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 		"tea": _tea(display)
 		"cakes","buns": _food(display,goods=="buns")
 		"pottery": _pots(display)
+
+## An oiled cloth tied over the boards after closing. The posts, shade and
+## trestle stay in place, even at the narrow counter in front of a keeper.
+static func cover_stock(shapes: Shapes, counter: Node3D, w: float, d: float, cloth: Color) -> void:
+	var cover := cloth.darkened(0.34)
+	var length := w*0.76
+	var depth := d*0.71
+	shapes.box(counter,Vector3(-0.06,1.04,0),Vector3(length,0.29,depth),cover.to_html(false))
+	shapes.box(counter,Vector3(-0.06,1.22,0),Vector3(length-0.10,0.08,depth*0.85),cover.lightened(0.12).to_html(false))
+	for side: float in [-1.0,1.0]:
+		var tie := -0.06+side*length*0.31
+		shapes.box(counter,Vector3(tie,1.27,0),Vector3(0.04,0.03,depth+0.03),"c8a568")
+		for end: float in [-1.0,1.0]:
+			shapes.box(counter,Vector3(tie,1.08,end*depth/2),Vector3(0.04,0.38,0.035),"b78e50")
+
 
 func _roll(into: Node3D, at: Vector3, diameter: float, h: float, colour: String) -> void:
 	s._instance(into,Transform3D(Basis.from_scale(Vector3(diameter,h,diameter)),at),colour,round_mesh)
@@ -842,6 +861,14 @@ func _stick(target: Node3D, goods: String, variant: int) -> void:
 			s.tilted_box(target, p + Vector3((i-1)*0.055,0.042,-0.125), Vector3(0.045,0.065,0.204), "f0a033" if i == 1 else hue, Vector3(0.68,0,0))
 
 
+func _counter_steam(lip: Vector3, width: float, height: float) -> void:
+	# Outside the reveal shader, but off the stage with the keeper.
+	var plume := Tableware.steam(air,air.to_local(lip),width,height)
+	var counter := root
+	plume.visible = counter.visible
+	counter.visibility_changed.connect(func() -> void: plume.visible = counter.visible)
+
+
 func _attend(look: Dictionary, goods: String, depth: float) -> void:
 	var keeper := Keeper.new()
 	keeper.name = "StallKeeper"
@@ -857,7 +884,7 @@ func _attend(look: Dictionary, goods: String, depth: float) -> void:
 		keeper.stream = Node3D.new()
 		s.box(keeper.stream,Vector3.ZERO,Vector3.ONE,"f9bd4d")
 		if air != null:
-			Tableware.steam(air,air.to_local(root.to_global(tasting+Vector3.UP*0.20)),0.48,0.94)
+			_counter_steam(root.to_global(tasting+Vector3.UP*0.20),0.48,0.94)
 		# Copper pot, dark bamboo handle and brass collars.
 		var belly := Vector3(0,-0.16,0.15)
 		for i: int in 4:
@@ -939,7 +966,7 @@ func _food(parent: Node3D, buns: bool) -> void:
 			var vapour := Vector3(0.16,0.15,-0.10) if staffed else Vector3(-0.14,0.15,0.15)
 			var lip: Vector3 = parent.global_transform*(base+vapour)
 			if staffed:
-				Tableware.steam(air,air.to_local(lip),0.91,1.24)
+				_counter_steam(lip,0.91,1.24)
 			else:
 				air.smoke(air,air.to_local(lip),"fff2d6",8 if buns else 5,0.22 if buns else 0.165)
 	if buns:

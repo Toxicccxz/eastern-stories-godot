@@ -304,7 +304,7 @@
     "stairwell": {"keys": []},
     "stakes": {"keys": ["colors", "height", "rope", "targets"]},
     "stalagmites": {"keys": ["colors", "count", "flowstone", "height", "karst"], "tall": true},
-    "stall": {"keys": ["awning", "board", "drape", "goods", "keeper", "wood"], "tall": true},
+    "stall": {"keys": ["awning", "board", "drape", "goods", "keeper", "packed", "wood"], "tall": true},
     "standing_rock": {"keys": ["brazier", "cap", "colors", "fluted", "hawk", "height"], "tall": true},
     "steelyard": {"keys": ["frame", "height"]},
     "stele": {"keys": ["broken", "colors", "height", "letters", "lichen", "pebbles", "text", "turtle"], "tall": true},

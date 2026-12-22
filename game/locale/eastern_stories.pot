@@ -328,6 +328,7 @@ msgstr ""
 #. native.npc.choyin_dough gender
 #. native.npc.choyin_boxer gender
 #. native.npc.choyin_child gender
+#. native.npc.cloud_porter gender
 #. native.npc.wooden_dummy.1 gender
 #. native.npc.wooden_dummy.2 gender
 #. native.npc.wooden_dummy.3 gender
@@ -570,6 +571,7 @@ msgstr ""
 #. native.npc.choyin_sewing gender
 #. native.npc.choyin_errands gender
 #. native.npc.choyin_farmer gender
+#. native.npc.cloud_sorter gender
 #. native.npc.cult_killer gender
 #. native.npc.lihong gender
 #. native.npc.lihong_weak gender
@@ -2135,6 +2137,22 @@ msgstr ""
 #. es2:u/cloud/jiyuan2 short
 #: scenes/world/cloud/cloud_jiyuan_upstairs.tscn data/cloud/rooms.json
 msgid "怡红院二楼"
+msgstr ""
+
+#: scenes/world/cloud/cloud_outdoor.tscn
+msgid "新茶 · 帮拣花瓣"
+msgstr ""
+
+#: scenes/world/cloud/cloud_outdoor.tscn
+msgid "香茗坊檐下 · 看看"
+msgstr ""
+
+#: scenes/world/cloud/cloud_outdoor.tscn
+msgid "渡口茶篓 · 帮垫木条"
+msgstr ""
+
+#: scenes/world/cloud/cloud_outdoor.tscn
+msgid "渡口货堆 · 看看"
 msgstr ""
 
 #. es2:u/cloud/dragonhill/nroad short
@@ -40823,10 +40841,12 @@ msgstr ""
 
 #. oldpine.south_slope.lamps act.verb
 #. oldpine.south_slope.load act.verb
+#. cloud.nwroad3.sorter_after act.verb
+#. cloud.dukou.porter_after act.verb
 #. choyin.s_street1.child_after act.verb
 #. choyin.s_street3.farmer_after act.verb
 #. city.bridge.quarrel act.verb
-#: data/oldpine/world.json data/choyin/world.json data/city/world.json
+#: data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json
 msgid "看看"
 msgstr ""
 
@@ -46114,6 +46134,314 @@ msgstr ""
 msgid ""
 "这里是赌场的二楼，很多人在围着几张桌子高声叫嚷，煞是热闹。\n"
 "靠近门口的地方有一块乌木雕成的招牌。\n"
+msgstr ""
+
+#. cloud.nwroad1.meat name
+#: data/cloud/world.json
+msgid "鲜肉摊"
+msgstr ""
+
+#. cloud.nwroad1.meat act.verb
+#: data/cloud/world.json
+msgid "认肉"
+msgstr ""
+
+#. cloud.nwroad1.meat act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你比了比案上的两块肉。后腰肉的纹路细些，跟牛头招牌底下郑屠夫刀上的那块一样。\n"
+msgstr ""
+
+#. cloud.nwroad1.tea name
+#: data/cloud/world.json
+msgid "新茶摊"
+msgstr ""
+
+#. cloud.nwroad1.tea act.verb
+#: data/cloud/world.json
+msgid "试茶"
+msgstr ""
+
+#. cloud.nwroad1.tea act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"摊主斟了浅浅一盏。入口微涩，咽下去，舌根慢慢泛起了甜味。\n"
+msgstr ""
+
+#. cloud.nwroad1.tea act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"摊主拿盏盖扇来一缕清香：“闻见了么？想喝碧海银针，得去香茗坊问茶博士。”\n"
+msgstr ""
+
+#. cloud.nwroad2.cakes name
+#: data/cloud/world.json
+msgid "糕点摊"
+msgstr ""
+
+#. cloud.nwroad2.cakes act.verb
+#: data/cloud/world.json
+msgid "尝糕"
+msgstr ""
+
+#. cloud.nwroad2.cakes act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你咬下一小块桂花糕，又想起了那盏新茶的回甘。卖糕姑娘笑着拿扇子指了指茶摊。\n"
+msgstr ""
+
+#. cloud.nwroad2.cakes act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你拈起一小块切来试吃的糕。扇子一摇，桂花糖粘了你一指头。\n"
+msgstr ""
+
+#. cloud.nwroad3.greens name
+#. choyin.s_street3.farmer_after name
+#: data/cloud/world.json data/choyin/world.json
+msgid "菜摊"
+msgstr ""
+
+#. cloud.nwroad3.greens act.verb
+#: data/cloud/world.json
+msgid "挑菜"
+msgstr ""
+
+#. cloud.nwroad3.greens act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你拨开沾着泥的菜根，里头藏着一只青蛙。它蹬了你一手水，跳进了隔壁的空篓。\n"
+msgstr ""
+
+#. cloud.nwroad3.pottery name
+#: data/cloud/world.json
+msgid "陶器摊"
+msgstr ""
+
+#. cloud.nwroad3.pottery act.verb
+#: data/cloud/world.json
+msgid "听瓷声"
+msgstr ""
+
+#. cloud.nwroad3.pottery act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你屈指一叩，青碗清响，白碗却哑。迎着光一照，碗沿有条细得像头发的裂纹。\n"
+msgstr ""
+
+#. cloud.nroad1.straw name
+#: data/cloud/world.json
+msgid "草编摊"
+msgstr ""
+
+#. cloud.nroad1.straw act.verb
+#: data/cloud/world.json
+msgid "试草鞋"
+msgstr ""
+
+#. cloud.nroad1.straw act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你套上一只草鞋，踩了两脚。鞋底编得密，走泓水岸边的湿石头正合适。\n"
+msgstr ""
+
+#. cloud.nroad2.fruit name
+#: data/cloud/world.json
+msgid "鲜果摊"
+msgstr ""
+
+#. cloud.nroad2.fruit act.verb
+#: data/cloud/world.json
+msgid "掂果子"
+msgstr ""
+
+#. cloud.nroad2.fruit act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你两手各掂一只橘子。小的倒重些，轻轻一捏，指尖都是橘油的香气。\n"
+msgstr ""
+
+#. cloud.nroad2.toys name
+#: data/cloud/world.json
+msgid "玩具摊"
+msgstr ""
+
+#. cloud.nroad2.toys act.verb
+#: data/cloud/world.json
+msgid "吹风车"
+msgstr ""
+
+#. cloud.nroad2.toys act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你朝风车吹了口气。它转了半圈，泓水上来的一阵风又把它吹得倒转起来。\n"
+msgstr ""
+
+#. cloud.door.boatman name
+#: data/cloud/world.json
+msgid "渡口船户"
+msgstr ""
+
+#. cloud.door.boatman knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。灶膛里噼啪一响：赶早船的饭还没焖好呢！"
+msgstr ""
+
+#. cloud.door.boatman knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头有人应道：过江？去岸上找船夫，别往水里蹚！"
+msgstr ""
+
+#. cloud.door.boatman knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。一个孩子喊道：爹，蓑衣挂外头，莫又滴一地水！"
+msgstr ""
+
+#. cloud.door.boatman knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。有人低声哄道：睡吧，是泓水的浪在敲门呢。"
+msgstr ""
+
+#. cloud.door.cargo name
+#: data/cloud/world.json
+msgid "货棚"
+msgstr ""
+
+#. cloud.door.cargo knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头有人在数：一篓、两篓……唉，又得从头数了！"
+msgstr ""
+
+#. cloud.door.cargo knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头喊道：茶篓往上码，底下的席子返潮！"
+msgstr ""
+
+#. cloud.door.cargo knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。算盘一响：这船的货齐了，封门！"
+msgstr ""
+
+#. cloud.door.cargo knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。铁锁晃了晃。门板那头，老鼠还在啃麻绳。"
+msgstr ""
+
+#. cloud.door.east name
+#: data/cloud/world.json
+msgid "东街人家"
+msgstr ""
+
+#. cloud.door.east knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头问：约了一道采茶的？她早走啦！"
+msgstr ""
+
+#. cloud.door.east knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。有人隔窗指着街对面：找张家的？瞧那对石狮子。"
+msgstr ""
+
+#. cloud.door.east knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。碗筷一阵响：快洗手，指头上还沾着茶汁呢！"
+msgstr ""
+
+#. cloud.door.east knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。门里有人轻声说：嘘，明儿还得早起采茶呢。"
+msgstr ""
+
+#. cloud.door.drying name
+#: data/cloud/world.json
+msgid "茶场晒棚"
+msgstr ""
+
+#. cloud.door.drying knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头竹匾磕得响：等露水干了再往外抬！"
+msgstr ""
+
+#. cloud.door.drying knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。里头的人忙着翻茶：问碧海银针？上香茗坊去！"
+msgstr ""
+
+#. cloud.door.drying knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。沙沙一阵响，最后一匾茶也收了进来。"
+msgstr ""
+
+#. cloud.door.drying knock.own.answers
+#: data/cloud/world.json
+msgid "你叩了叩门。无人应声，门缝里透着一丝茶香。"
+msgstr ""
+
+#. cloud.nwroad3.sorter name
+#: data/cloud/world.json
+msgid "新茶"
+msgstr ""
+
+#. cloud.nwroad3.sorter act.verb
+#: data/cloud/world.json
+msgid "帮拣花瓣"
+msgstr ""
+
+#. cloud.nwroad3.sorter act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你伸袖挡住花雨，跟她一道拣净了新茶。她抓了一把茶叶给你，笑道：“这下，楼上那几位可猜不出什么花香了！”\n"
+msgstr ""
+
+#. cloud.nwroad3.sorter_after name
+#: data/cloud/world.json
+msgid "香茗坊檐下"
+msgstr ""
+
+#. cloud.nwroad3.sorter_after act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"楼上传来争论声。一个说茶里有花香，一个说没有。你看了看自己的衣袖。\n"
+msgstr ""
+
+#. cloud.nwroad3.sorter_after act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"茶篓早收了。檐下晾着一方白布，四角各打了个结，正好蒙住篓口。\n"
+msgstr ""
+
+#. cloud.dukou.porter name
+#: data/cloud/world.json
+msgid "渡口茶篓"
+msgstr ""
+
+#. cloud.dukou.porter act.verb
+#: data/cloud/world.json
+msgid "帮垫木条"
+msgstr ""
+
+#. cloud.dukou.porter act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你趁脚夫抬起茶篓，把两根木条塞进篓底。泓水又打上来一排浪，正从篓下钻过。\n"
+"脚夫抹了把汗：“要过江？给船夫两文就成。”\n"
+msgstr ""
+
+#. cloud.dukou.porter_after name
+#: data/cloud/world.json
+msgid "渡口货堆"
+msgstr ""
+
+#. cloud.dukou.porter_after act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"等船的货底下都垫了木条。最外头那两根，一头干，一头湿，正是你垫的。\n"
+msgstr ""
+
+#. cloud.dukou.porter_after act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"茶篓已上了船。岸边留着一圈湿印，几片茶叶在水洼里慢慢舒展开来。\n"
 msgstr ""
 
 #. cloud.biaoju_yard.posts name
@@ -58600,11 +58928,6 @@ msgid ""
 "你把摊底下的山药蛋捡到她兜起的围裙里。菜农挑了颗顶圆的塞给你：“拿去，别叫它又跑了！”\n"
 msgstr ""
 
-#. choyin.s_street3.farmer_after name
-#: data/choyin/world.json
-msgid "菜摊"
-msgstr ""
-
 #. choyin.s_street3.farmer_after act.acts.steps.line
 #: data/choyin/world.json
 msgid ""
@@ -68570,7 +68893,7 @@ msgstr ""
 
 #. city.teahouse.chat name
 #. native.npc.city_tea_guest name
-#: data/city/world.json data/native/npcs.json
+#: data/city/world.json data/native/npcs.json data/cloud/passersby.json
 msgid "茶客"
 msgstr ""
 
@@ -85307,6 +85630,28 @@ msgid ""
 "她一手扶着歪斜的筐，一手往摊底下够。\n"
 msgstr ""
 
+#. native.npc.cloud_sorter name
+#: data/native/npcs.json
+msgid "拣茶女"
+msgstr ""
+
+#. native.npc.cloud_sorter long
+#: data/native/npcs.json
+msgid ""
+"她手指翻飞，才拣净一层新茶，檐上又飘下几瓣花。\n"
+msgstr ""
+
+#. native.npc.cloud_porter name
+#: data/native/npcs.json
+msgid "渡口脚夫"
+msgstr ""
+
+#. native.npc.cloud_porter long
+#: data/native/npcs.json
+msgid ""
+"他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n"
+msgstr ""
+
 #. native.npc.wooden_dummy.1 name
 #: data/native/npcs.json
 msgid "木人（初阶）"
@@ -95838,79 +96183,79 @@ msgid ""
 "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "借过。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "劳驾。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "当心脚下。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "好热闹！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "又涨价了。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "赶路要紧。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "有劳了。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "好久不见。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "别挤呀。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "走这边。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "快跟上。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "慢些走。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "来迟一步。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "这就来。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "前头拐弯。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "救命啊！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "别打我！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "快跑！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "住手！街上不许撒野！"
 msgstr ""
 
@@ -95934,11 +96279,11 @@ msgstr ""
 msgid "你摸了摸钱袋，凑不出五文钱。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "挑夫"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "担子沉，借个道！"
 msgstr ""
 
@@ -95950,7 +96295,7 @@ msgstr ""
 msgid "小心扁担！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "赶集人"
 msgstr ""
 
@@ -95958,7 +96303,7 @@ msgstr ""
 msgid "趁热给娘送去。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "又忘了买针线。"
 msgstr ""
 
@@ -95970,7 +96315,7 @@ msgstr ""
 msgid "菜贩"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
 msgid "带露的青菜！"
 msgstr ""
 
@@ -96256,6 +96601,102 @@ msgstr ""
 
 #: data/city/passersby.json
 msgid "城楼上暮鼓响了，街边的灯笼一盏盏亮起来。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "挑茶的"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "新茶来喽，给香茗坊让条道！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "这一担，连篓子都香了！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "弯儿急，当心扁担！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "送货的"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "渡口刚卸的货，借过！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "泓水浪大，湿了半截裤腿。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "先送菜，再回去扛米。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "买只草编的，哄孩子去。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "叫卖的"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "热糕出笼喽！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "赶早啊，第一锅茶开了！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "楼上那盘棋，还没下完？"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "碧海银针？问茶博士去。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "肉铺对面，认准那块金匾。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "赶船的"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "替我喊一声，船家等等！"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "给对岸的娘捎了包茶。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "这担得赶在天黑前过江。"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "南边传来一声长吆喝：“开市喽！头锅新茶，头笼热糕——”"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "南边卖肉的嗓门大，还是盖不住那声“新茶哎，先尝后买！”"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "南边的叫卖声渐渐稀了。有人隔街喊：“收担子，赶船喽！”"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "怎么今儿茶香里还带着肉味？"
+msgstr ""
+
+#: data/cloud/passersby.json
+msgid "郑屠夫也开门了呗！"
 msgstr ""
 
 #: data/canyon/voxel/pass.json data/guanbei/voxel/gorge.json
