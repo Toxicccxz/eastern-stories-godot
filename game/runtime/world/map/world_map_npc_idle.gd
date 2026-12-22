@@ -199,6 +199,21 @@ func judge_night(put_back: bool = true) -> void:
 			_put_back(npc, spawn, was_leaving.has(npc.character_id), pacing.npc_idle)
 
 
+## Only someone free to stroll here can be asked to yield. Keep the same
+## anchor and reach even if the player leans on them a second time.
+func step_aside(npc: NpcRuntimeState, body: WorldCharacterBody2D) -> bool:
+	var entry := _entry(npc.definition().definition_id)
+	if entry == null or not entry.moves() or entry.pose != "stand" or not _free(npc) or _keeps_watch(npc):
+		return false
+	if _map.staging.directed(npc.character_id) or not WorldMapStaging.mood_pose(npc).is_empty():
+		return false
+	var zone_id := npc.world_location().zone_id
+	var person: Dictionary = _people.get(npc.character_id, {})
+	var home: Vector2 = person["home"] if person.get("zone") == zone_id else _home(npc, body, zone_id)
+	var reach := entry.reach(GameContent.catalog().pacing().npc_idle.home_radius_px)
+	return _map.npc_walker().step_aside(npc.character_id, body, _map.physical_zone(zone_id), _map.player_body.global_position, home, reach)
+
+
 ## By day, one of the street's idle folk (its entry's `night` "home") on its own room but off it,
 ## or farther from its spot than its strolls go, is put back on its spot; one that was on its way
 ## indoors (`leaving`, its walk cut short by the hours: wait_until_phase()) stops walking first.

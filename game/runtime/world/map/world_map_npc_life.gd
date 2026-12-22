@@ -213,20 +213,16 @@ func departure_open(npc: NpcRuntimeState, portal: PortalDefinition) -> bool:
 	)
 
 
-## The player kept pushing into a standing NPC (owner, polish, A5): a conscious one that
-## is not fighting or walking steps aside within its own zone. One that offers something
-## from its body (goods, teaching, quests) keeps its place, so it stays within reach.
+## The player kept pushing into someone (A5). Anyone offering goods,
+## teaching or quests keeps their place. Others follow their idle rules.
 func step_aside(body: WorldCharacterBody2D) -> bool:
 	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(body.character_id)
-	if (
-		npc == null or not npc.exists_in_map or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE
-		or npc.relationship.is_fighting() or npc_walker().is_walking(npc.character_id)
-	):
+	if npc == null or npc_walker().is_walking(npc.character_id):
 		return false
 	for service: WorldService in _map.service_nodes:
-		if service is NpcService and (service as NpcService).npc == npc:
+		if (service is NpcService and (service as NpcService).npc == npc) or service.keeper() == npc:
 			return false
-	return npc_walker().step_aside(npc.character_id, body, _map.physical_zone(npc.world_location().zone_id), _map.player_body.global_position)
+	return _map.npc_idle.step_aside(npc, body)
 
 
 ## The NPCs' chat, greetings and call_outs, made on first use (a request may come

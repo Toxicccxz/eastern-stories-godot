@@ -234,12 +234,14 @@ func place_into(character_id: StringName, body: Node2D, to_zone: WorldPhysicalZo
 ## A standing NPC the player keeps pushing into steps aside (owner, polish, A5): to the
 ## nearest free spot of its own zone across the player's way, off the zone's seams, drawn
 ## from no random stream. Its place does not change; false when there is no such spot.
-func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneArea2D, pusher: Vector2) -> bool:
+func step_aside(character_id: StringName, body: WorldCharacterBody2D, zone: WorldPhysicalZoneArea2D, pusher: Vector2, home: Vector2, reach: float) -> bool:
 	if body == null or zone == null or is_walking(character_id):
 		return false
 	var area: Rect2 = zone.global_rect()
-	var grid: Grid = _grid(area)
-	var others: Array[Vector2] = _occupied(character_id)
+	var ground := _stroll_ground(zone)
+	var grid: Grid = ground["grid"]
+	var others := _occupied(character_id)
+	others.append_array(ground["arrivals"])
 	var push: Vector2 = (body.global_position - pusher).normalized()
 	if push == Vector2.ZERO:
 		push = Vector2.RIGHT
@@ -247,7 +249,7 @@ func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneA
 	var near: Array[Vector2i] = []
 	for cell: Vector2i in grid.free_cells_in(area):
 		var offset: Vector2 = grid.center_of(cell) - body.global_position
-		if offset.length() < CELL * 2.0 or offset.length() > STEP_ASIDE_REACH or offset.dot(push) < -CELL:
+		if grid.center_of(cell).distance_to(home) > reach or offset.length() > STEP_ASIDE_REACH or offset.dot(push) < 0.0:
 			continue
 		near.append(cell)
 	for cell: Vector2i in _off_seams(grid, zone, _clear_of(grid, near, others)):
@@ -259,7 +261,14 @@ func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneA
 	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and (a[1] as Vector2i) < (b[1] as Vector2i)))
 	for entry: Array in scored.slice(0, DESTINATION_TRIES):
 		var spot: Vector2 = grid.center_of(entry[1])
-		if MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, spot) and _start(grid, character_id, body, spot):
+		if not _standable(grid, zone, ground, entry[1]) or body.test_move(body.global_transform, spot - body.global_position):
+			continue
+		# A short step within this room is a stroll, not a room change.
+		# Keep the collision and presence circles active the whole way.
+		var path := PackedVector2Array([spot])
+		if _clear_path(body.global_position, path, others):
+			_walks[character_id] = path
+			_strolls[character_id] = SPEED
 			return true
 	return false
 
