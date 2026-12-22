@@ -166,6 +166,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 				west_only = west_only and pose.origin.x<ground._point(road_cell).x and pose.basis==Basis.from_scale(pose.basis.get_scale())
 	if fringe==0 or not west_only or road_rng!=ground.rng.state:
 		failures.append("turf steps into the road only along open grass and preserves scenery draws")
+	_check_soil(ground,square,failures)
 	ground.parent.free()
 	# Seams between road surfaces wander within two cells either side; a one-cell rut keeps its line.
 	var geometry := VoxelMapGeometry.new()
@@ -336,6 +337,9 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		var square_tiles := roof_site.find_children("*","MeshInstance3D",true,false).is_empty()
 		var levels: Dictionary = {}
 		var highest := Vector3.ZERO
+		var broad_lap := false
+		var rolled_mouth := false
+		var eave_z := (5.0+float(spec.get("overhang",0.7)))*0.5
 		for batch: Dictionary in builder.shapes.batches.values():
 			for pose: Transform3D in batch["transforms"]:
 				if pose.origin.y>highest.y:
@@ -343,8 +347,19 @@ func run_all(_tree: SceneTree) -> Dictionary:
 				square_tiles = square_tiles and pose.basis.is_equal_approx(Basis.from_scale(pose.basis.get_scale()))
 				if is_equal_approx(pose.origin.y-pose.basis.y.y/2,3.2):
 					levels[roundi(pose.basis.y.y*100)] = true
+				# Sample the foot of the front slope, clear of ridge and hip caps.
+				if absf(pose.origin.x)<1.0 and pose.origin.z>eave_z*0.6 and pose.origin.y>3.2:
+					var tile := pose.basis.get_scale()
+					if tile.y<0.15 and tile.z>0.2 and tile.x>1.5*tile.z:
+						broad_lap = true
+					if pose.origin.z>eave_z and tile.y>0.14 and tile.x>tile.z:
+						rolled_mouth = true
 		if not square_tiles or levels.size()<4:
 			failures.append("%s: solid, axis-aligned courses must step up from the eaves" % style)
+		if spec["roof_tiles"]=="swept_slate" and (not broad_lap or rolled_mouth):
+			failures.append("%s: broad thin slates overlap at the eave" % style)
+		if spec["roof_tiles"]=="pan_tiles" and (not rolled_mouth or broad_lap):
+			failures.append("%s: the rolled mouths of the 筒瓦 project beyond the eave" % style)
 		if style=="saltbox" and highest.z<=0.5:
 			failures.append("the ridge of the asymmetric roof must leave a longer slope in front")
 		roof_site.free()
@@ -435,4 +450,40 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":38,"failures":failures}
+	return {"assertions":43,"failures":failures}
+
+
+func _check_soil(ground: VoxelGround, cells: Dictionary[Vector2i,String], failures: Array[String]) -> void:
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.rng.seed = 14
+	for cell: Vector2i in cells:
+		ground.scree(cell,ground._point(cell),["765433","9c8348"],0.0,{"wet":true,"wet_chance":1.0},cells)
+		ground.dirt(cell)
+	var loose := true
+	var sheen := false
+	for batch: Dictionary in ground.shapes.batches.values():
+		loose = loose and batch["mesh"]==ground.shapes.cube
+		sheen = sheen or String(batch["color"]).ends_with(":gloss")
+		for pose: Transform3D in batch["transforms"]:
+			loose = loose and pose.basis==Basis.from_scale(pose.basis.get_scale()) and pose.basis.determinant()>0
+	if not loose or not sheen:
+		failures.append("loose stone, wet seams and trodden dirt have solid, axis-aligned faces")
+	# A wet hollow and a dry one across the origin. The mud steps down
+	# in terraces but every stretch of the water has the same height.
+	ground.shapes = VoxelGround.Shapes.new()
+	ground.weather = [{"at":[-96,0],"radius":[44,24],"water":true},{"at":[96,0],"radius":[44,24]}]
+	ground.puddles()
+	var heights: Dictionary = {}
+	var reaches: Dictionary = {}
+	var dry := true
+	for batch: Dictionary in ground.shapes.batches.values():
+		if not String(batch["color"]).ends_with(":gloss"):
+			continue
+		for pose: Transform3D in batch["transforms"]:
+			heights[roundi((pose.origin.y+pose.basis.y.y*0.5)*1000)] = true
+			reaches[roundi(pose.basis.x.x*32)] = true
+			dry = dry and pose.origin.x+pose.basis.x.x*0.5<0
+	if heights.size()!=1 or reaches.size()<2:
+		failures.append("one level pool fills the hollow in runs of unequal length")
+	if not dry:
+		failures.append("a hollow with no standing water stays matte")

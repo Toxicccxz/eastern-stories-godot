@@ -303,7 +303,7 @@ static func plan_ambience(spec: Array, rect: Rect2, anchors: Array[Dictionary], 
 					var lo: Vector2 = Vector2(minf(inner.x,far.x),minf(inner.y,far.y))-across
 					var hi: Vector2 = Vector2(maxf(inner.x,far.x),maxf(inner.y,far.y))+across
 					out["dust"].append({"rect":[lo.x,lo.y,hi.x,hi.y],"count":count if count>0 else 9,"color":String(entry.get("color","f0e6c8")),"size":[0.05,0.04,0.05],"height":[0.4,2.2],
-						"wind":[0.12,0.08],"day":true,"beam":true,"beam_from":[anchor["at"].x,anchor["at"].y]})
+						"wind":[0.12,0.08],"day":true,"beam":true,"soft":true,"beam_from":[anchor["at"].x,anchor["at"].y]})
 				"flies":
 					out["dust"].append({"rect":[at.x-30,at.y-30,at.x+30,at.y+30],"count":count if count>0 else 5,"color":"3a342c","size":[0.04,0.03,0.04],"height":[0.9,1.6],"wind":[0.8,0.7],"flit":1.4})
 				_:

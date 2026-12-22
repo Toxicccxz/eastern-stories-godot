@@ -45,20 +45,23 @@ vec2 plates(vec2 p) {
 }
 
 void fragment() {
-	vec2 p = soil;
-	float bank = stain(p*1.74);
-	float dust = stain(p*6.8);
-	float drift = stain(p*vec2(2.2,13.0)+bank*1.7);
-	float grit = grain(floor(p*33.0)).x;
+	// A bank of windblown silt lies in short shelves. Sample the cuts at
+	// the grain of the loose chips, but keep the broad tint of each bank.
+	vec2 p = (floor(soil * 8.0) + 0.5) / 8.0;
+	float bank = stain(p * 1.12);
+	float dust = stain(p * 3.2);
+	float drift = stain(p * vec2(1.3,5.0) + bank * 1.7);
 	float wear = smoothstep(0.01,1.0,UV.x + (dust-0.5)*0.33);
 	float sand = smoothstep(0.07,0.55,UV.y + (bank-0.5)*0.25 + (dust-0.5)*0.15);
-	float relief = 0.60+0.38*bank+0.21*dust+0.17*drift;
-	vec3 ground = COLOR.rgb * (mix(relief,1.27,wear*0.76) + (grit-0.5)*0.19);
+	float relief = floor((0.64 + 0.44*bank + 0.14*dust + 0.15*drift)*12.0 + 0.5)/12.0;
+	vec3 ground = COLOR.rgb * mix(relief,1.27,wear*0.76);
 	if (UV.y > 0.0) {
-		vec2 cell = plates(p*vec2(2.7,2.1)+0.13*dust);
-		float gap = 1.0-smoothstep(0.008,0.072,cell.x);
+		// Dried plates break in smaller steps across the stream bed.
+		vec2 fine = (floor(soil * 16.0) + 0.5) / 16.0;
+		vec2 cell = plates(fine*vec2(2.0,1.45)+0.13*dust);
+		float gap = 1.0-smoothstep(0.008,0.10,cell.x);
 		vec3 clay = mix(vec3(0.52,0.34,0.19),vec3(0.72,0.54,0.33),cell.y);
-		clay *= (0.75+0.36*dust+0.16*grit)*(1.0-gap*(0.26+0.44*bank));
+		clay *= (0.87+0.26*dust)*(1.0-gap*(0.18+0.33*bank));
 		ground = mix(ground,clay,sand*0.91);
 	}
 	ALBEDO = ground * mix(1.0, earth_darken, wet);

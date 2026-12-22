@@ -248,6 +248,8 @@ func _check_town(map: WorldMapController) -> void:
 	_check(posted >= 12 and peach_tree and "paper_slip" in kinds, "entrance.c: 数十根梁柱, 作品贴在这里; taolin.c: 桃树枝上挂了些字条")
 	var tall: Dictionary = {}
 	for building: Dictionary in view.layout.get("buildings", []):
+		if building.get("knock", "") == "choyin.door.rice":
+			_check(float(building["rect"][3]) <= MapPlaces.zone_rect(map, &"choyin.s_street3").position.y, "the rice shop ends before the farmer's street stall")
 		if building.get("skirts", []).size() >= 2 and float(building.get("height", 0.0)) >= 8.0:
 			tall[String(building.get("signboard", {}).get("text", ""))] = true
 	_check(tall.has("福林楼") and tall.has("酒"), "s_street2.c: 福林楼; n_street2.c: 一家三层楼的酒馆 — three storeys each (%s)" % [tall.keys()])

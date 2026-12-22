@@ -119,7 +119,7 @@
     {"kind": "window", "at": [1140, 900], "size": [64, 16], "rotation": 270},
     {"kind": "hanging_lantern", "at": [760, 860], "elevation": -0.4, "ribbed": 1, "flicker": 0.063, "paper": "efc281", "glow": "ffb06b"},
     {"kind": "hanging_lantern", "at": [1000, 860], "elevation": -0.4, "ribbed": 1, "flicker": 0.063, "paper": "efc281", "glow": "ffb06b"},
-    {"kind": "rug", "at": [840, 900], "size": [256, 160], "elevation": 0.05, "note": "neizhai.c: 素雅", "cloth": "ede1bf", "motif": "8a9a79", "border": "566c63", "weave": "leaf"},
+    {"kind": "rug", "at": [840, 900], "size": [256, 160], "elevation": 0.05, "note": "neizhai.c: 素雅", "cloth": "c5bc9c", "motif": "698775", "border": "475e58", "weave": "leaf"},
     {"kind": "cobweb", "at": [-1280, 704], "size": [32, 32]},
     {"kind": "cobweb", "at": [-800, 704], "size": [32, 32], "rotation": 90},
     {"kind": "cobweb", "at": [-1280, 1056], "size": [32, 32]},

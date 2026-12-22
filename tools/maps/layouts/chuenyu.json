@@ -373,7 +373,7 @@
           ["blocked", 96, 0, 592, 16, "the balcony's railing over the mountain", {"look": {"kind": "balustrade", "wooden": true, "height": 0.74, "carving": "cloud", "colors": ["803926", "b8623c", "502921"], "wind_eave": {"height": 3.47, "tiles": ["2d424c", "4e635c", "324e54", "36494b", "44575b"]}, "occludes": true}}],
           ["blocked", 400, 512, 592, 640, "淳于's great bed against the south wall", {"look": {"kind": "bed", "size": [192, 128], "quilt": "9a352b", "drape": "214948", "stitch": "d9a04b", "occludes": true}}],
           ["blocked", 48, 592, 208, 640, "the 堡主's writing desk", {"look": {"kind": "writing_desk", "size": [160, 48], "copying": true, "lamp": true, "wood": "693326"}}],
-          ["blocked", 48, 224, 96, 320, "a wardrobe by the balcony door", {"look": {"kind": "wardrobe", "size": [48, 96], "rotation": 90, "wood": "542821", "panel": "773b26", "trim": "9f582a", "cloth": "326458", "count": 2, "height": 2.08}}],
+          ["blocked", 48, 224, 96, 320, "a wardrobe by the balcony door", {"look": {"kind": "wardrobe", "rotation": 90, "wood": "542821", "panel": "773b26", "trim": "9f582a", "cloth": "326458", "count": 2, "height": 2.08}}],
           ["blocked", 608, 240, 656, 288, {"look": {"kind": "flower_stand", "flower": "ed6a4c", "pot": "367372", "wood": "762e20"}}],
           ["blocked", 128, 976, 256, 1040, "the stove, the roasting boar", {"look": {"kind": "hearth", "size": [128, 64], "colors": ["453b3e", "67534b", "755343", "5b4646"], "courses": true, "spit": true}}],
           ["blocked", 432, 736, 560, 800, "the 堡主's table (用膳)", {"look": {"kind": "square_table", "size": [128, 64], "set": "wine", "top": "803e22", "legs": "54241a", "trim": "c28643", "cloth": "366158", "border": "a79d58"}}],

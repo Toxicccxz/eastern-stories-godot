@@ -37,7 +37,7 @@
   "props": [
     {"kind": "window", "at": [-15, -204], "size": [87, 16], "paper_lattice": true},
     {"kind": "window", "at": [78, -204], "size": [84, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [26, -191], "size": [167, 126], "rotation": 12, "height": 2.74, "soft": true, "rays": 6, "floor_patch": false, "haze": [0.102, 0.021], "light": "ffedb1", "color": "ffedaa", "day": 1.04, "night": 0.21, "range": 7.6},
+    {"kind": "light_shaft", "at": [26, -191], "size": [167, 126], "rotation": 12, "height": 2.74, "soft": true, "rays": 4, "floor_patch": false, "haze": [0.064, 0.018], "light": "ffedb1", "color": "ffedaa", "day": 0.91, "night": 0.21, "range": 6.2},
     {"kind": "window", "at": [300, 46], "size": [83, 16], "rotation": -90},
     {"kind": "sign", "at": [-316, -108], "size": [83, 16], "rotation": 90, "height": 2.86, "frame": "97652d", "letters": "2f251c", "board": "deb265", "pixel_size": 0.014, "tall": 0.72, "text": "米厂", "wall_mounted": true},
     {"kind": "notices", "at": [-318, -106], "size": [67, 16], "rotation": 90, "elevation": -0.22, "colors": ["ddcc97", "e5d6ae", "e0b679"], "wall_mounted": true},

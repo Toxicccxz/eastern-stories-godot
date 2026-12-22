@@ -10,6 +10,7 @@ const FoldingStair = preload("res://presentation/voxel/props/voxel_folding_stair
 const StrawCover = preload("res://presentation/voxel/props/voxel_straw_cover.gd")
 const CofferBay = preload("res://presentation/voxel/props/voxel_coffer_bay.gd")
 const CliffDoors = preload("res://presentation/voxel/props/voxel_cliff_doors.gd")
+const GATE_POST_DEPTH: float = 0.26
 var stairs: Dictionary[StringName, FoldingStair] = {}
 var covers: Dictionary[StringName, StrawCover] = {}
 var lessons: Dictionary[StringName, Array] = {}
@@ -1099,14 +1100,15 @@ func _studded_gateway(w: float, d: float, data: Dictionary) -> void:
 func _old_gate(w: float, data: Dictionary) -> void:
 	var leaf: String = String(data.get("leaf","26221f"))
 	var wide: float = maxf(1.8,w-0.12)
+	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,GATE_POST_DEPTH),"3a342c")
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,GATE_POST_DEPTH),"3a342c")
 	if data.get("open",false):
 		_old_gate_open(wide,leaf,data)
 		return
 	s.box(root,Vector3(0,1.2,0),Vector3(wide,2.4,0.16),leaf)
 	s.box(root,Vector3(0,1.2,0.09),Vector3(0.03,2.36,0.02),"141210")
-	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,0.26),"3a342c")
 	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,0.26),"3a342c")
 		# A round of paint over the leaves (`panel`) covers their raised panels and rings.
 		if not data.has("panel"):
 			s.box(root,Vector3(side*wide*0.1,1.1,0.1),Vector3(wide*0.14,0.5,0.012),Color(leaf).lightened(0.16).to_html(false))
@@ -1151,32 +1153,37 @@ func _iron_straps(parent: Node3D, x: float, span: float, side: float, metal: Str
 	s.box(parent, Vector3(x - side * span * 0.26, 1.25, -0.141), Vector3(0.22, 0.35, 0.142), metal)
 
 ## The same gate standing open (a door look's `open`, shown while the door is open): its two leaves
-## swung out on their hinges past square, their painted faces turned along the street, each with
+## folded back into the passage, their painted faces turned along the street, each with
 ## the gate's `text` on its round of `panel`, so the great character is still read from the street.
 func _old_gate_open(wide: float, leaf: String, data: Dictionary) -> void:
 	var span: float = wide/2-0.04
 	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(side*(wide/2+0.04),1.22,0),Vector3(0.12,2.5,0.26),"3a342c")
 		var hinge := Node3D.new()
-		hinge.position = Vector3(side*(wide/2-0.02),0,0.1)
-		hinge.rotation.y = side*deg_to_rad(100.0)
+		hinge.position = Vector3(side*(wide/2-0.08),0,-0.06)
+		hinge.rotation.y = -side*deg_to_rad(84.0)
 		root.add_child(hinge)
 		s.box(hinge,Vector3(-side*span/2,1.2,0),Vector3(span,2.4,0.12),leaf)
 		if data.has("brace"):
 			_iron_straps(hinge, -side * span * 0.5, span, side, data["brace"])
 		s.box(hinge,Vector3(-side*span*0.5,1.1,0.065),Vector3(span*0.7,0.5,0.012),Color(leaf).lightened(0.16).to_html(false))
+		var studs: Variant = data.get("studs",true)
+		if studs:
+			var metal: String = String(studs) if studs is String else "5a5448"
+			for row: int in 4:
+				for col: int in maxi(2,roundi(span/0.36)):
+					s.box(hinge,Vector3(-side*(0.17+col*0.36),0.5+row*0.5,0.08),Vector3(0.05,0.05,0.03),metal)
 		if data.has("text"):
+			var text_y := float(data.get("text_y",1.5))
 			if data.has("panel"):
-				s.box(hinge,Vector3(-side*span/2,1.5,0.07),Vector3(span*0.82,span*0.82,0.02),String(data["panel"]))
+				s.box(hinge,Vector3(-side*span/2,text_y,0.07),Vector3(span*0.82,span*0.82,0.02),String(data["panel"]))
 			var title := Label3D.new()
 			title.text = TranslationServer.translate(String(data["text"]))
-			title.position = Vector3(-side*span/2,1.5,0.085)
+			title.position = Vector3(-side*span/2,text_y,0.085)
 			title.pixel_size = minf(float(data.get("pixel_size",0.016))*0.8,0.0135)
 			title.font_size = 56
 			title.outline_size = 0
 			title.modulate = Color(String(data.get("letters","2a2622")))
 			hinge.add_child(title)
-	s.box(root,Vector3(0,2.46,0),Vector3(wide+0.2,0.14,0.26),"3a342c")
 
 ## A lamp's reach and its day and night strength; `flicker` makes its flame waver (灯火摇曳).
 ## 纯金铸成的长灯架上挂了一排饰丽的宫灯 (晚月庄's corridors): a gilded standard on a square foot,

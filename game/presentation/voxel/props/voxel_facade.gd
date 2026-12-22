@@ -307,14 +307,11 @@ func eave_tiles(root: Node3D, wide: float, deep: float, height: float, curve: fl
 
 ## What stands at a doorway beyond the old porch and goods: `front` the doorway's node (+z out
 ## to the street, x along the wall), `half` the opening's half width, `wall_z` the wall's face.
-func entrance(front: Node3D, merge_into: Node3D, data: Dictionary, half: float, wall_z: float, wall_top: float) -> void:
+func entrance(front: Node3D, merge_into: Node3D, data: Dictionary, half: float, wall_z: float, wall_top: float, porched: bool) -> void:
 	# A doorway turned north is never seen (both views look from the south).
 	if facing_away(front,Vector3(0,0,1)):
 		return
-	# A shop's posts stand a body out in the street before its wall (a porch): what stands at
-	# its door stands at the posts.
-	var porched: bool = wall_z < -0.3
-	var base: float = 0.14 if porched else wall_z
+	var base := wall_z
 	if data.has("steps"):
 		var steps: Dictionary = data["steps"] if data["steps"] is Dictionary else {"count":int(data["steps"])}
 		var count: int = int(steps.get("count",2))
@@ -327,7 +324,8 @@ func entrance(front: Node3D, merge_into: Node3D, data: Dictionary, half: float, 
 		var stones: Dictionary = data["door_stones"] if data["door_stones"] is Dictionary else {"kind":String(data["door_stones"])}
 		var grey := Color(String(stones.get("color","8e8e84")))
 		for side: float in [-1.0,1.0]:
-			var foot := Vector3(side*(half+0.3),0,base+0.3)
+			# Bed the back half of the stones in the masonry, clear of the street.
+			var foot := Vector3(side*(half+0.3),0,base+0.01)
 			shapes.box(front,foot+Vector3(0,0.18,0),Vector3(0.34,0.36,0.6),grey.to_html(false))
 			if String(stones.get("kind","drum")) == "drum":
 				# 抱鼓石: a drum stood on its edge on the block, its face to the street's way.
@@ -376,7 +374,7 @@ func entrance(front: Node3D, merge_into: Node3D, data: Dictionary, half: float, 
 			var across: float = half*2.0+0.8-layer*0.4
 			shapes.box(front,Vector3(0,y,wall_z+0.012+layer*0.002),Vector3(across,0.34,0.02),black.lerp(wall,0.15+layer*0.18).to_html(false))
 	if data.has("blade_sign"):
-		_blade_sign(front,data["blade_sign"],half,wall_z)
+		_blade_sign(front,data["blade_sign"],half,wall_z,wall_top)
 	if data.has("door_glow"):
 		var glow: Dictionary = data["door_glow"] if data["door_glow"] is Dictionary else {}
 		var fire := Color(String(glow.get("color","ff7a3a")))
@@ -419,12 +417,14 @@ func _couplets(front: Node3D, spec: Dictionary, half: float, wall_z: float, porc
 
 ## 竖招: a narrow board hung on an iron arm square off the wall beside the doorway, its words in a
 ## column on both faces (the street's two ways), stirring a little on its hooks.
-func _blade_sign(front: Node3D, spec: Dictionary, half: float, wall_z: float) -> void:
+func _blade_sign(front: Node3D, spec: Dictionary, half: float, wall_z: float, wall_top: float) -> void:
 	# By default on the doorway's south side: both views look from the south, so a sign on the
 	# north side stands behind the porch.
 	var side: float = float(spec.get("side",1.0 if (front.global_transform.basis*Vector3(1,0,0)).z > 0.0 else -1.0))
 	var length: float = float(spec.get("length",1.3))
-	var top: float = float(spec.get("y",2.75))
+	# Keep the bracket below the eaves. A low shop hangs a shorter board.
+	var top := minf(wall_top-0.12,maxf(float(spec.get("y",2.75)),length+2.28))
+	length = minf(length,maxf(0.84,top-2.16))
 	var x: float = side*float(spec.get("x",half+1.1))
 	var reach: float = float(spec.get("reach",0.95))
 	shapes.box(front,Vector3(x,top+0.08,wall_z+reach/2),Vector3(0.05,0.05,reach+0.1),"3a3530")
@@ -442,8 +442,8 @@ func _blade_sign(front: Node3D, spec: Dictionary, half: float, wall_z: float) ->
 		title.text = TranslationServer.translate(String(spec.get("text","")))
 		title.position = Vector3(face*0.056,-0.12-length/2,0)
 		title.rotation.y = face*PI/2
-		title.pixel_size = float(spec.get("pixel_size",0.0072))
 		title.font_size = 56
+		title.pixel_size = minf(float(spec.get("pixel_size",0.0072)),0.9*length/(title.font_size*maxi(1,title.text.length())))
 		title.width = 60.0
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.outline_size = 0

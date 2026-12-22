@@ -306,7 +306,7 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(width*0.5+0.01,0.12,depth*0.5+0.01),String(style.get("bed","787c66")))
 	var worn: float = wear(p)
 	if worn>0.25:
-		shapes.shard(parent,p+Vector3(0,0.002,0),Vector3(width*0.64,0.02,depth*0.64),String(style.get("mud","81775f")),rng.randi())
+		_sediment(p,Vector3(width*0.48,0.012,depth*0.48),String(style.get("mud","81775f")),rng.randi())
 	if worn<0.43 or rng.randf()<0.20:
 		var size := Vector3(width*0.5-0.02,0.09,depth*0.5-0.02)
 		var yaw: float = rng.randf_range(-0.065,0.065)
@@ -487,7 +487,7 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	var mud: String = String(style.get("mud","81775f"))
 	if worn>0.43 and rng.randf()>=0.20 or rng.randf()<float(style.get("sunk",0.025)):
 		# A flag lifted or sunk: mud on the bed where a puddle can lie, grass at its edge.
-		shapes.shard(parent,p+Vector3(0,0.002,0),Vector3(stone.x*1.15,0.02,stone.z*1.15),mud,rng.randi())
+		_sediment(p,Vector3(stone.x,0.012,stone.z),mud,rng.randi())
 		if foliage != null:
 			foliage.plant(p+Vector3(stone.x*0.4,0.02,-stone.z*0.3),0,rng.randf_range(0.3,0.55),rng.randf()*TAU)
 		return
@@ -506,7 +506,7 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	else:
 		shapes.tilted_box(parent,at,stone,tint,lean)
 	if worn>0.3:
-		shapes.shard(parent,at+Vector3(0,0.047,0),Vector3(stone.x*0.6,0.012,stone.z*0.6),mud,rng.randi())
+		_sediment(at+Vector3(0,0.044,0),Vector3(stone.x*0.45,0.007,stone.z*0.36),shapes.color(mud).lerp(shapes.color(tint),0.46).to_html(false),rng.randi())
 	if rng.randf()<float(style.get("cracks",0.12)):
 		# A fissure across an old stone, not a grid-wide noise overlay.
 		shapes.tilted_box(parent,at+Vector3(rng.randf_range(-0.1,0.1)*across,0.048,0),Vector3(stone.x*0.55,0.008,0.02),String(style.get("crack","6a675a")),Vector3(0,rng.randf_range(-0.6,0.6),0))
@@ -627,16 +627,16 @@ func edge(cell: Vector2i, cells: Dictionary[Vector2i,String]) -> void:
 		var drift: float = noise.get_noise_2d(cell.x*2.2,cell.y*2.2)*0.30
 		# An uneven soil shoulder overlaps both original tiles and hides their hard seam.
 		var mud_at: Vector3 = edge_at+outward*drift
-		shapes.shard(parent,mud_at+Vector3(0,0.014,0),Vector3(0.70,0.025,0.80),String(tints.get("mud","91805c" if paved else "ae9669")),rng.randi(),rng.randf()*TAU)
+		_sediment(mud_at,Vector3(0.60,0.018,0.68),String(tints.get("mud","91805c" if paved else "ae9669")),rng.randi(),rng.randf())
 		if not paved:
 			var bank_at: Vector3 = edge_at+outward*(0.18+drift)+along*rng.randf_range(-0.13,0.13)
-			shapes.shard(parent,bank_at+Vector3(0,0.031,0),Vector3(rng.randf_range(0.42,0.67),0.035,rng.randf_range(0.38,0.66)),String(tints.get("bank","718a50")),rng.randi(),rng.randf()*TAU)
+			_sediment(bank_at,Vector3(rng.randf_range(0.42,0.67),0.033,rng.randf_range(0.38,0.66)),String(tints.get("bank","718a50")),rng.randi(),rng.randf())
 		if paved and rng.randf()<0.67:
 			var curb_at: Vector3 = edge_at+outward*(0.10+drift)+along*rng.randf_range(-0.08,0.08)
 			shapes.shard(parent,curb_at+Vector3(0,0.055,0),Vector3(0.24,0.14,rng.randf_range(0.32,0.49)),"8c9680",rng.randi(),atan2(outward.z,outward.x)+rng.randf_range(-0.12,0.12))
 		for chip: int in rng.randi_range(2,4):
 			var chip_at: Vector3 = edge_at+outward*rng.randf_range(-0.23,0.52)+along*rng.randf_range(-0.30,0.30)
-			shapes.shard(parent,chip_at+Vector3(0,0.04,0),Vector3(rng.randf_range(0.06,0.17),0.065,rng.randf_range(0.07,0.2)),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[chip%3]),rng.randi(),rng.randf()*TAU)
+			_scree_stone(chip_at,Vector3(rng.randf_range(0.06,0.17),0.08,rng.randf_range(0.07,0.2)),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[chip%3]),false,1.0)
 		for tuft: int in 2:
 			var tuft_at: Vector3 = edge_at+outward*rng.randf_range(0.03,0.55)+along*rng.randf_range(-0.25,0.25)
 			foliage.plant(tuft_at,1 if rng.randf()<0.17 else 0,rng.randf_range(0.32,0.73),rng.randf()*TAU)
@@ -647,13 +647,35 @@ func _spill(p: Vector3, outward: Vector3) -> void:
 	var along := Vector3(-outward.z,0,outward.x)
 	var edge_at: Vector3 = p+outward*0.25
 	if rng.randf()<0.4:
-		shapes.shard(parent,edge_at-outward*rng.randf_range(0.02,0.12)+along*rng.randf_range(-0.15,0.15)+Vector3(0,0.05,0),Vector3(rng.randf_range(0.25,0.45),0.012,rng.randf_range(0.2,0.4)),String(tints.get("dust","ae976d")),rng.randi(),rng.randf()*TAU)
+		_sediment(edge_at-outward*rng.randf_range(0.02,0.12)+along*rng.randf_range(-0.15,0.15)+Vector3(0,0.046,0),Vector3(rng.randf_range(0.25,0.45),0.009,rng.randf_range(0.2,0.4)),String(tints.get("dust","ae976d")),rng.randi(),rng.randf())
 	if rng.randf()<0.25:
 		var size: float = rng.randf_range(0.14,0.3)
 		shapes.shard(parent,edge_at+outward*rng.randf_range(0.08,0.4)+along*rng.randf_range(-0.2,0.2)+Vector3(0,size*0.15,0),Vector3(size*1.3,size*0.45,size),String(tints.get("chips",["89917a","a6aa8b","b1ab8e"])[rng.randi_range(0,2)]),rng.randi(),rng.randf()*TAU)
 	for grit: int in rng.randi_range(0,2):
 		shapes.shard(parent,edge_at+outward*rng.randf_range(-0.1,0.45)+along*rng.randf_range(-0.25,0.25)+Vector3(0,0.035,0),Vector3(rng.randf_range(0.05,0.11),0.05,rng.randf_range(0.05,0.12)),String(tints.get("grit","b8ad8b")),rng.randi(),rng.randf()*TAU)
 
+## A clod has two worn edges at different offsets. Both are sunk into
+## the bed, with just a low step showing at the edge of the grass.
+func _sediment(at: Vector3, span: Vector3, tint: String, mark: int, cut: float = 0.5) -> void:
+	var along := Vector3.RIGHT if span.x>=span.z else Vector3.BACK
+	var across := Vector3(along.z,0,along.x)
+	var width := span.dot(across)
+	var length := span.dot(along)
+	var depth := 0.04
+	var ridge := at + Vector3.UP*(span.y-depth*0.5)
+	var rise := Vector3.UP*depth
+	var lip := width*(0.21+cut*0.14)
+	shapes.box(parent,ridge,along*length+across*(width-2*lip)+rise,tint)
+	for end: int in 2:
+		var bits := mark>>(end*7)
+		var start := length*0.06*(1+bits%5)
+		var stop := length*0.06*(1+(bits>>4)%5)
+		var centre := ridge+along*((start-stop)*0.5)+across*((end-0.5)*(width-lip))
+		shapes.box(parent,centre-Vector3.UP*span.y*0.31,along*(length-start-stop)+across*lip+rise,tint)
+
+
+## In a hollow the water lies level. The local wear field that sank the
+## flags shapes the exposed shoulders, drying from the outside in.
 func puddles() -> void:
 	for patch: Dictionary in weather:
 		var pos: Array = patch["at"]
@@ -661,21 +683,35 @@ func puddles() -> void:
 		var center := Vector3(float(pos[0])/32,0,float(pos[1])/32)
 		var size := Vector3(float(radius[0])/16,0.025,float(radius[1])/16)
 		var water: bool = patch.get("water",false)
-		for lobe: int in 3:
-			var at: Vector3 = center+Vector3((lobe-1)*size.x*0.16,0.024,sin(lobe*3.0)*size.z*0.17)
-			shapes.shard(parent,at,size*Vector3(0.65,1,0.72),"746d53",lobe*2,0.12*lobe)
-			if water:
-				shapes.shard(parent,at+Vector3(0,0.017,0),size*Vector3(0.54,0.3,0.61),"527581",lobe*2,0.12*lobe)
+		var clay := Color(String(tints.get("mud","796b58")))
+		var tones: Array[String] = [clay.lightened(0.14).to_html(false),clay.lightened(0.07).to_html(false),clay.darkened(0.04).to_html(false),"617579:gloss"]
+		var levels: Array[float] = [0.017,0.026,0.021,0.032]
+		var width := ceili(size.x*4)
+		var depth := ceili(size.z*4)
+		for z: int in range(-depth,depth):
+			# Join adjoining blocks of the same level in a row.
+			var start := -width
+			var band := -1
+			for x: int in range(-width,width+1):
+				var at := center+Vector3(x+0.5,0,z+0.5)*0.125
+				var worn := wear(at) if x<width else 0.0
+				var next := -1 if worn<0.22 else clampi(floori((worn-0.22)*10),0,3 if water else 2)
+				if next==band:
+					continue
+				if band>=0:
+					var p := center+Vector3((start+x)*0.0625,levels[band]-0.025,(z+0.5)*0.125)
+					shapes.box(parent,p,Vector3((x-start)*0.125,0.05,0.125),tones[band])
+				start = x
+				band = next
 		if water:
-			var mat: StandardMaterial3D = shapes.material("527581")
-			mat.roughness = 0.19
-			mat.metallic = 0.28
 			for glint: int in 4:
-				shapes.tilted_box(parent,center+Vector3(rng.randf_range(-0.4,0.4),0.050,(glint-1.5)*size.z*0.09),Vector3(size.x*rng.randf_range(0.035,0.11),0.005,0.018),"9dafac",Vector3(0,-0.25,0))
+				var gleam := center+Vector3(size.x*rng.randf_range(-0.12,0.12),levels[3]+0.002,(glint-1.5)*size.z*0.077)
+				shapes.box(parent,gleam,Vector3(size.x*rng.randf_range(0.035,0.11),0.004,0.032),"879e99")
 		for pebble: int in 9:
 			var angle: float = rng.randf()*TAU
-			var pebble_at: Vector3 = center+Vector3(cos(angle)*size.x*0.47,0.045,sin(angle)*size.z*0.43)
-			shapes.shard(parent,pebble_at,Vector3(0.16,0.09,0.13),"8b927f",rng.randi(),angle)
+			var pebble_at: Vector3 = center+Vector3(cos(angle)*size.x*0.41,0.016,sin(angle)*size.z*0.41)
+			var side := 0.0625*(1+rng.randi()%2)
+			shapes.box(parent,pebble_at,Vector3(side,0.071,0.09375),"8b927f")
 
 func roots(at: Vector3, scale: float) -> void:
 	shapes.shard(parent,at-Vector3(0,0.015,0),Vector3(1.8*scale,0.12,1.65*scale),"6e7250",rng.randi(),rng.randf()*TAU)
@@ -693,10 +729,17 @@ func dirt(cell: Vector2i) -> void:
 	var p: Vector3 = _point(cell)
 	var grain: float = noise.get_noise_2d(cell.x*1.7,cell.y*1.7)
 	if grain>0.08:
-		shapes.shard(parent,p+Vector3(0,0.007,0),Vector3(0.62,0.016,0.46),String(tints.get("dust","ae976d")),rng.randi(),rng.randf()*TAU)
+		var chip := rng.randi()
+		var reach := rng.randf()
+		var span := Vector3(0.19+reach*0.29,0.007,0.11+0.24*grain)
+		if chip&128:
+			span = Vector3(span.z,span.y,span.x)
+		var offset := Vector3((chip%5-2)*0.0625,0,((chip>>4)%5-2)*0.0625)
+		_sediment(p+offset,span,String(tints.get("dust","ae976d")),chip,reach)
 	if rng.randf()<0.32:
 		var at: Vector3 = p+Vector3(rng.randf_range(-0.24,0.24),0.025,rng.randf_range(-0.24,0.24))
-		shapes.shard(parent,at,Vector3(0.09,0.035,0.12),String(tints.get("grit","b8ad8b")),rng.randi())
+		var width := 0.0625 if rng.randi()%3 else 0.125
+		shapes.box(parent,at-Vector3.UP*0.011,Vector3(width,0.039,0.0625),String(tints.get("grit","b8ad8b")))
 
 ## A forest floor (layout `ground`, style "litter"): a tile in broad tint patches strewn with
 ## fallen needles (`needles`: colours, `strew`: about how many to a tile), the odd cone,
@@ -1036,7 +1079,8 @@ func finish_glacier() -> void:
 ## Loose ground on a wild map (layout `ground`, style "scree"): a tile in broad tint
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary, cells: Dictionary[Vector2i,String]) -> void:
-	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
+	var shade := clampf(growth+0.5,0.0,1.0)*(colors.size()-1)
+	var tint := String(colors[roundi(shade)])
 	# A worn strip between flagstones shares the path tile with dirt spurs.
 	# At a bend it can occupy two adjacent rows.
 	if style.has("inlaid_rut"):
@@ -1074,6 +1118,12 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 			var sheet := limestone if style.get("limestone",false) else loess
 			sheet.collect(cell,Color(tint),CORNERS)
 			depth += 0.016 # Hide the plinth under the continuous surface.
+		elif not is_equal_approx(shade,roundf(shade)):
+			# Half-tones between neighbouring ochres soften the large steps
+			# in a loose track. Keep the sharper faces of the chips on top.
+			var from := Color(String(colors[floori(shade)]))
+			var to := Color(String(colors[ceili(shade)]))
+			tint = from.lerp(to,snappedf(shade-floorf(shade),0.25)).to_html(false)
 		shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
 	var pebbles: Array = style.get("pebbles",["9a8d72","847a64","b0a283","6f6656"])
 	var density: float = float(style.get("gravel",0.7))
@@ -1086,7 +1136,15 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 		var size: float = rng.randf_range(0.18,0.34)
 		_scree_stone(p+Vector3(rng.randf_range(-0.12,0.12),size*0.18,rng.randf_range(-0.12,0.12)),Vector3(size*1.3,size*0.7,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),packed,shoulder)
 	if style.get("wet",false) and rng.randf()<float(style.get("wet_chance",0.12)):
-		shapes.shard(parent,p+Vector3(rng.randf_range(-0.15,0.15),0.008,rng.randf_range(-0.15,0.15)),Vector3(rng.randf_range(0.18,0.4),0.012,rng.randf_range(0.14,0.3)),String(style.get("sheen","4c5a5c"))+":gloss",rng.randi(),rng.randf()*TAU)
+		# A short wet seam in a depression, broken by the raised stones.
+		var where := p+Vector3(rng.randf_range(-0.15,0.15),0,rng.randf_range(-0.15,0.15))
+		var span := Vector3(rng.randf_range(0.18,0.4),0.016,rng.randf_range(0.09,0.19))
+		var mark := rng.randi()
+		var damp := rng.randf()
+		if mark&128:
+			span = Vector3(span.z,span.y,span.x)
+		if growth<0.11 or damp<0.24:
+			_sediment(where,span,String(style.get("sheen","4c5a5c"))+":gloss",mark,damp)
 
 
 ## Traffic packs the middle flat. Loose soil banks up against the actual
@@ -1230,7 +1288,7 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 			var mark := Shapes.place_seed(at.x,at.y)
 			var bank := noise.get_noise_2d(at.x,at.y)
 			var grit := noise.get_noise_2d(at.x*3.5,at.y*3.5)
-			var value := 0.71+0.32*bank+0.26*grit-0.52*shoulder
+			var value := 0.69+0.39*bank+0.16*grit-0.47*shoulder
 			var index := clampi(roundi(value*(colors.size()-1)),0,colors.size()-1)
 			var top := 0.015*roundi(1.6*shoulder+grit*1.35+0.2)
 			var tread: int = _wheel_marks.get(at,0)
@@ -1397,25 +1455,26 @@ func _hoof_cut(at: Vector2i, colors: Array, tone: int, top: float, depths: Packe
 func _scree_stone(at: Vector3, size: Vector3, tint: String, packed: bool, shoulder: float) -> void:
 	# Use the same draws on all surfaces so dressing a road cannot move the trees.
 	var mark := rng.randi()
-	var yaw := rng.randf()*TAU
-	if not packed:
-		shapes.shard(parent,at,size,tint,mark,yaw)
-		return
-	# Half-buried chips gather at the edges. Keep the well-trodden lane clear.
-	if mark%100 > 27+71*shoulder:
+	var scatter := rng.randf()
+	# Cut by the same veins across neighbouring cells. Some stretches
+	# are swept bare. Gather the larger pieces on their own beds of chips.
+	var bed := noise.get_noise_2d(at.x*54.0,at.z*54.0)
+	var share := 0.27+0.71*shoulder if packed else 0.57+0.26*shoulder
+	if (packed or size.z<0.18) and scatter>share+bed*0.85:
 		return
 	var chip := size.snapped(Vector3(0.0625,0.03125,0.0625))
-	chip.y = clampf(chip.y,0.0625,0.125)
+	chip.y = clampf(chip.y,0.0625,0.15625)
 	at = at.snapped(Vector3(0.0625,0.0,0.0625))
 	at.y = 0.026*shoulder
 	shapes.box(parent,at,chip,tint)
-	if mark%4==0 or chip.x>0.2:
+	if mark%5==0 or chip.x>0.2:
 		var dir := Vector3.RIGHT if mark&16 else Vector3.BACK
 		if mark&32:
 			dir = -dir
-		var beside := at+dir*(chip.dot(dir.abs())*0.5+0.065)
-		shapes.box(parent,beside,Vector3(0.125,0.075,0.125),tint)
-		shapes.box(parent,beside+Vector3(dir.z,0,dir.x)*0.125,Vector3(0.0625,0.055,0.0625),tint)
+		var beside := at+dir*(chip.dot(dir.abs())*0.5+0.0625)
+		shapes.box(parent,beside,Vector3(0.125,chip.y*0.72,0.125),tint)
+		if chip.x>0.2:
+			shapes.box(parent,beside+Vector3(dir.z,0,dir.x)*0.09375,Vector3(0.0625,0.055,0.0625),tint)
 
 
 ## The groove follows the transport lane's own cells. Stone shoulders

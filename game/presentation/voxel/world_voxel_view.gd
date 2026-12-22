@@ -2318,6 +2318,25 @@ func _quest_label(parent: Node3D, height: float, waypoint: bool) -> void:
 	label.modulate = Color("ffd9c2")
 
 
+## Gate leaves fold away from the standing spot. The reverse view from
+## inside the courtyard has no exterior facade, just the far lip of the exit.
+func _fit_gate(node: Node3D, id: StringName, size: Vector3, look: Dictionary) -> void:
+	for portal_id: StringName in arrows[id].get_meta("passages",[]):
+		var frame: Transform3D
+		if geometry.portal_frames.has(portal_id):
+			frame = geometry.portal_frames[portal_id]
+			# A wide interaction shape can span the entire porch, beyond the jambs.
+			var span := frame.basis.x.length()*VoxelMapGeometry.UNIT
+			look["size"] = [minf(float(look["size"][0]),span),look["size"][1]]
+		else:
+			var outward := _shape_outward(entrances[portal_id]["passage"])
+			var offset := (minf(size.x,size.z)+VoxelMapGeometry.Fixtures.GATE_POST_DEPTH)*0.5
+			frame.origin = node.position+Vector3(outward.x,0,outward.y)*offset
+			frame.basis = Basis(Vector3.UP,atan2(-outward.x,-outward.y))
+		node.position = frame.origin
+		look["rotation"] = rad_to_deg(atan2(frame.basis.z.x,frame.basis.z.z))
+		return
+
 func _make_shutters() -> void:
 	for id: StringName in map.doors_by_id:
 		var door: WorldDoor = map.doors_by_id[id]
@@ -2337,6 +2356,8 @@ func _make_shutters() -> void:
 			if rect.size.y > rect.size.x and not look.has("rotation"):
 				look["rotation"] = 90
 				look["size"] = [rect.size.y,rect.size.x]
+			if look["kind"]=="old_gate":
+				_fit_gate(node,id,size,look)
 			var open_keys: Variant = look.get("open",null)
 			look.erase("open")
 			geometry.draw_look(s,node,look,"door %s" % id)
