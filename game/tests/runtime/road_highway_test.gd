@@ -60,7 +60,8 @@ func _test_data() -> void:
 	if table != null:
 		_check(table.happening(&"runaway") != null and table.happening(&"runaway").when != null and table.happening(&"cart").when == null, "the man behind the woodpile waits for 第五章; the cart for nothing")
 		_check(table.happening(&"cart").passes == ["货车少了箱子", "货车没了"] and table.happening(&"pedlar").passes == ["货郎的鞋"], "what leaving them does, by marks")
-	_check(catalog.road_table_for_map(TOWN) == null, "the town has no table")
+	var town_table: RoadHappeningTable = catalog.road_table_for_map(TOWN)
+	_check(town_table != null and town_table.by_street() and table != null and not table.by_street(), "the town rolls by street, the highway only on arrival")
 	var spots: Array[PracticeSpotDefinition] = catalog.practice_spots_for_map(HIGHWAY)
 	_check(spots.size() == 1 and spots[0].percent == 150 and spots[0].zone_id == RISE, "the 路亭: half as much again")
 	for npc_id: StringName in [CARTER, RUNAWAY, SOLDIER, PEDLAR, TEA_SELLER, HELPER]:

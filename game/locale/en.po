@@ -53866,3 +53866,192 @@ msgstr "How come the tea smells of meat today?"
 
 msgid "郑屠夫也开门了呗！"
 msgstr "Butcher Zheng's opened up too!"
+
+msgid "客栈长凳 · 帮垫凳脚"
+msgstr "Inn Bench · Steady the bench"
+
+msgid "客栈长凳 · 看看"
+msgstr "Inn Bench · Look"
+
+msgid "学拳少年 · 帮打拍子"
+msgstr "Young Boxer · Keep time"
+
+msgid "武馆石狮 · 看看"
+msgstr "Stone Lion at the Hall · Look"
+
+msgid "客栈长凳"
+msgstr "Inn Bench"
+
+msgid "帮垫凳脚"
+msgstr "Steady the bench"
+
+msgid "你捡了片碎瓦，往短了一截的凳脚下一塞。酒盅在凳沿上打了个转，定住了。\n大娘这才搁下蒸笼，夹了个热包子给你：“快吃，别叫那帮酒鬼瞧见！”\n"
+msgstr "You wedge a shard of roof tile under the short leg. A wine cup spins on the edge of the bench, then settles.\nAt last the woman can put down her steamer. She slips you a hot bun. \"Quick, eat it before those drunks see you!\"\n"
+
+msgid "凳脚下还压着你捡的那片碎瓦。一个酒客说到兴头上，一巴掌拍得酒盅直跳，长凳倒是纹丝不动。\n"
+msgstr "The shard you found is still under the bench leg. Carried away with his story, a drinker slaps the bench so hard the cups jump. The bench doesn't budge.\n"
+
+msgid "酒客们都挤在长凳的一头。空着的那头，谁一坐下，这头就齐声喊：“哎！”\n"
+msgstr "The drinkers are all crowded onto one end of the bench. Whenever anyone sits on the empty end, up goes a chorus of \"Whoa!\"\n"
+
+msgid "学拳少年"
+msgstr "Young Boxer"
+
+msgid "帮打拍子"
+msgstr "Keep time"
+
+msgid "你照着院里的吆喝，在石狮背上拍了两下，第三下收手。少年跟着一收，稳稳站住了。\n他一拍脑门：“怪不得教练场那木人回回都打中我！我多贪了一拳！”\n"
+msgstr "In time with the shouts from the yard, you tap twice on the stone lion's back and hold back on the third beat. The boy draws his fist back too. His feet stay planted.\nHe slaps his forehead. \"No wonder that wooden dummy in the training yard hits me every time! I always try to sneak in one more punch!\"\n"
+
+msgid "武馆石狮"
+msgstr "Stone Lion at the Hall"
+
+msgid "石狮背上的灰里印着两只小手掌。门里有人喊：“两拳就收！这回换我给你打拍子！”\n"
+msgstr "Two small handprints show in the dust on the lion's back. Someone inside calls out, \"Two punches, then pull back! My turn to keep time for you!\"\n"
+
+msgid "石狮脚下用炭画了三只拳头，第三只叫人用鞋底蹭掉了一半。\n"
+msgstr "Someone has drawn three fists in charcoal at the lion's feet. A shoe has rubbed half the third one away.\n"
+
+msgid "南街瓦屋"
+msgstr "Tiled House on South Street"
+
+msgid "你叩了叩门。狗叫了半声，屋里有人打了个哈欠。"
+msgstr "You knock on the door. A dog gives half a bark. Someone inside yawns."
+
+msgid "你叩了叩门。里头喊道：别怕，狗拴着呢！……谁把绳解了？"
+msgstr "You knock on the door. A voice calls, \"Don't worry, the dog's tied up! ...Who untied him?\""
+
+msgid "你叩了叩门。有人唤道：大黄，回来吃饭！肉骨头在这儿呢。"
+msgstr "You knock on the door. Someone calls, \"Yellow, come get your supper! Here's your bone, with meat on it!\""
+
+msgid "你叩了叩门。隔壁的狗也跟着叫了起来。门里一声长叹。"
+msgstr "You knock on the door. The dog next door joins in the barking. A long sigh comes from inside."
+
+msgid "西口北屋"
+msgstr "North House at the West Gate"
+
+msgid "你叩了叩门。有人问：赶早车的？车轮子一响我就叫你。"
+msgstr "You knock on the door. \"Catching the early coach? I'll call you as soon as I hear the wheels.\""
+
+msgid "你叩了叩门。屋里传来笑声：喝酒往东去，认准饮风客栈的乌木招牌！"
+msgstr "You knock on the door. Someone laughs. \"For wine, head east! Look for the ebony sign at Drinkwind Inn!\""
+
+msgid "你叩了叩门。里头有人嘀咕：客栈里又划起拳来，听着都馋酒。"
+msgstr "You knock on the door. Someone mutters, \"They're playing the finger-guessing game at the inn again. Just hearing them makes me thirsty.\""
+
+msgid "你叩了叩门。有人迷迷糊糊地说：又撞篱笆上啦？少喝两碗吧！"
+msgstr "You knock on the door. A sleepy voice says, \"Walked into the fence again? Go easy on the wine!\""
+
+msgid "西口南屋"
+msgstr "South House at the West Gate"
+
+msgid "你叩了叩门。里头喊道：把草铺厚些，鸡蛋可经不起官道上那两道辙！"
+msgstr "You knock on the door. Someone calls, \"Put down more straw! Those eggs won't stand the two ruts on the highway!\""
+
+msgid "你叩了叩门。有人应道：墙根下那辆车可别动，轱辘还没钉牢！"
+msgstr "You knock on the door. \"Leave the cart by the wall alone! I haven't nailed the wheel on tight yet!\""
+
+msgid "你叩了叩门。门后有人数着：三十个蛋，只磕破一个。今儿走得稳当！"
+msgstr "You knock on the door. Someone inside is counting. \"Thirty eggs, only one cracked. A smooth ride today!\""
+
+msgid "你叩了叩门。没人应。墙边的车轮吱呀转了半圈。"
+msgstr "You knock on the door. No answer. A cartwheel by the wall creaks through half a turn."
+
+msgid "白墙人家"
+msgstr "Whitewashed House"
+
+msgid "你叩了叩门。窗里探出个脑袋：驿站那边可有人捎信来？"
+msgstr "You knock on the door. A head pops out of the window. \"Any letters for us from the post station?\""
+
+msgid "你叩了叩门。一个老汉说：对过就是雪亭驿。昨儿那封信，驿长替我念了三回！"
+msgstr "You knock on the door. An old man says, \"Snow Pavilion Post Station is right across the way. The postmaster read me yesterday's letter three times!\""
+
+msgid "你叩了叩门。有人念家书，念到「平安」两个字，又从头念了一遍。"
+msgstr "You knock on the door. Someone reading a letter from home gets as far as \"safe and sound\" and starts over from the beginning."
+
+msgid "你叩了叩门。灯芯爆了个花。有人低声说：明儿再写回信吧。"
+msgstr "You knock on the door. A lampwick sputters. A quiet voice says, \"Let's write back tomorrow.\""
+
+msgid "北街砖屋"
+msgstr "Brick House on North Street"
+
+msgid "你叩了叩门。孩子问：娘，粥还没开，赶车的就饿啦？"
+msgstr "You knock on the door. A child asks, \"Ma, the porridge hasn't even come to a boil. Is the coachman hungry already?\""
+
+msgid "你叩了叩门。锅铲一响：坐车去对过！这锅饭可不够一车人吃。"
+msgstr "You knock on the door. A spatula clatters. \"The coach is across the street! I haven't cooked enough rice for a whole coachload.\""
+
+msgid "你叩了叩门。有人隔门喊道：给爹留一碗，别把锅巴都刮了！"
+msgstr "You knock on the door. Someone calls out, \"Save a bowl for Father! Leave him some of the crust!\""
+
+msgid "你叩了叩门。灶里余火轻轻一响，再没了动静。"
+msgstr "You knock on the door. An ember pops softly in the stove. All is quiet again."
+
+msgid "送饭大娘"
+msgstr "Woman with a Steamer"
+
+msgid "她一手托着蒸笼，一手按着长凳。凳脚一起一落，酒盅也跟着一寸寸往外蹭。\n"
+msgstr "She balances a steamer in one hand and holds down the bench with the other. Each time the short leg lifts and falls, a wine cup inches closer to the edge.\n"
+
+msgid "他躲在石狮子旁，跟着院里的吆喝声出拳。头两拳有模有样，第三拳一出，脚下就乱了。\n"
+msgstr "Half hidden by the stone lion, he throws punches in time with the shouts from the yard. The first two look fine. On the third he trips over his own feet.\n"
+
+msgid "练拳的"
+msgstr "Boxer"
+
+msgid "昨儿站的桩，今儿腿还抖呢。"
+msgstr "My legs are still shaking from yesterday's stance practice."
+
+msgid "师兄，等等我！"
+msgstr "Senior Brother, wait for me!"
+
+msgid "看拳的"
+msgstr "Spectator"
+
+msgid "站在石狮子旁，瞧得真切。"
+msgstr "You can see it all from beside the stone lion."
+
+msgid "再看一趟就走。就一趟！"
+msgstr "One more round and I'll go. Just one!"
+
+msgid "娘的腿好了，还愿去。"
+msgstr "Mother's leg is better. I'm off to fulfill my vow."
+
+msgid "当心，别挤折了香。"
+msgstr "Careful, you'll snap my incense sticks!"
+
+msgid "打短工的"
+msgstr "Day Laborer"
+
+msgid "米厂今儿还要人么？"
+msgstr "Is the mill still hiring today?"
+
+msgid "听见打铁声就到了。"
+msgstr "When you hear the smith's hammer, you're there."
+
+msgid "饿得能吞下五个大包子！"
+msgstr "I could swallow five big buns!"
+
+msgid "练了一天，筷子都拿不稳了。"
+msgstr "A whole day of drills and I can barely hold my chopsticks."
+
+msgid "一抖袖子，半把谷糠。"
+msgstr "One shake of my sleeve and out comes half a handful of chaff."
+
+msgid "工钱揣好了，走！"
+msgstr "Wages tucked away. Let's go!"
+
+msgid "武馆里一声喝，南边广场上几个赶早的也跟着喝了一声。"
+msgstr "A shout goes up from the hall. A few early risers in the square to the south shout back."
+
+msgid "南边广场上人声鼎沸，忽听一声脆响。武馆里两把刀又碰上了。"
+msgstr "A sharp clang cuts through the din of the square to the south. Two sabers have met again in the hall."
+
+msgid "武馆里收了势，踩着石板的脚步声一路往饮风客栈去了。"
+msgstr "Practice ends at the hall. Footsteps on the flagstones trail off toward Drinkwind Inn."
+
+msgid "你也去武馆瞧拳？"
+msgstr "Going to the hall to watch the boxing too?"
+
+msgid "我瞧的是刀。你听，刚才那一碰！"
+msgstr "I'm going for the sabers. Hear that clash just now?"

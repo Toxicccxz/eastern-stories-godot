@@ -270,6 +270,8 @@
           "snow.square.trav_blade.1": [-272, -208],
           "snow.square.trav_blade.2": [272, -176],
           "snow.square.trav_blade.3": [240, 208],
+          "snow.square.cook.1": [-408, 168],
+          "snow.school1.boxer.1": [296, -664],
           "snow.square.feng_ce": [-112, -16],
           "snow.square.herald_feng_ce": [-112, -16],
           "snow.square.herald_uncle": [-112, -16],
@@ -296,6 +298,11 @@
         "root": "SnowOutdoor",
         "map": "snow.outdoor",
         "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/snow/voxel/outdoor.json"},
+        "walks": {
+          "school": [[-420, -16], [-344, -48], [-268, -104], [-184, -152], [-128, -208], [-68, -304], [-48, -416], [-8, -508], [56, -552], [172, -560], [280, -556], [376, -560]],
+          "mill": [[-1060, 792], [-760, 784], [-464, 800], [-152, 768], [-56, 704], [-12, 640], [16, 480], [28, 344], [80, 256], [136, 152], [152, 64], [168, -64], [136, -200], [68, -320], [48, -464], [40, -744], [64, -936], [112, -1040]],
+          "temple": [[-420, 20], [-340, 12], [-252, -10], [-172, 18], [-136, 96], [-80, 156], [20, 192], [144, 176], [256, 136], [404, 128]]
+        },
         "player_color": "Color(0.68, 0.73, 0.8, 1)",
         "shapes": {
           "Rect_96_32": [96, 32],
@@ -311,6 +318,7 @@
           "color": "Color(0.42, 0.3, 0.18, 1)"
         },
         "nodes": [
+          {"generated": "knocks"},
           {
             "node": "service",
             "name": "Mstreet4Coach",
@@ -318,6 +326,10 @@
             "at": [-88, -1872],
             "text": "车马行 · 靠近坐车"
           },
+          {"node": "service", "name": "SteadyBench", "id": "snow.square.bench", "at": [-376, 168], "text": "客栈长凳 · 帮垫凳脚"},
+          {"node": "service", "name": "AfterBench", "id": "snow.square.bench_after", "at": [-408, 168], "text": "客栈长凳 · 看看"},
+          {"node": "service", "name": "TapRhythm", "id": "snow.school1.rhythm", "at": [296, -632], "text": "学拳少年 · 帮打拍子"},
+          {"node": "service", "name": "AfterRhythm", "id": "snow.school1.rhythm_after", "at": [296, -664], "text": "武馆石狮 · 看看"},
           {
             "generated": "captions"
           },

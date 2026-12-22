@@ -324,6 +324,11 @@
 			"revision": "SOURCE_ENTRY_CLOUD_MARKET_V1",
 			"spawn_points": 992,
 			"fingerprint": "7468763a60b07341732678507d7209d51630ea6cb6e6be899a9411a36ea65268"
+		},
+		{
+			"revision": "SOURCE_ENTRY_SNOW_SQUARE_V1",
+			"spawn_points": 994,
+			"fingerprint": "03cf6ebc2014ab7aea5d4257e99e8d0cb9b10dadc2ed0754eb42e36ef965658f"
 		}
 	]
 }

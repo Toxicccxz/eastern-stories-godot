@@ -80,6 +80,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(entry.active_map() == entry.inn and entry.active_map_child_count() == 1 and player.world_location().same_location(source), "failures preserve source containment/location")
 	_continuity(entry, identities)
 	_check(_to_square(entry).succeeded(), "shared explicit boundary Inn to Square")
+	_check(entry.outdoor.traffic.book == null, "standalone travel has no session clock to run a street timetable")
 	_check(not entry.inn.is_inside_tree() and not entry.inn.player_body.player_controlled and not (entry.inn.player_body.get_node("Camera2D") as Camera2D).enabled, "inactive Inn detached/input/camera off")
 	_check(entry.outdoor.player_body.position == entry.outdoor.resolve_spawn_marker(SnowWorldDefinitions.SQUARE_ENTRY_SPAWN_ID).position, "Square authored entry marker")
 	_check(not entry.outdoor.accept_zone_presence(entry.outdoor.physical_zone(&"snow.eroad3")), "remote nonadjacent zone cannot be selected")
