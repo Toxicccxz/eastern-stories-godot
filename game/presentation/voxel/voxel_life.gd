@@ -495,30 +495,38 @@ func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 	for cell: Vector2i in floor:
 		var p: Vector3 = VoxelMapGeometry.point(Vector2(cell))
 		var wood: bool = cells[cell] in ["floor_wood","floor_shop"]
+		var style := geometry._ground_style(Vector2(cell),cells[cell])
+		# Flags carry their own wear. The room's flat footpath and dust show
+		# only in the joints: bed them in that mortar and take its colour.
+		var patch := p
 		var base := Color(_floor_tone(cells[cell]))
+		if style.get("style","") in ["slabs","paving"] and not style.has("timber"):
+			base = Color(VoxelGround.mortar_color(style,style["style"]=="paving"))
+			patch.y -= 0.017
+			wood = false
 		var wear: float = worn.get(cell,0.0)
 		if wear>0.2 and not geometry.ground.polish_floor(cell,wear):
 			# Feet polish a path paler and smoother; greasy in its middle where the traffic is.
 			var tone: Color = base.lightened(0.10*wear) if wood else base.lightened(0.07*wear)
 			if wear>0.8 and grime>0.4:
 				tone = base.darkened(0.05)
-			shapes.tilted_box(geometry,p+Vector3(random.randf_range(-0.04,0.04),0.003,random.randf_range(-0.04,0.04)),Vector3(0.5,0.008,0.46*random.randf_range(0.7,1.0)),tone.to_html(false),Vector3(0,random.randf_range(-0.08,0.08),0))
+			shapes.tilted_box(geometry,patch+Vector3(random.randf_range(-0.04,0.04),0.003,random.randf_range(-0.04,0.04)),Vector3(0.5,0.008,0.46*random.randf_range(0.7,1.0)),tone.to_html(false),Vector3(0,random.randf_range(-0.08,0.08),0))
 		var edge: int = _wall_side_count(floor,cell)
 		if edge>0 and random.randf()<grime*0.75:
 			# Dust gathers against walls and furniture, thickest in corners.
 			var dust: Color = base.darkened(0.05+0.05*edge*grime)
-			shapes.tilted_box(geometry,p+Vector3(random.randf_range(-0.08,0.08),0.004,random.randf_range(-0.08,0.08)),Vector3(random.randf_range(0.3,0.52),0.008,random.randf_range(0.25,0.5)),dust.to_html(false),Vector3(0,random.randf()*TAU,0))
+			shapes.tilted_box(geometry,patch+Vector3(random.randf_range(-0.08,0.08),0.004,random.randf_range(-0.08,0.08)),Vector3(random.randf_range(0.3,0.52),0.008,random.randf_range(0.25,0.5)),dust.to_html(false),Vector3(0,random.randf()*TAU,0))
 		if wear<0.3 and random.randf()<float(life["spread"]) and not (life.get("scatter",[]) as Array).is_empty():
 			var kinds: Array = life["scatter"]
 			var kind: String = String(kinds[random.randi_range(0,kinds.size()-1)])
 			if kind=="dust":
 				# Grey fluff in the floor's own colour, a shade darker.
-				shapes.tilted_box(geometry,p+Vector3(0,0.005,0),Vector3(random.randf_range(0.18,0.32),0.008,random.randf_range(0.14,0.26)),base.darkened(0.12).lerp(Color("8a8478"),0.25).to_html(false),Vector3(0,random.randf()*TAU,0))
+				shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.18,0.32),0.008,random.randf_range(0.14,0.26)),base.darkened(0.12).lerp(Color("8a8478"),0.25).to_html(false),Vector3(0,random.randf()*TAU,0))
 			else:
 				household.scatter(shapes,geometry,p,kind,random.randi())
 		elif wear<0.3 and random.randf()<grime*0.04:
 			# A stain where something was spilt.
-			shapes.tilted_box(geometry,p+Vector3(0,0.005,0),Vector3(random.randf_range(0.2,0.45),0.008,random.randf_range(0.15,0.35)),base.darkened(0.2).to_html(false),Vector3(0,random.randf()*TAU,0))
+			shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.2,0.45),0.008,random.randf_range(0.15,0.35)),base.darkened(0.2).to_html(false),Vector3(0,random.randf()*TAU,0))
 	# At each way in: trodden earth and footprints a few steps into the room.
 	for door: Vector2 in doors:
 		if not (room["rect"] as Rect2).grow(16).has_point(door):

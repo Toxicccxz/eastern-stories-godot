@@ -650,6 +650,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			cells.erase(cell)
 	var step: int = 0
 	terrain_cells = cells
+	if indoor and not ground_styles.has("blocked"):
+		for floor_kind: String in ["floor_wood","floor_shop"]:
+			if ground_styles.get(floor_kind,{}).get("style","")=="slabs":
+				# Extend each room's stone under its own furniture. Keep the blocked
+				# cells for life and movement, even when the paving is continuous.
+				cells = cells.duplicate()
+				_ground_under_blocks(cells)
+				break
 	for cell: Vector2i in cells:
 		step += 1
 		if step%BREATHE_CELLS == 0:
@@ -692,11 +700,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		if style.has("colors"):
 			palette = style["colors"]
 		var size := Vector3(0.5,0.12,0.5)
-		if wood:
+		# Only a plank can reserve neighbouring cells ahead of the stone courses.
+		if wood and style.get("style","")!="slabs":
 			var boards: int = 1
 			for next: int in range(1,rng.randi_range(2,5)):
 				var neighbor := cell+Vector2i(16*next,0)
 				if painted.has(neighbor) or _floor_opening(Vector2(neighbor)) or not cells.get(neighbor,"") in ["floor_wood","floor_shop","blocked"]:
+					break
+				if _ground_style(Vector2(neighbor),cells[neighbor]).get("style","")=="slabs":
 					break
 				painted[neighbor] = true
 				boards += 1
@@ -775,24 +786,28 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 	if wet != null:
 		wet.lay(cells,ground.style_at)
 
-## Outdoors a blocked box (a board, a stone lion) stands on the ground beside it, not on
-## grass: each blocked cell takes the nearest open ground kind along the four axes.
+## A blocked box takes the nearest open ground along the four axes. Indoors
+## only continue stone floors. An explicit stone course takes precedence.
 func _ground_under_blocks(cells: Dictionary[Vector2i, String]) -> void:
 	var under: Dictionary[Vector2i, String] = {}
 	for cell: Vector2i in cells:
-		if cells[cell] != "blocked":
+		if cells[cell] != "blocked" or _ground_style(Vector2(cell),"blocked").get("style","")=="slabs":
 			continue
-		under[cell] = "town_ground"
+		if not indoor:
+			under[cell] = "town_ground"
 		for reach: int in range(1,8):
 			var found: String = ""
 			for shift: Vector2i in [Vector2i(-16,0),Vector2i(16,0),Vector2i(0,-16),Vector2i(0,16)]:
 				var kind: String = cells.get(cell+shift*reach,"")
+				if indoor and kind=="boundary":
+					continue
 				if found.is_empty() and not kind.is_empty() and not kind in ["blocked","wall","wall_wood","shutter","shop_front"]:
 					found = kind
 			if not found.is_empty():
 				if _paddies != null and _ground_style(Vector2(cell), found).get("style", "") == "paddy":
 					found = "grass"
-				under[cell] = found
+				if not indoor or _ground_style(Vector2(cell),found).get("style","")=="slabs":
+					under[cell] = found
 				break
 	for cell: Vector2i in under:
 		cells[cell] = under[cell]
