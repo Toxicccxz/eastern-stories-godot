@@ -26,6 +26,8 @@ const COMPACT_CHIP := Vector2(56, 28)
 const GAP: float = 10.0
 const COMPACT_GAP: float = 6.0
 const PAD := Vector2(8, 5)
+## Closed up the groove is lower (DECISIONS「小屏战斗场景过半」).
+const COMPACT_PAD := Vector2(8, 3)
 const SLIDE_PX: float = 24.0
 const GROOVE := UiPalette.EBONY_SIDE
 const FREE_FACE := Color("112723")
@@ -288,6 +290,15 @@ func _gap() -> float:
 	return COMPACT_GAP if _compact else GAP
 
 
+func _pad() -> Vector2:
+	return pad_of(_compact)
+
+
+## The groove's edge around the slots.
+static func pad_of(compact: bool) -> Vector2:
+	return COMPACT_PAD if compact else PAD
+
+
 ## How many slots are drawn: the beats and the dashed one (a ghost stays within them).
 func _drawn_count() -> int:
 	return maxi(2, _slots.size()) + (1 if _earnable else 0)
@@ -296,14 +307,14 @@ func _drawn_count() -> int:
 func _fit() -> void:
 	var chip: Vector2 = _chip()
 	var count: int = _drawn_count()
-	var width: float = PAD.x * 2 + count * chip.x + maxf(0, count - 1) * _gap()
+	var width: float = _pad().x * 2 + count * chip.x + maxf(0, count - 1) * _gap()
 	# Only the dashed hint may grow. The real beats stay put for the flying plaque.
 	_hint_width = chip.x
 	if _earnable and _font != null:
 		for line: String in _hint_lines:
 			_hint_width = maxf(_hint_width, ceilf(_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 8.0)
 		width += _hint_width - chip.x
-	custom_minimum_size = Vector2(width, chip.y + PAD.y * 2 + 2)
+	custom_minimum_size = Vector2(width, chip.y + _pad().y * 2 + 2)
 
 
 ## How many slots a spent key covers: a tag's price (a 重 lies over two), an order's
@@ -363,7 +374,7 @@ func _stop_slide() -> void:
 
 
 func _slot_at(index: int, top: float) -> Vector2:
-	return Vector2(PAD.x + index * (_chip().x + _gap()), top + PAD.y)
+	return Vector2(_pad().x + index * (_chip().x + _gap()), top + _pad().y)
 
 
 func _draw() -> void:

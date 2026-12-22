@@ -39,6 +39,8 @@ var _participants: HBoxContainer
 ## other side's in focus) with the stage between them, and the name plates on the stage.
 var _flanks: HBoxContainer
 var _flank_slots: Array[Control] = []
+## The head's tools (the 换目标 hint's home in the full layout).
+var _tools: VBoxContainer
 var nameplates: BattleNameplates
 ## Those waiting on 了结 / 放过 whose panel the player passed over by picking another target
 ## (presentation only: the core's target is not changed by showing one of them again).
@@ -933,7 +935,7 @@ func refresh_projection() -> void:
 	if warning_text != _warning.text:
 		_warning.text = warning_text
 		_warning.tooltip_text = "\n".join(PackedStringArray(warnings))
-		_warning.visible = not warnings.is_empty()
+		_pin_warning()
 	_show_mode(_projection.mode)
 	if _projection.completion_outcome >= 0:
 		_title.text = tr("战斗无法正常结束，不会自动重试。")
@@ -945,6 +947,9 @@ func refresh_projection() -> void:
 	var target_name: String = _projection.fighter_name(_projection.focused_target_id)
 	_target_summary.text = tr("普通出招 → %s　·　点名牌指定对手") % target_name if _projection.previews_one_of_many() else tr("目标：%s") % target_name
 	var hover := PackedStringArray([_target_summary.text])
+	# Closed up the warning has no line of its own: who means to kill is on this hover.
+	if not _warning.visible and not _warning.text.is_empty():
+		hover.append(_warning.tooltip_text)
 	if not _receipt.text.is_empty():
 		hover.append(_receipt.text)
 	_title.tooltip_text = "\n".join(hover)
@@ -1242,6 +1247,10 @@ func _build() -> void:
 		_flanks.add_child(slot)
 	target_hints = InputHintRow.new()
 	target_hints.alignment = FlowContainer.ALIGNMENT_END
+	target_hints.draw.connect(_back_target_hints)
+	target_hints.child_order_changed.connect(_target_hints_changed)
+	target_hints.sort_children.connect(target_hints.queue_redraw)
+	_tools = tools
 	tools.add_child(target_hints)
 	flow_bar = BattleFlowBar.new()
 	flow_bar.name = "FlowBar"
@@ -1389,17 +1398,103 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	action_panel.host_flow(flow_bar)
 	# 战斗演出 A: a short screen takes a smaller title and lower cards; the motto stays.
 	_compact = compact
-	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if compact else TITLE_SIZE))
+	_pin_warning()
+	_place_target_hints()
+	_fit_title()
 	# The short screen drops the line under the title (the word and its colour say the mode).
 	_motto.visible = not _motto.text.is_empty() and not compact
 	_head.custom_minimum_size.x = 168.0 if compact else 204.0
 	_mode_button.custom_minimum_size.x = 84 if compact else 112
 	_speed_button.custom_minimum_size.x = 56 if compact else 76
 	_room_width = metrics.content_rect().size.x
-	_content.position = metrics.content_rect().position
-	_content.size = metrics.content_rect().size
+	_content.position = _content_rect(metrics).position
+	_content.size = _content_rect(metrics).size
 	log_panel.apply_metrics(metrics)
 	_fit_cards()
+
+
+## The head and the panel stand this far from a short screen's top and bottom edge.
+const SHORT_EDGE: float = 8.0
+
+
+## Where the battle's rows stand. A short screen gives the scene the room (DECISIONS「小屏战斗
+## 场景过半」): the head and the panel stand SHORT_EDGE from its edges, not the shell's padding
+## (the sides keep theirs, and a touch screen its whole safe area).
+func _content_rect(metrics: SafeAreaMetrics) -> Rect2:
+	var rect: Rect2 = metrics.content_rect()
+	if metrics.touch_sized() or rect.size.y >= ApplicationShellLayout.SHORT_HEIGHT:
+		return rect
+	var give: float = clampf(rect.position.y - metrics.safe_rect().position.y - SHORT_EDGE, 0.0, SafeAreaMetrics.PADDING)
+	return rect.grow_individual(0.0, give, 0.0, give)
+
+
+## The 换目标 hint: under the head's tools; closed up at the foot of the other side's slot,
+## under its panel (DECISIONS「小屏战斗场景过半」: a second line under the tools held the head
+## open). There it reaches left past the slot (a long word in one line) and has a dark back.
+func _place_target_hints() -> void:
+	if _tools == null or _flank_slots.size() < 2:
+		return
+	var home: Control = _flank_slots[1] if _compact else _tools
+	if target_hints.get_parent() == home:
+		return
+	target_hints.get_parent().remove_child(target_hints)
+	home.add_child(target_hints)
+	if _compact:
+		target_hints.anchor_left = 0.0
+		target_hints.anchor_right = 1.0
+		target_hints.anchor_top = 1.0
+		target_hints.anchor_bottom = 1.0
+		target_hints.offset_left = -TARGET_HINT_REACH
+		target_hints.offset_right = -TARGET_HINT_INSET
+		target_hints.offset_top = 0.0
+		target_hints.offset_bottom = 0.0
+		target_hints.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	target_hints.queue_redraw()
+	_relay_panels()
+
+
+func _target_hints_changed() -> void:
+	target_hints.queue_redraw()
+	if _flank_slots.size() == 2 and target_hints.get_parent() == _flank_slots[1]:
+		_relay_panels()
+
+
+## Over the scene the hint has a dark back (under the tools the head's board is behind it).
+func _back_target_hints() -> void:
+	if _flank_slots.size() < 2 or target_hints.get_parent() != _flank_slots[1]:
+		return
+	var back := Rect2()
+	for child: Node in target_hints.get_children():
+		var item := child as Control
+		if item != null and item.visible and not item.is_queued_for_deletion():
+			back = item.get_rect() if back.size == Vector2.ZERO else back.merge(item.get_rect())
+	if back.size != Vector2.ZERO:
+		target_hints.draw_rect(back.grow_individual(6.0, 1.0, 6.0, 1.0), Color(0.05, 0.03, 0.02, 0.72))
+
+
+const TARGET_HINT_GAP: float = 4.0
+const TARGET_HINT_REACH: float = 120.0
+const TARGET_HINT_INSET: float = 6.0
+
+
+## The title's size. Closed up its line is no higher than the brush's (a face with a taller
+## line, the Cyrillic one, held the head 15 higher for a word drawn no bigger: the blocks are
+## fitted to the word's width). Measured on the label itself: the word it shows may be drawn
+## in a face it falls back to.
+func _fit_title() -> void:
+	var px: int = GameTheme.brush_size(SHORT_TITLE_SIZE if _compact else TITLE_SIZE)
+	_title.add_theme_font_size_override("font_size", px)
+	if not _compact:
+		return
+	while px > GameTheme.BODY_SIZE and _title.get_minimum_size().y > SHORT_TITLE_LINE:
+		px -= 1
+		_title.add_theme_font_size_override("font_size", px)
+
+
+## The kill warning's own line over the strip. Closed up it has none (the head is one line):
+## the strip tells it when it is said, the log opens with it, the title's hover keeps it.
+func _pin_warning() -> void:
+	_warning.visible = not _warning.text.is_empty() and not _compact
 
 
 func _refit_content() -> void:
@@ -1409,8 +1504,8 @@ func _refit_content() -> void:
 		return
 	var metrics: SafeAreaMetrics = _safe.current_metrics()
 	if metrics != null:
-		_content.position = metrics.content_rect().position
-		_content.size = metrics.content_rect().size
+		_content.position = _content_rect(metrics).position
+		_content.size = _content_rect(metrics).size
 
 
 ## The gap in the hidden row of cards (its cards are never shown there since 战斗演出 E).
@@ -1418,6 +1513,8 @@ const CARD_GAP: int = 16
 ## The head: the mode's word (brush), the rule under it.
 const TITLE_SIZE: int = 42
 const SHORT_TITLE_SIZE: int = 32
+## The short title's line at most (the brush's own at SHORT_TITLE_SIZE).
+const SHORT_TITLE_LINE: float = 34.0
 ## 胜 / 败 (界面重做 4).
 const STAMP_SIZE: int = 120
 ## The recent strip: its row's height, how long it stays open untouched.
@@ -1528,7 +1625,11 @@ func _unfurl_panels(seconds: float) -> void:
 ## Room under a side panel for its banner's swallowtail (its cords may hang past it).
 func _flank_foot(slot: Control) -> float:
 	var brick: float = slot.custom_minimum_size.x / float(BattleVoxelBanner.COLUMNS)
-	return maxf(FLANK_FOOT, float(BattleVoxelBanner.TAIL_ROWS + 1) * brick)
+	var foot: float = maxf(FLANK_FOOT, float(BattleVoxelBanner.TAIL_ROWS + 1) * brick)
+	# Closed up the 换目标 hint stands under the other side's panel.
+	if target_hints.get_parent() == slot and target_hints.get_child_count() > 0:
+		foot += target_hints.get_combined_minimum_size().y + TARGET_HINT_GAP
+	return foot
 
 
 ## A side panel's rows changed size (了结 / 放过 came, a row grew): laid again, once a frame.
@@ -1808,7 +1909,7 @@ func _show_mode(mode: int) -> void:
 	var look: BattleModeLook = BattleModeLook.of(mode)
 	_title.text = tr(look.title)
 	_title.add_theme_font_override("font", GameTheme.brush_font())
-	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if _compact else TITLE_SIZE))
+	_fit_title()
 	# The word in blocks when the pixel face draws it; the Label's own letters then hidden.
 	var built: bool = _projection.completion_outcome < 0 and _voxel_title.present(_title.text, mode)
 	_title.add_theme_color_override("font_color", Color(look.title_color, 0.0) if built else look.title_color)
