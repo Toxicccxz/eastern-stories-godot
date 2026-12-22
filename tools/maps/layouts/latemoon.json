@@ -646,13 +646,13 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 64, 64, 176, 96, "miroom2.c: 左一架书", {"look": {"kind": "bookcase"}}],
-          ["blocked", 400, 64, 512, 96, "miroom2.c: 右一架屏", {"look": {"kind": "folding_screen", "panel": "e8e0c8", "cloth": "4a6a5a", "wood": "3a2420", "panels": 4}}],
-          ["blocked", 256, 64, 320, 96, "miroom2.c: 琴剑书画, 挂在墙上 — the qin on its table", {"look": {"kind": "zither_table"}}],
-          ["blocked", 48, 768, 160, 832, "miroom.c: 地上铺著可以合地打坐的大理石床", {"look": {"kind": "stone_bed", "colors": ["e8e6dc", "f0eee6", "dcdad0"]}}],
-          ["blocked", 496, 512, 528, 640, "miroom.c: 四周挂了一些兵器", {"look": {"kind": "weapon_rack", "rotation": -90}}],
+          ["blocked", 64, 64, 176, 96, "miroom2.c: 左一架书", {"look": {"kind": "bookcase", "volumes": true, "wood": "512321"}}],
+          ["blocked", 400, 64, 512, 96, "miroom2.c: 右一架屏", {"look": {"kind": "folding_screen", "panel": "e7d9ae", "cloth": "386d61", "wood": "4c2025", "panels": 4}}],
+          ["blocked", 256, 64, 320, 96, "miroom2.c: 琴剑书画, 挂在墙上 — the qin on its table", {"look": {"kind": "zither_table", "zither": "3b2023"}}],
+          ["blocked", 48, 768, 160, 832, "miroom.c: 地上铺著可以合地打坐的大理石床", {"look": {"kind": "stone_bed", "colors": ["ddd7d0", "eae5dc", "c1c1c6"], "mat": false}}],
+          ["blocked", 496, 512, 528, 640, "miroom.c: 四周挂了一些兵器", {"look": {"kind": "weapon_rack", "open_rack": "paired", "wood": "4b2531", "rotation": -90}}],
           ["blocked", 384, 464, 480, 528, "第四章: 冰匣 (the chest of the 寒於宝衣, native)", {"look": {"kind": "ice_chest"}}],
-          ["blocked", 48, 496, 80, 624, {"look": {"kind": "weapon_rack", "rotation": 90}}]
+          ["blocked", 48, 496, 80, 624, {"look": {"kind": "weapon_rack", "open_rack": "paired", "wood": "4b2531", "rotation": 90}}]
         ],
         "reach_from": "Miroom2FlowerArrival",
         "markers_in_middle": [],
@@ -1017,14 +1017,14 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 144, 800, 240, 832, "uproom.c: 堂内供奉人灵「区冥」, 旁有雨神「天龙」、火神「凤凰」 — the altar before her", {"look": {"kind": "altar_table", "fresh": true}}],
+          ["blocked", 144, 800, 240, 832, "uproom.c: 堂内供奉人灵「区冥」, 旁有雨神「天龙」、火神「凤凰」 — the altar before her", {"look": {"kind": "altar_table", "fresh": true, "wood": "68251c", "apron": "893021", "brocade": "c99454", "flowers": ["ffe6b3", "f68c84", "d14b46", "f3af8e"], "fruit": ["eea94d", "dd4a2d", "93a139"]}}],
           ["blocked", 48, 720, 96, 768, "uproom.c: 雨神「天龙」", {"look": {"kind": "beast_statue", "beast": "dragon", "colors": ["3a6a8a", "4a7a9a", "c9a24a"]}}],
           ["blocked", 288, 720, 336, 768, "uproom.c: 火神「凤凰」", {"look": {"kind": "beast_statue", "beast": "phoenix", "colors": ["c8382a", "e86a3a", "c9a24a"]}}],
           ["blocked", 32, 960, 64, 1072, "uproom.c: 两翼有琉璃鹤照壁, 姿态生动", {"look": {"kind": "screen_wall", "rotation": 90, "height": 2.6, "wall": "3a7a7a", "panel": "e8f0ec", "roof": "5a3a7a", "cranes": true}}],
           ["blocked", 320, 960, 352, 1072, {"look": {"kind": "screen_wall", "rotation": -90, "height": 2.6, "wall": "3a7a7a", "panel": "e8f0ec", "roof": "5a3a7a", "cranes": true}}],
-          ["blocked", 816, 192, 880, 224, {"look": {"kind": "writing_desk"}}],
-          ["blocked", 880, 1680, 944, 1728, "uproom3.c: 简单的布置加上一座檀香炉", {"look": {"kind": "incense_burner", "lit": true, "tall": true}}],
-          ["blocked", 1504, 704, 1536, 1072, "uplook.c: the railing over the forecourt", {"look": {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["e8e6dc", "f0eee6", "dcdad0"]}}]
+          ["blocked", 816, 192, 880, 224, {"look": {"kind": "writing_desk", "wood": "642e24", "copying": true}}],
+          ["blocked", 880, 1680, 944, 1728, "uproom3.c: 简单的布置加上一座檀香炉", {"look": {"kind": "incense_burner", "lit": true, "tall": true, "cast": "iron", "draught": 0.31, "smoke": "cdc7bf"}}],
+          ["blocked", 1504, 704, 1536, 1072, "uplook.c: the railing over the forecourt", {"look": {"kind": "balustrade", "rotation": 90, "jade": true, "colors": ["ddd4ad", "efe6cf", "a59878"], "carving": "vine", "height": 0.95}}]
         ],
         "reach_from": "Upstar1StairsArrival",
         "markers_in_middle": ["latemoon.upstar.uplook"],

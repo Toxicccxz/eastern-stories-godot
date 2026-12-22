@@ -12,6 +12,7 @@ const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
 const Magistrate = preload("res://presentation/voxel/props/voxel_magistrate.gd")
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
+const Arsenal = preload("res://presentation/voxel/props/voxel_arsenal.gd")
 var irons: Array[HotIron] = []
 var s: Shapes
 var root: Node3D
@@ -107,6 +108,12 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"936a49")
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
+			if kind == "weapon_rack" and data.has("arsenal"):
+				Arsenal.rack(s, root, w, d, wood, String(data["arsenal"]))
+				return true
+			if kind == "bookcase" and data.has("inlay"):
+				Arsenal.niche(s, root, w, d, wood, String(data["inlay"]))
+				return true
 			if kind == "bookcase" and data.get("volumes",false):
 				_archive(w, d)
 				return true

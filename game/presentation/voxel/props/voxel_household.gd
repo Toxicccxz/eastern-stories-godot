@@ -7,6 +7,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Crafts = preload("res://presentation/voxel/props/voxel_table_crafts.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
+const Finery = preload("res://presentation/voxel/props/voxel_finery.gd")
 var s: Shapes
 var root: Node3D
 var data: Dictionary
@@ -20,6 +21,8 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	rng.seed = hash(int(look.get("seed",0)))
 	match String(look["kind"]):
+		"silk_fan": Finery.fan(s, root, data, w, d)
+		"floral_inlay": Finery.inlay(s, root, data, w, d)
 		"sacks": _sacks(w,d)
 		"baskets": _baskets(w,d)
 		"rope_coil": _rope_coil(w,d)

@@ -84,7 +84,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		match map_id:
 			&"latemoon.secret": _check_secret(map)
 			&"latemoon.upper":
-				_check_upper(map)
+				await _check_upper(tree, map)
 				for way: Array in UPPER_WAYS:
 					_check_passing(map, way)
 			&"latemoon.garden":
@@ -198,9 +198,19 @@ func _check_secret(map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	_check("stone_bed" in kinds and "bagua" in kinds and "bookcase" in kinds and "folding_screen" in kinds,
 		"miroom2.c: 左一架书, 右一架屏; miroom.c: 大理石床, 先天八卦图")
+	_check(view.layout.get("detailed_people", false) and "silk_fan" in kinds and "floral_inlay" in kinds,
+		"the dancer's fan rests beside the carved green tiles")
+	for prop: Dictionary in view.layout.get("props", []):
+		if prop["kind"] != "bagua":
+			continue
+		var centre := Vector2(prop["at"][0], prop["at"][1])
+		_check(prop.get("floor", false) and prop.has("inlay") and centre == (map.get_node("BaguaFloor") as Marker2D).position,
+			"the trigrams are centred on the dance interaction")
+		_check(centre.distance_to((map.get_node("ProxyDance") as Marker2D).position) <= float(prop["radius"]) * VoxelMapGeometry.UNIT,
+			"the second dancer stands inside the same diagram")
 
 
-func _check_upper(map: WorldMapController) -> void:
+func _check_upper(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var beasts: Array[String] = []
 	var cranes: int = 0
@@ -218,6 +228,21 @@ func _check_upper(map: WorldMapController) -> void:
 	for prop: Dictionary in view.layout.get("props", []):
 		steps += 1 if prop["kind"] == "wall_scroll" and prop.get("steps", false) else 0
 	_check(steps >= 3, "uproom2.c: 墙上刻画著各种基本步法")
+	_check(view.layout.get("detailed_people", false) and "silk_fan" in kinds and "lantern_string" in kinds,
+		"the practice fan and rows of court lanterns upstairs")
+	var roofs := view.geometry.cutaway_roofs
+	_check(roofs.size() == 1, "uproom.c: a liftable glazed roof over the shrine")
+	if roofs.size() != 1:
+		return
+	var roof: Node3D = roofs[0]["node"]
+	var shrine := MapPlaces.zone_spot(map, &"latemoon.upstar.uproom")
+	for zone: StringName in [&"latemoon.upstar.uproom", &"latemoon.upstar.upcenter"]:
+		_check(map.place_player(zone, MapPlaces.zone_spot(map, zone)), "inspect the shrine from %s" % zone)
+		for left: bool in [true, false]:
+			view.set_view_side(left, true)
+			await _frames(tree, 3)
+			_check(roof.visible == (zone == &"latemoon.upstar.upcenter"), "the roof lifts inside and returns in the gallery")
+			_check(view._under_canvas(shrine) == roof.visible, "the statue does not show through the closed tiles")
 
 
 func _check_garden(map: WorldMapController) -> void:

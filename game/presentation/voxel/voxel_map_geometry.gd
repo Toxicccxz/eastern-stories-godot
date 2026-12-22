@@ -367,7 +367,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var frame := _node(point(rect.get_center()) + Vector3.UP * (wall_height + 0.35))
 		var roof := _node(Vector3.ZERO, frame)
 		if look.has("tile_roof"):
-			TiledRoof.build(shapes, roof, span, look)
+			TiledRoof.build(shapes, roof, span, look, ambience)
 		else:
 			Canvas.fly(shapes, roof, span, look)
 		occluders.append({"node":frame})

@@ -14,8 +14,14 @@ const TILES := {
 }
 
 
-static func build(s: Shapes, roof: Node3D, span: Vector2, look: Dictionary) -> void:
+static func build(s: Shapes, roof: Node3D, span: Vector2, look: Dictionary, air: VoxelAmbience) -> void:
 	var form := String(look["tile_roof"])
+	if form == "pyramid":
+		# A hall can have the same glazed cap as a pavilion. Its walls
+		# enclose the people under it until the whole roof lifts.
+		const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
+		Joinery.new(s, roof, look).canopy(span.x, span.y, air)
+		return
 	var tiles: Array = look.get("tiles", TILES[form])
 	var timber := "4e3026" if form in ["hip", "scroll", "gable"] else "37241e"
 	_frame(s, roof, span, look, timber)
