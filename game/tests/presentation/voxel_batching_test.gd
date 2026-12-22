@@ -19,7 +19,53 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_room_floors()
 	_test_plain_occluders(tree)
 	_test_plain_occluders_prepared(tree)
+	_test_occluding_sign(tree)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _test_occluding_sign(tree: SceneTree) -> void:
+	var camera := Camera3D.new()
+	tree.root.add_child(camera)
+	var holder := Node3D.new()
+	tree.root.add_child(holder)
+	holder.position = Vector3(0, 1, 3)
+	var label := Label3D.new()
+	label.text = "茶"
+	label.outline_modulate.a = 0.6
+	holder.add_child(label)
+	var shapes := Shapes.new()
+	var parts: Array[MeshInstance3D] = []
+	for finish: String in ["846a52", "846a52:gloss", "846a52:mist"]:
+		var part := MeshInstance3D.new()
+		part.mesh = BoxMesh.new()
+		part.material_override = shapes.material(finish)
+		holder.add_child(part)
+		parts.append(part)
+	var cover := VoxelOcclusion.new()
+	cover.register(holder)
+	_check(parts[2].material_override == shapes.material("846a52:mist"), "an occluder's mist keeps its transparent material")
+	_check(parts[0].material_override != parts[1].material_override, "a polished edge stays separate from the matt board")
+	var finish_mat := parts[1].material_override as ShaderMaterial
+	_check(is_equal_approx(finish_mat.get_shader_parameter("surface_metallic"), 0.3), "a polished edge keeps its reflection")
+	var point := PackedVector4Array([Vector4(0, 1, 0, 1.75)])
+	cover.update(camera, point)
+	_check(is_zero_approx(label.modulate.a) and is_zero_approx(label.outline_modulate.a), "neither letters nor outlines hang across a face")
+	cover.update(camera, PackedVector4Array())
+	_check(is_equal_approx(label.outline_modulate.a, 0.6), "the original outline returns on leaving")
+	cover.hold_show(Transform3D.IDENTITY, Rect2(-2, -2, 4, 4), 0, 3)
+	cover.update(camera, PackedVector4Array())
+	_check(is_zero_approx(label.modulate.a), "the letters clear with the board in front of a fight")
+	cover.clear_show()
+	holder.position.z = -3
+	cover.update(camera, point)
+	_check(is_equal_approx(label.modulate.a, 1.0), "the words behind a person stay intact")
+	camera.position = Vector3(21, 26, 21)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	holder.position = Vector3(0, 1.57, -0.675)
+	cover.update(camera, point, PackedVector3Array([Vector3.UP * 0.78]))
+	_check(is_equal_approx(label.modulate.a, 1.0), "a customer standing in front can read the counter sign")
+	camera.free()
+	holder.free()
 
 
 ## Prepared under the loading screen (VoxelOcclusion.prepare): every surface plain at once, and

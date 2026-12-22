@@ -16,6 +16,7 @@ var failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_boards_clear_of_roofs()
+	_test_gate_batches(tree)
 	var session: WorldSessionController = Work.create_session(tree)
 	session.configure_npc_ambience_random_source(Still.Still.new())
 	await _frames(tree, 4)
@@ -25,6 +26,37 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.queue_free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+## A closed central door can cover a face on the walkable side path at 山烟寺.
+## It must share the neighbouring door's reveal batch, never the solid scenery's.
+func _test_gate_batches(tree: SceneTree) -> void:
+	var geometry := VoxelMapGeometry.new()
+	tree.root.add_child(geometry)
+	for x: int in [64, 192, 320]:
+		var door := {"kind": "red_door", "at": [x, 64], "size": [96, 32]}
+		if x == 320:
+			door["occludes"] = false
+		geometry._prop(door)
+	geometry.shapes.flush()
+	var cover := VoxelOcclusion.new()
+	for entry: Dictionary in geometry.occluders:
+		cover.register(entry["node"])
+	var shown := 0
+	var solid := 0
+	var solid_batches := 0
+	for part: Node in geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		var batch := part as MultiMeshInstance3D
+		if batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		if batch.material_override is ShaderMaterial:
+			shown += batch.multimesh.instance_count
+		else:
+			solid += batch.multimesh.instance_count
+			solid_batches += 1
+	_check(solid > 0 and shown == solid * 2, "doors reveal by default without drawing solid neighbours into the opening")
+	_check(cover.surfaces.size() == solid_batches, "two adjacent doors use the same number of batches as one, glowing trim included")
+	geometry.free()
 
 
 ## Every board on every map stands clear of every building's roof and porch.

@@ -2467,6 +2467,7 @@ func _open_roofs() -> void:
 
 func _update_occlusion() -> void:
 	var targets := PackedVector4Array()
+	var axes := PackedVector3Array()
 	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
 	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
 
@@ -2481,8 +2482,16 @@ func _update_occlusion() -> void:
 		if targets.size() >= VoxelOcclusion.LIMIT:
 			break
 		var model := actor.get_child(0) as Node3D
-		# Follow the body's middle even when it is lying unconscious; animals are lower.
-		var centre: Vector3 = model.to_global(Vector3.UP*(1.0 if model is Person else 0.5))
+		# The figure's root stays upright through sitting and falling. Follow the posed
+		# frame and the actual head instead, including a child's shorter proportions.
+		var centre := model.to_global(Vector3.UP * 0.5)
+		var axis := Vector3.ZERO
+		if model is Person:
+			var person := model as Person
+			var foot := person.frame.to_global(Vector3.UP * 0.22)
+			var crown := person.torso.to_global(person.head_point(Vector3.UP * 1.78))
+			axis = (crown - foot) * 0.5
+			centre = foot + axis
 		if visible.has_point(camera.unproject_position(centre)):
 			# In dense street scenes clear the figure without cutting away
 			# a neighbouring stall or string of lanterns as well.
@@ -2492,9 +2501,10 @@ func _update_occlusion() -> void:
 			if _street_life != null and _performance_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
+			axes.append(axis)
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
-	occlusion.update(camera, targets)
+	occlusion.update(camera, targets, axes)
 
 ## A projected click uses the same reach and permission checks as E and the old sprites.
 func _unhandled_input(event: InputEvent) -> void:

@@ -23,6 +23,18 @@ const UNIT: float = 32.0
 ## counter covered the head of the player standing there to trade, owner 2026-11-11): they open
 ## over a person like any occluder (VoxelOcclusion) unless their look says `occludes: false`.
 const OVERHEAD_KINDS: Array[String] = ["hanging_lantern","lantern_string","hanging_rope"]
+## Gate roofs, screens, tall fittings and even a shop flag can cover a whole face from
+## one of the two street views. As with hanging lanterns, a look can opt out explicitly.
+const SIGHT_BLOCKERS: Array[String] = [
+	"gate_tower", "gateway", "compound_wall", "city_wall", "moon_gate", "overhang", "screen_wall",
+	"pavilion", "pavilion_post", "pole_eaves", "stair_run", "column", "tent_pole", "post",
+	"sign", "pole_banner", "flagpole", "lantern_post", "bookcase", "shelf", "empty_shelf",
+	"silk_curtain", "curtain", "shrine_niche", "deity", "temple_bell", "stele", "beast_statue",
+	"stone_door", "red_door", "iron_palisade", "fence", "banner", "stall", "cart",
+	"lamp_stand", "wall_lantern", "stone_lantern", "brazier", "incense_burner", "altar_terrace",
+	"jetty", "ferry", "torch", "brick_shrine", "crack", "vines", "animal_hide",
+	"cave_mouth", "cairn", "reeds", "cobweb", "rockery", "standing_rock",
+]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
 ## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
@@ -1515,13 +1527,16 @@ func _critters(map: WorldMapController, layout: Dictionary) -> void:
 			critters.append(critter)
 		index += 1
 
-var _static_chunks: Dictionary[Vector2i, Node3D] = {}
+var _static_chunks: Dictionary[Vector3i, Node3D] = {}
 
 ## The shared node the still props of a neighbourhood (a GROVE square) batch in.
-func _static_chunk(at: Vector3) -> Node3D:
-	var chunk := Vector2i(floori(at.x/GROVE),floori(at.z/GROVE))
+## Keep long runs of courtyard walls batched, separate from the solid ground clutter.
+func _static_chunk(at: Vector3, reveal: bool = false) -> Node3D:
+	var chunk := Vector3i(floori(at.x/GROVE), floori(at.z/GROVE), int(reveal))
 	if not _static_chunks.has(chunk):
 		_static_chunks[chunk] = _node()
+		if reveal:
+			occluders.append({"node": _static_chunks[chunk]})
 	return _static_chunks[chunk]
 
 ## The ground style at a spot; an area's edge wanders like a seam between kinds.
@@ -1624,11 +1639,12 @@ func _prop(data: Dictionary) -> void:
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
 	var cutaway: bool = data["kind"]=="pavilion_roof" and bool(data.get("cutaway",false))
-	var occludes: bool = cutaway or data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
+	var blocker: bool = data["kind"] in SIGHT_BLOCKERS and not data.has("occludes")
+	var occludes: bool = cutaway or blocker or data.get("occludes", data["kind"] in OVERHEAD_KINDS)
 	var stub: bool = data["kind"] in WALL_STUB_KINDS
-	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
+	var shown_alone: bool = staged or (occludes and not blocker) or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
-		shapes.merge(root,_static_chunk(at))
+		shapes.merge(root, _static_chunk(at, occludes))
 	if staged:
 		# Judged against the player before the build (WorldStoryPresence); with nobody to judge for
 		# (the 沙盘's bake, the preview) what waits for a `present` is off, what lasts `until` is on.
