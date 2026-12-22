@@ -77,7 +77,8 @@ var _namesakes: Dictionary[String, Array] = {}
 var _motto: Label
 var _shade: ColorRect
 var _shown_mode: int = -1
-## kill_ob()'s 看起来X想杀死你！ lines, pinned under the title for the whole fight.
+## kill_ob()'s 看起来X想杀死你！ lines, pinned over the strip for the whole fight (closed up
+## they have no line of their own: `_pin_warning`).
 var _warning: Label
 ## The recent strip (floating over its slot under the head), whether it shows three lines,
 ## and how long it stays so without a new line.
@@ -177,6 +178,9 @@ var _fade: Tween
 ## 战斗拍数 C: the pauses between beats scaled to fit the round (1: as the feel says).
 var _pause_scale: float = 1.0
 var _recent: VBoxContainer
+## The lines the strip shows, and the width each row's was cut to.
+var _recent_lines: Array[BattleNarrationLine] = []
+var _recent_widths: Array[float] = []
 var _receipt: Label
 var _yielded_hud: CanvasLayer
 var _saved_focus: WeakRef
@@ -1819,6 +1823,20 @@ func _place_strip() -> void:
 	if not _strip.get_rect().is_equal_approx(wanted):
 		_strip.position = wanted.position
 		_strip.size = wanted.size
+	_refit_recent()
+
+
+## A line is cut to the width its row had when it was told: at the opening that is before the
+## first layout, and a new window size changes it. Cut again when a shown row's width moved
+## (the words never move the width back).
+func _refit_recent() -> void:
+	if not _recent.is_visible_in_tree():
+		return
+	for index: int in _recent_widths.size():
+		var row: Control = _recent.get_child(index)
+		if row.visible and not is_equal_approx((row.get_node("Text") as Control).size.x, _recent_widths[index]):
+			_present_recent(_recent_lines)
+			return
 
 
 ## Whether the strip shows its three lines (else the newest alone).
@@ -1843,6 +1861,8 @@ func _strip_input(event: InputEvent) -> void:
 
 
 func _present_recent(lines: Array[BattleNarrationLine]) -> void:
+	_recent_lines = lines.duplicate()
+	_recent_widths.resize(_recent.get_child_count())
 	# Closed, the strip shows the newest line alone (the rows keep their lines).
 	var newest: int = mini(lines.size(), _recent.get_child_count()) - 1
 	# When the latest line is already pinned above, use this space to identify the target.
@@ -1854,6 +1874,7 @@ func _present_recent(lines: Array[BattleNarrationLine]) -> void:
 		row.visible = _strip_open or index == maxi(newest, 0)
 		var line: BattleNarrationLine = lines[index] if index < lines.size() else null
 		var text: RichTextLabel = row.get_node("Text")
+		_recent_widths[index] = text.size.x
 		if line == null:
 			text.text = ""
 			text.tooltip_text = ""

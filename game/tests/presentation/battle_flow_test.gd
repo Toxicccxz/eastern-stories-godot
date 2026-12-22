@@ -278,6 +278,7 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 			# (A short screen's rows stand nearer its top and bottom edge than the shell's padding.)
 			var room: Rect2 = ui._content_rect(screen.metrics).grow(1)
 			_check_scene_share(ui, screen.metrics, locale)
+			await _check_strip_line(tree, ui, locale)
 			# Closed up 连战选招 is one button in the strip's row; else the bar's three.
 			var buttons: Array[Button] = [ui._mode_button, ui._speed_button, ui.action_panel.flow_button]
 			if ui.action_panel._compact:
@@ -347,6 +348,24 @@ func _check_groups(ui: BattlePresentationController, room: Rect2, locale: String
 			_check(not caption.is_visible_in_tree() and caption.text == expected and pips == (0 if value == p.stance else price) and room.encloses(stance.get_global_rect()), "%s: closed up, stance %s shows its change price as %d lozenge(s)" % [locale, stance.text, pips])
 		else:
 			_check(caption.is_visible_in_tree() and caption.text == expected and ink <= caption.size.x and room.encloses(caption.get_global_rect()), "%s: stance caption '%s' fits and shows the current stance or actual change price" % [locale, caption.text])
+
+
+## Closed up the strip is the one place that tells who means to kill: a line longer than its row
+## ends in 「…」, also when it was told before the rows had their width (the opening's is).
+func _check_strip_line(tree: SceneTree, ui: BattlePresentationController, locale: String) -> void:
+	var label: RichTextLabel = ui._recent.get_child(0).get_node("Text")
+	var told: String = tr("看起来%s（×%d）想杀死你！") % ["Абракадабра Тестовая", 5]
+	var line: Array[BattleNarrationLine] = [BattleNarrationLine.new(told + told + told)]
+	ui._present_recent(line)
+	# As a line told before the first layout stands: whole, cut to no width.
+	ui._recent_widths.fill(0.0)
+	label.text = line[0].text
+	for i: int in 3:
+		await tree.process_frame
+	var shown: String = label.get_parsed_text()
+	var ink: float = label.get_theme_font("normal_font").get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("normal_font_size")).x
+	_check(label.is_visible_in_tree() and shown.ends_with("…") and ink <= label.size.x + 0.5 and label.tooltip_text == line[0].text, "%s: the strip's line is cut to its row (%d in %d: %s), whole on hover" % [locale, int(ink), int(label.size.x), shown])
+	ui._present_recent(ui._told)
 
 
 ## DECISIONS「小屏战斗场景过半」: on a short screen the scene has more than 55% of the height.
