@@ -146,6 +146,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	_check_courses(ground,square,failures,false)
 	_check_old_flags(ground,failures)
 	_check_rough_flags(ground,square,failures)
+	_check_rough_scale(ground,failures)
 	# Switching from loose gravel to packed dirt must not move any later scenery.
 	var soil_levels: Dictionary = {}
 	var gravel_state: int = 0
@@ -582,6 +583,67 @@ func _check_rough_flags(ground: VoxelGround, cells: Dictionary[Vector2i,String],
 		if ground.shapes.frame!=Transform3D.IDENTITY:
 			failures.append("a rough flag leaves the next frame intact")
 			return
+
+
+## `rough` is a scale: a palace's flags lie nearly true with every corner whole, a poor room's
+## askew with some worn round. The rounded ones fill their joint and stop at the next stone.
+func _check_rough_scale(ground: VoxelGround, failures: Array[String]) -> void:
+	var cells: Dictionary[Vector2i,String] = {}
+	for y: int in 24:
+		for x: int in 24:
+			cells[Vector2i(x*16-184,y*16+8)] = "street"
+	var askew: Array[float] = []
+	var rounded: Array[int] = []
+	var after: Array[int] = []
+	for rough: float in [0.15,1.0]:
+		ground.shapes = VoxelGround.Shapes.new()
+		ground.rng.seed = 23
+		var laid: Dictionary[Vector2i,bool] = {}
+		ground.slabs(Vector2i(-184,8),cells,laid,{"rough":rough,"lengths":[2,4],"depths":[1,2],"stones":["726553"],"bed":"5c5243","crack":"412f25","joint":0.04,"sunk":0.0,"broken":0.0,"cracks":1.0,"tufts":0.0})
+		var beds: Array[Transform3D] = []
+		var cracks: Array[Transform3D] = []
+		var turn := 0.0
+		var count := 0
+		var round_ones := 0
+		var over := 0.0
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]=="5c5243":
+				beds.append_array(batch["transforms"])
+			elif batch["color"]=="412f25":
+				cracks.append_array(batch["transforms"])
+		for batch: Dictionary in ground.shapes.batches.values():
+			if batch["color"]!="726553":
+				continue
+			var faces: PackedVector3Array = (batch["mesh"] as Mesh).get_faces()
+			for flag: Transform3D in batch["transforms"]:
+				turn += absf(flag.basis.x.normalized().z)
+				count += 1
+				if batch["mesh"]!=ground.shapes.cube:
+					round_ones += 1
+				var bed: Transform3D = beds[0]
+				for other: Transform3D in beds:
+					if flag.origin.distance_squared_to(other.origin)<flag.origin.distance_squared_to(bed.origin):
+						bed = other
+				var half := bed.basis.get_scale()*0.5
+				for vertex: Vector3 in faces:
+					var foot := flag*vertex-bed.origin
+					over = maxf(over,maxf(absf(foot.x)-half.x,absf(foot.z)-half.z))
+				for crack: Transform3D in cracks:
+					var middle := flag.affine_inverse()*crack.origin
+					if absf(middle.x)>0.5 or absf(middle.z)>0.5:
+						continue
+					for end: float in [-0.5,0.5]:
+						var tip := flag.affine_inverse()*(crack*Vector3(end,0.0,0.0))
+						over = maxf(over,1.0 if absf(tip.x)>0.5 or absf(tip.z)>0.5 else 0.0)
+		askew.append(turn/count)
+		rounded.append(round_ones)
+		after.append(ground.rng.state)
+		if over>0.095:
+			failures.append("at rough %s every flag and crack keeps to its own bed (%.3f over)" % [rough,over])
+	if askew[0]*3.0>askew[1] or rounded[0]>0 or rounded[1]<10:
+		failures.append("`rough` sets how far flags lie askew and wear round: turns %s, rounded %s" % [askew,rounded])
+	if after[0]!=after[1]:
+		failures.append("changing `rough` moves nothing drawn after the floor")
 
 
 func _check_old_flags(ground: VoxelGround, failures: Array[String]) -> void:

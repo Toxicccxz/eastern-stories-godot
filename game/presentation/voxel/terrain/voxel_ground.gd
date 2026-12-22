@@ -33,6 +33,8 @@ var _trodden: Dictionary[Vector2i,float] = {}
 var _wheel_marks: Dictionary[Vector2i,int] = {}
 var _hoof_depth: Dictionary[Vector2i,PackedByteArray] = {}
 const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
+## The widest a worn-round stone's mesh comes, for a size of 1 (`VoxelShapes._stone_mesh`).
+const SHARD_REACH: float = 1.13
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
 const STONE: Array[String] = ["899794", "98a29d", "a6ada3", "939e9b", "afb4aa"]
 
@@ -309,28 +311,27 @@ func paving(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Diction
 		foliage.plant(p+Vector3(-width*0.25+0.03,0.03,depth*0.19),0,rng.randf_range(0.19,0.40),rng.randf()*TAU)
 
 ## Field stones: each has its own outline with the corners worn off, sits a little turned and a
-## little off its bed, and leaves a broad earthen joint round itself.
+## little off its bed, with earth in the joint round it.
 func _field_stone(p: Vector3, size: Vector3, style: Dictionary, worn: float) -> void:
 	var stones: Array = style.get("stones",STONE)
 	if worn>0.15:
 		stones = style.get("worn",["7b8b83","89958b","939c8e"])
 	var yaw := rng.randf_range(-0.065,0.065)
 	var at := p+Vector3(rng.randf_range(-0.025,0.025),rng.randf_range(-0.02,0.015),rng.randf_range(-0.025,0.025))
-	var tint := rng.randi_range(0,stones.size()-1)
-	if worn>0.15:
-		tint = rng.randi_range(0,stones.size()-1)
+	var tint := String(stones[rng.randi_range(0,stones.size()-1)])
 	var mark := rng.randi()
-	shapes.shard(parent,at,size,String(stones[tint]),mark,yaw)
+	shapes.shard(parent,at,size,tint,mark,yaw)
 	if rng.randf()<float(style.get("cracks",0.08)):
 		var line := Vector3(size.x*(0.27+0.03*(mark>>4&7)),0.008,0.018)
-		shapes.tilted_box(parent,at+Vector3(size.x*0.05*((mark>>8&7)-3),0.047,0.04),line,String(style.get("crack",mortar_color(style,true))),Vector3(0,0.17*((mark>>12&7)-3),0))
+		shapes.tilted_box(parent,at+Vector3(size.x*0.05*((mark>>8&7)-3),0.047,0.04),line,String(style.get("crack",mortar_color(style,true))),Vector3(0,_slant(0.17*((mark>>12&7)-3),line.x,size.z-0.08),0))
 	if style.has("moss") and rng.randf()<float(style.get("moss_chance",0.12)):
 		shapes.box(parent,p+Vector3(size.x*0.5,0.004,rng.randf_range(-0.2,0.2)*size.z*2.0),Vector3(0.04,0.068,size.z*0.8),String(style["moss"]))
 
 
 ## One old flag, laid by eye: near enough a rectangle, a little turned in an uneven joint, one in
 ## a few with its corners gone, some cracked, some broken in two and settled apart. `rough`, 0 to 1,
-## is how far the years and the purse let it go: a palace court near 0.2, a village smithy 1.
+## is how far the years and the purse let it go: a palace court near 0.2, where no corner is gone
+## (they go above 0.3), a village house 1.
 func _old_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dictionary, worn: float) -> void:
 	_mortar(p,span,style)
 	var rough := float(style.get("rough",1.0))
@@ -343,7 +344,7 @@ func _old_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dic
 			foliage.plant(p+Vector3(stone.x*0.4,0.02,-stone.z*0.3),0,rng.randf_range(0.3,0.55),rng.randf()*TAU)
 		return
 	# Limit the rise at a corner, not the angle, and turn a long flag less: a gate slab can be
-	# six cells long. Its ends reach the middle of the joint, never the next course.
+	# six cells long. Its ends stay in the joint, clear of the next course.
 	var turn := minf(0.05*rough,joint/maxf(stone.x,stone.z))
 	var tilt := 0.014*rough
 	var lean := Vector3(rng.randf_range(-tilt,tilt)/stone.z,rng.randf_range(-turn,turn),rng.randf_range(-tilt,tilt)/stone.x)
@@ -353,7 +354,7 @@ func _old_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dic
 	shapes.frame = frame*Transform3D(Basis.from_euler(lean),at)
 	var face := Vector3.UP*0.045
 	var whole := stone
-	# The draws below are the old ones, in their old order: trees and grass that follow stay put.
+	# The same draws at every degree of `rough`: changing it moves nothing planted afterwards.
 	var broken := span.x>0.7 and rng.randf()<float(style.get("broken",0.10))
 	var corners := 1.0 if broken else rng.randf()
 	var mark := rng.randi() if corners<0.35 else 0
@@ -365,10 +366,11 @@ func _old_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dic
 		shapes.tilted_box(parent,Vector3((stone.x-right)*0.5,-0.012,0),Vector3(right,stone.y,stone.z),tint,Vector3(0,-lean.y*2.0,0))
 		face.x = (left-stone.x)*0.5
 		whole.x = left
-	elif corners<0.35*rough*rough:
-		# Its corners are gone, so it may fill the joint a little more.
+	elif corners<0.5*(rough-0.3):
+		# Its corners are gone, so its sides may fill the joint, up to the next stone.
 		var spread := minf(0.04,joint-0.01)
-		shapes.shard(parent,Vector3.ZERO,stone+Vector3(spread,0,spread),tint,mark)
+		var most := Vector3(span.x+joint,0,span.z+joint)/SHARD_REACH
+		shapes.shard(parent,Vector3.ZERO,Vector3(minf(stone.x+spread,most.x),stone.y,minf(stone.z+spread,most.z)),tint,mark)
 	else:
 		shapes.box(parent,Vector3.ZERO,stone,tint)
 	if worn>0.3:
@@ -376,13 +378,19 @@ func _old_flag(p: Vector3, span: Vector3, joint: float, tint: String, style: Dic
 	if rng.randf()<float(style.get("cracks",0.12)):
 		# One hairline across an old stone, not a grid-wide noise overlay.
 		var line := Vector3(whole.x*lerpf(0.35,0.55,absf(lean.y)/0.05),0.008,0.018)
-		shapes.tilted_box(parent,face+Vector3(rng.randf_range(-0.2,0.2)*whole.x,0,0),line,String(style.get("crack",mortar_color(style))),Vector3(0,rng.randf_range(-0.6,0.6),0))
+		shapes.tilted_box(parent,face+Vector3(rng.randf_range(-0.2,0.2)*whole.x,0,0),line,String(style.get("crack",mortar_color(style))),Vector3(0,_slant(rng.randf_range(-0.6,0.6),line.x,whole.z),0))
 	if style.has("moss") and rng.randf()<float(style.get("moss_chance",0.08)):
 		shapes.box(parent,Vector3(stone.x*0.5,0,0),Vector3(0.04,0.064,stone.z*0.58),String(style["moss"]))
 	shapes.frame = frame
 	if foliage != null and rng.randf()<float(style.get("tufts",0.10)):
 		# Grass in a joint, at a corner where feet seldom go.
 		foliage.plant(p+Vector3(-stone.x*0.5,0.03,stone.z*0.5),0,rng.randf_range(0.19,0.36),rng.randf()*TAU)
+
+
+## A crack's turn, held back until both its ends lie on a stone this deep.
+func _slant(turn: float, length: float, depth: float) -> float:
+	var most := asin(clampf((depth-0.04)/length,0.0,1.0))
+	return clampf(turn,-most,most)
 
 
 ## Keep the original centre for wear and weathering. Only the fitted edges move.
@@ -624,11 +632,11 @@ func _mortar(p: Vector3, span: Vector3, style: Dictionary) -> void:
 
 
 func _fit_courses(flags: Array[DressedFlag], style: Dictionary) -> void:
-	# Broad, well kept courses and ribboned processional ways keep their set-out.
+	# Broad, well kept courses keep their set-out.
 	var damage := float(style.get("broken",0.11))
 	var depths: Array = style.get("depths",[1,2])
 	var variation := 0.0
-	if not style.has("stone_ribbon") and (int(depths[0])<2 or damage>=0.1):
+	if int(depths[0])<2 or damage>=0.1:
 		variation = minf(1.0,0.2+damage*2+float(style.get("joint",0.04))*10)
 		_shift_joints(flags,Vector2i.AXIS_Y,variation)
 		_shift_joints(flags,Vector2i.AXIS_X,variation)

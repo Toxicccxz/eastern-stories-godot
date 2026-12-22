@@ -9,7 +9,7 @@
   "surfaces": {"snow.smithy": "rock"},
   "ground": {
     "boundary": {"colors": ["302a31", "343238", "443937"]},
-    "rock": {"style": "paving", "rough": true, "stones": ["767f7c", "7f8782", "868c80", "7a837f", "8b8f84"], "worn": ["7f8782", "868c80"], "bed": "5f6252", "cracks": 0.1}
+    "rock": {"style": "paving", "stones": ["767f7c", "7f8782", "868c80", "7a837f", "8b8f84"], "worn": ["7f8782", "868c80"], "bed": "5f6252", "cracks": 0.1}
   },
   "light": {
     "ambient": {"dawn": "b999a4", "day": "b5c6d2", "dusk": "bd9391", "night": "8888c1", "midnight": "817eb8"},

@@ -23,7 +23,7 @@
     {"rect": [-224, 32, 224, 368], "style": "brick", "mortar": "6a6864", "colors": ["7e7c78", "8a8884", "72706c", "96948e"], "note": "the yard's grey brick"}
   ],
   "ground": {
-    "floor_shop": {"style": "slabs", "rough": 0.5, "stones": ["52606a", "626769", "626b70", "4d6065", "5a6163"], "worn": ["808276", "7d8383"], "bed": "37474c", "mud": "5a5850", "crack": "474646", "moss": "5a6a4a", "moss_chance": 0.02, "note": "地上铺着青砖, worn hollow at the door", "lengths": [2, 3], "depths": [1, 1], "joint": 0.038, "cracks": 0.11, "broken": 0.04, "sunk": 0.008, "tufts": 0.009},
+    "floor_shop": {"style": "slabs", "rough": 0.5, "stones": ["52606a", "626769", "626b70", "4d6065", "5a6163"], "worn": ["808276", "7d8383"], "bed": "37474c", "mud": "5a5850", "crack": "474646", "moss": "5a6a4a", "moss_chance": 0.02, "note": "地上铺着青砖, worn hollow at the door", "lengths": [2, 3], "depths": [1, 1], "joint": 0.038, "cracks": 0.11, "broken": 0.04, "sunk": 0, "tufts": 0},
     "floor_yard": {"style": "slabs", "rough": 0.7, "stones": ["7c7162", "917e65", "686354", "887566", "7c7266"], "worn": ["aaa492", "b2ac9a"], "bed": "5a5448", "mud": "6a6458", "crack": "5a5448", "moss": "5e6e4a", "moss_chance": 0.14, "note": "the yard's paving, weed in the joints", "lengths": [2, 3], "depths": [1, 2], "joint": 0.042, "cracks": 0.11, "broken": 0.04, "sunk": 0.008, "tufts": 0.07},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },

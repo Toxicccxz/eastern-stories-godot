@@ -71,7 +71,7 @@
       "note": "native:imperial/yangxin_yard: 地上的砖扫得很干净",
       "cracks": 0.076,
       "sunk": 0,
-      "tufts": 0.06
+      "tufts": 0.02
     },
     "boundary": {
       "style": "scree",
@@ -100,7 +100,7 @@
       "crack": "3b3031",
       "cracks": 0.076,
       "sunk": 0,
-      "tufts": 0.06
+      "tufts": 0
     },
     "floor_wood": {"style": "planks", "colors": ["783f29", "813f25", "8b4b2a", "6c3928", "8f5332"]},
     "floor_shop": {"style": "planks", "colors": ["523526", "4c3025", "643a2b", "503126", "5b3628"]}
