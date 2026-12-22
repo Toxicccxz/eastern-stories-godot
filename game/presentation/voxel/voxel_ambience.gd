@@ -523,6 +523,7 @@ func bubbles(parent: Node3D, at: Vector3, radius: float, color: String = "c9d8c4
 
 ## A hanging thing (a vine, a curtain's strip) that swings gently about its top.
 func sway(node: Node3D, phase: float, amount: float = 0.08) -> void:
+	node.set_meta("swinging", true)
 	_swaying.append({"node":node,"phase":phase,"amount":amount})
 
 ## A fish swimming its round under a water's surface: about `centre` (local units) on an ellipse
@@ -587,6 +588,7 @@ func flame(node: Node3D) -> void:
 ## A strip of cloth (a flag's) that stirs about its pole end. A guided
 ## strip hangs out along its parent's +x, blown to either side by the wind.
 func flutter(node: Node3D, phase: float, guided: bool = false) -> void:
+	node.set_meta("swinging", true)
 	_flags.append({"node":node,"phase":phase,"guided":guided})
 
 ## DECISIONS「氛围动画」: while lamps cast shadows a stirring cloth would have the lamps near it

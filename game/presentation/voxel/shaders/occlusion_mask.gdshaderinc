@@ -1,16 +1,13 @@
-uniform vec4 tint : source_color = vec4(1.0);
-uniform bool vertex_tint = false;
-uniform vec4 emission_tint : source_color = vec4(0.0);
-uniform bool night_only = false;
-uniform float night_amount = 0.0;
 uniform vec3 eye_right = vec3(1.0, 0.0, 0.0);
 uniform vec3 eye_up = vec3(0.0, 1.0, 0.0);
 uniform vec3 toward_eye = vec3(0.0, 0.0, 1.0);
 uniform vec4 subjects[16];
+uniform vec4 spines[16];
+uniform float feather = 0.56;
 uniform int subject_count = 0;
 // The share of an occluder's pixels left out at the heart of an opening (VoxelOcclusion.HOLES).
-uniform float holes = 0.9;
-// Screen pixels per dither dot at a 720-line view; a larger window scales the dots with it.
+uniform float holes = 0.97;
+// The stage keeps its coarser dither; use single-pixel dots on people up to 1440p.
 uniform float dot_lines = 360.0;
 varying vec3 world_vertex;
 #include "show_space.gdshaderinc"
@@ -27,12 +24,22 @@ float local_reveal(vec3 point, vec3 normal) {
 	float reveal = 0.0;
 	for (int i = 0; i < subject_count; i++) {
 		vec3 d = point - subjects[i].xyz;
-		vec2 offset = vec2(dot(d, eye_right), dot(d, eye_up) / 1.25);
-		float radius = length(offset) / subjects[i].w;
+		vec3 axis = spines[i].xyz;
+		float depth = dot(d, toward_eye);
+		float t = clamp(dot(d - toward_eye * depth, axis) * spines[i].w, -1.0, 1.0);
+		// Distance from the closest point on the projected body. Chamfer the
+		// corners like a voxel, with a little more room at the shoulders.
+		d -= t * axis;
+		vec2 offset = abs(vec2(dot(d, eye_right), dot(d, eye_up)));
+		float dist = max(max(offset.x, offset.y), (offset.x + offset.y) * 0.72);
+		float outer = subjects[i].w * feather;
+		if (dist >= outer) {
+			continue;
+		}
+		float inner = min(outer * 0.72, 0.53 - 0.13 * abs(t - 0.12));
 		float in_front = smoothstep(0.12, 0.38, dot(d, toward_eye));
 		float behind_face = 1.0 - smoothstep(0.05, 0.3, dot(-d, normal));
-		// Opener the nearer the middle: nearly clear over the person, thinning to solid at the rim.
-		reveal = max(reveal, (1.0 - smoothstep(0.3, 1.0, radius)) * in_front * behind_face);
+		reveal = max(reveal, (1.0 - smoothstep(inner, outer, dist)) * in_front * behind_face);
 	}
 	return reveal;
 }
@@ -44,11 +51,18 @@ vec3 world_normal(mat4 inv_view, vec3 view_normal) {
 // True where this screen pixel is one of the dots left out. Every layer of an occluder (the
 // near and far sides of a crown, overlapping roof tiles) leaves out the same screen dots, so
 // the subject shows through all of them at once.
-bool dithered_out(float reveal, vec2 frag, vec2 viewport) {
+bool dithered_out(float person, float show, vec2 frag, vec2 viewport) {
+	float reveal = max(person * holes, show * 0.9);
 	if (reveal <= 0.001) {
 		return false;
 	}
-	float cell = max(1.0, floor(viewport.y / dot_lines));
-	ivec2 p = ivec2(mod(floor(frag / cell), 4.0));
-	return (BAYER[p.y * 4 + p.x] + 0.5) / 16.0 < reveal * holes;
+	float cell = max(1.0, floor(viewport.y / (show > 0.0 ? dot_lines : 900.0)));
+	vec2 pixel = floor(frag / cell);
+	ivec2 p = ivec2(mod(pixel, 4.0));
+	// Interleave adjacent tiles to halve the dots across a face.
+	float rank = BAYER[p.y * 4 + p.x] + 0.5;
+	if (show <= 0.0) {
+		rank += mod(floor(pixel.x / 4.0) + floor(pixel.y / 4.0), 2.0) * 0.5 - 0.25;
+	}
+	return rank / 16.0 < reveal;
 }

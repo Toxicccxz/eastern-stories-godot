@@ -12,10 +12,12 @@ const LIMIT: int = 16
 ## camera's angle is matched to four decimals).
 const CELL: float = 3.0
 const PAD: float = 0.25
-## The share of an occluder's pixels left out at the heart of an opening (owner 2026-11-10:
-## the nearer the middle, the clearer; fully clear was a touch too much): over the person two
-## dots in sixteen stay, and the dots thicken evenly to solid at the rim.
-const HOLES: float = 0.9
+## Maximum displacement of a crown in crown_sway.gdshaderinc (lean, rock and ripple).
+const CROWN_PAD: float = 1.32
+## Feather out from the body to this fraction of the map's reveal reach.
+const FEATHER: float = 0.56
+## Keep one fine dot in thirty-two across the figure, two on the rim of a fight's stage.
+const HOLES: float = 0.97
 var materials: Dictionary[String, ShaderMaterial] = {}
 var subjects := PackedVector4Array()
 var roots: Array[Node3D] = []
@@ -24,7 +26,9 @@ var roots: Array[Node3D] = []
 ## standing in it or between it and the eye gives way to outright, with a rim of dots
 ## (occlusion_mask: show_reveal). Empty: none.
 var show: Dictionary = {}
-## Materials that are no occluder but give way to the show too (the meadow's grass).
+## Painted words on a board or flag use the font renderer, outside the mesh shader.
+var _inscriptions: Dictionary[Label3D, float] = {}
+## Other materials sharing the same openings (the meadow's grass).
 var _sharing: Array[ShaderMaterial] = []
 ## Plain occluders (DECISIONS「手机画质」; the view sets it from the 画质): an occluder no subject
 ## can stand behind draws with its plain material — the same surface without the see-through, so
@@ -68,11 +72,16 @@ const SHOW_RIM: float = 0.7
 func register(root: Node3D, moves: bool = false) -> void:
 	roots.append(root)
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		if node is Label3D:
+			var label := node as Label3D
+			_inscriptions[label] = label.modulate.a
+			continue
 		if not (node is MultiMeshInstance3D or node is MeshInstance3D):
 			continue
 		var mesh := node as GeometryInstance3D
 		var original := mesh.material_override as StandardMaterial3D
-		if original == null:
+		# Smoke, mist and other transparent effects retain their own blending.
+		if original == null or original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			continue
 		var emission: Color = original.emission*original.emission_energy_multiplier if original.emission_enabled else Color.BLACK
 		# A crown's leaves stir in the wind (VoxelTree's material): a surface of their own.
@@ -81,9 +90,9 @@ func register(root: Node3D, moves: bool = false) -> void:
 		var multiply := original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY
 		if multiply:
 			key += "multiply"
-		var glazed: bool = original.get_meta("glazed",false)
-		if glazed:
-			key += "glaze"+str(original.roughness)
+		var polished := original.has_meta("glazed") or original.metallic > 0.0
+		if polished:
+			key += "finish%s/%s" % [original.roughness, original.metallic]
 		if not materials.has(key):
 			var material := ShaderMaterial.new()
 			material.shader = SHADER
@@ -91,7 +100,8 @@ func register(root: Node3D, moves: bool = false) -> void:
 			material.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 			material.set_shader_parameter("emission_tint",emission)
 			material.set_shader_parameter("night_only",original.get_meta("night_only",false))
-			material.set_shader_parameter("holes",HOLES)
+			material.set_shader_parameter("holes", HOLES)
+			material.set_shader_parameter("feather", FEATHER)
 			_show_on(material)
 			materials[key] = material
 			var flat := ShaderMaterial.new()
@@ -104,9 +114,10 @@ func register(root: Node3D, moves: bool = false) -> void:
 			if multiply:
 				material.set_shader_parameter("multiply_emission", true)
 				flat.set_shader_parameter("multiply_emission", true)
-			if glazed:
-				material.set_shader_parameter("surface_roughness",original.roughness)
-				flat.set_shader_parameter("surface_roughness",original.roughness)
+			if polished:
+				for finish: ShaderMaterial in [material, flat]:
+					finish.set_shader_parameter("surface_roughness", original.roughness)
+					finish.set_shader_parameter("surface_metallic", original.metallic)
 			if sways:
 				for stirring: ShaderMaterial in [material,flat]:
 					stirring.set_shader_parameter("sway",1.0)
@@ -127,7 +138,8 @@ func register(root: Node3D, moves: bool = false) -> void:
 			mesh.get_parent().add_child(shadow)
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.material_override = materials[key]
-		surfaces.append({"node": mesh, "reveal": materials[key], "plain": plain_materials[key], "moves": moves})
+		var moving := moves or mesh.get_parent().has_meta("swinging")
+		surfaces.append({"node": mesh, "reveal": materials[key], "plain": plain_materials[key], "moves": moving, "sways": sways})
 	_grid_key = ""
 	_grids.clear()
 	_chosen = false
@@ -180,10 +192,12 @@ func clear_show() -> void:
 	for material: ShaderMaterial in _sharing:
 		_show_on(material)
 
-## `material` (its shader includes show_space) gives way to the show as the occluders do.
+## A material including occlusion_mask gives way to both the show and the people.
 func share_show(material: ShaderMaterial) -> void:
 	if material != null and not _sharing.has(material):
 		_sharing.append(material)
+		material.set_shader_parameter("holes", HOLES)
+		material.set_shader_parameter("feather", FEATHER)
 		_show_on(material)
 
 func _show_on(material: ShaderMaterial) -> void:
@@ -200,18 +214,56 @@ func set_night(amount: float, glow: float = 1.0) -> void:
 	for material: ShaderMaterial in plain_materials.values():
 		material.set_shader_parameter("night_amount",amount*glow)
 
-func update(camera: Camera3D, points: PackedVector4Array) -> void:
+## Half the segment from foot to crown, and the inverse squared length of its
+## projection. Compute it once per subject instead of once per pixel of every roof.
+func update(camera: Camera3D, points: PackedVector4Array, axes: PackedVector3Array = PackedVector3Array()) -> void:
 	subjects = points.slice(0, LIMIT)
 	var padded: PackedVector4Array = subjects.duplicate()
 	padded.resize(LIMIT)
-	for material: ShaderMaterial in materials.values():
+	var spines := PackedVector4Array()
+	spines.resize(LIMIT)
+	for i: int in mini(axes.size(), subjects.size()):
+		var axis := axes[i]
+		var length_sq := axis.slide(camera.global_basis.z).length_squared()
+		spines[i] = Vector4(axis.x, axis.y, axis.z, 1.0 / maxf(length_sq, 0.001))
+	_fade_inscriptions(camera.global_basis, spines)
+	for material: ShaderMaterial in materials.values() + _sharing:
 		material.set_shader_parameter("eye_right", camera.global_basis.x)
 		material.set_shader_parameter("eye_up", camera.global_basis.y)
 		material.set_shader_parameter("toward_eye", camera.global_basis.z)
 		material.set_shader_parameter("subjects", padded)
+		material.set_shader_parameter("spines", spines)
 		material.set_shader_parameter("subject_count", subjects.size())
 	if plain_when_clear:
-		_choose_materials(camera)
+		_choose_materials(camera, spines)
+
+## A flag's text must fade with the cloth, not float across a face. Project the
+## moving lettering in the same orthographic view as the bodies. Leave labels
+## on the far side of a person (and all interface and actor labels) alone.
+func _fade_inscriptions(basis: Basis, spines: PackedVector4Array) -> void:
+	if _inscriptions.is_empty():
+		return
+	var screen := Transform3D(basis.transposed(), Vector3.ZERO)
+	var bodies: Array[AABB] = []
+	for i: int in subjects.size():
+		var point := subjects[i]
+		var axis := spines[i]
+		var half := (screen.basis * Vector3(axis.x, axis.y, axis.z)).abs()
+		bodies.append(AABB(screen * Vector3(point.x, point.y, point.z) - half, half * 2.0))
+	for label: Label3D in _inscriptions:
+		if not is_instance_valid(label) or not label.is_visible_in_tree():
+			continue
+		var ink := (screen * label.global_transform) * label.get_aabb()
+		var opacity := 1.0
+		for body: AABB in bodies:
+			if ink.end.z <= body.position.z + 0.12:
+				continue
+			var gap := (ink.position - body.end).max(body.position - ink.end)
+			opacity = minf(opacity, smoothstep(0.35, 0.78, maxf(gap.x, gap.y)))
+		var alpha := _inscriptions[label] * opacity
+		if not is_equal_approx(label.modulate.a, alpha):
+			label.modulate.a = alpha
+
 
 ## plain_when_clear, under the loading screen: the grid for `camera`'s angle and every surface on
 ## its plain material (no one stands anywhere yet), so the first frame shown only puts the few a
@@ -232,11 +284,11 @@ func prepare(camera: Camera3D) -> void:
 	_chosen = true
 
 ## plain_when_clear: the see-through only on the surfaces a subject may be behind — its box in
-## the camera's plane overlapping the subject's opening (local_reveal's reach: the subject's `w`
-## across, 1.25 times that up) and some of it nearer the eye than the subject — and, while a show
+## the camera's plane overlapping the subject's opening (both endpoints and the feather)
+## and some of it nearer the eye than the far endpoint — and, while a show
 ## is held, on those its space clears (_mark_show). Every surface wears it while the camera turns
 ## (its angle not yet held for two frames).
-func _choose_materials(camera: Camera3D) -> void:
+func _choose_materials(camera: Camera3D, spines: PackedVector4Array) -> void:
 	var basis: Basis = camera.global_basis
 	var key: String = "%.4f,%.4f,%.4f" % [basis.z.x, basis.z.y, basis.z.z]
 	var held: bool = key == _last_key
@@ -252,12 +304,15 @@ func _choose_materials(camera: Camera3D) -> void:
 		_extents = _grids[key][1]
 		_grid_key = key
 	var behind: Dictionary[int, bool] = {}
-	for subject: Vector4 in subjects:
+	for i: int in subjects.size():
+		var subject := subjects[i]
+		var spine := spines[i]
+		var axis := Vector3(spine.x, spine.y, spine.z)
 		var at := Vector3(subject.x, subject.y, subject.z)
 		var right: float = at.dot(basis.x)
 		var up: float = at.dot(basis.y)
-		var depth: float = at.dot(basis.z)
-		var reach := Vector2(subject.w, subject.w*1.25)
+		var depth := at.dot(basis.z) - absf(axis.dot(basis.z))
+		var reach := Vector2(absf(axis.dot(basis.x)), absf(axis.dot(basis.y))) + Vector2.ONE * subject.w * FEATHER
 		for x: int in range(floori((right-reach.x)/CELL), floori((right+reach.x)/CELL)+1):
 			for y: int in range(floori((up-reach.y)/CELL), floori((up+reach.y)/CELL)+1):
 				for index: int in _grid.get(Vector2i(x, y), []):
@@ -341,10 +396,11 @@ func _build_grid(basis: Basis) -> void:
 		var box: AABB = node.global_transform*node.get_aabb()
 		var centre: Vector3 = box.get_center()
 		var half: Vector3 = box.size*0.5
+		var pad := PAD + (CROWN_PAD if surfaces[index]["sways"] else 0.0)
 		var spans: Array[float] = []
 		for axis: Vector3 in [basis.x, basis.y, basis.z]:
 			spans.append(centre.dot(axis))
-			spans.append(absf(half.x*axis.x)+absf(half.y*axis.y)+absf(half.z*axis.z)+PAD)
+			spans.append(absf(half.x*axis.x)+absf(half.y*axis.y)+absf(half.z*axis.z)+pad)
 		var span := Vector4(spans[0]-spans[1], spans[0]+spans[1], spans[2]-spans[3], spans[2]+spans[3])
 		_extents[index*2] = span
 		_extents[index*2+1] = Vector4(spans[4]+spans[5], 0, 0, 0)
