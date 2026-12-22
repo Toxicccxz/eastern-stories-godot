@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -170,6 +171,45 @@ def export_preset_errors(text: str) -> list[str]:
     return errors
 
 
+def tileset_preload_errors(game: Path) -> list[str]:
+    """Scripts that load a TileSet while they compile: they can hang the editor at start for good.
+
+    After a session that did not close normally the editor compiles every script again, on a worker
+    thread, for its documentation. A TileSet read there waits for the main thread (its padded
+    texture is read back from the renderer) while the main thread, checking the open script, waits
+    for the script lock that worker holds. Seen in Godot 4.7.2 and 4.8.
+    """
+    texts: dict[str, str] = {}
+    for folder, folders, names in os.walk(game):
+        folders[:] = [name for name in folders if name != ".godot"]
+        for name in names:
+            if name.endswith((".gd", ".tscn", ".tres")):
+                path = Path(folder, name)
+                texts["res://" + path.relative_to(game).as_posix()] = path.read_text(encoding="utf-8")
+    used_by: dict[str, list[str]] = {}
+    for source, text in texts.items():
+        if source.endswith(".gd"):
+            code = re.sub(r"(?m)^\s*#.*$", "", text)
+            targets = re.findall(r'\bpreload\(\s*"([^"]+)"', code) + re.findall(r'(?m)^extends\s+"([^"]+)"', code)
+        else:
+            targets = re.findall(r'(?m)^\[ext_resource\b[^\]]*\bpath="([^"]+)"', text)
+        for target in targets:
+            used_by.setdefault(target, []).append(source)
+    chains = {name: name for name, text in texts.items() if not name.endswith(".gd") and "TileSetAtlasSource" in text}
+    waiting = list(chains)
+    while waiting:
+        target = waiting.pop(0)
+        for source in used_by.get(target, []):
+            if source not in chains:
+                chains[source] = f"{source} -> {chains[target]}"
+                waiting.append(source)
+    return [
+        f"script preloads a TileSet, which can hang the editor at start; load() it when used: {chain}"
+        for source, chain in sorted(chains.items())
+        if source.endswith(".gd")
+    ]
+
+
 def check_repository(repository: Path, *, require_git: bool = True) -> list[str]:
     repository = repository.resolve()
     errors: list[str] = []
@@ -216,6 +256,8 @@ def check_repository(repository: Path, *, require_git: bool = True) -> list[str]
             text = path.read_text(encoding="utf-8")
             if "res://tests/" in text:
                 errors.append(f"production resource depends on tests: {path.relative_to(repository).as_posix()}")
+
+    errors.extend(tileset_preload_errors(repository / "game"))
 
     if (repository / "tools/maps/atlas/bake.py").is_file():
         sys.path.insert(0, str(repository))

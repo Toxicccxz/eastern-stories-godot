@@ -10,7 +10,8 @@ extends RefCounted
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 const Fixtures := preload("res://tests/application/application_shell_phase10c1c_test.gd")
-const TILESET: TileSet = preload("res://scenes/world/common/placeholder_terrain_tileset.tres")
+## Loaded when used, never preloaded: tileset_preload_errors in tools/ci/repository_checks.py.
+const TILESET_PATH: String = "res://scenes/world/common/placeholder_terrain_tileset.tres"
 ## Atlas cells of the placeholder terrain: street, grass, path, water, cave floor.
 const STREET := Vector2i(1, 0)
 const GRASS := Vector2i(3, 1)
@@ -194,11 +195,12 @@ func _test_settings() -> void:
 ## A ground layer (street, grass, path rows) and, as the painter puts it, the water that blocks on
 ## a structures layer of its own (row 3).
 func _ground(tree: SceneTree) -> TileMapLayer:
+	var tileset: TileSet = load(TILESET_PATH)
 	var layer := TileMapLayer.new()
-	layer.tile_set = TILESET
+	layer.tile_set = tileset
 	var structures := TileMapLayer.new()
 	structures.name = "TerrainStructures"
-	structures.tile_set = TILESET
+	structures.tile_set = tileset
 	for x: int in range(0, 20):
 		layer.set_cell(Vector2i(x, 0), 0, STREET)
 		layer.set_cell(Vector2i(x, 1), 0, GRASS)
