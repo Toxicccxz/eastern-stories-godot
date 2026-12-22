@@ -419,6 +419,8 @@
 		{"id": "native.npc.choyin_farmer", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "菜农", "aliases": ["farmer"], "gender": "女性", "age": 47, "long": "她一手扶着歪斜的筐，一手往摊底下够。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true},
 		{"id": "native.npc.cloud_sorter", "legacy_source": "native: 绮云早市（京师活起来 §6，铺到各城）续写", "name": "拣茶女", "aliases": ["sorter"], "gender": "女性", "age": 26, "long": "她手指翻飞，才拣净一层新茶，檐上又飘下几瓣花。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true},
 		{"id": "native.npc.cloud_porter", "legacy_source": "native: 绮云早市（京师活起来 §6，铺到各城）续写", "name": "渡口脚夫", "aliases": ["porter"], "gender": "男性", "age": 38, "long": "他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true},
+		{"id": "native.npc.snow_cook", "legacy_source": "native: 雪亭广场（京师活起来 §6，d/snow/square.c、sroad2.c）续写", "name": "送饭大娘", "aliases": ["cook"], "gender": "女性", "age": 52, "long": "她一手托着蒸笼，一手按着长凳。凳脚一起一落，酒盅也跟着一寸寸往外蹭。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true},
+		{"id": "native.npc.snow_boxer", "legacy_source": "native: 雪亭广场（京师活起来 §6，d/snow/school1.c、school2.c）续写", "name": "学拳少年", "aliases": ["boxer"], "gender": "男性", "age": 16, "long": "他躲在石狮子旁，跟着院里的吆喝声出拳。头两拳有模有样，第三拳一出，脚下就乱了。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true},
 		{
 			"id": "native.npc.wooden_dummy.1",
 			"legacy_source": "native: A2 经验节奏 (淳风武馆教练场的木人, DECISIONS「经验节奏」)",

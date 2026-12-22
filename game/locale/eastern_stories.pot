@@ -329,6 +329,7 @@ msgstr ""
 #. native.npc.choyin_boxer gender
 #. native.npc.choyin_child gender
 #. native.npc.cloud_porter gender
+#. native.npc.snow_boxer gender
 #. native.npc.wooden_dummy.1 gender
 #. native.npc.wooden_dummy.2 gender
 #. native.npc.wooden_dummy.3 gender
@@ -572,6 +573,7 @@ msgstr ""
 #. native.npc.choyin_errands gender
 #. native.npc.choyin_farmer gender
 #. native.npc.cloud_sorter gender
+#. native.npc.snow_cook gender
 #. native.npc.cult_killer gender
 #. native.npc.lihong gender
 #. native.npc.lihong_weak gender
@@ -4462,6 +4464,22 @@ msgstr ""
 
 #: scenes/world/snow/snow_inn_upstairs.tscn
 msgid "饮风客栈 · 二楼"
+msgstr ""
+
+#: scenes/world/snow/snow_outdoor.tscn
+msgid "客栈长凳 · 帮垫凳脚"
+msgstr ""
+
+#: scenes/world/snow/snow_outdoor.tscn
+msgid "客栈长凳 · 看看"
+msgstr ""
+
+#: scenes/world/snow/snow_outdoor.tscn
+msgid "学拳少年 · 帮打拍子"
+msgstr ""
+
+#: scenes/world/snow/snow_outdoor.tscn
+msgid "武馆石狮 · 看看"
 msgstr ""
 
 #. es2:d/snow/square short
@@ -26827,7 +26845,7 @@ msgstr ""
 
 #. quests.target
 #. temple.npc.guest name
-#: data/common/quests.json data/temple/npcs.json
+#: data/common/quests.json data/temple/npcs.json data/snow/passersby.json
 msgid "进香客"
 msgstr ""
 
@@ -39153,8 +39171,211 @@ msgid ""
 "些乾草。\n"
 msgstr ""
 
-#. snow.workplace.mill name
+#. snow.square.bench name
+#. snow.square.bench_after name
 #: data/snow/world.json
+msgid "客栈长凳"
+msgstr ""
+
+#. snow.square.bench act.verb
+#: data/snow/world.json
+msgid "帮垫凳脚"
+msgstr ""
+
+#. snow.square.bench act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你捡了片碎瓦，往短了一截的凳脚下一塞。酒盅在凳沿上打了个转，定住了。\n"
+"大娘这才搁下蒸笼，夹了个热包子给你：“快吃，别叫那帮酒鬼瞧见！”\n"
+msgstr ""
+
+#. snow.square.bench_after act.verb
+#. snow.school1.rhythm_after act.verb
+#. oldpine.south_slope.lamps act.verb
+#. oldpine.south_slope.load act.verb
+#. cloud.nwroad3.sorter_after act.verb
+#. cloud.dukou.porter_after act.verb
+#. choyin.s_street1.child_after act.verb
+#. choyin.s_street3.farmer_after act.verb
+#. city.bridge.quarrel act.verb
+#: data/snow/world.json data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json
+msgid "看看"
+msgstr ""
+
+#. snow.square.bench_after act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"凳脚下还压着你捡的那片碎瓦。一个酒客说到兴头上，一巴掌拍得酒盅直跳，长凳倒是纹丝不动。\n"
+msgstr ""
+
+#. snow.square.bench_after act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"酒客们都挤在长凳的一头。空着的那头，谁一坐下，这头就齐声喊：“哎！”\n"
+msgstr ""
+
+#. snow.school1.rhythm name
+#. native.npc.snow_boxer name
+#: data/snow/world.json data/native/npcs.json
+msgid "学拳少年"
+msgstr ""
+
+#. snow.school1.rhythm act.verb
+#: data/snow/world.json
+msgid "帮打拍子"
+msgstr ""
+
+#. snow.school1.rhythm act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你照着院里的吆喝，在石狮背上拍了两下，第三下收手。少年跟着一收，稳稳站住了。\n"
+"他一拍脑门：“怪不得教练场那木人回回都打中我！我多贪了一拳！”\n"
+msgstr ""
+
+#. snow.school1.rhythm_after name
+#: data/snow/world.json
+msgid "武馆石狮"
+msgstr ""
+
+#. snow.school1.rhythm_after act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"石狮背上的灰里印着两只小手掌。门里有人喊：“两拳就收！这回换我给你打拍子！”\n"
+msgstr ""
+
+#. snow.school1.rhythm_after act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"石狮脚下用炭画了三只拳头，第三只叫人用鞋底蹭掉了一半。\n"
+msgstr ""
+
+#. snow.door.tiles name
+#: data/snow/world.json
+msgid "南街瓦屋"
+msgstr ""
+
+#. snow.door.tiles knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。狗叫了半声，屋里有人打了个哈欠。"
+msgstr ""
+
+#. snow.door.tiles knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。里头喊道：别怕，狗拴着呢！……谁把绳解了？"
+msgstr ""
+
+#. snow.door.tiles knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人唤道：大黄，回来吃饭！肉骨头在这儿呢。"
+msgstr ""
+
+#. snow.door.tiles knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。隔壁的狗也跟着叫了起来。门里一声长叹。"
+msgstr ""
+
+#. snow.door.west name
+#: data/snow/world.json
+msgid "西口北屋"
+msgstr ""
+
+#. snow.door.west knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人问：赶早车的？车轮子一响我就叫你。"
+msgstr ""
+
+#. snow.door.west knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。屋里传来笑声：喝酒往东去，认准饮风客栈的乌木招牌！"
+msgstr ""
+
+#. snow.door.west knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。里头有人嘀咕：客栈里又划起拳来，听着都馋酒。"
+msgstr ""
+
+#. snow.door.west knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人迷迷糊糊地说：又撞篱笆上啦？少喝两碗吧！"
+msgstr ""
+
+#. snow.door.cart name
+#: data/snow/world.json
+msgid "西口南屋"
+msgstr ""
+
+#. snow.door.cart knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。里头喊道：把草铺厚些，鸡蛋可经不起官道上那两道辙！"
+msgstr ""
+
+#. snow.door.cart knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人应道：墙根下那辆车可别动，轱辘还没钉牢！"
+msgstr ""
+
+#. snow.door.cart knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。门后有人数着：三十个蛋，只磕破一个。今儿走得稳当！"
+msgstr ""
+
+#. snow.door.cart knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。没人应。墙边的车轮吱呀转了半圈。"
+msgstr ""
+
+#. snow.door.lime name
+#: data/snow/world.json
+msgid "白墙人家"
+msgstr ""
+
+#. snow.door.lime knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。窗里探出个脑袋：驿站那边可有人捎信来？"
+msgstr ""
+
+#. snow.door.lime knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。一个老汉说：对过就是雪亭驿。昨儿那封信，驿长替我念了三回！"
+msgstr ""
+
+#. snow.door.lime knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人念家书，念到「平安」两个字，又从头念了一遍。"
+msgstr ""
+
+#. snow.door.lime knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。灯芯爆了个花。有人低声说：明儿再写回信吧。"
+msgstr ""
+
+#. snow.door.stove name
+#: data/snow/world.json
+msgid "北街砖屋"
+msgstr ""
+
+#. snow.door.stove knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。孩子问：娘，粥还没开，赶车的就饿啦？"
+msgstr ""
+
+#. snow.door.stove knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。锅铲一响：坐车去对过！这锅饭可不够一车人吃。"
+msgstr ""
+
+#. snow.door.stove knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。有人隔门喊道：给爹留一碗，别把锅巴都刮了！"
+msgstr ""
+
+#. snow.door.stove knock.own.answers
+#: data/snow/world.json
+msgid "你叩了叩门。灶里余火轻轻一响，再没了动静。"
+msgstr ""
+
+#. snow.workplace.mill name
+#: data/snow/world.json data/snow/passersby.json
 msgid "短工"
 msgstr ""
 
@@ -40837,17 +41058,6 @@ msgstr ""
 #. oldpine.south_slope.lamps name
 #: data/oldpine/world.json
 msgid "提灯的人"
-msgstr ""
-
-#. oldpine.south_slope.lamps act.verb
-#. oldpine.south_slope.load act.verb
-#. cloud.nwroad3.sorter_after act.verb
-#. cloud.dukou.porter_after act.verb
-#. choyin.s_street1.child_after act.verb
-#. choyin.s_street3.farmer_after act.verb
-#. city.bridge.quarrel act.verb
-#: data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json
-msgid "看看"
 msgstr ""
 
 #. oldpine.south_slope.lamps act.acts.steps.line
@@ -85652,6 +85862,23 @@ msgid ""
 "他肩上垫着块旧布，正一头高一头低地抬着茶篓，腾不出手来。\n"
 msgstr ""
 
+#. native.npc.snow_cook name
+#: data/native/npcs.json
+msgid "送饭大娘"
+msgstr ""
+
+#. native.npc.snow_cook long
+#: data/native/npcs.json
+msgid ""
+"她一手托着蒸笼，一手按着长凳。凳脚一起一落，酒盅也跟着一寸寸往外蹭。\n"
+msgstr ""
+
+#. native.npc.snow_boxer long
+#: data/native/npcs.json
+msgid ""
+"他躲在石狮子旁，跟着院里的吆喝声出拳。头两拳有模有样，第三拳一出，脚下就乱了。\n"
+msgstr ""
+
 #. native.npc.wooden_dummy.1 name
 #: data/native/npcs.json
 msgid "木人（初阶）"
@@ -96183,15 +96410,15 @@ msgid ""
 "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "借过。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "劳驾。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "当心脚下。"
 msgstr ""
 
@@ -96203,15 +96430,15 @@ msgstr ""
 msgid "又涨价了。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "赶路要紧。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "有劳了。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "好久不见。"
 msgstr ""
 
@@ -96219,15 +96446,15 @@ msgstr ""
 msgid "别挤呀。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "走这边。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "快跟上。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "慢些走。"
 msgstr ""
 
@@ -96235,27 +96462,27 @@ msgstr ""
 msgid "来迟一步。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "这就来。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "前头拐弯。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "救命啊！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "别打我！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "快跑！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/snow/passersby.json
 msgid "住手！街上不许撒野！"
 msgstr ""
 
@@ -96697,6 +96924,82 @@ msgstr ""
 
 #: data/cloud/passersby.json
 msgid "郑屠夫也开门了呗！"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "练拳的"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "昨儿站的桩，今儿腿还抖呢。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "师兄，等等我！"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "看拳的"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "站在石狮子旁，瞧得真切。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "再看一趟就走。就一趟！"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "娘的腿好了，还愿去。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "当心，别挤折了香。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "米厂今儿还要人么？"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "听见打铁声就到了。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "饿得能吞下五个大包子！"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "练了一天，筷子都拿不稳了。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "一抖袖子，半把谷糠。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "工钱揣好了，走！"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "武馆里一声喝，南边广场上几个赶早的也跟着喝了一声。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "南边广场上人声鼎沸，忽听一声脆响。武馆里两把刀又碰上了。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "武馆里收了势，踩着石板的脚步声一路往饮风客栈去了。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "你也去武馆瞧拳？"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "我瞧的是刀。你听，刚才那一碰！"
 msgstr ""
 
 #: data/canyon/voxel/pass.json data/guanbei/voxel/gorge.json

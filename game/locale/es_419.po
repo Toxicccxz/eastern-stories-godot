@@ -52611,3 +52611,189 @@ msgstr "¿Por qué hoy el té huele también a carne?"
 
 msgid "郑屠夫也开门了呗！"
 msgstr "¡Pues porque el carnicero Zheng también abrió!"
+
+msgid "客栈长凳 · 帮垫凳脚"
+msgstr "Banco de la posada · Calzar la pata"
+
+msgid "客栈长凳 · 看看"
+msgstr "Banco de la posada · Mirar"
+
+msgid "学拳少年 · 帮打拍子"
+msgstr "Joven aprendiz · Marcar el ritmo"
+
+msgid "武馆石狮 · 看看"
+msgstr "León de piedra del salón · Mirar"
+
+msgid "客栈长凳"
+msgstr "Banco de la posada"
+
+msgid "帮垫凳脚"
+msgstr "Calzar la pata"
+
+msgid "你捡了片碎瓦，往短了一截的凳脚下一塞。酒盅在凳沿上打了个转，定住了。\n大娘这才搁下蒸笼，夹了个热包子给你：“快吃，别叫那帮酒鬼瞧见！”\n"
+msgstr "Recoges un trozo de teja y lo metes bajo la pata corta del banco. La copa de vino da una vuelta en el borde y se queda quieta.\nPor fin la cocinera puede dejar la vaporera. Te pasa un bollo caliente con los palillos. \"¡Come, rápido, que no te vean esos borrachos!\"\n"
+
+msgid "凳脚下还压着你捡的那片碎瓦。一个酒客说到兴头上，一巴掌拍得酒盅直跳，长凳倒是纹丝不动。\n"
+msgstr "El trozo de teja que recogiste sigue bajo la pata. Entusiasmado con su relato, un bebedor da tal palmada que la copa salta. El banco ni se mueve.\n"
+
+msgid "酒客们都挤在长凳的一头。空着的那头，谁一坐下，这头就齐声喊：“哎！”\n"
+msgstr "Los bebedores se apiñan en un extremo del banco. En cuanto alguien se sienta en el otro, todos gritan a coro: \"¡Ay!\"\n"
+
+msgid "学拳少年"
+msgstr "Joven aprendiz"
+
+msgid "帮打拍子"
+msgstr "Marcar el ritmo"
+
+msgid "你照着院里的吆喝，在石狮背上拍了两下，第三下收手。少年跟着一收，稳稳站住了。\n他一拍脑门：“怪不得教练场那木人回回都打中我！我多贪了一拳！”\n"
+msgstr "Al compás de los gritos del patio, das dos palmadas en el lomo del león de piedra. A la tercera, retiras la mano. El muchacho frena contigo y se queda firme.\nSe da una palmada en la frente. \"¡Con razón el muñeco de madera del campo de entrenamiento siempre me acierta! ¡Quería dar un golpe de más!\"\n"
+
+msgid "武馆石狮"
+msgstr "León de piedra del salón"
+
+msgid "石狮背上的灰里印着两只小手掌。门里有人喊：“两拳就收！这回换我给你打拍子！”\n"
+msgstr "En el polvo del lomo del león de piedra se ven las huellas de dos manos pequeñas. Desde dentro gritan: \"¡Dos golpes y retira el puño! ¡Esta vez te marco el ritmo yo!\"\n"
+
+msgid "石狮脚下用炭画了三只拳头，第三只叫人用鞋底蹭掉了一半。\n"
+msgstr "Al pie del león de piedra hay tres puños dibujados con carbón. Alguien borró la mitad del tercero con la suela del zapato.\n"
+
+msgid "南街瓦屋"
+msgstr "Casa de tejas de la calle Sur"
+
+msgid "你叩了叩门。狗叫了半声，屋里有人打了个哈欠。"
+msgstr "Llamas a la puerta. Un perro suelta medio ladrido. Dentro, alguien bosteza."
+
+msgid "你叩了叩门。里头喊道：别怕，狗拴着呢！……谁把绳解了？"
+msgstr "Llamas a la puerta. Gritan desde dentro. \"¡No tenga miedo, el perro está atado! ... ¿Quién lo soltó?\""
+
+msgid "你叩了叩门。有人唤道：大黄，回来吃饭！肉骨头在这儿呢。"
+msgstr "Llamas a la puerta. Una voz llama al perro. \"¡Dahuang, ven a comer! Aquí tienes un hueso con carne.\""
+
+msgid "你叩了叩门。隔壁的狗也跟着叫了起来。门里一声长叹。"
+msgstr "Llamas a la puerta. También se pone a ladrar el perro de al lado. Detrás de la puerta se oye un largo suspiro."
+
+msgid "西口北屋"
+msgstr "Casa al norte de la entrada oeste"
+
+msgid "你叩了叩门。有人问：赶早车的？车轮子一响我就叫你。"
+msgstr "Llamas a la puerta. Alguien pregunta: \"¿Va a tomar el primer carruaje? En cuanto oiga las ruedas le aviso.\""
+
+msgid "你叩了叩门。屋里传来笑声：喝酒往东去，认准饮风客栈的乌木招牌！"
+msgstr "Llamas a la puerta. Se oyen risas. \"¡Si quiere beber, vaya al este! ¡Busque el letrero de ébano de la Posada Bebeviento!\""
+
+msgid "你叩了叩门。里头有人嘀咕：客栈里又划起拳来，听着都馋酒。"
+msgstr "Llamas a la puerta. Alguien murmura: \"Ya están otra vez en la posada jugando a adivinar los dedos. De oírlos me entran ganas de beber.\""
+
+msgid "你叩了叩门。有人迷迷糊糊地说：又撞篱笆上啦？少喝两碗吧！"
+msgstr "Llamas a la puerta. Una voz soñolienta pregunta: \"¿Otra vez te llevaste la cerca por delante? ¡Bebe un par de copas menos!\""
+
+msgid "西口南屋"
+msgstr "Casa al sur de la entrada oeste"
+
+msgid "你叩了叩门。里头喊道：把草铺厚些，鸡蛋可经不起官道上那两道辙！"
+msgstr "Llamas a la puerta. Gritan desde dentro. \"¡Pon más paja! ¡Los huevos no van a aguantar esos dos surcos del camino real!\""
+
+msgid "你叩了叩门。有人应道：墙根下那辆车可别动，轱辘还没钉牢！"
+msgstr "Llamas a la puerta. Alguien responde: \"¡No muevas el carro junto al muro, que la rueda aún está floja!\""
+
+msgid "你叩了叩门。门后有人数着：三十个蛋，只磕破一个。今儿走得稳当！"
+msgstr "Llamas a la puerta. Alguien hace cuentas detrás de la puerta. \"Treinta huevos y solo uno rajado. ¡Hoy sí que fue suave el viaje!\""
+
+msgid "你叩了叩门。没人应。墙边的车轮吱呀转了半圈。"
+msgstr "Llamas a la puerta. Nadie responde. Junto al muro, la rueda del carro da media vuelta con un chirrido."
+
+msgid "白墙人家"
+msgstr "Casa de muros blancos"
+
+msgid "你叩了叩门。窗里探出个脑袋：驿站那边可有人捎信来？"
+msgstr "Llamas a la puerta. Alguien asoma la cabeza por la ventana. \"¿Trajeron alguna carta de la posta?\""
+
+msgid "你叩了叩门。一个老汉说：对过就是雪亭驿。昨儿那封信，驿长替我念了三回！"
+msgstr "Llamas a la puerta. Un anciano dice: \"Enfrente está la Posta de Pabellón Nevado. ¡El jefe de la posta me leyó tres veces la carta de ayer!\""
+
+msgid "你叩了叩门。有人念家书，念到「平安」两个字，又从头念了一遍。"
+msgstr "Llamas a la puerta. Alguien lee en voz alta una carta de su familia. Al llegar a \"estamos bien\", vuelve a empezar."
+
+msgid "你叩了叩门。灯芯爆了个花。有人低声说：明儿再写回信吧。"
+msgstr "Llamas a la puerta. Crepita la mecha de una lámpara. Alguien susurra: \"Mejor contesto mañana.\""
+
+msgid "北街砖屋"
+msgstr "Casa de ladrillo de la calle Norte"
+
+msgid "你叩了叩门。孩子问：娘，粥还没开，赶车的就饿啦？"
+msgstr "Llamas a la puerta. Un niño pregunta: \"Mamá, ¡todavía no hierve la papilla de arroz! ¿Ya tiene hambre el carretero?\""
+
+msgid "你叩了叩门。锅铲一响：坐车去对过！这锅饭可不够一车人吃。"
+msgstr "Llamas a la puerta. Suena una espátula contra la olla. \"¡El carruaje se toma enfrente! Aquí no hay arroz para tantos pasajeros.\""
+
+msgid "你叩了叩门。有人隔门喊道：给爹留一碗，别把锅巴都刮了！"
+msgstr "Llamas a la puerta. Alguien grita desde dentro. \"¡Guarden un tazón para papá! ¡No raspen todo el arroz dorado del fondo!\""
+
+msgid "你叩了叩门。灶里余火轻轻一响，再没了动静。"
+msgstr "Llamas a la puerta. Cruje una brasa en el fogón. Después, silencio."
+
+msgid "送饭大娘"
+msgstr "Cocinera de la posada"
+
+msgid "她一手托着蒸笼，一手按着长凳。凳脚一起一落，酒盅也跟着一寸寸往外蹭。\n"
+msgstr "Con una mano sostiene la vaporera y con la otra sujeta el banco. Cada vez que la pata sube y baja, la copa de vino se acerca un poco más al borde.\n"
+
+msgid "他躲在石狮子旁，跟着院里的吆喝声出拳。头两拳有模有样，第三拳一出，脚下就乱了。\n"
+msgstr "Se esconde junto al león de piedra y lanza puñetazos al compás de los gritos del patio. Los dos primeros le salen bien. Al tercero se le enredan los pies.\n"
+
+msgid "练拳的"
+msgstr "Púgil"
+
+msgid "昨儿站的桩，今儿腿还抖呢。"
+msgstr "Ayer mantuve la postura tanto rato que aún me tiemblan las piernas."
+
+msgid "师兄，等等我！"
+msgstr "¡Hermano mayor, espéreme!"
+
+msgid "看拳的"
+msgstr "Espectador"
+
+msgid "站在石狮子旁，瞧得真切。"
+msgstr "Junto al león de piedra se ve de maravilla."
+
+msgid "再看一趟就走。就一趟！"
+msgstr "Una serie más y me voy. ¡Solo una!"
+
+msgid "娘的腿好了，还愿去。"
+msgstr "Mi madre ya tiene bien la pierna. Voy a cumplir mi promesa."
+
+msgid "当心，别挤折了香。"
+msgstr "Cuidado, que se me quiebran las varillas de incienso."
+
+msgid "米厂今儿还要人么？"
+msgstr "¿Hoy necesitan más manos en el molino?"
+
+msgid "听见打铁声就到了。"
+msgstr "Cuando oigas al herrero, ya estás ahí."
+
+msgid "饿得能吞下五个大包子！"
+msgstr "¡Qué hambre! ¡Me comería cinco bollos al vapor de los grandes!"
+
+msgid "练了一天，筷子都拿不稳了。"
+msgstr "Después de tanto entrenar, apenas sostengo los palillos."
+
+msgid "一抖袖子，半把谷糠。"
+msgstr "Sacudo la manga y sale medio puñado de cascarilla."
+
+msgid "工钱揣好了，走！"
+msgstr "¡Ya guardé el jornal! ¡En marcha!"
+
+msgid "武馆里一声喝，南边广场上几个赶早的也跟着喝了一声。"
+msgstr "Se oye un grito en el salón de artes marciales. En la plaza, al sur, varios madrugadores responden con otro."
+
+msgid "南边广场上人声鼎沸，忽听一声脆响。武馆里两把刀又碰上了。"
+msgstr "Un golpe seco corta el bullicio de la plaza, al sur. Dos sables vuelven a chocar en el salón de artes marciales."
+
+msgid "武馆里收了势，踩着石板的脚步声一路往饮风客栈去了。"
+msgstr "Termina el entrenamiento en el salón. Los pasos resuenan sobre las losas camino de la Posada Bebeviento."
+
+msgid "你也去武馆瞧拳？"
+msgstr "¿Tú también vas al salón a ver la práctica de puño?"
+
+msgid "我瞧的是刀。你听，刚才那一碰！"
+msgstr "A mí me interesan los sables. ¿Oíste ese choque?"

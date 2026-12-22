@@ -873,6 +873,8 @@
 		"native.choyin.s_street3.farmer",
 		"native.cloud.nwroad3.sorter",
 		"native.cloud.dukou.porter",
+		"native.snow.square.cook",
+		"native.snow.school1.boxer",
 		"native.temple.rong_suzhen",
 		"native.sanyen.xuanzhao",
 		"native.guildhall.pei_lingyi",
@@ -881,7 +883,7 @@
 		"native.school2.junior_brother_reciting",
 		"native.school2.junior_brother_drilling"
 	],
-	"world_npcs": 992,
+	"world_npcs": 994,
 	"resident_maps": 182,
 	"new_game_items": 1384,
 	"snow_outdoor_passages": 18,
@@ -1071,7 +1073,7 @@
 	},
 	"map_npcs": {
 		"snow.inn": 5,
-		"snow.outdoor": 23,
+		"snow.outdoor": 25,
 		"snow.highway": 11,
 		"snow.inn_upstairs": 6,
 		"snow.cellar": 0,
@@ -1253,14 +1255,14 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 3117,
+	"npc_draws_after_oldpine": 3133,
 	"technical_maps": 10,
 	"technical_items": 77,
 	"technical_npcs": 47,
 	"snow_route": {
 		"inn_npcs": 5,
-		"outdoor_npcs": 23,
+		"outdoor_npcs": 25,
 		"items": 35,
-		"draws": 112
+		"draws": 128
 	}
 }
