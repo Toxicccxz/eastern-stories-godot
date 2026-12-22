@@ -20,7 +20,7 @@
   ],
   "ground": {
     "floor_wood": {"style": "planks", "colors": ["734c36", "815239", "784936", "72442e", "825d3e"], "worn": ["aa7851", "b48a5d"]},
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [1, 2], "stones": ["6c6256", "6d6359", "655c55", "766754"], "bed": "43372e", "joint": 0.016, "cracks": 0.068, "broken": 0.021, "sunk": 0.018, "tufts": 0, "worn": ["8b7f69", "9c9275"]},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["6c6256", "6d6359", "655c55", "766754"], "bed": "43372e", "joint": 0.038, "cracks": 0.068, "broken": 0.021, "sunk": 0, "tufts": 0, "worn": ["8b7f69", "9c9275"]},
     "boundary": {"colors": ["453334", "514139", "392a2a"]}
   },
   "light": {

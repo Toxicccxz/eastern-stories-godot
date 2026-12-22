@@ -15,7 +15,7 @@
     "guanbei.palace.gate": {"kind": "old_gate", "leaf": "c8867a", "studs": "1a1816", "open": true, "size": [104, 32], "note": "王府大门 (native:guanbei/palace_front: 朱漆的大门褪得发白，门钉倒是黑亮的): faded red leaves, black studs, swung open once the guards let one in; narrowed to the gate house's doorway"}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.08, "broken": 0.03, "sunk": 0.03, "tufts": 0.0, "stones": ["be9f74", "c4a980", "cbae82", "b7986e", "ac926e"], "worn": ["ceac7b", "d5b588"], "bed": "785239", "joint": 0.043, "mud": "b6875e", "crack": "83583c", "note": "the forecourt paved in yellow stone, swept"},
+    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 3], "depths": [1, 2], "cracks": 0.08, "broken": 0.03, "sunk": 0, "tufts": 0.0, "stones": ["be9f74", "c4a980", "cbae82", "b7986e", "ac926e"], "worn": ["ceac7b", "d5b588"], "bed": "785239", "joint": 0.043, "mud": "b6875e", "crack": "83583c", "note": "the forecourt paved in yellow stone, swept"},
     "town_ground": {"style": "scree", "colors": ["764833", "905531", "9c6339", "a76b38", "b1753d", "bc8750", "c7985f", "d7ac73"], "gravel": 0.2, "stones": 0.012, "pebbles": ["dbb87b", "a76540", "8d5437"], "paddock": {"chaff": ["ae6f32", "d29848", "f4c576"], "hoofprints": [[[178, 144], [258, 112], [356, 95], [550, 72]], [[453, 28], [386, -38], [331, -85], [211, -91]]]}, "note": "the drill yard, trodden hard (native:guanbei/drill: 踩得比石头还硬)"},
     "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
   },

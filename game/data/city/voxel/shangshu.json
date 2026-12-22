@@ -37,20 +37,20 @@
   "ground": {
     "floor_yard": {
       "style": "slabs",
-      "lengths": [3, 4, 5],
+      "rough": 0.2,
+      "lengths": [3, 4],
       "depths": [2, 3],
-      "cracks": 0.04,
+      "cracks": 0.05,
       "broken": 0.02,
       "sunk": 0,
       "tufts": 0.02,
       "stones": ["566970", "607580", "64757a"],
       "worn": ["819098", "8f9b9f"],
       "bed": "3d4a55",
-      "joint": 0.017,
+      "joint": 0.03,
       "mud": "5e5a4e",
       "crack": "4a5458",
       "note": "yuan.c: 地面规规整整地用清一色的大青石铺就",
-      "hewn": true,
       "moss": "606f40",
       "moss_chance": 0.12,
       "drain": ["414956", "7a8589", "323942", "5d6263"]
@@ -65,13 +65,13 @@
     "density": {"floor_yard": 0},
     "crown_colors": {"crabapple": ["f2f0e8", "e8e8dc", "f8f6f0", "dcdcd0"], "osmanthus": ["3e6a3e", "4a7644", "56824a", "e8c860"]},
     "areas": [
-      {"rects": [[14, -1196, 163, -404], [105, -706, 535, -598], [66, -1092, 520, -994]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "stones": ["76776a", "7e857e", "7d7e75", "616d68"], "bed": "494a3c", "joint": 0.022, "cracks": 0.12, "broken": 0.09, "tufts": 0.025, "sunk": 0.04, "hewn": true, "moss": "69803e", "moss_chance": 0.32}}, "note": "The court's blue stone continues north. Old moss in the joints under the shrubs."},
-      {"rects": [[15, 118, 163, 650], [110, 309, 492, 421]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "stones": ["998774", "978977", "a4987c", "b0a084"], "bed": "494a3c", "joint": 0.022, "cracks": 0.12, "broken": 0.055, "tufts": 0.025, "sunk": 0.04, "hewn": true, "moss": "69803e", "moss_chance": 0.15}}},
+      {"rects": [[14, -1196, 163, -404], [105, -706, 535, -598], [66, -1092, 520, -994]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "rough": 0.45, "lengths": [2, 3], "depths": [2, 2], "stones": ["76786c", "7b827a", "7b7d74", "66716b"], "bed": "494a3c", "joint": 0.036, "cracks": 0.12, "broken": 0.07, "tufts": 0.025, "sunk": 0, "moss": "69803e", "moss_chance": 0.32}}, "note": "The court's blue stone continues north. Old moss in the joints under the shrubs."},
+      {"rects": [[15, 118, 163, 650], [110, 309, 492, 421]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "rough": 0.4, "lengths": [2, 3], "depths": [2, 2], "stones": ["9a8874", "988a77", "a4987c", "af9f83"], "bed": "5d5e4c", "joint": 0.035, "cracks": 0.118, "broken": 0.055, "tufts": 0.025, "sunk": 0, "moss": "69803e", "moss_chance": 0.15}}},
       {"rects": [[18, 570, 163, 761], [-82, 690, 230, 931], [-149, 880, 453, 947], [185, 830, 521, 929]], "grass_density": 0, "ground_styles": {"grass": {"style": "mosaic", "stones": ["8a8375", "9a8c7f", "ae9980", "958e76"], "accents": ["e2d7b3", "9c5346", "605656", "597571"], "bed": "68584e", "panel": 4, "missing": 0.095}}, "note": "Two ribbons of fired ceramic around the little pavilion, flecks of red in a buff pebble bed."},
-      {"rects": [[-777, 829, -147, 913]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "stones": ["635957", "525955", "626659"], "bed": "494a3c", "joint": 0.022, "cracks": 0.46, "broken": 0.35, "tufts": 0.13, "sunk": 0.04, "hewn": true, "moss": "69803e", "moss_chance": 0.32}}, "note": "road4.c: the abandoned way west, flags disappearing in weeds."},
+      {"rects": [[-777, 829, -147, 913]], "grass_density": 0.005, "ground_styles": {"grass": {"style": "slabs", "rough": 0.9, "lengths": [2, 3], "depths": [2, 2], "stones": ["635957", "525955", "626659"], "bed": "3a3b30", "joint": 0.048, "cracks": 0.203, "broken": 0.119, "tufts": 0.13, "sunk": 0.03, "moss": "69803e", "moss_chance": 0.32, "mud": "46473e"}}, "note": "road4.c: the abandoned way west, flags disappearing in weeds."},
       {"rect": [-820, 650, -294, 1152], "grass_density": 0.52, "ground_styles": {"grass": {"colors": ["42482c", "393d2b", "3d4938", "3b472b"]}}},
       {"rect": [-1330, 656, -736, 1118], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["473432", "453939", "3b302b", "3a3330"], "worn": ["5e4c3d"]}}},
-      {"rect": [472, 133, 1088, 602], "ground_styles": {"floor_yard": {"style": "slabs", "lengths": [2, 2], "depths": [2, 2], "stones": ["734636", "6b4137", "814d3c", "895540"], "bed": "4b3027", "joint": 0.023, "cracks": 0.09, "tufts": 0, "broken": 0, "worn": ["8a5341", "945a46"], "sunk": 0}}},
+      {"rect": [472, 133, 1088, 602], "ground_styles": {"floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [2, 2], "depths": [2, 2], "stones": ["734636", "6b4137", "814d3c", "895540"], "bed": "4b3027", "joint": 0.033, "cracks": 0.09, "tufts": 0, "broken": 0, "worn": ["8a5341", "945a46"], "sunk": 0}}},
       {"rect": [481, 616, 1201, 1137], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["825234", "9b5d3e", "8e563b", "854d34"], "worn": ["b57a4b"]}}}
     ]
   },

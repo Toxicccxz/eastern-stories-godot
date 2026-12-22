@@ -44,7 +44,7 @@
   "ground": {
     "path": {"style": "scree", "packed": true, "clean": true, "colors": ["856139", "9b7444", "b18753", "bc935b", "c7a56e", "d2b77d"], "gravel": 0.11, "pebbles": ["906b47", "caa66b"], "stones": 0.006},
     "floor_wood": {"style": "planks", "colors": ["663120", "6b3527", "753921", "71402a", "7e432c"]},
-    "floor_yard": {"style": "slabs", "lengths": [3, 4, 5], "depths": [2, 3], "hewn": true, "stones": ["646969", "6b7473", "787f75", "676e6b"], "bed": "4c504b", "cracks": 0.15, "joint": 0.021, "broken": 0.085, "tufts": 0.04, "sunk": 0.02, "moss": "6d743a", "moss_chance": 0.17},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [3, 4], "depths": [2, 3], "stones": ["646969", "6b7473", "787f75", "676e6b"], "bed": "4c504b", "cracks": 0.135, "joint": 0.038, "broken": 0.075, "tufts": 0.04, "sunk": 0, "moss": "6d743a", "moss_chance": 0.17},
     "grass": {"colors": ["465f35", "546a39", "61773e", "59683a", "67783b"]}
   },
   "flora": {
@@ -53,7 +53,7 @@
     "wind": 0.37,
     "butterflies": 7,
     "areas": [
-      {"rects": [[61, -65, 866, 48], [407, -370, 529, 354]], "grass_density": 0.01, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "stones": ["938366", "8f8676", "9e927e", "978d76"], "joint": 0.025, "bed": "4e4e39", "cracks": 0.26, "broken": 0.15, "tufts": 0.064, "sunk": 0.04, "hewn": true, "moss": "556d38", "moss_chance": 0.52}}},
+      {"rects": [[61, -65, 866, 48], [407, -370, 529, 354]], "grass_density": 0.01, "ground_styles": {"grass": {"style": "slabs", "rough": 0.8, "lengths": [2, 3], "depths": [2, 2], "stones": ["938366", "8f8676", "9e927e", "978d76"], "joint": 0.045, "bed": "4e4e39", "cracks": 0.186, "broken": 0.108, "tufts": 0.064, "sunk": 0.03, "moss": "556d38", "moss_chance": 0.52, "mud": "67634e"}}},
       {"rect": [-1498, -765, -965, -351], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["473d38", "59483d", "4d3e3a", "534138"]}}},
       {"rect": [180, -764, 737, -346], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["885230", "905934", "955438", "7a4734"]}}},
       {"rect": [180, 346, 737, 752], "ground_styles": {"floor_wood": {"style": "planks", "colors": ["905640", "a1644e", "8f4f40", "9d5e49"]}}}

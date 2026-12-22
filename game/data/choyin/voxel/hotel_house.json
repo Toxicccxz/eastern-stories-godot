@@ -14,17 +14,17 @@
     "floor_wood": {"style": "planks", "colors": ["5b3024", "6e3826", "6e452a", "7a432a"], "worn": ["a97f56", "a57143"]},
     "floor_yard": {
       "style": "slabs",
-      "hewn": true,
-      "stones": ["65473c", "6b5142", "69554c", "845f4c", "61534e", "795b47"],
+      "rough": 0.5,
+      "stones": ["684c40", "6c5244", "6b554a", "7c5b4a", "66534c", "755947"],
       "lengths": [2, 3],
       "depths": [1, 2],
-      "bed": "312623",
-      "joint": 0.014,
+      "bed": "433430",
+      "joint": 0.038,
       "cracks": 0.125,
       "broken": 0.05,
-      "sunk": 0.02,
+      "sunk": 0,
       "tufts": 0,
-      "worn": ["ac8656", "986949"]
+      "worn": ["ac8656", "986a49"]
     }
   },
   "light": {

@@ -13,7 +13,7 @@
   ],
   "surfaces": {"fanfang.temple_yard": "floor_yard"},
   "ground": {
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 4], "depths": [1, 2], "broken": 0.15, "stones": ["67725f", "797e6e", "797c6b", "728075", "797966"], "worn": ["949580", "9b9984"], "bed": "465442", "joint": 0.026, "crack": "505343", "moss": "557833", "moss_chance": 0.43, "note": "Old green-grey flags, moss in the joints."},
+    "floor_yard": {"style": "slabs", "rough": 0.7, "lengths": [2, 4], "depths": [1, 2], "broken": 0.097, "stones": ["67725f", "797e6e", "797c6b", "728075", "797966"], "worn": ["949580", "9b9984"], "bed": "465442", "joint": 0.042, "crack": "505343", "moss": "557833", "moss_chance": 0.43, "note": "Old green-grey flags, moss in the joints.", "cracks": 0.08, "sunk": 0.02, "tufts": 0.06, "mud": "566250"},
     "floor_wood": {"style": "planks", "colors": ["523028", "663823", "6b3824", "7a4229", "8d522c"], "note": "The shrine's boards, worn pale before the table."},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },

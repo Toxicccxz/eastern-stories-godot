@@ -505,7 +505,7 @@ func _check_courses(ground: VoxelGround, cells: Dictionary[Vector2i,String], fai
 		ground.shapes = VoxelGround.Shapes.new()
 		ground.rng.seed = 7
 		var laid: Dictionary[Vector2i,bool] = {}
-		var style := {"hewn":hewn,"lengths":[2,2],"depths":[2,2],"broken":0.22 if worn else 0.0}
+		var style := {"hewn":hewn,"lengths":[2,2],"depths":[2,2],"crack":"5e6968","broken":0.22 if worn else 0.0}
 		ground.slabs(Vector2i(8,8),cells,laid,style)
 		var fitted := false
 		var covered := true
@@ -549,7 +549,7 @@ func _check_rough_flags(ground: VoxelGround, cells: Dictionary[Vector2i,String],
 		ground.shapes = VoxelGround.Shapes.new()
 		ground.rng.seed = seed_at
 		var laid: Dictionary[Vector2i,bool] = {}
-		ground.slabs(Vector2i(8,8),cells,laid,{"rough":true,"lengths":[1,3],"depths":[1,2],"stones":["8a7e6c"],"bed":"5c5243","crack":"000000","joint":0.045,"broken":0.0,"sunk":0.0,"tufts":0.0})
+		ground.slabs(Vector2i(8,8),cells,laid,{"rough":1.0,"lengths":[1,3],"depths":[1,2],"stones":["8a7e6c"],"bed":"5c5243","crack":"000000","joint":0.045,"broken":0.0,"sunk":0.0,"tufts":0.0})
 		var beds: Array[Transform3D] = []
 		var flags: Array[Transform3D] = []
 		for batch: Dictionary in ground.shapes.batches.values():
@@ -597,19 +597,20 @@ func _check_old_flags(ground: VoxelGround, failures: Array[String]) -> void:
 	ground.slabs(Vector2i(-88,8),cells,laid,style)
 	var flags: Array[Transform3D] = []
 	var cracks: Array[Transform3D] = []
+	var seated := true
 	for batch: Dictionary in ground.shapes.batches.values():
 		if batch["color"]=="726553":
 			flags.append_array(batch["transforms"])
+			# Even the high end of a long tilted slab touches the mortar and keeps to its course;
+			# only the bulge of a worn-round one fills the joint.
+			var reach := 0.25 if batch["mesh"]==ground.shapes.cube else 0.3
+			for vertex: Vector3 in (batch["mesh"] as Mesh).get_faces():
+				for flag: Transform3D in batch["transforms"]:
+					var foot := flag*vertex
+					seated = seated and (vertex.y>0.0 or foot.y<=-0.015) and absf(foot.z-flag.origin.z)<reach
 		elif batch["color"]=="412f25":
 			cracks.append_array(batch["transforms"])
-	var seated := flags.size()==16
-	for flag: Transform3D in flags:
-		# Even the high end of a long tilted slab touches the mortar.
-		for x: float in [-0.5,0.5]:
-			for z: float in [-0.5,0.5]:
-				var foot := flag*Vector3(x,-0.5,z)
-				seated = seated and foot.y<=-0.015 and absf(foot.z-flag.origin.z)<0.25
-	if not seated or ground.shapes.frame!=Transform3D.IDENTITY:
+	if flags.size()!=16 or not seated or ground.shapes.frame!=Transform3D.IDENTITY:
 		failures.append("worn slabs stay seated in their course and leave the next frame intact")
 	var attached := 0
 	for crack: Transform3D in cracks:
@@ -618,7 +619,7 @@ func _check_old_flags(ground: VoxelGround, failures: Array[String]) -> void:
 			if absf(at.x)<0.5 and absf(at.z)<0.5 and is_equal_approx(at.y,0.5):
 				attached += 1
 				break
-	if attached!=48:
+	if cracks.size()!=16 or attached!=16:
 		failures.append("every fissure lies on the worn face, including its slope")
 	var paving := {"style":"paving"}
 	var gravel := {"style":"scree"}

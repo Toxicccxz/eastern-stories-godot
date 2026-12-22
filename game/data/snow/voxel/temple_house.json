@@ -26,7 +26,7 @@
     "carried": {"color": "ffc17a", "range": 4.3, "day": 0.08, "night": 0.52}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 3, 4], "depths": [2, 2, 3], "joint": 0.022, "bed": "352e32", "hewn": true, "stones": ["655353", "715e55", "755d4f", "5d4e4b"], "cracks": 0.34, "broken": 0.12, "sunk": 0.03, "tufts": 0}
+    "floor_yard": {"style": "slabs", "rough": 0.9, "lengths": [2, 3], "depths": [1, 2], "joint": 0.048, "bed": "352e32", "stones": ["655353", "715e55", "755d4f", "5d4e4b"], "cracks": 0.203, "broken": 0.119, "sunk": 0, "tufts": 0}
   },
   "wall_looks": [
     {"rect": [-202, -288, 177, -224], "style": "brick", "colors": ["453633", "3a2e2c", "352f31", "4f3830"], "mortar": "282428"},

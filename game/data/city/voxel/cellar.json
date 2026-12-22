@@ -27,9 +27,20 @@
   ],
   "ground": {
     "cave_floor": {
-      "style": "slabs", "hewn": true, "lengths": [1, 3], "depths": [1, 2],
-      "broken": 0.29, "stones": ["584d49", "62544c", "4c4a4a", "645952", "6b6155", "564f4e"],
-      "bed": "362f30", "joint": 0.017, "crack": "393235", "moss": "565337", "moss_chance": 0.27
+      "style": "slabs",
+      "rough": 1,
+      "lengths": [1, 3],
+      "depths": [1, 2],
+      "broken": 0.13,
+      "stones": ["594e4a", "61544c", "4e4b4b", "635851", "695f54", "57504e"],
+      "bed": "362f30",
+      "joint": 0.05,
+      "crack": "393235",
+      "moss": "565337",
+      "moss_chance": 0.27,
+      "cracks": 0.08,
+      "sunk": 0,
+      "tufts": 0
     },
     "boundary": {"colors": ["24222b", "252027", "342929"]}
   },

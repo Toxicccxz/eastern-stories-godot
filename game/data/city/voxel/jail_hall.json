@@ -10,7 +10,7 @@
     "footing": ["312a28", "413934", "5d4b3c", "604635"], "floor_wear": {"floor_wood": "8c8476"}
   },
   "ground": {
-    "floor_wood": {"style": "slabs", "rough": true, "lengths": [1, 3], "depths": [1, 2], "stones": ["5f6167", "6b6a69", "656363", "6c6b68", "626267"], "worn": ["5f6167", "6b6a69", "656363", "6c6b68", "626267"], "bed": "403e3f", "joint": 0.045, "cracks": 0.18, "broken": 0.12, "sunk": 0, "tufts": 0},
+    "floor_wood": {"style": "slabs", "rough": 1, "lengths": [1, 3], "depths": [1, 2], "stones": ["5f6167", "6b6a69", "656363", "6c6b68", "626267"], "worn": ["5f6167", "6b6a69", "656363", "6c6b68", "626267"], "bed": "403e3f", "joint": 0.05, "cracks": 0.18, "broken": 0.12, "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["2b2324", "332726", "362d2a"]}
   },
   "wall_looks": [

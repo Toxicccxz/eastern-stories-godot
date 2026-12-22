@@ -56,7 +56,7 @@
     {"rect": [304,352,352,496], "to": "street"}
   ],
   "ground": {
-    "street": {"style": "slabs", "lengths": [2,4], "depths": [1,2], "joint": 0.022, "hewn": true, "stones": ["676366", "78736f", "6e6967", "716b62", "846e5e"], "bed": "443e41", "cracks": 0.37, "broken": 0.17, "tufts": 0.046, "sunk": 0.05, "moss": "617039", "moss_chance": 0.21},
+    "street": {"style": "slabs", "rough": 0.9, "lengths": [2, 4], "depths": [1, 2], "joint": 0.048, "stones": ["696466", "77726e", "6f6967", "716b63", "826e5f"], "bed": "443e41", "cracks": 0.203, "broken": 0.119, "tufts": 0.046, "sunk": 0.03, "moss": "617039", "moss_chance": 0.21, "mud": "554e4e"},
     "rock": {"style": "scree", "packed": true, "clean": true, "shale": ["363441", "424452", "545463", "5e5c66", "696569", "736b6b", "8b7c71"], "colors": ["35323e","474346","514a48","5a5252","685951"], "gravel": 0.23, "stones": 0.045, "pebbles": ["80726b","65585b","434452","413c4a"]},
     "boundary": {"style": "scree", "colors": ["453d47","393941","424444"], "gravel": 0.12, "stones": 0.06, "pebbles": ["494650","4c4844"]}
   },

@@ -56,8 +56,8 @@
     {"rect": [576, 96, 608, 784], "from": ["cliff"], "to": "chasm", "note": "wpath3-4.c: the gorge falls away just outside the eastern rail."}
   ],
   "ground": {
-  "street": {"style": "slabs", "hewn": true, "lengths": [2, 4], "depths": [1, 2], "stones": ["738589", "697d83", "69787c", "718084", "818e8d", "849595"], "worn": ["96a59d", "9faa9f:gloss"], "bed": "394952", "joint": 0.031, "cracks": 0.068, "broken": 0.042, "sunk": 0.008, "tufts": 0.018, "mud": "675845", "moss": "556941", "moss_chance": 0.051, "crack": "464c4c", "note": "sroad1.c: 宽敞坚实的青石板大道"},
-  "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3], "depths": [2, 2], "stones": ["d2d4c6", "c3cec5", "d4d8ca", "d3d4c7", "c3c8bd"], "worn": ["e2ddcf:gloss", "e1e2d4"], "bed": "757f76", "joint": 0.019, "cracks": 0.037, "broken": 0.019, "sunk": 0.003, "tufts": 0, "mud": "858578", "moss": "668268", "moss_chance": 0.012, "crack": "939689", "note": "stair1.c: 品质最好的「拟玉」石; frontyard.c: 白玉般的白石砖"},
+  "street": {"style": "slabs", "rough": 0.6, "lengths": [2, 4], "depths": [1, 2], "stones": ["738589", "6b7e84", "6b7a7e", "718184", "7f8d8c", "829393"], "worn": ["96a59d", "9faa9f:gloss"], "bed": "394952", "joint": 0.04, "cracks": 0.068, "broken": 0.042, "sunk": 0.008, "tufts": 0.018, "mud": "675845", "moss": "556941", "moss_chance": 0.051, "crack": "464c4c", "note": "sroad1.c: 宽敞坚实的青石板大道"},
+  "floor_yard": {"style": "slabs", "rough": 0.2, "lengths": [2, 3], "depths": [2, 2], "stones": ["d2d4c6", "c3cec5", "d4d8ca", "d3d4c7", "c3c8bd"], "worn": ["e2ddcf:gloss", "e1e2d4"], "bed": "757f76", "joint": 0.03, "cracks": 0.05, "broken": 0.019, "sunk": 0, "tufts": 0, "mud": "858578", "moss": "668268", "moss_chance": 0.012, "crack": "939689", "note": "stair1.c: 品质最好的「拟玉」石; frontyard.c: 白玉般的白石砖"},
     "path": {"colors": ["a8916a", "b39c73", "bca57a"], "note": "the hillside path, 黄土"},
   "rock": {"style": "scree", "colors": ["767e76", "7a847e", "838c83"], "gravel": 0.41, "stones": 0.06},
   "grass": {"colors": ["4c693f", "657c40", "6b7c40"]},

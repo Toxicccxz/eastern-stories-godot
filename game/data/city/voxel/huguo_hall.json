@@ -13,7 +13,7 @@
     {"rect": [-416, -32, 400, 576], "style": "palace", "colors": ["9a4330", "994330", "95422e", "9e4630"], "foot": "615e56", "alkali": "b57654", "brick": "635b54", "coping": "4c6859", "eave": "60372b"}
   ],
   "ground": {
-    "floor_yard": {"style": "slabs", "hewn": true, "lengths": [2, 3, 3, 4], "depths": [2, 2], "joint": 0.022, "bed": "424f50", "sunk": 0.036, "broken": 0.065, "cracks": 0.083, "crack": "4c5350", "stones": ["737c73", "697773", "738082", "697574", "798583", "828b7d"], "worn": ["9c9d88", "9da08e", "8e978c"], "moss": "647a42", "moss_chance": 0.23, "tufts": 0.025},
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [2, 3], "depths": [2, 2], "joint": 0.033, "bed": "424f50", "sunk": 0, "broken": 0.053, "cracks": 0.083, "crack": "4c5350", "stones": ["737c73", "6a7773", "738082", "6a7674", "798582", "818a7d"], "worn": ["9c9d88", "9da08e", "8e978c"], "moss": "647a42", "moss_chance": 0.23, "tufts": 0.025},
     "floor_wood": {"style": "planks", "colors": ["6a3323", "753828", "78402d", "723427", "683529"]}
   },
   "surfaces": {"city.huguo": "floor_yard", "city.dadian": "floor_wood"},

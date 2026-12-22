@@ -7,7 +7,7 @@
   "note": "土地庙 (temple0.c): 庙内相当的暗, 一股湿气混上焚烧冥纸的味道. Stone walls green with damp, a stone floor, candle stubs the only light.",
   "palette": {"wood": ["5c5a50", "66635a", "54524a"], "wall": "7c7f72"},
   "surfaces": {"green.temple0": "rock"},
-  "ground": {"rock": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.16, "broken": 0.08, "sunk": 0.04, "tufts": 0.05, "stones": ["576969", "656b64", "4d5854", "6d7770"], "worn": ["817362"], "bed": "283937", "joint": 0.05, "mud": "5e5c50", "crack": "4c4e46", "moss": "4b673e", "moss_chance": 0.2, "note": "一股湿气: moss in the joints"}},
+  "ground": {"rock": {"style": "slabs", "rough": 1, "lengths": [1, 2], "depths": [1, 2], "cracks": 0.16, "broken": 0.08, "sunk": 0.04, "tufts": 0.05, "stones": ["576969", "656b64", "4d5854", "6d7770"], "worn": ["817362"], "bed": "283937", "joint": 0.05, "mud": "5e5c50", "crack": "4c4e46", "moss": "4b673e", "moss_chance": 0.2, "note": "一股湿气: moss in the joints"}},
   "wall_looks": [{"rect": [-224, -176, 224, 160], "style": "rock", "colors": ["40504b", "4a5955", "364947", "607268"], "seam": "282f32"}],
   "light": {
     "ambient": ["9dbbbb", "8498ae"], "ambient_energy": [0.42, 0.38], "sun": ["cfdcca", "78aab8"], "sun_energy": [0.32, 0.16],
