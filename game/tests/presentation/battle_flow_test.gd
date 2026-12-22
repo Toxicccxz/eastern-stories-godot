@@ -266,13 +266,19 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 	for locale: String in ["zh_CN", "en", "ru"]:
 		language.apply(locale)
 		_check(language.active_code() == locale, locale + " loaded")
-		for view: Rect2 in [Rect2(0, 0, 960, 540), Rect2(0, 0, 1440, 810)]:
-			screen.metrics = SafeAreaMetrics.new(view, view)
+		# 960 x 540 twice: a window that small (touch-sized controls), and the desktop's 1280 x 720
+		# drawn at 界面缩放 4/3 (mouse-sized: the one the scene's share is measured on).
+		for sized: Array in [[Rect2(0, 0, 960, 540), 1.0], [Rect2(0, 0, 960, 540), 4.0 / 3.0], [Rect2(0, 0, 1440, 810), 1.0]]:
+			var view: Rect2 = sized[0]
+			screen.metrics = SafeAreaMetrics.new(view, view, false, false, sized[1])
 			ui._safe.set_capability(screen)
 			ui.refresh_projection()
 			for i: int in 4:
 				await tree.process_frame
-			var room: Rect2 = screen.metrics.content_rect().grow(1)
+			# (A short screen's rows stand nearer its top and bottom edge than the shell's padding.)
+			var room: Rect2 = ui._content_rect(screen.metrics).grow(1)
+			_check_scene_share(ui, screen.metrics, locale)
+			await _check_strip_line(tree, ui, locale)
 			# Closed up 连战选招 is one button in the strip's row; else the bar's three.
 			var buttons: Array[Button] = [ui._mode_button, ui._speed_button, ui.action_panel.flow_button]
 			if ui.action_panel._compact:
@@ -342,6 +348,58 @@ func _check_groups(ui: BattlePresentationController, room: Rect2, locale: String
 			_check(not caption.is_visible_in_tree() and caption.text == expected and pips == (0 if value == p.stance else price) and room.encloses(stance.get_global_rect()), "%s: closed up, stance %s shows its change price as %d lozenge(s)" % [locale, stance.text, pips])
 		else:
 			_check(caption.is_visible_in_tree() and caption.text == expected and ink <= caption.size.x and room.encloses(caption.get_global_rect()), "%s: stance caption '%s' fits and shows the current stance or actual change price" % [locale, caption.text])
+
+
+## Closed up the strip is the one place that tells who means to kill: a line longer than its row
+## ends in 「…」, also when it was told before the rows had their width (the opening's is).
+func _check_strip_line(tree: SceneTree, ui: BattlePresentationController, locale: String) -> void:
+	var label: RichTextLabel = ui._recent.get_child(0).get_node("Text")
+	var told: String = tr("看起来%s（×%d）想杀死你！") % ["Абракадабра Тестовая", 5]
+	var line: Array[BattleNarrationLine] = [BattleNarrationLine.new(told + told + told)]
+	ui._present_recent(line)
+	# As a line told before the first layout stands: whole, cut to no width.
+	ui._recent_widths.fill(0.0)
+	label.text = line[0].text
+	for i: int in 3:
+		await tree.process_frame
+	var shown: String = label.get_parsed_text()
+	var ink: float = label.get_theme_font("normal_font").get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("normal_font_size")).x
+	_check(label.is_visible_in_tree() and shown.ends_with("…") and ink <= label.size.x + 0.5 and label.tooltip_text == line[0].text, "%s: the strip's line is cut to its row (%d in %d: %s), whole on hover" % [locale, int(ink), int(label.size.x), shown])
+	ui._present_recent(ui._told)
+
+
+## DECISIONS「小屏战斗场景过半」: on a short screen the scene has more than 55% of the height.
+## The head is one line (the kill warning has none of its own: the title's hover keeps it), the
+## rows stand SHORT_EDGE from the top and bottom edge, the slots' groove is lower. The full
+## layout keeps the shell's padding and the warning pinned.
+func _check_scene_share(ui: BattlePresentationController, metrics: SafeAreaMetrics, locale: String) -> void:
+	var view: Rect2 = metrics.viewport_rect()
+	var rows: Rect2 = ui._content.get_global_rect()
+	var scene := ui._content.get_node("CardArea") as Control
+	var warned: bool = not ui._warning.text.is_empty()
+	_check(warned, locale + ": this fight has its kill warning")
+	if not ui.action_panel._compact:
+		_check(ui.target_hints.get_parent() == ui._tools and ui.target_hints.is_visible_in_tree(), locale + ": the full layout keeps the 换目标 hint under the tools")
+		_check(rows.is_equal_approx(metrics.content_rect()) and ui._warning.is_visible_in_tree() == warned, "%s: the full layout keeps the shell's padding and the warning pinned" % locale)
+		_check(is_equal_approx(ui.action_panel.chips.custom_minimum_size.y, BattleBeatChips.CHIP.y + BattleBeatChips.PAD.y * 2.0 + 2.0), locale + ": the full layout's groove as it was")
+		return
+	_check(not ui._warning.visible and ui._title.tooltip_text.contains(ui._warning.tooltip_text), locale + ": closed up the kill warning has no line of its own; the title's hover keeps it")
+	if locale == "zh_CN":
+		_check(ui.log_panel._text.get_parsed_text().contains(ui._warning.tooltip_text.get_slice("\n", 0)), "and the log opens with it")
+	if metrics.touch_sized():
+		_check(rows.is_equal_approx(metrics.content_rect()), locale + ": a touch-sized screen keeps the shell's padding")
+		return
+	var edge: float = BattlePresentationController.SHORT_EDGE
+	_check(is_equal_approx(rows.position.y, view.position.y + edge) and is_equal_approx(rows.end.y, view.end.y - edge) and is_equal_approx(rows.position.x, metrics.content_rect().position.x) and is_equal_approx(rows.size.x, metrics.content_rect().size.x), "%s: closed up the rows stand %d from the top and bottom edge, the sides as they were: %s" % [locale, int(edge), rows])
+	_check(ui._header.size.y <= BattlePresentationController.SHORT_TITLE_LINE and ui._title.get_minimum_size().y <= BattlePresentationController.SHORT_TITLE_LINE, "%s: the head is one line (%d high, the title asks %d)" % [locale, int(ui._header.size.y), int(ui._title.get_minimum_size().y)])
+	_check(ui._title.get_theme_font_size("font_size") >= GameTheme.BODY_SIZE, locale + ": the title in no face under the body's")
+	# Several foes: the 换目标 hint is not a second line under the tools (it held the head open).
+	var slot: Control = ui._flank_slots[1]
+	var foe: BattleParticipantCard = ui._panel_card(1)
+	_check(not ui.target_hints.shown_hints().is_empty() and ui.target_hints.get_parent() == slot, locale + ": closed up the 换目标 hint stands in the other side's slot")
+	_check(ui.target_hints.get_global_rect().position.y >= foe.get_global_rect().end.y and ui.target_hints.get_global_rect().end.y <= slot.get_global_rect().end.y + 0.5 and view.encloses(ui.target_hints.get_global_rect()) and ui.target_hints.get_line_count() == 1, "%s: under its panel, inside the scene, one line: %s under %s" % [locale, ui.target_hints.get_global_rect(), foe.get_global_rect()])
+	_check(scene.size.y >= view.size.y * 0.55, "%s: the scene has %d of %d (%.1f%%)" % [locale, int(scene.size.y), int(view.size.y), scene.size.y * 100.0 / view.size.y])
+	_check(ui.action_panel.get_global_rect().end.y <= view.end.y - edge + 0.5 and ui.action_panel.strip_row.size.y <= BattleBeatChips.COMPACT_CHIP.y + BattleBeatChips.COMPACT_PAD.y * 2.0 + 2.0, "%s: the panel inside the screen, its strip no higher than the slots' groove (%d)" % [locale, int(ui.action_panel.strip_row.size.y)])
 
 
 ## DECISIONS「战斗一排」: closed up the bar is no row of its own. Its stamp heads the strip's

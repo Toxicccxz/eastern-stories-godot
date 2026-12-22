@@ -549,7 +549,7 @@ func set_compact(on: bool) -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if on else ScrollContainer.SCROLL_MODE_AUTO
 	chips.set_compact(on)
 	_fit_slip()
-	var strip_height: float = (BattleBeatChips.COMPACT_CHIP.y if on else BattleBeatChips.CHIP.y) + BattleBeatChips.PAD.y * 2
+	var strip_height: float = (BattleBeatChips.COMPACT_CHIP.y if on else BattleBeatChips.CHIP.y) + BattleBeatChips.pad_of(on).y * 2
 	_left_word.custom_minimum_size.y = strip_height
 	strip_text.custom_minimum_size.y = strip_height
 	# One line closed up: the move's card carries what a second line would.
