@@ -622,7 +622,7 @@ msgstr ""
 msgid "随机名字"
 msgstr ""
 
-#: scenes/application/application_shell.tscn presentation/battle/battle_action_panel.gd runtime/application/application_shell_controller.gd ui/common/confirm_prompt.gd ui/world/shared_ui_questions.gd
+#: scenes/application/application_shell.tscn presentation/battle/battle_action_panel.gd runtime/application/application_shell_controller.gd ui/common/confirm_prompt.gd ui/world/hockshop_panel.gd ui/world/shared_ui_questions.gd
 msgid "取消"
 msgstr ""
 
@@ -10982,6 +10982,10 @@ msgstr ""
 msgid "【{key}】"
 msgstr ""
 
+#: presentation/layout/application_shell_layout.gd ui/world/shared_ui_questions.gd
+msgid "请确认"
+msgstr ""
+
 #: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd
 msgid "菜单"
 msgstr ""
@@ -15422,10 +15426,6 @@ msgstr ""
 msgid ""
 "施展{spell}要耗去 {sen} 点神，你现在撑不住，施展完就会昏过去。\n"
 "确定要施展吗？"
-msgstr ""
-
-#: ui/world/shared_ui_questions.gd
-msgid "请确认"
 msgstr ""
 
 #. the button that leaves a question unanswered (the 拜火祠's 火前问话).
