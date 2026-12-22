@@ -4,6 +4,9 @@ extends RefCounted
 ## Native street traffic. The path and the clock decide each departure, never a random
 ## stream or a camera. No actor here belongs to a roster or a save.
 class Role:
+	## Centre of a carried basket from the shoulder, in map pixels.
+	const BASKET := Vector2(9.28, 33.92)
+
 	var title: String
 	var card: String
 	var lines: Array[String] = []

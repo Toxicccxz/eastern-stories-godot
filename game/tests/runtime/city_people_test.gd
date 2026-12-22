@@ -26,6 +26,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	if book != null:
 		_paths(map, book)
 		_pass_by_player(map, book)
+		_street_crossings(map, book)
 		_replay(tree, session, traffic)
 		await _clock(tree, map, traffic)
 		await _play(tree, session, map)
@@ -103,6 +104,40 @@ func _cross(map: WorldMapController, route: StreetSchedule.Route, at: float, mov
 			longest = maxf(longest, before.distance_to(foot.body.global_position))
 	check(closest >= MapPlacementValidator.CHARACTER_FOOTPRINT.x and longest < 8.0, "%s passing, moving %s, closest %.2f, longest step %.2f" % [route.key, moving, closest, longest])
 	foot.body.free()
+
+
+## Replay the actual timetable at the crossing below the pillar and the
+## two-way escort route. Check the people on both sides of a shoulder pole.
+func _street_crossings(map: WorldMapController, book: StreetSchedule) -> void:
+	var traffic := WorldMapTraffic.new(map)
+	traffic.book = book
+	traffic._seed = 11293
+	traffic._phase = &"morning"
+	var original := map.player_body.global_position
+	for sample: Array in [[Vector2(1300, 3732), 13.3], [Vector2(1512, 2352), 40.47]]:
+		var player: Vector2 = sample[0]
+		map.player_body.global_position = player
+		var closest := INF
+		var basket := INF
+		for frame: int in 181:
+			traffic._refresh(360.0 + sample[1] + (frame - 90) / 60.0, 1.0 / 60.0)
+			var others := PackedVector2Array()
+			for foot: WorldMapTraffic.Foot in traffic.feet.values():
+				var at := foot.body.global_position
+				if at.distance_to(player) > 260.0:
+					continue
+				for other: Vector2 in others:
+					closest = minf(closest, at.distance_to(other))
+				others.append(at)
+				if not foot.walker.role.load_kind.is_empty():
+					for sign_z: float in [-1.0, 1.0]:
+						var load_at := StreetSchedule.Role.BASKET * Vector2(1.0, sign_z)
+						basket = minf(basket, player.distance_to(at + load_at.rotated(-foot.turned)))
+		check(is_finite(closest) and closest >= 18.0, "oncoming walkers keep room at %s (%.1f)" % [player, closest])
+		if sample[1] == 13.3:
+			check(is_finite(basket) and basket >= 20.0, "both baskets clear the player (%.1f)" % basket)
+		traffic.leave()
+	map.player_body.global_position = original
 
 
 func _replay(tree: SceneTree, session: WorldSessionController, traffic: WorldMapTraffic) -> void:

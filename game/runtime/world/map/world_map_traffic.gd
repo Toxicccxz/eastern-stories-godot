@@ -222,6 +222,7 @@ func _refresh(now: float, delta: float) -> void:
 		if walk.at.distance_squared_to(at) <= book.radius * book.radius:
 			close.append(walk)
 	close.sort_custom(func(a: StreetSchedule.Walker, b: StreetSchedule.Walker) -> bool: return a.at.distance_squared_to(at) < b.at.distance_squared_to(at))
+	var crossing: Array[StreetSchedule.Walker] = []
 	var count: int = 0
 	for walk: StreetSchedule.Walker in close:
 		if _gone.has(walk.id) or count + walk.role.bodies > book.limit:
@@ -237,13 +238,33 @@ func _refresh(now: float, delta: float) -> void:
 		if foot.running:
 			_flee(foot, delta)
 		else:
-			_move(foot, walk)
+			crossing.append(walk)
+	# Keep the choice of passers and their interaction order. Only the order
+	# in which they yield is fixed: a chair goes first and two oncoming
+	# walkers never swap priority as the camera follows the player.
+	crossing.sort_custom(func(a: StreetSchedule.Walker, b: StreetSchedule.Walker) -> bool:
+		return a.role.bodies > b.role.bodies if a.role.bodies != b.role.bodies else a.id < b.id)
+	var occupied := PackedVector2Array()
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		var body := _map.npcs.runtime_body_for_character(npc.character_id)
+		if npc.exists_in_map and body != null and body.visible and at.distance_squared_to(body.global_position) < (PERSONAL_RANGE + 120.0) ** 2:
+			occupied.append(body.global_position)
+	for walk: StreetSchedule.Walker in crossing:
+		var foot: Foot = feet[walk.id]
+		_move(foot, walk, occupied)
+		var centre := foot.body.global_position
+		occupied.append(centre)
+		if walk.role.bodies > 1:
+			var half := walk.role.offset_px().rotated(-foot.turned)
+			occupied.append(centre - half)
+			occupied.append(centre + half)
 	for id: StringName in feet.keys():
 		if not seen.has(id):
 			_drop(id)
 
 
 const PASS_GAP: float = 37.0
+const PERSONAL_RANGE: float = 768.0
 
 
 ## A pair moves together. The space between the two bearers belongs to
@@ -263,14 +284,20 @@ func _passing_step(foot: Foot, walk: StreetSchedule.Walker, wish: Vector2, offse
 		var candidate := here + step.rotated(angle)
 		# A moving player can squeeze the passer against a wall. Keep
 		# moving along the wall rather than waiting for a full gap.
-		if spread == Vector2.ZERO and candidate.distance_to(player) > best.distance_to(player) and candidate.distance_to(player) < PASS_GAP and _open(candidate):
+		if walk.role.bodies == 1 and candidate.distance_to(player) > best.distance_to(player) and candidate.distance_to(player) < PASS_GAP and _open(candidate):
 			best = candidate
-		var near := candidate if spread == Vector2.ZERO else Geometry2D.get_closest_point_to_segment(player, candidate - spread, candidate + spread)
+		var near := candidate
+		if spread != Vector2.ZERO and (walk.role.bodies > 1 or here.distance_to(player) >= PASS_GAP):
+			near = Geometry2D.get_closest_point_to_segment(player, candidate - spread, candidate + spread)
 		var radial := near - player
 		if radial.length() < PASS_GAP:
 			var out := radial.normalized() if radial != Vector2.ZERO else walk.facing.orthogonal()
 			candidate += out * (PASS_GAP - radial.length())
-		if _open(candidate) and (spread == Vector2.ZERO or (_open(candidate - spread) and _open(candidate + spread))):
+		# A basket changes sides as its bearer turns. Avoid a full
+		# lateral correction in one frame when the player crosses the beam.
+		if not walk.role.load_kind.is_empty():
+			candidate = here.move_toward(candidate, budget)
+		if _open(candidate) and (walk.role.bodies == 1 or (_open(candidate - spread) and _open(candidate + spread))):
 			return candidate
 	return best
 
@@ -280,13 +307,62 @@ func _open(point: Vector2) -> bool:
 	return zone != null and MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, point)
 
 
-func _move(foot: Foot, walk: StreetSchedule.Walker) -> void:
+## Keep the side already taken until clear of a crossing. Steer the
+## desired point only; the player, the walls and the step limit still win.
+static func _give_way(foot: Foot, point: Vector2, side: Vector2, occupied: PackedVector2Array, offset: Vector2) -> Vector2:
+	var here := point if foot.walker == null else foot.body.global_position
+	var width := 30.0 + offset.x
+	var reach := (56.0 + offset.length()) ** 2
+	for other: Vector2 in occupied:
+		if point.distance_squared_to(other) >= reach:
+			continue
+		var gap := point - other
+		var along := absf(gap.cross(side)) - offset.y
+		var across := gap.dot(side)
+		if absf(across) >= width or along >= 52.0:
+			continue
+		var shoulder := (here - other).dot(side)
+		var sign_side := -1.0 if shoulder < -0.5 else 1.0
+		point += side * (width * sign_side - across) * (1.0 - smoothstep(17, 52, along))
+	return point
+
+
+## A pillar or the player can funnel both walkers onto the same side.
+## Slide around the first walker without sending the second through the player.
+func _separate(foot: Foot, point: Vector2, occupied: PackedVector2Array, route: Vector2) -> Vector2:
+	# Ease back onto the timetable past a queue: otherwise a line of
+	# oncoming pedestrians can keep somebody pinned against the shop.
+	var clearance := 25.0 * (1.0 - smoothstep(68, 100, point.distance_to(route)))
+	for other: Vector2 in occupied:
+		if point.distance_squared_to(other) >= clearance * clearance:
+			continue
+		var away := (point - other).normalized()
+		var turn := signf(away.cross(route - other))
+		for angle: float in [0.17, -0.17, 0.0]:
+			var to := other + clearance * away.rotated(turn * angle)
+			if foot.walker != null:
+				to = foot.body.global_position.move_toward(to, 7.0)
+			var player := _map.player_body.global_position
+			var near := to
+			if foot.walker != null and not foot.walker.role.load_kind.is_empty():
+				var pole := Vector2(0, StreetSchedule.Role.BASKET.y).rotated(-foot.turned)
+				near = Geometry2D.get_closest_point_to_segment(player, to - pole, to + pole)
+			if near.distance_squared_to(player) >= PASS_GAP ** 2 and _open(to):
+				point = to
+				break
+	return point
+
+
+func _move(foot: Foot, walk: StreetSchedule.Walker, occupied: PackedVector2Array = []) -> void:
 	var point: Vector2 = walk.at
 	var side: Vector2 = walk.facing.orthogonal()
 	var gap: Vector2 = point - _map.player_body.global_position
 	var across: float = gap.dot(side)
 	var offset := Vector2.ZERO if foot.running else walk.role.offset_px()
 	var width := PASS_GAP + offset.x
+	if not foot.running and not walk.role.load_kind.is_empty():
+		offset.y = StreetSchedule.Role.BASKET.y
+		width += StreetSchedule.Role.BASKET.x
 	var weight := 1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing)) - offset.y)
 	if weight <= 0.0 or absf(across) >= width:
 		foot.pass_side = 0.0
@@ -302,7 +378,11 @@ func _move(foot: Foot, walk: StreetSchedule.Walker) -> void:
 		if not foot.running or _open(shifted):
 			point = shifted
 	if not foot.running:
+		if gap.length_squared() < PERSONAL_RANGE ** 2:
+			point = _give_way(foot, point, side, occupied, walk.role.offset_px())
 		point = _passing_step(foot, walk, point, offset)
+		if walk.role.bodies == 1 and gap.length_squared() < PERSONAL_RANGE ** 2:
+			point = _separate(foot, point, occupied, walk.at)
 	var next: float = atan2(walk.facing.x, walk.facing.y)
 	if foot.walker != null:
 		var step: float = foot.body.global_position.distance_to(point)
