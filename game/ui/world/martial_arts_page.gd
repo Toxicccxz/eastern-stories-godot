@@ -273,7 +273,7 @@ func _init() -> void:
 	Scroll.lettering(brief_level, Color("873a1f"), GameTheme.BODY_SIZE)
 	brief.add_child(brief_level)
 	# TRANSLATORS: the 武学 page on a small screen: under the tree, beside the chosen entry's name and level; opens that entry's card (what it is, 练习, 打坐 …) over the tree.
-	detail_button = _button(brief, "Detail", "详情", UiPalette.LACQUER)
+	detail_button = _button(brief, "Detail", "详情", BrushLook.Role.MAIN)
 	detail_button.custom_minimum_size = Vector2(80, 32)
 	detail_button.pressed.connect(open_sheet)
 	FocusZone.mark(brief, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study})
@@ -307,7 +307,7 @@ func _init() -> void:
 	head.name = "Head"
 	head.add_theme_constant_override("separation", 8)
 	_card_info.add_child(head)
-	back_button = _button(head, "Back", "返回")
+	back_button = _button(head, "Back", "返回", BrushLook.Role.QUIET)
 	back_button.custom_minimum_size = Vector2(80, 32)
 	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(step_back)
@@ -351,11 +351,13 @@ func _init() -> void:
 	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text]:
 		Scroll.lettering(label)
 	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT)
-	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
-		Scroll.button(button)
+	Scroll.button(slip.go_button, BrushLook.Role.MAIN)
+	Scroll.button(slip.watch_button)
+	Scroll.button(slip.cancel_button, BrushLook.Role.QUIET)
 	drift_panel.bind_card(_card_acts)
 	reminder_button = _button(_card_acts, "ArtReminder", "")
 	reminder_button.toggle_mode = true
+	Scroll.button(reminder_button)
 	reminder_button.toggled.connect(_toggle_reminder)
 	guide_button = _button(_card_acts, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -507,9 +509,7 @@ func _build_cultivation(parent: Container) -> void:
 		Scroll.button(target)
 		target.add_theme_constant_override("modulate_arrow", 1)
 	for single: Button in [exercise_button, meditate_button, respirate_button]:
-		Scroll.button(single, UiPalette.LACQUER)
-	for repeated: Button in [exercise_run_button, meditate_run_button, respirate_run_button]:
-		Scroll.button(repeated, Scroll.JADE)
+		Scroll.button(single, BrushLook.Role.MAIN)
 
 
 ## How far a run of `kind` goes: 不限 and the 练到 N beside its 连续 button.
@@ -1464,12 +1464,8 @@ func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[Player
 				stack = null
 			_action_entry[action] = key
 			var parent: Node = stack if stack != null else flow
-			var fill: Color = Scroll.TAN
-			if kind in ["practice", "enable"]:
-				fill = UiPalette.LACQUER
-			elif kind == "practice_run":
-				fill = Scroll.JADE
-			buttons[action] = _button(parent, action.replace(":", "_"), "", fill)
+			var role: BrushLook.Role = BrushLook.Role.MAIN if kind in ["practice", "enable"] else BrushLook.Role.SIDE
+			buttons[action] = _button(parent, action.replace(":", "_"), "", role)
 			buttons[action].pressed.connect(_act.bind(action))
 	for book: PlayerInventoryRowProjection in books:
 		var action: String = "study:%s" % book.item_instance_id
@@ -1825,11 +1821,11 @@ func _label(node_name: String) -> Label:
 	return label
 
 
-func _button(parent: Node, node_name: String, text: String, fill: Color = Scroll.TAN) -> Button:
+func _button(parent: Node, node_name: String, text: String, role: BrushLook.Role = BrushLook.Role.SIDE) -> Button:
 	var button := Button.new()
 	button.name = node_name
 	button.text = text
 	button.custom_minimum_size = Vector2(80, 40)
-	Scroll.button(button, fill)
+	Scroll.button(button, role)
 	parent.add_child(button)
 	return button

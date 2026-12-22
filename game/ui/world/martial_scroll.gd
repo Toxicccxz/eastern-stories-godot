@@ -6,7 +6,6 @@ const Ink := preload("res://ui/common/new_game_ink.gd")
 const Paper := preload("res://ui/common/settings_book_art.gd")
 const BRASS := Color("bf9158")
 const PEN := Color("392819")
-const TAN := Color("e3ca98")
 const JADE := Color("7a4e2e")
 const MARGIN := 20
 
@@ -201,22 +200,12 @@ static func lettering(label: Label, color: Color = PEN, px: int = GameTheme.BODY
 	label.add_theme_font_size_override("font_size", px)
 
 
-static func button(btn: Button, fill: Color = TAN) -> void:
-	for key: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
-		var pressed: bool = "pressed" in key
-		var col: Color = UiPalette.LACQUER if btn.toggle_mode and pressed else fill
-		var box := Paper.box(col.lightened(0.09) if "hover" in key else col, col.darkened(0.23), 1, 11)
-		box.content_margin_top = 6
-		box.content_margin_bottom = 6
-		box.border_width_bottom = 3
-		var ink: Color = PEN if col == TAN else UiPalette.LIGHT_TEXT
-		if key == "disabled":
-			ink = ink.lerp(col, 0.47)
-		btn.add_theme_stylebox_override(key, box)
-		btn.add_theme_color_override("font_color" if key == "normal" else "font_" + key + "_color", ink)
-	btn.add_theme_color_override("font_focus_color", PEN if fill == TAN else UiPalette.LIGHT_TEXT)
+static func button(btn: Button, role: BrushLook.Role = BrushLook.Role.SIDE) -> void:
+	if btn is OptionButton:
+		BrushLook.dress_list(btn, true, Vector4(11, 6, 30, 7))
+	else:
+		BrushLook.dress(btn, BrushLook.Role.TOGGLE if btn.toggle_mode else role, true, Vector4(11, 6, 11, 7))
 	btn.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
-	Paper.rim(btn)
 
 
 static func number(spin: SpinBox) -> void:

@@ -84,17 +84,6 @@ static func pin(c: Control, pt: Vector2, ink: Color) -> void:
 	c.draw_circle(pt - Vector2(0, 3), 2.5, ink)
 
 
-static func stroke(c: Control, tint: Color, inset: int = 0) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 53
-	for y: int in range(inset, int(c.size.y) - inset):
-		var k := absf(2 * y / c.size.y - 1)
-		var over := k * k * 5 + rng.randf_range(0, 2)
-		c.draw_rect(Rect2(over, y, c.size.x - over - rng.randf_range(4, 16) - k * 4, 1.3), tint)
-		if rng.randf() < 0.73:
-			c.draw_rect(Rect2(c.size.x - 13, y, 10 * rng.randf(), 1), Color(tint, rng.randf()))
-
-
 static func hills(c: Control) -> void:
 	var width := int(c.size.x)
 	var ground := int(c.size.y) - 5

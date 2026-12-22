@@ -24,12 +24,7 @@ static func margins(left: int, top: int, right: int, bottom: int) -> StyleBoxEmp
 
 
 static func button(item: Button, primary: bool) -> void:
-	var fill: Color = RED if primary else Color("85573a")
-	for key: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var box := Book.box(fill if key == "normal" else fill.lightened(0.14), Color("bf995f"), 1, 8)
-		box.set_corner_radius_all(2)
-		item.add_theme_stylebox_override(key, box)
-		item.add_theme_color_override("font_color" if key == "normal" else "font_" + key + "_color", LIGHT)
+	BrushLook.dress(item, BrushLook.Role.MAIN if primary else BrushLook.Role.SIDE, false, GameTheme.HUD_CHIP_PAD)
 	item.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 
 

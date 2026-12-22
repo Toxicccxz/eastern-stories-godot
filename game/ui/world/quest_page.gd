@@ -943,9 +943,12 @@ class BookButton:
 		for state: String in ["normal", "pressed", "hover_pressed", "hover", "focus"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
 
-	func _draw() -> void:
-		if (has_focus() and not button_pressed) or is_hovered():
-			draw_rect(Rect2(Vector2.ZERO, size).grow(-2), Book.GOLD if has_focus() else Color(Book.GOLD, 0.5), false, 1)
+		set_meta(&"brush_words", "")
+
+	## The stroke of a line of the list or of a key, under what it draws itself.
+	func brush(role: BrushLook.Role, words: String, paper: bool = false) -> void:
+		set_meta(&"brush_words", words)
+		BrushLook.worn(role, paper, button_pressed and toggle_mode).paint(get_canvas_item(), Rect2(Vector2(2, 2), size - Vector2(6, 4)), self)
 
 
 class IndexRow:
@@ -983,9 +986,7 @@ class IndexRow:
 		return text
 
 	func _draw() -> void:
-		if button_pressed:
-			Book.stroke(self, Color("f8e5b8"), 3)
-		super()
+		brush(BrushLook.Role.ROW, item.title)
 		var tint := Book.JADE if button_pressed else Book.PALE
 		var pt := Vector2(24, size.y * 0.5)
 		var accent := Book.CIN if button_pressed else Book.GOLD
@@ -1029,14 +1030,13 @@ class SectionTab:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	func _draw() -> void:
-		super()
+		brush(BrushLook.Role.ROW, caption)
 		var shown := caption
 		if key != ACTIVE and GameTheme.text_font().get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > size.x:
 			shown = caption.rsplit(" ", true, 1)[0]
 		Book.words(self, shown, Rect2(Vector2.ZERO, size), Book.GOLD if open else Color("d0c6aa"))
 		if open:
-			draw_rect(Rect2(9, size.y - 5, size.x - 18, 2), Book.GOLD)
-			Ink.diamond(self, Vector2(size.x * 0.5, size.y - 4), 3, Book.GOLD)
+			Brush.line(get_canvas_item(), Vector2(8, size.y - 5), size.x - 16, UiPalette.STROKE_PAPER, 1.0, Brush.seed_of(caption))
 
 
 class MapButton:
@@ -1048,7 +1048,7 @@ class MapButton:
 		return Vector2(minf(wide + 52, 246), 36)
 
 	func _draw() -> void:
-		Book.stroke(self, Book.CIN if has_focus() or is_hovered() else Book.JADE)
+		brush(BrushLook.Role.MAIN, caption)
 		Book.pin(self, Vector2(18, size.y * 0.5), Book.PALE)
 		Book.words(self, caption, Rect2(30, 0, size.x - 48, size.y), Book.PALE)
 

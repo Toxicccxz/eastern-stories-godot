@@ -3,23 +3,24 @@ extends Theme
 
 ## The interface's look (界面重做 / 像素界面, DECISIONS「界面样式」「像素界面」): old, used
 ## materials from UiBlocks in UiPalette's colours — ebony planks in chipped, iron-bound frames,
-## wooden buttons with brass corners and gold thread, bronze gone green, worn red lacquer, torn paper —
-## and every text in one pixel face. Controls take a type variation for their role instead of
+## worn red lacquer, torn paper — strokes of a brush for what is pressed or chosen (一笔: Brush,
+## BrushBox, BrushLook), and every text in one pixel face. Controls take a type variation for their role instead of
 ## colours of their own:
 ##   labels   TitleLabel, HeadingLabel, MutedLabel, SmallLabel, WarningLabel, KeyCap
 ##   panels   PanelContainer (an iron-bound ebony panel), WellPanel (a recess), PlatePanel (a
 ##            lacquer name plate), ToastPanel (a small cracked board)
-##   buttons  Button (a wood plaque that sinks when pressed), PrimaryButton (worn vermilion
-##            lacquer), DangerButton (dark lacquer), ChipButton (bronze), RowButton (a list
-##            row, a board only when chosen), SlotButton (an iron-banded board), ToggleButton
-##            (a choice that stays chosen: lacquer while down), TabButton (a page's tab)
+##   buttons  Button, ChipButton (light wood), PrimaryButton (the thing to do: vermilion),
+##            DangerButton (dark red), QuietButton (取消, 关闭, 返回: a line under the word),
+##            ToggleButton (a choice that stays chosen), RowButton (a list row, bare until
+##            chosen), TabButton (a page's tab), Plaque… (the 系统 page's rows),
 ##            BagRowButton, BagPatchButton (the 背包's rows and sections in the case)
 ##   menu     MenuWindow (the game menu's window: a panel with room inside)
 ##   world    HudCard (the status card), DialoguePanel (the talk box), PaperPanel (a speech
 ##            bubble: a torn scrap), BannerPanel (the arrival banner, a room's text) with
 ##            PlaceCaption (a place's name), VerdictGood / VerdictEven / VerdictBad (the fight
 ##            forecast's word as a little plate); bars through dress_bar()
-## Focus is a lantern-yellow rim (and FocusCursor's bobbing arrow beside it).
+## Focus: on a button a line under its word, elsewhere a lantern-yellow rim (and FocusCursor's
+## bobbing arrow beside it).
 ##
 ## 像素界面: every text in 缝合像素 12 px, drawn at 18 logical pixels (one font pixel GRID = 1.5
 ## logical pixels, a whole number of screen pixels at the snapped scale,
@@ -40,12 +41,7 @@ const PIXEL_SIZE: int = 36
 const PIXEL_STEP: int = 3
 const BODY_SIZE: int = 18
 const SMALL_SIZE: int = 18
-const GoldThread := preload("res://ui/theme/gold_thread.gd")
-## A button's text room: raised (three texels of edge and the shadow under its face) and
-## pressed (the face two texels lower), the same height so nothing moves but the face.
-const BUTTON_PAD := Vector4(16, 6, 16, 9)
-const SUNK_PAD := Vector4(16, 9, 16, 6)
-const HUD_CHIP_PAD := Vector4(10, 3, 10, 6)
+const HUD_CHIP_PAD := Vector4(10, 4, 10, 5)
 ## The 系统 page's plaques (DECISIONS「系统页」; PlaqueMark draws the picture in the room at the
 ## left and the line under the name): a tall one holds a name and a line, a low one a name.
 ## Their pads leave that room: left = the picture's box, a tall one's foot = the line.
@@ -54,13 +50,10 @@ const PLAQUE_LOW: float = 44.0
 ## The room round the picture's box in a plaque, and between it and the name.
 const PLAQUE_BOX_MARGIN: float = 8.0
 const PLAQUE_BOX_GAP: float = 12.0
-const PLAQUE_PAD_BIG := Vector4(88, 4, 14, 36)
-const PLAQUE_SUNK_BIG := Vector4(88, 7, 14, 33)
-const PLAQUE_PAD_PLAIN := Vector4(88, 14, 14, 49)
-const PLAQUE_SUNK_PLAIN := Vector4(88, 17, 14, 46)
-const PLAQUE_PAD_LOW := Vector4(48, 6, 12, 9)
-const PLAQUE_SUNK_LOW := Vector4(48, 9, 12, 6)
-const HUD_CHIP_SUNK_PAD := Vector4(10, 6, 10, 3)
+const PLAQUE_PAD_BIG := Vector4(88, 6, 14, 34)
+const PLAQUE_PAD_PLAIN := Vector4(88, 16, 14, 47)
+const PLAQUE_PAD_LOW := Vector4(48, 7, 12, 8)
+const BAG_ROW_PAD := Vector4(10, 3, 12, 3)
 const KIND := UiBlocks.Kind
 
 static var _shared: GameTheme
@@ -156,25 +149,8 @@ func _init() -> void:
 	_label(&"KeyCap", UiPalette.INK, BODY_SIZE)
 	set_stylebox("normal", &"KeyCap", _mat(KIND.BONE, UiPalette.BONE_TILE, UiPalette.BONE_TILE_SIDE, 12, 10, 4, 2, 31, Vector4(6, 1, 6, 4), false))
 	_panels()
-	_wood_buttons(&"Button")
-	_variation(&"PrimaryButton", &"Button")
-	_buttons(&"PrimaryButton", KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, Color("ffe9c2"), 43)
-	_variation(&"DangerButton", &"Button")
-	_buttons(&"DangerButton", KIND.LACQUER, UiPalette.DANGER, UiPalette.DANGER_SIDE, UiPalette.WARNING, 47)
-	_variation(&"ChipButton", &"Button")
-	_buttons(&"ChipButton", KIND.BRONZE, UiPalette.BRONZE, UiPalette.BRONZE_SIDE, UiPalette.BONE, 53)
-	# The status card's own chips (切至左侧, 菜单): the same bronze, closer round the word.
-	_variation(&"HudChipButton", &"ChipButton")
-	_buttons(&"HudChipButton", KIND.BRONZE, UiPalette.BRONZE, UiPalette.BRONZE_SIDE, UiPalette.BONE, 53, HUD_CHIP_PAD, HUD_CHIP_SUNK_PAD)
-	# A choice that stays chosen (性别): chosen, it is lacquer and stays down.
-	_variation(&"ToggleButton", &"Button")
-	_wood_buttons(&"ToggleButton")
-	var chosen: StyleBox = _plate(KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 1, 2, 43, SUNK_PAD)
-	set_stylebox("pressed", &"ToggleButton", chosen)
-	set_stylebox("hover_pressed", &"ToggleButton", chosen)
-	set_color("font_pressed_color", &"ToggleButton", Color("ffe9c2"))
-	set_color("font_hover_pressed_color", &"ToggleButton", Color("ffe9c2"))
-	_rows()
+	brush_buttons(self, false)
+	_bag_rows()
 	_plaques()
 	_menu()
 	_title(pixel)
@@ -219,11 +195,6 @@ func _window(seed: int, content: Vector4, modulate: Color = Color.WHITE) -> Pixe
 	return box
 
 
-## A small plate or button of `kind`: `depth` of edge, `sunk` rows lower (pressed).
-func _plate(kind: int, face: Color, side: Color, depth: int, sunk: int, seed: int, content: Vector4, fittings: bool = true) -> PixelBox:
-	return _mat(kind, face, side, 48, 20, 5, depth, seed, content, true, 0, fittings, sunk)
-
-
 func _panels() -> void:
 	set_stylebox("panel", "PanelContainer", _window(11, Vector4(8, 8, 8, 14)))
 	_variation(&"WellPanel", &"PanelContainer")
@@ -234,90 +205,39 @@ func _panels() -> void:
 	set_stylebox("panel", &"ToastPanel", _mat(KIND.WOOD, UiPalette.EBONY.lerp(UiPalette.INK, 0.3), UiPalette.EBONY_SIDE, 64, 20, 5, 2, 67, Vector4(12, 7, 12, 10)))
 
 
-## 金线木牌. Toggle buttons keep their latched lacquer face. The dropdown reserves its
-## arrow space below, without changing the button's hit area or label size.
-func _wood_buttons(kind_name: StringName) -> void:
-	var normal := _wood_plate(UiPalette.BUTTON_WOOD, UiPalette.BUTTON_SIDE, false)
-	var pressed := _wood_plate(UiPalette.BUTTON_SUNK, UiPalette.BUTTON_SIDE, true)
-	set_stylebox("normal", kind_name, normal)
-	set_stylebox("hover", kind_name, normal)
-	set_stylebox("pressed", kind_name, pressed)
-	set_stylebox("hover_pressed", kind_name, pressed)
-	set_stylebox("disabled", kind_name, _wood_plate(UiPalette.BUTTON_WOOD.lerp(UiPalette.INK, 0.55), UiPalette.EBONY_SIDE, false))
-	set_stylebox("focus", kind_name, UiBlocks.rim())
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		set_color(state, kind_name, UiPalette.BUTTON_TEXT if state == "font_color" else UiPalette.BUTTON_LIT)
-	set_color("font_disabled_color", kind_name, UiPalette.MUTED)
-	set_color("font_shadow_color", kind_name, Color(UiPalette.EBONY_SIDE, 0.5))
-	set_constant("shadow_offset_y", kind_name, 1)
-	set_font_size("font_size", kind_name, BODY_SIZE)
+## The kinds of button in `theme`, each a stroke of the brush (DECISIONS「一笔」): on what is dark
+## (this theme) or on paper (PaperTheme).
+static func brush_buttons(theme: Theme, paper: bool) -> void:
+	var kinds: Dictionary[StringName, BrushLook.Role] = {
+		&"PrimaryButton": BrushLook.Role.MAIN, &"DangerButton": BrushLook.Role.DANGER,
+		&"QuietButton": BrushLook.Role.QUIET, &"ChipButton": BrushLook.Role.SIDE,
+		&"ToggleButton": BrushLook.Role.TOGGLE,
+	}
+	if not paper:
+		BrushLook.dress(theme, BrushLook.Role.SIDE, false)
+	for name: StringName in kinds:
+		theme.set_type_variation(name, &"Button")
+		BrushLook.dress(theme, kinds[name], paper, BrushLook.PAD, name)
+	# The status card's own chips (切至左侧, 菜单): closer round the word.
+	theme.set_type_variation(&"HudChipButton", &"ChipButton")
+	BrushLook.dress(theme, BrushLook.Role.SIDE, paper, HUD_CHIP_PAD, &"HudChipButton")
+	theme.set_type_variation(&"RowButton", &"Button")
+	BrushLook.dress(theme, BrushLook.Role.ROW, paper, BrushLook.ROW_PAD, &"RowButton")
 
 
-func _wood_plate(face: Color, side: Color, pressed: bool) -> PixelBox:
-	var spec := UiBlocks.spec(KIND.WOOD, face, side, 80, 20, 5, 1 if pressed else 3, 41)
-	spec.single_plank = true
-	spec.sunk = 2 if pressed else 0
-	return UiBlocks.fill_material(GoldThread.new(), spec, SUNK_PAD if pressed else BUTTON_PAD)
-
-
-func _buttons(kind_name: StringName, kind: int, top: Color, side: Color, text: Color, seed: int, pad: Vector4 = BUTTON_PAD, sunk_pad: Vector4 = SUNK_PAD) -> void:
-	set_stylebox("normal", kind_name, _plate(kind, top, side, 3, 0, seed, pad))
-	set_stylebox("hover", kind_name, _plate(kind, top.lightened(0.12), side, 3, 0, seed, pad))
-	set_stylebox("pressed", kind_name, _plate(kind, top.darkened(0.08), side, 1, 2, seed, sunk_pad))
-	set_stylebox("hover_pressed", kind_name, get_stylebox("pressed", kind_name))
-	set_stylebox("disabled", kind_name, _plate(kind, top.lerp(UiPalette.INK, 0.55), side.lerp(UiPalette.INK, 0.55), 3, 0, seed, pad))
-	set_stylebox("focus", kind_name, UiBlocks.rim())
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		set_color(state, kind_name, text)
-	set_color("font_disabled_color", kind_name, UiPalette.DIM)
-	set_color("font_shadow_color", kind_name, Color(0, 0, 0, 0.45))
-	set_constant("shadow_offset_y", kind_name, 2)
-	set_font_size("font_size", kind_name, BODY_SIZE)
-
-
-## A ledger on paper. The red tab is the category, a red edge marks the selected item.
-func _bag_rows(row_pad: Vector4) -> void:
+## The bag's ledger on paper: a line is ink once read, a thin rule under the others; a section's
+## patch is ink while its things show.
+func _bag_rows() -> void:
 	_variation(&"BagRowButton", &"RowButton")
-	var plain := StyleBoxFlat.new()
-	plain.bg_color = Color.TRANSPARENT
-	plain.border_width_bottom = 1
-	plain.border_color = Color(UiPalette.PAPER_SIDE, 0.35)
-	var under := StyleBoxFlat.new()
-	under.bg_color = UiPalette.BAG_HOVER
-	var read := StyleBoxFlat.new()
-	read.bg_color = UiPalette.BAG_SELECTED
-	read.border_width_left = 3
-	read.border_width_top = 1
-	read.border_width_bottom = 1
-	read.border_color = UiPalette.LACQUER
-	for box: StyleBoxFlat in [plain, under, read]:
-		box.content_margin_left = 10.0
-		box.content_margin_top = 3.0
-		box.content_margin_right = row_pad.z
-		box.content_margin_bottom = 3.0
-		box.anti_aliasing = false
-	set_stylebox("normal", &"BagRowButton", plain)
-	set_stylebox("disabled", &"BagRowButton", plain)
-	set_stylebox("hover", &"BagRowButton", under)
-	for state: String in ["pressed", "hover_pressed"]:
-		set_stylebox(state, &"BagRowButton", read)
-	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		set_color(state, &"BagRowButton", UiPalette.INK)
-	set_color("font_shadow_color", &"BagRowButton", Color.TRANSPARENT)
+	BrushLook.dress_ruled(self, true, BAG_ROW_PAD, &"BagRowButton")
 	_variation(&"BagPatchButton", &"Button")
-	var patch := Vector4(8, 5, 8, 6)
-	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.BAG_SLOT, patch))
-	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.BAG_WORN, patch))
-	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.BAG_SELECTED, patch))
-	for state: String in ["pressed", "hover_pressed"]:
-		set_stylebox(state, &"BagPatchButton", _patch(UiPalette.LACQUER, patch))
-	set_stylebox("focus", &"BagPatchButton", UiBlocks.rim())
-	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
-		set_color(state, &"BagPatchButton", UiPalette.INK)
-	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
-		set_color(state, &"BagPatchButton", UiPalette.LIGHT_TEXT)
-	set_color("font_disabled_color", &"BagPatchButton", Color(UiPalette.BAG_INK, 0.5))
-	set_font_size("font_size", &"BagPatchButton", BODY_SIZE)
+	var pad := Vector4(8, 5, 8, 6)
+	BrushLook.dress(self, BrushLook.Role.TAB, true, pad, &"BagPatchButton")
+	for state: String in ["normal", "hover", "disabled"]:
+		var patch: BrushBox = get_stylebox(state, &"BagPatchButton").duplicate() as BrushBox
+		patch.base = _patch(UiPalette.BAG_WORN if state == "hover" else UiPalette.BAG_SLOT, pad)
+		patch.wash = Color.TRANSPARENT
+		set_stylebox(state, &"BagPatchButton", patch)
 
 
 func _patch(face: Color, content: Vector4) -> StyleBoxFlat:
@@ -333,57 +253,16 @@ func _patch(face: Color, content: Vector4) -> StyleBoxFlat:
 	return box
 
 
-## A list row is flat until chosen: hovered it is a dark board, chosen (pressed) a warm one.
-## A save slot is an iron-banded board, warmer when hovered.
-func _rows() -> void:
-	var row_pad := Vector4(30, 8, 12, 8)
-	var flat := StyleBoxEmpty.new()
-	flat.content_margin_left = row_pad.x
-	flat.content_margin_top = row_pad.y
-	flat.content_margin_right = row_pad.z
-	flat.content_margin_bottom = row_pad.w
-	_variation(&"RowButton", &"Button")
-	set_stylebox("normal", &"RowButton", flat)
-	set_stylebox("disabled", &"RowButton", flat)
-	set_stylebox("hover", &"RowButton", _mat(KIND.WOOD, UiPalette.EBONY.lightened(0.1), UiPalette.EBONY_SIDE, 64, 20, 5, 1, 71, row_pad))
-	var chosen: PixelBox = _mat(KIND.WOOD, Color("8a5d3a"), Color("452b19"), 64, 20, 5, 1, 71, row_pad)
-	for state: String in ["pressed", "hover_pressed"]:
-		set_stylebox(state, &"RowButton", chosen)
-	set_stylebox("focus", &"RowButton", UiBlocks.rim())
-	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
-		set_color(state, &"RowButton", UiPalette.BONE)
-	set_color("font_pressed_color", &"RowButton", UiPalette.LANTERN)
-	set_color("font_hover_pressed_color", &"RowButton", UiPalette.LANTERN)
-	set_color("font_disabled_color", &"RowButton", UiPalette.DIM)
-	set_font_size("font_size", &"RowButton", BODY_SIZE)
-	_bag_rows(row_pad)
-	_variation(&"SlotButton", &"Button")
-	var slot_pad := Vector4(30, 10, 16, 12)
-	var slot_sunk := Vector4(30, 13, 16, 9)
-	var board: Color = UiPalette.EBONY.lightened(0.06)
-	set_stylebox("normal", &"SlotButton", _mat(KIND.WOOD, board, UiPalette.EBONY_SIDE, 64, 22, 6, 3, 79, slot_pad, true, 0, true))
-	set_stylebox("hover", &"SlotButton", _mat(KIND.WOOD, Color("7a5233"), Color("3d2616"), 64, 22, 6, 3, 79, slot_pad, true, 0, true))
-	set_stylebox("pressed", &"SlotButton", _mat(KIND.WOOD, Color("8a5d3a"), Color("452b19"), 64, 22, 6, 1, 79, slot_sunk, true, 0, true, 2))
-	set_stylebox("hover_pressed", &"SlotButton", get_stylebox("pressed", &"SlotButton"))
-	set_stylebox("disabled", &"SlotButton", _mat(KIND.WOOD, board.lerp(UiPalette.INK, 0.5), UiPalette.EBONY_SIDE, 64, 22, 6, 3, 79, slot_pad, true, 0, true))
-	set_stylebox("focus", &"SlotButton", UiBlocks.rim())
-	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		set_color(state, &"SlotButton", UiPalette.BONE)
-	set_color("font_disabled_color", &"SlotButton", UiPalette.DIM)
-	set_font_size("font_size", &"SlotButton", BODY_SIZE)
-
-
-## The 系统 page's rows (DECISIONS「系统页」): a wooden plaque each, 继续 a lacquered one. Three
+## The 系统 page's rows (DECISIONS「系统页」): a stroke each, 继续 the vermilion one. Three
 ## sizes of each: a name in the title's letters over a line, a name in the text's letters over
 ## a line (a language whose names are long), a low one with the name alone (a small window).
 func _plaques() -> void:
-	var wood: Color = UiPalette.WOOD_SIDE.lerp(UiPalette.WOOD, 0.55)
-	for size: Array in [["Big", PLAQUE_PAD_BIG, PLAQUE_SUNK_BIG, PIXEL_SIZE], ["Plain", PLAQUE_PAD_PLAIN, PLAQUE_SUNK_PLAIN, BODY_SIZE], ["Low", PLAQUE_PAD_LOW, PLAQUE_SUNK_LOW, BODY_SIZE]]:
-		for kind: Array in [["Plaque", KIND.WOOD, wood, UiPalette.WOOD_SIDE.lerp(UiPalette.INK, 0.35), UiPalette.BONE, 113], ["PlaquePrimary", KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, Color("ffe9c2"), 127]]:
+	for size: Array in [["Big", PLAQUE_PAD_BIG, PIXEL_SIZE], ["Plain", PLAQUE_PAD_PLAIN, BODY_SIZE], ["Low", PLAQUE_PAD_LOW, BODY_SIZE]]:
+		for kind: Array in [["Plaque", BrushLook.Role.SIDE], ["PlaquePrimary", BrushLook.Role.MAIN]]:
 			var name := StringName("%s%s" % [kind[0], size[0]])
 			_variation(name, &"Button")
-			_buttons(name, kind[1], kind[2], kind[3], kind[4], kind[5], size[1], size[2])
-			set_font_size("font_size", name, size[3])
+			BrushLook.dress(self, kind[1], false, size[1], name)
+			set_font_size("font_size", name, size[2])
 
 
 ## The plaque a row of the 系统 page wears: `primary` 继续's lacquer; `tall` with a line under its
@@ -392,37 +271,13 @@ static func plaque(primary: bool, tall: bool, big: bool) -> StringName:
 	return StringName("%s%s" % ["PlaquePrimary" if primary else "Plaque", ("Big" if big else "Plain") if tall else "Low"])
 
 
-## The game menu (DECISIONS「界面样式」): its window a panel with room inside, its tabs flat
-## until hovered (a dark board) or shown (a lacquer plate, warm light letters: owner
-## 2026-11-22, ink letters on a pale plank read poorly), a thin rule.
+## The game menu (DECISIONS「界面样式」): its window a panel with room inside, its tabs bare
+## until shown.
 func _menu() -> void:
 	_variation(&"MenuWindow", &"PanelContainer")
 	set_stylebox("panel", &"MenuWindow", _window(13, Vector4(18, 14, 18, 22)))
 	_variation(&"TabButton", &"Button")
-	var tab_pad := Vector4(12, 6, 12, 9)
-	var flat := StyleBoxEmpty.new()
-	flat.content_margin_left = tab_pad.x
-	flat.content_margin_right = tab_pad.z
-	flat.content_margin_top = tab_pad.y
-	flat.content_margin_bottom = tab_pad.w
-	set_stylebox("normal", &"TabButton", flat)
-	set_stylebox("disabled", &"TabButton", flat)
-	set_stylebox("hover", &"TabButton", _mat(KIND.WOOD, UiPalette.EBONY.lightened(0.12), UiPalette.EBONY_SIDE, 32, 20, 5, 2, 83, tab_pad))
-	var shown: PixelBox = _mat(KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 32, 20, 5, 2, 83, tab_pad)
-	for state: String in ["pressed", "hover_pressed"]:
-		set_stylebox(state, &"TabButton", shown)
-	set_stylebox("focus", &"TabButton", UiBlocks.rim())
-	set_color("font_color", &"TabButton", UiPalette.MUTED)
-	set_color("font_hover_color", &"TabButton", UiPalette.BONE)
-	set_color("font_focus_color", &"TabButton", UiPalette.BONE)
-	set_color("font_pressed_color", &"TabButton", UiPalette.LIGHT_TEXT)
-	set_color("font_hover_pressed_color", &"TabButton", UiPalette.LIGHT_TEXT)
-	set_color("font_shadow_color", &"TabButton", Color(0, 0, 0, 0.45))
-	set_color("font_disabled_color", &"TabButton", UiPalette.DIM)
-	set_font_size("font_size", &"TabButton", BODY_SIZE)
-	# A tab's picture (MenuTabIcons, when the names do not fit one row) wears the words' colours.
-	for pair: Array in [["icon_normal_color", UiPalette.MUTED], ["icon_hover_color", UiPalette.BONE], ["icon_focus_color", UiPalette.BONE], ["icon_pressed_color", UiPalette.LIGHT_TEXT], ["icon_hover_pressed_color", UiPalette.LIGHT_TEXT], ["icon_disabled_color", UiPalette.DIM]]:
-		set_color(pair[0], &"TabButton", pair[1])
+	BrushLook.dress(self, BrushLook.Role.TAB, false, BrushLook.TAB_PAD, &"TabButton")
 	set_constant("h_separation", &"TabButton", 6)
 
 
@@ -524,11 +379,7 @@ func _fields() -> void:
 
 
 func _option_button() -> void:
-	_wood_buttons(&"OptionButton")
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var style: StyleBox = get_stylebox(state, &"OptionButton").duplicate() as StyleBox
-		style.content_margin_right = 34
-		set_stylebox(state, &"OptionButton", style)
+	BrushLook.dress_list(self, false)
 	var arrow := Image.create_empty(8, 4, false, Image.FORMAT_RGBA8)
 	for y: int in 4:
 		for x: int in range(y, 7 - y):
@@ -558,13 +409,20 @@ func _check_button() -> void:
 
 func _popup() -> void:
 	set_stylebox("panel", "PopupMenu", _mat(KIND.WOOD, UiPalette.EBONY, UiPalette.EBONY_SIDE, 48, 20, 5, 2, 127, Vector4(6, 6, 6, 10)))
-	set_stylebox("hover", "PopupMenu", _mat(KIND.WOOD, UiPalette.WOOD, UiPalette.WOOD_SIDE, 24, 10, 4, 1, 131, Vector4(8, 4, 8, 4), false))
+	set_stylebox("hover", "PopupMenu", list_mark(false))
 	set_color("font_color", "PopupMenu", UiPalette.BONE)
-	set_color("font_hover_color", "PopupMenu", Color("fff6dc"))
+	set_color("font_hover_color", "PopupMenu", UiPalette.INK)
 	set_color("font_disabled_color", "PopupMenu", UiPalette.DIM)
 	set_font_size("font_size", "PopupMenu", BODY_SIZE)
 	set_constant("v_separation", "PopupMenu", 9)
 	list_marks(self, UiPalette.LANTERN, UiPalette.LIGHT_TEXT)
+
+
+## The stroke behind the line a drop-down list is on.
+static func list_mark(paper: bool) -> BrushBox:
+	var box: BrushBox = BrushBox.make(BrushBox.Mark.STROKE, UiPalette.STROKE_INK if paper else UiPalette.STROKE_PAPER, Color.TRANSPARENT, Vector4(8, 4, 8, 4))
+	box.still = true
+	return box
 
 
 ## A list's marks on `popup` (a PopupMenu, or this theme for every one): a diamond beside the

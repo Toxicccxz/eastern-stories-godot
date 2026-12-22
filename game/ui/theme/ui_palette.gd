@@ -87,6 +87,14 @@ const PAPER_SHEEN := Color("ffffff")
 ## Writing on paper: its lines, and the smaller words beside them.
 const UMBER := Color("4a3a28")
 const SEPIA := Color("7a6247")
+## 一笔 (DECISIONS「一笔」): what is chosen is ink on paper, paper on what is dark; the ordinary
+## button a stroke of tea on paper, of light wood on dark. Vermilion (LACQUER) is only for the
+## thing to do, dark red (DANGER) for a loss.
+const STROKE_INK := Color("2b1c13")
+const STROKE_PAPER := Color("f3e0b6")
+const STROKE_TEA := Color("d3b07c")
+const STROKE_WOOD := Color("8f5f39")
+const STROKE_WASH := Color("dcbd8a")
 ## The focus rim and cursor.
 const FOCUS := LANTERN
 ## A recess cut into the wood (a text field, a scroll track).

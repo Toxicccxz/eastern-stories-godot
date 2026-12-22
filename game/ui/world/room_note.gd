@@ -47,6 +47,7 @@ func _init() -> void:
 	scroll.add_child(prose)
 	close_button.name = "Close"
 	close_button.text = "关闭"
+	BrushLook.dress(close_button, BrushLook.Role.QUIET, true)
 	close_button.grow_horizontal = GROW_DIRECTION_BEGIN
 	close_button.custom_minimum_size = Vector2(110, 40)
 	close_button.set_meta(TitleMenuFx.NO_ARROW, true)

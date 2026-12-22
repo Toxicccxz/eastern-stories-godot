@@ -22,23 +22,6 @@ static func leaf(c: Control, rect: Rect2, paper: Color = CARD) -> void:
 		Ink.diamond(c, p, 2, paper)
 
 
-## Quiet secondary keys on light paper. Preserve natural text widths and the
-## button's original focus links, including glyphs added by the controller layer.
-static func action(button: Button, accent: bool = false) -> void:
-	var tint := JADE if accent else Color("ebd2a4")
-	var edge := JADE.darkened(0.3) if accent else BRASS
-	var ink := UiPalette.LIGHT_TEXT if accent else UiPalette.INK
-	for key: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
-		var fill := tint
-		if "pressed" in key:
-			fill = tint.darkened(0.09)
-		elif "hover" in key:
-			fill = tint.lightened(0.13)
-		var style := Paper.box(fill, edge, 1, 10)
-		style.border_width_bottom = 2
-		style.content_margin_top = 4
-		style.content_margin_bottom = 4
-		button.add_theme_stylebox_override(key, style)
-		button.add_theme_color_override("font_color" if key == "normal" else "font_" + key + "_color", ink.lerp(fill, 0.42) if key == "disabled" else ink)
-	button.add_theme_color_override("font_focus_color", ink)
-	Paper.rim(button)
+## A page's own keys on light paper.
+static func action(button: Button, role: BrushLook.Role = BrushLook.Role.SIDE) -> void:
+	BrushLook.dress(button, role, true, Vector4(12, 5, 12, 6))

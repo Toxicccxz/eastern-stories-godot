@@ -443,7 +443,7 @@ func _build_card() -> void:
 	zoom_button.name = "Zoom"
 	zoom_button.pressed.connect(_toggle_zoom)
 	zoom_button.gui_input.connect(_card_input)
-	Desk.action(zoom_button, true)
+	Desk.action(zoom_button)
 	column.add_child(zoom_button)
 	InputGlyphs.decorate(zoom_button, &"map_overview")
 
@@ -711,15 +711,23 @@ func _add_cell_button(cell: AtlasCell, seen: MapAtlas.Seen) -> void:
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.text = "？" if seen == MapAtlas.Seen.ROAD else tr(cell.name)
 	button.add_theme_font_size_override("font_size", GameTheme.text_size(13))
-	button.add_theme_stylebox_override("normal", _plate_style(Color("2a1c10", 0.82), Color("d8b070", 0.6)))
-	button.add_theme_stylebox_override("hover", _plate_style(Color("4a3018", 0.92), Color("f0d090", 0.9)))
-	button.add_theme_stylebox_override("pressed", _plate_style(Color("4a3018", 0.92), Color("f0d090", 0.9)))
-	button.add_theme_stylebox_override("focus", _plate_style(Color(0, 0, 0, 0), Color("ffe6a8"), 2))
+	_dress_cell(button)
 	button.focus_entered.connect(_select.bind(cell.map_id))
 	button.pressed.connect(_enter_card.bind(cell.map_id))
 	button.gui_input.connect(_cell_input)
 	overlay.add_child(button)
 	cell_buttons[cell.map_id] = button
+
+
+## A place's name on the 沙盘: a stroke of ink, darker under the pointer, a line under the one
+## that has the focus.
+static func _dress_cell(button: Button) -> void:
+	for state: String in BrushLook.STATES:
+		var ink: Color = UiPalette.STROKE_INK if state == "normal" else UiPalette.LACQUER_SIDE
+		var box: BrushBox = BrushBox.make(BrushBox.Mark.STROKE, Color(ink, 0.86), Color("ffe6a8"), Vector4(9, 1, 9, 2))
+		box.tail = 10.0
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
 ## The neighbours of each place on the 沙盘: the nearest one within a quarter turn of the way
@@ -821,7 +829,7 @@ func _fill_card() -> void:
 	if offers_rides():
 		_ride_lines()
 	# TRANSLATORS: the 地图 page's card: shows the way to this place.
-	_row(tr("指路到这里"), _point.bind(_selected, &"", tr(cell.name)), true)
+	_row(tr("指路到这里"), _point.bind(_selected, &"", tr(cell.name)), BrushLook.Role.MAIN)
 	_marks = MapAtlas.marks(catalog, _state, _selected)
 	var known: Array[StringName] = MapAtlas.known_maps(catalog, _state, _selected)
 	var ahead: Array[MapAtlas.Mark] = []
@@ -852,7 +860,7 @@ func _fill_card() -> void:
 		_objective_line(tr(StoryQuestLog.objective(_state, catalog.story_quests())))
 	if not _state.waypoint_map.is_empty():
 		# TRANSLATORS: the 地图 page's card: takes back the 指路 the player set.
-		_row(tr("取消指路"), _clear_waypoint, true)
+		_row(tr("取消指路"), _clear_waypoint, BrushLook.Role.QUIET)
 	var left: int = MapAtlas.unvisited(catalog, _state, _selected)
 	if left > 0:
 		# TRANSLATORS: the 地图 page's card: {count} buildings or places here the player has not been in.
@@ -868,7 +876,7 @@ func _ride_lines() -> void:
 		# TRANSLATORS: the 地图 page's card at a 车马行: {fare} what the ride costs, {time} how long the road takes.
 		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), Desk.JADE)
 		# TRANSLATORS: the 地图 page's card at a 车马行: takes the cart to this place.
-		_row(tr("坐车去这里"), _ride.bind(ride), true)
+		_row(tr("坐车去这里"), _ride.bind(ride), BrushLook.Role.SIDE)
 	elif catalog.atlas().home_of(catalog, _here_map) == _selected:
 		# TRANSLATORS: the 地图 page's card at a 车马行, on the place the player stands in.
 		_text(rows, tr("车马行的车就停在这里。"), Desk.TEA)
@@ -934,21 +942,18 @@ func _finish_rows() -> void:
 	_show_zoom_label()
 
 
-func _row(text: String, pressed: Callable, command: bool = false) -> Button:
+func _row(text: String, pressed: Callable, role: BrushLook.Role = BrushLook.Role.ROW) -> Button:
 	var button := Button.new()
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.tooltip_text = text
-	button.theme_type_variation = &"ChipButton" if command else &"RowButton"
-	Desk.action(button, command)
-	if not command:
-		var plain := Desk.Paper.box(Color(Desk.BRASS, 0.065), Color(Desk.BRASS, 0.38), 0, 10)
-		plain.border_width_bottom = 1
-		plain.content_margin_top = 4
-		plain.content_margin_bottom = 4
-		button.add_theme_stylebox_override("normal", plain)
+	button.theme_type_variation = &"RowButton" if role == BrushLook.Role.ROW else &"ChipButton"
+	if role == BrushLook.Role.ROW:
+		BrushLook.dress_ruled(button, true, Vector4(10, 4, 10, 5))
+	else:
+		Desk.action(button, role)
 	button.pressed.connect(pressed)
 	button.gui_input.connect(_card_input)
 	rows.add_child(button)

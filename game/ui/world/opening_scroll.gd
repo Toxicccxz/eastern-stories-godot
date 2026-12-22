@@ -49,7 +49,6 @@ func fill(story: OpeningDefinition, action: String) -> void:
 	_sheet.add_child(proceed)
 	HudArt.button(proceed, true)
 	proceed.add_theme_font_size_override("font_size", BODY)
-	Art.rim(proceed)
 	_story = story
 	_translate()
 	resized.connect(_layout)

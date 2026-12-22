@@ -95,7 +95,7 @@ func bind_card(rows: VBoxContainer) -> void:
 	cancel_button.text = "中止施法"
 	cancel_button.custom_minimum_size = Vector2(80, 40)
 	cancel_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	Scroll.button(cancel_button)
+	Scroll.button(cancel_button, BrushLook.Role.QUIET)
 	cancel_button.pressed.connect(cancelled.emit)
 	rows.add_child(cancel_button)
 	last_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

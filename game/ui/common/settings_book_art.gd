@@ -148,32 +148,13 @@ static func box(fill: Color, edge: Color, border: int = 1, margin: int = 0) -> S
 	return style
 
 
-static func rim(button: Button) -> void:
-	var outline := box(Color.TRANSPARENT, RED, 2)
-	outline.set_expand_margin_all(3)
-	button.add_theme_stylebox_override("focus", outline)
-
-
-static func button(item: Button, rect: Rect2, primary: bool = false) -> void:
+static func button(item: Button, rect: Rect2, role: BrushLook.Role = BrushLook.Role.SIDE) -> void:
 	item.set_meta(TitleMenuFx.NO_ARROW, true)
-	var base := RED if primary else Color("dac399")
-	var edge := UiPalette.LACQUER_SIDE if primary else Color("af8d5b")
-	var text := UiPalette.LIGHT_TEXT if primary else UiPalette.INK
-	for state: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
-		var style := box(base if state == "normal" else base.lightened(0.1), edge, 1, 8)
-		if state == "disabled":
-			style.bg_color = Color(base, 0.26)
-			style.border_color = Color(edge, 0.4)
-		if primary:
-			style.border_width_bottom = 3
-		item.add_theme_stylebox_override(state, style)
-		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", Color(DIM, 0.65) if state == "disabled" else text)
-	item.add_theme_color_override("font_focus_color", text)
+	BrushLook.dress(item, role, true, Vector4(8, 0, 8, 0))
 	item.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	item.set_meta(ASKED, 20)
 	item.set_meta(TAKEN, 20)
 	item.clip_text = true
-	rim(item)
 	place(item, rect)
 
 

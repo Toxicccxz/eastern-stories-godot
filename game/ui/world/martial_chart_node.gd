@@ -167,9 +167,7 @@ func _draw_plaque(hot: bool) -> void:
 	var box := Rect2(Vector2.ZERO, size).grow(-1)
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
 	if hot:
-		draw_rect(box, UiPalette.LACQUER)
-		# On a two-line slip keep the gold frame outside both lines.
-		draw_rect(box if _wrapped_height > size.y / 2 else box.grow(-3), Color("e6ad65"), false, 1)
+		Brush.stroke(get_canvas_item(), box.grow_individual(2, 0, 5, 0), UiPalette.STROKE_INK, 1.0, Brush.seed_of(entry.key), 12.0)
 	elif not learned:
 		_dashed_rect(box.grow(-2), Color("ae8959"))
 	else:

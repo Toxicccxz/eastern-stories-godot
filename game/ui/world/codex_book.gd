@@ -92,19 +92,10 @@ func _rim(rect: Rect2) -> void:
 
 static func button(item: Button, tab: bool) -> void:
 	item.set_meta(TitleMenuFx.NO_ARROW, true)
-	var ink: Color = PAPER if tab else DARK
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var pressed: bool = state.ends_with("pressed")
-		var fill: Color = RED if pressed else Color.TRANSPARENT
-		if state.begins_with("hover"):
-			fill = RED.lightened(0.1) if pressed else Color("cd93404d")
-		var style := Art.box(fill, GOLD if pressed else Color("ae7c4360"), 1, 9)
-		if not pressed:
-			style.set_border_width_all(0)
-			style.border_width_bottom = 1
-		item.add_theme_stylebox_override(state, style)
-		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", PAPER if pressed else ink)
-	item.add_theme_stylebox_override("focus", Art.box(Color.TRANSPARENT, Color("ffcb6d") if tab else Color("6d3816"), 2))
+	if tab:
+		BrushLook.dress(item, BrushLook.Role.TAB, false, Vector4(9, 4, 9, 4))
+	else:
+		BrushLook.dress_ruled(item, true, Vector4(9, 2, 12, 2))
 	item.add_theme_constant_override("h_separation", 10)
 	item.add_theme_constant_override("icon_max_width", 40)
 	item.add_theme_font_size_override("font_size", 18)

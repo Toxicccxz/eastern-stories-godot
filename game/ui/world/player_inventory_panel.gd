@@ -1022,7 +1022,7 @@ func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Calla
 	button.name = node_name
 	button.text = text
 	button.theme_type_variation = &"ChipButton"
-	Desk.action(button, node_name != "Drop")
+	Desk.action(button, BrushLook.Role.SIDE if flow.get_child_count() > 0 or node_name == "Drop" else BrushLook.Role.MAIN)
 	button.custom_minimum_size.y = 36
 	button.pressed.connect(pressed)
 	flow.add_child(button)
