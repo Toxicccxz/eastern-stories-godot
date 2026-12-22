@@ -52851,6 +52851,9 @@ msgstr "A perna da minha mãe sarou. Vou pagar minha promessa."
 msgid "当心，别挤折了香。"
 msgstr "Cuidado para não quebrar as varetas de incenso."
 
+msgid "打短工的"
+msgstr "Trabalhador diarista"
+
 msgid "米厂今儿还要人么？"
 msgstr "O moinho ainda precisa de gente hoje?"
 

@@ -52765,6 +52765,9 @@ msgstr "Mi madre ya tiene bien la pierna. Voy a cumplir mi promesa."
 msgid "当心，别挤折了香。"
 msgstr "Cuidado, que se me quiebran las varillas de incienso."
 
+msgid "打短工的"
+msgstr "Jornalero"
+
 msgid "米厂今儿还要人么？"
 msgstr "¿Hoy necesitan más manos en el molino?"
 

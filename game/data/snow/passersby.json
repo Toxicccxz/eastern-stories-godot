@@ -21,9 +21,9 @@
 		"pupil": {"name": "练拳的", "card": "snow.npc.trainee", "lines": ["昨儿站的桩，今儿腿还抖呢。", "师兄，等等我！"]},
 		"spectator": {"name": "看拳的", "card": "choyin.npc.scholar", "lines": ["站在石狮子旁，瞧得真切。", "再看一趟就走。就一趟！"]},
 		"pilgrim": {"name": "进香客", "card": "city.npc.walker.female", "lines": ["娘的腿好了，还愿去。", "当心，别挤折了香。"]},
-		"worker": {"name": "短工", "card": "snow.npc.farmer", "lines": ["米厂今儿还要人么？", "听见打铁声就到了。"]},
+		"worker": {"name": "打短工的", "card": "snow.npc.farmer", "lines": ["米厂今儿还要人么？", "听见打铁声就到了。"]},
 		"supper": {"name": "练拳的", "card": "snow.npc.trainee", "lines": ["饿得能吞下五个大包子！", "练了一天，筷子都拿不稳了。"]},
-		"home": {"name": "短工", "card": "snow.npc.farmer", "lines": ["一抖袖子，半把谷糠。", "工钱揣好了，走！"]}
+		"home": {"name": "打短工的", "card": "snow.npc.farmer", "lines": ["一抖袖子，半把谷糠。", "工钱揣好了，走！"]}
 	},
 	"shifts": [
 		{"id": "drill", "path": "school", "speed": 95, "interval": 11, "roles": ["pupil"], "hours": "early"},

@@ -39375,7 +39375,7 @@ msgid "你叩了叩门。灶里余火轻轻一响，再没了动静。"
 msgstr ""
 
 #. snow.workplace.mill name
-#: data/snow/world.json data/snow/passersby.json
+#: data/snow/world.json
 msgid "短工"
 msgstr ""
 
@@ -96956,6 +96956,10 @@ msgstr ""
 
 #: data/snow/passersby.json
 msgid "当心，别挤折了香。"
+msgstr ""
+
+#: data/snow/passersby.json
+msgid "打短工的"
 msgstr ""
 
 #: data/snow/passersby.json

@@ -54020,6 +54020,9 @@ msgstr "Mother's leg is better. I'm off to fulfill my vow."
 msgid "当心，别挤折了香。"
 msgstr "Careful, you'll snap my incense sticks!"
 
+msgid "打短工的"
+msgstr "Day Laborer"
+
 msgid "米厂今儿还要人么？"
 msgstr "Is the mill still hiring today?"
 
@@ -54033,7 +54036,7 @@ msgid "练了一天，筷子都拿不稳了。"
 msgstr "A whole day of drills and I can barely hold my chopsticks."
 
 msgid "一抖袖子，半把谷糠。"
-msgstr "One shake of my sleeve and out comes a handful of chaff."
+msgstr "One shake of my sleeve and out comes half a handful of chaff."
 
 msgid "工钱揣好了，走！"
 msgstr "Wages tucked away. Let's go!"
