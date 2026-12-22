@@ -48,6 +48,7 @@ func _visit(tree: SceneTree, session: WorldSessionController, beads: bool, help:
 	_check(await MapPlaces.drive_to_zone(tree, map, other), "cross the market")
 	_check(RoadHappenings.is_on(state, key) and session.walk_into_street(other) == null, "one draw per phase " + key)
 	var act := map.service(id) as ActService
+	_check(act != null and act.offers_player_given(map.acts.facts()) and not act.in_reach(), "glint across the market, no remote action " + key)
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, id)), "walk back to " + key)
 	await _settle(tree)
 	_check(act != null and act.in_reach() and act.offers_player(), "may help at " + key)
@@ -63,6 +64,7 @@ func _visit(tree: SceneTree, session: WorldSessionController, beads: bool, help:
 	_check(RoadHappenings.is_over(state, key) and state.roads.get("fanfang.bazaar#rolls") == 1, "retired without another roll")
 	var after := StringName(String(id) + "_after")
 	var later := map.service(after) as ActService
+	_check(later != null and later.offers_player_given(map.acts.facts()) and not later.in_reach(), "glint across the market, no remote action " + key)
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, zone, later.anchor(), later.definition.reach)), "walk up to " + after)
 	await _settle(tree)
 	_check(later.in_reach() and later.offers_player(), "after the crowd leaves " + key)

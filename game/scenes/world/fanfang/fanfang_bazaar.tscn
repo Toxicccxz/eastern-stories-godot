@@ -416,7 +416,7 @@ script = ExtResource("marker")
 spawn_point_id = &"fanfang.bazaar_north.luca.1"
 
 [node name="BazaarEastInnkeeper1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1344, 752)
+position = Vector2(1424, 704)
 script = ExtResource("marker")
 spawn_point_id = &"fanfang.bazaar_east.innkeeper.1"
 

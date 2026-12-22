@@ -102,6 +102,7 @@ func _local_hours(map: WorldMapController, zone: StringName) -> void:
 			_check(not _visited(map, &"night").has(&"city.street13"), "the night market stays away from the gaol")
 			_check(near_brush <= WorldMapSelection.NEARBY_REACH, "examinees pass the brush shop")
 		&"choyin.s_street1":
+			_west_street_turns(map)
 			_check(opening > noon and noon > _density(book, centre, &"evening"), "morning fair, thinning by dusk")
 			var delivery := false
 			for route: StreetSchedule.Route in book.routes:
@@ -114,6 +115,26 @@ func _local_hours(map: WorldMapController, zone: StringName) -> void:
 			var market := _visited(map)
 			_check(market.has(zone) and market.has(&"fanfang.bazaar_east"), "walkers at both ends of the market")
 			_check(not market.has(&"fanfang.bazaar_north") and not market.has(&"fanfang.bazaar_slope"), "quiet north lane and temple approach")
+
+
+## One diagonal step used to skip both connecting rooms. The player reached
+## the cloth shop still registered in the west street.
+func _west_street_turns(map: WorldMapController) -> void:
+	var width := MapPlacementValidator.CHARACTER_FOOTPRINT.x
+	var leg := width * 5.0
+	for street: StringName in [&"choyin.w_street2", &"choyin.w_street3"]:
+		var rect := map.physical_zone(street).global_rect()
+		var corner := Vector2(rect.end.x, rect.position.y)
+		var start := Transform2D(0.0, corner + Vector2(-0.5, 0.5) * leg)
+		var across := Vector2.RIGHT * leg
+		var up := Vector2.UP * leg
+		_check(not map.traffic._open(corner), "cannot skip the corner at " + street)
+		var blocked := map.player_body.test_move(start, across) or map.player_body.test_move(start.translated(across), up)
+		_check(not blocked, "room to turn into the next street at " + street)
+	# Someone who knocked at night must be able to leave when the dyer returns.
+	var door := map.service(&"choyin.door.dye")
+	var sill := MapPlaces.spot(map, door.definition.zone_id, door.anchor(), door.definition.reach)
+	_check(sill.is_finite() and not map.player_body.test_move(Transform2D(0.0, sill), Vector2.UP * width * 3.0), "clear way out past the dye rack at opening time")
 
 
 func _visited(map: WorldMapController, phase: StringName = &"") -> Dictionary[StringName, bool]:
