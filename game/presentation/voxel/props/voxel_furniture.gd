@@ -963,12 +963,33 @@ func _bench_seat(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(0,0.52,0),Vector3(w*0.85,0.05,d*0.85),String(look["cloth"]))
 
 ## Lived-in odds and ends in a little heap by a wall (`items`: jar, bowls, basket, books,
-## sandals, umbrella, broom, bucket, cups, bundle, gourd, abacus), low enough to walk round.
+## sandals, umbrella, broom, bucket, cups, bundle, gourd, abacus). Small finds laid flat on
+## a street cloth (coppers, snuff_bottle, chipped_bowl, inkstone) barely rise above the weave.
 func _clutter(w: float, d: float, look: Dictionary) -> void:
 	var items: Array = look.get("items",["jar","basket","bowls"])
 	for i: int in items.size():
 		var at := Vector3((float(i)/maxf(1,items.size()-1)-0.5)*w*0.7 if items.size()>1 else 0.0,0,sin(i*2.7)*d*0.25)
 		match String(items[i]):
+			"coppers":
+				for coin: int in 5:
+					var p := at + Vector3(0.072 * (coin % 2), 0.009, (coin - 2) * 0.066)
+					s.tilted_box(root, p, Vector3(0.088, 0.018, 0.088), "dca052" if coin % 2 else "b77835", Vector3(0, 0.37 * coin, 0))
+					s.box(root, p + Vector3.UP * 0.011, Vector3(0.029, 0.005, 0.029), "573826")
+			"snuff_bottle":
+				var glaze := _pick(["6bb7a2", "dbad69", "81adb8", "69a483"])
+				s.box(root, at + Vector3.UP * 0.038, Vector3(0.133, 0.076, 0.17), glaze)
+				s.box(root, at + Vector3(0, 0.04, -0.109), Vector3(0.07, 0.054, 0.05), "eed394")
+				s.box(root, at + Vector3(0, 0.041, -0.143), Vector3(0.079, 0.068, 0.036), "aa3823")
+				s.box(root, at + Vector3.UP * 0.078, Vector3(0.056, 0.012, 0.073), "f7e5c1")
+			"chipped_bowl":
+				s.box(root, at + Vector3.UP * 0.019, Vector3(0.17, 0.038, 0.17), "8bb7c3")
+				for rim: int in 7:
+					var a := rim * PI / 4.0
+					s.tilted_box(root, at + Vector3(sin(a)*0.095, 0.052, cos(a)*0.095), Vector3(0.083, 0.061, 0.034), "eee8da", Vector3(0.2, a, 0))
+			"inkstone":
+				s.box(root, at + Vector3.UP * 0.024, Vector3(0.21, 0.048, 0.23), "514d4b")
+				s.box(root, at + Vector3(-0.03, 0.024, 0.138), Vector3(0.15, 0.048, 0.05), "6b6362")
+				s.box(root, at + Vector3(0, 0.05, -0.014), Vector3(0.141, 0.009, 0.13), "23212a")
 			"jar":
 				s.box(root,at+Vector3(0,0.2,0),Vector3(0.3,0.38,0.3),_pick(["6b4a35","7b5a3e","5d7f78","8b5440"]))
 				s.box(root,at+Vector3(0,0.42,0),Vector3(0.18,0.06,0.18),"b23a2b")

@@ -54,10 +54,7 @@ func facts(room_zone_id: StringName = &"") -> ScriptedAct.Facts:
 		var temps: Dictionary[String, int] = _player.temp_marks
 		known.holds = func(condition: JournalEntryDefinition) -> bool:
 			return JournalLog.holds(condition, state, temps, session.player_held_item_ids(), here, session.player_worn_item_ids(), session.day_phase_id())
-	for npc: NpcRuntimeState in _map.npcs.residents:
-		var id: StringName = NpcDefinition.unnamed_id(npc.definition().definition_id)
-		if not known.present_npcs.has(id) and _map.npcs.npc_present_in_zone(id, here, true):
-			known.present_npcs.append(id)
+	known.present_npcs = _map.npcs.standing_kinds(here)
 	var carried := ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, _player.character_id)
 	for item_id: StringName in _map.inventory_state().direct_children(carried):
 		var item: ItemInstance = _map.item_instance_index().resolve(item_id)

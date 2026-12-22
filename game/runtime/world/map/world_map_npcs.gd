@@ -438,14 +438,31 @@ func npc_present_in_zone(definition_id: StringName, zone_id: StringName, standin
 func first_npc_in_zone(definition_id: StringName, zone_id: StringName, standing: bool = false, flag: StringName = &"", leaving_too: bool = false) -> NpcRuntimeState:
 	for npc: NpcRuntimeState in residents:
 		if (
-			NpcDefinition.unnamed_id(npc.definition().definition_id) == definition_id and npc.exists_in_map
-			and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD and npc.world_location().zone_id == zone_id
-			and (not standing or npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE)
+			NpcDefinition.unnamed_id(npc.definition().definition_id) == definition_id
+			and _present(npc, zone_id, standing, leaving_too)
 			and (flag.is_empty() or npc.has_flag(flag))
-			and (leaving_too or not _map.staging.leaving(npc.character_id))
 		):
 			return npc
 	return null
+
+
+func _present(npc: NpcRuntimeState, zone_id: StringName, standing: bool, leaving_too: bool) -> bool:
+	return (
+		npc.exists_in_map and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD
+		and npc.world_location().zone_id == zone_id
+		and (not standing or npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE)
+		and (leaving_too or not _map.staging.leaving(npc.character_id))
+	)
+
+
+## A room act asks for all the kinds standing here at once. Scan once rather
+## than searching the whole town again for every resident on each HUD refresh.
+func standing_kinds(zone_id: StringName) -> Array[StringName]:
+	var kinds: Dictionary[StringName, bool] = {}
+	for npc: NpcRuntimeState in residents:
+		if _present(npc, zone_id, true, false):
+			kinds[NpcDefinition.unnamed_id(npc.definition().definition_id)] = true
+	return kinds.keys()
 
 
 ## ob->move(the player's room) (d/village/melonfarm.c's 瓜农 coming over): `npc` is in the

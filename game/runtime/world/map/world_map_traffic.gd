@@ -243,23 +243,66 @@ func _refresh(now: float, delta: float) -> void:
 			_drop(id)
 
 
+const PASS_GAP: float = 37.0
+
+
+## A pair moves together. The space between the two bearers belongs to
+## their chair. Use their current turn as the path rounds a bend.
+func _passing_step(foot: Foot, walk: StreetSchedule.Walker, wish: Vector2, offset: Vector2) -> Vector2:
+	var player := _map.player_body.global_position
+	var here := walk.at if foot.walker == null else foot.body.global_position
+	var budget := PASS_GAP + offset.length() if foot.walker == null else walk.at.distance_to(foot.walker.at) * 4.0
+	var point := here.move_toward(wish, budget)
+	if point == walk.at and point.distance_to(player) >= PASS_GAP + offset.length():
+		return point
+	var step := point - here
+	var best := here
+	var spread := offset.rotated(-foot.turned) if foot.walker != null else offset.rotated(-atan2(walk.facing.x, walk.facing.y))
+	# When a shoulder runs into a wall, slide along it in short steps.
+	for angle: float in [0.0, PI / 4, -PI / 4, PI / 2, -PI / 2, 3 * PI / 4, -3 * PI / 4, PI]:
+		var candidate := here + step.rotated(angle)
+		# A moving player can squeeze the passer against a wall. Keep
+		# moving along the wall rather than waiting for a full gap.
+		if spread == Vector2.ZERO and candidate.distance_to(player) > best.distance_to(player) and candidate.distance_to(player) < PASS_GAP and _open(candidate):
+			best = candidate
+		var near := candidate if spread == Vector2.ZERO else Geometry2D.get_closest_point_to_segment(player, candidate - spread, candidate + spread)
+		var radial := near - player
+		if radial.length() < PASS_GAP:
+			var out := radial.normalized() if radial != Vector2.ZERO else walk.facing.orthogonal()
+			candidate += out * (PASS_GAP - radial.length())
+		if _open(candidate) and (spread == Vector2.ZERO or (_open(candidate - spread) and _open(candidate + spread))):
+			return candidate
+	return best
+
+
+func _open(point: Vector2) -> bool:
+	var zone := _map._zone_at(point)
+	return zone != null and MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, point)
+
+
 func _move(foot: Foot, walk: StreetSchedule.Walker) -> void:
 	var point: Vector2 = walk.at
-	# Pass on the free side, never push the player.
 	var side: Vector2 = walk.facing.orthogonal()
 	var gap: Vector2 = point - _map.player_body.global_position
 	var across: float = gap.dot(side)
-	var room: float = maxf(0.0, 37.0 - absf(across)) * (1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing))))
-	if room <= 0.0:
+	var offset := Vector2.ZERO if foot.running else walk.role.offset_px()
+	var width := PASS_GAP + offset.x
+	var weight := 1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing)) - offset.y)
+	if weight <= 0.0 or absf(across) >= width:
 		foot.pass_side = 0.0
 	else:
-		# Keep the same shoulder as the player crosses the centre of the path.
 		if foot.pass_side == 0.0:
 			foot.pass_side = -1.0 if across < 0.0 else 1.0
-		var shifted: Vector2 = point + side * room * foot.pass_side
-		var zone: WorldPhysicalZoneArea2D = _map._zone_at(shifted)
-		if zone != null and MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, shifted):
+			if not foot.running and not _open(_map.player_body.global_position + side * width * foot.pass_side):
+				foot.pass_side = -foot.pass_side
+		# Across is signed: after the player crosses the route, pulling
+		# toward its centre would put the passer right on top of them.
+		var room := width - (absf(across) if foot.running else maxf(0.0, across * foot.pass_side))
+		var shifted := point + side * room * weight * foot.pass_side
+		if not foot.running or _open(shifted):
 			point = shifted
+	if not foot.running:
+		point = _passing_step(foot, walk, point, offset)
 	var next: float = atan2(walk.facing.x, walk.facing.y)
 	if foot.walker != null:
 		var step: float = foot.body.global_position.distance_to(point)

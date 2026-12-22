@@ -530,7 +530,7 @@ script = ExtResource("marker")
 spawn_point_id = &"oldpine.outdoor.pine_cliff_edge.cliff2_return"
 
 [node name="OutdoorKeepYardKeepHallReturn" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(3280, 480)
+position = Vector2(3248, 480)
 script = ExtResource("marker")
 spawn_point_id = &"oldpine.outdoor.keep_yard.keep_hall_return"
 

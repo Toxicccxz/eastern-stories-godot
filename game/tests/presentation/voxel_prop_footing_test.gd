@@ -34,6 +34,7 @@ func run_all() -> Dictionary:
 			var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(named.get_string(1)))
 			var map := (load(path) as PackedScene).instantiate() as Node2D
 			var loose: Array[String] = _loose(map, config, tall)
+			_check_stock(map as WorldMapController, config)
 			map.free()
 			maps += 1
 			regions[region] = true
@@ -76,6 +77,71 @@ func _loose(map: Node2D, config: Dictionary, tall: Dictionary) -> Array[String]:
 			if open:
 				break
 	return loose
+
+
+## A small seat can stand in a gap between two blocked tiles. Check the actual
+## solids, including the two baskets at the ends of a turned pole, against
+## the clearance for the 2D body, including a standing leg either side.
+class StockShapes extends "res://presentation/voxel/props/voxel_shapes.gd":
+	var centres: Array[Vector2] = []
+	var highest: float = 0.0
+
+	func _instance(parent: Node3D, transform: Transform3D, _hex: String, _mesh: Mesh, _stone: bool = false) -> void:
+		var pose := frame * transform
+		while parent != null:
+			pose = parent.transform * pose
+			parent = parent.get_parent() as Node3D
+		var bounds := pose * AABB(-Vector3.ONE * 0.5, Vector3.ONE)
+		highest = maxf(highest, bounds.end.y)
+		if bounds.position.y < 0.56 and bounds.end.y > 0.17 and minf(bounds.size.x, bounds.size.z) > 0.19:
+			centres.append(Vector2(pose.origin.x, pose.origin.z) * VoxelMapGeometry.UNIT)
+
+
+func _check_stock(map: WorldMapController, config: Dictionary) -> void:
+	var checked: Array[String] = ["stool", "grain_sacks", "loot_crates", "tea_baskets"]
+	if map.map_id() in [&"choyin.town", &"canyon.camp", &"snow.highway"]:
+		checked.append_array(["baskets", "sacks", "crocks", "carry_pole", "wine_jars", "tea_basket"])
+	for prop: Dictionary in config.get("props", []):
+		var curios: bool = "snuff_bottle" in prop.get("items", [])
+		if prop["kind"] not in checked and not curios:
+			continue
+		var geometry := VoxelMapGeometry.new()
+		geometry.furniture.rng = geometry.rng
+		geometry.town.rng = geometry.rng
+		geometry.wilds.rng = geometry.rng
+		var shapes := StockShapes.new()
+		var root := Node3D.new()
+		root.position = VoxelMapGeometry.point(Vector2(prop["at"][0], prop["at"][1]), prop.get("elevation", 0.0))
+		geometry.draw_look(shapes, root, prop)
+		root.free()
+		geometry.free()
+		if curios:
+			_check(shapes.highest > float(prop.get("elevation", 0.0)) and shapes.highest < 0.16, "the old things lie flat on the cloth")
+		else:
+			_check(not shapes.centres.is_empty(), "%s: the %s has substance" % [map.map_id(), prop["kind"]])
+		for at: Vector2 in shapes.centres:
+			if not _sheltered(map, at):
+				_check(false, "%s: a walker can reach the middle of %s at %s" % [map.map_id(), prop["kind"], at])
+				break
+
+
+func _sheltered(map: Node2D, at: Vector2) -> bool:
+	if not _blocked(map, at):
+		return false
+	for i: int in 8:
+		if not _blocked(map, at + Vector2.from_angle(i * TAU / 8.0) * 8.0):
+			return false
+	return true
+
+
+func _blocked(map: Node2D, at: Vector2) -> bool:
+	var clearance := WorldMapController.BODY_HALF_EXTENT
+	for x: int in range(floori((at.x - clearance) / 16.0), ceili((at.x + clearance) / 16.0)):
+		for y: int in range(floori((at.y - clearance) / 16.0), ceili((at.y + clearance) / 16.0)):
+			var tile := Rect2(x * 16, y * 16, 16, 16)
+			if at.distance_to(at.clamp(tile.position, tile.end)) <= clearance and TerrainProbe.blocks_at(map, tile.get_center()):
+				return true
+	return false
 
 
 func _check(condition: bool, message: String) -> void:

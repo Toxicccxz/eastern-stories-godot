@@ -1210,6 +1210,11 @@ func _wine_jars(w: float, d: float) -> void:
 ## 抢来的货箱: crates and bundles taken off the road, one split open.
 func _loot_crates(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["8a6a45","9a7a52","7a5d3d"])
+	# A narrow strip at a cart or a tent fits one open crate, its lid
+	# propped against the back instead of strewn across the road.
+	if d < 0.85 and not data.has("brand"):
+		_bale(Vector3.ZERO, Vector2(w * 0.96, d * 0.9), wood, true)
+		return
 	if data.has("brand"):
 		var rows := 2 if d>1.6 else 1
 		var wide := 2 if w>1.6 else 1
@@ -1249,14 +1254,16 @@ func _bale(at: Vector3, span: Vector2, wood: Array, open: bool) -> void:
 		s.box(root,band,Vector3(0.068,0.82,z+0.034),"4b382e")
 		for y: float in [-0.29,0.3]:
 			s.box(root,band+Vector3(0,y,z/2+0.02),Vector3(0.05,0.057,0.03),"dba466")
-	var stamp := Label3D.new()
-	stamp.text = TranslationServer.translate(String(data["brand"]))
-	stamp.font_size = 56
-	stamp.outline_size = 0
-	stamp.modulate = Color("421b10")
-	stamp.pixel_size = 0.008
-	stamp.position = at+Vector3(0,0.4,z/2+0.018)
-	root.add_child(stamp)
+	var stamp: Label3D
+	if data.has("brand"):
+		stamp = Label3D.new()
+		stamp.text = TranslationServer.translate(String(data["brand"]))
+		stamp.font_size = 56
+		stamp.outline_size = 0
+		stamp.modulate = Color("421b10")
+		stamp.pixel_size = 0.008
+		stamp.position = at+Vector3(0,0.4,z/2+0.018)
+		root.add_child(stamp)
 	if open:
 		s.box(root,at+Vector3.UP*0.8,Vector3(x*0.92,0.012,z*0.92),"362920")
 		for i: int in 4:
@@ -1264,7 +1271,7 @@ func _bale(at: Vector3, span: Vector2, wood: Array, open: bool) -> void:
 			s.box(root,p,Vector3(x*0.2,0.16,z*0.88),["3b6c75","bd482d","d18b39","823045"][i])
 			s.box(root,p,Vector3(x*0.2+0.006,0.17,0.057),"d6ad66")
 		s.tilted_box(root,at+Vector3(0,1.13,-z*0.42),Vector3(x,0.06,z*0.61),String(wood[1]),Vector3(1.26,0,0))
-	else:
+	elif stamp != null:
 		var seal := stamp.duplicate() as Label3D
 		seal.position = at+Vector3.UP*0.816
 		seal.rotation = Vector3(-PI/2,0,0.12)

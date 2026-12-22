@@ -12,6 +12,13 @@ class Role:
 	var chair: Dictionary
 	var bodies: int = 1
 
+	## Half of a pair's spacing in map pixels: beside each other on patrol,
+	## one in front of the other carrying a chair.
+	func offset_px() -> Vector2:
+		if bodies == 1:
+			return Vector2.ZERO
+		return Vector2(20.48, 0) if chair.is_empty() else Vector2(0, 52.48)
+
 
 class Route:
 	var key: String

@@ -244,6 +244,11 @@ func _test_new_world(session: WorldSessionController) -> void:
 			absent += 0 if npc.exists_in_map else 1
 		elif npc.exists_in_map and String(npc.world_location().zone_id).contains("keep"):
 			present[npc.definition().definition_id] = present.get(npc.definition().definition_id, 0) + 1
+	var landing := outdoor.resolve_spawn_marker(GameContent.catalog().portal(OUT_OF_HALL).destination_spawn_point_id)
+	for npc: NpcRuntimeState in outdoor.npc_runtimes():
+		if npc.exists_in_map and npc.world_location().zone_id == YARD:
+			var body := outdoor.runtime_body_for_character(npc.character_id)
+			_check(body.global_position.distance_to(landing.global_position) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x, "the hall return clears %s" % npc.character_id)
 	_check(absent == 5, "five trap guards made but absent")
 	_check(present == {&"oldpine.npc.bandit_guard": 6, &"oldpine.npc.bandit_leader": 4, &"oldpine.npc.bandit_commander": 1}, "the keep's people: %s" % present)
 	_check(outdoor.door(GATE).is_open() and not outdoor.can_operate_door(GATE), "the gate stands open and the player cannot shut it")

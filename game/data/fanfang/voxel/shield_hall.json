@@ -79,7 +79,7 @@
     {"kind": "stains", "at": [-414, 110], "size": [150, 50], "elevation": 0.063, "count": 14, "colors": ["9c2c26", "c38634", "3a3430"], "note": "lacquer dripped under the bench, red, yellow and black (皮围裙溅满了红黄黑的漆点子)"},
     {"kind": "stains", "at": [-560, 330], "size": [200, 60], "count": 12, "elevation": 0.061, "colors": ["987359", "8a8074"], "note": "wood shavings and iron filings, swept and fallen again (地上一层木屑和铁屑)"},
     {"kind": "stains", "at": [-480, -6], "size": [500, 16], "count": 4, "colors": ["4a4238", "56504a"], "note": "the wall smoked over the brazier"},
-    {"kind": "stool", "at": [-348, 100], "size": [20, 20], "note": "her stool at the bench"},
+    {"kind": "stool", "at": [-371, 72], "size": [18, 18], "note": "her stool at the bench"},
     {"kind": "far_ground", "at": [0, 900], "size": [1900, 400], "colors": ["b09a6a", "bca676", "a48e60"], "elevation": 0.0, "trees": 0, "note": "the bazaar's street beyond the gate"}
   ],
   "ambience": {

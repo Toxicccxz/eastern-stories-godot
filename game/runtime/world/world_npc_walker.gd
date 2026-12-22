@@ -73,7 +73,9 @@ func stroll(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneArea2
 		var step: float = spot.distance_to(body.global_position)
 		if step >= least and step <= most and spot.distance_to(home) <= reach:
 			near.append(cell)
-	var off: Array[Vector2i] = _clear_of(grid, near, _occupied(character_id))
+	var occupied: Array[Vector2] = _occupied(character_id)
+	var off: Array[Vector2i] = _clear_of(grid, near, occupied)
+	occupied.append_array(ground["arrivals"])
 	for attempt: int in range(mini(DESTINATION_TRIES, off.size())):
 		var index: int = clampi(int(float(draw.call()) * off.size()), 0, off.size() - 1)
 		var spot: Vector2 = grid.center_of(off[index])
@@ -82,6 +84,9 @@ func stroll(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneArea2
 			continue
 		var path: PackedVector2Array = grid.path(body.global_position, spot)
 		if path.is_empty() or not _stays(grid, zone, path, ground):
+			continue
+		# A free destination on the far side of a bystander is not a clear walk.
+		if not _clear_path(body.global_position, path, occupied):
 			continue
 		path.append(spot)
 		cancel(character_id)
@@ -166,7 +171,15 @@ func _stroll_ground(zone: WorldPhysicalZoneArea2D) -> Dictionary:
 			allowed[cell] = true
 			cells.append(cell)
 	var standable: Dictionary[Vector2i, bool] = {}
-	cached = {"grid": grid, "cells": cells, "allowed": allowed, "standable": standable}
+	# Leaving the map stops a stroll wherever it is. Keep the player's
+	# return spots clear along the whole route, even midway through a step.
+	var arrivals: Array[Vector2] = []
+	for passage: PortalDefinition in GameContent.catalog().portals():
+		if passage.destination_zone_id == zone.zone_id:
+			var marker := _map.resolve_spawn_marker(passage.destination_spawn_point_id)
+			if marker != null and not arrivals.has(marker.global_position):
+				arrivals.append(marker.global_position)
+	cached = {"grid": grid, "cells": cells, "allowed": allowed, "standable": standable, "arrivals": arrivals}
 	_ground[zone.zone_id] = cached
 	return cached
 
@@ -418,6 +431,39 @@ static func _set_walking(body: Node2D, value: bool) -> void:
 		(body as WorldNpcBody2D).set_walking(value)
 
 
+## Check the swept circle, including the first step onto the grid. If two bodies
+## already touch, either is free to step away.
+static func _approaches(start: Vector2, end: Vector2, other: Vector2) -> bool:
+	if (end - start).dot(other - start) <= 0.0:
+		return false
+	var closest := Geometry2D.get_closest_point_to_segment(other, start, end)
+	return closest.distance_squared_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x ** 2
+
+
+static func _clear_path(start: Vector2, path: PackedVector2Array, occupied: Array[Vector2]) -> bool:
+	for point: Vector2 in path:
+		for other: Vector2 in occupied:
+			if _approaches(start, point, other):
+				return false
+		start = point
+	return true
+
+
+## Only an idle stroll may break off. The player or another resident can step
+## into its path after it sets off. Look at their bodies now, not their goals.
+func _blocked_step(body: Node2D, end: Vector2) -> bool:
+	var start := body.global_position
+	if _approaches(start, end, _map.runtime_player_body().global_position):
+		return true
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		if not npc.exists_in_map:
+			continue
+		var other := _map.runtime_body_for_character(npc.character_id)
+		if other != null and other != body and _approaches(start, end, other.global_position):
+			return true
+	return false
+
+
 ## Moves every walking body along its path by `delta` seconds of world time.
 func advance(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
@@ -426,11 +472,15 @@ func advance(delta: float) -> void:
 		var body: Node2D = _map.runtime_body_for_character(character_id)
 		if body == null:
 			_walks.erase(character_id)
+			_strolls.erase(character_id)
 			continue
 		var path: PackedVector2Array = _walks[character_id]
 		var budget: float = _strolls.get(character_id, SPEED) * delta
 		while not path.is_empty() and budget > 0.0:
 			var step: float = body.global_position.distance_to(path[0])
+			if step > 0.0 and _strolls.has(character_id) and _blocked_step(body, path[0]):
+				path.clear()
+				break
 			if step <= budget:
 				body.global_position = path[0]
 				budget -= step

@@ -66,11 +66,8 @@ func _make(world: Node3D, role: StreetSchedule.Role) -> Node3D:
 		model.add_child(person)
 		person.set_process(false)
 		if role.bodies > 1:
-			var side: float = 1.0 if i == 0 else -1.0
-			if role.chair.is_empty():
-				person.position.x = side * 0.64
-			else:
-				person.position.z = side * 1.64
+			var offset := role.offset_px() * (1.0 if i == 0 else -1.0)
+			person.position = VoxelMapGeometry.point(offset)
 	if role.chair.is_empty() and role.load_kind.is_empty():
 		return model
 	var prop := Node3D.new()

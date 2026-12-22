@@ -25,6 +25,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	check(book != null, "painted street timetable")
 	if book != null:
 		_paths(map, book)
+		_pass_by_player(map, book)
 		_replay(tree, session, traffic)
 		await _clock(tree, map, traffic)
 		await _play(tree, session, map)
@@ -50,6 +51,58 @@ func _paths(map: WorldMapController, book: StreetSchedule) -> void:
 		check(true, "walkable %s" % route.key)
 	for pair: StreetSchedule.Exchange in book.exchanges:
 		check(map.npcs.npc_at_point(pair.first) != null and map.npcs.npc_at_point(pair.second) != null, "two speakers at %s" % pair.first)
+
+
+## The bend by the bridge wall, a patrol walking abreast and the front
+## and rear bearers of a chair all need clearance at each body.
+func _pass_by_player(map: WorldMapController, book: StreetSchedule) -> void:
+	var original := map.player_body.global_position
+	var tested := 0
+	for route: StreetSchedule.Route in book.routes:
+		match route.key:
+			"crossing_day":
+				var centre := Places.zone_centre(map, &"city.bridge")
+				var bend := 0
+				for i: int in route.points.size():
+					if route.points[i].distance_to(centre) < route.points[bend].distance_to(centre):
+						bend = i
+				_cross(map, route, route.distances[bend], false)
+				_cross(map, route, route.distances[bend], true)
+			"patrol_always":
+				_cross(map, route, route.distances[1] - 24.0, false)
+			"chair_east_day":
+				_cross(map, route, (route.distances[3] + route.distances[4]) / 2.0, false)
+			_:
+				continue
+		tested += 1
+	check(tested == 3, "three kinds of passing traffic")
+	map.player_body.global_position = original
+
+
+func _cross(map: WorldMapController, route: StreetSchedule.Route, at: float, moving: bool) -> void:
+	var foot := WorldMapTraffic.Foot.new()
+	foot.body = Node2D.new()
+	map.add_child(foot.body)
+	var closest := INF
+	var longest := 0.0
+	for offset: int in range(-140, 141):
+		var walk := StreetSchedule.Walker.new()
+		walk.route = route
+		walk.role = route.roles[0]
+		walk.place(at + offset)
+		var player := route.point(at)
+		if moving:
+			player.x += clampf(float(offset) + 18.0, -50.0, 50.0)
+		map.player_body.global_position = player
+		var before := foot.body.global_position
+		map.traffic._move(foot, walk)
+		var spread := walk.role.offset_px().rotated(-foot.turned)
+		for point: Vector2 in [foot.body.global_position + spread, foot.body.global_position - spread]:
+			closest = minf(closest, player.distance_to(point))
+		if offset > -140:
+			longest = maxf(longest, before.distance_to(foot.body.global_position))
+	check(closest >= MapPlacementValidator.CHARACTER_FOOTPRINT.x and longest < 8.0, "%s passing, moving %s, closest %.2f, longest step %.2f" % [route.key, moving, closest, longest])
+	foot.body.free()
 
 
 func _replay(tree: SceneTree, session: WorldSessionController, traffic: WorldMapTraffic) -> void:
