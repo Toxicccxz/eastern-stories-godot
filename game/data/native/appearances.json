@@ -35,6 +35,7 @@
     "native.npc.cloud_porter": {"note": "绮云早市 · 渡口脚夫", "coat": "ae7446", "pants": "37445e", "skin": "b67850", "hair": "2a1a19", "hair_style": "short", "headwear": "none", "beard": "moustache", "waist": "sash", "prop": "none", "accent": "d4ad64", "height": "standard", "build": "heavy", "shoes": "straw", "extras": ["towel_neck"]},
     "native.npc.snow_cook": {"note": "雪亭广场 · 送饭大娘", "coat": "8a4740", "pants": "473842", "skin": "ce9369", "hair": "5c4b42", "hair_style": "short", "headwear": "headscarf", "headwear_color": "bda16e", "waist": "apron", "apron_color": "435170", "prop": "none", "accent": "e2ba7b", "height": "short", "build": "heavy", "shoes": "dark"},
     "native.npc.snow_boxer": {"note": "雪亭广场 · 学拳少年", "coat": "567790", "pants": "44434c", "skin": "dc9e72", "hair": "211c23", "hair_style": "short", "headwear": "none", "beard": "none", "waist": "sash", "prop": "none", "accent": "c86732", "height": "short", "build": "slim", "shoes": "straw"},
+    "native.npc.guanbei_saddle_girl": {"note": "关北马市 · 送鞍姑娘", "coat": "a7492a", "pants": "5b3d34", "skin": "cb8555", "hair": "362523", "hair_style": "short", "headwear": "headscarf", "headwear_color": "197475", "waist": "sash", "prop": "none", "accent": "dfad65", "height": "short", "build": "standard", "shoes": "dark"},
     "native.npc.city_greeter": {"note": "知客僧，京师·四地", "coat": "566f78", "pants": "36587a", "skin": "eec39f", "hair": "cbb9a6", "hair_style": "bald", "waist": "none", "prop": "none", "height": "standard", "build": "standard", "shoes": "dark"},
     "native.npc.city_elder": {"note": "老和尚，京师·四地", "coat": "95623a", "pants": "4d5c62", "skin": "e2b899", "hair": "e2b899", "hair_style": "bald", "headwear": "none", "beard": "chin_three", "waist": "sash", "prop": "staff", "prop_color": "d49f5d", "accent": "75030e", "height": "standard", "build": "slim", "shoes": "dark"},
     "native.npc.city_gaoler": {"note": "狱卒，京师·四地", "coat": "444042", "pants": "101216", "skin": "cfa178", "hair": "1a191a", "hair_style": "topknot", "headwear": "helmet", "headwear_color": "4f4a45", "beard": "none", "waist": "belt", "prop": "sword_waist", "prop_color": "3a2a22", "accent": "712f2d", "extras": ["armor"], "armor_color": "3a3836", "height": "standard", "build": "standard", "shoes": "dark"},
@@ -408,6 +409,8 @@
       "waist": "belt", "prop": "none", "accent": "593636", "height": "standard",
       "build": "standard", "shoes": "dark"
     },
+    "native.npc.guanbei_furrier": {"note": "王府大街 · 皮货铺掌柜", "coat": "975033", "pants": "594338", "skin": "ca936c", "hair": "3c2b23", "hair_style": "double_bun", "headwear": "headscarf", "headwear_color": "316461", "beard": "none", "waist": "apron", "apron_color": "c49c6b", "prop": "none", "accent": "f6dba4", "height": "standard", "build": "heavy", "shoes": "dark"},
+    "native.npc.guanbei_saddler": {"note": "王府大街 · 鞍匠", "coat": "326869", "pants": "514137", "skin": "c28459", "hair": "2e2421", "hair_style": "short", "beard": "moustache", "waist": "apron", "apron_color": "703f29", "prop": "none", "accent": "bd442c", "height": "tall", "build": "slim", "shoes": "dark", "extras": ["bracers"]},
     "native.npc.guanbei_smith": {
       "note": "关北的铁匠：光着膀子，胸口的汗混着铁屑，打的是马刀；和雪亭镇的王铁匠分开画；立绘 Muse 2026-11-06",
       "coat": "72533e", "pants": "463329", "skin": "e2af77", "hair": "2b1f18",

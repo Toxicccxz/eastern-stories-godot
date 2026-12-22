@@ -262,6 +262,21 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 
 
 func _check_caravan(view: WorldVoxelView, map: WorldMapController) -> void:
+	var loose: Node3D
+	for row: Dictionary in view.geometry.staged_props:
+		if row.look.kind == "sheepskin":
+			loose = row.node
+	_check(loose != null and not loose.visible, "no fallen fleece before the caravan unloads")
+	if loose != null:
+		var state := map.session.player_runtime().state
+		state.roads["guanbei.town/hides"] = 1 # TEST-ONLY: the gate draw
+		view.restage()
+		_check(loose.visible, "the white fleece is visible by the rope")
+		state.marks["踩住了驼队的羊皮"] = 1
+		view.restage()
+		_check(not loose.visible, "the driver takes the fleece back")
+		state.marks.erase("踩住了驼队的羊皮")
+		state.roads.erase("guanbei.town/hides")
 	var drums := 0
 	var saddles := 0
 	for look: Dictionary in _looks(map):

@@ -48,7 +48,7 @@ func arrive() -> void:
 		var points: Dictionary[String, PackedVector2Array] = {}
 		for key: StringName in paths.get_meta_list():
 			points[String(key)] = paths.get_meta(key)
-		book = StreetSchedule.read(data, points)
+		book = StreetSchedule.read(data, points, _map.map_id())
 	var source: WorldInteractionRandomSource = _map.world_interaction_random_source()
 	var stream: RandomStreamSnapshot = source.capture_random_state() if source != null and source.has_method(&"capture_random_state") else null
 	_seed = stream.seed if stream != null else 0

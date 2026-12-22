@@ -1,6 +1,16 @@
 {
 	"conditions": [
 		{
+			"id": "guanbei.street_day",
+			"sources": ["native: 关北马市（京师活起来 §6）续写。日间街上的小事，借兵或约好潜入后，等工地救人回来再遇。"],
+			"when": {
+				"all": [
+					{"phase": ["dawn", "sunrise", "morning", "noon", "afternoon", "evening"]},
+					{"any": [{"not": {"any": [{"mark": "借了兵"}, {"mark": "约好了潜入"}]}}, {"mark": "踏平了工地"}, {"mark": "救了一半"}]}
+				]
+			}
+		},
+		{
 			"id": "snow.street_day",
 			"sources": ["native: 雪亭广场（京师活起来 §6）续写。序章问过官队的去处才遇得上，终章回镇宣诏时让出广场。"],
 			"when": {

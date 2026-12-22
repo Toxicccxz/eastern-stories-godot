@@ -329,6 +329,11 @@
 			"revision": "SOURCE_ENTRY_SNOW_SQUARE_V1",
 			"spawn_points": 994,
 			"fingerprint": "03cf6ebc2014ab7aea5d4257e99e8d0cb9b10dadc2ed0754eb42e36ef965658f"
+		},
+		{
+			"revision": "SOURCE_ENTRY_GUANBEI_MARKET_V1",
+			"spawn_points": 997,
+			"fingerprint": "27bfc4212de1712eb2e18941403f1610a6f276b0996446942501eed683e0cee4"
 		}
 	]
 }

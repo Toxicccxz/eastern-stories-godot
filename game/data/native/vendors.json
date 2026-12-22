@@ -1,5 +1,7 @@
 {
 	"vendors": [
+		{"id": "native.vendor.guanbei_furrier", "legacy_source": "native: 关北马市（京师活起来 §6，native:guanbei/street）续写", "goods": [{"key": "皮衣", "item": "es2:d/oldpine/obj/leather"}, {"key": "牛皮靴", "item": "es2:d/waterfog/obj/leather_boot"}]},
+		{"id": "native.vendor.guanbei_saddler", "legacy_source": "native: 关北马市（京师活起来 §6，native:guanbei/street）续写", "goods": [{"key": "麻绳", "item": "es2:u/cloud/obj/etc/rope"}, {"key": "皮鞭", "item": "es2:obj/weapon/whip"}]},
 		{"id": "native.vendor.choyin_tap", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "goods": [{"key": "牛皮酒袋", "item": "es2:obj/example/wineskin"}, {"key": "酱瓜", "item": "native:city/pickled_melon"}]},
 		{"id": "native.vendor.choyin_smith", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "goods": [{"key": "裁衣剪", "item": "es2:u/cloud/obj/npc/tailor/scissors"}]},
 		{"id": "native.vendor.choyin_road", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "goods": [{"key": "麻绳", "item": "es2:u/cloud/obj/etc/rope"}, {"key": "草鞋", "item": "es2:d/snow/obj/sandals"}, {"key": "蓑衣", "item": "es2:d/snow/obj/raincoat"}]},

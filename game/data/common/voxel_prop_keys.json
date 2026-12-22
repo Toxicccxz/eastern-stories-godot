@@ -117,6 +117,7 @@
     "drum": {"keys": ["body", "frame", "hide"], "tall": true},
     "dry_shaft": {"keys": ["on_passage", "stone", "wood"]},
     "dry_stream": {"keys": ["cobbles", "mud", "points", "sand", "silt", "width"]},
+    "sheepskin": {"keys": ["wool"]},
     "drying_rack": {"keys": ["colors", "pelts", "tiers", "trays", "wood"], "tall": true},
     "earth_god": {"keys": ["broken", "carved", "robe"]},
     "duck_family": {"keys": ["atlas", "colors", "count", "reach", "roost"]},

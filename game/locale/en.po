@@ -54055,3 +54055,189 @@ msgstr "Going to the hall to watch the boxing too?"
 
 msgid "我瞧的是刀。你听，刚才那一碰！"
 msgstr "I'm going for the sabers. Hear that clash just now?"
+
+msgid "皮货铺"
+msgstr "Furrier's Shop"
+
+msgid "你叩了叩门板。里头应道：打烊了！明早来试靴，穿双厚袜子！"
+msgstr "You knock on the door. A voice calls back, \"Closed! Come try the boots tomorrow morning. Wear thick socks!\""
+
+msgid "你叩了叩门板。里头有人含糊地问：又刮风了？……哦，买皮衣的，天亮再来。"
+msgstr "You knock on the door. A sleepy voice mumbles, \"Wind picking up again? ... Oh, you're after a leather jacket. Come back at first light.\""
+
+msgid "马具铺"
+msgstr "Saddlery"
+
+msgid "你叩了叩门板。鞍匠隔门喊道：打烊了！天一亮我就支摊。"
+msgstr "You knock on the door. The saddler calls through it, \"Closed! I'll set up shop at first light.\""
+
+msgid "你叩了叩门板。里头的鼾声断了一下，又响了起来。"
+msgstr "You knock on the door. The snoring inside stops for a moment, then starts up again."
+
+msgid "皮货铺掌柜"
+msgstr "Furrier"
+
+msgid "她把皮衣翻了个面，抖落一地细沙。袖口沾着几绺白羊毛。\n"
+msgstr "She turns a leather jacket inside out, shaking fine sand all over the ground. Tufts of white wool cling to her cuffs.\n"
+
+msgid "皮货铺掌柜说道：试靴就蹲下。挤不挤脚，站直了哪知道？\n"
+msgstr "The furrier says, \"Squat down in those boots. How can you tell if they pinch standing straight up?\"\n"
+
+msgid "鞍匠"
+msgstr "Saddler"
+
+msgid "鞍匠把半副鞍子夹在膝间。锥子起落，鞍边那道红线一寸寸长了起来。\n"
+msgstr "The saddler grips a half-finished saddle between his knees. With each stroke of the awl, a line of red stitching creeps along the rim.\n"
+
+msgid "鞍匠说道：捆货拿麻绳。试鞭子往空里甩，别挨着马！\n"
+msgstr "The saddler says, \"Hemp rope for tying down loads. If you want to try a whip, crack it in the air. Well clear of the horses!\"\n"
+
+msgid "脚夫"
+msgstr "Porter"
+
+msgid "盐包破了，拿针来！"
+msgstr "Salt sack's split! Get me a needle!"
+
+msgid "点清了？我可背走了！"
+msgstr "All counted? I'll haul it off, then!"
+
+msgid "送皮子的"
+msgstr "Hide Carrier"
+
+msgid "白的单搁，别跟花皮子混了。"
+msgstr "White ones apart. Keep them out of the spotted lot."
+
+msgid "趁日头好，赶紧晾上！"
+msgstr "Hang them up while the sun's out!"
+
+msgid "赶驼的"
+msgstr "Camel Drover"
+
+msgid "驼铃掉了个舌头。"
+msgstr "One of the camel bells lost its clapper."
+
+msgid "谁有麻绳？匀我一截！"
+msgstr "Anyone spare a length of hemp rope?"
+
+msgid "相马的"
+msgstr "Horse Buyer"
+
+msgid "卖马的嘴，哪有马牙准。"
+msgstr "Trust a horse's teeth over a dealer's tongue."
+
+msgid "走两步！我看它瘸不瘸。"
+msgstr "Walk it a few steps! Let me see if it limps."
+
+msgid "枣红那匹，留给我！"
+msgstr "Save that bay for me!"
+
+msgid "喂马的"
+msgstr "Groom"
+
+msgid "把草抖松了再过秤！"
+msgstr "Shake the hay loose before you weigh it!"
+
+msgid "白马认得我这声哨。"
+msgstr "The white one knows my whistle."
+
+msgid "三娘，肉切厚点！"
+msgstr "Sanniang, cut it thick!"
+
+msgid "一碗马奶酒，先洗洗嗓子！"
+msgstr "A bowl of mare's-milk wine to wet my throat!"
+
+msgid "收绳，套车！"
+msgstr "Coil the ropes and hitch up!"
+
+msgid "回去这趟跑空车，马都乐了！"
+msgstr "Empty cart all the way back. Even the horse is glad!"
+
+msgid "头一峰骆驼刚屈了前腿，驼铃一阵乱响。车把式喊：“腾块地，卸货！”"
+msgstr "Bells jangle as the lead camel folds its forelegs. A carter shouts, \"Clear a space! We're unloading!\""
+
+msgid "驼铃叮当，马车旁两个人拆开茶包验货。一个掰了块砖茶，另一个伸手来接。"
+msgstr "Camel bells chime. Two men by the cart unwrap a bale to inspect the tea. One breaks a piece off a tea brick. The other holds out his hand."
+
+msgid "最后一车货卸净了。车轮一轻，过车辙时蹦了一下。"
+msgstr "The last cart is empty. Free of the load, its wheels bounce over a rut."
+
+msgid "风把晾着的羊皮吹得啪啪响。东边马市上有人喊价，压过了打马蹄铁的声响。"
+msgstr "Sheepskins snap in the wind as they hang out to dry. Bids from the Horse Market to the east drown out the smith hammering horseshoes."
+
+msgid "一声长哨，栏里十来匹关北矮脚马齐刷刷竖起了耳朵。"
+msgstr "One long whistle, and a dozen stocky frontier ponies in the pen prick up their ears as one."
+
+msgid "栏里一匹矮脚马打了个响鼻。有人拍着栏杆喊：“嫌腿短？拉出来跑一趟！”"
+msgstr "A pony snorts. Someone slaps the rail and shouts, \"Legs too short for you? Take it out for a gallop!\""
+
+msgid "马栏边还没谈拢。酒旗下有人喊：“肉都凉了！你俩进来接着还！”"
+msgstr "The two by the pen are still haggling. Someone under the tavern banner calls, \"The meat's gone cold! You two can haggle in here!\""
+
+msgid "短了一包盐？"
+msgstr "A sack of salt short?"
+
+msgid "你屁股底下那包也算上！"
+msgstr "Count the one you're sitting on!"
+
+msgid "巴朗，再压价我可牵回去了！"
+msgstr "Balang, any lower and I'm taking it home!"
+
+msgid "成。先把攥在手里的银子还我！"
+msgstr "Fine. Hand back that silver you're clutching first!"
+
+msgid "桩边的白马 · 看看"
+msgstr "White Horse at the Post · Look"
+
+msgid "散开的羊皮 · 帮踩住"
+msgstr "Loose Sheepskins · Pin Down"
+
+msgid "晾皮架 · 看看"
+msgstr "Drying Rack · Look"
+
+msgid "送鞍姑娘 · 帮理鞍带"
+msgstr "Girl with a Saddle · Untwist Girth"
+
+msgid "散开的羊皮"
+msgstr "Loose Sheepskins"
+
+msgid "帮踩住"
+msgstr "Pin Down"
+
+msgid "城门那头卸货的车上滚下一捆羊皮，绳子散了。你一脚踩住皮角，白花花的一张皮子在风里打了个挺。\n车把式赶上来，塞给你一块手抓羊肉：“好脚！这张皮值我三天脚钱！”\n"
+msgstr "A bundle of sheepskins tumbles off a cart being unloaded by the gate. The rope comes loose. You plant a foot on a corner of a white fleece as it snaps up in the wind.\nThe carter runs up and presses a chunk of mutton into your hand. \"Quick feet! That hide's worth three days' wages to me!\"\n"
+
+msgid "晾皮架"
+msgstr "Drying Rack"
+
+msgid "皮货铺掌柜把白羊皮往你脚边一垂。皮角上一个黄土印，跟你的鞋底严丝合缝。\n"
+msgstr "The furrier lets a white sheepskin hang down by your foot. A dusty yellow print on one corner fits the sole of your shoe exactly.\n"
+
+msgid "白羊皮上，两道车辙。皮货铺掌柜拿剪子比划了半天：“裁手套吧。还能凑两双。”\n"
+msgstr "Two wheel tracks cross the white sheepskin. The furrier turns her shears this way and that. \"Gloves, then. I can still cut two pairs out of it.\"\n"
+
+msgid "送鞍姑娘"
+msgstr "Girl with a Saddle"
+
+msgid "帮理鞍带"
+msgstr "Untwist Girth"
+
+msgid "你托起鞍子，姑娘腾出手来，一抖一抽，把拧在铜扣里的带子捋顺了。\n她朝东一努嘴：“给马市桩上那匹白马的。它脾气大，想跟它亲近，挠挠耳根！”\n"
+msgstr "You take the weight of the saddle. With both hands free, the girl gives the twisted girth a flick and a tug, pulling it straight through the brass buckle.\nShe jerks her chin east. \"For the white horse tethered at the market. He's got a temper. Scratch behind his ears if you want to make friends!\"\n"
+
+msgid "桩边的白马"
+msgstr "White Horse at the Post"
+
+msgid "新鞍带平平整整地贴着马腹。你挠了挠白马的耳根，它把脑袋往你肩上一搁，压得你矮了半头。\n"
+msgstr "The new girth lies flat against the horse's belly. You scratch behind his ears. He rests his head on your shoulder, weighing you down half a head.\n"
+
+msgid "白马一扭头，叼住了鞍带。铜扣上已经有两排齐齐的牙印了。\n"
+msgstr "The white horse turns his head and catches the girth in his teeth. Two neat rows of tooth marks already line the brass buckle.\n"
+
+msgid "她胳膊底下夹着一副新鞍子，牙咬着一头皮带，偏偏那铜扣跟她作对，越拽越紧。\n"
+msgstr "She has a new saddle tucked under one arm and the end of a strap between her teeth. The brass buckle has it in for her. The harder she pulls, the tighter it jams.\n"
+
+msgid "皮"
+msgstr "Fur"
+
+msgid "鞍"
+msgstr "Tack"
