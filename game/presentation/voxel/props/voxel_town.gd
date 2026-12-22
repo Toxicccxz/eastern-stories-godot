@@ -560,6 +560,9 @@ func _stall(w: float, d: float) -> void:
 			var x: float = -w/2+(stripe+0.5)*w/stripes
 			s.tilted_box(cloth,Vector3(x,0,0),Vector3(w/stripes+0.01,0.05,d+0.3),String(awning[stripe%awning.size()]),Vector3(slope,0,0))
 			s.box(cloth,Vector3(x,-0.24,d/2+0.13),Vector3(w/stripes,0.2,0.04),String(awning[stripe%awning.size()]))
+	if data.get("packed",false):
+		Market.cover_stock(s,root,w,d,Color(String(awning[0]) if not awning.is_empty() else "78604b"))
+		return
 	_wares(String(data.get("goods","greens")),w,d*0.8,top+0.06)
 	# Baskets and a sack under the boards.
 	for i: int in maxi(1,floori(w/0.9)):

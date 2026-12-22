@@ -21,6 +21,8 @@
 		"native.npc.choyin_boxer": {"mode": "still"},
 		"native.npc.choyin_child": {"mode": "still"},
 		"native.npc.choyin_farmer": {"mode": "still"},
+		"native.npc.cloud_sorter": "still",
+		"native.npc.cloud_porter": "still",
 		"native.npc.city_elder": "still",
 		"native.npc.city_greeter": "still",
 		"native.npc.city_clerk": "still",
