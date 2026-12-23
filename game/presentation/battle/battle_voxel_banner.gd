@@ -38,7 +38,7 @@ const SWAY_ROLL: float = 0.035
 var cloth_rows: int = 0
 var side: int = 0
 var current: bool = false
-var side_colour: Color = UiPalette.PATINA
+var side_colour: Color = UiPalette.OURS
 var gust_now: float = 0.0
 ## The cloth's clock (seconds): the shader's `clock`, advanced while the banner is drawn.
 var clock: float = 0.0

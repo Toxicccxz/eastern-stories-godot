@@ -1212,7 +1212,7 @@ func _build() -> void:
 	log_button.focus_mode = Control.FOCUS_CLICK
 	log_button.pressed.connect(_open_log)
 	log_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	BattleMovePlaque.dress_plain(log_button)
+	BrushLook.dress(log_button, BrushLook.Role.SIDE, false, BattleMovePlaque.PLAIN_PAD)
 	controls.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
 	# Cards hang at the sides. The stage between them is the nameplates' safe area.
@@ -1288,7 +1288,7 @@ func _build() -> void:
 	_strip.name = "RecentStrip"
 	var strip_style := StyleBoxFlat.new()
 	# Open, the strip lies over the cards: nearly opaque so their rows do not read through.
-	strip_style.bg_color = UiPalette.SCRIM
+	strip_style.bg_color = Color(UiPalette.EBONY_SIDE, 0.85)
 	strip_style.content_margin_left = 10
 	strip_style.content_margin_right = 10
 	strip_style.content_margin_top = 1
@@ -1375,7 +1375,7 @@ func _build() -> void:
 func _draw_header() -> void:
 	var width: float = _header.size.x
 	var foot: float = _header.size.y + 3.0
-	var ink := Color("21170ff2")
+	var ink := Color("4a2f1df2")
 	var fade := Color(ink, 0.0)
 	_header.draw_rect(Rect2(-64, -64, width + 128, foot + 64), ink)
 	_header.draw_polygon(PackedVector2Array([
@@ -1567,7 +1567,7 @@ func _fit_cards() -> void:
 		var key: String = "mine" if side == 0 else "theirs"
 		var picture: Texture2D = _portrait_of(card.participant_id(), side == 1)
 		card.custom_minimum_size = Vector2(width, 0)
-		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "4f8f78"))), Color(String(sides.get("name_" + key, "9fdcc4"))))
+		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "b0793c"))), Color(String(sides.get("name_" + key, "f2deb2"))))
 		if fresh and not _opening_pending and not opening.running():
 			card.unfurl(BattlePace.real_seconds(PANEL_UNFURL_SECONDS))
 	for slot: Control in _flank_slots:
@@ -1987,7 +1987,7 @@ func _present_versus() -> void:
 		return
 	var seconds: float = BattlePace.real_seconds(float(data.get("seconds", 0.0))) * (float(data.get("short", 0.5)) if opening.kind == BattleStageOpening.Kind.SHORT else 1.0)
 	var colours: Dictionary = BattleArena.data().get("sides", {})
-	var mine: Dictionary = {"name": player.display_name, "line": "", "bust": _portrait_of(player.participant_id, false), "colour": Color(String(colours.get("mine", "4f8f78")))}
+	var mine: Dictionary = {"name": player.display_name, "line": "", "bust": _portrait_of(player.participant_id, false), "colour": Color(String(colours.get("mine", "b0793c")))}
 	var theirs: Array[Dictionary] = []
 	for value: BattleParticipantProjection in _projection.participants():
 		if not value.hostile_to_player:
@@ -2624,7 +2624,7 @@ func _tool_button(tag: String, parent: Control, handler: Callable) -> Button:
 	# The compact sizes are floors. Let the button reserve the translated word and both rims.
 	button.custom_minimum_size.y = STRIP_ROW_HEIGHT
 	button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
-	BattleMovePlaque.dress_plain(button)
+	BrushLook.dress(button, BrushLook.Role.SIDE, false, BattleMovePlaque.PLAIN_PAD)
 	button.pressed.connect(handler)
 	parent.add_child(button)
 	return button

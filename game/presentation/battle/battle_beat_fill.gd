@@ -54,7 +54,7 @@ func _ready() -> void:
 func play(from: Rect2, to: Rect2, colour: Color, glyph: String, seconds: float, title: String = "", count: int = 1) -> bool:
 	if seconds <= 0.0 or to.size == Vector2.ZERO:
 		return false
-	_plays.append({"from": from, "to": to, "count": count, "colour": colour, "glyph": glyph, "title": title, "t": 0.0, "seconds": seconds, "landed": false, "seed": hash(title) + _plays.size()})
+	_plays.append({"from": from, "to": to, "count": count, "colour": colour, "glyph": glyph, "title": title, "t": 0.0, "seconds": seconds, "landed": false, "seed": hash(title) + _plays.size(), "stroke": Brush.seed_of(title)})
 	set_process(true)
 	queue_redraw()
 	return true
@@ -232,36 +232,34 @@ func _draw_flight(entry: Dictionary) -> void:
 				draw_rect(Rect2(dot - Vector2(side, side) * 0.5, Vector2(side, side)), Color(colour.lightened(0.25), 0.8 * (1.0 - age)))
 	for n: int in range(AFTERIMAGES, 0, -1):
 		var behind: float = maxf(0.0, t - 0.035 * n)
-		_draw_plaque(plaque_at(from, to, behind), tilt_at(from, to, behind), turn_at(behind), colour, 0.16 * (AFTERIMAGES + 1 - n), turned_over(behind), sin(flight(behind) * PI), "", "")
-	_draw_plaque(plaque_at(from, to, t), tilt_at(from, to, t), turn_at(t), colour, 1.0, turned_over(t), sin(near * PI), entry["glyph"], entry["title"])
+		_draw_plaque(plaque_at(from, to, behind), tilt_at(from, to, behind), turn_at(behind), colour, 0.16 * (AFTERIMAGES + 1 - n), turned_over(behind), sin(flight(behind) * PI), "", "", int(entry["stroke"]), from.size)
+	_draw_plaque(plaque_at(from, to, t), tilt_at(from, to, t), turn_at(t), colour, 1.0, turned_over(t), sin(near * PI), entry["glyph"], entry["title"], int(entry["stroke"]), from.size)
 	# Lifted: a breath of light round it as it leaves the button.
 	if t < LIFT * 2.0:
 		var breath: float = 1.0 - t / (LIFT * 2.0)
 		draw_rect(plaque_at(from, to, t).grow(3.0 + 10.0 * (1.0 - breath)), Color(BattleMovePlaque.WHITE_LIGHT, 0.7 * breath), false, 2.0)
 
 
-## The plaque in flight, `turn` wide (it turns over on its way): its wood face — the button's
-## dark wood, its edge lit, its corner seal — until it has turned `over`, then its seal face, the
-## tag's colour; the move's name on both. `high` (0..1) is how far it stands off the panel.
-func _draw_plaque(box: Rect2, tilt: float, turn: float, colour: Color, alpha: float, over: bool, high: float, glyph: String, title: String) -> void:
+## The move's stroke in flight, `turn` wide (it turns over on its way): the button's light wood
+## with its corner seal until it has turned `over`, then the tag's colour; the move's name on
+## both. `high` (0..1) is how far it stands off the panel. One stroke is made and scaled as it goes.
+func _draw_plaque(box: Rect2, tilt: float, turn: float, colour: Color, alpha: float, over: bool, high: float, glyph: String, title: String, sd: int, made: Vector2) -> void:
 	var local := Rect2(-box.size * 0.5, box.size)
-	var cut: float = minf(BattleMovePlaque.CUT, local.size.y * 0.2)
-	var shape: PackedVector2Array = BattleMovePlaque.cut_box(local, cut, cut)
-	var body: Color = colour if over else BattleMovePlaque.WOOD
+	var on: RID = get_canvas_item()
+	var word := Vector2(BattleMovePlaque.WORD_INSET, made.x - BattleMovePlaque.WORD_INSET)
+	var laid := func(at: Vector2, tint: Color) -> void:
+		draw_set_transform_matrix(Transform2D(tilt, Vector2(turn, 1.0), 0.0, at) * Transform2D(0.0, box.size / made, 0.0, local.position))
+		Brush.lay(on, Brush.whole(made, tint, sd, BattleMovePlaque.TAIL, false, word))
+	var body: Color = colour if over else BattleMovePlaque.STROKE.lightened(0.14)
 	if alpha >= 1.0:
 		# Its shadow on the panel, further off the higher it is.
 		var drop: float = 4.0 + 8.0 * high
-		draw_set_transform(box.get_center() + Vector2(drop * 0.5, drop), tilt, Vector2(turn, 1.0))
-		draw_colored_polygon(shape, Color(0, 0, 0, 0.35))
-	draw_set_transform(box.get_center(), tilt, Vector2(turn, 1.0))
-	draw_colored_polygon(shape, Color(body, alpha))
+		laid.call(box.get_center() + Vector2(drop * 0.5, drop), Color(0, 0, 0, 0.35))
+	laid.call(box.get_center(), Color(body, alpha))
 	if alpha < 1.0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
-	var edge: PackedVector2Array = shape.duplicate()
-	edge.append(shape[0])
-	draw_polyline(edge, BattleMovePlaque.EDGE_LIT if not over else colour.lightened(0.45), 2.0)
-	draw_line(local.position + Vector2(cut, 2.5), Vector2(local.end.x - cut, local.position.y + 2.5), Color(BattleMovePlaque.WHITE_LIGHT, 0.5), 1.0)
+	draw_set_transform(box.get_center(), tilt, Vector2(turn, 1.0))
 	if _font != null and turn > 0.3:
 		if not over:
 			var side: float = minf(BattleMovePlaque.SEAL_LIT, local.size.y * 0.42)

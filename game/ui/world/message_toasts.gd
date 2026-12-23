@@ -29,6 +29,9 @@ const LINGER_MAX: float = 14.0
 const LINGER_PER_CHARACTER: float = 0.08
 const PLAIN_TEXT: Color = SharedGameplayUI.PLAIN_LOG_COLOR
 const ACCENT: Color = UiPalette.GOLD
+## Dark enough for every ES2 colour a line comes in (SharedGameplayUI.ES2_COLORS).
+const GROUND := Color("3e2718fc")
+const GROUND_FOOT := Color("4a2e1cef")
 
 
 ## One message: its text and colour (`colored`: an ES2 colour, not the plain text one).
@@ -210,7 +213,7 @@ func _draw_toast(toast: Toast) -> void:
 	var c := toast.panel
 	var h := c.size.y
 	var area := Rect2(Vector2.ZERO, c.size)
-	HudArt.Ink.grad(c, area, Color("162e2efc"), Color("223b37ef"))
+	HudArt.Ink.grad(c, area, GROUND, GROUND_FOOT)
 	c.draw_rect(area.grow(-1), Color("c2965d"), false)
 	var colored := toast.entry != null and toast.entry.colored
 	c.draw_rect(Rect2(3, 3, 28, h - 6), HudArt.RED if colored else Color("937039"))

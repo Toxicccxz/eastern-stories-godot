@@ -3,7 +3,7 @@ extends Control
 
 ## The prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」,「交互闪光点」): under the
 ## target (SharedUiNearby.target_focus()) the key and what it does (交互, or a door's 打开 …) on a
-## dark plate; 界面重做 3 moved it from over the thing, where it covered the name over its head
+## stroke of ink, written anew when it is another's; 界面重做 3 moved it from over the thing, where it covered the name over its head
 ## and the bubble. No ring round the target (owner, 2026-11-11; DECISIONS「交互闪光点」). Drawn
 ## over the map, under the HUD's panels; hidden while a panel, the menu or a fight has the screen.
 ## A click or tap on the prompt is E.
@@ -43,7 +43,7 @@ func _ready() -> void:
 	theme = GameTheme.shared()
 	_prompt = PanelContainer.new()
 	_prompt.name = "FocusPrompt"
-	_prompt.theme_type_variation = &"ToastPanel"
+	_prompt.add_theme_stylebox_override("panel", BrushLook.worn(BrushLook.Role.TAB, true, true, Vector4(14, 7, 20, 8)))
 	_prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	_prompt.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_prompt.gui_input.connect(_on_prompt_input)
@@ -106,7 +106,10 @@ func _process(delta: float) -> void:
 		_since_refresh = 0.0
 		_focus = _ui.nearby.target_focus()
 		if _focus != null:
-			_prompt_text.text = _focus.title
+			if _prompt_text.text != _focus.title:
+				_prompt_text.text = _focus.title
+				_prompt.set_meta(&"brush_words", _focus.title)
+				BrushBox.write(_prompt)
 	var at: Vector2 = Vector2.INF if _focus == null else _focus.at()
 	if not at.is_finite():
 		_hide()

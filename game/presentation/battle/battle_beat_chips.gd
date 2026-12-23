@@ -30,8 +30,8 @@ const PAD := Vector2(8, 5)
 const COMPACT_PAD := Vector2(8, 3)
 const SLIDE_PX: float = 24.0
 const GROOVE := UiPalette.EBONY_SIDE
-const FREE_FACE := Color("112723")
-const FREE_LINE := UiPalette.PATINA
+const FREE_FACE := Color("2a1a10")
+const FREE_LINE := UiPalette.OURS
 const INK := Color("1d1612")
 const STRUCK := Color("5e5852")
 const GOLD := UiPalette.LANTERN
@@ -39,7 +39,7 @@ const SOURCE_TEXT := Color("f2d27a")
 const SHORT := Color("c0392b")
 ## What a spent beat is painted: the four tags, 平, a perform, an order, busy / wait.
 const COLORS: Dictionary[StringName, Color] = {
-	CombatMoveTags.QUICK: Color("177968"), CombatMoveTags.HEAVY: UiPalette.LACQUER,
+	CombatMoveTags.QUICK: Color("8a7628"), CombatMoveTags.HEAVY: UiPalette.LACQUER,
 	CombatMoveTags.FEINT: Color("865992"), CombatMoveTags.GUARD: Color("436d94"),
 	CombatBeatRules.COST_PLAIN: Color("c9b48a"), CombatBeatRules.COST_STANCE: Color("7a6034"),
 	CombatBeatRules.COST_EXERT: Color("7a6034"), CombatBeatRules.COST_ITEM: Color("7a6034"),

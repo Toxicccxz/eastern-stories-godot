@@ -799,7 +799,7 @@ func _hold_plaque(tree: SceneTree) -> void:
 	var hold: Button = panel.hold_button
 	var cost: Label = hold.get_node("Cost") as Label
 	check(hold.visible and not hold.disabled and hold.text == "按刀" and cost.text == "1拍" and hold.tooltip_text.contains("下一回合开始时多一拍") and hold.get_parent() == panel.yield_button.get_parent() and hold.get_index() == panel.yield_button.get_index() - 1, "按刀 stands before 收势, 1 拍 in its corner, saying what it does: %s" % hold.tooltip_text)
-	check(hold.get_theme_stylebox(&"normal") is StyleBoxFlat and (hold.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color == BattleMovePlaque.WOOD, "a plaque of the panel's wood")
+	check(hold.get_theme_stylebox(&"normal") is BrushBox and (hold.get_theme_stylebox(&"normal") as BrushBox).tint == BattleMovePlaque.STROKE, "a stroke of the panel's ink")
 	check(panel.chips.earnable() and panel.chips.earn_hint() == "按刀一拍，下回合多 1 拍", "the dashed slot says how 蓄's hand comes: " + panel.chips.earn_hint())
 	var pressed: Array[int] = [0]
 	panel.hold_requested.connect(func() -> void: pressed[0] += 1)
@@ -841,7 +841,7 @@ func _mode_looks_and_one_size(tree: SceneTree) -> void:
 	var spar: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.SPAR)
 	var lethal: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.LETHAL)
 	var lesson: BattleModeLook = BattleModeLook.of(CombatEncounterMode.Value.LESSON)
-	check(spar.title == "切磋" and spar.motto == "点到为止" and spar.scrim == UiPalette.SCRIM_SPAR and spar.accent == UiPalette.PATINA and not spar.outlined, "切磋: 点到为止, the light shade, patina")
+	check(spar.title == "切磋" and spar.motto == "点到为止" and spar.scrim == UiPalette.SCRIM_SPAR and spar.accent == UiPalette.OURS and not spar.outlined, "切磋: 点到为止, the light shade, our side's brass")
 	check(lethal.title == "死斗" and lethal.motto == "生死各安天命" and lethal.scrim == UiPalette.SCRIM_LETHAL and lethal.accent == UiPalette.LACQUER and lethal.outlined, "死斗: 生死各安天命, the blood-dark shade, lacquer")
 	check(lesson.title == "拆招" and lesson.motto == "三合为限" and lesson.scrim == UiPalette.SCRIM_SPAR and lesson.accent == UiPalette.GOLD, "拆招: 三合为限, gold")
 	check(BattleModeLook.of(CombatEncounterMode.Value.SCRIPTED).title == "交手" and BattleModeLook.of(CombatEncounterMode.Value.SCRIPTED).motto.is_empty(), "a story fight: 交手, no line")

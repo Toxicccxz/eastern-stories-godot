@@ -167,9 +167,7 @@ func _draw_plaque(hot: bool) -> void:
 	var box := Rect2(Vector2.ZERO, size).grow(-1)
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
 	if hot:
-		draw_rect(box, UiPalette.LACQUER)
-		# On a two-line slip keep the gold frame outside both lines.
-		draw_rect(box if _wrapped_height > size.y / 2 else box.grow(-3), Color("e6ad65"), false, 1)
+		Brush.stroke(get_canvas_item(), box.grow_individual(2, 0, 5, 0), UiPalette.STROKE_INK, 1.0, Brush.seed_of(entry.key), 12.0)
 	elif not learned:
 		_dashed_rect(box.grow(-2), Color("ae8959"))
 	else:
@@ -297,7 +295,10 @@ func _side_label(centre: Vector2, hot: bool) -> void:
 	var x: float = centre.x - GLYPH_RADIUS - LABEL_GAP + 8 - width if flip else centre.x + GLYPH_RADIUS + LABEL_GAP - 8
 	# Mask the branch or meridian behind each name, including an unselected one.
 	var paper := Color("f7e8c4e6")
-	draw_rect(Rect2(Vector2(x - 3, centre.y - 12), Vector2(width + 6, 24)), UiPalette.LACQUER if hot else paper)
+	if hot:
+		Brush.stroke(get_canvas_item(), Rect2(x - 9, centre.y - 13, width + 22, 26), UiPalette.STROKE_INK, 1.0, Brush.seed_of(entry.key), 12.0, false, Vector2(9, 9 + width))
+	else:
+		draw_rect(Rect2(Vector2(x - 3, centre.y - 12), Vector2(width + 6, 24)), paper)
 	draw_string(font, Vector2(x, baseline), text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _text_colour())
 
 

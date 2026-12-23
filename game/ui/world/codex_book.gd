@@ -6,7 +6,7 @@ const DARK := Color("30231a")
 const FADE := Color("7c572f")
 const GOLD := Color("d2af6c")
 const RED := Color("9f3221")
-const GREEN := Color("264945")
+const BROWN := Color("6b4428")
 const PAPER := Color("f8eac9")
 const RIM := Color("b0884f")
 
@@ -24,7 +24,7 @@ func _draw() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 886
-	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("203235"), Color("375752"), true)
+	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("6e4429"), Color("95623b"), true)
 	for y: int in range(0, 89, 18):
 		for x: int in range(y % 36, int(size.x), 36):
 			for radius: int in [6, 12, 17]:
@@ -56,7 +56,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), GameTheme.brush_font(), 39 if GameTheme.brush_hand else 22, PAPER)
 	var boxes := _directory_boxes()
-	_heading(section, boxes[0], GameTheme.text_font(), GameTheme.BODY_SIZE, GREEN)
+	_heading(section, boxes[0], GameTheme.text_font(), GameTheme.BODY_SIZE, BROWN)
 	_heading(index, boxes[1], GameTheme.text_font(), GameTheme.BODY_SIZE, FADE)
 
 
@@ -92,19 +92,10 @@ func _rim(rect: Rect2) -> void:
 
 static func button(item: Button, tab: bool) -> void:
 	item.set_meta(TitleMenuFx.NO_ARROW, true)
-	var ink: Color = PAPER if tab else DARK
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var pressed: bool = state.ends_with("pressed")
-		var fill: Color = RED if pressed else Color.TRANSPARENT
-		if state.begins_with("hover"):
-			fill = RED.lightened(0.1) if pressed else Color("cd93404d")
-		var style := Art.box(fill, GOLD if pressed else Color("ae7c4360"), 1, 9)
-		if not pressed:
-			style.set_border_width_all(0)
-			style.border_width_bottom = 1
-		item.add_theme_stylebox_override(state, style)
-		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", PAPER if pressed else ink)
-	item.add_theme_stylebox_override("focus", Art.box(Color.TRANSPARENT, Color("ffcb6d") if tab else Color("6d3816"), 2))
+	if tab:
+		BrushLook.dress(item, BrushLook.Role.TAB, false, Vector4(9, 4, 9, 4))
+	else:
+		BrushLook.dress_ruled(item, true, Vector4(9, 2, 12, 2))
 	item.add_theme_constant_override("h_separation", 10)
 	item.add_theme_constant_override("icon_max_width", 40)
 	item.add_theme_font_size_override("font_size", 18)

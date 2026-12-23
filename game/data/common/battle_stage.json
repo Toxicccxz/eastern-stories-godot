@@ -32,10 +32,10 @@
 		"stagger": 0.92
 	},
 	"sides": {
-		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (铜绿), theirs the other (朱漆): the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade.",
-		"mine": "4f8f78",
+		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (旧铜), theirs the other (朱漆): the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade.",
+		"mine": "b0793c",
 		"theirs": "c8402a",
-		"name_mine": "9fdcc4",
+		"name_mine": "f2deb2",
 		"name_theirs": "f39a80"
 	},
 	"panels": {

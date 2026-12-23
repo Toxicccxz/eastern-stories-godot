@@ -10,7 +10,7 @@ const PAD: float = 3.0
 var pair_name: String = ""
 var pair_value: String = ""
 var name_colour: Color = HudArt.PEN
-var value_colour: Color = HudArt.JADE
+var value_colour: Color = HudArt.BROWN
 ## Dots from the name to the value (a wide row); off for a narrow cell.
 var leader: bool = true
 ## Lit with what it names (a gift's ray).

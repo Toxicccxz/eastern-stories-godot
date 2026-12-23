@@ -8,10 +8,10 @@ const Book := HudArt.Book
 ## ES2 hues on light paper. Toasts and combat retain the bright palette on dark wood.
 const COLORS: Dictionary[StringName, Color] = {
 	ColoredLine.HIR: HudArt.RED, ColoredLine.HIY: Color("94501c"),
-	ColoredLine.HIC: Color("155b66"), ColoredLine.HIW: Color("241512"),
-	ColoredLine.HIM: Color("893864"), ColoredLine.HIG: Color("266044"),
-	ColoredLine.HIB: Color("354e89"), ColoredLine.CYN: Color("205454"),
-	ColoredLine.RED: Color("772320"), ColoredLine.GRN: Color("345127"),
+	ColoredLine.HIC: Color("3b566e"), ColoredLine.HIW: Color("241512"),
+	ColoredLine.HIM: Color("893864"), ColoredLine.HIG: Color("55601f"),
+	ColoredLine.HIB: Color("354e89"), ColoredLine.CYN: Color("4a5a62"),
+	ColoredLine.RED: Color("772320"), ColoredLine.GRN: Color("4d5526"),
 }
 
 class Entry:
@@ -176,7 +176,7 @@ func _heading() -> void:
 func _record(row: Control, entry: Entry) -> void:
 	var h := row.size.y
 	var w := row.size.x
-	var stamp: Color = HudArt.RED if not entry.place.is_empty() else COLORS.get(entry.color, HudArt.JADE)
+	var stamp: Color = HudArt.RED if not entry.place.is_empty() else COLORS.get(entry.color, HudArt.BROWN)
 	if row.get_index() % 2 == 0:
 		row.draw_rect(Rect2(0, 0, w - 10, h), Color("cc8f4121"))
 	row.draw_rect(Rect2(90, 0, 1, h), Color("b79965"))

@@ -26,8 +26,8 @@ const SHEET_LEAST: Vector2 = Vector2(300.0, 240.0)
 const OPEN_SECONDS: float = 0.22
 const SLIDE: float = 90.0
 ## How far everything round the page's paper steps back, and the title round the sheet.
-const SHADE: float = 0.62
-const SHADE_SHEET: float = 0.5
+const SHADE: float = 0.5
+const SHADE_SHEET: float = 0.4
 ## The note a question is asked on: no narrower, and this far inside the screen.
 const NOTE_LEAST: float = 300.0
 const BACK_SIZE: Vector2 = Vector2(104.0, 34.0)
@@ -70,7 +70,7 @@ func _init() -> void:
 	_back.name = "SlotBack"
 	_back.text = "返回"
 	_back.theme = PaperTheme.shared()
-	_back.theme_type_variation = &"PaperButton"
+	_back.theme_type_variation = &"QuietButton"
 	_back.pressed.connect(func() -> void: cancelled.emit())
 	add_child(_back)
 	InputGlyphs.decorate(_back, &"ui_cancel")
@@ -402,17 +402,16 @@ func _take_over() -> void:
 	_laid.clear()
 
 
-## 返回 as high as its place: a sheet's foot has room for the plaque as it is, the heading's
+## 返回 as high as its place: a sheet's foot has room for the word as it is, the heading's
 ## line on the page's paper for a lower one.
 func _dress_back() -> void:
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+	for state: String in BrushLook.STATES:
 		_back.remove_theme_stylebox_override(state)
 		if not _hosted:
 			continue
-		var low: StyleBoxFlat = PaperTheme.shared().get_stylebox(state, &"PaperButton").duplicate()
-		var sunk: bool = low.border_width_top > 0
-		low.content_margin_top = BACK_LOW_MARGINS.y if sunk else BACK_LOW_MARGINS.x
-		low.content_margin_bottom = BACK_LOW_MARGINS.x if sunk else BACK_LOW_MARGINS.y
+		var low: StyleBox = PaperTheme.shared().get_stylebox(state, &"QuietButton").duplicate()
+		low.content_margin_top = BACK_LOW_MARGINS.x
+		low.content_margin_bottom = BACK_LOW_MARGINS.y
 		_back.add_theme_stylebox_override(state, low)
 
 

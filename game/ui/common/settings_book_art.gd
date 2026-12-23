@@ -148,37 +148,18 @@ static func box(fill: Color, edge: Color, border: int = 1, margin: int = 0) -> S
 	return style
 
 
-static func rim(button: Button) -> void:
-	var outline := box(Color.TRANSPARENT, RED, 2)
-	outline.set_expand_margin_all(3)
-	button.add_theme_stylebox_override("focus", outline)
-
-
-static func button(item: Button, rect: Rect2, primary: bool = false) -> void:
+static func button(item: Button, rect: Rect2, role: BrushLook.Role = BrushLook.Role.SIDE) -> void:
 	item.set_meta(TitleMenuFx.NO_ARROW, true)
-	var base := RED if primary else Color("dac399")
-	var edge := UiPalette.LACQUER_SIDE if primary else Color("af8d5b")
-	var text := UiPalette.LIGHT_TEXT if primary else UiPalette.INK
-	for state: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
-		var style := box(base if state == "normal" else base.lightened(0.1), edge, 1, 8)
-		if state == "disabled":
-			style.bg_color = Color(base, 0.26)
-			style.border_color = Color(edge, 0.4)
-		if primary:
-			style.border_width_bottom = 3
-		item.add_theme_stylebox_override(state, style)
-		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", Color(DIM, 0.65) if state == "disabled" else text)
-	item.add_theme_color_override("font_focus_color", text)
+	BrushLook.dress(item, role, true, Vector4(8, 0, 8, 0))
 	item.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	item.set_meta(ASKED, 20)
 	item.set_meta(TAKEN, 20)
 	item.clip_text = true
-	rim(item)
 	place(item, rect)
 
 
 static func backdrop(c: Control) -> void:
-	Ink.grad(c, Rect2(Vector2.ZERO, c.size), Color("201e1cce"), Color("201209ee"), true)
+	Ink.grad(c, Rect2(Vector2.ZERO, c.size), Color("4a3221c0"), Color("3a2415dd"), true)
 
 
 static func line(c: Control, x: float, y: float, width: float, color: Color) -> void:
@@ -193,12 +174,12 @@ static func paper(c: Control, split: float) -> void:
 	var sheet := Rect2(56, 46, 1168, 622)
 	for i: int in 10:
 		c.draw_rect(Rect2(60, 59, 1168, 622).grow(i * 2.0), Color(0, 0, 0, 0.037))
-	c.draw_rect(sheet.grow(17), Color("241b13"))
-	c.draw_rect(sheet.grow(15), Color("2a4948"))
+	c.draw_rect(sheet.grow(17), Color("4a2f1c"))
+	c.draw_rect(sheet.grow(15), Color("85532f"))
 	c.draw_rect(sheet.grow(11), Color("c8a469"), false, 2)
 	for y: int in range(37, 680, 8):
 		for x: int in [45, 1233]:
-			c.draw_rect(Rect2(x, y, 3, 3), Color("537575"))
+			c.draw_rect(Rect2(x, y, 3, 3), Color("a9783f"))
 	for i: int in 5:
 		c.draw_rect(Rect2(52 + i, 50 - i, 1176 - 2 * i, 626 - i), Color("97734f"))
 		c.draw_rect(Rect2(53 + i, 50 - i, 1174 - 2 * i, 624 - i), Color("d6b57c"))

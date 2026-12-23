@@ -69,6 +69,7 @@ func _init() -> void:
 	add_child(actions)
 	confirm_button = _button(actions, "Confirm")
 	cancel_button = _button(actions, "Cancel")
+	cancel_button.theme_type_variation = &"QuietButton"
 	confirm_button.pressed.connect(_answer.bind(true))
 	cancel_button.pressed.connect(_answer.bind(false))
 	InputGlyphs.decorate(cancel_button, cancel_action)
@@ -95,7 +96,7 @@ const DETAIL_COLOR: Color = UiPalette.MUTED
 ## Asks. `text` is the question (a source text, or one already put together in the
 ## shown language); `choice` and `cancel` are source texts the buttons translate;
 ## `about` (in the shown language) goes above the question. A `danger` choice (one that
-## loses something) wears the dark lacquer, any other the vermilion (GameTheme).
+## loses something) is a stroke of dark red, any other of vermilion (BrushLook).
 func ask(text: String, choice: String, cancel: String = "取消", about: String = "", danger: bool = false) -> void:
 	confirm_button.theme_type_variation = &"DangerButton" if danger else &"PrimaryButton"
 	detail.text = ShownText.of(about)
@@ -119,7 +120,7 @@ func tell(text: String, acknowledge: String = "确定") -> void:
 
 ## A question with several answers (an act's `questions`, 番坊 B: the 拜火祠's 火前问话): one
 ## button an answer (`chosen` with its index), then `cancel` (取消 / 走开, which answers
-## `cancelled` as ever). The answers are plain wood: none is the safe or the dear one.
+## `cancelled` as ever). The answers are plain strokes: none is the safe or the dear one.
 ## `greyed`: the indices shown greyed, not to be picked (an option not open yet, saying why).
 func ask_choices(text: String, choices: Array[String], cancel: String = "取消", about: String = "", greyed: Array[int] = []) -> void:
 	detail.text = ShownText.of(about)

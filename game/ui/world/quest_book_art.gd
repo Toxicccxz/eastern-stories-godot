@@ -1,8 +1,8 @@
 extends RefCounted
 ## Stationary cloth and paper. Only the birds and the traveller's mark redraw each frame.
 const Ink := preload("res://ui/common/new_game_ink.gd")
-const JADE := Color("204543")
-const NIGHT := Color("132e30")
+const BROWN := Color("6b4428")
+const NIGHT := Color("2f1a10")
 const PALE := Color("ffefcf")
 const DARK := Color("31251b")
 const TEA := Color("72502d")
@@ -37,14 +37,14 @@ static func binding(c: Control, split: float, title: String) -> void:
 			c.draw_rect(Rect2(a - 5, b - 5, 10, 10), tint, false, 1)
 			Ink.diamond(c, Vector2(a, b), 2.3, tint)
 	var cloth := Rect2(0, 0, split, h)
-	Ink.grad(c, cloth, Color("314f48"), NIGHT, true)
+	Ink.grad(c, cloth, Color("9c633b"), Color("6e4429"), true)
 	for y: int in range(12, int(h) - 2, 9):
 		for x: int in range(13 + (y % 18), int(split) - 11, 27):
 			for radius: float in [4, 8, 12]:
 				c.draw_arc(Vector2(x, y), radius, -PI, 0, 18, Color("d9cf9712") if y < 60 or y > h - 66 else Color("d9cf9707"))
 	c.draw_rect(cloth.grow(-4), Color("e8c07a9b"), false, 1)
 	Ink.grad(c, Rect2(split, 2, 41, h - 4), Color("73452150"), Color("996d4100"))
-	Ink.grad(c, Rect2(split - 34, 0, 34, h), Color("17262a00"), Color("121f2566"))
+	Ink.grad(c, Rect2(split - 34, 0, 34, h), Color("24160d00"), Color("1c100966"))
 	for dx: int in [-2, 0, 2]:
 		c.draw_rect(Rect2(split + dx, 0, 2, h), DARK if dx == 0 else BRASS)
 	for y: int in range(31, int(h) - 13, 49):
@@ -62,7 +62,7 @@ static func binding(c: Control, split: float, title: String) -> void:
 	for i: int in 2:
 		var at := Vector2(split - 55 + i * 11, 29)
 		Ink.diamond(c, at, 3 + i * 2, GOLD)
-		Ink.diamond(c, at, 1 + i * 2, JADE)
+		Ink.diamond(c, at, 1 + i * 2, BROWN)
 
 
 static func words(c: Control, title: String, rect: Rect2, tint: Color, brush: int = 0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> void:
@@ -84,17 +84,6 @@ static func pin(c: Control, pt: Vector2, ink: Color) -> void:
 	c.draw_circle(pt - Vector2(0, 3), 2.5, ink)
 
 
-static func stroke(c: Control, tint: Color, inset: int = 0) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 53
-	for y: int in range(inset, int(c.size.y) - inset):
-		var k := absf(2 * y / c.size.y - 1)
-		var over := k * k * 5 + rng.randf_range(0, 2)
-		c.draw_rect(Rect2(over, y, c.size.x - over - rng.randf_range(4, 16) - k * 4, 1.3), tint)
-		if rng.randf() < 0.73:
-			c.draw_rect(Rect2(c.size.x - 13, y, 10 * rng.randf(), 1), Color(tint, rng.randf()))
-
-
 static func hills(c: Control) -> void:
 	var width := int(c.size.x)
 	var ground := int(c.size.y) - 5
@@ -109,7 +98,7 @@ static func hills(c: Control) -> void:
 	noise.frequency = 0.009
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2544
-	var shades: Array[Color] = [Color("c6ba98"), Color("95a087"), Color("597b72"), Color("2c5652"), Color("183d3f")]
+	var shades: Array[Color] = [Color("e3cda0"), Color("cfae7e"), Color("aa8055"), Color("7d5537"), Color("553721")]
 	for k: int in shades.size():
 		var tint: Color = shades[k]
 		noise.seed = 1783 + k * 5
@@ -126,7 +115,7 @@ static func hills(c: Control) -> void:
 		if k < 4:
 			Ink.grad(c, Rect2(1, top + 89 * (0.25 + 0.125 * k), width - 3, 23), Color("faefca00"), Color("f6e8c5b0"), true)
 	c.draw_set_transform(Vector2(roundf(width * 0.67), top + 56), 0)
-	c.draw_rect(Rect2(-1, -39, 2, 43), JADE)
+	c.draw_rect(Rect2(-1, -39, 2, 43), BROWN)
 	for j: int in 3:
 		var py := -32 + j * 9
 		var half := 9 + 2 * j
@@ -135,8 +124,8 @@ static func hills(c: Control) -> void:
 			c.draw_rect(Rect2(-e, py + m, e * 2, 1), NIGHT)
 		for d: int in [-1, 1]:
 			c.draw_rect(Rect2(half * d - 1, py + 4, 3, 2), NIGHT)
-		c.draw_rect(Rect2(-half + 4, py + 6, half * 2 - 8, 6 if j < 2 else 22), JADE)
+		c.draw_rect(Rect2(-half + 4, py + 6, half * 2 - 8, 6 if j < 2 else 22), BROWN)
 		for xx: int in [-3, 1]:
 			c.draw_rect(Rect2(xx, py + 6, 2, 3), GOLD)
 	c.draw_set_transform(Vector2.ZERO)
-	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("133b3900"), Color("112c2def"), true)
+	Ink.grad(c, Rect2(1, ground - 44, width - 3, 44), Color("55372100"), Color("402818ef"), true)

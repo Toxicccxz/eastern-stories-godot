@@ -1,41 +1,40 @@
 class_name BattleMovePlaque
 extends Button
 
-## 战斗观感 C (DECISIONS「战斗观感 C」): a move's button on the fight's panel, drawn by itself as
-## a plaque of dark wood with its corners cut — its place, its size and what pressing it does
-## are the panel's and never change:
-## - the tag colours its face, with a small mark in its corner;
-## - pointed at (hovered or focused): it rises a little, its edge turns gold with a glint running
-##   round it once, the mark brightens, ink of the tag's colour washes in behind the name and a brush
-##   line is drawn under it;
-## - pressed: it sinks, a white light crosses it and ink is thrown from it; while its plaque flies
-##   to the strip (BattleBeatFill) it is the hollow the plaque left, the plaque set back as the
-##   stamp settles;
+## 战斗观感 C, 一笔 (DECISIONS「战斗观感 C」,「一笔」): a move's button on the fight's panel, drawn
+## by itself as a stroke of thinned ink on the planks, each its own — its place, its size and what
+## pressing it does are the panel's and never change:
+## - a trace of the tag's colour in the stroke;
+## - pointed at (hovered or focused): it rises a little, a lighter stroke is written over it, a
+##   brush line of the tag's colour under the name and a pale one under the whole;
+## - pressed: it sinks, a white light crosses it and ink is thrown from it; while its stroke flies
+##   to the strip (BattleBeatFill) only a trace is left, written again as the stamp settles;
 ## - only while it is pointed at: a vermilion 克 stamped on its corner when its tag beats the
 ##   target's opening (a cold 怕 when the opening beats it).
 ## Presentation only: a verdict is shown for the one button pointed at, never for the others.
 
-const WOOD := UiPalette.BUTTON_SIDE
-const WOOD_FOOT := UiPalette.EBONY_SIDE
-const WOOD_SHORT := UiPalette.EBONY
+const STROKE := UiPalette.STROKE_DEEP
 const HOLLOW := UiPalette.OUTLINE
 const LACQUER := UiPalette.LACQUER
 const EDGE := UiPalette.BUTTON_BRASS
-const EDGE_LIT := UiPalette.LANTERN
+const EDGE_LIT := UiPalette.LIGHT_TEXT
 const EDGE_COLD := Color("7f8a93")
 const VERMILION := Color("d43a1f")
 const FEAR := Color("6f8496")
 const WHITE_LIGHT := Color("fff4dc")
-const CUT: float = 5.0
 const SEAL_LIT: float = 18.0
 const STAMP: float = 22.0
 const RISE: float = 2.0
 const HOVER_SECONDS: float = 0.12
-const GLINT_SECONDS: float = 0.38
+const WRITE_SECONDS: float = 0.2
 const SWEEP_SECONDS: float = 0.26
 const STAMP_SECONDS: float = 0.14
 const BREATH_SECONDS: float = 0.9
 const INK_DOTS: int = 9
+const PLAIN_PAD := Vector4(10, 4, 10, 5)
+## The stroke's dry end, and how near the ends the name may come.
+const TAIL: float = 10.0
+const WORD_INSET: float = 8.0
 ## A plaque lower than this holds one line; the room its number takes at the name's left then.
 const SINGLE_LINE_UNDER: float = 34.0
 const NUMBER_ROOM: float = 19.0
@@ -62,7 +61,7 @@ var chosen: bool = false:
 			queue_redraw()
 ## 1 its tag beats the target's opening, -1 the opening beats it, 0 neither (or not pointed at).
 var verdict: int = 0
-## Mouse and keyboard can point at different buttons. Only one preview gets the gold edge.
+## Mouse and keyboard can point at different buttons. Only one preview is lit.
 var another_pointed: bool = false:
 	set(value):
 		if another_pointed != value:
@@ -71,7 +70,8 @@ var another_pointed: bool = false:
 				_wake()
 var _pointed: bool = false
 var _hover: float = 0.0
-var _glint: float = 1.0
+## How far the stroke of being pointed at is written.
+var _inked: float = 1.0
 var _sweep: float = 1.0
 var _stamp: float = 1.0
 var _time: float = 0.0
@@ -126,42 +126,22 @@ func dress(p_tag: StringName, colour: Color, lines: Control, ridge: Control, gra
 	set_process(false)
 
 
-## The panel's other buttons (stances, orders, switches) as plain plaques of the same wood, their
-## corners cut, their edge and words in `accent`: gold-edged when pointed at, lacquer when
-## pressed or held. The theme's variation stays (what the button is); only its boards change.
+## The panel's other buttons (stances, orders, switches): strokes of the same ink, a choice that
+## stays in paper with ink on it. Each has boxes of its own: the panel fits their margins. `accent` tints the words of what is no plain order (a perform,
+## the blade held, 全自动). The theme's variation stays (what the button is).
 static func dress_plain(button: Button, accent: Color = EDGE) -> void:
-	button.add_theme_stylebox_override("normal", _board(WOOD, accent.darkened(0.15), 1))
-	button.add_theme_stylebox_override("hover", _board(WOOD.lightened(0.08), EDGE_LIT, 2))
-	button.add_theme_stylebox_override("pressed", _board(LACQUER, EDGE_LIT, 2))
-	button.add_theme_stylebox_override("hover_pressed", _board(LACQUER.lightened(0.08), EDGE_LIT, 2))
-	button.add_theme_stylebox_override("disabled", _board(WOOD_SHORT, EDGE.darkened(0.5), 1))
-	var focus: StyleBoxFlat = _board(WOOD, EDGE_LIT, 2)
-	focus.draw_center = false
-	focus.shadow_size = 0
-	button.add_theme_stylebox_override("focus", focus)
-	var words: Color = UiPalette.BONE.lerp(accent.lightened(0.35), 0.0 if accent == EDGE else 0.7)
+	BrushLook.dress(button, BrushLook.Role.TOGGLE if button.toggle_mode else BrushLook.Role.SIDE, false, PLAIN_PAD)
+	for state: String in BrushLook.STATES:
+		var box: BrushBox = button.get_theme_stylebox(state).duplicate()
+		if not box.chosen and state != "disabled":
+			box.tint = STROKE.lightened(0.14) if state == "hover" else (LACQUER if box.held else STROKE)
+		button.add_theme_stylebox_override(state, box)
+	if accent == EDGE:
+		return
+	var words: Color = UiPalette.BONE.lerp(accent.lightened(0.35), 0.7)
 	button.add_theme_color_override("font_color", words)
-	button.add_theme_color_override("font_focus_color", words.lightened(0.2))
-	button.add_theme_color_override("font_hover_color", words.lightened(0.2))
-	button.add_theme_color_override("font_pressed_color", Color("ffe9c2"))
-	button.add_theme_color_override("font_hover_pressed_color", Color("ffe9c2"))
-	button.add_theme_color_override("font_disabled_color", UiPalette.DIM)
-
-
-static func _board(body: Color, edge: Color, width: int) -> StyleBoxFlat:
-	var board := StyleBoxFlat.new()
-	board.bg_color = body
-	board.border_color = edge
-	board.set_border_width_all(width)
-	# A radius of one step is a cut corner.
-	board.set_corner_radius_all(6)
-	board.corner_detail = 1
-	board.anti_aliasing = false
-	board.content_margin_left = 8.0
-	board.content_margin_right = 8.0
-	board.content_margin_top = 4.0
-	board.content_margin_bottom = 5.0
-	return board
+	for state: String in ["font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, words.lightened(0.2))
 
 
 ## The lines' room beside the corner mark (after the panel has fitted the button: compact or not).
@@ -186,7 +166,7 @@ func point(p_verdict: int) -> void:
 		return
 	_stamp = 0.0 if p_verdict != 0 else 1.0
 	if not _pointed:
-		_glint = 0.0
+		_inked = 0.0
 	_pointed = true
 	verdict = p_verdict
 	_wake()
@@ -242,7 +222,7 @@ func _lit() -> bool:
 func _process(delta: float) -> void:
 	var target: float = 1.0 if _lit() else 0.0
 	_hover = move_toward(_hover, target, delta / HOVER_SECONDS)
-	_glint = minf(1.0, _glint + delta / GLINT_SECONDS)
+	_inked = minf(1.0, _inked + delta / WRITE_SECONDS)
 	_sweep = minf(1.0, _sweep + delta / SWEEP_SECONDS)
 	_stamp = minf(1.0, _stamp + delta / STAMP_SECONDS)
 	if _away < 1.0:
@@ -254,7 +234,7 @@ func _process(delta: float) -> void:
 	_mark.queue_redraw()
 	# A 克 breathes for as long as it is pointed at.
 	var breathing: bool = _pointed and verdict > 0
-	if _hover == target and _glint >= 1.0 and _sweep >= 1.0 and _stamp >= 1.0 and _away >= 1.0 and not breathing:
+	if _hover == target and _inked >= 1.0 and _sweep >= 1.0 and _stamp >= 1.0 and _away >= 1.0 and not breathing:
 		set_process(false)
 
 
@@ -285,90 +265,43 @@ static func cut_box(box: Rect2, top: float, bottom: float) -> PackedVector2Array
 	])
 
 
-static func _closed(points: PackedVector2Array) -> PackedVector2Array:
-	var line: PackedVector2Array = points.duplicate()
-	line.append(points[0])
-	return line
-
-
-func _edge_colour() -> Color:
-	if verdict < 0:
-		return EDGE_COLD
-	var lit: Color = EDGE.lerp(tag_colour, 0.18).lerp(EDGE_LIT, _hover)
-	return lit.darkened(0.35) if short and _hover <= 0.0 else lit
-
-
 func _body_colour() -> Color:
-	var body: Color = LACQUER if button_pressed or chosen else (WOOD_SHORT if short else WOOD)
-	return body.lerp(HOLLOW, gone())
+	if button_pressed or chosen:
+		return LACQUER
+	if short:
+		return Color(UiPalette.LIGHT_TEXT, 0.12)
+	return STROKE.lerp(tag_colour, 0.16)
 
 
 func _box() -> Rect2:
 	return Rect2(Vector2(0, RISE + roundf(_shift())), size - Vector2(0, RISE)).grow(-1.0)
 
 
-func _cut() -> float:
-	return 4.0 if compact else CUT
-
-
 func _draw() -> void:
 	var box: Rect2 = _box()
-	var cut: float = _cut()
-	var shape: PackedVector2Array = cut_box(box, cut, cut)
-	var body: Color = _body_colour()
+	var sd: int = absi(_grain) % 9973
+	var on: RID = get_canvas_item()
 	var away: float = gone()
-	# What it stands over: darker the higher it has risen.
-	if _hover > 0.0 and not short:
-		draw_colored_polygon(cut_box(Rect2(box.position + Vector2(1, 3), box.size), cut, cut), Color(0, 0, 0, 0.45 * _hover))
-	# Dark polished wood, the grain catching warm light when lifted.
-	var wash: float = 0.0 if short or chosen or button_pressed else (0.35 + 0.55 * _hover) * (1.0 - away)
-	var light: Color = body.lerp(UiPalette.PLANK, wash)
-	var middle: Color = body.lerp(UiPalette.WOOD, wash * 0.48)
-	var foot: Color = body.lerp(WOOD_FOOT, 0.35)
-	draw_polygon(shape, PackedColorArray([light, middle, middle, foot, foot, body, body, light]))
-	_draw_grain(box, away)
-	var edge: Color = _edge_colour().lerp(WOOD_FOOT, 0.7 * away)
-	if short and has_focus() and not another_pointed:
-		for index: int in shape.size():
-			draw_dashed_line(shape[index], shape[(index + 1) % shape.size()], EDGE_LIT, 1.0, 4.0)
-	else:
-		draw_polyline(_closed(shape), edge, 2.0 if _hover > 0.5 else 1.0)
-	if verdict > 0:
-		var breath: float = 0.65 + 0.35 * sin(_time * TAU / BREATH_SECONDS)
-		draw_polyline(_closed(cut_box(box.grow(-3.0), maxf(cut - 2.0, 1.0), maxf(cut - 2.0, 1.0))), Color(VERMILION, minf(1.0, _stamp * 2.0) * breath), 1.0)
-	if _glint < 1.0 and not short:
-		_draw_glint(shape)
+	var body: Color = _body_colour()
+	var held := Vector2(WORD_INSET, box.size.x - WORD_INSET)
+	# Coming or going its strength is another each frame.
+	var whole: float = 1.0 if away <= 0.0 else Brush.PASSING
+	if away > 0.0:
+		Brush.stroke(on, box, Color(HOLLOW, 0.4 * away), whole, sd, TAIL, false, held)
+	if away < 1.0:
+		Brush.stroke(on, box, Color(body, body.a * (1.0 - away)), whole, sd, TAIL, false, held)
+		if _hover > 0.0 and not short:
+			Brush.stroke(on, box, Color(body.lightened(0.16), _hover * (1.0 - away)), _inked if _hover >= 1.0 and away <= 0.0 else minf(_inked, Brush.PASSING), sd + 5, TAIL, false, held)
 	_draw_number(box, away)
-
-
-## A glint running once round the edge as it is pointed at.
-func _draw_glint(shape: PackedVector2Array) -> void:
-	var around: float = 0.0
-	for index: int in shape.size():
-		around += shape[index].distance_to(shape[(index + 1) % shape.size()])
-	var head: float = _glint * around
-	var tail: float = maxf(0.0, head - around * 0.22)
-	var walked: float = 0.0
-	for index: int in shape.size():
-		var a: Vector2 = shape[index]
-		var b: Vector2 = shape[(index + 1) % shape.size()]
-		var length: float = a.distance_to(b)
-		var from: float = clampf(tail - walked, 0.0, length)
-		var to: float = clampf(head - walked, 0.0, length)
-		if to > from:
-			draw_line(a.lerp(b, from / length), a.lerp(b, to / length), Color(WHITE_LIGHT, 0.95 * (1.0 - _glint * 0.5)), 2.0)
-		walked += length
-
-
-func _draw_grain(box: Rect2, away: float) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _grain
-	for n: int in 18:
-		var y: float = box.position.y + floorf(rng.randf_range(3, box.size.y - 3))
-		var x: float = rng.randf_range(box.position.x + CUT, box.end.x - CUT * 2)
-		var reach: float = minf(box.end.x - CUT, x + rng.randf_range(5.0, box.size.x * 0.6))
-		draw_line(Vector2(x, y), Vector2(reach, y), Color(UiPalette.PLANK if n % 2 else HOLLOW, 0.16 * (1.0 - away)))
-	draw_line(box.position + Vector2(CUT, 2), Vector2(box.end.x - CUT, box.position.y + 2), Color(EDGE_LIT, (0.2 + 0.28 * _hover) * (1.0 - away)))
+	# The line under what is pointed at: pale; vermilion, breathing, when it beats the opening,
+	# cold when the opening beats it.
+	if _hover > 0.0:
+		var line := Color(EDGE_LIT, 0.45 if short else 1.0)
+		if verdict > 0:
+			line = Color(VERMILION, 0.65 + 0.35 * sin(_time * TAU / BREATH_SECONDS))
+		elif verdict < 0:
+			line = EDGE_COLD
+		Brush.line(on, Vector2(box.position.x + 6.0, box.end.y - 1.0), box.size.x - 12.0, Color(line, line.a * _hover), _inked if _hover >= 1.0 and verdict <= 0 else minf(_inked, Brush.PASSING), sd)
 
 
 ## The little number is next to the cost, leaving the full width for long move names.
@@ -381,7 +314,6 @@ func _draw_number(box: Rect2, away: float) -> void:
 		centre.y = roundf(box.get_center().y)
 	var tile := Rect2(centre - Vector2(6, 7), Vector2(12, 14))
 	draw_rect(tile, Color(HOLLOW, 0.72 * alpha))
-	draw_rect(tile, Color(EDGE, 0.66 * alpha), false, 1.0)
 	var wide: float = _font.get_string_size(str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(_font, centre + Vector2(-wide * 0.5, 4), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.BUTTON_GOLD, alpha))
 
@@ -393,9 +325,7 @@ func _draw_over() -> void:
 		var from: float = _lines.offset_left
 		var room: float = box.size.x - from - 8.0
 		var y: float = roundf(box.size.y * 0.5) + 2.0 + roundf(_shift())
-		# Thick where the brush is set down, thin where it is lifted.
-		_over.draw_line(Vector2(from, y), Vector2(from + room * _hover * 0.5, y), Color(tag_colour.lightened(0.25), 0.9), 2.0)
-		_over.draw_line(Vector2(from + room * _hover * 0.5, y), Vector2(from + room * _hover, y), Color(tag_colour.lightened(0.25), 0.9), 1.0)
+		Brush.line(_over.get_canvas_item(), Vector2(from, y), room, Color(tag_colour.lightened(0.25), 0.9), _hover, absi(_grain) % 9973 + 1)
 	if _sweep >= 1.0:
 		return
 	# Pressed: the whole plaque lights for the moment, and the white stroke crosses it

@@ -149,24 +149,24 @@ func _draw() -> void:
 	var middle: Vector2 = (size * 0.5).round()
 	var core: float = CORE * grow()
 	# A faint wash picks the chart out from the paper, even at the birth value.
-	draw_colored_polygon(_octagon(middle, reach(), false), Color(HudArt.JADE, 0.06))
+	draw_colored_polygon(_octagon(middle, reach(), false), Color(HudArt.BROWN, 0.06))
 	# The rings a ray is read against: every ten points past what one is born with.
 	for step: int in [10, 20]:
 		var ring: float = core + float(step) * PER_POINT * grow()
 		if ring > reach() + 0.5:
 			break
-		draw_polyline(_octagon(middle, ring, true), Color(HudArt.JADE, 0.23), 1.0)
-	draw_polyline(_octagon(middle, reach(), true), Color(HudArt.JADE, 0.52), 1.0)
+		draw_polyline(_octagon(middle, ring, true), Color(HudArt.BROWN, 0.23), 1.0)
+	draw_polyline(_octagon(middle, reach(), true), Color(HudArt.BROWN, 0.52), 1.0)
 	for index: int in ORDER.size():
 		var stat_id: StringName = ORDER[index]
 		var along: Vector2 = _direction(index)
 		var across := Vector2(-along.y, along.x)
 		var lit: bool = stat_id == _lit
-		var line := HudArt.RED if lit else Color(HudArt.JADE, 0.58)
+		var line := HudArt.RED if lit else Color(HudArt.BROWN, 0.58)
 		var rim: Vector2 = middle + along * reach()
 		var cell: Rect2 = cell_rect(index)
 		var to := Vector2(cell.end.x + 3.0 if index < 4 else cell.position.x - 3.0, cell.position.y + cell.size.y * 0.5)
-		draw_line(middle + along * core, rim, line if lit else Color(HudArt.JADE, 0.25), 1.0)
+		draw_line(middle + along * core, rim, line if lit else Color(HudArt.BROWN, 0.25), 1.0)
 		draw_line(rim, to, line, 1.0)
 		draw_rect(Rect2(to - Vector2(1.5, 1.5), Vector2(3, 3)), line)
 		var length: float = ray_length(int(values.get(stat_id, base))) * grown

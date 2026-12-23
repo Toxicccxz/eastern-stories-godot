@@ -349,7 +349,7 @@ func _test_paper_by_pad(tree: SceneTree) -> void:
 
 
 ## Single lessons on narrow paper. The scroll itself can grow past the paper, so compare
-## the controls to the heading's right edge, independent of the scroll's minimum width.
+## the controls to the paper's right edge, independent of the scroll's minimum width.
 func _test_narrow_lessons(tree: SceneTree) -> void:
 	var language := LocalizationService.new()
 	language.apply("ru")
@@ -365,7 +365,8 @@ func _test_narrow_lessons(tree: SceneTree) -> void:
 		var line := panel.learn_buttons[&"unarmed"] as LedgerRow
 		line.grab_focus()
 		await _frames(tree, 35)
-		var edge: float = _hud.interaction_panel._heading.get_global_rect().end.x + 1.0
+		# The title shares its line with 关闭: the paper's right edge is the page's.
+		var edge: float = _hud.interaction_panel._sheet.global_position.x + _hud.interaction_panel._page_space.end.x - 5.0
 		var font: Font = line.get_theme_default_font()
 		var px: int = line.get_theme_default_font_size()
 		var plate: float = font.get_string_size(line.act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28.0

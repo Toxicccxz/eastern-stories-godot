@@ -99,6 +99,8 @@ var _ask_answer_scroll: AnswerScroll
 ## The topics are on the popup's paper (DECISIONS「交互窗口」): lines in two columns, ink
 ## for how each stands, the answer written at the paper's foot.
 var _on_paper: bool = false
+## The topics are on the dialogue box's scroll: strokes, their letters in the same inks.
+var _boxed: bool = false
 var _writing: Tween
 
 # The HUD's authorities, read as SharedGameplayUI reads them.
@@ -159,7 +161,7 @@ func open_ask() -> void:
 		_ask_leave.name = "Leave"
 		# TRANSLATORS: leaves the conversation in the dialogue box.
 		_ask_leave.text = "告辞"
-		_ask_leave.theme_type_variation = &"ChipButton"
+		_ask_leave.theme_type_variation = &"QuietButton"
 		_ask_leave.custom_minimum_size = Vector2(80, 40)
 		_ask_leave.size_flags_horizontal = Control.SIZE_SHRINK_END
 		_ask_leave.pressed.connect(func() -> void: _ui.dialogue_box.close())
@@ -172,6 +174,7 @@ func open_ask() -> void:
 	# In the popup the conversation stays on its paper (DECISIONS「交互窗口」); elsewhere it is
 	# the dialogue box's (DECISIONS「对话框」).
 	_on_paper = ON_PAPER and _ui.interaction_open()
+	_boxed = GameContent.catalog().pacing().feel.shows_dialogue_box() and not _on_paper
 	(_ask_panel as AskPage).on_paper = _on_paper
 	_ask_answer_scroll.lines = ANSWER_LINES if _on_paper else 0
 	# On paper the topics are a list's lines, close under one another (the panel layout would
@@ -197,7 +200,7 @@ func open_ask() -> void:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_ask_topic.bind(topic))
-		_style_topic(button, row[1], _on_paper)
+		_style_topic(button, row[1], _on_paper or _boxed)
 		_ask_topics.add_child(button)
 	for child: Node in _ask_relay.get_children():
 		child.queue_free()
@@ -214,11 +217,10 @@ func open_ask() -> void:
 	_ask_relay.visible = not map.relay_phrases_selected().is_empty()
 	_refresh_ask_verbs(map)
 	_ask_answer.text = ""
-	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and not _on_paper
-	_ask_heading.visible = not boxed and not _on_paper
+	_ask_heading.visible = not _boxed and not _on_paper
 	_show_answer(false)
-	_ask_leave.visible = boxed
-	if boxed:
+	_ask_leave.visible = _boxed
+	if _boxed:
 		# Out of the popup: the box is the conversation (DECISIONS「对话框」).
 		_presentation_layout.close_frame(false)
 		_ui.dialogue_box.host(tr(_ui.selection.selected_target.definition().display_name), _ask_panel, _ui.selection.selected_target)
@@ -257,9 +259,9 @@ func relabel() -> void:
 		_ui.dialogue_box.answer_as_written([tr("你可以打听这些事情：")])
 
 
-## A topic chip as its standing shows it: LEADS gold, LORE a quiet jade (seen, never louder than
+## A topic chip as its standing shows it: LEADS gold, LORE a quiet brown (seen, never louder than
 ## the gold), SPENT muted, FRESH as the theme has it.
-## On paper the same in ink: LEADS a seal's red, LORE a dark jade, SPENT sepia.
+## On paper the same in ink: LEADS a seal's red, LORE a dark brown, SPENT sepia.
 static func _style_topic(button: Button, standing: NpcInquiry.Standing, on_paper: bool = false) -> void:
 	button.set_meta(&"standing", standing)
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
@@ -281,7 +283,7 @@ func _restyle_topics(map: WorldMapController) -> void:
 		return
 	for child: Node in _ask_topics.get_children():
 		if child.has_meta(&"topic") and not child.is_queued_for_deletion():
-			_style_topic(child as Button, map.selection.topic_standing(npc, String(child.get_meta(&"topic"))), _on_paper)
+			_style_topic(child as Button, map.selection.topic_standing(npc, String(child.get_meta(&"topic"))), _on_paper or _boxed)
 
 
 ## How the shown topics stand, as [topic, NpcInquiry.Standing] (tests and the walk).

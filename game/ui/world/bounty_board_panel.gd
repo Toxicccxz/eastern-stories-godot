@@ -105,6 +105,7 @@ func show_postings(postings: Array[WorldBounties.Posting], empty: String = "") -
 		else:
 			button.name = "Take"
 			button.text = "揭榜"
+			button.theme_type_variation = &"PrimaryButton"
 			button.disabled = any_taken
 			if any_taken:
 				# TRANSLATORS: native (A2): why 揭榜 is greyed: one bounty at a time.

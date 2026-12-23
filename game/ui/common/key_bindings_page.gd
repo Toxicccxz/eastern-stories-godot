@@ -66,7 +66,7 @@ func _init() -> void:
 	back_button.text = "返回"
 	back_button.pressed.connect(close)
 	_stage.add_child(back_button)
-	Art.button(back_button, Rect2(979, 599, 203, 43), true)
+	Art.button(back_button, Rect2(979, 599, 203, 43), BrushLook.Role.QUIET)
 	back_button.set_meta(Art.ASKED, 24)
 	back_button.set_meta(Art.TAKEN, 64)
 	InputGlyphs.decorate(back_button, &"ui_cancel")

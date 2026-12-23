@@ -291,7 +291,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	frame_badge_text.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	frame_badge.add_child(frame_badge_text)
 	close_button = _button(heading, "Close", "关闭", close_panel)
-	close_button.theme_type_variation = &"ChipButton"
+	close_button.theme_type_variation = &"QuietButton"
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	InputGlyphs.decorate(close_button, &"ui_cancel")
 	var heading_rule := ColorRect.new()
@@ -823,7 +823,7 @@ func _stat(parent: Node, node_name: String, caption: String, color: Color, stret
 	bar_control.name = "Bar"
 	bar_control.show_percentage = false
 	bar_control.custom_minimum_size.y = 7
-	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("0d2424"), Color("987341"), 1))
+	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("22140c"), Color("987341"), 1))
 	bar_control.add_theme_stylebox_override("fill", HudArt.Book.box(color, Color("202419"), 1))
 	column.add_child(bar_control)
 	return [bar_control, value]

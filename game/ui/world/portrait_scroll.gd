@@ -23,9 +23,9 @@ const PETALS: int = 5
 const SEALS_MOST: int = 7
 const SEAL_HALF: float = 7.0
 const SEAL_STEP: float = 19.0
-const SILK := Color("2c4447")
-const SILK_LIGHT := Color("3a5a5c")
-const PETAL := Color("85a482")
+const SILK := Color("95602f")
+const SILK_LIGHT := Color("b8844a")
+const PETAL := Color("cf8a63")
 
 var picture: Texture2D
 ## How far the scroll has been let down as the page opens (0 rolled up .. 1 hanging; a little
@@ -254,7 +254,7 @@ func _paint_bamboo(sheet: Rect2) -> void:
 		return
 	_sheet.draw_set_transform(sheet.position, 0, sheet.size / Vector2(200, 360))
 	for side: int in [-1, 1]:
-		var ink := Color(HudArt.JADE, 0.26 if side == 1 else 0.14)
+		var ink := Color(HudArt.BROWN, 0.26 if side == 1 else 0.14)
 		var base := Vector2(100 + side * 94, 291)
 		var axis := Vector2(-side * 5, -48)
 		for joint: int in 6:
@@ -281,7 +281,7 @@ func _paint_hills(sheet: Rect2, unit: float, paper_colour: Color) -> void:
 	for layer: int in 2:
 		var base: float = sheet.position.y + sheet.size.y * (0.74 if layer == 0 else 0.84)
 		var tall: float = sheet.size.y * (0.13 if layer == 0 else 0.1)
-		var ink := Color(Color("4a5560") if layer == 0 else Color("39424a"), 0.22 if layer == 0 else 0.32)
+		var ink := Color(Color("6b5038") if layer == 0 else Color("4d3827"), 0.22 if layer == 0 else 0.32)
 		var x: float = sheet.position.x
 		while x < sheet.end.x:
 			var t: float = (x - sheet.position.x) / sheet.size.x

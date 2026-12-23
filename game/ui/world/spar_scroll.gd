@@ -7,7 +7,7 @@ const Art := preload("res://ui/common/settings_book_art.gd")
 const Book := preload("res://ui/world/quest_book_art.gd")
 const PEN := Color("39271b")
 const RED := Color("a23620")
-const MOSS := Color("24594d")
+const BROWN := Color("6b4428")
 const EDGE := Color("aa7945")
 const WIDTH := 564.0
 
@@ -66,7 +66,7 @@ func heading(title: Label, outcome: int) -> void:
 		_word = parts[1]
 		match outcome:
 			CombatSparSummary.Outcome.WON: _tint = RED
-			CombatSparSummary.Outcome.LOST: _tint = Color("304c56")
+			CombatSparSummary.Outcome.LOST: _tint = Color("4b3a30")
 			_: _tint = Color("86602e")
 		_seal.queue_redraw()
 		title.visible_characters = parts[0].length()
@@ -84,7 +84,7 @@ func unroll(dim: ColorRect, title: Label, report: Control, button: Button) -> vo
 	stop()
 	_reveal(0)
 	_opening = create_tween().set_parallel()
-	_opening.tween_property(dim, "color", Color("0e120fd2"), 0.32).from(Color("0e120f00"))
+	_opening.tween_property(dim, "color", Color("1a110bb0"), 0.32).from(Color("1a110b00"))
 	_opening.tween_method(_reveal, 0.0, 1.0, 0.48).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	for part: Control in [title, report, button, _seal]:
 		part.modulate.a = 0
@@ -149,7 +149,7 @@ func _landscape(w: float, h: float) -> void:
 					page.draw_rect(Rect2(32 + j * 16 + side * z * 1.5, h - 152 + j * 12 - (j % 2) * 21 - z, 2, 1.5), Color("5a533b"))
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.014
-	var shades: Array[Color] = [Color("d5c496"), Color("a8af8e"), Color("779485"), Color("466d63"), Color("274e48")]
+	var shades: Array[Color] = [Color("dfca9c"), Color("c5a678"), Color("9a754f"), Color("80583a"), Color("5a3a24")]
 	for j: int in shades.size():
 		noise.seed = 112 + j * 5
 		for x: int in range(8, int(w) - 9, 2):

@@ -3,7 +3,7 @@ extends Container
 ## 在身 in the 背包 (背包页, DECISIONS「背包页」): one's own picture with a place down each side
 ## for everything that can be on — the two hands and each kind of armour (the kinds are the
 ## armour's own armor_type; one of each can be worn) — joined to the body by a stitched thread,
-## gold where something is on. A place reads the thing in it on the tag (PlayerInventoryPanel
+## red where something is on. A place reads the thing in it on the tag (PlayerInventoryPanel
 ## answers place_read); the heading names the place the pointer or the keys are on. At its foot
 ## inventory.c's 负重 as a steelyard: the weight hangs where the load is.
 
@@ -50,7 +50,7 @@ func _init() -> void:
 	heading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	heading.clip_text = true
 	heading.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	heading.add_theme_color_override("font_color", Color(UiPalette.COTTON, 0.9))
+	heading.add_theme_color_override("font_color", Color(UiPalette.BAG_INK, 0.9))
 	add_child(heading)
 	for key: StringName in LEFT + RIGHT:
 		var place := Place.new()
@@ -69,7 +69,7 @@ func _init() -> void:
 	burden_label.name = "PlayerInventoryBurden"
 	burden_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	burden_label.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	burden_label.add_theme_color_override("font_color", Color(UiPalette.COTTON, 0.9))
+	burden_label.add_theme_color_override("font_color", Color(UiPalette.BAG_INK, 0.9))
 	add_child(burden_label)
 	_write_heading()
 
@@ -254,7 +254,7 @@ func _draw() -> void:
 	var cell: float = places[LEFT[0]].size.x
 	var room := Rect2(SIDE + cell + 2.0, HEAD + 2.0, size.x - (SIDE + cell + 2.0) * 2.0, size.y - HEAD - FOOT - 4.0)
 	var middle: Vector2 = room.get_center()
-	# A thread from each place to the body: stitches, gold where something is on.
+	# A thread from each place to the body: stitches, red where something is on.
 	for index: int in LEFT.size():
 		for side: int in 2:
 			var place: Place = places[(LEFT if side == 0 else RIGHT)[index]]
@@ -264,10 +264,10 @@ func _draw() -> void:
 			var y: float = floorf(place.position.y + place.size.y * 0.5)
 			var x: float = minf(from, to) + 3.0
 			while x < maxf(from, to) - 3.0:
-				draw_rect(Rect2(x, y, 4, 1), Color(UiPalette.GOLD, 0.8) if on else Color(UiPalette.COTTON, 0.16))
+				draw_rect(Rect2(x, y, 4, 1), UiPalette.LACQUER if on else Color(UiPalette.BAG_INK, 0.35))
 				x += 7.0
 			if on:
-				draw_rect(Rect2(to - 2.0, y - 2.0, 4, 4), UiPalette.GOLD)
+				draw_rect(Rect2(to - 2.0, y - 2.0, 4, 4), UiPalette.LACQUER)
 	# One's own picture, at whole multiples of its pixels.
 	var picture: Texture2D = null if _wearer.is_empty() else PersonPortraits.full(_wearer)
 	if picture != null:
@@ -275,10 +275,12 @@ func _draw() -> void:
 		scale_now = maxf(scale_now, 0.5)
 		var shown: Vector2 = PersonPortraits.fitted(Vector2i(picture.get_size()), room.size * scale_now, scale_now)
 		var rect := Rect2((middle - shown * 0.5).floor(), shown)
-		draw_rect(Rect2(rect.position.x - 6.0, rect.end.y - 4.0, rect.size.x + 12.0, 6.0), Color(0, 0, 0, 0.35))
+		# A pale moon behind, so that white cloth stands off the paper.
+		draw_circle(Vector2(middle.x, rect.position.y + shown.y * 0.36), minf(room.size.x * 0.5, shown.y * 0.34), Color(UiPalette.BAG_SELECTED, 0.55))
+		draw_rect(Rect2(rect.position.x - 6.0, rect.end.y - 4.0, rect.size.x + 12.0, 6.0), Color(UiPalette.WOOD_SIDE, 0.35))
 		draw_texture_rect(picture, rect, false)
 	# The steelyard along the foot: the load is where its weight hangs.
-	draw_rect(Rect2(12.0, size.y - FOOT - 2.0, size.x - 24.0, 1), Color(UiPalette.COTTON, 0.18))
+	draw_rect(Rect2(12.0, size.y - FOOT - 2.0, size.x - 24.0, 1), Color(UiPalette.BAG_INK, 0.35))
 	if _burden < 0:
 		return
 	var beam_y: float = size.y - FOOT * 0.5 - 6.0
@@ -291,9 +293,9 @@ func _draw() -> void:
 	for tick: int in 11:
 		var tx: float = floorf(lerpf(beam_from, beam_to - 1.0, float(tick) / 10.0))
 		var high: float = 6.0 if tick % 5 == 0 else 4.0
-		draw_rect(Rect2(tx, beam_y - high, 1, high), Color(UiPalette.COTTON, 0.7))
+		draw_rect(Rect2(tx, beam_y - high, 1, high), Color(UiPalette.BAG_INK, 0.7))
 	var hang: float = floorf(lerpf(beam_from, beam_to - 1.0, clampf(float(_burden) / 100.0, 0.0, 1.0)))
-	draw_line(Vector2(hang, beam_y), Vector2(hang, beam_y + 10.0), UiPalette.COTTON, 1.0)
+	draw_line(Vector2(hang, beam_y), Vector2(hang, beam_y + 10.0), UiPalette.BAG_INK, 1.0)
 	draw_rect(Rect2(hang - 5.0, beam_y + 10.0, 10, 10), UiPalette.WARNING if _burden >= 80 else UiPalette.IRON)
 	draw_rect(Rect2(hang - 5.0, beam_y + 10.0, 10, 2), UiPalette.STONE)
 
@@ -332,7 +334,7 @@ class Place:
 	func _draw() -> void:
 		var whole := Rect2(Vector2.ZERO, size)
 		var inner: Rect2 = whole.grow(-2.0)
-		draw_rect(whole, UiPalette.NAIL)
+		draw_rect(whole, UiPalette.BAG_EDGE if row == null else UiPalette.WOOD_SIDE)
 		var face: Color = UiPalette.BAG_WORN if row != null else UiPalette.BAG_SLOT
 		if is_hovered() and row == null:
 			face = UiPalette.BAG_HOVER
@@ -344,16 +346,16 @@ class Place:
 			else:
 				# No picture (a run without a screen, or not taken yet): the thing's first character.
 				var first: String = tr(row.display_name).left(1)
-				_write(first, UiPalette.LIGHT_TEXT)
+				_write(first, UiPalette.INK)
 		else:
 			var shown: String = BagFigure.mark_of(key)
 			if BagCloth.one_square(shown):
-				_write(shown, Color(UiPalette.COTTON, 0.4))
-		# The keys' place has the lantern's ring; the thing read, when the keys are elsewhere, a thin gold one.
+				_write(shown, Color(UiPalette.BAG_INK, 0.75))
+		# The keys' place has the lantern's ring; the thing read, when the keys are elsewhere, a thinner one.
 		if has_focus():
-			draw_rect(whole, UiPalette.LANTERN, false, 2.0)
+			draw_rect(whole, UiPalette.LACQUER, false, 2.0)
 		elif read:
-			draw_rect(whole.grow(-1.0), UiPalette.GOLD, false, 1.0)
+			draw_rect(whole.grow(-1.0), UiPalette.LACQUER, false, 1.0)
 		if _flash > 0.0:
 			draw_rect(whole.grow(6.0 * _flash), Color(UiPalette.LANTERN, _flash), false, 2.0)
 			draw_rect(inner, Color(UiPalette.LANTERN, _flash * 0.35))

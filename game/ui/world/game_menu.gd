@@ -145,6 +145,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	close_button = Button.new()
 	close_button.name = "Close"
 	close_button.text = "关闭"
+	close_button.theme_type_variation = &"QuietButton"
 	close_button.custom_minimum_size = Vector2(80, 38)
 	close_button.focus_mode = Control.FOCUS_CLICK # B closes on a pad.
 	close_button.pressed.connect(close)

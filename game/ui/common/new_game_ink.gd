@@ -50,7 +50,7 @@ static func paper(c: Control) -> void:
 
 ## Three washed ridges fade out before they reach the writing.
 static func _mist(c: Control) -> void:
-	var shades: Array[Color] = [Color("80764922"), Color("49594d30"), Color("3753533a")]
+	var shades: Array[Color] = [Color("8f6d4222"), Color("6f4e2f30"), Color("5439243a")]
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.008
 	for k: int in shades.size():
@@ -86,8 +86,8 @@ static func mask(c: Control) -> void:
 static func frame(c: Control) -> void:
 	var p := Vector2(290, 290)
 	for radius: int in [301, 294, 283]:
-		c.draw_circle(p, radius, Color("10141130"))
-	c.draw_circle(p, 289, Color("152628"))
+		c.draw_circle(p, radius, Color("14100c30"))
+	c.draw_circle(p, 289, Color("2a190f"))
 	for radius: int in [278, 284, 292]:
 		c.draw_arc(p, radius, 0, TAU, 256, Color("dbb367"), 2 if radius != 284 else 1, true)
 	for k: int in 4:
@@ -112,7 +112,7 @@ static func landscape(c: Control) -> void:
 		noise.frequency = 0.008
 		for x: int in range(0, 580, 4):
 			var y := floorf((205 + k * 68 + noise.get_noise_1d(x) * 110 + sin(x * 0.02 + k) * 27) / 4) * 4
-			var ink: Color = [Color("acaa86"), Color("829989"), Color("4b7676"), Color("294b52")][k]
+			var ink: Color = [Color("cbb286"), Color("ac8a5e"), Color("7c5737"), Color("4a2f1e")][k]
 			c.draw_rect(Rect2(x, y, 4, 580 - y), ink)
 			if k > 1 and rng.randf() < 0.35:
 				var h := rng.randi_range(3, 9)
@@ -123,7 +123,7 @@ static func landscape(c: Control) -> void:
 	for pos: Vector2 in [Vector2(125, 172), Vector2(158, 149), Vector2(176, 166)]:
 		for i: int in 4:
 			for d: int in [-1, 1]:
-				c.draw_rect(Rect2(pos + Vector2(i * 3 * d, -i * 2), Vector2(4, 3)), Color("3b4541"))
+				c.draw_rect(Rect2(pos + Vector2(i * 3 * d, -i * 2), Vector2(4, 3)), Color("4a3524"))
 
 
 static func drift(c: Control, elapsed: float) -> void:
@@ -146,7 +146,7 @@ static func swash(c: Control) -> void:
 	for i: int in 38:
 		var t := i / 38.0
 		var x := rng.randf_range(4, 52) + absf(t - 0.5) * 75
-		c.draw_rect(Rect2(x, i * 3, 580 - x - rng.randf_range(5, 57) - absf(t - 0.5) * 65, 4), Color("141917", clampf(sin(t * PI) * 2.8, 0, 0.97)))
+		c.draw_rect(Rect2(x, i * 3, 580 - x - rng.randf_range(5, 57) - absf(t - 0.5) * 65, 4), Color("2b1c13", clampf(sin(t * PI) * 2.8, 0, 0.97)))
 	for i: int in 2:
 		c.draw_rect(Rect2(90 + i * 27, 101 + 4 * i, 387 - 54 * i, 2), Color("dcb46a"))
 

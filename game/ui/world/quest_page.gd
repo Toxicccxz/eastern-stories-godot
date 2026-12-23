@@ -829,7 +829,7 @@ func _checklist(parent: Node, view: StoryQuestLog.Shown) -> void:
 	grid.add_theme_constant_override("v_separation", 2)
 	parent.add_child(grid)
 	for checked: StoryQuestLog.Checked in view.checklist:
-		var row := _label(grid, checklist_text(checked).strip_edges(), Book.JADE if checked.tick == StoryQuestLog.Checked.Tick.DONE else Book.TEA)
+		var row := _label(grid, checklist_text(checked).strip_edges(), Book.BROWN if checked.tick == StoryQuestLog.Checked.Tick.DONE else Book.TEA)
 		row.name = "Check"
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -852,7 +852,7 @@ func _road(parent: Node, item: Item) -> void:
 	line.box = box
 	var column := VBoxContainer.new()
 	box.add_child(column)
-	var count := _label(column, "", Book.JADE)
+	var count := _label(column, "", Book.BROWN)
 	var sentence := _label(column, "", Book.DARK)
 	sentence.name = "Text"
 	var show_mark: Callable = func(at: int, reveal: bool = true) -> void:
@@ -943,9 +943,14 @@ class BookButton:
 		for state: String in ["normal", "pressed", "hover_pressed", "hover", "focus"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
 
-	func _draw() -> void:
-		if (has_focus() and not button_pressed) or is_hovered():
-			draw_rect(Rect2(Vector2.ZERO, size).grow(-2), Book.GOLD if has_focus() else Color(Book.GOLD, 0.5), false, 1)
+		set_meta(&"brush_words", "")
+
+	## The stroke of a line of the list or of a key, under what it draws itself.
+	func brush(role: BrushLook.Role, words: String, paper: bool = false) -> void:
+		set_meta(&"brush_words", words)
+		var held: bool = role < BrushLook.Role.ROW and get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED]
+		var state: String = "pressed" if held or (button_pressed and toggle_mode) else ("hover" if is_hovered() else "normal")
+		(BrushLook.of(role, paper)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2(2, 2), size - Vector2(6, 4)), self, null, Vector2(8, size.x - 24))
 
 
 class IndexRow:
@@ -983,10 +988,8 @@ class IndexRow:
 		return text
 
 	func _draw() -> void:
-		if button_pressed:
-			Book.stroke(self, Color("f8e5b8"), 3)
-		super()
-		var tint := Book.JADE if button_pressed else Book.PALE
+		brush(BrushLook.Role.ROW, item.title)
+		var tint := Book.BROWN if button_pressed else Book.PALE
 		var pt := Vector2(24, size.y * 0.5)
 		var accent := Book.CIN if button_pressed else Book.GOLD
 		if item.kind == Kind.LOG:
@@ -1002,7 +1005,7 @@ class IndexRow:
 			caption.draw(get_canvas_item(), Vector2(x, (size.y - caption.get_size().y) * 0.5).round(), tint)
 			return
 		Ink.diamond(self, pt, 6, accent)
-		Ink.diamond(self, pt, 3, Book.PALE if button_pressed else Book.JADE)
+		Ink.diamond(self, pt, 3, Book.PALE if button_pressed else Book.BROWN)
 		var caption := _caption()
 		if caption.get_line_count() > 1:
 			caption.draw(get_canvas_item(), Vector2(40, (size.y - caption.get_size().y) * 0.5).round(), tint)
@@ -1029,14 +1032,13 @@ class SectionTab:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	func _draw() -> void:
-		super()
+		brush(BrushLook.Role.ROW, caption)
 		var shown := caption
 		if key != ACTIVE and GameTheme.text_font().get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > size.x:
 			shown = caption.rsplit(" ", true, 1)[0]
 		Book.words(self, shown, Rect2(Vector2.ZERO, size), Book.GOLD if open else Color("d0c6aa"))
 		if open:
-			draw_rect(Rect2(9, size.y - 5, size.x - 18, 2), Book.GOLD)
-			Ink.diamond(self, Vector2(size.x * 0.5, size.y - 4), 3, Book.GOLD)
+			Brush.line(get_canvas_item(), Vector2(8, size.y - 5), size.x - 16, UiPalette.STROKE_PAPER, 1.0, Brush.seed_of(caption))
 
 
 class MapButton:
@@ -1048,7 +1050,7 @@ class MapButton:
 		return Vector2(minf(wide + 52, 246), 36)
 
 	func _draw() -> void:
-		Book.stroke(self, Book.CIN if has_focus() or is_hovered() else Book.JADE)
+		brush(BrushLook.Role.MAIN, caption, true)
 		Book.pin(self, Vector2(18, size.y * 0.5), Book.PALE)
 		Book.words(self, caption, Rect2(30, 0, size.x - 48, size.y), Book.PALE)
 
@@ -1123,7 +1125,7 @@ class NextBlock:
 		add_theme_constant_override("margin_bottom", 6)
 
 	func _draw() -> void:
-		var ink := Book.JADE if past else Book.CIN
+		var ink := Book.BROWN if past else Book.CIN
 		Ink.grad(self, Rect2(Vector2.ZERO, size), Color(ink, 0.1) if past else Color("c2954655"), Color("c2954612"))
 		draw_rect(Rect2(0, 0, 3, size.y), ink)
 
@@ -1253,7 +1255,7 @@ class RoadLine:
 		for i: int in 4:
 			var at := Vector2(width - 207 + fmod(age * 8, 106.0) - i * 14, y - 54 + absi(2 - i) * 6 + sin(age * 2 + i) * 2).round()
 			for d: int in [-1, 1]:
-				draw_line(at, at + Vector2(d * 4, roundf(-2 + sin(i + age * 6) * 1.5)), Book.JADE, 1.5)
+				draw_line(at, at + Vector2(d * 4, roundf(-2 + sin(i + age * 6) * 1.5)), Book.BROWN, 1.5)
 		draw_rect(Rect2(28, y - 13, 27, 27), Book.CIN)
 		draw_rect(Rect2(30, y - 11, 23, 23), Book.PALE, false, 1)
 		Book.words(self, glyph, Rect2(30, y - 10, 23, 23), Book.PALE, 19)

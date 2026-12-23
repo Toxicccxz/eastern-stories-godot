@@ -1,24 +1,24 @@
 class_name InteractionPanel
 extends Container
 
-## The interaction popup (DECISIONS「说话和交互」,「交互窗口」): a ledger with a page for every
-## bookmark. A person stands at the left, whole, their name on a lacquer plate at their feet
-## (one without a picture: the name on a hanging cloth, the window narrower); down the paper's
-## left edge a cloth bookmark for 查看 and for everything the thing offers
-## (SharedUiNearby.options_for()), one the rules refuse now faded (why is written on 查看);
-## at the right the paper, as long as its page needs: 查看 (how the thing is now, what looking
-## at it shows, what is seen on it, what it sells, what can be asked) or the page a bookmark
-## opened (打听, a shop, 给予, a question), titled over a red rule.
+## The interaction popup (DECISIONS「说话和交互」,「交互窗口」,「一笔」): one mounted scroll, unrolled
+## from its left (ScrollSheet). A person stands at the left, whole, before hills in a wet wash,
+## their name written over them (one without a picture: the name written down the paper, the
+## scroll narrower); beside them a column of words for 查看 and for everything the thing offers
+## (SharedUiNearby.options_for()), its bookmarks: a stroke of ink on the one whose page shows,
+## one the rules refuse now faded (why is written on 查看); at the right that page: 查看 (how the
+## thing is now, what looking at it shows, what is seen on it, what it sells, what can be asked)
+## or what a bookmark opened (打听, a shop, 给予, a question), its title over a brush line.
 ## Something that is not a person (a thing on the floor, a corpse, a landmark) is a small slip
 ## of paper alone: its turning model, its name, what looking at it shows, its actions as
-## plaques under that.
+## strokes under that.
 ## SharedGameplayLayout puts what opens while the popup shows into page_mount(); closing the
 ## page (返回, B, 查看's bookmark) shows 查看 again. Choosing a bookmark emits `chosen`. Keys
 ## and pad start on the first bookmark that can be done.
 ## A page's foot (给予's list of gifts and 确认给予, a corpse's 全部拿走) stands in foot_mount(),
 ## at the paper's lower edge, while the page's lines roll over it.
 ## A place that does one thing (a 当铺's counter, a 钱庄, a board: `single`) has no 查看: its
-## name hangs on the cloth, its one bookmark's page is all the paper shows.
+## name is written down the scroll, its one bookmark's page is all the paper shows.
 
 signal chosen(option: InteractionOption)
 ## 查看's bookmark pressed while a page shows: the page closes.
@@ -45,23 +45,22 @@ class PortraitRect extends Control:
 			draw_texture_rect(texture, Rect2(Vector2((size.x - fit.x) / 2.0, size.y - fit.y), fit), false)
 
 
-## A cloth bookmark at the paper's edge (the one whose page shows red and further out), or,
-## on a slip, a wooden plaque in a row.
+## A bookmark: a word in the column beside the page, on a stroke of ink while its page shows;
+## or, on a slip, an action on a stroke of its own.
 class Bookmark extends Button:
 	## The word on it, in the shown language.
 	var label: String = "":
 		set(value):
 			label = value
+			set_meta(&"brush_words", value)
 			queue_redraw()
-	## The place's own service (购买, 当铺 …): its word in gold.
+	## The place's own service (购买, 当铺 …): its word in vermilion.
 	var accent: bool = false
-	## On a slip: a plaque, not a cloth.
+	## On a slip: an action's stroke, not a word of the column.
 	var plaque: bool = false:
 		set(value):
 			plaque = value
 			queue_redraw()
-	## How far out it hangs (0 … 1), eased toward 1 while its page shows.
-	var _out: float = 0.0
 
 	func _init() -> void:
 		toggle_mode = true
@@ -69,52 +68,38 @@ class Bookmark extends Button:
 		var none := StyleBoxEmpty.new()
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 			add_theme_stylebox_override(state, none)
-		mouse_entered.connect(queue_redraw)
-		mouse_exited.connect(queue_redraw)
-		focus_entered.connect(queue_redraw)
-		focus_exited.connect(queue_redraw)
+		for change: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited, button_down, button_up]:
+			change.connect(queue_redraw)
 		toggled.connect(func(_on: bool) -> void: queue_redraw())
 
 	## The room its word needs (a Button's own minimum is not the script's to give).
 	func wanted() -> Vector2:
 		var wide: float = get_theme_default_font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x
-		return Vector2(maxf(wide + 34.0, 112.0), 40.0) if plaque else Vector2(wide + 30.0, 24.0)
-
-	func _process(delta: float) -> void:
-		var want: float = 1.0 if button_pressed else 0.0
-		if not is_equal_approx(_out, want):
-			_out = move_toward(_out, want, delta / 0.15)
-			queue_redraw()
+		return Vector2(maxf(wide + 38.0, 104.0), 40.0) if plaque else Vector2(wide + 44.0, 24.0)
 
 	func _draw() -> void:
 		var font: Font = get_theme_default_font()
 		var px: int = get_theme_default_font_size()
 		var fade: float = 0.45 if disabled else 1.0
 		if plaque:
-			# The first thing to do with it on lacquer, the rest on wood (the button's own boxes
-			# are let go: it draws itself).
+			# The first thing to do with it in vermilion, the rest in tea.
 			var first: bool = accent or get_index() <= 1
-			var lit: bool = (is_hovered() or has_focus()) and not disabled
-			var face: Color = (UiPalette.LACQUER if first else UiPalette.WOOD).lightened(0.1 if lit else 0.0)
-			var plate := Rect2(0.0, 0.0, size.x, size.y - 4.0)
-			draw_rect(Rect2(2.0, 4.0, size.x, size.y - 4.0), Color(UiPalette.OUTLINE, 0.4 * fade))
-			draw_rect(plate, Color(face, fade))
-			draw_rect(Rect2(0.0, 0.0, size.x, 3.0), Color(face.lightened(0.16), fade))
-			draw_rect(Rect2(0.0, plate.end.y - 4.0, size.x, 4.0), Color(UiPalette.LACQUER_SIDE if first else UiPalette.WOOD_SIDE, fade))
-			_word(font, px, Rect2(0.0, -3.0, size.x, plate.size.y), Color(UiPalette.LIGHT_TEXT, fade))
-			if has_focus():
-				draw_rect(plate.grow(2.0), UiPalette.LACQUER_SIDE, false, 2.0)
+			var role: BrushLook.Role = BrushLook.Role.MAIN if first else BrushLook.Role.SIDE
+			var state: String = "disabled" if disabled else ("pressed" if button_pressed or get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED] else ("hover" if is_hovered() else "normal"))
+			if button_pressed:
+				# Its page is the one shown.
+				role = BrushLook.Role.TAB
+			(BrushLook.of(role, true)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, size), self, null, _span(font, px, Vector2.ZERO))
+			_word(font, px, Rect2(Vector2.ZERO, size), Color(UiPalette.INK_SOFT, 0.75) if disabled else (UiPalette.LIGHT_TEXT if first or button_pressed else UiPalette.INK))
 			return
-		var eased: float = 1.0 - pow(1.0 - _out, 3.0)
-		var cloth := Rect2(HANG * (1.0 - eased), 0.0, size.x - HANG * (1.0 - eased), size.y)
-		var tone: Color = UiPalette.LACQUER if button_pressed else (UiPalette.INDIGO_HOVER if is_hovered() and not disabled else UiPalette.INDIGO)
-		draw_rect(Rect2(cloth.position + Vector2(2.0, 3.0), cloth.size), Color(UiPalette.OUTLINE, 0.5))
-		draw_rect(cloth, Color(tone, fade))
-		draw_rect(Rect2(cloth.position, Vector2(5.0, cloth.size.y)), Color(tone.darkened(0.3), fade))
-		draw_rect(cloth.grow(-3.0), Color(UiPalette.COTTON, 0.35 * fade), false, 1.0)
-		if has_focus():
-			draw_rect(cloth, UiPalette.FOCUS, false, 2.0)
-		_word(font, px, Rect2(cloth.position.x + 4.0, 0.0, cloth.size.x - TUCK - 4.0, cloth.size.y), Color(UiPalette.GOLD if accent and not button_pressed else UiPalette.COTTON_TEXT, fade))
+		(BrushLook.of(BrushLook.Role.TAB, true)["pressed" if button_pressed else ("hover" if is_hovered() and not disabled else "normal")] as BrushBox).paint(get_canvas_item(), Rect2(Vector2(2.0, 0.0), size - Vector2(6.0, 0.0)), self, null, _span(font, px, Vector2(2.0, 0.0)))
+		_word(font, px, Rect2(Vector2.ZERO, size), Color(UiPalette.LIGHT_TEXT if button_pressed else (UiPalette.LACQUER if accent else UiPalette.INK), fade))
+
+	## Where the word stands, from `at`.
+	func _span(font: Font, px: int, at: Vector2) -> Vector2:
+		var wide: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var from: float = maxf((size.x - wide) * 0.5, 4.0) - at.x
+		return Vector2(from, from + wide)
 
 	func _word(font: Font, px: int, room: Rect2, colour: Color) -> void:
 		var wide: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -122,44 +107,45 @@ class Bookmark extends Button:
 		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, maxf(room.size.x - 8.0, 1.0), px, colour)
 
 
-## The paper: a sheet between two rods, a red rule under its title, a pale band going down it
-## as the page turns. Its content is clipped to it while it unrolls.
+## Where a page is written: its title over a brush line. On a slip it is the slip itself, paper
+## between two rods, its content clipped to it while it unrolls; else it lies on the scroll.
 class Sheet extends Control:
 	## Its margins round the paper itself (the rods and the shadow): left, top, right, bottom.
-	const ROOM := Vector4(4.0, 6.0, 8.0, 10.0)
-	## The red rule's height from the paper's top (< 0 none) and its inset from the sides.
+	const ROOM := Vector4(8.0, 14.0, 12.0, 18.0)
+	## The line's height from the paper's top (< 0 none) and its inset from the sides.
 	var rule_at: float = -1.0
 	var inset: float = 26.0
-	## 0 … 1 as a page turns in.
+	## 0 … 1 as a page turns in: the line is written with it.
 	var turn: float = 1.0
-	## A red edge along the top (a page that can cost a life).
+	## A page that can cost a life: its line in vermilion.
 	var grave: bool = false
+	## A slip: its own paper is drawn.
+	var slip: bool = true
+	## How wide the page is (the control is narrower while the page is written in).
+	var wide: float = 0.0
 
 	func paper() -> Rect2:
-		return Rect2(ROOM.x, ROOM.y, maxf(size.x - ROOM.x - ROOM.z, 0.0), maxf(size.y - ROOM.y - ROOM.w, 0.0))
+		return Rect2(ROOM.x, ROOM.y, maxf(wide, 0.0), maxf(size.y - ROOM.y - ROOM.w, 0.0))
 
 	func _draw() -> void:
 		var sheet: Rect2 = paper()
 		if sheet.size.y < 8.0:
 			return
-		draw_rect(Rect2(sheet.position + Vector2(5.0, 6.0), sheet.size), Color(UiPalette.OUTLINE, 0.4))
-		draw_rect(sheet, UiPalette.PAPER)
-		draw_rect(Rect2(sheet.position.x, sheet.end.y - 4.0, sheet.size.x, 4.0), UiPalette.PAPER.darkened(0.18))
-		draw_rect(sheet.grow(-5.0), Color(UiPalette.PAPER_SIDE, 0.6), false, 1.0)
-		if grave:
-			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 5.0, sheet.size.x - 10.0, 4.0), UiPalette.LACQUER)
+		if slip:
+			ScrollSheet.shadow(self, Rect2(sheet.position, sheet.size))
+			ScrollSheet.paper(self, sheet, 57)
+			for edge: float in [sheet.position.x + 5.0, sheet.end.x - 6.0]:
+				draw_rect(Rect2(edge, sheet.position.y, 1.0, sheet.size.y), Color(UiPalette.PAPER_SIDE, 0.55))
+			ScrollSheet.bar(self, Rect2(sheet.position.x - 6.0, sheet.position.y - 7.0, sheet.size.x + 12.0, 11.0))
+			ScrollSheet.bar(self, Rect2(sheet.position.x - 6.0, sheet.end.y - 4.0, sheet.size.x + 12.0, 11.0))
 		if rule_at >= 0.0 and rule_at < sheet.size.y - 12.0:
-			draw_rect(Rect2(sheet.position.x + inset, sheet.position.y + rule_at, sheet.size.x - inset * 2.0, 2.0), UiPalette.LACQUER)
-		if turn < 1.0:
-			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 8.0 + (sheet.size.y - 30.0) * turn, sheet.size.x - 10.0, 14.0), Color(UiPalette.PAPER_SHEEN, 0.35 * (1.0 - turn)))
-		draw_rect(Rect2(0.0, 0.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
-		draw_rect(Rect2(0.0, sheet.end.y - 2.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
+			Brush.line(get_canvas_item(), Vector2(sheet.position.x + inset, sheet.position.y + rule_at), sheet.size.x - inset * 2.0, UiPalette.LACQUER if grave else UiPalette.STROKE_INK, turn, 17)
 
 
 ## A page's foot at the paper's lower edge: a thin rule over what stands in it.
 class Foot extends VBoxContainer:
 	func _draw() -> void:
-		draw_rect(Rect2(0.0, -7.0, size.x, 1.0), UiPalette.PAPER_SIDE)
+		draw_rect(Rect2(0.0, -7.0, size.x, 1.0), Color(UiPalette.PAPER_SIDE, 0.7))
 
 
 ## A small heading inside a page: its words, a thin line after them.
@@ -178,11 +164,11 @@ class Caption extends Control:
 		var px: int = get_theme_default_font_size()
 		var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		draw_string(font, Vector2(0.0, font.get_ascent(px) + 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK_SOFT)
-		draw_rect(Rect2(wide + 10.0, 14.0, maxf(size.x - wide - 10.0, 0.0), 1.0), UiPalette.PAPER_SIDE)
+		draw_rect(Rect2(wide + 10.0, 14.0, maxf(size.x - wide - 10.0, 0.0), 1.0), Color(UiPalette.PAPER_SIDE, 0.7))
 
 
-## A thing as a chip on the paper: its small picture (when `icons` has one) and its name; with
-## no name, the picture alone in a square.
+## A thing on the paper: its small picture (when `icons` has one) and its name on a pale stroke;
+## with no name, the picture alone in a square.
 class Chip extends Control:
 	var item: StringName = &""
 	var text: String = ""
@@ -192,28 +178,28 @@ class Chip extends Control:
 		if text.is_empty():
 			return Vector2(40.0, 40.0)
 		var wide: float = get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x
-		return Vector2((36.0 if _picture() != null else 12.0) + wide + 12.0, 32.0)
+		return Vector2((38.0 if _picture() != null else 14.0) + wide + 18.0, 32.0)
 
 	func _picture() -> Texture2D:
 		return null if icons == null or item.is_empty() else icons.icon(item)
 
 	func _draw() -> void:
 		var box := Rect2(Vector2.ZERO, size)
-		draw_rect(box, UiPalette.PAPER_TILE)
-		draw_rect(box, UiPalette.PAPER_SIDE, false, 1.0)
 		var picture: Texture2D = _picture()
 		if text.is_empty():
+			draw_rect(box, Color(UiPalette.STROKE_WASH, 0.55))
 			if picture != null:
 				draw_texture_rect(picture, box.grow(-3.0), false)
 			return
+		Brush.stroke(get_canvas_item(), box, Color(UiPalette.STROKE_WASH, 0.75), 1.0, Brush.seed_of(text), 14.0, false, Vector2(10.0, box.size.x - 10.0))
 		if picture != null:
-			draw_texture_rect(picture, Rect2(3.0, 2.0, 28.0, 28.0), false)
+			draw_texture_rect(picture, Rect2(6.0, 2.0, 28.0, 28.0), false)
 		var font: Font = get_theme_default_font()
 		var px: int = get_theme_default_font_size()
-		draw_string(font, Vector2(36.0 if picture != null else 12.0, (size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK)
+		draw_string(font, Vector2(38.0 if picture != null else 14.0, (size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK)
 
 
-## Two who may fight, on a fight's question page: their names in type, a red seal
+## Two who may fight, on a fight's question page: their names in the brush hand, a red seal
 ## between them, what each holds under the name.
 class Versus extends Control:
 	var left: String = ""
@@ -237,34 +223,43 @@ class Versus extends Control:
 		var holds: Array[Array] = [left_holds, right_holds]
 		for side: int in 2:
 			var centre: float = middle * 0.5 if side == 0 else middle * 1.5
-			var room: float = middle - 40.0
-			var big := InteractionPanel.name_size(names[side], room)
-			var y := roundf(34.0 + (font.get_ascent(big) - font.get_descent(big)) * 0.5)
-			draw_string(font, Vector2(centre - room * 0.5, y), names[side], HORIZONTAL_ALIGNMENT_CENTER, room, big, UiPalette.INK)
+			var room: float = middle - 60.0
+			var hand: Font = InteractionPanel.name_font(names[side])
+			var big := InteractionPanel.name_size(names[side], room, 40)
+			var y := roundf(34.0 + (hand.get_ascent(big) - hand.get_descent(big)) * 0.5)
+			draw_string(hand, Vector2(centre - room * 0.5, y), names[side], HORIZONTAL_ALIGNMENT_CENTER, room, big, UiPalette.INK)
 			var word: String = bare if holds[side].is_empty() else String(holds[side][1])
 			var picture: Texture2D = null if icons == null or holds[side].is_empty() else icons.icon(holds[side][0])
-			var chip_wide: float = minf((36.0 if picture != null else 12.0) + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, room)
+			var from: float = 36.0 if picture != null else 12.0
+			var chip_wide: float = minf(from + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, middle - 16.0)
 			var chip := Rect2(centre - chip_wide * 0.5, 62.0, chip_wide, 32.0)
-			draw_rect(chip, UiPalette.PAPER_TILE)
-			draw_rect(chip, UiPalette.PAPER_SIDE, false, 1.0)
+			Brush.stroke(get_canvas_item(), chip.grow_individual(2.0, 0.0, 6.0, 0.0), Color(UiPalette.STROKE_WASH, 0.75), 1.0, Brush.seed_of(word) + side, 14.0, false, Vector2(8.0, chip_wide - 8.0))
 			if picture != null:
 				draw_texture_rect(picture, Rect2(chip.position + Vector2(3.0, 2.0), Vector2(28.0, 28.0)), false)
-			draw_string(font, Vector2(chip.position.x + (36.0 if picture != null else 12.0), chip.position.y + (32.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, chip_wide - 16.0, px, UiPalette.INK)
+			draw_string(font, Vector2(chip.position.x + from, chip.position.y + (32.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, chip_wide - from, px, UiPalette.INK)
 		draw_circle(Vector2(middle, 34.0), 20.0, UiPalette.LACQUER)
 		draw_arc(Vector2(middle, 34.0), 16.0, 0.0, TAU, 24, Color(UiPalette.BONE, 0.6), 1.0)
 		var seal_wide: float = font.get_string_size(seal, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		draw_string(font, Vector2(middle - seal_wide * 0.5, 34.0 - (font.get_ascent(px) + font.get_descent(px)) * 0.5 + font.get_ascent(px)), seal, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.BONE)
-		draw_rect(Rect2(0.0, size.y - 6.0, size.x, 1.0), UiPalette.PAPER_SIDE)
+		draw_rect(Rect2(0.0, size.y - 6.0, size.x, 1.0), Color(UiPalette.PAPER_SIDE, 0.7))
 
 
 const LOOK: String = "查看"
 ## The lines of how the thing is now (a seal's red on paper) and what it is to the player.
 const STATUS_COLOR: Color = UiPalette.LACQUER
 const REASON_COLOR: Color = UiPalette.INK_SOFT
-## The window's edge to what stands in it.
-const EDGE: float = 18.0
-## The column a person stands in, and the narrower one of a name on its cloth.
-const SIDE: float = 236.0
+## The scroll's rods stand this far in from the window's sides, its paper this far down (their
+## knobs reach past it), and its brocade is this wide.
+const ROD_ROOM: float = 14.0
+const KNOB_ROOM: float = 16.0
+const TRIM: float = 14.0
+## From the window's side to what stands on the paper, and from its top and foot.
+const EDGE: float = 24.0
+const EDGE_TOP: float = KNOB_ROOM + TRIM
+## The name's band at the scroll's top left.
+const NAME_BAND: float = 50.0
+## The column a person stands in, and the narrower one of a name written down the paper.
+const SIDE: float = 232.0
 ## The least the paper keeps of the window's width: a picture that would leave it less (a
 ## small or narrow window, where the picture's whole pixels are large) does not stand.
 const PAPER_LEAST: float = 300.0
@@ -276,31 +271,36 @@ const REVEAL_STILL: float = 0.8
 ## A page can mark lines that should be shown whole when focus moves
 ## to the line or one of its buttons.
 const WHOLE_ROW := &"whole_paper_row"
-const SIDE_BANNER: float = 96.0
+const SIDE_BANNER: float = 92.0
+## From one letter to the next of a name written down the paper.
+const NAME_DOWN: float = 46.0
 ## A bookmark's height and the step from one to the next; as close as CLOSE_STEP when many.
-const MARK_HEIGHT: float = 34.0
-const MARK_STEP: float = 40.0
+const MARK_HEIGHT: float = 36.0
+const MARK_STEP: float = 45.0
 const CLOSE_STEP: float = 28.0
-## The first bookmark under the paper's top.
-const MARKS_TOP: float = 40.0
-## How much further out the bookmark whose page shows hangs, and how much of every bookmark
-## lies under the paper.
-const HANG: float = 20.0
-const TUCK: float = 8.0
+## The first bookmark under the paper's top (level with the page's line), and how far the page
+## stands from the column.
+const MARKS_TOP: float = 54.0
+const MARKS_GAP: float = 4.0
 ## The narrower window of one without a picture, and a slip's width.
-const BANNER_WIDTH: float = 660.0
+const BANNER_WIDTH: float = 700.0
 const SLIP_WIDTH: float = 500.0
 ## The paper's title and rule, and the text's inset from the paper's sides and foot.
 const HEAD: float = 68.0
 const INSET: float = 26.0
 const FOOT: float = 22.0
+## A scroll no taller than this (1280×720 at 大) keeps less paper over its title and under its
+## page: the rods and the trim take more of it than of a tall one.
+const LOW: float = 440.0
+const LOW_HEAD: float = 54.0
+const LOW_FOOT: float = 10.0
 ## A slip's plaques: their height, and from one row of them to the next.
 const PLAQUE_TALL: float = 40.0
 const PLAQUE_STEP: float = 48.0
 ## A slip's turning model.
 const MODEL: int = 96
-const OPEN_SECONDS: float = 0.45
-const TURN_SECONDS: float = 0.22
+const OPEN_SECONDS: float = 0.42
+const TURN_SECONDS: float = 0.26
 
 var icons: ItemIcons:
 	set(value):
@@ -310,6 +310,7 @@ var icons: ItemIcons:
 
 var _form: Form = Form.PERSON
 var _name: String = ""
+var _name_px: int = 44
 ## A slip's item (its turning model; "" none) and the line under its name.
 var _item: StringName = &""
 var _kind: String = ""
@@ -365,11 +366,15 @@ var _wanted: float = 0.0
 ## Seconds since the popup opened and since its page last turned.
 var _open_t: float = 10.0
 var _turn_t: float = 10.0
-var _clock: float = 0.0
-## The window's board as last laid out (PERSON, BANNER), the name's plate or cloth.
+## The scroll as last laid out (PERSON, BANNER: the window's room it takes) and how far it is
+## open; what it was last drawn as; the hills behind the person; where the name is written.
 var _board := Rect2()
-var _plate := Rect2()
-var _cloth := Rect2()
+var _opened: float = 1.0
+var _drawn := Vector4.ZERO
+var _hills := Rect2()
+var _signed := Rect2()
+## The scroll itself: drawn again only when it opens or changes its size.
+var _scroll_art: Control
 ## Whose focus changes the page follows (kept to let go of it on leaving the tree).
 var _viewport: Viewport
 
@@ -378,6 +383,11 @@ func _init() -> void:
 	name = "InteractionPanel"
 	# The frame keeps one size (SharedGameplayLayout.HOST_SHARE): the paper scrolls itself.
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll_art = Control.new()
+	_scroll_art.name = "Scroll"
+	_scroll_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll_art.draw.connect(_draw_scroll)
+	add_child(_scroll_art)
 	_marks = Control.new()
 	_marks.name = "Options"
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -470,18 +480,9 @@ func _init() -> void:
 	_close = Button.new()
 	_close.name = "Close"
 	_close.text = "关闭"
-	_close.flat = true
+	_close.theme = PaperTheme.shared()
+	_close.theme_type_variation = &"QuietButton"
 	_close.focus_mode = Control.FOCUS_NONE
-	var bare := StyleBoxEmpty.new()
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		_close.add_theme_stylebox_override(state, bare)
-	# Under the focus (only where it can take it: a slip without plaques): a red stroke.
-	var under := StyleBoxFlat.new()
-	under.bg_color = Color(0, 0, 0, 0)
-	under.border_color = UiPalette.LACQUER
-	under.border_width_bottom = 2
-	_close.add_theme_stylebox_override("focus", under)
-	_close.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
 	_close.pressed.connect(func() -> void: close_asked.emit())
 	InputGlyphs.decorate(_close, &"ui_cancel")
 	add_child(_close)
@@ -522,14 +523,26 @@ func _notification(what: int) -> void:
 				queue_sort()
 
 
-## Short names fit at double size. Keep long names on the same grid as the body text.
-static func name_size(value: String, width: float) -> int:
+## The face `value`, a name or a page's title, is written in: the brush hand where it has the
+## letters.
+static func name_font(value: String) -> Font:
+	return GameTheme.brush_font() if GameTheme.brush_writes(value) else GameTheme.text_font()
+
+
+## The size for `value` in `width`: `most` in the brush hand, smaller when it is long; else short
+## names at double size, long ones on the same grid as the body text.
+static func name_size(value: String, width: float, most: int = 44) -> int:
+	if GameTheme.brush_writes(value):
+		var px: int = most
+		while px > 24 and GameTheme.brush_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+			px -= 2
+		return px
 	var wide := GameTheme.text_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.PIXEL_SIZE).x
 	return GameTheme.PIXEL_SIZE if wide <= width else GameTheme.BODY_SIZE
 
 
 func _dress_heading() -> void:
-	_heading.add_theme_font_override("font", GameTheme.text_font())
+	_heading.add_theme_font_override("font", name_font(_heading.text))
 	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_heading.add_theme_color_override("font_color", UiPalette.INK)
@@ -537,7 +550,7 @@ func _dress_heading() -> void:
 
 
 ## Who or what the popup is about: `person` an NPC (shown standing when set_portrait() gives
-## a picture, else the name on a cloth); anything else is a slip, `item` its item definition
+## a picture, else the name written there); anything else is a slip, `item` its item definition
 ## for the turning model ("" none). `kind` is the line under the name on 查看 (a person's
 ## whole title, a thing's kind). A new popup: the paper unrolls again.
 func set_subject(shown_name: String, person: bool, item: StringName = &"", kind: String = "") -> void:
@@ -545,8 +558,8 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_item = item if not person else &""
 	_kind = kind
 	_form = Form.SLIP if not person else (Form.PERSON if _portrait.texture != null else Form.BANNER)
-	# A place that does one thing, named in a language that does not hang upright: a plate
-	# beside its one bookmark would leave the board bare, so it is a slip, its name over the page.
+	# A place that does one thing, named in a language that is not written upright: its name and
+	# one bookmark would leave the scroll bare, so it is a slip, its name over the page.
 	if _form == Form.BANNER and single and not _upright():
 		_form = Form.SLIP
 	_length = -1.0
@@ -556,10 +569,10 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_place_marks()
 	_refresh_head()
 	queue_sort()
-	queue_redraw()
 
 
-## The person's whole picture (null: none, the name hangs on a cloth; a thing has none).
+## The person's whole picture (null: none, the name is written where they would stand; a thing
+## has none).
 func set_portrait(picture: Texture2D) -> void:
 	_portrait.texture = picture
 	_portrait.visible = picture != null
@@ -567,7 +580,6 @@ func set_portrait(picture: Texture2D) -> void:
 		_form = Form.PERSON if picture != null else Form.BANNER
 	_fit_portrait()
 	queue_sort()
-	queue_redraw()
 
 
 ## The picture shown now (null for none).
@@ -585,13 +597,14 @@ func form() -> Form:
 	return _form
 
 
-## The fight forecast's word on its plate at the window's top left (`verdict` a
+## The fight forecast's word beside the name (`verdict` a
 ## CombatForecast.Verdict; "" or -1 none), `line` its sentence as the hover.
 func set_badge(word: String, verdict: int, line: String = "") -> void:
 	_badge.visible = not word.is_empty() and verdict >= 0 and _form != Form.SLIP
 	if _badge.visible:
 		_badge_text.text = word
 		_badge.theme_type_variation = GameTheme.verdict_plate(verdict)
+		_badge.set_meta(&"brush_words", word)
 		_badge.tooltip_text = line
 	queue_sort()
 
@@ -1106,7 +1119,7 @@ func _focus_row(from: int) -> void:
 		FocusNav.give(_close)
 
 
-## The bookmark whose page shows is marked (red, further out): 查看's own without a page.
+## The bookmark whose page shows is marked (a stroke of ink): 查看's own without a page.
 func _mark_current() -> void:
 	var marked: Button = button_of(_current) if page_shown() else _look_mark
 	_look_mark.set_pressed_no_signal(marked == _look_mark)
@@ -1130,7 +1143,7 @@ static func without_name_line(text: String, name: String) -> String:
 
 # --- the page's parts ---
 
-## The title over the rule: the page's, or on 查看 the subject's name; a slip keeps its name
+## The title over the rule: the page's, 查看 with the subject's title under it; a slip keeps its name
 ## and says the page after it.
 func _refresh_head(page_title: String = "") -> void:
 	if _form == Form.SLIP:
@@ -1139,7 +1152,8 @@ func _refresh_head(page_title: String = "") -> void:
 		_kind_label.text = _kind if page_title.is_empty() or page_title == _name else page_title
 	else:
 		if page_title.is_empty():
-			_heading.text = _name
+			# The name is signed at the scroll's top left already.
+			_heading.text = tr(LOOK)
 		_kind_label.text = _kind if page_title.is_empty() else ""
 	_kind_label.visible = not _kind_label.text.is_empty()
 	_kind_label.tooltip_text = _kind_label.text
@@ -1231,7 +1245,7 @@ func _bare() -> bool:
 	return _form == Form.SLIP and single and _buttons.size() <= 1
 
 
-## A slip's actions lie on its paper (over it); a ledger's bookmarks under the paper's edge.
+## A slip's actions lie on its paper (over it); a person's in a column beside the page.
 func _place_marks() -> void:
 	var slip: bool = _form == Form.SLIP
 	move_child(_marks, _sheet.get_index() + 1 if slip and _marks.get_index() < _sheet.get_index() else (_sheet.get_index() if not slip and _marks.get_index() > _sheet.get_index() else _marks.get_index()))
@@ -1244,7 +1258,7 @@ func _fit_portrait() -> void:
 	if _portrait == null or _portrait.texture == null:
 		return
 	var scale: float = get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
-	var height: float = maxf(size.y - 84.0, float(PersonPortraits.FULL_SIZE.y) / maxf(scale, 0.001))
+	var height: float = maxf(size.y - EDGE_TOP * 2.0 - NAME_BAND - 2.0, float(PersonPortraits.FULL_SIZE.y) / maxf(scale, 0.001))
 	var fit: Vector2 = PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(100000.0, height * scale), scale)
 	if fit != _portrait.fit:
 		_portrait.fit = fit
@@ -1253,7 +1267,6 @@ func _fit_portrait() -> void:
 
 
 func _process(delta: float) -> void:
-	_clock += delta
 	if not is_visible_in_tree():
 		return
 	var moving: bool = false
@@ -1269,17 +1282,15 @@ func _process(delta: float) -> void:
 	if moving:
 		_arrange()
 	_follow_revealed(delta)
-	if _form == Form.BANNER and _upright():
-		queue_redraw() # the cloth sways
 
 
 static func _ease(x: float) -> float:
 	return 1.0 - pow(1.0 - clampf(x, 0.0, 1.0), 3.0)
 
 
-## The name can hang down a cloth letter by letter: a few characters, none of them Latin.
+## The name can be written down the paper letter by letter: a few characters, none of them Latin.
 func _upright() -> bool:
-	if not GameTheme.brush_hand or _name.length() > 6:
+	if not GameTheme.brush_writes(_name) or _name.length() > 6:
 		return false
 	for index: int in _name.length():
 		if _name.unicode_at(index) < 0x2E80:
@@ -1303,7 +1314,7 @@ func _arrange() -> void:
 		marks_wide = _look_mark.wanted().x
 		for button: Bookmark in _buttons:
 			marks_wide = maxf(marks_wide, button.wanted().x)
-		marks_wide = clampf(marks_wide, 70.0, minf(210.0, size.x * 0.3)) + HANG
+		marks_wide = clampf(marks_wide, 84.0, minf(220.0, size.x * 0.3)) + MARKS_GAP
 	var count: int = _buttons.size() + (0 if single else 1)
 	var room: Rect2
 	var side: float = 0.0
@@ -1312,13 +1323,13 @@ func _arrange() -> void:
 			room = Rect2(Vector2.ZERO, size)
 			var available: float = room.size.x - EDGE * 2.0 - marks_wide
 			var most: float = available - PAPER_LEAST
-			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
-			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
+			_stands = _portrait.texture != null and _portrait.fit.x + 24.0 <= most and _portrait.fit.y + EDGE_TOP * 2.0 + NAME_BAND <= room.size.y
+			side = maxf(SIDE, _portrait.fit.x + 24.0) if _stands else clampf(most, 0.0, SIDE)
 			# Long bookmarks can leave less than a line of actions on the paper. Give it
 			# the spare space beside the portrait, keeping the picture and name intact.
 			var needed: float = font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 24.0
 			if _stands:
-				needed = maxf(needed, _portrait.fit.x + 44.0)
+				needed = maxf(needed, _portrait.fit.x + 24.0)
 			var spare: float = available - INSET * 2.0 - 2.0 - TEXT_ROOM
 			side = minf(side, maxf(needed, spare))
 		Form.BANNER:
@@ -1332,7 +1343,7 @@ func _arrange() -> void:
 			room = Rect2((size.x - wide) * 0.5, 0.0, wide, size.y)
 	# The paper: its sides, then its length from what the page needs.
 	var paper_x: float = room.position.x + (0.0 if slip else EDGE + side + marks_wide)
-	var paper_w: float = maxf(room.end.x - (0.0 if slip else EDGE + 2.0) - paper_x, INSET * 2.0 + 1.0)
+	var paper_w: float = maxf(room.end.x - (0.0 if slip else EDGE - 6.0) - paper_x, INSET * 2.0 + 1.0)
 	var with_model: bool = slip and _model != null and _model.visible
 	var inner: float = paper_w - INSET * 2.0
 	var kind_lines: int = 0
@@ -1346,7 +1357,11 @@ func _arrange() -> void:
 		kind_lines = clampi(roundi(kind_tall / maxf(kind_font.get_height(kind_px), 1.0)), 1, 2)
 		# A second line takes the label's own pitch (the face's height and the theme's gap).
 		kind_pitch = kind_font.get_height(kind_px) + _kind_label.get_theme_constant(&"line_spacing")
-	var head: float = (MODEL + 22.0) if with_model else HEAD + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
+	var low: bool = not slip and room.size.y <= LOW
+	var top: float = LOW_HEAD if low else HEAD
+	# The line under the title keeps its distance from it.
+	var under: float = top - (8.0 if low else 16.0)
+	var head: float = (MODEL + 22.0) if with_model else (under + 40.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else top)
 	# A slip's plaques stand in rows at its foot; one that does not fit beside 关闭 starts the
 	# next row (三个动作的地标, longer words in another language).
 	var plaque_at: Array[Vector2] = []
@@ -1361,8 +1376,8 @@ func _arrange() -> void:
 				along = 0.0
 			plaque_at.append(Vector2(along, (plaque_rows - 1) * PLAQUE_STEP))
 			along += plaque_wide + 10.0
-	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else FOOT
-	var longest: float = room.size.y - (0.0 if slip else EDGE * 2.0)
+	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else (LOW_FOOT if low else FOOT)
+	var longest: float = room.size.y - (0.0 if slip else EDGE_TOP * 2.0)
 	var step: float = clampf((longest - MARKS_TOP - 14.0) / maxf(count, 1), CLOSE_STEP, MARK_STEP)
 	var shortest: float = minf(maxf(MARKS_TOP + (count - 1) * step + (step - 6.0) + 14.0, 200.0), longest) if not slip else 0.0
 	_page_scroll.size.x = inner + 6.0
@@ -1373,17 +1388,26 @@ func _arrange() -> void:
 		_foot.size.x = inner
 		pinned = _foot.get_combined_minimum_size().y + 14.0
 	var needs: float = head + _page.get_combined_minimum_size().y + pinned + foot
-	_wanted = clampf(needs, shortest, longest)
+	if _form == Form.BANNER:
+		# The scroll is as tall as its page needs, and as the name written down it.
+		shortest = minf(maxf(shortest, (NAME_DOWN * _name.length() if _upright() else 0.0) + NAME_BAND + 20.0), longest)
+	_wanted = longest if _form == Form.PERSON else clampf(needs, shortest, longest)
 	if _length < 0.0:
 		_length = _wanted
-	var paper_y: float = room.position.y + (maxf((room.size.y - _wanted) * 0.4, 0.0) if slip else EDGE)
-	var shown: float = _length * open
+	var paper_y: float = room.position.y + (maxf((room.size.y - _wanted) * 0.4, 0.0) if slip else EDGE_TOP)
+	# A slip unrolls downward; the scroll sideways, what is on it coming as it passes.
+	var shown: float = _length * open if slip else _length
+	_opened = open
 	var margins: Vector4 = Sheet.ROOM
 	_sheet.position = Vector2(paper_x - margins.x, paper_y - margins.y)
-	_sheet.size = Vector2(paper_w + margins.x + margins.z, shown + margins.y + margins.w)
+	var turned: float = _ease(_turn_t / TURN_SECONDS)
+	_sheet.wide = paper_w
+	_sheet.slip = slip
+	# A page is written in from its left.
+	_sheet.size = Vector2((paper_w + margins.x + margins.z) * (1.0 if slip else turned), shown + margins.y + margins.w)
 	_sheet.inset = INSET
 	_sheet.rule_at = head - 10.0
-	_sheet.turn = _ease(_turn_t / TURN_SECONDS)
+	_sheet.turn = turned
 	_sheet.queue_redraw()
 	# On the paper.
 	var text_x: float = margins.x + INSET
@@ -1392,12 +1416,15 @@ func _arrange() -> void:
 		_model.position = Vector2(text_x - 6.0, margins.y + 12.0)
 		_model.size = Vector2(MODEL, MODEL)
 		name_x = text_x + MODEL + 8.0
-	_heading.position = Vector2(name_x, margins.y + 10.0)
-	_heading.size = Vector2(maxf(text_x + inner - name_x, 1.0), 46.0)
-	var heading_px := name_size(_heading.text, _heading.size.x)
+	_heading.position = Vector2(name_x, margins.y + (3.0 if low else 10.0))
+	# 关闭 stands at the scroll's top right, beside the title.
+	_heading.size = Vector2(maxf(text_x + inner - name_x - (0.0 if slip else _close.get_combined_minimum_size().x + 12.0), 1.0), 46.0)
+	var heading_px := name_size(_heading.text, _heading.size.x, 36 if low else 42)
+	if name_font(_heading.text) != _heading.get_theme_font("font"):
+		_heading.add_theme_font_override("font", name_font(_heading.text))
 	if heading_px != _heading.get_theme_font_size("font_size"):
 		_heading.add_theme_font_size_override("font_size", heading_px)
-	_kind_label.position = Vector2(name_x, margins.y + 52.0)
+	_kind_label.position = Vector2(name_x, margins.y + under)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
 	_page_space = Rect2(text_x, margins.y + head, inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
 	_place_page()
@@ -1423,9 +1450,9 @@ func _arrange() -> void:
 		_close.position = Vector2(end - close_wide, paper_y + _wanted - FOOT - 36.0)
 		_close.size = Vector2(close_wide, 32.0)
 		_close.visible = shown >= _wanted - 1.0
-		_close.add_theme_color_override("font_color", UiPalette.INK_SOFT)
 		# With no plaque, 返回 is where keys and pad rest when the page holds nothing to press.
 		_close.focus_mode = Control.FOCUS_ALL if _bare() else Control.FOCUS_NONE
+		_close.modulate.a = 1.0
 		_board = Rect2()
 	else:
 		var marks: Array[Bookmark] = []
@@ -1434,75 +1461,88 @@ func _arrange() -> void:
 		marks.append_array(_buttons)
 		for index: int in marks.size():
 			marks[index].position = Vector2(paper_x - marks_wide, paper_y + MARKS_TOP + index * step)
-			marks[index].size = Vector2(marks_wide + TUCK, minf(MARK_HEIGHT, step - 6.0))
-			# Each comes as the paper unrolls past it; never hidden (the focus is on one from
-			# the first frame).
+			marks[index].size = Vector2(marks_wide - MARKS_GAP, minf(MARK_HEIGHT, step - 6.0))
+			# Never hidden (the focus is on one from the first frame): each comes as the scroll
+			# unrolls past it.
 			marks[index].visible = true
-			marks[index].modulate.a = clampf((paper_y + shown - marks[index].position.y) / maxf(marks[index].size.y, 1.0), 0.0, 1.0)
-		_close.remove_theme_color_override("font_color")
+			marks[index].modulate.a = 1.0
 		_close.focus_mode = Control.FOCUS_NONE
 		_close.visible = true
-		# The board: the whole room for one who stands in it, as tall as its paper for a name.
 		_board = room
 		if _form == Form.BANNER:
-			var cloth_tall: float = (40.0 * _name.length() + 46.0) if _upright() else 44.0
-			_board.size.y = minf(room.size.y, maxf(_wanted + EDGE * 2.0, 46.0 + cloth_tall + 62.0))
-	# Who stands in it.
-	var badge_at := Vector2(room.position.x + EDGE + 8.0, room.position.y + EDGE + 2.0)
-	_badge.position = badge_at
+			_board.size.y = minf(room.size.y, _length + EDGE_TOP * 2.0)
+	# What stands on the scroll at the left.
 	_badge.size = _badge.get_combined_minimum_size()
 	var close_size: Vector2 = _close.get_combined_minimum_size()
-	match _form:
-		Form.PERSON:
-			_portrait.visible = _stands
-			_plate = Rect2(room.position.x + EDGE + 6.0, room.end.y - EDGE - 40.0, side - 8.0, 40.0)
-			_portrait.size = _portrait.fit
-			_portrait.position = Vector2(room.position.x + EDGE + (side - _portrait.fit.x) * 0.5, _plate.position.y - 8.0 - _portrait.fit.y)
-			_close.position = Vector2(badge_at.x + (_badge.size.x + 12.0 if _badge.visible else 0.0), badge_at.y + (_badge.size.y - close_size.y) * 0.5 if _badge.visible else badge_at.y)
-			_close.size = close_size
-		Form.BANNER:
-			_portrait.hide()
-			if _upright():
-				_cloth = Rect2(room.position.x + EDGE + 12.0, room.position.y + EDGE + 46.0, 64.0, 40.0 * _name.length() + 46.0)
-				_plate = Rect2()
-			else:
-				_cloth = Rect2()
-				_plate = Rect2(room.position.x + EDGE + 6.0, room.position.y + EDGE + 46.0, side - 8.0, 40.0)
-			_close.position = Vector2(room.position.x + EDGE + 4.0, _board.end.y - EDGE - close_size.y)
-			_close.size = close_size
-		Form.SLIP:
-			_portrait.hide()
-			_plate = Rect2()
-			_cloth = Rect2()
-	queue_redraw()
+	var badge_wide: float = _badge.size.x + 10.0 if _badge.visible else 0.0
+	var signed := Rect2()
+	if not slip:
+		_close.size = close_size
+		_close.position = Vector2(paper_x + paper_w - INSET - close_size.x + 8.0, paper_y + 8.0)
+		_hills = Rect2(room.position.x + ROD_ROOM + 2.0, _board.position.y + EDGE_TOP, side + EDGE - ROD_ROOM + 8.0, _board.size.y - EDGE_TOP * 2.0)
+		if _form == Form.BANNER and _upright():
+			signed = Rect2(room.position.x + EDGE, paper_y + 14.0, side, NAME_DOWN * _name.length())
+			_badge.position = Vector2(signed.position.x + (side - _badge.size.x) * 0.5, signed.end.y + 10.0)
+		else:
+			# Over the column's head: the name may reach over the bookmarks (they begin lower).
+			signed = Rect2(room.position.x + EDGE + 4.0, paper_y + 4.0, side + marks_wide - 20.0 - badge_wide, NAME_BAND)
+			_name_px = name_size(_name, signed.size.x)
+			# On a low scroll the bookmarks begin close under a name that reaches over them.
+			if low and signed.position.x + name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_px).x > paper_x - marks_wide:
+				_name_px = name_size(_name, signed.size.x, 34)
+			var written: float = minf(name_font(_name).get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_px).x, signed.size.x)
+			_badge.position = Vector2(signed.position.x + written + 10.0, signed.position.y + (NAME_BAND - _badge.size.y) * 0.5)
+	if signed != _signed:
+		_signed = signed
+		_drawn = Vector4.ZERO
+	_portrait.visible = _form == Form.PERSON and _stands
+	if _portrait.visible:
+		_portrait.size = _portrait.fit
+		_portrait.position = Vector2(room.position.x + EDGE + (side - _portrait.fit.x) * 0.5, room.end.y - EDGE_TOP - 2.0 - _portrait.fit.y)
+	if not slip:
+		for part: Control in ([_marks, _portrait, _badge, _sheet, _close] as Array[Control]):
+			var from: float = part.position.x + (paper_x - marks_wide if part == _marks else 0.0)
+			part.modulate.a = _passed(from)
+	else:
+		for part: Control in ([_marks, _sheet] as Array[Control]):
+			part.modulate.a = 1.0
+	var drawn := Vector4(_board.size.x, _board.size.y, _opened, _board.position.x + _board.position.y * 0.001)
+	if drawn != _drawn:
+		_drawn = drawn
+		_scroll_art.position = Vector2.ZERO
+		_scroll_art.size = size
+		_scroll_art.queue_redraw()
 
 
-func _draw() -> void:
+## 0 … 1: how far the scroll has unrolled past `x`.
+func _passed(x: float) -> float:
+	return 1.0 if _opened >= 1.0 else clampf((_board.position.x + _board.size.x * _opened - x) / 130.0 - 0.3, 0.0, 1.0)
+
+
+## The scroll as far as it is open, the hills and the name on it.
+func _draw_scroll() -> void:
 	if _form == Form.SLIP or _board.size.x < 8.0:
 		return
-	draw_style_box(get_theme_stylebox("panel", &"MenuWindow"), _board)
-	var font: Font = get_theme_default_font()
-	var px: int = get_theme_default_font_size()
-	if _plate.size.x > 0.0:
-		draw_style_box(get_theme_stylebox("panel", &"PlatePanel"), _plate)
-		var wide: float = minf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, _plate.size.x - 16.0)
-		draw_string(font, Vector2(_plate.position.x + (_plate.size.x - wide) * 0.5, _plate.position.y + (_plate.size.y - 5.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), _name, HORIZONTAL_ALIGNMENT_LEFT, _plate.size.x - 16.0, px, UiPalette.LIGHT_TEXT)
-	if _cloth.size.x > 0.0:
-		# The name on a hanging cloth, swaying a little: one without a picture.
-		var big: int = GameTheme.PIXEL_SIZE
-		var sway: float = sin(_clock * 1.4) * 3.0
-		var at: Vector2 = _cloth.position
-		var tall: float = _cloth.size.y
-		draw_rect(Rect2(at.x - 8.0, at.y - 6.0, 80.0, 8.0), UiPalette.WOOD_SIDE)
-		var cloth := PackedVector2Array([at, at + Vector2(64.0, 0.0), at + Vector2(64.0 + sway, tall), at + Vector2(32.0 + sway, tall - 16.0), at + Vector2(sway, tall)])
-		draw_colored_polygon(cloth, UiPalette.LACQUER)
-		cloth.append(at)
-		draw_polyline(cloth, UiPalette.LACQUER_SIDE, 2.0)
+	var sheet := Rect2(_board.position + Vector2(ROD_ROOM, KNOB_ROOM), _board.size - Vector2(ROD_ROOM * 2.0, KNOB_ROOM * 2.0))
+	sheet.size.x = maxf(sheet.size.x * _opened, 2.0)
+	ScrollSheet.draw(_scroll_art, sheet, 51, TRIM, KNOB_ROOM - 5.0)
+	var there: float = _passed(_board.position.x + ROD_ROOM + 60.0)
+	if there <= 0.0:
+		return
+	ScrollSheet.wash(_scroll_art, _hills, there * (1.0 if _form == Form.PERSON else 0.8))
+	var font: Font = name_font(_name)
+	var pen := Color(UiPalette.STROKE_INK, there)
+	if _form == Form.BANNER and _upright():
+		var px: int = 44
 		for index: int in _name.length():
-			var letter: String = _name[index]
-			var wide: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-			var lean: float = sway * (index + 1.0) / _name.length()
-			draw_string(font, Vector2(at.x + lean + (64.0 - wide) * 0.5, at.y + 14.0 + index * 40.0 + (40.0 - font.get_ascent(big) - font.get_descent(big)) * 0.5 + font.get_ascent(big)).round(), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big, UiPalette.BONE)
+			var wide: float = font.get_string_size(_name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+			_scroll_art.draw_string(font, Vector2(_signed.position.x + (_signed.size.x - wide) * 0.5, _signed.position.y + index * NAME_DOWN + (NAME_DOWN - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)).round(), _name[index], HORIZONTAL_ALIGNMENT_LEFT, -1, px, pen)
+		return
+	var line := TextLine.new()
+	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.width = _signed.size.x
+	line.add_string(_name, font, _name_px)
+	line.draw(_scroll_art.get_canvas_item(), Vector2(_signed.position.x, _signed.position.y + (NAME_BAND - line.get_size().y) * 0.5).round(), pen)
 
 
 ## Puts `lines` into `box`; false when it showed them already.

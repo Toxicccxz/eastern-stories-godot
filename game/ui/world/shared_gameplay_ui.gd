@@ -80,22 +80,23 @@ var confirm_prompt: ConfirmPrompt
 const MASTER_ATTACK_WARNING: String = "{master}是你的师父。攻击就是生死相搏；若你亲手杀了{master}，便是弑师，等同背叛师门：\n· 被逐出{family}，门派、师父和称号都没有了。\n· 综合评价清零（现在是 {score}）。\n· 背叛师门的次数变成 {next} 次。\n确定要攻击吗？"
 
 var _player: WorldPlayerRuntimeType
-const ALERT_COLOR: Color = Color(1.0, 0.38, 0.38)
+const ALERT_COLOR: Color = Color("ff7a66")
 ## Plain log text is a light grey, so ES2's HIW (bright white) stands out from it
 ## (owner, modern fixes II); toasts and the battle log share it. MessageLedger uses darker inks.
 const PLAIN_LOG_COLOR: Color = Color(0.78, 0.79, 0.76)
-## How include/ansi.h's bright colours look in the log and in the HUD's toasts.
+## How include/ansi.h's bright colours look in the log and in the HUD's toasts: each its own hue,
+## aged to sit on wood (no neon green or cyan; DECISIONS「一笔」).
 const ES2_COLORS: Dictionary[StringName, Color] = {
 	ColoredLine.HIR: ALERT_COLOR,
 	ColoredLine.HIY: Color(1.0, 0.9, 0.35),
-	ColoredLine.HIC: Color(0.45, 0.92, 1.0),
+	ColoredLine.HIC: Color("a9cfdc"),
 	ColoredLine.HIW: Color(1.0, 1.0, 1.0),
-	ColoredLine.HIM: Color(1.0, 0.5, 1.0),
-	ColoredLine.HIG: Color(0.45, 1.0, 0.45),
-	ColoredLine.HIB: Color(0.5, 0.62, 1.0),
-	ColoredLine.CYN: Color(0.3, 0.75, 0.8),
-	ColoredLine.RED: Color(0.82, 0.24, 0.24),
-	ColoredLine.GRN: Color(0.35, 0.78, 0.35),
+	ColoredLine.HIM: Color("f0a0c8"),
+	ColoredLine.HIG: Color("c3d584"),
+	ColoredLine.HIB: Color("9fb2e6"),
+	ColoredLine.CYN: Color("8db3bb"),
+	ColoredLine.RED: Color("e4705c"),
+	ColoredLine.GRN: Color("9db868"),
 }
 var _presentation_layout: SharedGameplayLayout
 var life_overlay: PlayerLifeOverlay

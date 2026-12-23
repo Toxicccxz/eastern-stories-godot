@@ -4,8 +4,8 @@ extends Button
 ## A line of a ledger on paper (the interaction popup's 购买 and 请教, DECISIONS「交互窗口」):
 ## a name, a row of dots, a figure at the right end. The line read (under the focus or the
 ## pointer) opens under itself: its small picture, a note in a few lines, a word at the left
-## of its foot and, at the right, what pressing it does on a lacquer plate. Pressing the line
-## does it. Off paper (`ledger` false) it is the plain list row it was, its `text` shown.
+## of its foot and, at the right, what pressing it does on a stroke of vermilion; its name is
+## on a stroke of ink then (DECISIONS「一笔」). Pressing the line does it. Off paper (`ledger` false) it is the plain list row it was, its `text` shown.
 ## `companions` are controls that keep it open while one of them has the focus or the pointer
 ## (连续请教 beside a skill's line); they show only while it is open.
 ## A line that is ticked (给予, `mark` set) has a small box at its left and is a toggle: pressed,
@@ -21,6 +21,9 @@ const ASIDE_LINE: float = 28.0
 const NOTE_ROOM: float = 56.0
 const FOOT_TALL: float = 34.0
 const OPEN_SECONDS: float = 0.2
+## How far the name of the line read moves in on its stroke, and the stroke past the name.
+const STEP_IN: float = 14.0
+const STROKE_PAST: float = 30.0
 ## A ticked line's box, and where its words begin.
 const MARK_BOX: float = 20.0
 const MARK_ROOM: float = 30.0
@@ -71,12 +74,18 @@ var _hand_on: Control
 var _marked_t: float = 9.0
 var _leave_t: float = -1.0
 var _leave_word: String = ""
+## How often it was pressed, and how far the last press's stroke over the act is written.
+var _beats: int = 0
+var _struck: float = 1.0
 
 
 func _init() -> void:
 	theme_type_variation = &"RowButton"
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
 	mouse_entered.connect(_pointed)
+	pressed.connect(func() -> void:
+		_beats += 1
+		_struck = 0.0)
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 	toggled.connect(func(on: bool) -> void:
@@ -276,7 +285,7 @@ func _tall() -> float:
 
 ## How much opens: the note's lines, the aside's own line when it has one, and the foot.
 ## A line with nothing inside (no note, no plate, no picture, nothing beside it: a dance to
-## pick) stays one line, the red stroke under its name.
+## pick) stays one line, its name on the stroke.
 func _opened() -> float:
 	if note.is_empty() and act.is_empty() and aside.is_empty() and companions.is_empty() and _left() <= _begin():
 		return 0.0
@@ -312,6 +321,9 @@ func _process(delta: float) -> void:
 			return
 	if _marked_t < 1.0:
 		_marked_t += delta
+		queue_redraw()
+	if _struck < 1.0:
+		_struck = move_toward(_struck, 1.0, delta / BrushBox.WRITE_SECONDS)
 		queue_redraw()
 	var want: float = 1.0 if read() else 0.0
 	if not is_equal_approx(_open, want):
@@ -355,7 +367,7 @@ func _process(delta: float) -> void:
 	if not aside.is_empty() and _open > 0.0:
 		var font: Font = get_theme_default_font()
 		var px: int = get_theme_default_font_size()
-		var plate: float = 0.0 if act.is_empty() else font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28.0
+		var plate: float = 0.0 if act.is_empty() else font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 34.0
 		over = font.get_string_size(aside, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > _plate_end - plate - 12.0 - _left()
 	if over != _aside_over:
 		_aside_over = over
@@ -394,12 +406,25 @@ func _draw() -> void:
 	var name_room: float = maxf(between - (40.0 if name_whole <= between - 40.0 else 12.0), 40.0)
 	var name_wide: float = minf(name_whole, name_room)
 	var ink := Color(UiPalette.LACQUER if ticked else UiPalette.INK, fade)
+	# Read: the name steps in on a stroke of ink; a heading of several lines has one under it.
+	var eased: float = 0.0 if leaves else _eased()
+	if eased > 0.0 and _title_lines == null:
+		var step: float = minf(STEP_IN, maxf(between - name_wide - 6.0, 0.0))
+		var stroke := Rect2(begin - 4.0, 1.0, minf(name_wide + step + STROKE_PAST, between - 2.0), LINE - 2.0)
+		Brush.stroke(get_canvas_item(), stroke, Color(UiPalette.STROKE_INK, fade), eased, Brush.seed_of(title), 22.0, false, Vector2(step + 4.0, step + 4.0 + name_wide))
+		ink = ink.lerp(Color(UiPalette.LIGHT_TEXT, fade), clampf(eased * 2.0 - 0.4, 0.0, 1.0))
+		begin += step * eased
 	if _title_lines != null:
 		_title_lines.draw(get_canvas_item(), Vector2(begin, 0.0), ink)
 		name_wide = _last_width
 		base = _heading_height - 6.0 - font.get_descent(px)
 	else:
-		draw_string(font, Vector2(begin, base), title, HORIZONTAL_ALIGNMENT_LEFT, name_room, px, ink)
+		var name_line := TextLine.new()
+		name_line.add_string(title, font, px)
+		if name_whole > name_room:
+			name_line.width = name_room
+			name_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_line.draw(get_canvas_item(), Vector2(begin, base - font.get_ascent(px)), ink)
 	draw_string(font, Vector2(size.x - figure_wide, base), figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.INK_SOFT if dull else UiPalette.INK, fade))
 	var dot: float = begin + name_wide + 10.0
 	while dot < size.x - figure_wide - 10.0:
@@ -409,12 +434,11 @@ func _draw() -> void:
 		# Its thing is gone: the seal on the line, then nothing of what was open.
 		seal(self, Vector2(size.x * 0.6, LINE * 0.5), _leave_word, 34.0, _leave_t, fade)
 		return
-	var eased: float = _eased()
 	if eased <= 0.0:
 		return
-	# Read: a red stroke under the name, then what opens.
-	var stroke: float = name_wide if _title_lines == null else size.x - begin
-	draw_rect(Rect2(begin, _heading_height - 4.0, stroke * eased, 3.0), UiPalette.LACQUER)
+	begin = _begin()
+	if _title_lines != null:
+		Brush.line(get_canvas_item(), Vector2(begin, _heading_height - 4.0), size.x - begin, UiPalette.STROKE_INK, eased, Brush.seed_of(title))
 	if eased < 0.55 or _opened() <= 0.0:
 		return
 	var show: float = clampf((eased - 0.55) / 0.45, 0.0, 1.0)
@@ -422,8 +446,7 @@ func _draw() -> void:
 	var picture: Texture2D = null if icons == null or item.is_empty() else icons.icon(item)
 	if picture != null:
 		var tile := Rect2(begin, _heading_height + 2.0, 48.0, 48.0)
-		draw_rect(tile, Color(UiPalette.PAPER_TILE, show))
-		draw_rect(tile, Color(UiPalette.PAPER_SIDE, show), false, 1.0)
+		draw_rect(tile, Color(UiPalette.STROKE_WASH, 0.55 * show))
 		draw_texture_rect(picture, tile.grow(-3.0), false, Color(1, 1, 1, show))
 		left = begin + 58.0
 	if not note.is_empty():
@@ -438,7 +461,7 @@ func _draw() -> void:
 		lines.draw(get_canvas_item(), Vector2(left, _heading_height + 2.0), Color(UiPalette.INK_SOFT, show))
 	var foot_tall: float = _foot_tall()
 	var foot: float = _heading_height + _opened() - foot_tall
-	var act_wide: float = 0.0 if act.is_empty() else font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28.0
+	var act_wide: float = 0.0 if act.is_empty() else font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 34.0
 	if _aside_lines != null:
 		_aside_lines.draw(get_canvas_item(), Vector2(left, foot - _aside_lines.get_size().y - 4.0), Color(UiPalette.INK_SOFT, show))
 	elif not aside.is_empty() and _aside_over:
@@ -453,12 +476,11 @@ func _draw() -> void:
 			if is_instance_valid(companion) and companion.get_parent() == self:
 				plate.position.y = companion.position.y
 				plate.size.y = companion.size.y - 2.0
-		# What takes a ticked line off again is on wood, not lacquer.
-		var face: Color = UiPalette.WOOD if ticked else UiPalette.LACQUER
-		draw_rect(Rect2(plate.position + Vector2(2.0, 3.0), plate.size), Color(UiPalette.OUTLINE, 0.45 * show))
-		draw_rect(plate, Color(face, show))
-		draw_rect(Rect2(plate.position, Vector2(plate.size.x, 3.0)), Color(face.lightened(0.16), show))
-		draw_rect(Rect2(plate.position.x, plate.end.y - 4.0, plate.size.x, 4.0), Color(UiPalette.WOOD_SIDE if ticked else UiPalette.LACQUER_SIDE, show))
-		draw_string(font, Vector2(plate.position.x + 14.0, plate.position.y + (plate.size.y - 4.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), act, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.LIGHT_TEXT, show))
-	if has_focus():
-		draw_rect(Rect2(-6.0, 0.0, size.x + 12.0, size.y), Color(UiPalette.LACQUER, 0.35), false, 1.0)
+		# What takes a ticked line off again is a stroke of tea, not vermilion.
+		var tint := Color(UiPalette.STROKE_TEA if ticked else UiPalette.LACQUER, show)
+		var sd: int = Brush.seed_of(title + act)
+		var word := Vector2(14.0, 14.0 + font.get_string_size(act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+		if _struck < 1.0:
+			Brush.stroke(get_canvas_item(), plate, tint, 1.0, sd + (_beats - 1) * 5, 12.0, false, word)
+		Brush.stroke(get_canvas_item(), plate, tint, minf(show, _struck), sd + _beats * 5, 12.0, false, word)
+		draw_string(font, Vector2(plate.position.x + 14.0, plate.position.y + (plate.size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), act, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.INK if ticked else UiPalette.LIGHT_TEXT, show))

@@ -126,9 +126,9 @@ func _build_controls() -> void:
 		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cell.add_theme_font_size_override("font_size", 28)
 		var background: StyleBoxFlat = StyleBoxFlat.new()
-		background.bg_color = Color(0.07, 0.12, 0.10, 0.9)
+		background.bg_color = Color(UiPalette.EBONY_SIDE, 0.9)
 		background.set_border_width_all(1)
-		background.border_color = Color(0.4, 0.55, 0.45)
+		background.border_color = UiPalette.WOOD
 		cell.add_theme_stylebox_override("normal", background)
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_pad.add_child(cell)

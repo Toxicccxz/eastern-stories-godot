@@ -44,7 +44,7 @@ static func style(item: Control, height: int) -> void:
 static func _row(c: Control, item: Control) -> void:
 	c.draw_line(Vector2(0, c.size.y), c.size, Color(Art.DIM, 0.26))
 	if item.has_focus() or item.get_viewport().gui_get_hovered_control() == item:
-		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(Art.RED, 0.08))
+		Brush.stroke(c.get_canvas_item(), Rect2(Vector2(2, 3), c.size - Vector2(6, 6)), Color(UiPalette.STROKE_WASH, 0.5), 1.0, Brush.seed_of(item.name), 60.0)
 		Ink.diamond(c, Vector2(-7, c.size.y / 2), 5, Art.RED)
 
 
@@ -52,23 +52,15 @@ static func _option(item: OptionButton, height: int) -> void:
 	item.fit_to_longest_item = false
 	item.clip_text = true
 	item.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var base := Color("ddc79a9c")
-	var edge := Color("c4a371")
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var style := Art.box(base if state == "normal" else base.lightened(0.08), edge if state == "normal" else Art.RED, 1, 12)
-		style.content_margin_right = 28
-		item.add_theme_stylebox_override(state, style)
-		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", UiPalette.INK)
-	item.add_theme_color_override("font_focus_color", UiPalette.INK)
+	BrushLook.dress_list(item, true, Vector4(14, 0, 28, 0))
 	item.add_theme_constant_override("modulate_arrow", 1)
 	item.add_theme_constant_override("arrow_margin", 10)
 	item.set_meta(Art.ASKED, 24)
 	item.set_meta(Art.TAKEN, 52)
-	Art.rim(item)
 	Art.place(item, Rect2(273, 5, 359, height - 10))
 	var pop: PopupMenu = item.get_popup()
-	pop.add_theme_stylebox_override("panel", Art.box(Color("f1dfbb"), edge, 2, 10))
-	pop.add_theme_stylebox_override("hover", Art.box(Art.RED, Art.RED, 0, 6))
+	pop.add_theme_stylebox_override("panel", Art.box(Color("f1dfbb"), Color("c4a371"), 2, 10))
+	pop.add_theme_stylebox_override("hover", GameTheme.list_mark(true))
 	pop.add_theme_color_override("font_color", UiPalette.INK)
 	pop.add_theme_color_override("font_hover_color", UiPalette.LIGHT_TEXT)
 	pop.add_theme_constant_override("v_separation", 10)
@@ -97,7 +89,7 @@ static func _check(item: CheckButton) -> void:
 
 static func _switch(c: Control, item: CheckButton) -> void:
 	var on: bool = item.button_pressed
-	c.draw_rect(Rect2(0, 1, 62, 26), Color("266a5d") if on else Color("92846e"))
+	c.draw_rect(Rect2(0, 1, 62, 26), Color("5c3822") if on else Color("92846e"))
 	c.draw_rect(Rect2(0, 1, 62, 26), Color("2419075e"), false, 1)
 	if on:
 		c.draw_polyline(PackedVector2Array([Vector2(9, 13), Vector2(15, 19), Vector2(25, 8)]), UiPalette.LIGHT_TEXT, 3)

@@ -26,7 +26,7 @@ func fill(story: OpeningDefinition, action: String) -> void:
 	_clip.clip_contents = true
 	_sheet = Art.layer(_clip, Rect2(), _paper)
 	_rod = Art.layer(self, Rect2(), _roller)
-	_title = _label(_sheet, TITLE, HudArt.JADE)
+	_title = _label(_sheet, TITLE, HudArt.BROWN)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_closing = _label(_sheet, BODY, HudArt.RED)
 	scroll = ScrollContainer.new()
@@ -49,7 +49,6 @@ func fill(story: OpeningDefinition, action: String) -> void:
 	_sheet.add_child(proceed)
 	HudArt.button(proceed, true)
 	proceed.add_theme_font_size_override("font_size", BODY)
-	Art.rim(proceed)
 	_story = story
 	_translate()
 	resized.connect(_layout)
@@ -123,7 +122,7 @@ func _unroll(amount: float) -> void:
 
 
 func _draw() -> void:
-	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("253732"), Color("132221"), true)
+	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("8a5a38"), Color("4f301e"), true)
 	if _clip != null:
 		_roller(self, _clip.position - Vector2(0, 18))
 

@@ -52,8 +52,8 @@ func _ready() -> void:
 	%WindowModeRow.visibility_changed.connect(_platform_hint)
 	_platform_hint()
 	Art.button(%TipsResetButton, Rect2(436, 416, 198, 40))
-	Art.button(%SettingsCancelButton, Rect2(738, 584, 190, 50))
-	Art.button(%SettingsApplyButton, Rect2(944, 584, 222, 50), true)
+	Art.button(%SettingsCancelButton, Rect2(738, 584, 190, 50), BrushLook.Role.QUIET)
+	Art.button(%SettingsApplyButton, Rect2(944, 584, 222, 50), BrushLook.Role.MAIN)
 	for action: Button in [%SettingsCancelButton, %SettingsApplyButton]:
 		action.set_meta(Art.ASKED, 24)
 	%SettingsCancelButton.set_meta(Art.TAKEN, 64)
@@ -305,17 +305,12 @@ func _paper() -> void:
 func _tab(c: Control, i: int, b: Button) -> void:
 	var active: bool = i == chapter
 	var col := UiPalette.LIGHT_TEXT if active else UiPalette.INK
-	if active:
-		for j: int in 23:
-			var start: float = 7 + sin(j * 10.4) * 3 + absf(j - 11) * 0.7
-			c.draw_rect(Rect2(start, j * 2 + 3, 298 + cos(j * 8) * 6 - start, 2.2), Art.RED)
-	else:
+	if not active:
 		c.draw_line(Vector2(12, 50), Vector2(302, 50), Color("9d774f65"))
+	BrushLook.worn(BrushLook.Role.ROW, true, active).paint(c.get_canvas_item(), Rect2(6, 3, 296, 45), b, c, Vector2(14, 284))
 	var value: String = tr(b.text) if b == _keys else b.text
 	var per_unit: float = Art.grain(c)
 	c.draw_string(GameTheme.text_font(), Vector2(25, 32), ROMAN[i], HORIZONTAL_ALIGNMENT_CENTER, 41, Art.whole(18, per_unit), UiPalette.LIGHT_TEXT if active else Art.RED)
 	c.draw_string(GameTheme.text_font(), Vector2(87, 34), value, HORIZONTAL_ALIGNMENT_LEFT, 185, Art.crisp(value, 185, 24, per_unit), col)
 	if b.has_focus() or active or b.is_hovered():
 		Ink.diamond(c, Vector2(276, 25), 7, UiPalette.LANTERN if active else Art.RED)
-	if b.has_focus():
-		c.draw_rect(Rect2(0, 0, 309, 50), Art.RED, false, 2)

@@ -44,15 +44,16 @@ func _test_battle(tree: SceneTree) -> void:
 	var panel := BattleActionPanel.new()
 	tree.root.add_child(panel)
 	await tree.process_frame
-	check(panel.stance_buttons.values().all(func(button: Button) -> bool: return button.theme_type_variation == &"ToggleButton") and panel.manual_button.theme_type_variation == &"ChipButton", "the stance held is lacquer, 自动 a chip")
+	check(panel.stance_buttons.values().all(func(button: Button) -> bool: return button.theme_type_variation == &"ToggleButton") and panel.manual_button.theme_type_variation == &"ChipButton", "the stances are toggles, 自动 a chip")
 	panel.confirm_text = func(_id: StringName) -> PackedStringArray: return PackedStringArray(["天邪虎啸会让所有人对你下杀手。", "确定"])
 	panel._action_pressed(&"roar")
 	check(panel.is_asking() and panel.prompt.confirm_button.theme_type_variation == &"DangerButton", "a risky action is asked in dark lacquer")
-	var move := Button.new()
+	var move := BattleMovePlaque.new()
+	move.disabled = true
 	BattleActionPanel._show_chosen(move, true)
-	check(move.get_theme_stylebox("disabled") == GameTheme.shared().get_stylebox("pressed", &"ToggleButton"), "the chosen move keeps its lacquer while the round greys the row")
+	check(move._body_colour() == UiPalette.LACQUER, "the chosen move keeps its lacquer while the round greys the row")
 	BattleActionPanel._show_chosen(move, false)
-	check(not move.has_theme_stylebox_override("disabled"), "the others grey")
+	check(move._body_colour() != UiPalette.LACQUER, "the others do not")
 	move.free()
 	panel.queue_free()
 	await tree.process_frame
@@ -60,9 +61,9 @@ func _test_battle(tree: SceneTree) -> void:
 
 func _test_theme() -> void:
 	var theme: GameTheme = GameTheme.shared()
-	for variation: StringName in [&"HudCard", &"HudCardTouch", &"DialoguePanel", &"PaperPanel", &"BannerPanel", &"VerdictGood", &"VerdictEven", &"VerdictBad", &"PaperLabel", &"NameLabel", &"PlaceCaption"]:
+	for variation: StringName in [&"HudCard", &"HudCardTouch", &"PaperPanel", &"BannerPanel", &"VerdictGood", &"VerdictEven", &"VerdictBad", &"PaperLabel", &"NameLabel", &"PlaceCaption"]:
 		check(theme.is_type_variation(variation, theme.get_type_variation_base(variation)), "%s is a variation" % variation)
-	check(GameTheme.verdict_plate(CombatForecast.Verdict.SURE_WIN) == &"VerdictGood" and GameTheme.verdict_plate(CombatForecast.Verdict.EVEN) == &"VerdictEven" and GameTheme.verdict_plate(CombatForecast.Verdict.SURE_LOSS) == &"VerdictBad", "a win jade, a loss dark lacquer, stone between")
+	check(GameTheme.verdict_plate(CombatForecast.Verdict.SURE_WIN) == &"VerdictGood" and GameTheme.verdict_plate(CombatForecast.Verdict.EVEN) == &"VerdictEven" and GameTheme.verdict_plate(CombatForecast.Verdict.SURE_LOSS) == &"VerdictBad", "a win honey, a loss vermilion, tea between")
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size.y = 9
 	GameTheme.dress_bar(bar, UiPalette.LACQUER)
@@ -179,7 +180,7 @@ func _test_world(tree: SceneTree) -> void:
 	var feet: Vector2 = map.screen_position(hud.focus_marker.focus().at())
 	var prompt_rect := Rect2(prompt.position, prompt.size)
 	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
-	check(prompt.visible and prompt.theme_type_variation == &"ToastPanel" and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a dark plate: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
+	check(prompt.visible and (prompt.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a stroke of ink: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
 	hud.speech_bubbles.say(waiter, ["店小二说道：客官里边请。"])
 	var entry: Array = hud.speech_bubbles._bubbles.get(waiter.character_id, [null])
 	var bubble: PanelContainer = entry[0] as PanelContainer
@@ -190,10 +191,10 @@ func _test_world(tree: SceneTree) -> void:
 	var name: String = waiter.definition().short_name()
 	var panel: InteractionPanel = hud.interaction_panel
 	var heading: Label = panel.find_child("Heading", true, false) as Label
-	check(heading.get_theme_font("font") == GameTheme.text_font(), "the interaction name uses the same pixel face as the HUD")
+	check(heading.get_theme_font("font") == GameTheme.brush_font() and InteractionPanel.name_font("商玦") == GameTheme.text_font(), "a page's title in the brush hand; a name with a letter that face lacks in the pixel face, whole")
 	var kind: Label = panel.find_child("Kind", true, false) as Label
 	check(layout.frame.theme_type_variation == &"BarePanel" and not layout.frame_title.is_visible_in_tree() and panel.form() == InteractionPanel.Form.PERSON and panel.portrait() != null, "the popup is its own board: the frame bare, no title row, he stands in it")
-	check(heading.text == waiter.definition().display_name and heading.theme_type_variation == &"HeadingLabel" and (kind.text == name) == (name != waiter.definition().display_name), "his name the paper's title, his whole title under it when it says more: %s / %s" % [heading.text, kind.text])
+	check(panel._name == waiter.definition().display_name and heading.text == "查看" and (kind.text == name) == (name != waiter.definition().display_name), "his name signed on the scroll, once; the page titled 查看, his whole title under it when it says more: %s / %s" % [heading.text, kind.text])
 	check((panel.find_child("Paper", true, false) as Control).theme == PaperTheme.shared(), "what is on the paper is in the paper's theme")
 	var outlook: CombatOutlook = map.combat_outlook(waiter)
 	if outlook.forecast != null:
@@ -202,7 +203,7 @@ func _test_world(tree: SceneTree) -> void:
 	check(not hud.interaction_panel.look_text().begins_with(name + "\n"), "查看 does not open with his name again: %s" % hud.interaction_panel.look_text().left(30))
 	var look: Button = panel.button_of("查看")
 	var buy: Button = panel.button_of("购买")
-	check(look is InteractionPanel.Bookmark and look.button_pressed and buy is InteractionPanel.Bookmark and not buy.button_pressed and (buy as InteractionPanel.Bookmark).accent, "his actions are cloth bookmarks, 查看 the first and the marked one, the shop's own in gold")
+	check(look is InteractionPanel.Bookmark and look.button_pressed and buy is InteractionPanel.Bookmark and not buy.button_pressed and (buy as InteractionPanel.Bookmark).accent, "his actions stand in a column, 查看 the first and the marked one, the shop's own among them")
 	check(panel.press("购买") and buy.button_pressed and not look.button_pressed and panel.current() == "购买", "购买's bookmark marked while its page shows")
 	check(heading.text == "购买", "its heading is the bookmark's word, without his name: %s" % heading.text)
 	var page: Control = layout.page()
@@ -215,10 +216,10 @@ func _test_world(tree: SceneTree) -> void:
 	# 攻击: dark lacquer, the buttons under the question from its left.
 	check(hud.interaction_panel.press("攻击") and hud.is_asking(), "攻击 asks first")
 	check(hud.confirm_prompt.confirm_button.theme_type_variation == &"DangerButton" and (hud.confirm_prompt.find_child("Actions", false, false) as HFlowContainer).alignment == FlowContainer.ALIGNMENT_BEGIN, "确定攻击 is dark lacquer, under the question")
-	check(panel.versus_shown() == [session.player_runtime().facts.display_name, waiter.definition().display_name] and hud.confirm_prompt.cancel_button.theme_type_variation == &"PaperButton", "the two named over the question; 取消 a wooden plaque on paper: %s" % [panel.versus_shown()])
+	check(panel.versus_shown() == [session.player_runtime().facts.display_name, waiter.definition().display_name] and hud.confirm_prompt.cancel_button.theme_type_variation == &"QuietButton", "the two named over the question; 取消 a thin line: %s" % [panel.versus_shown()])
 	hud.confirm_prompt.cancel_button.pressed.emit()
 	await tree.process_frame
-	check(hud.confirm_prompt.cancel_button.theme_type_variation.is_empty() and panel.versus_shown().is_empty(), "off the paper: the button it was, the two gone")
+	check(hud.confirm_prompt.cancel_button.theme_type_variation == &"QuietButton" and panel.versus_shown().is_empty(), "off the paper: the button it was, the two gone")
 	hud.dismiss_current_panel()
 	await tree.process_frame
 	# 打听 on the paper: the topics a list's lines, the popup stays.
@@ -270,7 +271,7 @@ func _test_world(tree: SceneTree) -> void:
 	hud.ask.open_ask()
 	check(hud.dialogue_box.is_open() and hud.dialogue_box.hosting() and not hud.interaction_open(), "打听 outside the popup: the conversation in the box")
 	var plate: Control = hud.dialogue_box.get_node("NamePlate") as Control
-	check(plate.visible and plate.theme_type_variation == &"PlatePanel" and plate.global_position.y < (hud.dialogue_box.get_node("Box") as Control).global_position.y, "his name on a lacquer plate over the box's edge")
+	check(plate.visible and (plate.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and plate.global_position.y < (hud.dialogue_box.get_node("Box") as Control).global_position.y, "his name on a stroke of ink over the box's edge")
 	var again: bool = hud.interact()
 	check(hud.interaction_open() and not hud.dialogue_box.is_open(), "his popup again: the box closed, one window and one Esc (interact %s, target %s, popup %s, box %s)" % [again, "none" if hud.nearby.target() == null else String(hud.nearby.target().id), hud.interaction_open(), hud.dialogue_box.is_open()])
 	hud.dismiss_current_panel()

@@ -27,7 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 func _test_ink() -> void:
 	check(PaperTheme.ink_for(UiPalette.GOLD) == UiPalette.LACQUER and PaperTheme.ink_for(UiPalette.BONE) == UiPalette.INK and PaperTheme.ink_for(UiPalette.INK_SOFT) == UiPalette.INK_SOFT, "gold is a seal's red on paper, bone is ink, what reads already stays")
-	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == UiPalette.INK_LORE, "a pale warning and the pale jade get their inks")
+	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == UiPalette.INK_LORE, "a pale warning and the pale tea get their inks")
 	var page := VBoxContainer.new()
 	var gold := Label.new()
 	gold.add_theme_color_override("font_color", UiPalette.GOLD)
@@ -55,7 +55,7 @@ func _test_ink() -> void:
 	PaperTheme.undress(page)
 	check(gold.get_theme_color("font_color") == UiPalette.GOLD and not gold.has_meta(PaperTheme.INKED), "undressed: gold again")
 	var theme: PaperTheme = PaperTheme.shared()
-	check(theme.get_color("font_color", "Label") == UiPalette.INK and theme.get_stylebox("normal", &"RowButton") is StyleBoxFlat and theme.get_color("font_color", &"PaperButton") == UiPalette.LIGHT_TEXT, "the paper's theme: ink, ledger lines, light words on a plaque")
+	check(theme.get_color("font_color", "Label") == UiPalette.INK and (theme.get_stylebox("pressed", &"RowButton") as BrushBox).tint == UiPalette.STROKE_INK and theme.get_color("font_color", &"RowButton") == UiPalette.INK and theme.get_color("font_pressed_color", &"RowButton") == UiPalette.LIGHT_TEXT, "the paper's theme: ink words; a chosen line light words on a stroke of ink")
 	page.free()
 
 
@@ -188,7 +188,7 @@ func _test_panel(tree: SceneTree) -> void:
 	panel.set_look("", "野狗")
 	panel.show_thing(["稳赢：它远不是你的对手。"], ["一条野狗。"], options)
 	await tree.process_frame
-	check(panel.form() == InteractionPanel.Form.BANNER and panel.portrait() == null, "no picture: the name on a cloth")
+	check(panel.form() == InteractionPanel.Form.BANNER and panel.portrait() == null, "no picture: the name down the scroll")
 	check(panel.shown() == [["购买", ""], ["切磋", "他伤得太重。"], ["攻击", ""]], "the bookmarks, 查看 not among them: %s" % [panel.shown()])
 	var look: Button = panel.button_of("查看")
 	check(look != null and look.button_pressed and panel.current().is_empty() and not panel.page_shown(), "查看 is a bookmark, the marked one on opening")

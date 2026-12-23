@@ -253,7 +253,7 @@ func _draw_pair() -> void:
 		if _line >= 1.0:
 			draw_colored_polygon(PackedVector2Array([from + Vector2(5, 0), from + Vector2(-3, -5), from + Vector2(-3, 5)]), BattleMovePlaque.FEAR)
 		if not _compact:
-			_word((from + to) * 0.5 + Vector2(0, -10), tr("怕"), 12, UiPalette.INDIGO)
+			_word((from + to) * 0.5 + Vector2(0, -10), tr("怕"), 12, BattleMovePlaque.FEAR.darkened(0.25))
 	else:
 		draw_line(from, to, UiPalette.DIM, 2.0)
 		if not _compact:

@@ -86,7 +86,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var chips: Array[Array] = hud.ask.ask_topic_standings()
 	_check(chips == map.shown_topics_selected(), "the panel's chips are the list: %s" % [chips])
 	# The hearsay's mark is quieter than the gold of what leads (owner 2026-11-29).
-	_check(UiPalette.LORE.s < UiPalette.GOLD.s and UiPalette.LORE.get_luminance() < UiPalette.GOLD.get_luminance(), "LORE's jade is paler and darker than GOLD")
+	_check(UiPalette.LORE.s < UiPalette.GOLD.s and UiPalette.LORE.get_luminance() < UiPalette.GOLD.get_luminance(), "LORE's tea is paler and darker than GOLD")
 	_check(UiPalette.LORE.get_luminance() > UiPalette.MUTED.get_luminance(), "and brighter than the dimmed SPENT")
 	var at: int = chips.find_custom(func(row: Array) -> bool: return row[0] == "老鼠")
 	_check(at >= 0 and chips[at][1] == NpcInquiry.Standing.FRESH, "老鼠 answered another way now: not dimmed: %s" % [chips])

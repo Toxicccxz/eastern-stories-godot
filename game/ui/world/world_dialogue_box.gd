@@ -6,8 +6,9 @@ extends Control
 ## the bubbles over people's heads. A scene's lines and a told story come as pages (say()),
 ## each waiting for 继续; 打听 hosts its topics under the text (host()). While it shows, the
 ## world holds still and the player does not walk: reading takes nobody's time.
-## 界面重做 3: the box is a deep planked slab, the speaker on a lacquer name plate over its
-## top edge (GameTheme's DialoguePanel and PlatePanel).
+## 一笔 (DECISIONS「一笔」): the box is a mounted scroll unrolled from its middle (ScrollSheet), the
+## words in ink; the speaker's name is written on a stroke over its top edge, and once a line is
+## typed out a drop of ink falls beside 下一句.
 ## 人物立绘 (DECISIONS「人物外观」): the speaking NPC's bust stands behind the box's right end,
 ## the player's behind its left (PersonPortraits), the one who speaks now lit, the other dimmed;
 ## the name plate goes beside the speaker's. Someone without a picture shows none.
@@ -29,27 +30,45 @@ const WIDTH_SHARE: float = 0.62
 const MIN_WIDTH: float = 560.0
 const MAX_WIDTH: float = 900.0
 const BOTTOM_MARGIN: float = 18.0
-const NAME_SIZE: int = 18
+const NAME_SIZE: int = 30
 const TEXT_SIZE: int = 18
-const TEXT_COLOR: Color = UiPalette.BONE
+const TEXT_COLOR: Color = UiPalette.INK
 ## What the speaker does rather than says.
-const DEED_COLOR: Color = UiPalette.MUTED
-## The name plate's left edge in from the box's, and how far it rises over the box's top.
-const PLATE_INSET: float = 22.0
-const PLATE_OVERLAP: float = 12.0
+const DEED_COLOR: Color = UiPalette.INK_SOFT
+## A lit word on the paper, and what its light turns it to (DialogueText).
+const KEY_COLOR: Color = UiPalette.LACQUER
+const KEY_FLARE := Color("f0682c")
+const KEY_HALO := Color("ffb86a")
+## The name's stroke: how far in from the box's end, how far it comes down over the box's top.
+const PLATE_INSET: float = 44.0
+const PLATE_OVERLAP: float = 21.0
+## The scroll unrolls and rolls up in these; what is on it comes once this much is open.
+const UNROLL_SECONDS: float = 0.26
+const ROLL_SECONDS: float = 0.14
+const SHOWS_FROM: float = 0.55
+## The brocade along the scroll's edges.
+const TRIM: float = 10.0
 ## How far a bust stands in from the box's end, and how far its foot goes behind the box.
-const BUST_INSET: float = 10.0
+const BUST_INSET: float = 26.0
 const BUST_SINK: float = 10.0
 ## The bust of whoever is not speaking now.
 const BUST_DIM := Color(0.58, 0.56, 0.6)
 
 var _ui: SharedGameplayUI
 var _panel: PanelContainer
-## The speaker's lacquer plate over the box's top edge (shown while a name is).
+## The scroll behind it, and how far it is open (0 … 1).
+var _sheet: Control
+var _unrolled: float = 0.0
+var _rolling: Tween
+## When the box was last shut (ticks): opened again at once, the scroll stays open.
+var _shut_at: int = -1000
+## The stroke the speaker's name is written on, over the box's top edge (shown while a name is).
 var _plate: PanelContainer
 var _name: Label
 var _text: DialogueText
 var _hint: Button
+## The drop of ink beside it.
+var _drop: InkDrop
 var _mount: VBoxContainer
 ## The busts behind the box's ends (人物立绘).
 var _npc_bust: TextureRect
@@ -88,15 +107,27 @@ func _ready() -> void:
 	# Before the box: their feet go behind it.
 	_player_bust = _bust("PlayerBust")
 	_npc_bust = _bust("NpcBust")
+	_sheet = Control.new()
+	_sheet.name = "Scroll"
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.draw.connect(_draw_sheet)
+	_sheet.hide()
+	add_child(_sheet)
 	_panel = PanelContainer.new()
 	_panel.name = "Box"
-	_panel.theme_type_variation = &"DialoguePanel"
+	_panel.theme = PaperTheme.shared()
+	var room := StyleBoxEmpty.new()
+	room.content_margin_left = 40
+	room.content_margin_right = 40
+	room.content_margin_top = TRIM + 8
+	room.content_margin_bottom = TRIM + 7
+	_panel.add_theme_stylebox_override("panel", room)
 	_panel.gui_input.connect(_on_panel_input)
 	add_child(_panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 8)
 	_panel.add_child(rows)
-	# Room under the plate that rises over the box's top edge.
+	# Room under the name, which comes down over the box's top edge.
 	var under_plate := Control.new()
 	under_plate.name = "UnderPlate"
 	under_plate.custom_minimum_size.y = 6
@@ -104,13 +135,12 @@ func _ready() -> void:
 	rows.add_child(under_plate)
 	_plate = PanelContainer.new()
 	_plate.name = "NamePlate"
-	_plate.theme_type_variation = &"PlatePanel"
+	_plate.add_theme_stylebox_override("panel", BrushLook.worn(BrushLook.Role.TAB, true, true, Vector4(26, 3, 34, 4)))
 	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_plate)
 	_name = Label.new()
 	_name.name = "Speaker"
-	_name.add_theme_font_size_override("font_size", NAME_SIZE)
-	_name.add_theme_color_override("font_color", Color("fff3dc"))
+	_name.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
 	# A name from the content, shown as given (the speaker's tr() was made).
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_plate.add_child(_name)
@@ -118,6 +148,9 @@ func _ready() -> void:
 	_text = DialogueText.new()
 	_text.name = "Line"
 	_text.font_size = TEXT_SIZE
+	_text.key_color = KEY_COLOR
+	_text.flare = KEY_FLARE
+	_text.halo = KEY_HALO
 	rows.add_child(_text)
 	_mount = VBoxContainer.new()
 	_mount.name = "Choices"
@@ -126,14 +159,20 @@ func _ready() -> void:
 	_hint.name = "Continue"
 	# TRANSLATORS: at the foot of the dialogue box, after the key's glyph (E): goes to the next line.
 	_hint.text = "下一句"
-	_hint.flat = true
-	_hint.add_theme_color_override("font_color", UiPalette.GOLD)
-	_hint.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
+	var by_drop := StyleBoxEmpty.new()
+	by_drop.content_margin_right = InkDrop.ROOM
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		_hint.add_theme_stylebox_override(state, by_drop)
+	for state: String in ["font_color", "font_pressed_color"]:
+		_hint.add_theme_color_override(state, UiPalette.INK_SOFT)
+	_hint.add_theme_color_override("font_hover_color", UiPalette.LACQUER)
 	_hint.focus_mode = Control.FOCUS_NONE
 	_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_hint.pressed.connect(advance)
 	InputGlyphs.decorate(_hint, &"interact")
 	rows.add_child(_hint)
+	_drop = InkDrop.new()
+	_hint.add_child(_drop)
 	_panel.hide()
 	_plate.hide()
 	get_viewport().size_changed.connect(_place)
@@ -256,8 +295,8 @@ func host(speaker_name: String, content: Control, who: NpcRuntimeState = null) -
 	else:
 		content.reparent(_mount, false)
 	content.show()
-	_name.text = speaker_name
-	_name.show()
+	PaperTheme.dress(content)
+	_write_name(speaker_name)
 	_who = who
 	_open()
 	_hint.hide()
@@ -421,6 +460,9 @@ func _shut() -> void:
 	_who = null
 	_release_hosted()
 	if _panel != null:
+		if _panel.visible:
+			_shut_at = Time.get_ticks_msec()
+			_roll(0.0, ROLL_SECONDS)
 		_panel.hide()
 		_place()
 	var session: WorldSessionController = null if _ui == null else _ui.session()
@@ -429,6 +471,10 @@ func _shut() -> void:
 
 
 func _open() -> void:
+	if not _panel.visible:
+		# Shut and opened again at once (a question after the line that led to it): no second roll.
+		var again: bool = Time.get_ticks_msec() - _shut_at < 120
+		_roll(1.0, UNROLL_SECONDS, _unrolled if not again else 1.0)
 	_panel.show()
 	_hint.visible = not hosting()
 	_ui.session().hold_presentation(HOLD, true)
@@ -438,8 +484,7 @@ func _open() -> void:
 func _show_page() -> void:
 	var page: Array = _pages[0]
 	# What happens is told by nobody (一名武官捧出石匣): no name over it.
-	_name.text = page[0] if page[2] else ""
-	_name.visible = page[2]
+	_write_name(page[0] if page[2] else "")
 	_text.text = page[1]
 	var marked: Array[String] = []
 	marked.assign(page[4])
@@ -510,6 +555,7 @@ func _process(delta: float) -> void:
 			_focus_later = null
 	if not is_open():
 		return
+	_drop.visible = not _typing()
 	# A fight, a fall or a death takes the screen: the lines are in 消息.
 	var session: WorldSessionController = _ui.session()
 	if session == null or session.combat_encounter_coordinator().has_active_encounter() or session.player_runtime().life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
@@ -592,11 +638,48 @@ func _release_hosted() -> void:
 		var focused: Control = get_viewport().gui_get_focus_owner()
 		if focused != null and content.is_ancestor_of(focused):
 			focused.release_focus()
+		PaperTheme.undress(content)
 		content.hide()
 		if is_instance_valid(parent):
 			content.reparent(parent, false)
 		elif content.get_parent() == _mount:
 			_mount.remove_child(content)
+
+
+## `speaker_name` on its stroke, written anew when it is another's; "" for none.
+func _write_name(speaker_name: String) -> void:
+	var other: bool = _name.text != speaker_name
+	_name.visible = not speaker_name.is_empty()
+	_name.text = speaker_name
+	_name.add_theme_font_override("font", GameTheme.brush_font() if GameTheme.brush_writes(speaker_name) else GameTheme.text_font())
+	_name.add_theme_font_size_override("font_size", NAME_SIZE if GameTheme.brush_writes(speaker_name) else GameTheme.BODY_SIZE)
+	_plate.set_meta(&"brush_words", speaker_name)
+	if other and _name.visible:
+		BrushBox.write(_plate)
+
+
+## The scroll opens (`to` 1) or rolls up (0), from where it stands or `from`.
+func _roll(to: float, seconds: float, from: float = -1.0) -> void:
+	if _rolling != null and _rolling.is_valid():
+		_rolling.kill()
+	_unrolled = _unrolled if from < 0.0 else from
+	_sheet.show()
+	_rolling = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_rolling.tween_method(_unroll, _unrolled, to, seconds * absf(to - _unrolled) + 0.001).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_unroll(_unrolled)
+
+
+func _unroll(open: float) -> void:
+	_unrolled = open
+	_sheet.visible = open > 0.0
+	_panel.modulate.a = clampf((open - SHOWS_FROM) / (1.0 - SHOWS_FROM), 0.0, 1.0)
+	_plate.modulate.a = _panel.modulate.a
+	_sheet.queue_redraw()
+
+
+func _draw_sheet() -> void:
+	var wide: float = _sheet.size.x * _unrolled
+	ScrollSheet.draw(_sheet, Rect2((_sheet.size.x - wide) * 0.5, 0, wide, _sheet.size.y), 41, TRIM, 8.0)
 
 
 func _on_panel_input(event: InputEvent) -> void:
@@ -616,6 +699,13 @@ func _place() -> void:
 	_panel.size.x = width
 	var height: float = _panel.get_combined_minimum_size().y
 	_panel.position = Vector2((view.size.x - width) / 2.0, view.size.y - height - BOTTOM_MARGIN)
+	if _panel.visible:
+		# The scroll keeps its place while it rolls up after the box.
+		var rect := Rect2(_panel.position.round(), Vector2(width, height).round())
+		if _sheet.get_rect() != rect:
+			_sheet.position = rect.position
+			_sheet.size = rect.size
+			_sheet.queue_redraw()
 	# The busts at whole multiples of their pixels, standing on the box's top edge.
 	var scale: float = get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
 	var bust_size: Vector2 = PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(PersonPortraits.BUST_SIZE) * maxf(1.0, roundf(scale)), scale)
@@ -628,15 +718,41 @@ func _place() -> void:
 	_plate.visible = _panel.visible and _name.visible and not _name.text.is_empty()
 	if _plate.visible:
 		_plate.reset_size()
-		var inset: float = PLATE_INSET
-		if _npc_bust.visible:
-			# Beside the speaker's bust, at the box's right end.
-			inset = width - BUST_INSET - bust_size.x - 8.0 - _plate.size.x
-		elif _player_bust.visible:
-			inset = BUST_INSET + bust_size.x + 8.0
+		# Beside the speaker's bust, at the box's right end; with none, at its left.
+		var inset: float = width - BUST_INSET - bust_size.x - _plate.size.x + 6.0 if _npc_bust.visible else PLATE_INSET
 		_plate.position = (_panel.position + Vector2(inset, PLATE_OVERLAP - _plate.size.y)).round()
 	if _ui != null:
 		# The toasts (bottom left) stand on the box, and on the player's bust when it shows
 		# there, so a new message never covers the player's face.
 		var standing: float = bust_size.y - BUST_SINK if _player_bust.visible else 0.0
 		_ui.toasts_lift(height + BOTTOM_MARGIN + standing if _panel.visible else 0.0)
+
+
+## The drop of ink that falls beside 下一句 once the line is typed out, again and again. It is
+## drawn by itself: the scroll and the words are not drawn again for it.
+class InkDrop extends Control:
+	const ROOM: float = 24.0
+	const SECONDS: float = 0.95
+	const FALL: float = 12.0
+
+	var _clock: float = 0.0
+
+	func _init() -> void:
+		name = "InkDrop"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		offset_left = -ROOM
+
+	func _process(delta: float) -> void:
+		if is_visible_in_tree():
+			_clock += delta
+			queue_redraw()
+
+	func _draw() -> void:
+		var beat: float = fposmod(_clock / SECONDS, 1.0)
+		var at := Vector2(ROOM - 9.0, size.y * 0.5 - 9.0 + beat * beat * FALL)
+		var ink := Color(UiPalette.STROKE_INK, 1.0 - clampf((beat - 0.7) / 0.3, 0.0, 1.0))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -5), at + Vector2(3.6, 1), at + Vector2(0, 4), at + Vector2(-3.6, 1)]), ink)
+		draw_circle(at + Vector2(0, 1.6), 3.6, ink)
+		if beat < 0.35:
+			draw_rect(Rect2(at.x - 14.0 * beat, size.y * 0.5 + 8.0, 28.0 * beat, 1), Color(UiPalette.STROKE_INK, 0.5 - beat))

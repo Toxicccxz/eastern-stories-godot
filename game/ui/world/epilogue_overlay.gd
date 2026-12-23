@@ -79,9 +79,7 @@ func _init() -> void:
 	hint.name = "Hint"
 	# TRANSLATORS: native (终章 C): under a card of the ending told over the 沙盘: go on.
 	hint.text = "继续"
-	hint.flat = true
-	hint.add_theme_color_override("font_color", UiPalette.MUTED)
-	hint.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
+	hint.theme_type_variation = &"QuietButton"
 	hint.focus_mode = Control.FOCUS_NONE
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
 	InputGlyphs.decorate(hint, &"interact")

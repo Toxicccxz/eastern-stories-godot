@@ -235,7 +235,7 @@ func _build_body() -> void:
 	_tracks.add_theme_constant_override("h_separation", 12)
 	_tracks.add_theme_constant_override("v_separation", 6)
 	rows.add_child(_tracks)
-	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("33816f"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
+	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("6f7a34"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
 		_track(entry[0], entry[1], entry[2])
 	force_bar = resource_bars[&"force"]
 	var spacer := Control.new()
@@ -304,7 +304,7 @@ func _build_gear() -> void:
 	rows.add_child(spacer)
 	cells[&"burden"] = PairCell.new("Burden")
 	rows.add_child(cells[&"burden"])
-	burden_bar = VitalBar.new("BurdenBar", HudArt.JADE, 6.0)
+	burden_bar = VitalBar.new("BurdenBar", HudArt.BROWN, 6.0)
 	rows.add_child(burden_bar)
 
 
@@ -347,7 +347,7 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
-	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.JADE)
+	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.BROWN)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
 	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
 	_show_track(state, &"vitality", state.vitality.current, state.vitality.effective, state.vitality.maximum, true)
@@ -853,7 +853,7 @@ func _well(node_name: String, heading: String) -> VBoxContainer:
 	title.name = "Heading"
 	title.text = heading
 	title.theme_type_variation = &"HeadingLabel"
-	title.add_theme_color_override("font_color", HudArt.JADE)
+	title.add_theme_color_override("font_color", HudArt.BROWN)
 	title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	head.add_child(title)
 	var rule := ColorRect.new()

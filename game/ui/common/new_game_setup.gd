@@ -7,7 +7,6 @@ const Ink := preload("res://ui/common/new_game_ink.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
 const MOON := Vector2(650, 84)
 const SEPIA := Color("6a4427")
-const TILE := Color("e4ca97")
 const HINT := "请输入名称（1–24个字符），并选择性别。"
 
 @onready var _stage: Control = $Stage
@@ -291,38 +290,14 @@ func _style() -> void:
 		_field.add_theme_color_override(key, UiPalette.INK)
 	_field.add_theme_color_override("font_placeholder_color", UiPalette.SEPIA)
 	_field.add_theme_color_override("selection_color", Color("bc8546a3"))
-	_button(%MaleButton, TILE)
-	_button(%FemaleButton, TILE)
-	_button(_random, TILE)
-	_button(%SetupCancelButton, UiPalette.WOOD_SIDE)
-	_button(%JourneyStartButton, UiPalette.LACQUER)
+	_button(%MaleButton, BrushLook.Role.TOGGLE)
+	_button(%FemaleButton, BrushLook.Role.TOGGLE)
+	# Room for the die.
+	_button(_random, BrushLook.Role.SIDE, Vector4(40, 7, 16, 8))
+	_button(%SetupCancelButton, BrushLook.Role.QUIET)
+	_button(%JourneyStartButton, BrushLook.Role.MAIN)
 
 
-func _button(button: Button, fill: Color) -> void:
+func _button(button: Button, role: BrushLook.Role, pad: Vector4 = BrushLook.PAD) -> void:
 	button.set_meta(TitleMenuFx.NO_ARROW, true)
-	var text: Color = UiPalette.INK if fill == TILE else UiPalette.LIGHT_TEXT
-	for key: String in ["font_color", "font_hover_color", "font_focus_color", "font_disabled_color"]:
-		button.add_theme_color_override(key, text)
-	for key: String in ["font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(key, UiPalette.LIGHT_TEXT)
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var down: bool = state.contains("pressed")
-		var box := StyleBoxFlat.new()
-		var tone: Color = UiPalette.LACQUER if down else fill
-		if down and fill == UiPalette.LACQUER:
-			tone = UiPalette.LACQUER_SIDE
-		box.bg_color = tone.lightened(0.10) if state.contains("hover") else tone
-		box.border_color = UiPalette.LACQUER_SIDE if down else Ink.BRASS
-		box.set_border_width_all(2 if down else 1)
-		box.shadow_color = Color("4b29153f")
-		box.shadow_size = 0 if down else 2
-		box.shadow_offset = Vector2(0, 2)
-		if button == _random:
-			box.content_margin_left = 40
-		button.add_theme_stylebox_override(state, box)
-	var rim := StyleBoxFlat.new()
-	rim.draw_center = false
-	rim.set_expand_margin_all(4)
-	rim.set_border_width_all(2)
-	rim.border_color = UiPalette.LACQUER
-	button.add_theme_stylebox_override("focus", rim)
+	BrushLook.dress(button, role, true, pad)

@@ -4,7 +4,6 @@ extends Control
 
 const Scene := preload("res://ui/world/death/death_scene.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
-const Ink := preload("res://ui/common/new_game_ink.gd")
 const Book := preload("res://ui/world/quest_book_art.gd")
 const GOLD := Color("f6c988")
 const IVORY := Color("f3ead7")
@@ -65,10 +64,10 @@ func _ready() -> void:
 	scroll.add_child(middle)
 	middle.add_child(_columns)
 	add_child(_actions)
-	_actions.draw.connect(_focus_marks)
 	proceed.name = "Continue"
 	# TRANSLATORS: accept death and go on to 阴间, instead of reloading an autosave.
 	proceed.text = "前往阴间"
+	proceed.theme_type_variation = &"PrimaryButton"
 	autosave.name = "ToAutosave"
 	autosave.text = "回到上次自动存档"
 	for button: Button in [proceed, autosave]:
@@ -76,7 +75,6 @@ func _ready() -> void:
 		# Do not let a click on the fading map pick a still invisible destination.
 		button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.focus_entered.connect(_focus.bind(button))
-		button.focus_exited.connect(_actions.queue_redraw)
 	resized.connect(_layout)
 	var tween := create_tween().set_parallel()
 	for part: Control in [scroll, _actions]:
@@ -102,19 +100,6 @@ func _sound(path: String, bus: StringName, level: float, pitch: float) -> void:
 
 func _focus(button: Button) -> void:
 	_scene.light_gate(button == proceed)
-	_actions.queue_redraw()
-
-
-func _focus_marks() -> void:
-	for button: Button in [proceed, autosave]:
-		if button.has_focus():
-			var bounds := button.get_rect()
-			for i: int in range(7, 0, -1):
-				_actions.draw_rect(bounds.grow(i), Color("efa856", .022))
-			for side: int in [-1, 1]:
-				var point := (bounds.get_center() + Vector2(side * (bounds.size.x * .5 + 8), -2)).round()
-				Ink.diamond(_actions, point, 5, Color("edb85c"))
-				Ink.diamond(_actions, point, 2, Color("fff4c5"))
 
 
 func _column(parent: Container, gap: int) -> VBoxContainer:

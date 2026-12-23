@@ -69,7 +69,7 @@ func _init() -> void:
 	_nothing = Label.new()
 	_nothing.name = "Nothing"
 	_nothing.text = NOTHING_YET
-	_nothing.theme_type_variation = &"MutedLabel"
+	_nothing.add_theme_color_override("font_color", UiPalette.INK)
 	_nothing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nothing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# The sentence is a message of its own (the POT knows it): translated as the page shows.
@@ -329,8 +329,9 @@ func _arrange() -> void:
 
 
 func _draw() -> void:
-	# The beam, and a plaque over each layer's run of banners.
+	# The wall, the beam, and a plaque over each layer's run of banners.
 	var w: float = size.x
+	BagCloth.draw_boards(self, Rect2(Vector2.ZERO, size))
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP, w - BEAM_INSET * 2.0, BEAM_HIGH), UiPalette.WOOD)
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP + BEAM_HIGH - 5.0, w - BEAM_INSET * 2.0, 5.0), UiPalette.WOOD_SIDE)
 	draw_rect(Rect2(BEAM_INSET, BEAM_TOP, w - BEAM_INSET * 2.0, 2.0), UiPalette.PLANK)
