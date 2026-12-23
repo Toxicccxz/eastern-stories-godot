@@ -18625,7 +18625,7 @@ msgstr ""
 
 #. shield-sword name
 #. family.shield_guild hearsay native.npc.storyteller topic
-#. family.shield_guild hearsay native.npc.copper_merchant topic
+#. family.shield_guild hearsay native.npc.fanfang_innkeeper topic
 #: data/common/skills.json data/common/families.json
 msgid "铁盾剑法"
 msgstr ""
@@ -18727,7 +18727,7 @@ msgstr ""
 
 #. ghost-hat-sword name
 #. family.ghost_hat_ronin hearsay native.npc.storyteller topic
-#. family.ghost_hat_ronin hearsay native.npc.spice_merchant topic
+#. family.ghost_hat_ronin hearsay native.npc.fanfang_innkeeper topic
 #: data/common/skills.json data/common/families.json
 msgid "鬼笠刀法"
 msgstr ""
@@ -20637,7 +20637,7 @@ msgstr ""
 msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一拍。"
 msgstr ""
 
-#. family.shield_guild hearsay native.npc.copper_merchant say
+#. family.shield_guild hearsay native.npc.fanfang_innkeeper say
 #: data/common/families.json
 msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 msgstr ""
@@ -20829,7 +20829,7 @@ msgstr ""
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr ""
 
-#. family.ghost_hat_ronin hearsay native.npc.spice_merchant say
+#. family.ghost_hat_ronin hearsay native.npc.fanfang_innkeeper say
 #: data/common/families.json
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合就多出一拍。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 msgstr ""

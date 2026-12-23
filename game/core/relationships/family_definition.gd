@@ -135,6 +135,8 @@ class Hearsay:
 	extends RefCounted
 	var skill_id: StringName
 	var npc_id: StringName
+	## Another speaker of the same line, sharing its key (e.g. a daytime stallholder).
+	var also_from: StringName = &""
 	var topic: String
 	var say: String
 	var asker_marks: Array[String] = []
@@ -254,6 +256,9 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 		var line := Hearsay.new()
 		line.skill_id = StringName(record.text("skill"))
 		line.npc_id = StringName(record.required_text("npc"))
+		line.also_from = StringName(record.text("also_from"))
+		if line.also_from == line.npc_id:
+			record.fail("also_from", "the same speaker twice")
 		line.topic = record.required_text("topic")
 		line.say = record.required_text("say")
 		line.asker_marks = record.text_list("asker_marks")

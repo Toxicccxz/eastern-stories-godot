@@ -74,7 +74,24 @@ func _market(tree: SceneTree, session: WorldSessionController, map: WorldMapCont
 			elif counter != null:
 				_check(counter.sellable_keys() == WARES[shop], "original stock " + shop)
 		if phase == &"night":
+			await _hear(tree, session, map, &"fanfang.bazaar_east.innkeeper.1", &"ghost-hat-sword")
+			await _hear(tree, session, map, &"fanfang.bazaar_east.innkeeper.1", &"shield-sword")
 			await _round_trip(tree, session, "after closing")
+	await _hear(tree, session, map, &"fanfang.bazaar_east.spice_merchant.1", &"ghost-hat-sword")
+	await _hear(tree, session, map, &"fanfang.bazaar_east.copper_merchant.1", &"shield-sword")
+
+
+func _hear(tree: SceneTree, session: WorldSessionController, map: WorldMapController, point: StringName, skill: StringName) -> void:
+	var npc := MapPlaces.npc_at(session, point)
+	var at := map.npc_rest_position(npc.character_id)
+	var spot := MapPlaces.spot(map, EAST, at, 66.0)
+	_check(await MapPlaces.drive(tree, map, spot) and map.select_npc(npc.character_id), "reach " + point)
+	var catalog := GameContent.catalog()
+	var line := catalog.hearsay_for(skill)[1]
+	_check(map.ask_selected(line.topic).any(func(text: String) -> bool: return text.contains(line.say)), "original hearsay from " + point)
+	var state := session.player_runtime().state
+	var told := CodexContent._school_told(state, catalog, catalog.skill(skill), skill)
+	_check(CombatInsights.hearsay_keys_heard(state, skill) == [line.key] and told.size() == 1 and told[0].contains(npc.definition().short_name()), "one entry, spoken by someone met: %s" % [told])
 
 
 func _beds(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
