@@ -21,6 +21,9 @@ const CROSSED_PX: float = 6.6
 const ACROSS: Array[float] = [-0.95, -0.5, 0.0, 0.5, 0.95]
 ## A wider way than this is no doorway.
 const DOORWAY_PX: float = 166.0
+## Whoever comes in with the player walks no further than this from the doorway to stand by them (round a
+## wall's end or a hedge at most, not all the way round a building).
+const WALKS_IN_PX: float = 420.0
 ## A walk out past one person leaned on takes about 0.8 s: less and they were let past at once, more and
 ## it took the full second's push (world time by physics frames, whatever the machine).
 const LEANED_FROM: float = 0.7
@@ -83,7 +86,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 
 ## Every doorway between two rooms of one map, from either side: the player comes through it at five
-## places, a companion takes their spot, and what the player could walk to from the door is still theirs.
+## places, a companion takes their spot, and what the player could walk to from the door is still theirs;
+## the spot is one the companion gets to without a long way round.
 ## And every way from another map: the same from where it lands them.
 func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 	for npc: NpcRuntimeState in session.world_npcs():
@@ -94,6 +98,7 @@ func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 	var landings: int = 0
 	var shut: Array[String] = []
 	var shut_landing: Array[String] = []
+	var far_round: Array[String] = []
 	var blind: Array[StringName] = []
 	var measured: Dictionary[StringName, bool] = {}
 	for map: WorldMapController in session.world_maps():
@@ -128,6 +133,9 @@ func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 					if _cut_off(alone, _reached(free, at_door, spot), room, spot):
 						shut.append("%s at %s" % [room.zone_id, Vector2i(doorway[0])])
 						_check(not NEVER_SHUT.has(room.zone_id), "%s: a companion at %s shuts in who came by %s" % [room.zone_id, spot, map.player_body.global_position])
+					var walk: float = _walk_length(map, spot)
+					if walk > WALKS_IN_PX:
+						far_round.append("%s at %s: %.0f px" % [room.zone_id, Vector2i(doorway[0]), walk])
 		for portal: PortalDefinition in GameContent.catalog().portals():
 			if portal.destination_map_id != map.map_id() or portal.source_map_id == map.map_id():
 				continue
@@ -144,11 +152,25 @@ func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 		map.player_body.placed()
 	TestFeel.restore()
 	_check(crossings > 2000 and NEVER_SHUT.all(func(zone_id: StringName) -> bool: return measured.has(zone_id)), "every doorway tried: %d crossings" % crossings)
-	# What is left (thirteen, at five doorways): two throats where any spot is in the way, and the edge of three
-	# doorways one can go round. Leaning gets one through.
+	# What is left (fourteen, at six doorways): two throats where nearly any spot close by is in the way, and the
+	# edge of four doorways one can go round. Leaning gets one through.
 	_check(shut.size() * 200 <= crossings, "%d of %d crossings leave a companion in the way: %s" % [shut.size(), crossings, shut])
 	_check(landings > 300 and shut_landing.is_empty(), "%d of %d ways from another map leave a companion in the way: %s" % [shut_landing.size(), landings, shut_landing])
+	_check(far_round.is_empty(), "nobody runs a long way round to stand by the player: %s" % [far_round])
 	_check(blind.is_empty(), "doorways with no ground to go by: %s" % [blind])
+
+
+## How far it is to walk from where the player stands to a spot (INF: nobody gets there).
+func _walk_length(map: WorldMapController, spot: Vector2) -> float:
+	var path: PackedVector2Array = map.npc_walker().path_across(map.player_body, spot)
+	if path.is_empty():
+		return INF
+	var length: float = 0.0
+	var from: Vector2 = map.player_body.global_position
+	for at: Vector2 in path:
+		length += from.distance_to(at)
+		from = at
+	return length
 
 
 ## Into the room behind the player and out again, with nobody leaned on.

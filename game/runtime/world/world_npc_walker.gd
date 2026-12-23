@@ -364,7 +364,8 @@ func follower_spot(character_id: StringName, location: WorldLocationState) -> Ve
 
 
 ## Whether a companion on a spot leaves the player at `origin` the ground about them: all they can walk to
-## now, everyone else standing where they do, stays within their reach, but for a corner.
+## now, everyone else standing where they do, stays within their reach, but for a corner. The spot is on that
+## ground too: one behind a wall shuts nothing, and the companion would run all the way round to it.
 func _leaves_open(character_id: StringName, origin: Vector2) -> Callable:
 	var grid := Grid.new(_map, Rect2(origin, Vector2.ZERO).grow(OPEN_REACH))
 	# _occupied() begins with the player.
@@ -378,7 +379,7 @@ func _leaves_open(character_id: StringName, origin: Vector2) -> Callable:
 			for cell: Vector2i in theirs:
 				if not left.has(cell) and grid.center_of(cell).distance_to(spot) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x:
 					lost += 1
-			known[spot] = lost <= CORNER_CELLS
+			known[spot] = lost <= CORNER_CELLS and (theirs.has(grid.cell_of(spot)) or not grid.knows(spot))
 		return known[spot]
 
 
@@ -691,6 +692,10 @@ class Grid:
 				if not _astar.is_in_boundsv(near) or _astar.is_point_solid(near):
 					return false
 		return true
+
+	## Whether the ground at `point` is known here: inside the outermost cells, which are solid whatever they are.
+	func knows(point: Vector2) -> bool:
+		return Rect2i(Vector2i.ONE, _size - Vector2i(2, 2)).has_point(cell_of(point))
 
 	func cell_of(point: Vector2) -> Vector2i:
 		return Vector2i(((point - _origin) / CELL).floor())
