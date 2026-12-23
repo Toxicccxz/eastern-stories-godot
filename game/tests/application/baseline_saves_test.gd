@@ -465,10 +465,11 @@ func _failed_saves_are_told(tree: SceneTree) -> void:
 	var panel := Label.new()
 	ui.add_child(panel)
 	panel.hide()
+	var page := Label.new()
 	for over: Array in [
 		["the open menu", func() -> void: ui.open_menu(), func() -> void: ui.close_menu()],
 		["a scene's black bars", func() -> void: ui.scene_cover(1.0), func() -> void: ui.scene_cover(0.0)],
-		["a conversation", func() -> void: ui.dialogue_box.host("店小二", Label.new()), func() -> void: ui.dialogue_box.close()],
+		["a conversation", func() -> void: ui.dialogue_box.host("店小二", page), func() -> void: ui.dialogue_box.close()],
 		["a panel with its own lines", func() -> void: ui.message_log.open_panel_with_lines("店", panel), func() -> void: ui._presentation_layout.close_panel()],
 		["a map going up", session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, true), session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, false)],
 	]:
@@ -481,6 +482,7 @@ func _failed_saves_are_told(tree: SceneTree) -> void:
 		over[2].call()
 		await _frames(tree, 2)
 		_check(_of_a_save(session) == both and _toasted(session) == both, "%s gone: said (%s)" % [over[0], ui.log_lines()])
+	page.free()
 
 	# Behind others that wait their turn: a fight beginning now would take it away with them.
 	ui.message_log.clear()
