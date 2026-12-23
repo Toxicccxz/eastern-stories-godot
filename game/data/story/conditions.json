@@ -1,6 +1,15 @@
 {
 	"conditions": [
 		{
+			"id": "fanfang.market_day",
+			"sources": ["native: 番坊市集（京师活起来 §6）续写。过了一刀等偷牒、拿到铜牒赶回铁盾会时，不在街上插事。"],
+			"when": {"all": [
+				{"phase": ["dawn", "sunrise", "morning", "noon", "afternoon", "evening"]},
+				{"not": {"all": [{"mark": "过了一刀"}, {"not": {"mark": "铜牒到手"}}]}},
+				{"not": {"all": [{"mark": "站了大秦人"}, {"mark": "铜牒到手"}, {"not": {"mark": "争地过了"}}]}}
+			]}
+		},
+		{
 			"id": "guanbei.street_day",
 			"sources": ["native: 关北马市（京师活起来 §6）续写。日间街上的小事，借兵或约好潜入后，等工地救人回来再遇。"],
 			"when": {

@@ -438,7 +438,7 @@ func _test_raid(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_ask(hall, cheng, "骑兵").any(func(line: String) -> bool: return line.contains("所有的马")) and state.marks.get("关北的骑兵欠你一阵", 0) == 1 and state.marks.get("关北背了反名", 0) == 1, "the riders owed (终章), the name of 反 carried (第九章)")
 	camp = await _go_with(tree, session, &"guanbei.camp")
 	_check(camp != null and _count_in(session, &"guanbei.camp", FREED) == 8, "the eight home at the camp")
-	var family: NpcRuntimeState = await _beside(tree, session, camp, &"guanbei.camp.family.1")
+	var family: NpcRuntimeState = await _walk_to_family(tree, session, camp)
 	_check(_ask(camp, family, "民夫").any(func(line: String) -> bool: return line.contains("八个都回来了")), "the families: 八个都回来了")
 	# 郭承's 《马刀谱》, read toward 40.
 	# DECISIONS「郭承回校场」: he is at the drill yard now.
@@ -641,7 +641,7 @@ func _test_sneak(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state.marks.get("见过车路过", 0) == 1 and not steppe.scene_running() and ui.log_lines().any(func(line: String) -> bool: return line.contains("宫里的车")) and ui.log_lines().any(func(line: String) -> bool: return line.contains("两个挖不动的今天就接走")) and _count_in(session, &"guanbei.steppe_road", PASSING) == 0, "the cart passes: 让开。宫里的车。／两个挖不动的今天就接走 — and is gone: %s" % [ui.log_lines().slice(-4)])
 	var camp2: WorldMapController = await _go_with(tree, session, &"guanbei.camp")
 	_check(camp2 != null and _count_in(session, &"guanbei.camp", FREED) == 4, "four home at the camp")
-	var family2: NpcRuntimeState = await _beside(tree, session, camp2, &"guanbei.camp.family.1")
+	var family2: NpcRuntimeState = await _walk_to_family(tree, session, camp2)
 	_check(_ask(camp2, family2, "民夫").any(func(line: String) -> bool: return line.contains("没在里头")), "a family: 俺家的……没在里头")
 	var drill2: WorldMapController = await _go_with(tree, session, &"guanbei.drill")
 	var guo2: NpcRuntimeState = await _beside(tree, session, drill2, &"guanbei.drill.guo_cheng.1")
@@ -737,6 +737,25 @@ func _fight_out(session: WorldSessionController) -> int:
 ## 11625 on the main story alone, 17432 exploring), 柳家拳 empty-handed, fights the fight out with the helpers.
 func _full(player: WorldPlayerRuntimeState) -> void:
 	Grown.grow(player.state, 17432)
+
+
+## The old fixed offset put the player inside a seated herdsman. Walk
+## up to the family from the open side of the fire and back out on foot.
+func _walk_to_family(tree: SceneTree, session: WorldSessionController, camp: WorldMapController) -> NpcRuntimeState:
+	# Ask the family member facing the road. The others sit inside the
+	# group of returning workers when all eight make it home.
+	var family := MapPlaces.npc_at(session, &"guanbei.camp.family.3")
+	_check(camp != null and family != null, "family by the campfire")
+	if camp == null or family == null:
+		return null
+	var at := camp.npc_rest_position(family.character_id)
+	var road := camp.resolve_spawn_marker(&"guanbei.camp.market_arrival").global_position
+	var spot := MapPlaces.spot(camp, family.world_location().zone_id, Vector2(at.x, road.y), 28.0)
+	_check(spot.is_finite() and await MapPlaces.drive(tree, camp, spot), "walk up to the family past the seated herdsman")
+	await _settle(tree)
+	session.advance_npc_heartbeat(0.5)
+	await _settle(tree)
+	return family
 
 
 func _beside(tree: SceneTree, session: WorldSessionController, map: WorldMapController, point_id: StringName, offset: Vector2 = Vector2(0, 56)) -> NpcRuntimeState:

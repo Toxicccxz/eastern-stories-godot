@@ -603,7 +603,7 @@
 				},
 				{
 					"skill": "shield-sword",
-					"npc": "native.npc.copper_merchant",
+					"npc": "native.npc.fanfang_innkeeper", "also_from": "native.npc.copper_merchant",
 					"topic": "铁盾剑法",
 					"say": "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 				}
@@ -702,7 +702,7 @@
 				},
 				{
 					"skill": "ghost-hat-sword",
-					"npc": "native.npc.spice_merchant",
+					"npc": "native.npc.fanfang_innkeeper", "also_from": "native.npc.spice_merchant",
 					"topic": "鬼笠刀法",
 					"say": "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合就多出一拍。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 				}

@@ -256,7 +256,7 @@ layout_path = "res://data/guanbei/voxel/market.json"
 
 [node name="Walks" type="Node" parent="."]
 metadata/horses = PackedVector2Array(420, 540, 465, 566, 506, 611, 526, 672, 549, 720, 589, 743, 632, 744, 679, 721, 712, 679, 722, 624, 721, 551, 740, 484, 772, 434, 824, 397, 888, 383, 934, 376)
-metadata/wine = PackedVector2Array(529, 771, 488, 693, 483, 630, 490, 526, 495, 458, 523, 416, 555, 384)
+metadata/wine = PackedVector2Array(532, 756, 504, 696, 494, 628, 488, 524, 495, 458, 523, 416, 555, 384)
 metadata/trough = PackedVector2Array(503, 366, 536, 425, 567, 455, 614, 478, 661, 489, 704, 483, 742, 455, 768, 409, 772, 369)
 
 [node name="Furnishings" type="Node2D" parent="."]

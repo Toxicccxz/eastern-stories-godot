@@ -569,6 +569,7 @@ msgstr ""
 #. native.npc.xuanzhao gender
 #. native.npc.rong_suzhen gender
 #. native.npc.guanbei_furrier gender
+#. native.npc.fanfang_innkeeper gender
 #. native.npc.choyin_yao gender
 #. native.npc.choyin_dye gender
 #. native.npc.choyin_sewing gender
@@ -2442,6 +2443,22 @@ msgstr ""
 #. es2:d/death/inn2 short
 #: scenes/world/death/inn2_house.tscn data/death/rooms.json
 msgid "黑店"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_bazaar.tscn
+msgid "断线的琉璃珠 · 帮兜住"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_bazaar.tscn
+msgid "蓝珠串 · 看看"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_bazaar.tscn
+msgid "晃动的壶把 · 帮扶稳"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_bazaar.tscn
+msgid "架上的铜壶 · 看看"
 msgstr ""
 
 #. native:fanfang/bazaar_west short
@@ -18608,7 +18625,7 @@ msgstr ""
 
 #. shield-sword name
 #. family.shield_guild hearsay native.npc.storyteller topic
-#. family.shield_guild hearsay native.npc.copper_merchant topic
+#. family.shield_guild hearsay native.npc.fanfang_innkeeper topic
 #: data/common/skills.json data/common/families.json
 msgid "铁盾剑法"
 msgstr ""
@@ -18710,7 +18727,7 @@ msgstr ""
 
 #. ghost-hat-sword name
 #. family.ghost_hat_ronin hearsay native.npc.storyteller topic
-#. family.ghost_hat_ronin hearsay native.npc.spice_merchant topic
+#. family.ghost_hat_ronin hearsay native.npc.fanfang_innkeeper topic
 #: data/common/skills.json data/common/families.json
 msgid "鬼笠刀法"
 msgstr ""
@@ -20620,7 +20637,7 @@ msgstr ""
 msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一拍。"
 msgstr ""
 
-#. family.shield_guild hearsay native.npc.copper_merchant say
+#. family.shield_guild hearsay native.npc.fanfang_innkeeper say
 #: data/common/families.json
 msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 msgstr ""
@@ -20812,7 +20829,7 @@ msgstr ""
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr ""
 
-#. family.ghost_hat_ronin hearsay native.npc.spice_merchant say
+#. family.ghost_hat_ronin hearsay native.npc.fanfang_innkeeper say
 #: data/common/families.json
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合就多出一拍。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 msgstr ""
@@ -39219,7 +39236,9 @@ msgstr ""
 #. city.bridge.quarrel act.verb
 #. guanbei.street.hides_after act.verb
 #. guanbei.market.girth_after act.verb
-#: data/snow/world.json data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json data/guanbei/world.json
+#. fanfang.bazaar_west.beads_after act.verb
+#. fanfang.bazaar_east.handle_after act.verb
+#: data/snow/world.json data/oldpine/world.json data/cloud/world.json data/choyin/world.json data/city/world.json data/guanbei/world.json data/fanfang/world.json
 msgid "看看"
 msgstr ""
 
@@ -39693,7 +39712,8 @@ msgstr ""
 #. snow.inn.counter act.verb
 #. city.northdoor.lodge act.verb
 #. city.westdoor2.lodge act.verb
-#: data/snow/world.json data/city/world.json
+#. fanfang.bazaar_east.lodge act.verb
+#: data/snow/world.json data/city/world.json data/fanfang/world.json
 msgid "投宿"
 msgstr ""
 
@@ -68260,7 +68280,8 @@ msgid "大店的伙计等着你回话。"
 msgstr ""
 
 #. city.northdoor.lodge act.acts.steps.choose.options.text
-#: data/city/world.json
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.text
+#: data/city/world.json data/fanfang/world.json
 msgid "「住。」（三十文）"
 msgstr ""
 
@@ -68288,7 +68309,8 @@ msgstr ""
 
 #. city.northdoor.lodge act.acts.steps.choose.options.text
 #. city.westdoor2.lodge act.acts.steps.choose.options.text
-#: data/city/world.json
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.text
+#: data/city/world.json data/fanfang/world.json
 msgid "「不住。」"
 msgstr ""
 
@@ -77050,7 +77072,7 @@ msgid "看多了就不看了。海又不给饭吃。"
 msgstr ""
 
 #. native.npc.boatman name
-#: data/fanfang/npcs.json
+#: data/fanfang/npcs.json data/fanfang/passersby.json
 msgid "船工"
 msgstr ""
 
@@ -77140,7 +77162,7 @@ msgstr ""
 #. native.npc.spice_merchant title
 #. native.npc.copper_merchant title
 #. native.npc.fire_worshipper title
-#: data/fanfang/npcs.json
+#: data/fanfang/npcs.json data/fanfang/passersby.json
 msgid "胡商"
 msgstr ""
 
@@ -79666,6 +79688,156 @@ msgstr ""
 #: data/fanfang/world.json
 msgid ""
 "一块白木牌，立在墙根，墨写着一行字：「一击之内定生死」。字写得又瘦又硬，像刀刻的。牌子底下的土让人跪过，陷下去两个坑。\n"
+msgstr ""
+
+#. fanfang.door.glass name
+#: data/fanfang/world.json
+msgid "琉璃铺"
+msgstr ""
+
+#. fanfang.door.glass knock.own.answers
+#: data/fanfang/world.json
+msgid "你叩了叩门板。里头一阵珠子响：“打烊啦，明早拿到日头底下挑！”"
+msgstr ""
+
+#. fanfang.door.carpet name
+#: data/fanfang/world.json
+msgid "毡毯铺"
+msgstr ""
+
+#. fanfang.door.carpet knock.own.answers
+#: data/fanfang/world.json
+msgid "你叩了叩门板。一个苍老的声音说：“毯子卷好啦。明早再铺。”"
+msgstr ""
+
+#. fanfang.door.copper name
+#: data/fanfang/world.json
+msgid "铜器铺"
+msgstr ""
+
+#. fanfang.door.copper knock.own.answers
+#: data/fanfang/world.json
+msgid "你叩了叩门板。里头应了一声：“锤子搁下了，再敲，街坊要骂啦！”"
+msgstr ""
+
+#. fanfang.door.spice name
+#: data/fanfang/world.json
+msgid "香料铺"
+msgstr ""
+
+#. fanfang.door.spice knock.own.answers
+#: data/fanfang/world.json
+msgid "你叩了叩门板。门里一个孩子喊：“看看，看看！”他娘赶紧捂住了他的嘴。"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge name
+#: data/fanfang/world.json
+msgid "胡商客栈"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.say
+#: data/fanfang/world.json
+msgid "通铺三十文。靠窗那头听得见海，睡得惯么？"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.text
+#: data/fanfang/world.json
+msgid "掌柜拣出一块刻着帆船的木牌。"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.steps.short.say
+#: data/fanfang/world.json
+msgid "还不够三十文。先别拿牌。"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你交了钱，照着木牌上的帆船找到了铺位。半夜风起，一屋子船工翻了个身，像船一齐歪了一歪。\n"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"天刚亮，船工们已经走了。你把木牌交还给掌柜。\n"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "那就慢走，坡上晒着香料，别绊着。"
+msgstr ""
+
+#. fanfang.bazaar_east.lodge act.acts.steps.say
+#: data/fanfang/world.json
+msgid "铺上的毡子还在楼上晒。傍晚来，三十文一宿。"
+msgstr ""
+
+#. fanfang.bazaar_west.beads name
+#: data/fanfang/world.json
+msgid "断线的琉璃珠"
+msgstr ""
+
+#. fanfang.bazaar_west.beads act.verb
+#: data/fanfang/world.json
+msgid "帮兜住"
+msgstr ""
+
+#. fanfang.bazaar_west.beads act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"线头一松，你掀起毡角，珠子骨碌碌滚回琉璃商手里。只少一颗。他捋了捋胡子，蓝光一闪，找着了。\n"
+"“这张胡饼归你。险些又得趴在车底下找！”\n"
+msgstr ""
+
+#. fanfang.bazaar_west.beads_after name
+#: data/fanfang/world.json
+msgid "蓝珠串"
+msgstr ""
+
+#. fanfang.bazaar_west.beads_after act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"那颗蓝珠子穿在正中间。琉璃商指指自己的胡子，冲你挤了挤眼。\n"
+msgstr ""
+
+#. fanfang.bazaar_west.beads_after act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"琉璃商从车底下钻出来，胡子上沾满了土。掌心里，半颗蓝珠子。\n"
+msgstr ""
+
+#. fanfang.bazaar_east.handle name
+#: data/fanfang/world.json
+msgid "晃动的壶把"
+msgstr ""
+
+#. fanfang.bazaar_east.handle act.verb
+#: data/fanfang/world.json
+msgid "帮扶稳"
+msgstr ""
+
+#. fanfang.bazaar_east.handle act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你扶稳了壶把，铜器商腾出手来，铆钉上落了三锤。叮，叮，当！\n"
+"“听见没？最后一声沉，钉子就吃牢了。往后挑壶，照这儿敲。”\n"
+msgstr ""
+
+#. fanfang.bazaar_east.handle_after name
+#: data/fanfang/world.json
+msgid "架上的铜壶"
+msgstr ""
+
+#. fanfang.bazaar_east.handle_after act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"铜器商把壶灌满，提着壶把荡了两下。一滴水也没洒。\n"
+msgstr ""
+
+#. fanfang.bazaar_east.handle_after act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"壶把底下磕了个小窝。铜器商顺着窝敲了一圈星星，把它敲成了月亮。\n"
 msgstr ""
 
 #. fanfang.temple_yard.bell name
@@ -85744,6 +85916,23 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "鞍匠说道：捆货拿麻绳。试鞭子往空里甩，别挨着马！\n"
+msgstr ""
+
+#. native.npc.fanfang_innkeeper name
+#: data/native/npcs.json
+msgid "胡商客栈掌柜"
+msgstr ""
+
+#. native.npc.fanfang_innkeeper long
+#: data/native/npcs.json
+msgid ""
+"她腰带上挂着一串木牌，牌头刻的全是船样。有人问起同船的客人，她一摸就知道住在哪间。\n"
+msgstr ""
+
+#. native.npc.fanfang_innkeeper chat_msg
+#: data/native/npcs.json
+msgid ""
+"掌柜取下两块船样相同的牌子，拿拇指把刻痕里的盐粒抹掉了。\n"
 msgstr ""
 
 #. native.npc.choyin_tap name
@@ -96570,7 +96759,7 @@ msgid ""
 "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "借过。"
 msgstr ""
 
@@ -96578,7 +96767,7 @@ msgstr ""
 msgid "劳驾。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "当心脚下。"
 msgstr ""
 
@@ -96602,7 +96791,7 @@ msgstr ""
 msgid "好久不见。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json
 msgid "别挤呀。"
 msgstr ""
 
@@ -96622,7 +96811,7 @@ msgstr ""
 msgid "来迟一步。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "这就来。"
 msgstr ""
 
@@ -96630,19 +96819,19 @@ msgstr ""
 msgid "前头拐弯。"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "救命啊！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "别打我！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "快跑！"
 msgstr ""
 
-#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/guanbei/passersby.json data/snow/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json data/cloud/passersby.json data/fanfang/passersby.json data/guanbei/passersby.json data/snow/passersby.json
 msgid "住手！街上不许撒野！"
 msgstr ""
 
@@ -97086,8 +97275,76 @@ msgstr ""
 msgid "郑屠夫也开门了呗！"
 msgstr ""
 
-#: data/guanbei/passersby.json
+#: data/fanfang/passersby.json data/guanbei/passersby.json
 msgid "脚夫"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "让让，底下那箱是琉璃！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "这袋胡椒搁哪儿？"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "红底的毯子留两张！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "这壶嘴，颠上三天也不洒？"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "船上缺口锅，挑口厚的。"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "潮水上来就开船！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "住店的客人"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "找着了，黄幌子底下！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "掌柜的，临窗还有铺么？"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "竹竿吱呀一弯，两张毡毯抖开了。毯底下钻出个背货的，头上沾满了红绒。"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "有人挑起一串琉璃珠，彩光从一张张仰起的脸上滑过去。"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "叮，叮，当！小锤敲在壶身上，满架的铜盘都跟着响。"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "巷口飘来烤胡饼的香气。客栈楼上有人抖毡子，底下接连响了三个喷嚏。"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "娘，三样话我都喊了，怎么还不买？"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "你倒把价钱也喊一遍呀！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "还敲？我楼上的客人都醒了！"
+msgstr ""
+
+#: data/fanfang/passersby.json
+msgid "正好，叫他们下来挑壶！"
 msgstr ""
 
 #: data/guanbei/passersby.json

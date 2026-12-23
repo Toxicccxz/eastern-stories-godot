@@ -215,6 +215,11 @@ func _test_guest(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(leading != null and leading.lines.any(func(line: NpcLine) -> bool: return line.text.contains("北边路口")), "村长 to one leading the boy: to his mother")
 	_check(await _go_with(tree, session, CAVE0, KID) != null, "out of the cave, he behind: %s" % FollowerWalk.failure)
 	_check(_first(session, CAVE0, KID) != null, "he came along")
+	var mouth := session.active_map() as WorldMapController
+	var south := MapPlaces.passage(mouth, &"green.cave0.south")
+	var at := mouth.npc_rest_position(kid.character_id)
+	var nearest := Geometry2D.get_closest_point_to_segment(at, mouth.player_body.global_position, south.global_position)
+	_check(at.distance_to(nearest) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x, "阿牛 leaves a clear path from the cave to the south road")
 	village = await _go_with(tree, session, PATH0, KID)
 	_check(village != null, "down to the north road, he behind: %s" % FollowerWalk.failure)
 	_check(_first(session, PATH0, KID) != null, "he came down with the player")

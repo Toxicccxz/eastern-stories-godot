@@ -128,6 +128,7 @@ func _test_shield_guild() -> void:
 	_check(sevi != null and sevi.beats == 2 and sevi.can_speak() and sevi.skill_map().get(&"sword", &"") == &"shield-sword", "老塞维 speaks, fights with two beats and 铁盾剑法")
 	var teach: Array[NpcInquiryRule] = sevi.talk().inquiry_rules("打法")
 	_check(teach.size() == 1 and teach[0].hearsay == "taught/shield-sword" and teach[0].lines.size() == 4 and teach[0].lines[3].text.contains("站过门口"), "老塞维 answers 打法; 安敦's condition (the 冯禄 affair) said in words")
+	var life: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/native/npc_life.json"))
 	var until: Dictionary[StringName, String] = {}
 	for spawn: NpcSpawnDefinition in catalog.spawns():
 		if spawn.npc_definition_id in [&"native.npc.old_sevi", &"native.npc.andun"] and spawn.map_id == &"fanfang.shield_hall":
@@ -137,8 +138,11 @@ func _test_shield_guild() -> void:
 	for line: FamilyDefinition.Hearsay in family.hearsay:
 		npcs.append(line.npc_id)
 		_check(line.skill_id == &"shield-sword" and line.topic == "铁盾剑法" and line.asker_marks.is_empty() and not line.say.contains("一手") and not line.say.contains("两手") and not line.say.contains("骨架") and not line.say.contains("盾娘"), "a line on 铁盾剑法, to anyone, no system word, no 盾娘: " + line.say)
+		var mode: Variant = life["people"].get(String(line.npc_id), "")
+		_check(not (mode is Dictionary and (mode as Dictionary).get("night", "") == "home"), "%s stays out at night for 铁盾剑法" % line.npc_id)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("铁盾剑法"), "%s can be asked 铁盾剑法" % line.npc_id)
-	_check(npcs == ([&"native.npc.storyteller", &"native.npc.copper_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 铜器商 (both out at night): %s" % [npcs])
+	_check(npcs == ([&"native.npc.storyteller", &"native.npc.fanfang_innkeeper"] as Array[StringName]), "番坊's 说书的老胡人 and 胡商客栈掌柜 stay out at night: %s" % [npcs])
+	_check(family.hearsay[1].also_from == &"native.npc.copper_merchant", "the original 铜器商 still tells the second line")
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
 	var swordsman: NpcDefinition = catalog.npc(&"native.npc.shield_swordsman")
@@ -175,7 +179,8 @@ func _test_ghost_hat() -> void:
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("鬼笠刀法"), "%s can be asked 鬼笠刀法" % line.npc_id)
 		var mode: Variant = life["people"].get(String(line.npc_id), "")
 		_check(not (mode is Dictionary and (mode as Dictionary).get("night", "") == "home"), "%s stays out at night (no hearsay on one who goes home)" % line.npc_id)
-	_check(npcs == ([&"native.npc.storyteller", &"native.npc.spice_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 香料商: %s" % [npcs])
+	_check(npcs == ([&"native.npc.storyteller", &"native.npc.fanfang_innkeeper"] as Array[StringName]), "番坊's 说书的老胡人 and 胡商客栈掌柜 stay out at night: %s" % [npcs])
+	_check(family.hearsay[1].also_from == &"native.npc.spice_merchant", "the original 香料商 still tells the second line")
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("一手") and not said.contains("两手") and not said.contains("静") and not said.contains("师娘"), "no system word, no 静 in the guide's lines: " + said)
 	var ronin: NpcDefinition = catalog.npc(&"native.npc.ronin")

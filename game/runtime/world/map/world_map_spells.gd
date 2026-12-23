@@ -162,7 +162,7 @@ func carry_followers(to: WorldMapController, left_zone_id: StringName, adjacent:
 			var at: Vector2 = _map.npc_rest_position(npc.character_id)
 			if not _map.npcs.release_follower(npc):
 				continue
-			if not to.npcs.admit_follower(npc, location, to.floor_items.at_feet(location, to.player_body.global_position, false, WorldMapNpcs.BESIDE)):
+			if not to.npcs.admit_follower(npc, location, to.npc_walker().follower_spot(npc.character_id, location)):
 				# It stays where it stood rather than nowhere.
 				push_error("%s could not follow the player onto %s" % [npc.character_id, to.map])
 				_map.npcs.admit_follower(npc, stood, at)
@@ -171,7 +171,7 @@ func carry_followers(to: WorldMapController, left_zone_id: StringName, adjacent:
 			continue
 		var dispelling: bool = ambience != null and ambience.has_call(npc.character_id, DISPELL)
 		var caster_id: StringName = _map.npcs.release(npc)
-		if not to.npcs.admit(npc, caster_id, location, to.floor_items.at_feet(location, to.player_body.global_position, false, WorldMapNpcs.BESIDE)):
+		if not to.npcs.admit(npc, caster_id, location, to.npc_walker().follower_spot(npc.character_id, location)):
 			push_error("%s could not follow the player onto %s" % [npc.character_id, to.map])
 			continue
 		if dispelling:

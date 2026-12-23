@@ -182,6 +182,8 @@ func _test_rescue(tree: SceneTree, session: WorldSessionController, played: bool
 	# room by room; TEST-ONLY the beats are ours): the stair, the hall, the yard, the gate, the
 	# goods road, the rope down, the road to the 土地庙 — 黄霸's scene as they come in.
 	_check(await _leg(tree, session, dungeon, &"niling.corridor") and _count_in(session, &"niling.corridor", &"native.npc.huo_zheng") == 1 and _count_in(session, &"niling.corridor", &"native.npc.shitou") == 1, "back in the passage, the two behind")
+	var gap := MapPlacementValidator.CHARACTER_FOOTPRINT.x
+	_check(dungeon.npc_rest_position(huo.character_id).distance_to(dungeon.npc_rest_position(shitou.character_id)) >= gap, "the two following into the corridor have separate destinations")
 	_check(await _through(tree, session, dungeon, &"niling.corridor.up"), "up the stair")
 	var hall: WorldMapController = session.active_map() as WorldMapController
 	_check(hall != null and hall.map_id() == &"niling.hall" and _count_in(session, &"niling.alchemy", &"native.npc.huo_zheng") == 1, "霍铮 came up the stair")
@@ -191,6 +193,7 @@ func _test_rescue(tree: SceneTree, session: WorldSessionController, played: bool
 	var winch: WorldMapController = session.active_map() as WorldMapController
 	_check(winch != null and winch.map_id() == &"niling.slope" and await _leg(tree, session, winch, &"niling.winch"), "down to the winch")
 	_check(_count_in(session, &"niling.winch", &"native.npc.huo_zheng") == 1 and _count_in(session, &"niling.winch", &"native.npc.shitou") == 1, "霍铮 and 石头 came along through the 道观")
+	_check(winch.npc_rest_position(huo.character_id).distance_to(winch.npc_rest_position(shitou.character_id)) >= gap, "the two following to the winch still have separate destinations")
 	_check(await MapPlaces.drive(tree, winch, MapPlaces.service_spot(winch, &"niling.winch.rope")), "at the rope")
 	(winch.service(&"niling.winch.rope") as ActService).interact()
 	await _settle(tree)

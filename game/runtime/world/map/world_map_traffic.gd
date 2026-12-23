@@ -278,16 +278,23 @@ func _refresh(now: float, delta: float) -> void:
 
 const PASS_GAP: float = 37.0
 const PERSONAL_RANGE: float = 768.0
+## Lead a crossing by part of a second. Corrections can quicken a step
+## but are still measured against how far the timetable moved.
+const LOOK_AHEAD: float = 0.65
+const MAX_PACE: float = 2.4
 
 
 ## A pair moves together. The space between the two bearers belongs to
 ## their chair. Use their current turn as the path rounds a bend.
-func _passing_step(foot: Foot, walk: StreetSchedule.Walker, wish: Vector2, offset: Vector2) -> Vector2:
+func _passing_step(foot: Foot, walk: StreetSchedule.Walker, wish: Vector2, offset: Vector2, budget: float) -> Vector2:
 	var player := _map.player_body.global_position
 	var here := walk.at if foot.walker == null else foot.body.global_position
-	var budget := PASS_GAP + offset.length() if foot.walker == null else walk.at.distance_to(foot.walker.at) * 4.0
 	var point := here.move_toward(wish, budget)
-	if point == walk.at and point.distance_to(player) >= PASS_GAP + offset.length():
+	# Traffic advances once per frame. The player may take several
+	# physics steps before then. Leave room for the next one as well.
+	var seconds := minf(0.05, budget / (MAX_PACE * walk.route.speed))
+	var travel := _map.player_body.velocity * seconds
+	if point == walk.at and point.distance_to(player) >= PASS_GAP + offset.length() + travel.length():
 		return point
 	var step := point - here
 	var best := here
@@ -303,13 +310,22 @@ func _passing_step(foot: Foot, walk: StreetSchedule.Walker, wish: Vector2, offse
 		if spread != Vector2.ZERO and (walk.role.bodies > 1 or here.distance_to(player) >= PASS_GAP):
 			near = Geometry2D.get_closest_point_to_segment(player, candidate - spread, candidate + spread)
 		var radial := near - player
-		if radial.length() < PASS_GAP:
-			var out := radial.normalized() if radial != Vector2.ZERO else walk.facing.orthogonal()
-			candidate += out * (PASS_GAP - radial.length())
-		# A basket changes sides as its bearer turns. Avoid a full
-		# lateral correction in one frame when the player crosses the beam.
-		if not walk.role.load_kind.is_empty():
-			candidate = here.move_toward(candidate, budget)
+		var out := radial.normalized() if radial != Vector2.ZERO else walk.facing.orthogonal()
+		var clearance := maxf(PASS_GAP, MapPlacementValidator.CHARACTER_FOOTPRINT.x + travel.dot(out))
+		if radial.length() < clearance:
+			candidate += out * (clearance - radial.length())
+		# The player can turn into someone mid-stride. Even then, do not
+		# carry that walker along with the player's shoulder.
+		candidate = here.move_toward(candidate, budget)
+		# At arm's length the player can start straight into a passer
+		# faster than their normal step. Dart diagonally out of the way
+		# instead of backing up along the player's path.
+		if offset.is_zero_approx() and travel.length() > budget and travel.dot(out) > 0 and candidate.distance_to(player) < PASS_GAP - 0.05:
+			var away := player.direction_to(here)
+			var turn := signf(away.cross(step))
+			var dodge := here + away.rotated(turn * PI / 4) * minf(1.25 * travel.length(), 1.6 * budget)
+			if _open(dodge):
+				return dodge
 		if _open(candidate) and (walk.role.bodies == 1 or (_open(candidate - spread) and _open(candidate + spread))):
 			return candidate
 	return best
@@ -342,7 +358,7 @@ static func _give_way(foot: Foot, point: Vector2, side: Vector2, occupied: Packe
 
 ## A pillar or the player can funnel both walkers onto the same side.
 ## Slide around the first walker without sending the second through the player.
-func _separate(foot: Foot, point: Vector2, occupied: PackedVector2Array, route: Vector2) -> Vector2:
+func _separate(foot: Foot, point: Vector2, occupied: PackedVector2Array, route: Vector2, budget: float) -> Vector2:
 	# Ease back onto the timetable past a queue: otherwise a line of
 	# oncoming pedestrians can keep somebody pinned against the shop.
 	var clearance := 25.0 * (1.0 - smoothstep(68, 100, point.distance_to(route)))
@@ -354,7 +370,7 @@ func _separate(foot: Foot, point: Vector2, occupied: PackedVector2Array, route: 
 		for angle: float in [0.17, -0.17, 0.0]:
 			var to := other + clearance * away.rotated(turn * angle)
 			if foot.walker != null:
-				to = foot.body.global_position.move_toward(to, 7.0)
+				to = foot.body.global_position.move_toward(to, budget)
 			var player := _map.player_body.global_position
 			var near := to
 			if foot.walker != null and not foot.walker.role.load_kind.is_empty():
@@ -366,41 +382,77 @@ func _separate(foot: Foot, point: Vector2, occupied: PackedVector2Array, route: 
 	return point
 
 
-func _move(foot: Foot, walk: StreetSchedule.Walker, occupied: PackedVector2Array = []) -> void:
-	var point: Vector2 = walk.at
-	var side: Vector2 = walk.facing.orthogonal()
-	var gap: Vector2 = point - _map.player_body.global_position
-	var across: float = gap.dot(side)
-	var offset := Vector2.ZERO if foot.running else walk.role.offset_px()
-	var width := PASS_GAP + offset.x
+func _pass_player(foot: Foot, walk: StreetSchedule.Walker, gap: Vector2, offset: Vector2) -> Vector2:
+	# Step across the *relative* path. When the player is crossing the
+	# street this means passing ahead or behind them, not moving across
+	# the whole street with them. Look farther ahead when closing fast.
+	var relative := walk.facing * walk.route.speed
+	if not foot.running:
+		relative -= _map.player_body.velocity
+	var approach := walk.facing if relative.is_zero_approx() else relative.normalized()
+	var side := approach.orthogonal()
+	var across := gap.dot(side)
+	var spread := offset.rotated(-atan2(walk.facing.x, walk.facing.y))
+	var width := PASS_GAP + absf(spread.dot(side))
 	if not foot.running and not walk.role.load_kind.is_empty():
-		offset.y = StreetSchedule.Role.BASKET.y
 		width += StreetSchedule.Role.BASKET.x
-	var weight := 1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing)) - offset.y)
+	var reach := maxf(78.0, LOOK_AHEAD * relative.length())
+	var weight := 1.0 - smoothstep(10, reach, absf(gap.dot(approach)) - absf(spread.dot(approach)))
 	if weight <= 0.0 or absf(across) >= width:
 		foot.pass_side = 0.0
-	else:
-		if foot.pass_side == 0.0:
-			foot.pass_side = -1.0 if across < 0.0 else 1.0
-			if not foot.running and not _open(_map.player_body.global_position + side * width * foot.pass_side):
-				foot.pass_side = -foot.pass_side
-		# Across is signed: after the player crosses the route, pulling
-		# toward its centre would put the passer right on top of them.
-		var room := width - (absf(across) if foot.running else maxf(0.0, across * foot.pass_side))
-		var shifted := point + side * room * weight * foot.pass_side
-		if not foot.running or _open(shifted):
-			point = shifted
+		return walk.at
+	# Turning or stopping can flip the relative path. Stay on
+	# the side already reached instead of crossing back through the player.
+	if not foot.running and foot.pass_side != 0.0:
+		var shoulder := (foot.body.global_position - _map.player_body.global_position).dot(side)
+		if shoulder * foot.pass_side < -6.0 and across * foot.pass_side < 6.0:
+			foot.pass_side = -foot.pass_side
+	if foot.pass_side == 0.0:
+		foot.pass_side = -1.0 if across < -0.5 else 1.0
+		if absf(across) <= 0.5 and side.dot(walk.facing) < -0.5:
+			foot.pass_side = -1.0
+		# Check the wall where the two paths will meet, not where
+		# the player was when we first saw them.
+		var until := maxf(0.0, -gap.dot(approach) / maxf(1.0, relative.length()))
+		var meeting := _map.player_body.global_position + _map.player_body.velocity * minf(until, LOOK_AHEAD)
+		if not foot.running and not _open(meeting + side * width * foot.pass_side):
+			foot.pass_side = -foot.pass_side
+	var room := width - (absf(across) if foot.running else maxf(0.0, across * foot.pass_side))
+	var shifted := walk.at + side * room * weight * foot.pass_side
+	return shifted if not foot.running or _open(shifted) else walk.at
+
+
+func _move(foot: Foot, walk: StreetSchedule.Walker, occupied: PackedVector2Array = []) -> void:
+	var gap := walk.at - _map.player_body.global_position
+	var offset := Vector2.ZERO if foot.running else walk.role.offset_px()
+	if not foot.running and not walk.role.load_kind.is_empty():
+		offset.y = StreetSchedule.Role.BASKET.y
+	var point := _pass_player(foot, walk, gap, offset)
 	if not foot.running:
+		# Share a distance budget across every correction (including
+		# neighbouring walkers), independent of the display frame rate.
+		var budget := PASS_GAP + offset.length() if foot.walker == null else walk.at.distance_to(foot.walker.at) * MAX_PACE
 		if gap.length_squared() < PERSONAL_RANGE ** 2:
-			point = _give_way(foot, point, side, occupied, walk.role.offset_px())
-		point = _passing_step(foot, walk, point, offset)
+			point = _give_way(foot, point, walk.facing.orthogonal(), occupied, walk.role.offset_px())
+		if offset.is_zero_approx() and budget < PASS_GAP:
+			var ahead := (point - foot.body.global_position).dot(walk.facing)
+			point += walk.facing * maxf(0.0, budget * 0.1 - ahead)
+		point = _passing_step(foot, walk, point, offset, budget)
 		if walk.role.bodies == 1 and gap.length_squared() < PERSONAL_RANGE ** 2:
-			point = _separate(foot, point, occupied, walk.at)
+			point = _separate(foot, point, occupied, walk.at, budget)
 	var next: float = atan2(walk.facing.x, walk.facing.y)
 	if foot.walker != null:
 		var step: float = foot.body.global_position.distance_to(point)
 		foot.stride += minf(step, 12.0)
-		next = lerp_angle(foot.turned, next, minf(1.0, step / 18.0))
+		# A lone pedestrian turns into the step actually taken. Bearers
+		# keep the orientation of their beam through a side step.
+		if walk.role.bodies == 1 and walk.role.load_kind.is_empty():
+			var motion := point - foot.body.global_position
+			var facing := atan2(motion.x, motion.y)
+			var lag := clampf(angle_difference(facing, foot.turned), -PI / 6, PI / 6)
+			next = facing + lag * exp(-step / 6.0) if step > 0.01 else foot.turned
+		else:
+			next = lerp_angle(foot.turned, next, minf(1.0, step / 18.0))
 	foot.turned = next
 	foot.walker = walk
 	foot.body.global_position = point
