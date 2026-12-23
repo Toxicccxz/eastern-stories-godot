@@ -40,6 +40,8 @@ static func begin_candidate(
 	)
 	if prepared.outcome != Result.Outcome.SUCCESS or prepared.preparation == null:
 		return prepared
+	if not prepared.preparation.notes.is_empty():
+		push_warning("load: taken as the save has it: %s" % "; ".join(prepared.preparation.notes))
 	# Continue is ES2's login: setup() runs race/human.c again for the player.
 	var player: WorldPlayerRuntimeState = prepared.preparation.player
 	CharacterDerivedValues.refresh_human_player_maxima(player.state, player.facts.age)

@@ -182,7 +182,7 @@ func _test_waiting_keep(tree: SceneTree, shell: ApplicationShellController, sess
 	var told: Array[String] = session.shared_ui().toasts().shown_texts()
 	for waiting: MessageToasts.Entry in session.shared_ui().toasts()._waiting:
 		told.append(waiting.text)
-	_check(not kept.waiting() and not kept.running() and told.has("「决战前」存档没能存下"), "in a doorway: said it could not, nothing kept for later: %s" % [told])
+	_check(not kept.waiting() and not kept.running() and told.has("「决战前」存档没能存下，原因已记入日志"), "in a doorway: said it could not, nothing kept for later: %s" % [told])
 	body.global_position = stood
 	session.shared_ui().open_menu()
 	await _frames(tree, 3)

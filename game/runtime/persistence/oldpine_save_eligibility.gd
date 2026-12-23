@@ -59,7 +59,7 @@ static func inspect(
 		return Result.block(Result.Outcome.SESSION_NOT_READY)
 	for map: WorldMapController in maps:
 		if map.lifecycle_is_pending():
-			return Result.block(Result.Outcome.INCOMPLETE_LIFECYCLE)
+			return Result.block(Result.Outcome.INCOMPLETE_LIFECYCLE, map.map_id(), "a fall or a death here could not be completed")
 		if map.aggression_adapter().pending_count() != 0:
 			return Result.block(Result.Outcome.PENDING_AGGRESSION)
 		for corpse: CorpseState in map.corpse_states():

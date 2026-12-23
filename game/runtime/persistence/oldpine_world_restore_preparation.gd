@@ -10,6 +10,9 @@ var item_allocator: SessionItemIdAllocator
 var npc_random: NpcInitializationRandomSource
 var combat_random: CombatRandomSource
 var world_interaction_random: WorldInteractionRandomSource
+## What the save says of someone and their definition would not say now (a name, an age, a weight),
+## with both values: the save's stands, the Continue logs these (DECISIONS「存档只为要紧的事拒收」).
+var notes: Array[String] = []
 var _npc_entries: Array[OldPineRestoredNpcEntry] = []
 var _corpse_entries: Array[OldPineRestoredCorpseEntry] = []
 ## Dropped items and where they lie (GameSaveSnapshot.floor_items).

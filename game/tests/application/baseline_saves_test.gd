@@ -320,7 +320,7 @@ func _autosave_moments(tree: SceneTree) -> void:
 	var said: Array[String] = session.shared_ui().toasts().shown_texts()
 	for queued: MessageToasts.Entry in session.shared_ui().toasts()._waiting:
 		said.append(queued.text)
-	_check(not said.has("自动存档失败"), "no failure was told: %s" % [said])
+	_check(not said.any(func(text: String) -> bool: return text.begins_with("自动存档失败")), "no failure was told: %s" % [said])
 	var moment: Signal = session.autosave_moment
 	var fired: Array[int] = [0]
 	moment.connect(func() -> void: fired[0] += 1)

@@ -7,7 +7,10 @@ extends WorldResidentMapController
 ## WorldPassageArea2D, WorldServicePoint, WorldDoor and WorldLandmarkArea2D.
 ## NPCs get a WorldNpcBody2D each, created in spawn order. No region-specific code.
 const NpcBodyScene := preload("res://scenes/world/common/world_npc_body.tscn")
-const WORLD_CAPACITY: int = 1_000_000
+## What one place's floor holds: std/room.c's query_max_encumbrance(), so nothing is ever too much
+## for a room. A body it had no room for could not even be laid down: its death failed, and with it
+## every save of the journey (DECISIONS「一处地面放得下」).
+const WORLD_CAPACITY: int = 100_000_000_000
 
 @export var map: StringName = &""
 

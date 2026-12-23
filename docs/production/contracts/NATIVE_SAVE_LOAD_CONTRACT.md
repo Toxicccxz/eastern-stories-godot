@@ -113,6 +113,18 @@ The following version-specific details are the current implementation snapshot d
   one a save put wrong (an older save, a redrawn map) to the nearest such spot, or leaves it where it
   was saved when none is near, and logs it — it never refuses a save for a non-player position
   (全项目审查「存得进去、读不出来」, 2026-11-10).
+- What refuses a save and what does not (DECISIONS「存档只为要紧的事拒收」, 2026-12-23). Save and Continue
+  share one check (`OldPineWorldRestoreComposition`), so whatever it refuses, no save of that journey can
+  be taken either. It refuses only what the world cannot be built from: who someone is, which spawn they
+  stand for, where they are, whether they live, what belongs to whom, and a corpse that is not its
+  victim's (gender, weight and capacity as the victim's own record; an NPC's age too; the player's own
+  body may be younger than the player is now and lie under their earlier name). What only describes
+  someone and is not what the content would derive now (an NPC's age, weight or capacity; the name, age or
+  gender on a corpse whose victim has no record of its own any more) is taken as saved and noted
+  (`OldPineWorldRestorePreparation.notes`; the Continue logs them). Every refusal's detail names the fact
+  and both values.
+- A failed save says why (DECISIONS「存档没成要说清楚」): the player reads whether the journey or the disk
+  stopped it, and the log keeps the path and the values (manual, automatic, 决战前 and 死前 saves alike).
 - Alive and absent is durable for a summoned, drawn or staged spawn's NPC and for the street's idle
   folk indoors at night (DECISIONS「夜里冷清」; `WorldMapNpcIdle.goes_home_at_night()`, the one rule
   Save's eligibility, the save's own check and Continue read). Continue restores the saved hour and

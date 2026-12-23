@@ -258,6 +258,8 @@ var category: StringName:
 static func from_record(reader: ContentRecordReader) -> ItemContentDefinition:
 	var definition: ItemContentDefinition = ItemContentDefinition.new()
 	definition._item_definition_id = StringName(reader.required_text("id"))
+	if String(definition._item_definition_id).contains(FORM_MARK):
+		reader.fail("id", "an item's own ID holds no '%s': it marks the forms the catalog makes of it" % FORM_MARK)
 	definition._legacy_source_paths = reader.text_list("legacy_sources")
 	if definition._legacy_source_paths.is_empty():
 		reader.fail("legacy_sources", "needs at least one LPC source path")
@@ -369,6 +371,11 @@ static func from_record(reader: ContentRecordReader) -> ItemContentDefinition:
 		reader.fail("master", "only a plain item of one name records its master yet")
 	reader.finish()
 	return definition
+
+
+## What the suffix of every form begins with: the ID of a form the catalog makes of an item
+## (named, master, broken, eaten, haunting) is the item's own and its suffixes.
+const FORM_MARK: String = "#"
 
 
 ## The ID the catalog gives the form of an item whose create() draws its name
@@ -566,10 +573,13 @@ static func broken_id(id: StringName) -> StringName:
 	return StringName(String(id) + BROKEN_SUFFIX)
 
 
-## The weapon a broken form was (`id` itself for anything else).
-static func unbroken_id(id: StringName) -> StringName:
+## The item its data names, whatever has become of `id` since it was made (`id` itself when
+## nothing has): broken, eaten down to what it leaves, both in either order (a 山猪骨头 that
+## broke), or a name drawn (FORM_MARK).
+static func authored_id(id: StringName) -> StringName:
 	var text: String = String(id)
-	return StringName(text.trim_suffix(BROKEN_SUFFIX)) if text.ends_with(BROKEN_SUFFIX) else id
+	var at: int = text.find(FORM_MARK)
+	return StringName(text.left(at)) if at >= 0 else id
 
 
 func is_broken() -> bool:

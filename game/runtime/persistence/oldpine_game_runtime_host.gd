@@ -126,7 +126,8 @@ func _process(_delta: float) -> void:
 	if saved == null or _current_session == null or not is_instance_valid(_current_session):
 		return
 	if not saved.succeeded():
-		_current_session.shared_ui().toasts().push(tr("自动存档失败"))
+		_log_failed("autosave", saved)
+		_current_session.shared_ui().toasts().push(tr("自动存档失败，原因已记入日志"))
 	elif AutosaveNotice.shown:
 		_current_session.shared_ui().toasts().push(tr(AutosaveNotice.SAVED_LINE))
 
@@ -136,8 +137,10 @@ func _tell_kept() -> void:
 	var kept: GameSaveResult = null if _kept == null else _kept.take_finished()
 	if kept == null or _current_session == null or not is_instance_valid(_current_session):
 		return
+	if not kept.succeeded():
+		_log_failed("kept save", kept)
 	# TRANSLATORS: native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
-	_current_session.shared_ui().toasts().push(tr("已存下「决战前」存档") if kept.succeeded() else tr("「决战前」存档没能存下"))
+	_current_session.shared_ui().toasts().push(tr("已存下「决战前」存档") if kept.succeeded() else tr("「决战前」存档没能存下，原因已记入日志"))
 
 
 ## The 死前存档 is told only when it could not be written (DECISIONS「死前存档」).
@@ -145,9 +148,15 @@ func _tell_death_save() -> void:
 	var copied: GameSaveResult = null if _death_save == null else _death_save.take_finished()
 	if copied == null or copied.succeeded() or _current_session == null or not is_instance_valid(_current_session):
 		return
-	push_warning("death save: %s %s %s" % [GameSaveResult.Outcome.keys()[copied.outcome], copied.path, copied.detail])
+	_log_failed("death save", copied)
 	# TRANSLATORS: native: the autosave could not be copied as the player died (DECISIONS「死前存档」).
 	_current_session.shared_ui().toasts().push(tr("「死前存档」没能存下"))
+
+
+## A save the game made by itself failed: the log keeps what stopped it, where in the save, and
+## which values did not agree (DECISIONS「存档没成要说清楚」). Without it there was nothing to go by.
+static func _log_failed(which: String, saved: GameSaveResult) -> void:
+	push_warning("%s: %s %s %s" % [which, GameSaveResult.Outcome.keys()[saved.outcome], saved.path, saved.detail])
 
 
 ## Waits for the autosave, the 决战前 save and the 死前存档 copy under way.
@@ -292,8 +301,13 @@ func _on_keep_save(session: WorldSessionController) -> void:
 		_kept.restart_interval() # No waiting moment is kept for it.
 		# Said once, here: a capture that failed left its result behind, taken now so _tell_kept()
 		# does not say it again.
-		_kept.take_finished()
-		_current_session.shared_ui().toasts().push(tr("「决战前」存档没能存下"))
+		var failed: GameSaveResult = _kept.take_finished()
+		if failed != null:
+			_log_failed("kept save", failed)
+		else:
+			var refused: OldPineSaveEligibilityResult = OldPineSaveEligibility.inspect(session)
+			push_warning("kept save: not begun, %s %s %s" % [OldPineSaveEligibilityResult.Outcome.keys()[refused.outcome], refused.subject_id, refused.detail])
+		_current_session.shared_ui().toasts().push(tr("「决战前」存档没能存下，原因已记入日志"))
 
 
 func current_session() -> WorldSessionController:
@@ -549,6 +563,8 @@ func _execute_save() -> void:
 	# 正在存档…… is on the screen first; the writing goes on beside the frames.
 	await _let_frame_draw()
 	_last_save = await _coordinator.save_current_aside(_current_session, _start_slice_usec(), _frame)
+	if not _last_save.succeeded():
+		push_warning("save: %s" % _last_save.save_failure())
 	_request_pending = false
 	save_completed.emit(_last_save)
 

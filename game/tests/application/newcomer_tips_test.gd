@@ -844,7 +844,7 @@ func _test_growth(tree: SceneTree) -> void:
 	NewcomerTips.learn(&"supplies")
 	_check(coach.shown_tip() == &"", "drunk: the board away")
 	session.set_process(true)
-	ui.toasts().push(tr("自动存档失败"))
+	ui.toasts().push(tr("自动存档失败，原因已记入日志"))
 	await _frames(tree, 90)
 	_check(coach.shown_tip() == &"", "a failed autosave's line: nothing")
 	ui.toasts().clear()
