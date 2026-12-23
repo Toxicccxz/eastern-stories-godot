@@ -1253,17 +1253,18 @@ func append_after_fight(lines: Array[ColoredLine]) -> void:
 
 
 ## Lines told once that the player must not miss (a save that was not kept): into 消息 and as toasts as
-## soon as nothing lies over those: a fight, the menu, a scene, a card, a panel that shows its own lines.
+## soon as nothing lies over those (a fight, the menu, a scene, a card, a panel that shows its own lines, the
+## picture of a map going up) and no other toast waits its turn.
 func append_when_seen(lines: Array[ColoredLine]) -> void:
 	_unseen_lines.append_array(lines)
 
 
 ## With the HUD up (_process()).
 func _say_when_seen() -> void:
-	if _unseen_lines.is_empty() or _menu_hides_hud or scene_covered() or card_over():
+	if _unseen_lines.is_empty() or _menu_hides_hud or scene_covered() or card_over() or _session.presentation_frozen():
 		return
 	message_log.refresh_toasts()
-	if not _presentation_layout.toasts.visible:
+	if not _presentation_layout.toasts.visible or _presentation_layout.toasts.has_waiting():
 		return
 	var lines: Array[ColoredLine] = _unseen_lines.duplicate()
 	_unseen_lines.clear()

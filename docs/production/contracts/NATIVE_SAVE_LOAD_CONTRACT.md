@@ -132,7 +132,7 @@ The following version-specific details are the current implementation snapshot d
 - A failed save says why (DECISIONS「存档没成要说清楚」): one the disk stopped tells the player to look at
   the disk (`GameSaveResult.of_the_disk()`), one the journey stopped that the reason is in the log — in the
   shell's own words for a manual and a closing-window save, as a toast and a line in 消息 for an automatic,
-  决战前 or 死前 one, once nothing lies over the toasts (a fight, the menu, a scene, the death card:
+  决战前 or 死前 one, once nothing lies over the toasts (a fight, the menu, a scene, the death card, a map going up:
   `SharedGameplayUI.append_when_seen()`) — and the log keeps the outcome, the path and the detail of all
   five. A 死前 copy takes nothing from the journey: only the disk stops it, and its line does not name the
   log. An autosave moment merely passed over (a doorway, a fight about to begin) is no failure and is not

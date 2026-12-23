@@ -417,8 +417,9 @@ class FullDisk extends MemoryFiles:
 
 ## The three saves the game makes by itself, each refused by the disk (DECISIONS「存档没成要说清楚」): each
 ## says it was not kept and, under it, what to look at — as toasts and in 消息. One the journey stopped
-## says only the first and sends nobody to look at the disk. Under the menu and under the death card,
-## where a toast would run out unread, it waits (during a fight: close_window_test).
+## says only the first and sends nobody to look at the disk. Where a toast would run out unread (under the
+## menu, a scene, a panel, a map going up, the death card) or be cleared before its turn, it waits (during a
+## fight: close_window_test).
 func _failed_saves_are_told(tree: SceneTree) -> void:
 	const DISK: String = "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
 	const AUTO: String = "自动存档失败，原因已记入日志"
@@ -458,17 +459,41 @@ func _failed_saves_are_told(tree: SceneTree) -> void:
 	var only: Array[String] = [AUTO]
 	_check(session.shared_ui().log_lines() == only, "stopped by the journey: nothing of the disk (%s)" % [session.shared_ui().log_lines()])
 
-	# Under the open menu, which hides the toasts.
-	session.shared_ui().message_log.clear()
-	session.shared_ui().toasts().clear()
-	session.shared_ui().open_menu()
+	# With something over the toasts.
+	var ui: SharedGameplayUI = session.shared_ui()
+	var both: Array[String] = [AUTO, DISK]
+	var panel := Label.new()
+	ui.add_child(panel)
+	panel.hide()
+	for over: Array in [
+		["the open menu", func() -> void: ui.open_menu(), func() -> void: ui.close_menu()],
+		["a scene's black bars", func() -> void: ui.scene_cover(1.0), func() -> void: ui.scene_cover(0.0)],
+		["a conversation", func() -> void: ui.dialogue_box.host("店小二", Label.new()), func() -> void: ui.dialogue_box.close()],
+		["a panel with its own lines", func() -> void: ui.message_log.open_panel_with_lines("店", panel), func() -> void: ui._presentation_layout.close_panel()],
+		["a map going up", session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, true), session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, false)],
+	]:
+		ui.message_log.clear()
+		ui.toasts().clear()
+		over[1].call()
+		host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x", "TEST-ONLY")
+		await _frames(tree, 4)
+		_check(host.autosave().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "%s over them: not said yet (%s)" % [over[0], ui.log_lines()])
+		over[2].call()
+		await _frames(tree, 2)
+		_check(_of_a_save(session) == both and _toasted(session) == both, "%s gone: said (%s)" % [over[0], ui.log_lines()])
+
+	# Behind others that wait their turn: a fight beginning now would take it away with them.
+	ui.message_log.clear()
+	ui.toasts().clear()
+	ui.append_log_lines(["甲", "乙", "丙", "丁"])
 	host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x", "TEST-ONLY")
 	await _frames(tree, 4)
-	_check(host.autosave().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "the menu open: not said yet (%s)" % [session.shared_ui().log_lines()])
-	session.shared_ui().close_menu()
-	await _frames(tree, 2)
-	var both: Array[String] = [AUTO, DISK]
-	_check(_of_a_save(session) == both and _toasted(session) == both, "the menu closed: said (%s)" % [session.shared_ui().log_lines()])
+	_check(host.autosave().take_finished() == null and ui.toasts().has_waiting() and _of_a_save(session).is_empty(), "others wait their turn: not said yet (%s)" % [_toasted(session)])
+	for frame: int in 600:
+		if not _of_a_save(session).is_empty():
+			break
+		await tree.process_frame
+	_check(_of_a_save(session) == both and both.all(func(line: String) -> bool: return _toasted(session).has(line)), "they had their turn: said (%s; as toasts %s)" % [ui.log_lines(), _toasted(session)])
 
 	# Killed, the 死前存档 not to be written: said once the card is away.
 	files.full = true
