@@ -146,7 +146,7 @@ func _test_roar(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	var panel: BattleActionPanel = _ui.action_panel
 	_press(panel, "运功天邪虎啸")
-	_check(panel.is_asking() and panel.prompt.message.text.begins_with("天邪虎啸要耗 150 点内力。") and panel.prompt.confirm_button.text == "发出虎啸", "asked first: " + panel.prompt.message.text)
+	_check(panel.is_asking() and panel.prompt.message.text.begins_with("天邪虎啸要耗 150 点内力，一共占你 6 拍：") and panel.prompt.confirm_button.text == "发出虎啸", "asked first: " + panel.prompt.message.text)
 	_check(not panel._actions.visible and panel.prompt.cancel_button.has_focus(), "the question stands in for the buttons; 取消 has the focus")
 	panel.prompt.cancel_button.pressed.emit()
 	_check(not panel.is_asking() and coordinator.active_encounter().queued_player_action() == null and panel._actions.visible, "取消: nothing queued, the buttons back")

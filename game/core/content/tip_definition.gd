@@ -79,9 +79,10 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - fight_ring: the counter ring.
 ## - fight_stances: the stance column.
 ## - fight_exert: the 运功 menu (when one can be run).
+## - fight_flow: the big button beside the moves while it reads 开战, 继续 or 接管.
 ## - fight_flee: 逃跑.
 ## - fight_choice: 了结 / 放过 on the fallen one's panel.
-const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flee", &"fight_choice"]
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flow", &"fight_flee", &"fight_choice"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
 ## count as learned (it does not come back each time the game starts). Boards only.

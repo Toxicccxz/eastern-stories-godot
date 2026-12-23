@@ -50,8 +50,9 @@ var beat_rules: CombatBeatRules = null
 ## 战斗拍数 B: the player's beats now (the round running: what is left, spent, won, given up;
 ## else the round to come), the round that last ran (null before the first), whether a round
 ## runs now, the moves costing more than is left (手不够), each move's and each order's cost
-## in beats (an order of 0: none), and the tag of the current target's next move as the
-## player reads it (&"" unknown; the strip's 他起手 and the ring's mark).
+## in beats (an order of 0: none), the beats an order takes in all, its busy counted
+## (CombatEncounterCoordinator.action_beats()), and the tag of the current target's next move
+## as the player reads it (&"" unknown; the strip's 他起手 and the ring's mark).
 var player_beats: CombatRoundBeats = null
 var last_round_beats: CombatRoundBeats = null
 var round_running: bool = false
@@ -60,6 +61,7 @@ var beat_order: Array[StringName] = []
 var unaffordable_moves: Dictionary[StringName, String] = {}
 var move_costs: Dictionary[StringName, int] = {}
 var action_costs: Dictionary[StringName, int] = {}
+var action_beats: Dictionary[StringName, int] = {}
 var opponent_tag: StringName = &""
 ## 战斗界面第二轮 (DECISIONS「战斗界面 · 节拍条」): how the player's school wins a beat
 ## (CombatSchoolSkeleton EARN_*, &"" none), for the strip's dashed slot.

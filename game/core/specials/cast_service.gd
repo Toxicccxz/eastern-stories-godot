@@ -22,6 +22,12 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	return out
 
 
+## The busy `function_id` leaves `character` in when they have cast it in a fight; 0 for none.
+static func busy_left(character: CharacterState, function_id: StringName, catalog: ContentCatalog) -> int:
+	var function: CastFunction = SpecialFunctions.cast(function_id)
+	return 0 if function == null else function.busy_left(character, catalog)
+
+
 ## cast <function_id> for `context.me` (`context.target` the one named, `me` for oneself)
 ## in a room that is `no_magic` or not. Returns whether the file ran; its lines,
 ## summons and departure are in `context`, a refusal in `context.fail_line`.

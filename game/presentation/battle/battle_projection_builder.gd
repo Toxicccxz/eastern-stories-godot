@@ -125,6 +125,7 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 				projection.move_costs[move.action_id] = read.move_cost(move)
 		for info: CombatTacticalActionInfo in actions:
 			projection.action_costs[info.action_id] = coordinator.action_cost(info)
+			projection.action_beats[info.action_id] = coordinator.action_beats(info)
 		var own: CombatSchoolSkeleton = read.skeleton(player_id)
 		projection.player_earn = &"" if own == null else own.earn
 		projection.player_chain_last = read.chain_last_move(player_id)

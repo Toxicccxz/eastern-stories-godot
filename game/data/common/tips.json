@@ -180,6 +180,16 @@
 			"hint": "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
 		},
 		{
+			"id": "fight_flow",
+			"source": "native: 审查修补「话要到玩家眼前」, 开战和接管 (owner, 2026-12-23「都照推荐」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"after": "fight_self",
+			"style": "guide",
+			"points_at": "fight_flow",
+			"hint": "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+		},
+		{
 			"id": "fight_exert",
 			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
 			"shows_on": "fight_turn",
@@ -188,7 +198,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_exert",
-			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
+			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_spare",

@@ -74,7 +74,7 @@ func _test_data() -> void:
 		if tip.in_fight() and tip.guided() and tip.tip_id != &"fight_exert":
 			chain.append(tip.tip_id)
 			_check(tip.shows_on == &"fight_turn" and String(tip.target).begins_with("fight_"), "%s waits for the move choice, on the battle panel" % tip.tip_id)
-	_check(chain == [&"fight_hands", &"fight_foe", &"fight_move", &"fight_ring", &"fight_self"], "the first fight's steps: %s" % [chain])
+	_check(chain == [&"fight_hands", &"fight_foe", &"fight_move", &"fight_ring", &"fight_self", &"fight_flow"], "the first fight's steps: %s" % [chain])
 	var choose: TipDefinition = GameContent.catalog().tip(&"fight_move")
 	_check(choose != null and choose.learned_by == &"fight_move" and choose.keeps_focus and choose.allows.has(&"ui_accept") and not choose.allows.has(&"interact"), "选一招 is done by choosing one, with the confirm")
 	_check(not GameContent.catalog().tip(&"objective").guided() and GameContent.catalog().tip(&"objective").target == &"objective", "the 目标 rows' tip stays a board, its rows framed")
@@ -628,7 +628,16 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_click(tree, Vector2(8, 8))
 	_click(tree, Vector2(8, 8), false)
 	await _frames(tree, 2)
-	_check(NewcomerTips.is_learned(&"fight_self") and coordinator.has_active_encounter() and battle.awaits_move(), "a click goes on; the lesson is over")
+	# 开战 / 接管 / 继续: the big button lit; the confirm puts the words away and presses nothing.
+	_check(NewcomerTips.is_learned(&"fight_self") and coach.shown_tip() == &"fight_flow" and coach.guiding(), "a click goes on to the big button: %s" % coach.shown_tip())
+	await _frames(tree, 3)
+	var flow: Button = panel.flow_button
+	_check(flow.is_visible_in_tree() and light.hole().encloses(flow.get_global_rect()) and flow.text == "继续" and coach.shown_text().contains("「开战」或「继续」") and coach.shown_text().contains("「接管」"), "the big button lit, named by the word on it: %s, %s" % [flow.text, coach.shown_text()])
+	_check(screen.encloses(coach.card_rect()) and not coach.card_rect().intersects(foot), "its banner off the panel: %s" % coach.card_rect())
+	_act(tree, &"ui_accept")
+	_act(tree, &"ui_accept", false)
+	await _frames(tree, 3)
+	_check(NewcomerTips.is_learned(&"fight_flow") and coordinator.has_active_encounter() and battle.awaits_move() and flow.text == "继续", "read: the lesson is over, the fight not sent on: %s" % flow.text)
 	# 运功's step waits for a fight that offers one (nobody has an inner force yet).
 	_check(not panel.exert_menu.is_visible_in_tree() and not NewcomerTips.is_learned(&"fight_exert"), "no 运功 yet: its step waits")
 	# The boards: 姿态 over the panel's foot, the column framed, nothing dimmed or held.

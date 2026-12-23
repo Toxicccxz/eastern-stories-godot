@@ -20,10 +20,18 @@ var world_label: String
 ## The timed apply it starts (CharacterTimedApplies, named by its query_temp() flag),
 ## or empty for none.
 var effect_id: StringName
+## The busy the file leaves its caster in once it has worked in a fight (me->start_busy()), 0 for
+## none: it comes after the beat the spell is cast in (DECISIONS「运功和法术占几拍」).
+var fight_busy: int = 0
 
 
 func cast(_context: SpecialContext) -> bool:
 	return false
+
+
+## That busy for one with `_state` now.
+func busy_left(_state: CharacterState, _catalog: ContentCatalog) -> int:
+	return fight_busy
 
 
 ## The sen its cast at oneself would take from `state` now, 0 when the file would refuse

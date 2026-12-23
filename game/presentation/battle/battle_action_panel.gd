@@ -788,9 +788,9 @@ func _fit_fold() -> void:
 			var id: StringName = ids[index]
 			var out: bool = _unavailable.has(id)
 			all_out = all_out and out
-			popup.set_item_text(index, _exert_item_text(id, _projection.action_costs.get(id, 0) if priced else 0))
+			popup.set_item_text(index, _exert_item_text(id, _beats_of(_projection, id) if priced else 0))
 			popup.set_item_disabled(index, out)
-			popup.set_item_tooltip(index, _unavailable[id] if out else catalog.tooltip_for(id))
+			popup.set_item_tooltip(index, _unavailable[id] if out else _with_beats(_projection, id, catalog.tooltip_for(id)))
 		fold_menu.disabled = all_out
 	if fold != _folded:
 		_folded = fold
@@ -884,13 +884,13 @@ func present(projection: BattlePresentationProjection) -> void:
 		var reason: String = info.unavailable_reason
 		if not reason.is_empty():
 			_unavailable[info.action_id] = reason
-		var cost: int = projection.action_costs.get(info.action_id, 0)
+		var takes: int = _beats_of(projection, info.action_id)
 		var exert_at: int = _exert_ids.find(info.action_id)
 		if exert_at >= 0:
-			popup.set_item_text(exert_at, _exert_item_text(info.action_id, cost if shown else 0))
+			popup.set_item_text(exert_at, _exert_item_text(info.action_id, takes if shown else 0))
 			popup.set_item_disabled(exert_at, not reason.is_empty())
-			popup.set_item_tooltip(exert_at, reason if not reason.is_empty() else catalog.tooltip_for(info.action_id))
-			exert_costs.append(cost)
+			popup.set_item_tooltip(exert_at, reason if not reason.is_empty() else _with_beats(projection, info.action_id, catalog.tooltip_for(info.action_id)))
+			exert_costs.append(takes)
 			continue
 		var button: Button = action_buttons.get(info.action_id)
 		if button == null:
@@ -904,16 +904,13 @@ func present(projection: BattlePresentationProjection) -> void:
 		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id, eye_refund)
 		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
 			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
-		var busy: int = own_busy_of(info.action_id)
-		if shown and reason.is_empty() and busy > cost:
-			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 2).
-			var after: String = tr("出手后自己要忙 {busy} 拍。").format({"busy": busy})
-			button.tooltip_text = after if button.tooltip_text.is_empty() else button.tooltip_text + "\n" + after
-		_set_cost(button, cost if shown else 0)
+		if reason.is_empty():
+			button.tooltip_text = _with_beats(projection, info.action_id, button.tooltip_text)
+		_set_cost(button, takes if shown else 0)
 	if not _exert_ids.is_empty():
 		var all_out: bool = _exert_ids.all(func(id: StringName) -> bool: return _unavailable.has(id))
 		exert_menu.disabled = all_out
-		# The menu's corner: the exerts' one price when they share it.
+		# The menu's corner: the beats the exerts take, when they all take as many.
 		var one_price: int = exert_costs[0] if not exert_costs.is_empty() and exert_costs.all(func(c: int) -> bool: return c == exert_costs[0]) else 0
 		_set_cost(exert_menu, one_price if shown else 0)
 		# TRANSLATORS: hover of the battle panel's 运功 button.
@@ -1024,13 +1021,13 @@ func _add_cost_label(button: Button) -> void:
 	button.draw.connect(_draw_pips.bind(button))
 
 
-## An order button's second line: its price in 拍 (0: none).
+## An order button's second line: the beats it takes in all (0: none).
 func _set_cost(button: Button, cost: int) -> void:
 	# TRANSLATORS: an order button's small print, in beats (拍) this round.
 	_order_caption(button, tr("%d拍") % cost if cost > 0 else "", false, cost)
 
 
-## `pips`: the price the caption speaks of, drawn as lozenges closed up (0: none).
+## `pips`: the beats the caption speaks of, drawn as lozenges closed up (0: none).
 func _order_caption(button: Button, caption: String, active: bool = false, pips: int = 0) -> void:
 	var label: Label = button.get_node("Cost") as Label
 	if label.text == caption and int(button.get_meta(PIPS, 0)) == pips:
@@ -1041,12 +1038,12 @@ func _order_caption(button: Button, caption: String, active: bool = false, pips:
 	_fit_order_button(button)
 
 
-## 运功恢复气 · 1 拍 → the menu's item: the exert without 运功, with its price.
+## 运功恢复气 · 2 拍 → the menu's item: the exert without 运功, with the beats it takes in all.
 func _exert_item_text(id: StringName, cost: int) -> String:
 	var label: String = catalog.label_for(id)
 	if cost <= 0:
 		return label
-	# TRANSLATORS: an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (拍).
+	# TRANSLATORS: an item of the battle panel's 运功 list: {action} the exert, {cost} the moves (拍) it takes from the player in all.
 	return tr("{action} · {cost} 拍").format({"action": label, "cost": cost})
 
 
@@ -1379,7 +1376,7 @@ func _pointed_line() -> String:
 	if cost <= 0:
 		return ""
 	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed, eye_refund)
-	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed), _pointed_links())
+	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), _beats_of(_projection, _pointed), _pointed_links())
 
 
 ## 师娘彩蛋第二批 Z1: whether the move pointed at would win the player's school its 连 (1: it
@@ -1434,26 +1431,36 @@ func _pointed_cost_now() -> int:
 	return 0
 
 
-## The busy a perform always leaves its performer in (PerformFunction.own_busy, or the game's
-## own number for it: CombatBeatRules.perform_busy), 0 for any other order.
-static func own_busy_of(id: StringName) -> int:
-	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(id))
-	if perform == null or perform.own_busy <= 0:
-		return 0
-	return GameContent.catalog().pacing().beat_rules().busy_of_perform(perform.id, perform.own_busy)
+## The beats the order `id` takes from the player in all: its price and the busy it leaves
+## them in (DECISIONS「运功和法术占几拍」); an order of no price takes none.
+static func _beats_of(projection: BattlePresentationProjection, id: StringName) -> int:
+	var cost: int = projection.action_costs.get(id, 0)
+	return maxi(cost, projection.action_beats.get(id, 0)) if cost > 0 else 0
+
+
+## An order's hover with, below it, what it takes when that is more than its price.
+func _with_beats(projection: BattlePresentationProjection, id: StringName, hover: String) -> String:
+	var cost: int = projection.action_costs.get(id, 0)
+	var takes: int = _beats_of(projection, id)
+	if not projection.beats_shown() or takes <= cost:
+		return hover
+	# TRANSLATORS: hover of a battle order (an inner-force use, a spell, a special move) that keeps the player busy after it: it takes {all} moves (拍) in all, {cost} to do it and {busy} more in which the player can do nothing.
+	var line: String = tr("一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。").format({"all": takes, "cost": cost, "busy": takes - cost})
+	return line if hover.is_empty() else hover + "\n" + line
 
 
 ## The sentence for a move or action `name` costing `cost` with `left` 拍 left, the target
-## holding `theirs` this round (-1 unknown); a perform that leaves the performer `busy` longer
-## than it costs says so after. `links` (_pointed_links()): 1 the move changes the last one
-## and wins 连 — what is left after it counts the hand it wins, and the sentence says so; -1
-## the same move again, which links nothing.
-static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: int = 0, links: int = 0) -> String:
+## holding `theirs` this round (-1 unknown). One that keeps the player busy after it takes
+## `takes` in all: that is the number told, and what is left over for the rounds to come is said
+## after. `links` (_pointed_links()): 1 the move changes the last one and wins 连 — what is left
+## after it counts the hand it wins, and the sentence says so; -1 the same move again, which
+## links nothing.
+static func pointed_line(name: String, cost: int, left: int, theirs: int, takes: int = 0, links: int = 0) -> String:
 	var affordable: bool = cost <= left
-	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, busy)
-	if busy > cost and affordable:
-		# TRANSLATORS: the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (拍) in all.
-		line += TranslationServer.translate("；出手后自己要忙 {busy} 拍").format({"busy": busy})
+	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, maxi(cost, takes))
+	if affordable and takes > left:
+		# TRANSLATORS: the battle strip, after what an order takes this round: the player is still busy for {more} moves (拍) from the next round on.
+		line += TranslationServer.translate("；下回合起还要忙 {more} 拍").format({"more": takes - left})
 	if links > 0 and affordable:
 		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (拍) by it: 连 the word for that.
 		line += TranslationServer.translate("；换了招，多得 1 拍（连）")
@@ -1463,21 +1470,20 @@ static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: 
 	return line
 
 
-## The busy a perform leaves counts its beats down first (DECISIONS「战斗拍数 C」): what is
-## left after it is less by max(price, busy).
-static func _pointed_cost(name: String, cost: int, left: int, theirs: int, busy: int) -> String:
+## `takes`: the beats it takes in all, never fewer than its price.
+static func _pointed_cost(name: String, cost: int, left: int, theirs: int, takes: int) -> String:
 	if cost > left:
 		# TRANSLATORS: the battle strip, pointing at a move the moves left cannot pay: {name}, its price, what is left.
 		return TranslationServer.translate("不够：{name}要 {cost} 拍，你还剩 {left} 拍").format({"name": name, "cost": cost, "left": left})
-	var after: int = maxi(0, left - maxi(cost, busy))
+	var after: int = maxi(0, left - takes)
 	if after > 0:
 		# TRANSLATORS: the battle strip, pointing at a move: {name} takes {cost} moves (拍), {after} left after it.
-		return TranslationServer.translate("{name}占 {cost} 拍，出完还剩 {after} 拍").format({"name": name, "cost": cost, "after": after})
+		return TranslationServer.translate("{name}占 {cost} 拍，出完还剩 {after} 拍").format({"name": name, "cost": takes, "after": after})
 	if theirs >= 2:
 		# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves while the target still has {theirs} this round.
-		return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍").format({"name": name, "cost": cost, "theirs": theirs})
+		return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍").format({"name": name, "cost": takes, "theirs": theirs})
 	# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves this round.
-	return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了").format({"name": name, "cost": cost})
+	return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了").format({"name": name, "cost": takes})
 
 
 ## The beats the target still holds this round, -1 when more than one enemy stands (the
@@ -1521,8 +1527,8 @@ func _refresh_preview() -> void:
 			key = CombatBeatRules.COST_EXERT
 		var left: int = _projection.player_beats.remaining
 		var ok: bool = cost <= left
-		# What it takes this round: its price, or the busy it leaves when longer (within what is left).
-		chips.set_preview(mini(maxi(cost, own_busy_of(id)), left) if ok else cost, key, ok)
+		# What it takes this round: its price and the busy it leaves (within what is left).
+		chips.set_preview(mini(maxi(cost, _beats_of(_projection, id)), left) if ok else cost, key, ok)
 
 
 func _unpoint(id: StringName) -> void:

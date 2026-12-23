@@ -35,6 +35,7 @@ var fail_line: String = "你失败了。"
 func _init(p_id: StringName, p_track: Track) -> void:
 	id = p_id
 	track = p_track
+	fight_busy = BUSY
 
 
 func cast(context: SpecialContext) -> bool:
@@ -75,7 +76,7 @@ func cast(context: SpecialContext) -> bool:
 		context.say("但是被$n躲开了。", target.character_id)
 	if damage > 0:
 		context.lines.append(VisionLine.status(target.character_id, target.state.vitality.current, target.state.vitality.maximum))
-	me.busy.start_busy(BUSY)
+	me.busy.start_busy(fight_busy)
 	return true
 
 

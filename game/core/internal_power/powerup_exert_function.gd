@@ -13,6 +13,7 @@ const FIGHT_BUSY: int = 3
 
 func _init() -> void:
 	id = &"powerup"
+	fight_busy = FIGHT_BUSY
 
 
 func exert(context: ExertContext) -> bool:

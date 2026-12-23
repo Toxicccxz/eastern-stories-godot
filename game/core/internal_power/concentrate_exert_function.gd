@@ -13,6 +13,7 @@ const FORCE_DIVISOR: int = 5
 
 func _init() -> void:
 	id = &"concentrate"
+	fight_busy = 1
 
 
 func exert(context: ExertContext) -> bool:
@@ -32,5 +33,5 @@ func exert(context: ExertContext) -> bool:
 	context.vision("$N闭目凝神，用谷衣心法的内力运转了一次「灵神诀」...", ColoredLine.HIY)
 	context.vision("一股青气从$N身上散出，汇聚在$P的顶心，然後缓缓淡去。", ColoredLine.HIY)
 	if context.is_fighting:
-		context.busy.start_busy(1)
+		context.busy.start_busy(fight_busy)
 	return true

@@ -615,6 +615,26 @@ func action_cost(info: CombatTacticalActionInfo) -> int:
 	return beat_rules().cost_of_action(key)
 
 
+## The beats an order takes from the player in all: its price and the busy it leaves them in, which
+## takes their next beats, the coming rounds' too (DECISIONS「运功和法术占几拍」). A perform's busy
+## counts into its price (战斗拍数 C); an exert's and a spell's comes after it.
+func action_beats(info: CombatTacticalActionInfo) -> int:
+	var cost: int = action_cost(info)
+	if cost <= 0:
+		return 0
+	var state: CharacterState = _session.player_runtime().state
+	match info.category:
+		CombatTacticalRequest.Category.MARTIAL_SPECIAL:
+			var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(info.action_id))
+			if perform != null and perform.own_busy > 0:
+				return maxi(cost, beat_rules().busy_of_perform(perform.id, perform.own_busy))
+		CombatTacticalRequest.Category.INTERNAL_FORCE:
+			return cost + ExertService.busy_left(state, CombatExertTacticalPolicy.function_for(info.action_id), GameContent.catalog())
+		CombatTacticalRequest.Category.SPELL:
+			return cost + CastService.busy_left(state, CombatCastTacticalPolicy.function_for(info.action_id), GameContent.catalog())
+	return cost
+
+
 ## 战斗拍数 B: the 打法词 of the school `actor_id` fights with (its skeleton's), "" when it has
 ## none or the round is ES2's one beat.
 func style_word_of(actor_id: StringName) -> String:
