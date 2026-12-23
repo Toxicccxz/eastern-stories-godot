@@ -8695,8 +8695,8 @@ msgstr "Cancelar la acción en cola"
 msgid "现在没有可用的操作。"
 msgstr "No hay acciones disponibles ahora."
 
-msgid "出手后自己要忙 {busy} 拍。"
-msgstr "Tras actuar, turnos ocupados: {busy}."
+#~ msgid "出手后自己要忙 {busy} 拍。"
+#~ msgstr "Tras actuar, turnos ocupados: {busy}."
 
 msgid "运功：选一项内功的用法。"
 msgstr "Canalizar: elige cómo usar un neigong."
@@ -8761,8 +8761,8 @@ msgstr "Al rival no le quedan turnos; a ti te quedan {left}"
 msgid "他起手：%s"
 msgstr "El rival abre con: %s"
 
-msgid "；出手后自己要忙 {busy} 拍"
-msgstr "; luego, turnos ocupados: {busy}"
+#~ msgid "；出手后自己要忙 {busy} 拍"
+#~ msgstr "; luego, turnos ocupados: {busy}"
 
 msgid "不够：{name}要 {cost} 拍，你还剩 {left} 拍"
 msgstr "No alcanza: {name} cuesta {cost} y te quedan {left}"
@@ -8836,8 +8836,8 @@ msgstr "Gasta {force} de Fuerza interior y {sen} de Espíritu para clavar al riv
 msgid "脱离战斗，回到{region}{room}（{mana} 法力，可能失败）"
 msgstr "Sal del combate y vuelve a {room}{:el}, en {region}{:el} ({mana} de Poder arcano, puede fallar)"
 
-msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
-msgstr "Inmoviliza al rival para que no pueda actuar un rato ({mana} de Poder arcano, puede fallar)"
+#~ msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
+#~ msgstr "Inmoviliza al rival para que no pueda actuar un rato ({mana} de Poder arcano, puede fallar)"
 
 msgid "召来一名天将相助（{mana} 法力，可能失败）"
 msgstr "Invoca a un general celestial para que te ayude ({mana} de Poder arcano, puede fallar)"
@@ -9247,8 +9247,8 @@ msgstr "Esencia %s · Espíritu %s"
 msgid "精 %d　神 %d"
 msgstr "Esencia %d  Espíritu %d"
 
-msgid "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
-msgstr "El rugido cuesta {force} de Fuerza interior. Hiere el Espíritu de todos los presentes; quien no lo resista, sea quien sea, intentará matarte, y un combate amistoso se convertirá en una lucha a muerte.\n¿{jugador:Seguro|Segura} que quieres rugir?"
+#~ msgid "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
+#~ msgstr "El rugido cuesta {force} de Fuerza interior. Hiere el Espíritu de todos los presentes; quien no lo resista, sea quien sea, intentará matarte, y un combate amistoso se convertirá en una lucha a muerte.\n¿{jugador:Seguro|Segura} que quieres rugir?"
 
 msgid "在战斗中运功压制杀气，可能当场昏倒：以你现在的定力和内功，{odds}。昏倒以后，要杀你的人不会停手。\n确定要压制杀气吗？"
 msgstr "Contener la Sed de sangre en pleno combate puede hacerte desmayar al instante: con tu Temple y tu neigong actuales, {odds}. Si te desmayas, quien quiere matarte no se detendrá.\n¿{jugador:Seguro|Segura} que quieres contenerla?"
@@ -11320,8 +11320,8 @@ msgstr "El sello falso y la gente desaparecida fueron todos al Norte del Paso. P
 msgid "在关北救出了兵部工地上的民夫"
 msgstr "Salvaste a los peones de las obras del Ministerio de Guerra en el Norte del Paso"
 
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。"
-msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin (el campamento pide estar en la lista de un capitán)."
+#~ msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。"
+#~ msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin (el campamento pide estar en la lista de un capitán)."
 
 msgid "严廷殷看了信：兵部的印是真的，令不是先帝的——这话他不敢说。他的印丢过一回，找回来了；那三天的事，军师比他清楚。"
 msgstr "Yan Tingyin leyó la carta: el sello del Ministerio es auténtico y la orden no es del difunto emperador, pero eso no se atreve a decirlo. Su sello se perdió una vez y apareció de nuevo; de esos tres días, su consejero sabe más que él."
@@ -28846,14 +28846,14 @@ msgstr "Meditar en la página Artes hasta llevar la Fuerza interior a 10."
 msgid "你的内力练到了 10。"
 msgstr "Tu Fuerza interior llegó a 10."
 
-msgid "再切磋，再打坐：内力练到 25。"
-msgstr "Más combates amistosos y más meditación: llevar la Fuerza interior a 25."
+#~ msgid "再切磋，再打坐：内力练到 25。"
+#~ msgstr "Más combates amistosos y más meditación: llevar la Fuerza interior a 25."
 
 msgid "你的内力练到了 25。"
 msgstr "Tu Fuerza interior llegó a 25."
 
-msgid "向李教头讨教一场，然后打坐到内力 50。"
-msgstr "Pedirle un combate al instructor Li y luego meditar hasta llegar a 50 de Fuerza interior."
+#~ msgid "向李教头讨教一场，然后打坐到内力 50。"
+#~ msgstr "Pedirle un combate al instructor Li y luego meditar hasta llegar a 50 de Fuerza interior."
 
 msgid "你的内力练到了 50，够学封山剑法了。"
 msgstr "Tu Fuerza interior llegó a 50, suficiente para aprender la Espada de la Montaña Vacía."
@@ -28873,8 +28873,8 @@ msgstr "Tomaste una recompensa del tablero que hay a la puerta de la Posta de Pa
 msgid "出镇南行，过卧龙岗，去绮云镇看看。"
 msgstr "Salir del pueblo hacia el sur, cruzar la Loma del Dragón Dormido y echar un vistazo a Tejenubes."
 
-msgid "你第一次来到绮云镇。雪亭镇的头几天到此为止，往后的路自己走。"
-msgstr "Llegaste por primera vez a Tejenubes. Los primeros días en Pabellón Nevado terminan aquí; el camino que sigue es tuyo."
+#~ msgid "你第一次来到绮云镇。雪亭镇的头几天到此为止，往后的路自己走。"
+#~ msgstr "Llegaste por primera vez a Tejenubes. Los primeros días en Pabellón Nevado terminan aquí; el camino que sigue es tuyo."
 
 msgid "雪亭驿的信"
 msgstr "La carta de la posta"
@@ -29425,8 +29425,8 @@ msgstr "En combate el mundo se detiene y la ronda espera tu movimiento. Cada ron
 msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
 msgstr "Los movimientos son de cuatro tipos: Rápido, Pesado, Finta y Guardia. Rápido vence a Pesado, Pesado vence a Guardia, Guardia vence a Finta y Finta vence a Rápido. Un movimiento Pesado ocupa dos turnos: si acierta, hiere mucho y puede quitarle un turno al rival; si falla, te deja al descubierto."
 
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
-msgstr "Hay tres posturas: Ataque, que hiere mucho pero te deja más expuesto; Guardia, con parada alta, golpes recibidos más leves y algo menos de daño; Esquiva, con más esquiva y los golpes de siempre. Pulsa \"Pasar a automático\" para que el combate siga solo."
+#~ msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
+#~ msgstr "Hay tres posturas: Ataque, que hiere mucho pero te deja más expuesto; Guardia, con parada alta, golpes recibidos más leves y algo menos de daño; Esquiva, con más esquiva y los golpes de siempre. Pulsa \"Pasar a automático\" para que el combate siga solo."
 
 msgid "识招"
 msgstr "Reconocer movimientos"
@@ -45961,8 +45961,8 @@ msgstr "Los cuatro tipos se vencen en círculo: Rápido vence a Pesado, Pesado a
 msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
 msgstr "Este eres tú. Si tu Qi se agota, caes. Si no puedes ganar, en la fila de abajo está \"Huir\". Pulsa {ui_accept} para continuar."
 
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
-msgstr "Ya tienes un neigong: en \"Canalizar\" están sus usos. Gastan Fuerza interior y también ocupan turnos. Pulsa {ui_accept} para continuar."
+#~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
+#~ msgstr "Ya tienes un neigong: en \"Canalizar\" están sus usos. Gastan Fuerza interior y también ocupan turnos. Pulsa {ui_accept} para continuar."
 
 msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
 msgstr "El rival ha caído. \"Rematar\" le quita la vida; \"Perdonar\" lo deja vivir, y no te guardará rencor."
@@ -51501,8 +51501,8 @@ msgstr "Descansa cuando quieras: \"Descansar del todo\", en las páginas Aprende
 #~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
 #~ msgstr "Aprender, practicar, meditar, contemplar y cultivar pueden hacerse \"sin parar\": cuando faltan Esencia, Qi o Espíritu descansas solo y sigues al llenarse. Para aprender, primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo; para meditar, contemplar y cultivar, primero eliges hasta dónde llegar. Si todo está tranquilo, lo haces de una sola vez; si prefieres verlo paso a paso, elige \"Ver el entrenamiento\". Practicar se detiene cuando el arte sube un nivel. Siempre que te detienes, te dicen por qué."
 
-msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
-msgstr "Cada lección gasta Esencia y un punto de Potencial, y la primera lección de un arte nuevo gasta el doble de Esencia. Con \"Aprender sin parar\" primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo, y luego entrenas de una sola vez, descansando por tu cuenta cuando falta Esencia."
+#~ msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
+#~ msgstr "Cada lección gasta Esencia y un punto de Potencial, y la primera lección de un arte nuevo gasta el doble de Esencia. Con \"Aprender sin parar\" primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo, y luego entrenas de una sola vez, descansando por tu cuenta cuando falta Esencia."
 
 msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
 msgstr "Meditar refina el Qi en Fuerza interior. Si sigues meditando pasado el tope, el tope sube; hasta dónde llega depende del Neigong básico. En la casilla de al lado puedes fijar una cifra, y \"Meditar seguido\" se detiene al alcanzarla; \"Hasta el tope\" sigue hasta que ya no puede subir más."
@@ -52039,8 +52039,8 @@ msgstr "Solo durante la recuperación de Danza salvaje de la pluma oscura. Sin g
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两拍的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "Su 'Danza salvaje de la pluma oscura' da siete vueltas, cada una más rápida que la anterior. ¿Y cuando termina? Cuando termina, se queda ahí plantado, dos turnos sin poder hacer nada; y eso es justo lo que espera el de enfrente."
 
-msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
-msgstr "Ruge cuando tu rival se prepare. Si ganas el duelo de fuerza interior, dañas su espíritu, interrumpes la técnica que prepara y le quitas un pulso. Gasta {force} de fuerza interior y {kee} de qi. Te ocupa {busy} pulsos. Si lo bloquea, solo recuperas la mitad de la fuerza interior."
+#~ msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
+#~ msgstr "Ruge cuando tu rival se prepare. Si ganas el duelo de fuerza interior, dañas su espíritu, interrumpes la técnica que prepara y le quitas un pulso. Gasta {force} de fuerza interior y {kee} de qi. Te ocupa {busy} pulsos. Si lo bloquea, solo recuperas la mitad de la fuerza interior."
 
 msgid "看准重招再留影。敌方接下来 {beats} 拍内，影子替你接下第一记打向你的普通重招，令出手者露空。逾时影散。耗 {mana} 法力、{sen} 神。"
 msgstr "Espera un golpe fuerte. Durante los próximos {beats} pulsos enemigos, la sombra recibe el primer golpe fuerte normal dirigido a ti y deja al atacante al descubierto. Luego se desvanece. Gasta {mana} de poder arcano y {sen} de espíritu."
@@ -53229,3 +53229,150 @@ msgstr "Lu Sun sigue en pie, con el registro metido en la ropa y el sable entre 
 
 msgid "六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\n"
 msgstr "Los seis oficiales han caído, pero su capitán, Pei Zhao, sigue en pie, con la punta de la espada hacia ti. Primero, a pelear.\n"
+
+msgid "这一路有强人，先去淳风武馆拜师也不迟。"
+msgstr "Hay bandoleros en este camino; no es tarde para buscar antes un maestro en el Salón del Viento Puro."
+
+msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+msgstr "Coger una espada de bambú del Depósito de armas, al norte del campo de entrenamiento, y equiparla."
+
+msgid "向柳淳风请教基本内功和封山派内功。"
+msgstr "Pedirle a Liu Chunfeng que te enseñe Neigong básico y Neigong de la Montaña Vacía."
+
+msgid "到武学页点开「封山派内功」，把它激发为内功。"
+msgstr "Abrir \"Neigong de la Montaña Vacía\" en la página Artes y activarlo como Neigong."
+
+msgid "把基本内功请教到 3 级，再打坐到内力 25。"
+msgstr "Aprender Neigong básico hasta el nivel 3 y luego meditar hasta llegar a 25 de Fuerza interior."
+
+msgid "把基本内功请教到 5 级，再打坐到内力 50。中间不妨找李教头讨教一场。"
+msgstr "Aprender Neigong básico hasta el nivel 5 y luego meditar hasta llegar a 50 de Fuerza interior. Entre medio, puedes pedirle un combate al instructor Li."
+
+msgid "你第一次来到绮云镇。"
+msgstr "Has llegado por primera vez a Tejenubes."
+
+msgid "雪亭镇的头几天到此为止，往后的路自己走。"
+msgstr "Los primeros días en Pabellón Nevado terminan aquí; el camino que sigue es tuyo."
+
+msgid "激发{skill}：{why}"
+msgstr "Activar: {skill}. {why}"
+
+msgid "练习{skill}：{why}"
+msgstr "Practicar: {skill}. {why}"
+
+msgid "向{teacher}请教{skill}：{why}"
+msgstr "Aprender con {teacher}{:el}: {skill}. {why}"
+
+msgid "打坐：{why}"
+msgstr "Meditar: {why}"
+
+msgid "冥思：{why}"
+msgstr "Contemplar: {why}"
+
+msgid "{art}要内力上限 {need}：得先找人学一门内功心法"
+msgstr "{art} requiere un máximo de {need} de Fuerza interior: primero busca a alguien que te enseñe un neigong"
+
+msgid "潜能用完了：切磋、办差都能得，得了再去请教"
+msgstr "Se te ha acabado el Potencial: gana más en combates amistosos y encargos, y luego vuelve a aprender"
+
+msgid "{skill}再往上要实战经验 {need}：先去切磋、办差"
+msgstr "{skill} requiere {need} de Experiencia de combate para subir más: primero, combates amistosos y encargos"
+
+msgid "{skill}眼下还不行：{why}"
+msgstr "{skill} no está a tu alcance por ahora. {why}"
+
+msgid "{art}要内力上限 {need}"
+msgstr "{art} requiere un máximo de {need} de Fuerza interior"
+
+msgid "{art}要法力上限 {need}"
+msgstr "{art} requiere un máximo de {need} de Poder arcano"
+
+msgid "最大内力到了瓶颈（{cap}）"
+msgstr "El máximo de Fuerza interior ha llegado a su tope ({cap})"
+
+msgid "{art}要它先到 {need} 级"
+msgstr "{art} espera a que llegue al nivel {need}"
+
+msgid "{art}要它先涨上去"
+msgstr "{art} espera a que suba primero"
+
+msgid "{art}要配着它练"
+msgstr "{art} solo se practica con él activado"
+
+msgid "学会了才能激发{art}"
+msgstr "Solo después de aprender esto se puede activar {art}"
+
+msgid "口渴"
+msgstr "Con sed"
+
+msgid "口渴难耐"
+msgstr "Sed extrema"
+
+msgid "饿了"
+msgstr "Con hambre"
+
+msgid "饿得发慌"
+msgstr "Hambre extrema"
+
+msgid "你口干舌燥，精、气、神都不再恢复：先找水喝。"
+msgstr "Tienes la boca seca: ni Esencia, ni Qi, ni Espíritu se recuperan. Busca primero algo de beber."
+
+msgid "你饿得发慌，{what}不再恢复：先找点吃的。"
+msgstr "Te mueres de hambre y ya no recuperas {what}: busca primero algo de comer."
+
+msgid "一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。"
+msgstr "Ocupa {all} turnos en total: {cost} para actuar y {busy} más sin poder moverte."
+
+msgid "；下回合起还要忙 {more} 拍"
+msgstr "; desde el asalto siguiente, turnos ocupados: {more}"
+
+msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气。被守住只退一半内力。"
+msgstr "Ruge cuando tu rival se prepare. Si ganas el duelo de fuerza interior, dañas su espíritu, interrumpes la técnica que prepara y le quitas un turno. Gasta {force} de fuerza interior y {kee} de qi. Si lo bloquea, solo recuperas la mitad de la fuerza interior."
+
+msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败；被他挣脱，自己还要忙 1 拍）"
+msgstr "Inmoviliza al rival para que no pueda actuar un rato ({mana} de Poder arcano, puede fallar; si se suelta, pasas 1 turno sin poder moverte)"
+
+msgid "天邪虎啸要耗 {force} 点内力，一共占你 {beats} 拍：这几拍里你出不了手，也难躲难架。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
+msgstr "El rugido cuesta {force} de Fuerza interior y te ocupa {beats} turnos en total: en ese tiempo no puedes golpear y apenas puedes esquivar o parar. Hiere el Espíritu de todos los presentes; quien no lo resista, sea quien sea, intentará matarte, y un combate amistoso se convertirá en una lucha a muerte.\n¿{jugador:Seguro|Segura} que quieres rugir?"
+
+msgid "关键时停：连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。点一下改成「逐拍手动」，每一拍都等你选招。"
+msgstr "Pausas: Auto pelea por ti turno a turno y se detiene a esperarte cuando corres peligro, ganas un turno o cambias de rival. Haz clic para pasar a \"Manual\": cada turno espera tu elección."
+
+msgid "逐拍手动：每一拍都等你选招。点一下改成「关键时停」，由连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。"
+msgstr "Manual: cada turno espera tu elección. Haz clic para pasar a \"Pausas\": Auto pelea por ti turno a turno y se detiene a esperarte cuando corres peligro, ganas un turno o cambias de rival."
+
+msgid "先向师父学一门内功心法，激发了才能打坐。"
+msgstr "Aprende primero un neigong de tu Shifu; una vez activado, podrás meditar."
+
+msgid "先把{skill}激发为内功，才能打坐。"
+msgstr "Activa primero {skill} como Neigong para poder meditar."
+
+msgid "先学会基本内功，打坐才长得了内力。"
+msgstr "Aprende primero Neigong básico: sin él, meditar no aumenta la Fuerza interior."
+
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。动起手来换一次占一拍。"
+msgstr "Hay tres posturas: Ataque, que hiere mucho pero te deja más expuesto; Guardia, con parada alta, golpes recibidos más leves y algo menos de daño; Esquiva, con más esquiva y los golpes de siempre. Cambiar de postura en plena pelea ocupa un turno."
+
+msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Canalizar, lanzar conjuros y las técnicas especiales también ocupan turnos; el botón dice cuántos en total. Tras las más largas pasas aún varios turnos sin poder moverte: recuperarse una vez ocupa dos en total, Potenciar cuatro, y la más larga seis. En esos turnos no puedes golpear y apenas puedes esquivar o parar."
+
+msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
+msgstr "Si no quieres ir turno a turno, pulsa el botón grande junto a los movimientos, \"Luchar\": pelea por ti turno a turno, solo con golpes normales. Cuando corres peligro, ganas un turno o cambias de rival, se detiene solo y te espera, y el botón pasa a decir \"Continuar\". Mientras pelea, el botón dice \"Tomar\": púlsalo una vez y se detiene."
+
+msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
+msgstr "\"Atacar\", \"Cubrir\" y \"Adaptar\" deciden cómo elige los movimientos; puedes cambiar cuando quieras sin gastar turnos. Pulsa \"Pausas\", arriba a la derecha, para pasar a \"Manual\", y cada turno esperará tu elección."
+
+msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
+msgstr "\"Automático\" es otra cosa: elige sus propios movimientos y no se detiene ni en peligro; solo \"Pasar a manual\" te devuelve el combate."
+
+msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+msgstr "Este botón grande dice \"Luchar\" o \"Continuar\": púlsalo y peleará por ti turno a turno, solo con golpes normales, y se detendrá solo si corres peligro. Mientras pelea dice \"Tomar\": púlsalo una vez y el combate vuelve a ti. Pulsa {ui_accept} para cerrar este consejo."
+
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
+msgstr "Ya tienes un neigong: en \"Canalizar\" están sus usos. Gastan Fuerza interior y también ocupan turnos; cada uno dice cuántos en total. Pulsa {ui_accept} para continuar."
+
+msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
+msgstr "Aprender gasta Esencia y Potencial. Elige un camino, pulsa \"Ver la hoja\", fija hasta qué nivel llegar y cuánto Potencial gastar como máximo, y entrena de una sola vez, descansando por tu cuenta cuando falte Esencia. Si prefieres elegir arte por arte, abre \"Lo reparto yo\"."
+
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
+msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin. Tu nombre no está en la lista y no te dejan entrar en su tienda: antes, ir a la tienda al sur de la Explanada de la hoguera y darle treinta taels al capitán."

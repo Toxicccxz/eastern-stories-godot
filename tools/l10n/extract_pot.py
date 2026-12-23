@@ -470,16 +470,19 @@ def _add_rank(reward: object, relative: str, note: str, catalog: Catalog) -> Non
 
 
 def _extract_journal(document: dict, relative: str, catalog: Catalog) -> None:
-    """The 任务 page's chains (title, region, entry texts) and the 百科's topics (title, paragraphs)."""
+    """The 任务 page's chains (title, region, 建议, entry texts) and the 百科's topics (title, paragraphs)."""
     for chain in document.get("journal_chains", []):
         chain_id = str(chain.get("id", ""))
         for key in ("title", "region"):
             if isinstance(chain.get(key), str):
                 catalog.add(chain[key], relative, note=f"{chain_id} {key}")
+        # A guide chain's 建议 on the status card (DECISIONS「引路指第一件没做的事」).
+        for advice in chain.get("advice", []):
+            if isinstance(advice.get("text"), str):
+                catalog.add(advice["text"], relative, note=f"{chain_id} advice")
         for entry in chain.get("entries", []):
-            # A guide chain's entry also says what comes next (the status card's 目标 row); one that
-            # ends a case nobody gave out writes a deed (DECISIONS「志怪甲」).
-            for key in ("text", "next", "deed"):
+            # An entry that ends a case nobody gave out writes a deed (DECISIONS「志怪甲」).
+            for key in ("text", "deed"):
                 if isinstance(entry.get(key), str):
                     catalog.add(entry[key], relative, note=f"{chain_id}/{entry.get('id', '')} {key}")
     for topic in document.get("codex_topics", []):
