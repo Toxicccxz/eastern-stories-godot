@@ -26,7 +26,9 @@ const STEP_ASIDE_ACROSS: float = 36.0
 ## DOORWAY_STRIDE of.
 const DOORWAY_CLEAR: float = 44.0
 const DOORWAY_STRIDE: float = 32.0
-const FURTHER_ON: Array[int] = [96, 64, 48, 44, 28]
+## How far from the player a companion looks when no spot is clear of the way in: a stride on first, then
+## nearer, then on past a narrow place (two and three of them: not all on the one spot near it).
+const FURTHER_ON: Array[int] = [96, 64, 48, 44, 28, 128, 160, 192]
 ## A stroll keeps to cells with this many free cells on every side (NPC 活起来): off the narrowest
 ## ways (a doorway's throat, a plank bridge); one that stops for the player in a narrow place
 ## steps aside when pushed (step_aside()). 2 kept most rooms' people still (owner, 2026-11-07).
