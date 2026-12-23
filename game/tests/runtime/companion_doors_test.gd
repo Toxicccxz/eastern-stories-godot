@@ -71,6 +71,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_send_everybody_else_away(session)
 	for led: Array in LED:
 		await _in_and_out(tree, session, led)
+	await _from_one_to_the_other(tree, session)
 	session = await _in_the_way(tree, session)
 	await _side_by_side(tree, session)
 	await _two_come_after(tree, session)
@@ -125,7 +126,7 @@ func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 					crossings += 1
 					var spot: Vector2 = map.npc_walker().follower_spot(&"nobody", map.location_for_zone(room.zone_id))
 					if _cut_off(alone, _reached(free, at_door, spot), room, spot):
-						shut.append(String(room.zone_id))
+						shut.append("%s at %s" % [room.zone_id, Vector2i(doorway[0])])
 						_check(not NEVER_SHUT.has(room.zone_id), "%s: a companion at %s shuts in who came by %s" % [room.zone_id, spot, map.player_body.global_position])
 		for portal: PortalDefinition in GameContent.catalog().portals():
 			if portal.destination_map_id != map.map_id() or portal.source_map_id == map.map_id():
@@ -143,9 +144,10 @@ func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
 		map.player_body.placed()
 	TestFeel.restore()
 	_check(crossings > 2000 and NEVER_SHUT.all(func(zone_id: StringName) -> bool: return measured.has(zone_id)), "every doorway tried: %d crossings" % crossings)
-	# What is left are throats a body wide (an oar boat's gangway, the cave maze): leaning gets one through.
-	_check(shut.size() * 25 <= crossings, "%d of %d crossings leave a companion in the way: %s" % [shut.size(), crossings, shut])
-	_check(landings > 300 and shut_landing.size() <= 2, "%d of %d ways from another map leave a companion in the way: %s" % [shut_landing.size(), landings, shut_landing])
+	# What is left (thirteen, at five doorways): two throats where any spot is in the way, and the edge of three
+	# doorways one can go round. Leaning gets one through.
+	_check(shut.size() * 200 <= crossings, "%d of %d crossings leave a companion in the way: %s" % [shut.size(), crossings, shut])
+	_check(landings > 300 and shut_landing.is_empty(), "%d of %d ways from another map leave a companion in the way: %s" % [shut_landing.size(), landings, shut_landing])
 	_check(blind.is_empty(), "doorways with no ground to go by: %s" % [blind])
 
 
@@ -189,6 +191,39 @@ func _send_everybody_else_away(session: WorldSessionController) -> void:
 
 func _on_lean(_other: WorldCharacterBody2D) -> void:
 	_leans += 1
+
+
+## Between a man at his own work and a companion, a key held toward the one and then, never letting go, the
+## key toward the other: the push does not stay with the man, who lets nobody past and is behind now.
+func _from_one_to_the_other(tree: SceneTree, session: WorldSessionController) -> void:
+	TestFeel.use()
+	var map: WorldMapController = session.world_map_of(&"snow.inn")
+	_check(await _onto(tree, session, map), "the player onto snow.inn")
+	var waiter: NpcRuntimeState = MapPlaces.npc_at(session, WAITER)
+	var inside: StringName = waiter.world_location().zone_id
+	var between: Vector2 = map.runtime_body_for_character(waiter.character_id).global_position + Vector2(23, 26)
+	var huo: NpcRuntimeState = await _bring(tree, session, map, &"niling.cell_huo.huo_zheng.1")
+	var body: WorldCharacterBody2D = map.runtime_body_for_character(huo.character_id)
+	_put(map, huo, inside, between + Vector2(34.5, 0))
+	_check(map.place_player(inside, between), "the player between the 店小二 and 霍铮, touching both")
+	await tree.physics_frame
+	await tree.physics_frame
+	for frame: int in 30:
+		MapRoute.press_toward(map.player_body, Vector2.UP)
+		await tree.physics_frame
+	_check(map.player_body.global_position.distance_to(between) < 4.0 and not map.player_body.is_passing(body), "held up by the 店小二")
+	var took: float = -1.0
+	for frame: int in 120:
+		MapRoute.press_toward(map.player_body, Vector2.RIGHT)
+		await tree.physics_frame
+		if map.player_body.is_passing(body):
+			took = frame / 60.0
+			break
+	MapPlaces.release()
+	_check(took > 0.0 and took < LEANED_TO, "then on to 霍铮, who lets one past: %.2f s" % took)
+	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
+	await tree.physics_frame
+	TestFeel.restore()
 
 
 ## Where a companion does stand in the doorway (as every save made before this had them), leaning on
@@ -258,6 +293,10 @@ func _in_the_way(tree: SceneTree, session: WorldSessionController) -> WorldSessi
 	_check(map.npc_life.lets_past(body), "霍铮 going along lets one past")
 	huo.relationship.add_opponent(&"somebody")
 	_check(not map.npc_life.lets_past(body) and not map.npc_life.off_their_place(body), "in a fight he does not")
+	_put(map, shitou, inside, in_line + inward * 500.0)
+	await _stand(tree, map, inside, in_line + inward * 50.0)
+	took = await _out_by(tree, session, map, door, outside, 2.0)
+	_check(took < 0.0, "he is as solid as a wall then, two seconds of pushing: %.2f s" % took)
 	huo.relationship.remove_opponent(&"somebody")
 
 	# Someone who never goes along, at their own spot as solid as a wall, stepped over when they lie senseless.

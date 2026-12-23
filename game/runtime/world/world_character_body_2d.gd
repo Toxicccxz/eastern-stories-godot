@@ -353,10 +353,11 @@ func _track_push(direction: Vector2, delta: float) -> void:
 
 
 ## Who holds the player up on their way `way`: of those standing right by them on that side the one
-## leaned on so far (the walk meets two side by side in turn, frame by frame), else the one most in the
-## way; null while they walk on past everyone. Wedged between someone and a wall the walk reports the
-## wall alone, so whoever gets nowhere is held up by those beside them too: the wall takes the push and
-## the other only the slide along it, from well to the side of the way held, even a little behind.
+## leaned on so far (the walk meets two side by side in turn, frame by frame) while the keys do not turn
+## away from them, else the one most in the way; null while they walk on past everyone. Wedged between
+## someone and a wall the walk reports the wall alone, so whoever gets nowhere is held up by those beside
+## them too: the wall takes the push and the other only the slide along it, from well to the side of the
+## way held, even a little behind.
 func _held_up_by(way: Vector2) -> WorldCharacterBody2D:
 	var stopped: bool = get_real_velocity().length() <= movement_speed * 0.2
 	if not stopped and not _walked_into_someone():
@@ -366,7 +367,7 @@ func _held_up_by(way: Vector2) -> WorldCharacterBody2D:
 	var found: WorldCharacterBody2D = null
 	for other: WorldCharacterBody2D in _right_beside():
 		var ahead: float = way.dot(global_position.direction_to(other.global_position))
-		if ahead > least and other == _push_target:
+		if ahead > maxf(least, -0.2) and other == _push_target:
 			return other
 		if ahead > most:
 			most = ahead
