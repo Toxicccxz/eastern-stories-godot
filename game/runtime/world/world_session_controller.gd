@@ -3199,8 +3199,12 @@ func tell_journal(fresh: Array[JournalLog.Fresh]) -> void:
 		return
 	var hud: SharedGameplayUI = shared_ui()
 	if hud != null:
-		for entry: JournalLog.Fresh in fresh:
-			hud.message_log.append_journal(entry)
+		for index: int in fresh.size():
+			var chain: JournalChainDefinition = fresh[index].chain
+			# Several of one chain at once: what to do next stands under the last of them.
+			var more: bool = fresh.slice(index + 1).any(func(later: JournalLog.Fresh) -> bool: return later.chain == chain)
+			var advice: JournalChainDefinition.Advice = null if more else JournalLog.advice_of(_player.state, chain)
+			hud.message_log.append_journal(fresh[index], "" if advice == null else advice.text)
 	for entry: JournalLog.Fresh in fresh:
 		if not entry.entry.deed.is_empty():
 			deeds().report(entry.entry.deed)

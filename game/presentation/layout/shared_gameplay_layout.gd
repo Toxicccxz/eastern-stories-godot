@@ -159,6 +159,9 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	ui.player_objective = _label(_bar_rows, "Objective")
 	ui.player_objective.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
 	ui.player_objective.hide()
+	ui.player_danger = _label(_bar_rows, "Danger")
+	ui.player_danger.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
+	ui.player_danger.hide()
 	# A guide chain's next step while a quest holds the 目标 row (任务系统, owner Q1).
 	ui.player_advice = _label(_bar_rows, "Advice")
 	ui.player_advice.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
@@ -181,8 +184,8 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	waits.name = "Waits"
 	waits.add_theme_constant_override("separation", 6)
 	waits.hide()
-	for label: Label in [ui.player_objective, ui.player_advice, ui.player_time, ui.player_wind, ui.player_vitality_text]:
-		label.add_theme_color_override("font_color", HudArt.RED if label == ui.player_vitality_text else HudArt.PEN)
+	for label: Label in [ui.player_objective, ui.player_danger, ui.player_advice, ui.player_time, ui.player_wind, ui.player_vitality_text]:
+		label.add_theme_color_override("font_color", HudArt.RED if label in [ui.player_vitality_text, ui.player_danger] else HudArt.PEN)
 		label.add_theme_stylebox_override("normal", HudArt.margins(31, 1, 10, 0))
 		label.draw.connect(HudArt.note.bind(label))
 	var inset := MarginContainer.new()

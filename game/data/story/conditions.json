@@ -31,6 +31,11 @@
 			}
 		},
 		{
+			"id": "snow.before_the_square",
+			"sources": ["native: 话要到玩家眼前（DECISIONS「引路指第一件没做的事」）。店小二的差事只在广场的官队之前、拜师之前提；之后先提拜师。"],
+			"when": {"not": {"any": [{"family": "any"}, {"quest": "main.prologue/square"}]}}
+		},
+		{
 			"id": "ritola.suming",
 			"sources": [
 				"native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。"

@@ -25,6 +25,8 @@ var player_spirit_text: Label
 var player_vitality_text: Label
 ## The 目标 row (前两小时 A): the tracked quest's step (任务系统), else a guide chain's next step.
 var player_objective: Label
+## Under it, in red: the experience the place it leads to suits, while the player has far less.
+var player_danger: Label
 ## The 建议 row under it (任务系统, owner Q1): the guide chain's next step while a quest holds 目标.
 var player_advice: Label
 ## The 风 row (第十章 A, DECISIONS「风」): where a guiding wind comes from; hidden off its zones.
@@ -1014,6 +1016,7 @@ func _build_menu() -> void:
 		menu.show_tab(GameMenu.Tab.MAP, true)
 		if menu.current_tab() == GameMenu.Tab.MAP:
 			map_page.show_place(target.map_id)
+	quest_page.point_the_way = _point_the_way
 	# The log stands in the page's own recess, shown by its row (消息记录).
 	_presentation_layout.messages.reparent(quest_page.log_well, false)
 	_presentation_layout.messages.show()
@@ -1137,6 +1140,19 @@ func menu_tab_shown(tab: int) -> void:
 			if _session != null:
 				_session.record_journal()
 			codex_page.fill(null if _player == null else _player.state)
+
+
+## The 任务 page's 指路: the marker in the world leads to `target`; null takes it back.
+func _point_the_way(target: StoryQuestDefinition.Target) -> void:
+	if _player == null:
+		return
+	if target == null:
+		MapAtlas.point_to(_player.state, &"")
+		append_colored_lines([ColoredLine.new(tr("已取消指路。"))])
+		return
+	MapAtlas.point_to(_player.state, target.map_id, target.zone_id)
+	var zone: ZoneDefinition = GameContent.catalog().zone(target.zone_id)
+	append_colored_lines([ColoredLine.new(tr("已指路：{place}").format({"place": "" if zone == null else tr(zone.display_name)}))])
 
 
 ## Every page hides (another tab, the menu closed): the 背包 no longer counts as open.

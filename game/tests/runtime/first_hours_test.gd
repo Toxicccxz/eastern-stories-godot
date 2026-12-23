@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## 前两小时 A + B (owner, 2026-10-26; DECISIONS「新手链与当前目标」「客栈的老鼠」「开场卡片」):
-## the journal's new conditions, a guide chain's `next` on the status card and in the
+## the journal's new conditions, what a guide chain asks for on the status card and in the
 ## toasts (off with 目标提示), the 老鼠 errand end to end (the spawn's cleared mark, 店小二's
 ## three answers, the 烤鸡腿), 打坐's 历练 steps, the 拜师 card, the opening card over
 ## New Game, the 角色 page's 历练 block, and the settings file's sixth version.
@@ -38,28 +38,39 @@ func _chain(record: Dictionary, errors: Array[String]) -> JournalChainDefinition
 	return JournalChainDefinition.from_record(ContentRecordReader.new(record, "test", errors))
 
 
-## The new conditions read the character's state; a guide chain's newest entry says what
-## comes next until the chain is seen through; `next` belongs to guide chains alone.
+## The conditions read the character's state; a guide chain asks for the first of its list that is not
+## done and can be done now (DECISIONS「引路指第一件没做的事」), whatever was recorded last, from its first
+## entry until it is seen through; the list belongs to guide chains alone.
 func _test_journal_rules() -> void:
 	var errors: Array[String] = []
 	var guide: JournalChainDefinition = _chain({
 		"id": "t.guide", "title": "引路", "region": "某地", "guide": true,
+		"advice": [
+			{"text": "去切磋", "until": {"milestone": "spar/t.npc"}},
+			{"text": "入门再请教", "when": {"family": "any"}, "until": {"skill_at_least": {"skill": "sword", "level": 2}}},
+			{"text": "激发内功", "when": {"family": "family.fonxan"}, "until": {"enabled": {"use": "force", "skill": "fonxanforce"}}},
+			{"text": "去打坐", "until": {"force_at_least": 10}},
+			{"text": "拿把剑", "when": {"exp_at_least": 150}, "until": {"wielding": "sword"}},
+		],
 		"entries": [
-			{"id": "won", "when": {"milestone": "spar/t.npc"}, "text": "胜过", "next": "去打坐"},
-			{"id": "force", "when": {"force_at_least": 10}, "text": "内力十", "next": "再练"},
-			{"id": "exp", "when": {"exp_at_least": 150}, "text": "经验", "next": "去远处"},
-			{"id": "skill", "when": {"skill_at_least": {"skill": "sword", "level": 2}}, "text": "剑二", "next": "切磋"},
-			{"id": "family", "when": {"family": "family.fonxan"}, "text": "入门", "next": "请教"},
+			{"id": "won", "when": {"milestone": "spar/t.npc"}, "text": "胜过"},
+			{"id": "force", "when": {"force_at_least": 10}, "text": "内力十"},
+			{"id": "exp", "when": {"exp_at_least": 150}, "text": "经验"},
+			{"id": "skill", "when": {"skill_at_least": {"skill": "sword", "level": 2}}, "text": "剑二"},
+			{"id": "family", "when": {"family": "family.fonxan"}, "text": "入门"},
 			{"id": "end", "final": true, "when": {"mark": "done"}, "text": "完"},
 		],
 	}, errors)
 	var plain: JournalChainDefinition = _chain({"id": "t.plain", "title": "平", "region": "别处", "entries": [{"id": "a", "when": {"mark": "n"}, "text": "甲"}]}, errors)
-	_check(errors.is_empty() and guide.guide and guide.entries.size() == 6 and guide.entries[0].when == JournalEntryDefinition.When.MILESTONE and guide.entries[3].key == "sword" and guide.entries[3].amount == 2, "the guide chain reads: %s" % [errors])
+	_check(errors.is_empty() and guide.guide and guide.entries.size() == 6 and guide.advice.size() == 5 and guide.entries[0].when == JournalEntryDefinition.When.MILESTONE and guide.entries[3].key == "sword" and guide.entries[3].amount == 2, "the chain reads: %s" % [errors])
+	_check(guide.advice[2].until.when == JournalEntryDefinition.When.ENABLED and guide.advice[2].until.topic == "force" and guide.advice[2].until.key == "fonxanforce" and guide.advice[4].until.when == JournalEntryDefinition.When.WIELDING, "enabled and wielding read")
+	_chain({"id": "t.bad", "title": "坏", "region": "某地", "advice": [{"text": "乙", "until": {"mark": "m"}}], "entries": [{"id": "a", "when": {"mark": "m"}, "text": "甲"}]}, errors)
+	_check(not errors.is_empty(), "a list on a chain that is no guide is refused")
 	errors.clear()
-	_chain({"id": "t.bad", "title": "坏", "region": "某地", "entries": [{"id": "a", "when": {"mark": "m"}, "text": "甲", "next": "乙"}]}, errors)
-	_check(not errors.is_empty(), "`next` on a chain that is no guide is refused")
+	_chain({"id": "t.bad", "title": "坏", "region": "某地", "guide": true, "entries": [{"id": "a", "when": {"mark": "m"}, "text": "甲"}]}, errors)
+	_check(not errors.is_empty(), "a guide with no list is refused")
 	errors.clear()
-	_chain({"id": "t.bad", "title": "坏", "region": "某地", "guide": true, "entries": [{"id": "a", "when": {"force_at_least": 0}, "text": "甲"}]}, errors)
+	_chain({"id": "t.bad", "title": "坏", "region": "某地", "guide": true, "advice": [], "entries": [{"id": "a", "when": {"force_at_least": 0}, "text": "甲"}]}, errors)
 	_check(not errors.is_empty(), "force_at_least 0 is refused")
 	var chains: Array[JournalChainDefinition] = [guide, plain]
 	var state := CharacterState.new()
@@ -68,25 +79,34 @@ func _test_journal_rules() -> void:
 	_check(JournalLog.record_entries(state, temps, held, chains).is_empty() and JournalLog.objective(state, chains) == "", "nothing yet: no objective")
 	state.marks["n"] = 1
 	JournalLog.record(state, temps, held, chains)
-	_check(JournalLog.objective(state, chains) == "", "a plain chain's entry says nothing")
-	state.milestones["spar/t.npc"] = 1
-	var fresh: Array[JournalLog.Fresh] = JournalLog.record_entries(state, temps, held, chains)
-	_check(fresh.size() == 1 and fresh[0].chain == guide and fresh[0].entry.entry_id == &"won", "a milestone records its entry")
-	_check(JournalLog.objective(state, chains) == "去打坐", "the newest guide entry's next is the objective")
-	var told: Array[String] = ColoredLine.texts(JournalLog.told_lines(fresh[0], true))
-	_check(told == ["【见闻】胜过", "下一步：去打坐"], "told with its next: %s" % [told])
-	_check(ColoredLine.texts(JournalLog.told_lines(fresh[0], false)) == ["【见闻】胜过"], "目标提示 off: the entry alone")
+	_check(JournalLog.objective(state, chains) == "", "a plain chain says nothing, a guide not begun neither")
 	state.recovery.inner_force.maximum = 10
+	var fresh: Array[JournalLog.Fresh] = JournalLog.record_entries(state, temps, held, chains)
+	_check(fresh.size() == 1 and fresh[0].chain == guide and fresh[0].entry.entry_id == &"force", "max_force 10 records its entry")
+	_check(JournalLog.objective(state, chains) == "去切磋", "the later thing done first: the first one is still asked for")
+	var told: Array[String] = ColoredLine.texts(JournalLog.told_lines(fresh[0], JournalLog.objective(state, chains)))
+	_check(told == ["【见闻】内力十", "下一步：去切磋"], "told with what comes next: %s" % [told])
+	_check(ColoredLine.texts(JournalLog.told_lines(fresh[0])) == ["【见闻】内力十"], "目标提示 off: the entry alone")
+	state.milestones["spar/t.npc"] = 1
+	_check(JournalLog.objective(state, chains) == "", "what cannot be done now is not asked for: no family, no 150 exp")
 	state.progression.combat_experience = 149
 	state.skills.set_raw_level(&"sword", 1)
 	JournalLog.record(state, temps, held, chains)
-	_check(state.journal.has("t.guide/force") and not state.journal.has("t.guide/exp") and not state.journal.has("t.guide/skill"), "max_force 10 counts; 149 exp and sword 1 do not: %s" % [state.journal])
+	_check(state.journal.has("t.guide/won") and not state.journal.has("t.guide/exp") and not state.journal.has("t.guide/skill"), "149 exp and sword 1 do not count: %s" % [state.journal])
 	state.progression.combat_experience = 150
+	state.family.family_id = &"family.juechen"
+	_check(JournalLog.objective(state, chains) == "入门再请教", "any family")
 	state.skills.set_raw_level(&"sword", 2)
+	_check(JournalLog.objective(state, chains) == "拿把剑", "another school's member is not asked for 封山's 内功")
 	state.family.family_id = &"family.fonxan"
+	_check(JournalLog.objective(state, chains) == "激发内功", "封山's is")
+	state.skills.set_raw_level(&"fonxanforce", 1)
+	state.skills.map_skill(&"force", &"fonxanforce")
+	_check(JournalLog.objective(state, chains) == "拿把剑", "enabled: on to the sword")
+	state.skills.unmap_skill(&"force")
+	_check(JournalLog.objective(state, chains) == "激发内功", "undone again, asked for again")
 	JournalLog.record(state, temps, held, chains)
 	_check(state.journal.has("t.guide/exp") and state.journal.has("t.guide/skill") and state.journal.has("t.guide/family"), "exp, skill and family record: %s" % [state.journal])
-	_check(JournalLog.objective(state, chains) == "请教", "the last recorded in one look is the newest")
 	state.marks["done"] = 1
 	JournalLog.record(state, temps, held, chains)
 	_check(JournalLog.objective(state, chains) == "", "seen through: no objective")
@@ -100,7 +120,7 @@ func _test_data() -> void:
 	for chain: JournalChainDefinition in catalog.journal_chains():
 		if chain.chain_id == &"snow.newcomer":
 			newcomer = chain
-	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 13 and newcomer.entries[-1].final and newcomer.entries[-1].next.is_empty(), "the 新手链: a guide chain of 13, the last final")
+	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 16, "the 新手链: a guide chain of 14 entries, the last final, with 16 things to do")
 	var fee: PackedStringArray = catalog.npc(&"snow.npc.teacher").talk().answer("学费")
 	_check(fee.size() == 6 and fee[4] == "只要五两银子。" and fee[5] == "手头紧？街东头的谷场正缺短工，干一回给一两。", "魏无极's 学费: ES2's five lines, then the native one: %s" % [fee])
 	_check(catalog.vendor(&"snow.vendor.waiter").goods_keys() == ["dagger", "wineskin", "dumpling", "chicken leg"], "waiter.c's four goods: %s" % [catalog.vendor(&"snow.vendor.waiter").goods_keys()])

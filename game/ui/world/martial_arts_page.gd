@@ -608,9 +608,14 @@ func refresh() -> void:
 	]
 	for cap: Array in caps:
 		(cap[0] as Label).text = _cap_line(cap[1], cap[2], cap[3], catalog.skill(cap[4]))
-	# Native hint (owner, modern fixes II): what 冥思 and 修行 need before they grow anything.
-	meditate_button.tooltip_text = arts.cultivation_hint(SkillIds.SPELLS)
-	respirate_button.tooltip_text = arts.cultivation_hint(SkillIds.MAGIC)
+	# What 打坐, 冥思 and 修行 need before they grow anything stands where the bottleneck would
+	# (DECISIONS「打坐做不了就说」), and their keys are greyed below.
+	var wanting: Array[String] = [arts.cultivation_hint(SkillIds.FORCE), arts.cultivation_hint(SkillIds.SPELLS), arts.cultivation_hint(SkillIds.MAGIC)]
+	for which: int in caps.size():
+		var line := caps[which][0] as Label
+		if not wanting[which].is_empty():
+			line.text = wanting[which]
+		Scroll.lettering(line, UiPalette.LACQUER if not wanting[which].is_empty() else Scroll.PEN)
 	enforce_amount.max_value = arts.enforce_limit()
 	# The amount follows the factor whenever the factor changes.
 	if state.attributes.force_factor != _shown_factor:
@@ -644,6 +649,10 @@ func refresh() -> void:
 	var running: bool = progress.running() or slip.visible
 	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button, guide_button]:
 		button.disabled = running
+	for which: int in wanting.size():
+		for sitting: Button in [[exercise_button, exercise_run_button], [meditate_button, meditate_run_button], [respirate_button, respirate_run_button]][which]:
+			sitting.disabled = running or not wanting[which].is_empty()
+			sitting.tooltip_text = wanting[which]
 	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
 		amount.editable = not running
 	var maxima: Array[int] = [state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.recovery.atman.maximum]

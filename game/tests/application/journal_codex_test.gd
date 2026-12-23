@@ -153,9 +153,10 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	var state: CharacterState = session.player_runtime().state
 	ui.menu.open(GameMenu.Tab.JOURNAL)
 	# The 新手链 (前两小时 A) opens with the waiter met at New Game, under 差事 (任务系统); the main
-	# quest 寻剑令 begins with him too, under 主线 with its next step; a chain never says one.
+	# quest 寻剑令 begins with him too, under 主线 with its next step; so does the guide, while it is not
+	# seen through (DECISIONS「引路指第一件没做的事」).
 	var opening: String = ui.quest_page.shown_text()
-	_check(opening.begins_with("主线\n寻剑令 · 雪亭镇") and opening.contains("差事\n雪亭镇的头几天 · 雪亭镇\n· 你在饮风客栈醒来") and not opening.contains("下一步：跟店小二打听「楼上」"), "任务: 寻剑令 under 主线, the 新手链's first entry alone under 差事: " + opening.left(120))
+	_check(opening.begins_with("主线\n寻剑令 · 雪亭镇") and opening.contains("差事\n雪亭镇的头几天 · 雪亭镇\n下一步：跟店小二打听「楼上」。\n· 你在饮风客栈醒来"), "任务: 寻剑令 under 主线, the 新手链's first entry and its next step under 差事: " + opening.left(160))
 	var chain: JournalChainDefinition = null
 	for candidate: JournalChainDefinition in GameContent.catalog().journal_chains():
 		if candidate.entries[0].when == JournalEntryDefinition.When.MARK:

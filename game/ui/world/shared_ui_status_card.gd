@@ -91,6 +91,11 @@ func refresh_objective(state: CharacterState) -> void:
 	# TRANSLATORS: the status card's objective row (前两小时 A): {next} a guide chain's next step.
 	_ui.player_objective.text = "" if objective.is_empty() else tr("目标：{next}").format({"next": tr(objective)})
 	_ui.player_objective.visible = not objective.is_empty()
+	# Far too much for them yet: said in red under it (DECISIONS「目标标出适合的经验」).
+	var target: StoryQuestDefinition.Target = null if quest.is_empty() else StoryQuestLog.target(state, catalog.story_quests())
+	var suits: int = 0 if target == null else MapAtlas.beyond(catalog, state, target.map_id)
+	_ui.player_danger.text = "" if suits == 0 else tr("适合经验 {exp} 上下").format({"exp": suits})
+	_ui.player_danger.visible = suits > 0
 	# TRANSLATORS: the status card's advice row (任务系统): {next} a guide chain's next step while a quest holds 目标.
 	_ui.player_advice.text = "" if advice.is_empty() else tr("建议：{next}").format({"next": tr(advice)})
 	_ui.player_advice.visible = not advice.is_empty()

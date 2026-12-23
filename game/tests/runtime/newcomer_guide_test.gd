@@ -1,0 +1,251 @@
+extends RefCounted
+
+## 话要到玩家眼前 (owner, 2026-12-23; DECISIONS「引路指第一件没做的事」「目标标出适合的经验」「任务页的
+## 指路」「打坐做不了就说」): the 新手链 asks for the first thing not done that can be done, in its order,
+## whatever was done before it; it outlives the first step out of the south gate and ends on 绮云镇's
+## streets with a master; the status card says in red when the 目标 leads far beyond the player; the
+## 任务 page keeps the guide under 进行中 with 指路; 打坐 that cannot be done is greyed with its reason.
+
+var _count: int = 0
+var _failures: Array[String] = []
+
+
+func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	_test_list()
+	_test_other_school()
+	var session: WorldSessionController = await _session(tree)
+	await _test_out_of_the_south_gate(tree, session)
+	await _test_danger(tree, session)
+	await _test_quest_page(tree, session)
+	await _test_sitting(tree, session)
+	await _test_streets(tree, session)
+	session.free()
+	await tree.process_frame
+	return {"assertions": _count, "failures": _failures.duplicate()}
+
+
+## The whole list on a player who does one thing after another, each asked for in turn.
+func _test_list() -> void:
+	var state := CharacterState.new()
+	var chain: JournalChainDefinition = _chain(&"snow.newcomer")
+	_check(_asked(state) == "", "nothing before the waiter is met")
+	state.journal["snow.newcomer/woke"] = 1
+	_check(_asked(state) == "跟店小二打听「楼上」。", "first the waiter: " + _asked(state))
+	# A bounty taken first moves nothing on (it did: 「去绮云镇看看」 before a master was found).
+	state.marks["a2_bounty_taken"] = 1
+	state.journal["snow.newcomer/bounty"] = 2
+	_check(_asked(state) == "跟店小二打听「楼上」。", "a bounty taken first: " + _asked(state))
+	state.journal["snow.newcomer/errand"] = 3
+	_check(_asked(state) == "上楼收拾老鼠。", "the rats: " + _asked(state))
+	state.marks["客栈老鼠"] = 1
+	_check(_asked(state) == "下楼找店小二。", "his thanks: " + _asked(state))
+	# The square's scene over, the main quest leads among stronger people: a master comes first.
+	state.quests["main.prologue/square"] = 1
+	_check(_asked(state) == "这一路有强人，先去淳风武馆拜师也不迟。", "the way is dangerous: " + _asked(state))
+	state.progression.combat_experience = 500
+	_check(_asked(state) == "去淳风武馆拜柳淳风为师。", "not to one who has grown: " + _asked(state))
+	state.progression.combat_experience = 0
+	state.quests.clear()
+	state.marks["店小二谢过"] = 1
+	_check(_asked(state) == "去淳风武馆拜柳淳风为师。", "on to the 武馆: " + _asked(state))
+	state.family.family_id = &"family.fonxan"
+	_check(_asked(state) == "向柳淳风请教基本剑法。", "the first lesson: " + _asked(state))
+	state.skills.set_raw_level(&"sword", 1)
+	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "where a sword is: " + _asked(state))
+	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
+	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "a first bout: " + _asked(state))
+	state.milestones["spar/snow.npc.trainee"] = 1
+	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "打坐's two arts before 打坐: " + _asked(state))
+	state.skills.set_raw_level(&"force", 1)
+	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "one of them is not enough: " + _asked(state))
+	state.skills.set_raw_level(&"fonxanforce", 1)
+	_check(_asked(state) == "到武学页点开「封山派内功」，把它激发为内功。", "then to enable it: " + _asked(state))
+	state.skills.map_skill(&"force", &"fonxanforce")
+	_check(_asked(state) == "到武学页打坐，把内力练到 10。" and CultivationService.exercise_cap(state) >= 10, "打坐 can reach 10 now: %s %d" % [_asked(state), CultivationService.exercise_cap(state)])
+	state.recovery.inner_force.maximum = 10
+	_check(_asked(state) == "把基本内功请教到 3 级，再打坐到内力 25。", "25: " + _asked(state))
+	state.skills.set_raw_level(&"force", 3)
+	_check(CultivationService.exercise_cap(state) >= 25, "with 基本内功 3 the bottleneck is past 25: %d" % CultivationService.exercise_cap(state))
+	state.recovery.inner_force.maximum = 25
+	_check(_asked(state).begins_with("把基本内功请教到 5 级，再打坐到内力 50。"), "50: " + _asked(state))
+	state.skills.set_raw_level(&"force", 5)
+	_check(CultivationService.exercise_cap(state) >= 50, "with 基本内功 5 past 50: %d" % CultivationService.exercise_cap(state))
+	state.recovery.inner_force.maximum = 50
+	_check(_asked(state) == "向柳淳风请教封山剑法；教练场的木人也等着你。", "the 封山剑法: " + _asked(state))
+	# What it asks for holds: the art's own rules let this player learn it.
+	var policies := SkillLearnPolicyRegistry.new()
+	policies.register_known_legacy_policies()
+	var judged: SkillLearnPolicyResult = policies.policy_for(&"fonxansword").evaluate(state)
+	_check(judged.status == SkillLearnPolicyResult.Status.ALLOWED, "封山剑法 can be learned once it is asked for: %d" % judged.reason)
+	state.skills.set_raw_level(&"fonxansword", 1)
+	_check(_asked(state) == "出镇南行，过卧龙岗，去绮云镇看看。", "the bounty taken before: on to 绮云镇: " + _asked(state))
+	state.marks.erase("a2_bounty_taken")
+	_check(_asked(state).begins_with("去雪亭驿找杜宽"), "without it, 杜宽 first: " + _asked(state))
+	state.marks["雪亭驿的信"] = 1
+	_check(_asked(state) == "出镇南行，过卧龙岗，去绮云镇看看。", "his letter does as well")
+	state.journal["snow.newcomer/cloud"] = 20
+	_check(_asked(state) == "" and JournalLog.finished(state, chain), "seen through")
+
+
+## A member of another school is not sent to 封山's lessons.
+func _test_other_school() -> void:
+	var state := CharacterState.new()
+	state.journal["snow.newcomer/woke"] = 1
+	state.family.family_id = &"family.maoshan"
+	_check(_asked(state).begins_with("去雪亭驿找杜宽"), "another school's: " + _asked(state))
+
+
+## The report the pack began with: one step out of the south gate gives the region's 历练, and the
+## guide went silent for good.
+func _test_out_of_the_south_gate(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	if not state.seen_npcs.has("snow.npc.waiter"):
+		PlayerEssenceMagic.meet(state, _npc_of(session, &"snow.npc.waiter"), false) # TEST-ONLY when the frames did not.
+	await _put(tree, session, &"cloud.dragonhill.nroad", &"cloud.dragonhill.nroad.snow_entry")
+	_check(state.milestones.has("region/cloud"), "past the gate: 绮云镇's region is entered: %s" % [state.milestones.keys()])
+	_check(ui.player_advice.visible and ui.player_advice.text == "建议：跟店小二打听「楼上」。", "the guide stays: " + ui.player_advice.text)
+	await _put(tree, session, &"snow.inn.main_floor", &"snow.inn.main_floor.inn.waiter.1")
+	_check(ui.player_advice.visible and not JournalLog.finished(state, _chain(&"snow.newcomer")), "and back in the inn")
+
+
+## The square's scene over: the 目标 leads to 黄石隘口, meant for 1000 experience.
+func _test_danger(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	_check(not ui.player_danger.visible, "nothing in red while the 目标 is in 雪亭镇")
+	for step: String in ["main.prologue/waiter", "main.prologue/square"]:
+		state.quests[step] = 1 # TEST-ONLY: the two steps walked.
+	ui.refresh_exploration()
+	_check(ui.player_objective.text.contains("黄石隘口") and ui.player_danger.visible and ui.player_danger.text == "适合经验 1000 上下", "said in red: %s / %s" % [ui.player_objective.text, ui.player_danger.text])
+	_check(ui.player_danger.get_theme_color(&"font_color") == HudArt.RED and ui.player_danger.get_index() == ui.player_objective.get_index() + 1, "right under the 目标")
+	_check(ui.player_advice.text == "建议：这一路有强人，先去淳风武馆拜师也不迟。", "the 建议 says what to do first: " + ui.player_advice.text)
+	state.progression.combat_experience = 500 # TEST-ONLY
+	ui.refresh_exploration()
+	_check(not ui.player_danger.visible, "half of it is enough to try")
+	state.progression.combat_experience = 0
+	await tree.process_frame
+
+
+## The guide stands under 进行中 with what to do next, and 指路 beside it sends the marker there first.
+func _test_quest_page(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	ui.open_menu()
+	ui.menu.show_tab(GameMenu.Tab.JOURNAL)
+	await tree.process_frame
+	var page: QuestPage = ui.quest_page
+	page.choose("chain:snow.newcomer")
+	await tree.process_frame
+	_check(page.section_tab(QuestPage.ACTIVE) != null and page.row("chain:snow.newcomer") != null and page.row("quest:main.prologue") != null, "the guide stands with what is under way")
+	var next: Label = page.detail.find_child("Objective", true, false) as Label
+	_check(next != null and next.text == "这一路有强人，先去淳风武馆拜师也不迟。", "its next step: %s" % ["" if next == null else next.text])
+	var way: Button = page.detail.find_child("PointTheWay", true, false) as Button
+	_check(way != null and way.is_visible_in_tree() and way.get("caption") == "指路" and page.detail.find_child("SeeOnMap", true, false) != null, "指路 beside 在地图上看")
+	if way == null:
+		return
+	way.pressed.emit()
+	var goal: MapAtlas.Goal = MapAtlas.goal(GameContent.catalog(), state)
+	_check(goal.waypoint and goal.map_id == &"snow.school_compound" and goal.zone_id == &"snow.schoolhall" and way.get("caption") == "取消指路", "the marker leads to the 武馆 first")
+	_check(ui.log_lines().has("已指路：淳风武馆大厅"), "told: %s" % [ui.log_lines().slice(-2)])
+	page.choose("quest:main.prologue")
+	var danger: Label = page.detail.find_child("Danger", true, false) as Label
+	_check(danger != null and danger.text == "适合经验 1000 上下", "the 任务 page says it as well")
+	_check(page.detail.find_child("PointTheWay", true, false) != null, "the quest can have the marker back")
+	page.choose("chain:snow.newcomer")
+	way = page.detail.find_child("PointTheWay", true, false) as Button
+	way.pressed.emit()
+	_check(state.waypoint_map.is_empty() and way.get("caption") == "指路", "taken back")
+	page.choose("quest:main.prologue")
+	_check(page.detail.find_child("PointTheWay", true, false) == null and page.detail.find_child("SeeOnMap", true, false) != null, "the marker leads to the main quest by itself: nothing to press")
+	ui.dismiss_current_panel()
+	await tree.process_frame
+
+
+## 打坐: greyed with what it waits for, until it can grow something.
+func _test_sitting(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	ui.open_martial_arts()
+	await tree.process_frame
+	var page: MartialArtsPage = ui.martial_arts_page()
+	page.refresh()
+	_check(page.exercise_button.disabled and page.exercise_run_button.disabled and page.force_cap_text.text == "先向师父学一门内功心法，激发了才能打坐。", "no 内功 at all: " + page.force_cap_text.text)
+	state.skills.set_raw_level(&"fonxanforce", 1)
+	page.refresh()
+	_check(page.exercise_button.disabled and page.force_cap_text.text == "先把封山派内功激发为内功，才能打坐。" and page.exercise_button.tooltip_text == page.force_cap_text.text, "known, not enabled: " + page.force_cap_text.text)
+	state.skills.map_skill(&"force", &"fonxanforce")
+	page.refresh()
+	_check(page.exercise_button.disabled and page.force_cap_text.text == "先学会基本内功，打坐才长得了内力。", "no 基本内功: " + page.force_cap_text.text)
+	state.skills.set_raw_level(&"force", 1)
+	page.refresh()
+	_check(not page.exercise_button.disabled and not page.exercise_run_button.disabled and page.force_cap_text.text == "最大内力可练到 10" and page.exercise_button.tooltip_text.is_empty(), "now it can: " + page.force_cap_text.text)
+	for skill_id: StringName in [&"force", &"fonxanforce"]:
+		state.skills.remove_skill(skill_id)
+	state.skills.unmap_skill(&"force")
+	ui.dismiss_current_panel()
+	await tree.process_frame
+
+
+## 绮云镇's streets: reached with no master the guide goes on; with one it is seen through.
+func _test_streets(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	await _put(tree, session, &"cloud.nroad1", &"cloud.nroad1.weapony_return")
+	_check(state.journal.has("snow.newcomer/arrived") and not JournalLog.finished(state, _chain(&"snow.newcomer")), "the town is reached, the guide not over")
+	_check(ui.log_lines().has("【见闻】你第一次来到绮云镇。") and ui.player_advice.visible, "told; the 建议 stays: " + ui.player_advice.text)
+	state.family.family_id = &"family.fonxan" # TEST-ONLY: a master found since.
+	session.record_journal()
+	ui.refresh_exploration()
+	_check(JournalLog.finished(state, _chain(&"snow.newcomer")) and not ui.player_advice.visible, "a master and the town: over")
+	_check(ui.log_lines().has("【见闻】雪亭镇的头几天到此为止，往后的路自己走。"), "said")
+
+
+func _asked(state: CharacterState) -> String:
+	return JournalLog.objective(state, GameContent.catalog().journal_chains())
+
+
+## The player on spawn point `point_id` of that zone.
+func _put(tree: SceneTree, session: WorldSessionController, zone_id: StringName, point_id: StringName) -> void:
+	MapPlaces.enter(session, zone_id, point_id)
+	for frame: int in 3:
+		await tree.physics_frame
+	await tree.process_frame
+	_check(session.player_runtime().world_location().zone_id == zone_id, "on %s: %s" % [zone_id, session.player_runtime().world_location().zone_id])
+	session.record_journal()
+	session.record_journal()
+	session.shared_ui().refresh_exploration()
+
+
+func _chain(chain_id: StringName) -> JournalChainDefinition:
+	for chain: JournalChainDefinition in GameContent.catalog().journal_chains():
+		if chain.chain_id == chain_id:
+			return chain
+	return null
+
+
+func _npc_of(session: WorldSessionController, definition_id: StringName) -> NpcRuntimeState:
+	for map: WorldMapController in session.world_maps():
+		for npc: NpcRuntimeState in map.npc_runtimes():
+			if npc.definition().definition_id == definition_id:
+				return npc
+	return null
+
+
+func _session(tree: SceneTree) -> WorldSessionController:
+	var session: WorldSessionController = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
+	session.configure_source_entry("新手", CharacterState.GENDER_MALE)
+	session.deterministic_combat_seed = true
+	session.deterministic_npc_seed = true
+	session.deterministic_world_interaction_seed = true
+	tree.root.add_child(session)
+	for frame: int in 4:
+		await tree.process_frame
+	session.set_process(false)
+	return session
+
+
+func _check(condition: bool, message: String) -> void:
+	_count += 1
+	if not condition:
+		_failures.append(message)

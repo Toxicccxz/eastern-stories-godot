@@ -206,6 +206,14 @@ static func goal(catalog: ContentCatalog, state: CharacterState, apart: Goal = n
 	return result
 
 
+## The experience `map_id`'s region suits while that is far above the player's
+## (RegionDefinition.is_beyond()), said in red beside what leads there; 0 when it is not.
+static func beyond(catalog: ContentCatalog, state: CharacterState, map_id: StringName) -> int:
+	var map: MapDefinition = catalog.map(map_id)
+	var region: RegionDefinition = null if map == null else catalog.region(map.region_id)
+	return region.recommended_exp if state != null and region != null and region.is_beyond(state.progression.combat_experience) else 0
+
+
 ## The place the 沙盘's arrow stands on: the goal's when the player knows of its map, else the
 ## last place they know on the way there.
 static func arrow_cell(catalog: ContentCatalog, state: CharacterState, from_map: StringName, goal_map: StringName) -> StringName:
