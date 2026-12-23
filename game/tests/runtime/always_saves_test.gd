@@ -5,11 +5,13 @@ extends RefCounted
 ## save of the journey, and each new way of dying, ageing or leaving things about was once such a
 ## refusal. So this asks by the data, not by the case: everyone no room placed called and killed,
 ## every food that leaves something eaten to it, a bag with something in it leaving the player's hands,
-## the player dead, older and renamed; after each the world is taken, written, read back and stood up
-## again. Everyone the maps hold: always_saves_everyone_test.
+## everyone the story calls over from another map come and gone, the player dead, older and renamed;
+## after each the world is taken, written, read back and stood up again. Everyone the maps hold:
+## always_saves_everyone_test.
 
 const Values := preload("res://core/persistence/game_save_value_types.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
+const MapPlaces := preload("res://tests/support/map_places.gd")
 const SaveCheck := preload("res://tests/support/save_check.gd")
 const SILVER: StringName = &"es2:obj/money/silver"
 ## 紫罗鸳鸯荷包: a bag worth nothing, so drop.c destructs it.
@@ -28,6 +30,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_nobodys_rooms(tree, session)
 	_test_a_bag_with_something_in_it(session)
 	await _test_eaten_to_what_is_left(tree, session)
+	await _test_called_from_another_map(tree, session)
 	await _test_nobodys_things(tree, session) # Last: he sets on the player before long.
 	session.free()
 	await tree.process_frame
@@ -92,6 +95,76 @@ func _test_dead_with_no_fight_on(session: WorldSessionController) -> void:
 	map.combat_lifecycle.fall_below_zero()
 	_check(bug.life_status == CharacterRuntimeLifeStatus.Value.DEAD and map.npcs.find_resident_npc(bug.character_id) != null and not session.combat_encounter_coordinator().has_active_encounter(), "dead with no fight on, and still known to the map")
 	_check_saves(session, "a 心魔 dead with no fight on")
+
+
+## Whoever the story calls over from a room on another map (潘军禅 has 颜违 come down into the 正厅, the
+## 瓜地's 摘西瓜 the 瓜农 out of his hut) stands there until their own room's reset, or leaves for good from
+## there: the journey is saved all the while. 颜违's coming used to stop every save until that reset, and
+## his leaving from there, 盟主, for ever.
+func _test_called_from_another_map(tree: SceneTree, session: WorldSessionController) -> void:
+	var from_place: WorldLocationState = session.player_runtime().world_location()
+	var routes: Array[Array] = _calls_across_maps()
+	_check(routes.size() >= 5 and routes.any(func(route: Array) -> bool: return route[0] == &"waterfog.npc.elder7" and route[2] == &"waterfog.guildhall"), "who is called from another map: %s" % [routes])
+	var called: Array[NpcRuntimeState] = []
+	for route: Array in routes:
+		var here: WorldMapController = _into(session, route[2])
+		var home: WorldMapController = session.caught_up_map_of_zone(route[1])
+		var comer: NpcRuntimeState = null if home == null else home.npcs.first_npc_in_zone(route[0], route[1], true)
+		# As an act's `comes` does it (WorldMapActs).
+		if here == null or comer == null or not session.bring_npc_onto(comer, home, here, route[2]) or not here.npcs.bring_beside_player(comer):
+			_check(false, "%s did not come from %s to %s" % route)
+			continue
+		called.append(comer)
+	_check_saves(session, "all of them away from home")
+	var again: WorldSessionController = await _come_back(tree, session, "all of them away from home")
+	if again != null:
+		for npc: NpcRuntimeState in called:
+			var there: NpcRuntimeState = again.resident_npc(npc.character_id)
+			_check(there != null and there.exists_in_map and there.world_location().zone_id == npc.world_location().zone_id, "%s stands where the save had them" % npc.character_id)
+		again.free()
+		await tree.process_frame
+	for npc: NpcRuntimeState in called:
+		session.world_map_of(npc.world_location().map_id).npcs.leave_for_good(npc)
+	_check_saves(session, "all of them gone for good from there")
+	session.handoff_to(from_place.map_id, from_place.zone_id, from_place.combat_location_id, GameContent.catalog().map(from_place.map_id).entry_spawn_id)
+
+
+## [who, the room they are called from, the room the act plays in] of every act in the data that calls
+## someone over from another map: a person's own act plays where they live, or in its `npc_in`.
+func _calls_across_maps() -> Array[Array]:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var found: Array[Array] = []
+	for spawn: NpcSpawnDefinition in catalog.spawns():
+		var hooks: NpcHooks = catalog.npc(spawn.npc_definition_id).hooks()
+		for call: NpcHooks.Call in ([] as Array[NpcHooks.Call]) if hooks == null else hooks.calls:
+			_note_calls(call.act.steps, spawn.zone_id if call.act.npc_in.is_empty() else call.act.npc_in, found)
+	for map: MapDefinition in catalog.maps():
+		for service: ServiceDefinition in catalog.services_for_map(map.map_id):
+			for act: ScriptedAct in ([] as Array[ScriptedAct]) if service.act == null else service.act.acts:
+				_note_calls(act.steps, service.zone_id, found)
+	return found
+
+
+func _note_calls(steps: Array[ScriptedAct.Step], here: StringName, found: Array[Array]) -> void:
+	for step: ScriptedAct.Step in steps:
+		var route: Array = [step.npc_id, step.zone_id, here]
+		if step.kind == ScriptedAct.Kind.COMES and MapPlaces.map_of(step.zone_id) != MapPlaces.map_of(here) and not found.has(route):
+			found.append(route)
+		for option: ScriptedAct.Option in step.options:
+			_note_calls(option.steps, here, found)
+
+
+## TEST-ONLY: the player in `zone_id`, wherever it lies.
+func _into(session: WorldSessionController, zone_id: StringName) -> WorldMapController:
+	var map_id: StringName = MapPlaces.map_of(zone_id)
+	var map: WorldMapController = session.active_map() as WorldMapController
+	if map.map_id() != map_id:
+		var entry: StringName = GameContent.catalog().map(map_id).entry_spawn_id
+		for portal: PortalDefinition in GameContent.catalog().portals():
+			if portal.destination_map_id == map_id and portal.destination_spawn_point_id == entry:
+				map = MapPlaces.enter(session, portal.destination_zone_id, entry)
+				break
+	return map if map.map_id() == map_id and map.place_player(zone_id, MapPlaces.zone_spot(map, zone_id)) else null
 
 
 ## An outlaw standing there as the journey is saved: he comes out again another day, so neither he nor

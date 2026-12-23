@@ -9,6 +9,7 @@ extends RefCounted
 ## 卫沧澜 comes). And the gap at the door: with both masters gone 潘军禅 takes the oath himself.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
+const SaveCheck := preload("res://tests/support/save_check.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const PAN: StringName = &"common.npc.fighter.executioner"
 const YAN: StringName = &"waterfog.npc.elder7"
@@ -110,6 +111,8 @@ func _test_back_with_yan(tree: SceneTree, session: WorldSessionController) -> vo
 	_check(state.quests.has("faction.celestial/rescue") and StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"chair", "the 盟主's step passes on the spot")
 	var lines: Array[String] = await _scene(tree, session)
 	_check(_count_in(session, HALL, YAN) == 1, "颜违 came down")
+	var refusal: String = SaveCheck.refusal(session)
+	_check(refusal.is_empty(), "two maps from his own, he does not stop the save (DECISIONS「存档只为要紧的事拒收」): %s" % refusal)
 	_check(_said(lines, "这把椅子一直空着") and not _said(lines, "「代」字"), "保密: 颜违 is still 七长老, the empty chair: %s" % [lines.slice(0, 3)])
 	_check(_said(lines, "矮凳") and _said(lines, "二十年没管过事"), "卫沧澜 in the hall, and 颜违's word on him")
 	_check(_said(lines, "是兵部的人") and _said(lines, "朝廷就多一天的念想"), "the spy taken while 庾子建 sits: 兵部's")

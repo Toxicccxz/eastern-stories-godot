@@ -363,16 +363,26 @@ func _test_spawn_ledger_adversarial_cases(tree: SceneTree) -> void:
 		OldPineWorldDefinitions.WATERFALL_PASSAGE_ZONE_ID,
 		OldPineWorldDefinitions.WATERFALL_PASSAGE_ZONE_ID,
 	)
-	var wrong_location: Values.NpcSpawnStateSnapshot = _npc_copy(
+	# Someone on a map they do not live on stands where the save has them, and it is noted; a place
+	# this content does not have is refused.
+	var elsewhere: Values.NpcSpawnStateSnapshot = _npc_copy(
 		original, original.spawn_id, original.npc_definition_id,
 		original.character_id, cave_location, original.live_loadout_item_ids,
 	)
-	var wrong_location_result: OldPineWorldRestoreResult = (
-		OldPineWorldRestoreService.build_candidate(
-			_snapshot_replacing_npc(base, original_index, wrong_location), tree.root,
-		)
+	var elsewhere_result: OldPineWorldRestoreResult = OldPineWorldRestoreComposition.prepare(_snapshot_replacing_npc(base, original_index, elsewhere))
+	_assert_eq(elsewhere_result.outcome, OldPineWorldRestoreResult.Outcome.SUCCESS, "an NPC on a map it does not live on is taken")
+	_assert_true(elsewhere_result.preparation != null and elsewhere_result.preparation.notes.size() == 1 and elsewhere_result.preparation.notes[0].contains(String(original.spawn_point_id)) and elsewhere_result.preparation.notes[0].contains(String(OldPineWorldDefinitions.CAVE_MAP_ID)), "and noted, with the place")
+	elsewhere_result = OldPineWorldRestoreService.build_candidate(_snapshot_replacing_npc(base, original_index, elsewhere), tree.root)
+	_assert_true(elsewhere_result.succeeded() and elsewhere_result.candidate.world_map_of(OldPineWorldDefinitions.CAVE_MAP_ID).find_resident_npc(original.character_id) != null, "and stands there")
+	_free_node(elsewhere_result.candidate)
+	await tree.process_frame
+	var nowhere: Values.NpcSpawnStateSnapshot = _npc_copy(
+		original, original.spawn_id, original.npc_definition_id, original.character_id,
+		Values.WorldLocationSnapshot.new(OldPineWorldDefinitions.REGION_ID, OldPineWorldDefinitions.CAVE_MAP_ID, &"oldpine.no_such_zone", &"oldpine.no_such_zone"),
+		original.live_loadout_item_ids,
 	)
-	_assert_eq(wrong_location_result.outcome, OldPineWorldRestoreResult.Outcome.INCONSISTENT_SPAWN_STATE, "NPC in wrong authored map is rejected")
+	var nowhere_result: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(_snapshot_replacing_npc(base, original_index, nowhere), tree.root)
+	_assert_eq(nowhere_result.outcome, OldPineWorldRestoreResult.Outcome.INCONSISTENT_SPAWN_STATE, "a place this content does not have is rejected")
 
 	var player_weapon_id: StringName = _equipment_primary_for(
 		base,
