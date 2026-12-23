@@ -48,8 +48,10 @@ static func written_and_read(snapshot: GameSaveSnapshot) -> GameSaveResult:
 
 
 ## Continue from a save of `session`'s world: the new session, or null when it does not stand
-## (then `why`'s one entry says what refused it).
-static func come_back(tree: SceneTree, session: WorldSessionController, why: Array[String]) -> WorldSessionController:
+## (then `why`'s one entry says what refused it). `instead` of the old one, which is gone before the new
+## one's first moment as in the game (OldPineSessionLoadCoordinator._swap_in()): side by side, the bodies
+## of the two worlds push each other about.
+static func come_back(tree: SceneTree, session: WorldSessionController, why: Array[String], instead: bool = false) -> WorldSessionController:
 	var taken: OldPineWorldCaptureResult = OldPineWorldSaveCapture.new().capture(session, PROFILE, TAKEN_AT)
 	if not taken.succeeded():
 		why.append("taken: %s %s" % [taken.path, taken.detail])
@@ -59,6 +61,8 @@ static func come_back(tree: SceneTree, session: WorldSessionController, why: Arr
 		why.append("written and read: %s %s" % [read.path, read.detail])
 		return null
 	var built: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(read.snapshot, tree.root)
+	if instead and built.succeeded():
+		session.free()
 	if not built.succeeded() or not built.candidate.activate_restore_candidate():
 		why.append("built: %s %s" % [built.path, built.detail])
 		if built.candidate != null:

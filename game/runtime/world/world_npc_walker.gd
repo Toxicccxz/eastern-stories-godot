@@ -331,10 +331,8 @@ func follower_spot(character_id: StringName, location: WorldLocationState) -> Ve
 	var zone := _map.physical_zone(location.zone_id)
 	var seams := _seams(zone)
 	var origin := _map.player_body.global_position
-	var others := _occupied(character_id)
 	var ways_in := _ways_in(zone, origin)
-	var apart := func(spot: Vector2) -> bool:
-		return others.all(func(other: Vector2) -> bool: return spot.distance_to(other) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x)
+	var apart: Callable = _apart_from_others(character_id)
 	var off_the_door := func(spot: Vector2) -> bool:
 		return apart.call(spot) and ways_in.all(func(way: Vector2) -> bool: return absf((spot - origin).cross(way)) >= DOORWAY_CLEAR)
 	var off_every_way := func(spot: Vector2) -> bool:
@@ -352,6 +350,18 @@ func follower_spot(character_id: StringName, location: WorldLocationState) -> Ve
 		if clear.call(spot):
 			return spot
 	return _map.floor_items.at_feet(location, origin, false, FURTHER_ON, apart)
+
+
+## The nearest spot beside the player in `location` that nobody stands on, doorway or not.
+func spot_beside(character_id: StringName, location: WorldLocationState) -> Vector2:
+	return _map.floor_items.at_feet(location, _map.player_body.global_position, false, WorldMapNpcs.BESIDE, _apart_from_others(character_id))
+
+
+## Whether a spot is a body's width from everyone else.
+func _apart_from_others(character_id: StringName) -> Callable:
+	var others: Array[Vector2] = _occupied(character_id)
+	return func(spot: Vector2) -> bool:
+		return others.all(func(other: Vector2) -> bool: return spot.distance_to(other) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x)
 
 
 ## The way straight on into `zone` from each edge it shares with another within a stride of `point`

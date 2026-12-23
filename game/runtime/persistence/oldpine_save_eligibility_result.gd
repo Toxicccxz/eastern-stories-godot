@@ -29,6 +29,9 @@ enum Outcome {
 	## (WorldMapNpcLife makings, trials: call_outs, not saved): seen through first, or a save
 	## would keep the temp mark and lose the thing (全项目审查第四批). The autosave waits for it.
 	NPC_WORKING,
+	## A ghost: only the autosave's slot refuses one (GameAutosave), so only the save made as the window
+	## closes says this (DECISIONS「关窗口先存一份」); 存档 on 系统 takes one.
+	GHOST,
 }
 
 var outcome: int

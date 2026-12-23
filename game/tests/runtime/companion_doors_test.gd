@@ -3,7 +3,8 @@ extends RefCounted
 ## DECISIONS「同伴不堵门」: whoever goes along with the player never shuts them in. Three halves:
 ## at every doorway of every map, where a companion comes to stand leaves the way back open; led
 ## into a room with one door, they are walked round on the way out; and where one does stand in the
-## way (a throat, a save from before, one told to wait there), leaning on them walks through.
+## way (a throat, a save from before, one told to wait there), leaning on them walks through — two of
+## them side by side too, and one who has the player wedged against a wall.
 
 const SaveCheck := preload("res://tests/support/save_check.gd")
 
@@ -12,6 +13,8 @@ const SaveCheck := preload("res://tests/support/save_check.gd")
 const STEP: float = 8.0
 const FIT_RADIUS: float = 16.7
 const BODIES_APART: float = 33.7
+## Two bodies this far apart are clear of each other.
+const PARTED: float = 34.5
 ## How far past the edge of a room its zone is told the player came in, and where across it.
 const CROSSED_PX: float = 6.6
 const ACROSS: Array[float] = [-0.95, -0.5, 0.0, 0.5, 0.95]
@@ -29,6 +32,16 @@ const LED: Array[Array] = [
 	[&"cloud.biaoju_yard", &"cloud.biaoju_account", &"cloud.biaoju_account.wen_luxue.1", &""],
 ]
 const SHITOU: StringName = &"niling.cell_shitou.shitou.1"
+## An ordinary man at his own work: 雪亭镇's 店小二.
+const WAITER: StringName = &"snow.inn.main_floor.inn.waiter.1"
+## Where leaning found nobody: [from, into, where the two stand past the doorway (the way in, across it),
+## where the player stands]. Two side by side, whom the walk meets in turn; and a gap between one of them
+## and a wall, where the walk meets the wall alone.
+const WEDGED: Array[Array] = [
+	[&"niling.yard", &"niling.store", Vector2(72, -17), Vector2(72, 17), Vector2(128, 0)],
+	[&"niling.counting", &"niling.alchemy", Vector2(56, -27), Vector2(56, 19), Vector2(104, 0)],
+	[&"niling.side_door", &"niling.goods_path", Vector2(46, 53), Vector2(97, 8), Vector2(46, 87)],
+]
 ## Those rooms and the emperor's study, whose door is shut from whichever side one enters.
 const NEVER_SHUT: Array[StringName] = [&"niling.cell_shitou", &"guanbei.drill", &"guanbei.side_hall", &"fanfang.hall", &"cloud.biaoju_account", &"imperial.study"]
 
@@ -49,6 +62,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	for led: Array in LED:
 		await _in_and_out(tree, session, led)
 	session = await _in_the_way(tree, session)
+	await _side_by_side(tree, session)
 	await _every_doorway(tree, session)
 	session.free()
 	await tree.process_frame
@@ -125,7 +139,7 @@ func _solid_at_home(session: WorldSessionController, point_id: StringName) -> bo
 
 ## TEST-ONLY: only those who come along are left in the world, so nobody sets on the player.
 func _send_everybody_else_away(session: WorldSessionController) -> void:
-	var stay: Array[StringName] = [SHITOU]
+	var stay: Array[StringName] = [SHITOU, WAITER]
 	for led: Array in LED:
 		stay.append(led[2])
 	for map: WorldMapController in session.world_maps():
@@ -160,30 +174,32 @@ func _in_the_way(tree: SceneTree, session: WorldSessionController) -> WorldSessi
 	_check(took > 0.3 and took < 1.6, "leaning on 霍铮 in the doorway walks through him: %.2f s" % took)
 	_check(body.global_position == in_line and map.player_body.get_collision_exceptions().is_empty() and not map.player_body.is_passing(body), "he has not moved, and is solid once the two are apart")
 
-	# The same from a save made shut in.
-	await _stand(tree, map, inside, (door[0] as Vector2) + inward * 110.0)
-	var why: Array[String] = []
-	var again: WorldSessionController = await SaveCheck.come_back(tree, session, why)
-	_check(again != null, "the save made in the cell comes back: %s" % [why])
-	if again == null:
-		TestFeel.restore()
-		return session
-	session.free()
-	await tree.process_frame
-	session = again
-	map = session.active_map() as WorldMapController
-	map.set_door_open(&"niling.cell_shitou.door", true)
-	huo = MapPlaces.npc_at(session, &"niling.cell_huo.huo_zheng.1")
-	body = map.runtime_body_for_character(huo.character_id)
-	await tree.physics_frame
-	_check(body.global_position.distance_to(in_line) < 1.0 and session.player_runtime().world_location().zone_id == inside, "Continue: both where they stood")
-	took = await _out_by(tree, session, map, door, outside, 3.0)
-	_check(took > 0.0 and took < 1.6, "after Continue too: %.2f s" % took)
-
-	# Saved half way through him: the two overlap when the world comes back.
-	await _stand(tree, map, inside, in_line + inward * 12.0)
-	took = await _out_by(tree, session, map, door, outside, 3.0)
-	_check(took > 0.0 and took < 1.6, "from right on top of him: %.2f s" % took)
+	# The same from a save made shut in, and from one made half way through him: the two overlap as the
+	# world comes back.
+	for apart: float in [50.0, 12.0]:
+		var stood: Vector2 = in_line + inward * apart
+		_check(map.place_player(inside, stood), "the player %d px from 霍铮" % apart)
+		await tree.physics_frame
+		await tree.physics_frame
+		var why: Array[String] = []
+		var again: WorldSessionController = await SaveCheck.come_back(tree, session, why, true)
+		_check(again != null, "the save made %d px from him comes back: %s" % [apart, why])
+		if again == null:
+			TestFeel.restore()
+			return await SaveCheck.new_session(tree) if not is_instance_valid(session) else session
+		session = again
+		map = session.active_map() as WorldMapController
+		map.set_door_open(&"niling.cell_shitou.door", true)
+		huo = MapPlaces.npc_at(session, &"niling.cell_huo.huo_zheng.1")
+		body = map.runtime_body_for_character(huo.character_id)
+		await tree.physics_frame
+		# Half way through him the two come back solid: the player is pushed off him, no further than that.
+		var pushed: float = map.player_body.global_position.distance_to(stood)
+		_check(body.global_position.distance_to(in_line) < 1.0 and pushed < maxf(PARTED - apart, 1.0) and session.player_runtime().world_location().zone_id == inside, "Continue: both where they stood (%s, %s)" % [body.global_position - in_line, map.player_body.global_position - stood])
+		var refused: String = SaveCheck.refusal(session)
+		_check(refused.is_empty(), "and the journey can be saved from there: %s" % refused)
+		took = await _out_by(tree, session, map, door, outside, 3.0)
+		_check(took > 0.0 and took < 1.6, "out after Continue, %d px from him: %.2f s" % [apart, took])
 
 	# Told to wait there (「等我」 clears the following): off his own spot he still lets one by.
 	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
@@ -199,13 +215,59 @@ func _in_the_way(tree: SceneTree, session: WorldSessionController) -> WorldSessi
 	took = await _out_by(tree, session, map, door, outside, 4.0)
 	_check(took > 0.0 and took < 2.4 and map.player_body.get_collision_exceptions().is_empty(), "two of them in a row: %.2f s" % took)
 
-	# TEST-ONLY: somebody lying in the doorway. Anyone may be stepped over; in a fight nobody.
-	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
-	huo.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS)
-	_check(map.npc_life.lets_past(body), "one lying senseless is stepped over")
-	huo.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE)
+	# In a fight nobody lets one by (TEST-ONLY: at odds with somebody).
+	_check(map.npc_life.lets_past(body), "霍铮 going along lets one past")
+	huo.relationship.add_opponent(&"somebody")
+	_check(not map.npc_life.lets_past(body) and not map.npc_life.off_their_place(body), "in a fight he does not")
+	huo.relationship.remove_opponent(&"somebody")
+
+	# Someone who never goes along, at their own spot as solid as a wall, stepped over when they lie senseless.
+	var waiter: NpcRuntimeState = MapPlaces.npc_at(session, WAITER)
+	var inn: WorldMapController = session.world_map_of(&"snow.inn")
+	var at_work: WorldCharacterBody2D = inn.runtime_body_for_character(waiter.character_id)
+	_check(_solid_at_home(session, WAITER), "the 店小二 at his work: solid")
+	waiter.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY: knocked out
+	_check(inn.npc_life.lets_past(at_work), "lying senseless he is stepped over")
+	waiter.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE)
+	# Left in the doorway by a scene, he is no companion: a lean does nothing, a full second's push does.
+	_put(map, huo, inside, in_line + inward * 400.0)
+	_put(map, shitou, inside, in_line + inward * 500.0)
+	await _bring(tree, session, map, WAITER)
+	waiter.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
+	_put(map, waiter, inside, in_line)
+	await _stand(tree, map, inside, (door[0] as Vector2) + inward * 110.0)
+	at_work = map.runtime_body_for_character(waiter.character_id)
+	_check(not map.npc_life.lets_past(at_work) and map.npc_life.off_their_place(at_work), "off his own spot, no companion")
+	took = await _out_by(tree, session, map, door, outside, 4.0)
+	_check(took > WorldCharacterBody2D.LEAN_SECONDS + 0.6 and took < 2.6, "through him after a full push: %.2f s" % took)
+	map.npcs.leave_for_good(waiter)
 	TestFeel.restore()
 	return session
+
+
+## Two of them in the doorway side by side, or one who has the player against a wall: eight keys, held as a
+## hand holds them, still get out.
+func _side_by_side(tree: SceneTree, session: WorldSessionController) -> void:
+	TestFeel.use()
+	for wedged: Array in WEDGED:
+		var outside: StringName = wedged[0]
+		var inside: StringName = wedged[1]
+		var map: WorldMapController = await _go_to(tree, session, outside, inside)
+		for each: WorldDoor in map.static_nodes().doors:
+			map.set_door_open(each.door_id, true)
+		var door: Array = _door_between(map, outside, inside)
+		var inward: Vector2 = door[1]
+		var past := func(offset: Vector2) -> Vector2:
+			return (door[0] as Vector2) + inward * offset.x + inward.orthogonal() * offset.y
+		var two: Array[NpcRuntimeState] = [await _bring(tree, session, map, &"niling.cell_huo.huo_zheng.1"), await _bring(tree, session, map, SHITOU)]
+		for index: int in 2:
+			_put(map, two[index], inside, past.call(wedged[2 + index]))
+		_check(map.place_player(inside, past.call(wedged[4])), "%s: the player at %s" % [inside, past.call(wedged[4])])
+		await tree.physics_frame
+		await tree.physics_frame
+		var took: float = await _out_by_keys(tree, session, map, door, outside)
+		_check(took > 0.0 and took < 3.0, "%s: out past two at %s and %s in %.2f s, the player at %s" % [inside, past.call(wedged[2]), past.call(wedged[3]), took, map.player_body.global_position])
+	TestFeel.restore()
 
 
 # --- walking ----------------------------------------------------------------------------------
@@ -288,6 +350,24 @@ func _out_by(tree: SceneTree, session: WorldSessionController, map: WorldMapCont
 	return took
 
 
+## The same with eight keys: the way nearest the doorway, changed a few times a second.
+func _out_by_keys(tree: SceneTree, session: WorldSessionController, map: WorldMapController, door: Array, zone_id: StringName) -> float:
+	var beyond: Vector2 = (door[0] as Vector2) - (door[1] as Vector2) * 40.0
+	var held: Vector2 = Vector2.ZERO
+	var took: float = -1.0
+	for frame: int in 360:
+		if frame % 9 == 0:
+			held = Vector2.from_angle(snappedf((beyond - map.player_body.global_position).angle(), PI / 4.0))
+		MapRoute.press_toward(map.player_body, held)
+		await tree.physics_frame
+		if session.player_runtime().world_location().zone_id == zone_id:
+			took = frame / 60.0
+			break
+	MapPlaces.release()
+	await tree.physics_frame
+	return took
+
+
 func _onto(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> bool:
 	if session.active_map() == map:
 		return true
@@ -353,10 +433,8 @@ func _doorways(map: WorldMapController, edge: Array) -> Array[Array]:
 
 ## [The middle of the doorway from `outside` into `inside`, the way in].
 func _door_between(map: WorldMapController, outside: StringName, inside: StringName) -> Array:
-	for edge: Array in _edges(map):
-		if (edge[0] as WorldPhysicalZoneArea2D).zone_id == inside and not _shared_edge(map.physical_zone(outside).global_rect(), map.physical_zone(inside).global_rect()).is_empty():
-			return [MapPlaces.doorway(map, outside, inside), edge[3]]
-	return []
+	var edge: Array = _shared_edge(map.physical_zone(outside).global_rect(), map.physical_zone(inside).global_rect())
+	return [] if edge.is_empty() else [MapPlaces.doorway(map, outside, inside), edge[2]]
 
 
 ## Whether the player's body fits at a point of the map, people left out.

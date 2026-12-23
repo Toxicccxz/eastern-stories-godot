@@ -54,6 +54,8 @@ const STURDY_GIVE_KEYS: Array[String] = ["contains", "die_carries"]
 ## marks, the item it carries (an id or an alias).
 const NEED_MARK_KEYS: Array[String] = ["asker_marks"]
 const NEED_ITEM_KEYS: Array[String] = ["asker_carries", "carries"]
+## And those naming marks they must not hold (story_order_reach_test).
+const LACK_MARK_KEYS: Array[String] = ["asker_lacks", "unless_giver_mark", "giver_lacks", "not_mark", "unless_mark", "unless_marks"]
 ## Conditions a step may wait on that no killing takes away (walking somewhere, the clock, growing,
 ## one's family, the story so far, not holding something).
 const ALWAYS_DOABLE: Array[int] = [
@@ -109,6 +111,8 @@ class Source:
 	## answer whoever holds none of theirs (story_order_reach_test).
 	var behind: Array[Dictionary] = []
 	var behind_unless: Array[Dictionary] = []
+	## The marks the one doing it must not hold (story_order_reach_test).
+	var lacks_marks: Array[String] = []
 
 	func _copy() -> Source:
 		var source := Source.new()
@@ -124,6 +128,7 @@ class Source:
 		source.quest_reward = quest_reward
 		source.behind = behind.duplicate()
 		source.behind_unless = behind_unless.duplicate()
+		source.lacks_marks = lacks_marks.duplicate()
 		return source
 
 	func with_gate(npc_id: StringName) -> Source:
@@ -175,6 +180,8 @@ var _readers: Dictionary[String, Array] = {}
 var _givers: Dictionary[String, Array] = {}
 ## Spawn id → who calls it (Source).
 var _callers: Dictionary[String, Array] = {}
+## Marks a step takes back (`unmark`): held today, perhaps not tomorrow (story_order_reach_test).
+var _taken_back: Dictionary[String, bool] = {}
 ## Conditions met that the check cannot judge (reported, never passed).
 var _unjudged: Array[String] = []
 ## What is being judged now ("mark:<m>" / "item:<i>"), and how deep: a ring of rules is no way.
@@ -299,6 +306,9 @@ func _test_what_it_sees(catalog: ContentCatalog) -> void:
 	var none: Dictionary[StringName, bool] = {}
 	var check: Object = (get_script() as Script).new()
 	_check(not check._sturdy(MORTAL, &"", catalog, none), "the made-up tables' mortal can be killed for good")
+	# One kept only until something happened (`kept_when`: 吕隼 until the 工地 fight began) is there for whoever
+	# has not come to that, and no more for one who has.
+	_check(check._sturdy(&"native.npc.lu_sun", &"", catalog, none) and not check._sturdy(&"native.npc.lu_sun", &"", catalog, none, ["工地打起来了"] as Array[String]), "kept until the fight began: there before it, a mortal after")
 	var mortal := Source.new()
 	mortal.origin = "t"
 	mortal.npc = MORTAL
@@ -368,6 +378,9 @@ func _test_what_it_sees(catalog: ContentCatalog) -> void:
 	_check(thanked.size() == 1 and thanked[0].needs_items.has("t:gift") and thanked[0].needs_marks.has("t:given"), "a gift rule needs the gift and the giver's mark")
 	var after: Array = walked._writers.get("t:after", [])
 	_check(after.size() == 1 and after[0].needs_marks.has("t:gate"), "an act's branch needs the mark it is gated by")
+	walked._walk({"services": [{"id": "t.floor", "zone": "t.zone", "dance": {"steps": [{"name": "舞", "mark": "t:learned", "act": {"steps": [{"mark": "t:danced"}]}}]}}]}, [] as Array[String], from)
+	var danced: Array = walked._writers.get("t:danced", [])
+	_check(danced.size() == 1 and danced[0].needs_marks.has("t:learned"), "a dance step needs the mark of having learned it")
 	# One who comes only when called hangs on the caller; called by another too, or standing there, not.
 	walked._walk({"npcs": [{"id": String(MORTAL), "calls": [{"steps": [{"summon": "t.called"}]}]}]}, [] as Array[String], from)
 	var world := Source.new()
@@ -378,6 +391,8 @@ func _test_what_it_sees(catalog: ContentCatalog) -> void:
 	]}, [] as Array[String], world)
 	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:called.down"), catalog, none).contains("t.called comes only when called by " + String(MORTAL)), "a spawn only a mortal calls hangs on them")
 	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:standing.down"), catalog, none).is_empty(), "one that stands there does not")
+	walked._walk({"spawns": [{"id": "t.uncalled", "npc": "t.npc", "summoned": true, "cleared_mark": "t:uncalled.down"}]}, [] as Array[String], world)
+	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:uncalled.down"), catalog, none).contains("t.uncalled, whom nobody calls"), "a spawn nobody calls never comes")
 	walked._walk({"services": [{"id": "t.act", "zone": "t.zone", "act": {"acts": [{"steps": [{"summon": "t.called"}]}]}}]}, [] as Array[String], world)
 	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:called.down"), catalog, none).is_empty(), "nor one the player's own act calls too")
 
@@ -800,6 +815,8 @@ func _fragile_need(source: Source, catalog: ContentCatalog, kept: Dictionary[Str
 		if not away.is_empty():
 			return away
 	if not source.summoned.is_empty():
+		if not _callers.has(String(source.summoned)):
+			return "%s, whom nobody calls" % source.summoned
 		var uncalled: String = _sources_hang("call:" + String(source.summoned), "%s comes only when called by" % source.summoned, _callers.get(String(source.summoned), []), catalog, kept)
 		if not uncalled.is_empty():
 			return uncalled
@@ -1014,8 +1031,17 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 	if record.has("steps"):
 		need_marks.append_array(_strings(record.get("mark")))
 		need_marks.append_array(_strings(record.get("marks")))
+	# A dance step is danced by one who has its mark.
+	if path.slice(-2) == ["dance", "steps"]:
+		need_marks.append_array(_strings(record.get("mark")))
 	if not need_marks.is_empty() or not need_items.is_empty():
 		here = here.with_needs(need_marks, need_items)
+	var lacks: Array = []
+	for key: String in LACK_MARK_KEYS:
+		lacks.append_array(_strings(record.get(key)))
+	if not lacks.is_empty():
+		here = here._copy()
+		here.lacks_marks.append_array(lacks)
 	# What the rule (the branch, the step, a watch …) waits on (`when`), and when the spawn (a floor
 	# item's, an NPC's) is on the stage (`present`): each a tree, judged whole (_hangs).
 	var conditions: Array[JournalEntryDefinition] = []
@@ -1042,6 +1068,9 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 		var name: String = str(key)
 		if name == "summon":
 			_note(_callers, child, here)
+		elif name == "unmark":
+			for mark: String in _strings(child):
+				_taken_back[mark] = true
 		if GIVE_KEYS.has(name):
 			_note(_givers, child, here)
 		elif STURDY_GIVE_KEYS.has(name):

@@ -67,7 +67,7 @@ func _save_boundary(tree: SceneTree) -> void:
 				changed.npc_spawn_states.append(extra)
 			"duplicate": changed.npc_spawn_states.append(changed.npc_spawn_states[0].duplicate(true))
 			"identity": changed.npc_spawn_states[0].npc_definition_id = "fake.definition"
-			"body": changed.npc_spawn_states[0].body_weight = "1"
+			"body": changed.npc_spawn_states[0].body_weight = "heavy"
 			"life": changed.npc_spawn_states[0].life_status = "DEAD"
 		for path: String in [profile.canonical_path(), profile.backup_path(), profile.temp_path()]:
 			files.files[path] = JSON.stringify(changed).to_utf8_buffer()
@@ -76,6 +76,13 @@ func _save_boundary(tree: SceneTree) -> void:
 		_check(not result.succeeded() and result.outcome not in [GameSaveResult.Outcome.INCOMPATIBLE_DEVELOPMENT_CONTRACT, GameSaveResult.Outcome.UNKNOWN_WORLD_REVISION], "corruption stays corruption " + defect)
 		_check(not repo.load_recovery(GameSaveRecoverySource.Value.BACKUP).succeeded() and not repo.load_recovery(GameSaveRecoverySource.Value.TEMP).succeeded(), "corrupt ledger cannot recover")
 		_check(files.files == before, "ledger refusal preserves files")
+	# A number that only describes someone loads as saved, whatever the definition gives now
+	# (DECISIONS「存档只为要紧的事拒收」); below zero too: race/beast.c makes a rat weigh -8000.
+	for weight: String in ["1", "-1"]:
+		var lighter: Dictionary = raw.duplicate(true)
+		lighter.npc_spawn_states[0].body_weight = weight
+		files.files[profile.canonical_path()] = JSON.stringify(lighter).to_utf8_buffer()
+		_check(repo.load().succeeded(), "a weight that only differs is no corruption: " + weight)
 	var corpse_fixture: RefCounted = load("res://tests/support/oldpine_world_save_fixture.gd").new()
 	var dead: GameSaveSnapshot = corpse_fixture.with_fat_bandit_corpse(snapshot)
 	_check(repo.save(dead).succeeded(), "current dead slot plus independent corpse accepted")

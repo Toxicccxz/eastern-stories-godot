@@ -242,11 +242,19 @@ func _refusals_say_why() -> void:
 	for case: Array in [
 		[OldPineSaveEligibilityResult.Outcome.PLAYER_POSITION, &"save.blocked.position", "这里不能存档，挪一步再试。"],
 		[OldPineSaveEligibilityResult.Outcome.NPC_WORKING, &"save.blocked.npc_working", "有人正在替你做的事还没完，等一会儿再存档。"],
+		[OldPineSaveEligibilityResult.Outcome.GHOST, &"save.blocked.ghost", "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。"],
 	]:
 		var blocked := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED)
 		blocked.eligibility = OldPineSaveEligibilityResult.block(case[0])
 		var mapped: ApplicationOperationResult = ApplicationProductResultMapper.runtime_result(save, blocked)
 		_check(mapped.message_key() == case[1] and ApplicationMessageCatalog.text_for(mapped.message_key()) == case[2], "a refused Save says %s" % case[2])
+	# Refused by the disk, or too large to be a save at all: the second is no fault of the disk's.
+	var unwritten := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.REPOSITORY_FAILED)
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x")
+	var disk: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.FILE_TOO_LARGE, "encoded_save", "70000000 bytes, at most 67108864")
+	var large: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	_check(disk != large and large == &"save.capture_failure", "a save the disk refuses says %s, one too large %s" % [disk, large])
 	var restore := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.RESTORE_FAILED)
 	restore.restore = OldPineWorldRestoreResult.failure(OldPineWorldRestoreResult.Outcome.INVALID_PHYSICAL_POSITION, "candidate.initialize")
 	var load: int = ApplicationOperationResult.Operation.CONTINUE

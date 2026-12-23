@@ -90,7 +90,12 @@ static func runtime_result(
 		)
 	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED:
 		return _save_blocked(operation, result.eligibility)
-	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED:
+	# A save too large to be one is the journey's fault, not the disk's: the log says how large.
+	var oversized: bool = (
+		operation == ApplicationOperationResult.Operation.SAVE and result.outcome == OldPineRuntimeSaveLoadResult.Outcome.REPOSITORY_FAILED
+		and result.repository != null and result.repository.outcome == GameSaveResult.Outcome.FILE_TOO_LARGE
+	)
+	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED or oversized:
 		return ApplicationOperationResult.new(
 			operation,
 			ApplicationOperationResult.Outcome.SAVE_CAPTURE_FAILURE,
@@ -180,4 +185,7 @@ static func _save_blocked(
 		OldPineSaveEligibilityResult.Outcome.NPC_WORKING:
 			outcome = ApplicationOperationResult.Outcome.SAVE_BLOCKED_COMBAT_OR_ACTION
 			message_key = &"save.blocked.npc_working"
+		OldPineSaveEligibilityResult.Outcome.GHOST:
+			outcome = ApplicationOperationResult.Outcome.SAVE_BLOCKED_LIFECYCLE
+			message_key = &"save.blocked.ghost"
 	return ApplicationOperationResult.new(operation, outcome, message_key)

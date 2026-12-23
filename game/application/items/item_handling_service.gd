@@ -84,6 +84,13 @@ static func give(
 		result.lines.append(TranslationServer.translate(NOT_TAKEN).format({"npc": TranslationServer.translate(name)}))
 		result.outcome = ItemHandlingResult.Outcome.REFUSED
 		return result
+	# One who does away with the gift does not do away with what is in it.
+	if result.rule.destroys and not _held_in(authorities, id).is_empty():
+		if not empty_into_hands(authorities, id):
+			result.outcome = ItemHandlingResult.Outcome.AUTHORITY_FAILURE
+			return result
+		# TRANSLATORS: before giving away a bag or a token ({item}) that is destroyed, the player takes out what is in it.
+		result.lines.append(TranslationServer.translate("你先把{item}里的东西取了出来。").format({"item": TranslationServer.translate(content.display_name)}))
 	_apply_acceptance(result.rule, player, npc, offer.value, random)
 	var portion: StringName = _split_portion(result, authorities, id, content, amount)
 	if portion.is_empty():
@@ -218,7 +225,8 @@ static func npc_hands_over(id: StringName, amount: int, receiver: ItemLifecycleO
 
 
 ## drop.c: onto the floor of the player's place (`floor`); something worth
-## nothing is destructed at once, as nobody would notice it.
+## nothing is destructed at once, as nobody would notice it. Not a container with something
+## in it (DECISIONS「袋里的东西不跟着没」): it lies there with what it holds.
 ## drop.c: set("no_drop") refuses (its own line when it is a string).
 static func drop(player: WorldPlayerRuntimeState, id: StringName, amount: int, floor: ContainmentEndpoint, authorities: Authorities) -> ItemHandlingResult:
 	var result := ItemHandlingResult.new()
@@ -239,8 +247,7 @@ static func drop(player: WorldPlayerRuntimeState, id: StringName, amount: int, f
 		return result
 	result.item_id = portion
 	result.lines.append(TranslationServer.translate("你丢下%s。") % HeldItemFacts.one_unit(content))
-	# !query("value") && !value(): a bitten dumpling's value is 0, money's value() is not.
-	if HeldItemFacts.value_of(portion, content, authorities.context.stacks, authorities.foods) == 0:
+	if _worth_nothing(authorities, portion, content):
 		result.lines.append(TranslationServer.translate("因为这样东西并不值钱，所以人们并不会注意到它的存在。"))
 		if not _destroy(authorities, portion):
 			result.outcome = ItemHandlingResult.Outcome.AUTHORITY_FAILURE
@@ -250,7 +257,7 @@ static func drop(player: WorldPlayerRuntimeState, id: StringName, amount: int, f
 	return result
 
 
-## Whether drop() of the carried `id` would destruct it (worth nothing, and not no_drop): the
+## Whether drop() of the carried `id` would destruct it (worth nothing, empty, and not no_drop): the
 ## 背包 asks first (owner, modern fixes; DECISIONS「任务物品不丢」), drop.c asks nothing.
 static func drop_destroys(id: StringName, authorities: Authorities) -> bool:
 	if authorities == null or not authorities.is_valid():
@@ -258,7 +265,32 @@ static func drop_destroys(id: StringName, authorities: Authorities) -> bool:
 	var content: ItemContentDefinition = _content(authorities, id)
 	if content == null or content.no_drop or not authorities.context.inventory.is_direct_child(id, authorities.context.endpoint()):
 		return false
-	return HeldItemFacts.value_of(id, content, authorities.context.stacks, authorities.foods) == 0
+	return _worth_nothing(authorities, id, content)
+
+
+## !query("value") && !value(): a bitten dumpling's value is 0, money's value() is not. One that
+## holds something is worth what it holds.
+static func _worth_nothing(authorities: Authorities, id: StringName, content: ItemContentDefinition) -> bool:
+	return HeldItemFacts.value_of(id, content, authorities.context.stacks, authorities.foods) == 0 and _held_in(authorities, id).is_empty()
+
+
+## What the container `id` holds directly.
+static func _held_in(authorities: Authorities, id: StringName) -> Array[StringName]:
+	return authorities.context.inventory.direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.ITEM, id))
+
+
+## What the container `id` the player carries holds comes out into their own hands (merged into what they
+## hold) before the container is gone for good: given to one who destroys it, taken by the story. ES2's
+## destruct() took it all along (DECISIONS「袋里的东西不跟着没」). They carried it already, so it is
+## never too heavy. Whether it is empty now.
+static func empty_into_hands(authorities: Authorities, id: StringName) -> bool:
+	var context: MoneyInventoryContext = authorities.context
+	for held_id: StringName in _held_in(authorities, id):
+		var room: int = CarryRoom.carried(context) + context.inventory.subtree_weight(held_id)
+		var moved: InventoryTransferResult = _move(authorities, held_id, InventoryTransferDestination.new(context.endpoint(), true, true, room))
+		if moved == null or not moved.succeeded:
+			return false
+	return true
 
 
 ## put.c: into a container (feature/move.c set_max_encumbrance()) where the player

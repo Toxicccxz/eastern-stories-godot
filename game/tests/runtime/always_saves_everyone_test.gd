@@ -25,7 +25,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _test_everyone_dead(tree: SceneTree, session: WorldSessionController) -> void:
 	var kinds: Dictionary[StringName, bool] = {}
 	for round: int in 2:
-		var dead: int = 0
+		var lay: int = SaveCheck.bodies(session)
 		for map: WorldMapController in session.world_maps():
 			for npc: NpcRuntimeState in map.npc_runtimes():
 				if SaveCheck.wound(session, npc):
@@ -34,8 +34,8 @@ func _test_everyone_dead(tree: SceneTree, session: WorldSessionController) -> vo
 			if map.lifecycle_is_pending():
 				_check(false, "round %d: someone on %s could not die: %s" % [round, map.map_id(), SaveCheck.last_lifecycle(map)])
 				return
-			dead += map.corpse_states().size()
-		_check(dead > 0, "round %d: bodies lie about (%d)" % [round, dead])
+		var fell: int = SaveCheck.bodies(session) - lay
+		_check(fell > 300, "round %d: %d fell, on the %d before them" % [round, fell, lay])
 		_check_saves(session, "round %d: everyone dead where they stood" % round)
 		session.advance_room_resets(1801.0) # Every room's reset(): new people over the old bodies.
 		await tree.process_frame

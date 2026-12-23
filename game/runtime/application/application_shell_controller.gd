@@ -171,10 +171,14 @@ var _quit_requested: bool = false
 ## last thing before the game quits; where staying goes back to (a ResultOrigin), and when the
 ## question was put.
 var _closing: bool = false
+var _closing_since_ms: int = 0
 var _closing_origin: int = ApplicationShellState.ResultOrigin.PAUSED
 var _quit_asked_ms: int = 0
 ## Closed again over the question is 退出游戏, but not sooner: a double click on the × is one close.
 const QUIT_AGAIN_MS: int = 1000
+## Closed again over 正在存档…… that has gone on this long is 退出游戏 too: a save takes a second or two,
+## and a window that cannot be closed is worse than the last few minutes lost.
+const SAVING_TOO_LONG_MS: int = 15000
 var _draft_gender: StringName = &""
 var _name_rng := RandomNumberGenerator.new()
 var _activity: ApplicationActivity = ApplicationActivity.new()
@@ -905,10 +909,17 @@ func _quit() -> bool:
 ## autosave's slot, and only where it cannot be does the game ask, as 返回主菜单 does, saying what
 ## stopped the save. A save already being written is waited for.
 func request_close(now_ms: int = Time.get_ticks_msec()) -> void:
-	if _quit_requested or _closing:
+	if _quit_requested:
 		return
+	if _closing:
+		if now_ms - _closing_since_ms >= SAVING_TOO_LONG_MS:
+			_quit()
+		return
+	_closing_since_ms = now_ms
 	if _host == null or _host.current_session() == null or _state.mode() == ApplicationShellState.Mode.STARTING_SESSION:
 		_quit() # Going back to the main menu or loading another save: the player has let this one go.
+	elif _at_opening_card():
+		_quit() # Nothing has happened yet, and the autosave's slot may hold another character's journey.
 	elif _state.mode() == ApplicationShellState.Mode.SAVING:
 		_closing = true
 		_closing_origin = ApplicationShellState.ResultOrigin.PAUSED
@@ -923,6 +934,13 @@ func request_close(now_ms: int = Time.get_ticks_msec()) -> void:
 			_set_state(ApplicationShellState.saving())
 		else:
 			_ask_to_quit(now_ms)
+
+
+## Whether the journey under way has yet to begin: New Game's opening card waits or is still up.
+func _at_opening_card() -> bool:
+	var session: WorldSessionController = _host.current_session()
+	var cards: PlayerLifeOverlay = session.shared_ui().life_overlay
+	return session.opening_card_due() or (is_instance_valid(cards) and cards.opening_shown())
 
 
 func _asks_to_quit() -> bool:

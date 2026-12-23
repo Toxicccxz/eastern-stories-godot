@@ -221,6 +221,8 @@ var _push_target: WorldCharacterBody2D
 ## a body's width and a little.
 var _passing: Array[WorldCharacterBody2D] = []
 const PARTED_PX: float = 36.0
+## Somebody this near holds up a player who walks toward them.
+const TOUCHING_PX: float = 1.5
 ## Reused by the corner slide's sideways look (_slid_velocity).
 var _probe := KinematicCollision2D.new()
 var _push_seconds: float = 0.0
@@ -333,19 +335,10 @@ func _part_from_passed() -> void:
 		_passing.remove_at(index)
 
 
-## Counts how long the player has pushed into the same standing NPC body; any frame
-## without that push starts over. Wedged between someone and a wall the push goes mostly into the
-## wall: a player who gets nowhere is held up by whoever they touch on their way.
+## Counts how long the same standing NPC body has held the player up; any frame without that push
+## starts over.
 func _track_push(direction: Vector2, delta: float) -> void:
-	var against: WorldCharacterBody2D = null
-	if direction != Vector2.ZERO:
-		var square_on: float = 0.3 if get_real_velocity().length() > movement_speed * 0.2 else 0.0
-		for index: int in get_slide_collision_count():
-			var collision: KinematicCollision2D = get_slide_collision(index)
-			var other: WorldCharacterBody2D = collision.get_collider() as WorldCharacterBody2D
-			if other != null and not other.player_controlled and direction.normalized().dot(-collision.get_normal()) > square_on:
-				against = other
-				break
+	var against: WorldCharacterBody2D = null if direction == Vector2.ZERO else _held_up_by(direction.normalized())
 	if against == null or against != _push_target:
 		_push_target = against
 		_push_seconds = 0.0
@@ -357,6 +350,50 @@ func _track_push(direction: Vector2, delta: float) -> void:
 	if _push_seconds >= PUSH_SECONDS:
 		_push_seconds = 0.0
 		pushed_against.emit(against)
+
+
+## Who holds the player up on their way `way`: of those standing right by them on that side the one
+## leaned on so far (the walk meets two side by side in turn, frame by frame), else the one most in the
+## way; null while they walk on past everyone. Wedged between someone and a wall the walk reports the
+## wall alone, so whoever gets nowhere is held up by those beside them too.
+func _held_up_by(way: Vector2) -> WorldCharacterBody2D:
+	var stopped: bool = get_real_velocity().length() <= movement_speed * 0.2
+	if not stopped and not _walked_into_someone():
+		return null
+	var most: float = -0.2 if stopped else 0.3
+	var found: WorldCharacterBody2D = null
+	for other: WorldCharacterBody2D in _right_beside():
+		var ahead: float = way.dot(global_position.direction_to(other.global_position))
+		if ahead > (-0.2 if stopped else 0.3) and other == _push_target:
+			return other
+		if ahead > most:
+			most = ahead
+			found = other
+	return found
+
+
+func _walked_into_someone() -> bool:
+	for index: int in get_slide_collision_count():
+		if get_slide_collision(index).get_collider() is WorldCharacterBody2D:
+			return true
+	return false
+
+
+## The bodies within TOUCHING_PX of this one, those the player is walking through aside.
+func _right_beside() -> Array[WorldCharacterBody2D]:
+	var reach := CircleShape2D.new()
+	reach.radius = MapPlacementValidator.CHARACTER_FOOTPRINT.x / 2.0 + TOUCHING_PX
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = reach
+	query.transform = Transform2D(0.0, global_position)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var found: Array[WorldCharacterBody2D] = []
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var other: WorldCharacterBody2D = hit["collider"] as WorldCharacterBody2D
+		if other != null and not other.player_controlled and not _passing.has(other):
+			found.append(other)
+	return found
 
 
 func _input_event(

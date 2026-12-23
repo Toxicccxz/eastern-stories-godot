@@ -69,9 +69,30 @@ static func _prepare(snapshot: GameSaveSnapshot) -> OldPineWorldRestoreResult:
 			"saved at %s, no place of this content" % _place(saved_player.world_location),
 		)
 
+	# One NPC per authored spawn point, whatever generation room resets have made
+	# of it; a missing or foreign record is the ledger's failure below.
+	var saved_ids: Dictionary[StringName, StringName] = {}
+	for npc: Values.NpcSpawnStateSnapshot in npc_states:
+		saved_ids[npc.spawn_point_id] = npc.character_id
+	var character_ids: Array[StringName] = [saved_player.character_id]
+	var people: Dictionary[StringName, bool] = {saved_player.character_id: true}
+	for spawn: NpcSpawnDefinition in _world_spawns(snapshot.world_content_revision, pacing):
+		for point_id: StringName in spawn.spawn_point_ids():
+			var saved_id: StringName = saved_ids.get(point_id, &"")
+			character_ids.append(saved_id if NpcGeneration.of(saved_id, point_id) > 0 else NpcGeneration.character_id(point_id, 1))
+			people[character_ids[-1]] = true
+	var notes: Array[String] = []
+	# What someone the save knows nothing of carries (saves from before 2026-12-23 kept the things of the
+	# summoned they left out) is out of everyone's reach: the world goes on without it.
+	var items: NativeItemStateSnapshot = snapshot.items
+	var stray: Dictionary[StringName, bool] = items.held_by_nobody(people)
+	if not stray.is_empty():
+		notes.append("items: %d carried by nobody in this save, left out: %s" % [stray.size(), ", ".join(PackedStringArray(stray.keys()))])
+		items = items.without(stray)
+
 	var item_restore: NativeItemRestoreCompositionResult = (
 		NativeItemPersistenceComposition.restore(
-			snapshot.items,
+			items,
 			GameContent.catalog().native_item_projections(),
 			snapshot.item_id_allocator,
 		)
@@ -83,16 +104,6 @@ static func _prepare(snapshot: GameSaveSnapshot) -> OldPineWorldRestoreResult:
 			"item or allocator reconstruction rejected",
 		)
 	var domain: NativeItemDomainState = item_restore.domain_state
-	# One NPC per authored spawn point, whatever generation room resets have made
-	# of it; a missing or foreign record is the ledger's failure below.
-	var saved_ids: Dictionary[StringName, StringName] = {}
-	for npc: Values.NpcSpawnStateSnapshot in npc_states:
-		saved_ids[npc.spawn_point_id] = npc.character_id
-	var character_ids: Array[StringName] = [saved_player.character_id]
-	for spawn: NpcSpawnDefinition in _world_spawns(snapshot.world_content_revision, pacing):
-		for point_id: StringName in spawn.spawn_point_ids():
-			var saved_id: StringName = saved_ids.get(point_id, &"")
-			character_ids.append(saved_id if NpcGeneration.of(saved_id, point_id) > 0 else NpcGeneration.character_id(point_id, 1))
 	if not _character_aggregate_ids_match(domain, character_ids):
 		return Result.failure(
 			Result.Outcome.ITEM_RESTORE_FAILED,
@@ -140,7 +151,6 @@ static func _prepare(snapshot: GameSaveSnapshot) -> OldPineWorldRestoreResult:
 	player.restore_temps(saved_player.temps)
 	player.busy.restore(saved_player.busy_value, saved_player.busy_interrupt)
 
-	var notes: Array[String] = []
 	var npc_result: OldPineWorldRestoreResult = _restore_npc_ledger(
 		snapshot,
 		domain,
@@ -154,7 +164,6 @@ static func _prepare(snapshot: GameSaveSnapshot) -> OldPineWorldRestoreResult:
 	var npc_entries: Array[OldPineRestoredNpcEntry] = []
 	npc_entries.assign(npc_result.preparation.npc_entries())
 
-	var items: NativeItemStateSnapshot = snapshot.items
 	var corpse_result: OldPineWorldRestoreResult = _restore_corpses(
 		snapshot,
 		domain,

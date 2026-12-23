@@ -4,12 +4,19 @@ extends RefCounted
 ## Continue share one check (OldPineWorldRestoreComposition); what it does not know refuses every
 ## save of the journey, and each new way of dying, ageing or leaving things about was once such a
 ## refusal. So this asks by the data, not by the case: everyone no room placed called and killed,
-## every food that leaves something eaten to it, the player dead, older and renamed; after each the
-## world is taken, written, read back and stood up again. Everyone the maps hold: always_saves_everyone_test.
+## every food that leaves something eaten to it, a bag with something in it leaving the player's hands,
+## the player dead, older and renamed; after each the world is taken, written, read back and stood up
+## again. Everyone the maps hold: always_saves_everyone_test.
 
 const Values := preload("res://core/persistence/game_save_value_types.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const SaveCheck := preload("res://tests/support/save_check.gd")
+const SILVER: StringName = &"es2:obj/money/silver"
+## 紫罗鸳鸯荷包: a bag worth nothing, so drop.c destructs it.
+const BAG: StringName = &"es2:d/choyin/npc/obj/silk_bag"
+## 杀手令牌: a token that holds things; 京师守城兵 takes it and does away with it.
+const TOKEN: StringName = &"es2:d/latemoon/room/npc/obj/token"
+const GUARD: StringName = &"city.npc.guard"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -17,8 +24,11 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var session: WorldSessionController = await SaveCheck.new_session(tree)
+	_test_dead_with_no_fight_on(session)
 	await _test_nobodys_rooms(tree, session)
+	_test_a_bag_with_something_in_it(session)
 	await _test_eaten_to_what_is_left(tree, session)
+	await _test_nobodys_things(tree, session) # Last: he sets on the player before long.
 	session.free()
 	await tree.process_frame
 	await _test_player_after_a_death(tree)
@@ -69,6 +79,116 @@ func _test_nobodys_rooms(tree: SceneTree, session: WorldSessionController) -> vo
 		_check(on_it > 0, "%s lies there after Continue, their weapon on them (%d things)" % [victim_id, on_it])
 	again.free()
 	await tree.process_frame
+
+
+## One of them dead of a wound or a poison with no fight on: no fight's end forgets them, and they
+## stood in the way of every save from then on.
+func _test_dead_with_no_fight_on(session: WorldSessionController) -> void:
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var bug: NpcRuntimeState = map.npcs.conjure_beside_player(&"common.npc.mind_bug")
+	bug.set_flag(NpcDefinition.FLAG_HUNTS_PLAYER, false) # TEST-ONLY: it starts none
+	_check_saves(session, "a 心魔 there")
+	_check(SaveCheck.wound(session, bug), "wounded to death")
+	map.combat_lifecycle.fall_below_zero()
+	_check(bug.life_status == CharacterRuntimeLifeStatus.Value.DEAD and map.npcs.find_resident_npc(bug.character_id) != null and not session.combat_encounter_coordinator().has_active_encounter(), "dead with no fight on, and still known to the map")
+	_check_saves(session, "a 心魔 dead with no fight on")
+
+
+## An outlaw standing there as the journey is saved: he comes out again another day, so neither he nor
+## what he carries is in the save. Saves from before 2026-12-23 kept his things, hanging on nobody: such
+## a one comes back without them.
+func _test_nobodys_things(tree: SceneTree, session: WorldSessionController) -> void:
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var outlaw: NpcRuntimeState = map.npcs.bring_outlaw(&"native.npc.outlaw.6")
+	if outlaw == null:
+		_check(false, "the outlaw did not come")
+		return
+	var his: Array[StringName] = session.inventory_state().direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, outlaw.character_id))
+	_check(not his.is_empty(), "he comes armed: %s" % [his])
+	_check_saves(session, "an outlaw standing there")
+	var taken: OldPineWorldCaptureResult = OldPineWorldSaveCapture.new().capture(session, SaveCheck.PROFILE, SaveCheck.TAKEN_AT)
+	var kept: Array = taken.snapshot.items.item_records.filter(func(record: NativeItemRecord) -> bool: return his.has(record.item_instance_id))
+	_check(kept.is_empty(), "nothing of his in the save: %s" % [kept.map(func(record: NativeItemRecord) -> StringName: return record.item_definition_id)])
+	# TEST-ONLY: the save as it was written before, his first thing in it still.
+	var written: Dictionary = JSON.parse_string(GameSaveJsonCodec.encode(taken.snapshot).text)
+	var thing: ItemInstance = session.item_instance_index().resolve(his[0])
+	var records: Array = (written["items"] as Dictionary)["records"]
+	var like: Dictionary = (records[0] as Dictionary).duplicate(true)
+	like.merge({"item_instance_id": String(his[0]), "item_definition_id": String(thing.item_definition_id), "own_weight": str(session.inventory_state().own_weight(his[0])), "direct_parent": {"kind": "character", "endpoint_id": String(outlaw.character_id)}}, true)
+	records.append(like)
+	var read: GameSaveResult = GameSaveJsonCodec.decode(JSON.stringify(written))
+	if not read.succeeded():
+		_check(false, "the older save reads: %s %s" % [read.path, read.detail])
+		return
+	var checked: OldPineWorldRestoreResult = OldPineWorldRestoreComposition.prepare(read.snapshot)
+	var stands: bool = checked.outcome == OldPineWorldRestoreResult.Outcome.SUCCESS
+	_check(stands and checked.preparation.notes.any(func(note: String) -> bool: return note.contains(String(his[0]))), "an older save with his %s in it is taken, saying what was left out: %s" % [thing.item_definition_id, checked.preparation.notes if stands else [checked.path, checked.detail]])
+	var built: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(read.snapshot, tree.root)
+	_check(built.succeeded() and built.candidate.activate_restore_candidate() and built.candidate.item_instance_index().resolve(his[0]) == null, "and stands up without it: %s %s" % [built.path, built.detail])
+	if built.candidate != null:
+		built.candidate.set_process(false)
+		await tree.process_frame
+		_check_saves(built.candidate, "saved again from there")
+		built.candidate.free()
+		await tree.process_frame
+
+
+## DECISIONS「袋里的东西不跟着没」: a bag with something in it that would be done away with (worth nothing
+## and dropped; given to someone who destroys it; taken by the story) used to leave that something in
+## a bag that was not there, and no save after it.
+func _test_a_bag_with_something_in_it(session: WorldSessionController) -> void:
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var bag: StringName = map.give_new_item_to_player(BAG)
+	_check(map.drop_destroys(bag), "an empty 荷包 is worth nothing: dropped, it is gone")
+	var silver: StringName = map.give_new_item_to_player(SILVER)
+	var had: int = _silver(session, _hands(session))
+	_check(map.put_in_carried_container(silver, 0, bag).outcome == ItemHandlingResult.Outcome.DONE and _silver(session, _in(bag)) == had, "silver in it: %d" % had)
+	_check(not map.drop_destroys(bag), "it is worth what it holds: the 背包 does not ask")
+	var dropped: ItemHandlingResult = map.drop_item(bag)
+	_check(dropped.outcome == ItemHandlingResult.Outcome.DONE and not dropped.destroyed and map.floor_items.floor_item_ids().has(bag) and _silver(session, _in(bag)) == had, "dropped it lies there with the silver in it: %s" % [dropped.lines])
+	_check_saves(session, "a 荷包 with silver in it dropped")
+	_check(map.floor_items.select_floor_item(bag) and map.floor_items.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN and _silver(session, _in(bag)) == had, "taken up again with what is in it")
+
+	# Given to 京师守城兵, who does away with a 令牌 (TEST-ONLY: he is not on this map).
+	var guard: NpcRuntimeState = null
+	for npc: NpcRuntimeState in session.world_npcs():
+		if NpcDefinition.unnamed_id(npc.definition().definition_id) == GUARD:
+			guard = npc
+			break
+	if guard == null:
+		_check(false, "京师守城兵 is not there")
+		return
+	var token: StringName = map.give_new_item_to_player(TOKEN)
+	silver = map.give_new_item_to_player(SILVER)
+	had = _silver(session, _hands(session))
+	_check(map.put_in_carried_container(silver, 0, token).outcome == ItemHandlingResult.Outcome.DONE and _silver(session, _hands(session)) == 0, "silver in the 令牌")
+	var given: ItemHandlingResult = ItemHandlingService.give(session.player_runtime(), guard, true, token, 0, map.floor_items.item_authorities(), ScriptedWorldInteractionRandomSource.new([0]))
+	_check(given.outcome == ItemHandlingResult.Outcome.DONE and session.item_instance_index().resolve(token) == null and given.lines.has("你先把杀手令牌里的东西取了出来。"), "the 令牌 given and gone, and told what was done first: %s" % [given.lines])
+	_check(_silver(session, _hands(session)) == had, "the silver is in the hands: %d of %d" % [_silver(session, _hands(session)), had])
+	_check_saves(session, "a 令牌 with silver in it given")
+
+	# Taken by the story (an act's `take`, an answer's `takes`).
+	token = map.give_new_item_to_player(TOKEN)
+	_check(map.put_in_carried_container(_stack(session, SILVER), 0, token).outcome == ItemHandlingResult.Outcome.DONE, "silver in another")
+	map.acts.take_from_player(TOKEN)
+	_check(session.item_instance_index().resolve(token) == null and _silver(session, _hands(session)) == had, "taken by the story: gone, and the silver in the hands")
+	_check_saves(session, "a 令牌 with silver in it taken")
+
+
+func _in(container: StringName) -> ContainmentEndpoint:
+	return ContainmentEndpoint.new(ContainmentEndpoint.Kind.ITEM, container)
+
+
+func _stack(session: WorldSessionController, definition_id: StringName, at: ContainmentEndpoint = null) -> StringName:
+	for id: StringName in session.inventory_state().direct_children(_hands(session) if at == null else at):
+		if session.item_instance_index().resolve(id).item_definition_id == definition_id:
+			return id
+	return &""
+
+
+func _silver(session: WorldSessionController, at: ContainmentEndpoint) -> int:
+	var id: StringName = _stack(session, SILVER, at)
+	return 0 if id.is_empty() else session.stack_collection().stack_state(id).amount
 
 
 ## Every food someone carries that leaves something (厨子's 烤山猪肉): stolen off them alive and eaten,

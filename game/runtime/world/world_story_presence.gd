@@ -20,6 +20,36 @@ extends RefCounted
 ## for the player's next coming onto the map, as before.
 
 
+## The player comes onto the map (a handoff, the first map, a Continue): whom the story still
+## waits for and had lost is back, then the stage is judged.
+static func arrive(session: WorldSessionController, map: WorldMapController) -> void:
+	_bring_back(session, map)
+	stage(session, map)
+
+
+## Native (DECISIONS「死了却还有戏的人」): one a story step hangs on (StoryKeeps: only ever knocked
+## down) who is dead all the same — in a save from before the step kept them, or killed while it did
+## not — is made anew as the player comes onto the map, as a room reset would: the story never waits
+## on someone who is no more. Only on their stage; not one made once or gone for good, nor one an act
+## calls out (WorldMapNpcs.summon() makes those anew itself).
+static func _bring_back(session: WorldSessionController, map: WorldMapController) -> void:
+	var player: WorldPlayerRuntimeState = session.player_runtime() as WorldPlayerRuntimeState
+	if player == null or player.state == null or map == null or not map.is_map_initialized():
+		return
+	var catalog: ContentCatalog = GameContent.catalog()
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD:
+			continue
+		var spawn: NpcSpawnDefinition = catalog.spawn(npc.spawn_id)
+		if spawn == null or spawn.map_id != map.map_id() or spawn.summoned or spawn.drawn:
+			continue
+		if not StoryKeeps.keeps(player.state, npc.definition(), catalog.story_quests()):
+			continue
+		if spawn.staged and not on_stage(spawn.present, spawn.until, player, session.player_held_item_ids(), session.player_worn_item_ids(), session.day_phase_id()):
+			continue
+		map.npcs.make_anew(spawn, npc)
+
+
 ## `happenings`: a street table's happening began, moved on or ended as the player walked (DECISIONS
 ## 「城里的事」): judge only spawns that mention a happening, together with the props.
 static func stage(session: WorldSessionController, map: WorldMapController, phase_turn: bool = false, happenings: bool = false) -> void:

@@ -12,17 +12,25 @@ extends RefCounted
 ## last). A branch is shut out only when every one of its options is; a step on one way of a branch is
 ## judged without the marks of its other ways, and an answer that comes with the line being cut short
 ## (the player's own choice, and the journal says so) stands in nobody's way.
+## An answer is no less out of reach when it is kept from one who holds such a mark (`asker_lacks`,
+## `unless_giver_mark` …), or when whoever gives it has left for good by then, their every spawn off its
+## stage (`until`: 莉维娅 gone with 铁盾会, her lesson half done). A mark something takes back (`unmark`)
+## is nobody's for good.
 ##
 ## The data's writers are story_reach_test's (scan()).
 
 const Reach := preload("res://tests/core/story_reach_test.gd")
 const LINES: Array[String] = [StoryQuestDefinition.LINE_MAIN, StoryQuestDefinition.LINE_FACTION, StoryQuestDefinition.LINE_REGION]
-## Steps the check calls shut out that are not ("<quest>/<step>"), each with what it does not see.
-const NOT_SHUT_OUT: Dictionary[String, String] = {
-	"faction.niling/word": "「虹台定了北麓」 writes 「余孽有了去处」 in the scene's next step, and that cuts the line short",
-	"faction.court/badge": "赫造基 can be taken (「赫造基被拿下了」) only once cornered, a mood 「跟严廷殷整肃」 brings, a later step",
-	"faction.court/seal": "the same",
-	"region.taolin_ink/grind": "「草堂留下了」 is chosen at the end of the page that writes 「墨磨好了」 at its start",
+## Steps the check would call shut out that are not: "<quest>/<step>" → the marks whose answer does not
+## stand before it after all, each with what the check does not see.
+const NOT_SHUT_OUT: Dictionary[String, Dictionary] = {
+	"faction.niling/word": {
+		"虹台定了北麓": "「余孽有了去处」 is written in the scene's next step, and that cuts the line short",
+		"花匠上了北麓": "until he has talked them round up there: 「余孽有了去处」 again",
+		"被识破": "only with three 疑点 against the wearer (niling.unmasking), and those cut the line short",
+	},
+	"faction.court/badge": {"赫造基被拿下了": "赫造基 can be taken only once cornered, a mood 「跟严廷殷整肃」 brings, a later step"},
+	"faction.court/seal": {"赫造基被拿下了": "the same"},
 }
 
 var _count: int = 0
@@ -35,6 +43,10 @@ var _quests: Array[StoryQuestDefinition] = []
 var _writers: Array[Array] = []
 ## Marks read that no data writes (the code does, or nothing: story_reach_test's unwritten()): held.
 var _given: Dictionary[String, bool] = {}
+## The writers that would write a mark not written yet: none of their other marks is, either.
+var _barred: Dictionary[Reach.Source, bool] = {}
+## The exceptions (NOT_SHUT_OUT) the last shut_out() needed: "<quest>/<step> <mark>".
+var _excused: Dictionary[String, bool] = {}
 ## NPC id → when they are on the stage (Reach.spawn_presence), null for always.
 var _present: Dictionary[StringName, JournalEntryDefinition] = {}
 var _spawns: Array = []
@@ -49,14 +61,17 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_reach.scan(Reach.DATA_ROOT)
 	_reach.link_conditions(catalog)
 	_read(catalog.story_quests(), catalog.spawns())
-	var known: Dictionary[String, String] = NOT_SHUT_OUT.duplicate()
+	var idle: PackedStringArray = PackedStringArray()
+	for step: String in NOT_SHUT_OUT:
+		for mark: String in NOT_SHUT_OUT[step]:
+			idle.append("%s %s" % [step, mark])
 	for line: String in LINES:
-		for problem: String in shut_out(line):
-			var step: String = problem.get_slice(" ", 0)
-			_check(NOT_SHUT_OUT.has(step), problem)
-			known.erase(step)
+		for problem: String in shut_out(line, NOT_SHUT_OUT):
+			_check(false, problem)
 		_check(_judged > 40, "%s: %d steps done by a mark looked at" % [line, _judged])
-	_check(known.is_empty(), "NOT_SHUT_OUT names what the check no longer says: %s" % [known.keys()])
+		for excused: String in _excused:
+			idle.erase(excused)
+	_check(idle.is_empty(), "NOT_SHUT_OUT names what the check no longer says: %s" % [idle])
 	_check(_writers.size() > 1000, "%d writers read" % _writers.size())
 	_test_what_it_sees()
 	return {"assertions": _count, "failures": _failures}
@@ -79,10 +94,11 @@ func _read(quests: Array[StoryQuestDefinition], spawns: Array) -> void:
 
 
 ## "<quest>/<step> …" for each step of `line` that waits on a mark nobody can write any more once the
-## player holds what they may come to without it.
-func shut_out(line: String) -> Array[String]:
+## player holds what they may come to without it. `excused` as NOT_SHUT_OUT.
+func shut_out(line: String, excused: Dictionary[String, Dictionary] = {}) -> Array[String]:
 	var problems: Array[String] = []
 	_judged = 0
+	_excused.clear()
 	for quest: StoryQuestDefinition in _quests:
 		if quest.line != line:
 			continue
@@ -102,8 +118,14 @@ func shut_out(line: String) -> Array[String]:
 			if branch != null:
 				for option: StoryQuestDefinition.Option in branch.options:
 					if option.option_id != step.only_after:
+						never["quest:%s/%s/%s" % [quest.quest_id, branch.step_id, option.option_id]] = true
 						for wanted: Dictionary in marks_wanted(option.condition):
 							never.merge(wanted)
+			# Nor was a line that never runs beside this one begun.
+			for other: StoryQuestDefinition in _quests:
+				if other != quest and (quest.excludes.has(other.quest_id) or other.excludes.has(quest.quest_id)):
+					for wanted: Dictionary in marks_wanted(other.starts):
+						never.merge(wanted)
 			# A line cut short waits for nothing any more (and says so).
 			var cut_short: Array[JournalEntryDefinition] = [quest.lapses]
 			never[quest.lapsed_mark] = true
@@ -111,21 +133,35 @@ func shut_out(line: String) -> Array[String]:
 				cut_short.append(lapse.when)
 				never[lapse.mark] = true
 			var held: Dictionary[String, bool] = come_to(never)
-			var whys: PackedStringArray = PackedStringArray()
-			for way: JournalEntryDefinition in ways:
-				var why: String = ""
-				for wanted: Dictionary in marks_wanted(way):
-					var behind: PackedStringArray = _all_behind(wanted, held, never, cut_short)
-					if not behind.is_empty():
-						why = "「%s」 (%s)" % ["」/「".join(wanted.keys()), "; ".join(behind)]
-						break
-				if why.is_empty():
-					whys.clear()
-					break
-				whys.append(why)
-			if not whys.is_empty():
-				problems.append("%s/%s is shut out once the player holds what they may before it, another answer always coming first: %s" % [quest.quest_id, step.step_id, "; ".join(whys)])
+			var where: String = "%s/%s" % [quest.quest_id, step.step_id]
+			var forgiven: Dictionary = excused.get(where, {})
+			var why: String = _shut(ways, held, never, cut_short, forgiven)
+			if not why.is_empty():
+				problems.append("%s is shut out once the player holds what they may before it: %s" % [where, why])
+				continue
+			for mark: String in forgiven:
+				var others: Dictionary = forgiven.duplicate()
+				others.erase(mark)
+				if not _shut(ways, held, never, cut_short, others).is_empty():
+					_excused["%s %s" % [where, mark]] = true
 	return problems
+
+
+## Why none of `ways` can be gone any more ("" when one can): the marks each wants, and what stands
+## before every writer of them.
+func _shut(ways: Array[JournalEntryDefinition], held: Dictionary[String, bool], never: Dictionary[String, bool], cut_short: Array[JournalEntryDefinition], forgiven: Dictionary) -> String:
+	var whys: PackedStringArray = PackedStringArray()
+	for way: JournalEntryDefinition in ways:
+		var why: String = ""
+		for wanted: Dictionary in marks_wanted(way):
+			var behind: PackedStringArray = _all_behind(wanted, held, never, cut_short, forgiven)
+			if not behind.is_empty():
+				why = "「%s」 (%s)" % ["」/「".join(wanted.keys()), "; ".join(behind)]
+				break
+		if why.is_empty():
+			return ""
+		whys.append(why)
+	return "; ".join(whys)
 
 
 ## The sets of marks `condition` wants, one of each set: a mark alone; an `any` of nothing but marks, one
@@ -153,8 +189,8 @@ static func marks_wanted(condition: JournalEntryDefinition) -> Array[Dictionary]
 
 ## What stands before each writer of `wanted` for one who holds `held`; empty when one of them is not
 ## behind anything (or the code writes it). What cuts the line short itself (`cut_short`) stands in
-## nobody's way.
-func _all_behind(wanted: Dictionary, held: Dictionary[String, bool], never: Dictionary[String, bool], cut_short: Array[JournalEntryDefinition]) -> PackedStringArray:
+## nobody's way, nor do the marks `forgiven`.
+func _all_behind(wanted: Dictionary, held: Dictionary[String, bool], never: Dictionary[String, bool], cut_short: Array[JournalEntryDefinition], forgiven: Dictionary) -> PackedStringArray:
 	var why: PackedStringArray = PackedStringArray()
 	for mark: String in wanted:
 		var sources: Array = _reach._writers.get(mark, [])
@@ -163,17 +199,74 @@ func _all_behind(wanted: Dictionary, held: Dictionary[String, bool], never: Dict
 		for source: Reach.Source in sources:
 			var before: String = ""
 			for rule: Dictionary in source.behind:
-				var marks: Array = rule["marks"]
-				if not _same_gift(rule, source) or not marks.all(func(asked: String) -> bool: return held.has(asked) and not never.has(asked)):
-					continue
-				var with_it: Dictionary[String, bool] = _written_with(marks)
-				if not cut_short.any(func(lapse: JournalEntryDefinition) -> bool: return _met_by(lapse, with_it)):
-					before = "+".join(rule["marks"])
+				if _same_gift(rule, source) and _for_good(rule["marks"], held, never, cut_short, forgiven):
+					before = "「%s」 answers first" % "+".join(rule["marks"])
 					break
+			for lacked: String in source.lacks_marks:
+				if before.is_empty() and _for_good([lacked], held, never, cut_short, forgiven):
+					before = "not to one who holds 「%s」" % lacked
+			if before.is_empty():
+				before = _gone(source, held, never, cut_short, forgiven)
 			if before.is_empty():
 				return PackedStringArray()
-			why.append("「%s」 at %s" % [before, source.origin])
+			why.append("%s at %s" % [before, source.origin])
 	return why
+
+
+## Whether the player may come to hold `marks` and then does for good, the line still running.
+func _for_good(marks: Array, held: Dictionary[String, bool], never: Dictionary[String, bool], cut_short: Array[JournalEntryDefinition], forgiven: Dictionary) -> bool:
+	for mark: String in marks:
+		if not held.has(mark) or never.has(mark) or forgiven.has(mark) or _reach._taken_back.has(mark):
+			return false
+	var with_it: Dictionary[String, bool] = _written_with(marks)
+	return not cut_short.any(func(lapse: JournalEntryDefinition) -> bool: return _met_by(lapse, with_it))
+
+
+## Who `source` needs standing there and the story has taken away for good, their every spawn off its
+## stage (`until`); "" when nobody.
+func _gone(source: Reach.Source, held: Dictionary[String, bool], never: Dictionary[String, bool], cut_short: Array[JournalEntryDefinition], forgiven: Dictionary) -> String:
+	var needed: Array[StringName] = source.gates.duplicate()
+	if not source.npc.is_empty():
+		needed.append(source.npc)
+	for npc_id: StringName in needed:
+		var why: String = ""
+		for spawn: NpcSpawnDefinition in _spawns:
+			if spawn.npc_definition_id != npc_id or not _holds(spawn.present, held):
+				continue
+			var ends: PackedStringArray = PackedStringArray()
+			for marks: Array in _ways_met(spawn.until):
+				if _for_good(marks, held, never, cut_short, forgiven):
+					ends.append("+".join(marks))
+			if ends.is_empty():
+				why = ""
+				break
+			why = "%s is gone after 「%s」" % [npc_id, "」/「".join(ends)]
+		if not why.is_empty():
+			return why
+	return ""
+
+
+## The sets of marks each of which alone meets `condition`, whatever else is so: a mark; each of an
+## `any`'s; an `all`'s, all of its parts' (none when a part asks something but a mark).
+static func _ways_met(condition: JournalEntryDefinition) -> Array[Array]:
+	var sets: Array[Array] = []
+	if condition == null:
+		return sets
+	match condition.when:
+		JournalEntryDefinition.When.MARK:
+			sets.append([condition.key])
+		JournalEntryDefinition.When.ANY:
+			for part: JournalEntryDefinition in condition.parts:
+				sets.append_array(_ways_met(part))
+		JournalEntryDefinition.When.ALL:
+			var all: Array = []
+			for part: JournalEntryDefinition in condition.parts:
+				var ways: Array[Array] = _ways_met(part)
+				if ways.is_empty():
+					return sets
+				all.append_array(ways[0])
+			sets.append(all)
+	return sets
 
 
 ## `marks`, and those each of their writers leaves with them.
@@ -187,7 +280,8 @@ func _written_with(marks: Array) -> Dictionary[String, bool]:
 	return all
 
 
-## Whether the marks `held` alone meet `condition` (anything else it asks: no).
+## Whether the marks `held` alone meet `condition` (anything else it asks: no; what it asks not to be
+## held is taken to be so, but asks nothing by itself).
 static func _met_by(condition: JournalEntryDefinition, held: Dictionary[String, bool]) -> bool:
 	if condition == null:
 		return false
@@ -195,7 +289,8 @@ static func _met_by(condition: JournalEntryDefinition, held: Dictionary[String, 
 		JournalEntryDefinition.When.MARK:
 			return held.has(condition.key)
 		JournalEntryDefinition.When.ALL:
-			return condition.parts.all(func(part: JournalEntryDefinition) -> bool: return part.when == JournalEntryDefinition.When.NOT or _met_by(part, held))
+			var asked: Array = condition.parts.filter(func(part: JournalEntryDefinition) -> bool: return part.when != JournalEntryDefinition.When.NOT)
+			return not asked.is_empty() and asked.all(func(part: JournalEntryDefinition) -> bool: return _met_by(part, held))
 		JournalEntryDefinition.When.ANY:
 			return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _met_by(part, held))
 	return false
@@ -210,7 +305,11 @@ static func _same_gift(rule: Dictionary, source: Reach.Source) -> bool:
 ## ("quest:<key>").
 func come_to(never: Dictionary[String, bool]) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = _given.duplicate()
-	var waiting: Array[Array] = _writers
+	_barred.clear()
+	for writer: Array in _writers:
+		if never.has(writer[0]):
+			_barred[writer[1]] = true
+	var waiting: Array[Array] = _writers.filter(func(writer: Array) -> bool: return not _barred.has(writer[1]))
 	var further: bool = true
 	while further:
 		further = false
@@ -267,7 +366,7 @@ func _given_by_any(item: String, held: Dictionary[String, bool]) -> bool:
 	if _givers[item].is_empty():
 		return true
 	_asking[item] = true
-	var given: bool = _givers[item].any(func(giver: Reach.Source) -> bool: return _open(giver, held))
+	var given: bool = _givers[item].any(func(giver: Reach.Source) -> bool: return not _barred.has(giver) and _open(giver, held))
 	_asking.erase(item)
 	return given
 
@@ -311,7 +410,7 @@ func _go_on(quest: StoryQuestDefinition, held: Dictionary[String, bool], never: 
 		if step.is_branch():
 			for option: StoryQuestDefinition.Option in step.options:
 				var taken: String = "%s/%s" % [key, option.option_id]
-				if not held.has(taken) and _holds(option.condition, held):
+				if not held.has(taken) and not never.has(taken) and _holds(option.condition, held):
 					held[taken] = true
 					held[key] = true
 					further = true
@@ -336,10 +435,12 @@ static func _reward(reward: StoryQuestDefinition.Reward, held: Dictionary[String
 
 
 ## The check sees what it is meant to, on made-up data: a step whose answer stands behind one the player
-## can have first is shut out; not when that one waits for the step itself, asks something more, or takes
-## another gift, nor when the mark can be had elsewhere or another mark does the step too.
+## can have first is shut out, or who gives it goes away, or wants them not to hold it; not when that one
+## waits for the step itself, asks something more, or takes another gift, nor when the mark can be had
+## elsewhere or another mark does the step too, nor when it ends the line or can be taken back.
 func _test_what_it_sees() -> void:
 	const TOLD: String = "t:told"
+	const MARK: int = JournalEntryDefinition.When.MARK
 	var topic := func(rules: Array) -> Dictionary:
 		return {"npcs": [{"id": "t.npc", "inquiry": {"事": {"rules": rules}}}]}
 	var told: Dictionary = {"say": "我告诉你。", "mark_asker": TOLD}
@@ -349,13 +450,25 @@ func _test_what_it_sees() -> void:
 	var elsewhere: Dictionary = {"services": [{"id": "t.other", "zone": "t.zone", "act": {"acts": [{"steps": [{"mark": TOLD}]}]}}]}
 	var gifts := func(first: Dictionary) -> Dictionary:
 		return {"npcs": [{"id": "t.npc", "accept_object": [first, {"item": "t:letter", "accept": true, "mark_giver": TOLD}]}]}
-	# [what it is, the records, the marks any of which does the step, shut out]
+	var gone := func(until: String, id: StringName = &"t.spawn") -> NpcSpawnDefinition:
+		return NpcSpawnDefinition.new(id, &"t.npc", &"t.map", &"t.zone", [StringName(id + ".1")], 1, "t", 1).with_presence(null, null if until.is_empty() else Reach._when(MARK, until))
+	var nots: JournalEntryDefinition = Reach._when(JournalEntryDefinition.When.ALL, "")
+	nots.parts.assign([Reach._joined(JournalEntryDefinition.When.NOT, [Reach._when(MARK, "t:a"), Reach._when(MARK, "t:b")] as Array[JournalEntryDefinition])])
+	var beside := StoryQuestDefinition.new()
+	beside.quest_id = &"t.beside"
+	beside.line = StoryQuestDefinition.LINE_FACTION
+	beside.starts = Reach._when(MARK, "t:early")
+	beside.excludes.assign([&"t.quest"])
+	# [what it is, the records, the marks any of which does the step, shut out, more: the line's `lapses`,
+	# the `spawns`, a line `beside` it]
 	var rows: Array = [
 		["an answer the player can have first stands before it", [topic.call([early, told]), writes_early], [TOLD], true],
 		["it comes only after the step", [topic.call([early, told]), late], [TOLD], false],
 		["it stands after it", [topic.call([told, early]), writes_early], [TOLD], false],
 		["it asks something more", [topic.call([early.merged({"asker_carries": "t:item"}), told]), writes_early], [TOLD], false],
-		["nothing writes what it asks", [topic.call([early, told])], [TOLD], false],
+		["the code writes what it asks (no data does)", [topic.call([early, told])], [TOLD], true],
+		["what it asks can be taken back", [topic.call([early, told]), writes_early, {"services": [{"id": "t.back", "zone": "t.zone", "act": {"acts": [{"steps": [{"unmark": "t:early"}]}]}}]}], [TOLD], false],
+		["what it asks comes only with the step's own mark", [topic.call([early, told.merged({"marks_asker": ["t:early"]})])], [TOLD], false],
 		["the mark can be had elsewhere", [topic.call([early, told]), writes_early, elsewhere], [TOLD], false],
 		["another mark does the step too", [topic.call([early, told]), writes_early], [TOLD, "t:early"], false],
 		["an act's branch before it", [{"services": [{"id": "t.a", "zone": "t.zone", "act": {"acts": [{"mark": "t:early", "steps": [{"line": "x"}]}, {"steps": [{"mark": TOLD}]}]}}]}, writes_early], [TOLD], true],
@@ -364,28 +477,50 @@ func _test_what_it_sees() -> void:
 		], [TOLD], false],
 		["the same gift taken before it", [gifts.call({"item": "t:letter", "giver_mark": "t:early", "accept": true}), writes_early], [TOLD], true],
 		["another gift taken before it", [gifts.call({"item": "t:other", "giver_mark": "t:early", "accept": true}), writes_early], [TOLD], false],
+		["it wants one who does not hold it", [topic.call([told.merged({"asker_lacks": ["t:early"]})]), writes_early], [TOLD], true],
+		["who tells it goes away for good", [topic.call([told]), writes_early], [TOLD], true, {"spawns": [gone.call("t:early")]}],
+		["who tells it goes away, another of them stays", [topic.call([told]), writes_early], [TOLD], false, {"spawns": [gone.call("t:early"), gone.call("", &"t.other")]}],
+		["who tells it goes away once it is told", [topic.call([told]), writes_early], [TOLD], false, {"spawns": [gone.call(TOLD)]}],
+		["it ends the line", [topic.call([early, told]), writes_early], [TOLD], false, {"lapses": Reach._when(MARK, "t:early")}],
+		["the line ends with something else", [topic.call([early, told]), writes_early], [TOLD], true, {"lapses": nots}],
+		["it begins a line that never runs beside this one", [topic.call([early, told]), writes_early], [TOLD], false, {"beside": beside}],
 	]
 	for row: Array in rows:
-		var made: Object = (get_script() as Script).new()
-		made._reach = Reach.new()
-		for record: Dictionary in row[1]:
-			var from := Reach.Source.new()
-			from.origin = "t/npcs.json" if record.has("npcs") else "t/world.json"
-			made._reach._walk(record, [] as Array[String], from)
-		var step := StoryQuestDefinition.Step.new()
-		step.step_id = &"ask"
-		var parts: Array[JournalEntryDefinition] = []
-		for mark: String in row[2]:
-			parts.append(Reach._when(JournalEntryDefinition.When.MARK, mark))
-		step.condition = Reach._joined(JournalEntryDefinition.When.ANY, parts)
-		var quest := StoryQuestDefinition.new()
-		quest.quest_id = &"t.quest"
-		quest.steps.assign([step])
-		var quests: Array[StoryQuestDefinition] = [quest]
-		made._read(quests, [])
-		made._given.erase("t:early")
+		var more: Dictionary = row[4] if row.size() > 4 else {}
+		var made: Object = _made(row[1], row[2], more)
 		var found: Array[String] = made.shut_out(StoryQuestDefinition.LINE_MAIN)
 		_check(found.size() == (1 if row[3] else 0) and made._judged == 1, "%s: %s (%s)" % [row[0], "shut out" if row[3] else "open", found])
+	# An exception is for one step and one mark: another mark before it is still told.
+	var forgiven: Dictionary[String, Dictionary] = {"t.quest/ask": {"t:early": "t"}}
+	var one: Object = _made([topic.call([early, told]), writes_early], [TOLD])
+	_check(one.shut_out(StoryQuestDefinition.LINE_MAIN, forgiven).is_empty() and one._excused.has("t.quest/ask t:early"), "an exception lets its own mark by, and is needed: %s" % [one._excused])
+	var two: Object = _made([topic.call([early, {"asker_marks": ["t:too"], "say": "早说过了。"}, told]), writes_early, {"services": [{"id": "t.too", "zone": "t.zone", "act": {"acts": [{"steps": [{"mark": "t:too"}]}]}}]}], [TOLD])
+	_check(two.shut_out(StoryQuestDefinition.LINE_MAIN, forgiven).size() == 1, "another mark before it is still told")
+
+
+## The check over made-up `records`, one line of one step done by any of `marks`.
+func _made(records: Array, marks: Array, more: Dictionary = {}) -> Object:
+	var made: Object = (get_script() as Script).new()
+	made._reach = Reach.new()
+	for record: Dictionary in records:
+		var from := Reach.Source.new()
+		from.origin = "t/npcs.json" if record.has("npcs") else "t/world.json"
+		made._reach._walk(record, [] as Array[String], from)
+	var step := StoryQuestDefinition.Step.new()
+	step.step_id = &"ask"
+	var parts: Array[JournalEntryDefinition] = []
+	for mark: String in marks:
+		parts.append(Reach._when(JournalEntryDefinition.When.MARK, mark))
+	step.condition = Reach._joined(JournalEntryDefinition.When.ANY, parts)
+	var quest := StoryQuestDefinition.new()
+	quest.quest_id = &"t.quest"
+	quest.steps.assign([step])
+	quest.lapses = more.get("lapses")
+	var quests: Array[StoryQuestDefinition] = [quest]
+	if more.has("beside"):
+		quests.append(more["beside"])
+	made._read(quests, more.get("spawns", []))
+	return made
 
 
 func _check(ok: bool, label: String) -> void:

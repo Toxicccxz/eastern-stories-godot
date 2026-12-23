@@ -121,10 +121,19 @@ The following version-specific details are the current implementation snapshot d
   body may be younger than the player is now and lie under their earlier name). What only describes
   someone and is not what the content would derive now (an NPC's age, weight or capacity; the name, age or
   gender on a corpse whose victim has no record of its own any more) is taken as saved and noted
-  (`OldPineWorldRestorePreparation.notes`; the Continue logs them). Every refusal's detail names the fact
-  and both values.
+  (`OldPineWorldRestorePreparation.notes`; the Continue logs them). A refusal names the path of the record
+  it is about, and in its detail what is wrong with it where the path alone does not say.
+- Someone no room places (summoned by the story, a bounty's outlaw, a conjured insect, a raised zombie) is
+  never what stops a save: a conjured or raised one, an outlaw, and any of them who is dead is left out of
+  it, fight or no fight; their corpse is kept. What someone left out carries is left out with them. A save
+  from before 2026-12-23 may still hold such things, carried by nobody it knows: Continue drops them and
+  notes it.
 - A failed save says why (DECISIONS「存档没成要说清楚」): the player reads whether the journey or the disk
-  stopped it, and the log keeps the path and the values (manual, automatic, 决战前 and 死前 saves alike).
+  stopped it, and the log keeps the outcome, the path and the detail (manual, automatic, 决战前, 死前 and
+  closing-window saves alike). An autosave moment merely passed over (a doorway, a fight about to begin) is no
+  failure and is not logged. A file is at most 64 MiB (`GameSaveRepository.MAXIMUM_FILE_BYTES`; a new
+  journey is 3.3 MB and grows by about 1.5 KB for each one killed and left lying); a save beyond it counts
+  as the journey's fault, not the disk's.
 - Alive and absent is durable for a summoned, drawn or staged spawn's NPC and for the street's idle
   folk indoors at night (DECISIONS「夜里冷清」; `WorldMapNpcIdle.goes_home_at_night()`, the one rule
   Save's eligibility, the save's own check and Continue read). Continue restores the saved hour and
@@ -172,6 +181,15 @@ The following version-specific details are the current implementation snapshot d
   replacement run on a worker, through the same repository guarantees. Save, Load, the slot list and the end
   of a Session wait for it. An autosave that cannot run is skipped, not queued. The autosave's `.bak` is
   offered as the previous autosave, an explicit recovery.
+- The window closed over a journey (DECISIONS「关窗口先存一份」) is a Save into `auto-v1.json`, whenever the
+  last autosave was: same eligibility, same check, same rotation (the autosave before it becomes the
+  `.bak`), never for a ghost (`OldPineSaveEligibilityResult.Outcome.GHOST`: 系统 → 存档 takes one). The game
+  quits once it is written; one that cannot be taken or written asks the player first. Closed again after
+  fifteen seconds of a save that does not end, it quits. The manual slots and the slot selected are not
+  touched. While New Game's opening card is up there is no journey to lose: the game quits at once and the
+  autosave's slot, which may hold another character's journey, stays as it is. A process ended without that
+  request (a crash, the task manager, the system shutting down before it is done) saves nothing, and the
+  last good files stand.
 - Two more slots are written by the game, never by the player's Save, and listed for Load only once they
   hold something: `keep-v1.json` (决战前, DECISIONS「决战前存档」) and `death-v1.json` (死前存档,
   DECISIONS「死前存档」). As the death card comes up, `auto-v1.json` of the same journey is copied into
@@ -179,7 +197,8 @@ The following version-specific details are the current implementation snapshot d
   full read-back and rotation as a Save; a source that does not read back changes nothing). Only the
   next death replaces it, and not while an earlier corpse of the player still holds things; the
   replaced file becomes its `.bak` (the older `.bak` goes, as on any Save). Apart from the
-  autosave's roll and the 决战前 save, this is the only replacement the game makes by itself.
+  autosave's roll (the closing window's save among it) and the 决战前 save, this is the only
+  replacement the game makes by itself.
 - Load never silently selects `.bak` or `.tmp`. A valid recovery candidate is reported as
   `BACKUP_AVAILABLE`; the Application Shell presents explicit recovery choices through the Host.
 - A running Load is an A/B transaction. Candidate B is independently decoded, validated, composed,

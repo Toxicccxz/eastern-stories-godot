@@ -29,6 +29,9 @@ const MESSAGES: Dictionary[StringName, String] = {
 	&"save.blocked.runtime_not_ready": "旅程还没准备好，暂时不能存档。",
 	&"save.blocked.position": "这里不能存档，挪一步再试。",
 	&"save.blocked.npc_working": "有人正在替你做的事还没完，等一会儿再存档。",
+	# TRANSLATORS: the window is being closed while the player is a ghost, under 退出游戏 / 取消: the game makes
+	# no save by itself then. 「系统」 is the pause menu.
+	&"save.blocked.ghost": "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。",
 	# TRANSLATORS: native (DECISIONS「存档没成要说清楚」): the save's own check found two facts of the
 	# journey that do not agree; the log file (user://logs) says which.
 	&"save.capture_failure": "没能存档：这段旅程里有一处数据对不上，是哪一处已记入日志。",

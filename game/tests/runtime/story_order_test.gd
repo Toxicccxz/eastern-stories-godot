@@ -7,8 +7,11 @@ extends RefCounted
 ## - 第四章: the 宝衣 out of its 冰匣 before the chapter began. Neither 瑷伦 nor the 西厢's 安妮儿 takes it until
 ##   瑷伦 has said where it lay (the 场院's 安妮儿 too: faction_dongfang_b_test); then she does, and the
 ##   chapter ends.
-## - 第六章: 吕隼 beaten before the riders are lent. He falls and lives, comes to, and once 郭承 is fetched
-##   from the 校场 the raid's scene plays; at the 工地 without 郭承 the objective still says to fetch him.
+##   One saved with the 宝衣 given before that rule goes on by itself.
+## - 第六章: 裴照 and 吕隼 beaten before the riders are lent. They fall and live, come to, and once 郭承 is
+##   fetched from the 校场 the raid's scene plays and both have to be beaten again, whatever was written of
+##   them; at the 工地 without 郭承 the objective still says to fetch him. 吕隼 killed in an older save is
+##   back when the player comes there, until the fight there has begun.
 ## - 第六／七章: 番坊's night with the 浪人 before 关北. 卢卡's step is done by what the player already knows,
 ##   and the seventh chapter ends on the 码头.
 const MapPlaces := preload("res://tests/support/map_places.gd")
@@ -21,6 +24,7 @@ const ROBE: StringName = &"native:latemoon/cold_robe"
 const TABLET: StringName = &"native:fanfang/bronze_tablet"
 const GUO: StringName = &"native.npc.guo_cheng"
 const LU_SUN: StringName = &"native.npc.lu_sun"
+const PEI: StringName = &"native.npc.pei_zhao"
 const GATE: StringName = &"guanbei.fence_gate"
 const MIDMORNING: float = 36000.0
 
@@ -35,6 +39,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		trial.free()
 		await tree.process_frame
 	var robe: WorldSessionController = await _session(tree, "先拿宝衣", CharacterState.GENDER_FEMALE)
+	_test_robe_given_before()
 	await _test_robe_first(tree, robe)
 	robe.free()
 	await tree.process_frame
@@ -139,7 +144,7 @@ func _test_robe_first(tree: SceneTree, session: WorldSessionController) -> void:
 	_full(session.player_runtime())
 	var trials: Array[NpcTrial] = manor.npc_life.story_trials_offered(elon)
 	_check(not trials.is_empty() and manor.npc_life.take_story_trial(elon, trials[0]), "the lashes stood")
-	await _settle(tree)
+	await _told(tree, session, manor, elon)
 	session.record_journal()
 	await _refused(tree, session, manor, &"latemoon.npc.room.elon", "你还没答")
 	_ask(session, manor, elon, "为了斩鬼")
@@ -152,7 +157,42 @@ func _test_robe_first(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(StoryQuestLog.is_done(state, GameContent.catalog().story_quest(&"main.chapter4")) and state.quests.has("main.chapter5#started"), "the chapter done, 人证 open")
 
 
-## 第六章 with 吕隼 beaten by the player alone before 程朔 lends anyone.
+## A save from before 瑷伦 and 安妮儿 refused it: the 宝衣 given to either with her three lashes never spoken
+## of. The steps she would have done are done, each with its own words, and the chapter ends; a save that has
+## the steps under their old names keeps what it was told.
+func _test_robe_given_before() -> void:
+	var quests: Array[StoryQuestDefinition] = GameContent.catalog().story_quests()
+	var chapter: StoryQuestDefinition = GameContent.catalog().story_quest(&"main.chapter4")
+	for given: String in ["瑷伦守到决战", "宝衣给了安妮儿"]:
+		var state := CharacterState.new()
+		for key: String in ["main.chapter3#started", "main.chapter3#done", "main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie"]:
+			state.quests[key] = state.quests.size() + 1
+		for mark: String in ["潘军禅说了宝衣", "安妮儿说了等", "冰匣开了", given]:
+			state.marks[mark] = 1
+		_check(StoryQuestLog.current_step(state, chapter).step_id == &"keeper", "%s: such a save waits for 瑷伦" % given)
+		StoryQuestLog.record(state, {}, {}, &"", quests)
+		_check(state.quests.has("main.chapter4/keeper/settled") and state.quests.has("main.chapter4/lashes/spared") and state.quests.has("main.chapter4/question/unasked"), "%s: what she never came to say is passed over" % given)
+		_check(StoryQuestLog.is_done(state, chapter) and state.quests.has("main.chapter5#started") and state.marks.get("宝衣一章", 0) == 1, "%s: the chapter done, 人证 open" % given)
+		var told: Array[String] = _entries(state, &"main.chapter4")
+		_check(told.has("没等瑷伦开口，宝衣已经有了去处。") and not told.any(func(entry: String) -> bool: return entry.contains("接她三鞭") or entry.contains("你接下了瑷伦的三鞭")), "%s: the journal tells no lashes: %s" % [given, told])
+	var older := CharacterState.new()
+	for key: String in ["main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper", "main.chapter4/lashes"]:
+		older.quests[key] = older.quests.size() + 1
+	_check(StoryQuestLog.current_step(older, chapter).step_id == &"question", "a save with the steps' old names stands where it stood")
+	var kept: Array[String] = _entries(older, &"main.chapter4")
+	_check(kept.size() == 5 and kept[3].contains("接她三鞭") and kept[4].begins_with("你接下了瑷伦的三鞭"), "and its journal says what it said: %s" % [kept])
+
+
+func _entries(state: CharacterState, quest_id: StringName) -> Array[String]:
+	for view: StoryQuestLog.Shown in StoryQuestLog.shown(state, GameContent.catalog().story_quests()):
+		if view.quest.quest_id == quest_id:
+			var entries: Array[String] = []
+			entries.assign(view.entries)
+			return entries
+	return []
+
+
+## 第六章 with 裴照 and 吕隼 beaten by the player alone before 程朔 lends anyone.
 func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var walk: Chapter6 = Chapter6.new()
@@ -164,21 +204,34 @@ func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> v
 	session.day_clock().set_day_seconds(MIDMORNING)
 	var site: WorldMapController = MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
 	await _settle(tree)
-	_grow(session)
-	var overseer: NpcRuntimeState = await _beside(tree, session, site, LU_SUN)
-	site.select_npc(overseer.character_id)
-	_check(site.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks 吕隼")
-	overseer.character_state.vitality.current = 1 # TEST-ONLY: one blow from the ground
-	overseer.character_state.vitality.effective = 1
-	_fight_out(session)
-	await _settle(tree)
-	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "吕隼 falls and lives (%s)" % CharacterRuntimeLifeStatus.Value.find_key(overseer.life_status))
+	site = await _test_dead_and_back(tree, session, site)
+	# 裴照 (who may be killed) let go, 吕隼 (who may not) knocked down: each looked at while he lies there, so
+	# the journal writes him down.
+	var overseer: NpcRuntimeState = null
+	var after_knockout: int = BattlePace.after_knockout
+	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK # the choice is offered, as in play
+	for who: StringName in [PEI, LU_SUN]:
+		var beaten: NpcRuntimeState = await _beside(tree, session, site, who)
+		_grow(session)
+		site.select_npc(beaten.character_id)
+		_check(site.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks %s" % who)
+		beaten.character_state.vitality.current = -1 # TEST-ONLY: knocked down
+		session.combat_encounter_coordinator().advance_scheduler(0.0)
+		if session.combat_encounter_coordinator().held_victims().has(beaten.character_id):
+			_check(session.combat_encounter_coordinator().spare_downed(beaten.character_id), "放过 %s" % who)
+		_fight_out(session)
+		await _settle(tree)
+		_check(beaten.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "%s falls and lives (%s)" % [who, CharacterRuntimeLifeStatus.Value.find_key(beaten.life_status)])
+		session.record_journal()
+		overseer = beaten
+	BattlePace.after_knockout = after_knockout
+	_check(state.marks.get("裴照倒了", 0) == 1 and state.marks.get("吕隼倒了", 0) == 1 and not state.marks.has("工地打起来了"), "both written down before the raid: %s" % [state.marks.keys()])
 	for second: int in 300:
 		if overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
 			break
 		session.advance_npc_heartbeat(1.0)
 	await _settle(tree)
-	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and _count_in(session, GATE, LU_SUN) == 1, "he comes to at his post")
+	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and _count_in(session, GATE, LU_SUN) == 1 and _count_in(session, GATE, PEI) == 1, "they come to at their posts")
 	# 借兵, then the 工地 without 郭承: the objective says to fetch him.
 	session.day_clock().set_day_seconds(MIDMORNING)
 	MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
@@ -214,6 +267,11 @@ func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> v
 			break
 		await _beat(tree, session)
 	_check(state.marks.get("工地打起来了", 0) == 1 and coordinator.has_active_encounter() and _count_in(session, GATE, &"native.npc.site_officer_fighting") == 6, "吕隼's 拿下: the fight is on")
+	_check(not state.marks.has("吕隼倒了") and not state.marks.has("裴照倒了"), "beaten before does not count: both to be beaten again")
+	for who: StringName in [PEI, LU_SUN]:
+		for npc: NpcRuntimeState in site.npc_runtimes():
+			if npc.definition().definition_id == who:
+				_check(npc.has_flag(npc.definition().hooks().moods["fighting"].flag()) and coordinator.active_encounter().participant_for(npc.character_id) != null, "%s fights in it, talked down or not" % who)
 	_grow(session)
 	_fight_out(session)
 	for second: int in 2:
@@ -227,6 +285,40 @@ func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> v
 	await _settle(tree)
 	session.record_journal()
 	_check(state.marks.get("踏平了工地", 0) == 1 and _step(session, &"main.chapter6") == &"luca", "the 枷锁 open, 卢卡 next (%s)" % _step(session, &"main.chapter6"))
+	# Killed in the fight, they stay dead: nothing waits for them any more.
+	MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
+	await _settle(tree)
+	MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
+	await _settle(tree)
+	_check(_count_in(session, GATE, LU_SUN) == 0, "吕隼 killed in the raid is not brought back")
+
+
+## 吕隼 dead in a save from before he could only be knocked down: he is at his post again when the player
+## comes back to the 工地, the story still waiting for his word; one it does not wait for (裴照) is not.
+func _test_dead_and_back(tree: SceneTree, session: WorldSessionController, site: WorldMapController) -> WorldMapController:
+	var dead: Dictionary[StringName, StringName] = {}
+	for npc: NpcRuntimeState in site.npc_runtimes():
+		if npc.definition().definition_id in [PEI, LU_SUN]:
+			npc.set_life_status(CharacterRuntimeLifeStatus.Value.DEAD) # TEST-ONLY: as such a save has him
+			npc.set_exists_in_map(false)
+			dead[npc.definition().definition_id] = npc.character_id
+	_check(dead.size() == 2 and _count_in(session, GATE, LU_SUN) == 0, "both dead")
+	WorldStoryPresence.stage(session, site)
+	_check(_count_in(session, GATE, LU_SUN) == 0, "nobody gets up in front of the player")
+	MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
+	await _settle(tree)
+	var back: WorldMapController = MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
+	await _settle(tree)
+	_check(_count_in(session, GATE, LU_SUN) == 1 and _count_in(session, GATE, PEI) == 0, "吕隼 is back at his post, 裴照 is not")
+	for npc: NpcRuntimeState in back.npc_runtimes():
+		match npc.definition().definition_id:
+			LU_SUN:
+				_check(npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and npc.character_id != dead[LU_SUN], "one made anew, as a reset would")
+			PEI:
+				npc.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE) # TEST-ONLY: back for the rest of the test
+				npc.set_exists_in_map(true)
+				back.npcs.runtime_body_for_character(npc.character_id).refresh_runtime_state()
+	return back
 
 
 ## 番坊's night for the 浪人 played before 关北: 安敦 sits in irons on the 码头, 卢卡 has nothing left to tell.
@@ -255,7 +347,7 @@ func _test_ronin_first(tree: SceneTree, session: WorldSessionController) -> void
 	_full(session.player_runtime())
 	var trials: Array[NpcTrial] = dojo.npc_life.story_trials_offered(master)
 	_check(not trials.is_empty() and dojo.npc_life.take_story_trial(master, trials[0]), "his one stroke stood")
-	await _settle(tree)
+	await _told(tree, session, dojo, master)
 	_check(dojo.place_player(&"fanfang.dojo", MapPlaces.service_spot(dojo, &"fanfang.dojo.rest")), "TEST-ONLY: by the mat")
 	await _settle(tree)
 	(dojo.service(&"fanfang.dojo.rest") as ActService).interact()
@@ -331,6 +423,16 @@ func _ask(session: WorldSessionController, map: WorldMapController, npc: NpcRunt
 	if listed:
 		map.ask_selected(topic)
 	session.record_journal()
+
+
+## A stood test told to its last blow (the lines come a blow at a time).
+func _told(tree: SceneTree, session: WorldSessionController, map: WorldMapController, npc: NpcRuntimeState) -> void:
+	await _settle(tree)
+	for second: int in 12:
+		if not map.npc_life.trial_running(npc):
+			break
+		await _beat(tree, session)
+	_check(not map.npc_life.trial_running(npc), "%s: told to the last blow" % npc.character_id)
 
 
 func _beat(tree: SceneTree, session: WorldSessionController) -> void:

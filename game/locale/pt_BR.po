@@ -9912,8 +9912,8 @@ msgstr "cadáver podre"
 msgid "%s的尸体"
 msgstr "cadáver de %s{:o}"
 
-msgid "自动存档失败"
-msgstr "Falha no salvamento automático"
+#~ msgid "自动存档失败"
+#~ msgstr "Falha no salvamento automático"
 
 msgid "已自动存档"
 msgstr "Salvo automaticamente"
@@ -9921,8 +9921,8 @@ msgstr "Salvo automaticamente"
 msgid "已存下「决战前」存档"
 msgstr "O jogo \"Antes da batalha final\" foi salvo"
 
-msgid "「决战前」存档没能存下"
-msgstr "Não foi possível salvar \"Antes da batalha final\""
+#~ msgid "「决战前」存档没能存下"
+#~ msgstr "Não foi possível salvar \"Antes da batalha final\""
 
 msgid "「死前存档」没能存下"
 msgstr "Não foi possível salvar \"Antes da morte\""
@@ -12471,8 +12471,8 @@ msgstr "Ir às obras do Ministério da Guerra, a leste da pradaria (pela porta l
 msgid "草原东边的工地：一道木栅栏，三顶帐篷，两溜民夫棚，土堆得像小山。白衣的武官守着门，监工吕隼拿着名册。"
 msgstr "As obras a leste da pradaria: uma paliçada de madeira, três tendas, duas fileiras de galpões dos peões e terra amontoada como morrinhos. Oficiais de branco guardam o portão; o capataz, Lu Sun, segura a lista."
 
-msgid "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
-msgstr "Arrasar as obras: derrubar os oficiais de branco, o capitão deles, Pei Zhao, e o capataz Lu Sun, e abrir os grilhões diante dos galpões dos peões."
+#~ msgid "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+#~ msgstr "Arrasar as obras: derrubar os oficiais de branco, o capitão deles, Pei Zhao, e o capataz Lu Sun, e abrir os grilhões diante dos galpões dos peões."
 
 msgid "王府的六骑冲进了工地。白衣武官倒了，裴照倒了，吕隼趴在他的名册上。你打开了八副枷锁，八个民夫回营地去了；古冢口的道士丢下车跑了。兵部的文书明天就到京师：槐阳王反了。"
 msgstr "Os seis cavaleiros do príncipe irromperam nas obras. Os oficiais de branco caíram, Pei Zhao caiu, Lu Sun ficou estendido sobre a lista. Você abriu oito pares de grilhões, e oito peões voltaram para o acampamento; os taoístas da entrada do túmulo antigo largaram o carro e fugiram. Os papéis do Ministério chegam amanhã à Capital: o Príncipe de Huaiyang se rebelou."
@@ -13425,11 +13425,11 @@ msgstr "Aqui não é possível salvar. Dê um passo e tente de novo."
 msgid "有人正在替你做的事还没完，等一会儿再存档。"
 msgstr "Alguém ainda está fazendo algo por você. Espere um momento e salve."
 
-msgid "无法整理当前旅程以便存档。"
-msgstr "Não foi possível preparar a jornada atual para salvar."
+#~ msgid "无法整理当前旅程以便存档。"
+#~ msgstr "Não foi possível preparar a jornada atual para salvar."
 
-msgid "存档无法写入。"
-msgstr "Não foi possível gravar o jogo salvo."
+#~ msgid "存档无法写入。"
+#~ msgstr "Não foi possível gravar o jogo salvo."
 
 msgid "上次存档之后的进度可能会丢失。"
 msgstr "O progresso desde o último salvamento pode ser perdido."
@@ -19104,8 +19104,8 @@ msgstr "A velha sem nome falou da filha: aquela assassina mascarada. Quer que vo
 msgid "老妇的女儿在哪，要看第四章有没有那一夜。"
 msgstr "Onde está a filha da velha depende de aquela noite ter acontecido ou não no capítulo 4."
 
-msgid "宝衣没有出庄，那一夜没有来。她还在内书房里，蒙着面。"
-msgstr "A túnica não saiu do solar, e aquela noite não veio. Ela continua no Escritório interno, de rosto coberto."
+#~ msgid "宝衣没有出庄，那一夜没有来。她还在内书房里，蒙着面。"
+#~ msgstr "A túnica não saiu do solar, e aquela noite não veio. Ela continua no Escritório interno, de rosto coberto."
 
 msgid "那一夜之后，她再没有进过庄门。"
 msgstr "Depois daquela noite, ela nunca mais passou pelo portão do solar."
@@ -38722,8 +38722,8 @@ msgstr "Se não souber para onde ir, procure alguém e escolha \"Perguntar\". As
 msgid "菜单有八页：角色、武学、背包、任务、地图、声望、百科、系统。地图页是一张沙盘，走过的地方都立着模型；说明卡上列着师父、商店、悬赏榜，点一行就给你指路。"
 msgstr "O menu tem oito páginas: Personagem, Artes marciais, Mochila, Missões, Mapa, Renome, Códice e Sistema. A página Mapa é uma maquete, com um modelo erguido em cada lugar por onde você passou; o cartão de informações lista Shifus, lojas e quadros de recompensas, e um clique numa linha mostra o caminho."
 
-msgid "系统页里有三个存档位。换地图、打完一仗也会自动存一份，死了可以回到那里。"
-msgstr "A página Sistema tem três espaços para salvar. O jogo também salva sozinho ao trocar de mapa ou terminar uma luta, e, se você morrer, pode voltar a esse ponto."
+#~ msgid "系统页里有三个存档位。换地图、打完一仗也会自动存一份，死了可以回到那里。"
+#~ msgstr "A página Sistema tem três espaços para salvar. O jogo também salva sozinho ao trocar de mapa ou terminar uma luta, e, se você morrer, pode voltar a esse ponto."
 
 msgid "先做什么"
 msgstr "Por onde começar"
@@ -46371,8 +46371,8 @@ msgstr "A comida ou a água está quase no fim. Sem comida, a Força interior de
 msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
 msgstr "Agora você é um fantasma, diante do Portão dos Fantasmas. Quando o Impermanente Branco terminar de falar, ele devolve você ao mundo dos vivos; \"Continuar\", no cartão de estado, apressa a próxima fala dele. Se você se afastar e voltar, ele começa de novo."
 
-msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
-msgstr "O jogo acabou de salvar sozinho: ele faz isso ao trocar de mapa ou terminar uma luta. A página Sistema do menu tem ainda três espaços para salvar, onde você pode salvar quando quiser."
+#~ msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+#~ msgstr "O jogo acabou de salvar sozinho: ele faz isso ao trocar de mapa ou terminar uma luta. A página Sistema do menu tem ainda três espaços para salvar, onde você pode salvar quando quiser."
 
 msgid "身上已有 %d"
 msgstr "Você já tem %d"
@@ -53228,3 +53228,90 @@ msgstr "Ainda batendo? Acordou todos os hóspedes lá de cima!"
 
 msgid "正好，叫他们下来挑壶！"
 msgstr "Ótimo! Mande todos descerem para escolher uma chaleira!"
+
+msgid "没能存档：这段旅程里有一处数据对不上，是哪一处已记入日志。"
+msgstr "Não foi possível salvar: um dado desta jornada não bate com os outros. O registro diz qual."
+
+msgid "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
+msgstr "Não foi possível gravar o jogo salvo no disco. Veja se ainda há espaço no disco e se outro programa está usando o arquivo."
+
+msgid "自动存档失败，原因已记入日志"
+msgstr "Falha no salvamento automático; o registro diz por quê"
+
+msgid "「决战前」存档没能存下，原因已记入日志"
+msgstr "Não foi possível salvar \"Antes da batalha final\"; o registro diz por quê"
+
+msgid "程不平看过文书和抄本：印是兵部的，令不是先帝的。案子当堂就审了。"
+msgstr "Cheng Buping leu os documentos e a cópia: o selo é do Ministério da Guerra, a ordem não é do falecido imperador. O caso foi julgado ali mesmo, no tribunal."
+
+msgid "去王府前院东边的校场叫上郭承。他点六骑，跟着你去工地。"
+msgstr "Ir ao pátio de armas, a leste do pátio da frente do príncipe, e chamar Guo Cheng. Ele escolhe seis cavaleiros e vai com você às obras."
+
+msgid "郭承冲校场吼了一声，六个人应声出列。六骑听你的，他跟着你走。"
+msgstr "Guo Cheng gritou uma ordem no pátio de armas e seis homens saíram da fileira. Os seis cavaleiros estão às suas ordens, e ele vai com você."
+
+#~ msgid "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟着你的，回校场找他）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+#~ msgstr "Arrasar as obras: assim que Guo Cheng chegar ao portão da paliçada, os seis cavaleiros entram a galope (se ele não estiver com você, volte ao pátio de armas para buscá-lo). Derrubar os oficiais de branco, o capitão deles, Pei Zhao, e o capataz Lu Sun, e abrir os grilhões diante dos galpões dos peões."
+
+msgid "番坊你已经去过了：浪人替你偷出了铜牒，市舶司把大秦人清了出去。会首安敦戴着枷，在番坊的码头。"
+msgstr "Você já esteve no Bairro Estrangeiro: os ronin roubaram a tabuleta de cobre para você, e a alfândega marítima expulsou a gente de Daqin. O chefe da irmandade, Andun, está no cais do Bairro Estrangeiro, com as mãos presas numa canga."
+
+msgid "衣先拿着。我问你的那句，你还没答：你拿它去做什么？"
+msgstr "Fique com a túnica por enquanto. Você ainda não respondeu à minha pergunta: o que vai fazer com ela?"
+
+msgid "衣先收好，我不接。该问的你还没问，该接的你还没接。"
+msgstr "Guarde a túnica; eu não vou recebê-la. Você ainda não perguntou o que precisa perguntar nem recebeu o que precisa receber."
+
+msgid "守衣人还没松口，这衣就不算你的。先去东厢问过她，再拿来给我。"
+msgstr "A guardiã ainda não disse sim, então esta túnica não é sua. Primeiro pergunte a ela na ala leste, depois traga-a para mim."
+
+msgid "守衣人还没松口，这衣就不算你的。先回晚月庄，去东厢问过她。"
+msgstr "A guardiã ainda não disse sim, então esta túnica não é sua. Primeiro volte ao Solar da Lua Tardia e pergunte a ela na ala leste."
+
+msgid "你把穿灵收在身边，剑身上的霜一点一点化了。你使惯的不是剑，握紧自己的兵器迎上去。\n"
+msgstr "Você guarda Trespassa-Almas junto de si, e a geada da lâmina vai derretendo pouco a pouco. O seu caminho não é a espada: você aperta a sua própria arma e vai ao encontro.\n"
+
+msgid "系统页里有三个存档位。换地图、打完一仗、关掉窗口时也会自动存一份，死了可以回到那里。"
+msgstr "A página Sistema tem três espaços para salvar. O jogo também salva sozinho ao trocar de mapa, terminar uma luta ou fechar a janela, e, se você morrer, pode voltar a esse ponto."
+
+msgid "刚才自动存了一份：换地图、打完一仗、关掉窗口都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "O jogo acabou de salvar sozinho: ele faz isso ao trocar de mapa, terminar uma luta ou fechar a janela. A página Sistema do menu tem ainda três espaços para salvar, onde você pode salvar quando quiser."
+
+msgid "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。"
+msgstr "Enquanto você é um fantasma, não há salvamento automático. Para guardar este momento, cancele primeiro e salve manualmente em \"Sistema\"."
+
+msgid "你先把{item}里的东西取了出来。"
+msgstr "Primeiro você tira o que há em {item}{:o}."
+
+msgid "没等瑷伦开口，宝衣已经有了去处。"
+msgstr "Antes que Ailun dissesse qualquer coisa, a túnica já tinha destino."
+
+msgid "那三鞭，瑷伦没有抽。"
+msgstr "Aquelas três chicotadas, Ailun nunca as deu."
+
+msgid "拿它去做什么，她也没有问。"
+msgstr "Ela também não perguntou o que você ia fazer com a túnica."
+
+msgid "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟上来的，回去找他，他在你们分开的地方等着）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+msgstr "Arrasar as obras: assim que Guo Cheng chegar ao portão da paliçada, os seis cavaleiros entram a galope (se ele ficou para trás, volte para buscá-lo: ele espera onde vocês se separaram). Derrubar os oficiais de branco, o capitão deles, Pei Zhao, e o capataz Lu Sun, e abrir os grilhões diante dos galpões dos peões."
+
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。盾坊空了，这一课没能学完。"
+msgstr "A gente de Daqin foi expulsa do Bairro Estrangeiro, e Lívia embarcou com o pessoal da Irmandade. A oficina de escudos ficou vazia; esta lição nunca foi concluída."
+
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。崖上的事，就停在了这里。"
+msgstr "A gente de Daqin foi expulsa do Bairro Estrangeiro, e Lívia embarcou com o pessoal da Irmandade. O que começou na falésia parou ali."
+
+msgid "瑷伦和宝衣留在了湖底的冰里。东厢空着。"
+msgstr "Ailun e a túnica ficaram no gelo, no fundo do lago. A ala leste está vazia."
+
+msgid "瑷伦守住了宝衣，那一夜没有来。老妇的女儿还在内书房里，蒙着面。"
+msgstr "Ailun guardou a túnica, e aquela noite não veio. A filha da anciã continua no Escritório interno, de rosto coberto."
+
+msgid "不用了。官府的船，不收钱。"
+msgstr "Não precisa mais. O navio é do governo: não cobra."
+
+msgid "吕隼还站着，名册塞在怀里，刀横在你和木桩中间。先打。\n"
+msgstr "Lu Sun ainda está de pé, com o registro enfiado na roupa e o sabre entre você e as estacas. Primeiro, a luta.\n"
+
+msgid "六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\n"
+msgstr "Os seis oficiais caíram, mas o capitão deles, Pei Zhao, ainda está de pé, com a ponta da espada voltada para você. Primeiro, a luta.\n"

@@ -1168,7 +1168,7 @@ func _entering(destination: WorldResidentMapController) -> void:
 	if walking_in():
 		walk_onto_road(destination.map_id())
 	# The story's stage on the map the player comes onto (DECISIONS「剧情演出」).
-	WorldStoryPresence.stage(self, destination as WorldMapController)
+	WorldStoryPresence.arrive(self, destination as WorldMapController)
 	# NPC 活起来 D (DECISIONS「夜里冷清」): the street's idle folk where the hour puts them.
 	if destination is WorldMapController:
 		(destination as WorldMapController).npc_idle.judge_night()
@@ -1658,7 +1658,7 @@ func activate_restore_candidate() -> bool:
 		_day.set_day_seconds(_restore_preparation.day_seconds)
 		_played_seconds = float(_restore_preparation.played_seconds)
 		_sky.set_state(_restore_preparation.sky_level, _restore_preparation.sky_minutes_left)
-	WorldStoryPresence.stage(self, map as WorldMapController)
+	WorldStoryPresence.arrive(self, map as WorldMapController)
 	# NPC 活起来 D (DECISIONS「夜里冷清」): the street's idle folk where the hour puts them.
 	if map is WorldMapController:
 		(map as WorldMapController).npc_idle.judge_night(false)
@@ -2219,7 +2219,7 @@ func _activate_first_map(map_id: StringName) -> bool:
 	_note_recent_map(map_id)
 	first.set_restore_staging(false)
 	active_map_slot.add_child(first)
-	WorldStoryPresence.stage(self, first as WorldMapController)
+	WorldStoryPresence.arrive(self, first as WorldMapController)
 	# NPC 活起来 D (DECISIONS「夜里冷清」): the street's idle folk where the hour puts them.
 	if first is WorldMapController:
 		(first as WorldMapController).npc_idle.judge_night(false)

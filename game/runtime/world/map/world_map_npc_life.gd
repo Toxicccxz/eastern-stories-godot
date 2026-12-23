@@ -975,8 +975,12 @@ func _followers_follow(left_zone_id: StringName, zone_id: StringName) -> void:
 		var spot: Vector2 = npc_walker().follower_spot(npc.character_id, location)
 		npc_walker().cancel(npc.character_id)
 		# No way through (a door shut behind the player): it stays behind, as go.c's
-		# valid_leave() would keep it; one that follows every way (F2) is simply beside them.
-		if not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot, _map.player_body.global_position):
+		# valid_leave() would keep it; one that follows every way (F2) is simply beside them. Where the
+		# spot clear of the doorway has no way to it, any free one beside the player will do.
+		if (
+			not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot, _map.player_body.global_position)
+			and not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), npc_walker().spot_beside(npc.character_id, location), _map.player_body.global_position)
+		):
 			if follows_every_way(npc):
 				lead_followers(left_zone_id, zone_id)
 			continue

@@ -535,6 +535,12 @@
 					"rules": [
 						{
 							"asker_marks": [
+								"大秦人被清走"
+							],
+							"say": "不用了。官府的船，不收钱。"
+						},
+						{
+							"asker_marks": [
 								"卢卡在番坊见到你"
 							],
 							"say": "到了。走了一个月。"
@@ -2398,16 +2404,19 @@
 							"summon": "guanbei.fence_gate.officers_fighting"
 						},
 						{
-							"by": "native.npc.pei_zhao"
-						},
-						{
-							"say": "二十年前就该把你们这些人都料理干净。", "shot": "near"
+							"unmark": "吕隼倒了"
 						},
 						{
 							"npc_mood": "fighting"
 						},
 						{
-							"by": "native.npc.lu_sun"
+							"by": "native.npc.pei_zhao"
+						},
+						{
+							"unmark": "裴照倒了"
+						},
+						{
+							"say": "二十年前就该把你们这些人都料理干净。", "shot": "near"
 						},
 						{
 							"npc_mood": "fighting"
@@ -2458,16 +2467,19 @@
 							"summon": "guanbei.fence_gate.officers_fighting"
 						},
 						{
-							"by": "native.npc.pei_zhao"
-						},
-						{
-							"say": "二十年前就该把你们这些人都料理干净。"
+							"unmark": "吕隼倒了"
 						},
 						{
 							"npc_mood": "fighting"
 						},
 						{
-							"by": "native.npc.lu_sun"
+							"by": "native.npc.pei_zhao"
+						},
+						{
+							"unmark": "裴照倒了"
+						},
+						{
+							"say": "二十年前就该把你们这些人都料理干净。"
 						},
 						{
 							"npc_mood": "fighting"

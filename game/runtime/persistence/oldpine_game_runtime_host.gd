@@ -159,6 +159,11 @@ static func _log_failed(which: String, saved: GameSaveResult) -> void:
 	push_warning("%s: %s %s %s" % [which, GameSaveResult.Outcome.keys()[saved.outcome], saved.path, saved.detail])
 
 
+## The same of one that was not begun.
+static func _log_refused(which: String, refused: OldPineSaveEligibilityResult) -> void:
+	push_warning("%s: not begun, %s %s %s" % [which, OldPineSaveEligibilityResult.Outcome.keys()[refused.outcome], refused.subject_id, refused.detail])
+
+
 ## Waits for the autosave, the 决战前 save and the 死前存档 copy under way.
 func _wait_saves() -> void:
 	if _autosave != null:
@@ -305,8 +310,7 @@ func _on_keep_save(session: WorldSessionController) -> void:
 		if failed != null:
 			_log_failed("kept save", failed)
 		else:
-			var refused: OldPineSaveEligibilityResult = OldPineSaveEligibility.inspect(session)
-			push_warning("kept save: not begun, %s %s %s" % [OldPineSaveEligibilityResult.Outcome.keys()[refused.outcome], refused.subject_id, refused.detail])
+			_log_refused("kept save", OldPineSaveEligibility.inspect(session))
 		_current_session.shared_ui().toasts().push(tr("「决战前」存档没能存下，原因已记入日志"))
 
 
@@ -455,13 +459,17 @@ func request_save(slot_id: StringName = &"") -> bool:
 ## The window is being closed over the journey (DECISIONS「关窗口先存一份」): what 存档 does, into the
 ## autosave's slot, at once and whenever the last one was; the slot the player saves in stays theirs.
 ## Ends in save_completed. False when there is nothing to wait for: last_save_result() then says what
-## refused it, or is null where the autosave's slot takes none (a ghost, GameAutosave; or no autosave).
+## refused it, or is null where there is no autosave.
 func request_closing_save() -> bool:
 	_last_save = null
-	if _current_session == null or GameContent.catalog().pacing().autosave_min_seconds <= 0 or _current_session.player_runtime() == null or _current_session.player_runtime().state.ghost:
+	if _current_session == null or GameContent.catalog().pacing().autosave_min_seconds <= 0 or _current_session.player_runtime() == null:
 		return false
 	var eligibility: OldPineSaveEligibilityResult = OldPineSaveEligibility.inspect(_current_session, true)
+	# The autosave's slot is always someone alive (GameAutosave).
+	if eligibility.allowed() and _current_session.player_runtime().state.ghost:
+		eligibility = OldPineSaveEligibilityResult.block(OldPineSaveEligibilityResult.Outcome.GHOST, _current_session.player_runtime().character_id)
 	if not eligibility.allowed():
+		_log_refused("closing save", eligibility)
 		_last_save = OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED)
 		_last_save.eligibility = eligibility
 		return false

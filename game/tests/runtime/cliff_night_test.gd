@@ -55,6 +55,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
+	_test_cut_short()
 	var session: WorldSessionController = await _session(tree)
 	await _test_stay(tree, session)
 	session.free()
@@ -111,7 +112,11 @@ func _test_data() -> void:
 	var named: Array[String] = []
 	for service_id: String in [String(BENCH), String(SHIELDS), String(BRAZIER)]:
 		_marks_in(_record("res://data/fanfang/world.json", "services", service_id), named)
-	_marks_in(_record("res://data/story/region_cliff_hut.json", "quests", String(QUEST)), named)
+	# (The quest's `lapses` too is the guild's, as her spawns' `until`: 大秦人被清走.)
+	var line: Dictionary = _record("res://data/story/region_cliff_hut.json", "quests", String(QUEST))
+	_check((line.get("lapses", {}) as Dictionary).get("when") == {"mark": "大秦人被清走"}, "the line is cut short once the guild is cleared out")
+	line.erase("lapses")
+	_marks_in(line, named)
 	var cliff_spawn: Dictionary = _record("res://data/fanfang/spawns.json", "spawns", "native.cliff_hut.livia")
 	# (The cliff's `until` is her bench's: 安敦's 大秦人被清走, the guild's side, not hers.)
 	_check(cliff_spawn.get("until") == {"mark": "大秦人被清走"}, "on the cliff only while the guild is: until as at her bench and 安敦's")
@@ -123,6 +128,29 @@ func _test_data() -> void:
 	_marks_in(calls, named)
 	_check(named.size() >= 20 and named.all(func(mark: String) -> bool: return Livia.HERS.has(mark)), "the night's marks are hers: %s" % [named])
 	_check(named.all(func(mark: String) -> bool: return not CHAPTER7.has(mark)), "none of chapter 7's")
+
+
+## DECISIONS「主线换个先后也走得通」: the 大秦人 cleared out of 番坊 with her lesson or her night half done: she is
+## gone with them, and the 任务 page says so instead of waiting for her; what was done before stays done.
+func _test_cut_short() -> void:
+	var quests: Array[StoryQuestDefinition] = GameContent.catalog().story_quests()
+	for row: Array in [[&"region.shield_workshop", "莉维娅看过你", "学了展翼", "盾坊空了"], [QUEST, "答应了莉维娅", "崖上告辞了", "崖上的事"]]:
+		var quest: StoryQuestDefinition = GameContent.catalog().story_quest(row[0])
+		var state := CharacterState.new()
+		state.marks[row[1]] = 1
+		StoryQuestLog.record(state, {}, {}, &"", quests)
+		_check(StoryQuestLog.is_started(state, quest) and not StoryQuestLog.is_lapsed(state, quest), "%s: begun, waiting for her" % row[0])
+		var finished: CharacterState = CharacterState.new()
+		for mark: String in [row[1], row[2], "盾扔下崖了", "大秦人被清走"]:
+			finished.marks[mark] = 1
+		state.marks["大秦人被清走"] = 1
+		StoryQuestLog.record(state, {}, {}, &"", quests)
+		_check(StoryQuestLog.is_lapsed(state, quest) and StoryQuestLog.lapsed_text(state, quest).contains(row[3]), "%s: cut short, and says why" % row[0])
+		finished.marks.erase("大秦人被清走")
+		StoryQuestLog.record(finished, {}, {}, &"", quests)
+		finished.marks["大秦人被清走"] = 1
+		StoryQuestLog.record(finished, {}, {}, &"", quests)
+		_check(StoryQuestLog.is_done(finished, quest) and not StoryQuestLog.is_lapsed(finished, quest), "%s: done before, it stays done" % row[0])
 
 
 ## A grown 铁盾会 disciple who learned 「展翼」: back in the 盾坊 she has something to say; at the bench,

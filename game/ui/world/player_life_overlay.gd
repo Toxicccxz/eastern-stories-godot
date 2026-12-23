@@ -137,6 +137,11 @@ func card_shown() -> bool:
 	return _card_held
 
 
+## The card up is New Game's opening scroll.
+func opening_shown() -> bool:
+	return _opening != null
+
+
 func _process(delta: float) -> void:
 	if _session == null or not _session.is_initialized():
 		visible = false

@@ -4,12 +4,15 @@ extends RefCounted
 ## game quits, as before; over one the journey is saved into the autosave's slot and the game quits
 ## without a word, whatever the shell has open over it and wherever the focus is; where it cannot be
 ## saved (a fight, a ghost, a disk that refuses) the question 返回主菜单 asks comes up, with the
-## reason, and 取消 gives the journey back untouched.
+## reason, and 取消 gives the journey back untouched. On New Game's opening card nothing has happened
+## yet: it quits and leaves the autosave there was. As the shipped game does it too: the save on its
+## worker thread, an autosave under way, a map's world going up over frames.
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const InputPaths := preload("res://tests/application/input_paths_test.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 const RETURN_LINE: String = "上次存档之后的进度可能会丢失。"
+const FRAME_IDLE_MS: int = 8
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -45,20 +48,23 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	shell.lifecycle_adapter().set_capability(InputPaths.DesktopWindow.new())
 	_check(not tree.auto_accept_quit, "with it, the shell does")
 	await _test_no_journey(tree, shell)
-	shell.runtime_host().opening_card = false
 	shell.player_name_edit.text = "关窗"
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.submit_new_game_setup(), "New Game")
+	_test_not_begun(tree, shell, "the journey being made")
 	await _until(tree, func() -> bool: return shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING)
 	var session: WorldSessionController = shell.runtime_host().current_session()
 	if _check(session != null, "a journey"):
+		await _test_opening_card(tree, shell, session)
 		await _test_saved_then_quit(tree, shell, session)
+		await _test_closed_again_over_a_long_save(tree, shell)
 		await _test_over_what_is_open(tree, shell)
 		await _test_window_not_in_front(tree, shell)
 		await _test_during_a_save(tree, shell)
 		await _test_disk_refuses(tree, shell, session)
 		await _test_ghost(tree, shell, session)
 		await _test_no_autosave(tree, shell)
+		await _test_as_shipped(tree, shell, session)
 		await _test_fight(tree, shell, session)
 	shell.queue_free()
 	await _frames(tree, 2)
@@ -79,6 +85,41 @@ func _test_no_journey(tree: SceneTree, shell: ApplicationShellController) -> voi
 	_close(tree)
 	_check(_quits(shell) == 1 and _files.files.is_empty(), "while naming a character: at once, no file written")
 	await _frames(tree, 1)
+
+
+## Before the journey begins there is none to save: closed at once, no file written.
+func _test_not_begun(tree: SceneTree, shell: ApplicationShellController, when: String) -> void:
+	_close(tree)
+	_check(_quits(shell) == 1 and _files.files.is_empty(), "%s: closed at once, no file written" % when)
+
+
+## The opening card waits, then is up, then is gone: only then is there something to save. The slot may
+## hold the journey of the character before this one.
+func _test_opening_card(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
+	var auto: String = _auto_path(shell)
+	_check(session.opening_card_due() or session.shared_ui().life_overlay.opening_shown(), "the opening card is due")
+	_test_not_begun(tree, shell, "the opening card due")
+	await _until(tree, func() -> bool: return session.shared_ui().life_overlay.opening_shown() and session.shared_ui().life_overlay.card_shown())
+	_files.files[auto] = "another's journey".to_utf8_buffer() # TEST-ONLY
+	_close(tree)
+	_check(_quits(shell) == 1 and _files.files.size() == 1 and _files.files[auto].get_string_from_utf8() == "another's journey", "the opening card up: closed at once, the autosave there was untouched")
+	_files.files.clear()
+	session.shared_ui().life_overlay.go_on()
+	await _frames(tree, 3)
+	_check(not session.shared_ui().life_overlay.opening_shown() and not session.opening_card_due(), "继续: the journey begins")
+
+
+## A save that never ends does not keep the window open: closed again after a long while, it is gone.
+func _test_closed_again_over_a_long_save(tree: SceneTree, shell: ApplicationShellController) -> void:
+	shell.request_close(100_000)
+	_check(shell.shell_state().mode() == ApplicationShellState.Mode.SAVING, "正在存档……")
+	shell.request_close(100_000 + ApplicationShellController.SAVING_TOO_LONG_MS - 1)
+	_check(_quits(shell) == 0, "closed again while a save may still take: waited for")
+	shell.request_close(100_000 + ApplicationShellController.SAVING_TOO_LONG_MS)
+	_check(_quits(shell) == 1, "closed again after %d s: gone" % (ApplicationShellController.SAVING_TOO_LONG_MS / 1000))
+	await _saved(tree, shell)
+	_quits(shell)
+	await _play_on(tree, shell)
 
 
 ## On the road: the world as it stands is in the autosave's slot, only there, and the game quits.
@@ -166,15 +207,53 @@ func _test_disk_refuses(tree: SceneTree, shell: ApplicationShellController, sess
 	await _play_on(tree, shell)
 
 
-## The autosave's slot is always someone alive: a ghost is asked, and can save on 系统.
+## The autosave's slot is always someone alive: a ghost is asked and told so, and can save on 系统.
 func _test_ghost(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
 	session.player_runtime().state.ghost = true # TEST-ONLY
 	_files.files.clear()
 	_close(tree)
-	_check(_asks(shell) and not shell.result_prompt.detail.visible and _files.files.is_empty(), "a ghost: asked at once, nothing written")
+	_check(_asks(shell) and shell.result_prompt.detail.visible and shell.result_prompt.detail.text == "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。" and _files.files.is_empty(), "a ghost: asked at once, saying what to do, nothing written: %s" % shell.result_prompt.detail.text)
 	_check(shell.dismiss_current_result() and shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING and not tree.paused, "取消: on the road again")
+	_check(shell.request_pause() and shell.request_save_from_pause(), "系统 → 存档, as it says")
+	await _until(tree, func() -> bool: return shell.shell_state().mode() != ApplicationShellState.Mode.SAVING)
+	_check(_files.files.size() > 0 and not _files.files.has(_auto_path(shell)), "takes a ghost, in the player's own slot: %s" % [_files.files.keys()])
 	session.player_runtime().state.ghost = false
-	await _frames(tree, 1)
+	await _play_on(tree, shell)
+
+
+## As the shipped game has it (DECISIONS「加载画面」「手感」): saves on a worker thread, a map's world built
+## over frames. An autosave being written is waited for, and the close's own comes after it; a world
+## still going up is no reason to ask.
+func _test_as_shipped(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
+	TestFeel.use_shipped()
+	_files.files.clear()
+	session.player_runtime().state.progression.combat_experience = 1111
+	var next_moment: int = Time.get_ticks_msec() + 3_600_000
+	_check(shell.runtime_host().autosave().begin(session, next_moment) and shell.runtime_host().autosave().running(), "an autosave under way")
+	session.player_runtime().state.progression.combat_experience = 2222 # TEST-ONLY: something happened since
+	_close(tree)
+	_check(_quits(shell) == 0 and shell.shell_state().mode() == ApplicationShellState.Mode.SAVING, "closed meanwhile: not yet")
+	await _saved(tree, shell)
+	_check(_quits(shell) == 1 and _saved_experience(_auto_path(shell)) == 2222, "the close's own save comes last: %d" % _saved_experience(_auto_path(shell)))
+	await _play_on(tree, shell)
+
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var chain: Array[PortalDefinition] = MapPlaces.portal_chain(map.map_id(), MapPlaces.map_of(&"snow.square"))
+	if session.player_runtime().world_location().zone_id != chain[0].source_zone_id:
+		await MapPlaces.drive_to_zone(tree, map, chain[0].source_zone_id)
+	await MapPlaces.take_passage(tree, map, chain[0].portal_id)
+	await _until(tree, func() -> bool: return session.world_building(), 240)
+	_check(session.world_building() and session.active_map_id() == MapPlaces.map_of(&"snow.square"), "out onto the street, its world going up")
+	_files.files.clear()
+	_close(tree)
+	await _saved(tree, shell)
+	var read: GameSaveResult = GameSaveJsonCodec.decode(_files.files.get(_auto_path(shell), PackedByteArray()).get_string_from_utf8())
+	_check(_quits(shell) == 1 and read.succeeded() and read.snapshot.player.world_location.map_id == session.active_map_id(), "closed over it: saved on the street and gone")
+	await _play_on(tree, shell)
+	await _until(tree, func() -> bool: return not session.world_building() and not session.world_time_held())
+	_check(not session.world_building() and not session.world_time_held(), "the street goes up to the end after it")
+	TestFeel.restore()
+	_check(await MapPlaces.go_to(tree, session, &"snow.inn.main_floor") != null, "back into the inn")
 
 
 ## With no autosave in the pacing (ES2, and every other suite) there is no slot to save in: asked.
@@ -239,8 +318,13 @@ func _asks(shell: ApplicationShellController) -> bool:
 	return shell.shell_state().mode() == ApplicationShellState.Mode.RESULT and shell.result_prompt.is_asking() and shell.last_result() != null and shell.last_result().operation() == ApplicationOperationResult.Operation.QUIT
 
 
+## Saved or refused. A save on a worker thread is left the idle a frame of the game leaves it: under
+## --fixed-fps the frames come back to back and starve it.
 func _saved(tree: SceneTree, shell: ApplicationShellController) -> void:
-	await _until(tree, func() -> bool: return _exit.asked > 0 or shell.shell_state().mode() == ApplicationShellState.Mode.RESULT)
+	await _until(tree, func() -> bool:
+		if GameContent.catalog().pacing().feel.map_loading_slice_seconds > 0.0:
+			OS.delay_msec(FRAME_IDLE_MS)
+		return _exit.asked > 0 or shell.shell_state().mode() == ApplicationShellState.Mode.RESULT)
 
 
 ## TEST-ONLY: the game did not quit after all; the world goes on from wherever the shell stands.
