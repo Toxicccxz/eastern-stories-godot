@@ -111,7 +111,7 @@ func _test_self(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(ended == [true], "the journey ends with it (%s)" % [ended])
 
 
-## Every card's title and lines as shown, going on through them.
+## Every page's title and lines as shown, going on through them.
 func _read_all(tree: SceneTree, overlay: EpilogueOverlay) -> Array[String]:
 	var seen: Array[String] = []
 	for frame: int in 30:
@@ -120,9 +120,9 @@ func _read_all(tree: SceneTree, overlay: EpilogueOverlay) -> Array[String]:
 		await tree.process_frame
 	while overlay.active() and overlay.card_index() >= 0:
 		seen.append(overlay.shown_title() + "\n" + overlay.shown_lines())
-		var at: int = overlay.card_index()
+		var shown: int = overlay.pages_shown()
 		overlay.advance()
-		if overlay.card_index() == at:
+		if overlay.pages_shown() == shown:
 			break
 	return seen
 
