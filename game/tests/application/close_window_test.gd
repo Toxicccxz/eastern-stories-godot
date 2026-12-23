@@ -6,13 +6,15 @@ extends RefCounted
 ## saved (a fight, a ghost, a disk that refuses) the question 返回主菜单 asks comes up, with the
 ## reason, and 取消 gives the journey back untouched. On New Game's opening card nothing has happened
 ## yet: it quits and leaves the autosave there was. As the shipped game does it too: the save on its
-## worker thread, an autosave under way, a map's world going up over frames.
+## worker thread, an autosave under way, a map's world going up over frames. A disk that never answers
+## does not hold the window: closed again after a long while, the process ends.
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const InputPaths := preload("res://tests/application/input_paths_test.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/application/application_shell.tscn")
 const RETURN_LINE: String = "上次存档之后的进度可能会丢失。"
 const FRAME_IDLE_MS: int = 8
+const ENDED_FOR_GOOD: String = "res://tests/run_end_now_process.gd"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -20,18 +22,32 @@ var _files: DiskThatRefuses
 var _exit: CountedExit
 
 
-## TEST-ONLY: the game would quit here.
+## TEST-ONLY: the game would quit here, or be ended there and then.
 class CountedExit extends ApplicationExitCapability:
 	var asked: int = 0
+	var ended: int = 0
 
 	func request_quit(_tree: SceneTree) -> void:
 		asked += 1
 
+	func end_now(_tree: SceneTree) -> void:
+		ended += 1
+
 
 class DiskThatRefuses extends ShellTests.MemoryFiles:
+	## However long the disk is told to keep a write, the suite is not held for good by it.
+	const LONGEST_MS: int = 12000
 	var full: bool = false
+	## A write does not come back while this is set; `kept` while one waits.
+	var stuck: bool = false
+	var kept: bool = false
 
 	func write_bytes(path: String, bytes: PackedByteArray) -> int:
+		var since: int = Time.get_ticks_msec()
+		while stuck and Time.get_ticks_msec() - since < LONGEST_MS:
+			kept = true
+			OS.delay_msec(2)
+		kept = false
 		return ERR_FILE_CANT_WRITE if full else super.write_bytes(path, bytes)
 
 
@@ -65,10 +81,12 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_ghost(tree, shell, session)
 		await _test_no_autosave(tree, shell)
 		await _test_as_shipped(tree, shell, session)
+		await _test_disk_never_answers(tree, shell, session)
 		await _test_fight(tree, shell, session)
 	shell.queue_free()
 	await _frames(tree, 2)
 	_check(tree.auto_accept_quit and not tree.paused, "the shell gone, the tree answers a close again")
+	await _test_ended_for_good(tree)
 	TestDeath.restore()
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
@@ -116,7 +134,7 @@ func _test_closed_again_over_a_long_save(tree: SceneTree, shell: ApplicationShel
 	shell.request_close(100_000 + ApplicationShellController.SAVING_TOO_LONG_MS - 1)
 	_check(_quits(shell) == 0, "closed again while a save may still take: waited for")
 	shell.request_close(100_000 + ApplicationShellController.SAVING_TOO_LONG_MS)
-	_check(_quits(shell) == 1, "closed again after %d s: gone" % (ApplicationShellController.SAVING_TOO_LONG_MS / 1000))
+	_check(_ends(shell) == 1 and _quits(shell) == 0, "closed again after %d s: ended, not waited for" % (ApplicationShellController.SAVING_TOO_LONG_MS / 1000))
 	await _saved(tree, shell)
 	_quits(shell)
 	await _play_on(tree, shell)
@@ -256,6 +274,53 @@ func _test_as_shipped(tree: SceneTree, shell: ApplicationShellController, sessio
 	_check(await MapPlaces.go_to(tree, session, &"snow.inn.main_floor") != null, "back into the inn")
 
 
+## A disk that never answers: while the autosave it keeps, or the close's own save, is waited for, the
+## window goes on answering, and closed again after a long while the game ends without it.
+func _test_disk_never_answers(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
+	TestFeel.use_shipped()
+	for keeps: String in ["an autosave under way", "the close's own save"]:
+		_files.files.clear()
+		_files.stuck = true
+		if keeps == "an autosave under way":
+			_check(shell.runtime_host().autosave().begin(session, Time.get_ticks_msec() + 7_200_000), "an autosave under way")
+			await _until(tree, _disk_keeps)
+		var closed: int = Time.get_ticks_msec()
+		shell.request_close(200_000)
+		_check(Time.get_ticks_msec() - closed < DiskThatRefuses.LONGEST_MS / 2, "the disk keeps %s: the close does not hold the window (%d ms)" % [keeps, Time.get_ticks_msec() - closed])
+		await _until(tree, _disk_keeps)
+		await _frames(tree, 5)
+		_check(_files.kept and shell.shell_state().mode() == ApplicationShellState.Mode.SAVING and _quits(shell) == 0, "the disk keeps %s: 正在存档……, frame after frame" % keeps)
+		shell.request_close(200_000 + ApplicationShellController.SAVING_TOO_LONG_MS)
+		_check(_files.kept and _ends(shell) == 1 and _quits(shell) == 0, "the disk keeps %s: closed again, the game ends without it" % keeps)
+		_files.stuck = false # TEST-ONLY: it did not end, and the disk answers after all.
+		await _saved(tree, shell)
+		_check(_quits(shell) == 1 and _files.files.has(_auto_path(shell)), "the disk had kept %s: once it answers, saved and closed" % keeps)
+		await _play_on(tree, shell)
+	TestFeel.restore()
+
+
+func _disk_keeps() -> bool:
+	OS.delay_msec(FRAME_IDLE_MS)
+	return _files.kept
+
+
+## And ending it is no figure of speech: a game of its own with a write that never comes back, which
+## the usual way out would wait for.
+func _test_ended_for_good(tree: SceneTree) -> void:
+	var said: String = ProjectSettings.globalize_path("user://end_now_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	var game: int = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", ENDED_FOR_GOOD, "--", said])
+	var since: int = Time.get_ticks_msec()
+	while OS.is_process_running(game) and Time.get_ticks_msec() - since < 60_000:
+		OS.delay_msec(20)
+		await tree.process_frame
+	var over: bool = game > 0 and not OS.is_process_running(game)
+	if game > 0 and not over:
+		OS.kill(game)
+	_check(FileAccess.file_exists(said), "a second game got to its end_now()")
+	_check(over, "and was over at once, a write still under way")
+	DirAccess.remove_absolute(said)
+
+
 ## With no autosave in the pacing (ES2, and every other suite) there is no slot to save in: asked.
 func _test_no_autosave(tree: SceneTree, shell: ApplicationShellController) -> void:
 	TestDeath.restore()
@@ -312,6 +377,14 @@ func _quits(shell: ApplicationShellController) -> int:
 	_exit.asked = 0
 	shell._quit_requested = false
 	return asked
+
+
+## The same of the times it was ended there and then.
+func _ends(shell: ApplicationShellController) -> int:
+	var ended: int = _exit.ended
+	_exit.ended = 0
+	shell._quit_requested = false
+	return ended
 
 
 func _asks(shell: ApplicationShellController) -> bool:

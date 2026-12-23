@@ -473,10 +473,10 @@ func request_closing_save() -> bool:
 		_last_save = OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED)
 		_last_save.eligibility = eligibility
 		return false
-	if not _begin_request():
+	if not _begin_request(true):
 		return false
 	_current_session.finish_npc_work()
-	call_deferred("_execute_save", GameSaveSnapshot.AUTO_SLOT_ID)
+	call_deferred("_execute_closing_save")
 	return true
 
 
@@ -598,6 +598,13 @@ func _execute_save(slot_id: StringName = &"") -> void:
 	save_completed.emit(_last_save)
 
 
+## The save under way goes first here too, waited for over frames.
+func _execute_closing_save() -> void:
+	while saves_under_way():
+		await _frame
+	_execute_save(GameSaveSnapshot.AUTO_SLOT_ID)
+
+
 func _execute_load(source: int = -1) -> void:
 	await _let_frame_draw()
 	if source < 0:
@@ -696,12 +703,14 @@ func _discard_session(session: WorldSessionController) -> void:
 	session.queue_free()
 
 
-func _begin_request() -> bool:
+## Whatever is asked comes after the autosave (and a 决战前 save) under way: waited for here, or by the
+## one who asks (`aside`), over frames, so that the window still answers.
+func _begin_request(aside: bool = false) -> bool:
 	if _request_pending or _coordinator == null:
 		return false
 	_request_pending = true
-	# Whatever this asks comes after the autosave (and a 决战前 save) under way.
-	_wait_saves()
+	if not aside:
+		_wait_saves()
 	return true
 
 

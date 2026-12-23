@@ -170,8 +170,14 @@ func _test_a_bag_with_something_in_it(session: WorldSessionController) -> void:
 	# Taken by the story (an act's `take`, an answer's `takes`).
 	token = map.give_new_item_to_player(TOKEN)
 	_check(map.put_in_carried_container(_stack(session, SILVER), 0, token).outcome == ItemHandlingResult.Outcome.DONE, "silver in another")
+	var before: int = session.shared_ui().log_lines().size()
 	map.acts.take_from_player(TOKEN)
 	_check(session.item_instance_index().resolve(token) == null and _silver(session, _hands(session)) == had, "taken by the story: gone, and the silver in the hands")
+	_check(session.shared_ui().log_lines().slice(before) == ["你先把杀手令牌里的东西取了出来。"], "and the player is told: %s" % [session.shared_ui().log_lines().slice(before)])
+	map.give_new_item_to_player(TOKEN)
+	before = session.shared_ui().log_lines().size()
+	map.acts.take_from_player(TOKEN)
+	_check(session.shared_ui().log_lines().size() == before, "an empty one taken: nothing to tell")
 	_check_saves(session, "a 令牌 with silver in it taken")
 
 

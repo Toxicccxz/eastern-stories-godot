@@ -176,8 +176,8 @@ var _closing_origin: int = ApplicationShellState.ResultOrigin.PAUSED
 var _quit_asked_ms: int = 0
 ## Closed again over the question is 退出游戏, but not sooner: a double click on the × is one close.
 const QUIT_AGAIN_MS: int = 1000
-## Closed again over 正在存档…… that has gone on this long is 退出游戏 too: a save takes a second or two,
-## and a window that cannot be closed is worse than the last few minutes lost.
+## Closed again over 正在存档…… that has gone on this long ends the game there and then: a save takes a
+## second or two, and a window that cannot be closed is worse than the last few minutes lost.
 const SAVING_TOO_LONG_MS: int = 15000
 var _draft_gender: StringName = &""
 var _name_rng := RandomNumberGenerator.new()
@@ -913,7 +913,9 @@ func request_close(now_ms: int = Time.get_ticks_msec()) -> void:
 		return
 	if _closing:
 		if now_ms - _closing_since_ms >= SAVING_TOO_LONG_MS:
-			_quit()
+			_quit_requested = true
+			push_warning("closing save: not written after %d ms, the game ends without it" % (now_ms - _closing_since_ms))
+			_exit_capability.end_now(get_tree())
 		return
 	_closing_since_ms = now_ms
 	if _host == null or _host.current_session() == null or _state.mode() == ApplicationShellState.Mode.STARTING_SESSION:

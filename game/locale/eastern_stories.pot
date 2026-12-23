@@ -5481,11 +5481,6 @@ msgstr ""
 msgid "这样东西不能随便给人。"
 msgstr ""
 
-#. before giving away a bag or a token ({item}) that is destroyed, the player takes out what is in it.
-#: application/items/item_handling_service.gd
-msgid "你先把{item}里的东西取了出来。"
-msgstr ""
-
 #: application/items/item_handling_service.gd
 msgid "你拿出{item}给{npc}。"
 msgstr ""
@@ -5513,6 +5508,11 @@ msgstr ""
 
 #: application/items/item_handling_service.gd
 msgid "因为这样东西并不值钱，所以人们并不会注意到它的存在。"
+msgstr ""
+
+#. before a bag or a token ({item}) is gone for good (given to one who destroys it, taken by the story), the player takes out what is in it.
+#: application/items/item_handling_service.gd
+msgid "你先把{item}里的东西取了出来。"
 msgstr ""
 
 #: application/items/item_handling_service.gd runtime/world/landmarks/bury_landmark_policy.gd runtime/world/map/world_map_corpses.gd

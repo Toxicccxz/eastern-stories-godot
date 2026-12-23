@@ -710,11 +710,14 @@ func _take_from_player(definition_id: StringName) -> void:
 		var item: ItemInstance = _map.item_instance_index().resolve(item_id)
 		if item == null or item.item_definition_id != definition_id:
 			continue
-		# What was in it (silver in the 杀手令牌) stays the player's.
-		if not ItemHandlingService.empty_into_hands(_map.floor_items.item_authorities(), item_id) or not _map.floor_items.use_up_one(item_id, ItemLifecycleOwnerContext.new(_player.character_id, _player.state.equipment, _player.armor)):
+		# What was in it (silver in the 杀手令牌) stays the player's, who is told so.
+		var told: Array[String] = []
+		if not ItemHandlingService.empty_into_hands(_map.floor_items.item_authorities(), item_id, told) or not _map.floor_items.use_up_one(item_id, ItemLifecycleOwnerContext.new(_player.character_id, _player.state.equipment, _player.armor)):
 			push_error("could not take %s from the player" % definition_id)
-		elif _map.hud() != null and _map.hud().inventory_is_open() and _map.session != null:
-			_map.hud().show_inventory(_map.session.player_inventory_rows())
+		elif _map.hud() != null:
+			_map.hud().append_log_lines(told)
+			if _map.hud().inventory_is_open() and _map.session != null:
+				_map.hud().show_inventory(_map.session.player_inventory_rows())
 		return
 
 

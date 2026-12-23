@@ -184,12 +184,14 @@ The following version-specific details are the current implementation snapshot d
 - The window closed over a journey (DECISIONS「关窗口先存一份」) is a Save into `auto-v1.json`, whenever the
   last autosave was: same eligibility, same check, same rotation (the autosave before it becomes the
   `.bak`), never for a ghost (`OldPineSaveEligibilityResult.Outcome.GHOST`: 系统 → 存档 takes one). The game
-  quits once it is written; one that cannot be taken or written asks the player first. Closed again after
-  fifteen seconds of a save that does not end, it quits. The manual slots and the slot selected are not
-  touched. While New Game's opening card is up there is no journey to lose: the game quits at once and the
-  autosave's slot, which may hold another character's journey, stays as it is. A process ended without that
-  request (a crash, the task manager, the system shutting down before it is done) saves nothing, and the
-  last good files stand.
+  quits once it is written; one that cannot be taken or written asks the player first. A save the game is
+  writing by itself goes first, waited for over frames. Closed again after fifteen seconds of a save that
+  does not end, the process is ended there and then (the usual way out waits for the write), which leaves
+  the files as a crash at that point would. The manual slots and the slot selected are not touched. While
+  New Game's opening card is up there is no journey to lose: the game quits at once and the autosave's
+  slot, which may hold another character's journey, stays as it is. A process ended without that request
+  (a crash, the task manager, the system shutting down before it is done) saves nothing, and the last good
+  files stand.
 - Two more slots are written by the game, never by the player's Save, and listed for Load only once they
   hold something: `keep-v1.json` (决战前, DECISIONS「决战前存档」) and `death-v1.json` (死前存档,
   DECISIONS「死前存档」). As the death card comes up, `auto-v1.json` of the same journey is copied into
@@ -213,7 +215,10 @@ The following version-specific details are the current implementation snapshot d
   never read as a modern world; reading and listing leave the file alone (a later Save into that
   slot replaces it as it would any file: to `.bak`, then gone with the Save after).
 - Restore consumes zero gameplay RNG. The combat, NPC-initialization, and world-interaction streams resume
-  from their exact saved seed/state pairs.
+  from their exact saved seed/state pairs. What the world does once it stands is play, not restore: someone
+  the story still needs who is dead in the save is made anew as the player arrives on that map, by a
+  Continue too (DECISIONS「死了却还有戏的人」), from the NPC stream and as the next generation, as a room
+  reset would.
 
 ## Current product boundary
 

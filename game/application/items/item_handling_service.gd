@@ -86,11 +86,9 @@ static func give(
 		return result
 	# One who does away with the gift does not do away with what is in it.
 	if result.rule.destroys and not _held_in(authorities, id).is_empty():
-		if not empty_into_hands(authorities, id):
+		if not empty_into_hands(authorities, id, result.lines):
 			result.outcome = ItemHandlingResult.Outcome.AUTHORITY_FAILURE
 			return result
-		# TRANSLATORS: before giving away a bag or a token ({item}) that is destroyed, the player takes out what is in it.
-		result.lines.append(TranslationServer.translate("你先把{item}里的东西取了出来。").format({"item": TranslationServer.translate(content.display_name)}))
 	_apply_acceptance(result.rule, player, npc, offer.value, random)
 	var portion: StringName = _split_portion(result, authorities, id, content, amount)
 	if portion.is_empty():
@@ -282,14 +280,18 @@ static func _held_in(authorities: Authorities, id: StringName) -> Array[StringNa
 ## What the container `id` the player carries holds comes out into their own hands (merged into what they
 ## hold) before the container is gone for good: given to one who destroys it, taken by the story. ES2's
 ## destruct() took it all along (DECISIONS「袋里的东西不跟着没」). They carried it already, so it is
-## never too heavy. Whether it is empty now.
-static func empty_into_hands(authorities: Authorities, id: StringName) -> bool:
+## never too heavy. Whether it is empty now; `told` gets the line that says so, if anything was in it.
+static func empty_into_hands(authorities: Authorities, id: StringName, told: Array[String]) -> bool:
 	var context: MoneyInventoryContext = authorities.context
-	for held_id: StringName in _held_in(authorities, id):
+	var held: Array[StringName] = _held_in(authorities, id)
+	for held_id: StringName in held:
 		var room: int = CarryRoom.carried(context) + context.inventory.subtree_weight(held_id)
 		var moved: InventoryTransferResult = _move(authorities, held_id, InventoryTransferDestination.new(context.endpoint(), true, true, room))
 		if moved == null or not moved.succeeded:
 			return false
+	if not held.is_empty():
+		# TRANSLATORS: before a bag or a token ({item}) is gone for good (given to one who destroys it, taken by the story), the player takes out what is in it.
+		told.append(TranslationServer.translate("你先把{item}里的东西取了出来。").format({"item": TranslationServer.translate(_content(authorities, id).display_name)}))
 	return true
 
 
