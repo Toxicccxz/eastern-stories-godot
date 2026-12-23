@@ -116,21 +116,23 @@ The following version-specific details are the current implementation snapshot d
 - What refuses a save and what does not (DECISIONS「存档只为要紧的事拒收」, 2026-12-23). Save and Continue
   share one check (`OldPineWorldRestoreComposition`), so whatever it refuses, no save of that journey can
   be taken either. It refuses only what the world cannot be built from: who someone is, which spawn they
-  stand for, where they are, whether they live, what belongs to whom, and a corpse that is not its
-  victim's (gender, weight and capacity as the victim's own record; an NPC's age too; the player's own
-  body may be younger than the player is now and lie under their earlier name). What only describes
-  someone and is not what the content would derive now (an NPC's age, weight or capacity; the name, age or
-  gender on a corpse whose victim has no record of its own any more) is taken as saved and noted
+  stand for, that the place they are in is one of this content's, whether they live, what belongs to whom,
+  and a corpse that is not its victim's (gender, weight and capacity as the victim's own record; an NPC's
+  age too; the player's own body may be younger than the player is now and lie under their earlier name).
+  What only describes someone and is not what the content would derive now (an NPC's age, weight or
+  capacity, or standing on a map nothing known takes them to; the name, age or gender on a corpse whose
+  victim has no record of its own any more) is taken as saved and noted
   (`OldPineWorldRestorePreparation.notes`; the Continue logs them). A refusal names the path of the record
   it is about, and in its detail what is wrong with it where the path alone does not say.
-- Someone no room places (summoned by the story, a bounty's outlaw, a conjured insect, a raised zombie) is
+- Someone no room places (called up by a spell in a fight, a bounty's outlaw, a conjured insect, a raised zombie) is
   never what stops a save: a conjured or raised one, an outlaw, and any of them who is dead is left out of
   it, fight or no fight; their corpse is kept. What someone left out carries is left out with them. A save
   from before 2026-12-23 may still hold such things, carried by nobody it knows: Continue drops them and
   notes it.
-- A failed save says why (DECISIONS「存档没成要说清楚」): the player reads whether the journey or the disk
-  stopped it, and the log keeps the outcome, the path and the detail (manual, automatic, 决战前, 死前 and
-  closing-window saves alike). An autosave moment merely passed over (a doorway, a fight about to begin) is no
+- A failed save says why (DECISIONS「存档没成要说清楚」): one the disk stopped tells the player to look at
+  the disk (`GameSaveResult.of_the_disk()`), one the journey stopped that the reason is in the log — in the
+  shell's own words for a manual and a closing-window save, as a toast and a line in 消息 for an automatic,
+  决战前 or 死前 one — and the log keeps the outcome, the path and the detail of all five. An autosave moment merely passed over (a doorway, a fight about to begin) is no
   failure and is not logged. A file is at most 64 MiB (`GameSaveRepository.MAXIMUM_FILE_BYTES`; a new
   journey is 3.3 MB and grows by about 1.5 KB for each one killed and left lying); a save beyond it counts
   as the journey's fault, not the disk's.
@@ -187,7 +189,8 @@ The following version-specific details are the current implementation snapshot d
   quits once it is written; one that cannot be taken or written asks the player first. A save the game is
   writing by itself goes first, waited for over frames. Closed again after fifteen seconds of a save that
   does not end, the process is ended there and then (the usual way out waits for the write), which leaves
-  the files as a crash at that point would. The manual slots and the slot selected are not touched. While
+  the files as a crash at that point would; and once the player has chosen to leave, a save the game is
+  writing by itself is waited for as long and no longer. The manual slots and the slot selected are not touched. While
   New Game's opening card is up there is no journey to lose: the game quits at once and the autosave's
   slot, which may hold another character's journey, stays as it is. A process ended without that request
   (a crash, the task manager, the system shutting down before it is done) saves nothing, and the last good
