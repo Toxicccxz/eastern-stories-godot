@@ -28,6 +28,9 @@ extends RefCounted
 ##    player's own action comes first there and whoever speaks `by` after it only answers it; one not
 ##    there cuts the answer short (番坊's 对质: 安敦's thanks after 冯禄 has gone), it must not keep the
 ##    player from acting.
+## Those of a spawn that only comes when called (`summoned`) hang on whoever calls it (an act's or a
+## trap's `summon`): 踏平工地's 武官 came out only at 吕隼's word, and he could be dead by then.
+## A step an earlier answer shuts out for good is story_order_reach_test's.
 ## The data is read raw (res://data/**/*.json) for who writes and reads what; the catalog for the
 ## quests, the NPCs and the spawns.
 
@@ -97,6 +100,15 @@ class Source:
 	var needs_when: Array[JournalEntryDefinition] = []
 	## An item's giver that is a corpse: the NPC who carries it ("" for none).
 	var carrier: StringName = &""
+	## The spawn whose record it is in, when that comes only as it is called ("" for none).
+	var summoned: StringName = &""
+	## A quest's (a step's, an option's) reward.
+	var quest_reward: bool = false
+	## In a list whose first match answers (a topic's rules, an act's branches, the gifts taken): the
+	## rules before this one that answer whoever holds their marks, each {marks, item}, and those that
+	## answer whoever holds none of theirs (story_order_reach_test).
+	var behind: Array[Dictionary] = []
+	var behind_unless: Array[Dictionary] = []
 
 	func _copy() -> Source:
 		var source := Source.new()
@@ -108,6 +120,10 @@ class Source:
 		source.needs_items = needs_items.duplicate()
 		source.needs_when = needs_when.duplicate()
 		source.carrier = carrier
+		source.summoned = summoned
+		source.quest_reward = quest_reward
+		source.behind = behind.duplicate()
+		source.behind_unless = behind_unless.duplicate()
 		return source
 
 	func with_gate(npc_id: StringName) -> Source:
@@ -131,6 +147,12 @@ class Source:
 		source.needs_when.append_array(conditions)
 		return source
 
+	func with_behind(rules: Array[Dictionary], unless: Array[Dictionary]) -> Source:
+		var source: Source = _copy()
+		source.behind.append_array(rules)
+		source.behind_unless.append_array(unless)
+		return source
+
 	func with_npc(npc_id: StringName, p_origin: String) -> Source:
 		var source := Source.new()
 		source.origin = p_origin
@@ -151,10 +173,18 @@ var _writers: Dictionary[String, Array] = {}
 var _readers: Dictionary[String, Array] = {}
 ## Item id → its givers (Source).
 var _givers: Dictionary[String, Array] = {}
+## Spawn id → who calls it (Source).
+var _callers: Dictionary[String, Array] = {}
 ## Conditions met that the check cannot judge (reported, never passed).
 var _unjudged: Array[String] = []
-## What is being judged now ("mark:<m>" / "item:<i>"): a ring of rules is no way.
-var _judging: Dictionary[String, bool] = {}
+## What is being judged now ("mark:<m>" / "item:<i>"), and how deep: a ring of rules is no way.
+var _judging: Dictionary[String, int] = {}
+## What was judged on the way (the same marks and people come up again and again), kept while one
+## condition is judged. One judged through a ring on something still being judged is not kept: asked
+## for elsewhere, it may be no ring there. _ring: how shallow a ring was met since it was last set.
+var _settled: Dictionary[String, String] = {}
+var _ring: int = NO_RING
+const NO_RING: int = 1 << 30
 ## The marks the earlier steps on the way of the step judged now were done by (held_for()).
 var _held: Dictionary[String, bool] = {}
 ## The spawns a writer's presence is judged by (null: the catalog's; the self-check's made-up ones).
@@ -338,6 +368,18 @@ func _test_what_it_sees(catalog: ContentCatalog) -> void:
 	_check(thanked.size() == 1 and thanked[0].needs_items.has("t:gift") and thanked[0].needs_marks.has("t:given"), "a gift rule needs the gift and the giver's mark")
 	var after: Array = walked._writers.get("t:after", [])
 	_check(after.size() == 1 and after[0].needs_marks.has("t:gate"), "an act's branch needs the mark it is gated by")
+	# One who comes only when called hangs on the caller; called by another too, or standing there, not.
+	walked._walk({"npcs": [{"id": String(MORTAL), "calls": [{"steps": [{"summon": "t.called"}]}]}]}, [] as Array[String], from)
+	var world := Source.new()
+	world.origin = "t/world.json"
+	walked._walk({"spawns": [
+		{"id": "t.called", "npc": "t.npc", "summoned": true, "cleared_mark": "t:called.down"},
+		{"id": "t.standing", "npc": "t.npc", "cleared_mark": "t:standing.down"},
+	]}, [] as Array[String], world)
+	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:called.down"), catalog, none).contains("t.called comes only when called by " + String(MORTAL)), "a spawn only a mortal calls hangs on them")
+	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:standing.down"), catalog, none).is_empty(), "one that stands there does not")
+	walked._walk({"services": [{"id": "t.act", "zone": "t.zone", "act": {"acts": [{"steps": [{"summon": "t.called"}]}]}}]}, [] as Array[String], world)
+	_check(walked._hangs(_when(JournalEntryDefinition.When.MARK, "t:called.down"), catalog, none).is_empty(), "nor one the player's own act calls too")
 
 
 ## The conditions a writer waits on are read whole (each on made-up tables, in fresh copies of the
@@ -486,6 +528,7 @@ func scan(root: String) -> void:
 	_writers.clear()
 	_readers.clear()
 	_givers.clear()
+	_callers.clear()
 	for path: String in _json_files(root):
 		var text: String = FileAccess.get_file_as_string(path)
 		var data: Variant = JSON.parse_string(text)
@@ -689,9 +732,10 @@ func _item_hangs(item: String, catalog: ContentCatalog, kept: Dictionary[StringN
 
 ## "" when one of `sources` needs nothing a killing takes away; else `label` and what each needs.
 func _sources_hang(judging: String, label: String, sources: Array, catalog: ContentCatalog, kept: Dictionary[StringName, bool]) -> String:
-	if _judging.has(judging):
-		return "%s again (a ring)" % judging
-	_judging[judging] = true
+	var met: Variant = _met(judging, judging)
+	if met != null:
+		return met
+	var outer: int = _begin(judging)
 	var needs: PackedStringArray = PackedStringArray()
 	for source: Source in sources:
 		var fragile: String = _fragile_need(source, catalog, kept)
@@ -699,8 +743,36 @@ func _sources_hang(judging: String, label: String, sources: Array, catalog: Cont
 			needs.clear()
 			break
 		needs.append("%s (%s)" % [fragile, source.origin])
+	return _end(judging, judging, "" if needs.is_empty() else "%s %s" % [label, ", ".join(needs)], outer)
+
+
+## The answer to `judging` when it is in hand: a ring (asked while it is being judged), or judged
+## already on this condition's way (as `settled`); null when it is still to judge.
+func _met(judging: String, settled: String) -> Variant:
+	if _judging.is_empty():
+		_settled.clear()
+	if _judging.has(judging):
+		_ring = mini(_ring, _judging[judging])
+		return "%s again (a ring)" % judging
+	return _settled.get(settled)
+
+
+## Starts judging `judging`; what _end() needs back.
+func _begin(judging: String) -> int:
+	var outer: int = _ring
+	_judging[judging] = _judging.size()
+	_ring = NO_RING
+	return outer
+
+
+## `why` judged for `judging`, kept as `settled` unless it stands only for the way it was asked on.
+func _end(judging: String, settled: String, why: String, outer: int) -> String:
+	var depth: int = _judging[judging]
 	_judging.erase(judging)
-	return "" if needs.is_empty() else "%s %s" % [label, ", ".join(needs)]
+	if why.is_empty() or _ring >= depth:
+		_settled[settled] = why
+	_ring = mini(outer, NO_RING if _ring >= depth else _ring)
+	return why
 
 
 ## The item definitions `item` names: an alias or a name names every item that has it; anything else
@@ -727,11 +799,15 @@ func _fragile_need(source: Source, catalog: ContentCatalog, kept: Dictionary[Str
 		var away: String = _presence_hangs(source.carrier, &"", catalog, kept, source.origin)
 		if not away.is_empty():
 			return away
+	if not source.summoned.is_empty():
+		var uncalled: String = _sources_hang("call:" + String(source.summoned), "%s comes only when called by" % source.summoned, _callers.get(String(source.summoned), []), catalog, kept)
+		if not uncalled.is_empty():
+			return uncalled
 	if not source.npc.is_empty():
 		var absent: String = _presence_hangs(source.npc, &"", catalog, kept, source.origin)
 		if not absent.is_empty():
 			return absent
-		if not _sturdy(source.npc, &"", catalog, kept):
+		if not _sturdy(source.npc, &"", catalog, kept, source.needs_marks):
 			return String(source.npc)
 	for npc_id: StringName in source.gates:
 		if npc_id == source.npc:
@@ -739,7 +815,7 @@ func _fragile_need(source: Source, catalog: ContentCatalog, kept: Dictionary[Str
 		var absent: String = _presence_hangs(npc_id, source.zone, catalog, kept, source.origin)
 		if not absent.is_empty():
 			return absent
-		if not _sturdy(npc_id, source.zone, catalog, kept):
+		if not _sturdy(npc_id, source.zone, catalog, kept, source.needs_marks):
 			return String(npc_id)
 	for condition: JournalEntryDefinition in source.needs_when:
 		var why: String = _hangs(condition, catalog, kept, source.origin)
@@ -757,14 +833,22 @@ func _fragile_need(source: Source, catalog: ContentCatalog, kept: Dictionary[Str
 
 
 ## Whether the NPC `npc_id` (the one of them in `zone_id`, unless "") is always there when wanted:
-## never killed (fight_deferred, spar_only, kept by the step) or made anew by a room reset.
-static func _sturdy(npc_id: StringName, zone_id: StringName, catalog: ContentCatalog, kept: Dictionary[StringName, bool]) -> bool:
+## never killed (fight_deferred, spar_only, kept by the step) or made anew by a room reset. `asked`: the
+## marks one who needs them holds by then (one kept only until something happened, `kept_when`, is
+## there for whoever does not hold that yet).
+static func _sturdy(npc_id: StringName, zone_id: StringName, catalog: ContentCatalog, kept: Dictionary[StringName, bool], asked: Array[String] = []) -> bool:
 	var npc: NpcDefinition = catalog.npc(npc_id)
 	if npc == null:
 		return false
 	# always_kept (DECISIONS「总是只能击倒」): knocked down, never killed, whatever step is waiting (StoryKeeps.keeps).
 	if kept.has(npc_id) or npc.dealings().is_fight_deferred() or npc.spar_only() or (npc.hooks() != null and npc.hooks().always_kept):
 		return true
+	if npc.hooks() != null and npc.hooks().kept_when != null:
+		var asker := CharacterState.new()
+		for mark: String in asked:
+			asker.marks[mark] = 1
+		if JournalLog.holds(npc.hooks().kept_when, asker, {}, {}):
+			return true
 	for spawn: NpcSpawnDefinition in catalog.spawns():
 		if spawn.npc_definition_id != npc_id or (not zone_id.is_empty() and spawn.zone_id != zone_id):
 			continue
@@ -802,12 +886,13 @@ func _presence_hangs(npc_id: StringName, zone_id: StringName, catalog: ContentCa
 	if present == null:
 		return ""
 	var judging: String = "present:" + String(npc_id)
-	if _judging.has(judging):
-		return "%s again (a ring)" % judging
-	_judging[judging] = true
+	var settled: String = "%s:%s" % [judging, zone_id]
+	var met: Variant = _met(judging, settled)
+	if met != null:
+		return met
+	var outer: int = _begin(judging)
 	var why: String = _hangs(present, catalog, kept, where)
-	_judging.erase(judging)
-	return "" if why.is_empty() else "%s is there only when: %s" % [npc_id, why]
+	return _end(judging, settled, "" if why.is_empty() else "%s is there only when: %s" % [npc_id, why], outer)
 
 
 ## What one asking `talk` about `topic` must hold to be answered (heard): null for a topic answered
@@ -862,11 +947,23 @@ static func _joined(kind: int, parts: Array[JournalEntryDefinition]) -> JournalE
 func _walk(value: Variant, path: Array[String], source: Source) -> void:
 	if value is Array:
 		var steps: bool = not path.is_empty() and path[-1] in ["steps", "true", "false"]
+		var first_answers: bool = is_first_match_list(path)
+		var before: Array[Dictionary] = []
+		var unless: Array[Dictionary] = []
 		var running: Source = source
 		for element: Variant in value:
 			if steps and element is Dictionary and element.get("by") is String:
 				running = running.with_gate(StringName(element["by"]))
-			_walk(element, path, running)
+			_walk(element, path, running if before.is_empty() and unless.is_empty() else running.with_behind(before, unless))
+			if first_answers and element is Dictionary:
+				var item: String = element.get("item", "") if path[-1] == "accept_object" else ""
+				var held: Array[String] = []
+				var lacking: Array[String] = []
+				if asks_only_marks(element, held, lacking):
+					if lacking.is_empty() and not held.is_empty():
+						before.append({"marks": held, "item": item})
+					elif held.is_empty() and not lacking.is_empty():
+						unless.append({"marks": lacking, "item": item})
 		return
 	if not value is Dictionary:
 		return
@@ -879,6 +976,12 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 	# A world service (an act, a landmark …) in a room.
 	elif path.size() == 1 and record.get("id") is String and record.get("zone") is String:
 		here = source.with_zone(StringName(record["zone"]), "%s:%s" % [source.origin.get_slice(":", 0), record["id"]])
+	if last == "spawns" and record.get("summoned", false) and record.get("id") is String:
+		here = here._copy()
+		here.summoned = StringName(record["id"])
+	elif last == "reward" and path[0] == "quests":
+		here = here._copy()
+		here.quest_reward = true
 	# An act's branch for one standing there.
 	if record.get("present") is String:
 		here = here.with_gate(StringName(record["present"]))
@@ -886,6 +989,14 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 		for npc_id: Variant in record["present"]:
 			if npc_id is String:
 				here = here.with_gate(StringName(npc_id))
+	# A topic asked only once it is listed (NpcTalk.listed_for).
+	if path.size() > 1 and path[-2] == "inquiry":
+		here = here.with_needs(_strings(record.get("listed_marks")), [])
+		var listed: Array[JournalEntryDefinition] = []
+		for mark: Variant in _strings(record.get("listed_any")):
+			listed.append(_when(JournalEntryDefinition.When.MARK, mark))
+		if not listed.is_empty():
+			here = here.with_when([_joined(JournalEntryDefinition.When.ANY, listed)] as Array[JournalEntryDefinition])
 	# What the rule (the branch) asks of the one doing it.
 	var need_marks: Array = []
 	var need_items: Array = []
@@ -929,12 +1040,14 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 	for key: Variant in record:
 		var child: Variant = record[key]
 		var name: String = str(key)
+		if name == "summon":
+			_note(_callers, child, here)
 		if GIVE_KEYS.has(name):
 			_note(_givers, child, here)
 		elif STURDY_GIVE_KEYS.has(name):
 			_note(_givers, child, anyone)
 		if WRITE_KEYS.has(name):
-			_note(_writers, child, here)
+			_note(_writers, child, _scene_source(record, here) if name == "scene_mark" else here)
 		elif READ_KEYS.has(name):
 			_note(_readers, child, here.origin)
 		elif name == "any" and last == "answers":
@@ -949,6 +1062,44 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 			var deeper: Array[String] = path.duplicate()
 			deeper.append(name)
 			_walk(child, deeper, here)
+
+
+## Who writes an NPC's `scene_mark`: they, once the scene has played: what its first call asks.
+func _scene_source(record: Dictionary, source: Source) -> Source:
+	if not record.get("calls") is Array:
+		return source
+	for call: Variant in record["calls"]:
+		if call is Dictionary and call.get("scene", false):
+			var asked: Source = source.with_needs(_strings(call.get("mark")) + _strings(call.get("marks")), [])
+			var condition: JournalEntryDefinition = _read_condition(call, "when", source.origin)
+			return asked if condition == null else asked.with_when([condition] as Array[JournalEntryDefinition])
+	return source
+
+
+## Whether the array at `path` is asked in order and only its first match answers: a topic's rules
+## (NpcInquiry.answer), an act's branches, the gifts an NPC takes.
+static func is_first_match_list(path: Array[String]) -> bool:
+	return not path.is_empty() and (path[-1] == "acts" or path[-1] == "accept_object" or (path[-1] == "rules" and path.has("inquiry")))
+
+
+## Whether `rule` of such a list asks nothing but marks: those to hold into `held`, those not to into
+## `lacking`. It answers whoever fits every time, and the rules after it never do. False when it asks
+## something besides, that may or may not be so (a flag, the hour, something carried).
+static func asks_only_marks(rule: Dictionary, held: Array[String], lacking: Array[String]) -> bool:
+	const HELD: Array[String] = ["asker_marks", "giver_mark", "giver_marks"]
+	const LACKING: Array[String] = ["asker_lacks", "unless_giver_mark", "giver_lacks", "not_mark"]
+	const ASKS: Array[String] = ["when", "present", "present_in", "carries", "wears", "phase", "temp", "room", "exists", "at_least",
+		"thirsty", "after_nights", "ghost", "sees_ghosts", "npc_flag", "chance", "gender", "per_below", "item_alias", "item_name",
+		"item_master", "liquid", "liquid_remaining_at_most"]
+	const ASKS_PREFIXES: Array[String] = ["asker_", "giver_", "unless_", "not_", "kar_", "value_"]
+	for key: String in rule:
+		if HELD.has(key) or (rule.has("steps") and (key == "mark" or key == "marks")):
+			held.append_array(_strings(rule[key]))
+		elif LACKING.has(key):
+			lacking.append_array(_strings(rule[key]))
+		elif ASKS.has(key) or ASKS_PREFIXES.any(func(prefix: String) -> bool: return key.begins_with(prefix)):
+			return false
+	return true
 
 
 ## Whether a `mark` / `marks` in `record` writes ("write"), reads ("read") or labels ("": a
