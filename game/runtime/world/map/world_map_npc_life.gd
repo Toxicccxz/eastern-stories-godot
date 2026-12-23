@@ -225,6 +225,29 @@ func step_aside(body: WorldCharacterBody2D) -> bool:
 	return _map.npc_idle.step_aside(npc, body)
 
 
+## Whether someone the player leans on lets them through where they stand, no step aside (DECISIONS
+## 「同伴不堵门」: in a doorway a step only shuts its other half): one who goes along with them, one
+## who did and was told to wait off their own spot, one lying senseless. Nobody in a fight.
+func lets_past(body: WorldCharacterBody2D) -> bool:
+	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(body.character_id)
+	if npc == null or not npc.exists_in_map or npc.relationship.is_fighting():
+		return false
+	if npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS or npc.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER):
+		return true
+	var hooks: NpcHooks = npc.definition().hooks()
+	return hooks != null and hooks.follows_every_way and off_their_place(body)
+
+
+## Whether the story, a scene or their own feet left someone standing somewhere other than their
+## own spot: they may be in a doorway the map keeps clear. One in a fight stays where they are.
+func off_their_place(body: WorldCharacterBody2D) -> bool:
+	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(body.character_id)
+	if npc == null or not npc.exists_in_map or npc.relationship.is_fighting():
+		return false
+	var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(npc.spawn_point_id)
+	return marker == null or marker.global_position.distance_to(body.global_position) > MapPlacementValidator.CHARACTER_FOOTPRINT.x
+
+
 ## The NPCs' chat, greetings and call_outs, made on first use (a request may come
 ## before the first beat).
 func npc_ambience() -> NpcAmbience:

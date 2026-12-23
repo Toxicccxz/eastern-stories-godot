@@ -1,0 +1,432 @@
+extends RefCounted
+
+## DECISIONS「同伴不堵门」: whoever goes along with the player never shuts them in. Three halves:
+## at every doorway of every map, where a companion comes to stand leaves the way back open; led
+## into a room with one door, they are walked round on the way out; and where one does stand in the
+## way (a throat, a save from before, one told to wait there), leaning on them walks through.
+
+const SaveCheck := preload("res://tests/support/save_check.gd")
+
+## The lattice a body's circle is tried on, a little smaller than the body so that touching a wall
+## is no hit.
+const STEP: float = 8.0
+const FIT_RADIUS: float = 16.7
+const BODIES_APART: float = 33.7
+## How far past the edge of a room its zone is told the player came in, and where across it.
+const CROSSED_PX: float = 6.6
+const ACROSS: Array[float] = [-0.95, -0.5, 0.0, 0.5, 0.95]
+## A wider way than this is no doorway.
+const DOORWAY_PX: float = 166.0
+## World time each physics frame of a walk: the suites hold the session's _process.
+const FRAME_SECONDS: float = 1.0 / 60.0
+
+## Rooms with one door a companion is led into by the story, each with the room it opens from, who
+## comes along and the door that is shut there.
+const LED: Array[Array] = [
+	[&"niling.corridor", &"niling.cell_shitou", &"niling.cell_huo.huo_zheng.1", &"niling.cell_shitou.door"],
+	[&"guanbei.palace_yard", &"guanbei.drill", &"guanbei.drill.guo_cheng.1", &""],
+	[&"fanfang.shield_yard", &"fanfang.hall", &"guanbei.market.luca.1", &""],
+	[&"cloud.biaoju_yard", &"cloud.biaoju_account", &"cloud.biaoju_account.wen_luxue.1", &""],
+]
+const SHITOU: StringName = &"niling.cell_shitou.shitou.1"
+## Those rooms and the emperor's study, whose door is shut from whichever side one enters.
+const NEVER_SHUT: Array[StringName] = [&"niling.cell_shitou", &"guanbei.drill", &"guanbei.side_hall", &"fanfang.hall", &"cloud.biaoju_account", &"imperial.study"]
+
+var _count: int = 0
+var _failures: Array[String] = []
+var _leans: int = 0
+
+
+func _check(condition: bool, label: String) -> void:
+	_count += 1
+	if not condition:
+		_failures.append(label)
+
+
+func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	var session: WorldSessionController = await SaveCheck.new_session(tree)
+	_send_everybody_else_away(session)
+	for led: Array in LED:
+		await _in_and_out(tree, session, led)
+	session = await _in_the_way(tree, session)
+	await _every_doorway(tree, session)
+	session.free()
+	await tree.process_frame
+	return {"assertions": _count, "failures": _failures.duplicate()}
+
+
+## Every doorway between two rooms of one map: the player comes through it at five places, a
+## companion takes their spot, and what the player could walk to from the door is still theirs.
+func _every_doorway(tree: SceneTree, session: WorldSessionController) -> void:
+	# Each map is left again before its 3D view is up: with it built at once this takes a minute more.
+	TestFeel.use_shipped()
+	var crossings: int = 0
+	var shut: Array[String] = []
+	var measured: Dictionary[StringName, bool] = {}
+	for map: WorldMapController in session.world_maps():
+		var edges: Array[Array] = _edges(map)
+		if edges.is_empty() or not await _onto(tree, session, map):
+			continue
+		for door: WorldDoor in map.static_nodes().doors:
+			map.set_door_open(door.door_id, true)
+		await tree.physics_frame
+		await tree.physics_frame
+		var stood: Vector2 = map.player_body.global_position
+		for edge: Array in edges:
+			for doorway: Array in _doorways(map, edge):
+				var room: WorldPhysicalZoneArea2D = edge[0]
+				measured[room.zone_id] = true
+				var free: Dictionary[Vector2i, bool] = _free_round(map, doorway[0], edge[3])
+				var at_door: Array[Vector2i] = _cells_before(free, doorway, edge[3])
+				var alone: Dictionary[Vector2i, bool] = _reached(free, at_door, Vector2.INF)
+				for share: float in ACROSS:
+					map.player_body.global_position = (doorway[0] as Vector2) + (edge[3] as Vector2) * CROSSED_PX + _along(edge) * share * float(doorway[1]) / 2.0
+					if not room.contains_center(map.player_body.global_position):
+						continue
+					crossings += 1
+					var spot: Vector2 = map.npc_walker().follower_spot(&"nobody", map.location_for_zone(room.zone_id))
+					if _cut_off(alone, _reached(free, at_door, spot), room, spot):
+						shut.append(String(room.zone_id))
+						_check(not NEVER_SHUT.has(room.zone_id), "%s: a companion at %s shuts in who came by %s" % [room.zone_id, spot, map.player_body.global_position])
+		map.player_body.global_position = stood
+		map.player_body.placed()
+	TestFeel.restore()
+	_check(crossings > 2000 and NEVER_SHUT.all(func(zone_id: StringName) -> bool: return measured.has(zone_id)), "every doorway tried: %d crossings" % crossings)
+	# What is left are throats a body wide (an oar boat's gangway, the cave maze): leaning gets one through.
+	_check(shut.size() * 25 <= crossings, "%d of %d crossings leave a companion in the way: %s" % [shut.size(), crossings, shut])
+
+
+## Into the room behind the player and out again, with nobody leaned on.
+func _in_and_out(tree: SceneTree, session: WorldSessionController, led: Array) -> void:
+	var outside: StringName = led[0]
+	var inside: StringName = led[1]
+	var map: WorldMapController = await _go_to(tree, session, outside, inside)
+	_check(_solid_at_home(session, led[2]), "%s, not come along yet, on their own spot: as solid as anyone" % led[2])
+	var npc: NpcRuntimeState = await _bring(tree, session, map, led[2])
+	if not (led[3] as StringName).is_empty():
+		map.set_door_open(led[3], true)
+	var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
+	_leans = 0
+	map.player_body.leaned_on.connect(_on_lean)
+	_check(await _walk_to(tree, session, map, inside) and await _comes_after(tree, session, map, npc, inside), "%s comes into %s: at %s in %s, the player at %s" % [led[2], inside, body.global_position, npc.world_location().zone_id, map.player_body.global_position])
+	_check(await _walk_to(tree, session, map, outside) and _leans == 0, "out of %s again past %s at %s, the player at %s, leaned %d times" % [inside, led[2], body.global_position, map.player_body.global_position, _leans])
+	map.player_body.leaned_on.disconnect(_on_lean)
+	npc.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
+
+
+func _solid_at_home(session: WorldSessionController, point_id: StringName) -> bool:
+	for map: WorldMapController in session.world_maps():
+		for npc: NpcRuntimeState in map.npc_runtimes():
+			if npc.spawn_point_id == point_id:
+				var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
+				return not npc.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER) and not map.npc_life.lets_past(body) and not map.npc_life.off_their_place(body)
+	return false
+
+
+## TEST-ONLY: only those who come along are left in the world, so nobody sets on the player.
+func _send_everybody_else_away(session: WorldSessionController) -> void:
+	var stay: Array[StringName] = [SHITOU]
+	for led: Array in LED:
+		stay.append(led[2])
+	for map: WorldMapController in session.world_maps():
+		for npc: NpcRuntimeState in map.npc_runtimes().duplicate():
+			if not stay.has(npc.spawn_point_id):
+				map.npcs.leave_for_good(npc)
+
+
+func _on_lean(_other: WorldCharacterBody2D) -> void:
+	_leans += 1
+
+
+## Where a companion does stand in the doorway (as every save made before this had them), leaning on
+## them walks through: here, and after Continue; one told to wait there too, two in a row, one lying
+## senseless. On their own spot, or before they ever came along, they are as solid as anyone.
+func _in_the_way(tree: SceneTree, session: WorldSessionController) -> WorldSessionController:
+	var outside: StringName = &"niling.corridor"
+	var inside: StringName = &"niling.cell_shitou"
+	var map: WorldMapController = await _go_to(tree, session, outside, inside)
+	map.set_door_open(&"niling.cell_shitou.door", true)
+	var huo: NpcRuntimeState = await _bring(tree, session, map, &"niling.cell_huo.huo_zheng.1")
+	var door: Array = _door_between(map, outside, inside)
+	var inward: Vector2 = door[1]
+	var in_line: Vector2 = (door[0] as Vector2) + inward * 60.0
+	var body: WorldCharacterBody2D = map.runtime_body_for_character(huo.character_id)
+	# As the player has it: the walk eases and rounds corners.
+	TestFeel.use()
+	await _stand(tree, map, inside, (door[0] as Vector2) + inward * 110.0)
+	_put(map, huo, inside, in_line)
+	await tree.physics_frame
+	var took: float = await _out_by(tree, session, map, door, outside, 3.0)
+	_check(took > 0.3 and took < 1.6, "leaning on 霍铮 in the doorway walks through him: %.2f s" % took)
+	_check(body.global_position == in_line and map.player_body.get_collision_exceptions().is_empty() and not map.player_body.is_passing(body), "he has not moved, and is solid once the two are apart")
+
+	# The same from a save made shut in.
+	await _stand(tree, map, inside, (door[0] as Vector2) + inward * 110.0)
+	var why: Array[String] = []
+	var again: WorldSessionController = await SaveCheck.come_back(tree, session, why)
+	_check(again != null, "the save made in the cell comes back: %s" % [why])
+	if again == null:
+		TestFeel.restore()
+		return session
+	session.free()
+	await tree.process_frame
+	session = again
+	map = session.active_map() as WorldMapController
+	map.set_door_open(&"niling.cell_shitou.door", true)
+	huo = MapPlaces.npc_at(session, &"niling.cell_huo.huo_zheng.1")
+	body = map.runtime_body_for_character(huo.character_id)
+	await tree.physics_frame
+	_check(body.global_position.distance_to(in_line) < 1.0 and session.player_runtime().world_location().zone_id == inside, "Continue: both where they stood")
+	took = await _out_by(tree, session, map, door, outside, 3.0)
+	_check(took > 0.0 and took < 1.6, "after Continue too: %.2f s" % took)
+
+	# Saved half way through him: the two overlap when the world comes back.
+	await _stand(tree, map, inside, in_line + inward * 12.0)
+	took = await _out_by(tree, session, map, door, outside, 3.0)
+	_check(took > 0.0 and took < 1.6, "from right on top of him: %.2f s" % took)
+
+	# Told to wait there (「等我」 clears the following): off his own spot he still lets one by.
+	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
+	await _stand(tree, map, inside, (door[0] as Vector2) + inward * 110.0)
+	took = await _out_by(tree, session, map, door, outside, 3.0)
+	_check(took > 0.0 and took < 1.6, "one told to wait in the doorway: %.2f s" % took)
+	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, true)
+
+	# 石头 too (he goes along since 霍铮 came to his cell), one behind the other.
+	var shitou: NpcRuntimeState = MapPlaces.npc_at(session, SHITOU)
+	_put(map, shitou, inside, in_line + inward * 36.0)
+	await _stand(tree, map, inside, in_line + inward * 80.0)
+	took = await _out_by(tree, session, map, door, outside, 4.0)
+	_check(took > 0.0 and took < 2.4 and map.player_body.get_collision_exceptions().is_empty(), "two of them in a row: %.2f s" % took)
+
+	# TEST-ONLY: somebody lying in the doorway. Anyone may be stepped over; in a fight nobody.
+	huo.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, false)
+	huo.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS)
+	_check(map.npc_life.lets_past(body), "one lying senseless is stepped over")
+	huo.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE)
+	TestFeel.restore()
+	return session
+
+
+# --- walking ----------------------------------------------------------------------------------
+
+
+## The player in `outside`, before the door into `inside`.
+func _go_to(tree: SceneTree, session: WorldSessionController, outside: StringName, inside: StringName) -> WorldMapController:
+	var map: WorldMapController = session.world_map_of(MapPlaces.map_of(outside))
+	await _onto(tree, session, map)
+	var door: Array = _door_between(map, outside, inside)
+	await _stand(tree, map, outside, (door[0] as Vector2) - (door[1] as Vector2) * 100.0)
+	return map
+
+
+## The player on the free spot nearest `point`.
+func _stand(tree: SceneTree, map: WorldMapController, zone_id: StringName, point: Vector2) -> void:
+	_check(map.place_player(zone_id, MapPlacementValidator.nearest_character_position(map, zone_id, point)), "the player at %s in %s" % [point, zone_id])
+	await tree.physics_frame
+	await tree.physics_frame
+
+
+## Somebody of another place beside the player, following them (TEST-ONLY: no story played).
+func _bring(tree: SceneTree, session: WorldSessionController, map: WorldMapController, point_id: StringName) -> NpcRuntimeState:
+	var npc: NpcRuntimeState = MapPlaces.npc_at(session, point_id)
+	npc.set_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER, true)
+	for other: WorldMapController in session.world_maps():
+		if other != map and other.find_resident_npc(npc.character_id) != null:
+			session.bring_npc_onto(npc, other, map, session.player_runtime().world_location().zone_id)
+	_check(map.npcs.bring_beside_player(npc), "%s beside the player" % point_id)
+	await tree.physics_frame
+	await tree.physics_frame
+	return npc
+
+
+func _put(map: WorldMapController, npc: NpcRuntimeState, zone_id: StringName, point: Vector2) -> void:
+	map.npc_walker().cancel(npc.character_id)
+	map.runtime_body_for_character(npc.character_id).global_position = point
+	npc.set_world_location(map.location_for_zone(zone_id))
+
+
+## The player walks into `zone_id` as a player does, the world going on meanwhile.
+func _walk_to(tree: SceneTree, session: WorldSessionController, map: WorldMapController, zone_id: StringName) -> bool:
+	var tick: Callable = func() -> void: session.advance_npc_heartbeat(FRAME_SECONDS)
+	tree.physics_frame.connect(tick)
+	var there: bool = await MapPlaces.drive_to_zone(tree, map, zone_id)
+	tree.physics_frame.disconnect(tick)
+	return there and session.player_runtime().world_location().zone_id == zone_id
+
+
+## `npc` has followed the player into `zone_id` and stands there.
+func _comes_after(tree: SceneTree, session: WorldSessionController, map: WorldMapController, npc: NpcRuntimeState, zone_id: StringName) -> bool:
+	for frame: int in 600:
+		if npc.world_location().zone_id == zone_id and not map.npc_walker().is_walking(npc.character_id):
+			break
+		session.advance_npc_heartbeat(FRAME_SECONDS)
+		await tree.physics_frame
+	# Its collision comes back at the end of the frame its walk ends in.
+	await tree.physics_frame
+	await tree.physics_frame
+	return npc.world_location().zone_id == zone_id and not map.npc_walker().is_walking(npc.character_id)
+
+
+## Holds the move keys toward the doorway until the player stands in `zone_id` beyond it; the
+## seconds it took, or -1.0 when `seconds` were not enough.
+func _out_by(tree: SceneTree, session: WorldSessionController, map: WorldMapController, door: Array, zone_id: StringName, seconds: float) -> float:
+	var beyond: Vector2 = (door[0] as Vector2) - (door[1] as Vector2) * 40.0
+	var took: float = -1.0
+	for frame: int in roundi(seconds * 60.0):
+		MapRoute.press_toward(map.player_body, beyond - map.player_body.global_position)
+		await tree.physics_frame
+		if session.player_runtime().world_location().zone_id == zone_id:
+			took = frame / 60.0
+			break
+	# On to the far side of it: apart from whoever stood there.
+	for frame: int in 12:
+		MapRoute.press_toward(map.player_body, beyond - map.player_body.global_position)
+		await tree.physics_frame
+	MapPlaces.release()
+	await tree.physics_frame
+	return took
+
+
+func _onto(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> bool:
+	if session.active_map() == map:
+		return true
+	for zone: WorldPhysicalZoneArea2D in map.physical_zones():
+		var at: Vector2 = MapPlacementValidator.nearest_character_position(map, zone.zone_id, MapPlaces.zone_centre(map, zone.zone_id))
+		var location: WorldLocationState = map.location_for_zone(zone.zone_id)
+		if at.is_finite() and location != null and session.handoff_to_point(map.map_id(), zone.zone_id, location.combat_location_id, at).succeeded():
+			await tree.physics_frame
+			return true
+	return false
+
+
+# --- the ground -------------------------------------------------------------------------------
+
+
+## The edges `map`'s rooms share with a neighbour a body can walk in from: [the room entered, one
+## end, the other end, the way in].
+func _edges(map: WorldMapController) -> Array[Array]:
+	var edges: Array[Array] = []
+	var zones: Array[WorldPhysicalZoneArea2D] = map.physical_zones()
+	for from: WorldPhysicalZoneArea2D in zones:
+		for room: WorldPhysicalZoneArea2D in zones:
+			if from == room or not GameContent.catalog().zones_adjacent(from.zone_id, room.zone_id):
+				continue
+			var edge: Array = _shared_edge(from.global_rect(), room.global_rect())
+			if not edge.is_empty():
+				edges.append([room, edge[0], edge[1], edge[2]])
+	return edges
+
+
+func _shared_edge(from: Rect2, room: Rect2) -> Array:
+	var low: Vector2 = from.position.max(room.position)
+	var high: Vector2 = from.end.min(room.end)
+	if is_equal_approx(low.x, high.x) and high.y - low.y >= 34.0:
+		return [low, high, Vector2.RIGHT if is_equal_approx(from.end.x, room.position.x) else Vector2.LEFT]
+	if is_equal_approx(low.y, high.y) and high.x - low.x >= 34.0:
+		return [low, high, Vector2.DOWN if is_equal_approx(from.end.y, room.position.y) else Vector2.UP]
+	return []
+
+
+func _along(edge: Array) -> Vector2:
+	return ((edge[2] as Vector2) - (edge[1] as Vector2)).normalized()
+
+
+## The doorways of an edge: [the middle, how far a body's middle can move across it] each.
+func _doorways(map: WorldMapController, edge: Array) -> Array[Array]:
+	var found: Array[Array] = []
+	var fits: Callable = _fits(map)
+	var length: float = (edge[1] as Vector2).distance_to(edge[2])
+	var began: float = INF
+	var at: float = 0.0
+	while at <= length + 2.0:
+		var open: bool = at <= length and fits.call((edge[1] as Vector2) + _along(edge) * at)
+		if open and began == INF:
+			began = at
+		elif not open and began != INF:
+			if at - 2.0 - began <= DOORWAY_PX:
+				found.append([(edge[1] as Vector2) + _along(edge) * (began + at - 2.0) / 2.0, at - 2.0 - began])
+			began = INF
+		at += 2.0
+	return found
+
+
+## [The middle of the doorway from `outside` into `inside`, the way in].
+func _door_between(map: WorldMapController, outside: StringName, inside: StringName) -> Array:
+	for edge: Array in _edges(map):
+		if (edge[0] as WorldPhysicalZoneArea2D).zone_id == inside and not _shared_edge(map.physical_zone(outside).global_rect(), map.physical_zone(inside).global_rect()).is_empty():
+			return [MapPlaces.doorway(map, outside, inside), edge[3]]
+	return []
+
+
+## Whether the player's body fits at a point of the map, people left out.
+func _fits(map: WorldMapController) -> Callable:
+	var query := PhysicsShapeQueryParameters2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = FIT_RADIUS
+	query.shape = circle
+	query.margin = 0.0
+	query.collision_mask = map.player_body.collision_mask
+	query.collide_with_areas = false
+	var people: Array[RID] = [map.player_body.get_rid()]
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
+		if body != null:
+			people.append(body.get_rid())
+	query.exclude = people
+	var space: PhysicsDirectSpaceState2D = map.get_world_2d().direct_space_state
+	return func(point: Vector2) -> bool:
+		query.transform = Transform2D(0.0, point)
+		return space.intersect_shape(query, 1).is_empty()
+
+
+## The lattice cells round a doorway a body fits on, from a little before it on.
+func _free_round(map: WorldMapController, middle: Vector2, inward: Vector2) -> Dictionary[Vector2i, bool]:
+	var free: Dictionary[Vector2i, bool] = {}
+	var fits: Callable = _fits(map)
+	var window := Rect2(middle, Vector2.ZERO).grow(200.0)
+	for y: int in range(floori(window.position.y / STEP), ceili(window.end.y / STEP)):
+		for x: int in range(floori(window.position.x / STEP), ceili(window.end.x / STEP)):
+			var point: Vector2 = Vector2(x, y) * STEP
+			if (point - middle).dot(inward) >= -56.0 and fits.call(point):
+				free[Vector2i(x, y)] = true
+	return free
+
+
+## Those of them just outside the doorway.
+func _cells_before(free: Dictionary[Vector2i, bool], doorway: Array, inward: Vector2) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in free:
+		var off: Vector2 = Vector2(cell) * STEP - (doorway[0] as Vector2)
+		if off.dot(inward) < -30.0 and absf(off.dot(inward.orthogonal())) <= float(doorway[1]) / 2.0 + STEP / 2.0:
+			cells.append(cell)
+	return cells
+
+
+## What a body gets to from `from` over the lattice with somebody standing at `other`.
+func _reached(free: Dictionary[Vector2i, bool], from: Array[Vector2i], other: Vector2) -> Dictionary[Vector2i, bool]:
+	var seen: Dictionary[Vector2i, bool] = {}
+	var next_cells: Array[Vector2i] = from.duplicate()
+	for cell: Vector2i in from:
+		seen[cell] = true
+	while not next_cells.is_empty():
+		var cell: Vector2i = next_cells.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = cell + step
+			if free.has(next) and not seen.has(next) and (not other.is_finite() or (Vector2(next) * STEP).distance_to(other) >= BODIES_APART):
+				seen[next] = true
+				next_cells.append(next)
+	return seen
+
+
+## Whether most of `room` that could be walked to before no longer can, what the companion stands on
+## left out.
+func _cut_off(alone: Dictionary[Vector2i, bool], left: Dictionary[Vector2i, bool], room: WorldPhysicalZoneArea2D, spot: Vector2) -> bool:
+	var inside: int = 0
+	var lost: int = 0
+	for cell: Vector2i in alone:
+		var point: Vector2 = Vector2(cell) * STEP
+		if room.contains_center(point) and point.distance_to(spot) >= BODIES_APART:
+			inside += 1
+			lost += 0 if left.has(cell) else 1
+	return inside >= 6 and lost * 2 > inside

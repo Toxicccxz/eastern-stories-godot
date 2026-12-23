@@ -22,6 +22,11 @@ const SEAM_CLEAR: float = 48.0
 ## player's push (a body's width), so the way opens.
 const STEP_ASIDE_REACH: float = 112.0
 const STEP_ASIDE_ACROSS: float = 36.0
+## A companion keeps this far off the line straight in from the doorway the player stands within
+## DOORWAY_STRIDE of.
+const DOORWAY_CLEAR: float = 44.0
+const DOORWAY_STRIDE: float = 32.0
+const FURTHER_ON: Array[int] = [96, 64, 48, 44, 28]
 ## A stroll keeps to cells with this many free cells on every side (NPC 活起来): off the narrowest
 ## ways (a doorway's throat, a plank bridge); one that stops for the player in a narrow place
 ## steps aside when pushed (step_aside()). 2 kept most rooms' people still (owner, 2026-11-07).
@@ -317,27 +322,56 @@ func _seams(zone: WorldPhysicalZoneArea2D) -> Array[Rect2]:
 	return seams
 
 
-## A companion coming through a door with the player must leave a way back.
-## Keep the usual order of nearby spots, away from thresholds and other bodies.
+## Where a companion who comes in with the player stands (DECISIONS「同伴不堵门」): beside them, clear
+## of other people and off the line straight in from the doorway the player came by, so that whoever
+## walks on into the room can come back out past them; off every other threshold here and the way to
+## each passage too, where the place allows. In a throat no wider than a body it is as far on as may
+## be: pushed, they let the player through (WorldMapNpcLife.lets_past()).
 func follower_spot(character_id: StringName, location: WorldLocationState) -> Vector2:
 	var zone := _map.physical_zone(location.zone_id)
 	var seams := _seams(zone)
 	var origin := _map.player_body.global_position
 	var others := _occupied(character_id)
-	var clear := func(spot: Vector2) -> bool:
+	var ways_in := _ways_in(zone, origin)
+	var apart := func(spot: Vector2) -> bool:
+		return others.all(func(other: Vector2) -> bool: return spot.distance_to(other) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x)
+	var off_the_door := func(spot: Vector2) -> bool:
+		return apart.call(spot) and ways_in.all(func(way: Vector2) -> bool: return absf((spot - origin).cross(way)) >= DOORWAY_CLEAR)
+	var off_every_way := func(spot: Vector2) -> bool:
 		for seam: Rect2 in seams:
 			if seam.has_point(spot):
-				return false
-		for other: Vector2 in others:
-			if spot.distance_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x:
 				return false
 		# A companion can block the way through a room well before its
 		# far threshold. Keep a body's width clear to each exit here.
 		for passage: WorldPassageArea2D in _map.static_nodes().passages:
 			if zone.contains_center(passage.global_position) and _approaches(origin, passage.global_position, spot):
 				return false
-		return true
-	return _map.floor_items.at_feet(location, origin, false, WorldMapNpcs.BESIDE, clear)
+		return off_the_door.call(spot)
+	for clear: Callable in [off_every_way, off_the_door]:
+		var spot: Vector2 = _map.floor_items.at_feet(location, origin, false, WorldMapNpcs.BESIDE, clear)
+		if clear.call(spot):
+			return spot
+	return _map.floor_items.at_feet(location, origin, false, FURTHER_ON, apart)
+
+
+## The way straight on into `zone` from each edge it shares with another within a stride of `point`
+## (the doorway someone standing there has just come through).
+func _ways_in(zone: WorldPhysicalZoneArea2D, point: Vector2) -> Array[Vector2]:
+	var ways: Array[Vector2] = []
+	var here: Rect2 = zone.global_rect()
+	for other: WorldPhysicalZoneArea2D in _map.physical_zones():
+		var there: Rect2 = other.global_rect()
+		if other == zone or not there.grow(DOORWAY_STRIDE).has_point(point):
+			continue
+		if there.end.x <= here.position.x + 1.0:
+			ways.append(Vector2.RIGHT)
+		elif there.position.x >= here.end.x - 1.0:
+			ways.append(Vector2.LEFT)
+		elif there.end.y <= here.position.y + 1.0:
+			ways.append(Vector2.DOWN)
+		elif there.position.y >= here.end.y - 1.0:
+			ways.append(Vector2.UP)
+	return ways
 
 
 ## The cells of `candidates` farther than SEAM_CLEAR from the zone's seams, maybe none.

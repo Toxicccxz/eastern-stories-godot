@@ -210,10 +210,17 @@ func refresh_runtime_state() -> void:
 		_collision_suppressed = false
 
 
-## The player kept pushing into this standing body for PUSH_SECONDS (owner, polish, A5).
+## The player kept pushing into this standing body for PUSH_SECONDS (owner, polish, A5);
+## leaned_on() comes first, for one who lets them through at once (DECISIONS「同伴不堵门」).
 signal pushed_against(other: WorldCharacterBody2D)
+signal leaned_on(other: WorldCharacterBody2D)
 const PUSH_SECONDS: float = 1.0
+const LEAN_SECONDS: float = 0.3
 var _push_target: WorldCharacterBody2D
+## Those the player is walking through (pass_through()), and how far apart they are solid again:
+## a body's width and a little.
+var _passing: Array[WorldCharacterBody2D] = []
+const PARTED_PX: float = 36.0
 ## Reused by the corner slide's sideways look (_slid_velocity).
 var _probe := KinematicCollision2D.new()
 var _push_seconds: float = 0.0
@@ -259,6 +266,7 @@ func _physics_process(delta: float) -> void:
 	velocity = _eased_velocity(wanted, delta)
 	move_and_slide()
 	_last_position = global_position
+	_part_from_passed()
 	_track_push(direction, delta)
 
 
@@ -303,22 +311,49 @@ func _eased_velocity(wanted: Vector2, delta: float) -> Vector2:
 	return velocity.move_toward(wanted, movement_speed / seconds * delta)
 
 
+## The player walks through `other` from now until the two stand apart: both solid again then.
+func pass_through(other: WorldCharacterBody2D) -> void:
+	if other == null or other == self or _passing.has(other):
+		return
+	_passing.append(other)
+	add_collision_exception_with(other)
+
+
+func is_passing(other: WorldCharacterBody2D) -> bool:
+	return _passing.has(other)
+
+
+func _part_from_passed() -> void:
+	for index: int in range(_passing.size() - 1, -1, -1):
+		var other: Variant = _passing[index]
+		if is_instance_valid(other):
+			if global_position.distance_to((other as WorldCharacterBody2D).global_position) < PARTED_PX:
+				continue
+			remove_collision_exception_with(other as WorldCharacterBody2D)
+		_passing.remove_at(index)
+
+
 ## Counts how long the player has pushed into the same standing NPC body; any frame
-## without that push starts over.
+## without that push starts over. Wedged between someone and a wall the push goes mostly into the
+## wall: a player who gets nowhere is held up by whoever they touch on their way.
 func _track_push(direction: Vector2, delta: float) -> void:
 	var against: WorldCharacterBody2D = null
 	if direction != Vector2.ZERO:
+		var square_on: float = 0.3 if get_real_velocity().length() > movement_speed * 0.2 else 0.0
 		for index: int in get_slide_collision_count():
 			var collision: KinematicCollision2D = get_slide_collision(index)
 			var other: WorldCharacterBody2D = collision.get_collider() as WorldCharacterBody2D
-			if other != null and not other.player_controlled and direction.normalized().dot(-collision.get_normal()) > 0.3:
+			if other != null and not other.player_controlled and direction.normalized().dot(-collision.get_normal()) > square_on:
 				against = other
 				break
 	if against == null or against != _push_target:
 		_push_target = against
 		_push_seconds = 0.0
 		return
+	var leaning: bool = _push_seconds < LEAN_SECONDS
 	_push_seconds += delta
+	if leaning and _push_seconds >= LEAN_SECONDS:
+		leaned_on.emit(against)
 	if _push_seconds >= PUSH_SECONDS:
 		_push_seconds = 0.0
 		pushed_against.emit(against)
