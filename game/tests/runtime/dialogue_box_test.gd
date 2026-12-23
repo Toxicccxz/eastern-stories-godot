@@ -303,6 +303,13 @@ func _check_scene(tree: SceneTree) -> void:
 		if hud.scene_bars.progress <= 0.0:
 			break
 	_check(hud.scene_bars.progress <= 0.0 and not hud.scene_covered() and is_equal_approx(hud._presentation_layout.bar.modulate.a, 1.0) and not hud._presentation_layout.toasts.held, "the bars slide out and the HUD is back")
+	# Out to the last hair on every screen: at 100 frames a second their steps add up to a little short of it, and
+	# the toasts, the exit arrows and the quest marker stayed away for good after the first scene.
+	for held: bool in [true, false]:
+		session.hold_scene(held)
+		for _i: int in 60:
+			hud.scene_bars._process(0.01)
+		_check(hud.scene_bars.progress == (1.0 if held else 0.0) and hud.scene_covered() == held, "in steps of 0.01 s the bars go all the way (%s): %s" % [held, hud.scene_bars.progress])
 	# What the next steps lead to is lit by itself (StoryKeyTerms): the strip the quest sends them for.
 	var terms: Array[String] = hud.key_terms()
 	_check(not terms.is_empty() and not terms.has("白道长"), "the next steps' names, not who stands here: %s" % [terms])
