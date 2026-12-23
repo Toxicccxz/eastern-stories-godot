@@ -132,8 +132,11 @@ The following version-specific details are the current implementation snapshot d
 - A failed save says why (DECISIONS「存档没成要说清楚」): one the disk stopped tells the player to look at
   the disk (`GameSaveResult.of_the_disk()`), one the journey stopped that the reason is in the log — in the
   shell's own words for a manual and a closing-window save, as a toast and a line in 消息 for an automatic,
-  决战前 or 死前 one — and the log keeps the outcome, the path and the detail of all five. An autosave moment merely passed over (a doorway, a fight about to begin) is no
-  failure and is not logged. A file is at most 64 MiB (`GameSaveRepository.MAXIMUM_FILE_BYTES`; a new
+  决战前 or 死前 one, once nothing lies over the toasts (a fight, the menu, a scene, the death card:
+  `SharedGameplayUI.append_when_seen()`) — and the log keeps the outcome, the path and the detail of all
+  five. A 死前 copy takes nothing from the journey: only the disk stops it, and its line does not name the
+  log. An autosave moment merely passed over (a doorway, a fight about to begin) is no failure and is not
+  logged. A file is at most 64 MiB (`GameSaveRepository.MAXIMUM_FILE_BYTES`; a new
   journey is 3.3 MB and grows by about 1.5 KB for each one killed and left lying); a save beyond it counts
   as the journey's fault, not the disk's.
 - Alive and absent is durable for a summoned, drawn or staged spawn's NPC and for the street's idle
