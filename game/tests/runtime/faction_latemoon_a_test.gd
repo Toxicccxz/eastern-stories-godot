@@ -64,6 +64,11 @@ func _test_data() -> void:
 	_check(catalog.conditions().has("latemoon.robe_home"), "the named condition latemoon.robe_home")
 	var master: NpcDefinition = catalog.npc(MASTER)
 	_check(master.talk().ask_confirm("护法").contains("不授辈分") and master.talk().confirm_applies("护法", {"宝衣一章": 1, "接下了瑷伦三鞭": 1}) and not master.talk().confirm_applies("护法", {"宝衣一章": 1, "接下了瑷伦三鞭": 1}, &"family.latemoon"), "护法 is asked first, but not of 晚月庄's own")
+	# DECISIONS「主线换个先后也走得通」: the line begins as well after the 终章 left 瑷伦 in the ice.
+	var after_ending: NpcInquiryRule = NpcInquiryRule.decide(master.talk().inquiry_rules("庄里的事"), {"晚月庄护法": 1, "终章": 1, "瑷伦留在了冰里": 1})
+	_check(after_ending != null and after_ending.mark_asker == "蓝止萍说了沧海龙吟", "瑷伦 left in the ice: 庄里的事 still opens the line")
+	var danced: NpcInquiryRule = NpcInquiryRule.decide(master.talk().inquiry_rules("庄里的事"), {"晚月庄护法": 1, "跳成了沧海龙吟": 1, "瑷伦留在了冰里": 1})
+	_check(danced != null and danced.lines.any(func(line: NpcLine) -> bool: return line.text.contains("湖底的冰里")), "the dance done: her word on 瑷伦 in the ice")
 	var elon: NpcDefinition = catalog.npc(ELON)
 	_check(elon.talk().confirm_applies("湖底", {"宝衣回了庄": 1, "岚城一章": 1}) and elon.talk().confirm_applies("湖底", {"瑷伦守到决战": 1, "岚城一章": 1}) and not elon.talk().confirm_applies("湖底", {"带走了宝衣": 1, "岚城一章": 1}), "湖底 is asked first of one whose robe 瑷伦 keeps, either way it came to her")
 	_check(elon.talk().ask_confirm("还衣").contains("寒气") and elon.talk().ask_confirm("留着").contains("护佑"), "还衣 and 留着 are asked first")

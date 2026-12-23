@@ -86,12 +86,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var quest: StoryQuestDefinition = catalog.story_quest(&"main.chapter6")
-	_check(quest != null and quest.requires == [&"main.chapter5"] and quest.steps.size() == 12 and quest.region == "关北" and quest.steps[7].options.size() == 2 and quest.steps[7].options[0].option_id == &"raid" and quest.steps[7].options[1].option_id == &"sneak", "the chapter: twelve steps after the fifth, the choice before the 工地 (B), its two roads and 卢卡 (C)")
+	_check(quest != null and quest.requires == [&"main.chapter5"] and quest.steps.size() == 13 and quest.region == "关北" and quest.steps[7].options.size() == 2 and quest.steps[7].options[0].option_id == &"raid" and quest.steps[7].options[1].option_id == &"sneak", "the chapter: thirteen steps after the fifth, the choice before the 工地 (B), its two roads and 卢卡 (C)")
 	var ids: Array[String] = []
 	for step: StoryQuestDefinition.Step in quest.steps:
 		ids.append(String(step.step_id))
-	_check(ids == ["general", "adviser", "seal", "gate", "guanbei", "town", "palace", "plan", "site", "raid", "sneak", "luca"], "the steps in order: %s" % [ids])
-	_check(quest.steps[9].only_after == &"raid" and quest.steps[9].condition.key == "踏平了工地" and quest.steps[10].only_after == &"sneak" and quest.steps[10].condition.key == "救了一半" and quest.steps[11].condition.key == "卢卡说了番坊" and quest.reward.marks == ["关北一章"], "raid after raid, sneak after sneak, 卢卡 after either; the chapter's mark")
+	_check(ids == ["general", "adviser", "seal", "gate", "guanbei", "town", "palace", "plan", "fetch", "site", "raid", "sneak", "luca"], "the steps in order: %s" % [ids])
+	_check(quest.steps[8].only_after == &"raid" and quest.steps[8].condition.key == "郭承跟上了" and quest.steps[8].keeps == [GUO] and quest.steps[10].only_after == &"raid" and quest.steps[10].condition.key == "踏平了工地" and quest.steps[11].only_after == &"sneak" and quest.steps[11].condition.key == "救了一半" and quest.reward.marks == ["关北一章"], "郭承 fetched and raid after raid, sneak after sneak; the chapter's mark")
+	var last: StoryQuestDefinition.Step = quest.steps[12]
+	_check(last.options.size() == 2 and last.options[0].option_id == &"asked" and last.options[0].condition.key == "卢卡说了番坊" and last.options[1].option_id == &"knew" and last.options[1].condition.key == "大秦人被清走", "卢卡 after either: asked of his 会首, or 番坊's night already known (DECISIONS「主线换个先后也走得通」)")
 	var seventh: StoryQuestDefinition = catalog.story_quest(&"main.chapter7")
 	_check(seventh != null and seventh.requires == [&"main.chapter6"] and seventh.steps.size() >= 1 and seventh.steps[0].condition.key == "到了番坊" and seventh.steps[0].target.zone_id == &"village.valley1", "the seventh chapter opens with the way toward 番坊 (番坊 A: story_chapter7_test)")
 	var manual: ItemContentDefinition = catalog.item(MANUAL)
@@ -254,7 +256,7 @@ func _test_escorted(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_ask(hall, cheng, "工地").any(func(line: String) -> bool: return line.contains("古冢")), "程朔 on the 工地: 一座古冢")
 	_check(_ask(hall, cheng, "借兵").any(func(line: String) -> bool: return line.contains("六骑")) and state.marks.get("借了兵", 0) == 1, "借兵 confirmed: 郭承，六骑，听他的")
 	session.record_journal()
-	_check(state.quests.has("main.chapter6/plan/raid") and StoryQuestLog.objective(state, quests).begins_with("去草原东边兵部的工地"), "the raid chosen, the 工地 next (C): %s" % [StoryQuestLog.objective(state, quests)])
+	_check(state.quests.has("main.chapter6/plan/raid") and StoryQuestLog.objective(state, quests).begins_with("去王府前院东边的校场叫上郭承"), "the raid chosen, 郭承 next (C): %s" % [StoryQuestLog.objective(state, quests)])
 	_check(_ask(hall, cheng, "潜入").any(func(line: String) -> bool: return line.contains("兵都借了")), "潜入 after 借兵: 兵都借了，还潜什么")
 	# 郭承 at the drill yard takes the word and follows.
 	var court: WorldMapController = MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
@@ -347,7 +349,7 @@ func _test_raid(tree: SceneTree, session: WorldSessionController) -> void:
 	var quests: Array[StoryQuestDefinition] = GameContent.catalog().story_quests()
 	StoryFixtures.chapter6_planned(session, true)
 	session.record_journal()
-	_check(state.quests.has("main.chapter6/plan/raid") and StoryQuestLog.objective(state, quests).begins_with("去草原东边兵部的工地"), "the raid chosen, the 工地 next: %s" % [StoryQuestLog.objective(state, quests)])
+	_check(state.quests.has("main.chapter6/plan/raid") and StoryQuestLog.objective(state, quests).begins_with("去王府前院东边的校场叫上郭承"), "the raid chosen, 郭承 next: %s" % [StoryQuestLog.objective(state, quests)])
 	# 郭承 takes the word at the drill yard and follows.
 	var court: WorldMapController = MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
 	_check(court != null and await MapPlaces.drive_to_zone(tree, court, &"guanbei.drill"), "out to the drill yard")
@@ -356,6 +358,8 @@ func _test_raid(tree: SceneTree, session: WorldSessionController) -> void:
 		await _settle(tree)
 	var guo: NpcRuntimeState = MapPlaces.npc_at(session, &"guanbei.drill.guo_cheng.1")
 	_check(guo != null and state.marks.get("郭承跟上了", 0) == 1 and guo.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER), "郭承 follows")
+	session.record_journal()
+	_check(state.quests.has("main.chapter6/fetch") and StoryQuestLog.objective(state, quests).begins_with("去草原东边兵部的工地"), "郭承 fetched, the 工地 next: %s" % [StoryQuestLog.objective(state, quests)])
 	var market: WorldMapController = await _go_with(tree, session, &"guanbei.market")
 	_check(market != null and _count_in(session, &"guanbei.market", GUO) == 1, "he comes along every way: through the court, the street and the lane to the 马市")
 	var camp: WorldMapController = await _go_with(tree, session, &"guanbei.camp")

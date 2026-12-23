@@ -49,7 +49,7 @@ func _test_data() -> void:
 	var quest: StoryQuestDefinition = catalog.story_quest(&"main.chapter5")
 	_check(quest != null and quest.requires == [&"main.chapter4"] and quest.steps.size() == 7 and quest.steps[5].options.size() == 2 and quest.steps[5].options[0].option_id == &"escort" and quest.steps[5].options[1].option_id == &"release", "the chapter: seven steps after the fourth, a two-way choice before the trial")
 	var stub: StoryQuestDefinition = catalog.story_quest(&"main.chapter6")
-	_check(stub != null and stub.requires == [&"main.chapter5"] and stub.steps.size() == 12 and stub.steps[0].objective.begins_with("带着程不平的信去天驼关军营"), "the sixth chapter follows the fifth, its first step at the camp (关北 A–C)")
+	_check(stub != null and stub.requires == [&"main.chapter5"] and stub.steps.size() == 13 and stub.steps[0].objective.begins_with("带着程不平的信去天驼关军营"), "the sixth chapter follows the fifth, its first step at the camp (关北 A–C)")
 	var copy: ItemContentDefinition = catalog.item(COPY)
 	var letter: ItemContentDefinition = catalog.item(LETTER)
 	_check(copy != null and copy.no_drop and copy.aliases().has("抄本") and letter != null and letter.no_drop and letter.aliases().has("信"), "the 抄本 and the letter: no_drop, answering to 抄本 and 信")
@@ -120,7 +120,7 @@ func _test_escorted(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(not session.scene_held(), "no trial yet: no 抄本")
 	var said: Array[String] = _ask(yamen, judge, "兵部文书")
 	session.record_journal()
-	_check(said.any(func(line: String) -> bool: return line.contains("纸能证纸，不能证人")) and said.any(func(line: String) -> bool: return line.contains("福林酒楼")) and state.marks.get("程不平要人证", 0) == 1 and state.quests.has("main.chapter5/hear") and StoryQuestLog.objective(state, quests).begins_with("福林酒楼里丢了箱子的武官"), "程不平 wants a witness, names the 武官: %s" % [said])
+	_check(said.any(func(line: String) -> bool: return line.contains("纸能证纸，不能证人")) and said.any(func(line: String) -> bool: return line.contains("福林酒楼")) and state.marks.get("程不平要人证", 0) == 1 and state.quests.has("main.chapter5/hear/asked") and StoryQuestLog.objective(state, quests).begins_with("福林酒楼里丢了箱子的武官"), "程不平 wants a witness, names the 武官: %s" % [said])
 	_check(_ask(yamen, judge, "供词").any(func(line: String) -> bool: return line.contains("还没有供词")), "no 供词 yet")
 	# The 福林酒楼 (TEST-ONLY: straight there): 陈显祖 shown the seal.
 	var hotel: WorldMapController = MapPlaces.enter(session, &"choyin.hotel1", &"choyin.hotel1.s_street2_entry")

@@ -70,7 +70,7 @@ func _test_witness_kept(tree: SceneTree, session: WorldSessionController) -> voi
 	var quests: Array[StoryQuestDefinition] = GameContent.catalog().story_quests()
 	StoryFixtures.chapter4_kept(session)
 	session.record_journal()
-	for key: String in ["main.chapter5/drum", "main.chapter5/hear"]:
+	for key: String in ["main.chapter5/drum", "main.chapter5/hear/asked"]:
 		state.quests[key] = state.quests.size() + 1
 	for mark: String in ["击了鼓", "程不平要人证"]:
 		state.marks[mark] = 1

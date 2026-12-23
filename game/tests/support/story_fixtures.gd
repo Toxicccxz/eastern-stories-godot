@@ -156,7 +156,7 @@ static func chapter5_escorted(session: WorldSessionController, letter: bool = tr
 	chapter4_kept(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear", "main.chapter5/chen", "main.chapter5/copy",
+		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear/asked", "main.chapter5/chen", "main.chapter5/copy",
 		"main.chapter5/guard", "main.chapter5/choice/escort", "main.chapter5/trial", "main.chapter5#done",
 	]:
 		_write(state, key)
@@ -172,7 +172,7 @@ static func chapter5_released(session: WorldSessionController, letter: bool = tr
 	chapter4_taken(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear", "main.chapter5/chen", "main.chapter5/copy",
+		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear/asked", "main.chapter5/chen", "main.chapter5/copy",
 		"main.chapter5/guard", "main.chapter5/choice/release", "main.chapter5/trial", "main.chapter5#done",
 	]:
 		_write(state, key)
@@ -221,6 +221,8 @@ static func chapter6_planned(session: WorldSessionController, raid: bool = true,
 static func chapter6_site_done(session: WorldSessionController, raid: bool = true, chased: bool = false) -> void:
 	chapter6_planned(session, raid, chased)
 	var state: CharacterState = session.player_runtime().state
+	if raid:
+		_write(state, "main.chapter6/fetch")
 	_write(state, "main.chapter6/site")
 	_write(state, "main.chapter6/raid" if raid else "main.chapter6/sneak")
 	# The raid's 枷锁 (guanbei/world.json guanbei.sheds.shackles) writes its four marks; the sneak's 走！ (郭承's
@@ -337,7 +339,7 @@ static func _take(session: WorldSessionController, item_id: StringName) -> void:
 static func chapter6_done(session: WorldSessionController, raid: bool = true, chased: bool = false) -> void:
 	chapter6_site_done(session, raid, chased)
 	var state: CharacterState = session.player_runtime().state
-	for key: String in ["main.chapter6/luca", "main.chapter6#done"]:
+	for key: String in ["main.chapter6/luca/asked", "main.chapter6#done"]:
 		_write(state, key)
 	for mark: String in ["卢卡说了鬼", "卢卡说了番坊", "关北一章"]:
 		_mark(state, mark)
