@@ -123,12 +123,18 @@ static func banner(c: Control) -> void:
 	Book.line(c, 16, c.size.y - 4, c.size.x - 45, GOLD)
 
 
+## `label`'s words in `colour`; nothing done while they are (a row refreshed every frame).
+static func tint(label: Label, colour: Color) -> void:
+	if not label.has_theme_color_override("font_color") or label.get_theme_color("font_color") != colour:
+		label.add_theme_color_override("font_color", colour)
+
+
 const NOTE_MARK := Vector2(18, 12)
 
 
-static func note(label: Label) -> void:
-	Ink.diamond(label, NOTE_MARK, 7, RED)
-	Ink.diamond(label, NOTE_MARK, 3, PAPER)
+static func note(row: Control) -> void:
+	Ink.diamond(row, NOTE_MARK, 7, RED)
+	Ink.diamond(row, NOTE_MARK, 3, PAPER)
 
 
 ## The heading scrolls with its numbers even when the rest of the card is taller than the screen.

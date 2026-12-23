@@ -343,6 +343,10 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
 	var ailing: Array[String] = _conditions.shown_names(state)
+	# With no water nothing of 精, 气 and 神 comes back (DECISIONS「口渴和饿」).
+	var thirst: Supplies.Level = Supplies.level(state, Supplies.WATER, player.body_facts.body_weight)
+	if thirst == Supplies.Level.OUT:
+		ailing.append(Supplies.word(Supplies.WATER, thirst))
 	# TRANSLATORS: the character sheet, at the foot of 精气神: nothing ails one (no poison, no drink, no cold).
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
@@ -358,6 +362,8 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	_show(state, &"enforce", str(attr.force_factor))
 	_show(state, &"food", str(state.recovery.food))
 	_show(state, &"water", str(state.recovery.water))
+	for supply: StringName in Supplies.BOTH:
+		HudArt.tint(cells[supply], HudArt.RED if Supplies.level(state, supply, player.body_facts.body_weight) == Supplies.Level.OUT else UiPalette.UMBER)
 	_show(state, &"combat_experience", str(state.progression.combat_experience))
 	# TRANSLATORS: the character sheet: potential and the potential spent.
 	_show(state, &"potential", tr("{potential}（已用 {spent}）").format({"potential": state.progression.potential, "spent": state.progression.potential_spent}))

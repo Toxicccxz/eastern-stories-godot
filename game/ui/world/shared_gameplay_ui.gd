@@ -23,6 +23,11 @@ var player_vitality_value: Label
 var player_spirit: ProgressBar
 var player_spirit_text: Label
 var player_vitality_text: Label
+## Under it, while the player's water or food runs low (DECISIONS「口渴和饿」): a word each, red
+## once it is gone.
+var player_needs: Control
+var player_thirst: Label
+var player_hunger: Label
 ## The 目标 row (前两小时 A): the tracked quest's step (任务系统), else a guide chain's next step.
 var player_objective: Label
 ## Under it, in red: the experience the place it leads to suits, while the player has far less.

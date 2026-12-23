@@ -78,6 +78,8 @@ func _check_pair(skill: StringName, use: StringName, original: StringName, renam
 ## 基本剑法 20, 封山剑法 10 (enabled for sword and parry), 基本内功 5.
 func _student() -> CharacterState:
 	var state := CharacterState.new()
+	state.progression.potential = 100
+	state.attributes.intelligence = NewPlayerInitializationPolicy.BIRTH_GIFT
 	state.skills.set_raw_level(&"sword", 20)
 	state.skills.set_raw_level(&"fonxansword", 10)
 	state.skills.set_raw_level(&"force", 5)
@@ -118,19 +120,30 @@ func _sword_student() -> void:
 	_check(chart.entry("perform:fonxansword:counterattack").status == MartialChart.Status.OPEN, "a 绝招 of a skill enabled for nothing waits (激发)")
 
 
+## What practising 封山剑法 asks: a sword in hand, its 内功 enabled, 内力.
+func _armed(state: CharacterState) -> void:
+	state.equipment.wield(EquippedWeaponRef.new(&"test.sword", WeaponDefinition.new(&"test_sword", &"sword")), false)
+	state.skills.set_raw_level(&"fonxanforce", 5)
+	state.skills.map_skill(&"force", &"fonxanforce")
+	state.recovery.inner_force.maximum = 60
+
+
 func _steps_order() -> void:
 	var state: CharacterState = _student()
-	var steps: Array[MartialChart.Step] = MartialChart.of(state, _catalog()).next_steps(5)
-	_check(not steps.is_empty() and steps[0].line == MartialChart.STEP_PRACTICE and steps[0].values.level == 20 and steps[0].key == "skill:fonxansword", "练习 first while the basic skill is higher: %s" % [_lines(steps)])
+	_armed(state)
+	var steps: Array[MartialSteps.Step] = MartialChart.of(state, _catalog()).next_steps(5)
+	_check(not steps.is_empty() and steps[0].line == MartialSteps.STEP_PRACTICE and steps[0].values.level == 20 and steps[0].key == "skill:fonxansword", "练习 first while the basic skill is higher: %s" % [_lines(steps)])
 	state.skills.unmap_skill(&"sword")
 	state.skills.unmap_skill(&"parry")
 	steps = MartialChart.of(state, _catalog()).next_steps(5)
-	_check(steps[0].line == MartialChart.STEP_ENABLE and steps[0].values.use == "剑法", "激发 before anything else: %s" % [_lines(steps)])
+	_check(steps[0].line == MartialSteps.STEP_ENABLE and steps[0].values.use == "剑法", "激发 before anything else: %s" % [_lines(steps)])
 	_check(MartialChart.of(state, _catalog()).next_steps(1).size() == 1, "no more than asked")
 
 
 func _teachers() -> void:
 	var state: CharacterState = _student()
+	_armed(state)
+	state.progression.combat_experience = 10000
 	var master: NpcDefinition = _catalog().npc(MASTER)
 	state.apprenticeship.master_teacher_id = MASTER
 	state.family = FamilyState.new(master.teaching().family_id, master.teaching().family_generation + 1)
@@ -140,18 +153,18 @@ func _teachers() -> void:
 	var order: Array = chart.columns.map(func(c: MartialChart.Column) -> StringName: return c.use_id)
 	_check(order.find(&"unarmed") > order.find(&"force"), "a use with nothing learned comes after the learned ones: %s" % [order])
 	_check(chart.teacher_level(MASTER, &"fonxansword") > 0, "how far the master takes it")
-	var steps: Array[MartialChart.Step] = chart.next_steps(5)
-	var asks: Array[MartialChart.Step] = steps.filter(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_LEARN_NEW)
+	var steps: Array[MartialSteps.Step] = chart.next_steps(5)
+	var asks: Array[MartialSteps.Step] = steps.filter(func(s: MartialSteps.Step) -> bool: return s.line == MartialSteps.STEP_LEARN_NEW)
 	_check(not asks.is_empty() and asks[0].values.teacher == master.display_name, "下一步 names whom to ask: %s" % [_lines(steps)])
 	# The practice waits on the basic skill: ask for it.
 	state.skills.set_raw_level(&"sword", 10)
 	steps = MartialChart.of(state, _catalog()).next_steps(8)
-	_check(steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_LEARN_BASIC and s.key == "skill:sword"), "the basic skill a practice waits on, from the master: %s" % [_lines(steps)])
+	_check(steps.any(func(s: MartialSteps.Step) -> bool: return s.line == MartialSteps.STEP_LEARN_BASIC and s.key == "skill:sword"), "the basic skill a practice waits on, from the master: %s" % [_lines(steps)])
 	# Practice goes through the highest of its uses' basic skills: 基本招架 20 above 封山剑法 10 means
 	# no waiting on 基本剑法 10.
 	state.skills.set_raw_level(&"parry", 20)
 	steps = MartialChart.of(state, _catalog()).next_steps(8)
-	_check(not steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_LEARN_BASIC and s.values.special == "封山剑法") and steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_PRACTICE and s.values.level == 20), "practice through 招架: no 'ask for 基本剑法' beside it: %s" % [_lines(steps)])
+	_check(not steps.any(func(s: MartialSteps.Step) -> bool: return s.line == MartialSteps.STEP_LEARN_BASIC and s.values.special == "封山剑法") and steps.any(func(s: MartialSteps.Step) -> bool: return s.line == MartialSteps.STEP_PRACTICE and s.values.level == 20), "practice through 招架: no 'ask for 基本剑法' beside it: %s" % [_lines(steps)])
 	# Someone unmet outside the family is not on the chart.
 	var stranger := CharacterState.new()
 	stranger.skills.set_raw_level(&"sword", 5)
@@ -161,18 +174,20 @@ func _teachers() -> void:
 func _force_cap() -> void:
 	var state: CharacterState = _student()
 	state.recovery.inner_force.maximum = 10
-	var none: Array[MartialChart.Step] = MartialChart.of(state, _catalog()).next_steps(9)
-	_check(not none.any(func(s: MartialChart.Step) -> bool: return s.line in [MartialChart.STEP_EXERCISE, MartialChart.STEP_FORCE_BOTTLENECK]), "no 内功心法 enabled: exercise.c refuses, so 打坐 is no step: %s" % [_lines(none)])
+	var none: Array[MartialSteps.Step] = MartialChart.of(state, _catalog()).next_steps(9)
+	_check(not none.any(func(s: MartialSteps.Step) -> bool: return s.line in [MartialSteps.STEP_EXERCISE, MartialSteps.STEP_FORCE_BOTTLENECK]), "no 内功心法 enabled: exercise.c refuses, so 打坐 is no step: %s" % [_lines(none)])
 	state.skills.set_raw_level(&"fonxanforce", 5)
 	state.skills.map_skill(&"force", &"fonxanforce")
+	# 封山剑法 as high as 基本剑法: no practice wants the 内力, so 打坐 is said for itself.
+	state.skills.set_raw_level(&"fonxansword", 20)
 	var chart := MartialChart.of(state, _catalog())
 	var cap: MartialChart.Entry = chart.entry("cap:%s" % MartialChart.FORCE_CAP)
 	_check(cap != null and cap.parent == "skill:force" and cap.cap == CultivationService.exercise_cap(state) and cap.maximum == 10, "内力上限 under 基本内功, with the bottleneck")
-	var steps: Array[MartialChart.Step] = chart.next_steps(9)
-	_check(steps.back().line == MartialChart.STEP_EXERCISE and steps.back().values.cap == cap.cap, "打坐 last: %s" % [_lines(steps)])
+	var steps: Array[MartialSteps.Step] = chart.next_steps(9)
+	_check(steps.back().line == MartialSteps.STEP_EXERCISE and steps.back().values.cap == cap.cap, "打坐 last: %s" % [_lines(steps)])
 	state.recovery.inner_force.maximum = cap.cap
 	steps = MartialChart.of(state, _catalog()).next_steps(9)
-	_check(steps.back().line == MartialChart.STEP_FORCE_BOTTLENECK, "at the bottleneck: raise 基本内功")
+	_check(steps.back().line == MartialSteps.STEP_FORCE_BOTTLENECK and not steps.back().ready, "at the bottleneck, nobody to ask: raise 基本内功: %s" % [_lines(steps)])
 
 
 ## Settings schema 15: the look is kept; an older file reads as 谱; applying sets the preference.
@@ -200,10 +215,10 @@ func _setting() -> void:
 	_check(not ApplicationSettingsSnapshot.defaults().with_martial_chart_style(9).is_valid(), "a snapshot with no such look is invalid")
 
 
-func _lines(steps: Array[MartialChart.Step]) -> Array[String]:
+func _lines(steps: Array[MartialSteps.Step]) -> Array[String]:
 	var out: Array[String] = []
-	for step: MartialChart.Step in steps:
-		out.append(step.line.format(step.values))
+	for step: MartialSteps.Step in steps:
+		out.append(step.told())
 	return out
 
 

@@ -67,6 +67,7 @@ func refresh_exploration() -> void:
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	_ui.player_vitality_text.text = tr("、").join(_conditions.shown_names(state))
 	_ui.player_vitality_text.visible = not _ui.player_vitality_text.text.is_empty()
+	refresh_needs(state)
 	refresh_objective(state)
 	refresh_hour()
 	_ui.waits.refresh()
@@ -77,6 +78,22 @@ func refresh_exploration() -> void:
 	_ui.message_log.describe_new_zone()
 	_ui.message_log.refresh_toasts()
 	_presentation_layout.fit_bar()
+
+
+## 口渴 / 饿了 (DECISIONS「口渴和饿」): a word each while the player's water or food is low, in red
+## once it is gone; the hover has the number and what comes of it.
+func refresh_needs(state: CharacterState) -> void:
+	var rows: Dictionary[StringName, Label] = {Supplies.WATER: _ui.player_thirst, Supplies.FOOD: _ui.player_hunger}
+	for supply: StringName in rows:
+		var how: Supplies.Level = Supplies.level(state, supply, _player.body_facts.body_weight)
+		var label: Label = rows[supply]
+		label.visible = how != Supplies.Level.ENOUGH
+		if not label.visible:
+			continue
+		label.text = Supplies.word(supply, how)
+		HudArt.tint(label, HudArt.RED if how == Supplies.Level.OUT else HudArt.PEN)
+		label.tooltip_text = "%s %d\n%s" % [StatCell.stat_name(supply), state.recovery.water if supply == Supplies.WATER else state.recovery.food, StatCell.stat_hint(supply)]
+	_ui.player_needs.visible = _ui.player_thirst.visible or _ui.player_hunger.visible
 
 
 ## The 目标 row (前两小时 A; 任务系统, owner Q1) while 目标提示 is on: the tracked quest's

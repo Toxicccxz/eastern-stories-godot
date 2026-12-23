@@ -155,6 +155,26 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	ui.player_vitality_text = _label(_bar_rows, "Resources")
 	ui.player_vitality_text.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
 	ui.player_vitality_text.hide()
+	# 口渴 / 饿了 (DECISIONS「口渴和饿」): one row, a word each with what it means on its hover.
+	var needs := MarginContainer.new()
+	needs.name = "Needs"
+	needs.add_theme_constant_override("margin_left", 31)
+	needs.add_theme_constant_override("margin_top", 1)
+	needs.add_theme_constant_override("margin_right", 10)
+	needs.draw.connect(HudArt.note.bind(needs))
+	_bar_rows.add_child(needs)
+	var words := HFlowContainer.new()
+	words.add_theme_constant_override("h_separation", 14)
+	needs.add_child(words)
+	ui.player_thirst = _label(words, "Thirst")
+	ui.player_hunger = _label(words, "Hunger")
+	for word: Label in [ui.player_thirst, ui.player_hunger]:
+		word.autowrap_mode = TextServer.AUTOWRAP_OFF
+		word.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		word.mouse_filter = Control.MOUSE_FILTER_STOP
+		word.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
+	ui.player_needs = needs
+	needs.hide()
 	# What to do next (前两小时 A, a guide chain's `next`; off with the 目标提示 setting).
 	ui.player_objective = _label(_bar_rows, "Objective")
 	ui.player_objective.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))

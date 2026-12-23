@@ -147,7 +147,7 @@ var _levels: Dictionary[String, int] = {}
 var _into: Container = self
 ## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
 var _guide: Array = []
-var _steps: Array[MartialChart.Step] = []
+var _steps: Array[MartialSteps.Step] = []
 var _guide_key: String = "-"
 ## The card's rows (what the D-pad walks, top to bottom).
 var _card_rows: BoxContainer
@@ -597,7 +597,7 @@ func refresh() -> void:
 	for use_id: StringName in SkillUseIds.KINDS:
 		modifiers[use_id] = arts.apply_modifier(use_id)
 	chart = MartialChart.of(state, catalog, modifiers)
-	_steps = chart.next_steps(2)
+	_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots())
 	if chosen.is_empty() or chart.entry(chosen) == null:
 		chosen = _first_choice()
 	_show_numbers(state, catalog)
@@ -846,12 +846,7 @@ const STEPS_LEAD: String = "下一步"
 func _show_steps() -> void:
 	var lines := PackedStringArray()
 	for index: int in _steps.size():
-		var step: MartialChart.Step = _steps[index]
-		var values: Dictionary = {}
-		for value_key: Variant in step.values:
-			var value: Variant = step.values[value_key]
-			values[value_key] = tr(value) if value is String else value
-		lines.append("[url=%d]%s[/url]" % [index, tr(step.line).format(values)])
+		lines.append("[url=%d]%s[/url]" % [index, _steps[index].told()])
 	var colour: String = UiPalette.GOLD.to_html(false)
 	var body: String = "  ·  ".join(lines) if not lines.is_empty() else tr(STEPS_NONE)
 	steps_text.text = "[color=#%s]%s[/color]  %s" % [colour, tr(STEPS_LEAD), body]

@@ -1460,15 +1460,36 @@ func advance_player_recovery(delta: float, busy_only: bool = false) -> PlayerRec
 		frozen.outcome = PlayerRecoveryCadenceResult.Outcome.FROZEN
 		return frozen
 	grow_player_up()
+	var had: Dictionary[StringName, bool] = {
+		Supplies.WATER: _player.state.recovery.water > 0, Supplies.FOOD: _player.state.recovery.food > 0,
+	}
 	var result: PlayerRecoveryCadenceResult = _player_recovery_cadence.advance(delta, _player.state, _player.busy, true, busy_only, _rest.fed())
 	if not result.lines.is_empty() and shared_ui() != null:
 		shared_ui().append_colored_lines(result.lines)
+	_tell_supplies_gone(had)
 	# char.c heart_beat(): below zero after a condition (蛇毒), the player falls or dies.
 	if result.conditions_updated > 0 and _player.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
 		var map: WorldMapController = active_map() as WorldMapController
 		if map != null:
 			map.player_fall_below_zero()
 	return result
+
+
+## DECISIONS「口渴和饿」: said once as the last of the water, or of the food, goes, where the player
+## can read it: from then on nothing (or no inner power) comes back. A rest says its own of the
+## water as it ends (RestLines.THIRSTY). `had`: what was left before these beats.
+func _tell_supplies_gone(had: Dictionary[StringName, bool]) -> void:
+	if shared_ui() == null:
+		return
+	var lines: Array[ColoredLine] = []
+	for supply: StringName in Supplies.BOTH:
+		if not had[supply] or Supplies.level(_player.state, supply, _player.body_facts.body_weight) != Supplies.Level.OUT:
+			continue
+		if supply == Supplies.WATER and _rest.active():
+			continue
+		lines.append(ColoredLine.new(Supplies.gone_line(_player.state, supply, GameContent.catalog()), ColoredLine.HIR))
+	if not lines.is_empty():
+		shared_ui().append_when_seen(lines)
 
 
 func _exit_tree() -> void:

@@ -7,6 +7,8 @@ extends RefCounted
 
 # TRANSLATORS: learn.c: {npc} is the teacher, {skill} the skill asked about.
 const ASKED: String = "你向{npc}请教有关「{skill}」的疑问。"
+# TRANSLATORS: learn.c: the skill's own rule refuses and says nothing of its own.
+const CANNOT_LEARN: String = "依你目前的能力，没有办法学习这种技能。"
 
 
 ## In the shown language; `teacher` and `respect` are as authored.
@@ -65,7 +67,7 @@ static func _plain_lines(result: LearnResult, teacher: String, skill: SkillDefin
 		LearnResult.FailureReason.SKILL_LEARN_REJECTED:
 			# valid_learn()'s own notify_fail() replaces learn.c's (the last call wins).
 			var refusal: String = skill.valid_learn_line(result.skill_learn_policy_result)
-			return [_t(refusal if not refusal.is_empty() else "依你目前的能力，没有办法学习这种技能。")]
+			return [_t(refusal if not refusal.is_empty() else CANNOT_LEARN)]
 		LearnResult.FailureReason.ARMOR_TYPE_MISSING:
 			# 番坊 D: the skill's own `learn.armor_refusal`, said by the master.
 			return [_t("%s说道：%s") % [npc, _t(skill.learn_armor_refusal)]]
@@ -115,7 +117,7 @@ static func quote_line(quote: LearnQuote, teacher: String, skill: SkillDefinitio
 		LearnQuote.Bound.POLICY:
 			var refusal: String = skill.valid_learn_line(quote.policy_result)
 			# valid_learn()'s refusal is a sentence: inside the brackets, without its full stop.
-			why = _t(refusal if not refusal.is_empty() else "依你目前的能力，没有办法学习这种技能。").trim_suffix("。") # NO_TRANSLATE
+			why = _t(refusal if not refusal.is_empty() else CANNOT_LEARN).trim_suffix("。") # NO_TRANSLATE
 		LearnQuote.Bound.EXPERIENCE:
 			# The two-line preview needs the numbers, not a second copy of the level.
 			heading = QUOTE_EXPERIENCE if quote.ceiling > quote.level else QUOTE_EXPERIENCE_NOW
