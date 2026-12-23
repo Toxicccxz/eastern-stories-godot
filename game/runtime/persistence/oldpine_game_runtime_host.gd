@@ -452,6 +452,26 @@ func request_save(slot_id: StringName = &"") -> bool:
 	return true
 
 
+## The window is being closed over the journey (DECISIONS「关窗口先存一份」): what 存档 does, into the
+## autosave's slot, at once and whenever the last one was; the slot the player saves in stays theirs.
+## Ends in save_completed. False when there is nothing to wait for: last_save_result() then says what
+## refused it, or is null where the autosave's slot takes none (a ghost, GameAutosave; or no autosave).
+func request_closing_save() -> bool:
+	_last_save = null
+	if _current_session == null or GameContent.catalog().pacing().autosave_min_seconds <= 0 or _current_session.player_runtime() == null or _current_session.player_runtime().state.ghost:
+		return false
+	var eligibility: OldPineSaveEligibilityResult = OldPineSaveEligibility.inspect(_current_session, true)
+	if not eligibility.allowed():
+		_last_save = OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED)
+		_last_save.eligibility = eligibility
+		return false
+	if not _begin_request():
+		return false
+	_current_session.finish_npc_work()
+	call_deferred("_execute_save", GameSaveSnapshot.AUTO_SLOT_ID)
+	return true
+
+
 ## A Load in play (DECISIONS「存档位」): the save replaces the Session standing here, which goes
 ## on as it was if the save fails. `source` a recovery source, for the 上一份自动存档 row.
 func request_load(slot_id: StringName = &"", source: int = -1) -> bool:
@@ -559,10 +579,11 @@ func _execute_end_session() -> void:
 	end_session_completed.emit(_last_end_session)
 
 
-func _execute_save() -> void:
+## Into the slot selected, or `slot_id` when one is named.
+func _execute_save(slot_id: StringName = &"") -> void:
 	# 正在存档…… is on the screen first; the writing goes on beside the frames.
 	await _let_frame_draw()
-	_last_save = await _coordinator.save_current_aside(_current_session, _start_slice_usec(), _frame)
+	_last_save = await _coordinator.save_current_aside(_current_session, _start_slice_usec(), _frame, slot_id)
 	if not _last_save.succeeded():
 		push_warning("save: %s" % _last_save.save_failure())
 	_request_pending = false

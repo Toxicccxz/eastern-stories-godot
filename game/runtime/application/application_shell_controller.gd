@@ -167,6 +167,14 @@ var _last_result: ApplicationOperationResult
 var _transition_held_actions: Array[StringName] = []
 var _exit_capability: ApplicationExitCapability = ApplicationExitCapability.new()
 var _quit_requested: bool = false
+## The window is being closed over a journey (DECISIONS「关窗口先存一份」): the save under way is the
+## last thing before the game quits; where staying goes back to (a ResultOrigin), and when the
+## question was put.
+var _closing: bool = false
+var _closing_origin: int = ApplicationShellState.ResultOrigin.PAUSED
+var _quit_asked_ms: int = 0
+## Closed again over the question is 退出游戏, but not sooner: a double click on the × is one close.
+const QUIT_AGAIN_MS: int = 1000
 var _draft_gender: StringName = &""
 var _name_rng := RandomNumberGenerator.new()
 var _activity: ApplicationActivity = ApplicationActivity.new()
@@ -340,6 +348,7 @@ static func _log_renderer() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group(GameMenu.HOST_GROUP)
+	get_tree().auto_accept_quit = false # request_close() answers the window's close.
 	_pause_actions = resume_button.get_parent() as Control
 	_pause_home = _pause_actions.get_parent()
 	slot_panel = SlotListPanel.new()
@@ -424,12 +433,16 @@ func _exit_tree() -> void:
 	var tree: SceneTree = get_tree()
 	if tree != null and tree.paused:
 		tree.paused = false
+	if tree != null:
+		tree.auto_accept_quit = true
 	if _localization != null:
 		_localization.release()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and is_inside_tree():
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		request_close()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and is_inside_tree():
 		_show_window_title()
 		_show_version()
 		if ui_scale_option != null and _settings_service != null:
@@ -618,16 +631,23 @@ func _popup_system_input(event: InputEvent, option: OptionButton) -> void:
 			_handle_system_back()
 
 
+## The list open under one of 设置's options is closed; whether one was.
+func _hide_open_popup() -> bool:
+	for option: OptionButton in [window_mode_option, resolution_option, ui_scale_option, graphics_quality_option, language_option, battle_speed_option, knockout_option, battle_opening_option, day_night_option]:
+		if option.get_popup().visible:
+			option.get_popup().hide()
+			return true
+	return false
+
+
 func _handle_system_back() -> void:
 	if not interaction_allowed():
 		return
 	if _state.mode() in [ApplicationShellState.Mode.BOOT, ApplicationShellState.Mode.STARTING_SESSION, ApplicationShellState.Mode.SAVING] or (_host != null and _host.request_pending()):
 		return
 	input_context_changing.emit()
-	for option: OptionButton in [window_mode_option, resolution_option, ui_scale_option, graphics_quality_option, language_option, battle_speed_option, knockout_option, battle_opening_option, day_night_option]:
-		if option.get_popup().visible:
-			option.get_popup().hide()
-			return
+	if _hide_open_popup():
+		return
 	match _state.mode():
 		ApplicationShellState.Mode.RESULT:
 			dismiss_current_result()
@@ -651,8 +671,7 @@ func _handle_system_back() -> void:
 				request_pause()
 		ApplicationShellState.Mode.MAIN_MENU:
 			if _host_is_exactly_empty() and not _quit_requested:
-				_quit_requested = true
-				_exit_capability.request_quit(get_tree())
+				_quit()
 
 
 func shell_state() -> ApplicationShellState:
@@ -872,9 +891,69 @@ func request_continue_from_menu() -> bool:
 func request_quit_from_menu() -> bool:
 	if not interaction_allowed() or _state.mode() != ApplicationShellState.Mode.MAIN_MENU or not _host_is_exactly_empty() or _quit_requested:
 		return false
+	return _quit()
+
+
+func _quit() -> bool:
 	_quit_requested = true
 	_exit_capability.request_quit(get_tree())
 	return true
+
+
+## The window is being closed: its ×, Alt+F4, the taskbar (DECISIONS「关窗口先存一份」). With no
+## journey to lose the game quits, as 退出游戏 does. Over one the journey is saved first into the
+## autosave's slot, and only where it cannot be does the game ask, as 返回主菜单 does, saying what
+## stopped the save. A save already being written is waited for.
+func request_close(now_ms: int = Time.get_ticks_msec()) -> void:
+	if _quit_requested or _closing:
+		return
+	if _host == null or _host.current_session() == null or _state.mode() == ApplicationShellState.Mode.STARTING_SESSION:
+		_quit() # Going back to the main menu or loading another save: the player has let this one go.
+	elif _state.mode() == ApplicationShellState.Mode.SAVING:
+		_closing = true
+		_closing_origin = ApplicationShellState.ResultOrigin.PAUSED
+	elif _asks_to_quit():
+		if now_ms - _quit_asked_ms >= QUIT_AGAIN_MS:
+			_quit()
+	else:
+		_back_to_journey()
+		_closing_origin = ApplicationShellState.ResultOrigin.PAUSED if _state.mode() == ApplicationShellState.Mode.PAUSED else ApplicationShellState.ResultOrigin.PLAYING
+		_closing = _host.request_closing_save()
+		if _closing:
+			_set_state(ApplicationShellState.saving())
+		else:
+			_ask_to_quit(now_ms)
+
+
+func _asks_to_quit() -> bool:
+	return _state.mode() == ApplicationShellState.Mode.RESULT and _result_asks() and _last_result.operation() == ApplicationOperationResult.Operation.QUIT
+
+
+## 取消 goes back to the pause or the world, where the save may be made possible (a step out of the
+## doorway, the fight fought out).
+func _ask_to_quit(now_ms: int = Time.get_ticks_msec()) -> void:
+	var saved: OldPineRuntimeSaveLoadResult = _host.last_save_result()
+	_result_detail = "" if saved == null else ApplicationMessageCatalog.text_for(ApplicationProductResultMapper.runtime_result(ApplicationOperationResult.Operation.SAVE, saved).message_key())
+	_last_result = ApplicationOperationResult.new(
+		ApplicationOperationResult.Operation.QUIT,
+		ApplicationOperationResult.Outcome.CONFIRMATION_REQUIRED,
+		&"return.confirm",
+	)
+	_quit_asked_ms = now_ms
+	_set_state(ApplicationShellState.result(_closing_origin))
+	if not interaction_allowed():
+		get_window().request_attention() # Closed from the taskbar with another window in front.
+
+
+## What the shell shows over the pause or the world is put away, as 取消 does there.
+func _back_to_journey() -> void:
+	_hide_open_popup()
+	if _state.mode() == ApplicationShellState.Mode.RESULT:
+		_dismiss_result()
+	if _state.mode() == ApplicationShellState.Mode.SETTINGS:
+		_leave_settings()
+	if _state.mode() in [ApplicationShellState.Mode.SETTINGS, ApplicationShellState.Mode.SLOT_LIST]:
+		_set_state(ApplicationShellState.paused())
 
 
 ## The 界面缩放 setting in force (percent).
@@ -955,10 +1034,15 @@ func cancel_settings() -> bool:
 	if _state.mode() != ApplicationShellState.Mode.SETTINGS:
 		return false
 	var origin: int = _state.settings_origin()
+	_leave_settings()
+	return _return_from_settings(origin)
+
+
+## What was tried on the page and not applied is taken back.
+func _leave_settings() -> void:
 	settings_status_label.text = ""
 	if _settings_service != null:
 		_settings_service.restore_display()
-	return _return_from_settings(origin)
 
 
 func apply_settings() -> bool:
@@ -1419,6 +1503,8 @@ func confirm_current_result() -> bool:
 			return _save_to(_pending_slot, true)
 		ApplicationOperationResult.Operation.LOAD:
 			return _start_load()
+		ApplicationOperationResult.Operation.QUIT:
+			return _quit()
 	return false
 
 
@@ -1427,6 +1513,10 @@ func dismiss_current_result() -> bool:
 		return false
 	if _state.mode() != ApplicationShellState.Mode.RESULT:
 		return false
+	return _dismiss_result()
+
+
+func _dismiss_result() -> bool:
 	var origin: int = _state.result_origin()
 	_last_result = null
 	_result_detail = ""
@@ -1654,6 +1744,13 @@ func _on_load_completed(result: OldPineRuntimeSaveLoadResult) -> void:
 func _on_save_completed(result: OldPineRuntimeSaveLoadResult) -> void:
 	var slot_id: StringName = _saving_slot
 	_saving_slot = &""
+	if _closing:
+		_closing = false
+		if result.succeeded():
+			_quit()
+		else:
+			_ask_to_quit()
+		return
 	if slot_id != &"" and result.succeeded() and slot_panel.hosted():
 		# Saved on its slip (DECISIONS「存档栏」): 已存 is stamped there and the pause goes on;
 		# no box to press away. A save that failed says so in the box, as ever.
@@ -1926,6 +2023,8 @@ func _render_result() -> void:
 		result_prompt.tell(text)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.END_SESSION:
 		result_prompt.ask(text, "返回主菜单", "取消", "", true)
+	elif _last_result.operation() == ApplicationOperationResult.Operation.QUIT:
+		result_prompt.ask(text, "退出游戏", "取消", _result_detail, true)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.SAVE:
 		result_prompt.ask(text, "覆盖", "取消", _result_detail, true)
 	elif _last_result.operation() == ApplicationOperationResult.Operation.LOAD:

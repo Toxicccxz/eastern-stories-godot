@@ -55,9 +55,11 @@ func inspect_slot() -> GameSaveSlotInspectionResult:
 	return result
 
 
-func save_current(session: WorldSessionController) -> OldPineRuntimeSaveLoadResult:
+## Into the slot selected, or `slot_id` when one is named (the selection stays as it is).
+func save_current(session: WorldSessionController, slot_id: StringName = &"") -> OldPineRuntimeSaveLoadResult:
 	if not _begin_operation():
 		return Result.failure(Result.Outcome.REQUEST_REJECTED)
+	var repository: GameSaveRepository = _repository if slot_id.is_empty() else repository_for(slot_id)
 	var result := Result.failure(Result.Outcome.NO_CURRENT_SESSION)
 	if session != null:
 		var eligibility := OldPineSaveEligibility.inspect(session)
@@ -68,16 +70,16 @@ func save_current(session: WorldSessionController) -> OldPineRuntimeSaveLoadResu
 			var timestamp: String = Time.get_datetime_string_from_system(true, false) + "Z"
 			var captured := OldPineWorldSaveCapture.new().capture(
 				session,
-				_repository.storage_profile_id(),
+				repository.storage_profile_id(),
 				timestamp,
 				BuildIdentity.save_tag(),
-				_repository.slot_id(),
+				repository.slot_id(),
 			)
 			if not captured.succeeded():
 				result = Result.failure(Result.Outcome.CAPTURE_FAILED)
 				result.capture = captured
 			else:
-				var saved: GameSaveResult = _repository.save(captured.snapshot)
+				var saved: GameSaveResult = repository.save(captured.snapshot)
 				if saved.succeeded():
 					result = Result.success(session)
 				else:
@@ -92,11 +94,12 @@ func save_current(session: WorldSessionController) -> OldPineRuntimeSaveLoadResu
 ## seconds): the world is captured here, while the tree is paused; the checks, the encoding
 ## and the file work run on a worker thread while `frame` ticks and the busy note animates,
 ## as the autosave's do. Without a slice or a frame, save_current() as it was.
-func save_current_aside(session: WorldSessionController, slice_usec: int, frame: Signal = Signal()) -> OldPineRuntimeSaveLoadResult:
+func save_current_aside(session: WorldSessionController, slice_usec: int, frame: Signal = Signal(), slot_id: StringName = &"") -> OldPineRuntimeSaveLoadResult:
 	if slice_usec <= 0 or frame.is_null():
-		return save_current(session)
+		return save_current(session, slot_id)
 	if not _begin_operation():
 		return Result.failure(Result.Outcome.REQUEST_REJECTED)
+	var repository: GameSaveRepository = _repository if slot_id.is_empty() else repository_for(slot_id)
 	var result := Result.failure(Result.Outcome.NO_CURRENT_SESSION)
 	if session != null:
 		var eligibility := OldPineSaveEligibility.inspect(session)
@@ -107,17 +110,16 @@ func save_current_aside(session: WorldSessionController, slice_usec: int, frame:
 			var timestamp: String = Time.get_datetime_string_from_system(true, false) + "Z"
 			var captured := OldPineWorldSaveCapture.new().capture(
 				session,
-				_repository.storage_profile_id(),
+				repository.storage_profile_id(),
 				timestamp,
 				BuildIdentity.save_tag(),
-				_repository.slot_id(),
+				repository.slot_id(),
 				false,
 			)
 			if not captured.succeeded():
 				result = Result.failure(Result.Outcome.CAPTURE_FAILED)
 				result.capture = captured
 			else:
-				var repository: GameSaveRepository = _repository
 				var written: Array = await _aside(func() -> Array:
 					var checked: OldPineWorldCaptureResult = OldPineWorldSaveCapture.check(captured.snapshot)
 					var saved: GameSaveResult = repository.save(captured.snapshot) if checked.succeeded() else null
