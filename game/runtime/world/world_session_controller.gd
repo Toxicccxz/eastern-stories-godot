@@ -2461,7 +2461,7 @@ func bring_followers_back() -> Array[NpcRuntimeState]:
 		if from == here:
 			moved = here.npcs.bring_beside_player(npc)
 		else:
-			moved = _move_npc(npc, from, here, location, here.floor_items.at_feet(location, here.player_body.global_position, false, WorldMapNpcs.BESIDE))
+			moved = _move_npc(npc, from, here, location, here.npc_walker().follower_spot(npc.character_id, location))
 			if moved:
 				here.npc_life.npc_arrived(npc)
 		if not moved:

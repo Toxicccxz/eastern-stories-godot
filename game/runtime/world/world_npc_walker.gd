@@ -234,12 +234,14 @@ func place_into(character_id: StringName, body: Node2D, to_zone: WorldPhysicalZo
 ## A standing NPC the player keeps pushing into steps aside (owner, polish, A5): to the
 ## nearest free spot of its own zone across the player's way, off the zone's seams, drawn
 ## from no random stream. Its place does not change; false when there is no such spot.
-func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneArea2D, pusher: Vector2) -> bool:
+func step_aside(character_id: StringName, body: WorldCharacterBody2D, zone: WorldPhysicalZoneArea2D, pusher: Vector2, home: Vector2, reach: float) -> bool:
 	if body == null or zone == null or is_walking(character_id):
 		return false
 	var area: Rect2 = zone.global_rect()
-	var grid: Grid = _grid(area)
-	var others: Array[Vector2] = _occupied(character_id)
+	var ground := _stroll_ground(zone)
+	var grid: Grid = ground["grid"]
+	var others := _occupied(character_id)
+	others.append_array(ground["arrivals"])
 	var push: Vector2 = (body.global_position - pusher).normalized()
 	if push == Vector2.ZERO:
 		push = Vector2.RIGHT
@@ -247,7 +249,7 @@ func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneA
 	var near: Array[Vector2i] = []
 	for cell: Vector2i in grid.free_cells_in(area):
 		var offset: Vector2 = grid.center_of(cell) - body.global_position
-		if offset.length() < CELL * 2.0 or offset.length() > STEP_ASIDE_REACH or offset.dot(push) < -CELL:
+		if grid.center_of(cell).distance_to(home) > reach or offset.length() > STEP_ASIDE_REACH or offset.dot(push) < 0.0:
 			continue
 		near.append(cell)
 	for cell: Vector2i in _off_seams(grid, zone, _clear_of(grid, near, others)):
@@ -259,7 +261,14 @@ func step_aside(character_id: StringName, body: Node2D, zone: WorldPhysicalZoneA
 	scored.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and (a[1] as Vector2i) < (b[1] as Vector2i)))
 	for entry: Array in scored.slice(0, DESTINATION_TRIES):
 		var spot: Vector2 = grid.center_of(entry[1])
-		if MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, spot) and _start(grid, character_id, body, spot):
+		if not _standable(grid, zone, ground, entry[1]) or body.test_move(body.global_transform, spot - body.global_position):
+			continue
+		# A short step within this room is a stroll, not a room change.
+		# Keep the collision and presence circles active the whole way.
+		var path := PackedVector2Array([spot])
+		if _clear_path(body.global_position, path, others):
+			_walks[character_id] = path
+			_strolls[character_id] = SPEED
 			return true
 	return false
 
@@ -306,6 +315,29 @@ func _seams(zone: WorldPhysicalZoneArea2D) -> Array[Rect2]:
 		if rectangle != null:
 			seams.append(Rect2(wall.global_position - rectangle.size / 2.0, rectangle.size).grow(SEAM_CLEAR))
 	return seams
+
+
+## A companion coming through a door with the player must leave a way back.
+## Keep the usual order of nearby spots, away from thresholds and other bodies.
+func follower_spot(character_id: StringName, location: WorldLocationState) -> Vector2:
+	var zone := _map.physical_zone(location.zone_id)
+	var seams := _seams(zone)
+	var origin := _map.player_body.global_position
+	var others := _occupied(character_id)
+	var clear := func(spot: Vector2) -> bool:
+		for seam: Rect2 in seams:
+			if seam.has_point(spot):
+				return false
+		for other: Vector2 in others:
+			if spot.distance_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x:
+				return false
+		# A companion can block the way through a room well before its
+		# far threshold. Keep a body's width clear to each exit here.
+		for passage: WorldPassageArea2D in _map.static_nodes().passages:
+			if zone.contains_center(passage.global_position) and _approaches(origin, passage.global_position, spot):
+				return false
+		return true
+	return _map.floor_items.at_feet(location, origin, false, WorldMapNpcs.BESIDE, clear)
 
 
 ## The cells of `candidates` farther than SEAM_CLEAR from the zone's seams, maybe none.
@@ -395,13 +427,16 @@ func _grid(area: Rect2) -> Grid:
 ## A walk to a known spot (an NPC's spawn marker); false when no path reaches it. A body
 ## still on its way into `from_zone` (a follower the player outpaced) walks on from where it
 ## is.
-func walk_to(character_id: StringName, body: Node2D, from_zone: WorldPhysicalZoneArea2D, to_zone: WorldPhysicalZoneArea2D, spot: Vector2) -> bool:
+func walk_to(character_id: StringName, body: Node2D, from_zone: WorldPhysicalZoneArea2D, to_zone: WorldPhysicalZoneArea2D, spot: Vector2, avoid: Vector2 = Vector2.INF) -> bool:
 	if body == null or from_zone == null or to_zone == null:
 		return false
 	var area: Rect2 = from_zone.global_rect().merge(to_zone.global_rect())
 	if not area.has_point(body.global_position):
 		area = area.expand(body.global_position).grow(CELL)
-	return _start(Grid.new(_map, area), character_id, body, spot)
+	var grid := Grid.new(_map, area)
+	if avoid.is_finite():
+		grid.prefer_around(avoid)
+	return _start(grid, character_id, body, spot)
 
 
 ## Where the player and the other NPCs stand or are going.
@@ -597,6 +632,17 @@ class Grid:
 				if not _astar.is_point_solid(cell) and area.has_point(center_of(cell)):
 					result.append(cell)
 		return result
+
+	## On a follower's own grid, let a few extra steps around the leader
+	## cost less than walking through them. Keep a narrow doorway usable.
+	func prefer_around(point: Vector2) -> void:
+		var centre := cell_of(point)
+		var radius := ceili(KEEP_CLEAR / CELL)
+		for y: int in range(centre.y - radius, centre.y + radius + 1):
+			for x: int in range(centre.x - radius, centre.x + radius + 1):
+				var cell := Vector2i(x, y)
+				if _astar.is_in_boundsv(cell) and center_of(cell).distance_to(point) < KEEP_CLEAR:
+					_astar.set_point_weight_scale(cell, 4.0)
 
 	## Cell centres from `from` to `to`, or empty. A start inside a body's width of
 	## a wall (a marker near one) leaves from the nearest free cell.

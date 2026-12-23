@@ -514,23 +514,29 @@ func _check_guides() -> void:
 				teach.asker_marks.append(guide.when.key)
 			npc.talk().add_rule_first(guide.teach_topic, teach)
 		for line: FamilyDefinition.Hearsay in family.hearsay:
-			var npc: NpcDefinition = _npcs.get(line.npc_id)
-			if npc == null or not npc.can_speak():
-				_errors.append("%s.hearsay: '%s' is no NPC that speaks" % [origin, line.npc_id])
-				continue
 			if not line.skill_id.is_empty() and not _skills.has(line.skill_id):
 				_errors.append("%s.hearsay: unknown skill '%s'" % [origin, line.skill_id])
 			if line.topic.strip_edges().is_empty() or NpcInquiry.ENGLISH_TOPICS.values().has(line.topic):
 				_errors.append("%s.hearsay: '%s' is no topic to hang a line on" % [origin, line.topic])
-			if npc.talk().has_answer(line.topic):
-				_errors.append("%s.hearsay: %s answers '%s' with its own lines already" % [origin, line.npc_id, line.topic])
-				continue
-			var guide: FamilyDefinition.SchoolGuide = family.guide_for(line.skill_id)
-			var rule := NpcInquiryRule.new()
-			rule.asker_marks = line.asker_marks.duplicate()
-			rule.lines = [NpcLine.new(false, CombatInsights.fill(line.say, null if guide == null else _npcs.get(guide.master_id)))]
-			rule.hearsay = line.key
-			npc.talk().add_rule_first(line.topic, rule)
+			_add_hearsay(origin, family, line, line.npc_id)
+			if not line.also_from.is_empty():
+				_add_hearsay(origin, family, line, line.also_from)
+
+
+func _add_hearsay(origin: String, family: FamilyDefinition, line: FamilyDefinition.Hearsay, speaker: StringName) -> void:
+	var npc: NpcDefinition = _npcs.get(speaker)
+	if npc == null or not npc.can_speak():
+		_errors.append("%s.hearsay: '%s' is no NPC that speaks" % [origin, speaker])
+		return
+	if npc.talk().has_answer(line.topic):
+		_errors.append("%s.hearsay: %s answers '%s' with its own lines already" % [origin, speaker, line.topic])
+		return
+	var guide: FamilyDefinition.SchoolGuide = family.guide_for(line.skill_id)
+	var rule := NpcInquiryRule.new()
+	rule.asker_marks = line.asker_marks.duplicate()
+	rule.lines = [NpcLine.new(false, CombatInsights.fill(line.say, null if guide == null else _npcs.get(guide.master_id)))]
+	rule.hearsay = line.key
+	npc.talk().add_rule_first(line.topic, rule)
 
 
 static func _npc_has_skill(npc: NpcDefinition, skill_id: StringName) -> bool:

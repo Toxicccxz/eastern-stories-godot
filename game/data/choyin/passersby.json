@@ -12,6 +12,8 @@
 		"early": ["dawn", "sunrise"],
 		"day": ["dawn", "sunrise", "morning", "noon", "afternoon", "evening"],
 		"busy": ["sunrise", "morning", "noon", "afternoon"],
+		"trading": ["morning", "noon", "afternoon"],
+		"open": ["dawn", "sunrise", "morning", "noon", "afternoon"],
 		"late": ["evening"],
 		"night": ["night"]
 	},
@@ -24,15 +26,15 @@
 		"cloth": {"name": "送布的", "card": "native.npc.choyin_dye", "lines": ["让一让，新染的布！", "得赶在收市前送到老姚家。"]}
 	},
 	"shifts": [
-		{"id": "fields_early", "path": "fields", "speed": 74, "interval": 6, "roles": ["field", "veg"], "hours": "early", "reverse": false},
-		{"id": "north_day", "path": "north", "speed": 74, "interval": 9, "roles": ["porter", "woman"], "hours": "day", "reverse": false},
-		{"id": "fair_day", "path": "fair", "speed": 74, "interval": 5, "roles": ["veg", "woman", "guest", "porter"], "hours": "day", "reverse": false},
-		{"id": "well_busy", "path": "well", "speed": 74, "interval": 5, "roles": ["woman", "guest"], "hours": "busy", "reverse": false},
-		{"id": "fields_busy", "path": "fields", "speed": 74, "interval": 11, "roles": ["field", "woman"], "hours": "busy", "reverse": false},
-		{"id": "loom_busy", "path": "loom", "speed": 74, "interval": 9, "roles": ["cloth", "porter"], "hours": "busy", "reverse": false},
+		{"id": "fields_early", "path": "fields", "speed": 74, "interval": 7, "roles": ["field", "veg"], "hours": "early", "reverse": false},
+		{"id": "north_day", "path": "north", "speed": 74, "interval": 10, "roles": ["porter", "woman"], "hours": "open", "reverse": false},
+		{"id": "fair_day", "path": "fair", "speed": 74, "interval": 8, "roles": ["guest", "woman"], "hours": "open", "reverse": false},
+		{"id": "well_busy", "path": "well", "speed": 74, "interval": 9, "roles": ["woman", "guest"], "hours": "busy", "reverse": false},
+		{"id": "fields_busy", "path": "fields", "speed": 74, "interval": 12, "roles": ["woman", "porter"], "hours": "trading", "reverse": false},
+		{"id": "loom_busy", "path": "loom", "speed": 74, "interval": 11, "roles": ["cloth"], "hours": "busy", "reverse": true},
 		{"id": "east_day", "path": "east", "speed": 74, "interval": 22, "roles": ["woman"], "hours": "day", "reverse": false},
-		{"id": "fields_late", "path": "fields", "speed": 74, "interval": 6, "roles": ["woman", "porter"], "hours": "late", "reverse": true},
-		{"id": "north_late", "path": "north", "speed": 74, "interval": 11, "roles": ["porter"], "hours": "late", "reverse": true},
+		{"id": "fields_late", "path": "fields", "speed": 74, "interval": 10, "roles": ["woman", "porter"], "hours": "late", "reverse": true},
+		{"id": "north_late", "path": "north", "speed": 74, "interval": 14, "roles": ["porter"], "hours": "late", "reverse": true},
 		{"id": "well_night", "path": "well", "speed": 60, "interval": 16, "roles": ["guest"], "hours": "night", "reverse": true}
 	],
 	"exchanges": [{"first": "choyin.s_street1.dumpling_seller.1", "second": "choyin.s_street1.cucurbit_seller.1", "hours": "busy", "ask": "你那串糖葫芦，又引来一群小的！", "answer": "还不是闻着你那笼包子来的！"}]

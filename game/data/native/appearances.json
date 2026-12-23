@@ -411,6 +411,7 @@
     },
     "native.npc.guanbei_furrier": {"note": "王府大街 · 皮货铺掌柜", "coat": "975033", "pants": "594338", "skin": "ca936c", "hair": "3c2b23", "hair_style": "double_bun", "headwear": "headscarf", "headwear_color": "316461", "beard": "none", "waist": "apron", "apron_color": "c49c6b", "prop": "none", "accent": "f6dba4", "height": "standard", "build": "heavy", "shoes": "dark"},
     "native.npc.guanbei_saddler": {"note": "王府大街 · 鞍匠", "coat": "326869", "pants": "514137", "skin": "c28459", "hair": "2e2421", "hair_style": "short", "beard": "moustache", "waist": "apron", "apron_color": "703f29", "prop": "none", "accent": "bd442c", "height": "tall", "build": "slim", "shoes": "dark", "extras": ["bracers"]},
+    "native.npc.fanfang_innkeeper": {"note": "胡商客栈掌柜，靛蓝头巾，茜色长袍", "coat": "9c4333", "pants": "513546", "skin": "be835a", "hair": "352120", "hair_style": "double_bun", "headwear": "headscarf", "headwear_color": "294761", "waist": "sash", "prop": "none", "accent": "e7b352", "height": "standard", "build": "heavy", "shoes": "dark"},
     "native.npc.guanbei_smith": {
       "note": "关北的铁匠：光着膀子，胸口的汗混着铁屑，打的是马刀；和雪亭镇的王铁匠分开画；立绘 Muse 2026-11-06",
       "coat": "72533e", "pants": "463329", "skin": "e2af77", "hair": "2b1f18",

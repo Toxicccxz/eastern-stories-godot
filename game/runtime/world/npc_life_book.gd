@@ -11,7 +11,7 @@ extends RefCounted
 ## - wander: walks a few steps about the room, stands a while, walks again.
 ## - work: as wander, nearer its spot, and at each stop it works (its `gesture`).
 ## `gesture` (any mode but post): what its hands do while it stands (GESTURES; the voxel person
-## plays it, with its tool when its look carries none). `pose` (still only): how it stands
+## plays it, with its tool when its look carries none). `pose` (still, or work seated on the ground): how it rests
 ## (POSES: on a low stool, cross-legged on the ground). `night` "home" (wander and work only; D,
 ## DECISIONS「夜里冷清」): one of the street's idle folk who goes indoors at night and comes out at
 ## dawn — never one the player needs (npc_life_test holds the list to that). A person without an
@@ -110,8 +110,9 @@ static func parse(raw: Variant, problem: Array[String] = []) -> Entry:
 	if not (pose is String) or not POSES.has(pose):
 		problem.append("pose must be one of %s" % ", ".join(POSES))
 		return null
-	if pose != "stand" and result.mode != Mode.STILL:
-		problem.append("only one that stays put sits")
+	# Ground seats need no stool left behind. A worker stands to walk home.
+	if pose != "stand" and result.mode != Mode.STILL and not (result.mode == Mode.WORK and pose == "sit_ground"):
+		problem.append("a mobile worker may sit only on the ground at rest")
 		return null
 	result.pose = pose
 	var night: Variant = record.get("night", "")

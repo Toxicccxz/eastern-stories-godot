@@ -248,6 +248,11 @@ func _test_freed_disciple(tree: SceneTree, session: WorldSessionController) -> v
 	var early: WorldMapController = session.active_map() as WorldMapController
 	_check(not state.marks.has("镖交到了总局") and _count_in(session, HQ, CARTER) == 1, "the robber not settled: no delivery, 老周 waits with the cart")
 	_check(_said(_ask(early, _first(session, HQ, TIANXING), "镖车"), "还没给个了结"), "陈天星: settle the robber first")
+	var exit_area := MapPlaces.passage(early, &"city.biaoju.south")
+	var carter := _first(session, HQ, CARTER)
+	if carter != null:
+		var spot := early.npc_rest_position(carter.character_id)
+		_check(not exit_area.global_rect().grow(WorldNpcWalker.SEAM_CLEAR).has_point(spot), "老周 leaves the return passage clear")
 	_check(await _up_to_road(tree, session) != null and _count_in(session, ROAD, CARTER) == 1, "back up the 铁索 to the 碎石小路, 老周 behind: %s" % FollowerWalk.failure)
 	await _beats(tree, session, 2)
 	road = session.active_map() as WorldMapController

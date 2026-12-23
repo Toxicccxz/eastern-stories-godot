@@ -52986,3 +52986,159 @@ msgstr "Piel"
 
 msgid "鞍"
 msgstr "Montura"
+
+msgid "断线的琉璃珠 · 帮兜住"
+msgstr "Cuentas de vidrio sueltas · Recoger las cuentas"
+
+msgid "蓝珠串 · 看看"
+msgstr "Sarta de cuentas azules · Mirar"
+
+msgid "晃动的壶把 · 帮扶稳"
+msgstr "Asa floja de la tetera · Sujetar el asa"
+
+msgid "架上的铜壶 · 看看"
+msgstr "Tetera de cobre del estante · Mirar"
+
+msgid "琉璃铺"
+msgstr "Vidriería"
+
+msgid "你叩了叩门板。里头一阵珠子响：“打烊啦，明早拿到日头底下挑！”"
+msgstr "Llamas a la puerta. Suenan cuentas al otro lado. «¡Ya cerramos! ¡Ven mañana por la mañana a elegirlas a la luz del sol!»"
+
+msgid "毡毯铺"
+msgstr "Tienda de alfombras de fieltro"
+
+msgid "你叩了叩门板。一个苍老的声音说：“毯子卷好啦。明早再铺。”"
+msgstr "Llamas a la puerta. Una voz de anciano responde: «Ya enrollé las alfombras. Mañana por la mañana las extenderé de nuevo»."
+
+msgid "铜器铺"
+msgstr "Taller del calderero"
+
+msgid "你叩了叩门板。里头应了一声：“锤子搁下了，再敲，街坊要骂啦！”"
+msgstr "Llamas a la puerta. «¡Ya solté el martillo! ¡Un golpe más y los vecinos me van a poner verde!»"
+
+msgid "香料铺"
+msgstr "Tienda de especias"
+
+msgid "你叩了叩门板。门里一个孩子喊：“看看，看看！”他娘赶紧捂住了他的嘴。"
+msgstr "Llamas a la puerta. Dentro grita un niño: «¡Pasen y vean!». Su madre se apresura a taparle la boca."
+
+msgid "胡商客栈"
+msgstr "Posada de los Mercaderes Extranjeros"
+
+msgid "通铺三十文。靠窗那头听得见海，睡得惯么？"
+msgstr "Treinta wen por un sitio en la sala común. Junto a la ventana se oye el mar. ¿Podrás dormir así?"
+
+msgid "掌柜拣出一块刻着帆船的木牌。"
+msgstr "La posadera elige una tablilla con un velero tallado."
+
+msgid "还不够三十文。先别拿牌。"
+msgstr "No llega a treinta wen. Deja la tablilla de momento."
+
+msgid "你交了钱，照着木牌上的帆船找到了铺位。半夜风起，一屋子船工翻了个身，像船一齐歪了一歪。\n"
+msgstr "Pagas y buscas el velero de tu tablilla en los camastros. A medianoche se levanta el viento. Todos los marineros de la sala se vuelven a la vez, como un barco que se ladea.\n"
+
+msgid "天刚亮，船工们已经走了。你把木牌交还给掌柜。\n"
+msgstr "Apenas amanece y los marineros ya se han ido. Devuelves la tablilla a la posadera.\n"
+
+msgid "那就慢走，坡上晒着香料，别绊着。"
+msgstr "Buen viaje. Cuidado con las especias que se secan en la cuesta, no vayas a tropezar."
+
+msgid "铺上的毡子还在楼上晒。傍晚来，三十文一宿。"
+msgstr "Las mantas de fieltro siguen al sol en el piso de arriba. Vuelve al atardecer. Treinta wen la noche."
+
+msgid "断线的琉璃珠"
+msgstr "Cuentas de vidrio sueltas"
+
+msgid "帮兜住"
+msgstr "Recoger las cuentas"
+
+msgid "线头一松，你掀起毡角，珠子骨碌碌滚回琉璃商手里。只少一颗。他捋了捋胡子，蓝光一闪，找着了。\n“这张胡饼归你。险些又得趴在车底下找！”\n"
+msgstr "Cede el hilo. Levantas una esquina del fieltro y las cuentas ruedan hasta las manos del mercader. Falta una. Se acaricia la barba. Un destello azul. ¡Ahí está!\n«Toma este pan de sésamo. ¡Por poco me toca meterme otra vez debajo del carro!»\n"
+
+msgid "蓝珠串"
+msgstr "Sarta de cuentas azules"
+
+msgid "那颗蓝珠子穿在正中间。琉璃商指指自己的胡子，冲你挤了挤眼。\n"
+msgstr "La cuenta azul está justo en el centro. El mercader se señala la barba y te guiña un ojo.\n"
+
+msgid "琉璃商从车底下钻出来，胡子上沾满了土。掌心里，半颗蓝珠子。\n"
+msgstr "El mercader sale de debajo del carro con la barba llena de polvo. En la palma de la mano lleva media cuenta azul.\n"
+
+msgid "晃动的壶把"
+msgstr "Asa floja de la tetera"
+
+msgid "帮扶稳"
+msgstr "Sujetar el asa"
+
+msgid "你扶稳了壶把，铜器商腾出手来，铆钉上落了三锤。叮，叮，当！\n“听见没？最后一声沉，钉子就吃牢了。往后挑壶，照这儿敲。”\n"
+msgstr "Sujetas el asa y el calderero, ya con la mano libre, da tres golpes al remache. ¡Tin, tin, ton!\n«¿Oyes? Ese último golpe grave indica que ya está firme. Cuando compres una tetera, golpea justo aquí».\n"
+
+msgid "架上的铜壶"
+msgstr "Tetera de cobre del estante"
+
+msgid "铜器商把壶灌满，提着壶把荡了两下。一滴水也没洒。\n"
+msgstr "El calderero llena la tetera y la balancea dos veces por el asa. No cae ni una gota.\n"
+
+msgid "壶把底下磕了个小窝。铜器商顺着窝敲了一圈星星，把它敲成了月亮。\n"
+msgstr "Bajo el asa hay una abolladura. El calderero cincela un círculo de estrellas alrededor y la convierte en luna.\n"
+
+msgid "胡商客栈掌柜"
+msgstr "posadera del Barrio Extranjero"
+
+msgid "她腰带上挂着一串木牌，牌头刻的全是船样。有人问起同船的客人，她一摸就知道住在哪间。\n"
+msgstr "De su cinturón cuelgan tablillas con barcos tallados. Si alguien pregunta por un compañero de viaje, con solo palparlas sabe en qué cuarto se aloja.\n"
+
+msgid "掌柜取下两块船样相同的牌子，拿拇指把刻痕里的盐粒抹掉了。\n"
+msgstr "La posadera saca dos tablillas con el mismo barco y limpia con el pulgar los granos de sal de las ranuras.\n"
+
+msgid "让让，底下那箱是琉璃！"
+msgstr "¡Paso! ¡La caja de abajo lleva vidrio!"
+
+msgid "这袋胡椒搁哪儿？"
+msgstr "¿Dónde dejo este saco de pimienta?"
+
+msgid "红底的毯子留两张！"
+msgstr "¡Resérvame dos alfombras de fondo rojo!"
+
+msgid "这壶嘴，颠上三天也不洒？"
+msgstr "¿Tres días de traqueteo sin que se salga una gota por este pico?"
+
+msgid "船上缺口锅，挑口厚的。"
+msgstr "Nos falta una olla a bordo. Busca una gruesa."
+
+msgid "潮水上来就开船！"
+msgstr "¡Zarpamos en cuanto suba la marea!"
+
+msgid "住店的客人"
+msgstr "Huésped de la posada"
+
+msgid "找着了，黄幌子底下！"
+msgstr "¡Ahí está, bajo el banderín amarillo!"
+
+msgid "掌柜的，临窗还有铺么？"
+msgstr "¡Posadera! ¿Queda sitio junto a la ventana?"
+
+msgid "竹竿吱呀一弯，两张毡毯抖开了。毯底下钻出个背货的，头上沾满了红绒。"
+msgstr "Una caña de bambú se dobla con un crujido al desplegarse dos alfombras. De debajo sale un cargador con el pelo lleno de pelusa roja."
+
+msgid "有人挑起一串琉璃珠，彩光从一张张仰起的脸上滑过去。"
+msgstr "Alguien alza una sarta de cuentas de vidrio. Reflejos de colores recorren los rostros vueltos hacia arriba."
+
+msgid "叮，叮，当！小锤敲在壶身上，满架的铜盘都跟着响。"
+msgstr "¡Tin, tin, ton! Un martillito golpea la tetera y todos los platos de cobre del estante responden al unísono."
+
+msgid "巷口飘来烤胡饼的香气。客栈楼上有人抖毡子，底下接连响了三个喷嚏。"
+msgstr "Del callejón llega olor a pan de sésamo recién hecho. Alguien sacude una manta de fieltro en el piso alto de la posada. Abajo se oyen tres estornudos seguidos."
+
+msgid "娘，三样话我都喊了，怎么还不买？"
+msgstr "Mamá, ya lo grité en tres lenguas. ¿Por qué no compran?"
+
+msgid "你倒把价钱也喊一遍呀！"
+msgstr "¡Prueba a gritar también el precio!"
+
+msgid "还敲？我楼上的客人都醒了！"
+msgstr "¿Sigues con el martillo? ¡Has despertado a todos los huéspedes de arriba!"
+
+msgid "正好，叫他们下来挑壶！"
+msgstr "¡Estupendo! ¡Que bajen a elegir tetera!"

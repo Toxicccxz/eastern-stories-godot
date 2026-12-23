@@ -230,6 +230,11 @@ static func _school_told(state: CharacterState, catalog: ContentCatalog, skill: 
 			if not CombatInsights.has_heard(state, line.key):
 				continue
 			var npc: NpcDefinition = catalog.npc(line.npc_id)
+			# Credit someone the player actually asked, even when the stalls close.
+			if not line.also_from.is_empty():
+				var other := catalog.npc(line.also_from)
+				if other != null and state.asked_topics.has(NpcInquiry.heard_key(other, line.topic)):
+					npc = other
 			# TRANSLATORS: a line of hearsay on a 见识录 entry: {npc} who said it, {line} what.
 			told.append(_t("{npc}说过：{line}").format({"npc": npc.short_name() if npc != null else String(line.npc_id), "line": CombatInsights.fill(line.say, master).replace("$RESPECT", "")}))
 		if guide != null:

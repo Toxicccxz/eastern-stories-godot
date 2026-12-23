@@ -147,14 +147,23 @@ func add_dropped_item_view(item_id: StringName, location: WorldLocationState, po
 ## it); where it stands only when no spot nearby is one (a doorway footprint is not).
 ## `apart` passes over spots where something already lies (the casino's piles);
 ## `distances` are tried in order (a body coming in beside one tries those clear of it first).
-func at_feet(location: WorldLocationState, origin: Vector2, apart: bool = false, distances: Array[int] = [28, 44, 64, 96]) -> Vector2:
+## A companion can prefer a clear landing. In a tight room keep the first legal spot.
+func at_feet(location: WorldLocationState, origin: Vector2, apart: bool = false, distances: Array[int] = [28, 44, 64, 96], prefer: Callable = Callable()) -> Vector2:
+	var fallback := Vector2.INF
 	for distance: int in distances:
 		for direction: Vector2 in [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			var spot: Vector2 = origin + direction.normalized() * distance
 			if apart and item_views.values().any(func(view: WorldFloorItemView) -> bool: return view.global_position.distance_to(spot) < 16.0):
 				continue
+			if prefer.is_valid():
+				spot = spot.round()
 			if MapPlacementValidator.is_valid_character_position(_map, location.zone_id, spot):
-				return spot.round()
+				if not prefer.is_valid() or prefer.call(spot):
+					return spot.round()
+				if not fallback.is_finite():
+					fallback = spot
+	if fallback.is_finite():
+		return fallback
 	push_warning("no free spot near %s in %s to drop on" % [origin, location.zone_id])
 	return origin
 

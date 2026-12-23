@@ -28,8 +28,8 @@
 	"shifts": [
 		{"id": "drill", "path": "school", "speed": 95, "interval": 11, "roles": ["pupil"], "hours": "early"},
 		{"id": "first_shift", "path": "mill", "speed": 81, "interval": 25, "roles": ["worker"], "hours": "early"},
-		{"id": "practice", "path": "school", "speed": 88, "interval": 13, "roles": ["spectator", "pupil"], "hours": "busy"},
-		{"id": "incense", "path": "temple", "speed": 72, "interval": 16, "roles": ["pilgrim"], "hours": "busy"},
+		{"id": "practice", "path": "school", "speed": 88, "interval": 15, "roles": ["spectator", "pupil"], "hours": "busy"},
+		{"id": "incense", "path": "temple", "speed": 72, "interval": 20, "roles": ["pilgrim"], "hours": "busy"},
 		{"id": "grain", "path": "mill", "speed": 82, "interval": 32, "roles": ["worker"], "hours": "busy"},
 		{"id": "supper", "path": "school", "speed": 79, "interval": 17, "roles": ["supper"], "hours": "late", "reverse": true},
 		{"id": "home", "path": "mill", "speed": 86, "interval": 29, "roles": ["home"], "hours": "late", "reverse": true}

@@ -29,12 +29,12 @@
 	},
 	"shifts": [
 		{"id": "first_tea", "path": "fields", "speed": 72, "interval": 6, "roles": ["tea"], "hours": "early"},
-		{"id": "opening", "path": "gate", "speed": 78, "interval": 5, "roles": ["barker", "market"], "hours": "early"},
-		{"id": "cargo", "path": "ferry", "speed": 74, "interval": 9, "roles": ["porter", "market"], "hours": "open"},
-		{"id": "tea", "path": "fields", "speed": 72, "interval": 11, "roles": ["tea"], "hours": "busy"},
-		{"id": "fair", "path": "gate", "speed": 78, "interval": 7, "roles": ["market", "guest"], "hours": "busy"},
-		{"id": "tea_house", "path": "tea_house", "speed": 66, "interval": 4, "roles": ["guest", "market"], "hours": "busy"},
-		{"id": "home", "path": "ferry", "speed": 82, "interval": 6, "roles": ["home", "freight"], "hours": "late", "reverse": true}
+		{"id": "opening", "path": "gate", "speed": 78, "interval": 6, "roles": ["barker", "market"], "hours": "early"},
+		{"id": "cargo", "path": "ferry", "speed": 74, "interval": 10, "roles": ["porter", "market"], "hours": "open"},
+		{"id": "tea", "path": "fields", "speed": 72, "interval": 14, "roles": ["tea"], "hours": "busy"},
+		{"id": "fair", "path": "gate", "speed": 78, "interval": 9, "roles": ["market", "guest"], "hours": "busy"},
+		{"id": "tea_house", "path": "tea_house", "speed": 66, "interval": 8, "roles": ["guest", "market"], "hours": "busy"},
+		{"id": "home", "path": "ferry", "speed": 82, "interval": 12, "roles": ["home", "freight"], "hours": "late", "reverse": true}
 	],
 	"exchanges": [{"first": "cloud.nwroad3.garrison.1", "second": "cloud.nwroad3.garrison.2", "hours": "early", "ask": "怎么今儿茶香里还带着肉味？", "answer": "郑屠夫也开门了呗！"}]
 }
