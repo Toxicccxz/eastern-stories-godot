@@ -949,11 +949,11 @@ func _followers_follow(left_zone_id: StringName, zone_id: StringName) -> void:
 		var location: WorldLocationState = _map.location_for_zone(zone_id)
 		if body == null or location == null:
 			continue
-		var spot: Vector2 = _map.floor_items.at_feet(location, _map.player_body.global_position)
+		var spot: Vector2 = npc_walker().follower_spot(npc.character_id, location)
 		npc_walker().cancel(npc.character_id)
 		# No way through (a door shut behind the player): it stays behind, as go.c's
 		# valid_leave() would keep it; one that follows every way (F2) is simply beside them.
-		if not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot):
+		if not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot, _map.player_body.global_position):
 			if follows_every_way(npc):
 				lead_followers(left_zone_id, zone_id)
 			continue

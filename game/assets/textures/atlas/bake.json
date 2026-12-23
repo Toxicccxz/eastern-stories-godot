@@ -2882,7 +2882,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "15e6e7dad49832e678d92c4887549984df88ae68f2fd1358ee76d4c1f529e24e",
+ "fingerprint": "5f0b60a4a04898b178de322fbcae324ac3c967cfb794758356611680c4a2a39f",
  "frame": [
   -769.1,
   14.6,
@@ -2899,7 +2899,7 @@
   "city": "a0f55ad73e07eab01c0963488e5be3bae61ce78bf1311f191499e77ac35558a8",
   "cloud": "fffd4102610b0548fe4e4d990d26ef80e55a53d9bd5a311545084722c29e42ae",
   "death": "de4e82af0d50a92a467f8da0f9bee0cca00eb794d4267925fcf7917e94abb0c0",
-  "fanfang": "36dfb414fae9f0a1eadb6bb68c6d7e7754ef6a10bebc2b5613b0969bec3f4510",
+  "fanfang": "162a2c5a5ac12267497c54b4e82fae8db8ba75626b2c37a1b15443d015f266bb",
   "goathill": "51852b14ed0e4f12c73e08d1fc84f44974c74e7596e9d148fb9e99788ab57a65",
   "green": "66a49b046fa5c8efad01c1b77c8184b464334cdde91285e4b77cc7ece8dc1f51",
   "guanbei": "53564b899706fa1dcf3a88ec90e2bff8dc042254f61e29381e7ffe4a4901eb2c",
@@ -2909,7 +2909,7 @@
   "niling": "3fff50885dc756c2e2e26b15b784986c76b8bb05b8aadb91e56ed02a198b8cf8",
   "oldpine": "a8bf01bd813fcabe9b88bcc7c0362bb9850757e66a53df2032b39b6a84e00590",
   "sanyen": "6134f6cfb1e40d977ba6c55a8ded588deb660e97c3e74ca6863bbd159555afe8",
-  "snow": "c0a8f0257d1ee2ada3e8f9ff1c749f6baf6db3497841eabec502b6cddfe51bfa",
+  "snow": "0d773dae154065671f494607e3b92dc1fa9d34c758e852bdbe9eaeaf28319b8d",
   "temple": "948de90d42eb74520abe58943f773895a8587370c8eda1e43780d1ffe4e546d0",
   "village": "dceb21e49d046f4e048b0bd1f16e5b073db75ad35317d3975008c24e8494ac0a",
   "waterfog": "43da8d5602034063b0006bc8cd5e63f86a6bce3a15d343193c9808f26021c1bc"
@@ -5041,8 +5041,8 @@
      2035.0
     ],
     [
-     2321.0,
-     2142.0
+     2322.0,
+     2143.0
     ]
    ],
    "stub_a": [
@@ -5839,8 +5839,8 @@
      2046.0
     ],
     [
-     2211.0,
-     2090.0
+     2209.0,
+     2089.0
     ]
    ],
    "stub_a": [
@@ -6496,8 +6496,8 @@
   {
    "a": "choyin.town",
    "at": [
-    2069,
-    1947
+    2072,
+    1946
    ],
    "b": "oldpine.south_slope",
    "file": "road_38",
@@ -6647,8 +6647,8 @@
      2045.0
     ],
     [
-     2104.0,
-     2004.0
+     2105.0,
+     2005.0
     ],
     [
      2101.0,
@@ -6659,7 +6659,7 @@
      1979.0
     ],
     [
-     2165.0,
+     2168.0,
      1917.0
     ]
    ],
@@ -6668,8 +6668,8 @@
     2094
    ],
    "stub_b": [
-    2069,
-    1947
+    2072,
+    1946
    ]
   }
  ],

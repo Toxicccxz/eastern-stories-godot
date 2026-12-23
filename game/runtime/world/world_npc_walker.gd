@@ -427,13 +427,16 @@ func _grid(area: Rect2) -> Grid:
 ## A walk to a known spot (an NPC's spawn marker); false when no path reaches it. A body
 ## still on its way into `from_zone` (a follower the player outpaced) walks on from where it
 ## is.
-func walk_to(character_id: StringName, body: Node2D, from_zone: WorldPhysicalZoneArea2D, to_zone: WorldPhysicalZoneArea2D, spot: Vector2) -> bool:
+func walk_to(character_id: StringName, body: Node2D, from_zone: WorldPhysicalZoneArea2D, to_zone: WorldPhysicalZoneArea2D, spot: Vector2, avoid: Vector2 = Vector2.INF) -> bool:
 	if body == null or from_zone == null or to_zone == null:
 		return false
 	var area: Rect2 = from_zone.global_rect().merge(to_zone.global_rect())
 	if not area.has_point(body.global_position):
 		area = area.expand(body.global_position).grow(CELL)
-	return _start(Grid.new(_map, area), character_id, body, spot)
+	var grid := Grid.new(_map, area)
+	if avoid.is_finite():
+		grid.prefer_around(avoid)
+	return _start(grid, character_id, body, spot)
 
 
 ## Where the player and the other NPCs stand or are going.
@@ -629,6 +632,17 @@ class Grid:
 				if not _astar.is_point_solid(cell) and area.has_point(center_of(cell)):
 					result.append(cell)
 		return result
+
+	## On a follower's own grid, let a few extra steps around the leader
+	## cost less than walking through them. Keep a narrow doorway usable.
+	func prefer_around(point: Vector2) -> void:
+		var centre := cell_of(point)
+		var radius := ceili(KEEP_CLEAR / CELL)
+		for y: int in range(centre.y - radius, centre.y + radius + 1):
+			for x: int in range(centre.x - radius, centre.x + radius + 1):
+				var cell := Vector2i(x, y)
+				if _astar.is_in_boundsv(cell) and center_of(cell).distance_to(point) < KEEP_CLEAR:
+					_astar.set_point_weight_scale(cell, 4.0)
 
 	## Cell centres from `from` to `to`, or empty. A start inside a body's width of
 	## a wall (a marker near one) leaves from the nearest free cell.

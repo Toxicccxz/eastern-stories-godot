@@ -111,10 +111,22 @@ func _local_hours(map: WorldMapController, zone: StringName) -> void:
 			_check(delivery, "dyed cloth travels from the dye works to 老姚布庄")
 		&"cloud.nwroad3":
 			_check(opening > noon and noon > _density(book, centre, &"evening"), "tea arrives early, last walkers leave for the ferry")
+		SQUARE:
+			_return_spot(map, &"snow.mstreet4.postoffice_return", &"snow.mstreet4.carter.1")
 		&"fanfang.bazaar_west":
+			_return_spot(map, &"fanfang.bazaar_north.hall_return", &"fanfang.bazaar_north.luca.1")
 			var market := _visited(map)
 			_check(market.has(zone) and market.has(&"fanfang.bazaar_east"), "walkers at both ends of the market")
 			_check(not market.has(&"fanfang.bazaar_north") and not market.has(&"fanfang.bazaar_slope"), "quiet north lane and temple approach")
+
+
+## A story NPC can be absent on the first visit. Check the same door
+## with the character in place, before their first step.
+func _return_spot(map: WorldMapController, arrival: StringName, person: StringName) -> void:
+	var at := map.resolve_spawn_marker(arrival).global_position
+	var home := map.resolve_spawn_marker(person).global_position
+	var distance := at.distance_to(home)
+	_check(distance >= MapPlacementValidator.CHARACTER_FOOTPRINT.x and distance <= WorldMapSelection.NEARBY_REACH, "room to leave and talk to %s at %s" % [person, arrival])
 
 
 ## One diagonal step used to skip both connecting rooms. The player reached

@@ -290,7 +290,7 @@
           "snow.sroad2.farmer.1": [-656, 688],
           "snow.sroad2.farmer.2": [-304, 920],
           "snow.crossroad.liu_anlu.1": [-96, -2488],
-          "snow.mstreet4.carter.1": [-40, -1984]
+          "snow.mstreet4.carter.1": [-56, -1944]
         }
       },
       "scene": {
@@ -372,7 +372,7 @@
             "node": "service",
             "name": "CarterTalk",
             "id": "snow.mstreet4.carter",
-            "at": [-40, -1984],
+            "at": [-56, -1944],
             "text": "赶车的老邢 · 搭话"
           },
           {

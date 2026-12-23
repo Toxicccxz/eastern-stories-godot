@@ -343,7 +343,7 @@ theme_override_font_sizes/font_size = 12
 text = "雪亭驿"
 
 [node name="CarterTalk" type="Marker2D" parent="."]
-position = Vector2(-40, -1984)
+position = Vector2(-56, -1944)
 script = ExtResource("service")
 service_id = &"snow.mstreet4.carter"
 
@@ -1145,7 +1145,7 @@ script = ExtResource("marker")
 spawn_point_id = &"snow.square.lu_decai.1"
 
 [node name="Mstreet4Carter1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(-40, -1984)
+position = Vector2(-56, -1944)
 script = ExtResource("marker")
 spawn_point_id = &"snow.mstreet4.carter.1"
 
