@@ -94,6 +94,8 @@ class Source:
 	var origin: String = ""
 	var npc: StringName = &""
 	var gates: Array[StringName] = []
+	## Those of them who speak (`by`) only when their step's own `when` holds.
+	var sometimes: Array[StringName] = []
 	var zone: StringName = &""
 	var needs_marks: Array[String] = []
 	var needs_items: Array[String] = []
@@ -119,6 +121,7 @@ class Source:
 		source.origin = origin
 		source.npc = npc
 		source.gates = gates.duplicate()
+		source.sometimes = sometimes.duplicate()
 		source.zone = zone
 		source.needs_marks = needs_marks.duplicate()
 		source.needs_items = needs_items.duplicate()
@@ -131,10 +134,14 @@ class Source:
 		source.lacks_marks = lacks_marks.duplicate()
 		return source
 
-	func with_gate(npc_id: StringName) -> Source:
+	func with_gate(npc_id: StringName, only_sometimes: bool = false) -> Source:
 		var source: Source = _copy()
 		if not source.gates.has(npc_id):
 			source.gates.append(npc_id)
+			if only_sometimes:
+				source.sometimes.append(npc_id)
+		elif not only_sometimes:
+			source.sometimes.erase(npc_id)
 		return source
 
 	func with_needs(marks: Array, items: Array) -> Source:
@@ -182,6 +189,9 @@ var _givers: Dictionary[String, Array] = {}
 var _callers: Dictionary[String, Array] = {}
 ## Marks a step takes back (`unmark`): held today, perhaps not tomorrow (story_order_reach_test).
 var _taken_back: Dictionary[String, bool] = {}
+## Who walks out for good (`leave`, a rule's `leaves`): NPC id → for each time, the marks that come with
+## it (story_order_reach_test).
+var _leavers: Dictionary[StringName, Array] = {}
 ## Conditions met that the check cannot judge (reported, never passed).
 var _unjudged: Array[String] = []
 ## What is being judged now ("mark:<m>" / "item:<i>"), and how deep: a ring of rules is no way.
@@ -192,6 +202,8 @@ var _judging: Dictionary[String, int] = {}
 var _settled: Dictionary[String, String] = {}
 var _ring: int = NO_RING
 const NO_RING: int = 1 << 30
+## Someone of the data for the self-checks' made-up tables: staged, killable, not remade (as data stands).
+const MORTAL: StringName = &"native.npc.andun"
 ## The marks the earlier steps on the way of the step judged now were done by (held_for()).
 var _held: Dictionary[String, bool] = {}
 ## The spawns a writer's presence is judged by (null: the catalog's; the self-check's made-up ones).
@@ -302,7 +314,6 @@ func _test_speakers_seen(catalog: ContentCatalog) -> void:
 ## its own way; a condition it cannot judge, even inside an `any`; an answer's, a dance step's and a
 ## searched landmark's mark are read.
 func _test_what_it_sees(catalog: ContentCatalog) -> void:
-	const MORTAL: StringName = &"native.npc.andun"  # staged, killable, not remade (as data stands)
 	var none: Dictionary[StringName, bool] = {}
 	var check: Object = (get_script() as Script).new()
 	_check(not check._sturdy(MORTAL, &"", catalog, none), "the made-up tables' mortal can be killed for good")
@@ -402,7 +413,6 @@ func _test_what_it_sees(catalog: ContentCatalog) -> void:
 ## part), a spawn's `present` (an NPC's, a floor item's), a `cond`; and a heard topic hangs on what
 ## every one of its rules asks.
 func _test_conditions_read(catalog: ContentCatalog) -> void:
-	const MORTAL: StringName = &"native.npc.andun"  # staged, killable, not remade (as data stands)
 	const MARK: int = JournalEntryDefinition.When.MARK
 	var none: Dictionary[StringName, bool] = {}
 	var mortal := Source.new()
@@ -544,6 +554,7 @@ func scan(root: String) -> void:
 	_readers.clear()
 	_givers.clear()
 	_callers.clear()
+	_leavers.clear()
 	for path: String in _json_files(root):
 		var text: String = FileAccess.get_file_as_string(path)
 		var data: Variant = JSON.parse_string(text)
@@ -968,19 +979,29 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 		var before: Array[Dictionary] = []
 		var unless: Array[Dictionary] = []
 		var running: Source = source
+		if steps:
+			_note_leaving(value, source.npc)
 		for element: Variant in value:
 			if steps and element is Dictionary and element.get("by") is String:
-				running = running.with_gate(StringName(element["by"]))
+				running = running.with_gate(StringName(element["by"]), element.has("when"))
 			_walk(element, path, running if before.is_empty() and unless.is_empty() else running.with_behind(before, unless))
 			if first_answers and element is Dictionary:
 				var item: String = element.get("item", "") if path[-1] == "accept_object" else ""
 				var held: Array[String] = []
 				var lacking: Array[String] = []
-				if asks_only_marks(element, held, lacking):
-					if lacking.is_empty() and not held.is_empty():
-						before.append({"marks": held, "item": item})
-					elif held.is_empty() and not lacking.is_empty():
-						unless.append({"marks": lacking, "item": item})
+				var rule: Dictionary = element.duplicate()
+				rule.erase("when")
+				if not asks_only_marks(rule, held, lacking):
+					continue
+				if element.has("when"):
+					# Its condition met by marks alone: each way to meet it answers every time too.
+					if lacking.is_empty():
+						for marks: Array in ways_met(_read_condition(element, "when", source.origin)):
+							before.append({"marks": held + marks, "item": item})
+				elif lacking.is_empty() and not held.is_empty():
+					before.append({"marks": held, "item": item})
+				elif held.is_empty() and not lacking.is_empty():
+					unless.append({"marks": lacking, "item": item})
 		return
 	if not value is Dictionary:
 		return
@@ -1051,6 +1072,8 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 			conditions.append(condition)
 	if not conditions.is_empty():
 		here = here.with_when(conditions)
+	if record.get("leaves") is bool and record["leaves"]:
+		_note_leaver(here.npc, _strings(record.get("mark_asker")) + _strings(record.get("marks_asker")))
 	var anyone := Source.new()
 	anyone.origin = here.origin
 	anyone.needs_when = conditions
@@ -1093,6 +1116,28 @@ func _walk(value: Variant, path: Array[String], source: Source) -> void:
 			_walk(child, deeper, here)
 
 
+## Notes who walks out for good in `steps` (an act's: `own` says and does what no `by` gives to another),
+## with the marks those write whatever else is so.
+func _note_leaving(steps: Array, own: StringName) -> void:
+	var marks: Array = []
+	for step: Variant in steps:
+		if step is Dictionary and not step.has("when"):
+			marks.append_array(_strings(step.get("mark")))
+	var speaker: StringName = own
+	for step: Variant in steps:
+		if not step is Dictionary:
+			continue
+		if step.get("by") is String:
+			speaker = StringName(step["by"])
+		if step.has("leave") and not step.has("when"):
+			_note_leaver(StringName(step["leave"]) if step["leave"] is String else speaker, marks)
+
+
+func _note_leaver(npc_id: StringName, marks: Array) -> void:
+	if not npc_id.is_empty() and not marks.is_empty():
+		_leavers.get_or_add(npc_id, []).append(marks)
+
+
 ## Who writes an NPC's `scene_mark`: they, once the scene has played: what its first call asks.
 func _scene_source(record: Dictionary, source: Source) -> Source:
 	if not record.get("calls") is Array:
@@ -1129,6 +1174,29 @@ static func asks_only_marks(rule: Dictionary, held: Array[String], lacking: Arra
 		elif ASKS.has(key) or ASKS_PREFIXES.any(func(prefix: String) -> bool: return key.begins_with(prefix)):
 			return false
 	return true
+
+
+## The sets of marks each of which alone meets `condition`, whatever else is so: a mark; each of an
+## `any`'s; an `all`'s, all of its parts' (none when a part asks something but a mark).
+static func ways_met(condition: JournalEntryDefinition) -> Array[Array]:
+	var sets: Array[Array] = []
+	if condition == null:
+		return sets
+	match condition.when:
+		JournalEntryDefinition.When.MARK:
+			sets.append([condition.key])
+		JournalEntryDefinition.When.ANY:
+			for part: JournalEntryDefinition in condition.parts:
+				sets.append_array(ways_met(part))
+		JournalEntryDefinition.When.ALL:
+			var all: Array = []
+			for part: JournalEntryDefinition in condition.parts:
+				var ways: Array[Array] = ways_met(part)
+				if ways.is_empty():
+					return sets
+				all.append_array(ways[0])
+			sets.append(all)
+	return sets
 
 
 ## Whether a `mark` / `marks` in `record` writes ("write"), reads ("read") or labels ("": a

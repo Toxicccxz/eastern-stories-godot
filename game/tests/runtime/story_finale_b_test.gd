@@ -267,12 +267,25 @@ func _test_seal(tree: SceneTree, session: WorldSessionController) -> void:
 
 func _test_self(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
 	_ledger(session, "self", "deal", true, ["冰龙倒了", "带走了宝衣", "瑷伦守到决战", "叫来了瑷伦"], true)
 	var quest: StoryQuestDefinition = GameContent.catalog().story_quest(&"main.finale")
 	var altar: WorldMapController = MapPlaces.enter(session, ALTAR, &"village.seal_altar.pool_arrival") # TEST-ONLY
 	await _settle(tree)
 	var lihong: NpcRuntimeState = _first(session, ALTAR, &"native.npc.lihong_finale")
 	_check(lihong != null and altar.select_npc(lihong.character_id), "璃虹 come down")
+	if lihong == null:
+		return
+	# DECISIONS「主线卡死点」: the last one who may be asked, when nobody else can stay.
+	_check(altar.attack_selected().outcome != CombatSliceInitiationResult.Outcome.COMPLETED and not session.combat_encounter_coordinator().has_active_encounter() and _said(_recent(ui), "你下不去手"), "she is not to be fought")
+	lihong.set_life_status(CharacterRuntimeLifeStatus.Value.DEAD) # TEST-ONLY: as a save from before has her
+	lihong.set_exists_in_map(false)
+	_check(MapPlaces.enter(session, HALL, &"village.lakebottom2.pool_return") != null, "TEST-ONLY: up to the 冰龙厅, and down again")
+	await _settle(tree)
+	altar = MapPlaces.enter(session, ALTAR, &"village.seal_altar.pool_arrival") # TEST-ONLY
+	await _settle(tree)
+	lihong = _first(session, ALTAR, &"native.npc.lihong_finale")
+	_check(lihong != null and lihong.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and altar.select_npc(lihong.character_id), "killed in an older save, she stands there again")
 	if lihong == null:
 		return
 	_check(_said(altar.ask_selected("我留下"), "你在说什么"), "我留下 before she says it: nothing")

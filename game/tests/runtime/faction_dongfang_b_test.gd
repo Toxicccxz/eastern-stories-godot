@@ -147,6 +147,8 @@ func _test_truth_spared_annie(tree: SceneTree, session: WorldSessionController) 
 	_check(steps < RealFight.MAX_STEPS and RealFight.player_stands(session), "the 道士 fought to the end, the player standing (%d steps; 气 %d/%d)" % [steps, state.vitality.current, state.vitality.maximum])
 	session.record_journal()
 	_check(state.marks.get("量水的道士倒了", 0) == 1, "beaten: 量水的道士倒了")
+	var next: StoryQuestDefinition.Target = StoryQuestLog.current_step(state, quest).target_for(state.marks)
+	_check(StoryQuestLog.current_step(state, quest).step_id == &"three" and next.zone_id == PASS and next.npc_ids.size() == 1 and next.npc_ids[0] == PAINTER, "the arrow goes on to the one still to be found, not back to the 稻田 (%s)" % next.zone_id)
 	# The 画吏 at 黄石隘口: fought, spared, his drawing on the ground.
 	var gorge: WorldMapController = MapPlaces.enter(session, PASS, PASS_POINT)
 	await _settle(tree)

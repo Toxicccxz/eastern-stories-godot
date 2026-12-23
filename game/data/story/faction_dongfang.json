@@ -155,6 +155,14 @@
 						"npcs": [
 							"native.npc.lake_taoist"
 						]
+					},
+					"target_after": {
+						"mark": "量水的道士倒了",
+						"map": "canyon.pass",
+						"zone": "canyon.canyon1",
+						"npcs": [
+							"native.npc.war_painter"
+						]
 					}
 				},
 				{

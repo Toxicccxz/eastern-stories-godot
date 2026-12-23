@@ -13,7 +13,7 @@ extends RefCounted
 ##   them; at the 工地 without 郭承 the objective still says to fetch him. 吕隼 killed in an older save is
 ##   back when the player comes there, until the fight there has begun.
 ## - 第六／七章: 番坊's night with the 浪人 before 关北. 卢卡's step is done by what the player already knows,
-##   and the seventh chapter ends on the 码头.
+##   the seventh chapter opens at the reading (nobody is left in the 铁盾会 to be asked), and ends there.
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const Grown := preload("res://tests/support/grown_character.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
@@ -226,12 +226,15 @@ func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> v
 		overseer = beaten
 	BattlePace.after_knockout = after_knockout
 	_check(state.marks.get("裴照倒了", 0) == 1 and state.marks.get("吕隼倒了", 0) == 1 and not state.marks.has("工地打起来了"), "both written down before the raid: %s" % [state.marks.keys()])
-	for second: int in 300:
-		if overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
+	# How long each lies is drawn from the driver's own random(): the two may come to a while apart.
+	var both: Array[NpcRuntimeState] = site.npc_runtimes().filter(func(npc: NpcRuntimeState) -> bool: return npc.definition().definition_id in [PEI, LU_SUN])
+	var up: Callable = func(npc: NpcRuntimeState) -> bool: return npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+	for second: int in 600:
+		if both.all(up):
 			break
 		session.advance_npc_heartbeat(1.0)
 	await _settle(tree)
-	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and _count_in(session, GATE, LU_SUN) == 1 and _count_in(session, GATE, PEI) == 1, "they come to at their posts")
+	_check(both.size() == 2 and both.all(up) and both.has(overseer) and _count_in(session, GATE, LU_SUN) == 1 and _count_in(session, GATE, PEI) == 1, "they come to at their posts")
 	# 借兵, then the 工地 without 郭承: the objective says to fetch him.
 	session.day_clock().set_day_seconds(MIDMORNING)
 	MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
@@ -305,6 +308,13 @@ func _test_dead_and_back(tree: SceneTree, session: WorldSessionController, site:
 	_check(dead.size() == 2 and _count_in(session, GATE, LU_SUN) == 0, "both dead")
 	WorldStoryPresence.stage(session, site)
 	_check(_count_in(session, GATE, LU_SUN) == 0, "nobody gets up in front of the player")
+	# One the story sent away for good stays away, waited for or not.
+	for npc: NpcRuntimeState in site.npc_runtimes():
+		npc.set_flag(NpcDefinition.FLAG_GONE, npc.character_id == dead[LU_SUN]) # TEST-ONLY
+	WorldStoryPresence.arrive(session, site)
+	_check(_count_in(session, GATE, LU_SUN) == 0, "nobody gone for good is made anew")
+	for npc: NpcRuntimeState in site.npc_runtimes():
+		npc.set_flag(NpcDefinition.FLAG_GONE, false) # TEST-ONLY
 	MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
 	await _settle(tree)
 	var back: WorldMapController = MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
@@ -363,12 +373,13 @@ func _test_ronin_first(tree: SceneTree, session: WorldSessionController) -> void
 	StoryFixtures.chapter6_site_done(session, true)
 	session.record_journal()
 	_check(state.quests.has("main.chapter6/luca/knew") and StoryQuestLog.is_done(state, GameContent.catalog().story_quest(&"main.chapter6")) and state.marks.get("关北一章", 0) == 1, "关北 after it: 卢卡's step done by what the player knows, the chapter done")
-	_check(state.quests.has("main.chapter7#started"), "番坊's chapter opens (at %s)" % _step(session, &"main.chapter7"))
+	_check(state.quests.has("main.chapter7#started") and _step(session, &"main.chapter7") == &"read" and _objective(session).begins_with("读铜牒"), "番坊's chapter opens at the reading: 安敦 told his tale before, and the hall is empty (at %s: %s)" % [_step(session, &"main.chapter7"), _objective(session)])
 	var dock: WorldMapController = MapPlaces.enter(session, &"fanfang.dock", &"fanfang.dock.bazaar_return")
 	await _settle(tree)
 	for second: int in 3:
 		await _beat(tree, session)
-	_ask(session, dock, await _beside(tree, session, dock, &"native.npc.andun"), "铜牒")
+	var andun: NpcRuntimeState = await _beside(tree, session, dock, &"native.npc.andun")
+	_check(dock.select_npc(andun.character_id) and dock.ask_selected("铜牒").any(func(line: String) -> bool: return line.contains("你去了鬼笠馆")), "in irons on the 码头, 安敦 has nothing more to say of it")
 	var tablet: StringName = _carried(session, TABLET)
 	_check(not tablet.is_empty() and dock.act_with_item(tablet), "the 铜牒 read")
 	await _settle(tree)

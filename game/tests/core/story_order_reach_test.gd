@@ -17,6 +17,12 @@ extends RefCounted
 ## stage (`until`: 莉维娅 gone with 铁盾会, her lesson half done). A mark something takes back (`unmark`)
 ## is nobody's for good.
 ##
+## And no player can close every option of a branch, each for its own reason, all at once
+## (closed_together(): by what they hold, by what they can no longer get, by who they killed). The
+## finale's end was one: 能灭它 missed at the lakeside, 瑷伦, 南危水 and 萧辟尘 each kept from it by an
+## earlier choice, 璃虹's own way gone with the sword drawn — and she, the last to ask, could be killed.
+## Taken not to happen: a thing in hand lost again (what the story needs cannot be dropped).
+##
 ## The data's writers are story_reach_test's (scan()).
 
 const Reach := preload("res://tests/core/story_reach_test.gd")
@@ -32,6 +38,46 @@ const NOT_SHUT_OUT: Dictionary[String, Dictionary] = {
 	"faction.court/badge": {"赫造基被拿下了": "赫造基 can be taken only once cornered, a mood 「跟严廷殷整肃」 brings, a later step"},
 	"faction.court/seal": {"赫造基被拿下了": "the same"},
 }
+
+## Branches the check would call closed together that are not, as NOT_SHUT_OUT.
+const NOT_CLOSED: Dictionary[String, Dictionary] = {
+	"main.chapter5/choice": {"陈显祖作了证": "he stands in the court for it only once brought there: 「陈显祖进了大堂」, an option itself"},
+	"faction.niling/hour": {"虹台定了北麓": "「余孽有了去处」, an option's, is written in the scene's next step"},
+	"faction.maoshan/crush": {"虹台定了北麓": "the same"},
+	"faction.maoshan/pardon": {"虹台定了北麓": "the same"},
+}
+## The ways to close one thing looked at, at most: the shortest.
+const MOST_CLOSINGS: int = 60
+
+
+## One way something is closed for good: the marks the player holds for it, those they never got, the
+## people they killed.
+class Closing:
+	extends RefCounted
+	var holds: Dictionary[String, bool] = {}
+	var never: Dictionary[String, bool] = {}
+	var killed: Dictionary[StringName, bool] = {}
+
+	static func by(marks: Array) -> Closing:
+		var closing := Closing.new()
+		for mark: String in marks:
+			closing.holds[mark] = true
+		return closing
+
+	func with(other: Closing) -> Closing:
+		var both := Closing.new()
+		both.holds = holds.merged(other.holds)
+		both.never = never.merged(other.never)
+		both.killed = killed.merged(other.killed)
+		return both
+
+	func asks() -> int:
+		return holds.size() + never.size() + killed.size()
+
+	## Whether `other` asks all this one asks (and so says nothing more).
+	func part_of(other: Closing) -> bool:
+		return other.holds.has_all(holds.keys()) and other.never.has_all(never.keys()) and other.killed.has_all(killed.keys())
+
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -53,6 +99,14 @@ var _spawns: Array = []
 ## Item id or alias → who gives it (Reach.Source); and those asked about now (a ring gives nothing).
 var _givers: Dictionary[String, Array] = {}
 var _asking: Dictionary[String, bool] = {}
+## closed_together(): what is held by the time the branch waits, who is kept (Reach.kept_for) for the
+## option judged, and the ways to close each thing already looked at.
+var _held_before: Dictionary[String, bool] = {}
+var _kept: Dictionary[StringName, bool] = {}
+var _closings: Dictionary[String, Array] = {}
+## What is being looked at now, and how deep; how shallow a ring was met (as story_reach_test's _judging).
+var _looking: Dictionary[String, int] = {}
+var _ring: int = Reach.NO_RING
 
 
 func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
@@ -72,8 +126,19 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 		for excused: String in _excused:
 			idle.erase(excused)
 	_check(idle.is_empty(), "NOT_SHUT_OUT names what the check no longer says: %s" % [idle])
+	for step: String in NOT_CLOSED:
+		for mark: String in NOT_CLOSED[step]:
+			idle.append("%s %s" % [step, mark])
+	for line: String in LINES:
+		for problem: String in closed_together(line, NOT_CLOSED):
+			_check(false, problem)
+		_check(_judged > 4, "%s: %d branches looked at" % [line, _judged])
+		for excused: String in _excused:
+			idle.erase(excused)
+	_check(idle.is_empty(), "NOT_CLOSED names what the check no longer says: %s" % [idle])
 	_check(_writers.size() > 1000, "%d writers read" % _writers.size())
 	_test_what_it_sees()
+	_test_what_it_sees_together()
 	return {"assertions": _count, "failures": _failures}
 
 
@@ -113,25 +178,7 @@ func shut_out(line: String, excused: Dictionary[String, Dictionary] = {}) -> Arr
 			if never.is_empty():
 				continue
 			_judged += 1
-			# On one way of an earlier branch: its other ways were not taken.
-			var branch: StoryQuestDefinition.Step = null if step.only_after.is_empty() else quest.step_of_option(step.only_after)
-			if branch != null:
-				for option: StoryQuestDefinition.Option in branch.options:
-					if option.option_id != step.only_after:
-						never["quest:%s/%s/%s" % [quest.quest_id, branch.step_id, option.option_id]] = true
-						for wanted: Dictionary in marks_wanted(option.condition):
-							never.merge(wanted)
-			# Nor was a line that never runs beside this one begun.
-			for other: StoryQuestDefinition in _quests:
-				if other != quest and (quest.excludes.has(other.quest_id) or other.excludes.has(quest.quest_id)):
-					for wanted: Dictionary in marks_wanted(other.starts):
-						never.merge(wanted)
-			# A line cut short waits for nothing any more (and says so).
-			var cut_short: Array[JournalEntryDefinition] = [quest.lapses]
-			never[quest.lapsed_mark] = true
-			for lapse: StoryQuestDefinition.Lapse in quest.lapses_also:
-				cut_short.append(lapse.when)
-				never[lapse.mark] = true
+			var cut_short: Array[JournalEntryDefinition] = _while_it_waits(quest, step, never)
 			var held: Dictionary[String, bool] = come_to(never)
 			var where: String = "%s/%s" % [quest.quest_id, step.step_id]
 			var forgiven: Dictionary = excused.get(where, {})
@@ -145,6 +192,31 @@ func shut_out(line: String, excused: Dictionary[String, Dictionary] = {}) -> Arr
 				if not _shut(ways, held, never, cut_short, others).is_empty():
 					_excused["%s %s" % [where, mark]] = true
 	return problems
+
+
+## Adds to `never` what is written nowhere while `step` of `quest` waits, besides its own marks; what cuts
+## the line short.
+func _while_it_waits(quest: StoryQuestDefinition, step: StoryQuestDefinition.Step, never: Dictionary[String, bool]) -> Array[JournalEntryDefinition]:
+	# On one way of an earlier branch: its other ways were not taken.
+	var branch: StoryQuestDefinition.Step = null if step.only_after.is_empty() else quest.step_of_option(step.only_after)
+	if branch != null:
+		for option: StoryQuestDefinition.Option in branch.options:
+			if option.option_id != step.only_after:
+				never["quest:%s/%s/%s" % [quest.quest_id, branch.step_id, option.option_id]] = true
+				for wanted: Dictionary in marks_wanted(option.condition):
+					never.merge(wanted)
+	# Nor was a line that never runs beside this one begun.
+	for other: StoryQuestDefinition in _quests:
+		if other != quest and (quest.excludes.has(other.quest_id) or other.excludes.has(quest.quest_id)):
+			for wanted: Dictionary in marks_wanted(other.starts):
+				never.merge(wanted)
+	# A line cut short waits for nothing any more (and says so).
+	var cut_short: Array[JournalEntryDefinition] = [quest.lapses]
+	never[quest.lapsed_mark] = true
+	for lapse: StoryQuestDefinition.Lapse in quest.lapses_also:
+		cut_short.append(lapse.when)
+		never[lapse.mark] = true
+	return cut_short
 
 
 ## Why none of `ways` can be gone any more ("" when one can): the marks each wants, and what stands
@@ -234,7 +306,7 @@ func _gone(source: Reach.Source, held: Dictionary[String, bool], never: Dictiona
 			if spawn.npc_definition_id != npc_id or not _holds(spawn.present, held):
 				continue
 			var ends: PackedStringArray = PackedStringArray()
-			for marks: Array in _ways_met(spawn.until):
+			for marks: Array in Reach.ways_met(spawn.until):
 				if _for_good(marks, held, never, cut_short, forgiven):
 					ends.append("+".join(marks))
 			if ends.is_empty():
@@ -244,29 +316,6 @@ func _gone(source: Reach.Source, held: Dictionary[String, bool], never: Dictiona
 		if not why.is_empty():
 			return why
 	return ""
-
-
-## The sets of marks each of which alone meets `condition`, whatever else is so: a mark; each of an
-## `any`'s; an `all`'s, all of its parts' (none when a part asks something but a mark).
-static func _ways_met(condition: JournalEntryDefinition) -> Array[Array]:
-	var sets: Array[Array] = []
-	if condition == null:
-		return sets
-	match condition.when:
-		JournalEntryDefinition.When.MARK:
-			sets.append([condition.key])
-		JournalEntryDefinition.When.ANY:
-			for part: JournalEntryDefinition in condition.parts:
-				sets.append_array(_ways_met(part))
-		JournalEntryDefinition.When.ALL:
-			var all: Array = []
-			for part: JournalEntryDefinition in condition.parts:
-				var ways: Array[Array] = _ways_met(part)
-				if ways.is_empty():
-					return sets
-				all.append_array(ways[0])
-			sets.append(all)
-	return sets
 
 
 ## `marks`, and those each of their writers leaves with them.
@@ -434,6 +483,216 @@ static func _reward(reward: StoryQuestDefinition.Reward, held: Dictionary[String
 			held[mark] = true
 
 
+## "<quest>/<step> …" for each branch of `line` a player can come to with every option closed: one way of
+## each option's (_closings_of), not against each other, and all their marks to be had with none of those
+## never got. `excused` as NOT_CLOSED.
+func closed_together(line: String, excused: Dictionary[String, Dictionary] = {}) -> Array[String]:
+	var problems: Array[String] = []
+	_judged = 0
+	_excused.clear()
+	for quest: StoryQuestDefinition in _quests:
+		if quest.line != line:
+			continue
+		for index: int in quest.steps.size():
+			var step: StoryQuestDefinition.Step = quest.steps[index]
+			if not step.is_branch():
+				continue
+			_judged += 1
+			_held_before = Reach.held_for(quest, index, [step.only_after])
+			Reach._held_marks(quest.starts, _held_before)
+			var none := Closing.new()
+			for option: StoryQuestDefinition.Option in step.options:
+				for wanted: Dictionary in marks_wanted(option.condition):
+					none.never.merge(wanted)
+			var cut_short: Array[JournalEntryDefinition] = _while_it_waits(quest, step, none.never)
+			# What brought them here they came to all the same.
+			var first: Dictionary[String, bool] = come_to(none.never)
+			var brought: Array = _held_before.keys().filter(func(mark: String) -> bool: return first.has(mark))
+			var all: Array[Closing] = [none]
+			for option: StoryQuestDefinition.Option in step.options:
+				_kept = Reach.kept_for(quest, index, [step.only_after, option.option_id])
+				_closings.clear()
+				all = _each_with(all, _closings_of(option.condition))
+				if all.is_empty():
+					break
+			var where: String = "%s/%s" % [quest.quest_id, step.step_id]
+			var forgiven: Dictionary = excused.get(where, {})
+			for closing: Closing in all:
+				if not _may_come_about(closing, brought, cut_short):
+					continue
+				var by_name: Array = forgiven.keys().filter(func(mark: String) -> bool: return closing.holds.has(mark))
+				if not by_name.is_empty():
+					_excused["%s %s" % [where, by_name[0]]] = true
+					continue
+				problems.append("%s can have every option closed at once: one who holds 「%s」%s%s" % [
+					where, "」「".join(closing.holds.keys()), _told("; never got ", closing.never.keys().filter(func(mark: String) -> bool: return not none.never.has(mark))), _told("; killed ", closing.killed.keys()),
+				])
+				break
+	return problems
+
+
+static func _told(label: String, names: Array) -> String:
+	return "" if names.is_empty() else label + ", ".join(names)
+
+
+## Whether a player can hold all that `closing` asks, and what `brought` them to the step, with none of
+## what they never got, the line running.
+func _may_come_about(closing: Closing, brought: Array, cut_short: Array[JournalEntryDefinition]) -> bool:
+	var held: Dictionary[String, bool] = come_to(closing.never)
+	if not held.has_all(closing.holds.keys()) or not held.has_all(brought):
+		return false
+	var with_them: Dictionary[String, bool] = _written_with(closing.holds.keys())
+	return not cut_short.any(func(lapse: JournalEntryDefinition) -> bool: return _met_by(lapse, with_them))
+
+
+## One of `left` with one of `right`, each such pair not against itself: the shortest, none that only asks
+## more than another.
+func _each_with(left: Array[Closing], right: Array[Closing]) -> Array[Closing]:
+	var pairs: Array[Closing] = []
+	for one: Closing in left:
+		for other: Closing in right:
+			var both: Closing = one.with(other)
+			if not both.holds.keys().any(func(mark: String) -> bool: return both.never.has(mark)) and not both.never.keys().any(func(mark: String) -> bool: return _held_before.has(mark)):
+				pairs.append(both)
+	return _shortest(pairs)
+
+
+static func _shortest(all: Array[Closing]) -> Array[Closing]:
+	all.sort_custom(func(one: Closing, other: Closing) -> bool: return one.asks() < other.asks())
+	var fewest: Array[Closing] = []
+	for closing: Closing in all:
+		if not fewest.any(func(other: Closing) -> bool: return other.part_of(closing)):
+			fewest.append(closing)
+			if fewest.size() == MOST_CLOSINGS:
+				break
+	return fewest
+
+
+## The ways `condition` can be closed for good: none when it cannot, or when the check cannot tell (the
+## hour, a place, a thing carried, so many of these).
+func _closings_of(condition: JournalEntryDefinition) -> Array[Closing]:
+	var any: Array[Closing] = []
+	if condition == null:
+		return any
+	match condition.when:
+		JournalEntryDefinition.When.MARK:
+			return _mark_closings(condition.key)
+		JournalEntryDefinition.When.ALL:
+			for part: JournalEntryDefinition in condition.parts:
+				any.append_array(_closings_of(part))
+		JournalEntryDefinition.When.ANY:
+			var all: Array[Closing] = [Closing.new()]
+			for part: JournalEntryDefinition in condition.parts:
+				all = _each_with(all, _closings_of(part))
+			return all
+		JournalEntryDefinition.When.NOT:
+			for part: JournalEntryDefinition in condition.parts:
+				for marks: Array in Reach.ways_met(part):
+					_add_holding(marks, any)
+	return _shortest(any)
+
+
+## Adds the way that only asks to hold `marks`, unless one of them can be taken back.
+func _add_holding(marks: Array, any: Array[Closing]) -> void:
+	if not marks.any(func(mark: String) -> bool: return _reach._taken_back.has(mark)):
+		any.append(Closing.by(marks))
+
+
+## The mark can never be written any more: every writer of it closed, and it was not written before.
+func _mark_closings(mark: String) -> Array[Closing]:
+	var none: Array[Closing] = []
+	if _held_before.has(mark) or _reach._writers.get(mark, []).is_empty():
+		return none
+	return _looked_at("mark:" + mark, func() -> Array[Closing]:
+		var without := Closing.new()
+		without.never[mark] = true
+		var all: Array[Closing] = [without]
+		for source: Reach.Source in _reach._writers[mark]:
+			all = _each_with(all, _source_closings(source))
+		return all)
+
+
+## `look`'s answer for `asked`; none when it is asked for on its own way. Kept while one option is judged,
+## unless it stands only for the way it was asked on (a ring back to something still being looked at).
+func _looked_at(asked: String, look: Callable) -> Array[Closing]:
+	var none: Array[Closing] = []
+	if _looking.has(asked):
+		_ring = mini(_ring, _looking[asked])
+		return none
+	if _closings.has(asked):
+		return _closings[asked]
+	var outer: int = _ring
+	var depth: int = _looking.size()
+	_ring = Reach.NO_RING
+	_looking[asked] = depth
+	var all: Array[Closing] = look.call()
+	_looking.erase(asked)
+	if _ring >= depth:
+		_closings[asked] = all
+		_ring = Reach.NO_RING
+	_ring = mini(_ring, outer)
+	return all
+
+
+## `source` can never write (or call) any more: a rule before it answers, it wants one who does not hold
+## what the player holds, what it asks for is closed, or who it needs is dead or gone for good.
+func _source_closings(source: Reach.Source) -> Array[Closing]:
+	var any: Array[Closing] = []
+	for rule: Dictionary in source.behind:
+		if _same_gift(rule, source):
+			_add_holding(rule["marks"], any)
+	for lacked: String in source.lacks_marks:
+		# Their own scene began (`scene_mark`): its later calls still come.
+		if lacked != _scene_mark(source.npc):
+			_add_holding([lacked], any)
+	for mark: String in source.needs_marks:
+		any.append_array(_mark_closings(mark))
+	for condition: JournalEntryDefinition in source.needs_when:
+		any.append_array(_closings_of(condition))
+	var needed: Dictionary[StringName, StringName] = {}
+	for npc_id: StringName in source.gates:
+		if not source.sometimes.has(npc_id):
+			needed[npc_id] = source.zone
+	if not source.npc.is_empty():
+		needed[source.npc] = &""
+	for npc_id: StringName in needed:
+		if not Reach._sturdy(npc_id, needed[npc_id], GameContent.catalog(), _kept, source.needs_marks):
+			var killed := Closing.new()
+			killed.killed[npc_id] = true
+			any.append(killed)
+		any.append_array(_presence_closings(npc_id, needed[npc_id]))
+	if not source.summoned.is_empty():
+		var uncalled: Array[Closing] = [Closing.new()]
+		for caller: Reach.Source in _reach._callers.get(String(source.summoned), []):
+			uncalled = _each_with(uncalled, _source_closings(caller))
+		any.append_array(uncalled)
+	return _shortest(any)
+
+
+static func _scene_mark(npc_id: StringName) -> String:
+	var npc: NpcDefinition = null if npc_id.is_empty() else GameContent.catalog().npc(npc_id)
+	return "" if npc == null or npc.hooks() == null else npc.hooks().scene_mark
+
+
+## `npc_id` (in `zone_id`, unless "") is on no stage any more: each of their spawns over (`until`), never
+## to come (`present`), or they walked out for good.
+func _presence_closings(npc_id: StringName, zone_id: StringName) -> Array[Closing]:
+	return _looked_at("there:%s:%s" % [npc_id, zone_id], func() -> Array[Closing]:
+		var all: Array[Closing] = [Closing.new()]
+		var spawned: bool = false
+		for spawn: NpcSpawnDefinition in _spawns:
+			if spawn.npc_definition_id != npc_id or (not zone_id.is_empty() and spawn.zone_id != zone_id):
+				continue
+			spawned = true
+			var any: Array[Closing] = _closings_of(spawn.present)
+			for marks: Array in Reach.ways_met(spawn.until) + _reach._leavers.get(npc_id, []):
+				_add_holding(marks, any)
+			all = _each_with(all, _shortest(any))
+		if not spawned:
+			all.clear()
+		return all)
+
+
 ## The check sees what it is meant to, on made-up data: a step whose answer stands behind one the player
 ## can have first is shut out, or who gives it goes away, or wants them not to hold it; not when that one
 ## waits for the step itself, asks something more, or takes another gift, nor when the mark can be had
@@ -496,6 +755,55 @@ func _test_what_it_sees() -> void:
 	_check(one.shut_out(StoryQuestDefinition.LINE_MAIN, forgiven).is_empty() and one._excused.has("t.quest/ask t:early"), "an exception lets its own mark by, and is needed: %s" % [one._excused])
 	var two: Object = _made([topic.call([early, {"asker_marks": ["t:too"], "say": "早说过了。"}, told]), writes_early, {"services": [{"id": "t.too", "zone": "t.zone", "act": {"acts": [{"steps": [{"mark": "t:too"}]}]}}]}], [TOLD])
 	_check(two.shut_out(StoryQuestDefinition.LINE_MAIN, forgiven).size() == 1, "another mark before it is still told")
+
+
+## closed_together() on made-up data: a branch of two ways, 「left」 closed to one who holds t:early, 「right」
+## told by one anyone can kill and nothing brings back (Reach.MORTAL).
+func _test_what_it_sees_together() -> void:
+	const MARK: int = JournalEntryDefinition.When.MARK
+	var act := func(id: String, branches: Array) -> Dictionary:
+		return {"services": [{"id": id, "zone": "t.zone", "act": {"acts": branches}}]}
+	var early: Dictionary = act.call("t.early", [{"steps": [{"mark": "t:early"}]}])
+	var left: Dictionary = act.call("t.left", [{"when": {"any": [{"mark": "t:early"}]}, "steps": [{"line": "x"}]}, {"steps": [{"mark": "t:left"}]}])
+	var told := func(more: Dictionary = {}) -> Dictionary:
+		return {"npcs": [{"id": String(Reach.MORTAL), "inquiry": {"事": {"rules": [{"say": "我告诉你。", "mark_asker": "t:right"}.merged(more)]}}}]}
+	var walks_out: Dictionary = act.call("t.out", [{"steps": [{"mark": "t:gone"}, {"by": String(Reach.MORTAL)}, {"leave": true}]}])
+	var stands: Array = [NpcSpawnDefinition.new(&"t.spawn", Reach.MORTAL, &"t.map", &"t.zone", [&"t.spawn.1"], 1, "t", 1)]
+	var begun: JournalEntryDefinition = Reach._when(MARK, "t:begun")
+	# [what it is, the records, closed together, more: `keeps`, the `spawns`, what the line `starts` with]
+	var rows: Array = [
+		["one way closed by an earlier choice, who tells the other killed", [early, left, told.call()], true],
+		["who tells the other is kept while the step waits", [early, left, told.call()], false, {"keeps": [Reach.MORTAL]}],
+		["who tells the other walked out for good", [early, left, told.call(), walks_out], true, {"keeps": [Reach.MORTAL], "spawns": stands}],
+		["the other is only for one who made that choice", [early, left, told.call({"asker_marks": ["t:early"]})], true],
+		["the other only closes to one who did not make it", [early, left, told.call({"asker_marks": ["t:early"]})], false, {"keeps": [Reach.MORTAL]}],
+		["neither can be closed", [early, act.call("t.left", [{"steps": [{"mark": "t:left"}]}]), told.call()], false],
+		["they would not have come to the step", [early, left, told.call({"asker_marks": ["t:met"]}), act.call("t.met", [{"mark": "t:early", "steps": [{"line": "x"}]}, {"steps": [{"mark": "t:met"}]}]), act.call("t.begun", [{"mark": "t:met", "steps": [{"mark": "t:begun"}]}])], false, {"keeps": [Reach.MORTAL], "starts": begun}],
+		["they come to it by another way", [early, left, told.call({"asker_marks": ["t:met"]}), act.call("t.met", [{"mark": "t:early", "steps": [{"line": "x"}]}, {"steps": [{"mark": "t:met"}]}]), act.call("t.begun", [{"steps": [{"mark": "t:begun"}]}])], true, {"keeps": [Reach.MORTAL], "starts": begun}],
+	]
+	for row: Array in rows:
+		var more: Dictionary = row[3] if row.size() > 3 else {}
+		var made: Object = _made(row[1], [], more)
+		var step: StoryQuestDefinition.Step = made._quests[0].steps[0]
+		step.condition = null
+		step.keeps.assign(more.get("keeps", []))
+		for way: String in ["left", "right"]:
+			var option := StoryQuestDefinition.Option.new()
+			option.option_id = StringName(way)
+			option.condition = Reach._when(MARK, "t:" + way)
+			step.options.append(option)
+		made._quests[0].starts = more.get("starts")
+		var found: Array[String] = made.closed_together(StoryQuestDefinition.LINE_MAIN)
+		_check(found.size() == (1 if row[2] else 0) and made._judged == 1, "together, %s: %s (%s)" % [row[0], "closed" if row[2] else "open", found])
+	var forgiven: Dictionary[String, Dictionary] = {"t.quest/ask": {"t:early": "t"}}
+	var excused: Object = _made([early, left, told.call()], [])
+	var only: StoryQuestDefinition.Step = excused._quests[0].steps[0]
+	only.condition = null
+	var one := StoryQuestDefinition.Option.new()
+	one.option_id = &"left"
+	one.condition = Reach._when(MARK, "t:left")
+	only.options.append(one)
+	_check(excused.closed_together(StoryQuestDefinition.LINE_MAIN, forgiven).is_empty() and excused._excused.has("t.quest/ask t:early"), "together, an exception lets its own mark by, and is needed: %s" % [excused._excused])
 
 
 ## The check over made-up `records`, one line of one step done by any of `marks`.

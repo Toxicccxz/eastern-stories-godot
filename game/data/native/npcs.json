@@ -4380,6 +4380,7 @@
 				"kar": 30
 			},
 			"combat_exp": 300000,
+			"fight_deferred": "她连抬手的力气都没有。你下不去手。",
 			"skills": {
 				"dodge": 60,
 				"parry": 40,

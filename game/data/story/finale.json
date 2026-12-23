@@ -426,6 +426,7 @@
 				},
 				{
 					"id": "end",
+					"keeps": ["native.npc.lihong_finale"],
 					"objective": "最后一下：三器齐、人够，可以钉下去灭了它——宝衣会烧掉；也可以把穿灵交给一个肯留下的人，再封。",
 					"target": {
 						"map": "village.seal_chamber",
