@@ -90,12 +90,13 @@ static func runtime_result(
 		)
 	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED:
 		return _save_blocked(operation, result.eligibility)
-	# A save too large to be one is the journey's fault, not the disk's: the log says how large.
-	var oversized: bool = (
+	# Refused before the disk had a say (too large to be a save, a value no file can hold): the journey's
+	# fault, not the disk's. The log says which.
+	var unwritable: bool = (
 		operation == ApplicationOperationResult.Operation.SAVE and result.outcome == OldPineRuntimeSaveLoadResult.Outcome.REPOSITORY_FAILED
-		and result.repository != null and result.repository.outcome == GameSaveResult.Outcome.FILE_TOO_LARGE
+		and result.repository != null and not result.repository.of_the_disk()
 	)
-	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED or oversized:
+	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED or unwritable:
 		return ApplicationOperationResult.new(
 			operation,
 			ApplicationOperationResult.Outcome.SAVE_CAPTURE_FAILURE,

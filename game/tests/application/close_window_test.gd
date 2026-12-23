@@ -7,7 +7,8 @@ extends RefCounted
 ## reason, and 取消 gives the journey back untouched. On New Game's opening card nothing has happened
 ## yet: it quits and leaves the autosave there was. As the shipped game does it too: the save on its
 ## worker thread, an autosave under way, a map's world going up over frames. A disk that never answers
-## does not hold the window: closed again after a long while, the process ends.
+## does not hold the window: closed again after a long while the process ends, and once the player has
+## said 退出游戏 it ends by itself.
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const InputPaths := preload("res://tests/application/input_paths_test.gd")
@@ -82,6 +83,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_no_autosave(tree, shell)
 		await _test_as_shipped(tree, shell, session)
 		await _test_disk_never_answers(tree, shell, session)
+		await _test_left_while_the_disk_keeps(tree, shell, session)
 		await _test_fight(tree, shell, session)
 	shell.queue_free()
 	await _frames(tree, 2)
@@ -295,6 +297,42 @@ func _test_disk_never_answers(tree: SceneTree, shell: ApplicationShellController
 		_files.stuck = false # TEST-ONLY: it did not end, and the disk answers after all.
 		await _saved(tree, shell)
 		_check(_quits(shell) == 1 and _files.files.has(_auto_path(shell)), "the disk had kept %s: once it answers, saved and closed" % keeps)
+		await _play_on(tree, shell)
+	TestFeel.restore()
+
+
+## The same disk where the close can make no save of its own (a ghost): asked at once, and 退出游戏 — or the
+## × again — waits for the autosave the disk keeps, 正在存档…… on the screen, but no longer than a save may take.
+func _test_left_while_the_disk_keeps(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
+	TestFeel.use_shipped()
+	_check(shell.leave_wait_ms == ApplicationShellController.SAVING_TOO_LONG_MS, "it waits as long as for any save")
+	for case: Array in [["退出游戏", true], ["the × again", false]]:
+		_files.files.clear()
+		_files.stuck = true
+		shell.runtime_host().autosave().restart_interval(-1)
+		_check(shell.runtime_host().autosave().begin(session), "%s: an autosave under way" % case[0])
+		await _until(tree, _disk_keeps)
+		session.player_runtime().state.ghost = true # TEST-ONLY
+		shell.request_close(400_000)
+		_check(_asks(shell) and _files.kept, "%s: asked at once" % case[0])
+		shell.leave_wait_ms = DiskThatRefuses.LONGEST_MS if case[1] else 200 # TEST-ONLY
+		if case[1]:
+			_check(shell.confirm_current_result(), "退出游戏")
+		else:
+			shell.request_close(400_000 + ApplicationShellController.QUIT_AGAIN_MS)
+		await _frames(tree, 5)
+		_check(_files.kept and _exit.asked == 0 and shell.shell_state().mode() == ApplicationShellState.Mode.SAVING and shell.busy_visible() and tree.paused, "%s: 正在存档……, frame after frame" % case[0])
+		if case[1]:
+			_files.stuck = false
+			await _until(tree, func() -> bool: OS.delay_msec(FRAME_IDLE_MS); return _exit.asked + _exit.ended > 0)
+			_check(_quits(shell) == 1 and _ends(shell) == 0 and _files.files.has(_auto_path(shell)), "the disk answers: the autosave written, then gone")
+		else:
+			await _until(tree, func() -> bool: OS.delay_msec(FRAME_IDLE_MS); return _exit.asked + _exit.ended > 0)
+			_check(_files.kept and _ends(shell) == 1 and _quits(shell) == 0, "the disk never answers: the game ends without it, by itself")
+			_files.stuck = false # TEST-ONLY: it did not end, and the disk answers after all.
+			await _until(tree, func() -> bool: OS.delay_msec(FRAME_IDLE_MS); return not shell.runtime_host().saves_under_way())
+		session.player_runtime().state.ghost = false
+		shell.leave_wait_ms = ApplicationShellController.SAVING_TOO_LONG_MS
 		await _play_on(tree, shell)
 	TestFeel.restore()
 

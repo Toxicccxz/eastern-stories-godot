@@ -11700,14 +11700,13 @@ msgstr ""
 msgid "自动存档失败，原因已记入日志"
 msgstr ""
 
-#. native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
 #: runtime/persistence/oldpine_game_runtime_host.gd
-msgid "已存下「决战前」存档"
+msgid "「决战前」存档没能存下，原因已记入日志"
 msgstr ""
 
 #. native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
 #: runtime/persistence/oldpine_game_runtime_host.gd
-msgid "「决战前」存档没能存下，原因已记入日志"
+msgid "已存下「决战前」存档"
 msgstr ""
 
 #. native: the autosave could not be copied as the player died (DECISIONS「死前存档」).
@@ -77880,6 +77879,12 @@ msgid "三十个里的一个。他看见了——那个鬼的头，怎么封的�
 msgstr ""
 
 #. native.npc.andun inquiry.铜牒.rules.say
+#. native.npc.andun inquiry.站大秦人.rules.say
+#: data/fanfang/npcs.json
+msgid "你去了鬼笠馆。……没有话说。"
+msgstr ""
+
+#. native.npc.andun inquiry.铜牒.rules.say
 #: data/fanfang/npcs.json
 msgid "牒在你手里。读了，再还我们一个人情——冯禄来的时候，站在门口。"
 msgstr ""
@@ -77942,11 +77947,6 @@ msgstr ""
 #. native.npc.andun inquiry.站大秦人.rules.say
 #: data/fanfang/npcs.json
 msgid "你站了我们这边。去祠里，火前说真话。"
-msgstr ""
-
-#. native.npc.andun inquiry.站大秦人.rules.say
-#: data/fanfang/npcs.json
-msgid "你去了鬼笠馆。……没有话说。"
 msgstr ""
 
 #. native.npc.andun inquiry.站大秦人.rules.lines.emote
@@ -87367,6 +87367,7 @@ msgstr ""
 
 #. native.npc.lihong_weak fight_deferred
 #. native.npc.lihong_ashore fight_deferred
+#. native.npc.lihong_finale fight_deferred
 #: data/native/npcs.json
 msgid "她连抬手的力气都没有。你下不去手。"
 msgstr ""

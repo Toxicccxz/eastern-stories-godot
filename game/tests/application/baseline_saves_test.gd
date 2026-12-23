@@ -27,6 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _autosave_moments(tree)
 	await _autosave_rolls(tree)
 	await _kept_save(tree)
+	await _failed_saves_are_told(tree)
 	await _death_card_goes_back(tree)
 	await _death_save(tree)
 	await _broken_autosave_keeps_the_card(tree)
@@ -254,7 +255,9 @@ func _refusals_say_why() -> void:
 	var disk: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
 	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.FILE_TOO_LARGE, "encoded_save", "70000000 bytes, at most 67108864")
 	var large: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
-	_check(disk != large and large == &"save.capture_failure", "a save the disk refuses says %s, one too large %s" % [disk, large])
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.INVALID_FINITE_NUMBER, "npcs[0].x")
+	var odd: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	_check(disk == &"save.write_failure" and large == &"save.capture_failure" and odd == large, "a save the disk refuses says %s, one too large %s, one no file can hold %s" % [disk, large, odd])
 	var restore := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.RESTORE_FAILED)
 	restore.restore = OldPineWorldRestoreResult.failure(OldPineWorldRestoreResult.Outcome.INVALID_PHYSICAL_POSITION, "candidate.initialize")
 	var load: int = ApplicationOperationResult.Operation.CONTINUE
@@ -402,6 +405,67 @@ func _kept_save(tree: SceneTree) -> void:
 	_check(rows.size() == 5 and rows[4].slot_id == GameSaveSnapshot.KEEP_SLOT_ID and rows[4].state == GameSaveSlotSummary.State.READY, "the load list: the 决战前 row after the autosave's")
 	shell.free()
 	await _frames(tree)
+
+
+## A disk that takes no more.
+class FullDisk extends MemoryFiles:
+	var full: bool = false
+
+	func write_bytes(path: String, bytes: PackedByteArray) -> int:
+		return ERR_FILE_CANT_WRITE if full else super.write_bytes(path, bytes)
+
+
+## The three saves the game makes by itself, each refused by the disk (DECISIONS「存档没成要说清楚」): each
+## says it was not kept and, under it, what to look at — as toasts and in 消息. One the journey stopped
+## says only the first and sends nobody to look at the disk. During a fight it waits for the end.
+func _failed_saves_are_told(tree: SceneTree) -> void:
+	const DISK: String = "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
+	const AUTO: String = "自动存档失败，原因已记入日志"
+	var files := FullDisk.new()
+	var profile: GameSaveStorageProfile = GameSaveStorageProfile.isolated_test("baseline-failed")
+	var shell: ApplicationShellController = await _shell(tree, files, profile)
+	await _new_game(tree, shell)
+	var host: OldPineGameRuntimeHost = shell.runtime_host()
+	var session: WorldSessionController = host.current_session()
+	var later: Array[int] = [Time.get_ticks_msec()]
+	var autosaves: Callable = func() -> bool:
+		later[0] += 200_000
+		return host.autosave().begin(session, later[0])
+	_check(autosaves.call(), "one that is written first, for the 死前存档 to copy")
+	await _autosaved(tree, host)
+	files.full = true
+	for case: Array in [
+		[AUTO, autosaves, host.autosave()],
+		["「决战前」存档没能存下，原因已记入日志", func() -> bool: session.request_kept_save(); return true, host.kept_save()],
+		["「死前存档」没能存下", func() -> bool: return host.death_save().begin(session, &"a corpse"), host.death_save()],
+	]:
+		session.shared_ui().message_log.clear()
+		session.shared_ui().toasts().clear()
+		_check(case[1].call(), "%s: set off" % case[0])
+		for frame: int in 5000:
+			if not case[2].running():
+				break
+			await tree.process_frame
+		await tree.process_frame
+		var says: Array[String] = [case[0], DISK]
+		_check(session.shared_ui().log_lines() == says and _toasted(session) == says, "told, and what to look at: %s; as toasts %s" % [session.shared_ui().log_lines(), _toasted(session)])
+	files.full = false
+	session.shared_ui().message_log.clear()
+	session.shared_ui().toasts().clear()
+	host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.INVALID_SNAPSHOT, "npcs[0]", "TEST-ONLY")
+	await _frames(tree, 2)
+	var only: Array[String] = [AUTO]
+	_check(session.shared_ui().log_lines() == only, "stopped by the journey: nothing of the disk (%s)" % [session.shared_ui().log_lines()])
+	shell.free()
+	await _frames(tree)
+
+
+## The toasts showing and still waiting their turn, oldest first.
+func _toasted(session: WorldSessionController) -> Array[String]:
+	var texts: Array[String] = session.shared_ui().toasts().shown_texts()
+	for waiting: MessageToasts.Entry in session.shared_ui().toasts()._waiting:
+		texts.append(waiting.text)
+	return texts
 
 
 ## The card offers the autosave of this character; asks; 取消 is back on the card; 读取 replaces

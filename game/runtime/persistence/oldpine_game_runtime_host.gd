@@ -127,7 +127,7 @@ func _process(_delta: float) -> void:
 		return
 	if not saved.succeeded():
 		_log_failed("autosave", saved)
-		_current_session.shared_ui().toasts().push(tr("自动存档失败，原因已记入日志"))
+		_tell_failed(tr("自动存档失败，原因已记入日志"), saved)
 	elif AutosaveNotice.shown:
 		_current_session.shared_ui().toasts().push(tr(AutosaveNotice.SAVED_LINE))
 
@@ -139,8 +139,10 @@ func _tell_kept() -> void:
 		return
 	if not kept.succeeded():
 		_log_failed("kept save", kept)
+		_tell_failed(tr("「决战前」存档没能存下，原因已记入日志"), kept)
+		return
 	# TRANSLATORS: native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
-	_current_session.shared_ui().toasts().push(tr("已存下「决战前」存档") if kept.succeeded() else tr("「决战前」存档没能存下，原因已记入日志"))
+	_current_session.shared_ui().toasts().push(tr("已存下「决战前」存档"))
 
 
 ## The 死前存档 is told only when it could not be written (DECISIONS「死前存档」).
@@ -150,7 +152,16 @@ func _tell_death_save() -> void:
 		return
 	_log_failed("death save", copied)
 	# TRANSLATORS: native: the autosave could not be copied as the player died (DECISIONS「死前存档」).
-	_current_session.shared_ui().toasts().push(tr("「死前存档」没能存下"))
+	_tell_failed(tr("「死前存档」没能存下"), copied)
+
+
+## A save the game made by itself was not kept (DECISIONS「存档没成要说清楚」): `line` as a toast and in
+## 消息 — after the fight, when one runs — and under it, when it was the disk, what to look at there.
+func _tell_failed(line: String, saved: GameSaveResult = null) -> void:
+	var lines: Array[ColoredLine] = [ColoredLine.new(line, ColoredLine.PLAIN)]
+	if saved != null and saved.of_the_disk():
+		lines.append(ColoredLine.new(ApplicationMessageCatalog.text_for(&"save.write_failure"), ColoredLine.PLAIN))
+	_current_session.shared_ui().append_after_fight(lines)
 
 
 ## A save the game made by itself failed: the log keeps what stopped it, where in the save, and
@@ -311,7 +322,7 @@ func _on_keep_save(session: WorldSessionController) -> void:
 			_log_failed("kept save", failed)
 		else:
 			_log_refused("kept save", OldPineSaveEligibility.inspect(session))
-		_current_session.shared_ui().toasts().push(tr("「决战前」存档没能存下，原因已记入日志"))
+		_tell_failed(tr("「决战前」存档没能存下，原因已记入日志"), failed)
 
 
 func current_session() -> WorldSessionController:

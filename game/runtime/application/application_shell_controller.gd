@@ -179,6 +179,8 @@ const QUIT_AGAIN_MS: int = 1000
 ## Closed again over 正在存档…… that has gone on this long ends the game there and then: a save takes a
 ## second or two, and a window that cannot be closed is worse than the last few minutes lost.
 const SAVING_TOO_LONG_MS: int = 15000
+## And 退出游戏 waits this long for a save the game is making by itself (a suite waits less).
+var leave_wait_ms: int = SAVING_TOO_LONG_MS
 var _draft_gender: StringName = &""
 var _name_rng := RandomNumberGenerator.new()
 var _activity: ApplicationActivity = ApplicationActivity.new()
@@ -900,8 +902,24 @@ func request_quit_from_menu() -> bool:
 
 func _quit() -> bool:
 	_quit_requested = true
-	_exit_capability.request_quit(get_tree())
+	_leave_after_saves()
 	return true
+
+
+## The game ends once a save it is making by itself is written. The way out waits for that anyway as the
+## game comes down, where one the disk never ends would hold the window for good; so it is waited for here,
+## over frames, and no longer than any save is.
+func _leave_after_saves() -> void:
+	var since_ms: int = Time.get_ticks_msec()
+	if _host != null and _host.saves_under_way() and not busy_visible():
+		_set_state(ApplicationShellState.saving())
+	while _host != null and _host.saves_under_way():
+		if Time.get_ticks_msec() - since_ms >= leave_wait_ms:
+			push_warning("quit: a save under way not written after %d ms, the game ends without it" % (Time.get_ticks_msec() - since_ms))
+			_exit_capability.end_now(get_tree())
+			return
+		await get_tree().process_frame
+	_exit_capability.request_quit(get_tree())
 
 
 ## The window is being closed: its ×, Alt+F4, the taskbar (DECISIONS「关窗口先存一份」). With no
