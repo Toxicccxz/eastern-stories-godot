@@ -21,11 +21,23 @@ const MASTER_SPAWN: StringName = &"snow.school_compound.schoolhall.master"
 const MASTER: StringName = &"common.npc.swordsman.master"
 const WAITER: StringName = &"snow.npc.waiter"
 ## 新手提示 C's tips.
+## What a hint calls by name (「看帖」) is there to be seen while the hint shows (DECISIONS「新手提示」):
+## these alone are not, and why.
+const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
+	&"ask": ["任务"], # a page of the menu, as the hint says
+	&"fight_foe": ["？"], # in place of an 起手 not read yet
+	&"fight_flow": ["开战", "继续", "接管"], # one button, its word for the moment: _names_on_screen() asks for one of them
+	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
+}
 const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
 
 var _count: int = 0
 var _failures: Array[String] = []
 var _kept: int = 0
+var _coach: TipCoach
+## The tips whose names were looked for on the screen, and the frames the one up now has stood.
+var _named: Dictionary[StringName, bool] = {}
+var _stood: int = 0
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
@@ -39,10 +51,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	NewcomerTips.learned = PackedStringArray()
 	NewcomerTips.keep_learned = func() -> void: _kept += 1
 	GameContent.catalog().pacing().feel = FeelDefinition.new().but({"tip_ms": 3000, "dialogue_char_ms": 12})
+	tree.process_frame.connect(_names_on_screen)
 	await _test_in_the_world(tree)
 	NewcomerTips.learned = PackedStringArray()
 	await _test_in_a_fight(tree)
 	await _test_growth(tree)
+	tree.process_frame.disconnect(_names_on_screen)
+	for tip: TipDefinition in GameContent.catalog().tips():
+		_check(_names_in(tip.hint).is_empty() or _named.has(tip.tip_id), "%s: shown here, its names looked for" % tip.tip_id)
 	GameContent.catalog().pacing().feel = feel
 	NewcomerTips.learned = learned
 	NewcomerTips.keep_learned = keep
@@ -154,6 +170,7 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	var ui: SharedGameplayUI = session.shared_ui()
 	var coach: TipCoach = ui.tips
+	_coach = coach
 	var light: TipSpotlight = coach.spotlight()
 	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
 	# 引导步: the walking step waits its moment (1.2 s), then holds the game: world time stands,
@@ -489,6 +506,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	var ui: SharedGameplayUI = session.shared_ui()
 	var coach: TipCoach = ui.tips
+	_coach = coach
 	var light: TipSpotlight = coach.spotlight()
 	var host := Host.new()
 	host.menu = ui.menu
@@ -640,6 +658,20 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_check(NewcomerTips.is_learned(&"fight_flow") and coordinator.has_active_encounter() and battle.awaits_move() and flow.text == "继续", "read: the lesson is over, the fight not sent on: %s" % flow.text)
 	# 运功's step waits for a fight that offers one (nobody has an inner force yet).
 	_check(not panel.exert_menu.is_visible_in_tree() and not NewcomerTips.is_learned(&"fight_exert"), "no 运功 yet: its step waits")
+	# TEST-ONLY: 封山派内功 known, enabled and filled in the midst of it: at the next move choice 运功's step.
+	var learner: CharacterState = session.player_runtime().state
+	learner.skills.set_raw_level(&"force", 10)
+	learner.skills.set_raw_level(&"fonxanforce", 10)
+	learner.skills.map_skill(&"force", &"fonxanforce")
+	learner.recovery.inner_force.maximum = 100
+	learner.recovery.inner_force.current = 100
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_exert", 300)
+	await _frames(tree, 4)
+	_check(coach.shown_tip() == &"fight_exert" and coach.guiding() and panel.exert_menu.is_visible_in_tree() and light.hole().encloses(panel.exert_menu.get_global_rect()), "运功's step once there is an inner force, its button lit: %s, %s" % [coach.shown_tip(), light.hole()])
+	_act(tree, &"ui_accept")
+	_act(tree, &"ui_accept", false)
+	await _frames(tree, 3)
+	_check(NewcomerTips.is_learned(&"fight_exert") and coordinator.has_active_encounter() and battle.awaits_move(), "read: nothing used by it")
 	# The boards: 姿态 over the panel's foot, the column framed, nothing dimmed or held.
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_stance", 200)
 	await _frames(tree, 3)
@@ -700,6 +732,7 @@ func _test_growth(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	var ui: SharedGameplayUI = session.shared_ui()
 	var coach: TipCoach = ui.tips
+	_coach = coach
 	var light: TipSpotlight = coach.spotlight()
 	var state: CharacterState = session.player_runtime().state
 	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
@@ -766,6 +799,15 @@ func _test_growth(tree: SceneTree) -> void:
 	if not ui.interaction_open():
 		ui.interact()
 		await _frames(tree, 10)
+	# As the player gets the page (DECISIONS「快结算」「修炼帖」), its roads open: what the board names is there.
+	TestSettle.use()
+	ui.interaction_panel.press(tr("请教"))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"learn", 120)
+	await _frames(tree, 6)
+	_check(coach.shown_tip() == &"learn" and _named.has(&"learn"), "请教's board over the roads: %s" % coach.shown_tip())
+	TestSettle.restore()
+	ui.dismiss_current_panel()
+	await _frames(tree, 5)
 	ui.interaction_panel.press(tr("请教"))
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"learn", 120)
 	await _frames(tree, 3)
@@ -806,12 +848,16 @@ func _test_growth(tree: SceneTree) -> void:
 	var practice: Button = page.buttons.get("practice:sword")
 	_check(coach.shown_tip() == &"practice" and practice != null and light.hole().encloses(practice.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its buttons framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	_check(screen.encloses(coach.card_rect()), "the board on the screen: %s" % coach.card_rect())
+	TestSettle.use() # as the player gets 打坐's row, its targets named as the page is built
+	page._label_exercise_targets()
 	page._choose("cap:%s" % MartialChart.FORCE_CAP)
 	await _frames(tree, 4)
 	_check(coach.shown_tip() != &"practice" and not NewcomerTips.is_learned(&"practice"), "another card chosen: 练习's board away, not learned")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"exercise", 120)
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"exercise" and light.hole().encloses(page.exercise_run_button.get_global_rect()) and light.hole().encloses(page.exercise_target.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "打坐's board, its row framed: %s / %s" % [coach.shown_tip(), light.hole()])
+	TestSettle.restore()
+	page._label_exercise_targets()
 	ui.close_menu()
 	await _frames(tree, 5)
 	_check(coach.shown_tip() == &"", "the menu shut: nothing shown")
@@ -834,6 +880,7 @@ func _test_growth(tree: SceneTree) -> void:
 	_check(coach.shown_tip() == &"", "气 just over the share: not worn")
 	state.vitality = CharacterResourceState.new(int(state.vitality.maximum * TipWorld.WORN_SHARE), state.vitality.maximum, state.vitality.maximum)
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"worn", 200)
+	await _frames(tree, 4)
 	_check(coach.shown_tip() == &"worn" and light.hole().encloses(ui.player_vitality.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "气 at the share: the worn board, the bars framed")
 	state.vitality = CharacterResourceState.new(state.vitality.maximum, state.vitality.maximum, state.vitality.maximum)
 	await _frames(tree, 3)
@@ -895,6 +942,68 @@ func _test_growth(tree: SceneTree) -> void:
 	BattlePace.manual_turns = manual
 
 
+## Each frame: what the hint now up calls by name is on the screen with it (請教's told of a button that
+## had been folded away).
+func _names_on_screen() -> void:
+	if not is_instance_valid(_coach) or not _coach.is_inside_tree() or _coach.shown_tip() == &"":
+		_stood = 0
+		return
+	var id: StringName = _coach.shown_tip()
+	if _named.has(id):
+		return
+	_stood += 1
+	if _stood < 3:
+		return # laid out by now
+	_named[id] = true
+	_stood = 0
+	var names: Array[String] = _names_in(GameContent.catalog().tip(id).hint)
+	if names.is_empty():
+		return
+	var seen: PackedStringArray = _words_on_screen(_coach.get_tree().root)
+	var elsewhere: Array = NAMED_ELSEWHERE.get(id, [])
+	if id == &"fight_flow":
+		_check(names.any(func(name: String) -> bool: return seen.has(name)), "%s: its button says one of %s" % [id, names])
+	var rows: InteractionPanel = _coach._ui.interaction_panel
+	for name: String in names:
+		if elsewhere.has(name):
+			continue
+		var row: Button = rows.button_of(name)
+		var found: bool = row != null and row.is_visible_in_tree()
+		for words: String in seen:
+			found = found or words.contains(name)
+		_check(found, "%s calls 「%s」 by name: it is on the screen" % [id, name])
+
+
+## The names a hint quotes, as authored.
+func _names_in(hint: String) -> Array[String]:
+	var out: Array[String] = []
+	for part: String in hint.split("「").slice(1):
+		out.append(part.get_slice("」", 0))
+	return out
+
+
+## Every word a visible button, label or list shows, the hint's own card left out.
+func _words_on_screen(root: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	for node: Node in root.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or _coach.is_ancestor_of(control):
+			continue
+		if control is OptionButton:
+			for index: int in (control as OptionButton).item_count:
+				out.append((control as OptionButton).get_item_text(index))
+		elif control is LedgerRow:
+			var row := control as LedgerRow
+			out.append(" ".join([row.title, row.figure, row.note, row.act if row.ledger and row.read() else ""]))
+		elif control is Button:
+			out.append((control as Button).text)
+		elif control is Label:
+			out.append((control as Label).text)
+		elif control is RichTextLabel:
+			out.append((control as RichTextLabel).get_parsed_text())
+	return out
+
+
 ## Only `ids` are left to learn; a board still up from before is let go.
 func _only(tree: SceneTree, coach: TipCoach, ids: Array[StringName]) -> void:
 	var learned := PackedStringArray()
@@ -927,6 +1036,7 @@ func _beside(tree: SceneTree, session: WorldSessionController, spawn_id: StringN
 ## It takes the place of a board that shows; the board comes back after it.
 func _test_key_word(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	var coach: TipCoach = ui.tips
+	_coach = coach
 	var light: TipSpotlight = coach.spotlight()
 	var box: WorldDialogueBox = ui.dialogue_box
 	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
