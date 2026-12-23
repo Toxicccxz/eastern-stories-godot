@@ -53147,7 +53147,7 @@ msgid "没能存档：这段旅程里有一处数据对不上，是哪一处已�
 msgstr "No se pudo guardar: un dato de este viaje no concuerda con los demás. El registro dice cuál."
 
 msgid "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
-msgstr "No se pudo escribir la partida guardada en el disco. Revisa si queda espacio en el disco y si otro programa está usando el archivo."
+msgstr "No se pudo escribir la partida guardada en el disco. Revisa si queda espacio y si otro programa está usando el archivo."
 
 msgid "自动存档失败，原因已记入日志"
 msgstr "El autoguardado falló; el registro dice por qué"

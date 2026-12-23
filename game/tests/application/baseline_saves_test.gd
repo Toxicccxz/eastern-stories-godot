@@ -417,7 +417,8 @@ class FullDisk extends MemoryFiles:
 
 ## The three saves the game makes by itself, each refused by the disk (DECISIONS「存档没成要说清楚」): each
 ## says it was not kept and, under it, what to look at — as toasts and in 消息. One the journey stopped
-## says only the first and sends nobody to look at the disk. During a fight it waits for the end.
+## says only the first and sends nobody to look at the disk. Under the menu and under the death card,
+## where a toast would run out unread, it waits (during a fight: close_window_test).
 func _failed_saves_are_told(tree: SceneTree) -> void:
 	const DISK: String = "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
 	const AUTO: String = "自动存档失败，原因已记入日志"
@@ -456,8 +457,43 @@ func _failed_saves_are_told(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	var only: Array[String] = [AUTO]
 	_check(session.shared_ui().log_lines() == only, "stopped by the journey: nothing of the disk (%s)" % [session.shared_ui().log_lines()])
+
+	# Under the open menu, which hides the toasts.
+	session.shared_ui().message_log.clear()
+	session.shared_ui().toasts().clear()
+	session.shared_ui().open_menu()
+	host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x", "TEST-ONLY")
+	await _frames(tree, 4)
+	_check(host.autosave().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "the menu open: not said yet (%s)" % [session.shared_ui().log_lines()])
+	session.shared_ui().close_menu()
+	await _frames(tree, 2)
+	var both: Array[String] = [AUTO, DISK]
+	_check(_of_a_save(session) == both and _toasted(session) == both, "the menu closed: said (%s)" % [session.shared_ui().log_lines()])
+
+	# Killed, the 死前存档 not to be written: said once the card is away.
+	files.full = true
+	session.shared_ui().message_log.clear()
+	session.shared_ui().toasts().clear()
+	await _die(tree, session)
+	for frame: int in 5000:
+		if not host.death_save().running():
+			break
+		await tree.process_frame
+	await _frames(tree, 4)
+	var card := _overlay(session)._death
+	_check(card != null and host.death_save().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "under the death card: not said yet (%s)" % [session.shared_ui().log_lines()])
+	if card != null:
+		card.proceed.pressed.emit()
+		await _frames(tree, 8)
+		both = ["「死前存档」没能存下", DISK]
+		_check(_of_a_save(session) == both and both.all(func(line: String) -> bool: return _toasted(session).has(line)), "the card away, in 阴间: said (%s; as toasts %s)" % [session.shared_ui().log_lines(), _toasted(session)])
 	shell.free()
 	await _frames(tree)
+
+
+## What 消息 says of saves that were not kept.
+func _of_a_save(session: WorldSessionController) -> Array[String]:
+	return session.shared_ui().log_lines().filter(func(line: String) -> bool: return line.contains("存档"))
 
 
 ## The toasts showing and still waiting their turn, oldest first.

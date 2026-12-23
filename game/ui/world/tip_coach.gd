@@ -513,20 +513,12 @@ func _place() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_STOP if _free() else Control.MOUSE_FILTER_IGNORE
 
 
-## Nothing shows: a load (the HUD away, and no fight), the shell's pause, a card, a rest, the
-## 切磋 summary, the epilogue. (A question: _moment().)
+## Nothing shows: a load (the HUD away, and no fight), the shell's pause, a card over the HUD
+## (SharedGameplayUI.card_over()). (A question: _moment().)
 func _blocked() -> bool:
 	if _ui.session() == null or (not _ui.visible and not _fight.on()):
 		return true
-	if _ui.menu.in_pause_view():
-		return true
-	if is_instance_valid(_ui.life_overlay) and (_ui.life_overlay.card_shown() or _ui.life_overlay.is_blocking()):
-		return true
-	if is_instance_valid(_ui.rest_overlay) and _ui.rest_overlay.shown():
-		return true
-	if is_instance_valid(_ui.spar_summary) and _ui.spar_summary.shown():
-		return true
-	return is_instance_valid(_ui.epilogue) and _ui.epilogue.visible
+	return _ui.menu.in_pause_view() or _ui.card_over()
 
 
 ## Whether the HUD is at `tip`'s moment now (TipDefinition.SHOWS_ON).

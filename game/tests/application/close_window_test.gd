@@ -399,6 +399,21 @@ func _test_fight(tree: SceneTree, shell: ApplicationShellController, session: Wo
 	shell.request_close(21_500)
 	_check(_quits(shell) == 1, "closed again over the question: that is the answer")
 	await _frames(tree, 1)
+	_check(shell.dismiss_current_result(), "取消, TEST-ONLY: played on")
+	await _told_after_it(tree, shell, session)
+
+
+## An autosave that failed is told once the fight is over, its screen away: a toast under it is not seen.
+func _told_after_it(tree: SceneTree, shell: ApplicationShellController, session: WorldSessionController) -> void:
+	var log: SharedUiMessageLog = session.shared_ui().message_log
+	var said: Callable = func() -> Array: return log.log_lines().filter(func(line: String) -> bool: return line.contains("存档"))
+	log.clear()
+	shell.runtime_host().autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x") # TEST-ONLY
+	await _frames(tree, 4)
+	_check(session.combat_encounter_coordinator().has_active_encounter() and shell.runtime_host().autosave().take_finished() == null and said.call().is_empty(), "a failed autosave in the middle of a fight: not said yet (%s)" % [log.log_lines()])
+	_check(session.combat_encounter_coordinator().stop_where_it_stands(), "the fight over")
+	await _until(tree, func() -> bool: return not said.call().is_empty())
+	_check(said.call() == ["自动存档失败，原因已记入日志", "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"] and session.shared_ui().visible, "said after it: %s" % [log.log_lines()])
 
 
 # --- helpers ---
