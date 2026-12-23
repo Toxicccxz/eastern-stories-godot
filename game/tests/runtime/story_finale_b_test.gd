@@ -25,6 +25,7 @@ const SWORD: StringName = &"native:village/soul_impaler"
 const XUANMANG: StringName = &"native:lancheng/xuanmang"
 const FEATHER: StringName = &"native:village/lihong_feather"
 const FLAME: StringName = &"native:village/black_flame"
+const BLADE: StringName = &"es2:obj/weapon/blade"
 const HALL: StringName = &"village.lakebottom2"
 const ALTAR: StringName = &"village.seal_altar"
 const TABLE: Array[String] = ["霍铮回了寨", "关北的骑兵欠你一阵", "大秦人留下了", "冰龙倒了", "冯策随你下湖", "宝衣给了安妮儿", "替南危水保密", "卫沧澜出了尚书府", "瑷伦守到决战", "带走了宝衣"]
@@ -35,7 +36,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
-	for kind: String in ["slay", "seal", "self", "armed", "sheathed"]:
+	for kind: String in ["slay", "seal", "self", "armed", "sheathed", "own"]:
 		var session: WorldSessionController = await _session(tree)
 		match kind:
 			"slay": await _test_slay(tree, session)
@@ -43,6 +44,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 			"self": await _test_self(tree, session)
 			"armed": await _test_pull_armed(tree, session)
 			"sheathed": await _test_pull_armed(tree, session, false)
+			"own": await _test_pull_with_own_weapon(tree, session)
 		session.free()
 		await tree.process_frame
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -162,6 +164,41 @@ func _test_pull_armed(tree: SceneTree, session: WorldSessionController, armed: b
 	await _settle(tree)
 	var wielded: EquippedWeaponRef = state.equipment.primary_weapon()
 	_check(wielded != null and wielded.weapon_id == SWORD and _said(_recent(ui), "穿灵握在你手里") and not _said(_recent(ui), "空着手迎上去") and not _carried(altar, XUANMANG).is_empty(), "%s: 穿灵 in hand before 侮天鬼 comes, 旋芒 in the bag" % how)
+
+
+## DECISIONS「穿灵在手」: who holds another kind of weapon and knows it better than the sword keeps it:
+## 穿灵 is kept by (until 2026-12-23 it took the blade's place, 剑法 0, and every such fight was lost).
+func _test_pull_with_own_weapon(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	_ledger(session, "self", "expose", false, ["宝衣给了安妮儿", "能灭它"])
+	Grown.grow(state, GROWN_EXP, 50, true)
+	state.marks["回到了湖底"] = 1 # TEST-ONLY: down the pool after 商玦 (_test_slay plays it)
+	# TEST-ONLY: 镇远镖局's blade where the swordsman's art was; their 柳家拳 stays enabled, a blade is held.
+	var level: int = state.skills.raw_level(&"sword")
+	state.skills.unmap_skill(&"sword")
+	state.skills.set_raw_level(&"sword", 0)
+	state.skills.set_raw_level(&"blade", level)
+	var altar: WorldMapController = MapPlaces.enter(session, ALTAR, &"village.seal_altar.pool_arrival") # TEST-ONLY
+	await _settle(tree)
+	var blade: StringName = altar.give_new_item_to_player(BLADE) # TEST-ONLY
+	_check(level > 0 and session.wield_player_item(blade).succeeded and _in_hand(state) == BLADE, "a blade in hand at the 封坛, 刀法 %d" % level)
+	var sword_type: StringName = GameContent.catalog().item(SWORD).weapon_skill_type
+	_check(sword_type == &"sword" and CombatPowerRules.knows_held_weapon_better(state, sword_type), "the blade is known better than the sword")
+	state.skills.set_raw_level(&"sword", level) # TEST-ONLY
+	_check(not CombatPowerRules.knows_held_weapon_better(state, sword_type), "known no better: 穿灵 would take its place")
+	state.skills.set_raw_level(&"sword", 0) # TEST-ONLY
+	await _act(tree, altar, &"village.seal_altar.pull")
+	_check(ui.is_asking(), "the blade: 穿灵 drawn now, asked first")
+	ui.confirm_prompt.confirm_button.pressed.emit()
+	await _settle(tree)
+	_check(_in_hand(state) == BLADE and session.player_held_item_ids().has(SWORD) and state.marks.get("侮天鬼成形", 0) == 1, "the blade still in hand when 侮天鬼 comes, 穿灵 in the bag")
+	_check(_said(_recent(ui), "握紧自己的兵器迎上去") and not _said(_recent(ui), "穿灵握在你手里") and not _said(_recent(ui), "空着手迎上去"), "and told so")
+
+
+func _in_hand(state: CharacterState) -> StringName:
+	var held: EquippedWeaponRef = state.equipment.primary_weapon()
+	return &"" if held == null else held.weapon_id
 
 
 func _test_seal(tree: SceneTree, session: WorldSessionController) -> void:

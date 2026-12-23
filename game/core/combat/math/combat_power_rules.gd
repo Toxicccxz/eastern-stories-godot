@@ -199,6 +199,13 @@ static func trained_bare_hands(state: CharacterState) -> bool:
 	return state != null and state.equipment.is_primary_hand_empty() and not state.skills.mapped_skill(SkillIds.UNARMED).is_empty()
 
 
+## Whether `state` holds a weapon of another kind than `skill_type` and knows it better: the 封坛's
+## 穿灵 is kept by for such a one too (DECISIONS「穿灵在手」). A sword in hand always makes way for it.
+static func knows_held_weapon_better(state: CharacterState, skill_type: StringName) -> bool:
+	var held: EquippedWeaponRef = null if state == null else state.equipment.primary_weapon()
+	return held != null and held.skill_type != skill_type and state.skills.effective_level(held.skill_type) > state.skills.effective_level(skill_type)
+
+
 ## This record with the 重 blow's knob set (战斗拍数 E).
 func with_heavy_blow(percent: int) -> CombatPowerRules:
 	heavy_blow_percent = percent
