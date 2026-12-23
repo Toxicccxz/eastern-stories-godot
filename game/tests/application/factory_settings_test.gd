@@ -2,10 +2,12 @@ extends RefCounted
 
 ## 出厂设置: the game as a player gets it, every switch the suite runner turns off turned back
 ## on (run_suite.gd: the day, the gangs' alert beat, the time nobody watches, the modern death
-## price and the autosave, the feel; the fight waiting for orders, its opening, 击倒后 询问), the
-## settings at their defaults, through the shell's own New Game. The other suites each turn on
-## what they are about; this one has them all on together, so a rule that breaks only when the
-## others run beside it (夜里存不了档, 夜里读档的人站成清晨) shows here.
+## price and the autosave, the feel, the years, 快结算 and 师门管茶饭; the fight waiting for orders,
+## its opening, 击倒后 询问, the card after a 切磋), the settings at their defaults, through the
+## shell's own New Game. The other suites each turn on what they are about; this one has them all
+## on together, so a rule that breaks only when the others run beside it (夜里存不了档, 夜里读档的人
+## 站成清晨, 死过一次再长一岁就存不了档) shows here. A switch the runner gains and this suite does
+## not turn on fails it (_check_every_switch()).
 ##
 ## The way, twice. First with the worlds built in one frame (TestFeel.use()): the theme story's
 ## card, then up the 饮风客栈's stairs on foot (the map change autosaves) and a fight with a rat
@@ -14,7 +16,8 @@ extends RefCounted
 ## then out onto the square, the evening waited for, a save by hand on the street at night with
 ## people gone home (a room reset as night falls, so a wanderer who goes home is there to),
 ## and that save read back: the night, the place, and on the player's map each
-## person in the room they were in, in or out as they were, nobody walking out after. Then the
+## person in the room they were in, in or out as they were, nobody walking out after; there the
+## player dies, comes back to life, spars, grows a year older, and saves and loads again. Then the
 ## same way again with pacing.json's slices (TestFeel.use_shipped()): New Game started over frames,
 ## each map's world built over frames behind the loading screen, the load through the worker
 ## thread. Last, with the slices, a save, a load and a return to the main menu each made while a
@@ -27,6 +30,7 @@ extends RefCounted
 ## Each New Game has fixed seeds (the session's deterministic_* switches), so a failure reruns.
 const MemoryFiles = preload("res://tests/application/application_shell_test.gd").MemoryFiles
 const SHELL = preload("res://scenes/application/application_shell.tscn")
+const SaveCheck = preload("res://tests/support/save_check.gd")
 const SLOT_1: StringName = &"slot-1"
 const NIGHT: Array[StringName] = [&"night", &"midnight"]
 const HOLD: StringName = WorldSessionController.WORLD_BUILD_HOLD
@@ -41,6 +45,14 @@ const HARDY_KEE: int = 5000
 const HARDY_KEE_NOW: int = 120
 ## A 60 fps frame's time, given the worker threads while the host waits on them.
 const FRAME_IDLE_MS: int = 16
+## What run_suite.gd turns off or sets, each turned on in _factory() (keep_map_scenes is no rule: the
+## parsed scenes are kept).
+const RUNNER_TURNS_OFF: Array[String] = ["TestFeel", "TestAway", "TestAlert", "TestDay", "TestDeath", "TestAging", "TestSettle"]
+const RUNNER_SETS: Array[String] = ["WorldSessionController.keep_map_scenes", "BattlePace.manual_turns", "BattlePace.opening", "BattlePace.after_knockout", "SparSummaryPanel.shown_in_play"]
+## One who takes a 切磋 at any hour (淳风武馆's court).
+const TRAINEE_ROOM: StringName = &"snow.school2"
+const TRAINEE_SPOT: StringName = &"snow.school2.trainee.6"
+const TRAINEE: StringName = &"snow.school2.trainee.1.character"
 
 var _count: int = 0
 ## The last save by hand's result, for a failure's message.
@@ -54,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_factory()
 	_check(DialogueAuto.on, "the settings as a first start has them: 对白自动继续 on")
 	_check_factory_pacing()
+	_check_every_switch()
 	await _play(tree, false)
 	# pacing.json's feel whole: the start and each map's world built over frames.
 	TestFeel.use_shipped()
@@ -68,7 +81,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 ## What run_suite.gd and the settings set, as they were.
 func _battle_settings() -> Array:
-	return [BattlePace.speed, BattlePace.hit_flash, BattlePace.after_knockout, BattlePace.opening, BattlePace.manual_turns, ObjectiveHints.shown, DayNightPreference.mode, AutosaveNotice.shown, DialogueAuto.on]
+	return [BattlePace.speed, BattlePace.hit_flash, BattlePace.after_knockout, BattlePace.opening, BattlePace.manual_turns, ObjectiveHints.shown, DayNightPreference.mode, AutosaveNotice.shown, DialogueAuto.on, SparSummaryPanel.shown_in_play]
 
 
 func _factory() -> void:
@@ -77,11 +90,16 @@ func _factory() -> void:
 	TestAlert.use()
 	TestDay.use()
 	TestDeath.use()
+	TestAging.use()
+	TestSettle.use()
 	ApplicationSettingsService._apply_battle(ApplicationSettingsSnapshot.defaults())
 	BattlePace.manual_turns = true
+	SparSummaryPanel.shown_in_play = true
 
 
 func _restore(before: Array) -> void:
+	TestSettle.restore()
+	TestAging.restore()
 	TestDeath.restore()
 	TestDay.restore()
 	TestAlert.restore()
@@ -96,6 +114,7 @@ func _restore(before: Array) -> void:
 	DayNightPreference.mode = before[6]
 	AutosaveNotice.shown = before[7]
 	DialogueAuto.on = before[8]
+	SparSummaryPanel.shown_in_play = before[9]
 
 
 ## Every knob as pacing.json sets it, not as a suite left it. Es2Pacing.use_reactions() keeps the
@@ -110,6 +129,57 @@ func _check_factory_pacing() -> void:
 	var reactions: PacingDefinition = GameContent.catalog().pacing()
 	_check(reactions != game and not reactions.es2_npc_values and reactions.decision_rules().player_turns and reactions.beat_rules().round_beats == game.beat_rules().round_beats and reactions.story_parley and reactions.stealth, "Es2Pacing.use_reactions() keeps the game's fight and story, only the responsiveness at ES2's")
 	Es2Pacing.restore(game)
+
+
+## Nothing the runner turns off is left off here: its own list (run_suite.gd) is known to this suite,
+## and with the feel whole every knob is what a player's pacing.json gives, read afresh — but for the
+## 新手提示, which holds the world until the player does what it says (newcomer_tips_test).
+func _check_every_switch() -> void:
+	var runner: String = FileAccess.get_file_as_string("res://tests/run_suite.gd")
+	var line := RegEx.create_from_string("(?m)^\\t+(?:(\\w+)\\.turn_off\\(\\)|([A-Z]\\w+\\.\\w+) = )")
+	var unknown: Array[String] = []
+	var known: int = 0
+	for found: RegExMatch in line.search_all(runner):
+		if RUNNER_TURNS_OFF.has(found.get_string(1)) or RUNNER_SETS.has(found.get_string(2)):
+			known += 1
+		else:
+			unknown.append(found.get_string().strip_edges())
+	_check(unknown.is_empty() and known == RUNNER_TURNS_OFF.size() + RUNNER_SETS.size(), "every switch run_suite.gd turns off is turned on here (add a new one to _factory()): %s, %d known" % [unknown, known])
+	TestFeel.use_shipped()
+	var errors: Array[String] = []
+	var document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/common/pacing.json"))
+	var shipped: PacingDefinition = PacingDefinition.from_record(ContentRecordReader.new(document["pacing"], "pacing", errors))
+	var differ: Array[String] = _differences(GameContent.catalog().pacing(), shipped, "", 0)
+	_check(errors.is_empty() and differ == ["feel.tip_seconds"], "every knob as pacing.json has it, but for the 新手提示: %s %s" % [differ, errors])
+	TestFeel.use()
+
+
+## The script variables in which `left` and `right`, two records of one class, differ (records in them
+## looked into).
+func _differences(left: Object, right: Object, path: String, depth: int) -> Array[String]:
+	var differ: Array[String] = []
+	for property: Dictionary in left.get_property_list():
+		if (property["usage"] as int) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0 or String(property["name"]).begins_with("_"):
+			continue
+		var key: String = path + String(property["name"])
+		var ours: Variant = left.get(property["name"])
+		var theirs: Variant = right.get(property["name"])
+		if ours is RefCounted and theirs is RefCounted and depth < 4:
+			differ.append_array(_differences(ours, theirs, key + ".", depth + 1))
+		elif ours is Array and theirs is Array and (ours as Array).size() == (theirs as Array).size():
+			for index: int in (ours as Array).size():
+				var one: Variant = ours[index]
+				var other: Variant = theirs[index]
+				if one is RefCounted and other is RefCounted and depth < 4:
+					differ.append_array(_differences(one, other, "%s[%d]." % [key, index], depth + 1))
+				elif one != other:
+					differ.append("%s[%d]" % [key, index])
+		elif ours is Object or theirs is Object:
+			if (ours == null) != (theirs == null):
+				differ.append(key)
+		elif ours != theirs:
+			differ.append(key)
+	return differ
 
 
 # --- The shell -----------------------------------------------------------------------
@@ -212,6 +282,8 @@ func _play(tree: SceneTree, sliced: bool) -> void:
 		if going_on:
 			await _autosaved(tree, host, files, profile)
 			await _night_save_and_load(tree, shell, session, files, profile)
+			if not sliced and shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING:
+				await _death_and_a_year(tree, shell, files, profile)
 	shell.free()
 	await _frames(tree, 8)
 
@@ -475,6 +547,79 @@ func _night_save_and_load(tree: SceneTree, shell: ApplicationShellController, se
 	_check(NIGHT.has(loaded.day_phase_id()) and out.is_empty(), "a few seconds on, nobody who had gone home walks out: %s" % [out])
 	await _frames(tree, 30)
 	_check(OldPineSaveEligibility.inspect(loaded).allowed(), "and the read-back night can be saved again")
+
+
+## The save once refused with every feature's own suite green (全项目审查 2026-12): the player dies, comes
+## back to life, has a 切磋 whose card holds the world until it is closed, grows a year older, saves
+## by hand; the save reads back with the year, and the old body lying where it fell as it was.
+func _death_and_a_year(tree: SceneTree, shell: ApplicationShellController, files: MemoryFiles, profile: GameSaveStorageProfile) -> void:
+	var session: WorldSessionController = shell.runtime_host().current_session()
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	var age: int = player.facts.age
+	var year: PlayerAging.Step = GameContent.catalog().pacing().player_age_steps[0]
+	player.state.progression.combat_experience = year.min_exp - 1 # TEST-ONLY
+	player.state.vitality.effective = -1 # TEST-ONLY: a mortal wound
+	(session.active_map() as WorldMapController).player_fall_below_zero()
+	var overlay: PlayerLifeOverlay = session.shared_ui().life_overlay
+	var frames: int = 0
+	while session.active_map_id() != DeathWorldDefinitions.MAP_ID and frames < SETTLE_FRAMES:
+		if overlay.is_blocking():
+			overlay.go_on()
+		await tree.process_frame
+		frames += 1
+	if not _check(player.state.ghost and session.active_map_id() == DeathWorldDefinitions.MAP_ID, "dead: 继续 on the card, and down in 阴间 (%s)" % session.active_map_id()):
+		return
+	session.request_reincarnation() # TEST-ONLY: the gargoyle's last line asks for it
+	frames = 0
+	while (player.state.ghost or session.reincarnation_pending() or not _shown(session)) and frames < SETTLE_FRAMES:
+		await tree.process_frame
+		frames += 1
+	var body: CorpseState = SaveCheck.corpse_of(session, player.character_id)
+	if not _check(not player.state.ghost and body != null and body.victim_age == age and player.facts.age == age, "back to life, the old body where it fell"):
+		return
+	await _spar(tree, session)
+	player.state.progression.combat_experience = year.min_exp # TEST-ONLY
+	frames = 0
+	while player.facts.age == age and frames < SETTLE_FRAMES:
+		await tree.process_frame
+		frames += 1
+	_check(player.facts.age == year.age and year.age > age and body.victim_age == age, "a heart beat later a year older than their body: %d and %d" % [player.facts.age, body.victim_age])
+	var saved: bool = await _save_by_hand(tree, shell, 0)
+	var written: GameSaveResult = SourceEntrySaveRepository.new(profile.for_slot(SLOT_1), files).load()
+	if not _check(saved and written.succeeded() and written.snapshot.player.identity.age == year.age, "saved by hand after it all (%s): %s" % [_saved_as, SaveCheck.refusal(session)]):
+		return
+	_check(shell.request_pause() and shell.request_load_slots() and shell.choose_slot_row(0) and shell.confirm_current_result(), "系统 → 读档, after a death")
+	await _until_playing(tree, shell)
+	var loaded: WorldSessionController = shell.runtime_host().current_session()
+	if not _check(loaded != null and loaded != session, "the save after a death reads back"):
+		return
+	var lying: CorpseState = SaveCheck.corpse_of(loaded, loaded.player_runtime().character_id)
+	_check(loaded.player_runtime().facts.age == year.age and lying != null and lying.victim_age == age, "the year, and the old body as it was")
+
+
+## A 切磋 in the 武馆 by orders: its card comes up, holds the world, and 继续 closes it.
+func _spar(tree: SceneTree, session: WorldSessionController) -> void:
+	var map: WorldMapController = MapPlaces.enter(session, TRAINEE_ROOM, TRAINEE_SPOT) # TEST-ONLY: not the way there
+	await _until_shown(tree, session)
+	await _frames(tree, 30)
+	var player: CharacterState = session.player_runtime().state
+	player.vitality.effective = player.vitality.maximum # TEST-ONLY: healed (back to life at 1)
+	player.vitality.current = player.vitality.maximum
+	_check(map != null and map.select_npc(TRAINEE), "a trainee to spar with")
+	map.spar_selected()
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	_check(coordinator.has_active_encounter(), "the trainee takes the 切磋")
+	var fought: Dictionary = await _fight_by_orders(tree, session, &"", false)
+	var panel: SparSummaryPanel = session.shared_ui().spar_summary
+	var frames: int = 0
+	while not panel.shown() and frames < SETTLE_FRAMES:
+		await tree.process_frame
+		frames += 1
+	_check(panel.shown() and session.world_time_held(), "the 切磋 over (%d orders): its card, the world held" % fought["orders"])
+	panel.continue_button.pressed.emit()
+	await _frames(tree, 2)
+	_check(not panel.shown() and not session.world_time_held(), "继续: the world goes on")
+	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
 
 
 ## 系统 → 存档 → row `row`: whether the save was written. Back to playing either way.
