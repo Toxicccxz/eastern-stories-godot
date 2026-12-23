@@ -39,7 +39,7 @@ func _test_data() -> void:
 		[feel.map_fade_out_seconds, feel.map_fade_in_seconds, feel.map_banner_seconds, feel.camera_follow_speed, feel.move_accel_seconds, feel.move_stop_seconds, feel.menu_fade_seconds] == [0.15, 0.2, 1.6, 6.0, 0.08, 0.06, 0.12],
 		"pacing.json: 0.15 s dark, 0.2 s back, a 1.6 s banner, camera 6, 0.08 s to full speed, 0.06 s to a stop, the menu in 0.12 s",
 	)
-	_check(is_equal_approx(feel.bubble_seconds("短句"), 2.5) and is_equal_approx(feel.bubble_seconds("字".repeat(34)), 2.5 + 10 * 0.06), "a bubble 2.5 s, 0.06 s more a character past 24")
+	_check(is_equal_approx(feel.bubble_seconds("短句"), 2.5) and is_equal_approx(feel.bubble_seconds("字".repeat(34)), 2.5 + 10 * 0.1), "a bubble 2.5 s, 0.1 s more a character past 24")
 	var none: FeelDefinition = FeelDefinition.new()
 	_check(none.map_fade_out_seconds == 0.0 and none.bubble_seconds("x") == 0.0 and none.camera_follow_speed == 0.0, "left out: 0, the old look (no fade, no bubble, camera stuck)")
 	var errors: Array[String] = []

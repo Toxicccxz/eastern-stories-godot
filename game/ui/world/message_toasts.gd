@@ -19,8 +19,11 @@ const RISE: float = 18.0
 const EASE: float = 14.0
 ## Messages that come together still come in one after another.
 const SPACING_SECONDS: float = 0.3
-## A shown toast is read at least this long before a newer one pushes it out.
+## A shown toast is read at least this long before a newer one pushes it out, and as long as its
+## characters (as wide as a 汉字) take to read (DECISIONS「长话进对话框」).
 const MIN_SHOWN_SECONDS: float = 1.2
+const READ_SECONDS: float = 0.4
+const READ_PER_CHARACTER: float = 0.1
 ## Waiting messages beyond this are dropped, oldest first (消息 keeps them).
 const MAX_WAITING: int = 4
 ## How long a toast stays: a short line LINGER_MIN, longer by length up to LINGER_MAX.
@@ -51,6 +54,8 @@ class Toast:
 	var y: float = 0.0
 	var alpha: float = 0.0
 	var age: float = 0.0
+	## Seconds it takes to read, and seconds it stays.
+	var read: float = 0.0
 	var linger: float = 0.0
 	var leaving: bool = false
 	## Where it rises to as it fades out.
@@ -205,7 +210,7 @@ func _room_for_next() -> bool:
 		if not toast.leaving:
 			standing += 1
 	var oldest: Toast = _oldest_standing()
-	return standing < SHOWN or oldest == null or oldest.age >= MIN_SHOWN_SECONDS
+	return standing < SHOWN or oldest == null or oldest.age >= oldest.read
 
 
 func _oldest_standing() -> Toast:
@@ -237,6 +242,7 @@ func _show(entry: Entry) -> void:
 	toast.label.add_theme_color_override("font_color", entry.color if entry.colored else PLAIN_TEXT)
 	toast.panel.queue_redraw()
 	toast.age = 0.0
+	toast.read = maxf(MIN_SHOWN_SECONDS, READ_SECONDS + FeelDefinition.wide_characters(entry.text) * READ_PER_CHARACTER)
 	toast.linger = clampf(LINGER_MIN + entry.text.length() * LINGER_PER_CHARACTER, LINGER_MIN, LINGER_MAX)
 	toast.leaving = false
 	toast.leave_to = INF

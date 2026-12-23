@@ -850,7 +850,7 @@ func _chant_stage(npc: NpcRuntimeState) -> void:
 	var name: String = tr(npc.definition().display_name)
 	if npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and player_hears(npc):
 		var said: String = tr("{npc}说道：{line}").format({"npc": name, "line": tr(stage.say)})
-		_map.hud().npc_says(npc, [ColoredLine.new(said)], [said])
+		_map.hud().npc_says(npc, [ColoredLine.new(said)], [said], false, true)
 		# What happens with it (narration, not speech) is the game's own message.
 		if not stage.line.is_empty():
 			_map.hud().append_log_lines([MessageGrammar.fill(tr(stage.line), MessageGrammar.other(npc.character_state.gender), name)])
@@ -1498,11 +1498,11 @@ func _chats(npc: NpcRuntimeState) -> bool:
 func _act(npc: NpcRuntimeState, entry: Variant) -> void:
 	if entry is String:
 		if player_hears(npc) and player_near(npc):
-			_map.hud().npc_says(npc, [ColoredLine.new(NpcTalk.line(entry))], [NpcTalk.line(entry)])
+			_map.hud().npc_says(npc, [ColoredLine.new(NpcTalk.line(entry))], [NpcTalk.line(entry)], false, true)
 			_map.session.chat_heard(npc, NpcTalk.line(entry))
 	elif entry is ColoredLine:
 		if player_hears(npc) and player_near(npc):
-			_map.hud().npc_says(npc, [ColoredLine.new(NpcTalk.line(entry.text), entry.color)], [NpcTalk.line(entry.text)])
+			_map.hud().npc_says(npc, [ColoredLine.new(NpcTalk.line(entry.text), entry.color)], [NpcTalk.line(entry.text)], false, true)
 			_map.session.chat_heard(npc, NpcTalk.line(entry.text))
 	elif entry is StringName and entry == NpcTalk.RANDOM_MOVE:
 		random_move(npc)

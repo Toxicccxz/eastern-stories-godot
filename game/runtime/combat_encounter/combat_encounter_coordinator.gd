@@ -327,7 +327,8 @@ func _conclude_lesson() -> void:
 		said = CombatInsights.fill(guide.struck_first, GameContent.catalog().npc(guide.master_id))
 	# TRANSLATORS: a guide's verdict after their lesson: {npc} the guide, {line} what they say.
 	var line: String = TranslationServer.translate("{npc}说道：{line}").format({"npc": TranslationServer.translate(npc.definition().display_name), "line": said})
-	map.hud().npc_says(npc, [ColoredLine.new(line)], [line])
+	# Once the fight's screens are gone: a fight clears what is over people's heads.
+	map.hud().npc_says_after_fight(npc, [ColoredLine.new(line)], [line])
 
 
 ## 战斗拍数 D: what the player learns watching an NPC fight (CombatInsights): its beat number

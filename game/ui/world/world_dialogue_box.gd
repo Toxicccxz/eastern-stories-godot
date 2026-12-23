@@ -17,6 +17,7 @@ extends Control
 ## 对白自动继续), and one press of E / A / a click takes it on at once, typed out or not. What the
 ## box hosts (打听's answers, a question's answers) never goes on by itself. The words the player
 ## acts on after are lit (DialogueText, KeySpans).
+## DECISIONS「长话进对话框」: a line longer than PAGE_ROWS is several pages (TextPages).
 
 ## The box closed: what `teller` was telling goes on (the HUD hurries its next line).
 signal read_out(teller: StringName)
@@ -32,6 +33,10 @@ const MAX_WIDTH: float = 900.0
 const BOTTOM_MARGIN: float = 18.0
 const NAME_SIZE: int = 30
 const TEXT_SIZE: int = 18
+## The rows of text a page has at most.
+const PAGE_ROWS: int = 4
+## How far the text stands in from the box's ends.
+const TEXT_SIDE: float = 40.0
 const TEXT_COLOR: Color = UiPalette.INK
 ## What the speaker does rather than says.
 const DEED_COLOR: Color = UiPalette.INK_SOFT
@@ -75,10 +80,8 @@ var _npc_bust: TextureRect
 var _player_bust: TextureRect
 ## The NPC the box speaks with now (its bust), null for none.
 var _who: NpcRuntimeState
-## Pages still to read, the one shown first: [speaker, text, is it said, the NPC saying it, its
-## marked words (ColoredLine.keys), its page of a staged scene (ColoredLine.beat; null: none),
-## the portrait captured for a paged line (null: the usual face in the current clothes)].
-var _pages: Array[Array] = []
+## Pages still to read, the one shown first.
+var _pages: Array[Page] = []
 var _hosted: Control
 var _hosted_parent: Node
 ## Whose told sequence the pages are ("" none).
@@ -93,6 +96,23 @@ var _guard: float = 0.0
 ## What takes the focus once the guard is over (a question hosted the moment a line went by
 ## itself: its first answer is not under the key until then).
 var _focus_later: Control
+
+
+## One page: `text` under `speaker_name`, said (or done, by nobody) by `who`.
+class Page:
+	extends RefCounted
+	var speaker_name: String = ""
+	var text: String = ""
+	var said: bool = false
+	var who: NpcRuntimeState
+	## Its marked words (ColoredLine.keys).
+	var keys: Array[String] = []
+	## What a staged scene (ColoredLine.beat) shows as it opens, and what is over once it is read:
+	## the same for a line on one page, the first and the last page's of a longer one.
+	var begins: Variant = null
+	var ends: Variant = null
+	## The portrait captured for a paged line (null: the usual face in the current clothes).
+	var portrait: Texture2D
 
 
 func configure(ui: SharedGameplayUI) -> void:
@@ -117,8 +137,8 @@ func _ready() -> void:
 	_panel.name = "Box"
 	_panel.theme = PaperTheme.shared()
 	var room := StyleBoxEmpty.new()
-	room.content_margin_left = 40
-	room.content_margin_right = 40
+	room.content_margin_left = TEXT_SIDE
+	room.content_margin_right = TEXT_SIDE
 	room.content_margin_top = TRIM + 8
 	room.content_margin_bottom = TRIM + 7
 	_panel.add_theme_stylebox_override("panel", room)
@@ -274,7 +294,19 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 			var marked: Array[String] = []
 			if index < keys.size():
 				marked.assign(keys[index])
-			_pages.append([speaker_name, page, WorldSpeechBubbles.is_speech(text, speaker_name), who, marked, beats[index] if index < beats.size() else null, portrait])
+			var beat: Variant = beats[index] if index < beats.size() else null
+			var parts: Array[String] = _parts(page)
+			for part: int in parts.size():
+				var added := Page.new()
+				added.speaker_name = speaker_name
+				added.text = parts[part]
+				added.said = WorldSpeechBubbles.is_speech(text, speaker_name)
+				added.who = who
+				added.keys = marked
+				added.begins = beat if part == 0 else null
+				added.ends = beat if part == parts.size() - 1 else null
+				added.portrait = portrait
+				_pages.append(added)
 		elif index < beats.size():
 			# A line with nothing to read has no page: what it shows is gone through at once.
 			_ui.stage_page_left(beats[index])
@@ -378,8 +410,8 @@ func tell(speaker_name: String, lines: Array[String], teller: StringName = &"") 
 	var who: NpcRuntimeState = _who
 	_release_hosted()
 	_text.text = ""
-	for page: Array in _pages:
-		_ui.stage_page_left(page[5])
+	for page: Page in _pages:
+		_ui.stage_page_left(page.ends)
 	_pages.clear()
 	say(speaker_name, lines, teller, who)
 	if _pages.is_empty():
@@ -424,14 +456,14 @@ func auto_left() -> float:
 func _next_page() -> void:
 	# 过场演出 B: what this line's step showed is at its end (nobody stops half-way), and what
 	# waited for the line to be read begins.
-	_ui.stage_page_left(_pages[0][5])
-	var previous: Array = _pages.pop_front()
+	_ui.stage_page_left(_pages[0].ends)
+	var previous: Page = _pages.pop_front()
 	if _pages.is_empty():
 		var teller: StringName = _teller
 		_shut()
 		read_out.emit(teller)
 		if teller == PAGED_ACT:
-			keep_question_portrait(previous[3], previous[6])
+			keep_question_portrait(previous.who, previous.portrait)
 	else:
 		_show_page()
 
@@ -482,23 +514,31 @@ func _open() -> void:
 
 
 func _show_page() -> void:
-	var page: Array = _pages[0]
+	var page: Page = _pages[0]
 	# What happens is told by nobody (一名武官捧出石匣): no name over it.
-	_write_name(page[0] if page[2] else "")
-	_text.text = page[1]
-	var marked: Array[String] = []
-	marked.assign(page[4])
-	_text.spans = KeySpans.find(page[1], marked, _found_terms())
+	_write_name(page.speaker_name if page.said else "")
+	_text.text = page.text
+	_text.spans = KeySpans.find(page.text, page.keys, _found_terms())
 	_text.visible = true
-	_text.color = TEXT_COLOR if page[2] else DEED_COLOR
-	_read_left = GameContent.catalog().pacing().feel.dialogue_read_seconds(_read_length(page[1]), _read_language(page[1]))
-	if page[3] != null:
-		_who = page[3]
-	_show_busts(false, page[2], page[6])
+	_text.color = TEXT_COLOR if page.said else DEED_COLOR
+	_read_left = GameContent.catalog().pacing().feel.dialogue_read_seconds(_read_length(page.text), _read_language(page.text))
+	if page.who != null:
+		_who = page.who
+	_show_busts(false, page.said, page.portrait)
 	_start_typing()
 	_place()
 	# 过场演出 B: what this line's step shows begins with its page.
-	_ui.stage_page_shown(page[5])
+	_ui.stage_page_shown(page.begins)
+
+
+## `text` as pages of at most PAGE_ROWS rows at the box's width now.
+func _parts(text: String) -> Array[String]:
+	return TextPages.split(text, PAGE_ROWS, _rows)
+
+
+## How many rows `text` takes in the box at its width now.
+func _rows(text: String) -> int:
+	return _text.rows_of(text, _panel.custom_minimum_size.x - TEXT_SIDE * 2.0)
 
 
 ## The busts for the box now: the NPC's (its face by its attitude) and the player's, when the

@@ -4,10 +4,23 @@ extends Control
 ## What NPCs say, over their heads (DECISIONS「手感」,「说话和交互」): a chat line, a
 ## greeting, a shout, a stage of a story, for the feel's speech_bubble_ms (longer for a long
 ## line); what they only do (打了个哈欠) in a quieter grey bubble. 消息 keeps every line; the
-## bottom left's toasts do not show them. A new line from the same NPC replaces its bubble.
-## Hidden while a panel, the menu or a fight has the screen; its time runs on meanwhile.
+## bottom left's toasts do not show them.
+## DECISIONS「长话进对话框」: what the same NPC says next waits until the line before has been read. What
+## is only overheard (chat) makes way for anything they say to the player, and is not said over it; a
+## 喝令 waits for nothing. While a panel, the menu or a card lies over the map no time passes for any;
+## a fight clears them all. A bubble always stands whole on the screen.
 
 const MAX_WIDTH: float = 220.0
+## A line of more characters than this (as wide as a 汉字) stands this wide, not a tall column.
+const LONG_CHARACTERS: int = 40
+const LONG_WIDTH: float = 340.0
+## The most characters of one say() in one bubble; what is over comes after it.
+const TOGETHER_CHARACTERS: int = 60
+## Lines waiting behind a bubble: past these the newest is only in 消息.
+const MAX_WAITING: int = 4
+## Reading a bubble: this long, and this much more for each character.
+const READ_SECONDS: float = 0.6
+const READ_PER_CHARACTER: float = 0.1
 ## The bubble's bottom edge above the body's middle (over its name).
 const LIFT: float = 54.0
 ## With no room above (the screen's top, the status card), its top edge below the body's middle.
@@ -38,8 +51,29 @@ const SAID_TEMPLATES: Array[String] = ["{npc}说道：{line}", "{npc}在你的�
 const _SAID_HERE: String = "\u0001"
 
 var _ui: SharedGameplayUI
-## character id -> [PanelContainer, seconds left]
-var _bubbles: Dictionary[StringName, Array] = {}
+## Over whom (character id) -> their bubble.
+var _bubbles: Dictionary[StringName, Bubble] = {}
+
+
+## What goes into a bubble.
+class Said:
+	extends RefCounted
+	var text: String = ""
+	## What they do, not say.
+	var emote: bool = false
+	var alert: bool = false
+	## Overheard, not said to the player.
+	var chat: bool = false
+
+
+class Bubble:
+	extends RefCounted
+	var panel: PanelContainer
+	var said: Said
+	## Seconds it still stays, and until it has been read (the next line may come then).
+	var left: float = 0.0
+	var unread: float = 0.0
+	var waiting: Array[Said] = []
 
 
 func configure(ui: SharedGameplayUI) -> void:
@@ -54,55 +88,99 @@ func _ready() -> void:
 
 
 ## `speaker` (an NPC on the active map) says `lines` (as the log shows them); `alert`: in
-## the alert red (a 喝令).
-func say(speaker: NpcRuntimeState, lines: Array[String], alert: bool = false) -> void:
+## the alert red (a 喝令); `chat`: overheard, not said to the player.
+func say(speaker: NpcRuntimeState, lines: Array[String], alert: bool = false, chat: bool = false) -> void:
 	if speaker == null or lines.is_empty():
 		return
-	var shown: Array[String] = []
-	var emote: bool = true
+	var said: Said = null
 	var name: String = TranslationServer.translate(speaker.definition().display_name)
 	for line: String in lines:
 		var text: String = bubble_text(line, name)
-		if not text.is_empty():
-			shown.append(text)
-			emote = emote and not is_speech(line, name)
-	show_over(speaker.character_id, "\n".join(shown), emote, alert)
+		if text.is_empty():
+			continue
+		if said != null and FeelDefinition.wide_characters(said.text + text) > TOGETHER_CHARACTERS:
+			_put(speaker.character_id, said)
+			said = null
+		if said == null:
+			said = Said.new()
+			said.emote = true
+			said.alert = alert
+			said.chat = chat
+		said.text += text if said.text.is_empty() else "\n" + text
+		said.emote = said.emote and not is_speech(line, name)
+	if said != null:
+		_put(speaker.character_id, said)
 
 
+## A cry in the street, over whoever `id` is (chat).
 func show_over(id: StringName, text: String, emote: bool = false, alert: bool = false) -> void:
-	var seconds: float = GameContent.catalog().pacing().feel.bubble_seconds(text)
-	if seconds <= 0.0 or text.is_empty():
+	var said := Said.new()
+	said.text = text
+	said.emote = emote
+	said.alert = alert
+	said.chat = true
+	_put(id, said)
+
+
+## `said` over `id`: at once with nothing there, over chat, or as a 喝令; else after what is there.
+func _put(id: StringName, said: Said) -> void:
+	if said.text.is_empty() or not GameContent.catalog().pacing().feel.shows_bubbles():
 		return
+	var bubble: Bubble = _bubbles.get(id)
+	if bubble == null or bubble.said.chat or (said.alert and not said.chat):
+		_show(id, said, [])
+	elif not said.chat and bubble.waiting.size() < MAX_WAITING:
+		var before: Said = bubble.said if bubble.waiting.is_empty() else bubble.waiting.back()
+		# Said again (the player asks once more): it stays, it does not come twice.
+		if before.text == said.text:
+			if bubble.waiting.is_empty():
+				bubble.left = GameContent.catalog().pacing().feel.bubble_seconds(said.text)
+			return
+		bubble.waiting.append(said)
+
+
+func _show(id: StringName, said: Said, waiting: Array[Said]) -> void:
 	forget(id)
-	var bubble: PanelContainer = PanelContainer.new()
-	bubble.name = "Bubble"
-	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble.theme_type_variation = &"ToastPanel" if emote and not alert else &"PaperPanel"
+	var bubble := Bubble.new()
+	bubble.said = said
+	bubble.waiting = waiting
+	bubble.left = GameContent.catalog().pacing().feel.bubble_seconds(said.text)
+	var characters: int = FeelDefinition.wide_characters(said.text)
+	bubble.unread = READ_SECONDS + characters * READ_PER_CHARACTER
+	var panel := PanelContainer.new()
+	panel.name = "Bubble"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.theme_type_variation = &"ToastPanel" if said.emote and not said.alert else &"PaperPanel"
 	var label: Label = Label.new()
-	label.text = text
+	label.text = said.text
 	# Word-smart: a line never starts with its closing 。 alone.
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", TEXT_SIZE)
-	label.add_theme_color_override("font_color", ALERT_TEXT_COLOR if alert else EMOTE_TEXT_COLOR if emote else TEXT_COLOR)
+	label.add_theme_color_override("font_color", ALERT_TEXT_COLOR if said.alert else EMOTE_TEXT_COLOR if said.emote else TEXT_COLOR)
 	var font: Font = GameTheme.shared().default_font if GameTheme.shared().default_font != null else ThemeDB.get_project_theme().default_font
-	var wide: float = 0.0 if font == null else font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-	label.custom_minimum_size.x = minf(MAX_WIDTH, wide + 2.0)
-	bubble.add_child(label)
-	bubble.visible = false
-	add_child(bubble)
-	_bubbles[id] = [bubble, seconds]
+	var wide: float = 0.0 if font == null else font.get_multiline_string_size(said.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+	label.custom_minimum_size.x = minf(LONG_WIDTH if characters > LONG_CHARACTERS else MAX_WIDTH, wide + 2.0)
+	panel.add_child(label)
+	panel.visible = false
+	add_child(panel)
+	bubble.panel = panel
+	_bubbles[id] = bubble
 
 
 ## The bubble over `character_id` now ("" when none).
 func text_of(character_id: StringName) -> String:
-	if not _bubbles.has(character_id):
-		return ""
-	return ((_bubbles[character_id][0] as PanelContainer).get_child(0) as Label).text
+	return "" if not _bubbles.has(character_id) else _bubbles[character_id].said.text
 
 
+## Its panel (null when none).
+func panel_of(character_id: StringName) -> PanelContainer:
+	return null if not _bubbles.has(character_id) else _bubbles[character_id].panel
+
+
+## Everything over `character_id` goes, what was still waiting with it.
 func forget(character_id: StringName) -> void:
 	if _bubbles.has(character_id):
-		(_bubbles[character_id][0] as Node).queue_free()
+		_bubbles[character_id].panel.queue_free()
 		_bubbles.erase(character_id)
 
 
@@ -182,24 +260,42 @@ static func _opening(text: String, speaker: String) -> Array[String]:
 func _process(delta: float) -> void:
 	if _bubbles.is_empty():
 		return
+	var session: WorldSessionController = null if _ui == null else _ui.session()
+	if session != null and session.is_initialized() and session.combat_encounter_coordinator().has_active_encounter():
+		for character_id: StringName in _bubbles.keys():
+			forget(character_id)
+		return
 	var map: WorldMapController = _shown_map()
-	var voxel := map.get_node_or_null("MapView") as WorldVoxelView if map != null else null
+	if map == null:
+		# Nothing is read under what lies over the map: no time passes.
+		for bubble: Bubble in _bubbles.values():
+			bubble.panel.visible = false
+		return
+	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
 	var act: Rect2 = voxel.performance_rect() if voxel != null else Rect2()
 	var occupied: Array[Rect2] = []
 	if act.has_area():
 		occupied.append(act)
 		occupied.append(_ui.focus_marker.prompt_rect())
 	for character_id: StringName in _bubbles.keys():
-		var entry: Array = _bubbles[character_id]
-		entry[1] = float(entry[1]) - delta
-		var bubble: PanelContainer = entry[0]
-		var body: Node2D = null if map == null else map.npcs.runtime_body_for_character(character_id)
-		if body == null and map != null:
+		var entry: Bubble = _bubbles[character_id]
+		var body: Node2D = map.npcs.runtime_body_for_character(character_id)
+		if body == null:
 			body = map.traffic.body_for(character_id)
-		if float(entry[1]) <= 0.0 or (map != null and body == null):
+		if body == null:
 			forget(character_id)
 			continue
-		bubble.visible = map != null and body.is_visible_in_tree()
+		entry.left -= delta
+		entry.unread -= delta
+		if entry.left <= 0.0 or (entry.unread <= 0.0 and not entry.waiting.is_empty()):
+			if entry.waiting.is_empty():
+				forget(character_id)
+				continue
+			var rest: Array[Said] = entry.waiting
+			_show(character_id, rest.pop_front(), rest)
+			entry = _bubbles[character_id]
+		var bubble: PanelContainer = entry.panel
+		bubble.visible = body.is_visible_in_tree()
 		if bubble.visible:
 			bubble.reset_size()
 			# Over the prompt when the speaker is what A goes to.
@@ -217,6 +313,7 @@ func _process(delta: float) -> void:
 			if act.has_area():
 				at = _clear_show(Rect2(at, bubble.size), view, _ui.card_rect(), _ui.focus_marker.player_rect(map), occupied)
 				occupied.append(Rect2(at, bubble.size))
+			at.y = clampf(at.y, view.position.y, maxf(view.position.y, view.end.y - bubble.size.y))
 			bubble.position = at.round()
 
 
@@ -245,8 +342,11 @@ static func _clear_show(bubble: Rect2, view: Rect2, card: Rect2, player: Rect2, 
 	return bubble.position
 
 
+## The map the player sees now, null while something lies over it.
 func _shown_map() -> WorldMapController:
 	if _ui == null or not _ui.visible or _ui.menu.is_presented() or _ui.panel_open():
 		return null
 	var session: WorldSessionController = _ui.session()
-	return null if session == null else session.active_map() as WorldMapController
+	if session == null or not session.is_initialized() or session.presentation_held(WorldSessionController.WORLD_BUILD_HOLD) or _ui.card_over():
+		return null
+	return session.active_map() as WorldMapController

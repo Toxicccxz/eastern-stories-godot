@@ -56,13 +56,15 @@ func ask_danger(text: String, choice: String, action: Callable, still_valid: Cal
 ## 火前问话): `on_chosen` is called with the index picked; 取消 (走开) runs `on_cancel`. With the
 ## dialogue box on (DECISIONS「对话框」) the answers show in the box under the question, as 打听's
 ## topics do, once the lines before it are read out; otherwise the prompt opens in the shared frame.
+## Asked by nobody (`speaker` null, a room's own act) it shows in the box only after pages there.
 ## `greyed`: the answers shown but not to be picked (大会 B's 我也算一个 while short of five).
 func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = []) -> void:
 	_chosen_action = on_chosen
 	_cancelled_action = on_cancel
-	var boxed: bool = speaker != null and GameContent.catalog().pacing().feel.shows_dialogue_box()
+	var after_pages: bool = _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting()
+	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and (speaker != null or after_pages)
 	_stop_waiting() # An older question still waiting gives way to this one.
-	if boxed and _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting():
+	if boxed and after_pages:
 		_waiting = func(_teller: StringName) -> void:
 			_stop_waiting()
 			_host_choices(speaker, text, choices, boxed, greyed)
@@ -94,7 +96,7 @@ func _host_choices(speaker: NpcRuntimeState, text: String, choices: Array[String
 	# TRANSLATORS: the button that leaves a question unanswered (the 拜火祠's 火前问话).
 	_ui.confirm_prompt.ask_choices(TranslationServer.translate(text), choices, "走开", "", greyed)
 	if boxed:
-		_ui.dialogue_box.host(tr(speaker.definition().display_name), _ui.confirm_prompt, speaker)
+		_ui.dialogue_box.host("" if speaker == null else tr(speaker.definition().display_name), _ui.confirm_prompt, speaker)
 		# Not under the key at once when the line before it went by itself (DECISIONS「过场读法」).
 		_ui.dialogue_box.give_focus(FocusNav.first_focusable(_ui.confirm_prompt, true))
 		return

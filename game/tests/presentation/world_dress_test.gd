@@ -182,8 +182,7 @@ func _test_world(tree: SceneTree) -> void:
 	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
 	check(prompt.visible and (prompt.get_theme_stylebox("panel") as BrushBox).tint == UiPalette.STROKE_INK and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a stroke of ink: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
 	hud.speech_bubbles.say(waiter, ["店小二说道：客官里边请。"])
-	var entry: Array = hud.speech_bubbles._bubbles.get(waiter.character_id, [null])
-	var bubble: PanelContainer = entry[0] as PanelContainer
+	var bubble: PanelContainer = hud.speech_bubbles.panel_of(waiter.character_id)
 	check(bubble != null and bubble.theme_type_variation == &"PaperPanel" and hud.speech_bubbles.text_of(waiter.character_id) == "客官里边请。", "what he says is on paper")
 	hud.speech_bubbles.forget(waiter.character_id)
 

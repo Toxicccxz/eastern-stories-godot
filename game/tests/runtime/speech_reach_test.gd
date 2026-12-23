@@ -95,6 +95,11 @@ func run_all(tree: SceneTree) -> Dictionary:
 	check(not hud.log_lines().slice(said).has(CHAT) and hud.speech_bubbles.text_of(waiter.character_id) != "客官里边请。", "far off, his chat says nothing to the player")
 	await _stand(tree, map, MapPlaces.spot(map, zone, waiter_body.global_position + Vector2(0, 52), 40.0))
 	hud.toasts().clear()
+	# What he greeted the player with is still up: chat does not cut it short (「长话进对话框」).
+	var greeted: String = hud.speech_bubbles.text_of(waiter.character_id)
+	life._act(waiter, CHAT)
+	check(not greeted.is_empty() and hud.speech_bubbles.text_of(waiter.character_id) == greeted and hud.log_lines().back() == CHAT, "his greeting stays, the chat line only in 消息: %s" % greeted)
+	hud.speech_bubbles.forget(waiter.character_id)
 	life._act(waiter, CHAT)
 	check(hud.log_lines().back() == CHAT and hud.speech_bubbles.text_of(waiter.character_id) == "客官里边请。", "near him: in 消息 and over his head")
 	check(hud.toasts().latest_text() != CHAT, "not as a toast: %s" % hud.toasts().latest_text())

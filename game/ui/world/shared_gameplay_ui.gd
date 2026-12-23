@@ -298,8 +298,9 @@ func _ready() -> void:
 ## With no speaker (an item's act: the golden rope, a letter) they are the game's own
 ## message, toasted as ever — unless a room's own command is being told as a scene (过场演出
 ## 房间动作; DECISIONS「房间动作当过场」): then what nobody says is read in the dialogue box too, a
-## page a line, under no name.
-func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false) -> void:
+## page a line, under no name. DECISIONS「长话进对话框」: so is what someone says to the player that is
+## more than a glance takes in; a 喝令 (`alert`) and what is only overheard (`chat`) never are.
+func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false, chat: bool = false) -> void:
 	if speaker == null and _teller() != WorldMapNpcLife.ACT_TELLER:
 		message_log.append_colored_lines(lines)
 		_pass_pages(lines)
@@ -317,10 +318,12 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 				pages[line.text] = []
 			pages[line.text].append(line.beat)
 	var teller: StringName = _teller()
+	if teller.is_empty() and not alert and not chat and GameContent.catalog().pacing().feel.reads_in_box(spoken):
+		teller = WorldDialogueBox.PAGED_ACT
 	# What is read in the box is lit in 消息 too; a bubble's line is not (DECISIONS「关键信息高亮」).
 	message_log.append_speech(lines, not teller.is_empty())
 	if teller.is_empty():
-		speech_bubbles.say(speaker, spoken, alert)
+		speech_bubbles.say(speaker, spoken, alert, chat)
 		_pass_pages(lines)
 	else:
 		var keys: Array[Array] = []
@@ -337,8 +340,14 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 
 
 ## A paged act: log the line now, open its page once the act reaches the choice or ends.
-## Capture the face for this page now, even if the clock passes dawn before it shows.
+## Capture the face for this page now, even if the clock passes dawn before it shows. With no
+## `speaker` it is what happens, told by nobody.
 func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine, outfit: String, expression: String) -> Callable:
+	if speaker == null:
+		message_log.append_speech([line], true)
+		var told: Array[String] = [line.text]
+		var lit: Array[Array] = [line.keys]
+		return dialogue_box.say.bind("", told, WorldDialogueBox.PAGED_ACT, null, lit)
 	var name_shown: String = tr(speaker.definition().display_name)
 	var id: String = PersonPortraits.npc_id(speaker, _session, outfit)
 	var portrait: Texture2D = PersonPortraits.bust(id, PersonPortraits.expression(speaker) if expression.is_empty() else expression)
