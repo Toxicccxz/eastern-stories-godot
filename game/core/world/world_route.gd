@@ -1,19 +1,32 @@
 class_name WorldRoute
 extends RefCounted
 
-## The way from one map to another as a player who knows the roads would walk it: the fewest
-## maps, through the catalog's portals (ContentCatalog.portals_for_map) and the room commands
-## that move the player to another map (an `act` service whose step moves: 铁链崖's 铁索 down
-## to 黄石隘口). Native (任务系统; DECISIONS「任务系统」): the quest marker on the current map
-## stands over the way out this names, and the 总图, once there is one, draws the same chain.
+## The way from one place to another as one who knows the roads would lead it, over the ways of
+## WorldWays: through passages, landmarks and the room commands that carry the player to another
+## map (铁链崖's 铁索 down to 黄石隘口), from the very part of the map they stand on. Native
+## (任务系统; DECISIONS「任务系统」「箭头指走得通的路」): the quest marker stands over the first of these
+## ways, and the 沙盘 lights the same road.
 ## Pure: it reads the catalog and moves nothing.
 
 
-## What a hidden hop weighs against a plain one in guided().
+## What a hop weighs in guided(). A passage counts one, so the fewest maps win among open roads.
+const PLAIN_HOP: int = 1
+## A landmark's way or a room's command onto a map this walker has been on, a gate that lets one
+## through each time for the asking (尚书府's porter): never taken for a plain road, but it goes.
+const KNOWN_HOP: int = 100
+## A gate that lets this walker in only once something is done (a mark, more experience) is gone
+## round where another road goes, and else led to: what it wants is told there.
+const GATE_HOP: int = 300
+## A landmark's way or a room's command they have not taken, a door whose clue is not found yet.
 const HIDDEN_HOP: int = 1000
+## A command that would not carry this walker anywhere now, a gate that is not for the likes of them.
+const BARRED_HOP: int = 1000000
+## 放弃: only for one who cannot get out any other way.
+const GIVE_UP_HOP: int = 1000000000
 
 
-## One way off a map: a portal, or an act service (one of the two is set).
+## One hop of the way: a portal, or an act service (one of the two is set). It may lead to another
+## part of the same map.
 class Step:
 	extends RefCounted
 	var from_map: StringName
@@ -26,75 +39,103 @@ class Step:
 		return portal.source_zone_id if portal != null else service.zone_id
 
 
-## The steps from `from_map` to `to_map` in order (a building's door, then the street's way out
-## of town, then the climb down). Empty when they are one map or no chain joins them. With
-## `known`, only through those maps (指路: the roads the player has walked; `to_map` always counts).
-static func chain(catalog: ContentCatalog, from_map: StringName, to_map: StringName, known: Dictionary[String, int] = {}) -> Array[Step]:
-	var result: Array[Step] = []
-	if catalog == null or from_map.is_empty() or to_map.is_empty() or from_map == to_map:
-		return result
-	var came_by: Dictionary[StringName, Step] = {}
-	var queue: Array[StringName] = [from_map]
-	var seen: Dictionary[StringName, bool] = {from_map: true}
-	while not queue.is_empty() and not seen.has(to_map):
-		var here: StringName = queue.pop_front()
-		for step: Step in ways_off(catalog, here):
-			if step.to_map == here or seen.has(step.to_map):
-				continue
-			if not known.is_empty() and step.to_map != to_map and not known.has(String(step.to_map)):
-				continue
-			seen[step.to_map] = true
-			came_by[step.to_map] = step
-			queue.append(step.to_map)
-	if not seen.has(to_map):
-		return result
-	var at: StringName = to_map
-	while at != from_map:
-		result.push_front(came_by[at])
-		at = came_by[at].from_map
-	return result
+## Who walks it: what the gates, the clues' doors and the rooms' commands answer them now. The
+## running map makes one (WorldMapActs.walker()); without one guided() leads anyone who may one
+## day walk there, every gate open and every command working.
+class Walker:
+	extends RefCounted
+	var leaver := ZoneExitRuleDefinition.Leaver.new()
+	var class_id: StringName = &""
+	## The maps they have been on (CharacterState.visited_maps).
+	var been: Dictionary[String, int] = {}
+	## What the commands look at.
+	var facts := ScriptedAct.Facts.new()
+	## (zone ID, ScriptedAct.Facts) -> void: that room's flags and who stands in it, for its commands.
+	var look_into: Callable = Callable()
+	## (ZoneExitRuleDefinition) -> bool: whether one it names is there to stop them; none: always.
+	var guarded: Callable = Callable()
+	var _carried: Dictionary[StringName, StringName] = {}
+
+	func knows(mark: String) -> bool:
+		return int(leaver.marks.get(mark, 0)) != 0
+
+	func refused_by(rule: ZoneExitRuleDefinition) -> bool:
+		return rule.refuses(leaver, not guarded.is_valid() or bool(guarded.call(rule)))
+
+	## The zone `service`'s command would put them in now; "" when it would not move them.
+	func carried_to(service: ServiceDefinition) -> StringName:
+		if not _carried.has(service.service_id):
+			if look_into.is_valid():
+				look_into.call(service.zone_id, facts)
+			var act: ScriptedAct = service.act.act_for(leaver.gender, class_id, facts)
+			_carried[service.service_id] = &"" if act == null else act.moves_to()
+		return _carried[service.service_id]
 
 
-## Like chain(), the way a guide would lead: as few hidden hops as can be (a landmark's way, a
-## door a clue finds, a room command), then as few maps. A hop that must be hidden stays one hop:
-## the 铁索 is not reached by the 桃林's way back to the inn.
-static func guided(catalog: ContentCatalog, from_map: StringName, to_map: StringName, known: Dictionary[String, int] = {}) -> Array[Step]:
+## The way from `from_map` to `to_map`: the lightest by the weights above, the hops in order (a
+## building's door, then the street's way out of town, then the climb down). `from_zone` and
+## `to_zone` say which part of either map is meant (none: any). Empty when one walks there, or no
+## way leads there. With `known`, only through those maps (指路: the roads the player has walked;
+## `to_map` always counts). `walker`: who asks.
+static func guided(catalog: ContentCatalog, from_map: StringName, to_map: StringName, known: Dictionary[String, int] = {}, from_zone: StringName = &"", to_zone: StringName = &"", walker: Walker = null) -> Array[Step]:
 	var result: Array[Step] = []
-	if catalog == null or from_map.is_empty() or to_map.is_empty() or from_map == to_map:
+	if catalog == null or from_map.is_empty() or to_map.is_empty():
 		return result
-	var costs: Dictionary[StringName, int] = {from_map: 0}
-	var came_by: Dictionary[StringName, Step] = {}
-	var open: Array[StringName] = [from_map]
-	while not open.is_empty():
-		var here: StringName = open[0]
-		for map_id: StringName in open:
-			if costs[map_id] < costs[here]:
-				here = map_id
-		open.erase(here)
-		if here == to_map:
+	var ways: WorldWays = catalog.ways()
+	var goals: Array[int] = ways.parts(to_map, to_zone)
+	var costs: Dictionary[int, int] = {}
+	var came_by: Dictionary[int, WorldWays.Way] = {}
+	var open: Array[int] = ways.parts(from_map, from_zone)
+	for part: int in open:
+		costs[part] = 0
+	var there: int = -1
+	while not open.is_empty() and there < 0:
+		var here: int = open[0]
+		for part: int in open:
+			if costs[part] < costs[here]:
+				here = part
+		if goals.has(here):
+			there = here
 			break
-		for step: Step in ways_off(catalog, here):
-			if not known.is_empty() and step.to_map != to_map and not known.has(String(step.to_map)):
+		open.erase(here)
+		for way: WorldWays.Way in ways.ways_from(here):
+			if not known.is_empty() and way.to_map != to_map and not known.has(String(way.to_map)):
 				continue
-			var plain: bool = step.portal != null and MapAtlas.plain(catalog, step.portal)
-			var cost: int = costs[here] + (1 if plain else HIDDEN_HOP)
-			if not costs.has(step.to_map) or cost < costs[step.to_map]:
-				costs[step.to_map] = cost
-				came_by[step.to_map] = step
-				if not open.has(step.to_map):
-					open.append(step.to_map)
-	if not came_by.has(to_map):
-		return result
-	var at: StringName = to_map
-	while at != from_map:
-		result.push_front(came_by[at])
-		at = came_by[at].from_map
+			var cost: int = costs[here] + _weight(ways, way, walker)
+			if not costs.has(way.to_part) or cost < costs[way.to_part]:
+				costs[way.to_part] = cost
+				came_by[way.to_part] = way
+				if not open.has(way.to_part):
+					open.append(way.to_part)
+	while came_by.has(there):
+		var way: WorldWays.Way = came_by[there]
+		if way.portal != null or way.service != null:
+			result.push_front(_step(way.from_map, way.to_map, way.portal, way.service))
+		there = ways.part_of(way.from_zone)
 	return result
+
+
+static func _weight(ways: WorldWays, way: WorldWays.Way, walker: Walker) -> int:
+	var weight: int = 0 if way.portal == null else PLAIN_HOP
+	if way.hidden:
+		weight = KNOWN_HOP if walker != null and way.to_map != way.from_map and walker.been.has(String(way.to_map)) else HIDDEN_HOP
+	if way.portal != null and way.portal.gives_up:
+		weight += GIVE_UP_HOP
+	if not way.found_by.is_empty() and (walker == null or not walker.knows(way.found_by)):
+		weight += HIDDEN_HOP
+	if walker == null:
+		return weight
+	for rule: ZoneExitRuleDefinition in way.gates:
+		if walker.refused_by(rule):
+			weight += BARRED_HOP if rule.about_who else KNOWN_HOP if rule.spends else GATE_HOP
+	if way.service != null and ways.part_of(walker.carried_to(way.service)) != way.to_part:
+		weight += BARRED_HOP
+	return weight
 
 
 ## The first step on `from_map` towards `to_map`; null when there or no way.
 static func next_step(catalog: ContentCatalog, from_map: StringName, to_map: StringName) -> Step:
-	var steps: Array[Step] = chain(catalog, from_map, to_map)
+	var steps: Array[Step] = guided(catalog, from_map, to_map)
 	return null if steps.is_empty() else steps[0]
 
 
@@ -103,33 +144,25 @@ static func next_step(catalog: ContentCatalog, from_map: StringName, to_map: Str
 static func ways_off(catalog: ContentCatalog, map_id: StringName) -> Array[Step]:
 	var result: Array[Step] = []
 	for portal: PortalDefinition in catalog.portals_for_map(map_id):
-		if portal.destination_map_id == map_id:
-			continue
-		var step := Step.new()
-		step.from_map = map_id
-		step.to_map = portal.destination_map_id
-		step.portal = portal
-		result.append(step)
+		if portal.destination_map_id != map_id:
+			result.append(_step(map_id, portal.destination_map_id, portal, null))
 	for service: ServiceDefinition in catalog.services_for_map(map_id):
 		var there: StringName = moves_to(catalog, service)
-		if there.is_empty() or there == map_id:
-			continue
-		var step := Step.new()
-		step.from_map = map_id
-		step.to_map = there
-		step.service = service
-		result.append(step)
+		if not there.is_empty() and there != map_id:
+			result.append(_step(map_id, there, null, service))
 	return result
+
+
+static func _step(from_map: StringName, to_map: StringName, portal: PortalDefinition, service: ServiceDefinition) -> Step:
+	var step := Step.new()
+	step.from_map = from_map
+	step.to_map = to_map
+	step.portal = portal
+	step.service = service
+	return step
 
 
 ## The map an act service's command moves the player to (its first MOVE step's zone), or "".
 static func moves_to(catalog: ContentCatalog, service: ServiceDefinition) -> StringName:
-	if service == null or service.act == null:
-		return &""
-	for act: ScriptedAct in service.act.acts:
-		for step: ScriptedAct.Step in act.steps:
-			if step.kind == ScriptedAct.Kind.MOVE and not step.zone_id.is_empty():
-				var zone: ZoneDefinition = catalog.zone(step.zone_id)
-				if zone != null:
-					return zone.map_id
-	return &""
+	var there: Array[StringName] = WorldWays.destinations(catalog, service)
+	return &"" if there.is_empty() else catalog.zone(there[0]).map_id

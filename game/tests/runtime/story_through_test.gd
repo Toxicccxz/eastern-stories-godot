@@ -119,9 +119,9 @@ func _session_ui(tree: SceneTree) -> SharedGameplayUI:
 	return null
 
 
-## Walks to `zone_id` the way the game's guide leads (WorldRoute.guided(): as few hidden hops as can
-## be, a climb or a landmark's way only where nothing plain goes), through each step's passage on
-## foot, then into the zone; a failed walk says where it stopped.
+## Walks to `zone_id` the way the red arrow leads (WorldRoute.guided() from where the player stands,
+## with the gates and commands as they answer now), through each step's passage on foot, then into
+## the zone; a failed walk says where it stopped.
 func _walk(tree: SceneTree, session: WorldSessionController, zone_id: StringName, label: String) -> bool:
 	var from: StringName = session.player_runtime().world_location().zone_id
 	# A chapter's suite may leave the menu or a panel open (its last look at the 任务 page): shut, as
@@ -131,7 +131,7 @@ func _walk(tree: SceneTree, session: WorldSessionController, zone_id: StringName
 	await tree.process_frame
 	var map: WorldMapController = session.active_map() as WorldMapController
 	var target: StringName = MapPlaces.map_of(zone_id)
-	var chain: Array[WorldRoute.Step] = WorldRoute.guided(GameContent.catalog(), map.map_id(), target)
+	var chain: Array[WorldRoute.Step] = WorldRoute.guided(GameContent.catalog(), map.map_id(), target, {}, from, zone_id, map.acts.walker())
 	if not _check(not chain.is_empty() or map.map_id() == target, "%s: a way from %s to %s" % [label, map.map_id(), target]):
 		return false
 	for step: WorldRoute.Step in chain:

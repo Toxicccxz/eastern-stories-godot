@@ -23,11 +23,8 @@
 					"objective": "夜里到翠柳湖南岸的乌篷船上，从船头解缆，撑到湖心后在风灯边坐下。",
 					"text": "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。",
 					"target": {
-						"map": "choyin.wupeng",
-						"zone": "choyin.wupeng_boat",
-						"npcs": [
-							"native.npc.qiniang"
-						]
+						"map": "choyin.huxin",
+						"zone": "choyin.huxin_boat"
 					},
 					"options": [
 						{

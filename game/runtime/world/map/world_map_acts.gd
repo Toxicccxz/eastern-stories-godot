@@ -70,6 +70,33 @@ func facts(room_zone_id: StringName = &"") -> ScriptedAct.Facts:
 	return known
 
 
+## The player as a gate, a clue's door and a room's command would find them now, on whichever map
+## those are: who asks the way (WorldRoute.guided(); the quest marker and the 沙盘). The maps are
+## looked at as they stand, not caught up. Null before there is a player.
+func walker() -> WorldRoute.Walker:
+	if _player == null:
+		return null
+	var asking := WorldRoute.Walker.new()
+	asking.leaver = ZoneExitRuleDefinition.Leaver.of(_player.state)
+	asking.leaver.temps = _player.temp_marks
+	asking.class_id = _player.state.affiliation.class_id
+	asking.been = _player.state.visited_maps
+	asking.facts = facts()
+	asking.look_into = func(zone_id: StringName, known: ScriptedAct.Facts) -> void:
+		var there: WorldMapController = _holding(zone_id)
+		known.present_npcs = [] as Array[StringName] if there == null else there.npcs.standing_kinds(zone_id)
+		if _map.session != null:
+			known.room = _map.session.room_states().flags(zone_id)
+	asking.guarded = func(rule: ZoneExitRuleDefinition) -> bool:
+		var there: WorldMapController = _holding(rule.from_zone_id)
+		return there != null and there.guards(rule)
+	return asking
+
+
+func _holding(zone_id: StringName) -> WorldMapController:
+	return _map if _map.session == null else _map.session.world_map_of_zone(zone_id)
+
+
 ## Whether an NPC of `definition_id` stands in `zone_id`, on whichever map the room lies (the
 ## 瓜农 in his 瓜棚, a map of its own since the remap).
 func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:

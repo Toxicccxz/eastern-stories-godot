@@ -1284,6 +1284,9 @@ func _resolve_services() -> void:
 			if not stronger.is_empty() and (not _npcs.has(stronger) or not _zones.has(definition.act.stronger_zone_id)):
 				_errors.append("%s.act.stronger: unknown NPC '%s' or zone '%s'" % [origin, stronger, definition.act.stronger_zone_id])
 		_check_keeper(definition, origin, zone.map_id)
+		var sought: ZoneDefinition = _zones.get(definition.sought_in)
+		if not definition.sought_in.is_empty() and (sought == null or sought.map_id != zone.map_id or definition.act == null or not definition.act.moves()):
+			_errors.append("%s.sought_in: the ground on its own map where one looks for a way that leads on" % origin)
 		if definition.dance == null:
 			continue
 		# A dance moves the dancer through a portal leaving the dance floor's room, or acts

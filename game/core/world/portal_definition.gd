@@ -14,6 +14,7 @@ var _legacy_room_id: StringName
 var _legacy_command: String
 var _set_mark: String = ""
 var _also_mark: String = ""
+var _gives_up: bool = false
 
 var portal_id: StringName:
 	get:
@@ -30,6 +31,11 @@ var set_mark: String:
 var also_mark: String:
 	get:
 		return _also_mark
+## Native (DECISIONS「箭头指走得通的路」): the 放弃 of one who cannot get out (the 桃林, the 洞穴, the 绝地, the 玄冰):
+## it puts them down in 雪亭镇's inn, and no guide leads that way while there is another.
+var gives_up: bool:
+	get:
+		return _gives_up
 var source_zone_id: StringName:
 	get:
 		return _source_zone_id
@@ -85,6 +91,7 @@ static func from_record(reader: ContentRecordReader) -> PortalDefinition:
 	)
 	definition._set_mark = reader.text("set_mark")
 	definition._also_mark = reader.text("also_mark")
+	definition._gives_up = reader.boolean("gives_up", false)
 	if not definition._also_mark.is_empty() and definition._set_mark.is_empty():
 		reader.fail("also_mark", "one more mark beside a set_mark")
 	reader.finish()
@@ -105,6 +112,7 @@ func with_maps(source_map_id: StringName, destination_map_id: StringName) -> Por
 	)
 	copy._set_mark = _set_mark
 	copy._also_mark = _also_mark
+	copy._gives_up = _gives_up
 	return copy
 
 

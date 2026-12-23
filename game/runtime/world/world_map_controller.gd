@@ -622,7 +622,7 @@ func _exit_refusal(from_zone_id: StringName, to_zone_id: StringName) -> ZoneExit
 	var leaver: ZoneExitRuleDefinition.Leaver = ZoneExitRuleDefinition.Leaver.of(_player.state, _world_interaction_random.legacy_random)
 	leaver.temps = _player.temp_marks.duplicate()
 	for rule: ZoneExitRuleDefinition in GameContent.catalog().exit_rules_between(from_zone_id, to_zone_id):
-		var present: bool = _rule_npc_present(rule, from_zone_id)
+		var present: bool = guards(rule)
 		if rule.condition == ZoneExitRuleDefinition.Condition.HELD:
 			present = npcs.first_npc_in_zone(rule.present_npc_id, from_zone_id, true, StringName(rule.temp)) != null
 		if rule.refuses(leaver, present):
@@ -630,11 +630,11 @@ func _exit_refusal(from_zone_id: StringName, to_zone_id: StringName) -> ZoneExit
 	return null
 
 
-## present() of the rule's NPC in the room: any of the kinds it names (road2.c's "trainer").
-func _rule_npc_present(rule: ZoneExitRuleDefinition, zone_id: StringName) -> bool:
+## present() of the rule's NPC in its room: any of the kinds it names (road2.c's "trainer").
+func guards(rule: ZoneExitRuleDefinition) -> bool:
 	if rule.present_npc_ids.is_empty():
-		return not rule.present_npc_id.is_empty() and npcs.npc_present_in_zone(rule.present_npc_id, zone_id)
-	return rule.present_npc_ids.any(func(npc_id: StringName) -> bool: return npcs.npc_present_in_zone(npc_id, zone_id))
+		return not rule.present_npc_id.is_empty() and npcs.npc_present_in_zone(rule.present_npc_id, rule.from_zone_id)
+	return rule.present_npc_ids.any(func(npc_id: StringName) -> bool: return npcs.npc_present_in_zone(npc_id, rule.from_zone_id))
 
 
 ## valid_leave() for a passage (d/green/entrance.c east into the 迷阵): a refusal keeps
@@ -787,7 +787,7 @@ func _tell_passing(from_zone_id: StringName, to_zone_id: StringName) -> void:
 		if not rule.passed_mark.is_empty():
 			_player.state.marks[rule.passed_mark] = 1
 		# A rule an NPC's own command makes (waiter.c go_up()) says nothing without that NPC.
-		if rule.condition == ZoneExitRuleDefinition.Condition.NO_MARK and not rule.present_npc_id.is_empty() and not _rule_npc_present(rule, from_zone_id):
+		if rule.condition == ZoneExitRuleDefinition.Condition.NO_MARK and not rule.present_npc_id.is_empty() and not guards(rule):
 			continue
 		for line: String in rule.pass_lines:
 			lines.append(tr(line))

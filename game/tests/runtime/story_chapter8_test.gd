@@ -144,7 +144,7 @@ func _way_down(tree: SceneTree, session: WorldSessionController, ledger: String,
 	var quests: Array[StoryQuestDefinition] = GameContent.catalog().story_quests()
 	var quest: StoryQuestDefinition = GameContent.catalog().story_quest(&"main.chapter8")
 	session.record_journal()
-	_check(StoryQuestLog.is_active(state, quest) and StoryQuestLog.current_step(state, quest).step_id == &"lake" and StoryQuestLog.target(state, quests).zone_id == &"village.lakeside", "%s: the chapter open, the lake its target" % ledger)
+	_check(StoryQuestLog.is_active(state, quest) and StoryQuestLog.current_step(state, quest).step_id == &"lake" and StoryQuestLog.target(state, quests).zone_id == &"village.lake", "%s: the chapter open, the middle of the lake its target" % ledger)
 	var lake: WorldMapController = MapPlaces.enter(session, &"village.lake", &"village.lake.boat_arrival") # TEST-ONLY: on the boat
 	await _settle(tree)
 	var dive: ActService = lake.service(&"village.lake.dive") as ActService

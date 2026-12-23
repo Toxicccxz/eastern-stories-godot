@@ -97,7 +97,7 @@
 		{ "id": "green.eight7.west", "from_zone": "green.eight7", "to_zone": "green.eight6", "to_spawn": "green.eight6.east_arrival", "legacy_room": "es2:d/green/eight7", "legacy_command": "west" },
 		{ "id": "green.eight7.east", "from_zone": "green.eight7", "to_zone": "green.closed", "to_spawn": "green.closed.arrival", "legacy_room": "es2:d/green/eight7", "legacy_command": "east" },
 		{ "id": "green.closed.push", "from_zone": "green.closed", "to_zone": "green.entrance", "to_spawn": "green.entrance.hole_arrival", "legacy_room": "es2:d/green/closed", "legacy_command": "push stone" },
-		{ "id": "green.closed.give_up", "from_zone": "green.closed", "to_zone": "snow.inn.main_floor", "to_spawn": "snow.inn.main_floor.player_birth", "legacy_room": "es2:d/green/closed", "legacy_command": "quit" },
+		{ "id": "green.closed.give_up", "from_zone": "green.closed", "to_zone": "snow.inn.main_floor", "to_spawn": "snow.inn.main_floor.player_birth", "legacy_room": "es2:d/green/closed", "legacy_command": "quit", "gives_up": true },
 		{ "id": "green.path4.east", "from_zone": "green.path4", "to_zone": "green.shop0", "to_spawn": "green.shop0.path4_entry", "legacy_room": "es2:d/green/path4", "legacy_command": "east" },
 		{ "id": "green.shop0.west", "from_zone": "green.shop0", "to_zone": "green.path4", "to_spawn": "green.path4.shop0_return", "legacy_room": "es2:d/green/shop0", "legacy_command": "west" },
 		{ "id": "green.path3.west", "from_zone": "green.path3", "to_zone": "green.house0", "to_spawn": "green.house0.path3_entry", "legacy_room": "es2:d/green/path3", "legacy_command": "west" },

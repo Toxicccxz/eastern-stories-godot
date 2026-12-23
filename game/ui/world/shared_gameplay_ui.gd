@@ -1140,6 +1140,8 @@ func menu_tab_shown(tab: int) -> void:
 			var location: WorldLocationState = null if _player == null else _player.world_location()
 			map_page.left_behind = [] if _session == null else WorldLeftBehind.marks(_session)
 			map_page.follower_goal = null if _session == null else WorldLeftBehind.follower_goal(_session)
+			var map: WorldMapController = null if _session == null else _session.active_map() as WorldMapController
+			map_page.walker = null if map == null else map.acts.walker()
 			map_page.fill(null if _player == null else _player.state, &"" if location == null else location.map_id, &"" if location == null else location.zone_id)
 		GameMenu.Tab.STANDING:
 			if _session != null:

@@ -33,8 +33,9 @@
 					},
 					"text": "铁盾会的会首安敦见了你：他的祖上三百年前替皇叔於兰淳焉打过北方的蛮族，其中一个老兵见过那个鬼的头是怎么封的。",
 					"target": {
-						"map": "fanfang.bazaar",
-						"zone": "fanfang.bazaar_north"
+						"map": "fanfang.shield_hall",
+						"zone": "fanfang.hall",
+						"npcs": ["native.npc.andun"]
 					}
 				},
 				{

@@ -166,6 +166,15 @@ static func route(catalog: ContentCatalog, state: CharacterState, from_map: Stri
 	return WorldRoute.guided(catalog, from_map, to_map, state.visited_maps)
 
 
+## The way from where the player stands to `goal`, as the marker leads it (`walker`: what the gates
+## and the rooms' commands answer the player now). A 指路 keeps to the roads they have walked.
+static func way_to(catalog: ContentCatalog, state: CharacterState, goal: Goal, from_map: StringName, from_zone: StringName, walker: WorldRoute.Walker) -> Array[WorldRoute.Step]:
+	var known: Dictionary[String, int] = {}
+	if goal.waypoint:
+		known = state.visited_maps
+	return WorldRoute.guided(catalog, from_map, goal.map_id, known, from_zone, goal.zone_id, walker)
+
+
 ## Whether the player can be shown the way from `from_map` to `to_map`.
 static func can_walk(catalog: ContentCatalog, state: CharacterState, from_map: StringName, to_map: StringName) -> bool:
 	return from_map == to_map or not route(catalog, state, from_map, to_map).is_empty()
@@ -215,14 +224,14 @@ static func beyond(catalog: ContentCatalog, state: CharacterState, map_id: Strin
 
 
 ## The place the 沙盘's arrow stands on: the goal's when the player knows of its map, else the
-## last place they know on the way there.
-static func arrow_cell(catalog: ContentCatalog, state: CharacterState, from_map: StringName, goal_map: StringName) -> StringName:
+## last place they know on the way there (from `from_zone` of the map they stand on, `walker` they).
+static func arrow_cell(catalog: ContentCatalog, state: CharacterState, from_map: StringName, goal_map: StringName, from_zone: StringName = &"", walker: WorldRoute.Walker = null) -> StringName:
 	var table: AtlasTable = catalog.atlas()
 	var home: StringName = table.home_of(catalog, goal_map)
 	if not home.is_empty() and known_maps(catalog, state, home).has(goal_map):
 		return home
 	var last: StringName = from_map
-	for step: WorldRoute.Step in WorldRoute.guided(catalog, from_map, goal_map):
+	for step: WorldRoute.Step in WorldRoute.guided(catalog, from_map, goal_map, {}, from_zone, &"", walker):
 		if state.visited_maps.has(String(step.from_map)):
 			last = step.from_map
 	return table.home_of(catalog, last)

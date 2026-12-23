@@ -15,7 +15,7 @@
 			"steps": [
 				{
 					"id": "general",
-					"objective": "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。",
+					"objective": "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。",
 					"checklist": [
 						{
 							"label": "程不平的信在你身上",
@@ -42,6 +42,12 @@
 					"text": "严廷殷看了信：兵部的印是真的，令不是先帝的——这话他不敢说。他的印丢过一回，找回来了；那三天的事，军师比他清楚。",
 					"target": {
 						"map": "canyon.camp",
+						"zone": "canyon.camp6",
+						"npcs": ["canyon.npc.captain"]
+					},
+					"target_after": {
+						"mark": "军营",
+						"map": "canyon.camp",
 						"zone": "canyon.camp8",
 						"npcs": ["canyon.npc.general"]
 					}
@@ -65,11 +71,7 @@
 					"done": {
 						"mark": "学过印色"
 					},
-					"text": "印模上的朱砂正红、泛黄光；兵部文书上那方「镇国大将军」印暗红发黑。字口一笔不差，只差一个颜色：兵部的文书是真的，镇国大将军的印是照模子浇的，令是兵部添的。",
-					"target": {
-						"map": "canyon.armory",
-						"zone": "canyon.blackmarket"
-					}
+					"text": "印模上的朱砂正红、泛黄光；兵部文书上那方「镇国大将军」印暗红发黑。字口一笔不差，只差一个颜色：兵部的文书是真的，镇国大将军的印是照模子浇的，令是兵部添的。"
 				},
 				{
 					"id": "gate",

@@ -109,7 +109,7 @@ func _test_way_down(tree: SceneTree, session: WorldSessionController, raid: bool
 	var step: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest)
 	_check(step != null and step.step_id == &"hall" and StoryQuestLog.objective(state, quests).contains("两面大盾"), "%s: the way done; next 铁盾会's gate: %s" % [ledger, StoryQuestLog.objective(state, quests)])
 	var hall: StoryQuestDefinition.Target = StoryQuestLog.target(state, quests)
-	_check(hall != null and hall.zone_id == &"fanfang.bazaar_north", "%s: the marker moves to the lane's end" % ledger)
+	_check(hall != null and hall.zone_id == &"fanfang.hall" and hall.npc_ids == [&"native.npc.andun"], "%s: the marker moves to 安敦 behind the two shields" % ledger)
 	# Through the port to the bazaar: 卢卡 at the gate greets the player once.
 	_check(await MapPlaces.drive_through(tree, road, [&"fanfang.cliff_path", &"fanfang.cliff_foot"]), "%s: down the cliff road" % ledger)
 	var port: WorldMapController = await MapPlaces.go_to(tree, session, &"fanfang.dock")

@@ -98,6 +98,12 @@
 						"zone": "choyin.hotel1",
 						"npcs": ["choyin.npc.sergeant", "choyin.npc.boss"]
 					},
+					"target_after": {
+						"mark": "陈显祖跟你走了",
+						"map": "choyin.yamen_compound",
+						"zone": "choyin.yamen",
+						"npcs": ["choyin.npc.judgeman"]
+					},
 					"options": [
 						{
 							"id": "escort",

@@ -29,6 +29,11 @@ func draws() -> bool:
 	return acts.any(func(act: ScriptedAct) -> bool: return act.draws())
 
 
+## Whether any branch carries the player elsewhere: a way WorldRoute leads along.
+func moves() -> bool:
+	return acts.any(func(act: ScriptedAct) -> bool: return act.moves_player())
+
+
 ## {verb, command?, stronger?: {npc, zone, ask, choice}, acts: [ScriptedAct]}.
 static func from_record(reader: ContentRecordReader) -> RoomActDefinition:
 	var definition := RoomActDefinition.new()
