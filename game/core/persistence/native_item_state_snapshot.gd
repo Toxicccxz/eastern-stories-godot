@@ -101,6 +101,51 @@ func duplicate_snapshot() -> NativeItemStateSnapshot:
 	)
 
 
+## The items that hang on a character who is not among `holders`, with all that lies in them: nobody the
+## save knows carries them, so nobody can ever come by them (DECISIONS「存档只为要紧的事拒收」: what a
+## summoned one the save leaves out had on them).
+func held_by_nobody(holders: Dictionary[StringName, bool]) -> Dictionary[StringName, bool]:
+	var stray: Dictionary[StringName, bool] = {}
+	var lies_in: Dictionary[StringName, StringName] = {}
+	for record: NativeItemRecord in _item_records:
+		var parent: ContainmentEndpoint = null if record == null else record.direct_parent
+		if parent == null:
+			continue
+		if parent.kind == ContainmentEndpoint.Kind.ITEM:
+			lies_in[record.item_instance_id] = parent.endpoint_id
+		elif parent.kind == ContainmentEndpoint.Kind.CHARACTER and not holders.has(parent.endpoint_id):
+			stray[record.item_instance_id] = true
+	var more: bool = not stray.is_empty()
+	while more:
+		more = false
+		for id: StringName in lies_in:
+			if not stray.has(id) and stray.has(lies_in[id]):
+				stray[id] = true
+				more = true
+	return stray
+
+
+## This snapshot without the items `ids`: neither they nor what each was (a stack, a food, a drink).
+func without(ids: Dictionary[StringName, bool]) -> NativeItemStateSnapshot:
+	var items: Array[NativeItemRecord] = []
+	for record: NativeItemRecord in _item_records:
+		if record == null or not ids.has(record.item_instance_id):
+			items.append(record)
+	var stacks: Array[NativeCombinedStackRecord] = []
+	for record: NativeCombinedStackRecord in _combined_stack_records:
+		if record == null or not ids.has(record.item_instance_id):
+			stacks.append(record)
+	var foods: Array[NativeFoodConsumableRecord] = []
+	for record: NativeFoodConsumableRecord in _food_consumable_records:
+		if record == null or not ids.has(record.item_instance_id):
+			foods.append(record)
+	var liquids: Array[NativeLiquidConsumableRecord] = []
+	for record: NativeLiquidConsumableRecord in _liquid_consumable_records:
+		if record == null or not ids.has(record.item_instance_id):
+			liquids.append(record)
+	return NativeItemStateSnapshot.new(_schema_version, items, stacks, _character_equipment_records, _character_armor_records, foods, liquids)
+
+
 func _duplicate_item_records() -> Array[NativeItemRecord]:
 	var result: Array[NativeItemRecord] = []
 	for record: NativeItemRecord in _item_records:

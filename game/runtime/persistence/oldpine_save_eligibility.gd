@@ -59,7 +59,7 @@ static func inspect(
 		return Result.block(Result.Outcome.SESSION_NOT_READY)
 	for map: WorldMapController in maps:
 		if map.lifecycle_is_pending():
-			return Result.block(Result.Outcome.INCOMPLETE_LIFECYCLE)
+			return Result.block(Result.Outcome.INCOMPLETE_LIFECYCLE, map.map_id(), "a fall or a death here could not be completed")
 		if map.aggression_adapter().pending_count() != 0:
 			return Result.block(Result.Outcome.PENDING_AGGRESSION)
 		for corpse: CorpseState in map.corpse_states():
@@ -114,17 +114,17 @@ static func inspect(
 ## a save; the save leaves it out, and Continue starts without it and without the
 ## player's set_temp("mind_bug"), as ES2's relogin (DECISIONS 茅山 C). It carries nothing.
 ## Nor does a raised one (the zombie of 驱尸: NpcRaising), whose master is gone after a
-## relogin, so it would dispell (DECISIONS 茅山 A); a corpse it left is kept.
+## relogin, so it would dispell (DECISIONS 茅山 A).
+## Nor anyone no room placed who is dead: they are forgotten, their corpse is kept. The fight they came
+## into forgets them as it ends (WorldMapNpcs.dismiss_summoned()); one a wound or a poison killed with no
+## fight on would else stand in the way of every save from then on.
 static func left_out(npc: NpcRuntimeState) -> bool:
 	if not SummonedNpc.is_summoned(npc.character_id):
 		return false
-	# A2: a bounty's outlaw comes out again when the player walks back in; a dead one is
-	# forgotten (its corpse, if any, is kept as a summoned one's).
-	if npc.definition().native_role() == NpcDefinition.ROLE_BOUNTY_TARGET:
+	if npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
 		return true
-	if npc.definition().raising() != null:
-		return true
-	return npc.definition().conjuring() != null and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD
+	# A2: a bounty's outlaw comes out again when the player walks back in.
+	return npc.definition().native_role() == NpcDefinition.ROLE_BOUNTY_TARGET or npc.definition().raising() != null or npc.definition().conjuring() != null
 
 
 ## Alive and off the map is a state its spawn allows: a summoned, drawn or staged one waiting

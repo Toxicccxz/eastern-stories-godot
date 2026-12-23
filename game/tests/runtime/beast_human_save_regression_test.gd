@@ -41,10 +41,11 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 						record.maximum_encumbrance += 1
 					else:
 						record.body_weight += 1
-			var malformed: GameSaveSnapshot = GameSaveSnapshot.new(snapshot.metadata, snapshot.session_kind, snapshot.item_id_allocator, snapshot.player, records, snapshot.corpses, snapshot.items, snapshot.combat_rng, snapshot.npc_initialization_rng, snapshot.world_interaction_rng)
-			var result: OldPineWorldRestoreResult = OldPineWorldRestoreComposition.prepare(malformed)
-			_eq(result.outcome, OldPineWorldRestoreResult.Outcome.INCONSISTENT_SPAWN_STATE, "production restore rejects wrong human body/capacity")
-			_eq(result.path.ends_with(".derived_character_facts"), true, "same failure boundary/path")
+			var drifted: GameSaveSnapshot = GameSaveSnapshot.new(snapshot.metadata, snapshot.session_kind, snapshot.item_id_allocator, snapshot.player, records, snapshot.corpses, snapshot.items, snapshot.combat_rng, snapshot.npc_initialization_rng, snapshot.world_interaction_rng)
+			# DECISIONS「存档只为要紧的事拒收」: a body that is not what race/human.c derives now is taken as saved and noted.
+			var result: OldPineWorldRestoreResult = OldPineWorldRestoreComposition.prepare(drifted)
+			_eq(result.outcome, OldPineWorldRestoreResult.Outcome.SUCCESS, "another body or capacity than derived is no reason to refuse the save")
+			_eq(result.preparation != null and result.preparation.notes.size() == 1 and result.preparation.notes[0].contains("%s.derived_character_facts" % saved.spawn_point_id), true, "and the Continue is told whose, saved and derived")
 	# A representable DTO is not authorization to invent a production spawn slot.
 	var beast: BeastFixture = BeastFixture.new()
 	var extra_records: Array[Values.NpcSpawnStateSnapshot] = snapshot.npc_spawn_states

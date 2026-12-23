@@ -29,6 +29,15 @@ enum Outcome {
 	UNKNOWN_WORLD_REVISION,
 }
 
+## What the disk does to a save, the journey in it being sound (DECISIONS「存档没成要说清楚」).
+const OF_THE_DISK: Array[int] = [
+	Outcome.READ_FAILED,
+	Outcome.WRITE_FAILED,
+	Outcome.TEMP_VERIFY_FAILED,
+	Outcome.REPLACE_FAILED,
+	Outcome.OPERATION_IN_PROGRESS,
+]
+
 var outcome: int
 var path: String
 var detail: String
@@ -55,6 +64,11 @@ func _init(
 
 func succeeded() -> bool:
 	return outcome == Outcome.SUCCESS
+
+
+## Whether it was the disk that stopped a save, not something in the journey.
+func of_the_disk() -> bool:
+	return OF_THE_DISK.has(outcome)
 
 
 static func success(p_snapshot: GameSaveSnapshot = null) -> GameSaveResult:

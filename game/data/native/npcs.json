@@ -4380,6 +4380,7 @@
 				"kar": 30
 			},
 			"combat_exp": 300000,
+			"fight_deferred": "她连抬手的力气都没有。你下不去手。",
 			"skills": {
 				"dodge": 60,
 				"parry": 40,
@@ -6303,6 +6304,12 @@
 					"giver_mark": "带走了宝衣",
 					"accept": false,
 					"say": "出了庄的衣，不必再拿来给我看。"
+				},
+				{
+					"item": "native:latemoon/cold_robe",
+					"unless_giver_mark": "瑷伦说了冰匣",
+					"accept": false,
+					"say": "守衣人还没松口，这衣就不算你的。先回晚月庄，去东厢问过她。"
 				},
 				{
 					"item": "native:latemoon/cold_robe",

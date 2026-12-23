@@ -32,6 +32,21 @@ func succeeded() -> bool:
 	return outcome == Outcome.SUCCESS
 
 
+## Why a Save failed, as the log keeps it (DECISIONS「存档没成要说清楚」): what stopped it, where
+## in the save, and which values did not agree. "" for one that did not fail.
+func save_failure() -> String:
+	if succeeded():
+		return ""
+	var parts: PackedStringArray = [Outcome.keys()[outcome]]
+	if outcome == Outcome.SAVE_BLOCKED and eligibility != null:
+		parts.append_array([OldPineSaveEligibilityResult.Outcome.keys()[eligibility.outcome], String(eligibility.subject_id), eligibility.detail])
+	elif outcome == Outcome.CAPTURE_FAILED and capture != null:
+		parts.append_array([OldPineWorldCaptureResult.Outcome.keys()[capture.outcome], capture.path, capture.detail])
+	elif outcome == Outcome.REPOSITORY_FAILED and repository != null:
+		parts.append_array([GameSaveResult.Outcome.keys()[repository.outcome], repository.path, repository.detail])
+	return " ".join(parts)
+
+
 static func success(value: WorldSessionController) -> OldPineRuntimeSaveLoadResult:
 	var result := OldPineRuntimeSaveLoadResult.new(Outcome.SUCCESS)
 	result.session = value

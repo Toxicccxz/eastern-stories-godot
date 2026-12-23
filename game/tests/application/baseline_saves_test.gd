@@ -27,6 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _autosave_moments(tree)
 	await _autosave_rolls(tree)
 	await _kept_save(tree)
+	await _failed_saves_are_told(tree)
 	await _death_card_goes_back(tree)
 	await _death_save(tree)
 	await _broken_autosave_keeps_the_card(tree)
@@ -242,11 +243,21 @@ func _refusals_say_why() -> void:
 	for case: Array in [
 		[OldPineSaveEligibilityResult.Outcome.PLAYER_POSITION, &"save.blocked.position", "这里不能存档，挪一步再试。"],
 		[OldPineSaveEligibilityResult.Outcome.NPC_WORKING, &"save.blocked.npc_working", "有人正在替你做的事还没完，等一会儿再存档。"],
+		[OldPineSaveEligibilityResult.Outcome.GHOST, &"save.blocked.ghost", "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。"],
 	]:
 		var blocked := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED)
 		blocked.eligibility = OldPineSaveEligibilityResult.block(case[0])
 		var mapped: ApplicationOperationResult = ApplicationProductResultMapper.runtime_result(save, blocked)
 		_check(mapped.message_key() == case[1] and ApplicationMessageCatalog.text_for(mapped.message_key()) == case[2], "a refused Save says %s" % case[2])
+	# Refused by the disk, or too large to be a save at all: the second is no fault of the disk's.
+	var unwritten := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.REPOSITORY_FAILED)
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x")
+	var disk: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.FILE_TOO_LARGE, "encoded_save", "70000000 bytes, at most 67108864")
+	var large: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	unwritten.repository = GameSaveResult.failure(GameSaveResult.Outcome.INVALID_FINITE_NUMBER, "npcs[0].x")
+	var odd: StringName = ApplicationProductResultMapper.runtime_result(save, unwritten).message_key()
+	_check(disk == &"save.write_failure" and large == &"save.capture_failure" and odd == large, "a save the disk refuses says %s, one too large %s, one no file can hold %s" % [disk, large, odd])
 	var restore := OldPineRuntimeSaveLoadResult.failure(OldPineRuntimeSaveLoadResult.Outcome.RESTORE_FAILED)
 	restore.restore = OldPineWorldRestoreResult.failure(OldPineWorldRestoreResult.Outcome.INVALID_PHYSICAL_POSITION, "candidate.initialize")
 	var load: int = ApplicationOperationResult.Operation.CONTINUE
@@ -320,7 +331,7 @@ func _autosave_moments(tree: SceneTree) -> void:
 	var said: Array[String] = session.shared_ui().toasts().shown_texts()
 	for queued: MessageToasts.Entry in session.shared_ui().toasts()._waiting:
 		said.append(queued.text)
-	_check(not said.has("自动存档失败"), "no failure was told: %s" % [said])
+	_check(not said.any(func(text: String) -> bool: return text.begins_with("自动存档失败")), "no failure was told: %s" % [said])
 	var moment: Signal = session.autosave_moment
 	var fired: Array[int] = [0]
 	moment.connect(func() -> void: fired[0] += 1)
@@ -394,6 +405,130 @@ func _kept_save(tree: SceneTree) -> void:
 	_check(rows.size() == 5 and rows[4].slot_id == GameSaveSnapshot.KEEP_SLOT_ID and rows[4].state == GameSaveSlotSummary.State.READY, "the load list: the 决战前 row after the autosave's")
 	shell.free()
 	await _frames(tree)
+
+
+## A disk that takes no more.
+class FullDisk extends MemoryFiles:
+	var full: bool = false
+
+	func write_bytes(path: String, bytes: PackedByteArray) -> int:
+		return ERR_FILE_CANT_WRITE if full else super.write_bytes(path, bytes)
+
+
+## The three saves the game makes by itself, each refused by the disk (DECISIONS「存档没成要说清楚」): each
+## says it was not kept and, under it, what to look at — as toasts and in 消息. One the journey stopped
+## says only the first and sends nobody to look at the disk. Where a toast would run out unread (under the
+## menu, a scene, a panel, a map going up, the death card) or be cleared before its turn, it waits (during a
+## fight: close_window_test).
+func _failed_saves_are_told(tree: SceneTree) -> void:
+	const DISK: String = "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
+	const AUTO: String = "自动存档失败，原因已记入日志"
+	var files := FullDisk.new()
+	var profile: GameSaveStorageProfile = GameSaveStorageProfile.isolated_test("baseline-failed")
+	var shell: ApplicationShellController = await _shell(tree, files, profile)
+	await _new_game(tree, shell)
+	var host: OldPineGameRuntimeHost = shell.runtime_host()
+	var session: WorldSessionController = host.current_session()
+	var later: Array[int] = [Time.get_ticks_msec()]
+	var autosaves: Callable = func() -> bool:
+		later[0] += 200_000
+		return host.autosave().begin(session, later[0])
+	_check(autosaves.call(), "one that is written first, for the 死前存档 to copy")
+	await _autosaved(tree, host)
+	files.full = true
+	for case: Array in [
+		[AUTO, autosaves, host.autosave()],
+		["「决战前」存档没能存下，原因已记入日志", func() -> bool: session.request_kept_save(); return true, host.kept_save()],
+		["「死前存档」没能存下", func() -> bool: return host.death_save().begin(session, &"a corpse"), host.death_save()],
+	]:
+		session.shared_ui().message_log.clear()
+		session.shared_ui().toasts().clear()
+		_check(case[1].call(), "%s: set off" % case[0])
+		for frame: int in 5000:
+			if not case[2].running():
+				break
+			await tree.process_frame
+		await tree.process_frame
+		var says: Array[String] = [case[0], DISK]
+		_check(session.shared_ui().log_lines() == says and _toasted(session) == says, "told, and what to look at: %s; as toasts %s" % [session.shared_ui().log_lines(), _toasted(session)])
+	files.full = false
+	session.shared_ui().message_log.clear()
+	session.shared_ui().toasts().clear()
+	host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.INVALID_SNAPSHOT, "npcs[0]", "TEST-ONLY")
+	await _frames(tree, 2)
+	var only: Array[String] = [AUTO]
+	_check(session.shared_ui().log_lines() == only, "stopped by the journey: nothing of the disk (%s)" % [session.shared_ui().log_lines()])
+
+	# With something over the toasts.
+	var ui: SharedGameplayUI = session.shared_ui()
+	var both: Array[String] = [AUTO, DISK]
+	var panel := Label.new()
+	ui.add_child(panel)
+	panel.hide()
+	var page := Label.new()
+	for over: Array in [
+		["the open menu", func() -> void: ui.open_menu(), func() -> void: ui.close_menu()],
+		["a scene's black bars", func() -> void: ui.scene_cover(1.0), func() -> void: ui.scene_cover(0.0)],
+		["a conversation", func() -> void: ui.dialogue_box.host("店小二", page), func() -> void: ui.dialogue_box.close()],
+		["a panel with its own lines", func() -> void: ui.message_log.open_panel_with_lines("店", panel), func() -> void: ui._presentation_layout.close_panel()],
+		["a map going up", session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, true), session.hold_presentation.bind(WorldSessionController.WORLD_BUILD_HOLD, false)],
+	]:
+		ui.message_log.clear()
+		ui.toasts().clear()
+		over[1].call()
+		host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x", "TEST-ONLY")
+		await _frames(tree, 4)
+		_check(host.autosave().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "%s over them: not said yet (%s)" % [over[0], ui.log_lines()])
+		over[2].call()
+		await _frames(tree, 2)
+		_check(_of_a_save(session) == both and _toasted(session) == both, "%s gone: said (%s)" % [over[0], ui.log_lines()])
+	page.free()
+
+	# Behind others that wait their turn: a fight beginning now would take it away with them.
+	ui.message_log.clear()
+	ui.toasts().clear()
+	ui.append_log_lines(["甲", "乙", "丙", "丁"])
+	host.autosave()._saved = GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, "x", "TEST-ONLY")
+	await _frames(tree, 4)
+	_check(host.autosave().take_finished() == null and ui.toasts().has_waiting() and _of_a_save(session).is_empty(), "others wait their turn: not said yet (%s)" % [_toasted(session)])
+	for frame: int in 600:
+		if not _of_a_save(session).is_empty():
+			break
+		await tree.process_frame
+	_check(_of_a_save(session) == both and both.all(func(line: String) -> bool: return _toasted(session).has(line)), "they had their turn: said (%s; as toasts %s)" % [ui.log_lines(), _toasted(session)])
+
+	# Killed, the 死前存档 not to be written: said once the card is away.
+	files.full = true
+	session.shared_ui().message_log.clear()
+	session.shared_ui().toasts().clear()
+	await _die(tree, session)
+	for frame: int in 5000:
+		if not host.death_save().running():
+			break
+		await tree.process_frame
+	await _frames(tree, 4)
+	var card := _overlay(session)._death
+	_check(card != null and host.death_save().take_finished() == null and _of_a_save(session).is_empty() and _toasted(session).is_empty(), "under the death card: not said yet (%s)" % [session.shared_ui().log_lines()])
+	if card != null:
+		card.proceed.pressed.emit()
+		await _frames(tree, 8)
+		both = ["「死前存档」没能存下", DISK]
+		_check(_of_a_save(session) == both and both.all(func(line: String) -> bool: return _toasted(session).has(line)), "the card away, in 阴间: said (%s; as toasts %s)" % [session.shared_ui().log_lines(), _toasted(session)])
+	shell.free()
+	await _frames(tree)
+
+
+## What 消息 says of saves that were not kept.
+func _of_a_save(session: WorldSessionController) -> Array[String]:
+	return session.shared_ui().log_lines().filter(func(line: String) -> bool: return line.contains("存档"))
+
+
+## The toasts showing and still waiting their turn, oldest first.
+func _toasted(session: WorldSessionController) -> Array[String]:
+	var texts: Array[String] = session.shared_ui().toasts().shown_texts()
+	for waiting: MessageToasts.Entry in session.shared_ui().toasts()._waiting:
+		texts.append(waiting.text)
+	return texts
 
 
 ## The card offers the autosave of this character; asks; 取消 is back on the card; 读取 replaces

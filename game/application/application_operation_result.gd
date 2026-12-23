@@ -9,6 +9,8 @@ enum Operation {
 	SAVE,
 	END_SESSION,
 	LOAD,
+	## The game closing over a journey that cannot be saved now (DECISIONS「关窗口先存一份」).
+	QUIT,
 }
 
 enum Outcome {

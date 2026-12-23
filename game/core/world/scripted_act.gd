@@ -48,7 +48,8 @@ extends RefCounted
 ##   set_temp() flag already (which the gift sets), then its `lines`; `give_one_of` (items)
 ##   new()s the one random(how many) picks (d/choyin/club.c's switch(random(3))); `wield` true
 ##   (native, DECISIONS「穿灵在手」): the weapon given goes into the player's hand, what they held
-##   back into the bag (穿灵 pulled as 侮天鬼 rises: the bag cannot be opened in the fight);
+##   back into the bag (穿灵 pulled as 侮天鬼 rises: the bag cannot be opened in the fight), unless
+##   they know a weapon of their own better or fight with trained bare hands;
 ## - `set_temp` a flag: set_temp(flag, 1) on the player (saved, as all of them);
 ## - `clear_temp` a flag: set_temp(flag, 0) (d/canyon/canyon4.c's 军营/swear, spent by the oath);
 ## - `set_room`, `clear_room` a flag of the act's room (bamboo3.c's set("exits/enter"), delete());
@@ -396,11 +397,15 @@ class Step:
 	var pick: Array[StringName] = []
 	var unless_temp: String = ""
 	## `give`'s `wield` (native; DECISIONS「穿灵在手」): the new weapon goes into the player's hand in
-	## place of the one they hold; one who fights with trained bare hands (柳家拳 enabled, nothing in
-	## hand: CombatPowerRules.trained_bare_hands) keeps them free and it goes into the bag (成长曲线 C).
+	## place of the one they hold. Into the bag instead for one who knows a weapon of another kind
+	## better (a blade, a staff, a whip): they keep it in hand, or with empty hands draw it from the bag
+	## (WorldMapActs._own_weapon_in_hand); and for one who fights with trained bare hands (柳家拳 enabled,
+	## nothing in hand: CombatPowerRules.trained_bare_hands), which stay free (成长曲线 C).
 	var wield: bool = false
 	## `give`'s `bare_lines`, said instead of `lines` when `wield` left trained bare hands free.
 	var bare_lines: Array[NpcLine] = []
+	## `give`'s `own_lines`, said instead of `lines` when `wield` left the player's own weapon in hand.
+	var own_lines: Array[NpcLine] = []
 	var lines: Array[NpcLine] = []
 	## set_temp, clear_temp, unmark, mark, set_room, clear_room, npc_flag, npc_mood: the flag,
 	## mark or mood.
@@ -790,6 +795,13 @@ static func _step(reader: ContentRecordReader, paged: bool) -> Step:
 					step.bare_lines.append(said)
 			if not step.bare_lines.is_empty() and not step.wield:
 				reader.fail("bare_lines", "is said instead of lines when wield leaves trained bare hands free: it needs wield")
+			for record: ContentRecordReader in reader.children("own_lines"):
+				var said: NpcLine = NpcLine.from_record(record, true)
+				record.finish()
+				if said != null:
+					step.own_lines.append(said)
+			if not step.own_lines.is_empty() and not step.wield:
+				reader.fail("own_lines", "is said instead of lines when wield leaves the player's own weapon in hand: it needs wield")
 		"set_temp":
 			step.kind = Kind.SET_TEMP
 			step.flag = reader.required_text("set_temp")

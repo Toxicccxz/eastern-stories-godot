@@ -162,6 +162,21 @@
 					]
 				},
 				{
+					"id": "fetch",
+					"keeps": ["native.npc.guo_cheng"],
+					"only_after": "raid",
+					"objective": "去王府前院东边的校场叫上郭承。他点六骑，跟着你去工地。",
+					"done": {
+						"mark": "郭承跟上了"
+					},
+					"text": "郭承冲校场吼了一声，六个人应声出列。六骑听你的，他跟着你走。",
+					"target": {
+						"map": "guanbei.palace_court",
+						"zone": "guanbei.drill",
+						"npcs": ["native.npc.guo_cheng"]
+					}
+				},
+				{
 					"id": "site",
 					"objective": "去草原东边兵部的工地（出马市东门，过帐篷营地和草原）。借了兵的，郭承跟着你，白天就去；约好潜入的，先在营地的篝火边等到天黑。",
 					"done": {
@@ -177,7 +192,7 @@
 					"id": "raid",
 					"keeps": ["native.npc.guo_cheng"],
 					"only_after": "raid",
-					"objective": "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。",
+					"objective": "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟上来的，回去找他，他在你们分开的地方等着）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。",
 					"done": {
 						"mark": "踏平了工地"
 					},
@@ -207,15 +222,28 @@
 					"id": "luca",
 					"keeps": ["native.npc.luca"],
 					"objective": "回马市问大秦剑手卢卡「会首」——他们那边也传说一个找自己脑袋的鬼。",
-					"done": {
-						"mark": "卢卡说了番坊"
-					},
 					"text": "卢卡说他的会首安敦在番坊，番坊的人知道那个鬼的事。番坊在海边：从玉螺湖村出忘情谷，走海崖道。",
 					"target": {
 						"map": "guanbei.horse_market",
 						"zone": "guanbei.market",
 						"npcs": ["native.npc.luca"]
-					}
+					},
+					"options": [
+						{
+							"id": "asked",
+							"done": {
+								"mark": "卢卡说了番坊"
+							},
+							"text": "卢卡说他的会首安敦在番坊，番坊的人知道那个鬼的事。番坊在海边：从玉螺湖村出忘情谷，走海崖道。"
+						},
+						{
+							"id": "knew",
+							"done": {
+								"mark": "大秦人被清走"
+							},
+							"text": "番坊你已经去过了：浪人替你偷出了铜牒，市舶司把大秦人清了出去。会首安敦戴着枷，在番坊的码头。"
+						}
+					]
 				}
 			],
 			"reward": {

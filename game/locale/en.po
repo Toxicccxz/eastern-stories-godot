@@ -1925,11 +1925,11 @@ msgstr "You can't save here. Take a step and try again."
 msgid "有人正在替你做的事还没完，等一会儿再存档。"
 msgstr "Someone's still doing something for you—wait a moment, then save."
 
-msgid "无法整理当前旅程以便存档。"
-msgstr "Couldn't gather up the current journey to save it."
+#~ msgid "无法整理当前旅程以便存档。"
+#~ msgstr "Couldn't gather up the current journey to save it."
 
-msgid "存档无法写入。"
-msgstr "The save couldn't be written."
+#~ msgid "存档无法写入。"
+#~ msgstr "The save couldn't be written."
 
 msgid "上次存档之后的进度可能会丢失。"
 msgstr "Progress since your last save may be lost."
@@ -8324,8 +8324,8 @@ msgstr "a rotting corpse"
 msgid "%s的尸体"
 msgstr "%s's corpse"
 
-msgid "自动存档失败"
-msgstr "Autosave failed"
+#~ msgid "自动存档失败"
+#~ msgstr "Autosave failed"
 
 msgid "已自动存档"
 msgstr "Autosaved"
@@ -8333,8 +8333,8 @@ msgstr "Autosaved"
 msgid "已存下「决战前」存档"
 msgstr "\"Before the Final Battle\" saved"
 
-msgid "「决战前」存档没能存下"
-msgstr "\"Before the Final Battle\" couldn't be saved"
+#~ msgid "「决战前」存档没能存下"
+#~ msgstr "\"Before the Final Battle\" couldn't be saved"
 
 msgid "「死前存档」没能存下"
 msgstr "\"Before Death\" couldn't be saved"
@@ -14777,8 +14777,8 @@ msgstr "Go to the Ministry of War's work site east of the grassland (out the eas
 msgid "草原东边的工地：一道木栅栏，三顶帐篷，两溜民夫棚，土堆得像小山。白衣的武官守着门，监工吕隼拿着名册。"
 msgstr "The work site east of the grassland: a wooden stockade, three tents, two rows of laborers' sheds, and earth heaped up like little hills. Officers in white guard the gate; the overseer, Lu Sun, holds the roll."
 
-msgid "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
-msgstr "Flatten the work site: knock down the Officers in White, their captain Pei Zhao and the overseer Lu Sun, and open the shackles in front of the laborers' sheds."
+#~ msgid "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+#~ msgstr "Flatten the work site: knock down the Officers in White, their captain Pei Zhao and the overseer Lu Sun, and open the shackles in front of the laborers' sheds."
 
 msgid "王府的六骑冲进了工地。白衣武官倒了，裴照倒了，吕隼趴在他的名册上。你打开了八副枷锁，八个民夫回营地去了；古冢口的道士丢下车跑了。兵部的文书明天就到京师：槐阳王反了。"
 msgstr "The prince's six riders charge into the work site. The Officers in White go down, Pei Zhao goes down, Lu Sun sprawls across his roll. You open eight sets of shackles, and eight laborers head back to the camp; the Daoists at the mouth of the barrow leave their cart and run. The Ministry's report reaches the Capital tomorrow: the Prince of Huaiyang has rebelled."
@@ -35945,8 +35945,8 @@ msgstr "The Nameless Old Woman told of her daughter: that masked assassin. She w
 msgid "老妇的女儿在哪，要看第四章有没有那一夜。"
 msgstr "Where the old woman's daughter is depends on whether that night happened in Chapter 4."
 
-msgid "宝衣没有出庄，那一夜没有来。她还在内书房里，蒙着面。"
-msgstr "The robe never left the manor, and that night never came. She is still in the Inner Study, masked."
+#~ msgid "宝衣没有出庄，那一夜没有来。她还在内书房里，蒙着面。"
+#~ msgstr "The robe never left the manor, and that night never came. She is still in the Inner Study, masked."
 
 msgid "那一夜之后，她再没有进过庄门。"
 msgstr "Since that night, she has not set foot through the manor gate."
@@ -38258,8 +38258,8 @@ msgstr "If you don't know where to go, find someone and \"Ask\". Townsfolk know 
 msgid "菜单有八页：角色、武学、背包、任务、地图、声望、百科、系统。地图页是一张沙盘，走过的地方都立着模型；说明卡上列着师父、商店、悬赏榜，点一行就给你指路。"
 msgstr "The menu has eight pages: Character, Martial Arts, Items, Quests, Map, Repute, Codex and System. The Map page is a sand table with a model standing on every place you have walked; its info card lists Shifus, shops and bounty boards, and clicking a line shows you the way."
 
-msgid "系统页里有三个存档位。换地图、打完一仗也会自动存一份，死了可以回到那里。"
-msgstr "The System page has three save slots. The game also saves on its own when you change maps or finish a fight, and if you die you can go back to that point."
+#~ msgid "系统页里有三个存档位。换地图、打完一仗也会自动存一份，死了可以回到那里。"
+#~ msgstr "The System page has three save slots. The game also saves on its own when you change maps or finish a fight, and if you die you can go back to that point."
 
 msgid "先做什么"
 msgstr "Where to Start"
@@ -46442,8 +46442,8 @@ msgstr "Food or water is running low. When food runs out, Inner Force stops reco
 msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
 msgstr "You are a ghost now, standing at the Ghost Gate. Once White Impermanence has had his say, he sends you back to the world of the living; \"Continue\" on the status card hurries his next line. Walk off and come back, and he starts over."
 
-msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
-msgstr "The game just saved on its own: it does so when you change maps or finish a fight. The System page of the menu also has three save slots, where you can save whenever you like."
+#~ msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+#~ msgstr "The game just saved on its own: it does so when you change maps or finish a fight. The System page of the menu also has three save slots, where you can save whenever you like."
 
 msgid "身上已有 %d"
 msgstr "You carry %d"
@@ -54397,3 +54397,90 @@ msgstr "Still hammering? You've woken everyone upstairs!"
 
 msgid "正好，叫他们下来挑壶！"
 msgstr "Perfect! Send them down to pick out a kettle!"
+
+msgid "没能存档：这段旅程里有一处数据对不上，是哪一处已记入日志。"
+msgstr "Couldn't save: one piece of this journey's data doesn't add up. The log says which."
+
+msgid "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
+msgstr "The save couldn't be written to the disk. Check that the disk has free space and that no other program is using the save file."
+
+msgid "自动存档失败，原因已记入日志"
+msgstr "Autosave failed; the log says why"
+
+msgid "「决战前」存档没能存下，原因已记入日志"
+msgstr "\"Before the Final Battle\" couldn't be saved; the log says why"
+
+msgid "程不平看过文书和抄本：印是兵部的，令不是先帝的。案子当堂就审了。"
+msgstr "Cheng Buping has read the papers and the copy: the seal is the Ministry of War's, the order isn't the late Emperor's. The case is tried then and there."
+
+msgid "去王府前院东边的校场叫上郭承。他点六骑，跟着你去工地。"
+msgstr "Go to the drill ground east of the Prince's Front Court and call Guo Cheng. He'll pick six riders and come with you to the work site."
+
+msgid "郭承冲校场吼了一声，六个人应声出列。六骑听你的，他跟着你走。"
+msgstr "Guo Cheng bellows across the drill ground and six men step out of the ranks. The six riders take your orders, and he comes with you."
+
+#~ msgid "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟着你的，回校场找他）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+#~ msgstr "Flatten the work site: once Guo Cheng reaches the stockade gate, the six riders charge in (if he isn't with you, find him back at the drill ground). Knock down the Officers in White, their captain Pei Zhao and the overseer Lu Sun, and open the shackles in front of the laborers' sheds."
+
+msgid "番坊你已经去过了：浪人替你偷出了铜牒，市舶司把大秦人清了出去。会首安敦戴着枷，在番坊的码头。"
+msgstr "You have already been to the Foreign Quarter: the ronin stole the copper tablet for you, and the Maritime Trade Office cleared the Daqin people out. Andun, the Guild Head, is at the Foreign Quarter's docks, a cangue on his hands."
+
+msgid "衣先拿着。我问你的那句，你还没答：你拿它去做什么？"
+msgstr "Hold on to the robe for now. You haven't answered my question yet: what will you do with it?"
+
+msgid "衣先收好，我不接。该问的你还没问，该接的你还没接。"
+msgstr "Put the robe away; I won't take it. You haven't asked what you should ask, and you haven't taken what you should take."
+
+msgid "守衣人还没松口，这衣就不算你的。先去东厢问过她，再拿来给我。"
+msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Ask her in the east wing first, then bring it to me."
+
+msgid "守衣人还没松口，这衣就不算你的。先回晚月庄，去东厢问过她。"
+msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Go back to Latemoon Manor first and ask her in the east wing."
+
+msgid "你把穿灵收在身边，剑身上的霜一点一点化了。你使惯的不是剑，握紧自己的兵器迎上去。\n"
+msgstr "You keep Spiritpiercer by you, and the frost on the blade melts away bit by bit. The sword isn't what you fight with; you grip your own weapon and go to meet it.\n"
+
+msgid "系统页里有三个存档位。换地图、打完一仗、关掉窗口时也会自动存一份，死了可以回到那里。"
+msgstr "The System page has three save slots. The game also saves on its own when you change maps, finish a fight or close the window, and if you die you can go back to that point."
+
+msgid "刚才自动存了一份：换地图、打完一仗、关掉窗口都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "The game just saved on its own: it does so when you change maps, finish a fight or close the window. The System page of the menu also has three save slots, where you can save whenever you like."
+
+msgid "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。"
+msgstr "No autosave is made while you are a ghost. To keep this moment, cancel, then save by hand under System."
+
+msgid "你先把{item}里的东西取了出来。"
+msgstr "First you take out what's in the {item}."
+
+msgid "没等瑷伦开口，宝衣已经有了去处。"
+msgstr "Before Ailun ever spoke of it, the robe had already found where it was going."
+
+msgid "那三鞭，瑷伦没有抽。"
+msgstr "Those three lashes, Ailun never struck."
+
+msgid "拿它去做什么，她也没有问。"
+msgstr "What you meant to do with it, she never asked either."
+
+msgid "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟上来的，回去找他，他在你们分开的地方等着）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+msgstr "Flatten the work site: once Guo Cheng reaches the stockade gate, the six riders charge in (if he fell behind, go back for him; he is waiting where you parted). Knock down the Officers in White, their captain Pei Zhao and the overseer Lu Sun, and open the shackles in front of the laborers' sheds."
+
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。盾坊空了，这一课没能学完。"
+msgstr "The people of Daqin were driven out of the Foreign Quarter, and Livia boarded the ship with the rest of the guild. The shield workshop stands empty; this lesson was never finished."
+
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。崖上的事，就停在了这里。"
+msgstr "The people of Daqin were driven out of the Foreign Quarter, and Livia boarded the ship with the rest of the guild. What began on the cliff ended there."
+
+msgid "瑷伦和宝衣留在了湖底的冰里。东厢空着。"
+msgstr "Ailun and the robe stayed in the ice at the bottom of the lake. The East Wing stands empty."
+
+msgid "瑷伦守住了宝衣，那一夜没有来。老妇的女儿还在内书房里，蒙着面。"
+msgstr "Ailun kept the robe, and that night never came. The old woman's daughter is still in the Inner Study, masked."
+
+msgid "不用了。官府的船，不收钱。"
+msgstr "No need. Government ship. It takes no money."
+
+msgid "吕隼还站着，名册塞在怀里，刀横在你和木桩中间。先打。\n"
+msgstr "Lu Sun is still on his feet, his roll tucked inside his robe, his blade between you and the stakes. Fight first.\n"
+
+msgid "六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\n"
+msgstr "The six officers are down, but their captain Pei Zhao is still on his feet, sword pointed at you. Fight first.\n"

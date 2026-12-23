@@ -752,6 +752,12 @@ static func made_anew(spawn: NpcSpawnDefinition, dead: NpcRuntimeState) -> bool:
 	return not spawn.once and not dead.has_flag(NpcDefinition.FLAG_GONE)
 
 
+## A dead one whom the story still waits for is made anew where they stand by the story's own
+## word, not a reset's (WorldStoryPresence.arrive()). False when no reset would either.
+func make_anew(spawn: NpcSpawnDefinition, dead: NpcRuntimeState) -> bool:
+	return made_anew(spawn, dead) and _respawn_npc(spawn, dead)
+
+
 func _npc_at_point(point_id: StringName) -> NpcRuntimeState:
 	for npc: NpcRuntimeState in residents:
 		if npc.spawn_point_id == point_id:

@@ -22,6 +22,18 @@ const SEAM_CLEAR: float = 48.0
 ## player's push (a body's width), so the way opens.
 const STEP_ASIDE_REACH: float = 112.0
 const STEP_ASIDE_ACROSS: float = 36.0
+## A companion keeps this far off the line straight in from the doorway the player stands within
+## DOORWAY_STRIDE of.
+const DOORWAY_CLEAR: float = 44.0
+const DOORWAY_STRIDE: float = 32.0
+## How far from the player a companion looks when no spot is clear of the way in: a stride on first, then
+## nearer, then on past a narrow place (two and three of them: not all on the one spot near it).
+const FURTHER_ON: Array[int] = [96, 64, 48, 44, 28, 128, 160, 192]
+## The ground this far round the player stays theirs to walk with a companion standing on it, but for a corner
+## of CORNER_CELLS (_leaves_open()). Looked at further off, a way round by another street would do for the
+## doorway they came by.
+const OPEN_REACH: float = 112.0
+const CORNER_CELLS: int = 6
 ## A stroll keeps to cells with this many free cells on every side (NPC 活起来): off the narrowest
 ## ways (a doorway's throat, a plank bridge); one that stops for the player in a narrow place
 ## steps aside when pushed (step_aside()). 2 kept most rooms' people still (owner, 2026-11-07).
@@ -317,27 +329,90 @@ func _seams(zone: WorldPhysicalZoneArea2D) -> Array[Rect2]:
 	return seams
 
 
-## A companion coming through a door with the player must leave a way back.
-## Keep the usual order of nearby spots, away from thresholds and other bodies.
+## Where a companion who comes in with the player stands (DECISIONS「同伴不堵门」): beside them, clear
+## of other people and off the line straight in from the doorway the player came by, so that whoever
+## walks on into the room can come back out past them; off every other threshold here and the way to
+## each passage too, where the place allows; and where the ground bends or narrows, on a spot that
+## leaves the rest of it open. Where none does (a throat no wider than a body) it is as far on as may
+## be: pushed, they let the player through (WorldMapNpcLife.lets_past()).
 func follower_spot(character_id: StringName, location: WorldLocationState) -> Vector2:
 	var zone := _map.physical_zone(location.zone_id)
 	var seams := _seams(zone)
 	var origin := _map.player_body.global_position
-	var others := _occupied(character_id)
-	var clear := func(spot: Vector2) -> bool:
+	var ways_in := _ways_in(zone, origin)
+	var apart: Callable = _apart_from_others(character_id)
+	var off_the_door := func(spot: Vector2) -> bool:
+		return apart.call(spot) and ways_in.all(func(way: Vector2) -> bool: return absf((spot - origin).cross(way)) >= DOORWAY_CLEAR)
+	var off_every_way := func(spot: Vector2) -> bool:
 		for seam: Rect2 in seams:
 			if seam.has_point(spot):
-				return false
-		for other: Vector2 in others:
-			if spot.distance_to(other) < MapPlacementValidator.CHARACTER_FOOTPRINT.x:
 				return false
 		# A companion can block the way through a room well before its
 		# far threshold. Keep a body's width clear to each exit here.
 		for passage: WorldPassageArea2D in _map.static_nodes().passages:
 			if zone.contains_center(passage.global_position) and _approaches(origin, passage.global_position, spot):
 				return false
-		return true
-	return _map.floor_items.at_feet(location, origin, false, WorldMapNpcs.BESIDE, clear)
+		return off_the_door.call(spot)
+	var spot: Vector2 = origin
+	for open: Callable in [_leaves_open(character_id, origin), func(_at: Vector2) -> bool: return true]:
+		for tried: Array in [[WorldMapNpcs.BESIDE, off_every_way], [WorldMapNpcs.BESIDE, off_the_door], [FURTHER_ON, apart]]:
+			var clear := func(at: Vector2) -> bool: return (tried[1] as Callable).call(at) and open.call(at)
+			spot = _map.floor_items.at_feet(location, origin, false, tried[0], clear)
+			if clear.call(spot):
+				return spot
+	return spot
+
+
+## Whether a companion on a spot leaves the player at `origin` the ground about them: all they can walk to
+## now, everyone else standing where they do, stays within their reach, but for a corner. The spot is on that
+## ground too: one behind a wall shuts nothing, and the companion would run all the way round to it.
+func _leaves_open(character_id: StringName, origin: Vector2) -> Callable:
+	var grid := Grid.new(_map, Rect2(origin, Vector2.ZERO).grow(OPEN_REACH))
+	# _occupied() begins with the player.
+	var others: Array[Vector2] = _occupied(character_id).slice(1).filter(func(at: Vector2) -> bool: return at.distance_to(origin) < OPEN_REACH * 1.5)
+	var theirs: Dictionary[Vector2i, bool] = grid.reached(origin, others)
+	var known: Dictionary[Vector2, bool] = {}
+	return func(spot: Vector2) -> bool:
+		if not known.has(spot):
+			var left: Dictionary[Vector2i, bool] = grid.reached(origin, others + ([spot] as Array[Vector2]))
+			var lost: int = 0
+			for cell: Vector2i in theirs:
+				if not left.has(cell) and grid.center_of(cell).distance_to(spot) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x:
+					lost += 1
+			known[spot] = lost <= CORNER_CELLS and (theirs.has(grid.cell_of(spot)) or not grid.knows(spot))
+		return known[spot]
+
+
+## The nearest spot beside the player in `location` that nobody stands on, doorway or not.
+func spot_beside(character_id: StringName, location: WorldLocationState) -> Vector2:
+	return _map.floor_items.at_feet(location, _map.player_body.global_position, false, WorldMapNpcs.BESIDE, _apart_from_others(character_id))
+
+
+## Whether a spot is a body's width from everyone else.
+func _apart_from_others(character_id: StringName) -> Callable:
+	var others: Array[Vector2] = _occupied(character_id)
+	return func(spot: Vector2) -> bool:
+		return others.all(func(other: Vector2) -> bool: return spot.distance_to(other) >= MapPlacementValidator.CHARACTER_FOOTPRINT.x)
+
+
+## The way straight on into `zone` from each edge it shares with another within a stride of `point`
+## (the doorway someone standing there has just come through).
+func _ways_in(zone: WorldPhysicalZoneArea2D, point: Vector2) -> Array[Vector2]:
+	var ways: Array[Vector2] = []
+	var here: Rect2 = zone.global_rect()
+	for other: WorldPhysicalZoneArea2D in _map.physical_zones():
+		var there: Rect2 = other.global_rect()
+		if other == zone or not there.grow(DOORWAY_STRIDE).has_point(point):
+			continue
+		if there.end.x <= here.position.x + 1.0:
+			ways.append(Vector2.RIGHT)
+		elif there.position.x >= here.end.x - 1.0:
+			ways.append(Vector2.LEFT)
+		elif there.end.y <= here.position.y + 1.0:
+			ways.append(Vector2.DOWN)
+		elif there.position.y >= here.end.y - 1.0:
+			ways.append(Vector2.UP)
+	return ways
 
 
 ## The cells of `candidates` farther than SEAM_CLEAR from the zone's seams, maybe none.
@@ -618,6 +693,10 @@ class Grid:
 					return false
 		return true
 
+	## Whether the ground at `point` is known here: inside the outermost cells, which are solid whatever they are.
+	func knows(point: Vector2) -> bool:
+		return Rect2i(Vector2i.ONE, _size - Vector2i(2, 2)).has_point(cell_of(point))
+
 	func cell_of(point: Vector2) -> Vector2i:
 		return Vector2i(((point - _origin) / CELL).floor())
 
@@ -643,6 +722,32 @@ class Grid:
 				var cell := Vector2i(x, y)
 				if _astar.is_in_boundsv(cell) and center_of(cell).distance_to(point) < KEEP_CLEAR:
 					_astar.set_point_weight_scale(cell, 4.0)
+
+	## The free cells whoever stands at `from` can walk to with people standing at `others`.
+	func reached(from: Vector2, others: Array[Vector2]) -> Dictionary[Vector2i, bool]:
+		var taken: Dictionary[Vector2i, bool] = {}
+		var width: float = MapPlacementValidator.CHARACTER_FOOTPRINT.x
+		var reach: int = ceili(width / CELL)
+		for other: Vector2 in others:
+			var middle: Vector2i = cell_of(other)
+			for y: int in range(middle.y - reach, middle.y + reach + 1):
+				for x: int in range(middle.x - reach, middle.x + reach + 1):
+					if center_of(Vector2i(x, y)).distance_to(other) < width:
+						taken[Vector2i(x, y)] = true
+		var seen: Dictionary[Vector2i, bool] = {}
+		var start: Vector2i = _nearest_free(cell_of(from))
+		if start.x < 0:
+			return seen
+		seen[start] = true
+		var ahead: Array[Vector2i] = [start]
+		while not ahead.is_empty():
+			var cell: Vector2i = ahead.pop_back()
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next: Vector2i = cell + step
+				if not seen.has(next) and not taken.has(next) and _astar.is_in_boundsv(next) and not _astar.is_point_solid(next):
+					seen[next] = true
+					ahead.append(next)
+		return seen
 
 	## Cell centres from `from` to `to`, or empty. A start inside a body's width of
 	## a wall (a marker near one) leaves from the nearest free cell.

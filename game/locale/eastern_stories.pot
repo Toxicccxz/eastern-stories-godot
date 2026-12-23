@@ -34,7 +34,7 @@ msgstr ""
 msgid "设置"
 msgstr ""
 
-#: scenes/application/application_shell.tscn
+#: scenes/application/application_shell.tscn runtime/application/application_shell_controller.gd
 msgid "退出游戏"
 msgstr ""
 
@@ -5322,12 +5322,18 @@ msgstr ""
 msgid "有人正在替你做的事还没完，等一会儿再存档。"
 msgstr ""
 
+#. the window is being closed while the player is a ghost, under 退出游戏 / 取消: the game makes
 #: application/application_message_catalog.gd
-msgid "无法整理当前旅程以便存档。"
+msgid "做鬼的时候不自动存档。想留住现在，先取消，到「系统」里手动存一份。"
+msgstr ""
+
+#. native (DECISIONS「存档没成要说清楚」): the save's own check found two facts of the
+#: application/application_message_catalog.gd
+msgid "没能存档：这段旅程里有一处数据对不上，是哪一处已记入日志。"
 msgstr ""
 
 #: application/application_message_catalog.gd
-msgid "存档无法写入。"
+msgid "存档写不进磁盘。看看磁盘还有没有空间，存档文件是不是正被别的程序占着。"
 msgstr ""
 
 #: application/application_message_catalog.gd
@@ -5502,6 +5508,11 @@ msgstr ""
 
 #: application/items/item_handling_service.gd
 msgid "因为这样东西并不值钱，所以人们并不会注意到它的存在。"
+msgstr ""
+
+#. before a bag or a token ({item}) is gone for good (given to one who destroys it, taken by the story), the player takes out what is in it.
+#: application/items/item_handling_service.gd
+msgid "你先把{item}里的东西取了出来。"
 msgstr ""
 
 #: application/items/item_handling_service.gd runtime/world/landmarks/bury_landmark_policy.gd runtime/world/map/world_map_corpses.gd
@@ -11686,17 +11697,16 @@ msgid "%s的尸体"
 msgstr ""
 
 #: runtime/persistence/oldpine_game_runtime_host.gd
-msgid "自动存档失败"
+msgid "自动存档失败，原因已记入日志"
+msgstr ""
+
+#: runtime/persistence/oldpine_game_runtime_host.gd
+msgid "「决战前」存档没能存下，原因已记入日志"
 msgstr ""
 
 #. native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
 #: runtime/persistence/oldpine_game_runtime_host.gd
 msgid "已存下「决战前」存档"
-msgstr ""
-
-#. native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
-#: runtime/persistence/oldpine_game_runtime_host.gd
-msgid "「决战前」存档没能存下"
 msgstr ""
 
 #. native: the autosave could not be copied as the player died (DECISIONS「死前存档」).
@@ -28953,7 +28963,7 @@ msgstr ""
 
 #. guide.start paragraphs
 #: data/common/codex.json
-msgid "系统页里有三个存档位。换地图、打完一仗也会自动存一份，死了可以回到那里。"
+msgid "系统页里有三个存档位。换地图、打完一仗、关掉窗口时也会自动存一份，死了可以回到那里。"
 msgstr ""
 
 #. guide.start paragraphs
@@ -29871,7 +29881,7 @@ msgstr ""
 
 #. autosaved hint
 #: data/common/tips.json
-msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgid "刚才自动存了一份：换地图、打完一仗、关掉窗口都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr ""
 
 #. all title
@@ -30607,8 +30617,14 @@ msgid "东厢的瑷伦是守衣人。问她宝衣。"
 msgstr ""
 
 #. main.chapter4/keeper text
+#. main.chapter4/keeper/asked text
 #: data/story/chapter4.json
 msgid "瑷伦认了：衣在庄里，她守着，守了几百年——三十七岁的脸。宝衣不白给：接她三鞭，站着不倒，再谈。"
+msgstr ""
+
+#. main.chapter4/keeper/settled text
+#: data/story/chapter4.json
+msgid "没等瑷伦开口，宝衣已经有了去处。"
 msgstr ""
 
 #. main.chapter4/lashes objective
@@ -30617,8 +30633,14 @@ msgid "接瑷伦三鞭。倒了可以歇好再来。"
 msgstr ""
 
 #. main.chapter4/lashes text
+#. main.chapter4/lashes/stood text
 #: data/story/chapter4.json
 msgid "你接下了瑷伦的三鞭。她收起鞭子，问你一句：你拿它去做什么。"
+msgstr ""
+
+#. main.chapter4/lashes/spared text
+#: data/story/chapter4.json
+msgid "那三鞭，瑷伦没有抽。"
 msgstr ""
 
 #. main.chapter4/question objective
@@ -30654,6 +30676,11 @@ msgstr ""
 #. main.chapter4/question/unsure reward.deed
 #: data/story/chapter4.json
 msgid "对守衣人说，还不知道拿寒於宝衣做什么"
+msgstr ""
+
+#. main.chapter4/question/unasked text
+#: data/story/chapter4.json
+msgid "拿它去做什么，她也没有问。"
 msgstr ""
 
 #. main.chapter4/chest objective
@@ -30734,8 +30761,14 @@ msgid "进大堂，把兵部文书给县官程不平看。"
 msgstr ""
 
 #. main.chapter5/hear text
+#. main.chapter5/hear/asked text
 #: data/story/chapter5.json
 msgid "程不平看得出文书是真的，可要动兵部的人，须有人证——印是谁盖的，人去了哪，得有人在堂上说。他指了一个人：福林酒楼里日日发呆、丢了箱子的武官，姓陈。"
+msgstr ""
+
+#. main.chapter5/hear/tried text
+#: data/story/chapter5.json
+msgid "程不平看过文书和抄本：印是兵部的，令不是先帝的。案子当堂就审了。"
 msgstr ""
 
 #. main.chapter5/chen objective
@@ -30941,6 +30974,16 @@ msgstr ""
 msgid "和王府骁将郭承约好夜里潜入工地"
 msgstr ""
 
+#. main.chapter6/fetch objective
+#: data/story/chapter6.json
+msgid "去王府前院东边的校场叫上郭承。他点六骑，跟着你去工地。"
+msgstr ""
+
+#. main.chapter6/fetch text
+#: data/story/chapter6.json
+msgid "郭承冲校场吼了一声，六个人应声出列。六骑听你的，他跟着你走。"
+msgstr ""
+
 #. main.chapter6/site objective
 #: data/story/chapter6.json
 msgid "去草原东边兵部的工地（出马市东门，过帐篷营地和草原）。借了兵的，郭承跟着你，白天就去；约好潜入的，先在营地的篝火边等到天黑。"
@@ -30953,7 +30996,7 @@ msgstr ""
 
 #. main.chapter6/raid objective
 #: data/story/chapter6.json
-msgid "踏平工地：打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
+msgid "踏平工地：郭承到了栅栏门前，六骑就冲进来（他没跟上来的，回去找他，他在你们分开的地方等着）。打倒白衣武官、队长裴照和监工吕隼，打开民夫棚前的枷锁。"
 msgstr ""
 
 #. main.chapter6/raid text
@@ -30977,8 +31020,14 @@ msgid "回马市问大秦剑手卢卡「会首」——他们那边也传说一�
 msgstr ""
 
 #. main.chapter6/luca text
+#. main.chapter6/luca/asked text
 #: data/story/chapter6.json
 msgid "卢卡说他的会首安敦在番坊，番坊的人知道那个鬼的事。番坊在海边：从玉螺湖村出忘情谷，走海崖道。"
+msgstr ""
+
+#. main.chapter6/luca/knew text
+#: data/story/chapter6.json
+msgid "番坊你已经去过了：浪人替你偷出了铜牒，市舶司把大秦人清了出去。会首安敦戴着枷，在番坊的码头。"
 msgstr ""
 
 #. main.chapter7 summary
@@ -33974,6 +34023,11 @@ msgstr ""
 msgid "铁盾会院子西头的盾坊里，漆盾的女人朝你的盾看了一眼。"
 msgstr ""
 
+#. region.shield_workshop lapses.text
+#: data/story/region_shield_workshop.json
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。盾坊空了，这一课没能学完。"
+msgstr ""
+
 #. region.shield_workshop/ask objective
 #: data/story/region_shield_workshop.json
 msgid "在盾坊问莉维娅「盾」。"
@@ -34449,6 +34503,11 @@ msgstr ""
 #. region.cliff_night summary
 #: data/story/region_cliff_hut.json
 msgid "莉维娅想把丈夫留下的旧盾扔进海里。你答应瞒着安敦，陪她上崖。"
+msgstr ""
+
+#. region.cliff_night lapses.text
+#: data/story/region_cliff_hut.json
+msgid "大秦人被清出了番坊，莉维娅跟着会里的人上了船。崖上的事，就停在了这里。"
 msgstr ""
 
 #. region.cliff_night/shields objective
@@ -35582,6 +35641,11 @@ msgstr ""
 msgid "宝衣挡完了湖底那一口黑焰，烧成了灰。"
 msgstr ""
 
+#. faction.latemoon/robe_way/iced text
+#: data/story/faction_latemoon.json
+msgid "瑷伦和宝衣留在了湖底的冰里。东厢空着。"
+msgstr ""
+
 #. faction.latemoon/robe_way/kept text
 #: data/story/faction_latemoon.json
 msgid "宝衣在瑷伦身上。庄里一切如旧。"
@@ -35644,7 +35708,7 @@ msgstr ""
 
 #. faction.latemoon/where/study text
 #: data/story/faction_latemoon.json
-msgid "宝衣没有出庄，那一夜没有来。她还在内书房里，蒙着面。"
+msgid "瑷伦守住了宝衣，那一夜没有来。老妇的女儿还在内书房里，蒙着面。"
 msgstr ""
 
 #. faction.latemoon/where/grove text
@@ -52953,6 +53017,16 @@ msgstr ""
 msgid "出了庄门的衣，不是晚月庄的了。拿走吧。"
 msgstr ""
 
+#. latemoon.npc.room.elon accept_object.say
+#: data/latemoon/npcs.json
+msgid "衣先拿着。我问你的那句，你还没答：你拿它去做什么？"
+msgstr ""
+
+#. latemoon.npc.room.elon accept_object.say
+#: data/latemoon/npcs.json
+msgid "衣先收好，我不接。该问的你还没问，该接的你还没接。"
+msgstr ""
+
 #. latemoon.npc.room.elon accept_object.lines.say
 #: data/latemoon/npcs.json
 msgid "我守到决战那日。到时候你来叫我，我跟你下湖底。"
@@ -53201,6 +53275,11 @@ msgstr ""
 #. native.npc.annie_yard accept_object.say
 #: data/latemoon/npcs.json data/native/npcs.json
 msgid "出了庄的衣，不必再拿来给我看。"
+msgstr ""
+
+#. latemoon.npc.room.annihi accept_object.say
+#: data/latemoon/npcs.json
+msgid "守衣人还没松口，这衣就不算你的。先去东厢问过她，再拿来给我。"
 msgstr ""
 
 #. latemoon.npc.room.annihi accept_object.lines.emote
@@ -63141,6 +63220,12 @@ msgstr ""
 #: data/village/world.json
 msgid ""
 "你把穿灵收在身边，剑身上的霜一点一点化了。你练的是拳，空着手迎上去。\n"
+msgstr ""
+
+#. village.seal_altar.pull act.acts.steps.own_lines.line
+#: data/village/world.json
+msgid ""
+"你把穿灵收在身边，剑身上的霜一点一点化了。你使惯的不是剑，握紧自己的兵器迎上去。\n"
 msgstr ""
 
 #. village.seal_altar.pull act.acts.steps.line
@@ -74193,6 +74278,11 @@ msgstr ""
 
 #. native.npc.luca inquiry.路费.rules.say
 #: data/guanbei/npcs.json
+msgid "不用了。官府的船，不收钱。"
+msgstr ""
+
+#. native.npc.luca inquiry.路费.rules.say
+#: data/guanbei/npcs.json
 msgid "到了。走了一个月。"
 msgstr ""
 
@@ -76741,6 +76831,18 @@ msgstr ""
 #. guanbei.sheds.shackles act.acts.steps.line
 #: data/guanbei/world.json
 msgid ""
+"吕隼还站着，名册塞在怀里，刀横在你和木桩中间。先打。\n"
+msgstr ""
+
+#. guanbei.sheds.shackles act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
+"六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\n"
+msgstr ""
+
+#. guanbei.sheds.shackles act.acts.steps.line
+#: data/guanbei/world.json
+msgid ""
 "白衣武官还站着。先打。\n"
 msgstr ""
 
@@ -77777,6 +77879,12 @@ msgid "三十个里的一个。他看见了——那个鬼的头，怎么封的�
 msgstr ""
 
 #. native.npc.andun inquiry.铜牒.rules.say
+#. native.npc.andun inquiry.站大秦人.rules.say
+#: data/fanfang/npcs.json
+msgid "你去了鬼笠馆。……没有话说。"
+msgstr ""
+
+#. native.npc.andun inquiry.铜牒.rules.say
 #: data/fanfang/npcs.json
 msgid "牒在你手里。读了，再还我们一个人情——冯禄来的时候，站在门口。"
 msgstr ""
@@ -77839,11 +77947,6 @@ msgstr ""
 #. native.npc.andun inquiry.站大秦人.rules.say
 #: data/fanfang/npcs.json
 msgid "你站了我们这边。去祠里，火前说真话。"
-msgstr ""
-
-#. native.npc.andun inquiry.站大秦人.rules.say
-#: data/fanfang/npcs.json
-msgid "你去了鬼笠馆。……没有话说。"
 msgstr ""
 
 #. native.npc.andun inquiry.站大秦人.rules.lines.emote
@@ -87264,6 +87367,7 @@ msgstr ""
 
 #. native.npc.lihong_weak fight_deferred
 #. native.npc.lihong_ashore fight_deferred
+#. native.npc.lihong_finale fight_deferred
 #: data/native/npcs.json
 msgid "她连抬手的力气都没有。你下不去手。"
 msgstr ""
@@ -89099,6 +89203,11 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "安妮儿站在八仙桌旁，没有坐。她还是西厢里那身素衣，门外吹进来的风，吹不动她的衣角。\n"
+msgstr ""
+
+#. native.npc.annie_yard accept_object.say
+#: data/native/npcs.json
+msgid "守衣人还没松口，这衣就不算你的。先回晚月庄，去东厢问过她。"
 msgstr ""
 
 #. native.npc.annie_yard accept_object.lines.say

@@ -218,13 +218,21 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					continue
 				var made: StringName = step.item_id if step.pick.is_empty() else step.pick[clampi(int(draw.call(step.pick.size())), 0, step.pick.size() - 1)]
 				# 成长曲线 C: `wield` puts the weapon in hand, in place of one held; trained bare hands (a fist
-				# art enabled, nothing held) stay empty. One who only put their sword away is given it.
-				var bare: bool = step.wield and CombatPowerRules.trained_bare_hands(_player.state)
+				# art enabled, nothing held) stay empty. One who only put their sword away is given it. One
+				# who holds another kind of weapon and knows it better keeps that, and who has it in the bag
+				# draws it: the bag cannot be opened in the fight that follows.
+				var own: bool = step.wield and _own_weapon_in_hand(GameContent.catalog().item(made).weapon_skill_type)
+				var bare: bool = step.wield and not own and CombatPowerRules.trained_bare_hands(_player.state)
+				var gift_lines: Array[NpcLine] = step.lines
+				if bare and not step.bare_lines.is_empty():
+					gift_lines = step.bare_lines
+				elif own and not step.own_lines.is_empty():
+					gift_lines = step.own_lines
 				var made_id: StringName = _map.give_new_item_to_player(made)
 				if not step.unless_temp.is_empty():
 					_player.temp_marks[step.unless_temp] = 1
 				var gift_page: bool = false
-				for line: NpcLine in step.bare_lines if bare and not step.bare_lines.is_empty() else step.lines:
+				for line: NpcLine in gift_lines:
 					said.append(line.colored(npc_name, respect))
 					if read_whole:
 						spoken.append(said[-1].text)
@@ -240,7 +248,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					var feet: String = _map.floor_items.at_feet_line(made_id, GameContent.catalog().item(made_item.item_definition_id))
 					if not feet.is_empty():
 						said.append(ColoredLine.new(feet))
-					elif step.wield and not bare and not _wield_given(made_id):
+					elif step.wield and not bare and not own and not _wield_given(made_id):
 						push_error("the act could not put %s in the player's hand" % made)
 			ScriptedAct.Kind.COMES:
 				var comer: NpcRuntimeState = _map.npcs.first_npc_in_zone(step.npc_id, step.zone_id, true)
@@ -635,7 +643,7 @@ func _close_door(npc: NpcRuntimeState, hears: bool) -> void:
 ## `give`'s `wield` (DECISIONS「穿灵在手」): the weapon `item_id` the player was just given goes into
 ## their hand; what they held goes back into the bag (unwield, as the 装备 page does). Whether it is
 ## in hand now. Not called for trained bare hands (成长曲线 C: one who fights with a fist art keeps
-## to it).
+## to it), nor for one who knows the other kind of weapon they hold better.
 func _wield_given(item_id: StringName) -> bool:
 	var adapter := OldPineEquipmentInteractionAdapter.new()
 	for held: EquippedWeaponRef in [_player.state.equipment.primary_weapon(), _player.state.equipment.secondary_weapon()]:
@@ -646,6 +654,32 @@ func _wield_given(item_id: StringName) -> bool:
 	if _map.runtime_player_body() != null:
 		_map.runtime_player_body().refresh_runtime_state()
 	return primary != null and primary.instance_id == item_id
+
+
+## Whether the player meets the fight with a weapon of their own, of another kind than `skill_type` and known
+## better: the one in hand, or with nothing in hand the best of those in the bag, drawn now (the one they
+## know best, of two alike the one that hits harder; not a handful of darts). One who fights with trained
+## bare hands draws only what they know better than their fists.
+func _own_weapon_in_hand(skill_type: StringName) -> bool:
+	var state: CharacterState = _player.state
+	if CombatPowerRules.knows_held_weapon_better(state, skill_type):
+		return true
+	if not state.equipment.is_primary_hand_empty():
+		return false
+	var trained: bool = CombatPowerRules.trained_bare_hands(state)
+	var own: Array[StringName] = []
+	var worth: Dictionary[StringName, Vector2i] = {}
+	for item_id: StringName in _map.inventory_state().direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, _player.character_id)):
+		var item: ItemInstance = _map.item_instance_index().resolve(item_id)
+		var content: ItemContentDefinition = null if item == null else GameContent.catalog().item(item.item_definition_id)
+		if content == null or content.category != ItemContentDefinition.CATEGORY_WEAPON or content.stack_definition() != null:
+			continue
+		var kind: StringName = content.weapon_skill_type
+		if CombatPowerRules.knows_better(state, kind, skill_type) and not (trained and not CombatPowerRules.knows_better(state, kind, SkillIds.UNARMED)):
+			own.append(item_id)
+			worth[item_id] = Vector2i(state.skills.effective_level(kind), content.weapon_damage)
+	own.sort_custom(func(a: StringName, b: StringName) -> bool: return worth[a] > worth[b])
+	return own.any(func(item_id: StringName) -> bool: return _wield_given(item_id))
 
 
 ## An inquiry answer's `takes` (东方神教 B, DECISIONS「收走」): as an act's `take`.
@@ -676,10 +710,14 @@ func _take_from_player(definition_id: StringName) -> void:
 		var item: ItemInstance = _map.item_instance_index().resolve(item_id)
 		if item == null or item.item_definition_id != definition_id:
 			continue
-		if not _map.floor_items.use_up_one(item_id, ItemLifecycleOwnerContext.new(_player.character_id, _player.state.equipment, _player.armor)):
+		# What was in it (silver in the 杀手令牌) stays the player's, who is told so.
+		var told: Array[String] = []
+		if not ItemHandlingService.empty_into_hands(_map.floor_items.item_authorities(), item_id, told) or not _map.floor_items.use_up_one(item_id, ItemLifecycleOwnerContext.new(_player.character_id, _player.state.equipment, _player.armor)):
 			push_error("could not take %s from the player" % definition_id)
-		elif _map.hud() != null and _map.hud().inventory_is_open() and _map.session != null:
-			_map.hud().show_inventory(_map.session.player_inventory_rows())
+		elif _map.hud() != null:
+			_map.hud().append_log_lines(told)
+			if _map.hud().inventory_is_open() and _map.session != null:
+				_map.hud().show_inventory(_map.session.player_inventory_rows())
 		return
 
 

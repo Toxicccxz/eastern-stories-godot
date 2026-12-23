@@ -126,8 +126,8 @@ static func chapter4_kept(session: WorldSessionController) -> void:
 	chapter3_rescued(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper",
-		"main.chapter4/lashes", "main.chapter4/question/slay", "main.chapter4/chest", "main.chapter4/choice/keep", "main.chapter4#done",
+		"main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper/asked",
+		"main.chapter4/lashes/stood", "main.chapter4/question/slay", "main.chapter4/chest", "main.chapter4/choice/keep", "main.chapter4#done",
 	]:
 		_write(state, key)
 	for mark: String in ["潘军禅说了宝衣", "安妮儿说了等", "瑷伦说了三鞭", "接下了瑷伦三鞭", "答瑷伦：斩鬼", "瑷伦说了冰匣", "dance_yu_fong", "冰匣开了", "瑷伦守到决战", "宝衣一章"]:
@@ -140,8 +140,8 @@ static func chapter4_taken(session: WorldSessionController) -> void:
 	chapter3_chased(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter4#started", "main.chapter4/lead/nan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper",
-		"main.chapter4/lashes", "main.chapter4/question/unsure", "main.chapter4/chest", "main.chapter4/choice/take", "main.chapter4#done",
+		"main.chapter4#started", "main.chapter4/lead/nan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper/asked",
+		"main.chapter4/lashes/stood", "main.chapter4/question/unsure", "main.chapter4/chest", "main.chapter4/choice/take", "main.chapter4#done",
 	]:
 		_write(state, key)
 	for mark: String in ["南危水说了宝衣", "安妮儿说了等", "瑷伦说了三鞭", "接下了瑷伦三鞭", "答瑷伦：不知", "瑷伦说了冰匣", "冰匣开了", "芳绫跟你去了", "芳绫替你跳了", "带走了宝衣", "宝衣一章", "瑷伦叹过", "神教杀手倒了", "放过了神教杀手", "老妇说了拦", "安妮儿记下了"]:
@@ -156,7 +156,7 @@ static func chapter5_escorted(session: WorldSessionController, letter: bool = tr
 	chapter4_kept(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear", "main.chapter5/chen", "main.chapter5/copy",
+		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear/asked", "main.chapter5/chen", "main.chapter5/copy",
 		"main.chapter5/guard", "main.chapter5/choice/escort", "main.chapter5/trial", "main.chapter5#done",
 	]:
 		_write(state, key)
@@ -172,7 +172,7 @@ static func chapter5_released(session: WorldSessionController, letter: bool = tr
 	chapter4_taken(session)
 	var state: CharacterState = session.player_runtime().state
 	for key: String in [
-		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear", "main.chapter5/chen", "main.chapter5/copy",
+		"main.chapter5#started", "main.chapter5/drum", "main.chapter5/hear/asked", "main.chapter5/chen", "main.chapter5/copy",
 		"main.chapter5/guard", "main.chapter5/choice/release", "main.chapter5/trial", "main.chapter5#done",
 	]:
 		_write(state, key)
@@ -221,6 +221,8 @@ static func chapter6_planned(session: WorldSessionController, raid: bool = true,
 static func chapter6_site_done(session: WorldSessionController, raid: bool = true, chased: bool = false) -> void:
 	chapter6_planned(session, raid, chased)
 	var state: CharacterState = session.player_runtime().state
+	if raid:
+		_write(state, "main.chapter6/fetch")
 	_write(state, "main.chapter6/site")
 	_write(state, "main.chapter6/raid" if raid else "main.chapter6/sneak")
 	# The raid's 枷锁 (guanbei/world.json guanbei.sheds.shackles) writes its four marks; the sneak's 走！ (郭承's
@@ -337,7 +339,7 @@ static func _take(session: WorldSessionController, item_id: StringName) -> void:
 static func chapter6_done(session: WorldSessionController, raid: bool = true, chased: bool = false) -> void:
 	chapter6_site_done(session, raid, chased)
 	var state: CharacterState = session.player_runtime().state
-	for key: String in ["main.chapter6/luca", "main.chapter6#done"]:
+	for key: String in ["main.chapter6/luca/asked", "main.chapter6#done"]:
 		_write(state, key)
 	for mark: String in ["卢卡说了鬼", "卢卡说了番坊", "关北一章"]:
 		_mark(state, mark)

@@ -225,6 +225,29 @@ func step_aside(body: WorldCharacterBody2D) -> bool:
 	return _map.npc_idle.step_aside(npc, body)
 
 
+## Whether someone the player leans on lets them through where they stand, no step aside (DECISIONS
+## 「同伴不堵门」: in a doorway a step only shuts its other half): one who goes along with them, one
+## who did and was told to wait off their own spot, one lying senseless. Nobody in a fight.
+func lets_past(body: WorldCharacterBody2D) -> bool:
+	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(body.character_id)
+	if npc == null or not npc.exists_in_map or npc.relationship.is_fighting():
+		return false
+	if npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS or npc.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER):
+		return true
+	var hooks: NpcHooks = npc.definition().hooks()
+	return hooks != null and hooks.follows_every_way and off_their_place(body)
+
+
+## Whether the story, a scene or their own feet left someone standing somewhere other than their
+## own spot: they may be in a doorway the map keeps clear. One in a fight stays where they are.
+func off_their_place(body: WorldCharacterBody2D) -> bool:
+	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(body.character_id)
+	if npc == null or not npc.exists_in_map or npc.relationship.is_fighting():
+		return false
+	var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(npc.spawn_point_id)
+	return marker == null or marker.global_position.distance_to(body.global_position) > MapPlacementValidator.CHARACTER_FOOTPRINT.x
+
+
 ## The NPCs' chat, greetings and call_outs, made on first use (a request may come
 ## before the first beat).
 func npc_ambience() -> NpcAmbience:
@@ -952,8 +975,12 @@ func _followers_follow(left_zone_id: StringName, zone_id: StringName) -> void:
 		var spot: Vector2 = npc_walker().follower_spot(npc.character_id, location)
 		npc_walker().cancel(npc.character_id)
 		# No way through (a door shut behind the player): it stays behind, as go.c's
-		# valid_leave() would keep it; one that follows every way (F2) is simply beside them.
-		if not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot, _map.player_body.global_position):
+		# valid_leave() would keep it; one that follows every way (F2) is simply beside them. Where the
+		# spot clear of the doorway has no way to it, any free one beside the player will do.
+		if (
+			not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), spot, _map.player_body.global_position)
+			and not npc_walker().walk_to(npc.character_id, body, _map.physical_zone(left_zone_id), _map.physical_zone(zone_id), npc_walker().spot_beside(npc.character_id, location), _map.player_body.global_position)
+		):
 			if follows_every_way(npc):
 				lead_followers(left_zone_id, zone_id)
 			continue

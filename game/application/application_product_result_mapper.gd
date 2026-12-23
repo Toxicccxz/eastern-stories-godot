@@ -90,7 +90,13 @@ static func runtime_result(
 		)
 	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.SAVE_BLOCKED:
 		return _save_blocked(operation, result.eligibility)
-	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED:
+	# Refused before the disk had a say (too large to be a save, a value no file can hold): the journey's
+	# fault, not the disk's. The log says which.
+	var unwritable: bool = (
+		operation == ApplicationOperationResult.Operation.SAVE and result.outcome == OldPineRuntimeSaveLoadResult.Outcome.REPOSITORY_FAILED
+		and result.repository != null and not result.repository.of_the_disk()
+	)
+	if result.outcome == OldPineRuntimeSaveLoadResult.Outcome.CAPTURE_FAILED or unwritable:
 		return ApplicationOperationResult.new(
 			operation,
 			ApplicationOperationResult.Outcome.SAVE_CAPTURE_FAILURE,
@@ -180,4 +186,7 @@ static func _save_blocked(
 		OldPineSaveEligibilityResult.Outcome.NPC_WORKING:
 			outcome = ApplicationOperationResult.Outcome.SAVE_BLOCKED_COMBAT_OR_ACTION
 			message_key = &"save.blocked.npc_working"
+		OldPineSaveEligibilityResult.Outcome.GHOST:
+			outcome = ApplicationOperationResult.Outcome.SAVE_BLOCKED_LIFECYCLE
+			message_key = &"save.blocked.ghost"
 	return ApplicationOperationResult.new(operation, outcome, message_key)

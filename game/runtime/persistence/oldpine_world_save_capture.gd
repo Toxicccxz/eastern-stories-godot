@@ -56,9 +56,11 @@ func capture(
 	var armor_sources: Array[NativeCharacterArmorSource] = [
 		NativeCharacterArmorSource.new(player.character_id, player.armor),
 	]
+	var saved_people: Dictionary[StringName, bool] = {player.character_id: true}
 	for npc: NpcRuntimeState in session.world_npcs():
 		if OldPineSaveEligibility.left_out(npc):
 			continue
+		saved_people[npc.character_id] = true
 		equipment_sources.append(
 			NativeCharacterEquipmentSource.new(
 				npc.character_id,
@@ -263,6 +265,12 @@ func capture(
 			)
 			floor_snapshots.append(Values.FloorItemSnapshot.new(item_id, _location_snapshot(location), _position_snapshot(lies)))
 
+	# Whom the save leaves out takes along what they carry.
+	var items: NativeItemStateSnapshot = item_capture.take_snapshot()
+	var gone: Dictionary[StringName, bool] = items.held_by_nobody(saved_people)
+	if not gone.is_empty():
+		items = items.without(gone)
+
 	var snapshot: GameSaveSnapshot = GameSaveSnapshot.new(
 		Values.GameSaveMetadata.new(
 			GameSaveSnapshot.FORMAT_ID,
@@ -277,7 +285,7 @@ func capture(
 		player_snapshot,
 		npc_snapshots,
 		corpse_snapshots,
-		item_capture.take_snapshot(),
+		items,
 		session.combat_random_source().capture_random_state(),
 		session.npc_random_source().capture_random_state(),
 		session.world_interaction_random_source().capture_random_state(),

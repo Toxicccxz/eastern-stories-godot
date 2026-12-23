@@ -52,13 +52,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures}
 
 
-## Who a save may find next door on another map: one that wanders (in a mood too: 刘老农's
-## grief walks him out of 刘家小房), one a COMES act calls over (the 瓜农 out of his 瓜棚);
-## not the inn's waiter, who never leaves.
+## Whom a save may find on another map with nothing to note: one that wanders next door (in a mood
+## too: 刘老农's grief walks him out of 刘家小房), one a COMES act calls over (the 瓜农 out of his 瓜棚; 颜违
+## to wherever 潘军禅 is); not the inn's waiter, who never leaves.
 func _test_who_leaves_home() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	_check(OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"village.npc.oldliu"), &"village.home", &"village.littlegarden"), "刘老农 in his grief may be in the garden (a mood's random_move)")
 	_check(OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"village.npc.meloner"), &"village.melonguard", &"village.melonfarm"), "the 瓜农 may be in the 瓜地 (called over)")
+	_check(OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"waterfog.npc.elder7"), &"waterfog.forehall", &"waterfog.guildhall"), "颜违 may be in the 正厅, two maps from his 前厅 (潘军禅's scene)")
 	_check(not OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"snow.npc.waiter"), &"snow.inn.main_floor", &"snow.square"), "the waiter never leaves the inn")
 
 	var guardian: NpcDefinition = catalog.npc(&"native.npc.rong_suzhen")
@@ -221,17 +222,16 @@ func _test_save_on_the_way(tree: SceneTree, session: WorldSessionController) -> 
 			_check(fresh.world_map_of(SnowWorldDefinitions.INN_MAP_ID).find_resident_npc(npc.character_id) != null and fresh.world_map_of(SnowWorldDefinitions.OUTDOOR_MAP_ID).find_resident_npc(npc.character_id) == null, "saved through the door (its 往西离开 was told): Continue has it in the inn")
 			fresh.free()
 			await tree.process_frame
-		# A save that puts one who never wanders on another map is refused (the inn's waiter on the square).
+		# A save that has one who never leaves home on another map (the inn's waiter on the square) is taken as
+		# it is, and noted (DECISIONS「存档只为要紧的事拒收」).
 		var data: Dictionary = JSON.parse_string(GameSaveJsonCodec.encode(snapshot).text)
 		for record: Dictionary in data["npc_spawn_states"]:
-			if String(record["spawn_point_id"]).contains("waiter"):
+			if String(record["spawn_point_id"]) == "snow.inn.main_floor.inn.waiter.1":
 				record["world_location"] = {"region_id": "snow", "map_id": "snow.outdoor", "zone_id": "snow.square", "combat_location_id": "snow.square"}
 				record["map_position"] = {"x": 96.0, "y": 96.0}
 		var edited: GameSaveResult = GameSaveJsonCodec.decode(JSON.stringify(data))
-		var refused: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(edited.snapshot, tree.root) if edited.succeeded() else null
-		_check(refused != null and not refused.succeeded() and refused.outcome == OldPineWorldRestoreResult.Outcome.INCONSISTENT_SPAWN_STATE, "the waiter on the square is refused")
-		if refused != null and refused.succeeded():
-			refused.candidate.free()
+		var taken: OldPineWorldRestoreResult = OldPineWorldRestoreComposition.prepare(edited.snapshot) if edited.succeeded() else null
+		_check(taken != null and taken.outcome == OldPineWorldRestoreResult.Outcome.SUCCESS and taken.preparation.notes.size() == 1 and taken.preparation.notes[0].contains("waiter") and taken.preparation.notes[0].contains("snow.square"), "the waiter on the square is taken, and noted: %s" % [[] if taken == null or taken.preparation == null else taken.preparation.notes])
 	# A door shut across its way meanwhile (TEST-ONLY: one put on the inn's portal): a save
 	# leaves it on the square, as the walk's end would (finish_departures()).
 	var catalog: ContentCatalog = GameContent.catalog()

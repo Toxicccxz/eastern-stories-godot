@@ -121,11 +121,13 @@ func _test_chapter_ends() -> void:
 		_check(_heard(state, LUO_CITY, "作证", "重开") and state.marks.has("庾子建的案子又开了") and not state.marks.has("骆建章判了流放"), "%s: the case reopened" % chapter)
 		_check(state.marks.has("供状送了乔阴") and not state.marks.has("李信的账送了乔阴"), "%s: the 供状 sent to 乔阴" % chapter)
 		state.marks["程不平写了信"] = 1
+		# DECISIONS「主线换个先后也走得通」: the 供状 sent first does not shut the 官府 line's door.
+		_check(_listed(state, CHENG, "捕快") and _heard(state, CHENG, "捕快", "陈显祖那件案子") and state.marks.has("做了乔阴捕快"), "%s: 作证 first, then 捕快 — the 腰牌 all the same" % chapter)
 		_check(_heard(state, CHENG, "捕快", "骆建章的供状") and not _heard(state, CHENG, "捕快", "天驼关的账"), "%s: 程不平 on the 供状 alone" % chapter)
 		_check(_card_says(state, &"choyin", "骆建章的一张供状") and not _card_says(state, &"choyin", "天驼关那本账") and _card_says(state, &"choyin", "还是骆云舟一个人"), "%s: the 乔阴 card" % chapter)
 		_check(_card_says(state, &"city", "乔阴县衙也有一份") and not _card_says(state, &"city", "收在袖子里") and not _card_says(state, &"city", "流放"), "%s: the 京师 card" % chapter)
 	# 官府 B's 李信 heard, then the 皇叔's way (his ledger never sent): only the 供状 goes to 乔阴.
-	state = _fresh(["骆家兄弟见了面", "皇叔的通缉解了", "李信说了那三天的账", "程不平写了信"])
+	state = _fresh(["骆家兄弟见了面", "皇叔的通缉解了", "李信说了那三天的账", "程不平写了信", "做了乔阴捕快"])
 	_check(_heard(state, LUO_CITY, "作证", "重开") and _heard(state, CHENG, "捕快", "骆建章的供状") and not _heard(state, CHENG, "捕快", "天驼关的账") and not _card_says(state, &"choyin", "天驼关那本账"), "李信's ledger heard but not sent: 程不平 and the card speak of the 供状 only")
 	# Both sent (官府 B's ledger, then the 供状): 程不平 has both, the card says both.
 	state = _fresh(["程不平写了信", "庾子建的案子又开了", "李信的账送了乔阴", "供状送了乔阴", "骆建章作了证"])
@@ -316,9 +318,13 @@ func _holds(state: CharacterState, condition_id: String) -> bool:
 
 
 ## Asks `npc` `topic` as the rules decide (TEST-ONLY: the marks the answer sets set on the state).
+## A 捕快 of 乔阴 carries the 腰牌 程不平 gave them (without it he first gives another).
 func _heard(state: CharacterState, npc: StringName, topic: String, part: String) -> bool:
 	var talk: NpcTalk = GameContent.catalog().npc(npc).talk()
-	var rule: NpcInquiryRule = NpcInquiryRule.decide(talk.inquiry_rules(topic), state.marks)
+	var carried: Array[String] = []
+	if state.marks.has("做了乔阴捕快"):
+		carried.append("捕快腰牌")
+	var rule: NpcInquiryRule = NpcInquiryRule.decide(talk.inquiry_rules(topic), state.marks, null, &"", &"", 0, {}, carried)
 	if rule == null:
 		return false
 	if not rule.mark_asker.is_empty():

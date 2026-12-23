@@ -38,8 +38,9 @@ func _process(delta: float) -> void:
 	var held: bool = session != null and session.is_initialized() and session.scene_held()
 	_reading_on = held or (_reading_on and _ui.dialogue_box.is_open())
 	var wanted: float = 1.0 if seconds > 0.0 and _reading_on else 0.0
-	# 系统 over a scene holds the bars where they are.
-	if is_equal_approx(progress, wanted) or get_tree().paused:
+	# 系统 over a scene holds the bars where they are. Not "about there": a hair of cover left over at the end
+	# is a cover (scene_covered()), and the toasts would wait under it for good.
+	if progress == wanted or get_tree().paused:
 		return
 	progress = wanted if seconds <= 0.0 else move_toward(progress, wanted, delta / seconds)
 	if _ui != null:

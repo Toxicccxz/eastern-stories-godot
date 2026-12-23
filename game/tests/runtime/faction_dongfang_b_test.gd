@@ -147,6 +147,8 @@ func _test_truth_spared_annie(tree: SceneTree, session: WorldSessionController) 
 	_check(steps < RealFight.MAX_STEPS and RealFight.player_stands(session), "the 道士 fought to the end, the player standing (%d steps; 气 %d/%d)" % [steps, state.vitality.current, state.vitality.maximum])
 	session.record_journal()
 	_check(state.marks.get("量水的道士倒了", 0) == 1, "beaten: 量水的道士倒了")
+	var next: StoryQuestDefinition.Target = StoryQuestLog.current_step(state, quest).target_for(state.marks)
+	_check(StoryQuestLog.current_step(state, quest).step_id == &"three" and next.zone_id == PASS and next.npc_ids.size() == 1 and next.npc_ids[0] == PAINTER, "the arrow goes on to the one still to be found, not back to the 稻田 (%s)" % next.zone_id)
 	# The 画吏 at 黄石隘口: fought, spared, his drawing on the ground.
 	var gorge: WorldMapController = MapPlaces.enter(session, PASS, PASS_POINT)
 	await _settle(tree)
@@ -200,9 +202,14 @@ func _test_truth_spared_annie(tree: SceneTree, session: WorldSessionController) 
 	# DECISIONS「东方神教 B」: the 安妮儿 of the 场院 takes the 宝衣 too, as the 西厢's does (第四章 must not stop).
 	var robe: StringName = yard.give_new_item_to_player(&"native:latemoon/cold_robe") # TEST-ONLY: 第四章's 宝衣 in hand
 	_check(not robe.is_empty() and yard.select_npc(annie.character_id), "the 宝衣 carried to the 场院's 安妮儿")
+	# DECISIONS「主线换个先后也走得通」: not before 瑷伦 has said where it lay (第四章 would stop at her).
+	var too_soon: ItemHandlingResult = yard.give_to_selected(robe)
+	_check(too_soon != null and not too_soon.done() and too_soon.lines.any(func(line: String) -> bool: return line.contains("去东厢问过她")) and not state.marks.has("宝衣给了安妮儿") and not _carried(session, &"native:latemoon/cold_robe").is_empty(), "too soon: she sends the player to the 东厢 (%s)" % [[] if too_soon == null else too_soon.lines])
+	state.marks["瑷伦说了冰匣"] = 1 # TEST-ONLY: 瑷伦's question answered (第四章)
 	var robe_given: ItemHandlingResult = yard.give_to_selected(robe)
 	_check(robe_given != null and robe_given.done() and state.marks.get("宝衣给了安妮儿", 0) == 1 and _carried(session, &"native:latemoon/cold_robe").is_empty(), "the 场院's 安妮儿 takes the 宝衣: 宝衣给了安妮儿 (%s)" % [[] if robe_given == null else robe_given.lines])
 	state.marks.erase("宝衣给了安妮儿") # TEST-ONLY: the rest of this way is played without it
+	state.marks.erase("瑷伦说了冰匣")
 	god = _first(session, YARD, GOD)
 	_check(yard.select_npc(annie.character_id) and yard.ask_topics_selected().has("教主") and annie.definition().talk().confirm_applies("教主", state.marks) and god.definition().talk().confirm_applies("教主", state.marks), "教主 on both, asked first")
 	_check(not MapAtlas.takes_students(catalog.npc(ANNIE), state), "before the split 安妮儿 is no master on the 沙盘")

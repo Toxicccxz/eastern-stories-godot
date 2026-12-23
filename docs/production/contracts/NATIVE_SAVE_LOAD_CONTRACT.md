@@ -113,6 +113,32 @@ The following version-specific details are the current implementation snapshot d
   one a save put wrong (an older save, a redrawn map) to the nearest such spot, or leaves it where it
   was saved when none is near, and logs it — it never refuses a save for a non-player position
   (全项目审查「存得进去、读不出来」, 2026-11-10).
+- What refuses a save and what does not (DECISIONS「存档只为要紧的事拒收」, 2026-12-23). Save and Continue
+  share one check (`OldPineWorldRestoreComposition`), so whatever it refuses, no save of that journey can
+  be taken either. It refuses only what the world cannot be built from: who someone is, which spawn they
+  stand for, that the place they are in is one of this content's, whether they live, what belongs to whom,
+  and a corpse that is not its victim's (gender, weight and capacity as the victim's own record; an NPC's
+  age too; the player's own body may be younger than the player is now and lie under their earlier name).
+  What only describes someone and is not what the content would derive now (an NPC's age, weight or
+  capacity, or standing on a map nothing known takes them to; the name, age or gender on a corpse whose
+  victim has no record of its own any more) is taken as saved and noted
+  (`OldPineWorldRestorePreparation.notes`; the Continue logs them). A refusal names the path of the record
+  it is about, and in its detail what is wrong with it where the path alone does not say.
+- Someone no room places (called up by a spell in a fight, a bounty's outlaw, a conjured insect, a raised zombie) is
+  never what stops a save: a conjured or raised one, an outlaw, and any of them who is dead is left out of
+  it, fight or no fight; their corpse is kept. What someone left out carries is left out with them. A save
+  from before 2026-12-23 may still hold such things, carried by nobody it knows: Continue drops them and
+  notes it.
+- A failed save says why (DECISIONS「存档没成要说清楚」): one the disk stopped tells the player to look at
+  the disk (`GameSaveResult.of_the_disk()`), one the journey stopped that the reason is in the log — in the
+  shell's own words for a manual and a closing-window save, as a toast and a line in 消息 for an automatic,
+  决战前 or 死前 one, once nothing lies over the toasts (a fight, the menu, a scene, the death card, a map going up:
+  `SharedGameplayUI.append_when_seen()`) — and the log keeps the outcome, the path and the detail of all
+  five. A 死前 copy takes nothing from the journey: only the disk stops it, and its line does not name the
+  log. An autosave moment merely passed over (a doorway, a fight about to begin) is no failure and is not
+  logged. A file is at most 64 MiB (`GameSaveRepository.MAXIMUM_FILE_BYTES`; a new
+  journey is 3.3 MB and grows by about 1.5 KB for each one killed and left lying); a save beyond it counts
+  as the journey's fault, not the disk's.
 - Alive and absent is durable for a summoned, drawn or staged spawn's NPC and for the street's idle
   folk indoors at night (DECISIONS「夜里冷清」; `WorldMapNpcIdle.goes_home_at_night()`, the one rule
   Save's eligibility, the save's own check and Continue read). Continue restores the saved hour and
@@ -160,6 +186,18 @@ The following version-specific details are the current implementation snapshot d
   replacement run on a worker, through the same repository guarantees. Save, Load, the slot list and the end
   of a Session wait for it. An autosave that cannot run is skipped, not queued. The autosave's `.bak` is
   offered as the previous autosave, an explicit recovery.
+- The window closed over a journey (DECISIONS「关窗口先存一份」) is a Save into `auto-v1.json`, whenever the
+  last autosave was: same eligibility, same check, same rotation (the autosave before it becomes the
+  `.bak`), never for a ghost (`OldPineSaveEligibilityResult.Outcome.GHOST`: 系统 → 存档 takes one). The game
+  quits once it is written; one that cannot be taken or written asks the player first. A save the game is
+  writing by itself goes first, waited for over frames. Closed again after fifteen seconds of a save that
+  does not end, the process is ended there and then (the usual way out waits for the write), which leaves
+  the files as a crash at that point would; and once the player has chosen to leave, a save the game is
+  writing by itself is waited for as long and no longer. The manual slots and the slot selected are not touched. While
+  New Game's opening card is up there is no journey to lose: the game quits at once and the autosave's
+  slot, which may hold another character's journey, stays as it is. A process ended without that request
+  (a crash, the task manager, the system shutting down before it is done) saves nothing, and the last good
+  files stand.
 - Two more slots are written by the game, never by the player's Save, and listed for Load only once they
   hold something: `keep-v1.json` (决战前, DECISIONS「决战前存档」) and `death-v1.json` (死前存档,
   DECISIONS「死前存档」). As the death card comes up, `auto-v1.json` of the same journey is copied into
@@ -167,7 +205,8 @@ The following version-specific details are the current implementation snapshot d
   full read-back and rotation as a Save; a source that does not read back changes nothing). Only the
   next death replaces it, and not while an earlier corpse of the player still holds things; the
   replaced file becomes its `.bak` (the older `.bak` goes, as on any Save). Apart from the
-  autosave's roll and the 决战前 save, this is the only replacement the game makes by itself.
+  autosave's roll (the closing window's save among it) and the 决战前 save, this is the only
+  replacement the game makes by itself.
 - Load never silently selects `.bak` or `.tmp`. A valid recovery candidate is reported as
   `BACKUP_AVAILABLE`; the Application Shell presents explicit recovery choices through the Host.
 - A running Load is an A/B transaction. Candidate B is independently decoded, validated, composed,
@@ -182,7 +221,10 @@ The following version-specific details are the current implementation snapshot d
   never read as a modern world; reading and listing leave the file alone (a later Save into that
   slot replaces it as it would any file: to `.bak`, then gone with the Save after).
 - Restore consumes zero gameplay RNG. The combat, NPC-initialization, and world-interaction streams resume
-  from their exact saved seed/state pairs.
+  from their exact saved seed/state pairs. What the world does once it stands is play, not restore: someone
+  the story still needs who is dead in the save is made anew as the player arrives on that map, by a
+  Continue too (DECISIONS「死了却还有戏的人」), from the NPC stream and as the next generation, as a room
+  reset would.
 
 ## Current product boundary
 

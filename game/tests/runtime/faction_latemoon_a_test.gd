@@ -56,7 +56,7 @@ func _test_data() -> void:
 	_check(quest.step(&"shrine").reward.rank_title == "大弟子" and quest.step(&"shrine").reward.rank_family == &"family.latemoon" and not quest.step(&"shrine").reward.deed.is_empty(), "沧海龙吟 danced: 大弟子 for 晚月庄's own, a deed")
 	_check(quest.step(&"score").reward.marks == ["沧海龙吟的步子"], "the 图 and the 谱 together teach the dance")
 	var way: StoryQuestDefinition.Step = quest.step(&"robe_way")
-	_check(way.weight == StoryQuestDefinition.WEIGHT_ROUTE and way.options.size() == 4 and way.objective.contains("第四章"), "where the 宝衣 is: a route the main story picks, waiting on 第四章")
+	_check(way.weight == StoryQuestDefinition.WEIGHT_ROUTE and way.options.size() == 5 and way.objective.contains("第四章"), "where the 宝衣 is: a route the main story picks, waiting on 第四章")
 	var robe: StoryQuestDefinition.Step = quest.step(&"robe")
 	_check(robe.weight == StoryQuestDefinition.WEIGHT_SMALL and robe.only_after == &"carried" and robe.options.size() == 3 and robe.options.slice(0, 2).all(func(option: StoryQuestDefinition.Option) -> bool: return not option.reward.deed.is_empty()) and robe.option(&"burnt") != null, "the robe home or kept: a small choice of two, each a deed, only for one who carries it; burnt in the 终章 before it was answered, it passes")
 	_check(robe.objective.contains("寒气") and robe.objective.contains("凤凰"), "what either way costs is said before the choice")
@@ -64,6 +64,20 @@ func _test_data() -> void:
 	_check(catalog.conditions().has("latemoon.robe_home"), "the named condition latemoon.robe_home")
 	var master: NpcDefinition = catalog.npc(MASTER)
 	_check(master.talk().ask_confirm("护法").contains("不授辈分") and master.talk().confirm_applies("护法", {"宝衣一章": 1, "接下了瑷伦三鞭": 1}) and not master.talk().confirm_applies("护法", {"宝衣一章": 1, "接下了瑷伦三鞭": 1}, &"family.latemoon"), "护法 is asked first, but not of 晚月庄's own")
+	# DECISIONS「主线换个先后也走得通」: the line begins as well after the 终章 left 瑷伦 in the ice.
+	var after_ending: NpcInquiryRule = NpcInquiryRule.decide(master.talk().inquiry_rules("庄里的事"), {"晚月庄护法": 1, "终章": 1, "瑷伦留在了冰里": 1})
+	_check(after_ending != null and after_ending.mark_asker == "蓝止萍说了沧海龙吟", "瑷伦 left in the ice: 庄里的事 still opens the line")
+	var danced: NpcInquiryRule = NpcInquiryRule.decide(master.talk().inquiry_rules("庄里的事"), {"晚月庄护法": 1, "跳成了沧海龙吟": 1, "瑷伦留在了冰里": 1})
+	_check(danced != null and danced.lines.any(func(line: NpcLine) -> bool: return line.text.contains("湖底的冰里")), "the dance done: her word on 瑷伦 in the ice")
+	# And tells the robe where it lies, not on her as it was.
+	var iced := CharacterState.new()
+	for key: String in ["faction.latemoon#started", "faction.latemoon/lost", "faction.latemoon/score", "faction.latemoon/shrine"]:
+		iced.quests[key] = iced.quests.size() + 1
+	for mark: String in ["晚月庄护法", "瑷伦守到决战", "瑷伦留在了冰里", "终章"]:
+		iced.marks[mark] = 1
+	StoryQuestLog.record(iced, {}, {}, &"", catalog.story_quests())
+	_check(iced.quests.has("faction.latemoon/robe_way/iced") and not iced.quests.has("faction.latemoon/robe_way/kept") and iced.marks.get("该问老妇心事", 0) == 1, "瑷伦 in the ice: the robe with her there, the 老妇 next: %s" % [iced.quests.keys()])
+	_check(StoryQuestLog.current_step(iced, quest).step_id == &"heart", "and the line goes on")
 	var elon: NpcDefinition = catalog.npc(ELON)
 	_check(elon.talk().confirm_applies("湖底", {"宝衣回了庄": 1, "岚城一章": 1}) and elon.talk().confirm_applies("湖底", {"瑷伦守到决战": 1, "岚城一章": 1}) and not elon.talk().confirm_applies("湖底", {"带走了宝衣": 1, "岚城一章": 1}), "湖底 is asked first of one whose robe 瑷伦 keeps, either way it came to her")
 	_check(elon.talk().ask_confirm("还衣").contains("寒气") and elon.talk().ask_confirm("留着").contains("护佑"), "还衣 and 留着 are asked first")
@@ -289,8 +303,8 @@ func _test_given_to_annie(tree: SceneTree, session: WorldSessionController) -> v
 	var catalog: ContentCatalog = GameContent.catalog()
 	StoryFixtures.chapter3_rescued(session)
 	for key: String in [
-		"main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper",
-		"main.chapter4/lashes", "main.chapter4/question/for_annie", "main.chapter4/chest", "main.chapter4/choice/to_annie", "main.chapter4#done",
+		"main.chapter4#started", "main.chapter4/lead/pan", "main.chapter4/manor", "main.chapter4/annie", "main.chapter4/keeper/asked",
+		"main.chapter4/lashes/stood", "main.chapter4/question/for_annie", "main.chapter4/chest", "main.chapter4/choice/to_annie", "main.chapter4#done",
 	]:
 		state.quests[key] = state.quests.size() + 1 # TEST-ONLY: 第四章 by 交给安妮儿
 	for mark: String in ["潘军禅说了宝衣", "安妮儿说了等", "瑷伦说了三鞭", "接下了瑷伦三鞭", "答瑷伦：给安妮儿", "瑷伦说了冰匣", "dance_yu_fong", "冰匣开了", "宝衣给了安妮儿", "宝衣一章"]:

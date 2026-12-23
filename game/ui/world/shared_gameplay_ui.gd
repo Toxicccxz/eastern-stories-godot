@@ -112,6 +112,8 @@ var spar_summary: SparSummaryPanel
 ## [speaker, lines, spoken, said] each; `_fight_told`: the fight's result has been shown since.
 var _after_fight_speech: Array[Array] = []
 var _fight_told: bool = false
+## Lines kept until the player can read them (append_when_seen()).
+var _unseen_lines: Array[ColoredLine] = []
 ## The ring and prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」).
 var focus_marker: WorldFocusMarker
 ## The interaction popup (DECISIONS「说话和交互」): what the target is and offers.
@@ -963,6 +965,7 @@ func _process(delta: float) -> void:
 	_presentation_layout.validate_open_panel()
 	_hold_for_interaction()
 	_keep_focus()
+	_say_when_seen()
 	if _presentation_layout._content == _presentation_layout.details:
 		if (selection.selected_target != null and (not selection.selected_target.exists_in_map or selection.selected_target.life_status == CharacterRuntimeLifeStatus.Value.DEAD)) or (selection.selected_landmark != null and not selection.selected_landmark_source_available) or (selection.selected_corpse_available and not selection.selected_corpse_in_range and not selection.selected_floor_item):
 			_presentation_layout.close_panel()
@@ -1247,6 +1250,37 @@ func show_spar_summary(summary: CombatSparSummary) -> void:
 
 func append_after_fight(lines: Array[ColoredLine]) -> void:
 	message_log.append_after_fight(lines)
+
+
+## Lines told once that the player must not miss (a save that was not kept): into 消息 and as toasts as
+## soon as nothing lies over those (a fight, the menu, a scene, a card, a panel that shows its own lines, the
+## picture of a map going up) and no other toast waits its turn.
+func append_when_seen(lines: Array[ColoredLine]) -> void:
+	_unseen_lines.append_array(lines)
+
+
+## With the HUD up (_process()).
+func _say_when_seen() -> void:
+	if _unseen_lines.is_empty() or _menu_hides_hud or scene_covered() or card_over() or _session.presentation_frozen():
+		return
+	message_log.refresh_toasts()
+	if not _presentation_layout.toasts.visible or _presentation_layout.toasts.has_waiting():
+		return
+	var lines: Array[ColoredLine] = _unseen_lines.duplicate()
+	_unseen_lines.clear()
+	message_log.append_colored_lines(lines)
+
+
+## Whether a card of its own lies over the HUD: the player senseless or dead (from the frame they fall, the
+## card a frame behind), the opening, a rest, the end of a 切磋, the epilogue.
+func card_over() -> bool:
+	return (
+		_session.player_life_flow().is_active()
+		or (is_instance_valid(life_overlay) and life_overlay.card_shown())
+		or (is_instance_valid(rest_overlay) and rest_overlay.shown())
+		or (is_instance_valid(spar_summary) and spar_summary.shown())
+		or (is_instance_valid(epilogue) and epilogue.visible)
+	)
 
 
 func append_log_lines(lines: Array[String], alert: bool = false) -> void:

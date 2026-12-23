@@ -156,6 +156,12 @@ func clear() -> void:
 	_latest = null
 
 
+## Whether messages are still to come in: one pushed now stands behind them, and goes with them if a fight or
+## a panel comes first.
+func has_waiting() -> bool:
+	return not _waiting.is_empty()
+
+
 ## The newest message taken (showing or still waiting), or null.
 func latest() -> Entry:
 	return _latest

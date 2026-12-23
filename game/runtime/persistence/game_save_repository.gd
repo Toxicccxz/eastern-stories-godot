@@ -1,7 +1,9 @@
 class_name GameSaveRepository
 extends RefCounted
 
-const MAXIMUM_FILE_BYTES: int = 16 * 1024 * 1024
+## What no save is and a wrong file may be. A new journey is 3.3 MB and grows by what lies about the world
+## (1.5 KB for each one killed and left there), so the guard stands far from any journey's end.
+const MAXIMUM_FILE_BYTES: int = 64 * 1024 * 1024
 
 var _profile: GameSaveStorageProfile
 var _files: SaveFileOperations
@@ -168,7 +170,7 @@ func _save_impl(snapshot: GameSaveSnapshot) -> GameSaveResult:
 		return GameSaveResult.failure(GameSaveResult.Outcome.WRITE_FAILED, _profile.directory_path, error_string(directory_error))
 	var bytes: PackedByteArray = encoded.text.to_utf8_buffer()
 	if bytes.size() > MAXIMUM_FILE_BYTES:
-		return GameSaveResult.failure(GameSaveResult.Outcome.FILE_TOO_LARGE, "encoded_save")
+		return GameSaveResult.failure(GameSaveResult.Outcome.FILE_TOO_LARGE, "encoded_save", "%d bytes, at most %d" % [bytes.size(), MAXIMUM_FILE_BYTES])
 	var replaced: GameSaveResult = _replace_with(bytes)
 	return replaced if not replaced.succeeded() else GameSaveResult.success(snapshot)
 

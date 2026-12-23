@@ -7,7 +7,10 @@ extends WorldResidentMapController
 ## WorldPassageArea2D, WorldServicePoint, WorldDoor and WorldLandmarkArea2D.
 ## NPCs get a WorldNpcBody2D each, created in spawn order. No region-specific code.
 const NpcBodyScene := preload("res://scenes/world/common/world_npc_body.tscn")
-const WORLD_CAPACITY: int = 1_000_000
+## What one place's floor holds: std/room.c's query_max_encumbrance(), so nothing is ever too much
+## for a room. A body it had no room for could not even be laid down: its death failed, and with it
+## every save of the journey (DECISIONS「一处地面放得下」).
+const WORLD_CAPACITY: int = 100_000_000_000
 
 @export var map: StringName = &""
 
@@ -127,6 +130,7 @@ func initialize_step() -> StartStep:
 	prepare_for_deactivation()
 	if not player_body.pushed_against.is_connected(_on_pushed_against):
 		player_body.pushed_against.connect(_on_pushed_against)
+		player_body.leaned_on.connect(_on_leaned_on)
 	_initialized = true
 	_initialization_count += 1
 	return StartStep.DONE
@@ -584,8 +588,13 @@ func accept_zone_presence(zone: WorldPhysicalZoneArea2D) -> bool:
 
 
 func _on_pushed_against(other: WorldCharacterBody2D) -> void:
-	if gameplay_open() and other != null:
-		npc_life.step_aside(other)
+	if gameplay_open() and other != null and not npc_life.step_aside(other) and npc_life.off_their_place(other):
+		player_body.pass_through(other)
+
+
+func _on_leaned_on(other: WorldCharacterBody2D) -> void:
+	if gameplay_open() and other != null and npc_life.lets_past(other):
+		player_body.pass_through(other)
 
 
 ## An NPC the player walked away from is no longer selected (kill.c's present():
