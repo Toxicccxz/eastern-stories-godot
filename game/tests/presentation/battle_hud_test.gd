@@ -550,6 +550,12 @@ func _hud(tree: SceneTree) -> void:
 	hud.present(q, flow)
 	_check(hud.asks_downed() and hud.finish_button.text == "了结（任务目标）" and hud.spare_button.text == "放过" and not hud.under.seal_wanted, "one held: 了结 (marked as the task's target) and 放过; no 起手印 over one who is down: " + hud.finish_button.text)
 	_check(hud.finish_button.tooltip_text.contains("店小二") and hud.spare_button.tooltip_text.contains("店小二"), "each says what it does to him")
+	_check(hud.spare_button.tooltip_text.contains("自己醒来") and not hud.spare_button.tooltip_text.contains("不再回来"), "spared, he comes to where he lies: " + hud.spare_button.tooltip_text)
+	# 退场的话: one whom 放过 sends away for good is told so, as on the old card.
+	var leaving: BattleParticipantProjection = _one(&"n", "店小二", true, 0, 100, BattleKnockoutProjection.new(30, false, false, true))
+	hud.present(_fight(-1, [COUNTER], leaving), flow)
+	_check(hud.spare_button.tooltip_text.contains("不再回来") and not hud.spare_button.tooltip_text.contains("自己醒来") and hud.finish_button.text == "了结", "one who leaves when spared: 放过 says he goes and does not come back: " + hud.spare_button.tooltip_text)
+	hud.present(q, flow)
 	hud.finish_button.pressed.emit()
 	hud.spare_button.pressed.emit()
 	_check(heard == [[&"finish", &"n"], [&"spare", &"n"]], "a press asks the fight for it, by his id")

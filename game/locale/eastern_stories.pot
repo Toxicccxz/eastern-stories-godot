@@ -10441,7 +10441,7 @@ msgid "了结{name}：下一招就会要了{name}的命。"
 msgstr ""
 
 #. hover on 放过 for one who leaves when spared: nobody on the player's side strikes {name} again; once this fight is over {name} goes and does not come back.
-#: presentation/battle/battle_participant_card.gd
+#: presentation/battle/battle_participant_card.gd presentation/battle/hud/battle_hud.gd
 msgid "放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。"
 msgstr ""
 
