@@ -306,9 +306,9 @@ func let_fall(npc: NpcRuntimeState, item_definition_id: StringName) -> StringNam
 		)
 		if not placed.succeeded:
 			return &""
+		# It lies there whether or not it can be shown: the caller makes no second one.
 		if not add_dropped_item_view(item_id, location, at_feet(location, body.global_position)):
 			push_error("%s let fall by %s has no view" % [item_id, npc.character_id])
-			return &""
 		return item_id
 	return &""
 

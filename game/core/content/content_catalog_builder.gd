@@ -1188,6 +1188,10 @@ func _check_spawns() -> void:
 			var parting: NpcHooks = _npcs[definition.npc_definition_id].hooks()
 			if parting != null and parting.spared_leave and parting.spared_line_many.is_empty():
 				_errors.append("%s.npc: '%s' stands here as several and leaves when spared: its `spared` tells `line_many`, what is read as more than one of them go" % [origin, definition.npc_definition_id])
+			# The same of several called to the player's side, who go home together as the fight is won
+			# (WorldMapNpcs.dismiss_summoned()).
+			if parting != null and definition.summoned and parting.fights_beside_player and parting.fights_beside_leaves_many.is_empty():
+				_errors.append("%s.npc: '%s' is called here as several and fights beside the player: it tells `fights_beside_leaves_many`, what is read as more than one of them go home" % [origin, definition.npc_definition_id])
 		for point_id: StringName in definition.spawn_point_ids():
 			if point_owners.has(point_id):
 				_errors.append("%s.points: '%s' is already used by %s" % [

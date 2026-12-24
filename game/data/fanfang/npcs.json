@@ -564,7 +564,9 @@
 				"浪人": ["刀快。可他们没有盾。"],
 				"卢卡": ["回来了。剑没卖。会首说他做得对。"]
 			},
-			"fights_beside_player": true
+			"fights_beside_player": true,
+			"fights_beside_leaves": "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。",
+			"fights_beside_leaves_many": "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
 		},
 		{
 			"id": "native.npc.old_sevi",

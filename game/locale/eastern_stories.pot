@@ -6933,6 +6933,10 @@ msgstr ""
 msgid "{title} {name}"
 msgstr ""
 
+#: core/npcs/npc_hooks.gd
+msgid "only_in_mood and not_in_mood name the same mood: 放过 would never change it"
+msgstr ""
+
 #: core/npcs/npc_inquiry.gd
 msgid "这里"
 msgstr ""
@@ -72903,12 +72907,12 @@ msgstr ""
 
 #. native.npc.niling_pursuer spared.line
 #: data/niling/npcs.json
-msgid "追杀的道士撑着剑站起来，看了你一眼，沿着山路退走了。"
+msgid "追杀的道士爬起来，朝山上望了一眼，提着剑沿山路退走了。"
 msgstr ""
 
 #. native.npc.niling_pursuer spared.line_many
 #: data/niling/npcs.json
-msgid "追杀的道士先后撑着剑站起来，看了你一眼，沿着山路退走了。"
+msgid "追杀的道士先后爬起来，朝山上望了一眼，提着剑沿山路退走了。"
 msgstr ""
 
 #. native.npc.niling_soldier name
@@ -76400,6 +76404,11 @@ msgstr ""
 msgid "{npc}收了刀，拨转马头走了。"
 msgstr ""
 
+#. native.npc.huaiyang_rider fights_beside_leaves_many
+#: data/guanbei/npcs.json
+msgid "王府骑兵先后收了刀，拨转马头走了。"
+msgstr ""
+
 #. native.npc.huaiyang_rider chat_msg_combat
 #: data/guanbei/npcs.json
 msgid ""
@@ -78505,6 +78514,16 @@ msgstr ""
 #. native.npc.shield_swordsman inquiry.卢卡
 #: data/fanfang/npcs.json
 msgid "回来了。剑没卖。会首说他做得对。"
+msgstr ""
+
+#. native.npc.shield_swordsman fights_beside_leaves
+#: data/fanfang/npcs.json
+msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr ""
+
+#. native.npc.shield_swordsman fights_beside_leaves_many
+#: data/fanfang/npcs.json
+msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
 msgstr ""
 
 #. native.npc.old_sevi name
@@ -88516,12 +88535,12 @@ msgstr ""
 
 #. native.npc.niling_taoist_lake spared.line
 #: data/native/npcs.json
-msgid "黑冠道士撑着结了霜的剑站起来，一句话没说，顺着冰阶退了上去。"
+msgid "黑冠道士爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
 msgstr ""
 
 #. native.npc.niling_taoist_lake spared.line_many
 #: data/native/npcs.json
-msgid "黑冠道士先后撑着结了霜的剑站起来，一句话没说，顺着冰阶退了上去。"
+msgid "黑冠道士先后爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
 msgstr ""
 
 #. native.npc.feng_ce_lakebottom long
@@ -89103,12 +89122,12 @@ msgstr ""
 
 #. native.npc.fake_disciple spared.line
 #: data/native/npcs.json
-msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，头也不回地跑了。"
+msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
 msgstr ""
 
 #. native.npc.fake_disciple spared.line_many
 #: data/native/npcs.json
-msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，头也不回地跑了。"
+msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
 msgstr ""
 
 #. native.npc.north_pupil_boy name

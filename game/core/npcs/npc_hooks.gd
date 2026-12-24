@@ -64,7 +64,9 @@ extends RefCounted
 ##   place they stand, stays, and its kills are its own. Both come in as a fight the player is in
 ##   opens where they stand (WorldMapHostilities.announce_fight()). `fights_beside_leaves` (番坊 C)
 ##   is the line read as a summoned one goes ({npc} its name; the riders' 拨转马头走了), or the
-##   plain 收了刀，走了 when the record has none. `fights_beside_here` (主线必打的仗第二轮): one
+##   plain 收了刀，走了 when the record has none; `fights_beside_leaves_many` what is read as several
+##   of them go together (DECISIONS「退场的话」: one kind is told once; beside_parting_line()).
+##   `fights_beside_here` (主线必打的仗第二轮): one
 ##   standing in its own place (no summons, not following) comes in too when the player's fight
 ##   opens there, and stays when it ends (the 湖畔's sword-bearer).
 var hurt_divisor: int = 0
@@ -127,6 +129,10 @@ var vanish_line: String = ""
 ## while it is in that mood of its own (刘安禄 revealed as 血手刘三; the 门房 beaten for
 ## nothing and spared stays the 门房).
 var spared_only_in_mood: String = ""
+## Native (DECISIONS「退场的话」): `spared.not_in_mood`: 放过 changes nothing of it while it is in that mood
+## of its own (the 地牢's day jailer dead drunk: the key is off his belt already and he scrambles
+## nowhere: he lies where he fell, as before).
+var spared_not_in_mood: String = ""
 ## Native (主线 A; DECISIONS「剧情演出」): the mark set on the player the moment its scene
 ## begins (its scene calls' `not_mark`): a scene cut short is not played again.
 var scene_mark: String = ""
@@ -139,6 +145,7 @@ var attack_choice: String = ""
 var follows_every_way: bool = false
 var fights_beside_player: bool = false
 var fights_beside_leaves: String = ""
+var fights_beside_leaves_many: String = ""
 var fights_beside_here: bool = false
 ## Native (势力线第二批 振远 A; DECISIONS「车马行不拉」): `refuses_coach`, the line told (its {npc} the
 ## NPC's name) when the player would take a 车马行 ride while it follows them every way and stands in
@@ -451,9 +458,12 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 		if not hooks.fights_beside_player:
 			reader.fail("fights_beside_player", "only one that does says so")
 		hooks.fights_beside_leaves = reader.text("fights_beside_leaves", "")
+		hooks.fights_beside_leaves_many = reader.text("fights_beside_leaves_many", "")
+		if not hooks.fights_beside_leaves_many.is_empty() and hooks.fights_beside_leaves.is_empty():
+			reader.fail("fights_beside_leaves_many", "goes with fights_beside_leaves")
 		hooks.fights_beside_here = reader.boolean("fights_beside_here", false)
-	elif reader.has("fights_beside_leaves") or reader.has("fights_beside_here"):
-		reader.fail("fights_beside_leaves" if reader.has("fights_beside_leaves") else "fights_beside_here", "only one that fights beside the player says how it leaves or where it stands")
+	elif reader.has("fights_beside_leaves") or reader.has("fights_beside_leaves_many") or reader.has("fights_beside_here"):
+		reader.fail("fights_beside_here" if reader.has("fights_beside_here") else "fights_beside_leaves_many" if reader.has("fights_beside_leaves_many") else "fights_beside_leaves", "only one that fights beside the player says how it leaves or where it stands")
 	if reader.has("refuses_coach"):
 		found = true
 		hooks.refuses_coach = reader.required_text("refuses_coach")
@@ -480,6 +490,7 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 		hooks.spared_line = spared.text("line")
 		hooks.spared_line_many = spared.text("line_many")
 		hooks.spared_only_in_mood = spared.text("only_in_mood")
+		hooks.spared_not_in_mood = spared.text("not_in_mood")
 		hooks.spared_drop = StringName(spared.text("drop"))
 		spared.finish()
 		if hooks.spared_mood.is_empty() and hooks.spared_mark.is_empty() and not hooks.spared_leave_said and hooks.spared_drop.is_empty():
@@ -494,6 +505,10 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 			reader.fail("spared", "mood '%s' is none of its moods" % hooks.spared_mood)
 		if not hooks.spared_only_in_mood.is_empty() and not hooks.moods.has(hooks.spared_only_in_mood):
 			reader.fail("spared", "only_in_mood '%s' is none of its moods" % hooks.spared_only_in_mood)
+		if not hooks.spared_not_in_mood.is_empty() and not hooks.moods.has(hooks.spared_not_in_mood):
+			reader.fail("spared", "not_in_mood '%s' is none of its moods" % hooks.spared_not_in_mood)
+		if not hooks.spared_not_in_mood.is_empty() and hooks.spared_not_in_mood == hooks.spared_only_in_mood:
+			reader.fail("spared", "only_in_mood and not_in_mood name the same mood: 放过 would never change it")
 	var vanishes: ContentRecordReader = reader.child("vanishes")
 	if vanishes != null:
 		found = true
@@ -511,6 +526,13 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 ## Whether 放过 changes anything of it (`spared`).
 func has_spared() -> bool:
 	return not spared_mood.is_empty() or not spared_mark.is_empty() or spared_leave or not spared_drop.is_empty()
+
+
+## What is told as `count` of its kind who fought beside the player go home ({npc} their name): of
+## several `fights_beside_leaves_many`, else `fights_beside_leaves`; empty when the record says
+## nothing (the plain words then: WorldMapNpcs.dismiss_summoned()).
+func beside_parting_line(count: int) -> String:
+	return fights_beside_leaves_many if count > 1 and not fights_beside_leaves_many.is_empty() else fights_beside_leaves
 
 
 ## What is told as `count` of its kind go when the fight is over: of several, `spared.line_many`

@@ -53535,12 +53535,6 @@ msgstr "O soldado fantasma se ergue apoiado no forcado de aço; as duas chamas v
 msgid "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
 msgstr "Os soldados fantasma se erguem um após o outro apoiados nos forcados de aço; as chamas verdes das órbitas tremulam, e eles recuam passo a passo até sumir de vista."
 
-msgid "追杀的道士撑着剑站起来，看了你一眼，沿着山路退走了。"
-msgstr "O taoísta perseguidor se levanta apoiado na espada, lança um olhar para você e se retira pela estrada da montanha."
-
-msgid "追杀的道士先后撑着剑站起来，看了你一眼，沿着山路退走了。"
-msgstr "Os taoístas perseguidores se levantam um após o outro apoiados nas espadas, lançam um olhar para você e se retiram pela estrada da montanha."
-
 msgid "白衣武官撑着桌子爬起来，把那张海捕文书往怀里一塞，出门去了。"
 msgstr "O oficial de branco se levanta apoiando-se numa mesa, enfia no peito o mandado de prisão e sai pela porta."
 
@@ -53555,18 +53549,6 @@ msgstr "O capanga dos Yu se levanta, mete o sabre na bainha e vai embora pela be
 
 msgid "庾家打手先后爬起来，把刀往鞘里一插，低着头顺着街边走了。"
 msgstr "Os capangas dos Yu se levantam um após o outro, metem os sabres nas bainhas e vão embora pela beira da rua, de cabeça baixa."
-
-msgid "黑冠道士撑着结了霜的剑站起来，一句话没说，顺着冰阶退了上去。"
-msgstr "O taoísta do gorro negro se põe de pé apoiado na espada coberta de geada e, sem dizer uma palavra, recua escada de gelo acima."
-
-msgid "黑冠道士先后撑着结了霜的剑站起来，一句话没说，顺着冰阶退了上去。"
-msgstr "Os taoístas do gorro negro se põem de pé um após o outro apoiados nas espadas cobertas de geada e, sem dizer uma palavra, recuam escada de gelo acima."
-
-msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，头也不回地跑了。"
-msgstr "O bajulador se levanta, arranca da cintura a faixa de cânhamo, joga-a no chão e foge sem olhar para trás."
-
-msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，头也不回地跑了。"
-msgstr "Os bajuladores se levantam um após o outro, arrancam da cintura as faixas de cânhamo, jogam-nas no chão e fogem sem olhar para trás."
 
 msgid "劫道的汉子爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
 msgstr "O assaltante de estrada se levanta, enfia o sabre na cintura e foge pela trilha sem olhar para trás."
@@ -53612,3 +53594,30 @@ msgstr "Se poupar, vai embora"
 
 msgid "放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。"
 msgstr "Poupar {name}{:o}: seu lado não ataca mais e, terminada esta luta, {name}{:o} vai embora e não volta."
+
+msgid "追杀的道士爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "O taoísta perseguidor se levanta, lança um olhar montanha acima e, de espada na mão, se retira pela estrada da montanha."
+
+msgid "追杀的道士先后爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "Os taoístas perseguidores se levantam um após o outro, lançam um olhar montanha acima e, de espada na mão, se retiram pela estrada da montanha."
+
+msgid "黑冠道士爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "O taoísta do gorro negro se levanta, embainha a espada coberta de geada e, sem dizer uma palavra, recua escada de gelo acima."
+
+msgid "黑冠道士先后爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "Os taoístas do gorro negro se levantam um após o outro, embainham as espadas cobertas de geada e, sem dizer uma palavra, recuam escada de gelo acima."
+
+msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "O bajulador se levanta, arranca da cintura a faixa de cânhamo, joga-a no chão e sai em disparada."
+
+msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "Os bajuladores se levantam um após o outro, arrancam da cintura as faixas de cânhamo, jogam-nas no chão e saem em disparada."
+
+msgid "王府骑兵先后收了刀，拨转马头走了。"
+msgstr "Os ginetes do príncipe embainham os sabres um após o outro, viram os cavalos e se vão."
+
+msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "O espadachim de Daqin embainha a espada curta e, de escudo na mão, volta para o quarto do chefe."
+
+msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "Os espadachins de Daqin embainham as espadas curtas um após o outro e, de escudo na mão, voltam para o quarto do chefe."
