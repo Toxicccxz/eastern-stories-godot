@@ -12,6 +12,8 @@ extends RefCounted
 ##   fetched from the 校场 the raid's scene plays and both have to be beaten again, whatever was written of
 ##   them; at the 工地 without 郭承 the objective still says to fetch him. 吕隼 killed in an older save is
 ##   back when the player comes there, until the fight there has begun.
+##   吕隼 still out cold when 郭承 is brought (全项目复查 2026-12; DECISIONS「昏着的人不开演出」): no scene
+##   plays to a man lying there and nothing is written of one; it begins when he comes to.
 ## - 第六／七章: 番坊's night with the 浪人 before 关北. 卢卡's step is done by what the player already knows,
 ##   the seventh chapter opens at the reading (nobody is left in the 铁盾会 to be asked), and ends there.
 const MapPlaces := preload("res://tests/support/map_places.gd")
@@ -46,6 +48,10 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var overseer: WorldSessionController = await _session(tree, "先打监工", CharacterState.GENDER_MALE)
 	await _test_overseer_first(tree, overseer)
 	overseer.free()
+	await tree.process_frame
+	var cold: WorldSessionController = await _session(tree, "监工昏着", CharacterState.GENDER_MALE)
+	await _test_overseer_out_cold(tree, cold)
+	cold.free()
 	await tree.process_frame
 	var ronin: WorldSessionController = await _session(tree, "先到番坊", CharacterState.GENDER_MALE)
 	await _test_ronin_first(tree, ronin)
@@ -294,6 +300,71 @@ func _test_overseer_first(tree: SceneTree, session: WorldSessionController) -> v
 	MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
 	await _settle(tree)
 	_check(_count_in(session, GATE, LU_SUN) == 0, "吕隼 killed in the raid is not brought back")
+
+
+## 第六章 with 吕隼 knocked out by the player alone a moment before 郭承 is brought: he lies there for
+## thirty seconds to a hundred, the walk to the 校场 and back takes forty-five. The raid's scene waits
+## for him to come to; before, it began over a man lying there, wrote 工地动过手 and said nothing, and
+## the player had to walk out and in again for the fight.
+func _test_overseer_out_cold(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var walk: Chapter6 = Chapter6.new()
+	StoryFixtures.chapter6_planned(session, true)
+	session.record_journal()
+	session.day_clock().set_day_seconds(MIDMORNING)
+	var site: WorldMapController = MapPlaces.enter(session, GATE, &"guanbei.fence_gate.steppe_arrival")
+	await _settle(tree)
+	var after_knockout: int = BattlePace.after_knockout
+	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK # the choice is offered, as in play
+	var overseer: NpcRuntimeState = await _beside(tree, session, site, LU_SUN)
+	_grow(session)
+	site.select_npc(overseer.character_id)
+	_check(site.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks 吕隼 alone")
+	overseer.character_state.vitality.current = -1 # TEST-ONLY: knocked down
+	session.combat_encounter_coordinator().advance_scheduler(0.0)
+	if session.combat_encounter_coordinator().held_victims().has(overseer.character_id):
+		_check(session.combat_encounter_coordinator().spare_downed(overseer.character_id), "放过 吕隼")
+	_fight_out(session)
+	await _settle(tree)
+	BattlePace.after_knockout = after_knockout
+	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and not state.marks.has("工地动过手"), "吕隼 out cold, no scene seen yet")
+	# 郭承 fetched and brought while he lies there (no time passes at the 工地 meanwhile: the suites keep
+	# the other maps' time still).
+	var court: WorldMapController = MapPlaces.enter(session, &"guanbei.palace_yard", &"guanbei.palace_yard.hall_return")
+	_check(await MapPlaces.drive_to_zone(tree, court, &"guanbei.drill"), "to the 校场")
+	for second: int in 4:
+		await _beat(tree, session)
+	session.record_journal()
+	_check(state.marks.get("郭承跟上了", 0) == 1, "郭承 follows")
+	session.day_clock().set_day_seconds(MIDMORNING)
+	for zone_id: StringName in [&"guanbei.market", &"guanbei.camp", &"guanbei.steppe_road", GATE]:
+		site = await walk._go_with(tree, session, zone_id)
+		if site == null:
+			break
+	_check(site != null and _count_in(session, GATE, GUO) == 1 and overseer.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "郭承 at the 工地 with the player, 吕隼 still lying there")
+	if site == null:
+		return
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	# TEST-ONLY: he lies a while longer than the few seconds looked at here.
+	overseer.set_revive_in_ms(maxi(overseer.revive_in_ms, 20000))
+	for second: int in 9:
+		await _beat(tree, session)
+	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and not site.npc_life.scene_running() and not session.scene_held(), "nine seconds beside him: no scene plays to a man out cold")
+	_check(not state.marks.has("工地动过手") and not state.marks.has("工地打起来了") and not coordinator.has_active_encounter(), "... and nothing is written of one: %s" % [state.marks.keys().filter(func(mark: String) -> bool: return mark.begins_with("工地"))])
+	# He comes to with the player and 郭承 standing there: the scene begins by itself.
+	for second: int in 200:
+		if overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
+			break
+		await _beat(tree, session)
+	_check(overseer.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and state.marks.get("工地动过手", 0) == 1 and site.npc_life.scene_running(), "he comes to: the scene begins where the player stands")
+	for second: int in 20:
+		if coordinator.has_active_encounter():
+			break
+		await _beat(tree, session)
+	_check(state.marks.get("工地打起来了", 0) == 1 and coordinator.has_active_encounter() and _count_in(session, GATE, &"native.npc.site_officer_fighting") == 6, "吕隼's 拿下: the fight is on, without walking out and in again")
+	_grow(session)
+	_fight_out(session)
+	await _settle(tree)
 
 
 ## 吕隼 dead in a save from before he could only be knocked down: he is at his post again when the player

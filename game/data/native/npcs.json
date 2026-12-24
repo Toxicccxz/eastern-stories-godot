@@ -3759,6 +3759,9 @@
 			"vanishes": {
 				"line": "侮天鬼散成一团黑焰，退回了那颗头底下。焰还在一下一下地跳。"
 			},
+			"spared": {
+				"leave": false
+			},
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [
 				"黑焰卷过来，冰「嗤」地化了一片。\n",
@@ -3816,6 +3819,9 @@
 			},
 			"vanishes": {
 				"line": "侮天鬼散成一团黑焰，退回了那颗头底下。焰还在一下一下地跳。"
+			},
+			"spared": {
+				"leave": false
 			},
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [
@@ -3875,6 +3881,9 @@
 			"vanishes": {
 				"line": "侮天鬼散成一团黑焰，退回了那颗头底下。焰还在一下一下地跳。"
 			},
+			"spared": {
+				"leave": false
+			},
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [
 				"黑焰卷过来，冰「嗤」地化了一片。\n",
@@ -3932,6 +3941,9 @@
 			},
 			"vanishes": {
 				"line": "侮天鬼散成一团黑焰，退回了那颗头底下。焰还在一下一下地跳。"
+			},
+			"spared": {
+				"leave": false
 			},
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [

@@ -4,7 +4,8 @@ extends RefCounted
 ## constables are where their chat's moves took them while the player was away (random_move()
 ## by its own rule, patrol() along the beat), the same each time; ES2's knob (0) leaves them
 ## where they stood. 邻图来客 (owner Q1): standing in a shop's street, a wanderer of the shop
-## next door may come out through its door.
+## next door may come out through its door. The two 无常 take no part in it (NpcHooks
+## calls_hold): a ghost finds 白无常 at 鬼门关 every time.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 
 var _count: int = 0
@@ -17,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _wanderers_move(tree)
 	await _es2_stays(tree)
 	await _neighbour_comes_in(tree)
+	await _gate_keepers_stay(tree)
 	TestAway.restore()
 	return _result()
 
@@ -120,6 +122,55 @@ func _neighbour_comes_in(tree: SceneTree) -> void:
 		session.free()
 		await tree.process_frame
 	GameContent.catalog().set_pacing(pacing)
+
+
+## 鬼门关 (全项目复查 2026-12; DECISIONS「无常守着鬼门关」): dying minutes apart, time after
+## time, with pacing.json's wandering on: the ghost stands before 白无常 at 鬼门关 each time (the
+## tip tells it to stand there and wait) and is sent back within his half-minute, and 黑无常 is
+## in his own room north of it. With the two taking part in the wandering nobody watches, the
+## gate was empty about every second time, for up to half an hour (the room's reset).
+func _gate_keepers_stay(tree: SceneTree) -> void:
+	var session: WorldSessionController = Work.create_session(tree)
+	await tree.process_frame
+	session.set_process(false)
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	var white: NpcRuntimeState = _placed(session, &"death.gate.wgargoyle.1")
+	var black: NpcRuntimeState = _placed(session, &"death.gateway.bgargoyle.1")
+	_check(white != null and black != null and white.definition().hooks().calls_hold and black.definition().hooks().calls_hold, "the two 无常 hold still for whoever comes (calls_hold)")
+	if white == null or black == null:
+		session.free()
+		await tree.process_frame
+		return
+	for alive_for: int in [900, 300, 1500, 600, 1200, 450]:
+		# World time on the living side, a heart beat at a time.
+		for beat: int in alive_for / 2:
+			session._process(2.0)
+			if beat % 30 == 29:
+				await tree.physics_frame
+		player.state.vitality.effective = -1 # TEST-ONLY: a mortal wound
+		(session.active_map() as WorldMapController).player_fall_below_zero()
+		await tree.physics_frame
+		session.continue_after_death()
+		await tree.physics_frame
+		var at: StringName = player.world_location().zone_id
+		_check(player.state.ghost and at == DeathWorldDefinitions.GATE_ZONE_ID, "dead after %d s: a ghost at 鬼门关 (%s)" % [alive_for, at])
+		_check(white.world_location().zone_id == at and black.world_location().zone_id == &"death.gateway", "白无常 stands at 鬼门关 and 黑无常 north of it: %s, %s" % [white.world_location().zone_id, black.world_location().zone_id])
+		var waited: int = 0
+		while player.state.ghost and waited < 40:
+			session._process(1.0)
+			waited += 1
+		await tree.physics_frame
+		_check(not player.state.ghost and waited <= 30, "standing there, the ghost is sent back to life in %d s" % waited)
+	session.free()
+	await tree.process_frame
+
+
+## The NPC a room placed at `point`, wherever it stands now.
+func _placed(session: WorldSessionController, point: StringName) -> NpcRuntimeState:
+	for npc: NpcRuntimeState in session.world_npcs():
+		if npc.spawn_point_id == point:
+			return npc
+	return null
 
 
 func _pacing(pacing: PacingDefinition, moves: int, pulse: int) -> PacingDefinition:

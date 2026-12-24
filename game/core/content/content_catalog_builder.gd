@@ -1165,6 +1165,13 @@ func _check_spawns() -> void:
 		elif _npcs[definition.npc_definition_id].conjuring() != null:
 			# Its create() reads who practised, and a save keeps none standing (NpcConjuring).
 			_errors.append("%s.npc: '%s' is only conjured by a practice" % [origin, definition.npc_definition_id])
+		elif definition.summoned and not definition.cleared_mark.is_empty() and definition.until == null:
+			# DECISIONS「被放过的打手退场」: called out to be beaten, and nothing takes them off once
+			# they are (no `until`). Spared, they come to and fight again whenever the player walks
+			# back in, alone by then: the card says whether they go with the fight or that is meant.
+			var hooks: NpcHooks = _npcs[definition.npc_definition_id].hooks()
+			if hooks == null or not hooks.spared_leave_said:
+				_errors.append("%s.npc: '%s' is called out to be beaten (summoned, a cleared_mark, no until): its `spared` says `leave` — true, gone once the fight is over; false, it comes to and fights again" % [origin, definition.npc_definition_id])
 		for point_id: StringName in definition.spawn_point_ids():
 			if point_owners.has(point_id):
 				_errors.append("%s.points: '%s' is already used by %s" % [

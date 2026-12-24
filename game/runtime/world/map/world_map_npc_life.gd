@@ -84,6 +84,7 @@ func advance_npc_heartbeat(delta: float) -> void:
 	_map.corpses.advance_decay()
 	for npc: NpcRuntimeState in npc_heartbeat.advance(delta, _map.npcs.npc_runtimes()):
 		_woke(npc)
+		_scene_on_waking(npc)
 	# What the NPCs' conditions show their room (drunk.c, slumber_drug.c).
 	for character_id: StringName in npc_heartbeat.room_lines:
 		var seen: NpcRuntimeState = _map.npcs.find_resident_npc(character_id)
@@ -112,6 +113,7 @@ func revive(npc: NpcRuntimeState, told: bool = true) -> void:
 	if npc_heartbeat != null:
 		npc_heartbeat.forget_revive(npc.character_id)
 	_woke(npc, told)
+	_scene_on_waking(npc)
 
 
 ## An NPC woke: its body stands up, and combatd.c announce("revive") is heard in its room.
@@ -419,10 +421,15 @@ func _way_open(move: NpcRandomMove.Move, from_zone_id: StringName) -> bool:
 
 
 ## Whether the NPC's own chat may move it while nobody looks: standing, free, with chat, not
-## called, raised or following the player, not on its way out by a door.
+## called, raised or following the player, not on its way out by a door. One who holds still
+## for whoever comes to them (NpcHooks calls_hold: the two 无常 at 鬼门关) keeps their room: a
+## ghost arrives to be told to stand before 白无常, and nobody is there to walk after him
+## (DECISIONS「无常守着鬼门关」; in sight they wander as before, npc.c random_move()).
 func _wanders(npc: NpcRuntimeState) -> bool:
+	var hooks: NpcHooks = npc.definition().hooks()
 	return (
 		npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+		and not (hooks != null and hooks.calls_hold)
 		and not npc.relationship.is_fighting() and not npc.busy.is_busy()
 		and npc.chat_talk() != null and npc.chat_talk().has_chat()
 		and npc.definition().raising() == null and _map.npcs.summoner_of(npc.character_id).is_empty()
@@ -1070,15 +1077,24 @@ func _greet(npc: NpcRuntimeState) -> void:
 
 ## init()'s own call_outs (NpcHooks calls: xiaojuan2.c's messageing and followhim,
 ## chuenyu.c's kill_ob()): each started anew (remove_call_out()), for a living NPC in the place.
-func _start_own_calls(npc: NpcRuntimeState) -> void:
+## A scene (native) is not begun by one lying unconscious (DECISIONS「昏着的人不开演出」): every
+## line of it would go unsaid (_own_call()) while its `scene_mark` said it was seen. It begins when
+## they come to with the player still there (`waking`: the scene's calls alone, the others were
+## started as the player came in).
+func _start_own_calls(npc: NpcRuntimeState, waking: bool = false) -> void:
 	var hooks: NpcHooks = npc.definition().hooks()
 	if hooks == null or not npc.exists_in_map or npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
 		return
+	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var facts: ScriptedAct.Facts = null
 	var staged: bool = false
 	for index: int in hooks.calls.size():
 		var call: NpcHooks.Call = hooks.calls[index]
+		if not call.scene and waking:
+			continue
 		if call.scene:
+			if not awake:
+				continue
 			# DECISIONS「主线卡死点」: one led in under arrest (or waiting on the sentence) watches no
 			# scene: they are taken out again before it could end, and it would not be played again.
 			if _player != null and (_player.in_custody() or _player.awaiting_sentence):
@@ -1102,6 +1118,17 @@ func _start_own_calls(npc: NpcRuntimeState) -> void:
 			npc_ambience().start_call(npc.character_id, call.after, NpcAmbience.own_call(index))
 	if staged:
 		_begin_scene(npc)
+
+
+## One came to with the player in their place, nobody fighting: the scene they could not begin
+## lying there (_start_own_calls()) begins now.
+func _scene_on_waking(npc: NpcRuntimeState) -> void:
+	if (
+		ambience == null or _player == null or not player_hears(npc)
+		or npc.relationship.is_fighting() or _player.relationship.is_fighting()
+	):
+		return
+	_start_own_calls(npc, true)
 
 
 ## One of them comes due: while the player is still there (present(ob)) and it is for them,

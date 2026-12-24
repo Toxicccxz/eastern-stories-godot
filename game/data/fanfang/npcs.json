@@ -1384,7 +1384,7 @@
 		},
 		{
 			"id": "native.npc.ronin_fighting",
-			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — 冯禄's four with their swords out (summoned by 拿下; all down marks 冯禄的浪人倒了)",
+			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — 冯禄's four with their swords out (summoned by 拿下; all down marks 冯禄的浪人倒了); 全项目复查 2026-12: spared, they are gone with the fight (DECISIONS「被放过的打手退场」)",
 			"name": "浪人",
 			"aliases": ["ronin", "倭人", "浪人"],
 			"title": "鬼笠馆",
@@ -1401,7 +1401,8 @@
 				{ "item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear" }
 			],
 			"chat_chance_combat": 20,
-			"chat_msg_combat": ["浪人喝道：一刀！\n"]
+			"chat_msg_combat": ["浪人喝道：一刀！\n"],
+			"spared": { "leave": true }
 		},
 		{
 			"id": "native.npc.old_ronin",
