@@ -289,10 +289,6 @@ func _test_attribution() -> void:
 	_check(not unfinished.is_complete(), "an attack whose chain did not finish fails the fight's check")
 
 
-# --- Snow --------------------------------------------------------------------------------
-
-## TEST-ONLY: sword and 封山剑法 at 100 (enabled), a million combat_exp and plenty of
-## everything; then the 竹剑 from the weapon storage, wielded.
 ## What a move's button says when pointed at (PerformFunction.hint): every move the game has says
 ## something, and what the three 字诀 say is what their files do.
 func _test_words() -> void:
@@ -341,6 +337,10 @@ func _made(function_id: StringName, mine: int, theirs: int) -> int:
 	return made
 
 
+# --- Snow --------------------------------------------------------------------------------
+
+## TEST-ONLY: sword and 封山剑法 at 100 (enabled), a million combat_exp and plenty of
+## everything; then the 竹剑 from the weapon storage, wielded.
 func _arm(tree: SceneTree) -> void:
 	var state: CharacterState = _player.state
 	state.skills.set_raw_level(&"sword", 100)
@@ -374,6 +374,11 @@ func _test_fight(tree: SceneTree) -> void:
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks the trainee")
 	var scheduler: CombatEncounterScheduler = _coordinator.active_scheduler()
 	_check(_coordinator.active_encounter().current_target_for(_player.character_id).is_empty(), "no target picked before the first round")
+	_ui.refresh_projection()
+	var feint := _ui.action_panel.action_buttons[&"perform.fakefault"] as BattleActionPanel.OrderButton
+	var hover: Label = feint._make_custom_tooltip(feint.tooltip_text) as Label
+	_check(feint.tooltip_text.contains("卖个破绽") and hover.text.count("\n") >= 2, "pointed at, 「缺」 says it in a few lines: %s" % hover.text)
+	hover.free()
 	_check(_submit(&"perform.counterattack") == CombatTacticalResult.Code.ACCEPTED, "「封」 queued all the same (perform <action>)")
 	_coordinator.advance_scheduler(0.0)
 	_ui.refresh_projection()

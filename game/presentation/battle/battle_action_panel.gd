@@ -325,7 +325,7 @@ func _ready() -> void:
 	fold_menu.get_popup().visibility_changed.connect(_place_order_list.bind(fold_menu))
 	_add_cost_label(fold_menu)
 	BattleMovePlaque.dress_plain(fold_menu)
-	hold_button = Button.new()
+	hold_button = OrderButton.new()
 	hold_button.name = "HoldBlade"
 	# TRANSLATORS: the battle panel's button of 鬼笠刀法 (蓄): hold the blade this move, strike nothing, and have one more move next round.
 	hold_button.text = "按刀"
@@ -335,7 +335,7 @@ func _ready() -> void:
 	_add_cost_label(hold_button)
 	BattleMovePlaque.dress_plain(hold_button, HOLD_COLOR)
 	orders.add_child(hold_button)
-	yield_button = Button.new()
+	yield_button = OrderButton.new()
 	yield_button.name = "YieldRound"
 	# TRANSLATORS: the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
 	yield_button.text = "收势"
@@ -790,7 +790,7 @@ func _fit_fold() -> void:
 			all_out = all_out and out
 			popup.set_item_text(index, _exert_item_text(id, _beats_of(_projection, id) if priced else 0))
 			popup.set_item_disabled(index, out)
-			popup.set_item_tooltip(index, _unavailable[id] if out else _with_beats(_projection, id, catalog.tooltip_for(id)))
+			popup.set_item_tooltip(index, FocusTip.lines_of(_unavailable[id] if out else _with_beats(_projection, id, catalog.tooltip_for(id)), self))
 		fold_menu.disabled = all_out
 	if fold != _folded:
 		_folded = fold
@@ -889,7 +889,7 @@ func present(projection: BattlePresentationProjection) -> void:
 		if exert_at >= 0:
 			popup.set_item_text(exert_at, _exert_item_text(info.action_id, takes if shown else 0))
 			popup.set_item_disabled(exert_at, not reason.is_empty())
-			popup.set_item_tooltip(exert_at, reason if not reason.is_empty() else _with_beats(projection, info.action_id, catalog.tooltip_for(info.action_id)))
+			popup.set_item_tooltip(exert_at, FocusTip.lines_of(reason if not reason.is_empty() else _with_beats(projection, info.action_id, catalog.tooltip_for(info.action_id)), self))
 			exert_costs.append(takes)
 			continue
 		var button: Button = action_buttons.get(info.action_id)
@@ -982,8 +982,15 @@ func _build_actions(ids: Array[StringName]) -> void:
 	_actions.add_child(fold_menu)
 
 
+## An order's button. What it says when pointed at is put in lines (as 运功's list has it): on a single one, as
+## Godot draws a tooltip, half of a special move's words were off the screen.
+class OrderButton extends Button:
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return FocusTip.hover(for_text, self)
+
+
 func _action_button(id: StringName) -> Button:
-	var button := Button.new()
+	var button := OrderButton.new()
 	button.name = "Action%d" % _actions.get_child_count()
 	button.text = short_label(id)
 	button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_ACTION_HEIGHT) if _compact else ACTION_SIZE

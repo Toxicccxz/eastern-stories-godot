@@ -33,6 +33,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_waiter(tree)
 	_check_who_says_it()
 	await _check_every_line(tree)
+	_check_hovers(tree)
 	for scene: Callable in [_nan, _livia, _casket, _lakeside, _ledger, _assembly, _lodging, _unasked]:
 		await scene.call(tree)
 	TestFeel.restore()
@@ -198,7 +199,7 @@ func _check_words_apart(tree: SceneTree, session: WorldSessionController, body: 
 
 ## DECISIONS「左下角的消息让开别的字」: the dialogue box lifts the messages at the bottom left; in a small
 ## window too they never cover the status card, nor a place's name that came out under it as the player
-## arrived. What had no room is read once there is, and all of it is in 消息.
+## arrived, nor the slip one wakes to. What had no room is read once there is, and all of it is in 消息.
 func _check_stack_apart(tree: SceneTree, hud: SharedGameplayUI, waiter: NpcRuntimeState) -> void:
 	var toasts: MessageToasts = hud.toasts()
 	var box: WorldDialogueBox = hud.dialogue_box
@@ -217,21 +218,27 @@ func _check_stack_apart(tree: SceneTree, hud: SharedGameplayUI, waiter: NpcRunti
 		await _frames(tree, 30)
 		_check(box.is_open() and box.bust_shown(true) and toasts.lift > 0.0, "at %s: the box is open, the player's bust on it" % view)
 		_check(not toasts.shown_texts().is_empty() and toasts.shown_texts().back() == told[1], "at %s: the newest message is still up: %s" % [view, toasts.shown_texts().size()])
-		overlay._show_banner(3.0)
-		var over: Array[String] = []
-		var named: int = 0
-		for frame: int in 240:
-			await tree.process_frame
-			var stack: Rect2 = toasts.standing_rect()
-			var name: Rect2 = overlay.banner_rect()
-			named += 1 if name.has_area() else 0
-			# One on its way out fades for a third of a second where it stood.
-			if not name.has_area() or frame > 20:
-				for other: Rect2 in [hud.card_rect(), name, box.panel().get_global_rect()]:
-					if other.has_area() and other.intersects(stack):
-						over.append("frame %d: %s over %s" % [frame, stack, other])
-		_check(named > 120, "at %s: the place's name was up meanwhile: %d frames" % [view, named])
-		_check(over.is_empty(), "at %s: %d frames with the messages over other words: %s" % [view, over.size(), over.slice(0, 3)])
+		for wakes: bool in [false, true]:
+			if wakes:
+				hud.life_overlay._notice = "慢慢地你终於又有了知觉...." # TEST-ONLY: as one wakes with words to read
+				hud.life_overlay._notice_remaining = 3.0
+			else:
+				overlay._show_banner(3.0)
+			var over: Array[String] = []
+			var named: int = 0
+			for frame: int in 240:
+				await tree.process_frame
+				var stack: Rect2 = toasts.standing_rect()
+				var name: Rect2 = hud.life_overlay.notice_rect() if wakes else overlay.banner_rect()
+				named += 1 if name.has_area() else 0
+				# One on its way out fades for a third of a second where it stood.
+				if not name.has_area() or frame > 20:
+					for other: Rect2 in [hud.card_rect(), name, box.panel().get_global_rect()]:
+						if other.has_area() and other.intersects(stack):
+							over.append("frame %d: %s over %s" % [frame, stack, other])
+			var what: String = "the slip one wakes to" if wakes else "the place's name"
+			_check(named > 120, "at %s: %s was up meanwhile: %d frames" % [view, what, named])
+			_check(over.is_empty(), "at %s, %s up: %d frames with the messages over other words: %s" % [view, what, over.size(), over.slice(0, 3)])
 		box.close()
 		var read: Array[String] = []
 		for frame: int in 60 * 12:
@@ -313,6 +320,32 @@ func _check_every_line(tree: SceneTree) -> void:
 	service.release()
 	session.free()
 	await tree.process_frame
+
+
+## DECISIONS「绝招和疗伤说明白」: what a special move says when pointed at in a fight is there whole in the
+## small window, in every language: in lines, no word lost, and not so many of them that over the orders' row
+## they would hide the whole fight.
+func _check_hovers(tree: SceneTree) -> void:
+	var button := BattleActionPanel.OrderButton.new()
+	button.theme = GameTheme.shared()
+	tree.root.add_child(button)
+	var battle := BattleActionPresentationCatalog.new()
+	var service := LocalizationService.new()
+	for language: String in LANGUAGES:
+		service.apply(language)
+		var cut: Array[String] = []
+		for function_id: StringName in SpecialFunctions.PERFORMS:
+			var said: String = battle.tooltip_for(CombatPerformTacticalPolicy.action_id_for(function_id))
+			var hover: Label = button._make_custom_tooltip(said) as Label
+			button.add_child(hover)
+			var size: Vector2 = hover.get_combined_minimum_size()
+			if said.is_empty() or size.x > FocusTip.HOVER_WIDTH + 1.0 or size.y > VIEWS[1].y * 0.6 or _bare(hover.text) != _bare(said):
+				cut.append("%s %s %s" % [function_id, size, hover.text])
+			hover.free()
+		_check(cut.is_empty(), "%s: every move's words whole on the screen: %s" % [language, cut.slice(0, 2)])
+	service.apply("zh_CN")
+	service.release()
+	button.free()
 
 
 func _per_character(feel: FeelDefinition, language: String) -> float:

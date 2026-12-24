@@ -478,13 +478,15 @@ func toasts_lift(height: float) -> void:
 
 
 ## The toasts' stack, lifted by the dialogue box, never climbs over the status card, nor over what stands
-## under the card in a small window: a place's name as the player arrives, a room's text.
+## under the card in a small window: a place's name as the player arrives, a room's text, the slip one wakes to.
 func _keep_toasts_under() -> void:
 	var above: Array[Rect2] = [card_rect()]
 	if is_instance_valid(view_overlay):
 		above.append_array([view_overlay.banner_rect(), view_overlay.room_rect()])
 	if is_instance_valid(growth_moments):
 		above.append(growth_moments.paper_rect())
+	if is_instance_valid(life_overlay):
+		above.append(life_overlay.notice_rect())
 	_presentation_layout.toasts.keep_under(above)
 
 
