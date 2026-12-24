@@ -71,7 +71,7 @@
 			"wait_ms": 300,
 			"style": "guide",
 			"points_at": "key_word",
-			"hint": "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+			"hint": "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 		},
 		{
 			"id": "told",

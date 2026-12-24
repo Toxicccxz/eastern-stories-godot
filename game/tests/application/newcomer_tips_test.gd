@@ -1047,6 +1047,7 @@ func _test_key_word(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	DialogueAuto.on = true
 	var key: TipDefinition = GameContent.catalog().tip(&"key_word")
 	_check(key != null and key.guided() and key.target == &"key_word" and key.learned_by == &"read" and key.allows == [&"interact", &"ui_accept"], "the lit word's tip is a step that is read")
+	_check(key.hint.begins_with("朱红的词") and WorldDialogueBox.KEY_COLOR == UiPalette.LACQUER, "it names the colour the box draws the word in")
 	for id: String in ["told", "key_word"]:
 		if NewcomerTips.learned.has(id):
 			NewcomerTips.learned.remove_at(NewcomerTips.learned.find(id))

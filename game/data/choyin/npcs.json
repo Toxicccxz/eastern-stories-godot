@@ -155,7 +155,7 @@
 				}
 			},
 			"accept_object": [
-				{ "item_alias": "peach chest", "unless_npc_flag": "chest_found", "set_npc_flag": "chest_found", "accept": true, "lines": [{ "say": "太好了！就是这个箱子！" }, { "say": "在下出门在外，没有携带太多银两 ... " }, { "say": "如果您不嫌弃的话，这本古书便请笑纳。" }, { "line": "武官给你一本「白杨经」。" }], "gives": "es2:d/choyin/obj/magic_book", "forgets": ["rumors", "箱子", "桃木箱子"] }
+				{ "item_alias": "peach chest", "unless_npc_flag": "chest_found", "set_npc_flag": "chest_found", "marks_giver": ["还了桃木箱"], "accept": true, "lines": [{ "say": "太好了！就是这个箱子！" }, { "say": "在下出门在外，没有携带太多银两 ... " }, { "say": "如果您不嫌弃的话，这本古书便请笑纳。" }, { "line": "武官给你一本「白杨经」。" }], "gives": "es2:d/choyin/obj/magic_book", "forgets": ["rumors", "箱子", "桃木箱子"] }
 			],
 			"follows_every_way": true,
 			"moods": {

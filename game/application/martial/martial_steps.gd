@@ -100,18 +100,22 @@ var _chart: MartialChart
 var _state: CharacterState
 var _catalog: ContentCatalog
 var _worn: Array[StringName] = []
+## The teachers who are nowhere to be found now.
+var _away: Array[StringName] = []
 ## The skills whose wants are being followed: a want that leads back to one of them ends there.
 var _following: Array[StringName] = []
 
 
 ## Up to `most` steps for the player as `state` on `chart`; `worn`: the armor types they wear (铁盾剑法
-## wants a shield).
-static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2) -> Array[Step]:
+## wants a shield); `away`: the teachers nobody finds anywhere now (WorldStoryPresence.away()), whom no
+## step names.
+static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2, away: Array[StringName] = []) -> Array[Step]:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
 	steps._catalog = catalog
 	steps._worn = worn
+	steps._away = away
 	var out: Array[Step] = []
 	var waiting: Array[Step] = []
 	# One step about each entry, the first said.
@@ -245,7 +249,7 @@ func _practice_step(item: MartialChart.Entry, use_id: StringName) -> Step:
 
 ## A lesson in `item` as things stand: asked of the first of its teachers who gives it (`line` with
 ## `values`), else what it waits for. Null when none of them has more to give, or never will to this
-## player.
+## player, or is about.
 func _lesson(item: MartialChart.Entry, line: String, values: Dictionary = {}) -> Step:
 	if item == null or _following.has(item.id):
 		return null
@@ -253,6 +257,8 @@ func _lesson(item: MartialChart.Entry, line: String, values: Dictionary = {}) ->
 	var refused: LearnResult = null
 	var said: Dictionary = values.merged({"skill": item.name})
 	for teacher: StringName in item.teachers:
+		if _away.has(teacher):
+			continue
 		var asked: LearnResult = LearnPreview.next(_state, NpcTeacher.at_hand(_catalog.npc(teacher), item.id, _worn), skill, rules().policy_for(item.id))
 		if NOT_FROM_THEM.has(asked.failure_reason) or (refused != null and asked.failure_reason != LearnResult.FailureReason.NONE):
 			continue

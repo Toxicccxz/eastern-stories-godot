@@ -176,7 +176,7 @@ static func chapter5_released(session: WorldSessionController, letter: bool = tr
 		"main.chapter5/guard", "main.chapter5/choice/release", "main.chapter5/trial", "main.chapter5#done",
 	]:
 		_write(state, key)
-	for mark: String in ["击了鼓", "程不平要人证", "陈显祖认了", "树洞的鬼卒倒了", "看过寻剑令抄本", "侍卫说了拒令", "放走了陈显祖", "堂审过", "只留了文书", "程不平写了信", "人证一章", "程不平提过三叔", "程不平给了信"]:
+	for mark: String in ["击了鼓", "程不平要人证", "陈显祖认了", "树洞的鬼卒倒了", "看过寻剑令抄本", "侍卫说了拒令", "还了桃木箱", "放走了陈显祖", "堂审过", "只留了文书", "程不平写了信", "人证一章", "程不平提过三叔", "程不平给了信"]:
 		_mark(state, mark)
 	_chapter5_things(session, letter)
 

@@ -386,6 +386,16 @@ func _teachers() -> Dictionary[StringName, Array]:
 	return out
 
 
+## Everybody the chart names as a teacher of something.
+func teachers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for of_skill: Array in _teachers().values():
+		for teacher: StringName in of_skill:
+			if not out.has(teacher):
+				out.append(teacher)
+	return out
+
+
 static func _add_teacher(out: Dictionary[StringName, Array], skill_id: StringName, teacher: StringName) -> void:
 	if not out.has(skill_id):
 		out[skill_id] = []
@@ -406,6 +416,7 @@ func teacher_level(teacher: StringName, skill_id: StringName) -> int:
 
 # --- 下一步 -------------------------------------------------------------------------------------
 
-## The page's 下一步: up to `most` steps (MartialSteps). `worn`: the armor types the player wears.
-func next_steps(most: int = 2, worn: Array[StringName] = []) -> Array[MartialSteps.Step]:
-	return MartialSteps.of(self, _state, _catalog, worn, most)
+## The page's 下一步: up to `most` steps (MartialSteps). `worn`: the armor types the player wears;
+## `away`: the teachers who are nowhere to be found now.
+func next_steps(most: int = 2, worn: Array[StringName] = [], away: Array[StringName] = []) -> Array[MartialSteps.Step]:
+	return MartialSteps.of(self, _state, _catalog, worn, most, away)

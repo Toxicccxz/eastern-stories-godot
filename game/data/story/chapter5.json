@@ -74,6 +74,12 @@
 					"target": {
 						"map": "choyin.tree_hollow",
 						"zone": "choyin.tomb3"
+					},
+					"target_after": {
+						"mark": "还了桃木箱",
+						"map": "choyin.hotel_house",
+						"zone": "choyin.hotel1",
+						"npcs": ["choyin.npc.sergeant"]
 					}
 				},
 				{

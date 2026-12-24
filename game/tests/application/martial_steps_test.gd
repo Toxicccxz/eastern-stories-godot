@@ -19,6 +19,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_no_inner_art_to_learn()
 	_what_is_in_the_way()
 	_never_for_him()
+	_a_teacher_away()
 	_the_use_not_learned()
 	_every_line_reads()
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -354,6 +355,32 @@ func _never_for_him() -> void:
 
 
 ## enable.c takes a use only once its basic skill is learned.
+## The story takes some masters away, for a while or for good: no step names one who is not there. Another
+## of the school who teaches the same is asked in their place; with nobody left, nothing is said of it.
+func _a_teacher_away() -> void:
+	var others: int = 0
+	for school: Array in schools():
+		var master: NpcDefinition = school[0]
+		var state: CharacterState = disciple(master, school[1])
+		_rest(state)
+		var chart: MartialChart = MartialChart.of(state, _catalog())
+		# The same man by another id once he has moved (陆得财 at home).
+		var gone: Array[StringName] = []
+		for npc: NpcDefinition in _catalog().npcs():
+			if npc.display_name == master.display_name:
+				gone.append(npc.definition_id)
+		var called: String = TranslationServer.translate(master.display_name)
+		var asks := func(step: MartialSteps.Step) -> bool: return step.values.get("teacher", "") == master.display_name
+		_check(chart.teachers().has(master.definition_id), "%s is among the chart's teachers" % called)
+		_check(chart.next_steps(20).any(asks), "%s about: a lesson of theirs is a step" % called)
+		var steps: Array[MartialSteps.Step] = chart.next_steps(20, [], gone)
+		_check(not steps.any(asks) and not _told(steps).any(func(line: String) -> bool: return line.contains("向%s请教" % called)), "%s away: not named: %s" % [called, _told(steps)])
+		others += int(steps.any(func(step: MartialSteps.Step) -> bool: return step.values.has("teacher")))
+		steps = chart.next_steps(20, [], chart.teachers())
+		_check(not steps.any(func(step: MartialSteps.Step) -> bool: return step.values.has("teacher")), "everybody away: nobody named: %s" % [_told(steps)])
+	_check(others > 0, "somebody else of a school stands in for its master")
+
+
 func _the_use_not_learned() -> void:
 	var state: CharacterState = disciple(_catalog().npc(LIU), CharacterState.GENDER_MALE)
 	_rest(state)

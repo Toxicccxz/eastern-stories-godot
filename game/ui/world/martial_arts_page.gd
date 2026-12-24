@@ -148,6 +148,8 @@ var _into: Container = self
 ## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
 var _guide: Array = []
 var _steps: Array[MartialSteps.Step] = []
+## The chart's teachers who are nowhere to be found now: 下一步 names none of them.
+var _away: Array[StringName] = []
 var _guide_key: String = "-"
 ## The card's rows (what the D-pad walks, top to bottom).
 var _card_rows: BoxContainer
@@ -597,7 +599,8 @@ func refresh() -> void:
 	for use_id: StringName in SkillUseIds.KINDS:
 		modifiers[use_id] = arts.apply_modifier(use_id)
 	chart = MartialChart.of(state, catalog, modifiers)
-	_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots())
+	_away = WorldStoryPresence.away(_session, chart.teachers())
+	_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots(), _away)
 	if chosen.is_empty() or chart.entry(chosen) == null:
 		chosen = _first_choice()
 	_show_numbers(state, catalog)
@@ -1172,7 +1175,7 @@ func _fill_card() -> void:
 	_card_info.size_flags_stretch_ratio = INFO_SHARE if not card_lines.text.is_empty() or card_summary.visible else 0.6
 	# 指路 walks the spawns and the roads: only when the card shows another entry, or the player moved.
 	var location: WorldLocationState = _session.player_runtime().world_location()
-	var guide_key: String = "%s|%s|%s|%s" % [chosen, ",".join(item.teachers), location.map_id if location != null else "", location.zone_id if location != null else ""]
+	var guide_key: String = "%s|%s|%s|%s|%s" % [chosen, ",".join(item.teachers), ",".join(_away), location.map_id if location != null else "", location.zone_id if location != null else ""]
 	if guide_key != _guide_key:
 		_guide_key = guide_key
 		_guide = _guide_for(item, state, catalog)
@@ -1365,7 +1368,7 @@ func _guide_for(item: MartialChart.Entry, state: CharacterState, catalog: Conten
 		return []
 	for teacher: StringName in item.teachers:
 		for spawn: NpcSpawnDefinition in catalog.spawns():
-			if spawn.npc_definition_id != teacher or spawn.starts_absent:
+			if spawn.npc_definition_id != teacher or not WorldStoryPresence.places(_session, spawn):
 				continue
 			if spawn.map_id == location.map_id and spawn.zone_id == location.zone_id:
 				return []
