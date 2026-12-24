@@ -1,7 +1,8 @@
 extends RefCounted
 
-## DECISIONS「被放过的打手退场」: the fighters a scene calls out to be beaten — 关北 工地's six 白衣武官,
-## the two 守夜武官 the fourth 枷 wakes, 铁盾会's four 浪人 — are gone with the fight once they were
+## DECISIONS「被放过的打手退场」: the fighters a scene calls out to fight the player — 关北 工地's six 白衣武官,
+## the two 守夜武官 the fourth 枷 wakes, 铁盾会's four 浪人, 庾家's three 打手 on the 福林大街, the two 汉子
+## 贺平 brings to the 碎石小路, the 黑冠道士 of the 冰龙厅 — are gone with the fight once they were
 ## spared (their cards' `spared: {leave: true}`). The place's mark is written as before, nobody lies
 ## there to come to, and walking back in starts no fight. Before, each spared one got up a hundred
 ## seconds later and fell on the player the next time they came by, the riders and swordsmen long gone;
@@ -10,8 +11,9 @@ extends RefCounted
 ## The suites run at 直接了结 (run_suite.gd); this one asks, as the shipped game does, and takes 放过
 ## for every one of them.
 ##
-## The data rule beside it (ContentCatalogBuilder._check_spawns()): a summoned spawn with a
-## `cleared_mark` and no `until` has an NPC whose `spared` says `leave`, true or false.
+## The data rule beside it (ContentCatalogBuilder._check_spawns()): a summoned spawn with no `until`
+## whose fall clears the place (`cleared_mark`) or whose NPC falls on whoever comes by
+## (`aggressive_on_player_presence`) has an NPC whose `spared` says `leave`, true or false.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
@@ -22,11 +24,16 @@ const YARD: StringName = &"fanfang.shield_yard"
 const OFFICERS: StringName = &"guanbei.fence_gate.officers_fighting"
 const NIGHT_WATCH: StringName = &"guanbei.sheds.night_watch_fighting"
 const RONIN: StringName = &"fanfang.shield_yard.ronin_fighting"
+const HENCHMEN: StringName = &"native.s_street2.yu_henchmen"
+const ROBBERS: StringName = &"native.road.robbers"
 ## The only ones called out to be beaten that stay where they fell when they are spared: the four
-## forms of 侮天鬼, whose fall is the story's last stroke (钉下去 or 留下 comes next, at the 封坛).
+## forms of 侮天鬼, whose fall is the story's last stroke (钉下去 or 留下 comes next, at the 封坛), and
+## the five 喽罗 of 聚义厅's gate trap, a room's trap that springs again as ES2's does (keep2.c
+## valid_leave() makes five anew each time): gone for good, the trap would bring nobody.
 const STAYS: Array[StringName] = [
 	&"native.seal_altar.wutian_gui", &"native.seal_altar.wutian_gui_blazing",
 	&"native.seal_altar.wutian_gui_grown", &"native.seal_altar.wutian_gui_grown_blazing",
+	&"oldpine.outdoor.keep2.trap_guards",
 ]
 
 var _count: int = 0
@@ -38,7 +45,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_rule()
 	var before: int = BattlePace.after_knockout
 	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
-	for part: Callable in [_test_site, _test_night_watch, _test_shield_yard]:
+	var street: Callable = _test_gang.bind(&"choyin.s_street2", &"choyin.s_street2.yu_henchman.1", HENCHMEN, 3, "福林大街")
+	var road: Callable = _test_gang.bind(&"canyon.road", &"canyon.road.robber.1", ROBBERS, 2, "碎石小路")
+	for part: Callable in [_test_site, _test_night_watch, _test_shield_yard, street, road]:
 		var session: WorldSessionController = await _session(tree)
 		await part.call(tree, session)
 		_fight_out(session)
@@ -48,16 +57,21 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## The three cards say it, with no line; every other one called out to be beaten says where it goes.
+## The six cards say it, with no line; every other one called out to be beaten says where it goes.
 func _test_cards() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
-	for id: StringName in [&"native.npc.site_officer_fighting", &"native.npc.night_watch_fighting", &"native.npc.ronin_fighting"]:
+	for id: StringName in [
+		&"native.npc.site_officer_fighting", &"native.npc.night_watch_fighting", &"native.npc.ronin_fighting",
+		&"native.npc.yu_henchman", &"native.npc.road_robber", &"native.npc.niling_taoist_lake",
+	]:
 		var hooks: NpcHooks = catalog.npc(id).hooks()
 		_check(hooks != null and hooks.spared_leave and hooks.spared_line.is_empty() and hooks.spared_mark.is_empty() and hooks.spared_mood.is_empty(), "%s: spared, gone with the fight, nothing else" % id)
 	var called: Array[StringName] = []
 	var stays: Array[StringName] = []
 	for spawn: NpcSpawnDefinition in catalog.spawns():
-		if not spawn.summoned or spawn.cleared_mark.is_empty() or spawn.until != null:
+		if not spawn.summoned or spawn.until != null:
+			continue
+		if spawn.cleared_mark.is_empty() and not catalog.npc(spawn.npc_definition_id).has_capability(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE):
 			continue
 		called.append(spawn.spawn_id)
 		var hooks: NpcHooks = catalog.npc(spawn.npc_definition_id).hooks()
@@ -65,11 +79,12 @@ func _test_cards() -> void:
 		if hooks != null and not hooks.spared_leave:
 			stays.append(spawn.spawn_id)
 			_check(not hooks.has_spared(), "%s: `leave: false` alone changes nothing of it" % spawn.spawn_id)
-	_check(called.has(OFFICERS) and called.has(NIGHT_WATCH) and called.has(RONIN) and called.size() >= 9, "the scenes' fighters are looked at: %s" % [called])
+	var named: Array[StringName] = [OFFICERS, NIGHT_WATCH, RONIN, HENCHMEN, ROBBERS, &"native.lakebottom2.niling_finale", &"native.lakebottom2.niling_finale_two"]
+	_check(named.all(func(id: StringName) -> bool: return called.has(id)) and called.size() >= 14, "the scenes' fighters are looked at, with a mark of their own or none: %s" % [called])
 	stays.sort()
 	var expected: Array[StringName] = STAYS.duplicate()
 	expected.sort()
-	_check(stays == expected, "only 侮天鬼's four forms stay where they fell: %s" % [stays])
+	_check(stays == expected, "only 侮天鬼's four forms and the keep's gate trap stay where they fell: %s" % [stays])
 
 
 ## The loader refuses a card that says nothing (as it refuses any other wrong record).
@@ -79,7 +94,14 @@ func _test_rule() -> void:
 		said.append(_refused({"summoned": true, "cleared_mark": "武官倒了"}, spared))
 	_check(said == [true, true, false, false], "summoned, a cleared_mark, no until: `spared.leave` said or refused: %s" % [said])
 	_check(not _refused({"cleared_mark": "武官倒了"}, null), "one who stands there from the start (a resident) need not say")
-	_check(not _refused({"summoned": true}, null), "one called in with no mark to clear need not say")
+	_check(not _refused({"summoned": true}, null), "one called in who clears nothing and falls on nobody (one to stand beside the player) need not say")
+	# No mark of their own, and they fall on whoever comes by (福林大街's 打手, the road's 汉子): the same.
+	said.clear()
+	for spared: Variant in [null, {"mark": "打手被放过"}, {"leave": true}, {"leave": false}]:
+		said.append(_refused({"summoned": true}, spared, true))
+	_check(said == [true, true, false, false], "summoned, falls on the player, no until: `spared.leave` said or refused: %s" % [said])
+	_check(not _refused({}, null, true), "one who falls on the player from where they always stand (a resident) need not say")
+	_check(not _refused({"summoned": true, "present": {"mark": "来了"}, "until": {"mark": "走了"}}, null, true), "... nor one the story takes off its stage")
 	_check(not _refused({"summoned": true, "cleared_mark": "武官倒了", "present": {"mark": "来了"}, "until": {"mark": "走了"}}, null), "one the story takes off its stage (`until`) need not say")
 	var errors: Array[String] = []
 	var stays: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"spared": {"leave": false}}, "t", errors))
@@ -88,8 +110,10 @@ func _test_rule() -> void:
 	_check(errors.is_empty() and leaves != null and not leaves.spared_leave_said, "a mark alone says nothing of leaving")
 
 
-func _refused(spawn_fields: Dictionary, spared: Variant) -> bool:
+func _refused(spawn_fields: Dictionary, spared: Variant, falls_on_player: bool = false) -> bool:
 	var npc: Dictionary = {"id": "t.officer", "legacy_source": "t/officer.c", "name": "武官", "aliases": ["officer"]}
+	if falls_on_player:
+		npc["capabilities"] = [String(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE)]
 	if spared != null:
 		npc["spared"] = spared
 	var spawn: Dictionary = {"id": "t.called", "npc": "t.officer", "map": "m", "zone": "z", "points": ["p"], "legacy_room": "t/r.c", "legacy_quantity": 1}
@@ -203,6 +227,25 @@ func _test_shield_yard(tree: SceneTree, session: WorldSessionController) -> void
 	await MapPlaces.go_to(tree, session, &"fanfang.bazaar_north")
 	hall = await MapPlaces.go_to(tree, session, YARD)
 	_check(hall != null and not await _fight_comes(tree, session, hall) and hall.npcs.standing_of(RONIN).is_empty(), "铁盾会: out and back in, no fight")
+
+
+## A gang with no mark of its own (庾家's three 打手 the steward's 动手 calls onto the 福林大街, the two 汉子
+## 贺平 brings to the 碎石小路): every one spared, they are gone with the fight; a hundred and fifty
+## seconds on and back from another map, nobody is there to fall on the player.
+func _test_gang(tree: SceneTree, session: WorldSessionController, zone_id: StringName, point_id: StringName, spawn_id: StringName, count: int, label: String) -> void:
+	var map: WorldMapController = MapPlaces.enter(session, zone_id, point_id) # TEST-ONLY
+	await _settle(tree)
+	var foes: Array[NpcRuntimeState] = map.summon(spawn_id)
+	_check(foes.size() == count, "%s: the %d called in" % [label, count])
+	await _spare_all(tree, session, map, foes, label)
+	_check(_gone(map, foes, spawn_id), "%s: gone with the fight: %s" % [label, _states(foes)])
+	await _pass(tree, session, 150)
+	_check(_gone(map, foes, spawn_id) and not session.combat_encounter_coordinator().has_active_encounter(), "%s: 150 s on, nobody got up" % label)
+	MapPlaces.enter(session, &"snow.nyard", &"snow.nyard.girl.1") # TEST-ONLY
+	await _settle(tree)
+	map = MapPlaces.enter(session, zone_id, point_id) # TEST-ONLY
+	await _settle(tree)
+	_check(not await _fight_comes(tree, session, map) and map.npcs.standing_of(spawn_id).is_empty(), "%s: back from another map, no fight" % label)
 
 
 ## The fight opens; each foe falls, the card asks, 放过 is taken; the fight ends with the last.
