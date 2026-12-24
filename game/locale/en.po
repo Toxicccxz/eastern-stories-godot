@@ -3077,8 +3077,8 @@ msgstr "None"
 msgid "武学"
 msgstr "Martial Arts"
 
-msgid "你没有足够的零钱，而对方也找不开...。"
-msgstr "You don't have small enough change, and they can't break it either..."
+#~ msgid "你没有足够的零钱，而对方也找不开...。"
+#~ msgstr "You don't have small enough change, and they can't break it either..."
 
 msgid "你的钱不够。"
 msgstr "You don't have enough money."
@@ -4841,8 +4841,8 @@ msgstr "Your attainment in the Way grows!"
 msgid "这项技能不能通过自学取得进步！"
 msgstr "This skill can't be improved by studying on your own!"
 
-msgid "你得有「%s」的入门知识才行。"
-msgstr "You need a grounding in \"%s\" first."
+#~ msgid "你得有「%s」的入门知识才行。"
+#~ msgstr "You need a grounding in \"%s\" first."
 
 msgid "你现在无法自学。"
 msgstr "You can't study on your own right now."
@@ -26396,8 +26396,8 @@ msgstr "The cangues are all open, the iron rings hanging empty from the stakes. 
 msgid "剩下的四副枷锁还锁着人——老魏、周二牛、陈满仓、马三。白天六个武官在帐外走动，夜里他们加了岗。你救不了第二回。\n"
 msgstr "The four remaining cangues still hold men: Old Wei, Zhou Erniu, Chen Mancang, Ma San. By day six officers walk about outside the tents, and by night they have posted extra guards. You cannot save them a second time.\n"
 
-msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
-msgstr "The officers lie dead inside the fence gate, Lu Sun face down on his roll. You walk to the stakes and open the cangues one by one.\n"
+#~ msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+#~ msgstr "The officers lie dead inside the fence gate, Lu Sun face down on his roll. You walk to the stakes and open the cangues one by one.\n"
 
 msgid "铁环「当啷」落在地上。八个人站起来，先是不敢信，然后有人哭了。\n"
 msgstr "The iron rings fall clanging to the ground. Eight men stand up, at first not daring to believe it, and then somebody weeps.\n"
@@ -27632,8 +27632,8 @@ msgstr "Confront"
 msgid "冯禄已经退走了。地还是大秦人的。\n"
 msgstr "Feng Lu has already withdrawn. The land is still the Daqin people's.\n"
 
-msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
-msgstr " looks at the four men on the ground, then at you, rolls up the paper and tucks it in his sleeve."
+#~ msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
+#~ msgstr " looks at the four men on the ground, then at you, rolls up the paper and tucks it in his sleeve."
 
 msgid "……兵部的令，本司回头再议。"
 msgstr "...The Ministry of War's order, this office will take up again later."
@@ -54646,3 +54646,30 @@ msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to 
 
 msgid "那件事做完了，指路收起。"
 msgstr "That's done. Guide off."
+
+msgid "你得有「%s」的入门知识才行：要到 %d 级才能自学。"
+msgstr "You need a grounding in \"%s\" first: you can only study it on your own from level %d."
+
+msgid "{npc}只要{sum}，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "{npc} only asks for {sum}, and you're giving {given}: anything over that won't be handed back.\nGive it all?"
+
+msgid "你已经交过{paid}，{npc}那里只差{sum}了，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "You've already paid {paid}, and {npc} is only owed {sum} more; you're giving {given}: anything over that won't be handed back.\nGive it all?"
+
+msgid "捐一百两银子，换一个「例监生」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Buy the honorary title of \"Academy Student\" for 100 taels of silver.\nYour name is put forward only once: choose this one and you can't change to another.\nBuy it?"
+
+msgid "捐"
+msgstr "Buy"
+
+msgid "捐三百两银子，换一个「八品顶戴」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Buy the honorary title of \"Eighth-Rank Official\" for 300 taels of silver.\nYour name is put forward only once: choose this one and you can't change to another.\nBuy it?"
+
+msgid "捐八百两银子，换一个「员外郎衔」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Buy the honorary title of \"Vice Director\" for 800 taels of silver.\nYour name is put forward only once: choose this one and you can't change to another.\nBuy it?"
+
+msgid "栅栏门里丢了一地的剑，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+msgstr "Swords lie dropped all over the ground inside the fence gate, Lu Sun face down on his roll. You walk to the stakes and open the cangues one by one.\n"
+
+msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
+msgstr " looks round the yard: of the four men he brought, not one is any use to him now. He looks at you again, rolls up the paper and tucks it in his sleeve."

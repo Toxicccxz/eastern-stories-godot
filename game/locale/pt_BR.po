@@ -9978,8 +9978,8 @@ msgstr "{name}{:o} começa a apodrecer e exala um fedor desagradável."
 msgid "{name}被风吹乾了，变成一具骸骨。"
 msgstr "O vento secou {name}{:o} até virar um esqueleto."
 
-msgid "你没有足够的零钱，而对方也找不开...。"
-msgstr "Você não tem trocado suficiente, e a outra pessoa também não tem como dar troco..."
+#~ msgid "你没有足够的零钱，而对方也找不开...。"
+#~ msgstr "Você não tem trocado suficiente, e a outra pessoa também não tem como dar troco..."
 
 msgid "你的钱不够。"
 msgstr "Você não tem dinheiro suficiente."
@@ -15171,8 +15171,8 @@ msgstr "Seu domínio do Dao aumentou!"
 msgid "这项技能不能通过自学取得进步！"
 msgstr "Esta habilidade não pode melhorar com estudo próprio!"
 
-msgid "你得有「%s」的入门知识才行。"
-msgstr "Você precisa de noções básicas de \"%s\"."
+#~ msgid "你得有「%s」的入门知识才行。"
+#~ msgstr "Você precisa de noções básicas de \"%s\"."
 
 msgid "你现在无法自学。"
 msgstr "Agora você não pode estudar por conta própria."
@@ -27235,8 +27235,8 @@ msgstr "Confrontar"
 msgid "冯禄已经退走了。地还是大秦人的。\n"
 msgstr "Feng Lu já se retirou. A terra continua sendo da gente de Daqin.\n"
 
-msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
-msgstr " olha os quatro no chão, depois olha para você, enrola o papel e o guarda na manga."
+#~ msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
+#~ msgstr " olha os quatro no chão, depois olha para você, enrola o papel e o guarda na manga."
 
 msgid "……兵部的令，本司回头再议。"
 msgstr "...A ordem do Ministério, esta repartição discutirá depois."
@@ -29905,8 +29905,8 @@ msgstr "As cangas estão abertas, com as argolas de ferro penduradas vazias nas 
 msgid "剩下的四副枷锁还锁着人——老魏、周二牛、陈满仓、马三。白天六个武官在帐外走动，夜里他们加了岗。你救不了第二回。\n"
 msgstr "As quatro cangas que restam ainda prendem gente: o velho Wei, Zhou Erniu, Chen Mancang, Ma San. De dia seis oficiais andam fora das tendas e à noite reforçaram a guarda. Você não pode salvá-los uma segunda vez.\n"
 
-msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
-msgstr "Os corpos dos oficiais jazem dentro do portão da paliçada e Lu Sun está caído sobre o seu registro. Você vai até as estacas e abre as cangas uma a uma.\n"
+#~ msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+#~ msgstr "Os corpos dos oficiais jazem dentro do portão da paliçada e Lu Sun está caído sobre o seu registro. Você vai até as estacas e abre as cangas uma a uma.\n"
 
 msgid "铁环「当啷」落在地上。八个人站起来，先是不敢信，然后有人哭了。\n"
 msgstr "As argolas de ferro caem no chão com estrépito. Oito homens se levantam; primeiro não ousam acreditar, depois alguém chora.\n"
@@ -53477,3 +53477,30 @@ msgstr "Levar a carta de Cheng Buping ao acampamento do Passo do Camelo e mostr�
 
 msgid "那件事做完了，指路收起。"
 msgstr "Isso já foi feito. A rota se recolhe."
+
+msgid "你得有「%s」的入门知识才行：要到 %d 级才能自学。"
+msgstr "Você precisa de noções básicas de \"%s\": só dá para estudar por conta própria a partir do nível %d."
+
+msgid "{npc}只要{sum}，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "{npc}{:o} só pede {sum}, e você está dando {given}: o que sobrar não volta.\nTem certeza de que quer dar tudo?"
+
+msgid "你已经交过{paid}，{npc}那里只差{sum}了，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "Você já pagou {paid}, e para {npc}{:o} só faltam {sum}; você está dando {given}: o que sobrar não volta.\nTem certeza de que quer dar tudo?"
+
+msgid "捐一百两银子，换一个「例监生」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Você compra o título honorário de \"Estudante imperial por doação\" por 100 taéis de prata.\nSó se entrega o pedido uma vez: escolhido este, não dá para trocar por outro.\nComprar?"
+
+msgid "捐"
+msgstr "Comprar"
+
+msgid "捐三百两银子，换一个「八品顶戴」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Você compra o título honorário de \"Insígnia de oitavo grau\" por 300 taéis de prata.\nSó se entrega o pedido uma vez: escolhido este, não dá para trocar por outro.\nComprar?"
+
+msgid "捐八百两银子，换一个「员外郎衔」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Você compra o título honorário de \"Oficial de seção\" por 800 taéis de prata.\nSó se entrega o pedido uma vez: escolhido este, não dá para trocar por outro.\nComprar?"
+
+msgid "栅栏门里丢了一地的剑，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+msgstr "Dentro do portão da paliçada há espadas largadas por todo o chão, e Lu Sun está caído sobre o seu registro. Você vai até as estacas e abre as cangas uma a uma.\n"
+
+msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
+msgstr " percorre o pátio com o olhar: dos quatro que trouxe, já não pode contar com nenhum. Olha de novo para você, enrola o papel e o guarda na manga."
