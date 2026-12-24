@@ -98,7 +98,11 @@ func _host_choices(speaker: NpcRuntimeState, text: String, choices: Array[String
 	_ui.confirm_prompt.ask_choices(TranslationServer.translate(text), choices, "走开", "", greyed)
 	if boxed:
 		_ui.dialogue_box.host("" if speaker == null else tr(speaker.definition().display_name), _ui.confirm_prompt, speaker)
-		# Not under the key at once when the line before it went by itself (DECISIONS「过场读法」).
+		# Never under the key at once (DECISIONS「问话先不认键」): the press that turned the last line,
+		# or the one that began the talk, is often followed by another before the question is read,
+		# and the first answer may spend money or give a thing away. So too when the line before it
+		# went by itself (DECISIONS「过场读法」: the guard already running stays if it is longer).
+		_ui.dialogue_box.hold_presses(GameContent.catalog().pacing().feel.dialogue_question_guard_seconds())
 		_ui.dialogue_box.give_focus(FocusNav.first_focusable(_ui.confirm_prompt, true))
 		return
 	# TRANSLATORS: the shared frame's title over a question with several answers.

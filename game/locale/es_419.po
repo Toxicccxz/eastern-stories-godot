@@ -8539,8 +8539,8 @@ msgstr "¡Tu dominio del Dao aumentó!"
 msgid "这项技能不能通过自学取得进步！"
 msgstr "¡Esta habilidad no puede mejorarse estudiando por tu cuenta!"
 
-msgid "你得有「%s」的入门知识才行。"
-msgstr "Necesitas conocimientos básicos de \"%s\"."
+#~ msgid "你得有「%s」的入门知识才行。"
+#~ msgstr "Necesitas conocimientos básicos de \"%s\"."
 
 msgid "你现在无法自学。"
 msgstr "Ahora no puedes estudiar por tu cuenta."
@@ -9955,8 +9955,8 @@ msgstr "El {name} empieza a pudrirse y despide un hedor desagradable."
 msgid "{name}被风吹乾了，变成一具骸骨。"
 msgstr "El viento ha secado el {name} hasta dejarlo en esqueleto."
 
-msgid "你没有足够的零钱，而对方也找不开...。"
-msgstr "No tienes monedas sueltas suficientes y el otro tampoco puede darte cambio..."
+#~ msgid "你没有足够的零钱，而对方也找不开...。"
+#~ msgstr "No tienes monedas sueltas suficientes y el otro tampoco puede darte cambio..."
 
 msgid "你的钱不够。"
 msgstr "No tienes suficiente dinero."
@@ -36061,8 +36061,8 @@ msgstr "Los cepos están abiertos, con las argollas de hierro colgando vacías d
 msgid "剩下的四副枷锁还锁着人——老魏、周二牛、陈满仓、马三。白天六个武官在帐外走动，夜里他们加了岗。你救不了第二回。\n"
 msgstr "Los cuatro cepos que quedan siguen cerrados sobre su gente: el viejo Wei, Zhou Erniu, Chen Mancang, Ma San. De día seis oficiales rondan fuera de las tiendas y de noche reforzaron la guardia. No puedes salvarlos una segunda vez.\n"
 
-msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
-msgstr "Los cuerpos de los oficiales yacen dentro de la puerta de la empalizada y Lu Sun está tendido sobre su registro. Te acercas a las estacas y abres los cepos uno a uno.\n"
+#~ msgid "武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+#~ msgstr "Los cuerpos de los oficiales yacen dentro de la puerta de la empalizada y Lu Sun está tendido sobre su registro. Te acercas a las estacas y abres los cepos uno a uno.\n"
 
 msgid "铁环「当啷」落在地上。八个人站起来，先是不敢信，然后有人哭了。\n"
 msgstr "Las argollas de hierro caen al suelo con estrépito. Ocho hombres se levantan; primero no se atreven a creerlo y luego alguien llora.\n"
@@ -38734,8 +38734,8 @@ msgstr "Confrontar"
 msgid "冯禄已经退走了。地还是大秦人的。\n"
 msgstr "Feng Lu ya se retiró. La tierra sigue siendo de la gente de Daqin.\n"
 
-msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
-msgstr " mira a los cuatro del suelo, luego a ti, enrolla el papel y se lo guarda en la manga."
+#~ msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
+#~ msgstr " mira a los cuatro del suelo, luego a ti, enrolla el papel y se lo guarda en la manga."
 
 msgid "……兵部的令，本司回头再议。"
 msgstr "...La orden del Ministerio, este despacho la discutirá después."
@@ -53391,6 +53391,36 @@ msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mos
 
 msgid "那件事做完了，指路收起。"
 msgstr "Eso ya está hecho: la guía se oculta."
+
+msgid "你得有「%s」的入门知识才行：要到 %d 级才能自学。"
+msgstr "Necesitas conocimientos básicos de \"%s\": solo puedes estudiarlo por tu cuenta a partir del nivel %d."
+
+msgid "{npc}只要{sum}，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "{npc}{:el} solo pide {sum} y tú le das {given}: lo que sobra no se devuelve.\n¿{jugador:Seguro|Segura} que quieres dárselo todo?"
+
+msgid "你已经交过{paid}，{npc}那里只差{sum}了，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+msgstr "Ya pagaste {paid} y a {npc}{:el} solo le faltan {sum}; tú le das {given}: lo que sobra no se devuelve.\n¿{jugador:Seguro|Segura} que quieres dárselo todo?"
+
+msgid "捐一百两银子，换一个「例监生」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Compras el título honorífico de \"Estudiante imperial por donación\" por 100 taels de plata.\nLa solicitud se presenta una sola vez: si eliges este, ya no podrás cambiarlo por otro.\n¿Lo compras?"
+
+msgid "捐"
+msgstr "Comprar"
+
+msgid "捐三百两银子，换一个「八品顶戴」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Compras el título honorífico de \"Insignia de octavo rango\" por 300 taels de plata.\nLa solicitud se presenta una sola vez: si eliges este, ya no podrás cambiarlo por otro.\n¿Lo compras?"
+
+msgid "捐八百两银子，换一个「员外郎衔」的虚衔。\n帖子只递一回：递了这一档，就不能再改捐别的。\n要捐吗？"
+msgstr "Compras el título honorífico de \"Oficial de sección\" por 800 taels de plata.\nLa solicitud se presenta una sola vez: si eliges este, ya no podrás cambiarlo por otro.\n¿Lo compras?"
+
+msgid "栅栏门里丢了一地的剑，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+msgstr "Dentro de la puerta de la empalizada hay espadas tiradas por todo el suelo y Lu Sun está tendido sobre su registro. Te acercas a las estacas y abres los cepos uno a uno.\n"
+
+msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
+msgstr " recorre el patio con la mirada: de los cuatro que trajo, ya no puede contar con ninguno. Vuelve a mirarte, enrolla el papel y se lo guarda en la manga."
+
+msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
+msgstr "{given} no es suficiente: {npc}{:el} no lo aceptará y se volverá contra ti.\n¿{jugador:Seguro|Segura} que quieres dar solo eso?"
 
 msgid "你的真气不够。运功疗伤，内力须比最大内力多 {surplus} 以上，还差 {short}。打坐能蓄过最大内力。"
 msgstr "Tu Qi verdadero no basta. Para curarte, tu Fuerza interior debe superar su máximo en al menos {surplus}, y te faltan {short}. Al meditar puedes acumularla por encima del máximo."

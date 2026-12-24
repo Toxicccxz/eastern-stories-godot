@@ -7,3 +7,10 @@ var outcome: Outcome = Outcome.AUTHORITY_FAILURE
 var gold_id: StringName = &""
 var silver_id: StringName = &""
 var coin_id: StringName = &""
+
+
+## The money carried comes to the price or more, in the right coins or not: what LPC reads as
+## true of can_afford() (1 and 2). Native (DECISIONS「只带铜钱也能买」): a shop and a debt ask
+## this, then MoneyPaymentService.pays_exactly(); can_afford()'s 2 alone refuses nobody.
+func has_the_sum() -> bool:
+	return outcome == Outcome.AFFORDABLE or outcome == Outcome.DENOMINATION_REJECTED

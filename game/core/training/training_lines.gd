@@ -203,7 +203,10 @@ static func self_learn(result: SelfLearningResult, skill: SkillDefinition) -> Ar
 		SelfLearningResult.FailureReason.IN_COMBAT:
 			return _plain(["临阵磨枪？来不及啦。"])
 		SelfLearningResult.FailureReason.RAW_SKILL_BELOW_MINIMUM:
-			return [ColoredLine.new(_t("你得有「%s」的入门知识才行。") % name)]
+			# selflearn.c says only 「你得有「%s」的入门知识才行。」; the level it means is written out
+			# (DECISIONS「轻功教到自学的门槛」: one taught to 30 read it as "I have that").
+			# TRANSLATORS: %s a basic skill's name, %d the level from which it can be self-taught.
+			return [ColoredLine.new(_t("你得有「%s」的入门知识才行：要到 %d 级才能自学。") % [name, SelfLearningService.MINIMUM_RAW_SKILL_LEVEL])]
 		SelfLearningResult.FailureReason.POTENTIAL_EXHAUSTED:
 			return _plain(["你的潜能已经发挥到极限了，没有办法再成长了。"])
 		_:

@@ -689,6 +689,24 @@ func gift_rule_for_selected(item_id: StringName, amount: int = 0) -> NpcObjectRu
 	return ItemHandlingService.deciding_rule(_player, npc, item_id, amount, item_authorities())
 
 
+## What this gift of money to the selected NPC would be over (ItemHandlingService.money_over()):
+## null when it is not more than they ask.
+func gift_over_for_selected(item_id: StringName, amount: int = 0) -> NpcObjectRule.Over:
+	var npc: NpcRuntimeState = _map.selection.selected_npc()
+	if npc == null or not selected_npc_takes_gifts():
+		return null
+	return ItemHandlingService.money_over(_player, npc, item_id, amount, item_authorities())
+
+
+## Whether this gift of money to the selected NPC is too little in a way that costs the giver
+## (ItemHandlingService.money_short()).
+func gift_short_for_selected(item_id: StringName, amount: int = 0) -> bool:
+	var npc: NpcRuntimeState = _map.selection.selected_npc()
+	if npc == null or not selected_npc_takes_gifts():
+		return false
+	return ItemHandlingService.money_short(_player, npc, item_id, amount, item_authorities())
+
+
 ## give <item> to <selected npc>; `amount` 0 gives the whole object.
 func give_to_selected(item_id: StringName, amount: int = 0) -> ItemHandlingResult:
 	var npc: NpcRuntimeState = _map.selection.selected_npc()

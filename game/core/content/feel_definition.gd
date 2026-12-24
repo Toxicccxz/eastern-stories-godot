@@ -28,6 +28,10 @@ extends RefCounted
 ##   dialogue_auto_ms 0: no line goes on by itself (E / A / a click takes each on, as before).
 ##   dialogue_press_guard_ms: a press this soon after a line came by itself is not taken (it was
 ##   meant for the line that just went; 0: every press is).
+##   dialogue_question_guard_ms (DECISIONS「问话先不认键」): a question's answers take no key this
+##   long after they come up in the box, however the line before went — the press that turned the
+##   last line, or the one that began the talk, picks no answer (a click or a tap does at once; 0:
+##   only the line that went by itself guards, as before).
 ## - scene_bars_ms (DECISIONS「过场黑边」): a scene's two black bars slide in and out in this long,
 ##   the status card, the toasts, the quest marker and the exit arrows away meanwhile (0: no bars,
 ##   the HUD stays); scene_bars_percent: each bar's height in percent of the screen's.
@@ -147,6 +151,7 @@ var _dialogue_auto_char_ms_ru: int = 0
 var _dialogue_auto_min_ms: int = 0
 var _dialogue_auto_max_ms: int = 0
 var _dialogue_press_guard_ms: int = 0
+var _dialogue_question_guard_ms: int = 0
 var _scene_bars_ms: int = 0
 var _scene_bars_percent: int = 0
 var _scene_action_ms: int = 0
@@ -478,6 +483,10 @@ func dialogue_press_guard_seconds() -> float:
 	return float(_dialogue_press_guard_ms) / 1000.0
 
 
+func dialogue_question_guard_seconds() -> float:
+	return float(_dialogue_question_guard_ms) / 1000.0
+
+
 func scene_bars_seconds() -> float:
 	return float(_scene_bars_ms) / 1000.0
 
@@ -527,6 +536,7 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_dialogue_auto_min_ms = int(values.get("dialogue_auto_min_ms", _dialogue_auto_min_ms))
 	_dialogue_auto_max_ms = int(values.get("dialogue_auto_max_ms", _dialogue_auto_max_ms))
 	_dialogue_press_guard_ms = int(values.get("dialogue_press_guard_ms", _dialogue_press_guard_ms))
+	_dialogue_question_guard_ms = int(values.get("dialogue_question_guard_ms", _dialogue_question_guard_ms))
 	_scene_bars_ms = int(values.get("scene_bars_ms", _scene_bars_ms))
 	_scene_bars_percent = int(values.get("scene_bars_percent", _scene_bars_percent))
 	_scene_action_ms = int(values.get("scene_action_ms", _scene_action_ms))
@@ -604,7 +614,7 @@ const AUTO_LANGUAGES: Array[String] = ["en", "ko", "ja", "es", "pt", "ru"]
 const KEYS: Array[String] = [
 	"dialogue_auto_ms", "dialogue_auto_char_ms", "dialogue_auto_char_ms_en", "dialogue_auto_char_ms_ko", "dialogue_auto_char_ms_ja",
 	"dialogue_auto_char_ms_es", "dialogue_auto_char_ms_pt", "dialogue_auto_char_ms_ru",
-	"dialogue_auto_min_ms", "dialogue_auto_max_ms", "dialogue_press_guard_ms", "scene_bars_ms", "scene_bars_percent", "scene_action_ms",
+	"dialogue_auto_min_ms", "dialogue_auto_max_ms", "dialogue_press_guard_ms", "dialogue_question_guard_ms", "scene_bars_ms", "scene_bars_percent", "scene_action_ms",
 	"map_fade_out_ms", "map_fade_in_ms", "map_banner_ms", "door_fade_out_ms", "door_fade_in_ms", "camera_follow_speed", "move_accel_ms",
 	"move_stop_ms", "speech_bubble_ms", "speech_bubble_char_ms", "speech_reach_px", "dialogue_char_ms", "glance_lines", "glance_chars", "room_text_ms", "room_text_char_ms", "menu_fade_ms", "battle_slow_percent",
 	"battle_fast_percent", "battle_line_ms", "bar_tween_ms", "hit_flash_ms", "battle_end_hold_ms",

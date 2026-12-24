@@ -28,7 +28,7 @@ func _tea(tree: SceneTree, session: WorldSessionController) -> void:
 	if map == null:
 		return
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 400, &"000-tea")
-	# feature/finance.c can_afford wants a silver stack even for a five-wen sale.
+	# A 两 of silver beside the coins (TEST-ONLY: what this suite has always carried).
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 1, &"000-tea-silver")
 	var coins: int = _value(session)
 	state.recovery.water = 0
@@ -38,6 +38,7 @@ func _tea(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state.recovery.water == 60 and _value(session) == coins - 10, "ten wen for fresh tea")
 	await _use(tree, map, BROKER, HALL, false)
 	_check(await _choose(tree, ui, "例监生"), "broker offers the cheapest title")
+	_check(await _donate(tree, ui, "例监生"), "asked first, then 捐")
 	_close_box(ui)
 	_check(not state.marks.has("捐了官") and _value(session) == coins - 10, "short of silver: no title or debit")
 	await _use(tree, map, &"city.teahouse.story", HALL, false)
@@ -135,6 +136,14 @@ func _titles(tree: SceneTree) -> void:
 		var before: int = _value(session)
 		await _use(tree, map, BROKER, HALL, false)
 		_check(await _choose(tree, ui, title), title)
+		# DECISIONS「问话先不认键」: the three ranks cost a hundred 两 or more and the 帖子 goes in once,
+		# so each is asked first, 取消 under the key: nothing is paid by pressing on.
+		_check(ui.is_asking() and ui.confirm_prompt.message.text.contains(title) and ui.confirm_prompt.message.text.contains("只递一回") and ui.confirm_prompt.confirm_button.text == "捐", "%s: asked first, the cost and the once-only said: %s" % [title, ui.confirm_prompt.message.text])
+		_check(tree.root.gui_get_focus_owner() == ui.confirm_prompt.cancel_button and _value(session) == before and not player.state.marks.has("捐了官"), "%s: 取消 has the focus, nothing paid yet" % title)
+		ui.confirm_prompt.cancel_button.pressed.emit()
+		await _settle(tree)
+		_check(ui.is_asking() and _index(ui, title) >= 0 and _value(session) == before and not player.state.marks.has("捐了官"), "%s: 取消 goes back to the three ranks, nothing paid" % title)
+		_check(await _choose(tree, ui, title) and await _donate(tree, ui, title), "%s: chosen again and 捐" % title)
 		_check(player.facts.title == original and player.state.marks.has("捐了官") and not player.state.marks.has("尚书"), "no forced title or access to 府")
 		_check(_value(session) == before - int(prices[title]) and DeedLog.done(player.state, "在京师捐了个" + title), "paid once and recorded")
 		_check(await _choose(tree, ui, "仍用"), "decline title")
@@ -147,6 +156,15 @@ func _titles(tree: SceneTree) -> void:
 		_check(greeting.contains("老爷"), "guard recognises the title")
 		session.free()
 		await tree.process_frame
+
+
+## The rank's own question (钱经手's 捐官: the cost, 帖子只递一回) answered 捐.
+func _donate(tree: SceneTree, ui: SharedGameplayUI, title: String) -> bool:
+	if not ui.is_asking() or not ui.confirm_prompt.message.text.contains(title) or ui.confirm_prompt.confirm_button.text != "捐":
+		return false
+	ui.confirm_prompt.confirm_button.pressed.emit()
+	await _settle(tree)
+	return true
 
 
 func _readings() -> void:

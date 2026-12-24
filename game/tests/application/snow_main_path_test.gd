@@ -194,7 +194,8 @@ func _work(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> boo
 	return true
 
 
-## Up the street on foot to the bank and 兑换 one of the two silvers.
+## Up the street on foot to the bank and 兑换 as the panel offers it: both silvers into coins
+## (what a newcomer told to fetch change presses).
 func _exchange(tree: SceneTree, hud: SharedGameplayUI) -> bool:
 	var map: WorldMapController = await MapPlaces.go_to(tree, _session, &"snow.bank")
 	if not check(map != null, "out of the mill, down the street and west through the bank's door"):
@@ -205,17 +206,17 @@ func _exchange(tree: SceneTree, hud: SharedGameplayUI) -> bool:
 		return false
 	hud.open_current_context()
 	check(bank.panel.visible and bank.panel.quantity.text == "2", "the exchange panel, silver into coins, all that converts evenly by default: %s" % bank.panel.quantity.text)
-	bank.panel.quantity.text = "1"
 	(bank.panel.get_node("Rows/Convert") as Button).pressed.emit()
-	check(bank.last_result.conversion != null and Finance.amount(Finance.session_context(_session), CurrencyDenomination.Value.SILVER) == 1 and Finance.amount(Finance.session_context(_session), CurrencyDenomination.Value.COIN) > 0, "bank.c convert: coins for the silver: %s" % bank.panel.feedback.text)
+	check(bank.last_result.conversion != null and Finance.amount(Finance.session_context(_session), CurrencyDenomination.Value.SILVER) == 0 and Finance.amount(Finance.session_context(_session), CurrencyDenomination.Value.COIN) == 200, "bank.c convert: two hundred coins and no silver left: %s" % bank.panel.feedback.text)
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	return true
 
 
-## Back to the Inn on foot for a dumpling from 店小二. Two silvers buy none, nor would
-## coins alone: feature/finance.c can_afford() wants coins for price % 100 and a silver
-## object for the rest (kept as ES2 has it), and buy.c says so.
+## Back to the Inn on foot for a dumpling from 店小二. Two silvers buy none (a shop gives no
+## change: DECISIONS「凑不整就不收钱」) and the line sends one to the bank; `has_change`: the coins
+## it gave, with no silver left, buy it (DECISIONS「只带铜钱也能买」: feature/finance.c
+## can_afford() says 找不开 to a purse without a silver object, and buy.c refused on it).
 func _buy(tree: SceneTree, hud: SharedGameplayUI, has_change: bool) -> bool:
 	check(await MapPlaces.go_to(tree, _session, &"snow.square") != null, "out of the bank and down to the square")
 	await MapPlaces.take_passage(tree, _map(), &"snow.square.west")
@@ -238,7 +239,7 @@ func _buy(tree: SceneTree, hud: SharedGameplayUI, has_change: bool) -> bool:
 		return false
 	dumpling.pressed.emit()
 	if has_change:
-		check(shop.last_purchase.delivered and _money_value() == before - 15, "vendor.c: a 包子 for 15 coins: %d -> %d (%s)" % [before, _money_value(), shop.panel.feedback.text])
+		check(shop.last_purchase.delivered and _money_value() == before - 15 and Finance.amount(Finance.session_context(_session), CurrencyDenomination.Value.SILVER) == 0, "vendor.c: a 包子 for 15 of the coins, with no silver carried: %d -> %d (%s)" % [before, _money_value(), shop.panel.feedback.text])
 		hud.dismiss_current_panel()
 		await _settle(tree)
 		hud.open_supplies()
@@ -255,7 +256,7 @@ func _buy(tree: SceneTree, hud: SharedGameplayUI, has_change: bool) -> bool:
 		check(eat != null and eaten != null and eaten.outcome == FoodUseResult.Outcome.TOO_FULL and _plain(bag.use_feedback.text) == "你已经吃太饱了，再也塞不下任何东西了。", "补给: food.c, too full to eat at birth: " + bag.use_feedback.text)
 		check(Array(hud.log_lines()).any(func(line: String) -> bool: return _plain(line) == "你已经吃太饱了，再也塞不下任何东西了。"), "and the log keeps the line")
 	else:
-		check(not shop.last_purchase.delivered and _money_value() == before and _plain(shop.panel.feedback.text) == "你没有足够的零钱，而对方也找不开...。", "buy.c: no change for two silvers: " + shop.panel.feedback.text)
+		check(not shop.last_purchase.delivered and _money_value() == before and _plain(shop.panel.feedback.text) == "这笔钱凑不整：店家找不开，你也没有合适的零钱，没有付钱。先去钱庄换些碎银或铜钱再来。", "no change for two silvers, and where to get it: " + shop.panel.feedback.text)
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	await MapPlaces.take_passage(tree, inn, SnowWorldDefinitions.INN_EXIT_PORTAL_ID)

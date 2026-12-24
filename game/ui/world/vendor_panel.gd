@@ -113,10 +113,9 @@ func show_purchase(result: VendorPurchaseResult, goods_name: String) -> void:
 		feedback.text = tr("你身上太重，拿不动%s了，没有付钱。先放下些东西再来买。") % goods_name
 	elif result.paid:
 		feedback.text = tr("已付款，但未收到%s。") % goods_name + (tr("负重过高。") if result.outcome == VendorPurchaseResult.Outcome.DELIVERY_FAILED else tr("物品状态异常，请停止操作。"))
-	# buy.c: can_afford() 0 and 2.
+	# buy.c: can_afford() 0. Its 2 (找不开) refuses nobody by itself (DECISIONS「只带铜钱也能买」):
+	# a purse that cannot make the price reads NO_EXACT_CHANGE above.
 	elif result.affordability != null and result.affordability.outcome == MoneyAffordabilityResult.Outcome.INSUFFICIENT_TOTAL:
 		feedback.text = "你的钱不够。"
-	elif result.affordability != null and result.affordability.outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED:
-		feedback.text = "你没有足够的零钱，而对方也找不开...。"
 	else:
 		feedback.text = "交易未完成，状态异常；已发生的扣款不会退回。"

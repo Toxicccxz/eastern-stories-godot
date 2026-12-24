@@ -21,6 +21,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_purchase_ledger()
 	_exchange_ledger()
 	_purse_that_cannot_pay_exactly()
+	_coins_alone_buy()
 	return {"assertions": assertions, "failures": failures}
 
 
@@ -116,6 +117,34 @@ func _purse_that_cannot_pay_exactly() -> void:
 	var paying: Finance.Fixture = Finance.amounts(3, 60, 0)
 	var bought: VendorPurchaseResult = VendorPurchaseService.buy(catalog.vendor(&"t.vendor"), "robe", catalog, paying.context, FoodCollection.new(), LiquidCollection.new(), paying.allocator, 1000000)
 	check(bought.delivered and _value(paying.context) == 36000 - 26000, "enough silver: paid exactly, the robe bought")
+
+
+## DECISIONS「只带铜钱也能买」: a shop sells exactly when the money carried comes to the price
+## and pay() would complete; finance.c's can_afford() saying 找不开 (2: no silver stack, whatever
+## the coins come to) refuses nobody by itself. The newcomer's purse first: a shift's 两 changed
+## at the bank into a hundred coins, for a 15 文 包子.
+func _coins_alone_buy() -> void:
+	var coins: Finance.Fixture = Finance.amounts(0, 0, 100)
+	check(MoneyPaymentService.can_afford(coins.context, 15).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "finance.c's can_afford() says 找不开 to a hundred coins alone")
+	var bought: VendorPurchaseResult = Dumpling.buy_dumpling(coins.context, FoodCollection.new(), coins.allocator, 1000)
+	check(bought.delivered and Finance.amount(coins.context, COIN) == 85, "and the shop sells the 包子 all the same: %d 文 left" % Finance.amount(coins.context, COIN))
+	var silver: Finance.Fixture = Finance.amounts(0, 1, 0)
+	var unchanged: VendorPurchaseResult = Dumpling.buy_dumpling(silver.context, FoodCollection.new(), silver.allocator, 1000)
+	check(unchanged.outcome == VendorPurchaseResult.Outcome.NO_EXACT_CHANGE and not unchanged.paid and Finance.amount(silver.context, SILVER) == 1 and silver.allocator.next_dynamic_sequence == 1, "a 两 of silver alone: the shop gives no change, nothing taken, nothing made")
+	var short: Finance.Fixture = Finance.amounts(0, 0, 14)
+	var poor: VendorPurchaseResult = Dumpling.buy_dumpling(short.context, FoodCollection.new(), short.allocator, 1000)
+	check(poor.outcome == VendorPurchaseResult.Outcome.AFFORDABILITY_REJECTED and poor.affordability.outcome == MoneyAffordabilityResult.Outcome.INSUFFICIENT_TOTAL and Finance.amount(short.context, COIN) == 14, "14 文: not enough, nothing taken")
+	var wrong: Array[String] = []
+	for gold: int in [0, 1]:
+		for silvers: int in [0, 1, 3]:
+			for coin: int in [0, 1, 14, 15, 99, 250]:
+				var f: Finance.Fixture = Finance.amounts(gold, silvers, coin)
+				var total: int = _value(f.context)
+				var completes: bool = not MoneyPaymentService.amounts_after(MoneyPaymentService.held_amounts(f.context), 15).is_empty()
+				var result: VendorPurchaseResult = Dumpling.buy_dumpling(f.context, FoodCollection.new(), f.allocator, 1000000)
+				if result.delivered != (total >= 15 and completes) or _value(f.context) != total - (15 if result.delivered else 0):
+					wrong.append("%s: sold %s, %d -> %d" % [[gold, silvers, coin], result.delivered, total, _value(f.context)])
+	check(wrong.is_empty(), "sold exactly when the sum is there and pay() completes, 15 文 taken or none: " + str(wrong.slice(0, 5)))
 
 
 func _value(context: MoneyInventoryContext) -> int:

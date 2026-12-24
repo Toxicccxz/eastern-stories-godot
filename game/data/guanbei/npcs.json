@@ -2756,7 +2756,7 @@
 		},
 		{
 			"id": "native.npc.site_officer_fighting",
-			"legacy_source": "native: 关北 C (剧情总纲 §3 第六章 ④ 与选择的后果, §6 关北卡; 计划 build/plans/关北_计划.md C 包; DECISIONS「关北 C」) — the same six 白衣武官 with swords out (summoned by the raid's scene, aggressive; their 全倒 marks 工地的武官倒了). 续写 (attack.c init(): aggressive on the player in reach — the record says so, `capabilities`)",
+			"legacy_source": "native: 关北 C (剧情总纲 §3 第六章 ④ 与选择的后果, §6 关北卡; 计划 build/plans/关北_计划.md C 包; DECISIONS「关北 C」) — the same six 白衣武官 with swords out (summoned by the raid's scene, aggressive; their 全倒 marks 工地的武官倒了). 续写 (attack.c init(): aggressive on the player in reach — the record says so, `capabilities`); 全项目复查 2026-12: spared, they are gone with the fight (DECISIONS「被放过的打手退场」)",
 			"name": "白衣武官",
 			"aliases": [
 				"white officer",
@@ -2804,7 +2804,10 @@
 			],
 			"capabilities": [
 				"aggressive_on_player_presence"
-			]
+			],
+			"spared": {
+				"leave": true
+			}
 		},
 		{
 			"id": "native.npc.night_watch",
@@ -2858,7 +2861,7 @@
 		},
 		{
 			"id": "native.npc.night_watch_fighting",
-			"legacy_source": "native: 关北 C (剧情总纲 §3 第六章 ④ 与选择的后果, §6 关北卡; 计划 build/plans/关北_计划.md C 包; DECISIONS「关北 C」) — the two 守夜武官 awake and on their feet (summoned by the fourth 枷; their 全倒 marks 守夜的武官倒了). 续写 (attack.c init(): aggressive on the player in reach — the record says so, `capabilities`)",
+			"legacy_source": "native: 关北 C (剧情总纲 §3 第六章 ④ 与选择的后果, §6 关北卡; 计划 build/plans/关北_计划.md C 包; DECISIONS「关北 C」) — the two 守夜武官 awake and on their feet (summoned by the fourth 枷; their 全倒 marks 守夜的武官倒了). 续写 (attack.c init(): aggressive on the player in reach — the record says so, `capabilities`); 全项目复查 2026-12: spared, they are gone with the fight (DECISIONS「被放过的打手退场」)",
 			"name": "守夜武官",
 			"aliases": [
 				"night watch",
@@ -2907,7 +2910,10 @@
 			],
 			"capabilities": [
 				"aggressive_on_player_presence"
-			]
+			],
+			"spared": {
+				"leave": true
+			}
 		},
 		{
 			"id": "native.npc.site_corvee",
