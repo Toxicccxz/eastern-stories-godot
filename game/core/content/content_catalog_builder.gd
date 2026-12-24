@@ -1173,6 +1173,15 @@ func _check_spawns() -> void:
 			var hooks: NpcHooks = _npcs[definition.npc_definition_id].hooks()
 			if hooks == null or not hooks.spared_leave_said:
 				_errors.append("%s.npc: '%s' is called out to be beaten (summoned, no until; a cleared_mark or aggressive_on_player_presence): its `spared` says `leave` — true, gone once the fight is over; false, it comes to and fights again" % [origin, definition.npc_definition_id])
+		elif definition.staged and not definition.resident and not definition.cleared_mark.is_empty() and _npcs[definition.npc_definition_id].has_capability(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE):
+			# The same of one the story stands on a map to be beaten (`present` / `until`; its fall writes a
+			# mark, it falls on whoever comes by). The stage is judged only as the player next comes onto the
+			# map (WorldStoryPresence): spared, it lay where it fell, came to and fell on the player again
+			# on the same visit, its mark saying it was beaten. Not a room's own people (`resident`: a reset
+			# makes them anew, and they keep their post as the rest of their house does).
+			var hooks: NpcHooks = _npcs[definition.npc_definition_id].hooks()
+			if hooks == null or not hooks.spared_leave_said:
+				_errors.append("%s.npc: '%s' stands on the story's stage to be beaten (present or until, no resident; a cleared_mark and aggressive_on_player_presence): its `spared` says `leave` — true, gone once the fight is over; false, it comes to where it fell" % [origin, definition.npc_definition_id])
 		for point_id: StringName in definition.spawn_point_ids():
 			if point_owners.has(point_id):
 				_errors.append("%s.points: '%s' is already used by %s" % [

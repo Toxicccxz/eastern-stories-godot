@@ -5,7 +5,8 @@
 			"ignores_when": { "all": [{ "zone": "oldpine.south_slope.pines" }, { "any": [{ "not": { "mark": "跟柴税的喽啰动了手" } }, { "mark": "柴税的喽啰倒了" }] }] },
 			"combat_exp": 250,
 			"resources": { "kee": 100, "max_kee": 100 },
-			"classic": { "combat_exp": 600, "without": ["resources"] }
+			"classic": { "combat_exp": 600, "without": ["resources"] },
+			"spared": { "leave": false }
 		},
 		"oldpine.npc.tall_bandit": {
 			"combat_exp": 400,

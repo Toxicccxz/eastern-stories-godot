@@ -104,10 +104,12 @@ var spared_mark: String = ""
 var spared_leave: bool = false
 var spared_line: String = ""
 ## Whether `spared` says `leave` at all, true or false. One a scene calls out to be beaten (a
-## summoned spawn with a `cleared_mark` and no `until`) has to say it (DECISIONS「被放过的打手
-## 退场」; ContentCatalogBuilder._check_spawns()): spared, it comes to in a hundred seconds and
-## fights the player again the next time they walk in, their helpers long gone. `false` says that
-## is meant; it changes nothing by itself (has_spared()).
+## summoned spawn with a `cleared_mark` and no `until`) has to say it, and so has one the story
+## stands on a map to be beaten (a spawn on its stage, no resident, with a `cleared_mark`, whose NPC
+## falls on whoever comes by) (DECISIONS「被放过的打手退场」; ContentCatalogBuilder._check_spawns()):
+## spared, it comes to in a hundred seconds and fights the player again, their helpers long gone
+## or its mark saying it was beaten. `false` says that is meant; it changes nothing by itself
+## (has_spared()).
 var spared_leave_said: bool = false
 ## Native (逆灵宫 C; DECISIONS「逆灵宫 C」): `spared.drop`: an item (by definition) let fall where it
 ## lies as it is spared (玄冥子's 残卷, the jailer's key) — the spared keep nothing from the player.
