@@ -104,7 +104,7 @@ phrase	系回	繫回
 phrase	新系好	新繫好
 phrase	上系一	上繫一
 phrase	系缆	繫纜
-phrase	系发	繫髮
+phrase	她系发	她繫髮
 phrase	系过一次发	繫過一次髮
 phrase	系缨	繫纓
 phrase	盔上系的	盔上繫的
@@ -169,6 +169,7 @@ phrase	你克他	你剋他
 phrase	他克你	他剋你
 phrase	一环克一	一環剋一
 phrase	被克	被剋
+phrase	被克服	被克服
 phrase	专克	專剋
 phrase	「克」	「剋」
 # 布: 布告 is the dictionary's headword; 佈 stays for 佈置, 佈滿, 密佈
@@ -209,11 +210,13 @@ phrase	折进袖	摺進袖
 phrase	散了发，	散了髮，
 phrase	拭发	拭髮
 phrase	湿发	濕髮
+phrase	湿发霉	濕發霉
 phrase	绺发	綹髮
 phrase	乌黑发亮	烏黑發亮
 phrase	木头发黑	木頭發黑
 # 钟: a bell (鐘); 鍾 is the surname and 老態龍鍾
 phrase	听钟	聽鐘
+phrase	钟嬷嬷	鍾嬤嬤
 phrase	钟槌	鐘槌
 phrase	钟沿	鐘沿
 phrase	钟早就	鐘早就
