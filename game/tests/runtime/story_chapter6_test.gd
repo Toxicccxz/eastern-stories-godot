@@ -124,6 +124,14 @@ func _test_data() -> void:
 	_check(WorldContentRevision.CURRENT_PUBLIC == WorldContentRevision.Value.values().back(), "the newest world revision is current (world_revision_test binds it to the content Continue checks)")
 
 
+## 「名册上有你」 on the step's list.
+func _roster(session: WorldSessionController, quest: StoryQuestDefinition) -> StoryQuestLog.Checked.Tick:
+	for row: StoryQuestLog.Checked in StoryQuestLog.checked(quest.steps[0], session.quest_condition_test()):
+		if row.row.label == "名册上有你":
+			return row.tick
+	return StoryQuestLog.Checked.Tick.NOTE
+
+
 ## A woman from the escort: the camp, the mould, the 印色, the gate by the roll, the city, 卢卡, 老秦.
 func _test_escorted(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
@@ -133,7 +141,9 @@ func _test_escorted(tree: SceneTree, session: WorldSessionController) -> void:
 	StoryFixtures.chapter5_escorted(session)
 	session.record_journal()
 	_check(StoryQuestLog.is_active(state, quest) and StoryQuestLog.objective(state, quests).begins_with("带着程不平的信去天驼关军营"), "the chapter open at the camp: %s" % [StoryQuestLog.objective(state, quests)])
+	_check(_roster(session, quest) == StoryQuestLog.Checked.Tick.LACKING and quest.steps[0].target_for(state.marks).npc_ids.has(&"canyon.npc.captain"), "not on the roster yet: the 大队长 first")
 	state.marks["军营"] = 1 # TEST-ONLY: listed with the 大队长 (canyon_test pays)
+	_check(_roster(session, quest) == StoryQuestLog.Checked.Tick.DONE and quest.steps[0].target_for(state.marks).npc_ids.has(&"canyon.npc.general"), "listed: on to 严廷殷")
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 60, &"test.toll") # TEST-ONLY
 	# 严廷殷 in his tent.
 	var camp: WorldMapController = MapPlaces.enter(session, &"canyon.camp8", &"canyon.camp8.general.1")

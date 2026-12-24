@@ -161,6 +161,9 @@ var _catch_up_revive_random: CombatRandomSource
 ## next look (one a heart beat). Not saved.
 var _neighbour_pulse_index: int = 0
 var _neighbour_pulse_wait: float = 0.0
+## The zone the 指路 led to when last looked at, if something under way was to be done there
+## (_settle_waypoint()); "" when nothing was.
+var _waypoint_asked_for: StringName = &""
 ## The maps a door leads to from each map (_door_neighbours()), by map ID.
 var _neighbours_by_map: Dictionary[StringName, Array] = {}
 ## The maps the player was on, the latest first: the first `voxel_worlds_kept` keep their
@@ -3231,15 +3234,29 @@ func tell_journal(fresh: Array[JournalLog.Fresh]) -> void:
 			deeds().report(entry.entry.deed)
 
 
-## The player stands where they asked to be shown the way: the 指路 is done.
+## The 指路 is put away once the player stands where it leads, or what was to be done there is done
+## (elsewhere, or by someone else): it would stand before the arrow of whatever comes next.
 func _settle_waypoint(location: WorldLocationState) -> void:
-	if location == null or not MapAtlas.arrived(_player.state, location.map_id, location.zone_id):
+	var state: CharacterState = _player.state
+	var asked: bool = not state.waypoint_zone.is_empty() and state.waypoint_zone == _waypoint_asked_for
+	_waypoint_asked_for = &""
+	if location == null or state.waypoint_map.is_empty():
 		return
-	MapAtlas.point_to(_player.state, &"")
+	var words: String = ""
+	if MapAtlas.arrived(state, location.map_id, location.zone_id):
+		# TRANSLATORS: the world's marker reached the place the player chose on the 地图 page.
+		words = tr("到了，指路收起。")
+	elif MapAtlas.waypoint_asked_for(GameContent.catalog(), state):
+		_waypoint_asked_for = state.waypoint_zone
+	elif asked:
+		# TRANSLATORS: the world's marker led to where a quest's step was to be done, and that step is done.
+		words = tr("那件事做完了，指路收起。")
+	if words.is_empty():
+		return
+	MapAtlas.point_to(state, &"")
 	var hud: SharedGameplayUI = shared_ui()
 	if hud != null:
-		# TRANSLATORS: the world's marker reached the place the player chose on the 地图 page.
-		hud.append_colored_lines([ColoredLine.new(tr("到了，指路收起。"))])
+		hud.append_colored_lines([ColoredLine.new(words)])
 
 
 ## The player heard `npc` say `text` (npc.c chat(), or chat_msg_combat in a fight): the 任务

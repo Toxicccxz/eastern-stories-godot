@@ -5685,6 +5685,11 @@ msgstr ""
 msgid "{art}要配着它练"
 msgstr ""
 
+#. why to 激发 another 内功心法 (it) than the one enabled: {art} can only be practised with it, but the change empties the present 内力 (its maximum stays).
+#: application/martial/martial_steps.gd
+msgid "{art}要配着它练，换过去现有的内力会清空"
+msgstr ""
+
 #. why to ask for a basic skill: {art} cannot be 激发 before it is learned.
 #: application/martial/martial_steps.gd
 msgid "学会了才能激发{art}"
@@ -6078,12 +6083,12 @@ msgstr ""
 msgid "你歇了{time}。"
 msgstr ""
 
-#. a short word on the status card (and at the foot of 精气神 on the character page): the player's water runs low.
+#. a short word on the status card: the player's water runs low.
 #: core/characters/supplies.gd
 msgid "口渴"
 msgstr ""
 
-#. as 口渴, in red: no water left, nothing recovers any more.
+#. as 口渴, in red, on the status card and at the foot of 精气神 on the character page: no water left, nothing recovers any more.
 #: core/characters/supplies.gd
 msgid "口渴难耐"
 msgstr ""
@@ -6093,7 +6098,7 @@ msgstr ""
 msgid "饿了"
 msgstr ""
 
-#. as 饿了, in red: no food left.
+#. as 饿了, in red, on the status card and at the foot of 精气神 on the character page: no food left.
 #: core/characters/supplies.gd
 msgid "饿得发慌"
 msgstr ""
@@ -9616,9 +9621,9 @@ msgstr ""
 msgid "伤对方的气"
 msgstr ""
 
-#. hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail.
+#. hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail, and then the caster is not kept busy after it.
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
+msgid "{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）"
 msgstr ""
 
 #. hover of 攻击 (kill.c) for a player standing by in a fight they are not in (their zombie's): they join it, and the one they attack kills back.
@@ -12043,7 +12048,7 @@ msgstr ""
 msgid "$N喝道：「$n，看招！」"
 msgstr ""
 
-#. how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters.
+#. how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters. What the player says beside somebody (你问：「师叔，今夜练什么？」) is worded without it ("…?" you ask.), or it would show as that person's words.
 #: runtime/world/map/world_map_hostilities.gd ui/world/world_speech_bubbles.gd
 msgid "道："
 msgstr ""
@@ -12792,6 +12797,11 @@ msgstr ""
 #. the world's marker reached the place the player chose on the 地图 page.
 #: runtime/world/world_session_controller.gd
 msgid "到了，指路收起。"
+msgstr ""
+
+#. the world's marker led to where a quest's step was to be done, and that step is done.
+#: runtime/world/world_session_controller.gd
+msgid "那件事做完了，指路收起。"
 msgstr ""
 
 #. native (势力线, 晋阶): a quest raised the player in their family: {title} the whole title now (封山剑派第十四代大弟子).
@@ -31051,7 +31061,7 @@ msgstr ""
 
 #. main.chapter6/general objective
 #: data/story/chapter6.json
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上还没有你的话，先去营火区南边的营帐，给大队长三十两，才进得了帅帐。"
 msgstr ""
 
 #. main.chapter6/general text
@@ -31069,6 +31079,11 @@ msgstr ""
 #. main.chapter6/palace checklist.missing
 #: data/story/chapter6.json
 msgid "信丢了的话，回乔阴县衙问程不平「兵部文书」，他会再写一封"
+msgstr ""
+
+#. main.chapter6/general checklist.label
+#: data/story/chapter6.json
+msgid "名册上有你"
 msgstr ""
 
 #. main.chapter6/general checklist.label

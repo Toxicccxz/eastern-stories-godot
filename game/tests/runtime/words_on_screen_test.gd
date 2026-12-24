@@ -4,18 +4,23 @@ extends RefCounted
 ## would be off the screen before it is read, is read in the dialogue box page by page, whoever or
 ## whatever says it; every page and bubble stands whole on the screen in a 1280×720 window at both
 ## interface sizes; what one person says next waits for what they said before; no time passes for a
-## bubble under the menu. Played: 南危水 on the stair, 莉维娅 at the cliff, the ice casket, the lakeside at
-## nightfall, the ledger of 逆灵宫, the vote of the 虹台 and the ending after it.
+## bubble under the menu; nothing is said under another's name; what a place does by itself never stops
+## the world. Played: 南危水 on the stair, 莉维娅 at the cliff, the ice casket, the lakeside at nightfall, the
+## ledger of 逆灵宫, the vote of the 虹台 and the ending after it, a night at the inn of 京师, the arrows of a 夹道.
 const Chapter2 := preload("res://tests/runtime/story_chapter2_test.gd")
 const Chapter4 := preload("res://tests/runtime/story_chapter4_test.gd")
 const Cliff := preload("res://tests/runtime/cliff_night_test.gd")
 const FinaleA := preload("res://tests/runtime/story_finale_a_test.gd")
 const Assembly := preload("res://tests/runtime/faction_assembly_b_test.gd")
 const Niling := preload("res://tests/runtime/faction_niling_a_test.gd")
+const Doors := preload("res://tests/runtime/city_doors_test.gd")
+const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 
 ## The interface's own pixels in a 1280×720 window at 界面大小 100 % and at the largest it gives there.
 const VIEWS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(960, 540)]
 const LANGUAGES: Array[String] = ["zh_CN", "en", "ja", "ko", "ru", "es_ES", "pt_BR"]
+## 汉字 a page holds whatever the view: a line no longer needs no measuring.
+const SHORT: int = 60
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -26,8 +31,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var factor: float = tree.root.content_scale_factor
 	_check_rule()
 	await _check_waiter(tree)
+	_check_who_says_it()
 	await _check_every_line(tree)
-	for scene: Callable in [_nan, _livia, _casket, _lakeside, _ledger, _assembly]:
+	for scene: Callable in [_nan, _livia, _casket, _lakeside, _ledger, _assembly, _lodging, _unasked]:
 		await scene.call(tree)
 	TestFeel.restore()
 	tree.root.content_scale_factor = factor
@@ -106,6 +112,7 @@ func _check_waiter(tree: SceneTree) -> void:
 			var rect := Rect2(bubbles.panel_of(id).position, bubbles.panel_of(id).size)
 			_check(bubbles.panel_of(id).visible and tree.root.get_visible_rect().encloses(rect), "a full bubble at %s, he %d px down: %s" % [view, down, rect])
 	body.global_position = stood
+	await _check_words_apart(tree, session, body, waiter)
 	_see(tree, VIEWS[0])
 	# In a fight they are gone; what is said to the player then waits for its screens to go.
 	bubbles.say(waiter, ["店小二说道：客官，楼上请。"])
@@ -115,6 +122,50 @@ func _check_waiter(tree: SceneTree) -> void:
 		_check(bubbles.text_of(id).is_empty(), "a fight clears them")
 	session.free()
 	await tree.process_frame
+
+
+## Words do not cover words: with the room's text at the top and two toasts at the foot, what he says stands
+## clear of them and of the status card wherever he is seen himself, by him.
+func _check_words_apart(tree: SceneTree, session: WorldSessionController, body: Node2D, waiter: NpcRuntimeState) -> void:
+	var hud: SharedGameplayUI = session.shared_ui()
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var bubbles: WorldSpeechBubbles = hud.speech_bubbles
+	var toasts: MessageToasts = hud._presentation_layout.toasts
+	var stood: Vector2 = body.global_position
+	for view: Vector2i in VIEWS:
+		_see(tree, view)
+		await _frames(tree, 2)
+		hud.view_overlay.show_room("饮风客栈", "字".repeat(90), 600.0)
+		toasts.clear()
+		for index: int in 2:
+			toasts.push("字".repeat(40))
+		await _frames(tree, 90)
+		var words: Array[Rect2] = hud.word_rects()
+		_check(words.size() == 3, "the card, the room's text and the toasts are up in %s: %s" % [view, words])
+		var screen: Rect2 = tree.root.get_visible_rect()
+		# A person as drawn in this view, and how near their words are to them.
+		var tall: float = map.screen_position(stood).y - map.screen_position(stood, 90.0).y
+		var near: float = tall
+		var seen: int = 0
+		var covered: Array[String] = []
+		for across: int in range(-9, 10):
+			for down: int in range(-5, 6):
+				body.global_position = stood + Vector2(across, down) * 48.0 # TEST-ONLY: only where the bubble goes
+				var him := Rect2(map.screen_position(body.global_position) - Vector2(tall * 0.3, tall), Vector2(tall * 0.6, tall))
+				if not screen.encloses(him) or words.any(func(rect: Rect2) -> bool: return rect.intersects(him)):
+					continue
+				bubbles.forget(waiter.character_id)
+				bubbles.say(waiter, ["店小二说道：这位小姑娘，进来喝几盅小店的红酒吧，这几天才从窖子里开封的哟。"])
+				await _frames(tree, 2)
+				var panel: PanelContainer = bubbles.panel_of(waiter.character_id)
+				var rect := Rect2(panel.position, panel.size)
+				seen += 1
+				if not screen.encloses(rect) or not rect.grow(near).intersects(him) or words.any(func(other: Rect2) -> bool: return other.intersects(rect)):
+					covered.append("he at %s, it at %s" % [him.position.round(), rect])
+		_check(seen >= 30 and covered.size() * 12 <= seen, "in %s, of %d places his words are covered in %d: %s" % [view, seen, covered.size(), covered.slice(0, 4)])
+	bubbles.forget(waiter.character_id)
+	toasts.clear()
+	body.global_position = stood
 
 
 func _pass(bubbles: WorldSpeechBubbles, seconds: float) -> void:
@@ -127,8 +178,8 @@ func _pass(bubbles: WorldSpeechBubbles, seconds: float) -> void:
 # --- every line there is -------------------------------------------------------------------
 
 
-## Every line an act may say, in each language: its pages have at most PAGE_ROWS rows, lose no word
-## and stand up as long as they take to read; and every chat line's bubble fits the small view.
+## Every line there is, in each language: its pages have at most PAGE_ROWS rows, lose no word and
+## stand up as long as they take to read; and every chat line's bubble fits the small view.
 func _check_every_line(tree: SceneTree) -> void:
 	TestFeel.use()
 	var session: WorldSessionController = await Chapter2.new()._session(tree)
@@ -137,7 +188,7 @@ func _check_every_line(tree: SceneTree) -> void:
 	var bubbles: WorldSpeechBubbles = session.shared_ui().speech_bubbles
 	var lines: Array[String] = _told_lines()
 	var chats: Array[String] = _chat_lines()
-	_check(lines.size() > 2000 and chats.size() > 300, "the content's lines: %d told, %d chat" % [lines.size(), chats.size()])
+	_check(lines.size() > 4000 and chats.size() > 300, "the content's lines: %d told, %d chat" % [lines.size(), chats.size()])
 	var feel: FeelDefinition = TestFeel.production
 	var service := LocalizationService.new()
 	for language: String in LANGUAGES:
@@ -151,16 +202,21 @@ func _check_every_line(tree: SceneTree) -> void:
 			var hurried: Array[String] = []
 			for line: String in lines:
 				var shown: String = ShownText.of(NpcTalk.line(line))
-				var parts: Array[String] = box._parts(shown)
+				# One short line stands on a page of its own in any view: not measured.
+				var short: bool = FeelDefinition.wide_characters(shown) <= SHORT and not shown.strip_edges().contains("\n")
+				var parts: Array[String] = [shown]
+				if not short:
+					parts = box._parts(shown)
 				if _bare("".join(parts)) != _bare(shown):
 					lost.append(shown.left(40))
 				for part: String in parts:
-					if box._rows(part) > WorldDialogueBox.PAGE_ROWS or part.is_empty():
+					if part.is_empty() or (not short and box._rows(part) > WorldDialogueBox.PAGE_ROWS):
 						over.append(part.left(40))
 					var read: String = WorldDialogueBox._read_language(part)
 					var needed: float = WorldDialogueBox._read_length(part) * float(_per_character(feel, read))
 					if feel.dialogue_read_seconds(WorldDialogueBox._read_length(part), read) + 0.001 < needed:
 						hurried.append(part.left(40))
+			_check(box._rows("字".repeat(SHORT)) <= WorldDialogueBox.PAGE_ROWS, "%s at %s: %d characters take one page" % [language, view, SHORT])
 			_check(over.is_empty(), "%s at %s: every page at most %d rows: %s" % [language, view, WorldDialogueBox.PAGE_ROWS, over.slice(0, 3)])
 			_check(lost.is_empty(), "%s at %s: no word lost between pages: %s" % [language, view, lost.slice(0, 3)])
 			_check(hurried.is_empty(), "%s at %s: each page stays as long as it takes to read: %s" % [language, view, hurried.slice(0, 3)])
@@ -191,40 +247,107 @@ func _bare(text: String) -> String:
 	return text.replace("\n", "").replace(" ", "").replace("　", "").replace(KoreanText.WORD_JOINER, "")
 
 
-## Every line of every act: an NPC's own (greeting, call, offer), a room's, a thing's.
+## Every line somebody may say or do (NpcLine), wherever the content keeps it: what a person greets
+## with, answers, tells and makes, the acts of rooms, things, traps and winds, what a way out says.
 func _told_lines() -> Array[String]:
 	var lines: Dictionary[String, bool] = {}
+	var seen: Dictionary[int, bool] = {}
+	var catalog: ContentCatalog = GameContent.catalog()
+	_lines_in([catalog.npcs(), catalog.items(), catalog.hazards()], lines, seen)
+	for map: MapDefinition in catalog.maps():
+		_lines_in([catalog.services_for_map(map.map_id), catalog.wind_for_map(map.map_id)], lines, seen)
+	return lines.keys()
+
+
+func _lines_in(value: Variant, lines: Dictionary[String, bool], seen: Dictionary[int, bool]) -> void:
+	if value is NpcLine:
+		lines[(value as NpcLine).text] = true
+	elif value is Array:
+		for each: Variant in value:
+			if each is Object or each is Array or each is Dictionary:
+				_lines_in(each, lines, seen)
+	elif value is Dictionary:
+		_lines_in((value as Dictionary).values(), lines, seen)
+	elif value is RefCounted and not value is Resource and not seen.has((value as RefCounted).get_instance_id()):
+		seen[(value as RefCounted).get_instance_id()] = true
+		for property: Dictionary in (value as RefCounted).get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.type in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
+				_lines_in((value as RefCounted).get(property.name), lines, seen)
+
+
+## Nothing is said under another's name: a line that opens with who says it (「樵夫说道：…」) is told by
+## them or by nobody; and what the player says (你朗声道：…, 「知道了。」), told while somebody's name stands on
+## the box, is shown whole in every language, not as that person's words.
+func _check_who_says_it() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var people: Dictionary[String, bool] = {}
+	for npc: NpcDefinition in catalog.npcs():
+		people[npc.display_name] = true
+	var told: Array[Array] = _lines_with_who()
+	_check(told.size() > 2500, "lines told in acts: %d" % told.size())
+	var opens := RegEx.create_from_string("^(.{1,12}?)[说喝问答笑叹骂叫喊]?道：")
+	var misnamed: Array[String] = []
+	var own: Array[Array] = []
+	for entry: Array in told:
+		var definition: NpcDefinition = null if (entry[0] as StringName).is_empty() else catalog.npc(entry[0])
+		var line: NpcLine = entry[1]
+		if definition == null or not line.as_written:
+			continue
+		var text: String = line.text.strip_edges()
+		var found: RegExMatch = opens.search(text)
+		if found != null and people.has(found.get_string(1)) and found.get_string(1) != definition.display_name:
+			misnamed.append("%s, under %s: %s" % [entry[2], definition.display_name, text.left(30)])
+		if text.begins_with("你") or text.begins_with("「"):
+			own.append([definition.display_name, line, entry[2]])
+	_check(misnamed.is_empty(), "said under another's name: %s" % [misnamed.slice(0, 4)])
+	_check(own.size() > 20, "lines of the player's own beside somebody: %d" % own.size())
+	var service := LocalizationService.new()
+	for language: String in ["zh_CN", "zh_Hant", "en", "ja", "ko", "ru", "es_ES", "es_419", "pt_BR"]:
+		service.apply(language)
+		var lent: Array[String] = []
+		for entry: Array in own:
+			var shown: String = (entry[1] as NpcLine).colored(entry[0], "").text
+			if WorldSpeechBubbles.bubble_text(shown, TranslationServer.translate(entry[0])) != WorldSpeechBubbles.whole(shown):
+				lent.append("%s, %s: %s" % [entry[2], entry[0], shown.left(40)])
+		_check(lent.is_empty(), "%s: the player's words as another's: %s" % [language, lent.slice(0, 4)])
+	service.apply("zh_CN")
+	service.release()
+
+
+## Every line of an act with who tells it as it runs (&"" nobody) and where: [npc id, NpcLine, where].
+func _lines_with_who() -> Array[Array]:
+	var told: Array[Array] = []
 	var catalog: ContentCatalog = GameContent.catalog()
 	for npc: NpcDefinition in catalog.npcs():
+		var id: StringName = NpcDefinition.unnamed_id(npc.definition_id)
 		if npc.hooks() != null:
 			for call: NpcHooks.Call in npc.hooks().calls:
-				_lines_of(call.act.steps, lines)
+				_told_by(call.act.steps, id, id, told)
 			for offer: Variant in npc.hooks().offers:
-				_lines_of(offer.act.steps, lines)
+				_told_by(offer.act.steps, id, id, told)
 		for act: ScriptedAct in npc.talk().greeting_choices():
-			_lines_of(act.steps, lines)
+			_told_by(act.steps, id, id, told)
 	for map: MapDefinition in catalog.maps():
 		for service: ServiceDefinition in catalog.services_for_map(map.map_id):
 			if service.act != null:
 				for act: ScriptedAct in service.act.acts:
-					_lines_of(act.steps, lines)
-	for item: ItemContentDefinition in catalog.items():
-		if item.act != null:
-			for act: ScriptedAct in item.act.acts:
-				_lines_of(act.steps, lines)
-	return lines.keys()
+					_told_by(act.steps, &"", service.service_id, told)
+	return told
 
 
-func _lines_of(steps: Array[ScriptedAct.Step], lines: Dictionary[String, bool]) -> void:
+func _told_by(steps: Array[ScriptedAct.Step], who: StringName, where: StringName, told: Array[Array]) -> void:
+	var speaker: StringName = who
 	for step: ScriptedAct.Step in steps:
+		if step.kind in [ScriptedAct.Kind.BY, ScriptedAct.Kind.COMES]:
+			speaker = step.npc_id
 		if step.kind == ScriptedAct.Kind.LINE:
-			lines[step.line.text] = true
-		for line: NpcLine in step.lines:
-			lines[line.text] = true
+			told.append([speaker, step.line, where])
+		for line: NpcLine in step.lines + step.bare_lines + step.own_lines:
+			told.append([speaker, line, where])
 		for option: ScriptedAct.Option in step.options:
-			_lines_of(option.steps, lines)
-		_lines_of(step.when_true, lines)
-		_lines_of(step.when_false, lines)
+			_told_by(option.steps, speaker, where, told)
+		_told_by(step.when_true, speaker, where, told)
+		_told_by(step.when_false, speaker, where, told)
 
 
 func _chat_lines() -> Array[String]:
@@ -372,6 +495,7 @@ func _assembly(tree: SceneTree) -> void:
 		var index: int = suite._index(hud, answer) if not answer.is_empty() else 0
 		if not _check(index >= 0, "asked: %s" % answer):
 			break
+		await _thought_better(tree, hud, index)
 		from = hud.combat_log.entries.size()
 		hud.confirm_prompt.choice_buttons[index].pressed.emit()
 		await tree.process_frame
@@ -381,6 +505,98 @@ func _assembly(tree: SceneTree) -> void:
 		await _read_whole(tree, session, from, "after %s" % answer, 1)
 		await _frames(tree, 3)
 	_check(hud.epilogue.active(), "and then the ending is told")
+	session.free()
+	await tree.process_frame
+
+
+## An answer that asks to be sure, and 取消: the question is back where it was, in the box if it was there.
+func _thought_better(tree: SceneTree, hud: SharedGameplayUI, index: int) -> void:
+	var boxed: bool = hud.dialogue_box.hosting()
+	var words: String = hud.confirm_prompt.message.text
+	hud.confirm_prompt.choice_buttons[index].pressed.emit()
+	await tree.process_frame
+	if not hud.is_asking() or not hud.confirm_prompt.confirm_button.visible:
+		_check(false, "no question to be sure of the answer to 「%s」" % words.left(20))
+		return
+	hud.confirm_prompt.cancel_button.pressed.emit()
+	await tree.process_frame
+	_check(hud.is_asking() and hud.confirm_prompt.message.text == words and hud.dialogue_box.hosting() == boxed, "取消: 「%s」 asked again where it was (in the box: %s, now %s)" % [words.left(20), boxed, hud.dialogue_box.hosting()])
+
+
+## A night at the inn of 京师: he takes the silver and lights the way, then what is heard in the night, then the
+## sleep and the morning, in that order.
+func _lodging(tree: SceneTree) -> void:
+	TestFeel.restore()
+	TestDay.use()
+	var suite := Doors.new()
+	var session: WorldSessionController = await suite._session(tree)
+	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 5, &"000-test-inn") # TEST-ONLY
+	session.wait_until_phase([&"night"])
+	var inn: WorldMapController = await suite._enter(tree, session, &"city.inn", &"city.inn.entry")
+	var hud: SharedGameplayUI = session.shared_ui()
+	TestFeel.use()
+	var act: ActService = inn.service(&"city.westdoor2.lodge") as ActService
+	inn.place_player(&"city.inn", MapPlaces.service_spot(inn, &"city.westdoor2.lodge"))
+	await suite._settle(tree)
+	act.interact()
+	await suite._settle(tree)
+	# What he says first is read, up to his question.
+	for page: int in 10:
+		if hud.is_asking() or not hud.dialogue_box.is_open():
+			break
+		hud.dialogue_box.finish_typing()
+		hud.dialogue_box.advance()
+		await suite._settle(tree)
+	var index: int = suite._index(hud, "「住。」")
+	if _check(index >= 0, "he asks: %s" % [hud.log_lines().slice(-2)]):
+		hud.confirm_prompt.choice_buttons[index].pressed.emit()
+		await suite._settle(tree)
+		var box: WorldDialogueBox = hud.dialogue_box
+		var pages: Array[String] = []
+		var plates: Array[String] = []
+		for page: int in 20:
+			if not box.is_open():
+				break
+			box.finish_typing()
+			plates.append(box.speaker())
+			pages.append(box.line())
+			box.advance()
+		var led: int = pages.find_custom(func(page: String) -> bool: return page.contains("领上了楼"))
+		var slept: int = pages.find_custom(func(page: String) -> bool: return page.contains("睡到了天亮"))
+		var woke: int = pages.find_custom(func(page: String) -> bool: return page.contains("洗脸水"))
+		_check(led == 0 and slept == 2 and woke == 3 and plates[1].is_empty(), "up the stairs, the night's talk (nobody's plate over it), the sleep, the morning: %s, %s" % [pages.map(func(page: String) -> String: return page.left(12)), plates])
+		_check(session.day_phase_id() == &"dawn", "and it is morning")
+	session.free()
+	TestDay.turn_off()
+	await tree.process_frame
+
+
+## The arrows of the 夹道, in English, where their words are more than a glance: they fly while the player
+## walks on, and are said in 消息, the world not stopped for them.
+func _unasked(tree: SceneTree) -> void:
+	TestFeel.restore()
+	var suite := Chapter2.new()
+	var session: WorldSessionController = await suite._session(tree)
+	session.player_runtime().state.vitality = CharacterResourceState.new(5000, 5000, 5000) # TEST-ONLY: stands a volley
+	var castle: WorldMapController = MapPlaces.enter(session, &"chuenyu.west_castle", &"chuenyu.west_castle.wall_arrival")
+	await suite._settle(tree)
+	castle.place_player(&"chuenyu.trap_castle", MapPlaces.spot(castle, &"chuenyu.trap_castle", MapPlaces.zone_centre(castle, &"chuenyu.trap_castle")))
+	await suite._settle(tree)
+	TestFeel.use()
+	var service := LocalizationService.new()
+	service.apply("en")
+	var hud: SharedGameplayUI = session.shared_ui()
+	var told: Array[String] = []
+	for step: ScriptedAct.Step in GameContent.catalog().hazard_in(&"chuenyu.trap_castle").act.steps:
+		if step.kind == ScriptedAct.Kind.LINE:
+			told.append(NpcTalk.line(step.line.text))
+	_check(told.size() == 2 and TestFeel.production.reads_in_box(told), "more than a glance: %s" % [told])
+	session.advance_room_hazards(15.1)
+	await _frames(tree, 3)
+	_check(session.player_runtime().state.vitality.current < 5000 and hud.log_lines().slice(-4).has(ShownText.of(told[1])), "the arrows fly, and are told: %s" % [hud.log_lines().slice(-2)])
+	_check(not hud.dialogue_box.is_open() and not session.world_time_held(), "and the world goes on")
+	service.apply("zh_CN")
+	service.release()
 	session.free()
 	await tree.process_frame
 
@@ -395,6 +611,8 @@ func _read_whole(tree: SceneTree, session: WorldSessionController, from: int, la
 	var read: String = ""
 	var pages: int = 0
 	var cut: Array[String] = []
+	# What stands on the pages with no name over them, for who says a line told there.
+	var nameless: String = ""
 	for page: int in 80:
 		if not box.is_open() or box.hosting():
 			break
@@ -406,12 +624,15 @@ func _read_whole(tree: SceneTree, session: WorldSessionController, from: int, la
 			if not screen.encloses(box.panel().get_global_rect()):
 				cut.append("%s %s: %s" % [view, box.panel().get_global_rect(), box.line().left(20)])
 		read += _bare(box.line()) + "|"
+		if box.speaker().is_empty():
+			nameless += _bare(box.line())
 		pages += 1
 		box.advance()
 	_see(tree, VIEWS[0])
 	await tree.process_frame
 	_check(cut.is_empty(), "%s: every page whole on the screen: %s" % [label, cut.slice(0, 3)])
 	var missed: Array[String] = []
+	var whose: Array[String] = []
 	var told: int = 0
 	var at: int = 0
 	for entry: MessageLedger.Entry in hud.combat_log.entries.slice(from):
@@ -420,6 +641,7 @@ func _read_whole(tree: SceneTree, session: WorldSessionController, from: int, la
 		told += 1
 		# Without who says it: the box's name plate says that. A long line's pages stand in a row.
 		var said: String = _bare(entry.line)
+		var whole: String = said
 		var colon: int = said.find("道：")
 		if colon >= 0 and colon <= WorldSpeechBubbles.SPEECH_MARK_REACH:
 			said = said.substr(colon + 2)
@@ -428,7 +650,10 @@ func _read_whole(tree: SceneTree, session: WorldSessionController, from: int, la
 			missed.append(said.left(30))
 		else:
 			at = found
+		if nameless.contains(said) and not nameless.contains(whole):
+			whose.append(whole.left(30))
 	_check(missed.is_empty(), "%s: all of it read, in order: missed %s" % [label, missed])
+	_check(whose.is_empty(), "%s: with no name over it a page says who speaks: %s" % [label, whose])
 	_check(told >= at_least and pages >= at_least, "%s: %d lines told, %d pages" % [label, told, pages])
 
 

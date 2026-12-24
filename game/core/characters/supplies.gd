@@ -15,13 +15,13 @@ const LOW_SHARE: float = 0.1
 ## The inner powers food keeps coming back, by their stat (data/common/stats_display.json).
 const FED_BY_FOOD: Array[StringName] = [&"force", &"mana", &"atman"]
 
-# TRANSLATORS: a short word on the status card (and at the foot of 精气神 on the character page): the player's water runs low.
+# TRANSLATORS: a short word on the status card: the player's water runs low.
 const THIRSTY: String = "口渴"
-# TRANSLATORS: as 口渴, in red: no water left, nothing recovers any more.
+# TRANSLATORS: as 口渴, in red, on the status card and at the foot of 精气神 on the character page: no water left, nothing recovers any more.
 const PARCHED: String = "口渴难耐"
 # TRANSLATORS: a short word on the status card: the player's food runs low.
 const HUNGRY: String = "饿了"
-# TRANSLATORS: as 饿了, in red: no food left.
+# TRANSLATORS: as 饿了, in red, on the status card and at the foot of 精气神 on the character page: no food left.
 const STARVING: String = "饿得发慌"
 # TRANSLATORS: told once as the player's water runs out: from now on nothing recovers.
 const WATER_GONE: String = "你口干舌燥，精、气、神都不再恢复：先找水喝。"

@@ -151,6 +151,8 @@ var _quest_key: String = ""
 ## The follower apart the marker points to first (WorldLeftBehind.follower_goal(); DECISIONS
 ## 「尸体和走散的同伴」), looked for every APART_LOOK_MS, not every frame (it reads every map).
 var _apart: MapAtlas.Goal
+## What the player carries and wears (_way_key()), looked at as often.
+var _carried: String = ""
 var _apart_looked_ms: int = -1
 const APART_LOOK_MS: int = 500
 ## The twinkling points over what does something but may not look it (DECISIONS「交互闪光点」).
@@ -2124,12 +2126,13 @@ func _sync_quest_marker() -> void:
 
 ## What the way depends on beside the goal: which part of the map the player stands on, and what the
 ## gates and the rooms' commands ask (WorldRoute.Walker) — marks and flags, whose disciple they are,
-## the time of day.
+## what they have been through, the weapon in hand, what they carry and wear, the time of day.
 func _way_key(player: WorldPlayerRuntimeState) -> String:
 	var state: CharacterState = player.state
-	return "%d/%d/%d/%s/%s/%s" % [
+	return "%d/%d/%d/%s/%s/%d/%s/%s/%s" % [
 		GameContent.catalog().ways().part_of(player.world_location().zone_id), state.marks.hash(), player.temp_marks.hash(),
-		state.family.family_id, state.apprenticeship.master_teacher_id, &"" if map.session == null else map.session.day_phase_id(),
+		state.family.family_id, state.apprenticeship.master_teacher_id, state.progression.combat_experience,
+		state.equipment.is_primary_hand_empty(), _carried, &"" if map.session == null else map.session.day_phase_id(),
 	]
 
 
@@ -2138,6 +2141,7 @@ func _apart_goal() -> MapAtlas.Goal:
 	if map.session != null and (_apart_looked_ms < 0 or now - _apart_looked_ms >= APART_LOOK_MS or now < _apart_looked_ms):
 		_apart_looked_ms = now
 		_apart = WorldLeftBehind.follower_goal(map.session)
+		_carried = "%d/%d" % [map.session.player_held_item_ids().hash(), map.session.player_worn_item_ids().hash()]
 	return _apart
 
 

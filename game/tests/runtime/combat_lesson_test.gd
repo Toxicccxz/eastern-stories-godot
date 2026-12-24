@@ -242,10 +242,13 @@ func _test_in_town(tree: SceneTree) -> void:
 	_check(said.any(func(line: String) -> bool: return line.contains("一回合不是一招")) and said.any(func(line: String) -> bool: return line.contains("最后一回合")), "his three lines as the rounds began: %s" % [said])
 	var verdict: int = CombatInsights.lesson_verdict(state, LIUH)
 	# Said once the fight's screens are gone: over his head it would go with them.
+	var under: bool = false
 	for frame: int in 300:
 		if hud.message_log.log_lines().back().contains(CombatInsights.verdict_line(guide, verdict).left(8)):
 			break
+		under = not hud.visible or hud.scene_covered()
 		await tree.process_frame
+	_check(not under, "nothing of it said while the fight's own screens are up")
 	_check(verdict != 0 and hud.message_log.log_lines().any(func(line: String) -> bool: return line.begins_with("李火狮说道：") and line.contains(CombatInsights.verdict_line(guide, verdict).left(8))), "his verdict (%d) said and kept: %s" % [verdict, hud.message_log.log_lines().slice(-3)])
 	_check(state.insights.keys().any(func(key: String) -> bool: return key.begins_with("habit/snow.npc.fist_trainer/liuh-ken/")), "his beats noted under his school: %s" % [state.insights.keys()])
 	_check(CombatInsights.wounded_by(state).is_empty(), "no wound from a lesson")

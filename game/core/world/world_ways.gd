@@ -102,7 +102,10 @@ static func destinations(catalog: ContentCatalog, service: ServiceDefinition) ->
 	return result
 
 
-## The zones one walks into from each zone, on the same map (ContentCatalog.zones_adjacent()).
+## The zones one walks into from each zone, on the same map (ContentCatalog.zones_adjacent()). Two
+## places that a passage of the map's own joins are two pieces of ground (青石小路 and 忘情谷外): the
+## passage is the way between them. Rooms of one name are not taken apart (the 迷阵, the 竹林): which
+## of their ways to take is the player's to find, and the arrow stands straight over where it leads.
 static func _neighbours(catalog: ContentCatalog) -> Dictionary[StringName, Array]:
 	var beside: Dictionary[StringName, Array] = {}
 	for zone: ZoneDefinition in catalog.zones():
@@ -124,6 +127,12 @@ static func _neighbours(catalog: ContentCatalog) -> Dictionary[StringName, Array
 				beside[zone.zone_id].append(other)
 			if not beside[other].has(zone.zone_id):
 				beside[other].append(zone.zone_id)
+	for portal: PortalDefinition in catalog.portals():
+		var here: ZoneDefinition = catalog.zone(portal.source_zone_id)
+		var there: ZoneDefinition = catalog.zone(portal.destination_zone_id)
+		if here.map_id == there.map_id and here.display_name != there.display_name:
+			beside[here.zone_id].erase(there.zone_id)
+			beside[there.zone_id].erase(here.zone_id)
 	return beside
 
 

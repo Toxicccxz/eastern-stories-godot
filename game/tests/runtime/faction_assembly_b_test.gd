@@ -442,8 +442,8 @@ func _heard(state: CharacterState, npc: StringName, topic: String, part: String)
 ## Every page's title and lines as shown, going on through them.
 func _read_all(tree: SceneTree, overlay: EpilogueOverlay) -> Array[String]:
 	var seen: Array[String] = []
-	for frame: int in 30:
-		if overlay.card_index() >= 0:
+	for frame: int in 120:
+		if overlay.readable():
 			break
 		await tree.process_frame
 	while overlay.active() and overlay.card_index() >= 0:

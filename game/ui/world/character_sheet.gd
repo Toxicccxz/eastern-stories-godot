@@ -343,10 +343,10 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
 	var ailing: Array[String] = _conditions.shown_names(state)
-	# With no water nothing of 精, 气 and 神 comes back (DECISIONS「口渴和饿」).
-	var thirst: Supplies.Level = Supplies.level(state, Supplies.WATER, player.body_facts.body_weight)
-	if thirst == Supplies.Level.OUT:
-		ailing.append(Supplies.word(Supplies.WATER, thirst))
+	# With no water nothing comes back, with no food none of the inner powers (DECISIONS「口渴和饿」).
+	for supply: StringName in Supplies.BOTH:
+		if Supplies.level(state, supply, player.body_facts.body_weight) == Supplies.Level.OUT:
+			ailing.append(Supplies.word(supply, Supplies.Level.OUT))
 	# TRANSLATORS: the character sheet, at the foot of 精气神: nothing ails one (no poison, no drink, no cold).
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).

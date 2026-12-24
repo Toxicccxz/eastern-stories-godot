@@ -304,8 +304,9 @@ func _ready() -> void:
 ## message, toasted as ever — unless a room's own command is being told as a scene (过场演出
 ## 房间动作; DECISIONS「房间动作当过场」): then what nobody says is read in the dialogue box too, a
 ## page a line, under no name. DECISIONS「长话进对话框」: so is what someone says to the player that is
-## more than a glance takes in; a 喝令 (`alert`) and what is only overheard (`chat`) never are.
-func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false, chat: bool = false) -> void:
+## more than a glance takes in; a 喝令 (`alert`), what is only overheard (`chat`) and a guard's word to
+## one walking past (`passing`) never are.
+func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false, chat: bool = false, passing: bool = false) -> void:
 	if speaker == null and _teller() != WorldMapNpcLife.ACT_TELLER:
 		message_log.append_colored_lines(lines)
 		_pass_pages(lines)
@@ -323,7 +324,7 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 				pages[line.text] = []
 			pages[line.text].append(line.beat)
 	var teller: StringName = _teller()
-	if teller.is_empty() and not alert and not chat and GameContent.catalog().pacing().feel.reads_in_box(spoken):
+	if teller.is_empty() and not alert and not chat and not passing and GameContent.catalog().pacing().feel.reads_in_box(spoken):
 		teller = WorldDialogueBox.PAGED_ACT
 	# What is read in the box is lit in 消息 too; a bubble's line is not (DECISIONS「关键信息高亮」).
 	message_log.append_speech(lines, not teller.is_empty())
@@ -514,6 +515,21 @@ func rest(after: Callable = Callable()) -> String:
 ## Where the status card is on the screen (what overlays keep clear of).
 func card_rect() -> Rect2:
 	return _presentation_layout.bar.get_global_rect()
+
+
+## Where the HUD has words over the map now: the status card, the room's text, the toasts, a growth paper. What
+## is said over a head keeps clear of them (WorldSpeechBubbles).
+func word_rects() -> Array[Rect2]:
+	var wanted: Array[Rect2] = [card_rect() if _presentation_layout.bar.modulate.a > 0.0 else Rect2(), _presentation_layout.toasts.standing_rect()]
+	if is_instance_valid(view_overlay):
+		wanted.append(view_overlay.room_rect())
+	if is_instance_valid(growth_moments):
+		wanted.append(growth_moments.paper_rect())
+	var rects: Array[Rect2] = []
+	for rect: Rect2 in wanted:
+		if rect.has_area():
+			rects.append(rect)
+	return rects
 
 
 ## A panel (a shop, a question, 打听) has the shared frame.
@@ -1135,6 +1151,7 @@ func menu_tab_shown(tab: int) -> void:
 		GameMenu.Tab.JOURNAL:
 			if _session != null:
 				_session.record_journal()
+			quest_page.follower_goal = null if _session == null else WorldLeftBehind.follower_goal(_session)
 			quest_page.fill(null if _player == null else _player.state, _player_respect(), _task_lines(), Callable() if _session == null else _session.quest_condition_test(), _left_behind_lines())
 			if not _journal_refilled:
 				quest_page.play_open()
@@ -1612,5 +1629,5 @@ func is_asking() -> bool:
 
 ## A question with several answers from `speaker` (an act's `questions`): `on_chosen` gets the
 ## index picked, 走开 runs `on_cancel` (SharedUiQuestions.ask_choices()).
-func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = []) -> void:
-	questions.ask_choices(speaker, text, choices, on_chosen, on_cancel, greyed)
+func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = [], in_box: bool = false) -> void:
+	questions.ask_choices(speaker, text, choices, on_chosen, on_cancel, greyed, in_box)

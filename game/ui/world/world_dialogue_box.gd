@@ -278,6 +278,7 @@ func telling(teller: StringName) -> bool:
 ## shows them) of `teller`'s story: a page each, after those still unread. `keys`: each line's
 ## marked words (ColoredLine.keys), line by line; none marked when left out. `beats`: each line's
 ## page of a staged scene (过场演出 B: ColoredLine.beat), told to the HUD as the page shows and goes.
+## With no name on the plate a line keeps who says it (皇帝说道：…).
 func say(speaker_name: String, lines: Array[String], teller: StringName = &"", who: NpcRuntimeState = null, keys: Array[Array] = [], beats: Array = [], portrait: Texture2D = null) -> void:
 	# Over 打听's topics a page would wait for a 下一句 that is not there.
 	if hosting():
@@ -289,7 +290,7 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 	var unread: bool = not _pages.is_empty()
 	for index: int in lines.size():
 		var text: String = lines[index]
-		var page: String = WorldSpeechBubbles.bubble_text(text, speaker_name)
+		var page: String = _words(text, speaker_name)
 		if not page.is_empty():
 			var marked: Array[String] = []
 			if index < keys.size():
@@ -313,6 +314,10 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 	if not _pages.is_empty() and not unread:
 		_open()
 		_show_page()
+
+
+static func _words(text: String, speaker_name: String) -> String:
+	return WorldSpeechBubbles.whole(text) if speaker_name.is_empty() else WorldSpeechBubbles.bubble_text(text, speaker_name)
 
 
 ## `content` (its buttons) shows under the text until close(), the box speaking with `who`.
@@ -364,7 +369,7 @@ func bust_lit(left: bool) -> bool:
 func answer(lines: Array[String]) -> void:
 	var said: Array[String] = []
 	for text: String in lines:
-		var page: String = WorldSpeechBubbles.bubble_text(text, _name.text)
+		var page: String = _words(text, _name.text)
 		if not page.is_empty():
 			said.append(page)
 	_write_answer(said)

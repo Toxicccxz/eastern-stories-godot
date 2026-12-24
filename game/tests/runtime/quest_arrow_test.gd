@@ -98,6 +98,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_the_first_days_advice()
 	_test_the_way_one_came_in()
 	await _test_on_the_map(tree)
+	await _test_the_ground(tree)
 	_session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -114,6 +115,10 @@ func _read_the_ground() -> void:
 			_beside[zone.zone_id] = zones.map(func(other: ZoneDefinition) -> StringName: return other.zone_id).filter(
 				func(other: StringName) -> bool: return other != zone.zone_id and _catalog.zones_adjacent(zone.zone_id, other))
 		_spawns_on[map.map_id] = _catalog.spawns_for_map(map.map_id)
+	# Two pieces of ground that a passage of the map's own joins (_test_the_ground()).
+	for portal: PortalDefinition in _own_passages():
+		_beside[portal.source_zone_id].erase(portal.destination_zone_id)
+		_beside[portal.destination_zone_id].erase(portal.source_zone_id)
 	for rule: ZoneExitRuleDefinition in _catalog.exit_rules():
 		if not PASSING.has(rule.condition):
 			_between.get_or_add("%s>%s" % [rule.from_zone_id, rule.to_zone_id], []).append(rule)
@@ -122,6 +127,32 @@ func _read_the_ground() -> void:
 			var sides: Array[StringName] = door.zone_ids()
 			_between.get_or_add("%s>%s" % [sides[0], sides[1]], []).append(door)
 			_between.get_or_add("%s>%s" % [sides[1], sides[0]], []).append(door)
+
+
+## The passages from one place of a map to another of the same map, but for a maze's (rooms of one name).
+func _own_passages() -> Array[PortalDefinition]:
+	return _catalog.portals().filter(func(portal: PortalDefinition) -> bool:
+		var here: ZoneDefinition = _catalog.zone(portal.source_zone_id)
+		var there: ZoneDefinition = _catalog.zone(portal.destination_zone_id)
+		return here.map_id == there.map_id and here.display_name != there.display_name)
+
+
+## No ground joins two places of a map that a passage of its own does, on the painted maps: the way
+## between them is that passage.
+func _test_the_ground(tree: SceneTree) -> void:
+	var looked: Dictionary[StringName, bool] = {}
+	for portal: PortalDefinition in _own_passages():
+		var map: WorldMapController = MapPlaces.enter(_session, portal.destination_zone_id, portal.destination_spawn_point_id)
+		_check(map != null, "%s: on the other side of it" % portal.portal_id)
+		if map == null:
+			continue
+		if not looked.has(map.map_id()):
+			looked[map.map_id()] = true
+			await tree.physics_frame
+			await tree.physics_frame
+		var there: Vector2 = MapPlaces.zone_spot(map, portal.destination_zone_id)
+		_check(MapRoute.path(map, MapPlaces.zone_spot(map, portal.source_zone_id), there).is_empty(), "%s: one walks from %s to %s without it" % [portal.portal_id, portal.source_zone_id, portal.destination_zone_id])
+	_check(looked.size() >= 5, "maps with passages of their own: %s" % [looked.keys()])
 
 
 ## The player is another than a moment ago: what was seen of them is seen anew.
@@ -488,7 +519,34 @@ func _test_the_first_days_advice() -> void:
 				pointed += 1
 				var stops: Array[String] = _stops(&"snow.inn.main_floor", advice.target, NOON)
 				_check(stops.is_empty(), "「%s」: from the inn the arrow leads to what stops one: %s" % [advice.text, stops])
+				_the_same_way(&"snow.inn.main_floor", advice.target)
 	_check(pointed > 0, "the 建议 has places to point at")
+	# So does every quest's step from each town, for whoever has walked nowhere else.
+	for quest: StoryQuestDefinition in _catalog.story_quests():
+		for step: StoryQuestDefinition.Step in quest.steps:
+			if step.target != null:
+				for town: StringName in TOWNS:
+					_the_same_way(town, step.target)
+
+
+## 指路 to `target`, for one who has been on no map but the one they stand on, has a way where the quest's own
+## arrow has one, and the same: no cliff to climb because the road is a new one.
+func _the_same_way(from: StringName, target: StoryQuestDefinition.Target) -> void:
+	var state: CharacterState = _state()
+	var here: StringName = _catalog.zone(from).map_id
+	var been: Dictionary[String, int] = state.visited_maps.duplicate()
+	state.visited_maps.clear()
+	state.visited_maps[String(here)] = 1
+	var goal := MapAtlas.Goal.new()
+	goal.map_id = target.map_id
+	goal.zone_id = target.zone_id
+	var ways: Array[Array] = []
+	for asked: bool in [false, true]:
+		goal.waypoint = asked
+		ways.append(MapAtlas.way_to(_catalog, state, goal, here, from, _walker(NOON)).map(
+			func(hop: WorldRoute.Step) -> StringName: return hop.portal.portal_id if hop.portal != null else hop.service.service_id))
+	_check(ways[0] == ways[1], "指路 from %s to %s goes by %s, the quest's arrow by %s" % [from, target.zone_id, ways[1], ways[0]])
+	state.visited_maps.assign(been)
 
 
 ## A way one had to find is a road to them from then on: whoever got into the palace by the well is led
@@ -532,6 +590,8 @@ func _test_on_the_map(tree: SceneTree) -> void:
 	await _arrow_at(tree, "灵心观", func() -> void:
 		F.finale_done(_session)
 		F.maoshan_joined(_session), &"faction.maoshan", &"temple.square", _some_point(&"temple.square"), &"temple.square.north")
+	# 番坊 lies beyond 忘情谷, on 玉螺湖村's map with no ground between: the passage in, not the valley's sky.
+	await _arrow_at(tree, "忘情谷", func() -> void: F.chapter6_done(_session, true), &"main.chapter7", &"village.road6", _some_point(&"village.road6"), &"village.road6.west")
 	# 寻风地带, been to 岚城 before: the 石林 the wind is looked for in, not the hollow it is found at.
 	await _arrow_at(tree, "寻风地带", func() -> void: F.chapter10_arrived(_session), &"main.chapter10", &"lancheng.huanying", _some_point(&"lancheng.huanying"), &"", &"lancheng.stone_field")
 

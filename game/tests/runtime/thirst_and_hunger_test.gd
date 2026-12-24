@@ -7,6 +7,7 @@ extends RefCounted
 ## one. The words fit the card in every language. TEST-ONLY fixtures: food and water set directly.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
+const MapPlaces := preload("res://tests/support/map_places.gd")
 ## Seconds that hold at least one heal_up() (pacing.json's recovery beat).
 const BEAT: float = 30.0
 
@@ -33,6 +34,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_hunger(tree)
 	await _test_said_when_seen(tree)
 	await _test_nothing_to_say(tree)
+	await _test_fed(tree)
 	_test_page()
 	await _test_fits(tree)
 	_session.free()
@@ -150,6 +152,33 @@ func _test_nothing_to_say(tree: SceneTree) -> void:
 	_state.ghost = false
 
 
+## Resting by one's master (师门管茶饭) nothing is eaten or drunk and all of it comes back: no word then.
+func _test_fed(tree: SceneTree) -> void:
+	TestSettle.use()
+	var hall: WorldMapController = MapPlaces.enter(_session, &"snow.schoolhall", &"snow.schoolhall.master.1")
+	await tree.process_frame
+	_state.family.family_id = &"family.fonxan" # TEST-ONLY: 柳淳风's apprentice
+	_state.apprenticeship.master_teacher_id = &"common.npc.swordsman.master"
+	var master: NpcRuntimeState = MapPlaces.npc_at(_session, &"snow.schoolhall.master.1")
+	hall.place_player(&"snow.schoolhall", hall.runtime_body_for_character(master.character_id).global_position + Vector2(0, 56))
+	await tree.physics_frame
+	_supply(0, 0)
+	_state.vitality.current = 1
+	_hud.refresh_exploration()
+	_check(_hud.player_needs.visible, "standing there: both words")
+	_check(_session.school_feeds() and _session.begin_rest().is_empty() and _session.rest_fed(), "the rest begins, fed by the school")
+	_hud.refresh_exploration()
+	_check(not _hud.player_needs.visible, "while it feeds one: neither")
+	_session.stop_rest()
+	_hud.refresh_exploration()
+	_check(_hud.player_needs.visible, "up again: both")
+	_state.family.family_id = &""
+	_state.apprenticeship.master_teacher_id = &""
+	_supply(_most, _most)
+	TestSettle.turn_off()
+	await tree.process_frame
+
+
 func _test_page() -> void:
 	var sheet := CharacterSheet.new()
 	_supply(_most, _most)
@@ -157,11 +186,14 @@ func _test_page() -> void:
 	_check(not sheet.condition.text.contains("口渴难耐") and sheet.cells[&"water"].get_theme_color("font_color") != HudArt.RED, "the page with enough: %s" % sheet.condition.text)
 	_supply(0, 0)
 	sheet.refresh(_session.player_runtime(), _session)
-	_check(sheet.condition.text.contains("口渴难耐"), "no water ails one: %s" % sheet.condition.text)
+	_check(sheet.condition.text.contains("口渴难耐") and sheet.condition.text.contains("饿得发慌"), "no water, no food: both ail one: %s" % sheet.condition.text)
 	_check(sheet.cells[&"water"].get_theme_color("font_color") == HudArt.RED and sheet.cells[&"food"].get_theme_color("font_color") == HudArt.RED, "both numbers red")
 	_supply(_most, _most)
 	sheet.refresh(_session.player_runtime(), _session)
 	_check(not sheet.condition.text.contains("口渴难耐") and sheet.cells[&"water"].get_theme_color("font_color") != HudArt.RED, "and as before once one has drunk")
+	_supply(_most, 0)
+	sheet.refresh(_session.player_runtime(), _session)
+	_check(sheet.condition.text.contains("饿得发慌") and not sheet.condition.text.contains("无恙"), "no food alone is not 无恙: %s" % sheet.condition.text)
 	sheet.free()
 
 

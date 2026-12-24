@@ -8857,8 +8857,8 @@ msgstr "Hiere el Espíritu del rival"
 msgid "伤对方的气"
 msgstr "Hiere el Qi del rival"
 
-msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
-msgstr "{hurts} ({mana} de Poder arcano, {sen} de Espíritu, puede fallar)"
+#~ msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
+#~ msgstr "{hurts} ({mana} de Poder arcano, {sen} de Espíritu, puede fallar)"
 
 msgid "你也上去和对手性命相搏，对手会反过来对你下杀手"
 msgstr "Te unes al combate a muerte: el rival se volverá contra ti para matarte"
@@ -50500,7 +50500,7 @@ msgid "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎�
 msgstr "En el brocal no hay talismanes de papel ni una espada que te proteja. Ella viene descalza, campanilla en mano, como si acabara de cruzar a pie la superficie del agua.\n"
 
 msgid "你问：「师叔，今夜练什么？」\n"
-msgstr "Le preguntas: \"Tía, ¿qué vamos a practicar esta noche?\"\n"
+msgstr "\"Tía, ¿qué vamos a practicar esta noche?\", le preguntas.\n"
 
 msgid "你倒是勤勉。"
 msgstr "Cuánto empeño."
@@ -51889,7 +51889,7 @@ msgid "把那一句直接说给他听。两种教法没有对错，也没有奖�
 msgstr "Decirle la frase sin más. Ninguna de las dos maneras de enseñar está mal, y ninguna da recompensa."
 
 msgid "你说：胳膊伸直了，人还在往前走。"
-msgstr "Dices: \"El brazo ya está estirado y el cuerpo sigue yendo hacia adelante.\""
+msgstr "\"El brazo ya está estirado y el cuerpo sigue yendo hacia adelante\", dices."
 
 msgid "跟着念了一遍，又念了一遍，一个字一个字地数。"
 msgstr " la repite una vez, y otra más, contándola palabra por palabra."
@@ -51907,7 +51907,7 @@ msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖�
 msgstr "Dejar que lance un golpe y lo descubra él mismo. Ninguna de las dos maneras de enseñar está mal, y ninguna da recompensa."
 
 msgid "你说：先别问。你对着空处，使足了劲打一拳。"
-msgstr "Dices: \"No preguntes todavía. Ponte frente al vacío y lanza un golpe con todas tus fuerzas.\""
+msgstr "\"No preguntes todavía. Ponte frente al vacío y lanza un golpe con todas tus fuerzas\", dices."
 
 msgid "侧过身，憋足一口气，一拳打了出去。"
 msgstr " se pone de lado, toma aire hasta llenarse y lanza un golpe."
@@ -53374,5 +53374,20 @@ msgstr "Ya tienes un neigong: en \"Canalizar\" están sus usos. Gastan Fuerza in
 msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
 msgstr "Aprender gasta Esencia y Potencial. Elige un camino, pulsa \"Ver la hoja\", fija hasta qué nivel llegar y cuánto Potencial gastar como máximo, y entrena de una sola vez, descansando por tu cuenta cuando falte Esencia. Si prefieres elegir arte por arte, abre \"Lo reparto yo\"."
 
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
-msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin. Tu nombre no está en la lista y no te dejan entrar en su tienda: antes, ir a la tienda al sur de la Explanada de la hoguera y darle treinta taels al capitán."
+#~ msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
+#~ msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin. Tu nombre no está en la lista y no te dejan entrar en su tienda: antes, ir a la tienda al sur de la Explanada de la hoguera y darle treinta taels al capitán."
+
+msgid "{art}要配着它练，换过去现有的内力会清空"
+msgstr "{art} solo se practica con él activado, y al cambiar tu Fuerza interior vuelve a cero"
+
+msgid "{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）"
+msgstr "{hurts} ({mana} de Poder arcano, {sen} de Espíritu, puede fallar; si falla, no pasas turnos sin poder moverte)"
+
+msgid "名册上有你"
+msgstr "Tu nombre está en la lista"
+
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上还没有你的话，先去营火区南边的营帐，给大队长三十两，才进得了帅帐。"
+msgstr "Llevar la carta de Cheng Buping al campamento del Paso del Camello y mostrársela al Gran General Guardián, Yan Tingyin. Si tu nombre aún no está en la lista, no te dejarán entrar en su tienda: antes, ir a la tienda al sur de la Explanada de la hoguera y darle treinta taels al capitán."
+
+msgid "那件事做完了，指路收起。"
+msgstr "Eso ya está hecho: la guía se oculta."

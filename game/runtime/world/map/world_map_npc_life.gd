@@ -1340,7 +1340,7 @@ func _welcome(npc: NpcRuntimeState, welcomed: Dictionary[StringName, bool]) -> v
 	if not words.is_empty():
 		welcomed[id] = true
 		var said: String = tr("{npc}说道：{line}").format({"npc": tr(npc.definition().display_name), "line": tr(words)})
-		_map.hud().npc_says(npc, [ColoredLine.new(said)], [said])
+		_map.hud().npc_says(npc, [ColoredLine.new(said)], [said], false, false, true)
 
 
 ## thief.c init(): a player coming into its place (or it into theirs) is robbed one

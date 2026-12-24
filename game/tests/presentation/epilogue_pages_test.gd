@@ -70,6 +70,14 @@ func _begun(tree: SceneTree, cards: Array[Array]) -> EpilogueOverlay:
 		if overlay.card_index() >= 0:
 			break
 		await tree.process_frame
+	# A press while the first page is still in the dark was meant for what came before it.
+	overlay.advance()
+	_check(not overlay.readable() and overlay.pages_shown() == 1, "a press in the dark turns nothing: page %d" % overlay.pages_shown())
+	for frame: int in 120:
+		if overlay.readable():
+			break
+		await tree.process_frame
+	_check(overlay.readable() and overlay.pages_shown() == 1, "the first page comes up")
 	return overlay
 
 

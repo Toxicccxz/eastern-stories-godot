@@ -857,6 +857,10 @@ func refresh_projection() -> void:
 	var changed: bool = _displayed_id != _projection.encounter_id
 	if changed:
 		_restore_speed()
+		# What 连战 was at in the last fight is over with it: this one opens on 开战.
+		_flow_ran = false
+		_settling = false
+		_taken_over = false
 		if not _projection.active:
 			_flow.clear()
 			flow_bar.set_alpha(0.0)
@@ -2661,11 +2665,13 @@ func _settle_flow() -> void:
 	if _flow.running:
 		_flow_ran = true
 		_settling = false
-		_taken_over = false
+		# Asked for before the fight could stop: the button rests from the press on.
+		_taken_over = _flow.takeover
 		return
 	if _flow_ran:
 		_flow_ran = false
 		_settling = _telling()
+		_taken_over = _taken_over and _settling
 	if _settling and _telling():
 		_settle_left = SETTLE_SECONDS
 	if _settling and (_settle_left <= 0.0 or not _flow.available or _flow.manual or _flow.reason.is_empty()):
@@ -2728,6 +2734,7 @@ func _flow_pressed() -> void:
 		_taken_over = true
 	elif _flow.running:
 		_flow.request_takeover()
+		_taken_over = true
 	else:
 		_flow.set_manual(false)
 		_flow.resume()

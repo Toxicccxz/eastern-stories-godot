@@ -8,7 +8,8 @@ extends Control
 ## DECISIONS「长话进对话框」: what the same NPC says next waits until the line before has been read. What
 ## is only overheard (chat) makes way for anything they say to the player, and is not said over it; a
 ## 喝令 waits for nothing. While a panel, the menu or a card lies over the map no time passes for any;
-## a fight clears them all. A bubble always stands whole on the screen.
+## a fight clears them all. A bubble always stands whole on the screen, and clear of the HUD's own words
+## (SharedGameplayUI.word_rects()) and of the bubbles before it: over the speaker, else under or beside them.
 
 const MAX_WIDTH: float = 220.0
 ## A line of more characters than this (as wide as a 汉字) stands this wide, not a tall column.
@@ -23,8 +24,10 @@ const READ_SECONDS: float = 0.6
 const READ_PER_CHARACTER: float = 0.1
 ## The bubble's bottom edge above the body's middle (over its name).
 const LIFT: float = 54.0
-## With no room above (the screen's top, the status card), its top edge below the body's middle.
+## Under them, its top edge below the body's middle.
 const DROP: float = 26.0
+## Its edge at most this far from the speaker's middle: beside them, or moved along to be clear.
+const BESIDE: float = 24.0
 const EDGE: float = 4.0
 ## 界面重做 3: said lines on paper (GameTheme's PaperPanel), a 喝令 in lacquer red on it, what
 ## the NPC only does on a dark plate in a quieter colour.
@@ -35,7 +38,7 @@ const EMOTE_TEXT_COLOR: Color = UiPalette.MUTED
 const TEXT_SIZE: int = 18
 ## A said line opens with who says it and how ("强盗喝道：", "店小二说道："): the bubble is over
 ## their head already, so it starts after that colon when it comes this soon and follows 道.
-# TRANSLATORS: how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters.
+# TRANSLATORS: how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters. What the player says beside somebody (你问：「师叔，今夜练什么？」) is worded without it ("…?" you ask.), or it would show as that person's words.
 const SPEECH_MARK: String = "道："
 const SPEECH_MARK_REACH: int = 10
 ## In a language that spaces its words the speaker is counted in words (Трактирный слуга говорит: «).
@@ -49,6 +52,16 @@ const SPEECH_MARK_NAMED: int = 72
 const SAID_TEMPLATES: Array[String] = ["{npc}说道：{line}", "{npc}在你的耳边悄声说道：{line}"]
 ## Stands in for what is said while a template's opening is put in its finished form.
 const _SAID_HERE: String = "\u0001"
+## The signs a language puts round what is said: what closes each.
+const _CLOSING: Dictionary[String, String] = {"“": "”", "\"": "\"", "「": "」", "『": "』", "«": "»"}  # NO_TRANSLATE: quote marks
+## What may still follow a closed quote at a said line's end, and what a sentence ends with.
+const _TAIL: String = " .,!?;:…。，！？；：、)）】』」”\"»\n"  # NO_TRANSLATE: punctuation
+const _SENTENCE_ENDS: String = ".!?…。！？"  # NO_TRANSLATE: punctuation
+## A quote sign that is its own closing (") opens after one of these, or right after another that opened.
+const _BEFORE_QUOTE: String = " \n(¿¡"  # NO_TRANSLATE: punctuation
+
+## Where a bubble stands by its speaker, the first that is clear.
+enum Spot { NONE, OVER, UNDER, RIGHT, LEFT }
 
 var _ui: SharedGameplayUI
 ## Over whom (character id) -> their bubble.
@@ -74,6 +87,8 @@ class Bubble:
 	var left: float = 0.0
 	var unread: float = 0.0
 	var waiting: Array[Said] = []
+	## Kept while it is clear: it does not jump about as the toasts come and go.
+	var spot: Spot = Spot.NONE
 
 
 func configure(ui: SharedGameplayUI) -> void:
@@ -189,15 +204,53 @@ func forget(character_id: StringName) -> void:
 ## language's speech mark. (A Korean line's word joiners are not counted: KoreanText.)
 static func is_speech(line: String, speaker: String = "") -> bool:
 	var text: String = KoreanText.without_joiners(line).strip_edges()
-	return not _opening(text, speaker).is_empty() or _within_reach(text, text.find(_said()), speaker)
+	var opening: Array[String] = _opening(text, speaker)
+	if not opening.is_empty():
+		return _to_the_end(text, opening[0].length())
+	var mark: int = text.find(_said())
+	return _within_reach(text, mark, speaker) and _to_the_end(text, mark + _said().length())
 
 
-## Whether the mark at `mark` comes early enough in `text` to hand over to what is said: within
+## Whether what is handed over at `from` in `text` is all the rest of it. A quote closed before the end is
+## someone's words in the middle of what happens (你朗声道：「山门无事。」她蘸了印泥…): no said line. Where the mark
+## itself has no quote (道：), a quote right after it may be only a word of what is said (「红烧肉」三十文一盘): it is
+## such words when it ends as a sentence does.
+static func _to_the_end(text: String, from: int) -> bool:
+	var at: int = from - 1
+	var marked: bool = at >= 0 and _CLOSING.has(text[at])
+	if not marked:
+		at = from
+	if at >= text.length() or not _CLOSING.has(text[at]):
+		return true
+	var open: String = text[at]
+	var close: String = _CLOSING[open]
+	var deep: int = 1
+	var opened: int = at
+	for index: int in range(at + 1, text.length()):
+		if text[index] != open and text[index] != close:
+			continue
+		# A quote within the quote (Let's call it "Night Rain.").
+		if text[index] == open and (open != close or opened == index - 1 or _BEFORE_QUOTE.contains(text[index - 1])):
+			deep += 1
+			opened = index
+			continue
+		deep -= 1
+		if deep > 0:
+			continue
+		for after: int in range(index + 1, text.length()):
+			if not _TAIL.contains(text[after]):
+				return not marked and not _SENTENCE_ENDS.contains(text[index - 1])
+		return true
+	return true
+
+
+## Whether the mark at `mark` comes early enough in `text` to hand over to what is said, after the words that
+## say who does (a quote alone, 「存じています」, says nothing of it: it may be the player's): within
 ## SPEECH_MARK_REACH characters or SPEECH_MARK_WORDS words; or, when what comes before it names
 ## `speaker` (its shown name), within SPEECH_MARK_NAMED characters (店小二がにこにこと言った。「…,
 ## El mozo de la posada dice con una sonrisa de oreja a oreja: "…).
 static func _within_reach(text: String, mark: int, speaker: String = "") -> bool:
-	if mark < 0:
+	if mark < 1:
 		return false
 	var before: String = text.left(mark)
 	if not speaker.is_empty() and mark <= SPEECH_MARK_NAMED and before.to_lower().contains(KoreanText.without_joiners(speaker).to_lower()):
@@ -212,6 +265,8 @@ static func _within_reach(text: String, mark: int, speaker: String = "") -> bool
 ## the closing one too.
 static func bubble_text(line: String, speaker: String = "") -> String:
 	var text: String = KoreanText.without_joiners(line).strip_edges()
+	if not is_speech(line, speaker):
+		return ShownText.of(text)
 	var opening: Array[String] = _opening(text, speaker)
 	if not opening.is_empty():
 		text = text.substr(opening[0].length()).strip_edges()
@@ -219,13 +274,16 @@ static func bubble_text(line: String, speaker: String = "") -> String:
 			text = text.left(-opening[1].length()).strip_edges()
 		return ShownText.of(text)
 	var said: String = _said()
-	var mark: int = text.find(said)
-	if _within_reach(text, mark, speaker):
-		text = text.substr(mark + said.length()).strip_edges()
-		var closing: String = {"“": "”", "\"": "\"", "「": "」", "『": "』", "«": "»"}.get(said.right(1), "")  # NO_TRANSLATE: quote marks
-		if not closing.is_empty() and text.ends_with(closing):
-			text = text.left(-1).strip_edges()
+	text = text.substr(text.find(said) + said.length()).strip_edges()
+	var closing: String = _CLOSING.get(said.right(1), "")
+	if not closing.is_empty() and text.ends_with(closing):
+		text = text.left(-1).strip_edges()
 	return ShownText.of(text)
+
+
+## `line` as it stands, who says it and all.
+static func whole(line: String) -> String:
+	return ShownText.of(KoreanText.without_joiners(line).strip_edges())
 
 
 static func _said() -> String:
@@ -277,6 +335,8 @@ func _process(delta: float) -> void:
 	if act.has_area():
 		occupied.append(act)
 		occupied.append(_ui.focus_marker.prompt_rect())
+	var view: Rect2 = get_viewport().get_visible_rect().grow(-EDGE)
+	var words: Array[Rect2] = _ui.word_rects()
 	for character_id: StringName in _bubbles.keys():
 		var entry: Bubble = _bubbles[character_id]
 		var body: Node2D = map.npcs.runtime_body_for_character(character_id)
@@ -303,18 +363,60 @@ func _process(delta: float) -> void:
 			var head: Vector2 = map.screen_position(body.global_position, lift)
 			if map.projected_view:
 				head = map.screen_position(body.global_position, 90.0) + Vector2.UP * maxf(0.0, lift-LIFT)
-			var at: Vector2 = head - Vector2(bubble.size.x / 2.0, bubble.size.y)
-			var view: Rect2 = get_viewport().get_visible_rect().grow(-EDGE)
-			if at.y < view.position.y or Rect2(at, bubble.size).intersects(_ui.card_rect()):
-				# Under the prompt when that shows below the speaker too (screen units).
-				var drop: float = maxf(DROP * map.screen_scale().y, _ui.focus_marker.drop_under(body) + 4.0)
-				at.y = map.screen_position(body.global_position).y + drop
-			at.x = clampf(at.x, view.position.x, maxf(view.position.x, view.end.x - bubble.size.x))
+			# Under the prompt when that shows below the speaker too (screen units).
+			var drop: float = maxf(DROP * map.screen_scale().y, _ui.focus_marker.drop_under(body) + 4.0)
+			var at: Vector2 = _stand(entry, head, map.screen_position(body.global_position).y + drop, bubble.size, view, words)
 			if act.has_area():
 				at = _clear_show(Rect2(at, bubble.size), view, _ui.card_rect(), _ui.focus_marker.player_rect(map), occupied)
 				occupied.append(Rect2(at, bubble.size))
 			at.y = clampf(at.y, view.position.y, maxf(view.position.y, view.end.y - bubble.size.y))
 			bubble.position = at.round()
+			words.append(Rect2(bubble.position, bubble.size))
+
+
+## Where a bubble `extent` large stands for a speaker whose head is at `head` (`under`: how high its top is
+## under them), inside `view`: the first Spot with none of `words` over it, moved along by as little as clears
+## it; none being clear, where the least of it is covered.
+static func _stand(bubble: Bubble, head: Vector2, under: float, extent: Vector2, view: Rect2, words: Array[Rect2]) -> Vector2:
+	# One off the screen speaks from its edge.
+	var middle: float = clampf(head.x, view.position.x, view.end.x)
+	var over: float = minf(head.y, view.end.y) - extent.y
+	var centred: float = clampf(middle - extent.x / 2.0, view.position.x, maxf(view.position.x, view.end.x - extent.x))
+	var inside: Rect2 = view.grow(0.5)
+	var best := Vector2(centred, over)
+	var least: float = INF
+	for spot: Spot in [bubble.spot, Spot.OVER, Spot.UNDER, Spot.RIGHT, Spot.LEFT]:
+		var y: float = over
+		var along: Array[float] = []
+		match spot:
+			Spot.NONE:
+				continue
+			Spot.RIGHT, Spot.LEFT:
+				y = (head.y + under - extent.y) / 2.0
+				along.append(middle + BESIDE if spot == Spot.RIGHT else middle - BESIDE - extent.x)
+			_:
+				if spot == Spot.UNDER:
+					y = maxf(under, view.position.y)
+				along.append(centred)
+				for other: Rect2 in words:
+					along.append(other.end.x + EDGE)
+					along.append(other.position.x - EDGE - extent.x)
+				along.sort_custom(func(a: float, b: float) -> bool: return absf(a + extent.x / 2.0 - middle) < absf(b + extent.x / 2.0 - middle))
+		for x: float in along:
+			var tried := Rect2(Vector2(x, y), extent)
+			if not inside.encloses(tried) or middle < x - BESIDE or middle > x + extent.x + BESIDE:
+				continue
+			var covered: float = 0.0
+			for other: Rect2 in words:
+				covered += tried.intersection(other).get_area()
+			if covered < least:
+				best = tried.position
+				least = covered
+			if covered == 0.0:
+				bubble.spot = spot
+				return best
+	bubble.spot = Spot.NONE
+	return best
 
 
 ## Stay over the speaker. Clear the player first, then the act and earlier lines

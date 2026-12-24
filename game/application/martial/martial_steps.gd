@@ -52,6 +52,8 @@ const WHY_LEVEL: String = "{art}要它先到 {need} 级"
 const WHY_HIGHER: String = "{art}要它先涨上去"
 # TRANSLATORS: why to learn or 激发 an 内功心法 (it): {art} can only be practised with it enabled.
 const WHY_PAIR: String = "{art}要配着它练"
+# TRANSLATORS: why to 激发 another 内功心法 (it) than the one enabled: {art} can only be practised with it, but the change empties the present 内力 (its maximum stays).
+const WHY_PAIR_SWITCH: String = "{art}要配着它练，换过去现有的内力会清空"
 # TRANSLATORS: why to ask for a basic skill: {art} cannot be 激发 before it is learned.
 const WHY_ENABLE: String = "学会了才能激发{art}"
 
@@ -363,13 +365,25 @@ func _force_art(why: Dictionary) -> Step:
 	return other
 
 
-## `item` is only learned and practised with `style` enabled as the 内功.
+## `item` is only learned and practised with `style` enabled as the 内功 (every skill whose
+## valid_learn() asks for one asks it of 内功).
 func _beside(item: MartialChart.Entry, style: StringName) -> Step:
 	var why: Dictionary = {"why": _step(WHY_PAIR, {"art": item.name})}
 	var pair: MartialChart.Entry = _chart.entry_of(style)
-	if pair != null and pair.level > 0:
+	if pair == null or pair.level < 1:
+		return _lesson(pair, STEP_LEARN_WHY, why)
+	# enable.c: 你连内功都没学会 … 基本内功 comes first.
+	if _state.skills.raw_level(SkillUseIds.FORCE) < 1:
+		return _lesson(_chart.entry_of(SkillIds.FORCE), STEP_LEARN_WHY, {"why": _step(WHY_ENABLE, {"art": pair.name})})
+	var now: MartialChart.Entry = _chart.entry_of(_state.skills.mapped_skill(SkillUseIds.FORCE))
+	if now == null:
 		return _step(STEP_ENABLE_WHY, why.merged({"skill": pair.name}), pair.key)
-	return _lesson(pair, STEP_LEARN_WHY, why)
+	# In place of another, which empties the 内力 there is: their master's own art is worth it. Between
+	# others the choice is the player's (each art would ask for its own back, by turns).
+	var step: Step = _step(STEP_ENABLE_WHY, {"skill": pair.name, "why": _step(WHY_PAIR_SWITCH, {"art": item.name})}, pair.key)
+	var master: StringName = _state.apprenticeship.master_teacher_id
+	step.ready = pair.teachers.has(master) and not now.teachers.has(master)
+	return step
 
 
 # --- parts ---------------------------------------------------------------------------------------

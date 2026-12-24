@@ -68,8 +68,7 @@ static func heard_entries(state: CharacterState, npc_id: StringName, topic: Stri
 			var key: String = chain.key_of(entry)
 			if state.journal.has(key) or StringName(entry.key) != npc_id:
 				continue
-			# Meet first, even if the first question precedes the greeting. A
-			# later SEEN entry would otherwise displace the answer's advice.
+			# Meet first, even if the first question precedes the greeting.
 			if (entry.when == JournalEntryDefinition.When.HEARD and entry.topic == topic) or (
 				entry.when == JournalEntryDefinition.When.SEEN and state.seen_npcs.has(entry.key)
 			):

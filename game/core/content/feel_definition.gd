@@ -18,7 +18,8 @@ extends RefCounted
 ##   is told goes to the bubbles and the shared frame as before; DECISIONS「对话框」).
 ## - glance_lines / glance_chars (DECISIONS「长话进对话框」): the most lines and the most characters
 ##   (as wide as a 汉字) an act says in the bubbles and the toasts; one that says more is read in
-##   the dialogue box, page by page (0: only what is marked `paged`, as before).
+##   the dialogue box, page by page (glance_lines 0: length alone sends nothing there; what is
+##   marked `paged` or would be gone before it is read still goes).
 ## - 过场演出 A (DECISIONS「过场读法」): a line that is told (a scene's, a told story's; never 打听's
 ##   answers or a question) goes on by itself once it has typed out and been up its reading time:
 ##   dialogue_auto_ms + dialogue_auto_char_ms for each character (dialogue_auto_char_ms_en / _ko /

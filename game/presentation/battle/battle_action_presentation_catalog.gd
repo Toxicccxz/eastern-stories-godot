@@ -105,8 +105,8 @@ func tooltip_for(action_id: StringName, eye_refund: int = 0) -> String:
 	elif SpecialFunctions.cast(spell_id) is BoltSpell:
 		var bolt: BoltSpell = SpecialFunctions.cast(spell_id) as BoltSpell
 		var hurts: String = {BoltSpell.Track.GIN: tr("吸取对方的精"), BoltSpell.Track.SEN: tr("伤对方的神"), BoltSpell.Track.KEE: tr("伤对方的气")}[bolt.track]
-		# TRANSLATORS: hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail.
-		what = tr("{hurts}（{mana} 法力、{sen} 神，可能失败）").format({"hurts": hurts, "mana": BoltSpell.MANA_COST, "sen": bolt.sen_cost})
+		# TRANSLATORS: hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail, and then the caster is not kept busy after it.
+		what = tr("{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）").format({"hurts": hurts, "mana": BoltSpell.MANA_COST, "sen": bolt.sen_cost})
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(action_id))
 	if perform != null:
 		what = perform_hint(perform, GameContent.catalog())

@@ -11,6 +11,9 @@ extends RefCounted
 
 ## What a hop weighs in guided(). A passage counts one, so the fewest maps win among open roads.
 const PLAIN_HOP: int = 1
+## More for a map a 指路 leads through that its player has not walked: one keeps to the roads one knows,
+## unless these lead nowhere or a long way round.
+const UNWALKED_HOP: int = 10
 ## A landmark's way or a room's command onto a map this walker has been on, a gate that lets one
 ## through each time for the asking (尚书府's porter): never taken for a plain road, but it goes.
 const KNOWN_HOP: int = 100
@@ -75,9 +78,9 @@ class Walker:
 ## The way from `from_map` to `to_map`: the lightest by the weights above, the hops in order (a
 ## building's door, then the street's way out of town, then the climb down). `from_zone` and
 ## `to_zone` say which part of either map is meant (none: any). Empty when one walks there, or no
-## way leads there. With `known`, only through those maps (指路: the roads the player has walked;
-## `to_map` always counts). `walker`: who asks.
-static func guided(catalog: ContentCatalog, from_map: StringName, to_map: StringName, known: Dictionary[String, int] = {}, from_zone: StringName = &"", to_zone: StringName = &"", walker: Walker = null) -> Array[Step]:
+## way leads there. With `known`, only through those maps (the roads the player has walked; `to_map`
+## always counts), or by the others as well (UNWALKED_HOP) with `known_only` off. `walker`: who asks.
+static func guided(catalog: ContentCatalog, from_map: StringName, to_map: StringName, known: Dictionary[String, int] = {}, from_zone: StringName = &"", to_zone: StringName = &"", walker: Walker = null, known_only: bool = true) -> Array[Step]:
 	var result: Array[Step] = []
 	if catalog == null or from_map.is_empty() or to_map.is_empty():
 		return result
@@ -99,9 +102,10 @@ static func guided(catalog: ContentCatalog, from_map: StringName, to_map: String
 			break
 		open.erase(here)
 		for way: WorldWays.Way in ways.ways_from(here):
-			if not known.is_empty() and way.to_map != to_map and not known.has(String(way.to_map)):
+			var walked: bool = known.is_empty() or way.to_map == to_map or known.has(String(way.to_map))
+			if not walked and known_only:
 				continue
-			var cost: int = costs[here] + _weight(ways, way, walker)
+			var cost: int = costs[here] + _weight(ways, way, walker) + (0 if walked else UNWALKED_HOP)
 			if not costs.has(way.to_part) or cost < costs[way.to_part]:
 				costs[way.to_part] = cost
 				came_by[way.to_part] = way

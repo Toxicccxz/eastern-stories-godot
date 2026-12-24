@@ -226,7 +226,10 @@ func _test_pause_in_epilogue(tree: SceneTree, shell: ApplicationShellController)
 	var overlay: EpilogueOverlay = session.shared_ui().epilogue
 	_check(not overlay.hint.text.contains("E") and InputGlyphBinding.action_of(overlay.hint) == &"interact", "继续 carries the device's glyph: '%s'" % overlay.hint.text)
 	session.play_epilogue(&"ending")
-	await _frames(tree, 4)
+	for frame: int in 120:
+		if overlay.readable():
+			break
+		await _frames(tree, 1)
 	_check(overlay.active() and overlay.card_index() == 0, "the ending is told: card %d" % overlay.card_index())
 	await _key(tree, KEY_ESCAPE)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and session.shared_ui().menu.is_presented(), "Esc during the ending: 系统")

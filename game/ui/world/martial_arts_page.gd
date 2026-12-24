@@ -846,7 +846,9 @@ const STEPS_LEAD: String = "下一步"
 func _show_steps() -> void:
 	var lines := PackedStringArray()
 	for index: int in _steps.size():
-		lines.append("[url=%d]%s[/url]" % [index, _steps[index].told()])
+		var told: String = _steps[index].told()
+		# One about nothing on the chart (潜能用完了) leads nowhere: no link.
+		lines.append("[url=%d]%s[/url]" % [index, told] if chart.entry(_steps[index].key) != null else told)
 	var colour: String = UiPalette.GOLD.to_html(false)
 	var body: String = "  ·  ".join(lines) if not lines.is_empty() else tr(STEPS_NONE)
 	steps_text.text = "[color=#%s]%s[/color]  %s" % [colour, tr(STEPS_LEAD), body]

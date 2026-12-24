@@ -388,6 +388,9 @@ func cultivation_hint(skill_id: StringName) -> String:
 			for known: StringName in state.skills.raw_skill_ids():
 				var skill: SkillDefinition = GameContent.catalog().skill(known)
 				if skill != null and known != SkillIds.FORCE and state.skills.raw_level(known) > 0 and skill.can_enable_for(SkillUseIds.FORCE):
+					# enable.c takes none before 基本内功 is learned.
+					if state.skills.raw_level(SkillIds.FORCE) < 1:
+						return tr(EXERCISE_NEEDS_FORCE)
 					return tr(EXERCISE_NEEDS_ENABLE).format({"skill": tr(skill.display_name)})
 			return tr(EXERCISE_NEEDS_ART)
 		if state.recovery.inner_force.maximum <= 0 and CultivationService.exercise_cap(state, apply_modifier(SkillUseIds.FORCE)) <= 0:

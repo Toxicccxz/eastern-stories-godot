@@ -56,13 +56,14 @@ func ask_danger(text: String, choice: String, action: Callable, still_valid: Cal
 ## 火前问话): `on_chosen` is called with the index picked; 取消 (走开) runs `on_cancel`. With the
 ## dialogue box on (DECISIONS「对话框」) the answers show in the box under the question, as 打听's
 ## topics do, once the lines before it are read out; otherwise the prompt opens in the shared frame.
-## Asked by nobody (`speaker` null, a room's own act) it shows in the box only after pages there.
+## Asked by nobody (`speaker` null, a room's own act) it shows in the box only after pages there, or
+## where it was there before (`in_box`: asked again after 取消).
 ## `greyed`: the answers shown but not to be picked (大会 B's 我也算一个 while short of five).
-func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = []) -> void:
+func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = [], in_box: bool = false) -> void:
 	_chosen_action = on_chosen
 	_cancelled_action = on_cancel
 	var after_pages: bool = _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting()
-	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and (speaker != null or after_pages)
+	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and (speaker != null or after_pages or in_box)
 	_stop_waiting() # An older question still waiting gives way to this one.
 	if boxed and after_pages:
 		_waiting = func(_teller: StringName) -> void:

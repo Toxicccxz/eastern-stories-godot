@@ -167,12 +167,13 @@ static func route(catalog: ContentCatalog, state: CharacterState, from_map: Stri
 
 
 ## The way from where the player stands to `goal`, as the marker leads it (`walker`: what the gates
-## and the rooms' commands answer the player now). A 指路 keeps to the roads they have walked.
+## and the rooms' commands answer the player now). A 指路 keeps to the roads they have walked where these
+## lead there: the 任务 page's may be to a place they do not (DECISIONS「任务页的指路」).
 static func way_to(catalog: ContentCatalog, state: CharacterState, goal: Goal, from_map: StringName, from_zone: StringName, walker: WorldRoute.Walker) -> Array[WorldRoute.Step]:
 	var known: Dictionary[String, int] = {}
 	if goal.waypoint:
 		known = state.visited_maps
-	return WorldRoute.guided(catalog, from_map, goal.map_id, known, from_zone, goal.zone_id, walker)
+	return WorldRoute.guided(catalog, from_map, goal.map_id, known, from_zone, goal.zone_id, walker, false)
 
 
 ## Whether the player can be shown the way from `from_map` to `to_map`.
@@ -191,6 +192,23 @@ static func arrived(state: CharacterState, map_id: StringName, zone_id: StringNa
 	if state.waypoint_map.is_empty() or state.waypoint_map != map_id:
 		return false
 	return state.waypoint_zone.is_empty() or state.waypoint_zone == zone_id
+
+
+## Whether something under way is done where the 指路 leads: a quest's step, what a guide chain asks for.
+static func waypoint_asked_for(catalog: ContentCatalog, state: CharacterState) -> bool:
+	for quest: StoryQuestDefinition in catalog.story_quests():
+		var step: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest) if StoryQuestLog.is_active(state, quest) else null
+		if step != null and _is_the_waypoint(state, step.target_for(state.marks)):
+			return true
+	for chain: JournalChainDefinition in catalog.journal_chains():
+		var advice: JournalChainDefinition.Advice = JournalLog.advice_of(state, chain)
+		if advice != null and _is_the_waypoint(state, advice.target):
+			return true
+	return false
+
+
+static func _is_the_waypoint(state: CharacterState, target: StoryQuestDefinition.Target) -> bool:
+	return target != null and target.map_id == state.waypoint_map and target.zone_id == state.waypoint_zone
 
 
 ## Where the marker leads now; null when nowhere.

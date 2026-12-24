@@ -185,6 +185,17 @@ func shown_texts() -> Array[String]:
 	return texts
 
 
+## Where they are on the screen, the one fading out with them (empty with none).
+func standing_rect() -> Rect2:
+	var all := Rect2()
+	if _suppressed or modulate.a <= 0.0 or not is_visible_in_tree():
+		return all
+	for toast: Toast in _shown:
+		var rect: Rect2 = toast.panel.get_global_rect()
+		all = all.merge(rect) if all.has_area() else rect
+	return all
+
+
 func _process(delta: float) -> void:
 	# Hidden (the pause menu, the HUD put away): no time passes for them, so each is
 	# still read for its full time once they show again.

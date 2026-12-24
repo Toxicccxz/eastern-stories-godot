@@ -175,7 +175,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 		word.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
 	ui.player_needs = needs
 	needs.hide()
-	# What to do next (前两小时 A, a guide chain's `next`; off with the 目标提示 setting).
+	# What to do next (前两小时 A, a guide chain's `advice`; off with the 目标提示 setting).
 	ui.player_objective = _label(_bar_rows, "Objective")
 	ui.player_objective.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
 	ui.player_objective.hide()

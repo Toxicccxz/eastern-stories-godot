@@ -161,9 +161,15 @@ func _begin() -> void:
 	create_tween().tween_property(_veil, "modulate:a", 0.0, FADE_SECONDS)
 
 
-## The card's next page, else the next card; after the last, the end.
+## Whether the page there is can be seen: the black it comes up out of has half gone.
+func readable() -> bool:
+	return visible and _index >= 0 and _veil.modulate.a < 0.5
+
+
+## The card's next page, else the next card; after the last, the end. A press while the first is
+## still dark was meant for what came before it, and turns nothing.
 func advance() -> void:
-	if not _active or _pending or _closing:
+	if not _active or _pending or _closing or not readable():
 		return
 	if _page + 1 < _pages.size():
 		_turn_to(_page + 1)

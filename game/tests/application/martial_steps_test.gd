@@ -15,6 +15,7 @@ var _failures: Array[String] = []
 func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_every_school()
 	_the_sword_waits_for_force()
+	_another_force_on()
 	_no_inner_art_to_learn()
 	_what_is_in_the_way()
 	_never_for_him()
@@ -153,6 +154,9 @@ func _refusal_now(state: CharacterState, chart: MartialChart, step: MartialSteps
 	var item: MartialChart.Entry = _about(chart, step)
 	if item == null:
 		return ""
+	if step.line == MartialSteps.STEP_ENABLE_WHY:
+		# Another is on: to change it empties the 内力 there is, which is the player's own choice.
+		return "" if [&"", item.id].has(state.skills.mapped_skill(SkillUseIds.FORCE)) else "另一门内功"
 	if step.line == MartialSteps.STEP_EXPERIENCE:
 		return "" if LearnService.required_combat_experience(item.level) <= state.progression.combat_experience else "实战经验"
 	if step.line == MartialSteps.STEP_FORCE_BOTTLENECK:
@@ -235,6 +239,52 @@ func _the_sword_waits_for_force() -> void:
 	_hold(state, &"")
 	var asks: Array[MartialSteps.Step] = MartialChart.of(state, _catalog()).next_steps(9).filter(func(s: MartialSteps.Step) -> bool: return s.key == "skill:fonxansword")
 	_check(asks.size() == 1 and not asks[0].ready and asks[0].told() == "向柳淳风请教封山剑法：你必须先找一把剑才能练剑法", "no sword in hand: %s" % [_told(asks)])
+
+
+## 封山剑法 is only practised with 封山派内功 on. In place of another 内功 that change empties the 内力 there
+## is, and says so: a step for one whose master teaches it and not the other, else only told. With
+## 基本内功 not learned (enable.c takes none) that is the step.
+func _another_force_on() -> void:
+	var state: CharacterState = disciple(_catalog().npc(LIU), CharacterState.GENDER_MALE)
+	_rest(state)
+	_hold(state, &"sword")
+	for skill_id: StringName in [&"sword", &"force", &"parry", &"dodge", &"unarmed"]:
+		state.skills.set_raw_level(skill_id, 20)
+	for skill_id: StringName in [&"fonxansword", &"fonxanforce", &"celestial"]:
+		state.skills.set_raw_level(skill_id, 10)
+	state.skills.map_skill(&"sword", &"fonxansword")
+	state.skills.map_skill(&"force", &"celestial")
+	state.recovery.inner_force = CharacterInternalResourceState.new(80, 80)
+	var words: String = "激发封山派内功：封山剑法要配着它练，换过去现有的内力会清空"
+	var switch: MartialSteps.Step = _about_the_pair(state)
+	_check(switch != null and switch.told() == words and switch.ready, "his own master's art, another 内功 on: %s" % [_told(MartialChart.of(state, _catalog()).next_steps(9))])
+	if switch != null:
+		_check(_do(state, MartialChart.of(state, _catalog()), switch, []).is_empty() and state.skills.mapped_skill(&"force") == &"fonxanforce", "it can be done")
+		_check(state.recovery.inner_force.current == 0 and state.recovery.inner_force.maximum == 80, "and as it says the 内力 is gone, its maximum not: %d / %d" % [state.recovery.inner_force.current, state.recovery.inner_force.maximum])
+		_rest(state)
+		_check(MartialChart.of(state, _catalog()).next_steps(9).any(func(s: MartialSteps.Step) -> bool: return s.ready and s.line == MartialSteps.STEP_PRACTICE and s.key == "skill:fonxansword"), "then 封山剑法 is practised: %s" % [_told(MartialChart.of(state, _catalog()).next_steps(9))])
+	# To one of another school the change is told, not offered as the thing to do.
+	state.skills.map_skill(&"force", &"celestial")
+	state.apprenticeship.master_teacher_id = &"" # TEST-ONLY: no master of his now
+	switch = _about_the_pair(state)
+	_check(switch != null and switch.told() == words and not switch.ready, "no master of his: his own choice: %s" % [_told(MartialChart.of(state, _catalog()).next_steps(9))])
+	# None on: 激发 costs nothing. No 基本内功: that comes first.
+	state.apprenticeship.master_teacher_id = LIU
+	state.skills.unmap_skill(&"force")
+	switch = _about_the_pair(state)
+	_check(switch != null and switch.ready and not switch.told().contains("清空"), "none on: nothing to lose: %s" % [_told(MartialChart.of(state, _catalog()).next_steps(9))])
+	state.skills.set_raw_level(&"celestial", 0)
+	state.skills.set_raw_level(&"force", 0) # TEST-ONLY: 内力 and no 基本内功
+	var steps: Array[MartialSteps.Step] = MartialChart.of(state, _catalog()).next_steps(9)
+	_check(steps.any(func(s: MartialSteps.Step) -> bool: return s.ready and s.told() == "向柳淳风请教基本内功：学会了才能激发封山派内功") and _about_the_pair(state) == null, "基本内功 first: %s" % [_told(steps)])
+
+
+## The step that says to 激发 封山派内功, or null.
+func _about_the_pair(state: CharacterState) -> MartialSteps.Step:
+	for step: MartialSteps.Step in MartialChart.of(state, _catalog()).next_steps(20):
+		if step.key == "skill:fonxanforce" and [MartialSteps.STEP_ENABLE, MartialSteps.STEP_ENABLE_WHY].has(step.line):
+			return step
+	return null
 
 
 ## 铁盾会 and 鬼笠馆 teach no 内功心法 (2026-12 review): their art wants 内力 all the same.
@@ -326,7 +376,7 @@ func _every_line_reads() -> void:
 		MartialSteps.STEP_EXERCISE_WHY, MartialSteps.STEP_MEDITATE_WHY, MartialSteps.STEP_FORCE_BOTTLENECK, MartialSteps.STEP_NO_FORCE, MartialSteps.STEP_POTENTIAL,
 		MartialSteps.STEP_EXPERIENCE, MartialSteps.STEP_LACKS,
 	]
-	var reasons: Array[String] = [MartialSteps.WHY_FORCE, MartialSteps.WHY_MANA, MartialSteps.WHY_BOTTLENECK, MartialSteps.WHY_LEVEL, MartialSteps.WHY_HIGHER, MartialSteps.WHY_PAIR, MartialSteps.WHY_ENABLE]
+	var reasons: Array[String] = [MartialSteps.WHY_FORCE, MartialSteps.WHY_MANA, MartialSteps.WHY_BOTTLENECK, MartialSteps.WHY_LEVEL, MartialSteps.WHY_HIGHER, MartialSteps.WHY_PAIR, MartialSteps.WHY_PAIR_SWITCH, MartialSteps.WHY_ENABLE]
 	var service := LocalizationService.new()
 	for language: String in ["zh_CN", "zh_Hant", "en", "ja", "ko", "ru", "es_ES", "es_419", "pt_BR"]:
 		service.apply(language)

@@ -116,7 +116,8 @@ func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:
 ## a room's act: it may take the player to another map).
 ## A paged reply stays together through a change of hour or map. It is shown after the handoff,
 ## so arriving at the destination cannot dismiss the first part of the story.
-func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false) -> void:
+## `unasked`: the place does it by itself (a trap, a gust): its words never stop the world.
+func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false, unasked: bool = false) -> void:
 	if act == null or _player == null:
 		return
 	# An NPC's own act (its greeting) keeps the player on its map; a room's moves them anywhere.
@@ -151,7 +152,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	# screen before it is read, marked `paged` or not; and what a thing in the 背包 does (the menu
 	# lies over the toasts).
 	var reading: bool = hears and not staged and _map.hud() != null and GameContent.catalog().pacing().feel.shows_dialogue_box() and (
-		act.paged or (_map.npc_life.teller.is_empty() and (_map.hud().inventory_is_open() or _needs_reading(act, npc, room)))
+		act.paged or (not unasked and _map.npc_life.teller.is_empty() and (_map.hud().inventory_is_open() or _needs_reading(act, npc, room)))
 	)
 	var dialogue: Array[Callable] = []
 	# The gift step whose cue its own first page took (-1: none).
@@ -452,22 +453,26 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					WorldStoryPresence.stage(_map.session, _map)
 				marked = false
 			ScriptedAct.Kind.SPAR_BOARD:
-				pages.append_array(_standings(state, step.flag == "enter"))
+				_read_out(_standings(state, step.flag == "enter"), pages, dialogue, reading)
 			ScriptedAct.Kind.DRAW_READING:
 				var slips := GameContent.catalog().available_readings(step.flag, state, facts(room).holds)
+				var drawn: Array[String] = []
 				if slips.is_empty():
-					pages.append(tr("筒里剩的签，都是你走过的路了。钱收回去吧。"))
+					drawn.append(tr("筒里剩的签，都是你走过的路了。钱收回去吧。"))
 				elif not pay(step.value):
-					pages.append(tr("一支签要{fee}文。你摸了摸钱袋，还是先放下了。").format({"fee": step.value}))
+					drawn.append(tr("一支签要{fee}文。你摸了摸钱袋，还是先放下了。").format({"fee": step.value}))
 				else:
 					var slip: ReadingDefinition = slips[int(draw.call(slips.size()))]
 					for text: String in slip.read(state):
-						pages.append(TranslationServer.translate(text))
+						drawn.append(TranslationServer.translate(text))
+				_read_out(drawn, pages, dialogue, reading)
 			ScriptedAct.Kind.READING:
 				if not holds.is_valid():
 					holds = facts(room).holds
+				var series: Array[String] = []
 				for text: String in GameContent.catalog().read_series(step.flag, state, holds):
-					pages.append(TranslationServer.translate(text))
+					series.append(TranslationServer.translate(text))
+				_read_out(series, pages, dialogue, reading)
 				if _map.session != null:
 					_map.session.record_journal()
 			ScriptedAct.Kind.DISPATCH:
@@ -548,8 +553,9 @@ func _ask_questions(step: ScriptedAct.Step, index: int, truthful: bool, npc: Npc
 ## A `choose` step (大会 B; DECISIONS「台上的选择」): the options whose `when` holds, greyed where a `locked`
 ## entry holds (its text after the option's); the one picked is asked first when it says so (取消 asks
 ## the options again), then its steps and `rest` run as an act of their own. Walking away (走开) ends it
-## with nothing done. Whether anything was offered (none: the act goes on past the step).
-func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName, greeting: bool, paged: bool) -> bool:
+## with nothing done. Whether anything was offered (none: the act goes on past the step). `boxed`: the
+## question was in the dialogue box before the player thought better of it, and comes back there.
+func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName, greeting: bool, paged: bool, boxed: bool = false) -> bool:
 	var hud: SharedGameplayUI = _map.hud()
 	# Nobody to ask: the act stops here, as a `questions` step does (nothing is chosen for the player).
 	if hud == null or _player == null:
@@ -571,7 +577,8 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 		offered.append(option)
 	if offered.is_empty():
 		return false
-	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room, greeting, paged)
+	var in_box: bool = boxed or hud.dialogue_box.is_open()
+	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room, greeting, paged, in_box)
 	hud.ask_choices(npc, step.flag, texts, func(chosen: int) -> void:
 		var index: int = clampi(chosen, 0, offered.size() - 1)
 		if greyed.has(index):
@@ -606,7 +613,7 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 			weighed.call()
 		else:
 			hud.ask_first(TranslationServer.translate(option.confirm), TranslationServer.translate(option.choice), weighed, Callable(), again),
-		Callable(), greyed)
+		Callable(), greyed, in_box)
 	return true
 
 
@@ -628,6 +635,16 @@ func move_player(zone_id: StringName, point_id: StringName) -> bool:
 	return _map.session.handoff_led(zone.map_id, zone.zone_id, zone.combat_location_id, point_id).succeeded()
 
 
+## `texts` (shown) that a step has the player read, told by nobody: in their place among what is said while the
+## act is read in the dialogue box (the night's talk at an inn before the morning), else after it (`pages`).
+func _read_out(texts: Array[String], pages: Array[String], dialogue: Array[Callable], reading: bool) -> void:
+	if not reading:
+		pages.append_array(texts)
+		return
+	for text: String in texts:
+		dialogue.append(_map.hud().dialogue_page(null, ColoredLine.new(text), "", ""))
+
+
 func _show_dialogue(dialogue: Array[Callable]) -> void:
 	# Read from the 背包 (a letter unfolded): the menu makes way for the box.
 	if not dialogue.is_empty() and _map.hud().inventory_is_open():
@@ -640,9 +657,9 @@ func _show_dialogue(dialogue: Array[Callable]) -> void:
 ## DECISIONS「长话进对话框」: whether `act`, begun by `npc` (null: a room's or a thing's own), is read in the
 ## dialogue box: it says more than a glance takes in (FeelDefinition.reads_in_box()), or its words would
 ## be off the screen before they are read — their speaker goes or the player is taken elsewhere as they
-## are said (a bubble stays with its speaker), a rest or the ending covers them, a question comes up
-## over them. Up to where it waits for an answer; a step's `when` is judged before the act changes
-## anything. What comes before a fight is its opening, read on the fight's own panel.
+## are said (a bubble stays with its speaker), a rest or the ending covers them, a question or a text to
+## read comes up over them. Up to where it waits for an answer; a step's `when` is judged before the act
+## changes anything. What comes before a fight is its opening, read on the fight's own panel.
 func _needs_reading(act: ScriptedAct, npc: NpcRuntimeState, room: StringName) -> bool:
 	var lines: Array[String] = []
 	# Who speaks now, and who has spoken (a room's own words are nobody's).
@@ -675,7 +692,7 @@ func _needs_reading(act: ScriptedAct, npc: NpcRuntimeState, room: StringName) ->
 			ScriptedAct.Kind.LEAVE, ScriptedAct.Kind.HOME:
 				if spoke.has(speaker if step.npc_id.is_empty() else step.npc_id):
 					return true
-			ScriptedAct.Kind.UNTIL_PHASE, ScriptedAct.Kind.EPILOGUE:
+			ScriptedAct.Kind.UNTIL_PHASE, ScriptedAct.Kind.EPILOGUE, ScriptedAct.Kind.READING, ScriptedAct.Kind.DRAW_READING, ScriptedAct.Kind.SPAR_BOARD:
 				waits = true
 			ScriptedAct.Kind.CHOOSE, ScriptedAct.Kind.QUESTIONS:
 				return not lines.is_empty()

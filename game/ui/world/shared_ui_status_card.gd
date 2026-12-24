@@ -81,11 +81,13 @@ func refresh_exploration() -> void:
 
 
 ## 口渴 / 饿了 (DECISIONS「口渴和饿」): a word each while the player's water or food is low, in red
-## once it is gone; the hover has the number and what comes of it.
+## once it is gone; the hover has the number and what comes of it. Neither while their school feeds
+## them (a rest at home: 师门管茶饭), when all of it comes back.
 func refresh_needs(state: CharacterState) -> void:
 	var rows: Dictionary[StringName, Label] = {Supplies.WATER: _ui.player_thirst, Supplies.FOOD: _ui.player_hunger}
+	var fed: bool = _ui._session != null and _ui._session.rest_fed()
 	for supply: StringName in rows:
-		var how: Supplies.Level = Supplies.level(state, supply, _player.body_facts.body_weight)
+		var how: Supplies.Level = Supplies.Level.ENOUGH if fed else Supplies.level(state, supply, _player.body_facts.body_weight)
 		var label: Label = rows[supply]
 		label.visible = how != Supplies.Level.ENOUGH
 		if not label.visible:

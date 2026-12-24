@@ -52,6 +52,8 @@ class Item:
 var see_on_map: Callable
 ## (Target) -> void: the world's marker leads there (指路); null takes it back.
 var point_the_way: Callable
+## The follower apart the marker leads to first (WorldLeftBehind.follower_goal()), set before fill().
+var follower_goal: MapAtlas.Goal
 var index: VBoxContainer
 var detail: VBoxContainer
 ## The chosen quest's road (null while what is chosen has none).
@@ -227,7 +229,7 @@ func fill(state: CharacterState, respect: String, task_lines: String, test: Call
 		item.region = tr(view.chain.region)
 		item.chain = view
 		var advice: JournalChainDefinition.Advice = JournalLog.advice_of(state, view.chain) if ObjectiveHints.shown else null
-		item.over = advice == null
+		item.over = not view.chain.guide or JournalLog.finished(state, view.chain)
 		if advice != null:
 			item.next = tr(advice.text)
 			item.target = advice.target
@@ -877,7 +879,7 @@ func _way_set(target: StoryQuestDefinition.Target) -> bool:
 
 
 func _marker_leads_to(target: StoryQuestDefinition.Target) -> bool:
-	var goal: MapAtlas.Goal = MapAtlas.goal(GameContent.catalog(), _state)
+	var goal: MapAtlas.Goal = MapAtlas.goal(GameContent.catalog(), _state, follower_goal)
 	return goal != null and goal.map_id == target.map_id and goal.zone_id == target.zone_id
 
 

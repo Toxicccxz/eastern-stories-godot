@@ -2789,8 +2789,8 @@ msgstr "Wound their Spirit"
 msgid "伤对方的气"
 msgstr "Wound their Qi"
 
-msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
-msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail)"
+#~ msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
+#~ msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail)"
 
 msgid "你也上去和对手性命相搏，对手会反过来对你下杀手"
 msgstr "You join the fight to the death—your opponent will turn to kill you"
@@ -50657,7 +50657,7 @@ msgid "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎�
 msgstr "No charm paper on the rim of the well, no sword to stand guard over you. Barefoot, bell in hand, she looks as if she's just walked across the water.\n"
 
 msgid "你问：「师叔，今夜练什么？」\n"
-msgstr "You ask, \"Martial Aunt, what shall we practice tonight?\"\n"
+msgstr "\"Martial Aunt, what shall we practice tonight?\" you ask.\n"
 
 msgid "你倒是勤勉。"
 msgstr "How diligent you are."
@@ -51170,7 +51170,7 @@ msgid "这一回，门开着。你还敢像那夜一样叫我么？"
 msgstr "This time the door is open. Do you still dare call me what you called me that night?"
 
 msgid "你隔着门槛，轻轻唤了一声玄照。\n"
-msgstr "Across the threshold you call softly, \"Xuanzhao.\"\n"
+msgstr "Across the threshold you softly call her name: \"Xuanzhao.\"\n"
 
 msgid "在。"
 msgstr "I am here."
@@ -54629,5 +54629,20 @@ msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force,
 msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
 msgstr "Learning costs Essence and Potential. Pick a path, press \"Read the Slip\", set the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short. To choose art by art, open \"I'll Divide It Myself\"."
 
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
-msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin. You're not on the roll, so his tent is closed to you: first go to the tent south of the Campfire Ground and give the captain thirty taels."
+#~ msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
+#~ msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin. You're not on the roll, so his tent is closed to you: first go to the tent south of the Campfire Ground and give the captain thirty taels."
+
+msgid "{art}要配着它练，换过去现有的内力会清空"
+msgstr "{art} can only be practiced with it applied, and switching empties your Inner Force"
+
+msgid "{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）"
+msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail; if it does, you aren't busy afterwards)"
+
+msgid "名册上有你"
+msgstr "Your name is on the roll"
+
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上还没有你的话，先去营火区南边的营帐，给大队长三十两，才进得了帅帐。"
+msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin. If you're not on the roll yet, his tent is closed to you: first go to the tent south of the Campfire Ground and give the captain thirty taels."
+
+msgid "那件事做完了，指路收起。"
+msgstr "That's done. Guide off."

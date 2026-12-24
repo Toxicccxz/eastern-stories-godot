@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_quest_page(tree, session)
 	await _test_sitting(tree, session)
 	await _test_streets(tree, session)
+	await _test_errand_done(tree, session)
 	session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -148,6 +149,7 @@ func _test_quest_page(tree: SceneTree, session: WorldSessionController) -> void:
 	var goal: MapAtlas.Goal = MapAtlas.goal(GameContent.catalog(), state)
 	_check(goal.waypoint and goal.map_id == &"snow.school_compound" and goal.zone_id == &"snow.schoolhall" and way.get("caption") == "取消指路", "the marker leads to the 武馆 first")
 	_check(ui.log_lines().has("已指路：淳风武馆大厅"), "told: %s" % [ui.log_lines().slice(-2)])
+	await _test_arrow_of_the_way(tree, session)
 	page.choose("quest:main.prologue")
 	var danger: Label = page.detail.find_child("Danger", true, false) as Label
 	_check(danger != null and danger.text == "适合经验 1000 上下", "the 任务 page says it as well")
@@ -160,6 +162,64 @@ func _test_quest_page(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(page.detail.find_child("PointTheWay", true, false) == null and page.detail.find_child("SeeOnMap", true, false) != null, "the marker leads to the main quest by itself: nothing to press")
 	ui.dismiss_current_panel()
 	await tree.process_frame
+	# With the 目标提示 setting off the guide is still under way: it only says nothing of what is next.
+	ObjectiveHints.shown = false
+	ui.open_menu()
+	ui.menu.show_tab(GameMenu.Tab.JOURNAL)
+	await tree.process_frame
+	page.choose("chain:snow.newcomer")
+	var item: QuestPage.Item = page._item("chain:snow.newcomer")
+	_check(not item.over and item.next.is_empty() and page.detail.find_child("Objective", true, false) == null, "目标提示 off: under 进行中 without a 下一步")
+	ObjectiveHints.shown = true
+	ui.dismiss_current_panel()
+	await tree.process_frame
+
+
+## A 指路 to where something was to be done goes with it, done there or not; one of the player's own stays
+## until they stand there.
+func _test_errand_done(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	await _put(tree, session, &"cloud.dragonhill.nroad", &"cloud.dragonhill.nroad.snow_entry")
+	# TEST-ONLY: nothing under way but the main quest, on its first step.
+	state.quests.clear()
+	state.journal.clear()
+	state.quests["main.prologue#started"] = 1
+	MapAtlas.point_to(state, &"snow.inn", &"snow.inn.main_floor")
+	session.record_journal()
+	_check(state.waypoint_zone == &"snow.inn.main_floor", "asked for: it stands")
+	state.quests["main.prologue/waiter"] = 1
+	session.record_journal()
+	_check(state.waypoint_map.is_empty() and ui.log_lines().has("那件事做完了，指路收起。"), "the step done: its 指路 is put away: %s" % [ui.log_lines().slice(-2)])
+	MapAtlas.point_to(state, &"snow.outdoor", &"snow.square")
+	session.record_journal()
+	MapAtlas.point_to(state, &"snow.outdoor", &"snow.sroad2")
+	session.record_journal()
+	session.record_journal()
+	_check(state.waypoint_zone == &"snow.sroad2", "a place nothing asks for, chosen after one something does: the player's own wish stands")
+	MapAtlas.point_to(state, &"")
+
+
+## The 指路 just set shows its arrow over the inn's door, though the player has walked no road there yet (it
+## said 「已指路」 and showed none).
+func _test_arrow_of_the_way(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var been: Dictionary[String, int] = state.visited_maps.duplicate()
+	state.visited_maps.clear()
+	state.visited_maps[String(session.active_map_id())] = 1 # TEST-ONLY: nowhere but in the inn.
+	var view := (session.active_map() as Node).get_node("MapView") as WorldVoxelView
+	for _frame: int in 600:
+		if view._built:
+			break
+		await tree.process_frame
+	view._quest_key = ""
+	view._sync_quest_marker()
+	var arrow: Node3D = view.quest_marker
+	var out: PortalDefinition = null if arrow == null else GameContent.catalog().portal(arrow.get_meta("way", &""))
+	_check(out != null and out.source_zone_id == &"snow.inn.main_floor" and out.destination_map_id == &"snow.outdoor", "the arrow stands over the way out to the square: %s" % ["none" if arrow == null else arrow.get_meta("way", &"")])
+	var label := null if arrow == null else arrow.get_node_or_null("Label") as Label3D
+	_check(label != null and label.text == "指路", "written 指路")
+	state.visited_maps.assign(been)
 
 
 ## 打坐: greyed with what it waits for, until it can grow something.
@@ -173,11 +233,11 @@ func _test_sitting(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(page.exercise_button.disabled and page.exercise_run_button.disabled and page.force_cap_text.text == "先向师父学一门内功心法，激发了才能打坐。", "no 内功 at all: " + page.force_cap_text.text)
 	state.skills.set_raw_level(&"fonxanforce", 1)
 	page.refresh()
+	_check(page.exercise_button.disabled and page.force_cap_text.text == "先学会基本内功，打坐才长得了内力。", "no 基本内功, without which enable.c takes none: " + page.force_cap_text.text)
+	state.skills.set_raw_level(&"force", 1)
+	page.refresh()
 	_check(page.exercise_button.disabled and page.force_cap_text.text == "先把封山派内功激发为内功，才能打坐。" and page.exercise_button.tooltip_text == page.force_cap_text.text, "known, not enabled: " + page.force_cap_text.text)
 	state.skills.map_skill(&"force", &"fonxanforce")
-	page.refresh()
-	_check(page.exercise_button.disabled and page.force_cap_text.text == "先学会基本内功，打坐才长得了内力。", "no 基本内功: " + page.force_cap_text.text)
-	state.skills.set_raw_level(&"force", 1)
 	page.refresh()
 	_check(not page.exercise_button.disabled and not page.exercise_run_button.disabled and page.force_cap_text.text == "最大内力可练到 10" and page.exercise_button.tooltip_text.is_empty(), "now it can: " + page.force_cap_text.text)
 	for skill_id: StringName in [&"force", &"fonxanforce"]:

@@ -86,15 +86,16 @@ static func ride_to(catalog: ContentCatalog, state: CharacterState, from: Servic
 	var ride := Ride.new()
 	ride.from = from
 	ride.to = to
-	ride.route = route
+	# A passage from one end of a map to the other is no leg of its own.
+	ride.route.assign(route.filter(func(step: WorldRoute.Step) -> bool: return step.from_map != step.to_map))
 	var table: AtlasTable = catalog.atlas()
 	ride.cell = table.home_of(catalog, to.map_id)
 	var cell: AtlasCell = table.cell(ride.cell)
 	ride.name = to.display_name if cell == null else cell.name
 	var pacing: PacingDefinition = catalog.pacing()
 	ride.owed = int(state.marks.get(OWED_RIDE_MARK, 0)) != 0
-	ride.fare = 0 if ride.owed else fare(pacing, route.size())
-	ride.minutes = pacing.coach_minutes_per_leg * route.size()
+	ride.fare = 0 if ride.owed else fare(pacing, ride.legs())
+	ride.minutes = pacing.coach_minutes_per_leg * ride.legs()
 	return ride
 
 
