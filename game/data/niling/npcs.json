@@ -1646,7 +1646,8 @@
 			"spared": {
 				"mood": "owed",
 				"mark": "放过了玄冥子",
-				"drop": "native:niling/scroll_fragment"
+				"drop": "native:niling/scroll_fragment",
+				"leave": false
 			},
 			"die_carries": {
 				"item": "native:niling/scroll_fragment"
@@ -1788,7 +1789,7 @@
 		},
 		{
 			"id": "native.npc.hell_runner",
-			"legacy_source": "native: 逆灵宫 C (剧情总纲 §3 第三章 ⑤–⑦, §6 逆灵宫卡; DECISIONS「逆灵宫 C」) — after obj/npc/hell_guard.c's 子阴鬼卒 (灰绿皮、钢叉, 面目狰狞, 喝道：孽障！随我赴阴司受审吧), weaker for the third chapter and no corpse (散成黑烟)",
+			"legacy_source": "native: 逆灵宫 C (剧情总纲 §3 第三章 ⑤–⑦, §6 逆灵宫卡; DECISIONS「逆灵宫 C」) — after obj/npc/hell_guard.c's 子阴鬼卒 (灰绿皮、钢叉, 面目狰狞, 喝道：孽障！随我赴阴司受审吧), weaker for the third chapter and no corpse (散成黑烟); 全项目复查 2026-12: spared, gone with the fight (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」)",
 			"name": "鬼卒",
 			"aliases": [
 				"hell runner",
@@ -1834,6 +1835,9 @@
 			],
 			"vanishes": {
 				"line": "鬼卒一声不响地散成一股黑烟，钢叉当啷掉在地上。"
+			},
+			"spared": {
+				"leave": true
 			}
 		},
 		{
@@ -2639,7 +2643,7 @@
 		},
 		{
 			"id": "native.npc.niling_pursuer",
-			"legacy_source": "native: 势力线第一批 卧底 C (剧情总纲 §4 第 12 条「逆灵宫」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 C 第 8 条, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 C」) — the three 道士 sent down after one found out (逃出去之后野羊山转角有三个追杀的道士): at the turn where the tribute's escort stood, till they are down",
+			"legacy_source": "native: 势力线第一批 卧底 C (剧情总纲 §4 第 12 条「逆灵宫」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 C 第 8 条, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 C」) — the three 道士 sent down after one found out (逃出去之后野羊山转角有三个追杀的道士): at the turn where the tribute's escort stood, till they are down; 全项目复查 2026-12: spared, gone with the fight (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」)",
 			"name": "追杀的道士",
 			"aliases": [
 				"taoist",
@@ -2693,7 +2697,10 @@
 			"chat_msg_combat": [
 				"追杀的道士喝道：戴着宫里的冠替茅山做事，你当北麓没有人了？\n",
 				"追杀的道士朝山上喊了一声，风把声音吹散了。\n"
-			]
+			],
+			"spared": {
+				"leave": true
+			}
 		},
 		{
 			"id": "native.npc.niling_soldier",
