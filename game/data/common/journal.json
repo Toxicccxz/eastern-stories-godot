@@ -115,7 +115,7 @@
 				{
 					"id": "cloud",
 					"final": true,
-					"when": {"all": [{"journal": "snow.newcomer/arrived"}, {"family": "any"}]},
+					"when": {"any": [{"all": [{"journal": "snow.newcomer/arrived"}, {"family": "any"}]}, {"quest": "main.chapter2#done"}]},
 					"text": "雪亭镇的头几天到此为止，往后的路自己走。"
 				}
 			]

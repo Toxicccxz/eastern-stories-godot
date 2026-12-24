@@ -125,15 +125,29 @@ func _check_waiter(tree: SceneTree) -> void:
 
 
 ## Words do not cover words: with the room's text at the top and two toasts at the foot, what he says stands
-## clear of them and of the status card wherever he is seen himself, by him.
+## clear of them and of the status card wherever he is seen himself, by him; where he is behind one of them it
+## comes out from its edge.
 func _check_words_apart(tree: SceneTree, session: WorldSessionController, body: Node2D, waiter: NpcRuntimeState) -> void:
 	var hud: SharedGameplayUI = session.shared_ui()
 	var map: WorldMapController = session.active_map() as WorldMapController
 	var bubbles: WorldSpeechBubbles = hud.speech_bubbles
 	var toasts: MessageToasts = hud._presentation_layout.toasts
 	var stood: Vector2 = body.global_position
+	# The card at its tallest: a 目标 that leads into danger, and what to do first.
+	var state: CharacterState = session.player_runtime().state
+	var asked: Dictionary = state.quests.duplicate()
+	state.journal["snow.newcomer/woke"] = 1
+	for step: String in ["main.prologue/waiter", "main.prologue/square"]:
+		state.quests[step] = 1 # TEST-ONLY: the two steps walked.
+	hud.refresh_exploration()
+	for _frame: int in 240: # The scroll that tells of the new step is not what is measured here.
+		hud.growth_moments.take_in()
+		await tree.process_frame
+		if _frame > 30 and not hud.growth_moments.paper_rect().has_area():
+			break
 	for view: Vector2i in VIEWS:
 		_see(tree, view)
+		hud.refresh_exploration()
 		await _frames(tree, 2)
 		hud.view_overlay.show_room("饮风客栈", "字".repeat(90), 600.0)
 		toasts.clear()
@@ -147,25 +161,38 @@ func _check_words_apart(tree: SceneTree, session: WorldSessionController, body: 
 		var tall: float = map.screen_position(stood).y - map.screen_position(stood, 90.0).y
 		var near: float = tall
 		var seen: int = 0
+		var behind: int = 0
 		var covered: Array[String] = []
+		var lost: Array[String] = []
 		for across: int in range(-9, 10):
 			for down: int in range(-5, 6):
 				body.global_position = stood + Vector2(across, down) * 48.0 # TEST-ONLY: only where the bubble goes
 				var him := Rect2(map.screen_position(body.global_position) - Vector2(tall * 0.3, tall), Vector2(tall * 0.6, tall))
-				if not screen.encloses(him) or words.any(func(rect: Rect2) -> bool: return rect.intersects(him)):
+				var head := Rect2(him.position, him.size * Vector2(1.0, 0.5))
+				var hidden: bool = words.any(func(rect: Rect2) -> bool: return rect.encloses(head))
+				if not screen.encloses(him) or (not hidden and words.any(func(rect: Rect2) -> bool: return rect.intersects(him))):
 					continue
 				bubbles.forget(waiter.character_id)
 				bubbles.say(waiter, ["店小二说道：这位小姑娘，进来喝几盅小店的红酒吧，这几天才从窖子里开封的哟。"])
 				await _frames(tree, 2)
 				var panel: PanelContainer = bubbles.panel_of(waiter.character_id)
 				var rect := Rect2(panel.position, panel.size)
+				var clear: bool = screen.encloses(rect) and not words.any(func(other: Rect2) -> bool: return other.intersects(rect))
+				if hidden:
+					behind += 1
+					if not clear:
+						lost.append("he behind at %s, it at %s" % [him.position.round(), rect])
+					continue
 				seen += 1
-				if not screen.encloses(rect) or not rect.grow(near).intersects(him) or words.any(func(other: Rect2) -> bool: return other.intersects(rect)):
+				if not clear or not rect.grow(near).intersects(him):
 					covered.append("he at %s, it at %s" % [him.position.round(), rect])
 		_check(seen >= 30 and covered.size() * 12 <= seen, "in %s, of %d places his words are covered in %d: %s" % [view, seen, covered.size(), covered.slice(0, 4)])
+		_check(behind >= 3 and lost.is_empty(), "in %s, of %d places behind them his words are covered in %d: %s" % [view, behind, lost.size(), lost.slice(0, 4)])
 	bubbles.forget(waiter.character_id)
 	toasts.clear()
 	body.global_position = stood
+	state.quests.assign(asked)
+	hud.refresh_exploration()
 
 
 func _pass(bubbles: WorldSpeechBubbles, seconds: float) -> void:

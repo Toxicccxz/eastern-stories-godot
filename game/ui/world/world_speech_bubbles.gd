@@ -366,6 +366,8 @@ func _process(delta: float) -> void:
 			# Under the prompt when that shows below the speaker too (screen units).
 			var drop: float = maxf(DROP * map.screen_scale().y, _ui.focus_marker.drop_under(body) + 4.0)
 			var at: Vector2 = _stand(entry, head, map.screen_position(body.global_position).y + drop, bubble.size, view, words)
+			if entry.spot == Spot.NONE:
+				at = _at_an_edge(at, head, bubble.size, view, words + ([_ui.focus_marker.player_rect(map)] as Array[Rect2]))
 			if act.has_area():
 				at = _clear_show(Rect2(at, bubble.size), view, _ui.card_rect(), _ui.focus_marker.player_rect(map), occupied)
 				occupied.append(Rect2(at, bubble.size))
@@ -376,7 +378,7 @@ func _process(delta: float) -> void:
 
 ## Where a bubble `extent` large stands for a speaker whose head is at `head` (`under`: how high its top is
 ## under them), inside `view`: the first Spot with none of `words` over it, moved along by as little as clears
-## it; none being clear, where the least of it is covered.
+## it; none being clear (Spot.NONE), where the least of it is covered.
 static func _stand(bubble: Bubble, head: Vector2, under: float, extent: Vector2, view: Rect2, words: Array[Rect2]) -> Vector2:
 	# One off the screen speaks from its edge.
 	var middle: float = clampf(head.x, view.position.x, view.end.x)
@@ -416,6 +418,27 @@ static func _stand(bubble: Bubble, head: Vector2, under: float, extent: Vector2,
 				bubble.spot = spot
 				return best
 	bubble.spot = Spot.NONE
+	return best
+
+
+## What one says who stands under the words themselves (behind the status card): it comes out from their edge, at
+## the clear place nearest to `head`; `fallback` when the screen has none.
+static func _at_an_edge(fallback: Vector2, head: Vector2, extent: Vector2, view: Rect2, words: Array[Rect2]) -> Vector2:
+	var across: Array[float] = [clampf(head.x - extent.x / 2.0, view.position.x, maxf(view.position.x, view.end.x - extent.x))]
+	var down: Array[float] = [clampf(head.y - extent.y, view.position.y, maxf(view.position.y, view.end.y - extent.y))]
+	for other: Rect2 in words:
+		across.append_array([other.end.x + EDGE, other.position.x - EDGE - extent.x])
+		down.append_array([other.end.y + EDGE, other.position.y - EDGE - extent.y])
+	var inside: Rect2 = view.grow(0.5)
+	var best: Vector2 = fallback
+	var least: float = INF
+	for x: float in across:
+		for y: float in down:
+			var tried := Rect2(Vector2(x, y), extent)
+			var far: float = head.distance_squared_to(head.clamp(tried.position, tried.end))
+			if far < least and inside.encloses(tried) and not words.any(func(other: Rect2) -> bool: return other.intersects(tried)):
+				best = tried.position
+				least = far
 	return best
 
 

@@ -23,7 +23,9 @@ const HOST_SCENE: PackedScene = preload("res://scenes/runtime/oldpine_game_runti
 const MapPlaces := preload("res://tests/support/map_places.gd")
 
 ## Checklist rows of a first step that may stand unticked at its start, and why (the step's own work).
-const UNTICKED: Dictionary[String, String] = {}
+const UNTICKED: Dictionary[String, String] = {
+	"名册上有你": "第六章's first step: the thirty taels to the 大队长 buy it",
+}
 
 var count: int = 0
 var failures: Array[String] = []

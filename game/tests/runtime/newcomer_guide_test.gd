@@ -3,8 +3,9 @@ extends RefCounted
 ## 话要到玩家眼前 (owner, 2026-12-23; DECISIONS「引路指第一件没做的事」「目标标出适合的经验」「任务页的
 ## 指路」「打坐做不了就说」): the 新手链 asks for the first thing not done that can be done, in its order,
 ## whatever was done before it; it outlives the first step out of the south gate and ends on 绮云镇's
-## streets with a master; the status card says in red when the 目标 leads far beyond the player; the
-## 任务 page keeps the guide under 进行中 with 指路; 打坐 that cannot be done is greyed with its reason.
+## streets with a master, or with 第二章 for one who took none; the status card says in red when the 目标
+## leads far beyond the player; the 任务 page keeps the guide under 进行中 with 指路; 打坐 that cannot be
+## done is greyed with its reason.
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -247,13 +248,26 @@ func _test_sitting(tree: SceneTree, session: WorldSessionController) -> void:
 	await tree.process_frame
 
 
-## 绮云镇's streets: reached with no master the guide goes on; with one it is seen through.
+## 绮云镇's streets: reached with no master the guide goes on, to the end of 第二章; with one it is seen through.
 func _test_streets(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var ui: SharedGameplayUI = session.shared_ui()
 	await _put(tree, session, &"cloud.nroad1", &"cloud.nroad1.weapony_return")
 	_check(state.journal.has("snow.newcomer/arrived") and not JournalLog.finished(state, _chain(&"snow.newcomer")), "the town is reached, the guide not over")
 	_check(ui.log_lines().has("【见闻】你第一次来到绮云镇。") and ui.player_advice.visible, "told; the 建议 stays: " + ui.player_advice.text)
+	# One who goes on with no master is not told to find one to the story's end.
+	state.quests["main.chapter2/pan"] = 1 # TEST-ONLY
+	session.record_journal()
+	_check(not JournalLog.finished(state, _chain(&"snow.newcomer")), "in 第二章 it is still worth saying")
+	state.quests["main.chapter2#done"] = 1
+	session.record_journal()
+	ui.refresh_exploration()
+	_check(JournalLog.finished(state, _chain(&"snow.newcomer")) and not ui.player_advice.visible, "第二章 over with no master: the first days are long past")
+	for key: String in ["main.chapter2/pan", "main.chapter2#done"]:
+		state.quests.erase(key)
+	state.journal.erase("snow.newcomer/cloud")
+	ui.refresh_exploration()
+	_check(ui.player_advice.visible, "asked for again without it")
 	state.family.family_id = &"family.fonxan" # TEST-ONLY: a master found since.
 	session.record_journal()
 	ui.refresh_exploration()
