@@ -188,6 +188,7 @@
 					"item_alias": "peach chest",
 					"unless_npc_flag": "chest_found",
 					"set_npc_flag": "chest_found",
+					"marks_giver": ["还了桃木箱"],
 					"accept": true,
 					"lines": [
 						{
@@ -1217,7 +1218,7 @@
 		"d/choyin/npc/sergeant.c": {
 			"set env/wimpy": "NPCs never flee a losing fight yet (wimpy)",
 			"set pursuer": "following who flees is not modelled yet (as 县城官兵's and 独眼头陀's)",
-			"function accept_object": "accept_object (set choyin.npc.sergeant): the 桃木箱 while chest_found is unset (an object variable, saved with his memory: owner, 乔阴 B): his three says, give.c's line, the 白杨经, inquiries rumors, 箱子 and 桃木箱子 deleted (forgets); another chest is not taken"
+			"function accept_object": "accept_object (set choyin.npc.sergeant): the 桃木箱 while chest_found is unset (an object variable, saved with his memory: owner, 乔阴 B): his three says, give.c's line, the 白杨经, inquiries rumors, 箱子 and 桃木箱子 deleted (forgets); another chest is not taken; native: the giver is marked 还了桃木箱, which the arrow of main.chapter5/copy asks"
 		},
 		"d/choyin/s_street1.c": {
 			"set resource/water": "world.json services: choyin.s_street1.well (kind water: a wineskin is filled there)",
