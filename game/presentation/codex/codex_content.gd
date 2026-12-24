@@ -166,7 +166,7 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 		var weapon: SkillDefinition = catalog.skill(skill_type)
 		schools.append(["moves/weapon/%s" % skill_type, weapon.display_name if weapon != null else String(skill_type), catalog.combat_actions().weapon_action_set(skill_type), null, skill_type])
 	var beast: Array[CombatActionDefinition] = []
-	for verb: StringName in [&"bite", &"claw", &"hoof", &"poke"]:
+	for verb: StringName in BeastCombatActionDefinitions.VERBS:
 		beast.append(BeastCombatActionDefinitions.action(verb))
 	schools.append(["moves/race/beast", _t("禽兽"), CombatActionSet.new(beast), null])
 	for school: Array in schools:

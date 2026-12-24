@@ -2,6 +2,8 @@ class_name BeastCombatActionDefinitions
 extends RefCounted
 
 const BITE_ACTION_ID: StringName = &"es2:adm/daemons/race/beast/bite"
+## beast.c's verbs: every one action() has an entry for.
+const VERBS: Array[StringName] = [&"bite", &"claw", &"hoof", &"poke"]
 
 
 ## reference/es2/mudlib/adm/daemons/race/beast.c: combat_action["bite"].

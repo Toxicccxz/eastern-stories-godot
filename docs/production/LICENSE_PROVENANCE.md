@@ -314,6 +314,11 @@ external pack files are included. Owner-provided visual references: Max Parata's
 `game/assets/textures/atlas/` is the 地图 page's pictures: this project's own voxel maps and generated
 voxel land rendered by `tools/maps/atlas/` (DECISIONS「总图」). No external material.
 
+`game/assets/textures/battle/` is the battle's small pictures (a move's, a 绝招's, the signs of a
+tag, a stance, an order, a condition): drawn for this project dot by dot as data in
+`tools/ui/pictures/` (steps of a pen and rows of letters, written by the project's coding agent)
+and baked to PNG by `tools/ui/battle_pictures.py`. No image generator and no external material.
+
 The loading animation (DECISIONS「加载画面」) is drawn in code from `game/data/common/loading_screen.json`
 (voxel cubes, no picture). A picture sheet that replaces it goes in `game/assets/textures/loading/`,
 named in that file, with its source recorded here.

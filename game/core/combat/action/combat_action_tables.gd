@@ -18,6 +18,20 @@ func race_action_set(race_id: StringName) -> CombatActionSet:
 	return _race_actions.get(race_id)
 
 
+## The races whose own moves the data lists, in the data's order.
+func race_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(_race_actions.keys())
+	return ids
+
+
+## Every verb weapond.c has, in the data's order: also one no weapon kind sets (戳).
+func verb_actions() -> Array[CombatActionDefinition]:
+	var actions: Array[CombatActionDefinition] = []
+	actions.assign(_verb_actions.values())
+	return actions
+
+
 ## The weapon kinds whose verbs the data lists (sword, blade, ...), in the data's order.
 func weapon_skill_types() -> Array[StringName]:
 	var types: Array[StringName] = []

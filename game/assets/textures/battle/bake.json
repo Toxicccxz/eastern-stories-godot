@@ -1,0 +1,140 @@
+{
+	"inks": {
+		"k": "2b190f",
+		"m": "8c6a4c",
+		"l": "fff6de",
+		"a": "df4a30",
+		"d": "9c3422"
+	},
+	"sheets": {
+		"basic": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:adm/daemons/race/human/punch",
+				"es2:adm/daemons/race/human/grab",
+				"es2:adm/daemons/race/human/kick",
+				"es2:adm/daemons/race/human/pound",
+				"es2:adm/daemons/race/human/swing",
+				"es2:adm/daemons/weapond/slash",
+				"es2:adm/daemons/weapond/slice",
+				"es2:adm/daemons/weapond/chop",
+				"es2:adm/daemons/weapond/hack",
+				"es2:adm/daemons/weapond/thrust",
+				"es2:adm/daemons/weapond/pierce",
+				"es2:adm/daemons/weapond/whip",
+				"es2:adm/daemons/weapond/impale",
+				"es2:adm/daemons/weapond/throw",
+				"es2:adm/daemons/weapond/bash",
+				"es2:adm/daemons/weapond/crush",
+				"es2:adm/daemons/weapond/slam"
+			]
+		},
+		"fonxansword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/fonxansword/feng-hui-lu-zhuan",
+				"es2:daemon/skill/fonxansword/kong-shan-niao-yu",
+				"es2:daemon/skill/fonxansword/yu-feng-er-xing",
+				"es2:daemon/skill/fonxansword/xu-ri-dong-sheng",
+				"es2:daemon/skill/fonxansword/jin-guang-xie-di",
+				"es2:daemon/skill/fonxansword/tong-zi-yin-lu",
+				"es2:daemon/skill/fonxansword/liu-an-hua-ming",
+				"es2:daemon/skill/fonxansword/kong-gu-qiu-hong",
+				"perform:counterattack",
+				"perform:swordjab",
+				"perform:fakefault",
+				"perform:powerfocus",
+				"perform:rainpress",
+				"perform:nightrain"
+			]
+		},
+		"kinds": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"kind:sword",
+				"kind:blade",
+				"kind:staff",
+				"kind:whip",
+				"kind:unarmed",
+				"kind:plain",
+				"kind:force",
+				"kind:spells",
+				"kind:magic",
+				"kind:dodge"
+			]
+		},
+		"liuh-ken": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/liuh-ken/gu-song-gua-yue",
+				"es2:daemon/skill/liuh-ken/ao-xue-dong-mei",
+				"es2:daemon/skill/liuh-ken/gu-ya-ting-tao",
+				"es2:daemon/skill/liuh-ken/huang-shan-hu-yin"
+			]
+		},
+		"signs": {
+			"cell": 16,
+			"columns": 8,
+			"pictures": [
+				"sign:tag.quick",
+				"sign:tag.heavy",
+				"sign:tag.guard",
+				"sign:tag.feint",
+				"sign:tag.none",
+				"sign:tag.unknown",
+				"sign:rel.beats",
+				"sign:rel.loses",
+				"sign:rel.even",
+				"sign:stance.attack",
+				"sign:stance.guard",
+				"sign:stance.evade",
+				"sign:order.exert",
+				"sign:order.cast",
+				"sign:order.pass",
+				"sign:order.hold",
+				"sign:order.charge",
+				"sign:order.cancel",
+				"sign:order.enforce",
+				"sign:order.auto",
+				"sign:order.speed",
+				"sign:order.lock",
+				"sign:order.choose",
+				"sign:order.flee",
+				"sign:order.surrender",
+				"sign:order.finish",
+				"sign:order.spare",
+				"sign:order.log",
+				"sign:order.more",
+				"sign:order.names",
+				"sign:order.attack",
+				"sign:condition.poison",
+				"sign:condition.drunk",
+				"sign:condition.drug",
+				"sign:condition.ice",
+				"sign:condition.bandaged",
+				"sign:earn.opponent_missed",
+				"sign:earn.own_hit_while_close",
+				"sign:earn.chain_changed_move",
+				"sign:earn.opponent_landed",
+				"sign:earn.own_guard_met",
+				"sign:earn.held_beat",
+				"sign:forecast.sure_win",
+				"sign:forecast.favoured",
+				"sign:forecast.even",
+				"sign:forecast.unfavoured",
+				"sign:forecast.sure_loss"
+			],
+			"accents": {
+				"sign:condition.poison": "7d9a3c",
+				"sign:condition.drunk": "c98a3c",
+				"sign:condition.drug": "a787c4",
+				"sign:condition.ice": "8fc4e8",
+				"sign:condition.bandaged": "c9b27c"
+			}
+		}
+	}
+}
