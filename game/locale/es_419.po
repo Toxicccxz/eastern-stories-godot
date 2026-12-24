@@ -53439,3 +53439,6 @@ msgstr "Antes de que llegara la hora, no aguantaste más y te desplomaste."
 
 msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
 msgstr "Finges un hueco para atraer al rival: durante {least} a {most} rondas tu ataque baja y tu esquiva sube; luego golpeas con todas tus fuerzas, con mucho más ataque y daño, y el rival te devuelve un golpe. Cuanto mejor manejes la espada, más corta es la espera y más duro el golpe. Si te descubre, no sirve de nada. Con una Experiencia de combate igual a la suya funciona más o menos la mitad de las veces; con menos de la mitad de la suya, nunca."
+
+msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
+msgstr "El adivino del viento se levanta a duras penas y, sin detenerse siquiera a recoger su varilla, se aleja dando tumbos, empujado por el viento. La varilla de bambú queda en la ceniza de talismanes al pie del altar."

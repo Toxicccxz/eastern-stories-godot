@@ -84333,6 +84333,11 @@ msgid ""
 "卜风道士冷冷地道：又一个寻剑的。\n"
 msgstr ""
 
+#. native.npc.niling_wind_diviner_head spared.line
+#: data/lancheng/npcs.json
+msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
+msgstr ""
+
 #. native.npc.lan_weng name
 #. native.npc.lan_weng_terrace name
 #: data/lancheng/npcs.json

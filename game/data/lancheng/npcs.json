@@ -2,7 +2,7 @@
 	"npcs": [
 		{
 			"id": "native.npc.niling_wind_diviner",
-			"legacy_source": "native: 第十章 A (剧情总纲 §2「逆灵宫替他用魔道卜算剑的去向」, §3 第十章; 计划 build/plans/第十章_计划.md §0 寻风地带「卜风坛」; DECISIONS「第十章 A」) — three 逆灵宫 men who found the 寻风地带 and never the town: they walk with the wind, 续写",
+			"legacy_source": "native: 第十章 A (剧情总纲 §2「逆灵宫替他用魔道卜算剑的去向」, §3 第十章; 计划 build/plans/第十章_计划.md §0 寻风地带「卜风坛」; DECISIONS「第十章 A」) — three 逆灵宫 men who found the 寻风地带 and never the town: they walk with the wind, 续写; 全项目复查 2026-12: spared, gone with the fight (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」)",
 			"name": "卜风道士",
 			"aliases": [
 				"diviner",
@@ -71,11 +71,14 @@
 			"chat_msg_combat": [
 				"卜风道士尖声道：剑是宫主的！\n",
 				"卜风道士朝坛上喊：有人来抢剑了！\n"
-			]
+			],
+			"spared": {
+				"leave": true
+			}
 		},
 		{
 			"id": "native.npc.niling_wind_diviner_head",
-			"legacy_source": "native: 第十章 A (as native.npc.niling_wind_diviner): the one who keeps the slip, 续写",
+			"legacy_source": "native: 第十章 A (as native.npc.niling_wind_diviner): the one who keeps the slip, 续写; 全项目复查 2026-12: spared, gone with the fight, the slip let fall (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」) — the slip is his `die_carries`, as every other card that lets its thing fall spared and dying: spared and then dead in the same fight, one slip lies there, not two",
 			"name": "卜风道士",
 			"aliases": [
 				"diviner",
@@ -127,12 +130,11 @@
 					"item": "native:niling/black_crown",
 					"source": "native: 逆灵宫 A",
 					"equip": "wear"
-				},
-				{
-					"item": "native:lancheng/diviner_slip",
-					"source": "native: 第十章 A"
 				}
 			],
+			"die_carries": {
+				"item": "native:lancheng/diviner_slip"
+			},
 			"vanishes": {
 				"line": "卜风道士散成一股黑烟，那支竹签落在坛脚的符灰里。"
 			},
@@ -147,7 +149,12 @@
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [
 				"卜风道士冷冷地道：又一个寻剑的。\n"
-			]
+			],
+			"spared": {
+				"leave": true,
+				"drop": "native:lancheng/diviner_slip",
+				"line": "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
+			}
 		},
 		{
 			"id": "native.npc.lan_weng",
