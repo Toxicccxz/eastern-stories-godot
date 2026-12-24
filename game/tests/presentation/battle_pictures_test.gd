@@ -36,13 +36,14 @@ const SPECIALS_WAITING: Dictionary[String, Array] = {
 	BattlePictures.CONJURE: [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"],
 }
 ## Signs with no list in the rules to stand against: the orders of the battle's own controls,
-## and 克 / 怕 / 平. A sign leaves here when its control does.
+## 克 / 怕 / 平, and the two a stop's slip wears. A sign leaves here when its control does.
 const FREE_SIGNS: Array[StringName] = [
 	&"sign:rel.beats", &"sign:rel.loses", &"sign:rel.even",
 	&"sign:order.exert", &"sign:order.cast", &"sign:order.pass", &"sign:order.hold", &"sign:order.charge",
 	&"sign:order.cancel", &"sign:order.enforce", &"sign:order.auto", &"sign:order.speed", &"sign:order.lock",
 	&"sign:order.choose", &"sign:order.flee", &"sign:order.surrender", &"sign:order.finish", &"sign:order.spare",
 	&"sign:order.log", &"sign:order.more", &"sign:order.names", &"sign:order.attack",
+	&"sign:reason.alarm", &"sign:reason.chance",
 ]
 
 ## Colours no two of which can be mistaken, to see which ink a dot took.

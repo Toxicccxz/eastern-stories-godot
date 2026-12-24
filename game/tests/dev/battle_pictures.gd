@@ -42,6 +42,7 @@ const SIGN_WORDS: Dictionary[String, String] = {
 	"order.cancel": "取消", "order.enforce": "加力", "order.auto": "全自动", "order.speed": "速度", "order.lock": "锁定",
 	"order.choose": "连战选招", "order.flee": "逃跑", "order.surrender": "投降", "order.finish": "了结", "order.spare": "放过",
 	"order.log": "战斗记录", "order.more": "更多", "order.names": "看字", "order.attack": "攻击",
+	"reason.alarm": "停手 · 险", "reason.chance": "停手 · 机会",
 }
 ## A move's entry: the picture four times its size, its tile beside it.
 const BIG: int = 4

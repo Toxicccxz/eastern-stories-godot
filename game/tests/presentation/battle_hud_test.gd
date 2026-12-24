@@ -1,0 +1,687 @@
+extends RefCounted
+
+## 战斗界面重做 包 2 (单挑): the picture interface (BattleHud) beside the old panels. Which of
+## the two a fight is shown in (BattleFace: the panels, unless a development run asks); the
+## deck's tiles and medals by their handles, pressed as the panel's were — the moves and their
+## number keys, a 绝招 and its question, the 运功 fan, the stances, 收势, 加力, the words behind
+## 「…」, the keys' way along the row; the plate's beats, a press held before the round's record
+## has it and the 气 that waits for its blow; the 起手印, a stop's marks and a pressed tile's
+## flight; why 连战 stopped, one reading for both interfaces (BattleFlowReason); and one real
+## duel in the picture interface: the panels hidden and presented all the same, F9 there and
+## back, 逃跑 and 投降 asking first there only, 了结 / 放过 under the other's plate. No rule is
+## touched: every value here is a projection's.
+
+const QUICK: StringName = CombatMoveTags.QUICK
+const HEAVY: StringName = CombatMoveTags.HEAVY
+const GUARD: StringName = CombatMoveTags.GUARD
+const FEINT: StringName = CombatMoveTags.FEINT
+const NAMES: Array[String] = ["峰回路转", "旭日东升", "御风而行", "金光泻地", "童子引路", "柳暗花明", "空山鸟语", "空谷秋鸿"]
+const TAGS: Array[StringName] = [QUICK, HEAVY, QUICK, HEAVY, FEINT, FEINT, GUARD, GUARD]
+const GROUPS: Array[String] = ["逐", "逐", "逐", "逐", "引", "引", "守", "守"]
+const FLEE: StringName = CombatFleeTacticalPolicy.ACTION_ID
+const SURRENDER: StringName = CombatSurrenderTacticalPolicy.ACTION_ID
+const COUNTER: StringName = &"perform.counterattack"
+const BANDIT: String = "oldpine.npc.bandit"
+
+var _assertions: int = 0
+var _failures: Array[String] = []
+
+
+func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	var turns: bool = BattlePace.manual_turns
+	var opening: int = BattlePace.opening
+	var knockout: int = BattlePace.after_knockout
+	_face()
+	_deck(tree)
+	_deck_blocks(tree)
+	_plate(tree)
+	_reasons(tree)
+	await _hud(tree)
+	await _duel(tree)
+	BattleFace.turn(false)
+	BattlePace.manual_turns = turns
+	BattlePace.opening = opening
+	BattlePace.after_knockout = knockout
+	return {"assertions": _assertions, "failures": _failures}
+
+
+## 计划九: the old panels stay the default while the new interface is built beside them.
+func _face() -> void:
+	_check(not ProjectSettings.has_setting(BattleFace.SETTING), "the shipped project does not ask for the picture interface")
+	_check(not BattleFace.picture(), "a fight is shown in the old panels unless a development run asks")
+	var key := InputEventKey.new()
+	key.keycode = BattleFace.KEY
+	key.pressed = true
+	_check(BattleFace.development() and BattleFace.switches(key), "F9 changes it in a development run")
+	key.echo = true
+	_check(not BattleFace.switches(key), "a held key's repeats do not")
+	key.echo = false
+	key.ctrl_pressed = true
+	_check(not BattleFace.switches(key), "nor Ctrl+F9")
+	key.ctrl_pressed = false
+	key.pressed = false
+	_check(not BattleFace.switches(key), "nor the key's release")
+	key.pressed = true
+	key.keycode = KEY_F8
+	_check(not BattleFace.switches(key), "nor another key")
+	BattleFace.turn(true)
+	_check(BattleFace.picture(), "the battle lab's switch turns it on")
+	BattleFace.turn(false)
+	_check(not BattleFace.picture(), "and off")
+
+
+## The deck's handles: every tile and medal is pressed as the old panel's buttons were.
+func _deck(tree: SceneTree) -> void:
+	var deck := BattleHudDeck.new()
+	deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(deck)
+	var heard: Dictionary[String, Array] = {"move": [], "action": [], "stance": [], "yield": [], "flow": [], "strategy": [], "manual": []}
+	deck.move_requested.connect(func(id: StringName) -> void: heard["move"].append(id))
+	deck.action_requested.connect(func(id: StringName) -> void: heard["action"].append(id))
+	deck.stance_requested.connect(func(value: int) -> void: heard["stance"].append(value))
+	deck.yield_requested.connect(func() -> void: heard["yield"].append(true))
+	deck.flow_requested.connect(func() -> void: heard["flow"].append(true))
+	deck.strategy_requested.connect(func(value: int) -> void: heard["strategy"].append(value))
+	deck.manual_toggled.connect(func(on: bool) -> void: heard["manual"].append(on))
+	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
+	var p: BattlePresentationProjection = _fight()
+	var flow := CombatBattleFlow.new()
+	deck.present(p, flow)
+	deck.tick(0.1, 0.1)
+	var recover: StringName = CombatExertTacticalPolicy.action_id_for(&"recover")
+	var refresh: StringName = CombatExertTacticalPolicy.action_id_for(&"refresh")
+	# The hand: pairs by tag, 快 → 重 → 守 → 虚 (each beats the next).
+	_check(deck.move_order() == ([_move(0), _move(2), _move(1), _move(3), _move(6), _move(7), _move(4), _move(5)] as Array[StringName]), "the moves stand in pairs by tag, 快 重 守 虚: %s" % [deck.move_order()])
+	_check(deck.move_buttons.size() == 8 and deck.first_move_button() == deck.move_buttons[_move(0)], "every move has its tile; the first is the first 快")
+	_check(deck.slot_of(_move(0)).name == "峰回路转" and deck.slot_of(_move(0)).number == "1" and deck.slot_of(_move(5)).number == "8", "a tile knows its name and its key's number")
+	_check(deck.slot_of(_move(1)).cost == rules.cost_of_tag(HEAVY) and deck.slot_of(_move(0)).cost == rules.cost_of_tag(QUICK), "a tile's diamonds are its tag's price")
+	_check(deck.slot_of(COUNTER).kind == BattleHudDeck.Kind.SPECIAL and deck.first_action_button() == deck.action_buttons[COUNTER], "the 绝招 is a tile of its own, the first order")
+	_check(not deck.slot_of(COUNTER).name.is_empty() and not deck.slot_of(COUNTER).name.contains("「"), "its name without the quotes: " + deck.slot_of(COUNTER).name)
+	_check(deck.slot_of(recover).kind == BattleHudDeck.Kind.EXERT and deck.slot_of(recover).cost == 2 and deck.slot_of(recover).pay == 1 and deck.slot_of(recover).price == "2拍", "a 运功: what it takes in all on its tile, what it is paid with previewed: %s" % deck.slot_of(recover).price)
+	_check(deck.exert_button != null and deck.yield_button != null and deck.hold_button == null and deck.enforce_button == null and deck.cancel_button == null, "运功 and 收势 as medals; no 按刀 for a school that holds nothing, no 加力 beside the stances, nothing planned to cancel")
+	_check(deck.manual_button != null and deck.speed_button != null and deck.log_button != null and deck.more_button != null, "全自动, 速度, 战斗记录 round 「战」, and 「…」")
+	# 「战」 stands only where 连战 may play the fight.
+	_check(deck.mode_button == null and deck.strategy_button == null and not deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.flow_button.disabled, "no 连战 in this fight: no 「战」, no preference")
+	flow.available = true
+	deck.present(p, flow)
+	_check(deck.mode_button != null and deck.strategy_button != null and deck.holds_button == null, "连战 offered: its mode and preference stand round 「战」 (蓄势 only for a school that holds)")
+	deck.set_flow("开战", true)
+	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and not deck.flow_button.disabled and deck.flow_button.tooltip_text == "开战", "「战」 says what it does now")
+	deck.flow_button.pressed.emit()
+	deck.strategy_button.pressed.emit()
+	_check(heard["flow"].size() == 1 and heard["strategy"] == [(clampi(flow.strategy, 0, 2) + 1) % 3], "a press on 「战」 and on the preference (the next one): %s" % [heard["strategy"]])
+	deck.set_flow("")
+	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.slot_of(BattleHudDeck.FLOW_ID).off and deck.flow_button.disabled, "nothing to press now (a choice of life and death waits): 「战」 stays, dimmed")
+	flow.manual = true
+	deck.present(p, flow)
+	_check(deck.strategy_button == null and deck.mode_button != null, "逐拍手动: no preference to choose")
+	flow.manual = false
+	flow.available = false
+	deck.present(p, flow)
+	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.flow_button.disabled and deck.mode_button != null and deck.mode_button.disabled and deck.strategy_button.disabled and not deck.speed_button.disabled, "连战 away for a moment (one held for the player's choice): 「战」 and its medals keep their places, dimmed")
+	flow.available = true
+	deck.present(p, flow)
+	# The moves: a press, a number key.
+	deck.move_buttons[_move(0)].pressed.emit()
+	_check(heard["move"] == [_move(0)], "a move's tile pressed")
+	_check(deck.press_number(2) and heard["move"] == [_move(0), _move(2)], "key 2: the second tile as the row reads")
+	_check(not deck.press_number(0) and not deck.press_number(9), "no ninth key, no zeroth")
+	p.locked_moves = {_move(0): "够不着"}
+	p.unaffordable_moves = {_move(1): "手不够"}
+	deck.present(p, flow)
+	_check(deck.move_buttons[_move(0)].disabled and deck.slot_of(_move(0)).off and deck.slot_of(_move(0)).why == "够不着", "a move the school locks: dimmed, with why")
+	_check(deck.move_buttons[_move(1)].disabled and deck.slot_of(_move(1)).why == "手不够", "a move the beats cannot pay: dimmed, with why")
+	_check(not deck.press_number(1) and heard["move"].size() == 2, "its key presses nothing")
+	p.locked_moves = {}
+	p.unaffordable_moves = {}
+	p.waiting = false
+	deck.present(p, flow)
+	_check(deck.move_buttons[_move(2)].disabled and not deck.press_number(2), "the fight not waiting for the player: no move to press")
+	p.waiting = true
+	p.chosen_action_id = _move(2)
+	deck.present(p, flow)
+	_check(deck.slot_of(_move(2)).lit and not deck.slot_of(_move(0)).lit, "the move chosen for the beat is the one lit")
+	# Pointing: a tile says itself, a medal has its hover.
+	deck.move_buttons[_move(3)].mouse_entered.emit()
+	_check(deck.pointed_slot() == deck.slot_of(_move(3)) and deck.pointing(), "a pointed tile is the one named, a question to the fight while it waits")
+	deck.yield_button.mouse_entered.emit()
+	_check(deck.pointed_slot() == null, "a medal is not: its hover says it")
+	deck.focus_quietly(deck.move_buttons[_move(0)])
+	_check(deck.pointed_slot() == null and deck.move_buttons[_move(0)].has_focus(), "the battle's own focus points at nothing")
+	deck.move_buttons[_move(3)].mouse_entered.emit()
+	deck.move_buttons[_move(3)].pressed.emit()
+	_check(deck.pointed_slot() == null, "a pressed tile is pointed at no longer")
+	# A 绝招: at a press, or after its question.
+	deck.action_buttons[COUNTER].pressed.emit()
+	_check(heard["action"] == [COUNTER] and not deck.is_asking(), "a 绝招 with nothing to ask runs at a press")
+	deck.confirm_text = func(id: StringName) -> PackedStringArray: return PackedStringArray(["真的要这样吗？", "就这样"]) if id in [COUNTER, FLEE] else PackedStringArray()
+	deck.present(p, flow)
+	deck.action_buttons[COUNTER].pressed.emit()
+	_check(deck.is_asking() and heard["action"].size() == 1 and deck.prompt.message.text == "真的要这样吗？" and deck.prompt.confirm_button.text == "就这样", "one that asks first: the question, nothing run yet")
+	var up: float = deck.tile_rect(_move(0)).position.y
+	for frame: int in 30:
+		deck.tick(1.0 + frame * 0.016, 0.016)
+	_check(not deck.move_buttons[_move(0)].visible and deck.tile_rect(_move(0)).position.y > up + 40.0 and not deck.press_number(3), "the tiles go down under the question and take no press")
+	deck.prompt.cancel()
+	_check(not deck.is_asking() and heard["action"].size() == 1, "取消: nothing runs")
+	deck.choose_action(COUNTER)
+	deck.prompt.confirm_button.pressed.emit()
+	_check(not deck.is_asking() and heard["action"] == [COUNTER, COUNTER], "answered yes: it runs")
+	for frame: int in 30:
+		deck.tick(2.0 + frame * 0.016, 0.016)
+	_check(deck.move_buttons[_move(0)].visible and is_equal_approx(deck.tile_rect(_move(0)).position.y, up), "and the tiles are back")
+	# 运功: a fan of small tiles from its medal.
+	_check(not deck.action_buttons[recover].visible and not deck.menu_open(), "the 运功 are away till the fan opens")
+	deck.exert_button.pressed.emit()
+	deck.tick(3.0, 0.016)
+	_check(deck.menu_open() and deck.action_buttons[recover].visible and deck.action_buttons[refresh].visible and deck.slot_of(BattleHudDeck.EXERT_ID).lit, "the medal opens the fan")
+	_check(deck.action_buttons[refresh].disabled and deck.slot_of(refresh).why == "内力不够", "one that cannot run now is dimmed, with why")
+	deck.action_buttons[refresh].pressed.emit()
+	_check(heard["action"].size() == 2 and deck.menu_open(), "and pressing it does nothing")
+	deck.action_buttons[recover].pressed.emit()
+	deck.tick(3.1, 0.016)
+	_check(heard["action"] == [COUNTER, COUNTER, recover] and not deck.menu_open() and not deck.action_buttons[recover].visible, "a 运功 pressed runs and shuts the fan")
+	deck.exert_button.pressed.emit()
+	_check(deck.close_menus() and not deck.menu_open() and not deck.close_menus(), "the back key shuts an open fan, once")
+	# The stances, 收势, 全自动.
+	deck.stance_buttons[CombatStance.Value.GUARD].pressed.emit()
+	_check(heard["stance"] == [CombatStance.Value.GUARD] and deck.slot_of(&"@stance%d" % CombatStance.Value.ATTACK).lit and not deck.slot_of(&"@stance%d" % CombatStance.Value.GUARD).lit, "a stance's medal asks for it; the one held is lit")
+	_check(deck.slot_of(&"@stance%d" % CombatStance.Value.GUARD).badge == str(rules.cost_of_action(CombatBeatRules.COST_STANCE)) and deck.slot_of(&"@stance%d" % CombatStance.Value.ATTACK).badge.is_empty(), "changing costs its beat, the one held nothing")
+	deck.yield_button.pressed.emit()
+	deck.manual_button.pressed.emit()
+	_check(heard["yield"].size() == 1 and heard["manual"] == [false], "收势; 全自动 turns the fight the other way from how it stands")
+	# 「…」: 逃跑 and 投降 as words.
+	deck.more_button.pressed.emit()
+	deck.tick(4.0, 0.016)
+	_check(deck.menu_open() and deck.action_buttons[FLEE] is BattleHudDeck.Word and deck.action_buttons[FLEE].text == "逃跑" and deck.action_buttons[SURRENDER].text == "投降", "behind 「…」: %s / %s" % [deck.action_buttons[FLEE].text, deck.action_buttons[SURRENDER].text])
+	_check(deck.action_buttons[FLEE].tooltip_text.is_empty() and deck.action_buttons[SURRENDER].tooltip_text.is_empty(), "no hover of their own: a press asks, and the question says what they do")
+	deck.action_buttons[FLEE].pressed.emit()
+	_check(deck.is_asking() and not deck.menu_open() and not heard["action"].has(FLEE), "逃跑 asks before it goes")
+	deck.prompt.confirm_button.pressed.emit()
+	_check(heard["action"].back() == FLEE, "and goes on a yes")
+	deck.more_button.pressed.emit()
+	deck.action_buttons[SURRENDER].pressed.emit()
+	_check(heard["action"].back() == SURRENDER and not deck.is_asking(), "one with nothing to ask runs at a press")
+	# The keys' and the pad's way.
+	var row: Array[Button] = [deck.action_buttons[COUNTER], deck.stance_buttons[CombatStance.Value.ATTACK], deck.move_buttons[_move(0)]]
+	_check(_right_of(row[0]) == row[1] and _right_of(row[1]) == row[2] and _right_of(row[2]) == deck.move_buttons[_move(2)] and _left_of(row[0]) == row[0], "right along the row: the 绝招, the stance, the moves; its left end stops")
+	_check(_right_of(deck.move_buttons[_move(5)]) == deck.exert_button and _right_of(deck.exert_button) == deck.yield_button and _right_of(deck.yield_button) == deck.flow_button and _right_of(deck.flow_button) == deck.more_button and _right_of(deck.more_button) == deck.more_button, "… the orders, 「战」, 「…」; its right end stops")
+	_check(_up_of(deck.exert_button) == deck.action_buttons[recover] and _down_of(deck.action_buttons[refresh]) == deck.exert_button and _up_of(deck.flow_button) is BattleHudDeck.Hit and _up_of(deck.flow_button) != deck.flow_button, "up from 运功 into its fan, up from 「战」 to the medals round it")
+	_check(_up_of(deck.move_buttons[_move(0)]) == deck.move_buttons[_move(0)], "nothing over the moves: up stays")
+	var over := Button.new()
+	tree.root.add_child(over)
+	deck.wire_above(over)
+	_check(_up_of(deck.move_buttons[_move(0)]) == over and _up_of(deck.move_buttons[_move(5)]) == over, "wire_above(): up from every move to what stands over them")
+	deck.wire_above(null)
+	_check(_up_of(deck.move_buttons[_move(0)]) == deck.move_buttons[_move(0)], "and back")
+	over.free()
+	# Why 连战 stopped: a slip only for a stop that is about something.
+	var told := BattleFlowReason.new()
+	deck.set_reason(told)
+	_check(not deck._slip.visible, "a plain wait: no slip beside 「战」")
+	told.about = true
+	told.stamp = "危机"
+	told.note = "店小二 · 重招"
+	deck.set_reason(told)
+	_check(deck._slip.visible and deck._slip.tooltip_text == "危机\n店小二 · 重招", "a stop about something: its slip, the sentence on its hover")
+	deck.free()
+
+
+## 丙「绝招自成一方」: three a line, the last line at the foot; 按刀 and 加力 where they are offered.
+func _deck_blocks(tree: SceneTree) -> void:
+	var deck := BattleHudDeck.new()
+	deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(deck)
+	var heard: Array[int] = []
+	deck.enforce_requested.connect(func(points: int) -> void: heard.append(points))
+	var specials: Array[StringName] = [&"perform.counterattack", &"perform.swordjab", &"perform.fakefault", &"perform.hasten"]
+	var p: BattlePresentationProjection = _fight(33, specials)
+	p.stances_offered = false
+	p.hold_offered = true
+	deck.present(p, CombatBattleFlow.new())
+	var first: BattleHudDeck.Slot = deck.slot_of(specials[0])
+	var fourth: BattleHudDeck.Slot = deck.slot_of(specials[3])
+	_check(is_equal_approx(first.at.y, deck.slot_of(specials[2]).at.y) and first.at.x < deck.slot_of(specials[1]).at.x and deck.slot_of(specials[1]).at.x < deck.slot_of(specials[2]).at.x, "three 绝招 a line")
+	_check(is_equal_approx(fourth.at.x, first.at.x) and fourth.at.y > first.at.y and is_equal_approx(fourth.at.y, BattleHudDeck.FOOT_Y), "the fourth starts the line at the foot, under the first")
+	_check(_down_of(deck.action_buttons[specials[0]]) == deck.action_buttons[specials[3]] and _up_of(deck.action_buttons[specials[3]]) == deck.action_buttons[specials[0]] and _right_of(deck.action_buttons[specials[3]]) == deck.move_buttons[_move(0)], "up and down within the block; the foot's line joins the row")
+	_check(deck.stance_buttons.is_empty() and deck.hold_button != null and deck.enforce_button != null, "no stances offered: 加力 is a medal; a school that holds has 按刀")
+	deck.enforce_button.pressed.emit()
+	_check(heard == [9], "加力 from none: the next step of the 33 the force allows, a quarter: %s" % [heard])
+	p.hold_reason = "这一回合已经按过了"
+	deck.present(p, CombatBattleFlow.new())
+	_check(deck.hold_button.disabled and deck.hold_button.tooltip_text.contains("这一回合已经按过了"), "按刀 that cannot be pressed now says why")
+	deck.free()
+
+
+## The plate's beats: the round's record, a press held before the record has it, the 气 that
+## waits for its blow to land.
+func _plate(tree: SceneTree) -> void:
+	var plate := BattleHudPlate.new()
+	tree.root.add_child(plate)
+	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
+	var me: BattleParticipantProjection = _one(&"p", "雪工", false)
+	var beats := CombatRoundBeats.new(&"p", 2)
+	plate.present(me, null, beats, rules)
+	var free: StringName = BattleHudPlate.FREE
+	_check(plate.record_slots() == ([free, free] as Array[StringName]) and plate.pending_count() == 0, "two beats, both free")
+	_check(plate.hold(QUICK, 1, 0.5) == ([0, 1] as Array[int]) and plate.shown_slots() == ([QUICK, free] as Array[StringName]) and plate.record_slots()[0] == free and plate.pending_count() == 1, "a press takes the first free beat at once, before the record has it")
+	_check(plate.hold(HEAVY, 2, 0.5) == ([1, 1] as Array[int]) and plate.shown_slots() == ([QUICK, HEAVY] as Array[StringName]), "a move dearer than what is left takes the rest")
+	_check(plate.hold(QUICK, 1, 0.5).is_empty(), "no free beat: nothing to hold")
+	beats.spend(QUICK, 1)
+	plate.present(me, null, beats, rules)
+	_check(plate.pending_count() == 1 and plate.shown_slots() == ([QUICK, HEAVY] as Array[StringName]), "the record has the first: its hold goes, the second waits")
+	plate.tick(BattleHudPlate.PENDING_SECONDS + 0.5, BattleHudPlate.PENDING_SECONDS + 0.5)
+	_check(plate.pending_count() == 0 and plate.shown_slots() == ([QUICK, free] as Array[StringName]), "a press the record never shows is given up after a moment")
+	plate.hold(GUARD, 1, 0.5)
+	var next := CombatRoundBeats.new(&"p", 2)
+	plate.present(me, null, next, rules, beats)
+	_check(plate.pending_count() == 0 and plate.record_slots() == ([free, free] as Array[StringName]), "a new round: nothing held over")
+	next.spend(HEAVY, 2)
+	plate.present(me, null, next, rules, beats)
+	_check(plate.record_slots() == ([HEAVY, HEAVY] as Array[StringName]) and BattleHudPlate.spent_count(plate.record_slots()) == 2, "a 重 fills two beats")
+	var third := CombatRoundBeats.new(&"p", 2)
+	third.spend(QUICK, 1)
+	third.yield_rest()
+	third.earn(CombatSchoolSkeleton.EARN_OPPONENT_MISSED, 1)
+	plate.present(me, null, third, rules, next)
+	_check(plate.record_slots() == ([QUICK, BattleHudPlate.YIELDED, free] as Array[StringName]), "收势 strikes the rest through; a beat won after it is free: %s" % [plate.record_slots()])
+	# The 气 falls when its blow lands on the screen, a moment later at most.
+	var hurt: BattleParticipantProjection = _one(&"p", "雪工", false, 50)
+	plate.tick(10.0, 0.016)
+	plate.present(hurt, null, third, rules, next)
+	plate.tick(10.1, 0.016)
+	_check(plate.owes() and is_equal_approx(plate._shown, 80.0), "a wound waits for its blow: the bar still shows 80")
+	plate.struck()
+	_check(not plate.owes() and is_equal_approx(plate._shown, 50.0) and plate._lagged > 50.0, "the blow lands: the bar falls, what it took stays white a moment")
+	plate.tick(12.0, 1.0)
+	plate.tick(13.0, 1.0)
+	_check(is_equal_approx(plate._lagged, 50.0), "and drains")
+	var worse: BattleParticipantProjection = _one(&"p", "雪工", false, 20)
+	plate.present(worse, null, third, rules, next)
+	plate.tick(14.0, 0.016)
+	plate.tick(15.0, 1.0)
+	_check(not plate.owes() and is_equal_approx(plate._shown, 20.0), "a blow that never shows: the bar falls by itself")
+	# What each part says when pointed at.
+	_check(plate._tips[&"bars"].tooltip_text.begins_with("气 20") and plate._tips[&"bars"].tooltip_text.contains("内力 40/60") and not plate._tips[&"forecast"].visible, "the player's bars tell their numbers; no forecast on the player's plate: " + plate._tips[&"bars"].tooltip_text.get_slice("\n", 0))
+	var theirs := BattleHudPlate.new()
+	theirs.right = true
+	tree.root.add_child(theirs)
+	var foe: BattleParticipantProjection = _one(&"n", "店小二", true)
+	foe.strength = CombatForecast.Verdict.FAVOURED
+	foe.strength_line = "占优：你比他强一些。"
+	theirs.present(foe, null, CombatRoundBeats.new(&"n", 2), rules)
+	_check(theirs._tips[&"forecast"].visible and theirs._tips[&"forecast"].tooltip_text == "占优：你比他强一些。" and not theirs._tips[&"bars"].tooltip_text.contains("内力"), "the other's plate: the forecast's seal by the name, only 气 told")
+	_check(is_equal_approx(theirs.beat_at(0).x, BattleHudPaint.CANVAS.x - plate.beat_at(0).x), "the other's plate is the player's, mirrored")
+	plate.free()
+	theirs.free()
+
+
+## Why 连战 stopped (BattleFlowReason): one reading for the old bar and the new slip.
+func _reasons(tree: SceneTree) -> void:
+	var p: BattlePresentationProjection = _fight()
+	var flow := CombatBattleFlow.new()
+	flow.available = true
+	flow.actor_id = &"n"
+	flow.victim_id = &"p"
+	flow.running = true
+	var told: BattleFlowReason = BattleFlowReason.of(p, flow)
+	_check(told.key == BattleFlowReason.RUNNING and told.stamp == "交锋" and not told.about and not told.alarm, "连战 playing: 交锋, about nothing")
+	flow.running = false
+	told = BattleFlowReason.of(p, flow)
+	_check(told.key == BattleFlowReason.SETTLING and told.note == "等这一招落定。" and not told.about, "neither running nor waiting: the blow settles")
+	flow.waiting = true
+	told = BattleFlowReason.of(p, flow)
+	_check(told.key == BattleFlowReason.WAITING and told.stamp == "候招" and not told.about, "a plain wait: 候招")
+	# [reason, stamp, alarm]
+	for row: Array in [[&"heavy", "危机", true], [&"special", "危机", true], [&"earned", "得拍", false], [&"full", "蓄满", false], [&"low", "危急", true], [&"exposed", "破绽", false], [&"target", "换敌", false], [&"school", "追招", false], [&"held", "受制", true]]:
+		flow.reason = row[0]
+		told = BattleFlowReason.of(p, flow)
+		_check(told.key == row[0] and told.stamp == row[1] and told.alarm == row[2] and told.about and not told.note.is_empty(), "%s: %s, about something%s: %s | %s" % [row[0], row[1], ", an alarm" if row[2] else "", told.stamp, told.note])
+	flow.reason = &"heavy"
+	_check(BattleFlowReason.of(p, flow).note == "店小二 · 重招 → 雪工", "a heavy move coming: who, what, at whom: " + BattleFlowReason.of(p, flow).note)
+	p.participant(&"n").telegraph = "「封」字诀"
+	flow.reason = &"special"
+	_check(BattleFlowReason.of(p, flow).note == "店小二 · 「封」字诀 → 雪工", "a 绝招 coming is named: " + BattleFlowReason.of(p, flow).note)
+	flow.reason = &"opening"
+	told = BattleFlowReason.of(p, flow)
+	_check(told.stamp == "起势" and not told.about, "the opening: 起势, a plain hint")
+	flow.reason = &"blocked"
+	told = BattleFlowReason.of(p, flow)
+	_check(told.stamp == "候招" and told.about and told.note == "没有可用的普通招式。", "no move to give: said")
+	flow.reason = &""
+	flow.reminder = COUNTER
+	told = BattleFlowReason.of(p, flow)
+	_check(told.key == BattleFlowReason.ART and told.stamp == "绝学" and told.about and not told.art.is_empty() and told.note == "%s可用" % told.art, "an art ready and nothing else to say: 绝学, its name: " + told.note)
+	flow.reason = &"earned"
+	told = BattleFlowReason.of(p, flow)
+	_check(told.key == &"earned" and told.stamp == "得拍" and told.note.ends_with(" · %s可用" % BattleActionPresentationCatalog.art_name(COUNTER)) and told.art.is_empty(), "with a stop of its own the art follows its sentence: " + told.note)
+	flow.reminder = &""
+	flow.manual = true
+	flow.reason = &"choose"
+	_check(BattleFlowReason.of(p, flow).note == "逐拍手动", "逐拍手动 says so")
+	flow.manual = false
+	flow.takeover = true
+	told = BattleFlowReason.of(p, flow)
+	_check(told.key == &"takeover" and told.stamp == "接管", "taken back in the middle of a blow: 接管")
+	# The old bar tells the same words.
+	var bar := BattleFlowBar.new()
+	tree.root.add_child(bar)
+	flow.takeover = false
+	for reason: StringName in [&"heavy", &"earned", &"low", &"opening", &""]:
+		flow.reason = reason
+		told = BattleFlowReason.of(p, flow)
+		bar.present(p, flow, func(_id: StringName, _hostile: bool) -> Texture2D: return null, 1280.0, false)
+		_check(bar._stamp.text == told.stamp and bar._reason.text == told.note and bar.strip_note == (told.note if told.about else ""), "the old bar reads the same for '%s': %s | %s" % [reason, bar._stamp.text, bar._reason.text])
+	bar.free()
+
+
+## The whole interface from a projection: who is on the two plates, the 起手印, a stop's marks,
+## a pressed tile's flight, the report's line, the slip of a pointed move, 了结 / 放过.
+func _hud(tree: SceneTree) -> void:
+	var hud := BattleHud.new()
+	hud.deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	var heard: Array = []
+	hud.finish_requested.connect(func(id: StringName) -> void: heard.append([&"finish", id]))
+	hud.spare_requested.connect(func(id: StringName) -> void: heard.append([&"spare", id]))
+	# The parts on any window: the plates at the top's corners, the deck at the foot's middle.
+	var screen: Vector2 = hud.size
+	hud.size = Vector2(2560, 1080)
+	hud.layout()
+	_check(is_equal_approx(hud.k, 1.0) and hud.mine.position == Vector2.ZERO and hud.theirs.position == Vector2(1280, 0) and hud.deck.position == Vector2(640, 360), "a wide window: full size, the plates in the corners, the deck in the middle: %s %s" % [hud.theirs.position, hud.deck.position])
+	hud.size = Vector2(1024, 576)
+	hud.layout()
+	_check(is_equal_approx(hud.k, 0.8) and hud.theirs.position == Vector2.ZERO and hud.deck.position == Vector2.ZERO and hud.deck.scale == Vector2(0.8, 0.8) and is_equal_approx(hud.under.k, 0.8), "a small one: everything at 0.8 together")
+	hud.size = screen
+	hud.layout()
+	_check(BattleHud.band(false) == Rect2(0.05, 0.1, 0.9, 0.72) and BattleHud.band(true).size.y > BattleHud.band(false).size.y, "the fighters' band: battle_stage.json's, taller while the tiles are sunk")
+	var p: BattlePresentationProjection = _fight()
+	var flow := CombatBattleFlow.new()
+	flow.available = true
+	flow.waiting = true
+	flow.actor_id = &"n"
+	hud.present(p, flow)
+	var foe: BattleParticipantProjection = p.participant(&"n")
+	_check(hud.foe_id() == &"n" and hud.mine.who.participant_id == &"p" and hud.theirs.who == foe and hud.theirs.right, "the player's plate and the one fought")
+	_check(not hud.under.mode_word.is_empty() and not hud.under.friendly and hud.under.round_number == p.round_number, "the mode's word and the round: " + hud.under.mode_word)
+	# The 起手印: what the one fought is about to do.
+	_check(hud.under.seal_wanted and hud.under.seal_key == "quick" and hud.under.seal_word == "快" and hud.under.seal_sign == BattlePictures.tag_sign(QUICK), "a move read: its tag's seal")
+	_check(hud._seal_tip.tooltip_text.begins_with("起手：快\n") and hud._seal_tip.tooltip_text.contains("破绽："), "its hover: the tag, what it does, what breaks it: " + hud._seal_tip.tooltip_text.replace("\n", " | "))
+	foe.next_move_known = false
+	hud.present(p, flow)
+	_check(hud.under.seal_key == "?" and hud.under.seal_sign == BattlePictures.unread_sign() and hud.under.seal_word.is_empty(), "a move not read: the unread sign")
+	foe.next_move_known = true
+	foe.next_move_guard = true
+	hud.present(p, flow)
+	_check(hud.under.seal_key == "guard" and hud.under.seal_word == "守", "a guard taken up: 守")
+	foe.next_move_guard = false
+	# A stop's mark stands on what the stop is about.
+	for row: Array in [[&"heavy", &"danger", false, false], [&"exposed", &"exposed", false, false], [&"earned", &"", true, false], [&"low", &"", false, true]]:
+		flow.reason = row[0]
+		hud.present(p, flow)
+		_check(hud.under.mark == row[1] and hud.mine.mark_won == row[2] and hud.mine.mark_low == row[3], "a stop for '%s' is marked on its thing: '%s' %s %s" % [row[0], hud.under.mark, hud.mine.mark_won, hud.mine.mark_low])
+	flow.reason = &"school"
+	hud.present(p, flow)
+	_check(hud.deck.lit_ids == ([COUNTER] as Array[StringName]) and hud.deck.slot_of(COUNTER).lit, "追招: the 绝招 are lit")
+	flow.reason = &"heavy"
+	hud.set_way(1.0)
+	hud.present(p, flow)
+	_check(hud.under.quiet and hud.under.mark.is_empty(), "while the blows are told a stop's marks wait")
+	hud.set_way(0.0)
+	flow.reason = &""
+	hud.present(p, flow)
+	# 飞牌盖印: only with the feel on.
+	_check(not hud.fill_beat(_move(0)) and not hud.filling(), "the feel off: no tile flies")
+	TestFeel.use()
+	_check(BattleHud.flight_seconds() > 0.0 and hud.fill_beat(_move(0)) and hud.filling(), "a pressed move's tile flies to the first free beat")
+	_check(hud.mine.shown_slots()[0] == QUICK and hud.mine.pending_count() == 1 and hud.deck._left.has(_move(0)), "the beat is held for it, its place in the hand a hollow")
+	hud._process(BattleHud.flight_seconds() + 0.1)
+	hud._process(0.016)
+	_check(not hud.filling() and not hud.deck._left.has(_move(0)), "it lands")
+	# A beat 连战 spent without a press here flies all the same.
+	var beats := CombatRoundBeats.new(&"p", 2)
+	beats.spend(QUICK, 1)
+	beats.spend(GUARD, 1)
+	p.player_beats = beats
+	p.chosen_action_id = _move(6)
+	hud.present(p, flow)
+	_check(hud.filling() and hud.mine._landing.has(1) and hud.mine.record_slots() == ([QUICK, GUARD] as Array[StringName]), "连战's own move: its tile goes to its beat")
+	hud._process(BattleHud.flight_seconds() + 0.1)
+	TestFeel.restore()
+	# A blow's moment on the screen.
+	var blow: BattleNarrationLine = BattleNarrationLine.new("店小二一拳打中你", 12).with_blow(&"n", &"p", "", CombatAttackResult.Outcome.HIT, 0)
+	hud.on_contact(blow)
+	_check(is_equal_approx(hud.under.hurt_at, hud.under.now) and is_equal_approx(hud.mine._struck_at, hud.mine.now), "the player hurt: the plate jolts, the screen's edges redden")
+	hud.under.head_shown = true
+	hud.under.head = Vector2(800, 300)
+	hud._my_head = Vector2(480, 320)
+	var mine: BattleNarrationLine = BattleNarrationLine.new("你一剑刺中店小二", 20).with_blow(&"p", &"n", "", CombatAttackResult.Outcome.HIT, 0).with_ring(QUICK, 1)
+	hud.on_contact(mine)
+	_check(hud.over.slamming() and is_equal_approx(hud.theirs._struck_at, hud.theirs.now), "the player's move beating theirs: 克 between the two")
+	hud.under.head_shown = false
+	# The report's one line.
+	hud.tell("你一剑刺中店小二")
+	_check(hud.report.text == "[center]你一剑刺中店小二[/center]", "the newest line of the report, in the middle")
+	hud.tell("")
+	_check(hud.report.text.is_empty(), "none: nothing")
+	# 招式签: a pointed move's slip after half a second, with what the old panel said of it.
+	p.player_beats = CombatRoundBeats.new(&"p", 2)
+	p.chosen_action_id = &""
+	hud.present(p, flow)
+	hud.deck.move_buttons[_move(1)].mouse_entered.emit()
+	hud._process(0.016)
+	_check(not hud.card.shown() and hud.mine.preview_cost == p.move_costs[_move(1)] and hud.mine.preview_tag == HEAVY, "pointing: its price on the player's beats at once, no slip yet")
+	hud._process(BattleHudPaint.seconds("slip_ms", 500.0) + 0.1)
+	hud._process(0.016)
+	var move: CombatActionDefinition = BattleActionPanel._move_of(p, _move(1))
+	_check(hud.card.shown() and hud.card.title() == "旭日东升" and hud.card._sub.text == BattleActionPanel.sub_line(HEAVY, p.move_costs[_move(1)], true) and hud.card._text.text.begins_with(BattleActionPanel.move_tooltip(move)), "after a moment its slip: the name, the tag and beats, the panel's own lines: %s | %s" % [hud.card.title(), hud.card._sub.text])
+	hud.deck.move_buttons[_move(1)].mouse_exited.emit()
+	hud._process(0.016)
+	_check(not hud.card.shown() and hud.mine.preview_cost == 0, "pointed away: the slip and the preview go")
+	# 了结 / 放过: with their words, under the other's plate.
+	_check(not hud.asks_downed(), "nobody held: no choice shown")
+	var fallen: BattleParticipantProjection = _one(&"n", "店小二", true, 0, 100, BattleKnockoutProjection.new(30, true))
+	var q: BattlePresentationProjection = _fight(-1, [COUNTER], fallen)
+	hud.present(q, flow)
+	_check(hud.asks_downed() and hud.finish_button.text == "了结（任务目标）" and hud.spare_button.text == "放过" and not hud.under.seal_wanted, "one held: 了结 (marked as the task's target) and 放过; no 起手印 over one who is down: " + hud.finish_button.text)
+	_check(hud.finish_button.tooltip_text.contains("店小二") and hud.spare_button.tooltip_text.contains("店小二"), "each says what it does to him")
+	hud.finish_button.pressed.emit()
+	hud.spare_button.pressed.emit()
+	_check(heard == [[&"finish", &"n"], [&"spare", &"n"]], "a press asks the fight for it, by his id")
+	# The confirm key pressed to order a move must not choose (the guard the old card has).
+	var accept := InputEventAction.new()
+	accept.action = &"ui_accept"
+	accept.pressed = true
+	hud.confirm_ready = false
+	hud._hold_confirm(accept, hud.spare_button)
+	_check(hud._held_confirm, "the confirm key before the question is told: swallowed")
+	accept = accept.duplicate()
+	accept.pressed = false
+	hud._hold_confirm(accept, hud.spare_button)
+	_check(not hud._held_confirm, "its release too, and the hold ends")
+	hud.confirm_ready = true
+	accept = accept.duplicate()
+	accept.pressed = true
+	hud._hold_confirm(accept, hud.spare_button)
+	_check(not hud._held_confirm, "once the guard has passed the key is the button's")
+	hud.present(p, flow)
+	_check(not hud.asks_downed() and hud.under.seal_wanted, "he is up again: the choice goes, the 起手印 is back")
+	# A new fight starts clean.
+	hud.tell("旧的一行")
+	var other: BattlePresentationProjection = _fight()
+	other._encounter_id = &"e2"
+	hud.present(other, flow)
+	_check(hud.report.text.is_empty() and not hud.filling() and not hud.over.slamming(), "a new fight: no line, no tile, no 克 left from the last")
+	hud.free()
+
+
+## One real duel shown in the picture interface.
+func _duel(tree: SceneTree) -> void:
+	BattlePace.manual_turns = true
+	BattlePace.opening = BattlePace.Opening.OFF
+	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
+	var lab := BattleLabFight.new(tree)
+	await lab.make_session()
+	var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+	_check(ui.hud == null and ui._content.visible and not ui._pictured, "the old panels by default: the picture interface is not even built")
+	BattleFace.turn(true)
+	var spec: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "count": 1}], "seed": 4, "place": "latemoon.bamboo"}
+	var started: bool = await lab.setup(spec) and lab.start_live()
+	_check(started, "the duel opens: " + lab.error)
+	if not started:
+		await lab.close()
+		return
+	for frame: int in 240:
+		if ui.awaits_move():
+			break
+		await tree.process_frame
+	var coordinator: CombatEncounterCoordinator = lab.session.combat_encounter_coordinator()
+	var foe: NpcRuntimeState = lab.foes[0]
+	var hud: BattleHud = ui.hud
+	_check(ui.awaits_move() and hud != null and hud.visible and ui._pictured, "the fight waits for a move, shown in the picture interface")
+	if hud == null:
+		await lab.close()
+		return
+	_check(not ui._content.visible and not ui.nameplates.visible and not ui._strip.visible, "the panels, the foot plates and the strip are hidden")
+	var deck: BattleHudDeck = hud.deck
+	_check(deck.move_buttons.size() == ui.current_projection().moves.size() and ui.action_panel.move_buttons.size() == deck.move_buttons.size() and not deck.move_buttons.is_empty(), "every move a tile; the panel is presented all the same: %d" % deck.move_buttons.size())
+	_check(hud.foe_id() == foe.character_id and hud.mine.who.participant_id == ui.current_projection().player_id, "the two plates: the player and the one fought")
+	_check(ui.flow_button() == deck.flow_button and ui._first_battle_button() == deck.first_move_button() and deck.first_move_button().has_focus(), "what the tips and the keys ask the battle for is the deck's: 「战」, the first move (focused)")
+	_check(ui._stage_band() == BattleHud.band(false), "the camera frames for this interface's band")
+	# 逃跑 asks first here; the old row's chip runs at a press, as ever.
+	deck.choose_action(FLEE)
+	_check(deck.is_asking() and ui._asking() and not ui.awaits_move() and coordinator.has_active_encounter(), "逃跑 asks before it goes; the fight is not waiting for a move meanwhile")
+	_check(deck.prompt.message.text == BattlePresentationController.FLEE_QUESTION and deck.prompt.confirm_button.text == "逃跑", "its question: " + deck.prompt.message.text)
+	var back := InputEventAction.new()
+	back.action = &"battle_back"
+	back.pressed = true
+	ui._unhandled_input(back)
+	_check(not deck.is_asking() and coordinator.has_active_encounter(), "the back key answers 取消: still fighting")
+	var state: CharacterState = lab.session.player_runtime().state
+	state.progression.score = 30
+	var asked: PackedStringArray = ui._question_for(SURRENDER)
+	_check(asked.size() == 2 and asked[0].contains("扣你 30 点综合评价") and asked[1] == "投降", "投降's question names what it costs, all of a score under 50: %s" % [asked])
+	state.progression.score = 80
+	_check(ui._question_for(SURRENDER)[0].contains("扣你 50 点综合评价"), "50 of a larger one")
+	# F9: the panels back, and the picture interface again.
+	var f9 := InputEventKey.new()
+	f9.keycode = BattleFace.KEY
+	f9.pressed = true
+	ui._unhandled_input(f9)
+	_check(not BattleFace.picture() and not ui._pictured and not hud.visible and ui._content.visible and ui.nameplates.visible and ui._strip.visible, "F9: the old panels in its place")
+	_check(ui._question_for(FLEE).is_empty() and ui._question_for(SURRENDER).is_empty() and ui.flow_button() == ui.action_panel.flow_button and ui._stage_band() != BattleHud.band(false), "there 逃跑 and 投降 run at a press, and the battle answers with the panel's parts")
+	ui._unhandled_input(f9)
+	await tree.process_frame
+	_check(BattleFace.picture() and ui._pictured and hud.visible and not ui._content.visible, "F9 again: the picture interface")
+	# A number key orders its move.
+	for frame: int in 240:
+		if ui.awaits_move():
+			break
+		await tree.process_frame
+	var one := InputEventKey.new()
+	one.keycode = KEY_1
+	one.pressed = true
+	ui._unhandled_input(one)
+	_check(coordinator.player_choice() == deck.move_order()[0], "key 1 orders the first tile's move: %s" % coordinator.player_choice())
+	# He falls and is held: 了结 / 放过 under his plate.
+	foe.character_state.vitality.current = -1 # TEST-ONLY: knocked out (char.c heart_beat() at the next look)
+	coordinator.advance_scheduler(0.0)
+	for frame: int in 4:
+		await tree.process_frame
+	_check(coordinator.held_victims() == ([foe.character_id] as Array[StringName]) and hud.asks_downed() and hud.downed.is_visible_in_tree(), "he falls and is held: the choice stands under his plate")
+	_check(hud.finish_button.text == "了结" and hud.spare_button.text == "放过", "with its words: %s / %s" % [hud.finish_button.text, hud.spare_button.text])
+	_check(hud.report.text.contains("先在右上角选「了结」或「放过」") and not hud.report.text.contains("旗"), "the report's line says where they stand here (no banner in this interface): " + hud.report.text)
+	_check(tree.root.gui_get_focus_owner() == hud.spare_button, "the focus goes to 放过: %s" % tree.root.gui_get_focus_owner())
+	var first: Button = ui._first_battle_button()
+	_check(first != null and hud.spare_button.get_node_or_null(hud.spare_button.focus_neighbor_bottom) == first and deck.first_move_button().get_node_or_null(deck.first_move_button().focus_neighbor_top) == hud.spare_button, "down from the choice to the tiles, up from the moves back to 放过")
+	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.flow_button.disabled, "「战」 stays in its place, dimmed, while the choice waits")
+	var dimmed: bool = true
+	for button: Button in deck.move_buttons.values():
+		dimmed = dimmed and button.disabled
+	_check(dimmed, "nobody to strike: every move dims")
+	hud.spare_button.pressed.emit()
+	_check(coordinator.held_victims().is_empty(), "放过: he is let go")
+	coordinator.advance_scheduler(0.0)
+	_check(not coordinator.has_active_encounter() and foe.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "nobody else to fight: over, he lives")
+	for frame: int in 4:
+		await tree.process_frame
+	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
+	await lab.close()
+
+
+func _move(index: int) -> StringName:
+	return StringName("es2:test/%d" % index)
+
+
+## A fight as the deck and the plates read it: eight moves in four tags, `specials` as 绝招, two
+## 运功 (one that cannot run now), 逃跑 and 投降; two beats a round, the player's turn.
+func _fight(enforce: int = -1, specials: Array[StringName] = [COUNTER], foe: BattleParticipantProjection = null) -> BattlePresentationProjection:
+	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
+	var moves: Array[CombatActionDefinition] = []
+	for index: int in NAMES.size():
+		moves.append(CombatActionDefinition.new(_move(index), 0, 0, &"刺伤", StringName("m%d" % index), "$N使一招「%s」" % NAMES[index], "", &"", TAGS[index], NAMES[index], GROUPS[index]))
+	var recover: StringName = CombatExertTacticalPolicy.action_id_for(&"recover")
+	var refresh: StringName = CombatExertTacticalPolicy.action_id_for(&"refresh")
+	var actions: Array[CombatTacticalActionInfo] = [
+		CombatTacticalActionInfo.new(FLEE, CombatTacticalRequest.Category.FLEE, CombatTacticalRequest.TargetRule.NONE),
+		CombatTacticalActionInfo.new(SURRENDER, CombatTacticalRequest.Category.TACTICAL_DEFENSE, CombatTacticalRequest.TargetRule.NONE),
+		CombatTacticalActionInfo.new(recover, CombatTacticalRequest.Category.INTERNAL_FORCE, CombatTacticalRequest.TargetRule.NONE),
+		CombatTacticalActionInfo.new(refresh, CombatTacticalRequest.Category.INTERNAL_FORCE, CombatTacticalRequest.TargetRule.NONE, true, "内力不够"),
+	]
+	for id: StringName in specials:
+		actions.append(CombatTacticalActionInfo.new(id, CombatTacticalRequest.Category.MARTIAL_SPECIAL, CombatTacticalRequest.TargetRule.CURRENT_HOSTILE))
+	if foe == null:
+		foe = _one(&"n", "店小二", true)
+		var plan: Array[StringName] = [QUICK]
+		foe.beat_plan_tags = plan
+		foe.next_move_tag = QUICK
+	foe.beats = CombatRoundBeats.new(&"n", 2)
+	var p := BattlePresentationProjection.new(&"e", CombatEncounterMode.Value.LETHAL, &"p", &"n", [_one(&"p", "雪工", false), foe], actions, null, CombatQueuedAction.Status.EMPTY, -1, enforce)
+	p.moves = moves
+	p.turns_offered = true
+	p.manual = true
+	p.waiting = true
+	p.stances_offered = true
+	p.beat_rules = rules
+	p.player_beats = CombatRoundBeats.new(&"p", 2)
+	for move: CombatActionDefinition in moves:
+		p.move_costs[move.action_id] = rules.cost_of_tag(move.tag)
+	p.action_costs = {FLEE: 1, SURRENDER: 0, recover: 1, refresh: 1}
+	p.action_beats = {FLEE: 1, SURRENDER: 0, recover: 2, refresh: 2}
+	for id: StringName in specials:
+		p.action_costs[id] = 2
+		p.action_beats[id] = 2
+	return p
+
+
+static func _one(id: StringName, name: String, hostile: bool, kee: int = 80, max_kee: int = 100, knockout: BattleKnockoutProjection = null) -> BattleParticipantProjection:
+	return BattleParticipantProjection.new(
+		id, name, &"side", hostile, &"", BattleResourceProjection.new(kee, max_kee, max_kee),
+		BattleResourceProjection.new(50, 50, 50), BattleResourceProjection.new(50, 50, 50),
+		BattleResourceProjection.new(40, 60, 60), BattleResourceProjection.new(0, 0, 0),
+		BattleResourceProjection.new(0, 0, 0), 0, 0, 0, true, hostile,
+		CharacterState.GENDER_FEMALE if not hostile else CharacterState.GENDER_MALE, &"", 0, knockout,
+	)
+
+
+static func _right_of(button: Button) -> Node:
+	return button.get_node_or_null(button.focus_neighbor_right)
+
+
+static func _left_of(button: Button) -> Node:
+	return button.get_node_or_null(button.focus_neighbor_left)
+
+
+static func _up_of(button: Button) -> Node:
+	return button.get_node_or_null(button.focus_neighbor_top)
+
+
+static func _down_of(button: Button) -> Node:
+	return button.get_node_or_null(button.focus_neighbor_bottom)
+
+
+func _check(ok: bool, label: String) -> void:
+	_assertions += 1
+	if not ok:
+		_failures.append("battle hud: " + label)
