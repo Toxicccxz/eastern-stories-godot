@@ -400,7 +400,9 @@ func _test_raid(tree: SceneTree, session: WorldSessionController) -> void:
 		for npc: NpcRuntimeState in site.npc_runtimes():
 			if (npc.definition().definition_id == RIDER or npc.definition().definition_id == GUO) and coordinator.active_encounter().participant_for(npc.character_id) != null:
 				allied += 1
-	_check(allied == 7 and ui.log_lines().any(func(line: String) -> bool: return line.contains("并肩而立")), "the six riders and 郭承 in the fight beside the player: %d" % allied)
+	var came: Array[String] = ui.log_lines().filter(func(line: String) -> bool: return line.contains("并肩而立"))
+	_check(allied == 7 and came.size() == 2, "the six riders and 郭承 in the fight beside the player (%d), told in two lines: %s" % [allied, came])
+	_check(came.any(func(line: String) -> bool: return line.contains("王府骑兵（×6）抢上前来")) and came.any(func(line: String) -> bool: return line.contains("郭承抢上前来")), "the riders in one line with their count, 郭承 in his own: %s" % [came])
 	for npc: NpcRuntimeState in site.npc_runtimes():
 		if npc.definition().definition_id == RIDER:
 			_check(site.summoner_of(npc.character_id) == session.player_runtime().character_id, "a rider's kills are the player's (summoners)")
