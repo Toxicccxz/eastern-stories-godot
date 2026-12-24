@@ -164,6 +164,8 @@ func _hung() -> void:
 	# The same crowns asked about from one side, then from another.
 	var turned: BattleLens.Canopy = _canopy(slant * 96.0, 32.0, 2.0, 4.0)
 	_check(is_zero_approx(BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, turned)) and is_equal_approx(BattleLens.covered(open, one, slant, 20.0, 12.0, 0.0, turned), share) and is_zero_approx(BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, turned)), "the same crowns looked at from another side are met where they then stand")
+	_more(turned, Vector2(0, 96), 32.0, 2.0, 4.0)
+	_check(is_equal_approx(BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, turned), share), "and one hung among them since is met too")
 
 
 func _setting_down() -> void:
