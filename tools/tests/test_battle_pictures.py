@@ -70,9 +70,9 @@ class PenTest(unittest.TestCase):
 
 
 class SourceTest(unittest.TestCase):
-    def refused(self, source: dict) -> str:
+    def refused(self, source: object, name: str = "sample") -> str:
         with self.assertRaises(pictures.SourceError) as caught:
-            pictures.Sheet("sample", source)
+            pictures.Sheet(name, source)
         return str(caught.exception)
 
     def test_a_bad_source_says_where(self) -> None:
@@ -88,6 +88,59 @@ class SourceTest(unittest.TestCase):
         self.assertIn("unknown keys ['colour']", self.refused({"cell": 5, "pictures": [{"id": "sign:test.a", "colour": "red", "draw": []}]}))
         self.assertIn("an id of its own", self.refused({"cell": 5, "pictures": [{"id": "a", "draw": [["dot", "k", 0, 0]]}] * 2}))
         self.assertIn("accent is rrggbb", self.refused({"cell": 5, "pictures": [{"id": "a", "accent": "#FF0000", "draw": [["dot", "k", 0, 0]]}]}))
+
+    def test_a_source_of_another_shape_is_refused_by_name(self) -> None:
+        one = [{"id": "sign:test.a", "draw": [["dot", "k", 0, 0]]}]
+        for source, says in (
+            (None, "a source is an object"),
+            (7, "a source is an object"),
+            ([one], "a source is an object"),
+            ({"cell": 5, "pictures": {}}, "'pictures' is a list of at least one picture"),
+            ({"cell": 5, "pictures": []}, "'pictures' is a list of at least one picture"),
+            ({"cell": 5, "pictures": ["sign:test.a"]}, "a picture is an object"),
+            ({"cell": "five", "pictures": one}, "cell and columns: wants a number"),
+            ({"cell": None, "pictures": one}, "cell and columns: wants a number"),
+            ({"cell": 5.9, "pictures": one}, "cell and columns: wants a whole number, got 5.9"),
+            ({"cell": 5, "columns": "two", "pictures": one}, "cell and columns: wants a number"),
+            ({"cell": 0, "pictures": one}, "cell and columns are at least 1"),
+            ({"cell": 5, "colums": 2, "pictures": one}, "unknown keys ['colums']"),
+            ({"cell": 5, "pictures": [{"id": None, "draw": [["dot", "k", 0, 0]]}]}, "a picture needs an id of its own, got None"),
+            ({"cell": 5, "pictures": [{"id": 3, "draw": [["dot", "k", 0, 0]]}]}, "a picture needs an id of its own, got 3"),
+        ):
+            with self.subTest(source=source):
+                self.assertIn(f"sample: {says}", self.refused(source))
+        # (its name is its sheet's file name, and what the index may later be asked to remove)
+        for name in ("Basic", "../basic", "two words", ""):
+            with self.subTest(name=name):
+                self.assertIn("small letters", self.refused({"cell": 5, "pictures": one}, name))
+
+    def test_a_step_of_another_shape_is_refused_where_it_stands(self) -> None:
+        for step, says in (
+            ({"dot": "k"}, "a step is a list"),
+            ([], "a step is a list"),
+            ("dot", "a step is a list"),
+            (["dot", "k", 3.7, 2.2], "wants a whole number, got 3.7"),
+            (["dot", "k", "1", 2], "wants a number"),
+            (["dot", ["k"], 0, 0], "unknown ink"),
+            (["dots", "k", [[0, 0], [1.5, 1]]], "wants a whole number, got 1.5"),
+            (["box", "k", 0, 0, True, 1], "wants a number"),
+            (["line", "k", 1, 0, 0, "four", 4], "wants a number"),
+            (["line", "k", 1.5, 0, 0, 4, 4], "wants a whole number, got 1.5"),
+            (["line", "k", 1, 0, 0, float("inf"), 4], "wants a number within"),
+            (["line", "k", 1, 0, 0, 1e300, 4], "wants a number within"),
+            (["path", "k", 1, [[0, 0], [None, 4]]], "wants a number"),
+            (["disc", "k", 2, 2, None], "wants a number"),
+            (["rays", "k", 1, 2, 2, 0, 2, 90], "'rays' wants a list of degrees"),
+            (["rays", "k", 1, 2, 2, 0, 2, ["up"]], "wants a number"),
+            (["rows", 0.5, 0, ["k"]], "wants a whole number, got 0.5"),
+            # (fainter than the game's import keeps a dot's colour)
+            (["dot", "k@7", 1, 1], "a percent, 8 to 100"),
+        ):
+            with self.subTest(step=step):
+                message = self.refused(sheet_of([["dot", "k", 0, 0], step]))
+                self.assertIn("sample sign:test.0: step 2 ", message)
+                self.assertIn(says, message)
+        self.assertEqual(pictures.ink("m@8"), (*pictures.INKS["m"], 20))
 
     def test_a_sheet_lays_its_pictures_in_rows(self) -> None:
         source = sheet_of(*[[["dot", "k", number, 0]] for number in range(5)])
@@ -155,6 +208,28 @@ class BakeTest(unittest.TestCase):
             self.assertEqual(pictures.stale(sheets, out), [])
 
 
+    def test_bake_removes_only_what_it_wrote(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder, "out")
+            sheets = [pictures.Sheet("one", sheet_of([["dot", "k", 0, 0]]))]
+            self.assertEqual(pictures.bake(sheets, out), ["one.png", "bake.json"])
+            # An index that names what this tool cannot have written is no leave to remove it.
+            Path(folder, "victim.png").write_bytes(b"outside the folder")
+            Path(out, "Loud.png").write_bytes(b"not a name of this tool's")
+            Path(out, "deep").mkdir()
+            Path(out, "deep", "one.png").write_bytes(b"in a folder of its own")
+            index = json.loads(Path(out, "bake.json").read_text(encoding="utf-8"))
+            index["sheets"].update({"../victim": {}, "Loud": {}, "deep/one": {}, "": {}})
+            Path(out, "bake.json").write_text(json.dumps(index), encoding="utf-8")
+            self.assertEqual(pictures.bake(sheets, out), ["bake.json"])
+            self.assertTrue(Path(folder, "victim.png").exists() and Path(out, "Loud.png").exists() and Path(out, "deep", "one.png").exists())
+            # With no source at all nothing is baked, and what is baked stays.
+            with self.assertRaises(pictures.SourceError):
+                pictures.bake([], out)
+            self.assertEqual(sorted(path.name for path in out.iterdir()), ["Loud.png", "bake.json", "deep", "one.png"])
+            self.assertEqual(pictures.stale(sheets, out), [])
+
+
 class CommittedTest(unittest.TestCase):
     """What the repository holds."""
 
@@ -178,7 +253,7 @@ class CommittedTest(unittest.TestCase):
         self.assertEqual(tags["es2:daemon/skill/fonxansword/xu-ri-dong-sheng"], "heavy")
         self.assertEqual(tags["es2:adm/daemons/weapond/slash"], "quick")
         with tempfile.TemporaryDirectory() as folder:
-            written = pictures.preview(pictures.read_sources()[:1], Path(folder))
+            written = pictures.preview([sheet for sheet in pictures.read_sources() if sheet.name == "basic"], Path(folder))
             self.assertEqual([path.name for path in written], ["basic_paper.png", "basic_dark.png"])
             self.assertTrue(all(len(pictures.png_pixels(path.read_bytes())) > 28 * 8 for path in written))
 

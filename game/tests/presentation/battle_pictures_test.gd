@@ -1,21 +1,25 @@
 extends RefCounted
 
 ## The battle's pictures (战斗界面重做 包 1「图标一」): every picture the bake lists reads
-## and takes the colours it is given; every move and 绝招 has its picture or waits on a list
-## here; what is not drawn yet falls back to the tile of its basic skill; and no picture is
-## left over from a move that is gone.
+## and takes the colours it is given, each ink its own; every move, a beast's too, and every
+## 绝招 has its picture or waits on a list here; what is not drawn yet falls back to the tile
+## of its basic skill; and no picture is left over from a move that is gone.
 var assertions: int = 0
 var failures: Array[String] = []
 
-## The arts whose moves are not drawn yet (包 7「图标二」). The list may only shrink: an art
-## comes off it in the change that draws its moves, all of them, and a new art is drawn with
-## the change that adds it.
+## The arts whose moves are not drawn yet (包 7「图标二」). The lists here are meant to shrink
+## only: an art comes off in the change that draws its moves, all of them, and a new art is
+## drawn with the change that adds it. What the suite holds: a thing with no picture that is
+## on no list fails, so does a listed thing that has its picture, and each list's length is
+## pinned where it is checked, so a list cannot grow without that number being raised too.
 const ARTS_WAITING: Array[StringName] = [
 	&"spring-blade", &"scratching", &"celestrike", &"six-chaos-sword", &"jingang-staff", &"cloudstaff",
 	&"tenderzhi", &"snowwhip", &"snowshade-sword", &"mystsword", &"spicyclaw", &"shortsong-blade",
 	&"bloodystrike", &"black-flame-lash", &"palace-blade", &"guanbei-saber", &"shield-sword", &"ghost-hat-sword",
 ]
-## The 绝招, 运功, 法术, 符 and 神通 not drawn yet; they may only shrink too.
+## The beasts' moves, by beast.c's verb (`default`: the blow of a beast that has none).
+const BEASTS_WAITING: Array[StringName] = [&"bite", &"claw", &"hoof", &"poke", &"default"]
+## The 绝招, 运功, 法术, 符 and 神通 not drawn yet.
 const SPECIALS_WAITING: Dictionary[String, Array] = {
 	BattlePictures.PERFORM: [
 		&"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp", &"untie", &"moor", &"spread",
@@ -47,17 +51,25 @@ const INK: Color = Color(1.0, 0.0, 0.0)
 const THIN: Color = Color(0.0, 1.0, 0.0)
 const LIGHT: Color = Color(0.0, 0.0, 1.0)
 const ACCENT: Color = Color(1.0, 1.0, 0.0)
+## The accent's place in BattlePictures.INK_LETTERS.
+const ACCENT_INK: int = 3
 
 var _pictures: BattlePictures
+## Each picture as the bake wrote it: [its sheet's PNG read as a file, where it lies, its side].
+var _drawn: Dictionary[StringName, Array] = {}
+## The colour the sheets hold each ink in (rrggbb as a number) → its place in INK_LETTERS.
+var _held: Dictionary[int, int] = {}
 
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_pictures = BattlePictures.read()
+	_read_the_bake()
 	_test_every_picture_reads()
 	_test_a_picture_takes_the_colours_it_is_given()
 	_test_a_sign_keeps_its_own_accent()
 	_test_textures_are_made_once()
 	_test_basic_moves_are_drawn()
+	_test_beasts_are_drawn_or_waiting()
 	_test_arts_are_drawn_or_waiting()
 	_test_specials_are_drawn_or_waiting()
 	_test_what_waits_shows_its_basic_skill()
@@ -83,24 +95,22 @@ func _test_every_picture_reads() -> void:
 		"a picture that is not drawn reads as none")
 
 
+## Dot for dot against the sheets as the bake wrote them (the PNG files, not what the import
+## made of them): the ink a dot was drawn in decides which colour it takes, and how thin it was
+## painted how clear it is.
 func _test_a_picture_takes_the_colours_it_is_given() -> void:
+	_check(_drawn.size() == _pictures.ids().size() and _held.size() == BattlePictures.INK_LETTERS.size(),
+		"the bake's own sheets read as files: %d pictures, %d inks" % [_drawn.size(), _held.size()])
 	var deeper: Color = ACCENT.darkened(BattlePictures.DEEPER)
-	var known: Array[Color] = [INK, THIN, LIGHT, ACCENT, deeper]
-	var strays: Array[String] = []
-	var used: Dictionary[int, bool] = {}
-	for id: StringName in _pictures.ids():
-		var image: Image = _pictures.image(id, _inks())
-		for y: int in image.get_height():
-			for x: int in image.get_width():
-				var dot: Color = image.get_pixel(x, y)
-				if dot.a <= 0.0:
-					continue
-				var which: int = _nearest(dot, known)
-				if which < 0:
-					strays.append("%s at %d,%d: %s" % [id, x, y, dot.to_html()])
-				used[which] = true
-	_check(strays.is_empty(), "every dot is one of the five inks: %s" % [strays.slice(0, 6)])
-	_check(used.size() == known.size(), "all five inks are in use: %s" % [used.keys()])
+	var used: Dictionary[int, int] = {}
+	var wrong: Array[String] = _mispainted(_pictures.ids(), _inks(), [INK, THIN, LIGHT, ACCENT, deeper], used)
+	_check(wrong.is_empty(), "every dot takes the colour given to the ink it was drawn in: %s" % [wrong.slice(0, 6)])
+	_check(used.size() == BattlePictures.INK_LETTERS.size(), "all five inks are in use: %s" % [used])
+	# A colour out of range is held to it, not wrapped round into another.
+	var loud := BattlePictures.Inks.new(Color(1.6, -0.4, 2.0), Color(3.0, 3.0, 3.0), LIGHT, Color(1.0, 1.0, 0.0, 1.8))
+	var held: Array[String] = _mispainted([&"es2:adm/daemons/race/human/punch"], loud,
+		[Color(1.0, 0.0, 1.0), Color.WHITE, LIGHT, ACCENT, deeper])
+	_check(held.is_empty(), "a colour brighter than white is white, one clearer than clear is clear: %s" % [held.slice(0, 4)])
 	# A dot keeps how thin it was painted, and thins with the ink it is shown in.
 	var full: Image = _pictures.image(&"es2:daemon/skill/fonxansword/jin-guang-xie-di", _inks())
 	var half: Image = _pictures.image(&"es2:daemon/skill/fonxansword/jin-guang-xie-di",
@@ -123,12 +133,16 @@ func _test_a_sign_keeps_its_own_accent() -> void:
 	var own: Color = _pictures.own_accent(poison)
 	_check(own.a > 0.0, "毒's sign has its own colour")
 	var plain := BattlePictures.Inks.new(INK, THIN, LIGHT)
-	_check(_has_colour(_pictures.image(poison, plain), own), "with no accent given, 毒 is shown in its own colour")
+	var used: Dictionary[int, int] = {}
+	_check(_mispainted([poison], plain, [INK, THIN, LIGHT, own, own.darkened(BattlePictures.DEEPER)], used).is_empty() and used.get(ACCENT_INK, 0) > 0,
+		"with no accent given, 毒's accent is its own colour (%d dots)" % used.get(ACCENT_INK, 0))
 	_check(_has_colour(_pictures.image(poison, _inks()), ACCENT) and not _has_colour(_pictures.image(poison, _inks()), own),
 		"an accent that is given wins over the sign's own")
 	var quick: StringName = &"es2:adm/daemons/race/human/punch"
 	_check(_pictures.own_accent(quick).a <= 0.0, "a move has no colour of its own: it takes its tag's")
-	_check(_has_colour(_pictures.image(quick, plain), THIN), "with no accent at all, the accent's dots are thin ink")
+	used.clear()
+	_check(_mispainted([quick], plain, [INK, THIN, LIGHT, THIN, THIN.darkened(BattlePictures.DEEPER)], used).is_empty() and used.get(ACCENT_INK, 0) > 0,
+		"with no accent at all, the accent's dots are thin ink (%d dots)" % used.get(ACCENT_INK, 0))
 
 
 func _test_textures_are_made_once() -> void:
@@ -148,6 +162,24 @@ func _test_basic_moves_are_drawn() -> void:
 		if not _pictures.has(action.action_id):
 			missing.append("%s %s" % [action.action_id, action.display_name])
 	_check(missing.is_empty(), "every basic move (a race's own, weapond.c's verbs) has its picture: %s" % [missing])
+
+
+func _test_beasts_are_drawn_or_waiting() -> void:
+	var moves: Dictionary[StringName, CombatActionDefinition] = _beast_moves()
+	var undrawn: Array[String] = []
+	var drawn_but_listed: Array[String] = []
+	for verb: StringName in moves:
+		var drawn: bool = _pictures.has(moves[verb].action_id)
+		if not drawn and verb not in BEASTS_WAITING:
+			undrawn.append(String(verb))
+		elif drawn and verb in BEASTS_WAITING:
+			drawn_but_listed.append(String(verb))
+	_check(moves.size() == BeastCombatActionDefinitions.VERBS.size() + 1 and not moves.values().has(null), "beast.c's verbs each have their move, and the beast with none its own")
+	_check(undrawn.is_empty(), "a beast's move has its picture or waits in BEASTS_WAITING: %s" % [undrawn])
+	_check(drawn_but_listed.is_empty(), "a beast's move that is drawn comes off BEASTS_WAITING: %s" % [drawn_but_listed])
+	var gone: Array = BEASTS_WAITING.filter(func(verb: StringName) -> bool: return not moves.has(verb))
+	_check(gone.is_empty(), "BEASTS_WAITING names moves the beasts have: %s" % [gone])
+	_check(BEASTS_WAITING.size() == 5, "5 of the beasts' moves wait (the number only falls): %d" % BEASTS_WAITING.size())
 
 
 func _test_arts_are_drawn_or_waiting() -> void:
@@ -180,11 +212,29 @@ func _test_arts_are_drawn_or_waiting() -> void:
 	var gone: Array = ARTS_WAITING.filter(func(id: StringName) -> bool: return id not in arts)
 	_check(gone.is_empty(), "ARTS_WAITING names arts the game has: %s" % [gone])
 	_check(drawn == 12 and moves - drawn == 104, "封山剑法 and 柳家拳 are drawn, %d moves of %d (104 wait)" % [drawn, moves])
+	_check(ARTS_WAITING.size() == 18, "18 arts wait (the number only falls): %d" % ARTS_WAITING.size())
 
 
 func _test_specials_are_drawn_or_waiting() -> void:
 	var sources: Dictionary[String, Array] = _special_functions()
-	_check(sources.keys() == SPECIALS_WAITING.keys(), "every kind of special has its waiting list")
+	# The lists walked below are the game's whole: no skill names a special that is on none.
+	var unlisted: Array[String] = []
+	for skill_id: StringName in GameContent.catalog().skill_ids():
+		var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+		var named: Dictionary[String, Array] = {
+			BattlePictures.PERFORM: skill.perform_functions, BattlePictures.EXERT: skill.exert_functions, BattlePictures.CAST: skill.cast_functions,
+			BattlePictures.SCRIBE: skill.scribe_functions, BattlePictures.CONJURE: skill.conjure_functions,
+		}
+		for group: String in named:
+			for function_id: StringName in named[group]:
+				if function_id not in sources[group]:
+					unlisted.append("%s %s:%s" % [skill_id, group, function_id])
+	_check(unlisted.is_empty(), "every special a skill names is on the list of its kind: %s" % [unlisted])
+	_check(sources.keys() == SPECIALS_WAITING.keys(), "SPECIALS_WAITING has a list for each kind walked here")
+	var waits: int = 0
+	for group: String in SPECIALS_WAITING:
+		waits += SPECIALS_WAITING[group].size()
+	_check(waits == 41, "41 specials wait (the number only falls): %d" % waits)
 	for group: String in sources:
 		var waiting: Array = SPECIALS_WAITING.get(group, [])
 		var undrawn: Array[String] = []
@@ -219,12 +269,9 @@ func _test_what_waits_shows_its_basic_skill() -> void:
 	_check(_pictures.basic_of(catalog.skill(&"fonxansword")) == &"sword", "封山剑法 is used as a sword")
 	_check(_pictures.basic_of(catalog.skill(&"liuh-ken")) == &"unarmed", "柳家拳 is used bare-handed")
 	_check(_pictures.basic_of(catalog.skill(&"force")) == &"force", "a basic skill is itself")
-	var waiting: SkillDefinition = catalog.skill(ARTS_WAITING[0])
-	var first: CombatActionDefinition = _moves_of(waiting)[0]
-	_check(_pictures.of_move(first.action_id, _pictures.basic_of(waiting)) == StringName("kind:%s" % _pictures.basic_of(waiting)),
-		"%s's %s, not drawn yet, shows its weapon's tile" % [waiting.display_name, first.display_name])
-	_check(_pictures.of_special(BattlePictures.EXERT, &"heal", _pictures.basic_of(catalog.skill(&"fonxanforce"))) == &"kind:force",
-		"疗伤, not drawn yet, shows 内功's tile")
+	_check(_pictures.of_move(&"es2:nothing/such", &"sword") == &"kind:sword", "a move that is not drawn shows its weapon's tile")
+	_check(_pictures.of_special(BattlePictures.EXERT, &"nothing_such", _pictures.basic_of(catalog.skill(&"fonxanforce"))) == &"kind:force",
+		"a 运功 that is not drawn shows 内功's tile")
 	_check(_pictures.of_move(&"es2:daemon/skill/fonxansword/xu-ri-dong-sheng", &"sword") == &"es2:daemon/skill/fonxansword/xu-ri-dong-sheng",
 		"a move that is drawn shows its own picture")
 	_check(_pictures.of_move(&"es2:nothing/such") == BattlePictures.PLAIN and _pictures.of_move(&"es2:nothing/such", &"hammer") == BattlePictures.PLAIN,
@@ -265,7 +312,7 @@ func _test_signs_cover_the_rules() -> void:
 
 func _test_no_picture_without_its_thing() -> void:
 	var known: Dictionary[StringName, bool] = {}
-	for action: CombatActionDefinition in _basic_moves():
+	for action: CombatActionDefinition in _basic_moves() + _beast_moves().values():
 		known[action.action_id] = true
 	for skill_id: StringName in GameContent.catalog().skill_ids():
 		for action: CombatActionDefinition in _moves_of(GameContent.catalog().skill(skill_id)):
@@ -324,6 +371,14 @@ func _basic_moves() -> Array[CombatActionDefinition]:
 	return moves
 
 
+## The beasts' moves by beast.c's verb, and under `default` the blow of a beast that has none.
+func _beast_moves() -> Dictionary[StringName, CombatActionDefinition]:
+	var moves: Dictionary[StringName, CombatActionDefinition] = {&"default": BeastCombatActionDefinitions.default_action()}
+	for verb: StringName in BeastCombatActionDefinitions.VERBS:
+		moves[verb] = BeastCombatActionDefinitions.action(verb)
+	return moves
+
+
 ## The functions the game has of each kind of special, by BattlePictures' group.
 func _special_functions() -> Dictionary[String, Array]:
 	return {
@@ -337,6 +392,54 @@ func _special_functions() -> Dictionary[String, Array]:
 
 func _inks() -> BattlePictures.Inks:
 	return BattlePictures.Inks.new(INK, THIN, LIGHT, ACCENT)
+
+
+## The sheets as tools/ui/battle_pictures.py wrote them, each read as the file it is, with
+## where bake.json says each picture lies.
+func _read_the_bake() -> void:
+	var bake: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BattlePictures.BAKE))
+	for index: int in BattlePictures.INK_LETTERS.size():
+		_held[String(bake["inks"][BattlePictures.INK_LETTERS[index]]).hex_to_int()] = index
+	for sheet: String in bake["sheets"]:
+		var entry: Dictionary = bake["sheets"][sheet]
+		var file: Image = Image.load_from_file(ProjectSettings.globalize_path(BattlePictures.DIRECTORY + sheet + ".png"))
+		var side: int = int(entry["cell"])
+		var columns: int = int(entry["columns"])
+		var listed: Array = entry["pictures"]
+		for index: int in listed.size():
+			@warning_ignore("integer_division")
+			_drawn[StringName(listed[index])] = [file, Vector2i(index % columns, index / columns) * side, side]
+
+
+## Where image(id, inks) is not its picture's dots painted in `colours` (one for each of
+## INK_LETTERS); `used` counts the dots of each ink.
+func _mispainted(ids: Array[StringName], inks: BattlePictures.Inks, colours: Array[Color], used: Dictionary[int, int] = {}) -> Array[String]:
+	var wrong: Array[String] = []
+	for id: StringName in ids:
+		var image: Image = _pictures.image(id, inks)
+		var file: Image = _drawn[id][0]
+		var at: Vector2i = _drawn[id][1]
+		var side: int = _drawn[id][2]
+		if image == null or file == null or image.get_size() != Vector2i(side, side):
+			wrong.append("%s (no picture of its size)" % id)
+			continue
+		for y: int in side:
+			for x: int in side:
+				var source: Color = file.get_pixel(at.x + x, at.y + y)
+				var dot: Color = image.get_pixel(x, y)
+				if source.a8 == 0:
+					if dot.a8 != 0:
+						wrong.append("%s at %d,%d: a dot where none is drawn" % [id, x, y])
+					continue
+				var ink: int = _held.get((source.r8 << 16) | (source.g8 << 8) | source.b8, -1)
+				if ink < 0:
+					wrong.append("%s at %d,%d: the sheet holds %s, which is no ink" % [id, x, y, source.to_html()])
+					continue
+				used[ink] = used.get(ink, 0) + 1
+				var want: Color = colours[ink]
+				if dot.r8 != want.r8 or dot.g8 != want.g8 or dot.b8 != want.b8 or dot.a8 != roundi(want.a * source.a8):
+					wrong.append("%s at %d,%d: %s for ink %s, not %s" % [id, x, y, dot.to_html(), BattlePictures.INK_LETTERS[ink], want.to_html()])
+	return wrong
 
 
 func _dots(image: Image) -> int:

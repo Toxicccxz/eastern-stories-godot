@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import struct
 import sys
 import zlib
@@ -66,6 +67,14 @@ INKS: dict[str, tuple[int, int, int]] = {
     "d": (0x9C, 0x34, 0x22),
 }
 CMP_EPSILON = 0.00001
+## A sheet's name: its source's and its picture's file name, which the index repeats.
+NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
+## The thinnest an ink may be, in percent: Godot's import gives a dot fainter than this
+## (alpha under 20 of 255) the colour of the dot beside it, and the game would read another ink.
+THINNEST = 8
+## The furthest a point may lie from the canvas's corner: a drawing may start outside its
+## picture (the centre of a wide arc), not a mile away (a slip of the hand would draw all day).
+FURTHEST = 1024
 
 
 class SourceError(ValueError):
@@ -92,8 +101,8 @@ def ink(token: str) -> Pixel:
         raise SourceError(f"unknown ink '{token}'")
     alpha = 255
     if percent:
-        if not percent.isdigit() or not 1 <= int(percent) <= 100:
-            raise SourceError(f"ink '{token}': the part after @ is a percent, 1 to 100")
+        if not percent.isdigit() or not THINNEST <= int(percent) <= 100:
+            raise SourceError(f"ink '{token}': the part after @ is a percent, {THINNEST} to 100")
         alpha = _round(int(percent) * 255 / 100)
     return (*INKS[name], alpha)
 
@@ -206,18 +215,32 @@ def inside(px: float, py: float, points: list[list[float]]) -> bool:
     return crossings % 2 == 1
 
 
+def _whole(value: object) -> int:
+    if _number(value) != int(value):
+        raise SourceError(f"wants a whole number, got {value!r}")
+    return int(value)
+
+
+def _number(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or abs(value) > FURTHEST:
+        raise SourceError(f"wants a number within ±{FURTHEST}, got {value!r}")
+    return value
+
+
 def _points(value: object, least: int = 1) -> list[list[float]]:
     if not isinstance(value, list) or len(value) < least or any(not isinstance(p, list) or len(p) != 2 for p in value):
         raise SourceError(f"wants a list of [x, y], at least {least}")
-    return value
+    return [[_number(x), _number(y)] for x, y in value]
 
 
 def draw(size: int, steps: list[list[object]]) -> Canvas:
     canvas = Canvas(size)
     for number, step in enumerate(steps, 1):
         try:
+            if not isinstance(step, list) or not step:
+                raise SourceError("a step is a list: what to draw, then its values")
             _step(canvas, step)
-        except (SourceError, TypeError, ValueError, IndexError) as error:
+        except (SourceError, TypeError, ValueError, LookupError, ArithmeticError, struct.error) as error:
             raise SourceError(f"step {number} {json.dumps(step, ensure_ascii=False)}: {error}") from error
     return canvas
 
@@ -233,29 +256,31 @@ def _step(canvas: Canvas, step: list[object]) -> None:
         x, y, rows = step[1:]
         if not isinstance(rows, list) or any(not isinstance(row, str) for row in rows):
             raise SourceError("'rows' wants a list of strings")
-        canvas.stamp(int(x), int(y), rows)
+        canvas.stamp(_whole(x), _whole(y), rows)
         return
     colour = ink(str(step[1]))
     rest = step[2:]
     if op == "dot":
-        canvas.dot(int(rest[0]), int(rest[1]), colour)
+        canvas.dot(_whole(rest[0]), _whole(rest[1]), colour)
     elif op == "dots":
         for x, y in _points(rest[0]):
-            canvas.dot(int(x), int(y), colour)
+            canvas.dot(_whole(x), _whole(y), colour)
     elif op == "box":
-        canvas.box(int(rest[0]), int(rest[1]), int(rest[2]), int(rest[3]), colour)
+        canvas.box(_whole(rest[0]), _whole(rest[1]), _whole(rest[2]), _whole(rest[3]), colour)
     elif op == "line":
-        canvas.line(rest[1], rest[2], rest[3], rest[4], colour, int(rest[0]))
+        canvas.line(_number(rest[1]), _number(rest[2]), _number(rest[3]), _number(rest[4]), colour, _whole(rest[0]))
     elif op == "path":
-        canvas.path(_points(rest[1], 2), colour, int(rest[0]))
+        canvas.path(_points(rest[1], 2), colour, _whole(rest[0]))
     elif op == "disc":
-        canvas.disc(rest[0], rest[1], rest[2], colour)
+        canvas.disc(_number(rest[0]), _number(rest[1]), _number(rest[2]), colour)
     elif op == "arc":
-        canvas.arc(rest[1], rest[2], rest[3], rest[4], rest[5], colour, int(rest[0]))
+        canvas.arc(_number(rest[1]), _number(rest[2]), _number(rest[3]), _number(rest[4]), _number(rest[5]), colour, _whole(rest[0]))
     elif op == "oval":
-        canvas.oval(rest[1], rest[2], rest[3], rest[4], rest[5], rest[6], colour, int(rest[0]))
+        canvas.oval(_number(rest[1]), _number(rest[2]), _number(rest[3]), _number(rest[4]), _number(rest[5]), _number(rest[6]), colour, _whole(rest[0]))
     elif op == "rays":
-        canvas.rays(rest[1], rest[2], rest[3], rest[4], list(rest[5]), colour, int(rest[0]))
+        if not isinstance(rest[5], list):
+            raise SourceError("'rays' wants a list of degrees")
+        canvas.rays(_number(rest[1]), _number(rest[2]), _number(rest[3]), _number(rest[4]), [_number(degrees) for degrees in rest[5]], colour, _whole(rest[0]))
     elif op == "shape":
         canvas.shape(_points(rest[0], 3), colour)
 
@@ -263,23 +288,37 @@ def _step(canvas: Canvas, step: list[object]) -> None:
 class Sheet:
     """One source: its pictures in order, drawn."""
 
-    def __init__(self, name: str, source: dict) -> None:
+    def __init__(self, name: str, source: object) -> None:
         self.name = name
+        if not NAME.fullmatch(name):
+            raise SourceError(f"{name}: a source is named in small letters, digits, - and _")
+        if not isinstance(source, dict):
+            raise SourceError(f"{name}: a source is an object with 'cell' and 'pictures'")
         for key in ("cell", "pictures"):
             if key not in source:
                 raise SourceError(f"{name}: needs '{key}'")
-        self.cell = int(source["cell"])
-        self.columns = int(source.get("columns", 8))
+        unknown = set(source) - {"cell", "columns", "pictures"}
+        if unknown:
+            raise SourceError(f"{name}: unknown keys {sorted(unknown)}")
+        try:
+            self.cell = _whole(source["cell"])
+            self.columns = _whole(source.get("columns", 8))
+        except SourceError as error:
+            raise SourceError(f"{name}: cell and columns: {error}") from error
         self.ids: list[str] = []
         self.accents: dict[str, str] = {}
         self.draws: dict[str, str] = {}
         self.canvases: list[Canvas] = []
         if self.cell < 1 or self.columns < 1:
             raise SourceError(f"{name}: cell and columns are at least 1")
+        if not isinstance(source["pictures"], list) or not source["pictures"]:
+            raise SourceError(f"{name}: 'pictures' is a list of at least one picture")
         for picture in source["pictures"]:
-            picture_id = str(picture.get("id", ""))
-            if not picture_id or picture_id in self.ids:
-                raise SourceError(f"{name}: a picture needs an id of its own, got '{picture_id}'")
+            if not isinstance(picture, dict):
+                raise SourceError(f"{name}: a picture is an object with 'id' and 'draw'")
+            picture_id = picture.get("id", "")
+            if not isinstance(picture_id, str) or not picture_id or picture_id in self.ids:
+                raise SourceError(f"{name}: a picture needs an id of its own, got {picture_id!r}")
             unknown = set(picture) - {"id", "draws", "accent", "draw"}
             if unknown:
                 raise SourceError(f"{name} {picture_id}: unknown keys {sorted(unknown)}")
@@ -389,14 +428,18 @@ def _holds(path: Path, pixels: list[list[Pixel]]) -> bool:
 def _listed(out: Path) -> list[str]:
     """The sheets the index in `out` names: the ones this tool wrote there."""
     try:
-        return list(json.loads((out / INDEX).read_text(encoding="utf-8"))["sheets"])
+        names = list(json.loads((out / INDEX).read_text(encoding="utf-8"))["sheets"])
     except (OSError, ValueError, KeyError, TypeError):
         return []
+    # (only a name this tool could have written: an index is no leave to remove anything else)
+    return [name for name in names if isinstance(name, str) and NAME.fullmatch(name)]
 
 
 def bake(sheets: list[Sheet], out: Path = BAKED) -> list[str]:
     """Writes every sheet and the index, and removes a sheet whose source is gone; returns what
     changed."""
+    if not sheets:
+        raise SourceError("no sources: nothing is baked, and what is baked stays")
     out.mkdir(parents=True, exist_ok=True)
     changed: list[str] = []
     gone = [name for name in _listed(out) if name not in {sheet.name for sheet in sheets}]
@@ -528,7 +571,11 @@ def main(argv: list[str] | None = None) -> int:
         for line in wrong:
             print(f"battle pictures: {line} (run python -m tools.ui.battle_pictures)", file=sys.stderr)
         return 1 if wrong else 0
-    changed = bake(sheets)
+    try:
+        changed = bake(sheets)
+    except SourceError as error:
+        print(f"battle pictures: {error}", file=sys.stderr)
+        return 1
     print("battle pictures: %d sheets, %d pictures; %s" % (len(sheets), sum(len(sheet.ids) for sheet in sheets), ", ".join(changed) if changed else "nothing changed"))
     return 0
 

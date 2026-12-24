@@ -8,8 +8,8 @@ extends Control
 ## `-- --shots <folder>` it writes every sheet there as a PNG and quits. tests/ never reaches
 ## a release.
 ##
-## Each picture is shown big, on its tile, on the tile when it cannot be pressed, and small as
-## another page would show it. The tile and the colours are the draft's, enough to judge a
+## Each picture is shown big, on its tile, small as another page would show it, and small and
+## dimmed as when it cannot be chosen. The tile and the colours are the draft's, enough to judge a
 ## picture by; the interface's own come with 包 2 and take their place here.
 
 const PERFORM: StringName = &"perform"
@@ -193,6 +193,7 @@ func _draw() -> void:
 	var columns: int = SIGN_COLUMNS if shown.signs else MOVE_COLUMNS
 	var cell: Vector2 = SIGN_CELL if shown.signs else MOVE_CELL
 	for index: int in shown.entries.size():
+		@warning_ignore("integer_division")
 		var at := Vector2(LEFT + (index % columns) * cell.x, TOP + (index / columns) * cell.y)
 		if shown.signs:
 			_draw_sign(at, shown.entries[index])

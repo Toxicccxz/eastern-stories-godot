@@ -88,15 +88,16 @@ static func read() -> BattlePictures:
 		var entry: Dictionary = sheets[sheet]
 		var columns: int = int(entry["columns"])
 		var accents: Dictionary = entry.get("accents", {})
-		var ids: Array = entry["pictures"]
-		for index: int in ids.size():
+		var listed: Array = entry["pictures"]
+		for index: int in listed.size():
 			var cell := Cell.new()
 			cell.sheet = sheet
 			cell.side = int(entry["cell"])
+			@warning_ignore("integer_division")
 			cell.at = Vector2i(index % columns, index / columns) * cell.side
-			if accents.has(ids[index]):
-				cell.accent = Color.html(accents[ids[index]])
-			pictures._cells[StringName(ids[index])] = cell
+			if accents.has(listed[index]):
+				cell.accent = Color.html(accents[listed[index]])
+			pictures._cells[StringName(listed[index])] = cell
 	return pictures
 
 
@@ -178,7 +179,12 @@ func image(id: StringName, inks: Inks) -> Image:
 	var accent: Color = inks.accent
 	if accent.a <= 0.0:
 		accent = cell.accent if cell.accent.a > 0.0 else inks.thin
-	var colours: Array[Color] = [inks.ink, inks.thin, inks.light, accent, Color(accent.darkened(DEEPER), accent.a)]
+	# (each ink's colour as the bytes a dot takes: a colour brighter than white stays white)
+	var bytes := PackedByteArray()
+	var alphas := PackedFloat32Array()
+	for colour: Color in [inks.ink, inks.thin, inks.light, accent, Color(accent.darkened(DEEPER), accent.a)]:
+		bytes.append_array([colour.r8, colour.g8, colour.b8])
+		alphas.append(clampf(colour.a, 0.0, 1.0))
 	var source: PackedByteArray = sheet.get_data()
 	var wide: int = sheet.get_width()
 	var data := PackedByteArray()
@@ -189,11 +195,11 @@ func image(id: StringName, inks: Inks) -> Image:
 			var to: int = (y * cell.side + x) * 4
 			if source[from + 3] == 0:
 				continue
-			var colour: Color = colours[_ink_of(source[from], source[from + 1], source[from + 2])]
-			data[to] = roundi(colour.r * 255.0)
-			data[to + 1] = roundi(colour.g * 255.0)
-			data[to + 2] = roundi(colour.b * 255.0)
-			data[to + 3] = roundi(colour.a * source[from + 3])
+			var ink: int = _ink_of(source[from], source[from + 1], source[from + 2])
+			data[to] = bytes[ink * 3]
+			data[to + 1] = bytes[ink * 3 + 1]
+			data[to + 2] = bytes[ink * 3 + 2]
+			data[to + 3] = roundi(alphas[ink] * source[from + 3])
 	return Image.create_from_data(cell.side, cell.side, false, Image.FORMAT_RGBA8, data)
 
 
@@ -220,8 +226,10 @@ func _sheet(sheet: String) -> Image:
 
 
 ## Which ink a dot is: the one whose colour it has. The bake writes exactly bake.json's colours
-## (tools/tests/test_battle_pictures.py holds the sheets to it); should an import setting ever
-## shift a shade, the nearest ink, so the picture still shows.
+## (tools/tests/test_battle_pictures.py holds the sheets to it) and no dot so faint that the
+## import would repaint it (the tool's THINNEST); battle_pictures_test.gd holds what is read
+## here to the sheets dot for dot. Should a shade shift all the same, the nearest ink, so the
+## picture still shows.
 func _ink_of(r: int, g: int, b: int) -> int:
 	var colour: int = (r << 16) | (g << 8) | b
 	if not _inks.has(colour):
