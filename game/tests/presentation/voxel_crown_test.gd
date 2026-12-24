@@ -4,8 +4,9 @@ extends RefCounted
 ## masses a builder marked — a mesh by its own box, a batch by the box its builder gives, wood
 ## and what lies fallen left out — its middle, how far across, from how high to how high; the
 ## same for a tree turned round, as much greater as the tree is, once and kept; nothing for a
-## tree that holds none up. Then every form the tree builders draw: each one with leaves gives a
-## drum that begins where its leaves do (over a great tree's bole, at the ground for bamboo),
+## tree that holds none up; a mesh that holds wood too says where its leaves are; what the wind
+## swings is measured at rest. Then every form the tree builders draw: each one with leaves gives a
+## drum that begins where its leaves do (over a great tree's bole, over a bamboo's canes),
 ## a tree of boughs the one round all its masses, a banana its broad leaves; a bare, a burnt
 ## and a dead tree give none. A great tree's builder says how wide its bole is, a common
 ## tree's says nothing. No renderer is asked for any of it.
@@ -102,6 +103,28 @@ func _drum(tree: SceneTree) -> void:
 	VoxelCrown.leaves(_mesh(bough, Vector3(2.0, 0, 0), Vector3(2.0, 1.0, 1.0)))
 	var hung: AABB = VoxelCrown.drum(forked)
 	_check(Vector2(hung.get_center().x, hung.get_center().z).is_equal_approx(Vector2(0, -2.0)) and is_equal_approx(hung.position.y, 2.5) and is_equal_approx(hung.size.x, 1.5), "leaves on a bough are where the bough holds them (%s)" % hung)
+	# A mesh that holds wood too (a clump of bamboo: canes and sprays in one) says where its
+	# leaves are.
+	var clump := Node3D.new()
+	ground.add_child(clump)
+	var canes: MeshInstance3D = _mesh(clump, Vector3.ZERO, Vector3(1.0, 6.0, 1.0))
+	canes.mesh.set_meta(VoxelCrown.LEAVES, AABB(Vector3(-0.5, 1.0, -0.5), Vector3(1.0, 2.0, 1.0)))
+	VoxelCrown.leaves(canes)
+	_check(VoxelCrown.drum(clump).is_equal_approx(AABB(Vector3(-0.5, 1.0, -0.5), Vector3(1.0, 2.0, 1.0))), "a mesh of wood and leaves says where its leaves are (%s)" % VoxelCrown.drum(clump))
+	# Leaves the wind swings about where they hang are measured at rest; leaves built turned,
+	# as built.
+	var fans: Array[AABB] = []
+	for swings: bool in [true, false]:
+		var breezy := Node3D.new()
+		ground.add_child(breezy)
+		var fan := MultiMeshInstance3D.new()
+		fan.multimesh = MultiMesh.new()
+		breezy.add_child(fan)
+		fan.position = Vector3(0, 4.0, 0)
+		fan.rotation = Vector3(0.3, 0, 0.2)
+		VoxelCrown.leaves(fan, AABB(Vector3(-1.0, -2.0, -0.5), Vector3(2.0, 2.0, 1.0)), swings)
+		fans.append(VoxelCrown.drum(breezy))
+	_check(fans[0].is_equal_approx(AABB(Vector3(-0.75, 2.0, -0.75), Vector3(1.5, 2.0, 1.5))) and fans[1].size.y > 2.2, "leaves the wind swings are measured as they hang at rest (%s); leaves built turned, as built (%s)" % fans)
 	# None: wood alone, and a batch whose builder gave no box (no renderer is asked for one).
 	var bare := Node3D.new()
 	ground.add_child(bare)
@@ -131,7 +154,7 @@ func _forms(tree: SceneTree) -> void:
 		["a tree of boughs", {"kind": "tree", "species": "maple", "variant": 3, "layered": true, "colors": EIGHT}, 1.5, 4.5],
 		["a cloud pine", {"kind": "tree", "species": "mountain_pine", "variant": 1, "layered": true}, 1.0, 4.0],
 		["an old cypress", {"kind": "tree", "species": "cypress", "variant": 2, "layered": true}, 1.0, 4.5],
-		["a clump of mottled bamboo", {"kind": "tree", "species": "bamboo", "variant": 1, "mottled": true}, -0.5, 0.5],
+		["a clump of mottled bamboo", {"kind": "tree", "species": "bamboo", "variant": 1, "mottled": true}, 2.0, 3.5],
 		["a great pine", {"kind": "great_pine"}, 4.0, 9.5],
 		["an ancient pine", {"kind": "great_pine", "ancient": true}, 2.0, 9.0],
 		["a banyan", {"kind": "great_tree", "aerial_roots": 5}, 2.0, 9.0],
@@ -156,12 +179,35 @@ func _forms(tree: SceneTree) -> void:
 	var half: float = (masses.size.x + masses.size.z) / 4.0
 	var round: AABB = VoxelCrown.drum(held)
 	_check(boughs._shadow.size() >= 50 and round.is_equal_approx(AABB(Vector3(3.0 + masses.get_center().x - half, masses.position.y, 4.0 + masses.get_center().z - half), Vector3(half * 2.0, masses.size.y, half * 2.0))), "a tree of boughs: the drum round all its masses of leaves, each fan's where the fan is hung (%s)" % round)
+	# Its fans are what the wind swings: the same tree in a gust measures as in a calm.
+	var gusty := Node3D.new()
+	ground.add_child(gusty)
+	gusty.position = Vector3(3, 0, 4)
+	Boughs.new().build(gusty, "maple", 3, EIGHT, null, null)
+	var fans: int = 0
+	for fan: Node in gusty.find_children("*", "MultiMeshInstance3D", true, false):
+		if fan.has_meta(VoxelCrown.LEAVES):
+			fans += 1
+			(fan as Node3D).rotation = Vector3(0.11, 0, -0.08)
+	_check(fans >= 5 and VoxelCrown.drum(gusty).is_equal_approx(round), "a tree of boughs in a gust measures as in a calm (%d fans)" % fans)
 	# The weeping willow of the willow walks: its crown, and the fans hung from it nearly to the ground.
 	woods.tree_shapes.palettes["willow_sprays"] = ["2f4a2c", "3f6136", "557a40", "71924c", "93ad5c"]
-	var willow: AABB = VoxelCrown.drum(_draw(woods, ground, {"kind": "tree", "species": "willow", "variant": 2}))
+	var weeping: Node3D = _draw(woods, ground, {"kind": "tree", "species": "willow", "variant": 2})
+	var willow: AABB = VoxelCrown.drum(weeping)
+	var sprays: Array[Node] = weeping.find_children("*", "MultiMeshInstance3D", true, false).filter(func(fan: Node) -> bool: return fan.has_meta(VoxelCrown.LEAVES))
+	_check(sprays.size() >= 3 and sprays.all(func(fan: Node) -> bool: return fan.has_meta(VoxelCrown.HUNG)), "a weeping willow's fans are marked as what the wind swings (%d)" % sprays.size())
 	woods.tree_shapes.palettes.erase("willow_sprays")
 	var plain: AABB = VoxelCrown.drum(_draw(woods, ground, {"kind": "tree", "species": "willow", "variant": 2}))
-	_check(willow.size.x > 1.5 and willow.position.y < 1.5 and willow.end.y > 3.0 and plain.size.x > 0.5, "a weeping willow's fans hang nearly to the ground; the plain one has its crown (from %.1f to %.1f; %.1f)" % [willow.position.y, willow.end.y, plain.position.y])
+	_check(willow.size.x > 1.5 and willow.position.y < 1.5 and willow.end.y > 3.0, "a weeping willow's fans hang nearly to the ground (from %.1f to %.1f)" % [willow.position.y, willow.end.y])
+	_check(is_equal_approx(plain.position.y, 1.0) and plain.size.x >= 2.28 and plain.end.y > 3.0, "the plain one's curtain of strands counts, drawn with its wood (across %.1f, from %.1f to %.1f)" % [plain.size.x, plain.position.y, plain.end.y])
+	# Jade bamboo, a wood's kind set down alone: its canes are no leaves either.
+	var jade := VoxelTree.new()
+	jade.jade_bamboo = true
+	var stand := Node3D.new()
+	ground.add_child(stand)
+	jade.build(stand, Shapes.new(), "bamboo", 1)
+	var culms: AABB = VoxelCrown.drum(stand)
+	_check(culms.size.x > 0.5 and culms.position.y > 1.5 and culms.end.y > 4.0, "jade bamboo's leaves begin over its canes (from %.1f to %.1f)" % [culms.position.y, culms.end.y])
 	# The same tree of boughs turned an eighth of the way round: as far across.
 	var straight: AABB = VoxelCrown.drum(_draw(woods, ground, leafy[3][1]))
 	var askew: AABB = VoxelCrown.drum(_draw(woods, ground, leafy[3][1], PI / 4.0))

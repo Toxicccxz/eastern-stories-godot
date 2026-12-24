@@ -153,6 +153,17 @@ func _hung() -> void:
 	_more(apart, Vector2(0, 320), 32.0, 2.0, 4.0)
 	var gap: float = BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, apart)
 	_check(is_equal_approx(gap, ((4.0 - 9.0 * rise) + (whole - 1.2)) / whole) and gap < 0.8, "and what shows between two crowns still shows (%.2f)" % gap)
+	# A shrub round the figure itself (leaves from 0.6 to 1.2, reaching a unit toward the eye and
+	# two behind): its leaves count from where the figure stands, not from behind it.
+	var shrub: float = BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, _canopy(Vector2(0, -16), 48.0, 0.6, 1.2))
+	_check(is_equal_approx(shrub, (1.2 - (0.6 - 1.0 * rise)) / whole) and shrub < 0.6, "one standing in a shrub is behind what of it is before him, no more (%.2f)" % shrub)
+	# Along the map's diagonal, where the game's eye always stands: the same.
+	var slant: Vector2 = BattleLens.toward(PI / 4.0)
+	var across := Vector2(-slant.y, slant.x)
+	_check(is_equal_approx(absf(slant.x), absf(slant.y)) and is_equal_approx(BattleLens.covered(open, one, slant, 20.0, 12.0, 0.0, _canopy(slant * 96.0, 32.0, 2.0, 4.0)), share) and is_zero_approx(BattleLens.covered(open, one, slant, 20.0, 12.0, 0.0, _canopy(slant * 96.0 + across * 40.0, 32.0, 2.0, 4.0))) and is_zero_approx(BattleLens.covered(open, one, slant, 20.0, 12.0, 0.0, _canopy(slant * -96.0, 32.0, 2.0, 4.0))), "looked at along the map's diagonal, as the game looks: before, beside, behind")
+	# The same crowns asked about from one side, then from another.
+	var turned: BattleLens.Canopy = _canopy(slant * 96.0, 32.0, 2.0, 4.0)
+	_check(is_zero_approx(BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, turned)) and is_equal_approx(BattleLens.covered(open, one, slant, 20.0, 12.0, 0.0, turned), share) and is_zero_approx(BattleLens.covered(open, one, way, 20.0, 12.0, 0.0, turned)), "the same crowns looked at from another side are met where they then stand")
 
 
 func _setting_down() -> void:
@@ -652,14 +663,24 @@ func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpe
 		furnishings.add_child(trunk)
 		trunk.global_position = places[0]
 		_check(is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0]))), "a tree's own box where the view drew no tree stands before nobody")
+		# Indoors the cells under a blocked box stay blocked: still no furniture under a tree's.
+		var under: Vector2i = BattleLens._cell(places[0])
+		var was: String = view.geometry.terrain_cells.get(under, "")
+		view.geometry.terrain_cells[under] = BattleLens.BLOCKED_KIND
+		_check(is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0]))), "nor where the cells under it stay blocked")
 		furnishings.remove_child(trunk)
 		trunk.free()
+		_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0])), float(numbers["thing"])), "(a blocked cell under no tree is furniture)")
+		if was.is_empty():
+			view.geometry.terrain_cells.erase(under)
+		else:
+			view.geometry.terrain_cells[under] = was
 	# One standing by, a house: put where the fighters' ground is open.
 	var by: Array[Vector2] = [places[0]]
 	_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true, by).call(places[0] + Vector2(3, 3))), float(numbers["person"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false, by).call(places[0]))), "one standing by counts where a fight is set down, not for the walls")
 	# The trees the map sets down by hand: the view keeps the root of each it drew, where the
-	# tree stands. Of those, the one whose leaves begin highest: its own box stands no higher
-	# than that (its stem: here clumps of bamboo, leaves from the ground up, so none at all) —
+	# tree stands. Of those, the one whose leaves begin highest: where it is rooted stands its
+	# stem, as high as that (here clumps of bamboo: their canes, up to where the sprays begin) —
 	# never as high as its top — it is no wall, and the lens gathers its leaves as built.
 	var set_down: Array[Vector2] = []
 	for prop: Dictionary in view.layout.get("props", []):
@@ -689,7 +710,7 @@ func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpe
 		var drum: AABB = VoxelCrown.drum(highest)
 		var stood := Vector2(highest.global_position.x, highest.global_position.z) * VoxelMapGeometry.UNIT
 		var stem: float = float(all.call(stood))
-		_check(drum.end.y > BattleLens.FIGURE and stem <= maxf(0.0, drum.position.y) + 0.001 and is_zero_approx(float(walls.call(stood))), "what stands where a tree is rooted is its stem, no higher than where its leaves begin (%.1f; the leaves from %.1f to %.1f), and no wall" % [stem, drum.position.y, drum.end.y])
+		_check(drum.position.y > 1.0 and drum.end.y > BattleLens.FIGURE and is_equal_approx(stem, drum.position.y) and is_zero_approx(float(walls.call(stood))), "what stands where a tree is rooted is its stem, as high as where its leaves begin (%.1f; the leaves from %.1f to %.1f), and no wall" % [stem, drum.position.y, drum.end.y])
 		var over: BattleLens.Canopy = BattleLens.crowns(view, stood, 64.0, BattleLens.toward(opening._yaw), BattleLens.pitch(BattleLens.OPEN, false))
 		_check(_gathered(over, drum), "the lens gathers its leaves as they were built (%d crowns over that ground)" % over.discs.size())
 	# A house over them: whole for those outside it, its roof off for those standing in it.
@@ -747,6 +768,11 @@ func _crowns(tree: SceneTree) -> void:
 	var met := func(near: Vector2) -> int: return BattleLens.crowns(view, near, reach, way, pitch).discs.size()
 	_check(met.call(centre + Vector2(reach + wide - 1.0, 0)) == 1 and met.call(centre + Vector2(reach + wide + 1.0, 0)) == 0 and met.call(centre - Vector2(reach + wide + 1.0, 0)) == 0, "one beside that ground is left out")
 	_check(met.call(centre + Vector2(0, reach + wide - 1.0)) == 1 and met.call(centre + Vector2(0, reach + wide + 1.0)) == 0, "and one behind it")
+	# The same along the map's diagonal, where the game's eye always stands.
+	var slant: Vector2 = BattleLens.toward(PI / 4.0)
+	var across := Vector2(-slant.y, slant.x)
+	var met_slant := func(near: Vector2) -> int: return BattleLens.crowns(view, near, reach, slant, pitch).discs.size()
+	_check(met_slant.call(centre + across * (reach + wide - 1.0)) == 1 and met_slant.call(centre + across * (reach + wide + 1.0)) == 0 and met_slant.call(centre - across * (reach + wide + 1.0)) == 0 and met_slant.call(centre + slant * (reach + wide - 1.0)) == 1 and met_slant.call(centre + slant * (reach + wide + 1.0)) == 0, "the same looked at along the map's diagonal: beside on either hand, behind")
 	var looked_over: float = 4.5 / rise * unit + wide + reach
 	_check(looked_over < WorldVoxelView.VIEW_RADIUS * unit and met.call(centre - Vector2(0, looked_over - 1.0)) == 1 and met.call(centre - Vector2(0, looked_over + 1.0)) == 0, "and one so far before it that every sight line has risen over its top")
 	# A tower of leaves to 20 up: no sight line rises over it before the eye, 30 units off.
@@ -821,6 +847,15 @@ func _crowns(tree: SceneTree) -> void:
 	# (The middle asked about 300 px beside the tree: the same fight, tried that far from it.)
 	var aside: Callable = BattleLens.cost(view, null, centre + Vector2(300, 0), 400.0, 0.0, nobody)
 	_check(is_equal_approx(float(aside.call(behind)), paid), "the leaves are gathered for every place a fight may be tried, not its first middle alone (%.2f)" % float(aside.call(behind)))
+	# The middles a fight is tried on fill a square, and the game's eye stands on its diagonal:
+	# a fighter at the corner (200 px along each axis from the middle asked about, so 283
+	# across the way to the eye), eight units behind the tree: all of him behind its leaves.
+	var corner: Array[Vector2] = [centre - slant * 256.0]
+	var from: Vector2 = corner[0] - across * 200.0 * sqrt(2.0)
+	var ground: Callable = BattleLens.heights(view, null, from, 1000.0, nobody, true)
+	var exact: BattleLens.Canopy = BattleLens.crowns(view, corner[0], 16.0, slant, pitch)
+	var at_corner: float = float(BattleLens.cost(view, null, from, 200.0, PI / 4.0, nobody).call(corner))
+	_check(is_equal_approx(absf((corner[0] - from).x), 200.0) and is_equal_approx(absf((corner[0] - from).y), 200.0) and exact.discs.size() == 1 and is_equal_approx(at_corner, BattleLens.covered(ground, corner, slant, pitch, float(look["reach"]), BattleLens.shoulder(), exact) * weight) and at_corner > BattleLens.covered(ground, corner, slant, pitch, float(look["reach"]), BattleLens.shoulder()) * weight + weight * 0.5, "the leaves are gathered for a middle tried at the corner of the search too (%.2f of %.0f)" % [at_corner, weight])
 	grown.visible = false
 	_check(is_zero_approx(float(BattleLens.cost(view, null, centre, 400.0, 0.0, nobody).call(behind))), "and nothing where the tree is not shown")
 	geometry.free()

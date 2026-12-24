@@ -61,7 +61,7 @@ func build(root: Node3D, species: String, variant: int, palette: Array, breeze: 
 		# box round its masses, which are the shadow's too.
 		var mass: AABB = VoxelCrown.around(_shadow, masses)
 		mass.position -= fan.position
-		VoxelCrown.leaves(fan, mass)
+		VoxelCrown.leaves(fan, mass, true)
 		# Only the masses of leaves cast into each nearby lantern's shadow
 		# atlas. The tiny lit tips need no pass of their own.
 		fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

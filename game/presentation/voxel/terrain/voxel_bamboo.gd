@@ -11,6 +11,11 @@ var _random := RandomNumberGenerator.new()
 var _surface := SurfaceTool.new()
 var _cube := BoxMesh.new().get_mesh_arrays()
 var _leaves := PackedColorArray()
+## The box round the leaves of the clump being built — its sprays, not its canes — which the
+## mesh then says of itself (VoxelCrown.LEAVES): the canes are its stems.
+var _reach := AABB()
+var _leafy: bool = false
+var _counting: bool = false
 
 
 func plant(root: Node3D, trees: VoxelTree, look: Dictionary, variant: int, fall: VoxelLeafFall) -> void:
@@ -40,6 +45,7 @@ func plant(root: Node3D, trees: VoxelTree, look: Dictionary, variant: int, fall:
 
 func _build(variant: int) -> ArrayMesh:
 	_random.seed = 2477 + variant * 83
+	_leafy = false
 	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cane: int in 3:
 		var angle := variant * 0.73 + cane * TAU / 3.0 + _random.randf_range(-0.32, 0.32)
@@ -56,9 +62,25 @@ func _build(variant: int) -> ArrayMesh:
 			_section(a, b, (0.174 - 0.019 * cane) * (1.0 - 0.56 * t), cane)
 			if t > 0.46 or (i == 2 and cane == 2):
 				var turn := angle + i * 2.84 + _random.randf_range(-0.45, 0.45)
+				# (The one sprig low on the third cane is no part of the crown.)
+				_counting = t > 0.46
 				_spray(b, Vector3(cos(turn), 0, sin(turn)), t)
+				_counting = false
 	_surface.index()
-	return _surface.commit()
+	return _told(_surface.commit())
+
+
+## `mesh` saying where its leaves are.
+func _told(mesh: ArrayMesh) -> ArrayMesh:
+	if _leafy:
+		mesh.set_meta(VoxelCrown.LEAVES, _reach)
+	return mesh
+
+
+func _leaf(point: Vector3) -> void:
+	if _counting:
+		_reach = _reach.expand(point) if _leafy else AABB(point, Vector3.ZERO)
+		_leafy = true
 
 
 ## A tall open stand for a grove. The same six silhouettes are instanced
@@ -66,6 +88,7 @@ func _build(variant: int) -> ArrayMesh:
 func jade(variant: int, leaves: PackedColorArray, canes: Array) -> ArrayMesh:
 	_random.seed = 2027 + variant * 151
 	_leaves = leaves
+	_leafy = false
 	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 3 if variant % 3 == 0 else 2
 	var spin := _random.randf() * TAU
@@ -80,7 +103,7 @@ func jade(variant: int, leaves: PackedColorArray, canes: Array) -> ArrayMesh:
 	if variant % 2 == 1:
 		_shoot(Vector3(-sin(spin), 0, cos(spin)) * 0.37)
 	_surface.index()
-	return _surface.commit()
+	return _told(_surface.commit())
 
 
 ## Shorter internodes at both ends. Young tips bow away from the clump.
@@ -135,6 +158,7 @@ func _bough(root: Vector3, out: Vector3, level: float, bark: Color, paired: bool
 	var elbow := root + out * reach * 0.54 + Vector3.UP * _random.randf_range(0.18, 0.38)
 	_stick(root, elbow, 0.041, bark)
 	var tone := roundi((level - 0.27) * (_leaves.size() - 1))
+	_counting = true
 	for fork: int in ([-1, 1] if paired else [0]):
 		var yaw := fork * _random.randf_range(0.32, 0.83) if paired else _random.randf_range(-0.34, 0.34)
 		var twig := out.rotated(Vector3.UP, yaw)
@@ -148,6 +172,7 @@ func _bough(root: Vector3, out: Vector3, level: float, bark: Color, paired: bool
 			var span := length * (1.0 - 0.14 * absi(blade))
 			var shade := clampi(tone + _random.randi_range(-1, 1), 0, _leaves.size() - 1)
 			_blade(start, twig.rotated(Vector3.UP, turn), span, _leaves[shade])
+	_counting = false
 
 
 ## A sharp fold down the midrib catches light on just half of a blade.
@@ -157,6 +182,9 @@ func _blade(base: Vector3, out: Vector3, span: float, shade: Color) -> void:
 	var edge := rib - Vector3.UP * 0.031
 	var side := Vector3.UP.cross(out).rotated(out, _random.randf_range(-0.8, 0.8)) * span * 0.12
 	var tip := base + out * span - Vector3.UP * _random.randf_range(0.04, 0.4)
+	_leaf(base)
+	_leaf(rib)
+	_leaf(tip)
 	_facet(base, edge + side, rib, shade)
 	_facet(rib, edge + side, tip, shade)
 	_facet(base, rib, edge - side, shade.darkened(0.24))
@@ -227,6 +255,9 @@ func _spray(start: Vector3, out: Vector3, level: float) -> void:
 			var mid := origin + direction * size * 0.53 + Vector3.UP * _random.randf_range(-0.08, 0.14)
 			var tip := origin + direction * size - Vector3.UP * _random.randf_range(0.06, 0.38)
 			var tone := clampi(sunlit + _random.randi_range(-1, 1), 0, _leaves.size() - 1)
+			_leaf(origin)
+			_leaf(mid)
+			_leaf(tip)
 			_stick(origin, mid, 0.116, _leaves[tone], 0.063)
 			_stick(mid, tip, 0.074, _leaves[mini(tone + 1, _leaves.size() - 1)], 0.047)
 

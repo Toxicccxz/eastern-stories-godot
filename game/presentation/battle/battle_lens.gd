@@ -35,9 +35,32 @@ const CROWN_REACH: float = 320.0
 ## leaves hang (units). `far`: how far off the eye stands (units) — what is past it hides nobody.
 class Canopy:
 	extends RefCounted
+	## How wide a strip of the ground is (px): met() sorts the discs into strips lying along
+	## the way to the eye, so a sight line asks only those of its own (a cliff's growth can
+	## hang hundreds of crowns over one piece of ground).
+	const STRIP: float = 32.0
 	var discs := PackedVector3Array()
 	var spans := PackedVector2Array()
 	var far: float = 0.0
+	var _strips: Dictionary[int, PackedInt32Array] = {}
+	var _sorted_for := Vector2.ZERO
+	var _sorted: int = -1
+
+	## Which discs a sight line toward `way` may pass through: those reaching into the strip
+	## it runs in, `line` px across that way (a point's cross with it).
+	func met(way: Vector2, line: float) -> PackedInt32Array:
+		if _sorted != discs.size() or _sorted_for != way:
+			_sorted = discs.size()
+			_sorted_for = way
+			_strips.clear()
+			for index: int in discs.size():
+				var disc: Vector3 = discs[index]
+				var middle: float = Vector2(disc.x, disc.y).cross(way)
+				for strip: int in range(floori((middle - disc.z) / STRIP), floori((middle + disc.z) / STRIP) + 1):
+					var row: PackedInt32Array = _strips.get(strip, PackedInt32Array())
+					row.append(index)
+					_strips[strip] = row
+		return _strips.get(floori(line / STRIP), PackedInt32Array())
 
 
 ## The lens's data (battle_stage.json `lens`).
@@ -134,7 +157,7 @@ static func covered(tall: Callable, spots: Array[Vector2], way: Vector2, pitch_d
 ## sight line, rising `rise` a unit, passes through one of them before it reaches the eye.
 static func _behind_leaves(over: Canopy, from: Vector2, way: Vector2, rise: float, under: float) -> float:
 	var parts := PackedVector2Array()
-	for index: int in over.discs.size():
+	for index: int in over.met(way, from.cross(way)):
 		var disc: Vector3 = over.discs[index]
 		var to := Vector2(disc.x, disc.y) - from
 		var aside: float = absf(to.cross(way))
@@ -153,6 +176,9 @@ static func _behind_leaves(over: Canopy, from: Vector2, way: Vector2, rise: floa
 		var low: float = maxf(under, span.x - beyond * rise)
 		var high: float = minf(FIGURE, span.y - near * rise)
 		if high > low:
+			# (One crown before all that is left of the figure: no need to ask the others.)
+			if low <= under and high >= FIGURE:
+				return FIGURE - under
 			parts.append(Vector2(low, high))
 	if parts.is_empty():
 		return 0.0
@@ -256,9 +282,10 @@ static func _standing_high(view: WorldVoxelView, map: WorldMapController, near: 
 	# The trees the view drew one by one here (set down by hand, or grown by a cliff): the
 	# stem of each, in the cell its root stands in — a great tree's bole as wide as it was
 	# built (VoxelCrown.girth()) — up to where its leaves begin; one that holds none up as
-	# high as `trunk`, for a tree of full size. (The box the map keeps clear round a tree is
-	# wider than its stem and is no height.)
+	# high as `trunk`, for a tree of full size. The box the map keeps clear round a tree is
+	# wider than its stem and is no height (`clear`: no furniture where its cells stay blocked).
 	var stems: Dictionary[Vector2i, float] = {}
+	var clear: Array[Rect2] = []
 	if everything and geometry != null:
 		var bare: float = float(numbers.get("trunk", 0.0))
 		var stand: Rect2 = around.grow(THING_REACH)
@@ -299,9 +326,6 @@ static func _standing_high(view: WorldVoxelView, map: WorldMapController, near: 
 		if not prop.has("at"):
 			continue
 		var kind: String = prop.get("kind", "")
-		# (A tree's own box is the ground it keeps clear: what stands there is its stem, above.)
-		if kind in VoxelMapGeometry.CROWNED_KINDS:
-			continue
 		var at: Array = prop["at"]
 		var size: Array = prop.get("size", [64, 32])
 		var extent := Vector2(size[0], size[1])
@@ -309,6 +333,11 @@ static func _standing_high(view: WorldVoxelView, map: WorldMapController, near: 
 			extent = Vector2(extent.y, extent.x)
 		var rect := Rect2(Vector2(at[0], at[1]) - extent / 2.0, extent)
 		if not rect.intersects(around):
+			continue
+		# (A tree's own box is the ground it keeps clear: what stands there is its stem, above.)
+		if kind in VoxelMapGeometry.CROWNED_KINDS:
+			if entry[1]:
+				clear.append(rect)
 			continue
 		var top: float = 0.0
 		if kind in kinds and prop.has("height"):
@@ -350,6 +379,10 @@ static func _standing_high(view: WorldVoxelView, map: WorldMapController, near: 
 				height = trees
 			elif kind == BLOCKED_KIND:
 				height = thing
+				for kept: Rect2 in clear:
+					if kept.has_point(at):
+						height = 0.0
+						break
 			if people.has(cell):
 				height = maxf(height, person_height)
 		# (A stem stands on rock as on open ground.)
@@ -485,7 +518,9 @@ static func release(view: WorldVoxelView, held: Dictionary, seconds: float) -> v
 ## What a middle costs a fight set down there (BattleArena.settle_on()'s `cost`): a Callable
 ## of the fighters' places at that middle (2D px) giving the cover before them at the open
 ## pitch — what stands on the ground within foreground.reach, and the crowns hung over it as
-## far as the eye — in cells of distance (foreground.weight for full cover).
+## far as the eye — in cells of distance (foreground.weight for full cover). `reach_px`: how
+## far from `middle` a fighter may come to stand, along the map's axes (BattleArena.
+## settle_reach(): the middles tried fill a square, so a corner's lies √2 as far).
 static func cost(view: WorldVoxelView, map: WorldMapController, middle: Vector2, reach_px: float, yaw: float, bystanders: Array[Vector2]) -> Callable:
 	var look: Dictionary = data().get("foreground", {})
 	var reach: float = float(look.get("reach", 5.0))
@@ -497,7 +532,9 @@ static func cost(view: WorldVoxelView, map: WorldMapController, middle: Vector2,
 	var way: Vector2 = toward(yaw)
 	var degrees: float = pitch(OPEN, false)
 	var wide: float = shoulder()
-	var leaves: Canopy = crowns(view, middle, reach_px + wide + BattleArena.CELL, way, degrees)
+	# (crowns() takes its reach along and across the way to the eye, which lies on the square's
+	# diagonal.)
+	var leaves: Canopy = crowns(view, middle, (reach_px + wide + BattleArena.CELL) * sqrt(2.0), way, degrees)
 	return func(spots: Array[Vector2]) -> float:
 		# (A house the fighters would stand in has its roof off for them: _roofed().)
 		return covered(_roofed(ground, houses[0], houses[1], spots, over), spots, way, degrees, reach, wide, leaves) * weight

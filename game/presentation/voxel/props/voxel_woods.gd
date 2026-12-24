@@ -1378,7 +1378,7 @@ func _willow_spray(tip: Vector3, out: Vector3, leaves: PackedColorArray, local: 
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fan.material_override = tree_shapes.still_material()
 	root.add_child(fan)
-	VoxelCrown.leaves(fan, VoxelCrown.around(poses))
+	VoxelCrown.leaves(fan, VoxelCrown.around(poses), true)
 	if ambience != null:
 		ambience.sway(fan, local.randf_range(0.0, TAU), local.randf_range(0.043, 0.072))
 
@@ -1984,6 +1984,7 @@ func _turf_shelves(tones: Array) -> void:
 						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))*float(choice.get("scale",1.0))
 						Boughs.new().build(tree,choice["species"],mark,choice["colors"],ambience,leaf_fall)
 						terrain.occluders.append({"node":tree})
+						terrain.crowned.append(tree)
 				if garden and row>0 and mark%9<5:
 					var lift := 0.17*(1+((mark>>6)%4))
 					for tier: int in 3:

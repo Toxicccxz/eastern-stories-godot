@@ -4,12 +4,17 @@ extends RefCounted
 ## The leaves a tree holds up over the ground, for whoever looks across the map from low down
 ## (BattleLens: what a crown stands before). The builder marks each mass of leaves it draws
 ## (leaves()): wood, roots and what lies fallen round the foot are none of it. drum() gives the
-## upright drum round all of one tree's. From the builders' own boxes, never the renderer's:
-## a crown measures the same with a screen or without one. A great tree's builder also says
+## upright drum round all of one tree's. From the builders' own boxes, never the renderer's,
+## and with what the wind swings taken at rest: a crown measures the same with a screen or
+## without one, in a gust or a calm. A great tree's builder also says
 ## how wide its bole is (bole(), girth()): a common stem is thinner than a cell of the map.
 
 ## On a node that is leaves: their box in the node's own frame (no volume: its mesh's own).
+## On a mesh that holds wood too (a clump of bamboo: canes and sprays in one): the box round
+## its leaves alone.
 const LEAVES: StringName = &"crown_leaves"
+## On a node of leaves the wind turns about its own origin (VoxelAmbience.sway()).
+const HUNG: StringName = &"crown_hung"
 ## On a tree's root: its drum, once measured.
 const KEPT: StringName = &"crown_drum"
 ## On a great tree's root: half the width of its bole, in the root's own frame.
@@ -18,10 +23,13 @@ const BOLE: StringName = &"crown_bole"
 const CUBE := AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 
 
-## Marks `node` as a mass of leaves. A mesh's box is its mesh's own; a batch's is given
-## (`extent`, in the node's own frame: around()).
-static func leaves(node: GeometryInstance3D, extent: AABB = AABB()) -> void:
+## Marks `node` as a mass of leaves. A mesh's box is its mesh's own (or what the mesh says of
+## its leaves); a batch's is given (`extent`, in the node's own frame: around()). `hung`: the
+## wind turns the node about its own origin, so it is measured as it hangs at rest, unturned.
+static func leaves(node: GeometryInstance3D, extent: AABB = AABB(), hung: bool = false) -> void:
 	node.set_meta(LEAVES, extent)
+	if hung:
+		node.set_meta(HUNG, true)
 
 
 ## Says how wide the bole of the tree under `root` is: `half` of it, in the root's own frame.
@@ -59,10 +67,13 @@ static func drum(root: Node3D) -> AABB:
 			continue
 		var extent: AABB = piece.get_meta(LEAVES)
 		if not extent.has_volume() and piece is MeshInstance3D and (piece as MeshInstance3D).mesh != null:
-			extent = (piece as MeshInstance3D).mesh.get_aabb()
+			var mesh: Mesh = (piece as MeshInstance3D).mesh
+			extent = mesh.get_meta(LEAVES, mesh.get_aabb())
 		if not extent.has_volume():
 			continue
 		var frame: Transform3D = (piece as Node3D).transform
+		if piece.has_meta(HUNG):
+			frame = Transform3D(Basis.from_scale((piece as Node3D).scale), (piece as Node3D).position)
 		var holder: Node = piece.get_parent()
 		while holder != root and holder is Node3D:
 			frame = (holder as Node3D).transform * frame
