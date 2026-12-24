@@ -49,7 +49,8 @@ const STAYS: Array[StringName] = [
 
 ## The story's own fights, one of each card and each kind of stage: where, which spawns, the stage
 ## (marks, a ledger `fixture`, the `night`), the marks their fall writes; `away`, a zone of the same
-## map to walk into and back from.
+## map to walk into and back from; `joined`, how many of the place's own people fall on the player with
+## them (野羊山's three 土匪爪牙 and their 首领 at the turn: 进门一起上).
 const STAGED: Array[Dictionary] = [
 	{"label": "树王坟", "zone": &"choyin.tree_tomb", "spawns": [&"native.tree_tomb.herb_ghoul"], "marks": ["玄智开了方子"], "cleared": ["树王坟的鬼卒倒了"], "away": &"choyin.s_street3"},
 	{"label": "树洞", "zone": &"choyin.tomb3", "spawns": [&"native.tomb3.hell_runners"], "fixture": "chapter5", "cleared": ["树洞的鬼卒倒了"]},
@@ -57,7 +58,7 @@ const STAGED: Array[Dictionary] = [
 	{"label": "决战夜的湖畔", "zone": &"village.lakeside", "spawns": [&"native.lakeside.finale_runners"], "marks": ["下了决战"], "night": true, "cleared": ["湖畔的鬼卒又退了"]},
 	{"label": "树王坟的夜", "zone": &"choyin.tree_tomb", "spawns": [&"native.tree_tomb.night_ghouls"], "marks": ["挖开了土层"], "night": true, "cleared": ["树王坟夜里的鬼卒倒了"]},
 	{"label": "卜风坛", "zone": &"lancheng.diviner_altar", "spawns": [&"lancheng.diviner_altar.diviners", &"lancheng.diviner_altar.head"], "marks": ["皇城一章"], "cleared": ["卜风坛的道士倒了", "卜风坛的领头倒了"], "slip": true},
-	{"label": "追来的道士", "zone": &"goathill.mroad4", "spawns": [&"native.mroad4.niling_pursuers"], "marks": ["被识破"], "cleared": ["甩掉了追杀的道士"]},
+	{"label": "追来的道士", "zone": &"goathill.mroad4", "spawns": [&"native.mroad4.niling_pursuers"], "marks": ["被识破"], "cleared": ["甩掉了追杀的道士"], "joined": 4},
 	{"label": "客栈", "zone": &"snow.inn.main_floor", "spawns": [&"native.inn.raiders"], "fixture": "inn", "cleared": ["客栈的白衣人退了"]},
 	{"label": "祭坛", "zone": &"niling.altar", "spawns": [&"niling.altar.hell_runners"], "marks": ["见过唤首"], "cleared": ["祭坛的鬼卒倒了"]},
 ]
@@ -71,7 +72,10 @@ const STAGED_CARDS: Array[StringName] = [
 ]
 const STAGED_STAYS: Array[StringName] = [&"native.south_slope.toll_bandits", &"niling.cliff_path.xuan_mingzi"]
 const SLIP: StringName = &"native:lancheng/diviner_slip"
+const KEEPER: StringName = &"native.npc.niling_wind_diviner_head"
+const ALTAR: StringName = &"lancheng.diviner_altar"
 const TOLL_PINES: StringName = &"oldpine.south_slope.pines"
+const TOLL_AWAY: StringName = &"oldpine.south_slope.terraces"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -90,6 +94,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	for fight: Dictionary in STAGED:
 		parts.append(_test_staged.bind(fight))
 	parts.append(_test_toll_stays)
+	parts.append(_test_slip_once.bind(false))
+	parts.append(_test_slip_once.bind(true))
 	for part: Callable in parts:
 		var session: WorldSessionController = await _session(tree)
 		await part.call(tree, session)
@@ -192,8 +198,7 @@ func _test_staged_cards() -> void:
 	for fight: Dictionary in STAGED:
 		fought.append_array(fight["spawns"])
 	_check(fought.all(func(id: StringName) -> bool: return staged.has(id)) and staged.size() >= 26, "the story's own fights are looked at (%d): %s" % [staged.size(), staged])
-	stays.sort()
-	_check(stays == STAGED_STAYS, "only 玄冥子 and the 柴税's two stay where they fell: %s" % [stays])
+	_check(stays.size() == STAGED_STAYS.size() and STAGED_STAYS.all(func(id: StringName) -> bool: return stays.has(id)), "only 玄冥子 and the 柴税's two stay where they fell: %s" % [stays])
 	var gate: NpcSpawnDefinition = catalog.spawn(&"niling.yard.gate_guards")
 	_check(gate != null and gate.resident and not gate.cleared_mark.is_empty() and not staged.has(gate.spawn_id), "逆灵宫's two at the gate are the palace's own people: not asked")
 	for id: StringName in STAGED_CARDS:
@@ -427,23 +432,22 @@ func _test_staged(tree: SceneTree, session: WorldSessionController, fight: Dicti
 	_check(foes.size() == points.size(), "%s: all %d of them on their feet: %s" % [label, points.size(), _states(foes)])
 	if foes.is_empty():
 		return
-	# TEST-ONLY: the fight is theirs alone. Whoever else on the map falls on whoever comes by (野羊山's own
-	# bandits at the turn, the night's other bands) is off it.
-	for other: NpcRuntimeState in map.npc_runtimes():
-		if other.exists_in_map and not foes.has(other) and other.definition().has_capability(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE):
-			map.npcs.leave_for_good(other)
-	await _spare_all(tree, session, map, foes, label)
+	var joined: Array[NpcRuntimeState] = await _spare_all(tree, session, map, foes, label)
 	for mark: String in fight["cleared"]:
 		_check(state.marks.get(mark, 0) == 1, "%s: 「%s」 is written" % [label, mark])
 	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE)), "%s: gone with the fight: %s" % [label, _states(foes)])
+	# The place's own people who fell on the player with them, spared as well: they lie where they fell
+	# (their cards say nothing of leaving), only the story's own are gone.
+	_check(joined.size() == int(fight.get("joined", 0)), "%s: %d of the place's own fought beside them: %s" % [label, int(fight.get("joined", 0)), joined.map(func(npc: NpcRuntimeState) -> StringName: return npc.definition().definition_id)])
+	_check(joined.all(func(npc: NpcRuntimeState) -> bool: return npc.exists_in_map and not npc.has_flag(NpcDefinition.FLAG_GONE) and npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS), "%s: the place's own lie where they fell: %s" % [label, _states(joined)])
 	if fight.get("slip", false):
-		# The one who keeps the 卜风签 lets it fall as he goes, and it is told. One lies there: the one he
-		# carried went with him.
+		# The one who keeps the 卜风签 lets it fall as he goes, and it is told. One lies there.
 		var keeper: NpcHooks = catalog.npc(&"native.npc.niling_wind_diviner_head").hooks()
 		_check(_lying(session, map, SLIP) == 1, "%s: one 卜风签 lies by the altar: %d" % [label, _lying(session, map, SLIP)])
 		_check(not keeper.spared_line.is_empty() and ui.log_lines().any(func(line: String) -> bool: return line.contains(keeper.spared_line.left(12))), "%s: his going is told: %s" % [label, ui.log_lines().slice(-4)])
 	await _pass(tree, session, 150)
 	_check(not session.combat_encounter_coordinator().has_active_encounter() and foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map), "%s: 150 s on, nobody has got up: %s" % [label, _states(foes)])
+	_check(joined.all(func(npc: NpcRuntimeState) -> bool: return npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE), "%s: the place's own are on their feet again, as ever: %s" % [label, _states(joined)])
 	if fight.get("slip", false):
 		# And the player walks over and picks it up, as anything on the ground.
 		var slip: StringName = map.floor_item_of(SLIP, zone_id)
@@ -486,7 +490,17 @@ func _test_toll_stays(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return npc.exists_in_map and not npc.has_flag(NpcDefinition.FLAG_GONE) and npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS), "柴税: they lie where they fell: %s" % [_states(foes)])
 	await _pass(tree, session, 150)
 	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE), "柴税: 150 s on they are up again: %s" % [_states(foes)])
-	_check(not await _fight_comes(tree, session, slope), "柴税: and let the player be")
+	# Down to the terraces and back beside them: whoever fought may start again once the player has left
+	# their zone (WorldMapHostilities.forget_spent(), ES2's init() on coming into the room) — so what
+	# keeps these two off the player now is their card alone.
+	_check(await MapPlaces.drive_to_zone(tree, slope, TOLL_AWAY) and await MapPlaces.drive_to_zone(tree, slope, TOLL_PINES) and session.active_map() == slope, "柴税: down to the terraces and back, the slope never left")
+	MapPlaces.release()
+	var first: WorldCharacterBody2D = slope.npcs.runtime_body_for_character(foes[0].character_id)
+	_check(first != null and slope.place_player(TOLL_PINES, MapPlaces.spot(slope, TOLL_PINES, first.global_position, 96.0)), "柴税: beside them again") # TEST-ONLY: the last steps up the road
+	await _settle(tree)
+	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return not slope.hostilities.spent.has(npc.character_id)), "柴税: they are free to start a fight again: %s" % [slope.hostilities.spent.keys()])
+	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return slope.hostilities._ignored(npc)), "柴税: and their card lets the player be in these pines")
+	_check(not await _fight_comes(tree, session, slope), "柴税: nobody falls on the player")
 	MapPlaces.enter(session, &"snow.square", &"snow.square.inn_entry") # TEST-ONLY: off the slope
 	await _settle(tree)
 	slope = MapPlaces.enter(session, TOLL_PINES, &"oldpine.south_slope.pines.north_entry") # TEST-ONLY: and back
@@ -494,8 +508,33 @@ func _test_toll_stays(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(slope != null and foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map) and not await _fight_comes(tree, session, slope), "柴税: the next time on the slope they are gone: %s" % [_states(foes)])
 
 
-## The fight opens; each foe falls, the card asks, 放过 is taken; the fight ends with the last.
-func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapController, foes: Array[NpcRuntimeState], label: String) -> void:
+## The 卜风签 falls once, whatever becomes of the one who keeps it: finished (了结), he goes up in smoke and
+## it lies by the altar; spared, it falls as the choice is made — and should he die after all before the
+## fight is over (`dies`: a blow from elsewhere as he lies there), no second one falls. His two men are
+## spared; the marks are written either way.
+func _test_slip_once(tree: SceneTree, session: WorldSessionController, dies: bool) -> void:
+	var label: String = "卜风签，放过后又死" if dies else "卜风签，了结"
+	var state: CharacterState = session.player_runtime().state
+	state.marks["皇城一章"] = 1 # TEST-ONLY: their stage
+	session.record_journal()
+	var points: Array[StringName] = []
+	for spawn_id: StringName in [&"lancheng.diviner_altar.diviners", &"lancheng.diviner_altar.head"]:
+		points.append_array(GameContent.catalog().spawn(spawn_id).spawn_point_ids())
+	var map: WorldMapController = MapPlaces.enter(session, ALTAR, points[0])
+	await _settle(tree)
+	var keeper: NpcRuntimeState = null
+	var men: Array[NpcRuntimeState] = []
+	for point_id: StringName in points:
+		var npc: NpcRuntimeState = MapPlaces.npc_at(session, point_id)
+		if npc == null or not npc.exists_in_map:
+			continue
+		if npc.definition().definition_id == KEEPER:
+			keeper = npc
+		else:
+			men.append(npc)
+	_check(map != null and keeper != null and men.size() == 2 and _lying(session, map, SLIP) == 0, "%s: the three at the altar, no 卜风签 on the ground" % label)
+	if map == null or keeper == null:
+		return
 	var player: WorldPlayerRuntimeState = session.player_runtime()
 	player.state.vitality = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
 	player.state.essence = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
@@ -505,16 +544,67 @@ func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	if not coordinator.has_active_encounter():
 		return
 	coordinator.set_manual_turns(false) # TEST-ONLY
+	keeper.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
+	coordinator.advance_scheduler(0.0)
+	_check(coordinator.held_victims().has(keeper.character_id), "%s: he falls, 了结 / 放过 is asked" % label)
+	if dies:
+		_check(coordinator.spare_downed(keeper.character_id) and _lying(session, map, SLIP) == 1, "%s: spared, the 卜风签 falls: %d" % [label, _lying(session, map, SLIP)])
+		keeper.character_state.vitality.current = -1 # TEST-ONLY: struck again as he lies there
+		coordinator.advance_scheduler(0.0)
+	else:
+		_check(coordinator.finish_downed(keeper.character_id), "%s: 了结" % label)
+		# The player's own blows end him (the fight goes on round by round; whoever of his men falls
+		# meanwhile waits for the choice below).
+		var blows: int = 0
+		while keeper.life_status != CharacterRuntimeLifeStatus.Value.DEAD and coordinator.has_active_encounter() and blows < 30:
+			coordinator.advance_scheduler(1.0)
+			blows += 1
+	_check(keeper.life_status == CharacterRuntimeLifeStatus.Value.DEAD and not keeper.exists_in_map, "%s: he is dead, up in smoke: %s" % [label, _states([keeper])])
+	_check(_lying(session, map, SLIP) == 1, "%s: one 卜风签 lies by the altar: %d" % [label, _lying(session, map, SLIP)])
+	for man: NpcRuntimeState in men:
+		man.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
+		coordinator.advance_scheduler(0.0)
+		coordinator.spare_downed(man.character_id)
+	var rounds: int = 0
+	while coordinator.has_active_encounter() and rounds < 30:
+		coordinator.advance_scheduler(1.0)
+		rounds += 1
+	session.shared_ui().dismiss_current_panel()
+	await _settle(tree)
+	session.record_journal()
+	_check(not coordinator.has_active_encounter() and men.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE)), "%s: the fight over, his two men gone with it: %s" % [label, _states(men)])
+	_check(_lying(session, map, SLIP) == 1, "%s: still one 卜风签 on the ground: %d" % [label, _lying(session, map, SLIP)])
+	_check(state.marks.get("卜风坛的领头倒了", 0) == 1 and state.marks.get("卜风坛的道士倒了", 0) == 1, "%s: both marks are written" % label)
+
+
+## The fight opens; each foe falls, the card asks, 放过 is taken; the fight ends with the last. Whoever
+## else of the place fell on the player in the same fight (进门一起上) falls and is spared the same way:
+## those are returned.
+func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapController, foes: Array[NpcRuntimeState], label: String) -> Array[NpcRuntimeState]:
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	player.state.vitality = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.essence = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.progression.combat_experience = 10000000 # TEST-ONLY
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	var joined: Array[NpcRuntimeState] = []
+	_check(await _fight_comes(tree, session, map), "%s: they fall on the player" % label)
+	if not coordinator.has_active_encounter():
+		return joined
+	coordinator.set_manual_turns(false) # TEST-ONLY
+	for participant: CombatParticipant in coordinator.active_encounter().participants():
+		var other: NpcRuntimeState = map.npcs.find_resident_npc(participant.participant_id)
+		if other != null and not foes.has(other) and other.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and other.definition().has_capability(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE):
+			joined.append(other)
 	var asked: int = 0
 	var spared: int = 0
-	for foe: NpcRuntimeState in foes:
+	for foe: NpcRuntimeState in foes + joined:
 		foe.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
 		coordinator.advance_scheduler(0.0)
 		if foe.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and coordinator.held_victims().has(foe.character_id):
 			asked += 1
 		if coordinator.spare_downed(foe.character_id):
 			spared += 1
-	_check(asked == foes.size() and spared == foes.size(), "%s: each falls, 了结 / 放过 is asked (%d) and 放过 taken (%d) of %d" % [label, asked, spared, foes.size()])
+	_check(asked == foes.size() + joined.size() and spared == asked, "%s: each falls, 了结 / 放过 is asked (%d) and 放过 taken (%d) of %d" % [label, asked, spared, foes.size() + joined.size()])
 	var rounds: int = 0
 	while coordinator.has_active_encounter() and rounds < 30:
 		coordinator.advance_scheduler(1.0)
@@ -523,6 +613,7 @@ func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	await _settle(tree)
 	session.record_journal()
 	_check(not coordinator.has_active_encounter(), "%s: the fight is over with the last of them (%d rounds)" % [label, rounds])
+	return joined
 
 
 ## Off the map for good (WorldMapNpcs.leave_for_good()), none of their spawn left standing or lying.

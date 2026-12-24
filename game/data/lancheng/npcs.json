@@ -78,7 +78,7 @@
 		},
 		{
 			"id": "native.npc.niling_wind_diviner_head",
-			"legacy_source": "native: 第十章 A (as native.npc.niling_wind_diviner): the one who keeps the slip, 续写; 全项目复查 2026-12: spared, gone with the fight (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」)",
+			"legacy_source": "native: 第十章 A (as native.npc.niling_wind_diviner): the one who keeps the slip, 续写; 全项目复查 2026-12: spared, gone with the fight, the slip let fall (owner 2026-12-24「也退场」; DECISIONS「被放过的打手退场」) — the slip is his `die_carries`, as every other card that lets its thing fall spared and dying: spared and then dead in the same fight, one slip lies there, not two",
 			"name": "卜风道士",
 			"aliases": [
 				"diviner",
@@ -130,12 +130,11 @@
 					"item": "native:niling/black_crown",
 					"source": "native: 逆灵宫 A",
 					"equip": "wear"
-				},
-				{
-					"item": "native:lancheng/diviner_slip",
-					"source": "native: 第十章 A"
 				}
 			],
+			"die_carries": {
+				"item": "native:lancheng/diviner_slip"
+			},
 			"vanishes": {
 				"line": "卜风道士散成一股黑烟，那支竹签落在坛脚的符灰里。"
 			},
