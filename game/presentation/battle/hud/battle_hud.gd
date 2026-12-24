@@ -594,7 +594,11 @@ func _present_downed(foe: BattleParticipantProjection) -> void:
 	finish_button.text = tr(BattleParticipantCard.FINISH_LABEL) if marks.is_empty() else tr("了结（{marks}）").format({"marks": tr("、").join(marks)})
 	finish_button.tooltip_text = tr("了结{name}：下一招就会要了{name}的命。").format({"name": who})
 	spare_button.text = tr(BattleParticipantCard.SPARE_LABEL)
-	spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": who})
+	# The old card's two lines (退场的话): one who leaves when spared is not said to come to there.
+	if knockout.leaves:
+		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。").format({"name": who})
+	else:
+		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": who})
 	_place_downed()
 
 

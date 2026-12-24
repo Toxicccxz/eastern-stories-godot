@@ -54706,3 +54706,96 @@ msgstr "Your opponent is down. First choose Finish or Spare at the top right."
 
 msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
 msgstr "The Wind Diviner struggles to his feet and, with no thought for the slip he dropped, stumbles off with the wind at his back. The bamboo slip lies in the talisman ash at the foot of the altar."
+
+msgid "鬼卒撑着钢叉爬起来，眼眶里两点青火晃了晃，一步一步退远，不见了。"
+msgstr "The Ghost Soldier pushes itself up on its steel fork; the two green flames in its sockets waver, and it backs away step by step until it is gone."
+
+msgid "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
+msgstr "The ghost soldiers push themselves up on their steel forks one after another; the green flames in their sockets waver, and they back away step by step until they are gone."
+
+msgid "白衣武官撑着桌子爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr "The Officer in White hauls himself up by a table, stuffs the wanted notice inside his robe, and walks out the door."
+
+msgid "白衣武官先后爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr "The officers in white get up one after another, stuff their wanted notices inside their robes, and walk out the door."
+
+msgid "庾家管事捂着胳膊爬起来，裹刀的布也不要了，贴着墙根走了。"
+msgstr "The Yu Family Steward gets up clutching his arm, leaves the cloth that wrapped his saber where it fell, and goes off close along the wall."
+
+msgid "庾家打手爬起来，把刀往鞘里一插，低着头顺着街边走了。"
+msgstr "The Yu Family Thug gets up, shoves his saber back into its sheath, and walks off down the side of the street with his head low."
+
+msgid "庾家打手先后爬起来，把刀往鞘里一插，低着头顺着街边走了。"
+msgstr "The Yu Family Thugs get up one after another, shove their sabers back into their sheaths, and walk off down the side of the street with their heads low."
+
+msgid "劫道的汉子爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
+msgstr "The highwayman scrambles up, sticks his saber through his belt, and runs off down the path without looking back."
+
+msgid "劫道的汉子先后爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
+msgstr "The highwaymen scramble up one after another, stick their sabers through their belts, and run off down the path without looking back."
+
+msgid "卜风道士爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
+msgstr "The Wind Diviner gets up, pulls his wind-torn robe closed, hunches his neck, and walks off with the wind at his back."
+
+msgid "卜风道士先后爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
+msgstr "The Wind Diviners get up one after another, pull their wind-torn robes closed, hunch their necks, and walk off with the wind at their backs."
+
+msgid "浪人拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
+msgstr "The ronin stands up leaning on his blade, pulls his straw hat down low, and leaves the yard without a sound."
+
+msgid "浪人先后拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
+msgstr "The ronin stand up one after another, leaning on their blades, pull their straw hats down low, and leave the yard without a sound."
+
+msgid "白衣武官爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr "The Officer in White gets up, leaves his sword where it lies, and walks out through the fence gate with his head down, off onto the grassland."
+
+msgid "白衣武官先后爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr "The officers in white get up one after another, leave their swords where they lie, and walk out through the fence gate with their heads down, off onto the grassland."
+
+msgid "守夜武官捂着肋下爬起来，往火堆那边看了一眼，摸着黑走了。"
+msgstr "The Night-Watch Officer gets up clutching his ribs, glances toward the fire, and feels his way off into the dark."
+
+msgid "守夜武官先后爬起来，往火堆那边看了一眼，摸着黑走了。"
+msgstr "The Night-Watch Officers get up one after another, glance toward the fire, and feel their way off into the dark."
+
+msgid "提灯的汉子先后爬起来，灯也不要了，顺着田埂往坡下跑了。"
+msgstr "The men with the lanterns scramble up one after another, leave even their lanterns behind, and run down the slope along the paddy bank."
+
+msgid "信使挣起身来，摸着墙撞出门去了。一封信从他怀里掉出来，落在地上。"
+msgstr "The courier struggles to his feet, feels his way along the wall, and blunders out through the door. A letter slips from inside his robe and falls to the floor."
+
+msgid "狱卒道士捂着肋下爬起来，腰上的钥匙掉了也顾不上捡，手脚并用地爬上石阶去了。"
+msgstr "The Jailer Daoist gets up clutching his ribs and, with no thought for the key that has dropped from his belt, scrambles up the stone steps on hands and feet."
+
+msgid "放过后会离开"
+msgstr "Leaves if spared"
+
+msgid "放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。"
+msgstr "Spare {name}: your side stops attacking, and once this fight is over {name} leaves and does not come back."
+
+msgid "追杀的道士爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "The Pursuing Daoist gets up, glances up the mountain, and withdraws along the mountain road, sword in hand."
+
+msgid "追杀的道士先后爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "The Pursuing Daoists get up one after another, glance up the mountain, and withdraw along the mountain road, swords in hand."
+
+msgid "黑冠道士爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "The Black-Cap Daoist gets up, slides his frosted sword back into its sheath and, without a word, retreats up the stairs of ice."
+
+msgid "黑冠道士先后爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "The Black-Cap Daoists get up one after another, slide their frosted swords back into their sheaths and, without a word, retreat up the stairs of ice."
+
+msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "The hanger-on scrambles up, tears the hemp sash from his waist, throws it down, and bolts."
+
+msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "The hangers-on scramble up one after another, tear the hemp sashes from their waists, throw them down, and bolt."
+
+msgid "王府骑兵先后收了刀，拨转马头走了。"
+msgstr "The prince's riders sheathe their sabers one after another, wheel their horses around and ride off."
+
+msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "The Daqin swordsman slides his short sword back into its sheath and, shield in hand, goes back into the Guild Head's room."
+
+msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "The Daqin swordsmen slide their short swords back into their sheaths one after another and, shields in hand, go back into the Guild Head's room."

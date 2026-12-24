@@ -53537,3 +53537,96 @@ msgstr "O oponente caiu. Antes, escolha \"Finalizar\" ou \"Poupar\" no canto sup
 
 msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
 msgstr "O adivinho do vento se levanta a custo e, sem nem pensar em apanhar a vareta, vai embora aos tropeços, empurrado pelo vento. A vareta de bambu fica na cinza de talismãs ao pé do altar."
+
+msgid "鬼卒撑着钢叉爬起来，眼眶里两点青火晃了晃，一步一步退远，不见了。"
+msgstr "O soldado fantasma se ergue apoiado no forcado de aço; as duas chamas verdes das órbitas tremulam, e ele recua passo a passo até sumir de vista."
+
+msgid "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
+msgstr "Os soldados fantasma se erguem um após o outro apoiados nos forcados de aço; as chamas verdes das órbitas tremulam, e eles recuam passo a passo até sumir de vista."
+
+msgid "白衣武官撑着桌子爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr "O oficial de branco se levanta apoiando-se numa mesa, enfia no peito o mandado de prisão e sai pela porta."
+
+msgid "白衣武官先后爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr "Os oficiais de branco se levantam um após o outro, enfiam no peito os mandados de prisão e saem pela porta."
+
+msgid "庾家管事捂着胳膊爬起来，裹刀的布也不要了，贴着墙根走了。"
+msgstr "O intendente dos Yu se levanta segurando o braço, larga até o pano que envolvia o sabre e vai embora rente à parede."
+
+msgid "庾家打手爬起来，把刀往鞘里一插，低着头顺着街边走了。"
+msgstr "O capanga dos Yu se levanta, mete o sabre na bainha e vai embora pela beira da rua, de cabeça baixa."
+
+msgid "庾家打手先后爬起来，把刀往鞘里一插，低着头顺着街边走了。"
+msgstr "Os capangas dos Yu se levantam um após o outro, metem os sabres nas bainhas e vão embora pela beira da rua, de cabeça baixa."
+
+msgid "劫道的汉子爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
+msgstr "O assaltante de estrada se levanta, enfia o sabre na cintura e foge pela trilha sem olhar para trás."
+
+msgid "劫道的汉子先后爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
+msgstr "Os assaltantes de estrada se levantam um após o outro, enfiam os sabres na cintura e fogem pela trilha sem olhar para trás."
+
+msgid "卜风道士爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
+msgstr "O adivinho do vento se levanta, fecha a túnica que o vento tinha aberto e, encolhendo o pescoço, vai embora com o vento pelas costas."
+
+msgid "卜风道士先后爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
+msgstr "Os adivinhos do vento se levantam um após o outro, fecham as túnicas que o vento tinha aberto e, encolhendo o pescoço, vão embora com o vento pelas costas."
+
+msgid "浪人拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
+msgstr "O ronin se põe de pé apoiado na lâmina, puxa o chapéu de palha para baixo e sai do pátio sem dizer palavra."
+
+msgid "浪人先后拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
+msgstr "Os ronins se põem de pé um após o outro apoiados nas lâminas, puxam os chapéus de palha para baixo e saem do pátio sem dizer palavra."
+
+msgid "白衣武官爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr "O oficial de branco se levanta, nem apanha a espada e, de cabeça baixa, sai pelo portão da cerca rumo à pradaria."
+
+msgid "白衣武官先后爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr "Os oficiais de branco se levantam um após o outro, nem apanham as espadas e, de cabeça baixa, saem pelo portão da cerca rumo à pradaria."
+
+msgid "守夜武官捂着肋下爬起来，往火堆那边看了一眼，摸着黑走了。"
+msgstr "O oficial da guarda noturna se levanta segurando o flanco, lança um olhar para a fogueira e some tateando no escuro."
+
+msgid "守夜武官先后爬起来，往火堆那边看了一眼，摸着黑走了。"
+msgstr "Os oficiais da guarda noturna se levantam um após o outro, lançam um olhar para a fogueira e somem tateando no escuro."
+
+msgid "提灯的汉子先后爬起来，灯也不要了，顺着田埂往坡下跑了。"
+msgstr "Os homens da lanterna se levantam um após o outro, largam até as lanternas e fogem encosta abaixo pelo dique."
+
+msgid "信使挣起身来，摸着墙撞出门去了。一封信从他怀里掉出来，落在地上。"
+msgstr "O mensageiro se levanta a custo, tateia a parede e sai aos tropeços pela porta. Uma carta lhe escorrega do peito e fica no chão."
+
+msgid "狱卒道士捂着肋下爬起来，腰上的钥匙掉了也顾不上捡，手脚并用地爬上石阶去了。"
+msgstr "O taoísta carcereiro se levanta segurando o flanco e, sem nem pensar em apanhar a chave que caiu do cinto, sobe de quatro a escada de pedra."
+
+msgid "放过后会离开"
+msgstr "Se poupar, vai embora"
+
+msgid "放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。"
+msgstr "Poupar {name}{:o}: seu lado não ataca mais e, terminada esta luta, {name}{:o} vai embora e não volta."
+
+msgid "追杀的道士爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "O taoísta perseguidor se levanta, lança um olhar montanha acima e, de espada na mão, se retira pela estrada da montanha."
+
+msgid "追杀的道士先后爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr "Os taoístas perseguidores se levantam um após o outro, lançam um olhar montanha acima e, de espada na mão, se retiram pela estrada da montanha."
+
+msgid "黑冠道士爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "O taoísta do gorro negro se levanta, embainha a espada coberta de geada e, sem dizer uma palavra, recua escada de gelo acima."
+
+msgid "黑冠道士先后爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr "Os taoístas do gorro negro se levantam um após o outro, embainham as espadas cobertas de geada e, sem dizer uma palavra, recuam escada de gelo acima."
+
+msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "O bajulador se levanta, arranca da cintura a faixa de cânhamo, joga-a no chão e sai em disparada."
+
+msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr "Os bajuladores se levantam um após o outro, arrancam da cintura as faixas de cânhamo, jogam-nas no chão e saem em disparada."
+
+msgid "王府骑兵先后收了刀，拨转马头走了。"
+msgstr "Os ginetes do príncipe embainham os sabres um após o outro, viram os cavalos e se vão."
+
+msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "O espadachim de Daqin embainha a espada curta e, de escudo na mão, volta para o quarto do chefe."
+
+msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr "Os espadachins de Daqin embainham as espadas curtas um após o outro e, de escudo na mão, voltam para o quarto do chefe."

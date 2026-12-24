@@ -183,11 +183,13 @@ static func _knockout(session: WorldSessionController, character_id: StringName)
 	if npc == null:
 		return BattleKnockoutProjection.new()
 	var player: CharacterState = session.player_runtime().state
+	var spared: NpcHooks = npc.spared_hooks()
 	# The fight's clock in the real seconds the 战斗速度 makes of it; never 0 while it lies there.
 	return BattleKnockoutProjection.new(
 		maxi(1, ceili(BattlePace.real_seconds(npc.revive_in_ms / 1000.0))),
 		PlayerKillerReward.is_quest_target(player, npc.definition()),
 		PlayerKillerReward.is_own_master(player, npc.definition()),
+		spared != null and spared.spared_leave,
 	)
 
 

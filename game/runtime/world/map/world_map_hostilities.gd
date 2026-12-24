@@ -156,6 +156,10 @@ func after_fight() -> void:
 	for id: StringName in room_present.keys():
 		if encounter.participant_for(id) == null:
 			room_present.erase(id)
+	# Those who go are told once for each kind of them, in the order they stood in the fight: of
+	# several the card's `line_many`, of one its `line` (DECISIONS「退场的话」; before, each said the
+	# card's line, three 鬼卒 the same sentence three times, and most cards had none).
+	var going: Dictionary[String, Array] = {}
 	for participant: CombatParticipant in encounter.participants():
 		var npc: NpcRuntimeState = _map.npcs.find_resident_npc(participant.participant_id)
 		if npc == null:
@@ -164,9 +168,15 @@ func after_fight() -> void:
 		# One spared with `spared.leave` (NpcHooks) flees as the fight ends: gone for good.
 		if npc.has_flag(NpcDefinition.FLAG_LEAVES_WHEN_FREE) and npc.exists_in_map:
 			var hooks: NpcHooks = npc.definition().hooks()
-			if hooks != null and not hooks.spared_line.is_empty() and _map.hud() != null:
-				_map.hud().append_after_fight([ColoredLine.new(tr(hooks.spared_line), ColoredLine.PLAIN)])
+			if hooks != null and not hooks.spared_line.is_empty():
+				var kind: String = hooks.spared_line + "\n" + hooks.spared_line_many
+				if not going.has(kind):
+					going[kind] = [hooks, 0]
+				going[kind][1] += 1
 			_map.npcs.leave_for_good(npc)
+	if _map.hud() != null:
+		for told: Array in going.values():
+			_map.hud().append_after_fight([ColoredLine.new(tr((told[0] as NpcHooks).parting_line(told[1])), ColoredLine.PLAIN)])
 
 
 ## An NPC no longer on this map: it noticed nobody here.

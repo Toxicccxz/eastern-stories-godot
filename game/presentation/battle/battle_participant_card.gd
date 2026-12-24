@@ -271,7 +271,10 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		states.append(tr("死亡"))
 	elif unconscious:
 		states.append(tr("昏迷"))
-	if knockout != null:
+	if knockout != null and knockout.leaves:
+		# TRANSLATORS: a battle card's tag for one lying there whom 放过 sends away for good, in place of 约 N 秒后醒来. Keep it short.
+		states.append(tr("放过后会离开"))
+	elif knockout != null:
 		states.append(tr("约 {n} 秒后醒来").format({"n": knockout.revive_seconds}))
 	if not value.available and value.busy_value == 0 and not dead and not unconscious:
 		states.append(tr("无法行动"))
@@ -441,8 +444,12 @@ func _present_choice(value: BattleParticipantProjection, knockout: BattleKnockou
 	# TRANSLATORS: hover on 了结: {name} lies unconscious; the next blow of the player's side (theirs or what they called) kills them.
 	finish_button.tooltip_text = tr("了结{name}：下一招就会要了{name}的命。").format({"name": name})
 	spare_button.text = tr(SPARE_LABEL)
-	# TRANSLATORS: hover on 放过: nobody on the player's side strikes {name} again; they lie there and come to on their own.
-	spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": name})
+	if knockout.leaves:
+		# TRANSLATORS: hover on 放过 for one who leaves when spared: nobody on the player's side strikes {name} again; once this fight is over {name} goes and does not come back.
+		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。").format({"name": name})
+	else:
+		# TRANSLATORS: hover on 放过: nobody on the player's side strikes {name} again; they lie there and come to on their own.
+		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": name})
 
 
 ## 战斗演出 A: the rows the card shows — all six (the player's side: 精 · 神 and 内力; an enemy:

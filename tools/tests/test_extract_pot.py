@@ -220,14 +220,18 @@ class ContentTest(unittest.TestCase):
 
     def test_story_lines_written_for_a_moment(self) -> None:
         # 攻击 on one the story will not let the player fight, a watch's lines when it catches the
-        # player again, a trial's question and deed and its master's words, a helper leaving, an
-        # act's questions and answers, a landmark's guarded line; none of their marks or ids.
+        # player again, a trial's question and deed and its master's words, a helper leaving (one, and
+        # several together), what is told as one spared goes (one, and several), an act's questions
+        # and answers, a landmark's guarded line; none of their marks, moods or ids.
         catalog = extract_pot.Catalog()
         document = {
             "npcs": [{
                 "id": "native.npc.guard",
                 "fight_deferred": "你的手刚抬起来，四面的禁军已经拔了刀。",
                 "fights_beside_leaves": "{npc}收了刀，走了。",
+                "fights_beside_leaves_many": "禁军先后收了刀，走了。",
+                "spared": {"leave": True, "mark": "放过了禁军", "not_in_mood": "drunk", "drop": "native:city/pass",
+                           "line": "禁军爬起来走了。", "line_many": "禁军先后爬起来走了。"},
                 "watch": {"caught": {"again_mark": "被禁军拿过两回", "again_lines": ["禁军把你押回了侍卫营。"]}},
                 "trials": [{"confirm": "三鞭是真打。", "deed": "接下了三鞭", "relent_say": "我不用内力。",
                             "rest_say": "歇好了再来。", "unless_mark": "接过三鞭"}],
@@ -242,7 +246,8 @@ class ContentTest(unittest.TestCase):
         extract_pot.extract_content(document, "data/native/npcs.json", catalog)
         self.assertEqual(
             sorted(msgid for _, msgid in _ids(catalog)),
-            sorted(["你的手刚抬起来，四面的禁军已经拔了刀。", "{npc}收了刀，走了。", "禁军把你押回了侍卫营。", "三鞭是真打。",
+            sorted(["你的手刚抬起来，四面的禁军已经拔了刀。", "{npc}收了刀，走了。", "禁军先后收了刀，走了。",
+                    "禁军爬起来走了。", "禁军先后爬起来走了。", "禁军把你押回了侍卫营。", "三鞭是真打。",
                     "接下了三鞭", "我不用内力。", "歇好了再来。", "小的", "他叫道：认输了！", "头在哪里？", "在湖底。",
                     "僧人说：偷东西不好。"]),
         )
