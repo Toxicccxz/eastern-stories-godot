@@ -4,8 +4,8 @@ extends RefCounted
 ## 战斗决策层 2 (DECISIONS「战斗界面」): the one-word tags a battle card shows for the
 ## conditions of daemon/condition/ (ConditionIds), and what each means for the hover.
 ## ES2 shows a condition only through the line its daemon prints on each heart beat;
-## the tag and its words are presentation. No icon art yet: a word stands where an icon
-## will (owner, 包 2 Q2).
+## the tag and its words are presentation. Each has its small picture too (SIGNS, drawn
+## in 战斗界面重做 包 1); the card shows the word until the new interface takes its place.
 
 ## TRANSLATORS: the one-word tag of a condition on a battle card: poison (snake, rose, generic), drunk, 蒙汗药, 意寒掌's cold, bandaged.
 const LABELS: Dictionary[StringName, String] = {
@@ -16,6 +16,17 @@ const LABELS: Dictionary[StringName, String] = {
 	ConditionIds.SLUMBER_DRUG: "迷药",
 	ConditionIds.ICE_SHOCK: "冰",
 	ConditionIds.BANDAGED: "包扎",
+}
+
+## The small picture of each condition (BattlePictures): the three poisons share one.
+const SIGNS: Dictionary[StringName, StringName] = {
+	ConditionIds.POISON: &"sign:condition.poison",
+	ConditionIds.SNAKE_POISON: &"sign:condition.poison",
+	ConditionIds.ROSE_POISON: &"sign:condition.poison",
+	ConditionIds.DRUNK: &"sign:condition.drunk",
+	ConditionIds.SLUMBER_DRUG: &"sign:condition.drug",
+	ConditionIds.ICE_SHOCK: &"sign:condition.ice",
+	ConditionIds.BANDAGED: &"sign:condition.bandaged",
 }
 
 ## TRANSLATORS: what each condition does, for the card's hover; the numbers are the daemons' own (snake_poison.c, rose_poison.c, iceshock.c, drunk.c, slumber_drug.c, bandaged.c).
@@ -33,6 +44,11 @@ const DESCRIPTIONS: Dictionary[StringName, String] = {
 ## The tag for `condition_id`, "" for one the card does not show.
 static func label(condition_id: StringName) -> String:
 	return "" if not LABELS.has(condition_id) else TranslationServer.translate(LABELS[condition_id])
+
+
+## The picture for `condition_id`, &"" for one the card does not show.
+static func sign_of(condition_id: StringName) -> StringName:
+	return SIGNS.get(condition_id, &"")
 
 
 static func description(condition_id: StringName) -> String:

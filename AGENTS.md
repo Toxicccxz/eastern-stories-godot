@@ -292,11 +292,14 @@ python tools/ci/verify.py --godot <godot> --changed-since origin/main    # what 
 <godot> --headless --fixed-fps 60 --path game --script res://tests/run_suite.gd -- <res://tests/...test.gd> ...
 <godot> --headless --path game --editor --quit                            # parse/import check
 python tools/ci/start_smoke.py walk --godot <godot> [--maps a,b,c]        # windowed walkthrough, shots in build/walkthrough/
+python -m tools.ui.battle_pictures [--check | --preview <folder>]         # bake the battle's pictures from tools/ui/pictures/
 ```
 
 To look at any voxel map from the editor: open `res://tests/dev/voxel_preview.tscn` and press F6.
 To set up any fight (who, how many, which family, what level; played or run N times for a win rate):
 open `res://tests/dev/battle_lab.tscn` and press F6, or run `res://tests/dev/battle_lab/run_battle_lab.gd`.
+To look at the battle's pictures under the game's own names (a move's, a 绝招's, the signs): open
+`res://tests/dev/battle_pictures.tscn` and press F6; run with `-- --shots <folder>` it writes the sample sheets.
 
 Write logs and scratch output under `build/`, never the repository root or `game/`.
 
