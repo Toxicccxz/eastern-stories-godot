@@ -88,6 +88,14 @@
 					"target": {
 						"map": "village.main",
 						"zone": "village.lakeside"
+					},
+					"target_after": {
+						"mark": "取了黑木令",
+						"map": "cloud.yard_house",
+						"zone": "cloud.god2",
+						"npcs": [
+							"cloud.npc.god"
+						]
 					}
 				},
 				{

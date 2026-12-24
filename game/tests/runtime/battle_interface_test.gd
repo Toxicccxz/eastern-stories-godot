@@ -308,6 +308,7 @@ func _beats_panel(tree: SceneTree) -> void:
 	for move: CombatActionDefinition in moves:
 		projection.move_costs[move.action_id] = rules.cost_of_tag(move.tag)
 	projection.action_costs = {&"perform.counterattack": 2, CombatFleeTacticalPolicy.ACTION_ID: 1, CombatSurrenderTacticalPolicy.ACTION_ID: 0, recover: 1, refresh: 1}
+	projection.action_beats = {&"perform.counterattack": 2, CombatFleeTacticalPolicy.ACTION_ID: 1, CombatSurrenderTacticalPolicy.ACTION_ID: 0, recover: 2, refresh: 2}
 	panel.present(projection)
 	var order: Array[StringName] = panel.move_order()
 	check(order == ([&"es2:test/0", &"es2:test/2", &"es2:test/1", &"es2:test/3", &"es2:test/4", &"es2:test/5", &"es2:test/6", &"es2:test/7"] as Array[StringName]), "the moves stand in columns by tag (快 / 重 / 虚 / 守), each column in the set's order: %s" % str(order))
@@ -395,7 +396,8 @@ func _beats_panel(tree: SceneTree) -> void:
 		if (child as Button).visible:
 			row.append((child as Button).text)
 	check(row == ["封字诀", "运功", "逃跑", "投降"], "the order row: the perform by its own word, 运功, then 逃跑 and 投降: %s" % str(row))
-	check(panel.exert_items() == ([recover, refresh] as Array[StringName]) and not panel.exert_menu.disabled and panel.exert_menu.get_popup().is_item_disabled(1) and panel.exert_menu.get_popup().get_item_text(0) == "运功恢复气 · 1 拍", "both exerts in the menu, the one that cannot run greyed: %s" % panel.exert_menu.get_popup().get_item_text(0))
+	check(panel.exert_items() == ([recover, refresh] as Array[StringName]) and not panel.exert_menu.disabled and panel.exert_menu.get_popup().is_item_disabled(1) and panel.exert_menu.get_popup().get_item_text(0) == "运功恢复气 · 2 拍", "both exerts in the menu, each with the beats it takes in all, the one that cannot run greyed: %s" % panel.exert_menu.get_popup().get_item_text(0))
+	check(panel.exert_menu.get_popup().get_item_tooltip(0).ends_with("一共占 2 拍：出手 1 拍，之后自己还要忙 1 拍。"), "its hover says how much of that is the busy after it: %s" % panel.exert_menu.get_popup().get_item_tooltip(0))
 	var counter: Label = panel.action_buttons[&"perform.counterattack"].get_node("Cost") as Label
 	var surrender: Label = panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].get_node("Cost") as Label
 	check(counter.text == "2拍" and surrender.text.is_empty() and panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].theme_type_variation == &"ChipButton" and panel.first_action_button() == panel.action_buttons[&"perform.counterattack"], "an order's price in its corner; 投降 costs nothing and reads small; the first action is the row's first (the perform), not 逃跑")
@@ -404,9 +406,12 @@ func _beats_panel(tree: SceneTree) -> void:
 	panel._exert_chosen(0)
 	panel._exert_chosen(1)
 	check(chosen == ([recover] as Array[StringName]), "a 运功 item asks for its exert; a greyed one does nothing: %s" % str(chosen))
-	check(BattleActionPanel.own_busy_of(&"perform.hasten") == 2 and BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2) == "「玄羽乱舞」占 1 拍，出完你这回合没拍了；出手后自己要忙 2 拍", "玄羽乱舞 is priced 1, its busy 2 (the game's; hasten.c's 3) takes what is left, and it says so: " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2))
+	check(BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2) == "「玄羽乱舞」占 2 拍，出完你这回合没拍了", "玄羽乱舞 is priced 1 and takes 2 in all (its busy): " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 2))
+	check(BattleActionPanel.pointed_line("施法「紫光」", 1, 2, 2, 3) == "施法「紫光」占 3 拍，出完你这回合没拍了，他连出 2 拍；下回合起还要忙 1 拍", "a bolt takes 3: this round's two and one of the next: " + BattleActionPanel.pointed_line("施法「紫光」", 1, 2, 2, 3))
+	check(BattleActionPanel.pointed_line("施法「紫光」", 1, 1, 2, 3) == "施法「紫光」占 3 拍，出完你这回合没拍了，他连出 2 拍；下回合起还要忙 2 拍", "on the round's last beat two of the next: " + BattleActionPanel.pointed_line("施法「紫光」", 1, 1, 2, 3))
+	check(BattleActionPanel.pointed_line("恢复气", 1, 3, 2, 2) == "恢复气占 2 拍，出完还剩 1 拍", "with a won beat one is left: " + BattleActionPanel.pointed_line("恢复气", 1, 3, 2, 2))
 	check(BattleActionPanel.result_line(CombatEncounterScheduler.SPENT_BUSY, CombatMoveTags.GUARD) == "这一拍你在忙", "a beat lost to busy reads as such")
-	check(BattleActionPanel.pointed_line("「封」字诀", 2, 2, -1, 1) == "「封」字诀占 2 拍，出完你这回合没拍了", "a busy within the price is not mentioned")
+	check(BattleActionPanel.pointed_line("「封」字诀", 2, 2, -1, 2) == "「封」字诀占 2 拍，出完你这回合没拍了", "a busy within the price is not mentioned")
 	check(panel._queue.text == "等你出招", "the last row: 等你出招 alone: " + panel._queue.text)
 	check(panel.get_combined_minimum_size().y <= 240.0 and panel.get_combined_minimum_size().x <= 1256.0, "eight moves, the orders and the ring fit 1280×720's panel: %s" % panel.get_combined_minimum_size())
 	# Mid-round: a 虚 spent against his 守 (被克 on the ring), one beat left, the 重 moves 拍不够

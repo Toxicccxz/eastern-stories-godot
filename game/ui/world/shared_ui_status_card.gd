@@ -67,6 +67,7 @@ func refresh_exploration() -> void:
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	_ui.player_vitality_text.text = tr("、").join(_conditions.shown_names(state))
 	_ui.player_vitality_text.visible = not _ui.player_vitality_text.text.is_empty()
+	refresh_needs(state)
 	refresh_objective(state)
 	refresh_hour()
 	_ui.waits.refresh()
@@ -77,6 +78,24 @@ func refresh_exploration() -> void:
 	_ui.message_log.describe_new_zone()
 	_ui.message_log.refresh_toasts()
 	_presentation_layout.fit_bar()
+
+
+## 口渴 / 饿了 (DECISIONS「口渴和饿」): a word each while the player's water or food is low, in red
+## once it is gone; the hover has the number and what comes of it. Neither while their school feeds
+## them (a rest at home: 师门管茶饭), when all of it comes back.
+func refresh_needs(state: CharacterState) -> void:
+	var rows: Dictionary[StringName, Label] = {Supplies.WATER: _ui.player_thirst, Supplies.FOOD: _ui.player_hunger}
+	var fed: bool = _ui._session != null and _ui._session.rest_fed()
+	for supply: StringName in rows:
+		var how: Supplies.Level = Supplies.Level.ENOUGH if fed else Supplies.level(state, supply, _player.body_facts.body_weight)
+		var label: Label = rows[supply]
+		label.visible = how != Supplies.Level.ENOUGH
+		if not label.visible:
+			continue
+		label.text = Supplies.word(supply, how)
+		HudArt.tint(label, HudArt.RED if how == Supplies.Level.OUT else HudArt.PEN)
+		label.tooltip_text = "%s %d\n%s" % [StatCell.stat_name(supply), state.recovery.water if supply == Supplies.WATER else state.recovery.food, StatCell.stat_hint(supply)]
+	_ui.player_needs.visible = _ui.player_thirst.visible or _ui.player_hunger.visible
 
 
 ## The 目标 row (前两小时 A; 任务系统, owner Q1) while 目标提示 is on: the tracked quest's
@@ -91,6 +110,11 @@ func refresh_objective(state: CharacterState) -> void:
 	# TRANSLATORS: the status card's objective row (前两小时 A): {next} a guide chain's next step.
 	_ui.player_objective.text = "" if objective.is_empty() else tr("目标：{next}").format({"next": tr(objective)})
 	_ui.player_objective.visible = not objective.is_empty()
+	# Far too much for them yet: said in red under it (DECISIONS「目标标出适合的经验」).
+	var target: StoryQuestDefinition.Target = null if quest.is_empty() else StoryQuestLog.target(state, catalog.story_quests())
+	var suits: int = 0 if target == null else MapAtlas.beyond(catalog, state, target.map_id)
+	_ui.player_danger.text = "" if suits == 0 else tr("适合经验 {exp} 上下").format({"exp": suits})
+	_ui.player_danger.visible = suits > 0
 	# TRANSLATORS: the status card's advice row (任务系统): {next} a guide chain's next step while a quest holds 目标.
 	_ui.player_advice.text = "" if advice.is_empty() else tr("建议：{next}").format({"next": tr(advice)})
 	_ui.player_advice.visible = not advice.is_empty()

@@ -19,10 +19,18 @@ var targets_other: bool = false
 ## The file refuses in any fight with this line (heal.c): the battle panel shows the
 ## action greyed with it instead of letting it fail (owner, modern fixes II).
 var fight_refusal: String = ""
+## The busy the file leaves its user in when it has run in a fight (me->start_busy()), 0 for none:
+## it comes after the beat the exert is given in (DECISIONS「运功和法术占几拍」).
+var fight_busy: int = 0
 
 
 func exert(_context: ExertContext) -> bool:
 	return false
+
+
+## That busy with the numbers of the skill the exert is reached by (`exert_rules.<id>.numbers`).
+func busy_left(_numbers: Dictionary) -> int:
+	return fight_busy
 
 
 ## message_vision() as its actor sees it: $N is 你, and $P (its pronoun) too; `target` is

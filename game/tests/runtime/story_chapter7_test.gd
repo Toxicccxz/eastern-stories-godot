@@ -109,7 +109,7 @@ func _test_way_down(tree: SceneTree, session: WorldSessionController, raid: bool
 	var step: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest)
 	_check(step != null and step.step_id == &"hall" and StoryQuestLog.objective(state, quests).contains("两面大盾"), "%s: the way done; next 铁盾会's gate: %s" % [ledger, StoryQuestLog.objective(state, quests)])
 	var hall: StoryQuestDefinition.Target = StoryQuestLog.target(state, quests)
-	_check(hall != null and hall.zone_id == &"fanfang.bazaar_north", "%s: the marker moves to the lane's end" % ledger)
+	_check(hall != null and hall.zone_id == &"fanfang.hall" and hall.npc_ids == [&"native.npc.andun"], "%s: the marker moves to 安敦 behind the two shields" % ledger)
 	# Through the port to the bazaar: 卢卡 at the gate greets the player once.
 	_check(await MapPlaces.drive_through(tree, road, [&"fanfang.cliff_path", &"fanfang.cliff_foot"]), "%s: down the cliff road" % ledger)
 	var port: WorldMapController = await MapPlaces.go_to(tree, session, &"fanfang.dock")
@@ -582,7 +582,7 @@ func bazaar_gone(session: WorldSessionController) -> void:
 
 
 ## The 铜牒 read from the 背包: the five lines of the 封法 (HIW), 读过铜牒, the chapter's milestone and deed
-## (by the side), 番坊一章; the eighth chapter opens with its one step at the lakeside.
+## (by the side), 番坊一章; the eighth chapter opens with its first step in the middle of the lake.
 func _read_the_tablet(tree: SceneTree, session: WorldSessionController, map: WorldMapController, way: String) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var ui: SharedGameplayUI = session.shared_ui()
@@ -594,7 +594,7 @@ func _read_the_tablet(tree: SceneTree, session: WorldSessionController, map: Wor
 	session.record_journal()
 	_check(state.quests.has("main.chapter7#done") and state.marks.get("番坊一章", 0) == 1 and DeedLog.done(state, "从拜火祠取回了三百年前老兵刻下封法的铜牒"), "%s: the chapter done: 番坊一章, the deed" % way)
 	var eighth: StoryQuestDefinition = GameContent.catalog().story_quest(&"main.chapter8")
-	_check(eighth != null and eighth.requires == [&"main.chapter7"] and eighth.steps.size() == 6 and StoryQuestLog.current_step(state, eighth) != null and StoryQuestLog.objective(state, quests).contains("湖底") and StoryQuestLog.target(state, quests) != null and StoryQuestLog.target(state, quests).zone_id == &"village.lakeside", "%s: the eighth chapter open (第八章 A): 下湖底，看清封物: %s" % [way, StoryQuestLog.objective(state, quests)])
+	_check(eighth != null and eighth.requires == [&"main.chapter7"] and eighth.steps.size() == 6 and StoryQuestLog.current_step(state, eighth) != null and StoryQuestLog.objective(state, quests).contains("湖底") and StoryQuestLog.target(state, quests) != null and StoryQuestLog.target(state, quests).zone_id == &"village.lake", "%s: the eighth chapter open (第八章 A): 下湖底，看清封物: %s" % [way, StoryQuestLog.objective(state, quests)])
 	_check(not session.player_held_item_ids().is_empty() and session.player_held_item_ids().has(&"native:fanfang/bronze_tablet"), "%s: the tablet kept" % way)
 
 

@@ -79,14 +79,16 @@ func _test_errand(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_carried(session, SILVER) == silver_before + 1 and state.marks.get("脚钱", 0) == 1, "one 两 of silver, marked")
 	session.record_journal()
 	session.record_journal()
-	# The first arrival in 绮云镇 also ended the 新手链: only this chain's line is looked at.
+	# Only this chain's line is looked at.
 	var lines: Array[String] = _rewards(session).slice(rewards_before).filter(func(line: String) -> bool: return line.contains("雪亭驿的信"))
 	_check(state.journal.has("snow.letter/paid") and lines.size() == 1 and lines[0].begins_with("【历练】你了结了「雪亭驿的信」"), "the chain seen through, once: %s" % [lines])
-	# Both guide chains are seen through (the 新手链 ended with the first arrival in 绮云镇): no 目标.
-	_check(JournalLog.objective(state, GameContent.catalog().journal_chains()) == "" and JournalLog.finished(state, _chain(&"snow.newcomer")), "no next step left: " + JournalLog.objective(state, GameContent.catalog().journal_chains()))
+	# This chain is seen through; the 新手链 is not, 绮云镇 being reached with no master and nothing of
+	# it done (DECISIONS「引路指第一件没做的事」): its first thing is asked for again.
+	_check(JournalLog.finished(state, _chain(&"snow.letter")) and not JournalLog.finished(state, _chain(&"snow.newcomer")), "the letter is over, the 新手链 is not")
+	_check(JournalLog.objective(state, GameContent.catalog().journal_chains()) == "跟店小二打听「楼上」。", "back to the first thing not done: " + JournalLog.objective(state, GameContent.catalog().journal_chains()))
 	ui.refresh_exploration()
-	# 任务系统: the main quest 寻剑令 (begun with the waiter met, never followed here) still holds the row; no 建议 is left.
-	_check(ui.player_objective.text == "目标：跟店小二打听广场上的「官爷」。" and not ui.player_advice.visible, "the 目标 row is the main quest's alone: " + ui.player_objective.text)
+	# 任务系统: the main quest 寻剑令 (begun with the waiter met, never followed here) holds the 目标 row.
+	_check(ui.player_objective.text == "目标：跟店小二打听广场上的「官爷」。" and ui.player_advice.text == "建议：跟店小二打听「楼上」。", "the 目标 row is the main quest's, the 建议 the 新手链's: %s / %s" % [ui.player_objective.text, ui.player_advice.text])
 	map.select_npc(post.character_id)
 	said = map.ask_selected("送信")
 	_check(said.size() == 2 and said[1].contains("往后有信，还找你") and _carried(session, SILVER) == silver_before + 1, "asked again: no second payment: %s" % [said])

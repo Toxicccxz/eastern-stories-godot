@@ -2156,8 +2156,8 @@ msgstr "Cancel the queued action"
 msgid "现在没有可用的操作。"
 msgstr "No actions available right now."
 
-msgid "出手后自己要忙 {busy} 拍。"
-msgstr "Busy for {busy} after this."
+#~ msgid "出手后自己要忙 {busy} 拍。"
+#~ msgstr "Busy for {busy} after this."
 
 msgid "运功：选一项内功的用法。"
 msgstr "Exert: choose how to use a neigong."
@@ -2225,8 +2225,8 @@ msgstr "Opponent's out of beats—you have {left} left"
 msgid "他起手：%s"
 msgstr "Opponent opens with: %s"
 
-msgid "；出手后自己要忙 {busy} 拍"
-msgstr "; then busy for {busy}"
+#~ msgid "；出手后自己要忙 {busy} 拍"
+#~ msgstr "; then busy for {busy}"
 
 msgid "不够：{name}要 {cost} 拍，你还剩 {left} 拍"
 msgstr "Not enough: {name} needs {cost}, you have {left}"
@@ -2264,8 +2264,8 @@ msgstr "Ready"
 msgid "战斗记录"
 msgstr "Battle Log"
 
-msgid "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
-msgstr "The Wayward Tiger Roar costs {force} Inner Force. The roar wounds the Spirit of everyone here; anyone who can't withstand it—whoever they are—will try to kill you, and even a spar becomes a fight to the death.\nRoar anyway?"
+#~ msgid "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
+#~ msgstr "The Wayward Tiger Roar costs {force} Inner Force. The roar wounds the Spirit of everyone here; anyone who can't withstand it—whoever they are—will try to kill you, and even a spar becomes a fight to the death.\nRoar anyway?"
 
 msgid "在战斗中运功压制杀气，可能当场昏倒：以你现在的定力和内功，{odds}。昏倒以后，要杀你的人不会停手。\n确定要压制杀气吗？"
 msgstr "Suppressing your Bloodlust mid-fight may knock you out on the spot. With your Resolve and neigong as they are, {odds}. Once you're out, anyone trying to kill you won't stop.\nSuppress your Bloodlust?"
@@ -2582,14 +2582,14 @@ msgstr "Meditate on the Martial Arts page until your Inner Force reaches 10."
 msgid "你的内力练到了 10。"
 msgstr "Your Inner Force has reached 10."
 
-msgid "再切磋，再打坐：内力练到 25。"
-msgstr "Spar again, meditate again: get your Inner Force to 25."
+#~ msgid "再切磋，再打坐：内力练到 25。"
+#~ msgstr "Spar again, meditate again: get your Inner Force to 25."
 
 msgid "你的内力练到了 25。"
 msgstr "Your Inner Force has reached 25."
 
-msgid "向李教头讨教一场，然后打坐到内力 50。"
-msgstr "Ask Instructor Li for a bout, then meditate until your Inner Force reaches 50."
+#~ msgid "向李教头讨教一场，然后打坐到内力 50。"
+#~ msgstr "Ask Instructor Li for a bout, then meditate until your Inner Force reaches 50."
 
 msgid "你的内力练到了 50，够学封山剑法了。"
 msgstr "Your Inner Force has reached 50—enough to learn Empty Mountain Sword."
@@ -2609,8 +2609,8 @@ msgstr "You took a bounty off the board outside the Snow Pavilion Post Station."
 msgid "出镇南行，过卧龙岗，去绮云镇看看。"
 msgstr "Head south out of town, over Crouching Dragon Ridge, and have a look at Cloudweave Town."
 
-msgid "你第一次来到绮云镇。雪亭镇的头几天到此为止，往后的路自己走。"
-msgstr "You've reached Cloudweave Town for the first time. Your first days in Snow Pavilion end here—the road ahead is yours to walk."
+#~ msgid "你第一次来到绮云镇。雪亭镇的头几天到此为止，往后的路自己走。"
+#~ msgstr "You've reached Cloudweave Town for the first time. Your first days in Snow Pavilion end here—the road ahead is yours to walk."
 
 msgid "旅客"
 msgstr "Traveler"
@@ -2771,8 +2771,8 @@ msgstr "Spend {force} Inner Force and {sen} Spirit to pin your opponent with a s
 msgid "脱离战斗，回到{region}{room}（{mana} 法力，可能失败）"
 msgstr "Escape the fight and return to {room}, {region} ({mana} Arcane Power, may fail)"
 
-msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
-msgstr "Bind your opponent so they can't act for a while ({mana} Arcane Power, may fail)"
+#~ msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
+#~ msgstr "Bind your opponent so they can't act for a while ({mana} Arcane Power, may fail)"
 
 msgid "召来一名天将相助（{mana} 法力，可能失败）"
 msgstr "Summon a heavenly general to help ({mana} Arcane Power, may fail)"
@@ -2789,8 +2789,8 @@ msgstr "Wound their Spirit"
 msgid "伤对方的气"
 msgstr "Wound their Qi"
 
-msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
-msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail)"
+#~ msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
+#~ msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail)"
 
 msgid "你也上去和对手性命相搏，对手会反过来对你下杀手"
 msgstr "You join the fight to the death—your opponent will turn to kill you"
@@ -14708,8 +14708,8 @@ msgstr "The false seal and the missing people have all gone Beyond the Pass. Fir
 msgid "在关北救出了兵部工地上的民夫"
 msgstr "Saved the laborers at the Ministry of War's work site Beyond the Pass"
 
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。"
-msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin (the camp wants you on a captain's roll)."
+#~ msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。"
+#~ msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin (the camp wants you on a captain's roll)."
 
 msgid "严廷殷看了信：兵部的印是真的，令不是先帝的——这话他不敢说。他的印丢过一回，找回来了；那三天的事，军师比他清楚。"
 msgstr "Yan Tingyin reads the letter. The Ministry's seal is real, the decree isn't the late Emperor's—that he won't dare say. His own seal went missing once and turned up again; his adviser knows more than he does about those three days."
@@ -38471,8 +38471,8 @@ msgstr "During a fight the world stops, and each round waits for your move. In a
 msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
 msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
 
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
-msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Click \"Switch to Auto\" to let the fight run itself."
+#~ msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
+#~ msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Click \"Switch to Auto\" to let the fight run itself."
 
 msgid "识招"
 msgstr "Reading Moves"
@@ -42610,8 +42610,8 @@ msgstr "The first time you walk, talk or open the menu, the game stops and shows
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Hold {ui_cancel} to skip this step"
 
-msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
-msgstr "Words lit in lantern yellow are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
+msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "Words lit in vermilion are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
 
 msgid "；换了招，多得 1 拍（连）"
 msgstr "; a new move: +1 beat (Chain)"
@@ -46118,8 +46118,8 @@ msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats
 msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
 msgstr "This is you. When your Qi runs out, you fall. If you can't win, \"Flee\" is in the row below. Press {ui_accept} to go on."
 
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
-msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too. Press {ui_accept} to go on."
+#~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
+#~ msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too. Press {ui_accept} to go on."
 
 msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
 msgstr "Your opponent is down. \"Finish\" takes their life; \"Spare\" lets them live, and they hold no grudge."
@@ -50657,7 +50657,7 @@ msgid "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎�
 msgstr "No charm paper on the rim of the well, no sword to stand guard over you. Barefoot, bell in hand, she looks as if she's just walked across the water.\n"
 
 msgid "你问：「师叔，今夜练什么？」\n"
-msgstr "You ask, \"Martial Aunt, what shall we practice tonight?\"\n"
+msgstr "\"Martial Aunt, what shall we practice tonight?\" you ask.\n"
 
 msgid "你倒是勤勉。"
 msgstr "How diligent you are."
@@ -51170,7 +51170,7 @@ msgid "这一回，门开着。你还敢像那夜一样叫我么？"
 msgstr "This time the door is open. Do you still dare call me what you called me that night?"
 
 msgid "你隔着门槛，轻轻唤了一声玄照。\n"
-msgstr "Across the threshold you call softly, \"Xuanzhao.\"\n"
+msgstr "Across the threshold you softly call her name: \"Xuanzhao.\"\n"
 
 msgid "在。"
 msgstr "I am here."
@@ -51625,8 +51625,8 @@ msgstr "$N {N:draw|draws} the roar into a single thread and {N:send|sends} it st
 msgid "$N凝神守住了这一声。"
 msgstr "$N {N:resist|resists} the sound."
 
-msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
-msgstr "Roar as your foe winds up. Win the inner force contest to damage Spirit, interrupt the special and cost them a beat. Costs {force} Inner Force and {kee} Qi. Busy for {busy} beats. A block refunds half the Inner Force."
+#~ msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
+#~ msgstr "Roar as your foe winds up. Win the inner force contest to damage Spirit, interrupt the special and cost them a beat. Costs {force} Inner Force and {kee} Qi. Busy for {busy} beats. A block refunds half the Inner Force."
 
 msgid "孤亭剑泣"
 msgstr "The Sword Weeps Alone"
@@ -52309,8 +52309,8 @@ msgstr "Rest whenever you like: \"Rest Until Full\" on the Learn page and the Ma
 #~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
 #~ msgstr "Learn, Practice, Meditate, Contemplate and Cultivate can all be kept going (\"Keep...\"): when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you first choose the level to reach and the most Potential to spend; for Meditate, Contemplate and Cultivate, you first choose how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Practice stops whenever the art rises a level. Whenever you stop, you're told why."
 
-msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
-msgstr "Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. With \"Keep Learning\" you first choose the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short."
+#~ msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
+#~ msgstr "Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. With \"Keep Learning\" you first choose the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short."
 
 msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
 msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the cap rises; how high it can go depends on your Basic Neigong. The box beside it can be set to a number, and \"Keep Meditating\" stops when it gets there; \"To the limit\" goes on until the cap can rise no further."
@@ -54484,3 +54484,165 @@ msgstr "Lu Sun is still on his feet, his roll tucked inside his robe, his blade 
 
 msgid "六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\n"
 msgstr "The six officers are down, but their captain Pei Zhao is still on his feet, sword pointed at you. Fight first.\n"
+
+msgid "这一路有强人，先去淳风武馆拜师也不迟。"
+msgstr "There are robbers on this road. Find a master at Pure Wind Hall first; it can wait."
+
+msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+msgstr "Take a bamboo sword from the Armory north of the training ground and equip it."
+
+msgid "向柳淳风请教基本内功和封山派内功。"
+msgstr "Ask Liu Chunfeng to teach you Basic Neigong and Empty Mountain Force."
+
+msgid "到武学页点开「封山派内功」，把它激发为内功。"
+msgstr "On the Martial Arts page, open \"Empty Mountain Force\" and apply it to Neigong."
+
+msgid "把基本内功请教到 3 级，再打坐到内力 25。"
+msgstr "Learn Basic Neigong up to level 3, then meditate until your Inner Force reaches 25."
+
+msgid "把基本内功请教到 5 级，再打坐到内力 50。中间不妨找李教头讨教一场。"
+msgstr "Learn Basic Neigong up to level 5, then meditate until your Inner Force reaches 50. In between, you might ask Instructor Li for a bout."
+
+msgid "你第一次来到绮云镇。"
+msgstr "You've reached Cloudweave Town for the first time."
+
+msgid "雪亭镇的头几天到此为止，往后的路自己走。"
+msgstr "Your first days in Snow Pavilion end here—the road ahead is yours to walk."
+
+msgid "激发{skill}：{why}"
+msgstr "Apply {skill}: {why}"
+
+msgid "练习{skill}：{why}"
+msgstr "Practice {skill}: {why}"
+
+msgid "向{teacher}请教{skill}：{why}"
+msgstr "Ask {teacher} to teach you {skill}: {why}"
+
+msgid "打坐：{why}"
+msgstr "Meditate: {why}"
+
+msgid "冥思：{why}"
+msgstr "Contemplate: {why}"
+
+msgid "{art}要内力上限 {need}：得先找人学一门内功心法"
+msgstr "{art} needs a max Inner Force of {need}: first find someone to teach you a neigong"
+
+msgid "潜能用完了：切磋、办差都能得，得了再去请教"
+msgstr "You're out of Potential: earn more from spars and errands, then go back to learning"
+
+msgid "{skill}再往上要实战经验 {need}：先去切磋、办差"
+msgstr "{skill} needs {need} Combat Experience to go higher: go spar or run errands first"
+
+msgid "{skill}眼下还不行：{why}"
+msgstr "{skill} is out of reach for now: {why}"
+
+msgid "{art}要内力上限 {need}"
+msgstr "{art} needs a max Inner Force of {need}"
+
+msgid "{art}要法力上限 {need}"
+msgstr "{art} needs a max Arcane Power of {need}"
+
+msgid "最大内力到了瓶颈（{cap}）"
+msgstr "Max Inner Force has hit its limit ({cap})"
+
+msgid "{art}要它先到 {need} 级"
+msgstr "{art} needs it at level {need} first"
+
+msgid "{art}要它先涨上去"
+msgstr "{art} can't grow until it does"
+
+msgid "{art}要配着它练"
+msgstr "{art} can only be practiced with it applied"
+
+msgid "学会了才能激发{art}"
+msgstr "{art} can't be applied until you know it"
+
+msgid "口渴"
+msgstr "Thirsty"
+
+msgid "口渴难耐"
+msgstr "Parched"
+
+msgid "饿了"
+msgstr "Hungry"
+
+msgid "饿得发慌"
+msgstr "Starving"
+
+msgid "你口干舌燥，精、气、神都不再恢复：先找水喝。"
+msgstr "Your mouth is bone dry. Essence, Qi and Spirit won't come back: find something to drink."
+
+msgid "你饿得发慌，{what}不再恢复：先找点吃的。"
+msgstr "You're faint with hunger. Your {what} won't come back: find something to eat."
+
+msgid "一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。"
+msgstr "Takes {all} beats in all: {cost} to do it, then you're busy for {busy} more."
+
+msgid "；下回合起还要忙 {more} 拍"
+msgstr "; busy for {more} more from next round"
+
+msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气。被守住只退一半内力。"
+msgstr "Roar as your foe winds up. Win the inner force contest to damage Spirit, interrupt the special and cost them a beat. Costs {force} Inner Force and {kee} Qi. A block refunds half the Inner Force."
+
+msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败；被他挣脱，自己还要忙 1 拍）"
+msgstr "Bind your opponent so they can't act for a while ({mana} Arcane Power, may fail; if they break free, you're busy for 1 beat)"
+
+msgid "天邪虎啸要耗 {force} 点内力，一共占你 {beats} 拍：这几拍里你出不了手，也难躲难架。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
+msgstr "The Wayward Tiger Roar costs {force} Inner Force and takes {beats} of your beats in all: through them you can't strike, and you can hardly dodge or parry. The roar wounds the Spirit of everyone here; anyone who can't withstand it—whoever they are—will try to kill you, and even a spar becomes a fight to the death.\nRoar anyway?"
+
+msgid "关键时停：连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。点一下改成「逐拍手动」，每一拍都等你选招。"
+msgstr "Key pauses: Auto plays your beats one after another and stops for you when you're in danger, gain a beat or change targets. Click to switch to \"By beat\", where every beat waits for your move."
+
+msgid "逐拍手动：每一拍都等你选招。点一下改成「关键时停」，由连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。"
+msgstr "By beat: every beat waits for your move. Click to switch to \"Key pauses\", where Auto plays your beats one after another and stops for you when you're in danger, gain a beat or change targets."
+
+msgid "先向师父学一门内功心法，激发了才能打坐。"
+msgstr "Learn a neigong from your Shifu first; once it's applied you can meditate."
+
+msgid "先把{skill}激发为内功，才能打坐。"
+msgstr "Apply {skill} to Neigong first; then you can meditate."
+
+msgid "先学会基本内功，打坐才长得了内力。"
+msgstr "Learn Basic Neigong first; without it, meditating can't raise your Inner Force."
+
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。动起手来换一次占一拍。"
+msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Changing stance in a fight takes a beat."
+
+msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Exerting, casting and specials take beats too; the button says how many in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
+
+msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
+msgstr "If you'd rather not click beat by beat, press the big button beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you, and the button turns to \"Continue\". While it's fighting, the button says \"Take over\"; one press stops it."
+
+msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
+msgstr "\"Rush\", \"Play safe\" and \"Adapt\" set how it chooses moves; switch whenever you like, at no cost in beats. Click \"Key pauses\" at the top right to make it \"By beat\", and every beat waits for your choice."
+
+msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
+msgstr "\"Full auto\" is another matter: it makes its own moves and doesn't stop even in danger. Only \"Switch to Manual\" hands the fight back to you."
+
+msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+msgstr "This big button says \"Fight\" or \"Continue\": press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. While it's fighting it says \"Take over\"; one press hands the fight back to you. Press {ui_accept} to put this tip away."
+
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
+msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too; each one says how many beats it takes in all. Press {ui_accept} to go on."
+
+msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
+msgstr "Learning costs Essence and Potential. Pick a path, press \"Read the Slip\", set the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short. To choose art by art, open \"I'll Divide It Myself\"."
+
+#~ msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上没有你，进不了帅帐：先去营火区南边的营帐，给大队长三十两。"
+#~ msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin. You're not on the roll, so his tent is closed to you: first go to the tent south of the Campfire Ground and give the captain thirty taels."
+
+msgid "{art}要配着它练，换过去现有的内力会清空"
+msgstr "{art} can only be practiced with it applied, and switching empties your Inner Force"
+
+msgid "{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）"
+msgstr "{hurts} ({mana} Arcane Power, {sen} Spirit, may fail; if it does, you aren't busy afterwards)"
+
+msgid "名册上有你"
+msgstr "Your name is on the roll"
+
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上还没有你的话，先去营火区南边的营帐，给大队长三十两，才进得了帅帐。"
+msgstr "Take Cheng Buping's letter to the camp at Camelback Pass and show it to the Guardian General, Yan Tingyin. If you're not on the roll yet, his tent is closed to you: first go to the tent south of the Campfire Ground and give the captain thirty taels."
+
+msgid "那件事做完了，指路收起。"
+msgstr "That's done. Guide off."

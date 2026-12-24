@@ -4,8 +4,8 @@ extends Control
 ## Session-owned projection/intent adapter. Never executes or advances combat.
 signal intent_submitting
 
-# TRANSLATORS: asked before 天邪虎啸 (roar.c) in a fight: everyone here who does not withstand it turns on the player to the death; {force} the 内力 it costs.
-const ROAR_QUESTION: String = "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
+# TRANSLATORS: asked before 天邪虎啸 (roar.c) in a fight: everyone here who does not withstand it turns on the player to the death; {force} the 内力 it costs, {beats} the moves (拍) it takes in all.
+const ROAR_QUESTION: String = "天邪虎啸要耗 {force} 点内力，一共占你 {beats} 拍：这几拍里你出不了手，也难躲难架。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
 # TRANSLATORS: asked before 压制杀气 (powerfade.c) in a fight; {odds} is how likely the player is to fall unconscious (约有 6 成会昏倒).
 const POWERFADE_QUESTION: String = "在战斗中运功压制杀气，可能当场昏倒：以你现在的定力和内功，{odds}。昏倒以后，要杀你的人不会停手。\n确定要压制杀气吗？"
 # TRANSLATORS: asked before 召天将 (saveme.c) in a spar: the soldier kills the sparring partner, who kills it back; its kills count as the player's (combatd.c killer_reward()); {mana} 法力 and {sen} 神 it costs.
@@ -106,6 +106,9 @@ const STILL_TAIL_SECONDS: float = 0.05
 ## lines left told, the autosave moment kept); not in its first moments, so a key still held
 ## from the last blow does not pass the result unseen.
 const SKIP_GUARD_SECONDS: float = 0.3
+## The picture at rest after 连战 stopped, the button is 接管 this much longer (_settle_flow()): a
+## press already on its way still stops the fight, not sends it on.
+const SETTLE_SECONDS: float = 0.25
 var _hold_age: float = 0.0
 var _held_result: String = ""
 ## The finished spar's summary, shown with the result (SparSummaryPanel).
@@ -187,6 +190,12 @@ var _saved_focus: WeakRef
 var action_panel: BattleActionPanel
 var flow_bar: BattleFlowBar
 var _flow := CombatBattleFlow.new()
+## DECISIONS「画面停下，钮才变「继续」」 (_settle_flow()): 连战 ran at the last look; it has stopped and
+## the picture is not at rest yet (for how much longer, once it is); 接管 was pressed meanwhile.
+var _flow_ran: bool = false
+var _settling: bool = false
+var _settle_left: float = 0.0
+var _taken_over: bool = false
 var _mode_button: Button
 var _speed_button: Button
 var _speed_before: int = -1
@@ -244,6 +253,7 @@ func _process(delta: float) -> void:
 	if _opening_pending and _projection.active:
 		_opening_pending = false
 		_start_opening()
+	_settle_left -= delta
 	refresh_projection()
 	_tell_lines(delta)
 	_arm_choice(delta)
@@ -847,6 +857,10 @@ func refresh_projection() -> void:
 	var changed: bool = _displayed_id != _projection.encounter_id
 	if changed:
 		_restore_speed()
+		# What 连战 was at in the last fight is over with it: this one opens on 开战.
+		_flow_ran = false
+		_settling = false
+		_taken_over = false
 		if not _projection.active:
 			_flow.clear()
 			flow_bar.set_alpha(0.0)
@@ -2104,11 +2118,15 @@ func given_way() -> bool:
 func awaits_move() -> bool:
 	if not is_visible_in_tree() or not _projection.active or not _projection.turns_offered or not _projection.manual or not _projection.waiting:
 		return false
-	if _opening_pending or opening.running() or versus.showing() or _holding():
-		return false
-	if _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling():
+	if _opening_pending or opening.running() or versus.showing() or _holding() or _telling():
 		return false
 	return not action_panel.is_asking() and not action_panel.menu_open() and not log_panel.visible and not _awaiting_choice()
+
+
+## The picture still tells the round: the panel away for its blows or on its way back, lines
+## waiting their turn, a blow or a stamp still in its swing.
+func _telling() -> bool:
+	return _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling()
 
 
 ## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
@@ -2117,6 +2135,12 @@ func choice_card() -> BattleParticipantCard:
 	if not is_visible_in_tree() or not _awaiting_choice() or not is_instance_valid(_wired_choice) or not _wired_choice.choice_row.is_visible_in_tree():
 		return null
 	return _wired_choice
+
+
+## 新手提示 B: the big button beside the moves while it reads 开战, 继续 or 接管, or null (no 连战 in
+## this fight; or every beat waits for the player, 逐拍手动, and it reads 连战).
+func flow_button() -> Button:
+	return action_panel.flow_button if _flow.available and not _flow.manual else null
 
 
 ## 新手提示 B: the side panels' cards (0: the player's, 1: the other side's in focus), or null.
@@ -2375,7 +2399,7 @@ func _question_for(id: StringName) -> PackedStringArray:
 	match CombatExertTacticalPolicy.function_for(id):
 		&"roar":
 			if RoarExertFunction.would_run(state, true):
-				return PackedStringArray([tr(ROAR_QUESTION).format({"force": RoarExertFunction.COST}), "发出虎啸"])
+				return PackedStringArray([tr(ROAR_QUESTION).format({"force": RoarExertFunction.COST, "beats": _projection.action_beats.get(id, 1 + RoarExertFunction.BUSY)}), "发出虎啸"])
 		&"powerfade":
 			var chance: float = PowerfadeExertFunction.faint_chance(_session.martial_arts().force_level(), state.attributes.composure)
 			if PowerfadeExertFunction.would_run(state) and chance > 0.0:
@@ -2634,10 +2658,35 @@ func _deck_top() -> float:
 	return (flow_bar if flow_bar.visible else action_panel).get_global_rect().position.y
 
 
+## DECISIONS「画面停下，钮才变「继续」」: 连战 stops in the fight's time and the picture tells the round
+## after it. Until it has, the button stays 接管: whoever reaches for it means to stop, and stopped
+## it is. A round the player ordered by hand has nothing to take over.
+func _settle_flow() -> void:
+	if _flow.running:
+		_flow_ran = true
+		_settling = false
+		# Asked for before the fight could stop: the button rests from the press on.
+		_taken_over = _flow.takeover
+		return
+	if _flow_ran:
+		_flow_ran = false
+		_settling = _telling()
+		_taken_over = _taken_over and _settling
+	if _settling and _telling():
+		_settle_left = SETTLE_SECONDS
+	if _settling and (_settle_left <= 0.0 or not _flow.available or _flow.manual or _flow.reason.is_empty()):
+		_settling = false
+		_taken_over = false
+
+
 func _present_flow() -> void:
+	_settle_flow()
 	_mode_button.visible = _flow.available
 	_mode_button.text = tr("逐拍手动") if _flow.manual else tr("关键时停")
-	_mode_button.tooltip_text = tr("逐拍手动") if not _flow.manual else tr("关键时停")
+	# TRANSLATORS: hover of the battle's mode button while it reads 关键时停 (the exchange goes on by itself, 连战, and stops at what matters).
+	_mode_button.tooltip_text = tr("关键时停：连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。点一下改成「逐拍手动」，每一拍都等你选招。") if not _flow.manual else tr(
+		# TRANSLATORS: hover of the battle's mode button while it reads 逐拍手动 (every move waits for the player's choice).
+		"逐拍手动：每一拍都等你选招。点一下改成「关键时停」，由连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。")
 	_speed_button.text = [tr("慢速"), tr("常速"), tr("快速")][BattlePace.speed]
 	_speed_button.tooltip_text = tr("战斗速度")
 	flow_bar.present(_projection, _flow, _portrait_of, _room_width, _compact)
@@ -2647,11 +2696,11 @@ func _present_flow() -> void:
 	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"held"]:
 		if _flow.manual and not _flow.takeover:
 			label = tr("连战")
-		elif _flow.running or _flow.takeover:
+		elif _flow.running or _flow.takeover or _settling:
 			label = tr("接管")
 		else:
 			label = tr("继续") if _flow.started else tr("开战")
-	action_panel.set_flow(label, not _flow.takeover and (_flow.running or _flow.waiting))
+	action_panel.set_flow(label, not _flow.takeover and not _taken_over and (_flow.running or _flow.waiting))
 	if _projection.turns_offered and not _compact and _projection.completion_outcome < 0:
 		_motto.visible = true
 		_motto.text = tr("第 %d 回合") % _projection.round_number
@@ -2680,8 +2729,12 @@ func _prefer_holds(on: bool) -> void:
 func _flow_pressed() -> void:
 	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
 		return
-	if _flow.running:
+	if _settling:
+		# Stopped already; the button rests till the picture does.
+		_taken_over = true
+	elif _flow.running:
 		_flow.request_takeover()
+		_taken_over = true
 	else:
 		_flow.set_manual(false)
 		_flow.resume()

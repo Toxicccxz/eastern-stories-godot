@@ -23,8 +23,15 @@ var player_vitality_value: Label
 var player_spirit: ProgressBar
 var player_spirit_text: Label
 var player_vitality_text: Label
+## Under it, while the player's water or food runs low (DECISIONS「口渴和饿」): a word each, red
+## once it is gone.
+var player_needs: Control
+var player_thirst: Label
+var player_hunger: Label
 ## The 目标 row (前两小时 A): the tracked quest's step (任务系统), else a guide chain's next step.
 var player_objective: Label
+## Under it, in red: the experience the place it leads to suits, while the player has far less.
+var player_danger: Label
 ## The 建议 row under it (任务系统, owner Q1): the guide chain's next step while a quest holds 目标.
 var player_advice: Label
 ## The 风 row (第十章 A, DECISIONS「风」): where a guiding wind comes from; hidden off its zones.
@@ -296,8 +303,10 @@ func _ready() -> void:
 ## With no speaker (an item's act: the golden rope, a letter) they are the game's own
 ## message, toasted as ever — unless a room's own command is being told as a scene (过场演出
 ## 房间动作; DECISIONS「房间动作当过场」): then what nobody says is read in the dialogue box too, a
-## page a line, under no name.
-func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false) -> void:
+## page a line, under no name. DECISIONS「长话进对话框」: so is what someone says to the player that is
+## more than a glance takes in; a 喝令 (`alert`), what is only overheard (`chat`) and a guard's word to
+## one walking past (`passing`) never are.
+func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false, chat: bool = false, passing: bool = false) -> void:
 	if speaker == null and _teller() != WorldMapNpcLife.ACT_TELLER:
 		message_log.append_colored_lines(lines)
 		_pass_pages(lines)
@@ -315,10 +324,12 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 				pages[line.text] = []
 			pages[line.text].append(line.beat)
 	var teller: StringName = _teller()
+	if teller.is_empty() and not alert and not chat and not passing and GameContent.catalog().pacing().feel.reads_in_box(spoken):
+		teller = WorldDialogueBox.PAGED_ACT
 	# What is read in the box is lit in 消息 too; a bubble's line is not (DECISIONS「关键信息高亮」).
 	message_log.append_speech(lines, not teller.is_empty())
 	if teller.is_empty():
-		speech_bubbles.say(speaker, spoken, alert)
+		speech_bubbles.say(speaker, spoken, alert, chat)
 		_pass_pages(lines)
 	else:
 		var keys: Array[Array] = []
@@ -335,8 +346,14 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 
 
 ## A paged act: log the line now, open its page once the act reaches the choice or ends.
-## Capture the face for this page now, even if the clock passes dawn before it shows.
+## Capture the face for this page now, even if the clock passes dawn before it shows. With no
+## `speaker` it is what happens, told by nobody.
 func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine, outfit: String, expression: String) -> Callable:
+	if speaker == null:
+		message_log.append_speech([line], true)
+		var told: Array[String] = [line.text]
+		var lit: Array[Array] = [line.keys]
+		return dialogue_box.say.bind("", told, WorldDialogueBox.PAGED_ACT, null, lit)
 	var name_shown: String = tr(speaker.definition().display_name)
 	var id: String = PersonPortraits.npc_id(speaker, _session, outfit)
 	var portrait: Texture2D = PersonPortraits.bust(id, PersonPortraits.expression(speaker) if expression.is_empty() else expression)
@@ -498,6 +515,21 @@ func rest(after: Callable = Callable()) -> String:
 ## Where the status card is on the screen (what overlays keep clear of).
 func card_rect() -> Rect2:
 	return _presentation_layout.bar.get_global_rect()
+
+
+## Where the HUD has words over the map now: the status card, the room's text, the toasts, a growth paper. What
+## is said over a head keeps clear of them (WorldSpeechBubbles).
+func word_rects() -> Array[Rect2]:
+	var wanted: Array[Rect2] = [card_rect() if _presentation_layout.bar.modulate.a > 0.0 else Rect2(), _presentation_layout.toasts.standing_rect()]
+	if is_instance_valid(view_overlay):
+		wanted.append(view_overlay.room_rect())
+	if is_instance_valid(growth_moments):
+		wanted.append(growth_moments.paper_rect())
+	var rects: Array[Rect2] = []
+	for rect: Rect2 in wanted:
+		if rect.has_area():
+			rects.append(rect)
+	return rects
 
 
 ## A panel (a shop, a question, 打听) has the shared frame.
@@ -1014,6 +1046,7 @@ func _build_menu() -> void:
 		menu.show_tab(GameMenu.Tab.MAP, true)
 		if menu.current_tab() == GameMenu.Tab.MAP:
 			map_page.show_place(target.map_id)
+	quest_page.point_the_way = _point_the_way
 	# The log stands in the page's own recess, shown by its row (消息记录).
 	_presentation_layout.messages.reparent(quest_page.log_well, false)
 	_presentation_layout.messages.show()
@@ -1118,6 +1151,7 @@ func menu_tab_shown(tab: int) -> void:
 		GameMenu.Tab.JOURNAL:
 			if _session != null:
 				_session.record_journal()
+			quest_page.follower_goal = null if _session == null else WorldLeftBehind.follower_goal(_session)
 			quest_page.fill(null if _player == null else _player.state, _player_respect(), _task_lines(), Callable() if _session == null else _session.quest_condition_test(), _left_behind_lines())
 			if not _journal_refilled:
 				quest_page.play_open()
@@ -1128,6 +1162,8 @@ func menu_tab_shown(tab: int) -> void:
 			var location: WorldLocationState = null if _player == null else _player.world_location()
 			map_page.left_behind = [] if _session == null else WorldLeftBehind.marks(_session)
 			map_page.follower_goal = null if _session == null else WorldLeftBehind.follower_goal(_session)
+			var map: WorldMapController = null if _session == null else _session.active_map() as WorldMapController
+			map_page.walker = null if map == null else map.acts.walker()
 			map_page.fill(null if _player == null else _player.state, &"" if location == null else location.map_id, &"" if location == null else location.zone_id)
 		GameMenu.Tab.STANDING:
 			if _session != null:
@@ -1137,6 +1173,19 @@ func menu_tab_shown(tab: int) -> void:
 			if _session != null:
 				_session.record_journal()
 			codex_page.fill(null if _player == null else _player.state)
+
+
+## The 任务 page's 指路: the marker in the world leads to `target`; null takes it back.
+func _point_the_way(target: StoryQuestDefinition.Target) -> void:
+	if _player == null:
+		return
+	if target == null:
+		MapAtlas.point_to(_player.state, &"")
+		append_colored_lines([ColoredLine.new(tr("已取消指路。"))])
+		return
+	MapAtlas.point_to(_player.state, target.map_id, target.zone_id)
+	var zone: ZoneDefinition = GameContent.catalog().zone(target.zone_id)
+	append_colored_lines([ColoredLine.new(tr("已指路：{place}").format({"place": "" if zone == null else tr(zone.display_name)}))])
 
 
 ## Every page hides (another tab, the menu closed): the 背包 no longer counts as open.
@@ -1580,5 +1629,5 @@ func is_asking() -> bool:
 
 ## A question with several answers from `speaker` (an act's `questions`): `on_chosen` gets the
 ## index picked, 走开 runs `on_cancel` (SharedUiQuestions.ask_choices()).
-func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = []) -> void:
-	questions.ask_choices(speaker, text, choices, on_chosen, on_cancel, greyed)
+func ask_choices(speaker: NpcRuntimeState, text: String, choices: Array[String], on_chosen: Callable, on_cancel: Callable = Callable(), greyed: Array[int] = [], in_box: bool = false) -> void:
+	questions.ask_choices(speaker, text, choices, on_chosen, on_cancel, greyed, in_box)

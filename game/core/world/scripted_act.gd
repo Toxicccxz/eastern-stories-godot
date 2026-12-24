@@ -511,6 +511,14 @@ func moves_player() -> bool:
 	return steps.any(func(step: Step) -> bool: return step.kind == Kind.MOVE)
 
 
+## The zone the first such step puts them in; "" when none does.
+func moves_to() -> StringName:
+	for step: Step in steps:
+		if step.kind == Kind.MOVE and not step.zone_id.is_empty():
+			return step.zone_id
+	return &""
+
+
 ## Whether a step hurts, poisons, attacks or moves the player (a greeting that does so keeps
 ## ES2's second to walk past: DECISIONS「响应性」).
 func harms_player() -> bool:

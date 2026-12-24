@@ -22,6 +22,7 @@ var _act: RoomActDefinition
 var _arrival_spawn_id: StringName
 var _knock: KnockDefinition
 var _keeper_spawn_id: StringName
+var _sought_in: StringName
 
 var service_id: StringName:
 	get:
@@ -69,6 +70,12 @@ var knock: KnockDefinition:
 var keeper_spawn_id: StringName:
 	get:
 		return _keeper_spawn_id
+## Native (DECISIONS「箭头指走得通的路」): the zone the quest marker names instead of this spot when the
+## way goes by it, because finding the spot is what one does there (寻风地带's hollow where the wind
+## stands still). "" when the marker stands over it.
+var sought_in: StringName:
+	get:
+		return _sought_in
 
 
 func _init(
@@ -110,6 +117,7 @@ static func from_record(reader: ContentRecordReader) -> ServiceDefinition:
 	if knock_record != null:
 		definition._knock = KnockDefinition.from_record(knock_record)
 	definition._keeper_spawn_id = StringName(reader.text("keeper", ""))
+	definition._sought_in = StringName(reader.text("sought_in", ""))
 	reader.finish()
 	if (definition.kind == &"knock") != (definition._knock != null):
 		reader.fail("knock", "a knock service and only one has its door")
@@ -136,4 +144,5 @@ func with_map(map_id: StringName) -> ServiceDefinition:
 	copy._arrival_spawn_id = _arrival_spawn_id
 	copy._knock = _knock
 	copy._keeper_spawn_id = _keeper_spawn_id
+	copy._sought_in = _sought_in
 	return copy

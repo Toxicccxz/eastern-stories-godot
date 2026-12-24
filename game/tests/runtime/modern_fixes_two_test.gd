@@ -177,7 +177,7 @@ func _test_battle_actions(session: WorldSessionController) -> void:
 	var heal: Array = ui.action_panel.action_by_label("运功疗伤")
 	var recover: Array = ui.action_panel.action_by_label("运功恢复气")
 	_check(not heal.is_empty() and heal[1] and heal[2] == "战斗中运功疗伤？找死吗？", "运功疗伤 greyed with heal.c's line")
-	_check(not recover.is_empty() and not recover[1] and recover[2] == "运功恢复气：用 20 点内力恢复气", "运功恢复气's hover: " + ("" if recover.is_empty() else recover[2]))
+	_check(not recover.is_empty() and not recover[1] and recover[2] == "运功恢复气：用 20 点内力恢复气\n一共占 2 拍：出手 1 拍，之后自己还要忙 1 拍。", "运功恢复气's hover, and what it takes (DECISIONS「运功和法术占几拍」): " + ("" if recover.is_empty() else recover[2]))
 	if not heal.is_empty():
 		ui.action_panel.choose_action(heal[0])
 	ui.refresh_projection()

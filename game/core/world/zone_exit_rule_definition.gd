@@ -117,6 +117,17 @@ var counts_tries: bool:
 var asks: bool:
 	get: return condition == Condition.ASK
 
+## A gate stays shut to whoever it does not suit until something about them changes, so whoever
+## shows the way must reckon with it (WorldWays). The other rules are over in a moment (luck on the moss, a
+## weapon to put away, the 瓜农 who holds a thief, a road to be tried five times) or stop nobody.
+var gate: bool:
+	get: return condition in [Condition.COMBAT_EXP_BELOW, Condition.NOT_APPRENTICE_OF, Condition.NOT_FAMILY, Condition.ASK, Condition.NO_MARK, Condition.ALWAYS]
+
+## A gate about who one is — whose disciple, of which school, man or woman — and not about
+## something still to be done.
+var about_who: bool:
+	get: return condition in [Condition.NOT_APPRENTICE_OF, Condition.NOT_FAMILY, Condition.ASK]
+
 
 ## What a rule looks at when the player tries to leave. `draw` is MudOS random(n) on
 ## the world's interaction stream; kar_slip draws once each time its rule is asked.

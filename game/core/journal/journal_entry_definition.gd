@@ -3,9 +3,8 @@ extends RefCounted
 
 ## One line of a story chain on the 任务 page (data/common/journal.json): what happened, or
 ## what someone said, recorded the first time its condition holds and kept from then on
-## (owner, 界面重构 Q3: only what has happened, no hints of what comes next). A guide
-## chain's entry (JournalChainDefinition.guide; DECISIONS「新手链与当前目标」) may add `next`:
-## the one line the status card's 目标 row and the entry's toast show, never the 任务 page.
+## (owner, 界面重构 Q3: only what has happened, no hints of what comes next). What a guide
+## chain asks for next is its own list (JournalChainDefinition.Advice).
 
 enum When {
 	## CharacterState.marks has `key`.
@@ -26,7 +25,7 @@ enum When {
 	EXP_AT_LEAST,
 	## Native: skill `key` is at level `amount` or above.
 	SKILL_AT_LEAST,
-	## Native: the player is of family `key` (FamilyState.family_id).
+	## Native: the player is of family `key` (FamilyState.family_id), or of one at all (ANY_FAMILY).
 	FAMILY,
 	## Native (前两小时 D): the player heard NPC `key` chat a line containing `topic` (in the
 	## world or in a fight; recorded as it is said).
@@ -72,6 +71,13 @@ enum When {
 	## 加力 counts for strength) is `amount` or more — `attribute_at_least`: {attribute, amount}.
 	## A cart is lifted by one strong enough.
 	ATTRIBUTE_AT_LEAST,
+	## Native (话要到玩家眼前; DECISIONS「引路指第一件没做的事」): the special skill `key` is the one
+	## enabled for the use `topic` (enable.c) — `enabled`: {use, skill}. 封山剑法 is taught only to one
+	## whose 内功 is 封山派内功.
+	ENABLED,
+	## Native (话要到玩家眼前): the weapon in the player's hand is used with the basic skill `key`
+	## (EquipmentState.primary_weapon_skill_type()) — `wielding`.
+	WIELDING,
 }
 
 const WHEN_KEYS: Dictionary[String, int] = {
@@ -80,8 +86,14 @@ const WHEN_KEYS: Dictionary[String, int] = {
 	"skill_at_least": When.SKILL_AT_LEAST, "family": When.FAMILY, "chat": When.CHAT, "zone": When.ZONE,
 	"quest": When.QUEST, "wearing": When.WEARING, "any": When.ANY, "all": When.ALL, "phase": When.PHASE,
 	"at_least": When.AT_LEAST, "not": When.NOT, "cond": When.COND, "journal": When.RECORDED,
-	"happening": When.HAPPENING, "attribute_at_least": When.ATTRIBUTE_AT_LEAST,
+	"happening": When.HAPPENING, "attribute_at_least": When.ATTRIBUTE_AT_LEAST, "enabled": When.ENABLED,
+	"wielding": When.WIELDING,
 }
+## What the character's own state does not answer: where they stand, the hour, what they carry and
+## wear, their temp marks, what is recorded as it is said (JournalLog.of_state()).
+const NOT_OF_STATE: Array[int] = [When.TEMP, When.ITEM, When.HEARD, When.CHAT, When.ZONE, When.WEARING, When.PHASE]
+## `family` with this key: of any family (whoever has a master).
+const ANY_FAMILY: String = "any"
 
 ## The `cond` conditions read since the last link_named(): each waits to become what it names.
 static var _unlinked: Array[JournalEntryDefinition] = []
@@ -91,7 +103,7 @@ var when: int = When.MARK
 ## The mark, temp mark, item, NPC definition, milestone, skill or family the condition
 ## names; for HEARD the NPC.
 var key: String = ""
-## HEARD: the inquiry topic; CHAT: the words the line contains.
+## HEARD: the inquiry topic; CHAT: the words the line contains; ENABLED: the use.
 var topic: String = ""
 ## FORCE_AT_LEAST, EXP_AT_LEAST: the number reached; SKILL_AT_LEAST: the level.
 var amount: int = 0
@@ -110,9 +122,6 @@ var final: bool = false
 ## Native (志怪甲; DECISIONS「志怪甲」): what the player did, written down (WorldDeeds.report) as the
 ## entry is recorded — a story nobody gave out has no quest to carry its deed; "" none.
 var deed: String = ""
-## Native (前两小时 A): what to do next, once this entry is the chain's latest (a guide
-## chain only); "" says nothing.
-var next: String = ""
 
 
 static func from_record(reader: ContentRecordReader) -> JournalEntryDefinition:
@@ -121,7 +130,6 @@ static func from_record(reader: ContentRecordReader) -> JournalEntryDefinition:
 	definition.text = reader.required_text("text")
 	definition.final = reader.boolean("final", false)
 	definition.deed = reader.text("deed")
-	definition.next = reader.text("next")
 	read_when(reader, definition)
 	var quote: ContentRecordReader = reader.child("quote") if reader.has("quote") else null
 	if quote != null:
@@ -182,6 +190,12 @@ static func _read_when_object(when: ContentRecordReader, definition: JournalEntr
 					if definition.amount <= 0:
 						attribute.fail("amount", "must be positive")
 					attribute.finish()
+			When.ENABLED:
+				var enabled: ContentRecordReader = when.child("enabled")
+				if enabled != null:
+					definition.key = enabled.required_text("skill")
+					definition.topic = enabled.required_text("use")
+					enabled.finish()
 			When.ANY, When.ALL:
 				for part_reader: ContentRecordReader in when.children(names[0]):
 					var part := JournalEntryDefinition.new()

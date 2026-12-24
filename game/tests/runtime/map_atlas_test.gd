@@ -240,7 +240,7 @@ func _test_routes() -> void:
 	var state: CharacterState = _player(["snow.outdoor"])
 	_check(not MapAtlas.can_walk(catalog, state, &"snow.outdoor", &"choyin.town"), "no walked road to 乔阴")
 	_check(MapAtlas.can_walk(catalog, state, &"snow.outdoor", &"snow.inn"), "a door on the street is one step, unwalked or not")
-	_check(WorldRoute.chain(catalog, &"snow.outdoor", &"choyin.town").size() > 0, "without `known` the chain still goes everywhere")
+	_check(WorldRoute.guided(catalog, &"snow.outdoor", &"choyin.town").size() > 0, "without `known` the way still goes everywhere")
 	var town: CharacterState = _player(["snow.inn", "snow.outdoor", "cloud.outdoor", "sunhill.mountain", "choyin.town", "choyin.taolin"])
 	var back: Array[WorldRoute.Step] = MapAtlas.route(catalog, town, &"choyin.town", &"snow.inn")
 	_check(not back.is_empty() and back[0].portal != null and MapAtlas.plain(catalog, back[0].portal), "the 桃林's way out is not the way home: %s" % ("" if back.is_empty() or back[0].portal == null else String(back[0].portal.portal_id)))

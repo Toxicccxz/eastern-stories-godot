@@ -40,7 +40,8 @@
 					"objective": "逆灵宫就在裂口上头。找到失踪的大寨主霍铮。跟着纳供车上去、打倒押车道士攀绳，或者戴上黑衣道士的黑冠——黄霸那里有一顶。",
 					"done": { "mark": "进了逆灵宫" },
 					"text": "你进了逆灵宫。",
-					"target": { "map": "goathill.mountain", "zone": "goathill.mroad4" }
+					"target": { "map": "goathill.mountain", "zone": "goathill.mroad4" },
+					"target_after": { "mark": "押车道士倒了", "map": "niling.slope", "zone": "niling.winch" }
 				},
 				{
 					"id": "way",
@@ -130,8 +131,8 @@
 					},
 					"text": "后殿没有神像，只有一座黑石坛。商玦行「唤首」：黑焰里现出一个无头的黑影，摸索着找什么。商玦把地牢钥匙丢给了玄冥子——「子时开坛，带祭品上来」——退进黑门，玄冥子跟着走了。坛底爬出两个鬼卒。",
 					"target": {
-						"map": "niling.hall",
-						"zone": "niling.front"
+						"map": "niling.rear",
+						"zone": "niling.altar"
 					}
 				},
 				{

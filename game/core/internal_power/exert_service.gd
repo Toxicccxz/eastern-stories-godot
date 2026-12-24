@@ -98,6 +98,19 @@ static func exert(
 	return result
 
 
+## The busy `function_id` leaves `character` in when they have run it in a fight, by the force they
+## reach it with (as exert() looks: the enabled one first, then the basic one); 0 for none.
+static func busy_left(character: CharacterState, function_id: StringName, catalog: ContentCatalog) -> int:
+	var function: ExertFunction = ExertFunctions.find(function_id)
+	if function == null:
+		return 0
+	for skill_id: StringName in [character.skills.mapped_skill(BASIC_FORCE), BASIC_FORCE]:
+		var skill: SkillDefinition = null if skill_id.is_empty() else catalog.skill(skill_id)
+		if _has(skill, function_id, character):
+			return function.busy_left(skill.exert_numbers.get(function_id, {}))
+	return 0
+
+
 static func _try_exert(function: ExertFunction, skill: SkillDefinition, context: ExertContext) -> bool:
 	if not _has(skill, function.id, context.character):
 		return false

@@ -74,6 +74,12 @@
 					"target": {
 						"map": "choyin.tree_hollow",
 						"zone": "choyin.tomb3"
+					},
+					"target_after": {
+						"mark": "还了桃木箱",
+						"map": "choyin.hotel_house",
+						"zone": "choyin.hotel1",
+						"npcs": ["choyin.npc.sergeant"]
 					}
 				},
 				{
@@ -97,6 +103,12 @@
 						"map": "choyin.hotel_house",
 						"zone": "choyin.hotel1",
 						"npcs": ["choyin.npc.sergeant", "choyin.npc.boss"]
+					},
+					"target_after": {
+						"mark": "陈显祖跟你走了",
+						"map": "choyin.yamen_compound",
+						"zone": "choyin.yamen",
+						"npcs": ["choyin.npc.judgeman"]
 					},
 					"options": [
 						{

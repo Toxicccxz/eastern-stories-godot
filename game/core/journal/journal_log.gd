@@ -6,8 +6,8 @@ extends RefCounted
 ## CharacterState.journal from then on, so a mark or temp mark later cleared, or an item
 ## given away, does not take back what happened. Only what has happened is shown (owner,
 ## 界面重构 Q3): a chain shows once one of its entries is recorded, and only those entries.
-## Native (前两小时 A; DECISIONS「新手链与当前目标」): recording an entry is told once as a
-## 【见闻】 line, and a guide chain's latest entry says what to do next (objective()).
+## Native (前两小时 A; DECISIONS「新手链与当前目标」「引路指第一件没做的事」): recording an entry is told
+## once as a 【见闻】 line, and a guide chain says what to do next (advice_of(), objective()).
 
 
 ## One chain as the page shows it: its recorded entries in the order they happened.
@@ -68,8 +68,7 @@ static func heard_entries(state: CharacterState, npc_id: StringName, topic: Stri
 			var key: String = chain.key_of(entry)
 			if state.journal.has(key) or StringName(entry.key) != npc_id:
 				continue
-			# Meet first, even if the first question precedes the greeting. A
-			# later SEEN entry would otherwise displace the answer's advice.
+			# Meet first, even if the first question precedes the greeting.
 			if (entry.when == JournalEntryDefinition.When.HEARD and entry.topic == topic) or (
 				entry.when == JournalEntryDefinition.When.SEEN and state.seen_npcs.has(entry.key)
 			):
@@ -163,7 +162,11 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 		JournalEntryDefinition.When.ATTRIBUTE_AT_LEAST:
 			return state.attributes.effective(entry.key) >= entry.amount
 		JournalEntryDefinition.When.FAMILY:
-			return state.family.family_id == StringName(entry.key)
+			return of_family(entry, state.family.family_id)
+		JournalEntryDefinition.When.ENABLED:
+			return state.skills.mapped_skill(StringName(entry.topic)) == StringName(entry.key)
+		JournalEntryDefinition.When.WIELDING:
+			return state.equipment.primary_weapon_skill_type() == StringName(entry.key)
 		JournalEntryDefinition.When.ZONE:
 			return not zone_id.is_empty() and StringName(entry.key) == zone_id
 		JournalEntryDefinition.When.QUEST:
@@ -185,6 +188,19 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 			return false
 	# HEARD is recorded at the ask (heard()), CHAT as the line is said (chat_heard()).
 	return false
+
+
+## Whether a member of `family_id` ("" for none) is of the family a FAMILY condition names.
+static func of_family(entry: JournalEntryDefinition, family_id: StringName) -> bool:
+	return not family_id.is_empty() if entry.key == JournalEntryDefinition.ANY_FAMILY else family_id == StringName(entry.key)
+
+
+## Whether `entry` holds by the character's state alone (JournalEntryDefinition.NOT_OF_STATE holds not
+## in it: the content check lets no guide ask for those).
+static func of_state(entry: JournalEntryDefinition, state: CharacterState) -> bool:
+	var no_temps: Dictionary[String, int] = {}
+	var nothing: Dictionary[StringName, bool] = {}
+	return holds(entry, state, no_temps, nothing)
 
 
 ## The chains whose story is seen through: one of their `final` entries is recorded.
@@ -226,24 +242,38 @@ static func shown(state: CharacterState, chains: Array[JournalChainDefinition]) 
 	return result
 
 
-## What to do next (the status card's 目标 row): the `next` of the newest recorded entry
-## among the guide chains not seen through; "" when no guide chain says anything.
+## What `chain` asks for now: the first of its list not done yet that can be done; null before the
+## chain began, once it is seen through, and while it asks for nothing.
+static func advice_of(state: CharacterState, chain: JournalChainDefinition) -> JournalChainDefinition.Advice:
+	if state == null or not chain.guide or finished(state, chain):
+		return null
+	if not chain.entries.any(func(entry: JournalEntryDefinition) -> bool: return state.journal.has(chain.key_of(entry))):
+		return null
+	for advice: JournalChainDefinition.Advice in chain.advice:
+		if (advice.condition == null or of_state(advice.condition, state)) and not of_state(advice.until, state):
+			return advice
+	return null
+
+
+## What to do next (the status card's 目标 row, or its 建议 under a quest's): what the guide chain
+## with the newest entry asks for, of those that ask for something; "" when none does.
 static func objective(state: CharacterState, chains: Array[JournalChainDefinition]) -> String:
 	for view: Shown in shown(state, chains):
-		if view.chain.guide and not finished(state, view.chain):
-			return view.entries[-1].next
+		var advice: JournalChainDefinition.Advice = advice_of(state, view.chain)
+		if advice != null:
+			return advice.text
 	return ""
 
 
-## The lines that tell an entry was recorded: 【见闻】 and its text, then (a guide chain's
-## entry, `with_next`) what to do next.
-static func told_lines(fresh: Fresh, with_next: bool) -> Array[ColoredLine]:
+## The lines that tell an entry was recorded: 【见闻】 and its text, then what to do next (`next`, as
+## authored; "" says nothing).
+static func told_lines(fresh: Fresh, next: String = "") -> Array[ColoredLine]:
 	var lines: Array[ColoredLine] = []
 	# TRANSLATORS: native (前两小时 A): the 任务 page recorded {text} (an entry's own line).
 	lines.append(ColoredLine.new(_t("【见闻】{text}").format({"text": _t(fresh.entry.text)}), ColoredLine.HIG))
-	if with_next and fresh.chain.guide and not fresh.entry.next.is_empty():
+	if not next.is_empty():
 		# TRANSLATORS: native (前两小时 A): under a guide chain's 【见闻】 line, {next} what to do next.
-		lines.append(ColoredLine.new(_t("下一步：{next}").format({"next": _t(fresh.entry.next)}), ColoredLine.HIG))
+		lines.append(ColoredLine.new(_t("下一步：{next}").format({"next": _t(next)}), ColoredLine.HIG))
 	return lines
 
 

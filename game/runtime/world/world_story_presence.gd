@@ -192,3 +192,21 @@ static func on_stage(present: JournalEntryDefinition, until: JournalEntryDefinit
 	if present != null and not JournalLog.holds(present, player.state, player.temp_marks, held, zone_id, worn, phase_id):
 		return false
 	return until == null or not JournalLog.holds(until, player.state, player.temp_marks, held, zone_id, worn, phase_id)
+
+
+## Whether `spawn` has its people where it places them for the session's player now: not counted on
+## where a room calls or draws them, else while the story's stage, if it is on one, is up.
+static func places(session: WorldSessionController, spawn: NpcSpawnDefinition) -> bool:
+	if spawn.summoned or spawn.drawn:
+		return false
+	return not spawn.staged or on_stage(spawn.present, spawn.until, session.player_runtime() as WorldPlayerRuntimeState, session.player_held_item_ids(), session.player_worn_item_ids(), session.day_phase_id())
+
+
+## Those of `npc_ids` nobody finds anywhere now (萧辟尘 once he stayed in the ice, 骆云舟 while he is in
+## the capital): the 武学 page sends the player to none of them.
+static func away(session: WorldSessionController, npc_ids: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = npc_ids.duplicate()
+	for spawn: NpcSpawnDefinition in GameContent.catalog().spawns():
+		if out.has(spawn.npc_definition_id) and places(session, spawn):
+			out.erase(spawn.npc_definition_id)
+	return out

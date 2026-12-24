@@ -32,6 +32,7 @@ var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
 var _door_answers: Dictionary[StringName, DoorAnswerTable] = {}
 var _called_over: Dictionary[StringName, Array] = {}
 var _exit_rules: Dictionary[StringName, ZoneExitRuleDefinition] = {}
+var _ways: WorldWays
 var _pacing: PacingDefinition = PacingDefinition.new()
 var _progression: ProgressionRules
 var _bounties: BountyRules
@@ -874,6 +875,12 @@ func service(service_id: StringName) -> ServiceDefinition:
 	return _services.get(service_id)
 
 
+func services() -> Array[ServiceDefinition]:
+	var result: Array[ServiceDefinition] = []
+	result.assign(_services.values())
+	return result
+
+
 func services_for_map(map_id: StringName) -> Array[ServiceDefinition]:
 	var result: Array[ServiceDefinition] = []
 	for definition: ServiceDefinition in _services.values():
@@ -911,6 +918,14 @@ func doors_for_map(map_id: StringName) -> Array[DoorDefinition]:
 ## The zone holding an ES2 room, or null when the room is not migrated.
 func zone_of_room(room_id: StringName) -> ZoneDefinition:
 	return _zones.get(_zone_of_room.get(room_id, &""))
+
+
+## The parts of every map one walks without a gate and the ways between them, for WorldRoute: made
+## the first time they are asked for.
+func ways() -> WorldWays:
+	if _ways == null:
+		_ways = WorldWays.new(self)
+	return _ways
 
 
 ## Two zones touch when a room of one has an ES2 exit into a room of the other.

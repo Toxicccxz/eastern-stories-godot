@@ -68,8 +68,8 @@ func append_colored_lines(lines: Array[ColoredLine]) -> void:
 	_append(lines, true)
 
 
-func append_journal(entry: JournalLog.Fresh) -> void:
-	var lines := JournalLog.told_lines(entry, ObjectiveHints.shown)
+func append_journal(entry: JournalLog.Fresh, next: String = "") -> void:
+	var lines := JournalLog.told_lines(entry, next if ObjectiveHints.shown else "")
 	if GrowthWatch.announces(entry.chain, entry.entry):
 		append_quest(lines)
 	else:

@@ -119,6 +119,8 @@ func control_of(target: StringName) -> Control:
 			# Behind 「…」 while the row is too long for it.
 			if found != null and not found.visible and actions.fold_menu.visible:
 				found = actions.fold_menu
+		&"fight_flow":
+			found = battle.flow_button()
 		&"fight_flee":
 			found = actions.action_buttons.get(CombatFleeTacticalPolicy.ACTION_ID) as Control
 			# Behind 「…」 while the row is too long for it.

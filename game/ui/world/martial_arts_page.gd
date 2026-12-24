@@ -147,7 +147,9 @@ var _levels: Dictionary[String, int] = {}
 var _into: Container = self
 ## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
 var _guide: Array = []
-var _steps: Array[MartialChart.Step] = []
+var _steps: Array[MartialSteps.Step] = []
+## The chart's teachers who are nowhere to be found now: 下一步 names none of them.
+var _away: Array[StringName] = []
 var _guide_key: String = "-"
 ## The card's rows (what the D-pad walks, top to bottom).
 var _card_rows: BoxContainer
@@ -597,7 +599,8 @@ func refresh() -> void:
 	for use_id: StringName in SkillUseIds.KINDS:
 		modifiers[use_id] = arts.apply_modifier(use_id)
 	chart = MartialChart.of(state, catalog, modifiers)
-	_steps = chart.next_steps(2)
+	_away = WorldStoryPresence.away(_session, chart.teachers())
+	_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots(), _away)
 	if chosen.is_empty() or chart.entry(chosen) == null:
 		chosen = _first_choice()
 	_show_numbers(state, catalog)
@@ -608,9 +611,14 @@ func refresh() -> void:
 	]
 	for cap: Array in caps:
 		(cap[0] as Label).text = _cap_line(cap[1], cap[2], cap[3], catalog.skill(cap[4]))
-	# Native hint (owner, modern fixes II): what 冥思 and 修行 need before they grow anything.
-	meditate_button.tooltip_text = arts.cultivation_hint(SkillIds.SPELLS)
-	respirate_button.tooltip_text = arts.cultivation_hint(SkillIds.MAGIC)
+	# What 打坐, 冥思 and 修行 need before they grow anything stands where the bottleneck would
+	# (DECISIONS「打坐做不了就说」), and their keys are greyed below.
+	var wanting: Array[String] = [arts.cultivation_hint(SkillIds.FORCE), arts.cultivation_hint(SkillIds.SPELLS), arts.cultivation_hint(SkillIds.MAGIC)]
+	for which: int in caps.size():
+		var line := caps[which][0] as Label
+		if not wanting[which].is_empty():
+			line.text = wanting[which]
+		Scroll.lettering(line, UiPalette.LACQUER if not wanting[which].is_empty() else Scroll.PEN)
 	enforce_amount.max_value = arts.enforce_limit()
 	# The amount follows the factor whenever the factor changes.
 	if state.attributes.force_factor != _shown_factor:
@@ -644,6 +652,10 @@ func refresh() -> void:
 	var running: bool = progress.running() or slip.visible
 	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button, guide_button]:
 		button.disabled = running
+	for which: int in wanting.size():
+		for sitting: Button in [[exercise_button, exercise_run_button], [meditate_button, meditate_run_button], [respirate_button, respirate_run_button]][which]:
+			sitting.disabled = running or not wanting[which].is_empty()
+			sitting.tooltip_text = wanting[which]
 	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
 		amount.editable = not running
 	var maxima: Array[int] = [state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.recovery.atman.maximum]
@@ -837,12 +849,9 @@ const STEPS_LEAD: String = "下一步"
 func _show_steps() -> void:
 	var lines := PackedStringArray()
 	for index: int in _steps.size():
-		var step: MartialChart.Step = _steps[index]
-		var values: Dictionary = {}
-		for value_key: Variant in step.values:
-			var value: Variant = step.values[value_key]
-			values[value_key] = tr(value) if value is String else value
-		lines.append("[url=%d]%s[/url]" % [index, tr(step.line).format(values)])
+		var told: String = _steps[index].told()
+		# One about nothing on the chart (潜能用完了) leads nowhere: no link.
+		lines.append("[url=%d]%s[/url]" % [index, told] if chart.entry(_steps[index].key) != null else told)
 	var colour: String = UiPalette.GOLD.to_html(false)
 	var body: String = "  ·  ".join(lines) if not lines.is_empty() else tr(STEPS_NONE)
 	steps_text.text = "[color=#%s]%s[/color]  %s" % [colour, tr(STEPS_LEAD), body]
@@ -1166,7 +1175,7 @@ func _fill_card() -> void:
 	_card_info.size_flags_stretch_ratio = INFO_SHARE if not card_lines.text.is_empty() or card_summary.visible else 0.6
 	# 指路 walks the spawns and the roads: only when the card shows another entry, or the player moved.
 	var location: WorldLocationState = _session.player_runtime().world_location()
-	var guide_key: String = "%s|%s|%s|%s" % [chosen, ",".join(item.teachers), location.map_id if location != null else "", location.zone_id if location != null else ""]
+	var guide_key: String = "%s|%s|%s|%s|%s" % [chosen, ",".join(item.teachers), ",".join(_away), location.map_id if location != null else "", location.zone_id if location != null else ""]
 	if guide_key != _guide_key:
 		_guide_key = guide_key
 		_guide = _guide_for(item, state, catalog)
@@ -1359,7 +1368,7 @@ func _guide_for(item: MartialChart.Entry, state: CharacterState, catalog: Conten
 		return []
 	for teacher: StringName in item.teachers:
 		for spawn: NpcSpawnDefinition in catalog.spawns():
-			if spawn.npc_definition_id != teacher or spawn.starts_absent:
+			if spawn.npc_definition_id != teacher or not WorldStoryPresence.places(_session, spawn):
 				continue
 			if spawn.map_id == location.map_id and spawn.zone_id == location.zone_id:
 				return []

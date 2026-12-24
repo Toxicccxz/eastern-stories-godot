@@ -165,7 +165,7 @@ func _test_arts_page() -> void:
 	_state.skills.set_learned_progress(&"liuh-ken", 122)
 	page.refresh()
 	_check(page.use_text(&"unarmed").ends_with("\n这一级的进度已攒满，先把基本拳脚提高到 11 级"), "progress full: " + page.use_text(&"unarmed"))
-	_check(page.mana_cap_text.text == "最大法力已到瓶颈（0），先提高基本咒文", "no spells: " + page.mana_cap_text.text)
+	_check(page.mana_cap_text.text == "需要先学会基本咒文，法力才能增长。", "no 基本咒文 yet: what is wanting (DECISIONS「打坐做不了就说」): " + page.mana_cap_text.text)
 	_hud.dismiss_current_panel()
 
 

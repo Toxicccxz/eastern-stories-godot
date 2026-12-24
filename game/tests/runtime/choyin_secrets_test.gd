@@ -341,6 +341,7 @@ func _test_hollow(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(map.ask_topics_selected().has("桃木箱子"), "he asks after a 桃木箱子")
 	var gift: ItemHandlingResult = map.floor_items.give_to_selected(_carried(session, CHEST))
 	_check(gift.done() and gift.lines == ["武官说道：太好了！就是这个箱子！", "武官说道：在下出门在外，没有携带太多银两 ...", "武官说道：如果您不嫌弃的话，这本古书便请笑纳。", "武官给你一本「白杨经」。", "你给武官一个桃木箱。"], "his thanks, then give.c's line: %s" % [gift.lines])
+	_check(session.player_runtime().state.marks.has("还了桃木箱"), "that he has it back is on the player: the fifth chapter's arrow asks (chapter5/copy)")
 	_check(not _carried(session, MAGIC_BOOK).is_empty() and GameContent.catalog().item(MAGIC_BOOK).study.skill_id == &"magic", "the 「白杨经」 (magic, to 20)")
 	_check(not map.ask_topics_selected().has("桃木箱子") and not map.ask_topics_selected().has("箱子"), "箱子 and 桃木箱子 forgotten")
 	var rumors: Array[String] = map.ask_selected("传闻")

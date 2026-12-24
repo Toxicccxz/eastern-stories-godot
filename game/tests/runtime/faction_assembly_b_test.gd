@@ -439,18 +439,18 @@ func _heard(state: CharacterState, npc: StringName, topic: String, part: String)
 	return rule.lines.any(func(line: NpcLine) -> bool: return line.text.contains(part))
 
 
-## Every card's title and lines as shown, going on through them.
+## Every page's title and lines as shown, going on through them.
 func _read_all(tree: SceneTree, overlay: EpilogueOverlay) -> Array[String]:
 	var seen: Array[String] = []
-	for frame: int in 30:
-		if overlay.card_index() >= 0:
+	for frame: int in 120:
+		if overlay.readable():
 			break
 		await tree.process_frame
 	while overlay.active() and overlay.card_index() >= 0:
 		seen.append(overlay.shown_title() + "\n" + overlay.shown_lines())
-		var at: int = overlay.card_index()
+		var shown: int = overlay.pages_shown()
 		overlay.advance()
-		if overlay.card_index() == at:
+		if overlay.pages_shown() == shown:
 			break
 	return seen
 

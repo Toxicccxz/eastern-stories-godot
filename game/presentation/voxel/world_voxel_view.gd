@@ -151,6 +151,8 @@ var _quest_key: String = ""
 ## The follower apart the marker points to first (WorldLeftBehind.follower_goal(); DECISIONS
 ## 「尸体和走散的同伴」), looked for every APART_LOOK_MS, not every frame (it reads every map).
 var _apart: MapAtlas.Goal
+## What the player carries and wears (_way_key()), looked at as often.
+var _carried: String = ""
 var _apart_looked_ms: int = -1
 const APART_LOOK_MS: int = 500
 ## The twinkling points over what does something but may not look it (DECISIONS「交互闪光点」).
@@ -2093,15 +2095,15 @@ func _scene_has_screen() -> bool:
 	return hud != null and hud.scene_covered()
 
 ## The quest marker follows the player's 指路, else the tracked quest (MapAtlas.goal): placed
-## anew when the goal or the ledger changes, bobbing with the exit arrows meanwhile; over a
-## person it follows them. It stands beside the world (a child of the view, in the world's
+## anew when the goal or the ledger changes, or what leads there from where the player stands
+## (_way_key()), bobbing with the exit arrows meanwhile; over a person it follows them. It stands beside the world (a child of the view, in the world's
 ## coordinates), not in it: the world is the map's portrait and is rebuilt the same whether a
 ## quest is on or not.
 func _sync_quest_marker() -> void:
 	var player: WorldPlayerRuntimeState = map.player_runtime()
 	var state: CharacterState = null if player == null else player.state
 	var goal: MapAtlas.Goal = null if state == null else MapAtlas.goal(GameContent.catalog(), state, _apart_goal())
-	var key: String = "" if goal == null else "%s/%s/%s/%s/%d/%d" % [goal.map_id, goal.zone_id, goal.waypoint, goal.npc_ids, state.quests.size(), state.visited_maps.size()]
+	var key: String = "" if goal == null else "%s/%s/%s/%s/%d/%d/%s" % [goal.map_id, goal.zone_id, goal.waypoint, goal.npc_ids, state.quests.size(), state.visited_maps.size(), _way_key(player)]
 	if key != _quest_key:
 		_quest_key = key
 		_place_quest_marker(goal, state)
@@ -2122,11 +2124,24 @@ func _sync_quest_marker() -> void:
 		spinner.rotation.y = _arrow_clock * QUEST_SPIN
 
 
+## What the way depends on beside the goal: which part of the map the player stands on, and what the
+## gates and the rooms' commands ask (WorldRoute.Walker) — marks and flags, whose disciple they are,
+## what they have been through, the weapon in hand, what they carry and wear, the time of day.
+func _way_key(player: WorldPlayerRuntimeState) -> String:
+	var state: CharacterState = player.state
+	return "%d/%d/%d/%s/%s/%d/%s/%s/%s" % [
+		GameContent.catalog().ways().part_of(player.world_location().zone_id), state.marks.hash(), player.temp_marks.hash(),
+		state.family.family_id, state.apprenticeship.master_teacher_id, state.progression.combat_experience,
+		state.equipment.is_primary_hand_empty(), _carried, &"" if map.session == null else map.session.day_phase_id(),
+	]
+
+
 func _apart_goal() -> MapAtlas.Goal:
 	var now: int = Time.get_ticks_msec()
 	if map.session != null and (_apart_looked_ms < 0 or now - _apart_looked_ms >= APART_LOOK_MS or now < _apart_looked_ms):
 		_apart_looked_ms = now
 		_apart = WorldLeftBehind.follower_goal(map.session)
+		_carried = "%d/%d" % [map.session.player_held_item_ids().hash(), map.session.player_worn_item_ids().hash()]
 	return _apart
 
 
@@ -2164,22 +2179,19 @@ func _follow_quest_person(bob: float) -> void:
 	quest_marker.position = actors[best].position + Vector3(0, head + bob, 0)
 
 
-## The way out towards `goal`'s map, or its zone (the person the step is about) on this map;
-## nothing when there is no goal or no way. A 指路 keeps to the roads the player has walked.
+## The first of the ways that lead to `goal` from where the player stands (MapAtlas.way_to()), or
+## its zone (the person the step is about) once one only walks there; nothing when there is no goal
+## or no way.
 func _place_quest_marker(goal: MapAtlas.Goal, state: CharacterState) -> void:
 	if quest_marker != null:
 		quest_marker.queue_free()
 		quest_marker = null
 	if goal == null or world == null:
 		return
-	if goal.map_id == map.map_id():
-		_place_quest_spinner(goal.zone_id, goal.waypoint, goal.npc_ids)
-		return
-	var known: Dictionary[String, int] = {}
-	if goal.waypoint:
-		known = state.visited_maps
-	var steps: Array[WorldRoute.Step] = WorldRoute.guided(GameContent.catalog(), map.map_id(), goal.map_id, known)
+	var steps: Array[WorldRoute.Step] = MapAtlas.way_to(GameContent.catalog(), state, goal, map.map_id(), map.player_runtime().world_location().zone_id, map.acts.walker())
 	if steps.is_empty():
+		if goal.map_id == map.map_id():
+			_place_quest_spinner(goal.zone_id, goal.waypoint, goal.npc_ids)
 		return
 	var step: WorldRoute.Step = steps[0]
 	if step.portal != null and not entrances.has(step.portal.portal_id):
@@ -2193,7 +2205,11 @@ func _place_quest_marker(goal: MapAtlas.Goal, state: CharacterState) -> void:
 		_place_quest_spinner(step.portal.source_zone_id, goal.waypoint, [])
 		return
 	if step.portal == null:
-		# A room command that moves the player (the 铁索 down a cliff): over its service point.
+		# A room command that moves the player (the 铁索 down a cliff): over its service point, or over
+		# the ground to look for it on, when finding it is the point (寻风).
+		if not step.service.sought_in.is_empty():
+			_place_quest_spinner(step.service.sought_in, goal.waypoint, [])
+			return
 		var point: WorldServicePoint = map.service_point(step.service.service_id)
 		if point == null:
 			return

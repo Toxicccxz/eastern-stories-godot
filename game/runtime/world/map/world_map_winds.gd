@@ -198,7 +198,7 @@ func _gale() -> void:
 	var zone_id: StringName = _player.world_location().zone_id
 	var act: ScriptedAct = ScriptedAct.first_for(wind().gale, _player.state.gender, _player.state.affiliation.class_id, _map.acts.facts(zone_id))
 	if act != null:
-		_map.acts.run(act, null, _map.world_interaction_random_source().legacy_random, zone_id)
+		_map.acts.run(act, null, _map.world_interaction_random_source().legacy_random, zone_id, false, true)
 
 
 ## The HUD's vane: where it comes from, still, veering; nothing off the wind's zones.

@@ -10,6 +10,10 @@ func _init() -> void:
 	aims = true
 
 
+func busy_left(numbers: Dictionary) -> int:
+	return numbers.get("busy", 0)
+
+
 func exert(context: ExertContext) -> bool:
 	if not context.is_fighting:
 		context.fail_line = _t("天邪虎啸只能在战斗中使用。")

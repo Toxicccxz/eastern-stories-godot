@@ -17,6 +17,7 @@ const CPS_MULTIPLIER: int = 2
 
 func _init() -> void:
 	id = &"roar"
+	fight_busy = BUSY
 	fight_only = true
 
 

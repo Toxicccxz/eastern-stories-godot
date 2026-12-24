@@ -72,7 +72,8 @@ func tooltip_for(action_id: StringName, eye_refund: int = 0) -> String:
 			what = tr("用 {force} 点内力和 {kee} 点气长啸，在场受不住的人都会受伤").format({"force": RoarExertFunction.COST, "kee": RoarExertFunction.KEE_COST})
 		&"focused_roar":
 			var costs: Dictionary = GameContent.catalog().skill(&"celestial").exert_numbers[&"focused_roar"]
-			what = tr("等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。").format({"force": costs["force"], "kee": RoarExertFunction.KEE_COST, "busy": costs["busy"]})
+			# TRANSLATORS: hover of 运功束啸, a roar drawn into one line at one opponent; what it takes in moves (拍) is said on the line below.
+			what = tr("等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气。被守住只退一半内力。").format({"force": costs["force"], "kee": RoarExertFunction.KEE_COST})
 		&"chillgaze":
 			# TRANSLATORS: hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
 			what = tr("用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）").format({"force": ChillgazeExertFunction.COST, "sen": ChillgazeExertFunction.SEN_COST})
@@ -86,8 +87,8 @@ func tooltip_for(action_id: StringName, eye_refund: int = 0) -> String:
 			"region": _region_of(DunSpell.DESTINATION), "room": _room_title(DunSpell.DESTINATION), "mana": DunSpell.SELF_MANA_COST,
 		})
 	elif spell_id == &"dun":
-		# TRANSLATORS: hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
-		what = tr("困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）").format({"mana": DunSpell.MANA_COST})
+		# TRANSLATORS: hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail; one who leaps free leaves the caster busy for one move (拍).
+		what = tr("困住对手，让对方一段时间无法出手（{mana} 法力，可能失败；被他挣脱，自己还要忙 1 拍）").format({"mana": DunSpell.MANA_COST})
 	elif spell_id == &"afterimage":
 		what = tr("看准重招再留影。敌方接下来 {beats} 拍内，影子替你接下第一记打向你的普通重招，令出手者露空。逾时影散。耗 {mana} 法力、{sen} 神。").format(GameContent.catalog().skill(AfterimageSpell.SKILL).cast_numbers[spell_id])
 	elif spell_id == &"saveme":
@@ -104,8 +105,8 @@ func tooltip_for(action_id: StringName, eye_refund: int = 0) -> String:
 	elif SpecialFunctions.cast(spell_id) is BoltSpell:
 		var bolt: BoltSpell = SpecialFunctions.cast(spell_id) as BoltSpell
 		var hurts: String = {BoltSpell.Track.GIN: tr("吸取对方的精"), BoltSpell.Track.SEN: tr("伤对方的神"), BoltSpell.Track.KEE: tr("伤对方的气")}[bolt.track]
-		# TRANSLATORS: hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail.
-		what = tr("{hurts}（{mana} 法力、{sen} 神，可能失败）").format({"hurts": hurts, "mana": BoltSpell.MANA_COST, "sen": bolt.sen_cost})
+		# TRANSLATORS: hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail, and then the caster is not kept busy after it.
+		what = tr("{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）").format({"hurts": hurts, "mana": BoltSpell.MANA_COST, "sen": bolt.sen_cost})
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(action_id))
 	if perform != null:
 		what = perform_hint(perform, GameContent.catalog())

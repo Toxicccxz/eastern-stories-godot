@@ -137,6 +137,11 @@ func room_text() -> String:
 	return "" if _room.modulate.a <= 0.0 else "%s %s" % [_room_title.text, _room_text.text]
 
 
+## Where it is on the screen while it shows (else empty).
+func room_rect() -> Rect2:
+	return _room.get_global_rect() if _room.visible and _room.modulate.a > 0.0 else Rect2()
+
+
 ## `title` and `description` (shown language) at the top for `seconds`, fading in and out.
 func show_room(title: String, description: String, seconds: float) -> void:
 	_room_showing = show_room.bind(title, description, seconds)

@@ -14,6 +14,7 @@ const CPS_MULTIPLIER: int = 2
 
 func _init() -> void:
 	id = &"chillgaze"
+	fight_busy = BUSY
 	fight_only = true
 	aims = true
 

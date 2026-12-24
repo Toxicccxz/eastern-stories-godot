@@ -626,6 +626,7 @@
 			"zone": "lancheng.calm_west",
 			"name": "背风的石坳",
 			"reach": 128,
+			"sought_in": "lancheng.stone_field",
 			"legacy_source": "native: 第十章 A (剧情总纲 §3 第十章 ①, §6 岚城卡; 计划 build/plans/第十章_计划.md A 包; DECISIONS「第十章 A」) — 樵夫的旧记载: 伏地良久；风止，抬头见白石城，铃声满耳 (doc/help/theme:36–38), 续写",
 			"act": {
 				"verb": "伏地",
@@ -674,6 +675,7 @@
 			"zone": "lancheng.calm_north",
 			"name": "背风的石坳",
 			"reach": 128,
+			"sought_in": "lancheng.stone_field",
 			"legacy_source": "native: 第十章 A (剧情总纲 §3 第十章 ①, §6 岚城卡; 计划 build/plans/第十章_计划.md A 包; DECISIONS「第十章 A」) — 樵夫的旧记载: 伏地良久；风止，抬头见白石城，铃声满耳 (doc/help/theme:36–38), 续写",
 			"act": {
 				"verb": "伏地",
@@ -722,6 +724,7 @@
 			"zone": "lancheng.calm_east",
 			"name": "背风的石坳",
 			"reach": 128,
+			"sought_in": "lancheng.stone_field",
 			"legacy_source": "native: 第十章 A (剧情总纲 §3 第十章 ①, §6 岚城卡; 计划 build/plans/第十章_计划.md A 包; DECISIONS「第十章 A」) — 樵夫的旧记载: 伏地良久；风止，抬头见白石城，铃声满耳 (doc/help/theme:36–38), 续写",
 			"act": {
 				"verb": "伏地",

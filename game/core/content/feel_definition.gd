@@ -16,11 +16,15 @@ extends RefCounted
 ##   and what NPCs say shows in the bottom left's toasts as before).
 ## - dialogue_char_ms: a line in the dialogue box types out this fast (0: no box, and what
 ##   is told goes to the bubbles and the shared frame as before; DECISIONS「对话框」).
+## - glance_lines / glance_chars (DECISIONS「长话进对话框」): the most lines and the most characters
+##   (as wide as a 汉字) an act says in the bubbles and the toasts; one that says more is read in
+##   the dialogue box, page by page (glance_lines 0: length alone sends nothing there; what is
+##   marked `paged` or would be gone before it is read still goes).
 ## - 过场演出 A (DECISIONS「过场读法」): a line that is told (a scene's, a told story's; never 打听's
 ##   answers or a question) goes on by itself once it has typed out and been up its reading time:
 ##   dialogue_auto_ms + dialogue_auto_char_ms for each character (dialogue_auto_char_ms_en / _ko /
-##   _ja where that language is shown: a letter, a syllable and a kana are read at other speeds
-##   than a 汉字), never under dialogue_auto_min_ms nor over dialogue_auto_max_ms.
+##   _ja / _es / _pt / _ru where that language is shown: a letter, a syllable and a kana are read
+##   at other speeds than a 汉字), never under dialogue_auto_min_ms nor over dialogue_auto_max_ms.
 ##   dialogue_auto_ms 0: no line goes on by itself (E / A / a click takes each on, as before).
 ##   dialogue_press_guard_ms: a press this soon after a line came by itself is not taken (it was
 ##   meant for the line that just went; 0: every press is).
@@ -113,6 +117,8 @@ extends RefCounted
 
 ## A bubble of this many characters or fewer shows for speech_bubble_ms alone.
 const BUBBLE_SHORT_CHARACTERS: int = 24
+## 汉字, かな and 한글 (and their punctuation) come from here on; the letters of the others before.
+const FIRST_WIDE: int = 0x2E80
 ## A room text of this many characters or fewer shows for room_text_ms alone.
 const ROOM_TEXT_SHORT_CHARACTERS: int = 40
 
@@ -128,11 +134,16 @@ var _speech_bubble_ms: int = 0
 var _speech_bubble_char_ms: int = 0
 var _speech_reach_px: int = 0
 var _dialogue_char_ms: int = 0
+var _glance_lines: int = 0
+var _glance_chars: int = 0
 var _dialogue_auto_ms: int = 0
 var _dialogue_auto_char_ms: int = 0
 var _dialogue_auto_char_ms_en: int = 0
 var _dialogue_auto_char_ms_ko: int = 0
 var _dialogue_auto_char_ms_ja: int = 0
+var _dialogue_auto_char_ms_es: int = 0
+var _dialogue_auto_char_ms_pt: int = 0
+var _dialogue_auto_char_ms_ru: int = 0
 var _dialogue_auto_min_ms: int = 0
 var _dialogue_auto_max_ms: int = 0
 var _dialogue_press_guard_ms: int = 0
@@ -407,7 +418,7 @@ var guide_skip_seconds: float:
 func bubble_seconds(line: String) -> float:
 	if _speech_bubble_ms <= 0:
 		return 0.0
-	var extra: int = maxi(0, line.length() - BUBBLE_SHORT_CHARACTERS)
+	var extra: int = maxi(0, wide_characters(line) - BUBBLE_SHORT_CHARACTERS)
 	return float(_speech_bubble_ms + extra * _speech_bubble_char_ms) / 1000.0
 
 
@@ -418,6 +429,25 @@ func shows_bubbles() -> bool:
 
 func shows_dialogue_box() -> bool:
 	return _dialogue_char_ms > 0
+
+
+## Whether `lines` (in the shown language), told together, are more than a glance takes in: they
+## are read in the dialogue box, not in a bubble or the toasts (DECISIONS「长话进对话框」).
+func reads_in_box(lines: Array[String]) -> bool:
+	if not shows_dialogue_box() or _glance_lines <= 0:
+		return false
+	var characters: int = 0
+	for line: String in lines:
+		characters += wide_characters(line)
+	return lines.size() > _glance_lines or characters > _glance_chars
+
+
+## How many characters as wide as a 汉字 `text` takes: a letter, a digit or a space is half of one.
+static func wide_characters(text: String) -> int:
+	var halves: int = 0
+	for index: int in text.length():
+		halves += 2 if text.unicode_at(index) >= FIRST_WIDE else 1
+	return (halves + 1) / 2
 
 
 ## Seconds a character of the dialogue box takes to type out.
@@ -484,11 +514,16 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_speech_bubble_char_ms = int(values.get("speech_bubble_char_ms", _speech_bubble_char_ms))
 	_speech_reach_px = int(values.get("speech_reach_px", _speech_reach_px))
 	_dialogue_char_ms = int(values.get("dialogue_char_ms", _dialogue_char_ms))
+	_glance_lines = int(values.get("glance_lines", _glance_lines))
+	_glance_chars = int(values.get("glance_chars", _glance_chars))
 	_dialogue_auto_ms = int(values.get("dialogue_auto_ms", _dialogue_auto_ms))
 	_dialogue_auto_char_ms = int(values.get("dialogue_auto_char_ms", _dialogue_auto_char_ms))
 	_dialogue_auto_char_ms_en = int(values.get("dialogue_auto_char_ms_en", _dialogue_auto_char_ms_en))
 	_dialogue_auto_char_ms_ko = int(values.get("dialogue_auto_char_ms_ko", _dialogue_auto_char_ms_ko))
 	_dialogue_auto_char_ms_ja = int(values.get("dialogue_auto_char_ms_ja", _dialogue_auto_char_ms_ja))
+	_dialogue_auto_char_ms_es = int(values.get("dialogue_auto_char_ms_es", _dialogue_auto_char_ms_es))
+	_dialogue_auto_char_ms_pt = int(values.get("dialogue_auto_char_ms_pt", _dialogue_auto_char_ms_pt))
+	_dialogue_auto_char_ms_ru = int(values.get("dialogue_auto_char_ms_ru", _dialogue_auto_char_ms_ru))
 	_dialogue_auto_min_ms = int(values.get("dialogue_auto_min_ms", _dialogue_auto_min_ms))
 	_dialogue_auto_max_ms = int(values.get("dialogue_auto_max_ms", _dialogue_auto_max_ms))
 	_dialogue_press_guard_ms = int(values.get("dialogue_press_guard_ms", _dialogue_press_guard_ms))
@@ -564,13 +599,14 @@ func but(values: Dictionary) -> FeelDefinition:
 
 
 ## The languages with a reading speed of their own (dialogue_auto_char_ms_<language>).
-const AUTO_LANGUAGES: Array[String] = ["en", "ko", "ja"]
+const AUTO_LANGUAGES: Array[String] = ["en", "ko", "ja", "es", "pt", "ru"]
 
 const KEYS: Array[String] = [
 	"dialogue_auto_ms", "dialogue_auto_char_ms", "dialogue_auto_char_ms_en", "dialogue_auto_char_ms_ko", "dialogue_auto_char_ms_ja",
+	"dialogue_auto_char_ms_es", "dialogue_auto_char_ms_pt", "dialogue_auto_char_ms_ru",
 	"dialogue_auto_min_ms", "dialogue_auto_max_ms", "dialogue_press_guard_ms", "scene_bars_ms", "scene_bars_percent", "scene_action_ms",
 	"map_fade_out_ms", "map_fade_in_ms", "map_banner_ms", "door_fade_out_ms", "door_fade_in_ms", "camera_follow_speed", "move_accel_ms",
-	"move_stop_ms", "speech_bubble_ms", "speech_bubble_char_ms", "speech_reach_px", "dialogue_char_ms", "room_text_ms", "room_text_char_ms", "menu_fade_ms", "battle_slow_percent",
+	"move_stop_ms", "speech_bubble_ms", "speech_bubble_char_ms", "speech_reach_px", "dialogue_char_ms", "glance_lines", "glance_chars", "room_text_ms", "room_text_char_ms", "menu_fade_ms", "battle_slow_percent",
 	"battle_fast_percent", "battle_line_ms", "bar_tween_ms", "hit_flash_ms", "battle_end_hold_ms",
 	"training_step_ms", "training_auto_step_ms", "training_settled_ms", "training_settled_short_ms", "training_stage_ms", "growth_moment_ms", "world_fx_ms", "corner_slide_px", "phone_view_percent", "voxel_worlds_kept",
 	"map_loading_slice_ms", "map_loading_delay_ms", "map_loading_min_ms", "map_loading_fade_ms", "session_start_slice_ms", "coach_ride_ms",
@@ -594,6 +630,8 @@ static func from_record(reader: ContentRecordReader) -> FeelDefinition:
 		reader.fail("scene_bars_percent", "at most 25 (the two bars leave half the screen)")
 	if int(values["dialogue_auto_max_ms"]) > 0 and int(values["dialogue_auto_max_ms"]) < int(values["dialogue_auto_min_ms"]):
 		reader.fail("dialogue_auto_max_ms", "not under dialogue_auto_min_ms")
+	if (int(values["glance_lines"]) > 0) != (int(values["glance_chars"]) > 0):
+		reader.fail("glance_chars", "glance_lines and glance_chars come together")
 	if int(values["phone_view_percent"]) > 100:
 		reader.fail("phone_view_percent", "at most 100 (a phone's camera rests no farther out than the map's own framing)")
 	return FeelDefinition.new().with_values(values)

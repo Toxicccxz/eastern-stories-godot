@@ -248,16 +248,17 @@ func _test_save() -> void:
 ## From the inn to 黄石隘口: the inn's door, the road out of town, the 铁索 down.
 func _test_route() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
-	var chain: Array[WorldRoute.Step] = WorldRoute.chain(catalog, &"snow.inn", &"canyon.pass")
+	var chain: Array[WorldRoute.Step] = WorldRoute.guided(catalog, &"snow.inn", &"canyon.pass")
 	var ways: Array[String] = []
 	for step: WorldRoute.Step in chain:
 		ways.append(String(step.portal.portal_id) if step.portal != null else String(step.service.service_id))
 	_check(ways == ["snow.inn.east", "snow.sroad2.west", "snow.sroad4.southwest", "canyon.road.chain"], "the chain (through the town's west mouth onto the 青石官道, 路甲): %s" % [ways])
 	_check(chain.size() == 4 and chain[0].from_map == &"snow.inn" and chain[0].to_map == &"snow.outdoor" and chain[1].to_map == &"snow.highway" and chain[3].service != null and chain[3].to_map == &"canyon.pass" and chain[3].zone_id() == &"canyon.road", "each step's maps; the last is the 铁索 act")
 	_check(WorldRoute.next_step(catalog, &"snow.inn", &"canyon.pass").portal.portal_id == &"snow.inn.east" and WorldRoute.next_step(catalog, &"canyon.pass", &"canyon.pass") == null, "the first step; none where there already")
-	var back: Array[WorldRoute.Step] = WorldRoute.chain(catalog, &"canyon.pass", &"snow.inn")
-	_check(back.size() == 3 and back[2].to_map == &"snow.inn", "and back in three maps: %s" % [back.map(func(s: WorldRoute.Step) -> String: return String(s.to_map))])
-	_check(WorldRoute.chain(catalog, &"snow.inn", &"no.such.map").is_empty(), "no way: empty")
+	var back: Array[WorldRoute.Step] = WorldRoute.guided(catalog, &"canyon.pass", &"snow.inn")
+	var home: Array = back.map(func(step: WorldRoute.Step) -> String: return String(step.portal.portal_id if step.portal != null else step.service.service_id))
+	_check(home == ["canyon.canyon1.chain", "canyon.road.northeast", "snow.sroad3.east", "snow.square.west"], "and back up the 铁索 and by the road, not down the 冰窟 to give up there (three maps, the shorter): %s" % [home])
+	_check(WorldRoute.guided(catalog, &"snow.inn", &"no.such.map").is_empty(), "no way: empty")
 
 
 ## 寻剑令 as loaded (data/story/prologue.json): three steps, a branch, a 历练 and deeds.

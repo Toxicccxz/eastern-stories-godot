@@ -9,7 +9,8 @@ extends RefCounted
 ## basic skills no use has (读书识字, 音律 …) make the 杂学 column. A skill the player has not
 ## learned shows when someone they could ask teaches it: their own family's people always, anyone
 ## else once met (`seen_npcs`). A 绝招 whose `perform_rules.when` does not hold yet is shown without
-## its name (另有机缘): ES2 never says how one comes by it. `next_steps()` is the page's 下一步.
+## its name (另有机缘): ES2 never says how one comes by it. `next_steps()` is the page's 下一步
+## (MartialSteps).
 
 enum Kind { BASIC, SPECIAL, PERFORM, EXERT, CONJURE, CAST, CAP }
 enum Status {
@@ -80,14 +81,6 @@ class Column:
 	var entries: Array[Entry] = []
 
 
-## A line of 下一步: `line` a template (untranslated) filled with `values`, about the entry `key`.
-class Step:
-	extends RefCounted
-	var line: String = ""
-	var values: Dictionary = {}
-	var key: String = ""
-
-
 var columns: Array[Column] = []
 var _entries: Dictionary[String, Entry] = {}
 var _state: CharacterState
@@ -108,6 +101,14 @@ static func of(state: CharacterState, catalog: ContentCatalog, modifiers: Dictio
 
 func entry(key: String) -> Entry:
 	return _entries.get(key)
+
+
+## `skill_id`'s entry, made for one the chart does not show (大乘佛法, which no use takes, before it is
+## learned); null for a skill the game does not have.
+func entry_of(skill_id: StringName) -> Entry:
+	var shown: Entry = entry("skill:%s" % skill_id)
+	var skill: SkillDefinition = _catalog.skill(skill_id)
+	return shown if shown != null or skill == null else _skill_entry(skill, "", _teachers())
 
 
 func entries() -> Array[Entry]:
@@ -385,6 +386,16 @@ func _teachers() -> Dictionary[StringName, Array]:
 	return out
 
 
+## Everybody the chart names as a teacher of something.
+func teachers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for of_skill: Array in _teachers().values():
+		for teacher: StringName in of_skill:
+			if not out.has(teacher):
+				out.append(teacher)
+	return out
+
+
 static func _add_teacher(out: Dictionary[StringName, Array], skill_id: StringName, teacher: StringName) -> void:
 	if not out.has(skill_id):
 		out[skill_id] = []
@@ -405,112 +416,7 @@ func teacher_level(teacher: StringName, skill_id: StringName) -> int:
 
 # --- 下一步 -------------------------------------------------------------------------------------
 
-# TRANSLATORS: the 武学谱's 下一步: a learned skill nothing is enabled with ({use} 剑法 …): 激发 it.
-const STEP_ENABLE: String = "激发{skill}：{use}还空着，激发了才用得上"
-# TRANSLATORS: the 武学谱's 下一步: practice raises {skill} to {level} (its basic skill's level).
-const STEP_PRACTICE: String = "练习{skill}：还能练到 {level} 级"
-# TRANSLATORS: the 武学谱's 下一步: {teacher} (the master, or someone met) teaches {skill}, which the player has not learned.
-const STEP_LEARN_NEW: String = "向{teacher}请教{skill}：你还没学过"
-# TRANSLATORS: the 武学谱's 下一步: {special} is as high as {basic}; practice stops until {basic} grows: ask {teacher}.
-const STEP_LEARN_BASIC: String = "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
-# TRANSLATORS: the 武学谱's 下一步: 打坐 raises the maximum 内力 to {cap}.
-const STEP_EXERCISE: String = "打坐：最大内力还能练到 {cap}"
-# TRANSLATORS: the 武学谱's 下一步: the maximum 内力 is at its bottleneck {cap}; {basic} must grow first.
-const STEP_FORCE_BOTTLENECK: String = "最大内力到了瓶颈（{cap}），先提高{basic}"
-
-
-## Up to `most` lines of 下一步, the cheapest first: 激发 what waits, practice what can rise,
-## a new skill to ask for, the basic skill a practice waits on, 打坐.
-func next_steps(most: int = 2) -> Array[Step]:
-	var out: Array[Step] = []
-	var groups: Array[Callable] = [_enable_steps, _practice_steps, _learn_new_steps, _learn_basic_steps, _force_steps]
-	for group: Callable in groups:
-		for step: Step in group.call():
-			if out.size() >= most:
-				return out
-			out.append(step)
-	return out
-
-
-func _step(line: String, values: Dictionary, key: String) -> Step:
-	var step := Step.new()
-	step.line = line
-	step.values = values
-	step.key = key
-	return step
-
-
-func _enable_steps() -> Array[Step]:
-	var out: Array[Step] = []
-	for item: Entry in entries():
-		if item.kind != Kind.SPECIAL or item.status != Status.LEARNED or not item.mapped_uses.is_empty():
-			continue
-		for use_id: StringName in item.uses:
-			if SkillUseIds.KINDS.has(use_id) and _state.skills.mapped_skill(use_id).is_empty():
-				out.append(_step(STEP_ENABLE, {"skill": item.name, "use": SkillUseIds.KINDS[use_id]}, item.key))
-				break
-	return out
-
-
-func _practice_steps() -> Array[Step]:
-	var out: Array[Step] = []
-	for item: Entry in entries():
-		if item.kind != Kind.SPECIAL or item.status != Status.LEARNED or item.mapped_uses.is_empty():
-			continue
-		var skill: SkillDefinition = _catalog.skill(item.id)
-		if skill.practice_policy() == null or skill.practice_policy() is UnpracticeablePracticePolicy:
-			continue
-		# practice.c raises it to the level of the basic skill practised through: the highest of its uses.
-		var basic_level: int = 0
-		for use_id: StringName in item.mapped_uses:
-			basic_level = maxi(basic_level, _state.skills.raw_level(use_id))
-		if basic_level > item.level:
-			out.append(_step(STEP_PRACTICE, {"skill": item.name, "level": basic_level}, item.key))
-	return out
-
-
-func _learn_new_steps() -> Array[Step]:
-	var out: Array[Step] = []
-	for item: Entry in entries():
-		if item.kind in [Kind.BASIC, Kind.SPECIAL] and item.status == Status.OPEN and not item.teachers.is_empty():
-			out.append(_step(STEP_LEARN_NEW, {"teacher": _teacher_name(item.teachers[0]), "skill": item.name}, item.key))
-	return out
-
-
-func _learn_basic_steps() -> Array[Step]:
-	var out: Array[Step] = []
-	for item: Entry in entries():
-		if item.kind != Kind.SPECIAL or item.status != Status.LEARNED or item.mapped_uses.is_empty():
-			continue
-		# Practice goes through whichever of its uses' basic skills is highest: it waits only when
-		# none is above the skill; then ask for that one.
-		var basic: Entry = null
-		for use_id: StringName in item.mapped_uses:
-			var candidate: Entry = entry("skill:%s" % use_id)
-			if candidate != null and (basic == null or candidate.level > basic.level):
-				basic = candidate
-		if basic == null or basic.level > item.level or basic.teachers.is_empty():
-			continue
-		var teacher: StringName = basic.teachers[0]
-		if teacher_level(teacher, basic.id) <= basic.level:
-			continue
-		out.append(_step(STEP_LEARN_BASIC, {"teacher": _teacher_name(teacher), "basic": basic.name, "special": item.name}, basic.key))
-	return out
-
-
-func _force_steps() -> Array[Step]:
-	var out: Array[Step] = []
-	var cap: Entry = entry("cap:%s" % FORCE_CAP)
-	# exercise.c refuses with no 内功心法 enabled: then 打坐 is no step (激发 or 请教 one is).
-	if cap == null or cap.cap <= 0 or _state.skills.mapped_skill(SkillUseIds.FORCE).is_empty():
-		return out
-	if cap.maximum < cap.cap:
-		out.append(_step(STEP_EXERCISE, {"cap": cap.cap}, cap.key))
-	else:
-		out.append(_step(STEP_FORCE_BOTTLENECK, {"cap": cap.cap, "basic": _catalog.skill(SkillIds.FORCE).display_name}, cap.key))
-	return out
-
-
-func _teacher_name(teacher: StringName) -> String:
-	var npc: NpcDefinition = _catalog.npc(teacher)
-	return npc.display_name if npc != null else String(teacher)
+## The page's 下一步: up to `most` steps (MartialSteps). `worn`: the armor types the player wears;
+## `away`: the teachers who are nowhere to be found now.
+func next_steps(most: int = 2, worn: Array[StringName] = [], away: Array[StringName] = []) -> Array[MartialSteps.Step]:
+	return MartialSteps.of(self, _state, _catalog, worn, most, away)

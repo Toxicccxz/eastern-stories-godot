@@ -17,6 +17,7 @@ var _done_line: String
 
 func _init(p_id: StringName, p_track: Track, full_line: String, done_line: String) -> void:
 	id = p_id
+	fight_busy = 1
 	_track = p_track
 	_full_line = full_line
 	_done_line = done_line
@@ -38,7 +39,7 @@ func exert(context: ExertContext) -> bool:
 	track.heal(mini(missing, most))
 	context.vision(_done_line)
 	if context.is_fighting:
-		context.busy.start_busy(1)
+		context.busy.start_busy(fight_busy)
 	return true
 
 

@@ -279,7 +279,7 @@ static func family_change(state: CharacterState, family_id: StringName, quests: 
 static func _holds_as(condition: JournalEntryDefinition, family_id: StringName, test: Callable) -> bool:
 	match condition.when:
 		JournalEntryDefinition.When.FAMILY:
-			return StringName(condition.key) == family_id
+			return JournalLog.of_family(condition, family_id)
 		JournalEntryDefinition.When.ANY:
 			return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _holds_as(part, family_id, test))
 		JournalEntryDefinition.When.ALL:

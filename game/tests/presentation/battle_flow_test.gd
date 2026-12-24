@@ -27,6 +27,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await lab.close()
 	_check(BattlePace.speed == pace, "the temporary speed ended with this fight")
 	await _bide(tree)
+	await _settles(tree)
+	await _rests_from_the_press(tree)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
 	BattlePace.speed = pace
@@ -184,6 +186,112 @@ func _bide(tree: SceneTree) -> void:
 	_check(ui._flow.manual and not chip.is_visible_in_tree(), "step mode: no 蓄势 (nothing is picked for the player)")
 	ui._mode_button.pressed.emit()
 	await lab.close()
+
+
+## DECISIONS「画面停下，钮才变「继续」」: 连战 stops in the fight's time while the picture still tells
+## the round. Till it rests the big button is 接管 — a press then sends nothing on — and 继续 after.
+func _settles(tree: SceneTree) -> void:
+	TestFeel.use()
+	var lab := BattleLabFight.new(tree)
+	var spec: Dictionary = {
+		"player": {"family": "family.fonxan", "level": 32},
+		"foes": [{"family": "family.celestial", "level": 26, "count": 3}],
+		"seed": 17, "place": "choyin.taolin",
+	}
+	var started: bool = await lab.setup(spec) and lab.start_live()
+	_check(started, lab.error)
+	if started:
+		var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+		var button: Button = ui.action_panel.flow_button
+		for frame: int in 600:
+			if ui.awaits_move():
+				break
+			await tree.process_frame
+		_check(ui.awaits_move() and button.text == button.tr("开战"), "the opening over, the button is 开战: %s" % button.text)
+		button.pressed.emit()
+		var early: Array[String] = []
+		var over_picture: int = 0
+		var pressed_at: StringName = &""
+		var kept: bool = true
+		var stops: int = 0
+		for frame: int in 3600:
+			await tree.process_frame
+			if not ui.current_projection().active or stops == 3:
+				break
+			if ui._flow.running:
+				kept = kept and pressed_at.is_empty()
+				continue
+			if ui._telling():
+				over_picture += 1
+				if button.text != button.tr("接管"):
+					early.append("%s: %s" % [ui._flow.reason, button.text])
+				elif pressed_at.is_empty() and not button.disabled:
+					# 接管 over the picture: stopped already, stopped it stays.
+					pressed_at = ui._flow.reason
+					button.pressed.emit()
+					_check(not ui._flow.running and button.disabled and button.text == button.tr("接管") and ui._flow.reason == pressed_at, "接管 over the picture sends nothing on, and rests (%s)" % pressed_at)
+			elif ui.awaits_move() and button.text == button.tr("继续"):
+				_check(not button.disabled, "the picture at rest: 继续 can be pressed")
+				stops += 1
+				pressed_at = &""
+				button.pressed.emit()
+				_check(ui._flow.running and button.text == button.tr("接管"), "继续 goes on")
+		_check(over_picture > 30 and early.is_empty(), "接管 as long as the picture tells the round (%d frames): %s" % [over_picture, early.slice(0, 3)])
+		_check(stops == 3 and kept, "three stops, each waiting at 继续 till pressed: %d" % stops)
+	await lab.close()
+	TestFeel.restore()
+
+
+## 接管 pressed while 连战 is on its way: the button rests from the press on, and is 继续 a moment after the
+## picture is still. A fight that ends under 连战 leaves none of it to the next, which opens on 开战.
+func _rests_from_the_press(tree: SceneTree) -> void:
+	TestFeel.use()
+	var lab := BattleLabFight.new(tree)
+	var spec: Dictionary = {
+		"player": {"family": "family.fonxan", "level": 32},
+		"foes": [{"family": "family.celestial", "level": 26, "count": 3}],
+		"seed": 17, "place": "choyin.taolin",
+	}
+	var started: bool = await lab.setup(spec) and lab.start_live()
+	_check(started, lab.error)
+	if started:
+		var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+		var button: Button = ui.action_panel.flow_button
+		await _until(tree, 600, func() -> bool: return ui.awaits_move())
+		button.pressed.emit()
+		await _until(tree, 120, func() -> bool: return ui._flow.running and not ui._flow.waiting)
+		_check(ui._flow.running and button.text == button.tr("接管") and not button.disabled, "连战 on its way: %s" % button.text)
+		button.pressed.emit()
+		_check(button.disabled and button.text == button.tr("接管"), "接管 pressed: the button rests at once")
+		var lit: Array[String] = []
+		var still: float = 0.0
+		for frame: int in 1800:
+			await tree.process_frame
+			if button.text == button.tr("继续") or not ui.current_projection().active:
+				break
+			if not button.disabled or button.text != button.tr("接管"):
+				lit.append("frame %d: %s" % [frame, button.text])
+			still = 0.0 if ui._flow.running or ui._telling() else still + tree.root.get_process_delta_time()
+		_check(lit.is_empty() and button.text == button.tr("继续") and not button.disabled, "it rests till it is 继续: %s, %s" % [button.text, lit.slice(0, 3)])
+		_check(still >= BattlePresentationController.SETTLE_SECONDS - 0.05 and still <= BattlePresentationController.SETTLE_SECONDS + 0.1, "a moment after the picture is still: %.2f s" % still)
+		button.pressed.emit()
+		await _until(tree, 120, func() -> bool: return ui._flow.running and not ui._flow.waiting)
+		_check(ui._flow.running, "on its way again")
+		button.pressed.emit()
+		_check(lab.session.combat_encounter_coordinator().stop_where_it_stands(), "TEST-ONLY: the fight stopped there")
+		await _until(tree, 600, func() -> bool: return not ui.current_projection().active)
+		_check(await lab.setup(spec) and lab.start_live(), "another fight: %s" % lab.error)
+		await _until(tree, 600, func() -> bool: return ui.awaits_move())
+		_check(ui.awaits_move() and button.text == button.tr("开战") and not button.disabled, "it opens on 开战, to be pressed: %s" % button.text)
+	await lab.close()
+	TestFeel.restore()
+
+
+func _until(tree: SceneTree, frames: int, done: Callable) -> void:
+	for frame: int in frames:
+		if bool(done.call()):
+			return
+		await tree.process_frame
 
 
 ## 蓄势 fits its word with both rims in every checked language, inside the screen, on the small

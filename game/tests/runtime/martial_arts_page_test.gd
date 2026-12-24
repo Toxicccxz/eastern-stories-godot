@@ -42,6 +42,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var probe := Work.new()
 	await probe.round_trip(tree, _session, snapshot, "routes B")
 	_check(probe._failures.is_empty(), "Save/Continue keeps skills, mappings and internal power exactly: %s" % [probe._failures])
+	_test_a_master_gone()
 	_session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -253,6 +254,36 @@ func _test_availability() -> void:
 	_player.busy.start_busy(1)
 	_check(arts.disable(&"sword") and arts.enable(&"sword", &"fonxansword"), "enable.c has no busy check")
 	_player.busy.advance()
+
+
+## 萧辟尘 is on the story's stage till he stays in the ice, 於兰天武 moves to court once the 皇叔 is there:
+## 下一步 names who is about, and 指路 leads to where they stand now (DECISIONS「下一步只说做得成的」).
+## TEST-ONLY: the family, the marks and the roads walked are put on the player; last, after the save.
+func _test_a_master_gone() -> void:
+	const MASTER: StringName = &"common.npc.fighter.master"
+	const CHAMPION: StringName = &"common.npc.fighter.champion"
+	var catalog: ContentCatalog = GameContent.catalog()
+	var teachers: Array[StringName] = [MASTER, CHAMPION, &"common.npc.swordsman.master"]
+	_check(WorldStoryPresence.away(_session, teachers).is_empty(), "all three are about at first")
+	_check(WorldStoryPresence.away(_session, [&"native.npc.lu_decai_home"] as Array[StringName]) == [&"native.npc.lu_decai_home"], "one whose time has not come is not")
+	for map: MapDefinition in catalog.maps():
+		_state.visited_maps[String(map.map_id)] = 1
+	var item := MartialChart.Entry.new()
+	item.kind = MartialChart.Kind.BASIC
+	item.teachers = [MASTER]
+	var way: Array = _page._guide_for(item, _state, catalog)
+	_check(way.size() == 3 and way[0] == &"waterfog.pavilion" and way[2] == catalog.npc(MASTER).display_name, "指路 leads to 萧辟尘 in his hall: %s" % [way])
+	_state.marks["萧辟尘留在了冰里"] = 1
+	_check(WorldStoryPresence.away(_session, teachers) == [MASTER], "in the ice he is nowhere to be asked")
+	_check(_page._guide_for(item, _state, catalog).is_empty(), "and no 指路 leads to his empty hall")
+	item.teachers = [CHAMPION]
+	_check(_page._guide_for(item, _state, catalog)[0] == &"waterfog.pavilion", "於兰天武 is in the hall")
+	_state.marks["皇叔入朝"] = 1
+	way = _page._guide_for(item, _state, catalog)
+	_check(way.size() == 3 and String(way[0]).begins_with("imperial."), "then at court, where 指路 leads: %s" % [way])
+	_check(WorldStoryPresence.away(_session, teachers) == [MASTER], "moved, not away")
+	_page.refresh()
+	_check(_page._away.is_empty() or _page._away == [MASTER], "the page asks it of the chart's own teachers")
 
 
 ## Lessons from 柳淳风 until the skill reaches `level`.

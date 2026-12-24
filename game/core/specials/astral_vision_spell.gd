@@ -21,6 +21,12 @@ func _init() -> void:
 	self_label = LABEL
 	self_anywhere = true
 	effect_id = CharacterState.ASTRAL_VISION
+	fight_busy = BUSY
+
+
+## Closing the eye (收眼诀) leaves none.
+func busy_left(state: CharacterState, catalog: ContentCatalog) -> int:
+	return 0 if closing_refund(state, catalog) > 0 else fight_busy
 
 
 func cast(context: SpecialContext) -> bool:

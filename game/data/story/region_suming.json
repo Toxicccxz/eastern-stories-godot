@@ -40,10 +40,7 @@
 					"objective": "入夜到东边佛殿的蒲团入定。白天可在蒲团边等。辨出第一念，再坐一次。",
 					"target": {
 						"map": "fanfang.lama_temple",
-						"zone": "fanfang.shrine",
-						"npcs": [
-							"native.npc.jilian"
-						]
+						"zone": "fanfang.shrine"
 					},
 					"done": {
 						"mark": "寂莲解了念珠"

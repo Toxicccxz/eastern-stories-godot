@@ -3,7 +3,8 @@ extends BoxContainer
 
 ## 山水行路册. Tabs share one index. The selected page scrolls independently of the
 ## binding and the marks along the foot of the page. Only recorded steps and the current
-## objective can be visited (DECISIONS「山水行路册」).
+## objective can be visited (DECISIONS「山水行路册」). A guide chain stands under 进行中 with what it
+## asks for next until it is seen through (DECISIONS「引路指第一件没做的事」).
 const Book := preload("res://ui/world/quest_book_art.gd")
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const CodexBook := preload("res://ui/world/codex_book.gd")
@@ -40,6 +41,8 @@ class Item:
 	var over: bool = false
 	var lapsed: bool = false
 	var next: String = ""
+	## Where `next` is done (在地图上看, 指路); null when nowhere.
+	var target: StoryQuestDefinition.Target
 	var view: StoryQuestLog.Shown
 	var chain: JournalLog.Shown
 	var lines: Array[String] = []
@@ -47,6 +50,10 @@ class Item:
 
 ## (Target) -> void: the 地图 page on that place.
 var see_on_map: Callable
+## (Target) -> void: the world's marker leads there (指路); null takes it back.
+var point_the_way: Callable
+## The follower apart the marker leads to first (WorldLeftBehind.follower_goal()), set before fill().
+var follower_goal: MapAtlas.Goal
 var index: VBoxContainer
 var detail: VBoxContainer
 ## The chosen quest's road (null while what is chosen has none).
@@ -210,6 +217,8 @@ func fill(state: CharacterState, respect: String, task_lines: String, test: Call
 			item.lapsed = view.lapsed
 			item.next = tr(view.objective) if not view.objective.is_empty() else ""
 			item.view = view
+			if view.current != null and state != null:
+				item.target = view.current.target_for(state.marks)
 			items.append(item)
 	for view: JournalLog.Shown in JournalLog.shown(state, catalog.journal_chains()):
 		var item := Item.new()
@@ -218,8 +227,12 @@ func fill(state: CharacterState, respect: String, task_lines: String, test: Call
 		item.line = view.chain.line
 		item.title = tr(view.chain.title)
 		item.region = tr(view.chain.region)
-		item.over = true
 		item.chain = view
+		var advice: JournalChainDefinition.Advice = JournalLog.advice_of(state, view.chain) if ObjectiveHints.shown else null
+		item.over = not view.chain.guide or JournalLog.finished(state, view.chain)
+		if advice != null:
+			item.next = tr(advice.text)
+			item.target = advice.target
 		items.append(item)
 	if not left_behind.is_empty():
 		var left := Item.new()
@@ -267,11 +280,10 @@ func _signed() -> String:
 	var parts: Array[String] = [TranslationServer.get_locale()]
 	parts.append_array(_read_out())
 	for item: Item in _items:
-		if item.kind != Kind.QUEST or item.view.current == null or _state == null:
-			continue
-		var target: StoryQuestDefinition.Target = item.view.current.target_for(_state.marks)
-		if target != null:
-			parts.append("%s>%s/%s/%s" % [item.key, target.map_id, target.zone_id, target.npc_ids])
+		if item.target != null:
+			parts.append("%s>%s/%s/%s" % [item.key, item.target.map_id, item.target.zone_id, item.target.npc_ids])
+	if _state != null:
+		parts.append("%s/%s" % [_state.waypoint_map, _state.waypoint_zone])
 	return "\n".join(parts)
 
 
@@ -380,6 +392,8 @@ func _read_out() -> Array[String]:
 			if item.kind != Kind.CHAIN or item.line != line:
 				continue
 			part.append(_title_line(item))
+			if not item.next.is_empty():
+				part.append(_next_line(item))
 			for entry: JournalEntryDefinition in item.chain.entries:
 				part.append("· " + tr(entry.text))
 				part.append_array(_quotes(entry, catalog))
@@ -430,9 +444,9 @@ func _tip(item: Item) -> String:
 	if item.kind == Kind.LOG:
 		return item.title
 	var tip: String = _title_line(item)
-	if item.kind == Kind.QUEST and not item.next.is_empty():
+	if item.kind in [Kind.QUEST, Kind.CHAIN] and not item.next.is_empty():
 		tip += "\n" + _next_line(item)
-	elif item.kind != Kind.QUEST and not item.next.is_empty():
+	elif not item.next.is_empty():
 		tip += "\n" + item.next
 	return ShownText.of(tip)
 
@@ -566,7 +580,7 @@ func _build_index() -> void:
 		if item.kind == Kind.LOG:
 			_add_row(item, _foot)
 			continue
-		var group: String = STORIES if item.kind == Kind.CHAIN else CLOSED if item.over else ACTIVE
+		var group: String = ACTIVE if not item.over else STORIES if item.kind == Kind.CHAIN else CLOSED
 		groups[group].append(item)
 		if item.key == _chosen:
 			_section = group
@@ -667,6 +681,7 @@ func _choose(key: String) -> void:
 func _link_right() -> void:
 	var shown: bool = _detail_well.visible
 	var see: Control = detail.find_child("SeeOnMap", true, false) as Control if shown else null
+	var way: Control = detail.find_child("PointTheWay", true, false) as Control if shown else null
 	var marks: Array[Node] = []
 	var mark: Control = null
 	if road != null and shown:
@@ -692,6 +707,12 @@ func _link_right() -> void:
 		see.focus_neighbor_bottom = see.get_path_to(mark if mark != null else see)
 		FocusNav.stop(see, SIDE_TOP)
 		FocusNav.stop(see, SIDE_RIGHT)
+	if see != null and way != null:
+		see.focus_neighbor_right = see.get_path_to(way)
+		way.focus_neighbor_left = way.get_path_to(see)
+		way.focus_neighbor_bottom = way.get_path_to(mark if mark != null else way)
+		FocusNav.stop(way, SIDE_TOP)
+		FocusNav.stop(way, SIDE_RIGHT)
 	for node: Node in marks:
 		var stop := node as Control
 		stop.focus_neighbor_top = stop.get_path_to(see if see != null else stop)
@@ -734,6 +755,9 @@ func _show(item: Item) -> void:
 			_checklist(detail, item.view)
 			_road(detail, item)
 		Kind.CHAIN:
+			if not item.next.is_empty():
+				_next_block(detail, item)
+				_fit_quest()
 			var catalog: ContentCatalog = GameContent.catalog()
 			for entry: JournalEntryDefinition in item.chain.entries:
 				_label(detail, "· " + tr(entry.text), Book.DARK).name = "Entry"
@@ -764,7 +788,7 @@ func _fit_quest() -> void:
 	var room := _detail_scroll.size.x - head.seal.get_combined_minimum_size().x - HeadRow.GAP
 	head.title.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE if compact and wide > room else GameTheme.PIXEL_SIZE)
 	head.update_minimum_size()
-	detail.move_child(next, 1 if compact else 2)
+	detail.move_child(next, 1 if compact or not detail.has_node(^"Summary") else 2)
 
 
 func _head(parent: Node, item: Item) -> void:
@@ -775,7 +799,7 @@ func _head(parent: Node, item: Item) -> void:
 	var seal := TitleSeal.new()
 	seal.name = "EndSeal" if item.over else "LineSeal"
 	seal.words = tr(StoryQuestDefinition.LINE_TITLES[item.line]) if not item.line.is_empty() else tr("任务")
-	if item.kind == Kind.CHAIN:
+	if item.kind == Kind.CHAIN and item.over:
 		seal.words = tr("见闻")
 	elif item.over:
 		seal.words = tr("中止") if item.lapsed else tr("已结")
@@ -791,21 +815,28 @@ func _head(parent: Node, item: Item) -> void:
 
 
 func _next_block(parent: Node, item: Item) -> void:
-	var step: StoryQuestDefinition.Step = item.view.current
-	var target: StoryQuestDefinition.Target = step.target_for(_state.marks) if _state != null else step.target
+	var target: StoryQuestDefinition.Target = item.target
 	var block := NextBlock.new()
 	block.name = "Next"
 	parent.add_child(block)
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
 	block.add_child(words)
-	var row := HBoxContainer.new()
+	# The two keys go under the heading where both do not fit beside it.
+	var row := HFlowContainer.new()
+	row.name = "NextRow"
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 4)
 	words.add_child(row)
 	var small := _label(row, "◇ " + tr("下一步"), Book.CIN)
 	small.name = "NextHeading"
+	small.autowrap_mode = TextServer.AUTOWRAP_OFF
 	small.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	small.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label(words, item.next, Book.DARK).name = "Objective"
+	var suits: int = 0 if target == null or _state == null else MapAtlas.beyond(GameContent.catalog(), _state, target.map_id)
+	if suits > 0:
+		_label(words, tr("适合经验 {exp} 上下").format({"exp": suits}), Book.CIN).name = "Danger"
 	if target != null and see_on_map.is_valid() and GameContent.catalog().pacing().map_page:
 		var button := MapButton.new()
 		button.name = "SeeOnMap"
@@ -817,6 +848,39 @@ func _next_block(parent: Node, item: Item) -> void:
 		button.set_meta(GameMenu.COMES_BACK, true)
 		button.pressed.connect(func() -> void: see_on_map.call(target))
 		row.add_child(button)
+	if target != null and point_the_way.is_valid() and _state != null and GameContent.catalog().pacing().map_page:
+		_way_button(row, target)
+
+
+## 指路 beside what to do next (DECISIONS「任务页的指路」): the marker in the world leads there first,
+## until the player arrives or takes it back here. Where the marker leads already by the quest it
+## follows, there is nothing to ask for.
+func _way_button(row: Node, target: StoryQuestDefinition.Target) -> void:
+	if not _way_set(target) and _marker_leads_to(target):
+		return
+	var button := MapButton.new()
+	button.name = "PointTheWay"
+	button.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	var caption: Callable = func() -> void:
+		# TRANSLATORS: the 任务 page beside 下一步: the marker in the world leads to where it is done.
+		button.caption = tr("取消指路") if _way_set(target) else tr("指路")
+		button.tooltip_text = button.caption
+		button.custom_minimum_size = button.caption_size()
+		button.queue_redraw()
+	caption.call()
+	button.pressed.connect(func() -> void:
+		point_the_way.call(null if _way_set(target) else target)
+		caption.call())
+	row.add_child(button)
+
+
+func _way_set(target: StoryQuestDefinition.Target) -> bool:
+	return _state.waypoint_map == target.map_id and _state.waypoint_zone == target.zone_id
+
+
+func _marker_leads_to(target: StoryQuestDefinition.Target) -> bool:
+	var goal: MapAtlas.Goal = MapAtlas.goal(GameContent.catalog(), _state, follower_goal)
+	return goal != null and goal.map_id == target.map_id and goal.zone_id == target.zone_id
 
 
 func _checklist(parent: Node, view: StoryQuestLog.Shown) -> void:

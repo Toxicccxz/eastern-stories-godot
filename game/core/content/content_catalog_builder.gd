@@ -578,11 +578,35 @@ func _check_journal() -> void:
 				var quoted: NpcDefinition = _npcs.get(entry.quote_npc)
 				if quoted == null or not quoted.talk().has_answer(entry.quote_topic) or quoted.talk().answer(entry.quote_topic).is_empty():
 					_errors.append("%s.quote: '%s' says nothing about '%s'" % [origin, entry.quote_npc, entry.quote_topic])
+		for index: int in chain.advice.size():
+			_check_advice("journal_chains.%s.advice[%d]" % [chain.chain_id, index], chain.advice[index])
 	var topics: Dictionary[StringName, bool] = {}
 	for topic: CodexTopicDefinition in _codex_topics:
 		if topics.has(topic.topic_id):
 			_errors.append("codex_topics: duplicate topic '%s'" % topic.topic_id)
 		topics[topic.topic_id] = true
+
+
+## What a guide chain asks for (DECISIONS「引路指第一件没做的事」): its conditions name what the game has
+## and are answered by the character's state alone, and it leads to a zone of the map it names.
+func _check_advice(origin: String, advice: JournalChainDefinition.Advice) -> void:
+	for asked: JournalEntryDefinition in [advice.until, advice.condition]:
+		if asked == null:
+			continue
+		_check_condition(origin, asked)
+		var waiting: Array[JournalEntryDefinition] = [asked]
+		while not waiting.is_empty():
+			var part: JournalEntryDefinition = waiting.pop_back()
+			waiting.append_array(part.parts)
+			if part.when in JournalEntryDefinition.NOT_OF_STATE:
+				_errors.append("%s: '%s' is not the character's own state" % [origin, JournalEntryDefinition.WHEN_KEYS.find_key(part.when)])
+	if advice.target != null:
+		var zone: ZoneDefinition = _zones.get(advice.target.zone_id)
+		if zone == null or zone.map_id != advice.target.map_id:
+			_errors.append("%s.target: no zone '%s' on '%s'" % [origin, advice.target.zone_id, advice.target.map_id])
+		for npc_id: StringName in advice.target.npc_ids:
+			if not _npcs.has(npc_id):
+				_errors.append("%s.target: no NPC '%s'" % [origin, npc_id])
 
 
 ## A condition (a journal entry's `when`, a quest's `starts` or a step's `done`, an act's `when`,
@@ -619,8 +643,14 @@ func _check_condition(origin: String, entry: JournalEntryDefinition) -> void:
 		JournalEntryDefinition.When.ATTRIBUTE_AT_LEAST:
 			if not CharacterBaseAttributes.KEYS.has(entry.key):
 				_errors.append("%s.attribute_at_least: no attribute '%s' (one of %s)" % [origin, entry.key, CharacterBaseAttributes.KEYS])
+		JournalEntryDefinition.When.ENABLED:
+			if not _skills.has(StringName(entry.key)) or not SkillUseIds.KINDS.has(StringName(entry.topic)):
+				_errors.append("%s.enabled: no skill '%s' for a use '%s'" % [origin, entry.key, entry.topic])
+		JournalEntryDefinition.When.WIELDING:
+			if not _skills.has(StringName(entry.key)):
+				_errors.append("%s.wielding: no skill '%s'" % [origin, entry.key])
 		JournalEntryDefinition.When.FAMILY:
-			if not _families.has(StringName(entry.key)):
+			if entry.key != JournalEntryDefinition.ANY_FAMILY and not _families.has(StringName(entry.key)):
 				_errors.append("%s.family: no family '%s'" % [origin, entry.key])
 		JournalEntryDefinition.When.ZONE:
 			if not _zones.has(StringName(entry.key)):
@@ -1254,6 +1284,9 @@ func _resolve_services() -> void:
 			if not stronger.is_empty() and (not _npcs.has(stronger) or not _zones.has(definition.act.stronger_zone_id)):
 				_errors.append("%s.act.stronger: unknown NPC '%s' or zone '%s'" % [origin, stronger, definition.act.stronger_zone_id])
 		_check_keeper(definition, origin, zone.map_id)
+		var sought: ZoneDefinition = _zones.get(definition.sought_in)
+		if not definition.sought_in.is_empty() and (sought == null or sought.map_id != zone.map_id or definition.act == null or not definition.act.moves()):
+			_errors.append("%s.sought_in: the ground on its own map where one looks for a way that leads on" % origin)
 		if definition.dance == null:
 			continue
 		# A dance moves the dancer through a portal leaving the dance floor's room, or acts

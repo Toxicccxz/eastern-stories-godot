@@ -41,7 +41,7 @@ func advance(delta: float) -> void:
 		var act: ScriptedAct = hazard.act_for(player.state.gender, player.state.affiliation.class_id, map.acts.facts(hazard.zone_id))
 		if act == null:
 			continue
-		map.acts.run(act, null, map.world_interaction_random_source().legacy_random, hazard.zone_id)
+		map.acts.run(act, null, map.world_interaction_random_source().legacy_random, hazard.zone_id, false, true)
 		# The act may have taken the player away (a death's revival), felled them or stopped
 		# world time: the next volley waits for the next advance, as each call_out() did.
 		if _session.active_map() != map or not player.exists_in_world or player.world_location() == null or player.world_location().zone_id != hazard.zone_id:

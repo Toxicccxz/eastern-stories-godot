@@ -368,11 +368,35 @@ func preview_cultivation(kind: TrainingRun.Kind, amount: int) -> CultivationResu
 const MEDITATE_NEEDS_SPELLS: String = "需要先学会基本咒文，法力才能增长。"
 ## TRANSLATORS: after 修行 (respirate) with no 基本法术 (magic): atman cannot grow without it.
 const RESPIRATE_NEEDS_MAGIC: String = "需要先学会基本法术，灵力才能增长。"
+## Native (DECISIONS「打坐做不了就说」): what 打坐 waits for, said on the 武学 page beside its greyed keys.
+## TRANSLATORS: the 武学 page: 打坐 cannot be done yet, no 内功 being known.
+const EXERCISE_NEEDS_ART: String = "先向师父学一门内功心法，激发了才能打坐。"
+## TRANSLATORS: the 武学 page: 打坐 cannot be done yet; {skill} is the 内功 the player knows and has not enabled (激发).
+const EXERCISE_NEEDS_ENABLE: String = "先把{skill}激发为内功，才能打坐。"
+## TRANSLATORS: the 武学 page: 打坐 would grow nothing yet, 基本内功 not being known.
+const EXERCISE_NEEDS_FORCE: String = "先学会基本内功，打坐才长得了内力。"
 
 
-## Whether 冥思 / 修行 can grow anything: the hint the 武学 page shows on their buttons.
+## Whether 打坐 / 冥思 / 修行 (`skill_id` 基本内功, 基本咒文, 基本法术) can grow anything: what is
+## wanting, for the 武学 page; "" when it can.
 func cultivation_hint(skill_id: StringName) -> String:
-	if _session == null or _session.player_runtime() == null or _state().skills.raw_level(skill_id) > 0:
+	if _session == null or _session.player_runtime() == null:
+		return ""
+	var state: CharacterState = _state()
+	if skill_id == SkillIds.FORCE:
+		if state.skills.mapped_skill(SkillUseIds.FORCE).is_empty():
+			for known: StringName in state.skills.raw_skill_ids():
+				var skill: SkillDefinition = GameContent.catalog().skill(known)
+				if skill != null and known != SkillIds.FORCE and state.skills.raw_level(known) > 0 and skill.can_enable_for(SkillUseIds.FORCE):
+					# enable.c takes none before 基本内功 is learned.
+					if state.skills.raw_level(SkillIds.FORCE) < 1:
+						return tr(EXERCISE_NEEDS_FORCE)
+					return tr(EXERCISE_NEEDS_ENABLE).format({"skill": tr(skill.display_name)})
+			return tr(EXERCISE_NEEDS_ART)
+		if state.recovery.inner_force.maximum <= 0 and CultivationService.exercise_cap(state, apply_modifier(SkillUseIds.FORCE)) <= 0:
+			return tr(EXERCISE_NEEDS_FORCE)
+		return ""
+	if state.skills.raw_level(skill_id) > 0:
 		return ""
 	return tr(MEDITATE_NEEDS_SPELLS if skill_id == SkillIds.SPELLS else RESPIRATE_NEEDS_MAGIC)
 

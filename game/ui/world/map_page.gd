@@ -117,6 +117,9 @@ var _cart_marks: Array[TextureRect] = []
 var left_behind: Array[MapAtlas.Mark] = []
 ## The follower apart the arrow points to (WorldLeftBehind.follower_goal()), set before fill().
 var follower_goal: MapAtlas.Goal
+## The player as who asks the way (WorldMapActs.walker()), set before fill(): the road that lights
+## up is the one the marker in the world leads along.
+var walker: WorldRoute.Walker
 var _left_marks: Array[Label] = []
 var _cart: Sprite2D
 var _riding: Tween
@@ -764,9 +767,13 @@ func _middle(map_id: StringName) -> Vector2:
 func show_place(map_id: StringName) -> void:
 	if _state == null:
 		return
-	var home: StringName = MapAtlas.arrow_cell(GameContent.catalog(), _state, _here_map, map_id)
+	var home: StringName = _arrow_cell(map_id)
 	if cell_buttons.has(home):
 		_select(home)
+
+
+func _arrow_cell(goal_map: StringName) -> StringName:
+	return MapAtlas.arrow_cell(GameContent.catalog(), _state, _here_map, goal_map, _here_zone, walker)
 
 
 func _select(map_id: StringName) -> void:
@@ -856,7 +863,7 @@ func _fill_card() -> void:
 			var place: String = tr(_map_name(catalog, map_id))
 			_row("· " + place, _point.bind(map_id, &"", place))
 	var goal: MapAtlas.Goal = MapAtlas.goal(catalog, _state, follower_goal)
-	if goal != null and not goal.waypoint and goal != follower_goal and MapAtlas.arrow_cell(catalog, _state, _here_map, goal.map_id) == _selected and not _has_target_mark():
+	if goal != null and not goal.waypoint and goal != follower_goal and _arrow_cell(goal.map_id) == _selected and not _has_target_mark():
 		_objective_line(tr(StoryQuestLog.objective(_state, catalog.story_quests())))
 	if not _state.waypoint_map.is_empty():
 		# TRANSLATORS: the 地图 page's card: takes back the 指路 the player set.
@@ -1108,7 +1115,7 @@ func _pin_label(mark: MapAtlas.Mark) -> Label:
 func _show_goal() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var goal: MapAtlas.Goal = MapAtlas.goal(catalog, _state, follower_goal)
-	var cell: StringName = &"" if goal == null else MapAtlas.arrow_cell(catalog, _state, _here_map, goal.map_id)
+	var cell: StringName = &"" if goal == null else _arrow_cell(goal.map_id)
 	arrow.visible = cell_buttons.has(cell)
 	if arrow.visible:
 		if arrow.texture == null:
@@ -1126,10 +1133,7 @@ func _show_goal() -> void:
 func _light_way(goal: MapAtlas.Goal) -> void:
 	var steps: Array[WorldRoute.Step] = []
 	if goal != null:
-		var known: Dictionary[String, int] = {}
-		if goal.waypoint:
-			known = _state.visited_maps
-		steps = WorldRoute.guided(GameContent.catalog(), _here_map, goal.map_id, known)
+		steps = MapAtlas.way_to(GameContent.catalog(), _state, goal, _here_map, _here_zone, walker)
 	_light_route(steps)
 
 

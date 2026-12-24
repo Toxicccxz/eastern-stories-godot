@@ -161,6 +161,9 @@ var _catch_up_revive_random: CombatRandomSource
 ## next look (one a heart beat). Not saved.
 var _neighbour_pulse_index: int = 0
 var _neighbour_pulse_wait: float = 0.0
+## The zone the 指路 led to when last looked at, if something under way was to be done there
+## (_settle_waypoint()); "" when nothing was.
+var _waypoint_asked_for: StringName = &""
 ## The maps a door leads to from each map (_door_neighbours()), by map ID.
 var _neighbours_by_map: Dictionary[StringName, Array] = {}
 ## The maps the player was on, the latest first: the first `voxel_worlds_kept` keep their
@@ -1460,15 +1463,36 @@ func advance_player_recovery(delta: float, busy_only: bool = false) -> PlayerRec
 		frozen.outcome = PlayerRecoveryCadenceResult.Outcome.FROZEN
 		return frozen
 	grow_player_up()
+	var had: Dictionary[StringName, bool] = {
+		Supplies.WATER: _player.state.recovery.water > 0, Supplies.FOOD: _player.state.recovery.food > 0,
+	}
 	var result: PlayerRecoveryCadenceResult = _player_recovery_cadence.advance(delta, _player.state, _player.busy, true, busy_only, _rest.fed())
 	if not result.lines.is_empty() and shared_ui() != null:
 		shared_ui().append_colored_lines(result.lines)
+	_tell_supplies_gone(had)
 	# char.c heart_beat(): below zero after a condition (蛇毒), the player falls or dies.
 	if result.conditions_updated > 0 and _player.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
 		var map: WorldMapController = active_map() as WorldMapController
 		if map != null:
 			map.player_fall_below_zero()
 	return result
+
+
+## DECISIONS「口渴和饿」: said once as the last of the water, or of the food, goes, where the player
+## can read it: from then on nothing (or no inner power) comes back. A rest says its own of the
+## water as it ends (RestLines.THIRSTY). `had`: what was left before these beats.
+func _tell_supplies_gone(had: Dictionary[StringName, bool]) -> void:
+	if shared_ui() == null:
+		return
+	var lines: Array[ColoredLine] = []
+	for supply: StringName in Supplies.BOTH:
+		if not had[supply] or Supplies.level(_player.state, supply, _player.body_facts.body_weight) != Supplies.Level.OUT:
+			continue
+		if supply == Supplies.WATER and _rest.active():
+			continue
+		lines.append(ColoredLine.new(Supplies.gone_line(_player.state, supply, GameContent.catalog()), ColoredLine.HIR))
+	if not lines.is_empty():
+		shared_ui().append_when_seen(lines)
 
 
 func _exit_tree() -> void:
@@ -3199,22 +3223,40 @@ func tell_journal(fresh: Array[JournalLog.Fresh]) -> void:
 		return
 	var hud: SharedGameplayUI = shared_ui()
 	if hud != null:
-		for entry: JournalLog.Fresh in fresh:
-			hud.message_log.append_journal(entry)
+		for index: int in fresh.size():
+			var chain: JournalChainDefinition = fresh[index].chain
+			# Several of one chain at once: what to do next stands under the last of them.
+			var more: bool = fresh.slice(index + 1).any(func(later: JournalLog.Fresh) -> bool: return later.chain == chain)
+			var advice: JournalChainDefinition.Advice = null if more else JournalLog.advice_of(_player.state, chain)
+			hud.message_log.append_journal(fresh[index], "" if advice == null else advice.text)
 	for entry: JournalLog.Fresh in fresh:
 		if not entry.entry.deed.is_empty():
 			deeds().report(entry.entry.deed)
 
 
-## The player stands where they asked to be shown the way: the 指路 is done.
+## The 指路 is put away once the player stands where it leads, or what was to be done there is done
+## (elsewhere, or by someone else): it would stand before the arrow of whatever comes next.
 func _settle_waypoint(location: WorldLocationState) -> void:
-	if location == null or not MapAtlas.arrived(_player.state, location.map_id, location.zone_id):
+	var state: CharacterState = _player.state
+	var asked: bool = not state.waypoint_zone.is_empty() and state.waypoint_zone == _waypoint_asked_for
+	_waypoint_asked_for = &""
+	if location == null or state.waypoint_map.is_empty():
 		return
-	MapAtlas.point_to(_player.state, &"")
+	var words: String = ""
+	if MapAtlas.arrived(state, location.map_id, location.zone_id):
+		# TRANSLATORS: the world's marker reached the place the player chose on the 地图 page.
+		words = tr("到了，指路收起。")
+	elif MapAtlas.waypoint_asked_for(GameContent.catalog(), state):
+		_waypoint_asked_for = state.waypoint_zone
+	elif asked:
+		# TRANSLATORS: the world's marker led to where a quest's step was to be done, and that step is done.
+		words = tr("那件事做完了，指路收起。")
+	if words.is_empty():
+		return
+	MapAtlas.point_to(state, &"")
 	var hud: SharedGameplayUI = shared_ui()
 	if hud != null:
-		# TRANSLATORS: the world's marker reached the place the player chose on the 地图 page.
-		hud.append_colored_lines([ColoredLine.new(tr("到了，指路收起。"))])
+		hud.append_colored_lines([ColoredLine.new(words)])
 
 
 ## The player heard `npc` say `text` (npc.c chat(), or chat_msg_combat in a fight): the 任务

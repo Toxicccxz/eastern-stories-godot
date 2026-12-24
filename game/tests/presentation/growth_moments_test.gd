@@ -167,7 +167,8 @@ func _check_quests(tree: SceneTree) -> void:
 	moments.free()
 	state.journal["snow.newcomer/errand"] = 2
 	fresh = watch.look(state, [], 3, chains)
-	check(fresh.size() == 1 and fresh[0].chain.line == "errand" and fresh[0].entry.next == "上楼收拾老鼠。", "the first actual errand")
+	# The square's scene is over here (寻剑令 done), so the guide sends the newcomer to the 武馆.
+	check(fresh.size() == 1 and fresh[0].chain.line == "errand" and JournalLog.advice_of(state, fresh[0].chain).text == "这一路有强人，先去淳风武馆拜师也不迟。", "the first actual errand: %s" % [JournalLog.advice_of(state, fresh[0].chain).text])
 	state.quests["old#lapsed"] = 7
 	fresh = watch.look(state, [], 3, chains)
 	check(fresh.size() == 1 and fresh[0].kind == GrowthWatch.QUEST_LAPSED and watch.look(state, [], 3, chains).is_empty(), "lapse once")

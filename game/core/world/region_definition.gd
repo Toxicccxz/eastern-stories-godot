@@ -23,6 +23,17 @@ func _init(p_region_id: StringName = &"", p_display_name: String = "") -> void:
 	_display_name = p_display_name
 
 
+## A region is too much for a player whose experience is under half of what it suits: said in red
+## beside whatever leads there (DECISIONS「目标标出适合的经验」). One who has less than a beginner's
+## counts as one, whom the region the game begins in suits.
+const BEYOND: int = 2
+const BEGINNER: int = 150
+
+
+func is_beyond(experience: int) -> bool:
+	return recommended_exp > maxi(experience, BEGINNER) * BEYOND
+
+
 static func from_record(reader: ContentRecordReader) -> RegionDefinition:
 	var definition: RegionDefinition = RegionDefinition.new(
 		StringName(reader.required_text("id")),

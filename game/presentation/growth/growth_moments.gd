@@ -405,12 +405,9 @@ func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, second
 	var row := hud.player_objective
 	if moment.chain != null:
 		line = moment.chain.line
-		if not objective_only:
-			next = moment.entry.next
-		elif not JournalLog.finished(_state, moment.chain):
-			var views := JournalLog.shown(_state, [moment.chain])
-			if not views.is_empty():
-				next = views[0].entries[-1].next
+		var advice := JournalLog.advice_of(_state, moment.chain)
+		if advice != null:
+			next = advice.text
 		if hud.player_advice.is_visible_in_tree():
 			row = hud.player_advice
 	else:

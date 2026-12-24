@@ -166,6 +166,16 @@ static func route(catalog: ContentCatalog, state: CharacterState, from_map: Stri
 	return WorldRoute.guided(catalog, from_map, to_map, state.visited_maps)
 
 
+## The way from where the player stands to `goal`, as the marker leads it (`walker`: what the gates
+## and the rooms' commands answer the player now). A 指路 keeps to the roads they have walked where these
+## lead there: the 任务 page's may be to a place they do not (DECISIONS「任务页的指路」).
+static func way_to(catalog: ContentCatalog, state: CharacterState, goal: Goal, from_map: StringName, from_zone: StringName, walker: WorldRoute.Walker) -> Array[WorldRoute.Step]:
+	var known: Dictionary[String, int] = {}
+	if goal.waypoint:
+		known = state.visited_maps
+	return WorldRoute.guided(catalog, from_map, goal.map_id, known, from_zone, goal.zone_id, walker, false)
+
+
 ## Whether the player can be shown the way from `from_map` to `to_map`.
 static func can_walk(catalog: ContentCatalog, state: CharacterState, from_map: StringName, to_map: StringName) -> bool:
 	return from_map == to_map or not route(catalog, state, from_map, to_map).is_empty()
@@ -182,6 +192,23 @@ static func arrived(state: CharacterState, map_id: StringName, zone_id: StringNa
 	if state.waypoint_map.is_empty() or state.waypoint_map != map_id:
 		return false
 	return state.waypoint_zone.is_empty() or state.waypoint_zone == zone_id
+
+
+## Whether something under way is done where the 指路 leads: a quest's step, what a guide chain asks for.
+static func waypoint_asked_for(catalog: ContentCatalog, state: CharacterState) -> bool:
+	for quest: StoryQuestDefinition in catalog.story_quests():
+		var step: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest) if StoryQuestLog.is_active(state, quest) else null
+		if step != null and _is_the_waypoint(state, step.target_for(state.marks)):
+			return true
+	for chain: JournalChainDefinition in catalog.journal_chains():
+		var advice: JournalChainDefinition.Advice = JournalLog.advice_of(state, chain)
+		if advice != null and _is_the_waypoint(state, advice.target):
+			return true
+	return false
+
+
+static func _is_the_waypoint(state: CharacterState, target: StoryQuestDefinition.Target) -> bool:
+	return target != null and target.map_id == state.waypoint_map and target.zone_id == state.waypoint_zone
 
 
 ## Where the marker leads now; null when nowhere.
@@ -206,15 +233,23 @@ static func goal(catalog: ContentCatalog, state: CharacterState, apart: Goal = n
 	return result
 
 
+## The experience `map_id`'s region suits while that is far above the player's
+## (RegionDefinition.is_beyond()), said in red beside what leads there; 0 when it is not.
+static func beyond(catalog: ContentCatalog, state: CharacterState, map_id: StringName) -> int:
+	var map: MapDefinition = catalog.map(map_id)
+	var region: RegionDefinition = null if map == null else catalog.region(map.region_id)
+	return region.recommended_exp if state != null and region != null and region.is_beyond(state.progression.combat_experience) else 0
+
+
 ## The place the 沙盘's arrow stands on: the goal's when the player knows of its map, else the
-## last place they know on the way there.
-static func arrow_cell(catalog: ContentCatalog, state: CharacterState, from_map: StringName, goal_map: StringName) -> StringName:
+## last place they know on the way there (from `from_zone` of the map they stand on, `walker` they).
+static func arrow_cell(catalog: ContentCatalog, state: CharacterState, from_map: StringName, goal_map: StringName, from_zone: StringName = &"", walker: WorldRoute.Walker = null) -> StringName:
 	var table: AtlasTable = catalog.atlas()
 	var home: StringName = table.home_of(catalog, goal_map)
 	if not home.is_empty() and known_maps(catalog, state, home).has(goal_map):
 		return home
 	var last: StringName = from_map
-	for step: WorldRoute.Step in WorldRoute.guided(catalog, from_map, goal_map):
+	for step: WorldRoute.Step in WorldRoute.guided(catalog, from_map, goal_map, {}, from_zone, &"", walker):
 		if state.visited_maps.has(String(step.from_map)):
 			last = step.from_map
 	return table.home_of(catalog, last)

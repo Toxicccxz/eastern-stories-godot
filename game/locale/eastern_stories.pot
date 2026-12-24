@@ -5581,33 +5581,118 @@ msgid "？？？"
 msgstr ""
 
 #. the 武学谱's 下一步: a learned skill nothing is enabled with ({use} 剑法 …): 激发 it.
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "激发{skill}：{use}还空着，激发了才用得上"
 msgstr ""
 
+#. the 武学谱's 下一步: 激发 {skill}; {why} says what for (封山剑法要配着它练).
+#: application/martial/martial_steps.gd
+msgid "激发{skill}：{why}"
+msgstr ""
+
 #. the 武学谱's 下一步: practice raises {skill} to {level} (its basic skill's level).
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "练习{skill}：还能练到 {level} 级"
 msgstr ""
 
+#. the 武学谱's 下一步: practise {skill}, but not as the player stands: {why} is what it needs first (你必须先找一把剑才能练剑法).
+#: application/martial/martial_steps.gd
+msgid "练习{skill}：{why}"
+msgstr ""
+
 #. the 武学谱's 下一步: {teacher} (the master, or someone met) teaches {skill}, which the player has not learned.
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "向{teacher}请教{skill}：你还没学过"
 msgstr ""
 
+#. the 武学谱's 下一步: ask {teacher} for {skill}; {why} says what for (封山剑法要内力上限 50), or what the lesson needs first (练柳家拳法必须空手).
+#: application/martial/martial_steps.gd
+msgid "向{teacher}请教{skill}：{why}"
+msgstr ""
+
 #. the 武学谱's 下一步: {special} is as high as {basic}; practice stops until {basic} grows: ask {teacher}.
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
 msgstr ""
 
 #. the 武学谱's 下一步: 打坐 raises the maximum 内力 to {cap}.
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "打坐：最大内力还能练到 {cap}"
 msgstr ""
 
+#. the 武学谱's 下一步: 打坐; {why} says what for (封山剑法要内力上限 50).
+#: application/martial/martial_steps.gd
+msgid "打坐：{why}"
+msgstr ""
+
+#. the 武学谱's 下一步: 冥思; {why} says what for (茅山道术要法力上限 10).
+#: application/martial/martial_steps.gd
+msgid "冥思：{why}"
+msgstr ""
+
 #. the 武学谱's 下一步: the maximum 内力 is at its bottleneck {cap}; {basic} must grow first.
-#: application/martial/martial_chart.gd
+#: application/martial/martial_steps.gd
 msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
+msgstr ""
+
+#. the 武学谱's 下一步, when nobody the player knows teaches an 内功心法: {art} needs a maximum 内力 of {need}.
+#: application/martial/martial_steps.gd
+msgid "{art}要内力上限 {need}：得先找人学一门内功心法"
+msgstr ""
+
+#. the 武学谱's 下一步: no lesson without 潜能, and there is none left.
+#: application/martial/martial_steps.gd
+msgid "潜能用完了：切磋、办差都能得，得了再去请教"
+msgstr ""
+
+#. the 武学谱's 下一步: no lesson takes {skill} further before the player has {need} 实战经验.
+#: application/martial/martial_steps.gd
+msgid "{skill}再往上要实战经验 {need}：先去切磋、办差"
+msgstr ""
+
+#. the 武学谱's 下一步: {skill} cannot be learned or practised now; {why} is the rule's own refusal (你的杀气太重，无法修炼天师正道).
+#: application/martial/martial_steps.gd
+msgid "{skill}眼下还不行：{why}"
+msgstr ""
+
+#. why to do a 下一步 (after 请教, 激发 or 打坐 and a colon): {art} needs a maximum 内力 of {need}.
+#: application/martial/martial_steps.gd
+msgid "{art}要内力上限 {need}"
+msgstr ""
+
+#. why to do a 下一步: {art} needs a maximum 法力 of {need}.
+#: application/martial/martial_steps.gd
+msgid "{art}要法力上限 {need}"
+msgstr ""
+
+#. why to ask for 基本内功: the maximum 内力 is at its bottleneck, {cap}.
+#: application/martial/martial_steps.gd
+msgid "最大内力到了瓶颈（{cap}）"
+msgstr ""
+
+#. why to ask for a skill (it): {art} needs it at level {need}.
+#: application/martial/martial_steps.gd
+msgid "{art}要它先到 {need} 级"
+msgstr ""
+
+#. why to ask for a skill (it): {art} grows only as it does.
+#: application/martial/martial_steps.gd
+msgid "{art}要它先涨上去"
+msgstr ""
+
+#. why to learn or 激发 an 内功心法 (it): {art} can only be practised with it enabled.
+#: application/martial/martial_steps.gd
+msgid "{art}要配着它练"
+msgstr ""
+
+#. why to 激发 another 内功心法 (it) than the one enabled: {art} can only be practised with it, but the change empties the present 内力 (its maximum stays).
+#: application/martial/martial_steps.gd
+msgid "{art}要配着它练，换过去现有的内力会清空"
+msgstr ""
+
+#. why to ask for a basic skill: {art} cannot be 激发 before it is learned.
+#: application/martial/martial_steps.gd
+msgid "学会了才能激发{art}"
 msgstr ""
 
 #. told once, when the player's 杀气 (bellicosity) first gets high enough that entering a place with people may make them attack someone by themselves.
@@ -5998,12 +6083,34 @@ msgstr ""
 msgid "你歇了{time}。"
 msgstr ""
 
-#: core/combat/action/combat_action_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/layout/shared_gameplay_layout.gd
-msgid "「"
+#. a short word on the status card: the player's water runs low.
+#: core/characters/supplies.gd
+msgid "口渴"
 msgstr ""
 
-#: core/combat/action/combat_action_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/layout/shared_gameplay_layout.gd
-msgid "」"
+#. as 口渴, in red, on the status card and at the foot of 精气神 on the character page: no water left, nothing recovers any more.
+#: core/characters/supplies.gd
+msgid "口渴难耐"
+msgstr ""
+
+#. a short word on the status card: the player's food runs low.
+#: core/characters/supplies.gd
+msgid "饿了"
+msgstr ""
+
+#. as 饿了, in red, on the status card and at the foot of 精气神 on the character page: no food left.
+#: core/characters/supplies.gd
+msgid "饿得发慌"
+msgstr ""
+
+#. told once as the player's water runs out: from now on nothing recovers.
+#: core/characters/supplies.gd
+msgid "你口干舌燥，精、气、神都不再恢复：先找水喝。"
+msgstr ""
+
+#. told once as the player's food runs out: {what} the inner powers the character page shows them (内力, or 内力、法力), which no longer recover.
+#: core/characters/supplies.gd
+msgid "你饿得发慌，{what}不再恢复：先找点吃的。"
 msgstr ""
 
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
@@ -6018,8 +6125,16 @@ msgstr ""
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_echo.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/characters/supplies.gd core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_echo.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
+msgstr ""
+
+#: core/combat/action/combat_action_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/layout/shared_gameplay_layout.gd
+msgid "「"
+msgstr ""
+
+#: core/combat/action/combat_action_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/layout/shared_gameplay_layout.gd
+msgid "」"
 msgstr ""
 
 #: core/combat/decision/combat_move_tags.gd
@@ -6628,6 +6743,11 @@ msgstr ""
 msgid "你向{npc}请教有关「{skill}」的疑问。"
 msgstr ""
 
+#. learn.c: the skill's own rule refuses and says nothing of its own.
+#: core/learning/learn_lines.gd
+msgid "依你目前的能力，没有办法学习这种技能。"
+msgstr ""
+
 #: core/learning/learn_lines.gd core/training/training_lines.gd
 msgid "临阵磨枪？来不及啦。"
 msgstr ""
@@ -6666,10 +6786,6 @@ msgstr ""
 
 #: core/learning/learn_lines.gd
 msgid "这项技能你的程度已经不输你师父了。"
-msgstr ""
-
-#: core/learning/learn_lines.gd
-msgid "依你目前的能力，没有办法学习这种技能。"
 msgstr ""
 
 #: core/learning/learn_lines.gd
@@ -9162,11 +9278,6 @@ msgstr ""
 msgid "尚未指定对手，绝招可能打向其他人。"
 msgstr ""
 
-#. hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 2).
-#: presentation/battle/battle_action_panel.gd
-msgid "出手后自己要忙 {busy} 拍。"
-msgstr ""
-
 #. hover of the battle panel's 运功 button.
 #: presentation/battle/battle_action_panel.gd
 msgid "运功：选一项内功的用法。"
@@ -9186,7 +9297,7 @@ msgstr ""
 msgid "%d拍"
 msgstr ""
 
-#. an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (拍).
+#. an item of the battle panel's 运功 list: {action} the exert, {cost} the moves (拍) it takes from the player in all.
 #: presentation/battle/battle_action_panel.gd
 msgid "{action} · {cost} 拍"
 msgstr ""
@@ -9282,9 +9393,14 @@ msgstr ""
 msgid "他起手：%s"
 msgstr ""
 
-#. the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (拍) in all.
+#. hover of a battle order (an inner-force use, a spell, a special move) that keeps the player busy after it: it takes {all} moves (拍) in all, {cost} to do it and {busy} more in which the player can do nothing.
 #: presentation/battle/battle_action_panel.gd
-msgid "；出手后自己要忙 {busy} 拍"
+msgid "一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。"
+msgstr ""
+
+#. the battle strip, after what an order takes this round: the player is still busy for {more} moves (拍) from the next round on.
+#: presentation/battle/battle_action_panel.gd
+msgid "；下回合起还要忙 {more} 拍"
 msgstr ""
 
 #. the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (拍) by it: 连 the word for that.
@@ -9454,8 +9570,9 @@ msgstr ""
 msgid "用 {force} 点内力和 {kee} 点气长啸，在场受不住的人都会受伤"
 msgstr ""
 
+#. hover of 运功束啸, a roar drawn into one line at one opponent; what it takes in moves (拍) is said on the line below.
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
+msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气。被守住只退一半内力。"
 msgstr ""
 
 #. hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
@@ -9468,9 +9585,9 @@ msgstr ""
 msgid "脱离战斗，回到{region}{room}（{mana} 法力，可能失败）"
 msgstr ""
 
-#. hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
+#. hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail; one who leaps free leaves the caster busy for one move (拍).
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
+msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败；被他挣脱，自己还要忙 1 拍）"
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
@@ -9504,9 +9621,9 @@ msgstr ""
 msgid "伤对方的气"
 msgstr ""
 
-#. hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail.
+#. hover of 施法「紫光」「白光」「青光」 (the bolts of 茅山道术): {hurts} what a hit does (吸取对方的精); {mana} mana and {sen} sen; it can fail, and then the caster is not kept busy after it.
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "{hurts}（{mana} 法力、{sen} 神，可能失败）"
+msgid "{hurts}（{mana} 法力、{sen} 神，可能失败；失败时自己不忙）"
 msgstr ""
 
 #. hover of 攻击 (kill.c) for a player standing by in a fight they are not in (their zombie's): they join it, and the one they attack kills back.
@@ -10306,10 +10423,10 @@ msgstr ""
 msgid "精 %d　神 %d"
 msgstr ""
 
-#. asked before 天邪虎啸 (roar.c) in a fight: everyone here who does not withstand it turns on the player to the death; {force} the 内力 it costs.
+#. asked before 天邪虎啸 (roar.c) in a fight: everyone here who does not withstand it turns on the player to the death; {force} the 内力 it costs, {beats} the moves (拍) it takes in all.
 #: presentation/battle/battle_presentation_controller.gd
 msgid ""
-"天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n"
+"天邪虎啸要耗 {force} 点内力，一共占你 {beats} 拍：这几拍里你出不了手，也难躲难架。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n"
 "确定要发出虎啸吗？"
 msgstr ""
 
@@ -10440,6 +10557,16 @@ msgstr ""
 msgid "关键时停"
 msgstr ""
 
+#. hover of the battle's mode button while it reads 关键时停 (the exchange goes on by itself, 连战, and stops at what matters).
+#: presentation/battle/battle_presentation_controller.gd
+msgid "关键时停：连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。点一下改成「逐拍手动」，每一拍都等你选招。"
+msgstr ""
+
+#. hover of the battle's mode button while it reads 逐拍手动 (every move waits for the player's choice).
+#: presentation/battle/battle_presentation_controller.gd
+msgid "逐拍手动：每一拍都等你选招。点一下改成「关键时停」，由连战替你一拍拍打下去，遇险、得拍、换对手时停下来等你。"
+msgstr ""
+
 #: presentation/battle/battle_presentation_controller.gd
 msgid "慢速"
 msgstr ""
@@ -10452,7 +10579,8 @@ msgstr ""
 msgid "快速"
 msgstr ""
 
-#: presentation/battle/battle_presentation_controller.gd
+#. guide.combat paragraphs
+#: presentation/battle/battle_presentation_controller.gd data/common/codex.json
 msgid "连战"
 msgstr ""
 
@@ -11144,7 +11272,8 @@ msgid "画面卡顿时，可以在「设置」里把「画质」调低"
 msgstr ""
 
 #. the marker's label in the voxel view: where the player chose on the 地图 page (指路), or where the tracked quest leads (目标).
-#: presentation/voxel/world_voxel_view.gd
+#. the 任务 page beside 下一步: the marker in the world leads to where it is done.
+#: presentation/voxel/world_voxel_view.gd ui/world/quest_page.gd
 msgid "指路"
 msgstr ""
 
@@ -11919,7 +12048,7 @@ msgstr ""
 msgid "$N喝道：「$n，看招！」"
 msgstr ""
 
-#. how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters.
+#. how a said line hands over to what is said (店小二说道：客官里边请。); a bubble shows only what follows it, when it comes within the first ten characters. What the player says beside somebody (你问：「师叔，今夜练什么？」) is worded without it ("…?" you ask.), or it would show as that person's words.
 #: runtime/world/map/world_map_hostilities.gd ui/world/world_speech_bubbles.gd
 msgid "道："
 msgstr ""
@@ -12301,6 +12430,18 @@ msgid "需要先学会基本法术，灵力才能增长。"
 msgstr ""
 
 #: runtime/world/player_martial_arts.gd
+msgid "先向师父学一门内功心法，激发了才能打坐。"
+msgstr ""
+
+#: runtime/world/player_martial_arts.gd
+msgid "先把{skill}激发为内功，才能打坐。"
+msgstr ""
+
+#: runtime/world/player_martial_arts.gd
+msgid "先学会基本内功，打坐才长得了内力。"
+msgstr ""
+
+#: runtime/world/player_martial_arts.gd
 msgid "（在%s，这一趟比平日多得了几分。）"
 msgstr ""
 
@@ -12656,6 +12797,11 @@ msgstr ""
 #. the world's marker reached the place the player chose on the 地图 page.
 #: runtime/world/world_session_controller.gd
 msgid "到了，指路收起。"
+msgstr ""
+
+#. the world's marker led to where a quest's step was to be done, and that step is done.
+#: runtime/world/world_session_controller.gd
+msgid "那件事做完了，指路收起。"
 msgstr ""
 
 #. native (势力线, 晋阶): a quest raised the player in their family: {title} the whole title now (封山剑派第十四代大弟子).
@@ -13998,7 +14144,7 @@ msgid "这条路通向哪里，走了才知道。"
 msgstr ""
 
 #. the 地图 page's card: the combat experience the place is meant for.
-#: ui/world/map_page.gd
+#: ui/world/map_page.gd ui/world/quest_page.gd ui/world/shared_ui_status_card.gd
 msgid "适合经验 {exp} 上下"
 msgstr ""
 
@@ -14013,7 +14159,8 @@ msgid "{word}  {who} · {place}"
 msgstr ""
 
 #. the 地图 page's card: takes back the 指路 the player set.
-#: ui/world/map_page.gd
+#. the 任务 page beside 下一步: the marker in the world leads to where it is done.
+#: ui/world/map_page.gd ui/world/quest_page.gd
 msgid "取消指路"
 msgstr ""
 
@@ -14058,12 +14205,12 @@ msgid "从这里认不得路。"
 msgstr ""
 
 #. 指路 set: {place} where the marker in the world now leads.
-#: ui/world/map_page.gd
+#: ui/world/map_page.gd ui/world/shared_gameplay_ui.gd
 msgid "已指路：{place}"
 msgstr ""
 
 #. 指路 taken back.
-#: ui/world/map_page.gd
+#: ui/world/map_page.gd ui/world/shared_gameplay_ui.gd
 msgid "已取消指路。"
 msgstr ""
 
@@ -27414,14 +27561,89 @@ msgstr ""
 msgid "雪亭镇的头几天"
 msgstr ""
 
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "跟店小二打听「楼上」。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "上楼收拾老鼠。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "下楼找店小二。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "这一路有强人，先去淳风武馆拜师也不迟。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "去淳风武馆拜柳淳风为师。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "向柳淳风请教基本剑法。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "去武馆和弟子切磋一场，胜了算。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "向柳淳风请教基本内功和封山派内功。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "到武学页点开「封山派内功」，把它激发为内功。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "到武学页打坐，把内力练到 10。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "把基本内功请教到 3 级，再打坐到内力 25。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "把基本内功请教到 5 级，再打坐到内力 50。中间不妨找李教头讨教一场。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "向柳淳风请教封山剑法；教练场的木人也等着你。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "去雪亭驿找杜宽，问问「送信」；门外的悬赏榜也看一眼。"
+msgstr ""
+
+#. snow.newcomer advice
+#: data/common/journal.json
+msgid "出镇南行，过卧龙岗，去绮云镇看看。"
+msgstr ""
+
 #. snow.newcomer/woke text
 #: data/common/journal.json
 msgid "你在饮风客栈醒来，店小二笑着招呼了你。"
-msgstr ""
-
-#. snow.newcomer/woke next
-#: data/common/journal.json
-msgid "跟店小二打听「楼上」。"
 msgstr ""
 
 #. snow.newcomer/errand text
@@ -27429,19 +27651,9 @@ msgstr ""
 msgid "店小二说楼上客房闹老鼠，请你上去收拾。"
 msgstr ""
 
-#. snow.newcomer/errand next
-#: data/common/journal.json
-msgid "上楼收拾老鼠。"
-msgstr ""
-
 #. snow.newcomer/rats text
 #: data/common/journal.json
 msgid "楼上的老鼠都收拾干净了。"
-msgstr ""
-
-#. snow.newcomer/rats next
-#: data/common/journal.json
-msgid "下楼找店小二。"
 msgstr ""
 
 #. snow.newcomer/thanked text
@@ -27449,19 +27661,9 @@ msgstr ""
 msgid "店小二谢了你一根烤鸡腿。"
 msgstr ""
 
-#. snow.newcomer/thanked next
-#: data/common/journal.json
-msgid "去淳风武馆拜柳淳风为师。"
-msgstr ""
-
 #. snow.newcomer/apprenticed text
 #: data/common/journal.json
 msgid "你拜入了封山剑派。"
-msgstr ""
-
-#. snow.newcomer/apprenticed next
-#: data/common/journal.json
-msgid "向柳淳风请教基本剑法。"
 msgstr ""
 
 #. snow.newcomer/sword text
@@ -27469,19 +27671,9 @@ msgstr ""
 msgid "你跟柳淳风学了基本剑法。"
 msgstr ""
 
-#. snow.newcomer/sword next
-#: data/common/journal.json
-msgid "去武馆和弟子切磋一场，胜了算。"
-msgstr ""
-
 #. snow.newcomer/first_spar text
 #: data/common/journal.json
 msgid "你第一次在切磋中胜过了武馆弟子。"
-msgstr ""
-
-#. snow.newcomer/first_spar next
-#: data/common/journal.json
-msgid "到武学页打坐，把内力练到 10。"
 msgstr ""
 
 #. snow.newcomer/force_10 text
@@ -27489,19 +27681,9 @@ msgstr ""
 msgid "你的内力练到了 10。"
 msgstr ""
 
-#. snow.newcomer/force_10 next
-#: data/common/journal.json
-msgid "再切磋，再打坐：内力练到 25。"
-msgstr ""
-
 #. snow.newcomer/force_25 text
 #: data/common/journal.json
 msgid "你的内力练到了 25。"
-msgstr ""
-
-#. snow.newcomer/force_25 next
-#: data/common/journal.json
-msgid "向李教头讨教一场，然后打坐到内力 50。"
 msgstr ""
 
 #. snow.newcomer/force_50 text
@@ -27509,19 +27691,9 @@ msgstr ""
 msgid "你的内力练到了 50，够学封山剑法了。"
 msgstr ""
 
-#. snow.newcomer/force_50 next
-#: data/common/journal.json
-msgid "向柳淳风请教封山剑法；教练场的木人也等着你。"
-msgstr ""
-
 #. snow.newcomer/fonxan_sword text
 #: data/common/journal.json
 msgid "你学会了封山剑法。"
-msgstr ""
-
-#. snow.newcomer/fonxan_sword next
-#: data/common/journal.json
-msgid "去雪亭驿找杜宽，问问「送信」；门外的悬赏榜也看一眼。"
 msgstr ""
 
 #. snow.newcomer/bounty text
@@ -27529,14 +27701,14 @@ msgstr ""
 msgid "你揭了雪亭驿门外的一张悬赏。"
 msgstr ""
 
-#. snow.newcomer/bounty next
+#. snow.newcomer/arrived text
 #: data/common/journal.json
-msgid "出镇南行，过卧龙岗，去绮云镇看看。"
+msgid "你第一次来到绮云镇。"
 msgstr ""
 
 #. snow.newcomer/cloud text
 #: data/common/journal.json
-msgid "你第一次来到绮云镇。雪亭镇的头几天到此为止，往后的路自己走。"
+msgid "雪亭镇的头几天到此为止，往后的路自己走。"
 msgstr ""
 
 #. snow.letter title
@@ -27544,24 +27716,24 @@ msgstr ""
 msgid "雪亭驿的信"
 msgstr ""
 
+#. snow.letter advice
+#: data/common/journal.json
+msgid "出镇往南过卧龙岗，到绮云镇的振远镖局把信交给陈剑秋。"
+msgstr ""
+
+#. snow.letter advice
+#: data/common/journal.json
+msgid "回雪亭驿找杜宽拿脚钱。"
+msgstr ""
+
 #. snow.letter/taken text
 #: data/common/journal.json
 msgid "杜宽托你把一封信送到绮云镇振远镖局陈剑秋手里，回来给一两脚钱。"
 msgstr ""
 
-#. snow.letter/taken next
-#: data/common/journal.json
-msgid "出镇往南过卧龙岗，到绮云镇的振远镖局把信交给陈剑秋。"
-msgstr ""
-
 #. snow.letter/delivered text
 #: data/common/journal.json
 msgid "你把信交给了陈剑秋。"
-msgstr ""
-
-#. snow.letter/delivered next
-#: data/common/journal.json
-msgid "回雪亭驿找杜宽拿脚钱。"
 msgstr ""
 
 #. snow.letter/paid text
@@ -27574,14 +27746,14 @@ msgstr ""
 msgid "门房的来历"
 msgstr ""
 
+#. snow.liu_anlu advice
+#: data/common/journal.json
+msgid "去淳风武馆问问柳淳风「刘安禄」。"
+msgstr ""
+
 #. snow.liu_anlu/wei text
 #: data/common/journal.json
 msgid "魏无极说淳风武馆的门房刘安禄是野羊山寨的二寨主，人称血手刘三。"
-msgstr ""
-
-#. snow.liu_anlu/wei next
-#: data/common/journal.json
-msgid "去淳风武馆问问柳淳风「刘安禄」。"
 msgstr ""
 
 #. snow.liu_anlu/liu text
@@ -29318,7 +29490,27 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。动起手来换一次占一拍。"
+msgstr ""
+
+#. guide.combat paragraphs
+#: data/common/codex.json
+msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr ""
+
+#. guide.combat paragraphs
+#: data/common/codex.json
+msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
+msgstr ""
+
+#. guide.combat paragraphs
+#: data/common/codex.json
+msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
+msgstr ""
+
+#. guide.combat paragraphs
+#: data/common/codex.json
+msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
 msgstr ""
 
 #. guide.combat paragraphs
@@ -29756,7 +29948,7 @@ msgstr ""
 
 #. key_word hint
 #: data/common/tips.json
-msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgid "朱红的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr ""
 
 #. told hint
@@ -29804,9 +29996,14 @@ msgstr ""
 msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
 msgstr ""
 
+#. fight_flow hint
+#: data/common/tips.json
+msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+msgstr ""
+
 #. fight_exert hint
 #: data/common/tips.json
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_spare hint
@@ -29831,7 +30028,7 @@ msgstr ""
 
 #. learn hint
 #: data/common/tips.json
-msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
+msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
 msgstr ""
 
 #. spar hint
@@ -30864,7 +31061,7 @@ msgstr ""
 
 #. main.chapter6/general objective
 #: data/story/chapter6.json
-msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看（军营要大队长的名册）。"
+msgid "带着程不平的信去天驼关军营，给镇国大将军严廷殷看。名册上还没有你的话，先去营火区南边的营帐，给大队长三十两，才进得了帅帐。"
 msgstr ""
 
 #. main.chapter6/general text
@@ -30882,6 +31079,11 @@ msgstr ""
 #. main.chapter6/palace checklist.missing
 #: data/story/chapter6.json
 msgid "信丢了的话，回乔阴县衙问程不平「兵部文书」，他会再写一封"
+msgstr ""
+
+#. main.chapter6/general checklist.label
+#: data/story/chapter6.json
+msgid "名册上有你"
 msgstr ""
 
 #. main.chapter6/general checklist.label

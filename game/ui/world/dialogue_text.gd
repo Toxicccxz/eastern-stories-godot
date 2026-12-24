@@ -101,6 +101,16 @@ func line_count() -> int:
 	return _paragraph.get_line_count()
 
 
+## How many lines `other` would take in this text's font at `width` (the box makes pages of a long
+## line by it).
+func rows_of(other: String, width: float) -> int:
+	var measured := TextParagraph.new()
+	measured.break_flags = _paragraph.break_flags
+	measured.width = width
+	measured.add_string(other, get_theme_font(&"font", &"Label"), font_size)
+	return measured.get_line_count()
+
+
 ## The characters of `text` on line `index`: [start, end).
 func line_range(index: int) -> Vector2i:
 	return _paragraph.get_line_range(index)
