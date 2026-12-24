@@ -10,22 +10,33 @@ extends RefCounted
 ##   guards.
 ## - 晚月庄's changing room: a man kicked out senseless reads 阮欣郁's three lines once he is up, each once
 ##   in 消息.
-## - Acts of the suite's own: what comes after a wait is not theirs who fell in it; begun again in the very
-##   hour it waits for, it goes straight on. A few words are read the same way when what they cost knocks
-##   the player down; one whom it kills has them in 消息 only.
+## - 瑷伦's last lesson, in the dead of night: a guardian who falls before morning has learned nothing yet,
+##   and the next night has it all, 收劲 with it. No act of the game settles anything before a wait that more
+##   of it follows.
+## - Acts of the suite's own: what comes after a wait is not theirs who fell in it, but whoever was called
+##   over goes home; begun again in the very hour it waits for, it goes straight on. A few words are read the
+##   same way when what they cost knocks the player down; one whom it kills has them in 消息 only.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const FinaleA := preload("res://tests/runtime/story_finale_a_test.gd")
 const Watch := preload("res://tests/runtime/imperial_watch_test.gd")
 const Quarters := preload("res://tests/runtime/latemoon_quarters_test.gd")
+const Whip := preload("res://tests/runtime/fourth_whip_test.gd")
 const GAVE_WAY: String = "还没等到时候，你先支撑不住，倒了下去。"
+## What an act settles for good, and the one mark that may stand before a wait: the desk of the 草堂 asks
+## again from there.
+const SETTLES: Array[ScriptedAct.Kind] = [
+	ScriptedAct.Kind.MARK, ScriptedAct.Kind.UNMARK, ScriptedAct.Kind.GIVE, ScriptedAct.Kind.TAKE, ScriptedAct.Kind.DEED, ScriptedAct.Kind.TITLE,
+]
+const ASKS_AGAIN: String = "墨磨好了"
 
 var _count: int = 0
 var _failures: Array[String] = []
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
-	for scene: Callable in [_lakeside, _garden, _changing_room]:
+	_order_of_waits()
+	for scene: Callable in [_lakeside, _garden, _changing_room, _tea_night]:
 		TestDay.use()
 		TestFeel.restore()
 		await scene.call(tree)
@@ -69,12 +80,56 @@ func _lakeside(tree: SceneTree) -> void:
 	await tree.process_frame
 
 
+## One who falls in a wait must not be left with the end of a scene they never saw: before a wait that more
+## of the act follows there is talk, people come and gone, the price of a bed, the save before the last
+## battle; nothing learned, given or marked.
+func _order_of_waits() -> void:
+	var waits: int = 0
+	var early: Array[String] = []
+	for service: ServiceDefinition in GameContent.catalog().services():
+		if service.act == null:
+			continue
+		for act: ScriptedAct in service.act.acts:
+			for path: Array in _paths(act.steps):
+				# The last wait that does not end the act (some wait for nightfall, then for morning).
+				var wait: int = path.slice(0, -1).rfind_custom(func(step: ScriptedAct.Step) -> bool: return step.kind == ScriptedAct.Kind.UNTIL_PHASE)
+				waits += int(wait >= 0)
+				for step: ScriptedAct.Step in path.slice(0, maxi(wait, 0)):
+					if SETTLES.has(step.kind) and step.flag != ASKS_AGAIN:
+						early.append("%s: %s%s" % [service.service_id, step.flag, step.item_id])
+	_check(waits > 40 and early.is_empty(), "settled before the night is over (of %d waits): %s" % [waits, early])
+
+
+## Every way through `steps`: what a choice or the questions lead to in their place.
+func _paths(steps: Array[ScriptedAct.Step]) -> Array[Array]:
+	for index: int in steps.size():
+		var step: ScriptedAct.Step = steps[index]
+		var branches: Array[Array] = []
+		if step.kind == ScriptedAct.Kind.CHOOSE:
+			for option: ScriptedAct.Option in step.options:
+				branches.append(option.steps + steps.slice(index + 1))
+		elif step.kind == ScriptedAct.Kind.QUESTIONS:
+			branches = [step.when_true, step.when_false]
+		if branches.is_empty():
+			continue
+		var paths: Array[Array] = []
+		for branch: Array[ScriptedAct.Step] in branches:
+			for rest: Array in _paths(branch):
+				paths.append(steps.slice(0, index) + rest)
+		return paths
+	return [steps]
+
+
 ## Acts of the suite's own, on the player where they stand.
 func _own_acts(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var hud: SharedGameplayUI = session.shared_ui()
 	var map := session.active_map() as WorldMapController
-	var act: ScriptedAct = _act([{"mark": "坐下了"}, {"line": "你坐下来等。\n"}, {"until_phase": ["dawn"]}, {"line": "天亮了。\n"}, {"mark": "等到了"}])
+	var elon: NpcRuntimeState = map.npcs.first_npc_in_zone(&"latemoon.npc.room.elon", Whip.ROOM, true)
+	var act: ScriptedAct = _act([
+		{"mark": "坐下了"}, {"line": "你坐下来等。\n"}, {"comes": "latemoon.npc.room.elon", "from": String(Whip.ROOM)}, {"until_phase": ["dawn"]},
+		{"line": "天亮了。\n"}, {"mark": "等到了"}, {"home": "latemoon.npc.room.elon"},
+	])
 	session.day_clock().set_day_seconds(43200) # TEST-ONLY: noon
 	for poisoned: bool in [true, false]:
 		if poisoned:
@@ -90,6 +145,7 @@ func _own_acts(tree: SceneTree, session: WorldSessionController) -> void:
 		else:
 			_check(session.day_phase_id() == &"dawn" and state.marks.has("等到了"), "begun again at dawn, there is nothing to wait for: straight on")
 			_read(hud, ["你坐下来等。", "天亮了。"], from, "the suite's act again")
+		_check(elon != null and elon.exists_in_map and elon.world_location().zone_id == Whip.ROOM, "whoever was called over goes home (poisoned: %s)" % poisoned)
 	# A few words, no more than a glance, and what they cost.
 	act = _act([{"line": "你用力推了一把。\n"}, {"damage": {"kee": 60}}])
 	var before: int = hud.log_lines().size()
@@ -183,6 +239,41 @@ func _changing_room(tree: SceneTree) -> void:
 	await _come_to(tree, session, 0)
 	_read(hud, ["喂! 兄台! 这不准男人进来!", "取出一把粉红色细粉", "往闯入者踢了出去"], from, "what 阮欣郁 said and did")
 	await _own_acts(tree, session)
+	session.free()
+	await tree.process_frame
+
+
+func _tea_night(tree: SceneTree) -> void:
+	var suite := Whip.new()
+	suite._tree = tree
+	suite._quest = GameContent.catalog().story_quest(Whip.QUEST)
+	TestFeel.use()
+	await suite._start(true)
+	var session: WorldSessionController = suite._session
+	var state: CharacterState = suite._state
+	StoryFixtures.latemoon_robe_settled(session)
+	state.skills.set_raw_level(&"snowwhip", 20)
+	suite._ask()
+	state.marks[Whip.CAUGHT] = 1 # TEST-ONLY: the night before
+	for poisoned: bool in [true, false]:
+		_strengthen(state)
+		session.wait_until_phase([&"night"])
+		await suite._settle()
+		await suite._tea()
+		if poisoned:
+			_weaken(state)
+		await suite._choose("松开绢带")
+		suite._ui.confirm_prompt.confirm_button.pressed.emit()
+		await suite._settle()
+		if poisoned:
+			_check(_life(session) == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and not state.marks.has(Whip.SNOW) and not state.marks.has("学了收劲"), "fallen before morning, a guardian has learned nothing of 瑷伦 yet: %s" % [state.marks.keys()])
+			await _come_to(tree, session, 0)
+			var pages: Array[String] = TestFeel.read_pages(suite._ui.dialogue_box)
+			_check(not pages.is_empty() and pages.back().contains(GAVE_WAY), "and reads how far the night got: %s" % [pages])
+		else:
+			_check(state.marks.has(Whip.SNOW) and state.marks.has("学了收劲") and session.day_phase_id() == &"dawn", "the next night it is all there again, 收劲 with it (%s): %s" % [session.day_phase_id(), state.marks.keys()])
+			_check(_said(TestFeel.read_pages(suite._ui.dialogue_box), "叫作「收劲」"), "told in the morning")
+	_check(suite._failures.is_empty(), "the lesson's own suite: %s" % [suite._failures])
 	session.free()
 	await tree.process_frame
 

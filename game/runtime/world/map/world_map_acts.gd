@@ -118,7 +118,8 @@ func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:
 ## so arriving at the destination cannot dismiss the first part of the story.
 ## `unasked`: the place does it by itself (a trap, a gust): its words never stop the world.
 ## One who falls while the act waits (`until_phase`; DECISIONS「等的时候倒下」) has not waited: nothing after
-## the wait happens to them, and they may wait again once up.
+## the wait happens to them, and they may wait again once up. Only whoever was called over for the act
+## goes back all the same (its `home` steps).
 func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false, unasked: bool = false) -> void:
 	if act == null or _player == null:
 		return
@@ -165,6 +166,8 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 		var step: ScriptedAct.Step = act.steps[index]
 		if moved_away:
 			break
+		if gave_way and step.kind != ScriptedAct.Kind.HOME:
+			continue
 		if step.only_when != null:
 			if not holds.is_valid():
 				holds = facts(room).holds
@@ -385,7 +388,6 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					gave_way = true
 					if hears and _player.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS:
 						_tell_gave_way(dialogue, reading)
-					break
 			ScriptedAct.Kind.WATER:
 				state.recovery.water += step.value
 			ScriptedAct.Kind.DRAIN_FORCE:
@@ -543,7 +545,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 func _tell_gave_way(dialogue: Array[Callable], reading: bool) -> void:
 	if _map.hud() == null:
 		return
-	# TRANSLATORS: native: the player waited (for nightfall, for morning: a night's lodging, a watch by the lake) and fell senseless, of poison or hunger, before that hour came. Read once they come to.
+	# TRANSLATORS: native: the player waited (for nightfall, for morning: a night's lodging, a watch by the lake) and fell senseless, of poison or drink, before that hour came. Read once they come to.
 	var line := ColoredLine.new(tr("还没等到时候，你先支撑不住，倒了下去。"))
 	if reading:
 		dialogue.append(_map.hud().dialogue_page(null, line, "", ""))

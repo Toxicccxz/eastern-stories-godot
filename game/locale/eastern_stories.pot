@@ -11885,7 +11885,7 @@ msgstr ""
 msgid "一支签要{fee}文。你摸了摸钱袋，还是先放下了。"
 msgstr ""
 
-#. native: the player waited (for nightfall, for morning: a night's lodging, a watch by the lake) and fell senseless, of poison or hunger, before that hour came. Read once they come to.
+#. native: the player waited (for nightfall, for morning: a night's lodging, a watch by the lake) and fell senseless, of poison or drink, before that hour came. Read once they come to.
 #: runtime/world/map/world_map_acts.gd
 msgid "还没等到时候，你先支撑不住，倒了下去。"
 msgstr ""
