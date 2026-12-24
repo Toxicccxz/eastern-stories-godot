@@ -339,6 +339,11 @@
 			"revision": "SOURCE_ENTRY_FANFANG_MARKET_V1",
 			"spawn_points": 998,
 			"fingerprint": "ee5b522e39d66d9bdf76d08d98c546406ff33362ca93164af0493749ada8c541"
+		},
+		{
+			"revision": "SOURCE_ENTRY_DIVINER_SLIP_V1",
+			"spawn_points": 998,
+			"fingerprint": "b8cc0f43c15548f89acf82f4a3e0f3e2e2752a0615dbc4a052415d37b800bd6a"
 		}
 	]
 }
