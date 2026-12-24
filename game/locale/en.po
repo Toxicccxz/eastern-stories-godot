@@ -4304,9 +4304,6 @@ msgstr "You shout at {npc}, \"Hey! You {rude}! I'm itching for a fight—come on
 msgid "%s突然转过头来瞪你一眼。"
 msgstr "%s suddenly turns and glares at you."
 
-msgid "{npc}拔刀上前，和你并肩而立！"
-msgstr "{npc} draws a blade and steps up to stand beside you!"
-
 msgid "%s慢慢睁开眼睛，清醒了过来。"
 msgstr "%s slowly comes to."
 
@@ -54790,3 +54787,9 @@ msgstr "The Daqin swordsman slides his short sword back into its sheath and, shi
 
 msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
 msgstr "The Daqin swordsmen slide their short swords back into their sheaths one after another and, shields in hand, go back into the Guild Head's room."
+
+msgid "{npc}抢上前来，和你并肩而立！"
+msgstr "{npc} steps up to stand beside you!"
+
+msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
+msgstr "{npc} (×{n}) step up to stand beside you!"
