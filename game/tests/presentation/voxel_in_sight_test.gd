@@ -17,6 +17,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_boards_clear_of_roofs()
 	_test_gate_batches(tree)
+	_test_trees_open(tree)
 	var session: WorldSessionController = Work.create_session(tree)
 	session.configure_npc_ambience_random_source(Still.Still.new())
 	await _frames(tree, 4)
@@ -57,6 +58,35 @@ func _test_gate_batches(tree: SceneTree) -> void:
 	_check(solid > 0 and shown == solid * 2, "doors reveal by default without drawing solid neighbours into the opening")
 	_check(cover.surfaces.size() == solid_batches, "two adjacent doors use the same number of batches as one, glowing trim included")
 	geometry.free()
+
+
+## A tree set down by hand opens over whoever walks behind it, whether or not its look says so
+## (DECISIONS「手摆的树也透开」: 117 of 499 said nothing and hid the player whole at 乔阴's 西大街,
+## the 灵心观's 天井, 山烟寺's 走廊, the 晚月庄's garden, the 尚书府's court); `occludes: false` keeps one out.
+func _test_trees_open(tree: SceneTree) -> void:
+	_check(VoxelMapGeometry.SIGHT_BLOCKERS.has("tree"), "a tree is one of the things that can cover a person")
+	for look: Array in [[{}, true], [{"occludes": true}, true], [{"occludes": false}, false]]:
+		var geometry := VoxelMapGeometry.new()
+		tree.root.add_child(geometry)
+		# TEST-ONLY: what a map's build hands the woods before any prop is drawn.
+		geometry.woods.rng = RandomNumberGenerator.new()
+		geometry.woods.tree_shapes = geometry.tree_shapes
+		geometry._prop({"kind": "tree", "species": "broadleaf", "variant": 2, "at": [64, 64], "size": [32, 32]}.merged(look[0]))
+		geometry.shapes.flush()
+		var cover := VoxelOcclusion.new()
+		for entry: Dictionary in geometry.occluders:
+			cover.register(entry["node"])
+		var drawn := 0
+		var opening := 0
+		for part: Node in geometry.find_children("*", "GeometryInstance3D", true, false):
+			var mesh := part as GeometryInstance3D
+			if mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				continue
+			drawn += 1
+			if cover.surfaces.any(func(surface: Dictionary) -> bool: return surface["node"] == mesh):
+				opening += 1
+		_check(drawn > 0 and opening == (drawn if look[1] else 0), "a tree whose look says %s: %d of its %d parts open over a person" % [look[0], opening, drawn])
+		geometry.free()
 
 
 ## Every board on every map stands clear of every building's roof and porch.

@@ -180,12 +180,20 @@ func _test_caught(tree: SceneTree, session: WorldSessionController) -> void:
 	coordinator.submit_player_action(CombatTacticalRequest.new(&"settle.poor", coordinator.active_encounter().encounter_id, player.character_id, SETTLE, info.category))
 	coordinator.advance_scheduler(0.0)
 	_check(map.debts.last_lines == ["你的钱不够。"] and coordinator.has_active_encounter() and catcher.has_flag(StringName(FLAG)), "你的钱不够。: the fight goes on")
+	# DECISIONS「凑不整就不收钱」: a 两 of silver alone cannot make 60 文 and he gives no change.
 	Finance.add_money(money, CurrencyDenomination.Value.SILVER, 1, &"000-test-melon-silver") # TEST-ONLY
-	Finance.add_money(money, CurrencyDenomination.Value.COIN, 100, &"000-test-melon-coin")
+	coordinator.submit_player_action(CombatTacticalRequest.new(&"settle.unchanged", coordinator.active_encounter().encounter_id, player.character_id, SETTLE, info.category))
+	coordinator.advance_scheduler(0.0)
+	_check(map.debts.last_lines == ["这笔钱凑不整：对方找不开，你也没有合适的零钱。先去钱庄换些碎银或铜钱再来。"] and coordinator.has_active_encounter() and Finance.amount(money, CurrencyDenomination.Value.SILVER) == 1, "a 两 alone: told where to get change, nothing taken, the fight goes on: %s" % [map.debts.last_lines])
+	# DECISIONS「只带铜钱也能买」: coins alone that come to the sum pay it (finance.c's
+	# can_afford() says 找不开 without a silver stack, and do_return() refused on it).
+	_spend_all(money)
+	Finance.add_money(money, CurrencyDenomination.Value.COIN, 100, &"000-test-melon-coin") # TEST-ONLY
+	_check(money.select(CurrencyDenomination.Value.SILVER).outcome == CurrencyStackSelection.Outcome.ABSENT and MoneyPaymentService.can_afford(money, 60).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "TEST-ONLY: a hundred coins and no silver; can_afford() itself says 找不开")
 	coordinator.submit_player_action(CombatTacticalRequest.new(&"settle.paid", coordinator.active_encounter().encounter_id, player.character_id, SETTLE, info.category))
 	coordinator.advance_scheduler(0.0)
 	_check(map.debts.last_lines == [SETTLED] and not coordinator.has_active_encounter(), "好，咱俩的账就算结了。: the fight is over")
-	_check(Finance.amount(money, CurrencyDenomination.Value.COIN) == 40 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == 1, "60 文 paid")
+	_check(Finance.amount(money, CurrencyDenomination.Value.COIN) == 40 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == 0, "60 文 paid out of the coins alone")
 	_check(not catcher.has_flag(StringName(FLAG)) and int(player.temp_marks.get(FLAG, 0)) == 0, "both marks gone")
 	_check(catcher.world_location().zone_id == &"village.melonguard" and session.world_map_of(SHED).find_resident_npc(catcher.character_id) == catcher and map.find_resident_npc(catcher.character_id) == null, "he went home (into the 瓜棚's own map): %s" % catcher.world_location().zone_id)
 	hud.dismiss_current_panel()

@@ -171,6 +171,7 @@
 			"dialogue_auto_min_ms": 1500,
 			"dialogue_auto_max_ms": 24000,
 			"dialogue_press_guard_ms": 250,
+			"dialogue_question_guard_ms": 300,
 			"scene_bars_ms": 300,
 			"scene_bars_percent": 9,
 			"scene_action_ms": 400,

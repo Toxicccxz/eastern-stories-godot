@@ -224,6 +224,25 @@ func leave_by_passage(_portal: PortalDefinition, _passage: WorldPassageArea2D) -
 	return true
 
 
+## Whether a way back to the map `map_id` lies ahead of the player where they stand now, walking
+## on by `heading` (the way the held keys point on the map): an open passage of this map that leads
+## there, its nearest edge no more than `reach` px off and within the cone `cosine` of the heading
+## (WorldResidentMapCoordinator: a staircase sets one down facing the stairs back).
+func way_back_ahead(map_id: StringName, heading: Vector2, reach: float, cosine: float) -> bool:
+	var body: WorldCharacterBody2D = runtime_player_body()
+	if body == null or heading.is_zero_approx():
+		return false
+	var from: Vector2 = body.global_position
+	for passage: WorldPassageArea2D in _passages:
+		if not passage.is_open() or passage.portal() == null or passage.portal().destination_map_id != map_id:
+			continue
+		var rect: Rect2 = passage.global_rect()
+		var toward: Vector2 = from.clamp(rect.position, rect.end) - from
+		if toward.length() <= reach and (toward.is_zero_approx() or toward.normalized().dot(heading.normalized()) >= cosine):
+			return true
+	return false
+
+
 ## Whether a body centred on `point` would stand on an open passage (and walk on through it).
 func point_in_passage(point: Vector2) -> bool:
 	for passage: WorldPassageArea2D in _passages:

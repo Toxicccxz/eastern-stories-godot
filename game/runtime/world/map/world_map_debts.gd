@@ -56,10 +56,10 @@ func settle(npc: NpcRuntimeState) -> bool:
 	var player: WorldPlayerRuntimeState = _player
 	var context := MoneyInventoryContext.new(ItemLifecycleOwnerContext.new(player.character_id, player.state.equipment, player.armor), _map.inventory_state(), _map.stack_collection(), _map.item_instance_index())
 	var price: int = terms.price(GameContent.catalog())
-	var afford: MoneyAffordabilityResult = MoneyPaymentService.can_afford(context, price)
-	if afford.outcome != MoneyAffordabilityResult.Outcome.AFFORDABLE:
-		# buy.c: can_afford() 0 and 2.
-		last_lines.append(tr("你没有足够的零钱，而对方也找不开...。") if afford.outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED else tr("你的钱不够。"))
+	# buy.c: can_afford() 0. Its 2 (找不开) refuses nobody by itself (DECISIONS「只带铜钱也能买」):
+	# coins alone that come to the price pay it.
+	if not MoneyPaymentService.can_afford(context, price).has_the_sum():
+		last_lines.append(tr("你的钱不够。"))
 		return false
 	# Native (DECISIONS「凑不整就不收钱」): a purse pay() could not finish pays nothing.
 	if not MoneyPaymentService.pays_exactly(context, price):

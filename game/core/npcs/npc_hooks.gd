@@ -46,7 +46,9 @@ extends RefCounted
 ##   by every arrival (remove_call_out()); when due it acts (a ScriptedAct, its conditions and
 ##   steps) if the player is still there and it is for them. `calls_hold` (owner, 鬼门关 plan
 ##   Q2): while they are pending it does not wander (npc.c random_move()), so the white
-##   gargoyle's five lines are not cut short by his own walk. A call with `reaction` true
+##   gargoyle's five lines are not cut short by his own walk; nor does it wander while the
+##   player is on another map (WorldMapNpcLife._wanders()): it is in its room when they
+##   come. A call with `reaction` true
 ##   answers the player's arrival and comes within pacing.json's reaction beat (小娟's cry);
 ##   one with `hurry` true is a line of a told sequence the player may hurry (继续: the
 ##   gargoyles' lines), DECISIONS「响应性」.
@@ -101,6 +103,12 @@ var spared_mark: String = ""
 ## `spared.leave`: once the fight is over it is gone for good (fled), with `spared.line` told.
 var spared_leave: bool = false
 var spared_line: String = ""
+## Whether `spared` says `leave` at all, true or false. One a scene calls out to be beaten (a
+## summoned spawn with a `cleared_mark` and no `until`) has to say it (DECISIONS「被放过的打手
+## 退场」; ContentCatalogBuilder._check_spawns()): spared, it comes to in a hundred seconds and
+## fights the player again the next time they walk in, their helpers long gone. `false` says that
+## is meant; it changes nothing by itself (has_spared()).
+var spared_leave_said: bool = false
 ## Native (逆灵宫 C; DECISIONS「逆灵宫 C」): `spared.drop`: an item (by definition) let fall where it
 ## lies as it is spared (玄冥子's 残卷, the jailer's key) — the spared keep nothing from the player.
 var spared_drop: StringName = &""
@@ -462,12 +470,13 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 		hooks.spared_mood = spared.text("mood")
 		hooks.spared_mark = spared.text("mark")
 		hooks.spared_leave = spared.boolean("leave", false)
+		hooks.spared_leave_said = spared.has("leave")
 		hooks.spared_line = spared.text("line")
 		hooks.spared_only_in_mood = spared.text("only_in_mood")
 		hooks.spared_drop = StringName(spared.text("drop"))
 		spared.finish()
-		if hooks.spared_mood.is_empty() and hooks.spared_mark.is_empty() and not hooks.spared_leave and hooks.spared_drop.is_empty():
-			reader.fail("spared", "names a mood of the NPC's, a mark for the player, leave or drop, or several")
+		if hooks.spared_mood.is_empty() and hooks.spared_mark.is_empty() and not hooks.spared_leave_said and hooks.spared_drop.is_empty():
+			reader.fail("spared", "names a mood of the NPC's, a mark for the player, leave (true or false) or drop, or several")
 		if not hooks.spared_line.is_empty() and not hooks.spared_leave:
 			reader.fail("spared", "line goes with leave")
 		if not hooks.spared_mood.is_empty() and not hooks.moods.has(hooks.spared_mood):

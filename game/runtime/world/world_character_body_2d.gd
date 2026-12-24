@@ -178,6 +178,12 @@ func movement_input_quarantined() -> bool:
 	return _movement_input_quarantined
 
 
+## The way the held movement keys point on the map now, as _physics_process() would walk by them
+## (zero with none held).
+func held_heading() -> Vector2:
+	return movement_basis.basis_xform(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+
+
 func set_world_location(value: WorldLocationState) -> bool:
 	if _player != null:
 		return _player.set_world_location(value)
@@ -252,13 +258,7 @@ func _physics_process(delta: float) -> void:
 		_push_target = null
 		_push_seconds = 0.0
 		return
-	var direction: Vector2 = Input.get_vector(
-		"move_left",
-		"move_right",
-		"move_up",
-		"move_down",
-	)
-	direction = movement_basis.basis_xform(direction)
+	var direction: Vector2 = held_heading()
 	_turn_to(direction)
 	var wanted: Vector2 = direction * movement_speed
 	var corner: float = GameContent.catalog().pacing().feel.corner_slide_px

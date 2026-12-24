@@ -100,7 +100,7 @@ func _test_making_change() -> void:
 	_check(MoneyPaymentService.pay_making_change(coins.context, coins.allocator, 1000000, 15), "coins enough")
 	_check(Finance.amount(coins.context, CurrencyDenomination.Value.SILVER) == 1 and Finance.amount(coins.context, CurrencyDenomination.Value.COIN) == 5, "the silver kept")
 	var purse: Finance.Fixture = Finance.amounts(0, 0, 100)
-	_check(MoneyPaymentService.can_afford(purse.context, 15).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "finance.c: coins alone are 「找不开」 to a shop")
+	_check(MoneyPaymentService.can_afford(purse.context, 15).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "finance.c's can_afford(): coins alone are 「找不开」")
 	_check(MoneyPaymentService.pay_making_change(purse.context, purse.allocator, 1000000, 15) and Finance.amount(purse.context, CurrencyDenomination.Value.COIN) == 85, "the driver takes 十五文 of a hundred coins")
 	var hundreds: Finance.Fixture = Finance.amounts(0, 2, 0)
 	_check(MoneyPaymentService.pay_making_change(hundreds.context, hundreds.allocator, 1000000, 150), "一两银子五十文 from two 两")
