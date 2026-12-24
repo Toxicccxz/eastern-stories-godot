@@ -54664,3 +54664,12 @@ msgstr "Before the hour came, you could hold out no longer and collapsed."
 
 msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
 msgstr "Show a false gap to draw your opponent in: for {least} to {most} rounds your attack drops and your dodge rises, then you strike with all your strength, attack and damage far higher, and they strike back. The better your swordsmanship, the shorter the wait and the heavier the blow. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
+
+msgid "战"
+msgstr "Fight"
+
+msgid "要你命的对手还站着，就不让你降。不然双方就此停手，扣你 {score} 点综合评价。"
+msgstr "While someone who wants you dead is still standing, they won't let you give up. Otherwise the fight stops there, and you lose {score} Standing."
+
+msgid "对手倒下了，先在右上角选「了结」或「放过」。"
+msgstr "Your opponent is down. First choose Finish or Spare at the top right."
