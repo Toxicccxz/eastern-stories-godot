@@ -171,6 +171,17 @@ static func money_over(player: WorldPlayerRuntimeState, npc: NpcRuntimeState, id
 	return NpcObjectRule.money_over(npc.definition().dealings().object_rules, _offer(player, npc, id, amount, content, authorities))
 
 
+## Whether giving `amount` of `id` (money) to `npc` now is too little in a way that costs the
+## giver (NpcObjectRule.money_short()), without giving anything.
+static func money_short(player: WorldPlayerRuntimeState, npc: NpcRuntimeState, id: StringName, amount: int, authorities: Authorities) -> bool:
+	if player == null or npc == null or authorities == null or not authorities.is_valid():
+		return false
+	var content: ItemContentDefinition = _content(authorities, id)
+	if content == null or content.currency_base_value <= 0 or not authorities.context.inventory.is_direct_child(id, authorities.context.endpoint()):
+		return false
+	return NpcObjectRule.money_short(npc.definition().dealings().object_rules, _offer(player, npc, id, amount, content, authorities))
+
+
 ## What give.c knows about the gift and the two sides when accept_object() asks.
 static func _offer(player: WorldPlayerRuntimeState, npc: NpcRuntimeState, id: StringName, amount: int, content: ItemContentDefinition, authorities: Authorities) -> NpcObjectRule.Offer:
 	var offer := NpcObjectRule.Offer.new(

@@ -53418,3 +53418,6 @@ msgstr "Dentro de la puerta de la empalizada hay espadas tiradas por todo el sue
 
 msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
 msgstr " recorre el patio con la mirada: de los cuatro que trajo, ya no puede contar con ninguno. Vuelve a mirarte, enrolla el papel y se lo guarda en la manga."
+
+msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
+msgstr "{given} no es suficiente: {npc}{:el} no lo aceptará y se volverá contra ti.\n¿{jugador:Seguro|Segura} que quieres dar solo eso?"

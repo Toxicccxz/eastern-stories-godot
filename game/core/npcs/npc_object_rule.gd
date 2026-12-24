@@ -241,6 +241,41 @@ static func money_over(rules: Array[NpcObjectRule], offer: Offer) -> Over:
 	return over
 
 
+## Native (DECISIONS「多给先问」): money that is too little, where too little costs the giver.
+## True when the rule deciding `offer` (money) refuses it and does more than hand it back
+## (costs_giver(): gangster.c's kill_passenger(), shen.c's 想骗我啊? deleting what the giver had
+## earned), while a larger sum would be taken (a rule's `value_at_least`, less what was paid
+## toward it, is decided by one that accepts). The 给予 page says so first, never the sum: the
+## NPC may not have named it.
+static func money_short(rules: Array[NpcObjectRule], offer: Offer) -> bool:
+	var given: int = offer.value
+	var decided: NpcObjectRule = decide(rules, offer)
+	if given < 1 or decided == null or decided.accept or not decided.costs_giver():
+		return false
+	var enough: bool = false
+	for rule: NpcObjectRule in rules:
+		if rule.value_at_least == NO_BOUND:
+			continue
+		var sum: int = rule.value_at_least - rule.tallied(offer.giver_counters)
+		if sum <= given:
+			continue
+		# The same offer with that sum, then as it was.
+		offer.value = sum
+		var taken: NpcObjectRule = decide(rules, offer)
+		offer.value = given
+		if taken != null and taken.accept:
+			enough = true
+			break
+	return enough
+
+
+## Whether this rule, refusing a gift, does more than say so and hand it back (what give.c and
+## the map do on a refusal): it attacks the giver, deletes their marks, deletes or sets their
+## temps, or moves them.
+func costs_giver() -> bool:
+	return kill or not unmark_giver.is_empty() or not unset_temps.is_empty() or not set_temps.is_empty() or not move_zone_id.is_empty()
+
+
 ## The first matching rule, or null: accept_object() returned 0.
 static func decide(rules: Array[NpcObjectRule], offer: Offer) -> NpcObjectRule:
 	for rule: NpcObjectRule in rules:

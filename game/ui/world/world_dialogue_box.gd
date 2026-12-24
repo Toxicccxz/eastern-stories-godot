@@ -601,9 +601,14 @@ func _process(delta: float) -> void:
 	# The guard runs down whether the box shows or not: the next box takes its first press.
 	if _guard > 0.0:
 		_guard = maxf(_guard - delta, 0.0)
-		if _guard <= 0.0 and is_instance_valid(_focus_later):
-			if hosting() and _hosted.is_ancestor_of(_focus_later) and _focus_later.is_visible_in_tree():
-				FocusNav.give(_focus_later)
+	# The answer that waited for the guard takes the focus once nothing lies over the box: the
+	# menu opened meanwhile keeps its own (an answer focused under it would take Enter unseen),
+	# and the answer has it when the menu closes.
+	if _guard <= 0.0 and _focus_later != null:
+		if not is_instance_valid(_focus_later) or not hosting() or not _hosted.is_ancestor_of(_focus_later):
+			_focus_later = null
+		elif not _held() and _focus_later.is_visible_in_tree():
+			FocusNav.give(_focus_later)
 			_focus_later = null
 	if not is_open():
 		return

@@ -1462,6 +1462,10 @@ func gift_over_for_selected(item_id: StringName, amount: int = 0) -> NpcObjectRu
 	return floor_items.gift_over_for_selected(item_id, amount)
 
 
+func gift_short_for_selected(item_id: StringName, amount: int = 0) -> bool:
+	return floor_items.gift_short_for_selected(item_id, amount)
+
+
 func give_to_selected(item_id: StringName, amount: int = 0) -> ItemHandlingResult:
 	return floor_items.give_to_selected(item_id, amount)
 

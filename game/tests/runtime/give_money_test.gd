@@ -1,10 +1,13 @@
 extends RefCounted
 
 ## DECISIONS「多给先问」 (全项目复查 2026-12): on the 给予 page money starts at one, not the whole
-## purse; a gift of more money than the NPC asks is asked first with both sums
+## purse; a gift of more money than the NPC asks is said first with both sums above 确认给予
 ## (NpcObjectRule.money_over()): a toll, a fee, a price, what is still owed of a sum paid in parts
 ## (the 军营's 大队长). Never where the gift comes back or its size is the point, nor of a sum
-## taken only exactly (the 后备兵's three hundred taels). TEST-ONLY fixtures are marked.
+## taken only exactly (the 后备兵's three hundred taels). Too little is said first where the NPC
+## answers it by more than handing it back (money_short(): the 卧龙岗强盗 attacks, 沈万年 will not
+## deal again). All of it on the page a player gives from (SharedUiInventory.open_give(): the
+## 背包's own give_item() has no caller in play). TEST-ONLY fixtures are marked.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
@@ -25,7 +28,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	for frame: int in range(5):
 		await tree.process_frame
 	await _test_page(tree, session)
-	_test_owed(session)
+	await _test_owed(tree, session)
+	await _test_short(tree, session)
 	session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -77,23 +81,48 @@ func _test_rule() -> void:
 	var rules: Array[NpcObjectRule] = GameContent.catalog().npc(&"snow.npc.teacher").dealings().object_rules
 	var offer := NpcObjectRule.Offer.new(3700)
 	_check(NpcObjectRule.money_over(rules, offer).sum == 500 and offer.value == 3700 and NpcObjectRule.decide(rules, offer) == rules[1], "the offer keeps its sum")
-	# Everybody: a single coin is never over, and what is over is less than what was offered.
+	# Everybody: what is over is less than what was offered, a sum the rules name, and the least
+	# with the same answer.
 	var looked: int = 0
+	var short: Array[StringName] = []
 	for npc: NpcDefinition in GameContent.catalog().npcs():
 		var own: Array[NpcObjectRule] = npc.dealings().object_rules
 		if own.is_empty():
 			continue
 		looked += 1
-		_check(NpcObjectRule.money_over(own, NpcObjectRule.Offer.new(1)) == null, "%s: one coin is never over" % npc.definition_id)
 		for value: int in [100, 3700, 1000000]:
 			var over: NpcObjectRule.Over = NpcObjectRule.money_over(own, NpcObjectRule.Offer.new(value))
 			if over != null and not (over.sum > 1 and over.sum < value and own.any(func(rule: NpcObjectRule) -> bool: return rule.accept and (rule.value_at_least - rule.tallied(none) == over.sum or rule.value_at_most + 1 == over.sum))):
 				_check(false, "%s offered %d: %d is no sum its rules name" % [npc.definition_id, value, over.sum])
+			# The lesser sum gets the very answer the offer gets, and one coin less does not.
+			if over != null:
+				var whole: NpcObjectRule = NpcObjectRule.decide(own, NpcObjectRule.Offer.new(value))
+				if NpcObjectRule.decide(own, NpcObjectRule.Offer.new(over.sum)) != whole or NpcObjectRule.decide(own, NpcObjectRule.Offer.new(over.sum - 1)) == whole:
+					_check(false, "%s offered %d: %d is not the least sum with the same answer" % [npc.definition_id, value, over.sum])
+			# Too little that costs: a refusal that does more than hand it back, where more is taken.
+			if NpcObjectRule.money_short(own, NpcObjectRule.Offer.new(value)):
+				short.append(npc.definition_id)
+				var refusal: NpcObjectRule = NpcObjectRule.decide(own, NpcObjectRule.Offer.new(value))
+				_check(refusal != null and not refusal.accept and refusal.costs_giver(), "%s offered %d: short only where the refusal costs" % [npc.definition_id, value])
 	_check(looked > 40, "every NPC that takes things was looked at: %d" % looked)
+	# With no mark and no temp, the one who punishes too little is the 卧龙岗强盗 (ten taels of gold).
+	_check(short.has(&"cloud.npc.gangster") and not short.has(&"snow.npc.teacher") and not short.has(&"green.npc.shen"), "who turns on a stranger for too little: %s" % [short])
+	_check(_short(&"cloud.npc.gangster", 10000) and _short(&"cloud.npc.gangster", 99999) and not _short(&"cloud.npc.gangster", 100000) and not _short(&"cloud.npc.gangster", 200000), "卧龙岗强盗: anything under ten taels of gold is short, ten and more are not")
+	var let_by: Dictionary[String, int] = {"强盗": 1}
+	_check(not _short(&"cloud.npc.gangster", 100, let_by), "卧龙岗强盗 paid before: any sum is a gift")
+	# 沈万年 turns on one he told the price to (想骗我啊?, the marks gone); a stranger's coin he just takes.
+	_check(_short(&"green.npc.shen", 100, knows) and _short(&"green.npc.shen", 999, knows) and not _short(&"green.npc.shen", 1000, knows) and not _short(&"green.npc.shen", 100), "沈万年: under ten taels is short for one who may buy; never for a stranger")
+	# Handed back and nothing more: not short, however little.
+	for npc_id: StringName in [&"snow.npc.teacher", &"native.npc.pass_gate_soldier", &"native.npc.luca", &"oldpine.npc.bandit_guard", &"canyon.npc.captain", &"canyon.npc.seller"]:
+		_check(not _short(npc_id, 100), "%s: a single tael comes back, and that is all" % npc_id)
+	# The offer is as it was after this look too.
+	var toll := NpcObjectRule.Offer.new(10000)
+	var robber: Array[NpcObjectRule] = GameContent.catalog().npc(&"cloud.npc.gangster").dealings().object_rules
+	_check(NpcObjectRule.money_short(robber, toll) and toll.value == 10000, "the offer keeps its sum")
 
 
 ## The 给予 page before 魏无极 (five taels for his lessons): money starts at one; more than he
-## asks is said above 确认给予 with both sums, and asked from the 背包.
+## asks is said above 确认给予 with both sums, as it is ticked, set and typed.
 func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	var hud: SharedGameplayUI = session.shared_ui()
 	var player: WorldPlayerRuntimeState = session.player_runtime()
@@ -119,20 +148,6 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(silver != null and silver.amount == 37 and coin != null and coin.amount >= 250, "thirty-seven taels and some coins carried")
 	if silver == null or coin == null:
 		return
-	# From the 背包: the whole purse to a man who asks five taels is asked first.
-	hud.items.give_item(silver.item_instance_id, 0)
-	var asked: String = hud.confirm_prompt.message.text
-	_check(hud.is_asking() and asked.contains("魏无极只要五两银子") and asked.contains("三十七两银子") and asked.contains("不会找还"), "the 背包 asks first, with both sums: %s" % asked)
-	hud.confirm_prompt.cancel_button.pressed.emit()
-	_check(Finance.amount(context, CurrencyDenomination.Value.SILVER) == 37 and not player.state.marks.has("魏无极"), "取消: nothing given")
-	hud._presentation_layout.close_panel()
-	hud.items.give_item(silver.item_instance_id, 5)
-	_check(not hud.is_asking() and Finance.amount(context, CurrencyDenomination.Value.SILVER) == 32 and player.state.marks.has("魏无极"), "the five he asks are not asked about: given, his lessons open")
-	# TEST-ONLY: not yet paid, the purse full again, for the page.
-	player.state.marks.erase("魏无极")
-	_stack(session, _money_id(CurrencyDenomination.Value.SILVER), 5)
-	for frame: int in range(2):
-		await tree.process_frame
 	silver = _money_row(session, CurrencyDenomination.Value.SILVER)
 	hud.items.open_give()
 	var give: GivePanel = hud.items.give_panel
@@ -159,6 +174,17 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	silver_amount.value = 6
 	_check(give.warning_text().contains("魏无极只要五两银子") and give.warning_text().contains("你给的是六两银子"), "one tael too many is said too: %s" % give.warning_text())
 	silver_amount.value = 5
+	_check(give.warning_text().is_empty(), "back at five: the line goes")
+	# A typed number counts as it is typed: before, it became the amount only as the click on
+	# 确认给予 took the focus from the field, and the line showed with the gift already going.
+	var field: LineEdit = silver_amount.get_line_edit()
+	_check(silver_amount.update_on_text_changed, "the amount follows what is typed")
+	field.text = "20"
+	field.text_changed.emit("20")
+	for frame: int in range(2):
+		await tree.process_frame
+	_check(int(silver_amount.value) == 20 and give.warning_text().contains("你给的是二十两银子") and Finance.amount(context, CurrencyDenomination.Value.SILVER) == 37, "20 typed, nothing clicked: the amount is twenty and the line says so: %s / %s" % [silver_amount.value, give.warning_text()])
+	silver_amount.value = 5
 	give.confirm_button.pressed.emit()
 	for frame: int in range(2):
 		await tree.process_frame
@@ -169,28 +195,30 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	for frame: int in range(2):
 		await tree.process_frame
 	var gold: PlayerInventoryRowProjection = _money_row(session, CurrencyDenomination.Value.GOLD)
-	hud.items.give_item(gold.item_instance_id, 0)
-	_check(hud.is_asking() and hud.confirm_prompt.message.text.contains("魏无极只要五两银子") and hud.confirm_prompt.message.text.contains("三两黄金"), "gold to him: what he asks is said: %s" % hud.confirm_prompt.message.text)
-	hud.confirm_prompt.cancel_button.pressed.emit()
 	hud._presentation_layout.close_panel()
+	hud.items.open_give()
+	var gold_box: Button = give.pick_box(PlayerInventoryPanel.row_label(gold))
+	_check(gold_box != null, "gold on the page: %s" % [give.labels()])
+	if gold_box == null:
+		return
+	var gold_amount: SpinBox = gold_box.get_node("Amount") as SpinBox
+	gold_box.button_pressed = true
+	_check(int(gold_amount.value) == 1 and give.warning_text().contains("魏无极只要五两银子") and give.warning_text().contains("你给的是一两黄金"), "one tael of gold is a hundred of silver: what he asks is said: %s" % give.warning_text())
+	gold_amount.value = 3
+	_check(give.warning_text().contains("魏无极只要五两银子") and give.warning_text().contains("三两黄金") and not give.warning_text().contains("确定把"), "three of gold: the two sums, not the plain question: %s" % give.warning_text())
 	# Paid: a large gift is asked as before, plainly.
 	player.state.marks["魏无极"] = 1
-	hud.items.give_item(gold.item_instance_id, 0)
-	_check(hud.is_asking() and hud.confirm_prompt.message.text.begins_with("确定把") and not hud.confirm_prompt.message.text.contains("只要"), "paid: the plain question about a large sum: %s" % hud.confirm_prompt.message.text)
-	hud.confirm_prompt.cancel_button.pressed.emit()
+	gold_amount.value = 2
+	_check(give.warning_text().begins_with("确定把") and give.warning_text().contains("二两黄金") and not give.warning_text().contains("只要"), "paid: the plain question about a large sum: %s" % give.warning_text())
 	hud._presentation_layout.close_panel()
 
 
-## The 军营's 大队长 with ten taels paid before: the question says what was paid and what is owed.
-func _test_owed(session: WorldSessionController) -> void:
+## The 军营's 大队长 with ten taels paid before: the page says what was paid and what is owed.
+func _test_owed(tree: SceneTree, session: WorldSessionController) -> void:
 	var hud: SharedGameplayUI = session.shared_ui()
 	var player: WorldPlayerRuntimeState = session.player_runtime()
 	var context: MoneyInventoryContext = Finance.session_context(session)
-	var captain: NpcRuntimeState = null
-	for map: WorldMapController in session.world_maps():
-		for npc: NpcRuntimeState in map.npc_runtimes():
-			if npc.definition().definition_id == &"canyon.npc.captain":
-				captain = npc
+	var captain: NpcRuntimeState = _of(session, &"canyon.npc.captain")
 	_check(captain != null, "大队长 in the camp")
 	if captain == null:
 		return
@@ -205,13 +233,73 @@ func _test_owed(session: WorldSessionController) -> void:
 	_check(silver != null and silver.amount == 32, "thirty-two taels left")
 	if silver == null:
 		return
-	hud.items.give_item(silver.item_instance_id, 0)
-	var asked: String = hud.confirm_prompt.message.text
-	_check(hud.is_asking() and asked.contains("你已经交过十两银子") and asked.contains("只差二十两银子") and asked.contains("三十二两银子"), "paid in parts: what was paid, what is owed, what is offered: %s" % asked)
-	hud.confirm_prompt.cancel_button.pressed.emit()
+	hud.items.open_give()
+	var give: GivePanel = hud.items.give_panel
+	var silver_box: Button = give.pick_box(PlayerInventoryPanel.row_label(silver))
+	_check(give.is_visible_in_tree() and silver_box != null, "the 给予 page before 大队长: %s" % [give.labels()])
+	if silver_box == null:
+		return
+	var amount: SpinBox = silver_box.get_node("Amount") as SpinBox
+	silver_box.button_pressed = true
+	_check(give.warning_text().is_empty(), "one tael toward what is owed: nothing to say")
+	amount.value = 32
+	var said: String = give.warning_text()
+	_check(said.contains("你已经交过十两银子") and said.contains("只差二十两银子") and said.contains("三十二两银子"), "paid in parts: what was paid, what is owed, what is offered: %s" % said)
+	amount.value = 20
+	_check(give.warning_text().is_empty(), "the twenty owed: nothing to say")
+	give.confirm_button.pressed.emit()
+	for frame: int in range(2):
+		await tree.process_frame
+	_check(Finance.amount(context, CurrencyDenomination.Value.SILVER) == 12 and player.state.marks.get("军营", 0) == 1, "the twenty owed given: listed, twelve kept")
 	hud._presentation_layout.close_panel()
-	hud.items.give_item(silver.item_instance_id, 20)
-	_check(not hud.is_asking() and Finance.amount(context, CurrencyDenomination.Value.SILVER) == 12 and player.state.marks.get("军营", 0) == 1, "the twenty owed: given without a question, listed")
+
+
+## The 卧龙岗强盗 asks ten taels of gold and falls on whoever hands him less: with money starting at
+## one, the page says so before the gift; the ten are not spoken of, and more than ten is.
+func _test_short(tree: SceneTree, session: WorldSessionController) -> void:
+	var hud: SharedGameplayUI = session.shared_ui()
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	var context: MoneyInventoryContext = Finance.session_context(session)
+	var robber: NpcRuntimeState = _of(session, &"cloud.npc.gangster")
+	_check(robber != null, "the 卧龙岗强盗 on his hill")
+	if robber == null:
+		return
+	var hill: WorldMapController = MapPlaces.enter(session, robber.world_location().zone_id, robber.spawn_point_id) # TEST-ONLY
+	_check(hill != null and hill.select_npc(robber.character_id) and hill.selected_npc_takes_gifts(), "beside the 强盗")
+	if hill == null:
+		return
+	hud.refresh_live_state()
+	player.state.marks.erase("强盗")
+	_stack(session, _money_id(CurrencyDenomination.Value.GOLD), 12 - Finance.amount(context, CurrencyDenomination.Value.GOLD))
+	for frame: int in range(2):
+		await tree.process_frame
+	var gold: PlayerInventoryRowProjection = _money_row(session, CurrencyDenomination.Value.GOLD)
+	_check(gold != null and gold.amount == 12, "twelve taels of gold carried")
+	if gold == null:
+		return
+	hud.items.open_give()
+	var give: GivePanel = hud.items.give_panel
+	var gold_box: Button = give.pick_box(PlayerInventoryPanel.row_label(gold))
+	_check(give.is_visible_in_tree() and gold_box != null, "the 给予 page before the 强盗: %s" % [give.labels()])
+	if gold_box == null:
+		return
+	var amount: SpinBox = gold_box.get_node("Amount") as SpinBox
+	gold_box.button_pressed = true
+	var said: String = give.warning_text()
+	_check(int(amount.value) == 1 and said.contains("一两黄金不够数") and said.contains("卧龙岗强盗") and said.contains("翻脸") and not said.contains("十两"), "one tael ticked: too little, and what that costs, without his sum: %s" % said)
+	amount.value = 9
+	_check(give.warning_text().contains("九两黄金不够数"), "nine: still too little: %s" % give.warning_text())
+	amount.value = 10
+	said = give.warning_text()
+	_check(not said.contains("不够数") and not said.contains("只要") and said.contains("确定把十两黄金送给卧龙岗强盗吗"), "the ten he asks: only what any gift of that worth is asked: %s" % said)
+	amount.value = 12
+	_check(give.warning_text().contains("卧龙岗强盗只要十两黄金") and give.warning_text().contains("十二两黄金"), "all twelve: both sums: %s" % give.warning_text())
+	amount.value = 10
+	give.confirm_button.pressed.emit()
+	for frame: int in range(2):
+		await tree.process_frame
+	_check(Finance.amount(context, CurrencyDenomination.Value.GOLD) == 2 and player.state.marks.get("强盗", 0) == 1 and not session.combat_encounter_coordinator().has_active_encounter(), "ten given: the toll paid, two kept, no fight")
+	hud._presentation_layout.close_panel()
 
 
 func _over(npc_id: StringName, value: int, marks: Dictionary[String, int] = {}, counters: Dictionary[String, int] = {}, flags: Dictionary[StringName, bool] = {}) -> NpcObjectRule.Over:
@@ -222,6 +310,14 @@ func _over(npc_id: StringName, value: int, marks: Dictionary[String, int] = {}, 
 	var offer := NpcObjectRule.Offer.new(value, &"", 0, flags, marks)
 	offer.giver_counters = counters
 	return NpcObjectRule.money_over(npc.dealings().object_rules, offer)
+
+
+func _short(npc_id: StringName, value: int, marks: Dictionary[String, int] = {}) -> bool:
+	var npc: NpcDefinition = GameContent.catalog().npc(npc_id)
+	if npc == null:
+		_check(false, "no NPC %s" % npc_id)
+		return false
+	return NpcObjectRule.money_short(npc.dealings().object_rules, NpcObjectRule.Offer.new(value, &"", 0, {}, marks))
 
 
 func _money_id(denomination: CurrencyDenomination.Value) -> StringName:
@@ -240,6 +336,15 @@ func _row(session: WorldSessionController, id: StringName) -> PlayerInventoryRow
 	for row: PlayerInventoryRowProjection in session.player_inventory_rows():
 		if row.item_instance_id == id:
 			return row
+	return null
+
+
+## The first NPC of a definition, on whichever map it stands.
+func _of(session: WorldSessionController, definition_id: StringName) -> NpcRuntimeState:
+	for map: WorldMapController in session.world_maps():
+		for npc: NpcRuntimeState in map.npc_runtimes():
+			if npc.definition().definition_id == definition_id and npc.exists_in_map:
+				return npc
 	return null
 
 

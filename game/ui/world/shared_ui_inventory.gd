@@ -30,6 +30,11 @@ const GIVE_MONEY_WARNING: String = "确定把{money}送给{npc}吗？送出去�
 const GIVE_OVER_WARNING: String = "{npc}只要{sum}，你给的是{given}：多出来的不会找还。\n确定都给吗？"
 # TRANSLATORS: the same when the player has paid part before ({paid}) and only {sum} is still owed (the 军营's 大队长 takes his thirty taels in parts).
 const GIVE_OVER_OWED_WARNING: String = "你已经交过{paid}，{npc}那里只差{sum}了，你给的是{given}：多出来的不会找还。\n确定都给吗？"
+## The other side of money starting at one on the 给予 page: too little, where the NPC answers
+## too little by more than handing it back (NpcObjectRule.money_short(): the 卧龙岗强盗 attacks,
+## 沈万年 will not deal again). Said without the sum: the NPC may not have named it.
+# TRANSLATORS: shown before 给 of money ({given}, e.g. 1两黄金) that is less than the NPC ({npc}) asks, when the NPC answers too little by turning on the giver (attacks, or will not deal again). The sum asked is not said.
+const GIVE_SHORT_WARNING: String = "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
 ## A gift the NPC answers with its recruit (d/city/npc/chen.c: 陈剑秋's letter) is asked first
 ## (owner, 京师 plan): the rule's own question, or, when a 拜师 request already waits on the NPC
 ## and it would take the player at once, the 拜师 question that change asks.
@@ -281,6 +286,9 @@ func _give_warning(map: WorldMapController, id: StringName, amount: int) -> Stri
 		if over != null:
 			var sums: Dictionary = {"npc": npc_name, "sum": _sum_text(over.sum), "given": HeldItemFacts.counted(content, given), "paid": _sum_text(over.paid)}
 			return tr(GIVE_OVER_OWED_WARNING if over.paid > 0 else GIVE_OVER_WARNING).format(sums)
+		# Too little, and they would turn on the giver for it.
+		if map.gift_short_for_selected(id, amount):
+			return tr(GIVE_SHORT_WARNING).format({"npc": npc_name, "given": HeldItemFacts.counted(content, given)})
 		var takes_money: bool = npc.definition().dealings().object_rules.any(
 			func(each: NpcObjectRule) -> bool: return each.effect in NpcObjectRule.EFFECTS
 		)

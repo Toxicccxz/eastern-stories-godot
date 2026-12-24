@@ -425,7 +425,7 @@ func _until_line(tree: SceneTree, box: WorldDialogueBox, line: String, most: int
 ## they come up in the box, whether the player turned the last line themself or the talk begins
 ## with the question: the press that follows at once (a double tap's second, the pad's A, Enter)
 ## picks nothing. The guard over, the first answer has the focus and the key picks it. A click or a
-## tap goes to the button itself, at once.
+## tap goes to the button itself, at once. With the menu opened meanwhile the focus waits for it to close.
 func _check_question_guard(tree: SceneTree) -> void:
 	_check(TestFeel.production.dialogue_question_guard_seconds() >= 0.25, "pacing.json: a question takes no key for a quarter of a second or more: %s" % TestFeel.production.dialogue_question_guard_seconds())
 	# Each line waits for its press (as TestFeel.use()); a question guards for 0.2 s.
@@ -483,6 +483,25 @@ func _check_question_guard(tree: SceneTree) -> void:
 	second.pressed.emit()
 	_check(picked == [1] and not box.guarded(), "a click picks at once, and the keys wait no longer: the next line takes its first press: %s" % [picked])
 	await _frames(tree, 2)
+	if box.is_open():
+		box.close()
+		await _frames(tree, 2)
+	# The menu opened while the keys still wait (Esc, the pad's Start): the guard runs out behind it and
+	# no answer takes the focus there (Enter on the menu would pick it unseen). Closed, the first has it.
+	picked.clear()
+	hud.ask_choices(npc, "问题", answers, on_pick)
+	_check(box.hosting() and box.guarded(), "the menu: the question up, the keys waiting")
+	hud.open_menu()
+	await _frames(tree, 20)
+	var behind: Control = tree.root.gui_get_focus_owner()
+	_check(hud.menu.is_presented() and not box.guarded() and (behind == null or not hud.confirm_prompt.is_ancestor_of(behind)), "the menu open over the question: the guard over, no answer has the focus behind it: %s" % [behind])
+	hud.close_menu()
+	await _frames(tree, 4)
+	behind = tree.root.gui_get_focus_owner()
+	_check(not hud.menu.is_presented() and hud.is_asking() and behind == hud.confirm_prompt.choice_buttons[0] and picked.is_empty(), "the menu closed: the first answer has the focus, nothing picked: %s %s" % [behind, picked])
+	_press(hud)
+	await _frames(tree, 2)
+	_check(picked == [0] and not hud.is_asking(), "and the key picks it: %s" % [picked])
 	if box.is_open():
 		box.close()
 		await _frames(tree, 2)

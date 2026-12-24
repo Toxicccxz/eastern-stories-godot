@@ -213,6 +213,10 @@ func _row(row: PlayerInventoryRowProjection) -> LedgerRow:
 		# purse was the box's first word (give.c without a count). Anything else, the whole stack.
 		amount.value = 1 if content.currency_base_value > 0 else row.amount
 		amount.rounded = true
+		# A typed number counts as it is typed: left to the field, it became the amount only as
+		# the click on 确认给予 took the focus, and what that amount asks first showed with the
+		# gift already going.
+		amount.update_on_text_changed = true
 		amount.value_changed.connect(func(_value: float) -> void:
 			if pick.button_pressed:
 				picks_changed.emit())

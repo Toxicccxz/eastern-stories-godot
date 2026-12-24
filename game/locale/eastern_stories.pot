@@ -15376,6 +15376,13 @@ msgid ""
 "确定都给吗？"
 msgstr ""
 
+#. shown before 给 of money ({given}, e.g. 1两黄金) that is less than the NPC ({npc}) asks, when the NPC answers too little by turning on the giver (attacks, or will not deal again). The sum asked is not said.
+#: ui/world/shared_ui_inventory.gd
+msgid ""
+"{given}不够数：{npc}不会收，还会翻脸。\n"
+"确定只给这么多吗？"
+msgstr ""
+
 #. asked before a gift ({item}) to a master ({npc}) who will take the player as apprentice at once; {warning} is the 拜师 question (betrayal, first master or change of master).
 #: ui/world/shared_ui_inventory.gd
 msgid ""

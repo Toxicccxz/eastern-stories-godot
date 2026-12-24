@@ -54673,3 +54673,6 @@ msgstr "Swords lie dropped all over the ground inside the fence gate, Lu Sun fac
 
 msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
 msgstr " looks round the yard: of the four men he brought, not one is any use to him now. He looks at you again, rolls up the paper and tucks it in his sleeve."
+
+msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
+msgstr "{given} is not enough: {npc} won't take it, and will turn on you for it.\nGive only this much?"

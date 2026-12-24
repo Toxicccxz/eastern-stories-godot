@@ -53504,3 +53504,6 @@ msgstr "Dentro do portão da paliçada há espadas largadas por todo o chão, e 
 
 msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
 msgstr " percorre o pátio com o olhar: dos quatro que trouxe, já não pode contar com nenhum. Olha de novo para você, enrola o papel e o guarda na manga."
+
+msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
+msgstr "{given} não basta: {npc}{:o} não vai aceitar e ainda vai se voltar contra você.\nTem certeza de que quer dar só isso?"
