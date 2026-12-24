@@ -24,7 +24,8 @@
 				]
 			},
 			"resources": { "kee": 100, "max_kee": 100 },
-			"classic": { "combat_exp": 600, "without": ["resources"] }
+			"classic": { "combat_exp": 600, "without": ["resources"] },
+			"spared": { "leave": false }
 		},
 		{
 			"id": "oldpine.npc.tall_bandit",

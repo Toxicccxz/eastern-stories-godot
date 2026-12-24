@@ -241,7 +241,9 @@ func _test_people(tree: SceneTree, session: WorldSessionController) -> void:
 	await _settle(tree)
 	var head: NpcRuntimeState = _first(session, &"lancheng.diviner_altar", &"native.npc.niling_wind_diviner_head")
 	_check(head != null, "the diviners at the 卜风坛 once the ninth is done")
-	_check(head != null and head.definition().loadout_entries().any(func(entry: NpcLoadoutEntry) -> bool: return entry != null and entry.item_definition_id == &"native:lancheng/diviner_slip"), "the head carries the 卜风签")
+	# His to let fall, dying or spared (`die_carries` and `spared.drop` of the same thing: once, DECISIONS「被放过的打手退场」).
+	var keeper: NpcHooks = null if head == null else head.definition().hooks()
+	_check(keeper != null and keeper.die_item_id == &"native:lancheng/diviner_slip" and keeper.spared_drop == keeper.die_item_id, "the head keeps the 卜风签")
 	_check(head != null and head.definition().dealings().ignores_when != null, "a 黑冠 is let be")
 	_check(state.marks.get("卜风坛的道士倒了", 0) == 0, "nobody felled yet")
 
