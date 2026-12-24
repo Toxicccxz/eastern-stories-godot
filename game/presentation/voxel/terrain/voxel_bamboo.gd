@@ -31,6 +31,7 @@ func plant(root: Node3D, trees: VoxelTree, look: Dictionary, variant: int, fall:
 	shoot.extra_cull_margin = 0.9
 	root.set_meta("species", "bamboo")
 	root.add_child(shoot)
+	VoxelCrown.leaves(shoot)
 	if fall != null:
 		var scale := root.scale
 		scale.y *= height / 3.4 # VoxelLeafFall's tree top at unit scale.

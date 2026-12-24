@@ -5,6 +5,10 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Bamboo = preload("res://presentation/voxel/terrain/voxel_bamboo.gd")
 const PINES: Array[String] = ["pine","mountain_pine","old_pine","tall_pine","young_pine","stunted_pine"]
+## A banana's broad leaves are boxes drawn with its stem (_banana_wood(): six, 1.3 long from
+## the stem, drooping), so no node of their own says where they are: the box round them, for
+## the crown's measure (VoxelCrown).
+const BANANA_LEAVES := AABB(Vector3(-1.4,1.6,-1.4),Vector3(2.8,0.7,2.8))
 ## Bark colours by species where they differ from the default brown: trunk, limbs, (bark
 ## plates and stubs).
 const BARKS: Dictionary = {"willow": ["6b5a46","5a4b3b"], "bamboo": ["6f8a44","7f9a50"], "locust": ["4f4234","5d4e3e"], "maple": ["5a4436","4a382c"],
@@ -51,6 +55,7 @@ func build(parent: Node3D, shapes: Shapes, species: String, variant: int, frame 
 		instance.material_override = material()
 		instance.transform = frame
 		parent.add_child(instance)
+		VoxelCrown.leaves(instance,crown.get_aabb().merge(BANANA_LEAVES) if species=="banana" else AABB())
 	match species:
 		"old_pine": _old_pine_wood(parent,shapes,variant)
 		"tall_pine": _tall_pine_wood(parent,shapes,variant)

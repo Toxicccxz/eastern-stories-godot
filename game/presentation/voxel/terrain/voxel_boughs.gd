@@ -54,8 +54,14 @@ func build(root: Node3D, species: String, variant: int, palette: Array, breeze: 
 		tips.append(tip)
 	_flush(root, Vector3.ZERO)
 	for i: int in tips.size():
+		var masses: int = _shadow.size()
 		_spray(tips[i], FORKS[i].w, (tips[i].y - 4.2) * 0.45, species in ["blossom", "peach", "apricot", "plum", "crabapple"])
 		var fan := _flush(root, tips[i] - Vector3.UP)
+		# How far this fan's leaves reach, for whoever asks about the crown (VoxelCrown): the
+		# box round its masses, which are the shadow's too.
+		var mass: AABB = VoxelCrown.around(_shadow, masses)
+		mass.position -= fan.position
+		VoxelCrown.leaves(fan, mass)
 		# Only the masses of leaves cast into each nearby lantern's shadow
 		# atlas. The tiny lit tips need no pass of their own.
 		fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
