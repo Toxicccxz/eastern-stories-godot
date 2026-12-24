@@ -53,6 +53,20 @@ class ConvertTest(unittest.TestCase):
             "摸上去是湿的。": "摸上去是濕的。",
             "会首只收替我们站过门口的人": "會首只收替我們站過門口的人",
             "草原先黑，天后黑。": "草原先黑，天後黑。",
+            "隔夜再到院角听钟，别带钟槌。": "隔夜再到院角聽鐘，別帶鐘槌。",
+            "钟嬷嬷看了你一眼。": "鍾嬤嬤看了你一眼。",
+            "一绺湿发贴在颈边。": "一綹濕髮貼在頸邊。",
+            "孩子举着面狮子跑过。": "孩子舉著麵獅子跑過。",
+            "穿过松树林，绕到她身后。": "穿過松樹林，繞到她身後。",
+            "你松指收杖。": "你鬆指收杖。",
+            "浆糊还没干。": "漿糊還沒乾。",
+            "一截系船，一截量过手腕。": "一截繫船，一截量過手腕。",
+            "她准你说一句平日不敢说的话。": "她准你說一句平日不敢說的話。",
+            "快清明了……": "快清明了……",
+            "吁，慢些。": "吁，慢些。",
+            "一封折了又折的信": "一封摺了又摺的信",
+            "按八折算。": "按八折算。",
+            "白日里，莫要这样叫我。": "白日裡，莫要這樣叫我。",
         }
         for source, expected in cases.items():
             with self.subTest(source=source):
@@ -67,6 +81,7 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(self.converter.convert("语言已切换，但这项设置未能保存。", interface=True), "語言已切換，但這項設定未能儲存。")
         self.assertEqual(self.converter.convert("返回主菜单", interface=False), "返回主選單")
         self.assertEqual(self.converter.convert("这块屏幕放不下", interface=True), "這塊螢幕放不下")
+        self.assertEqual(self.converter.convert("抢攻默认关。", interface=True), "搶攻預設關閉。")
 
 
 if __name__ == "__main__":
