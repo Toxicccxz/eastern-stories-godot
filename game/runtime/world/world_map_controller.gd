@@ -1172,8 +1172,7 @@ func player_near(zone_ids: Array[StringName], point: Vector2, reach: int) -> boo
 ## feature/finance.c can_afford(price) for the player: the money they carry (gold, silver
 ## and coins) comes to `price` or more, whether or not in the right coins.
 func player_can_afford(price: int) -> bool:
-	var outcome: MoneyAffordabilityResult.Outcome = MoneyPaymentService.can_afford(floor_items.item_authorities().context, price).outcome
-	return outcome == MoneyAffordabilityResult.Outcome.AFFORDABLE or outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED
+	return MoneyPaymentService.can_afford(floor_items.item_authorities().context, price).has_the_sum()
 
 
 ## A water source (resource/water) is within reach.
@@ -1457,6 +1456,10 @@ func selected_npc_takes_gifts() -> bool:
 
 func gift_rule_for_selected(item_id: StringName, amount: int = 0) -> NpcObjectRule:
 	return floor_items.gift_rule_for_selected(item_id, amount)
+
+
+func gift_over_for_selected(item_id: StringName, amount: int = 0) -> NpcObjectRule.Over:
+	return floor_items.gift_over_for_selected(item_id, amount)
 
 
 func give_to_selected(item_id: StringName, amount: int = 0) -> ItemHandlingResult:

@@ -9,7 +9,10 @@ extends RefCounted
 ## the buyer cannot carry and keeps the money; a purchase that would not fit once paid
 ## (CarryRoom) is refused before any money moves (TOO_HEAVY). Deviation (DECISIONS「凑不整就不收钱」):
 ## finance.c's can_afford() passes some purses pay() cannot finish, coins taken and nothing
-## given; a purchase pay() would not complete is refused first (NO_EXACT_CHANGE).
+## given; a purchase pay() would not complete is refused first (NO_EXACT_CHANGE). Deviation
+## (DECISIONS「只带铜钱也能买」): can_afford() also says 「找不开」 to a purse without a silver
+## stack whatever its coins come to (buy.c refuses on it); here the sum being there
+## (has_the_sum()) and pay() completing are the whole question, so coins alone buy.
 static func buy(vendor: VendorDefinition, goods_key: String, catalog: ContentCatalog,
 	context: MoneyInventoryContext, foods: FoodCollection, liquids: LiquidCollection,
 	allocator: SessionItemIdAllocator, maximum_encumbrance: int) -> VendorPurchaseResult:
@@ -28,7 +31,7 @@ static func buy(vendor: VendorDefinition, goods_key: String, catalog: ContentCat
 		return result
 	result.stage = VendorPurchaseResult.Stage.AFFORDABILITY
 	result.affordability = MoneyPaymentService.can_afford(context, result.price)
-	if result.affordability.outcome != MoneyAffordabilityResult.Outcome.AFFORDABLE:
+	if not result.affordability.has_the_sum():
 		result.outcome = VendorPurchaseResult.Outcome.AFFORDABILITY_REJECTED
 		return result
 	if not MoneyPaymentService.pays_exactly(context, result.price):

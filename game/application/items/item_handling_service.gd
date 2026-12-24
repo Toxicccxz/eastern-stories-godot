@@ -159,6 +159,18 @@ static func deciding_rule(player: WorldPlayerRuntimeState, npc: NpcRuntimeState,
 	return NpcObjectRule.decide(npc.definition().dealings().object_rules, _offer(player, npc, id, amount, content, authorities))
 
 
+## What giving `amount` of `id` (money) to `npc` now would be over (NpcObjectRule.money_over():
+## the NPC asks less and keeps it all), without giving anything; null when nothing is. The 给予
+## page asks first (DECISIONS「多给先问」).
+static func money_over(player: WorldPlayerRuntimeState, npc: NpcRuntimeState, id: StringName, amount: int, authorities: Authorities) -> NpcObjectRule.Over:
+	if player == null or npc == null or authorities == null or not authorities.is_valid():
+		return null
+	var content: ItemContentDefinition = _content(authorities, id)
+	if content == null or content.currency_base_value <= 0 or not authorities.context.inventory.is_direct_child(id, authorities.context.endpoint()):
+		return null
+	return NpcObjectRule.money_over(npc.definition().dealings().object_rules, _offer(player, npc, id, amount, content, authorities))
+
+
 ## What give.c knows about the gift and the two sides when accept_object() asks.
 static func _offer(player: WorldPlayerRuntimeState, npc: NpcRuntimeState, id: StringName, amount: int, content: ItemContentDefinition, authorities: Authorities) -> NpcObjectRule.Offer:
 	var offer := NpcObjectRule.Offer.new(
