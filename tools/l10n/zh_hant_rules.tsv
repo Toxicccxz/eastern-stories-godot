@@ -156,6 +156,25 @@ phrase	征夫	徵夫
 phrase	征民夫	徵民夫
 phrase	征马	徵馬
 phrase	征人	徵人
+# 克: one kind of move beats another (剋, as 相剋: Muse 2026-12-24); 克 is a name, or 克服
+phrase	克制	剋制
+phrase	克重	剋重
+phrase	克守	剋守
+phrase	克虚	剋虛
+phrase	克快	剋快
+phrase	克招	剋招
+phrase	克住	剋住
+phrase	克它	剋它
+phrase	你克他	你剋他
+phrase	他克你	他剋你
+phrase	一环克一	一環剋一
+phrase	被克	被剋
+phrase	专克	專剋
+phrase	「克」	「剋」
+# 布: 布告 is the dictionary's headword; 佈 stays for 佈置, 佈滿, 密佈
+phrase	布告	布告
+# 复: report back (復命, 復令), as the dictionary's headword
+phrase	复命	復命
 # 斗: a dipper, a star or a cape (斗), a fight (鬥)
 phrase	紫斗	紫斗
 phrase	木斗	木斗
@@ -167,21 +186,20 @@ phrase	签，签	籤，籤
 phrase	并指，	併指，
 phrase	并起两	併起兩
 phrase	又并在	又併在
-# 荡: swing (盪), or roam, ripple, empty (蕩)
+# 荡: swing (盪), or roam, empty (蕩); 蕩漾 and 盪漾 are both headwords
 phrase	一荡，她	一盪，她
 phrase	轻荡向	輕盪向
 phrase	槌荡了	槌盪了
 phrase	把荡了	把盪了
-phrase	荡漾	蕩漾
 # 冲: water and tea (沖), or a rush (衝)
 phrase	水冲出	水沖出
 phrase	茶碗冲	茶碗沖
-phrase	冲激	沖激
 # 扎: tie, pitch camp (紮)
 phrase	扎的营	紮的營
 phrase	线扎着	線紮著
 phrase	另扎一	另紮一
 phrase	绳扎过	繩紮過
+phrase	扎了根	扎了根
 # 折: to fold (摺), or bend, break, a discount (折)
 phrase	折起来	摺起來
 phrase	折了又折	摺了又摺
@@ -253,7 +271,6 @@ phrase	弦索	弦索
 phrase	都刮了！	都刮了！
 phrase	没有采。	沒有採。
 phrase	说书台	說書臺
-phrase	布告	佈告
 phrase	席子	蓆子
 phrase	尝糕	嚐糕
 phrase	手腕酸	手腕痠
@@ -277,6 +294,8 @@ phrase	姓游	姓游
 # measure words shown alone (an item's unit: 一只风铃, 一坛酒)
 message	只	隻
 message	坛	罈
+message	克	剋
+message	克！	剋！
 # ES2's stray Latin marks in a message of their own
 message	你敷上金疮药 .	你敷上金瘡藥。
 message	你看到:	你看到：
@@ -295,7 +314,6 @@ char	箇	個
 char	綵	彩
 char	齣	出
 char	菸	煙
-char	剋	克
 char	閤	合
 char	嫋	裊
 char	溼	濕
