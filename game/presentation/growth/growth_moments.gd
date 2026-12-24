@@ -187,6 +187,17 @@ func paper_rect() -> Rect2:
 	return quest_banner.paper_rect() if quest_banner.visible else banner.paper_rect()
 
 
+## A scroll is up, or the next one takes the screen in a moment: what would dim the whole screen (a
+## guide's step, TipCoach) lets it be read first. One that waits for a fight, a scene or a window to
+## end does not count.
+func has_screen() -> bool:
+	if not is_node_ready() or not visible or not _on():
+		return false
+	if quest_banner.visible or banner.visible:
+		return true
+	return _may_show() and (not _queue.is_empty() or (not _objectives.is_empty() and not _reading()))
+
+
 ## Going back from 打听 to 查看 is still inside the same window.
 func _reading() -> bool:
 	var hud := _session.shared_ui()
@@ -300,13 +311,17 @@ static func _tier_of(kind: StringName) -> String:
 
 ## A moment may be shown now: the player is up, and nothing else has the screen — no fight (its
 ## panel still up over its last lines is the fight still), no scene or fade holding the
-## presentation, no closing pages.
+## presentation, no closing pages, no guide's step with the screen dimmed (it would be read in the
+## dark: it has its turn once the step is done).
 func _may_show() -> bool:
 	var player: WorldPlayerRuntimeState = _session.player_runtime()
 	if player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or player.relationship.is_fighting():
 		return false
 	var fights: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
 	if fights != null and fights.has_active_encounter():
+		return false
+	var hud: SharedGameplayUI = _session.shared_ui()
+	if hud != null and hud.tips != null and hud.tips.guiding():
 		return false
 	return not _session.battle_panel_shown() and not _session.presentation_frozen() and not _session.epilogue_running()
 

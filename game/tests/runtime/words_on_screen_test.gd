@@ -113,6 +113,7 @@ func _check_waiter(tree: SceneTree) -> void:
 			_check(bubbles.panel_of(id).visible and tree.root.get_visible_rect().encloses(rect), "a full bubble at %s, he %d px down: %s" % [view, down, rect])
 	body.global_position = stood
 	await _check_words_apart(tree, session, body, waiter)
+	await _check_stack_apart(tree, hud, waiter)
 	_see(tree, VIEWS[0])
 	# In a fight they are gone; what is said to the player then waits for its screens to go.
 	bubbles.say(waiter, ["店小二说道：客官，楼上请。"])
@@ -193,6 +194,54 @@ func _check_words_apart(tree: SceneTree, session: WorldSessionController, body: 
 	body.global_position = stood
 	state.quests.assign(asked)
 	hud.refresh_exploration()
+
+
+## DECISIONS「左下角的消息让开别的字」: the dialogue box lifts the messages at the bottom left; in a small
+## window too they never cover the status card, nor a place's name that came out under it as the player
+## arrived. What had no room is read once there is, and all of it is in 消息.
+func _check_stack_apart(tree: SceneTree, hud: SharedGameplayUI, waiter: NpcRuntimeState) -> void:
+	var toasts: MessageToasts = hud.toasts()
+	var box: WorldDialogueBox = hud.dialogue_box
+	var overlay: WorldViewOverlay = hud.view_overlay
+	for view: Vector2i in VIEWS:
+		_see(tree, view)
+		overlay.show_room("", "", 0.0)
+		toasts.clear()
+		await _frames(tree, 3)
+		var from: int = hud.log_lines().size()
+		var told: Array[String] = ["先来的" + "字".repeat(57), "后来的" + "字".repeat(57)]
+		hud.append_log_lines(told)
+		await _frames(tree, 60) # 1 s: neither is read yet
+		_check(toasts.shown_texts() == told, "at %s: two long messages stand: %s" % [view, toasts.shown_texts().map(func(text: String) -> String: return text.left(3))])
+		box.say("店小二", ["店小二说道：客官，楼上请。"], WorldDialogueBox.PAGED_ACT, waiter)
+		await _frames(tree, 30)
+		_check(box.is_open() and box.bust_shown(true) and toasts.lift > 0.0, "at %s: the box is open, the player's bust on it" % view)
+		_check(not toasts.shown_texts().is_empty() and toasts.shown_texts().back() == told[1], "at %s: the newest message is still up: %s" % [view, toasts.shown_texts().size()])
+		overlay._show_banner(3.0)
+		var over: Array[String] = []
+		var named: int = 0
+		for frame: int in 240:
+			await tree.process_frame
+			var stack: Rect2 = toasts.standing_rect()
+			var name: Rect2 = overlay.banner_rect()
+			named += 1 if name.has_area() else 0
+			# One on its way out fades for a third of a second where it stood.
+			if not name.has_area() or frame > 20:
+				for other: Rect2 in [hud.card_rect(), name, box.panel().get_global_rect()]:
+					if other.has_area() and other.intersects(stack):
+						over.append("frame %d: %s over %s" % [frame, stack, other])
+		_check(named > 120, "at %s: the place's name was up meanwhile: %d frames" % [view, named])
+		_check(over.is_empty(), "at %s: %d frames with the messages over other words: %s" % [view, over.size(), over.slice(0, 3)])
+		box.close()
+		var read: Array[String] = []
+		for frame: int in 60 * 12:
+			await tree.process_frame
+			for text: String in toasts.shown_texts():
+				if not read.has(text):
+					read.append(text)
+		_check(read.has(told[0]) and read.has(told[1]), "at %s: both are up again for whoever had not read them: %s" % [view, read.map(func(text: String) -> String: return text.left(3))])
+		_check(hud.log_lines().slice(from).has(told[0]) and hud.log_lines().slice(from).has(told[1]), "at %s: and in 消息" % view)
+	toasts.clear()
 
 
 func _pass(bubbles: WorldSpeechBubbles, seconds: float) -> void:

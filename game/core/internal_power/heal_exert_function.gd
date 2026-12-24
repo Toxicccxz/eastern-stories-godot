@@ -4,6 +4,8 @@ extends ExertFunction
 ## daemon/class/swordsman/fonxanforce/heal.c: outside a fight, with 50 force above
 ## max_force and eff_kee at least half of max_kee, 50 force cure eff_kee by
 ## 10 + query_skill("force") / 5, and force_factor goes back to 0.
+## heal.c refuses with 你的真气不够。 alone; the game's line goes on to say what it needs, as one
+## whose internal power stands at its max is refused too (DECISIONS「绝招和疗伤说明白」).
 const COST: int = 50
 
 
@@ -17,8 +19,10 @@ func exert(context: ExertContext) -> bool:
 		context.fail_line = _t(fight_refusal)
 		return false
 	var force: CharacterInternalResourceState = context.character.recovery.inner_force
-	if force.current - force.maximum < COST:
-		context.fail_line = _t("你的真气不够。")
+	var over: int = force.current - force.maximum
+	if over < COST:
+		# TRANSLATORS: heal.c's refusal and what it needs: internal power {surplus} over its max; {short} still missing. 打坐 stores more than the max.
+		context.fail_line = _t("你的真气不够。运功疗伤，内力须比最大内力多 {surplus} 以上，还差 {short}。打坐能蓄过最大内力。").format({"surplus": COST, "short": COST - over})
 		return false
 	var kee: CharacterResourceState = context.character.vitality
 	@warning_ignore("integer_division")

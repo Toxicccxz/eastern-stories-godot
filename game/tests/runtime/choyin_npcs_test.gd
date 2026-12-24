@@ -193,6 +193,24 @@ func _test_hasten() -> void:
 	me.state.vitality = CharacterResourceState.new(200, 200, 200)
 	me.state.recovery.inner_force = CharacterInternalResourceState.new(160, 100)
 	_check(not perform.perform(context) and context.fail_line.template == "你的真气不够！", "60 over max_force: 你的真气不够！")
+	# What its button says (PerformFunction.hint) is what it does.
+	var words: String = perform.hint(GameContent.catalog())
+	var circles: Array[int] = []
+	for level: int in [0, 400]:
+		var one := SpecialSide.new(&"luo", _full_state(), ActionBusyState.new(), CombatRelationshipState.new(&"luo"))
+		one.state.skills.set_raw_level(&"mysterrier", level)
+		one.state.vitality = CharacterResourceState.new(70, 200, 200)
+		one.state.recovery.inner_force = CharacterInternalResourceState.new(170, 100)
+		one.relationship.add_opponent(&"player")
+		var whirl := SpecialContext.new(one, [foe], func(n: int) -> int: return n - 1, GameContent.catalog(), null, [foe])
+		var empty := Fights.new()
+		empty.outcomes.assign(["none", "none", "none", "none", "none", "none", "none", "none"])
+		empty.enemy = &"player"
+		whirl.attack_source = empty
+		_check(perform.perform(whirl), "70 kee and 70 over max_force are enough")
+		circles.append((70 - one.state.vitality.current) / 10)
+		_check(170 - one.state.recovery.inner_force.current == circles[-1] * 10, "10 kee and 10 force a circle")
+	_check(words.contains("%d 到 %d 圈" % circles) and words.contains("10 点气和 10 点内力") and words.contains("气至少要有 70") and words.contains("多 70 以上"), "its words: %s, %s" % [circles, words])
 
 
 ## spicyclaw.c hit_ob(): from a damage_bonus of 100, random(it / 2) over the victim's
