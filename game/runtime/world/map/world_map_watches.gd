@@ -186,7 +186,9 @@ func _walk(npc: NpcRuntimeState, body: WorldCharacterBody2D, watch: NpcWatch, st
 
 
 ## Caught (NpcWatch's caught): its say, the lines (the second time's if it was not the first),
-## the mark, the clock to the next of until_phase, out at the release point.
+## the mark, out at the release point, the clock to the next of until_phase. In that order (DECISIONS
+## 「等的时候倒下」): one whom poison knocks down in those hours lies where they were put out, as on a coach
+## ride, not still among the guards, whom nothing would take them away from.
 func _catch(npc: NpcRuntimeState, watch: NpcWatch) -> void:
 	_catching = true
 	var state: CharacterState = _player.state
@@ -203,10 +205,11 @@ func _catch(npc: NpcRuntimeState, watch: NpcWatch) -> void:
 		var other: WorldCharacterBody2D = _map.npcs.runtime_body_for_character(body_state)
 		if other != null:
 			_quiet(other, _states[body_state])
-	if not watch.until_phase.is_empty():
-		session.wait_until_phase(watch.until_phase)
 	var out: ZoneDefinition = GameContent.catalog().zone(watch.release_zone_id)
-	if out != null and session.handoff_rejoined(out.map_id, out.zone_id, out.combat_location_id, watch.release_point_id).succeeded():
+	var put_out: bool = out != null and session.handoff_rejoined(out.map_id, out.zone_id, out.combat_location_id, watch.release_point_id).succeeded()
+	if not watch.until_phase.is_empty():
+		session.pass_game_time(session.day_clock().seconds_until_phase(watch.until_phase))
+	if put_out:
 		var arrived: WorldMapController = session.active_map() as WorldMapController
 		if arrived != null and arrived.hud() != null:
 			arrived.hud().describe_arrival()

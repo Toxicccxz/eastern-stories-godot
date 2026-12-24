@@ -5,8 +5,11 @@ extends Control
 ## from below and pushes the older one up; with more than two the oldest drifts up and
 ## fades out. Each fades out the same way once it has been read for a while. The host
 ## suppresses them while a panel or a fight shows its own lines (dialogue stays in its
-## panel); what comes then is not toasted, and every line stays in 消息. The toasts
-## are a fixed pool of nodes, so reflows and messages never add or free any.
+## panel); what comes then is not toasted, and every line stays in 消息. The stack keeps
+## between its foot (the dialogue box lifts it) and what hangs over its column (keep_under()):
+## where there is no room for all, the oldest go first and a new one waits (DECISIONS
+## 「左下角的消息让开别的字」). The toasts are a fixed pool of nodes, so reflows and messages
+## never add or free any.
 
 ## How many toasts show at once.
 const SHOWN: int = 2
@@ -73,6 +76,8 @@ var _width: float = 420.0
 var _latest: Entry
 ## How far above the foot of the area the stack stands (the dialogue box is under it).
 var lift: float = 0.0
+## How high in the area it may reach (keep_under()).
+var ceiling: float = 0.0
 ## A scene has the screen (DECISIONS「过场黑边」): no time passes for the toasts and what comes
 ## waits, to be read once the scene is over (the host fades them meanwhile).
 var held: bool = false
@@ -121,6 +126,16 @@ func place(area: Rect2, width: float, max_lines: int) -> void:
 		toast.label.max_lines_visible = _max_lines
 		_fit_label(toast)
 	_layout(0.0, true)
+
+
+## `rects` (on the screen) hang from the top: the stack keeps below those over its own column — the
+## status card, and in a small window what stands under the card (a place's name, a room's text).
+func keep_under(rects: Array[Rect2]) -> void:
+	var column := Rect2(global_position, Vector2(_width, size.y))
+	ceiling = 0.0
+	for rect: Rect2 in rects:
+		if rect.has_area() and rect.intersects(column):
+			ceiling = maxf(ceiling, rect.end.y - column.position.y + GAP)
 
 
 ## A message for the toasts; dropped while they are suppressed, unless a scene holds them (it
@@ -204,6 +219,7 @@ func _process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	for toast: Toast in _shown:
 		toast.age += delta
+	_make_room()
 	if not _waiting.is_empty() and _cooldown <= 0.0 and _room_for_next():
 		_show(_waiting.pop_front())
 		_cooldown = SPACING_SECONDS
@@ -214,14 +230,55 @@ func _process(delta: float) -> void:
 	_layout(delta, false)
 
 
-## A new toast may come in: fewer than SHOWN stand, or the oldest has been read long enough.
+## The next message may come in: those it takes the place of have been read long enough, and over the
+## dialogue box there is room for it at all.
 func _room_for_next() -> bool:
+	var toast: Toast = _idle_toast()
+	if toast == null:
+		# One is still fading out: in a moment.
+		return false
+	_dress(toast, _waiting.front())
+	var height: float = _height(toast)
+	if lift > 0.0 and height > _room():
+		return false
+	return _crowded_out(height).all(func(standing: Toast) -> bool: return standing.age >= standing.read)
+
+
+## From the ceiling to the stack's foot.
+func _room() -> float:
+	return size.y - RISE - lift - ceiling
+
+
+## The standing toasts there is no place for, newest first: past SHOWN, or not fitting under the ceiling;
+## `next`: the height of one about to come in under them. The newest of all stays whatever the room,
+## unless it stands on the dialogue box.
+func _crowded_out(next: float = 0.0) -> Array[Toast]:
+	var out: Array[Toast] = []
 	var standing: int = 0
-	for toast: Toast in _shown:
-		if not toast.leaving:
-			standing += 1
-	var oldest: Toast = _oldest_standing()
-	return standing < SHOWN or oldest == null or oldest.age >= oldest.read
+	var room: float = _room()
+	if next > 0.0:
+		standing = 1
+		room -= next + GAP
+	for index: int in range(_shown.size() - 1, -1, -1):
+		var toast: Toast = _shown[index]
+		if toast.leaving:
+			continue
+		standing += 1
+		var height: float = _height(toast)
+		if standing > SHOWN or (height > room and (standing > 1 or lift > 0.0)):
+			out.append(toast)
+		room -= height + GAP
+	return out
+
+
+## They go; one that has not been read yet waits to come in again.
+func _make_room() -> void:
+	for toast: Toast in _crowded_out():
+		toast.leaving = true
+		if toast.age < toast.read:
+			_waiting.push_front(toast.entry)
+	while _waiting.size() > MAX_WAITING:
+		_waiting.pop_front()
 
 
 func _oldest_standing() -> Toast:
@@ -244,12 +301,10 @@ func _draw_toast(toast: Toast) -> void:
 
 
 func _show(entry: Entry) -> void:
-	var toast: Toast = _free_toast()
+	var toast: Toast = _idle_toast()
 	if toast == null:
 		return
-	toast.entry = entry
-	toast.label.text = entry.text
-	_fit_label(toast)
+	_dress(toast, entry)
 	toast.label.add_theme_color_override("font_color", entry.color if entry.colored else PLAIN_TEXT)
 	toast.panel.queue_redraw()
 	toast.age = 0.0
@@ -261,30 +316,24 @@ func _show(entry: Entry) -> void:
 	toast.panel.size.y = 0
 	toast.panel.modulate.a = 0.0
 	toast.panel.show()
-	# It comes in from below its place (the stack rests RISE above the bottom).
-	toast.y = size.y - _height(toast)
+	# It comes in from below its place (the stack rests RISE above its foot).
+	toast.y = size.y - lift - _height(toast)
 	_shown.append(toast)
-	# Past SHOWN, the oldest still standing makes way.
-	var standing: int = 0
-	for index: int in range(_shown.size() - 1, -1, -1):
-		if _shown[index].leaving:
-			continue
-		standing += 1
-		if standing > SHOWN:
-			_shown[index].leaving = true
+	_make_room()
 
 
-## A pooled toast not in use; the oldest leaving one when all are.
-func _free_toast() -> Toast:
+## A pooled toast not in use, or null while the last to go still fades out.
+func _idle_toast() -> Toast:
 	for toast: Toast in _pool:
 		if not _shown.has(toast):
 			return toast
-	for toast: Toast in _shown:
-		if toast.leaving:
-			_shown.erase(toast)
-			toast.panel.hide()
-			return toast
 	return null
+
+
+func _dress(toast: Toast, entry: Entry) -> void:
+	toast.entry = entry
+	toast.label.text = entry.text
+	_fit_label(toast)
 
 
 ## The label wraps at the toast's width at once, not a frame later.
@@ -298,7 +347,8 @@ func _height(toast: Toast) -> float:
 
 
 ## Stacks the standing toasts up from RISE above the bottom, newest lowest; a leaving
-## one rises RISE from where it was and fades. `snap` jumps to the targets (a reflow).
+## one rises RISE from where it was, not past the ceiling, and fades. `snap` jumps to the targets
+## (a reflow).
 func _layout(delta: float, snap: bool) -> void:
 	var weight: float = 1.0 if snap else 1.0 - exp(-EASE * delta)
 	var bottom: float = size.y - RISE - lift
@@ -309,7 +359,7 @@ func _layout(delta: float, snap: bool) -> void:
 		toast.panel.size.y = height
 		if toast.leaving:
 			if toast.leave_to == INF:
-				toast.leave_to = toast.y - RISE
+				toast.leave_to = maxf(toast.y - RISE, minf(toast.y, ceiling))
 			toast.y = lerpf(toast.y, toast.leave_to, weight)
 			toast.alpha = 0.0 if snap else lerpf(toast.alpha, 0.0, weight)
 		else:

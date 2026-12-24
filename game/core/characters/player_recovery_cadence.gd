@@ -72,6 +72,12 @@ func ticks_in(seconds: float) -> int:
 	return ticks
 
 
+## The one it beats for fell in the middle of a long stretch (DECISIONS「等的时候倒下」): the whole beats
+## still owed of it are gone, not run all at once as they get up; less than one beat stays.
+func drop_whole_beats() -> void:
+	_accumulator = fmod(_accumulator, _pulse)
+
+
 ## `conscious` is living(me) for the conditions that ask it (an NPC's heart beat runs
 ## on while it lies unconscious; the player's conditions wait, owner). `busy_only`: world
 ## time is held (the menu) and only the beats busy spends run; once it is over the advance

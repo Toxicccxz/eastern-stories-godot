@@ -1475,6 +1475,9 @@ func advance_player_recovery(delta: float, busy_only: bool = false) -> PlayerRec
 		var map: WorldMapController = active_map() as WorldMapController
 		if map != null:
 			map.player_fall_below_zero()
+		# DECISIONS「等的时候倒下」: down in the middle of a long stretch (a wait, a ride), they live no more of it.
+		if _player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
+			_player_recovery_cadence.drop_whole_beats()
 	return result
 
 

@@ -29,7 +29,8 @@ extends CanvasLayer
 ## stays in reach: Esc tapped, a pad's Back, the touch Ⅱ open 系统 as ever (the step comes back
 ## after it), and under the focus pause the coach hears nothing. A board with a target has the
 ## target framed, nothing more; a step whose moment comes while a board shows takes its place
-## (the board comes back, that showing not counted).
+## (the board comes back, that showing not counted). A step and a growth scroll (GrowthMoments)
+## take turns: the dim would lie over the scroll as it is read.
 
 ## Over the menu window (GameMenu.LAYER), under the focus pause.
 const LAYER: int = 65
@@ -37,6 +38,8 @@ const LAYER: int = 65
 const MARGIN: float = 16.0
 ## A walk this long (map units) is a walk.
 const MOVED_DISTANCE: float = 48.0
+## Seconds from the last growth scroll's going to a guide's step.
+const AFTER_SCROLL: float = 0.4
 ## A guide holds world time under this name.
 const GUIDE_HOLD: StringName = &"guide"
 ## Held, it skips the guide's step (Esc, a pad's B).
@@ -71,6 +74,8 @@ var _current: TipDefinition
 var _shown_for: float = 0.0
 ## How long each tip's moment has held (seconds), by id.
 var _held: Dictionary[StringName, float] = {}
+## How long no growth scroll has been up, nor about to come (seconds).
+var _since_scroll: float = AFTER_SCROLL
 ## Showings that ran out unlearned in this run, by id.
 var _shows: Dictionary[StringName, int] = {}
 ## What the HUD was as the tip showed (to tell what the player has done since).
@@ -154,6 +159,7 @@ func _process(delta: float) -> void:
 	if NewcomerTips.learned.size() < _learned_count:
 		_shows.clear()
 	_learned_count = NewcomerTips.learned.size()
+	_since_scroll = 0.0 if is_instance_valid(_ui.growth_moments) and _ui.growth_moments.has_screen() else _since_scroll + delta
 	_world.tick(delta)
 	if _current != null:
 		_follow(delta)
@@ -173,7 +179,7 @@ func _process(delta: float) -> void:
 
 
 ## The first tip not yet learned whose moment has now held its wait (`steps_only`: of the guides),
-## or null; each one's moment is counted on by `delta`.
+## or null; each one's moment is counted on by `delta`. A guide's step waits for a growth scroll too.
 func _due(delta: float, steps_only: bool) -> TipDefinition:
 	for tip: TipDefinition in GameContent.catalog().tips():
 		if NewcomerTips.is_learned(tip.tip_id) or (steps_only and not tip.guided()):
@@ -186,7 +192,7 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 			_held.erase(tip.tip_id)
 			continue
 		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
-		if _held[tip.tip_id] >= tip.wait_seconds:
+		if _held[tip.tip_id] >= tip.wait_seconds and (not tip.guided() or _since_scroll >= AFTER_SCROLL):
 			return tip
 	return null
 

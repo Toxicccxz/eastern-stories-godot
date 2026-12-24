@@ -119,8 +119,9 @@ var spar_summary: SparSummaryPanel
 ## [speaker, lines, spoken, said] each; `_fight_told`: the fight's result has been shown since.
 var _after_fight_speech: Array[Array] = []
 var _fight_told: bool = false
-## Lines kept until the player can read them (append_when_seen()).
+## Lines kept until the player can read them (append_when_seen()), and pages (read_when_up()).
 var _unseen_lines: Array[ColoredLine] = []
+var _unread_pages: Array[Callable] = []
 ## The ring and prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」).
 var focus_marker: WorldFocusMarker
 ## The interaction popup (DECISIONS「说话和交互」): what the target is and offers.
@@ -474,6 +475,19 @@ func _fade_hud() -> void:
 ## The dialogue box takes the foot of the screen: the toasts stand on it.
 func toasts_lift(height: float) -> void:
 	_presentation_layout.toasts.lift = height
+
+
+## The toasts' stack, lifted by the dialogue box, never climbs over the status card, nor over what stands
+## under the card in a small window: a place's name as the player arrives, a room's text, the slip one wakes to.
+func _keep_toasts_under() -> void:
+	var above: Array[Rect2] = [card_rect()]
+	if is_instance_valid(view_overlay):
+		above.append_array([view_overlay.banner_rect(), view_overlay.room_rect()])
+	if is_instance_valid(growth_moments):
+		above.append(growth_moments.paper_rect())
+	if is_instance_valid(life_overlay):
+		above.append(life_overlay.notice_rect())
+	_presentation_layout.toasts.keep_under(above)
 
 
 ## Whose story is being told now, read in the dialogue box, not overheard (DECISIONS「对话框」).
@@ -997,7 +1011,9 @@ func _process(delta: float) -> void:
 	_presentation_layout.validate_open_panel()
 	_hold_for_interaction()
 	_keep_focus()
+	_keep_toasts_under()
 	_say_when_seen()
+	_read_when_up()
 	if _presentation_layout._content == _presentation_layout.details:
 		if (selection.selected_target != null and (not selection.selected_target.exists_in_map or selection.selected_target.life_status == CharacterRuntimeLifeStatus.Value.DEAD)) or (selection.selected_landmark != null and not selection.selected_landmark_source_available) or (selection.selected_corpse_available and not selection.selected_corpse_in_range and not selection.selected_floor_item):
 			_presentation_layout.close_panel()
@@ -1318,6 +1334,28 @@ func _say_when_seen() -> void:
 	var lines: Array[ColoredLine] = _unseen_lines.duplicate()
 	_unseen_lines.clear()
 	message_log.append_colored_lines(lines)
+
+
+## Pages (dialogue_page()) of what knocked the player down before they could read it (DECISIONS「倒下的人
+## 醒来再读」): opened in the dialogue box as soon as the player is up and nothing lies over the HUD. 消息
+## has them from the first; one who died of it finds them there.
+func read_when_up(pages: Array[Callable]) -> void:
+	_unread_pages.append_array(pages)
+
+
+## With the HUD up (_process()).
+func _read_when_up() -> void:
+	if _unread_pages.is_empty():
+		return
+	if _session.player_life_flow().phase == PlayerLifeFlow.Phase.DEATH_SEQUENCE:
+		_unread_pages.clear()
+		return
+	if _menu_hides_hud or scene_covered() or card_over() or _session.presentation_frozen():
+		return
+	var pages: Array[Callable] = _unread_pages.duplicate()
+	_unread_pages.clear()
+	for show_page: Callable in pages:
+		show_page.call()
 
 
 ## Whether a card of its own lies over the HUD: the player senseless or dead (from the frame they fall, the

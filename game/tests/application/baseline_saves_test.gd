@@ -6,6 +6,7 @@ extends RefCounted
 ## moments, skipped when it cannot, on its own thread; and the death card's way back to it.
 const MemoryFiles = preload("res://tests/application/application_shell_test.gd").MemoryFiles
 const SHELL = preload("res://scenes/application/application_shell.tscn")
+const SouthRoad = preload("res://tests/runtime/snow_south_road_test.gd")
 const SLOT_1: StringName = &"slot-1"
 const SLOT_2: StringName = &"slot-2"
 const SLOT_3: StringName = &"slot-3"
@@ -429,6 +430,9 @@ func _failed_saves_are_told(tree: SceneTree) -> void:
 	await _new_game(tree, shell)
 	var host: OldPineGameRuntimeHost = shell.runtime_host()
 	var session: WorldSessionController = host.current_session()
+	# TEST-ONLY: nobody chats or wanders. The world runs on while a save is written: on a slow machine long
+	# enough for 旅客往东离开。 to come into 消息 before what is told of the save.
+	session.configure_npc_ambience_random_source(SouthRoad.Still.new())
 	var later: Array[int] = [Time.get_ticks_msec()]
 	var autosaves: Callable = func() -> bool:
 		later[0] += 200_000

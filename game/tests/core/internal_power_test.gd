@@ -156,7 +156,11 @@ func _test_heal() -> void:
 	var result: ExertResult = _exert(character, &"heal", true)
 	_check(_texts(result) == ["战斗中运功疗伤？找死吗？"] and _bounds.is_empty(), "heal.c in a fight (no /d/force heal to fall back on)")
 	character.recovery.inner_force.current = 99
-	_check(_texts(_exert(character, &"heal")) == ["你的真气不够。"], "heal.c: force must top max_force by 50")
+	_check(_texts(_exert(character, &"heal")) == ["你的真气不够。运功疗伤，内力须比最大内力多 50 以上，还差 1。打坐能蓄过最大内力。"], "heal.c: force must top max_force by 50; the line says so")
+	character.recovery.inner_force.current = 50
+	_check(_texts(_exert(character, &"heal"))[0].contains("还差 50。"), "internal power standing at its max: 50 short")
+	character.recovery.inner_force.current = 20
+	_check(_texts(_exert(character, &"heal"))[0].contains("还差 80。") and character.recovery.inner_force.current == 20, "under its max: what is missing to the max and 50 more, nothing paid")
 	character.recovery.inner_force.current = 100
 	character.vitality.effective = 49
 	_check(_texts(_exert(character, &"heal")) == ["你已经受伤过重，只怕一运真气便有生命危险！"], "heal.c: eff_kee under half")

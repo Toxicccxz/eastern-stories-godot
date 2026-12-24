@@ -112,6 +112,9 @@ func _test_focused_roar(tree: SceneTree) -> void:
 	_check(_map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a spar starts")
 	_session.configure_combat_random_source(Specials.Zero.new()) # TEST-ONLY: win 束啸's force contest.
 	_ui.refresh_projection()
+	# DECISIONS「绝招和疗伤说明白」: 运功's list says it in lines too, none longer than a small window takes.
+	var told: PackedStringArray = String(_ui.action_panel.action_by_label("运功束啸")[2]).split("\n")
+	_check(told.size() >= 3 and Array(told).all(func(line: String) -> bool: return line.length() <= 30), "束啸 pointed at: %s" % [told])
 	_press(_ui.action_panel, "运功束啸")
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
 	_check(not _ui.action_panel.is_asking() and coordinator.active_encounter().queued_player_action() != null, "single target needs no mass warning")
