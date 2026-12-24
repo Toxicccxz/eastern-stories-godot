@@ -1198,7 +1198,7 @@
 		},
 		{
 			"id": "native.npc.yu_steward",
-			"legacy_source": "native: 主线 第五章 人证 (剧情总纲 §3 第五章; 计划 build/plans/第四五章_计划.md B 包; DECISIONS「第五章 人证」) — 庾家 (庾子建, 剧情总纲 §3 第五章: 庾的人在福林大街动手) sends a steward and three men for 陈显祖 once he leaves the 福林酒楼 with the player; the steward speaks first (owner Q3: two lines, then the fight), then turns aggressive (his mood 动手)",
+			"legacy_source": "native: 主线 第五章 人证 (剧情总纲 §3 第五章; 计划 build/plans/第四五章_计划.md B 包; DECISIONS「第五章 人证」) — 庾家 (庾子建, 剧情总纲 §3 第五章: 庾的人在福林大街动手) sends a steward and three men for 陈显祖 once he leaves the 福林酒楼 with the player; the steward speaks first (owner Q3: two lines, then the fight), then turns aggressive (his mood 动手); 全项目复查 2026-12: spared, he is gone with his men (DECISIONS「被放过的打手退场」: lying there he came to with his blade still out)",
 			"name": "庾家管事",
 			"aliases": [
 				"steward",
@@ -1317,6 +1317,9 @@
 						"庾家管事的刀出了布。\n"
 					]
 				}
+			},
+			"spared": {
+				"leave": true
 			}
 		},
 		{

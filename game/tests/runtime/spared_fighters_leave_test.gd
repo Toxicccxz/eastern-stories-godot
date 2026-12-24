@@ -1,9 +1,9 @@
 extends RefCounted
 
 ## DECISIONS「被放过的打手退场」: the fighters a scene calls out to fight the player — 关北 工地's six 白衣武官,
-## the two 守夜武官 the fourth 枷 wakes, 铁盾会's four 浪人, 庾家's three 打手 on the 福林大街, the two 汉子
-## 贺平 brings to the 碎石小路, the 黑冠道士 of the 冰龙厅 — are gone with the fight once they were
-## spared (their cards' `spared: {leave: true}`). The place's mark is written as before, nobody lies
+## the two 守夜武官 the fourth 枷 wakes, 铁盾会's four 浪人, 庾家's three 打手 on the 福林大街 and the steward
+## whose word calls them, the two 汉子 贺平 brings to the 碎石小路, the 黑冠道士 of the 冰龙厅 — are gone with
+## the fight once they were spared (their cards' `spared: {leave: true}`). The place's mark is written as before, nobody lies
 ## there to come to, and walking back in starts no fight. Before, each spared one got up a hundred
 ## seconds later and fell on the player the next time they came by, the riders and swordsmen long gone;
 ## the 枷锁 still spoke of their corpses lying in the gate.
@@ -26,6 +26,8 @@ const NIGHT_WATCH: StringName = &"guanbei.sheds.night_watch_fighting"
 const RONIN: StringName = &"fanfang.shield_yard.ronin_fighting"
 const HENCHMEN: StringName = &"native.s_street2.yu_henchmen"
 const ROBBERS: StringName = &"native.road.robbers"
+const STREET: StringName = &"choyin.s_street2"
+const NEXT_STREET: StringName = &"choyin.s_street3"
 ## The only ones called out to be beaten that stay where they fell when they are spared: the four
 ## forms of 侮天鬼, whose fall is the story's last stroke (钉下去 or 留下 comes next, at the 封坛), and
 ## the five 喽罗 of 聚义厅's gate trap, a room's trap that springs again as ES2's does (keep2.c
@@ -47,7 +49,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
 	var street: Callable = _test_gang.bind(&"choyin.s_street2", &"choyin.s_street2.yu_henchman.1", HENCHMEN, 3, "福林大街")
 	var road: Callable = _test_gang.bind(&"canyon.road", &"canyon.road.robber.1", ROBBERS, 2, "碎石小路")
-	for part: Callable in [_test_site, _test_night_watch, _test_shield_yard, street, road]:
+	for part: Callable in [_test_site, _test_night_watch, _test_shield_yard, street, road, _test_steward]:
 		var session: WorldSessionController = await _session(tree)
 		await part.call(tree, session)
 		_fight_out(session)
@@ -57,12 +59,13 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## The six cards say it, with no line; every other one called out to be beaten says where it goes.
+## The seven cards say it, with no line (庾家's steward is no summoned one: he stands on the street with the
+## three his word calls); every other one called out to be beaten says where it goes.
 func _test_cards() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	for id: StringName in [
 		&"native.npc.site_officer_fighting", &"native.npc.night_watch_fighting", &"native.npc.ronin_fighting",
-		&"native.npc.yu_henchman", &"native.npc.road_robber", &"native.npc.niling_taoist_lake",
+		&"native.npc.yu_henchman", &"native.npc.yu_steward", &"native.npc.road_robber", &"native.npc.niling_taoist_lake",
 	]:
 		var hooks: NpcHooks = catalog.npc(id).hooks()
 		_check(hooks != null and hooks.spared_leave and hooks.spared_line.is_empty() and hooks.spared_mark.is_empty() and hooks.spared_mood.is_empty(), "%s: spared, gone with the fight, nothing else" % id)
@@ -246,6 +249,40 @@ func _test_gang(tree: SceneTree, session: WorldSessionController, zone_id: Strin
 	map = MapPlaces.enter(session, zone_id, point_id) # TEST-ONLY
 	await _settle(tree)
 	_check(not await _fight_comes(tree, session, map) and map.npcs.standing_of(spawn_id).is_empty(), "%s: back from another map, no fight" % label)
+
+
+## 福林大街 as the fifth chapter stages it: 庾家's steward stands there (no summoned one: the story's stage puts
+## him on the street and takes him off as the player next comes onto the map), his 动手 calls the three and
+## puts him in his mood. All four spared, he is gone with his men and the street's mark is written; a
+## hundred and fifty seconds on, out of the street into the next one and back with the town never left,
+## nobody has got up and nobody falls on the player. Before, the three gone, he alone lay there, came to
+## with his blade still out and fell on the player the next time they walked into the street.
+func _test_steward(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	state.marks["陈显祖跟你走了"] = 1 # TEST-ONLY: his stage (the spawn's `present`)
+	session.record_journal()
+	var town: WorldMapController = MapPlaces.enter(session, STREET, &"choyin.s_street2.yu_henchman.1") # TEST-ONLY
+	await _settle(tree)
+	var steward: NpcRuntimeState = MapPlaces.npc_at(session, &"choyin.s_street2.yu_steward.1")
+	_check(town != null and steward != null and steward.exists_in_map and steward.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE, "管事: he stands on the 福林大街")
+	if town == null or steward == null:
+		return
+	var hooks: NpcHooks = steward.definition().hooks()
+	_check(hooks != null and hooks.spared_leave and hooks.spared_line.is_empty(), "管事: his card says he leaves when spared, with no line")
+	# TEST-ONLY: what his 动手 does (the scene's last call asks for 陈显祖 beside the player): the three called
+	# in, his mood.
+	var foes: Array[NpcRuntimeState] = town.summon(HENCHMEN)
+	steward.put_in_mood(hooks.moods["fighting"])
+	_check(foes.size() == 3 and steward.has_flag(NpcDefinition.FLAG_AGGRESSIVE), "管事: the three called in, his blade out")
+	foes.append(steward)
+	await _spare_all(tree, session, town, foes, "管事和三个打手")
+	_check(state.marks.get("福林大街的庾家人倒了", 0) == 1, "管事: the street's mark is written")
+	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE)), "管事: gone with his men: %s" % [_states(foes)])
+	await _pass(tree, session, 150)
+	_check(not session.combat_encounter_coordinator().has_active_encounter() and not steward.exists_in_map, "管事: 150 s on, he has not got up: %s" % [_states(foes)])
+	_check(await MapPlaces.drive_to_zone(tree, town, NEXT_STREET) and await MapPlaces.drive_to_zone(tree, town, STREET) and session.active_map() == town, "管事: out of the street into the next one and back, the town never left")
+	MapPlaces.release()
+	_check(not await _fight_comes(tree, session, town), "管事: back in the street, nobody falls on the player")
 
 
 ## The fight opens; each foe falls, the card asks, 放过 is taken; the fight ends with the last.
