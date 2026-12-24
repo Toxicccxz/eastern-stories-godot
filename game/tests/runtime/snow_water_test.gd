@@ -78,7 +78,12 @@ func purchase_tests() -> void:
 		var fixture: Finance.Fixture = Finance.Fixture.new()
 		if coins > 0: Finance.add_money(fixture.context, Food.COIN, coins, &"coin")
 		var result: VendorPurchaseResult = buy_wineskin(fixture.context, LiquidCollection.new(), fixture.allocator, 1000)
-		check(result.affordability.outcome == (0 if coins == 0 else 2) and not result.paid and result.allocation == null and fixture.allocator.next_dynamic_sequence == 1, "source finance 0/2 and coin-only anomaly")
+		check(result.affordability.outcome == (0 if coins == 0 else 2), "source finance 0/2: can_afford() itself still says 找不开 to coins alone")
+		if coins == 0:
+			check(not result.paid and result.allocation == null and fixture.allocator.next_dynamic_sequence == 1, "no money: nothing paid, nothing made")
+		else:
+			# DECISIONS「只带铜钱也能买」: buy.c refuses on the 2; the shop here sells.
+			check(result.delivered and fixture.context.select(Food.COIN).amount == coins - 20, "coins alone buy the 酒袋: %d left" % fixture.context.select(Food.COIN).amount)
 	for offer: Array in Food.refused_offers("wineskin"):
 		var fixture: Finance.Fixture = funded()
 		var result: VendorPurchaseResult = VendorPurchaseService.buy(offer[0], offer[1], offer[2], fixture.context, FoodCollection.new(), LiquidCollection.new(), fixture.allocator, 1000)

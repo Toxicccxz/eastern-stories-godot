@@ -38,6 +38,11 @@ func is_open() -> bool:
 	return _open
 
 
+## The portal this passage is (null until configured).
+func portal() -> PortalDefinition:
+	return _portal
+
+
 ## Opening adds an exit (ES2 set("exits/down")); whoever already stands on it
 ## still has to step onto it. A one-way way (d/village/road6.c's grass: no way back
 ## to wait for) opened with the player's centre on it takes them through.

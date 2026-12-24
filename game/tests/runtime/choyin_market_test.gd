@@ -24,7 +24,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _doors(tree: SceneTree, session: WorldSessionController) -> void:
 	var map: WorldMapController = await _enter(tree, session, &"choyin.n_gate", &"choyin.n_gate.road_arrival")
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 100, &"000-market")
-	# feature/finance.c can_afford requires a silver stack even for a purchase in copper.
+	# A 两 of silver beside the coins (TEST-ONLY: what this suite has always carried).
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 1, &"000-market-silver")
 	var counters: int = 0
 	var houses: int = 0

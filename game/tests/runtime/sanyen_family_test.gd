@@ -183,6 +183,17 @@ func _test_learn() -> void:
 	_check(_learn(staff, &"cloudstaff")[1] == ["你的膂力还不够，也许该练一练内力来增强力量。"], "str 20 + 29: refused")
 	staff.recovery.inner_force = CharacterInternalResourceState.new(0, 300)
 	_check((_learn(staff, &"cloudstaff")[0] as LearnResult).success, "str 20 + 30: learnt (no staff needed to learn it)")
+	# 基本轻功 (DECISIONS「轻功教到自学的门槛」): he teaches it to 40, where selflearn.c takes over; ES2's
+	# 玄智 stopped at 30 (master.c set_skill("dodge", 30)), ten levels short.
+	var light: CharacterState = _member()
+	light.progression.combat_experience = 1000000 # TEST-ONLY: learn.c's 实战经验 is no bar
+	for level: int in [30, 39]:
+		light.skills.set_raw_level(&"dodge", level) # TEST-ONLY
+		_check((_learn(light, &"dodge")[0] as LearnResult).success, "基本轻功 %d: he still teaches it" % level)
+	light.skills.set_raw_level(&"dodge", 40) # TEST-ONLY
+	var done: LearnResult = _learn(light, &"dodge")[0]
+	_check(done.failure_reason == LearnResult.FailureReason.STUDENT_SKILL_NOT_BELOW_TEACHER, "基本轻功 40: his own level, nothing more to teach")
+	_check(SelfLearningService.self_learn(light, &"dodge", false, 0).failure_reason != SelfLearningResult.FailureReason.RAW_SKILL_BELOW_MINIMUM, "... and from there one teaches oneself")
 
 
 func _test_practice() -> void:

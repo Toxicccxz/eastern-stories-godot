@@ -171,7 +171,7 @@ func _test_self_learn_and_study() -> void:
 	_hud.open_martial_arts()
 	_check(_page.buttons.has("self_learn:sword") and _page.buttons.has("self_learn:force") and not _page.buttons.has("self_learn:fonxansword"), "自学 for selflearn.c's basic skills")
 	_page.buttons["self_learn:sword"].pressed.emit()
-	_check(_last() == ["你得有「基本剑法」的入门知识才行。"], "selflearn.c needs level 40")
+	_check(_last() == ["你得有「基本剑法」的入门知识才行：要到 40 级才能自学。"], "selflearn.c needs level 40, and the line says so")
 	_check(not _page.study_row.visible, "no book, no 研读")
 	_hud.dismiss_current_panel()
 	_add_item(&"test:old_book", &"es2:obj/old_book") # TEST-ONLY: the scavenger's book

@@ -442,6 +442,13 @@ func guarded() -> bool:
 	return _guard > 0.0
 
 
+## No key is taken for `seconds` from now (a guard already running longer stays): a question came up
+## in the box, and the press that comes now was for the line the player just turned or the talk
+## they just began (SharedUiQuestions; DECISIONS「问话先不认键」). A click or a tap is taken as ever.
+func hold_presses(seconds: float) -> void:
+	_guard = maxf(_guard, seconds)
+
+
 ## `control` (a hosted question's first answer) takes the focus: now, or once the guard is over.
 func give_focus(control: Control) -> void:
 	if guarded():
@@ -594,9 +601,14 @@ func _process(delta: float) -> void:
 	# The guard runs down whether the box shows or not: the next box takes its first press.
 	if _guard > 0.0:
 		_guard = maxf(_guard - delta, 0.0)
-		if _guard <= 0.0 and is_instance_valid(_focus_later):
-			if hosting() and _hosted.is_ancestor_of(_focus_later) and _focus_later.is_visible_in_tree():
-				FocusNav.give(_focus_later)
+	# The answer that waited for the guard takes the focus once nothing lies over the box: the
+	# menu opened meanwhile keeps its own (an answer focused under it would take Enter unseen),
+	# and the answer has it when the menu closes.
+	if _guard <= 0.0 and _focus_later != null:
+		if not is_instance_valid(_focus_later) or not hosting() or not _hosted.is_ancestor_of(_focus_later):
+			_focus_later = null
+		elif not _held() and _focus_later.is_visible_in_tree():
+			FocusNav.give(_focus_later)
 			_focus_later = null
 	if not is_open():
 		return
@@ -679,6 +691,12 @@ func _release_hosted() -> void:
 	var parent: Node = _hosted_parent
 	_hosted = null
 	_hosted_parent = null
+	if content != null:
+		# What held the keys back was the question's (hold_presses(), or the line that went by itself
+		# before it): answered or left, by a click within that moment too, the next line takes its
+		# first press.
+		_guard = 0.0
+		_focus_later = null
 	if is_instance_valid(content):
 		var focused: Control = get_viewport().gui_get_focus_owner()
 		if focused != null and content.is_ancestor_of(focused):

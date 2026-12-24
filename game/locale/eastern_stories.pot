@@ -8855,8 +8855,9 @@ msgstr ""
 msgid "这项技能不能通过自学取得进步！"
 msgstr ""
 
+#. %s a basic skill's name, %d the level from which it can be self-taught.
 #: core/training/training_lines.gd
-msgid "你得有「%s」的入门知识才行。"
+msgid "你得有「%s」的入门知识才行：要到 %d 级才能自学。"
 msgstr ""
 
 #: core/training/training_lines.gd
@@ -11997,10 +11998,6 @@ msgstr ""
 #. corpse.c decay(2): the rotten corpse ({name}) dries to bones.
 #: runtime/world/map/world_map_corpses.gd
 msgid "{name}被风吹乾了，变成一具骸骨。"
-msgstr ""
-
-#: runtime/world/map/world_map_debts.gd ui/world/vendor_panel.gd
-msgid "你没有足够的零钱，而对方也找不开...。"
 msgstr ""
 
 #: runtime/world/map/world_map_debts.gd ui/world/vendor_panel.gd
@@ -15393,6 +15390,27 @@ msgstr ""
 #. asked before 给 (give.c) of a large sum ({money}, e.g. 三两黄金) to an NPC ({npc}).
 #: ui/world/shared_ui_inventory.gd
 msgid "确定把{money}送给{npc}吗？送出去的钱一般就要不回来了。"
+msgstr ""
+
+#. asked before 给 of more money ({given}, e.g. 37两银子) than the NPC ({npc}) asks ({sum}, e.g. 5两银子); the NPC keeps all of it.
+#: ui/world/shared_ui_inventory.gd
+msgid ""
+"{npc}只要{sum}，你给的是{given}：多出来的不会找还。\n"
+"确定都给吗？"
+msgstr ""
+
+#. the same when the player has paid part before ({paid}) and only {sum} is still owed (the 军营's 大队长 takes his thirty taels in parts).
+#: ui/world/shared_ui_inventory.gd
+msgid ""
+"你已经交过{paid}，{npc}那里只差{sum}了，你给的是{given}：多出来的不会找还。\n"
+"确定都给吗？"
+msgstr ""
+
+#. shown before 给 of money ({given}, e.g. 1两黄金) that is less than the NPC ({npc}) asks, when the NPC answers too little by turning on the giver (attacks, or will not deal again). The sum asked is not said.
+#: ui/world/shared_ui_inventory.gd
+msgid ""
+"{given}不够数：{npc}不会收，还会翻脸。\n"
+"确定只给这么多吗？"
 msgstr ""
 
 #. asked before a gift ({item}) to a master ({npc}) who will take the player as apprentice at once; {warning} is the 拜师 question (betrayal, first master or change of master).
@@ -69369,6 +69387,19 @@ msgstr ""
 msgid "例监生（一百两）"
 msgstr ""
 
+#. city.teahouse.broker act.acts.steps.choose.options.confirm
+#: data/city/world.json
+msgid ""
+"捐一百两银子，换一个「例监生」的虚衔。\n"
+"帖子只递一回：递了这一档，就不能再改捐别的。\n"
+"要捐吗？"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.choice
+#: data/city/world.json
+msgid "捐"
+msgstr ""
+
 #. city.teahouse.broker act.acts.steps.choose.options.steps.short.say
 #: data/city/world.json
 msgid "银子不够，帖子可递不上去。"
@@ -69389,6 +69420,14 @@ msgstr ""
 msgid "八品顶戴（三百两）"
 msgstr ""
 
+#. city.teahouse.broker act.acts.steps.choose.options.confirm
+#: data/city/world.json
+msgid ""
+"捐三百两银子，换一个「八品顶戴」的虚衔。\n"
+"帖子只递一回：递了这一档，就不能再改捐别的。\n"
+"要捐吗？"
+msgstr ""
+
 #. city.teahouse.broker act.acts.steps.choose.options.steps.deed
 #: data/city/world.json
 msgid "在京师捐了个八品顶戴"
@@ -69402,6 +69441,14 @@ msgstr ""
 #. city.teahouse.broker act.acts.steps.choose.options.text
 #: data/city/world.json
 msgid "员外郎衔（八百两）"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.confirm
+#: data/city/world.json
+msgid ""
+"捐八百两银子，换一个「员外郎衔」的虚衔。\n"
+"帖子只递一回：递了这一档，就不能再改捐别的。\n"
+"要捐吗？"
 msgstr ""
 
 #. city.teahouse.broker act.acts.steps.choose.options.steps.deed
@@ -77039,7 +77086,7 @@ msgstr ""
 #. guanbei.sheds.shackles act.acts.steps.line
 #: data/guanbei/world.json
 msgid ""
-"武官的尸首横在栅栏门里，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
+"栅栏门里丢了一地的剑，吕隼趴在他的名册上。你走到木桩前，一副一副地打开枷锁。\n"
 msgstr ""
 
 #. guanbei.sheds.shackles act.acts.steps.line
@@ -81077,7 +81124,7 @@ msgstr ""
 
 #. fanfang.shield_yard.papers act.acts.steps.emote
 #: data/fanfang/world.json
-msgid "看了看地上的四个人，又看了看你，把文书卷起来揣进袖子。"
+msgid "往院子里看了一圈，带来的四个人一个也指望不上了。他又看了看你，把文书卷起来揣进袖子。"
 msgstr ""
 
 #. fanfang.shield_yard.papers act.acts.steps.say
