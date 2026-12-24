@@ -15,9 +15,14 @@ var _own_master: bool
 ## They are the player's own master: killing them leaves the family (弑师).
 var own_master: bool:
 	get: return _own_master
+var _leaves: bool
+## Spared, they are gone for good once the fight is over (their card's `spared.leave`).
+var leaves: bool:
+	get: return _leaves
 
 
-func _init(p_revive_seconds: int = 0, p_quest_target: bool = false, p_own_master: bool = false) -> void:
+func _init(p_revive_seconds: int = 0, p_quest_target: bool = false, p_own_master: bool = false, p_leaves: bool = false) -> void:
 	_revive_seconds = p_revive_seconds
 	_quest_target = p_quest_target
 	_own_master = p_own_master
+	_leaves = p_leaves

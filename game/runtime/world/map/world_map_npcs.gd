@@ -1002,9 +1002,10 @@ func destruct_summoned(npc: NpcRuntimeState) -> void:
 ## lines where the player is (and can read them), then destruct() with all it carries.
 ## Here every summoned NPC still standing leaves as the fight it came into ends (its
 ## lines after the fight's result, unless the player left it by a spell: gone before
-## it says them); a dead one is forgotten and its corpse stays. A conjured one (the
-## 观想虫) stays until it dies, as in ES2, and so does a raised one (the zombie; it has its
-## own end, WorldMapSpells). One of a summoned spawn that fights beside the player stays while a
+## it says them; those of one card who fought beside the player are told once, of several in
+## their card's words of several: DECISIONS「退场的话」); a dead one is forgotten and its corpse
+## stays. A conjured one (the 观想虫) stays until it dies, as in ES2, and so does a raised one (the
+## zombie; it has its own end, WorldMapSpells). One of a summoned spawn that fights beside the player stays while a
 ## foe of the fight still stands (foe_standing()).
 func dismiss_summoned() -> void:
 	var coordinator: CombatEncounterCoordinator = null if session == null else session.combat_encounter_coordinator()
@@ -1012,6 +1013,8 @@ func dismiss_summoned() -> void:
 	# DECISIONS「帮手等仗打完」: helpers stay while a foe of the fight that ends still stands (a fight
 	# lost or fled): the player comes back to the same fight with them.
 	var unfinished: bool = coordinator != null and foe_standing(coordinator.active_encounter())
+	# DECISIONS「退场的话」: those of one card who go home together are told once ([its definition, how many]).
+	var going: Dictionary[StringName, Array] = {}
 	for npc: NpcRuntimeState in residents.duplicate():
 		if not SummonedNpc.is_summoned(npc.character_id):
 			# One of a summoned spawn that fights beside the player (关北 C: the 王府's riders,
@@ -1021,11 +1024,11 @@ func dismiss_summoned() -> void:
 				not unfinished and _player != null and spawned_helper(npc) and summoner_of(npc.character_id) == _player.character_id
 				and npc.exists_in_map and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD
 			):
-				var hooks: NpcHooks = npc.definition().hooks()
 				if _map.npc_life.player_hears(npc) and session != null and not departing:
-					# TRANSLATORS: one who fought beside the player ({npc}) leaves as the fight ends (its record may say how).
-					var leaves: String = hooks.fights_beside_leaves if not hooks.fights_beside_leaves.is_empty() else "{npc}收了刀，走了。"
-					session.shared_ui().append_after_fight([ColoredLine.new(TranslationServer.translate(leaves).format({"npc": TranslationServer.translate(npc.definition().display_name)}))])
+					var card_id: StringName = npc.definition().definition_id
+					if not going.has(card_id):
+						going[card_id] = [npc.definition(), 0]
+					going[card_id][1] += 1
 				withdraw(npc)
 				summoners.erase(npc.character_id)
 			continue
@@ -1045,6 +1048,13 @@ func dismiss_summoned() -> void:
 		_summon_spawns.erase(npc.spawn_id)
 		summoners.erase(npc.character_id)
 		_drop_npc(npc)
+	for told: Array in going.values():
+		var card: NpcDefinition = told[0]
+		# TRANSLATORS: one who fought beside the player ({npc}) leaves as the fight ends (its record may say how).
+		var leaves: String = "{npc}收了刀，走了。"
+		if not card.hooks().beside_parting_line(told[1]).is_empty():
+			leaves = card.hooks().beside_parting_line(told[1])
+		session.shared_ui().append_after_fight([ColoredLine.new(TranslationServer.translate(leaves).format({"npc": TranslationServer.translate(card.display_name)}))])
 
 
 ## Whether one who fought against the player in `encounter` (another side than theirs) still

@@ -286,6 +286,33 @@ func place_new_floor_item(item_definition_id: StringName, origin: Vector2 = Vect
 	return item.item_instance_id
 
 
+## `npc` lets fall what it carries of `item_definition_id` (the first, neither wielded nor worn nor
+## a stack): the thing itself lies at its feet, kept in the save as a dropped one — nothing is made.
+## Empty when it carries none such (DECISIONS「退场的话」: one spared lets its own letter or key
+## fall, so no second one is on it should it die after all).
+func let_fall(npc: NpcRuntimeState, item_definition_id: StringName) -> StringName:
+	var body: WorldCharacterBody2D = null if npc == null else _map.npcs.runtime_body_for_character(npc.character_id)
+	if body == null or npc.world_location().map_id != map:
+		return &""
+	var location: WorldLocationState = npc.world_location()
+	for item_id: StringName in _inventory.direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, npc.character_id)):
+		var item: ItemInstance = _item_index.resolve(item_id)
+		if item == null or item.item_definition_id != item_definition_id or _stacks.has_stack(item_id):
+			continue
+		if npc.character_state.equipment.has_weapon_instance(item_id) or npc.armor.is_worn(item_id):
+			continue
+		var placed: InventoryTransferResult = InventoryTransferService.new().transfer(
+			_inventory, item_id, InventoryTransferDestination.new(floor_endpoint(location), true, true, _map.WORLD_CAPACITY),
+		)
+		if not placed.succeeded:
+			return &""
+		# It lies there whether or not it can be shown: the caller makes no second one.
+		if not add_dropped_item_view(item_id, location, at_feet(location, body.global_position)):
+			push_error("%s let fall by %s has no view" % [item_id, npc.character_id])
+		return item_id
+	return &""
+
+
 ## new(item)->move(me): a new item in the player's hands (water.c's 追风剑); when
 ## they cannot carry it, it lies at their feet. A combined item merges into the
 ## player's own stack (combined.c). Empty when nothing was made.
