@@ -53421,3 +53421,21 @@ msgstr " recorre el patio con la mirada: de los cuatro que trajo, ya no puede co
 
 msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
 msgstr "{given} no es suficiente: {npc}{:el} no lo aceptará y se volverá contra ti.\n¿{jugador:Seguro|Segura} que quieres dar solo eso?"
+
+msgid "你的真气不够。运功疗伤，内力须比最大内力多 {surplus} 以上，还差 {short}。打坐能蓄过最大内力。"
+msgstr "Tu Qi verdadero no basta. Para curarte, tu Fuerza interior debe superar su máximo en al menos {surplus}, y te faltan {short}. Al meditar puedes acumularla por encima del máximo."
+
+msgid "连递虚招封住对方：封住了，对方至少 {beats} 拍出不了手，封山剑法越高封得越久；被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
+msgstr "Encadenas amagos para sellar al rival: si funciona, no puede actuar durante al menos {beats} turnos, y más cuanto más alto sea tu nivel en la Espada de la Montaña Vacía. Si te descubre, no sirve de nada. Con una Experiencia de combate igual a la suya funciona más o menos la mitad de las veces; con menos de la mitad de la suya, nunca."
+
+msgid "绕着对手连转 {least} 到 {most} 圈，步玄七诀越高转得越多；每圈看准机会就出一招，耗 {kee} 点气和 {force} 点内力。使出时气至少要有 {need}，内力须比最大内力多 {surplus} 以上。"
+msgstr "Giras alrededor de tus rivales de {least} a {most} veces, más cuanto más alto sea tu nivel en los Siete secretos del Paso Místico. En cada vuelta, si ves un hueco, lanzas un golpe; cuesta {kee} de Qi y {force} de Fuerza interior. Para usarlo necesitas al menos {need} de Qi, y tu Fuerza interior debe superar su máximo en al menos {surplus}."
+
+msgid "剑势一紧，连刺对方一到三剑；被化解就一剑也刺不出。你的实战经验和对方相当，约三成能成；不到对方三分之二，必被化解。无论成不成，自己气的「有效」都减 {kee} 点，养好伤才回得来。"
+msgstr "Aprietas el ritmo y le lanzas al rival de una a tres estocadas seguidas; si las desvía, no entra ninguna. Con una Experiencia de combate igual a la suya funciona unas tres de cada diez veces; con menos de dos tercios de la suya, nunca. Salga bien o mal, tu propio Qi Efectivo baja {kee}, y solo vuelve al curarte."
+
+msgid "还没等到时候，你先支撑不住，倒了下去。"
+msgstr "Antes de que llegara la hora, no aguantaste más y te desplomaste."
+
+msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
+msgstr "Finges un hueco para atraer al rival: durante {least} a {most} rondas tu ataque baja y tu esquiva sube; luego golpeas con todas tus fuerzas, con mucho más ataque y daño, y el rival te devuelve un golpe. Cuanto mejor manejes la espada, más corta es la espera y más duro el golpe. Si te descubre, no sirve de nada. Con una Experiencia de combate igual a la suya funciona más o menos la mitad de las veces; con menos de la mitad de la suya, nunca."

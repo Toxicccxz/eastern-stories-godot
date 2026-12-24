@@ -149,23 +149,9 @@ func _words() -> void:
 	var hold_hint: String = tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")
 	var free_note: String = tr("仅影响自动选招，切换不耗拍。")
 	_hold_chip.accessibility_name = _hold_word
-	_hold_chip.tooltip_text = _hold_tooltip(_hold_word + "\n" + hold_hint + "\n" + free_note)
+	_hold_chip.tooltip_text = FocusTip.lines_of(_hold_word + "\n" + hold_hint + "\n" + free_note, self)
 	_size_hold()
 	_show_cycle()
-
-
-## Godot chooses the side of the pointer before an autowrapping label settles its height.
-## Break the translated hint ahead of time, so the whole popup can go above the strip.
-func _hold_tooltip(hint: String) -> String:
-	var paragraph := TextParagraph.new()
-	paragraph.width = FocusTip.MAX_WIDTH
-	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	paragraph.add_string(hint, get_theme_font("font", &"TooltipLabel"), get_theme_font_size("font_size", &"TooltipLabel"))
-	var lines := PackedStringArray()
-	for i: int in paragraph.get_line_count():
-		var span: Vector2i = paragraph.get_line_range(i)
-		lines.append(hint.substr(span.x, span.y - span.x).strip_edges())
-	return "\n".join(lines)
 
 
 ## 蓄势 as wide as a preference button, or as its own word needs (a language's longer one);

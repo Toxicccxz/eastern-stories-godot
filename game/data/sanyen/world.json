@@ -143,6 +143,7 @@
 												{"say": "站在风口，才知道手稳不稳。", "outfit": "night"},
 												{"line": "你在廊下走完一遍流云杖。风过三回，灯芯上结出一朵灯花。\n", "outfit": "night"},
 												{"say": "这一收，叫「息云」。下回见你师父，替我问问他，那盏灯可还在。", "outfit": "night"},
+												{"until_phase": ["dawn"]},
 												{"mark": "学了息云"}
 											]
 										},
@@ -160,13 +161,13 @@
 												{"line": "她没有笑，只将你掌心翻过来，把自己的手覆上去。两个人的呼吸，一长一短，渐渐合在一处。\n", "outfit": "night"},
 												{"line": "最后一截香灰落了。她仍握着你的手，窗纸上只映着一盏灯。\n", "outfit": "night"},
 												{"say": "这一收，便叫「留云」。出了这道门，记得还叫我师伯。", "outfit": "night"},
+												{"until_phase": ["dawn"]},
 												{"mark": "学了留云"}
 											]
 										}
 									]
 								}
 							},
-							{"until_phase": ["dawn"]},
 							{"by": "native.npc.xuanzhao"},
 							{"line": "天色微明。第一遍钟还没响，廊下先响了六声铜环。\n"},
 							{"comes": "common.npc.bonze.master", "from": "sanyen.temple"},

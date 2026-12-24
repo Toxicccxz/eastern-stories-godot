@@ -33,3 +33,8 @@ func perform(context: SpecialContext) -> bool:
 		context.say("$N使出封山剑法「逐」字诀，剑法一紧，剑光罩向$n，$p从容化解", target.character_id, ColoredLine.CYN)
 	me.state.vitality.effective -= EFF_KEE_COST
 	return true
+
+
+func hint(_catalog: ContentCatalog) -> String:
+	# TRANSLATORS: hover of 使出「逐」字诀: {kee} what the player's own 气 loses of its 「有效」 (the cap an injury lowers), landed or not. The odds are the player's 实战经验 against two thirds of the opponent's.
+	return TranslationServer.translate("剑势一紧，连刺对方一到三剑；被化解就一剑也刺不出。你的实战经验和对方相当，约三成能成；不到对方三分之二，必被化解。无论成不成，自己气的「有效」都减 {kee} 点，养好伤才回得来。").format({"kee": EFF_KEE_COST})

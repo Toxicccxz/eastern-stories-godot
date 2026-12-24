@@ -13,6 +13,8 @@ extends PerformFunction
 ## in, by a conscious performer (else remove_effect() only takes the applies back).
 const EFFECT: StringName = &"fonxansword"
 const OWN_BUSY: int = 1
+const LEAST_SECONDS: int = 2
+const MOST_SECONDS: int = 10
 
 
 func _init() -> void:
@@ -33,7 +35,7 @@ func perform(context: SpecialContext) -> bool:
 	@warning_ignore("integer_division")
 	if context.random.call(me.state.progression.combat_experience) > target.state.progression.combat_experience / 2:
 		@warning_ignore("integer_division")
-		var skill: int = clampi((300 - me.query_skill(&"sword")) / 20, 2, 10)
+		var skill: int = clampi((300 - me.query_skill(&"sword")) / 20, LEAST_SECONDS, MOST_SECONDS)
 		me.state.timed_applies.start(EFFECT, {&"attack": -skill * 3, &"dodge": (12 - skill) * 5}, skill * 1000, target.character_id)
 		context.say("$N剑招陡变，空门大开，诱使$n进招，", target.character_id, ColoredLine.CYN)
 		return true
@@ -58,3 +60,13 @@ func remove_effect(context: SpecialContext, entry: CharacterTimedApplies.Entry) 
 	context.do_attack(me, target)
 	context.do_attack(target, me)
 	me.state.timed_applies.release(strike)
+
+
+## A round of the fight is pacing's combat_round_seconds of the file's clock (CharacterTimedApplies);
+## the busy 1 of one seen through is in the move's price (CombatBeatRules), so it goes unsaid.
+func hint(catalog: ContentCatalog) -> String:
+	var round_seconds: float = catalog.pacing().combat_round_seconds
+	# TRANSLATORS: hover of 使出「缺」字诀: {least} to {most} rounds of a feigned opening, then one heavy blow. The odds are the player's 实战经验 against half the opponent's.
+	return TranslationServer.translate("卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。").format({
+		"least": ceili(LEAST_SECONDS / round_seconds), "most": ceili(MOST_SECONDS / round_seconds),
+	})

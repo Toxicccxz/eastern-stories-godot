@@ -53,7 +53,11 @@ func _test_data() -> void:
 	_check(count.condition.when == JournalEntryDefinition.When.AT_LEAST and count.condition.amount == 3 and count.condition.parts.size() == 11, "帮手: three of eleven (封山 B added 封山守渡口, 卧底 C 茅山, 晚月 B 晚月庄守岸, 官府 B 铁卫营守官道)")
 	var wait: ServiceDefinition = catalog.service(&"village.lakeside.wait")
 	var first: ScriptedAct = wait.act.acts[0]
-	_check(first.steps[0].kind == ScriptedAct.Kind.KEEP_SAVE and first.steps[1].kind == ScriptedAct.Kind.MARK and first.steps[1].flag == "下了决战" and not first.ask.is_empty(), "等到天黑 on the finale: the 决战前 save first, asked first")
+	_check(first.steps[0].kind == ScriptedAct.Kind.KEEP_SAVE and not first.ask.is_empty(), "等到天黑 on the finale: the 决战前 save first, asked first")
+	for act: ScriptedAct in wait.act.acts.slice(0, 3):
+		var kinds: Array = act.steps.map(func(step: ScriptedAct.Step) -> ScriptedAct.Kind: return step.kind)
+		var waited: int = kinds.find(ScriptedAct.Kind.UNTIL_PHASE)
+		_check(waited > 0 and kinds.find(ScriptedAct.Kind.MARK) == waited + 1 and act.steps[waited + 1].flag == "下了决战" and kinds.slice(0, waited).count(ScriptedAct.Kind.MARK) == 0 and kinds[waited + 3] == ScriptedAct.Kind.RESTAGE, "the night is theirs once it has come (DECISIONS「等的时候倒下」): 下了决战 after the wait, then the 鬼卒: %s" % [kinds.slice(0, 7)])
 	_check(wait.act.acts.size() == 9 and wait.act.acts.slice(0, 3).all(func(act: ScriptedAct) -> bool: return act.steps.any(func(step: ScriptedAct.Step) -> bool: return step.kind == ScriptedAct.Kind.UNTIL_PHASE)), "three branches by the day's phase (each crosses into the night), the 第八章 ones after")
 	var held: Array[ScriptedAct.Step] = first.steps.filter(func(step: ScriptedAct.Step) -> bool: return step.only_when != null)
 	_check(held.size() == 13 and held[0].kind == ScriptedAct.Kind.MARK and held[0].flag == "能灭它", "能灭它 marked by a step's own when; twelve lines of who keeps where (封山 B: the 渡口, either 宗; 卧底 C: 茅山 on the 北麓; 晚月 B: the shore, either side; 官府 B: the road)")

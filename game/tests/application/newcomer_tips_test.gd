@@ -11,6 +11,7 @@ extends RefCounted
 ## boards on the popup's rows and pages (切磋, 购买, 请教 — learned by a lesson), on the 武学 page
 ## (下一步, 练习, 打坐) and for what the player's own state brings (实战经验, worn, 食物 and 饮水,
 ## a ghost, 已自动存档).
+## A guide's step and a growth scroll take turns: neither is read under the other's dim.
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 
@@ -56,6 +57,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	NewcomerTips.learned = PackedStringArray()
 	await _test_in_a_fight(tree)
 	await _test_growth(tree)
+	await _test_scrolls_first(tree)
 	tree.process_frame.disconnect(_names_on_screen)
 	for tip: TipDefinition in GameContent.catalog().tips():
 		_check(_names_in(tip.hint).is_empty() or _named.has(tip.tip_id), "%s: shown here, its names looked for" % tip.tip_id)
@@ -940,6 +942,49 @@ func _test_growth(tree: SceneTree) -> void:
 	session.free()
 	await tree.process_frame
 	BattlePace.manual_turns = manual
+
+
+## DECISIONS「引导步和卷轴轮着来」: as a journey begins the scroll of its first quest (任务开启 寻剑令) unrolls:
+## the walking step, which dims the whole screen, comes once it has rolled up. What is gained while a
+## step is up is told after the step.
+func _test_scrolls_first(tree: SceneTree) -> void:
+	NewcomerTips.learned = PackedStringArray()
+	GameContent.catalog().pacing().feel = FeelDefinition.new().but({"tip_ms": 3000, "dialogue_char_ms": 12, "growth_moment_ms": 1100})
+	var session: WorldSessionController = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
+	session.configure_source_entry("提示", CharacterState.GENDER_MALE)
+	session.deterministic_combat_seed = true
+	session.deterministic_npc_seed = true
+	session.deterministic_world_interaction_seed = true
+	tree.root.add_child(session)
+	await _frames(tree, 2)
+	var ui: SharedGameplayUI = session.shared_ui()
+	var coach: TipCoach = ui.tips
+	_coach = coach
+	var growth: GrowthMoments = ui.growth_moments
+	session.record_journal()
+	await _until(tree, func() -> bool: return growth.quest_banner.visible or coach.guiding(), 200)
+	_check(growth.quest_banner.visible and not coach.guiding() and growth.has_screen(), "the quest's scroll first: %s, %s" % [growth.shown, coach.shown_tip()])
+	var read: int = 0
+	while growth.quest_banner.visible and not coach.guiding() and read < 900:
+		await tree.process_frame
+		read += 1
+	_check(read > 150 and not coach.guiding() and not coach.spotlight().dims(), "the scroll is read through in the light: %d frames, %s" % [read, coach.shown_tip()])
+	var rest: int = 0
+	while not coach.guiding() and rest < 200:
+		await tree.process_frame
+		rest += 1
+	_check(coach.shown_tip() == &"move" and absf(rest / 60.0 - TipCoach.AFTER_SCROLL) < 0.2, "the walking step comes right after it: %s, %d frames" % [coach.shown_tip(), rest])
+	# The other way round: a level gained under the step waits for it.
+	var state: CharacterState = session.player_runtime().state
+	var told: int = growth.shown.size()
+	state.skills.set_raw_level(&"unarmed", state.skills.raw_level(&"unarmed") + 1)
+	await _frames(tree, 60)
+	_check(coach.guiding() and growth.waiting() == 1 and growth.shown.size() == told and not growth.has_screen(), "gained under a step: it waits: %s" % [growth.shown.slice(told)])
+	coach._skip()
+	await _until(tree, func() -> bool: return growth.shown.size() > told, 120)
+	_check(growth.shown.size() == told + 1 and growth.shown.back()[0] in [GrowthWatch.SKILL_LEVEL, GrowthWatch.SKILL_LEARNED] and not coach.spotlight().dims(), "the step done: it is told: %s" % [growth.shown.slice(told)])
+	session.free()
+	await tree.process_frame
 
 
 ## Each frame: what the hint now up calls by name is on the screen with it (請教's told of a button that

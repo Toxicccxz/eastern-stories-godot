@@ -49,6 +49,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_timed_entries()
 	_test_real_attacks()
 	_test_attribution()
+	_test_words()
 	_session = Work.create_session(tree)
 	await tree.process_frame
 	await _to_snow(tree)
@@ -288,6 +289,54 @@ func _test_attribution() -> void:
 	_check(not unfinished.is_complete(), "an attack whose chain did not finish fails the fight's check")
 
 
+## What a move's button says when pointed at (PerformFunction.hint): every move the game has says
+## something, and what the three 字诀 say is what their files do.
+func _test_words() -> void:
+	var battle := BattleActionPresentationCatalog.new()
+	for function_id: StringName in SpecialFunctions.PERFORMS:
+		var words: String = SpecialFunctions.perform(function_id).hint(_catalog)
+		_check(not words.is_empty() and not words.contains("{"), "%s says what it does: %s" % [function_id, words])
+		_check(battle.tooltip_for(CombatPerformTacticalPolicy.action_id_for(function_id)).contains(words), "%s: on its battle button" % function_id)
+	var hold: String = SpecialFunctions.perform(&"counterattack").hint(_catalog)
+	var jab: String = SpecialFunctions.perform(&"swordjab").hint(_catalog)
+	var feint: String = SpecialFunctions.perform(&"fakefault").hint(_catalog)
+	var sides: Array[SpecialSide] = _pair(1000, 10, 0, 0)
+	SpecialFunctions.perform(&"counterattack").perform(_context(sides[0], sides[1], Specials.Pattern.new([999])))
+	_check(sides[1].busy.busy_value == 2 and hold.contains("至少 2 拍"), "「封」: the least it holds is 2 beats (封山剑法 0): %d" % sides[1].busy.busy_value)
+	sides = _pair(1000, 10)
+	SpecialFunctions.perform(&"swordjab").perform(_context(sides[0], sides[1], Specials.Pattern.new([999, 0, 0]), Recorder.new()))
+	_check(sides[0].state.vitality.effective == 200 - 10 and jab.contains("减 10 点"), "「逐」: 10 off the player's own effective kee")
+	var rounds: Array[int] = []
+	for level: int in [300, 0]:
+		sides = _pair(1000, 10, level, level)
+		SpecialFunctions.perform(&"fakefault").perform(_context(sides[0], sides[1], Specials.Pattern.new([999])))
+		var timed: CharacterTimedApplies = sides[0].state.timed_applies
+		var lasted: int = 0
+		while not timed.is_empty():
+			timed.advance_entries(roundi(_catalog.pacing().combat_round_seconds * 1000.0))
+			lasted += 1
+		rounds.append(lasted)
+	_check(feint.contains("%d 到 %d 回合" % rounds), "「缺」: its opening is as many rounds as the fight counts: %s" % [rounds])
+	# The odds, over every draw random(实战经验) can give.
+	for case: Array in [[&"counterattack", hold, "一半", 60], [&"fakefault", feint, "一半", 60], [&"swordjab", jab, "三分之二", 80]]:
+		var alike: float = _made(case[0], 60, 60) / 60.0
+		var said: String = "约一半能成" if case[2] == "一半" else "约三成能成"
+		_check(absf(alike - (0.5 if case[2] == "一半" else 0.3)) < 0.05 and String(case[1]).contains(said), "%s between equals: %.2f" % [case[0], alike])
+		_check(_made(case[0], case[3] - 1, 120) == 0 and _made(case[0], case[3] + 10, 120) > 0 and String(case[1]).contains("不到对方%s，必" % case[2]), "%s: never under %s of the other's 实战经验" % [case[0], case[2]])
+
+
+## How many of the draws random(`mine`) can give make the move, against one of `theirs` 实战经验.
+func _made(function_id: StringName, mine: int, theirs: int) -> int:
+	var made: int = 0
+	for draw: int in mine:
+		var sides: Array[SpecialSide] = _pair(mine, theirs)
+		var recorder := Recorder.new()
+		SpecialFunctions.perform(function_id).perform(_context(sides[0], sides[1], Specials.Pattern.new([draw]), recorder))
+		if sides[1].busy.is_busy() or not recorder.calls.is_empty() or not sides[0].state.timed_applies.is_empty():
+			made += 1
+	return made
+
+
 # --- Snow --------------------------------------------------------------------------------
 
 ## TEST-ONLY: sword and 封山剑法 at 100 (enabled), a million combat_exp and plenty of
@@ -325,6 +374,11 @@ func _test_fight(tree: SceneTree) -> void:
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks the trainee")
 	var scheduler: CombatEncounterScheduler = _coordinator.active_scheduler()
 	_check(_coordinator.active_encounter().current_target_for(_player.character_id).is_empty(), "no target picked before the first round")
+	_ui.refresh_projection()
+	var feint := _ui.action_panel.action_buttons[&"perform.fakefault"] as BattleActionPanel.OrderButton
+	var hover: Label = feint._make_custom_tooltip(feint.tooltip_text) as Label
+	_check(feint.tooltip_text.contains("卖个破绽") and hover.text.count("\n") >= 2, "pointed at, 「缺」 says it in a few lines: %s" % hover.text)
+	hover.free()
 	_check(_submit(&"perform.counterattack") == CombatTacticalResult.Code.ACCEPTED, "「封」 queued all the same (perform <action>)")
 	_coordinator.advance_scheduler(0.0)
 	_ui.refresh_projection()

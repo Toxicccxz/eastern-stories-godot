@@ -319,6 +319,11 @@ func _release_card() -> void:
 		_session.release_world_time(CARD_HOLD)
 
 
+## Where the short notice stands on the screen while it shows (waking, a return to life); else empty.
+func notice_rect() -> Rect2:
+	return _panel.get_global_rect() if visible and _panel.visible and not is_blocking() and not _card_held else Rect2()
+
+
 ## Whether the dimmed screen covers the world (unconscious, dead).
 func is_blocking() -> bool:
 	return visible and _dim.mouse_filter == Control.MOUSE_FILTER_STOP

@@ -117,6 +117,9 @@ func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:
 ## A paged reply stays together through a change of hour or map. It is shown after the handoff,
 ## so arriving at the destination cannot dismiss the first part of the story.
 ## `unasked`: the place does it by itself (a trap, a gust): its words never stop the world.
+## One who falls while the act waits (`until_phase`; DECISIONS「等的时候倒下」) has not waited: nothing after
+## the wait happens to them, and they may wait again once up. Only whoever was called over for the act
+## goes back all the same (its `home` steps).
 func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false, unasked: bool = false) -> void:
 	if act == null or _player == null:
 		return
@@ -157,10 +160,14 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	var dialogue: Array[Callable] = []
 	# The gift step whose cue its own first page took (-1: none).
 	var gift_told: int = -1
+	# The player fell in the middle of the act's wait.
+	var gave_way: bool = false
 	for index: int in act.steps.size():
 		var step: ScriptedAct.Step = act.steps[index]
 		if moved_away:
 			break
+		if gave_way and step.kind != ScriptedAct.Kind.HOME:
+			continue
 		if step.only_when != null:
 			if not holds.is_valid():
 				holds = facts(room).holds
@@ -373,8 +380,14 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					_map.npcs.return_home(going_home, true)
 			ScriptedAct.Kind.UNTIL_PHASE:
 				_show(said, hears, npc, spoken)
-				if _map.session != null and not _map.session.wait_until_phase(step.phases):
+				# Begun in one of those phases already (dawn at the 午门; one who fell waiting and wakes in it):
+				# there is nothing to wait for.
+				if _map.session != null and not _map.session.wait_until_phase(step.phases) and not step.phases.has(_map.session.day_phase_id()):
 					push_error("the act could not wait for %s" % [step.phases])
+				if _player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
+					gave_way = true
+					if hears and _player.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS:
+						_tell_gave_way(dialogue, reading)
 			ScriptedAct.Kind.WATER:
 				state.recovery.water += step.value
 			ScriptedAct.Kind.DRAIN_FORCE:
@@ -497,6 +510,12 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				about.append(npc)
 			stage.after(step.cue, about, npc, room, told)
 	_show(said, hears, npc, spoken)
+	# DECISIONS「倒下的人醒来再读」: knocked down by what the act does, or down before its wait was over, the
+	# player reads what they were told once they are up; in the box now it would be gone with the dark.
+	var falls: bool = gave_way or state.life_threshold() != CharacterState.LifeThreshold.ACTIVE
+	if falls and not dialogue.is_empty():
+		_map.hud().read_when_up(dialogue)
+		dialogue.clear()
 	_show_dialogue(dialogue)
 	if marked and not moved_away and _map.session != null:
 		WorldStoryPresence.stage_props(_map.session, _map)
@@ -516,9 +535,22 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 		hud.show_inventory(_map.session.player_inventory_rows())
 	# std/char.c heart_beat(): gone below zero, the player falls where they now are; one
 	# already lying unconscious dies (!living() → die()).
+	# (One who fell in the act's own wait has fallen already.)
 	var here: WorldMapController = _map.session.active_map() as WorldMapController if _map.session != null else null
-	if state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
+	if falls and not gave_way:
 		(here if here != null else _map).player_fall_below_zero(true)
+
+
+## The player fell before the act's wait was over: said after what they were told before it.
+func _tell_gave_way(dialogue: Array[Callable], reading: bool) -> void:
+	if _map.hud() == null:
+		return
+	# TRANSLATORS: native: the player waited (for nightfall, for morning: a night's lodging, a watch by the lake) and fell senseless, of poison or drink, before that hour came. Read once they come to.
+	var line := ColoredLine.new(tr("还没等到时候，你先支撑不住，倒了下去。"))
+	if reading:
+		dialogue.append(_map.hud().dialogue_page(null, line, "", ""))
+	else:
+		_map.hud().append_when_seen([line])
 
 
 ## A `questions` step: question `index` put to the player by the act's NPC (the HUD asks; without
@@ -658,7 +690,8 @@ func _show_dialogue(dialogue: Array[Callable]) -> void:
 ## dialogue box: it says more than a glance takes in (FeelDefinition.reads_in_box()), or its words would
 ## be off the screen before they are read — their speaker goes or the player is taken elsewhere as they
 ## are said (a bubble stays with its speaker), a rest or the ending covers them, a question or a text to
-## read comes up over them. Up to where it waits for an answer; a step's `when` is judged before the act
+## read comes up over them, or what it takes from the player knocks them down (DECISIONS
+## 「倒下的人醒来再读」). Up to where it waits for an answer; a step's `when` is judged before the act
 ## changes anything. What comes before a fight is its opening, read on the fight's own panel.
 func _needs_reading(act: ScriptedAct, npc: NpcRuntimeState, room: StringName) -> bool:
 	var lines: Array[String] = []
@@ -700,6 +733,7 @@ func _needs_reading(act: ScriptedAct, npc: NpcRuntimeState, room: StringName) ->
 			lines.append_array(said)
 			if not speaker.is_empty() and not spoke.has(speaker):
 				spoke.append(speaker)
+	waits = waits or not act.fainting_costs(_player.state).is_empty()
 	return (waits and not lines.is_empty()) or GameContent.catalog().pacing().feel.reads_in_box(lines)
 
 

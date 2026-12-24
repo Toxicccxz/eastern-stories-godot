@@ -54676,3 +54676,21 @@ msgstr " looks round the yard: of the four men he brought, not one is any use to
 
 msgid "{given}不够数：{npc}不会收，还会翻脸。\n确定只给这么多吗？"
 msgstr "{given} is not enough: {npc} won't take it, and will turn on you for it.\nGive only this much?"
+
+msgid "你的真气不够。运功疗伤，内力须比最大内力多 {surplus} 以上，还差 {short}。打坐能蓄过最大内力。"
+msgstr "Your true qi isn't enough. To heal yourself, your Inner Force must be at least {surplus} over its max, and you're {short} short. Meditating can store it past the max."
+
+msgid "连递虚招封住对方：封住了，对方至少 {beats} 拍出不了手，封山剑法越高封得越久；被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
+msgstr "Feint after feint to seal your opponent off: if it works, they can't move for at least {beats} beats, longer the higher your Empty Mountain Sword. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
+
+msgid "绕着对手连转 {least} 到 {most} 圈，步玄七诀越高转得越多；每圈看准机会就出一招，耗 {kee} 点气和 {force} 点内力。使出时气至少要有 {need}，内力须比最大内力多 {surplus} 以上。"
+msgstr "Whirl around your opponents {least} to {most} times, more the higher your Mystic Step Seven Secrets. On each circle you strike if you see an opening, and it costs {kee} Qi and {force} Inner Force. To use it you need at least {need} Qi, and Inner Force at least {surplus} over its max."
+
+msgid "剑势一紧，连刺对方一到三剑；被化解就一剑也刺不出。你的实战经验和对方相当，约三成能成；不到对方三分之二，必被化解。无论成不成，自己气的「有效」都减 {kee} 点，养好伤才回得来。"
+msgstr "Press in and thrust at your opponent one to three times in a row; if they turn it aside, not one thrust gets through. With Combat Experience equal to theirs it works about three times in ten; with less than two thirds of theirs, never. Either way, your own Effective Qi drops by {kee} and comes back only as you heal."
+
+msgid "还没等到时候，你先支撑不住，倒了下去。"
+msgstr "Before the hour came, you could hold out no longer and collapsed."
+
+msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
+msgstr "Show a false gap to draw your opponent in: for {least} to {most} rounds your attack drops and your dodge rises, then you strike with all your strength, attack and damage far higher, and they strike back. The better your swordsmanship, the shorter the wait and the heavier the blow. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."

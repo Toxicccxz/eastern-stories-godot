@@ -10,6 +10,8 @@ extends CanvasLayer
 const LAYER: int = 110
 const DELAY_SECONDS: float = 0.4
 const MAX_WIDTH: float = 380.0
+## The mouse's hover put in lines (lines_of()): 「一共占 2 拍：出手 1 拍，之后自己还要忙 1 拍。」 stands on one.
+const HOVER_WIDTH: float = 410.0
 ## Between the control and the tip, and the tip and the screen's edge.
 const GAP: float = 6.0
 ## On a button group: a tip for one button must leave its neighbours visible too.
@@ -43,6 +45,30 @@ func _init() -> void:
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(_text)
+
+
+## The mouse's tooltip, in lines, of a control that may say more than fits on one line across the screen
+## (its _make_custom_tooltip()).
+static func hover(shown: String, by: Control) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = &"TooltipLabel"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = lines_of(by.tr(shown), by)
+	return label
+
+
+## `shown` in lines of at most HOVER_WIDTH, in the tooltip's font as `by` has it. Broken ahead of time: Godot
+## chooses the side of the pointer before an autowrapping label settles its height.
+static func lines_of(shown: String, by: Control) -> String:
+	var paragraph := TextParagraph.new()
+	paragraph.width = HOVER_WIDTH
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.add_string(shown, by.get_theme_font("font", &"TooltipLabel"), by.get_theme_font_size("font_size", &"TooltipLabel"))
+	var lines := PackedStringArray()
+	for index: int in paragraph.get_line_count():
+		var span: Vector2i = paragraph.get_line_range(index)
+		lines.append(shown.substr(span.x, span.y - span.x).strip_edges())
+	return "\n".join(lines)
 
 
 ## Every input event, before the interface takes it.

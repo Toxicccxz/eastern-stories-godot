@@ -132,6 +132,11 @@ func banner_text() -> String:
 	return _banner_text.text if _banner.modulate.a > 0.0 else ""
 
 
+## Where the place's name is on the screen while it shows (else empty).
+func banner_rect() -> Rect2:
+	return _banner.get_global_rect() if _banner.modulate.a > 0.0 else Rect2()
+
+
 ## The room's title and description at the top now ("" when none shows).
 func room_text() -> String:
 	return "" if _room.modulate.a <= 0.0 else "%s %s" % [_room_title.text, _room_text.text]

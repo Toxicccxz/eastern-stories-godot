@@ -4,8 +4,9 @@ extends RefCounted
 ## below and pushes the older one up; past two, the oldest fades out upward (each read
 ## at least MIN_SHOWN_SECONDS first); they fade in order after a while. Lines that come
 ## while a panel that shows its own lines (打听, an NPC's panel) or a fight is open are
-## not toasted; 背包 and the like let them through; 消息 keeps every line. Then the
-## status card's bars and the toasts in a Snow session.
+## not toasted; 背包 and the like let them through; 消息 keeps every line. Lifted by the
+## dialogue box they keep below what hangs over them (_test_room()). Then the status
+## card's bars and the toasts in a Snow session.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 
@@ -15,6 +16,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_component(tree)
+	await _test_room(tree)
 	await _test_hud(tree)
 	return {"assertions": _count, "failures": _failures}
 
@@ -77,6 +79,63 @@ func _test_component(tree: SceneTree) -> void:
 	_frames(toasts, 0.05, 40)
 	_check(toasts.shown_texts() == ["第4行", "第5行"], "a burst keeps its last MAX_WAITING and ends on its last two: %s" % str(toasts.shown_texts()))
 	_check(toasts.get_child_count() == nodes, "messages never add or free nodes")
+	host.free()
+	await tree.process_frame
+
+
+## DECISIONS「左下角的消息让开别的字」: between the dialogue box that lifts the stack and what hangs over its
+## column there is room for so much: the oldest go first, a message without room waits, and one that went
+## before it could be read comes in again.
+func _test_room(tree: SceneTree) -> void:
+	var host := Control.new()
+	host.size = Vector2(800, 600)
+	tree.root.add_child(host)
+	var toasts := MessageToasts.new()
+	host.add_child(toasts)
+	toasts.set_process(false) # TEST-ONLY: the test drives the frames
+	toasts.place(Rect2(16, 16, 768, 568), 440, 3)
+	toasts.push("先来的一条")
+	toasts.push("后来的一条")
+	_frames(toasts, 0.05, 60) # 3 s: both read
+	var line: float = _panel_of(toasts, "后来的一条").size.y
+	var card := Rect2(16, 16, 400, 120)
+	toasts.keep_under([card, Rect2(500, 16, 300, 400), Rect2()])
+	_check(is_equal_approx(toasts.ceiling, 120.0 + MessageToasts.GAP), "under the card; what stands beside the column counts for nothing: %s" % toasts.ceiling)
+	_frames(toasts, 0.05, 10)
+	_check(toasts.shown_texts() == ["先来的一条", "后来的一条"], "room for both: both stay")
+	var open: float = 568.0 - MessageToasts.RISE - toasts.ceiling
+	toasts.lift = open - line * 1.5
+	_frames(toasts, 0.05, 20)
+	_check(toasts.shown_texts() == ["后来的一条"] and not toasts.has_waiting(), "room for one: the older goes, read already: %s" % str(toasts.shown_texts()))
+	_check(toasts.standing_rect().position.y >= card.end.y and not toasts.standing_rect().intersects(card), "clear of the card: %s" % toasts.standing_rect())
+	toasts.push("再来的一条")
+	var highest: float = INF
+	for index: int in 60:
+		toasts._process(0.05)
+		highest = minf(highest, toasts.standing_rect().position.y)
+	_check(toasts.shown_texts() == ["再来的一条"], "a new one takes the place of the one before: %s" % str(toasts.shown_texts()))
+	_check(highest >= card.end.y, "and that one does not rise over the card as it goes: %s" % highest)
+	# Too tall for the room there is: it waits for the box to close.
+	var long: String = "一条要占三行的消息，" + "字数多得一眼看不完，".repeat(6)
+	toasts.push(long)
+	_frames(toasts, 0.05, 60)
+	_check(toasts.has_waiting() and toasts.shown_texts() == ["再来的一条"] and toasts.latest_text() == long, "no room for it: it waits: %s" % str(toasts.shown_texts()))
+	toasts.lift = 0.0
+	_frames(toasts, 0.05, 6) # 0.3 s: not read yet
+	_check(toasts.shown_texts() == ["再来的一条", long], "the box closed: it comes in: %s" % str(toasts.shown_texts()))
+	# The box opens again on it, with room for nothing: what was read is done with, what was not waits.
+	toasts.lift = open - line * 0.5
+	_frames(toasts, 0.05, 20)
+	_check(toasts.shown_texts().is_empty() and toasts.has_waiting() and not toasts.standing_rect().has_area(), "no room at all: none stands: %s" % toasts.standing_rect())
+	toasts.lift = 0.0
+	_frames(toasts, 0.05, 40)
+	_check(toasts.shown_texts() == [long] and not toasts.has_waiting(), "what was not read comes in again, what was does not: %s" % str(toasts.shown_texts()))
+	# Without the box the newest always shows, however low the card reaches.
+	toasts.keep_under([Rect2(16, 16, 400, 560)])
+	toasts.push("挤不下也要看见")
+	_frames(toasts, 0.05, 200)
+	_check(toasts.shown_texts() == ["挤不下也要看见"], "a card down to the foot: the newest still shows: %s" % str(toasts.shown_texts()))
+	_check(toasts.get_child_count() == MessageToasts.POOL, "measuring a message adds no node")
 	host.free()
 	await tree.process_frame
 
