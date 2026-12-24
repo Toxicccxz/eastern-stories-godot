@@ -1014,7 +1014,7 @@
 			"score": 9000,
 			"attitude": "peaceful",
 			"class": "lama",
-			"skills": { "staff": 100, "unarmed": 80, "force": 100, "dodge": 30, "literate": 60, "chanting": 100, "parry": 50, "magic": 100, "cloudstaff": 100, "lotusforce": 100, "buddhism": 100, "essencemagic": 100 },
+			"skills": { "staff": 100, "unarmed": 80, "force": 100, "dodge": 40, "literate": 60, "chanting": 100, "parry": 50, "magic": 100, "cloudstaff": 100, "lotusforce": 100, "buddhism": 100, "essencemagic": 100 },
 			"skill_map": { "staff": "cloudstaff", "parry": "cloudstaff", "force": "lotusforce", "magic": "essencemagic" },
 			"carry": [
 				{ "item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear" }
