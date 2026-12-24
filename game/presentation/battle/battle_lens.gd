@@ -1,0 +1,310 @@
+class_name BattleLens
+extends RefCounted
+
+## 战斗界面重做 包 3 (build/plans, 计划四「近而低」): the picture interface's camera. It stands
+## nearer and lower than the old panel's (battle_stage.json `lens` over `camera`), and how low
+## goes by where the fight is (case_of()): open ground, the camera's side close against a wall
+## or a house (or a small room), a crowd. Lower, the eye meets more of what stands on the map,
+## so what the map knows to stand high (heights()) says how much of the fighters it would stand
+## before (covered()): that picks the walled case and, among the places a fight may be set down,
+## the one with the clearest foreground (cost(), BattleArena.settle()). What still stands before
+## them gives way as dots (VoxelOcclusion.lend()). The training show looks through it too
+## (hold() / release(): no fight, the figures where they stand).
+## On with the picture interface (BattleFace), so the two change together; the old panel keeps
+## the old camera untouched. Presentation only: it reads the map and the voxel layout, and
+## moves nothing but the camera and where figures are drawn.
+
+const OPEN: String = "open"
+const WALLED: String = "walled"
+const CROWD: String = "crowd"
+## A figure's height (units): cover is counted up to here.
+const FIGURE: float = 1.8
+## A wall cut low for the view (VoxelMapGeometry._wall_cell).
+const LOW_WALL: float = 0.36
+## The ground kinds the map draws as walls (VoxelMapGeometry), and the one a blocked box is.
+const WALL_KINDS: Array[String] = ["wall", "wall_wood", "shutter", "shop_front"]
+const BLOCKED_KIND: String = "blocked"
+
+
+## The lens's data (battle_stage.json `lens`).
+static func data() -> Dictionary:
+	return BattleArena.data().get("lens", {})
+
+
+## Whether fights are framed through it now.
+static func on() -> bool:
+	return BattleFace.picture() and not data().is_empty()
+
+
+## The case a fight takes: `walled` (the camera's side against a wall, or a small room), `most`
+## the greater number of fighters on one side. Of those that apply, the steepest.
+static func case_of(walled: bool, most: int) -> String:
+	var cases: Dictionary = data().get("cases", {})
+	var best: String = OPEN
+	var applying: Array[String] = []
+	if walled:
+		applying.append(WALLED)
+	if most >= int(data().get("crowd_from", 3)):
+		applying.append(CROWD)
+	for key: String in applying:
+		if cases.has(key) and pitch(key, false) > pitch(best, false):
+			best = key
+	return best
+
+
+## `key`'s pitch in degrees, `near` while the blows are told.
+static func pitch(key: String, near: bool) -> float:
+	var cases: Dictionary = data().get("cases", {})
+	var case: Dictionary = cases.get(key, cases.get(OPEN, {}))
+	return float(case.get("near_pitch_degrees" if near else "pitch_degrees", 20.0))
+
+
+## The camera's numbers for `key` in the shape of battle_stage.json `camera`: the old camera's
+## own with the lens's sizes and the case's pitches over them (a small room has no pitch of its
+## own here: it is the walled case).
+static func camera(key: String) -> Dictionary:
+	var numbers: Dictionary = (BattleArena.data().get("camera", {}) as Dictionary).duplicate()
+	var lens: Dictionary = data()
+	for size: String in ["size", "near_size"]:
+		if lens.has(size):
+			numbers[size] = lens[size]
+	numbers["pitch_degrees"] = pitch(key, false)
+	numbers["near_pitch_degrees"] = pitch(key, true)
+	numbers["small_pitch_degrees"] = pitch(key, false)
+	return numbers
+
+
+## The way to the camera on the 2D map (a unit vector) for the view's `yaw`.
+static func toward(yaw: float) -> Vector2:
+	return Vector2(sin(yaw), cos(yaw))
+
+
+## How much of the figures standing at `spots` (2D px) is behind something for a camera at
+## `pitch_degrees` standing `way` of them (toward()): for each, the share of its height under
+## the sight lines that `tall` (a 2D point's height in units, 0 for open ground) cuts within
+## `reach` units — looked for down its middle and, a figure having a width, `shoulder` px to
+## either side; their mean, 0 (all clear) .. 1 (all behind).
+static func covered(tall: Callable, spots: Array[Vector2], way: Vector2, pitch_degrees: float, reach: float, shoulder: float = 0.0) -> float:
+	if spots.is_empty() or not tall.is_valid():
+		return 0.0
+	var rise: float = tan(deg_to_rad(pitch_degrees))
+	var steps: int = ceili(reach * VoxelMapGeometry.UNIT / BattleArena.CELL)
+	var across := Vector2(-way.y, way.x) * shoulder
+	var lines: Array[Vector2] = [Vector2.ZERO]
+	if shoulder > 0.0:
+		lines = [Vector2.ZERO, across, -across]
+	var hidden: float = 0.0
+	for spot: Vector2 in spots:
+		for line: Vector2 in lines:
+			var under: float = 0.0
+			for step: int in range(1, steps + 1):
+				var along: float = float(step) * BattleArena.CELL
+				var height: float = float(tall.call(spot + line + way * along))
+				if height > 0.0:
+					# The sight line from the figure at height y clears it where y + run * rise >= height.
+					under = maxf(under, height - along / VoxelMapGeometry.UNIT * rise)
+					if under >= FIGURE:
+						break
+			hidden += clampf(under, 0.0, FIGURE) / FIGURE
+	return hidden / float(spots.size() * lines.size())
+
+
+## Half a figure's width (px) for covered(): battle_stage.json lens.heights.shoulder (units).
+static func shoulder() -> float:
+	return float(data().get("heights", {}).get("shoulder", 0.0)) * VoxelMapGeometry.UNIT
+
+
+## What stands high round `near` (2D px, within `reach` px) on `map` as `view` shows it: a
+## Callable of a 2D point giving its height in units, 0 where the ground is open. Walls (not
+## those cut low for the view's side), rock as high as the map raises it (VoxelCliffs),
+## buildings (but one a fighter of `standing` is inside: its roof is off) and the prop kinds of
+## `walled.kinds` that carry a height. With `everything` also what the map only knows to block:
+## a wood's ground, furniture (the layout's blocked boxes), the kinds of `heights.kinds` that
+## reach over more than their box (a tree placed by hand: its crown, by the look's `scale`), and
+## `bystanders` (their 2D points).
+static func heights(view: WorldVoxelView, map: WorldMapController, near: Vector2, reach: float, standing: Array[Vector2], everything: bool, bystanders: Array[Vector2] = []) -> Callable:
+	var lens: Dictionary = data()
+	var numbers: Dictionary = lens.get("heights", {})
+	var around := Rect2(near, Vector2.ZERO).grow(reach)
+	var boxes: Array[Rect2] = []
+	var tops: PackedFloat32Array = PackedFloat32Array()
+	var layout: Dictionary = view.layout if view != null else {}
+	for building: Dictionary in layout.get("buildings", []):
+		var corners: Array = building.get("rect", [])
+		if corners.size() < 4:
+			continue
+		var rect := Rect2(Vector2(corners[0], corners[1]), Vector2(corners[2] - corners[0], corners[3] - corners[1]))
+		if not rect.intersects(around) or standing.any(func(spot: Vector2) -> bool: return rect.has_point(spot)):
+			continue
+		boxes.append(rect)
+		tops.append(float(building.get("height", 3.4)) + float(numbers.get("roof", 0.0)))
+	var kinds: Array = lens.get("walled", {}).get("kinds", [])
+	var reaching: Dictionary = numbers.get("kinds", {}) if everything else {}
+	var crowns: Array[Vector3] = []
+	var crown_tops: PackedFloat32Array = PackedFloat32Array()
+	var props: Array = (layout.get("props", []) as Array).duplicate()
+	var furnishings: Node = map.get_node_or_null("Furnishings") if map != null else null
+	if furnishings != null:
+		for node: Node in furnishings.get_children():
+			if node is Node2D and node.has_meta("look"):
+				var kind: String = (node.get_meta("look") as Dictionary).get("kind", "")
+				if kind in kinds or reaching.has(kind):
+					props.append(VoxelMapGeometry.furnishing(node as Node2D))
+	for prop: Dictionary in props:
+		if not prop.has("at"):
+			continue
+		if reaching.has(prop.get("kind", "")):
+			var shape: Dictionary = reaching[prop["kind"]]
+			var scale: float = float(prop.get("scale", 1.0))
+			var spread: float = float(shape.get("spread", 1.0)) * scale * VoxelMapGeometry.UNIT
+			var crown := Vector3(prop["at"][0], prop["at"][1], spread)
+			if around.grow(spread).has_point(Vector2(crown.x, crown.y)):
+				crowns.append(crown)
+				crown_tops.append(float(shape.get("height", 3.0)) * scale)
+			continue
+		if not prop.get("kind", "") in kinds or not prop.has("height"):
+			continue
+		var at: Array = prop["at"]
+		var size: Array = prop.get("size", [64, 32])
+		var extent := Vector2(size[0], size[1])
+		if posmod(roundi(float(prop.get("rotation", 0))), 180) == 90:
+			extent = Vector2(extent.y, extent.x)
+		var rect := Rect2(Vector2(at[0], at[1]) - extent / 2.0, extent)
+		if rect.intersects(around):
+			boxes.append(rect)
+			tops.append(float(prop["height"]))
+	var people: Array[Vector2] = []
+	if everything:
+		for person: Vector2 in bystanders:
+			if around.has_point(person):
+				people.append(person)
+	var geometry: VoxelMapGeometry = view.geometry if view != null else null
+	var cells: Dictionary[Vector2i, String] = {}
+	var rock: Dictionary[Vector2i, float] = {}
+	if geometry != null:
+		cells = geometry.terrain_cells
+		if geometry.cliffs != null:
+			rock = geometry.cliffs.heights
+	var wall: float = geometry.wall_height if geometry != null else 0.0
+	var left: bool = view != null and view.left_view
+	var wooded: Array = geometry.flora.get("tree_kinds", ["forest", "boundary"]) if geometry != null and not geometry.indoor else []
+	var trees: float = float(numbers.get("trees", 0.0))
+	var thing: float = float(numbers.get("thing", 0.0))
+	var person_height: float = float(numbers.get("person", 0.0))
+	return func(point: Vector2) -> float:
+		var cell := Vector2i(floori(point.x / 16.0) * 16 + 8, floori(point.y / 16.0) * 16 + 8)
+		var kind: String = cells.get(cell, "")
+		var height: float = 0.0
+		if kind in WALL_KINDS:
+			height = LOW_WALL if geometry.cuts and geometry.low_wall(point, left) else wall
+		elif rock.has(cell):
+			# (A pit's rock is under the ground: nothing stands there.)
+			height = maxf(0.0, rock[cell])
+		else:
+			if everything:
+				if kind in wooded:
+					height = trees
+				elif kind == BLOCKED_KIND:
+					height = thing
+				for at: Vector2 in people:
+					if at.distance_to(point) < BattleArena.BODY * 1.5:
+						height = maxf(height, person_height)
+						break
+				for index: int in crowns.size():
+					var crown: Vector3 = crowns[index]
+					if Vector2(crown.x, crown.y).distance_to(point) < crown.z:
+						height = maxf(height, crown_tops[index])
+		for index: int in boxes.size():
+			if boxes[index].has_point(point):
+				height = maxf(height, tops[index])
+		return height
+
+
+## Whether a fight whose fighters stand at `spots` (2D px) on `map` has the camera's side close
+## against a wall or a house: what stands high there would stand before `walled.share` of them
+## at the open pitch.
+static func walled(view: WorldVoxelView, map: WorldMapController, spots: Array[Vector2], yaw: float) -> bool:
+	if spots.is_empty() or view == null or map == null:
+		return false
+	var judged: Dictionary = data().get("walled", {})
+	var reach: float = float(judged.get("reach", 12.0))
+	var middle := Vector2.ZERO
+	for spot: Vector2 in spots:
+		middle += spot / float(spots.size())
+	var far: float = 0.0
+	for spot: Vector2 in spots:
+		far = maxf(far, spot.distance_to(middle))
+	var tall: Callable = heights(view, map, middle, reach * VoxelMapGeometry.UNIT + far + BattleArena.CELL, spots, false)
+	return covered(tall, spots, toward(yaw), pitch(OPEN, false), reach, shoulder()) >= float(judged.get("share", 0.5))
+
+
+## The lens held on figures standing where they are, no fight and no ring (练功演出, 计划八.1):
+## `view` staged on `figures` (its own actors' roots; the frame between the first and the middle
+## of the others) inside `band`, at the pitch of the case where they stand, and what stands
+## between them and the eye giving way as in a fight — never they themselves. False (nothing
+## done): the lens is off, or the view is staged already (a fight's, a scene's).
+static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seconds: float) -> bool:
+	if not on() or view == null or view.camera == null or view.staged or figures.is_empty():
+		return false
+	var feet: Array[Vector3] = []
+	for figure: Node3D in figures:
+		feet.append(figure.position)
+	var yaw: float = -WorldVoxelView.VIEW_SIDE_ANGLE if view.left_view else WorldVoxelView.VIEW_SIDE_ANGLE
+	var places: Array[Vector2] = []
+	var others: Array[Vector3] = []
+	var middle := Vector3.ZERO
+	for index: int in feet.size():
+		places.append(Vector2(feet[index].x, feet[index].z) * VoxelMapGeometry.UNIT)
+		middle += feet[index] / float(feet.size())
+		if index > 0:
+			others.append(feet[index])
+	var flat := Vector2(middle.x, middle.z) * VoxelMapGeometry.UNIT
+	var close: bool = view.map != null and (BattleArena.small_room(view.map, flat) or walled(view, view.map, places, yaw))
+	var numbers: Dictionary = camera(case_of(close, 1))
+	var height: float = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(float(numbers["pitch_degrees"])))
+	var at: Array = BattleStageOpening.framed(view, yaw, height, numbers, false, feet[0], others, band)
+	view.stage(at[0], height, at[1], seconds)
+	# The box of where they stand, in a frame turned to the camera as a fight's ring is.
+	var stage := Transform3D(Basis(Vector3.UP, yaw), Vector3(middle.x, 0.0, middle.z))
+	var inverse: Transform3D = stage.affine_inverse()
+	var box := Rect2()
+	for index: int in feet.size():
+		var local: Vector3 = inverse * feet[index]
+		var spot := Rect2(Vector2(local.x, local.z), Vector2.ZERO)
+		box = spot if index == 0 else box.merge(spot)
+	view.occlusion.hold_show(stage, box.grow(BattleStageOpening.CLEAR_ROUND), BattleStageOpening.CLEAR_FROM, BattleStageOpening.CLEAR_OVER, figures)
+	var reach: float = float(data().get("foreground", {}).get("lend_reach", 24.0))
+	if reach > 0.0:
+		view.occlusion.lend(reach)
+	return true
+
+
+## The lens of hold() let go: the camera back over `seconds`, and then everything whole again
+## (unless another show has taken the view meanwhile).
+static func release(view: WorldVoxelView, seconds: float) -> void:
+	if view == null or not is_instance_valid(view):
+		return
+	if view.staged:
+		view.unstage(seconds)
+	var held: Dictionary = view.occlusion.show
+	if seconds <= 0.0 or not view.is_inside_tree():
+		view.occlusion.clear_show()
+		return
+	view.get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		if is_instance_valid(view) and is_same(view.occlusion.show, held) and not view.staged:
+			view.occlusion.clear_show())
+
+
+## What a middle costs a fight set down there (BattleArena.settle_on()'s `cost`): a Callable
+## of the fighters' places at that middle (2D px) giving the cover before them at the open
+## pitch, in cells of distance (foreground.weight for full cover).
+static func cost(view: WorldVoxelView, map: WorldMapController, middle: Vector2, reach_px: float, yaw: float, bystanders: Array[Vector2]) -> Callable:
+	var look: Dictionary = data().get("foreground", {})
+	var reach: float = float(look.get("reach", 5.0))
+	var weight: float = float(look.get("weight", 8.0))
+	var tall: Callable = heights(view, map, middle, reach_px + reach * VoxelMapGeometry.UNIT + BattleArena.CELL, [], true, bystanders)
+	var way: Vector2 = toward(yaw)
+	var degrees: float = pitch(OPEN, false)
+	var wide: float = shoulder()
+	return func(spots: Array[Vector2]) -> float:
+		return covered(tall, spots, way, degrees, reach, wide) * weight

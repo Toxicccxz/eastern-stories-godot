@@ -204,6 +204,24 @@
 		"focus_in_ms": 320,
 		"focus_out_ms": 420
 	},
+	"lens": {
+		"_comment": "战斗界面重做 包 3 (计划四「近而低」): the picture interface's camera (BattleLens; the old panel keeps `camera`, whose crowd_zoom and focus times it shares). size / near_size as camera's. cases: the pitch a fight takes while the player chooses and while the blows are told — open ground; walled: the camera's side stands close against a wall or a house, or the room is small (arena.small_cells); crowd: crowd_from or more on one side; where more than one applies, the steepest. walled: so judged when what stands high on the map (walls not cut low, rock as high as the map raises it, buildings, the prop kinds listed that carry a height) would stand before `share` of the fighters' height at the open pitch, looked for `reach` units toward the camera. heights (units) of what the map only knows to block: roof over a building's height, trees for a wood's ground, thing for a blocked box (furniture), person a bystander; shoulder: half a figure's width, cover being looked for down its middle and that far to either side; kinds: look kinds that reach over more than their box — a tree placed by hand: `height` and the crown's `spread` round where it stands, both times the look's scale. foreground: where the fight is set down — among the nearest `candidates` middles everyone stands on (arena.search_cells), the one with the least cover looked for `reach` units toward the camera, full cover costing as much as `weight` cells of distance from where the fight began; lend_reach: scenery that is no occluder gives way within this many units of the fighters' box toward the camera (the lowest pitch's sight line has left a thing of that height by then; 0: none). training: the 练功演出 looks through the lens too (计划八.1) — band the share of the screen its figures stand in ([left, top, width, height]), over the band the window leaves at the foot.",
+		"size": 4.4,
+		"near_size": 3.8,
+		"cases": {
+			"open": {"pitch_degrees": 20.0, "near_pitch_degrees": 17.0},
+			"walled": {"pitch_degrees": 28.0, "near_pitch_degrees": 25.0},
+			"crowd": {"pitch_degrees": 26.0, "near_pitch_degrees": 23.0}
+		},
+		"crowd_from": 3,
+		"walled": {"share": 0.5, "reach": 12.0, "kinds": ["compound_wall", "city_wall", "gate_tower", "gateway", "screen_wall"]},
+		"heights": {
+			"roof": 1.2, "trees": 5.0, "thing": 1.2, "person": 1.6, "shoulder": 0.3,
+			"kinds": {"tree": {"height": 3.6, "spread": 1.5}, "great_pine": {"height": 7.0, "spread": 2.6}, "great_tree": {"height": 7.0, "spread": 2.6}}
+		},
+		"foreground": {"reach": 9.0, "candidates": 60, "weight": 8.0, "lend_reach": 24.0},
+		"training": {"band": [0.1, 0.12, 0.8, 0.66]}
+	},
 	"hud": {
 		"_comment": "战斗界面重做 包 2: the picture interface (BattleHud), built beside the old panel and shown only when BattleFace says so. band / show_band: the share of the screen the fighters stand in while the fight waits and while its blows are told ([left, top, width, height]: the plates are in the corners and the hand is low, so they stand taller than between the old side panels). tags: each move tag's bright and deep colour (none: 平; perform: a 绝招's gold; exert: a 运功's green): the tile's rim and ground, the seal over a pair, the stamp on a spent beat. bars: the brush bars by what they measure, as the status card has them (气 red, 内力 green, 精 gold, 神 blue), the stroke under them (empty), what wounds have taken off the top (worn), what a blow has just taken (lost). forecast: the small seal by the other's name, by CombatForecast.Verdict. emblem: the stroke under the mode's word (a fight to the death, a friendly bout). head_rise: how far over a fighter's feet the seal of their coming move hangs (the scene's units). slip_ms: how long a tile is pointed at before its slip (招式签) opens; name_ms the name's stroke; aim_ms the ink line to the other's opening; deal_ms a tile's rise when the hand is dealt; sink_px how far the hand sinks while blows are told; lag_ms how long the white of a blow's loss waits before it drains; flight_ms how long a pressed tile takes to its beat (none when the feel's beat_fill_ms is 0).",
 		"band": [0.05, 0.1, 0.9, 0.72],

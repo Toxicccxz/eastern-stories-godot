@@ -2494,9 +2494,12 @@ func _update_occlusion() -> void:
 		if actor.visible:
 			nearby.append(actor)
 	nearby.sort_custom(func(a: Node3D,b: Node3D) -> bool: return a.position.distance_squared_to(player)<b.position.distance_squared_to(player))
+	var aside: Dictionary[Node3D, bool] = _stand_aside()
 	for actor: Node3D in nearby:
 		if targets.size() >= VoxelOcclusion.LIMIT:
 			break
+		if aside.has(actor):
+			continue
 		var model := actor.get_child(0) as Node3D
 		# The figure's root stays upright through sitting and falling. Follow the posed
 		# frame and the actual head instead, including a child's shorter proportions.
@@ -2521,6 +2524,26 @@ func _update_occlusion() -> void:
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
 	occlusion.update(camera, targets, axes)
+
+## 战斗界面重做 包 3 (计划四「前景让开」): while a show lends the see-through (a fight under the
+## close lens), whoever stands by in its space or before it gives way as dots like the scenery
+## (VoxelOcclusion.lend_figure()), and is no subject meanwhile; one who has walked clear is put
+## back. Those the show places (its fighters) never. Empty, and no work, outside such a show.
+func _stand_aside() -> Dictionary[Node3D, bool]:
+	var aside: Dictionary[Node3D, bool] = {}
+	if not occlusion.lending():
+		return aside
+	var to_eye: Vector3 = camera.global_basis.z
+	for id: StringName in actors:
+		var actor: Node3D = actors[id]
+		if actor.visible and not _placed.has(id) and occlusion.before_show(actor.position + Vector3.UP * 0.9, to_eye):
+			# (Not one the show is about: VoxelOcclusion.hold_show()'s cast.)
+			occlusion.lend_figure(actor)
+			if occlusion.figure_lent(actor):
+				aside[actor] = true
+		elif occlusion.figure_lent(actor):
+			occlusion.return_figure(actor)
+	return aside
 
 ## A projected click uses the same reach and permission checks as E and the old sprites.
 func _unhandled_input(event: InputEvent) -> void:

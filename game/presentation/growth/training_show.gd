@@ -68,6 +68,8 @@ var _colour: Color = Color.WHITE
 var _clock: float = 0.0
 var _next: float = 0.0
 var _zoom_before: float = -1.0
+## 战斗界面重做 包 3 (计划八.1): the show is seen through the fight's lens (BattleLens.hold()).
+var _lensed: bool = false
 var _limbs: Dictionary[int, Tween] = {}
 var _effects: Array[Node] = []
 var _rng := RandomNumberGenerator.new()
@@ -147,7 +149,14 @@ func begin(view: WorldVoxelView, player_id: StringName, teacher_id: StringName, 
 	_resting = false
 	var training: Dictionary = GrowthFx.training()
 	_zoom_before = view.zoom()
-	view.set_zoom(minf(_zoom_before, float(training.get("zoom", 1.0))), float(training.get("zoom_seconds", 0.0)))
+	# Under the picture interface the fight's lens, near and low, on the one training and the
+	# master; else the old push-in.
+	var figures: Array[Node3D] = [view.actors[player_id] as Node3D]
+	if is_instance_valid(_teacher) and view.actors.has(teacher_id) and (view.actors[teacher_id] as Node3D).visible:
+		figures.append(view.actors[teacher_id] as Node3D)
+	_lensed = BattleLens.hold(view, figures, lens_band(), float(training.get("zoom_seconds", 0.0)))
+	if not _lensed:
+		view.set_zoom(minf(_zoom_before, float(training.get("zoom", 1.0))), float(training.get("zoom_seconds", 0.0)))
 	# A fed drill is a pair's: the two face each other where they stand.
 	if _teacher_strikes and fed(form) and view.actors.has(teacher_id):
 		var between: Vector3 = (view.actors[teacher_id] as Node3D).position - (view.actors[player_id] as Node3D).position
@@ -157,6 +166,18 @@ func begin(view: WorldVoxelView, player_id: StringName, teacher_id: StringName, 
 			_turned = [player_id, teacher_id]
 	_stance()
 	return true
+
+
+## The share of the screen the figures stand in under the lens (battle_stage.json lens.training):
+## over the band the window leaves at the foot.
+static func lens_band() -> Rect2:
+	var band: Array = BattleLens.data().get("training", {}).get("band", [0.1, 0.12, 0.8, 0.66])
+	return Rect2(float(band[0]), float(band[1]), float(band[2]), float(band[3]))
+
+
+## Whether the show is seen through the fight's lens now (tests, kits).
+func lensed() -> bool:
+	return _lensed
 
 
 ## Whether the form `shown` is a school's drill the master feeds (training.drill_pair).
@@ -246,6 +267,9 @@ func end() -> void:
 		for id: StringName in _turned:
 			_view.release_turn(id)
 	_turned.clear()
+	if is_instance_valid(_view) and _lensed:
+		BattleLens.release(_view, float(GrowthFx.training().get("zoom_seconds", 0.0)))
+	_lensed = false
 	if is_instance_valid(_view) and _zoom_before > 0.0:
 		_view.set_zoom(_zoom_before, float(GrowthFx.training().get("zoom_seconds", 0.0)))
 	_view = null
