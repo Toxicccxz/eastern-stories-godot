@@ -24,6 +24,13 @@ extends RefCounted
 ## it had 退了. Their cards say `leave` now too (the one who keeps the 卜风签 lets it fall first), and
 ## the rule asks it of every spawn the story stands there (not a room's own people, whom a reset makes
 ## anew) whose fall writes a mark and whose NPC falls on whoever comes by.
+##
+## DECISIONS「退场的话」 (owner 2026-12-24「都照推荐」): nobody goes without a word. Every card that leaves
+## tells a `line`, and one that stands somewhere as several a `line_many`; as the fight ends each kind
+## of those who go is told once, in the form for one or for several (every fight here looks:
+## _told_once()). `run_parting` (the suite spared_parting_test): the 尚书府's 信使 and the 地牢's day
+## jailer let their own letter and key fall when spared and go; the card of one lying there says
+## 放过后会离开.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
@@ -77,6 +84,18 @@ const KEEPER: StringName = &"native.npc.niling_wind_diviner_head"
 const ALTAR: StringName = &"lancheng.diviner_altar"
 const TOLL_PINES: StringName = &"oldpine.south_slope.pines"
 const TOLL_AWAY: StringName = &"oldpine.south_slope.terraces"
+## Those who let their own thing fall as they are spared and go (`run_parting`): where they stand, the
+## marks of their stage, what falls, the mark their fall writes either way, a way out of their room
+## (`bars`: one the jailer barred as long as he stood there), the mood in which 放过 leaves them as
+## they were (`not_in_mood`).
+const COURIER: Dictionary = {
+	"label": "信使", "zone": &"city.shangshu.xiaowu", "point": &"city.shangshu.xiaowu.courier.1", "marks": ["湖底一章"],
+	"card": &"native.npc.niling_courier", "item": &"native:city/courier_letter", "mark": "小屋的信使倒了",
+}
+const WARD: Dictionary = {
+	"label": "白天的狱卒", "zone": &"niling.corridor", "point": &"niling.corridor.ward.1", "marks": ["林忌说了地牢"], "undercover": true,
+	"card": &"native.npc.niling_jailer_ward", "item": &"native:niling/cell_key", "bars": &"niling.cell_huo", "not_in_mood": "drunk",
+}
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -105,6 +124,21 @@ func run_staged(tree: SceneTree) -> Dictionary[String, Variant]:
 	return await _run(tree, parts)
 
 
+## DECISIONS「退场的话」 (spared_parting_test runs it): what the cards and the loader say of parting words;
+## the 信使 and the day jailer, each spared (their own thing falls, they go and it is told), spared and
+## dead after all (no second one), the 信使 finished as before; the day jailer dead drunk, whom 放过
+## leaves as he was; of two 汉子 one finished and one spared (told of one), with the card of the one
+## lying there.
+func run_parting(tree: SceneTree) -> Dictionary[String, Variant]:
+	_test_parting_cards()
+	_test_parting_rule()
+	return await _run(tree, [
+		_test_lets_fall.bind(COURIER, "spared"), _test_lets_fall.bind(COURIER, "dies"), _test_lets_fall.bind(COURIER, "finished"),
+		_test_lets_fall.bind(WARD, "spared"), _test_lets_fall.bind(WARD, "dies"), _test_drunk_stays,
+		_test_one_of_two,
+	])
+
+
 ## Each part in a world of its own, asked 了结 / 放过 as the shipped game asks.
 func _run(tree: SceneTree, parts: Array[Callable]) -> Dictionary[String, Variant]:
 	var before: int = BattlePace.after_knockout
@@ -119,8 +153,8 @@ func _run(tree: SceneTree, parts: Array[Callable]) -> Dictionary[String, Variant
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## The seven cards say it, with no line (庾家's steward is no summoned one: he stands on the street with the
-## three his word calls); every other one called out to be beaten says where it goes.
+## The seven cards say it, each with what is told as it goes (庾家's steward is no summoned one: he stands on
+## the street with the three his word calls); every other one called out to be beaten says where it goes.
 func _test_cards() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	for id: StringName in [
@@ -128,7 +162,7 @@ func _test_cards() -> void:
 		&"native.npc.yu_henchman", &"native.npc.yu_steward", &"native.npc.road_robber", &"native.npc.niling_taoist_lake",
 	]:
 		var hooks: NpcHooks = catalog.npc(id).hooks()
-		_check(hooks != null and hooks.spared_leave and hooks.spared_line.is_empty() and hooks.spared_mark.is_empty() and hooks.spared_mood.is_empty(), "%s: spared, gone with the fight, nothing else" % id)
+		_check(hooks != null and hooks.spared_leave and not hooks.spared_line.is_empty() and hooks.spared_mark.is_empty() and hooks.spared_mood.is_empty() and hooks.spared_drop.is_empty(), "%s: spared, gone with the fight and a word of it, nothing else" % id)
 	var called: Array[StringName] = []
 	var stays: Array[StringName] = []
 	for spawn: NpcSpawnDefinition in catalog.spawns():
@@ -153,14 +187,14 @@ func _test_cards() -> void:
 ## The loader refuses a card that says nothing (as it refuses any other wrong record).
 func _test_rule() -> void:
 	var said: Array[bool] = []
-	for spared: Variant in [null, {"mark": "武官被放过"}, {"leave": true}, {"leave": false}]:
+	for spared: Variant in [null, {"mark": "武官被放过"}, {"leave": true, "line": "武官走了。"}, {"leave": false}]:
 		said.append(_refused({"summoned": true, "cleared_mark": "武官倒了"}, spared))
 	_check(said == [true, true, false, false], "summoned, a cleared_mark, no until: `spared.leave` said or refused: %s" % [said])
 	_check(not _refused({"cleared_mark": "武官倒了"}, null), "one who stands there from the start (a resident) need not say")
 	_check(not _refused({"summoned": true}, null), "one called in who clears nothing and falls on nobody (one to stand beside the player) need not say")
 	# No mark of their own, and they fall on whoever comes by (福林大街's 打手, the road's 汉子): the same.
 	said.clear()
-	for spared: Variant in [null, {"mark": "打手被放过"}, {"leave": true}, {"leave": false}]:
+	for spared: Variant in [null, {"mark": "打手被放过"}, {"leave": true, "line": "打手走了。"}, {"leave": false}]:
 		said.append(_refused({"summoned": true}, spared, true))
 	_check(said == [true, true, false, false], "summoned, falls on the player, no until: `spared.leave` said or refused: %s" % [said])
 	_check(not _refused({}, null, true), "one who falls on the player from where they always stand (a resident) need not say")
@@ -173,8 +207,9 @@ func _test_rule() -> void:
 	_check(errors.is_empty() and leaves != null and not leaves.spared_leave_said, "a mark alone says nothing of leaving")
 
 
-func _refused(spawn_fields: Dictionary, spared: Variant, falls_on_player: bool = false, said: String = "is called out to be beaten") -> bool:
+func _refused(spawn_fields: Dictionary, spared: Variant, falls_on_player: bool = false, said: String = "is called out to be beaten", card: Dictionary = {}) -> bool:
 	var npc: Dictionary = {"id": "t.officer", "legacy_source": "t/officer.c", "name": "武官", "aliases": ["officer"]}
+	npc.merge(card)
 	if falls_on_player:
 		npc["capabilities"] = [String(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE)]
 	if spared != null:
@@ -187,16 +222,16 @@ func _refused(spawn_fields: Dictionary, spared: Variant, falls_on_player: bool =
 	return builder.errors().any(func(error: String) -> bool: return error.begins_with("t.spawns[0].npc: 't.officer' %s" % said))
 
 
-## The eight cards of the story's own fights say it; none tells a line but the one who keeps the 卜风签, who
-## lets it fall as he goes. And every spawn the story stands there whose fall writes a mark and whose NPC
-## falls on whoever comes by says where it goes: two stay where they fell.
+## The eight cards of the story's own fights say it, each with what is told as it goes; only the one who
+## keeps the 卜风签 lets something fall. And every spawn the story stands there whose fall writes a mark and
+## whose NPC falls on whoever comes by says where it goes: two stay where they fell.
 func _test_staged_cards() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	for id: StringName in STAGED_CARDS:
 		var hooks: NpcHooks = catalog.npc(id).hooks()
 		var keeper: bool = id == &"native.npc.niling_wind_diviner_head"
 		_check(hooks != null and hooks.spared_leave and hooks.spared_mark.is_empty() and hooks.spared_mood.is_empty(), "%s: spared, gone with the fight" % id)
-		_check(hooks != null and hooks.spared_line.is_empty() != keeper and (hooks.spared_drop == SLIP if keeper else hooks.spared_drop.is_empty()), "%s: %s" % [id, "the 卜风签 falls, and it is told" if keeper else "no line, nothing let fall"])
+		_check(hooks != null and not hooks.spared_line.is_empty() and (hooks.spared_drop == SLIP if keeper else hooks.spared_drop.is_empty()), "%s: %s" % [id, "the 卜风签 falls, and it is told" if keeper else "a word of its going, nothing let fall"])
 	var staged: Array[StringName] = []
 	var stays: Array[StringName] = []
 	for spawn: NpcSpawnDefinition in catalog.spawns():
@@ -224,7 +259,7 @@ func _test_staged_rule() -> void:
 	var room: String = "native: t" # the story's own spawn; an ES2 room's is a resident once it is staged
 	var stage: Dictionary = {"legacy_room": room, "cleared_mark": "鬼卒退了", "present": {"mark": "来了"}, "until": {"mark": "鬼卒退了"}}
 	var said: Array[bool] = []
-	for spared: Variant in [null, {"mark": "鬼卒被放过"}, {"leave": true}, {"leave": false}]:
+	for spared: Variant in [null, {"mark": "鬼卒被放过"}, {"leave": true, "line": "鬼卒退了。"}, {"leave": false}]:
 		said.append(_refused(stage, spared, true, asked))
 	_check(said == [true, true, false, false], "on the stage, a cleared_mark, falls on the player: `spared.leave` said or refused: %s" % [said])
 	for fields: Dictionary in [
@@ -257,6 +292,7 @@ func _test_site(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state.marks.get("工地的武官倒了", 0) == 1, "工地: the gate's mark is written all the same")
 	_check(_gone(map, foes, OFFICERS), "工地: the six are gone with the fight: %s" % [_states(foes)])
 	_check(riders.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map), "工地: the riders ride home as before")
+	_beside_told_once(session, &"native.npc.huaiyang_rider", riders.size(), "工地")
 	# The 枷锁: its words say neither that they died nor that they lie there.
 	var act: ActService = map.service(&"guanbei.sheds.shackles") as ActService
 	if not await MapPlaces.drive_to_zone(tree, map, SHEDS):
@@ -335,6 +371,8 @@ func _test_shield_yard(tree: SceneTree, session: WorldSessionController) -> void
 	_check(foes.size() == 4, "铁盾会: the four with their swords out")
 	await _spare_all(tree, session, hall, foes, "铁盾会")
 	_check(state.marks.get("冯禄的浪人倒了", 0) == 1 and _gone(hall, foes, RONIN), "铁盾会: the mark written, the four gone: %s" % [_states(foes)])
+	_check(hall.npcs.standing_of(&"fanfang.shield_yard.swordsmen_beside").is_empty(), "铁盾会: the three who stood beside the player are gone home")
+	_beside_told_once(session, &"native.npc.shield_swordsman", 3, "铁盾会")
 	_check(await MapPlaces.drive(tree, hall, MapPlaces.service_spot(hall, &"fanfang.shield_yard.papers")) and papers.in_reach(), "铁盾会: at the papers again")
 	papers.interact()
 	await _settle(tree)
@@ -383,7 +421,7 @@ func _test_steward(tree: SceneTree, session: WorldSessionController) -> void:
 	if town == null or steward == null:
 		return
 	var hooks: NpcHooks = steward.definition().hooks()
-	_check(hooks != null and hooks.spared_leave and hooks.spared_line.is_empty(), "管事: his card says he leaves when spared, with no line")
+	_check(hooks != null and hooks.spared_leave and not hooks.spared_line.is_empty() and hooks.spared_line_many.is_empty(), "管事: his card says he leaves when spared, and tells it of the one of him")
 	# TEST-ONLY: what his 动手 does (the scene's last call asks for 陈显祖 beside the player): the three called
 	# in, his mood.
 	var foes: Array[NpcRuntimeState] = town.summon(HENCHMEN)
@@ -590,6 +628,318 @@ func _test_slip_once(tree: SceneTree, session: WorldSessionController, dies: boo
 	_check(state.marks.get("卜风坛的领头倒了", 0) == 1 and state.marks.get("卜风坛的道士倒了", 0) == 1, "%s: both marks are written" % label)
 
 
+## Every card that leaves when spared tells it, and one that stands somewhere as several tells it of
+## several; the four 鬼卒 cards tell the same, so 鬼卒 of two cards going together are told once.
+func _test_parting_cards() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var leaving: int = 0
+	for npc: NpcDefinition in catalog.npcs():
+		var hooks: NpcHooks = npc.hooks()
+		if hooks == null or not hooks.spared_leave:
+			continue
+		leaving += 1
+	_check(leaving >= 32, "the cards that leave when spared (each with its line: the loader asks): %d" % leaving)
+	var several: Dictionary[StringName, bool] = {}
+	for spawn: NpcSpawnDefinition in catalog.spawns():
+		var hooks: NpcHooks = catalog.npc(spawn.npc_definition_id).hooks()
+		if spawn.quantity < 2 or hooks == null or not hooks.spared_leave:
+			continue
+		several[spawn.npc_definition_id] = true
+		_check(not hooks.spared_line_many.is_empty() and hooks.spared_line_many != hooks.spared_line, "%s (%d of %s): told of several in its own words" % [spawn.spawn_id, spawn.quantity, spawn.npc_definition_id])
+	_check(several.size() >= 15 and several.has(&"native.npc.slope_digger") and not several.has(&"native.npc.yu_steward"), "the cards that stand as several: %s" % [several.keys()])
+	var ghoul: NpcHooks = catalog.npc(&"native.npc.hell_runner").hooks()
+	for id: StringName in [&"native.npc.hell_runner_finale", &"native.npc.hell_runner_tomb", &"native.npc.tomb_night_ghoul"]:
+		var hooks: NpcHooks = catalog.npc(id).hooks()
+		_check(hooks.spared_line == ghoul.spared_line and hooks.spared_line_many == ghoul.spared_line_many, "%s tells what every 鬼卒 tells" % id)
+	for who: Dictionary in [COURIER, WARD]:
+		var hooks: NpcHooks = catalog.npc(who["card"]).hooks()
+		_check(hooks != null and hooks.spared_leave and hooks.spared_drop == who["item"] and hooks.spared_mark == String(who.get("mark", "")) and not hooks.spared_line.is_empty(), "%s: spared, its thing falls and it goes, told" % who["label"])
+		_check(hooks != null and hooks.die_item_id.is_empty(), "%s: it is the one it carries that falls (no die_carries)" % who["label"])
+		_check(hooks != null and hooks.spared_not_in_mood == String(who.get("not_in_mood", "")), "%s: the mood in which 放过 leaves him as he was: 「%s」" % [who["label"], "" if hooks == null else hooks.spared_not_in_mood])
+
+
+## The reader and the loader ask for the words.
+func _test_parting_rule() -> void:
+	var errors: Array[String] = []
+	NpcHooks.from_record(ContentRecordReader.new({"spared": {"leave": true}}, "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("leave tells a line"), "`leave` with no `line` is refused: %s" % [errors])
+	errors.clear()
+	NpcHooks.from_record(ContentRecordReader.new({"spared": {"mark": "m", "line_many": "都走了。"}}, "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("line_many goes with line"), "`line_many` with no `line` is refused: %s" % [errors])
+	errors.clear()
+	var one: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"spared": {"leave": true, "line": "走了。"}}, "t", errors))
+	var both: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"spared": {"leave": true, "line": "走了。", "line_many": "都走了。"}}, "t", errors))
+	_check(errors.is_empty() and one != null and both != null, "a line, and a line of several, read: %s" % [errors])
+	if one != null and both != null:
+		_check(both.parting_line(1) == "走了。" and both.parting_line(2) == "都走了。" and both.parting_line(6) == "都走了。", "of one the line, of two or more the line of several")
+		_check(one.parting_line(1) == "走了。" and one.parting_line(3) == "走了。", "a card with no line of several tells its line once")
+	errors.clear()
+	var moody: Dictionary = {"moods": {"drunk": {"title": "醉倒在地"}}}
+	NpcHooks.from_record(ContentRecordReader.new(moody.merged({"spared": {"leave": true, "line": "走了。", "not_in_mood": "asleep"}}), "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("not_in_mood 'asleep' is none of its moods"), "`not_in_mood` of a mood it has not is refused: %s" % [errors])
+	errors.clear()
+	NpcHooks.from_record(ContentRecordReader.new(moody.merged({"spared": {"mark": "m", "only_in_mood": "drunk", "not_in_mood": "drunk"}}), "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("name the same mood"), "only in and not in the same mood is refused: %s" % [errors])
+	errors.clear()
+	var sober: NpcHooks = NpcHooks.from_record(ContentRecordReader.new(moody.merged({"spared": {"leave": true, "line": "走了。", "not_in_mood": "drunk"}}), "t", errors))
+	_check(errors.is_empty() and sober != null and sober.spared_not_in_mood == "drunk", "`not_in_mood` of one of its moods is read: %s" % [errors])
+	# Those who fight beside the player: the same of their going home.
+	errors.clear()
+	NpcHooks.from_record(ContentRecordReader.new({"fights_beside_player": true, "fights_beside_leaves_many": "都回去了。"}, "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("goes with fights_beside_leaves"), "a helper's line of several with no line is refused: %s" % [errors])
+	errors.clear()
+	NpcHooks.from_record(ContentRecordReader.new({"fights_beside_leaves_many": "都回去了。"}, "t", errors))
+	_check(errors.size() == 1 and errors[0].contains("only one that fights beside the player"), "... and on one who does not fight beside the player: %s" % [errors])
+	errors.clear()
+	var plain: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"fights_beside_player": true}, "t", errors))
+	var rider: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"fights_beside_player": true, "fights_beside_leaves": "{npc}回去了。"}, "t", errors))
+	var riders: NpcHooks = NpcHooks.from_record(ContentRecordReader.new({"fights_beside_player": true, "fights_beside_leaves": "{npc}回去了。", "fights_beside_leaves_many": "都回去了。"}, "t", errors))
+	_check(errors.is_empty() and plain != null and rider != null and riders != null, "a helper with no line, a line, a line of several: read: %s" % [errors])
+	if plain != null and rider != null and riders != null:
+		_check(riders.beside_parting_line(1) == "{npc}回去了。" and riders.beside_parting_line(2) == "都回去了。" and riders.beside_parting_line(6) == "都回去了。", "helpers: of one the line, of two or more the line of several")
+		_check(rider.beside_parting_line(1) == "{npc}回去了。" and rider.beside_parting_line(3) == "{npc}回去了。" and plain.beside_parting_line(1).is_empty() and plain.beside_parting_line(3).is_empty(), "helpers: with no line of several the line; with none, the plain words")
+	var called: String = "is called here as several and fights beside the player"
+	var beside: Dictionary = {"fights_beside_player": true, "fights_beside_leaves": "{npc}回去了。"}
+	var both_lines: Dictionary = beside.merged({"fights_beside_leaves_many": "都回去了。"})
+	var two_called: Dictionary = {"points": ["p", "q"], "legacy_quantity": 2, "summoned": true}
+	_check(_refused(two_called, null, false, called, beside) and _refused(two_called, null, false, called, {"fights_beside_player": true}), "two called to the player's side with no line of several: refused")
+	_check(not _refused(two_called, null, false, called, both_lines), "... with one: read")
+	_check(not _refused({"summoned": true}, null, false, called, beside) and not _refused({"points": ["p", "q"], "legacy_quantity": 2}, null, false, called, beside), "one called alone, or two who stand there uncalled, need none")
+	var asked: String = "stands here as several and leaves when spared"
+	var two: Dictionary = {"points": ["p", "q"], "legacy_quantity": 2}
+	_check(_refused(two, {"leave": true, "line": "走了。"}, false, asked), "two of a card that leaves with no line of several: refused")
+	_check(not _refused(two, {"leave": true, "line": "走了。", "line_many": "都走了。"}, false, asked), "... with one: read")
+	_check(not _refused({}, {"leave": true, "line": "走了。"}, false, asked), "one of them alone needs none")
+	_check(not _refused(two, {"leave": false}, false, asked) and not _refused(two, {"mark": "m"}, false, asked) and not _refused(two, null, false, asked), "nor two who stay where they fell")
+
+
+## One who carries a thing the story needs (WHO: the 尚书府's 信使 and his 密信, the 地牢's day jailer and
+## his key) falls on the player and is knocked down. `fate`:
+## - "spared": the thing he carries lies at his feet as the choice is made (his own: none is left on
+##   him), the mark is written; with the fight he is gone for good and it is told, once; a hundred and
+##   fifty seconds on nobody has got up; the way he barred is free; the thing is picked up.
+## - "dies": spared, then struck again as he lies there: dead, and still one on the ground.
+## - "finished": 了结 — as before this package (the 信使 goes up in smoke, his letter on the floor).
+## Before, spared, he kept it, lay there, came to and fell on the player again: only killing him gave it.
+func _test_lets_fall(tree: SceneTree, session: WorldSessionController, who: Dictionary, fate: String) -> void:
+	var label: String = "%s（%s）" % [who["label"], fate]
+	var item: StringName = who["item"]
+	var zone_id: StringName = who["zone"]
+	var state: CharacterState = session.player_runtime().state
+	var found: Array = await _on_stage(tree, session, who, label)
+	if found.is_empty():
+		return
+	var map: WorldMapController = found[0]
+	var npc: NpcRuntimeState = found[1]
+	var in_world: int = _in_world(session, item)
+	var bars: StringName = who.get("bars", &"")
+	if not bars.is_empty():
+		_check(map._exit_refusal(zone_id, bars) != null, "%s: on his feet he bars the way into %s" % [label, bars])
+	if not await _knocked_down(tree, session, map, npc, label):
+		return
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	var hooks: NpcHooks = npc.definition().hooks()
+	if fate == "finished":
+		_check(coordinator.finish_downed(npc.character_id), "%s: 了结" % label)
+	else:
+		_check(coordinator.spare_downed(npc.character_id), "%s: 放过" % label)
+		_check(_lying(session, map, item) == 1 and _carried_by(session, map, npc, item) == 0, "%s: his own %s lies at his feet, none left on him (%d on the ground, %d on him)" % [label, item, _lying(session, map, item), _carried_by(session, map, npc, item)])
+		if who.has("mark"):
+			_check(state.marks.get(who["mark"], 0) == 1, "%s: 「%s」 is written as he is spared" % [label, who["mark"]])
+		if fate == "dies":
+			npc.character_state.vitality.current = -1 # TEST-ONLY: struck again as he lies there
+			coordinator.advance_scheduler(0.0)
+	var rounds: int = 0
+	while coordinator.has_active_encounter() and rounds < 40:
+		coordinator.advance_scheduler(1.0)
+		rounds += 1
+	session.shared_ui().dismiss_current_panel()
+	await _settle(tree)
+	session.record_journal()
+	_check(not coordinator.has_active_encounter(), "%s: the fight is over (%d rounds)" % [label, rounds])
+	var lines: Array[String] = session.shared_ui().log_lines()
+	if fate == "spared":
+		_check(not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE), "%s: gone with the fight, for good: %s" % [label, _states([npc])])
+		_check(_times(lines, hooks.spared_line) == 1, "%s: his going is told once: %s" % [label, lines.slice(-4)])
+	else:
+		_check(npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD and not npc.has_flag(NpcDefinition.FLAG_GONE), "%s: he is dead, he did not walk off: %s" % [label, _states([npc])])
+		_check(_times(lines, hooks.spared_line) == 0, "%s: nothing is told of his going" % label)
+		if who.has("mark"):
+			_check(state.marks.get(who["mark"], 0) == 1, "%s: 「%s」 is written" % [label, who["mark"]])
+	# His own, whatever became of him: on the ground (one 了结 who leaves a corpse keeps it on his body),
+	# and none made — as many in the whole world as before the fight.
+	var on_ground: int = _lying(session, map, item)
+	_check(on_ground == (1 if fate != "finished" or hooks.vanishes else 0), "%s: one %s on the ground: %d" % [label, item, on_ground])
+	_check(_in_world(session, item) == in_world, "%s: no %s was made: %d in the world, %d before the fight" % [label, item, _in_world(session, item), in_world])
+	if not bars.is_empty():
+		_check(map._exit_refusal(zone_id, bars) == null, "%s: the way into %s is free" % [label, bars])
+	if fate != "spared":
+		return
+	await _pass(tree, session, 150)
+	_check(not coordinator.has_active_encounter() and not npc.exists_in_map, "%s: 150 s on, nobody has got up" % label)
+	var lying: StringName = map.floor_item_of(item, zone_id)
+	var view: WorldFloorItemView = null if lying.is_empty() else map.floor_items.floor_item_view(lying)
+	var beside: bool = view != null and map.place_player(zone_id, MapPlaces.spot(map, zone_id, view.global_position, 48.0))
+	await tree.physics_frame
+	await tree.physics_frame
+	_check(beside and map.select_floor_item(lying) and map.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN, "%s: the %s picked up" % [label, item])
+	_check(session.player_held_item_ids().get(item, false) == true and _lying(session, map, item) == 0, "%s: in the player's hands, none left on the ground" % label)
+	MapPlaces.enter(session, &"snow.square", &"snow.square.inn_entry") # TEST-ONLY: away
+	await _settle(tree)
+	map = MapPlaces.enter(session, zone_id, who["point"]) # TEST-ONLY: and back onto his stage
+	await _settle(tree)
+	_check(not await _fight_comes(tree, session, map) and (MapPlaces.npc_at(session, who["point"]) == null or not MapPlaces.npc_at(session, who["point"]).exists_in_map), "%s: back from another map, he is not there" % label)
+
+
+## The day jailer dead drunk (the wine, or the 蒙汗药 in his jar: mood `drunk`) is as he was before this
+## package: the story has the key off his belt already, and he scrambles nowhere (`spared.not_in_mood`).
+## Knocked down, his card says when he comes to; spared, nothing falls, he keeps what he carries,
+## nothing is told and he lies where he fell.
+func _test_drunk_stays(tree: SceneTree, session: WorldSessionController) -> void:
+	var label: String = "醉倒的狱卒"
+	var item: StringName = WARD["item"]
+	var found: Array = await _on_stage(tree, session, WARD, label)
+	if found.is_empty():
+		return
+	var map: WorldMapController = found[0]
+	var npc: NpcRuntimeState = found[1]
+	var hooks: NpcHooks = npc.definition().hooks()
+	_check(npc.spared_hooks() == hooks, "%s: sober, 放过 would change him" % label)
+	npc.put_in_mood(hooks.moods["drunk"]) # TEST-ONLY: as the wine leaves him
+	session.player_runtime().state.marks["灌醉了狱卒"] = 1 # TEST-ONLY
+	_check(npc.has_flag(&"mood/drunk") and npc.spared_hooks() == null, "%s: drunk, 放过 changes nothing of him" % label)
+	var in_world: int = _in_world(session, item)
+	if not await _knocked_down(tree, session, map, npc, label):
+		return
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
+	ui.refresh_projection()
+	await tree.process_frame
+	ui._present_participants()
+	var index: int = ui._shown_participants.find(npc.character_id)
+	var card: BattleParticipantCard = null if index < 0 else ui._cards[index]
+	var shown: String = "" if card == null else card.status_text()
+	_check(shown.begins_with("昏迷 · 约 ") and shown.ends_with(" 秒后醒来"), "%s: his card says when he comes to: %s" % [label, shown])
+	if card != null:
+		_check(not card.spare_button.tooltip_text.contains("就走"), "%s: 放过 does not say he goes: %s" % [label, card.spare_button.tooltip_text])
+	_check(coordinator.spare_downed(npc.character_id), "%s: 放过" % label)
+	_check(_lying(session, map, item) == 0 and _carried_by(session, map, npc, item) == 1, "%s: nothing falls, his %s stays on him (%d on the ground, %d on him)" % [label, item, _lying(session, map, item), _carried_by(session, map, npc, item)])
+	_check(not npc.has_flag(NpcDefinition.FLAG_LEAVES_WHEN_FREE) and not npc.has_flag(NpcDefinition.FLAG_DROPPED_WHEN_SPARED), "%s: neither marked to go nor as having dropped it" % label)
+	var rounds: int = 0
+	while coordinator.has_active_encounter() and rounds < 40:
+		coordinator.advance_scheduler(1.0)
+		rounds += 1
+	session.shared_ui().dismiss_current_panel()
+	await _settle(tree)
+	_check(not coordinator.has_active_encounter(), "%s: the fight is over (%d rounds)" % [label, rounds])
+	_check(npc.exists_in_map and not npc.has_flag(NpcDefinition.FLAG_GONE) and npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "%s: he lies where he fell: %s" % [label, _states([npc])])
+	_check(_times(session.shared_ui().log_lines(), hooks.spared_line) == 0, "%s: nothing is told of his going" % label)
+	_check(_lying(session, map, item) == 0 and _in_world(session, item) == in_world, "%s: no %s lies there, none was made" % [label, item])
+
+
+## `who` on his stage, none of his thing in the player's hands: [map, npc], or nothing when he is not there.
+func _on_stage(tree: SceneTree, session: WorldSessionController, who: Dictionary, label: String) -> Array:
+	var item: StringName = who["item"]
+	var state: CharacterState = session.player_runtime().state
+	if who.get("undercover", false):
+		# TEST-ONLY: 卧底 A delivered (第三章's jailers are off the passage), 第三章's own key set aside.
+		StoryFixtures.niling_delivered(session, "night")
+		(session.active_map() as WorldMapController).acts.take_from_player(item)
+	for mark: String in who["marks"]:
+		state.marks[mark] = 1 # TEST-ONLY: his stage (the spawn's `present`)
+	session.record_journal()
+	_check(session.player_held_item_ids().get(item, false) != true, "%s: the player holds no %s" % [label, item])
+	var map: WorldMapController = MapPlaces.enter(session, who["zone"], who["point"]) # TEST-ONLY
+	await _settle(tree)
+	var npc: NpcRuntimeState = MapPlaces.npc_at(session, who["point"])
+	_check(map != null and npc != null and npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and npc.definition().definition_id == who["card"], "%s: he is there" % label)
+	if map == null or npc == null or not npc.exists_in_map:
+		return []
+	_check(_carried_by(session, map, npc, item) == 1 and _lying(session, map, item) == 0, "%s: he carries one %s, none lies there" % [label, item])
+	return [map, npc]
+
+
+## `npc` falls on the player and is knocked down: whether 了结 / 放过 is asked of him.
+func _knocked_down(tree: SceneTree, session: WorldSessionController, map: WorldMapController, npc: NpcRuntimeState, label: String) -> bool:
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	player.state.vitality = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.essence = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.progression.combat_experience = 10000000 # TEST-ONLY
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	_check(await _fight_comes(tree, session, map), "%s: he falls on the player" % label)
+	if not coordinator.has_active_encounter():
+		return false
+	coordinator.set_manual_turns(false) # TEST-ONLY
+	npc.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
+	coordinator.advance_scheduler(0.0)
+	var asked: bool = coordinator.held_victims().has(npc.character_id)
+	_check(asked, "%s: he falls, 了结 / 放过 is asked" % label)
+	return asked
+
+
+## Two of a kind (the 碎石小路's 汉子), one finished and one spared: the one who goes is told of one.
+## And the card of one lying there who will go says so, where another's says when they come to.
+func _test_one_of_two(tree: SceneTree, session: WorldSessionController) -> void:
+	var map: WorldMapController = MapPlaces.enter(session, &"canyon.road", &"canyon.road.robber.1") # TEST-ONLY
+	await _settle(tree)
+	var foes: Array[NpcRuntimeState] = map.summon(ROBBERS)
+	_check(foes.size() == 2, "两个汉子: called in")
+	if foes.size() != 2:
+		return
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	player.state.vitality = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.essence = CharacterResourceState.new(1000000, 1000000, 1000000) # TEST-ONLY
+	player.state.progression.combat_experience = 10000000 # TEST-ONLY
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	_check(await _fight_comes(tree, session, map), "两个汉子: they fall on the player")
+	if not coordinator.has_active_encounter():
+		return
+	coordinator.set_manual_turns(false) # TEST-ONLY
+	for foe: NpcRuntimeState in foes:
+		foe.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
+		coordinator.advance_scheduler(0.0)
+	_check(foes.all(func(foe: NpcRuntimeState) -> bool: return coordinator.held_victims().has(foe.character_id)), "两个汉子: both down, both asked")
+	# The card of one who goes when spared.
+	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
+	ui.refresh_projection()
+	await tree.process_frame
+	ui._present_participants()
+	var index: int = ui._shown_participants.find(foes[0].character_id)
+	var card: BattleParticipantCard = null if index < 0 else ui._cards[index]
+	_check(card != null and card.choice_row.visible, "两个汉子: the card asks")
+	if card != null:
+		_check(card.status_text() == "昏迷 · 放过后会离开", "the card of one who goes: 昏迷 · 放过后会离开: " + card.status_text())
+		_check(card.spare_button.tooltip_text.begins_with("放") and card.spare_button.tooltip_text.ends_with("劫道的汉子就走，不再回来。") and card.spare_button.tooltip_text.contains("一条生路：你这一方不再出手，打完这一仗"), "放过 says he goes: " + card.spare_button.tooltip_text)
+		_check(card.spare_button.text == "放过" and card.finish_button.text == "了结", "the buttons as ever")
+	_check(coordinator.finish_downed(foes[0].character_id), "两个汉子: the first 了结")
+	var blows: int = 0
+	while foes[0].life_status != CharacterRuntimeLifeStatus.Value.DEAD and coordinator.has_active_encounter() and blows < 20:
+		coordinator.advance_scheduler(1.0)
+		blows += 1
+	_check(foes[0].life_status == CharacterRuntimeLifeStatus.Value.DEAD and coordinator.held_victims().has(foes[1].character_id), "两个汉子: the first dead (%d rounds), the second still lies there" % blows)
+	_check(coordinator.spare_downed(foes[1].character_id), "两个汉子: the second 放过")
+	var rounds: int = 0
+	while coordinator.has_active_encounter() and rounds < 30:
+		coordinator.advance_scheduler(1.0)
+		rounds += 1
+	session.shared_ui().dismiss_current_panel()
+	await _settle(tree)
+	var hooks: NpcHooks = foes[1].definition().hooks()
+	var lines: Array[String] = session.shared_ui().log_lines()
+	_check(not coordinator.has_active_encounter() and not foes[1].exists_in_map and foes[1].has_flag(NpcDefinition.FLAG_GONE), "两个汉子: the fight over, the second gone")
+	_check(_times(lines, hooks.spared_line) == 1 and _times(lines, hooks.spared_line_many) == 0, "两个汉子: told of the one who went, not of several: %s" % [lines.slice(-4)])
+
+
+## How many of `definition_id` `npc` carries.
+func _carried_by(session: WorldSessionController, map: WorldMapController, npc: NpcRuntimeState, definition_id: StringName) -> int:
+	var count: int = 0
+	for item_id: StringName in map.inventory_state().direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, npc.character_id)):
+		var item: ItemInstance = session.item_instance_index().resolve(item_id)
+		if item != null and item.item_definition_id == definition_id:
+			count += 1
+	return count
+
+
 ## The fight opens; each foe falls, the card asks, 放过 is taken; the fight ends with the last. Whoever
 ## else of the place fell on the player in the same fight (进门一起上) falls and is spared the same way:
 ## those are returned.
@@ -626,13 +976,66 @@ func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	await _settle(tree)
 	session.record_journal()
 	_check(not coordinator.has_active_encounter(), "%s: the fight is over with the last of them (%d rounds)" % [label, rounds])
+	_told_once(session, foes + joined, label)
 	return joined
+
+
+## DECISIONS「退场的话」: of `spared`, each kind that goes is told once as the fight ends — of several
+## what its card tells of several, of one what it tells of one — and whoever stays is told nothing.
+func _told_once(session: WorldSessionController, spared: Array[NpcRuntimeState], label: String) -> void:
+	var lines: Array[String] = session.shared_ui().log_lines()
+	var kinds: Dictionary[String, Array] = {}
+	for npc: NpcRuntimeState in spared:
+		var hooks: NpcHooks = npc.definition().hooks()
+		if hooks == null or not hooks.spared_leave:
+			continue
+		var kind: String = hooks.spared_line + "|" + hooks.spared_line_many
+		if not kinds.has(kind):
+			kinds[kind] = [hooks, 0]
+		kinds[kind][1] += 1
+	for told: Array in kinds.values():
+		var hooks: NpcHooks = told[0]
+		var count: int = told[1]
+		_check(count == 1 or not hooks.spared_line_many.is_empty(), "%s: %d of a kind went, their card tells it of several: %s" % [label, count, hooks.spared_line])
+		var expected: String = hooks.parting_line(count)
+		var other: String = hooks.spared_line if count > 1 else hooks.spared_line_many
+		_check(_times(lines, expected) == 1, "%s: told once as %d of them go (%d times): %s" % [label, count, _times(lines, expected), expected])
+		_check(other.is_empty() or other == expected or _times(lines, other) == 0, "%s: and not in the form for %s: %s" % [label, "one" if count > 1 else "several", other])
+
+
+## DECISIONS「退场的话」: `count` of the card `card_id` who fought beside the player went home as the fight was
+## won — told once, of several in what their card tells of several, and not once each.
+func _beside_told_once(session: WorldSessionController, card_id: StringName, count: int, label: String) -> void:
+	var definition: NpcDefinition = GameContent.catalog().npc(card_id)
+	var hooks: NpcHooks = definition.hooks()
+	var lines: Array[String] = session.shared_ui().log_lines()
+	var fill: Dictionary = {"npc": definition.display_name}
+	var expected: String = hooks.beside_parting_line(count).format(fill)
+	var other: String = (hooks.fights_beside_leaves if count > 1 else hooks.fights_beside_leaves_many).format(fill)
+	_check(not expected.is_empty() and _times(lines, expected) == 1, "%s: the %d of %s who fought beside the player go home, told once (%d times): %s" % [label, count, card_id, _times(lines, expected), expected])
+	_check(not other.is_empty() and other != expected and _times(lines, other) == 0, "%s: and not in the words for %s (%d times): %s" % [label, "one" if count > 1 else "several", _times(lines, other), other])
+
+
+## How often `text` (its first line) stands in the log.
+static func _times(lines: Array[String], text: String) -> int:
+	var first: String = text.split("\n")[0]
+	return lines.filter(func(line: String) -> bool: return line.contains(first)).size()
 
 
 ## Off the map for good (WorldMapNpcs.leave_for_good()), none of their spawn left standing or lying.
 func _gone(map: WorldMapController, foes: Array[NpcRuntimeState], spawn_id: StringName) -> bool:
 	return not foes.is_empty() and map.npcs.standing_of(spawn_id).is_empty() and foes.all(func(npc: NpcRuntimeState) -> bool:
 		return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE))
+
+
+## How many of `definition_id` there are in the whole world: on anyone, in anything, on any ground.
+func _in_world(session: WorldSessionController, definition_id: StringName) -> int:
+	var count: int = 0
+	for item_id: StringName in session.item_instance_index().snapshot_ids():
+		var item: ItemInstance = session.item_instance_index().resolve(item_id)
+		if item != null and item.item_definition_id == definition_id:
+			count += 1
+	return count
 
 
 ## How many of `definition_id` lie on the map's ground.

@@ -6933,6 +6933,10 @@ msgstr ""
 msgid "{title} {name}"
 msgstr ""
 
+#: core/npcs/npc_hooks.gd
+msgid "only_in_mood and not_in_mood name the same mood: 放过 would never change it"
+msgstr ""
+
 #: core/npcs/npc_inquiry.gd
 msgid "这里"
 msgstr ""
@@ -10312,6 +10316,11 @@ msgstr ""
 msgid "昏迷"
 msgstr ""
 
+#. a battle card's tag for one lying there whom 放过 sends away for good, in place of 约 N 秒后醒来. Keep it short.
+#: presentation/battle/battle_participant_card.gd
+msgid "放过后会离开"
+msgstr ""
+
 #: presentation/battle/battle_participant_card.gd
 msgid "约 {n} 秒后醒来"
 msgstr ""
@@ -10427,6 +10436,11 @@ msgstr ""
 #. hover on 了结: {name} lies unconscious; the next blow of the player's side (theirs or what they called) kills them.
 #: presentation/battle/battle_participant_card.gd
 msgid "了结{name}：下一招就会要了{name}的命。"
+msgstr ""
+
+#. hover on 放过 for one who leaves when spared: nobody on the player's side strikes {name} again; once this fight is over {name} goes and does not come back.
+#: presentation/battle/battle_participant_card.gd
+msgid "放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。"
 msgstr ""
 
 #. hover on 放过: nobody on the player's side strikes {name} again; they lie there and come to on their own.
@@ -72397,6 +72411,22 @@ msgstr ""
 msgid "鬼卒一声不响地散成一股黑烟，钢叉当啷掉在地上。"
 msgstr ""
 
+#. native.npc.hell_runner spared.line
+#. native.npc.hell_runner_tomb spared.line
+#. native.npc.hell_runner_finale spared.line
+#. native.npc.tomb_night_ghoul spared.line
+#: data/niling/npcs.json data/native/npcs.json
+msgid "鬼卒撑着钢叉爬起来，眼眶里两点青火晃了晃，一步一步退远，不见了。"
+msgstr ""
+
+#. native.npc.hell_runner spared.line_many
+#. native.npc.hell_runner_tomb spared.line_many
+#. native.npc.hell_runner_finale spared.line_many
+#. native.npc.tomb_night_ghoul spared.line_many
+#: data/niling/npcs.json data/native/npcs.json
+msgid "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
+msgstr ""
+
 #. native.npc.niling_jailer_keyed long
 #: data/niling/npcs.json
 msgid ""
@@ -72589,6 +72619,11 @@ msgstr ""
 #: data/niling/npcs.json
 msgid ""
 "狱卒道士拔出短剑，吼道：地牢有生人！\n"
+msgstr ""
+
+#. native.npc.niling_jailer_ward spared.line
+#: data/niling/npcs.json
+msgid "狱卒道士捂着肋下爬起来，腰上的钥匙掉了也顾不上捡，手脚并用地爬上石阶去了。"
 msgstr ""
 
 #. native.npc.niling_jailer_dozing long
@@ -72868,6 +72903,16 @@ msgstr ""
 #: data/niling/npcs.json
 msgid ""
 "追杀的道士朝山上喊了一声，风把声音吹散了。\n"
+msgstr ""
+
+#. native.npc.niling_pursuer spared.line
+#: data/niling/npcs.json
+msgid "追杀的道士爬起来，朝山上望了一眼，提着剑沿山路退走了。"
+msgstr ""
+
+#. native.npc.niling_pursuer spared.line_many
+#: data/niling/npcs.json
+msgid "追杀的道士先后爬起来，朝山上望了一眼，提着剑沿山路退走了。"
 msgstr ""
 
 #. native.npc.niling_soldier name
@@ -76161,6 +76206,16 @@ msgid ""
 "白衣武官喝道：兵部办差，拦者死！\n"
 msgstr ""
 
+#. native.npc.site_officer_fighting spared.line
+#: data/guanbei/npcs.json
+msgid "白衣武官爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr ""
+
+#. native.npc.site_officer_fighting spared.line_many
+#: data/guanbei/npcs.json
+msgid "白衣武官先后爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
+msgstr ""
+
 #. native.npc.night_watch name
 #. native.npc.night_watch_fighting name
 #: data/guanbei/npcs.json
@@ -76195,6 +76250,16 @@ msgstr ""
 #: data/guanbei/npcs.json
 msgid ""
 "守夜武官喝道：王府的人？！\n"
+msgstr ""
+
+#. native.npc.night_watch_fighting spared.line
+#: data/guanbei/npcs.json
+msgid "守夜武官捂着肋下爬起来，往火堆那边看了一眼，摸着黑走了。"
+msgstr ""
+
+#. native.npc.night_watch_fighting spared.line_many
+#: data/guanbei/npcs.json
+msgid "守夜武官先后爬起来，往火堆那边看了一眼，摸着黑走了。"
 msgstr ""
 
 #. native.npc.site_corvee title
@@ -76337,6 +76402,11 @@ msgstr ""
 #. native.npc.huaiyang_rider fights_beside_leaves
 #: data/guanbei/npcs.json
 msgid "{npc}收了刀，拨转马头走了。"
+msgstr ""
+
+#. native.npc.huaiyang_rider fights_beside_leaves_many
+#: data/guanbei/npcs.json
+msgid "王府骑兵先后收了刀，拨转马头走了。"
 msgstr ""
 
 #. native.npc.huaiyang_rider chat_msg_combat
@@ -78446,6 +78516,16 @@ msgstr ""
 msgid "回来了。剑没卖。会首说他做得对。"
 msgstr ""
 
+#. native.npc.shield_swordsman fights_beside_leaves
+#: data/fanfang/npcs.json
+msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr ""
+
+#. native.npc.shield_swordsman fights_beside_leaves_many
+#: data/fanfang/npcs.json
+msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
+msgstr ""
+
 #. native.npc.old_sevi name
 #. native.npc.livia inquiry topic
 #: data/fanfang/npcs.json
@@ -79558,6 +79638,16 @@ msgstr ""
 #: data/fanfang/npcs.json
 msgid ""
 "一个戴斗笠的倭人，刀已经出了鞘，窄而弯的刀身贴着小臂。\n"
+msgstr ""
+
+#. native.npc.ronin_fighting spared.line
+#: data/fanfang/npcs.json
+msgid "浪人拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
+msgstr ""
+
+#. native.npc.ronin_fighting spared.line_many
+#: data/fanfang/npcs.json
+msgid "浪人先后拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。"
 msgstr ""
 
 #. native.npc.old_ronin name
@@ -83510,6 +83600,11 @@ msgstr ""
 msgid "信使一声不响地散成一股黑烟，一封信飘落在地上。"
 msgstr ""
 
+#. native.npc.niling_courier spared.line
+#: data/imperial/npcs.json
+msgid "信使挣起身来，摸着墙撞出门去了。一封信从他怀里掉出来，落在地上。"
+msgstr ""
+
 #. native.npc.yu_zijian_accused calls.steps.line
 #: data/imperial/npcs.json
 msgid ""
@@ -84304,6 +84399,16 @@ msgstr ""
 #: data/lancheng/npcs.json
 msgid ""
 "卜风道士朝坛上喊：有人来抢剑了！\n"
+msgstr ""
+
+#. native.npc.niling_wind_diviner spared.line
+#: data/lancheng/npcs.json
+msgid "卜风道士爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
+msgstr ""
+
+#. native.npc.niling_wind_diviner spared.line_many
+#: data/lancheng/npcs.json
+msgid "卜风道士先后爬起来，拢了拢被风扯开的道袍，缩着脖子顺着风走了。"
 msgstr ""
 
 #. native.npc.niling_wind_diviner_head long
@@ -87319,6 +87424,11 @@ msgid ""
 "庾家管事的刀出了布。\n"
 msgstr ""
 
+#. native.npc.yu_steward spared.line
+#: data/native/npcs.json
+msgid "庾家管事捂着胳膊爬起来，裹刀的布也不要了，贴着墙根走了。"
+msgstr ""
+
 #. native.npc.inn_raider long
 #: data/native/npcs.json
 msgid ""
@@ -87342,6 +87452,16 @@ msgid ""
 "白衣武官一脚踢翻了长凳。\n"
 msgstr ""
 
+#. native.npc.inn_raider spared.line
+#: data/native/npcs.json
+msgid "白衣武官撑着桌子爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr ""
+
+#. native.npc.inn_raider spared.line_many
+#: data/native/npcs.json
+msgid "白衣武官先后爬起来，把那张海捕文书往怀里一塞，出门去了。"
+msgstr ""
+
 #. native.npc.yu_henchman name
 #: data/native/npcs.json
 msgid "庾家打手"
@@ -87363,6 +87483,16 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "庾家打手的刀横着扫过来。\n"
+msgstr ""
+
+#. native.npc.yu_henchman spared.line
+#: data/native/npcs.json
+msgid "庾家打手爬起来，把刀往鞘里一插，低着头顺着街边走了。"
+msgstr ""
+
+#. native.npc.yu_henchman spared.line_many
+#: data/native/npcs.json
+msgid "庾家打手先后爬起来，把刀往鞘里一插，低着头顺着街边走了。"
 msgstr ""
 
 #. native.npc.chen_witness long
@@ -88403,6 +88533,16 @@ msgstr ""
 msgid "黑冠道士一声不响地散成一股黑烟。"
 msgstr ""
 
+#. native.npc.niling_taoist_lake spared.line
+#: data/native/npcs.json
+msgid "黑冠道士爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr ""
+
+#. native.npc.niling_taoist_lake spared.line_many
+#: data/native/npcs.json
+msgid "黑冠道士先后爬起来，把结了霜的剑收回鞘里，一句话没说，顺着冰阶退了上去。"
+msgstr ""
+
 #. native.npc.feng_ce_lakebottom long
 #: data/native/npcs.json
 msgid ""
@@ -88978,6 +89118,16 @@ msgstr ""
 #. native.npc.fake_disciple inquiry.淳风武馆
 #: data/native/npcs.json
 msgid "我……我们都是武馆的弟子。问七哥去。"
+msgstr ""
+
+#. native.npc.fake_disciple spared.line
+#: data/native/npcs.json
+msgid "帮闲爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
+msgstr ""
+
+#. native.npc.fake_disciple spared.line_many
+#: data/native/npcs.json
+msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一溜烟跑了。"
 msgstr ""
 
 #. native.npc.north_pupil_boy name
@@ -90419,6 +90569,16 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "劫道的汉子的刀横着扫过来。\n"
+msgstr ""
+
+#. native.npc.road_robber spared.line
+#: data/native/npcs.json
+msgid "劫道的汉子爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
+msgstr ""
+
+#. native.npc.road_robber spared.line_many
+#: data/native/npcs.json
+msgid "劫道的汉子先后爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"
 msgstr ""
 
 #. native.npc.latemoon_daughter long
@@ -94653,6 +94813,11 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "提灯的汉子爬起来，灯也不要了，顺着田埂往坡下跑了。\n"
+msgstr ""
+
+#. native.npc.slope_digger spared.line_many
+#: data/native/npcs.json
+msgid "提灯的汉子先后爬起来，灯也不要了，顺着田埂往坡下跑了。"
 msgstr ""
 
 #. native.npc.slope_digger chat_msg_combat
