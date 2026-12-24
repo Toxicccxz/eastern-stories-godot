@@ -149,6 +149,8 @@ func _test_rescue(tree: SceneTree, session: WorldSessionController, played: bool
 	# TEST-ONLY: 放过 as he lay drops the key where he stands.
 	session.npc_spared(keyed)
 	_check(not dungeon.floor_item_of(KEY, &"niling.corridor").is_empty() and state.marks.get("狱卒交了钥匙", 0) == 1, "spared, he drops the key (spared.drop)")
+	# DECISIONS「退场的话」: the one he carried — none is left on him for whoever kills him afterwards.
+	_check(not _carries(dungeon, keyed, KEY), "it is his own key that fell: none left on him")
 	var key_item: StringName = dungeon.give_new_item_to_player(KEY)
 	# Played on from B (which tries the door with a TEST-ONLY key of its own) it stands open already.
 	var cell_open: bool = dungeon.door(&"niling.cell_huo.door").is_open()

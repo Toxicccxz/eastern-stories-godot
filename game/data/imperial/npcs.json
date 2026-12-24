@@ -2143,7 +2143,7 @@
 		},
 		{
 			"id": "native.npc.niling_courier",
-			"legacy_source": "native: 第九章 C (剧情总纲 §3 第九章 ②③④, §6 皇城卡; 计划 build/plans/第九章_计划.md C 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 C」) — the 杀气 in the 尚书府's 小屋 (d/city/shangshu/xiaowu.c: 很黑，什么也看不见，但莫名地感到一股杀气): a 逆灵宫 man waiting for 庾子建 (剧情总纲 §3 第九章 ②), 续写",
+			"legacy_source": "native: 第九章 C (剧情总纲 §3 第九章 ②③④, §6 皇城卡; 计划 build/plans/第九章_计划.md C 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 C」) — the 杀气 in the 尚书府's 小屋 (d/city/shangshu/xiaowu.c: 很黑，什么也看不见，但莫名地感到一股杀气): a 逆灵宫 man waiting for 庾子建 (剧情总纲 §3 第九章 ②), 续写; 退场的话 (owner 2026-12-24「都照推荐」; DECISIONS「退场的话」): spared, it lets the letter fall and is gone with the fight",
 			"name": "逆灵宫信使",
 			"aliases": [
 				"courier",
@@ -2191,7 +2191,13 @@
 			"vanishes": {
 				"line": "信使一声不响地散成一股黑烟，一封信飘落在地上。"
 			},
-			"die_marks": "小屋的信使倒了"
+			"die_marks": "小屋的信使倒了",
+			"spared": {
+				"leave": true,
+				"drop": "native:city/courier_letter",
+				"mark": "小屋的信使倒了",
+				"line": "信使挣起身来，摸着墙撞出门去了。一封信从他怀里掉出来，落在地上。"
+			}
 		},
 		{
 			"id": "native.npc.yu_zijian_accused",

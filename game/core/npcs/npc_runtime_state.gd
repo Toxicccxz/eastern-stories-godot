@@ -203,6 +203,17 @@ func set_flag(flag: StringName, value: bool) -> void:
 	_flags[flag] = value
 
 
+## Its card's `spared` as 放过 would act on it now: null when the card has none, or names a mood
+## it is not in (`spared.only_in_mood`: 刘安禄 before he is revealed).
+func spared_hooks() -> NpcHooks:
+	var hooks: NpcHooks = definition().hooks()
+	if hooks == null or not hooks.has_spared():
+		return null
+	if not hooks.spared_only_in_mood.is_empty() and not has_flag(StringName(NpcMood.FLAG_PREFIX + hooks.spared_only_in_mood)):
+		return null
+	return hooks
+
+
 ## delete() of an object variable: as never set.
 func clear_flag(flag: StringName) -> void:
 	_flags.erase(flag)

@@ -1182,6 +1182,12 @@ func _check_spawns() -> void:
 			var hooks: NpcHooks = _npcs[definition.npc_definition_id].hooks()
 			if hooks == null or not hooks.spared_leave_said:
 				_errors.append("%s.npc: '%s' stands on the story's stage to be beaten (present or until, no resident; a cleared_mark and aggressive_on_player_presence): its `spared` says `leave` — true, gone once the fight is over; false, it comes to where it fell" % [origin, definition.npc_definition_id])
+		# DECISIONS「退场的话」: several of a kind who go together are told once, in what their card
+		# tells of several (NpcHooks.parting_line()): one sentence of one of them would be read of three.
+		if _npcs.has(definition.npc_definition_id) and definition.quantity > 1:
+			var parting: NpcHooks = _npcs[definition.npc_definition_id].hooks()
+			if parting != null and parting.spared_leave and parting.spared_line_many.is_empty():
+				_errors.append("%s.npc: '%s' stands here as several and leaves when spared: its `spared` tells `line_many`, what is read as more than one of them go" % [origin, definition.npc_definition_id])
 		for point_id: StringName in definition.spawn_point_ids():
 			if point_owners.has(point_id):
 				_errors.append("%s.points: '%s' is already used by %s" % [

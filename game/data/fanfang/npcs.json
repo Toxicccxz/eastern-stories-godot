@@ -1402,7 +1402,7 @@
 			],
 			"chat_chance_combat": 20,
 			"chat_msg_combat": ["浪人喝道：一刀！\n"],
-			"spared": { "leave": true }
+			"spared": { "leave": true, "line": "浪人拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。", "line_many": "浪人先后拄着刀站起来，把斗笠往下一压，一声不吭地出了院子。" }
 		},
 		{
 			"id": "native.npc.old_ronin",

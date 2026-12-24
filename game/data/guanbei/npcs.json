@@ -2806,7 +2806,9 @@
 				"aggressive_on_player_presence"
 			],
 			"spared": {
-				"leave": true
+				"leave": true,
+				"line": "白衣武官爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。",
+				"line_many": "白衣武官先后爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
 			}
 		},
 		{
@@ -2912,7 +2914,9 @@
 				"aggressive_on_player_presence"
 			],
 			"spared": {
-				"leave": true
+				"leave": true,
+				"line": "守夜武官捂着肋下爬起来，往火堆那边看了一眼，摸着黑走了。",
+				"line_many": "守夜武官先后爬起来，往火堆那边看了一眼，摸着黑走了。"
 			}
 		},
 		{

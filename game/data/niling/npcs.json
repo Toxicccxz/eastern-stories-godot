@@ -1837,7 +1837,9 @@
 				"line": "鬼卒一声不响地散成一股黑烟，钢叉当啷掉在地上。"
 			},
 			"spared": {
-				"leave": true
+				"leave": true,
+				"line": "鬼卒撑着钢叉爬起来，眼眶里两点青火晃了晃，一步一步退远，不见了。",
+				"line_many": "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
 			}
 		},
 		{
@@ -2035,7 +2037,7 @@
 		},
 		{
 			"id": "native.npc.niling_jailer_ward",
-			"legacy_source": "native: 势力线第一批 卧底 B (剧情总纲 §4 第 12 条「逆灵宫」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 B 第 5 条, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 B」) — the one jailer of the three new captives by day (the two of 第三章 are gone from the passage once 林忌 tells of the dungeon): the 地牢钥匙 on his belt, nobody let near the cells while he stands there (exit rules niling.corridor.ward_*); the jailers' wine by the stair is his weakness — a skin of wine, or 蒙汗药 in his jar, and he sleeps it off where he sits (续写)",
+			"legacy_source": "native: 势力线第一批 卧底 B (剧情总纲 §4 第 12 条「逆灵宫」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 B 第 5 条, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 B」) — the one jailer of the three new captives by day (the two of 第三章 are gone from the passage once 林忌 tells of the dungeon): the 地牢钥匙 on his belt, nobody let near the cells while he stands there (exit rules niling.corridor.ward_*); the jailers' wine by the stair is his weakness — a skin of wine, or 蒙汗药 in his jar, and he sleeps it off where he sits (续写); 退场的话 (owner 2026-12-24「都照推荐」; DECISIONS「退场的话」): spared, it lets the key fall and is gone with the fight",
 			"name": "狱卒道士",
 			"aliases": [
 				"jailer",
@@ -2170,7 +2172,12 @@
 			"chat_chance_combat": 25,
 			"chat_msg_combat": [
 				"狱卒道士拔出短剑，吼道：地牢有生人！\n"
-			]
+			],
+			"spared": {
+				"leave": true,
+				"drop": "native:niling/cell_key",
+				"line": "狱卒道士捂着肋下爬起来，腰上的钥匙掉了也顾不上捡，手脚并用地爬上石阶去了。"
+			}
 		},
 		{
 			"id": "native.npc.niling_jailer_dozing",
@@ -2699,7 +2706,9 @@
 				"追杀的道士朝山上喊了一声，风把声音吹散了。\n"
 			],
 			"spared": {
-				"leave": true
+				"leave": true,
+				"line": "追杀的道士撑着剑站起来，看了你一眼，沿着山路退走了。",
+				"line_many": "追杀的道士先后撑着剑站起来，看了你一眼，沿着山路退走了。"
 			}
 		},
 		{

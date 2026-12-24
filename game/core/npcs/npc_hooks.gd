@@ -100,9 +100,13 @@ var calls_hold: bool = false
 ## spared: he talks; the 黑衣道士 spared: gone).
 var spared_mood: String = ""
 var spared_mark: String = ""
-## `spared.leave`: once the fight is over it is gone for good (fled), with `spared.line` told.
+## `spared.leave`: once the fight is over it is gone for good (fled), with `spared.line` told:
+## nobody goes without a word (DECISIONS「退场的话」). `spared.line_many` is the same told of several of
+## its kind going together — told once, as `line` is of one (parting_line()); a card that stands
+## somewhere as several has it (ContentCatalogBuilder._check_spawns()).
 var spared_leave: bool = false
 var spared_line: String = ""
+var spared_line_many: String = ""
 ## Whether `spared` says `leave` at all, true or false. One a scene calls out to be beaten (a
 ## summoned spawn with a `cleared_mark` and no `until`) has to say it, and so has one the story
 ## stands on a map to be beaten (a spawn on its stage, no resident, with a `cleared_mark`, whose NPC
@@ -474,6 +478,7 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 		hooks.spared_leave = spared.boolean("leave", false)
 		hooks.spared_leave_said = spared.has("leave")
 		hooks.spared_line = spared.text("line")
+		hooks.spared_line_many = spared.text("line_many")
 		hooks.spared_only_in_mood = spared.text("only_in_mood")
 		hooks.spared_drop = StringName(spared.text("drop"))
 		spared.finish()
@@ -481,6 +486,10 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 			reader.fail("spared", "names a mood of the NPC's, a mark for the player, leave (true or false) or drop, or several")
 		if not hooks.spared_line.is_empty() and not hooks.spared_leave:
 			reader.fail("spared", "line goes with leave")
+		if hooks.spared_leave and hooks.spared_line.is_empty():
+			reader.fail("spared", "leave tells a line: what the player reads as it goes")
+		if not hooks.spared_line_many.is_empty() and hooks.spared_line.is_empty():
+			reader.fail("spared", "line_many goes with line")
 		if not hooks.spared_mood.is_empty() and not hooks.moods.has(hooks.spared_mood):
 			reader.fail("spared", "mood '%s' is none of its moods" % hooks.spared_mood)
 		if not hooks.spared_only_in_mood.is_empty() and not hooks.moods.has(hooks.spared_only_in_mood):
@@ -502,3 +511,9 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 ## Whether 放过 changes anything of it (`spared`).
 func has_spared() -> bool:
 	return not spared_mood.is_empty() or not spared_mark.is_empty() or spared_leave or not spared_drop.is_empty()
+
+
+## What is told as `count` of its kind go when the fight is over: of several, `spared.line_many`
+## when the card has one.
+func parting_line(count: int) -> String:
+	return spared_line_many if count > 1 and not spared_line_many.is_empty() else spared_line

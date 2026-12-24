@@ -1397,11 +1397,9 @@ func room_states() -> WorldRoomStates:
 ## its hooks name (with what the mood carries in hand), and the player is marked. Nothing
 ## for an NPC without the hook (the fight's own 放过 stands as it is).
 func npc_spared(npc: NpcRuntimeState) -> void:
-	var hooks: NpcHooks = null if npc == null else npc.definition().hooks()
-	if hooks == null or not hooks.has_spared():
-		return
 	# Only while it is in the mood the hook names (刘安禄 revealed): otherwise 放过 leaves it as it was.
-	if not hooks.spared_only_in_mood.is_empty() and not npc.has_flag(StringName(NpcMood.FLAG_PREFIX + hooks.spared_only_in_mood)):
+	var hooks: NpcHooks = null if npc == null else npc.spared_hooks()
+	if hooks == null:
 		return
 	if not hooks.spared_mood.is_empty() and hooks.moods.has(hooks.spared_mood):
 		var mood: NpcMood = hooks.moods[hooks.spared_mood]
@@ -1412,13 +1410,17 @@ func npc_spared(npc: NpcRuntimeState) -> void:
 				map.floor_items.give_new_item_to(npc, item_id)
 	if not hooks.spared_mark.is_empty() and _player != null and _player.state != null:
 		_player.state.marks[hooks.spared_mark] = 1
-	# Let fall where it lies (玄冥子's 残卷): a new one on the floor at its feet, once — spared a
-	# second time it has nothing more to drop (FLAG_DROPPED_WHEN_SPARED, which its die_carries
-	# of the same item reads too).
+	# Let fall where it lies, once — spared a second time it has nothing more to drop
+	# (FLAG_DROPPED_WHEN_SPARED, which its die_carries of the same item reads too): the one it
+	# carries (the 信使's letter, a jailer's key: its own, so none is left on it), or a new one when
+	# it carries none (玄冥子's 残卷, what `die_carries` would put in its hands only as it dies).
 	if not hooks.spared_drop.is_empty() and not npc.has_flag(NpcDefinition.FLAG_DROPPED_WHEN_SPARED):
 		var lying: WorldMapController = resident_map(npc.world_location().map_id) as WorldMapController
 		var body: WorldCharacterBody2D = null if lying == null else lying.npcs.runtime_body_for_character(npc.character_id)
-		if lying == null or body == null or lying.floor_items.place_new_floor_item(hooks.spared_drop, body.global_position).is_empty():
+		if lying == null or body == null or (
+			lying.floor_items.let_fall(npc, hooks.spared_drop).is_empty()
+			and lying.floor_items.place_new_floor_item(hooks.spared_drop, body.global_position).is_empty()
+		):
 			push_error("%s could not drop %s as it was spared" % [npc.definition().definition_id, hooks.spared_drop])
 		else:
 			npc.set_flag(NpcDefinition.FLAG_DROPPED_WHEN_SPARED, true)
