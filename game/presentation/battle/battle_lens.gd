@@ -19,11 +19,11 @@ const WALLED: String = "walled"
 const CROWD: String = "crowd"
 ## A figure's height (units): cover is counted up to here.
 const FIGURE: float = 1.8
-## A wall cut low for the view (VoxelMapGeometry._wall_cell).
-const LOW_WALL: float = 0.36
-## The ground kinds the map draws as walls (VoxelMapGeometry), and the one a blocked box is.
-const WALL_KINDS: Array[String] = ["wall", "wall_wood", "shutter", "shop_front"]
+## The ground kind a blocked box is (where the view keeps it: VoxelMapGeometry.terrain_cells).
 const BLOCKED_KIND: String = "blocked"
+## How far past the reach a blocked box's middle may lie and still be looked at (2D px): half
+## of the longest piece of furniture. (A wall's kinds are looked at wherever they are.)
+const THING_REACH: float = 160.0
 
 
 ## The lens's data (battle_stage.json `lens`).
@@ -115,46 +115,109 @@ static func shoulder() -> float:
 
 
 ## What stands high round `near` (2D px, within `reach` px) on `map` as `view` shows it: a
-## Callable of a 2D point giving its height in units, 0 where the ground is open. Walls (not
-## those cut low for the view's side), rock as high as the map raises it (VoxelCliffs),
+## Callable of a 2D point giving the height there in units, 0 where the ground is open. Walls
+## (not those cut low for the view's side), rock as high as the map raises it (VoxelCliffs),
 ## buildings (but one a fighter of `standing` is inside: its roof is off) and the prop kinds of
 ## `walled.kinds` that carry a height. With `everything` also what the map only knows to block:
 ## a wood's ground, furniture (the layout's blocked boxes), the kinds of `heights.kinds` that
 ## reach over more than their box (a tree placed by hand: its crown, by the look's `scale`), and
 ## `bystanders` (their 2D points).
 static func heights(view: WorldVoxelView, map: WorldMapController, near: Vector2, reach: float, standing: Array[Vector2], everything: bool, bystanders: Array[Vector2] = []) -> Callable:
-	var lens: Dictionary = data()
-	var numbers: Dictionary = lens.get("heights", {})
-	var around := Rect2(near, Vector2.ZERO).grow(reach)
-	var boxes: Array[Rect2] = []
+	var houses: Array = _houses(view, near, reach)
+	var over: Dictionary[Vector2i, PackedInt32Array] = {}
+	return _roofed(_standing_high(view, map, near, reach, everything, bystanders), houses[0], houses[1], standing, over)
+
+
+## The map's cell a 2D point lies in, as VoxelMapGeometry keys it (its middle, px).
+static func _cell(point: Vector2) -> Vector2i:
+	return Vector2i(floori(point.x / 16.0) * 16 + 8, floori(point.y / 16.0) * 16 + 8)
+
+
+## The buildings round `near` (the voxel config's `buildings`): [their rects (2D px), how high
+## each stands with its roof on (units)].
+static func _houses(view: WorldVoxelView, near: Vector2, reach: float) -> Array:
+	var rects: Array[Rect2] = []
 	var tops: PackedFloat32Array = PackedFloat32Array()
+	var around := Rect2(near, Vector2.ZERO).grow(reach)
+	var roof: float = float(data().get("heights", {}).get("roof", 0.0))
 	var layout: Dictionary = view.layout if view != null else {}
 	for building: Dictionary in layout.get("buildings", []):
 		var corners: Array = building.get("rect", [])
 		if corners.size() < 4:
 			continue
 		var rect := Rect2(Vector2(corners[0], corners[1]), Vector2(corners[2] - corners[0], corners[3] - corners[1]))
-		if not rect.intersects(around) or standing.any(func(spot: Vector2) -> bool: return rect.has_point(spot)):
-			continue
-		boxes.append(rect)
-		tops.append(float(building.get("height", 3.4)) + float(numbers.get("roof", 0.0)))
+		if rect.intersects(around):
+			rects.append(rect)
+			tops.append(float(building.get("height", 3.4)) + roof)
+	return [rects, tops]
+
+
+## `ground` (heights without the buildings) with _houses()'s over it — but one that somebody
+## of `standing` is inside: the view takes its roof off. `over` remembers the houses over each
+## cell (looked at in its middle, as the ground is): the caller's, one for all the places a
+## fight tries over the same houses.
+static func _roofed(ground: Callable, rects: Array[Rect2], tops: PackedFloat32Array, standing: Array[Vector2], over: Dictionary[Vector2i, PackedInt32Array]) -> Callable:
+	if rects.is_empty():
+		return ground
+	var open: PackedInt32Array = PackedInt32Array()
+	for index: int in rects.size():
+		for spot: Vector2 in standing:
+			if rects[index].has_point(spot):
+				open.append(index)
+				break
+	return func(point: Vector2) -> float:
+		var height: float = float(ground.call(point))
+		var cell: Vector2i = _cell(point)
+		if not over.has(cell):
+			var found: PackedInt32Array = PackedInt32Array()
+			var at := Vector2(cell)
+			for index: int in rects.size():
+				if rects[index].has_point(at):
+					found.append(index)
+			over[cell] = found
+		for index: int in over[cell]:
+			if not open.has(index):
+				height = maxf(height, tops[index])
+		return height
+
+
+## heights() without the buildings. A point's height is its cell's (looked at in the cell's
+## middle) and is worked out once: a fight's places are tried many at a time over the same
+## ground (cost()).
+static func _standing_high(view: WorldVoxelView, map: WorldMapController, near: Vector2, reach: float, everything: bool, bystanders: Array[Vector2]) -> Callable:
+	var lens: Dictionary = data()
+	var numbers: Dictionary = lens.get("heights", {})
+	var around := Rect2(near, Vector2.ZERO).grow(reach)
+	var trees: float = float(numbers.get("trees", 0.0))
+	var thing: float = float(numbers.get("thing", 0.0))
+	var person_height: float = float(numbers.get("person", 0.0))
+	var boxes: Array[Rect2] = []
+	var tops: PackedFloat32Array = PackedFloat32Array()
+	var layout: Dictionary = view.layout if view != null else {}
 	var kinds: Array = lens.get("walled", {}).get("kinds", [])
 	var reaching: Dictionary = numbers.get("kinds", {}) if everything else {}
 	var crowns: Array[Vector3] = []
 	var crown_tops: PackedFloat32Array = PackedFloat32Array()
-	var props: Array = (layout.get("props", []) as Array).duplicate()
+	# Each with whether it is a blocked box of the map's own (a Furnishings node): outdoors the
+	# view lays ground under those (VoxelMapGeometry._ground_under_blocks()), so no cell tells.
+	var props: Array[Array] = []
+	for prop: Dictionary in layout.get("props", []):
+		props.append([prop, false])
 	var furnishings: Node = map.get_node_or_null("Furnishings") if map != null else null
 	if furnishings != null:
+		var looked_at: Rect2 = around.grow(THING_REACH)
 		for node: Node in furnishings.get_children():
 			if node is Node2D and node.has_meta("look"):
 				var kind: String = (node.get_meta("look") as Dictionary).get("kind", "")
-				if kind in kinds or reaching.has(kind):
-					props.append(VoxelMapGeometry.furnishing(node as Node2D))
-	for prop: Dictionary in props:
+				if kind in kinds or reaching.has(kind) or (everything and looked_at.has_point((node as Node2D).global_position)):
+					props.append([VoxelMapGeometry.furnishing(node as Node2D), true])
+	for entry: Array in props:
+		var prop: Dictionary = entry[0]
 		if not prop.has("at"):
 			continue
-		if reaching.has(prop.get("kind", "")):
-			var shape: Dictionary = reaching[prop["kind"]]
+		var kind: String = prop.get("kind", "")
+		if reaching.has(kind):
+			var shape: Dictionary = reaching[kind]
 			var scale: float = float(prop.get("scale", 1.0))
 			var spread: float = float(shape.get("spread", 1.0)) * scale * VoxelMapGeometry.UNIT
 			var crown := Vector3(prop["at"][0], prop["at"][1], spread)
@@ -162,7 +225,12 @@ static func heights(view: WorldVoxelView, map: WorldMapController, near: Vector2
 				crowns.append(crown)
 				crown_tops.append(float(shape.get("height", 3.0)) * scale)
 			continue
-		if not prop.get("kind", "") in kinds or not prop.has("height"):
+		var top: float = 0.0
+		if kind in kinds and prop.has("height"):
+			top = float(prop["height"])
+		elif everything and entry[1]:
+			top = thing
+		if top <= 0.0:
 			continue
 		var at: Array = prop["at"]
 		var size: Array = prop.get("size", [64, 32])
@@ -172,12 +240,12 @@ static func heights(view: WorldVoxelView, map: WorldMapController, near: Vector2
 		var rect := Rect2(Vector2(at[0], at[1]) - extent / 2.0, extent)
 		if rect.intersects(around):
 			boxes.append(rect)
-			tops.append(float(prop["height"]))
-	var people: Array[Vector2] = []
+			tops.append(top)
+	var people: Dictionary[Vector2i, bool] = {}
 	if everything:
 		for person: Vector2 in bystanders:
 			if around.has_point(person):
-				people.append(person)
+				people[_cell(person)] = true
 	var geometry: VoxelMapGeometry = view.geometry if view != null else null
 	var cells: Dictionary[Vector2i, String] = {}
 	var rock: Dictionary[Vector2i, float] = {}
@@ -188,35 +256,34 @@ static func heights(view: WorldVoxelView, map: WorldMapController, near: Vector2
 	var wall: float = geometry.wall_height if geometry != null else 0.0
 	var left: bool = view != null and view.left_view
 	var wooded: Array = geometry.flora.get("tree_kinds", ["forest", "boundary"]) if geometry != null and not geometry.indoor else []
-	var trees: float = float(numbers.get("trees", 0.0))
-	var thing: float = float(numbers.get("thing", 0.0))
-	var person_height: float = float(numbers.get("person", 0.0))
+	var known: Dictionary[Vector2i, float] = {}
 	return func(point: Vector2) -> float:
-		var cell := Vector2i(floori(point.x / 16.0) * 16 + 8, floori(point.y / 16.0) * 16 + 8)
+		var cell: Vector2i = _cell(point)
+		if known.has(cell):
+			return known[cell]
+		var at := Vector2(cell)
 		var kind: String = cells.get(cell, "")
 		var height: float = 0.0
-		if kind in WALL_KINDS:
-			height = LOW_WALL if geometry.cuts and geometry.low_wall(point, left) else wall
+		if kind in VoxelMapGeometry.WALLS:
+			height = VoxelMapGeometry.LOW_WALL if geometry.cuts and geometry.low_wall(at, left) else wall
 		elif rock.has(cell):
 			# (A pit's rock is under the ground: nothing stands there.)
 			height = maxf(0.0, rock[cell])
-		else:
-			if everything:
-				if kind in wooded:
-					height = trees
-				elif kind == BLOCKED_KIND:
-					height = thing
-				for at: Vector2 in people:
-					if at.distance_to(point) < BattleArena.BODY * 1.5:
-						height = maxf(height, person_height)
-						break
-				for index: int in crowns.size():
-					var crown: Vector3 = crowns[index]
-					if Vector2(crown.x, crown.y).distance_to(point) < crown.z:
-						height = maxf(height, crown_tops[index])
+		elif everything:
+			if kind in wooded:
+				height = trees
+			elif kind == BLOCKED_KIND:
+				height = thing
+			if people.has(cell):
+				height = maxf(height, person_height)
+			for index: int in crowns.size():
+				var crown: Vector3 = crowns[index]
+				if Vector2(crown.x, crown.y).distance_to(at) < crown.z:
+					height = maxf(height, crown_tops[index])
 		for index: int in boxes.size():
-			if boxes[index].has_point(point):
+			if boxes[index].has_point(at):
 				height = maxf(height, tops[index])
+		known[cell] = height
 		return height
 
 
@@ -241,11 +308,13 @@ static func walled(view: WorldVoxelView, map: WorldMapController, spots: Array[V
 ## The lens held on figures standing where they are, no fight and no ring (练功演出, 计划八.1):
 ## `view` staged on `figures` (its own actors' roots; the frame between the first and the middle
 ## of the others) inside `band`, at the pitch of the case where they stand, and what stands
-## between them and the eye giving way as in a fight — never they themselves. False (nothing
-## done): the lens is off, or the view is staged already (a fight's, a scene's).
-static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seconds: float) -> bool:
+## between them and the eye giving way as in a fight — never they themselves. The stage is a
+## quiet one (WorldVoxelView.stage_quiet): nobody is fighting, the street's life goes on. Gives
+## the show it holds, for release(); empty (nothing done): the lens is off, or the view is
+## staged already (a fight's).
+static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seconds: float) -> Dictionary:
 	if not on() or view == null or view.camera == null or view.staged or figures.is_empty():
-		return false
+		return {}
 	var feet: Array[Vector3] = []
 	for figure: Node3D in figures:
 		feet.append(figure.position)
@@ -264,6 +333,7 @@ static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seco
 	var height: float = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(float(numbers["pitch_degrees"])))
 	var at: Array = BattleStageOpening.framed(view, yaw, height, numbers, false, feet[0], others, band)
 	view.stage(at[0], height, at[1], seconds)
+	view.stage_quiet = true
 	# The box of where they stand, in a frame turned to the camera as a fight's ring is.
 	var stage := Transform3D(Basis(Vector3.UP, yaw), Vector3(middle.x, 0.0, middle.z))
 	var inverse: Transform3D = stage.affine_inverse()
@@ -276,23 +346,26 @@ static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seco
 	var reach: float = float(data().get("foreground", {}).get("lend_reach", 24.0))
 	if reach > 0.0:
 		view.occlusion.lend(reach)
-	return true
+	return view.occlusion.show
 
 
-## The lens of hold() let go: the camera back over `seconds`, and then everything whole again
-## (unless another show has taken the view meanwhile).
-static func release(view: WorldVoxelView, seconds: float) -> void:
-	if view == null or not is_instance_valid(view):
+## The lens of hold() let go (`held`: what hold() gave): the camera back over `seconds`, and
+## then everything whole again. Nothing where another show has the view by now — a fight that
+## opened over this one: the stage and what gives way are that show's, to give back itself.
+static func release(view: WorldVoxelView, held: Dictionary, seconds: float) -> void:
+	if view == null or not is_instance_valid(view) or held.is_empty() or not is_same(view.occlusion.show, held):
 		return
 	if view.staged:
 		view.unstage(seconds)
-	var held: Dictionary = view.occlusion.show
 	if seconds <= 0.0 or not view.is_inside_tree():
 		view.occlusion.clear_show()
 		return
+	# (By its id: a view freed meanwhile, with its map, is an error to a lambda that holds it.)
+	var id: int = view.get_instance_id()
 	view.get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if is_instance_valid(view) and is_same(view.occlusion.show, held) and not view.staged:
-			view.occlusion.clear_show())
+		var shown := instance_from_id(id) as WorldVoxelView
+		if shown != null and is_same(shown.occlusion.show, held) and not shown.staged:
+			shown.occlusion.clear_show())
 
 
 ## What a middle costs a fight set down there (BattleArena.settle_on()'s `cost`): a Callable
@@ -302,9 +375,13 @@ static func cost(view: WorldVoxelView, map: WorldMapController, middle: Vector2,
 	var look: Dictionary = data().get("foreground", {})
 	var reach: float = float(look.get("reach", 5.0))
 	var weight: float = float(look.get("weight", 8.0))
-	var tall: Callable = heights(view, map, middle, reach_px + reach * VoxelMapGeometry.UNIT + BattleArena.CELL, [], true, bystanders)
+	var span: float = reach_px + reach * VoxelMapGeometry.UNIT + BattleArena.CELL
+	var ground: Callable = _standing_high(view, map, middle, span, true, bystanders)
+	var houses: Array = _houses(view, middle, span)
+	var over: Dictionary[Vector2i, PackedInt32Array] = {}
 	var way: Vector2 = toward(yaw)
 	var degrees: float = pitch(OPEN, false)
 	var wide: float = shoulder()
 	return func(spots: Array[Vector2]) -> float:
-		return covered(tall, spots, way, degrees, reach, wide) * weight
+		# (A house the fighters would stand in has its roof off for them: _roofed().)
+		return covered(_roofed(ground, houses[0], houses[1], spots, over), spots, way, degrees, reach, wide) * weight

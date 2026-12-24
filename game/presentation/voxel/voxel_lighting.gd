@@ -23,6 +23,8 @@ const SUN_ANGLES: Dictionary[String, Array] = {"dawn": [-36.0, -74.0], "day": [-
 const BLEND_MINUTES: float = 60.0
 ## How long a held frame (a setting's switch) takes to blend in, in real seconds.
 const FRAME_FADE_SECONDS: float = 0.9
+## What a pane that glows by night alone glows at when the night is full (its emission's energy).
+const WINDOW_ENERGY: float = 0.9
 const LAMP_FADE_BEGIN: float = 18.0
 const LAMP_FADE_END: float = 26.0
 ## Lamp shadows (DECISIONS「灯影」): only the LAMP_SHADOWS lit lamps nearest the player cast
@@ -596,7 +598,7 @@ func _apply() -> void:
 	_apply_lamps(amount)
 	var window_glow: float = float(profile.get("window_glow",1.0))
 	for mat: StandardMaterial3D in windows:
-		mat.emission_energy_multiplier = amount*0.9*window_glow
+		mat.emission_energy_multiplier = amount*WINDOW_ENERGY*window_glow
 	_apply_bloom()
 	# Worked out for the first far thing only: most maps have none.
 	var night_light := Color.WHITE

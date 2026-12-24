@@ -68,8 +68,9 @@ var _colour: Color = Color.WHITE
 var _clock: float = 0.0
 var _next: float = 0.0
 var _zoom_before: float = -1.0
-## 战斗界面重做 包 3 (计划八.1): the show is seen through the fight's lens (BattleLens.hold()).
-var _lensed: bool = false
+## 战斗界面重做 包 3 (计划八.1): the show is seen through the fight's lens (BattleLens.hold():
+## the show it holds on the view, empty when it does not).
+var _lens_show: Dictionary = {}
 var _limbs: Dictionary[int, Tween] = {}
 var _effects: Array[Node] = []
 var _rng := RandomNumberGenerator.new()
@@ -154,8 +155,8 @@ func begin(view: WorldVoxelView, player_id: StringName, teacher_id: StringName, 
 	var figures: Array[Node3D] = [view.actors[player_id] as Node3D]
 	if is_instance_valid(_teacher) and view.actors.has(teacher_id) and (view.actors[teacher_id] as Node3D).visible:
 		figures.append(view.actors[teacher_id] as Node3D)
-	_lensed = BattleLens.hold(view, figures, lens_band(), float(training.get("zoom_seconds", 0.0)))
-	if not _lensed:
+	_lens_show = BattleLens.hold(view, figures, lens_band(), float(training.get("zoom_seconds", 0.0)))
+	if _lens_show.is_empty():
 		view.set_zoom(minf(_zoom_before, float(training.get("zoom", 1.0))), float(training.get("zoom_seconds", 0.0)))
 	# A fed drill is a pair's: the two face each other where they stand.
 	if _teacher_strikes and fed(form) and view.actors.has(teacher_id):
@@ -177,7 +178,7 @@ static func lens_band() -> Rect2:
 
 ## Whether the show is seen through the fight's lens now (tests, kits).
 func lensed() -> bool:
-	return _lensed
+	return not _lens_show.is_empty()
 
 
 ## Whether the form `shown` is a school's drill the master feeds (training.drill_pair).
@@ -267,10 +268,11 @@ func end() -> void:
 		for id: StringName in _turned:
 			_view.release_turn(id)
 	_turned.clear()
-	if is_instance_valid(_view) and _lensed:
-		BattleLens.release(_view, float(GrowthFx.training().get("zoom_seconds", 0.0)))
-	_lensed = false
-	if is_instance_valid(_view) and _zoom_before > 0.0:
+	if is_instance_valid(_view) and not _lens_show.is_empty():
+		BattleLens.release(_view, _lens_show, float(GrowthFx.training().get("zoom_seconds", 0.0)))
+	_lens_show = {}
+	# (A view staged by now is a fight's that opened over the show: its camera is its own.)
+	if is_instance_valid(_view) and _zoom_before > 0.0 and not _view.staged:
 		_view.set_zoom(_zoom_before, float(GrowthFx.training().get("zoom_seconds", 0.0)))
 	_view = null
 	_zoom_before = -1.0

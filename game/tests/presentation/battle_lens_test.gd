@@ -11,8 +11,11 @@ extends RefCounted
 ## stands behind them, aside, or lies low), its shadow kept whole, and is as it was when the
 ## fight is over; one standing by before them gives way too and is no subject meanwhile; three
 ## on a side take the crowd's pitch; a narrow street the walled one; and the training show looks
-## through the same lens, putting the camera and the scenery back when it ends. Presentation
-## only: nothing here changes a rule.
+## through the same lens, putting the camera and the scenery back when it ends — its own only: a
+## fight that opened over it keeps its stage. What the map knows to stand high (furniture also
+## outdoors, a wood, a crown, one standing by, a house but for those inside it); only a plain
+## surface is lent, with its own finish and glow; the key that turns the interface in the middle
+## of an opening. Presentation only: nothing here changes a rule.
 
 const BANDIT: String = "oldpine.npc.bandit"
 ## A colour no map uses, so the surfaces made here share no occluder's material.
@@ -28,6 +31,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_cases()
 	_cover()
 	_setting_down()
+	_roofs()
+	_houses_and_cells()
 	_show_space(tree)
 	await _duel(tree)
 	await _crowd_and_street(tree)
@@ -123,7 +128,7 @@ func _setting_down() -> void:
 func _show_space(tree: SceneTree) -> void:
 	var occlusion := VoxelOcclusion.new()
 	var to_eye := Vector3(0, 0.5, 1).normalized()
-	_check(not occlusion.before_show(Vector3.ZERO, to_eye) and not occlusion.lending(), "no show: nothing is before it, nothing lent")
+	_check(not occlusion.before_show(Vector3.ZERO, to_eye) and not occlusion.figure_before_show(Vector3.ZERO, to_eye, Vector3.RIGHT) and not occlusion.lending(), "no show: nothing is before it, nothing lent")
 	occlusion.lend(24.0)
 	_check(not occlusion.lending(), "nor can anything be lent without one")
 	# A stage at the origin turned to +z, 2 x 1 units, from 0.3 to 2.2 over its foot.
@@ -133,6 +138,15 @@ func _show_space(tree: SceneTree) -> void:
 	_check(not occlusion.before_show(Vector3(0, 1, -4.0), to_eye), "not one behind it")
 	_check(not occlusion.before_show(Vector3(6.0, 1, 3.0), to_eye), "nor one off to the side")
 	_check(not occlusion.before_show(Vector3(0, 9.0, 3.0), to_eye), "nor what the eye looks under")
+	# A figure has a height and a width: its head or a shoulder before the show is enough.
+	_check(occlusion.figure_before_show(Vector3(0, 0, 2.0), to_eye, Vector3.RIGHT) and not occlusion.figure_before_show(Vector3(0, 0, -4.0), to_eye, Vector3.RIGHT), "a figure before the show; not one behind it")
+	_check(not occlusion.before_show(Vector3(0, 0.9, 3.5), to_eye) and occlusion.figure_before_show(Vector3(0, 0, 3.5), to_eye, Vector3.RIGHT) and not occlusion.figure_before_show(Vector3(0, 0, 5.0), to_eye, Vector3.RIGHT), "one whose head is before the show though its middle is not; not one farther off")
+	_check(not occlusion.before_show(Vector3(1.5, 0.9, 2.0), to_eye) and occlusion.figure_before_show(Vector3(1.5, 0, 2.0), to_eye, Vector3.RIGHT) and not occlusion.figure_before_show(Vector3(2.0, 0, 2.0), to_eye, Vector3.RIGHT), "or a shoulder; not one a step aside")
+	var widest: float = 0.0
+	for height: float in VoxelOcclusion.FIGURE_HEIGHTS:
+		for side: float in VoxelOcclusion.FIGURE_SIDES:
+			widest = maxf(widest, Vector2(height - VoxelOcclusion.FIGURE_HEIGHTS[0], side).length())
+	_check(widest <= VoxelOcclusion.FIGURE_SPAN, "the quick look that turns away those far off reaches as far as a figure does")
 	# Scenery under a map's root: lent by where it stands.
 	var root := Node3D.new()
 	tree.root.add_child(root)
@@ -146,31 +160,73 @@ func _show_space(tree: SceneTree) -> void:
 	var beyond: MeshInstance3D = _box(holder, Vector3(0, 1.0, 40.0))
 	var unlit: MeshInstance3D = _box(holder, Vector3(0.5, 1.0, 2.0))
 	unlit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A crown set by hand: it stirs in the wind, and is loose all the same.
+	var grove := Node3D.new()
+	root.add_child(grove)
+	var crown: MeshInstance3D = _box(grove, Vector3(-0.5, 1.6, 2.5))
+	(crown.material_override as StandardMaterial3D).set_meta("sways", true)
+	# What the see-through cannot stand in for, each before the show: a glow that takes no light,
+	# a two-sided cloth, a plate with a picture on it.
+	var glow: MeshInstance3D = _box(holder, Vector3(0.9, 1.0, 2.2))
+	(glow.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var cloth: MeshInstance3D = _box(holder, Vector3(-0.9, 1.0, 2.2))
+	(cloth.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	var plate: MeshInstance3D = _box(holder, Vector3(0.9, 1.0, 4.0))
+	(plate.material_override as StandardMaterial3D).albedo_texture = PlaceholderTexture2D.new()
+	# A finish and a glow of their own: a pot the shapes did not glaze, a pane that glows by
+	# night alone, its energy where the hour has set it (VoxelLighting).
+	var pot: MeshInstance3D = _box(holder, Vector3(-0.9, 1.0, 4.0))
+	(pot.material_override as StandardMaterial3D).roughness = 0.35
+	var pane: MeshInstance3D = _box(holder, Vector3(0.0, 1.6, 4.4))
+	var lit := pane.material_override as StandardMaterial3D
+	lit.emission_enabled = true
+	lit.emission = Color(1.0, 0.8, 0.4)
+	lit.emission_energy_multiplier = 0.2
+	lit.set_meta("night_only", true)
+	occlusion.stir(root)
+	var stirring: Material = crown.material_override
 	occlusion.stir(root)
 	var worn: Material = before.material_override
 	var children: int = holder.get_child_count()
+	_check(VoxelOcclusion.stands_in(worn as StandardMaterial3D) and not VoxelOcclusion.stands_in(glow.material_override as StandardMaterial3D) and not VoxelOcclusion.stands_in(cloth.material_override as StandardMaterial3D) and not VoxelOcclusion.stands_in(plate.material_override as StandardMaterial3D), "the see-through stands in for a plain surface only")
 	occlusion.set_night(0.4)
 	occlusion.lend(24.0)
 	var lent := before.material_override as ShaderMaterial
 	_check(occlusion.lending() and lent != null and lent.shader == VoxelOcclusion.SHADER and is_equal_approx(float(lent.get_shader_parameter("show_on")), 1.0), "what stands before the show wears the see-through, the show held on it")
 	_check(lent != null and (lent.get_shader_parameter("tint") as Color).is_equal_approx(ODD) and is_equal_approx(float(lent.get_shader_parameter("night_amount")), 0.4), "in its own colour, by the night it is")
-	_check(before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and holder.get_child_count() == children + 1, "its shadow cast by a twin")
-	var twin := holder.get_child(children) as MeshInstance3D
-	_check(twin != null and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and twin.material_override == worn and twin.mesh == before.mesh and twin.transform == before.transform, "whole, in what it wore")
-	_check(unlit.material_override is ShaderMaterial and unlit.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "what cast no shadow gets no twin")
+	_check(before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and before.get_child_count() == 1 and holder.get_child_count() == children, "its shadow cast by a twin under it")
+	var twin := before.get_child(0) as MeshInstance3D
+	_check(twin != null and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and twin.material_override == worn and twin.mesh == before.mesh and twin.transform == Transform3D.IDENTITY, "whole, in what it wore, where it is")
+	before.visible = false
+	_check(twin != null and not twin.is_visible_in_tree(), "and gone with it while it is hidden")
+	before.visible = true
+	_check(unlit.material_override is ShaderMaterial and unlit.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and unlit.get_child_count() == 0, "what cast no shadow gets no twin")
+	_check(glow.material_override is StandardMaterial3D and cloth.material_override is StandardMaterial3D and plate.material_override is StandardMaterial3D, "a glow that takes no light, a two-sided cloth, a plate with a picture: left in their own material")
+	var glazed := pot.material_override as ShaderMaterial
+	_check(glazed != null and is_equal_approx(float(glazed.get_shader_parameter("surface_roughness")), 0.35) and lent != null and lent.get_shader_parameter("surface_roughness") == null, "a finish of its own goes with it; a plain surface keeps the shader's")
+	var window := pane.material_override as ShaderMaterial
+	_check(window != null and bool(window.get_shader_parameter("night_only")) and (window.get_shader_parameter("emission_tint") as Color).is_equal_approx(Color(1.0, 0.8, 0.4) * VoxelLighting.WINDOW_ENERGY), "a pane that glows by night alone: its glow at full night, whatever the hour has set its energy to")
+	var leaves := crown.material_override as ShaderMaterial
+	_check(stirring is ShaderMaterial and (stirring as ShaderMaterial).shader == VoxelOcclusion.PLAIN and leaves != null and leaves != stirring and leaves.shader == VoxelOcclusion.SHADER and is_equal_approx(float(leaves.get_shader_parameter("sway")), 1.0), "a crown that stirs gives way too (asked to stir twice or once), stirring still")
 	for kept: Array in [[behind, "behind the show"], [aside, "off to the side"], [low, "lying low"], [beyond, "beyond the reach"], [ground, "the ground's own"]]:
 		_check((kept[0] as MeshInstance3D).material_override is StandardMaterial3D, "%s: left as it is" % kept[1])
 	# The same show asked again: nothing more; a wider one: lent anew.
 	occlusion.lend(24.0)
-	_check(holder.get_child_count() == children + 1, "asked again for the same show: nothing more")
+	_check(before.get_child_count() == 1 and before.get_child(0) == twin, "asked again for the same show: nothing more")
+	# (What stood aside has come before the show meanwhile.)
+	aside.position = Vector3(0.8, 1.0, 6.0)
 	occlusion.lend(60.0)
-	_check(beyond.material_override is ShaderMaterial and before.material_override is ShaderMaterial and holder.get_child_count() == children + 2, "a longer reach: what it now takes in is lent, the rest once")
+	_check(beyond.material_override is ShaderMaterial and before.material_override is ShaderMaterial and before.get_child_count() == 1 and beyond.get_child_count() == 1, "a longer reach: what it now takes in is lent, the rest once")
+	_check(aside.material_override is ShaderMaterial, "a thing that has moved is taken where it stands now")
 	# A figure standing by.
 	var figure := Node3D.new()
 	root.add_child(figure)
 	var limb: MeshInstance3D = _box(figure, Vector3(0, 1.0, 2.0))
+	# (What it carries that takes no light, a lantern's flame, keeps its own material.)
+	var flame: MeshInstance3D = _box(figure, Vector3(0.3, 1.0, 2.0))
+	(flame.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	occlusion.lend_figure(figure)
-	_check(occlusion.figure_lent(figure) and limb.material_override is ShaderMaterial, "one standing by wears it too")
+	_check(occlusion.figure_lent(figure) and limb.material_override is ShaderMaterial and flame.material_override is StandardMaterial3D and flame.get_child_count() == 0, "one standing by wears it too, but for what takes no light")
 	occlusion.return_figure(figure)
 	_check(not occlusion.figure_lent(figure) and limb.material_override is StandardMaterial3D and limb.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and is as before once put back")
 	# One the show is about never gives way: held again with it in the cast, asked or not.
@@ -184,10 +240,10 @@ func _show_space(tree: SceneTree) -> void:
 	_check(occlusion.figure_lent(figure), "a show that names nobody lends it as anyone")
 	# The show over: everything as it was.
 	occlusion.clear_show()
-	var restored: bool = not occlusion.lending() and holder.get_child_count() == children and figure.get_child_count() == 1 and not occlusion.figure_lent(figure)
-	for node: MeshInstance3D in [before, beyond, limb]:
-		restored = restored and node.material_override is StandardMaterial3D and node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_check(restored and before.material_override == worn and unlit.material_override is StandardMaterial3D and unlit.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the show over: every surface in what it wore, its own shadow back, the twins gone")
+	var restored: bool = not occlusion.lending() and holder.get_child_count() == children and figure.get_child_count() == 2 and not occlusion.figure_lent(figure)
+	for node: MeshInstance3D in [before, beyond, limb, aside, pot, pane]:
+		restored = restored and node.material_override is StandardMaterial3D and node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and node.get_child_count() == 0
+	_check(restored and before.material_override == worn and unlit.material_override is StandardMaterial3D and unlit.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and crown.material_override == stirring and crown.get_child_count() == 0 and grove.get_child_count() == 1, "the show over: every surface in what it wore, its own shadow back, the twins gone")
 	root.free()
 
 
@@ -233,6 +289,8 @@ func _duel(tree: SceneTree) -> void:
 	var size: float = float(opening.frame()[2]) * view.base_size()
 	_check(size >= float(lens["size"]) - 0.001 and size < old_size, "nearer: %.2f units down the screen for %.2f" % [size, old_size])
 	_check(view.occlusion.lending(), "and what stands before the fighters may borrow the see-through")
+	_check(view.staged and not view.stage_quiet and view.fight_has_stage(), "a fight's stage takes the street")
+	_heights(view, lab, opening)
 	# Scenery of our own round the ring: before the fighters, behind them, aside, lying low.
 	var stage: Transform3D = opening.arena.global_transform
 	var holder := Node3D.new()
@@ -255,11 +313,13 @@ func _duel(tree: SceneTree) -> void:
 	view.world.add_child(bystander)
 	var body: MeshInstance3D = _box(bystander, Vector3(0, 0.9, 0))
 	var id: StringName = &"lens.bystander"
+	view._update_occlusion()
+	var others: int = view.occlusion.subjects.size()
 	view.actors[id] = bystander
 	# Behind the fighters it is as anyone on screen: a subject, nothing lent.
 	bystander.position = stage * Vector3(0.5, 0.02, -2.0)
 	view._update_occlusion()
-	_check(view._stand_aside().is_empty() and not view.occlusion.figure_lent(bystander) and _subject_at(view, body) and view.occlusion.subjects.size() == 3, "one standing behind the fighters is as anyone: a subject, in its own colours")
+	_check(view._stand_aside().is_empty() and not view.occlusion.figure_lent(bystander) and _subject_at(view, body) and view.occlusion.subjects.size() == others + 1, "one standing behind the fighters is as anyone: a subject, in its own colours")
 	bystander.position = stage * Vector3(0.4, 0.02, 2.5)
 	var stood: Dictionary[Node3D, bool] = view._stand_aside()
 	_check(stood.has(bystander) and view.occlusion.figure_lent(bystander) and body.material_override is ShaderMaterial, "one standing by before the fighters gives way too")
@@ -268,7 +328,7 @@ func _duel(tree: SceneTree) -> void:
 		fighters_aside = fighters_aside or stood.has(view.actors[fighter])
 	_check(not fighters_aside and stood.size() == 1, "the fighters themselves never")
 	view._update_occlusion()
-	_check(not _subject_at(view, body) and view.occlusion.subjects.size() == 2, "and opens nothing over itself meanwhile: the two fighters are the subjects")
+	_check(not _subject_at(view, body) and view.occlusion.subjects.size() == others, "and opens nothing over itself meanwhile: the subjects are those there were")
 	bystander.position = stage * Vector3(0.4, 0.02, -8.0)
 	_check(view._stand_aside().is_empty() and not view.occlusion.figure_lent(bystander) and body.material_override is StandardMaterial3D, "walked clear: as before")
 	view.actors.erase(id)
@@ -286,7 +346,8 @@ func _duel(tree: SceneTree) -> void:
 	_check(before.material_override is ShaderMaterial and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "and once more: the lens")
 	# The fight's end: everything as it was.
 	opening.close(0.0)
-	_check(not view.occlusion.lending() and view.occlusion.show.is_empty() and before.material_override == worn and before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and holder.get_child_count() == 4, "the fight over: nothing lent, the scenery in what it wore, its shadow its own")
+	_check(not view.occlusion.lending() and view.occlusion.show.is_empty() and before.material_override == worn and before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and holder.get_child_count() == 4 and before.get_child_count() == 0, "the fight over: nothing lent, the scenery in what it wore, its shadow its own")
+	await _turned_in_opening(tree, lab, ui)
 	await lab.close()
 
 
@@ -299,20 +360,19 @@ func _training(tree: SceneTree, lab: BattleLabFight, view: WorldVoxelView) -> vo
 			break
 		await tree.process_frame
 	_check(view.actors.has(player) and view.actors.has(other), "both figures stand on the map")
-	var seconds: float = float(GrowthFx.training().get("zoom_seconds", 0.0))
-	var frames: int = ceili(seconds * 60.0) + 6
 	var rest: float = view.zoom()
+	var settled := func() -> bool: return view.stage_settled() and is_equal_approx(view.zoom(), rest) and view.occlusion.show.is_empty()
 	var show := TrainingShow.new()
 	tree.root.add_child(show)
 	# The old panels: the old push-in, the camera where it is.
 	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and not show.lensed() and not view.staged and view.occlusion.show.is_empty(), "the old panels: the training show pushes in as ever")
 	show.end()
-	for frame: int in frames:
-		await tree.process_frame
+	await _until(tree, settled)
 	BattleFace.turn(true)
 	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and show.lensed() and view.staged, "the picture interface: through the fight's lens")
-	for frame: int in frames:
-		await tree.process_frame
+	_check(view.stage_quiet and not view.fight_has_stage(), "a quiet stage: nobody is fighting, the street's own life goes on")
+	await _until(tree, func() -> bool: return view.stage_settled() and view.zoom() < rest)
+	await tree.process_frame
 	var pitch: float = rad_to_deg(atan(view.view_height() / WorldVoxelView.VIEW_RADIUS))
 	_check(is_equal_approx(snappedf(pitch, 0.1), BattleLens.pitch(BattleLens.OPEN, false)) and view.zoom() * view.base_size() >= float(BattleLens.data()["size"]) - 0.001 and view.zoom() < rest, "low and near: %.1f°, %.2f units" % [pitch, view.zoom() * view.base_size()])
 	_check(not view.occlusion.show.is_empty() and view.occlusion.lending(), "what stands before the two gives way")
@@ -329,10 +389,24 @@ func _training(tree: SceneTree, lab: BattleLabFight, view: WorldVoxelView) -> vo
 		inside = inside and head.y / screen.y >= band.position.y - 0.02 and foot.y / screen.y <= band.end.y + 0.02 and foot.x / screen.x > band.position.x and foot.x / screen.x < band.end.x
 	_check(inside, "both inside the band the window leaves them")
 	show.end()
-	_check(not view.staged and not show.lensed(), "the show over: the camera given back")
-	for frame: int in frames:
-		await tree.process_frame
+	_check(not view.staged and not view.stage_quiet and not show.lensed(), "the show over: the camera given back")
+	await _until(tree, settled)
 	_check(view.occlusion.show.is_empty() and not view.occlusion.lending() and is_equal_approx(view.zoom(), rest) and is_equal_approx(view.view_height(), WorldVoxelView.VIEW_HEIGHT), "and then everything whole, the map's own view")
+	# A fight that opens over the show (one gone berserk, a toll run out): the show's end gives
+	# back only what is its own.
+	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and show.lensed(), "the show again")
+	var ring := Transform3D(Basis.IDENTITY, (view.actors[player] as Node3D).position)
+	view.stage(ring.origin + Vector3.UP, 12.0, 0.5, 0.0)
+	view.occlusion.hold_show(ring, Rect2(-1.0, -0.5, 2.0, 1.0), 0.3, 2.2)
+	var fights: Dictionary = view.occlusion.show
+	var pushed: float = view.zoom()
+	show.end()
+	for frame: int in ceili(float(GrowthFx.training().get("zoom_seconds", 0.0)) * 60.0) + 12:
+		await tree.process_frame
+	_check(view.staged and view.fight_has_stage() and is_same(view.occlusion.show, fights) and is_equal_approx(view.zoom(), pushed) and is_equal_approx(view.view_height(), 12.0), "a fight opened over the show keeps its stage, its clearing and its zoom when the show ends")
+	view.unstage(0.0)
+	view.occlusion.clear_show()
+	await _until(tree, settled)
 	BattleFace.turn(false)
 	show.free()
 
@@ -367,7 +441,7 @@ func _crowd_and_street(tree: SceneTree) -> void:
 		var middle := Vector2(opening._anchor.x, opening._anchor.z) * VoxelMapGeometry.UNIT
 		for id: StringName in opening._local:
 			places.append(BattleArena.on_map(middle, opening._yaw, opening._local[id]))
-		_check(BattleLens.walled(view, lab.map, places, opening._yaw) and not BattleLens.walled(view, lab.map, places, opening._yaw + PI), "walled toward the camera; looked at from the other side of the street it may not be")
+		_check(BattleLens.walled(view, lab.map, places, opening._yaw) and not BattleLens.walled(view, lab.map, places, opening._yaw + PI), "walled toward the camera, and not looked at from the other side of this street")
 		var tall: Callable = BattleLens.heights(view, lab.map, middle, 600.0, places, false)
 		var open_here: bool = true
 		for place: Vector2 in places:
@@ -376,11 +450,165 @@ func _crowd_and_street(tree: SceneTree) -> void:
 	await lab.close()
 
 
-func _until_waiting(tree: SceneTree, ui: BattlePresentationController) -> void:
-	for frame: int in 300:
+func _until_waiting(tree: SceneTree, ui: BattlePresentationController, most: int = 300) -> void:
+	for frame: int in most:
 		if ui.awaits_move():
 			return
 		await tree.process_frame
+
+
+## Frames until `met` (at most `most`).
+func _until(tree: SceneTree, met: Callable, most: int = 240) -> void:
+	for frame: int in most:
+		if met.call():
+			return
+		await tree.process_frame
+
+
+## A house's roof is over those outside it only.
+func _roofs() -> void:
+	var open := func(_point: Vector2) -> float: return 0.0
+	var rects: Array[Rect2] = [Rect2(0, 0, 100, 100), Rect2(200, 0, 100, 100)]
+	var tops := PackedFloat32Array([4.6, 3.0])
+	var inside := Vector2(50, 50)
+	var nobody: Array[Vector2] = []
+	var one: Array[Vector2] = [Vector2(60, 40)]
+	var outside: Array[Vector2] = [Vector2(150, 50)]
+	# (One memory of the houses over each cell for all who ask, as where a fight is set down.)
+	var over: Dictionary[Vector2i, PackedInt32Array] = {}
+	var high := func(standing: Array[Vector2], point: Vector2) -> float:
+		return float(BattleLens._roofed(open, rects, tops, standing, over).call(point))
+	_check(is_equal_approx(float(high.call(nobody, inside)), 4.6) and is_equal_approx(float(high.call(outside, inside)), 4.6), "a house stands as high as its roof for those outside it")
+	_check(is_zero_approx(float(high.call(one, inside))) and is_equal_approx(float(high.call(one, Vector2(250, 50))), 3.0), "one who stands inside has its roof off, the next house's on")
+	_check(is_equal_approx(float(high.call(nobody, inside)), 4.6) and is_zero_approx(float(high.call(nobody, Vector2(150, 50)))), "asked again by one outside it is whole again; between the houses the ground is open")
+	# (What is remembered of a cell is the houses over it, not what the first to ask saw of them.)
+	var fresh := Vector2(30, 30)
+	_check(is_zero_approx(float(high.call(one, fresh))) and is_equal_approx(float(high.call(nobody, fresh)), 4.6), "a cell first asked for by one inside is roofed for the next who stands outside")
+
+
+## What the lens reads of a map's own data, on a view that holds a layout and nothing else: for
+## the place a fight is set down a house the fighters would stand in has its roof off, and a
+## height is its cell's.
+func _houses_and_cells() -> void:
+	var view := WorldVoxelView.new()
+	var kind: String = (BattleLens.data()["walled"]["kinds"] as Array)[0]
+	view.layout = {
+		"buildings": [{"rect": [0, 0, 320, 320], "height": 3.4}],
+		"props": [{"kind": kind, "at": [808, 8], "size": [8, 8], "height": 3.0}],
+	}
+	var nobody: Array[Vector2] = []
+	var weight: float = float(BattleLens.data()["foreground"]["weight"])
+	# (A stage turned to yaw 0 is looked at from +y.)
+	var price: Callable = BattleLens.cost(view, null, Vector2(150, 150), 200.0, 0.0, nobody)
+	var inside: Array[Vector2] = [Vector2(150, 150), Vector2(182, 150)]
+	var behind: Array[Vector2] = [Vector2(150, -40), Vector2(182, -40)]
+	var before: Array[Vector2] = [Vector2(150, 360), Vector2(182, 360)]
+	_check(is_zero_approx(float(price.call(inside))), "a house the fighters would stand in has its roof off for them (%.2f)" % float(price.call(inside)))
+	_check(is_equal_approx(float(price.call(behind)), weight), "it stands whole before those set down behind it (%.2f)" % float(price.call(behind)))
+	_check(is_zero_approx(float(price.call(before))) and is_zero_approx(float(price.call(inside))), "and not before those on the camera's side of it; asked again, the same")
+	var tall: Callable = BattleLens.heights(view, null, Vector2(808, 8), 200.0, nobody, false)
+	_check(is_equal_approx(float(tall.call(Vector2(801, 1))), 3.0) and is_equal_approx(float(tall.call(Vector2(808, 8))), 3.0) and is_zero_approx(float(tall.call(Vector2(817, 8)))), "a height is its cell's, looked at in the cell's middle")
+	view.free()
+
+
+## What the map knows to stand high round a real fight (latemoon.bamboo): a wood, furniture,
+## one standing by, a crown set by hand, a house.
+func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpening) -> void:
+	var numbers: Dictionary = BattleLens.data()["heights"]
+	var middle := Vector2(opening._anchor.x, opening._anchor.z) * VoxelMapGeometry.UNIT
+	var places: Array[Vector2] = []
+	for id: StringName in opening._local:
+		places.append(BattleArena.on_map(middle, opening._yaw, opening._local[id]))
+	var nobody: Array[Vector2] = []
+	var all: Callable = BattleLens.heights(view, lab.map, middle, 4000.0, nobody, true)
+	var walls: Callable = BattleLens.heights(view, lab.map, middle, 4000.0, nobody, false)
+	var open_here: bool = true
+	for place: Vector2 in places:
+		open_here = open_here and is_zero_approx(float(all.call(place)))
+	_check(open_here, "the fighters' own ground is open")
+	# A wood's ground.
+	var wooded: Array = view.geometry.flora.get("tree_kinds", ["forest", "boundary"])
+	var wood := Vector2.INF
+	for cell: Vector2i in view.geometry.terrain_cells:
+		if view.geometry.terrain_cells[cell] in wooded and is_zero_approx(float(walls.call(Vector2(cell)))):
+			wood = Vector2(cell)
+			break
+	_check(wood != Vector2.INF and is_equal_approx(float(all.call(wood)), float(numbers["trees"])) and is_equal_approx(float(all.call(wood + Vector2(5, -6))), float(numbers["trees"])), "a wood's ground stands as high as its trees, anywhere in the cell")
+	# Furniture: a blocked box of the map's own. Outdoors the view lays ground under it, so no
+	# cell tells of it — as none tells of this piece of ours, set where the ground is open.
+	var furnishings: Node = lab.map.get_node_or_null("Furnishings")
+	_check(furnishings != null and not view.geometry.indoor, "the map keeps its furniture, and is outdoors")
+	if furnishings != null:
+		var piece := Node2D.new()
+		piece.set_meta("look", {"kind": "lens_test_table"})
+		piece.set_meta("footprint", Vector2(32, 32))
+		furnishings.add_child(piece)
+		piece.global_position = places[0]
+		_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0])), float(numbers["thing"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false).call(places[0]))), "furniture stands in the way where a fight is set down, outdoors too; it is no wall")
+		furnishings.remove_child(piece)
+		piece.free()
+	# One standing by, a crown set by hand, a house: put where the fighters' ground is open.
+	var by: Array[Vector2] = [places[0]]
+	_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true, by).call(places[0] + Vector2(3, 3))), float(numbers["person"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false, by).call(places[0]))), "one standing by counts where a fight is set down, not for the walls")
+	var props: Array = view.layout.get("props", [])
+	var with_tree: Array = props.duplicate()
+	with_tree.append({"kind": "tree", "at": [places[0].x, places[0].y], "scale": 1.0})
+	view.layout["props"] = with_tree
+	var crown: Dictionary = numbers["kinds"]["tree"]
+	var under: Callable = BattleLens.heights(view, lab.map, middle, 600.0, nobody, true)
+	var spread: float = float(crown["spread"]) * VoxelMapGeometry.UNIT
+	_check(is_equal_approx(float(under.call(places[0])), float(crown["height"])) and is_equal_approx(float(under.call(places[0] + Vector2(spread - 16.0, 0))), float(crown["height"])) and is_zero_approx(float(under.call(places[0] + Vector2(spread + 24.0, 0)))), "a tree set by hand: its crown reaches over the ground round it")
+	view.layout["props"] = props
+	# A house over them: whole for those outside it, its roof off for those standing in it.
+	var had: bool = view.layout.has("buildings")
+	var houses: Array = view.layout.get("buildings", [])
+	var with_house: Array = houses.duplicate()
+	with_house.append({"rect": [middle.x - 120.0, middle.y - 120.0, middle.x + 120.0, middle.y + 120.0], "height": 3.4})
+	view.layout["buildings"] = with_house
+	_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false).call(places[0])), 3.4 + float(numbers["roof"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, places, false).call(places[0]))), "a house stands as high as its roof, but for those inside it")
+	if had:
+		view.layout["buildings"] = houses
+	else:
+		view.layout.erase("buildings")
+
+
+## The development key in the middle of an opening: the opening ends as it began, and then the
+## camera is the interface's that is on.
+func _turned_in_opening(tree: SceneTree, lab: BattleLabFight, ui: BattlePresentationController) -> void:
+	BattleFace.turn(false)
+	BattlePace.opening = BattlePace.Opening.FULL
+	var spec: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "level": 30, "count": 1}], "seed": 4, "place": "latemoon.bamboo"}
+	var set_up: bool = await lab.setup(spec)
+	# (Suites run with the feel off, and an opening takes no time then.)
+	TestFeel.use()
+	BattleStageOpening.fights_opened = 0
+	var started: bool = set_up and lab.start_live()
+	_check(started, "a duel with its opening opens: " + lab.error)
+	if started:
+		ui = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+		var opening: BattleStageOpening = ui.opening
+		await _until(tree, func() -> bool: return opening.running(), 120)
+		_check(opening.running() and opening.lens_case().is_empty(), "the opening runs under the old panels")
+		var f9 := InputEventKey.new()
+		f9.keycode = BattleFace.KEY
+		f9.pressed = true
+		ui._unhandled_input(f9)
+		_check(BattleFace.picture() and opening.running() and ui._face_turned_in_opening, "F9 in the middle of it: the picture interface, the opening going on, the camera owed")
+		await _until_waiting(tree, ui, 1200)
+		_check(ui.awaits_move() and not opening.running() and not ui._face_turned_in_opening and opening.lens_case() == BattleLens.OPEN and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "the opening over: the lens (%.1f°)" % _pitch(opening))
+		# The camera follows at the opening's end itself, whether or not a line is told after it
+		# (which moves the camera too): the same end with nothing after it.
+		BattleFace.turn(false)
+		opening.focus(ui._stage_band(), false, 0.0)
+		var old_pitch: float = _pitch(opening)
+		BattleFace.turn(true)
+		ui._face_turned_in_opening = true
+		ui._opening_finished()
+		_check(not is_equal_approx(old_pitch, BattleLens.pitch(BattleLens.OPEN, false)) and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)) and not ui._face_turned_in_opening, "the opening's end frames the camera for the interface that is on (%.1f° to %.1f°)" % [old_pitch, _pitch(opening)])
+		opening.close(0.0)
+	TestFeel.restore()
+	BattleFace.turn(false)
+	BattlePace.opening = BattlePace.Opening.OFF
 
 
 ## Whether the view's subjects hold the one it would make of a figure whose model is `model`
@@ -405,6 +633,8 @@ static func _box(parent: Node3D, at: Vector3, size: Vector3 = Vector3(0.6, 0.6, 
 	node.mesh = mesh
 	var material := StandardMaterial3D.new()
 	material.albedo_color = ODD
+	# (As the shapes make a plain surface: VoxelShapes.material().)
+	material.roughness = VoxelOcclusion.PLAIN_ROUGHNESS
 	node.material_override = material
 	parent.add_child(node)
 	node.global_position = at
