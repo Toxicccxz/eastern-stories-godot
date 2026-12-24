@@ -41,6 +41,7 @@ var ci: RID
 ## What everything is drawn on: the part's own canvas, or where stand() puts it.
 var base := Transform2D.IDENTITY
 var _strokes: Dictionary[String, Stroke] = {}
+var _rules: Dictionary[Array, Array] = {}
 var _shapes: Dictionary[String, PackedVector2Array] = {}
 var _signs: Dictionary[String, Texture2D] = {}
 
@@ -338,6 +339,10 @@ func medal(c: Vector2, r: float, sign: StringName, lit: bool, ring: Color = GOLD
 ## One brush stroke whose hairs are made once: laid from `a` to `b` along it, it keeps every
 ## hair where it was (Brush.stroke() written short draws them afresh).
 class Stroke extends RefCounted:
+	## The cuts of it kept: a plate asks for the same ones frame after frame (the ink under a
+	## face, a 气 that has not changed). One that changes every frame leaves a cut behind each
+	## time: at this many, the half asked for longest ago goes.
+	const KEPT: int = 32
 	var w: float
 	var h: float
 	var y0: float
@@ -347,6 +352,8 @@ class Stroke extends RefCounted:
 	var half: float
 	var hand: int
 	var rows: Array = []
+	var _kept: Dictionary[Array, Array] = {}
+	var _asked: int = 0
 
 	func _init(wide: float, tall: float, sd: int, tail: float, p_hand: int = 1) -> void:
 		var rng := RandomNumberGenerator.new()
@@ -370,7 +377,15 @@ class Stroke extends RefCounted:
 			rows.append([v, from, full, full - dry, rng.randf_range(-13.0, 0.0) * minf(rough, 1.0), rng.randf_range(0.05, 0.55), rng.randf()])
 
 	## [indices, points, colours] of the stroke between `a` and `b` along it (px from its start).
+	## The arrays are the kept ones: read, never changed.
 	func made(a: float, b: float, tint: Color, flip: bool = false) -> Array:
+		_asked += 1
+		# Everything the cut depends on (a quarter of a pixel is as fine as a length is told).
+		var key: Array = [roundi(a * 4.0), roundi(b * 4.0), a > 0.5, b >= w - 0.5, tint.to_rgba32(), tint.a >= 0.99, flip]
+		if _kept.has(key):
+			var kept: Array = _kept[key]
+			kept[3] = _asked
+			return kept
 		var ink := Brush.Ink.new()
 		ink.hand = hand
 		ink.w = w
@@ -393,7 +408,18 @@ class Stroke extends RefCounted:
 				var x: float = maxf(from, solid + (float(row[2]) - solid) * float(row[5]))
 				if stop > x + 2.0:
 					ink.bristle(float(row[0]), x, stop, Color(tint, tint.a * 0.85))
-		return [ink.indices, ink.points, ink.colours]
+		if _kept.size() >= KEPT:
+			var asked: Array[int] = []
+			for kept: Array in _kept.values():
+				asked.append(int(kept[3]))
+			asked.sort()
+			var newer: int = asked[asked.size() / 2]
+			for old: Array in _kept.keys():
+				if int(_kept[old][3]) < newer:
+					_kept.erase(old)
+		var cut: Array = [ink.indices, ink.points, ink.colours, _asked]
+		_kept[key] = cut
+		return cut
 
 
 func stroke_of(key: String, wide: float, tall: float, tail: float, hand: int = 1) -> Stroke:
@@ -419,7 +445,18 @@ func lay(s: Stroke, at: Vector2, a: float, b: float, tint: Color, flip: bool = f
 func rule(at: Vector2, wide: float, tint: Color, p: float, sd: int, mirror: bool = false) -> void:
 	if p <= 0.0 or wide < 4.0 or tint.a <= 0.0:
 		return
-	var made: Array = Brush.line_made(wide, tint, p, sd)
+	var made: Array
+	if p >= 1.0:
+		made = Brush.line_made(wide, tint, 1.0, sd)
+	else:
+		# Part-written (a 内力 not full) and asked for frame after frame: kept, by the pixel.
+		var far: int = roundi(p * wide)
+		var key: Array = [sd, roundi(wide), tint.to_rgba32(), far]
+		if not _rules.has(key):
+			if _rules.size() >= 16:
+				_rules.clear()
+			_rules[key] = Brush.line_made(wide, tint, float(far) / wide, sd)
+		made = _rules[key]
 	if (made[0] as PackedInt32Array).is_empty():
 		return
 	RenderingServer.canvas_item_add_set_transform(ci, base * Transform2D(Vector2(-1.0 if mirror else 1.0, 0.0), Vector2(0.0, 1.0), at))

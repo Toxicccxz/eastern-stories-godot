@@ -210,6 +210,8 @@ func _init() -> void:
 	add_child(_prompt_box)
 	prompt = ConfirmPrompt.new()
 	prompt.custom_minimum_size.x = 420.0
+	# In a fight Esc is the pause: B / Backspace answer 取消 (as on the old panel's question).
+	prompt.cancel_action = &"battle_back"
 	_prompt_box.add_child(prompt)
 	prompt.confirmed.connect(_on_prompt_answered.bind(true))
 	prompt.cancelled.connect(_on_prompt_answered.bind(false))
@@ -230,6 +232,10 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 	if p.encounter_id != _fight_id:
 		_fight_id = p.encounter_id
 		_war_seen = false
+		# A new fight: nothing opened or asked in the last one stands in it.
+		_set_menus(false, false)
+		if is_asking():
+			prompt.cancel()
 	_war_seen = _war_seen or (flow != null and flow.available)
 	var moves: Array[StringName] = []
 	for tag: StringName in TAGS:
@@ -283,6 +289,7 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 		# The order went away (the force it needs was disabled): the question goes too.
 		prompt.cancel()
 	_refresh()
+	_sync()
 
 
 static func _is_special(id: StringName) -> bool:
@@ -575,7 +582,7 @@ func _refresh() -> void:
 			# (逃跑 and 投降 have no hover: a press asks first, and its question says what they do.)
 			button.tooltip_text = order_text(id)
 	if _fan_open and _exert_ids.is_empty():
-		_fan_open = false
+		_set_menus(false, _more_open)
 
 
 ## 「战」 stands in a fight where 连战 may play; with nothing to press now (a choice of life and
@@ -675,36 +682,54 @@ func set_way(share: float) -> void:
 
 func _move_pressed(id: StringName) -> void:
 	_clear_point()
+	# (A move chosen: the fan or the list left open over the hand shuts.)
+	_set_menus(false, false)
 	move_requested.emit(id)
 
 
 func _exert_pressed(id: StringName) -> void:
 	if _unavailable.has(id):
 		return # Greyed: its fan stays open, its slip says why.
-	_fan_open = false
+	_set_menus(false, false)
 	_action_pressed(id)
 
 
 func _word_pressed(id: StringName) -> void:
 	if _unavailable.has(id):
 		return
-	_more_open = false
+	_set_menus(false, false)
 	_action_pressed(id)
 
 
 func _toggle_fan() -> void:
-	_fan_open = not _fan_open
-	_more_open = false
+	_set_menus(not _fan_open and not _exert_ids.is_empty(), false)
 	_clear_point()
-	if _fan_open and not _exert_ids.is_empty():
+	if _fan_open:
 		_by_id[_exert_ids[0]].hit.grab_focus()
 
 
 func _toggle_more() -> void:
-	_more_open = not _more_open
-	_fan_open = false
-	if _more_open and _more_list.get_child_count() > 0:
+	_set_menus(false, not _more_open and _more_list.get_child_count() > 0)
+	if _more_open:
 		(_more_list.get_child(0) as Button).grab_focus()
+
+
+## Opens or shuts the 运功 fan and the 「…」 list (one of them at most). Their buttons follow
+## in the same instant, and so does the keys' way: what has just opened can take the focus at
+## once (the battle gives the focus back to the moves when it finds it on something not
+## shown), and nothing leads into what is shut.
+func _set_menus(fan: bool, more: bool) -> void:
+	if fan == _fan_open and more == _more_open:
+		return
+	_fan_open = fan
+	_more_open = more
+	_wire_focus()
+	_sync()
+
+
+## The buttons as the deck stands this instant: what is open, asked or sunk.
+func _sync() -> void:
+	tick(now, 0.0)
 
 
 func _manual_pressed() -> void:
@@ -744,11 +769,11 @@ func _action_pressed(id: StringName) -> void:
 		action_requested.emit(id)
 		return
 	_asking_id = id
-	_fan_open = false
-	_more_open = false
+	_set_menus(false, false)
 	_prompt_box.show()
 	prompt.show()
 	prompt.ask(question[0], question[1], "取消", "", true)
+	_sync()
 	prompt.focus_default()
 
 
@@ -767,12 +792,20 @@ func menu_open() -> bool:
 	return _fan_open or _more_open
 
 
-## Shuts the fan and the list (the battle's back key).
+## Shuts the fan and the list (the battle's back key). The keys' place, when it was in what
+## shuts, goes back to the medal that opened it.
 func close_menus() -> bool:
-	var was: bool = menu_open()
-	_fan_open = false
-	_more_open = false
-	return was
+	if not menu_open():
+		return false
+	var back: Button = exert_button if _fan_open else more_button
+	var held: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var inside: bool = held != null and held.get_parent() == _more_list
+	for slot: Slot in _slots:
+		inside = inside or (slot.kind == Kind.EXERT and slot.hit == held)
+	_set_menus(false, false)
+	if inside and back != null:
+		back.grab_focus()
+	return true
 
 
 func _on_prompt_answered(yes: bool) -> void:
@@ -1185,8 +1218,9 @@ func wire_above(button: Button) -> void:
 
 ## Left and right along the row (the 绝招's lowest line, the stance in use, the moves, the
 ## orders, 「战」, 「…」), its ends stop; up and down within the 绝招's block, among the
-## stances, from 「战」 to the small medals over it and from 运功 to its fan; up from the moves
-## to what stands over them (wire_above()).
+## stances, from 「战」 to the small medals over it, from 运功 to its fan and from 「…」 to its
+## list while they are open; up from the moves to what stands over them (wire_above()). In a
+## fight without 「战」 its small medals stand in the row themselves.
 func _wire_focus() -> void:
 	var row: Array[Hit] = []
 	var block: Array[Slot] = []
@@ -1196,6 +1230,8 @@ func _wire_focus() -> void:
 	var fan: Array[Slot] = []
 	var moves: Array[Slot] = []
 	var war: Slot = _by_id.get(FLOW_ID)
+	# (「战」 stands only where 连战 may play: _refresh_war().)
+	var war_stands: bool = war != null and _flow != null and _war_seen
 	for slot: Slot in _slots:
 		match slot.kind:
 			Kind.SPECIAL:
@@ -1220,8 +1256,12 @@ func _wire_focus() -> void:
 		row.append(slot.hit)
 	for index: int in mini(orders.size(), 3):
 		row.append(orders[index].hit)
-	if war != null:
+	if war_stands:
 		row.append(war.hit)
+	else:
+		# Nothing else leads to the small medals round its place.
+		for slot: Slot in small:
+			row.append(slot.hit)
 	if more_button != null:
 		row.append(more_button as Hit)
 	for slot: Slot in _slots:
@@ -1247,19 +1287,39 @@ func _wire_focus() -> void:
 	for slot: Slot in stances:
 		slot.hit.focus_neighbor_left = stances[0].hit.focus_neighbor_left if slot == stances[0] else slot.hit.get_path_to(row[maxi(0, row.find(stances[0].hit) - 1)])
 		slot.hit.focus_neighbor_right = slot.hit.get_path_to(row[mini(row.size() - 1, row.find(stances[0].hit) + 1)])
-	_chain(small, &"focus_neighbor_left", &"focus_neighbor_right")
-	if war != null and not small.is_empty():
+	if war_stands and not small.is_empty():
+		_chain(small, &"focus_neighbor_left", &"focus_neighbor_right")
 		war.hit.focus_neighbor_top = war.hit.get_path_to(small[small.size() / 2].hit)
 		for slot: Slot in small:
 			slot.hit.focus_neighbor_bottom = slot.hit.get_path_to(war.hit)
 	_chain(fan, &"focus_neighbor_left", &"focus_neighbor_right")
-	if exert_button != null and not fan.is_empty():
-		exert_button.focus_neighbor_top = exert_button.get_path_to(fan[0].hit)
-		for slot: Slot in fan:
-			slot.hit.focus_neighbor_bottom = slot.hit.get_path_to(exert_button)
 	for index: int in range(3, orders.size()):
 		orders[index].hit.focus_neighbor_bottom = orders[index].hit.get_path_to(orders[index - 3].hit)
 		orders[index - 3].hit.focus_neighbor_top = orders[index - 3].hit.get_path_to(orders[index].hit)
+	if exert_button != null and not fan.is_empty():
+		for slot: Slot in fan:
+			slot.hit.focus_neighbor_bottom = slot.hit.get_path_to(exert_button)
+		if _fan_open:
+			# Up from 运功 into its fan: from the medal that tops its column, when the orders
+			# fill a second line over it.
+			var top: int = orders.find(_by_id[EXERT_ID])
+			while top >= 0 and top + 3 < orders.size():
+				top += 3
+			var under_fan: Button = exert_button if top < 0 else orders[top].hit
+			under_fan.focus_neighbor_top = under_fan.get_path_to(fan[0].hit)
+	# The 「…」 list: down it and on to 「…」, its sides and its top stop.
+	var words: Array[Button] = []
+	for child: Node in _more_list.get_children():
+		words.append(child as Button)
+	for index: int in words.size():
+		var word: Button = words[index]
+		var stay: NodePath = word.get_path_to(word)
+		word.focus_neighbor_left = stay
+		word.focus_neighbor_right = stay
+		word.focus_neighbor_top = word.get_path_to(words[index - 1]) if index > 0 else stay
+		word.focus_neighbor_bottom = word.get_path_to(words[index + 1]) if index + 1 < words.size() else (word.get_path_to(more_button) if more_button != null else stay)
+	if more_button != null and _more_open and not words.is_empty():
+		more_button.focus_neighbor_top = more_button.get_path_to(words[words.size() - 1])
 	if _above != null and is_instance_valid(_above):
 		for slot: Slot in moves:
 			slot.hit.focus_neighbor_top = slot.hit.get_path_to(_above)

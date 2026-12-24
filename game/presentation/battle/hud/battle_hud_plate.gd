@@ -407,7 +407,8 @@ func _draw_vitality(key: String, most: float, share: float, since: float, dying:
 		lay(s, at, share * s.w, was * s.w, Color(bar_colour("lost"), 0.96), right)
 	var colour: Color = bar_colour("vitality")
 	if dying:
-		colour = colour.lerp(Color("ff3b2a"), 0.6 + 0.4 * sin(now * 9.0))
+		# (In steps: the stroke's cuts are kept, and a pulse's steps come round again.)
+		colour = colour.lerp(Color("ff3b2a"), snappedf(0.6 + 0.4 * sin(now * 9.0), 0.1))
 	lay(s, at, 0.0, share * s.w, colour.darkened(0.06), right)
 	var top: Stroke = stroke_of(key + "hi", BAR_W, 8.0, 26.0, 1)
 	lay(top, at + Vector2(0.0, 1.0), 0.0, share * top.w - 13.0, Color(colour.lightened(0.3), 0.8), right)

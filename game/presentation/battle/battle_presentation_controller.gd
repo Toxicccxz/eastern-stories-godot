@@ -358,8 +358,7 @@ func _end_hold() -> void:
 	action_panel.beat_fill.clear()
 	nameplates.clear()
 	scene_show.end()
-	opening.close()
-	_drop_pending_opening()
+	_close_opening()
 	if _stamp_tween != null and _stamp_tween.is_valid():
 		_stamp_tween.kill()
 	if _session != null:
@@ -367,13 +366,13 @@ func _end_hold() -> void:
 	if not _projection.active:
 		hide()
 		_restore_world_hud()
-	var hud: SharedGameplayUI = null if _session == null else _session.shared_ui()
+	var shared: SharedGameplayUI = null if _session == null else _session.shared_ui()
 	var spar: CombatSparSummary = _held_spar
 	_held_spar = null
-	if hud != null:
-		hud.show_combat_result(text)
+	if shared != null:
+		shared.show_combat_result(text)
 		if spar != null:
-			hud.show_spar_summary(spar)
+			shared.show_spar_summary(spar)
 
 
 ## The next waiting line joins the recent strip: battle_line_ms apart, closer when more wait
@@ -967,8 +966,7 @@ func refresh_projection() -> void:
 			_special_bannered = null
 			nameplates.clear()
 			scene_show.end()
-			opening.close()
-			_drop_pending_opening()
+			_close_opening()
 	var entries: Array[BattleFeedbackProjection] = []
 	if _session.is_initialized():
 		entries = _reader.read_new(_session.combat_encounter_coordinator(), _projection)
@@ -1060,8 +1058,8 @@ func _present_completed_result() -> void:
 	)
 	if text.is_empty():
 		return
-	var hud: SharedGameplayUI = _session.shared_ui()
-	if hud == null:
+	var shared: SharedGameplayUI = _session.shared_ui()
+	if shared == null:
 		return
 
 	_reported_completion_id = receipt.encounter_id
@@ -1085,9 +1083,9 @@ func _present_completed_result() -> void:
 		_end_hold()
 	var spar: CombatSparSummary = coordinator.spar_summary(receipt.encounter_id)
 	if hold <= 0.0 or not visible:
-		hud.show_combat_result(text)
+		shared.show_combat_result(text)
 		if spar != null:
-			hud.show_spar_summary(spar)
+			shared.show_spar_summary(spar)
 		return
 	_held_spar = spar
 	# The panel stays on the fight's last lines, the world held, then the result (the hold
@@ -2255,6 +2253,16 @@ const PANEL_UNFURL_SECONDS: float = 0.35
 const CARD_AREA_SLIDE_DELAY: float = 0.18
 
 
+## The fight's screen goes: its opening is shut wherever it stands. The picture interface's
+## parts are no container's, so nothing would put them home after a slide cut short: they are
+## laid out again.
+func _close_opening() -> void:
+	opening.close()
+	_drop_pending_opening()
+	if hud != null:
+		hud.layout()
+
+
 ## A fight over before its opening began: the panel's parts shown again (they waited hidden).
 func _drop_pending_opening() -> void:
 	if not _opening_pending:
@@ -2282,8 +2290,9 @@ func shown_mode() -> int:
 ## Y (L) opens or closes the log, B (Backspace) goes back: the log closes, a question is
 ## answered 取消, else the planned action is dropped. Esc stays the pause.
 func _unhandled_input(event: InputEvent) -> void:
-	# A development build's key: the picture interface in the panels' place, or back.
-	if BattleFace.switches(event) and is_visible_in_tree():
+	# A development build's key: the picture interface in the panels' place, or back (in a
+	# fight that is running: over the end hold it is a key like any other).
+	if BattleFace.switches(event) and is_visible_in_tree() and _projection.active and not _holding():
 		BattleFace.turn(not BattleFace.picture())
 		_apply_face(true)
 		get_viewport().set_input_as_handled()

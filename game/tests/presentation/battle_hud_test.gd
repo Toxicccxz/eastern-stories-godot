@@ -206,7 +206,14 @@ func _deck(tree: SceneTree) -> void:
 	var row: Array[Button] = [deck.action_buttons[COUNTER], deck.stance_buttons[CombatStance.Value.ATTACK], deck.move_buttons[_move(0)]]
 	_check(_right_of(row[0]) == row[1] and _right_of(row[1]) == row[2] and _right_of(row[2]) == deck.move_buttons[_move(2)] and _left_of(row[0]) == row[0], "right along the row: the 绝招, the stance, the moves; its left end stops")
 	_check(_right_of(deck.move_buttons[_move(5)]) == deck.exert_button and _right_of(deck.exert_button) == deck.yield_button and _right_of(deck.yield_button) == deck.flow_button and _right_of(deck.flow_button) == deck.more_button and _right_of(deck.more_button) == deck.more_button, "… the orders, 「战」, 「…」; its right end stops")
-	_check(_up_of(deck.exert_button) == deck.action_buttons[recover] and _down_of(deck.action_buttons[refresh]) == deck.exert_button and _up_of(deck.flow_button) is BattleHudDeck.Hit and _up_of(deck.flow_button) != deck.flow_button, "up from 运功 into its fan, up from 「战」 to the medals round it")
+	_check(_up_of(deck.exert_button) == deck.exert_button and _up_of(deck.more_button) == deck.more_button, "no way up into a fan or a list that is shut")
+	deck.exert_button.pressed.emit()
+	_check(deck.action_buttons[recover].visible and deck.action_buttons[recover].has_focus() and _up_of(deck.exert_button) == deck.action_buttons[recover] and _down_of(deck.action_buttons[refresh]) == deck.exert_button, "the fan open: its tiles are shown in the same instant and take the focus; up from 运功 into it, down from it to 运功")
+	var moved: int = heard["move"].size()
+	deck.move_buttons[_move(2)].pressed.emit()
+	_check(heard["move"].size() == moved + 1 and not deck.menu_open() and not deck.action_buttons[recover].visible, "a move pressed with the fan open: the move goes, the fan shuts")
+	_check(_up_of(deck.flow_button) is BattleHudDeck.Hit and _up_of(deck.flow_button) != deck.flow_button and _down_of(deck.speed_button) == deck.flow_button, "up from 「战」 to the medals round it, down from them to it")
+	_check(deck.prompt.cancel_action == &"battle_back", "the question's 取消 shows the battle's back key (Esc is the pause here)")
 	_check(_up_of(deck.move_buttons[_move(0)]) == deck.move_buttons[_move(0)], "nothing over the moves: up stays")
 	var over := Button.new()
 	tree.root.add_child(over)
@@ -215,6 +222,28 @@ func _deck(tree: SceneTree) -> void:
 	deck.wire_above(null)
 	_check(_up_of(deck.move_buttons[_move(0)]) == deck.move_buttons[_move(0)], "and back")
 	over.free()
+	# A new fight: the fan, the list and a question of the last one do not stand in it.
+	deck.exert_button.pressed.emit()
+	var next: BattlePresentationProjection = _fight()
+	next._encounter_id = &"next"
+	_check(deck.menu_open(), "(the fan is open when the next fight comes)")
+	deck.present(next, flow)
+	_check(not deck.menu_open() and not deck.action_buttons[recover].visible and _up_of(deck.exert_button) == deck.exert_button, "a new fight: the fan left open in the last is shut")
+	deck.more_button.pressed.emit()
+	deck.action_buttons[FLEE].pressed.emit()
+	var ran: int = heard["action"].size()
+	_check(deck.is_asking(), "(and a question stands when the one after comes)")
+	next = _fight()
+	next._encounter_id = &"after"
+	deck.present(next, flow)
+	_check(not deck.is_asking() and not deck.menu_open() and heard["action"].size() == ran, "a new fight: the last one's question is dropped, nothing runs")
+	# A fight without 「战」 (连战 is not offered): the small medals stand in the row themselves.
+	var lesson: BattlePresentationProjection = _fight()
+	lesson._encounter_id = &"lesson"
+	deck.present(lesson, null)
+	_check(not deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.mode_button == null and not deck.flow_button.visible, "no 连战 in this fight: no 「战」")
+	_check(_right_of(deck.yield_button) == deck.manual_button and _right_of(deck.manual_button) == deck.speed_button and _right_of(deck.speed_button) == deck.log_button and _right_of(deck.log_button) == deck.more_button and _left_of(deck.more_button) == deck.log_button and _left_of(deck.manual_button) == deck.yield_button, "then 全自动, 速度 and 战斗记录 are reached along the row, between the orders and 「…」")
+	deck.present(next, flow)
 	# Why 连战 stopped: a slip only for a stop that is about something.
 	var told := BattleFlowReason.new()
 	deck.set_reason(told)
@@ -250,6 +279,26 @@ func _deck_blocks(tree: SceneTree) -> void:
 	p.hold_reason = "这一回合已经按过了"
 	deck.present(p, CombatBattleFlow.new())
 	_check(deck.hold_button.disabled and deck.hold_button.tooltip_text.contains("这一回合已经按过了"), "按刀 that cannot be pressed now says why")
+	# Four orders: the fourth (加力 here) stands over 运功, and the fan is reached from it.
+	var fan_first: Button = deck.action_buttons[CombatExertTacticalPolicy.action_id_for(&"recover")]
+	_check(_up_of(deck.exert_button) == deck.enforce_button and _down_of(deck.enforce_button) == deck.exert_button and _up_of(deck.enforce_button) == deck.enforce_button, "a fourth order stands over 运功: up to it, and no further while the fan is shut")
+	deck.exert_button.pressed.emit()
+	_check(deck.menu_open() and fan_first.has_focus() and _up_of(deck.enforce_button) == fan_first and _up_of(deck.exert_button) == deck.enforce_button and _down_of(fan_first) == deck.exert_button, "the fan open: up from the medal that tops 运功's column into it")
+	_check(deck.close_menus() and deck.exert_button.has_focus() and _up_of(deck.enforce_button) == deck.enforce_button, "the back key shuts it: the keys' place goes back to 运功, the way up is gone")
+	# The number keys stop at eight, and at the hand's end: each limit by itself.
+	var pressed: Array[StringName] = []
+	deck.move_requested.connect(func(id: StringName) -> void: pressed.append(id))
+	var nine: BattlePresentationProjection = _fight()
+	nine.moves.append(CombatActionDefinition.new(_move(8), 0, 0, &"刺伤", &"m8", "$N使一招「第九式」", "", &"", FEINT, "第九式", GROUPS[0]))
+	nine.move_costs[_move(8)] = 1
+	deck.present(nine, CombatBattleFlow.new())
+	_check(deck.move_order().size() == 9 and deck.move_order()[8] == _move(8) and deck.slot_of(_move(8)).number.is_empty(), "nine moves: the ninth tile has no key's number")
+	_check(not deck.press_number(9) and pressed.is_empty() and deck.press_number(8) and pressed == ([deck.move_order()[7]] as Array[StringName]), "no ninth key though there is a ninth tile; the eighth presses the eighth")
+	var three: BattlePresentationProjection = _fight()
+	three.moves = three.moves.slice(0, 3)
+	deck.present(three, CombatBattleFlow.new())
+	pressed.clear()
+	_check(deck.move_order().size() == 3 and not deck.press_number(4) and pressed.is_empty() and deck.press_number(3) and pressed.size() == 1, "three moves: no fourth key; the third presses the third")
 	deck.free()
 
 
@@ -258,6 +307,21 @@ func _deck_blocks(tree: SceneTree) -> void:
 func _plate(tree: SceneTree) -> void:
 	var plate := BattleHudPlate.new()
 	tree.root.add_child(plate)
+	# A stroke's cut is made once and kept (a plate asks for the same ones frame after frame).
+	var stroke: BattleHudPaint.Stroke = plate.stroke_of("kept", 200.0, 22.0, 12.0, 1)
+	var red := Color(0.8, 0.2, 0.1)
+	var cut: Array = stroke.made(0.0, 120.0, red)
+	_check(not (cut[0] as PackedInt32Array).is_empty() and is_same(stroke.made(0.0, 120.0, red), cut), "the same stroke asked for again is the cut kept")
+	var shorter: Array = stroke.made(0.0, 90.0, red)
+	_check(not is_same(shorter, cut) and shorter[1] != cut[1] and not is_same(stroke.made(0.0, 120.0, Color(0.2, 0.5, 0.9)), cut) and not is_same(stroke.made(0.0, 120.0, red, true), cut) and not is_same(stroke.made(30.0, 120.0, red), cut), "another length, ink, hand or start: another cut")
+	var other := BattleHudPlate.new()
+	var again: Array = other.stroke_of("kept", 200.0, 22.0, 12.0, 1).made(0.0, 120.0, red)
+	_check(again[0] == cut[0] and again[1] == cut[1] and again[2] == cut[2], "and the kept cut is what would be made afresh")
+	other.free()
+	for step: int in 3 * BattleHudPaint.Stroke.KEPT:
+		stroke.made(0.0, 20.0 + step, red)
+		stroke.made(0.0, 120.0, red)
+	_check(stroke._kept.size() <= BattleHudPaint.Stroke.KEPT and is_same(stroke.made(0.0, 120.0, red), cut), "a length that changes every frame leaves no heap behind; the one still asked for stays: %d kept" % stroke._kept.size())
 	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
 	var me: BattleParticipantProjection = _one(&"p", "雪工", false)
 	var beats := CombatRoundBeats.new(&"p", 2)
@@ -363,7 +427,7 @@ func _reasons(tree: SceneTree) -> void:
 	flow.takeover = true
 	told = BattleFlowReason.of(p, flow)
 	_check(told.key == &"takeover" and told.stamp == "接管", "taken back in the middle of a blow: 接管")
-	# The old bar tells the same words.
+	# The old bar shows what this says (its wiring: the words themselves are pinned above).
 	var bar := BattleFlowBar.new()
 	tree.root.add_child(bar)
 	flow.takeover = false
@@ -507,7 +571,16 @@ func _hud(tree: SceneTree) -> void:
 	_check(not hud._held_confirm, "once the guard has passed the key is the button's")
 	hud.present(p, flow)
 	_check(not hud.asks_downed() and hud.under.seal_wanted, "he is up again: the choice goes, the 起手印 is back")
-	# A new fight starts clean.
+	# A new fight starts clean: a tile on its way, a 克 and a line stand when it comes.
+	TestFeel.use()
+	p.player_beats = CombatRoundBeats.new(&"p", 2)
+	p.chosen_action_id = &""
+	hud.present(p, flow)
+	_check(hud.fill_beat(_move(0)) and hud.filling(), "(a tile is on its way to its beat)")
+	hud.under.head_shown = true
+	hud.on_contact(mine)
+	_check(hud.over.slamming(), "(a 克 stands between the two)")
+	TestFeel.restore()
 	hud.tell("旧的一行")
 	var other: BattlePresentationProjection = _fight()
 	other._encounter_id = &"e2"
@@ -562,6 +635,36 @@ func _duel(tree: SceneTree) -> void:
 	back.pressed = true
 	ui._unhandled_input(back)
 	_check(not deck.is_asking() and coordinator.has_active_encounter(), "the back key answers 取消: still fighting")
+	# The keys and the pad: 「…」 opens its list with the focus on its first word, and the
+	# focus stays there (the battle's own refocus must not take it back to the moves).
+	for frame: int in 3:
+		await tree.process_frame
+	var flee_word: Button = deck.action_buttons[FLEE]
+	var yield_word: Button = deck.action_buttons[SURRENDER]
+	deck.more_button.grab_focus()
+	deck.more_button.pressed.emit()
+	for frame: int in 3:
+		await tree.process_frame
+	_check(deck.menu_open() and flee_word.is_visible_in_tree() and tree.root.gui_get_focus_owner() == flee_word, "「…」 pressed by a key: its list opens with the focus on the first word: %s" % tree.root.gui_get_focus_owner())
+	_check(_down_of(flee_word) == yield_word and _up_of(yield_word) == flee_word and _down_of(yield_word) == deck.more_button and _up_of(deck.more_button) == yield_word, "down the list and on to 「…」, up from it into the list")
+	_check(_left_of(flee_word) == flee_word and _right_of(yield_word) == yield_word and _up_of(flee_word) == flee_word, "the list's sides and its top stop")
+	ui._unhandled_input(back)
+	for frame: int in 3:
+		await tree.process_frame
+	_check(not deck.menu_open() and tree.root.gui_get_focus_owner() == deck.more_button and _up_of(deck.more_button) == deck.more_button, "the back key shuts it: the focus is on 「…」 again, with no way up into what is not shown: %s" % tree.root.gui_get_focus_owner())
+	# 运功 the same: its fan takes the focus, the back key gives it back to the medal.
+	var first_exert: Button = deck.slot_of(deck._exert_ids[0]).hit
+	deck.exert_button.grab_focus()
+	deck.exert_button.pressed.emit()
+	for frame: int in 3:
+		await tree.process_frame
+	_check(deck.menu_open() and first_exert.is_visible_in_tree() and tree.root.gui_get_focus_owner() == first_exert, "运功 pressed by a key: its fan opens with the focus on its first tile: %s" % tree.root.gui_get_focus_owner())
+	_check(_down_of(first_exert) == deck.exert_button and _up_of(deck.exert_button) == first_exert, "down from the fan to 运功, up from it into the fan")
+	ui._unhandled_input(back)
+	for frame: int in 3:
+		await tree.process_frame
+	_check(not deck.menu_open() and tree.root.gui_get_focus_owner() == deck.exert_button, "the back key shuts the fan: the focus is on 运功 again: %s" % tree.root.gui_get_focus_owner())
+	deck.focus_quietly(deck.first_move_button())
 	var state: CharacterState = lab.session.player_runtime().state
 	state.progression.score = 30
 	var asked: PackedStringArray = ui._question_for(SURRENDER)
@@ -604,6 +707,10 @@ func _duel(tree: SceneTree) -> void:
 	for button: Button in deck.move_buttons.values():
 		dimmed = dimmed and button.disabled
 	_check(dimmed, "nobody to strike: every move dims")
+	# (The fight's last lines are held on its screen, as in the game: the feel's end hold.)
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var feel_before: FeelDefinition = pacing.feel
+	pacing.feel = feel_before.but({"battle_end_hold_ms": 5000})
 	hud.spare_button.pressed.emit()
 	_check(coordinator.held_victims().is_empty(), "放过: he is let go")
 	coordinator.advance_scheduler(0.0)
@@ -611,6 +718,22 @@ func _duel(tree: SceneTree) -> void:
 	for frame: int in 4:
 		await tree.process_frame
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
+	# Over the end hold F9 is a key like any other: it ends the hold and changes no interface.
+	_check(ui._holding() and ui.is_visible_in_tree() and hud.visible, "(the fight's last lines are held on its screen)")
+	for frame: int in 60:
+		if ui._hold_age >= BattlePresentationController.SKIP_GUARD_SECONDS:
+			break
+		await tree.process_frame
+	ui._unhandled_input(f9)
+	for frame: int in 4:
+		await tree.process_frame
+	_check(BattleFace.picture() and ui._pictured and not ui._holding(), "F9 over the end hold: the hold ends, the interface stays")
+	pacing.feel = feel_before
+	# An opening shut in the middle of its slide: the parts are put home (no container does it).
+	hud.mine.position += Vector2(-40, 0)
+	hud.deck.position += Vector2(0, 30)
+	ui._close_opening()
+	_check(hud.mine.position == Vector2.ZERO and is_equal_approx(hud.deck.position.y, hud.size.y - BattleHudPaint.CANVAS.y * hud.k), "the fight's screen shut: the plates and the deck are laid out again")
 	await lab.close()
 
 
