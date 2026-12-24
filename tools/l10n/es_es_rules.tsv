@@ -32,8 +32,16 @@ ask	\bparad[oa]s?\b	parado meaning standing is de pie; stunned, stopped and parr
 ask	^(?:¡?(?:Ganaste|Perdiste|Llegaste|Volviste|Lo lograste|Cumpliste)\b|.*\b(?:Hiciste bien|Ya llegamos|¿Qué pasó\?|ya se fue)\b)	a reaction to what just happened takes the perfect tense
 # second review (Muse 2026-12-07)
 ask	\blastim\w*	lastimar(se) is hacer(se) daño in Spain
-ask	\b(?:ve|ven|vienes|vengo|voy|vas|vino|volver|vuelve|vuelvo|ir)\s+por\s+(?:él|ella|ellos|ellas|el|la|los|las|una?|tu|su|mi)\b	ir / venir por to fetch something is ir / venir a por in Spain (going along a road stays por)
+ask	\b(?:ve|ven|vienes|vengo|voy|vas|vaya|vayas|venga|vengas|vino|volver|vuelve|vuelvo|vuelva|vuelvas|ir)\s+(?:mañana\s+)?por\s+(?:él|ella|ellos|ellas|el|la|los|las|una?|tu|su|mi)\b	ir / venir por to fetch something is ir / venir a por in Spain (going along a road stays por)
 ask	\b(?:entr\w*)\s+a\s+(?:la|el|los|las|una?)\b	entrar a is entrar en in Spain
 ask	\bpiso\b	el piso meaning the floor is el suelo; a storey (piso de arriba) stays
 ask	\b(?:apur\w*|apúr\w*|volte\w*|nomás|me dicen|le dicen|les dicen)\b	apurado / no se apura (hurried, no hurry) apresurado / tiene prisa / no admite prisas (apurado is «in a fix» in Spain); a person volteando se vuelve, someone volteado le das la vuelta (a pot is volteado in Spain too); nomás solo; me dicen (my name) me llaman
 ask	\b(?:este año|esta mañana|hoy|esta noche|todavía no|aún no)\b[^.;:!?]{0,30}\b\w+(?:é|ó|aste|iste|aron|ieron)\b	an unfinished time (este año, hoy, todavía no) takes the perfect tense
+# third review (Muse 2026-12-24)
+word	hacia adelante	hacia delante
+word	halar	tirar
+ask	\b(?:dar|darse|da|das|dan|dio|diste|dando)\s+vuelta\b	dar(se) vuelta is dar(se) la vuelta in Spain (dar media vuelta, dar vueltas stay)
+ask	\bacomod(?:a|as|an|ar|ó|aste)\b	acomodarse a hairpin, a collar is colocarse / arreglar in Spain (que le acomode, acomodarse a load stay)
+ask	\best(?:á|án|aba|aban|oy|ás)\s+por\s+\w+(?:ar|er|ir)\b	estar por + infinitive (about to) is estar a punto de in Spain
+ask	\bafect(?:a|as|an|ó|ar)\s+(?:el|la|los|las|tu|su)\b	afectar takes a in Spain (no afecta a la fuerza)
+ask	\b(?:No se pudo|Qué bueno que|lodo)\b	a notice of what just failed is No se ha podido; Qué bueno que is Menos mal que / Me alegro de que; lodo is barro

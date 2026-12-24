@@ -225,9 +225,11 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
   a mother to her children: ¡Os dije que no fuerais!; an elder to juniors; enemies; the Wind City's
   people to «vosotros, los de fuera»; the narration's «Guo Cheng y tú abristeis»), with os, vuestro
   and -áis/-éis/-ad (sentaos, not sentados). A group each one of whom is usted keeps **ustedes**, as
-  in Spain (a host to guests, a street seller, «Han venido de lejos, señores» at the assembly).
+  in Spain (a host to guests, a street seller, a street performer to the crowd: ¡Miren bien!, «Han
+  venido de lejos, señores» at the assembly).
 * **the perfect tense** for what has just happened, in speech and in the moment's notices, with no
-  time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!
+  time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!,
+  No se ha podido guardar.
   Narration, the journal, quest records, memories and anything dated keep the preterite.
 * **words**: 桃 tree and wood melocotonero, the fruit melocotón, a valley of them melocotoneros; afuera / adentro → fuera / dentro
   (idioms keep theirs: puertas adentro, más adentro); plata meaning money → dinero (plata meaning
@@ -236,7 +238,10 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
   lastimar → hacer daño, ir / venir por (to fetch) → ir / venir a por, entrar a → entrar en, el piso
   (the floor) → el suelo, abarrotes → ultramarinos, nomás → solo, me dicen (my name) → me llaman,
   apurado / no se apura (hurried) → apresurado / tiene prisa / no admite prisas, a person who voltea
-  se vuelve; an unfinished time (hoy, este año, todavía no) takes the perfect tense. agarrar, mamá /
+  se vuelve; an unfinished time (hoy, este año, todavía no) takes the perfect tense; from the third
+  (2026-12-24): dar(se) vuelta → dar(se) la vuelta, hacia adelante → hacia delante, afectar algo →
+  afectar a algo, está por caer → está a punto de caer, acomodarse a hairpin → colocársela, halar →
+  tirar, Qué bueno que → Menos mal que / Me alegro de que. agarrar, mamá /
   papá, señorita, carro, vereda, jugo (a plant's) and voltear a pot are Spain's too.
 * **the never list** drops vosotros, os, coger and vale (Spain's own words: write none of them in as
   a habit, though: no vale as «okay» in a historical novel) and adds durazno, frijol, chiquita, abarrotes and nomás;
