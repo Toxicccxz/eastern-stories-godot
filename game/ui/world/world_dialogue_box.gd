@@ -442,6 +442,13 @@ func guarded() -> bool:
 	return _guard > 0.0
 
 
+## No key is taken for `seconds` from now (a guard already running longer stays): a question came up
+## in the box, and the press that comes now was for the line the player just turned or the talk
+## they just began (SharedUiQuestions; DECISIONS「问话先不认键」). A click or a tap is taken as ever.
+func hold_presses(seconds: float) -> void:
+	_guard = maxf(_guard, seconds)
+
+
 ## `control` (a hosted question's first answer) takes the focus: now, or once the guard is over.
 func give_focus(control: Control) -> void:
 	if guarded():
@@ -679,6 +686,12 @@ func _release_hosted() -> void:
 	var parent: Node = _hosted_parent
 	_hosted = null
 	_hosted_parent = null
+	if content != null:
+		# What held the keys back was the question's (hold_presses(), or the line that went by itself
+		# before it): answered or left, by a click within that moment too, the next line takes its
+		# first press.
+		_guard = 0.0
+		_focus_later = null
 	if is_instance_valid(content):
 		var focused: Control = get_viewport().gui_get_focus_owner()
 		if focused != null and content.is_ancestor_of(focused):
