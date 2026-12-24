@@ -193,6 +193,89 @@ static func passed_force(max_force: int, karma: int, draw: Callable) -> int:
 	return amount * karma / 30
 
 
+## A gift of money that is more than the NPC asks (money_over()): `sum` 文 would get the same
+## answer; `paid` 文 went toward it before (a `tally`: captain.c's thirty taels, in parts).
+class Over:
+	extends RefCounted
+	var sum: int = 0
+	var paid: int = 0
+
+
+## Native (DECISIONS「多给先问」): give.c destructs the whole of the money an NPC takes, however
+## much more it is than its accept_object() asked. What `offer` (money) is over: the least sum
+## that the rule deciding it would also decide, when that is less than what is offered and more
+## than a single coin. Null when nothing is over: the gift is handed back (a refusal) or put down
+## at the giver's feet, it is a donation or a bet (its size is the point), or the rule takes any
+## sum at all. A sum taken only exactly (seller.c's three hundred taels) is never over: more
+## than it is another rule's to decide.
+static func money_over(rules: Array[NpcObjectRule], offer: Offer) -> Over:
+	var given: int = offer.value
+	var decided: NpcObjectRule = decide(rules, offer)
+	if given <= 1 or decided == null or not decided.accept or decided.drops or decided.effect in EFFECTS:
+		return null
+	# Where the answer can change: each rule's bounds, less what the giver paid toward them.
+	var sums: Array[int] = [1]
+	for rule: NpcObjectRule in rules:
+		var paid: int = rule.tallied(offer.giver_counters)
+		if rule.value_at_least != NO_BOUND:
+			sums.append(rule.value_at_least - paid)
+		if rule.value_at_most != NO_BOUND:
+			sums.append(rule.value_at_most + 1 - paid)
+	sums.sort()
+	var least: int = given
+	for sum: int in sums:
+		if sum < 1 or sum >= given:
+			continue
+		# The same offer with that sum, then as it was.
+		offer.value = sum
+		var same: bool = decide(rules, offer) == decided
+		offer.value = given
+		if same:
+			least = sum
+			break
+	if least <= 1 or least >= given:
+		return null
+	var over := Over.new()
+	over.sum = least
+	over.paid = decided.tallied(offer.giver_counters)
+	return over
+
+
+## Native (DECISIONS「多给先问」): money that is too little, where too little costs the giver.
+## True when the rule deciding `offer` (money) refuses it and does more than hand it back
+## (costs_giver(): gangster.c's kill_passenger(), shen.c's 想骗我啊? deleting what the giver had
+## earned), while a larger sum would be taken (a rule's `value_at_least`, less what was paid
+## toward it, is decided by one that accepts). The 给予 page says so first, never the sum: the
+## NPC may not have named it.
+static func money_short(rules: Array[NpcObjectRule], offer: Offer) -> bool:
+	var given: int = offer.value
+	var decided: NpcObjectRule = decide(rules, offer)
+	if given < 1 or decided == null or decided.accept or not decided.costs_giver():
+		return false
+	var enough: bool = false
+	for rule: NpcObjectRule in rules:
+		if rule.value_at_least == NO_BOUND:
+			continue
+		var sum: int = rule.value_at_least - rule.tallied(offer.giver_counters)
+		if sum <= given:
+			continue
+		# The same offer with that sum, then as it was.
+		offer.value = sum
+		var taken: NpcObjectRule = decide(rules, offer)
+		offer.value = given
+		if taken != null and taken.accept:
+			enough = true
+			break
+	return enough
+
+
+## Whether this rule, refusing a gift, does more than say so and hand it back (what give.c and
+## the map do on a refusal): it attacks the giver, deletes their marks, deletes or sets their
+## temps, or moves them.
+func costs_giver() -> bool:
+	return kill or not unmark_giver.is_empty() or not unset_temps.is_empty() or not set_temps.is_empty() or not move_zone_id.is_empty()
+
+
 ## The first matching rule, or null: accept_object() returned 0.
 static func decide(rules: Array[NpcObjectRule], offer: Offer) -> NpcObjectRule:
 	for rule: NpcObjectRule in rules:

@@ -212,7 +212,7 @@ func _test_self_learn() -> void:
 	character.skills.set_raw_level(&"sword", 39)
 	var random := ScriptedWorldInteractionRandomSource.new([7])
 	var result := SelfLearningService.self_learn(character, &"sword", false, 0, null, random)
-	_check(_texts(TrainingLines.self_learn(result, _skill(&"sword"))) == ["你得有「基本剑法」的入门知识才行。"], "selflearn needs 40")
+	_check(_texts(TrainingLines.self_learn(result, _skill(&"sword"))) == ["你得有「基本剑法」的入门知识才行：要到 40 级才能自学。"], "selflearn needs 40, and says so")
 	_check(_texts(TrainingLines.self_learn(SelfLearningService.self_learn(character, &"literate", false, 0), _skill(&"literate"))) == ["这项技能不能通过自学取得进步！"], "only selflearn.c's list")
 	character.skills.set_raw_level(&"sword", 40)
 	character.progression.combat_experience = 100

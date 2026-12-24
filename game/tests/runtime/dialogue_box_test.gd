@@ -36,6 +36,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	TestFeel.use()
 	await _check_scene(tree)
 	await _check_reading(tree)
+	await _check_question_guard(tree)
 	await _check_ask(tree)
 	await _check_feel_off(tree)
 	TestFeel.restore()
@@ -321,8 +322,9 @@ func _check_scene(tree: SceneTree) -> void:
 ## reading time has passed; a press right after is not taken; one press goes on even while the line
 ## types; the setting off, the open menu and a question hold it.
 func _check_reading(tree: SceneTree) -> void:
-	# 0.6 s a line whatever its length, typed 5 ms a character, a press not taken for 0.1 s.
-	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "session_start_slice_ms": 0, "dialogue_char_ms": 5, "dialogue_auto_ms": 600, "dialogue_auto_char_ms": 0, "dialogue_auto_min_ms": 600, "dialogue_auto_max_ms": 600, "dialogue_press_guard_ms": 100})
+	# 0.6 s a line whatever its length, typed 5 ms a character, a press not taken for 0.1 s (after a
+	# line that went by itself, and after a question came up: _check_question_guard() has that one).
+	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "session_start_slice_ms": 0, "dialogue_char_ms": 5, "dialogue_auto_ms": 600, "dialogue_auto_char_ms": 0, "dialogue_auto_min_ms": 600, "dialogue_auto_max_ms": 600, "dialogue_press_guard_ms": 100, "dialogue_question_guard_ms": 100})
 	var was_on: bool = DialogueAuto.on
 	DialogueAuto.on = true
 	var session: WorldSessionController = Work.create_session(tree)
@@ -417,6 +419,95 @@ func _until_line(tree: SceneTree, box: WorldDialogueBox, line: String, most: int
 			return frame
 		await tree.process_frame
 	return most
+
+
+## DECISIONS「问话先不认键」: a question's answers take no key for dialogue_question_guard_ms after
+## they come up in the box, whether the player turned the last line themself or the talk begins
+## with the question: the press that follows at once (a double tap's second, the pad's A, Enter)
+## picks nothing. The guard over, the first answer has the focus and the key picks it. A click or a
+## tap goes to the button itself, at once. With the menu opened meanwhile the focus waits for it to close.
+func _check_question_guard(tree: SceneTree) -> void:
+	_check(TestFeel.production.dialogue_question_guard_seconds() >= 0.25, "pacing.json: a question takes no key for a quarter of a second or more: %s" % TestFeel.production.dialogue_question_guard_seconds())
+	# Each line waits for its press (as TestFeel.use()); a question guards for 0.2 s.
+	GameContent.catalog().pacing().feel = TestFeel.production.but({"map_loading_slice_ms": 0, "session_start_slice_ms": 0, "dialogue_auto_ms": 0, "dialogue_question_guard_ms": 200})
+	var session: WorldSessionController = Work.create_session(tree)
+	session.configure_npc_ambience_random_source(Still.Still.new())
+	await _frames(tree, 4)
+	var hud: SharedGameplayUI = session.shared_ui()
+	var box: WorldDialogueBox = hud.dialogue_box
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var npc: NpcRuntimeState = _askable(map)
+	var answers: Array[String] = ["一", "二"]
+	var picked: Array[int] = []
+	var on_pick: Callable = func(chosen: int) -> void: picked.append(chosen)
+	for told: bool in [true, false]:
+		var label: String = "a line the player turned" if told else "the talk begins with it"
+		picked.clear()
+		if told:
+			var pages: Array[String] = ["第一句话。", "最后一句。"]
+			box.say(tr(npc.definition().display_name), pages, &"told", npc)
+			hud.ask_choices(npc, "问题", answers, on_pick)
+			_check(box.is_open() and not box.hosting(), "%s: the question waits for the lines" % label)
+			_press(hud)
+			_check(box.line() == pages[1], "%s: a press, the last line" % label)
+			_press(hud)
+		else:
+			hud.ask_choices(npc, "问题", answers, on_pick)
+		_check(box.hosting() and hud.is_asking() and box.guarded(), "%s: the question is up and takes no key yet" % label)
+		var focused: Control = tree.root.gui_get_focus_owner()
+		_check(focused == null or not hud.confirm_prompt.is_ancestor_of(focused), "%s: no answer under the key" % label)
+		_press(hud)
+		var accept := InputEventAction.new()
+		accept.action = &"ui_accept"
+		accept.pressed = true
+		hud._unhandled_input(accept)
+		await _frames(tree, 1)
+		_check(picked.is_empty() and box.hosting() and hud.is_asking(), "%s: the press that comes at once picks nothing: %s" % [label, picked])
+		await _frames(tree, 6)
+		_press(hud)
+		_check(box.guarded() and picked.is_empty(), "%s: a tenth of a second on, still none" % label)
+		await _frames(tree, 10)
+		focused = tree.root.gui_get_focus_owner()
+		_check(not box.guarded() and focused != null and focused == hud.confirm_prompt.choice_buttons[0], "%s: the guard over, the first answer has the focus" % label)
+		_press(hud)
+		await _frames(tree, 2)
+		_check(picked == [0] and not hud.is_asking(), "%s: now the key picks it: %s" % [label, picked])
+		if box.is_open():
+			box.close()
+			await _frames(tree, 2)
+	# A click or a tap: the guard holds keys only.
+	picked.clear()
+	hud.ask_choices(npc, "问题", answers, on_pick)
+	var second: Button = hud.confirm_prompt.choice_buttons[1]
+	_check(box.guarded() and second.is_visible_in_tree() and not second.disabled and second.mouse_filter == Control.MOUSE_FILTER_STOP, "a click: the answers can be pressed while the keys wait")
+	second.pressed.emit()
+	_check(picked == [1] and not box.guarded(), "a click picks at once, and the keys wait no longer: the next line takes its first press: %s" % [picked])
+	await _frames(tree, 2)
+	if box.is_open():
+		box.close()
+		await _frames(tree, 2)
+	# The menu opened while the keys still wait (Esc, the pad's Start): the guard runs out behind it and
+	# no answer takes the focus there (Enter on the menu would pick it unseen). Closed, the first has it.
+	picked.clear()
+	hud.ask_choices(npc, "问题", answers, on_pick)
+	_check(box.hosting() and box.guarded(), "the menu: the question up, the keys waiting")
+	hud.open_menu()
+	await _frames(tree, 20)
+	var behind: Control = tree.root.gui_get_focus_owner()
+	_check(hud.menu.is_presented() and not box.guarded() and (behind == null or not hud.confirm_prompt.is_ancestor_of(behind)), "the menu open over the question: the guard over, no answer has the focus behind it: %s" % [behind])
+	hud.close_menu()
+	await _frames(tree, 4)
+	behind = tree.root.gui_get_focus_owner()
+	_check(not hud.menu.is_presented() and hud.is_asking() and behind == hud.confirm_prompt.choice_buttons[0] and picked.is_empty(), "the menu closed: the first answer has the focus, nothing picked: %s %s" % [behind, picked])
+	_press(hud)
+	await _frames(tree, 2)
+	_check(picked == [0] and not hud.is_asking(), "and the key picks it: %s" % [picked])
+	if box.is_open():
+		box.close()
+		await _frames(tree, 2)
+	session.free()
+	await _frames(tree, 2)
+	TestFeel.use()
 
 
 ## 打听 from the popup: the box takes over from it, topics under the text, the answer in

@@ -105,7 +105,7 @@ func integration_test(tree: SceneTree) -> bool:
 	check(bank.request_conversion(SILVER, COIN, "1").succeeded(), "one Work exchange")
 	context = bank.money_context()
 	check(context.select(SILVER).outcome == CurrencyStackSelection.Outcome.ABSENT and context.select(COIN).amount == 100, "last silver removed")
-	check(MoneyPaymentService.can_afford(context, 15).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "legacy coin-only15 result2 not fixed")
+	check(MoneyPaymentService.can_afford(context, 15).outcome == MoneyAffordabilityResult.Outcome.DENOMINATION_REJECTED, "legacy coin-only15 result2: can_afford() itself is kept (a shop no longer refuses on it)")
 	session.free()
 	await tree.process_frame
 	return true

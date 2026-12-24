@@ -9,6 +9,7 @@
 	],
 	"set": {
 		"common.npc.bonze.master": {
+			"skills": { "staff": 100, "unarmed": 80, "force": 100, "dodge": 40, "literate": 60, "chanting": 100, "parry": 50, "magic": 100, "cloudstaff": 100, "lotusforce": 100, "buddhism": 100, "essencemagic": 100 },
 			"accept_fight": [
 				{ "class": "bonze", "say": "阿弥陀佛！出家人戒逞强恶斗！老衲不敢违反清规。", "accept": false },
 				{ "say": "施主既然身负绝艺，老衲佩服便是，也不必较量了。", "accept": false }

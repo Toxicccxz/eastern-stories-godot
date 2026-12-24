@@ -35,6 +35,9 @@ var kept_id: StringName = &""
 ## The scene's calls judged for the player as it began (indices into its NPC's calls): the lines
 ## it tells, and the ones its counter counts.
 var _scene_calls: Dictionary[int, bool] = {}
+## Whose scene waits for them to come to (DECISIONS「昏着的人不开演出」): they lay unconscious as the
+## player came in. Not saved: coming in again (a Continue too) looks at them anew.
+var _scenes_waiting: Dictionary[StringName, bool] = {}
 ## Whose scene or told story a line is being said of ("" none): the player reads it in the
 ## dialogue box (DECISIONS「对话框」), what only sets the mood stays over people's heads.
 var teller: StringName = &""
@@ -84,6 +87,7 @@ func advance_npc_heartbeat(delta: float) -> void:
 	_map.corpses.advance_decay()
 	for npc: NpcRuntimeState in npc_heartbeat.advance(delta, _map.npcs.npc_runtimes()):
 		_woke(npc)
+	_begin_waiting_scenes()
 	# What the NPCs' conditions show their room (drunk.c, slumber_drug.c).
 	for character_id: StringName in npc_heartbeat.room_lines:
 		var seen: NpcRuntimeState = _map.npcs.find_resident_npc(character_id)
@@ -419,10 +423,15 @@ func _way_open(move: NpcRandomMove.Move, from_zone_id: StringName) -> bool:
 
 
 ## Whether the NPC's own chat may move it while nobody looks: standing, free, with chat, not
-## called, raised or following the player, not on its way out by a door.
+## called, raised or following the player, not on its way out by a door. One who holds still
+## for whoever comes to them (NpcHooks calls_hold: the two 无常 at 鬼门关) keeps their room: a
+## ghost arrives to be told to stand before 白无常, and nobody is there to walk after him
+## (DECISIONS「无常守着鬼门关」; in sight they wander as before, npc.c random_move()).
 func _wanders(npc: NpcRuntimeState) -> bool:
+	var hooks: NpcHooks = npc.definition().hooks()
 	return (
 		npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+		and not (hooks != null and hooks.calls_hold)
 		and not npc.relationship.is_fighting() and not npc.busy.is_busy()
 		and npc.chat_talk() != null and npc.chat_talk().has_chat()
 		and npc.definition().raising() == null and _map.npcs.summoner_of(npc.character_id).is_empty()
@@ -920,6 +929,7 @@ func _note_player_arrival() -> void:
 	arrival_zone_id = zone_id
 	came_from_zone_id = left
 	approach_greetings.clear()
+	_scenes_waiting.clear()
 	# go.c calls follow_me() when the player walks out by an exit: into a neighbouring
 	# room. Being moved (reincarnation, a relocation) takes nobody along.
 	if not left.is_empty() and not zone_id.is_empty() and GameContent.catalog().zones_adjacent(left, zone_id):
@@ -1070,15 +1080,28 @@ func _greet(npc: NpcRuntimeState) -> void:
 
 ## init()'s own call_outs (NpcHooks calls: xiaojuan2.c's messageing and followhim,
 ## chuenyu.c's kill_ob()): each started anew (remove_call_out()), for a living NPC in the place.
-func _start_own_calls(npc: NpcRuntimeState) -> void:
+## A scene (native) is not begun by one lying unconscious (DECISIONS「昏着的人不开演出」): every
+## line of it would go unsaid (_own_call()) while its `scene_mark` said it was seen. It waits for
+## them to come to (_begin_waiting_scenes(), `waking`); the calls that are not the scene's then
+## start anew with it, as they do when the player comes in: they are timed against it (吕隼's 拿下
+## for a scene cut short, seven seconds on, came due in the middle of the scene otherwise).
+func _start_own_calls(npc: NpcRuntimeState, waking: bool = false) -> void:
 	var hooks: NpcHooks = npc.definition().hooks()
 	if hooks == null or not npc.exists_in_map or npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
 		return
+	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var facts: ScriptedAct.Facts = null
 	var staged: bool = false
+	var others: Array[int] = []
 	for index: int in hooks.calls.size():
 		var call: NpcHooks.Call = hooks.calls[index]
+		if not call.scene and waking:
+			others.append(index)
+			continue
 		if call.scene:
+			if not awake:
+				_scenes_waiting[npc.character_id] = true
+				continue
 			# DECISIONS「主线卡死点」: one led in under arrest (or waiting on the sentence) watches no
 			# scene: they are taken out again before it could end, and it would not be played again.
 			if _player != null and (_player.in_custody() or _player.awaiting_sentence):
@@ -1096,12 +1119,40 @@ func _start_own_calls(npc: NpcRuntimeState) -> void:
 			staged = true
 			if scene_npc_id.is_empty():
 				_scene_calls[index] = true
-		if call.reaction:
-			npc_ambience().start_reaction(npc.character_id, call.after, NpcAmbience.own_call(index))
-		else:
-			npc_ambience().start_call(npc.character_id, call.after, NpcAmbience.own_call(index))
+		_start_own_call(npc, index)
 	if staged:
+		for index: int in others:
+			_start_own_call(npc, index)
 		_begin_scene(npc)
+
+
+func _start_own_call(npc: NpcRuntimeState, index: int) -> void:
+	var call: NpcHooks.Call = npc.definition().hooks().calls[index]
+	if call.reaction:
+		npc_ambience().start_reaction(npc.character_id, call.after, NpcAmbience.own_call(index))
+	else:
+		npc_ambience().start_call(npc.character_id, call.after, NpcAmbience.own_call(index))
+
+
+## The scenes that could not begin over one lying unconscious as the player came in (_start_own_calls())
+## begin once they are on their feet with the player still there and awake, nobody fighting and no
+## other scene being told: however they came to (by themselves, 心识's revive(), a wait caught up),
+## and not in the moment a caster spent by the spell drops beside them. One knocked down with the
+## player already there does not wait: its scene had its turn as they came in.
+func _begin_waiting_scenes() -> void:
+	if _scenes_waiting.is_empty() or ambience == null or _player == null or scene_running() or _player.relationship.is_fighting():
+		return
+	for character_id: StringName in _scenes_waiting.keys():
+		var npc: NpcRuntimeState = _map.npcs.find_resident_npc(character_id)
+		if npc == null or not npc.exists_in_map or npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
+			_scenes_waiting.erase(character_id)
+			continue
+		if npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting() or not player_hears(npc):
+			continue
+		_scenes_waiting.erase(character_id)
+		_start_own_calls(npc, true)
+		if scene_running():
+			return
 
 
 ## One of them comes due: while the player is still there (present(ob)) and it is for them,

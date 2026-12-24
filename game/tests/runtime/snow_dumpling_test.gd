@@ -110,8 +110,12 @@ func purchase_failures() -> void:
 		var f: Finance.Fixture = Finance.Fixture.new()
 		if coin > 0: Finance.add_money(f.context, COIN, coin, &"coin")
 		var result: VendorPurchaseResult = buy_dumpling(f.context, FoodCollection.new(), f.allocator, 1000)
-		check(result.affordability.outcome == (0 if coin == 0 else 2), "finance.c 0 versus 2, coin alone not sufficient denomination")
-		check(not result.paid and result.allocation == null and f.allocator.next_dynamic_sequence == 1, "affordability no allocation")
+		check(result.affordability.outcome == (0 if coin == 0 else 2), "finance.c 0 versus 2: can_afford() itself still says 找不开 to coins alone")
+		if coin == 0:
+			check(not result.paid and result.allocation == null and f.allocator.next_dynamic_sequence == 1, "no money: no allocation")
+		else:
+			# DECISIONS「只带铜钱也能买」: buy.c refuses on the 2; the shop here sells.
+			check(result.delivered and f.context.select(COIN).amount == coin - 15 and f.context.select(SILVER).outcome == CurrencyStackSelection.Outcome.ABSENT, "coins alone buy the 包子: %d left" % f.context.select(COIN).amount)
 	for offer: Array in refused_offers("dumpling"):
 		var f: Finance.Fixture = funded()
 		var result: VendorPurchaseResult = VendorPurchaseService.buy(offer[0], offer[1], offer[2], f.context, FoodCollection.new(), LiquidCollection.new(), f.allocator, 1000)
