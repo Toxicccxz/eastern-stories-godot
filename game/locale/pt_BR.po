@@ -17404,7 +17404,7 @@ msgid "阿牛和小翠，钻到北边山洞里去了。那洞闹鬼……"
 msgstr "Aniu e Xiaocui se meteram na caverna do norte. Aquela caverna é assombrada..."
 
 msgid "村长家在广场南边那间石屋。你去问问他「山洞」。"
-msgstr "A casa do chefe da aldeia é a de pedra, ao sul da praça. Vá perguntar a ele sobre \"Caverna\"."
+msgstr "A casa do chefe da aldeia é a de pedra, ao sul da praça. Vá perguntar a ele sobre 'Caverna'."
 
 msgid "那洞闹鬼。村长拴了门的。"
 msgstr "Aquela caverna é assombrada. O chefe da aldeia acorrentou a porta."
@@ -17473,7 +17473,7 @@ msgid "我留下。三十年前跟着他出山门的时候，我就说过，他�
 msgstr "Eu fico. Há trinta anos, quando o segui para fora do portão da montanha, eu disse: aonde ele for, eu vou."
 
 msgid "三十年前的事，都跟你说了。去问师父「玄尘」——他认不认，是他的事。"
-msgstr "O que houve há trinta anos, já contei tudo. Vá perguntar ao meu Shifu sobre \"Xuanchen\" — se ele reconhece ou não, é com ele."
+msgstr "O que houve há trinta anos, já contei tudo. Vá perguntar ao meu Shifu sobre 'Xuanchen' — se ele reconhece ou não, é com ele."
 
 msgid "看了一眼佛像下的师父，把你拉到大厅一角，压低了声音。"
 msgstr " olha para o Shifu sob a estátua de Buda, te puxa para um canto do salão e baixa a voz."
@@ -17503,7 +17503,7 @@ msgid "我要回山烟寺去。"
 msgstr "Quero voltar ao Templo da Bruma."
 
 msgid "你去问师父「玄尘」。那个名字，他三十年没让人叫过了。"
-msgstr "Vá perguntar ao meu Shifu sobre \"Xuanchen\". Há trinta anos ele não deixa ninguém o chamar por esse nome."
+msgstr "Vá perguntar ao meu Shifu sobre 'Xuanchen'. Há trinta anos ele não deixa ninguém o chamar por esse nome."
 
 msgid "后来是方丈守了三天三夜，命保住了，一只手废了。"
 msgstr "No fim, o abade velou por ele três dias e três noites; a vida se salvou, uma mão ficou inútil."
@@ -23882,7 +23882,7 @@ msgid "展开信，看了很久。"
 msgstr " desdobra a carta e a lê por muito tempo."
 
 msgid "「湖底之事，子时前办妥。」——庾子建的字，兵部尚书的私印。本县认得。"
-msgstr "\"O assunto do fundo do lago, resolvido antes da meia-noite.\" A letra é de Yu Zijian, o selo privado é do Ministro da Guerra. Eu os reconheço."
+msgstr "'O assunto do fundo do lago, resolvido antes da meia-noite.' A letra é de Yu Zijian, o selo privado é do Ministro da Guerra. Eu os reconheço."
 
 msgid "京师的事还没定的，到了朝上，本县替你作这一样的证；定了的，本县留着它——庾家的案子，总有再开的一天。"
 msgstr "Se o assunto da Capital ainda não estiver decidido, na corte darei testemunho por você sobre esta carta; se já estiver, fico com ela: o caso da família Yu, mais cedo ou mais tarde, será reaberto."
@@ -24614,7 +24614,7 @@ msgid "柳家拳？镇上后生练的都是这个。我瞧他们打架，先是�
 msgstr "O Punho da família Liu? É o que os jovens da cidade praticam. Eu os vejo brigar: assim que um soco toca o outro, colam nele na hora, e cada soco é mais pesado que o anterior."
 
 msgid "李教头那身板，一拳打实了接着就是一记重的，叫什么虎吟。想拜柳馆主的，先去武馆找李教头拆拆招，拳脚简单，一拳就是一拳。"
-msgstr "Com o corpanzil do Instrutor Li: acerta um soco firme e logo vem um golpe pesado, o tal \"Rugido do tigre\". Quem quer estudar com o Mestre Liu primeiro vai ao Salão treinar uns golpes com o Instrutor Li; punho e pé são simples, um soco é um soco."
+msgstr "Com o corpanzil do Instrutor Li: acerta um soco firme e logo vem um golpe pesado, o tal 'Rugido do tigre'. Quem quer estudar com o Mestre Liu primeiro vai ao Salão treinar uns golpes com o Instrutor Li; punho e pé são simples, um soco é um soco."
 
 msgid "柳家拳好是好，就是练了脾气暴，李教头那些徒弟三天两头在街上跟人动手。"
 msgstr "O Punho da família Liu é bom, sim, mas quem o pratica fica de gênio violento: os discípulos do Instrutor Li brigam na rua com os outros dia sim, dia não."
@@ -26489,7 +26489,7 @@ msgid "封头"
 msgstr "Selar a cabeça"
 
 msgid "牒上刻的。我读过，记不全——「头在湖底」，别的，你自己读。"
-msgstr "Está gravado na tabuleta. Eu li, não lembro inteira: \"a cabeça jaz no fundo do lago\". O resto, leia você."
+msgstr "Está gravado na tabuleta. Eu li, não lembro inteira: 'a cabeça jaz no fundo do lago'. O resto, leia você."
 
 msgid "先问铜牒。"
 msgstr "Pergunte primeiro sobre 'Tabuleta de cobre'."
@@ -28745,7 +28745,7 @@ msgid "接过信，只看了末一行，嘴角动了一下。"
 msgstr " recebe a carta, lê só a última linha, e o canto da boca se move um pouco."
 
 msgid "这是风纹，岚城的字。写的是：「风停处，替我再看一眼。」"
-msgstr "Isto é escrita do vento, a escrita da Cidade do Vento. Diz: \"Onde o vento para, olhe mais uma vez por mim.\""
+msgstr "Isto é escrita do vento, a escrita da Cidade do Vento. Diz: 'Onde o vento para, olhe mais uma vez por mim.'"
 
 msgid "那个砍柴的。他在城里住了三天，走的时候问我要了这几个字，说出去以后怕忘了。——他没忘。"
 msgstr "Aquele lenhador. Ficou três dias na cidade e, quando foi embora, me pediu estas palavras, com medo de esquecê-las lá fora. Ele não esqueceu."
@@ -28805,7 +28805,7 @@ msgid "放下锉，接过你那只铃，凑到眼前看了半天，手有点抖�
 msgstr " larga a lima, pega o sino que você entrega, o leva aos olhos e fica muito tempo olhando; a mão treme um pouco."
 
 msgid "是我打的。「尘」字是我刻的，那孩子非要刻在铃舌上，说这样风一吹，就是在叫他的名字。"
-msgstr "Fui eu que fiz. O ideograma \"Chen\" fui eu que gravei; o menino fez questão de que fosse no badalo, porque assim, quando o vento soprasse, estaria chamando o nome dele."
+msgstr "Fui eu que fiz. O ideograma 'Chen' fui eu que gravei; o menino fez questão de que fosse no badalo, porque assim, quando o vento soprasse, estaria chamando o nome dele."
 
 msgid "拿衣角把铃擦了擦，又还给你。"
 msgstr " limpa o sino na ponta da roupa e o devolve a você."
@@ -29450,7 +29450,7 @@ msgid "兵部尚书大人的令。我一个监工，令怎么说我怎么做。"
 msgstr "Ordem de Sua Excelência, o ministro da Guerra. Eu sou só um capataz: faço o que a ordem diz."
 
 msgid "宫里的车。文书上写「代为收管」……收管到哪儿去，我不敢问。"
-msgstr "A carroça do palácio. Nos papéis está escrito \"para custódia\"... custódia onde, eu não me atrevo a perguntar."
+msgstr "A carroça do palácio. Nos papéis está escrito 'para custódia'... custódia onde, eu não me atrevo a perguntar."
 
 msgid "什么宫？没听过。"
 msgstr "Que palácio? Nunca ouvi falar."
@@ -32264,7 +32264,7 @@ msgid "原令一句，抄本四句。多出来的三句——是骆家的字。"
 msgstr "A ordem original, uma frase; a cópia, quatro. As três a mais... são da letra dos Luo."
 
 msgid "骆易的字，他大儿子学了十成。「拿人」那个「拿」字的提手，是骆家的写法，老夫教过的。"
-msgstr "A letra de Luo Yi, o filho mais velho aprendeu à perfeição. O radical de mão do caractere \"prender\" em \"prender gente\" está escrito à maneira dos Luo; este velho a ensinou."
+msgstr "A letra de Luo Yi, o filho mais velho aprendeu à perfeição. O radical de mão do caractere 'prender' em 'prender gente' está escrito à maneira dos Luo; este velho a ensinou."
 
 msgid "韦执中朝后头喊了一声。骆建章从厢房里出来，看了一眼那卷抄本，脸色白了。\n"
 msgstr "Wei Zhizhong chama em direção aos fundos. Luo Jianzhang sai do quarto lateral, dá uma olhada na cópia e empalidece.\n"
@@ -32273,7 +32273,7 @@ msgid "骆建章说道：……是我的字。那年我在兵部做抄手，原�
 msgstr "Luo Jianzhang diz: \"... É a minha letra. Naquele ano eu era copista no Ministério da Guerra, e a cópia de arquivo da ordem original também fui eu que fiz: uma frase. Sua Excelência ditou, e as três frases a mais fui eu que escrevi; quais eram, eu soube enquanto as escrevia.\"\n"
 
 msgid "去问建章「抄本」。他认得自己的字。"
-msgstr "Vá perguntar a Jianzhang sobre a \"Cópia\". Ele reconhece a própria letra."
+msgstr "Vá perguntar a Jianzhang sobre a 'Cópia'. Ele reconhece a própria letra."
 
 msgid "抄本？拿来给老夫看。"
 msgstr "Uma cópia? Traga aqui, para este velho ver."
@@ -32519,7 +32519,7 @@ msgid "这一卷是我誊的。先帝口授，一句话，我一笔一笔写的�
 msgstr "Este rolo fui eu que copiei. O falecido imperador ditou, uma só frase, e eu a escrevi traço a traço."
 
 msgid "那一卷不是。字学得像，可是「寻」字最后一笔，我从来不那么钩。"
-msgstr "Aquele outro não. A letra é uma boa imitação, mas o último traço do caractere \"buscar\", eu nunca o curvo daquele jeito."
+msgstr "Aquele outro não. A letra é uma boa imitação, mas o último traço do caractere 'buscar', eu nunca o curvo daquele jeito."
 
 msgid "寻剑令是我誊的。先帝口授，一句话：寻剑，不得扰民一户。我誊了一份，先帝用了宝。——后来外头传的那些，不是这一句。"
 msgstr "O Édito da Espada fui eu que copiei. O falecido imperador ditou uma só frase: buscar a espada, sem perturbar uma só casa. Fiz uma cópia, e o falecido imperador a selou. O que depois correu por aí não é essa frase."
@@ -35567,7 +35567,7 @@ msgid "接过名单，看到「傅家坡」那一行，手抖了一下。"
 msgstr " pega a lista e, ao chegar à linha da \"Ladeira dos Fu\", a mão treme."
 
 msgid "补……他们还要补一个。"
-msgstr "\"Repor\"... ainda querem repor mais um."
+msgstr "'Repor'... ainda querem repor mais um."
 
 msgid "老子派人给林真人送去。下一车纳供，野羊寨的弟兄在转角等着。你回去，别让他们看出来。"
 msgstr "Vou mandar alguém levar isto ao Sábio Lin. No próximo carro de tributo, os irmãos do Forte das Cabras vão esperar na curva. Volte para lá e não deixe que eles percebam."
@@ -37808,7 +37808,7 @@ msgid "看了一眼叶边那行字，没有接。"
 msgstr " olha a linha escrita na borda da folha e não a pega."
 
 msgid "师父的字……你拿着。问我「经」。"
-msgstr "A letra do meu Shifu... Fique com ela. Me pergunte sobre \"Sutra\"."
+msgstr "A letra do meu Shifu... Fique com ela. Me pergunte sobre 'Sutra'."
 
 msgid "病人"
 msgstr "Paciente"
@@ -37841,7 +37841,7 @@ msgid "我的内功是火性的。可他们的寺规不许外人进流云轩—�
 msgstr "Meu neigong é de fogo. Mas as regras do templo deles não deixam estranhos entrarem no Recanto das Nuvens Errantes: dez anos, e eu nunca passei nem do Portão Dourado."
 
 msgid "你领我进去（问我「领路」），或者照他们的寺规来。"
-msgstr "Ou você me leva para dentro (me pergunte sobre \"Guiar\"), ou segue as regras do templo deles."
+msgstr "Ou você me leva para dentro (me pergunte sobre 'Guiar'), ou segue as regras do templo deles."
 
 msgid "领路"
 msgstr "Guiar"
@@ -37883,7 +37883,7 @@ msgid "师父的字。"
 msgstr "A letra do meu Shifu."
 
 msgid "「收不收，是山烟寺的事。」……十年，我站在门外，等的就是这一句。"
-msgstr "\"Aceitá-lo ou não é assunto do Templo da Bruma.\"... Dez anos fiquei de pé do lado de fora da porta, esperando justamente por esta frase."
+msgstr "'Aceitá-lo ou não é assunto do Templo da Bruma.'... Dez anos fiquei de pé do lado de fora da porta, esperando justamente por esta frase."
 
 msgid "我上殿去。你也来——玄智要问一个人，问的是你。"
 msgstr "Vou subir ao salão. Venha também: Xuanzhi vai perguntar por uma pessoa, e essa pessoa é você."
@@ -37940,16 +37940,16 @@ msgid "药喂下去了，寒气还是退不下去。"
 msgstr "O remédio já foi dado, e o frio continua sem ceder."
 
 msgid "方丈的方子：附子、麝香、鬼臼。三味齐了，拿来给我煎（问我「煎药」）。"
-msgstr "A receita do abade: acônito, almíscar, raiz de podófilo. Quando as três estiverem reunidas, traga-as para eu cozinhar (me pergunte sobre \"Preparar o remédio\")."
+msgstr "A receita do abade: acônito, almíscar, raiz de podófilo. Quando as três estiverem reunidas, traga-as para eu cozinhar (me pergunte sobre 'Preparar o remédio')."
 
 msgid "乔阴来的樵夫，伤口是冷的。去前殿问方丈「流云轩」。"
-msgstr "O lenhador de Sombra Alta, a ferida dele é fria. Vá ao salão da frente e pergunte ao abade sobre \"Recanto das Nuvens Errantes\"."
+msgstr "O lenhador de Sombra Alta, a ferida dele é fria. Vá ao salão da frente e pergunte ao abade sobre 'Recanto das Nuvens Errantes'."
 
 msgid "师兄，乔阴来的樵夫老葛，在树王坟被鬼卒抓了一把，伤口是冷的。"
 msgstr "Irmão, o Velho Ge, lenhador de Sombra Alta, foi agarrado por um soldado fantasma no Túmulo do Rei Árvore. A ferida é fria."
 
 msgid "方丈的药压不住。去前殿问方丈「流云轩」吧。"
-msgstr "O remédio do abade não segura. Vá ao salão da frente e pergunte ao abade sobre \"Recanto das Nuvens Errantes\"."
+msgstr "O remédio do abade não segura. Vá ao salão da frente e pergunte ao abade sobre 'Recanto das Nuvens Errantes'."
 
 msgid "朝草垫上那个裹着两床被子的人努了努嘴。"
 msgstr " aponta com o queixo para a pessoa embrulhada em dois cobertores sobre a esteira de palha."
@@ -37958,7 +37958,7 @@ msgid "乔阴来的樵夫，姓葛，在树王坟被鬼卒抓了一把。伤口�
 msgstr "Um lenhador de Sombra Alta, de sobrenome Ge, foi agarrado por um soldado fantasma no Túmulo do Rei Árvore. A ferida é fria, e o remédio do abade não a segura."
 
 msgid "你肯帮忙？……好。去前殿问方丈「流云轩」，他开方子。"
-msgstr "Quer ajudar?... Bom. Vá ao salão da frente e pergunte ao abade sobre \"Recanto das Nuvens Errantes\"; ele faz a receita."
+msgstr "Quer ajudar?... Bom. Vá ao salão da frente e pergunte ao abade sobre 'Recanto das Nuvens Errantes'; ele faz a receita."
 
 msgid "煎药"
 msgstr "Preparar o remédio"
@@ -39209,7 +39209,7 @@ msgid "是你埋了阿岭。"
 msgstr "Foi você quem enterrou A-Ling."
 
 msgid "老松岭瀑布后头那个山洞——骸骨旁边本来有一面腰牌，背面一个「岭」字。你把他葬了，连腰牌也葬了。这二十年，没有人替他做过这件事。"
-msgstr "A caverna atrás da cachoeira da Serra dos Pinheiros Velhos. Junto aos ossos havia uma placa, com o caractere \"Ling\" no verso. Você o enterrou, e a placa com ele. Em vinte anos, ninguém fez isso por ele."
+msgstr "A caverna atrás da cachoeira da Serra dos Pinheiros Velhos. Junto aos ossos havia uma placa, com o caractere 'Ling' no verso. Você o enterrou, e a placa com ele. Em vinte anos, ninguém fez isso por ele."
 
 msgid "他是老夫的随从。那年老夫押着盟主印和密件过老松岭，白衣武官在瀑布前伏击，阿岭替老夫挡了刀，盟主卫沧澜被他们带走了。老夫逃进山洞，在石壁上刻了那些字——让人以为南危水死在那里。"
 msgstr "Ele era meu criado. Naquele ano, eu escoltava o selo da Aliança e os documentos secretos pela Serra dos Pinheiros Velhos, e os oficiais de branco nos emboscaram diante da cachoeira. A-Ling aparou a lâmina por mim, e o Líder da Aliança, Wei Canglan, foi levado por eles. Fugi para a caverna e gravei aquelas letras na parede de pedra, para que pensassem que Nan Weishui morrera ali."
@@ -39239,7 +39239,7 @@ msgid "盯着你手里的腰牌，脸色一点点白了。"
 msgstr " fixa os olhos na placa que você leva na mão, e o rosto dele vai ficando pálido aos poucos."
 
 msgid "背面一个「岭」字……阿岭的腰牌。你从山洞里拿来的。"
-msgstr "O caractere \"Ling\" no verso... A placa de A-Ling. Você a tirou da caverna."
+msgstr "O caractere 'Ling' no verso... A placa de A-Ling. Você a tirou da caverna."
 
 msgid "看了看镖单，又看了看你。"
 msgstr " olha o registro de escolta e depois olha para você."
@@ -39590,7 +39590,7 @@ msgid "振远这一票，在你手里。"
 msgstr "O voto do Longo Caminho está nas suas mãos."
 
 msgid "茅山主剿。谁说剿，茅山就投谁。"
-msgstr "O Monte Mao é pela aniquilação. Quem disser \"aniquilar\", o Monte Mao vota nele."
+msgstr "O Monte Mao é pela aniquilação. Quem disser 'aniquilar', o Monte Mao vota nele."
 
 msgid "茅山投旧盟主。北麓剩下的人，交茅山看着——茅山认得他们的字了。"
 msgstr "O Monte Mao vota no antigo Líder da Aliança. Os que restam no sopé norte, que fiquem sob a vigilância do Monte Mao: o Monte Mao já conhece a escrita deles."
@@ -43047,7 +43047,7 @@ msgid "$N身形一敛，那一笔的锋芒收进了笔画里头，看着是停�
 msgstr "$N{:o} se recolhe; a ponta daquele traço afunda dentro do próprio traço e parece que parou, mas a guarda já está fechada."
 
 msgid "桃林里的字条？我抄过好些张，都是送别的句子。前些日子多了一张新的，抄的是陶渊明的《停云》，空着一个字。那一手楷书写得真好，收笔收得一丝不乱——我在树底下站了半天，没敢填。"
-msgstr "Os bilhetes do pomar de pessegueiros? Copiei vários, todos versos de despedida. Uns dias atrás apareceu um novo: \"Nuvens paradas\", de Tao Yuanming, com uma palavra em branco. Que escrita regular bonita; cada traço fechava sem um fio fora do lugar. Fiquei um bom tempo debaixo da árvore e não tive coragem de preencher."
+msgstr "Os bilhetes do pomar de pessegueiros? Copiei vários, todos versos de despedida. Uns dias atrás apareceu um novo: 'Nuvens paradas', de Tao Yuanming, com uma palavra em branco. Que escrita regular bonita; cada traço fechava sem um fio fora do lugar. Fiquei um bom tempo debaixo da árvore e não tive coragem de preencher."
 
 msgid "看你走过来，扇子停了一停。"
 msgstr " vê você se aproximar; o leque para por um instante."
