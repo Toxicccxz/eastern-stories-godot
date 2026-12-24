@@ -511,8 +511,12 @@ func _hud(tree: SceneTree) -> void:
 	hud.tell("旧的一行")
 	var other: BattlePresentationProjection = _fight()
 	other._encounter_id = &"e2"
+	# (The same fighter comes to it with less 气 than the last fight left on the plate.)
+	other.participant(&"p")._vitality = BattleResourceProjection.new(50, 100, 100)
 	hud.present(other, flow)
 	_check(hud.report.text.is_empty() and not hud.filling() and not hud.over.slamming(), "a new fight: no line, no tile, no 克 left from the last")
+	hud.mine.tick(hud.mine.now + 1.0, 1.0)
+	_check(is_equal_approx(hud.mine._shown, 50.0) and is_equal_approx(hud.mine._lagged, 50.0) and not hud.mine.owes() and hud.mine._struck_at < 0.0, "nor a blow told for the 气 lost between the two: shown %s, lagged %s, owes %s" % [hud.mine._shown, hud.mine._lagged, hud.mine.owes()])
 	hud.free()
 
 

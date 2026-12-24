@@ -154,6 +154,8 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 		over.clear()
 		under.clear()
 		card.put_away()
+		mine.forget()
+		theirs.forget()
 	var me: BattleParticipantProjection = p.participant(p.player_id)
 	var foe: BattleParticipantProjection = _foe_of(p)
 	_foe_id = &"" if foe == null else foe.participant_id
@@ -495,8 +497,8 @@ func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 		takes = slot.cost
 	if pointing and slot.pay > 0:
 		# What the old strip's sentence said: what is left after it, this round and the next.
-		var left: int = maxi(0, p.player_beats.remaining - mine.pending_count())
-		var line: String = BattleActionPanel.pointed_line(title, slot.pay, left, _target_beats_left(p), takes, _links(p, slot))
+		var rest: int = maxi(0, p.player_beats.remaining - mine.pending_count())
+		var line: String = BattleActionPanel.pointed_line(title, slot.pay, rest, _target_beats_left(p), takes, _links(p, slot))
 		text = line if text.is_empty() else text + "\n" + line
 	# At the screen's edge on the tile's side, over the name and whatever stands at the foot
 	# there: the middle is the fighters', and the line to the one aimed at runs across it.

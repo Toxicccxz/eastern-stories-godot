@@ -49,7 +49,7 @@ var _base: int = 0
 var _earned_at: float = -9.0
 ## Slot → when the tile flying to it lands (until then it is a hollow).
 var _landing: Dictionary[int, float] = {}
-## Presses the round's record does not show yet: [first slot, count, key, seconds left, the last round's record at the press].
+## Presses the round's record does not show yet: [first slot, count, key, seconds left].
 var _holds: Array[Array] = []
 var _last_seen: CombatRoundBeats
 var _shown: float = -1.0
@@ -190,6 +190,12 @@ func hold(key: StringName, cost: int, lands_in: float) -> Array[int]:
 	for index: int in count:
 		_landing[first + index] = now + lands_in
 	return [first, count]
+
+
+## A new fight: nothing of the last one is carried into it (the same fighter's 气, changed in
+## between, would be told as a blow or a mend).
+func forget() -> void:
+	who = null
 
 
 ## The fight is over: the 气 it left them with.
