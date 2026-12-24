@@ -53526,5 +53526,5 @@ msgstr "Antes que chegasse a hora, você não aguentou mais e desabou."
 msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
 msgstr "Você finge uma brecha para atrair o oponente: por {least} a {most} rodadas seu ataque cai e sua esquiva sobe; depois você golpeia com toda a força, com muito mais ataque e dano, e o oponente devolve um golpe. Quanto melhor você maneja a espada, mais curta a espera e mais pesado o golpe. Se ele perceber, foi em vão. Com Experiência de combate igual à dele, dá certo mais ou menos metade das vezes; com menos da metade da dele, nunca."
 
-msgid "卜风道士挣起身来，竹签也顾不上捡，被风推着跌跌撞撞地往西去了。那支竹签落在坛脚的符灰里。"
-msgstr "O adivinho do vento se levanta a custo e, sem nem pensar em apanhar a vareta, vai embora aos tropeços para o oeste, empurrado pelo vento. A vareta de bambu fica na cinza de talismãs ao pé do altar."
+msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
+msgstr "O adivinho do vento se levanta a custo e, sem nem pensar em apanhar a vareta, vai embora aos tropeços, empurrado pelo vento. A vareta de bambu fica na cinza de talismãs ao pé do altar."

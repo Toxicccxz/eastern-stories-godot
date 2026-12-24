@@ -54695,5 +54695,5 @@ msgstr "Before the hour came, you could hold out no longer and collapsed."
 msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
 msgstr "Show a false gap to draw your opponent in: for {least} to {most} rounds your attack drops and your dodge rises, then you strike with all your strength, attack and damage far higher, and they strike back. The better your swordsmanship, the shorter the wait and the heavier the blow. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
 
-msgid "卜风道士挣起身来，竹签也顾不上捡，被风推着跌跌撞撞地往西去了。那支竹签落在坛脚的符灰里。"
-msgstr "The Wind Diviner struggles to his feet and, with no thought for the slip he dropped, stumbles off to the west with the wind at his back. The bamboo slip lies in the talisman ash at the foot of the altar."
+msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
+msgstr "The Wind Diviner struggles to his feet and, with no thought for the slip he dropped, stumbles off with the wind at his back. The bamboo slip lies in the talisman ash at the foot of the altar."

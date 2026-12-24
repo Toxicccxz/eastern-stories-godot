@@ -437,12 +437,22 @@ func _test_staged(tree: SceneTree, session: WorldSessionController, fight: Dicti
 		_check(state.marks.get(mark, 0) == 1, "%s: 「%s」 is written" % [label, mark])
 	_check(foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE)), "%s: gone with the fight: %s" % [label, _states(foes)])
 	if fight.get("slip", false):
-		# The one who keeps the 卜风签 lets it fall as he goes, and it is told.
+		# The one who keeps the 卜风签 lets it fall as he goes, and it is told. One lies there: the one he
+		# carried went with him.
 		var keeper: NpcHooks = catalog.npc(&"native.npc.niling_wind_diviner_head").hooks()
-		_check(not map.floor_item_of(SLIP, zone_id).is_empty(), "%s: the 卜风签 lies by the altar" % label)
+		_check(_lying(session, map, SLIP) == 1, "%s: one 卜风签 lies by the altar: %d" % [label, _lying(session, map, SLIP)])
 		_check(not keeper.spared_line.is_empty() and ui.log_lines().any(func(line: String) -> bool: return line.contains(keeper.spared_line.left(12))), "%s: his going is told: %s" % [label, ui.log_lines().slice(-4)])
 	await _pass(tree, session, 150)
 	_check(not session.combat_encounter_coordinator().has_active_encounter() and foes.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map), "%s: 150 s on, nobody has got up: %s" % [label, _states(foes)])
+	if fight.get("slip", false):
+		# And the player walks over and picks it up, as anything on the ground.
+		var slip: StringName = map.floor_item_of(SLIP, zone_id)
+		var view: WorldFloorItemView = null if slip.is_empty() else map.floor_items.floor_item_view(slip)
+		var beside: bool = view != null and map.place_player(zone_id, MapPlaces.spot(map, zone_id, view.global_position, 48.0))
+		await tree.physics_frame
+		await tree.physics_frame
+		_check(beside and map.select_floor_item(slip) and map.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN, "%s: the 卜风签 picked up" % label)
+		_check(session.player_held_item_ids().get(SLIP, false) == true and _lying(session, map, SLIP) == 0, "%s: in the player's hands, none left on the ground" % label)
 	var away_zone_id: StringName = fight.get("away", &"")
 	if away_zone_id.is_empty():
 		return
@@ -519,6 +529,16 @@ func _spare_all(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 func _gone(map: WorldMapController, foes: Array[NpcRuntimeState], spawn_id: StringName) -> bool:
 	return not foes.is_empty() and map.npcs.standing_of(spawn_id).is_empty() and foes.all(func(npc: NpcRuntimeState) -> bool:
 		return not npc.exists_in_map and npc.has_flag(NpcDefinition.FLAG_GONE))
+
+
+## How many of `definition_id` lie on the map's ground.
+func _lying(session: WorldSessionController, map: WorldMapController, definition_id: StringName) -> int:
+	var count: int = 0
+	for item_id: StringName in map.floor_item_ids():
+		var item: ItemInstance = session.item_instance_index().resolve(item_id)
+		if item != null and item.item_definition_id == definition_id:
+			count += 1
+	return count
 
 
 func _states(npcs: Array[NpcRuntimeState]) -> Array[String]:
