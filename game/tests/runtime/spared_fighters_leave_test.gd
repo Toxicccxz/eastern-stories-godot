@@ -15,9 +15,10 @@ extends RefCounted
 ## whose fall clears the place (`cleared_mark`) or whose NPC falls on whoever comes by
 ## (`aggressive_on_player_presence`) has an NPC whose `spared` says `leave`, true or false.
 ##
-## And those the story stands on a map to be beaten (owner 2026-12-24「也退场」): the 鬼卒 of the village's
-## nights, of the 树王坟, the tree hollow, the caves and 逆灵宫's altar, the three 卜风道士, the three
-## who come after one found out, the two 白衣武官 in the inn. No scene calls them: the stage puts them
+## And those the story stands on a map to be beaten (owner 2026-12-24「也退场」; `run_staged`, the suite
+## staged_fighters_leave_test): the 鬼卒 of the village's nights, of the 树王坟, the tree hollow, the caves
+## and 逆灵宫's altar, the three 卜风道士, the three who come after one found out, the two 白衣武官 in the
+## inn. No scene calls them: the stage puts them
 ## there (`present` / `until`) and takes them off only as the player next comes onto the map, so one
 ## spared lay where it fell, came to and fell on the player again on the same visit, its mark saying
 ## it had 退了. Their cards say `leave` now too (the one who keeps the 卜风签 lets it fall first), and
@@ -81,21 +82,33 @@ var _count: int = 0
 var _failures: Array[String] = []
 
 
+## Those a scene calls out.
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_cards()
 	_test_rule()
-	_test_staged_cards()
-	_test_staged_rule()
-	var before: int = BattlePace.after_knockout
-	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
 	var street: Callable = _test_gang.bind(&"choyin.s_street2", &"choyin.s_street2.yu_henchman.1", HENCHMEN, 3, "福林大街")
 	var road: Callable = _test_gang.bind(&"canyon.road", &"canyon.road.robber.1", ROBBERS, 2, "碎石小路")
-	var parts: Array[Callable] = [_test_site, _test_night_watch, _test_shield_yard, street, road, _test_steward]
+	return await _run(tree, [_test_site, _test_night_watch, _test_shield_yard, street, road, _test_steward])
+
+
+## Those the story stands on a map (staged_fighters_leave_test runs it: a suite of its own, so the two
+## halves run side by side).
+func run_staged(tree: SceneTree) -> Dictionary[String, Variant]:
+	_test_staged_cards()
+	_test_staged_rule()
+	var parts: Array[Callable] = []
 	for fight: Dictionary in STAGED:
 		parts.append(_test_staged.bind(fight))
 	parts.append(_test_toll_stays)
 	parts.append(_test_slip_once.bind(false))
 	parts.append(_test_slip_once.bind(true))
+	return await _run(tree, parts)
+
+
+## Each part in a world of its own, asked 了结 / 放过 as the shipped game asks.
+func _run(tree: SceneTree, parts: Array[Callable]) -> Dictionary[String, Variant]:
+	var before: int = BattlePace.after_knockout
+	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
 	for part: Callable in parts:
 		var session: WorldSessionController = await _session(tree)
 		await part.call(tree, session)
