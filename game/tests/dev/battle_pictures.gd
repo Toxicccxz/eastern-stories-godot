@@ -13,13 +13,14 @@ extends Control
 ## picture by; the interface's own come with 包 2 and take their place here.
 
 const PERFORM: StringName = &"perform"
+const EXERT: StringName = &"exert"
 const BRIGHT: Dictionary[StringName, Color] = {
 	CombatMoveTags.QUICK: Color("e9bf3f"), CombatMoveTags.HEAVY: Color("df4a30"), CombatMoveTags.GUARD: Color("5f9bd8"),
-	CombatMoveTags.FEINT: Color("b57cc9"), CombatMoveTags.NONE: Color("8a7f72"), PERFORM: Color("f0c860"),
+	CombatMoveTags.FEINT: Color("b57cc9"), CombatMoveTags.NONE: Color("8a7f72"), PERFORM: Color("f0c860"), EXERT: Color("8fb35c"),
 }
 const DEEP: Dictionary[StringName, Color] = {
 	CombatMoveTags.QUICK: Color("3a2f0f"), CombatMoveTags.HEAVY: Color("3d1410"), CombatMoveTags.GUARD: Color("14273a"),
-	CombatMoveTags.FEINT: Color("2c1a36"), CombatMoveTags.NONE: Color("26211d"), PERFORM: Color("3a2a10"),
+	CombatMoveTags.FEINT: Color("2c1a36"), CombatMoveTags.NONE: Color("26211d"), PERFORM: Color("3a2a10"), EXERT: Color("1f2a14"),
 }
 const VERDICT_COLOURS: Dictionary[int, Color] = {
 	CombatForecast.Verdict.SURE_WIN: Color("8fc46a"), CombatForecast.Verdict.FAVOURED: Color("8fc46a"), CombatForecast.Verdict.EVEN: Color("e9bf3f"),
@@ -138,6 +139,16 @@ func _build_pages() -> void:
 		if not art.entries.is_empty():
 			art.note = "一门功夫一路意象。金牌是绝招。"
 			pages.append(art)
+	# 运功: several inner arts share one function, so each is shown once, on a sheet of its own
+	var exerts := Page.new()
+	exerts.title = "运功"
+	exerts.note = "画的是它补什么，颜色跟着精气神的规矩（气红、神蓝、精金）。"
+	for function_id: StringName in ExertFunctions.ORDER:
+		var id: StringName = BattlePictures.special_id(BattlePictures.EXERT, function_id)
+		if _pictures.has(id):
+			exerts.entries.append({"id": id, "name": ExertFunctions.LABELS[function_id], "word": "运功", "tag": EXERT, "cost": rules.cost_of_action(&"exert")})
+	if not exerts.entries.is_empty():
+		pages.append(exerts)
 	var kinds := Page.new()
 	kinds.title = "通用牌"
 	kinds.note = "还没画的招、绝招、运功和法术，先用它所属那门基本功的牌顶着。"
@@ -209,17 +220,17 @@ func _draw_move(at: Vector2, entry: Dictionary) -> void:
 	var window := Rect2(at, Vector2(side, side))
 	draw_rect(window.grow(2.0), BLACK)
 	draw_rect(window, DEEP[tag].lerp(BLACK, 0.45) if gold else PAPER)
-	draw_texture_rect(_pictures.texture(entry["id"], _inks(tag, gold)), window, false)
+	draw_texture_rect(_pictures.texture(entry["id"], _inks_of(entry)), window, false)
 	# its tile; under it the small one of another page, plain and dimmed
 	_draw_tile(at + Vector2(side + 10.0, 0.0), entry)
 	var small := Rect2(at + Vector2(side + 10.0, 112.0), Vector2(32, 32))
 	draw_rect(small, BRIGHT[tag])
 	draw_rect(small.grow(-2.0), DEEP[tag].lerp(BLACK, 0.45) if gold else PAPER)
-	draw_texture_rect(_pictures.texture(entry["id"], _inks(tag, gold)), small.grow(-2.0), false)
+	draw_texture_rect(_pictures.texture(entry["id"], _inks_of(entry)), small.grow(-2.0), false)
 	var dimmed := Rect2(small.position + Vector2(40, 0), small.size)
 	draw_rect(dimmed, BRIGHT[tag].darkened(0.5))
 	draw_rect(dimmed.grow(-2.0), (DEEP[tag].lerp(BLACK, 0.45) if gold else PAPER).darkened(0.55))
-	draw_texture_rect(_pictures.texture(entry["id"], _inks(tag, gold, 0.5)), dimmed.grow(-2.0), false)
+	draw_texture_rect(_pictures.texture(entry["id"], _inks_of(entry, 0.5)), dimmed.grow(-2.0), false)
 	_text(at + Vector2(0, side + 16.0), entry["name"], 16, LIGHT)
 	if not String(entry["word"]).is_empty():
 		_text(at + Vector2(0, side + 36.0), "%s · %d 拍" % [entry["word"], entry["cost"]] if int(entry["cost"]) > 0 else String(entry["word"]), 13, BRIGHT[tag])
@@ -247,7 +258,7 @@ func _draw_tile(at: Vector2, entry: Dictionary) -> void:
 		draw_rect(window, PAPER)
 		draw_rect(Rect2(window.position, Vector2(window.size.x, 3.0)), Color(PAPER_EDGE, 0.55))
 		draw_rect(window, PAPER_EDGE, false, 1.0)
-	draw_texture_rect(_pictures.texture(entry["id"], _inks(tag, gold)), window, false)
+	draw_texture_rect(_pictures.texture(entry["id"], _inks_of(entry)), window, false)
 	var cost: int = entry["cost"]
 	for index: int in cost:
 		var centre: Vector2 = at + Vector2(w * 0.5 - 7.0 * (cost - 1) + 14.0 * index, h - 11.0)
@@ -287,6 +298,14 @@ func _draw_sign(at: Vector2, entry: Dictionary) -> void:
 
 ## The colours a picture takes on its tile: ink on paper with the tag's colour, a touch darker
 ## than on the plate; pale gold on the dark for a 绝招. `dim`: how far towards the dark.
+## The colours an entry's picture is shown in: a 运功's keeps the colour of what it restores.
+func _inks_of(entry: Dictionary, dim: float = 0.0) -> BattlePictures.Inks:
+	var tag: StringName = entry["tag"]
+	if tag == EXERT:
+		return BattlePictures.Inks.new(INK, THIN.darkened(dim), LIGHT.darkened(dim), _pictures.own_accent(entry["id"]).darkened(dim))
+	return _inks(tag, tag == PERFORM, dim)
+
+
 func _inks(tag: StringName, gold: bool, dim: float = 0.0) -> BattlePictures.Inks:
 	if gold:
 		return BattlePictures.Inks.new(GOLD_PALE.darkened(dim), Color(GOLD, 0.75).darkened(dim), LIGHT.darkened(dim), BRIGHT[tag].darkened(dim))

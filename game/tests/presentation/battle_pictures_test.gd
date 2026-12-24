@@ -26,8 +26,7 @@ const SPECIALS_WAITING: Dictionary[String, Array] = {
 		&"wait_tide", &"wait_moon", &"furl", &"rest_cloud", &"linger_cloud", &"gather_snow", &"draw_silk", &"retract",
 	],
 	BattlePictures.EXERT: [
-		&"heal", &"lifeheal", &"concentrate", &"recover", &"refresh", &"regenerate", &"powerup", &"powerfade",
-		&"roar", &"focused_roar", &"chillgaze",
+		&"lifeheal", &"concentrate", &"powerup", &"powerfade", &"roar", &"focused_roar", &"chillgaze",
 	],
 	BattlePictures.CAST: [
 		&"drainerbolt", &"feeblebolt", &"netherbolt", &"invocation", &"dun", &"saveme", &"afterimage", &"animate",
@@ -234,7 +233,7 @@ func _test_specials_are_drawn_or_waiting() -> void:
 	var waits: int = 0
 	for group: String in SPECIALS_WAITING:
 		waits += SPECIALS_WAITING[group].size()
-	_check(waits == 41, "41 specials wait (the number only falls): %d" % waits)
+	_check(waits == 37, "37 specials wait (the number only falls): %d" % waits)
 	for group: String in sources:
 		var waiting: Array = SPECIALS_WAITING.get(group, [])
 		var undrawn: Array[String] = []
@@ -345,7 +344,7 @@ func _test_the_sample_sheets_show_every_picture(tree: SceneTree) -> void:
 			# a sign nobody named would show the tail of its id
 			if String(entry["name"]).is_empty() or String(entry["name"]).contains("."):
 				unnamed.append(String(entry["id"]))
-	_check(titles == ["基本招式", "柳家拳", "封山剑法", "通用牌", "小图标"], "a sheet for the basic moves, each art that is drawn, the stand-in tiles, the signs: %s" % [titles])
+	_check(titles == ["基本招式", "柳家拳", "封山剑法", "运功", "通用牌", "小图标"], "a sheet for the basic moves, each art that is drawn, the 运功 that are, the stand-in tiles, the signs: %s" % [titles])
 	_check(shown.size() == _pictures.ids().size(), "every picture is on a sheet: %d of %d" % [shown.size(), _pictures.ids().size()])
 	_check(unnamed.is_empty(), "every picture stands under its name: %s" % [unnamed])
 	sheets.call("turn", 1)
