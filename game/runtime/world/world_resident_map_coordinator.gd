@@ -19,6 +19,13 @@ var _walking_in: bool = false
 var _last_map_handoff: OldPineMapHandoffResult
 ## Counts the view's fades; a fade-in's end releases the hold only if no fade began since.
 var _view_serial: int = 0
+## DECISIONS「楼梯口先松键」: a walked passage that sets the player down with the way back this
+## near ahead of the keys they hold (px to its nearest edge: a staircase's two ends stand 50 to 70
+## apart on their floors; a door's or a road's way back lies behind) takes no walking until the
+## keys are let go. Ahead is within a third of a turn of the heading (its cosine): one key of the
+## two the view's diagonal takes walks 45° off the stairs and slides along the wall into them.
+const WAY_BACK_REACH_PX: float = 96.0
+const WAY_BACK_COS: float = 0.5
 
 
 func active_map() -> WorldResidentMapController:
@@ -158,11 +165,18 @@ func _execute_passage_request(portal: PortalDefinition, source: WorldResidentMap
 	var target: WorldLocationState = destination.location_for_zone(portal.destination_zone_id)
 	if target == null:
 		return
+	# The way the keys point, read while the map being left still has the view's turn of them.
+	var body: WorldCharacterBody2D = source.runtime_player_body()
+	var heading: Vector2 = Vector2.ZERO if body == null else body.held_heading()
 	_door_transition = is_door(portal)
 	_walking_in = true
-	handoff_led(portal.destination_map_id, target.zone_id, target.combat_location_id, portal.destination_spawn_point_id)
+	var result: OldPineMapHandoffResult = handoff_led(portal.destination_map_id, target.zone_id, target.combat_location_id, portal.destination_spawn_point_id)
 	_walking_in = false
 	_door_transition = false
+	# DECISIONS「楼梯口先松键」: set down facing the way back, the keys still held would walk
+	# straight into it, and from there back again, twice a second. The keys are let go first.
+	if result.succeeded() and destination.way_back_ahead(portal.source_map_id, heading, WAY_BACK_REACH_PX, WAY_BACK_COS):
+		destination.runtime_player_body().quarantine_current_movement_input()
 
 
 ## A Session overrides this narrow hook: who follows the player out of `left` on `source`
