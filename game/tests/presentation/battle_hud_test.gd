@@ -664,6 +664,19 @@ func _duel(tree: SceneTree) -> void:
 	for frame: int in 3:
 		await tree.process_frame
 	_check(not deck.menu_open() and tree.root.gui_get_focus_owner() == deck.exert_button, "the back key shuts the fan: the focus is on 运功 again: %s" % tree.root.gui_get_focus_owner())
+	# A question answered 取消 by the keys: back on what it came by, to choose again.
+	deck.more_button.grab_focus()
+	deck.more_button.pressed.emit()
+	for frame: int in 3:
+		await tree.process_frame
+	flee_word.pressed.emit()
+	for frame: int in 3:
+		await tree.process_frame
+	_check(deck.is_asking() and tree.root.gui_get_focus_owner() == deck.prompt.cancel_button, "逃跑 chosen by a key: the question holds the keys, on 取消: %s" % tree.root.gui_get_focus_owner())
+	ui._unhandled_input(back)
+	for frame: int in 3:
+		await tree.process_frame
+	_check(not deck.is_asking() and coordinator.has_active_encounter() and tree.root.gui_get_focus_owner() == deck.more_button, "取消 by the back key: the keys are on 「…」 again: %s" % tree.root.gui_get_focus_owner())
 	deck.focus_quietly(deck.first_move_button())
 	var state: CharacterState = lab.session.player_runtime().state
 	state.progression.score = 30

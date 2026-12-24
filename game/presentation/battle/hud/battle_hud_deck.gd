@@ -123,6 +123,9 @@ var _dealt_at: float = -10.0
 var _woke_at: float = -9.0
 var _was_open: bool = false
 var _asking_id: StringName = &""
+## What the question came by (「…」 for its words, 运功 for its fan, a 绝招's own tile): the
+## keys' place goes back there when the answer is 取消.
+var _asked_from: Button
 ## How far the question has come up (the tiles go down under it as under the blows).
 var _asked: float = 0.0
 var _flow_label: String = ""
@@ -234,6 +237,7 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 		_war_seen = false
 		# A new fight: nothing opened or asked in the last one stands in it.
 		_set_menus(false, false)
+		_asked_from = null
 		if is_asking():
 			prompt.cancel()
 	_war_seen = _war_seen or (flow != null and flow.available)
@@ -769,6 +773,13 @@ func _action_pressed(id: StringName) -> void:
 		action_requested.emit(id)
 		return
 	_asking_id = id
+	var slot: Slot = _by_id.get(id)
+	if action_buttons.get(id) is Word:
+		_asked_from = more_button
+	elif slot != null:
+		_asked_from = exert_button if slot.kind == Kind.EXERT else slot.hit
+	else:
+		_asked_from = null
 	_set_menus(false, false)
 	_prompt_box.show()
 	prompt.show()
@@ -810,10 +821,18 @@ func close_menus() -> bool:
 
 func _on_prompt_answered(yes: bool) -> void:
 	var id: StringName = _asking_id
+	var back: Button = _asked_from
 	_asking_id = &""
+	_asked_from = null
+	var held: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var answering: bool = held != null and prompt.is_ancestor_of(held)
 	_prompt_box.hide()
+	_sync()
 	if yes and not id.is_empty():
 		action_requested.emit(id)
+	elif answering and back != null and is_instance_valid(back) and back.visible:
+		# 取消: back to what was pressed, to choose again (the other word, another 运功).
+		back.grab_focus()
 
 
 ## Drops the planned action, when there is one (the battle's back key).
