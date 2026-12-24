@@ -13,9 +13,11 @@ extends RefCounted
 ## on a side take the crowd's pitch; a narrow street the walled one; and the training show looks
 ## through the same lens, putting the camera and the scenery back when it ends — its own only: a
 ## fight that opened over it keeps its stage. What the map knows to stand high (furniture also
-## outdoors, a wood, a crown, one standing by, a house but for those inside it); only a plain
-## surface is lent, with its own finish and glow; the key that turns the interface in the middle
-## of an opening. Presentation only: nothing here changes a rule.
+## outdoors, a wood, one standing by, a house but for those inside it); a tree's crown as the
+## view built it — the root of every tree set down by hand or grown by a cliff kept, its crown
+## measured from its parts, over a wall as over open ground, none for one not shown; only a
+## plain surface is lent, with its own finish and glow; the key that turns the interface in the
+## middle of an opening. Presentation only: nothing here changes a rule.
 
 const BANDIT: String = "oldpine.npc.bandit"
 ## A colour no map uses, so the surfaces made here share no occluder's material.
@@ -33,6 +35,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_setting_down()
 	_roofs()
 	_houses_and_cells()
+	_crowns(tree)
 	_show_space(tree)
 	await _duel(tree)
 	await _crowd_and_street(tree)
@@ -411,7 +414,8 @@ func _training(tree: SceneTree, lab: BattleLabFight, view: WorldVoxelView) -> vo
 	show.free()
 
 
-## Three on a side take the crowd's pitch; a narrow street the walled one.
+## Three on a side take the crowd's pitch; a narrow street the walled one; in a gorge what the
+## cliffs grew on their tops are trees as any: kept, and standing over the ground beside the rock.
 func _crowd_and_street(tree: SceneTree) -> void:
 	BattleFace.turn(true)
 	BattlePace.manual_turns = true
@@ -447,6 +451,26 @@ func _crowd_and_street(tree: SceneTree) -> void:
 		for place: Vector2 in places:
 			open_here = open_here and is_zero_approx(float(tall.call(place)))
 		_check(open_here, "the fighters' own ground is open")
+	var gorge: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "level": 30, "count": 1}], "seed": 4, "place": "oldpine.gorge.waterfall"}
+	started = await lab.setup(gorge) and lab.start_live()
+	_check(started, "a duel in the gorge opens: " + lab.error)
+	if started:
+		ui = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+		await _until_waiting(tree, ui)
+		var view: WorldVoxelView = ui.opening.view
+		var cliffs: VoxelCliffs = view.geometry.cliffs
+		var measure: Dictionary = BattleLens.data()["heights"]["crown"]
+		var on_rock: int = 0
+		var tallest := Vector4.ZERO
+		for root: Node3D in view.geometry.crowned:
+			if cliffs != null and root.get_parent() == cliffs.root and root.has_meta("species"):
+				on_rock += 1
+				var crown: Vector4 = BattleLens._crown(root, float(measure["low"]), float(measure["fill"]))
+				if crown.w > tallest.w:
+					tallest = crown
+		var nobody: Array[Vector2] = []
+		var over: Callable = BattleLens.heights(view, lab.map, Vector2(tallest.x, tallest.y), 200.0, nobody, true)
+		_check(on_rock > 0 and tallest.w > 1.0 and float(over.call(Vector2(tallest.x, tallest.y))) >= tallest.w - 0.001, "what the cliffs grew is kept (%d trees), the tallest standing over its ground as high as built (%s)" % [on_rock, tallest])
 	await lab.close()
 
 
@@ -512,7 +536,8 @@ func _houses_and_cells() -> void:
 
 
 ## What the map knows to stand high round a real fight (latemoon.bamboo): a wood, furniture,
-## one standing by, a crown set by hand, a house.
+## one standing by, the trees set down by hand (their roots kept, their crowns as built, their
+## own boxes no furniture), a house.
 func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpening) -> void:
 	var numbers: Dictionary = BattleLens.data()["heights"]
 	var middle := Vector2(opening._anchor.x, opening._anchor.z) * VoxelMapGeometry.UNIT
@@ -547,18 +572,43 @@ func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpe
 		_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0])), float(numbers["thing"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false).call(places[0]))), "furniture stands in the way where a fight is set down, outdoors too; it is no wall")
 		furnishings.remove_child(piece)
 		piece.free()
-	# One standing by, a crown set by hand, a house: put where the fighters' ground is open.
+		# A tree's own box is its trunk: no furniture (here one the view drew no crown for).
+		var trunk := Node2D.new()
+		trunk.set_meta("look", {"kind": VoxelMapGeometry.CROWNED_KINDS[0]})
+		trunk.set_meta("footprint", Vector2(32, 32))
+		furnishings.add_child(trunk)
+		trunk.global_position = places[0]
+		_check(is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true).call(places[0]))), "a tree's own box is its trunk, which hides nobody")
+		furnishings.remove_child(trunk)
+		trunk.free()
+	# One standing by, a house: put where the fighters' ground is open.
 	var by: Array[Vector2] = [places[0]]
 	_check(is_equal_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, true, by).call(places[0] + Vector2(3, 3))), float(numbers["person"])) and is_zero_approx(float(BattleLens.heights(view, lab.map, middle, 600.0, nobody, false, by).call(places[0]))), "one standing by counts where a fight is set down, not for the walls")
-	var props: Array = view.layout.get("props", [])
-	var with_tree: Array = props.duplicate()
-	with_tree.append({"kind": "tree", "at": [places[0].x, places[0].y], "scale": 1.0})
-	view.layout["props"] = with_tree
-	var crown: Dictionary = numbers["kinds"]["tree"]
-	var under: Callable = BattleLens.heights(view, lab.map, middle, 600.0, nobody, true)
-	var spread: float = float(crown["spread"]) * VoxelMapGeometry.UNIT
-	_check(is_equal_approx(float(under.call(places[0])), float(crown["height"])) and is_equal_approx(float(under.call(places[0] + Vector2(spread - 16.0, 0))), float(crown["height"])) and is_zero_approx(float(under.call(places[0] + Vector2(spread + 24.0, 0)))), "a tree set by hand: its crown reaches over the ground round it")
-	view.layout["props"] = props
+	# The trees the map sets down by hand: the view keeps the root of each it drew, where the
+	# tree stands, and the highest crown among them stands over its ground as high as built.
+	var set_down: Array[Vector2] = []
+	for prop: Dictionary in view.layout.get("props", []):
+		if prop.get("kind", "") in VoxelMapGeometry.CROWNED_KINDS and prop.has("at") and not prop.has("stages"):
+			set_down.append(Vector2(prop["at"][0], prop["at"][1]))
+	if furnishings != null:
+		for node: Node in furnishings.get_children():
+			if node is Node2D and node.has_meta("look") and (node.get_meta("look") as Dictionary).get("kind", "") in VoxelMapGeometry.CROWNED_KINDS:
+				var drawn: Dictionary = VoxelMapGeometry.furnishing(node as Node2D)
+				set_down.append(Vector2(drawn["at"][0], drawn["at"][1]))
+	var kept: int = 0
+	for at: Vector2 in set_down:
+		for root: Node3D in view.geometry.crowned:
+			if (Vector2(root.global_position.x, root.global_position.z) * VoxelMapGeometry.UNIT).distance_to(at) < 1.0:
+				kept += 1
+				break
+	_check(not set_down.is_empty() and kept == set_down.size(), "the view keeps the root of every tree the map sets down by hand (%d of %d)" % [kept, set_down.size()])
+	var measure: Dictionary = numbers["crown"]
+	var highest := Vector4.ZERO
+	for root: Node3D in view.geometry.crowned:
+		var crown: Vector4 = BattleLens._crown(root, float(measure["low"]), float(measure["fill"]))
+		if crown.w > highest.w:
+			highest = crown
+	_check(highest.w > 2.0 and highest.z > 16.0 and float(all.call(Vector2(highest.x, highest.y))) >= highest.w - 0.001 and float(walls.call(Vector2(highest.x, highest.y))) < highest.w, "a crown of the map's own stands over its ground as high as it was built, and is no wall (%s)" % highest)
 	# A house over them: whole for those outside it, its roof off for those standing in it.
 	var had: bool = view.layout.has("buildings")
 	var houses: Array = view.layout.get("buildings", [])
@@ -570,6 +620,80 @@ func _heights(view: WorldVoxelView, lab: BattleLabFight, opening: BattleStageOpe
 		view.layout["buildings"] = houses
 	else:
 		view.layout.erase("buildings")
+
+
+## A tree's crown as the view built it, on a geometry made by hand: measured from the parts
+## under its root that stand over `low` (not what lies on the ground), once and kept; it stands
+## over a wall as over open ground and is no wall for the walled case; a fight set down behind
+## it pays for it; none for a root that is not shown, is gone, has nothing high, or stands too
+## far off to reach this ground.
+func _crowns(tree: SceneTree) -> void:
+	var numbers: Dictionary = BattleLens.data()["heights"]["crown"]
+	var low: float = float(numbers["low"])
+	var fill: float = float(numbers["fill"])
+	var view := WorldVoxelView.new()
+	var geometry := VoxelMapGeometry.new()
+	tree.root.add_child(geometry)
+	view.geometry = geometry
+	var wall_cell := Vector2i(200, 200)
+	geometry.terrain_cells[wall_cell] = VoxelMapGeometry.WALLS[0]
+	var grown := Node3D.new()
+	geometry.add_child(grown)
+	grown.global_position = VoxelMapGeometry.point(Vector2(200, 200))
+	var foot: Vector3 = grown.global_position
+	# Litter round its foot, then a crown of two boxes: from 1.0 west of the root to 1.5 east
+	# of it, 1.0 north to 1.0 south, its top at 4.5.
+	_box(grown, foot + Vector3(0, 0.1, 0), Vector3(6.0, 0.2, 6.0))
+	_box(grown, foot + Vector3(0.5, 3.0, 0), Vector3(2.0, 2.0, 1.0))
+	_box(grown, foot + Vector3(-0.5, 3.5, 0), Vector3(1.0, 2.0, 2.0))
+	# (What drifts from it is no part of it: only meshes are measured.)
+	var motes := GPUParticles3D.new()
+	grown.add_child(motes)
+	motes.position = Vector3(0, 9.0, 0)
+	var reach: float = (2.5 + 2.0) / 4.0 * fill * VoxelMapGeometry.UNIT
+	var centre := Vector2(200.0 + 0.25 * VoxelMapGeometry.UNIT, 200.0)
+	var crown: Vector4 = BattleLens._crown(grown, low, fill)
+	_check(low > 0.2 and low < 2.0 and fill > 0.5 and fill <= 1.0 and crown.is_equal_approx(Vector4(centre.x, centre.y, reach, 4.5)), "a crown is measured from the parts over `low`: its middle, `fill` of half their box, their top (%s)" % crown)
+	var late: MeshInstance3D = _box(grown, foot + Vector3(0, 8.0, 0))
+	_check(grown.has_meta(BattleLens.CROWN_KEPT) and BattleLens._crown(grown, low, fill) == crown, "measured once, and kept on its root")
+	late.free()
+	var nobody: Array[Vector2] = []
+	var open := centre + Vector2(reach - 24.0, 0)
+	var out := centre + Vector2(reach + 32.0, 0)
+	var bare: Callable = BattleLens.heights(view, null, centre, 600.0, nobody, true)
+	_check(is_zero_approx(float(bare.call(open))) and is_equal_approx(float(bare.call(Vector2(wall_cell))), geometry.wall_height) and geometry.wall_height < 4.5, "(a root the geometry does not keep is no tree: open ground, and a wall)")
+	geometry.crowned.append(grown)
+	var under: Callable = BattleLens.heights(view, null, centre, 600.0, nobody, true)
+	_check(is_equal_approx(float(under.call(open)), 4.5) and is_equal_approx(float(under.call(centre)), 4.5) and is_zero_approx(float(under.call(out))), "a crown stands over the ground as far as it reaches, and no farther")
+	_check(is_equal_approx(float(under.call(Vector2(wall_cell))), 4.5), "over a wall as over open ground")
+	var walls: Callable = BattleLens.heights(view, null, centre, 600.0, nobody, false)
+	_check(is_zero_approx(float(walls.call(open))) and is_equal_approx(float(walls.call(Vector2(wall_cell))), geometry.wall_height), "it is no wall: the walled case does not count it")
+	# (A stage turned to yaw 0 is looked at from +y.)
+	var weight: float = float(BattleLens.data()["foreground"]["weight"])
+	var price: Callable = BattleLens.cost(view, null, centre, 200.0, 0.0, nobody)
+	var behind: Array[Vector2] = [centre + Vector2(0, -64)]
+	var before: Array[Vector2] = [centre + Vector2(0, 64)]
+	_check(is_equal_approx(float(price.call(behind)), weight) and is_zero_approx(float(price.call(before))), "a fight set down behind a crown pays for it, one before it does not (%.2f, %.2f)" % [float(price.call(behind)), float(price.call(before))])
+	grown.visible = false
+	_check(is_zero_approx(float(BattleLens.heights(view, null, centre, 600.0, nobody, true).call(open))), "one not shown (the story has not set it out) stands before nobody")
+	grown.visible = true
+	var stump := Node3D.new()
+	geometry.add_child(stump)
+	stump.global_position = VoxelMapGeometry.point(Vector2(408, 200))
+	_box(stump, stump.global_position + Vector3(0, 0.3, 0), Vector3(1.0, 0.6, 1.0))
+	geometry.crowned.append(stump)
+	_check(is_zero_approx(BattleLens._crown(stump, low, fill).w) and is_zero_approx(float(BattleLens.heights(view, null, centre, 600.0, nobody, true).call(Vector2(408, 200)))), "what has nothing over `low` holds no crown up (a stump, a trunk drawn into its neighbours' batch)")
+	var far := Node3D.new()
+	geometry.add_child(far)
+	far.global_position = VoxelMapGeometry.point(centre + Vector2(600.0 + BattleLens.CROWN_REACH + 64.0, 0))
+	_box(far, far.global_position + Vector3(0, 3.0, 0), Vector3(2.0, 2.0, 2.0))
+	geometry.crowned.append(far)
+	BattleLens.heights(view, null, centre, 600.0, nobody, true)
+	_check(not far.has_meta(BattleLens.CROWN_KEPT) and stump.has_meta(BattleLens.CROWN_KEPT), "a tree too far off to reach this ground is not measured")
+	far.free()
+	_check(is_equal_approx(float(BattleLens.heights(view, null, centre, 600.0, nobody, true).call(open)), 4.5), "one that is gone is passed over")
+	geometry.free()
+	view.free()
 
 
 ## The development key in the middle of an opening: the opening ends as it began, and then the

@@ -42,9 +42,15 @@ const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
 ## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
 ## touch is cut away for the view they are cut down with it, to the same foot.
 const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
+## Kinds that hold a crown up over more ground than their own box (a tree set down by hand):
+## the roots of those drawn are kept in `crowned`, for whoever asks what stands over the ground
+## there (BattleLens: how much of a fighter a crown stands before).
+const CROWNED_KINDS: Array[String] = ["tree","great_pine","great_tree"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
+## The roots of the CROWNED_KINDS props drawn and of the trees the cliffs grew (_dress_cliffs()).
+var crowned: Array[Node3D] = []
 var cutaway_roofs: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var _cart_tracks: Array[Dictionary] = []
@@ -1351,6 +1357,7 @@ func _dress_cliffs() -> void:
 			tree.scale = Vector3.ONE*size
 			tree.rotation.y = growth.randf()*TAU
 			tree_shapes.build(tree,shapes,String(choices[growth.randi_range(0,choices.size()-1)]),growth.randi_range(0,5))
+			crowned.append(tree)
 
 ## A building's operable gate shares its jambs with the facade: local x
 ## from -0.5 to 0.5 spans the opening. The 2D passage stays out in front.
@@ -1720,6 +1727,8 @@ func _prop(data: Dictionary) -> void:
 			passage_props.append({"node":root,"cover":cover,"portal":StringName(data["portal"])})
 		if occludes:
 			occluders.append({"node":root})
+		if data["kind"] in CROWNED_KINDS:
+			crowned.append(root)
 	else:
 		# A misspelt kind would otherwise leave a silent gap on the map.
 		unknown_kinds.append(String(data.get("kind","")))
