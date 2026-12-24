@@ -25,6 +25,8 @@ const UNIT: float = 32.0
 const OVERHEAD_KINDS: Array[String] = ["hanging_lantern","lantern_string","hanging_rope"]
 ## Gate roofs, screens, tall fittings and even a shop flag can cover a whole face from
 ## one of the two street views. As with hanging lanterns, a look can opt out explicitly.
+## A tree set down by hand is one of them (DECISIONS「手摆的树也透开」): 117 of 499 said nothing
+## of `occludes` and never opened, 52 of those hid whoever walked behind them whole.
 const SIGHT_BLOCKERS: Array[String] = [
 	"gate_tower", "gateway", "compound_wall", "city_wall", "moon_gate", "overhang", "screen_wall",
 	"pavilion", "pavilion_post", "pole_eaves", "stair_run", "column", "tent_pole", "post",
@@ -33,7 +35,7 @@ const SIGHT_BLOCKERS: Array[String] = [
 	"stone_door", "red_door", "iron_palisade", "fence", "banner", "stall", "cart",
 	"lamp_stand", "wall_lantern", "stone_lantern", "brazier", "incense_burner", "altar_terrace",
 	"jetty", "ferry", "torch", "brick_shrine", "crack", "vines", "animal_hide",
-	"cave_mouth", "cairn", "reeds", "cobweb", "rockery", "standing_rock",
+	"cave_mouth", "cairn", "reeds", "cobweb", "rockery", "standing_rock", "tree",
 ]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
