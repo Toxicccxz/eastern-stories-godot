@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Deck := preload("res://tests/support/battle_deck.gd")
+
 ## 鬼门关 B: 茅山道术's 阴阳眼 (daemon/class/taoist/necromancy/astral_vision.c). 30 mana and 5
 ## sen; apply/astral_vision for query_skill("spells") seconds, refused while it runs; busy 3 in
 ## a fight; its end tells the caster. While it runs std/char.c visible() lets the living player
@@ -273,12 +275,12 @@ func _test_in_a_fight(tree: SceneTree, session: WorldSessionController) -> void:
 			cast = true
 			_check(player.busy.is_busy(), "busy after casting in a fight")
 			surface.refresh_projection()
-			_check(not surface.action_panel.action_by_label("收眼").is_empty(), "active spell: battle button offers 收眼")
+			_check(not Deck.id_of(surface, "收眼").is_empty(), "active spell: the fight offers 收眼")
 		if ended or not coordinator.has_active_encounter():
 			break
 	_check(cast and ended and not player.state.sees_ghosts(), "cast in the fight, ended in its rounds: " + ENDED)
 	surface.refresh_projection()
-	_check(not surface.action_panel.action_by_label("施法「阴阳眼」").is_empty(), "expired: the same button offers 阴阳眼")
+	_check(not Deck.id_of(surface, "施法「阴阳眼」").is_empty(), "expired: the same order offers 阴阳眼")
 	await Choyin.new()._leave_fight(tree, session)
 
 

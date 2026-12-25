@@ -1,12 +1,9 @@
 class_name BattleWords
 extends RefCounted
 
-## 战斗界面重做 包 4: the sentences a fight says to the player that more than one part of its
-## interface says — today the old panels (BattleParticipantCard, BattleActionPanel,
-## BattleFlowBar) and the picture interface (BattleHud) beside them. Each is written here
-## once, with its note for the translators, and whoever shows it asks here: a sentence changed
-## for one interface is changed for the other. (#707 split 放过's hover in two on the old card;
-## the picture interface had a copy of its own and was left a sentence behind.)
+## 战斗界面重做: the sentences a fight says to the player, each written here once with its note
+## for the translators; whichever part of the interface (BattleHud) shows one asks here. (While
+## two interfaces stood side by side each had a copy, and #707 changed only one of them.)
 ##
 ## Words only: who says which of them when stays with the part that shows it.
 
@@ -309,3 +306,166 @@ static func holds_label() -> String:
 static func holds_hover() -> String:
 	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
 	return TranslationServer.translate("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")
+
+
+# ---------------------------------------------------------------- beats spent, moves pointed at
+
+## The one character on a beat spent on an order.
+const BEAT_GLYPHS: Dictionary[StringName, String] = {
+	CombatBeatRules.COST_STANCE: "势", CombatBeatRules.COST_EXERT: "功", CombatBeatRules.COST_ITEM: "物",
+	CombatBeatRules.COST_FLEE: "逃", CombatBeatRules.COST_CAST: "法",
+	# TRANSLATORS: the one character on a battle slot spent holding the blade (按刀, 鬼笠刀法).
+	CombatBeatRules.COST_HOLD: "按",
+}
+
+
+## The one character of a spent beat: a tag's, a perform's first, an order's.
+static func beat_glyph(key: StringName) -> String:
+	var function_id: StringName = CombatBeatRules.perform_of(key)
+	if not function_id.is_empty():
+		var perform: PerformFunction = SpecialFunctions.perform(function_id)
+		var label: String = "" if perform == null else TranslationServer.translate(perform.label)
+		var name: String = CombatActionDefinition.name_in(label)
+		return name.left(1) if not name.is_empty() else TranslationServer.translate("绝")
+	if BEAT_GLYPHS.has(key):
+		return TranslationServer.translate(BEAT_GLYPHS[key])
+	return CombatMoveTags.label(CombatMoveTags.NONE if key == CombatBeatRules.COST_PLAIN else key)
+
+
+## The line for the beat `index` of `beats`: what it went on, and what its blow met on the ring
+## and the verdict as the resolver recorded them when it was struck (CombatRoundBeats.against /
+## rings / read) — the strip never works the ring out itself (自动 runs a round between two looks).
+static func beat_line(beats: CombatRoundBeats, index: int) -> String:
+	var against: StringName = beats.against[index] if index < beats.against.size() else &""
+	var ring: int = beats.rings[index] if index < beats.rings.size() else 0
+	var read: bool = beats.read[index] if index < beats.read.size() else true
+	return result_line(beats.spent[index], against, ring, read)
+
+
+## 「你出虚，对上他的守 · 克！」: a beat the player spent on `key` against the target's move
+## `before` (&"" none: no verdict), `ring` the resolver's verdict (1 克, -1 被克, 0 平); a move the
+## player did not read (`read` false: its card said 「起手：？」) is not named — 「你出虚 · 克！」
+## (review 2026-11-19). A perform or an order by its name alone.
+static func result_line(key: StringName, before: StringName, ring: int = 0, read: bool = true) -> String:
+	if key == CombatEncounterScheduler.SPENT_BUSY:
+		# TRANSLATORS: the battle strip after a beat the player lost to being busy.
+		return TranslationServer.translate("这一拍你在忙")
+	if key == CombatEncounterScheduler.SPENT_WAIT:
+		# TRANSLATORS: the battle strip after a beat the player let pass.
+		return TranslationServer.translate("这一拍你停了")
+	if not CombatMoveTags.ALL.has(key):
+		var word: String = spent_word(key)
+		# TRANSLATORS: the battle strip after a beat that was no move ({action}: a perform's name, 功, 势).
+		return TranslationServer.translate("你出了{action}").format({"action": word})
+	var mine: String = CombatMoveTags.label(key)
+	if before.is_empty():
+		# TRANSLATORS: the battle strip after a beat: the player's move's tag, the target's unknown.
+		return TranslationServer.translate("你出{mine}").format({"mine": mine})
+	var verdict: String = TranslationServer.translate("平")
+	if ring > 0:
+		# TRANSLATORS: the battle strip's verdict after a beat: the player's move beat the target's on the ring.
+		verdict = TranslationServer.translate("克！")
+	elif ring < 0:
+		# TRANSLATORS: the battle strip's verdict after a beat: the target's move beat the player's on the ring.
+		verdict = TranslationServer.translate("被克")
+	if not read:
+		# TRANSLATORS: the battle strip after a beat whose opponent move the player has not learned to read: {mine} the player's tag, {verdict} 克！/ 被克 / 平.
+		return TranslationServer.translate("你出{mine} · {verdict}").format({"mine": mine, "verdict": verdict})
+	# TRANSLATORS: the battle strip after a beat: {mine} the player's tag, {theirs} the target's move it met, {verdict} 克！/ 被克 / 平.
+	return TranslationServer.translate("你出{mine}，对上他的{theirs} · {verdict}").format({"mine": mine, "theirs": CombatMoveTags.label(before), "verdict": verdict})
+
+
+## 快→虚→封's words: what a spent beat went on (busy and waits as 忙 / 停).
+static func spent_word(key: StringName) -> String:
+	match key:
+		CombatEncounterScheduler.SPENT_BUSY:
+			return TranslationServer.translate("忙")
+		CombatEncounterScheduler.SPENT_WAIT:
+			return TranslationServer.translate("停")
+	var function_id: StringName = CombatBeatRules.perform_of(key)
+	if not function_id.is_empty():
+		var perform: PerformFunction = SpecialFunctions.perform(function_id)
+		return TranslationServer.translate(BattleWords.SPECIAL) if perform == null else TranslationServer.translate(perform.label)
+	if BEAT_GLYPHS.has(key):
+		return TranslationServer.translate(BEAT_GLYPHS[key])
+	return CombatMoveTags.label(CombatMoveTags.NONE if key == CombatBeatRules.COST_PLAIN else key)
+
+
+## The sentence for a move or action `name` costing `cost` with `left` 拍 left, the target
+## holding `theirs` this round (-1 unknown). One that keeps the player busy after it takes
+## `takes` in all: that is the number told, and what is left over for the rounds to come is said
+## after. `links` (_pointed_links()): 1 the move changes the last one and wins 连 — what is left
+## after it counts the hand it wins, and the sentence says so; -1 the same move again, which
+## links nothing.
+static func pointed_line(name: String, cost: int, left: int, theirs: int, takes: int = 0, links: int = 0) -> String:
+	var affordable: bool = cost <= left
+	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, maxi(cost, takes))
+	if affordable and takes > left:
+		# TRANSLATORS: the battle strip, after what an order takes this round: the player is still busy for {more} moves (拍) from the next round on.
+		line += TranslationServer.translate("；下回合起还要忙 {more} 拍").format({"more": takes - left})
+	if links > 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (拍) by it: 连 the word for that.
+		line += TranslationServer.translate("；换了招，多得 1 拍（连）")
+	elif links < 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
+		line += TranslationServer.translate("；同一招，连不上")
+	return line
+
+
+## `takes`: the beats it takes in all, never fewer than its price.
+static func _pointed_cost(name: String, cost: int, left: int, theirs: int, takes: int) -> String:
+	if cost > left:
+		# TRANSLATORS: the battle strip, pointing at a move the moves left cannot pay: {name}, its price, what is left.
+		return TranslationServer.translate("不够：{name}要 {cost} 拍，你还剩 {left} 拍").format({"name": name, "cost": cost, "left": left})
+	var after: int = maxi(0, left - takes)
+	if after > 0:
+		# TRANSLATORS: the battle strip, pointing at a move: {name} takes {cost} moves (拍), {after} left after it.
+		return TranslationServer.translate("{name}占 {cost} 拍，出完还剩 {after} 拍").format({"name": name, "cost": takes, "after": after})
+	if theirs >= 2:
+		# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves while the target still has {theirs} this round.
+		return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍").format({"name": name, "cost": takes, "theirs": theirs})
+	# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves this round.
+	return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了").format({"name": name, "cost": takes})
+
+
+## DECISIONS「战斗界面」: the hover of a move button — the move's own ES2 line as the player
+## would read it ($N 你, $n 对手, $l 要害, $w 兵刃), then what its tag does.
+## An attack's own line with its "！" (combatd.c), `action` in the player's language.
+static func cry(action: String) -> String:
+	# TRANSLATORS: combatd.c: an attack's own line ({action}, e.g. $N用爪子往$n的$l一抓) and its "！".
+	return TranslationServer.translate("{action}！").format({"action": action})
+
+
+static func move_tooltip(move: CombatActionDefinition) -> String:
+	var tag: String = CombatMoveTags.description(move.tag)
+	if move.legacy_action_text.is_empty():
+		return tag
+	var action: String = MessageGrammar.resolve(TranslationServer.translate(move.legacy_action_text), MessageGrammar.you(), MessageGrammar.other())
+	# TRANSLATORS: the words standing for the one hit, the limb and the weapon in a move's hover line (no one is hit yet).
+	var line: String = (cry(action)
+		.replace("$N", TranslationServer.translate("你")).replace("$P", TranslationServer.translate("你"))
+		.replace("$n", TranslationServer.translate("对手")).replace("$p", TranslationServer.translate("对手"))
+		.replace("$l", TranslationServer.translate("要害")).replace("$w", TranslationServer.translate("兵刃")))
+	return "%s\n%s" % [MessageGrammar.capitalize(line), tag]
+
+
+## 「快 · 1 拍」; without the beats the tag alone.
+static func sub_line(tag: StringName, cost: int, beats_shown: bool) -> String:
+	var label: String = CombatMoveTags.label(tag)
+	if not beats_shown:
+		return label
+	return BattleWords.tag_cost(label, cost)
+
+
+# ---------------------------------------------------------------- over the fight
+
+# TRANSLATORS: the stamp over one who fell unconscious in a fight.
+const STAMP_UNCONSCIOUS: String = "倒"
+# TRANSLATORS: the stamp over one who died in a fight.
+const STAMP_DEAD: String = "亡"
+# TRANSLATORS: the word floating off a fighter who dodged a blow.
+const FLOAT_DODGE: String = "闪"
+# TRANSLATORS: the word floating off a fighter who parried a blow.
+const FLOAT_PARRY: String = "挡"
+# TRANSLATORS: the word floating off a fighter when a blow landed but drew no 气.
+const FLOAT_NOTHING: String = "无伤"

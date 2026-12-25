@@ -13,10 +13,8 @@ extends RefCounted
 ## ring wider, a ripple and a flare, the ring restained, the panel back in place, a key putting
 ## the next opening in place at once, and at the end the ring gone, every figure back on its
 ## body and the camera given back. Rules are untouched.
-## 战斗演出 E (DECISIONS「战斗演出 E」): the two sides — the player's card a side panel on the left
-## with their bust, the target's on the right, each on a voxel banner let down as the panel opens
-## and flapping when its side strikes; a name plate under each fighter's feet in their side's
-## colour (a back rank's over the head), clicked to pick a target.
+## 战斗界面 · 图画 (DECISIONS「战斗界面 · 图画」): the two sides — the player's plate at the left
+## with their bust, the one fought at the right; the tiles sink out of the way while a blow is told.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 
@@ -28,8 +26,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_settle()
 	_ring()
 	_formation()
-	_ranks()
-	_plates_apart()
 	_kinds()
 	_setting()
 	_weapon_sounds()
@@ -114,78 +110,6 @@ func _formation() -> void:
 	for id: StringName in crowd:
 		places[crowd[id]] = true
 	_check(places.size() == crowd.size(), "no two in one place")
-
-
-## 战斗演出 E: who stands in a back rank (their plate over their head): in each column of three,
-## the two behind the nearest; the player and a lone helper never.
-func _ranks() -> void:
-	var opening := BattleStageOpening.new()
-	opening._player_id = &"p"
-	opening._mine = [&"p", &"h"]
-	opening._theirs = [&"a", &"b", &"c", &"d"]
-	opening._local = BattleArena.formation(opening._mine, opening._theirs, BattleArena.data().get("formation", {}))
-	_check(not opening.back_rank(&"p") and not opening.back_rank(&"h"), "the player and a lone helper: front")
-	_check(not opening.back_rank(&"c") and opening.back_rank(&"a") and opening.back_rank(&"b") and not opening.back_rank(&"d"), "three in a column: the nearest in front, the two behind it back; one alone in the next: front")
-	opening.free()
-
-
-## A crowd's plates (owner 2026-11-11: five 黑冠巨蟒, their plates on one another): one against
-## five, as formation() stands them and a camera from the south-front sees them (narrow, a
-## column's depth a little up the screen), every plate clear of every other; a lone plate, and
-## two far apart, stay where they are.
-func _plates_apart() -> void:
-	var opening := BattleStageOpening.new()
-	opening._player_id = &"p"
-	opening._mine = [&"p"]
-	opening._theirs = [&"a", &"b", &"c", &"d", &"e"]
-	opening._local = BattleArena.formation(opening._mine, opening._theirs, BattleArena.data().get("formation", {}))
-	for scale: float in [40.0, 26.0, 16.0]:
-		var boxes: Array[Rect2] = []
-		var backs: Array[bool] = []
-		for id: StringName in opening._local:
-			var at: Vector2 = opening._local[id] / VoxelMapGeometry.UNIT
-			var feet := Vector2(640.0 + at.x * scale, 360.0 + at.y * scale * 0.45)
-			var back: bool = opening.back_rank(id)
-			var plate_size: Vector2 = BattleNameplates.BACK_SIZE if back else BattleNameplates.FRONT_SIZE
-			if back:
-				boxes.append(Rect2(feet - Vector2(plate_size.x * 0.5, plate_size.y + 2.15 * scale), plate_size))
-			else:
-				boxes.append(Rect2(feet + Vector2(-plate_size.x * 0.5, BattleNameplates.UNDER_PX), plate_size))
-			backs.append(back)
-		var laid: Array[Rect2] = BattleNameplates.lay_out(boxes, backs)
-		var overlaps: Array[String] = []
-		for one: int in laid.size():
-			for other: int in range(one + 1, laid.size()):
-				if laid[one].intersects(laid[other]):
-					overlaps.append("%s/%s" % [laid[one], laid[other]])
-		_check(laid.size() == 6 and overlaps.is_empty(), "one against five at %d px a unit: no two plates overlap: %s" % [scale, overlaps])
-		var narrowest: float = INF
-		for box: Rect2 in laid:
-			narrowest = minf(narrowest, box.size.x)
-		_check(narrowest >= BattleNameplates.MIN_WIDTH - 0.5, "each still wide enough for its name: %.0f" % narrowest)
-	opening.free()
-	var lone: Array[Rect2] = [Rect2(100, 100, 124, 30)]
-	_check(BattleNameplates.lay_out(lone, [false]) == lone, "a lone plate stays")
-	var pair: Array[Rect2] = [Rect2(100, 100, 124, 30), Rect2(400, 100, 124, 30)]
-	_check(BattleNameplates.lay_out(pair, [false, false]) == pair, "two far apart stay")
-	var small := Rect2(10, 90, 820, 195)
-	var crowded: Array[Rect2] = [Rect2(320, 248, 142, 34), Rect2(407, 272, 142, 34), Rect2(480, 78, 138, 32)]
-	var placed: Array[Rect2] = BattleNameplates.lay_out(crowded, [false, false, true], small)
-	_check(small.encloses(placed[0]) and small.encloses(placed[1]) and small.encloses(placed[2]) and not placed[0].intersects(placed[1]), "a short field sends the front plate sideways, clear of both the controls and the player's plate")
-	var stage := Rect2(194, 86, 466, 205)
-	var ranks: Array[Rect2] = []
-	var behind: Array[bool] = []
-	for back: bool in [false, true]:
-		for x: int in [275, 396, 472, 605]:
-			ranks.append(Rect2(x - 62, 111 if back else 260, 124, 32))
-			behind.append(back)
-	var tight: Array[Rect2] = BattleNameplates.lay_out(ranks, behind, stage)
-	for i: int in tight.size():
-		var row_y: float = minf(ranks[i].position.y, stage.end.y - ranks[i].size.y)
-		var clear: bool = i % 4 == 0 or tight[i - 1].end.x < tight[i].position.x
-		_check(stage.encloses(tight[i]) and tight[i].size.x >= BattleNameplates.COMPACT_WIDTH and tight[i].position.y == row_y and clear, "3 against 5 on a short screen: off the banners, faces and other plates: %s" % tight[i])
-	var stacked: Array[Rect2] = BattleNameplates.lay_out([Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30)], [false, false, false])
-	_check(not stacked[0].intersects(stacked[1]) and not stacked[1].intersects(stacked[2]) and not stacked[0].intersects(stacked[2]), "three on one spot: apart " + str(stacked))
 
 
 func _kinds() -> void:
@@ -343,13 +267,13 @@ func _fight(tree: SceneTree) -> void:
 	_check(view.staged, "the camera is staged")
 	var frame: Array = opening.frame()
 	var pitch: float = rad_to_deg(atan(float(frame[1]) / WorldVoxelView.VIEW_RADIUS))
-	var camera_data: Dictionary = BattleArena.data()["camera"]
-	_check((is_equal_approx(snappedf(pitch, 0.1), float(camera_data["pitch_degrees"])) or is_equal_approx(snappedf(pitch, 0.1), float(camera_data["small_pitch_degrees"]))) and pitch < 41.0 and float(frame[2]) * view.base_size() >= float(camera_data["size"]) - 0.001 and float(frame[2]) < 0.5, "lower (%.1f°) and much nearer (%.2f: %.1f units down the screen)" % [pitch, float(frame[2]), float(frame[2]) * view.base_size()])
+	var camera_data: Dictionary = BattleLens.camera(opening.lens_case())
+	_check(is_equal_approx(snappedf(pitch, 0.1), float(camera_data["pitch_degrees"])) and pitch < 41.0 and float(frame[2]) * view.base_size() >= float(camera_data["size"]) - 0.001 and float(frame[2]) < 0.5, "lower (%.1f°) and much nearer (%.2f: %.1f units down the screen)" % [pitch, float(frame[2]), float(frame[2]) * view.base_size()])
 	await tree.process_frame # The view hides them on its next frame.
 	var quest_hidden: bool = view.quest_marker == null or not view.quest_marker.visible
 	var arrows_hidden: bool = view.arrows.values().all(func(arrow: Node3D) -> bool: return not arrow.visible)
 	_check(quest_hidden and arrows_hidden, "the quest marker and the exit arrows away: marker hidden %s, arrows shown %s" % [quest_hidden, view.arrows.keys().filter(func(id: StringName) -> bool: return view.arrows[id].visible)])
-	_check(is_zero_approx(ui._head.modulate.a) or ui._head.modulate.a < 1.0, "the panel waits hidden")
+	_check(ui.hud.deck.modulate.a < 1.0 and ui.hud.mine.modulate.a < 1.0, "the plates and the tiles wait hidden")
 	var told: int = ui._told.size()
 	ui._queue_lines([BattleNarrationLine.new("等开场")])
 	_check(ui._told.size() == told, "a line waits while the opening runs")
@@ -384,59 +308,17 @@ func _fight(tree: SceneTree) -> void:
 	_check(opening.spots().has(&"test.joiner") and arena.radius() > radius_before and view.placed_at(&"test.joiner") != null and arena.footprint(0.0).has_point(Vector2(arena.to_local(opening.spots()[&"test.joiner"]).x, arena.to_local(opening.spots()[&"test.joiner"]).z)), "one who joins: a place at the back, the ring wide enough")
 	var others_named: bool = view.labels.keys().any(func(id: StringName) -> bool: return id != player_id and id != trainee_id and view.labels[id].visible)
 	_check(not others_named, "no name shown over those left on the map")
-	# 战斗演出 E: the side panels, the name plates.
-	var left: BattleParticipantCard = _panel_of(ui, 0)
-	var right: BattleParticipantCard = _panel_of(ui, 1)
-	_check(left != null and left.participant_id() == player_id and left.panel_style() == BattlePresentationController.PANEL_STYLE and left._portrait.texture != null and String(left._portrait.texture.resource_path).contains("player."), "the player's card the left panel, their bust chosen (shown where a whole multiple of its pixels fits)")
-	_check(right != null and right.participant_id() == trainee_id and right.get_global_rect().position.x > left.get_global_rect().end.x, "the trainee's the right panel")
-	# The rows' height is the same with the bust up and without it: a bust that just fits is not
-	# put up and taken down without end (the screen froze at 1600 × 900).
-	var bust: Vector2 = left._portrait.custom_minimum_size
-	var bust_shown: bool = left._portrait.visible
-	left.fit_portrait(Vector2(102.4, 102.4))
-	var rows_with: float = left.rows_height()
-	left.fit_portrait(Vector2.ZERO)
-	_check(is_equal_approx(left.rows_height(), rows_with) and is_zero_approx(left.portrait_size().y), "the panel's rows are as tall with its bust as without (%.1f, %.1f)" % [rows_with, left.rows_height()])
-	left.fit_portrait(bust if bust_shown else Vector2.ZERO)
-	await tree.process_frame
-	var plates: Dictionary = ui.nameplates.shown()
-	_check(plates.has(player_id) and plates.has(trainee_id), "a name plate for each: %s" % [plates.keys()])
-	if plates.has(player_id) and plates.has(trainee_id):
-		var mine: Rect2 = plates[player_id][0]
-		var theirs: Rect2 = plates[trainee_id][0]
-		var feet: Vector2 = view.camera.unproject_position(view.actors[player_id].global_position)
-		_check(mine.end.x < theirs.position.x and not plates[player_id][1] and mine.position.y >= feet.y - 1.0, "the player's plate on the left, under their feet; the trainee's on the right")
-	var picked: Array[StringName] = []
-	ui.nameplates.target_requested.connect(func(id: StringName) -> void: picked.append(id))
-	var plate: Control = ui.nameplates.plate(trainee_id)
-	if plate != null:
-		var press := InputEventMouseButton.new()
-		press.button_index = MOUSE_BUTTON_LEFT
-		press.pressed = true
-		plate._gui_input(press)
-	_check(picked == [trainee_id], "a click on the trainee's plate picks them")
-	# The banners: voxel cloth on a pole, the target's ends gold; a strike flaps its side's.
-	var mine_banner: BattleVoxelBanner = left.banner()
-	var theirs_banner: BattleVoxelBanner = right.banner()
-	_check(mine_banner.cloth_rows > 0 and mine_banner._mesh.multimesh.instance_count > BattleVoxelBanner.COLUMNS * mine_banner.cloth_rows and theirs_banner.current == (ui.current_projection().focused_target_id == trainee_id) and not mine_banner.current, "voxel banners, the target's (when there is one) marked: rows %d bricks %s current %s/%s" % [mine_banner.cloth_rows, mine_banner._mesh.multimesh.instance_count if mine_banner._mesh.multimesh != null else -1, mine_banner.current, theirs_banner.current])
-	_check(is_equal_approx(mine_banner.unfurled(), 1.0) and is_equal_approx(theirs_banner.unfurled(), 1.0), "let down by the time the opening is over")
-	mine_banner.gust_now = 0.0
-	theirs_banner.gust_now = 0.0
+	# 战斗界面 · 图画: the two plates — the player's at the left with their bust, the one fought at
+	# the right; nothing of the old side panels is built.
+	var hud: BattleHud = ui.hud
+	var mine_box: Rect2 = hud.tip_part(&"fight_self")[0]
+	var theirs_box: Rect2 = hud.tip_part(&"fight_foe")[0]
+	_check(hud.mine.who != null and hud.mine.who.participant_id == player_id and hud.mine.bust != null and String(hud.mine.bust.resource_path).contains("player."), "the player's plate, their bust chosen")
+	_check(hud.theirs.who != null and hud.theirs.who.participant_id == trainee_id and theirs_box.position.x > mine_box.end.x and mine_box.position.x < 16.0 and theirs_box.end.x > ui.get_viewport_rect().size.x - 16.0, "the trainee's plate at the right, the player's at the left: %s | %s" % [mine_box, theirs_box])
+	# A blow told: the tiles sink out of the fighters' way.
 	ui._show_line(_blow(trainee_id, player_id, CombatAttackResult.Outcome.DODGE, &"", "瘀伤"))
-	_check(theirs_banner.gust_now > 0.0 and is_zero_approx(mine_banner.gust_now), "the trainee strikes: their banner flaps, the player's still: %.2f / %.2f" % [theirs_banner.gust_now, mine_banner.gust_now])
-	# owner 2026-11-11 (the words stood still on a flapping banner): the rows ride the cloth — the
-	# card turns and stretches about the pole as the cloth's middle does (the shader's sums at the
-	# banner's own clock), the picture drawn through the inverse so the banner stays where it hangs.
-	theirs_banner.clock = 0.9
-	right._process(0.0)
-	var motion: Array = right._chrome.cloth_motion()
-	var turn: float = clampf(float(motion[1]), -BattleParticipantCard.RIDE_MAX_ANGLE, BattleParticipantCard.RIDE_MAX_ANGLE)
-	_check(absf(turn) > 0.001 and is_equal_approx(right.rotation, turn) and right.pivot_offset == motion[0] and is_equal_approx(right.scale.y, clampf(float(motion[2]), 1.0 - BattleParticipantCard.RIDE_MAX_STRETCH, 1.0 + BattleParticipantCard.RIDE_MAX_STRETCH)) and not right._chrome._ride.is_equal_approx(Transform2D.IDENTITY), "the flapping banner's card turns with its cloth: %.4f about %s, stretch %.3f" % [right.rotation, right.pivot_offset, right.scale.y])
-	theirs_banner.clock = 1.4
-	right._process(0.0)
-	_check(not is_equal_approx(right.rotation, turn), "and goes on moving with it: %.4f → %.4f" % [turn, right.rotation])
 	ui.move_titles.clear()
-	_check(is_equal_approx(ui._head.modulate.a, 1.0) and is_equal_approx(ui.action_panel.modulate.a, 1.0), "the panel in place")
+	_check(is_equal_approx(hud.mine.modulate.a, 1.0) and is_equal_approx(hud.theirs.modulate.a, 1.0) and is_equal_approx(hud.deck.modulate.a, 1.0), "the plates and the tiles in place")
 	# (战斗观感 B: the blow shown above drew the camera near and the panel away; both come back.)
 	for wait: int in 240:
 		if not ui.given_way() and view.stage_settled():
@@ -454,7 +336,7 @@ func _fight(tree: SceneTree) -> void:
 	var near: Array = opening.frame()
 	var near_pitch: float = rad_to_deg(atan(float(near[1]) / WorldVoxelView.VIEW_RADIUS))
 	_check(opening.near() and float(near[2]) <= float(rest[2]) + 0.0001 and float(near[2]) * view.base_size() >= float(camera_data["near_size"]) - 0.001 and near_pitch <= pitch + 0.01 and is_equal_approx(view.zoom(), float(near[2])) and is_equal_approx(view.view_height(), float(near[1])), "near: %.1f units down the screen at %.1f° (from %.1f at %.1f°)" % [float(near[2]) * view.base_size(), near_pitch, float(rest[2]) * view.base_size(), pitch])
-	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y and ui._show_band().end.y * ui.get_viewport_rect().size.y <= ui.action_panel.get_global_rect().position.y + 0.5, "the band the fighters have while the panel gives way reaches no less low and no less high, never under the action panel: %s from %s" % [ui._show_band(), band])
+	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y and band == BattleHud.band(false) and ui._show_band() == BattleHud.band(true), "the band the fighters have while the tiles are sunk reaches no less low and no less high (battle_stage.json's two bands): %s from %s" % [ui._show_band(), band])
 	opening.focus(band, false, 0.0)
 	_check(not opening.near() and is_equal_approx(view.zoom(), float(rest[2])) and (opening.frame()[0] as Vector3).is_equal_approx(rest[0]), "and back for the choice (%.3f)" % float(opening.frame()[2]))
 	frame = opening.frame()
@@ -509,8 +391,6 @@ func _fight(tree: SceneTree) -> void:
 	_check(label != null and label.get_theme_color("font_color") == Color("efc77b"), "a thrust's name pale gold")
 	_check(label.get_theme_font("font") == GameTheme.pixel_font(), "ordinary moves use the readable pixel face")
 	_check(label.get_theme_font_size("font_size") == int(BattleSounds.weapon_look(&"sword")["size"]), "the weapon still sets the size of an ordinary move")
-	var player_card: BattleParticipantCard = ui._cards[0]
-	_check(not player_card.stage.title.visible, "and not on the card")
 	ui._show_line(_blow(trainee_id, &"someone.else", CombatAttackResult.Outcome.HIT, &"", "瘀伤"))
 	_check(titles.shown().size() == 1, "a blow between two others: no name over a head")
 	for index: int in 4:
@@ -571,7 +451,7 @@ func _fight(tree: SceneTree) -> void:
 	key.keycode = KEY_SPACE
 	key.pressed = true
 	ui.opening._input(key)
-	_check(not ui.opening.running() and ui.opening.arena != null and not ui.opening.arena.laying() and is_equal_approx(ui._head.modulate.a, 1.0), "a key: everything in place at once")
+	_check(not ui.opening.running() and ui.opening.arena != null and not ui.opening.arena.laying() and is_equal_approx(ui.hud.deck.modulate.a, 1.0) and is_equal_approx(ui.hud.mine.modulate.a, 1.0), "a key: everything in place at once")
 	_check(is_equal_approx(ui.opening.stepped(), 1.0) and is_equal_approx(ui.opening.backdrop.ring_drawn, 1.0) and is_equal_approx(ui.opening.backdrop.amount, 1.0), "a key: the fighters in their places, the ring whole and the veil in at once")
 	Multi.finish(session)
 	for _frame: int in 60:
@@ -582,15 +462,6 @@ func _fight(tree: SceneTree) -> void:
 
 
 const Multi := preload("res://tests/support/cxr7_session_fixture.gd")
-
-
-## The card in the side panel (0 left, 1 right), or null.
-static func _panel_of(ui: BattlePresentationController, side: int) -> BattleParticipantCard:
-	for child: Node in ui._flank_slots[side].get_children():
-		var card := child as BattleParticipantCard
-		if card != null and card.visible:
-			return card
-	return null
 
 
 ## The fight on the ground at the camera's yaw: every place at ground height inside the ring,

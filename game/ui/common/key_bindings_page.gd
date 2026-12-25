@@ -33,10 +33,13 @@ const ROWS: Array[Array] = [
 	["战斗：换目标", [&"battle_target_previous", &"battle_target_next"]],
 	["战斗：记录", [&"battle_log"]],
 	["战斗：收回指令", [&"battle_back"]],
+	["战斗：按住看招名", [&"battle_names"]],
 ]
 
 const Art := preload("res://ui/common/settings_book_art.gd")
-const HALF := 12
+## Rows a side, and a row's height (the two sides hold every row of ROWS: a test counts).
+const HALF := 13
+const ROW := 35
 const KEY_START := 176
 const PAD_START := 409
 const ROOM := &"room"
@@ -138,7 +141,7 @@ func _fill() -> void:
 		Art.label(page, "键盘", Rect2(KEY_START, 0, 221, 33), 18, Art.RED)
 		Art.label(page, "手柄", Rect2(PAD_START, 0, 105, 33), 18, Art.RED)
 		for i: int in range(side * HALF, mini(ROWS.size(), (side + 1) * HALF)):
-			var row: Control = Art.layer(page, Rect2(0, 37 + 38 * (i % HALF), 514, 38))
+			var row: Control = Art.layer(page, Rect2(0, 37 + ROW * (i % HALF), 514, ROW))
 			_row(row, ROWS[i], style)
 		_arrival.tween_property(page, "position:y", 138.0, 0.46).from(164.0).set_delay(side * 0.09).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		_arrival.tween_property(page, "modulate:a", 1.0, 0.28).from(0.0).set_delay(side * 0.09)
@@ -163,13 +166,13 @@ func _size() -> void:
 		step = minf(1.0, step)
 	for cell: Control in _cells:
 		cell.scale = Vector2.ONE * minf(step, float(cell.get_meta(ROOM)) / maxf(1.0, cell.get_combined_minimum_size().x))
-		cell.position.y = 19.0 * (1.0 - cell.scale.y)
+		cell.position.y = ROW * 0.5 * (1.0 - cell.scale.y)
 
 
 func _rules(c: Control) -> void:
 	Art.line(c, 1, 34, 512, Color(Art.RED, 0.73))
 	for i: int in range(0, HALF, 2):
-		c.draw_rect(Rect2(0, 38 + 38 * i, 514, 36), Color(Art.DIM, 0.075))
+		c.draw_rect(Rect2(0, 38 + ROW * i, 514, ROW - 2), Color(Art.DIM, 0.075))
 
 
 func _row(host: Control, row: Array, style: int) -> void:
@@ -186,14 +189,14 @@ func _row(host: Control, row: Array, style: int) -> void:
 				pads.append(pad)
 	keys = _collapse(keys, ["Up", "Left", "Down", "Right"], tr("方向键"))
 	var caption: String = row[0]
-	var label: Label = Art.label(host, caption, Rect2(5, 0, KEY_START - 10, 38), GameTheme.BODY_SIZE, UiPalette.INK)
+	var label: Label = Art.label(host, caption, Rect2(5, 0, KEY_START - 10, ROW), GameTheme.BODY_SIZE, UiPalette.INK)
 	label.remove_meta(Art.ASKED)
 	_captions.append(label)
 	var caps: Array[InputGlyphs.Glyph] = []
 	for key: String in keys:
 		caps.append(InputGlyphs.Glyph.new(InputGlyphs.Shape.KEY, key))
-	_cell(host, caps, Rect2(KEY_START, 0, PAD_START - KEY_START - 6, 38))
-	var names: String = _cell(host, _collapse_pad(pads), Rect2(PAD_START, 0, 105, 38))
+	_cell(host, caps, Rect2(KEY_START, 0, PAD_START - KEY_START - 6, ROW))
+	var names: String = _cell(host, _collapse_pad(pads), Rect2(PAD_START, 0, 105, ROW))
 	_bindings[caption] = [" / ".join(keys) if not keys.is_empty() else "—", names]
 
 

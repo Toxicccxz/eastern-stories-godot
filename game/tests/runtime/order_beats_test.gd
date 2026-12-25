@@ -127,24 +127,18 @@ func _measure(id: StringName) -> void:
 	_check(told == taken, "%s: told %d, took %d" % [id, told, taken])
 
 
-## What the panel wrote of it: the count on its button or in the 运功 list; in its hover how much
-## of that is the busy after it, when there is one.
+## What the deck wrote of it: the count on its tile (a 运功's small print, a 绝招's diamonds);
+## on its slip how much of that is the busy after it, when there is one.
 func _check_shown(id: StringName, told: int, price: int) -> void:
-	var panel: BattleActionPanel = _ui.action_panel
-	var hover: String = ""
-	var at: int = panel.exert_items().find(id)
-	if at >= 0:
-		var popup: PopupMenu = panel.exert_menu.get_popup()
-		hover = popup.get_item_tooltip(at)
-		_check(popup.get_item_text(at).ends_with("· %d 拍" % told), "%s in the 运功 list says %d: %s" % [id, told, popup.get_item_text(at)])
-	else:
-		var button: Button = panel.action_buttons.get(id)
-		_check(button != null, "%s has a button" % id)
-		if button == null:
-			return
-		hover = button.tooltip_text
-		var caption := button.get_node_or_null("Cost") as Label
-		_check(caption != null and caption.text == "%d拍" % told, "%s's button says %d: %s" % [id, told, "" if caption == null else caption.text])
+	var deck: BattleHudDeck = _ui.hud.deck
+	var slot: BattleHudDeck.Slot = deck.slot_of(id)
+	_check(slot != null and deck.action_buttons.has(id), "%s has a tile" % id)
+	if slot == null:
+		return
+	_check(slot.cost == told and slot.pay == price, "%s's tile takes %d (paid with %d): %d / %d" % [id, told, price, slot.cost, slot.pay])
+	if slot.kind == BattleHudDeck.Kind.EXERT:
+		_check(slot.price == "%d拍" % told, "%s in the 运功 fan says %d: %s" % [id, told, slot.price])
+	var hover: String = deck.order_lines(id)
 	var more: String = "一共占 %d 拍：出手 %d 拍，之后自己还要忙 %d 拍。" % [told, price, told - price]
 	_check(hover.contains(more) == (told > price), "%s's hover tells the busy after it, and only when there is one: %s" % [id, hover])
 

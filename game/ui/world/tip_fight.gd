@@ -2,9 +2,10 @@ class_name TipFight
 extends RefCounted
 
 ## 新手提示 B (DECISIONS「新手提示」; owner 2026-12-01: 真打老鼠时停住逐步教): what a 新手提示
-## reads of a fight — its moments (TipDefinition.SHOWS_ON's fight ones), the parts of the battle
-## panel a tip points at (TipDefinition.TARGETS' fight ones) and what the player has done there.
-## It reads the battle panel (BattlePresentationController) and changes nothing.
+## reads of a fight — its moments (TipDefinition.SHOWS_ON's fight ones), the parts of the battle's
+## interface a tip points at (TipDefinition.TARGETS' fight ones; BattleHud.tip_part() says where
+## each stands) and what the player has done there. It reads the battle's screen
+## (BattlePresentationController) and changes nothing.
 
 ## The player's 气 at or under this share of its most is low (the `fight_low` moment).
 const LOW_SHARE: float = 0.3
@@ -30,10 +31,10 @@ func panel() -> BattlePresentationController:
 	if session == null:
 		return null
 	var found := session.battle_panel() as BattlePresentationController
-	if found == null or found.action_panel == null:
+	if found == null or found.hud == null:
 		return null
 	_heard = weakref(found)
-	found.action_panel.move_requested.connect(_on_move_requested)
+	found.hud.deck.move_requested.connect(_on_move_requested)
 	return found
 
 
@@ -71,15 +72,13 @@ func choosing() -> bool:
 	return battle != null and battle.choice_shown()
 
 
-## The battle panel's foot rows (the stances, the strip, the moves, the orders) on the screen, or
-## an empty rectangle: a board and a guide's banner keep off them.
+## The battle's foot (the tiles, the medals, the stances) on the screen, or an empty rectangle:
+## a board and a guide's banner keep off it.
 func foot_rect() -> Rect2:
 	var battle: BattlePresentationController = panel()
-	if battle != null and battle.pictured():
-		return battle.hud.deck.foot_rect() if battle.hud.is_visible_in_tree() else Rect2()
-	if battle == null or not battle.action_panel.is_visible_in_tree():
+	if battle == null or not battle.hud.is_visible_in_tree():
 		return Rect2()
-	return battle.action_panel.get_global_rect()
+	return battle.hud.deck.foot_rect()
 
 
 ## `target` (a fight one of TipDefinition.TARGETS) on the screen, or an empty rectangle.
@@ -87,19 +86,17 @@ func rect_of(target: StringName) -> Rect2:
 	var battle: BattlePresentationController = panel()
 	if battle == null or not battle.is_visible_in_tree():
 		return Rect2()
-	var rect := Rect2()
-	if battle.pictured():
-		rect = battle.hud.tip_part(target)[0]
-		return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
-	match target:
-		&"fight_hands":
-			rect = battle.action_panel.hands_rect()
-		&"fight_moves":
-			rect = battle.action_panel.moves_rect()
-		_:
-			var control: Control = control_of(target)
-			rect = Rect2() if control == null else control.get_global_rect()
+	var rect: Rect2 = battle.hud.tip_part(target)[0]
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
+
+
+## What a tip about `target` speaks of besides the part it points at (BattleHud.tip_reads()),
+## or an empty rectangle.
+func reads(target: StringName) -> Rect2:
+	var battle: BattlePresentationController = panel()
+	if battle == null or not battle.is_visible_in_tree():
+		return Rect2()
+	return battle.hud.tip_reads(target)
 
 
 ## The control `target` is, or null (not on the screen now).
@@ -107,40 +104,13 @@ func control_of(target: StringName) -> Control:
 	var battle: BattlePresentationController = panel()
 	if battle == null:
 		return null
-	if battle.pictured():
-		return battle.hud.tip_part(target)[1] as Control
-	var actions: BattleActionPanel = battle.action_panel
-	var found: Control = null
-	match target:
-		&"fight_hands":
-			found = actions.chips
-		&"fight_moves":
-			found = actions.move_row()
-		&"fight_ring":
-			# Closed up there is no ring: the four tags are the move columns' heads.
-			found = actions.move_row() if actions.closed_up() else actions.ring
-		&"fight_stances":
-			found = actions.stance_column
-		&"fight_exert":
-			found = null if actions.exert_menu.disabled else actions.exert_menu
-			# Behind 「…」 while the row is too long for it.
-			if found != null and not found.visible and actions.fold_menu.visible:
-				found = actions.fold_menu
-		&"fight_flow":
-			found = battle.flow_button()
-		&"fight_flee":
-			found = actions.action_buttons.get(CombatFleeTacticalPolicy.ACTION_ID) as Control
-			# Behind 「…」 while the row is too long for it.
-			if found != null and not found.visible and actions.fold_menu.visible:
-				found = actions.fold_menu
-		&"fight_self":
-			found = battle.side_card(0)
-		&"fight_foe":
-			found = battle.side_card(1)
-		&"fight_choice":
-			var card: BattleParticipantCard = battle.choice_card()
-			found = null if card == null else card.choice_row
-	return found if found != null and found.is_visible_in_tree() else null
+	return battle.hud.tip_part(target)[1] as Control
+
+
+## Whether `control` is one of the controls `target` names (any of the tiles, for the moves).
+func holds(target: StringName, control: Control) -> bool:
+	var battle: BattlePresentationController = panel()
+	return battle != null and battle.hud.tip_holds(target, control)
 
 
 ## The fight goes on: the opening and its card are over, and it has not ended.

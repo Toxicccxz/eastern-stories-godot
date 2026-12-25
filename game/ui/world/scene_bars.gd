@@ -12,7 +12,8 @@ var _ui: SharedGameplayUI
 ## How far the bars are in: 0 away, 1 whole.
 var progress: float = 0.0
 ## A scene began and its last lines are still being read: the scene's steps are done before the
-## dialogue box has read out the last of them, and the bars stay for those lines.
+## dialogue box has read out the last of them, and the bars stay for those lines — and for the
+## beat before a gang falls on the player (WorldMapStaging.fight_nears()).
 var _reading_on: bool = false
 
 
@@ -36,7 +37,9 @@ func _process(delta: float) -> void:
 	var seconds: float = feel.scene_bars_seconds()
 	var session: WorldSessionController = null if _ui == null else _ui.session()
 	var held: bool = session != null and session.is_initialized() and session.scene_held()
-	_reading_on = held or (_reading_on and _ui.dialogue_box.is_open())
+	# (Nor do they go for the half second before a gang falls on the player: the fight's opening
+	# takes the screen from the scene's picture.)
+	_reading_on = held or (_reading_on and (_ui.dialogue_box.is_open() or (session != null and session.fight_nears())))
 	var wanted: float = 1.0 if seconds > 0.0 and _reading_on else 0.0
 	# 系统 over a scene holds the bars where they are. Not "about there": a hair of cover left over at the end
 	# is a cover (scene_covered()), and the toasts would wait under it for good.

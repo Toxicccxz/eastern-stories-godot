@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Deck := preload("res://tests/support/battle_deck.gd")
+
 ## Modern fixes II (owner, 2026-10-08, DECISIONS「积压问题的处理」), in Snow: max kee
 ## follows max_force at once (A7); 冥思 without 基本咒文 says why; how strong an NPC
 ## looks (目标详情) and 切磋 with one clearly stronger asked first (A10); giving away
@@ -174,12 +176,13 @@ func _test_battle_actions(session: WorldSessionController) -> void:
 	var map: WorldMapController = _select(session, session.shared_ui(), &"snow.school2", trainee)
 	_check(map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a spar with the trainee")
 	ui.refresh_projection()
-	var heal: Array = ui.action_panel.action_by_label("运功疗伤")
-	var recover: Array = ui.action_panel.action_by_label("运功恢复气")
-	_check(not heal.is_empty() and heal[1] and heal[2] == "战斗中运功疗伤？找死吗？", "运功疗伤 greyed with heal.c's line")
-	_check(not recover.is_empty() and not recover[1] and recover[2] == "运功恢复气：用 20 点内力恢复气\n一共占 2 拍：出手 1 拍，之后自己还要忙 1 拍。", "运功恢复气's hover, and what it takes (DECISIONS「运功和法术占几拍」): " + ("" if recover.is_empty() else recover[2]))
+	var deck: BattleHudDeck = ui.hud.deck
+	var heal: StringName = Deck.id_of(ui, "运功疗伤")
+	var recover: StringName = Deck.id_of(ui, "运功恢复气")
+	_check(not heal.is_empty() and deck.action_buttons.has(heal) and deck.slot_of(heal).why == "战斗中运功疗伤？找死吗？" and deck.order_text(heal) == "战斗中运功疗伤？找死吗？", "运功疗伤 greyed with heal.c's line")
+	_check(not recover.is_empty() and deck.slot_of(recover).why.is_empty() and deck.order_text(recover) == "运功恢复气：用 20 点内力恢复气\n一共占 2 拍：出手 1 拍，之后自己还要忙 1 拍。", "运功恢复气's hover, and what it takes (DECISIONS「运功和法术占几拍」): " + ("" if recover.is_empty() else deck.order_text(recover)))
 	if not heal.is_empty():
-		ui.action_panel.choose_action(heal[0])
+		deck.choose_action(heal)
 	ui.refresh_projection()
 	_check(coordinator.has_active_encounter() and ui.current_projection().queued_action() == null, "pressing the greyed button queues nothing")
 	var catalog := BattleActionPresentationCatalog.new()
@@ -188,8 +191,8 @@ func _test_battle_actions(session: WorldSessionController) -> void:
 	_check(catalog.tooltip_for(&"flee").is_empty(), "逃跑 has none")
 	var log: String = ui.log_panel._text.get_parsed_text()
 	_check(not log.contains("你的目标是"), "no first-target line in the battle log")
-	# The recent strip: a line too long for its row is cut before its damage.
-	var label: RichTextLabel = ui._recent.get_child(0).get_node("Text")
+	# The report line: a line too long for it is cut before its damage.
+	var label: RichTextLabel = ui.hud.report
 	var long := BattleNarrationLine.new("结果「嗤」地一声划出一道又长又深的伤口，溅得武馆弟子满脸鲜血！结果只听见武馆弟子一声惨嚎，已在他的右腿划出一道深及见骨的可怕伤口！！", 123)
 	var fitted: BattleNarrationLine = ui._fitted(long, label, 300.0)
 	_check(fitted.text.ends_with("…") and fitted.text.length() < long.text.length() and fitted.rich_text().contains("（-123）"), "a long line is cut before its damage: " + fitted.text)

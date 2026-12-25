@@ -433,8 +433,9 @@ func _test_battle(tree: SceneTree, session: WorldSessionController, map: WorldMa
 	var battle: BattlePresentationController = session.find_children("*", "BattlePresentationController", true, false)[0]
 	battle.refresh_projection()
 	await _frames(tree, 2)
-	_check(battle.is_visible_in_tree() and battle.action_panel.is_ancestor_of(tree.root.gui_get_focus_owner()), "the battle's first action has the focus")
-	_check(InputGlyphBinding.action_of(battle.log_button) == &"battle_log" and battle.action_panel.prompt.cancel_action == &"battle_back", "战斗记录 shows Y, the battle's question 取消 B")
+	var deck: BattleHudDeck = battle.hud.deck
+	_check(battle.is_visible_in_tree() and deck.is_ancestor_of(tree.root.gui_get_focus_owner()), "the battle's first tile has the focus: %s" % tree.root.gui_get_focus_owner())
+	_check(deck.log_button.tooltip_text == "战斗记录【Y】" and deck.prompt.cancel_action == &"battle_back", "战斗记录 names Y when pointed at, the battle's question 取消 shows B: %s" % deck.log_button.tooltip_text)
 	var before: StringName = battle.current_projection().current_target_id
 	await _joy(tree, JOY_BUTTON_RIGHT_SHOULDER)
 	battle.refresh_projection()
@@ -446,21 +447,27 @@ func _test_battle(tree: SceneTree, session: WorldSessionController, map: WorldMa
 	await _joy(tree, JOY_BUTTON_Y)
 	await _joy(tree, JOY_BUTTON_Y)
 	_check(not battle.log_panel.visible, "Y closes it too")
-	# A planned action, dropped with B.
-	var surrender: Button = null
-	for button: Node in battle.action_panel._actions.get_children():
-		if (button as Button).text == battle.action_panel.catalog.label_for(CombatSurrenderTacticalPolicy.ACTION_ID):
-			surrender = button
-	if surrender != null:
-		surrender.grab_focus()
+	# A planned action, dropped with B: 投降 from the 「…」 list, its question answered.
+	_check(deck.more_button != null and deck.action_buttons.has(CombatSurrenderTacticalPolicy.ACTION_ID), "投降 behind 「…」: %s" % [deck.action_buttons.keys()])
+	if deck.more_button != null and deck.action_buttons.has(CombatSurrenderTacticalPolicy.ACTION_ID):
+		deck.more_button.grab_focus()
+		await _joy(tree, JOY_BUTTON_A)
+		deck.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].grab_focus()
+		await _joy(tree, JOY_BUTTON_A)
+		_check(deck.is_asking() and battle.current_projection().queued_action() == null, "A on 投降 asks first")
+		await _joy(tree, JOY_BUTTON_B)
+		_check(not deck.is_asking() and battle.current_projection().queued_action() == null and not tree.paused, "B answers 取消: nothing planned, no pause")
+		deck.more_button.grab_focus()
+		await _joy(tree, JOY_BUTTON_A)
+		deck.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].grab_focus()
+		await _joy(tree, JOY_BUTTON_A)
+		deck.prompt.confirm_button.grab_focus()
 		await _joy(tree, JOY_BUTTON_A)
 		battle.refresh_projection()
-		_check(battle.action_panel._cancel.visible and InputGlyphBinding.action_of(battle.action_panel._cancel) == &"battle_back", "A plans 投降; 取消 shows B")
+		_check(deck.cancel_button != null and deck.cancel_button.is_visible_in_tree() and deck.cancel_button.tooltip_text.begins_with("取消") and deck.cancel_button.tooltip_text.contains("【B】"), "A on its 「投降」 plans it; 取消's medal names B: %s" % ("" if deck.cancel_button == null else deck.cancel_button.tooltip_text))
 		await _joy(tree, JOY_BUTTON_B)
 		battle.refresh_projection()
-		_check(not battle.action_panel._cancel.visible and session.combat_encounter_coordinator().has_active_encounter() and not tree.paused, "B drops it; the fight goes on, unpaused")
-	else:
-		_check(false, "投降 in the battle's actions: %s" % [battle.action_panel._shown_ids])
+		_check(deck.cancel_button == null and session.combat_encounter_coordinator().has_active_encounter() and not tree.paused, "B drops it; the fight goes on, unpaused")
 	await _joy(tree, JOY_BUTTON_B)
 	_check(not tree.paused and session.combat_encounter_coordinator().has_active_encounter(), "B with nothing to drop does nothing")
 	session.set_process(true)

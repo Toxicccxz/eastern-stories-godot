@@ -63,8 +63,8 @@ var move_costs: Dictionary[StringName, int] = {}
 var action_costs: Dictionary[StringName, int] = {}
 var action_beats: Dictionary[StringName, int] = {}
 var opponent_tag: StringName = &""
-## 战斗界面第二轮 (DECISIONS「战斗界面 · 节拍条」): how the player's school wins a beat
-## (CombatSchoolSkeleton EARN_*, &"" none), for the strip's dashed slot.
+## How the player's school wins a beat (CombatSchoolSkeleton EARN_*, &"" none), for the
+## dashed beat on the player's plate (DECISIONS「战斗界面 · 图画」).
 var player_earn: StringName = &""
 ## 师娘彩蛋第二批 Z1: the move of the player's last beat this round (&"" before the first),
 ## for the strip's 连 word on a pointed move.
@@ -162,3 +162,18 @@ func display_name(id: StringName) -> String:
 func gender(id: StringName) -> StringName:
 	var value: BattleParticipantProjection = participant(id)
 	return &"" if value == null else value.gender
+
+
+## The player's move `id` (null: no such move now).
+func move(id: StringName) -> CombatActionDefinition:
+	for one: CombatActionDefinition in moves:
+		if one.action_id == id:
+			return one
+	return null
+
+
+## The beats the order `id` takes from the player in all: its price and the busy it leaves
+## them in (DECISIONS「运功和法术占几拍」); an order of no price takes none.
+func beats_of(id: StringName) -> int:
+	var cost: int = action_costs.get(id, 0)
+	return maxi(cost, action_beats.get(id, 0)) if cost > 0 else 0

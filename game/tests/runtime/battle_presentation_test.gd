@@ -5,6 +5,7 @@ const Fixtures = preload("res://tests/application/application_shell_phase10c1c_t
 const FakeSafe = preload("res://tests/presentation/fake_safe_area_capability.gd")
 const SessionScene := preload("res://scenes/world/oldpine/oldpine_world_session.tscn")
 const Setup := preload("res://tests/support/cxr6_session_fixture.gd")
+const Deck := preload("res://tests/support/battle_deck.gd")
 const Code := CombatTacticalResult.Code
 const Queue := CombatQueuedAction.Status
 
@@ -91,7 +92,7 @@ func _test_projection_and_intent(tree: SceneTree) -> void:
 	var empty: BattlePresentationProjection = BattleProjectionBuilder.build(session)
 	_check(empty.active and empty.actions().is_empty(), "active production has zero actions")
 	ui.refresh_projection()
-	_check(ui.action_panel._empty.visible and ui.action_panel.first_action_button() == null, "honest empty state, no six category buttons")
+	_check(ui.hud.deck.action_buttons.is_empty() and ui.hud.deck.first_action_button() == null and ui.hud.deck.more_button == null, "honest empty state: no order's tile, no 「…」 with nothing in it")
 	_check(empty.queue_status == Queue.EMPTY and empty.queued_action() == null, "empty queue projection")
 	_check(Setup.complete(session), "empty encounter same-world completion")
 	ui.refresh_projection()
@@ -232,8 +233,8 @@ func _test_shell_battle(tree: SceneTree) -> void:
 	_check(Setup.start(session, &"cxr6.shell").succeeded(), "Shell encounter start")
 	await _settle(tree)
 	_check(ui.visible and not session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).session.shared_ui().visible, "Session overlay active, exploration HUD yielded")
-	_check(safe.metrics.content_rect().encloses(ui._content.get_global_rect()), "first-population layout converges without a window change")
-	await _click(tree, ui.log_button)
+	_check(Deck.outside(ui, safe.metrics.viewport_rect()).is_empty(), "first-population layout converges without a window change: " + Deck.outside(ui, safe.metrics.viewport_rect()))
+	await _click(tree, ui.hud.deck.log_button)
 	_check(ui.log_panel.visible, "a click reaches the Battle Log")
 	_check(session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).selected_interaction_target() == null, "a Battle Log click does not reach world picking")
 	await _press(tree, KEY_BACKSPACE)
@@ -244,18 +245,17 @@ func _test_shell_battle(tree: SceneTree) -> void:
 	_check(not tree.paused and ui.visible, "Resume returns same Battle")
 	for window: Array in WINDOWS:
 		safe.metrics = _window(window[0], window[1])
-		var rect: Rect2 = safe.metrics.viewport_rect()
+		# (The interface fills the window itself: the window is really this size.)
+		tree.root.size = Vector2i(safe.metrics.viewport_rect().size.ceil())
+		var rect := Rect2(Vector2.ZERO, Vector2(tree.root.size))
 		presenter.refresh()
 		await _settle(tree)
-		# (A short screen's rows stand nearer its top and bottom edge than the shell's padding:
-		# DECISIONS「小屏战斗场景过半」.)
-		var content_rect: Rect2 = ui._content_rect(safe.metrics)
-		_check(safe.metrics.safe_rect().grow(-BattlePresentationController.SHORT_EDGE).encloses(content_rect) and is_equal_approx(content_rect.size.x, safe.metrics.content_rect().size.x), "the battle's rows inside the screen, the shell's padding at their sides")
-		_check(content_rect.encloses(ui._content.get_global_rect()), "battle content fits a %s window actual=%s" % [rect.size, ui._content.get_global_rect()])
-		_check(content_rect.encloses(ui.log_button.get_global_rect()), "log button inside the window")
-		for card: BattleParticipantCard in ui._cards:
-			_check(content_rect.encloses(card.laid_global_rect()), "%s inside a %s window: %s in %s" % [card.name, rect.size, card.laid_global_rect(), content_rect])
+		# (The interface is drawn on its 1280×720 canvas and scaled as one: the plates at the
+		# top corners, the deck at the foot.)
+		_check(Deck.outside(ui, rect).is_empty(), "the battle's plates, deck and buttons fit a %s window: %s" % [rect.size, Deck.outside(ui, rect)])
+		_check(ui.hud.deck.log_button.is_visible_in_tree() and rect.encloses(ui.hud.deck.log_button.get_global_rect()), "log button inside the window")
 	safe.metrics = _window()
+	tree.root.size = Vector2i(1280, 720)
 	presenter.refresh()
 	await _settle(tree)
 	_check(Setup.complete(session), "same Session completes")
@@ -276,27 +276,34 @@ func _test_shell_battle(tree: SceneTree) -> void:
 	encounter.set_current_target(player.character_id, enemy.character_id)
 	await _settle(tree)
 	var force_before: int = player.state.recovery.inner_force.current
-	await _click(tree, ui.action_panel.first_action_button())
+	# (The fixture's orders are neither 绝招 nor 运功: they stand in the 「…」 list.)
+	var probes: Array[StringName] = []
+	for info: CombatTacticalActionInfo in ui.current_projection().actions():
+		probes.append(info.action_id)
+	await _click(tree, ui.hud.deck.more_button)
+	await _click(tree, ui.hud.deck.action_buttons[probes[0]])
 	_check(encounter.queued_player_action() != null, "an actual click queues the action")
-	_check(safe.metrics.content_rect().encloses(ui._content.get_global_rect()), "first QA button/queue reflow stays in the window")
+	_check(Deck.outside(ui, safe.metrics.viewport_rect()).is_empty(), "first QA button/queue reflow stays in the window: " + Deck.outside(ui, safe.metrics.viewport_rect()))
 	_check(player.state.recovery.inner_force.current == force_before and random.calls == 0, "UI click receipt no resource/RNG/execution")
 	_check(ui.current_projection().queue_status == Queue.READY, "UI displays READY")
 	var first_id: StringName = encounter.queued_player_action().request.request_id
 	player.busy.start_busy(2)
 	await _settle(tree)
 	_check(ui.current_projection().queue_status == Queue.WAITING_FOR_BUSY, "UI displays WAITING_FOR_BUSY")
-	await _click(tree, ui.action_panel.action_buttons[ui.action_panel._shown_ids.filter(func(id: StringName) -> bool: return ui.action_panel.action_buttons.has(id))[1]])
+	await _click(tree, ui.hud.deck.more_button)
+	await _click(tree, ui.hud.deck.action_buttons[probes[1]])
 	var replacement_id: StringName = encounter.queued_player_action().request.request_id
 	_check(replacement_id != first_id, "an actual click replaces the busy slot")
 	player.state.recovery.inner_force.current = 0
-	await _click(tree, ui.action_panel.first_action_button())
+	await _click(tree, ui.hud.deck.more_button)
+	await _click(tree, ui.hud.deck.action_buttons[probes[0]])
 	_check(encounter.queued_player_action().request.request_id == replacement_id, "invalid UI replacement preserves queue")
 	_check(ui.current_projection().queued_action().request.request_id == replacement_id, "invalid UI replacement preserves displayed authoritative queue")
 	player.state.recovery.inner_force.current = force_before
 	encounter.set_current_target(player.character_id, third.character_id) # Unit setup, not a UI selector.
 	await _settle(tree)
 	_check(ui.current_projection().current_target_id == third.character_id and ui.current_projection().queued_action().resolved_target_id == enemy.character_id, "UI current/queued target distinction")
-	_check(ui.action_panel._queue.text.contains(" · 目标："), "queued target visibly labeled separately")
+	_check(ui.hud.deck.cancel_button != null and ui.hud.deck.cancel_button.tooltip_text.contains(" · 目标："), "queued target visibly labeled separately (on 取消's medal): " + ("" if ui.hud.deck.cancel_button == null else ui.hud.deck.cancel_button.tooltip_text))
 	await _press(tree, KEY_ESCAPE)
 	_check(tree.paused and encounter.queued_player_action().request.request_id == replacement_id, "shared Pause keeps exact pending request")
 	var busy_before: int = player.busy.busy_value
@@ -305,21 +312,21 @@ func _test_shell_battle(tree: SceneTree) -> void:
 	await _click(tree, shell.resume_button)
 	_check(ui.current_projection().queued_action().request.request_id == replacement_id, "Resume reprojects, never resubmits")
 	_check(ui.is_ancestor_of(tree.root.gui_get_focus_owner()), "Resume focus returns to Battle, not hidden world")
-	await _click(tree, ui.action_panel._cancel)
+	await _click(tree, ui.hud.deck.cancel_button)
 	_check(encounter.queued_player_action() == null and ui.current_projection().queue_status == Queue.EMPTY, "an actual Cancel click reflects authoritative EMPTY")
 	# Reflow with real registered buttons AND a queued target, the densest CXR6 view.
-	await _click(tree, ui.action_panel.first_action_button())
+	await _click(tree, ui.hud.deck.more_button)
+	await _click(tree, ui.hud.deck.action_buttons[probes[0]])
 	for window: Array in WINDOWS:
 		safe.metrics = _window(window[0], window[1])
-		var rect: Rect2 = safe.metrics.viewport_rect()
+		# (The interface fills the window itself: the window is really this size.)
+		tree.root.size = Vector2i(safe.metrics.viewport_rect().size.ceil())
+		var rect := Rect2(Vector2.ZERO, Vector2(tree.root.size))
 		presenter.refresh()
 		await _settle(tree)
-		_check(ui._content_rect(safe.metrics).encloses(ui._content.get_global_rect()), "queued QA content fits a %s window: %s" % [rect.size, ui._content.get_global_rect()])
-		if not safe.metrics.content_rect().encloses(ui._content.get_global_rect()):
-			for child: Node in ui._content.get_children():
-				print("CXR6 LAYOUT ", child.name, " size=", (child as Control).size, " min=", (child as Control).get_combined_minimum_size())
-		_check(safe.metrics.content_rect().encloses(ui.action_panel._cancel.get_global_rect()), "cancel button remains inside the window")
-		_check(ui._recent.get_child_count() == 3, "three individual feedback rows cannot hide each other by wrapping")
+		_check(Deck.outside(ui, rect).is_empty(), "queued QA content fits a %s window: %s" % [rect.size, Deck.outside(ui, rect)])
+		_check(ui.hud.deck.cancel_button != null and rect.encloses(ui.hud.deck.cancel_button.get_global_rect()), "cancel button remains inside the window")
+		_check(ui.hud.report.get_line_count() <= 1, "the report is one line: it never wraps over the fight")
 	_check(Setup.complete(session), "QA encounter completion")
 	await _settle(tree)
 	shell.free()
@@ -361,9 +368,10 @@ func _test_restored_session_battle(tree: SceneTree) -> void:
 	await _settle(tree)
 	_check(ExplorationPresentationBlocker.is_blocked(tree), "restored Battle blocks exploration after reentry")
 	safe.metrics = _window(Vector2(1280, 800), 1.5)
+	tree.root.size = Vector2i(safe.metrics.viewport_rect().size.ceil())
 	presenter.refresh()
 	await _settle(tree)
-	_check(ui._content.get_global_rect() == ui._content_rect(safe.metrics), "restored Battle follows a later 界面缩放 change")
+	_check(is_equal_approx(ui.hud.k, minf(1.0, minf(ui.hud.size.x / 1280.0, ui.hud.size.y / 720.0))) and Deck.outside(ui, Rect2(Vector2.ZERO, ui.hud.size)).is_empty(), "restored Battle follows a later 界面缩放 change: k %.3f in %s" % [ui.hud.k, ui.hud.size])
 	_check(Setup.complete(session), "restored controlled encounter completes")
 	await _settle(tree)
 	_check(not ExplorationPresentationBlocker.is_blocked(tree) and session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).session.shared_ui().visible, "restored completion releases presentation context")

@@ -1,8 +1,8 @@
 class_name BattleLens
 extends RefCounted
 
-## 战斗界面重做 包 3 (build/plans, 计划四「近而低」): the picture interface's camera. It stands
-## nearer and lower than the old panel's (battle_stage.json `lens` over `camera`), and how low
+## 战斗界面重做 (计划四「近而低」): a fight's camera. It stands near and low (battle_stage.json
+## `lens` over `camera`), and how low
 ## goes by where the fight is (case_of()): open ground, the camera's side close against a wall
 ## or a house (or a small room), a crowd. Lower, the eye meets more of what stands on the map,
 ## so what the map knows to stand high (heights()) and the crowns its trees hold up (crowns())
@@ -11,8 +11,7 @@ extends RefCounted
 ## BattleArena.settle()). What still stands before
 ## them gives way as dots (VoxelOcclusion.lend()). The training show looks through it too
 ## (hold() / release(): no fight, the figures where they stand).
-## On with the picture interface (BattleFace), so the two change together; the old panel keeps
-## the old camera untouched. Presentation only: it reads the map and the voxel layout, and
+## Every fight is framed through it (DECISIONS「战斗界面 · 图画」). Presentation only: it reads the map and the voxel layout, and
 ## moves nothing but the camera and where figures are drawn.
 
 const OPEN: String = "open"
@@ -68,11 +67,6 @@ static func data() -> Dictionary:
 	return BattleArena.data().get("lens", {})
 
 
-## Whether fights are framed through it now.
-static func on() -> bool:
-	return BattleFace.picture() and not data().is_empty()
-
-
 ## The case a fight takes: `walled` (the camera's side against a wall, or a small room), `most`
 ## the greater number of fighters on one side. Of those that apply, the steepest.
 static func case_of(walled: bool, most: int) -> String:
@@ -96,18 +90,12 @@ static func pitch(key: String, near: bool) -> float:
 	return float(case.get("near_pitch_degrees" if near else "pitch_degrees", 20.0))
 
 
-## The camera's numbers for `key` in the shape of battle_stage.json `camera`: the old camera's
-## own with the lens's sizes and the case's pitches over them (a small room has no pitch of its
-## own here: it is the walled case).
+## The camera's numbers for `key`: the lens's own (sizes, crowd_zoom, focus times) with the
+## case's pitches.
 static func camera(key: String) -> Dictionary:
-	var numbers: Dictionary = (BattleArena.data().get("camera", {}) as Dictionary).duplicate()
-	var lens: Dictionary = data()
-	for size: String in ["size", "near_size"]:
-		if lens.has(size):
-			numbers[size] = lens[size]
+	var numbers: Dictionary = data().duplicate()
 	numbers["pitch_degrees"] = pitch(key, false)
 	numbers["near_pitch_degrees"] = pitch(key, true)
-	numbers["small_pitch_degrees"] = pitch(key, false)
 	return numbers
 
 
@@ -457,10 +445,10 @@ static func walled(view: WorldVoxelView, map: WorldMapController, spots: Array[V
 ## of the others) inside `band`, at the pitch of the case where they stand, and what stands
 ## between them and the eye giving way as in a fight — never they themselves. The stage is a
 ## quiet one (WorldVoxelView.stage_quiet): nobody is fighting, the street's life goes on. Gives
-## the show it holds, for release(); empty (nothing done): the lens is off, or the view is
-## staged already (a fight's).
+## the show it holds, for release(); empty (nothing done): the view is staged already (a
+## fight's).
 static func hold(view: WorldVoxelView, figures: Array[Node3D], band: Rect2, seconds: float) -> Dictionary:
-	if not on() or view == null or view.camera == null or view.staged or figures.is_empty():
+	if view == null or view.camera == null or view.staged or figures.is_empty():
 		return {}
 	var feet: Array[Vector3] = []
 	for figure: Node3D in figures:
