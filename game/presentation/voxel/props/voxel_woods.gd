@@ -80,6 +80,13 @@ func _mesh_node(mesh: Mesh, material: Material) -> MeshInstance3D:
 	root.add_child(instance)
 	return instance
 
+## A mass of leaves a tree holds up: _mesh_node(), marked for whoever asks how far its crown
+## reaches (VoxelCrown). The wood is not.
+func _leaf_mesh(mesh: Mesh, material: Material) -> MeshInstance3D:
+	var instance := _mesh_node(mesh, material)
+	VoxelCrown.leaves(instance)
+	return instance
+
 ## 巨松: the great pine in the clearing, 像平地上撑起一把大伞 — a trunk wide as a hut, roots
 ## gripping the ground, and limbs holding a broad, dark umbrella of needles over it all.
 ## `height` to the canopy, `canopy` its radius (units), `roots` how far its roots spread (a
@@ -92,6 +99,7 @@ func _great_pine() -> void:
 	var height: float = float(data.get("height",9.0))
 	var radius: float = float(data.get("canopy",7.0))
 	var trunk: float = float(data.get("trunk",0.9))
+	VoxelCrown.bole(root,trunk)
 	if data.get("ancient",false):
 		_ancient_pine(height,radius,trunk)
 		_pine_litter(radius,trunk)
@@ -142,7 +150,7 @@ func _great_pine() -> void:
 			# Hanging sprays of flowers under the rim (a 槐's white blossom).
 			for spray: int in 3:
 				s.box(root,drop+Vector3(rng.randf_range(-0.6,0.6),-0.15-spray*0.12,rng.randf_range(-0.6,0.6)),Vector3(0.12,0.3,0.12),String(data["blossoms"]))
-	_mesh_node(crown.mesh(),tree_shapes.still_material())
+	_leaf_mesh(crown.mesh(),tree_shapes.still_material())
 	_pine_litter(radius,trunk)
 
 func _pine_litter(radius: float, trunk: float) -> void:
@@ -226,11 +234,11 @@ func _old_locust(height: float, radius: float, trunk: float) -> void:
 				_locust_limb(blooms,tip-pivot,bud,0.08,greens[0])
 				_locust_spray(blooms,bud,petals,i+spray)
 	_mesh_node(wood.mesh(),tree_shapes.still_material()).name = "LocustWood"
-	var leaves := _mesh_node(canopy.mesh(),tree_shapes.material())
+	var leaves := _leaf_mesh(canopy.mesh(),tree_shapes.material())
 	leaves.name = "LocustCrown"
 	leaves.position = pivot
 	if not blooms.cells.is_empty():
-		var flowers := _mesh_node(blooms.mesh(),tree_shapes.material())
+		var flowers := _leaf_mesh(blooms.mesh(),tree_shapes.material())
 		flowers.name = "LocustFlowers"
 		flowers.position = pivot
 		flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -322,7 +330,7 @@ func _ancient_pine(height: float, radius: float, trunk: float) -> void:
 				_beam(twig,twig-Vector3.UP*0.45,0.05,bark[0])
 				s.tilted_box(root,twig-Vector3.UP*0.52,Vector3(0.17,0.29,0.17),cone,Vector3(0.19,float(i)*1.3,0))
 				s.box(root,twig-Vector3.UP*0.67,Vector3(0.11,0.09,0.11),bark[0])
-	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
+	_leaf_mesh(crown.mesh(),tree_shapes.material()).position = pivot
 
 ## Broken ridges of bark run along the grain, tapering towards each joint. All of
 ## the wood is batched with the roots and cones, separate from the swaying needles.
@@ -408,7 +416,7 @@ func _banyan(height: float, radius: float, trunk: float) -> void:
 		var span := radius*vary.randf_range(0.2,0.265)
 		crown.ellipsoid(tip-pivot,Vector3(span,0.77,span*0.92),greens,i+7)
 		crown.ellipsoid(twig-pivot,Vector3(span*0.52,0.52,span*0.59),greens,i+16)
-	var leaves := _mesh_node(crown.mesh(),tree_shapes.material())
+	var leaves := _leaf_mesh(crown.mesh(),tree_shapes.material())
 	leaves.position = pivot
 	leaves.name = "BanyanCrown"
 	_aerial_roots(arms,radius,bark)
@@ -1318,7 +1326,7 @@ func _weeping_willow(variant: int) -> void:
 		_beam(bend, tip, 0.088, bark[1])
 		crown.ellipsoid(tip, Vector3(0.72, 0.49, 0.70), sunlit if i >= 3 else tones, variant + i)
 		_willow_spray(tip, out, leaves, local)
-	_mesh_node(crown.mesh(), tree_shapes.still_material())
+	_leaf_mesh(crown.mesh(), tree_shapes.still_material())
 	if leaf_fall != null:
 		leaf_fall.plant(root.position, "willow", root.scale, crown.tones())
 
@@ -1370,6 +1378,7 @@ func _willow_spray(tip: Vector3, out: Vector3, leaves: PackedColorArray, local: 
 	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fan.material_override = tree_shapes.still_material()
 	root.add_child(fan)
+	VoxelCrown.leaves(fan, VoxelCrown.around(poses), true)
 	if ambience != null:
 		ambience.sway(fan, local.randf_range(0.0, TAU), local.randf_range(0.043, 0.072))
 
@@ -1465,7 +1474,7 @@ func _cloud_pine(variant: int) -> void:
 			if ambience != null:
 				ambience.sway(silk,vary.randf_range(0,TAU),0.18)
 	crown.ellipsoid(spine[-1]-pivot,Vector3(1.076,0.39,0.855),greens.slice(maxi(0,greens.size()-4)),variant)
-	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
+	_leaf_mesh(crown.mesh(),tree_shapes.material()).position = pivot
 
 ## An old cypress. Long bark plates twist around a crooked trunk. Its lower
 ## arms are almost bare, while the younger forks hold fans of upright sprays.
@@ -1520,7 +1529,7 @@ func _old_cypress(variant: int) -> void:
 		var top := spine[-1]-Vector3.UP*0.23*i+fork*0.14*i
 		crown.ellipsoid(top-pivot,Vector3(0.39,0.51,0.38),tips,variant+i)
 	_mesh_node(wood.mesh(),tree_shapes.still_material()).name = "CypressWood"
-	var leaves := _mesh_node(crown.mesh(),tree_shapes.material())
+	var leaves := _leaf_mesh(crown.mesh(),tree_shapes.material())
 	leaves.name = "CypressCrown"
 	leaves.position = pivot
 
@@ -1975,6 +1984,7 @@ func _turf_shelves(tones: Array) -> void:
 						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))*float(choice.get("scale",1.0))
 						Boughs.new().build(tree,choice["species"],mark,choice["colors"],ambience,leaf_fall)
 						terrain.occluders.append({"node":tree})
+						terrain.crowned.append(tree)
 				if garden and row>0 and mark%9<5:
 					var lift := 0.17*(1+((mark>>6)%4))
 					for tier: int in 3:

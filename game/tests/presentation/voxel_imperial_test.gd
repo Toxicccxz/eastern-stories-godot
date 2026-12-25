@@ -60,6 +60,17 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check(kinds.count("bronze_vat") == 20 and "sundial" in kinds and "bronze_tortoise" in kinds, "the square: the rows of bronze vats, the sundial, the tortoise: %s" % [kinds])
 				_check_vat_flight(_view_of(map))
 				_check(_terrace_tiers(_view_of(map)) == [3], "the 太和殿 stands on three marble tiers beyond the square's north wall")
+				# The maples on the beds outside the walls give way before the walker: each is
+				# kept as the trees set down by hand are, for whoever asks what its leaves
+				# stand before (the battle's lens).
+				var maples: int = 0
+				var kept: int = 0
+				for occluder: Dictionary in _view_of(map).geometry.occluders:
+					var node: Node3D = occluder["node"]
+					if node.get_parent() == _view_of(map).geometry and VoxelCrown.drum(node).size.x > 0.0:
+						maples += 1
+						kept += int(node in _view_of(map).geometry.crowned)
+				_check(maples >= 4 and kept == maples, "the maples on the beds outside the square are kept with the map's trees (%d of %d)" % [kept, maples])
 			&"imperial.taihe_hall":
 				_check(kinds.count("dragon_pillar") == 12 and "throne_dais" in kinds, "the 太和殿: 十几根金漆的柱子 and the seven-step dais")
 			&"city.xiangguo":

@@ -93,6 +93,11 @@ var rest_zoom: float = 1.0
 ## The picture only: the 2D map, the bodies and every rule stay as they are; unstage() gives the
 ## camera back. While staged the player stands (a fight holds them).
 var staged: bool = false
+## 战斗界面重做 包 3 (计划八.1): the stage is a quiet show's — 练功演出 under the fight's lens
+## (BattleLens.hold()). The camera is a show's and what marks the way is away, but nobody is
+## fighting: the street's own life goes on (fight_has_stage()). Set after stage(); stage() and
+## unstage() clear it.
+var stage_quiet: bool = false
 var _stage_target: Vector3 = Vector3.ZERO
 var _stage_blend: float = 0.0
 var _view_height: float = VIEW_HEIGHT
@@ -262,7 +267,7 @@ func _process(delta: float) -> void:
 	for board: VoxelLife.FishBoard in geometry.life.fish_boards:
 		board.advance(delta, VoxelMapGeometry.point(map.player_body.global_position))
 	for game: VoxelLife.Dice in geometry.life.dice_games:
-		game.advance(delta, actors, map.player_body.character_id, not placing() and not staged)
+		game.advance(delta, actors, map.player_body.character_id, not placing() and not fight_has_stage())
 	for animal: VoxelMapGeometry.Critter in geometry.critters:
 		animal.observer = map.player_body.global_position
 	_traffic.sync(world, map, _detail_bounds)
@@ -608,6 +613,7 @@ func release_world() -> void:
 	if _stage_tween != null and _stage_tween.is_valid():
 		_stage_tween.kill()
 	staged = false
+	stage_quiet = false
 	_stage_blend = 0.0
 	nudge(1.0)
 	_view_height = VIEW_HEIGHT
@@ -928,6 +934,7 @@ func zoom() -> float:
 ## atan(height / VIEW_RADIUS)) and pushed in to `zoom_factor`, over `seconds` (0: at once).
 func stage(target: Vector3, height: float, zoom_factor: float, seconds: float) -> void:
 	staged = true
+	stage_quiet = false
 	_stage_target = target
 	_ease_stage(1.0, height, seconds)
 	set_zoom(zoom_factor, seconds)
@@ -935,6 +942,7 @@ func stage(target: Vector3, height: float, zoom_factor: float, seconds: float) -
 ## The camera back on the player at the map's own pitch and size over `seconds`.
 func unstage(seconds: float) -> void:
 	staged = false
+	stage_quiet = false
 	if quest_marker != null:
 		quest_marker.visible = true
 	_ease_stage(0.0, VIEW_HEIGHT, seconds)
@@ -965,6 +973,10 @@ func camera_offset() -> Vector3:
 
 func base_size() -> float:
 	return _camera_base_size
+
+## Whether a show that takes the street has the stage: a fight, not a quiet one (stage_quiet).
+func fight_has_stage() -> bool:
+	return staged and not stage_quiet
 
 ## Whether the stage's move is done (the camera on its target at its height).
 func stage_settled() -> bool:
@@ -1226,7 +1238,7 @@ func _sync_actors(delta: float) -> void:
 				var door := map.door(peek.door_id)
 				# The nearest person is selected even just walking past. ATTENDING already
 				# interrupts the peek, but that person can still react to the door opening.
-				var directed := staged or not place.is_empty() or _turned.has(id)
+				var directed := fight_has_stage() or not place.is_empty() or _turned.has(id)
 				if directed or door == null or not actor.visible or not person.can_peek() or not _door_open.has(peek.door_id):
 					peek.interrupt()
 				else:
@@ -2494,9 +2506,12 @@ func _update_occlusion() -> void:
 		if actor.visible:
 			nearby.append(actor)
 	nearby.sort_custom(func(a: Node3D,b: Node3D) -> bool: return a.position.distance_squared_to(player)<b.position.distance_squared_to(player))
+	var aside: Dictionary[Node3D, bool] = _stand_aside()
 	for actor: Node3D in nearby:
 		if targets.size() >= VoxelOcclusion.LIMIT:
 			break
+		if aside.has(actor):
+			continue
 		var model := actor.get_child(0) as Node3D
 		# The figure's root stays upright through sitting and falling. Follow the posed
 		# frame and the actual head instead, including a child's shorter proportions.
@@ -2521,6 +2536,27 @@ func _update_occlusion() -> void:
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
 	occlusion.update(camera, targets, axes)
+
+## 战斗界面重做 包 3 (计划四「前景让开」): while a show lends the see-through (a fight under the
+## close lens), whoever stands by in its space or before it gives way as dots like the scenery
+## (VoxelOcclusion.lend_figure()), and is no subject meanwhile; one who has walked clear is put
+## back. Those the show places (its fighters) never. Empty, and no work, outside such a show.
+func _stand_aside() -> Dictionary[Node3D, bool]:
+	var aside: Dictionary[Node3D, bool] = {}
+	if not occlusion.lending():
+		return aside
+	var to_eye: Vector3 = camera.global_basis.z
+	var across: Vector3 = camera.global_basis.x
+	for id: StringName in actors:
+		var actor: Node3D = actors[id]
+		if actor.visible and not _placed.has(id) and occlusion.figure_before_show(actor.position, to_eye, across):
+			# (Not one the show is about: VoxelOcclusion.hold_show()'s cast.)
+			occlusion.lend_figure(actor)
+			if occlusion.figure_lent(actor):
+				aside[actor] = true
+		elif occlusion.figure_lent(actor):
+			occlusion.return_figure(actor)
+	return aside
 
 ## A projected click uses the same reach and permission checks as E and the old sprites.
 func _unhandled_input(event: InputEvent) -> void:

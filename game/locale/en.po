@@ -54692,6 +54692,15 @@ msgstr "Before the hour came, you could hold out no longer and collapsed."
 msgid "卖个破绽引对方进招：先有 {least} 到 {most} 回合攻击降低、闪避提高，再奋力一击，攻击和伤害大增，对方也还一招；剑法越高，等得越短，这一击越重。被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
 msgstr "Show a false gap to draw your opponent in: for {least} to {most} rounds your attack drops and your dodge rises, then you strike with all your strength, attack and damage far higher, and they strike back. The better your swordsmanship, the shorter the wait and the heavier the blow. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
 
+msgid "战"
+msgstr "Fight"
+
+msgid "要你命的对手还站着，就不让你降。不然双方就此停手，扣你 {score} 点综合评价。"
+msgstr "While someone who wants you dead is still standing, they won't let you give up. Otherwise the fight stops there, and you lose {score} Standing."
+
+msgid "对手倒下了，先在右上角选「了结」或「放过」。"
+msgstr "Your opponent is down. First choose Finish or Spare at the top right."
+
 msgid "卜风道士挣起身来，竹签也顾不上捡，顺着风跌跌撞撞地去了。那支竹签落在坛脚的符灰里。"
 msgstr "The Wind Diviner struggles to his feet and, with no thought for the slip he dropped, stumbles off with the wind at his back. The bamboo slip lies in the talisman ash at the foot of the altar."
 
@@ -54793,3 +54802,36 @@ msgstr "{npc} steps up to stand beside you!"
 
 msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
 msgstr "{npc} (×{n}) step up to stand beside you!"
+
+msgid "四面的黑幡被扯下来，堆在墙角。\n"
+msgstr "The black banners on all four sides have been torn down and heaped in a corner.\n"
+
+msgid "四面黑幡垂地，没有人收。\n"
+msgstr "Black banners hang to the ground on all four sides, and no one has taken them in.\n"
+
+msgid "四面黑幡垂地。\n"
+msgstr "Black banners hang to the ground on all four sides.\n"
+
+msgid "院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
+msgstr "The black iron censer in the middle of the courtyard has been knocked over, its ash spilled across the ground and trodden with a mess of boot prints.\n"
+
+msgid "院当中一只黑铁香炉，炉是冷的。\n"
+msgstr "In the middle of the courtyard stands a black iron censer, and the censer is cold.\n"
+
+msgid "正中那张乌黑的长案被掀翻了，案上的黑皮经书不见了。\n"
+msgstr "The long jet-black table in the center has been overturned, and the black-leather scripture that lay on it is gone.\n"
+
+msgid "正中一张乌黑的长案，案上那卷黑皮经书合上了。\n"
+msgstr "In the center is a long jet-black table, and the black-leather scripture on it has been closed.\n"
+
+msgid "正中一张乌黑的长案，案上空了。\n"
+msgstr "In the center is a long jet-black table, and the table is bare.\n"
+
+msgid "正中一座三足的铜丹炉，炉火熄了，炉膛里只剩一层青灰。\n"
+msgstr "In the center is a three-legged bronze elixir furnace, its fire out, only a layer of gray ash left in its belly.\n"
+
+msgid "虹谷石台"
+msgstr "Rainbow Gorge Stone Terrace"
+
+msgid "兵部 · 修官道 · 闲人免进"
+msgstr "Ministry of War · Official Road Works · No Idlers"
