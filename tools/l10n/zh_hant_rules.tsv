@@ -28,6 +28,9 @@ phrase	道里一	道裡一
 phrase	里面人	裡面人
 phrase	几百里	幾百里
 phrase	几十里	幾十里
+phrase	会里人	會裡人
+phrase	坊里人	坊裡人
+phrase	白日里	白日裡
 # 只: only (只) or a measure word (隻)
 phrase	是只	是只
 phrase	单只有	單只有
@@ -35,6 +38,9 @@ phrase	多只回	多只回
 phrase	几只画	幾隻畫
 phrase	那几只	那幾隻
 phrase	首只收	首只收
+phrase	有只传	有只傳
+phrase	画了只车	畫了隻車
+phrase	买只草	買隻草
 # 回 is never 迴 in a name or "go back to"
 phrase	回音仙子	回音仙子
 phrase	回雪亭	回雪亭
@@ -43,6 +49,8 @@ phrase	回廊	迴廊
 phrase	盘回去	盤回去
 phrase	埋回风	埋回風
 phrase	递回给	遞回給
+phrase	回天井	回天井
+phrase	往北回到	往北回到
 # 干: dry (乾), do (幹), or 干 in names and 干犯/何干/若干
 phrase	没干：	沒乾：
 phrase	没干透	沒乾透
@@ -59,9 +67,18 @@ phrase	让干的	讓幹的
 phrase	桃干仙	桃幹仙
 phrase	图干山	圖干山
 phrase	干辣椒	乾辣椒
+phrase	糊还没干	糊還沒乾
+phrase	层干灰	層乾灰
+phrase	一路也不干	一路也不乾
+phrase	一头干，	一頭乾，
+phrase	药渣干	藥渣乾
 # 松: loose (鬆) or a pine (松)
 phrase	肩是松的	肩是鬆的
 phrase	土是松的	土是鬆的
+phrase	松树林	松樹林
+phrase	站得松	站得鬆
+phrase	松指	鬆指
+phrase	就别松	就別鬆
 # names: 辟 as in 辟邪 (not 闢 "open up"); the surname 游
 phrase	萧辟尘	蕭辟塵
 # 郁 in names (苗郁淑, 阮欣郁) is 郁; 丑 in 丑阴 is the earthly branch, like 子阴 and 申阴
@@ -74,6 +91,7 @@ phrase	给游 	給游
 phrase	只只	隻隻
 # 准: allow (准) or accurate (準)
 phrase	不准	不准
+phrase	她准你	她准你
 phrase	不准备	不準備
 phrase	准。赐	准。賜
 phrase	砍不准	砍不準
@@ -86,10 +104,21 @@ phrase	系回	繫回
 phrase	新系好	新繫好
 phrase	上系一	上繫一
 phrase	系缆	繫纜
+phrase	她系发	她繫髮
+phrase	系过一次发	繫過一次髮
+phrase	系缨	繫纓
+phrase	盔上系的	盔上繫的
+phrase	船一系好	船一繫好
+phrase	系船	繫船
 # 托: entrust (託) or hold up (托)
 phrase	托你	託你
 phrase	托给	託給
 phrase	托路过	託路過
+phrase	托船工	託船工
+phrase	托镖	託鏢
+phrase	肘下托过	肘下托過
+phrase	往上托了托	往上托了托
+phrase	把你托了	把你托了
 # 喂: feed (餵) or a call (喂)
 phrase	喂下	餵下
 phrase	喂他	餵他
@@ -116,17 +145,91 @@ phrase	他卷出	他捲出
 phrase	半卷着	半捲著
 phrase	w一卷，	w一捲，
 phrase	褥卷着	褥捲著
+phrase	毯子卷	毯子捲
 # 划: rowing (划) or cutting (劃)
 phrase	划向$	劃向$
 phrase	湖心划去	湖心划去
+phrase	一笔一划	一筆一畫
+phrase	比画	比劃
 # 征: conscript (徵) or conquer (征)
 phrase	征夫	徵夫
 phrase	征民夫	徵民夫
 phrase	征马	徵馬
 phrase	征人	徵人
+# 克: one kind of move beats another (剋, as 相剋: Muse 2026-12-24); 克 is a name, or 克服
+phrase	克制	剋制
+phrase	克重	剋重
+phrase	克守	剋守
+phrase	克虚	剋虛
+phrase	克快	剋快
+phrase	克招	剋招
+phrase	克住	剋住
+phrase	克它	剋它
+phrase	你克他	你剋他
+phrase	他克你	他剋你
+phrase	一环克一	一環剋一
+phrase	被克	被剋
+phrase	被克服	被克服
+phrase	专克	專剋
+phrase	「克」	「剋」
+# 布: 布告 is the dictionary's headword; 佈 stays for 佈置, 佈滿, 密佈
+phrase	布告	布告
+# 复: report back (復命, 復令), as the dictionary's headword
+phrase	复命	復命
 # 斗: a dipper, a star or a cape (斗), a fight (鬥)
 phrase	紫斗	紫斗
+phrase	木斗	木斗
 phrase	斗蓬	斗蓬
+# 签: a lot, a slip of bamboo (籤)
+phrase	一签。	一籤。
+phrase	签，签	籤，籤
+# 并: put together (併), or side by side, and (並)
+phrase	并指，	併指，
+phrase	并起两	併起兩
+phrase	又并在	又併在
+# 荡: swing (盪), or roam, empty (蕩); 蕩漾 and 盪漾 are both headwords
+phrase	一荡，她	一盪，她
+phrase	轻荡向	輕盪向
+phrase	槌荡了	槌盪了
+phrase	把荡了	把盪了
+# 冲: water and tea (沖), or a rush (衝)
+phrase	水冲出	水沖出
+phrase	茶碗冲	茶碗沖
+# 扎: tie, pitch camp (紮)
+phrase	扎的营	紮的營
+phrase	线扎着	線紮著
+phrase	另扎一	另紮一
+phrase	绳扎过	繩紮過
+phrase	扎了根	扎了根
+# 折: to fold (摺), or bend, break, a discount (折)
+phrase	折起来	摺起來
+phrase	折了又折	摺了又摺
+phrase	折了又展	摺了又展
+phrase	折进袖	摺進袖
+# 发: hair (髮), or 發
+phrase	散了发，	散了髮，
+phrase	拭发	拭髮
+phrase	湿发	濕髮
+phrase	湿发霉	濕發霉
+phrase	绺发	綹髮
+phrase	乌黑发亮	烏黑發亮
+phrase	木头发黑	木頭發黑
+# 钟: a bell (鐘); 鍾 is the surname and 老態龍鍾
+phrase	听钟	聽鐘
+phrase	钟嬷嬷	鍾嬤嬤
+phrase	钟槌	鐘槌
+phrase	钟沿	鐘沿
+phrase	钟早就	鐘早就
+phrase	遍钟	遍鐘
+phrase	这一钟	這一鐘
+phrase	在钟旁	在鐘旁
+phrase	，钟只响	，鐘只響
+# 面: noodles and dough (麵) or a face, a side (面)
+phrase	面狮	麵獅
+phrase	截面腿	截麵腿
+phrase	黄面捏	黃麵捏
+phrase	吃我的面	吃我的麵
+phrase	锅面了	鍋麵了
 # the menu is the menu wherever it is named (an ending card names 主菜单 too)
 phrase	菜单	選單
 # one character at a time
@@ -161,6 +264,23 @@ phrase	向往	嚮往
 phrase	烂席	爛蓆
 phrase	披于军	披於軍
 phrase	大川后	大川後
+phrase	梅花几	梅花几
+phrase	在几边	在几邊
+phrase	游丝	游絲
+phrase	图志	圖誌
+phrase	黄精须	黃精鬚
+phrase	一径入	一徑入
+phrase	弦索	弦索
+phrase	都刮了！	都刮了！
+phrase	没有采。	沒有採。
+phrase	说书台	說書臺
+phrase	席子	蓆子
+phrase	尝糕	嚐糕
+phrase	手腕酸	手腕痠
+phrase	蒙住篓	蒙住簍
+phrase	叮，当	叮，噹
+phrase	吁，慢	吁，慢
+phrase	清明了	清明了
 # 后: after (後) — 天后 is a queen of heaven only as a word of its own
 phrase	天后黑	天後黑
 phrase	半坛	半罈
@@ -177,6 +297,8 @@ phrase	姓游	姓游
 # measure words shown alone (an item's unit: 一只风铃, 一坛酒)
 message	只	隻
 message	坛	罈
+message	克	剋
+message	克！	剋！
 # ES2's stray Latin marks in a message of their own
 message	你敷上金疮药 .	你敷上金瘡藥。
 message	你看到:	你看到：
@@ -195,13 +317,15 @@ char	箇	個
 char	綵	彩
 char	齣	出
 char	菸	煙
-char	剋	克
 char	閤	合
 char	嫋	裊
 char	溼	濕
+char	粘	黏
 
 # interface words (Taiwan)
 ui	設置	設定
+ui	默認關。	預設關閉。
+ui	默認	預設
 ui	無邊框窗口	無邊框視窗
 ui	窗口	視窗
 ui	分辨率	解析度

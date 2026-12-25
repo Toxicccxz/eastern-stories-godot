@@ -10042,9 +10042,6 @@ msgstr "Le gritas a {npc}{:el}: \"¡Eh, {rude}! Tengo ganas de pelea: ¡ven a da
 msgid "%s突然转过头来瞪你一眼。"
 msgstr "%s{:el} se vuelve de pronto y te lanza una mirada fulminante."
 
-msgid "{npc}拔刀上前，和你并肩而立！"
-msgstr "¡{npc}{:el} desenvaina y se pone a tu lado!"
-
 msgid "%s慢慢睁开眼睛，清醒了过来。"
 msgstr "%s{:el} abre los ojos poco a poco y recobra el sentido."
 
@@ -53535,3 +53532,9 @@ msgstr "El espadachín de Daqin envaina su espada corta y, escudo en mano, vuelv
 
 msgid "大秦剑手先后把短剑插回鞘里，提着盾回会首的屋里去了。"
 msgstr "Los espadachines de Daqin envainan sus espadas cortas uno tras otro y, escudo en mano, vuelven al cuarto del jefe."
+
+msgid "{npc}抢上前来，和你并肩而立！"
+msgstr "¡{npc}{:el} se adelanta y se pone a tu lado!"
+
+msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
+msgstr "¡{npc}{:los} (×{n}) se adelantan y se ponen a tu lado!"

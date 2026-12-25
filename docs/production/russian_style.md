@@ -116,7 +116,11 @@ move: Лёгкий шаг) · 潜能 Потенциал · 加力 Усилени
 秘籍 тайное руководство (an item: Тайный свиток) · 手 (a fight's turn) ход · 文 вэнь (never
 declined) · 两 лян · 里 ли (the codex: китайская миля) · 丈 чжан · 尺 чи (never сажень, аршин) ·
 寸 вершок (close in size and idiomatic: на вершок, вершок за вершком) · 时辰 двойной час · 子时 полночь ·
-掌门 глава школы · 长老 старейшина.
+掌门 глава школы · 长老 старейшина · 激发 применить · 拍 ход (never такт; a drum's beat may be) ·
+重招 тяжёлый приём · 绝招 коронный приём · 克招 контрприём · 闪避 уклонение · 留形 «Остаточный
+образ» · 收眼诀 «Закрытие Глаза» (the button Закрыть Глаз) · 晚月庄's 护法 хранитель · 花紫会
+братство Хуацзы (lower case inside a sentence).
+A thing's label on the map is «Name · verb», the verb in lower case: «Колодец · набрать воды».
 No HP or MP; the HUD writes Цзин / Ци / Шэнь / Потенц. / Ур.; an icon and the number rather than
 a shorter cut.
 
