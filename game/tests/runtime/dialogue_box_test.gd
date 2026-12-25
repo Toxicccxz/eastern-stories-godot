@@ -311,6 +311,22 @@ func _check_scene(tree: SceneTree) -> void:
 		for _i: int in 60:
 			hud.scene_bars._process(0.01)
 		_check(hud.scene_bars.progress == (1.0 if held else 0.0) and hud.scene_covered() == held, "in steps of 0.01 s the bars go all the way (%s): %s" % [held, hud.scene_bars.progress])
+	# A scene that ends in 动手: the bars stay for the beat before the gang falls on the player
+	# (the fight's opening takes the screen from the scene's picture), and go if nobody comes.
+	var here: WorldMapController = session.active_map() as WorldMapController
+	session.hold_scene(true)
+	for _i: int in 60:
+		hud.scene_bars._process(0.01)
+	here.hostilities._alert_zone = session.player_runtime().world_location().zone_id
+	here.hostilities._alert_left = 30.0
+	session.hold_scene(false)
+	for _i: int in 60:
+		hud.scene_bars._process(0.01)
+	_check(here.staging.fight_nears() and hud.scene_bars.progress == 1.0 and hud.scene_covered(), "a gang about to fall on the player: the bars stay: %s" % hud.scene_bars.progress)
+	here.hostilities.clear_alert()
+	for _i: int in 60:
+		hud.scene_bars._process(0.01)
+	_check(not here.staging.fight_nears() and hud.scene_bars.progress == 0.0 and not hud.scene_covered(), "nobody comes after all: the bars go: %s" % hud.scene_bars.progress)
 	# What the next steps lead to is lit by itself (StoryKeyTerms): the strip the quest sends them for.
 	var terms: Array[String] = hud.key_terms()
 	_check(not terms.is_empty() and not terms.has("白道长"), "the next steps' names, not who stands here: %s" % [terms])

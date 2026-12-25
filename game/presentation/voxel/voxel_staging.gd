@@ -247,6 +247,10 @@ func _shot(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 		_shot_zoom = 0.0
 		_shot_key = ""
 		return
+	# A gang about to fall on the player as the scene ends: the shot stays, the fight's lens takes
+	# the camera from there.
+	if frame.is_empty() and _shot_zoom > 0.0 and stage.fight_nears():
+		return
 	var key: String = stage.shot_key()
 	var cut: bool = String(shots.get("move", "pan")) == "cut"
 	var fresh: bool = key != _shot_key

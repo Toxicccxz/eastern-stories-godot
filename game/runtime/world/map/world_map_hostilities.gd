@@ -389,6 +389,11 @@ func clear_alert() -> void:
 	_alert_left = 0.0
 
 
+## Whether a gang's alert beat runs: it falls on the player when the beat is over.
+func alert_runs() -> bool:
+	return not _alert_zone.is_empty()
+
+
 ## Whether `id` is of a gang in its alert beat (its name in the alert red).
 func alerted(id: StringName) -> bool:
 	return _alert_members.has(id)

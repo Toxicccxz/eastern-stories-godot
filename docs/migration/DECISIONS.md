@@ -438,6 +438,7 @@
 - **偏离计划：** 群战的头顶条比计划多带了起手小印和出手次序（没有名牌以后只剩这里能看）；计划八第 4、5 条（师父教招的版面）由「请教改成一页」另做。
 - **取代：** 「战斗界面 · 节拍条」「战斗演出 E」「小屏战斗排法」「战斗一排」「小屏战斗场景过半」（原文在 DECISIONS_HISTORY）；「战斗观感 C · 底栏的印」的底栏、克制图和飞牌的落点，「战斗观感 A」「战斗观感 B」里镜头的数和取景带，「战斗辨位」的人数、名牌和金圈，「战斗界面」「战斗演出」里卡片的样子（各条末尾有「后来」）。删掉的代码：`BattleActionPanel`、`BattleFlowBar`、`BattleParticipantCard`、`BattleNameplates`、`BattleCounterRing`、`BattleBeatChips`、`BattleBeatFill`、`BattleBeatStamps`、`BattleVoxelBanner`、`BattlePanelChrome`、`BattleModeTitle`、`BattleCardStage`、`BattleVitalityBar`、`BattleMovePlaque` 和开发用的开关 `BattleFace`（F9）；界面的句子只有一个来源 `BattleWords`。
 - **没动：** 规则、拍数、连战怎么挑招、战斗记录的原句、开场对决卡、场景里的演出（刀光、碎块、墨圈、定格）、总结卡、存档。
+- **过场接战斗：** 过场以「动手」收尾时（庾家拦路、工地、劫镖……），对方那半秒的喝问（「进门一起上」）里过场的画面不收：黑边、推近的镜头都留着，战斗的开场直接从这里接手。原来镜头先弹回远景、界面闪出来半秒，再被战斗拉近。没人扑上来（玩家那半秒里离开了）就照常收。
 - **老界面有、没搬过来的：** 连战停手那一排的「锁定」（一按把目标换成让它停手的那个人）。现在让它停手的人头顶的印亮着，点他或按 Q / E。加力原来是数字框，现在是一枚小章按四分之一档转（0、¼、½、¾、满）；只有不带姿态的战斗才有它。两条都列在待 owner 定里。
 - **顺手删的数据：** `battle_stage.json` 的 `camera`（并进 `lens`）、`panels`、阵营的名字色；手感里只有老面板读的八个时长（`hit_flash_ms`、`damage_float_ms`、`hit_shake_ms`、`crack_flash_ms`、`mend_ms`、`turn_cue_ms`、`intent_pulse_ms`、`beat_chip_ms`）。
 - **待 owner 定：** 切磋和拆招的名目现在是同一种褐色（死斗朱红），要不要分开；持兵刃切磋的提醒要不要钉在屏幕上；指着别人时的说明比老卡片短（不带「气是什么」那一长句）；杀意的提醒和开战时的回执过了开场只在名目的悬停里，手柄指不到（战斗记录里有），要不要给手柄一个看它的办法；「锁定」要不要补（比如点停手的缘由签就把目标换成那个人）；加力要不要回到能填任意数。

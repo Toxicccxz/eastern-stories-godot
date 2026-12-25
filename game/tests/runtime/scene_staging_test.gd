@@ -412,6 +412,20 @@ func _check_shots(tree: SceneTree, session: WorldSessionController) -> void:
 	await _frames(tree, wait)
 	_check(stage.shot_frame() == &"near" and map.view_anchor().is_equal_approx(shang_body.global_position), "near: still on who speaks")
 	_check(is_equal_approx(view.zoom(), minf(rest, float(shots["near"]))) and view.zoom() < rest, "pushed in: %s" % view.zoom())
+	# A gang about to fall on the player as the shot ends (a scene's 动手): the push-in is kept for
+	# the fight to take, and given back if nobody comes.
+	var near_zoom: float = view.zoom()
+	var real_shot: SceneCue.Shot = stage._shot
+	map.hostilities._alert_zone = &"scene_staging_test"
+	stage._shot = null
+	await _frames(tree, wait)
+	_check(stage.fight_nears() and stage.shot_frame().is_empty() and is_equal_approx(view.zoom(), near_zoom), "a fight nears as the shot ends: the camera stays in: %s" % view.zoom())
+	map.hostilities.clear_alert()
+	await _frames(tree, wait)
+	_check(not stage.fight_nears() and is_equal_approx(view.zoom(), rest), "nobody comes: given back: %s" % view.zoom())
+	stage._shot = real_shot
+	await _frames(tree, wait)
+	_check(is_equal_approx(view.zoom(), near_zoom), "(and the shot again)")
 	_check(view.staging_show.light_energy() > 0.0 or not GraphicsQuality.stage_lights(), "a soft light over them: %s" % view.staging_show.light_energy())
 	box.advance()
 	await _frames(tree, wait)
