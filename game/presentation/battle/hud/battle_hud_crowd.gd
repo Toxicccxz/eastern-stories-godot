@@ -86,6 +86,10 @@ var quiet: bool = false
 var head_of: Callable
 ## (participant id) -> Variant: their feet.
 var feet_of: Callable
+## The one 连战 stopped for when the plate shows another (&"": none), and whether for a danger: the
+## small seal at their bar calls for the eye (the slip by 「战」 makes them the target).
+var called: StringName = &""
+var called_alarm: bool = false
 var _marks: Dictionary[StringName, Mark] = {}
 ## The other side's, and the player's side's, in the fight's order.
 var _theirs: Array[Mark] = []
@@ -451,6 +455,8 @@ func _draw_bar(mark: Mark) -> void:
 		lay(s, at, 0.0, roundf(share * s.w), Color(colour, come))
 		if since < 0.25:
 			lay(s, at, 0.0, roundf(share * s.w), Color(1, 1, 1, 0.8 * (1.0 - since / 0.25)))
+		if mark.id == called and not current and not quiet and mark.ended < 0:
+			_draw_call(Vector2(-bar.x * 0.5 - 14.0, 0.0))
 		# What they do next, small, at the bar's left end (the one aimed at wears the large one).
 		if not current and not quiet and mark.ended < 0 and not value.beat_plan_tags.is_empty():
 			var face: Array = BattleHud.seal_face(value)
@@ -468,6 +474,24 @@ func _draw_bar(mark: Mark) -> void:
 	if current or mark.hit.pointed:
 		_corners(bar, current, held)
 	stand()
+
+
+## Behind the small seal of the one a stop is about: what the large seal wears, at its size.
+func _draw_call(c: Vector2) -> void:
+	var colour: Color = Color("ff5a36") if called_alarm else GOLD_PALE
+	glow(c, 34.0 + 5.0 * sin(now * 6.0), Color(colour, 0.6))
+	if called_alarm:
+		for pass_index: int in 2:
+			var points := PackedVector2Array()
+			for i: int in 24:
+				var a: float = TAU * i / 24.0 + now * 0.4
+				var r: float = (24.0 if i % 2 == 0 else 15.0) - 2.5 * pass_index
+				points.append(c + Vector2(cos(a), sin(a)) * r)
+			draw_colored_polygon(points, Color(BLACK, 0.85) if pass_index == 0 else Color("d43a1f"))
+	else:
+		var pulse: float = fposmod(now * 0.9, 1.0)
+		draw_arc(c, 28.0 - 11.0 * pulse, 0.0, TAU, 32, Color(GOLD_PALE, 0.9 * (1.0 - pulse)), 2.0)
+		draw_arc(c, 16.0, 0.0, TAU, 32, Color(GOLD, 0.9), 2.0)
 
 
 ## Gold corners round the one the plate shows (drawn in as the plate turns to them); white

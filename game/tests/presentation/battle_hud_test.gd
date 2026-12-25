@@ -194,6 +194,20 @@ func _deck(tree: SceneTree) -> void:
 	_check(_up_of(deck.move_buttons[_move(0)]) == over and _up_of(deck.move_buttons[_move(5)]) == over, "wire_above(): up from every move to what stands over them")
 	deck.wire_above(null)
 	_check(_up_of(deck.move_buttons[_move(0)]) == deck.move_buttons[_move(0)], "and back")
+	# The mode's word over it all: up from what has nothing over it, and never past what has.
+	deck.wire_over(over)
+	_check([deck.move_buttons[_move(0)], deck.stance_buttons[CombatStance.Value.ATTACK], deck.yield_button, deck.exert_button, deck.more_button, deck.log_button, deck.speed_button, deck.action_buttons[COUNTER]].all(func(button: Button) -> bool: return _up_of(button) == over), "wire_over(): up from the moves, the stance, the 绝招, the orders and the small medals to what stands over the deck")
+	_check(_up_of(deck.flow_button) != over and _up_of(deck.flow_button) != deck.flow_button, "「战」 has its small medals first")
+	var choice := Button.new()
+	tree.root.add_child(choice)
+	deck.wire_above(choice)
+	_check(_up_of(deck.move_buttons[_move(0)]) == choice and _up_of(deck.yield_button) == over, "放过 stands between the moves and it")
+	deck.wire_above(null)
+	choice.free()
+	deck.more_button.grab_focus()
+	_check(deck.way_back() == deck.more_button, "the way back is where the keys were")
+	deck.wire_over(null)
+	_check(_up_of(deck.more_button) == deck.more_button, "gone: up stays")
 	over.free()
 	# A new fight: the fan, the list and a question of the last one do not stand in it.
 	deck.exert_button.pressed.emit()
@@ -226,6 +240,22 @@ func _deck(tree: SceneTree) -> void:
 	told.note = "店小二 · 重招"
 	deck.set_reason(told)
 	_check(deck._slip.visible and deck._slip.tooltip_text == "危机\n店小二 · 重招", "a stop about something: its slip, the sentence on its hover")
+	_check(deck._slip.disabled and deck._slip.focus_mode == Control.FOCUS_NONE and _left_of(deck.flow_button) != deck._slip, "about the one aimed at already: it only says why, the keys pass it by")
+	# 连战 stopped for another than the one aimed at: a press on the slip makes them the target.
+	var aimed: Array[StringName] = []
+	deck.target_requested.connect(func(id: StringName) -> void: aimed.append(id))
+	var before: Node = _left_of(deck.flow_button)
+	deck.set_reason(told, &"n2", "山贼 二")
+	_check(deck._slip.tooltip_text == "危机\n店小二 · 重招\n" + BattleWords.pick_line("山贼 二") and not deck._slip.disabled and deck._slip.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "about another: its hover says a press makes them the target: " + deck._slip.tooltip_text.replace("\n", " | "))
+	_check(_left_of(deck.flow_button) == deck._slip and _right_of(deck._slip) == deck.flow_button and _left_of(deck._slip) == before and _right_of(before) == deck._slip, "and the keys' way leads over it, before 「战」")
+	deck._slip.pressed.emit()
+	_check(aimed == ([&"n2"] as Array[StringName]), "pressed: that one is asked for: %s" % [aimed])
+	deck._slip.grab_focus()
+	deck.set_reason(told)
+	_check(not deck._slip.has_focus() and deck._slip.disabled and _left_of(deck.flow_button) == before, "aimed at now: nothing more to press, the keys' place is free again")
+	deck.set_reason(told, &"n2", "山贼 二")
+	deck.set_reason(null, &"n2", "山贼 二")
+	_check(not deck._slip.visible and deck._slip.disabled and _left_of(deck.flow_button) == before, "no reason, no slip and nothing to press")
 	deck.free()
 
 
@@ -373,6 +403,7 @@ func _reasons(tree: SceneTree) -> void:
 	for row: Array in [[&"heavy", "危机", true], [&"special", "危机", true], [&"earned", "得拍", false], [&"full", "蓄满", false], [&"low", "危急", true], [&"exposed", "破绽", false], [&"target", "换敌", false], [&"school", "追招", false], [&"held", "受制", true]]:
 		flow.reason = row[0]
 		told = BattleFlowReason.of(p, flow)
+		_check(told.who_id == (&"n" if row[0] in [&"heavy", &"special", &"exposed"] else &""), "%s: about whom: '%s'" % [row[0], told.who_id])
 		_check(told.key == row[0] and told.stamp == row[1] and told.alarm == row[2] and told.about and not told.note.is_empty(), "%s: %s, about something%s: %s | %s" % [row[0], row[1], ", an alarm" if row[2] else "", told.stamp, told.note])
 	flow.reason = &"heavy"
 	_check(BattleFlowReason.of(p, flow).note == "店小二 · 重招 → 雪工", "a heavy move coming: who, what, at whom: " + BattleFlowReason.of(p, flow).note)
@@ -442,7 +473,18 @@ func _hud(tree: SceneTree) -> void:
 	hud.present(p, flow)
 	var foe: BattleParticipantProjection = p.participant(&"n")
 	_check(hud.foe_id() == &"n" and hud.mine.who.participant_id == &"p" and hud.theirs.who == foe and hud.theirs.right, "the player's plate and the one fought")
-	_check(not hud.under.mode_word.is_empty() and not hud.under.friendly and hud.under.round_number == p.round_number, "the mode's word and the round: " + hud.under.mode_word)
+	_check(not hud.under.mode_word.is_empty() and hud.under.emblem == &"lethal" and hud.under.round_number == p.round_number, "the mode's word and the round: " + hud.under.mode_word)
+	# A 切磋, a guide's 拆招 and a fight to the death each have a stroke of their own, the word clear on it.
+	var strokes: Dictionary[StringName, Color] = {}
+	for row: Array in [[CombatEncounterMode.Value.LETHAL, &"lethal"], [CombatEncounterMode.Value.SPAR, &"friendly"], [CombatEncounterMode.Value.LESSON, &"lesson"], [CombatEncounterMode.Value.SCRIPTED, &"lethal"]]:
+		p._mode = row[0]
+		hud.present(p, flow)
+		var inks: Array[Color] = BattleHudLayer.emblem_inks(hud.under.emblem)
+		strokes[hud.under.emblem] = inks[0]
+		_check(hud.under.emblem == row[1] and hud.under.mode_word == TranslationServer.translate(BattleModeLook.of(row[0]).title) and absf(inks[0].get_luminance() - inks[1].get_luminance()) > 0.35, "%s on its own stroke, the word clear on it: %s %s" % [hud.under.mode_word, hud.under.emblem, inks])
+	_check(strokes.size() == 3 and strokes[&"lesson"] != strokes[&"friendly"] and strokes[&"lesson"] != strokes[&"lethal"], "three strokes: %s" % strokes)
+	p._mode = CombatEncounterMode.Value.LETHAL
+	hud.present(p, flow)
 	# Every name written on its tile: for a newcomer, and while the key of 按键一览's row is held.
 	var tips_shown: bool = NewcomerTips.shown
 	var tips_learned: PackedStringArray = NewcomerTips.learned.duplicate()
@@ -544,6 +586,30 @@ func _hud(tree: SceneTree) -> void:
 	_check(hud.report.text == "[center]你一剑刺中店小二[/center]", "the newest line of the report, in the middle")
 	hud.tell("")
 	_check(hud.report.text.is_empty(), "none: nothing")
+	# It goes when its time is up; what was said as the fight began stays longer.
+	var stays: float = BattleHudPaint.seconds("report_ms", 0.0)
+	var opening_stays: float = BattleHudPaint.seconds("report_opening_ms", 0.0)
+	_check(opening_stays >= stays + 1.5, "the opening's line stays longer: %s, %s" % [stays, opening_stays])
+	hud.tell("你一剑刺中店小二")
+	hud._process(stays - 0.1)
+	_check(is_equal_approx(hud.report.modulate.a, 1.0), "a line stands its time")
+	hud._process(0.3)
+	_check(hud.report.modulate.a < 0.01, "then goes")
+	hud.tell("刀剑无眼", true)
+	hud._process(0.3)
+	hud._process(stays + 0.1)
+	_check(is_equal_approx(hud.report.modulate.a, 1.0), "the opening's line still stands where another would have gone")
+	hud.deck.move_buttons[_move(0)].mouse_entered.emit()
+	hud._process(0.3)
+	hud._process(opening_stays)
+	_check(hud.report.modulate.a < 0.01, "a tile pointed at: its name stands there instead")
+	hud.deck.move_buttons[_move(0)].mouse_exited.emit()
+	hud._process(0.3)
+	_check(is_equal_approx(hud.report.modulate.a, 1.0), "pointed away: the opening's line has lost none of its time")
+	hud._process(opening_stays)
+	hud._process(0.3)
+	_check(hud.report.modulate.a < 0.01, "and goes when it is up")
+	hud.tell("")
 	# 招式签: a pointed move's slip after half a second.
 	p.player_beats = CombatRoundBeats.new(&"p", 2)
 	p.chosen_action_id = &""
@@ -600,6 +666,7 @@ func _hud(tree: SceneTree) -> void:
 	hud.present(p, flow)
 	_check(hud.fill_beat(_move(0)) and hud.filling(), "(a tile is on its way to its beat)")
 	hud.under.head_shown = true
+	hud._my_head = Vector2(480, 320)
 	hud.on_contact(mine)
 	_check(hud.over.slamming(), "(a 克 stands between the two)")
 	TestFeel.restore()
@@ -671,7 +738,7 @@ func _duel(tree: SceneTree) -> void:
 	ui._unhandled_input(back)
 	for frame: int in 3:
 		await tree.process_frame
-	_check(not deck.menu_open() and tree.root.gui_get_focus_owner() == deck.more_button and _up_of(deck.more_button) == deck.more_button, "the back key shuts it: the focus is on 「…」 again, with no way up into what is not shown: %s" % tree.root.gui_get_focus_owner())
+	_check(not deck.menu_open() and tree.root.gui_get_focus_owner() == deck.more_button and _up_of(deck.more_button) == hud.emblem_spot, "the back key shuts it: the focus is on 「…」 again, with no way up into what is not shown: %s" % tree.root.gui_get_focus_owner())
 	# 运功 the same: its fan takes the focus, the back key gives it back to the medal.
 	var first_exert: Button = deck.slot_of(deck._exert_ids[0]).hit
 	deck.exert_button.grab_focus()
@@ -735,7 +802,7 @@ func _duel(tree: SceneTree) -> void:
 	_check(tree.root.gui_get_focus_owner() == hud.spare_button, "the focus goes to 放过: %s" % tree.root.gui_get_focus_owner())
 	_check(tips.choosing() and tips.at(&"fight_choice") and tips.control_of(&"fight_choice") == hud.downed and tips.rect_of(&"fight_choice").encloses(hud.spare_button.get_global_rect()), "the tip of 了结 / 放过 finds them under the plate: %s" % tips.rect_of(&"fight_choice"))
 	var first: Button = ui._first_battle_button()
-	_check(first != null and hud.spare_button.get_node_or_null(hud.spare_button.focus_neighbor_bottom) == first and deck.first_move_button().get_node_or_null(deck.first_move_button().focus_neighbor_top) == hud.spare_button, "down from the choice to the tiles, up from the moves back to 放过")
+	_check(first != null and hud.spare_button.get_node_or_null(hud.spare_button.focus_neighbor_bottom) == first and _up_of(hud.spare_button) == hud.emblem_spot and hud.emblem_spot.get_node_or_null(hud.emblem_spot.focus_neighbor_bottom) == hud.spare_button and deck.first_move_button().get_node_or_null(deck.first_move_button().focus_neighbor_top) == hud.spare_button, "down from the choice to the tiles, up from the moves back to 放过, and over it the mode's word")
 	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.flow_button.disabled, "「战」 stays in its place, dimmed, while the choice waits")
 	var dimmed: bool = true
 	for button: Button in deck.move_buttons.values():

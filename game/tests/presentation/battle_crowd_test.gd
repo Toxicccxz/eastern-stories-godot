@@ -23,6 +23,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var opening: int = BattlePace.opening
 	var knockout: int = BattlePace.after_knockout
 	await _marks(tree)
+	await _stopped_for_another(tree)
 	await _fight_of_four(tree)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
@@ -149,6 +150,50 @@ func _marks(tree: SceneTree) -> void:
 	hud.present(_melee([&"n1", &"n2"], [], {}, &"e3"), flow)
 	hud._process(0.016)
 	_check(crowd.crowded() and crowd.mark_of(&"n1").came_at < 0.0 and crowd.mark_of(&"n2").came_at > 0.0, "a third joins a fight of two: only they arrive")
+	hud.free()
+
+
+## 连战 stops for one the player does not aim at (three against them): the stop's mark stands at that
+## one's bar, not over the one on the plate, and a press on the slip by 「战」 asks for them.
+func _stopped_for_another(tree: SceneTree) -> void:
+	var hud := BattleHud.new()
+	hud.deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	hud.crowd.head_of = func(id: StringName) -> Variant: return _heads.get(id)
+	hud.crowd.feet_of = func(id: StringName) -> Variant: return (_heads[id] + Vector2(0, 150)) if _heads.has(id) else null
+	_heads = {&"n1": Vector2(700, 300), &"n2": Vector2(860, 280), &"n3": Vector2(1010, 310)}
+	var asked: Array[StringName] = []
+	hud.target_requested.connect(func(id: StringName) -> void: asked.append(id))
+	var p: BattlePresentationProjection = _melee([&"n1", &"n2", &"n3"], [])
+	var flow := CombatBattleFlow.new()
+	flow.available = true
+	flow.waiting = true
+	# [reason, who, called at their bar, an alarm, the plate foe's mark, can be pressed]
+	for row: Array in [
+		[&"special", &"n3", &"n3", true, &"", true], [&"heavy", &"n2", &"n2", true, &"", true], [&"exposed", &"n3", &"n3", false, &"", true],
+		[&"heavy", &"n1", &"", false, &"danger", false], [&"exposed", &"n1", &"", false, &"exposed", false], [&"low", &"n3", &"", false, &"", false],
+	]:
+		flow.reason = row[0]
+		flow.actor_id = row[1]
+		hud.present(p, flow)
+		hud._process(0.016)
+		var slip: BattleHudDeck.Hit = hud.deck._slip
+		_check(hud.crowd.called == row[2] and hud.crowd.called_alarm == row[3] and hud.under.mark == row[4], "%s of %s: the mark stands on the one it is about: '%s' %s, the plate's '%s'" % [row[0], row[1], hud.crowd.called, hud.crowd.called_alarm, hud.under.mark])
+		_check(slip.visible and slip.disabled != row[5] and slip.tooltip_text.contains("选为目标") == row[5], "%s of %s: the slip %s: %s" % [row[0], row[1], "makes them the target" if row[5] else "only says why", slip.tooltip_text.replace("\n", " | ")])
+	flow.reason = &"special"
+	flow.actor_id = &"n3"
+	hud.present(p, flow)
+	hud.deck._slip.pressed.emit()
+	_check(asked == ([&"n3"] as Array[StringName]), "pressed: the one it stopped for is asked for: %s" % [asked])
+	# While the blows are told nothing calls; one who cannot be aimed at is not offered.
+	hud.set_way(1.0)
+	hud.present(p, flow)
+	_check(hud.crowd.called.is_empty(), "while the blows are told no mark calls")
+	hud.set_way(0.0)
+	p.participant(&"n3")._targetable = false
+	hud.present(p, flow)
+	_check(hud.deck._slip.visible and hud.deck._slip.disabled, "one who cannot be struck: the slip only says why")
 	hud.free()
 
 

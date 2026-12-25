@@ -154,6 +154,11 @@ func read_new(
 	return read
 
 
+## Whether `line` is one of those said as this fight began.
+func opened_with(line: BattleNarrationLine) -> bool:
+	return _opening.has(line)
+
+
 ## What was said as the fight began, then kill_ob()'s warnings in HIR red
 ## (CombatEncounterCoordinator.note_opening()).
 static func opening_lines(coordinator: CombatEncounterCoordinator, encounter_id: StringName) -> Array[BattleNarrationLine]:

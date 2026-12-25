@@ -1222,7 +1222,7 @@ func _tell_hud(lines: Array[BattleNarrationLine]) -> void:
 		return
 	var line: BattleNarrationLine = lines.back()
 	var shown: BattleNarrationLine = BattleNarrationLine.new(line.summary, -1, line.color) if line.has_summary else line
-	hud.tell(_fitted(shown, hud.report, hud.report.size.x).rich_text())
+	hud.tell(_fitted(shown, hud.report, hud.report.size.x).rich_text(), _reader.opened_with(line))
 
 
 ## The line cut short with an ellipsis so that it and its damage fit `width` (the row's

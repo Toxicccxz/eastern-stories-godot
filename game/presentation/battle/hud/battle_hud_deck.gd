@@ -29,6 +29,8 @@ signal strategy_requested(strategy: int)
 signal holds_requested(on: bool)
 signal speed_requested
 signal log_requested
+## The slip of 连战's stop was pressed: the one it stopped for, to be the target.
+signal target_requested(participant_id: StringName)
 
 enum Kind { MOVE, SPECIAL, EXERT, STANCE, ORDER, SMALL, WAR, MORE }
 
@@ -139,9 +141,15 @@ var _request_id: StringName = &""
 var _more_box: PanelContainer
 var _more_list: VBoxContainer
 var _prompt_box: PanelContainer
-var _slip: BattleHudPlate.Tip
+var _slip: Hit
+## Whom a press on the slip makes the target (&"": it only says why).
+var _slip_pick: StringName = &""
 ## What stands over the moves and is reached from them by the up key (wire_above()).
 var _above: Button
+## What stands over everything here (the mode's word: BattleHud.emblem_spot); null: nothing.
+var _over: Control
+## Where the keys' place last was among the slots.
+var _held_id: StringName = &""
 
 
 ## One thing of the deck: a tile or a medal, with the button that takes its press.
@@ -220,8 +228,11 @@ func _init() -> void:
 	_prompt_box.add_child(prompt)
 	prompt.confirmed.connect(_on_prompt_answered.bind(true))
 	prompt.cancelled.connect(_on_prompt_answered.bind(false))
-	_slip = BattleHudPlate.Tip.new()
+	_slip = Hit.new()
 	_slip.name = "ReasonSlip"
+	_slip.disabled = true
+	_slip.focus_mode = Control.FOCUS_NONE
+	_slip.pressed.connect(func() -> void: target_requested.emit(_slip_pick))
 	_slip.position = SLIP_AT - Vector2(20, 30)
 	_slip.size = Vector2(40, 60)
 	_slip.visible = false
@@ -332,6 +343,7 @@ func _slot(id: StringName, kind: int, at: Vector2) -> Slot:
 	slot.hit.mouse_entered.connect(_point.bind(id))
 	slot.hit.mouse_exited.connect(_unpoint.bind(id))
 	slot.hit.focus_entered.connect(_point.bind(id))
+	slot.hit.focus_entered.connect(func() -> void: _held_id = id)
 	slot.hit.focus_exited.connect(_unpoint.bind(id))
 	_slots.append(slot)
 	_by_id[id] = slot
@@ -672,11 +684,24 @@ func set_flow(label: String, enabled: bool = true, running: bool = false) -> voi
 		_refresh_war(slot)
 
 
-## Why 连战 stopped (null or not about anything: no slip).
-func set_reason(told: BattleFlowReason) -> void:
+## Why 连战 stopped (null or not about anything: no slip). `pick`: the one it stopped for while the
+## player aims at another — a press on the slip makes them the target (`pick_name`: as its hover
+## names them), and the keys' way leads over it; &"": the slip only says why.
+func set_reason(told: BattleFlowReason, pick: StringName = &"", pick_name: String = "") -> void:
 	_reason = told if told != null and told.about else null
+	if _reason == null:
+		pick = &""
 	_slip.visible = _reason != null
 	_slip.tooltip_text = "" if _reason == null else "%s\n%s" % [_reason.stamp, _reason.note]
+	if not pick.is_empty():
+		_slip.tooltip_text += "\n" + BattleWords.pick_line(pick_name)
+	if pick == _slip_pick:
+		return
+	_slip_pick = pick
+	_slip.disabled = pick.is_empty()
+	_slip.mouse_default_cursor_shape = Control.CURSOR_ARROW if pick.is_empty() else Control.CURSOR_POINTING_HAND
+	_slip.focus_mode = Control.FOCUS_NONE if pick.is_empty() else Control.FOCUS_ALL
+	_wire_focus()
 
 
 ## The blows are being told: the tiles sink out of their way (`share`: 0 up … 1 away).
@@ -868,6 +893,16 @@ func first_action_button() -> Button:
 		if slot.kind == Kind.SPECIAL:
 			return slot.hit
 	return exert_button
+
+
+## Where the keys go back to from what stands over the deck: the slot they left, else the first move
+## (an order when there is none).
+func way_back() -> Button:
+	var held: Slot = _by_id.get(_held_id)
+	if held != null and held.hit.is_visible_in_tree():
+		return held.hit
+	var first: Button = first_move_button() if not _move_order.is_empty() else first_action_button()
+	return first if first != null else log_button
 
 
 ## The battle's own focus (the first move when the fight waits): no pointing.
@@ -1145,6 +1180,12 @@ func _draw_slip() -> void:
 	draw_rect(box, fill)
 	draw_rect(Rect2(box.position, Vector2(32, 26)), fill.lightened(0.1))
 	draw_rect(box.grow(-3.0), Color(LIGHT, 0.5), false, 1.0)
+	if not _slip_pick.is_empty():
+		# It can be pressed: a gold edge, bright under the pointer or the keys.
+		var at_it: bool = _slip.is_hovered() or _slip.has_focus()
+		draw_rect(box.grow(2.0), GOLD_PALE if at_it else GOLD, false, 2.0)
+		if _slip.has_focus():
+			draw_rect(box.grow(6.0), UiPalette.FOCUS, false, 2.0)
 	if worded() and _reason.stamp.length() <= 2:
 		for index: int in _reason.stamp.length():
 			var one: String = _reason.stamp[index]
@@ -1252,10 +1293,20 @@ func wire_above(button: Button) -> void:
 	_wire_focus()
 
 
+## Up from everything that has nothing over it to `control` (the mode's word); null: it stops there.
+func wire_over(control: Control) -> void:
+	if control == _over:
+		return
+	_over = control
+	_wire_focus()
+
+
 ## Left and right along the row (the 绝招's lowest line, the stance in use, the moves, the
 ## orders, 「战」, 「…」), its ends stop; up and down within the 绝招's block, among the
 ## stances, from 「战」 to the small medals over it, from 运功 to its fan and from 「…」 to its
-## list while they are open; up from the moves to what stands over them (wire_above()). In a
+## list while they are open; up from the moves to what stands over them (wire_above()), from
+## whatever has nothing over it to the mode's word (wire_over()); a stop's slip stands before
+## 「战」 while a press on it changes the target. In a
 ## fight without 「战」 its small medals stand in the row themselves.
 func _wire_focus() -> void:
 	var row: Array[Hit] = []
@@ -1293,6 +1344,8 @@ func _wire_focus() -> void:
 	for index: int in mini(orders.size(), 3):
 		row.append(orders[index].hit)
 	if war_stands:
+		if not _slip_pick.is_empty():
+			row.append(_slip)
 		row.append(war.hit)
 	else:
 		# Nothing else leads to the small medals round its place.
@@ -1300,9 +1353,12 @@ func _wire_focus() -> void:
 			row.append(slot.hit)
 	if more_button != null:
 		row.append(more_button as Hit)
+	var all: Array[Hit] = [_slip]
 	for slot: Slot in _slots:
+		all.append(slot.hit)
+	for hit: Hit in all:
 		for side: StringName in [&"focus_neighbor_left", &"focus_neighbor_right", &"focus_neighbor_top", &"focus_neighbor_bottom"]:
-			slot.hit.set(side, slot.hit.get_path_to(slot.hit))
+			hit.set(side, hit.get_path_to(hit))
 	for index: int in row.size():
 		if index > 0:
 			row[index].focus_neighbor_left = row[index].get_path_to(row[index - 1])
@@ -1359,6 +1415,15 @@ func _wire_focus() -> void:
 	if _above != null and is_instance_valid(_above):
 		for slot: Slot in moves:
 			slot.hit.focus_neighbor_top = slot.hit.get_path_to(_above)
+	if _over != null and is_instance_valid(_over):
+		# Up from whatever has nothing over it here (an open fan is its own place).
+		var tops: Array[Hit] = [_slip]
+		for slot: Slot in _slots:
+			if slot.kind != Kind.EXERT:
+				tops.append(slot.hit)
+		for hit: Hit in tops:
+			if hit.focus_neighbor_top == hit.get_path_to(hit):
+				hit.focus_neighbor_top = hit.get_path_to(_over)
 
 
 static func _chain(slots: Array[Slot], back: StringName, on: StringName) -> void:
