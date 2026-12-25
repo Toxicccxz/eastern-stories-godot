@@ -126,6 +126,15 @@ difunto emperador · 山门 el Portal · 黑冠 gorro negro · 笔 (a writing br
 绞盘 torno · 丹房 cuarto de elixires · 大案 mesa larga · 寻剑原令 «Buscar la espada sin molestar a una sola
 casa».
 
+Settled in the third review: 拍 turno, never pulso or tiempo · 回合 ronda, never asalto · 普通招式 / 招
+movimiento, golpe in talk; técnica only for 技 and 绝招 · 重招 golpe pesado (the label Pesado), never
+fuerte · 破绽 hueco, never brecha · 招架 parada, 闪避 esquiva · 「连」「挡」「蓄」 as a term Cadena, Bloqueo,
+Espera; in a sentence la cadena, el bloqueo in lower case · 激发 activar (un arte activado), never
+aplicar · 收眼 / 收眼诀 cerrar la vista, never sellar · 护法 (晚月庄) Guardián / Guardiana · 验功簿
+registro de pruebas · 梅花几 mesita de flor de ciruelo · 南门 la puerta sur in a sentence; Puerta Sur only
+in Plaza de la Puerta Sur. A disciple speaking of their own master says Shifu, no article. A map
+label «cosa · verbo» is all lower case but for proper names (pozo · sacar agua).
+
 **Never let two terms collide:** 内力 ≠ 内功, 师父 ≠ 掌门, 大侠 ≠ 英雄 (héroe).
 
 ## Grammar
@@ -216,9 +225,11 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
   a mother to her children: ¡Os dije que no fuerais!; an elder to juniors; enemies; the Wind City's
   people to «vosotros, los de fuera»; the narration's «Guo Cheng y tú abristeis»), with os, vuestro
   and -áis/-éis/-ad (sentaos, not sentados). A group each one of whom is usted keeps **ustedes**, as
-  in Spain (a host to guests, a street seller, «Han venido de lejos, señores» at the assembly).
+  in Spain (a host to guests, a street seller, a street performer to the crowd: ¡Miren bien!, «Han
+  venido de lejos, señores» at the assembly).
 * **the perfect tense** for what has just happened, in speech and in the moment's notices, with no
-  time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!
+  time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!,
+  No se ha podido guardar.
   Narration, the journal, quest records, memories and anything dated keep the preterite.
 * **words**: 桃 tree and wood melocotonero, the fruit melocotón, a valley of them melocotoneros; afuera / adentro → fuera / dentro
   (idioms keep theirs: puertas adentro, más adentro); plata meaning money → dinero (plata meaning
@@ -227,7 +238,10 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
   lastimar → hacer daño, ir / venir por (to fetch) → ir / venir a por, entrar a → entrar en, el piso
   (the floor) → el suelo, abarrotes → ultramarinos, nomás → solo, me dicen (my name) → me llaman,
   apurado / no se apura (hurried) → apresurado / tiene prisa / no admite prisas, a person who voltea
-  se vuelve; an unfinished time (hoy, este año, todavía no) takes the perfect tense. agarrar, mamá /
+  se vuelve; an unfinished time (hoy, este año, todavía no) takes the perfect tense; from the third
+  (2026-12-24): dar(se) vuelta → dar(se) la vuelta, hacia adelante → hacia delante, afectar algo →
+  afectar a algo, está por caer → está a punto de caer, acomodarse a hairpin → colocársela, halar →
+  tirar, Qué bueno que → Menos mal que / Me alegro de que. agarrar, mamá /
   papá, señorita, carro, vereda, jugo (a plant's) and voltear a pot are Spain's too.
 * **the never list** drops vosotros, os, coger and vale (Spain's own words: write none of them in as
   a habit, though: no vale as «okay» in a historical novel) and adds durazno, frijol, chiquita, abarrotes and nomás;

@@ -136,6 +136,28 @@ zhang never take an s) · 时辰: in the text the Portuguese time (子时 meia-n
 dupla only in the codex. No HP or MP: the HUD writes Essência / Qi / Espírito / Pot. / Nív. Qi is
 capitalised in every sentence.
 
+Settled in the third review (2026-12-24): 拍 turno, 半拍 meio turno, never tempo · 招架 the stat parada ·
+招 golpe or movimento, 绝招 golpe especial · 破绽 brecha · 露空 exposto · 收劲 Recompor a guarda · 法术
+Misticismo · 死斗 duelo mortal · 「连」「挡」「蓄」 as a term Cadeia, Defesa, Espera · 开眼 abrir a visão,
+收眼 fechar a visão, never selar; 收眼诀 the art Selo da visão, 开眼诀 fórmula · 寂识 Sentido do silêncio ·
+尺 chi, 寸 cun, never pé or dedo · 官道 estrada real, never oficial or imperial; 青石官道 Estrada real de
+pedra azul · 镖局 agência de escolta; 振远镖局 as Escoltas do Longo Caminho · 武选司 Seção de Seleção
+Militar · 账房 contadoria · 草堂 salão de palha · 内书房 escritório interno · 通铺 camastro comum · 油纸
+papel oleado · 潭子 lagoinha · 梅花几 mesinha de flor de ameixeira · 护法 guardião / guardiã · 朝奉
+avaliador · 大秦人 a gente de Daqin · 鬼 fantasma, masculine whoever it was. 江湖 as the journal's heading
+is Jianghu.
+
+* A disciple speaking of their own master says Shifu, no article («Shifu mandou...»); narration to
+  the player says seu Shifu.
+* A name for the player that changes with gender (discípulo, sobrinho, irmão mais velho, guardião)
+  always takes `{jogador:…|…}`, in speech too.
+* A map label «coisa · verbo» is all lower case but for proper names (poço · tirar água). Ala leste,
+  salão principal and salão dos fundos are lower case inside a sentence; a city's gates are not
+  (Portão Norte).
+* The name of a move or of a topic to ask about: "..." in narration and in goals, '...' inside a said
+  line, never left bare. A requirement line keeps every part: «[Ouvir o vento]
+  {jogador:Discípulo|Discípula} da Escola Rebelde, 18 anos, Arte rebelde 40.»
+
 **Never let two terms collide:** 内力 ≠ 内功, 师父 ≠ 掌门, 大侠 ≠ 英雄 (herói), 神 ≠ 魂 ≠ 鬼, 法力 ≠ 灵力,
 回合 ≠ 手.
 

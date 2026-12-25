@@ -988,15 +988,33 @@ func _allies_join(encounter: CombatEncounter) -> void:
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	var bindings: Array[CombatSliceCharacterBinding] = session.encounter_combat_bindings(encounter)
 	coordinator.resolution().admit(bindings, CombatTacticalExecutionResult.new(CombatTacticalExecutionResult.Outcome.APPLIED).with_allies(allies))
-	var told: Array[String] = []
+	# Those of one name share one line, their count after it, as the foes' 看起来X（×N）想杀死你 does
+	# (DECISIONS「帮手进场合一行」): six riders told it six times.
+	var order: Array[String] = []
+	var counts: Dictionary[String, int] = {}
 	for ally_id: StringName in allies:
 		if encounter.participant_for(ally_id) != null:
 			var npc: NpcRuntimeState = _map.npcs.find_resident_npc(ally_id)
 			if npc != null:
-				# TRANSLATORS: one who fights beside the player ({npc}) comes into the fight.
-				told.append(TranslationServer.translate("{npc}拔刀上前，和你并肩而立！").format({"npc": TranslationServer.translate(npc.definition().display_name)}))
+				var shown: String = TranslationServer.translate(npc.definition().display_name)
+				if not counts.has(shown):
+					order.append(shown)
+					counts[shown] = 0
+				counts[shown] += 1
+	var told: Array[String] = []
+	for shown: String in order:
+		told.append(arrival_line(shown, counts[shown]))
 	if not told.is_empty():
 		_map.hud().append_log_lines(told, true)
+
+
+## What is told as `count` of the name `shown` come into the player's fight on their side.
+static func arrival_line(shown: String, count: int = 1) -> String:
+	if count <= 1:
+		# TRANSLATORS: one who fights beside the player ({npc}) comes into the fight, armed or bare-handed.
+		return TranslationServer.translate("{npc}抢上前来，和你并肩而立！").format({"npc": shown})
+	# TRANSLATORS: several of one name ({npc}, {n} of them) who fight beside the player come into the fight.
+	return TranslationServer.translate("{npc}（×{n}）抢上前来，和你并肩而立！").format({"npc": shown, "n": count})
 
 
 ## Whether `npc` comes in on the player's side as a fight opens where the player stands

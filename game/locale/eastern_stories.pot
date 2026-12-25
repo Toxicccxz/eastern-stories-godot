@@ -12163,9 +12163,14 @@ msgstr ""
 msgid "%s突然转过头来瞪你一眼。"
 msgstr ""
 
-#. one who fights beside the player ({npc}) comes into the fight.
+#. one who fights beside the player ({npc}) comes into the fight, armed or bare-handed.
 #: runtime/world/map/world_map_hostilities.gd
-msgid "{npc}拔刀上前，和你并肩而立！"
+msgid "{npc}抢上前来，和你并肩而立！"
+msgstr ""
+
+#. several of one name ({npc}, {n} of them) who fight beside the player come into the fight.
+#: runtime/world/map/world_map_hostilities.gd
+msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
 msgstr ""
 
 #: runtime/world/map/world_map_npc_life.gd

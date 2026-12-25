@@ -27,7 +27,7 @@ Accent is words and grammar first. The only spellings allowed are `'em`, `ya`, `
 | 0 | narration, codex, UI, most people | ordinary contractions |
 | 1 | waiter, friends, children, the Late Moon girls, Guanbei labourers | gonna/wanna, one a sentence |
 | 2 | bandits, toughs, drunks, gamblers, jailers | ain't, `'em`, `ya`, dropped g |
-| F | monks, Daoists, officials, scholars, eunuchs, ronin, Liu Chunfeng | no contractions at all |
+| F | monks and nuns (Jilian, Longruo, Xuanzhao), Daoists, officials, scholars, eunuchs, ronin and Shizu, Liu Chunfeng | no contractions at all |
 
 Foreigners (Daqin) leave words out but make no mistakes: "I speak three tongues. None of them well."
 Address: 客官 sir / traveler · 施主 Benefactor · 老衲 this old monk · 贫道 this poor Daoist · 在下, 俺, 老子 I ·
@@ -82,6 +82,10 @@ the Heaven-Defier (侮天鬼).
 师父 Shifu · 掌门 Master (a title: Master Liu) · 师兄/师妹 Senior Brother / Junior Sister · 长老 Elder ·
 小哥 young sir · a monk is Master Xuanzhi to others, Shifu to his own disciples · 师姐 Big Sister from a child, Senior Sister otherwise ·
 江湖 jianghu · 武林 wulin · 手 (a fight's turn) beat · money wen · distance li.
+Settled in the third round with Muse (2026-12-24): 师父 is Shifu in every mouth, the narration's "your Shifu" too, never
+"your master" · 师姑 / 师伯 / 师叔, a woman, Martial Aunt · 拍 beat and 招 move in a teacher's speech as on the buttons ·
+激发 (a skill) Apply, not equip / enable / activate · 掌柜的 the boss, from his own shopboy · 阵眼 the Heart of the Array ·
+收眼 Close Sight · 守灯 Tending the Lamp · 研刀房 Polishing Room · 账房 counting room · 东厢 East Wing · 青石官道 the Bluestone Road.
 No HP or MP. The HUD may shorten to ESS / QI / SPI / POT / Lv.; every number's hover says the full word,
 and reward lines always write it out ("Potential +12").
 
