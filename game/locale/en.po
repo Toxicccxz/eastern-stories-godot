@@ -54837,7 +54837,7 @@ msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministry of War · Official Road Works · No Idlers"
 
 msgid "战斗：按住看招名"
-msgstr "Battle: Hold for Move Names"
+msgstr "Battle: Names (Hold)"
 
 msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍，各人头像下的菱格就是；你打出一招就结算一拍，接着轮到对手。"
 msgstr "During a fight the world stops, and each round waits for your move. In a round you have two beats, and your opponent one or two depending on skill: the diamonds under each portrait show them. Each move you play resolves one beat, and then it's your opponent's turn."

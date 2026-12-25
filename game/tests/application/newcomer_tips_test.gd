@@ -637,6 +637,24 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_check(coach.shown_tip() == &"fight_ring" and not over_blow and battle.awaits_move(), "克制 at the next move choice, nothing over the blow: %s" % coach.shown_tip())
 	await _frames(tree, 3)
 	_check(light.hole().encloses(hud.tip_part(&"fight_ring")[0]), "the tiles, under their four seals, lit: %s" % light.hole())
+	# The step speaks of the seal over the foe's head: its words stand beside the seal, wherever
+	# the foe's head is on the screen.
+	var seal: Rect2 = hud.tip_reads(&"fight_ring")
+	_check(seal.has_area() and not coach.card_rect().intersects(seal), "克制's words keep off the seal they speak of: %s / %s" % [coach.card_rect(), seal])
+	var room := Rect2(16, 16, 1248, 688)
+	var card := Vector2(360, 120)
+	_check(TipCoach.beside(Vector2(460, 88), card, Rect2(800, 150, 48, 48), room) == Vector2(800 - TipCoach.CARD_GAP - 360, 88), "a seal under the words' right end: they stand to its left")
+	_check(TipCoach.beside(Vector2(460, 88), card, Rect2(470, 150, 48, 48), room) == Vector2(518 + TipCoach.CARD_GAP, 88), "under their left end: to its right")
+	_check(TipCoach.beside(Vector2(460, 88), card, Rect2(900, 150, 48, 48), room) == Vector2(460, 88) and TipCoach.beside(Vector2(460, 88), card, Rect2(), room) == Vector2(460, 88), "a seal clear of them, or none: they stay")
+	_check(TipCoach.beside(Vector2(460, 88), card, Rect2(300, 150, 700, 48), room) == Vector2(460, 88), "no room on either side: they stay")
+	# (On the screen: a seal put under the words, and they are beside it the next frame.)
+	var real: TipFight = coach._fight
+	var put := SealUnder.new(ui)
+	put.seal = Rect2(coach.card_rect().end - Vector2(60, 40), Vector2(48, 48))
+	coach._fight = put
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"fight_ring" and not coach.card_rect().intersects(put.seal) and room.encloses(coach.card_rect()), "a seal under the words on the screen: they step aside: %s / %s" % [coach.card_rect(), put.seal])
+	coach._fight = real
 	# Esc tapped: the shell's pause; the step is back after it, unlearned.
 	tree.root.push_input(_bound(&"pause_game", true))
 	await _frames(tree, 2)
@@ -1149,6 +1167,14 @@ func _test_key_word(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	NewcomerTips.learn(&"told")
 	DialogueAuto.on = auto
 	GameContent.catalog().pacing().feel = feel
+
+
+## A fight whose foe's seal stands where the test puts it.
+class SealUnder extends TipFight:
+	var seal := Rect2()
+
+	func reads(_target: StringName) -> Rect2:
+		return seal
 
 
 ## The shell's part the menu asks of its host (GameMenu.HOST_GROUP): 系统 is the pause.

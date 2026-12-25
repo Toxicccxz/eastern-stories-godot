@@ -90,6 +90,15 @@ func rect_of(target: StringName) -> Rect2:
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
 
 
+## What a tip about `target` speaks of besides the part it points at (BattleHud.tip_reads()),
+## or an empty rectangle.
+func reads(target: StringName) -> Rect2:
+	var battle: BattlePresentationController = panel()
+	if battle == null or not battle.is_visible_in_tree():
+		return Rect2()
+	return battle.hud.tip_reads(target)
+
+
 ## The control `target` is, or null (not on the screen now).
 func control_of(target: StringName) -> Control:
 	var battle: BattlePresentationController = panel()

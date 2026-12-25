@@ -764,6 +764,15 @@ func tip_part(target: StringName) -> Array:
 	return [rect if control != null else Rect2(), control]
 
 
+## What a tip about `target` speaks of besides the part it points at, on the screen (an empty
+## rectangle: nothing): the tip's words keep off it. The ring's tip says to watch the seal over
+## the foe's head.
+func tip_reads(target: StringName) -> Rect2:
+	if target == &"fight_ring" and under.head_shown and under.seal_wanted and not under.quiet:
+		return get_global_transform() * under.seal_rect()
+	return Rect2()
+
+
 ## Whether `control` is one of the controls a tip's `target` names: any of the tiles for the
 ## moves, any of the three for the stances (they are no one container's children), else the
 ## part tip_part() answers or something in it.

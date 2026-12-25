@@ -54641,7 +54641,7 @@ msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministerio de Guerra · camino real · prohibido el paso a curiosos"
 
 msgid "战斗：按住看招名"
-msgstr "Combate: mantener para ver nombres"
+msgstr "Combate: ver nombres"
 
 msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍，各人头像下的菱格就是；你打出一招就结算一拍，接着轮到对手。"
 msgstr "En combate el mundo se detiene y la ronda espera tu movimiento. Cada ronda tienes dos turnos, y el rival uno o dos según su destreza: son los rombos bajo el retrato de cada uno. Cada movimiento que haces resuelve un turno, y luego le toca al rival."
