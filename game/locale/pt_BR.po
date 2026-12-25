@@ -10270,7 +10270,7 @@ msgid "每次练习耗 {mana} 点法力、{sen} 点神。心神一乱会变出{n
 msgstr "Cada prática custa {mana} de Poder arcano e {sen} de Espírito. Se a mente vacila, surge uma criatura ({npcs}) que ataca você de imediato, e enquanto ela viver você não pode praticar de novo. Se você a matar com as próprias mãos, {skill} melhora; se outro a matar, você desmaia."
 
 msgid "或"
-msgstr " ou"
+msgstr " ou "
 
 msgid "需要先学会基本咒文，法力才能增长。"
 msgstr "Você precisa aprender primeiro Encantamentos básicos para que o Poder arcano possa crescer."
@@ -54879,8 +54879,8 @@ msgstr "{why} (agora {have})"
 msgid "{npc}现在不教你这一门"
 msgstr "{npc}{:o} agora não te ensina esta arte"
 
-msgid "和{basic}一样高了：{basic}先往上，它才练得动"
-msgstr "No nível de {basic}{:o}: para praticar, eleve {basic}{:o}"
+#~ msgid "和{basic}一样高了：{basic}先往上，它才练得动"
+#~ msgstr "No nível de {basic}{:o}: para praticar, eleve {basic}{:o}"
 
 msgid "还没激发：到武学页激发了才练得动"
 msgstr "Ainda sem ativar: ative na página Artes para praticar"
@@ -55177,8 +55177,8 @@ msgstr "As artes especiais ativadas podem ser praticadas na página Artes, gasta
 msgid "请教、练习、打坐、冥思、修行都是一块牌按到底：牌上写着练到哪里，要花工夫的旁边还写着约要多久。精、气、神不够了就自己歇一歇，回满了接着练；周围太平，一眨眼就练完，不太平就在原地歇着，有人来会把你惊起。停下来都会告诉你为什么。"
 msgstr "Aprender, Praticar, Meditar, Contemplar e Cultivar são, cada um, uma placa só, que se pressiona uma vez: ela diz até onde você vai e, quando leva tempo, ao lado está quanto, mais ou menos. Quando faltam Essência, Qi ou Espírito, você descansa por conta própria e continua quando enchem. Se tudo estiver tranquilo, acaba em um piscar de olhos; se não estiver, você descansa ali mesmo, e quem chegar faz você se levantar de um salto. Sempre que você para, dizem a você por quê."
 
-msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
-msgstr "Depois de aprender Neigong básico e ativar sobre ele um neigong especial, você pode Meditar: isso gasta Qi e o refina em Força interior, que fica guardada. Se continuar meditando além do limite, o limite sobe aos poucos; até onde pode subir depende do nível do Neigong básico. Na página Artes, uma placa só leva você até onde dá por enquanto; as artes que exigem certo máximo de Força interior ficam trancadas na página Aprender, e a placa embaixo da tranca leva você exatamente ao número que elas pedem."
+#~ msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
+#~ msgstr "Depois de aprender Neigong básico e ativar sobre ele um neigong especial, você pode Meditar: isso gasta Qi e o refina em Força interior, que fica guardada. Se continuar meditando além do limite, o limite sobe aos poucos; até onde pode subir depende do nível do Neigong básico. Na página Artes, uma placa só leva você até onde dá por enquanto; as artes que exigem certo máximo de Força interior ficam trancadas na página Aprender, e a placa embaixo da tranca leva você exatamente ao número que elas pedem."
 
 msgid "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
 msgstr "Uma arte ativada se pratica aqui: não gasta Potencial e vai no máximo até o nível da arte básica que ela tem por baixo. A placa diz até que nível você chega e quanto tempo leva, mais ou menos; pressione uma vez e você chega lá de um fôlego só, descansando por conta própria quando se cansa."
@@ -55188,3 +55188,24 @@ msgstr "Meditar refina o Qi em Força interior. Se continuar meditando além do 
 
 msgid "有限时的差事在身，不自己歇：要歇就点「歇到回满」"
 msgstr "Encargo com prazo: você não descansa por conta própria; use \"Repouso pleno\""
+
+msgid "练习越不过{basic}：{basic}先往上，它才练得动"
+msgstr "A prática não passa de {basic}{:o}: eleve antes {basic}{:o}"
+
+msgid "打坐：先把内力上限坐上去"
+msgstr "Meditar: eleve primeiro a Força interior máxima"
+
+msgid "冥思：先把法力上限坐上去"
+msgstr "Contemplar: eleve primeiro o Poder arcano máximo"
+
+msgid "再往上：{why}"
+msgstr "Acima disso: {why}"
+
+msgid "随时可能变出{npcs}：一来就停"
+msgstr "A qualquer momento pode surgir uma criatura ({npcs}), e aí a prática para"
+
+msgid "带的水只够练到这里：喝过水再接着来。"
+msgstr "Sua água só dá até aqui: beba e continue."
+
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
+msgstr "Depois de aprender Neigong básico e ativar sobre ele um neigong especial, você pode Meditar: isso gasta Qi e o refina em Força interior, que fica guardada. Se continuar meditando além do limite, o limite sobe aos poucos; até onde pode subir depende do nível do Neigong básico. Na página Artes, uma placa só leva você até onde dá por enquanto; as artes que exigem certo máximo de Força interior ficam trancadas na página Aprender: aponte para a tranca e, embaixo dela, aparece a placa de meditar; ao chegar ao número que elas pedem, a tranca se abre."

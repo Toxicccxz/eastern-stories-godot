@@ -54789,8 +54789,8 @@ msgstr "Requiere {why} (ahora {have})"
 msgid "{npc}现在不教你这一门"
 msgstr "{npc}{:el} no te enseña este arte por ahora"
 
-msgid "和{basic}一样高了：{basic}先往上，它才练得动"
-msgstr "Ya al nivel de {basic}: para practicarlo, sube {basic}"
+#~ msgid "和{basic}一样高了：{basic}先往上，它才练得动"
+#~ msgstr "Ya al nivel de {basic}: para practicarlo, sube {basic}"
 
 msgid "还没激发：到武学页激发了才练得动"
 msgstr "Sin activar: actívalo en Artes"
@@ -55090,11 +55090,32 @@ msgstr "Las artes especiales activadas pueden practicarse en la página Artes, g
 msgid "请教、练习、打坐、冥思、修行都是一块牌按到底：牌上写着练到哪里，要花工夫的旁边还写着约要多久。精、气、神不够了就自己歇一歇，回满了接着练；周围太平，一眨眼就练完，不太平就在原地歇着，有人来会把你惊起。停下来都会告诉你为什么。"
 msgstr "Aprender, practicar, meditar, contemplar y cultivar son cada uno una sola tablilla que se pulsa una vez: dice hasta dónde llegas y, si lleva tiempo, al lado pone cuánto, más o menos. Cuando faltan Esencia, Qi o Espíritu descansas por tu cuenta y sigues al llenarse. Si todo está tranquilo, terminas en un abrir y cerrar de ojos; si no, descansas ahí mismo, y quien venga te hará levantarte de un salto. Siempre que te detienes, te dicen por qué."
 
-msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
-msgstr "Tras aprender Neigong básico y aplicarle un neigong especial, puedes meditar: gasta Qi y lo refina en Fuerza interior almacenada. Si sigues meditando pasado el tope, el tope sube poco a poco; hasta dónde llega depende del nivel del Neigong básico. En la página Artes, una sola tablilla te lleva hasta donde se puede por ahora; las artes que exigen cierto máximo de Fuerza interior están bajo llave en la página Aprender, y la tablilla que hay debajo te lleva justo a la cifra que piden."
+#~ msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
+#~ msgstr "Tras aprender Neigong básico y aplicarle un neigong especial, puedes meditar: gasta Qi y lo refina en Fuerza interior almacenada. Si sigues meditando pasado el tope, el tope sube poco a poco; hasta dónde llega depende del nivel del Neigong básico. En la página Artes, una sola tablilla te lleva hasta donde se puede por ahora; las artes que exigen cierto máximo de Fuerza interior están bajo llave en la página Aprender, y la tablilla que hay debajo te lleva justo a la cifra que piden."
 
 msgid "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
 msgstr "Un arte activado se practica aquí: no gasta Potencial y llega como mucho al nivel del arte básico que tiene debajo. La tablilla dice hasta qué nivel llegas y cuánto tarda más o menos; la pulsas una vez y llegas de una sentada, y si te cansas, descansas por tu cuenta."
 
 msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。牌上写着坐到多少、约要多久，按一下就坐到头，累了自己歇。"
 msgstr "Meditar refina el Qi en Fuerza interior. Si sigues meditando pasado el tope, el tope sube; hasta dónde llega depende del Neigong básico. La tablilla dice hasta dónde llegas y cuánto tarda más o menos; la pulsas una vez y llegas hasta el final, y si te cansas, descansas por tu cuenta."
+
+msgid "练习越不过{basic}：{basic}先往上，它才练得动"
+msgstr "La práctica no pasa de {basic}: sube antes {basic}"
+
+msgid "打坐：先把内力上限坐上去"
+msgstr "Meditar: sube primero la Fuerza interior máxima"
+
+msgid "冥思：先把法力上限坐上去"
+msgstr "Contemplar: sube primero el Poder arcano máximo"
+
+msgid "再往上：{why}"
+msgstr "Más allá: {why}"
+
+msgid "随时可能变出{npcs}：一来就停"
+msgstr "En cualquier momento puede aparecer una criatura ({npcs}), y ahí se detiene"
+
+msgid "带的水只够练到这里：喝过水再接着来。"
+msgstr "Tu agua solo alcanza hasta aquí: bebe y sigue."
+
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
+msgstr "Tras aprender Neigong básico y aplicarle un neigong especial, puedes meditar: gasta Qi y lo refina en Fuerza interior almacenada. Si sigues meditando pasado el tope, el tope sube poco a poco; hasta dónde llega depende del nivel del Neigong básico. En la página Artes, una sola tablilla te lleva hasta donde se puede por ahora; las artes que exigen cierto máximo de Fuerza interior están bajo llave en la página Aprender: señala el candado y debajo aparece la tablilla de meditar; al llegar a la cifra que piden, el candado se abre."

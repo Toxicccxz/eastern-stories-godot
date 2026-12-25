@@ -8653,9 +8653,9 @@ msgstr ""
 msgid "负"
 msgstr ""
 
-#. 请教 and 武学 pages, under a school's art that is as high as its basic skill {basic}: practice raises it only once {basic} is higher.
+#. 请教 and 武学 pages, under a school's art that is as high as its basic skill {basic}, or higher: practice takes it no higher than that; {basic} has to rise first.
 #: core/training/practice_lines.gd
-msgid "和{basic}一样高了：{basic}先往上，它才练得动"
+msgid "练习越不过{basic}：{basic}先往上，它才练得动"
 msgstr ""
 
 #. 请教 page, under a school's art pointed at that the player has learned but put to no use (激发, on the 武学 page): practice needs that.
@@ -8718,6 +8718,16 @@ msgstr ""
 msgid "冥思：法力回来了再练"
 msgstr ""
 
+#. 武学 page, under a school's art whose practice wants a higher maximum of 内力 (inner force): 打坐 is what raises it.
+#: core/training/practice_lines.gd
+msgid "打坐：先把内力上限坐上去"
+msgstr ""
+
+#. the same for the maximum of 法力 (mana), which 冥思 raises.
+#: core/training/practice_lines.gd
+msgid "冥思：先把法力上限坐上去"
+msgstr ""
+
 #. 武学 page, under a plate that takes days (「练到 N 级」, 「打坐到 N」): its rests use up food and water, and at its end the player will be about out of both.
 #: core/training/practice_lines.gd
 msgid "这一趟下来又饿又渴：先备好吃的喝的"
@@ -8748,10 +8758,30 @@ msgstr ""
 msgid "歇不得：只够练到 {level} 级"
 msgstr ""
 
+#. the same where the art's own rule stops practice there: {why} is that rule's sentence (你的音律之学修为不够，无法领悟更高深的步玄七诀。).
+#: core/training/practice_lines.gd
+msgid "再往上：{why}"
+msgstr ""
+
+#. 请教 and 武学 pages, under the plate 「练习」 of 茅山道术: any practice may conjure up {npcs} (观想虫或观想兽), which attacks at once, and the run stops there.
+#: core/training/practice_lines.gd
+msgid "随时可能变出{npcs}：一来就停"
+msgstr ""
+
+#. guide.learn paragraphs
+#: core/training/practice_lines.gd ui/world/martial_arts_page.gd data/common/codex.json
+msgid "练习"
+msgstr ""
+
 #. 请教 and 武学 pages, a plate (a button: keep it short) of a school's art: practise it up to level {level}; it costs no potential.
 #: core/training/practice_lines.gd
 msgctxt "plate"
 msgid "练到 {level} 级"
+msgstr ""
+
+#. between two names (观想虫或观想兽): write it with the spaces the language puts around it.
+#: core/training/practice_lines.gd
+msgid "或"
 msgstr ""
 
 #: core/training/practice_lines.gd core/training/training_lines.gd
@@ -9146,6 +9176,11 @@ msgstr ""
 #. the same where the player has no water left: a rest would bring nothing back.
 #: core/training/training_lines.gd
 msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr ""
+
+#. on the 请教 page under what 「请师父安排」 does, and with what it came to: nobody feeds the player here, and the water they carry lasts for the rests up to there only.
+#: core/training/training_lines.gd
+msgid "带的水只够练到这里：喝过水再接着来。"
 msgstr ""
 
 #. continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
@@ -12402,10 +12437,6 @@ msgid "每次练习耗 {mana} 点法力、{sen} 点神。心神一乱会变出{n
 msgstr ""
 
 #: runtime/world/player_martial_arts.gd
-msgid "或"
-msgstr ""
-
-#: runtime/world/player_martial_arts.gd
 msgid "需要先学会基本咒文，法力才能增长。"
 msgstr ""
 
@@ -14523,11 +14554,6 @@ msgstr ""
 #. guide.force paragraphs
 #: ui/world/martial_arts_page.gd data/common/codex.json
 msgid "打坐"
-msgstr ""
-
-#. guide.learn paragraphs
-#: ui/world/martial_arts_page.gd data/common/codex.json
-msgid "练习"
 msgstr ""
 
 #. the 武学谱 card: enable the chosen skill for {use} (剑法, 招架 …).
@@ -29399,7 +29425,7 @@ msgstr ""
 
 #. guide.force paragraphs
 #: data/common/codex.json
-msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
 msgstr ""
 
 #. guide.force paragraphs

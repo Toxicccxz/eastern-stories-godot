@@ -4500,7 +4500,7 @@ msgid "每次练习耗 {mana} 点法力、{sen} 点神。心神一乱会变出{n
 msgstr "Each practice costs {mana} Arcane Power and {sen} Spirit. If your mind wavers you'll conjure a {npcs} that attacks at once, and while it lives you can't practice again. Kill it with your own hands and {skill} improves; if someone else kills it, you pass out."
 
 msgid "或"
-msgstr "or"
+msgstr " or "
 
 msgid "需要先学会基本咒文，法力才能增长。"
 msgstr "You need to learn Basic Incantation before your Arcane Power can grow."
@@ -54985,8 +54985,8 @@ msgstr "{why} (now {have})"
 msgid "{npc}现在不教你这一门"
 msgstr "{npc} won't teach you this art for now"
 
-msgid "和{basic}一样高了：{basic}先往上，它才练得动"
-msgstr "As high as {basic} now: to practice it further, raise {basic} first"
+#~ msgid "和{basic}一样高了：{basic}先往上，它才练得动"
+#~ msgstr "As high as {basic} now: to practice it further, raise {basic} first"
 
 msgid "还没激发：到武学页激发了才练得动"
 msgstr "Not applied: apply it on the Martial Arts page to practice"
@@ -55283,8 +55283,8 @@ msgstr "Special arts that are applied can be practiced on the Martial Arts page,
 msgid "请教、练习、打坐、冥思、修行都是一块牌按到底：牌上写着练到哪里，要花工夫的旁边还写着约要多久。精、气、神不够了就自己歇一歇，回满了接着练；周围太平，一眨眼就练完，不太平就在原地歇着，有人来会把你惊起。停下来都会告诉你为什么。"
 msgstr "Learn, Practice, Meditate, Contemplate and Cultivate are each one plaque, pressed once and done to the end: it says how far you'll go and, where that takes time, about how long as well. When Essence, Qi or Spirit runs short you rest on your own and carry on once full; if the surroundings are peaceful it's over in a blink, and if they aren't you rest where you are, and anyone who comes startles you up. Whenever you stop, you're told why."
 
-msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
-msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. On the Martial Arts page, one plaque takes you as far as you can go for now; an art that asks for a certain max Inner Force is locked on the Learn page, and the plaque under its lock takes you exactly to the number it asks for."
+#~ msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着，锁下面那块牌正好坐到它要的数。"
+#~ msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. On the Martial Arts page, one plaque takes you as far as you can go for now; an art that asks for a certain max Inner Force is locked on the Learn page, and the plaque under its lock takes you exactly to the number it asks for."
 
 msgid "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
 msgstr "Practice an applied art here: it costs no Potential, and goes no higher than the basic art beneath it. The plaque says what level you'll reach and about how long it takes; one press takes you all the way, resting on your own when you tire."
@@ -55294,3 +55294,24 @@ msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the c
 
 msgid "有限时的差事在身，不自己歇：要歇就点「歇到回满」"
 msgstr "On a timed errand you don't rest on your own: press \"Rest Until Full\""
+
+msgid "练习越不过{basic}：{basic}先往上，它才练得动"
+msgstr "Practice goes no higher than {basic}: raise {basic} first"
+
+msgid "打坐：先把内力上限坐上去"
+msgstr "Meditate: raise your max Inner Force first"
+
+msgid "冥思：先把法力上限坐上去"
+msgstr "Contemplate: raise your max Arcane Power first"
+
+msgid "再往上：{why}"
+msgstr "Beyond that: {why}"
+
+msgid "随时可能变出{npcs}：一来就停"
+msgstr "A {npcs} may appear at any moment, and practice stops there"
+
+msgid "带的水只够练到这里：喝过水再接着来。"
+msgstr "Your water lasts only this far: drink, then carry on."
+
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
+msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. On the Martial Arts page, one plaque takes you as far as you can go for now; an art that asks for a certain max Inner Force is locked on the Learn page: point at the lock and a Meditate plaque shows below it; reach the number it asks for and the lock opens."
