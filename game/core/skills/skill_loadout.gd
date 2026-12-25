@@ -28,6 +28,13 @@ func clear() -> void:
 	_enabled_skills.clear()
 
 
+## The same mapping on its own (CharacterSkillState.copy()).
+func copy() -> SkillLoadout:
+	var other := SkillLoadout.new()
+	other._enabled_skills = _enabled_skills.duplicate()
+	return other
+
+
 func size() -> int:
 	return _enabled_skills.size()
 

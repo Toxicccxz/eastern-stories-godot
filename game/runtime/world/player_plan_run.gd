@@ -8,6 +8,8 @@ extends PlayerTrainingRun
 ## (TrainingProgress: the count, the rests, why it ended); finish() tells it in one piece
 ## (TrainingLines.plan()). The potential set aside (`budget`) is a hard cap: a lesson costs one
 ## point and none is taken past it; practice costs none.
+## 练完是歇好的 (DECISIONS「练完是歇好的」): the rest a run ends with is the whole run's, taken once
+## after its last step (PlayerTrainingRun._rest_at_end()); its steps do not each end with one.
 
 var plan: TrainingPlan
 ## The level aimed at and the most potential to spend.
@@ -49,21 +51,24 @@ func _init(session: WorldSessionController, teacher: TeacherService, p_plan: Tra
 
 
 func step() -> bool:
-	if training.stopped():
-		return false
+	if _resting or training.stopped():
+		# Over: the rest the run ends with, begun once and waited for.
+		return super()
 	if _leg == null and not _begin_leg():
-		return false
+		return _rest_at_end()
 	var goes_on: bool = _leg.step()
 	_mirror()
-	return true if goes_on else _leg_over()
+	if goes_on or _leg_over():
+		return true
+	return _rest_at_end()
 
 
 func resting() -> bool:
-	return _leg != null and _leg.resting()
+	return (_leg != null and _leg.resting()) or super()
 
 
 func rest_minutes() -> int:
-	return 0 if _leg == null else _leg.rest_minutes()
+	return _leg.rest_minutes() if _leg != null else super()
 
 
 func cancel() -> void:
@@ -75,9 +80,11 @@ func cancel() -> void:
 		# Its own rest was broken off as it was stopped (a fight, the page gone): told as that,
 		# with the rest's line, as a run of one skill is.
 		if ended.training.stop != TrainingRun.Stop.CANCELLED:
+			_last_rest_tried = true
 			_end_with(ended)
 			return
-	training.end(TrainingRun.Stop.CANCELLED)
+	# The rest the run ends with stops with it.
+	super()
 
 
 ## Whether a level came of the run (TrainingProgress: the gain's moment on the stage).
@@ -90,7 +97,7 @@ func gained() -> bool:
 
 
 func _wind_up() -> void:
-	if _leg != null:
+	if _leg != null or _resting:
 		cancel()
 
 
@@ -126,7 +133,7 @@ func _begin_leg() -> bool:
 		var member: TrainingPlan.Member = _queue.pop_front()
 		if state.skills.mapped_skill(member.practice_use) != member.skill_id:
 			continue
-		var offer: PracticeOffer = PracticeOffer.through(state, GameContent.catalog(), member.practice_use, arts.preview_practice(member.practice_use), member.spot_percent)
+		var offer: PracticeOffer = PracticeOffer.through(state, GameContent.catalog(), member.practice_use, arts.preview_practice(member.practice_use, true), member.spot_percent)
 		if offer == null or offer.level >= target:
 			continue
 		_leg = PlayerTrainingRun.practice(_session, member.practice_use)
@@ -143,6 +150,8 @@ func _begin_leg() -> bool:
 func _dress() -> void:
 	_leg.auto_rest = auto_rest
 	_leg.settles = settles
+	# The rest at the end is the whole run's.
+	_leg.ends_rested = false
 	# A level at a time whether settled or not: the step ends at its own level, not at each lesson.
 	_leg.training.through = true
 	_leg.window_holds = window_holds

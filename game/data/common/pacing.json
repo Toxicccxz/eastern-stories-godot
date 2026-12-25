@@ -123,6 +123,10 @@
 		"training_auto_rest": true,
 		"training_settle": true,
 		"school_board": true,
+		"learn_steady_gain": true,
+		"learned_art_enables": true,
+		"teacher_lends_hand": true,
+		"training_ends_rested": true,
 		"exp_gates": { "juechen": 20000, "elon": 30000 },
 		"milestone_stage_headroom": 1,
 		"player_age_by_exp": [

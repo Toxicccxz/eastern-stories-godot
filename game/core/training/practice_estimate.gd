@@ -23,7 +23,8 @@ var short_of: StringName = &""
 ## `policy`: the practised skill's own (what a practice costs); `spot_percent`: the place's
 ## (DECISIONS「练功的地方」; 100 is ES2). `basic_level` (练功 三): the basic skill's level the run would
 ## find, where lessons planned before it raise that first (TrainingPlan); -1: as it stands.
-static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1) -> PracticeEstimate:
+## `ends_rested` (练完是歇好的: a run beside a teacher): the time is all its rests', the last one too.
+static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false) -> PracticeEstimate:
 	var estimate := PracticeEstimate.new()
 	var special_id: StringName = state.skills.mapped_skill(use_id)
 	var basic: int = state.skills.raw_level(use_id) if basic_level < 0 else basic_level
@@ -55,6 +56,13 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 		estimate.level = next
 		progress = 0
 	if paid == null:
+		return estimate
+	if ends_rested:
+		var ledger: RestLedger = RestLedger.of(state, pacing)
+		ledger.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), estimate.count)
+		if estimate.count > 0:
+			ledger.finish()
+		estimate.minutes = ledger.minutes(pacing)
 		return estimate
 	var gain_of_rest: int = maxi(1, pacing.player_recovery_gain)
 	@warning_ignore("integer_division")

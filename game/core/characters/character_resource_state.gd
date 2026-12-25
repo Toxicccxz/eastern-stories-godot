@@ -47,6 +47,11 @@ func _init(p_current: int = 0, p_effective: int = 0, p_maximum: int = 0) -> void
 	_current = clampi(p_current, INCAPACITATED_FLOOR, _effective)
 
 
+## The same three numbers on their own (CharacterState.stand_in()).
+func copy() -> CharacterResourceState:
+	return CharacterResourceState.new(_current, _effective, _maximum)
+
+
 ## Equivalent to receive_damage(). The legacy function returns the requested
 ## amount even when the current value saturates at -1, so this method does too.
 func apply_damage(amount: int) -> int:

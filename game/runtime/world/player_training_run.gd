@@ -21,6 +21,11 @@ extends RefCounted
 ## step (WorldSessionController.settle_rest()); elsewhere it rests as above. The steps are the same
 ## either way. 练习 (练功 二) goes to the level aimed at, or until practice.c gives no more: the
 ## basic skill reached and this level's progress full.
+## 练完是歇好的 (请教一页 一; DECISIONS「练完是歇好的」; pacing training_ends_rested): a run beside a
+## teacher that went its way (not broken off, not stopped by hand) rests once more before it is
+## told, by the same 歇到回满: step() goes on until that rest is over. What the rest brings back is
+## the rest's (the run's drift), its time the run's; a rest that cannot begin or is cut short
+## says its own line after the run's.
 
 var training: TrainingRun
 ## 自动歇 for this run (pacing's knob; the suites may set it).
@@ -53,6 +58,11 @@ var _finished: bool = false
 ## 自动歇: a rest of the run's own is under way, and the three when it began.
 var _resting: bool = false
 var _rest_from: Vector3i = Vector3i.ZERO
+## 练完是歇好的: the run ends with a rest (the pacing's knob for a run beside a teacher; a plan's
+## steps leave it to the plan), whether that rest was tried, and whether it is the one under way.
+var ends_rested: bool = true
+var _last_rest_tried: bool = false
+var _last_rest: bool = false
 
 
 ## learn <skill> from the teacher, again and again.
@@ -100,10 +110,13 @@ func step() -> bool:
 			return true
 		# The rest went without a word to the run (it should not): the run is broken off.
 		_resting = false
+		if _last_rest:
+			_last_rest = false
+			return false
 		_break_off(TrainingRun.Stop.INTERRUPTED, "")
 		return false
 	if training.stopped():
-		return false
+		return _rest_at_end()
 	if not can_act():
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return false
@@ -121,11 +134,41 @@ func step() -> bool:
 			return false
 		if settles:
 			if _session.settle_rest(teacher_id()):
-				return not training.stopped()
+				return true if not training.stopped() else _rest_at_end()
 			# Not a quiet place (any more): the world runs on from here, the time owed first.
 			_session.settle_debts()
 		return true
-	return not training.stopped()
+	return true if not training.stopped() else _rest_at_end()
+
+
+## 练完是歇好的: the run is over; true while the rest it ends with goes on (begun here, and again
+## only after one that ended at its longest with something come back).
+func _rest_at_end() -> bool:
+	if _last_rest_tried or not _owes_last_rest():
+		return false
+	_last_rest_tried = true
+	_last_rest = true
+	if not _rest():
+		_last_rest = false
+		return false
+	if settles:
+		if _session.settle_rest(teacher_id()):
+			return _resting or not _last_rest_tried
+		_session.settle_debts()
+	return true
+
+
+## The run took a step beside a teacher, went its way and something is short: it rests before it
+## is told. Not one broken off (a fight, the teacher gone), stopped by hand, or whose own rest
+## already failed (its line says why).
+func _owes_last_rest() -> bool:
+	if not ends_rested or not training.auto_rest or not GameContent.catalog().pacing().training_ends_rested:
+		return false
+	if training.steps <= 0 or teacher_id().is_empty() or not training.rest_line.is_empty():
+		return false
+	if training.stop in [TrainingRun.Stop.INTERRUPTED, TrainingRun.Stop.CANCELLED]:
+		return false
+	return can_act() and not RestRules.rested(_state())
 
 
 ## Steps until the run stops, rests in the world, or `budget_usec` is spent; true while it goes on.
@@ -171,7 +214,10 @@ func cancel() -> void:
 			_session.stop_rest() # _on_rest_ended(CANCELLED)
 		if _resting:
 			_resting = false
-			_break_off(TrainingRun.Stop.CANCELLED, "")
+			if not _last_rest:
+				_break_off(TrainingRun.Stop.CANCELLED, "")
+		_last_rest = false
+	_last_rest_tried = true
 	training.end(TrainingRun.Stop.CANCELLED)
 
 
@@ -215,6 +261,22 @@ func _on_rest_ended(outcome: int, line: String) -> void:
 	# PlayerRest keeps the last rest's length until the next begins.
 	training.rested(_session.rest_world_seconds(), _session.rest_minutes())
 	var state: CharacterState = _state()
+	if _last_rest:
+		# The run is over as it stopped; the rest only adds its time and what it brought back.
+		_last_rest = false
+		training.rested_at_end(state)
+		match outcome:
+			RestRules.Outcome.RESTED, RestRules.Outcome.CANCELLED:
+				pass
+			RestRules.Outcome.LIMIT:
+				# At its longest and not whole yet (a deep wound): the next step() begins another
+				# while something came back.
+				var now: Vector3i = RestRules.currents(state)
+				_last_rest_tried = not (now.x > _rest_from.x or now.y > _rest_from.y or now.z > _rest_from.z)
+			_:
+				# 有人来袭, 掉血, 断水, 剧情, 换图 say their own line.
+				training.rest_line = line
+		return
 	match outcome:
 		RestRules.Outcome.RESTED:
 			training.resume(state)
@@ -332,7 +394,10 @@ func _learn_step() -> void:
 	var result: LearnResult = _teacher.request_learn(training.skill_id, true)
 	var after: TrainingRun.Stop = TrainingRun.after_learn(result)
 	if result.success:
-		training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
+		var kept: Array[ColoredLine] = TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill)
+		# 学会就用上: what the skill's first level put to use is told with the level.
+		kept.append_array(TrainingLines.taken_up(_teacher.last_taken_up))
+		training.took_step(_state(), kept)
 	after = training.towards_goal(after)
 	if after == TrainingRun.Stop.REFUSED:
 		training.refused(_teacher.last_colored)
@@ -342,15 +407,17 @@ func _learn_step() -> void:
 
 func _practice_step() -> void:
 	var arts: PlayerMartialArts = _session.martial_arts()
+	# Held beside a teacher, the hands are lent what the practice wants (pacing teacher_lends_hand).
+	var beside: bool = not teacher_id().is_empty()
 	# The command's own refusals come first (weapon, water, kee …), as a single practice's.
-	var preview: PracticeResult = arts.preview_practice(_use_id)
+	var preview: PracticeResult = arts.preview_practice(_use_id, beside)
 	if preview == null:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
 	if preview.failure_reason == PracticeResult.FailureReason.NONE and arts.practice_progress_full(_use_id):
 		training.end(TrainingRun.Stop.PROGRESS_FULL)
 		return
-	var result: PracticeResult = arts.practice(_use_id, true)
+	var result: PracticeResult = arts.practice(_use_id, true, false, beside)
 	if result == null:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return

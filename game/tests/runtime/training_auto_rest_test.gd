@@ -103,7 +103,9 @@ func _test_learn_rests_and_goes_on(tree: SceneTree) -> void:
 	var gain: int = _state.skills.learned_progress(&"sword") - learned
 	var lines: Array[String] = ColoredLine.texts(_school.last_colored)
 	_check(said.size() >= 2 and said.slice(-2) == lines, "the run's lines in the log: %s" % [said])
-	_check(lines.size() == 2 and lines[0].begins_with("你向柳淳风请教「基本剑法」6 次（其间歇了 1 回，共") and lines[0].ends_with("）：基本剑法进度 +%d，精 -%d，潜能 -6。" % [gain, _cost() * 6]), "one summary, the rest in it, the six lessons' 精 (not what came back): %s" % [lines])
+	# 练完是歇好的: the rest on the way and the one the run ends with.
+	_check(RestRules.rested(_state), "the run ends rested")
+	_check(lines.size() == 2 and lines[0].begins_with("你向柳淳风请教「基本剑法」6 次（其间歇了 2 回，共") and lines[0].ends_with("）：基本剑法进度 +%d，精 -%d，潜能 -6。" % [gain, _cost() * 6]), "one summary, the rest in it, the six lessons' 精 (not what came back): %s" % [lines])
 	_check(lines.size() == 2 and lines[1] == "你的潜能已经发挥到极限了，没有办法再成长了。", "then learn.c's own line: %s" % [lines])
 	_check(panel.panel.visible and _session.world_time_held(), "the page holds the world again")
 	_check(posmod(_session.day_clock().day_seconds() - day_before, DayClock.DAY_SECONDS) > 0, "the clock went on while resting")
@@ -208,6 +210,7 @@ func _test_wound_goes_on_at_the_limit(tree: SceneTree) -> void:
 	_state.progression.potential_spent = _state.progression.potential - 2 # TEST-ONLY: two lessons
 	var before: int = _ended.size()
 	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.ends_rested = false # the rest on the way is this test's (the one at the end: teach_rules_test)
 	_check(run.step() and run.resting() and run.training.steps == 0, "short at once: it rests")
 	var frames: int = 0
 	while run.resting() and frames < 400:

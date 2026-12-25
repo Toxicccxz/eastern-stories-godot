@@ -331,7 +331,10 @@ func _lay_roads() -> void:
 				parts.append(tr("{skill} {level}").format({"skill": tr(catalog.skill(member.skill_id).display_name), "level": member.level}))
 		# TRANSLATORS: joins the skills named under a road's opened line.
 		row.note = tr(" · ").join(parts)
-		if likely.lessons > 0:
+		if likely.lessons > 0 and likely.exact:
+			# TRANSLATORS: under a road's opened line: the potential a run along it spends (exact; DECISIONS「请教的价钱是准的」).
+			row.aside = tr("花 %d 点潜能") % likely.lessons
+		elif likely.lessons > 0:
 			# TRANSLATORS: under a road's opened line: the potential a run along it likely spends.
 			row.aside = tr("约花 %d 点潜能") % likely.lessons
 		else:
@@ -893,8 +896,7 @@ func _run_learn(skill_id: StringName) -> void:
 	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
 	var offer: PracticeOffer = _practice_offer(skill_id)
 	slip.ask(tr(skill.display_name), quote.level, quote.ceiling, potential, LearnLines.quote_line(quote, _contact.display_name(), skill), func(target: int, budget: int) -> LearnEstimate:
-		var cost: int = LearnService.base_essence_cost(_contact.npc.character_state.attributes.intelligence, state.attributes.intelligence)
-		return LearnEstimate.of(state, skill_id, cost, target, budget, GameContent.catalog().pacing()),
+		return _contact.estimate_learn(skill_id, target, budget),
 		0 if offer == null else offer.ceiling, "" if offer == null else tr(GameContent.catalog().skill(offer.use_id).display_name))
 	refresh()
 
@@ -903,9 +905,13 @@ func _run_learn(skill_id: StringName) -> void:
 ## through which use, how far), or null when there is none to offer.
 func _practice_offer(skill_id: StringName) -> PracticeOffer:
 	var session: WorldSessionController = _contact.map.session
-	return PracticeOffer.of_skill(session.player_runtime().state, GameContent.catalog(), skill_id, session.martial_arts().preview_practice, func(use_id: StringName) -> int:
+	# Held beside the teacher: his hand is lent (pacing teacher_lends_hand) and the run ends rested.
+	var offer: PracticeOffer = PracticeOffer.of_skill(session.player_runtime().state, GameContent.catalog(), skill_id, session.martial_arts().preview_practice.bind(true), func(use_id: StringName) -> int:
 		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
 		return 100 if spot == null else spot.percent)
+	if offer != null:
+		offer.ends_rested = true
+	return offer
 
 
 ## When the buttons have focus, the popup has no focused row to refit on

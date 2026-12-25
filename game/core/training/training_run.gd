@@ -233,6 +233,14 @@ func resume(state: CharacterState) -> void:
 	after = now
 
 
+## 练完是歇好的 (pacing training_ends_rested): the run, over, rested once more. Why it stopped and
+## what its steps did stand as they are; what the rest brought back is the rest's (`drift`).
+func rested_at_end(state: CharacterState) -> void:
+	var now: Snapshot = Snapshot.of(state, skill_id)
+	drift.add_change(after, now)
+	after = now
+
+
 ## 自动歇 holds back while 朱鸿雪's task runs against its time (god.c's task_time): a rest would
 ## spend it unasked. The player rests by hand (歇到回满) if they choose.
 static func rest_held_back(state: CharacterState) -> bool:

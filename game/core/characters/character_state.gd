@@ -165,6 +165,29 @@ func _init(
 	affiliation = p_affiliation if p_affiliation != null else CharacterAffiliationState.legacy(family.has_family() or apprenticeship.has_master())
 
 
+## What a stand-in owns for itself (stand_in()): what a lesson and what follows from it write
+## (learn.c: gin, learned_points, the skill; skill_improved(): an attribute; enable.c: the mapping
+## and the 内力, 灵力 or 法力 it resets).
+const STAND_IN_OWN: Array[StringName] = [&"attributes", &"essence", &"skills", &"progression", &"recovery"]
+
+
+## Native (请教一页 一; DECISIONS「请教的价钱是准的」): this character once more, to try on what a
+## rule would do without doing it (LessonTrial: lessons taken on it say what they cost). Its
+## attributes, 精, skills, progression and recovery are its own; everything else is this
+## character's own (every member, whatever is added later), read by what is tried, never written.
+func stand_in() -> CharacterState:
+	var other := CharacterState.new()
+	for property: Dictionary in get_property_list():
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			other.set(property["name"], get(property["name"]))
+	other.attributes = attributes.copy()
+	other.essence = essence.copy()
+	other.skills = skills.copy()
+	other.progression = progression.copy()
+	other.recovery = recovery.copy()
+	return other
+
+
 ## std/char.c checks effective values first, so death takes precedence when
 ## both effective and current values have crossed their thresholds.
 func life_threshold() -> int:

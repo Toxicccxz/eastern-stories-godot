@@ -42,6 +42,33 @@ static func disable() -> Array[ColoredLine]:
 	return [_ok()]
 
 
+# TRANSLATORS: native (DECISIONS「学会就用上」): a lesson gave the first level of a skill and the game put the art {skill} to use by itself; {uses} the kinds of use it now serves, joined (剑法、招架).
+const TAKEN_UP: String = "「{skill}」用上了：{uses}。"
+# TRANSLATORS: the same when it did not: putting {skill} to use as {use} (内功, 法术, 咒文) would reset the player's {resource} (内力, 灵力, 法力) to nothing, so that is left to the player on the 武学 page.
+const TAKEN_UP_HELD: String = "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+
+
+## 学会就用上 (LearnedArt; DECISIONS「学会就用上」): what a skill's first level put to use, in one
+## line, and a line for each use left to the player.
+static func taken_up(taken: LearnedArt) -> Array[ColoredLine]:
+	var out: Array[ColoredLine] = []
+	if taken == null:
+		return out
+	if not taken.enabled.is_empty():
+		var uses: PackedStringArray = []
+		for use: LearnedArt.Use in taken.enabled:
+			uses.append(_t(SkillUseIds.KINDS[use.use_id]))
+		# TRANSLATORS: joins the names of skills in a sentence (基本剑法、基本招架).
+		var joint: String = _t("、")
+		out.append(ColoredLine.new(_t(TAKEN_UP).format({"skill": _t(taken.enabled[0].skill.display_name), "uses": joint.join(uses)})))
+	var reset: Dictionary[StringName, String] = {SkillUseIds.FORCE: RUN_INNER_FORCE, SkillUseIds.MAGIC: RUN_ATMAN, SkillUseIds.SPELLS: RUN_MANA}
+	for use: LearnedArt.Use in taken.held:
+		out.append(ColoredLine.new(_t(TAKEN_UP_HELD).format({
+			"skill": _t(use.skill.display_name), "use": _t(SkillUseIds.KINDS[use.use_id]), "resource": _t(reset.get(use.use_id, "")),
+		})))
+	return out
+
+
 ## practice <use>; `special` is the skill the use is enabled for (null when none is);
 ## `conjured_name` names the NPC a PRACTICE_CONJURED result conjured.
 static func practice(result: PracticeResult, special: SkillDefinition, conjured_name: String = "") -> Array[ColoredLine]:
