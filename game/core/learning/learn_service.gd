@@ -23,6 +23,9 @@ const RANDOM_EXPERIENCE_BASE_DIVISOR: int = 1000
 ## Deterministic translation of cmds/std/learn.c after command/world lookup.
 ## The order is intentionally mutation-sensitive and must not be refactored
 ## into an all-validations-first transaction.
+## `steady` (native; pacing learn_steady_gain; DECISIONS「请教的价钱是准的」): step 16's draw gives
+## way to its average (SteadyLesson), nothing drawn from `improvement_random`; every other step is
+## learn.c's. False: ES2's draw.
 ## Native (番坊 D; DECISIONS「番坊 D」): the skill's `learn` rules written in data, judged where
 ## valid_learn() is — an armor type the student must wear (铁盾剑法's shield), marks whose bearer
 ## it never teaches (a 鬼笠馆 man and 铁盾剑法) — or NONE.
@@ -44,6 +47,7 @@ static func learn(
 	skill_policy: SkillLearnPolicyType,
 	effect_registry: EffectRegistryType = null,
 	improvement_random: WorldInteractionRandomSource = null,
+	steady: bool = false,
 ) -> LearnResultType:
 	var skill_id: StringName = context.offer.skill_id
 	var result: LearnResultType = LearnResultType.new(skill_id)
@@ -218,12 +222,18 @@ static func learn(
 	# Runtime draws here, after spent and bound evaluation, never during a quote.
 	# Existing deterministic contexts remain testable without a runtime generator.
 	var improvement_roll: int = context.deterministic_improvement_roll
-	if improvement_random != null:
+	if steady:
+		# The lessons of a life counted by learned_points as it stood before this one.
+		improvement_roll = SteadyLesson.roll(
+			random_upper_bound, student.attributes.spirituality,
+			student.skills.learning_count(), result.potential_spent_before,
+		)
+	elif improvement_random != null:
 		improvement_roll = improvement_random.legacy_random(random_upper_bound)
 	elif random_upper_bound <= 0:
 		improvement_roll = 0
 	result.deterministic_improvement_roll = improvement_roll
-	if random_upper_bound > 0 and (
+	if not steady and random_upper_bound > 0 and (
 		improvement_roll < 0
 		or improvement_roll >= random_upper_bound
 	):

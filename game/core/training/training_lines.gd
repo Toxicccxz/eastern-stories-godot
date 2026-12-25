@@ -42,6 +42,33 @@ static func disable() -> Array[ColoredLine]:
 	return [_ok()]
 
 
+# TRANSLATORS: native (DECISIONS「学会就用上」): a lesson gave the first level of a skill and the game put the art {skill} to use by itself; {uses} the kinds of use it now serves, joined (剑法、招架).
+const TAKEN_UP: String = "「{skill}」用上了：{uses}。"
+# TRANSLATORS: the same when it did not: putting {skill} to use as {use} (内功, 法术, 咒文) would reset the player's {resource} (内力, 灵力, 法力) to nothing, so that is left to the player on the 武学 page.
+const TAKEN_UP_HELD: String = "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+
+
+## 学会就用上 (LearnedArt; DECISIONS「学会就用上」): what a skill's first level put to use, in one
+## line, and a line for each use left to the player.
+static func taken_up(taken: LearnedArt) -> Array[ColoredLine]:
+	var out: Array[ColoredLine] = []
+	if taken == null:
+		return out
+	if not taken.enabled.is_empty():
+		var uses: PackedStringArray = []
+		for use: LearnedArt.Use in taken.enabled:
+			uses.append(_t(SkillUseIds.KINDS[use.use_id]))
+		# TRANSLATORS: joins the names of skills in a sentence (基本剑法、基本招架).
+		var joint: String = _t("、")
+		out.append(ColoredLine.new(_t(TAKEN_UP).format({"skill": _t(taken.enabled[0].skill.display_name), "uses": joint.join(uses)})))
+	var reset: Dictionary[StringName, String] = {SkillUseIds.FORCE: RUN_INNER_FORCE, SkillUseIds.MAGIC: RUN_ATMAN, SkillUseIds.SPELLS: RUN_MANA}
+	for use: LearnedArt.Use in taken.held:
+		out.append(ColoredLine.new(_t(TAKEN_UP_HELD).format({
+			"skill": _t(use.skill.display_name), "use": _t(SkillUseIds.KINDS[use.use_id]), "resource": _t(reset.get(use.use_id, "")),
+		})))
+	return out
+
+
 ## practice <use>; `special` is the skill the use is enabled for (null when none is);
 ## `conjured_name` names the NPC a PRACTICE_CONJURED result conjured.
 static func practice(result: PracticeResult, special: SkillDefinition, conjured_name: String = "") -> Array[ColoredLine]:
@@ -473,6 +500,10 @@ const RUN_WASTE_ESSENCE: String = "停下：精不够了。请教一次耗精 {c
 const RUN_WASTE_ESSENCE_AUTO: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。"
 # TRANSLATORS: a continuous run that would rest by itself does not while 朱鸿雪's task runs against its time (a rest lets time pass); the player may rest by hand.
 const RUN_TASK_TIME: String = "身上有限时的差事，歇着时限照走，所以没有自己歇；要歇就点「歇到回满」。"
+# TRANSLATORS: on the slip before a run beside a teacher, under what it comes to: 朱鸿雪's task runs against its time, so the run takes no rest and goes only as far as it can without one.
+const SLIP_TASK_TIME: String = "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+# TRANSLATORS: the same where the player has no water left: a rest would bring nothing back.
+const SLIP_THIRSTY: String = "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
 # TRANSLATORS: continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
 const RUN_WASTE_EXPERIENCE: String = "停下：实战经验不足。「{skill}」{level} 级要再学，须实战经验 ≥ {required}（你 {have}）。"
 # TRANSLATORS: continuous 练习 stopped: with the basic skill not above the special one practice only adds progress, and this level's is full; {basic} must reach {level}.

@@ -26,6 +26,13 @@ func refuses_weapon(_character: CharacterStateType) -> bool:
 	return false
 
 
+## Native (请教一页 一; DECISIONS「跟师父学不看手里拿什么」; pacing teacher_lends_hand): this rule
+## with no weapon asked (beside a teacher the hands are lent what the practice wants); itself
+## where it asks none.
+func hands_lent() -> PracticePolicy:
+	return self
+
+
 ## Which of practice_skill()'s checks refuses `character` now (&"weapon", &"kee",
 ## &"force", &"mana", &"sen"), or &"" when none does. Pure: changes nothing.
 func refusal(_character: CharacterStateType) -> StringName:

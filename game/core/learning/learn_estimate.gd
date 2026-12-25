@@ -11,6 +11,16 @@ var level: int = 0
 var lessons: int = 0
 ## The game minutes the rests on the way likely take.
 var minutes: int = 0
+## The rests a run by trial takes (by_trial(): the one it ends with too, where it ends rested).
+var rests: int = 0
+## `level` and `lessons` are the run's own to the point (by_trial(): lessons that draw nothing,
+## counted on a stand-in, for a run whose rests are sure, that needs none or has none to take);
+## the page says them without 多半.
+var exact: bool = false
+## The run has no rest to take and stops where 精 gives out (LessonTrial.tired), short of what
+## was asked; `bar`: why it has none, a TrainingLines message for the slip ("" unsaid).
+var tired: bool = false
+var bar: String = ""
 
 
 ## `target`: the level to stop at; `budget`: the most potential to spend; `cost`: a lesson's 精
@@ -21,21 +31,73 @@ static func of(state: CharacterState, skill_id: StringName, cost: int, target: i
 	var gain: float = mean_gain(state, skill_id)
 	var progress: float = float(state.skills.learned_progress(skill_id))
 	var essence: int = 0
+	# 练完是歇好的: the time is all the run's rests', the last one too.
+	var ledger: RestLedger = RestLedger.of(state, pacing) if ends_rested(pacing) else null
 	while estimate.level < target and estimate.lessons < budget:
 		var next: int = estimate.level + 1
 		# improve_skill(): the level comes once the progress is over its square.
 		var needed: int = maxi(1, ceili((float(next * next) + 1.0 - progress) / gain))
 		var taken: int = mini(needed, budget - estimate.lessons)
 		estimate.lessons += taken
-		essence += taken * (cost * 2 if estimate.level == 0 else cost)
+		var each: int = cost * 2 if estimate.level == 0 else cost
+		essence += taken * each
+		if ledger != null:
+			ledger.pay(Vector3i(each, 0, 0), Vector3i(each + 1, 0, 0), taken)
 		if taken < needed:
 			break
 		estimate.level = next
 		progress = 0.0
+	if ledger != null:
+		if estimate.lessons > 0:
+			ledger.finish()
+		estimate.minutes = ledger.minutes(pacing)
+		return estimate
 	estimate.minutes = rest_minutes(state, maxi(0, essence - state.essence.current), pacing, cost)
 	if estimate.minutes > 0:
 		estimate.minutes += mend_minutes(state, pacing)
 	return estimate
+
+
+## 请教一页 一 (DECISIONS「请教的价钱是准的」; pacing learn_steady_gain): the same told from lessons
+## taken on a stand-in (`trial`, fresh: LessonTrial), which draw nothing, so the level and the
+## potential are what the run comes to. Where the run ends rested (pacing training_ends_rested)
+## the time is all its rests', the last one too (RestLedger).
+static func by_trial(state: CharacterState, trial: LessonTrial, skill_id: StringName, target: int, budget: int, pacing: PacingDefinition) -> LearnEstimate:
+	var estimate := LearnEstimate.new()
+	var unrested: bool = trial.resting == LessonTrial.Rests.NONE
+	if not unrested:
+		# The rests on the way are counted whether or not the run ends with one.
+		trial.ledger = RestLedger.of(state, pacing)
+	estimate.lessons = trial.take_to(skill_id, target, budget)
+	estimate.level = trial.student.skills.raw_level(skill_id)
+	if unrested:
+		# No rest on the way nor at the end: the lessons the 精 at hand pays, and no time.
+		estimate.exact = true
+		estimate.tired = trial.tired
+		estimate.bar = trial.bar if trial.tired else ""
+		return estimate
+	# A run that cannot be sure of its rests is the trial's own only while it needs none.
+	estimate.exact = trial.resting == LessonTrial.Rests.SURE or trial.ledger.rests == 0
+	if ends_rested(pacing):
+		if estimate.lessons > 0:
+			trial.ledger.finish()
+		estimate.minutes = trial.ledger.minutes(pacing)
+	else:
+		estimate.minutes = run_minutes(state, trial.essence, trial.dearest, pacing)
+	estimate.rests = trial.ledger.rests
+	return estimate
+
+
+## A run beside a teacher ends with a rest to full (练完是歇好的: the knob, and the rest it rides on).
+static func ends_rested(pacing: PacingDefinition) -> bool:
+	return pacing.training_ends_rested and pacing.training_auto_rest
+
+
+## The game minutes the rests on the way of a run of lessons take that costs `essence` 精 in all,
+## `dearest` its dearest lesson: what the 精 at hand does not pay, a wound mended in the first.
+static func run_minutes(state: CharacterState, essence: int, dearest: int, pacing: PacingDefinition) -> int:
+	var minutes: int = rest_minutes(state, maxi(0, essence - state.essence.current), pacing, dearest)
+	return minutes + mend_minutes(state, pacing) if minutes > 0 else 0
 
 
 ## The average of what one lesson adds (LearnService's bound, improve_skill()'s share and least 1).

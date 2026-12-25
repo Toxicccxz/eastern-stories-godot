@@ -13,6 +13,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_list()
+	_test_sword_by_the_hand()
 	_test_other_school()
 	var session: WorldSessionController = await _session(tree)
 	await _test_out_of_the_south_gate(tree, session)
@@ -87,6 +88,26 @@ func _test_list() -> void:
 	_check(_asked(state) == "出镇南行，过卧龙岗，去绮云镇看看。", "his letter does as well")
 	state.journal["snow.newcomer/cloud"] = 20
 	_check(_asked(state) == "" and JournalLog.finished(state, chain), "seen through")
+
+
+## 请教一页 一 (DECISIONS「跟师父学不看手里拿什么」): 封山剑法 is learned with empty hands now, so
+## the 竹剑 is asked for by the hand and not by the art (the bout needs it); the bout over, an empty
+## hand brings the step back no more.
+func _test_sword_by_the_hand() -> void:
+	var state := CharacterState.new()
+	state.journal["snow.newcomer/woke"] = 1
+	state.journal["snow.newcomer/errand"] = 3
+	state.marks["客栈老鼠"] = 1
+	state.marks["店小二谢过"] = 1
+	state.family.family_id = &"family.fonxan"
+	state.skills.set_raw_level(&"sword", 1)
+	state.skills.set_raw_level(&"fonxansword", 1) # TEST-ONLY: the art before the sword
+	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "封山剑法 known, the hand empty: the sword is still asked for: " + _asked(state))
+	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
+	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "in the hand: on to the bout: " + _asked(state))
+	state.milestones["spar/snow.npc.trainee"] = 1
+	state.equipment.unwield(&"t.sword")
+	_check(state.equipment.primary_weapon() == null and _asked(state) == "向柳淳风请教基本内功和封山派内功。", "the bout over, the hand empty again: not asked twice: " + _asked(state))
 
 
 ## A member of another school is not sent to 封山's lessons.

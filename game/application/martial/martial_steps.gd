@@ -93,9 +93,6 @@ class Step:
 		return TranslationServer.translate(line).format(filled)
 
 
-## valid_learn() per skill; the rules hold no state.
-static var _rules: SkillLearnPolicyRegistry
-
 var _chart: MartialChart
 var _state: CharacterState
 var _catalog: ContentCatalog
@@ -259,7 +256,7 @@ func _lesson(item: MartialChart.Entry, line: String, values: Dictionary = {}) ->
 	for teacher: StringName in item.teachers:
 		if _away.has(teacher):
 			continue
-		var asked: LearnResult = LearnPreview.next(_state, NpcTeacher.at_hand(_catalog.npc(teacher), item.id, _worn), skill, rules().policy_for(item.id))
+		var asked: LearnResult = LearnPreview.next(_state, NpcTeacher.at_hand(_catalog.npc(teacher), item.id, _worn), skill, lesson_rules(_catalog.pacing()).policy_for(item.id))
 		if NOT_FROM_THEM.has(asked.failure_reason) or (refused != null and asked.failure_reason != LearnResult.FailureReason.NONE):
 			continue
 		said["teacher"] = _catalog.npc(teacher).display_name
@@ -394,11 +391,15 @@ func _beside(item: MartialChart.Entry, style: StringName) -> Step:
 
 # --- parts ---------------------------------------------------------------------------------------
 
+## valid_learn() per skill, as practice by oneself asks it.
 static func rules() -> SkillLearnPolicyRegistry:
-	if _rules == null:
-		_rules = SkillLearnPolicyRegistry.new()
-		_rules.register_known_legacy_policies()
-	return _rules
+	return SkillLearnPolicyRegistry.known()
+
+
+## valid_learn() as a teacher's lesson asks it (TeacherService.learn_policies()): what the hands hold
+## is not asked where `pacing` has him lend a hand (DECISIONS「跟师父学不看手里拿什么」).
+static func lesson_rules(pacing: PacingDefinition) -> SkillLearnPolicyRegistry:
+	return SkillLearnPolicyRegistry.known(pacing != null and pacing.teacher_lends_hand)
 
 
 func _cap() -> MartialChart.Entry:

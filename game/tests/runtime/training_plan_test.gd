@@ -97,11 +97,16 @@ func _test_offered() -> void:
 	_state.skills.map_skill(&"force", &"fonxanforce") # TEST-ONLY: 封山剑法 asks its 内功 enabled
 	for use_id: StringName in [&"sword", &"parry"]:
 		_state.skills.map_skill(use_id, &"fonxansword") # TEST-ONLY
+	# ES2's (DECISIONS「跟师父学不看手里拿什么」 off): the art's own rule asks a sword.
+	var hands: Array[bool] = TestTeaching.use(true, true, false, true)
 	var bare: TrainingPlan.Member = _school._plan_member(&"fonxansword", _school.quote(&"fonxansword"), _state, catalog)
 	_check(bare.practice_uses.is_empty() and bare.refused != null and not bare.unmapped, "no sword in the hand: the practice's own refusal is kept, nothing is equipped for the player")
+	TestTeaching.restore(hands)
 	# TEST-ONLY: 内力 for every practice on the way (封山剑法 takes 3 a time).
 	_state.recovery.inner_force.maximum = 5000
 	_state.recovery.inner_force.current = 5000
+	var lent: TrainingPlan.Member = _school._plan_member(&"fonxansword", _school.quote(&"fonxansword"), _state, catalog)
+	_check(lent.practice_uses == [&"sword", &"parry"] and lent.refused == null and _state.equipment.primary_weapon() == null, "beside the teacher his hand is lent: no sword asked, none equipped: %s" % [lent.practice_uses])
 	var blade: StringName = _school.map.floor_items.give_new_item_to_player(&"es2:obj/longsword") # TEST-ONLY
 	_check(OldPine.wield(_school.map, blade).succeeded, "a sword in the hand")
 	var two: TrainingPlan.Member = _school._plan_member(&"fonxansword", _school.quote(&"fonxansword"), _state, catalog)
@@ -135,7 +140,7 @@ func _test_run_as_told() -> void:
 	var spent: int = _state.progression.potential_spent
 	_check(absf(run.result.rest_minutes - likely.minutes) < likely.minutes * 0.3, "and the time: %d minutes, told %d" % [run.result.rest_minutes, likely.minutes])
 	_check(_state.skills.raw_level(&"unarmed") == 20 and _state.skills.raw_level(&"liuh-ken") == 20 and run.training.stop == TrainingRun.Stop.TARGET, "done: both at 20")
-	_check(absi(spent - likely.lessons) <= maxi(3, likely.lessons / 6) and run.result.spent == spent and run.result.left == 300 - spent, "the potential about as told: %d spent, %d told" % [spent, likely.lessons])
+	_check(likely.exact and spent == likely.lessons and run.result.spent == spent and run.result.left == 300 - spent, "the potential as told, to the point (DECISIONS「请教的价钱是准的」): %d spent, %d told" % [spent, likely.lessons])
 	_check(run.training.steps > likely.lessons and run.training.rests > 0 and run.result.rests == run.training.rests, "lessons and practices counted together, the rests on the way: %d steps, %d rests" % [run.training.steps, run.training.rests])
 	var told: String = "\n".join(ColoredLine.texts(run.lines))
 	_check(told.begins_with("潜能  花了 %d 点 · 还剩 %d 点\n基本拳脚 14→20 级\n柳家拳 12→20 级\n柳淳风说道：" % [spent, 300 - spent]), "cost and gains before the teacher's words: %s" % told)
@@ -231,7 +236,7 @@ func _test_page(tree: SceneTree) -> void:
 	var slip: TrainingSlip = panel.slip
 	_check(panel.roads_shown() and panel.paths_box.is_visible_in_tree() and panel.path_rows[0].text == "基本剑法再进一层", "the roads over the page")
 	_check(panel.ask_label.is_visible_in_tree() and panel.ask_label.text == "柳淳风说道：今天往哪边用功？不急，先说你想补哪一处。", "the master asks: %s" % panel.ask_label.text)
-	_check(panel.path_rows[1].text == ROAD_FIST and panel.path_rows[1].figure == "到 15 级" and panel.path_rows[1].note == "基本拳脚 14 · 柳家拳 12" and panel.path_rows[1].aside.begins_with("约花 "), "a road's line: %s / %s / %s" % [panel.path_rows[1].figure, panel.path_rows[1].note, panel.path_rows[1].aside])
+	_check(panel.path_rows[1].text == ROAD_FIST and panel.path_rows[1].figure == "到 15 级" and panel.path_rows[1].note == "基本拳脚 14 · 柳家拳 12" and panel.path_rows[1].aside.begins_with("花 "), "a road's line: %s / %s / %s" % [panel.path_rows[1].figure, panel.path_rows[1].note, panel.path_rows[1].aside])
 	_check(panel.own_row.is_visible_in_tree() and panel.own_row.text == "我自己分" and not panel.learn_buttons[&"sword"].is_visible_in_tree(), "the skills wait under 我自己分")
 	panel.own_row.pressed.emit()
 	await tree.process_frame
@@ -245,10 +250,10 @@ func _test_page(tree: SceneTree) -> void:
 	_check(slip.is_visible_in_tree() and not panel.paths_box.is_visible_in_tree() and slip.go_button.has_focus() and _state.progression.potential_spent == 0, "the slip has the page, nothing spent")
 	_check(slip.heading.text == "「柳家拳再进一层」 · 可用潜能 300 点" and int(slip.target.value) == 15 and int(slip.budget.value) == 300, "the road, 15 first, all the potential at most: %s" % slip.heading.text)
 	_check(slip.plan_text.text == "基本拳脚 14 → 15 级 · 请教\n柳家拳 12 → 15 级 · 练习，不花潜能" and not slip.watch_button.visible and not slip.swap_button.visible, "a line a skill: %s" % slip.plan_text.text)
-	_check(slip.estimate_text.text.begins_with("大约花 ") and slip.budget_text.text == "最多花 300 点潜能，至少留 0 点", "what it comes to: %s" % slip.estimate_text.text)
+	_check(slip.estimate_text.text.begins_with("花 ") and slip.estimate_text.text.ends_with(" 点潜能。") and slip.budget_text.text == "最多花 300 点潜能，至少留 0 点", "what it comes to: %s" % slip.estimate_text.text)
 	slip.budget.value = 3
-	_check(slip.estimate_text.text == "约花 3 点潜能，可能达不到目标。" and slip.estimate_details.visible, "the cost stays separate from a long warning")
-	_check(slip.plan_text.text.begins_with("基本拳脚 14 → 14 级 · 请教\n柳家拳 12 → 14 级") and slip.estimate_details.text.begins_with("潜能多半不够：基本拳脚到不了 15 级（先补等级最低的）。"), "three points: told what falls short: %s" % slip.estimate_details.text)
+	_check(slip.estimate_text.text == "花 3 点潜能，还到不了目标。" and slip.estimate_details.visible, "the cost stays separate from a long warning")
+	_check(slip.plan_text.text.begins_with("基本拳脚 14 → 14 级 · 请教\n柳家拳 12 → 14 级") and slip.estimate_details.text.begins_with("潜能不够：基本拳脚到不了 15 级（先补等级最低的）。"), "three points: told what falls short: %s" % slip.estimate_details.text)
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and panel.paths_box.is_visible_in_tree() and panel.path_rows[1].has_focus() and _state.progression.potential_spent == 0, "算了: back on the road, nothing spent")

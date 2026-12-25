@@ -54,6 +54,25 @@ const MinimumBaseSpiritualityPolicyType := preload(
 const CharacterStateType := preload("res://core/characters/character_state.gd")
 
 var _policies: Dictionary[StringName, SkillLearnPolicyType] = {}
+## Native (请教一页 一; DECISIONS「跟师父学不看手里拿什么」; pacing teacher_lends_hand): set before
+## the policies are registered, valid_learn()'s two checks of what the hands hold (a weapon of the
+## skill's kind, or none at all) are left out of them: beside a teacher the hands are lent what
+## the lesson wants. False: ES2's checks.
+var hands_lent: bool = false
+
+## The known rules, built once each: the rules hold no state.
+static var _known: Dictionary[bool, SkillLearnPolicyRegistry] = {}
+
+
+## Every skill's valid_learn(): ES2's, or with `lent` as a teacher asks them where he lends a hand.
+## Shared: nothing is registered on what this returns.
+static func known(lent: bool = false) -> SkillLearnPolicyRegistry:
+	if not _known.has(lent):
+		var registry := SkillLearnPolicyRegistry.new()
+		registry.hands_lent = lent
+		registry.register_known_legacy_policies()
+		_known[lent] = registry
+	return _known[lent]
 
 
 func register_policy(policy: SkillLearnPolicyType) -> void:
@@ -269,7 +288,7 @@ func _register_gender_backed_policies() -> void:
 			SkillIdsType.TENDERZHI,
 			CharacterStateType.GENDER_FEMALE,
 		),
-		BothWeaponRefsEmptyPolicyType.new(SkillIdsType.TENDERZHI),
+		_empty_hands(SkillIdsType.TENDERZHI),
 	]
 	register_policy(OrderedPolicyType.new(SkillIdsType.TENDERZHI, tenderzhi_steps))
 
@@ -280,10 +299,10 @@ func _register_equipment_backed_policies() -> void:
 		SkillIdsType.LIUH_KEN,
 		SkillIdsType.MEIHUA_SHOU,
 	]:
-		register_policy(BothWeaponRefsEmptyPolicyType.new(skill_id))
+		register_policy(_empty_hands(skill_id))
 
 	var celestrike_steps: Array[SkillLearnPolicyType] = [
-		BothWeaponRefsEmptyPolicyType.new(SkillIdsType.CELESTRIKE),
+		_empty_hands(SkillIdsType.CELESTRIKE),
 		MinimumRawSkillPolicyType.new(
 			SkillIdsType.CELESTRIKE,
 			SkillIdsType.CELESTIAL,
@@ -306,7 +325,7 @@ func _register_equipment_backed_policies() -> void:
 			SkillIdsType.FORCE,
 			SkillIdsType.FONXAN_FORCE,
 		),
-		PrimaryWeaponSkillTypePolicyType.new(
+		_weapon_in_hand(
 			SkillIdsType.FONXAN_SWORD,
 			SkillIdsType.SWORD,
 		),
@@ -320,7 +339,7 @@ func _register_equipment_backed_policies() -> void:
 			30,
 		),
 		MinimumInnerForcePolicyType.new(SkillIdsType.MYSTSWORD, 100),
-		PrimaryWeaponSkillTypePolicyType.new(
+		_weapon_in_hand(
 			SkillIdsType.MYSTSWORD,
 			SkillIdsType.SWORD,
 		),
@@ -340,7 +359,7 @@ func _register_equipment_backed_policies() -> void:
 			SkillIdsType.FORCE,
 			SkillIdsType.SNOWSHADE_FORCE,
 		),
-		PrimaryWeaponSkillTypePolicyType.new(
+		_weapon_in_hand(
 			SkillIdsType.SNOWSHADE_SWORD,
 			SkillIdsType.SWORD,
 		),
@@ -357,7 +376,7 @@ func _register_equipment_backed_policies() -> void:
 
 	for skill_id: StringName in [SkillIdsType.SPICYCLAW, SkillIdsType.TS_FIST]:
 		var empty_hand_force_steps: Array[SkillLearnPolicyType] = [
-			BothWeaponRefsEmptyPolicyType.new(skill_id),
+			_empty_hands(skill_id),
 			MinimumInnerForcePolicyType.new(skill_id, 80),
 		]
 		register_policy(OrderedPolicyType.new(skill_id, empty_hand_force_steps))
@@ -370,6 +389,20 @@ func _register_primary_weapon_policy(
 ) -> void:
 	var steps: Array[SkillLearnPolicyType] = [
 		MinimumInnerForcePolicyType.new(skill_id, minimum_maximum_inner_force),
-		PrimaryWeaponSkillTypePolicyType.new(skill_id, required_weapon_skill_type),
+		_weapon_in_hand(skill_id, required_weapon_skill_type),
 	]
 	register_policy(OrderedPolicyType.new(skill_id, steps))
+
+
+## valid_learn()'s "both hands empty", or nothing asked where the hands are lent.
+func _empty_hands(skill_id: StringName) -> SkillLearnPolicyType:
+	if hands_lent:
+		return DefaultPolicyType.new(skill_id)
+	return BothWeaponRefsEmptyPolicyType.new(skill_id)
+
+
+## valid_learn()'s "a weapon of this skill type in the hand", or nothing asked where the hands are lent.
+func _weapon_in_hand(skill_id: StringName, required_weapon_skill_type: StringName) -> SkillLearnPolicyType:
+	if hands_lent:
+		return DefaultPolicyType.new(skill_id)
+	return PrimaryWeaponSkillTypePolicyType.new(skill_id, required_weapon_skill_type)

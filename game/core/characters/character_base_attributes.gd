@@ -50,6 +50,22 @@ func _init(
 	karma = p_karma
 
 
+## A character of the same numbers (CharacterState.stand_in()).
+func copy() -> CharacterBaseAttributes:
+	var other := CharacterBaseAttributes.new(strength, courage, intelligence, spirituality, composure, personality, constitution, karma)
+	other.force_factor = force_factor
+	other.bellicosity = bellicosity
+	other.strength_modifier = strength_modifier
+	other.courage_modifier = courage_modifier
+	other.intelligence_modifier = intelligence_modifier
+	other.spirituality_modifier = spirituality_modifier
+	other.composure_modifier = composure_modifier
+	other.personality_modifier = personality_modifier
+	other.constitution_modifier = constitution_modifier
+	other.karma_modifier = karma_modifier
+	return other
+
+
 ## The legacy names of the eight (set("str", …) and its fellows).
 const KEYS: Array[String] = ["str", "cor", "int", "spi", "cps", "per", "con", "kar"]
 

@@ -54713,3 +54713,30 @@ msgstr "Tu Qi está por agotarse, y si se agota, caes. Si no puedes ganar, huye:
 
 msgid "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 msgstr "Estos tres medallones pequeños son las posturas: Ataque hiere más, Guardia recibe golpes más leves, Esquiva esquiva más. Cambiar de postura en combate cuesta un turno."
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "{count} de Potencial. No alcanzas la meta."
+
+msgid "花 {count} 点潜能。"
+msgstr "{count} de Potencial."
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "El Potencial no alcanza; sin llegar al nivel {level}: {skills} (primero se sube lo más bajo)."
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "Nivel {level}, con {count} de Potencial."
+
+msgid "花 %d 点潜能"
+msgstr "%d de Potencial"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "{skill}: ya en uso como {uses}."
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "{skill}: todavía sin activar; cambiar de {use} dejaría tu {resource} en cero. Para cambiar, ve a la página Artes."
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "Tienes un encargo con límite de tiempo y no puedes descansar: esta vez solo llegas hasta donde no haga falta descansar."
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "Tienes la boca seca y descansar no te devolverá las fuerzas: esta vez solo llegas hasta donde no haga falta descansar."

@@ -6120,17 +6120,17 @@ msgstr ""
 
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
+#. joins the names of skills in a sentence (基本剑法、基本招架).
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
 #. 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
 #. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
-#. joins the names of skills in a sentence (基本剑法、基本招架).
 #. between two conditions on the HUD (蛇毒).
 #. the 给予 page's foot: nothing ticked yet / {count} gifts ticked and their names ({names}, joined by 、).
 #. joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/characters/supplies.gd core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_echo.gd presentation/battle/battle_words.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/characters/supplies.gd core/combat/decision/combat_insights.gd core/quests/deed_log.gd core/training/training_lines.gd presentation/battle/battle_echo.gd presentation/battle/battle_words.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -8710,6 +8710,16 @@ msgstr ""
 msgid "你改用另一种咒文系，法力必须重新修炼。"
 msgstr ""
 
+#. native (DECISIONS「学会就用上」): a lesson gave the first level of a skill and the game put the art {skill} to use by itself; {uses} the kinds of use it now serves, joined (剑法、招架).
+#: core/training/training_lines.gd
+msgid "「{skill}」用上了：{uses}。"
+msgstr ""
+
+#. the same when it did not: putting {skill} to use as {use} (内功, 法术, 咒文) would reset the player's {resource} (内力, 灵力, 法力) to nothing, so that is left to the player on the 武学 page.
+#: core/training/training_lines.gd
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr ""
+
 #: core/training/training_lines.gd
 msgid "你已经在战斗中了，学一点实战经验吧。"
 msgstr ""
@@ -9043,6 +9053,16 @@ msgstr ""
 #. a continuous run that would rest by itself does not while 朱鸿雪's task runs against its time (a rest lets time pass); the player may rest by hand.
 #: core/training/training_lines.gd
 msgid "身上有限时的差事，歇着时限照走，所以没有自己歇；要歇就点「歇到回满」。"
+msgstr ""
+
+#. on the slip before a run beside a teacher, under what it comes to: 朱鸿雪's task runs against its time, so the run takes no rest and goes only as far as it can without one.
+#: core/training/training_lines.gd
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr ""
+
+#. the same where the player has no water left: a rest would bring nothing back.
+#: core/training/training_lines.gd
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
 msgstr ""
 
 #. continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
@@ -12996,6 +13016,11 @@ msgstr ""
 msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
 msgstr ""
 
+#. above the sliders of the 修炼帖, where the price is exact (DECISIONS「请教的价钱是准的」): the run spends {count} points of potential and still falls short of the level aimed at. The details below say which skills.
+#: ui/common/training_slip.gd
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr ""
+
 #. brief forecast above the sliders. The details below say which skills fall short.
 #: ui/common/training_slip.gd
 msgid "约花 {count} 点潜能，可能达不到目标。"
@@ -13006,9 +13031,19 @@ msgstr ""
 msgid "只练习，不花潜能。"
 msgstr ""
 
+#. the cost of the whole training plan, in points of potential; the number is exact (what the run will spend).
+#: ui/common/training_slip.gd
+msgid "花 {count} 点潜能。"
+msgstr ""
+
 #. estimated cost of the whole training plan, in points of potential.
 #: ui/common/training_slip.gd
 msgid "大约花 {count} 点潜能。"
+msgstr ""
+
+#. added on the 修炼帖 when the potential set aside gives out (exact): {skills} (joined) fall short of {level}. The lowest skill is always raised first.
+#: ui/common/training_slip.gd
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
 msgstr ""
 
 #. added on the 修炼帖 when the potential set aside likely gives out: {skills} (joined) fall short of {level}. The lowest skill is always raised first.
@@ -13029,6 +13064,11 @@ msgstr ""
 #. the same for a 练习 with no rest on the way.
 #: ui/common/training_slip.gd
 msgid "要练 {count} 次。"
+msgstr ""
+
+#. on the slip before 请教, where the price is exact (DECISIONS「请教的价钱是准的」): the level the run reaches and the potential it spends, which can differ from the target and spending limit.
+#: ui/common/training_slip.gd
+msgid "到 {level} 级，花 {count} 点潜能。"
 msgstr ""
 
 #. the likely level and estimated cost, which can differ from the target and spending limit.
@@ -13231,6 +13271,11 @@ msgstr ""
 #. joins the skills named under a road's opened line.
 #: ui/teacher/teacher_panel.gd
 msgid " · "
+msgstr ""
+
+#. under a road's opened line: the potential a run along it spends (exact; DECISIONS「请教的价钱是准的」).
+#: ui/teacher/teacher_panel.gd
+msgid "花 %d 点潜能"
 msgstr ""
 
 #. under a road's opened line: the potential a run along it likely spends.

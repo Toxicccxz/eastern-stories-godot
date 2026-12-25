@@ -364,7 +364,8 @@ func _test_watched() -> void:
 	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: the next lesson brings 16
 	var level := PlayerTrainingRun.learn(_session, _school, &"sword")
 	level.settles = false
-	_check(not level.step() and level.training.stop == TrainingRun.Stop.LEVEL_UP, "a level ends it")
+	# 练完是歇好的: over at the level, it rests in the world before it is told.
+	_check(level.step() and level.resting() and level.training.stop == TrainingRun.Stop.LEVEL_UP and level.training.steps == 1, "a level ends it, and it rests")
 	level.finish()
 
 
@@ -619,9 +620,9 @@ func _test_slip(tree: SceneTree) -> void:
 	_check(slip.is_visible_in_tree() and not panel.progress.running() and _state.progression.potential_spent == 0, "asked first, nothing spent")
 	_check(not panel.learn_buttons[&"sword"].is_visible_in_tree() and slip.go_button.has_focus(), "the slip has the page")
 	_check(int(slip.target.value) == 15 and int(slip.budget.value) == 300, "offered: the next fives' level, all the potential at most: %d, %d" % [int(slip.target.value), int(slip.budget.value)])
-	_check(slip.heading.text == "「基本剑法」12 级，可用潜能 300 点" and slip.estimate_text.text.begins_with("多半到 15 级，大约花 "), "said: %s / %s" % [slip.heading.text, slip.estimate_text.text])
+	_check(slip.heading.text == "「基本剑法」12 级，可用潜能 300 点" and slip.estimate_text.text.begins_with("到 15 级，花 "), "said: %s / %s" % [slip.heading.text, slip.estimate_text.text])
 	slip.budget.value = 2
-	_check(slip.budget_text.text == "最多花 2 点潜能，至少留 298 点" and slip.estimate_text.text.begins_with("多半到 12 级，大约花 2 点潜能"), "told anew: %s / %s" % [slip.budget_text.text, slip.estimate_text.text])
+	_check(slip.budget_text.text == "最多花 2 点潜能，至少留 298 点" and slip.estimate_text.text == "到 12 级，花 2 点潜能。", "told anew: %s / %s" % [slip.budget_text.text, slip.estimate_text.text])
 	_check(slip.estimate_text.theme_type_variation == &"WarningLabel", "the budget falls short of the target")
 	slip.budget.value = 300
 	_check(slip.estimate_text.theme_type_variation != &"WarningLabel", "a sufficient budget clears the warning")
@@ -630,8 +631,11 @@ func _test_slip(tree: SceneTree) -> void:
 	_check(not slip.visible and panel.learn_buttons[&"sword"].is_visible_in_tree() and panel.run_buttons[&"sword"].has_focus() and _state.progression.potential_spent == 0, "算了: back on the page, nothing spent")
 	panel.run_buttons[&"sword"].pressed.emit()
 	slip.target.value = 14
+	# DECISIONS「请教的价钱是准的」: the number on the slip is the number spent.
+	var price := RegEx.create_from_string("^到 14 级，花 (\\d+) 点潜能。$").search(slip.estimate_text.text)
 	slip.go_button.pressed.emit()
 	_check(not panel.progress.running() and _state.skills.raw_level(&"sword") == 14, "练: done at once with no show asked for")
+	_check(price != null and int(price.get_string(1)) == _state.progression.potential_spent and RestRules.rested(_state), "what the slip said is what was spent, and the run ends rested: %s, %d spent" % [slip.estimate_text.text, _state.progression.potential_spent])
 	var translation: Translation = PseudoLocale.translation()
 	var locale: String = TranslationServer.get_locale()
 	TranslationServer.add_translation(translation)
