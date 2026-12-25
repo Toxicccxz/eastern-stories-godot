@@ -368,7 +368,7 @@ func _screen_wall(w: float, d: float) -> void:
 				s.box(root,at+across*leg-Vector3(0,0.24,0),Vector3(0.025,0.3,0.03) if along_x else Vector3(0.03,0.3,0.025),"2a2a2a")
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = panel+(Vector3(0,0,0.03) if along_x else Vector3(0.03,0,0))
 		if not along_x:
 			title.rotation.y = PI/2
@@ -376,6 +376,7 @@ func _screen_wall(w: float, d: float) -> void:
 		title.font_size = 64
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","9b2f25")))
+		VoxelLettering.lay(title,face*0.9)
 		root.add_child(title)
 
 ## A size laid along the box's long axis (x when `along_x`), else turned onto z.
@@ -1202,10 +1203,10 @@ func _gate_tower(w: float, d: float) -> void:
 			s.box(root,Vector3(0,y,z),Vector3(wide+0.2,face_size,0.18 if faced else 0.08),String(plaque.get("frame","8a6a3a")))
 			var front := z+face*(0.1 if faced else 0.04)
 			s.box(root,Vector3(0,y,front),Vector3(wide,face_size-0.16,0.04),String(plaque.get("board","2b2520")))
-			var text := TranslationServer.translate(String(plaque["text"]))
+			var text := VoxelLettering.words(plaque)
 			var letters := String(plaque.get("letters","e6c66e"))
 			var title: GeometryInstance3D
-			if faced:
+			if faced and VoxelLettering.solid(text):
 				# Large letters need to give way to a person with the rest of
 				# the gate. A mesh takes the wall's occlusion shader too.
 				var inscription := TextMesh.new()
@@ -1223,9 +1224,10 @@ func _gate_tower(w: float, d: float) -> void:
 				var label := Label3D.new()
 				label.text = text
 				label.font_size = 56
-				label.pixel_size = 0.008
+				label.pixel_size = 0.016 if faced else 0.008
 				label.outline_size = 0
 				label.modulate = Color(letters)
+				VoxelLettering.lay(label,Vector2(wide-0.1,face_size-0.2))
 				title = label
 			title.position = Vector3(0,y,front+face*0.03)
 			title.rotation.y = 0.0 if face > 0 else PI
@@ -1606,9 +1608,8 @@ func _stele(w: float, d: float) -> void:
 		# Carved down the middle of the near face, over the faint columns.
 		var tablet := String(colors[2]) if pebbles.is_empty() else String(colors[1])
 		var letter_band := minf(width*(0.3 if pebbles.is_empty() else 0.36),0.5)
-		s.box(frame,Vector3(0,base+height*0.5,thick/2+0.02),Vector3(letter_band,height*0.8,0.012),tablet)
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,base+height*0.5,thick/2+0.03)
 		title.pixel_size = 0.006
 		title.font_size = 52
@@ -1618,6 +1619,11 @@ func _stele(w: float, d: float) -> void:
 			title.pixel_size = 0.0072
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","d8d4c8")))
+		var taken := VoxelLettering.lay(title,Vector2(width*0.58,height*0.78),true)
+		# Longer names than the Chinese take a wider band out of the columns.
+		if title.autowrap_mode==TextServer.AUTOWRAP_WORD:
+			letter_band = maxf(letter_band,taken.x+0.08)
+		s.box(frame,Vector3(0,base+height*0.5,thick/2+0.02),Vector3(letter_band,height*0.8,0.012),tablet)
 		frame.add_child(title)
 
 
@@ -2520,12 +2526,13 @@ func _gate_frame(w: float, d: float) -> void:
 				s.tilted_box(root,at+Vector3(x+0.05,0.16*cos(stroke*1.9),0.085),Vector3(0.2,0.05,0.02),"e6c66e",Vector3(0,0,0.6*cos(stroke*2.3)))
 		else:
 			var title := Label3D.new()
-			title.text = TranslationServer.translate(String(plaque.get("text","")))
+			title.text = VoxelLettering.words(plaque)
 			title.position = at+Vector3(0,0,0.08)
 			title.pixel_size = 0.008
 			title.font_size = 56
 			title.outline_size = 0
 			title.modulate = Color("e6c66e")
+			VoxelLettering.lay(title,Vector2(width-0.1,0.64))
 			root.add_child(title)
 	if data.get("lantern",false):
 		s.lantern(root,Vector3(post_x+0.55,height-0.75,0.0),false,"d8452f:glow")

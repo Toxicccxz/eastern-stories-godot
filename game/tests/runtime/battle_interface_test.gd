@@ -771,7 +771,7 @@ func _stamps_and_style_word(tree: SceneTree) -> void:
 	dog.beat_plan_tags = []
 	card.present(dog, &"p", &"n")
 	check(card.stamps.first_text().is_empty(), "no plan: no seal")
-	check(BattleParticipantCard.stamp_word(dog).is_empty(), "stamp_word of no plan")
+	check(BattleWords.plan_word(dog).is_empty(), "stamp_word of no plan")
 	card.free()
 
 

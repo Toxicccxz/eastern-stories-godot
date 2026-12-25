@@ -382,7 +382,7 @@ func finds(thing: WorldNearbyThing) -> Array:
 				sold.append(vendor.item_definition_id(key))
 	if map.selected_npc() == npc and map.selection.can_ask(npc):
 		for row: Array in map.shown_topics_selected():
-			topics.append(ShownText.label(tr(String(row[0]))))
+			topics.append(ShownText.label(ShownText.topic(String(row[0]))))
 	return [seen, sold, topics]
 
 

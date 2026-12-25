@@ -62,11 +62,12 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(side*w*0.39,1.40,0.08),Vector3(w*0.20,0.08,0.05),"b1a477")
 			if data.has("text"):
 				var label := Label3D.new()
-				label.text = tr(String(data["text"]))
+				label.text = VoxelLettering.words(data)
 				label.position = Vector3(0,2.55,0.08)
 				label.font_size = 32
 				label.pixel_size = 0.005
 				label.modulate = Color("d3c49c")
+				VoxelLettering.lay(label,Vector2(w*0.6,0.4))
 				root.add_child(label)
 		"closed_door":
 			# `ajar`: the leaf swung part way in on its hinge, the room dark beyond.
@@ -429,7 +430,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if data.has("frame"):
 				s.box(root,Vector3(0,y,-0.02),Vector3(w+0.14,tall+0.14,0.1),String(data["frame"]))
 			var title := Label3D.new()
-			title.text = tr(String(data.get("text","")))
+			title.text = VoxelLettering.words(data)
 			title.position = Vector3(0,y,0.075)
 			title.pixel_size = float(data.get("pixel_size",0.006))
 			title.font_size = 40
@@ -443,6 +444,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				var font := title.font if title.font != null else ThemeDB.fallback_font
 				var width := font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.font_size).x
 				title.pixel_size = minf(title.pixel_size, w * 0.9 / maxf(1.0, width))
+			VoxelLettering.lay(title,Vector2(w-0.1,tall-0.06))
 			root.add_child(title)
 			if String(data.get("letters","")).ends_with(":glow"):
 				for edge: float in [-1.0,1.0]:
@@ -468,7 +470,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var at: Vector3 = Vector3(0.54,0,0) if cloth != root else Vector3(0.62,5.2,0)
 			s.box(cloth,at,Vector3(1.1,2.2,0.04),String(data.get("cloth","b8432f")))
 			var title := Label3D.new()
-			title.text = tr(String(data.get("text","")))
+			title.text = VoxelLettering.words(data)
 			title.position = at+Vector3(0,0,0.03)
 			title.pixel_size = 0.009
 			title.font_size = 52
@@ -476,6 +478,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 			title.modulate = Color("f1d9a0")
 			title.outline_size = 0
+			VoxelLettering.lay(title,Vector2(0.96,1.9),true)
 			cloth.add_child(title)
 		"pole_banner":
 			# 幌杆 (绮云镇立面): a tall pole on a stone foot, a long banner hung from the arm at its
@@ -504,7 +507,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			if data.has("text"):
 				for face: float in [-1.0,1.0]:
 					var title := Label3D.new()
-					title.text = tr(String(data["text"]))
+					title.text = VoxelLettering.words(data)
 					title.position = Vector3(0,-drop/2,face*0.03)
 					title.rotation.y = 0.0 if face > 0.0 else PI
 					title.pixel_size = float(data.get("pixel_size",0.011))
@@ -513,6 +516,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 					title.outline_size = 0
 					title.modulate = Color(String(data.get("letters","f1e3bd")))
+					VoxelLettering.lay(title,Vector2(wide*0.86,drop*0.88),true)
 					cloth.add_child(title)
 			if ambience != null:
 				ambience.flutter(cloth,root.position.x*0.7+root.position.z*0.3)
@@ -1136,12 +1140,13 @@ func _old_gate(w: float, data: Dictionary) -> void:
 			s.box(root,Vector3(0,text_y,0.1),Vector3(1.0,1.0,0.02)*Vector3(round,round,1),String(data["panel"]))
 			s.box(root,Vector3(0,text_y,0.1),Vector3(1.16,0.8,0.02)*Vector3(round,round,1),String(data["panel"]))
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,text_y,0.13)
 		title.pixel_size = float(data.get("pixel_size",0.016))
 		title.font_size = 56
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","2a2622")))
+		VoxelLettering.lay(title,Vector2(1.08 if data.has("panel") else 0.92,0.98)*round)
 		root.add_child(title)
 
 func _iron_straps(parent: Node3D, x: float, span: float, side: float, metal: String) -> void:
@@ -1177,12 +1182,13 @@ func _old_gate_open(wide: float, leaf: String, data: Dictionary) -> void:
 			if data.has("panel"):
 				s.box(hinge,Vector3(-side*span/2,text_y,0.07),Vector3(span*0.82,span*0.82,0.02),String(data["panel"]))
 			var title := Label3D.new()
-			title.text = TranslationServer.translate(String(data["text"]))
+			title.text = VoxelLettering.words(data)
 			title.position = Vector3(-side*span/2,text_y,0.085)
 			title.pixel_size = minf(float(data.get("pixel_size",0.016))*0.8,0.0135)
 			title.font_size = 56
 			title.outline_size = 0
 			title.modulate = Color(String(data.get("letters","2a2622")))
+			VoxelLettering.lay(title,Vector2.ONE*span*0.78)
 			hinge.add_child(title)
 
 ## A lamp's reach and its day and night strength; `flicker` makes its flame waver (灯火摇曳).
@@ -1236,12 +1242,13 @@ func _stone_lion(data: Dictionary) -> void:
 		s.tilted_box(root,Vector3(0,2.3,-0.7),Vector3(0.14,0.7,0.14),dark,Vector3(-0.6,0,0))
 		if data.has("mark"):
 			var mark := Label3D.new()
-			mark.text = tr(String(data["mark"]))
+			mark.text = VoxelLettering.words(data, "mark")
 			mark.position = Vector3(0,2.62,0.92)
 			mark.pixel_size = 0.004
 			mark.font_size = 44
 			mark.outline_size = 0
 			mark.modulate = Color("3a3a36")
+			VoxelLettering.lay(mark,Vector2(0.4,0.2))
 			root.add_child(mark)
 		return
 	s.box(root,Vector3(0,0.25,0),Vector3(0.9,0.5,0.9),plinth)

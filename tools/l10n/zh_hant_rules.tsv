@@ -6,8 +6,8 @@
 #   phrases win over shorter ones.
 # char <TAB> from <TAB> to — one Traditional form is folded into the Ministry of Education's
 #   standard one everywhere (s2tw mixes them).
-# message <TAB> Simplified <TAB> Traditional — a whole message on its own (a unit word, where
-#   the phrase rules have no neighbours to go by).
+# message <TAB> Simplified <TAB> Traditional [<TAB> msgctxt] — a whole message on its own (a unit
+#   word, where the phrase rules have no neighbours to go by), or only in that context.
 # ui <TAB> Traditional <TAB> Taiwan word — only in interface text (scripts, scenes, the 入门
 #   guide): the story and the people keep the shared written language.
 # Lines starting with # are notes.
@@ -225,6 +225,8 @@ phrase	这一钟	這一鐘
 phrase	在钟旁	在鐘旁
 phrase	，钟只响	，鐘只響
 # 面: noodles and dough (麵) or a face, a side (面)
+message	面	麵	sign
+message	面	麵	topic
 phrase	面狮	麵獅
 phrase	截面腿	截麵腿
 phrase	黄面捏	黃麵捏

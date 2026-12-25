@@ -40580,7 +40580,7 @@ msgid "民房"
 msgstr "Casas"
 
 msgid "兵"
-msgstr "Soldado"
+msgstr "Armas"
 
 msgid "绸缎"
 msgstr "Sedas"
@@ -54639,6 +54639,29 @@ msgstr "Pei Lingyi, de espaldas, apoya las manos en la barandilla de piedra, con
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministerio de Guerra · camino real · prohibido el paso a curiosos"
+
+msgctxt "sign"
+msgid "面"
+msgstr "Fideos"
+
+msgctxt "topic"
+msgid "面"
+msgstr "Fideos"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "Guerra"
+
+msgctxt "sign"
+msgid "书"
+msgstr "Libros"
+
+msgctxt "sign"
+msgid "兑换"
+msgstr "Cambio"
+
+msgid "尘"
+msgstr "Chen"
 
 msgid "花 {count} 点潜能，还到不了目标。"
 msgstr "{count} de Potencial. No alcanzas la meta."

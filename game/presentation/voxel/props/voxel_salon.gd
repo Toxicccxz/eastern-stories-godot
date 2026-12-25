@@ -39,6 +39,7 @@ func build(s: Shapes, table: Node3D, w: float, d: float, air: VoxelAmbience, loo
 		label.font_size = 48
 		label.outline_size = 0
 		label.modulate = Color("f8ce81")
+		VoxelLettering.lay(label, Vector2(length * 0.16, depth * 0.62))
 		table.add_child(label)
 	for i: int in int(look.get("stools", 3)):
 		var seat := Vector3((1.0 if i % 2 else -1.0) * (w * 0.5 - 0.49), 0, (-1.0 if i < 2 else 1.0) * (d * 0.5 - 0.44))

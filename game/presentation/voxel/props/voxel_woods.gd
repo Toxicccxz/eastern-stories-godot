@@ -1658,7 +1658,7 @@ func _notice_post(w: float) -> void:
 		s.box(root,Vector3(0,1.78,0.04),Vector3(maxf(w,0.9)+0.12,0.08,0.14),String(wood[1]))
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = tr(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,1.42,0.1)
 		title.pixel_size = 0.0045
 		title.font_size = 40
@@ -1667,6 +1667,7 @@ func _notice_post(w: float) -> void:
 		# `blur` (road3.c: 模糊的字迹): the letters nearly gone into the wood.
 		title.modulate = Color("3a2a1e",0.55 if data.get("blur",false) else 1.0)
 		title.outline_size = 0
+		VoxelLettering.lay(title,Vector2(maxf(w,0.9)-0.14,0.5))
 		root.add_child(title)
 
 ## Low tilled rows in the field beyond a cut-away building. Each ridge

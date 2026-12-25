@@ -54,7 +54,7 @@ func at(moment: StringName) -> bool:
 		&"fight_turn":
 			return battle.awaits_move()
 		&"fight_choice":
-			return battle.choice_card() != null
+			return battle.choice_shown()
 		&"fight_low":
 			return _under_way(battle) and _low(battle.current_projection())
 	return false
@@ -68,13 +68,15 @@ func moves_chosen() -> int:
 ## The fight waits on 了结 / 放过 with its buttons up.
 func choosing() -> bool:
 	var battle: BattlePresentationController = panel()
-	return battle != null and battle.choice_card() != null
+	return battle != null and battle.choice_shown()
 
 
 ## The battle panel's foot rows (the stances, the strip, the moves, the orders) on the screen, or
 ## an empty rectangle: a board and a guide's banner keep off them.
 func foot_rect() -> Rect2:
 	var battle: BattlePresentationController = panel()
+	if battle != null and battle.pictured():
+		return battle.hud.deck.foot_rect() if battle.hud.is_visible_in_tree() else Rect2()
 	if battle == null or not battle.action_panel.is_visible_in_tree():
 		return Rect2()
 	return battle.action_panel.get_global_rect()
@@ -86,6 +88,9 @@ func rect_of(target: StringName) -> Rect2:
 	if battle == null or not battle.is_visible_in_tree():
 		return Rect2()
 	var rect := Rect2()
+	if battle.pictured():
+		rect = battle.hud.tip_part(target)[0]
+		return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
 	match target:
 		&"fight_hands":
 			rect = battle.action_panel.hands_rect()
@@ -102,6 +107,8 @@ func control_of(target: StringName) -> Control:
 	var battle: BattlePresentationController = panel()
 	if battle == null:
 		return null
+	if battle.pictured():
+		return battle.hud.tip_part(target)[1] as Control
 	var actions: BattleActionPanel = battle.action_panel
 	var found: Control = null
 	match target:

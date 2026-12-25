@@ -317,6 +317,21 @@ class RenderTest(unittest.TestCase):
         self.assertTrue(descriptions)
         self.assertEqual(descriptions, {e.msgid for e in catalog.entries() if source in e.sources})
 
+    def test_a_sign_word_said_elsewhere_gets_a_reading_of_its_own(self) -> None:
+        # 面 over a noodle shop is no measure word (DECISIONS「招牌字的译法」): "sign" for a word of one or two
+        # characters used off signs too, "topic" for a topic that is also a unit, a sign's own `context`.
+        catalog = extract_pot.Catalog()
+        extract_pot.extract_content({"items": [{"id": "shield", "unit": "面"}]}, "data/snow/items.json", catalog)
+        extract_pot.extract_content({"npcs": [{"id": "keeper", "inquiry": {"面": "阳春面。", "饮风客栈": "往北。"}}]}, "data/native/npcs.json", catalog)
+        extract_pot.extract_scene('[node name="Board"]\nmetadata/look = {"kind": "sign", "text": "饮风客栈"}\n', "scenes/a.tscn", catalog)
+        for text, context in (("面", ""), ("兵", ""), ("兵", "兵部"), ("□", "")):
+            catalog.add_sign({"text": text, "context": context} if context else {"text": text}, "data/city/voxel/main.json")
+        catalog.add_readings()
+        self.assertEqual(
+            sorted(_ids(catalog)),
+            sorted([("", "面"), ("sign", "面"), ("topic", "面"), ("", "阳春面。"), ("", "饮风客栈"), ("", "往北。"), ("", "兵"), ("兵部", "兵")]),
+        )
+
     def test_multiline_and_context(self) -> None:
         catalog = extract_pot.Catalog()
         catalog.add("第一行\n第二行\n", "data/a.json", note="room long")

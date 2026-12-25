@@ -364,7 +364,7 @@ func _draw_mark() -> void:
 func _stamp_square(box: Rect2) -> void:
 	if verdict == 0:
 		return
-	var word: String = tr("克") if verdict > 0 else tr("怕")
+	var word: String = BattleWords.verdict_word(verdict)
 	var word_wide: float = _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.text_size(18)).x
 	var wide: float = maxf(STAMP, word_wide + 6.0)
 	var centre := Vector2(box.size.x - wide * 0.5 + 4.0, STAMP * 0.5 - 10.0 if verdict > 0 else box.size.y - STAMP * 0.5 + 1.0)

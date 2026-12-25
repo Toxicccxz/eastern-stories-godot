@@ -54869,6 +54869,173 @@ msgstr "正中一座三足的銅丹爐，爐火熄了，爐膛裡只剩一層青
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "兵部 · 修官道 · 閒人免進"
 
+msgctxt "sign"
+msgid "面"
+msgstr "麵"
+
+msgctxt "topic"
+msgid "面"
+msgstr "麵"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "兵"
+
+msgid "尘"
+msgstr "塵"
+
+msgctxt "sign"
+msgid "云"
+msgstr "雲"
+
+msgctxt "sign"
+msgid "书"
+msgstr "書"
+
+msgctxt "sign"
+msgid "镖"
+msgstr "鏢"
+
+msgctxt "sign"
+msgid "药"
+msgstr "藥"
+
+msgctxt "sign"
+msgid "饼"
+msgstr "餅"
+
+msgctxt "sign"
+msgid "笔墨"
+msgstr "筆墨"
+
+msgctxt "sign"
+msgid "告示"
+msgstr "告示"
+
+msgctxt "sign"
+msgid "布庄"
+msgstr "布莊"
+
+msgctxt "sign"
+msgid "赌"
+msgstr "賭"
+
+msgctxt "sign"
+msgid "客栈"
+msgstr "客棧"
+
+msgctxt "sign"
+msgid "羊"
+msgstr "羊"
+
+msgctxt "sign"
+msgid "乔阴"
+msgstr "喬陰"
+
+msgctxt "sign"
+msgid "振远"
+msgstr "振遠"
+
+msgctxt "sign"
+msgid "茅山"
+msgstr "茅山"
+
+msgctxt "sign"
+msgid "武"
+msgstr "武"
+
+msgctxt "sign"
+msgid "北门"
+msgstr "北門"
+
+msgctxt "sign"
+msgid "南门"
+msgstr "南門"
+
+msgctxt "sign"
+msgid "酒"
+msgstr "酒"
+
+msgctxt "sign"
+msgid "铁"
+msgstr "鐵"
+
+msgctxt "sign"
+msgid "酒楼"
+msgstr "酒樓"
+
+msgctxt "sign"
+msgid "书肆"
+msgstr "書肆"
+
+msgctxt "sign"
+msgid "染坊"
+msgstr "染坊"
+
+msgctxt "sign"
+msgid "淳于"
+msgstr "淳于"
+
+msgctxt "sign"
+msgid "茶"
+msgstr "茶"
+
+msgctxt "sign"
+msgid "兑换"
+msgstr "兌換"
+
+msgctxt "sign"
+msgid "鞋"
+msgstr "鞋"
+
+msgctxt "sign"
+msgid "酱"
+msgstr "醬"
+
+msgctxt "sign"
+msgid "当"
+msgstr "當"
+
+msgctxt "sign"
+msgid "书局"
+msgstr "書局"
+
+msgctxt "sign"
+msgid "药店"
+msgstr "藥店"
+
+msgctxt "sign"
+msgid "棺材"
+msgstr "棺材"
+
+msgctxt "sign"
+msgid "斋院"
+msgstr "齋院"
+
+msgctxt "sign"
+msgid "舞"
+msgstr "舞"
+
+msgctxt "sign"
+msgid "书院"
+msgstr "書院"
+
+msgctxt "sign"
+msgid "钱庄"
+msgstr "錢莊"
+
+msgctxt "sign"
+msgid "药铺"
+msgstr "藥鋪"
+
+msgctxt "sign"
+msgid "当铺"
+msgstr "當鋪"
+
+msgctxt "sign"
+msgid "驿站"
+msgstr "驛站"
+
 msgid "「{skill}」用上了：{uses}。"
 msgstr "「{skill}」用上了：{uses}。"
 

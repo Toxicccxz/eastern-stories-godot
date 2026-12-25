@@ -330,8 +330,7 @@ static func special_title(label: String, first_line: String) -> String:
 	var close: int = first_line.find("」", open + 1)
 	if open >= 0 and close > open + 1:
 		return first_line.substr(open, close - open + 1)
-	# TRANSLATORS: the title over the card of one who used a special move the game has no name for.
-	return _t("绝招")
+	return _t(BattleWords.SPECIAL)
 
 
 ## message_vision() lines (VisionLine) as the player sees them: a line said or a
