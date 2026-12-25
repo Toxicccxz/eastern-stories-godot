@@ -13,6 +13,9 @@ extends RefCounted
 ## score (all of it below 50) and says it gives up. The player surrenders with it
 ## too (CombatSurrenderTacticalPolicy); an NPC's score lives on its definition, so
 ## its state's 0 stays 0.
+const SCORE_LOSS: int = 50
+
+
 static func run(context: SpecialContext) -> bool:
 	var me: SpecialSide = context.me
 	if not context.is_fighting():
@@ -36,6 +39,6 @@ static func run(context: SpecialContext) -> bool:
 			enemy.relationship.remove_opponent(me.character_id)
 	me.relationship.clear_opponents_preserving_lethal_targets()
 	var progression: CharacterProgressionState = me.state.progression
-	progression.score = progression.score - 50 if progression.score >= 50 else 0
+	progression.score = progression.score - SCORE_LOSS if progression.score >= SCORE_LOSS else 0
 	context.say("$N说道：「不打了，不打了，我投降....。」", &"", ColoredLine.HIW)
 	return true

@@ -203,5 +203,44 @@
 		"crowd_zoom": 0.85,
 		"focus_in_ms": 320,
 		"focus_out_ms": 420
+	},
+	"hud": {
+		"_comment": "战斗界面重做 包 2: the picture interface (BattleHud), built beside the old panel and shown only when BattleFace says so. band / show_band: the share of the screen the fighters stand in while the fight waits and while its blows are told ([left, top, width, height]: the plates are in the corners and the hand is low, so they stand taller than between the old side panels). tags: each move tag's bright and deep colour (none: 平; perform: a 绝招's gold; exert: a 运功's green): the tile's rim and ground, the seal over a pair, the stamp on a spent beat. bars: the brush bars by what they measure, as the status card has them (气 red, 内力 green, 精 gold, 神 blue), the stroke under them (empty), what wounds have taken off the top (worn), what a blow has just taken (lost). forecast: the small seal by the other's name, by CombatForecast.Verdict. emblem: the stroke under the mode's word (a fight to the death, a friendly bout). head_rise: how far over a fighter's feet the seal of their coming move hangs (the scene's units). slip_ms: how long a tile is pointed at before its slip (招式签) opens; name_ms the name's stroke; aim_ms the ink line to the other's opening; deal_ms a tile's rise when the hand is dealt; sink_px how far the hand sinks while blows are told; lag_ms how long the white of a blow's loss waits before it drains; flight_ms how long a pressed tile takes to its beat (none when the feel's beat_fill_ms is 0).",
+		"band": [0.05, 0.1, 0.9, 0.72],
+		"show_band": [0.05, 0.1, 0.9, 0.78],
+		"tags": {
+			"quick": ["e9bf3f", "3a2f0f"],
+			"heavy": ["df4a30", "3d1410"],
+			"guard": ["5f9bd8", "14273a"],
+			"feint": ["b57cc9", "2c1a36"],
+			"none": ["8a7f72", "26211d"],
+			"perform": ["f0c860", "3a2a10"],
+			"exert": ["8fb35c", "1f2a14"]
+		},
+		"bars": {
+			"vitality": "cf4a2e",
+			"force": "7fb069",
+			"essence": "e9bf3f",
+			"spirit": "5f9bd8",
+			"empty": "3b1f15",
+			"worn": "4f1711",
+			"lost": "fff6de"
+		},
+		"forecast": {
+			"sure_win": "8fc46a",
+			"favoured": "8fc46a",
+			"even": "e9bf3f",
+			"unfavoured": "df4a30",
+			"sure_loss": "df4a30"
+		},
+		"emblem": {"lethal": "a3301f", "friendly": "7a5a2a"},
+		"head_rise": 2.15,
+		"slip_ms": 500,
+		"name_ms": 160,
+		"aim_ms": 220,
+		"deal_ms": 300,
+		"sink_px": 86,
+		"lag_ms": 400,
+		"flight_ms": 720
 	}
 }
