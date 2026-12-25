@@ -48993,7 +48993,7 @@ msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说�
 msgstr "Las historias de antaño están en los libros. Las del jianghu corren de boca en boca. Solo tengo una regla. Nunca doy nombres verdaderos."
 
 msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
-msgstr "El intermediario Qian tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le ha enfriado.\n"
+msgstr "El intermediario Qian tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le enfrió.\n"
 
 msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
 msgstr "El intermediario Qian seca con la manga una gota de té en el borde de una solicitud.\n"
@@ -53612,7 +53612,7 @@ msgid "白天到水烟阁正厅西侧，在裴令仪身旁翻开验功簿，当�
 msgstr "De día, abrir el registro de pruebas junto a Pei Lingyi, al oeste del salón principal del Pabellón de la Neblina, y repetir la orden delante de Pan Junchan."
 
 msgid "你当众复了四个字。那多出来的一句话，只有你们两个人知道。"
-msgstr "Repetiste cuatro palabras delante de todos. La frase de más solo la conocen ella y tú."
+msgstr "Repetiste cuatro palabras delante de todos. La frase de más solo la conocéis ella y tú."
 
 msgid "在水烟阁当堂复令，学会天邪神功「束啸」"
 msgstr "Repetiste la orden ante todo el salón en el Pabellón de la Neblina y aprendiste \"Rugido dirigido\", del Arte rebelde"
@@ -53702,7 +53702,7 @@ msgid "今夜我没带验功簿。"
 msgstr "Esta noche no he traído el registro de pruebas."
 
 msgid "你在她掌边轻轻叩了两下。亭下有人举灯走过，两人谁也没开口。\n"
-msgstr "Das dos golpecitos junto a su mano. Al pie del templete pasa alguien con un farol. Ni ella ni tú dicen nada.\n"
+msgstr "Das dos golpecitos junto a su mano. Al pie del templete pasa alguien con un farol. Ni ella ni tú decís nada.\n"
 
 msgid "嗯。我也想你。"
 msgstr "Mm. Yo también te he echado de menos."
@@ -54128,7 +54128,7 @@ msgid "四面黑幡垂地。\n"
 msgstr "Los estandartes negros cuelgan hasta el suelo por los cuatro lados.\n"
 
 msgid "院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
-msgstr "En el centro del patio, el incensario de hierro negro está volcado, con la ceniza regada por el suelo y huellas de botas por todas partes.\n"
+msgstr "En el centro del patio, el incensario de hierro negro está volcado, con la ceniza esparcida por el suelo y huellas de botas por todas partes.\n"
 
 msgid "院当中一只黑铁香炉，炉是冷的。\n"
 msgstr "En el centro del patio, un incensario de hierro negro, frío.\n"
