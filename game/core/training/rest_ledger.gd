@@ -7,76 +7,115 @@ extends RefCounted
 ## mended (RestRules.rested()), heal_up() giving each its own amount a tick; and once more at its
 ## end (finish()), so the time told is the whole of it. A tick is taken at its average length
 ## (LearnEstimate.MEAN_TICK_BEATS), so the time is 约; the count of steps is not the ledger's.
-## A wound (CharacterRecovery._recover_primary_resource()): a tick first brings the current
-## value up to what the wound left (the effective value), and the tick that reaches it mends the
-## wound by the recovery gain; so do the ticks after, the current value one tick behind. The
-## ticks of a rest are therefore the refill's and the wound's added, not the longer of the two.
+## A rest is gone through tick by tick as damage.c heal_up() goes (CharacterRecovery): a tick
+## first brings the current value up to what the wound left (the effective value), and the tick
+## that reaches it mends the wound by the recovery gain; so do the ticks after, the current value
+## one tick behind.
+## 请教一页 二 (DECISIONS「歇的时候内力也回来」): where the one resting is fed (师门管茶饭), heal_up()
+## also brings 灵力, 内力 and 法力 back, half the raw 法术, 基本内功 and 咒术 a tick. The ledger
+## keeps those three too, so a practice that asks 内力 is reckoned with what the rests before it
+## brought back; not fed, none is reckoned (the food goes down as the rest lasts, and with it gone
+## nothing comes back).
+
+## A rest that brings nothing more is over (a body that recovers nothing): its ticks at most.
+const MOST_TICKS: int = 100000
 
 ## The rests reckoned so far.
 var rests: int = 0
+## Where the run stopped rested and short all the same: &"force" or &"mana" (a practice's 内力 or
+## 法力); &"": 精, 气 or 神 asked for more than a rest brings.
+var stopped_for: StringName = &""
 
-## 精, 气, 神 in x, y, z: at hand, their most, what a wound leaves of each (mended in the first
-## rest) and what a tick gives each.
+## 精, 气, 神 in x, y, z: at hand, their most, and what a wound leaves of each.
 var _at_hand: Vector3i
 var _pool: Vector3i
 var _sound: Vector3i
-var _tick: Vector3i
-## What a tick mends of a wound.
-var _mend: int = 1
+## con / 3, and the recovery gain: a tick gives each of the three con / 3 and a tenth of its own
+## store (灵力, 内力, 法力), times the gain; and mends a wound by the gain.
+var _constitution: int = 0
+var _gain: int = 1
+## 灵力, 内力, 法力 in x, y, z: at hand, their most, and what a tick of a fed rest brings back.
+var _store: Vector3i
+var _store_pool: Vector3i
+var _store_tick: Vector3i
 var _ticks: float = 0.0
 ## A step asked more than a rest brings: the run stops there, nothing after it is reckoned.
 var _stopped: bool = false
 
 
-static func of(state: CharacterState, pacing: PacingDefinition) -> RestLedger:
+## `fed`: the run rests where the school feeds it (WorldSessionController.school_feeds()).
+static func of(state: CharacterState, pacing: PacingDefinition, fed: bool = false) -> RestLedger:
 	var ledger := RestLedger.new()
-	var gain: int = maxi(1, pacing.player_recovery_gain)
+	ledger._gain = maxi(1, pacing.player_recovery_gain)
 	@warning_ignore("integer_division")
-	var constitution: int = state.attributes.constitution / 3
+	ledger._constitution = state.attributes.constitution / 3
 	ledger._at_hand = Vector3i(state.essence.current, state.vitality.current, state.spirit.current)
 	ledger._pool = Vector3i(state.essence.maximum, state.vitality.maximum, state.spirit.maximum)
 	ledger._sound = Vector3i(state.essence.effective, state.vitality.effective, state.spirit.effective)
 	# damage.c heal_up(): gin by atman, kee by force, sen by mana, a tenth of each over con / 3.
-	@warning_ignore("integer_division")
-	ledger._tick = Vector3i(
-		constitution + state.recovery.atman.current / 10, constitution + state.recovery.inner_force.current / 10,
-		constitution + state.recovery.mana.current / 10,
-	) * gain
-	ledger._mend = gain
+	ledger._store = Vector3i(state.recovery.atman.current, state.recovery.inner_force.current, state.recovery.mana.current)
+	ledger._store_pool = Vector3i(state.recovery.atman.maximum, state.recovery.inner_force.maximum, state.recovery.mana.maximum)
+	if fed:
+		ledger.fed_as(state)
 	return ledger
 
 
+## The rests from here are fed, and bring the stores back as `state`'s skills have it (heal_up():
+## half the raw 法术, 基本内功 and 咒术 a tick; lessons on the way may have raised them).
+func fed_as(state: CharacterState) -> void:
+	var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+	@warning_ignore("integer_division")
+	_store_tick = Vector3i(levels.raw_magic / 2, levels.raw_force / 2, levels.raw_spells / 2) * _gain
+
+
 ## `times` steps of the run, each taking `cost` (精, 气, 神) and asking `needs` of them at hand
-## (a lesson: more 精 than it takes; a practice: what practice_skill() asks). The run rests before
-## a step it cannot pay; one it cannot pay rested either is where the run stops (it says so), and
-## nothing after it is reckoned.
-func pay(cost: Vector3i, needs: Vector3i, times: int = 1) -> void:
+## (a lesson: more 精 than it takes; a practice: what practice_skill() asks), and of 灵力, 内力 and
+## 法力 `store_cost` and `store_needs` (a practice's). The run rests before a step it cannot pay;
+## one it cannot pay rested either is where the run stops (it says so), and nothing after it is
+## reckoned.
+func pay(cost: Vector3i, needs: Vector3i, times: int = 1, store_cost: Vector3i = Vector3i.ZERO, store_needs: Vector3i = Vector3i.ZERO) -> void:
 	for _step: int in times:
 		if _stopped:
 			return
-		if _short(needs):
+		if _short(needs) or not _lacks(store_needs).is_empty():
 			rest()
-			if _short(needs):
+			if _short(needs) or not _lacks(store_needs).is_empty():
 				_stopped = true
+				stopped_for = &"" if _short(needs) else _lacks(store_needs)
 				return
 		_at_hand -= cost
+		_store -= store_cost
 
 
-## One rest: as long as the slowest of the three takes, its wound with it; nothing where all is
-## whole.
+## Whether a step was more than a rest brings: nothing after it was reckoned.
+func stopped() -> bool:
+	return _stopped
+
+
+## One rest: heal_up()'s ticks until all three are whole, a wound with them; nothing where all is
+## whole already.
 func rest() -> void:
-	var ticks: float = 0.0
-	for which: int in 3:
-		var refill: float = 0.0
-		if _tick[which] > 0 and _at_hand[which] < _sound[which]:
-			refill = ceilf(float(_sound[which] - _at_hand[which]) / float(_tick[which]))
-		var mend: float = ceilf(float(_pool[which] - _sound[which]) / float(_mend))
-		# The tick that brings the current value up mends once; with nothing to bring up, the
-		# ticks only mend and a last one brings the current value after them.
-		ticks = maxf(ticks, refill + mend + (1.0 if refill == 0.0 and mend > 0.0 else 0.0))
-	_at_hand = _pool
-	_sound = _pool
-	if ticks > 0.0:
+	var ticks: int = 0
+	while (_at_hand != _pool or _sound != _pool) and ticks < MOST_TICKS:
+		var before: Array[Vector3i] = [_at_hand, _sound]
+		for which: int in 3:
+			# CharacterRecovery._recover_primary_resource().
+			@warning_ignore("integer_division")
+			var now: int = _at_hand[which] + (_constitution + _store[which] / 10) * _gain
+			if now >= _sound[which]:
+				now = _sound[which]
+				if _sound[which] < _pool[which]:
+					_sound[which] = mini(_sound[which] + _gain, _pool[which])
+			_at_hand[which] = now
+		for which: int in 3:
+			# CharacterRecovery._recover_internal_resource().
+			if _store_pool[which] > 0 and _store[which] < _store_pool[which]:
+				_store[which] = mini(_store[which] + _store_tick[which], _store_pool[which])
+		ticks += 1
+		if _at_hand == before[0] and _sound == before[1]:
+			# Nothing comes back to this body: no rest mends it.
+			break
+	if ticks > 0:
 		rests += 1
 		_ticks += ticks
 
@@ -91,8 +130,54 @@ func ticks() -> int:
 	return roundi(_ticks)
 
 
+## The ledger as it stands, to try steps on and take them back (restore()).
+func mark() -> Array:
+	return [rests, stopped_for, _at_hand, _sound, _store, _ticks, _stopped]
+
+
+func restore(kept: Array) -> void:
+	rests = kept[0]
+	stopped_for = kept[1]
+	_at_hand = kept[2]
+	_sound = kept[3]
+	_store = kept[4]
+	_ticks = kept[5]
+	_stopped = kept[6]
+
+
+## What a tick of a rest brings back of the 内力 (&"force") or 法力 (&"mana"); 0: nothing.
+func brings(which: StringName) -> int:
+	match which:
+		&"force":
+			return _store_tick.y if _store_pool.y > 0 else 0
+		&"mana":
+			return _store_tick.z if _store_pool.z > 0 else 0
+	return 0
+
+
+## `state` stands as the run would here: 精, 气 and 神 (a wound with them) and the three stores
+## as the steps and rests reckoned leave them — for a stand-in the next steps are asked of.
+func put_on(state: CharacterState) -> void:
+	var primary: Array[CharacterResourceState] = [state.essence, state.vitality, state.spirit]
+	for which: int in 3:
+		primary[which].effective = _sound[which]
+		primary[which].current = _at_hand[which]
+	state.recovery.atman.current = _store.x
+	state.recovery.inner_force.current = _store.y
+	state.recovery.mana.current = _store.z
+
+
 func _short(needs: Vector3i) -> bool:
 	return _at_hand.x < needs.x or _at_hand.y < needs.y or _at_hand.z < needs.z
+
+
+## Which store is short of `needs` (PracticePolicy.refusal()'s names: 内力 before 法力); &"".
+func _lacks(needs: Vector3i) -> StringName:
+	if _store.y < needs.y:
+		return &"force"
+	if _store.z < needs.z:
+		return &"mana"
+	return &""
 
 
 ## The game minutes the rests reckoned take.

@@ -143,6 +143,9 @@ static func duration_text(minutes: int) -> String:
 	if halves == 1:
 		# TRANSLATORS: a 车马行 ride's time on the road: half a 时辰 (an hour).
 		return TranslationServer.translate("半个时辰")
+	if halves == 2:
+		# TRANSLATORS: a 车马行 ride's time on the road, a rest's or a lesson's length: one 时辰 (two hours), in the singular.
+		return TranslationServer.translate("一个时辰")
 	@warning_ignore("integer_division")
 	var whole: int = halves / 2
 	# Only Chinese writes 两 as the number two; elsewhere the number is digits (ChineseNumber). 两

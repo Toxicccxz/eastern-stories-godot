@@ -991,7 +991,7 @@ func place_actor(id: StringName, at: Vector3, yaw: float) -> void:
 func unplace(id: StringName) -> void:
 	_placed.erase(id)
 
-## 修炼帖: `id`'s figure faces `yaw` where it stands, whatever way its body faces, until
+## A school's drill (DECISIONS「请教一页」): `id`'s figure faces `yaw` where it stands, whatever way its body faces, until
 ## release_turn() (a master and a student drilling as a pair face each other). Only how it is
 ## drawn: the body's own facing is not touched.
 func turn_actor(id: StringName, yaw: float) -> void:

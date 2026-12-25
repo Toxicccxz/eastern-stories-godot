@@ -71,32 +71,37 @@ func _test_knob() -> void:
 	_check(pacing.copy().rest_world_scale == 40 and pacing.copy().rest_limit_seconds == 600, "a copy keeps them")
 
 
-## 连续请教 stops for 精 (自动歇 off: pacing training_auto_rest false, as ES2 and before; the run
-## resting by itself is training_auto_rest_test's): 歇到回满 shows and has the focus; pressed, the
-## page closes and the player rests; the clock moves 60 game seconds a world second (a day of 24
-## real minutes), food goes down by the heal_up()s that ran, 精 comes back full, and the page opens again.
+## A run of lessons stops for 精 (自动歇 off: pacing training_auto_rest false, as ES2 and before;
+## the run resting by itself is training_auto_rest_test's) and says where to rest. The 请教 page
+## has no 歇到回满 of its own (请教一页 二; DECISIONS「请教一页」: it stays on the 武学 page) and no
+## plate for a level the 精 at hand does not pay. The rest begun, the player rests; the clock moves
+## 60 game seconds a world second (a day of 24 real minutes), food goes down by the heal_up()s
+## that ran, and 精 comes back full.
 func _test_rest_from_teacher(tree: SceneTree) -> void:
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	var auto_before: bool = pacing.training_auto_rest
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, false) # TEST-ONLY: 自动歇 off
 	_lesson_ready(&"sword", 10)
 	_state.essence.current = _cost() * 2 + 3 # TEST-ONLY: two lessons and 3 over
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.run_to_end()
+	_check(run.training.stop == TrainingRun.Stop.WASTE_ESSENCE and run.training.steps == 2, "the run stopped for want of 精")
+	_check(_hud.log_lines().any(func(line: String) -> bool: return line.contains("到武学页点「歇到回满」")), "the stop line says where to rest")
 	_school.interact()
 	await tree.process_frame
-	_check(not _school.ui.rest_button.visible or _state.essence.current < _state.essence.maximum, "the rest shows only while something is below full")
-	_school.ui.run_buttons[&"sword"].pressed.emit()
+	var page: TeacherPanel = _school.ui
+	var tile: TeachBoard.Tile = TestTeachPage.choose(page, &"sword")
+	_check(page.panel.visible and not VisibleTextScan.shown(page.panel).values().has("歇到回满"), "the 请教 page has no 歇到回满 of its own")
+	_check(tile.worn and not page.tile_plates.visible and page.why_text.text == "累了：歇过才往上得去", "and with 精 short of a level and no rest to take, no plate: %s" % page.why_text.text)
+	page.close_panel()
 	await tree.process_frame
-	_check(_school.ui.progress.last_stop == TrainingRun.Stop.WASTE_ESSENCE, "the run stopped for want of 精")
-	_check(_school.ui.rest_button.visible and not _school.ui.rest_button.disabled and _school.ui.rest_button.text == "歇到回满", "歇到回满 offered")
-	_check(_school.ui.rest_button.has_focus(), "and it has the focus")
-	_check(_hud.log_lines().any(func(line: String) -> bool: return line.contains("歇到回满")), "the stop line says how to rest")
 	var gin_before: int = _state.essence.current
 	var day_before: int = _session.day_clock().day_seconds()
 	var food_before: int = _state.recovery.food
-	_school.ui.rest_button.pressed.emit()
+	_check(_hud.rest() == "", "the rest begins (the 武学 page's 歇到回满 asks for it so)")
 	await tree.process_frame
 	await tree.process_frame
-	_check(not _school.ui.panel.visible and _session.resting() and not _session.world_time_held(), "the page closed, the player rests, world time runs")
+	_check(_session.resting() and not _session.world_time_held(), "the player rests, world time runs")
 	_check(_hud.rest_overlay.shown(), "the rest's band shows")
 	_check(_session.active_map().runtime_player_body().walk_paused, "no walking while resting")
 	var world_seconds: float = await _rest_out(tree)
@@ -109,9 +114,13 @@ func _test_rest_from_teacher(tree: SceneTree) -> void:
 	var said: String = _hud.log_lines()[-1] if not _hud.log_lines().is_empty() else ""
 	_check(_hud.log_lines().has(RestLines.ended(RestRules.Outcome.RESTED, minutes)), "the line says how long: %s" % said)
 	await tree.process_frame
-	_check(_school.ui.panel.visible, "the 请教 page opens again")
 	_check(not _session.active_map().runtime_player_body().walk_paused, "walking again")
-	_school.ui.close_panel()
+	# Rested, the same tile has its plate again.
+	_school.interact()
+	await tree.process_frame
+	tile = TestTeachPage.choose(page, &"sword")
+	_check(tile.paid == (not tile.worn) and (tile.worn or TestTeachPage.shows(page, page.one_plate)), "rested: the level is for sale where 精 pays it now (worn %s)" % tile.worn)
+	page.close_panel()
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	await tree.process_frame
 	await tree.process_frame

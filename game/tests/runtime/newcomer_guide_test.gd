@@ -52,29 +52,34 @@ func _test_list() -> void:
 	state.marks["店小二谢过"] = 1
 	_check(_asked(state) == "去淳风武馆拜柳淳风为师。", "on to the 武馆: " + _asked(state))
 	state.family.family_id = &"family.fonxan"
-	_check(_asked(state) == "向柳淳风请教基本剑法。", "the first lesson: " + _asked(state))
+	_check(_asked(state) == "向柳淳风请教：按「请师父安排」。", "the first lessons: " + _asked(state))
+	# 请教一页 二 (DECISIONS「师父的安排」): one press takes the sword and both 内功 with it; one of
+	# them learned by itself is not that press yet.
 	state.skills.set_raw_level(&"sword", 1)
+	_check(_asked(state) == "向柳淳风请教：按「请师父安排」。", "基本剑法 by itself is not his arrangement: " + _asked(state))
+	state.skills.set_raw_level(&"force", 1)
+	state.skills.set_raw_level(&"fonxanforce", 1)
+	# TEST-ONLY: as learning it beside him does (DECISIONS「学会就用上」).
+	state.skills.map_skill(&"force", &"fonxanforce")
 	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "where a sword is: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "a first bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
-	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "打坐's two arts before 打坐: " + _asked(state))
-	state.skills.set_raw_level(&"force", 1)
-	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "one of them is not enough: " + _asked(state))
-	state.skills.set_raw_level(&"fonxanforce", 1)
-	_check(_asked(state) == "到武学页点开「封山派内功」，把它激发为内功。", "then to enable it: " + _asked(state))
-	state.skills.map_skill(&"force", &"fonxanforce")
 	_check(_asked(state) == "到武学页打坐，把内力练到 10。" and CultivationService.exercise_cap(state) >= 10, "打坐 can reach 10 now: %s %d" % [_asked(state), CultivationService.exercise_cap(state)])
 	state.recovery.inner_force.maximum = 10
-	_check(_asked(state) == "把基本内功请教到 3 级，再打坐到内力 25。", "25: " + _asked(state))
+	_check(_asked(state) == "接着打坐，把内力练到 25。", "25: " + _asked(state))
+	# His first arrangement leaves both 内功 at 3: the bottleneck is past 25 by then.
 	state.skills.set_raw_level(&"force", 3)
-	_check(CultivationService.exercise_cap(state) >= 25, "with 基本内功 3 the bottleneck is past 25: %d" % CultivationService.exercise_cap(state))
+	state.skills.set_raw_level(&"fonxanforce", 3)
+	_check(CultivationService.exercise_cap(state) >= 25, "with both 内功 at 3 the bottleneck is past 25: %d" % CultivationService.exercise_cap(state))
 	state.recovery.inner_force.maximum = 25
-	_check(_asked(state).begins_with("把基本内功请教到 5 级，再打坐到内力 50。"), "50: " + _asked(state))
-	state.skills.set_raw_level(&"force", 5)
-	_check(CultivationService.exercise_cap(state) >= 50, "with 基本内功 5 past 50: %d" % CultivationService.exercise_cap(state))
+	_check(_asked(state) == "攒些实战经验，再请柳淳风安排一次，然后打坐到内力 50。中间不妨找李教头讨教一场。" and CultivationService.exercise_cap(state) < 50, "50 wants another arrangement first (the bottleneck now: %d): %s" % [CultivationService.exercise_cap(state), _asked(state)])
+	# 实战经验 2 opens level 4 of both (learn.c: level³ / 10): his second arrangement.
+	state.skills.set_raw_level(&"force", 4)
+	state.skills.set_raw_level(&"fonxanforce", 4)
+	_check(CultivationService.exercise_cap(state) >= 50, "with both at 4 past 50: %d" % CultivationService.exercise_cap(state))
 	state.recovery.inner_force.maximum = 50
-	_check(_asked(state) == "向柳淳风请教封山剑法；教练场的木人也等着你。", "the 封山剑法: " + _asked(state))
+	_check(_asked(state) == "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人也等着你。", "the 封山剑法: " + _asked(state))
 	# What it asks for holds: the art's own rules let this player learn it.
 	var policies := SkillLearnPolicyRegistry.new()
 	policies.register_known_legacy_policies()
@@ -100,14 +105,15 @@ func _test_sword_by_the_hand() -> void:
 	state.marks["客栈老鼠"] = 1
 	state.marks["店小二谢过"] = 1
 	state.family.family_id = &"family.fonxan"
-	state.skills.set_raw_level(&"sword", 1)
+	for skill_id: StringName in [&"sword", &"force", &"fonxanforce"]:
+		state.skills.set_raw_level(skill_id, 1)
 	state.skills.set_raw_level(&"fonxansword", 1) # TEST-ONLY: the art before the sword
 	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "封山剑法 known, the hand empty: the sword is still asked for: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "in the hand: on to the bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
 	state.equipment.unwield(&"t.sword")
-	_check(state.equipment.primary_weapon() == null and _asked(state) == "向柳淳风请教基本内功和封山派内功。", "the bout over, the hand empty again: not asked twice: " + _asked(state))
+	_check(state.equipment.primary_weapon() == null and _asked(state) == "到武学页打坐，把内力练到 10。", "the bout over, the hand empty again: not asked twice: " + _asked(state))
 
 
 ## A member of another school is not sent to 封山's lessons.

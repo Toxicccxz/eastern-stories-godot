@@ -15,8 +15,11 @@ var minutes: int = 0
 ## Of them, what the first rest takes to mend a wound (LearnEstimate.mend_minutes()).
 var mend: int = 0
 ## &"force" or &"mana" when that gives out before the level asked (PracticePolicy.refusal()'s
-## names; a rest does not bring them back): `level` and `count` are then as far as it goes.
+## names): `level` and `count` are then as far as it goes. `asks`: what going on asks of it at
+## hand — the whole of the level it stopped short of where nothing comes back on the way, a
+## practice's own where the rests bring it back (it stopped rested, with less than that).
 var short_of: StringName = &""
+var asks: int = 0
 ## 气 or 神 gave out with no rest to take (`at_hand`): the run stops there, `level` and `count`
 ## as far as it goes.
 var tired: bool = false
@@ -29,7 +32,10 @@ var tired: bool = false
 ## `ends_rested` (练完是歇好的: a run beside a teacher): the time is all its rests', the last one too.
 ## `at_hand`: for a run with no rest to take (LessonTrial.Rests.NONE), the 气 and 神 it has: the
 ## practices are those they pay, and it takes no time; below 0: it rests on the way.
-static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false, at_hand: Vector2i = Vector2i(-1, -1)) -> PracticeEstimate:
+## `fed` (DECISIONS「歇的时候内力也回来」): the run rests where the school feeds it, and its rests
+## bring 内力 and 法力 back as heal_up() does: the practices are those the rests on the way pay for
+## (RestLedger); else those the 内力 and 法力 at hand pay.
+static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false, at_hand: Vector2i = Vector2i(-1, -1), fed: bool = false) -> PracticeEstimate:
 	var estimate := PracticeEstimate.new()
 	var special_id: StringName = state.skills.mapped_skill(use_id)
 	var basic: int = state.skills.raw_level(use_id) if basic_level < 0 else basic_level
@@ -45,6 +51,8 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 	var progress: int = state.skills.learned_progress(special_id)
 	var paid := policy as VitalityInnerForcePracticePolicy
 	var afforded: Array = [-1, &""] if paid == null else _afforded(state, paid, at_hand)
+	# The run's rests as they go, where they bring 内力 and 法力 back.
+	var kept: RestLedger = RestLedger.of(state, pacing, true) if fed and paid != null and at_hand.x < 0 else null
 	# practice.c: no level once the basic skill is not above (weak mode).
 	while estimate.level < mini(target, basic):
 		var next: int = estimate.level + 1
@@ -54,18 +62,35 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 		if progress <= next * next:
 			@warning_ignore("integer_division")
 			steps += (next * next - progress) / gain + 1
-		if afforded[0] >= 0 and estimate.count + steps > afforded[0]:
+		if kept != null:
+			var before: Array = kept.mark()
+			kept.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), steps, Vector3i(0, paid.inner_force_cost, paid.mana_cost), Vector3i(0, paid.required_inner_force, paid.required_mana))
+			if kept.stopped():
+				estimate.short_of = kept.stopped_for
+				estimate.asks = _asked(paid, estimate.short_of, 1 if kept.brings(estimate.short_of) > 0 else estimate.count + steps)
+				kept.restore(before)
+				break
+		elif afforded[0] >= 0 and estimate.count + steps > afforded[0]:
 			if afforded[1] in TrainingRun.MENDED_PRACTICE:
 				# A rest would mend it and there is none: the practices paid are taken.
 				estimate.tired = true
 				estimate.count = afforded[0]
 			else:
 				estimate.short_of = afforded[1]
+				estimate.asks = _asked(paid, estimate.short_of, estimate.count + steps)
 			break
 		estimate.count += steps
 		estimate.level = next
 		progress = 0
 	if paid == null or at_hand.x >= 0:
+		return estimate
+	if kept != null:
+		# The rests reckoned on the way; with 练完是歇好的, the last one too.
+		if kept.rests > 0:
+			estimate.mend = LearnEstimate.mend_minutes(state, pacing)
+		if ends_rested and estimate.count > 0:
+			kept.finish()
+		estimate.minutes = kept.minutes(pacing)
 		return estimate
 	if ends_rested:
 		var ledger: RestLedger = RestLedger.of(state, pacing)
@@ -108,6 +133,17 @@ static func _afforded(state: CharacterState, paid: VitalityInnerForcePracticePol
 		if entry[0] >= 0 and (least[0] < 0 or entry[0] < least[0]):
 			least = entry
 	return least
+
+
+## What `count` practices ask of the 内力 (`which` &"force") or 法力 (&"mana") at hand, none
+## coming back on the way: `required` for the last, `cost` for each before it.
+static func _asked(paid: VitalityInnerForcePracticePolicy, which: StringName, count: int) -> int:
+	match which:
+		&"force":
+			return paid.required_inner_force + maxi(0, count - 1) * paid.inner_force_cost
+		&"mana":
+			return paid.required_mana + maxi(0, count - 1) * paid.mana_cost
+	return 0
 
 
 ## How many times `at_hand` passes "at least `required`, then `cost` less"; -1 for no end.

@@ -31,19 +31,38 @@ enum Rests {
 ## 学会就用上 (pacing learned_art_enables) follows a first level here as it does in the run.
 var enables: bool = false
 ## TeacherService.lesson_trial() says how the run rests, and for Rests.NONE why not: a
-## TrainingLines message the slip shows under what the run comes to ("" unsaid).
+## TrainingLines message the page shows under what the run comes to (`bar`), and a line that says
+## where a rest is to be had all the same (`way`); "" unsaid.
 var resting: Rests = Rests.SURE
 var bar: String = ""
+var way: String = ""
 ## A lesson found 精 short with no rest to take: the run stops there.
 var tired: bool = false
 ## Where the time is wanted too: each lesson's 精 is paid from it (the rests it comes to).
 var ledger: RestLedger
+
+## Why take_level() took nothing.
+enum Miss {
+	NONE,
+	## The potential gives out before the level comes.
+	SHORT,
+	## 精 gives out with no rest to take (`tired`).
+	TIRED,
+	## A lesson gives nothing: the teacher's or the skill's own refusal, the level waits on 实战经验.
+	STUCK,
+}
+var missed: Miss = Miss.NONE
+## The last lesson asked for (take()): what stopped a run of them.
+var last: LearnResult
 
 var _catalog: ContentCatalog
 var _policies: SkillLearnPolicyRegistry
 var _effects: SkillImprovementEffectRegistry
 var _context_of: Callable
 var _contexts: Dictionary[StringName, TeachingContext] = {}
+## take_level(): the 精 of the lessons tried, owed to the ledger once the level is kept.
+var _held: bool = false
+var _owed: Array[int] = []
 
 
 ## `of`: the student as they stand (untouched); `policies`: valid_learn() as the teacher's lessons
@@ -76,15 +95,18 @@ func take(skill_id: StringName) -> LearnResult:
 		var ahead: LearnResult = LearnPreview.next(student, context, skill, policy)
 		if ahead.completion == LearnResult.Completion.NO_PROGRESS_INSUFFICIENT_ESSENCE:
 			tired = true
+			last = ahead
 			return ahead
 	var result: LearnResult = LearnService.learn(student, context, skill, policy, _effects, null, true)
+	last = result
 	if progressed(result):
 		lessons += 1
 		essence += result.actual_essence_cost
 		dearest = maxi(dearest, result.actual_essence_cost)
-		if ledger != null:
-			# learn.c: gin must be above the cost.
-			ledger.pay(Vector3i(result.actual_essence_cost, 0, 0), Vector3i(result.actual_essence_cost + 1, 0, 0))
+		if _held:
+			_owed.append(result.actual_essence_cost)
+		else:
+			_pay(result.actual_essence_cost)
 		if enables and result.student_raw_before == 0 and student.skills.raw_level(skill_id) > 0:
 			LearnedArt.take_up(student, _catalog, skill)
 	return result
@@ -100,6 +122,50 @@ func take_to(skill_id: StringName, target: int, budget: int = -1) -> int:
 			break
 		taken += 1
 	return taken
+
+
+## Native (请教一页 二; DECISIONS「只学整级」): the next level of `skill_id` whole or not at all —
+## lessons until it stands one higher, kept only if `purse` points of potential pay for every one
+## (below 0: what the stand-in has) and none gives nothing on the way. Else the stand-in is as it
+## was and `missed` says why. The lessons kept: the level's price.
+func take_level(skill_id: StringName, purse: int = -1) -> int:
+	var kept: CharacterState = student
+	var counted: Vector3i = Vector3i(lessons, essence, dearest)
+	var level: int = kept.skills.raw_level(skill_id)
+	student = kept.stand_in()
+	missed = Miss.NONE
+	tired = false
+	_held = true
+	_owed.clear()
+	var given: int = take_to(skill_id, level + 1, purse)
+	_held = false
+	if student.skills.raw_level(skill_id) > level:
+		for cost: int in _owed:
+			_pay(cost)
+		return given
+	if tired:
+		missed = Miss.TIRED
+	elif (purse >= 0 and given >= purse) or (last != null and last.failure_reason == LearnResult.FailureReason.POTENTIAL_EXHAUSTED):
+		missed = Miss.SHORT
+	else:
+		missed = Miss.STUCK
+	student = kept
+	lessons = counted.x
+	essence = counted.y
+	dearest = counted.z
+	return 0
+
+
+## The stand-in is given `points` of potential the student has not: what a level would cost one
+## who could pay for it (a page says how much is missing).
+func fund(points: int) -> void:
+	student.progression.potential += maxi(0, points)
+
+
+## learn.c: gin must be above the cost.
+func _pay(cost: int) -> void:
+	if ledger != null:
+		ledger.pay(Vector3i(cost, 0, 0), Vector3i(cost + 1, 0, 0))
 
 
 ## The lesson added to the skill (a point of potential spent on it).

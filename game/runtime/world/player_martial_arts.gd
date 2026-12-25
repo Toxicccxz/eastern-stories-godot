@@ -225,10 +225,10 @@ func disable(use_id: StringName) -> bool:
 ## conjuring's lines open the fight and are always told. `beside_teacher` (a run held on a
 ## teacher's page; DECISIONS「跟师父学不看手里拿什么」, pacing teacher_lends_hand): valid_learn()
 ## and practice_skill() do not ask what the hands hold.
-func practice(use_id: StringName, quiet: bool = false, preview: bool = false, beside_teacher: bool = false) -> PracticeResult:
+func practice(use_id: StringName, quiet: bool = false, preview: bool = false, beside_teacher: bool = false, stand_in: CharacterState = null) -> PracticeResult:
 	if not available():
 		return null
-	var state: CharacterState = _state()
+	var state: CharacterState = stand_in if preview and stand_in != null else _state()
 	var special: SkillDefinition = GameContent.catalog().skill(state.skills.mapped_skill(use_id))
 	var standing: NpcRuntimeState = standing_conjured()
 	var location: WorldLocationState = _session.player_runtime().world_location()
@@ -259,6 +259,12 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false, be
 ## What practice <use> would do now, nothing changed (PracticeService's preview), or null.
 func preview_practice(use_id: StringName, beside_teacher: bool = false) -> PracticeResult:
 	return practice(use_id, true, true, beside_teacher)
+
+
+## The same asked of `stand_in` (CharacterState.stand_in(): the player as lessons not yet taken
+## would leave them, LessonTrial's student), here and now; nothing changed.
+func preview_practice_as(stand_in: CharacterState, use_id: StringName, beside_teacher: bool = false) -> PracticeResult:
+	return practice(use_id, true, true, beside_teacher, stand_in)
 
 
 ## practice <use> now would only add progress already full (PracticeService.weak_progress_full()).

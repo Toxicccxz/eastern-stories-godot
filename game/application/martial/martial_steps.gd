@@ -21,6 +21,8 @@ const STEP_PRACTICE_WHY: String = "练习{skill}：{why}"
 const STEP_LEARN_NEW: String = "向{teacher}请教{skill}：你还没学过"
 # TRANSLATORS: the 武学谱's 下一步: ask {teacher} for {skill}; {why} says what for (封山剑法要内力上限 50), or what the lesson needs first (练柳家拳法必须空手).
 const STEP_LEARN_WHY: String = "向{teacher}请教{skill}：{why}"
+# TRANSLATORS: under a skill pointed at on a master's 请教 page, which that master takes no further: {teacher} (another the player knows) teaches more of {skill}.
+const STEP_LEARN_ELSEWHERE: String = "向{teacher}请教{skill}：那里还能往上学"
 # TRANSLATORS: the 武学谱's 下一步: {special} is as high as {basic}; practice stops until {basic} grows: ask {teacher}.
 const STEP_LEARN_BASIC: String = "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
 # TRANSLATORS: the 武学谱's 下一步: 打坐 raises the maximum 内力 to {cap}.
@@ -136,27 +138,66 @@ static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatal
 	return out.slice(0, most)
 
 
+## 请教一页 二: what takes `skill_id` further as things stand, for one who points at that skill alone
+## (a tile of a master's 请教 page): 激发 where a learned art is in no use, the practice that raises
+## it, the basic skill its practice waits on, else a lesson from whoever gives one, or what that
+## lesson waits for (the same judgements as of(), about one entry). `lent`: asked beside a teacher
+## who lends a hand (pacing teacher_lends_hand: what the hands hold is not asked). Null where
+## nothing on the chart takes it further.
+static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false) -> Step:
+	var steps := MartialSteps.new()
+	steps._chart = chart
+	steps._state = state
+	steps._catalog = catalog
+	steps._worn = worn
+	steps._away = away
+	var item: MartialChart.Entry = chart.entry_of(skill_id)
+	if item == null:
+		return null
+	if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and steps._practised(item):
+		if item.mapped_uses.is_empty():
+			var enable: Step = steps._enable_step(item)
+			if enable != null:
+				return enable
+		else:
+			var use_id: StringName = steps._practised_through(item)
+			if state.skills.raw_level(use_id) > item.level:
+				return steps._practice_step(item, use_id, lent)
+			var basic: MartialChart.Entry = chart.entry("skill:%s" % use_id)
+			var first: Step = null if basic == null else steps._lesson(basic, STEP_LEARN_BASIC, {"basic": basic.name, "special": item.name})
+			if first != null:
+				return first
+	return steps._lesson(item, STEP_LEARN_NEW if item.level <= 0 else STEP_LEARN_ELSEWHERE)
+
+
 func _enable() -> Array[Step]:
 	var out: Array[Step] = []
 	for item: MartialChart.Entry in _chart.entries():
 		if item.kind != MartialChart.Kind.SPECIAL or item.status != MartialChart.Status.LEARNED or not item.mapped_uses.is_empty():
 			continue
-		var unlearned: StringName = &""
-		var free: StringName = &""
-		for use_id: StringName in item.uses:
-			if not SkillUseIds.KINDS.has(use_id) or not _state.skills.mapped_skill(use_id).is_empty():
-				continue
-			if _state.skills.raw_level(use_id) > 0:
-				free = use_id
-				break
-			if unlearned.is_empty():
-				unlearned = use_id
-		if not free.is_empty():
-			out.append(_step(STEP_ENABLE, {"skill": item.name, "use": SkillUseIds.KINDS[free]}, item.key))
-		elif not unlearned.is_empty():
-			# enable.c: 你连内功都没学会 … the use's own basic skill comes first.
-			_add(out, _lesson(_chart.entry_of(unlearned), STEP_LEARN_WHY, {"why": _step(WHY_ENABLE, {"art": item.name})}))
+		_add(out, _enable_step(item))
 	return out
+
+
+## 激发 for `item`, a learned art nothing is enabled with: on the first of its uses that stands
+## free, else the lesson that use's own basic skill waits for; null when none is free.
+func _enable_step(item: MartialChart.Entry) -> Step:
+	var unlearned: StringName = &""
+	var free: StringName = &""
+	for use_id: StringName in item.uses:
+		if not SkillUseIds.KINDS.has(use_id) or not _state.skills.mapped_skill(use_id).is_empty():
+			continue
+		if _state.skills.raw_level(use_id) > 0:
+			free = use_id
+			break
+		if unlearned.is_empty():
+			unlearned = use_id
+	if not free.is_empty():
+		return _step(STEP_ENABLE, {"skill": item.name, "use": SkillUseIds.KINDS[free]}, item.key)
+	if not unlearned.is_empty():
+		# enable.c: 你连内功都没学会 … the use's own basic skill comes first.
+		return _lesson(_chart.entry_of(unlearned), STEP_LEARN_WHY, {"why": _step(WHY_ENABLE, {"art": item.name})})
+	return null
 
 
 func _practice() -> Array[Step]:
@@ -224,11 +265,13 @@ func _practised_through(item: MartialChart.Entry) -> StringName:
 
 
 ## What practising `item` through `use_id` comes to now. Short of 气, 内力 or 神 for the moment it is
-## a step all the same: a rest gives them back.
-func _practice_step(item: MartialChart.Entry, use_id: StringName) -> Step:
+## a step all the same: a rest gives them back. `lent`: beside a teacher who lends a hand.
+func _practice_step(item: MartialChart.Entry, use_id: StringName, lent: bool = false) -> Step:
 	var skill: SkillDefinition = _catalog.skill(item.id)
 	var policy: PracticePolicy = skill.practice_policy()
-	var asked: PracticeResult = PracticeService.practice(_state, use_id, policy, rules().policy_for(item.id), false, true, null, Callable(), "", true, true)
+	if lent:
+		policy = policy.hands_lent()
+	var asked: PracticeResult = PracticeService.practice(_state, use_id, policy, (lesson_rules(_catalog.pacing()) if lent else rules()).policy_for(item.id), false, true, null, Callable(), "", true, true)
 	match asked.failure_reason:
 		PracticeResult.FailureReason.VALID_LEARN_REJECTED:
 			return _towards(item, asked.skill_learn_policy_result, STEP_PRACTICE_WHY, {"skill": item.name})

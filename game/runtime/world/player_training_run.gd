@@ -42,8 +42,13 @@ var settles: bool = false:
 	set(value):
 		settles = value
 		training.through = value
-## The run's lines, once finished.
+## The run's lines, once finished; and what the master said with it, as authored ("" nothing):
+## the family's question a lesson of it called for (入门的一问), else his word on a run he
+## arranged (PlayerPlanRun). The lines tell it too; a page may show it by itself.
 var lines: Array[ColoredLine] = []
+var said: String = ""
+## What he said is his family's question (DECISIONS「入门的一问」), told once in a life.
+var said_question: bool = false
 var _session: WorldSessionController
 var _teacher: TeacherService
 ## The NPC a run with no teacher of its own is held beside (练习 asked on a teacher's page): a
@@ -325,9 +330,11 @@ func finish() -> Array[ColoredLine]:
 	# 练功 四 (DECISIONS「入门的一问」): the master's word a lesson of the run called for leads what
 	# is told, where a road's word stands (the page shows the first lines without scrolling).
 	if _teacher != null and is_instance_valid(_teacher):
-		var word: ColoredLine = _teacher.take_word()
-		if word != null:
-			lines.insert(0, word)
+		var asked: String = _teacher.take_ask()
+		if not asked.is_empty():
+			said = asked
+			said_question = true
+			lines.insert(0, TrainingLines.master_says(_teacher.display_name(), asked))
 	_session.martial_arts().last_lines = lines
 	_session.settle_debts()
 	if _teacher != null and is_instance_valid(_teacher):
@@ -428,7 +435,9 @@ func _practice_step() -> void:
 		return
 	var after: TrainingRun.Stop = TrainingRun.after_practice(result)
 	if after == TrainingRun.Stop.REFUSED:
-		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result))
+		# 歇的时候内力也回来: where the rest is the school's, 内力 or 法力 short is mended by it too.
+		var fed: bool = training.auto_rest and _session.school_feeds()
+		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, fed), TrainingRun.practice_store_short(result))
 		return
 	training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
 	training.reach = result.basic_level

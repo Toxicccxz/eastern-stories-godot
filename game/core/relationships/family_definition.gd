@@ -20,10 +20,11 @@ var origin: String = ""
 var intro: String = ""
 var head_id: StringName = &""
 var seat: String = ""
-## 修炼帖 (练功 三; DECISIONS「修炼帖」, native): what a master of the family asks over the roads of
-## his 请教 page (`training.ask`) and says of a run made along one (`training.lines`, one of them);
-## a road about one of the family's own arts may have its own (`training.by_skill`: what this
-## school's masters watch for in it). A family with none says nothing, in no other family's words.
+## Native (DECISIONS「请教一页」; first written for the 修炼帖, DECISIONS_HISTORY): what a master of
+## the family asks on his 请教 page (`training.ask`) and says of a run made there (`training.lines`,
+## one of them); a run of one of the family's own arts may have its own (`training.by_skill`: what
+## this school's masters watch for in it). A family with none says nothing, in no other family's
+## words.
 var training_ask: String = ""
 var training_lines: Array[String] = []
 var training_skill_lines: Dictionary[StringName, Array] = {}
@@ -150,8 +151,8 @@ func _init(p_family_id: StringName = &"", p_display_name: String = "") -> void:
 
 
 ## The guide of `skill_id` the town points newcomers to (one with no `when`), or null.
-## What a master of the family says of a run made along a road (修炼帖): one of the lines for the
-## art the road is about (`skill_id`, &"" none) where the family has some, else of its general
+## What a master of the family says of a run made on his 请教 page: one of the lines for the art
+## the run was about (`skill_id`, &"" none) where the family has some, else of its general
 ## ones; "" where it has none. `turn` picks among them (nothing is drawn).
 func training_line(skill_id: StringName, turn: int) -> String:
 	var lines: Array = training_skill_lines.get(skill_id, [])

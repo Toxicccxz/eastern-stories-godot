@@ -39,7 +39,6 @@ var _bounties: BountyRules
 var _quest_mercy: QuestMercy
 var _opening: OpeningDefinition
 var _tips: Array[TipDefinition] = []
-var _training_paths: Array[TrainingPathDefinition] = []
 var _loading_screen: LoadingScreenDefinition
 var _title_screen: TitleScreenDefinition
 var _zone_of_room: Dictionary[StringName, StringName] = {}
@@ -490,15 +489,6 @@ func tip(tip_id: StringName) -> TipDefinition:
 		if definition.tip_id == tip_id:
 			return definition
 	return null
-
-
-## 修炼帖 (training_paths.json; DECISIONS「修炼帖」): the roads a 请教 page offers, in their order.
-func set_training_paths(value: Array[TrainingPathDefinition]) -> void:
-	_training_paths = value.duplicate()
-
-
-func training_paths() -> Array[TrainingPathDefinition]:
-	return _training_paths
 
 
 ## What covers the view while a map's world is built (loading_screen.json; DECISIONS「加载画面」);

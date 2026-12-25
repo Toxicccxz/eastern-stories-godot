@@ -350,7 +350,7 @@ func _init() -> void:
 	_card_acts.add_child(slip)
 	slip.chosen.connect(_slip_chosen)
 	slip.cancelled.connect(_slip_cancelled)
-	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text]:
+	for label: Label in [slip.heading, slip.target_text, slip.estimate_text]:
 		Scroll.lettering(label)
 	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT)
 	Scroll.button(slip.go_button, BrushLook.Role.MAIN)

@@ -257,25 +257,20 @@ func _test_asked() -> void:
 	_forget()
 	_ready_for(&"sword", 3, 40)
 	_check(not ColoredLine.texts(_run(5, 40).lines).any(func(line: String) -> bool: return line.contains(ASK)) and not _asked(), "基本剑法 known already: never asked")
-	# Along a road of the 修炼帖: the question is the master's one word on that run.
+	# What he arranges (请教一页 二): the question is the master's one word on that run.
 	_forget()
 	for skill_id: StringName in _school.teachable_skills():
 		_state.skills.set_raw_level(skill_id, 0)
 		_state.skills.set_learned_progress(skill_id, 0)
 	_ready_for(&"sword", 0, 200)
-	var road: TrainingPlan = null
-	for plan: TrainingPlan in _school.training_plans():
-		if plan.member(&"sword") != null and plan.moves(plan.member(&"sword")):
-			road = plan
-			break
-	if _check(road != null, "a road that raises 基本剑法 is offered"):
-		var walked := PlayerPlanRun.new(_session, _school, road, road.first_target(3), 200)
-		while walked.step():
-			if walked.resting():
-				walked.cancel()
-		walked.finish()
-		var said: Array[String] = ColoredLine.texts(walked.lines).filter(func(line: String) -> bool: return line.begins_with("柳淳风说道："))
-		_check(_state.skills.raw_level(&"sword") > 0 and said == (["柳淳风说道：" + ASK] as Array[String]) and ColoredLine.texts(walked.lines)[0] == said[0] and _asked(), "a road's run says the question, first, and no other word: %s" % [said])
+	var walked := PlayerPlanRun.new(_session, _school, _school.arrangement())
+	while walked.step():
+		if walked.resting():
+			walked.cancel()
+	walked.finish()
+	var said: Array[String] = ColoredLine.texts(walked.lines).filter(func(line: String) -> bool: return line.begins_with("柳淳风说道："))
+	_check(_state.skills.raw_level(&"sword") > 0 and said == (["柳淳风说道：" + ASK] as Array[String]) and ColoredLine.texts(walked.lines)[0] == said[0] and _asked(), "the run he arranged says the question, first, and no other word: %s" % [said])
+	_check(walked.said == ASK and walked.said_question, "and gives it to the page that shows the run")
 	# Another's lesson in another skill asks nothing.
 	_forget()
 	_ready_for(&"dodge", 0, 40)
@@ -372,7 +367,8 @@ func _test_echoed(tree: SceneTree) -> void:
 	var told: int = 0
 	# The feel on (suites run with it off): the fight's screen holds its last lines, as in play.
 	TestFeel.use()
-	for bout: int in 30:
+	# A beat won with 基本剑法 at 1 is rare: which bout brings the first is the stream's to say.
+	for bout: int in 150:
 		var events: Array[CombatSchedulerEvent] = []
 		await _spar(tree, map, events, true)
 		for event: CombatSchedulerEvent in events:
@@ -392,7 +388,7 @@ func _test_echoed(tree: SceneTree) -> void:
 	TestFeel.restore()
 	var after: int = 0
 	var earned: int = 0
-	for bout: int in 30:
+	for bout: int in 150:
 		if earned > 0:
 			break
 		var events: Array[CombatSchedulerEvent] = []

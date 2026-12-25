@@ -1,91 +1,102 @@
 class_name TeacherPanel
 extends CanvasLayer
 
-## A teacher's panel: apprenticeship when the NPC takes apprentices, a learn button
-## and a continuous one per skill it teaches (连续请教, TrainingProgress). The
-## TeacherService owns the rules; this only presents them and repeats the last lines
-## the log received. Enabling a skill is on the character panel's 武学 page.
-## In play it is the interaction popup's 请教 page (DECISIONS「交互窗口」): the teacher's reply
-## at the paper's foot, 歇到回满 under the 精 line, the paper's own 返回 for 离开. Opened by itself (the
-## suites call the service) it is the panel it was.
+## A teacher's panel (请教一页 二; DECISIONS「请教一页」): one page. Two numbers over it (the
+## potential to spend, the 实战经验 that says how high a skill goes), a tile for every skill he
+## teaches (TeachGrid), and under the tiles what the thing pointed at would do: a tile's own plates
+## (a level, or as far as it goes now), or why it goes no further and where to turn; with nothing
+## pointed at, what 「请师父安排」 at the foot does — every skill as far as it goes, in one go
+## (TrainingPlan). A press does the whole of what its plate says: no slip, no second question, and
+## nothing that would waste potential can be pressed. The run is shown as before (TrainingProgress);
+## after it the tiles that rose carry a red tag and the lines say what it came to, what to do next
+## and what the master had to say.
+## TeacherService owns the rules; this only presents them (TeachBoard reads them). In play it is
+## the interaction popup's 请教 page (DECISIONS「交互窗口」): 「请师父安排」 at the paper's foot, the
+## paper's own 返回 for 离开, 拜师 and what follows it the popup's own rows. Opened by itself (the
+## suites call the service) it is a panel with those buttons on it.
 var _contact: TeacherService
 var _rows: VBoxContainer
 var _title: Label
 var panel: TeacherPage
-var status: Label
-## The teacher's last lines, in a box with a red bar (on paper at its foot, as 打听's answer).
-var feedback: Label
-var _reply: SharedUiAskPanel.AnswerScroll
-## The reply: the page's foot on paper (TeacherPage.page_foot()); under the lines, before 离开,
-## when the panel is by itself.
-var _foot: VBoxContainer
 var _close: Button
-## The last 拜师, oath or test's lines, right above their buttons (the test's blows read at once).
+## Above the apprenticeship buttons: the lines apprentice.c printed.
 var apprentice_feedback: Label
 var apprentice_button: Button
 var cancel_button: Button
-## 萧辟尘's oath (owner: a fixed button, no typing) while he waits for it.
+## Shown while the master awaits the oath (萧辟尘) or offers its test (李火狮).
 var oath_button: Button
-## 於兰天武's accept test, asked first (owner).
 var trial_button: Button
-## Asked before 拜师 makes the player betray their family (owner, DECISIONS 3B) or
-## takes their first master (owner, 2026-10-06): the shared ConfirmPrompt.
+## Asked before a 拜师 that would betray the player's family, or be the first one.
 var confirm_box: ConfirmPrompt
 var confirm_text: Label
 var confirm_button: Button
 var keep_button: Button
-## Skill ID -> its learn button.
-var learn_buttons: Dictionary[StringName, Button] = {}
-## Skill ID -> its 连续请教 button.
-var run_buttons: Dictionary[StringName, Button] = {}
-## Skill ID -> the line above its buttons: how far the player can learn it here and why
-## not further (LearnQuote).
-var quote_labels: Dictionary[StringName, Label] = {}
-## The quote lines are put together again on the next refresh (after an act, on opening).
-var _quotes_dirty: bool = true
-## The continuous 请教 under way, shown under its skill's row.
-var progress: TrainingProgress
-## 快结算: the slip before a run (how far, how much potential), asked in the page's place.
-var slip: TrainingSlip
-## 歇到回满 (DECISIONS「歇到回满」): while 精, 气 or 神 is below full; the page opens again after.
-var rest_button: Button
-## The 连续请教 button to return to, empty when 接着练习 opened the practice slip.
-var _run_skill: StringName = &""
-## The skill last asked for, once or on and on (`_last_ran`): its line has the focus when the
-## page comes back after 歇到回满.
-var _last_skill: StringName = &""
-var _last_ran: bool = false
-## The use a 练习 asked from the slip goes through (&"": the slip asks about 请教), and the skill
-## it raises.
-var _practice_use: StringName = &""
-var _practice_skill: StringName = &""
-## 接着练习 (练功 二; DECISIONS「练习快结算」): after a 请教, the skill practice now raises for no
-## potential — the one just asked for, or the one enabled on the basic skill just asked for.
-var follow_button: Button
-## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
-var _asides: HFlowContainer
-var _follow: PracticeOffer
-## One nudge per teacher panel, only when the player can actually follow it.
-var _practice_hint_shown: bool = false
-## 修炼帖 (练功 三; DECISIONS「修炼帖」): over the skills, what the master asks (where his family has
-## the words) and the roads open now (TeacherService.training_plans()), a line each; pressed, the
-## slip asks how far and how much for the whole road. 「我自己分」 unfolds the skills, a line each
-## as before, and is all there is where no road is open (or 快结算 is off).
-var paths_box: VBoxContainer
-var ask_label: Label
-var path_rows: Array[LedgerRow] = []
-var own_row: LedgerRow
-var _plans: Array[TrainingPlan] = []
-var _plans_dirty: bool = true
-## The skills' lines show under the roads.
-var _own_open: bool = false
-## The road on the slip or under way, and the one last taken (its line has the focus back).
-var _plan: TrainingPlan
-var _last_road: String = ""
-## The last thing asked for was a road (the focus goes back to its line, not to a skill's).
-var _last_was_road: bool = false
 ## What 确定 does for the question showing.
 var _on_confirm: Callable = Callable()
+
+## The page as it stands (TeachBoard), read again once something changed (`_dirty`, or the numbers
+## it was read from: `_read_from`).
+var board: TeachBoard
+var _dirty: bool = true
+var _read_from: int = 0
+## Over the tiles: the potential and the 实战经验.
+var numbers: HBoxContainer
+var potential_text: Figure
+var experience_text: Figure
+var grid: TeachGrid
+## Under the tiles: what the thing pointed at would do.
+var zone: VBoxContainer
+## Nothing pointed at: the master's standing word, what the big plate does, what holds it back
+## this time, and the locks counted.
+var ask_label: Label
+var plate_text: Label
+var bar_text: Label
+var locks_text: Label
+## A tile pointed at: its name and level, its plates (a level; as far as it goes) with what is to
+## be said beside them, or why it goes no further and where to turn.
+var name_text: Label
+## What the name line may say, the fullest first (_say_head()).
+var _heads: Array[String] = []
+var tile_plates: HFlowContainer
+var one_plate: TeachPlate
+var top_plate: TeachPlate
+var aside_text: Label
+## What is to be said beside the plates, the longest way first: the first that fits their row is.
+var _asides: Array[String] = []
+## What is said of the pointed tile's plates and found no room on the paper (its tile's hover).
+var _unsaid: String = ""
+var why_text: Label
+var way_text: Label
+## After a run: what it came to, what to do next, what the master said.
+var result_text: Label
+var next_text: Label
+var said_text: Label
+## A continuous run under way (its band over the world while the window stands aside).
+var progress: TrainingProgress
+## At the page's foot: 「请师父安排」 and what is left after it.
+var _foot: HBoxContainer
+var big_plate: TeachPlate
+var after_text: Label
+
+## The skill pointed at (&"": none, 「请师父安排」 speaks), and the tile last pointed at.
+var picked: StringName = &""
+var _last_tile: StringName = &""
+## The tile the pointer came onto, and for how long it has rested there (HOVER_SECONDS picks it:
+## a pointer crossing the tiles on its way to a plate picks none).
+var _hover: StringName = &""
+var _hover_for: float = 0.0
+## The run under way and the levels it began at; what the last one came to.
+var _run: PlayerTrainingRun
+var _before: Dictionary[StringName, int] = {}
+var result: Outcome
+## The focus goes back to a tile after its run without pointing at it: the run's lines stay.
+var _quiet_focus: bool = false
+## The page just opened: the focus goes to what it opens on once that shows (the paper's foot
+## comes a frame later than the page).
+var _focus_due: bool = false
+## The 拜师 card is up (or about to be): the page opens by itself once it is read.
+var _opens_after_card: bool = false
+var _card_seen: bool = false
 
 # TRANSLATORS: asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
 const BETRAYAL_WARNING: String = "你现在是{title}。改投{master}门下，就是背叛师门：\n· 综合评价清零（现在是 {score}）。\n· 背叛师门的次数变成 {next} 次。以后能收徒的师父教你武功，只教到他自己的等级减去 20 × 背叛次数为止。\n· 门派、师父和称号都换成{family}的；已经学会的武功保留。\n· 日后再改投别派，又算一次背叛。\n{lines}确定要改投吗？"
@@ -127,8 +138,10 @@ const TRIAL_OFFERS: String = "· 三招都接住，{master}便愿意收你为徒
 const TRAITOR_WARNING: String = "{master}只收没有门派的普通百姓为徒。你现在是{title}，向{pronoun}拜师：\n· {pronoun}会当你要背叛师门，当众大声喝破。\n· 然后当场出手要杀你，这是一场生死之战。\n确定要向{pronoun}拜师吗？"
 
 
-## The quote lines' colour: quieter than the lines the teacher says.
-const QUOTE_COLOR: Color = Color(0.78, 0.76, 0.66)
+## How long the pointer rests on a tile before it is the one pointed at.
+const HOVER_SECONDS: float = 0.12
+## The stops a run of this page ends with when it went its whole way.
+const WHOLE_WAY: Array[TrainingRun.Stop] = [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
 
 
 ## The panel's box, and the popup's page (SharedGameplayLayout calls these on it): on the
@@ -138,6 +151,8 @@ class TeacherPage extends PanelContainer:
 	var foot: Control
 	## Called with each move onto the paper and back (TeacherPanel._seat()).
 	var seat: Callable
+	## Gives the focus to what the page opens on (TeacherPanel.focus_default()).
+	var first: Callable
 
 	func page_foot() -> Control:
 		return foot if on_paper else null
@@ -147,6 +162,66 @@ class TeacherPage extends PanelContainer:
 		# The teacher's service may be gone with its NPC before the popup closes.
 		if seat.is_valid():
 			seat.call(hosted)
+
+	func focus_default() -> void:
+		if first.is_valid():
+			first.call()
+
+
+## What a run made from this page came to, for the lines under the tiles.
+class Outcome extends RefCounted:
+	## Skill -> the levels it rose.
+	var rises: Dictionary[StringName, int] = {}
+	## What it came to in one line; why it broke off (its own lines; "" where it went its whole
+	## way); what to do next; what the master said. All in the shown language.
+	var line: String = ""
+	var stopped: String = ""
+	var next: String = ""
+	var said: String = ""
+	## The master's word is his question (DECISIONS「入门的一问」): said once, it goes before the rest.
+	var asked: bool = false
+
+
+## A number over the tiles: its words, a gold diamond before them where it is the potential, and
+## a sentence for whoever points at it.
+class Figure extends Control:
+	var words: String = "":
+		set(value):
+			if words != value:
+				words = value
+				update_minimum_size()
+				queue_redraw()
+	var diamond: bool = false
+	var paper: bool = true:
+		set(value):
+			paper = value
+			queue_redraw()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+
+	func _get_minimum_size() -> Vector2:
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		return Vector2(ceilf(wide + (18.0 if diamond else 0.0)), ceilf(font.get_height(px)))
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return FocusTip.hover(for_text, self)
+
+	func _draw() -> void:
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		var from: float = 0.0
+		if diamond:
+			var c := Vector2(7.0, roundf(size.y * 0.5))
+			for ring: Array in [[7.5, TeachTile.BLACK], [6.0, TeachTile.GOLD_PALE]]:
+				var r: float = ring[0]
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), ring[1])
+			from = 18.0
+		var base: float = roundf((size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px))
+		draw_string(font, Vector2(from, base), words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK if paper else UiPalette.LIGHT_TEXT)
 
 
 func configure(contact: TeacherService) -> void:
@@ -159,20 +234,19 @@ func _ready() -> void:
 	panel = TeacherPage.new()
 	panel.name = "Panel"
 	panel.seat = _seat
+	panel.first = focus_default
 	panel.hide()
 	add_child(panel)
 	# 界面重做 3: the popup's window is its box.
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"
+	_rows.add_theme_constant_override("separation", 3)
 	panel.add_child(_rows)
-	_title = _label("", "Title")
-	status = _label("", "Status")
-	status.set_meta(InteractionPanel.WHOLE_ROW, true)
+	_title = _label("Title")
 	if _contact.takes_apprentices():
 		# Above their buttons: the focus stays on the button, so the lines just above show.
-		# Not "Feedback" either (see below).
-		apprentice_feedback = _label("", "ApprenticeLines")
+		apprentice_feedback = _label("ApprenticeLines")
 		apprentice_button = _button("Apprentice", "拜师 / 向师父请安", request_apprentice)
 		if _contact.teaching().apprentice.kind == NpcTeaching.Kind.OATH:
 			oath_button = _button("Swear", "发誓恪守门规", swear_oath)
@@ -188,227 +262,118 @@ func _ready() -> void:
 		keep_button = confirm_box.cancel_button
 		confirm_box.confirmed.connect(_confirmed)
 		confirm_box.cancelled.connect(_keep_family)
-	paths_box = VBoxContainer.new()
-	paths_box.name = "Roads"
-	paths_box.add_theme_constant_override("separation", 2)
-	paths_box.hide()
-	_rows.add_child(paths_box)
-	ask_label = Label.new()
-	ask_label.name = "MasterAsks"
-	ask_label.set_meta(InteractionPanel.WHOLE_ROW, true)
-	ask_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ask_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	paths_box.add_child(ask_label)
-	own_row = _road_row("OwnWay", toggle_own)
-	for skill_id: StringName in _contact.teachable_skills():
-		quote_labels[skill_id] = _label("", "LearnHint_" + String(skill_id))
-		quote_labels[skill_id].add_theme_color_override("font_color", QUOTE_COLOR)
-		var row := HBoxContainer.new()
-		row.name = "LearnRow_" + String(skill_id)
-		row.add_theme_constant_override("separation", 8)
-		_rows.add_child(row)
-		# On paper (the interaction popup's 请教, DECISIONS「交互窗口」) a skill is a ledger's line:
-		# its name, dots, the level; read, it opens (its hint, the progress and the cost), 请教 on
-		# a plate, 连续请教 beside it. Elsewhere the button it was.
-		var line := LedgerRow.new()
-		line.name = "Learn_" + String(skill_id)
-		line.set_meta(InteractionPanel.WHOLE_ROW, true)
-		line.custom_minimum_size.y = 44
-		line.theme_type_variation = &""
-		line.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.pressed.connect(_learn.bind(skill_id))
-		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(line)
-		learn_buttons[skill_id] = line
-		run_buttons[skill_id] = _button("LearnRun_" + String(skill_id), "", _run_learn.bind(skill_id), row)
-		line.companions = [run_buttons[skill_id]]
-	slip = TrainingSlip.new()
-	_rows.add_child(slip)
-	for part: Control in [slip.heading, slip.target_text, slip.target, slip.budget_text, slip.budget,
-			slip.estimate_text, slip.estimate_details, slip.plan_text, slip.swap_button, slip.bound_text]:
-		part.set_meta(InteractionPanel.WHOLE_ROW, true)
-	slip.resized.connect(_fit_slip)
-	slip.chosen.connect(_slip_chosen)
-	slip.cancelled.connect(_slip_cancelled)
-	slip.swapped.connect(_slip_swapped)
+	numbers = HBoxContainer.new()
+	numbers.name = "Numbers"
+	_rows.add_child(numbers)
+	potential_text = Figure.new()
+	potential_text.name = "Potential"
+	potential_text.diamond = true
+	numbers.add_child(potential_text)
+	var between := Control.new()
+	between.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	numbers.add_child(between)
+	experience_text = Figure.new()
+	experience_text.name = "Experience"
+	numbers.add_child(experience_text)
+	grid = TeachGrid.new()
+	grid.name = "Tiles"
+	_rows.add_child(grid)
+	grid.pointed.connect(_tile_pointed)
+	grid.hovered.connect(_tile_hovered)
+	grid.chosen.connect(_tile_chosen)
+	zone = VBoxContainer.new()
+	zone.name = "Zone"
+	zone.add_theme_constant_override("separation", 2)
+	zone.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rows.add_child(zone)
+	ask_label = _line("MasterAsks", true)
+	plate_text = _line("PlateDoes")
+	bar_text = _line("HeldBack", true)
+	locks_text = _line("Locks", true)
+	name_text = _line("Pointed")
+	tile_plates = HFlowContainer.new()
+	tile_plates.name = "TilePlates"
+	tile_plates.set_meta(&"own_separation", true)
+	tile_plates.add_theme_constant_override("h_separation", 8)
+	tile_plates.add_theme_constant_override("v_separation", 2)
+	zone.add_child(tile_plates)
+	one_plate = _plate("LearnLevel", _learn_level, tile_plates)
+	top_plate = _plate("ToTheTop", _to_top, tile_plates)
+	top_plate.main = false
+	aside_text = Label.new()
+	aside_text.name = "Aside"
+	aside_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	aside_text.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	aside_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	aside_text.theme_type_variation = &"MutedLabel"
+	tile_plates.add_child(aside_text)
+	why_text = _line("Why")
+	way_text = _line("Way", true)
+	result_text = _line("RunCame")
+	next_text = _line("NextStep", true)
+	said_text = _line("MasterSaid")
 	progress = TrainingProgress.new()
-	_rows.add_child(progress)
+	zone.add_child(progress)
 	progress.finished.connect(_run_finished)
-	_foot = VBoxContainer.new()
+	_foot = HBoxContainer.new()
 	_foot.name = "Foot"
-	_foot.add_theme_constant_override("separation", 8)
+	_foot.add_theme_constant_override("separation", 10)
 	_rows.add_child(_foot)
 	panel.foot = _foot
-	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log, and
-	# TeacherService has logged these lines already.
-	feedback = Label.new()
-	feedback.name = "LastLines"
-	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var box := PanelContainer.new()
-	box.name = "ReplyBox"
-	box.add_theme_stylebox_override("panel", SharedUiAskPanel.answer_bar())
-	box.add_child(feedback)
-	_reply = SharedUiAskPanel.AnswerScroll.new(box, feedback)
-	_reply.name = "Reply"
-	_foot.add_child(_reply)
-	_asides = HFlowContainer.new()
-	_asides.name = "Asides"
-	_asides.set_meta(InteractionPanel.WHOLE_ROW, true)
-	_asides.add_theme_constant_override("h_separation", 8)
-	_rows.add_child(_asides)
-	rest_button = _button("Rest", "", rest, _asides)
-	follow_button = _button("PracticeOn", "", _follow_on, _asides)
-	follow_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	follow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	follow_button.custom_minimum_size.x = 180.0
-	_place_rest(status)
+	big_plate = _plate("Arrange", _arrange, _foot)
+	big_plate.mouse_entered.connect(_plate_pointed)
+	big_plate.focus_entered.connect(_plate_pointed)
+	big_plate.mouse_exited.connect(_plate_left)
+	big_plate.focus_exited.connect(_plate_left)
+	after_text = Label.new()
+	after_text.name = "After"
+	after_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	after_text.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	after_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	after_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	after_text.clip_text = true
+	after_text.theme_type_variation = &"MutedLabel"
+	_foot.add_child(after_text)
+	_foot.resized.connect(_say_after)
 	_close = _button("Close", "离开", close_panel)
 	_close.theme_type_variation = &"QuietButton"
 	_present()
 
 
-## The title and the skill buttons in the shown language, put together again on each opening.
+## The words that stay as they are while the page shows, in the shown language (put together
+## again on each opening).
 func _present() -> void:
 	_title.text = _contact.npc.definition().short_name()
-	var catalog: ContentCatalog = GameContent.catalog()
-	for skill_id: StringName in learn_buttons:
-		var skill: String = tr(catalog.skill(skill_id).display_name)
-		learn_buttons[skill_id].text = tr("请教%s（一次）") % skill
-		# TRANSLATORS: the teacher panel's button that asks again and again until something stops it (DECISIONS「连续修炼」).
-		run_buttons[skill_id].text = tr("连续请教")
-	rest_button.text = tr(RestLines.BUTTON)
-	# TRANSLATORS: the last line under a teacher's roads on the 请教 page: unfolds the skills, to ask for each by hand as before.
-	own_row.title = tr("我自己分")
-	own_row.text = own_row.title
-	# TRANSLATORS: under that line, opened: what it is for.
-	own_row.note = tr("一门一门地请教：一次，或连着请教到说好的等级。")
+	# TRANSLATORS: 请教 page, the hover of the potential over the tiles.
+	potential_text.tooltip_text = tr("潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。")
+	# TRANSLATORS: 请教 page, the hover of 实战经验 over the tiles.
+	experience_text.tooltip_text = tr("实战经验决定功夫能学多高：每一级都要够数才教。打过的架越多，它越高。")
+	# TRANSLATORS: 请教 page, the big plate at the foot: the master arranges lessons and practice for every skill he teaches, as far as each goes now.
+	big_plate.word = tr("请师父安排")
+	# TRANSLATORS: 请教 page, a plate of the skill pointed at: lessons for one whole level.
+	one_plate.word = tr("学一级")
+	var family: FamilyDefinition = GameContent.catalog().family(_contact.teaching().family_id) if _contact.teaching() != null else null
+	ask_label.text = "" if family == null or family.training_ask.is_empty() else ShownText.of(tr("「{line}」").format({"line": tr(family.training_ask)}))
 
 
-## A road's line (a ledger's on paper, a plain row elsewhere), before 「我自己分」.
-func _road_row(node_name: String, action: Callable) -> LedgerRow:
-	var row := LedgerRow.new()
-	row.set_meta(InteractionPanel.WHOLE_ROW, true)
-	row.name = node_name
-	row.custom_minimum_size.y = 44
-	row.theme_type_variation = &""
-	row.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.pressed.connect(action)
-	paths_box.add_child(row)
-	if own_row != null:
-		paths_box.move_child(row, own_row.get_index())
-	return row
-
-
-## A road by its path and the skill it is about.
-static func _road_key(plan: TrainingPlan) -> String:
-	return "%s:%s" % [plan.path.path_id, plan.lead_id if plan.path.each else &""]
-
-
-## The roads open now, a line each (looked up again after every act: _plans_dirty).
-func _lay_roads() -> void:
-	_plans_dirty = false
-	_plans = _contact.training_plans() if GameContent.catalog().pacing().training_settle else ([] as Array[TrainingPlan])
-	while path_rows.size() < _plans.size():
-		var row: LedgerRow = _road_row("Road%d" % path_rows.size(), _take_road.bind(path_rows.size()))
-		path_rows.append(row)
-	var catalog: ContentCatalog = GameContent.catalog()
-	for index: int in path_rows.size():
-		var row: LedgerRow = path_rows[index]
-		row.visible = index < _plans.size()
-		if not row.visible:
-			continue
-		var plan: TrainingPlan = _plans[index]
-		var aim: int = plan.first_target(TrainingSlip.FIRST_GOAL)
-		var likely: TrainingPlan.Estimate = plan.estimate(aim, plan.potential)
-		row.title = TrainingLines.plan_title(plan, catalog)
-		row.text = row.title
-		# TRANSLATORS: at the end of a road's line on a teacher's 请教 page: the level a run along it would aim at first.
-		row.figure = tr("到 %d 级") % aim
-		var parts: PackedStringArray = []
-		for member: TrainingPlan.Member in plan.members:
-			if member.how != TrainingPlan.How.NONE:
-				# TRANSLATORS: under a road's opened line: one of its skills and the level it stands at.
-				parts.append(tr("{skill} {level}").format({"skill": tr(catalog.skill(member.skill_id).display_name), "level": member.level}))
-		# TRANSLATORS: joins the skills named under a road's opened line.
-		row.note = tr(" · ").join(parts)
-		if likely.lessons > 0 and likely.exact:
-			# TRANSLATORS: under a road's opened line: the potential a run along it spends (exact; DECISIONS「请教的价钱是准的」).
-			row.aside = tr("花 %d 点潜能") % likely.lessons
-		elif likely.lessons > 0:
-			# TRANSLATORS: under a road's opened line: the potential a run along it likely spends.
-			row.aside = tr("约花 %d 点潜能") % likely.lessons
-		elif likely.tired and plan.next_lesson({}, aim) != null:
-			# A lesson it has no 精 for and no rest to take: the slip says why.
-			row.aside = ""
-		else:
-			# TRANSLATORS: under a road's opened line: the run would be practice alone.
-			row.aside = tr("只练习，不花潜能")
-		# TRANSLATORS: on a road's opened line: what pressing it does (shows the slip that says what the run comes to).
-		row.act = tr("看帖")
-		row.wrap_caption()
-	var family: FamilyDefinition = catalog.family(_contact.teaching().family_id) if _contact.teaching() != null else null
-	var asks: String = "" if family == null or _plans.is_empty() else family.training_ask
-	ask_label.text = "" if asks.is_empty() else ShownText.of(tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": tr(asks)}))
-	ask_label.visible = not asks.is_empty()
-
-
-## The roads show (some are open now); else the skills' lines are the page, as before.
-func roads_shown() -> bool:
-	return not _plans.is_empty()
-
-
-## 「我自己分」: the skills' lines unfold under the roads, or fold away.
-func toggle_own() -> void:
-	if not panel.visible or progress.running():
-		return
-	_own_open = not _own_open
-	refresh()
-	if _own_open and not learn_buttons.is_empty():
-		var first: Button = learn_buttons.values()[0]
-		if first.is_visible_in_tree():
-			first.grab_focus()
-
-
-## A road's line pressed: the slip asks how far and how much for the whole of it.
-func _take_road(index: int) -> void:
-	if not panel.visible or progress.running() or index >= _plans.size():
-		return
-	_plan = _plans[index]
-	_last_road = _road_key(_plan)
-	_practice_use = &""
-	_put_aside(true, slip)
-	slip.ask_plan(_plan, TrainingLines.plan_title(_plan, GameContent.catalog()), tr(_contact.display_name()))
-	refresh()
-
-
-## The run along the road on the slip: to level `target` with at most `budget` potential.
-func _begin_plan(target: int, budget: int) -> void:
-	feedback.text = ""
-	var run := PlayerPlanRun.new(_contact.map.session, _contact, _plan, target, budget)
-	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
-	_last_ran = true
-	_last_was_road = true
-	_last_skill = &""
-	_rest_down(null)
-	# TRANSLATORS: a run along a road of a teacher's 请教 page under way: %s the road (封山剑法再进一层 …).
-	progress.start(run, tr("照「%s」练功") % TrainingLines.plan_title(_plan, GameContent.catalog()), paths_box)
-	refresh()
-
-
-## The line of the road last taken, if it is still open.
-func _last_road_row() -> LedgerRow:
-	for index: int in mini(_plans.size(), path_rows.size()):
-		if _road_key(_plans[index]) == _last_road:
-			return path_rows[index]
-	return null
-
-
-func _label(text: String, node_name: String) -> Label:
+func _label(node_name: String) -> Label:
 	var label := Label.new()
 	label.name = node_name
-	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rows.add_child(label)
+	return label
+
+
+## A line under the tiles: what the page fills in (already in the shown language).
+func _line(node_name: String, muted: bool = false) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if muted:
+		label.theme_type_variation = &"MutedLabel"
+	label.hide()
+	zone.add_child(label)
 	return label
 
 
@@ -422,42 +387,66 @@ func _button(node_name: String, text: String, action: Callable, parent: Node = n
 	return button
 
 
+func _plate(node_name: String, action: Callable, parent: Node) -> TeachPlate:
+	var plate := TeachPlate.new()
+	plate.name = node_name
+	plate.pressed.connect(action)
+	parent.add_child(plate)
+	return plate
+
+
 func interact() -> void:
 	if not _contact.panel_may_open() or not _contact.can_teach():
 		return
 	_set_confirming(false)
-	_quotes_dirty = true
-	_plans_dirty = true
-	_plan = null
-	feedback.text = ""
-	_follow = null
-	_rest_down(null)
-	_place_rest(status)
+	result = null
+	picked = &""
+	_hover = &""
+	_dirty = true
 	if apprentice_feedback != null:
 		apprentice_feedback.text = ""
 	_present()
 	_contact.open_panel(_contact.context_title(), panel)
 	refresh()
-	var first: Button = apprentice_button if apprentice_button != null and apprentice_button.visible else (learn_buttons.values()[0] if not learn_buttons.is_empty() else null)
-	if (apprentice_button == null or not apprentice_button.visible) and roads_shown():
-		# The road last taken, if it is open still; else the first.
-		var road: LedgerRow = _last_road_row()
-		first = road if road != null else path_rows[0]
-	if first != null:
-		first.grab_focus()
+	_focus_due = true
+	focus_default()
 
 
-func _process(_delta: float) -> void:
+## What the page opens on: 拜师 where it is this panel's own, else 「请师父安排」 while it does
+## something, else the first tile.
+func focus_default() -> void:
+	if not is_instance_valid(panel) or not panel.visible:
+		return
+	if apprentice_button != null and apprentice_button.is_visible_in_tree():
+		_focus_due = false
+		apprentice_button.grab_focus()
+	elif not big_plate.disabled:
+		if big_plate.is_visible_in_tree():
+			_focus_due = false
+			big_plate.grab_focus()
+	elif grid.first_tile() != null and grid.first_tile().is_visible_in_tree():
+		_focus_due = false
+		# With nothing for the big plate to do its lines stay up: the tile is not pointed at yet.
+		_quiet_focus = not grid.first_tile().has_focus()
+		grid.first_tile().grab_focus()
+
+
+func _process(delta: float) -> void:
 	if not is_instance_valid(panel):
 		return
 	# The focus pause keeps the panel and its run as they are (DECISIONS「切出窗口」).
 	var hud: SharedGameplayUI = _contact.map.session.shared_ui() if _contact != null and _contact.map != null and _contact.map.session != null else null
 	if hud != null and hud.focus_paused():
 		return
+	if _opens_after_card and hud != null:
+		_open_after_card(hud)
 	if panel.visible and not _contact.can_teach():
 		close_panel()
 	if panel.visible:
+		_rest_pointer(delta)
 		refresh()
+		if _focus_due:
+			focus_default()
 
 
 func _physics_process(_delta: float) -> void:
@@ -465,132 +454,749 @@ func _physics_process(_delta: float) -> void:
 		_contact.map.player_body.quarantine_current_movement_input()
 
 
+## The page as it stands now: read again where something changed, then what shows of it.
 func refresh() -> void:
 	var player: WorldPlayerRuntimeState = _contact.map.session.player_runtime()
-	var state: CharacterState = player.state
-	var catalog: ContentCatalog = GameContent.catalog()
-	var lines: Array[String] = [player.shown_title()]
-	# As the popup's page each skill's line says its own level, progress and cost.
-	var paper: bool = _hosted()
-	_title.visible = not paper
-	for skill_id: StringName in _contact.teachable_skills():
-		var skill: SkillDefinition = catalog.skill(skill_id)
-		var line: String = tr("{skill} {level} · 学习进度 {progress} · 耗精 {cost}").format({
-			"skill": tr(skill.display_name), "level": state.skills.raw_level(skill_id),
-			"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id),
-		})
-		if not paper:
-			lines.append(line)
-	var uses: Array[StringName] = []
-	for skill_id: StringName in _contact.teachable_skills():
-		for use_id: StringName in catalog.skill(skill_id).valid_enabled_uses():
-			if not uses.has(use_id):
-				uses.append(use_id)
-	for use_id: StringName in uses:
-		var use_skill: SkillDefinition = catalog.skill(use_id)
-		if use_skill == null:
-			continue # a use the game does not model as a skill yet (move)
-		lines.append(tr("有效{skill} {level}").format({
-			"skill": tr(use_skill.display_name),
-			"level": _contact.map.session.martial_arts().effective_level(use_id),
-		}))
-	lines.append(tr("精 {gin}（须大于消耗才可进步） · 可用潜能 {potential} · 实战经验 {exp}").format({
-		"gin": state.essence.current, "potential": state.progression.potential - state.progression.potential_spent,
-		"exp": state.progression.combat_experience,
-	}))
-	# On paper the lines over the skills are only what a lesson draws on (精, 潜能, 经验).
-	status.text = ShownText.of(lines[-1] if paper else "\n".join(lines))
-	status.theme_type_variation = &"MutedLabel" if paper else &""
+	if _dirty or _read_from != _signature(player.state):
+		_read()
 	# As the interaction popup's page (请教), 拜师 and what follows it are the popup's own
 	# rows, asked on its pages (DECISIONS「说话和交互」).
-	var here: bool = not _hosted()
-	if apprentice_button != null:
-		apprentice_button.visible = here and not is_confirming()
-		apprentice_feedback.visible = here and not is_confirming()
-	if cancel_button != null:
-		cancel_button.visible = here and player.apprenticeship_request.is_pending() and not is_confirming()
-	if oath_button != null:
-		oath_button.visible = here and _contact.awaits_oath() and not is_confirming()
-	if trial_button != null:
-		trial_button.visible = here and _contact.offers_trial() and not is_confirming()
-	if _plans_dirty:
-		_lay_roads()
-	var roads: bool = roads_shown()
-	paths_box.visible = roads and not is_confirming()
-	own_row.ledger = paper
-	# TRANSLATORS: on 「我自己分」's opened line: what pressing it does (unfolds the skills' lines / folds them away).
-	own_row.act = tr("收起") if _own_open else tr("展开")
-	own_row.queue_redraw()
-	for road: LedgerRow in path_rows:
-		road.ledger = paper
-		road.queue_redraw()
-	# With roads over them the skills' lines wait under 「我自己分」.
-	var own_shown: bool = not roads or _own_open
-	if _quotes_dirty:
-		_quotes_dirty = false
-		for skill_id: StringName in quote_labels:
-			var quote: LearnQuote = _contact.quote(skill_id)
-			quote_labels[skill_id].text = "" if quote == null else ShownText.of(LearnLines.quote_line(quote, _contact.display_name(), catalog.skill(skill_id)))
-	for skill_id: StringName in quote_labels:
-		quote_labels[skill_id].visible = own_shown and not paper and not quote_labels[skill_id].text.is_empty() and not is_confirming()
-	for skill_id: StringName in learn_buttons:
-		var row: LedgerRow = learn_buttons[skill_id] as LedgerRow
-		var run: Button = run_buttons[skill_id]
-		(row.get_parent() as Control).visible = own_shown and not is_confirming()
-		row.ledger = paper
-		var title: String = tr(catalog.skill(skill_id).display_name)
-		# TRANSLATORS: a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
-		var level: String = tr("%d 级") % state.skills.raw_level(skill_id)
-		var hint: String = quote_labels[skill_id].text
-		# TRANSLATORS: under a skill's opened ledger line on a teacher's 请教 page: {progress} points learned toward the next level, {cost} the 精 one lesson takes.
-		var facts: String = tr("学习进度 {progress} · 耗精 {cost}").format({"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id)})
-		row.note = hint
-		if row.title != title or row.figure != level or row.aside != facts:
-			row.title = title
-			row.figure = level
-			row.aside = facts
-			row.wrap_caption()
-		# TRANSLATORS: on a skill's opened ledger line: what pressing the line does (one lesson).
-		row.act = tr("请教")
-		# 连续请教 stands at the foot of its opened line on paper, beside the line elsewhere.
-		var beside: Node = row.get_parent()
-		if paper and run.get_parent() != row:
-			run.reparent(row, false)
-		elif not paper and run.get_parent() == row:
-			run.reparent(beside, false)
-		row.queue_redraw()
-	# While a continuous 请教 runs, only its 停止 (and 离开) can be pressed.
+	var paper: bool = _hosted()
+	var here: bool = not paper
+	var asking: bool = is_confirming()
 	var running: bool = progress != null and progress.running()
+	_title.visible = not paper
+	if apprentice_button != null:
+		apprentice_button.visible = here and not asking
+		apprentice_feedback.visible = here and not asking and not apprentice_feedback.text.is_empty()
+	if cancel_button != null:
+		cancel_button.visible = here and player.apprenticeship_request.is_pending() and not asking
+	if oath_button != null:
+		oath_button.visible = here and _contact.awaits_oath() and not asking
+	if trial_button != null:
+		trial_button.visible = here and _contact.offers_trial() and not asking
+	for part: Control in [numbers, grid, zone, _foot]:
+		part.visible = not asking
+	# While a run goes on only its 停止 (and 离开) can be pressed.
 	for button: Button in [apprentice_button, cancel_button, oath_button, trial_button]:
 		if button != null:
 			button.disabled = running
-	for skill_id: StringName in learn_buttons:
-		learn_buttons[skill_id].disabled = running
-		run_buttons[skill_id].disabled = running
-	own_row.disabled = running
-	for road: LedgerRow in path_rows:
-		road.disabled = running
-	rest_button.visible = WorldSessionController.rest_offered() and not RestRules.rested(state) and not is_confirming()
-	var refused: String = _contact.map.session.rest_refusal()
-	rest_button.disabled = running or not refused.is_empty()
-	rest_button.tooltip_text = _contact.map.session.rest_hint() if refused.is_empty() else refused
-	follow_button.visible = _follow != null and not running and not is_confirming()
-	_asides.visible = rest_button.visible or follow_button.visible
-	if follow_button.visible:
-		var follow: SkillDefinition = GameContent.catalog().skill(_follow.skill_id)
-		var basic: String = tr(GameContent.catalog().skill(_follow.use_id).display_name)
-		# TRANSLATORS: on a teacher's page after a lesson: goes on to practise %s (a martial art), which costs no potential.
-		follow_button.text = tr("接着练习%s") % tr(follow.display_name)
-		# TRANSLATORS: the hint of that button: {skill} can be practised up to {level}, the level of {basic}.
-		follow_button.tooltip_text = slip.practice_bound(_follow, basic) if not _follow.short_of.is_empty() else tr("「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。").format({
-			"skill": tr(follow.display_name), "level": _follow.ceiling, "basic": basic,
-		})
+	_enable_plates()
 	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
-	_close.visible = not paper and not is_confirming()
-	_reply.visible = not is_confirming() and not feedback.text.is_empty()
-	if panel.on_paper:
-		slip.actions.visible = slip.visible
-	_foot.visible = _reply.visible or (panel.on_paper and slip.visible)
+	_close.visible = not paper and not asking
+	_fit_zone()
+
+
+## What can be pressed now: 「请师父安排」 while it does something; a tile's lesson while the
+## potential pays its whole level, its other plate while it shows (it shows only where it acts);
+## nothing but 停止 while a run goes on.
+func _enable_plates() -> void:
+	var running: bool = progress != null and progress.running()
+	big_plate.disabled = running or board == null or not board.plate_acts()
+	var shown: TeachBoard.Tile = null if board == null else board.tile(picked)
+	one_plate.disabled = running or shown == null or not shown.paid
+	top_plate.disabled = running or shown == null or shown.mark != TeachBoard.Mark.RISES
+
+
+## The numbers the page was read from: a change in any of them reads it again.
+func _signature(state: CharacterState) -> int:
+	var seen: Array = [state.progression.potential - state.progression.potential_spent, state.progression.combat_experience,
+		state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.family.family_id, TranslationServer.get_locale()]
+	# What a practice is paid with, and whether a run here rests (a level the 内力 at hand does not
+	# pay, a run with no rest to take: TeachBoard says so on the tile).
+	seen.append_array([state.recovery.inner_force.current, state.recovery.mana.current, _contact.rests_fed(), TrainingRun.rest_held_back(state), state.recovery.water > 0])
+	for resource: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
+		seen.append_array([resource.current, resource.effective])
+	for skill_id: StringName in _contact.teachable_skills():
+		seen.append(state.skills.raw_level(skill_id))
+		seen.append(state.skills.learned_progress(skill_id))
+	for use_id: StringName in SkillUseIds.KINDS:
+		seen.append(state.skills.mapped_skill(use_id))
+	return hash(seen)
+
+
+func _read() -> void:
+	_dirty = false
+	var state: CharacterState = _contact.map.session.player_runtime().state
+	_read_from = _signature(state)
+	board = TeachBoard.of(_contact)
+	if board.tile(picked) == null:
+		picked = &""
+	grid.below = big_plate
+	grid.show_board(board)
+	grid.pick(picked)
+	grid.show_rises(result.rises if result != null else ({} as Dictionary[StringName, int]))
+	_say_numbers()
+	big_plate.price = board.plate_price()
+	_say_after()
+	_show_zone()
+
+
+## The two numbers over the tiles, as wide as the paper lets them be: the potential with its word,
+## or the number alone after its diamond (every price on the page is a number after that diamond);
+## the experience with its word, or with the shorter one.
+func _say_numbers() -> void:
+	if board == null:
+		return
+	# TRANSLATORS: 请教 page, over the tiles after a gold diamond: the potential the player has to spend.
+	var potential: String = tr("潜能 %d") % board.potential
+	# TRANSLATORS: 请教 page, over the tiles at the right: the player's 实战经验 (combat experience).
+	var experience: String = tr("实战经验 %d") % board.experience
+	var font: Font = potential_text.get_theme_default_font()
+	var px: int = potential_text.get_theme_default_font_size()
+	var room: float = numbers.size.x - 18.0 - 12.0
+	if room > 0.0 and font.get_string_size(potential, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + font.get_string_size(experience, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		potential = str(board.potential)
+		if font.get_string_size(potential, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + font.get_string_size(experience, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+			# TRANSLATORS: 请教 page, the same 实战经验 (combat experience) where the paper is too narrow for its whole word: abbreviate it (Exp. %d).
+			experience = tr("经验 %d") % board.experience
+	potential_text.words = potential
+	experience_text.words = experience
+
+
+## Beside 「请师父安排」: what is left after it and how long it takes, as much as there is room for.
+func _say_after() -> void:
+	if board == null or after_text == null:
+		return
+	var font: Font = after_text.get_theme_font("font")
+	var px: int = after_text.get_theme_font_size("font_size")
+	var room: float = _foot.size.x - big_plate.wanted().x - 10.0
+	after_text.text = board.plate_after(func(text: String) -> bool:
+		return _foot.size.x <= 0.0 or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room)
+	# (What the plate does says the time where its side had no room for it.)
+	if plate_text != null and plate_text.visible:
+		var does: String = board.plate_line()
+		if plate_text.text != does:
+			plate_text.text = does
+
+
+## Under the tiles: the run under way; else the tile pointed at; else what the last run came to;
+## else what 「请师父安排」 does.
+func _show_zone() -> void:
+	var running: bool = progress != null and progress.running()
+	var shown: TeachBoard.Tile = null if board == null or running else board.tile(picked)
+	var came: bool = shown == null and result != null and not running
+	var plain: bool = shown == null and not came and not running
+	ask_label.visible = false
+	plate_text.visible = plain and board != null
+	bar_text.visible = false
+	locks_text.visible = false
+	if plate_text.visible:
+		plate_text.text = board.plate_line()
+		bar_text.text = board.bar_line()
+		locks_text.text = board.locks_line()
+	name_text.visible = shown != null
+	tile_plates.visible = false
+	why_text.visible = false
+	way_text.visible = false
+	way_text.text = ""
+	if shown != null:
+		_show_tile(shown)
+	# What a run came to: the first of its lines always, the rest as the room lets them (_fit_zone()).
+	var told: Array[Label] = _came_lines() if came else ([] as Array[Label])
+	for label: Label in [result_text, next_text, said_text]:
+		label.visible = not told.is_empty() and label == told[0]
+	if progress != null and not running:
+		progress.hide()
+	_wire_plates()
+
+
+## The lines and plates of the tile pointed at.
+func _show_tile(shown: TeachBoard.Tile) -> void:
+	var skill: String = tr(shown.skill.display_name)
+	# TRANSLATORS: 请教 page, under the tiles for the skill pointed at: its name and level.
+	var head: String = tr("{skill} {level} 级").format({"skill": skill, "level": shown.level})
+	_heads = [ShownText.of(head)]
+	if shown.top > shown.level and not shown.opens:
+		# TRANSLATORS: 请教 page, after the pointed skill's name and level: how high it can go now.
+		_heads.push_front(ShownText.of(tr("{head} · 眼下最高 {level} 级").format({"head": head, "level": shown.top})))
+	name_text.text = _heads[0]
+	_asides.clear()
+	match shown.mark:
+		TeachBoard.Mark.RISES, TeachBoard.Mark.SHORT:
+			tile_plates.show()
+			# 「学一级」 wherever a lesson is to be had: a whole level for potential (dark where the
+			# potential does not pay it).
+			one_plate.visible = shown.lesson
+			one_plate.price = shown.price
+			top_plate.hide()
+			if shown.offer != null:
+				# A school's art that practice raises: the plate that costs no potential.
+				top_plate.show()
+				top_plate.price = 0
+				# TRANSLATORS: 请教 page, a plate (a button: keep it short) of a school's art pointed at: practise it beside the master up to level {level}; it costs no potential.
+				top_plate.word = tr("练到 {level} 级", &"plate").format({"level": shown.offer.ceiling})
+				if shown.minutes > 0:
+					# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
+					_asides.append(tr("不花潜能 · 约{time}").format({"time": RestLines.duration(shown.minutes)}))
+				# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential.
+				_asides.append(tr("不花潜能"))
+			elif not shown.paid:
+				# TRANSLATORS: 请教 page, beside a plate that cannot be pressed: the potential is {short} short of a whole level.
+				_asides.append(shown.why if not shown.why.is_empty() else tr("潜能差 {short}").format({"short": shown.short}))
+			elif shown.practised:
+				# Practice raises nothing now: why, beside the lesson that does.
+				if not shown.no_practice.is_empty():
+					_asides.append(shown.no_practice)
+			else:
+				var far: LearnEstimate = board.to_top(shown)
+				var further: bool = shown.top > shown.level + 1 and (far == null or far.level > shown.level + 1)
+				top_plate.visible = further
+				if shown.opens:
+					# TRANSLATORS: 请教 page, beside 「学一级」 of a school's art not learned yet: after this first level it rises by practice, which costs no potential.
+					_asides.append(tr("入了门就靠练：不花潜能"))
+					# TRANSLATORS: the same with less room: after this first level, by practice.
+					_asides.append(tr("往后靠练"))
+				if further:
+					top_plate.price = 0 if far == null else far.lessons
+					# TRANSLATORS: 请教 page, a plate of the skill pointed at: lessons up to level {level}, as far as it goes and the potential pays.
+					top_plate.word = tr("学到 {level} 级").format({"level": shown.top if far == null else far.level})
+			# The thing to do first (vermilion, and where A lands): practice where it raises the skill
+			# for no potential, else the lesson.
+			top_plate.main = shown.offer != null
+			one_plate.main = shown.offer == null
+		_:
+			why_text.text = shown.why
+			why_text.visible = not shown.why.is_empty()
+			way_text.text = board.way(shown)
+	_enable_plates()
+	for index: int in _asides.size():
+		_asides[index] = ShownText.of(_asides[index])
+	_say_head()
+	_say_aside()
+
+
+## The pointed tile's name line: with how high it goes now while that leaves what stands under it
+## (its plates, or why it goes no further) its room on the paper; else its name and level alone
+## (a long name in another language takes the line for itself).
+func _say_head() -> void:
+	if _heads.is_empty() or not name_text.visible:
+		return
+	var said: String = _heads[0]
+	var room: float = _zone_room()
+	if _heads.size() > 1 and room > 0.0 and zone.size.x > 0.0:
+		var gap: float = zone.get_theme_constant("separation")
+		var under: float = 0.0
+		if tile_plates.visible:
+			under = _plates_tall() + gap
+		elif why_text.visible:
+			under = _tall(why_text) + gap
+		if tile_plates.visible and _aside_wants_line():
+			# (What is said of the plates has to go under them: its line comes before how high
+			# the skill goes now, which the plates say too.)
+			under += aside_text.get_theme_font("font").get_height(aside_text.get_theme_font_size("font_size")) + gap
+		if _tall(name_text, said) + under > room:
+			said = _heads[-1]
+	if name_text.text != said:
+		name_text.text = said
+
+
+## Beside a tile's plates: the longest of what is to be said there that their row has room for.
+## While the paper has a line to spare under them, all of it goes there on a line of its own
+## (how long a practice takes); a sentence wider than the paper (why practice raises nothing now,
+## in a language of long words) is written under the plates in the reason's lines, which wrap and
+## are cut to the paper (_clip_why()). Nothing of it ever stands wider than the paper.
+func _say_aside() -> void:
+	var said: String = _aside_beside()
+	var under: String = ""
+	_unsaid = ""
+	if tile_plates.visible and not _asides.is_empty():
+		if said != _asides[0] and _line_under_plates():
+			if _aside_wide(_asides[0]) <= zone.size.x:
+				# All of it on a line of its own under the plates.
+				said = _asides[0]
+			elif said.is_empty():
+				under = _asides[0]
+		if said != _asides[0] and under.is_empty():
+			# No room for all of it: the tile says it to whoever rests on it (_clip_why()).
+			_unsaid = _asides[0]
+	aside_text.text = said
+	aside_text.visible = not said.is_empty()
+	if tile_plates.visible:
+		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
+		if why_text.text != under:
+			why_text.text = under
+		why_text.visible = not under.is_empty()
+
+
+## How wide `text` is in the letters of what is said beside the plates.
+func _aside_wide(text: String) -> float:
+	return aside_text.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, aside_text.get_theme_font_size("font_size")).x
+
+
+## The longest of what is to be said of a tile's plates that has room beside them ("": none has).
+func _aside_beside() -> String:
+	if not tile_plates.visible or _asides.is_empty():
+		return ""
+	var gap: float = tile_plates.get_theme_constant("h_separation")
+	var plates: float = 0.0
+	for plate: TeachPlate in [one_plate, top_plate]:
+		if plate.visible:
+			plates += plate.wanted().x + gap
+	for text: String in _asides:
+		if zone.size.x <= 0.0 or _aside_wide(text) <= zone.size.x - plates:
+			return text
+	return ""
+
+
+## What is said of a tile's plates has to go under them: not all of it has room beside them, and
+## it is a line of the paper's width, or a sentence of which nothing fits beside them.
+func _aside_wants_line() -> bool:
+	if _asides.is_empty() or zone.size.x <= 0.0:
+		return false
+	var beside: String = _aside_beside()
+	return beside != _asides[0] and (beside.is_empty() or _aside_wide(_asides[0]) <= zone.size.x)
+
+
+## How tall a tile's plates stand at the zone's width: side by side, or one over the other where
+## they are too wide for that.
+func _plates_tall() -> float:
+	var gap: float = tile_plates.get_theme_constant("h_separation")
+	var wide: float = -gap
+	var count: int = 0
+	for plate: TeachPlate in [one_plate, top_plate]:
+		if plate.visible:
+			wide += plate.wanted().x + gap
+			count += 1
+	var rows: int = mini(count, 2 if zone.size.x > 0.0 and wide > zone.size.x else 1)
+	return rows * TeachPlate.HEIGHT + maxi(rows - 1, 0) * tile_plates.get_theme_constant("v_separation")
+
+
+## A line under a tile's plates still stands on the paper.
+func _line_under_plates() -> bool:
+	var room: float = _zone_room()
+	if room <= 0.0:
+		return true
+	var line: float = aside_text.get_theme_font("font").get_height(aside_text.get_theme_font_size("font_size"))
+	return _tall(name_text) + zone.get_theme_constant("separation") + _plates_tall() + tile_plates.get_theme_constant("v_separation") + line <= room
+
+
+## The lines under the tiles keep to the room the paper leaves them: where they do not all fit,
+## the least needed stay away (the master's standing word; where to turn, under why; after a run
+## his word, or what to do next where his word is the question he asks once). Reckoned from the
+## words and the width, so nothing is shown first to be measured. The window by itself scrolls.
+func _fit_zone() -> void:
+	_say_numbers()
+	_say_after()
+	_say_head()
+	_say_aside()
+	_clip_why()
+	var optional: Array[Label] = _optional_lines()
+	var room: float = _zone_room()
+	if room <= 0.0 or zone.size.x <= 0.0:
+		for label: Label in optional:
+			label.visible = true
+		return
+	var gap: float = zone.get_theme_constant("separation")
+	var used: float = 0.0
+	for child: Node in zone.get_children():
+		var part := child as Control
+		if part == null or not part.visible:
+			continue
+		var words := part as Label
+		if words == null:
+			used += part.get_combined_minimum_size().y + gap
+		elif not optional.has(words):
+			used += _tall(words) + gap
+	for label: Label in optional:
+		var tall: float = _tall(label) + gap
+		var fits: bool = used + tall <= room + gap
+		if fits:
+			used += tall
+		if label.visible != fits:
+			label.visible = fits
+
+
+## A reason too long for the paper (a skill's own sentence in another language, on a narrow
+## paper) is cut at the last line that stands on it, and its tile says it whole to whoever rests
+## on it (the mouse's hover, the pad's FocusTip).
+func _clip_why() -> void:
+	var lines: int = -1
+	var tall: float = 0.0
+	var room: float = _zone_room()
+	if why_text.visible and room > 0.0 and zone.size.x > 0.0:
+		var shape: Vector2 = _shape(why_text)
+		var one: float = shape.x / shape.y
+		var between: float = why_text.get_theme_constant("line_spacing")
+		var over: float = _tall(name_text) + zone.get_theme_constant("separation") if name_text.visible else 0.0
+		if tile_plates.visible:
+			over += _plates_tall() + zone.get_theme_constant("separation")
+		var fit: int = maxi(1, floori((room - over + between) / (one + between)))
+		if int(shape.y) > fit:
+			lines = fit
+			tall = ceilf(fit * one + (fit - 1) * between)
+	# (A label that trims asks for one line's height only: it trims while it is cut, and is given
+	# the height of the lines it keeps.)
+	var trims: TextServer.OverrunBehavior = TextServer.OVERRUN_TRIM_ELLIPSIS if lines > 0 else TextServer.OVERRUN_NO_TRIMMING
+	if why_text.text_overrun_behavior != trims:
+		why_text.text_overrun_behavior = trims
+	if why_text.max_lines_visible != lines:
+		why_text.max_lines_visible = lines
+	if not is_equal_approx(why_text.custom_minimum_size.y, tall):
+		why_text.custom_minimum_size.y = tall
+	for skill_id: StringName in grid.tiles:
+		var said: String = why_text.text if lines > 0 and skill_id == picked else ""
+		if said.is_empty() and skill_id == picked and tile_plates.visible:
+			said = _unsaid
+		if grid.tiles[skill_id].tooltip_text != said:
+			grid.tiles[skill_id].tooltip_text = said
+
+
+## The lines of what shows under the tiles that may stay away for want of room, the most needed
+## first.
+func _optional_lines() -> Array[Label]:
+	var out: Array[Label] = []
+	var running: bool = progress != null and progress.running()
+	if running or board == null:
+		return out
+	if board.tile(picked) != null:
+		if not way_text.text.is_empty() and not tile_plates.visible:
+			out.append(way_text)
+	elif result != null:
+		out = _came_lines()
+		# The first of them is said whatever the room.
+		out.pop_front()
+	else:
+		# (His standing question is for his students: not asked of one he does not teach.)
+		for label: Label in [bar_text, locks_text, ask_label]:
+			if not label.text.is_empty() and (label != ask_label or not board.refused):
+				out.append(label)
+	return out
+
+
+## The lines of what the last run came to that have something to say, the most needed first: the
+## master's question (asked once in a life) goes before the rest, his other words after it.
+func _came_lines() -> Array[Label]:
+	var out: Array[Label] = []
+	if result == null:
+		return out
+	var order: Array[Label] = [result_text, next_text, said_text]
+	if result.asked:
+		order = [said_text, result_text, next_text]
+	for label: Label in order:
+		if not label.text.is_empty():
+			out.append(label)
+	return out
+
+
+## How tall `label` stands at the zone's width (saying `words` where they are given).
+func _tall(label: Label, words: String = "") -> float:
+	var shape: Vector2 = _shape(label, words)
+	return shape.x + maxf(0.0, shape.y - 1.0) * label.get_theme_constant("line_spacing")
+
+
+## `label`'s words (or `words` in its letters) at the zone's width: the height of their lines
+## without what stands between them (x), and how many lines they are (y).
+func _shape(label: Label, words: String = "") -> Vector2:
+	var font: Font = label.get_theme_font("font")
+	var px: int = label.get_theme_font_size("font_size")
+	var lines: float = font.get_multiline_string_size(label.text if words.is_empty() else words, HORIZONTAL_ALIGNMENT_LEFT, zone.size.x, px, -1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y
+	return Vector2(lines, maxf(1.0, roundf(lines / font.get_height(px))))
+
+
+## The height the lines under the tiles have on the paper (down to its foot); 0: no bound.
+func _zone_room() -> float:
+	if not panel.on_paper or not zone.is_visible_in_tree():
+		return 0.0
+	var area: Control = _contact.map.session.shared_ui().interaction_panel.page_area()
+	if area == null or area.size.y <= 0.0:
+		return 0.0
+	return area.global_position.y + area.size.y - zone.global_position.y
+
+
+## The arrows round the plates: ↑ from a tile's plates is the tile, ↓ the big plate; a tile's
+## plates are entered with A (TeachTile.chosen).
+func _wire_plates() -> void:
+	var view: TeachTile = grid.tiles.get(picked)
+	for plate: TeachPlate in [one_plate, top_plate]:
+		if not plate.is_inside_tree():
+			continue
+		plate.focus_neighbor_top = plate.get_path_to(view) if view != null else NodePath()
+		plate.focus_neighbor_bottom = plate.get_path_to(big_plate)
+	one_plate.focus_neighbor_left = one_plate.get_path_to(one_plate)
+	one_plate.focus_neighbor_right = one_plate.get_path_to(top_plate if top_plate.visible else one_plate)
+	top_plate.focus_neighbor_left = top_plate.get_path_to(one_plate if one_plate.visible else top_plate)
+	top_plate.focus_neighbor_right = top_plate.get_path_to(top_plate)
+	if not panel.on_paper and big_plate.is_inside_tree():
+		# On the paper ↑ from its foot is the popup's own (back to what was last focused on the page).
+		var back: TeachTile = grid.tiles.get(_last_tile, grid.first_tile())
+		big_plate.focus_neighbor_top = big_plate.get_path_to(back) if back != null else NodePath()
+
+
+# --- pointing --------------------------------------------------------------------------------------
+
+func _tile_pointed(skill_id: StringName) -> void:
+	if _quiet_focus:
+		_quiet_focus = false
+		return
+	_point(skill_id)
+
+
+func _tile_hovered(skill_id: StringName) -> void:
+	_hover = skill_id
+	_hover_for = 0.0
+
+
+## A (or a click) on a tile: into its plates, the thing to do first before the other.
+func _tile_chosen(skill_id: StringName) -> void:
+	_point(skill_id)
+	var order: Array[TeachPlate] = [one_plate, top_plate]
+	if top_plate.main:
+		order.reverse()
+	for plate: TeachPlate in order:
+		if plate.is_visible_in_tree() and not plate.disabled:
+			plate.grab_focus()
+			return
+
+
+## The pointer resting on a tile points at it.
+func _rest_pointer(delta: float) -> void:
+	if _hover.is_empty():
+		return
+	var view: TeachTile = grid.tiles.get(_hover)
+	if view == null or not view.is_visible_in_tree() or not view.get_global_rect().has_point(view.get_global_mouse_position()):
+		_hover = &""
+		return
+	_hover_for += delta
+	if _hover_for >= HOVER_SECONDS:
+		_hover = &""
+		_point(view.tile.skill_id)
+
+
+func _point(skill_id: StringName) -> void:
+	if progress != null and progress.running():
+		return
+	if not skill_id.is_empty():
+		_last_tile = skill_id
+	if picked == skill_id:
+		return
+	picked = skill_id
+	grid.pick(skill_id)
+	grid.preview(skill_id.is_empty() and (big_plate.has_focus() or big_plate.is_hovered()))
+	_show_zone()
+
+
+## The pointer or the focus on 「请师父安排」: no tile is pointed at, the tiles show where it takes them.
+func _plate_pointed() -> void:
+	_point(&"")
+	grid.preview(not big_plate.disabled)
+
+
+func _plate_left() -> void:
+	grid.preview(not big_plate.disabled and (big_plate.has_focus() or big_plate.is_hovered()))
+
+
+# --- the runs --------------------------------------------------------------------------------------
+
+func _may_start() -> bool:
+	return panel.visible and not progress.running() and not is_confirming()
+
+
+## 「请师父安排」: every skill he teaches as far as it goes now, in one run (PlayerPlanRun).
+func _arrange() -> void:
+	if not _may_start():
+		return
+	_read()
+	if not board.plate_acts():
+		return
+	var run := PlayerPlanRun.new(_contact.map.session, _contact, board.plan)
+	# TRANSLATORS: a run a master arranged under way (the band over the world while it is shown): %s the master.
+	_begin(run, tr("照%s的安排练功") % tr(_contact.display_name()), &"")
+
+
+## 「学一级」: lessons in the skill pointed at for one whole level.
+func _learn_level() -> void:
+	if not _may_start():
+		return
+	_read()
+	var shown: TeachBoard.Tile = board.tile(picked)
+	if shown == null or not shown.lesson or not shown.paid:
+		return
+	_learn(shown, shown.level + 1, shown.price if shown.price > 0 else -1)
+
+
+## 「学到 N 级」/「练到 N 级」: the skill pointed at as far as it goes now.
+func _to_top() -> void:
+	if not _may_start():
+		return
+	_read()
+	var shown: TeachBoard.Tile = board.tile(picked)
+	if shown == null or shown.mark != TeachBoard.Mark.RISES:
+		return
+	if shown.practised and shown.offer == null:
+		return
+	if shown.offer != null:
+		var run: PlayerTrainingRun = PlayerTrainingRun.practice(_contact.map.session, shown.offer.use_id)
+		# The teacher stays where they stand while the rests on the way are settled, as in a lesson.
+		run.beside_id = _contact.npc.character_id
+		run.training.target_level = shown.offer.ceiling
+		# The plate names its level: the run goes there over the levels between, watched or settled.
+		run.training.through = true
+		# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
+		_begin(run, tr("连续练习%s") % tr(shown.skill.display_name), shown.skill_id)
+		return
+	var far: LearnEstimate = board.to_top(shown)
+	_learn(shown, shown.top if far == null else far.level, -1 if far == null else far.lessons)
+
+
+func _learn(shown: TeachBoard.Tile, target: int, budget: int) -> void:
+	var run: PlayerTrainingRun = PlayerTrainingRun.learn(_contact.map.session, _contact, shown.skill_id)
+	run.training.target_level = target
+	run.training.budget = budget
+	# The plate names its level and its price: the run goes there over the levels between.
+	run.training.through = true
+	# TRANSLATORS: a continuous 请教 under way: %s the skill.
+	_begin(run, tr("连续请教「%s」") % tr(shown.skill.display_name), shown.skill_id)
+
+
+func _begin(run: PlayerTrainingRun, what: String, skill_id: StringName) -> void:
+	result = null
+	_before.clear()
+	for shown: TeachBoard.Tile in board.tiles:
+		_before[shown.skill_id] = shown.level
+	# 自动歇: the popup this page is in holds world time; a rest of the run's own lifts that hold.
+	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
+	_run = run
+	_last_tile = skill_id
+	grid.show_rises({} as Dictionary[StringName, int])
+	grid.preview(false)
+	progress.start(run, what)
+	_show_zone()
+	refresh()
+
+
+func _run_finished(lines: Array[ColoredLine]) -> void:
+	var run: PlayerTrainingRun = _run
+	_run = null
+	progress.hide()
+	var came := Outcome.new()
+	if run != null:
+		_tell(came, run, lines)
+	result = came
+	picked = &""
+	# The page after the run: the tags on what rose, and what to do next from where things stand now.
+	_dirty = true
+	_read()
+	# What can be pressed now, before the focus is given back: a plate with nothing left to do is
+	# dark, and the focus does not rest on it.
+	_enable_plates()
+	# What to do next (the 武学 page's first step), unless the master asked something, or there is
+	# more to arrange here and now: the plate at the foot, lit with its price, is the next step.
+	if run != null and not came.asked and not board.plate_acts():
+		came.next = board.next_step()
+	var told: PackedStringArray = []
+	for line: String in [came.line, came.stopped]:
+		if not line.is_empty():
+			told.append(line)
+	result_text.text = "\n".join(told)
+	next_text.text = came.next
+	said_text.text = came.said
+	grid.pick(&"")
+	# The focus back where the run was asked for; a tile takes it without hiding the run's lines.
+	var view: TeachTile = grid.tiles.get(_last_tile)
+	if _last_tile.is_empty() or view == null or not view.is_visible_in_tree():
+		_last_tile = &""
+		_focus_due = true
+		focus_default()
+	else:
+		_quiet_focus = not view.has_focus()
+		view.grab_focus()
+	_show_zone()
+
+
+## What `run` came to, for the lines under the tiles.
+func _tell(came: Outcome, run: PlayerTrainingRun, lines: Array[ColoredLine]) -> void:
+	var state: CharacterState = _contact.map.session.player_runtime().state
+	var catalog: ContentCatalog = GameContent.catalog()
+	var highest: int = 0
+	var same: bool = true
+	for skill_id: StringName in _before:
+		var level: int = state.skills.raw_level(skill_id)
+		if level > _before[skill_id]:
+			came.rises[skill_id] = level - _before[skill_id]
+			same = same and (highest == 0 or level == highest)
+			highest = maxi(highest, level)
+	var plan_run := run as PlayerPlanRun
+	var spent: int = plan_run.spent() if plan_run != null else (run.training.spent() if run.training.kind == TrainingRun.Kind.LEARN else 0)
+	var minutes: int = run.training.rest_minutes
+	if plan_run != null and plan_run.result != null:
+		minutes = plan_run.result.rest_minutes
+	var parts: PackedStringArray = []
+	if came.rises.size() == 1:
+		# TRANSLATORS: 请教 page after a run: the one skill that rose and its level now.
+		parts.append(tr("{skill}到了 {level} 级").format({"skill": tr(catalog.skill(came.rises.keys()[0]).display_name), "level": highest}))
+	elif came.rises.size() > 1 and same:
+		# TRANSLATORS: 请教 page after a run: {count} skills (a number) are at level {level} now.
+		parts.append(tr("{count}门到了 {level} 级").format({"count": TeachBoard.count_of(came.rises.size()), "level": highest}))
+	elif came.rises.size() > 1:
+		# TRANSLATORS: 请教 page after a run: {count} skills (a number) rose, to different levels.
+		parts.append(tr("{count}门涨了级").format({"count": TeachBoard.count_of(came.rises.size())}))
+	if spent > 0:
+		# TRANSLATORS: 请教 page after a run: the potential it spent.
+		parts.append(tr("花 {spent} 潜能").format({"spent": spent}))
+	if minutes > 0:
+		# TRANSLATORS: 请教 page after a run: the game time that passed ({time}: 三个半时辰 …).
+		parts.append(tr("过了{time}").format({"time": RestLines.duration(minutes)}))
+	# TRANSLATORS: joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
+	came.line = ShownText.of(tr(" · ").join(parts))
+	came.stopped = _why_stopped(run, lines)
+	came.asked = run.said_question
+	# TRANSLATORS: 请教 page after a run: what the master said, in the language's own quotation marks ({line}: his words).
+	came.said = "" if run.said.is_empty() else ShownText.of(tr("「{line}」").format({"line": tr(run.said)}))
+
+
+## Why `run` broke off before its end, in its own lines ("" where it went its whole way).
+func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var told: Array[ColoredLine] = []
+	var plan_run := run as PlayerPlanRun
+	if plan_run != null:
+		var came: TrainingPlan.Result = plan_run.result
+		if came != null and came.ended_by != null:
+			told = TrainingLines.stop_lines(came.ended_by, came.ended_skill, came.ended_basic, 0)
+		elif came == null:
+			told = lines
+	elif not run.training.stop in WHOLE_WAY:
+		told = TrainingLines.stop_lines(run.training, run.skill(), catalog.skill(run.use_id()), 0)
+	return "\n".join(ColoredLine.texts(told))
+
+
+# --- on the paper and off it ------------------------------------------------------------------------
+
+## The page goes onto the popup's paper, or comes back from it (TeacherPage.hosted_in_popup()).
+func _seat(hosted: bool) -> void:
+	for plate: TeachPlate in [big_plate, one_plate, top_plate]:
+		plate.paper = hosted
+	for figure: Figure in [potential_text, experience_text]:
+		figure.paper = hosted
+	if not hosted and _foot.get_parent() != _rows:
+		_foot.reparent(_rows, false)
+		_rows.move_child(_foot, _close.get_index())
+
+
+## 拜师 took the player in (TeacherService): once its card is read the 请教 page opens by itself,
+## on the popup as the player would open it.
+func open_after_card() -> void:
+	_opens_after_card = not _contact.teachable_skills().is_empty()
+	_card_seen = false
+
+
+func _open_after_card(hud: SharedGameplayUI) -> void:
+	if not _contact.can_teach():
+		_opens_after_card = false
+		return
+	var card_up: bool = is_instance_valid(hud.life_overlay) and (hud.life_overlay.card_shown() or hud.life_overlay.cards_waiting())
+	if card_up:
+		_card_seen = true
+		return
+	if hud.card_over() or hud.dialogue_box.is_open():
+		return
+	_opens_after_card = false
+	if panel.visible:
+		return
+	if hud.interact_with(_contact.npc.character_id) and hud.interaction_open():
+		hud.interaction_panel.press(_contact.verb())
 
 
 ## Shown as the interaction popup's page (its rows do 拜师 and what follows).
@@ -819,7 +1425,7 @@ func _ask(text: String, choice: String, cancel: String, action: Callable, danger
 
 
 func is_confirming() -> bool:
-	return (confirm_box != null and confirm_box.is_asking() and confirm_box.visible) or (slip != null and slip.visible)
+	return confirm_box != null and confirm_box.is_asking() and confirm_box.visible
 
 
 func _confirmed() -> void:
@@ -840,29 +1446,12 @@ func _keep_family() -> void:
 		apprentice_button.grab_focus()
 
 
-## While asking, only the title and the question show.
+## While asking, only the title and the question show (refresh() puts the page aside).
 func _set_confirming(on: bool) -> void:
-	_put_aside(on, confirm_box)
-
-
-## `asking` (the question, the slip) has the page: the rest of it but the title aside, or back.
-func _put_aside(on: bool, asking: Control) -> void:
-	for child: Node in _rows.get_children():
-		if child == confirm_box or child == slip:
-			if not on or child != asking:
-				(child as Control).hide()
-		elif child == progress:
-			progress.visible = not on and progress.running()
-		elif child != _title and child is CanvasItem:
-			(child as CanvasItem).visible = not on
-	if on and asking == slip and panel.on_paper:
-		# The foot was hidden while there was no reply. Make it focusable
-		# before ask() gives 练 the focus, and start the text at its heading.
-		slip.show()
-		var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
-		popup.foot_mount().show()
-		popup.reveal(slip.heading)
-	refresh()
+	if confirm_box != null and not on:
+		confirm_box.hide()
+	if is_instance_valid(panel) and panel.visible:
+		refresh()
 
 
 func cancel_apprentice() -> void:
@@ -871,266 +1460,9 @@ func cancel_apprentice() -> void:
 		_show_apprentice_last()
 
 
-func _learn(skill_id: StringName) -> void:
-	if panel.visible and not progress.running():
-		_last_skill = skill_id
-		_last_ran = false
-		_last_was_road = false
-		_rest_down(null)
-		var lesson: LearnResult = _contact.request_learn(skill_id)
-		_show_last(lesson.completion in [LearnResult.Completion.PROGRESSED, LearnResult.Completion.LEVEL_INCREASED])
-
-
-## 连续请教: learn again and again until something stops it (TrainingRun). With 快结算 (pacing
-## training_settle) the slip asks first how far and how much; with nothing to choose (no potential,
-## nothing more to learn here) the run says so itself, as before.
-func _run_learn(skill_id: StringName) -> void:
-	if not panel.visible or progress.running():
-		return
-	_practice_use = &""
-	var quote: LearnQuote = _contact.quote(skill_id)
-	var state: CharacterState = _contact.map.session.player_runtime().state
-	var potential: int = state.progression.potential - state.progression.potential_spent
-	if not GameContent.catalog().pacing().training_settle or quote == null or not TrainingSlip.has_choice(quote.level, quote.ceiling, potential):
-		_begin_run(skill_id)
-		return
-	_run_skill = skill_id
-	_put_aside(true, slip)
-	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
-	var offer: PracticeOffer = _practice_offer(skill_id)
-	slip.ask(tr(skill.display_name), quote.level, quote.ceiling, potential, LearnLines.quote_line(quote, _contact.display_name(), skill), func(target: int, budget: int) -> LearnEstimate:
-		return _contact.estimate_learn(skill_id, target, budget),
-		0 if offer == null else offer.ceiling, "" if offer == null else tr(GameContent.catalog().skill(offer.use_id).display_name))
-	refresh()
-
-
-## The 练习 that would raise `skill_id` now (练功 二; DECISIONS「练习快结算」; core's PracticeOffer:
-## through which use, how far), or null when there is none to offer.
-func _practice_offer(skill_id: StringName) -> PracticeOffer:
-	var session: WorldSessionController = _contact.map.session
-	# Held beside the teacher: his hand is lent (pacing teacher_lends_hand) and the run ends rested.
-	var offer: PracticeOffer = PracticeOffer.of_skill(session.player_runtime().state, GameContent.catalog(), skill_id, session.martial_arts().preview_practice.bind(true), func(use_id: StringName) -> int:
-		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
-		return 100 if spot == null else spot.percent)
-	if offer != null:
-		offer.ends_rested = true
-	return offer
-
-
-## When the buttons have focus, the popup has no focused row to refit on
-## resize. Refit the first page without interrupting a reader farther down.
-func _fit_slip() -> void:
-	if not panel.on_paper or not slip.is_visible_in_tree():
-		return
-	var focus := slip.get_viewport().gui_get_focus_owner()
-	if focus == null or not slip.actions.is_ancestor_of(focus):
-		return
-	var popup: InteractionPanel = _contact.map.session.shared_ui().interaction_panel
-	var area := popup.page_area() as ScrollContainer
-	if area != null and area.scroll_vertical == 0:
-		popup.reveal(slip.heading)
-
-
-## 改成练习 on the slip: the same slip asks how far to practise.
-func _slip_swapped() -> void:
-	if slip.visible:
-		_ask_practice(_practice_offer(_run_skill))
-
-
-## The slip, shown, asks how far to practise what `offer` offers.
-func _ask_practice(offer: PracticeOffer) -> void:
-	if offer == null:
-		_slip_cancelled()
-		return
-	_practice_use = offer.use_id
-	_practice_skill = offer.skill_id
-	_put_aside(true, slip)
-	var catalog: ContentCatalog = GameContent.catalog()
-	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(offer.use_id).display_name))
-
-
-## 接着练习: the slip asks how far to practise the skill the last 请教 left behind its basic skill.
-func _follow_on() -> void:
-	if not panel.visible or progress.running() or _follow == null:
-		return
-	var special: StringName = _follow.skill_id
-	_run_skill = &""
-	_ask_practice(_practice_offer(special))
-	refresh()
-
-
-## What 接着练习 would practise after a 请教 of `skill_id`: that skill, or the one enabled on it.
-func _find_follow(skill_id: StringName) -> void:
-	_follow = null
-	if skill_id.is_empty() or not GameContent.catalog().pacing().training_settle:
-		return
-	var state: CharacterState = _contact.map.session.player_runtime().state
-	for special: StringName in [skill_id, state.skills.mapped_skill(skill_id)]:
-		_follow = _practice_offer(special)
-		if _follow != null:
-			return
-
-
-func _slip_chosen(target: int, budget: int, watched: bool) -> void:
-	_put_aside(false, slip)
-	if not panel.visible:
-		return
-	if _plan != null:
-		_begin_plan(target, budget)
-	elif _practice_use.is_empty():
-		_begin_run(_run_skill, target, budget, watched)
-	else:
-		_begin_practice(_practice_skill, _practice_use, target, watched)
-
-
-func _slip_cancelled() -> void:
-	_practice_use = &""
-	_practice_skill = &""
-	_put_aside(false, slip)
-	if _plan != null:
-		_plan = null
-		_focus_road()
-		return
-	if _run_skill.is_empty() and follow_button.is_visible_in_tree():
-		follow_button.grab_focus()
-		return
-	_focus_run_button()
-
-
-## The run itself: to level `target` (0: none named) with at most `budget` potential (-1: all);
-## `watched` (跟着练一会儿): step by step as before, to the next level.
-func _begin_run(skill_id: StringName, target: int = 0, budget: int = -1, watched: bool = false) -> void:
-	feedback.text = ""
-	var skill: String = tr(GameContent.catalog().skill(skill_id).display_name)
-	var run: PlayerTrainingRun = PlayerTrainingRun.learn(_contact.map.session, _contact, skill_id)
-	run.training.target_level = target
-	run.training.budget = budget
-	if watched:
-		run.settles = false
-	# 自动歇: the popup this page is in holds world time; a rest of the run's own lifts that hold.
-	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
-	_run_skill = skill_id
-	_last_skill = skill_id
-	_last_ran = true
-	_last_was_road = false
-	_rest_down(null)
-	# TRANSLATORS: a continuous 请教 under way: %s the skill.
-	progress.start(run, tr("连续请教「%s」") % skill, learn_buttons[skill_id].get_parent() as Control)
-	refresh()
-
-
-## 练习 from the slip, beside the teacher: `skill_id` through `use_id` to level `target`. The run
-## shows by that skill's line, or by the line last asked when this teacher does not teach it.
-func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watched: bool) -> void:
-	feedback.text = ""
-	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_contact.map.session, use_id)
-	# The teacher stays where they stand while the rests on the way are settled, as in a lesson.
-	run.beside_id = _contact.npc.character_id
-	run.training.target_level = target
-	if watched:
-		run.settles = false
-	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
-	if learn_buttons.has(skill_id):
-		_last_skill = skill_id
-		_last_ran = true
-	_run_skill = _last_skill
-	_last_was_road = false
-	_rest_down(null)
-	# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
-	progress.start(run, tr("连续练习%s") % tr(GameContent.catalog().skill(skill_id).display_name), learn_buttons[_run_skill].get_parent() as Control)
-	refresh()
-
-
-func _run_finished(lines: Array[ColoredLine]) -> void:
-	var road: bool = _plan != null
-	var learned: bool = not road and _practice_use.is_empty() and progress.last_stop in [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
-	_plan = null
-	# A 练习 run is the player's own: its lines are this page's last all the same.
-	if not _practice_use.is_empty():
-		_practice_use = &""
-		_practice_skill = &""
-		_contact.last_colored = lines
-		_contact.last_lines = ColoredLine.texts(lines)
-	# On paper the run's lines are the reply at the paper's foot: not a second time under its line.
-	if panel.on_paper:
-		progress.hide()
-	_show_last(learned)
-	# Stopped for want of 精: the rest is the next thing to do.
-	var tired: bool = progress.last_stop == TrainingRun.Stop.WASTE_ESSENCE
-	if tired:
-		# Right under the run's stop line, where the eye is (on paper under the 精 line, and ↓
-		# from it goes back to the line run).
-		_place_rest(progress)
-		if panel.on_paper:
-			_rest_down(_last_road_row() if road else learn_buttons.get(_run_skill))
-	if tired and rest_button.is_visible_in_tree() and not rest_button.disabled:
-		rest_button.grab_focus()
-		if panel.on_paper:
-			# The 精 line over it says why.
-			_show_status.call_deferred()
-		return
-	# A run of lessons left something practice raises for nothing: that is the next thing to do.
-	if follow_button.is_visible_in_tree() and progress.last_stop != TrainingRun.Stop.CANCELLED:
-		follow_button.grab_focus()
-		if panel.on_paper:
-			_show_status.call_deferred()
-		return
-	if road:
-		_focus_road()
-		return
-	_focus_run_button()
-
-
-## The focus back on the road last taken (the first, or 「我自己分」, when it is open no more).
-func _focus_road() -> void:
-	var row: LedgerRow = _last_road_row()
-	if row == null:
-		row = path_rows[0] if roads_shown() else own_row
-	if row.is_visible_in_tree():
-		row.grab_focus()
-	elif not learn_buttons.is_empty() and learn_buttons.values()[0].is_visible_in_tree():
-		learn_buttons.values()[0].grab_focus()
-
-
-## The focus back on the 连续请教 last pressed.
-func _focus_run_button() -> void:
-	var focus: Button = run_buttons.get(_run_skill)
-	if focus == null:
-		return
-	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
-	if focus.is_visible_in_tree():
-		focus.grab_focus()
-	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
-		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
-		line.focus_companion(focus)
-
-
-func _show_last(learned: bool) -> void:
-	_find_follow(_last_skill)
-	var reply: String = "\n".join(_contact.last_lines)
-	if learned and _follow != null and not _practice_hint_shown and NpcApprenticeship.is_master_of(_contact.map.player_runtime().state, _contact.npc.definition()):
-		_practice_hint_shown = true
-		# TRANSLATORS: the player's master points out an available practice after a lesson. {skill} is the martial art, {level} the reachable level.
-		var hint: String = tr("「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。").format({
-			"skill": tr(GameContent.catalog().skill(_follow.skill_id).display_name), "level": _follow.ceiling,
-		})
-		reply = tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": hint}) + "\n" + reply
-	feedback.text = ShownText.of(reply)
-	_reply.scroll.scroll_vertical = 0
-	_quotes_dirty = true
-	_plans_dirty = true
-	refresh()
-	# On paper the reply grows at the foot and the page over it shortens: the line just asked
-	# (the focus) stays in view, as with 打听's answer.
-	var focused: Control = panel.get_viewport().gui_get_focus_owner() if panel.on_paper and panel.is_inside_tree() else null
-	if focused != null and panel.is_ancestor_of(focused):
-		_contact.map.session.shared_ui().interaction_panel.reveal(focused)
-
-
 func _show_apprentice_last() -> void:
 	apprentice_feedback.text = ShownText.of("\n".join(_contact.last_lines))
-	_quotes_dirty = true
-	_plans_dirty = true
+	_dirty = true
 	refresh()
 
 
@@ -1138,92 +1470,6 @@ func _show_apprentice_last() -> void:
 func show_answer() -> void:
 	if is_instance_valid(panel) and panel.visible and apprentice_feedback != null:
 		_show_apprentice_last()
-
-
-## 歇到回满 goes right after `control`: under the 精 line on opening, under a run's lines when it
-## stopped for want of 精. On paper always under the 精 line: the foot keeps only the reply, so
-## an opened line still fits over it in a small window (960×540).
-func _place_rest(control: Control) -> void:
-	if _asides.get_parent() != null:
-		_asides.get_parent().remove_child(_asides)
-	(status if panel.on_paper else control).add_sibling(_asides)
-
-
-## The 精 line in view (on paper, when 歇到回满 under it takes the focus after a run).
-func _show_status() -> void:
-	var node: Node = status.get_parent()
-	while node != null and not node is ScrollContainer:
-		node = node.get_parent()
-	if node != null and status.is_visible_in_tree():
-		(node as ScrollContainer).ensure_control_visible(status)
-
-
-## ↓ from 歇到回满 goes to `line` (the line a run stopped for want of 精 on), or where the page's
-## order takes it (null).
-func _rest_down(line: Control) -> void:
-	rest_button.focus_neighbor_bottom = rest_button.get_path_to(line) if line != null and line.is_inside_tree() else NodePath()
-
-
-## The page goes onto the popup's paper, or comes back from it (TeacherPage.hosted_in_popup()):
-## on paper the reply is four lines at most (a longer one scrolls); back, the reply is under
-## the lines again before 离开.
-func _seat(hosted: bool) -> void:
-	_rest_down(null)
-	slip.pin_actions(_foot if hosted else null)
-	slip.actions.set_meta(FocusTip.KEEP_CLEAR, hosted)
-	_reply.lines = SharedUiAskPanel.ANSWER_LINES if hosted else 0
-	_reply.update_minimum_size()
-	if not hosted and _foot.get_parent() != _rows:
-		_foot.reparent(_rows, false)
-		_rows.move_child(_foot, _close.get_index())
-	_place_rest(status)
-
-
-## 歇到回满: the window closes, the player rests, and the page opens again once 精, 气 and 神 are
-## full (DECISIONS「歇到回满」): on the popup's paper when it was pressed there.
-func rest() -> void:
-	if not panel.visible or progress.running():
-		return
-	var hud: SharedGameplayUI = _contact.map.session.shared_ui()
-	if panel.on_paper:
-		# SharedGameplayUI.rest() closes the popup itself.
-		hud.rest(_reopen_on_paper)
-		return
-	close_panel()
-	hud.rest(_reopen)
-
-
-## After a rest begun on the panel: the page again, and the 接着练习 that stood beside 歇到回满.
-func _reopen() -> void:
-	interact()
-	if panel.visible:
-		_find_follow(_last_skill)
-		refresh()
-
-
-## After a rest begun on the popup's 请教 page: the popup on the teacher again, that page, the
-## rest's ending line in the reply (owner 2026-12-13), the line last asked for focused (its
-## 连续请教 after a run). Nothing when he is out of reach or something else shows.
-func _reopen_on_paper() -> void:
-	var hud: SharedGameplayUI = _contact.map.session.shared_ui()
-	if not hud.interact_with(_contact.npc.character_id) or not hud.interaction_open() or not hud.interaction_panel.press(_contact.verb()):
-		return
-	feedback.text = ShownText.of(hud.rest_overlay.ended_line) if is_instance_valid(hud.rest_overlay) else ""
-	_reply.scroll.scroll_vertical = 0
-	# The 接着练习 that stood beside 歇到回满 is still the next thing to do.
-	_find_follow(_last_skill)
-	refresh()
-	if _last_was_road:
-		if panel.visible:
-			_focus_road()
-		return
-	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
-	if not panel.visible or line == null or not line.is_visible_in_tree():
-		return
-	if _last_ran:
-		line.focus_companion(run_buttons[_last_skill])
-	else:
-		line.grab_focus()
 
 
 func close_panel() -> void:
@@ -1234,12 +1480,3 @@ func close_panel() -> void:
 	_contact.map.session.shared_ui().close_business(panel)
 	if was_open and is_instance_valid(_contact.map.player_body):
 		_contact.map.player_body.quarantine_current_movement_input()
-
-
-## learn.c's gin cost with the teacher's own int: 150/int + 150/int, doubled for a new skill.
-func _cost_text(state: CharacterState, skill_id: StringName) -> String:
-	var teacher_int: int = _contact.npc.character_state.attributes.intelligence
-	if state.attributes.intelligence == 0 or teacher_int == 0:
-		return tr("无法计算")
-	var cost: int = LearnService.base_essence_cost(teacher_int, state.attributes.intelligence)
-	return str(cost * 2 if state.skills.raw_level(skill_id) == 0 else cost)

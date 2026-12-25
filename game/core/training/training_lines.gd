@@ -371,7 +371,7 @@ static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: Ski
 
 ## The paper shows four lines before it scrolls. Lead with the actual cost and
 ## one change per line. A story cue still takes precedence (PlayerTrainingRun.finish).
-static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: String, said: String, catalog: ContentCatalog) -> Array[ColoredLine]:
+static func plan(result: TrainingPlan.Result, teacher: String, said: String, catalog: ContentCatalog) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
 	if result.steps > 0:
 		out.append(ColoredLine.new(_t(PLAN_COST).format({"spent": result.spent, "left": result.left})))
@@ -388,7 +388,7 @@ static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: Strin
 	if not said.is_empty():
 		out.append(master_says(teacher, said))
 	if result.steps > 0:
-		var head: String = _t(PLAN_HEAD).format({"path": plan_title(made, catalog)})
+		var head: String = _t(PLAN_HEAD).format({"npc": _t(teacher)})
 		if result.rests > 0:
 			head += _t(RUN_RESTS_FED if result.fed else RUN_RESTS).format({"rests": result.rests, "time": RestLines.duration(result.rest_minutes)})
 		out.append(ColoredLine.new(_t(RUN_SUMMARY_PLAIN).format({"head": head})))
@@ -402,12 +402,6 @@ static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: Strin
 		&"teacher":
 			out.append(ColoredLine.new(_t(PLAN_NEXT_TEACHER).format({"npc": _t(teacher)})))
 	return out
-
-
-## A plan's road as the page names it (the path's title, its {skill} the one it is about).
-static func plan_title(made: TrainingPlan, catalog: ContentCatalog) -> String:
-	var lead: SkillDefinition = catalog.skill(made.lead_id) if made.path.each else null
-	return _t(made.path.title).format({"skill": _t(lead.display_name) if lead != null else ""})
 
 
 static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher: String) -> String:
@@ -495,12 +489,14 @@ const RUN_ACTIONS: Dictionary[TrainingRun.Kind, String] = {
 	TrainingRun.Kind.EXERCISE: "打坐", TrainingRun.Kind.MEDITATE: "冥思", TrainingRun.Kind.RESPIRATE: "修行",
 }
 # TRANSLATORS: continuous 请教 stopped before a learn that would spend the gin left for nothing (learn.c: gin must be above the cost): {cost} the cost, {have} the gin left.
-const RUN_WASTE_ESSENCE: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。精要时间才回得来，窗口开着时间不走：点「歇到回满」歇一会儿再来；学了内功的，也可以在武学页运功恢复精。"
+const RUN_WASTE_ESSENCE: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。精要时间才回得来，窗口开着时间不走：到武学页点「歇到回满」歇一会儿再来；学了内功的，也可以在那里运功恢复精。"
 # TRANSLATORS: the same stop for a run that rests by itself (it could not rest: the line after says why): {cost} the cost, {have} the gin left.
 const RUN_WASTE_ESSENCE_AUTO: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。"
 # TRANSLATORS: a continuous run that would rest by itself does not while 朱鸿雪's task runs against its time (a rest lets time pass); the player may rest by hand.
-const RUN_TASK_TIME: String = "身上有限时的差事，歇着时限照走，所以没有自己歇；要歇就点「歇到回满」。"
-# TRANSLATORS: on the slip before a run beside a teacher, under what it comes to: 朱鸿雪's task runs against its time, so the run takes no rest and goes only as far as it can without one.
+const RUN_TASK_TIME: String = "身上有限时的差事，歇着时限照走，所以没有自己歇；要歇就到武学页点「歇到回满」。"
+# TRANSLATORS: on the 请教 page under a skill too tiring to raise now: 朱鸿雪's task runs against its time, so nothing rests here; the player may rest by hand on the 武学 page (cite its button as translated).
+const WAY_TASK_TIME: String = "有限时的差事在身，这里不歇；要歇到武学页点「歇到回满」"
+# TRANSLATORS: on the 请教 page under what 「请师父安排」 does: 朱鸿雪's task runs against its time, so the run takes no rest and goes only as far as it can without one.
 const SLIP_TASK_TIME: String = "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
 # TRANSLATORS: the same where the player has no water left: a rest would bring nothing back.
 const SLIP_THIRSTY: String = "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
@@ -524,22 +520,22 @@ const RUN_PRACTICE_TARGET: String = "「{skill}」到 {level} 级了，收手。
 const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
 # TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
-# TRANSLATORS: native (修炼帖, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.
+# TRANSLATORS: native (请教一页, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.
 const PLAN_SAID: String = "{npc}说道：{line}"
-# TRANSLATORS: the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …).
-const PLAN_HEAD: String = "照「{path}」练了一趟"
+# TRANSLATORS: the start of the summary of a run a master arranged on his 请教 page (lessons and practice of several skills): {npc} the master.
+const PLAN_HEAD: String = "照{npc}的安排练了一趟"
 # TRANSLATORS: first row of a training result. Actual potential spent and balance after resting.
 const PLAN_COST: String = "潜能  花了 {spent} 点 · 还剩 {left} 点"
-# TRANSLATORS: reached the spending cap before all the lessons were done.
-const PLAN_BUDGET: String = "说好的潜能用完了，先练到这里。"
+# TRANSLATORS: a run a master arranged ended with potential left that pays for no whole level more (lessons are taken a whole level at a time).
+const PLAN_BUDGET: String = "剩下的潜能不够再学一整级，先练到这里。"
 # TRANSLATORS: such a run ended with all the potential spent and a lesson still to take.
 const PLAN_SPENT: String = "潜能花完了，收手。"
 # TRANSLATORS: after such a run, what to do next: {skill} waits on 实战经验.
 const PLAN_NEXT_EXPERIENCE: String = "下一步：「{skill}」要再往上，得先攒实战经验。"
 # TRANSLATORS: after such a run, what to do next: no potential is left.
 const PLAN_NEXT_POTENTIAL: String = "下一步：潜能用完了，出去历练一阵再回来。"
-# TRANSLATORS: after such a run, what to do next: {npc} has nothing more to teach along this road.
-const PLAN_NEXT_TEACHER: String = "下一步：这条路上，{npc}能教的都教到头了。"
+# TRANSLATORS: after such a run, what to do next: {npc} has nothing more to teach the player now.
+const PLAN_NEXT_TEACHER: String = "下一步：{npc}眼下能教的都教到头了。"
 # TRANSLATORS: a continuous run stopped after {count} times (a guard; it ends on its own long before).
 const RUN_LIMIT: String = "停下：已经连续 {count} 次了，歇一歇吧。"
 
