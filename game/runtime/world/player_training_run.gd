@@ -98,12 +98,7 @@ static func practice(session: WorldSessionController, use_id: StringName) -> Pla
 static func cultivate(session: WorldSessionController, kind: TrainingRun.Kind, goal: int) -> PlayerTrainingRun:
 	var run := PlayerTrainingRun.new(session, kind, &"")
 	run.training.target_maximum = goal
-	# What the bottleneck waits on: exercise.c's force, meditate.c's spells, respirate.c's magic.
-	var capped: Dictionary[TrainingRun.Kind, StringName] = {
-		TrainingRun.Kind.EXERCISE: SkillIds.FORCE, TrainingRun.Kind.MEDITATE: SkillIds.SPELLS,
-		TrainingRun.Kind.RESPIRATE: SkillIds.MAGIC,
-	}
-	run._basic = GameContent.catalog().skill(capped.get(kind, &""))
+	run._basic = GameContent.catalog().skill(CultivationLines.BASICS[kind])
 	return run
 
 
@@ -249,12 +244,13 @@ func run_to_end() -> Array[ColoredLine]:
 ## stops it with why.
 func _rest() -> bool:
 	var state: CharacterState = _state()
-	# Full already; or the player's own 歇到回满 stands under this window (held with it).
-	if RestRules.rested(state) or _session.resting():
+	if RestRules.rested(state):
 		return false
 	if TrainingRun.rest_held_back(state):
 		training.rest_line = TranslationServer.translate(TrainingLines.RUN_TASK_TIME)
 		return false
+	# The player's own 歇到回满 may stand under this window (held with it): up from that one first.
+	_session.stop_rest()
 	var refused: String = _session.begin_rest(true, window_holds)
 	if not refused.is_empty():
 		training.rest_line = refused
@@ -448,11 +444,8 @@ func _practice_step() -> void:
 		return
 	var after: TrainingRun.Stop = TrainingRun.after_practice(result)
 	if after == TrainingRun.Stop.REFUSED:
-		# 歇的时候内力也回来: 内力 or 法力 short is mended by a rest too — by oneself on what the
-		# player carries to eat and drink (PlayerMartialArts.practice_rests()), beside a teacher where
-		# the school feeds it (TeacherService.rests_fed() tells the page so).
-		var back: bool = training.auto_rest and (not beside or _session.school_feeds())
-		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, back), TrainingRun.practice_store_short(result))
+		# 歇的时候内力也回来: 内力 or 法力 short is mended by a rest too.
+		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, training.auto_rest), TrainingRun.practice_store_short(result))
 		return
 	training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
 	training.reach = result.basic_level

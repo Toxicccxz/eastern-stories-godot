@@ -33,6 +33,11 @@ func copy() -> CharacterSkillState:
 	return other
 
 
+## A number that changes with any level, the progress towards one, or what is enabled (TrainingFacts).
+func fingerprint() -> int:
+	return hash([_raw_levels, _learned_progress, _loadout.fingerprint()])
+
+
 func set_raw_level(skill_id: StringName, level: int) -> void:
 	_has_skills_mapping = true
 	_raw_levels[skill_id] = level

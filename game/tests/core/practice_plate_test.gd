@@ -18,6 +18,8 @@ class Walk:
 	var practices: int = 0
 	var ticks: int = 0
 	var rests: int = 0
+	## Of them, those that reached their longest (PlayerRest's limit) with something still to mend.
+	var limits: int = 0
 	var level: int = 0
 	var thirsty: bool = false
 	var refused: StringName = &""
@@ -27,6 +29,9 @@ func run_all() -> Dictionary[String, Variant]:
 	# TEST-ONLY: the suites' day stands still.
 	_pacing = GameContent.catalog().pacing().copy().with_day_length(24)
 	_test_told_is_done()
+	_test_wounds()
+	_test_rising_rule()
+	_test_facts()
 	_test_without_rest()
 	_test_notes()
 	_test_reasons()
@@ -80,6 +85,94 @@ func _test_told_is_done() -> void:
 	_check(levels == falling and levels[0] == 14 and levels[-1] < 14, "the less to drink the less far: %s" % [levels])
 
 
+## A wound deep enough to outlast one rest (pacing rest_limit_seconds) heals over several, and what is
+## told counts them all.
+func _test_wounds() -> void:
+	var wrong: Array[String] = []
+	var several: int = 0
+	for wound: int in [3, 20, 60, 95]:
+		for case: Array in [[&"liuh-ken", &"unarmed", 3, 9], [&"chaos-steps", &"dodge", 6, 9]]:
+			for rests: PracticeEstimate.Rests in [PracticeEstimate.Rests.FED, PracticeEstimate.Rests.OWN]:
+				var state: CharacterState = _body(case[0], case[1], case[2], case[3])
+				state.vitality.effective -= wound
+				state.vitality.current = state.vitality.effective
+				state.recovery.water = 400
+				state.recovery.food = 400
+				var told: PracticeEstimate = _estimate(state, case[1], case[3], rests)
+				var walk: Walk = _walk(state, case[1], case[3], rests == PracticeEstimate.Rests.FED)
+				several += 1 if walk.limits > 0 else 0
+				if [walk.level, walk.practices, _minutes(walk.ticks)] != [told.level, told.count, told.minutes]:
+					wrong.append("%s, a wound of %d: told %d in %d (%d min), walked %d in %d (%d min, %d rests, %d at their longest)" % [case[0], wound, told.level, told.count, told.minutes, walk.level, walk.practices, _minutes(walk.ticks), walk.rests, walk.limits])
+	_check(wrong.is_empty() and several >= 4, "wounds told and walked, %d of them over more than one rest: %s" % [several, wrong.slice(0, 4)])
+
+
+## A rule that asks more as the art rises (步玄七诀 of 音律, 茅山道术 of 天师正道) stops practice before
+## the basic skill does: the plate goes to that level and says the rule; the practice after it is
+## refused in the same words.
+func _test_rising_rule() -> void:
+	TestDay.use() # a time to tell: the day goes on
+	for case: Array in [[&"mysterrier", &"dodge", &"music", "再往上：你的音律之学修为不够，无法领悟更高深的步玄七诀。"], [&"necromancy", &"spells", &"taoism", "再往上：你的天师正道修为不够，无法领悟更高深的茅山道术。"]]:
+		var state: CharacterState = _body(case[0], case[1], 4, 20)
+		state.skills.set_raw_level(case[2], 5) # half of it against a quarter of the art's level
+		var look := func(use_id: StringName) -> PracticeResult: return _look(state, use_id)
+		var here := func(_use_id: StringName) -> int: return 100
+		var offer: PracticeOffer = PracticeOffer.of_skill(state, GameContent.catalog(), case[0], look, here, PracticeEstimate.Rests.FED)
+		if not _check(offer != null and offer.basic == 20 and offer.reach > 4 and offer.reach < 20 and offer.ceiling == offer.reach and offer.barred != null, "%s stops where its rule does: %s" % [case[0], "none" if offer == null else "%d of %d" % [offer.ceiling, offer.basic]]):
+			continue
+		_check(PracticeLines.note(offer, GameContent.catalog()) == case[3], "and says so: %s" % PracticeLines.note(offer, GameContent.catalog()))
+		var conjures: bool = offer.conjuring != null
+		_check(conjures == (case[0] == &"necromancy") and PracticeLines.plate(offer) == ("练习" if conjures else "练到 %d 级" % offer.reach) and (offer.minutes() == 0) == conjures, "%s: %s, %d minutes" % [case[0], PracticeLines.plate(offer), offer.minutes()])
+		if conjures:
+			_check(PracticeLines.conjures(offer.conjuring, GameContent.catalog()) == "随时可能变出观想虫或观想兽：一来就停", "what may end it: %s" % PracticeLines.conjures(offer.conjuring, GameContent.catalog()))
+			continue
+		var walk: Walk = _walk(state, case[1], 20, true)
+		_check(walk.level == offer.reach and walk.practices == offer.whole.count and _look(state, case[1]).failure_reason == PracticeResult.FailureReason.VALID_LEARN_REJECTED, "walked: to %d, told %d" % [walk.level, offer.reach])
+		_says(state, case[0], PracticeEstimate.Rests.FED, PracticeBar.Why.POLICY, String(case[3]).trim_prefix("再往上："))
+	TestDay.restore()
+
+
+## What a page keeps its judgement by (TrainingFacts): the same number for the same body, another once
+## anything the judgement reads has moved.
+func _test_facts() -> void:
+	var moves: Dictionary[String, Callable] = {
+		"a level": func(state: CharacterState) -> void: state.skills.set_raw_level(&"unarmed", 11),
+		"progress": func(state: CharacterState) -> void: state.skills.set_learned_progress(&"liuh-ken", 5),
+		"what is enabled": func(state: CharacterState) -> void: state.skills.unmap_skill(&"unarmed"),
+		"a skill more": func(state: CharacterState) -> void: state.skills.set_raw_level(&"literate", 1),
+		"实战经验": func(state: CharacterState) -> void: state.progression.combat_experience += 1,
+		"潜能": func(state: CharacterState) -> void: state.progression.potential += 1,
+		"潜能 spent": func(state: CharacterState) -> void: state.progression.potential_spent += 1,
+		"精": func(state: CharacterState) -> void: state.essence.current -= 1,
+		"气": func(state: CharacterState) -> void: state.vitality.current -= 1,
+		"a wound": func(state: CharacterState) -> void: state.vitality.effective -= 1,
+		"神": func(state: CharacterState) -> void: state.spirit.maximum += 1,
+		"内力": func(state: CharacterState) -> void: state.recovery.inner_force.current -= 1,
+		"its maximum": func(state: CharacterState) -> void: state.recovery.inner_force.maximum += 1,
+		"法力": func(state: CharacterState) -> void: state.recovery.mana.current -= 1,
+		"灵力": func(state: CharacterState) -> void: state.recovery.atman.maximum += 1,
+		"water": func(state: CharacterState) -> void: state.recovery.water -= 1,
+		"food": func(state: CharacterState) -> void: state.recovery.food -= 1,
+		"根骨": func(state: CharacterState) -> void: state.attributes.constitution += 1,
+		"悟性": func(state: CharacterState) -> void: state.attributes.intelligence += 1,
+		"灵性": func(state: CharacterState) -> void: state.attributes.spirituality += 1,
+		"膂力": func(state: CharacterState) -> void: state.attributes.strength += 1,
+		"加力": func(state: CharacterState) -> void: state.attributes.force_factor += 1,
+		"a mark": func(state: CharacterState) -> void: state.marks["test"] = 1,
+		"the family": func(state: CharacterState) -> void: state.family.family_id = &"family.test",
+		"the hand": func(state: CharacterState) -> void: state.equipment.wield(EquippedWeaponRef.new(&"test.sword", WeaponDefinition.new(&"sword", &"sword")), false),
+	}
+	var stays: Array[String] = []
+	for what: String in moves:
+		var state: CharacterState = _body(&"liuh-ken", &"unarmed", 3, 10)
+		var before: int = TrainingFacts.of(state)
+		if TrainingFacts.of(state) != before or TrainingFacts.of(state.stand_in()) != before:
+			stays.append("%s: not the same number twice" % what)
+		moves[what].call(state)
+		if TrainingFacts.of(state) == before:
+			stays.append(what)
+	_check(stays.is_empty(), "each of %d moves the number: %s" % [moves.size(), stays])
+
+
 ## No rest to take (a timed errand): what is at hand pays, and it says so; `long` where the level
 ## would ask a rest on the way of one who is whole as well.
 func _test_without_rest() -> void:
@@ -108,15 +201,17 @@ func _test_notes() -> void:
 	state.vitality.current = 900
 	plate = _plate(state, &"liuh-ken", PracticeEstimate.Rests.NONE)
 	_check(plate.size() == 2 and plate[1] == "歇不得：只够练" + String(plate[0]).trim_prefix("练"), "no rest to take: %s" % [plate])
-	# Beside a teacher whose place does not feed the player the 内力 at hand is all there is.
+	# With nothing to eat no 内力 comes back (heal_up()): what is at hand is all there is.
 	state = _body(&"chaos-steps", &"dodge", 6, 12)
+	state.recovery.food = 0
 	state.recovery.inner_force.current = 120
-	plate = _plate(state, &"chaos-steps", PracticeEstimate.Rests.PLAIN)
+	plate = _plate(state, &"chaos-steps", PracticeEstimate.Rests.OWN)
 	_check(plate.size() == 2 and plate[1] == "内力只够练" + String(plate[0]).trim_prefix("练"), "the 内力 at hand: %s" % [plate])
 	state = _body(&"necromancy", &"spells", 6, 12)
+	state.recovery.food = 0
 	state.recovery.mana.current = 180
-	plate = _plate(state, &"necromancy", PracticeEstimate.Rests.PLAIN)
-	_check(plate.size() == 2 and plate[1] == "法力只够练" + String(plate[0]).trim_prefix("练"), "the 法力 at hand: %s" % [plate])
+	plate = _plate(state, &"necromancy", PracticeEstimate.Rests.OWN)
+	_check(plate.size() == 2 and plate[0] == "练习" and String(plate[1]).begins_with("法力只够练到 ") and int(String(plate[1])) > 6, "the 法力 at hand: %s" % [plate])
 
 
 ## Each thing that keeps practice from giving a level, judged and said.
@@ -126,7 +221,14 @@ func _test_reasons() -> void:
 	state.skills.unmap_skill(&"unarmed")
 	_says(state, &"liuh-ken", PracticeEstimate.Rests.FED, PracticeBar.Why.NOT_ENABLED, "还没激发：到武学页激发了才练得动")
 	state = _body(&"liuh-ken", &"unarmed", 10, 10)
-	_says(state, &"liuh-ken", PracticeEstimate.Rests.FED, PracticeBar.Why.BASIC, "和基本拳脚一样高了：基本拳脚先往上，它才练得动")
+	_says(state, &"liuh-ken", PracticeEstimate.Rests.FED, PracticeBar.Why.BASIC, "练习越不过基本拳脚：基本拳脚先往上，它才练得动")
+	# At its basic skill's level neither a rest nor a weapon gives it one more: that is what is said.
+	state.vitality.current = 10
+	state.recovery.water = 1
+	_says(state, &"liuh-ken", PracticeEstimate.Rests.OWN, PracticeBar.Why.BASIC, "")
+	_says(state, &"liuh-ken", PracticeEstimate.Rests.NONE, PracticeBar.Why.BASIC, "")
+	state = _body(&"spring-blade", &"blade", 10, 10)
+	_says(state, &"spring-blade", PracticeEstimate.Rests.FED, PracticeBar.Why.BASIC, "练习越不过基本刀法：基本刀法先往上，它才练得动")
 	state = _body(&"fonxanforce", &"force", 5, 10)
 	_says(state, &"fonxanforce", PracticeEstimate.Rests.FED, PracticeBar.Why.NEVER, "封山派内功只能用学的，或是从运用中增加熟练度。")
 	# valid_learn() is asked of a practice too: 倒乱七星步法 wants a maximum 内力 of 50.
@@ -146,23 +248,36 @@ func _test_reasons() -> void:
 	state.vitality.current = 10
 	state.recovery.water = 2
 	_says(state, &"liuh-ken", PracticeEstimate.Rests.OWN, PracticeBar.Why.THIRSTY, "口干舌燥，歇不回来：喝过水再来")
-	# 内力 and 法力 at hand, where nothing brings them back; what one practice asks where they would.
+	# 内力 and 法力 at hand, where nothing brings them back; what one practice asks where they would
+	# (whole, with nothing to rest for: a sitting is what fills them).
 	state = _body(&"chaos-steps", &"dodge", 5, 10)
 	state.recovery.inner_force.current = 1
-	var bar: PracticeBar = _says(state, &"chaos-steps", PracticeEstimate.Rests.PLAIN, PracticeBar.Why.FORCE_SPENT, "内力不够往上练：要 %d（现在 1）")
+	var bar: PracticeBar = _says(state, &"chaos-steps", PracticeEstimate.Rests.FED, PracticeBar.Why.FORCE_SPENT, "内力不够往上练：要 3（现在 1）")
+	_check(bar.need == 3, "one practice's own: %d" % bar.need)
+	state.recovery.food = 0
+	bar = _says(state, &"chaos-steps", PracticeEstimate.Rests.OWN, PracticeBar.Why.FORCE_SPENT, "内力不够往上练：要 %d（现在 1）")
 	_check(bar.need > 3 and bar.need % 3 == 0 and bar.have == 1, "the 内力 of the whole level: %d" % bar.need)
+	# (More at hand than one practice takes, and still not the level: the level's again.)
+	state.recovery.food = 300
+	state.recovery.inner_force.current = 7
+	state.skills.set_raw_level(&"force", 1)
+	bar = _says(state, &"chaos-steps", PracticeEstimate.Rests.FED, PracticeBar.Why.FORCE_SPENT, "内力不够往上练：要 %d（现在 7）")
+	_check(bar.need > 7, "never less than what is there: %d" % bar.need)
 	state = _body(&"necromancy", &"spells", 5, 10)
+	state.recovery.food = 0
 	state.recovery.mana.current = 4
-	bar = _says(state, &"necromancy", PracticeEstimate.Rests.PLAIN, PracticeBar.Why.MANA_SPENT, "法力不够往上练：要 %d（现在 4）")
+	bar = _says(state, &"necromancy", PracticeEstimate.Rests.OWN, PracticeBar.Why.MANA_SPENT, "法力不够往上练：要 %d（现在 4）")
 	_check(bar.need > 10 and bar.need % 10 == 0, "the 法力 of the whole level: %d" % bar.need)
 	# The maximum itself under what one practice asks (nothing refused before that is looked at).
+	var blind := func(_use_id: StringName) -> PracticeResult: return null
+	var here := func(_use_id: StringName) -> int: return 100
 	state = _body(&"chaos-steps", &"dodge", 5, 10)
 	state.recovery.inner_force.maximum = 2
-	bar = PracticeBar.of(state, GameContent.catalog(), &"chaos-steps", null, null)
+	bar = PracticeBar.of(state, GameContent.catalog(), &"chaos-steps", blind, here, PracticeEstimate.Rests.FED)
 	_check(bar.why == PracticeBar.Why.FORCE_MOST and PracticeLines.why(bar, GameContent.catalog()) == "练它要内力上限 3（现在 2）", "the most of 内力: %s" % PracticeLines.why(bar, GameContent.catalog()))
 	state = _body(&"necromancy", &"spells", 5, 10)
 	state.recovery.mana.maximum = 9
-	bar = PracticeBar.of(state, GameContent.catalog(), &"necromancy", null, null)
+	bar = PracticeBar.of(state, GameContent.catalog(), &"necromancy", blind, here, PracticeEstimate.Rests.FED)
 	_check(bar.why == PracticeBar.Why.MANA_MOST and PracticeLines.why(bar, GameContent.catalog()) == "练它要法力上限 10（现在 9）", "and of 法力: %s" % PracticeLines.why(bar, GameContent.catalog()))
 
 
@@ -201,7 +316,7 @@ func _policy(state: CharacterState, use_id: StringName) -> PracticePolicy:
 
 
 func _estimate(state: CharacterState, use_id: StringName, target: int, rests: PracticeEstimate.Rests) -> PracticeEstimate:
-	return PracticeEstimate.of(state, use_id, target, _policy(state, use_id), 100, _pacing, -1, false, Vector2i(-1, -1), rests)
+	return PracticeEstimate.of(state, use_id, target, _policy(state, use_id), 100, _pacing, rests)
 
 
 ## What practice <use> would do now, nothing changed.
@@ -220,7 +335,7 @@ func _practise(state: CharacterState, use_id: StringName, preview: bool = false)
 func _plate(state: CharacterState, art: StringName, rests: PracticeEstimate.Rests) -> Array:
 	var look := func(use_id: StringName) -> PracticeResult: return _look(state, use_id)
 	var offer: PracticeOffer = PracticeOffer.of_skill(state, GameContent.catalog(), art, look, func(_use_id: StringName) -> int: return 100, rests)
-	return [] if offer == null else [PracticeLines.plate(offer.ceiling), PracticeLines.note(offer, GameContent.catalog())]
+	return [] if offer == null else [PracticeLines.plate(offer), PracticeLines.note(offer, GameContent.catalog())]
 
 
 ## `art` gives no level for `why`, in the words `told` ("": any words, but for NONE; a %d in it: what
@@ -229,7 +344,7 @@ func _says(state: CharacterState, art: StringName, rests: PracticeEstimate.Rests
 	var catalog: ContentCatalog = GameContent.catalog()
 	var look := func(use_id: StringName) -> PracticeResult: return _look(state, use_id)
 	var here := func(_use_id: StringName) -> int: return 100
-	var bar: PracticeBar = PracticeBar.of(state, catalog, art, PracticeOffer.refused(state, catalog, art, look, rests), PracticeOffer.next_level(state, catalog, art, look, here, rests))
+	var bar: PracticeBar = PracticeBar.of(state, catalog, art, look, here, rests)
 	var words: String = PracticeLines.why(bar, catalog)
 	var wanted: String = told % bar.need if told.contains("%d") else told
 	_check(bar.why == why and (words == wanted if not wanted.is_empty() or why == PracticeBar.Why.NONE else not words.is_empty()), "%s: %s, 「%s」 (wanted %s, 「%s」)" % [art, PracticeBar.Why.find_key(bar.why), words, PracticeBar.Why.find_key(why), wanted])
@@ -237,11 +352,13 @@ func _says(state: CharacterState, art: StringName, rests: PracticeEstimate.Rests
 	return bar
 
 
-## The same run by the command itself, a rest (heal_up() till whole) wherever one mends the refusal.
+## The same run by the command itself, a rest (heal_up() till whole, or as long as one lasts) wherever
+## one mends the refusal.
 func _walk(state: CharacterState, use_id: StringName, target: int, fed: bool) -> Walk:
 	var walk := Walk.new()
 	var art: StringName = state.skills.mapped_skill(use_id)
 	var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+	var longest: int = roundi(_pacing.rest_limit_seconds / (LearnEstimate.MEAN_TICK_BEATS * _pacing.heart_beat_seconds))
 	while state.skills.raw_level(art) < target and walk.practices < 5000:
 		var next: PracticeResult = _look(state, use_id)
 		if next.success or next.failure_reason == PracticeResult.FailureReason.NONE:
@@ -252,14 +369,22 @@ func _walk(state: CharacterState, use_id: StringName, target: int, fed: bool) ->
 			walk.refused = next.refusal
 			break
 		walk.rests += 1
-		while not RestRules.rested(state):
+		var from: Array[int] = [state.essence.current, state.vitality.current, state.spirit.current]
+		var ticks: int = 0
+		while not RestRules.rested(state) and ticks < longest:
 			if state.recovery.water <= 0 and not fed:
 				walk.thirsty = true
 				break
 			CharacterRecovery.apply_tick(state, levels, true, false, _pacing.player_recovery_gain, 1, fed)
-			walk.ticks += 1
+			ticks += 1
+		walk.ticks += ticks
 		if walk.thirsty:
 			break
+		if not RestRules.rested(state):
+			# At its longest: on, where it brought something back (PlayerTrainingRun).
+			walk.limits += 1
+			if state.essence.current > from[0] or state.vitality.current > from[1] or state.spirit.current > from[2]:
+				continue
 		if not _look(state, use_id).success and _look(state, use_id).failure_reason != PracticeResult.FailureReason.NONE:
 			walk.refused = _look(state, use_id).refusal
 			break

@@ -61,5 +61,11 @@ static func note(offer: CultivationOffer, told: CultivationEstimate, need: int, 
 	return ""
 
 
+## Why `told` raises the maximum by not one point though the bottleneck would let it: the water is
+## gone, or what is at hand does not pay for it and there is no rest to take.
+static func why(told: CultivationEstimate) -> String:
+	return _fill(PracticeLines.WHY_THIRSTY if told.thirsty else PracticeLines.WHY_WORN, {})
+
+
 static func _fill(line: String, values: Dictionary) -> String:
 	return ShownText.of(TranslationServer.translate(line).format(values))

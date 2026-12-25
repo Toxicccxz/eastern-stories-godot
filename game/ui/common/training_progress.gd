@@ -67,12 +67,13 @@ var _leave_left: float = 0.0
 ## How long the stage has stood (the least it stands: growth.json training.min_seconds).
 var _staged_for: float = 0.0
 ## 快结算: the run is being shown; its time so far, when its steps were done (< 0: not yet), when
-## the show ends; the count and the hour it began at; the gain told already.
+## the show ends; the count, the store's maximum (打坐) and the hour it began at; the gain told already.
 var _settling: bool = false
 var _shown_for: float = 0.0
 var _done_at: float = -1.0
 var _until: float = 0.0
 var _count_from: int = 0
+var _maximum_from: int = 0
 var _hour_from: float = 0.0
 ## The minutes rested before that hour: those of a rest taken in the world have been seen.
 var _minutes_from: int = 0
@@ -117,8 +118,8 @@ func staged() -> bool:
 	return _staged
 
 
-## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 练习柳家拳 on the 武学 page). Shown under `after` (the row of the
-## button that started it) when given.
+## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 练「柳家拳」 on the 武学 page). Shown
+## under `after` (the row of the button that started it) when given.
 func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	if running():
 		return
@@ -134,6 +135,7 @@ func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	_shown_for = 0.0
 	_done_at = -1.0
 	_count_from = 0
+	_maximum_from = _maximum()
 	_told = false
 	_hour_from = run.session().day_clock().day_minutes()
 	_minutes_from = 0
@@ -223,6 +225,7 @@ func _settle(delta: float) -> void:
 			_enter_stage()
 		if goes_on:
 			_count_from = _run.training.steps
+			_maximum_from = _maximum()
 			# The world goes on now where it rests there: what was gained so far shows as it comes.
 			_hold_moments(not _run.resting())
 			_show()
@@ -248,6 +251,12 @@ func _settle(delta: float) -> void:
 		_end()
 		return
 	_show()
+
+
+## The most the store being cultivated holds as the run stands (打坐, 冥思, 修行); 0 for any other.
+func _maximum() -> int:
+	var state: CharacterState = _run.state()
+	return _run.training.store_in(TrainingRun.Snapshot.of(state, &"")).y if state != null and _run.training.cultivates() else 0
 
 
 ## How much of the show has gone by since the steps were done (0 … 1).
@@ -578,9 +587,11 @@ func _show() -> void:
 	if training.cultivates():
 		var store: Vector2i = training.store_in(TrainingRun.Snapshot.of(state, &""))
 		if training.target_maximum > 0:
+			# A run done within a frame or two counts up here as well.
+			var maximum: int = store.y if not _settling or _run.resting() or _done_at < 0.0 else roundi(lerpf(float(_maximum_from), float(store.y), _rolled()))
 			# TRANSLATORS: a continuous 打坐 towards a maximum: the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
 			status.text += ShownText.of(tr("，上限 {maximum} → {target}，还差 {left}").format({
-				"maximum": store.y, "target": training.target_maximum, "left": maxi(0, training.target_maximum - store.y),
+				"maximum": maximum, "target": training.target_maximum, "left": maxi(0, training.target_maximum - maximum),
 			}))
 		bar.max_value = maxi(1, store.y * 2)
 		bar.value = store.x

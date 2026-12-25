@@ -216,7 +216,7 @@ func _test_practice() -> void:
 	_heal()
 	var kee: int = _state.vitality.current
 	plate = TestArts.practice(page, &"liuh-ken")
-	_check(TestArts.dark(plate) and plate.note.text == "和基本拳脚一样高了：基本拳脚先往上，它才练得动", "as high as 基本拳脚: " + TestArts.words(plate))
+	_check(TestArts.dark(plate) and plate.note.text == "练习越不过基本拳脚：基本拳脚先往上，它才练得动", "as high as 基本拳脚: " + TestArts.words(plate))
 	lines = _practise()
 	_check(lines == ["停下：「柳家拳」这一级的进度已经攒满。先把基本拳脚提高到 11 级，再练才有长进。"] and _state.vitality.current == kee, "weak mode, progress full: %s" % [lines])
 	# Too little kee as well: the single practice's own refusal comes first.
@@ -250,11 +250,13 @@ func _test_cultivation() -> void:
 	_check(TestArts.dark(plate) and plate.plate.text == "打坐" and plate.note.text == "累了：歇过才往上得去" and page.force_text.text == "内力 0 / 30", "what is at hand raises nothing, and nothing rests by itself: " + TestArts.words(plate))
 	_state.recovery.inner_force.current = 20
 	plate = TestArts.sitting(page)
-	var told: CultivationEstimate = _session.martial_arts().cultivation_offer(kind).estimate(50)
+	var offer: CultivationOffer = _session.martial_arts().cultivation_offer(kind)
+	var told: CultivationEstimate = offer.estimate(50)
+	var sittings: int = offer.estimate(told.maximum).sittings
 	_check(told.tired and told.maximum > 30 and told.maximum < 50 and plate.plate.text == "打坐到 %d" % told.maximum and not plate.time.visible and plate.note.text == "歇不得：只够到 %d" % told.maximum, "with some 内力 it does: " + TestArts.words(plate))
 	_check(TestArts.press(plate) and _state.recovery.inner_force.maximum == told.maximum, "pressed, it is what it said: %d" % _state.recovery.inner_force.maximum)
 	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(lines[0].begins_with("你打坐 %d 次：" % told.sittings) and lines[-1] == "你现在的气太少了，无法产生内息运行全身经脉。", "then exercise.c's line: %s" % [lines])
+	_check(lines[0].begins_with("你打坐 %d 次：" % sittings) and sittings <= told.sittings and lines[-1] == "内力上限到 %d 了，收手。" % told.maximum, "no sitting past it for nothing: %s" % [lines])
 	_heal()
 	_state.recovery.inner_force.maximum = 49 # TEST-ONLY: below the cap of (5 + 3 / 5) * 10 = 50
 	_state.recovery.inner_force.current = 98

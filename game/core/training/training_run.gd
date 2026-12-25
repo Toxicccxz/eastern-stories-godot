@@ -60,6 +60,8 @@ const MENDED_CULTIVATION: Array[int] = [
 ## is fed, force and mana too (rest_mends_practice()). The weapon and the water it wants are not
 ## the rest's.
 const MENDED_PRACTICE: Array[StringName] = [&"kee", &"sen"]
+## 内力 and 法力 by the same names: what the rests of a run that takes them bring back as well.
+const STORES: Array[StringName] = [&"force", &"mana"]
 
 
 ## The player's numbers a run changes.
@@ -295,7 +297,7 @@ static func rest_mends_practice(result: PracticeResult, fed: bool = false) -> bo
 ## A practice refused for 内力 or 法力 short (PracticePolicy.refusal()'s &"force", &"mana").
 static func practice_store_short(result: PracticeResult) -> bool:
 	return (
-		result != null and PracticeOffer.FED_BACK.has(result.refusal)
+		result != null and STORES.has(result.refusal)
 		and result.failure_reason in [PracticeResult.FailureReason.PRACTICE_HOOK_REJECTED, PracticeResult.FailureReason.PRACTICE_FORCE_REJECTED]
 	)
 

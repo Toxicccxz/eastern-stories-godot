@@ -8,16 +8,14 @@ extends RefCounted
 ## The maximum it comes to, and the current value then.
 var maximum: int = 0
 var current: int = 0
-## The sittings, and the 气 (神, 精) they take in all.
 var sittings: int = 0
-var spent: int = 0
 ## The rests on the way (the one it ends with too, where it ends rested) and the game minutes
 ## they likely take.
 var rests: int = 0
 var minutes: int = 0
-## The goal is reached; else what the run stops for short of it: `thirsty`, the water gave out in
-## a rest; `tired`, what was at hand gave out with no rest to take (or one that brings nothing).
-var reached: bool = false
+## What the run stops for short of its goal (neither: it is reached, or the bottleneck is):
+## `thirsty`, the water gave out in a rest; `tired`, what was at hand gave out with no rest to take
+## (or one that brings nothing).
 var thirsty: bool = false
 var tired: bool = false
 ## What the rests leave to drink or to eat, whichever is less, where nobody feeds the player; -1

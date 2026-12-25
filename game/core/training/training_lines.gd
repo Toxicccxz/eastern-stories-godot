@@ -422,7 +422,8 @@ static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher:
 		[RUN_POTENTIAL, training.after.potential - training.before.potential - drift.potential],
 	]
 	if training.cultivates():
-		# What a run to a goal is for: the maximum it raised, or what it filled up.
+		# What a run to a goal is for: the maximum it raised, or what it filled up — from where to
+		# where, for the rests on the way bring some of it back too.
 		deltas = []
 		var had: Vector2i = training.store_in(training.before)
 		var has: Vector2i = training.store_in(training.after)
@@ -430,7 +431,7 @@ static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher:
 		if has.y != had.y:
 			changes.append(_t(RUN_MAXIMUM).format({"resource": resource, "from": had.y, "to": has.y}))
 		elif has.x != had.x:
-			changes.append(_t(RUN_CHANGE).format({"what": resource, "change": _signed(has.x - had.x)}))
+			changes.append(_t(RUN_STORE).format({"resource": resource, "from": had.x, "to": has.x}))
 	for delta: Array in deltas:
 		if int(delta[1]) != 0:
 			changes.append(_t(RUN_CHANGE).format({"what": _t(delta[0]), "change": _signed(int(delta[1]))}))
@@ -472,6 +473,8 @@ const RUN_PROGRESS: String = "{skill}进度 {change}"
 const RUN_CHANGE: String = "{what} {change}"
 # TRANSLATORS: a 打坐 / 冥思 / 修行 run's summary: the maximum of {resource} (内力, 法力, 灵力) went from {from} to {to}.
 const RUN_MAXIMUM: String = "{resource}上限 {from}→{to}"
+# TRANSLATORS: the same where the maximum stayed and the {resource} (内力, 法力, 灵力) itself was filled up, from {from} to {to}.
+const RUN_STORE: String = "{resource} {from}→{to}"
 # TRANSLATORS: gin (精) in a continuous run's summary.
 const RUN_ESSENCE: String = "精"
 # TRANSLATORS: kee (气) in a continuous run's summary.
@@ -504,6 +507,8 @@ const WAY_TASK_TIME: String = "有限时的差事在身，这里不歇；要歇�
 const SLIP_TASK_TIME: String = "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
 # TRANSLATORS: the same where the player has no water left: a rest would bring nothing back.
 const SLIP_THIRSTY: String = "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+# TRANSLATORS: on the 请教 page under what 「请师父安排」 does, and with what it came to: nobody feeds the player here, and the water they carry lasts for the rests up to there only.
+const PLAN_WATER: String = "带的水只够练到这里：喝过水再接着来。"
 # TRANSLATORS: continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
 const RUN_WASTE_EXPERIENCE: String = "停下：实战经验不足。「{skill}」{level} 级要再学，须实战经验 ≥ {required}（你 {have}）。"
 # TRANSLATORS: continuous 练习 stopped: with the basic skill not above the special one practice only adds progress, and this level's is full; {basic} must reach {level}.

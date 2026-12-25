@@ -66,9 +66,8 @@ static func of(state: CharacterState, skill_id: StringName, cost: int, target: i
 static func by_trial(state: CharacterState, trial: LessonTrial, skill_id: StringName, target: int, budget: int, pacing: PacingDefinition, whole: bool = false) -> LearnEstimate:
 	var estimate := LearnEstimate.new()
 	var unrested: bool = trial.resting == LessonTrial.Rests.NONE
-	if not unrested:
-		# The rests on the way are counted whether or not the run ends with one.
-		trial.ledger = RestLedger.of(state, pacing)
+	# The rests on the way are counted whether or not the run ends with one.
+	trial.ledger = trial.ledger_of(state, pacing)
 	if whole:
 		# 只学整级: a level is taken where the potential pays for all of it.
 		while trial.student.skills.raw_level(skill_id) < target:

@@ -13,7 +13,8 @@ extends PlayerTrainingRun
 ## for is passed over and the others go on, so no point is left in half a level. A run with no
 ## rest to take (a timed errand, no water) passes the levels the 精 at hand does not pay for too,
 ## and practises each art the whole levels the 气 and 神 at hand pay, none of a level they do
-## not: that is as far as it was arranged (TrainingPlan.estimate() tells it so beforehand).
+## not; one that rests on the water the player carries, those it lasts for: that is as far as it
+## was arranged (TrainingPlan.estimate() tells it so beforehand).
 ## 练完是歇好的 (DECISIONS「练完是歇好的」): the rest a run ends with is the whole run's, taken once
 ## after its last step (PlayerTrainingRun._rest_at_end()); its steps do not each end with one.
 
@@ -32,8 +33,7 @@ var _queue: Array[TrainingPlan.Member] = []
 var _budget_out: bool = false
 ## Skills whose next level is not to be had this time (not paid for).
 var _passed: Array[StringName] = []
-## The run has no rest to take and went as far as what is at hand pays (`_bar`: why it has none).
-var _unrested: bool = false
+## The run left what it could not rest for (`_bar`: no rest to take, or no water left for one).
 var _bar: String = ""
 ## The step that broke the run off.
 var _ended_by: PlayerTrainingRun
@@ -139,10 +139,10 @@ func _begin_leg() -> bool:
 				training.end(TrainingRun.Stop.INTERRUPTED)
 				return false
 			price = trial.take_level(next.skill_id, left)
-			if price <= 0 and trial.missed == LessonTrial.Miss.TIRED:
-				# No rest to take, and this level asks more 精 than is at hand: the others go on.
-				_unrested = true
-				_bar = trial.bar
+			if price <= 0 and trial.missed in [LessonTrial.Miss.TIRED, LessonTrial.Miss.THIRSTY]:
+				# This level asks more 精 than is at hand with no rest to take, or more rests than the
+				# water lasts for: the others go on.
+				_bar = trial.bar if trial.missed == LessonTrial.Miss.TIRED else TrainingLines.PLAN_WATER
 				_passed.append(next.skill_id)
 				continue
 			if price <= 0 and trial.missed == LessonTrial.Miss.SHORT:
@@ -161,27 +161,19 @@ func _begin_leg() -> bool:
 	if not _lessons_done:
 		_lessons_done = true
 		_queue = plan.practices()
-	# A run with no rest to take (known before it began: _rests_none()).
-	var bare: LessonTrial = _rests_none() if not _queue.is_empty() else null
 	while not _queue.is_empty():
 		var member: TrainingPlan.Member = _queue.pop_front()
+		# The whole levels what is at hand and the rests on the way pay, and none of a level they do
+		# not: the art after this one finds them there.
 		var offer: PracticeOffer = plan.offer(state, member.skill_id)
+		if plan.held_back(state, member.skill_id, offer):
+			var bare: LessonTrial = _rests_none()
+			_bar = TrainingLines.PLAN_WATER if bare == null else bare.bar
 		if offer == null:
 			continue
-		var target: int = offer.ceiling
-		if bare != null:
-			# The whole levels the 气 and 神 at hand pay, and none of a level they do not: the art
-			# after this one finds them there.
-			var far: PracticeEstimate = offer.estimate(offer.ceiling, Vector2i(state.vitality.current, state.spirit.current))
-			if far.tired:
-				_unrested = true
-				_bar = bare.bar
-			target = far.level
-			if target <= state.skills.raw_level(member.skill_id):
-				continue
 		_leg = PlayerTrainingRun.practice(_session, offer.use_id)
 		_leg.beside_id = teacher_id()
-		_leg.training.target_level = target
+		_leg.training.target_level = offer.ceiling
 		_member = member
 		_dress()
 		return true
@@ -255,7 +247,6 @@ func _leg_over() -> bool:
 				return true
 	if _goes_unrested(ended):
 		# 精, 气 or 神 short with no rest to take: as far as it was arranged.
-		_unrested = true
 		if leg.kind == TrainingRun.Kind.LEARN and not _lessons_done:
 			# 精 gave out inside a level (no 只学整级: nothing took the level beforehand, and every
 			# lesson asks 精): the lessons are over, the practices ask 气 and 神.
@@ -341,7 +332,7 @@ func _told() -> Array[ColoredLine]:
 	elif training.stop == TrainingRun.Stop.CANCELLED or training.stop == TrainingRun.Stop.INTERRUPTED:
 		# Broken off between two steps: told as the run's own stop.
 		result.ended_by = training
-	if _unrested and not _bar.is_empty():
+	if not _bar.is_empty():
 		result.bar = _bar
 		result.notes.append(ColoredLine.new(TranslationServer.translate(_bar)))
 	_look_ahead()

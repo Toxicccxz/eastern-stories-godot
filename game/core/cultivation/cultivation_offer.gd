@@ -105,7 +105,7 @@ func pick(goal: int) -> int:
 ## its rests reckoned tick by tick (RestLedger).
 func estimate(goal: int) -> CultivationEstimate:
 	var out := CultivationEstimate.new()
-	var ledger: RestLedger = RestLedger.of(_state, _pacing, fed)
+	var ledger: RestLedger = RestLedger.of(_state, _pacing)
 	if rests and not fed:
 		ledger.on_own_board(_state)
 	var percent_now: int = _percent
@@ -120,11 +120,11 @@ func estimate(goal: int) -> CultivationEstimate:
 			out.tired = true
 			break
 		if amount == REST:
-			ledger.rest()
+			var came: bool = ledger.rest()
 			if ledger.dry():
 				out.thirsty = true
 				break
-			if not ledger.whole():
+			if not came:
 				# Nothing comes back to this body.
 				out.tired = true
 				break
@@ -135,11 +135,9 @@ func estimate(goal: int) -> CultivationEstimate:
 		var come_to: Vector2i = CultivationService.grown(ledger.store(_which), most, gain(amount), cap)
 		ledger.sit(_which, amount, come_to.x, come_to.y, _pools(ledger, come_to.y) if come_to.y != most else _pools_now(ledger))
 		out.sittings += 1
-		out.spent += amount
 	_percent = percent_now
 	out.maximum = ledger.store_pool(_which)
 	out.current = ledger.store(_which)
-	out.reached = not out.tired and not out.thirsty and (goal == FILL or out.maximum >= goal)
 	if ends_rested and LearnEstimate.ends_rested(_pacing) and rests and out.sittings > 0 and not out.thirsty:
 		ledger.finish()
 	out.rests = ledger.rests

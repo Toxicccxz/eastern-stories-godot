@@ -54,6 +54,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_limit_with_nothing_back()
 	_test_run_to_end_never_rests()
 	await _test_practice(tree)
+	await _test_own_rest_under_the_menu(tree)
 	await _test_exercise(tree)
 	_test_step_seconds()
 	await _test_pseudo_locale(tree)
@@ -99,6 +100,15 @@ func _test_learn_rests_and_goes_on(tree: SceneTree) -> void:
 	_check(not _hud.rest_overlay.shown(), "no band over the world: the page tells it")
 	await tree.process_frame
 	_check(panel.progress.status.text.contains("歇息中"), "the run says it rests: " + panel.progress.status.text)
+	# Every beat of it changes what the page is read from: it is read again now and then, not each time.
+	var read: TeachBoard = panel.board
+	_state.recovery.food -= 1 # TEST-ONLY: one of those numbers
+	panel._read_ago = 0.0
+	panel.refresh()
+	_check(is_same(panel.board, read), "just read: it stands meanwhile")
+	panel._read_ago = TeacherPanel.READ_SECONDS
+	panel.refresh()
+	_check(not is_same(panel.board, read), "a while later: read again")
 	await _drive(tree, panel.progress)
 	_check(not panel.progress.running() and _state.skills.raw_level(&"sword") == 16 and _state.progression.potential_spent == price, "on to the level, for the plate's price: %d spent" % _state.progression.potential_spent)
 	_check(_ended.size() >= 1 and _ended.back() == RestRules.Outcome.RESTED, "the rest ended full: %s" % [_ended])
@@ -273,10 +283,41 @@ func _test_practice(tree: SceneTree) -> void:
 	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
 	_check(plate.plate.text == "练到 11 级" and TestArts.press(plate), "the plate goes to the level: " + TestArts.words(plate))
 	_check(page.progress.running() and _session.resting_for_training() and not _session.world_time_held(), "kee short: it rests, the menu open, the world running")
+	var steps: Array[MartialSteps.Step] = page._steps
+	_state.recovery.food -= 1 # TEST-ONLY: what the steps are judged from changed, as every beat does it
+	page.refresh()
+	_check(is_same(page._steps, steps), "下一步 stands as it was while the run goes on")
 	await _drive(tree, page.progress)
+	page.refresh()
+	_check(not is_same(page._steps, steps), "and is asked anew after it")
 	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
 	_check(_state.skills.raw_level(&"liuh-ken") == 11 and not lines.is_empty() and lines[0].begins_with("你练习柳家拳 4 次（其间歇了 1 回") and lines.has("你的「柳家拳」进步了！"), "on to the level: %s" % [lines])
 	_check(_session.world_time_held(), "the menu holds the world again")
+	_hud.dismiss_current_panel()
+	await tree.process_frame
+
+
+## The player's own 歇到回满, held under the menu opened over it, and a plate pressed there that asks
+## for a rest: up from that one, then the run's own, and on to the level.
+func _test_own_rest_under_the_menu(tree: SceneTree) -> void:
+	_state.skills.set_raw_level(&"liuh-ken", 10) # TEST-ONLY
+	_state.skills.set_learned_progress(&"liuh-ken", 110) # TEST-ONLY: four practices, as above
+	_heal()
+	_state.vitality.current = 40 # TEST-ONLY: one practice of 30
+	var opened: Array[bool] = []
+	_check(_hud.rest(func() -> void: opened.append(true)) == "" and _hud.rest_overlay.shown(), "the player sits down to rest")
+	_hud.open_martial_arts()
+	await tree.process_frame
+	_check(_session.resting() and not _session.resting_for_training() and _session.world_time_held(), "the menu over it: the rest stands still under it")
+	_ended.clear()
+	var page: MartialArtsPage = _hud.martial_arts_page()
+	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
+	_check(plate.plate.text == "练到 11 级" and TestArts.press(plate), "the plate: " + TestArts.words(plate))
+	_check(page.progress.running() and _session.resting_for_training() and _ended == [RestRules.Outcome.CANCELLED], "up from that rest, and down for the run's own: %s" % [_ended])
+	await _drive(tree, page.progress)
+	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
+	_check(_state.skills.raw_level(&"liuh-ken") == 11 and not lines.is_empty() and lines[0].begins_with("你练习柳家拳 4 次（其间歇了"), "on to the level: %s" % [lines])
+	_check(_hud.menu.is_presented() and not _session.resting() and opened.is_empty() and not _hud.rest_overlay.visible, "the page as it was, nobody resting, no band and no page opened over it")
 	_hud.dismiss_current_panel()
 	await tree.process_frame
 

@@ -129,6 +129,9 @@ var _layout_key: String = "-"
 var _shown_factor: int = -1
 ## The 神通's lines after a 神通 button, else null (the page repeats PlayerMartialArts').
 var _last_lines: Variant = null
+## The lines told last, and the entry whose card told them: they go once another is chosen.
+var _told_lines: Array[ColoredLine] = []
+var _told_on: String = ""
 ## The button that started the run under way (it takes the focus back).
 var _run_button: Button
 ## Each entry's level as last shown: a rise shows on the tree.
@@ -137,6 +140,13 @@ var _levels: Dictionary[String, int] = {}
 var _into: Container = self
 ## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
 var _guide: Array = []
+## What 练习, 打坐, 冥思 and 修行 come to as things stand, for the plates and the 下一步 alike; what that
+## was judged from (PlayerMartialArts.facts(), the language), and with it who was away as the steps
+## were asked. The entry whose plates say it ("-": none does yet).
+var _offers: TrainingOffers
+var _facts: int = 0
+var _asked: int = 0
+var _filled: String = "-"
 var _steps: Array[MartialSteps.Step] = []
 ## The chart's teachers who are nowhere to be found now: 下一步 names none of them.
 var _away: Array[StringName] = []
@@ -479,6 +489,9 @@ func _notification(what: int) -> void:
 		close_sheet()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
 		_scroll.unroll()
+		# What was told before the page opened stands in the log: here only what is done here.
+		_told_lines = _latest_lines()
+		_told_on = ""
 		# Each time the page is opened the tree draws itself out again.
 		chart_view.replay_reveal()
 		_queue_wire()
@@ -498,7 +511,12 @@ func refresh() -> void:
 		modifiers[use_id] = arts.apply_modifier(use_id)
 	chart = MartialChart.of(state, catalog, modifiers)
 	_away = WorldStoryPresence.away(_session, chart.teachers())
-	_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots(), _away)
+	var offers: TrainingOffers = _judged()
+	var asked: int = hash([_facts, _away])
+	# While a run goes on they stay as they were, as the plates do: every step of it changes the facts.
+	if asked != _asked and not progress.running():
+		_asked = asked
+		_steps = chart.next_steps(2, _session.player_runtime().armor.occupied_slots(), _away, offers)
 	if chosen.is_empty() or chart.entry(chosen) == null:
 		chosen = _first_choice()
 	_show_numbers(state, catalog)
@@ -535,7 +553,7 @@ func refresh() -> void:
 	var refused: String = _session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _session.rest_hint() if refused.is_empty() else refused
-	_show_feedback(_last_lines if _last_lines != null else arts.last_lines)
+	_show_feedback()
 	var before: Vector2 = chart_view.canvas()
 	for style: int in look_buttons.size():
 		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
@@ -550,8 +568,32 @@ func refresh() -> void:
 	_celebrate_rises()
 
 
-## Keep a single copy of the latest result beside its controls. A book has no chart entry.
-func _show_feedback(lines: Array[ColoredLine]) -> void:
+## What training comes to as the player stands now, judged anew only where something it is judged
+## from changed (the page is refreshed ten times a second, and 打坐 to a far bottleneck is a long sum).
+func _judged() -> TrainingOffers:
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var facts: int = hash([arts.facts(), TranslationServer.get_locale()])
+	if _offers == null or facts != _facts:
+		_facts = facts
+		_offers = TrainingOffers.new(arts.practice_offer, arts.practice_bar, arts.cultivation_offer)
+		_filled = "-"
+	return _offers
+
+
+func _latest_lines() -> Array[ColoredLine]:
+	if _last_lines != null:
+		return _last_lines
+	return _session.martial_arts().last_lines if _session != null else ([] as Array[ColoredLine])
+
+
+## Keep a single copy of the latest result beside its controls, while its entry's card shows: a
+## run's under the plate that began it (TrainingProgress), any other's at the card's foot, a book's
+## by 研读 (it has no chart entry).
+func _show_feedback() -> void:
+	var lines: Array[ColoredLine] = _latest_lines()
+	if not is_same(lines, _told_lines):
+		_told_lines = lines
+		_told_on = chosen
 	var study: bool = _study_head.visible and is_same(lines, _study_lines)
 	var home: Container = _study_head if study else _card_acts
 	if feedback.get_parent() != home:
@@ -561,7 +603,10 @@ func _show_feedback(lines: Array[ColoredLine]) -> void:
 		if not study:
 			home.move_child(feedback, rest_button.get_index())
 	feedback.text = "\n".join(ColoredLine.texts(lines))
-	feedback.visible = not feedback.text.is_empty()
+	var here: bool = study or chosen == _told_on
+	if progress.visible and not progress.running() and not (here and progress.status.text == ShownText.of(feedback.text)):
+		progress.hide()
+	feedback.visible = here and not feedback.text.is_empty() and (progress.running() or not progress.visible)
 
 
 ## The player picks another look for the 武学谱: kept with the settings (the shell, when there is one).
@@ -746,6 +791,7 @@ func _choose(key: String) -> void:
 		chart_scroll.ensure_control_visible(item)
 	_fill_card()
 	if other:
+		_show_feedback()
 		_show_card_top()
 		if is_visible_in_tree():
 			_scroll.turn_card(card_scroll)
@@ -767,7 +813,7 @@ func _on_entry_pressed(key: String) -> void:
 		else:
 			open_sheet()
 		return
-	var entry: Control = _card_entry()
+	var entry: Control = _into_card()
 	FocusNav.give(entry if entry != null else _chosen_node())
 
 
@@ -896,7 +942,7 @@ func _card_back() -> Control:
 
 ## → past the tree: the card beside it; on a short canvas 详情 under it.
 func _tree_right() -> Control:
-	return detail_button if _compact and not drift_panel.visible else _card_entry()
+	return detail_button if _compact and not drift_panel.visible else _into_card()
 
 
 ## ↑ from 研读: the chosen entry; on a short canvas what is right over it (详情, or the sheet).
@@ -921,9 +967,17 @@ func _place_lines(under_answer: bool) -> void:
 	home.move_child(card_lines, drift_panel.last_lines.get_index() + 1 if under_answer else card_bar.get_index() + 1)
 
 
-## Where the focus goes into the card (A on its entry, → past the tree): its plate (练到 N 级,
-## 打坐到 N), else its first button that can be pressed and takes nothing off (停用), 指路, 歇, else
-## the card's first control; null when it has none.
+## The player goes to the card beside the tree (A on its entry, → past the tree): its entry, and
+## where there is only 停用 to press, that.
+func _into_card() -> Control:
+	var entry: Control = _card_entry()
+	return entry if entry != null else _first_control(true)
+
+
+## Where the focus comes to the card, by itself too (a run over, its plate dark): its plate (练到 N
+## 级, 打坐到 N), else its first button that can be pressed, 指路, 歇, else the card's first control —
+## none that takes the art off (停用): a press meant for the plate must not land there; null when it
+## has none.
 func _card_entry() -> Control:
 	for plate: MartialPlate in ([practice] as Array[MartialPlate]) + sittings.values() + fillings.values():
 		if plate.is_visible_in_tree() and FocusNav.can_focus(plate.plate):
@@ -935,10 +989,16 @@ func _card_entry() -> Control:
 		return guide_button
 	if rest_button.visible and not rest_button.disabled:
 		return rest_button
+	return _first_control(false)
+
+
+## The card's first control the focus can stand on (`any`: 停用 too), or null.
+func _first_control(any: bool) -> Control:
 	var controls: Array[Control] = []
 	_card_controls(_card_rows, controls)
 	for control: Control in controls:
-		if FocusNav.can_focus(control):
+		var action: Variant = buttons.find_key(control) if control is Button else null
+		if FocusNav.can_focus(control) and (any or not (action is String and (action as String).begins_with("disable:"))):
 			return control
 	return null
 
@@ -1281,88 +1341,95 @@ const SITTING_VERBS: Dictionary[TrainingRun.Kind, String] = {
 
 ## The plates of the chosen entry's card (DECISIONS「一行一块牌」): how far each goes as things
 ## stand, about how long that takes, what bounds it; or why nothing comes of it. Only what the
-## card shows is reckoned, and nothing while a run goes on: its plates stay as they were, dark.
+## card shows is filled in, where it changed; and nothing while a run goes on: its plates stay as
+## they were, dark.
 func _fill_plates(item: MartialChart.Entry) -> void:
 	var running: bool = progress.running()
-	if not running:
-		practice.visible = item != null and item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED
-		if practice.visible:
-			_fill_practice(item.id)
+	var offers: TrainingOffers = _judged()
+	var key: String = item.key if item != null else ""
+	if not running and key != _filled:
+		_filled = key
+		practice.visible = item != null and item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and _fill_practice(item.id, offers)
 		if cultivation.visible:
 			for kind: TrainingRun.Kind in sittings:
-				_fill_sitting(kind)
+				fillings[kind].visible = _fill_sitting(kind, offers)
 	for plate: MartialPlate in ([practice] as Array[MartialPlate]) + sittings.values() + fillings.values():
 		plate.hold(running)
 
 
-## 练习 of `skill_id` (PracticeOffer): 练到 14 级; else why not (PracticeBar). 茅山道术 with no level
-## to be had is practised all the same, for the 观想虫 that may come of it: its line says so.
-func _fill_practice(skill_id: StringName) -> void:
+## 练习 of `skill_id` (PracticeOffer): 练到 14 级; else why not (PracticeBar). 茅山道术 has the plain 练习:
+## what it conjures ends the run, and with no level to be had it is practised for that all the same.
+## False: it has no plate (its card says 还没激发 over the buttons that do it).
+func _fill_practice(skill_id: StringName, offers: TrainingOffers) -> bool:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var arts: PlayerMartialArts = _session.martial_arts()
-	var offer: PracticeOffer = arts.practice_offer(skill_id)
+	var offer: PracticeOffer = offers.practice(skill_id)
 	if offer != null:
 		var note: String = PracticeLines.note(offer, catalog)
-		if offer.whole.tired:
+		if offer.conjuring != null:
+			note += "\n" + PracticeLines.conjures(offer.conjuring, catalog)
+		elif offer.whole.tired:
 			note = _with_rest_way(note)
 		elif not offer.whole.thirsty:
 			note = _with_supplies(note, offer.whole.supplies)
-		practice.offer(PracticeLines.plate(offer.ceiling), RestLines.about(offer.whole.minutes), note, arts.practice_hint(offer.use_id))
-		return
-	var bar: PracticeBar = arts.practice_bar(skill_id)
+		var minutes: int = offer.minutes()
+		practice.offer(PracticeLines.plate(offer), RestLines.about(minutes) if minutes > 0 else "", note, arts.practice_hint(offer.use_id))
+		return true
+	var bar: PracticeBar = offers.bar(skill_id)
 	var why: String = PracticeLines.why(bar, catalog)
 	match bar.why:
 		PracticeBar.Why.NOT_ENABLED:
-			# Its card says so, over the buttons that do it.
-			practice.hide()
+			return false
 		PracticeBar.Why.NEVER:
 			practice.refuse("", why)
-		PracticeBar.Why.BASIC when not arts.practice_hint(bar.through).is_empty():
-			practice.offer(tr("练习"), "", arts.practice_hint(bar.through))
+		PracticeBar.Why.BASIC when bar.skill.practice_policy().conjuring != null:
+			practice.offer(tr("练习"), "", PracticeLines.conjures(bar.skill.practice_policy().conjuring, catalog), arts.practice_hint(bar.through))
 		PracticeBar.Why.TIRED:
 			practice.refuse(tr("练习"), _with_rest_way(why, bar.long))
-		PracticeBar.Why.FORCE_SPENT, PracticeBar.Why.MANA_SPENT:
-			practice.refuse(tr("练习"), why + "\n" + tr(PracticeLines.WAY_EXERCISE if bar.why == PracticeBar.Why.FORCE_SPENT else PracticeLines.WAY_MEDITATE))
 		_:
-			practice.refuse(tr("练习"), why)
+			practice.refuse(tr("练习"), why if not PRACTICE_WAYS.has(bar.why) else why + "\n" + tr(PRACTICE_WAYS[bar.why]))
+	return true
 
 
-## 打坐 (冥思, 修行) on to the bottleneck (CultivationOffer): 打坐到 70; and the quieter plate that
-## only fills the store past its maximum, where that is of use (运功疗伤 asks 50 points over it: a
-## maximum under 50 never holds them).
-func _fill_sitting(kind: TrainingRun.Kind) -> void:
-	var arts: PlayerMartialArts = _session.martial_arts()
+## Where on this page what practice waits for comes from.
+const PRACTICE_WAYS: Dictionary[PracticeBar.Why, String] = {
+	PracticeBar.Why.FORCE_SPENT: PracticeLines.WAY_EXERCISE, PracticeBar.Why.MANA_SPENT: PracticeLines.WAY_MEDITATE,
+	PracticeBar.Why.FORCE_MOST: PracticeLines.WAY_EXERCISE_MOST, PracticeBar.Why.MANA_MOST: PracticeLines.WAY_MEDITATE_MOST,
+}
+
+
+## 打坐 (冥思, 修行) on to the bottleneck (CultivationOffer): 打坐到 70. True where the quieter plate
+## beside it, that only fills the store past its maximum, is of use too (运功疗伤 asks 50 points over
+## it: a maximum under 50 never holds them).
+func _fill_sitting(kind: TrainingRun.Kind, offers: TrainingOffers) -> bool:
 	var sitting: MartialPlate = sittings[kind]
 	var filling: MartialPlate = fillings[kind]
 	var verb: String = tr(SITTING_VERBS[kind])
-	filling.hide()
-	# What it needs before it grows anything (DECISIONS「打坐做不了就说」).
-	var wanting: String = arts.cultivation_hint(CultivationLines.BASICS[kind])
-	var offer: CultivationOffer = arts.cultivation_offer(kind) if wanting.is_empty() else null
+	var offer: CultivationOffer = offers.sitting(kind)
 	if offer == null:
-		sitting.refuse(verb, wanting)
-		return
+		# What it needs before it grows anything (DECISIONS「打坐做不了就说」).
+		sitting.refuse(verb, _session.martial_arts().cultivation_hint(CultivationLines.BASICS[kind]))
+		return false
 	var basic: SkillDefinition = GameContent.catalog().skill(CultivationLines.BASICS[kind])
 	var values: Dictionary = {"resource": tr(TrainingLines.RUN_RESOURCES[kind]), "cap": offer.cap, "basic": tr(basic.display_name) if basic != null else ""}
+	var barred: String = offers.sitting_why(kind)
 	if not offer.rises():
 		sitting.refuse(verb, tr(CAP_REACHED).format(values))
+	elif not barred.is_empty():
+		sitting.refuse(verb, _with_rest_way(barred))
 	else:
-		var most: CultivationEstimate = offer.estimate(offer.cap)
-		if most.maximum > offer.maximum:
-			var note: String = CultivationLines.note(offer, most, offer.cap, basic)
-			if note.is_empty():
-				note = _with_supplies(tr(CAP_UP_TO).format(values), most.supplies)
-			sitting.offer(CultivationLines.plate(kind, most.maximum), RestLines.about(most.minutes), _with_rest_way(note) if most.tired else note)
-		elif most.thirsty:
-			sitting.refuse(verb, tr(PracticeLines.WHY_THIRSTY))
-		else:
-			sitting.refuse(verb, _with_rest_way(tr(PracticeLines.WHY_WORN)))
+		var most: CultivationEstimate = offers.sit(kind, offer.cap)
+		var note: String = CultivationLines.note(offer, most, offer.cap, basic)
+		if note.is_empty():
+			note = _with_supplies(tr(CAP_UP_TO).format(values), most.supplies)
+		sitting.offer(CultivationLines.plate(kind, most.maximum), RestLines.about(most.minutes), _with_rest_way(note) if most.tired else note)
 	if not sitting.visible or (kind == TrainingRun.Kind.EXERCISE and offer.maximum < HealExertFunction.COST):
-		return
-	var full: CultivationEstimate = offer.estimate(CultivationOffer.FILL)
-	if full.current > offer.current:
-		filling.show()
-		filling.offer(CultivationLines.fill_plate(kind, full.current), RestLines.about(full.minutes), _with_supplies("", full.supplies), CultivationLines.fill_hint(kind))
+		return false
+	var full: CultivationEstimate = offers.sit(kind, CultivationOffer.FILL)
+	if full.current <= offer.current:
+		return false
+	filling.offer(CultivationLines.fill_plate(kind, full.current), RestLines.about(full.minutes), _with_supplies("", full.supplies), CultivationLines.fill_hint(kind))
+	return true
 
 
 ## `line`, and under it, where the rests of the run leave little to eat or drink (`left`, of what the
@@ -1586,14 +1653,17 @@ func _sit(kind: TrainingRun.Kind, fill: bool) -> void:
 	if _session == null or progress.running():
 		return
 	_to_cultivation()
-	var arts: PlayerMartialArts = _session.martial_arts()
-	var offer: CultivationOffer = arts.cultivation_offer(kind) if arts.cultivation_hint(CultivationLines.BASICS[kind]).is_empty() else null
-	# (A bottleneck of 0 is no goal: a run to 0 only fills, CultivationOffer.FILL.)
-	if offer == null or not (fill or offer.rises()):
+	var offers: TrainingOffers = _judged()
+	var offer: CultivationOffer = offers.sitting(kind)
+	if offer == null:
 		return
-	var goal: int = CultivationOffer.FILL if fill else offer.cap
-	var told: CultivationEstimate = offer.estimate(goal)
-	_start_run(PlayerTrainingRun.cultivate(_session, kind, goal), CultivationLines.fill_plate(kind, told.current) if fill else CultivationLines.plate(kind, told.maximum), fillings[kind] if fill else sittings[kind])
+	if fill:
+		_start_run(PlayerTrainingRun.cultivate(_session, kind, CultivationOffer.FILL), CultivationLines.fill_plate(kind, offers.sit(kind, CultivationOffer.FILL).current), fillings[kind])
+		return
+	# To what the plate says: the bottleneck, or as far as what is at hand and the rests take it.
+	var goal: int = offers.sit(kind, offer.cap).maximum if offer.rises() else offer.maximum
+	if goal > offer.maximum:
+		_start_run(PlayerTrainingRun.cultivate(_session, kind, goal), CultivationLines.plate(kind, goal), sittings[kind])
 
 
 ## 练习 of the chosen art as its plate says: up to the level on it, over the levels between.
@@ -1601,11 +1671,10 @@ func _practise() -> void:
 	var item: MartialChart.Entry = chart.entry(chosen) if chart != null else null
 	if _session == null or item == null or progress.running():
 		return
-	var arts: PlayerMartialArts = _session.martial_arts()
-	var offer: PracticeOffer = arts.practice_offer(item.id)
-	var bar: PracticeBar = arts.practice_bar(item.id) if offer == null else null
+	var offer: PracticeOffer = _judged().practice(item.id)
+	var bar: PracticeBar = _offers.bar(item.id) if offer == null else null
 	# With no level to be had only what it may conjure is left to practise for (_fill_practice()).
-	if offer == null and (bar.why != PracticeBar.Why.BASIC or arts.practice_hint(bar.through).is_empty()):
+	if offer == null and (bar.why != PracticeBar.Why.BASIC or bar.skill.practice_policy().conjuring == null):
 		return
 	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_session, offer.use_id if offer != null else bar.through)
 	if offer != null:

@@ -5,8 +5,8 @@ extends RefCounted
 ## begins: why it has no level to give (PracticeBar), and what bounds the level on its plate. In
 ## the shown language; the run's own lines are TrainingLines'.
 
-# TRANSLATORS: 请教 and 武学 pages, under a school's art that is as high as its basic skill {basic}: practice raises it only once {basic} is higher.
-const WHY_BASIC: String = "和{basic}一样高了：{basic}先往上，它才练得动"
+# TRANSLATORS: 请教 and 武学 pages, under a school's art that is as high as its basic skill {basic}, or higher: practice takes it no higher than that; {basic} has to rise first.
+const WHY_BASIC: String = "练习越不过{basic}：{basic}先往上，它才练得动"
 # TRANSLATORS: 请教 page, under a school's art pointed at that the player has learned but put to no use (激发, on the 武学 page): practice needs that.
 const WHY_NOT_ENABLED: String = "还没激发：到武学页激发了才练得动"
 # TRANSLATORS: 请教 and 武学 pages, under a school's art: practising it wants a maximum 内力 of {need}; the player's is {have}.
@@ -32,6 +32,10 @@ const WAY_REST_BY_HAND: String = "有限时的差事在身，不自己歇：要�
 const WAY_EXERCISE: String = "打坐：内力回来了再练"
 # TRANSLATORS: the same for 法力 (冥思 is the meditation on the 武学 page).
 const WAY_MEDITATE: String = "冥思：法力回来了再练"
+# TRANSLATORS: 武学 page, under a school's art whose practice wants a higher maximum of 内力 (inner force): 打坐 is what raises it.
+const WAY_EXERCISE_MOST: String = "打坐：先把内力上限坐上去"
+# TRANSLATORS: the same for the maximum of 法力 (mana), which 冥思 raises.
+const WAY_MEDITATE_MOST: String = "冥思：先把法力上限坐上去"
 
 # TRANSLATORS: 武学 page, under a plate that takes days (「练到 N 级」, 「打坐到 N」): its rests use up food and water, and at its end the player will be about out of both.
 const NOTE_SUPPLIES: String = "这一趟下来又饿又渴：先备好吃的喝的"
@@ -46,12 +50,18 @@ const NOTE_MANA: String = "法力只够练到 {level} 级"
 const NOTE_THIRSTY: String = "到 {level} 级就口干舌燥了：喝过水再接着来"
 # TRANSLATORS: the same while no rest is taken on the way (a timed errand runs): what the player has left pays for practising up to {level} only.
 const NOTE_TIRED: String = "歇不得：只够练到 {level} 级"
+# TRANSLATORS: the same where the art's own rule stops practice there: {why} is that rule's sentence (你的音律之学修为不够，无法领悟更高深的步玄七诀。).
+const NOTE_BARRED: String = "再往上：{why}"
+# TRANSLATORS: 请教 and 武学 pages, under the plate 「练习」 of 茅山道术: any practice may conjure up {npcs} (观想虫或观想兽), which attacks at once, and the run stops there.
+const NOTE_CONJURES: String = "随时可能变出{npcs}：一来就停"
 
 
-## 练到 14 级.
-static func plate(level: int) -> String:
+## 练到 14 级; where no level can be promised (what a practice conjures ends the run), 练习.
+static func plate(offer: PracticeOffer) -> String:
+	if offer.conjuring != null:
+		return ShownText.of(TranslationServer.translate("练习"))
 	# TRANSLATORS: 请教 and 武学 pages, a plate (a button: keep it short) of a school's art: practise it up to level {level}; it costs no potential.
-	return ShownText.of(TranslationServer.translate("练到 {level} 级", &"plate").format({"level": level}))
+	return ShownText.of(TranslationServer.translate("练到 {level} 级", &"plate").format({"level": offer.ceiling}))
 
 
 ## Why practice gives no level now, in a line; "" where it does.
@@ -83,18 +93,36 @@ static func why(bar: PracticeBar, catalog: ContentCatalog) -> String:
 	return ""
 
 
-## What bounds the level on the plate of `offer`: its basic skill, or what gives out before that.
+## What bounds the level on the plate of `offer`: its basic skill, its own rule, or what gives out
+## before that. Where the plate has no level: how high practice takes it, and what may end it.
 static func note(offer: PracticeOffer, catalog: ContentCatalog) -> String:
-	var line: String = NOTE_BASIC
+	var values: Dictionary = {"level": offer.ceiling, "basic": _name(catalog, offer.use_id)}
 	if offer.whole.thirsty:
-		line = NOTE_THIRSTY
-	elif offer.whole.tired:
-		line = NOTE_TIRED
-	elif offer.short_of == &"force":
-		line = NOTE_FORCE
-	elif offer.short_of == &"mana":
-		line = NOTE_MANA
-	return _fill(line, {"level": offer.ceiling, "basic": _name(catalog, offer.use_id)})
+		return _fill(NOTE_THIRSTY, values)
+	if offer.whole.tired:
+		return _fill(NOTE_TIRED, values)
+	if offer.short_of == &"force":
+		return _fill(NOTE_FORCE, values)
+	if offer.short_of == &"mana":
+		return _fill(NOTE_MANA, values)
+	if offer.barred != null:
+		return _fill(NOTE_BARRED, {"why": _own_word(catalog.skill(offer.skill_id).valid_learn_line(offer.barred))})
+	return _fill(NOTE_BASIC, values)
+
+
+## Under the plate of an art whose practice may conjure something up: that it may, and what comes of
+## the run then.
+static func conjures(conjuring: PracticeConjuring, catalog: ContentCatalog) -> String:
+	return _fill(NOTE_CONJURES, {"npcs": conjured(conjuring, catalog)})
+
+
+## What a practice may conjure up, by name (观想虫或观想兽).
+static func conjured(conjuring: PracticeConjuring, catalog: ContentCatalog) -> String:
+	var names: Array[String] = []
+	for npc_id: StringName in conjuring.npc_ids:
+		names.append(TranslationServer.translate(catalog.npc(npc_id).display_name))
+	# TRANSLATORS: between two names (观想虫或观想兽): write it with the spaces the language puts around it.
+	return String(TranslationServer.translate("或")).join(names)
 
 
 static func _name(catalog: ContentCatalog, skill_id: StringName) -> String:

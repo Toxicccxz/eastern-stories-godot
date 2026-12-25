@@ -76,6 +76,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(not tall.compact() and tall._tree_well.is_visible_in_tree() and tall.card.is_visible_in_tree() and tall._card_rows.vertical and not tall.brief.visible, "back on the tall canvas the page shows the tree and the card again")
 	_check(tall._looks_title.is_visible_in_tree() and tall._looks_row.get_parent() == tall._tree_rows and tall._looks_row.get_index() == 0 and tall.card_summary.get_parent() == tall._card_acts and tall.card_summary.get_index() < tall.feedback.get_index(), "and the looks, the heading and the card's rows are where they were")
 	await _close(tree, ui)
+	await _test_only_off(tree, ui)
+	await _test_held_press(tree, ui)
 	MartialChartPreference.style = look
 	ui.dismiss_current_panel()
 	tree.root.size = window
@@ -133,6 +135,63 @@ func _test_wrapped_heading(tree: SceneTree, ui: SharedGameplayUI, size: String) 
 		_check(title.is_visible_in_tree() and line.position.y >= title.get_global_rect().end.y and line.end.y <= page.chart_scroll.get_global_rect().position.y, "%s: the divider clears all %d lines of the Russian title and stays above the chart" % [size, title.get_line_count()])
 	await _close(tree, ui)
 	language.release()
+
+
+## A card beside the tree with nothing on it but 停用: A on its entry goes there, but the focus never
+## comes there by itself (after a run, the art as high as it goes): the next press would take it off.
+func _test_only_off(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var entry: MartialChartNode = page.chart_view.node("skill:fonxanforce")
+	await _press_from(tree, entry, JOY_BUTTON_A)
+	_check(not page.compact() and page._card_entry() == null and _owner(tree) == page.buttons["disable:force"], "wide: A on 封山派内功 is 停用, all its card has (on %s)" % _name(_owner(tree)))
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == entry, "wide: B back to its entry (on %s)" % _name(_owner(tree)))
+	page._run_finished([])
+	await _frames(tree, 2)
+	_check(_owner(tree) == entry, "wide: a run over leaves the focus on the entry, not on 停用 (on %s)" % _name(_owner(tree)))
+	await _close(tree, ui)
+
+
+## A press held on a plate while the page fills itself anew under it (ten times a second, and what it
+## says moves with the numbers) is one press.
+func _test_held_press(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	_state.skills.set_raw_level(&"fonxansword", 28) # TEST-ONLY: a level to practise for
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var before: int = _state.recovery.water
+	for pair: Array in [["skill:fonxansword", page.practice], ["cap:max_force", page.fillings[TrainingRun.Kind.EXERCISE]], ["cap:max_force", page.sittings[TrainingRun.Kind.EXERCISE]]]:
+		page.chart_view.node(pair[0]).grab_focus()
+		await _frames(tree, 3)
+		var plate: MartialPlate = pair[1]
+		var pressed: Array[int] = [0]
+		var count := func() -> void: pressed[0] += 1
+		plate.plate.pressed.connect(count)
+		_check(TestArts.lit(plate) and plate.is_visible_in_tree(), "held: %s can be pressed" % TestArts.words(plate))
+		await _pointer(tree, plate.plate, true)
+		for moment: int in 5:
+			_state.recovery.water -= 1 # TEST-ONLY: a number it is judged from moves
+			page.refresh()
+			await _frames(tree, 6)
+		_check(pressed[0] == 0 and plate.is_visible_in_tree(), "held: not let go yet")
+		await _pointer(tree, plate.plate, false)
+		_check(pressed[0] == 1, "held for half a second and let go: %s pressed once (%d)" % [plate.name, pressed[0]])
+		plate.plate.pressed.disconnect(count)
+		if page.progress.running():
+			page.progress.stop_button.pressed.emit() # its rests go by in the world here
+			await _frames(tree, 2)
+		_check(not page.progress.running(), "and what it began is stopped")
+		_heal()
+	_state.recovery.water = before
+	await _close(tree, ui)
+
+
+## TEST-ONLY: as _learned() left the numbers the runs above moved.
+func _heal() -> void:
+	for pool: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		pool.effective = pool.maximum
+		pool.current = pool.maximum
+	_state.recovery.inner_force.maximum = 200
+	_state.recovery.inner_force.current = 200
+	_state.skills.set_raw_level(&"fonxansword", 30)
 
 
 ## The common four uses without the fifth (读书识字), including long translated names.
@@ -534,21 +593,27 @@ func _shown(control: Control, scroll: ScrollContainer) -> bool:
 
 ## A click of the pointer on `control`: down, a few frames, up.
 func _click(tree: SceneTree, control: Control) -> void:
+	await _pointer(tree, control, true)
+	await _pointer(tree, control, false)
+
+
+## The pointer comes to `control` and presses it (`down`), or lets it go there.
+func _pointer(tree: SceneTree, control: Control, down: bool) -> void:
 	var at: Vector2 = control.get_global_rect().get_center() * tree.root.content_scale_factor
-	var move := InputEventMouseMotion.new()
-	move.position = at
-	move.global_position = at
-	Input.parse_input_event(move)
-	await _frames(tree, 2)
-	for down: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = down
-		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		event.position = at
-		event.global_position = at
-		Input.parse_input_event(event)
-		await _frames(tree, 3)
+	if down:
+		var move := InputEventMouseMotion.new()
+		move.position = at
+		move.global_position = at
+		Input.parse_input_event(move)
+		await _frames(tree, 2)
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	event.position = at
+	event.global_position = at
+	Input.parse_input_event(event)
+	await _frames(tree, 3)
 
 
 func _press_from(tree: SceneTree, from: Control, button: JoyButton) -> void:

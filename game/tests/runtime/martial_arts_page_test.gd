@@ -172,7 +172,7 @@ func _test_sword_route(tree: SceneTree) -> void:
 	var practice: MartialPlate = TestArts.practice(_page, &"fonxansword")
 	_check(TestArts.lit(practice) and practice.plate.text == "练到 %d 级" % (stands + 1) and practice.note.text == "练习可练到 %d 级（基本剑法的等级）" % (stands + 1), "one plate for both its uses: " + TestArts.words(practice))
 	_check(TestArts.press(practice) and _state.skills.raw_level(&"fonxansword") == stands + 1 and _last()[0].begins_with("你练习封山剑法 1 次："), "pressed, it is that high: %s" % [_last()])
-	_check(TestArts.dark(practice) and practice.plate.text == "练习" and practice.note.text == "和基本剑法一样高了：基本剑法先往上，它才练得动", "as high as 基本剑法: dark, and why: " + TestArts.words(practice))
+	_check(TestArts.dark(practice) and practice.plate.text == "练习" and practice.note.text == "练习越不过基本剑法：基本剑法先往上，它才练得动", "as high as 基本剑法: dark, and why: " + TestArts.words(practice))
 	_state.skills.set_raw_level(&"sword", 2)
 	_state.skills.set_raw_level(&"fonxansword", stands)
 	# A jacket with armor_prop/dodge 6 (柳淳风's 丝绸马褂): the effective level in HIC.
@@ -221,7 +221,18 @@ func _test_self_learn_and_study() -> void:
 	_state.recovery.inner_force.current = 90 # TEST-ONLY: one sitting fills it, with no rest
 	_heal()
 	_check(TestArts.press(TestArts.sitting(_page, TrainingRun.Kind.EXERCISE, true)), "内力 is put by from the card: " + TestArts.words(_page.fillings[TrainingRun.Kind.EXERCISE]))
-	_check(_page.card.is_ancestor_of(_page.feedback) and _page.feedback.is_visible_in_tree() and _last()[0].begins_with("你打坐 ") and _page.feedback.text == "\n".join(_last()), "wide: the next training's result is back on the card: " + _page.feedback.text)
+	var told: String = "\n".join(_last())
+	_check(told.begins_with("你打坐 ") and _page.card.is_ancestor_of(_page.progress) and _page.progress.is_visible_in_tree() and _page.progress.status.text == told and not _page.feedback.visible, "wide: the next training's result is on the card, under its plate and nowhere else: " + _page.progress.status.text)
+	var cap: String = _page.chosen
+	_page._choose(_page.chart.entries().filter(func(item: MartialChart.Entry) -> bool: return item.key != cap)[0].key)
+	_check(_page.chosen != cap and not _page.progress.visible and not _page.feedback.visible, "another entry's card does not repeat it")
+	_page.refresh()
+	_check(not _page.feedback.visible, "nor once the page is filled anew")
+	_page._choose(cap)
+	_check(not _page.progress.visible and _page.card.is_ancestor_of(_page.feedback) and _page.feedback.is_visible_in_tree() and _page.feedback.text == told, "its own has it still")
+	_hud.dismiss_current_panel()
+	_hud.open_martial_arts()
+	_check(_page.chosen == cap and not _page.progress.visible and not _page.feedback.visible, "opened again, the page repeats nothing of before")
 	_page.set_compact(compact)
 	_state.skills.set_raw_level(&"force", 5)
 	_hud.dismiss_current_panel()

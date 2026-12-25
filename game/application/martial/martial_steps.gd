@@ -103,20 +103,24 @@ var _catalog: ContentCatalog
 var _worn: Array[StringName] = []
 ## The teachers who are nowhere to be found now.
 var _away: Array[StringName] = []
+## What the plates of the page that shows the steps come to: none names what a plate there refuses.
+## Null (nobody's page): the rules alone are asked, as if a rest gave everything back.
+var _offers: TrainingOffers
 ## The skills whose wants are being followed: a want that leads back to one of them ends there.
 var _following: Array[StringName] = []
 
 
 ## Up to `most` steps for the player as `state` on `chart`; `worn`: the armor types they wear (铁盾剑法
 ## wants a shield); `away`: the teachers nobody finds anywhere now (WorldStoryPresence.away()), whom no
-## step names.
-static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2, away: Array[StringName] = []) -> Array[Step]:
+## step names; `offers`: what the page's own plates come to.
+static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2, away: Array[StringName] = [], offers: TrainingOffers = null) -> Array[Step]:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
 	steps._catalog = catalog
 	steps._worn = worn
 	steps._away = away
+	steps._offers = offers
 	var out: Array[Step] = []
 	var waiting: Array[Step] = []
 	# One step about each entry, the first said.
@@ -146,13 +150,14 @@ static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatal
 ## lesson waits for (the same judgements as of(), about one entry). `lent`: asked beside a teacher
 ## who lends a hand (pacing teacher_lends_hand: what the hands hold is not asked). Null where
 ## nothing on the chart takes it further.
-static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false) -> Step:
+static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false, offers: TrainingOffers = null) -> Step:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
 	steps._catalog = catalog
 	steps._worn = worn
 	steps._away = away
+	steps._offers = offers
 	var item: MartialChart.Entry = chart.entry_of(skill_id)
 	if item == null:
 		return null
@@ -241,7 +246,7 @@ func _exercise() -> Array[Step]:
 	if cap == null or cap.cap <= 0 or _state.skills.mapped_skill(SkillUseIds.FORCE).is_empty():
 		return out
 	if cap.maximum < cap.cap:
-		out.append(_step(STEP_EXERCISE, {"cap": cap.cap}, cap.key))
+		out.append(_sitting(TrainingRun.Kind.EXERCISE, _step(STEP_EXERCISE, {"cap": cap.cap}, cap.key)))
 		return out
 	var basic: MartialChart.Entry = _chart.entry_of(SkillIds.FORCE)
 	var lesson: Step = _lesson(basic, STEP_LEARN_WHY, {"why": _step(WHY_BOTTLENECK, {"cap": cap.cap})})
@@ -266,8 +271,9 @@ func _practised_through(item: MartialChart.Entry) -> StringName:
 	return through
 
 
-## What practising `item` through `use_id` comes to now. Short of 气, 内力 or 神 for the moment it is
-## a step all the same: a rest gives them back. `lent`: beside a teacher who lends a hand.
+## What practising `item` through `use_id` comes to now: how far the page's own plate takes it, or
+## why that gives no level (TrainingOffers; with none, short of 气, 内力 or 神 for the moment it is a
+## step all the same: a rest gives them back). `lent`: beside a teacher who lends a hand.
 func _practice_step(item: MartialChart.Entry, use_id: StringName, lent: bool = false) -> Step:
 	var skill: SkillDefinition = _catalog.skill(item.id)
 	var policy: PracticePolicy = skill.practice_policy()
@@ -286,7 +292,20 @@ func _practice_step(item: MartialChart.Entry, use_id: StringName, lent: bool = f
 		return _mana(item, paid.required_mana)
 	if policy.needs_water:
 		return _waiting(STEP_PRACTICE_WHY, {"skill": item.name, "why": _step(skill.practice_refusal_lines.get(&"water", ""))}, item.key)
-	return _step(STEP_PRACTICE, {"skill": item.name, "level": _state.skills.raw_level(use_id)}, item.key)
+	if _offers == null:
+		return _step(STEP_PRACTICE, {"skill": item.name, "level": _state.skills.raw_level(use_id)}, item.key)
+	var offer: PracticeOffer = _offers.practice(item.id)
+	if offer != null:
+		return _step(STEP_PRACTICE, {"skill": item.name, "level": offer.ceiling}, item.key)
+	return _waiting(STEP_PRACTICE_WHY, {"skill": item.name, "why": PracticeLines.why(_offers.bar(item.id), _catalog)}, item.key)
+
+
+## `step` (打坐 or 冥思), or, where the page's plate for it is dark, that it waits and for what.
+func _sitting(kind: TrainingRun.Kind, step: Step) -> Step:
+	var why: String = "" if _offers == null else _offers.sitting_why(kind)
+	if why.is_empty():
+		return step
+	return _waiting(STEP_MEDITATE_WHY if kind == TrainingRun.Kind.MEDITATE else STEP_EXERCISE_WHY, {"why": why}, step.key)
 
 
 ## A lesson in `item` as things stand: asked of the first of its teachers who gives it (`line` with
@@ -392,7 +411,7 @@ func _inner_force(item: MartialChart.Entry, need: int) -> Step:
 	if lesson != null and lesson.ready:
 		return lesson
 	if enabled and cap.maximum < cap.cap:
-		return _step(STEP_EXERCISE_WHY, why, cap.key)
+		return _sitting(TrainingRun.Kind.EXERCISE, _step(STEP_EXERCISE_WHY, why, cap.key))
 	if lesson != null:
 		return lesson
 	return _waiting(STEP_NO_FORCE if not enabled else STEP_FORCE_BOTTLENECK, {"art": item.name, "need": need, "cap": cap.cap, "basic": basic.name}, item.key if not enabled else cap.key)
@@ -404,7 +423,7 @@ func _mana(item: MartialChart.Entry, need: int) -> Step:
 	var most: int = CultivationService.meditate_cap(_state)
 	var lesson: Step = _lesson(_chart.entry_of(SkillIds.SPELLS), STEP_LEARN_WHY, why) if most < need else null
 	if (lesson == null or not lesson.ready) and _state.recovery.mana.maximum < most:
-		return _step(STEP_MEDITATE_WHY, why, _cap().key)
+		return _sitting(TrainingRun.Kind.MEDITATE, _step(STEP_MEDITATE_WHY, why, _cap().key))
 	return lesson
 
 

@@ -42,14 +42,18 @@ var long: bool = false
 var refusal: PracticeResult
 
 
-## `refusal`: what practice is refused for now, where a rest does not mend it (null: not refused);
-## `next`: its next level as it would go (PracticeOffer.next_level(); null: it cannot be asked).
-static func of(state: CharacterState, catalog: ContentCatalog, skill_id: StringName, p_refusal: PracticeResult, next: PracticeEstimate) -> PracticeBar:
+## Asked as PracticeOffer.of_skill() is. Said first is what nothing here mends: the art's own rules,
+## then its basic skill — with that no higher, neither a weapon nor a rest gives it a level —, then
+## what it is refused or short of now.
+static func of(state: CharacterState, catalog: ContentCatalog, skill_id: StringName, preview_of: Callable, percent_of: Callable, rests: PracticeEstimate.Rests) -> PracticeBar:
 	var bar := PracticeBar.new()
 	bar.skill = catalog.skill(skill_id)
-	bar.refusal = p_refusal
 	if bar.skill == null:
 		return bar
+	# What practice is refused for now where a rest does not mend it (null: not refused), and its next
+	# level as it would go (null: it cannot be asked).
+	bar.refusal = PracticeOffer.refused(state, catalog, skill_id, preview_of, rests)
+	var next: PracticeEstimate = PracticeOffer.next_level(state, catalog, skill_id, preview_of, percent_of, rests)
 	for use_id: StringName in bar.skill.valid_enabled_uses():
 		if state.skills.mapped_skill(use_id) == skill_id and (bar.through.is_empty() or state.skills.raw_level(use_id) > state.skills.raw_level(bar.through)):
 			bar.through = use_id
@@ -59,8 +63,12 @@ static func of(state: CharacterState, catalog: ContentCatalog, skill_id: StringN
 		bar.why = Why.NOT_ENABLED
 	elif policy == null or policy is UnpracticeablePracticePolicy:
 		bar.why = Why.NEVER
-	elif p_refusal != null and p_refusal.failure_reason == PracticeResult.FailureReason.VALID_LEARN_REJECTED:
+	elif bar.refusal != null and bar.refusal.failure_reason == PracticeResult.FailureReason.VALID_LEARN_REJECTED:
 		bar.why = Why.POLICY
+	elif state.skills.raw_level(bar.through) <= state.skills.raw_level(skill_id):
+		# (One that conjures is practised with no level to give too, for what comes of it: what keeps
+		# it from that is said.)
+		bar.why = Why.REFUSED if bar.refusal != null and policy.conjuring != null else Why.BASIC
 	elif paid != null and paid.required_inner_force > state.recovery.inner_force.maximum:
 		bar._wants(Why.FORCE_MOST, paid.required_inner_force, state.recovery.inner_force.maximum)
 	elif paid != null and paid.required_mana > state.recovery.mana.maximum:
@@ -76,10 +84,8 @@ static func of(state: CharacterState, catalog: ContentCatalog, skill_id: StringN
 	elif next != null and next.tired:
 		bar.why = Why.TIRED
 		bar.long = next.long
-	elif p_refusal != null:
+	elif bar.refusal != null:
 		bar.why = Why.REFUSED
-	elif state.skills.raw_level(bar.through) <= state.skills.raw_level(skill_id):
-		bar.why = Why.BASIC
 	return bar
 
 

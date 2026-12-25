@@ -319,7 +319,7 @@ func _test_run_lines() -> void:
 	run.refused([ColoredLine.new("你现在的气太少了，无法产生内息运行全身经脉。")])
 	var force := SkillDefinition.new(&"force", SkillDefinition.Kind.BASIC, SkillDefinition.Type.MARTIAL)
 	force.display_name = "基本内功"
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 2 次：内力 +4。", "你现在的气太少了，无法产生内息运行全身经脉。"], "no maximum up: what it filled; a refusal ends with its own line: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 2 次：内力 30→34。", "你现在的气太少了，无法产生内息运行全身经脉。"], "no maximum up: what it filled; a refusal ends with its own line: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
 	var grew: Array[ColoredLine] = [ColoredLine.new("你的内力增强了！")]
 	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
 	run.target_maximum = 35
@@ -338,7 +338,7 @@ func _test_run_lines() -> void:
 	student.recovery.inner_force.current = 70
 	run.took_step(student)
 	run.end(TrainingRun.Stop.TARGET)
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 1 次：内力 +35。", "内力蓄到 70 了（上限 35），收手。"], "filled up: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 1 次：内力 35→70。", "内力蓄到 70 了（上限 35），收手。"], "filled up: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
 	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
 	run.end(TrainingRun.Stop.CANCELLED)
 	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你停了下来。"], "cancelled")

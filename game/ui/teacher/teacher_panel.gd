@@ -35,10 +35,12 @@ var keep_button: Button
 var _on_confirm: Callable = Callable()
 
 ## The page as it stands (TeachBoard), read again once something changed (`_dirty`, or the numbers
-## it was read from: `_read_from`).
+## it was read from: `_read_from`). While a run goes on every step of it changes them, and a reading
+## reckons all he arranges: then no more often than READ_SECONDS (`_read_ago`: since the last).
 var board: TeachBoard
 var _dirty: bool = true
 var _read_from: int = 0
+var _read_ago: float = 0.0
 ## Over the tiles: the potential and the 实战经验.
 var numbers: HBoxContainer
 var potential_text: Figure
@@ -157,6 +159,8 @@ const TRAITOR_WARNING: String = "{master}只收没有门派的普通百姓为徒
 
 ## How long the pointer rests on a tile before it is the one pointed at.
 const HOVER_SECONDS: float = 0.12
+## Between two readings of the page while a run goes on (`_read_ago`).
+const READ_SECONDS: float = 0.5
 ## The stops a run of this page ends with when it went its whole way.
 const WHOLE_WAY: Array[TrainingRun.Stop] = PlayerTrainingRun.WHOLE_WAY
 
@@ -505,6 +509,7 @@ func _process(delta: float) -> void:
 		close_panel()
 	if panel.visible:
 		_rest_pointer(delta)
+		_read_ago += delta
 		refresh()
 		if _focus_due:
 			focus_default()
@@ -518,7 +523,8 @@ func _physics_process(_delta: float) -> void:
 ## The page as it stands now: read again where something changed, then what shows of it.
 func refresh() -> void:
 	var player: WorldPlayerRuntimeState = _contact.map.session.player_runtime()
-	if _dirty or _read_from != _signature(player.state):
+	var busy: bool = not _dirty and progress != null and progress.running() and _read_ago < READ_SECONDS
+	if not busy and (_dirty or _read_from != _signature()):
 		_read()
 	# As the interaction popup's page (请教), 拜师 and what follows it are the popup's own
 	# rows, asked on its pages (DECISIONS「说话和交互」).
@@ -559,27 +565,15 @@ func _enable_plates() -> void:
 	top_plate.disabled = running or shown == null or (shown.mark != TeachBoard.Mark.RISES and shown.sit == null)
 
 
-## The numbers the page was read from: a change in any of them reads it again.
-func _signature(state: CharacterState) -> int:
-	var seen: Array = [state.progression.potential - state.progression.potential_spent, state.progression.combat_experience,
-		state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.family.family_id, TranslationServer.get_locale()]
-	# What a practice is paid with, and whether a run here rests (a level the 内力 at hand does not
-	# pay, a run with no rest to take: TeachBoard says so on the tile).
-	seen.append_array([state.recovery.inner_force.current, state.recovery.mana.current, _contact.rests_fed(), TrainingRun.rest_held_back(state), state.recovery.water > 0])
-	for resource: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
-		seen.append_array([resource.current, resource.effective])
-	for skill_id: StringName in _contact.teachable_skills():
-		seen.append(state.skills.raw_level(skill_id))
-		seen.append(state.skills.learned_progress(skill_id))
-	for use_id: StringName in SkillUseIds.KINDS:
-		seen.append(state.skills.mapped_skill(use_id))
-	return hash(seen)
+## What the page was read from: a change in any of it reads it again.
+func _signature() -> int:
+	return hash([_contact.map.session.martial_arts().facts(), TranslationServer.get_locale()])
 
 
 func _read() -> void:
 	_dirty = false
-	var state: CharacterState = _contact.map.session.player_runtime().state
-	_read_from = _signature(state)
+	_read_ago = 0.0
+	_read_from = _signature()
 	board = TeachBoard.of(_contact)
 	if board.tile(picked) == null:
 		picked = &""
@@ -689,17 +683,20 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 				# A school's art that practice raises: the plate that costs no potential.
 				top_plate.show()
 				top_plate.price = 0
-				top_plate.word = PracticeLines.plate(shown.offer.ceiling)
+				top_plate.word = PracticeLines.plate(shown.offer)
 				if shown.minutes > 0:
 					# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
 					_asides.append(tr("不花潜能 · 约{time}").format({"time": RestLines.duration(shown.minutes)}))
 				# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential.
 				_asides.append(tr("不花潜能"))
+				# What stops the practice before its basic skill does, where something does.
+				var under: PackedStringArray = [] if shown.bound.is_empty() else [shown.bound]
 				if shown.lesson and not shown.paid:
 					# The lesson beside it is dark: why, on a line under the two plates, after the
 					# dark plate's own word (「学一级 · 潜能差 4」).
 					var why: String = shown.lesson_why if not shown.lesson_why.is_empty() else tr("潜能差 {short}").format({"short": shown.short})
-					_below = ShownText.of(one_plate.word + tr(" · ") + why)
+					under.append(ShownText.of(one_plate.word + tr(" · ") + why))
+				_below = "\n".join(under)
 			elif not shown.paid:
 				# TRANSLATORS: 请教 page, beside a plate that cannot be pressed: the potential is {short} short of a whole level.
 				_asides.append(shown.why if not shown.why.is_empty() else tr("潜能差 {short}").format({"short": shown.short}))

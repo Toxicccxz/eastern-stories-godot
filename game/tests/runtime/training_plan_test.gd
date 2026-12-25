@@ -159,7 +159,7 @@ func _test_run_as_told() -> void:
 	for member: TrainingPlan.Member in fed_plan.members:
 		fed_came[member.skill_id] = _state.skills.raw_level(member.skill_id)
 		fed_same = fed_same and int(fed_told.levels[member.skill_id]) == int(fed_came[member.skill_id])
-	_check(fed_plan.fed and fed_same and fed_told.short_of.is_empty() and int(fed_came[&"force"]) > 6 and int(fed_came[&"fonxansword"]) > 6 and int(fed_came[&"chaos-steps"]) > 6, "基本内功 raised on the way: told %s, came to %s (short of %s)" % [fed_told.levels, fed_came, fed_told.short_of])
+	_check(fed_plan.rests == PracticeEstimate.Rests.FED and fed_same and fed_told.short_of.is_empty() and int(fed_came[&"force"]) > 6 and int(fed_came[&"fonxansword"]) > 6 and int(fed_came[&"chaos-steps"]) > 6, "基本内功 raised on the way: told %s, came to %s (short of %s)" % [fed_told.levels, fed_came, fed_told.short_of])
 	_check(fed_run.result.rests == fed_told.rests and fed_told.rests >= 5 and fed_run.result.spent == fed_told.lessons and fed_run.training.steps == fed_told.lessons + fed_told.practices, "and as many rests as reckoned, most of them for 内力: %d, told %d (%d steps, %d + %d told)" % [fed_run.result.rests, fed_told.rests, fed_run.training.steps, fed_told.lessons, fed_told.practices])
 	_check(absi(fed_run.result.rest_minutes - fed_told.minutes) <= maxi(60, fed_told.minutes * 35 / 100), "about as long as told: %d minutes, told %d" % [fed_run.result.rest_minutes, fed_told.minutes])
 

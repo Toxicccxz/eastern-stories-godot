@@ -20,9 +20,10 @@ var _pacing: PacingDefinition
 class Walk:
 	extends RefCounted
 	var sittings: int = 0
-	var spent: int = 0
 	var ticks: int = 0
 	var rests: int = 0
+	## Of them, those that reached their longest (PlayerRest's limit) with something still to mend.
+	var limits: int = 0
 	var thirsty: bool = false
 	var tired: bool = false
 	var wasted: Array[String] = []
@@ -61,15 +62,16 @@ func _test_least() -> void:
 	_check(none.least(1) == RestLedger.MOST_TICKS and none.gain(1000) == 0, "with nothing behind a gain no amount brings one")
 
 
-## The estimate's maximum, sittings, 气, rests and ticks are the commands' own, for all three kinds,
-## fed at the school: from full and from tired, wounded, with the other two under 70 %, at a place
-## that helps, ending rested and not.
+## The estimate's maximum, sittings, rests and ticks are the commands' own, for all three kinds, fed at
+## the school: from full and from tired, wounded (some past what one rest mends), with the other two
+## under 70 %, at a place that helps, ending rested and not.
 func _test_told_is_done() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 20261225
 	var wrong: Array[String] = []
 	var wasted: Array[String] = []
 	var raises: int = 0
+	var several: int = 0
 	for case: int in 90:
 		var kind: TrainingRun.Kind = KINDS[case % 3]
 		var age: int = random.randi_range(14, 33)
@@ -79,8 +81,12 @@ func _test_told_is_done() -> void:
 			state.spirit.current = random.randi_range(0, state.spirit.maximum)
 			state.essence.current = random.randi_range(0, state.essence.maximum)
 		if case % 4 == 2:
-			state.vitality.effective -= random.randi_range(1, 40)
+			state.vitality.effective -= random.randi_range(1, 40) if case % 8 == 2 else mini(state.vitality.effective, 100 + case)
 			state.vitality.current = state.vitality.effective
+		if case % 5 == 3:
+			# One that stands over its most, which came down with the store it hangs on: whole.
+			state.essence.effective += 9
+			state.essence.current = state.essence.effective
 		var percent: int = 150 if case % 5 == 0 else 100
 		var first: CultivationOffer = _asked(state, kind, age, percent, true)
 		first.ends_rested = case % 2 == 0
@@ -93,13 +99,14 @@ func _test_told_is_done() -> void:
 			wrong.append("case %d: looking changed the body" % case)
 		var done: Walk = _walk(state, kind, age, percent, goal, true)
 		if first.ends_rested:
-			_rest(state, done, true)
+			_finish(state, done, true)
+		several += 1 if done.limits > 0 else 0
 		raises += goal - first.maximum
 		wasted.append_array(done.wasted)
 		var store: CharacterInternalResourceState = _store(state, kind)
-		if not told.reached or [told.maximum, told.sittings, told.spent, told.rests] != [store.maximum, done.sittings, done.spent, done.rests] or told.minutes != _minutes(done.ticks):
-			wrong.append("case %d (%s to %d): told %d in %d sittings, %d spent, %d rests, %d minutes; done %d in %d, %d, %d, %d" % [case, kind, goal, told.maximum, told.sittings, told.spent, told.rests, told.minutes, store.maximum, done.sittings, done.spent, done.rests, _minutes(done.ticks)])
-	_check(wrong.is_empty() and raises > 500, "what is told is what is done, over %d raises: %s" % [raises, wrong.slice(0, 4)])
+		if told.maximum != goal or [told.maximum, told.sittings, told.rests, told.minutes] != [store.maximum, done.sittings, done.rests, _minutes(done.ticks)]:
+			wrong.append("case %d (%s to %d): told %d in %d sittings, %d rests, %d minutes; done %d in %d, %d, %d" % [case, kind, goal, told.maximum, told.sittings, told.rests, told.minutes, store.maximum, done.sittings, done.rests, _minutes(done.ticks)])
+	_check(wrong.is_empty() and raises > 500 and several > 3, "what is told is what is done, over %d raises, %d bodies with a wound over more than one rest: %s" % [raises, several, wrong.slice(0, 4)])
 	_check(wasted.is_empty(), "no sitting spends a point its gain does not need: %s" % [wasted.slice(0, 4)])
 
 
@@ -127,9 +134,9 @@ func _test_no_rest() -> void:
 	var offer: CultivationOffer = _asked(state, TrainingRun.Kind.EXERCISE, 16, 100, false)
 	offer.rests = false
 	var told: CultivationEstimate = offer.estimate(offer.cap)
-	_check(told.tired and not told.reached and told.rests == 0 and told.minutes == 0 and told.maximum > offer.maximum and told.maximum < offer.cap, "no rest: from 20 to %d of %d on the 气 at hand, no time gone" % [told.maximum, offer.cap])
+	_check(told.tired and told.rests == 0 and told.minutes == 0 and told.maximum > offer.maximum and told.maximum < offer.cap, "no rest: from 20 to %d of %d on the 气 at hand, no time gone" % [told.maximum, offer.cap])
 	var done: Walk = _walk(state, TrainingRun.Kind.EXERCISE, 16, 100, offer.cap, false, false)
-	_check(done.tired and done.rests == 0 and [told.maximum, told.sittings, told.spent] == [state.recovery.inner_force.maximum, done.sittings, done.spent], "as the commands do: %d sittings of %d in all" % [done.sittings, done.spent])
+	_check(done.tired and done.rests == 0 and [told.maximum, told.sittings] == [state.recovery.inner_force.maximum, done.sittings], "as the commands do: %d sittings" % done.sittings)
 	state.vitality.current = 9 # TEST-ONLY: exercise.c wants 10 at least
 	offer = _asked(state, TrainingRun.Kind.EXERCISE, 16, 100, false)
 	offer.rests = false
@@ -160,15 +167,15 @@ func _test_own_board() -> void:
 			var told: CultivationEstimate = offer.estimate(offer.cap)
 			var done: Walk = _walk(state, kind, 17, 100, offer.cap, false)
 			var store: CharacterInternalResourceState = _store(state, kind)
-			if [told.maximum, told.sittings, told.spent, told.rests, told.thirsty, told.minutes] != [store.maximum, done.sittings, done.spent, done.rests, done.thirsty, _minutes(done.ticks)]:
-				wrong.append("water %d food %d %s: told %s, done %s" % [case[0], case[1], kind, [told.maximum, told.sittings, told.spent, told.rests, told.thirsty, told.minutes], [store.maximum, done.sittings, done.spent, done.rests, done.thirsty, _minutes(done.ticks)]])
+			if [told.maximum, told.sittings, told.rests, told.thirsty, told.minutes] != [store.maximum, done.sittings, done.rests, done.thirsty, _minutes(done.ticks)]:
+				wrong.append("water %d food %d %s: told %s, done %s" % [case[0], case[1], kind, [told.maximum, told.sittings, told.rests, told.thirsty, told.minutes], [store.maximum, done.sittings, done.rests, done.thirsty, _minutes(done.ticks)]])
 	_check(wrong.is_empty(), "on what there is to eat and drink: %s" % [wrong.slice(0, 3)])
 	var dry: CharacterState = _body(TrainingRun.Kind.EXERCISE, 9, 18, 17, 10)
 	dry.recovery.water = 12
 	var short: CultivationEstimate = _asked(dry, TrainingRun.Kind.EXERCISE, 17, 100, false).estimate(90)
 	dry.recovery.water = 400
 	var full: CultivationEstimate = _asked(dry, TrainingRun.Kind.EXERCISE, 17, 100, false).estimate(90)
-	_check(short.thirsty and not short.reached and short.maximum > 10 and short.maximum < 90 and full.reached and not full.thirsty, "twelve ticks of water take it to %d, enough of it to %d" % [short.maximum, full.maximum])
+	_check(short.thirsty and short.maximum > 10 and short.maximum < 90 and full.maximum == 90 and not full.thirsty, "twelve ticks of water take it to %d, enough of it to %d" % [short.maximum, full.maximum])
 
 
 ## FILL: towards twice the maximum, never over it (the maximum would grow; at the bottleneck all of
@@ -188,7 +195,7 @@ func _test_fill() -> void:
 				var grain: int = after.gain(after.least(1))
 				if store.maximum != most or store.current > most * 2 or store.current + grain <= most * 2 or after.pick(CultivationOffer.FILL) != CultivationOffer.DONE:
 					wrong.append("%s %d at %d%%: %d of %d" % [kind, most, percent, store.current, store.maximum])
-				if not told.reached or [told.current, told.maximum, told.sittings, told.spent, told.rests] != [store.current, most, done.sittings, done.spent, done.rests]:
+				if [told.current, told.maximum, told.sittings, told.rests] != [store.current, most, done.sittings, done.rests]:
 					wrong.append("%s %d told %d in %d, done %d in %d" % [kind, most, told.current, told.sittings, store.current, done.sittings])
 				if not done.wasted.is_empty():
 					wrong.append(done.wasted[0])
@@ -210,9 +217,9 @@ func _test_least_time() -> void:
 		var best: int = _searched(offer, case[0], case[1], case[4], case[5])
 		var ticks: int = 0
 		var ledger_ticks: Walk = _walk(state, TrainingRun.Kind.EXERCISE, case[0], 100, case[5], true)
-		_rest(state, ledger_ticks, true)
+		_finish(state, ledger_ticks, true)
 		ticks = ledger_ticks.ticks
-		_check(told.reached and best > 0 and ticks >= best and float(ticks) <= float(best) * 1.16 + 1.0, "from %d to %d with 根骨 %d: %d ticks, the least there is %d" % [case[4], case[5], case[1], ticks, best])
+		_check(told.maximum == case[5] and best > 0 and ticks >= best and float(ticks) <= float(best) * 1.16 + 1.0, "from %d to %d with 根骨 %d: %d ticks, the least there is %d" % [case[4], case[5], case[1], ticks, best])
 
 
 ## Never noticeably slower than 30 a sitting (what the page offered), and on the whole a good deal
@@ -234,9 +241,9 @@ func _test_against_thirty() -> void:
 			continue
 		var plain: CharacterState = state.stand_in()
 		var picked: Walk = _walk(state, TrainingRun.Kind.EXERCISE, age, 100, goal, true)
-		_rest(state, picked, true)
+		_finish(state, picked, true)
 		var thirty: Walk = _walk(plain, TrainingRun.Kind.EXERCISE, age, 100, goal, true, true, 30)
-		_rest(plain, thirty, true)
+		_finish(plain, thirty, true)
 		var share: float = float(picked.ticks) / float(maxi(1, thirty.ticks))
 		shares.append(share)
 		if share > most:
@@ -255,16 +262,16 @@ func _test_ends() -> void:
 	var state: CharacterState = _body(TrainingRun.Kind.EXERCISE, 5, 20, 16, 30)
 	var offer: CultivationOffer = _asked(state, TrainingRun.Kind.EXERCISE, 16, 100, true)
 	_check(offer.cap == 50 and offer.rises() and offer.maximum == 30, "基本内功 5: the bottleneck at 50 (%d)" % offer.cap)
-	_check(offer.pick(30) == CultivationOffer.DONE and offer.estimate(30).reached and offer.estimate(30).sittings == 0, "there already")
+	_check(offer.pick(30) == CultivationOffer.DONE and offer.estimate(30).maximum == 30 and offer.estimate(30).sittings == 0, "there already")
 	var past: CultivationEstimate = offer.estimate(80)
-	_check(past.maximum == 50 and not past.reached and not past.tired and not past.thirsty, "past the bottleneck: as far as that, and not said to be reached")
+	_check(past.maximum == 50 and not past.tired and not past.thirsty, "past the bottleneck: as far as that")
 	state.recovery.inner_force.maximum = 50
 	state.recovery.inner_force.current = 50
 	_check(not _asked(state, TrainingRun.Kind.EXERCISE, 16, 100, true).rises(), "at it: no further")
 	# A maximum of none: a point of 内力 is over twice it.
 	state = _body(TrainingRun.Kind.EXERCISE, 3, 20, 14, 0)
 	offer = _asked(state, TrainingRun.Kind.EXERCISE, 14, 100, true)
-	_check(offer.pick(10) == offer.least(1) and offer.estimate(10).reached, "from nothing: %d 气 for the first point" % offer.pick(10))
+	_check(offer.pick(10) == offer.least(1) and offer.estimate(10).maximum == 10, "from nothing: %d 气 for the first point" % offer.pick(10))
 
 
 # --- the bodies and the walks ---------------------------------------------------------------------
@@ -338,7 +345,6 @@ func _walk(state: CharacterState, kind: TrainingRun.Kind, age: int, percent: int
 			var result: CultivationResult = _sit(state, kind, amount, percent)
 			if result.success:
 				walk.sittings += 1
-				walk.spent += amount
 				if result.completion == CultivationResult.Completion.MAXIMUM_INCREASED:
 					CharacterDerivedValues.refresh_human_player_maxima(state, age)
 				continue
@@ -359,11 +365,18 @@ func _sit(state: CharacterState, kind: TrainingRun.Kind, amount: int, percent: i
 	return CultivationService.exercise(state, amount, false, 0, _pacing.player_exercise_gain, percent)
 
 
-## heal_up() until all is whole; false once the water is gone.
+## The rests after the last sitting: until all is whole.
+func _finish(state: CharacterState, walk: Walk, fed: bool) -> void:
+	while not RestRules.rested(state) and walk.rests < 5000 and _rest(state, walk, fed):
+		pass
+
+
+## One rest: heal_up() until all is whole or it has lasted its longest; false once the water is gone.
 func _rest(state: CharacterState, walk: Walk, fed: bool) -> bool:
 	var skills: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+	var longest: int = roundi(_pacing.rest_limit_seconds / (LearnEstimate.MEAN_TICK_BEATS * _pacing.heart_beat_seconds))
 	var ticks: int = 0
-	while not RestRules.rested(state) and ticks < 5000:
+	while not RestRules.rested(state) and ticks < longest:
 		if not RestRules.can_recover(state, fed):
 			walk.thirsty = true
 			break
@@ -372,6 +385,8 @@ func _rest(state: CharacterState, walk: Walk, fed: bool) -> bool:
 	if ticks > 0:
 		walk.rests += 1
 		walk.ticks += ticks
+	if ticks == longest and not RestRules.rested(state):
+		walk.limits += 1
 	# The tick that drank the last of it brought nothing (or the run would go on).
 	if not RestRules.rested(state) and not RestRules.can_recover(state, fed):
 		walk.thirsty = true

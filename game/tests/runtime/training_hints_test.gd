@@ -187,7 +187,7 @@ func _test_arts_page() -> void:
 	_state.skills.set_raw_level(&"unarmed", 10)
 	_state.recovery.inner_force.maximum = cap
 	sitting = TestArts.sitting(page)
-	_check(page.practice_line(&"unarmed") == "和基本拳脚一样高了：基本拳脚先往上，它才练得动", "as high as it: " + page.practice_line(&"unarmed"))
+	_check(page.practice_line(&"unarmed") == "练习越不过基本拳脚：基本拳脚先往上，它才练得动", "as high as it: " + page.practice_line(&"unarmed"))
 	_check(TestArts.dark(sitting) and sitting.note.text == "最大内力已到瓶颈（%d），先提高基本内功" % cap, "at the bottleneck: " + TestArts.words(sitting))
 	_state.recovery.mana.maximum = 10 # TEST-ONLY: 法力 with no 基本咒文
 	sitting = TestArts.sitting(page, TrainingRun.Kind.MEDITATE)
