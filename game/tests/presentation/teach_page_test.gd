@@ -269,6 +269,9 @@ func _test_arranged(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == _ui.big_plate and _ui.big_plate.disabled and _ui.result == null and not _ui.result_text.visible and not _ui.said_text.visible, "↓ to the dark plate: the run's lines are gone (on %s)" % _focused_name(tree))
 	_check(_ui.plate_text.visible and _ui.plate_text.text == "眼下只有读书识字还能学：它不在安排里，指它那一格" and _seen(_ui.plate_text) > 0.99, "and why it is dark, with what still rises: %s" % _ui.plate_text.text)
+	# And where to turn next (the 武学 page's first step): the master's standing question gives it
+	# its room.
+	_check(_ui.next_text.visible and _ui.next_text.text == "打坐：封山剑法要内力上限 50" and _ui.next_text.text == _ui.board.next_step() and _seen(_ui.next_text) > 0.99 and not _ui.ask_label.visible, "and what to do next, in the room of his question: %s (question shown %s)" % [_ui.next_text.text, _ui.ask_label.visible])
 	_check(_ui.grid.tiles[&"sword"].rose == 3 and _ui.grid.tiles[&"liuh-ken"].rose == 3, "the red tags stay")
 	FocusNav.give(on)
 	await _frames(tree, 2)

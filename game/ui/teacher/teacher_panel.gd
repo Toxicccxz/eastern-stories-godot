@@ -640,6 +640,7 @@ func _show_zone() -> void:
 		plate_text.text = board.plate_line()
 		bar_text.text = board.bar_line()
 		locks_text.text = board.locks_line()
+		next_text.text = _next_plain()
 	name_text.visible = shown != null
 	tile_plates.visible = false
 	why_text.visible = false
@@ -954,11 +955,21 @@ func _optional_lines() -> Array[Label]:
 		# The first of them is said whatever the room.
 		out.pop_front()
 	else:
-		# (His standing question is for his students: not asked of one he does not teach.)
-		for label: Label in [bar_text, locks_text, ask_label]:
+		# (His standing question is for his students: not asked of one he does not teach. It is
+		# the first to go: under a dark plate where to turn next has its room.)
+		for label: Label in [bar_text, locks_text, next_text, ask_label]:
 			if not label.text.is_empty() and (label != ask_label or not board.refused):
 				out.append(label)
 	return out
+
+
+## With no skill pointed at and nothing for 「请师父安排」 to do: where to turn next (the 武学
+## page's first step, as after a run that left nothing to arrange) — not for one he does not
+## teach, and not where the page says what holds this run back (a timed errand, no water); "".
+func _next_plain() -> String:
+	if board == null or board.refused or board.plate_acts() or not board.bar_line().is_empty():
+		return ""
+	return board.next_step()
 
 
 ## The lines of what the last run came to that have something to say, the most needed first: the

@@ -59,6 +59,8 @@ var _hovered: int = 0
 ## who answer in words of their own.
 ## Tiles with nothing to press that name somewhere to turn.
 var _ways: int = 0
+## Pages whose dark plate has the next step under it.
+var _nexts: int = 0
 var _refusing: int = 0
 var _with_way: int = 0
 var _own_words: int = 0
@@ -104,7 +106,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	language.apply("zh_CN")
 	language.release()
 	_check(_marks.size() == 4 and _looked >= mine.size() * 15, "every mark met (%s), %d pages looked at" % [_marks, _looked])
-	_check(_ways >= int(least["ways"]), "tiles with nothing to press name where to turn: %d" % _ways)
+	_check(_ways >= int(least["ways"]) and _nexts >= int(least["nexts"]), "tiles with nothing to press name where to turn: %d; dark plates with the next step under them: %d" % [_ways, _nexts])
 	# Most teach only their own: a stranger is told so, with the 拜师 where there is one.
 	_check(_refusing >= int(least["refusing"]) and _with_way >= int(least["with_way"]) and _own_words >= int(least["own_words"]), "%d teach a stranger nothing and say why (%d name the 拜师, %d in words of their own)" % [_refusing, _with_way, _own_words])
 	# Never more than two rows; the masters of the most skills fold into smaller tiles (TeachGrid.fold()).
@@ -136,7 +138,7 @@ func _mine(definition: NpcDefinition) -> bool:
 ## a narrow paper (a few skills' own long sentences, in the languages of long words: their tiles
 ## say them whole).
 func _least() -> Dictionary:
-	return {"teachers": 28, "refusing": 22, "with_way": 9, "own_words": 0, "ways": 800, "shrinks": true, "cuts": 1}
+	return {"teachers": 28, "refusing": 22, "with_way": 9, "own_words": 0, "ways": 800, "nexts": 40, "shrinks": true, "cuts": 1}
 
 
 ## One teacher: beside the player, their page for each student.
@@ -256,7 +258,7 @@ func _test_plate_line(ui: TeacherPanel, what: String) -> void:
 	var said: String = ui.plate_text.text if ui.plate_text.visible else ""
 	if board.refused:
 		# (He teaches the player nothing: _test_refusal().)
-		_check(not said.is_empty() and ui.big_plate.disabled, "%s: nothing to arrange, and why (%s)" % [what, said])
+		_check(not said.is_empty() and ui.big_plate.disabled and ui.next_text.text.is_empty() and not ui.next_text.visible, "%s: nothing to arrange, and why (%s); no next step of the 武学 page for one he does not teach (%s)" % [what, said, ui.next_text.text])
 		return
 	var rising: Array[TeachBoard.Tile] = []
 	var least: int = 0
@@ -265,6 +267,11 @@ func _test_plate_line(ui: TeacherPanel, what: String) -> void:
 			rising.append(tile)
 		if tile.mark == TeachBoard.Mark.SHORT and tile.short > 0 and (least == 0 or tile.short < least):
 			least = tile.short
+	# Under a dark plate the page says where to turn next too (the 武学 page's first step), unless
+	# it says what holds this run back; a lit plate is the next step itself.
+	var next: String = "" if board.plate_acts() or not board.bar_line().is_empty() else board.next_step()
+	_check(ui.next_text.text == next and (next.is_empty() or not board.plate_acts()) and not (ui.next_text.visible and next.is_empty()), "%s: where to turn next under a dark plate (%s; expected %s)" % [what, ui.next_text.text, next])
+	_nexts += 1 if ui.next_text.visible else 0
 	var dark_lines: Array[String] = [_line(TeachBoard.PLATE_DONE)]
 	if least > 0:
 		dark_lines.append(_line(TeachBoard.PLATE_SHORT, {"short": least}))

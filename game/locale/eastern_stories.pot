@@ -5655,6 +5655,11 @@ msgstr ""
 msgid "潜能用完了：切磋、办差都能得，得了再去请教"
 msgstr ""
 
+#. the 武学谱's 下一步: there is 潜能 left, but less than the next whole level of a skill costs (lessons are sold by the whole level): where more comes from.
+#: application/martial/martial_steps.gd
+msgid "切磋、办差都能得潜能：攒够一整级再去请教"
+msgstr ""
+
 #. the 武学谱's 下一步: no lesson takes {skill} further before the player has {need} 实战经验.
 #: application/martial/martial_steps.gd
 msgid "{skill}再往上要实战经验 {need}：先去切磋、办差"

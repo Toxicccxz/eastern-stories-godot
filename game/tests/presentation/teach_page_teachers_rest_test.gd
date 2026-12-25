@@ -12,4 +12,4 @@ func _mine(definition: NpcDefinition) -> bool:
 func _least() -> Dictionary:
 	# (Those who refuse in words of their own are here: 李火狮, 魏无极 …; and the long
 	# sentences that are cut: 朱鸿雪's 雪影剑法 in Spanish, 龙若法王's 八识神通 in Spanish and Russian.)
-	return {"teachers": 29, "refusing": 21, "with_way": 4, "own_words": 3, "ways": 550, "shrinks": true, "cuts": 11}
+	return {"teachers": 29, "refusing": 21, "with_way": 4, "own_words": 3, "ways": 550, "nexts": 35, "shrinks": true, "cuts": 11}

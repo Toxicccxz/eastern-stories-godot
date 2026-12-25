@@ -192,6 +192,8 @@ var _chart: MartialChart
 var _away: Array[StringName] = []
 var _ways: Dictionary[StringName, String] = {}
 var _tops: Dictionary[StringName, LearnEstimate] = {}
+var _next: String = ""
+var _next_told: bool = false
 ## plate_after() found room for the time beside the plate (plate_line() says it where not).
 var _time_beside: bool = true
 
@@ -516,7 +518,7 @@ func way(tile: Tile) -> String:
 		return _ways[tile.skill_id]
 	var session: WorldSessionController = _teacher.map.session
 	var catalog: ContentCatalog = GameContent.catalog()
-	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand)
+	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, short_lessons())
 	var told: String = "" if step == null else ShownText.of(step.told())
 	# A step that only says the tile's reason again (a rule's own refusal: 「天邪神功眼下还不行：
 	# 你的杀气不够……」, 「向柳淳风请教柳家拳：练柳家拳法必须空手」) is nowhere to turn: the tile has said it.
@@ -532,13 +534,26 @@ static func says_again(way: String, why: String) -> bool:
 	return not said.is_empty() and way.contains(said)
 
 
-## What the player would do next as things stand (the 武学 page's 下一步, its first line); "".
+## What the player would do next as things stand (the 武学 page's 下一步, its first line), asked
+## once for this reading of the page; "".
 func next_step() -> String:
-	var session: WorldSessionController = _teacher.map.session
-	if session == null:
-		return ""
-	var steps: Array[MartialSteps.Step] = _chart_now().next_steps(1, session.player_runtime().armor.occupied_slots(), _away)
-	return "" if steps.is_empty() else ShownText.of(steps[0].told())
+	if not _next_told:
+		_next_told = true
+		var session: WorldSessionController = _teacher.map.session
+		if session != null:
+			var steps: Array[MartialSteps.Step] = _chart_now().next_steps(1, session.player_runtime().armor.occupied_slots(), _away, short_lessons())
+			_next = "" if steps.is_empty() else ShownText.of(steps[0].told())
+	return _next
+
+
+## The skills a lesson would raise here whose whole level the potential at hand does not pay (their
+## plates are dark, 「潜能差 N」): no step this page tells sends the player to ask for one of them.
+func short_lessons() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for shown: Tile in tiles:
+		if shown.lesson and not shown.paid and shown.short > 0:
+			out.append(shown.skill_id)
+	return out
 
 
 ## The 武学 page's chart of the player as this page was read, made once (with who is away).

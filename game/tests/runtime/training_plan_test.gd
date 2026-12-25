@@ -359,6 +359,23 @@ func _test_first_days(tree: SceneTree) -> void:
 	_check(page.big_plate.disabled and page.result_text.visible, "nothing more for now: the plate is dark, the run's lines stay")
 	page._point(&"sword")
 	_check(page.board.tile(&"sword").mark == TeachBoard.Mark.TOP and page.why_text.text == "再往上：实战经验到 2（现在 0）" and page.why_text.visible, "基本剑法 says what it waits on: %s" % page.why_text.text)
+	# 只学整级: with 实战经验 enough and a potential that pays no whole level of them, the next step
+	# is not a lesson of his (his tiles say 「潜能差 N」): what needs no potential comes first, and
+	# the lock points the same way.
+	var purse_was: int = _state.progression.potential
+	_state.progression.combat_experience = 300 # TEST-ONLY
+	_state.progression.potential = _state.progression.potential_spent + 1 # TEST-ONLY
+	page._point(&"")
+	page.result = null
+	page.refresh()
+	page._show_zone()
+	var force: TeachBoard.Tile = page.board.tile(&"force")
+	_check(force.lesson and not force.paid and force.short > 0 and page.board.short_lessons().has(&"force") and page.big_plate.disabled, "a potential of 1 pays no whole level of 基本内功 (short by %d): %s" % [force.short, page.board.short_lessons()])
+	_check(page.next_text.text == "打坐：封山剑法要内力上限 50" and page.board.way(page.board.tile(&"fonxansword")) == "打坐：封山剑法要内力上限 50", "so the next step is not that lesson, nor the lock's way: %s / %s" % [page.next_text.text, page.board.way(page.board.tile(&"fonxansword"))])
+	# (Left to itself the 武学 page's first step is the lesson: the page's word on what the potential pays makes the difference.)
+	var unasked: Array[MartialSteps.Step] = MartialChart.of(_state, GameContent.catalog()).next_steps(1)
+	_check(unasked.size() == 1 and unasked[0].told() == "向柳淳风请教基本内功：封山剑法要内力上限 50", "the step without it: %s" % ("" if unasked.is_empty() else unasked[0].told()))
+	_state.progression.potential = purse_was
 	# 实战经验 2 (a spar or two).
 	_state.progression.combat_experience = 2 # TEST-ONLY
 	page._point(&"")

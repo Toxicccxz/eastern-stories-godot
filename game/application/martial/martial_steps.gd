@@ -37,6 +37,8 @@ const STEP_FORCE_BOTTLENECK: String = "最大内力到了瓶颈（{cap}），先
 const STEP_NO_FORCE: String = "{art}要内力上限 {need}：得先找人学一门内功心法"
 # TRANSLATORS: the 武学谱's 下一步: no lesson without 潜能, and there is none left.
 const STEP_POTENTIAL: String = "潜能用完了：切磋、办差都能得，得了再去请教"
+# TRANSLATORS: the 武学谱's 下一步: there is 潜能 left, but less than the next whole level of a skill costs (lessons are sold by the whole level): where more comes from.
+const STEP_POTENTIAL_SHORT: String = "切磋、办差都能得潜能：攒够一整级再去请教"
 # TRANSLATORS: the 武学谱's 下一步: no lesson takes {skill} further before the player has {need} 实战经验.
 const STEP_EXPERIENCE: String = "{skill}再往上要实战经验 {need}：先去切磋、办差"
 # TRANSLATORS: the 武学谱's 下一步: {skill} cannot be learned or practised now; {why} is the rule's own refusal (你的杀气太重，无法修炼天师正道).
@@ -103,18 +105,22 @@ var _worn: Array[StringName] = []
 var _away: Array[StringName] = []
 ## The skills whose wants are being followed: a want that leads back to one of them ends there.
 var _following: Array[StringName] = []
+## 只学整级: the skills whose next whole level the potential at hand does not pay (as a 请教 page
+## reckoned it: TeachBoard). A lesson in one of them waits for potential, as with none left.
+var _short: Array[StringName] = []
 
 
 ## Up to `most` steps for the player as `state` on `chart`; `worn`: the armor types they wear (铁盾剑法
 ## wants a shield); `away`: the teachers nobody finds anywhere now (WorldStoryPresence.away()), whom no
 ## step names.
-static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2, away: Array[StringName] = []) -> Array[Step]:
+static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, worn: Array[StringName] = [], most: int = 2, away: Array[StringName] = [], short: Array[StringName] = []) -> Array[Step]:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
 	steps._catalog = catalog
 	steps._worn = worn
 	steps._away = away
+	steps._short = short
 	var out: Array[Step] = []
 	var waiting: Array[Step] = []
 	# One step about each entry, the first said.
@@ -144,13 +150,14 @@ static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatal
 ## lesson waits for (the same judgements as of(), about one entry). `lent`: asked beside a teacher
 ## who lends a hand (pacing teacher_lends_hand: what the hands hold is not asked). Null where
 ## nothing on the chart takes it further.
-static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false) -> Step:
+static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false, short: Array[StringName] = []) -> Step:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
 	steps._catalog = catalog
 	steps._worn = worn
 	steps._away = away
+	steps._short = short
 	var item: MartialChart.Entry = chart.entry_of(skill_id)
 	if item == null:
 		return null
@@ -307,6 +314,9 @@ func _lesson(item: MartialChart.Entry, line: String, values: Dictionary = {}) ->
 			var wanted: int = LearnService.required_combat_experience(item.level) if skill.skill_type == SkillDefinition.Type.MARTIAL else 0
 			if wanted > _state.progression.combat_experience:
 				return _waiting(STEP_EXPERIENCE, {"skill": item.name, "need": wanted}, item.key)
+			# (What a level costs in potential is the student's own to pay: the same with every teacher.)
+			if _short.has(item.id):
+				return _waiting(STEP_POTENTIAL_SHORT)
 			return _step(line, said, item.key)
 		refused = asked
 	if refused == null:
