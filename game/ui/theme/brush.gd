@@ -134,19 +134,22 @@ static func _write(size: Vector2, tint: Color, p: float, sd: int, tail: float, f
 static func line(on: RID, at: Vector2, wide: float, tint: Color, p: float, sd: int) -> void:
 	if p <= 0.0 or tint.a <= 0.0 or wide < 4.0:
 		return
-	var made: Array
-	if p >= 1.0:
-		var key: int = hash([sd, roundi(wide), tint])
-		if not _whole.has(key):
-			if _whole.size() >= KEPT:
-				_whole.clear()
-			_whole[key] = _rule(wide, tint, 1.0, sd)
-		made = _whole[key]
-	else:
-		made = _rule(wide, tint, p, sd)
 	RenderingServer.canvas_item_add_set_transform(on, Transform2D(0.0, at))
-	lay(on, made)
+	lay(on, line_made(wide, tint, p, sd))
 	RenderingServer.canvas_item_add_set_transform(on, Transform2D.IDENTITY)
+
+
+## line()'s own mesh ([indices, points, colours] from its left end; the whole one kept), for
+## whoever lays it under a transform of their own (lay(): a line written toward the left).
+static func line_made(wide: float, tint: Color, p: float, sd: int) -> Array:
+	if p < 1.0:
+		return _rule(wide, tint, p, sd)
+	var key: int = hash([sd, roundi(wide), tint])
+	if not _whole.has(key):
+		if _whole.size() >= KEPT:
+			_whole.clear()
+		_whole[key] = _rule(wide, tint, 1.0, sd)
+	return _whole[key]
 
 
 ## [indices, points, colours] of a line `wide`, from its left end.
