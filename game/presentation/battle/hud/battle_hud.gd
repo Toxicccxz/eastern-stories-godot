@@ -89,6 +89,10 @@ func _init() -> void:
 	under = BattleHudLayer.new()
 	under.name = "Under"
 	add_child(under)
+	# (Under the crowd: one whose head stands behind the fight's name is still picked by a click.)
+	_emblem_tip = BattleHudPlate.Tip.new()
+	_emblem_tip.name = "ModeTip"
+	add_child(_emblem_tip)
 	crowd = BattleHudCrowd.new()
 	crowd.head_of = _seated_head
 	crowd.feet_of = _feet_of
@@ -98,9 +102,6 @@ func _init() -> void:
 	_seal_tip.name = "IntentTip"
 	_seal_tip.visible = false
 	add_child(_seal_tip)
-	_emblem_tip = BattleHudPlate.Tip.new()
-	_emblem_tip.name = "ModeTip"
-	add_child(_emblem_tip)
 	mine = BattleHudPlate.new()
 	mine.name = "Mine"
 	add_child(mine)
@@ -409,14 +410,16 @@ func set_way(share: float) -> void:
 
 
 ## A blow's moment on the screen (BattleSceneShow.contact): the bar falls and the face jolts
-## with it; the player hurt, the screen's edges redden; the player's move beating theirs, 克 is
+## with it; the player hurt, the screen's edges redden (the jolt and the red under the setting
+## 受击闪红与震动); the player's move beating theirs, 克 is
 ## slammed between the two.
 func on_contact(line: BattleNarrationLine) -> void:
 	if _projection == null or not line.has_blow or line.outcome != CombatAttackResult.Outcome.HIT or not line.has_damage or line.damage <= 0:
 		return
 	if line.target_id == _projection.player_id:
 		mine.struck()
-		# (受击闪红 off: the bar falls and the face jolts, the screen's edges stay as they are.)
+		# (受击闪红与震动 off: the bar falls; no jolt, no red on the face — BattleHudPaint.jolt_of() —
+		# and the screen's edges stay as they are.)
 		if BattlePace.hit_flash:
 			under.hurt()
 		return

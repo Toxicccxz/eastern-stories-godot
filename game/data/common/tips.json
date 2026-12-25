@@ -198,7 +198,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_exert",
-			"hint": "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
+			"hint": "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_spare",

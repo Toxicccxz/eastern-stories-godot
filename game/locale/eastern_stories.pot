@@ -29392,7 +29392,7 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "运功、施法和绝招也占拍，每一样下面写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
 msgstr ""
 
 #. guide.combat paragraphs
@@ -29900,7 +29900,7 @@ msgstr ""
 
 #. fight_exert hint
 #: data/common/tips.json
-msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
+msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
 msgstr ""
 
 #. fight_spare hint

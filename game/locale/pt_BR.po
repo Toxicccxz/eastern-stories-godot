@@ -54735,8 +54735,8 @@ msgstr "Na luta, o mundo para e a rodada espera o seu golpe. Em cada rodada voc�
 msgid "招式是下面那一排牌，牌上只画图，指上去看它叫什么；按住看招名的键（设置里的「按键一览」写着），每张牌的名字都写出来。招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。对手头顶的方印是他下一拍要出的招，指着一张牌，克得住还是怕它，场上会标出来。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
 msgstr "Os seus golpes são a fileira de fichas embaixo. Cada ficha traz só um desenho: aponte para ela para ver o nome, ou segure a tecla dos nomes (ela está em \"Controles\", nas Configurações) e todas as fichas mostram o nome. Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda. Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta, Finta vence Rápido. O selo quadrado sobre a cabeça do oponente é o golpe que ele vai dar no próximo turno; aponte para uma ficha e o campo marca se ela vence esse golpe ou perde para ele. O golpe Pesado ocupa dois turnos: se acerta, fere muito e pode tirar um turno do oponente; se erra, deixa você exposto."
 
-msgid "运功、施法和绝招也占拍，每一样下面写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
-msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; embaixo de cada um está quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
+#~ msgid "运功、施法和绝招也占拍，每一样下面写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+#~ msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; embaixo de cada um está quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
 
 msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
 msgstr "Se não quiser ir turno a turno, pressione o maior medalhão ao lado dos golpes, \"Luta\": ele luta por você turno a turno, só com golpes comuns. Quando há perigo, quando você ganha um turno ou troca de alvo, ele para sozinho e espera por você; pressione de novo e ele continua. Se pressionar enquanto ele luta, a luta volta para você."
@@ -54768,11 +54768,17 @@ msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, F
 msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
 msgstr "Este medalhão, o maior: pressione e ele luta por você turno a turno, só com golpes comuns, e para sozinho se houver perigo. Pressione de novo enquanto ele luta e a luta volta para você. Pressione {ui_accept} para fechar esta dica."
 
-msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
-msgstr "Agora você tem um neigong: este medalhão redondo abre os usos dele. Gastam Força interior e também ocupam turnos; embaixo de cada um está quantos ao todo. Pressione {ui_accept} para continuar."
+#~ msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
+#~ msgstr "Agora você tem um neigong: este medalhão redondo abre os usos dele. Gastam Força interior e também ocupam turnos; embaixo de cada um está quantos ao todo. Pressione {ui_accept} para continuar."
 
 msgid "气快见底了，打空就倒下。打不过就逃跑，在这枚三点小章里；换成守的姿态，挨打也轻些。"
 msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para vencer, fuja: está neste medalhão pequeno de três pontos. Na postura Guarda os golpes recebidos também ficam mais leves."
 
 msgid "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 msgstr "Estes três medalhões pequenos são as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."
+
+msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; os losangos sob cada um são quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
+
+msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
+msgstr "Agora você tem um neigong: este medalhão redondo abre os usos dele. Gastam Força interior e também ocupam turnos; os losangos sob cada um são quantos ao todo. Pressione {ui_accept} para continuar."

@@ -166,7 +166,7 @@ func _size() -> void:
 		step = minf(1.0, step)
 	for cell: Control in _cells:
 		cell.scale = Vector2.ONE * minf(step, float(cell.get_meta(ROOM)) / maxf(1.0, cell.get_combined_minimum_size().x))
-		cell.position.y = 19.0 * (1.0 - cell.scale.y)
+		cell.position.y = ROW * 0.5 * (1.0 - cell.scale.y)
 
 
 func _rules(c: Control) -> void:

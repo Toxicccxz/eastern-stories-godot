@@ -111,6 +111,17 @@ static func worded() -> bool:
 	return MessageGrammar.shows_chinese() or locale.begins_with("ja") or locale.begins_with("ko")
 
 
+## A struck one's sideways jolt, `since` seconds after the blow, `reach` px at its widest; none
+## with the setting 受击闪红与震动 off (the 气 still falls: that is what happened, not a flourish).
+static func jolt_of(since: float, reach: float) -> float:
+	return sin(since * 70.0) * reach * exp(-since * 9.0) if since < 0.6 and BattlePace.hit_flash else 0.0
+
+
+## Whether a struck one's face still reddens, `since` seconds after the blow (the same setting).
+static func reddens(since: float) -> bool:
+	return since < 0.3 and BattlePace.hit_flash
+
+
 ## A part's hover, in lines (FocusTip.hover()); none at all for a part that says nothing — the
 ## engine asks even then, and an empty plaque would follow the pointer.
 ## A button with words on it (了结 / 放过, 逃跑 / 投降): a stroke of the same ink, a choice that

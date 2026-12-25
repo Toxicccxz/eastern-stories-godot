@@ -367,7 +367,7 @@ func _draw() -> void:
 	if who == null:
 		return
 	var since: float = now - _struck_at
-	var jolt: float = sin(since * 70.0) * 6.0 * exp(-since * 9.0) if since < 0.6 else 0.0
+	var jolt: float = jolt_of(since, 6.0)
 	var key: String = "R" if right else "L"
 	var most: float = maxf(1.0, float(_vital().maximum))
 	var share: float = clampf(_shown / most, 0.0, 1.0)
@@ -478,7 +478,7 @@ func _draw_face(jolt: float, since: float) -> void:
 	var tint: Color = Color.WHITE if who.available else Color(0.55, 0.52, 0.5)
 	if bust != null:
 		draw_texture_rect(bust, face, false, tint)
-		if since < 0.3:
+		if reddens(since):
 			draw_texture_rect(bust, face, false, Color(1.0, 0.25, 0.15, 0.6 * (1.0 - since / 0.3)))
 	else:
 		# No portrait drawn for this one: the first character of its name on the blot.

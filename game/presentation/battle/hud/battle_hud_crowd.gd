@@ -422,7 +422,7 @@ func _draw_bar(mark: Mark) -> void:
 	var bar: Vector2 = _bar_size()
 	var come: float = _come(mark)
 	var since: float = now - mark.struck_at
-	var jolt: float = sin(since * 70.0) * 4.0 * exp(-since * 9.0) if since < 0.6 else 0.0
+	var jolt: float = jolt_of(since, 4.0)
 	var current: bool = mark.id == _shown_id
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, mark.at + Vector2(jolt * k, (1.0 - come) * -18.0 * k)))
 	var held: bool = mark.down()
@@ -494,7 +494,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	var side: float = _n("ally_face", 44.0)
 	var come: float = _come(mark)
 	var since: float = now - mark.struck_at
-	var jolt: float = sin(since * 70.0) * 3.0 * exp(-since * 9.0) if since < 0.6 else 0.0
+	var jolt: float = jolt_of(since, 3.0)
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, box.position + Vector2((jolt - (1.0 - come) * 40.0) * k, 0.0)))
 	var c := Vector2(side, side) * 0.5
 	var down: bool = mark.down() or _gone(mark)
@@ -502,7 +502,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	blot(c, side * 0.52, "ally%d" % (index % 3), Color(INKED, INKED.a * come), false)
 	if mark.face != null:
 		draw_texture_rect(mark.face, Rect2(Vector2.ZERO, Vector2(side, side)), false, tint)
-		if since < 0.3:
+		if reddens(since):
 			draw_texture_rect(mark.face, Rect2(Vector2.ZERO, Vector2(side, side)), false, Color(1.0, 0.25, 0.15, 0.6 * (1.0 - since / 0.3)))
 	else:
 		word(c + Vector2(0, 2), value.fighter_name().left(1), 22, Color(PAPER, tint.r * come), 4, Color(BLACK, 0.85), bf)

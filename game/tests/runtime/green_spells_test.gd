@@ -340,7 +340,8 @@ func _test_summon_in_spar(tree: SceneTree, session: WorldSessionController) -> v
 	for value: BattleParticipantProjection in cards:
 		if value.participant_id == soldier_id:
 			card = value
-	_check(card != null and not card.hostile_to_player and _ui(session)._cards[1]._title.text == "%s · 参战" % name, "its card stands next to the player's")
+	_ui(session).refresh_projection()
+	_check(card != null and not card.hostile_to_player and card.fighter_name() == name and _ui(session).hud.crowd.faces().has(soldier_id), "its face stands under the player's plate")
 	# 工匠 has two enemies: random(4) 1 takes the soldier (select_opponent()).
 	var forced := Juechen.Forced.new()
 	forced.queues[4] = [1]

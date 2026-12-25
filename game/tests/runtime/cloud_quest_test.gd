@@ -378,7 +378,7 @@ func _test_surrender(tree: SceneTree) -> void:
 	ui.refresh_projection()
 	var labels: Array[String] = []
 	for info: CombatTacticalActionInfo in coordinator.action_infos():
-		labels.append(ui.action_panel.catalog.label_for(info.action_id))
+		labels.append(ui.action_catalog.label_for(info.action_id))
 	_check(labels.slice(0, 2) == ["逃跑", "投降"], "投降 beside 逃跑: " + str(labels))
 	var intent := BattleIntentAdapter.new(coordinator, player.character_id)
 	_check(intent.submit(CombatSurrenderTacticalPolicy.ACTION_ID).accepted(), "投降 is queued")

@@ -527,8 +527,11 @@ func _hud(tree: SceneTree) -> void:
 	hud.under.hurt_at = -9.0
 	hud.mine._struck_at = -9.0
 	hud.on_contact(blow)
-	_check(is_equal_approx(hud.under.hurt_at, -9.0) and is_equal_approx(hud.mine._struck_at, hud.mine.now), "受击闪红 off: the plate jolts, the screen's edges do not redden")
+	_check(is_equal_approx(hud.under.hurt_at, -9.0) and is_equal_approx(hud.mine._struck_at, hud.mine.now), "受击闪红 off: the bar still falls at the blow, the screen's edges do not redden")
+	_check(hud._emblem_tip.get_index() < hud.crowd.get_index(), "the fight's name is hovered under the crowd's marks: a head behind it is still clicked")
+	_check(is_zero_approx(BattleHudPaint.jolt_of(0.02, 6.0)) and not BattleHudPaint.reddens(0.02), "受击闪红与震动 off: no jolt and no red on a face")
 	BattlePace.hit_flash = true
+	_check(absf(BattleHudPaint.jolt_of(0.02, 6.0)) > 1.0 and BattleHudPaint.reddens(0.02) and is_zero_approx(BattleHudPaint.jolt_of(0.7, 6.0)) and not BattleHudPaint.reddens(0.4), "on: a face jolts and reddens for a moment, then rests")
 	hud.under.head_shown = true
 	hud.under.head = Vector2(800, 300)
 	hud._my_head = Vector2(480, 320)
@@ -755,13 +758,13 @@ func _duel(tree: SceneTree) -> void:
 		if ui._hold_age >= BattlePresentationController.SKIP_GUARD_SECONDS:
 			break
 		await tree.process_frame
-	var f9 := InputEventKey.new()
-	f9.keycode = KEY_F9
-	f9.pressed = true
-	ui._unhandled_input(f9)
+	var idle := InputEventKey.new()
+	idle.keycode = KEY_F9
+	idle.pressed = true
+	ui._unhandled_input(idle)
 	for frame: int in 4:
 		await tree.process_frame
-	_check(not ui._holding() and hud.visible, "F9 over the end hold: the hold ends")
+	_check(not ui._holding() and hud.visible, "a key that orders nothing, over the end hold: the hold ends")
 	pacing.feel = feel_before
 	# An opening shut in the middle of its slide: the parts are put home (no container does it).
 	hud.mine.position += Vector2(-40, 0)
