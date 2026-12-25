@@ -25,7 +25,6 @@ const REPORT_BOX := Rect2(260, 536, 760, 30)
 const REPORT_STAYS: float = 4.0
 ## How far the tiles have sunk when the seal over the head and a stop's marks go away.
 const QUIET_FROM: float = 0.3
-const HINTS_WIDE: float = 320.0
 
 var mine: BattleHudPlate
 var theirs: BattleHudPlate
@@ -40,6 +39,7 @@ var finish_button: Button
 var spare_button: Button
 ## 群战: the keys that step the target, under the other's plate (the controller gives them).
 var target_hints: InputHintRow
+var _hint_bed: PanelContainer
 ## Whether 了结 / 放过 take the confirm key now (the controller sets it each frame).
 var confirm_ready: bool = true
 var now: float = 0.0
@@ -115,11 +115,23 @@ func _init() -> void:
 	over.over = true
 	add_child(over)
 	_build_downed()
+	# The keys that step the target, on a wash of ink (the ground under them may be pale stone).
+	_hint_bed = PanelContainer.new()
+	_hint_bed.name = "TargetHintBed"
+	_hint_bed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wash := StyleBoxFlat.new()
+	wash.bg_color = Color(BattleHudPaint.INKED, 0.62)
+	wash.set_corner_radius_all(3)
+	wash.content_margin_left = 8.0
+	wash.content_margin_right = 8.0
+	wash.content_margin_top = 3.0
+	wash.content_margin_bottom = 3.0
+	_hint_bed.add_theme_stylebox_override("panel", wash)
+	add_child(_hint_bed)
 	target_hints = InputHintRow.new()
 	target_hints.name = "TargetHints"
 	target_hints.alignment = FlowContainer.ALIGNMENT_END
-	target_hints.size = Vector2(HINTS_WIDE, 28.0)
-	add_child(target_hints)
+	_hint_bed.add_child(target_hints)
 	card = BattleMoveCard.new()
 	card.name = "MoveSlip"
 	add_child(card)
@@ -149,7 +161,7 @@ func layout() -> void:
 	crowd.k = k
 	report.scale = Vector2(k, k)
 	downed.scale = Vector2(k, k)
-	target_hints.scale = Vector2(k, k)
+	_hint_bed.scale = Vector2(k, k)
 	_place_report()
 	_place_downed()
 
@@ -646,10 +658,12 @@ func _place_downed() -> void:
 	downed.reset_size()
 	downed.position = Vector2(size.x - (downed.size.x + 24.0) * k, 168.0 * k)
 	# The keys that step the target: under the plate, under the choice while it shows.
-	target_hints.position = Vector2(size.x - (HINTS_WIDE + 24.0) * k, (168.0 + (downed.size.y + 8.0 if downed.visible else 0.0)) * k)
+	# (As wide as its words: every language's row ends at the same margin.)
+	_hint_bed.visible = target_hints.visible and target_hints.get_child_count() > 0
+	_hint_bed.reset_size()
+	_hint_bed.position = Vector2(size.x - (_hint_bed.size.x + 24.0) * k, (168.0 + (downed.size.y + 8.0 if downed.visible else 0.0)) * k)
 
 
-## Whether the choice of one held shows now.
 ## 新手提示 (TipFight): the part of this interface a tip's `target` names — [where it stands on
 ## the screen (an empty rectangle: not shown now), the control there (or null)].
 func tip_part(target: StringName) -> Array:
@@ -690,6 +704,7 @@ func tip_part(target: StringName) -> Array:
 	return [rect if control != null else Rect2(), control]
 
 
+## Whether the choice of one held shows now.
 func asks_downed() -> bool:
 	return downed.visible
 

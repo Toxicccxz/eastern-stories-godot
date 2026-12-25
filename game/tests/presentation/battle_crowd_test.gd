@@ -109,7 +109,8 @@ func _marks(tree: SceneTree) -> void:
 	# The keys that step the target, under the other's plate.
 	hud.target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], "换目标"]])
 	hud.layout()
-	_check(hud.target_hints.position.x > hud.size.x * 0.5 and hud.target_hints.position.y > 150.0 * hud.k, "the stepping keys' hint stands under the other's plate: %s" % hud.target_hints.position)
+	var hints: Rect2 = hud.target_hints.get_global_rect()
+	_check(hud.target_hints.is_visible_in_tree() and hints.position.x > hud.size.x * 0.5 and hints.position.y > 150.0 * hud.k and hints.end.x <= hud.size.x - 20.0 * hud.k, "the stepping keys' hint stands under the other's plate, inside the screen: %s" % hints)
 	# Another fight: nobody of the last one is kept.
 	var next: BattlePresentationProjection = _melee([&"n1", &"n2"], [], {}, &"e2")
 	hud.present(next, flow)
