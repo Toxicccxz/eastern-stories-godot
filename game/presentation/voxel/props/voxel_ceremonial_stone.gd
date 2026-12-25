@@ -314,19 +314,28 @@ func _banner(air: VoxelAmbience, phase: float) -> void:
 	var line := text[0] + "\n" + text[1] if vertical else text.replace(" ", "\n")
 	var face := Vector2(0.665, 1.35) if vertical else Vector2(1.35, 0.665)
 	var title := _inscription(line, face, "f6e7bf")
-	var back := title.duplicate() as MeshInstance3D
+	var back := title.duplicate() as GeometryInstance3D
 	for side: int in [-1, 1]:
 		var letters := title if side > 0 else back
 		var turn := Basis(Vector3.UP, 0.0 if side > 0 else PI)
 		if not vertical:
-			turn *= Basis(Vector3.BACK, PI / 2)
+			turn *= Basis(Vector3.BACK, -PI / 2)
 		letters.transform = Transform3D(turn, Vector3(0.535, -0.91, side * 0.032)) * letters.transform
 		flag.add_child(letters)
 
 
 ## Mesh lettering shares the same local cutaway as the stone or fabric
 ## in front of an actor. Fit translated names by the actual ink bounds.
-func _inscription(text: String, face: Vector2, dye: String) -> MeshInstance3D:
+func _inscription(text: String, face: Vector2, dye: String) -> GeometryInstance3D:
+	if not VoxelLettering.solid(text):
+		var flat := Label3D.new()
+		flat.text = text
+		flat.font_size = 56
+		flat.pixel_size = face.y / flat.font_size
+		flat.outline_size = 0
+		flat.modulate = Color(dye.get_slice(":", 0))
+		VoxelLettering.lay(flat, face)
+		return flat
 	var mesh := TextMesh.new()
 	mesh.font = ThemeDB.get_project_theme().get_font(&"font", &"Label3D")
 	mesh.text = text

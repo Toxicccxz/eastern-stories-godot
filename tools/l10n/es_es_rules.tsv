@@ -45,3 +45,14 @@ ask	\bacomod(?:a|as|an|ar|ó|aste)\b	acomodarse a hairpin, a collar is colocarse
 ask	\best(?:á|án|aba|aban|oy|ás)\s+por\s+\w+(?:ar|er|ir)\b	estar por + infinitive (about to) is estar a punto de in Spain
 ask	\bafect(?:a|as|an|ó|ar)\s+(?:el|la|los|las|tu|su)\b	afectar takes a in Spain (no afecta a la fuerza)
 ask	\b(?:No se pudo|Qué bueno que|lodo)\b	a notice of what just failed is No se ha podido; Qué bueno que is Menos mal que / Me alegro de que; lodo is barro
+# the gap fill (Muse 2026-12-24)
+word	arete	pendiente
+word	aretes	pendientes
+word	regada por el suelo	esparcida por el suelo
+word	regadas por el suelo	esparcidas por el suelo
+word	regado por el suelo	esparcido por el suelo
+word	regados por el suelo	esparcidos por el suelo
+ask	\b(?:ubicar\w*|extrañ(?:é|aste|aba|abas|ado|arte))\b	ubicar is localizar, extrañar a alguien echar(la) de menos in Spain
+ask	\bda pena\b	me da pena meaning it embarrasses me is me da apuro in Spain (pity stays)
+ask	\b(?:ella|él) y tú\b|\bni tú\b	she and you: a verb of the two is vosotros (la conocéis ella y tú, ni ella ni tú decís)
+ask	\bcontigo\b[^.;:!?]{0,30}\by \w+[ae]n\b	someone goes with you and the two do something: vosotros (va contigo y vais de día)
