@@ -199,12 +199,11 @@ func _real_fight(tree: SceneTree) -> void:
 	for hand: int in 2:
 		await _focus(tree, deck.first_move_button())
 		await _press(tree, JOY_BUTTON_A)
-		var told: bool = false
+		var told: bool = not battle.current_projection().waiting
 		for frame: int in 900:
 			coordinator.advance_scheduler(1.0 / 60.0)
 			await tree.process_frame
-			told = told or not battle.current_projection().waiting
-			if told and battle.awaits_move() and not battle._telling() and deck.first_move_button().is_visible_in_tree():
+			if battle.awaits_move() and not battle._telling() and deck.first_move_button().is_visible_in_tree():
 				break
 		await _frames(tree, 20)
 		_check(told and battle.awaits_move() and _owner(tree) == deck.first_move_button(), "hand %d played with A: the next finds the keys at the first move (at %s, blows told %s)" % [hand, "战斗记录" if _owner(tree) == deck.log_button else _name(_owner(tree)), told])
