@@ -105,6 +105,13 @@ names stay. Each one is listed for Muse in its batch. Settled with Muse: 华中�
 店小二 점소이 · 掌柜 장궤 · 大内 대내 · 镖局 표국 · 腰牌 요패 · 盟主 맹주.
 承让: 양보해 주셔서 감사합니다 (합쇼체), 봐주셔서 고맙소 (하오체). No HP or MP.
 
+Fights: 拍 수 (the beat a move costs; never 박) · 回合 합 (never 턴, 라운드, 회합) · 招 초식 · 重招 무거운
+초식 (never 강격) · 守招 방초 · 快/重/虚/守 쾌/중/허/방 · 普通招 일반 초식 · 绝招 절초 · 绝学 절학 ·
+起手 선수 · 按刀 칼자루 쥐기 · 收势 거두기 · 蓄势 기세 모으기 · 得拍 한 수 더 · 激发 적용 (never 활성화) ·
+级 급 (never 레벨) · 收眼诀 수안결, 收眼 눈 거두기. One 招 or one blow (这一手, 那一下, 这一杖) is 초식,
+솜씨 or 한 대, not 한 수: 한 수 is the beat. The hovers, notes and buttons of a fight are 합니다체; only
+its log is 해라체.
+
 Units: 文 문, 两 냥, 里 리, 丈 장, 尺 척, 斤 근, 时辰 시진. A number the translator writes is a Korean
 number word, native up to 99 with the traditional units (은자 열 냥, 엽전 열 문, 한 시진, 세 자루),
 Sino from 100 (백 냥) and for order (제3대). A number the game fills (`{count}`, `%d`, money,

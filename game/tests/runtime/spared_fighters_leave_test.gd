@@ -293,6 +293,7 @@ func _test_site(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_gone(map, foes, OFFICERS), "工地: the six are gone with the fight: %s" % [_states(foes)])
 	_check(riders.all(func(npc: NpcRuntimeState) -> bool: return not npc.exists_in_map), "工地: the riders ride home as before")
 	_beside_told_once(session, &"native.npc.huaiyang_rider", riders.size(), "工地")
+	_beside_came_once(session, &"native.npc.huaiyang_rider", riders.size(), "工地")
 	# The 枷锁: its words say neither that they died nor that they lie there.
 	var act: ActService = map.service(&"guanbei.sheds.shackles") as ActService
 	if not await MapPlaces.drive_to_zone(tree, map, SHEDS):
@@ -373,6 +374,7 @@ func _test_shield_yard(tree: SceneTree, session: WorldSessionController) -> void
 	_check(state.marks.get("冯禄的浪人倒了", 0) == 1 and _gone(hall, foes, RONIN), "铁盾会: the mark written, the four gone: %s" % [_states(foes)])
 	_check(hall.npcs.standing_of(&"fanfang.shield_yard.swordsmen_beside").is_empty(), "铁盾会: the three who stood beside the player are gone home")
 	_beside_told_once(session, &"native.npc.shield_swordsman", 3, "铁盾会")
+	_beside_came_once(session, &"native.npc.shield_swordsman", 3, "铁盾会")
 	_check(await MapPlaces.drive(tree, hall, MapPlaces.service_spot(hall, &"fanfang.shield_yard.papers")) and papers.in_reach(), "铁盾会: at the papers again")
 	papers.interact()
 	await _settle(tree)
@@ -1014,6 +1016,18 @@ func _beside_told_once(session: WorldSessionController, card_id: StringName, cou
 	var other: String = (hooks.fights_beside_leaves if count > 1 else hooks.fights_beside_leaves_many).format(fill)
 	_check(not expected.is_empty() and _times(lines, expected) == 1, "%s: the %d of %s who fought beside the player go home, told once (%d times): %s" % [label, count, card_id, _times(lines, expected), expected])
 	_check(not other.is_empty() and other != expected and _times(lines, other) == 0, "%s: and not in the words for %s (%d times): %s" % [label, "one" if count > 1 else "several", _times(lines, other), other])
+
+
+## DECISIONS「帮手进场合一行」: `count` of the card `card_id` came into the fight beside the player —
+## told once, their count after the name, and not once each; armed or bare-handed, nobody "draws a 刀".
+func _beside_came_once(session: WorldSessionController, card_id: StringName, count: int, label: String) -> void:
+	var shown: String = GameContent.catalog().npc(card_id).display_name
+	var lines: Array[String] = session.shared_ui().log_lines()
+	var expected: String = WorldMapHostilities.arrival_line(shown, count)
+	var came: Array[String] = lines.filter(func(line: String) -> bool: return line.contains(shown) and line.contains("并肩而立"))
+	_check(count > 1 and expected.contains("%s（×%d）" % [shown, count]), "%s: the line for %d of %s carries their count: %s" % [label, count, card_id, expected])
+	_check(came.size() == 1 and came[0].contains(expected), "%s: the %d of %s come in beside the player, told once: %s" % [label, count, card_id, came])
+	_check(WorldMapHostilities.arrival_line(shown) == "%s抢上前来，和你并肩而立！" % shown and not lines.any(func(line: String) -> bool: return line.contains("拔刀上前")), "%s: one of them alone is told without a count, and nobody 拔刀" % label)
 
 
 ## How often `text` (its first line) stands in the log.
