@@ -48813,10 +48813,10 @@ msgid "还缺一副笔墨。京师南门里有家笔墨铺。\n"
 msgstr "Te faltan pincel y tinta. Hay una tienda junto a la Puerta sur, dentro de la Capital.\n"
 
 msgid "全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
-msgstr "Todo es obra de ese maldito ministro. En la casa de té de la Primera puerta oeste hay un tal Qian Jingshou que se dedica a eso.\n"
+msgstr "Todo es obra de ese maldito ministro. En la casa de té de la Primera puerta oeste hay un intermediario, un tal Qian, que se dedica justo a eso.\n"
 
 msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
-msgstr "Si quiere comprarse un porvenir, busque a Qian Jingshou en la casa de té de la Primera puerta oeste. Entrar por esta puerta es otra cuenta."
+msgstr "Si quiere comprarse un porvenir, busque al intermediario Qian en la casa de té de la Primera puerta oeste. Entrar por esta puerta es otra cuenta."
 
 msgid "姚添水提起了铜壶。"
 msgstr "Yao Tianshui levanta la tetera de cobre."
@@ -48843,7 +48843,7 @@ msgid "您随意。"
 msgstr "Como guste."
 
 msgid "钱经手"
-msgstr "Qian Jingshou"
+msgstr "Intermediario Qian"
 
 msgid "捐官"
 msgstr "Comprar un título"
@@ -48993,10 +48993,10 @@ msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说�
 msgstr "Las historias de antaño están en los libros. Las del jianghu corren de boca en boca. Solo tengo una regla. Nunca doy nombres verdaderos."
 
 msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
-msgstr "Qian Jingshou tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le enfrió.\n"
+msgstr "El intermediario Qian tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le enfrió.\n"
 
 msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
-msgstr "Qian Jingshou seca con la manga una gota de té en el borde de una solicitud.\n"
+msgstr "El intermediario Qian seca con la manga una gota de té en el borde de una solicitud.\n"
 
 msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
 msgstr "Estudiante imperial por donación, insignia de octavo rango, oficial de sección. Suenan bien y no hay que ir a la oficina."
@@ -49044,7 +49044,7 @@ msgid "邵醒木 · 听书"
 msgstr "Shao Xingmu · escuchar relatos"
 
 msgid "钱经手 · 捐官"
-msgstr "Qian Jingshou · comprar un título"
+msgstr "intermediario Qian · comprar un título"
 
 msgid "茶客 · 搭话"
 msgstr "cliente de la casa de té · hablar"
@@ -53547,3 +53547,1095 @@ msgstr "¡{npc}{:el} se adelanta y se pone a tu lado!"
 
 msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
 msgstr "¡{npc}{:los} (×{n}) se adelantan y se ponen a tu lado!"
+
+msgid "铜钟 · 听钟"
+msgstr "campana de bronce · escuchar"
+
+msgid "蒲团 · 入定"
+msgstr "cojín · meditar"
+
+msgid "蒲团 · 入座"
+msgstr "cojines · sentarse"
+
+msgid "亭栏 · 听风"
+msgstr "barandilla · escuchar el viento"
+
+msgid "虹谷石台"
+msgstr "Terraza de piedra de la Garganta del Arcoíris"
+
+msgid "验功簿 · 验啸"
+msgstr "registro de pruebas · probar el rugido"
+
+msgid "你要对谁施展「束啸」？"
+msgstr "¿Contra quién quieres usar \"Rugido dirigido\"?"
+
+msgid "$N将啸声束成一线，直送入$n耳中。"
+msgstr "$N{:el} {N:estrechas|estrecha} el rugido hasta dejarlo en un hilo y lo {N:lanzas|lanza} directo {n:a tu oído|al oído de $n{:el}}."
+
+msgid "$N凝神守住了这一声。"
+msgstr "$N{:el} {N:concentras|concentra} la mente y {N:resistes|resiste} el rugido."
+
+msgid "留形只能对敌人施展。"
+msgstr "La Imagen residual solo puede lanzarse sobre un enemigo."
+
+msgid "寂识·止念"
+msgstr "Percepción silenciosa · Mente quieta"
+
+msgid "止念只能在战斗中对自己施展。"
+msgstr "Mente quieta solo puede usarse en combate y sobre ti."
+
+msgid "这一场你已起过一念，钟声不再来了。"
+msgstr "Ya aquietaste la mente una vez en este combate; la campana no vuelve a sonar."
+
+msgid "没有人制住你，不必起念。"
+msgstr "Nadie te tiene bajo su control; no hace falta aquietar la mente."
+
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制松了大半。"
+msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana; {N:se te|se le} aquieta el corazón y la traba que {N:te|lo|la} sujetaba cede casi por completo."
+
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制脱开了。"
+msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana; {N:se te|se le} aquieta el corazón y la traba que {N:te|lo|la} sujetaba se suelta."
+
+msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
+msgstr "Solo sirve cuando un enemigo te tiene bajo su control (un golpe pesado te hizo perder el equilibrio, te sellaron o te atraparon): gasta {cost} de Poder místico y te ahorra {beats} {#:turno ocupado|turnos ocupados}; si te quedaban menos de {beats}, te libera en el acto. No gasta turno; una vez por combate; no deshace los turnos ocupados que dejan tus propias técnicas"
+
+msgid "孤亭剑泣"
+msgstr "La espada llora sola"
+
+msgid "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。"
+msgstr "El viento cruza el Templete de la Tumba de Espadas con voz de llanto. Pei Lingyi quiere que distingas cuál de esas voces suena solo para ti."
+
+msgid "入夜到葬剑亭，在石碑东侧的亭栏听风。白天可在栏边等到入夜。"
+msgstr "Al anochecer, ir al Templete de la Tumba de Espadas y escuchar el viento en la barandilla, al este de la estela. De día se puede esperar allí hasta que anochezca."
+
+msgid "一声啸越过两名巡山武士，只落进了裴令仪耳里。"
+msgstr "Tu rugido pasó por encima de los dos guerreros de la ronda y solo llegó al oído de Pei Lingyi."
+
+msgid "再等一夜，在葬剑亭的亭栏试啸。"
+msgstr "Esperar una noche más y probar el rugido en la barandilla del Templete de la Tumba de Espadas."
+
+msgid "她准你说一句平日不敢说的话。明日正厅，有人要来听你复令。"
+msgstr "Te dio permiso para decirle algo que de ordinario no te atreverías a decir. Mañana, en el salón principal, habrá alguien para oírte repetir la orden."
+
+msgid "白天到水烟阁正厅西侧，在裴令仪身旁翻开验功簿，当着潘军禅的面复令。"
+msgstr "De día, abrir el registro de pruebas junto a Pei Lingyi, al oeste del salón principal del Pabellón de la Neblina, y repetir la orden delante de Pan Junchan."
+
+msgid "你当众复了四个字。那多出来的一句话，只有你们两个人知道。"
+msgstr "Repetiste cuatro palabras delante de todos. La frase de más solo la conocen ella y tú."
+
+msgid "在水烟阁当堂复令，学会天邪神功「束啸」"
+msgstr "Repetiste la orden ante todo el salón en el Pabellón de la Neblina y aprendiste \"Rugido dirigido\", del Arte rebelde"
+
+msgid "俗名"
+msgstr "Su nombre en el mundo"
+
+msgid "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十九年。"
+msgstr "Jilian dice que quien escucha una campanada hasta el final comprende la Percepción silenciosa. En la India, ella escuchó cuarenta y nueve años."
+
+msgid "在日陀罗寺院东南角敲铜钟，告诉师姑，钟声何时才算消尽。"
+msgstr "Tocar la campana de bronce en el rincón sureste del patio del Templo Ritola y decirle a tu tía de escuela cuándo se apaga del todo el sonido."
+
+msgid "铜钟早已不响，心里还在等最后一声。"
+msgstr "La campana había callado hacía mucho, y tu mente seguía esperando la última nota."
+
+msgid "入夜到东边佛殿的蒲团入定。白天可在蒲团边等。辨出第一念，再坐一次。"
+msgstr "Al anochecer, meditar en el cojín del Salón de Buda, al este del patio. De día se puede esperar junto al cojín. Reconocer el primer pensamiento y volver a sentarse."
+
+msgid "六根都还在，心却不必跟着走。"
+msgstr "Los seis sentidos siguen ahí, pero la mente no tiene por qué ir tras ellos."
+
+msgid "隔夜再到院角听钟，隔着铜壁答师姑一句话。"
+msgstr "A la noche siguiente, volver al rincón del patio a escuchar la campana y responder a tu tía de escuela a través del bronce."
+
+msgid "她把俗名告诉了你，又叫你忘记。"
+msgstr "Te dijo su nombre en el mundo y luego te pidió que lo olvidaras."
+
+msgid "回到铜钟旁，听龙若法王问话。"
+msgstr "Volver junto a la campana y oír lo que pregunta el Rey del Dharma Longruo."
+
+msgid "听见了，也能放下。激发八识神通，战斗中可用「寂识·止念」。"
+msgstr "La oíste, y también supiste soltarla. Activa el Poder de las ocho conciencias para usar \"Percepción silenciosa · Mente quieta\" en combate."
+
+msgid "在日陀罗寺随寂莲尊者参透「寂识·止念」"
+msgstr "Comprendiste \"Percepción silenciosa · Mente quieta\" con la Venerable Jilian en el Templo Ritola"
+
+msgid "独坐"
+msgstr "Sentarse a solas"
+
+msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。"
+msgstr "Juechenzi medita en la sala oeste. Al lado hay dos cojines, y Xie Zhaowei quiere que escondas las sombras de dos personas en una sola."
+
+msgid "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。"
+msgstr "Al anochecer, sentarse en los cojines del lado sur de la cámara de piedra oriental. De día también se puede esperar junto a ellos hasta que anochezca."
+
+msgid "月光与珠光各照一道影子。她教你先分清光从哪儿来。"
+msgstr "La luna y la perla dan cada una su sombra. Ella te enseñó a distinguir, antes que nada, de dónde viene la luz."
+
+msgid "再等一夜，在蒲团边摆阵钱，去掉多余的那道光。"
+msgstr "Esperar una noche más, colocar la moneda de la formación junto a los cojines y quitar la luz que sobra."
+
+msgid "铜钱挡住了南来的月光，西厅的珠光还在。"
+msgstr "La moneda tapó la luz de luna que venía del sur. Quedó la de la perla, en la sala oeste."
+
+msgid "再在蒲团入座，顺着留下的光调整坐向。"
+msgstr "Sentarse otra vez en los cojines y orientarlos según la luz que quedó."
+
+msgid "石壁上只剩一道影子。"
+msgstr "En la pared de piedra quedó una sola sombra."
+
+msgid "回到蒲团边，回答谢照微。若留阵到天明，还要再入座听师父问话。"
+msgstr "Volver a los cojines y responder a Xie Zhaowei. Si la formación queda en pie hasta el alba, habrá que sentarse otra vez y oír lo que pregunta tu Shifu."
+
+msgid "你学会了在阵中留下自己的影子。"
+msgstr "Aprendiste a dejar tu sombra dentro de la formación."
+
+msgid "在青石村的石室里跟谢照微学会奇门遁甲「留形」"
+msgstr "Aprendiste de Xie Zhaowei \"Imagen residual\", de Qimen Dunjia, en la cámara de piedra de Aldea Piedra Azul"
+
+msgid "亭栏"
+msgstr "Barandilla del templete"
+
+msgid "听风"
+msgstr "Escuchar el viento"
+
+msgid "风在碑后打了个转。你知道怎样把啸声收回来了。\n"
+msgstr "El viento da una vuelta tras la estela. Ya sabes cómo recoger el rugido.\n"
+
+msgid "在亭栏边等到入夜吗？"
+msgstr "¿Quieres esperar junto a la barandilla hasta que anochezca?"
+
+msgid "风还没起，耳边已有人唤你。\n"
+msgstr "Aún no se levanta el viento y ya alguien te llama al oído.\n"
+
+msgid "今夜我没带验功簿。"
+msgstr "Esta noche no traje el registro de pruebas."
+
+msgid "你在她掌边轻轻叩了两下。亭下有人举灯走过，两人谁也没开口。\n"
+msgstr "Das dos golpecitos junto a su mano. Al pie del templete pasa alguien con un farol. Ni ella ni tú dicen nada.\n"
+
+msgid "嗯。我也想你。"
+msgstr "Mm. Yo también te extrañé."
+
+msgid "亭栏上压着一页空白的验功纸。白天去水烟阁正厅验啸。\n"
+msgstr "Sobre la barandilla, sujeta con un peso, hay una hoja en blanco del registro de pruebas. Ve de día al salón principal del Pabellón de la Neblina a probar el rugido.\n"
+
+msgid "她背对你，双手撑着石栏。昨夜巡山的两盏灯又从石阶下转了上来。\n"
+msgstr "Te da la espalda, con las dos manos apoyadas en la barandilla de piedra. Los dos faroles de la ronda de anoche vuelven a subir por el recodo de la escalinata.\n"
+
+msgid "今夜不用念口诀。说一句平日不敢当着我的面说的话。"
+msgstr "Esta noche no hace falta recitar la fórmula. Dime algo que de ordinario no te atrevas a decirme a la cara."
+
+msgid "风把她的长发吹向你。你把哪一句送过去？"
+msgstr "El viento empuja su cabellera hacia ti. ¿Qué frase le envías?"
+
+msgid "师叔年轻时，是什么模样？"
+msgstr "Tía, ¿cómo era usted de joven?"
+
+msgid "也有人问过我，老了是什么模样。你倒替他看见了。"
+msgstr "También hubo quien me preguntó cómo sería yo de vieja. Resulta que tú lo ves por él."
+
+msgid "师叔今晚很好看。"
+msgstr "Esta noche está usted muy hermosa, tía."
+
+msgid "把「今晚」两个字去掉。"
+msgstr "Quita lo de 'esta noche'."
+
+msgid "令仪。"
+msgstr "Lingyi."
+
+msgid "她没有回头。两盏灯绕过山腰，走得再也看不见了。\n"
+msgstr "No se vuelve. Los dos faroles rodean la ladera y se pierden de vista.\n"
+
+msgid "上一个这样叫我的人，已经死了二十多年了。"
+msgstr "El último que me llamó así lleva más de veinte años muerto."
+
+msgid "再叫一声。"
+msgstr "Dilo otra vez."
+
+msgid "弟子只想练功。"
+msgstr "Yo solo quiero entrenar."
+
+msgid "好。山门无事。你把这四个字送回来。"
+msgstr "Bien. 'El Portal está tranquilo.' Devuélveme esas cuatro palabras."
+
+msgid "天一亮，来正厅验啸。军禅在场，听见什么，就当众复述什么。"
+msgstr "En cuanto amanezca, ven al salón principal a probar el rugido. Junchan estará presente: lo que oigas, repítelo delante de todos."
+
+msgid "石碑背后响起呜咽。两个红衣武士提灯从栏外巡过，离她不过三步。\n"
+msgstr "Tras la estela se alza un sollozo. Dos guerreros de rojo pasan de ronda con sus faroles al otro lado de la barandilla, a solo tres pasos de ella.\n"
+
+msgid "白日里，你盯着我看了多久？"
+msgstr "Hoy, de día, ¿cuánto rato estuviste mirándome?"
+
+msgid "你猛地抬眼。武士只顾拨灯芯，连脚步也没停。\n"
+msgstr "Alzas los ojos de golpe. Los guerreros, atentos a la mecha, ni siquiera aflojan el paso.\n"
+
+msgid "他们听不见。你也试试。看绡角，风把它往碑上送。碑会回声，等绡角落下，收住尾音。"
+msgstr "Ellos no lo oyen. Inténtalo tú también. Mira la punta de la gasa: el viento la lleva hacia la estela. La estela devuelve el eco; espera a que la gasa caiga y recoge el final de la voz."
+
+msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。"
+msgstr "El rango se cuenta en el salón principal; fuera de él, yo no llevo la cuenta. En este templete, llámame tía y basta."
+
+msgid "她背过身去。怎样把一声「师叔」送到她耳边？"
+msgstr "Se vuelve de espaldas. ¿Cómo haces llegar un \"tía\" a su oído?"
+
+msgid "借风催劲，向碑送声"
+msgstr "Empujar la voz con el viento, hacia la estela"
+
+msgid "石碑把「叔」字送回山道。两盏灯齐齐一顿。\n"
+msgstr "La estela devuelve el \"tía\" al sendero. Los dos faroles se detienen a la vez.\n"
+
+msgid "你这一声，倒替我多收了两个师侄。再听。"
+msgstr "Con esa voz me conseguiste dos sobrinos más. Escucha otra vez."
+
+msgid "待风歇，向她收住尾音"
+msgstr "Esperar a que amaine el viento y recoger la voz hacia ella"
+
+msgid "绡角一垂，你将最后一丝气收回丹田。两盏灯照旧向前，只有她偏了偏头。\n"
+msgstr "Cae la gasa y devuelves al dantian el último hilo de aliento. Los dos faroles siguen su camino; solo ella ladea la cabeza.\n"
+
+msgid "听见了。明晚还来。到时候，换一句话。"
+msgstr "Te oí. Vuelve mañana por la noche. Y entonces, cambia de frase."
+
+msgid "裴令仪已到栏边。再听一阵风。\n"
+msgstr "Pei Lingyi ya está junto a la barandilla. Escucha el viento una vez más.\n"
+
+msgid "亭栏边空着。等裴令仪回到正厅，再来听风。\n"
+msgstr "No hay nadie junto a la barandilla. Vuelve a escuchar el viento cuando Pei Lingyi haya regresado al salón principal.\n"
+
+msgid "风过石碑，呜呜如泣。水烟十景里，这一景叫「孤亭剑泣」。\n"
+msgstr "El viento roza la estela y gime como un llanto. De las Diez Vistas de la Neblina, esta se llama \"La espada llora sola\".\n"
+
+msgid "验功簿"
+msgstr "Registro de pruebas"
+
+msgid "验啸"
+msgstr "Probar el rugido"
+
+msgid "簿上「束啸」二字旁，一枚朱印端端正正。\n"
+msgstr "En el registro, junto a las palabras \"Rugido dirigido\", hay un sello rojo perfectamente derecho.\n"
+
+msgid "在验功簿旁等到天亮吗？"
+msgstr "¿Quieres esperar junto al registro de pruebas hasta que amanezca?"
+
+msgid "裴令仪换回绛袍，托印端坐。潘军禅起身行礼，众弟子分立两旁。\n"
+msgstr "Pei Lingyi viste de nuevo la túnica carmesí y está sentada muy erguida, con el sello en la mano. Pan Junchan se levanta y la saluda con una reverencia; los discípulos forman a ambos lados.\n"
+
+msgid "请师叔传令。弟子验听。"
+msgstr "Tía, dé usted la orden. Yo daré fe de lo que se oiga."
+
+msgid "山门无事。"
+msgstr "El Portal está tranquilo."
+
+msgid "你刚要复令，耳畔又落下一句。\n"
+msgstr "Vas a repetir la orden cuando otra frase te cae en el oído.\n"
+
+msgid "今夜若是不练功，你还来么？"
+msgstr "Si esta noche no hubiera lección, ¿vendrías de todos modos?"
+
+msgid "师叔传了什么？"
+msgstr "¿Qué orden dio la tía?"
+
+msgid "你朗声道：「山门无事。」她蘸了印泥，手却悬在纸上。\n"
+msgstr "Dices en voz alta: \"El Portal está tranquilo.\" Ella moja el sello en la tinta, pero la mano se le queda suspendida sobre el papel.\n"
+
+msgid "满堂都在等这一印。你暗中回哪一句？"
+msgstr "Todo el salón espera ese sello. ¿Qué le respondes en secreto?"
+
+msgid "弟子谨遵教诲。"
+msgstr "Seguiré fielmente sus enseñanzas."
+
+msgid "朱印落下。她双手将验功簿递给你，郑重还了半礼。\n"
+msgstr "Cae el sello rojo. Te entrega el registro con ambas manos y, con gravedad, te devuelve media reverencia.\n"
+
+msgid "往后门里再有人学这一课，由你来验。"
+msgstr "De ahora en adelante, cuando alguien de la escuela aprenda esta lección, lo examinarás tú."
+
+msgid "无论怎样答都能学会束啸。这一答会定下日后的往来，想好了吗？"
+msgstr "Respondas lo que respondas, aprenderás \"Rugido dirigido\". Esta respuesta decide el trato entre ella y tú de ahora en adelante. ¿Lo pensaste bien?"
+
+msgid "来。"
+msgstr "Vendré."
+
+msgid "入夜，亭栏边。"
+msgstr "Al anochecer, junto a la barandilla."
+
+msgid "朱印端端正正。她隔着一堂人看了你一眼。\n"
+msgstr "El sello queda perfectamente derecho. Por encima de un salón lleno de gente, ella te mira un instante.\n"
+
+msgid "令仪，等我。"
+msgstr "Lingyi, espérame."
+
+msgid "她垂下眼，将朱印按在了验功簿上。\n"
+msgstr "Baja los ojos y estampa el sello rojo en el registro de pruebas.\n"
+
+msgid "师叔，印盖倒了。"
+msgstr "Tía, el sello quedó al revés."
+
+msgid "那便重誊一份。"
+msgstr "Entonces, que se copie de nuevo."
+
+msgid "你，散了堂留下。"
+msgstr "Tú, quédate cuando se retiren los demás."
+
+msgid "她把那页倒印折进袖中。只有你听见她说：「今夜，老地方。」\n"
+msgstr "Dobla la hoja del sello al revés y se la guarda en la manga. Solo tú la oyes decir: \"Esta noche, donde siempre.\"\n"
+
+msgid "验啸须裴令仪、潘军禅一同在场。等二人回到正厅再来。\n"
+msgstr "Para probar el rugido deben estar presentes Pei Lingyi y Pan Junchan. Vuelve cuando los dos estén en el salón principal.\n"
+
+msgid "簿首有一行小字：「私授啸诀者，与受者同罚。」落款是裴令仪。\n"
+msgstr "Al principio del registro hay una línea en letra pequeña: \"Quien enseñe en secreto la fórmula del rugido recibirá el mismo castigo que quien la reciba.\" La firma Pei Lingyi.\n"
+
+msgid "入座"
+msgstr "Sentarse"
+
+msgid "阵里最难藏住的是什么？"
+msgstr "¿Qué es lo más difícil de esconder en una formación?"
+
+msgid "身形。"
+msgstr "El cuerpo."
+
+msgid "隔一扇石门，我就瞧不见你了。"
+msgstr "Con una puerta de piedra de por medio, ya no te veo."
+
+msgid "声音。"
+msgstr "El sonido."
+
+msgid "溪水一响，连脚步声也听不见。"
+msgstr "En cuanto suena el arroyo, no se oyen ni los pasos."
+
+msgid "气息。"
+msgstr "El aliento."
+
+msgid "调息这门功课，师父早教过你了。"
+msgstr "Regular el aliento ya te lo enseñó Shifu hace tiempo."
+
+msgid "另一个人。今夜到这儿来，我教你藏。"
+msgstr "Otra persona. Ven aquí esta noche y te enseño a esconderla."
+
+msgid "谢照微解下红线穿着的铜钱，放在你手边，字朝上。\n"
+msgstr "Xie Zhaowei desata la moneda de cobre que lleva en un hilo rojo y la deja junto a tu mano, con la inscripción hacia arriba.\n"
+
+msgid "你将那枚铜钱搁回罗盘。谢照微用指尖将它翻了个面，又翻了回来。\n"
+msgstr "Devuelves la moneda a la brújula. Xie Zhaowei la voltea con la punta del dedo, y la vuelve a voltear.\n"
+
+msgid "字朝上，是我在等你。那你等我的时候呢？"
+msgstr "Con la inscripción hacia arriba, soy yo quien te espera. ¿Y cuando seas tú quien me espere?"
+
+msgid "你把铜钱……"
+msgstr "¿Qué haces con la moneda?"
+
+msgid "也放成字朝上。"
+msgstr "Dejarla también con la inscripción hacia arriba."
+
+msgid "那可好，往后谁也不必多等。"
+msgstr "Qué bien. De ahora en adelante, nadie tendrá que esperar mucho."
+
+msgid "轻轻合在她掌心。"
+msgstr "Dejársela en la palma y cerrarle la mano con suavidad."
+
+msgid "她没再问，手也没有松开。\n"
+msgstr "No pregunta más, y tampoco suelta la mano.\n"
+
+msgid "你在蒲团上独坐片刻。石壁上那道影子，比你迟了一息才起身。\n"
+msgstr "Te sientas un rato a solas en el cojín. En la pared de piedra, la sombra tarda un suspiro más que tú en levantarse.\n"
+
+msgid "天还没亮，且等师父早课。\n"
+msgstr "Aún no amanece. Espera a las oraciones de la mañana de tu Shifu.\n"
+
+msgid "天刚泛白，西厅传来绝尘子的声音。「照微。」\n"
+msgstr "Apenas clarea cuando de la sala oeste llega la voz de Juechenzi: \"Zhaowei.\"\n"
+
+msgid "她把两人共坐的蒲团往墙角踢了踢。另一个蒲团上，连道坐痕也没有。\n"
+msgstr "Con el pie, ella empuja hacia el rincón el cojín que compartieron. En el otro no hay ni rastro de que alguien se haya sentado.\n"
+
+msgid "弟子在。"
+msgstr "Aquí estoy, Shifu."
+
+msgid "「昨夜阵中有异动。」\n"
+msgstr "\"Anoche algo se movió en la formación.\"\n"
+
+msgid "弟子在试阵。"
+msgstr "Estaba probando la formación."
+
+msgid "「一个人？」\n"
+msgstr "\"¿Sola?\"\n"
+
+msgid "一个人。"
+msgstr "Sola."
+
+msgid "门外的脚步停了。她的手还在你掌心，铜钱却沿着蒲团滚了半圈。墙上，那道影子正从肩头分开。\n"
+msgstr "Afuera cesan los pasos. Su mano sigue en la tuya, pero la moneda ha rodado media vuelta alrededor del cojín. En la pared, la sombra empieza a partirse por los hombros.\n"
+
+msgid "阵眼松了。"
+msgstr "El centro de la formación cede."
+
+msgid "屏息不语。"
+msgstr "Contener el aliento y no decir nada."
+
+msgid "谢照微用足尖按住铜钱。过了许久，门外才传来一声「嗯」。\n"
+msgstr "Xie Zhaowei sujeta la moneda con la punta del pie. Pasa un buen rato hasta que afuera se oye: \"Mm.\"\n"
+
+msgid "你倒真能坐得住。今夜，我还在这儿。"
+msgstr "De verdad que aguantas sin moverte. Esta noche estaré aquí otra vez."
+
+msgid "起身撤阵。"
+msgstr "Levantarte y deshacer la formación."
+
+msgid "两道影子分开了。你朝西厅一揖。门外的人只说了句「收好阵钱」。\n"
+msgstr "Las dos sombras se separan. Te inclinas hacia la sala oeste. Quien está afuera solo dice: \"Guarda bien la moneda de la formación.\"\n"
+
+msgid "好。往后你来，咱们只谈阵法。"
+msgstr "Bien. De ahora en adelante, cuando vengas, hablaremos solo de formaciones."
+
+msgid "替她按住阵眼。"
+msgstr "Sujetar por ella el centro de la formación."
+
+msgid "你用两指按住铜钱。她的指尖落在你手背上，墙上那人连衣袖也没动。\n"
+msgstr "Sujetas la moneda con dos dedos. Las yemas de ella se posan en el dorso de tu mano; a la figura de la pared no se le mueve ni la manga.\n"
+
+msgid "「嗯。那你慢慢试。」脚步声渐渐远了。\n"
+msgstr "\"Mm. Entonces prueba con calma.\" Los pasos se van alejando.\n"
+
+msgid "昨夜教你的东西，倒是学得快。"
+msgstr "Lo que te enseñé anoche lo aprendiste rápido."
+
+msgid "那枚铜钱，字朝上的时候，你就来。"
+msgstr "Cuando esa moneda tenga la inscripción hacia arriba, ven."
+
+msgid "西厅无人应声。等师父和师姐都回到石室，再来听问。\n"
+msgstr "Nadie responde en la sala oeste. Vuelve a oír la pregunta cuando tu Shifu y tu hermana mayor estén de regreso en la cámara de piedra.\n"
+
+msgid "在蒲团上等到入夜吗？"
+msgstr "¿Quieres esperar en el cojín hasta que anochezca?"
+
+msgid "谢照微把掌心贴向石壁。你退了半步，壁上却还有一个你。\n"
+msgstr "Xie Zhaowei apoya la palma en la pared de piedra. Retrocedes medio paso y, sin embargo, en la pared sigues ahí.\n"
+
+msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
+msgstr "Esto se llama 'Imagen residual'. La sombra guarda por ti el centro de la formación. Atrapa al rival menos tiempo, pero, cuando la formación se rompe, el golpe se lo lleva ella."
+
+msgid "现在，师父就算站在门外，也只能看见我一个人。"
+msgstr "Ahora, aunque Shifu estuviera al otro lado de la puerta, solo me vería a mí."
+
+msgid "她把撤阵的铜钱递给你，却没松手。"
+msgstr "Te tiende la moneda que deshace la formación, pero no la suelta."
+
+msgid "多谢师姐指点。"
+msgstr "Gracias por su guía, hermana mayor."
+
+msgid "你接过铜钱，端端正正放回罗盘。她笑着向你还了一礼。\n"
+msgstr "Tomas la moneda y la dejas bien derecha sobre la brújula. Ella sonríe y te devuelve la reverencia.\n"
+
+msgid "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？"
+msgstr "Por cualquier camino aprenderás \"Imagen residual\". Esta respuesta decide la relación entre ella y tú de ahora en adelante. ¿Lo pensaste bien?"
+
+msgid "若是我不撤阵呢？"
+msgstr "¿Y si no deshago la formación?"
+
+msgid "那就陪我坐到天亮。"
+msgstr "Entonces siéntate conmigo hasta que amanezca."
+
+msgid "师姐原本就没打算撤阵吧？"
+msgstr "Nunca pensaste deshacer la formación, ¿verdad, hermana mayor?"
+
+msgid "我算了一晚上，倒让你把我算进去了。"
+msgstr "Me pasé la noche haciendo cálculos y, al final, quien entró en tus cuentas fui yo."
+
+msgid "她将铜钱放回原处，吹灭了灯。你们谁也没去坐另一个蒲团。\n"
+msgstr "Deja la moneda en su sitio y apaga la lámpara de un soplo. Nadie va a sentarse en el otro cojín.\n"
+
+msgid "珠光由西向东，两个蒲团却一南一北。东壁上，两个人影并着肩。\n"
+msgstr "La luz de la perla va de oeste a este, pero los cojines están uno al sur y otro al norte. En la pared este, dos sombras hombro con hombro.\n"
+
+msgid "怎么让影子重合？"
+msgstr "¿Cómo haces que las dos sombras sean una?"
+
+msgid "两个蒲团都往东移。"
+msgstr "Mover los dos cojines hacia el este."
+
+msgid "一起挪，还是肩并肩。再坐一次。"
+msgstr "Si los mueves a la vez, seguimos hombro con hombro. Siéntate otra vez."
+
+msgid "一西一东，顺着珠光坐。"
+msgstr "Poner uno al oeste y otro al este, en la línea de la perla."
+
+msgid "她向后一靠。两道影子从指尖到肩头合在一处。她示意你再坐近些。\n"
+msgstr "Ella se recuesta hacia atrás. Las dos sombras se unen desde la punta de los dedos hasta los hombros. Con un gesto te pide que te acerques más.\n"
+
+msgid "谢照微背身并指，蘸着溪水在墙上画了道弧。影子一深一浅，各走各的。\n"
+msgstr "De espaldas, Xie Zhaowei junta dos dedos, los moja en agua del arroyo y traza un arco en la pared. Dos sombras, una oscura y otra tenue, van cada una por su lado.\n"
+
+msgid "西厅的夜明珠整夜不动，密门下的月光却要走。留一道稳的，才坐得住。"
+msgstr "La perla luminosa de la sala oeste no se mueve en toda la noche; la luna que entra bajo la puerta secreta, sí. Hay que dejar la luz firme: solo con ella se aguanta en el cojín."
+
+msgid "将阵钱压在哪一道光上？"
+msgstr "¿Sobre qué luz pones la moneda?"
+
+msgid "西边，遮住珠光。"
+msgstr "Al oeste, para tapar la perla."
+
+msgid "只剩月影。没过一会儿，它就从阵钱旁溜走了。\n"
+msgstr "Solo queda la sombra de la luna. Al poco rato se escabulle junto a la moneda.\n"
+
+msgid "别急，再摆一回。"
+msgstr "Sin prisa. Colócala otra vez."
+
+msgid "南边，遮住月光。"
+msgstr "Al sur, para tapar la luna."
+
+msgid "铜钱正好掩住月光。西厅透来的珠光把你们的影子送上东壁。该挪蒲团了。\n"
+msgstr "La moneda tapa justo la luz de la luna. La luz de la perla, que llega de la sala oeste, lleva las sombras de los dos a la pared este. Es hora de mover los cojines.\n"
+
+msgid "两个蒲团都空着。南边的密门旁传来一声轻响，像铜盘磕在石头上。\n"
+msgstr "Los dos cojines están vacíos. Al sur, junto a la puerta secreta, suena un golpecito, como de un disco de bronce contra la piedra.\n"
+
+msgid "溪水声忽然停了。"
+msgstr "De pronto deja de oírse el arroyo."
+
+msgid "在蒲团上等。"
+msgstr "Esperar en el cojín."
+
+msgid "坐得这样端正，我倒不好意思让你挪了。"
+msgstr "Con la espalda tan recta, hasta me da pena pedirte que te muevas."
+
+msgid "推门去迎她。"
+msgstr "Abrir la puerta y salir a su encuentro."
+
+msgid "你伸手去推，门恰好从另一边开了。她拢着湿发，罗盘边沿还淌着水。\n"
+msgstr "Vas a empujar la puerta y justo se abre desde el otro lado. Ella se recoge el cabello mojado; del borde de la brújula aún chorrea agua.\n"
+
+msgid "我以为你会坐在里面等。看来我也有算错的时候。"
+msgstr "Creí que me esperarías ahí dentro. Por lo visto, yo también calculo mal a veces."
+
+msgid "轻声唤她。"
+msgstr "Llamarla en voz baja."
+
+msgid "再响些，师父也要应你了。"
+msgstr "Un poco más alto y te contesta también Shifu."
+
+msgid "你看，我只举起一只手。"
+msgstr "Mira: solo levanto una mano."
+
+msgid "南边月光，西边珠光。壁上竟有两只手。你跟着她辨了一夜的光，直到天明。\n"
+msgstr "La luna, al sur; la perla, al oeste. Y en la pared, sin embargo, hay dos manos. Pasas la noche distinguiendo luces con ella, hasta que amanece.\n"
+
+msgid "师姐不在，阵摆不起来。\n"
+msgstr "Tu hermana mayor no está; sin ella no se puede montar la formación.\n"
+
+msgid "石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许可以问问谢照微「阵眼」。\n"
+msgstr "Al sur de la cámara de piedra hay dos cojines. Entre la enea quedó la marca redonda de una moneda. Quizá puedas preguntarle a Xie Zhaowei por \"El centro de la formación\".\n"
+
+msgid "四面的黑幡被扯下来，堆在墙角。\n"
+msgstr "Los estandartes negros de los cuatro lados han sido arrancados y amontonados en un rincón.\n"
+
+msgid "四面黑幡垂地，没有人收。\n"
+msgstr "Los estandartes negros cuelgan hasta el suelo por los cuatro lados, y nadie los recoge.\n"
+
+msgid "四面黑幡垂地。\n"
+msgstr "Los estandartes negros cuelgan hasta el suelo por los cuatro lados.\n"
+
+msgid "院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
+msgstr "En el centro del patio, el incensario de hierro negro está volcado, con la ceniza regada por el suelo y huellas de botas por todas partes.\n"
+
+msgid "院当中一只黑铁香炉，炉是冷的。\n"
+msgstr "En el centro del patio, un incensario de hierro negro, frío.\n"
+
+msgid "正中那张乌黑的长案被掀翻了，案上的黑皮经书不见了。\n"
+msgstr "La larga mesa negra del centro está volcada y el libro de cubierta negra que había encima ha desaparecido.\n"
+
+msgid "正中一张乌黑的长案，案上那卷黑皮经书合上了。\n"
+msgstr "En el centro, una larga mesa negra, y encima el libro de cubierta negra está cerrado.\n"
+
+msgid "正中一张乌黑的长案，案上空了。\n"
+msgstr "En el centro, una larga mesa negra, vacía.\n"
+
+msgid "正中一座三足的铜丹炉，炉火熄了，炉膛里只剩一层青灰。\n"
+msgstr "En el centro, un horno de elixires de bronce de tres patas, con el fuego apagado y solo una capa de ceniza azulada en la caldera.\n"
+
+msgid "寂识"
+msgstr "Percepción silenciosa"
+
+msgid "她肯把这一识传你，往后可要常来听钟。"
+msgstr "Si ella aceptó transmitirte esta conciencia, ven a menudo a escuchar la campana."
+
+msgid "院角的钟，该你照看了。"
+msgstr "Ya te toca a ti cuidar la campana del rincón."
+
+msgid "入夜去东边佛殿罢。莫踩着师姑的念珠。"
+msgstr "Al anochecer, ve al Salón de Buda, al este. Y no pises el rosario de tu tía."
+
+msgid "去院角敲那口铜钟。"
+msgstr "Ve al rincón del patio y toca la campana de bronce."
+
+msgid "她已歇了。天亮再来问我「寂识」。"
+msgstr "Ella ya descansa. Cuando amanezca, vuelve a preguntarme por 'Percepción silenciosa'."
+
+msgid "寂识？这第八识，老衲也要请教你师姑。寂莲跟我在天竺同师学法，论佛法，她比我高。"
+msgstr "¿Percepción silenciosa? Sobre esta octava conciencia, hasta este viejo monje tendría que consultar a tu tía. Jilian y yo aprendimos el Dharma en la India con el mismo Shifu; en doctrina, ella está por encima de mí."
+
+msgid "论规矩，她比我少。她说，你若来问，就去敲院角那口钟。"
+msgstr "En cuanto a reglas, ella guarda menos que yo. Dijo que, si venías a preguntar, fueras a tocar la campana del rincón."
+
+msgid "铜钟"
+msgstr "Campana de bronce"
+
+msgid "听钟"
+msgstr "Escuchar la campana"
+
+msgid "敲一声。等钟声没了，告诉我。"
+msgstr "Tócala una vez. Cuando el sonido se acabe, dímelo."
+
+msgid "惊起的飞鸟又落回榕树上。钟声从树梢退到檐下，又退到你手里。\n"
+msgstr "Los pájaros espantados vuelven a posarse en el baniano. El sonido se retira de la copa a los aleros, y de los aleros a tu mano.\n"
+
+msgid "钟声消尽了么？"
+msgstr "¿Se acabó ya el sonido?"
+
+msgid "已经尽了。"
+msgstr "Ya se acabó."
+
+msgid "方才你听的最后一声，如今还记得么？"
+msgstr "Lo último que oíste hace un momento, ¿todavía lo recuerdas?"
+
+msgid "再等一会儿。"
+msgstr "Esperar un poco más."
+
+msgid "你等的那一声，打算从哪里来？"
+msgstr "Ese sonido que esperas, ¿de dónde crees que va a venir?"
+
+msgid "按住钟壁。"
+msgstr "Apoyar la mano en la campana."
+
+msgid "掌心一片凉，耳边却还有一线细响。\n"
+msgstr "La palma se te enfría, pero en el oído queda todavía un hilo de sonido.\n"
+
+msgid "钟早就不响了。还在响的，是你心里那一声。"
+msgstr "La campana calló hace rato. La que aún suena es la que llevas en la mente."
+
+msgid "天黑到东边佛殿来。给你留了个蒲团。"
+msgstr "Cuando oscurezca, ven al Salón de Buda, al este. Te guardé un cojín."
+
+msgid "深夜不宜惊寺。等天亮了再敲。\n"
+msgstr "No conviene despertar al templo en plena noche. Toca la campana cuando amanezca.\n"
+
+msgid "钟槌搁在榕树下。入夜去东边佛殿的蒲团入定。\n"
+msgstr "El mazo descansa bajo el baniano. Al anochecer, ve a meditar en el cojín del Salón de Buda, al este.\n"
+
+msgid "榕树下还没有脚步声。\n"
+msgstr "Bajo el baniano aún no se oyen pasos.\n"
+
+msgid "露水顺着钟沿落下来。寂莲披回法衣，才扣好一只耳坠，树下就响起了念珠声。\n"
+msgstr "El rocío gotea por el borde de la campana. Jilian ha vuelto a ponerse el hábito; apenas se ha prendido un arete cuando bajo el árbol suenan las cuentas de un rosario.\n"
+
+msgid "师妹，今日的晨钟迟了。"
+msgstr "Hermana menor, hoy la campana de la mañana se retrasa."
+
+msgid "昨夜教你徒弟参寂识，误了时辰。"
+msgstr "Anoche estuve enseñando a tu {jugador:discípulo|discípula} la Percepción silenciosa y se me pasó la hora."
+
+msgid "参得如何？"
+msgstr "¿Y qué has comprendido?"
+
+msgid "龙若法王望向你。"
+msgstr "El Rey del Dharma Longruo te mira."
+
+msgid "弟子尚有一念未能放下。"
+msgstr "Aún me queda un pensamiento que no he podido soltar."
+
+msgid "肯认这一念，便还有得学。"
+msgstr "Si eres capaz de reconocerlo, todavía puedes aprender."
+
+msgid "弟子愚钝，恐怕还要请教师姑。"
+msgstr "Soy de pocas luces, Shifu; me temo que tendré que pedirle más lecciones a mi tía."
+
+msgid "难得你师姑肯教，往后便多来几回。"
+msgstr "No es frecuente que tu tía acceda a enseñar. De ahora en adelante, ven más a menudo."
+
+msgid "她垂下眼，慢慢拨过一颗念珠。\n"
+msgstr "Ella baja los ojos y pasa despacio una cuenta del rosario.\n"
+
+msgid "师兄既然吩咐了，我自然尽心。"
+msgstr "Ya que me lo encargas, hermano mayor, pondré todo mi empeño, por supuesto."
+
+msgid "弟子已经明白了。"
+msgstr "Ya lo comprendí, Shifu."
+
+msgid "那便撞钟罢。"
+msgstr "Entonces, toca la campana."
+
+msgid "钟槌将及铜壁，她忽然低低应了一声。你险些叫出那个名字。\n"
+msgstr "El mazo está por tocar el bronce cuando ella, de pronto, responde muy bajito. Casi se te escapa aquel nombre.\n"
+
+msgid "你一宿不作声，倒把这一钟留给了满城人。"
+msgstr "Toda la noche en silencio, y al final le regalaste esta campanada a la ciudad entera."
+
+msgid "往后你来撞钟，我来听。师姑也该偷一回懒了。"
+msgstr "De ahora en adelante, tú tocas y yo escucho. A tu tía también le toca holgazanear un poco."
+
+msgid "她屈指封住你腕脉。你不去争那一扣，手腕已随钟槌荡了出去。晨钟响彻番坊。\n"
+msgstr "Ella dobla un dedo y te sella el pulso en la muñeca. No luchas contra esa traba, y ya la muñeca se ha ido con el vaivén del mazo. La campana de la mañana resuena por todo el Barrio Extranjero.\n"
+
+msgid "这叫止念。让他封住你一时，莫再替他多困自己一刻。"
+msgstr "Esto se llama 'Mente quieta'. Que el rival te selle un instante, pase; pero no le hagas el favor de encerrarte tú un momento más."
+
+msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的。一场架里，钟只响一回。"
+msgstr "Espera a que te haya atrapado, y solo entonces aquieta la mente. Si lo haces antes de que la traba caiga, será en vano. En cada pelea, la campana suena una sola vez."
+
+msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
+msgstr "Comprendiste \"Percepción silenciosa · Mente quieta\". Con el Poder de las ocho conciencias activado, sirve en combate solo cuando alguien te tiene bajo su control: gasta 50 de Poder místico y te ahorra 2 turnos ocupados. No gasta turno; una vez por combate.\n"
+
+msgid "等师父与师姑都回院中，再来撞钟。\n"
+msgstr "Cuando tu Shifu y tu tía estén de vuelta en el patio, ven a tocar la campana.\n"
+
+msgid "在榕树下等到入夜吗？"
+msgstr "¿Quieres esperar bajo el baniano hasta que anochezca?"
+
+msgid "寂莲背对你站在钟下。"
+msgstr "Jilian está de pie bajo la campana, de espaldas a ti."
+
+msgid "唤她俗名。"
+msgstr "Llamarla por su nombre en el mundo."
+
+msgid "我还当你终于学会了。"
+msgstr "Y yo que creía que por fin habías aprendido."
+
+msgid "她让开半步，把铜钟旁那块干净的石阶留给你。\n"
+msgstr "Se aparta medio paso y te deja el escalón limpio junto a la campana.\n"
+
+msgid "悄悄退开。"
+msgstr "Retirarte sin hacer ruido."
+
+msgid "你替她掩上了南边的小门。\n"
+msgstr "Le entornas la puertecita del sur.\n"
+
+msgid "白日里，莫要这样叫我。"
+msgstr "De día, no me llames así."
+
+msgid "她往榕树底下瞧了一眼。\n"
+msgstr "Echa una mirada al pie del baniano.\n"
+
+msgid "尤其是在你师父面前。"
+msgstr "Sobre todo delante de tu Shifu."
+
+msgid "你倒是记得牢。看来我这寂识，教得很不好。"
+msgstr "Qué buena memoria tienes. Se ve que enseñé muy mal la Percepción silenciosa."
+
+msgid "一声钟响。你放下钟槌，余韵自去。\n"
+msgstr "Una campanada. Dejas el mazo y la resonancia se va sola.\n"
+
+msgid "在钟旁等到入夜吗？"
+msgstr "¿Quieres esperar junto a la campana hasta que anochezca?"
+
+msgid "寂莲绕到铜钟背后。你照她的样子把手贴上去，两只手中间隔着半寸冷铜。\n"
+msgstr "Jilian pasa al otro lado de la campana. Como ella, apoyas la mano en el bronce; entre las dos manos queda media pulgada de metal frío.\n"
+
+msgid "你认出了她指间那颗铜珠。她把它收了起来。\n"
+msgstr "Reconoces la cuenta de bronce que tiene entre los dedos. Ella la guarda.\n"
+
+msgid "还想睁眼看看我在哪儿？"
+msgstr "¿Todavía quieres abrir los ojos para ver dónde estoy?"
+
+msgid "一阵极轻的震颤从指腹传来。潮声、诵经声，连你自己的呼吸都渐渐远了。\n"
+msgstr "Un temblor levísimo te llega a las yemas. La marea, los rezos y hasta tu propio aliento se van alejando.\n"
+
+msgid "我七岁入寺。到今天，已经四十九年没人叫过我的名字了。"
+msgstr "Entré en el templo a los siete años. Van ya cuarenta y nueve sin que nadie me llame por mi nombre."
+
+msgid "阿梨。"
+msgstr "Ali."
+
+msgid "这是母亲给我取的名字。"
+msgstr "Es el nombre que me puso mi madre."
+
+msgid "她的手指在钟上写了两个字，又把它们抹去。\n"
+msgstr "Su dedo escribe dos caracteres en la campana y luego los borra.\n"
+
+msgid "现在，把它也忘了。"
+msgstr "Ahora olvídalo también."
+
+msgid "隔着铜钟，你如何答她？"
+msgstr "¿Qué le respondes a través de la campana?"
+
+msgid "弟子谨记师姑教诲。"
+msgstr "Tendré presentes sus enseñanzas, tía."
+
+msgid "好孩子。明早当着师父的面，试一试你的功夫。"
+msgstr "{jugador:Buen muchacho|Buena muchacha}. Mañana temprano, delante de tu Shifu, probaremos lo que aprendiste."
+
+msgid "就这样答"
+msgstr "Responder así"
+
+msgid "三种答法都能学会止念。这一答会留到天明，也会改变往后的夜访。就这样答吗？"
+msgstr "Con las tres respuestas aprenderás \"Mente quieta\". Esta respuesta contará al amanecer y cambiará también tus visitas nocturnas. ¿Respondes así?"
+
+msgid "闭目，不发一言。"
+msgstr "Cerrar los ojos y no decir una palabra."
+
+msgid "铜壁上传来两下轻叩。你明白她在笑。\n"
+msgstr "El bronce te trae dos golpecitos. Sabes que está sonriendo.\n"
+
+msgid "贴在另一侧的手指一颤。没人碰钟槌，铜钟却轻轻嗡了一声。过了许久，她才偏过头来。\n"
+msgstr "Al otro lado, los dedos se estremecen. Nadie ha tocado el mazo, y aun así la campana zumba muy bajo. Pasa mucho rato hasta que ella vuelve la cabeza.\n"
+
+msgid "方才叫得太轻了。"
+msgstr "Lo dijiste demasiado bajo."
+
+msgid "钟壁泛着青绿。榕树下的龙若法王偶尔会讲起第八识。白天问他「寂识」吧。\n"
+msgstr "El bronce está verdoso. Bajo el baniano, el Rey del Dharma Longruo habla a veces de la octava conciencia. Pregúntale de día por \"Percepción silenciosa\".\n"
+
+msgid "入定"
+msgstr "Meditar"
+
+msgid "在佛殿等到入夜吗？"
+msgstr "¿Quieres esperar en el Salón de Buda hasta que anochezca?"
+
+msgid "你重新闭目。灯芯噼啪一声，檀香忽浓，舌根泛起一丝苦。衣角掠过手背，赤足踏过砖缝。\n"
+msgstr "Cierras los ojos de nuevo. Chasquea la mecha, el sándalo se espesa de golpe, un hilo amargo te sube por la lengua. Una punta de tela te roza el dorso de la mano; unos pies descalzos pisan las juntas de los ladrillos.\n"
+
+msgid "听得出我停在哪儿么？"
+msgstr "¿Distingues de oído dónde me detuve?"
+
+msgid "她的声音贴着你耳边响起。"
+msgstr "Su voz suena pegada a tu oído."
+
+msgid "循声辨位。"
+msgstr "Seguir la voz para ubicarla."
+
+msgid "若我不问，你原不必找我。再坐一次。"
+msgstr "Si yo no hubiera preguntado, no habrías tenido que buscarme. Siéntate otra vez."
+
+msgid "睁眼看看。"
+msgstr "Abrir los ojos y mirar."
+
+msgid "寂莲在门槛上，离你足有一丈。她摊开手，掌中空空。那串檀珠不知何时已在你腕上。\n"
+msgstr "Jilian está en el umbral, a un zhang largo de ti. Abre la mano: está vacía. Quién sabe desde cuándo llevas en la muñeca su rosario de sándalo.\n"
+
+msgid "这一眼看清了？那就再坐。"
+msgstr "¿Ya lo viste bien? Entonces siéntate otra vez."
+
+msgid "任这一问过去。"
+msgstr "Dejar pasar la pregunta."
+
+msgid "你没有去找她。舌上那点苦淡了。檀珠从腕上一颗颗滑下，你连最后一颗落地的声音都听得分明。\n"
+msgstr "No vas a buscarla. El amargor de la lengua se desvanece. Las cuentas de sándalo resbalan de tu muñeca una a una, y oyes con claridad hasta la última que toca el suelo.\n"
+
+msgid "眼耳鼻舌身意，样样都在。只是没有一样能把你牵走了。"
+msgstr "Ojo, oído, nariz, lengua, cuerpo y mente: todo sigue ahí. Solo que ya nada de eso puede llevarte consigo."
+
+msgid "明晚来院角听钟。这回，别带钟槌。"
+msgstr "Mañana por la noche, ven al rincón del patio a escuchar la campana. Esta vez, sin el mazo."
+
+msgid "寂莲掩上殿门。赤金耳坠留在供桌上。她将最后一串檀珠从腕上解下来，垂在身侧。\n"
+msgstr "Jilian entorna la puerta del salón. Los aretes de oro quedan sobre el altar. Se quita de la muñeca el último rosario de sándalo y lo deja colgar a un lado.\n"
+
+msgid "闭眼。"
+msgstr "Cierra los ojos."
+
+msgid "钟声远远传来。明知钟槌还搁在榕树底下，你的心已经走到了院里。\n"
+msgstr "De lejos llega una campanada. Sabes muy bien que el mazo sigue bajo el baniano, pero tu mente ya salió al patio.\n"
+
+msgid "第一念起在何处？"
+msgstr "¿Dónde nació el primer pensamiento?"
+
+msgid "在钟上。"
+msgstr "En la campana."
+
+msgid "你去看过了？"
+msgstr "¿Fuiste a mirar?"
+
+msgid "在耳里。"
+msgstr "En el oído."
+
+msgid "你一听就知道是铜钟。耳朵认得铜么？"
+msgstr "Con solo oírla supiste que era de bronce. ¿Acaso el oído conoce el bronce?"
+
+msgid "在我想去看那一刻。"
+msgstr "En el momento en que quise ir a mirar."
+
+msgid "好。你捉住它了。再坐一回，试着松手。"
+msgstr "Bien. Lo atrapaste. Siéntate una vez más y prueba a soltarlo."
+
+msgid "睁眼。"
+msgstr "Abrir los ojos."
+
+msgid "她就站在蒲团边，指尖轻叩着一颗空心的铜珠。\n"
+msgstr "Ella está justo al lado del cojín, dando golpecitos con la yema a una cuenta hueca de bronce.\n"
+
+msgid "看便看了。佛祖又没叫你瞎了眼。再试一次。"
+msgstr "Si miraste, miraste. Buda nunca te pidió que te sacaras los ojos. Inténtalo otra vez."
+
+msgid "东边的蒲团上还留着檀香。殿外就是日陀罗寺的铜钟。\n"
+msgstr "El cojín del este aún guarda olor a sándalo. Fuera del salón está la campana de bronce del Templo Ritola.\n"
+
+msgid "寂莲"
+msgstr "Jilian"
+
+msgid "天竺尊者"
+msgstr "Venerable de la India"
+
+msgid "寂莲尊者赤足而立，赭红法衣上织着金莲。她一手托着贝叶经，一手结说法印。金耳坠轻轻晃动，深长的眉眼里含着几分笑意。\n"
+msgstr "La Venerable Jilian está de pie, descalza, con un hábito rojo ocre tejido de lotos de oro. En una mano sostiene un sutra de hojas de palma; con la otra forma el mudra de la enseñanza. Los aretes de oro se mecen apenas, y en sus ojos largos y hondos hay un poco de risa.\n"
+
+msgid "要试定力？院角那口钟，尽管去敲。"
+msgstr "¿Quieres poner a prueba tu temple? Ahí está la campana del rincón: tócala cuanto quieras."
+
+msgid "师兄教了你几识？第八识叫寂识。白天去问问他，看他怎么说。"
+msgstr "¿Cuántas conciencias te enseñó mi hermano mayor? La octava se llama 'Percepción silenciosa'. Pregúntale de día, a ver qué dice."
+
+msgid "龙若"
+msgstr "Longruo"
+
+msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
+msgstr "El día que partió hacia el este por el mar no llevaba más que un cuenco. Me reí de él: al otro lado no hay ni un baniano, ¿dónde te vas a sentar a meditar? Y ya ves: la rama que plantó quien llegó antes ya había echado raíces por él."
+
+msgid "听见也好，听不见也好。下一招，手里该有余地了。"
+msgstr "Que la oigas o que no la oigas, está bien. Para el próximo golpe, ya tendrás margen en la mano."
+
+msgid "到铜钟那头去。手贴在钟上，莫敲。"
+msgstr "Ve al otro lado de la campana. Apoya la mano en ella, sin tocarla con el mazo."
+
+msgid "夜里来东边佛殿，蒲团给你留着。"
+msgstr "Ven de noche al Salón de Buda, al este. Te guardo el cojín."
+
+msgid "你敲一声钟。等声音没了，告诉我。"
+msgstr "Toca la campana una vez. Cuando el sonido se acabe, dímelo."
+
+msgid "白天去问龙若「寂识」。师兄这回，总得说一句不知道了。"
+msgstr "Ve de día a preguntarle a Longruo por 'Percepción silenciosa'. Esta vez mi hermano mayor tendrá que decir que no lo sabe."
+
+msgid "阿梨"
+msgstr "Ali"
+
+msgid "在师兄跟前，还是叫师姑。"
+msgstr "Delante de mi hermano mayor, sigue llamándome tía."
+
+msgid "那是个天竺名字。"
+msgstr "Es un nombre de la India."
+
+msgid "谢照微"
+msgstr "Xie Zhaowei"
+
+msgid "绝尘派第二代弟子"
+msgstr "Discípula de la 2.ª generación de la Escuela del Desapego"
+
+msgid "谢照微低挽着发髻，青玉簪下露出几丝银发。月白道袍镶着黛青宽边，腰间垂着一枚红线穿的铜钱。她拨了半圈罗盘，抬眼看你，眼尾先有了笑意。\n"
+msgstr "Xie Zhaowei lleva el moño bajo; bajo la horquilla de jade verde asoman unas hebras de plata. Una ancha orla azul oscuro bordea su túnica taoísta blanco luna, y del cinto le cuelga una moneda de cobre en un hilo rojo. Hace girar media vuelta la brújula y alza la vista hacia ti; la sonrisa le empieza en el rabillo del ojo.\n"
+
+msgid "要试阵，坐下来就好。砸坏了师父的石室，你我可赔不起。"
+msgstr "Para probar la formación, basta con sentarse. Si rompemos la cámara de piedra de Shifu, ni tú ni yo podremos pagarla."
+
+msgid "谢照微与你错身而过，向你端端正正行了一礼。你掌心却多了枚铜钱，字朝上，红线还带着她手心的温度。\n"
+msgstr "Xie Zhaowei pasa a tu lado y te saluda con una reverencia impecable. Pero en tu palma hay ahora una moneda de cobre, con la inscripción hacia arriba; el hilo rojo aún guarda el calor de su mano.\n"
+
+msgid "两个蒲团，昨晚我明明只坐了一个，怎么两个都有影子？你若想通了，来问我「阵眼」。"
+msgstr "Dos cojines. Anoche me senté en uno nada más; entonces, ¿por qué los dos tenían sombra? Cuando lo entiendas, pregúntame por 'El centro de la formación'."
+
+msgid "阵眼"
+msgstr "El centro de la formación"
+
+msgid "铜钱字朝上，便是我在等你。还是老地方，入夜来。"
+msgstr "La moneda con la inscripción hacia arriba quiere decir que te espero. Donde siempre; ven al anochecer."
+
+msgid "留形只能骗过人一时。那一刻，够你抽身了。"
+msgstr "La Imagen residual solo engaña un instante. Ese instante te basta para escabullirte."
+
+msgid "天亮了。师父在外头，快回蒲团边。"
+msgstr "Ya amaneció. Shifu está afuera; rápido, vuelve junto a los cojines."
+
+msgid "这回轮到你了。入夜到蒲团边，想好了再答我。"
+msgstr "Ahora te toca a ti. Ven a los cojines al anochecer y piénsalo bien antes de responderme."
+
+msgid "再等一夜。记住，珠光从西来，月光从南来。"
+msgstr "Espera una noche más. Recuerda: la luz de la perla viene del oeste; la de la luna, del sur."
+
+msgid "夜里到南边的蒲团入座，别惊动西厅的师父。"
+msgstr "De noche, siéntate en los cojines del sur. No molestes a Shifu, que está en la sala oeste."
+
+msgid "将罗盘搁在两个蒲团之间，拿指尖敲了敲空着的那个。"
+msgstr " deja la brújula entre los dos cojines y da unos golpecitos con la yema en el que está vacío."
+
+msgid "师父的阵你走出来了。你猜，阵里最难藏住的是什么？"
+msgstr "Saliste de la formación de Shifu. ¿Adivinas qué es lo más difícil de esconder en una formación?"
+
+msgid "想好了，去南边的蒲团上坐下，答我。"
+msgstr "Cuando lo hayas pensado, siéntate en los cojines del sur y respóndeme."
+
+msgid "我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"
+msgstr "A los dieciséis ya leía el feng shui para otros. Cuando murió mi marido, vine con esta brújula hasta Aldea Piedra Azul, y solo entonces entré de discípula. Pasaron diecinueve años en un soplo, y Liaochen todavía tiene que llamarme hermana menor cuando me ve."
+
+msgid "罗盘"
+msgstr "Brújula"
+
+msgid "针尖指出的是南。往哪儿走，得你自己拿主意。"
+msgstr "La punta de la aguja señala el sur. Hacia dónde ir lo decides tú."
+
+msgid "裴令仪"
+msgstr "Pei Lingyi"
+
+msgid "天邪派第十五代弟子"
+msgstr "Discípula de la 15.ª generación de la Escuela Rebelde"
+
+msgid "裴令仪掌了二十余年刑堂，交了执法使的印，如今只替门里考校弟子。暗绛袍，乌金带，鬓边已有几缕银丝。她托着一方验功用的朱印，抬眼时，正厅里便静了。\n"
+msgstr "Pei Lingyi dirigió más de veinte años la sala de castigos. Entregó el sello de Ejecutora y hoy solo examina a los discípulos de la escuela. Túnica carmesí oscuro, cinturón negro y oro, unas hebras de plata en las sienes. Sostiene en la palma el sello rojo de las pruebas; cuando alza la vista, el salón principal se queda en silencio.\n"
+
+msgid "在刑堂动手？先把门规背一遍。"
+msgstr "¿Pelear en la sala de castigos? Primero recita las reglas de la escuela."
+
+msgid "裴令仪正低头批阅卷宗。一句话却清清楚楚落在你耳边：「这么多日不来，我还当你忘了怎么运气。」\n"
+msgstr "Pei Lingyi revisa unos legajos con la cabeza baja. Pero una frase te cae, nítida, en el oído: \"Tantos días sin venir... Ya creía que habías olvidado cómo mover el Qi.\"\n"
+
+msgid "走了又回来的人，山门的差事军禅不会再派。我这里只验啸，不问那个。过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
+msgstr "A quien se fue y volvió, Junchan no le confía más el Portal. Yo aquí solo pruebo el rugido; lo otro no lo pregunto. Acércate, que te examine. De las Diez Vistas de la Neblina, ¿has oído hablar de 'La espada llora sola'?"
+
+msgid "守过山门了？过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
+msgstr "¿Ya hiciste guardia en el Portal? Acércate, que te examine. De las Diez Vistas de la Neblina, ¿has oído hablar de 'La espada llora sola'?"
+
+msgid "军禅头一回练啸，把刑堂的瓦震落了三片。你瞧他如今，走路还往檐上看。"
+msgstr "La primera vez que Junchan practicó el rugido, tiró tres tejas de la sala de castigos. Míralo hoy: todavía camina con un ojo en el alero."
+
+msgid "入夜，老地方。"
+msgstr "Al anochecer, donde siempre."
+
+msgid "束啸伤神，不伤旁人。你若在人群里对敌，记得这点分寸。"
+msgstr "El Rugido dirigido hiere el Espíritu y no toca a los demás. Si peleas en medio de la gente, recuerda esa medida."
+
+msgid "趁天亮，到我身边翻开验功簿。军禅要亲耳听你复令。"
+msgstr "Mientras haya luz, ven a mi lado y abre el registro de pruebas. Junchan quiere oírte repetir la orden con sus propios oídos."
+
+msgid "第二夜了。还在葬剑亭，莫叫巡山的听见。"
+msgstr "Ya es la segunda noche. Otra vez en el Templete de la Tumba de Espadas. Que no te oiga la ronda."
+
+msgid "入夜去葬剑亭。碑东的亭栏边，听风。"
+msgstr "Al anochecer, ve al Templete de la Tumba de Espadas. Junto a la barandilla, al este de la estela, escucha el viento."
+
+msgid "用朱印压住一页旧案。上面写着「假传门令，私授啸诀」。"
+msgstr " sujeta con el sello rojo una hoja de un viejo caso. Dice: \"Transmitir órdenes falsas y enseñar en secreto la fórmula del rugido.\""
+
+msgid "伤得了十个人，算什么本事。十个人站在你面前，你只伤得了其中一个，才算入门。"
+msgstr "Herir a diez no tiene mérito. Cuando tengas diez delante y solo hieras a uno, habrás empezado a aprender."
+
+msgid "入夜去葬剑亭，碑东的亭栏边等我。只准你一个人来。"
+msgstr "Al anochecer, espérame en el Templete de la Tumba de Espadas, junto a la barandilla, al este de la estela. Ven sin compañía."
+
+msgid "寂莲卸了金饰，一幅薄纱从左肩斜斜绕下，收在胯旁。最后一串檀珠滑到指尖，她也不去戴回，任它随着呼吸轻晃。\n"
+msgstr "Jilian se ha quitado los adornos de oro; una gasa fina le baja en diagonal desde el hombro izquierdo y se recoge junto a la cadera. El último rosario de sándalo le ha resbalado hasta la punta de los dedos; ella no se lo vuelve a poner y lo deja mecerse con su respiración.\n"
+
+msgid "寂莲侧耳背立，手指轻搭在铜钟的乳钉之间。肩背一动，月光便沿着薄纱的边滑了下去。她闭着眼，唇边却有一点笑。\n"
+msgstr "Jilian, de espaldas, aguza el oído, con los dedos posados entre los clavos de adorno de la campana. A un movimiento de sus hombros, la luz de la luna se desliza por el borde de la gasa. Tiene los ojos cerrados y, sin embargo, un asomo de sonrisa en los labios.\n"
+
+msgid "谢照微赤足立在蒲团旁，一手拢起湿发，一手垂着铜罗盘。浅青薄绢系在左胯，发梢的水滴落在盘上。你瞧见她眼下那颗小痣，才发现她也一直瞧着你。\n"
+msgstr "Xie Zhaowei está descalza junto a los cojines: con una mano se recoge el cabello mojado y de la otra le cuelga la brújula de bronce. Lleva una seda fina, verde claro, anudada en la cadera izquierda; de la punta del cabello caen gotas sobre la brújula. Al fijarte en el lunar que tiene bajo el ojo, descubres que ella tampoco te quita los ojos de encima.\n"
+
+msgid "谢照微背身并起两指，在空中慢慢画了个圆。她一转腰，长发和浅青绢角便跟着荡开。指尖还差一寸才合拢，她却偏过头来，似笑非笑地等你接手。\n"
+msgstr "De espaldas, Xie Zhaowei junta dos dedos y traza despacio un círculo en el aire. Al girar la cintura, la cabellera y la punta de la seda verde claro se abren con ella. Le falta una pulgada para cerrar el círculo cuando ladea la cabeza y, con media sonrisa, espera a que lo cierres tú.\n"
+
+msgid "裴令仪倚着亭栏，抬手将鬓发挽到耳后。一幅银灰薄绡斜斜系在腰侧，风从绡底穿过。她静静等着，仿佛你连心跳都该收住。\n"
+msgstr "Apoyada en la barandilla, Pei Lingyi se recoge un mechón detrás de la oreja. Lleva una gasa gris plata anudada en diagonal a la cintura, y el viento pasa por debajo. Espera en silencio, como si tuvieras que acallar hasta los latidos.\n"
+
+msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
+msgstr "Pei Lingyi, de espaldas, apoya las manos en la barandilla de piedra, con los hombros abiertos. La cabellera y la gasa se alzan a la vez; ladea apenas la cabeza y el arete de jade verde deja de moverse.\n"
+
+msgid "兵部 · 修官道 · 闲人免进"
+msgstr "Ministerio de Guerra · camino real · prohibido el paso a curiosos"
