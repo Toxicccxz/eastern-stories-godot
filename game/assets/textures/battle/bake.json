@@ -50,6 +50,22 @@
 				"perform:nightrain"
 			]
 		},
+		"force": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"exert:recover",
+				"exert:refresh",
+				"exert:regenerate",
+				"exert:heal"
+			],
+			"accents": {
+				"exert:recover": "cf4a2e",
+				"exert:refresh": "5f9bd8",
+				"exert:regenerate": "e0b03c",
+				"exert:heal": "d9a441"
+			}
+		},
 		"kinds": {
 			"cell": 28,
 			"columns": 8,
@@ -126,7 +142,9 @@
 				"sign:forecast.favoured",
 				"sign:forecast.even",
 				"sign:forecast.unfavoured",
-				"sign:forecast.sure_loss"
+				"sign:forecast.sure_loss",
+				"sign:reason.alarm",
+				"sign:reason.chance"
 			],
 			"accents": {
 				"sign:condition.poison": "7d9a3c",
