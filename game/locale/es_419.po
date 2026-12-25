@@ -53588,7 +53588,7 @@ msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上�
 msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana; {N:se te|se le} aquieta el corazón y la traba que {N:te|lo|la} sujetaba se suelta."
 
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
-msgstr "Solo sirve cuando un enemigo te tiene bajo su control (un golpe pesado te hizo perder el equilibrio, te sellaron o te atraparon): gasta {cost} de Poder místico y te ahorra {beats} {#:turno ocupado|turnos ocupados}; si te quedaban menos de {beats}, te libera en el acto. No gasta turno; una vez por combate; no acorta los turnos ocupados que dejan tus propias técnicas"
+msgstr "Solo sirve cuando un enemigo te tiene bajo su control (un golpe pesado te hizo perder el equilibrio, te sellaron o te atraparon): gasta {cost} de Poder místico y te ahorra {beats} {#:turno ocupado|turnos ocupados}; si te quedaban menos de {beats}, te libera en el acto. No gasta turno; una vez por combate; no deshace los turnos ocupados que dejan tus propias técnicas"
 
 msgid "孤亭剑泣"
 msgstr "La espada llora sola"
