@@ -330,6 +330,20 @@ func _check_scene(tree: SceneTree) -> void:
 	# What the next steps lead to is lit by itself (StoryKeyTerms): the strip the quest sends them for.
 	var terms: Array[String] = hud.key_terms()
 	_check(not terms.is_empty() and not terms.has("白道长"), "the next steps' names, not who stands here: %s" % [terms])
+	# The map freed under a session still up (a suite that frees its map itself, a world coming
+	# down): the bars ask the session, which answers for a map that is gone; nothing is raised.
+	session.hold_scene(true)
+	for _i: int in 60:
+		hud.scene_bars._process(0.01)
+	here.hostilities._alert_zone = session.player_runtime().world_location().zone_id
+	here.hostilities._alert_left = 30.0
+	session.hold_scene(false)
+	hud.scene_bars._process(0.01)
+	_check(session.fight_nears() and hud.scene_bars.progress == 1.0, "the session answers for its map: a fight nears")
+	here.free()
+	for _i: int in 60:
+		hud.scene_bars._process(0.01)
+	_check(not session.fight_nears() and hud.scene_bars.progress == 0.0, "the map gone: no fight nears, the bars go: %s" % hud.scene_bars.progress)
 	session.free()
 	await _frames(tree, 2)
 
