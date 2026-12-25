@@ -15,3 +15,8 @@ var maximum: int = 0
 func _init(p_current: int = 0, p_maximum: int = 0) -> void:
 	current = p_current
 	maximum = p_maximum
+
+
+## The same pair on its own (CharacterRecoveryState.copy()).
+func copy() -> CharacterInternalResourceState:
+	return CharacterInternalResourceState.new(current, maximum)

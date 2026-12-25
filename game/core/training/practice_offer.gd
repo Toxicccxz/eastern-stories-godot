@@ -17,6 +17,10 @@ var basic: int = 0
 var ceiling: int = 0
 var short_of: StringName = &""
 
+## 练完是歇好的 (pacing training_ends_rested): the run is held beside a teacher and ends rested, so
+## the time told is all its rests' (set by the page that asks there).
+var ends_rested: bool = false
+
 var _state: CharacterState
 var _policy: PracticePolicy
 var _spot_percent: int = 100
@@ -69,4 +73,4 @@ static func of_skill(state: CharacterState, catalog: ContentCatalog, skill_id: S
 
 ## What the run to `target` comes to.
 func estimate(target: int) -> PracticeEstimate:
-	return PracticeEstimate.of(_state, use_id, target, _policy, _spot_percent, _pacing)
+	return PracticeEstimate.of(_state, use_id, target, _policy, _spot_percent, _pacing, -1, ends_rested and LearnEstimate.ends_rested(_pacing))

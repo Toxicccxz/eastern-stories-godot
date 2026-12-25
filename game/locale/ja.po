@@ -54725,3 +54725,30 @@ msgstr "兵"
 
 msgid "尘"
 msgstr "塵"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "潜在力を{count}消費。目標には届かない。"
+
+msgid "花 {count} 点潜能。"
+msgstr "潜在力は{count}。"
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "潜在力が足りない：{skills}はレベル{level}に届かない（レベルの最も低いものから上げる）。"
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "レベル{level}まで届く。潜在力は{count}。"
+
+msgid "花 %d 点潜能"
+msgstr "潜在力は%d"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "「{skill}」を充てました：{uses}。"
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "「{skill}」はまだ充てていません：{use}を切り替えると{resource}がなくなります。切り替えるなら「武学」のページで。"
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "期限付きの頼み事を抱えていて休めません。今回は休まずにできるところまでです。"
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "喉がからからで、休んでも元気が戻りません。今回は休まずにできるところまでです。"

@@ -222,8 +222,10 @@ func disable(use_id: StringName) -> bool:
 ## practice <use>. necromancy.c's may conjure an NPC instead (PracticeConjuring): it comes
 ## beside the player and kill_ob()s them, who fight back (me->fight(bug)). `quiet` (a
 ## continuous run's step, PlayerTrainingRun) keeps the lines in last_lines only; a
-## conjuring's lines open the fight and are always told.
-func practice(use_id: StringName, quiet: bool = false, preview: bool = false) -> PracticeResult:
+## conjuring's lines open the fight and are always told. `beside_teacher` (a run held on a
+## teacher's page; DECISIONS「跟师父学不看手里拿什么」, pacing teacher_lends_hand): valid_learn()
+## and practice_skill() do not ask what the hands hold.
+func practice(use_id: StringName, quiet: bool = false, preview: bool = false, beside_teacher: bool = false) -> PracticeResult:
 	if not available():
 		return null
 	var state: CharacterState = _state()
@@ -231,10 +233,14 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false) ->
 	var standing: NpcRuntimeState = standing_conjured()
 	var location: WorldLocationState = _session.player_runtime().world_location()
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
+	var lent: bool = beside_teacher and GameContent.catalog().pacing().teacher_lends_hand
+	var policy: PracticePolicy = null if special == null else special.practice_policy()
+	if lent and policy != null:
+		policy = policy.hands_lent()
 	var result: PracticeResult = PracticeService.practice(
 		state, use_id,
-		null if special == null else special.practice_policy(),
-		null if special == null else _learn_policies.policy_for(special.skill_id),
+		policy,
+		null if special == null else (SkillLearnPolicyRegistry.known(true) if lent else _learn_policies).policy_for(special.skill_id),
 		_fighting(), true, _effects(), _session.world_interaction_random_source().legacy_random,
 		"" if standing == null else standing.definition().display_name,
 		location != null and GameContent.catalog().zone_has_water(location.zone_id),
@@ -251,8 +257,8 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false) ->
 
 
 ## What practice <use> would do now, nothing changed (PracticeService's preview), or null.
-func preview_practice(use_id: StringName) -> PracticeResult:
-	return practice(use_id, true, true)
+func preview_practice(use_id: StringName, beside_teacher: bool = false) -> PracticeResult:
+	return practice(use_id, true, true, beside_teacher)
 
 
 ## practice <use> now would only add progress already full (PracticeService.weak_progress_full()).

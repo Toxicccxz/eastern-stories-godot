@@ -51,6 +51,9 @@ var joined: String = ""
 var refusals: Dictionary[String, int] = {}
 var spars: int = 0
 var spar_wins: int = 0
+## The world's own random stream (lessons, practice, chat) seeded with this in place of the
+## session's own; 0 leaves it. Set before start().
+var world_seed: int = 0
 const THRESHOLDS: Array[int] = [150, 400, 1001, 2500]
 
 
@@ -66,6 +69,8 @@ func start(seed: int, gender: StringName = CharacterState.GENDER_MALE) -> bool:
 	session.combat_seed = 7000 + seed
 	session.deterministic_npc_seed = true
 	session.deterministic_world_interaction_seed = true
+	if world_seed != 0:
+		session.world_interaction_seed = world_seed
 	BattlePace.manual_turns = false
 	tree.root.add_child(session)
 	for frame: int in 4:

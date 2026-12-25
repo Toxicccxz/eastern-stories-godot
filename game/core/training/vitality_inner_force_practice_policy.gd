@@ -41,6 +41,20 @@ func refuses_weapon(character: CharacterStateType) -> bool:
 	)
 
 
+func hands_lent() -> PracticePolicy:
+	if required_weapon_skill_type.is_empty():
+		return self
+	var lent := VitalityInnerForcePracticePolicy.new(skill_id, required_vitality, vitality_cost, required_inner_force, inner_force_cost)
+	lent.conjuring = conjuring
+	lent.needs_water = needs_water
+	lent.required_spirit = required_spirit
+	lent.spirit_cost = spirit_cost
+	lent.required_mana = required_mana
+	lent.mana_cost = mana_cost
+	lent.spirit_first = spirit_first
+	return lent
+
+
 ## stormdance.c: sen at least `required`, then `cost` of it spent.
 func with_spirit(required: int, cost: int) -> VitalityInnerForcePracticePolicy:
 	required_spirit = required

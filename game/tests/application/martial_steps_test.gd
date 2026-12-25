@@ -122,7 +122,7 @@ func _do(state: CharacterState, chart: MartialChart, step: MartialSteps.Step, wo
 					teacher = _catalog().npc(teacher_id)
 			if teacher == null:
 				return "nobody by that name teaches it"
-			var learned: LearnResult = LearnService.learn(state, NpcTeacher.at_hand(teacher, item.id, worn), skill, MartialSteps.rules().policy_for(item.id))
+			var learned: LearnResult = LearnService.learn(state, NpcTeacher.at_hand(teacher, item.id, worn), skill, MartialSteps.lesson_rules(_catalog().pacing()).policy_for(item.id))
 			if learned.failure_reason != LearnResult.FailureReason.NONE or learned.completion not in [LearnResult.Completion.PROGRESSED, LearnResult.Completion.LEVEL_INCREASED]:
 				return "learn.c: %s %s" % [LearnResult.FailureReason.find_key(learned.failure_reason), LearnResult.Completion.find_key(learned.completion)]
 			state.skills.set_raw_level(item.id, maxi(state.skills.raw_level(item.id), item.level + 1))
@@ -168,7 +168,7 @@ func _refusal_now(state: CharacterState, chart: MartialChart, step: MartialSteps
 			if not asked.success:
 				return "practice.c"
 	for teacher: StringName in item.teachers:
-		var asked: LearnResult = LearnPreview.next(state, NpcTeacher.at_hand(_catalog().npc(teacher), item.id, worn), _catalog().skill(item.id), MartialSteps.rules().policy_for(item.id))
+		var asked: LearnResult = LearnPreview.next(state, NpcTeacher.at_hand(_catalog().npc(teacher), item.id, worn), _catalog().skill(item.id), MartialSteps.lesson_rules(_catalog().pacing()).policy_for(item.id))
 		if asked.failure_reason != LearnResult.FailureReason.NONE:
 			return "learn.c"
 	return ""
@@ -236,10 +236,15 @@ func _the_sword_waits_for_force() -> void:
 	_check(way.has("向柳淳风请教封山派内功：封山剑法要内力上限 50") and way.has("打坐：封山剑法要内力上限 50"), "then the 内功心法 and 打坐: %s" % [way])
 	_check(way.any(func(line: String) -> bool: return line.begins_with("激发封山派内功：")), "and 激发 between them: %s" % [way])
 	_check(way.back() == "向柳淳风请教封山剑法：你还没学过", "at last 封山剑法 itself, and he teaches it: %s" % [way])
-	# The sword put away: said, not left out.
+	# The sword put away: he teaches it all the same (DECISIONS「跟师父学不看手里拿什么」) …
 	_hold(state, &"")
 	var asks: Array[MartialSteps.Step] = MartialChart.of(state, _catalog()).next_steps(9).filter(func(s: MartialSteps.Step) -> bool: return s.key == "skill:fonxansword")
-	_check(asks.size() == 1 and not asks[0].ready and asks[0].told() == "向柳淳风请教封山剑法：你必须先找一把剑才能练剑法", "no sword in hand: %s" % [_told(asks)])
+	_check(asks.size() == 1 and asks[0].ready and asks[0].told() == "向柳淳风请教封山剑法：你还没学过", "no sword in hand: the lesson asks none: %s" % [_told(asks)])
+	# … and by valid_learn()'s own rule it is said, not left out.
+	var kept: Array[bool] = TestTeaching.use(true, true, false, true)
+	asks = MartialChart.of(state, _catalog()).next_steps(9).filter(func(s: MartialSteps.Step) -> bool: return s.key == "skill:fonxansword")
+	_check(asks.size() == 1 and not asks[0].ready and asks[0].told() == "向柳淳风请教封山剑法：你必须先找一把剑才能练剑法", "ES2: no sword in hand: %s" % [_told(asks)])
+	TestTeaching.restore(kept)
 
 
 ## 封山剑法 is only practised with 封山派内功 on. In place of another 内功 that change empties the 内力 there

@@ -62,10 +62,21 @@ class Estimate:
 	var lessons: int = 0
 	var practices: int = 0
 	var minutes: int = 0
+	## The rests the run takes as reckoned step by step (the one it ends with too, where it ends
+	## rested).
+	var rests: int = 0
 	## The potential set aside likely gives out before the level aimed at.
 	var short: bool = false
 	## Skill ID -> &"force" / &"mana" where that gives out before its practice is done.
 	var short_of: Dictionary[StringName, StringName] = {}
+	## The levels and the potential are the run's own to the point (lessons that draw nothing,
+	## counted on a stand-in: `trials`, for a run whose rests are sure, that needs none or has
+	## none to take); the page says them without 大约.
+	var exact: bool = false
+	## The run has no rest to take and ends where 精, 气 or 神 gives out, short of what was asked;
+	## `bar`: why it has none, a TrainingLines message for the slip ("" unsaid).
+	var tired: bool = false
+	var bar: String = ""
 
 
 ## One skill of a run that was made: where it stood and stands (level, learning progress).
@@ -119,6 +130,10 @@ var lead_id: StringName = &""
 var members: Array[Member] = []
 ## The potential at hand.
 var potential: int = 0
+## 请教一页 一 (DECISIONS「请教的价钱是准的」): () -> a fresh LessonTrial of this teacher's lessons
+## for this student (TeacherService.lesson_trial()); with pacing learn_steady_gain estimate() counts
+## the lessons on it instead of reckoning them from the average. Not set: the average, as before.
+var trials: Callable = Callable()
 
 var _state: CharacterState
 var _pacing: PacingDefinition
@@ -233,15 +248,16 @@ func first_target(step: int) -> int:
 
 ## The potential at hand likely pays for all of it (a `whole` path is offered only then).
 func covered() -> bool:
-	return not estimate(top(), potential).short
+	return not estimate(top(), potential, true).short
 
 
 ## The skill the next lesson is for with the skills at `levels` (skill ID -> level) and `target`
-## aimed at: the lowest still short of it and of what this teacher gives; null for none.
-func next_lesson(levels: Dictionary[StringName, int], target: int) -> Member:
+## aimed at: the lowest still short of it and of what this teacher gives; null for none. `but`:
+## skills left out (an estimate's: those a lesson gave nothing to).
+func next_lesson(levels: Dictionary[StringName, int], target: int, but: Array[StringName] = []) -> Member:
 	var next: Member = null
 	for entry: Member in members:
-		if entry.how != How.LEARN or entry.closed:
+		if entry.how != How.LEARN or entry.closed or but.has(entry.skill_id):
 			continue
 		var level: int = levels.get(entry.skill_id, entry.level)
 		if level >= mini(target, entry.ceiling):
@@ -260,46 +276,111 @@ func practices() -> Array[Member]:
 	return out
 
 
-## What a run to `target` with at most `budget` potential likely comes to.
-func estimate(target: int, budget: int) -> Estimate:
+## What a run to `target` with at most `budget` potential comes to: counted lesson by lesson on a
+## stand-in where lessons draw nothing (`trials`, pacing learn_steady_gain: the run's own numbers),
+## else reckoned from learn.c's average (likely numbers). `rests_aside`: what the potential pays
+## for, whether or not the run has a rest to take now (covered()).
+func estimate(target: int, budget: int, rests_aside: bool = false) -> Estimate:
 	var told := Estimate.new()
 	var progress: Dictionary[StringName, float] = {}
 	for entry: Member in members:
 		told.levels[entry.skill_id] = entry.level
 		progress[entry.skill_id] = float(_state.skills.learned_progress(entry.skill_id))
 	var purse: int = clampi(budget, 0, potential)
+	var trial: LessonTrial = trials.call() as LessonTrial if _pacing.learn_steady_gain and trials.is_valid() else null
+	if trial != null and rests_aside:
+		trial.resting = LessonTrial.Rests.SURE
+	# A run with no rest to take (PlayerPlanRun: it ends at the first step it cannot pay).
+	var unrested: bool = trial != null and trial.resting == LessonTrial.Rests.NONE
+	# The run's rests, reckoned step by step: with 练完是歇好的 the time is all of theirs.
+	var rested: bool = LearnEstimate.ends_rested(_pacing) and not unrested
+	var ledger: RestLedger = null if unrested else RestLedger.of(_state, _pacing)
+	if trial != null:
+		trial.ledger = ledger
 	var essence: int = 0
 	var dearest: int = 0
+	var stuck: Array[StringName] = []
 	while true:
-		var next: Member = next_lesson(told.levels, target)
+		var next: Member = next_lesson(told.levels, target, stuck)
 		if next == null:
 			break
-		dearest = maxi(dearest, next.cost)
 		var level: int = told.levels[next.skill_id]
+		if trial != null:
+			# The run's own step (PlayerPlanRun): lessons of the lowest skill until its next level
+			# or the end of the potential set aside.
+			var left: int = purse - told.lessons
+			var given: int = trial.take_to(next.skill_id, level + 1, left)
+			told.lessons += given
+			if trial.student.skills.raw_level(next.skill_id) > level:
+				told.levels[next.skill_id] = level + 1
+			elif trial.tired:
+				told.tired = true
+				break
+			elif given >= left:
+				told.short = true
+				break
+			else:
+				# A lesson gave nothing (its own refusal): the run leaves this skill there.
+				stuck.append(next.skill_id)
+			continue
+		dearest = maxi(dearest, next.cost)
 		# improve_skill(): the level comes once the progress is over its square.
 		var needed: int = maxi(1, ceili((float((level + 1) * (level + 1)) + 1.0 - progress[next.skill_id]) / next.gain))
 		var taken: int = mini(needed, purse - told.lessons)
 		told.lessons += taken
-		essence += taken * (next.cost * 2 if level == 0 else next.cost)
+		var each: int = next.cost * 2 if level == 0 else next.cost
+		essence += taken * each
+		if ledger != null:
+			ledger.pay(Vector3i(each, 0, 0), Vector3i(each + 1, 0, 0), taken)
 		if taken < needed:
 			told.short = true
 			break
 		told.levels[next.skill_id] = level + 1
 		progress[next.skill_id] = 0.0
-	told.minutes = LearnEstimate.rest_minutes(_state, maxi(0, essence - _state.essence.current), _pacing, dearest)
+	if trial != null:
+		essence = trial.essence
+		dearest = trial.dearest
+	if not rested and not unrested:
+		told.minutes = LearnEstimate.run_minutes(_state, essence, dearest, _pacing)
 	# A wound is mended once, in the run's first rest.
 	var mended: bool = told.minutes > 0
-	if mended:
-		told.minutes += LearnEstimate.mend_minutes(_state, _pacing)
+	# The practices find the skills as the lessons left them.
+	var after: CharacterState = _state if trial == null else trial.student
+	# With no rest to take, the 气 and 神 the practices before left.
+	var at_hand: Vector2i = Vector2i(after.vitality.current, after.spirit.current) if unrested else Vector2i(-1, -1)
 	for entry: Member in practices():
+		if told.tired:
+			break
 		var basic: int = told.levels.get(entry.practice_use, _state.skills.raw_level(entry.practice_use))
-		var practice: PracticeEstimate = PracticeEstimate.of(_state, entry.practice_use, target, entry.practice_policy, entry.spot_percent, _pacing, basic)
+		var practice: PracticeEstimate = PracticeEstimate.of(after, entry.practice_use, target, entry.practice_policy, entry.spot_percent, _pacing, basic, false, at_hand)
 		told.levels[entry.skill_id] = maxi(entry.level, practice.level)
 		told.practices += practice.count
-		told.minutes += practice.minutes - (practice.mend if mended else 0)
-		mended = mended or practice.mend > 0
 		if not practice.short_of.is_empty():
 			told.short_of[entry.skill_id] = practice.short_of
+		var paid := entry.practice_policy as VitalityInnerForcePracticePolicy
+		if unrested:
+			told.tired = practice.tired
+			if paid != null:
+				at_hand -= Vector2i(paid.vitality_cost, paid.spirit_cost) * practice.count
+			continue
+		if paid != null:
+			ledger.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), practice.count)
+		if rested:
+			continue
+		told.minutes += practice.minutes - (practice.mend if mended else 0)
+		mended = mended or practice.mend > 0
+	if unrested:
+		# The steps what is at hand pays, and no time: the run's own.
+		told.exact = true
+		told.bar = trial.bar if told.tired else ""
+		return told
+	# A run that cannot be sure of its rests is the trial's own only while it needs none.
+	told.exact = trial != null and (trial.resting == LessonTrial.Rests.SURE or ledger.rests == 0)
+	if rested:
+		if told.lessons + told.practices > 0:
+			ledger.finish()
+		told.minutes = ledger.minutes(_pacing)
+	told.rests = ledger.rests
 	return told
 
 

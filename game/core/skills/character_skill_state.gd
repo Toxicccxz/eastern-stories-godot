@@ -22,6 +22,17 @@ func _init() -> void:
 	_loadout = SkillLoadoutType.new()
 
 
+## The same skills, learning progress and mapping on their own (CharacterState.stand_in()).
+func copy() -> CharacterSkillState:
+	var other := CharacterSkillState.new()
+	other._raw_levels = _raw_levels.duplicate()
+	other._learned_progress = _learned_progress.duplicate()
+	other._has_skills_mapping = _has_skills_mapping
+	other._has_learned_mapping = _has_learned_mapping
+	other._loadout = _loadout.copy()
+	return other
+
+
 func set_raw_level(skill_id: StringName, level: int) -> void:
 	_has_skills_mapping = true
 	_raw_levels[skill_id] = level
@@ -193,6 +204,11 @@ static func shared_improvement(amount: int, base_spirituality: int, learning: in
 ## The skill has a learning-progress entry (improve_skill() adds it; a death may take it away).
 func has_learned_progress(skill_id: StringName) -> bool:
 	return _learned_progress.has(skill_id)
+
+
+## The skills with a learning-progress entry: what improve_skill() shares a gain among.
+func learning_count() -> int:
+	return _learned_progress.size()
 
 
 ## Deterministic improve_skill() transition. The caller supplies the legacy

@@ -105,6 +105,16 @@ extends RefCounted
 ##   before): the player watches the rests and presses again at every level.
 ## - school_board (练功 一; DECISIONS「师门管茶饭」): resting by one's own master (or one who teaches
 ##   for one's family) uses up no food or water and asks for none. false: ES2's hunger and thirst.
+## - learn_steady_gain (请教一页 一; DECISIONS「请教的价钱是准的」): a lesson adds the average of learn.c's
+##   draw instead of the draw (LearnService.steady_amount()), so what a run costs can be said to the
+##   point beforehand. false (ES2): random(int + exp / …) each lesson.
+## - learned_art_enables (DECISIONS「学会就用上」): a school's art learned from a teacher (level 0 to 1)
+##   is enabled on the uses it serves that stand empty (LearnedArt). false (ES2): the player enables it.
+## - teacher_lends_hand (DECISIONS「跟师父学不看手里拿什么」): lessons, and practice beside a teacher, do
+##   not ask what is in the student's hands (valid_learn()'s and practice_skill()'s weapon checks).
+##   false (ES2): a sword art wants a sword in hand, a fist art empty hands.
+## - training_ends_rested (DECISIONS「练完是歇好的」): a run beside a teacher that went its way ends
+##   with a rest to full (the same 歇到回满). false: it ends as its last step left the player.
 ## - exp_gates (势力线第三批 绝尘 A; DECISIONS「绝尘的经验门槛」): {gate: combat_exp}, a named experience gate's
 ##   threshold. A check of ported content that names its gate (`exp_gate`: an exit rule's
 ##   combat_exp_below, a master's apprentice check of combat_exp) asks this many instead of its ES2
@@ -197,6 +207,10 @@ var _rest_limit_seconds: int = 0
 var _training_auto_rest: bool = false
 var _training_settle: bool = false
 var _school_board: bool = false
+var _learn_steady_gain: bool = false
+var _learned_art_enables: bool = false
+var _teacher_lends_hand: bool = false
+var _training_ends_rested: bool = false
 var _exp_gates: Dictionary[StringName, int] = {}
 var _milestone_stage_headroom: int = -1
 var _bounty_ceiling_percent: int = 0
@@ -392,6 +406,22 @@ var training_settle: bool:
 var school_board: bool:
 	get:
 		return _school_board
+## A lesson adds learn.c's average, not its draw (false: ES2's draw).
+var learn_steady_gain: bool:
+	get:
+		return _learn_steady_gain
+## An art learned from a teacher is enabled on its empty uses (false: the player enables it).
+var learned_art_enables: bool:
+	get:
+		return _learned_art_enables
+## Lessons and practice beside a teacher do not ask what the hands hold (false: ES2's checks).
+var teacher_lends_hand: bool:
+	get:
+		return _teacher_lends_hand
+## A run beside a teacher that went its way ends with a rest to full.
+var training_ends_rested: bool:
+	get:
+		return _training_ends_rested
 ## The named experience gates (`exp_gates`; empty when left out: ES2's own thresholds).
 var exp_gates: Dictionary[StringName, int]:
 	get:
@@ -457,6 +487,7 @@ func copy() -> PacingDefinition:
 	record.with_coach(_coach_travel, _coach_fare_base, _coach_fare_per_leg, _coach_minutes_per_leg)
 	record.with_rest(_rest_world_scale, _rest_limit_seconds, _training_auto_rest)
 	record.with_school(_training_settle, _school_board)
+	record.with_teaching(_learn_steady_gain, _learned_art_enables, _teacher_lends_hand, _training_ends_rested)
 	record.with_exp_gates(_exp_gates)
 	record.with_milestone_stage_headroom(_milestone_stage_headroom)
 	record.with_bounty_ceiling(_bounty_ceiling_percent)
@@ -521,6 +552,16 @@ func with_rest(world_scale: int, limit_seconds: int, auto_rest: bool) -> PacingD
 func with_school(settle: bool, board: bool) -> PacingDefinition:
 	_training_settle = settle
 	_school_board = board
+	return self
+
+
+## This record with how a teacher teaches (请教一页 一): lessons at learn.c's average, a learned art
+## taken up, no hand check beside a teacher, a run ending rested (tests, and from_record()).
+func with_teaching(steady_gain: bool, art_enables: bool, lends_hand: bool, ends_rested: bool) -> PacingDefinition:
+	_learn_steady_gain = steady_gain
+	_learned_art_enables = art_enables
+	_teacher_lends_hand = lends_hand
+	_training_ends_rested = ends_rested
 	return self
 
 
@@ -724,6 +765,10 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 	)
 	definition.with_rest(reader.integer("rest_world_scale", 0), reader.integer("rest_limit_seconds", 0), reader.boolean("training_auto_rest", false))
 	definition.with_school(reader.boolean("training_settle", false), reader.boolean("school_board", false))
+	definition.with_teaching(
+		reader.boolean("learn_steady_gain", false), reader.boolean("learned_art_enables", false),
+		reader.boolean("teacher_lends_hand", false), reader.boolean("training_ends_rested", false),
+	)
 	var gates: Dictionary[StringName, int] = {}
 	if reader.has("exp_gates"):
 		var named: Dictionary[String, int] = reader.integer_map("exp_gates")
@@ -812,4 +857,6 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 		reader.fail("training_auto_rest", "a run that rests by itself needs 歇到回满 (rest_world_scale)")
 	if definition._training_settle and not definition._training_auto_rest:
 		reader.fail("training_settle", "a run settled at once rests by itself (training_auto_rest)")
+	if definition._training_ends_rested and not definition._training_auto_rest:
+		reader.fail("training_ends_rested", "a run that ends rested rests by itself (training_auto_rest)")
 	return definition

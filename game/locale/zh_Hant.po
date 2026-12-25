@@ -55035,3 +55035,30 @@ msgstr "當鋪"
 msgctxt "sign"
 msgid "驿站"
 msgstr "驛站"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "「{skill}」用上了：{uses}。"
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "「{skill}」還沒用上：換{use}會把{resource}清零。想換，去武學頁。"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "花 {count} 點潛能，還到不了目標。"
+
+msgid "花 {count} 点潜能。"
+msgstr "花 {count} 點潛能。"
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "潛能不夠：{skills}到不了 {level} 級（先補等級最低的）。"
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "到 {level} 級，花 {count} 點潛能。"
+
+msgid "花 %d 点潜能"
+msgstr "花 %d 點潛能"
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "身上有限時的差事，歇不得：這一趟只練到不用歇為止。"
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "口乾舌燥，歇不回來：這一趟只練到不用歇為止。"

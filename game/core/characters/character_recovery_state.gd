@@ -34,3 +34,8 @@ func _init(
 	atman = p_atman if p_atman != null else CharacterInternalResourceStateType.new()
 	food = p_food
 	water = p_water
+
+
+## The same 内力, 法力, 灵力, food and water on their own (CharacterState.stand_in()).
+func copy() -> CharacterRecoveryState:
+	return CharacterRecoveryState.new(inner_force.copy(), mana.copy(), atman.copy(), food, water)

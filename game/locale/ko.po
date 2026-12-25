@@ -54737,3 +54737,30 @@ msgstr "병"
 
 msgid "尘"
 msgstr "진"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "잠재력 {count} 소모. 목표에 못 미침."
+
+msgid "花 {count} 点潜能。"
+msgstr "잠재력 {count}."
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "잠재력이 모자랍니다: {skills}은(는) {level}급에 못 미칩니다(등급이 가장 낮은 것부터 올립니다)."
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "{level}급까지 오릅니다. 잠재력 {count}."
+
+msgid "花 %d 点潜能"
+msgstr "잠재력 %d"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "“{skill}”을(를) 적용했습니다: {uses}."
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "“{skill}”은(는) 아직 적용하지 않았습니다: {use}을(를) 바꾸면 {resource}이(가) 0이 됩니다. 바꾸려면 무학 탭에서 하십시오."
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "기한 있는 일감을 맡고 있어 쉴 수 없습니다. 이번에는 쉬지 않고 할 수 있는 데까지만 합니다."
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "입이 바싹 말라 쉬어도 기력이 돌아오지 않습니다. 이번에는 쉬지 않고 할 수 있는 데까지만 합니다."

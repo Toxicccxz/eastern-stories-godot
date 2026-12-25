@@ -4,6 +4,9 @@ extends RefCounted
 ## 武学 page drives enable.c, exercise.c, practice.c, selflearn.c and study.c through
 ## its buttons, anywhere outside a fight; 柳淳风 teaches force, 封山派内功, 封山剑法
 ## and 基本招架 with valid_learn()'s own refusals; the state survives Save/Continue.
+## The page's own 激发 and the arts' own rule for the hands are what is pinned here, so the lessons
+## are taken as ES2 gives them (TestTeaching: nothing put to use by itself, no hand lent); what a
+## teacher's lesson does in the game is lessons_as_told_test's.
 ## TEST-ONLY fixtures, each marked where used: gin/sen refills between lessons,
 ## combat experience to learn past level 2, force skill 5 and max_force 49 (an hour
 ## of exercise), the silk jacket and the old book put into the pack.
@@ -21,6 +24,7 @@ var _school: TeacherService
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	var teaching: Array[bool] = TestTeaching.use(true, false, false, true)
 	_session = Work.create_session(tree)
 	await tree.process_frame
 	await _to_snow(tree)
@@ -45,6 +49,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_a_master_gone()
 	_session.free()
 	await tree.process_frame
+	TestTeaching.restore(teaching)
 	return {"assertions": _count, "failures": _failures}
 
 

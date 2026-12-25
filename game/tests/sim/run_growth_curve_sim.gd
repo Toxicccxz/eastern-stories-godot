@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Opt-in report of the growth curve (GrowthCurveSim), for the plan that sets 历练, rest and the
 ## regions' recommended_exp. Never an autoload; tests/ is not in a release:
-## <godot> --headless --fixed-fps 60 --path game --script res://tests/sim/run_growth_curve_sim.gd -- [start=main|exploring|<exp>] [seed=<n>] [force=<percent of the bottleneck>] [self] [quest=<percent>|<chapter>:<percent>[,...]] [extra=<chapter>:<percent>[,...]] [recommended=<region>:<exp>[,...]] [rest=<scale>] [auto] [path] [lessons] [potential=<percent>]
+## <godot> --headless --fixed-fps 60 --path game --script res://tests/sim/run_growth_curve_sim.gd -- [start=main|exploring|<exp>] [seed=<n>] [force=<percent of the bottleneck>] [self] [quest=<percent>|<chapter>:<percent>[,...]] [extra=<chapter>:<percent>[,...]] [recommended=<region>:<exp>[,...]] [rest=<scale>] [auto] [path] [lessons] [potential=<percent>] [es2_lessons] [world_seed=<n>]
 ## `start`: where the first two hours leave the player (StoryArrival's MAIN_START 1000 or
 ## EXPLORING_START 2500, or a number).
 ## `force`: 打坐 after each chapter to this percent of exercise.c's bottleneck (default 100;
@@ -17,6 +17,11 @@ extends SceneTree
 ## `auto`: the runs rest by themselves (成长曲线 B, pacing training_auto_rest): stops only at levels,
 ## feel training_auto_step_ms a step, rests at pacing rest_world_scale with no press.
 ## `path`: the exp path only, no training (fast).
+## `es2_lessons`: 请教一页 一's rules off (TestTeaching.es2(): a lesson's gain is learn.c's draw again),
+## the run the game's own is compared with: several ES2 runs differ by a level among themselves,
+## and the game's own stays within a level of them (DECISIONS「请教的价钱是准的」). `world_seed`: the
+## stream those draws come from (`seed` moves only the fights and the residents), for several ES2
+## runs to compare with.
 ## Prints one row per chapter on arriving there: exp, potential, the seven skills' raw levels,
 ## max_force and its bottleneck, 气 / 精 / 神, the steps and stops of training so far, the world
 ## minutes waited and the real minutes with 歇到回满 and standing it out.
@@ -49,6 +54,10 @@ func _run() -> void:
 			sim.auto = true
 		elif arg == "path":
 			sim.train_between = false
+		elif arg == "es2_lessons":
+			TestTeaching.es2()
+		elif arg.begins_with("world_seed="):
+			sim.world_seed = int(arg.substr(11))
 		elif arg == "lessons":
 			sim.practise = false
 		elif arg.begins_with("potential="):

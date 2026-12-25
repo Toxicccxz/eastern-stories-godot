@@ -33,3 +33,10 @@ func _init(
 	score = p_score
 	kills = p_kills
 	berserk_warned = p_berserk_warned
+
+
+## The same numbers on their own (CharacterState.stand_in()).
+func copy() -> CharacterProgressionState:
+	var other := CharacterProgressionState.new(combat_experience, potential, potential_spent, score, kills, berserk_warned)
+	other.gain_carry = gain_carry
+	return other

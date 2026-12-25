@@ -16,6 +16,9 @@ var last_colored: Array[ColoredLine] = []
 ## 练功 四 (DECISIONS「入门的一问」): the family's question a lesson just called for, told with the
 ## next thing said (take_word()); not saved: a lesson and its telling are one stretch of play.
 var _question: FamilyQuestion
+## 学会就用上 (DECISIONS「学会就用上」): what the last lesson put to use (null: nothing), for the one
+## that tells it (request_learn() itself, or the run a quiet lesson belongs to).
+var last_taken_up: LearnedArt
 
 
 func bind_npc(p_map: WorldMapController, p_npc: NpcRuntimeState) -> void:
@@ -251,6 +254,7 @@ func cancel_apprentice() -> NpcApprenticeship.Outcome:
 func request_learn(skill_id: StringName, quiet: bool = false) -> LearnResult:
 	last_lines = []
 	last_colored = []
+	last_taken_up = null
 	var catalog: ContentCatalog = GameContent.catalog()
 	var random: WorldInteractionRandomSource = map.world_interaction_random_source()
 	if not teachable_skills().has(skill_id) or not can_teach() or random == null:
@@ -259,14 +263,20 @@ func request_learn(skill_id: StringName, quiet: bool = false) -> LearnResult:
 		return last_learn
 	var player: WorldPlayerRuntimeState = map.player_runtime()
 	var context: TeachingContext = NpcTeacher.context(npc, skill_id, true, player.relationship.is_fighting(), random, _worn_armor_types())
-	var registry := SkillLearnPolicyRegistry.new()
-	registry.register_known_legacy_policies()
 	var skill: SkillDefinition = catalog.skill(skill_id)
 	var level_before: int = player.state.skills.raw_level(skill_id)
-	last_learn = LearnService.learn(player.state, context, skill, registry.policy_for(skill_id), map.encounter_skill_effect_registry(), random)
+	last_learn = LearnService.learn(
+		player.state, context, skill, learn_policies().policy_for(skill_id), map.encounter_skill_effect_registry(), random,
+		catalog.pacing().learn_steady_gain,
+	)
 	_note_question(player.state, skill_id, level_before)
 	var respect: String = RankWords.query_respect(player.state.gender, player.facts.age, player.state.affiliation.class_id)
 	var lines: Array[ColoredLine] = LearnLines.colored(last_learn, display_name(), skill, player.state, context, respect)
+	# 学会就用上: the skill's first level puts to use what waited for it.
+	if catalog.pacing().learned_art_enables and level_before == 0 and player.state.skills.raw_level(skill_id) > 0:
+		last_taken_up = LearnedArt.take_up(player.state, catalog, skill)
+		if not quiet:
+			lines.append_array(TrainingLines.taken_up(last_taken_up))
 	if quiet:
 		last_colored = lines
 		last_lines = ColoredLine.texts(lines)
@@ -314,10 +324,70 @@ func quote(skill_id: StringName) -> LearnQuote:
 	if not teachable_skills().has(skill_id) or not can_teach() or map.world_interaction_random_source() == null:
 		return null
 	var player: WorldPlayerRuntimeState = map.player_runtime()
-	var context: TeachingContext = NpcTeacher.context(npc, skill_id, true, player.relationship.is_fighting(), WorldInteractionRandomSource.new(), _worn_armor_types())
-	var registry := SkillLearnPolicyRegistry.new()
-	registry.register_known_legacy_policies()
-	return LearnQuote.of(player.state, context, GameContent.catalog().skill(skill_id), registry.policy_for(skill_id))
+	return LearnQuote.of(player.state, trial_context(skill_id), GameContent.catalog().skill(skill_id), learn_policies().policy_for(skill_id))
+
+
+## valid_learn() as this teacher's lessons ask it: every skill's own rule, but for what the hands
+## hold where the teacher lends a hand (pacing teacher_lends_hand; DECISIONS「跟师父学不看手里拿什么」).
+static func learn_policies() -> SkillLearnPolicyRegistry:
+	return SkillLearnPolicyRegistry.known(GameContent.catalog().pacing().teacher_lends_hand)
+
+
+## The facts a lesson of `skill_id` is asked with when nothing is to change: the recognition
+## policy draws its refusal line, so its random source is one of its own, not the world's.
+func trial_context(skill_id: StringName) -> TeachingContext:
+	var player: WorldPlayerRuntimeState = map.player_runtime()
+	return NpcTeacher.context(npc, skill_id, true, player.relationship.is_fighting(), WorldInteractionRandomSource.new(), _worn_armor_types())
+
+
+## This teacher's lessons to take on a stand-in of the player (LessonTrial; DECISIONS「请教的价钱
+## 是准的」), a fresh one each time; null when he cannot be asked now.
+func lesson_trial() -> LessonTrial:
+	if not can_teach() or map.world_interaction_random_source() == null:
+		return null
+	var catalog: ContentCatalog = GameContent.catalog()
+	var taught: Array[StringName] = teachable_skills()
+	var trial := LessonTrial.new(map.player_runtime().state, catalog, learn_policies(), map.encounter_skill_effect_registry(), func(skill_id: StringName) -> TeachingContext:
+		return trial_context(skill_id) if taught.has(skill_id) else null)
+	trial.enables = catalog.pacing().learned_art_enables
+	_say_rests(trial)
+	return trial
+
+
+## How a run beside this teacher rests where a step cannot be paid (PlayerTrainingRun._rest()),
+## for the trial that stands for it. No rest to take: 自动歇 off or not offered, a timed errand
+## holding it back (TrainingRun.rest_held_back()), no water and no board (RestRules.refusal()).
+## Sure: the school's own board feeds the rest (WorldSessionController.school_feeds()); else it
+## lasts while the water does.
+func _say_rests(trial: LessonTrial) -> void:
+	var session: WorldSessionController = map.session
+	if session == null:
+		return
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var state: CharacterState = map.player_runtime().state
+	var fed: bool = session.school_feeds()
+	trial.resting = LessonTrial.Rests.NONE
+	if not pacing.training_auto_rest or not WorldSessionController.rest_offered():
+		return
+	if TrainingRun.rest_held_back(state):
+		trial.bar = TrainingLines.SLIP_TASK_TIME
+	elif not RestRules.can_recover(state, fed):
+		trial.bar = TrainingLines.SLIP_THIRSTY
+	else:
+		trial.resting = LessonTrial.Rests.SURE if fed else LessonTrial.Rests.LIKELY
+
+
+## What a run of lessons in `skill_id` to level `target` with at most `budget` potential comes
+## to, told beforehand (LearnEstimate): counted on a stand-in where lessons draw nothing (pacing
+## learn_steady_gain: the run's own numbers), else reckoned from learn.c's average.
+func estimate_learn(skill_id: StringName, target: int, budget: int) -> LearnEstimate:
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var state: CharacterState = map.player_runtime().state
+	var trial: LessonTrial = lesson_trial() if pacing.learn_steady_gain else null
+	if trial != null:
+		return LearnEstimate.by_trial(state, trial, skill_id, target, budget, pacing)
+	var cost: int = LearnService.base_essence_cost(npc.character_state.attributes.intelligence, state.attributes.intelligence)
+	return LearnEstimate.of(state, skill_id, cost, target, budget, pacing)
 
 
 ## The roads this teacher's 请教 page offers the player now (练功 三; DECISIONS「修炼帖」): a
@@ -339,6 +409,7 @@ func training_plans() -> Array[TrainingPlan]:
 				quotes[skill_id] = quote(skill_id)
 			members.append(_plan_member(skill_id, quotes[skill_id], state, catalog))
 		var plan: TrainingPlan = TrainingPlan.of(entry[0], entry[1], members, state, catalog.pacing())
+		plan.trials = lesson_trial
 		if not plan.open():
 			continue
 		if plan.path.whole:
@@ -371,7 +442,8 @@ func _plan_member(skill_id: StringName, quoted: LearnQuote, state: CharacterStat
 		if state.skills.mapped_skill(use_id) != skill_id:
 			continue
 		mapped = true
-		var preview: PracticeResult = session.martial_arts().preview_practice(use_id)
+		# Beside the teacher (the run's practice is held here: his hand is lent).
+		var preview: PracticeResult = session.martial_arts().preview_practice(use_id, true)
 		if preview == null:
 			continue
 		if preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview):
@@ -396,11 +468,7 @@ func preview_learn(skill_id: StringName) -> LearnResult:
 	if not teachable_skills().has(skill_id) or not can_teach() or map.world_interaction_random_source() == null:
 		return null
 	var player: WorldPlayerRuntimeState = map.player_runtime()
-	# The recognition policy draws its refusal line: a source that draws nothing.
-	var context: TeachingContext = NpcTeacher.context(npc, skill_id, true, player.relationship.is_fighting(), WorldInteractionRandomSource.new(), _worn_armor_types())
-	var registry := SkillLearnPolicyRegistry.new()
-	registry.register_known_legacy_policies()
-	return LearnPreview.next(player.state, context, catalog.skill(skill_id), registry.policy_for(skill_id))
+	return LearnPreview.next(player.state, trial_context(skill_id), catalog.skill(skill_id), learn_policies().policy_for(skill_id))
 
 
 ## The armor types the player wears (番坊 D: 铁盾剑法 wants a shield on the arm).
