@@ -54639,3 +54639,24 @@ msgstr "Pei Lingyi, de espaldas, apoya las manos en la barandilla de piedra, con
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministerio de Guerra · camino real · prohibido el paso a curiosos"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "{count} de Potencial. No alcanzas la meta."
+
+msgid "花 {count} 点潜能。"
+msgstr "{count} de Potencial."
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "El Potencial no alcanza; sin llegar al nivel {level}: {skills} (primero se sube lo más bajo)."
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "Nivel {level}, con {count} de Potencial."
+
+msgid "花 %d 点潜能"
+msgstr "%d de Potencial"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "{skill}: ya en uso como {uses}."
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "{skill}: todavía sin activar; cambiar de {use} dejaría tu {resource} en cero. Para cambiar, ve a la página Artes."

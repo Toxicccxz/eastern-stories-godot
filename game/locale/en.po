@@ -54835,3 +54835,24 @@ msgstr "Rainbow Gorge Stone Terrace"
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministry of War · Official Road Works · No Idlers"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "{count} Potential · Falls short"
+
+msgid "花 {count} 点潜能。"
+msgstr "Cost: {count} Potential"
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "Not enough Potential: {skills} won't reach level {level} (the lowest is raised first)."
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "Lv. {level} · Cost {count}"
+
+msgid "花 %d 点潜能"
+msgstr "%d Potential"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "{skill} is now applied: {uses}."
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "{skill} is not applied yet: switching your {use} would empty your {resource}. To switch, use the Martial Arts page."

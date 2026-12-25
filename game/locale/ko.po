@@ -54722,3 +54722,24 @@ msgstr "배령의가 정자 난간에 기대어 손을 들어 귀밑머리를 �
 
 msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
 msgstr "배령의가 등을 돌린 채 돌난간을 짚고 어깨와 등을 곧게 펴고 있다. 긴 머리와 얇은 비단이 함께 날아오른다. 그녀가 살짝 고개를 기울이자, 귓가의 벽옥 귀걸이가 흔들림을 멈춘다.\n"
+
+msgid "花 {count} 点潜能，还到不了目标。"
+msgstr "잠재력 {count} 소모. 목표에 못 미침."
+
+msgid "花 {count} 点潜能。"
+msgstr "잠재력 {count}."
+
+msgid "潜能不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "잠재력이 모자랍니다: {skills}은(는) {level}급에 못 미칩니다(등급이 가장 낮은 것부터 올립니다)."
+
+msgid "到 {level} 级，花 {count} 点潜能。"
+msgstr "{level}급까지 오릅니다. 잠재력 {count}."
+
+msgid "花 %d 点潜能"
+msgstr "잠재력 %d"
+
+msgid "「{skill}」用上了：{uses}。"
+msgstr "“{skill}”을(를) 적용했습니다: {uses}."
+
+msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
+msgstr "“{skill}”은(는) 아직 적용하지 않았습니다: {use}을(를) 바꾸면 {resource}이(가) 0이 됩니다. 바꾸려면 무학 탭에서 하십시오."
