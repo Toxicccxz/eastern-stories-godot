@@ -19,7 +19,7 @@ published Jin Yong (徳間書店, 岡崎由美 監修), not a whole set of 役�
 | — a room, an attack, what happens now; a quest objective still open | present | 山賊が刀を振りかぶる。 |
 | — a blow's result (结果…), the opening, a memory, a finished quest's record | past | 傷口がぱっくりと開いた！ |
 | codex (百科) definitions | である | 内力とは……である。 |
-| tutorial, hints, system messages | です・ます | 保存しました。 |
+| tutorial, hints, system messages; a choice's confirm question and the warnings under it | です・ます | 保存しました。 約束しますか？ |
 | buttons, menus, tabs | nouns or a plain verb (保存, 読込; save data 記録) | 設定、はじめから、続ける、キャンセル |
 | quest objectives | る形, never 体言止め | 店小二に話を聞く。 |
 
@@ -54,6 +54,9 @@ whole dialect. One person keeps one voice; it changes only with the relation.
 | old women (婆婆) | 私 / あたし | お前さん | 〜だよ; old by vocabulary, not dialect | |
 | emperor | 朕 | | 文語 only in edicts | |
 | high monks | 拙僧 | | 文語 (〜なり、〜べし) only in sutras, edicts, steles — one element a sentence | |
+
+Voices settled for one person (keep them in new lines): 玄智 (山煙寺's abbot) 老衲, です・ます, calls everyone
+そなた; 温芦雪 私, 〜の／〜わ; 顧停雲 〜だ／〜なさい; 七娘 あたし; 老島 わし.
 
 **Banned everywhere:** ござる (no exception), 〜アルヨ
 (a stereotype of Chinese speakers), the whole べらんめえ set, modern slang (やばい、マジ、ウケる)
@@ -142,8 +145,13 @@ Proper names of shops, halls and temples keep their kanji: 飲風客桟, 水煙�
 
 Frozen (Muse round 1, after 徳間書店's glossary): 江湖 · 武林 · 内功 (the method one trains) ·
 内力 (the force one spends; never merged with 内功) · 軽功 · 点穴 · 鏢局 · 掌門 · 師父 (a martial
-master; 師傅 is a craftsman) · 師兄 / 師姐 / 師弟 / 師妹 · 侠客 · 少侠 若き侠客 in titles and the
-codex, never as a form of address.
+master; 師傅 is a craftsman) · 師兄 / 師姐 / 師弟 / 師妹 (never 兄弟子, 弟弟子; the NPC 小师弟 is
+末の師弟) · 侠客 · 少侠 若き侠客 in titles and the codex, never as a form of address.
+
+Fights and arts (round 3, 2026-12-24): 回合 合 (never ラウンド, ターン) · 拍 手 (never 拍) · 招 技; 一招 is
+技一つ, because 一手 is a beat; 这一下, 这一杖 今の一撃, 今の杖 · 绝招 絶技, 绝学 奥義 · 激发 充てる ·
+收眼 is the button and heading 収眼, the art 『収眼訣』, the verb 眼を閉じる · 衙门 衙門 · 通令
+(京师's gate permit) 通行証; 通達 is a notice sent out.
 
 ## Numbers and counting
 
@@ -159,10 +167,16 @@ codex, never as a form of address.
 
 * 「」 for speech, 『』 inside quotes and for titles of books and arts (《》 becomes 『』). Every art,
   skill and dance named in running text (a line, a quest, a description, the log) is in 『』:
-  『封山剣法』, 『滄海龍吟』, 『点』の字訣; the skill list and buttons show the bare name.
+  『封山剣法』, 『滄海龍吟』, 『点』の字訣; the skill list and buttons show the bare name, and so do the
+  common skills (基本内功). A topic or phrase quoted inside someone's speech is in 『』, in narration
+  and UI text in 「」.
+* Speech takes no 。 before 」 (`「覚えた」`); several sentences keep the inner ones and drop the last.
+  Quoted writing (a stele, a notice, a letter, a recited verse) keeps it: `「帰る。」`.
 * Buttons aim at 6 full-width characters (8 at most; shorten the word, never the font size), tabs at
   4 (5 at most), kanji compounds before long katakana. A shortening is frozen once chosen:
   背包 持ち物, 声望 名声, 任务 任務.
+* After ！ or ？ a half-width space when more text follows (never a full-width one, never none);
+  none before 」. A dash is ―― (never a lone —).
 * 、。！？ full width; …… (two three-dot leaders) for any Chinese …… or ....; no ，；“ ” ‘ ’, no
   ASCII ... (check_po fails on them).
 * Every kanji must be one Japanese writes: check_po fails on a kanji outside JIS X 0208 (a
