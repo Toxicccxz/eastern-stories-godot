@@ -1522,7 +1522,8 @@ func _height_marks(front: Node3D, half: float, name_mark: String) -> void:
 	writing.outline_size = 0
 	writing.position = jamb+Vector3(0,1.41,0.074)
 	writing.modulate = Color("f3d48c")
-	VoxelLettering.lay(writing,Vector2(0.27,0.9),true)
+	# Clear of the topmost notch: a name of several letters is as long as this.
+	VoxelLettering.lay(writing,Vector2(0.27,0.48),true)
 	front.add_child(writing)
 	shapes.box(front,Vector3(0,2.58,0),Vector3(half*1.95,0.49,0.19),"592d1c")
 	shapes.box(front,Vector3(0,2.46,0.21),Vector3(0.11,0.46,0.11),"bf8646")
