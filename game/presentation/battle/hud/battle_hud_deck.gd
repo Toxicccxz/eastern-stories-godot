@@ -65,6 +65,8 @@ const AUTO_ID: StringName = &"@auto"
 const SPEED_ID: StringName = &"@speed"
 const LOG_ID: StringName = &"@log"
 const MORE_ID: StringName = &"@more"
+## The slip beside 「战」 (no slot of the row: it comes and goes with a stop).
+const SLIP_ID: StringName = &"@slip"
 const STANCE_SIGNS: Array[StringName] = [&"sign:stance.attack", &"sign:stance.guard", &"sign:stance.evade"]
 
 ## The deck's handles, for the controller, the keys, the tips, the tests.
@@ -148,7 +150,7 @@ var _slip_pick: StringName = &""
 var _above: Button
 ## What stands over everything here (the mode's word: BattleHud.emblem_spot); null: nothing.
 var _over: Control
-## Where the keys' place last was among the slots.
+## Where the keys' place last was among the slots and the slip (SLIP_ID).
 var _held_id: StringName = &""
 
 
@@ -233,6 +235,7 @@ func _init() -> void:
 	_slip.disabled = true
 	_slip.focus_mode = Control.FOCUS_NONE
 	_slip.pressed.connect(func() -> void: target_requested.emit(_slip_pick))
+	_slip.focus_entered.connect(func() -> void: _held_id = SLIP_ID)
 	_slip.position = SLIP_AT - Vector2(20, 30)
 	_slip.size = Vector2(40, 60)
 	_slip.visible = false
@@ -686,12 +689,14 @@ func set_flow(label: String, enabled: bool = true, running: bool = false) -> voi
 
 ## Why 连战 stopped (null or not about anything: no slip). `pick`: the one it stopped for while the
 ## player aims at another — a press on the slip makes them the target (`pick_name`: as its hover
-## names them), and the keys' way leads over it; &"": the slip only says why.
+## names them), and the keys' way leads over it; &"": the slip only says why. While a question stands
+## it can be neither pointed at nor pressed, as the tiles: the keys stay on the answer.
 func set_reason(told: BattleFlowReason, pick: StringName = &"", pick_name: String = "") -> void:
 	_reason = told if told != null and told.about else null
-	if _reason == null:
+	var shown: bool = _reason != null and not is_asking()
+	if not shown:
 		pick = &""
-	_slip.visible = _reason != null
+	_slip.visible = shown
 	_slip.tooltip_text = "" if _reason == null else "%s\n%s" % [_reason.stamp, _reason.note]
 	if not pick.is_empty():
 		_slip.tooltip_text += "\n" + BattleWords.pick_line(pick_name)
@@ -895,9 +900,11 @@ func first_action_button() -> Button:
 	return exert_button
 
 
-## Where the keys go back to from what stands over the deck: the slot they left, else the first move
+## Where the keys go back to from what stands over the deck: the slot or slip they left, else the first move
 ## (an order when there is none).
 func way_back() -> Button:
+	if _held_id == SLIP_ID and not _slip_pick.is_empty():
+		return _slip
 	var held: Slot = _by_id.get(_held_id)
 	if held != null and held.hit.is_visible_in_tree():
 		return held.hit

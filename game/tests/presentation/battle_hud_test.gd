@@ -254,6 +254,16 @@ func _deck(tree: SceneTree) -> void:
 	deck.set_reason(told)
 	_check(not deck._slip.has_focus() and deck._slip.disabled and _left_of(deck.flow_button) == before, "aimed at now: nothing more to press, the keys' place is free again")
 	deck.set_reason(told, &"n2", "山贼 二")
+	# Up from the slip to what stands over the deck, and back to it.
+	deck._slip.grab_focus()
+	_check(deck.way_back() == deck._slip, "the way back is the slip when the keys left it")
+	# A question stands: no way to the slip, as to the tiles, so the keys cannot stray to it.
+	deck.choose_action(FLEE)
+	deck.set_reason(told, &"n2", "山贼 二")
+	_check(deck.is_asking() and not deck._slip.visible and deck._slip.focus_mode == Control.FOCUS_NONE and deck._slip.disabled, "a question stands: no slip to stray to or to press")
+	deck.prompt.cancel_button.pressed.emit()
+	deck.set_reason(told, &"n2", "山贼 二")
+	_check(not deck.is_asking() and deck._slip.visible and not deck._slip.disabled, "answered: it is back")
 	deck.set_reason(null, &"n2", "山贼 二")
 	_check(not deck._slip.visible and deck._slip.disabled and _left_of(deck.flow_button) == before, "no reason, no slip and nothing to press")
 	deck.free()
