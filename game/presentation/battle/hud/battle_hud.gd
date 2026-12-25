@@ -195,8 +195,6 @@ func layout() -> void:
 	_hint_bed.scale = Vector2(k, k)
 	_emblem_tip.position = Vector2(middle, 0.0) + EMBLEM_BOX.position * k
 	_emblem_tip.size = EMBLEM_BOX.size * k
-	emblem_spot.position = _emblem_tip.position
-	emblem_spot.size = _emblem_tip.size
 	_place_report()
 	_place_downed()
 
@@ -269,6 +267,9 @@ func _stopped_for(p: BattlePresentationProjection, told: BattleFlowReason) -> Ba
 ## blows are told or a question stands) and it has something to say; up from either, down back to
 ## where the keys were.
 func _present_spot() -> void:
+	var box: Rect2 = under.emblem_box()
+	emblem_spot.position = under.canvas_at + box.position * k
+	emblem_spot.size = box.size * k
 	var there: bool = not emblem_spot.tooltip_text.is_empty() and (not under.quiet or asks_downed()) and not deck.is_asking()
 	emblem_spot.focus_mode = Control.FOCUS_ALL if there else Control.FOCUS_NONE
 	deck.wire_over(emblem_spot if there else null)

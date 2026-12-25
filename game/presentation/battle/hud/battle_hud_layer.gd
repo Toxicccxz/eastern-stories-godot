@@ -160,12 +160,9 @@ func emblem_center() -> Vector2:
 func _draw_emblem() -> void:
 	if mode_word.is_empty():
 		return
-	var px: int = 40
+	var px: int = _emblem_px()
 	var wide: float = bf.get_string_size(mode_word, L, -1, px).x
-	while wide > 220.0 and px > 20:
-		px -= 2
-		wide = bf.get_string_size(mode_word, L, -1, px).x
-	var half: float = maxf(74.0, wide * 0.5 + 24.0)
+	var half: float = _emblem_half()
 	var inks: Array[Color] = emblem_inks(emblem)
 	# Brush.stroke lays its own transform: the canvas's place and scale ride on its box.
 	Brush.stroke(ci, Rect2(canvas_at + Vector2(640.0 - half, 12) * k, Vector2(half * 2.0, 46) * k), inks[0], 1.0, Brush.seed_of(mode_word), 30.0 * k)
@@ -175,7 +172,8 @@ func _draw_emblem() -> void:
 		draw_string_outline(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, 4, Color(BLACK, 0.5))
 	draw_string(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, inks[1])
 	if emblem_held:
-		draw_rect(Rect2(640.0 - half - 4.0, 8.0, half * 2.0 + 8.0, 54.0), UiPalette.FOCUS, false, 2.0)
+		var box: Rect2 = emblem_box()
+		draw_rect(Rect2(box.position, Vector2(box.size.x, 54.0)), UiPalette.FOCUS, false, 2.0)
 	if round_number > 0:
 		var c := Vector2(640, 78)
 		diamond(c, 13.0, BLACK)
@@ -184,6 +182,22 @@ func _draw_emblem() -> void:
 		var w2: float = pf.get_string_size(number, L, -1, 12).x
 		draw_string(pf, Vector2(roundf(c.x - w2 * 0.5), roundf(c.y + 4.0)), number, L, -1, 12, GOLD_PALE)
 	stand()
+
+
+func _emblem_px() -> int:
+	var px: int = 40
+	while px > 20 and bf.get_string_size(mode_word, L, -1, px).x > 220.0:
+		px -= 2
+	return px
+
+
+func _emblem_half() -> float:
+	return maxf(74.0, bf.get_string_size(mode_word, L, -1, _emblem_px()).x * 0.5 + 24.0)
+
+
+## The word with its stroke and the round's number under it, on the canvas.
+func emblem_box() -> Rect2:
+	return Rect2(636.0 - _emblem_half(), 8.0, _emblem_half() * 2.0 + 8.0, 84.0)
 
 
 ## The stroke's colour and the word's on it (battle_stage.json `hud.emblem`).
