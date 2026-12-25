@@ -42647,7 +42647,7 @@ msgid "看见没有？我这一刀换了招，手上就多出一刀——这就�
 msgstr "See that? I changed moves with that cut, and there was an extra one in my hand—that's what we call the \"Chain\". That's how the Spring Blade strings together."
 
 msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两拍。你看，断了就是这个样子。"
-msgstr "Three rounds and my blade never chained once—let it stop, or use one move twice, and it breaks, leaving just the two moves you'd have anyway. See? That's what broken looks like."
+msgstr "Three rounds and my blade never chained once—let it stop, or use one move twice, and it breaks, leaving just the two beats you'd have anyway. See? That's what broken looks like."
 
 msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
 msgstr "You switched well on that cut—it chained. Remember: change your move, never the same one twice."
@@ -42659,19 +42659,19 @@ msgid "你是别派的人，镖局的规矩，不跟外人过招。"
 msgstr "You're from another school. Agency rules: we don't spar with outsiders."
 
 msgid "一回合不是一刀，是几拍的事。你出一拍，我出一拍；谁的刀不停，谁就多一拍。"
-msgstr "A round isn't one cut, it's a few moves. You make a move, I make a move; whoever's blade doesn't stop gets one more."
+msgstr "A round isn't one cut, it's a few beats. You spend a beat, I spend a beat; whoever's blade doesn't stop gets one more beat."
 
 msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
 msgstr "Watch: this cut is one move, the next is another—the blade doesn't stop, so out comes an extra cut."
 
 msgid "最后一回合。你也试试，一拍换一招，别使两遍。"
-msgstr "Last round. You try it too: a different move each time, never the same twice."
+msgstr "Last round. You try it too: a different move each beat, never the same twice."
 
 msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
 msgstr "The Spring Blade? The agency's runners come in for tea and never stop talking about it: one cut goes out, and the next is sure to be a different move—the blade never stops."
 
 msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一拍就没了。想拜陈镖头？他只看{requires}。"
-msgstr "I've traded blows with the agency's runners. Fast blades, all right, but what they dread is using one move twice—once the chain breaks, that next move is gone. Want to study under Chief Chen? He only looks at {requires}."
+msgstr "I've traded blows with the agency's runners. Fast blades, all right, but what they dread is using one move twice—once the chain breaks, that next beat is gone. Want to study under Chief Chen? He only looks at {requires}."
 
 msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
 msgstr "I took a Far-Road blade once—this scar on my face is it. One move after another, every one different; by the time you've seen one, the next has already changed. But it doesn't mind its guard much: that time, I gave him one back."
@@ -43795,7 +43795,7 @@ msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯�
 msgstr "All right, three rounds. Just lay into me—this old beggar is used to a beating."
 
 msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一拍——这就叫「讨」。麻香手多出的这一拍，是挨打挨出来的。"
-msgstr "See that? You hit me, and I rode that blow in and begged a beat back—that's what we call \"Alms\". The Pepper Hand's moves are beaten out of you, one blow at a time."
+msgstr "See that? You hit me, and I rode that blow in and begged a beat back—that's what we call \"Alms\". The Pepper Hand's extra beat is beaten out of you, one blow at a time."
 
 msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两拍。麻香手碰上不出手的人，就是这个样子。"
 msgstr "Three rounds and you didn't touch me once—don't hit me and I can't beg a thing, so I'm left with the two beats I'd have anyway. That's the Pepper Hand against someone who won't strike."
@@ -44169,7 +44169,7 @@ msgid "会里给你打了几个结，我不管。看你这双手，我给九个�
 msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I'd give you nine. The people the Guild has tied up to nine knots, I can count on one hand."
 
 msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换拍。"
-msgstr "You've got the skill. You still pay too much for the blows you take. Someone at nine knots shouldn't still be trading blood for moves."
+msgstr "You've got the skill. You still pay too much for the blows you take. Someone at nine knots shouldn't still be trading blood for beats."
 
 msgid "叫花子挨打是本分，挨得不值，是自己蠢。"
 msgstr "Taking blows is a beggar's lot. Taking them at a bad price is your own stupidity."
@@ -44640,13 +44640,13 @@ msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
 msgstr "You are from another school. Ghost Hat Hall does not spar its blade in front of outsiders."
 
 msgid "一回合不是一招，是几拍的事。你看我这一回合——手按着刀，先不出。"
-msgstr "A round is not one move, it is several. Watch me this round—hand on the hilt, not drawing yet."
+msgstr "A round is not one move, it is a matter of several beats. Watch me this round—hand on the hilt, not drawing yet."
 
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr "The Ghost Hat Blade? Those Japanese in straw hats stand stock-still when they fight, hand on the hilt, not one stroke for a whole round. You think he's scared—and next round his One Stroke comes down, with another stroke right behind it. Old Shima on the plank floor always says: the blade isn't hurried."
 
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合就多出一拍。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
-msgstr "When the Japanese fight, don't go at one just because he's standing there with his hand on the hilt. He holds a round, and next round it's like he's grown another hand. If you want to hit him, hit him while his hand's on the hilt—that round, he takes it for nothing."
+msgstr "When the Japanese fight, don't go at one just because he's standing there with his hand on the hilt. He holds a round, and next round he's got an extra beat. If you want to hit him, hit him while his hand's on the hilt—that round, he takes it for nothing."
 
 msgid "老岛"
 msgstr "Old Shima"
@@ -44766,7 +44766,7 @@ msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过�
 msgstr "Ghost Hat Hall's blade polisher; the Hall calls her \"Okugata.\" Every blade on the racks that has been drawn, she has honed."
 
 msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一拍还她一下。"
-msgstr "Spar with Shizu in the Polishing Room (\"Feeding Moves\"): whoever moves first loses. Hand on Hilt, Hold, and wait for her to strike first; then pay her back with the held beat."
+msgstr "Spar with Shizu in the Polishing Room (\"Feeding Moves\"): whoever strikes first loses. Hand on Hilt, Hold, and wait for her to strike first; then pay her back with the held beat."
 
 msgid "回研石边，看静磨刀。"
 msgstr "Go back to the whetstone and watch Shizu hone."
@@ -44910,7 +44910,7 @@ msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。�
 msgstr "She honed a blade on the whetstone and said: \"A blade that can go back into its sheath is a blade.\""
 
 msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一拍到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
-msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held beat comes to you next round—use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
+msgstr "{npc} spars with you with a bokken, and whoever strikes first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held beat comes to you next round—use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
 
 msgid "研刀房里不比刀。要喂招，等我叫你。"
 msgstr "We do not cross blades in the Polishing Room. If you want me to feed you moves, wait until I ask you."
@@ -46816,7 +46816,7 @@ msgid "一块半人高的青石碑。朝东的一面刻着「雪亭」，朝西�
 msgstr "A bluestone marker half the height of a man. The face toward the east is carved \"Snow Pavilion,\" the face toward the west \"Highway.\"\nA ring of moss grows around its foot, and its top has been rubbed shiny by the hands of people resting here.\n"
 
 msgid "一根歪了的木桩上钉着三块木牌：朝东的写「雪亭镇」，朝北的写「水烟阁」，朝西南的写「黄石隘口　天驼关」。\n最后一块底下有人用炭添了一行小字：「铁索湿滑，雨天莫下。」\n"
-msgstr "Three wooden boards are nailed to a leaning post: the one pointing east reads \"Snow Pavilion,\" the one pointing north \"Waterfog,\" the one pointing southwest \"Yellow Rock Pass  Camelback Pass.\"\nUnder the last, someone has added a line of small writing in charcoal: \"Chain slick when wet. Do not go down in rain.\"\n"
+msgstr "Three wooden boards are nailed to a leaning post: the one pointing east reads \"Snow Pavilion,\" the one pointing north \"Waterfog Pavilion,\" the one pointing southwest \"Yellow Rock Pass  Camelback Pass.\"\nUnder the last, someone has added a line of small writing in charcoal: \"Chain slick when wet. Do not go down in rain.\"\n"
 
 msgid "封地界石"
 msgstr "Fief Boundary Stone"
@@ -47038,7 +47038,7 @@ msgid "北 老松岭 雪亭镇  南 乔阴县城"
 msgstr "North·Old Pine Ridge, Snow Pavilion  South·Tallshade"
 
 msgid "老松岭南坡"
-msgstr "Old Pine South Slope"
+msgstr "Old Pine Ridge, South Slope"
 
 msgid "北门外烧纸的老农说，北门夜里常有个影子转来转去，是当年跟着将军来的兵。他爷爷那一辈人讲，只见将军带着兵从北门进去，没见他出来。"
 msgstr "The old farmer burning paper outside the north gate says a shadow often walks round and round at the north gate at night, a soldier who came with the General long ago. His grandfather's generation told it that they saw the General lead his men in through the north gate, and never saw him come out."
@@ -47062,7 +47062,7 @@ msgid "老松岭南坡半道有一座荒掉的小龛，龛后压着半截朽了�
 msgstr "Halfway down the south slope of Old Pine Ridge stands a small ruined shrine, and wedged behind it is half a rotted white tassel. No one knows who dropped it."
 
 msgid "陈显祖是二十年前老松岭那队白衣武官里走到半路跑掉的那一个。南坡荒龛后面那半截白缨，多半是他下山时摘下来扔掉的——这只是猜的，没有人能作证。"
-msgstr "Chen Xianzu was the one of that troop of Officers in White on Old Pine Ridge twenty years ago who ran away halfway. The half a white tassel behind the ruined shrine on the south slope is most likely one he took off and threw away on his way down the mountain—this is only a guess, and no one can bear witness to it."
+msgstr "Chen Xianzu was the one of that troop of Officers in White on Old Pine Ridge twenty years ago who ran away halfway. The half of a white tassel behind the ruined shrine on the south slope is most likely one he took off and threw away on his way down the mountain—this is only a guess, and no one can bear witness to it."
 
 msgid "老农夫"
 msgstr "Old Farmer"
@@ -47071,7 +47071,7 @@ msgid "拐角的黄土路上散着一担柴，扁担断成了两截。路边一�
 msgstr "A load of firewood lies scattered on the yellow dirt road at the bend, the carrying pole broken in two. On the trunk of a pine by the road is a fresh blade cut, the resin still running down.\n"
 
 msgid "这坡是老松寨的坡，坡上的柴是老松寨的柴。砍一担，交一担的税——三十文，少一文都别想下山。"
-msgstr "This slope is Old Pine Stockade's slope, and the firewood on it is Old Pine Stockade's firewood. Cut a load, pay the tax on a load—thirty wen, and one wen short, ya ain't getting off this mountain."
+msgstr "This slope is Old Pine Stockade's slope, and the firewood on it is Old Pine Stockade's firewood. Cut a load, pay the tax on a load—thirty wen, and one wen short, you ain't getting off this mountain."
 
 msgid "樵夫说道：上个月还是十文……我这一担柴挑到乔阴，也卖不到三十文。\n"
 msgstr "The woodcutter says, \"Last month it was still ten wen... I carry this load all the way to Tallshade, and it won't sell for thirty wen.\"\n"
@@ -47371,7 +47371,7 @@ msgid "田埂上亮着两点灯火：一盏搁在埂上，一盏提在手里。�
 msgstr "Two points of lamplight burn on the paddy bank: one lantern set down on the bank, one carried in the hand. Two men, one holding a lantern, one a spade, are burying an oilcloth bundle in the earth at the edge of the bank.\n"
 
 msgid "银锁片背面有个「姚」字——福林大街的老姚布庄上个月报过失窃，丢的就是孩子的长命锁。"
-msgstr "The silver lock charm has the character 'Yao' on its back—Old Yao's Cloth Shop on Fulin Street reported a theft last month, and what they lost was their child's long-life lock."
+msgstr "The silver lock charm has the character \"Yao\" on its back—Old Yao's Cloth Shop on Fulin Street reported a theft last month, and what they lost was their child's long-life lock."
 
 msgid "音乐"
 msgstr "Music"
@@ -47494,7 +47494,7 @@ msgid "你叩了叩门板。没有人应，门缝里透着一点灯光。"
 msgstr "You knock on the shutters. No one answers. A little lamplight shows through a crack."
 
 msgid "你叩了叩门板。一个伙计打着哈欠说：掌柜的睡下了。"
-msgstr "You knock on the shutters. A shopboy yawns and says, \"The master's gone to bed.\""
+msgstr "You knock on the shutters. A shopboy yawns and says, \"The boss has gone to bed.\""
 
 msgid "你叩了叩门板。里面没有动静。"
 msgstr "You knock on the shutters. All is quiet inside."
@@ -47590,7 +47590,7 @@ msgid "「住。」（三十文）"
 msgstr "\"I'll stay.\" (30 wen)"
 
 msgid "三十文，少一文也不行。掌柜的要骂我的。"
-msgstr "Thirty wen, not a wen less. The master would scold me."
+msgstr "Thirty wen, not a wen less. The boss would scold me."
 
 msgid "收了钱，领你进了后院，指了指通铺上的一个空位。"
 msgstr " takes your money, leads you into the back yard and points out a vacant spot on the common bed."
@@ -47764,7 +47764,7 @@ msgid "你摸了摸钱袋，凑不出三百文。\n"
 msgstr "You feel your purse and can't scrape together three hundred wen.\n"
 
 msgid "你数出三百文放在蓝布上。客人愣了愣，把铜印递给你，拿了钱就走，生怕你反悔。\n"
-msgstr "You count out three hundred wen onto the blue cloth. The customer hesitates, hands you the bronze seal and makes off with the money for fear you'll change your mind.\n"
+msgstr "You count out three hundred wen onto the blue cloth. The customer hesitates, hands you the bronze seal and hurries off with the money for fear you'll change your mind.\n"
 
 msgid "这位才是识货的。"
 msgstr "Now there's an eye for quality."
@@ -48289,7 +48289,7 @@ msgid "都是收来的。真的假的，看你的眼力。"
 msgstr "Bought it all secondhand. Real or false, that depends on your eye."
 
 msgid "铜印"
-msgstr "bronze seal"
+msgstr "Bronze Seal"
 
 msgid "别提了。识字的人我惹不起。"
 msgstr "Don't remind me. I can't afford to cross people who can read."
@@ -48427,13 +48427,13 @@ msgid "一双手熏得乌黑。他拿油纸卷了个尖筒，等着盛栗子。\
 msgstr "His hands are black with soot. He rolls waxed paper into a cone, ready for the chestnuts.\n"
 
 msgid "夜市馄饨"
-msgstr "Night Market Wontons"
+msgstr "night market wontons"
 
 msgid "薄皮里裹着鲜肉，碗底沉着几片紫菜。\n"
 msgstr "Thin wrappers hold fresh meat. A few flakes of laver have settled at the bottom of the bowl.\n"
 
 msgid "糖炒栗子"
-msgstr "Sugar-roasted Chestnuts"
+msgstr "sugar-roasted chestnuts"
 
 msgid "纸包里透出焦糖香，栗壳已经裂开了缝。\n"
 msgstr "The paper bag smells of caramel. The shells have split open.\n"
@@ -48442,13 +48442,13 @@ msgid "酒楼回廊"
 msgstr "Tavern Gallery"
 
 msgid "回廊下，青瓦一层压着一层。街上人声涌上来，盖过了雅座里的笑语。"
-msgstr "Blue-grey tiles overlap below the gallery. The voices in the street rise above the laughter in the private booths."
+msgstr "Blue-gray tiles overlap below the gallery. The voices in the street rise above the laughter in the private booths."
 
 msgid "官道路亭"
 msgstr "Highway Pavilion"
 
 msgid "青石官道伸进两行花木之间。风过亭柱，远处的车辙泛着白光。"
-msgstr "The flagstone road runs between two rows of flowering trees. Wind brushes the pillars. Far off, wheel ruts gleam white."
+msgstr "The Bluestone Road runs between two rows of flowering trees. Wind brushes the pillars. Far off, wheel ruts gleam white."
 
 msgid "云从脚底涌上来，又在眼前散开。方才还看得见的山路，只剩一线青。"
 msgstr "Clouds swell beneath your feet, then part. Only a thread of green remains of the mountain path."
@@ -48457,7 +48457,7 @@ msgid "黄石隘口崖顶"
 msgstr "Cliff above Yellow Rock Pass"
 
 msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
-msgstr "An iron chain drops into a cleft in the rock. To the northeast, the highway bends beyond the barren hills."
+msgstr "An iron chain drops into a cleft in the rock. To the northeast, the Bluestone Road bends beyond the barren hills."
 
 msgid "借过。"
 msgstr "Passing through."
@@ -48814,7 +48814,7 @@ msgid "有趟镖，出了门就有人赌它到不了。等那押镖的往总局�
 msgstr "The moment one convoy set out, people were betting it would never arrive. When its escort set foot on the threshold of the main office, the man selling flatbread across the street collected on seven bets at once."
 
 msgid "虹台散了，茶座里还在争谁的功夫第一。有人指指那张空椅子，说，诸位慢争，人家早就上路啦。"
-msgstr "Rainbow Terrace had emptied, but over tea they were still arguing who had the finest kung fu. Someone pointed to an empty chair. \"Take your time, friends. The one you're after is miles down the road.\""
+msgstr "Rainbow Terrace had emptied, but over tea they were still arguing whose art was finest. Someone pointed to an empty chair. \"Take your time, friends. The one you're after is miles down the road.\""
 
 msgid "惊堂木一拍，满堂的茶碗都落回了桌上。"
 msgstr "One crack of the storyteller's block and every tea bowl in the hall comes down on the table."
@@ -48970,10 +48970,10 @@ msgid "还缺一副笔墨。京师南门里有家笔墨铺。\n"
 msgstr "You'll need a brush and ink. There's a shop just inside the Capital's South Gate.\n"
 
 msgid "全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
-msgstr "It's all that damned Minister's doing. There's a Qian Jingshou at the teahouse inside the First West Gate. That's his line of work.\n"
+msgstr "It's all that damned Minister's doing. There's a Broker Qian at the teahouse inside the First West Gate. That's his line of work.\n"
 
 msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
-msgstr "If you want to buy your way up, see Qian Jingshou at the First West Gate Teahouse. Getting through this gate is a separate account."
+msgstr "If you want to buy your way up, see Broker Qian at the First West Gate Teahouse. Getting through this gate is a separate account."
 
 msgid "姚添水提起了铜壶。"
 msgstr "Yao Tianshui lifts his copper kettle."
@@ -49000,7 +49000,7 @@ msgid "您随意。"
 msgstr "Make yourself at home."
 
 msgid "钱经手"
-msgstr "Qian Jingshou"
+msgstr "Broker Qian"
 
 msgid "捐官"
 msgstr "Buy a Title"
@@ -49150,10 +49150,10 @@ msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说�
 msgstr "The old stories come from books. Tales of the jianghu pass from mouth to mouth. One rule, though. I never give real names."
 
 msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
-msgstr "Qian Jingshou has a corner by the window all to himself. Three blank petitions lie beside him in order of the thickness of the paper. The tea in his pot has long gone cold.\n"
+msgstr "Broker Qian has a corner by the window all to himself. Three blank petitions lie beside him in order of the thickness of the paper. The tea in his pot has long gone cold.\n"
 
 msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
-msgstr "Qian Jingshou wipes a drop of tea from the edge of a petition with his sleeve.\n"
+msgstr "Broker Qian wipes a drop of tea from the edge of a petition with his sleeve.\n"
 
 msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
 msgstr "Academy Student, Eighth-Rank Official, Vice Director. Fine titles, and no need to report for duty."
@@ -49201,7 +49201,7 @@ msgid "邵醒木 · 听书"
 msgstr "Shao Xingmu · Hear a Tale"
 
 msgid "钱经手 · 捐官"
-msgstr "Qian Jingshou · Buy a Title"
+msgstr "Broker Qian · Buy a Title"
 
 msgid "茶客 · 搭话"
 msgstr "Tea Drinker · Talk"
@@ -49216,7 +49216,7 @@ msgid "江湖履历"
 msgstr "Jianghu Record"
 
 msgid "有你的信。"
-msgstr "There’s a letter for you."
+msgstr "There's a letter for you."
 
 msgid "一双白眉垂到眼角，手里捻着一支光板竹签，签上一个字也没有。\n"
 msgstr "White brows droop to the corners of his eyes. He turns a smooth bamboo slip between his fingers, not a word on it.\n"
@@ -49246,7 +49246,7 @@ msgid "乔阴县南门广场，寻那位掌勺的。"
 msgstr "South Gate Square, Tallshade County. Look for the man with the ladle."
 
 msgid "乔阴城外望姑射，砾石路上有断碑。"
-msgstr "Look toward Mount Guye from outside Tallshade. A broken stone tablet stands on Pebble Road."
+msgstr "Look toward Mount Guye from outside Tallshade. A broken stele stands on Pebble Road."
 
 msgid "乔阴曼雩台。若已进京，到相国府厅里去找。"
 msgstr "Rain Dance Terrace, Tallshade. If he has gone to the Capital, try the hall at the Chancellor's House."
@@ -49303,7 +49303,7 @@ msgid "先在榜前领帖，切磋才算数。"
 msgstr "Take a challenge slip from the board first or the bout won't count."
 
 msgid "入淳风武馆，莫只抬头看拳脚，也看看兵器储藏室的盾。"
-msgstr "At Pure Wind Hall, look beyond the flying fists and feet. See the shields in the armory too."
+msgstr "At Pure Wind Hall, look beyond the flying fists and feet. See the shields in the Armory too."
 
 msgid "六帖连捷"
 msgstr "Six Victories Running"
@@ -49348,7 +49348,7 @@ msgid "寺前院"
 msgstr "Temple Forecourt"
 
 msgid "将军案上一方印，问一声印鉴，听他怎么说。"
-msgstr "A seal rests on the general's desk. Ask about the seal and hear what he says."
+msgstr "A seal rests on the general's desk. Ask about \"Seal\" and hear what he says."
 
 msgid "少年出拳，总爱先把肩头抬高半寸。几趟下来，我先看见的是那半寸。"
 msgstr "Before every punch the lad would lift his shoulder half an inch. After a few exchanges, that half inch was the first thing I saw."
@@ -49429,7 +49429,7 @@ msgid "武选司书办"
 msgstr "Clerk of the Bureau of Military Selection"
 
 msgid "殿里十文一签。若是旧相识的事，师父就替你把签挑了出去。"
-msgstr "Ten wen a slip in the hall. The master sets aside the ones that tell of things you already know."
+msgstr "Ten wen a slip in the hall. Shifu sets aside the ones that tell of things you already know."
 
 msgid "求一支签（十文）。"
 msgstr "Draw a fortune (10 wen)."
@@ -49453,7 +49453,7 @@ msgid "狱卒欠了欠身，掀开一页。密密麻麻的小字里夹着一张�
 msgstr "The jailer bows slightly and turns a page. Tucked among the cramped lines is a note. \"The runaway laborer returned to the pass remains in the custody of the pass garrison.\"\n"
 
 msgid "玉沉青石，村中长者记得它。当面问一声玉佩。"
-msgstr "Jade lies deep in blue stone. The village elder remembers. Ask him about the jade pendant."
+msgstr "Jade lies deep in blue stone. The village elder remembers. Ask him about \"Jade Pendant.\""
 
 msgid "玉螺湖中有客，见首未必见尾。"
 msgstr "Jade Conch Lake has a guest whose head you may see, but scarcely its tail."
@@ -49471,7 +49471,7 @@ msgid "番坊铁盾会。会馆若已空了，去码头找。"
 msgstr "Iron Shield Guild, Foreign Quarter. If the hall is empty, try the docks."
 
 msgid "番坊鬼笠馆，进门上板地。"
-msgstr "Ghost Hat Hall in the Foreign Quarter. Step inside onto the wooden floor."
+msgstr "Ghost Hat Hall in the Foreign Quarter. Step inside onto the plank floor."
 
 msgid "白签"
 msgstr "Blank Slip"
@@ -49810,13 +49810,13 @@ msgid "她一手扶着歪斜的筐，一手往摊底下够。\n"
 msgstr "She steadies a listing basket with one hand and reaches under the stall with the other.\n"
 
 msgid "荷叶饭"
-msgstr "Lotus Leaf Rice"
+msgstr "lotus leaf rice"
 
 msgid "荷叶一揭，饭粒上还印着细细的叶脉。\n"
 msgstr "Peel back the lotus leaf and its fine veins are traced on the rice.\n"
 
 msgid "粗陶水壶"
-msgstr "Earthenware Flask"
+msgstr "earthenware flask"
 
 msgid "壶嘴烧歪了些，倒水倒是一滴也不漏。\n"
 msgstr "The spout came out of the kiln a little crooked, yet it pours without spilling a drop.\n"
@@ -49996,16 +49996,16 @@ msgid "想好了，来盾坊找我。"
 msgstr "Come find me in the shield workshop when you've made up your mind."
 
 msgid "入夜后，我在码头西边的栈桥头。"
-msgstr "After dark I'll be at the end of the west jetty, down at the docks."
+msgstr "After dark I will be at the end of the west jetty, down at the docks."
 
 msgid "我入夜去码头等船。风大，浪也大……你陪我去。"
-msgstr "I'm going to the docks after dark to wait for a ship. The wind will be high, and so will the waves... Come with me."
+msgstr "I am going to the docks after dark to wait for a ship. The wind will be high, and so will the waves... Come with me."
 
 msgid "陪静到码头等船，替她瞒着早川。要答应吗？"
 msgstr "Promise to wait for the ship with Shizu at the docks and keep it from Hayakawa?"
 
 msgid "慢慢想。……我这儿还有几把刀要磨。"
-msgstr "Take your time. ...I've still a few blades to polish."
+msgstr "Take your time. ...I still have a few blades to polish."
 
 msgid "栈桥头空着。她说入夜后，在这里等船。\n"
 msgstr "The end of the jetty is empty. She said she'd wait here for the ship after dark.\n"
@@ -50014,7 +50014,7 @@ msgstr "The end of the jetty is empty. She said she'd wait here for the ship aft
 #~ msgstr "Bar the boathouse door and wait with Shizu for the wind to drop?\nNeither choice affects the move's power or your standing with your school."
 
 msgid "这一封，先不寄了。……还有一句，没写进去。"
-msgstr "I won't send this one just yet. ...There's one more line I haven't written."
+msgstr "I will not send this one just yet. ...There is one more line I have not written."
 
 msgid "冒雨送她回馆"
 msgstr "Walk her back to the hall in the rain"
@@ -50179,7 +50179,7 @@ msgid "你点点头，在她身边坐下。她把头轻轻靠在你肩上。风�
 msgstr "You nod and sit down beside her. She rests her head lightly on your shoulder. The lantern sways twice and goes out.\n"
 
 msgid "来这儿二十年，头一回有人陪我等风停。"
-msgstr "Twenty years here, and this is the first time I've had someone to wait out the wind with me."
+msgstr "Twenty years here, and this is the first time I have had someone to wait out the wind with me."
 
 msgid "风停了好一会儿，她才抬起头来。推开门，天快亮了，云缝里挂着一点淡淡的月亮。\n"
 msgstr "The wind has long since died away when she finally lifts her head. You open the door on the first hint of dawn. A sliver of pale moon hangs between the clouds.\n"
@@ -50318,7 +50318,7 @@ msgid "耗%d拍"
 msgstr "Beat ×%d"
 
 msgid "有破绽就打重招，遇重招先用快招。"
-msgstr "Hit openings hard. Beat heavy moves with speed."
+msgstr "Hit openings with Heavy moves. Answer a Heavy with a Fast one."
 
 msgid "优先守招应敌，见破绽再追打。"
 msgstr "Guard first, then press an opening."
@@ -50450,10 +50450,10 @@ msgid "水井 · 探井"
 msgstr "Well · Look In"
 
 msgid "你默运收眼诀，眼前的阴影渐渐散去。"
-msgstr "You silently recite the words of Closing the Sight, and the shadows before your eyes slowly fade."
+msgstr "You silently recite the words of Close Sight, and the shadows before your eyes slowly fade."
 
 msgid "开眼见鬼，持续秒数等于有效咒文等级。耗 {mana} 法力、{sen} 神。学过收眼诀后可提前收眼，按余时回神，自然失效不返。"
-msgstr "See ghosts for a number of seconds equal to your effective Spellcraft level. Costs {mana} Arcane Power and {sen} Spirit. Once learned, Close Sight restores Spirit based on time left. Natural expiry restores none."
+msgstr "See ghosts for a number of seconds equal to your effective Spellcraft level. Costs {mana} Arcane Power and {sen} Spirit. Once you've learned Close Sight, you can end it early and regain Spirit by the time left. Letting it run out restores none."
 
 msgid "两夜，两只眼，往后看得见什么，自己作主。"
 msgstr "Two nights, two eyes—from now on you decide what you see."
@@ -50579,13 +50579,13 @@ msgid "你垂目叫了声师叔。林忌却说，当年他自己回过一次头�
 msgstr "You lowered your eyes and called her Martial Aunt. Lin Ji confessed that he himself had looked back once."
 
 msgid "走过灵心观的两夜，学会收眼诀，向容素真守礼作别"
-msgstr "Spent two nights at Clear Heart Abbey, learned Closing the Sight, and took formal leave of Rong Suzhen"
+msgstr "Spent two nights at Clear Heart Abbey, learned Close Sight, and took formal leave of Rong Suzhen"
 
 msgid "林忌折好符纸。这门法子是他和师妹同创的，只有两夜。"
 msgstr "Lin Ji folded the charm paper. He and his Junior Sister had devised the method together, and it took just two nights."
 
 msgid "学会收眼诀，在灵心观井边听见了第三夜的铃"
-msgstr "Learned Closing the Sight and heard the bell on the third night by the well at Clear Heart Abbey"
+msgstr "Learned Close Sight and heard the bell on the third night by the well at Clear Heart Abbey"
 
 msgid "祖师剑"
 msgstr "Founder's Sword"
@@ -50714,7 +50714,7 @@ msgid "晨雾散尽，井沿上多了一道拂尘扫过的痕迹。\n"
 msgstr "The morning mist lifts, revealing a fresh sweep of a horsetail whisk across the rim of the well.\n"
 
 msgid "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
-msgstr "You've already learned Closing the Sight. This answer will change how you and your Martial Aunt treat each other from now on. Are you sure?"
+msgstr "You've already learned Close Sight. This answer will change how you and your Martial Aunt treat each other from now on. Are you sure?"
 
 msgid "转过身去，看着她的眼睛"
 msgstr "Turn around and look into her eyes"
@@ -50750,7 +50750,7 @@ msgid "认准这一双。念到开眼诀的末字，收住气，倒转来念。"
 msgstr "Remember that pair. When you reach the last word of the incantation that opens your sight, hold your breath and recite it backward."
 
 msgid "这就叫「收眼诀」。趁眼还开着，自己收回来。收得早，还能留住一两分神。"
-msgstr "That is Closing the Sight. Close it yourself while it's still open. The sooner you do, the more Spirit you'll keep."
+msgstr "That is Close Sight. Close it yourself while it is still open. The sooner you do, the more Spirit you will keep."
 
 msgid "等鬼影都散了，你再探一次井。"
 msgstr "Once the ghosts have all faded, look into the well again."
@@ -50903,7 +50903,7 @@ msgid "「留云」只能对战斗中的对手使用。"
 msgstr "\"Lingering Cloud\" only works on someone you're fighting."
 
 msgid "你的内力不够，使不出「留云」。"
-msgstr "You don't have enough Inner Force to use \"Lingering Cloud.\""
+msgstr "Your Inner Force isn't enough to use \"Lingering Cloud.\""
 
 msgid "$N使一招「留云」，杖头在半空略停一停，斜斜拂向$n的手腕。"
 msgstr "$N {N:use|uses} \"Lingering Cloud,\" the head of the staff pausing in midair before sweeping down at an angle toward $n's wrist."
@@ -50918,7 +50918,7 @@ msgid "「息云」只能对战斗中的对手使用。"
 msgstr "\"Resting Cloud\" only works on someone you're fighting."
 
 msgid "你的内力不够，使不出「息云」。"
-msgstr "You don't have enough Inner Force to use \"Resting Cloud.\""
+msgstr "Your Inner Force isn't enough to use \"Resting Cloud.\""
 
 msgid "$N使一招「息云」，杖头贴地掠过，挑向$n的手腕。"
 msgstr "$N {N:use|uses} \"Resting Cloud,\" the head of the staff skimming the ground before flicking up at $n's wrist."
@@ -51350,10 +51350,10 @@ msgid "「牵丝」"
 msgstr "\"Drawing Silk\""
 
 msgid "「牵丝」只能对战斗中的对手使用。"
-msgstr "You can only use \"Drawing Silk\" against an opponent in combat."
+msgstr "\"Drawing Silk\" only works on someone you're fighting."
 
 msgid "你的内力不够，使不出「牵丝」。"
-msgstr "You lack the Inner Force for \"Drawing Silk.\""
+msgstr "Your Inner Force isn't enough to use \"Drawing Silk.\""
 
 msgid "$N使一招「牵丝」，鞭子在指间一滑，轻轻荡向$n。"
 msgstr "$N {N:use|uses} \"Drawing Silk,\" letting the whip slip through {N:his} fingers in a gentle arc toward $n."
@@ -51365,10 +51365,10 @@ msgid "「收雪」"
 msgstr "\"Gathering Snow\""
 
 msgid "「收雪」只能对战斗中的对手使用。"
-msgstr "You can only use \"Gathering Snow\" against an opponent in combat."
+msgstr "\"Gathering Snow\" only works on someone you're fighting."
 
 msgid "你的内力不够，使不出「收雪」。"
-msgstr "You lack the Inner Force for \"Gathering Snow.\""
+msgstr "Your Inner Force isn't enough to use \"Gathering Snow.\""
 
 msgid "$N使一招「收雪」，腕底留了半分劲，鞭梢斜斜扫向$n。"
 msgstr "$N {N:use|uses} \"Gathering Snow,\" holding a little in reserve as the lash sweeps diagonally at $n."
@@ -51377,7 +51377,7 @@ msgid "$N一收腕，鞭梢贴地折回。$n脚下让了半步，门户一空。
 msgstr "$N {N:snap|snaps} the whip back low over the ground. $n {n:give|gives} half a step, leaving an opening."
 
 msgid "耗 {force} 点内力出一鞭，命中则返还。对方若闪开或架住，收鞭的回劲使其露出破绽，只在你下次打向此人时，其闪避和招架降低 {percent}%。"
-msgstr "Spend {force} Inner Force on a lash, refunded on hit. If the foe dodges or parries, their Dodge and Parry fall by {percent}% against your next strike at them only."
+msgstr "Spend {force} Inner Force on a lash, refunded on hit. If the foe dodges or parries, the whip's return leaves them open: their dodge and parry fall by {percent}% against your next strike at them only."
 
 msgid "第四鞭"
 msgstr "The Fourth Lash"
@@ -51398,13 +51398,13 @@ msgid "你放开蓝绢。天亮时，瑷伦把鞭柄交到你手里，自己接�
 msgstr "You let go of the silk. At dawn Ailun put the handle in your hand and took the fourth lash herself."
 
 msgid "在东厢松开蓝绢，学会瑷伦的第四鞭"
-msgstr "You let go of the blue silk in the east wing and learned Ailun's Fourth Lash."
+msgstr "Let go of the blue silk in the East Wing and learned Ailun's Fourth Lash"
 
 msgid "瑷伦留你到天明。往后再去东厢，她总把左边的结留给你。"
 msgstr "Ailun asked you to stay till dawn. Whenever you visit the East Wing now, she leaves the knot on the left for you."
 
 msgid "替瑷伦系过一次发，学会她的第四鞭"
-msgstr "You tied Ailun's hair and learned her Fourth Lash."
+msgstr "Tied Ailun's hair and learned her Fourth Lash"
 
 msgid "瑷伦穿一身宝蓝缎衫，鹿皮靴尖压着毯边。她把鞭柄递给你，眼尾几道细纹舒展开来。庄里最老的仆妇说，她小时候见祖师笑，也是这几道纹。\n"
 msgstr "Ailun wears sapphire satin, the toe of one deerskin boot pinning the edge of the rug. Fine lines fan out beside her eyes as she offers you the whip. The oldest servant here remembers those very lines when the Founder smiled at her as a child.\n"
@@ -51419,7 +51419,7 @@ msgid "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这�
 msgstr "When you let go, the moon in the cup didn't so much as tremble. That's all there is to Gathering Snow."
 
 msgid "把鬓边那枚结侧过来给你看。"
-msgstr "tilts her head to show you the knot at her temple."
+msgstr " tilts her head to show you the knot at her temple."
 
 msgid "今早她们说，祖师的头发又梳歪了。你瞧，往哪边歪的？"
 msgstr "This morning I heard them saying the Founder's hair was crooked again. Can you tell which way it leans?"
@@ -51434,13 +51434,13 @@ msgid "入夜，到窗下那张梅花几边来。替我斟一盏茶。"
 msgstr "Come to the Plum Blossom Table by the window tonight. Pour me a cup of tea."
 
 msgid "把鞭柄递了过来。你一接，鞭梢便绕过手背，在你脉门上轻轻一点。"
-msgstr "holds out the whip. As you take the handle, the tip coils over the back of your hand and taps the pulse in your wrist."
+msgstr " holds out the whip. As you take the handle, the tip coils over the back of your hand and taps the pulse in your wrist."
 
 msgid "那天你接了三鞭。第四鞭落在哪里，可还记得？"
 msgstr "You took three lashes that day. Do you remember where the fourth landed?"
 
 msgid "见你低头看手，点了点头。"
-msgstr "nods as you look down at your hand."
+msgstr " nods as you look down at your hand."
 
 msgid "鞭梢回来的时候，你以为已经打完了。"
 msgstr "You thought it was over by the time the tip came back."
@@ -51653,7 +51653,7 @@ msgid "在水烟阁当堂复令，学会天邪神功「束啸」"
 msgstr "Repeated the order in Waterfog Pavilion and learned Focused Roar of the Wayward Art"
 
 msgid "亭栏"
-msgstr "Pavilion railing"
+msgstr "Pavilion Railing"
 
 msgid "听风"
 msgstr "Listen to the wind"
@@ -51764,7 +51764,7 @@ msgid "风过石碑，呜呜如泣。水烟十景里，这一景叫「孤亭剑�
 msgstr "Wind sobs past the stele. Among the Ten Sights of Waterfog this is \"The Sword Weeps Alone.\"\n"
 
 msgid "验功簿"
-msgstr "Test register"
+msgstr "Test Register"
 
 msgid "验啸"
 msgstr "Test your roar"
@@ -51839,7 +51839,7 @@ msgid "她把那页倒印折进袖中。只有你听见她说：「今夜，老�
 msgstr "She slips the folded page into her sleeve. Only you hear her say, \"Tonight. The usual place.\"\n"
 
 msgid "你学会了「束啸」。激发天邪神功，等对手蓄势时把啸声送入他耳中。若能震住他，那一招便发不出来。\n"
-msgstr "You learned Focused Roar. Activate the Wayward Art. As your foe winds up, send your roar straight into their ear. If you shake them, their move will fail.\n"
+msgstr "You learned Focused Roar. Apply the Wayward Art. As your foe winds up, send your roar straight into their ear. If you shake them, their move will fail.\n"
 
 msgid "验啸须裴令仪、潘军禅一同在场。等二人回到正厅再来。\n"
 msgstr "Both Pei Lingyi and Pan Junchan must witness the test. Come back when both are in the hall.\n"
@@ -51875,7 +51875,7 @@ msgid "入夜，老地方。"
 msgstr "After dark. The usual place."
 
 msgid "束啸伤神，不伤旁人。你若在人群里对敌，记得这点分寸。"
-msgstr "Focused Roar harms the spirit and spares bystanders. Remember that distinction in a crowd."
+msgstr "Focused Roar harms the Spirit and spares bystanders. Remember that distinction in a crowd."
 
 msgid "趁天亮，到我身边翻开验功簿。军禅要亲耳听你复令。"
 msgstr "Open the register beside me by daylight. Junchan wants to hear you repeat the order himself."
@@ -51887,7 +51887,7 @@ msgid "入夜去葬剑亭。碑东的亭栏边，听风。"
 msgstr "Sword Tomb Pavilion after dark. Listen at the rail east of the stele."
 
 msgid "用朱印压住一页旧案。上面写着「假传门令，私授啸诀」。"
-msgstr "pins an old case record under the red seal. \"False orders. Secret instruction in the roar.\""
+msgstr " pins an old case record under the red seal. \"False orders. Secret instruction in the roar.\""
 
 msgid "伤得了十个人，算什么本事。十个人站在你面前，你只伤得了其中一个，才算入门。"
 msgstr "Hurting ten people takes little skill. When ten stand before you and you can hurt just one, you have made a start."
@@ -51941,7 +51941,7 @@ msgid "石壁上只剩一道影子。"
 msgstr "Only one shadow remains on the stone wall."
 
 msgid "回到蒲团边，回答谢照微。若留阵到天明，还要再入座听师父问话。"
-msgstr "Return to the cushions and answer Xie Zhaowei. If you keep the array until dawn, sit again to hear your master's question."
+msgstr "Return to the cushions and answer Xie Zhaowei. If you keep the array until dawn, sit again to hear your Shifu's question."
 
 msgid "你学会了在阵中留下自己的影子。"
 msgstr "You have learned to leave your shadow in the array."
@@ -51980,7 +51980,7 @@ msgid "你在蒲团上独坐片刻。石壁上那道影子，比你迟了一息�
 msgstr "You sit alone for a while. The shadow on the wall rises a breath after you do.\n"
 
 msgid "天还没亮，且等师父早课。\n"
-msgstr "It's still dark. Wait for the master's morning prayers.\n"
+msgstr "It's still dark. Wait for Shifu's morning prayers.\n"
 
 msgid "天刚泛白，西厅传来绝尘子的声音。「照微。」\n"
 msgstr "At first light, Juechenzi's voice carries from the west hall. \"Zhaowei.\"\n"
@@ -51989,13 +51989,13 @@ msgid "她把两人共坐的蒲团往墙角踢了踢。另一个蒲团上，连�
 msgstr "She nudges the cushion you shared into a corner. The other bears no trace of anyone sitting on it.\n"
 
 msgid "弟子在。"
-msgstr "Yes, Master."
+msgstr "Yes, Shifu."
 
 msgid "「昨夜阵中有异动。」\n"
 msgstr "\"Something stirred in the array last night.\"\n"
 
 msgid "弟子在试阵。"
-msgstr "I was testing it, Master."
+msgstr "I was testing it, Shifu."
 
 msgid "「一个人？」\n"
 msgstr "\"Alone?\"\n"
@@ -52022,7 +52022,7 @@ msgid "起身撤阵。"
 msgstr "Stand and release the array."
 
 msgid "两道影子分开了。你朝西厅一揖。门外的人只说了句「收好阵钱」。\n"
-msgstr "The shadows part. You bow towards the west hall. All you hear from outside is \"Keep that coin safe.\"\n"
+msgstr "The shadows part. You bow toward the west hall. All you hear from outside is \"Keep that coin safe.\"\n"
 
 msgid "好。往后你来，咱们只谈阵法。"
 msgstr "Very well. When you come again, we'll speak only of arrays."
@@ -52046,7 +52046,7 @@ msgstr "When you see that coin inscription up, come to me."
 #~ msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one turn less than Trap, but you lose no time if the foe breaks free.\n"
 
 msgid "西厅无人应声。等师父和师姐都回到石室，再来听问。\n"
-msgstr "Silence in the west hall. Come back when your master and Senior Sister are both here.\n"
+msgstr "Silence in the west hall. Come back when your Shifu and Senior Sister are both here.\n"
 
 msgid "在蒲团上等到入夜吗？"
 msgstr "Wait on the cushion until nightfall?"
@@ -52058,7 +52058,7 @@ msgstr "Xie Zhaowei holds her palm to the wall. You step back half a pace. Anoth
 #~ msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe one turn less, but if they break free, it takes the blow for you."
 
 msgid "现在，师父就算站在门外，也只能看见我一个人。"
-msgstr "Now the master could stand right outside and see only me."
+msgstr "Now Shifu could stand right outside and see only me."
 
 msgid "她把撤阵的铜钱递给你，却没松手。"
 msgstr "She offers you the coin that will release the array, but keeps hold of it."
@@ -52079,7 +52079,7 @@ msgid "那就陪我坐到天亮。"
 msgstr "Then sit with me till dawn."
 
 msgid "师姐原本就没打算撤阵吧？"
-msgstr "You never meant to end the spell, did you?"
+msgstr "You never meant to take the array down, did you?"
 
 msgid "我算了一晚上，倒让你把我算进去了。"
 msgstr "All night I've been reckoning, and you're the one who's got my measure."
@@ -52154,7 +52154,7 @@ msgid "轻声唤她。"
 msgstr "Call softly to her."
 
 msgid "再响些，师父也要应你了。"
-msgstr "Any louder and the master will answer too."
+msgstr "Any louder and Shifu will answer too."
 
 msgid "你看，我只举起一只手。"
 msgstr "Look, I'm raising just one hand."
@@ -52166,7 +52166,7 @@ msgid "师姐不在，阵摆不起来。\n"
 msgstr "Senior Sister is away. You cannot set the array.\n"
 
 msgid "石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许可以问问谢照微「阵眼」。\n"
-msgstr "Two rush cushions lie at the south end of the stone chamber. A coin has left a round imprint. Perhaps you could ask Xie Zhaowei about the \"heart of the array\".\n"
+msgstr "Two rush cushions lie at the south end of the stone chamber. A coin has left a round imprint. Perhaps you could ask Xie Zhaowei about the \"Heart of the Array.\"\n"
 
 msgid "谢照微"
 msgstr "Xie Zhaowei"
@@ -52178,16 +52178,16 @@ msgid "谢照微低挽着发髻，青玉簪下露出几丝银发。月白道袍�
 msgstr "Silver threads show beneath the jade pin in Xie Zhaowei's low bun. Deep teal borders edge her moon-white robes. A coin hangs at her waist on red thread. She turns her compass halfway round and looks up, a smile starting at the corners of her eyes.\n"
 
 msgid "要试阵，坐下来就好。砸坏了师父的石室，你我可赔不起。"
-msgstr "To test the array, just sit down. Neither of us could afford to repair the master's stone chamber."
+msgstr "To test the array, just sit down. Neither of us could afford to repair Shifu's stone chamber."
 
 msgid "谢照微与你错身而过，向你端端正正行了一礼。你掌心却多了枚铜钱，字朝上，红线还带着她手心的温度。\n"
 msgstr "Xie Zhaowei bows formally as she passes. A coin rests in your palm, inscription up. Its red thread still carries the warmth of her hand.\n"
 
 msgid "两个蒲团，昨晚我明明只坐了一个，怎么两个都有影子？你若想通了，来问我「阵眼」。"
-msgstr "Two cushions. I only sat on one last night, so why did both cast shadows? When you've a notion, ask me about the heart of the array."
+msgstr "Two cushions. I only sat on one last night, so why did both cast shadows? When you've a notion, ask me about \"Heart of the Array.\""
 
 msgid "阵眼"
-msgstr "Heart of the array"
+msgstr "Heart of the Array"
 
 msgid "铜钱字朝上，便是我在等你。还是老地方，入夜来。"
 msgstr "Inscription up means I'm waiting for you. Our usual place, after dark."
@@ -52196,7 +52196,7 @@ msgid "留形只能骗过人一时。那一刻，够你抽身了。"
 msgstr "Afterimage buys you just a moment. A moment is enough to slip away."
 
 msgid "天亮了。师父在外头，快回蒲团边。"
-msgstr "It's light. The master's outside. Back to the cushions, quick."
+msgstr "It's light. Shifu is outside. Back to the cushions, quick."
 
 msgid "这回轮到你了。入夜到蒲团边，想好了再答我。"
 msgstr "Your turn now. Come to the cushions at night. Think before you answer."
@@ -52205,19 +52205,19 @@ msgid "再等一夜。记住，珠光从西来，月光从南来。"
 msgstr "One more night. Remember, the pearl shines from the west, the moon from the south."
 
 msgid "夜里到南边的蒲团入座，别惊动西厅的师父。"
-msgstr "Sit on the cushions to the south after dark. Don't disturb the master in the west hall."
+msgstr "Sit on the cushions to the south after dark. Don't disturb Shifu in the west hall."
 
 msgid "将罗盘搁在两个蒲团之间，拿指尖敲了敲空着的那个。"
-msgstr "sets her compass between the cushions and taps the empty one with a fingertip."
+msgstr " sets her compass between the cushions and taps the empty one with a fingertip."
 
 msgid "师父的阵你走出来了。你猜，阵里最难藏住的是什么？"
-msgstr "You found your way out of the master's array. What do you think is hardest to hide in one?"
+msgstr "You found your way out of Shifu's array. What do you think is hardest to hide in one?"
 
 msgid "另一个人。今夜到这儿来，我教你藏。"
 msgstr "Another person. Come here tonight and I'll teach you how."
 
 msgid "我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"
-msgstr "I read the lay of the land for people at sixteen. After my husband died, I came to Bluestone Village with this compass and took a master. Nineteen years on, Liaochen still has to call me Junior Sister."
+msgstr "I read the lay of the land for people at sixteen. After my husband died, I came to Bluestone Village with this compass and took a Shifu. Nineteen years on, Liaochen still has to call me Junior Sister."
 
 msgid "罗盘"
 msgstr "Compass"
@@ -52250,7 +52250,7 @@ msgid "气息。"
 msgstr "Your breath."
 
 msgid "调息这门功课，师父早教过你了。"
-msgstr "The master taught you how to control that long ago."
+msgstr "Shifu taught you how to control that long ago."
 
 msgid "想好了，去南边的蒲团上坐下，答我。"
 msgstr "When you've thought it over, sit on the cushions to the south and tell me."
@@ -52271,7 +52271,7 @@ msgid "练"
 msgstr "Train"
 
 msgid "跟着练一会儿"
-msgstr "Train Along for a While"
+msgstr "Train Along"
 
 msgid "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
 msgstr "Watch it lesson by lesson. It stops at each level, and you can leave whenever you like. The cost and the rules are the same, and there is nothing extra to gain."
@@ -52301,7 +52301,7 @@ msgid "到瓶颈"
 msgstr "To the limit"
 
 msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
-msgstr "Rest whenever you like: \"Rest Until Full\" on the Learn page and the Martial Arts page sits you down while time runs on (much faster), and you get up once Essence, Qi and Spirit are full; if you run out of strength halfway through continuous training, you also rest like this on your own before carrying on. The world doesn't wait for you: if someone comes looking for trouble while you rest, you're startled up and the fight starts as usual; and when you're thirsty with no water, resting brings nothing back. When you rest beside your own master, your school provides the meals, and your own food and water aren't used."
+msgstr "Rest whenever you like: \"Rest Until Full\" on the Learn page and the Martial Arts page sits you down while time runs on (much faster), and you get up once Essence, Qi and Spirit are full; if you run out of strength halfway through continuous training, you also rest like this on your own before carrying on. The world doesn't wait for you: if someone comes looking for trouble while you rest, you're startled up and the fight starts as usual; and when you're thirsty with no water, resting brings nothing back. When you rest beside your own Shifu, your school provides the meals, and your own food and water aren't used."
 
 #~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
 #~ msgstr "Learn, Practice, Meditate, Contemplate and Cultivate can all be kept going (\"Keep...\"): when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you first choose the level to reach and the most Potential to spend; for Meditate, Contemplate and Cultivate, you first choose how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Practice stops whenever the art rises a level. Whenever you stop, you're told why."
@@ -52367,7 +52367,7 @@ msgid "潜能  花了 {spent} 点 · 还剩 {left} 点"
 msgstr "Potential  {spent} spent · {left} left"
 
 msgid "说好的潜能用完了，先练到这里。"
-msgstr "You’ve spent what you set aside for lessons."
+msgstr "You've spent the Potential you set aside, so you stop here."
 
 msgid "「{skill}」你自己就能练到 {level} 级。把潜能留给别的功夫吧。"
 msgstr "You can practice {skill} up to level {level} on your own. Save your Potential for other arts."
@@ -52457,22 +52457,22 @@ msgid "今天往哪边用功？不急，先说你想补哪一处。"
 msgstr "Where shall we put the work in today? No hurry. First tell me which part you want to shore up."
 
 msgid "功课做完了。底子是一天一天垫出来的，没有哪一天是白练的。"
-msgstr "That's the lesson done. A foundation is laid one day at a time, and no day of training is ever wasted."
+msgstr "That is the lesson done. A foundation is laid one day at a time, and no day of training is ever wasted."
 
 msgid "嗯，有长进。回去别丢下，隔几天不练，手就生了。"
-msgstr "Mm, you're improving. Don't let it drop when you go home. Skip a few days and the hand goes rusty."
+msgstr "Mm, you are improving. Do not let it drop when you go home. Skip a few days and the hand goes rusty."
 
 msgid "出剑不慢。可你是等到了那一下才出的，还是自己忍不住？回去想想。"
-msgstr "Your sword isn't slow. But did you strike because the moment had come, or because you couldn't hold back? Go home and think about it."
+msgstr "Your sword is not slow. But did you strike because the moment had come, or because you could not hold back? Go home and think about it."
 
 msgid "守住了，停了半拍，再出剑。这回像样。剑意不在快，在等得起。"
-msgstr "You held your guard, waited half a beat, then struck. That was more like it. The spirit of the sword isn't in speed. It's in being able to wait."
+msgstr "You held your guard, waited half a beat, then struck. That was more like it. The spirit of the sword is not in speed. It is in being able to wait."
 
 msgid "拳打实了，人跟上去了没有？柳家拳不怕贴，就怕打完了还站在原地。"
 msgstr "You landed a real punch, but did you go in after it? The Liu Family Fist never fears being in close. What it fears is landing one and still standing where you were."
 
 msgid "一拳比一拳沉，这回对了。贴上去就别松，松了就得从头来。"
-msgstr "Each punch heavier than the last. You had it right this time. Once you're in close, don't let up. Let up and you start over from the beginning."
+msgstr "Each punch heavier than the last. You had it right this time. Once you are in close, do not let up. Let up and you start over from the beginning."
 
 msgid "走镖的人，手上要快，脚下要稳。今天练哪样？"
 msgstr "On an escort run you need quick hands and steady feet. Which are we training today?"
@@ -52649,7 +52649,7 @@ msgid "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十�
 msgstr "Jilian says that to understand Silent Sense, you need only hear one toll of the bell to its end. In India she listened for forty-nine years."
 
 msgid "在日陀罗寺院东南角敲铜钟，告诉师姑，钟声何时才算消尽。"
-msgstr "Ring the bronze bell in the southeast corner of the temple yard. Tell your master's sister when the sound dies away."
+msgstr "Ring the bronze bell in the southeast corner of the temple yard. Tell your Martial Aunt when the sound dies away."
 
 msgid "铜钟早已不响，心里还在等最后一声。"
 msgstr "The bell fell silent long ago. Your mind still waits for one last note."
@@ -52670,7 +52670,7 @@ msgid "回到铜钟旁，听龙若法王问话。"
 msgstr "Return to the bell to answer Dharma King Longruo."
 
 msgid "听见了，也能放下。激发八识神通，战斗中可用「寂识·止念」。"
-msgstr "You can hear and still let go. Enable Eight Consciousnesses to use Silent Sense · Still the Mind in combat."
+msgstr "You can hear and still let go. Apply Eight Consciousnesses to use Silent Sense · Still the Mind in combat."
 
 msgid "在日陀罗寺随寂莲尊者参透「寂识·止念」"
 msgstr "Learned Silent Sense · Still the Mind from Venerable Jilian at Ritola Temple"
@@ -52685,16 +52685,16 @@ msgid "院角的钟，该你照看了。"
 msgstr "It is your turn to tend the bell in the corner."
 
 msgid "入夜去东边佛殿罢。莫踩着师姑的念珠。"
-msgstr "Go to the eastern shrine after dark. Mind you don't step on her prayer beads."
+msgstr "Go to the eastern shrine after dark. Mind you do not step on her prayer beads."
 
 msgid "去院角敲那口铜钟。"
 msgstr "Go ring the bronze bell in the corner of the yard."
 
 msgid "她已歇了。天亮再来问我「寂识」。"
-msgstr "She has retired. Ask me about Silent Sense after daybreak."
+msgstr "She has retired. Ask me about \"Silent Sense\" after daybreak."
 
 msgid "寂识？这第八识，老衲也要请教你师姑。寂莲跟我在天竺同师学法，论佛法，她比我高。"
-msgstr "Silent Sense? Even I must ask my sister about the eighth. Jilian and I studied under one teacher in India. Her grasp of the Dharma surpasses mine."
+msgstr "Silent Sense? Even this old monk must ask your Martial Aunt about the eighth. Jilian and I studied under one teacher in India. Her grasp of the Dharma surpasses mine."
 
 msgid "论规矩，她比我少。她说，你若来问，就去敲院角那口钟。"
 msgstr "She keeps fewer rules, though. She said if you asked, I should send you to ring the bell in the corner."
@@ -52721,7 +52721,7 @@ msgid "再等一会儿。"
 msgstr "Wait a little longer."
 
 msgid "你等的那一声，打算从哪里来？"
-msgstr "That note you're waiting for, where do you expect it to come from?"
+msgstr "That note you are waiting for, where do you expect it to come from?"
 
 msgid "按住钟壁。"
 msgstr "Press your palm to the bell."
@@ -52730,10 +52730,10 @@ msgid "钟早就不响了。还在响的，是你心里那一声。"
 msgstr "The bell fell silent long ago. What you hear is the note in your mind."
 
 msgid "天黑到东边佛殿来。给你留了个蒲团。"
-msgstr "Come to the eastern shrine after dark. I'll save you a cushion."
+msgstr "Come to the eastern shrine after dark. I will save you a cushion."
 
 msgid "师妹，今日的晨钟迟了。"
-msgstr "Sister, the morning bell is late."
+msgstr "Junior Sister, the morning bell is late."
 
 msgid "昨夜教你徒弟参寂识，误了时辰。"
 msgstr "I spent the night teaching your disciple Silent Sense. I lost track of the hour."
@@ -52751,16 +52751,16 @@ msgid "肯认这一念，便还有得学。"
 msgstr "So long as you can admit that, you can still learn."
 
 msgid "弟子愚钝，恐怕还要请教师姑。"
-msgstr "I'm slow, Master. I fear I must ask her for more lessons."
+msgstr "I'm slow, Shifu. I fear I must ask her for more lessons."
 
 msgid "难得你师姑肯教，往后便多来几回。"
 msgstr "She rarely takes a pupil. You should come more often."
 
 msgid "师兄既然吩咐了，我自然尽心。"
-msgstr "Since you ask it of me, Brother, I shall spare no effort."
+msgstr "Since you ask it of me, Senior Brother, I shall spare no effort."
 
 msgid "弟子已经明白了。"
-msgstr "I understand now, Master."
+msgstr "I understand now, Shifu."
 
 msgid "那便撞钟罢。"
 msgstr "Then ring the bell."
@@ -52769,10 +52769,10 @@ msgid "你一宿不作声，倒把这一钟留给了满城人。"
 msgstr "Silent all night. You saved a single note for the whole town."
 
 msgid "往后你来撞钟，我来听。师姑也该偷一回懒了。"
-msgstr "From now on you can ring the bell and I'll listen. Even I deserve a little rest."
+msgstr "From now on you can ring the bell and I will listen. Even I deserve a little rest."
 
 msgid "这叫止念。让他封住你一时，莫再替他多困自己一刻。"
-msgstr "That is how to still the mind. If he holds you for an instant, don't do his work for him by holding yourself a moment longer."
+msgstr "That is how to still the mind. If he holds you for an instant, do not do his work for him by holding yourself a moment longer."
 
 msgid "在榕树下等到入夜吗？"
 msgstr "Wait under the banyan until nightfall?"
@@ -52784,16 +52784,16 @@ msgid "唤她俗名。"
 msgstr "Call her by her worldly name."
 
 msgid "我还当你终于学会了。"
-msgstr "And here I thought you'd finally learned."
+msgstr "And here I thought you had finally learned."
 
 msgid "悄悄退开。"
 msgstr "Withdraw quietly."
 
 msgid "白日里，莫要这样叫我。"
-msgstr "Don't call me that in daylight."
+msgstr "Do not call me that in daylight."
 
 msgid "尤其是在你师父面前。"
-msgstr "Especially not in front of your master."
+msgstr "Especially not in front of your Shifu."
 
 msgid "你倒是记得牢。看来我这寂识，教得很不好。"
 msgstr "Such a good memory. I must be a very poor teacher of Silent Sense."
@@ -52805,13 +52805,13 @@ msgid "还想睁眼看看我在哪儿？"
 msgstr "Still tempted to open your eyes and look for me?"
 
 msgid "我七岁入寺。到今天，已经四十九年没人叫过我的名字了。"
-msgstr "I entered the temple at seven. It's been forty-nine years since anyone called me by my name."
+msgstr "I entered the temple at seven. It has been forty-nine years since anyone called me by my name."
 
 msgid "阿梨。"
 msgstr "Ali."
 
 msgid "这是母亲给我取的名字。"
-msgstr "That's the name my mother gave me."
+msgstr "That is the name my mother gave me."
 
 msgid "现在，把它也忘了。"
 msgstr "Now forget that, too."
@@ -52823,7 +52823,7 @@ msgid "弟子谨记师姑教诲。"
 msgstr "I will heed your teaching, Venerable."
 
 msgid "好孩子。明早当着师父的面，试一试你的功夫。"
-msgstr "Good child. Show your master what you've learned tomorrow morning."
+msgstr "Good child. Show your Shifu what you have learned tomorrow morning."
 
 msgid "就这样答"
 msgstr "Give this answer"
@@ -52892,7 +52892,7 @@ msgid "在我想去看那一刻。"
 msgstr "The moment I wanted to go and see."
 
 msgid "好。你捉住它了。再坐一回，试着松手。"
-msgstr "Good. You've caught it. Sit again and try letting it go."
+msgstr "Good. You have caught it. Sit again and try letting it go."
 
 msgid "睁眼。"
 msgstr "Open your eyes."
@@ -52907,10 +52907,10 @@ msgid "天竺尊者"
 msgstr "Venerable of India"
 
 msgid "要试定力？院角那口钟，尽管去敲。"
-msgstr "Want to test your concentration? Go ahead and ring that bell."
+msgstr "Want to test your resolve? Go ahead and ring that bell."
 
 msgid "师兄教了你几识？第八识叫寂识。白天去问问他，看他怎么说。"
-msgstr "How many senses has my brother taught you? The eighth is Silent Sense. Ask him about it by day and see what he says."
+msgstr "How many senses has my Senior Brother taught you? The eighth is Silent Sense. Ask him about it by day and see what he says."
 
 msgid "龙若"
 msgstr "Longruo"
@@ -52919,28 +52919,28 @@ msgstr "Longruo"
 #~ msgstr "He took a sprig of banyan when he sailed east. I laughed and asked where he'd find fresh water at sea. Look which of us put down roots here first."
 
 msgid "听见也好，听不见也好。下一招，手里该有余地了。"
-msgstr "Hear it or don't. You should have a little room to move when the next blow comes."
+msgstr "Hear it or do not. You should have a little room to move when the next blow comes."
 
 msgid "到铜钟那头去。手贴在钟上，莫敲。"
-msgstr "Go round to the other side. Lay a hand on the bell. Don't strike it."
+msgstr "Go round to the other side. Lay a hand on the bell. Do not strike it."
 
 msgid "夜里来东边佛殿，蒲团给你留着。"
-msgstr "Come to the eastern shrine tonight. There's a cushion for you."
+msgstr "Come to the eastern shrine tonight. There is a cushion for you."
 
 msgid "你敲一声钟。等声音没了，告诉我。"
 msgstr "Ring the bell once. Tell me when the sound dies."
 
 msgid "白天去问龙若「寂识」。师兄这回，总得说一句不知道了。"
-msgstr "Ask Longruo about Silent Sense by day. For once my brother will have to admit he doesn't know."
+msgstr "Ask Longruo about \"Silent Sense\" by day. For once my Senior Brother will have to admit he does not know."
 
 msgid "阿梨"
 msgstr "Ali"
 
 msgid "在师兄跟前，还是叫师姑。"
-msgstr "When my brother's here, call me Venerable."
+msgstr "When my Senior Brother is here, call me Venerable."
 
 msgid "那是个天竺名字。"
-msgstr "It's an Indian name."
+msgstr "It is an Indian name."
 
 msgid "惊起的飞鸟又落回榕树上。钟声从树梢退到檐下，又退到你手里。\n"
 msgstr "The startled birds settle back in the banyan. The note retreats from the treetop to the eaves, then into your hand.\n"
@@ -52973,7 +52973,7 @@ msgstr "A curled finger seals your wrist. You let the hold be. Already your hand
 #~ msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one round.\n"
 
 msgid "等师父与师姑都回院中，再来撞钟。\n"
-msgstr "Wait for both teachers to return to the yard before ringing the bell.\n"
+msgstr "Wait for your Shifu and your Martial Aunt to return to the yard before ringing the bell.\n"
 
 msgid "她让开半步，把铜钟旁那块干净的石阶留给你。\n"
 msgstr "She steps aside, leaving you the clean stone step by the bell.\n"
@@ -53006,7 +53006,7 @@ msgid "贴在另一侧的手指一颤。没人碰钟槌，铜钟却轻轻嗡了�
 msgstr "Her fingers tremble on the other side. No one touches the striker, yet the bell hums. At last she turns her head.\n"
 
 msgid "钟壁泛着青绿。榕树下的龙若法王偶尔会讲起第八识。白天问他「寂识」吧。\n"
-msgstr "Green patina coats the bronze. By day, ask Dharma King Longruo beneath the banyan about Silent Sense.\n"
+msgstr "Green patina coats the bronze. By day, ask Dharma King Longruo beneath the banyan about \"Silent Sense.\"\n"
 
 msgid "你重新闭目。灯芯噼啪一声，檀香忽浓，舌根泛起一丝苦。衣角掠过手背，赤足踏过砖缝。\n"
 msgstr "You close your eyes again. The wick snaps. Sandalwood deepens, your tongue tastes bitterness, cloth brushes your hand and bare feet cross the tiles.\n"
@@ -53036,16 +53036,16 @@ msgid "寂莲卸了金饰，一幅薄纱从左肩斜斜绕下，收在胯旁。�
 msgstr "Jilian has taken off her gold ornaments. Fine gauze drapes from her left shoulder to her hip. The last string of sandalwood beads slips to her fingers. She lets it sway with her breath.\n"
 
 msgid "寂莲侧耳背立，手指轻搭在铜钟的乳钉之间。肩背一动，月光便沿着薄纱的边滑了下去。她闭着眼，唇边却有一点笑。\n"
-msgstr "Jilian turns her ear to the bell, fingers resting among the bronze studs. A movement of her shoulders sends moonlight down the edge of the gauze. Her eyes are closed, her lips almost smiling.\n"
+msgstr "Jilian stands with her back turned, ear cocked, fingers resting among the bronze studs of the bell. A movement of her shoulders sends moonlight down the edge of the gauze. Her eyes are closed, her lips almost smiling.\n"
 
 msgid "去院里找你师兄过一手。顺便替我问他，拳头打空，什么时候最难收回去？"
-msgstr "Go find your senior brother in the yard and trade a round with him. While you're at it, ask him for me: when a punch misses, at what moment is it hardest to pull back?"
+msgstr "Go find your senior brother in the yard and trade a round with him. While you are at it, ask him for me: when a punch misses, at what moment is it hardest to pull back?"
 
 #~ msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一剑，我只能挨着。"
 #~ msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more cut from you and all I could do was take it."
 
 msgid "师父又问这个。头回我答「打空的时候」，他让我打了一下午木桩。是胳膊伸直了，人还在往前走。今天没碰上，往后你会碰上。"
-msgstr "Master's asking that again. The first time, I answered 'when it misses', and he had me hitting the wooden posts all afternoon. It's when the arm's gone straight and the body's still moving forward. It didn't come up today. Sooner or later it will."
+msgstr "Shifu's asking that again. The first time, I answered \"when it misses\", and he had me hitting the wooden posts all afternoon. It's when the arm's gone straight and the body's still moving forward. It didn't come up today. Sooner or later it will."
 
 msgid "胳膊伸直了，人还在往前走"
 msgstr "The arm's gone straight, and the body's still moving forward"
@@ -53054,7 +53054,7 @@ msgid "问着了？"
 msgstr "Found your answer?"
 
 msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
-msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more strike from you and all I could do was take it."
+msgstr "Shifu's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more strike from you and all I could do was take it."
 
 msgid "详情"
 msgstr "Details"
@@ -53063,7 +53063,7 @@ msgid "小师弟"
 msgstr "Junior Brother"
 
 msgid "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。"
-msgstr "Junior Brother hops back a step, both hands behind him. \"Master says disciples of one school don't fight each other.\""
+msgstr "Junior Brother hops back a step, both hands behind him. \"Shifu says disciples of one school don't fight each other.\""
 
 msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n"
 msgstr "The youngest disciple in the hall. His cuffs are rolled three times and still cover half his hands. When he stands, his front foot is always half a step further out than anyone else's.\n"
@@ -53075,10 +53075,10 @@ msgid "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"
 msgstr "Junior Brother clenches his fist and lets it go again, his eyes never leaving you.\n"
 
 msgid "那一问"
-msgstr "That question"
+msgstr "That Question"
 
 msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
-msgstr "Master asked me first. I said \"the moment it misses.\" He didn't say I was right, and he didn't say I was wrong. He told me to come and ask you."
+msgstr "Shifu asked me first. I said \"the moment it misses.\" He didn't say I was right, and he didn't say I was wrong. He told me to come and ask you."
 
 msgid "小师弟伸着胳膊，一动也不敢动。\n"
 msgstr "Junior Brother holds his arm out, not daring to move.\n"
@@ -53102,13 +53102,13 @@ msgid "从院子那头跑过来，在你跟前站住，还喘着。"
 msgstr " comes running from the far side of the yard and stops in front of you, still out of breath."
 
 msgid "师兄！师父让我问你，拳头打空，什么时候最难收回去？"
-msgstr "Senior Brother! Master told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
+msgstr "Senior Brother! Shifu told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
 
 msgid "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。"
 msgstr "You can tell him the line, or have him throw a punch and find it out himself. Both are only ways of teaching; neither is wrong. Leave him be, and he will still be here next time."
 
 msgid "师姐！师父让我问你，拳头打空，什么时候最难收回去？"
-msgstr "Senior Sister! Master told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
+msgstr "Senior Sister! Shifu told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
 
 msgid "告诉你。"
 msgstr "I'll tell you."
@@ -53129,7 +53129,7 @@ msgid "嘴里念着这一句，转身跑开了。"
 msgstr " turns and runs off, the line still on his lips."
 
 msgid "你对着空处打一拳。"
-msgstr "Punch the empty air."
+msgstr "Punch the air."
 
 msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。"
 msgstr "Let him throw a punch and find it out himself. Neither way of teaching is wrong, and neither earns a reward."
@@ -53171,7 +53171,7 @@ msgid "小师弟背完一遍，自己点了点头，又从头背起。\n"
 msgstr "Junior Brother finishes a recitation, nods to himself, and starts over from the top.\n"
 
 msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
-msgstr "The arm's gone straight, and the body's still moving forward! Master hasn't tested me yet, so I'm reciting it to them first."
+msgstr "The arm's gone straight, and the body's still moving forward! Shifu hasn't tested me yet, so I'm reciting it to them first."
 
 msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n"
 msgstr "The youngest disciple in the hall. His cuffs are rolled three times and still cover half his hands. He is throwing punches at the empty air in a corner of the yard. After each one he is in no hurry to pull back; first he looks down at his feet.\n"
@@ -53198,7 +53198,7 @@ msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你�
 msgstr "Rank is the main hall's ledger. Outside the hall I don't keep it. In this pavilion, just call me Martial Aunt."
 
 msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。敌方接下来两拍内，影子替你接下第一记重招，出手的人就会露出破绽。\n"
-msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. Over the next two enemy beats, your shadow takes the first Heavy aimed at you, leaving the attacker exposed.\n"
+msgstr "You learned Afterimage. Apply Qimen Dunjia to cast it in combat. Over the next two enemy beats, your shadow takes the first Heavy aimed at you, leaving the attacker exposed.\n"
 
 msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
 msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe a little less, but when the array breaks, it is the shadow that takes what comes back."
@@ -53207,7 +53207,7 @@ msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe
 #~ msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one beat.\n"
 
 msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
-msgstr "He took nothing but a bowl when he sailed east. I laughed and said there isn't one banyan across the sea, so where will you sit? Look. The sprig someone planted before him had already put down roots for him."
+msgstr "He took nothing but a bowl when he sailed east. I laughed and said there is not one banyan across the sea, so where will you sit? Look. The sprig someone planted before him had already put down roots for him."
 
 msgid "走了又回来的人，山门的差事军禅不会再派。我这里只验啸，不问那个。过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
 msgstr "One who left and came back gets no more gate duty from Junchan. I test the roar and nothing else. Come, a question. Have you heard \"The Sword Weeps Alone,\" one of the Ten Sights of Waterfog?"
@@ -53234,7 +53234,7 @@ msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上�
 msgstr "$N {N:lower|lowers} a hand as if hearing a distant bell, and {N:grow|grows} still. The hold falls away."
 
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
-msgstr "Only when an enemy restrains you (knocked off balance by a heavy move, sealed or trapped): spend {cost} Mystic Power and that busy is {beats} beats shorter; one shorter than {beats} beats ends at once. Costs no beat, once a fight. Does not shorten the busy your own moves leave"
+msgstr "Only when an enemy restrains you (knocked off balance by a Heavy, sealed or trapped): spend {cost} Mystic Power and that busy is {beats} beats shorter; one shorter than {beats} beats ends at once. Costs no beat, once a fight. Does not shorten the busy your own moves leave"
 
 #~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 #~ msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
@@ -53255,7 +53255,7 @@ msgid "这一回合的一拍已到手"
 msgstr "This round's extra beat is already won"
 
 msgid "对面这一回合出不了手"
-msgstr "Your opponent can't move this round"
+msgstr "Your opponent can't act this round"
 
 msgid "摆这一下不占拍。可他这一回合要是没拍了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
 msgstr "Setting yourself costs you no beat. But if he has none left this round, who are you setting yourself for? Don't bother. And once you're set, don't go knocking him off his feet yourself—if he can't stand, that move never comes, and you've set yourself for nothing."
@@ -53267,7 +53267,7 @@ msgid "这一勒，先勒回一口气。他若追来，闪过去也好，架开�
 msgstr "That little check buys you a breath. If he follows, slip aside or turn his blow. Lay down your next stroke before he can draw back. Try it. Doesn't it land truer and heavier?"
 
 msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
-msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabled, use it in combat only when an enemy restrains you: spend fifty Mystic Power to cut that busy by two beats. Costs no beat, once a fight.\n"
+msgstr "Learned Silent Sense · Still the Mind. Apply Eight Consciousnesses to use it in combat, only when an enemy restrains you: spend fifty Mystic Power to cut that busy by two beats. Costs no beat, once a fight.\n"
 
 msgid "逆灵宫 · 收管"
 msgstr "Black Palace · Taken In and Held"
@@ -53304,10 +53304,10 @@ msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
+msgstr "Take a guard. Costs no beat: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still act this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
 
 msgid "只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力"
-msgstr "Only while busy after Wild Dance of the Dark Feather. Costs no beat. Recover {ease} beat(s) and guard through next round with +{edge}% dodge and parry. Dodge or parry the next ordinary blow for +{edge}% attack and damage on your next move, through the round after defending. Costs {force} Inner Force."
+msgstr "Only while busy after Wild Dance of the Dark Feather. Costs no beat. Ends that busy sooner (beats: {ease}) and guards through next round with +{edge}% dodge and parry. Dodge or parry the next ordinary blow for +{edge}% attack and damage on your next move, to be used by the end of the round after you defend. Uses {force} Inner Force"
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两拍的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, two beats with nothing he can do—and that is exactly what the one facing him is waiting for."
@@ -53325,7 +53325,7 @@ msgid "你顺着落空的劲道一收，护住了半边门户。"
 msgstr "You draw back with the momentum of the missed blow, covering half the gap in your guard."
 
 msgid "本门兵器或寒雪鞭法的重招被闪开或架住时，耗 {force} 点内力，使这次露空的闪避、招架损失减少 {percent}%。不占拍。"
-msgstr "When a Heavy with your school's weapon art or Cold Snow Whip is dodged or parried, spend {force} Inner Force to reduce this opening's Dodge and Parry penalties by {percent}%. Costs no beat."
+msgstr "When a Heavy with your school's weapon art or Cold Snow Whip is dodged or parried, spend {force} Inner Force to reduce this opening's dodge and parry penalties by {percent}%. Costs no beat."
 
 msgid "收眼"
 msgstr "Close Sight"
@@ -53373,43 +53373,43 @@ msgid "你连上了。可我手一偏，你多出来的那一刀，正好送到�
 msgstr "You chained your cuts. But one turn of my wrist brought your extra cut straight onto the back of my blade. Seven moves are all they meant you to see."
 
 msgid "还没看清，怎么教你收眼？先去把道术练熟。"
-msgstr "How can I teach you to close your sight when you can't see clearly yet? Practice your arts first."
+msgstr "How can I teach you to close your sight when you cannot see clearly yet? Practice your arts first."
 
 msgid "【收眼】茅山弟子，年满十八，茅山道术三十级。"
-msgstr "[Ghost Sight] Mount Mao disciple, age 18, Mount Mao Sorcery 30."
+msgstr "[Close Sight] Mount Mao disciple, age 18, Mount Mao Sorcery 30."
 
 msgid "师姐的香还替你留着。先回去练杖罢。"
 msgstr "My Senior Sister is still saving the incense for you. Go practice your staff work first."
 
 msgid "【守灯】山烟寺弟子，年满十八，流云杖法四十级。"
-msgstr "[Keep the Lamp] Mountain Mist Temple disciple, age 18, Cloudflow Staff 40."
+msgstr "[Tending the Lamp] Mountain Mist Temple disciple, age 18, Cloudflow Staff 40."
 
 msgid "师门口信"
 msgstr "Word from Your School"
 
 msgid "江湖"
-msgstr "The Martial World"
+msgstr "Jianghu"
 
 msgid "雪亭镇往东，黄土小径北边有扇柴门。带上你的剑，去叩一叩。"
 msgstr "East of Snow Pavilion, north of Yellow Earth Path, stands a brushwood gate. Take your sword and knock."
 
 msgid "绮云镇镖局后院的木桩空着。去走一趟刀，账房的窗子正对着那里。"
-msgstr "The practice posts in the back yard of Cloudweave's escort agency stand idle. Try a few cuts. The accounts office window looks straight out on them."
+msgstr "The practice posts in the back yard of Cloudweave's escort agency stand idle. Try a few cuts. The counting room window looks straight out on them."
 
 msgid "乔阴城外桃林深处有座草堂。想知道玄羽乱舞怎么收，去问问写字的人。"
-msgstr "Deep in the peach grove outside Tallshade stands a cottage. Ask the calligrapher how to finish Wild Dance of the Dark Feather."
+msgstr "Deep in the peach grove outside Tallshade stands a thatched hall. Ask the calligrapher how to finish Wild Dance of the Dark Feather."
 
 msgid "乔阴南门广场的井边，七娘在打络子。去问她一个「结」字。"
 msgstr "Seventh Sister is tying cords by the well in Tallshade's South Gate Square. Ask her about \"Knots\"."
 
 msgid "番坊铁盾会的盾坊里，莉维娅在画鹰。去问她「盾」。"
-msgstr "Livia is drawing an eagle in the Iron Shield Guild's workshop in the Foreign Quarter. Ask her about shields."
+msgstr "Livia is drawing an eagle in the Iron Shield Guild's workshop in the Foreign Quarter. Ask her about \"Shield.\""
 
 msgid "番坊鬼笠馆的研刀房里还有水声。带刀去给静看看。"
-msgstr "Water still trickles in the whetting room at Ghost Hat Hall in the Foreign Quarter. Take your blade to Shizu."
+msgstr "Water still trickles in the Polishing Room at Ghost Hat Hall in the Foreign Quarter. Take your blade to Shizu."
 
 msgid "玄照师太回山守灯了。去山烟寺后殿，问她「流云杖法」。"
-msgstr "Sister Xuanzhao has returned to tend the lamp. Ask her about \"Cloudflow Staff\" in the rear hall of Mountain Mist Temple."
+msgstr "Sister Xuanzhao has returned to tend the lamp. Ask her about \"Cloudflow Staff\" in the Rear Hall of Mountain Mist Temple."
 
 msgid "灵心观大殿里，林忌把一张符折了又展开。去问他「阴阳眼」。"
 msgstr "In the main hall of Clear Heart Abbey, Lin Ji folds a talisman and opens it again. Ask him about \"Ghost Sight\"."
@@ -53421,7 +53421,7 @@ msgid "水烟阁正厅里，裴令仪收起了验功簿。趁她还在，问问�
 msgstr "Pei Lingyi has put away the register in Waterfog's main hall. Ask about \"The Sword Weeps Alone\" while she's still there."
 
 msgid "青石村东石室的两个蒲团又并在了一处。去问谢照微「阵眼」。"
-msgstr "The two cushions in the eastern stone chamber of Bluestone Village stand side by side again. Ask Xie Zhaowei about the heart of the array."
+msgstr "The two cushions in the eastern stone chamber of Bluestone Village stand side by side again. Ask Xie Zhaowei about \"Heart of the Array.\""
 
 msgid "日陀罗寺的钟声停了，龙若法王还在听。去问他「寂识」。"
 msgstr "The bell at Ritola Temple has fallen silent. Dharma King Longruo is still listening. Ask him about \"Silent Sense\"."
@@ -53466,7 +53466,7 @@ msgid "榕树下，有个卖梨的孩子沿街叫卖。寂莲应了一声。龙�
 msgstr "Under the banyan a child calls out, selling pears. Jilian answers. Longruo turns and buys her a basketful."
 
 msgid "鬼笠馆的研刀房外，静添了一张矮凳。早川走过几回，始终没坐。"
-msgstr "Shizu sets a low stool outside the whetting room at Ghost Hat Hall. Hayakawa passes it several times. He never sits."
+msgstr "Shizu sets a low stool outside the Polishing Room at Ghost Hat Hall. Hayakawa passes it several times. He never sits."
 
 msgid "静磨完最后一把刀，推开船屋的窗。海上没灯。她等月亮。"
 msgstr "Shizu finishes sharpening the last blade and opens the boathouse window. No lights at sea. She waits for the moon."
@@ -53487,7 +53487,7 @@ msgid "教完第八招，温芦雪提起了娘家的坟。"
 msgstr "After the eighth move, Wen Luxue spoke of her family grave."
 
 msgid "到绮云镇镖局账房，问温芦雪「温家坟」，听完再决定是否同行。"
-msgstr "Ask Wen Luxue about the Wen family grave in the accounts office at Cloudweave's escort agency. Hear her out before you decide whether to go."
+msgstr "Ask Wen Luxue about \"The Wen Family Grave\" in the counting room at Cloudweave's escort agency. Hear her out before you decide whether to go."
 
 msgid "你答应陪温芦雪回一趟娘家的坟，瞒着陈剑秋。"
 msgstr "You agreed to visit Wen Luxue's family grave with her, without telling Chen Jianqiu."
@@ -53502,7 +53502,7 @@ msgid "竹书里只写了怎么等，没写等不来怎么办。我等了半辈�
 msgstr "The bamboo slips tell you how to wait. They say nothing of what to do when no one comes. I waited half a lifetime to find this stroke."
 
 msgid "【收眼】茅山弟子，年满十八，茅山道术三十级。\n"
-msgstr "[Ghost Sight] Mount Mao disciple, age 18, Mount Mao Sorcery 30.\n"
+msgstr "[Close Sight] Mount Mao disciple, age 18, Mount Mao Sorcery 30.\n"
 
 msgid "前三鞭接得，第四鞭可未必。把腕子练活了再来。"
 msgstr "Taking three lashes is no promise you'll take the fourth. Loosen up that wrist first."
@@ -53517,13 +53517,13 @@ msgid "【第四鞭】晚月庄护法，年满十八，寒雪鞭法二十级。"
 msgstr "[The Fourth Lash] Latemoon Protector, age 18, Cold Snow Whip 20."
 
 msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读懂，我便教你收劲。"
-msgstr "A Protector takes no master here. The old woman in the Inner Study has half a whip manual. Read it and I'll teach you to draw back your force."
+msgstr "A Protector takes no Shifu here. The old woman in the Inner Study has half a whip manual. Read it and I'll teach you to draw back your force."
 
 msgid "香我替你留着。杖先拿稳了，再来续这一课。"
-msgstr "I'll save the incense for you. Steady your staff before we go on."
+msgstr "I will save the incense for you. Steady your staff before we go on."
 
 msgid "【守灯】山烟寺弟子，年满十八，流云杖法四十级。\n"
-msgstr "[Keep the Lamp] Mountain Mist Temple disciple, age 18, Cloudflow Staff 40.\n"
+msgstr "[Tending the Lamp] Mountain Mist Temple disciple, age 18, Cloudflow Staff 40.\n"
 
 msgid "听钟容易，听不见钟声的时候才难。先把经义和八识参透些。"
 msgstr "Hearing the bell is easy. The hard part comes when you can no longer hear it. Study the sutras and the eight consciousnesses a little more."
@@ -53532,7 +53532,7 @@ msgid "【听钟】日陀罗寺弟子，年满十八，大乘佛法六十级，�
 msgstr "[The Bell] Ritola Temple disciple, age 18, Mahayana Dharma 60, Eight Consciousnesses 45."
 
 msgid "你们顶着风雨回了鬼笠馆。她进了研刀房。早川坐在门外的板地上，往旁边挪了半尺。你挨着他坐下。两个人听了一夜雨。\n"
-msgstr "You make your way back to Ghost Hat Hall in the storm. She goes into the whetting room. Hayakawa shifts a little on the boards outside. You sit beside him. Together you listen to the rain all night.\n"
+msgstr "You make your way back to Ghost Hat Hall in the storm. She goes into the Polishing Room. Hayakawa shifts a little on the boards outside. You sit beside him. Together you listen to the rain all night.\n"
 
 msgid "先把自己的影子带出八卦阵，再来借我的。"
 msgstr "Lead your own shadow out of the Eight Trigrams Array before you come to borrow mine."
@@ -53559,25 +53559,25 @@ msgid "那卷书……你读过吗？我问过这卷竹书的事，能不能别�
 msgstr "That book... have you read it? Would you keep it from him that I asked about those bamboo slips?"
 
 msgid "剑秋没学过这一招。他从没问过，我也就没说。快清明了……有件事，得回温家坟前办。"
-msgstr "Jianqiu never learned this one. He never asked, so I never told him. Tomb Sweeping Day is near... There's something I must do at the Wen family grave."
+msgstr "Jianqiu never learned this one. He never asked, so I never told him. Qingming is near... There's something I must do at the Wen family grave."
 
 msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr "· Progress in \"{title}\" is kept. Return for any lessons reserved for disciples.\n"
 
 msgid "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
-msgstr "Ailun stayed in the ice beneath the lake. The lesson in the east wing will remain unfinished."
+msgstr "Ailun stayed in the ice beneath the lake. The lesson in the East Wing will remain unfinished."
 
 msgid "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。"
-msgstr "Lessons in the east wing pause while Ailun is at the lake. You can learn The Fourth Lash when she returns. If she stays in the ice, the lesson ends."
+msgstr "Lessons in the East Wing pause while Ailun is at the lake. You can learn The Fourth Lash when she returns. If she stays in the ice, the lesson ends."
 
 msgid "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。"
-msgstr "Tea in the east wing can wait until Ailun returns. If she stays in the ice, there will be no more evenings over tea."
+msgstr "Tea in the East Wing can wait until Ailun returns. If she stays in the ice, there will be no more evenings over tea."
 
 msgid "湖底的事，已经了了。往后要找我，就来东厢。"
-msgstr "Our business at the lake is done. Come to the east wing when you want to see me."
+msgstr "Our business at the lake is done. Come to the East Wing when you want to see me."
 
 msgid "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"
-msgstr "Ailun has gone to Jade Conch Lake. Return to the east wing after the edict is read in Snow Pavilion and she comes home."
+msgstr "Ailun has gone to Jade Conch Lake. Return to the East Wing after the edict is read in Snow Pavilion and she comes home."
 
 msgid "离门后进度保留。重回师门，再续这一课。"
 msgstr "Leaving keeps your progress. Rejoin the school to resume the lesson."
@@ -54240,37 +54240,37 @@ msgid "鞍"
 msgstr "Tack"
 
 msgid "断线的琉璃珠 · 帮兜住"
-msgstr "Loose glass beads · Catch the beads"
+msgstr "Loose Glass Beads · Catch the beads"
 
 msgid "蓝珠串 · 看看"
 msgstr "String of blue beads · Look"
 
 msgid "晃动的壶把 · 帮扶稳"
-msgstr "Loose kettle handle · Hold it steady"
+msgstr "Loose Kettle Handle · Hold it steady"
 
 msgid "架上的铜壶 · 看看"
 msgstr "Copper kettle on the rack · Look"
 
 msgid "琉璃铺"
-msgstr "Glassware shop"
+msgstr "Glassware Shop"
 
 msgid "你叩了叩门板。里头一阵珠子响：“打烊啦，明早拿到日头底下挑！”"
 msgstr "You knock. Beads rattle inside. \"Closed! Come pick them out in the sunshine tomorrow morning!\""
 
 msgid "毡毯铺"
-msgstr "Felt rug shop"
+msgstr "Felt Rug Shop"
 
 msgid "你叩了叩门板。一个苍老的声音说：“毯子卷好啦。明早再铺。”"
 msgstr "You knock. An old voice replies, \"The rugs are all rolled up. I'll spread them out again in the morning.\""
 
 msgid "铜器铺"
-msgstr "Coppersmith's shop"
+msgstr "Coppersmith's Shop"
 
 msgid "你叩了叩门板。里头应了一声：“锤子搁下了，再敲，街坊要骂啦！”"
 msgstr "You knock. \"I've put the hammer down! Any more banging and the neighbors will give me an earful!\""
 
 msgid "香料铺"
-msgstr "Spice shop"
+msgstr "Spice Shop"
 
 msgid "你叩了叩门板。门里一个孩子喊：“看看，看看！”他娘赶紧捂住了他的嘴。"
 msgstr "You knock. A child calls out, \"Come look! Come look!\" His mother quickly claps a hand over his mouth."
@@ -54300,7 +54300,7 @@ msgid "铺上的毡子还在楼上晒。傍晚来，三十文一宿。"
 msgstr "The bedding's still airing upstairs. Come back at dusk. Thirty wen a night."
 
 msgid "断线的琉璃珠"
-msgstr "Loose glass beads"
+msgstr "Loose Glass Beads"
 
 msgid "帮兜住"
 msgstr "Catch the beads"
@@ -54309,7 +54309,7 @@ msgid "线头一松，你掀起毡角，珠子骨碌碌滚回琉璃商手里。�
 msgstr "The thread gives way. You lift a corner of the felt and the beads roll back into the glass merchant's hands. One short. He strokes his beard. A glint of blue. There it is!\n\"Here, have a sesame flatbread. I nearly had to crawl under the cart again!\"\n"
 
 msgid "蓝珠串"
-msgstr "String of blue beads"
+msgstr "String of Blue Beads"
 
 msgid "那颗蓝珠子穿在正中间。琉璃商指指自己的胡子，冲你挤了挤眼。\n"
 msgstr "The blue bead sits right in the middle. The glass merchant points to his beard and winks at you.\n"
@@ -54318,7 +54318,7 @@ msgid "琉璃商从车底下钻出来，胡子上沾满了土。掌心里，半�
 msgstr "The glass merchant crawls out from under the cart, beard full of dust. Half a blue bead lies in his palm.\n"
 
 msgid "晃动的壶把"
-msgstr "Loose kettle handle"
+msgstr "Loose Kettle Handle"
 
 msgid "帮扶稳"
 msgstr "Hold it steady"
@@ -54327,7 +54327,7 @@ msgid "你扶稳了壶把，铜器商腾出手来，铆钉上落了三锤。叮�
 msgstr "You steady the handle, freeing the coppersmith's hand. Three taps on the rivet. Ting, ting, tonk!\n\"Hear that? When the last one rings low, it's set fast. Tap right here next time you buy a kettle.\"\n"
 
 msgid "架上的铜壶"
-msgstr "Copper kettle on the rack"
+msgstr "Copper Kettle on the Rack"
 
 msgid "铜器商把壶灌满，提着壶把荡了两下。一滴水也没洒。\n"
 msgstr "The coppersmith fills the kettle and swings it twice by the handle. Not a drop spills.\n"
@@ -54363,7 +54363,7 @@ msgid "潮水上来就开船！"
 msgstr "We sail with the tide!"
 
 msgid "住店的客人"
-msgstr "Inn guest"
+msgstr "Inn Guest"
 
 msgid "找着了，黄幌子底下！"
 msgstr "There it is, under the yellow banner!"
@@ -54429,10 +54429,10 @@ msgid "衣先收好，我不接。该问的你还没问，该接的你还没接�
 msgstr "Put the robe away; I won't take it. You haven't asked what you should ask, and you haven't taken what you should take."
 
 msgid "守衣人还没松口，这衣就不算你的。先去东厢问过她，再拿来给我。"
-msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Ask her in the east wing first, then bring it to me."
+msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Ask her in the East Wing first, then bring it to me."
 
 msgid "守衣人还没松口，这衣就不算你的。先回晚月庄，去东厢问过她。"
-msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Go back to Latemoon Manor first and ask her in the east wing."
+msgstr "The Robe-Keeper hasn't said yes yet, so this robe isn't yours. Go back to Latemoon Manor first and ask her in the East Wing."
 
 msgid "你把穿灵收在身边，剑身上的霜一点一点化了。你使惯的不是剑，握紧自己的兵器迎上去。\n"
 msgstr "You keep Spiritpiercer by you, and the frost on the blade melts away bit by bit. The sword isn't what you fight with; you grip your own weapon and go to meet it.\n"
@@ -54483,7 +54483,7 @@ msgid "六个武官倒了，队长裴照还站着，剑尖冲着你。先打。\
 msgstr "The six officers are down, but their captain Pei Zhao is still on his feet, sword pointed at you. Fight first.\n"
 
 msgid "这一路有强人，先去淳风武馆拜师也不迟。"
-msgstr "There are robbers on this road. Find a master at Pure Wind Hall first; it can wait."
+msgstr "There are robbers on this road. Find yourself a Shifu at Pure Wind Hall first; it can wait."
 
 msgid "去教练场北边的兵器储藏室拿把竹剑，装备在手里。"
 msgstr "Take a bamboo sword from the Armory north of the training ground and equip it."
@@ -54579,7 +54579,7 @@ msgid "；下回合起还要忙 {more} 拍"
 msgstr "; busy for {more} more from next round"
 
 msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气。被守住只退一半内力。"
-msgstr "Roar as your foe winds up. Win the inner force contest to damage Spirit, interrupt the special and cost them a beat. Costs {force} Inner Force and {kee} Qi. A block refunds half the Inner Force."
+msgstr "Roar as your foe winds up. Win the neigong contest to wound their Spirit, interrupt the special they are winding up and cost them a beat. Costs {force} Inner Force and {kee} Qi. If they withstand it, only half the Inner Force is refunded."
 
 msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败；被他挣脱，自己还要忙 1 拍）"
 msgstr "Bind your opponent so they can't act for a while ({mana} Arcane Power, may fail; if they break free, you're busy for 1 beat)"
@@ -54678,7 +54678,7 @@ msgid "你的真气不够。运功疗伤，内力须比最大内力多 {surplus}
 msgstr "Your true qi isn't enough. To heal yourself, your Inner Force must be at least {surplus} over its max, and you're {short} short. Meditating can store it past the max."
 
 msgid "连递虚招封住对方：封住了，对方至少 {beats} 拍出不了手，封山剑法越高封得越久；被看破就白费。你的实战经验和对方相当，约一半能成；不到对方一半，必被看破。"
-msgstr "Feint after feint to seal your opponent off: if it works, they can't move for at least {beats} beats, longer the higher your Empty Mountain Sword. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
+msgstr "Feint after feint to seal your opponent off: if it works, they can't act for at least {beats} beats, longer the higher your Empty Mountain Sword. If they see through it, it's wasted. With Combat Experience equal to theirs it works about half the time; with less than half of theirs, never."
 
 msgid "绕着对手连转 {least} 到 {most} 圈，步玄七诀越高转得越多；每圈看准机会就出一招，耗 {kee} 点气和 {force} 点内力。使出时气至少要有 {need}，内力须比最大内力多 {surplus} 以上。"
 msgstr "Whirl around your opponents {least} to {most} times, more the higher your Mystic Step Seven Secrets. On each circle you strike if you see an opening, and it costs {kee} Qi and {force} Inner Force. To use it you need at least {need} Qi, and Inner Force at least {surplus} over its max."
@@ -54699,7 +54699,7 @@ msgid "鬼卒撑着钢叉爬起来，眼眶里两点青火晃了晃，一步一�
 msgstr "The Ghost Soldier pushes itself up on its steel fork; the two green flames in its sockets waver, and it backs away step by step until it is gone."
 
 msgid "鬼卒先后撑着钢叉爬起来，眼眶里的青火晃了晃，一步一步退远，不见了。"
-msgstr "The ghost soldiers push themselves up on their steel forks one after another; the green flames in their sockets waver, and they back away step by step until they are gone."
+msgstr "The Ghost Soldiers push themselves up on their steel forks one after another; the green flames in their sockets waver, and they back away step by step until they are gone."
 
 msgid "白衣武官撑着桌子爬起来，把那张海捕文书往怀里一塞，出门去了。"
 msgstr "The Officer in White hauls himself up by a table, stuffs the wanted notice inside his robe, and walks out the door."
@@ -54738,7 +54738,7 @@ msgid "白衣武官爬起来，剑也不捡了，低着头出了栅栏门，往�
 msgstr "The Officer in White gets up, leaves his sword where it lies, and walks out through the fence gate with his head down, off onto the grassland."
 
 msgid "白衣武官先后爬起来，剑也不捡了，低着头出了栅栏门，往草原上去了。"
-msgstr "The officers in white get up one after another, leave their swords where they lie, and walk out through the fence gate with their heads down, off onto the grassland."
+msgstr "The Officers in White get up one after another, leave their swords where they lie, and walk out through the fence gate with their heads down, off onto the grassland."
 
 msgid "守夜武官捂着肋下爬起来，往火堆那边看了一眼，摸着黑走了。"
 msgstr "The Night-Watch Officer gets up clutching his ribs, glances toward the fire, and feels his way off into the dark."
@@ -54780,7 +54780,7 @@ msgid "帮闲先后爬起来，把腰里那条麻布带子扯下来一扔，一�
 msgstr "The hangers-on scramble up one after another, tear the hemp sashes from their waists, throw them down, and bolt."
 
 msgid "王府骑兵先后收了刀，拨转马头走了。"
-msgstr "The prince's riders sheathe their sabers one after another, wheel their horses around and ride off."
+msgstr "The Prince's riders sheathe their sabers one after another, wheel their horses around and ride off."
 
 msgid "大秦剑手把短剑插回鞘里，提着盾回会首的屋里去了。"
 msgstr "The Daqin swordsman slides his short sword back into its sheath and, shield in hand, goes back into the Guild Head's room."
