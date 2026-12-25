@@ -126,6 +126,15 @@ difunto emperador · 山门 el Portal · 黑冠 gorro negro · 笔 (a writing br
 绞盘 torno · 丹房 cuarto de elixires · 大案 mesa larga · 寻剑原令 «Buscar la espada sin molestar a una sola
 casa».
 
+Settled in the third review: 拍 turno, never pulso or tiempo · 回合 ronda, never asalto · 普通招式 / 招
+movimiento, golpe in talk; técnica only for 技 and 绝招 · 重招 golpe pesado (the label Pesado), never
+fuerte · 破绽 hueco, never brecha · 招架 parada, 闪避 esquiva · 「连」「挡」「蓄」 as a term Cadena, Bloqueo,
+Espera; in a sentence la cadena, el bloqueo in lower case · 激发 activar (un arte activado), never
+aplicar · 收眼 / 收眼诀 cerrar la vista, never sellar · 护法 (晚月庄) Guardián / Guardiana · 验功簿
+registro de pruebas · 梅花几 mesita de flor de ciruelo · 南门 la puerta sur in a sentence; Puerta Sur only
+in Plaza de la Puerta Sur. A disciple speaking of their own master says Shifu, no article. A map
+label «cosa · verbo» is all lower case but for proper names (pozo · sacar agua).
+
 **Never let two terms collide:** 内力 ≠ 内功, 师父 ≠ 掌门, 大侠 ≠ 英雄 (héroe).
 
 ## Grammar
