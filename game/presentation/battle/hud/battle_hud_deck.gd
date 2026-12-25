@@ -921,6 +921,21 @@ func tile_rect(id: StringName) -> Rect2:
 	return get_global_transform() * Rect2(slot.at - Vector2(slot.w * 0.5, slot.h) + Vector2(0, _sink_px()), Vector2(slot.w, slot.h))
 
 
+## Where `buttons` stand on the screen, as one rectangle; empty when none is shown.
+func rect_of(buttons: Array) -> Rect2:
+	var found := Rect2()
+	for button: Button in buttons:
+		if button != null and button.is_visible_in_tree():
+			found = button.get_global_rect() if not found.has_area() else found.merge(button.get_global_rect())
+	return found
+
+
+## Everything the deck shows at the screen's foot, as one rectangle.
+func foot_rect() -> Rect2:
+	var buttons: Array = move_buttons.values() + stance_buttons.values() + action_buttons.values() + [flow_button, more_button, exert_button]
+	return rect_of(buttons)
+
+
 func slot_of(id: StringName) -> Slot:
 	return _by_id.get(id)
 

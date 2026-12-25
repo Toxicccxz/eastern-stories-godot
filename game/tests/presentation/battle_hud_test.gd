@@ -692,6 +692,16 @@ func _duel(tree: SceneTree) -> void:
 	_check(asked.size() == 2 and asked[0].contains("扣你 30 点综合评价") and asked[1] == "投降", "投降's question names what it costs, all of a score under 50: %s" % [asked])
 	state.progression.score = 80
 	_check(ui._question_for(SURRENDER)[0].contains("扣你 50 点综合评价"), "50 of a larger one")
+	# 新手提示 point at this interface's parts (TipFight asks the battle which is shown).
+	var tips := TipFight.new(lab.session.shared_ui())
+	var screen: Rect2 = tree.root.get_visible_rect()
+	var parts: Dictionary[StringName, Rect2] = {}
+	for target: StringName in [&"fight_hands", &"fight_self", &"fight_foe", &"fight_moves", &"fight_ring", &"fight_stances", &"fight_flow", &"fight_flee"]:
+		parts[target] = tips.rect_of(target)
+		_check(parts[target].has_area() and screen.encloses(parts[target].grow(-TipFight.CONTROL_PAD)) and tips.control_of(target) != null and tips.control_of(target).is_visible_in_tree(), "a tip finds %s in the picture interface: %s" % [target, parts[target]])
+	_check(parts[&"fight_self"].end.x < screen.size.x * 0.5 and parts[&"fight_foe"].position.x > screen.size.x * 0.5 and parts[&"fight_self"].end.y < screen.size.y * 0.3 and parts[&"fight_self"].encloses(parts[&"fight_hands"].grow(-1.0)) and parts[&"fight_hands"].size.x < parts[&"fight_self"].size.x * 0.6, "the player's plate at the top left with the beats in it, the other's at the top right: %s %s %s" % [parts[&"fight_self"], parts[&"fight_hands"], parts[&"fight_foe"]])
+	_check(parts[&"fight_moves"].position.y > screen.size.y * 0.7 and parts[&"fight_stances"].end.x < parts[&"fight_moves"].position.x + 1.0 and tips.control_of(&"fight_flee") == deck.more_button and tips.control_of(&"fight_flow") == deck.flow_button, "the tiles at the foot, the stances left of them, 逃跑 behind 「…」")
+	_check(tips.foot_rect().encloses(parts[&"fight_moves"].grow(-TipFight.CONTROL_PAD)) and tips.foot_rect().position.y > screen.size.y * 0.6 and not tips.rect_of(&"fight_choice").has_area() and not tips.choosing() and not tips.at(&"fight_choice"), "the foot a board keeps off is the deck's; no choice asked yet: %s" % tips.foot_rect())
 	# F9: the panels back, and the picture interface again.
 	var f9 := InputEventKey.new()
 	f9.keycode = BattleFace.KEY
@@ -721,6 +731,7 @@ func _duel(tree: SceneTree) -> void:
 	_check(hud.finish_button.text == "了结" and hud.spare_button.text == "放过", "with its words: %s / %s" % [hud.finish_button.text, hud.spare_button.text])
 	_check(hud.report.text.contains("先在右上角选「了结」或「放过」") and not hud.report.text.contains("旗"), "the report's line says where they stand here (no banner in this interface): " + hud.report.text)
 	_check(tree.root.gui_get_focus_owner() == hud.spare_button, "the focus goes to 放过: %s" % tree.root.gui_get_focus_owner())
+	_check(tips.choosing() and tips.at(&"fight_choice") and tips.control_of(&"fight_choice") == hud.downed and tips.rect_of(&"fight_choice").encloses(hud.spare_button.get_global_rect()), "the tip of 了结 / 放过 finds them under the plate: %s" % tips.rect_of(&"fight_choice"))
 	var first: Button = ui._first_battle_button()
 	_check(first != null and hud.spare_button.get_node_or_null(hud.spare_button.focus_neighbor_bottom) == first and deck.first_move_button().get_node_or_null(deck.first_move_button().focus_neighbor_top) == hud.spare_button, "down from the choice to the tiles, up from the moves back to 放过")
 	_check(deck.slot_of(BattleHudDeck.FLOW_ID).shown and deck.flow_button.disabled, "「战」 stays in its place, dimmed, while the choice waits")

@@ -650,6 +650,46 @@ func _place_downed() -> void:
 
 
 ## Whether the choice of one held shows now.
+## 新手提示 (TipFight): the part of this interface a tip's `target` names — [where it stands on
+## the screen (an empty rectangle: not shown now), the control there (or null)].
+func tip_part(target: StringName) -> Array:
+	var control: Control = null
+	var rect := Rect2()
+	match target:
+		&"fight_hands":
+			control = mine
+			rect = mine.part_rect([&"beats"])
+		&"fight_self":
+			control = mine
+			rect = mine.part_rect([&"face", &"bars", &"beats"])
+		&"fight_foe":
+			control = theirs
+			rect = theirs.part_rect([&"face", &"bars", &"forecast", &"beats"])
+		&"fight_moves", &"fight_ring":
+			# No ring here: the four kinds are the seals over the groups of tiles.
+			control = deck.first_move_button()
+			rect = deck.rect_of(deck.move_buttons.values())
+		&"fight_stances":
+			rect = deck.rect_of(deck.stance_buttons.values())
+			control = null if deck.stance_buttons.is_empty() else deck.stance_buttons.values()[0] as Control
+		&"fight_exert":
+			control = null if deck.exert_button == null or deck.exert_button.disabled else deck.exert_button
+		&"fight_flow":
+			control = deck.flow_button
+		&"fight_flee":
+			# Behind 「…」 until its list is opened.
+			control = deck.action_buttons.get(CombatFleeTacticalPolicy.ACTION_ID) as Control
+			if control == null or not control.is_visible_in_tree():
+				control = deck.more_button
+		&"fight_choice":
+			control = downed if asks_downed() else null
+	if control != null and not control.is_visible_in_tree():
+		control = null
+	if control != null and not rect.has_area():
+		rect = control.get_global_rect()
+	return [rect if control != null else Rect2(), control]
+
+
 func asks_downed() -> bool:
 	return downed.visible
 

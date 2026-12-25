@@ -2197,6 +2197,16 @@ func flow_button() -> Button:
 	return (hud.deck.flow_button if _pictured else action_panel.flow_button) if _flow.available and not _flow.manual else null
 
 
+## 新手提示: whether the picture interface is the one shown (its parts are BattleHud's:
+## tip_part()), and whether 了结 / 放过 stand on the screen in whichever is.
+func pictured() -> bool:
+	return _pictured and hud != null
+
+
+func choice_shown() -> bool:
+	return (hud.asks_downed() and is_visible_in_tree()) if pictured() else choice_card() != null
+
+
 ## 新手提示 B: the side panels' cards (0: the player's, 1: the other side's in focus), or null.
 func side_card(side: int) -> BattleParticipantCard:
 	return _panel_card(side)

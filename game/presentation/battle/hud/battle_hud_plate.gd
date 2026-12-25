@@ -95,6 +95,17 @@ func _mirrored(rect: Rect2) -> Rect2:
 	return Rect2(CANVAS.x - rect.end.x, rect.position.y, rect.size.x, rect.size.y) if right else rect
 
 
+## Where the parts `keys` (face, bars, forecast, conditions, beats) stand on the screen, as one
+## rectangle; empty when none is shown (新手提示 points at them).
+func part_rect(keys: Array[StringName]) -> Rect2:
+	var found := Rect2()
+	for key: StringName in keys:
+		var tip: Tip = _tips.get(key)
+		if tip != null and tip.is_visible_in_tree() and tip.size.x > 0.0:
+			found = tip.get_global_rect() if not found.has_area() else found.merge(tip.get_global_rect())
+	return found
+
+
 func beat_at(index: int) -> Vector2:
 	return Vector2(mx(BEAT_X + BEAT_STEP * index), BEAT_Y)
 
