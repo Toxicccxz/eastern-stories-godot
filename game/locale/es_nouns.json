@@ -63,6 +63,7 @@
 	"arboleda de melocotoneros": ["f", ""],
 	"arco": ["m", "arcos"],
 	"arete enjoyado": ["m", "aretes enjoyados"],
+	"pendiente enjoyado": ["m", "pendientes enjoyados"],
 	"arma": ["f", "armas", "el"],
 	"armadura de acero pesado": ["f", "armaduras de acero pesado"],
 	"armadura de nube de fuego": ["f", "armaduras de nube de fuego"],
@@ -1946,7 +1947,7 @@
 	"wontones del mercado nocturno": ["m", "tazones de wontones del mercado nocturno"],
 	"castañas asadas con azúcar": ["f", "bolsas de castañas asadas con azúcar"],
 	"Yao Tianshui": ["m", ""],
-	"Qian Jingshou": ["m", ""],
+	"intermediario Qian": ["m", ""],
 	"Shao Xingmu": ["m", ""],
 	"gaceta": ["f", "gacetas"],
 	"cliente de la casa de té": ["m", "clientes de la casa de té"],
@@ -2039,5 +2040,12 @@
 	"escogedora de té": ["f", "escogedoras de té"],
 	"cargador del embarcadero": ["m", "cargadores del embarcadero"],
 	"hermano menor": ["m", "hermanos menores"],
-	"arroz en hoja de loto": ["m", "porciones de arroz en hoja de loto"]
+	"arroz en hoja de loto": ["m", "porciones de arroz en hoja de loto"],
+	"campana de bronce": ["f", "campanas de bronce"],
+	"registro de pruebas": ["m", "registros de pruebas"],
+	"barandilla del templete": ["f", ""],
+	"brújula": ["f", "brújulas"],
+	"Jilian": ["f", ""],
+	"Xie Zhaowei": ["f", ""],
+	"Pei Lingyi": ["f", ""]
 }
