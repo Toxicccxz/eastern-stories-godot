@@ -53,20 +53,44 @@ class ConvertTest(unittest.TestCase):
             "摸上去是湿的。": "摸上去是濕的。",
             "会首只收替我们站过门口的人": "會首只收替我們站過門口的人",
             "草原先黑，天后黑。": "草原先黑，天後黑。",
+            "隔夜再到院角听钟，别带钟槌。": "隔夜再到院角聽鐘，別帶鐘槌。",
+            "你听钟嬷嬷说完。": "你聽鍾嬤嬤說完。",
+            "两人的关系发生了变化。": "兩人的關係發生了變化。",
+            "墙角潮湿发霉。": "牆角潮濕發霉。",
+            "一绺湿发贴在颈边。": "一綹濕髮貼在頸邊。",
+            "孩子举着面狮子跑过。": "孩子舉著麵獅子跑過。",
+            "穿过松树林，绕到她身后。": "穿過松樹林，繞到她身後。",
+            "你松指收杖。": "你鬆指收杖。",
+            "浆糊还没干。": "漿糊還沒乾。",
+            "一截系船，一截量过手腕。": "一截繫船，一截量過手腕。",
+            "她准你说一句平日不敢说的话。": "她准你說一句平日不敢說的話。",
+            "快清明了……": "快清明了……",
+            "吁，慢些。": "吁，慢些。",
+            "一封折了又折的信": "一封摺了又摺的信",
+            "按八折算。": "按八折算。",
+            "快克重，重克守。": "快剋重，重剋守。",
+            "重招克守，你举着盾就得挨。": "重招剋守，你舉著盾就得挨。",
+            "看布告的人": "看布告的人",
+            "向潘军禅复命，当众复令。": "向潘軍禪復命，當眾復令。",
+            "天蒙蒙亮，院里的牲口先醒了。": "天矇矇亮，院裡的牲口先醒了。",
+            "那一枝，倒早替他扎了根。": "那一枝，倒早替他扎了根。",
+            "白日里，莫要这样叫我。": "白日裡，莫要這樣叫我。",
         }
         for source, expected in cases.items():
             with self.subTest(source=source):
                 self.assertEqual(self.converter.convert(source), expected)
 
-    def test_a_unit_word_alone(self) -> None:
+    def test_a_word_alone(self) -> None:
         self.assertEqual(self.converter.convert("只"), "隻")
         self.assertEqual(self.converter.convert("坛"), "罈")
+        self.assertEqual(self.converter.convert("克"), "剋")
 
     def test_the_interface_speaks_taiwan(self) -> None:
         self.assertEqual(self.converter.convert("切出窗口时暂停", interface=True), "切出視窗時暫停")
         self.assertEqual(self.converter.convert("语言已切换，但这项设置未能保存。", interface=True), "語言已切換，但這項設定未能儲存。")
         self.assertEqual(self.converter.convert("返回主菜单", interface=False), "返回主選單")
         self.assertEqual(self.converter.convert("这块屏幕放不下", interface=True), "這塊螢幕放不下")
+        self.assertEqual(self.converter.convert("抢攻默认关。", interface=True), "搶攻預設關閉。")
 
 
 if __name__ == "__main__":
