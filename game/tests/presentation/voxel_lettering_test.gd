@@ -3,12 +3,19 @@ extends RefCounted
 ## 碑、匾、幌子上的字 (VoxelLettering): every lettered prop, board and flag of every map, drawn in
 ## every language the game speaks, keeps its words on the face they are written on. In 简体中文 the
 ## words stand as their prop writes them, a character to a line down a stele or a banner; spelled
-## words are never broken inside a word.
+## words are never broken inside a word. A word that is something else off a sign (面, 兵) says
+## there what the sign means.
 const LANGUAGES: Array[String] = ["zh_CN", "zh_Hant", "en", "ru", "es_419", "es_ES", "pt_BR", "ja", "ko"]
 const WORLD: String = "res://scenes/world"
 ## The keys a look writes words from, and the kinds that carry words of their own.
 const WORD_KEYS: Array[String] = ["text", "flag", "brand", "mark", "plaque"]
 const LETTERED_KINDS: Array[String] = ["coach", "gaming_table"]
+## What 面 over a noodle shop, 兵 over a weapon shop and 兵 on the 兵部's flag say in each language.
+const READINGS: Dictionary[String, Array] = {
+	"zh_CN": ["面", "兵", "兵"], "zh_Hant": ["麵", "兵", "兵"], "ja": ["麺", "武器", "兵"], "ko": ["국수", "병기", "병"],
+	"en": ["Noodles", "Weapons", "War"], "ru": ["Лапша", "Оружие", "Военное"], "pt_BR": ["Macarrão", "Armas", "Guerra"],
+	"es_419": ["Fideos", "Armas", "Guerra"], "es_ES": ["Fideos", "Armas", "Guerra"],
+}
 ## Boards and flags of a building, with the doorway half, wall face and wall top they hang by.
 const HALF: float = 1.2
 const WALL_Z: float = 0.2
@@ -24,6 +31,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var service := LocalizationService.new()
 	for language: String in LANGUAGES:
 		_check(service.apply(language), "%s is spoken" % language)
+		_check_words(language, looks, buildings)
 		await _check_language(tree, language, looks, buildings)
 	service.release()
 	_check_layouts()
@@ -63,6 +71,7 @@ func _check_language(tree: SceneTree, language: String, looks: Array[Dictionary]
 	var past: Array[String] = []
 	var broken: Array[String] = []
 	var across: Array[String] = []
+	var again: Array[String] = []
 	var labels: Array[Node] = stage.find_children("*", "Label3D", true, false)
 	for node: Node in labels:
 		var label := node as Label3D
@@ -82,14 +91,52 @@ func _check_language(tree: SceneTree, language: String, looks: Array[Dictionary]
 			past.append("%s %s on %s" % [label.text, ink.snappedf(0.01), face.snappedf(0.01)])
 		if VoxelLettering._spelled(label.text) and label.autowrap_mode == TextServer.AUTOWRAP_ARBITRARY:
 			broken.append(label.text)
+		if label.atr(label.text) != label.text:
+			again.append("%s: %s" % [label.text, label.atr(label.text)])
 		if language.begins_with("zh") and label.has_meta(&"turned"):
 			across.append(label.text)
+	# Letters in relief are always looked up again, so none may say what is a source of another word.
+	for node: Node in stage.find_children("*", "MeshInstance3D", true, false):
+		var relief := (node as MeshInstance3D).mesh as TextMesh
+		if relief != null and TranslationServer.translate(relief.text) != relief.text:
+			again.append("%s: %s" % [relief.text, TranslationServer.translate(relief.text)])
 	_check(labels.size() > 150, "%s: the letters are written (%d)" % [language, labels.size()])
 	_check(unlaid.is_empty(), "%s: every sign's words are laid on its face: %s" % [language, unlaid])
 	_check(past.is_empty(), "%s: no words run past their sign: %s" % [language, past])
 	_check(broken.is_empty(), "%s: no word is broken inside: %s" % [language, broken])
 	_check(across.is_empty(), "%s: characters stand upright: %s" % [language, across])
+	_check(again.is_empty(), "%s: no sign's words are translated a second time: %s" % [language, again])
 	stage.free()
+
+
+## What the short signs say: a word of one or two characters opens with a capital where the
+## language has them, and 面 and 兵 are read as signs.
+func _check_words(language: String, looks: Array[Dictionary], buildings: Array[Dictionary]) -> void:
+	var small: Array[String] = []
+	var said: Array[Dictionary] = [{}, {}, {}]
+	var signs: Array[Dictionary] = []
+	for look: Dictionary in looks:
+		for key: String in WORD_KEYS:
+			if look.get(key) is String:
+				signs.append({"text": look[key], "shown": VoxelLettering.words(look, key)})
+		if look.get("plaque") is Dictionary:
+			signs.append({"text": look["plaque"].get("text", ""), "shown": VoxelLettering.words(look["plaque"])})
+	for building: Dictionary in buildings:
+		for key: String in ["signboard", "hanging_flag", "blade_sign"]:
+			var board: Dictionary = building.get(key, {})
+			signs.append({"text": board.get("text", ""), "shown": VoxelLettering.words(board), "context": board.get("context", "")})
+	for sign_words: Dictionary in signs:
+		var text: String = sign_words["text"]
+		var shown: String = KoreanText.without_joiners(sign_words["shown"])
+		if text.length() <= 2 and shown.left(1) != shown.left(1).to_upper():
+			small.append("%s: %s" % [text, shown])
+		if text == "面":
+			said[0][shown] = true
+		elif text == "兵":
+			said[2 if sign_words.get("context", "") == "兵部" else 1][shown] = true
+	_check(small.is_empty(), "%s: a short sign opens with a capital: %s" % [language, small])
+	for i: int in 3:
+		_check(said[i].keys() == [READINGS[language][i]], "%s: the sign %s says %s: %s" % [language, ["面", "兵 of a shop", "兵 of the 兵部"][i], READINGS[language][i], said[i].keys()])
 
 
 ## What the layouts of the rule look like on faces of known sizes.

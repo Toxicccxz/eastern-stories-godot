@@ -31013,7 +31013,7 @@ msgid "民房"
 msgstr "Casas"
 
 msgid "兵"
-msgstr "Soldado"
+msgstr "Armas"
 
 msgid "绸缎"
 msgstr "Sedas"
@@ -54725,3 +54725,30 @@ msgstr "De costas, Pei Lingyi apoia as mãos no parapeito de pedra, os ombros so
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministério da Guerra · obras da estrada real · curiosos não entram"
+
+msgctxt "sign"
+msgid "面"
+msgstr "Macarrão"
+
+msgctxt "topic"
+msgid "面"
+msgstr "Macarrão"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "Guerra"
+
+msgctxt "sign"
+msgid "书"
+msgstr "Livros"
+
+msgctxt "sign"
+msgid "北门"
+msgstr "Portão Norte"
+
+msgctxt "sign"
+msgid "兑换"
+msgstr "Câmbio"
+
+msgid "尘"
+msgstr "Chen"

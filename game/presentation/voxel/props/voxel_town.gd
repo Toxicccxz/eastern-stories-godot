@@ -714,7 +714,7 @@ func _cart(w: float, d: float) -> void:
 		for tooth: int in 4:
 			s.box(cloth,Vector3(0.06+tooth*0.18,-0.7,0),Vector3(0.1,0.12,0.03),String(data.get("trim","e2c25c")))
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["flag"]))
+		title.text = VoxelLettering.words(data, "flag")
 		title.position = Vector3(0.36,-0.32,0.03)
 		title.pixel_size = 0.008
 		title.font_size = 56
@@ -1259,7 +1259,7 @@ func _gateway(w: float, d: float) -> void:
 				s.box(root,plaque+Vector3(side*(span*0.5+0.11),0.09,-0.2),Vector3(0.16,1.09,0.38),timber)
 		s.box(root,plaque,Vector3(span,0.79 if swept else 0.62,0.08),String(data.get("board","6a6a62" if stone else "2b2520")))
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = plaque+Vector3.BACK*0.05
 		title.font_size = 56
 		title.pixel_size = 0.0108 if swept else 0.008
@@ -1437,7 +1437,7 @@ func _boundary_stone(w: float, d: float) -> void:
 	s.box(root,Vector3(0,1.44,0),Vector3(w*0.5,0.1,d*0.34),String(stone[1]))
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,0.8,d*0.21)
 		title.pixel_size = 0.006
 		title.font_size = 44
@@ -1926,7 +1926,7 @@ func _awning_sign(joint: Vector3, pole: String) -> void:
 		var length := 0.082+(i%3)*0.061
 		s.box(flag,Vector3((i-2)*0.207,-1.263-length*0.5,0),Vector3(0.183,length,0.041),"d19d4d")
 	var title := Label3D.new()
-	title.text = TranslationServer.translate(String(data["text"]))
+	title.text = VoxelLettering.words(data)
 	title.position = Vector3(0,-0.674,0.031)
 	title.font_size = 56
 	title.pixel_size = 0.015

@@ -1439,7 +1439,7 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 			shapes.box(front,Vector3(-0.76+plank*0.38,1.15,0.03),Vector3(0.05,2.2,0.04),"4f3c2c")
 		shapes.box(front,Vector3(0,1.2,0.07),Vector3(2.1,0.14,0.08),"3f3226")
 		if data.has("height_marks"):
-			_height_marks(front,half,String(data["height_marks"]))
+			_height_marks(front,half,VoxelLettering.words(data, "height_marks"))
 	elif data.get("doorway","")=="dark":
 		# An unlit doorway (黑漆漆): black within, one leaf hanging open on a hinge.
 		var gap: float = maxf(2.0,half*2.0-0.3)
@@ -1516,7 +1516,7 @@ func _height_marks(front: Node3D, half: float, name_mark: String) -> void:
 		var line := jamb+Vector3(-0.04,0.43+i*0.148+sin(i*2.1)*0.03,0.074)
 		shapes.tilted_box(front,line,Vector3(0.18+0.03*(i%2),0.038,0.022),"e2b570",Vector3(0,0,sin(i)*0.12))
 	var writing := Label3D.new()
-	writing.text = TranslationServer.translate(name_mark)
+	writing.text = name_mark
 	writing.font_size = 48
 	writing.pixel_size = 0.006
 	writing.outline_size = 0
@@ -1599,7 +1599,7 @@ func _signboard(front: Node3D, sign_data: Variant, porch: String = "") -> void:
 				continue
 			shapes.box(hung,Vector3(cord*width*0.42,tall*0.5+0.18,0.27),Vector3(0.03,0.36,0.03),"5a4a36")
 	var title := Label3D.new()
-	title.text = TranslationServer.translate(String(info.get("text","")))
+	title.text = VoxelLettering.words(info)
 	title.position = Vector3(0,0,0.33)
 	title.pixel_size = float(info.get("pixel_size",0.0075))
 	title.font_size = 56
@@ -1663,7 +1663,7 @@ func _hanging_flag(front: Node3D, flag_data: Dictionary) -> void:
 		shapes.box(cloth,Vector3(-0.2+tail*0.2,-1.58,0),Vector3(0.12,0.2,0.04),String(flag_data.get("trim","2f2a24")))
 	if flag_data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(flag_data["text"]))
+		title.text = VoxelLettering.words(flag_data)
 		title.position = Vector3(0,-0.72,0.03)
 		title.pixel_size = 0.009
 		title.font_size = 60

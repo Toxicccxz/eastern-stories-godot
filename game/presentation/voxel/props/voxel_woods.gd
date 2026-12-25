@@ -1658,7 +1658,7 @@ func _notice_post(w: float) -> void:
 		s.box(root,Vector3(0,1.78,0.04),Vector3(maxf(w,0.9)+0.12,0.08,0.14),String(wood[1]))
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = tr(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,1.42,0.1)
 		title.pixel_size = 0.0045
 		title.font_size = 40

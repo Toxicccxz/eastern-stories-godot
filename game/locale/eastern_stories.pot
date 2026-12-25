@@ -3863,6 +3863,11 @@ msgstr ""
 msgid "通铺 · 睡到子时"
 msgstr ""
 
+#. native.npc.shepherd inquiry topic
+#: scenes/world/niling/niling_gate.tscn scenes/world/niling/niling_slope.tscn data/guanbei/npcs.json
+msgid "羊"
+msgstr ""
+
 #. native:niling/front short
 #: scenes/world/niling/niling_hall.tscn data/niling/rooms.json
 msgid "前殿"
@@ -76482,11 +76487,6 @@ msgstr ""
 msgid "从工地出来往西去的车，蒙着油布，里头有人。往东去的时候是空的。"
 msgstr ""
 
-#. native.npc.shepherd inquiry topic
-#: data/guanbei/npcs.json
-msgid "羊"
-msgstr ""
-
 #. native.npc.shepherd inquiry.羊
 #: data/guanbei/npcs.json
 msgid "我的羊。兵部征人，倒没征羊。"
@@ -98200,7 +98200,7 @@ msgstr ""
 msgid "民房"
 msgstr ""
 
-#: data/city/voxel/main.json data/cloud/voxel/outdoor.json data/guanbei/voxel/worksite.json
+#: data/city/voxel/main.json data/cloud/voxel/outdoor.json
 msgid "兵"
 msgstr ""
 
@@ -98284,8 +98284,18 @@ msgstr ""
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr ""
 
+#. on a sign of the 兵部, not a shop's
+#: data/guanbei/voxel/worksite.json
+msgctxt "兵部"
+msgid "兵"
+msgstr ""
+
 #: data/guanbei/voxel/worksite.json
 msgid "部"
+msgstr ""
+
+#: data/lancheng/voxel/street.json
+msgid "尘"
 msgstr ""
 
 #: data/latemoon/voxel/garden.json
@@ -98346,4 +98356,244 @@ msgstr ""
 
 #: data/waterfog/voxel/upstairs.json
 msgid "春秋水色斋"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/choyin/choyin_summit.tscn
+msgctxt "sign"
+msgid "云"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/choyin/choyin_town.tscn scenes/world/city/city_main.tscn scenes/world/cloud/cloud_outdoor.tscn data/city/voxel/main.json data/cloud/voxel/bookstore_house.json
+msgctxt "sign"
+msgid "书"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/city/biaoju_house.tscn scenes/world/cloud/biaoju_house.tscn data/city/voxel/main.json data/cloud/voxel/biaoju_house.json data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "镖"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/city/city_main.tscn data/city/voxel/main.json data/cloud/voxel/drugstore_house.json data/cloud/voxel/outdoor.json data/snow/voxel/outdoor.json
+msgctxt "sign"
+msgid "药"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/city/city_main.tscn data/city/voxel/main.json
+msgctxt "sign"
+msgid "面"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/city/city_main.tscn data/city/voxel/main.json
+msgctxt "sign"
+msgid "饼"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/city/city_main.tscn data/city/voxel/main.json
+msgctxt "sign"
+msgid "笔墨"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/cloud/cloud_outdoor.tscn scenes/world/waterfog/waterfog_mountain.tscn
+msgctxt "sign"
+msgid "告示"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/cloud/cloud_outdoor.tscn data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "布庄"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/cloud/cloud_outdoor.tscn data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "赌"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/fanfang/fanfang_bazaar.tscn data/city/voxel/main.json
+msgctxt "sign"
+msgid "客栈"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/niling/niling_gate.tscn scenes/world/niling/niling_slope.tscn
+msgctxt "sign"
+msgid "羊"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/oldpine/oldpine_south_slope.tscn
+msgctxt "sign"
+msgid "乔阴"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/waterfog/waterfog_terrace.tscn data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "振远"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: scenes/world/waterfog/waterfog_terrace.tscn
+msgctxt "sign"
+msgid "茅山"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/canyon/voxel/armory.json
+msgctxt "sign"
+msgid "武"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json data/oldpine/voxel/south_slope.json
+msgctxt "sign"
+msgid "北门"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json
+msgctxt "sign"
+msgid "南门"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json data/city/voxel/main.json data/guanbei/voxel/market.json data/snow/voxel/outdoor.json
+msgctxt "sign"
+msgid "酒"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json data/city/voxel/main.json data/guanbei/voxel/town.json
+msgctxt "sign"
+msgid "铁"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json
+msgctxt "sign"
+msgid "酒楼"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json
+msgctxt "sign"
+msgid "书肆"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/choyin/voxel/town.json
+msgctxt "sign"
+msgid "染坊"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/chuenyu/voxel/main.json
+msgctxt "sign"
+msgid "淳于"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/chuenyu/voxel/main.json data/city/voxel/main.json data/cloud/voxel/outdoor.json data/snow/voxel/highway.json
+msgctxt "sign"
+msgid "茶"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/city/voxel/bank_house.json
+msgctxt "sign"
+msgid "兑换"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/city/voxel/main.json
+msgctxt "sign"
+msgid "鞋"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/city/voxel/main.json
+msgctxt "sign"
+msgid "酱"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/city/voxel/main.json data/snow/voxel/outdoor.json
+msgctxt "sign"
+msgid "当"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "书局"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "药店"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "棺材"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/cloud/voxel/outdoor.json
+msgctxt "sign"
+msgid "斋院"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/latemoon/voxel/manor.json data/latemoon/voxel/secret.json
+msgctxt "sign"
+msgid "舞"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/snow/voxel/academy.json data/snow/voxel/outdoor.json
+msgctxt "sign"
+msgid "书院"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/snow/voxel/bank_house.json
+msgctxt "sign"
+msgid "钱庄"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/snow/voxel/herbshop_house.json
+msgctxt "sign"
+msgid "药铺"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/snow/voxel/hockshop_house.json
+msgctxt "sign"
+msgid "当铺"
+msgstr ""
+
+#. on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there
+#: data/snow/voxel/postoffice_house.json
+msgctxt "sign"
+msgid "驿站"
+msgstr ""
+
+#. native.npc.city_noodle_man inquiry topic: the thing asked about, not the measure word. Leave it untranslated where the plain translation says that
+#: data/native/npcs.json
+msgctxt "topic"
+msgid "面"
 msgstr ""

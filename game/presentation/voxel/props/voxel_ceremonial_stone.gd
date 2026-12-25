@@ -124,7 +124,7 @@ func _register(shaft: float, jade: String, stone: String, band: String) -> void:
 	var plate := Transform3D(tilt, Vector3(0, 1.085, shaft * 0.743))
 	s.tilted_box(root, plate.origin, Vector3(shaft * 1.55, 0.61, 0.18), band, tilt.get_euler())
 	s.tilted_box(root, plate * (Vector3.BACK * 0.086), Vector3(shaft * 1.44, 0.55, 0.046), jade, tilt.get_euler())
-	var name_mesh := _inscription(tr(String(look["text"])), Vector2(shaft * 1.34, 0.36), "3e3934")
+	var name_mesh := _inscription(VoxelLettering.words(look), Vector2(shaft * 1.34, 0.36), "3e3934")
 	name_mesh.transform = plate * Transform3D(Basis.IDENTITY, Vector3(0, 0.035, 0.118)) * name_mesh.transform
 	root.add_child(name_mesh)
 
@@ -309,7 +309,7 @@ func _banner(air: VoxelAmbience, phase: float) -> void:
 		s.box(flag, at, Vector3(0.126, drop, 0.054), dye if i % 2 else trim)
 	if not look.has("text"):
 		return
-	var text := tr(String(look["text"]))
+	var text := VoxelLettering.words(look)
 	var vertical := text.length() == 2
 	var line := text[0] + "\n" + text[1] if vertical else text.replace(" ", "\n")
 	var face := Vector2(0.665, 1.35) if vertical else Vector2(1.35, 0.665)
