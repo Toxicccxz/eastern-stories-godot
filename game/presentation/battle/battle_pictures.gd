@@ -170,6 +170,12 @@ static func verdict_sign(verdict: CombatForecast.Verdict) -> StringName:
 	return StringName("sign:forecast.%s" % String(CombatForecast.Verdict.find_key(verdict)).to_lower())
 
 
+## The sign on the slip beside 「战」 that says why 连战 stopped, where its two characters are
+## not written: an alarm's, or a chance's (the slip's hover has the words).
+static func reason_sign(alarm: bool) -> StringName:
+	return &"sign:reason.alarm" if alarm else &"sign:reason.chance"
+
+
 ## The picture in `inks`' colours, its own size; null for one that is not drawn.
 func image(id: StringName, inks: Inks) -> Image:
 	var cell: Cell = _cells.get(id)
