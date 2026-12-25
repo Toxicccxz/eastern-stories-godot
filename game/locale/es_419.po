@@ -48813,10 +48813,10 @@ msgid "还缺一副笔墨。京师南门里有家笔墨铺。\n"
 msgstr "Te faltan pincel y tinta. Hay una tienda junto a la Puerta sur, dentro de la Capital.\n"
 
 msgid "全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
-msgstr "Todo es obra de ese maldito ministro. En la casa de té de la Primera puerta oeste hay un tal Qian Jingshou que se dedica a eso.\n"
+msgstr "Todo es obra de ese maldito ministro. En la casa de té de la Primera puerta oeste hay un intermediario, un tal Qian, que se dedica justo a eso.\n"
 
 msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
-msgstr "Si quiere comprarse un porvenir, busque a Qian Jingshou en la casa de té de la Primera puerta oeste. Entrar por esta puerta es otra cuenta."
+msgstr "Si quiere comprarse un porvenir, busque al intermediario Qian en la casa de té de la Primera puerta oeste. Entrar por esta puerta es otra cuenta."
 
 msgid "姚添水提起了铜壶。"
 msgstr "Yao Tianshui levanta la tetera de cobre."
@@ -48843,7 +48843,7 @@ msgid "您随意。"
 msgstr "Como guste."
 
 msgid "钱经手"
-msgstr "Qian Jingshou"
+msgstr "Intermediario Qian"
 
 msgid "捐官"
 msgstr "Comprar un título"
@@ -48993,10 +48993,10 @@ msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说�
 msgstr "Las historias de antaño están en los libros. Las del jianghu corren de boca en boca. Solo tengo una regla. Nunca doy nombres verdaderos."
 
 msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
-msgstr "Qian Jingshou tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le enfrió.\n"
+msgstr "El intermediario Qian tiene para él solo el rincón junto a la ventana. A su lado, tres solicitudes en blanco ordenadas por el grosor del papel. Hace rato que el té se le enfrió.\n"
 
 msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
-msgstr "Qian Jingshou seca con la manga una gota de té en el borde de una solicitud.\n"
+msgstr "El intermediario Qian seca con la manga una gota de té en el borde de una solicitud.\n"
 
 msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
 msgstr "Estudiante imperial por donación, insignia de octavo rango, oficial de sección. Suenan bien y no hay que ir a la oficina."
@@ -49044,7 +49044,7 @@ msgid "邵醒木 · 听书"
 msgstr "Shao Xingmu · escuchar relatos"
 
 msgid "钱经手 · 捐官"
-msgstr "Qian Jingshou · comprar un título"
+msgstr "intermediario Qian · comprar un título"
 
 msgid "茶客 · 搭话"
 msgstr "cliente de la casa de té · hablar"
