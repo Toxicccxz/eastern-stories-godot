@@ -1083,6 +1083,7 @@ func _banner() -> void:
 		title.font_size = 48
 		title.modulate = Color("e8d7a8")
 		title.outline_size = 0
+		VoxelLettering.lay(title,Vector2(0.86,0.46))
 		root.add_child(title)
 
 ## A cord tied round a pole or a post (the 紫绦 on the 云台's banner pole): a band and its hanging
@@ -1263,6 +1264,7 @@ func _bale(at: Vector3, span: Vector2, wood: Array, open: bool) -> void:
 		stamp.modulate = Color("421b10")
 		stamp.pixel_size = 0.008
 		stamp.position = at+Vector3(0,0.4,z/2+0.018)
+		VoxelLettering.lay(stamp,Vector2(x*0.64,0.66))
 		root.add_child(stamp)
 	if open:
 		s.box(root,at+Vector3.UP*0.8,Vector3(x*0.92,0.012,z*0.92),"362920")
@@ -1757,6 +1759,7 @@ func _carved_wall(w: float) -> void:
 		title.modulate = Color(String(data.get("color","9a5a48")))
 		# Cut in the stone: lit like the rock round it, dark at night.
 		title.shaded = true
+		VoxelLettering.lay(title,Vector2(w*0.94,1.4))
 		root.add_child(title)
 		for patch: int in 6:
 			s.box(root,Vector3(rng.randf_range(-w,w)*0.4,title.position.y+rng.randf_range(-0.5,0.5),surface+0.02),Vector3(rng.randf_range(0.1,0.3),rng.randf_range(0.06,0.16),0.02),_pick(["6a7a4a","7a8a52","5a6a42"]))

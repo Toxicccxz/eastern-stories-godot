@@ -761,6 +761,7 @@ func _gaming_table(w: float, d: float, data: Dictionary) -> void:
 		title.font_size = 48
 		title.outline_size = 0
 		title.modulate = Color("e6c66e")
+		VoxelLettering.lay(title,Vector2(w*0.33,d*0.56))
 		root.add_child(title)
 	s.box(root,Vector3(0,1.0,-d*0.32),Vector3(0.3,0.14,0.3),"d8d2c2")
 	s.box(root,Vector3(0,1.15,-d*0.32),Vector3(0.2,0.24,0.2),"3a2a22")

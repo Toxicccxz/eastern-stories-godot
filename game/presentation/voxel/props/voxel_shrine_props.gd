@@ -1181,6 +1181,7 @@ func _pagoda_name(at: Vector3, width: float) -> void:
 		plate.font_size = 40
 		plate.outline_size = 0
 		plate.modulate = Color("3a2a1e")
+		VoxelLettering.lay(plate,Vector2(width-0.06,0.28))
 		s.box(root,plate.position-Vector3(0,0,0.03),Vector3(width,0.3,0.03),"d8d2c0")
 		root.add_child(plate)
 

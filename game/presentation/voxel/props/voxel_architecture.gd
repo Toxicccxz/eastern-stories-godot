@@ -1522,6 +1522,7 @@ func _height_marks(front: Node3D, half: float, name_mark: String) -> void:
 	writing.outline_size = 0
 	writing.position = jamb+Vector3(0,1.41,0.074)
 	writing.modulate = Color("f3d48c")
+	VoxelLettering.lay(writing,Vector2(0.27,0.9),true)
 	front.add_child(writing)
 	shapes.box(front,Vector3(0,2.58,0),Vector3(half*1.95,0.49,0.19),"592d1c")
 	shapes.box(front,Vector3(0,2.46,0.21),Vector3(0.11,0.46,0.11),"bf8646")
@@ -1606,6 +1607,7 @@ func _signboard(front: Node3D, sign_data: Variant, porch: String = "") -> void:
 	title.modulate = Color(letters.get_slice(":",0))
 	if worn:
 		title.modulate.a = 0.45
+	VoxelLettering.lay(title,Vector2(width-0.1,tall-0.06))
 	hung.add_child(title)
 	if letters.ends_with(":glow"):
 		# Gilt that flashes in the light (金字招牌十分晃眼): a glowing rim round the words.
@@ -1669,6 +1671,7 @@ func _hanging_flag(front: Node3D, flag_data: Dictionary) -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.outline_size = 0
 		title.modulate = Color(String(flag_data.get("letters","f1e3bd")))
+		VoxelLettering.lay(title,Vector2(0.54,1.2),true)
 		cloth.add_child(title)
 	if ambience != null:
 		ambience.flutter(cloth,side*1.7+front.position.x)
