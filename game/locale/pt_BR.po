@@ -8904,8 +8904,8 @@ msgstr "Fugir"
 msgid "法"
 msgstr "Magia"
 
-msgid "得"
-msgstr "Ganho"
+#~ msgid "得"
+#~ msgstr "Ganho"
 
 msgid "绝"
 msgstr "Especial"
@@ -8961,11 +8961,11 @@ msgstr "Veneno da Palma gelada: a cada batimento, 25 de Essência, de Qi e de Es
 msgid "包扎着：每次心跳回气 3。"
 msgstr "Atadura: recupera 3 de Qi a cada batimento."
 
-msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
-msgstr "Vantagens: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. À esquerda, o tipo com que o oponente abre; à direita, o golpe que você está apontando. Se entre eles for carimbado \"Vence\", o seu ganha; se aparecer \"Teme\", ganha o dele."
+#~ msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+#~ msgstr "Vantagens: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. À esquerda, o tipo com que o oponente abre; à direita, o golpe que você está apontando. Se entre eles for carimbado \"Vence\", o seu ganha; se aparecer \"Teme\", ganha o dele."
 
-msgid "克制"
-msgstr "Vantagens"
+#~ msgid "克制"
+#~ msgstr "Vantagens"
 
 msgid "克"
 msgstr "Vence"
@@ -9171,38 +9171,38 @@ msgstr "Finalizar"
 msgid "放过"
 msgstr "Poupar"
 
-msgid "深浅未明"
-msgstr "Força desconhecida"
+#~ msgid "深浅未明"
+#~ msgstr "Força desconhecida"
 
-msgid "参战"
-msgstr "No combate"
+#~ msgid "参战"
+#~ msgstr "No combate"
 
 msgid "已排定目标"
 msgstr "Alvo definido"
 
-msgid "忙 %d"
-msgstr "Ocupado: %d"
+#~ msgid "忙 %d"
+#~ msgstr "Ocupado: %d"
 
-msgid "死亡"
-msgstr "Morto"
+#~ msgid "死亡"
+#~ msgstr "Morto"
 
-msgid "昏迷"
-msgstr "Inconsciente"
+#~ msgid "昏迷"
+#~ msgstr "Inconsciente"
 
 msgid "约 {n} 秒后醒来"
 msgstr "Acorda em cerca de {n} s"
 
-msgid "无法行动"
-msgstr "Não pode agir"
+#~ msgid "无法行动"
+#~ msgstr "Não pode agir"
 
 msgid "剩 %d 拍"
 msgstr "Turnos: %d"
 
-msgid "…+%d"
-msgstr "...+%d"
+#~ msgid "…+%d"
+#~ msgstr "...+%d"
 
-msgid "还有：%s"
-msgstr "Mais: %s"
+#~ msgid "还有：%s"
+#~ msgstr "Mais: %s"
 
 msgid "起手：守势"
 msgstr "Abre: Guarda"
@@ -9231,14 +9231,14 @@ msgstr "Alvo: %s"
 msgid "内力 {force}/{max_force}"
 msgstr "Força interior {force}/{max_force}"
 
-msgid "加力 {factor}"
-msgstr "Força extra {factor}"
+#~ msgid "加力 {factor}"
+#~ msgstr "Força extra {factor}"
 
-msgid "法力 {mana}/{max_mana}"
-msgstr "Poder arcano {mana}/{max_mana}"
+#~ msgid "法力 {mana}/{max_mana}"
+#~ msgstr "Poder arcano {mana}/{max_mana}"
 
-msgid "灵力 {atman}/{max_atman}"
-msgstr "Energia espiritual {atman}/{max_atman}"
+#~ msgid "灵力 {atman}/{max_atman}"
+#~ msgstr "Energia espiritual {atman}/{max_atman}"
 
 msgid "{name}：{hint}"
 msgstr "{name}: {hint}"
@@ -9261,14 +9261,14 @@ msgstr "Finalizar {name}{:o}: o próximo golpe vai tirar a vida de {name}{:o}."
 msgid "放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。"
 msgstr "Poupar {name}{:o}: seu lado não ataca mais, e {name}{:o} fica inconsciente no chão até despertar por conta própria."
 
-msgid "气 %s"
-msgstr "Qi %s"
+#~ msgid "气 %s"
+#~ msgstr "Qi %s"
 
-msgid "精 %s · 神 %s"
-msgstr "Essência %s · Espírito %s"
+#~ msgid "精 %s · 神 %s"
+#~ msgstr "Essência %s · Espírito %s"
 
-msgid "精 %d　神 %d"
-msgstr "Essência %d  Espírito %d"
+#~ msgid "精 %d　神 %d"
+#~ msgstr "Essência %d  Espírito %d"
 
 #~ msgid "天邪虎啸要耗 {force} 点内力。啸声会震伤这里每一个人的神；没能抵住的人，不管是谁，都会对你下杀手，切磋也会变成生死相搏。\n确定要发出虎啸吗？"
 #~ msgstr "O rugido custa {force} de Força interior. Ele fere o Espírito de todos os presentes; quem não resistir, seja quem for, vai tentar matar você, e até um treino vira luta de vida ou morte.\nQuer mesmo rugir?"
@@ -9303,17 +9303,17 @@ msgstr "{name}{:0}: mais {count} golpes {results}"
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "O combate não pôde terminar direito e não será repetido sozinho."
 
-msgid "普通出招 → %s　·　点名牌指定对手"
-msgstr "Ataque normal → %s · Selecione um nome para mirar"
+#~ msgid "普通出招 → %s　·　点名牌指定对手"
+#~ msgstr "Ataque normal → %s · Selecione um nome para mirar"
 
 msgid "尚未指定对手，绝招可能打向其他人。"
 msgstr "Sem um alvo definido, o golpe especial pode atingir outro rival."
 
-msgid "目标：%s"
-msgstr "Alvo: %s"
+#~ msgid "目标：%s"
+#~ msgstr "Alvo: %s"
 
-msgid "战斗描写会显示在这里。"
-msgstr "A descrição do combate aparece aqui."
+#~ msgid "战斗描写会显示在这里。"
+#~ msgstr "A descrição do combate aparece aqui."
 
 msgid "换目标"
 msgstr "Trocar alvo"
@@ -9348,8 +9348,8 @@ msgstr "você tem cerca de {tenths} chances em 10 de desmaiar"
 msgid "下令：%s"
 msgstr "Ordem: %s"
 
-msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
-msgstr "O oponente caiu. Antes, escolha \"Finalizar\" ou \"Poupar\" na bandeira à direita."
+#~ msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
+#~ msgstr "O oponente caiu. Antes, escolha \"Finalizar\" ou \"Poupar\" na bandeira à direita."
 
 msgid "取消：%s"
 msgstr "Cancelar: %s"
@@ -15321,8 +15321,8 @@ msgstr "Abre mão dos turnos que restam nesta rodada e deixa o oponente agir. Os
 msgid "取消已排定的操作"
 msgstr "Cancelar a ação programada"
 
-msgid "现在没有可用的操作。"
-msgstr "Nenhuma ação disponível agora."
+#~ msgid "现在没有可用的操作。"
+#~ msgstr "Nenhuma ação disponível agora."
 
 #~ msgid "出手后自己要忙 {busy} 拍。"
 #~ msgstr "Após agir, turnos ocupados: {busy}."
@@ -15336,26 +15336,26 @@ msgstr "{action} · alvo: {target}{:0}"
 msgid "%d拍"
 msgstr "×%d"
 
-msgid "{action} · {cost} 拍"
-msgstr "{action} · ×{cost}"
+#~ msgid "{action} · {cost} 拍"
+#~ msgstr "{action} · ×{cost}"
 
-msgid "等你出招"
-msgstr "Sua vez"
+#~ msgid "等你出招"
+#~ msgstr "Sua vez"
 
-msgid "排定：%s"
-msgstr "Programado: %s"
+#~ msgid "排定：%s"
+#~ msgstr "Programado: %s"
 
-msgid "还剩 %d 拍"
-msgstr "Turnos restantes: %d"
+#~ msgid "还剩 %d 拍"
+#~ msgstr "Turnos restantes: %d"
 
-msgid "没拍了"
-msgstr "Sem turnos"
+#~ msgid "没拍了"
+#~ msgstr "Sem turnos"
 
-msgid "多一拍（{word}）"
-msgstr "Turno extra ({word})"
+#~ msgid "多一拍（{word}）"
+#~ msgstr "Turno extra ({word})"
 
-msgid "多一拍"
-msgstr "Turno extra"
+#~ msgid "多一拍"
+#~ msgstr "Turno extra"
 
 msgid "这一拍你在忙"
 msgstr "Turno ocupado"
@@ -15384,11 +15384,11 @@ msgstr "Você: {mine} contra {theirs} · {verdict}"
 msgid "？"
 msgstr "?"
 
-msgid "他没拍了，你还有 {left} 拍"
-msgstr "O oponente ficou sem turnos; você ainda tem {left}"
+#~ msgid "他没拍了，你还有 {left} 拍"
+#~ msgstr "O oponente ficou sem turnos; você ainda tem {left}"
 
-msgid "他起手：%s"
-msgstr "O oponente abre com: %s"
+#~ msgid "他起手：%s"
+#~ msgstr "O oponente abre com: %s"
 
 #~ msgid "；出手后自己要忙 {busy} 拍"
 #~ msgstr "; depois, turnos ocupados: {busy}"
@@ -15423,11 +15423,11 @@ msgstr "Ir para manual"
 msgid "{tag} · {cost} 拍"
 msgstr "{tag} · ×{cost}"
 
-msgid "等你空下来"
-msgstr "Esperando você ficar livre"
+#~ msgid "等你空下来"
+#~ msgstr "Esperando você ficar livre"
 
-msgid "就绪"
-msgstr "Pronto"
+#~ msgid "就绪"
+#~ msgstr "Pronto"
 
 msgid "逃跑"
 msgstr "Fugir"
@@ -38926,11 +38926,11 @@ msgstr "Antes de lutar, perguntam a você uma vez, dizendo se o outro é mais fo
 msgid "出招"
 msgstr "Escolher golpes"
 
-msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍；你点一招就结算一拍，接着轮到对手。"
-msgstr "Na luta, o mundo para e a rodada espera o seu golpe. Em cada rodada você tem dois turnos; o oponente tem um ou dois, conforme a destreza. Cada golpe que você escolhe resolve um turno, e depois é a vez do oponente."
+#~ msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍；你点一招就结算一拍，接着轮到对手。"
+#~ msgstr "Na luta, o mundo para e a rodada espera o seu golpe. Em cada rodada você tem dois turnos; o oponente tem um ou dois, conforme a destreza. Cada golpe que você escolhe resolve um turno, e depois é a vez do oponente."
 
-msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
-msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda. Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta, Finta vence Rápido. O golpe Pesado ocupa dois turnos: se acerta, fere muito e pode tirar um turno do oponente; se erra, deixa você exposto."
+#~ msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
+#~ msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda. Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta, Finta vence Rápido. O golpe Pesado ocupa dois turnos: se acerta, fere muito e pode tirar um turno do oponente; se erra, deixa você exposto."
 
 #~ msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
 #~ msgstr "Há três posturas: Ataque, que fere muito mas deixa você mais fácil de acertar; Guarda, com defesa alta, golpes recebidos mais leves e dano um pouco menor; Evasão, com esquiva alta e os golpes de sempre. Clique em \"Passar para automático\" para a luta seguir sozinha."
@@ -46029,20 +46029,20 @@ msgstr "Talismã da paz velho"
 msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr "Um talismã da paz usado por décadas: o fio vermelho gastou e ficou marrom, e as pontas do papel estão desfiadas. No verso há um caractere, em tinta muito antiga: Águia.\n"
 
-msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
-msgstr "Em cada rodada você tem dois turnos: cada golpe que você escolhe gasta um turno, e um golpe Pesado ocupa dois. Estas casas são os turnos que restam nesta rodada. Pressione {ui_accept} para continuar."
+#~ msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
+#~ msgstr "Em cada rodada você tem dois turnos: cada golpe que você escolhe gasta um turno, e um golpe Pesado ocupa dois. Estas casas são os turnos que restam nesta rodada. Pressione {ui_accept} para continuar."
 
-msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
-msgstr "Este é o oponente: quanto Qi ainda tem e, ao lado do nome, se dá para vencer. \"Abre\" é o golpe que ele vai dar em seguida; um golpe que você ainda não conhece bem aparece como \"?\". Pressione {ui_accept} para continuar."
+#~ msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+#~ msgstr "Este é o oponente: quanto Qi ainda tem e, ao lado do nome, se dá para vencer. \"Abre\" é o golpe que ele vai dar em seguida; um golpe que você ainda não conhece bem aparece como \"?\". Pressione {ui_accept} para continuar."
 
-msgid "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
-msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda; cada placa diz quantos turnos ocupa. Escolha um e ataque."
+#~ msgid "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
+#~ msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda; cada placa diz quantos turnos ocupa. Escolha um e ataque."
 
-msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
-msgstr "Os quatro tipos se vencem em círculo: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. Veja com o que o oponente abre e responda com o tipo que vence esse. Pressione {ui_accept} para continuar."
+#~ msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+#~ msgstr "Os quatro tipos se vencem em círculo: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. Veja com o que o oponente abre e responda com o tipo que vence esse. Pressione {ui_accept} para continuar."
 
-msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
-msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, na fileira de baixo há \"Fugir\". Pressione {ui_accept} para continuar."
+#~ msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+#~ msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, na fileira de baixo há \"Fugir\". Pressione {ui_accept} para continuar."
 
 #~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
 #~ msgstr "Agora você tem um neigong: em \"Canalizar\" estão os usos dele. Gastam Força interior e também ocupam turnos. Pressione {ui_accept} para continuar."
@@ -46050,11 +46050,11 @@ msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, n
 msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
 msgstr "O oponente caiu. \"Finalizar\" tira a vida dele; \"Poupar\" o deixa viver, e ele não guarda rancor."
 
-msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
-msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para vencer, use \"Fugir\"; na postura \"Guarda\" os golpes recebidos também ficam mais leves."
+#~ msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+#~ msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para vencer, use \"Fugir\"; na postura \"Guarda\" os golpes recebidos também ficam mais leves."
 
-msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
-msgstr "À esquerda ficam as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."
+#~ msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
+#~ msgstr "À esquerda ficam as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."
 
 msgid "紫衣童子 · 开口"
 msgstr "menino de roxo · dizer algo"
@@ -50210,23 +50210,23 @@ msgstr "Lívia é de Daqin e tem trinta e nove anos, nariz alto e olhos cinza-az
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Lívia desfez a trança. O cabelo castanho cai até a cintura. Ela se recosta numa capa de um vermelho profundo. A gaze dourada desce do ombro, presa ao braço por um pequeno fecho de cobre. Ela leva a taça aos lábios e para. Os dedos, tão acostumados ao cabo do martelo, acariciam de leve a borda da taça.\n"
 
-msgid "将用"
-msgstr "Uso"
+#~ msgid "将用"
+#~ msgstr "Uso"
 
-msgid "保留"
-msgstr "Guardado"
+#~ msgid "保留"
+#~ msgstr "Guardado"
 
-msgid "可用"
-msgstr "Pronto"
+#~ msgid "可用"
+#~ msgstr "Pronto"
 
-msgid "锁定"
-msgstr "Mirar"
+#~ msgid "锁定"
+#~ msgstr "Mirar"
 
 msgid "连战选招"
 msgstr "Tática auto."
 
-msgid "不耗拍"
-msgstr "Sem custo"
+#~ msgid "不耗拍"
+#~ msgstr "Sem custo"
 
 msgid "抢攻"
 msgstr "Atacar"
@@ -50327,8 +50327,8 @@ msgstr "Não há golpes comuns disponíveis."
 msgid "逐拍手动"
 msgstr "Manual"
 
-msgid "关键时停"
-msgstr "Pausas"
+#~ msgid "关键时停"
+#~ msgstr "Pausas"
 
 msgid "慢速"
 msgstr "Lenta"
@@ -50345,8 +50345,8 @@ msgstr "Auto"
 msgid "开战"
 msgstr "Lutar"
 
-msgid "第 %d 回合"
-msgstr "Rodada %d"
+#~ msgid "第 %d 回合"
+#~ msgstr "Rodada %d"
 
 msgid "全自动"
 msgstr "Automático"
@@ -50357,8 +50357,8 @@ msgstr "O combate automático continua mesmo em perigo."
 msgid "切回手动，在下一拍选招。"
 msgstr "Volte ao modo manual e escolha o golpe no próximo turno."
 
-msgid "姿态"
-msgstr "Postura"
+#~ msgid "姿态"
+#~ msgstr "Postura"
 
 msgid "相识录"
 msgstr "Conhecidos"
@@ -53436,23 +53436,23 @@ msgstr "Aprenda primeiro Neigong básico: sem ele, meditar não aumenta a Força
 msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。动起手来换一次占一拍。"
 msgstr "Há três posturas: Ataque, que fere muito mas deixa você mais fácil de acertar; Guarda, com parada alta, golpes recebidos mais leves e dano um pouco menor; Evasão, com esquiva alta e os golpes de sempre. Trocar de postura no meio da luta ocupa um turno."
 
-msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
-msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; o botão diz quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
+#~ msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+#~ msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; o botão diz quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
 
-msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
-msgstr "Se não quiser ir turno a turno, pressione o botão grande ao lado dos golpes, \"Lutar\": ele luta por você turno a turno, só com golpes comuns. Quando há perigo, quando você ganha um turno ou troca de alvo, ele para sozinho e espera por você, e o botão passa a dizer \"Continuar\". Enquanto luta, o botão diz \"Assumir\": pressione uma vez e ele para."
+#~ msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
+#~ msgstr "Se não quiser ir turno a turno, pressione o botão grande ao lado dos golpes, \"Lutar\": ele luta por você turno a turno, só com golpes comuns. Quando há perigo, quando você ganha um turno ou troca de alvo, ele para sozinho e espera por você, e o botão passa a dizer \"Continuar\". Enquanto luta, o botão diz \"Assumir\": pressione uma vez e ele para."
 
-msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
-msgstr "\"Atacar\", \"Cautela\" e \"Adaptar\" decidem como ele escolhe os golpes; troque quando quiser, sem gastar turnos. Clique em \"Pausas\", no canto superior direito, para mudar para \"Manual\", e cada turno vai esperar a sua escolha."
+#~ msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
+#~ msgstr "\"Atacar\", \"Cautela\" e \"Adaptar\" decidem como ele escolhe os golpes; troque quando quiser, sem gastar turnos. Clique em \"Pausas\", no canto superior direito, para mudar para \"Manual\", e cada turno vai esperar a sua escolha."
 
-msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
-msgstr "\"Automático\" é outra coisa: escolhe os próprios golpes e não para nem em perigo; só \"Ir para manual\" devolve a luta a você."
+#~ msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
+#~ msgstr "\"Automático\" é outra coisa: escolhe os próprios golpes e não para nem em perigo; só \"Ir para manual\" devolve a luta a você."
 
-msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
-msgstr "Este botão grande diz \"Lutar\" ou \"Continuar\": pressione e ele luta por você turno a turno, só com golpes comuns, e para sozinho se houver perigo. Enquanto luta, ele diz \"Assumir\": pressione uma vez e a luta volta para você. Pressione {ui_accept} para fechar esta dica."
+#~ msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+#~ msgstr "Este botão grande diz \"Lutar\" ou \"Continuar\": pressione e ele luta por você turno a turno, só com golpes comuns, e para sozinho se houver perigo. Enquanto luta, ele diz \"Assumir\": pressione uma vez e a luta volta para você. Pressione {ui_accept} para fechar esta dica."
 
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
-msgstr "Agora você tem um neigong: em \"Canalizar\" estão os usos dele. Gastam Força interior e também ocupam turnos; cada um diz quantos ao todo. Pressione {ui_accept} para continuar."
+#~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
+#~ msgstr "Agora você tem um neigong: em \"Canalizar\" estão os usos dele. Gastam Força interior e também ocupam turnos; cada um diz quantos ao todo. Pressione {ui_accept} para continuar."
 
 msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
 msgstr "Aprender gasta Essência e Potencial. Escolha um caminho, clique em \"Ver a folha\", defina até que nível ir e quanto Potencial gastar no máximo, e treine de uma só vez, descansando por conta própria quando faltar Essência. Se preferir decidir cada uma, abra \"Escolher arte por arte\"."
@@ -54725,3 +54725,54 @@ msgstr "De costas, Pei Lingyi apoia as mãos no parapeito de pedra, os ombros so
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministério da Guerra · obras da estrada real · curiosos não entram"
+
+msgid "战斗：按住看招名"
+msgstr "Combate: segurar para ver os nomes"
+
+msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍，各人头像下的菱格就是；你打出一招就结算一拍，接着轮到对手。"
+msgstr "Na luta, o mundo para e a rodada espera o seu golpe. Em cada rodada você tem dois turnos; o oponente tem um ou dois, conforme a destreza: são os losangos sob o retrato de cada um. Cada golpe que você dá resolve um turno, e depois é a vez do oponente."
+
+msgid "招式是下面那一排牌，牌上只画图，指上去看它叫什么；按住看招名的键（设置里的「按键一览」写着），每张牌的名字都写出来。招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。对手头顶的方印是他下一拍要出的招，指着一张牌，克得住还是怕它，场上会标出来。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
+msgstr "Os seus golpes são a fileira de fichas embaixo. Cada ficha traz só um desenho: aponte para ela para ver o nome, ou segure a tecla dos nomes (ela está em \"Controles\", nas Configurações) e todas as fichas mostram o nome. Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda. Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta, Finta vence Rápido. O selo quadrado sobre a cabeça do oponente é o golpe que ele vai dar no próximo turno; aponte para uma ficha e o campo marca se ela vence esse golpe ou perde para ele. O golpe Pesado ocupa dois turnos: se acerta, fere muito e pode tirar um turno do oponente; se erra, deixa você exposto."
+
+msgid "运功、施法和绝招也占拍，每一样下面写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Canalizar, lançar feitiços e usar golpes especiais também ocupa turnos; embaixo de cada um está quantos ao todo. Depois das mais longas, você ainda passa alguns turnos sem poder se mexer: recuperar-se uma vez ocupa dois ao todo, Aumentar poder quatro, e a mais longa seis. Nesses turnos você não pode golpear e mal consegue esquivar ou se defender."
+
+msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+msgstr "Se não quiser ir turno a turno, pressione o maior medalhão ao lado dos golpes, \"Luta\": ele luta por você turno a turno, só com golpes comuns. Quando há perigo, quando você ganha um turno ou troca de alvo, ele para sozinho e espera por você; pressione de novo e ele continua. Se pressionar enquanto ele luta, a luta volta para você."
+
+msgid "「战」上面围着几枚小章，指上去都写着是什么：一枚在「抢攻」「稳守」「应变」之间换，定它怎么挑招，随时能换，不占拍；一枚把「关键时停」改成「逐拍手动」，就每一拍都等你选。"
+msgstr "Acima de \"Luta\" ficam alguns medalhões pequenos; aponte para qualquer um e ele diz o que é. Um alterna entre \"Atacar\", \"Cautela\" e \"Adaptar\", que decidem como ele escolhe os golpes; troque quando quiser, sem gastar turnos. Outro muda \"Pausas\" para \"Manual\", e então cada turno espera a sua escolha."
+
+msgid "小章里的「全自动」是另一回事：它自行出招，遇险也不停，要再按那一枚才交回给你。"
+msgstr "\"Automático\", entre os medalhões pequenos, é outra coisa: escolhe os próprios golpes e não para nem em perigo; só pressionando de novo esse medalhão a luta volta para você."
+
+msgid "逃跑和投降都在右下角那枚三点小章里，按了先问你一句。逃跑不耗什么，脱离战斗，人还留在原地。"
+msgstr "Fugir e Render-se ficam no medalhão pequeno de três pontos, no canto inferior direito, e antes de agir ele pergunta uma vez. Fugir não custa nada: você sai da luta e continua onde está."
+
+msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。头像下的菱格是这一回合还剩的拍。按 {ui_accept} 继续。"
+msgstr "Em cada rodada você tem dois turnos: cada golpe que você escolhe gasta um turno, e um golpe Pesado ocupa dois. Os losangos sob o seu retrato são os turnos que restam nesta rodada. Pressione {ui_accept} para continuar."
+
+msgid "这是对手：气还剩多少，名字旁那枚圆印是打不打得过；他头顶的方印是他下一拍要出的招，没看熟的是个问号。按 {ui_accept} 继续。"
+msgstr "Este é o oponente: quanto Qi ainda tem, e o selo redondo ao lado do nome diz se dá para vencer. O selo quadrado sobre a cabeça dele é o golpe que ele vai dar no próximo turno; um golpe que você ainda não conhece bem aparece como um ponto de interrogação. Pressione {ui_accept} para continuar."
+
+msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda; os losangos sob cada ficha são os turnos que ela ocupa, e apontando para ela você vê o nome. Escolha uma e ataque."
+
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+msgstr "Os quatro tipos se vencem em círculo: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. Veja o selo quadrado sobre a cabeça do oponente e responda com o tipo que vence esse; aponte para uma ficha e o campo marca se ela vence ou perde. Pressione {ui_accept} para continuar."
+
+msgid "这是你。气打空就倒下；打不过，右下角那枚三点小章里有逃跑。按 {ui_accept} 继续。"
+msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, Fugir está no medalhão pequeno de três pontos, no canto inferior direito. Pressione {ui_accept} para continuar."
+
+msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+msgstr "Este medalhão, o maior: pressione e ele luta por você turno a turno, só com golpes comuns, e para sozinho se houver perigo. Pressione de novo enquanto ele luta e a luta volta para você. Pressione {ui_accept} para fechar esta dica."
+
+msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
+msgstr "Agora você tem um neigong: este medalhão redondo abre os usos dele. Gastam Força interior e também ocupam turnos; embaixo de cada um está quantos ao todo. Pressione {ui_accept} para continuar."
+
+msgid "气快见底了，打空就倒下。打不过就逃跑，在这枚三点小章里；换成守的姿态，挨打也轻些。"
+msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para vencer, fuja: está neste medalhão pequeno de três pontos. Na postura Guarda os golpes recebidos também ficam mais leves."
+
+msgid "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
+msgstr "Estes três medalhões pequenos são as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."
