@@ -393,12 +393,14 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	await _joy(tree, JOY_BUTTON_A)
 	var page: KeyBindingsPage = shell.key_page
 	_check(page.visible and tree.root.gui_get_focus_owner() == page.back_button, "A on 按键一览: the page, 返回 focused")
+	_check(KeyBindingsPage.ROWS.size() <= 2 * KeyBindingsPage.HALF and 37 + KeyBindingsPage.ROW * KeyBindingsPage.HALF <= 494, "every row has a place on the two sides: %d rows" % KeyBindingsPage.ROWS.size())
 	for row: Array in KeyBindingsPage.ROWS:
 		_check(page.row_text(row[0]).size() == 2, "keyboard and pad columns for %s" % row[0])
 	var walk: Array[String] = page.row_text("走路")
 	_check(walk.size() == 2 and walk[0] == "W / A / S / D / 方向键" and walk[1] == "LS / 十字键", "走路: keys and pad: %s" % [walk])
 	_check(page.row_text("暂停（系统）") == ["Esc", "视图键"], "暂停: %s" % [page.row_text("暂停（系统）")])
 	_check(page.row_text("切换视角") == ["V", "RS"] and page.row_text("地图：缩放") == ["- / =", "LT / RT"] and page.row_text("地图：移动") == ["—", "LS"], "the view key and the map's: %s %s" % [page.row_text("切换视角"), page.row_text("地图：缩放")])
+	_check(page.row_text("战斗：按住看招名") == ["Alt", "LT"], "the key that writes the moves' names: %s" % [page.row_text("战斗：按住看招名")])
 	await _joy(tree, JOY_BUTTON_DPAD_UP)
 	_check(tree.root.gui_get_focus_owner() == page.back_button, "the focus stays on the page")
 	await _joy(tree, JOY_BUTTON_B)
