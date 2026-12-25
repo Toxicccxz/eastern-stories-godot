@@ -4,12 +4,15 @@ extends RefCounted
 ## Each is put beside the player in 柳淳风's hall, the player made their disciple (TEST-ONLY), and
 ## the page opened on the interaction popup at the tightest window (1280×720 at the default
 ## interface size: 960×540). For three students — one who knows nothing, one part of the way with
-## potential to spend (in every language), one with no potential left — the page never scrolls;
-## the numbers over the tiles, the tiles, the lines under them and the plates lie whole on the
-## paper and apart, a plate's word has its room; and every tile says what can be done with it:
-## one that rises has a plate to press, one short of potential a dark plate and what is missing,
-## one at its top or under a lock a reason (a skill's own sentence too long for a narrow paper is
-## cut at a line's end and said whole to whoever rests on the tile). Before that, the player as
+## potential to spend (in every language), one with no potential left; the first and the last in
+## the source language and on the two narrowest papers — the page never scrolls; the numbers over
+## the tiles, the tiles, the lines under them and the plates lie whole on the paper and apart, a
+## plate's word has its room; what 「请师父安排」 does is said, or why it does nothing; and every
+## tile says what can be done with it: one that rises has a lit plate (「学一级」 at the level's
+## price where a lesson is to be had, 「练到 N 级」 for nothing where practice raises it; a lesson
+## not paid beside that is dark, and why is said), one short of potential a dark plate and how
+## much is missing, one at its top or under a lock its reason (a skill's own sentence too long for
+## a narrow paper is cut at a line's end and said whole to whoever rests on the tile). Before that, the player as
 ## they come (of no school, nobody's student) opens each page: where the teacher teaches them
 ## nothing, every tile is locked for it and the page says why once, in his own words where he has
 ## some, with the 拜师 for a way where he takes apprentices.
@@ -17,6 +20,18 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 ## Not fewer teachers than the game had when this was written (a new one is covered as it comes).
 const LEAST_TEACHERS: int = 57
+## The suite is in two parts, so that neither outgrows the gate's time for one suite (all 57
+## teachers in one took five and a half minutes here, about twice that on the PR's machines):
+## this one looks at the teachers of these regions (the families' masters, 晚月庄's), and
+## teach_page_teachers_rest_test.gd at everyone else (a new region's teachers go there: when
+## that part grows long, a region moves here).
+const PART_ONE: Array[String] = ["common.", "latemoon."]
+## The students other than "part" are looked at in the source language and on the two narrowest
+## papers (ru 222 px, es 255 px): what only they show (a newcomer's locks and where to turn, the
+## dark plates of one with no potential) has the least room there.
+const NARROW: Array[String] = ["zh_CN", "ru", "es_419"]
+## The narrowest paper the popup gives the page (Russian's bookmarks are the widest).
+const LEAST_PAPER: float = 220.0
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -42,6 +57,8 @@ var _under: int = 0
 var _hovered: int = 0
 ## The teachers who teach a stranger nothing, those of them who name the 拜师 for a way, and those
 ## who answer in words of their own.
+## Tiles with nothing to press that name somewhere to turn.
+var _ways: int = 0
 var _refusing: int = 0
 var _with_way: int = 0
 var _own_words: int = 0
@@ -76,17 +93,24 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		if definition.teaching() != null and not NpcTeacher.teachable_skills(definition, catalog).is_empty():
 			teachers.append(definition)
 	_check(teachers.size() >= LEAST_TEACHERS, "the game's teachers: %d" % teachers.size())
+	var mine: Array[NpcDefinition] = []
 	for definition: NpcDefinition in teachers:
+		if _mine(definition):
+			mine.append(definition)
+	var least: Dictionary = _least()
+	_check(mine.size() >= int(least["teachers"]), "this part's teachers: %d" % mine.size())
+	for definition: NpcDefinition in mine:
 		await _test_teacher(tree, definition, language, codes)
 	language.apply("zh_CN")
 	language.release()
-	_check(_marks.size() == 4 and _looked > teachers.size() * 8, "every mark met (%s), %d pages looked at" % [_marks, _looked])
+	_check(_marks.size() == 4 and _looked >= mine.size() * 15, "every mark met (%s), %d pages looked at" % [_marks, _looked])
+	_check(_ways >= int(least["ways"]), "tiles with nothing to press name where to turn: %d" % _ways)
 	# Most teach only their own: a stranger is told so, with the 拜师 where there is one.
-	_check(_refusing >= 40 and _with_way >= 12 and _own_words >= 3, "%d teach a stranger nothing and say why (%d name the 拜师, %d in words of their own)" % [_refusing, _with_way, _own_words])
-	# The masters of the most skills fold into two rows of smaller tiles (TeachGrid.fold()).
-	_check(_most_rows == 2 and _least_side >= TeachTile.LEAST and _least_side < TeachTile.SIDE, "never more than two rows of tiles (%d), the smallest %d px" % [_most_rows, int(_least_side)])
-	# A reason is cut only on the narrowest papers, in the languages of long sentences.
-	_check(_cut * 50 < _looked * 10, "the narrowest paper %d px; %d reasons cut for want of room, in %d pages (%d times what is said of the plates wrapped under them, %d times it was the tile's hover's)" % [int(_narrowest), _cut, _looked, _under, _hovered])
+	_check(_refusing >= int(least["refusing"]) and _with_way >= int(least["with_way"]) and _own_words >= int(least["own_words"]), "%d teach a stranger nothing and say why (%d name the 拜师, %d in words of their own)" % [_refusing, _with_way, _own_words])
+	# Never more than two rows; the masters of the most skills fold into smaller tiles (TeachGrid.fold()).
+	_check(_most_rows == 2 and _least_side >= TeachTile.LEAST and (_least_side < TeachTile.SIDE) == bool(least["shrinks"]), "never more than two rows of tiles (%d), the smallest %d px" % [_most_rows, int(_least_side)])
+	# A reason is cut only on the narrowest papers, for a few skills' own long sentences.
+	_check(_narrowest >= LEAST_PAPER and _cut <= int(least["cuts"]), "the narrowest paper %d px; %d reasons cut for want of room, in %d pages (%d times what is said of the plates wrapped under them, %d times it was the tile's hover's)" % [int(_narrowest), _cut, _looked, _under, _hovered])
 	TestSettle.restore()
 	TestDay.restore()
 	tree.root.size = size_before
@@ -94,6 +118,25 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
+
+
+## Whether this part of the suite looks at `definition` (PART_ONE).
+func _mine(definition: NpcDefinition) -> bool:
+	var id: String = String(definition.definition_id)
+	for prefix: String in PART_ONE:
+		if id.begins_with(prefix):
+			return true
+	return false
+
+
+## What this part met at least when it was written, so that none of its checks is idle: its
+## teachers; those who teach a stranger nothing, who name the 拜师, who refuse in words of their
+## own; the tiles with nothing to press that name where to turn; whether a grid here shrinks its
+## tiles (the masters of thirteen and fourteen skills); and at most how many reasons are cut on
+## a narrow paper (a few skills' own long sentences, in the languages of long words: their tiles
+## say them whole).
+func _least() -> Dictionary:
+	return {"teachers": 28, "refusing": 22, "with_way": 9, "own_words": 0, "ways": 800, "shrinks": true, "cuts": 1}
 
 
 ## One teacher: beside the player, their page for each student.
@@ -126,10 +169,13 @@ func _test_teacher(tree: SceneTree, definition: NpcDefinition, language: Localiz
 		language.apply("zh_CN")
 	_disciple_of(definition)
 	await _frames(tree, 1)
+	# What is in reach is read every tenth of a second (the status card): read now, so one who
+	# began to teach this frame (the mark `teaches_when` waited for) shows the 请教 he now has.
+	_hud.nearby.refresh()
 	if _check(service != null and service.can_teach(), "%s teaches the player" % who):
 		for student: String in ["new", "part", "spent"]:
 			_dress(student, skills, npc)
-			for code: String in (codes if student == "part" else (["zh_CN"] as Array[String])):
+			for code: String in (codes if student == "part" else NARROW):
 				# The language first: changing it closes the windows that are up.
 				language.apply(code)
 				await _frames(tree, 1)
@@ -153,10 +199,15 @@ func _test_refusal(service: TeacherService, what: String, count: bool) -> void:
 		return
 	var first: TeachBoard.Tile = board.tiles[0]
 	var same: bool = board.tiles.all(func(tile: TeachBoard.Tile) -> bool: return tile.why == first.why)
-	_check(ui.plate_text.visible and not first.why.is_empty() and (ui.plate_text.text == first.why) == same, "%s: why he teaches none of it, once (%s)" % [what, ui.plate_text.text])
+	_check(board.tiles.all(func(tile: TeachBoard.Tile) -> bool: return tile.mark == TeachBoard.Mark.LOCKED and not tile.why.is_empty()), "%s: every tile is locked, each with why" % what)
+	# The one reason they share, said once; else how many are locked (each says its own when pointed at).
+	var once: String = first.why if same else _line(TeachBoard.LOCKS, {"count": TeachBoard.count_of(board.tiles.size())})
+	_check(ui.plate_text.visible and ui.plate_text.text == once, "%s: why he teaches none of it, once (%s; expected %s)" % [what, ui.plate_text.text, once])
 	_check(ui.big_plate.disabled and ui.after_text.text.is_empty() and not ui.ask_label.visible and not ui.locks_text.visible, "%s: nothing to press, no question asked, no locks counted" % what)
 	var way: String = board.way(first)
 	_check(service.takes_apprentices() == (way == TranslationServer.translate(TeachBoard.WAY_APPRENTICE)), "%s: the 拜师 for a way where he takes apprentices (%s)" % [what, way])
+	# Where to turn stands on the page, under why.
+	_check(way.is_empty() or (ui.bar_text.visible and ui.bar_text.text == way), "%s: the way is on the page (%s)" % [what, ui.bar_text.text])
 	if count:
 		_refusing += 1
 		_with_way += 1 if service.takes_apprentices() else 0
@@ -173,8 +224,7 @@ func _test_page(tree: SceneTree, ui: TeacherPanel, what: String) -> void:
 	ui._point(&"")
 	await _frames(tree, 2)
 	_check_layout(ui, "%s, nothing pointed at" % what)
-	var plain: bool = ui.plate_text.visible and not ui.plate_text.text.is_empty()
-	_check(plain and (not ui.big_plate.disabled or ui.board.plate_price() == 0), "%s: what 「%s」 does is said (%s)" % [what, ui.big_plate.word, ui.plate_text.text])
+	_test_plate_line(ui, what)
 	for tile: TeachBoard.Tile in ui.board.tiles:
 		_marks[tile.mark] = int(_marks.get(tile.mark, 0)) + 1
 		ui._point(tile.skill_id)
@@ -184,31 +234,97 @@ func _test_page(tree: SceneTree, ui: TeacherPanel, what: String) -> void:
 		_check(ui.name_text.visible and ui.name_text.text.begins_with(TranslationServer.translate(tile.skill.display_name)), "%s: its name (%s)" % [at, ui.name_text.text])
 		match tile.mark:
 			TeachBoard.Mark.RISES:
-				var pressed: bool = TestTeachPage.shows(ui, ui.one_plate) or TestTeachPage.shows(ui, ui.top_plate)
-				_check(pressed and tile.why.is_empty(), "%s: it rises, a plate can be pressed" % at)
-				if tile.offer == null and tile.paid and tile.practised and not tile.no_practice.is_empty():
-					# Practice raises nothing now: why, beside the lesson that does.
-					_check(_said_of_plates(ui, ShownText.of(tile.no_practice)), "%s: why practice raises nothing now is said (%s)" % [at, tile.no_practice])
+				_test_rising(ui, tile, at)
 			TeachBoard.Mark.SHORT:
-				var dark: bool = ui.tile_plates.visible and ui.one_plate.visible and ui.one_plate.disabled and ui.one_plate.price > 0
-				var missing: String = ui._asides[0] if not ui._asides.is_empty() else ""
-				_check(dark and not missing.is_empty() and _said_of_plates(ui, missing), "%s: short of potential, the plate dark with what is missing (%s)" % [at, missing])
+				_test_short(ui, tile, at)
 			_:
-				_check(not ui.tile_plates.visible and ui.why_text.visible and not ui.why_text.text.is_empty(), "%s: no plate, and why (%s)" % [at, ui.why_text.text])
+				_check(not ui.tile_plates.visible and not tile.why.is_empty() and ui.why_text.visible and ui.why_text.text == tile.why, "%s: no plate, and why (%s)" % [at, ui.why_text.text])
+				# Where to turn says something else than why (a rule's own refusal has no way).
+				_check(not TeachBoard.says_again(ui.way_text.text, tile.why), "%s: the way does not say why again (%s)" % [at, ui.way_text.text])
+				_ways += 1 if not ui.way_text.text.is_empty() else 0
 	ui._point(&"")
+	# (The lines under the tiles are fitted to the paper again with the next frame.)
+	await _frames(tree, 2)
 	_looked += 1
 
 
+## With nothing pointed at: what 「请师父安排」 does where it is lit; where it is dark, why, by what
+## the tiles show — something still rises (it is not his to arrange: its own tile), else the
+## potential is short of every level (by the least of them), else all of it is at its top.
+func _test_plate_line(ui: TeacherPanel, what: String) -> void:
+	var board: TeachBoard = ui.board
+	var said: String = ui.plate_text.text if ui.plate_text.visible else ""
+	if board.refused:
+		# (He teaches the player nothing: _test_refusal().)
+		_check(not said.is_empty() and ui.big_plate.disabled, "%s: nothing to arrange, and why (%s)" % [what, said])
+		return
+	var rising: Array[TeachBoard.Tile] = []
+	var least: int = 0
+	for tile: TeachBoard.Tile in board.tiles:
+		if tile.mark == TeachBoard.Mark.RISES:
+			rising.append(tile)
+		if tile.mark == TeachBoard.Mark.SHORT and tile.short > 0 and (least == 0 or tile.short < least):
+			least = tile.short
+	var dark_lines: Array[String] = [_line(TeachBoard.PLATE_DONE)]
+	if least > 0:
+		dark_lines.append(_line(TeachBoard.PLATE_SHORT, {"short": least}))
+	if not ui.big_plate.disabled:
+		# Lit: it takes something up, the tiles it raises know how far, and the line says it.
+		var arranged: bool = board.tiles.any(func(tile: TeachBoard.Tile) -> bool: return tile.arranged > tile.level)
+		_check(not rising.is_empty() and arranged and not said.is_empty() and not dark_lines.has(said), "%s: what 「%s」 does is said (%s)" % [what, ui.big_plate.word, said])
+		return
+	var why: String = dark_lines.back()
+	if rising.size() == 1:
+		why = _line(TeachBoard.PLATE_OUTSIDE_ONE, {"skill": TranslationServer.translate(rising[0].skill.display_name)})
+	elif rising.size() > 1:
+		why = _line(TeachBoard.PLATE_OUTSIDE, {"count": TeachBoard.count_of(rising.size())})
+	_check(said == why, "%s: 「%s」 is dark, and why is said: %s (expected %s)" % [what, ui.big_plate.word, said, why])
+
+
+## A tile that rises: a lit plate takes it up now. A lesson to be had has 「学一级」 with the
+## level's price, dark where what is at hand does not pay it; practice that raises it has its own
+## plate, lit and free, and a dark lesson beside that says why under the two.
+func _test_rising(ui: TeacherPanel, tile: TeachBoard.Tile, at: String) -> void:
+	var lesson_lit: bool = TestTeachPage.shows(ui, ui.one_plate)
+	var top_lit: bool = TestTeachPage.shows(ui, ui.top_plate)
+	_check((lesson_lit or top_lit) and tile.why.is_empty(), "%s: it rises, a plate can be pressed" % at)
+	_check(ui.one_plate.visible == tile.lesson and lesson_lit == (tile.lesson and tile.paid) and (not tile.lesson or ui.one_plate.price == tile.price), "%s: 「学一级」 for a lesson to be had (%s), lit where it is paid (%s), at the level's price ◇%d" % [at, tile.lesson, tile.paid, tile.price])
+	if tile.offer != null:
+		_check(top_lit and ui.top_plate.price == 0 and tile.offer.ceiling > tile.level and ui.top_plate.word.contains(str(tile.offer.ceiling)), "%s: practice raises it to %d for no potential: 「%s」" % [at, tile.offer.ceiling, ui.top_plate.word])
+		if tile.lesson and not tile.paid:
+			# The lesson beside it is dark: why, after the dark plate's own word.
+			var short: String = TranslationServer.translate("潜能差 {short}").format({"short": tile.short})
+			var dark: String = ShownText.of(ui.one_plate.word + TranslationServer.translate(" · ") + (tile.lesson_why if not tile.lesson_why.is_empty() else short))
+			_check((not tile.lesson_why.is_empty() or tile.short > 0) and _said_of_plates(ui, dark), "%s: the lesson beside the practice is dark, and why is said (%s)" % [at, dark])
+	elif tile.paid and tile.practised and not tile.no_practice.is_empty():
+		# Practice raises nothing now: why, beside the lesson that does.
+		_check(_said_of_plates(ui, ShownText.of(tile.no_practice)), "%s: why practice raises nothing now is said (%s)" % [at, tile.no_practice])
+
+
+## A tile short of potential: 「学一级」 dark at the level's price, nothing else to press, and what
+## is missing said (how much potential; where no price can be told, that there is none).
+func _test_short(ui: TeacherPanel, tile: TeachBoard.Tile, at: String) -> void:
+	var dark: bool = ui.tile_plates.visible and ui.one_plate.visible and ui.one_plate.disabled and ui.one_plate.price == tile.price and not TestTeachPage.shows(ui, ui.top_plate)
+	var missing: String = _line(TeachBoard.WHY_NO_POTENTIAL) if tile.price <= 0 else _line("潜能差 {short}", {"short": tile.short})
+	_check(dark and tile.lesson and not tile.paid and (tile.price <= 0 or tile.short > 0) and _said_of_plates(ui, missing), "%s: short of potential, the plate dark with what is missing (%s)" % [at, missing])
+
+
+## `line` filled with `values` as the shown language shows it (the page's own way: TeachBoard._fill()).
+func _line(line: String, values: Dictionary = {}) -> String:
+	return ShownText.of(TranslationServer.translate(line).format(values))
+
+
 ## `words`, said of the pointed tile's plates, are on the page: beside the plates, on a line or in
-## lines under them, or (the paper has no room) on the tile for whoever rests on it.
+## lines under them (all of them standing there, else the tile says them whole), or (the paper has
+## no room) on the tile for whoever rests on it.
 func _said_of_plates(ui: TeacherPanel, words: String) -> bool:
 	if ui.aside_text.visible and ui.aside_text.text == words:
 		return true
 	var view: TeachTile = ui.grid.tiles.get(ui.picked)
-	if ui.why_text.visible and ui.why_text.text == words:
+	if ui.why_text.visible and ui.why_text.text.split("\n").has(words):
 		_under += 1
-		return ui.why_text.get_visible_line_count() >= ui.why_text.get_line_count() or (view != null and view.tooltip_text == words)
-	if view != null and view.tooltip_text == words:
+		return ui.why_text.get_visible_line_count() >= ui.why_text.get_line_count() or (view != null and view.tooltip_text == ui.why_text.text)
+	if view != null and view.tooltip_text.split("\n").has(words):
 		_hovered += 1
 		return true
 	return false
@@ -221,6 +337,10 @@ func _check_layout(ui: TeacherPanel, what: String) -> void:
 	var wrong: Array[String] = []
 	if over > 0.5:
 		wrong.append("the page is %.0f px taller than the paper" % over)
+	# (A bar would narrow the paper: the tiles of a master of many skills shrink with it, the
+	# page is shorter, the bar goes, and so round without end.)
+	if (area as ScrollContainer).vertical_scroll_mode != ScrollContainer.SCROLL_MODE_SHOW_NEVER or (area as ScrollContainer).get_v_scroll_bar().visible:
+		wrong.append("the paper keeps a bar for the page")
 	var parts: Array[Control] = [ui.potential_text, ui.experience_text]
 	for skill_id: StringName in ui.grid.tiles:
 		parts.append(ui.grid.tiles[skill_id])

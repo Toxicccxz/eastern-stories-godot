@@ -724,6 +724,7 @@ func show_look(fresh: bool = false) -> void:
 	if fresh or _mount.visible:
 		_page_scroll.scroll_vertical = 0
 		_turn_t = 0.0 if not fresh else _turn_t
+	_page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_mount.hide()
 	_versus.hide()
 	_sheet.grave = false
@@ -737,10 +738,14 @@ func show_look(fresh: bool = false) -> void:
 	queue_sort()
 
 
-## The paper shows a page titled `title`; the bookmark that opened it is marked.
-func show_page(title: String) -> void:
+## The paper shows a page titled `title`; the bookmark that opened it is marked. `scrolls`:
+## false for a page that keeps itself within the paper (a master's tiles): no bar comes over it.
+## A bar takes width, and a page that is shorter when it is narrower (its tiles smaller) would
+## call the bar and send it away again without end, in one sort after another.
+func show_page(title: String, scrolls: bool = true) -> void:
 	_row_insets = Vector2.ZERO
 	_page_opened = true
+	_page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if scrolls else ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_page_scroll.scroll_vertical = 0
 	_revealed = null
 	_turn_t = 0.0

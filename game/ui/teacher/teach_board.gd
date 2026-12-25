@@ -44,6 +44,12 @@ class Tile:
 	var worn: bool = false
 	var price: int = 0
 	var short: int = 0
+	## `worn`, and a rest would not pay the level either: it is dearer than all the 精 there is, so
+	## it asks a rest on the way, which a run with none to take does not have.
+	var long: bool = false
+	## Why the lesson's plate cannot be pressed where it is not the potential that is `short` (worn,
+	## no price to tell), for a tile that shows a practice plate beside it; "" else.
+	var lesson_why: String = ""
 	## The practice that raises it now (null: none), as far as it takes it (`offer.ceiling`) and the
 	## game minutes its rests take; for a practised art that a lesson raises and practice does not,
 	## why practice does not (in the shown language; "" unsaid).
@@ -126,6 +132,10 @@ const WAY_MEDITATE: String = "冥思：法力回来了再练"
 const WHY_NO_POTENTIAL: String = "潜能用完了"
 # TRANSLATORS: 请教 page, under a skill pointed at: the player is too tired for a whole level of it and cannot rest beside the master now (the line under it says why and where to rest).
 const WHY_WORN: String = "累了：歇过才往上得去"
+# TRANSLATORS: 请教 page, under a skill pointed at: its next level takes more 精 (or 气, 神) than the player has even rested, so it needs a rest on the way, and no rest can be taken beside the master now (the line under it says why).
+const WHY_LONG: String = "这一级一口气上不去：中途得歇"
+# TRANSLATORS: 请教 page, under the line before, while a timed errand keeps the player from resting here: come back once the errand is done.
+const WAY_AFTER_TASK: String = "有限时的差事在身，这里不歇：差事了结再来"
 
 # TRANSLATORS: 请教 page, what the big plate 「请师父安排」 does, with no skill pointed at: {count} skills (a number) each reach level {level}.
 const PLATE_ALL: String = "{count}门各学到 {level} 级"
@@ -141,6 +151,10 @@ const LOCKS: String = "{count}门上了锁（指一下看为什么）"
 const PLATE_SHORT: String = "潜能不够再学一整级（最少还差 {short}）"
 # TRANSLATORS: 请教 page, with no skill pointed at and nothing for the big plate to do: everything is as high as it goes for now.
 const PLATE_DONE: String = "眼下都学到头了（指一格看为什么）"
+# TRANSLATORS: 请教 page, with no skill pointed at and nothing for the big plate to do, while one skill it never arranges ({skill}: 读书识字 …) can still be learned from its own tile.
+const PLATE_OUTSIDE_ONE: String = "眼下只有{skill}还能学：它不在安排里，指它那一格"
+# TRANSLATORS: the same with several such skills ({count}: a number).
+const PLATE_OUTSIDE: String = "眼下还能学的{count}门不在安排里：指一格来学"
 # TRANSLATORS: 请教 page, beside the big plate: {left} potential left after it, about {time} (三个半时辰 …) of game time.
 const PLATE_AFTER: String = "余 {left} · 约{time}"
 # TRANSLATORS: the same when it takes no time worth telling.
@@ -159,6 +173,8 @@ var experience: int = 0
 ## is to be had all the same, a line of the run's own; "" unsaid).
 var unrested: bool = false
 var _rest_way: String = ""
+## It is a timed errand that holds the rests back (TrainingRun.rest_held_back()).
+var _errand: bool = false
 ## The teacher teaches the player none of it (not his student, not of his school): every tile is
 ## locked for that, and the page says it once.
 var refused: bool = false
@@ -195,6 +211,7 @@ static func of(teacher: TeacherService) -> TeachBoard:
 	var resting: LessonTrial = teacher.lesson_trial()
 	board.unrested = resting != null and resting.resting == LessonTrial.Rests.NONE
 	board._rest_way = "" if resting == null else resting.way
+	board._errand = TrainingRun.rest_held_back(state)
 	board.plan = teacher.arrangement()
 	board.estimate = null if board.plan == null else board.plan.estimate()
 	if board.estimate != null:
@@ -250,9 +267,13 @@ func _judge(tile: Tile, state: CharacterState) -> void:
 		tile.paid = potential > 0 and tile.short == 0
 		if tile.paid and tile.price > 0 and unrested:
 			# No rest to take: the level is to be had only where the 精 at hand pays all of it
-			# (DECISIONS「只学整级」; PlayerPlanRun passes such a level over the same way).
+			# (DECISIONS「只学整级」; PlayerPlanRun ends its lessons at such a level the same way).
 			var trial: LessonTrial = _teacher.lesson_trial()
 			tile.worn = trial != null and trial.take_level(tile.skill_id, potential) <= 0 and trial.missed == LessonTrial.Miss.TIRED
+			if tile.worn:
+				# Would a rest pay it? Not a level dearer than all the 精 there is.
+				trial.rest()
+				tile.long = trial.take_level(tile.skill_id, potential) <= 0 and trial.missed == LessonTrial.Miss.TIRED
 			tile.paid = not tile.worn
 	if tile.practised:
 		_judge_art(tile, state)
@@ -267,7 +288,7 @@ func _judge(tile: Tile, state: CharacterState) -> void:
 		tile.top = tile.level + 1 if own_practice else quote.ceiling
 		if tile.worn:
 			tile.mark = Mark.TOP
-			_say_worn(tile)
+			_say_worn(tile, tile.long)
 			return
 		tile.mark = Mark.RISES if tile.paid else Mark.SHORT
 		if not tile.paid and tile.price <= 0:
@@ -283,11 +304,14 @@ func _judge(tile: Tile, state: CharacterState) -> void:
 func _judge_art(tile: Tile, state: CharacterState) -> void:
 	tile.offer = _teacher.practice_offer(tile.skill_id)
 	var spent: bool = false
+	var long_practice: bool = false
 	if tile.offer != null and unrested:
 		# No rest to take: as far as the 气 and 神 at hand pay whole levels, and no time passes.
 		var far: PracticeEstimate = tile.offer.estimate(tile.offer.ceiling, Vector2i(state.vitality.current, state.spirit.current))
 		tile.offer.ceiling = far.level
 		if far.level <= tile.level:
+			# Would a rest pay a level? Not one dearer than all the 气 or 神 there is.
+			long_practice = tile.offer.estimate(tile.level + 1, Vector2i(state.vitality.maximum, state.spirit.maximum)).level <= tile.level
 			tile.offer = null
 			spent = true
 	if tile.offer != null:
@@ -296,17 +320,25 @@ func _judge_art(tile: Tile, state: CharacterState) -> void:
 		tile.minutes = 0 if unrested else tile.offer.estimate(tile.offer.ceiling).minutes
 	elif spent:
 		tile.mark = Mark.TOP
-		_say_worn(tile)
+		_say_worn(tile, long_practice)
 	else:
 		_judge_practice(tile, state)
 	if tile.lesson:
 		tile.top = maxi(tile.top, tile.quote.ceiling)
+	if tile.lesson and not tile.paid:
+		# Why 「学一级」 is dark where it is not the potential that is short: said under the two
+		# plates where practice has one lit beside it.
+		if tile.worn:
+			tile.lesson_why = _fill(WHY_LONG if tile.long else WHY_WORN)
+		elif tile.price <= 0:
+			tile.lesson_why = _fill(WHY_NO_POTENTIAL)
 	if tile.offer != null or tile.mark == Mark.LOCKED or not tile.lesson:
 		return
 	if tile.worn:
-		# Neither a practice nor a lesson with what is at hand.
+		# Neither a practice nor a lesson with what is at hand: a rest mends it unless neither is
+		# to be had rested either.
 		tile.mark = Mark.TOP
-		_say_worn(tile)
+		_say_worn(tile, tile.long and (long_practice or not spent))
 		return
 	# No practice now, but a lesson: what holds the practice back is said beside the lesson's plate.
 	tile.no_practice = tile.why
@@ -345,9 +377,10 @@ func _say_not_taught(tile: Tile, state: CharacterState) -> void:
 
 ## With no rest to take, what is at hand does not pay `tile` a whole level: said, with why there is
 ## no rest here and where one is to be had (way()).
-func _say_worn(tile: Tile) -> void:
-	tile.why = _fill(WHY_WORN)
-	_ways[tile.skill_id] = _fill(_rest_way)
+func _say_worn(tile: Tile, long: bool) -> void:
+	tile.why = _fill(WHY_LONG if long else WHY_WORN)
+	# (A rest taken elsewhere does not help a level that asks one on the way: after the errand.)
+	_ways[tile.skill_id] = _fill(WAY_AFTER_TASK if long and _errand else _rest_way)
 
 
 ## Why no lesson raises `tile` now (its quote stops where it stands), into the tile.
@@ -485,8 +518,18 @@ func way(tile: Tile) -> String:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand)
 	var told: String = "" if step == null else ShownText.of(step.told())
+	# A step that only says the tile's reason again (a rule's own refusal: 「天邪神功眼下还不行：
+	# 你的杀气不够……」, 「向柳淳风请教柳家拳：练柳家拳法必须空手」) is nowhere to turn: the tile has said it.
+	if says_again(told, tile.why):
+		told = ""
 	_ways[tile.skill_id] = told
 	return told
+
+
+## Whether `way` only carries `why` (a sentence, with or without its full stop) once more.
+static func says_again(way: String, why: String) -> bool:
+	var said: String = why.strip_edges().trim_suffix("。").trim_suffix(".")
+	return not said.is_empty() and way.contains(said)
 
 
 ## What the player would do next as things stand (the 武学 page's 下一步, its first line); "".
@@ -550,6 +593,15 @@ func plate_line() -> String:
 		if not _time_beside and estimate.minutes > 0:
 			return _fill(PLATE_LINE_TIME, {"line": does, "time": RestLines.duration(estimate.minutes)})
 		return does
+	# What still rises is not his to arrange (读书识字 …: TeacherService.arrangement()): its own tile.
+	var outside: Array[Tile] = []
+	for shown: Tile in tiles:
+		if shown.mark == Mark.RISES:
+			outside.append(shown)
+	if outside.size() == 1:
+		return _fill(PLATE_OUTSIDE_ONE, {"skill": _t(outside[0].skill.display_name)})
+	if not outside.is_empty():
+		return _fill(PLATE_OUTSIDE, {"count": count_of(outside.size())})
 	var least: int = 0
 	for shown: Tile in tiles:
 		if shown.mark == Mark.SHORT and shown.short > 0 and (least == 0 or shown.short < least):

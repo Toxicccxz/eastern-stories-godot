@@ -156,6 +156,13 @@ func take_level(skill_id: StringName, purse: int = -1) -> int:
 	return 0
 
 
+## The stand-in's 精 as a rest leaves it: what a level asks of one who comes rested (a page says
+## whether a rest would pay a level the 精 at hand does not).
+func rest() -> void:
+	student.essence.effective = student.essence.maximum
+	student.essence.current = student.essence.maximum
+
+
 ## The stand-in is given `points` of potential the student has not: what a level would cost one
 ## who could pay for it (a page says how much is missing).
 func fund(points: int) -> void:

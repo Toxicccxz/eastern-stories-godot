@@ -22,6 +22,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_ends_rested()
 	_test_deep_wound_at_the_end()
 	_test_no_rest_to_take()
+	await _test_level_too_long(tree)
 	_test_rests_while_the_water_lasts()
 	_test_rest_at_the_end_in_the_world()
 	_test_art_taken_up()
@@ -187,10 +188,56 @@ func _test_deep_wound_at_the_end() -> void:
 	vitality.current = saved.x
 
 
+## Under a timed errand a tile sells the whole levels the 精 at hand pays. One it does not pay says
+## so and where a rest is to be had; one dearer than all the 精 there is (a rest on the way, and
+## none can be taken here) says that instead, and to come back once the errand is done.
+func _test_level_too_long(tree: SceneTree) -> void:
+	var errand := QuestDefinition.new("疯狗", QuestDefinition.KILL, 300, 20, 10, 5)
+	_ready_for(&"sword", 15, 4000)
+	_state.quest.assign(errand, 1) # TEST-ONLY: a task running
+	var cost: int = _cost_of(&"sword")
+	_school.interact()
+	await tree.process_frame
+	var page: TeacherPanel = _school.ui
+	# A level a full 精 pays (TEST-ONLY: the level set, the highest such for the 精 this student has).
+	@warning_ignore("integer_division")
+	var bar: int = (_state.essence.maximum - 1) / cost
+	var level: int = 15
+	var tile: TeachBoard.Tile = null
+	while level > 1:
+		_ready_for(&"sword", level, 100000)
+		tile = TestTeachPage.choose(page, &"sword")
+		if tile.paid:
+			break
+		level -= 1
+	_check(level > 1 and bar > 3 and tile.mark == TeachBoard.Mark.RISES and tile.paid and not tile.worn and tile.price <= bar and TestTeachPage.shows(page, page.one_plate), "rested, a level of 基本剑法 %d is for sale under the errand: ◇%d of the %d lessons a full 精 pays" % [level, tile.price, bar])
+	# Tired: a rest would pay it.
+	_state.essence.current = cost # TEST-ONLY
+	tile = TestTeachPage.choose(page, &"sword")
+	_check(tile.worn and not tile.long and tile.mark == TeachBoard.Mark.TOP and not page.tile_plates.visible and page.why_text.text == "累了：歇过才往上得去" and page.way_text.text == "有限时的差事在身，这里不歇；要歇到武学页点「歇到回满」", "tired: no plate, a rest pays it: %s / %s" % [page.why_text.text, page.way_text.text])
+	# The level after it is dearer than all the 精 there is.
+	level += 1
+	_ready_for(&"sword", level, 100000)
+	tile = TestTeachPage.choose(page, &"sword")
+	_check(tile.long and tile.worn and tile.mark == TeachBoard.Mark.TOP and RestRules.rested(_state) and not page.tile_plates.visible, "基本剑法 %d, rested: a level asks more lessons than the %d a full 精 pays, and no plate sells it" % [level, bar])
+	_check(page.why_text.visible and page.why_text.text == "这一级一口气上不去：中途得歇" and page.way_text.visible and page.way_text.text == "有限时的差事在身，这里不歇：差事了结再来", "it says so, and when to come back: %s / %s" % [page.why_text.text, page.way_text.text])
+	_check(not TestTeachPage.learn_level(page, &"sword") and _state.progression.potential_spent == 0, "nothing to press, nothing spent")
+	# The errand done, the same level is for sale: the run rests on the way.
+	_state.quest.clear_task()
+	tile = TestTeachPage.choose(page, &"sword")
+	_check(tile.paid and not tile.worn and not tile.long and tile.price > bar and TestTeachPage.shows(page, page.one_plate), "the errand done: 「学一级 ◇%d」, more lessons than a full 精 pays (%d)" % [tile.price, bar])
+	page.close_panel()
+	await tree.process_frame
+	_state.progression.combat_experience = 4000
+	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		resource.current = resource.maximum
+
+
 ## A timed errand holds every rest back (TrainingRun.rest_held_back()): the page tells the lessons
 ## the 精 at hand pays and why no more, the run takes those and says so; what needs no rest is
 ## done whole, the rest at its end held back with its line; what the master arranges the same: the
-## lessons 精 pays, then the practices as far as 气 goes.
+## whole levels the 精 at hand pays (one it does not pay is passed over, the others go on), then
+## each art the whole levels 气 and 神 pay.
 func _test_no_rest_to_take() -> void:
 	var errand := QuestDefinition.new("疯狗", QuestDefinition.KILL, 300, 20, 10, 5)
 	_ready_for(&"sword", 15, 4000)
@@ -228,14 +275,59 @@ func _test_no_rest_to_take() -> void:
 		_check(as_told and price.lessons > 3, "%d potential under the errand: told %d lessons, %d practices and %s (tired %s); took %d steps, spent %d, %d rests" % [potential, price.lessons, price.practices, price.levels, price.tired, walked.result.steps, walked.result.spent, walked.result.rests])
 		_check(ColoredLine.texts(walked.lines).has(TrainingLines.SLIP_TASK_TIME) == price.tired, "and the run says why it went no further: %s" % [ColoredLine.texts(walked.lines)])
 	_check(tired == 2, "both stop for want of a rest: %d" % tired)
-	# Practice alone: as far as 气 goes.
+	# A level the 精 at hand does not pay is passed over, and one it does pay is taken after it
+	# (TEST-ONLY: 精 for three lessons; 基本剑法 a lesson short of 16, the others whole levels away).
+	_stand({&"unarmed": 14, &"liuh-ken": 14, &"sword": 15, &"parry": 14, &"dodge": 14, &"chaos-steps": 14, &"force": 14, &"fonxanforce": 14, &"fonxansword": 14}, 300)
+	_state.skills.set_learned_progress(&"sword", 255)
+	_state.essence.current = cost * 3 + 1
+	var mixed: TrainingPlan.Estimate = _school.arrangement().estimate()
+	var passed: PlayerPlanRun = _walk()
+	var others: bool = true
+	for skill_id: StringName in [&"unarmed", &"parry", &"dodge", &"force", &"fonxanforce"]:
+		others = others and int(mixed.levels[skill_id]) == 14 and _state.skills.raw_level(skill_id) == 14 and _state.skills.learned_progress(skill_id) == 0
+	_check(mixed.exact and mixed.tired and mixed.lessons == 1 and int(mixed.levels[&"sword"]) == 16 and others, "精 for three lessons: the five at 14 are passed over, 基本剑法's last lesson is told: %d lessons, %s" % [mixed.lessons, mixed.levels])
+	_check(passed.result.spent == 1 and _state.skills.raw_level(&"sword") == 16 and passed.result.rests == 0 and passed.result.steps == 1 and ColoredLine.texts(passed.lines).has(TrainingLines.SLIP_TASK_TIME), "and taken: %d spent, 基本剑法 %d, and why no more: %s" % [passed.result.spent, _state.skills.raw_level(&"sword"), ColoredLine.texts(passed.lines)])
+	# Practice by whole levels: the practices that bring a level, and none of a level the 气 at
+	# hand does not pay (it is left for the errand).
 	_stand({&"unarmed": 14, &"liuh-ken": 12}, 0)
 	_state.skills.set_learned_progress(&"liuh-ken", 168) # TEST-ONLY: a practice short of 13
 	var fist: TrainingPlan = _school.arrangement()
 	if _check(fist.member(&"liuh-ken").how == TrainingPlan.How.PRACTICE, "柳家拳 is practised"):
+		var kee: int = _state.vitality.current
 		var price: TrainingPlan.Estimate = fist.estimate()
 		var walked: PlayerPlanRun = _walk()
-		_check(price.exact and price.tired and price.lessons == 0 and price.practices > 2 and int(price.levels[&"liuh-ken"]) == 13 and _state.skills.raw_level(&"liuh-ken") == 13 and walked.result.steps == price.practices and walked.result.rests == 0, "practice as far as 气 goes: told %d practices to %s, took %d to %d" % [price.practices, price.levels[&"liuh-ken"], walked.result.steps, _state.skills.raw_level(&"liuh-ken")])
+		_check(price.exact and price.tired and price.lessons == 0 and price.practices == 1 and int(price.levels[&"liuh-ken"]) == 13 and _state.skills.raw_level(&"liuh-ken") == 13 and walked.result.steps == 1 and walked.result.rests == 0, "practice by whole levels: told %d practice to %s, took %d to %d" % [price.practices, price.levels[&"liuh-ken"], walked.result.steps, _state.skills.raw_level(&"liuh-ken")])
+		_check(_state.vitality.current == kee - 30 and _state.skills.learned_progress(&"liuh-ken") < 3 and ColoredLine.texts(walked.lines).has(TrainingLines.SLIP_TASK_TIME), "the 气 that pays no whole level more is left: %d of %d, and the run says why: %s" % [_state.vitality.current, kee, ColoredLine.texts(walked.lines)])
+	# What is told is what is done whatever 气 and 内力 are at hand: three arts far under their
+	# basics (封山剑法 and 倒乱七星步法 ask 3 内力 a practice besides the 30 气 all three ask).
+	# (TEST-ONLY: 气 of 400, room for a dozen practices.)
+	var kee_before: Vector2i = Vector2i(_state.vitality.maximum, _state.vitality.effective)
+	_state.vitality.maximum = 400
+	_state.vitality.effective = 400
+	var seen: Dictionary = {}
+	for kee: int in [29, 60, 100, 160, 400]:
+		for force: int in [2, 5, 11, 600]:
+			_stand({&"unarmed": 14, &"liuh-ken": 1, &"sword": 14, &"parry": 14, &"fonxansword": 1, &"dodge": 14, &"chaos-steps": 1, &"force": 10, &"fonxanforce": 10}, 0)
+			for use: Array in [[&"force", &"fonxanforce"], [&"sword", &"fonxansword"], [&"dodge", &"chaos-steps"]]:
+				_state.skills.map_skill(use[0], use[1])
+			_state.vitality.current = mini(kee, _state.vitality.maximum)
+			_state.recovery.inner_force.current = force
+			var arts: TrainingPlan = _school.arrangement()
+			var price: TrainingPlan.Estimate = arts.estimate()
+			var walked: PlayerPlanRun = _walk()
+			var came: Dictionary = {}
+			var as_told: bool = price.exact and price.lessons == 0 and walked.result.spent == 0 and walked.result.rests == 0 and walked.result.steps == price.practices
+			for member: TrainingPlan.Member in arts.members:
+				came[member.skill_id] = _state.skills.raw_level(member.skill_id)
+				as_told = as_told and int(price.levels.get(member.skill_id, -1)) == int(came[member.skill_id])
+			# No half level is practised: what was begun is a level come.
+			for skill_id: StringName in [&"liuh-ken", &"fonxansword", &"chaos-steps"]:
+				as_told = as_told and _state.skills.learned_progress(skill_id) < 3
+			seen[[int(came[&"liuh-ken"]), int(came[&"fonxansword"]), int(came[&"chaos-steps"])]] = true
+			_check(as_told and ColoredLine.texts(walked.lines).has(TrainingLines.SLIP_TASK_TIME) == price.tired, "气 %d, 内力 %d under the errand: told %d practices to %s (tired %s), took %d to %s" % [_state.vitality.current, force, price.practices, price.levels, price.tired, walked.result.steps, came])
+	_check(seen.size() >= 6 and seen.has([1, 1, 1]), "the cases differ, from nothing practised up: %s" % [seen.keys()])
+	_state.vitality.maximum = kee_before.x
+	_state.vitality.effective = kee_before.y
 	_state.quest.clear_task()
 	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
 		resource.current = resource.maximum
@@ -403,6 +495,22 @@ func _test_es2() -> void:
 	_ready_for(&"sword", 15, 40)
 	var run: PlayerTrainingRun = _run_of(&"sword", 16, 40)
 	_check(run.training.stop == TrainingRun.Stop.TARGET and not RestRules.rested(_state), "the run ends where its last lesson left it: 精 %d" % _state.essence.current)
+	# What the master arranges under a timed errand, ES2's draw for each lesson: no level is taken
+	# whole beforehand, 精 gives out inside one, the practices follow with the 气 at hand, and the
+	# run ends (TEST-ONLY: its steps are counted, so a run built again and again fails here).
+	var errand := QuestDefinition.new("疯狗", QuestDefinition.KILL, 300, 20, 10, 5)
+	_stand(LEVEL, 300)
+	_state.quest.assign(errand, 1) # TEST-ONLY: a task running
+	var bounded := PlayerPlanRun.new(_session, _school, _school.arrangement(), -1)
+	var steps: int = 0
+	while steps < 20000 and bounded.step():
+		steps += 1
+		if bounded.resting():
+			bounded.cancel()
+	bounded.finish()
+	_check(steps < 20000 and bounded.result != null and bounded.result.rests == 0 and bounded.result.spent > 3 and _state.essence.current <= _cost_of(&"unarmed"), "ES2's lessons under the errand: the run ends, 精 spent (%d steps, %d spent, 精 %d)" % [steps, 0 if bounded.result == null else bounded.result.spent, _state.essence.current])
+	_check(ColoredLine.texts(bounded.lines).has(TrainingLines.SLIP_TASK_TIME), "and says why it went no further: %s" % [ColoredLine.texts(bounded.lines)])
+	_state.quest.clear_task()
 	TestTeaching.restore(kept)
 	_check(GameContent.catalog().pacing().learn_steady_gain and GameContent.catalog().pacing().training_ends_rested, "and the game's again")
 	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:

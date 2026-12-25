@@ -152,8 +152,12 @@ func _test_opened(tree: SceneTree) -> void:
 			if line.contains(_ui.board.tile(skill_id).skill.display_name):
 				named.append(line)
 	_check(named.is_empty(), "no skill's name until one is pointed at: %s" % [named])
-	var bar: VScrollBar = (_popup.page_area() as ScrollContainer).get_v_scroll_bar()
-	_check(not bar.visible or bar.max_value <= bar.page + 1.0, "the page does not scroll: %d in %d" % [bar.max_value, bar.page])
+	# No bar ever comes over this page (it would narrow the paper, the tiles of a master of
+	# fourteen skills would shrink and the page with them, the bar go, the paper widen: sorted
+	# without end). The page keeps itself within the paper instead.
+	var paper := _popup.page_area() as ScrollContainer
+	var bar: VScrollBar = paper.get_v_scroll_bar()
+	_check(paper.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_NEVER and not bar.visible and bar.max_value <= bar.page + 1.0, "the page does not scroll and the paper keeps no bar for it: %d in %d" % [bar.max_value, bar.page])
 	# Pointed at, the plate shows on the tiles where it takes them.
 	_check(_ui.grid.tiles[&"sword"].preview and _ui.board.tile(&"sword").arranged == 3 and not _ui.board.tile(&"fonxansword").arranged > 0, "with the plate pointed at, the tiles show where it takes them")
 
@@ -176,8 +180,21 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(tree.root.gui_get_focus_owner() == row[0], "←: back, and it stays at the row's end (on %s)" % _focused_name(tree))
+	# ↑ from the first row: the two numbers over the tiles (their sentences are the pad's to read).
 	await _press(tree, JOY_BUTTON_DPAD_UP)
-	_check(tree.root.gui_get_focus_owner() == row[0], "↑ from the first row stays (on %s)" % _focused_name(tree))
+	_check(tree.root.gui_get_focus_owner() == _ui.potential_text and _ui.picked.is_empty() and _ui.plate_text.visible, "↑ from the first row's left: the potential, no tile pointed at (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(tree.root.gui_get_focus_owner() == _ui.potential_text, "↑ and ← from it stay (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(tree.root.gui_get_focus_owner() == _ui.experience_text and not _ui.experience_text.tooltip_text.is_empty(), "→: 实战经验 (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(row.size() > 2 and tree.root.gui_get_focus_owner() == row[-1] and _ui.picked == (row[-1] as TeachTile).tile.skill_id, "↓ from it: the first row's last tile (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(tree.root.gui_get_focus_owner() == _ui.experience_text, "↑ from the row's right half: 实战经验 again (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(tree.root.gui_get_focus_owner() == row[0], "←, ↓: the potential, then the row's first tile (on %s)" % _focused_name(tree))
 	# 基本拳脚 over 柳家拳: ↓ and ↑ between them.
 	var basic: TeachTile = _ui.grid.tiles[&"unarmed"]
 	var art: TeachTile = _ui.grid.tiles[&"liuh-ken"]
@@ -200,6 +217,17 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_A)
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == _ui.big_plate and _ui.picked.is_empty() and _ui.plate_text.visible, "↓ from a plate: 「请师父安排」, and its lines again (on %s)" % _focused_name(tree))
+	# ↑ from 「请师父安排」: the tile whose plates were open (the plates went with it), not the
+	# page's first thing.
+	var far: TeachTile = row[-1]
+	FocusNav.give(far)
+	await _frames(tree, 2)
+	await _press(tree, JOY_BUTTON_A)
+	var in_plates: bool = tree.root.gui_get_focus_owner() == _ui.one_plate or tree.root.gui_get_focus_owner() == _ui.top_plate
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	var at_foot: bool = tree.root.gui_get_focus_owner() == _ui.big_plate
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(far != _ui.grid.first_tile() and in_plates and at_foot and tree.root.gui_get_focus_owner() == far and _ui.picked == far.tile.skill_id, "↑ from 「请师父安排」: the tile last pointed at, %s (plates %s, foot %s; on %s)" % [far.tile.skill_id, in_plates, at_foot, _focused_name(tree)])
 	# A lock: no plates, why and where to turn.
 	FocusNav.give(_ui.grid.tiles[&"fonxansword"])
 	await _frames(tree, 2)
@@ -222,7 +250,7 @@ func _test_arranged(tree: SceneTree) -> void:
 		tagged += 1 if _ui.grid.tiles[skill_id].rose == 3 else 0
 	_check(tagged == 7 and _ui.grid.tiles[&"fonxansword"].rose == 0, "a red tag 「+3」 on the seven that rose: %d" % tagged)
 	_check(_ui.result != null and _ui.result.asked and _ui.said_text.visible and _ui.said_text.text.begins_with("「") and _seen(_ui.said_text) > 0.99, "the master's question first: %s" % _ui.said_text.text)
-	_check(_ui.result_text.text.begins_with("七门到了 3 级 · 花 19 潜能 · 过了") and (not _ui.result_text.visible or _seen(_ui.result_text) > 0.99), "then what it came to, where the paper has room: %s" % _ui.result_text.text)
+	_check(_ui.result_text.text.begins_with("七门到了 3 级 · 花 19 潜能 · 过了") and _ui.result_text.visible and _seen(_ui.result_text) > 0.99, "then what it came to, on the paper under it: %s" % _ui.result_text.text)
 	_check_zone("after the run")
 	_check(_hud.log_lines().slice(logged).any(func(line: String) -> bool: return line.begins_with("照柳淳风的安排练了一趟")), "the run's own lines are in 消息 whatever the room")
 	var owner: Control = tree.root.gui_get_focus_owner()
@@ -234,6 +262,16 @@ func _test_arranged(tree: SceneTree) -> void:
 	_check(on != null and _ui.picked == on.tile.skill_id and not _ui.result_text.visible and not _ui.said_text.visible and _ui.name_text.visible, "→: the next tile is pointed at, its own lines up (on %s)" % _focused_name(tree))
 	_check(_ui.why_text.visible and _ui.why_text.text == "再往上：实战经验到 2（现在 0）" and not _ui.tile_plates.visible, "as high as it goes for now, and why: %s" % _ui.why_text.text)
 	_check_zone("a tile at its top")
+	# What the run came to has given way for good: down on 「请师父安排」 (dark: the pad reads why
+	# there) the page says how things stand now — what still rises is not his to arrange. The red
+	# tags stay until the next run.
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(tree.root.gui_get_focus_owner() == _ui.big_plate and _ui.big_plate.disabled and _ui.result == null and not _ui.result_text.visible and not _ui.said_text.visible, "↓ to the dark plate: the run's lines are gone (on %s)" % _focused_name(tree))
+	_check(_ui.plate_text.visible and _ui.plate_text.text == "眼下只有读书识字还能学：它不在安排里，指它那一格" and _seen(_ui.plate_text) > 0.99, "and why it is dark, with what still rises: %s" % _ui.plate_text.text)
+	_check(_ui.grid.tiles[&"sword"].rose == 3 and _ui.grid.tiles[&"liuh-ken"].rose == 3, "the red tags stay")
+	FocusNav.give(on)
+	await _frames(tree, 2)
 
 
 ## 「学一级」 from a tile: the level for the plate's price, the focus back on the tile with the run's
@@ -256,6 +294,23 @@ func _test_a_level(tree: SceneTree) -> void:
 	# There is more to arrange: the plate at the foot is lit, and no other next step is named.
 	_check(not _ui.big_plate.disabled and _ui.big_plate.price > 0 and _ui.result.next.is_empty() and not _ui.next_text.visible, "「请师父安排 ◇%d」 is the next step: none written (%s)" % [_ui.big_plate.price, _ui.result.next])
 	_check_zone("after a level")
+	# It rises still: the gold arrow keeps its corner beside the tag (a small tile with a wide
+	# tag has no room for both and shows the tag).
+	var risen: TeachTile = _ui.grid.tiles[&"sword"]
+	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.arrow_shown(), "tagged and rising still: the arrow beside the tag")
+	_check(TeachTile.arrow_x(TeachTile.SIDE, 0.0) == 9.0 and TeachTile.arrow_x(TeachTile.SIDE, 22.0) == 9.0 and TeachTile.arrow_x(TeachTile.LEAST, 22.0) == 6.0 and TeachTile.arrow_x(TeachTile.LEAST, 30.0) < 0.0, "the arrow moves over for the tag, and gives way where there is no room for both")
+	# The window coming back under a pointer that rests where the big plate is leaves the run's
+	# lines up; the pointer brought onto the plate puts them away for what the plate does now.
+	_ui.big_plate.mouse_entered.emit()
+	_check(_ui.result != null and _ui.result_text.visible, "the pointer resting under the window: the run's lines stay")
+	_ui.big_plate.mouse_exited.emit()
+	var moved := InputEventMouseMotion.new()
+	moved.relative = Vector2(3.0, 1.0)
+	_ui._input(moved)
+	_ui.big_plate.mouse_entered.emit()
+	_check(_ui.result == null and not _ui.result_text.visible and _ui.plate_text.visible and _ui.plate_text.text == _ui.board.plate_line(), "the pointer brought onto the plate: what it does now (%s)" % _ui.plate_text.text)
+	_ui.big_plate.mouse_exited.emit()
+	_check(risen.rose == 1, "the tag stays")
 	# A again on the tile: its plates, for the next level.
 	await _press(tree, JOY_BUTTON_A)
 	_check(tree.root.gui_get_focus_owner() == _ui.one_plate and _ui.picked == &"sword" and _ui.name_text.text.begins_with("基本剑法 4 级"), "A on the tile again: its plates for the next level (on %s)" % _focused_name(tree))
@@ -281,10 +336,9 @@ func _test_aside_room(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	var under: bool = _ui._line_under_plates()
 	_check(_ui._aside_beside() == short, "a line as wide as the paper has no room beside the plates, its short form has")
-	if under:
+	# (At this window 基本剑法's two plates stand side by side and leave lines under them.)
+	if _check(under, "a line to spare under 基本剑法's plates at this window"):
 		_check(_ui.aside_text.visible and _ui.aside_text.text == line and _ui.aside_text.global_position.y >= _ui.one_plate.global_position.y + _ui.one_plate.size.y - 1.0 and not _ui.why_text.visible and tile.tooltip_text.is_empty(), "so all of it stands on a line of its own under them (%s at %s, plate %s)" % [_ui.aside_text.text.length(), _ui.aside_text.global_position, _ui.one_plate.global_position])
-	else:
-		_check(_ui.aside_text.visible and _ui.aside_text.text == short and tile.tooltip_text == line, "no line to spare under them: the short form beside, all of it on the tile's hover (%s)" % tile.tooltip_text.length())
 	_check_zone("a line under the plates")
 	# A sentence wider than the paper, with no shorter form.
 	var sentence: String = line + line.substr(0, maxi(2, line.length() / 2))
@@ -292,18 +346,16 @@ func _test_aside_room(tree: SceneTree) -> void:
 	_ui._asides = one
 	await _frames(tree, 3)
 	_check(not _ui.aside_text.visible, "a sentence wider than the paper never stands on the plates' row")
-	if _ui._line_under_plates():
+	if _check(_ui._line_under_plates(), "and for a sentence that wraps"):
 		var cut: bool = _ui.why_text.max_lines_visible > 0
 		_check(_ui.why_text.visible and _ui.why_text.text == sentence and _ui.why_text.size.x <= wide + 0.5 and _ui.why_text.global_position.y >= _ui.one_plate.global_position.y + _ui.one_plate.size.y - 1.0 and tile.tooltip_text == (sentence if cut else ""), "it wraps under the plates (%d line(s) kept, hover %d)" % [_ui.why_text.max_lines_visible, tile.tooltip_text.length()])
-	else:
-		_check(not _ui.why_text.visible and tile.tooltip_text == sentence, "no line to spare under them: the tile's hover says it (%d)" % tile.tooltip_text.length())
 	_check_zone("a sentence under the plates")
 	# Far longer than the paper has lines for: cut there, whole on the tile.
 	var long: String = sentence + sentence + sentence + sentence + sentence + sentence
 	var many: Array[String] = [long]
 	_ui._asides = many
 	await _frames(tree, 3)
-	_check(not _ui.aside_text.visible and tile.tooltip_text == long and (not _ui.why_text.visible or (_ui.why_text.max_lines_visible > 0 and _seen(_ui.why_text) > 0.99)), "a sentence of more lines than the paper has: cut to the lines that stand (%d), whole on the tile's hover" % _ui.why_text.max_lines_visible)
+	_check(not _ui.aside_text.visible and tile.tooltip_text == long and _ui.why_text.visible and _ui.why_text.max_lines_visible > 0 and _ui.why_text.get_visible_line_count() < _ui.why_text.get_line_count() and _seen(_ui.why_text) > 0.99, "a sentence of more lines than the paper has: cut to the lines that stand (%d), whole on the tile's hover" % _ui.why_text.max_lines_visible)
 	_check_zone("a long sentence under the plates")
 	# The tile read again: its own words back, the reason's lines empty.
 	_ui._dirty = true
@@ -318,6 +370,8 @@ func _test_back_from_paper(tree: SceneTree) -> void:
 	_hud.dismiss_current_panel()
 	await _frames(tree, 2)
 	_check(_hud.interaction_open() and _layout.page() == null, "B: back to 查看")
+	# 查看, and the pages that scroll, have the paper's bar again.
+	_check(_popup._page_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "the paper's bar is 查看's again")
 	_layout.close_frame()
 	await _frames(tree, 2)
 	var rows: Node = _ui.panel.find_child("Rows", false, false)
@@ -380,16 +434,6 @@ func _seen(control: Control) -> float:
 		return 0.0
 	return rect.intersection(_popup.page_area().get_global_rect()).get_area() / rect.get_area()
 
-
-func _cost() -> int:
-	return LearnService.base_essence_cost(_school.npc.character_state.attributes.intelligence, _state.attributes.intelligence)
-
-
-## TEST-ONLY: 精, 气 and 神 full.
-func _heal() -> void:
-	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
-		resource.effective = resource.maximum
-		resource.current = resource.maximum
 
 
 func _press(tree: SceneTree, button: JoyButton) -> void:

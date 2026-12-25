@@ -119,7 +119,7 @@ func _test_rest_from_teacher(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	tile = TestTeachPage.choose(page, &"sword")
-	_check(tile.paid == (not tile.worn) and (tile.worn or TestTeachPage.shows(page, page.one_plate)), "rested: the level is for sale where 精 pays it now (worn %s)" % tile.worn)
+	_check(tile.paid and not tile.worn and not tile.long and TestTeachPage.shows(page, page.one_plate) and not page.why_text.visible, "rested: the level is for sale again: ◇%d (worn %s, long %s)" % [tile.price, tile.worn, tile.long])
 	page.close_panel()
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	await tree.process_frame

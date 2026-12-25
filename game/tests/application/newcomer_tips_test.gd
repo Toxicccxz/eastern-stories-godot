@@ -773,6 +773,16 @@ func _test_growth(tree: SceneTree) -> void:
 	_check(await _beside(tree, session, MASTER_SPAWN, MASTER), "the master's popup")
 	await _frames(tree, 90)
 	_check(coach.shown_tip() == &"", "the popup's rows: nothing of 拜师's yet")
+	# 请教 before 拜师: the page says he teaches only his own; its board waits for a page that
+	# has something to press (TeacherPage.page_tip_due()).
+	ui.interaction_panel.press(tr("请教"))
+	await _frames(tree, 90)
+	var stranger_to := (session.active_map() as WorldMapController).service(MASTER_SPAWN) as TeacherService
+	_check(stranger_to != null and stranger_to.ui.panel.visible and stranger_to.ui.board != null and stranger_to.ui.board.refused, "a stranger's 请教 page: he teaches only his own")
+	_check(coach.shown_tip() == &"" and not light.hole().has_area() and not NewcomerTips.is_learned(&"learn"), "no board over a page with nothing to press: %s" % coach.shown_tip())
+	ui.dismiss_current_panel()
+	await _frames(tree, 5)
+	_check(ui.interaction_open() and coach.shown_tip() == &"", "back on the rows: still nothing")
 	ui.interaction_panel.press("拜师")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"apprentice", 120)
 	await _frames(tree, 3)

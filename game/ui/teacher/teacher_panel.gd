@@ -65,6 +65,11 @@ var aside_text: Label
 var _asides: Array[String] = []
 ## What is said of the pointed tile's plates and found no room on the paper (its tile's hover).
 var _unsaid: String = ""
+## What else is to be said of the pointed tile's plates, on the reason's lines under them: why
+## 「学一级」 is dark beside a lit practice plate, why practice raises nothing beside a dark lesson.
+var _below: String = ""
+## What is said of the plates stands on a line of its own under them.
+var _aside_below: bool = false
 var why_text: Label
 var way_text: Label
 ## After a run: what it came to, what to do next, what the master said.
@@ -85,18 +90,24 @@ var _last_tile: StringName = &""
 ## a pointer crossing the tiles on its way to a plate picks none).
 var _hover: StringName = &""
 var _hover_for: float = 0.0
-## The run under way and the levels it began at; what the last one came to.
+## The run under way and the levels it began at; what the last one came to, under the tiles until
+## the player points at something else (_put_result_away()); the levels it gave (the red tags)
+## stay until the next run.
 var _run: PlayerTrainingRun
 var _before: Dictionary[StringName, int] = {}
 var result: Outcome
-## The focus goes back to a tile after its run without pointing at it: the run's lines stay.
+var _rises: Dictionary[StringName, int] = {}
+## The focus goes back to a tile or to the big plate after a run without pointing at it: the
+## run's lines stay.
 var _quiet_focus: bool = false
+## The pointer moved since the last run ended: where it rests is the player's own pointing (a
+## window coming back under a pointer left where it was points at nothing).
+var _pointer_moved: bool = true
 ## The page just opened: the focus goes to what it opens on once that shows (the paper's foot
 ## comes a frame later than the page).
 var _focus_due: bool = false
 ## The 拜师 card is up (or about to be): the page opens by itself once it is read.
 var _opens_after_card: bool = false
-var _card_seen: bool = false
 
 # TRANSLATORS: asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
 const BETRAYAL_WARNING: String = "你现在是{title}。改投{master}门下，就是背叛师门：\n· 综合评价清零（现在是 {score}）。\n· 背叛师门的次数变成 {next} 次。以后能收徒的师父教你武功，只教到他自己的等级减去 20 × 背叛次数为止。\n· 门派、师父和称号都换成{family}的；已经学会的武功保留。\n· 日后再改投别派，又算一次背叛。\n{lines}确定要改投吗？"
@@ -141,7 +152,7 @@ const TRAITOR_WARNING: String = "{master}只收没有门派的普通百姓为徒
 ## How long the pointer rests on a tile before it is the one pointed at.
 const HOVER_SECONDS: float = 0.12
 ## The stops a run of this page ends with when it went its whole way.
-const WHOLE_WAY: Array[TrainingRun.Stop] = [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
+const WHOLE_WAY: Array[TrainingRun.Stop] = PlayerTrainingRun.WHOLE_WAY
 
 
 ## The panel's box, and the popup's page (SharedGameplayLayout calls these on it): on the
@@ -153,9 +164,22 @@ class TeacherPage extends PanelContainer:
 	var seat: Callable
 	## Gives the focus to what the page opens on (TeacherPanel.focus_default()).
 	var first: Callable
+	## He teaches the player something on this page (TeacherPanel._teaches()).
+	var teaches: Callable
+
+	## The newcomer hint of the 请教 page (TipCoach's `page` moment) is for a page that teaches:
+	## not for one whose every tile is locked to one who is not his student.
+	func page_tip_due() -> bool:
+		return not teaches.is_valid() or bool(teaches.call())
 
 	func page_foot() -> Control:
 		return foot if on_paper else null
+
+	## The paper never scrolls under this page (TeacherPanel._fit_zone() keeps it within it).
+	## The tiles are smaller on a narrower paper and the page shorter for it: a bar coming over
+	## the paper would narrow it, go again, widen it, come again, sorted without end.
+	func page_scrolls() -> bool:
+		return false
 
 	func hosted_in_popup(hosted: bool) -> void:
 		on_paper = hosted
@@ -199,7 +223,11 @@ class Figure extends Control:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		# The pad walks onto it to read its sentence (FocusTip shows the hover of what it walked to).
+		focus_mode = Control.FOCUS_ALL
 		set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
 
 	func _get_minimum_size() -> Vector2:
 		var font: Font = get_theme_default_font()
@@ -221,7 +249,11 @@ class Figure extends Control:
 				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), ring[1])
 			from = 18.0
 		var base: float = roundf((size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px))
-		draw_string(font, Vector2(from, base), words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK if paper else UiPalette.LIGHT_TEXT)
+		var ink: Color = UiPalette.INK if paper else UiPalette.LIGHT_TEXT
+		draw_string(font, Vector2(from, base), words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+		if has_focus():
+			# Where the pad stands: a line under the words.
+			draw_rect(Rect2(Vector2(from, size.y - 2.0), Vector2(maxf(0.0, size.x - from), 2.0)), ink)
 
 
 func configure(contact: TeacherService) -> void:
@@ -235,6 +267,7 @@ func _ready() -> void:
 	panel.name = "Panel"
 	panel.seat = _seat
 	panel.first = focus_default
+	panel.teaches = _teaches
 	panel.hide()
 	add_child(panel)
 	# 界面重做 3: the popup's window is its box.
@@ -275,8 +308,11 @@ func _ready() -> void:
 	experience_text = Figure.new()
 	experience_text.name = "Experience"
 	numbers.add_child(experience_text)
+	for figure: Figure in [potential_text, experience_text]:
+		figure.focus_entered.connect(_figure_pointed)
 	grid = TeachGrid.new()
 	grid.name = "Tiles"
+	grid.above.assign([potential_text, experience_text])
 	_rows.add_child(grid)
 	grid.pointed.connect(_tile_pointed)
 	grid.hovered.connect(_tile_hovered)
@@ -321,8 +357,8 @@ func _ready() -> void:
 	_rows.add_child(_foot)
 	panel.foot = _foot
 	big_plate = _plate("Arrange", _arrange, _foot)
-	big_plate.mouse_entered.connect(_plate_pointed)
-	big_plate.focus_entered.connect(_plate_pointed)
+	big_plate.mouse_entered.connect(_plate_hovered)
+	big_plate.focus_entered.connect(_plate_focused)
 	big_plate.mouse_exited.connect(_plate_left)
 	big_plate.focus_exited.connect(_plate_left)
 	after_text = Label.new()
@@ -400,6 +436,8 @@ func interact() -> void:
 		return
 	_set_confirming(false)
 	result = null
+	_rises.clear()
+	_pointer_moved = true
 	picked = &""
 	_hover = &""
 	_dirty = true
@@ -423,12 +461,29 @@ func focus_default() -> void:
 	elif not big_plate.disabled:
 		if big_plate.is_visible_in_tree():
 			_focus_due = false
+			# Put there, not walked to: what a run came to stays up (_plate_focused()).
+			_quiet_focus = not big_plate.has_focus()
 			big_plate.grab_focus()
+			_quiet_focus = false
 	elif grid.first_tile() != null and grid.first_tile().is_visible_in_tree():
 		_focus_due = false
 		# With nothing for the big plate to do its lines stay up: the tile is not pointed at yet.
 		_quiet_focus = not grid.first_tile().has_focus()
 		grid.first_tile().grab_focus()
+		_quiet_focus = false
+
+
+## He teaches the player something on this page (not every tile locked to one who is not his
+## student): what the page's newcomer hint is about (TeacherPage.page_tip_due()).
+func _teaches() -> bool:
+	return board != null and not board.refused
+
+
+## The pointer moved: where it rests from now on is the player's own pointing.
+func _input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and not motion.relative.is_zero_approx():
+		_pointer_moved = true
 
 
 func _process(delta: float) -> void:
@@ -525,7 +580,7 @@ func _read() -> void:
 	grid.below = big_plate
 	grid.show_board(board)
 	grid.pick(picked)
-	grid.show_rises(result.rises if result != null else ({} as Dictionary[StringName, int]))
+	grid.show_rises(_rises)
 	_say_numbers()
 	big_plate.price = board.plate_price()
 	_say_after()
@@ -612,6 +667,7 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 		_heads.push_front(ShownText.of(tr("{head} · 眼下最高 {level} 级").format({"head": head, "level": shown.top})))
 	name_text.text = _heads[0]
 	_asides.clear()
+	_below = ""
 	match shown.mark:
 		TeachBoard.Mark.RISES, TeachBoard.Mark.SHORT:
 			tile_plates.show()
@@ -631,9 +687,17 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 					_asides.append(tr("不花潜能 · 约{time}").format({"time": RestLines.duration(shown.minutes)}))
 				# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential.
 				_asides.append(tr("不花潜能"))
+				if shown.lesson and not shown.paid:
+					# The lesson beside it is dark: why, on a line under the two plates, after the
+					# dark plate's own word (「学一级 · 潜能差 4」).
+					var why: String = shown.lesson_why if not shown.lesson_why.is_empty() else tr("潜能差 {short}").format({"short": shown.short})
+					_below = ShownText.of(one_plate.word + tr(" · ") + why)
 			elif not shown.paid:
 				# TRANSLATORS: 请教 page, beside a plate that cannot be pressed: the potential is {short} short of a whole level.
 				_asides.append(shown.why if not shown.why.is_empty() else tr("潜能差 {short}").format({"short": shown.short}))
+				# Practice raises nothing either: why, under the dark plate.
+				if shown.practised:
+					_below = shown.no_practice
 			elif shown.practised:
 				# Practice raises nothing now: why, beside the lesson that does.
 				if not shown.no_practice.is_empty():
@@ -675,20 +739,41 @@ func _say_head() -> void:
 	var said: String = _heads[0]
 	var room: float = _zone_room()
 	if _heads.size() > 1 and room > 0.0 and zone.size.x > 0.0:
-		var gap: float = zone.get_theme_constant("separation")
 		var under: float = 0.0
 		if tile_plates.visible:
-			under = _plates_tall() + gap
+			# (What is said of the plates comes before how high the skill goes now, which the
+			# plates say too.)
+			under = _under_wanted()
 		elif why_text.visible:
-			under = _tall(why_text) + gap
-		if tile_plates.visible and _aside_wants_line():
-			# (What is said of the plates has to go under them: its line comes before how high
-			# the skill goes now, which the plates say too.)
-			under += aside_text.get_theme_font("font").get_height(aside_text.get_theme_font_size("font_size")) + gap
+			under = _tall(why_text) + zone.get_theme_constant("separation")
 		if _tall(name_text, said) + under > room:
 			said = _heads[-1]
 	if name_text.text != said:
 		name_text.text = said
+
+
+## How tall what stands under a pointed tile's name is with all of it said: its plates, what is
+## said of them where that goes under them (a line of its own, or the reason's lines where it is
+## wider than the paper), and what else is to be said there (`_below`).
+func _under_wanted() -> float:
+	var gap: float = zone.get_theme_constant("separation")
+	var tall: float = _plates_tall() + gap
+	var lines: PackedStringArray = []
+	if not _below.is_empty():
+		lines.append(_below)
+	if _aside_wants_line():
+		if _aside_wide(_asides[0]) <= zone.size.x:
+			tall += _aside_line() + tile_plates.get_theme_constant("v_separation")
+		else:
+			lines.append(_asides[0])
+	if not lines.is_empty():
+		tall += _tall(why_text, "\n".join(lines)) + gap
+	return tall
+
+
+## A line of what is said beside the plates.
+func _aside_line() -> float:
+	return aside_text.get_theme_font("font").get_height(aside_text.get_theme_font_size("font_size"))
 
 
 ## Beside a tile's plates: the longest of what is to be said there that their row has room for.
@@ -698,25 +783,35 @@ func _say_head() -> void:
 ## are cut to the paper (_clip_why()). Nothing of it ever stands wider than the paper.
 func _say_aside() -> void:
 	var said: String = _aside_beside()
-	var under: String = ""
-	_unsaid = ""
+	var under: PackedStringArray = []
+	var unsaid: PackedStringArray = []
+	_aside_below = false
 	if tile_plates.visible and not _asides.is_empty():
 		if said != _asides[0] and _line_under_plates():
 			if _aside_wide(_asides[0]) <= zone.size.x:
 				# All of it on a line of its own under the plates.
 				said = _asides[0]
+				_aside_below = true
 			elif said.is_empty():
-				under = _asides[0]
+				under.append(_asides[0])
 		if said != _asides[0] and under.is_empty():
 			# No room for all of it: the tile says it to whoever rests on it (_clip_why()).
-			_unsaid = _asides[0]
+			unsaid.append(_asides[0])
+	if tile_plates.visible and not _below.is_empty():
+		# What else is to be said of the plates comes first under them, while a line stands there.
+		if _line_under_plates(1 if _aside_below else 0):
+			under.insert(0, _below)
+		else:
+			unsaid.insert(0, _below)
+	_unsaid = "\n".join(unsaid)
 	aside_text.text = said
 	aside_text.visible = not said.is_empty()
 	if tile_plates.visible:
 		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
-		if why_text.text != under:
-			why_text.text = under
-		why_text.visible = not under.is_empty()
+		var lines: String = "\n".join(under)
+		if why_text.text != lines:
+			why_text.text = lines
+		why_text.visible = not lines.is_empty()
 
 
 ## How wide `text` is in the letters of what is said beside the plates.
@@ -762,13 +857,13 @@ func _plates_tall() -> float:
 	return rows * TeachPlate.HEIGHT + maxi(rows - 1, 0) * tile_plates.get_theme_constant("v_separation")
 
 
-## A line under a tile's plates still stands on the paper.
-func _line_under_plates() -> bool:
+## A line under a tile's plates still stands on the paper, `before` lines standing there already.
+func _line_under_plates(before: int = 0) -> bool:
 	var room: float = _zone_room()
 	if room <= 0.0:
 		return true
-	var line: float = aside_text.get_theme_font("font").get_height(aside_text.get_theme_font_size("font_size"))
-	return _tall(name_text) + zone.get_theme_constant("separation") + _plates_tall() + tile_plates.get_theme_constant("v_separation") + line <= room
+	var line: float = tile_plates.get_theme_constant("v_separation") + _aside_line()
+	return _tall(name_text) + zone.get_theme_constant("separation") + _plates_tall() + line * (before + 1) <= room
 
 
 ## The lines under the tiles keep to the room the paper leaves them: where they do not all fit,
@@ -821,6 +916,8 @@ func _clip_why() -> void:
 		var over: float = _tall(name_text) + zone.get_theme_constant("separation") if name_text.visible else 0.0
 		if tile_plates.visible:
 			over += _plates_tall() + zone.get_theme_constant("separation")
+			if _aside_below:
+				over += tile_plates.get_theme_constant("v_separation") + _aside_line()
 		var fit: int = maxi(1, floori((room - over + between) / (one + between)))
 		if int(shape.y) > fit:
 			lines = fit
@@ -961,14 +1058,18 @@ func _rest_pointer(delta: float) -> void:
 	_hover_for += delta
 	if _hover_for >= HOVER_SECONDS:
 		_hover = &""
-		_point(view.tile.skill_id)
+		_point(view.tile.skill_id, _pointer_moved)
 
 
-func _point(skill_id: StringName) -> void:
+## `own_move`: the player's own pointing (a step of the pad, a click, the pointer brought there):
+## what the last run came to gives way to it for good.
+func _point(skill_id: StringName, own_move: bool = true) -> void:
 	if progress != null and progress.running():
 		return
 	if not skill_id.is_empty():
 		_last_tile = skill_id
+		if own_move:
+			result = null
 	if picked == skill_id:
 		return
 	picked = skill_id
@@ -981,6 +1082,51 @@ func _point(skill_id: StringName) -> void:
 func _plate_pointed() -> void:
 	_point(&"")
 	grid.preview(not big_plate.disabled)
+
+
+## The focus walked onto 「请师父安排」: what the last run came to gives way to what the plate does
+## now (not when the focus was put there after a run); ↑ from it is the tile last pointed at.
+func _plate_focused() -> void:
+	if _quiet_focus:
+		_quiet_focus = false
+	else:
+		_put_result_away()
+	_remember_tile()
+	_plate_pointed()
+
+
+## The pointer came onto 「请师父安排」 (brought there: not the window coming back under it).
+func _plate_hovered() -> void:
+	if _pointer_moved:
+		_put_result_away()
+	_plate_pointed()
+
+
+## What the last run came to leaves the lines under the tiles: the page says how things stand now.
+func _put_result_away() -> void:
+	if result == null:
+		return
+	result = null
+	_show_zone()
+
+
+## On the paper ↑ from its foot goes back to what was last focused on the page: the tile last
+## pointed at, not one of its plates (gone once nothing is pointed at).
+func _remember_tile() -> void:
+	var view: TeachTile = grid.tiles.get(_last_tile)
+	if view == null:
+		# None pointed at yet: the first tile (not the numbers over them, which come first).
+		view = grid.first_tile()
+	if view == null or not view.is_inside_tree():
+		return
+	var holder: Control = FocusZone.container_of(view)
+	if holder != null:
+		FocusZone.of(holder).remember(view)
+
+
+## The pad on one of the two numbers: no tile is pointed at (its sentence is the FocusTip's).
+func _figure_pointed() -> void:
+	_point(&"")
 
 
 func _plate_left() -> void:
@@ -1033,8 +1179,9 @@ func _to_top() -> void:
 		run.training.target_level = shown.offer.ceiling
 		# The plate names its level: the run goes there over the levels between, watched or settled.
 		run.training.through = true
-		# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
-		_begin(run, tr("连续练习%s") % tr(shown.skill.display_name), shown.skill_id)
+		run.watcher = _contact
+		# TRANSLATORS: 请教 page, the band over the world while a practice asked with the plate 「练到 N 级」 is under way: %s the skill practised.
+		_begin(run, tr("练「%s」") % tr(shown.skill.display_name), shown.skill_id)
 		return
 	var far: LearnEstimate = board.to_top(shown)
 	_learn(shown, shown.top if far == null else far.level, -1 if far == null else far.lessons)
@@ -1046,12 +1193,14 @@ func _learn(shown: TeachBoard.Tile, target: int, budget: int) -> void:
 	run.training.budget = budget
 	# The plate names its level and its price: the run goes there over the levels between.
 	run.training.through = true
-	# TRANSLATORS: a continuous 请教 under way: %s the skill.
-	_begin(run, tr("连续请教「%s」") % tr(shown.skill.display_name), shown.skill_id)
+	run.watcher = _contact
+	# TRANSLATORS: 请教 page, the band over the world while lessons asked with the plates 「学一级」 or 「学到 N 级」 are under way: %s the skill learned.
+	_begin(run, tr("学「%s」") % tr(shown.skill.display_name), shown.skill_id)
 
 
 func _begin(run: PlayerTrainingRun, what: String, skill_id: StringName) -> void:
 	result = null
+	_rises.clear()
 	_before.clear()
 	for shown: TeachBoard.Tile in board.tiles:
 		_before[shown.skill_id] = shown.level
@@ -1074,12 +1223,14 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	if run != null:
 		_tell(came, run, lines)
 	result = came
+	_rises = came.rises
+	_pointer_moved = false
 	picked = &""
 	# The page after the run: the tags on what rose, and what to do next from where things stand now.
 	_dirty = true
 	_read()
 	# What can be pressed now, before the focus is given back: a plate with nothing left to do is
-	# dark, and the focus does not rest on it.
+	# dark, and the focus is not put on it (the pad still walks onto it, to read why it is dark).
 	_enable_plates()
 	# What to do next (the 武学 page's first step), unless the master asked something, or there is
 	# more to arrange here and now: the plate at the foot, lit with its price, is the next step.
@@ -1102,6 +1253,7 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	else:
 		_quiet_focus = not view.has_focus()
 		view.grab_focus()
+		_quiet_focus = false
 	_show_zone()
 
 
@@ -1155,11 +1307,15 @@ func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
 		var came: TrainingPlan.Result = plan_run.result
 		if came != null and came.ended_by != null:
 			told = TrainingLines.stop_lines(came.ended_by, came.ended_skill, came.ended_basic, 0)
+		elif came != null and not came.bar.is_empty():
+			# It went as far as was arranged with no rest to take: why it took none.
+			told.append(ColoredLine.new(tr(came.bar)))
 		elif came == null:
 			told = lines
 	elif not run.training.stop in WHOLE_WAY:
 		told = TrainingLines.stop_lines(run.training, run.skill(), catalog.skill(run.use_id()), 0)
-	return "\n".join(ColoredLine.texts(told))
+	# (The run's own lines, as authored: the shown language's particles and articles are set here.)
+	return ShownText.of("\n".join(ColoredLine.texts(told)))
 
 
 # --- on the paper and off it ------------------------------------------------------------------------
@@ -1179,7 +1335,6 @@ func _seat(hosted: bool) -> void:
 ## on the popup as the player would open it.
 func open_after_card() -> void:
 	_opens_after_card = not _contact.teachable_skills().is_empty()
-	_card_seen = false
 
 
 func _open_after_card(hud: SharedGameplayUI) -> void:
@@ -1188,13 +1343,15 @@ func _open_after_card(hud: SharedGameplayUI) -> void:
 		return
 	var card_up: bool = is_instance_valid(hud.life_overlay) and (hud.life_overlay.card_shown() or hud.life_overlay.cards_waiting())
 	if card_up:
-		_card_seen = true
 		return
 	if hud.card_over() or hud.dialogue_box.is_open():
 		return
 	_opens_after_card = false
 	if panel.visible:
 		return
+	# What is in reach is read every tenth of a second (the status card), and not while a card
+	# is up: read now, so the master the player stands before is in it the moment the card goes.
+	hud.nearby.refresh()
 	if hud.interact_with(_contact.npc.character_id) and hud.interaction_open():
 		hud.interaction_panel.press(_contact.verb())
 

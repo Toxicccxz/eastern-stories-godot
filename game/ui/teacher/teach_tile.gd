@@ -16,6 +16,9 @@ const SIDE: float = 46.0
 const LEAST: float = 34.0
 const RIM: float = 2.0
 const LIFT: float = 3.0
+## The least width of its corner the gold arrow is drawn in beside a tag (it is 16 wide and may
+## stand 2 over the tile's edge).
+const ARROW_ROOM: float = 14.0
 
 const INK := Color("2b190f")
 const THIN := Color("8c6a4c")
@@ -108,18 +111,43 @@ func _draw() -> void:
 		# Washed out under the lock: not to be had now.
 		draw_rect(inner, Color(DEEP if tile.art else PAPER, 0.62))
 	_level(font, px, inner)
+	# The tag of what the last run gave it, inside its own corner: the tile over it keeps its level
+	# in view.
+	var words: String = "+%d" % rose
+	var wide: float = _tag_wide()
+	var tag := Rect2(body.position + Vector2(size.x - wide + 3.0, -2.0), Vector2(wide, 17.0))
 	if locked:
 		_lock(Rect2(body.position + Vector2(size.x - 17.0, -2.0), Vector2(19.0, 19.0)))
-	elif rises and rose <= 0:
-		_arrow(body.position + Vector2(9.0, 10.0))
+	elif arrow_shown():
+		_arrow(body.position + Vector2(arrow_x(size.x, wide if rose > 0 else 0.0), 10.0))
 	if rose > 0:
-		var words: String = "+%d" % rose
-		var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 8.0
-		# Inside its own corner: the tile over it keeps its level in view.
-		var tag := Rect2(body.position + Vector2(size.x - wide + 3.0, -2.0), Vector2(wide, 17.0))
 		draw_rect(tag.grow(1.0), PALE_EDGE)
 		draw_rect(tag, RED)
 		_words(font, px, tag, words, LIGHT)
+
+
+## How wide the tag of what the last run gave it is (「+3」).
+func _tag_wide() -> float:
+	return get_theme_default_font().get_string_size("+%d" % rose, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x + 8.0
+
+
+## The gold arrow is drawn: the tile rises now, and beside the tag of the last run (if it has one)
+## there is room for it.
+func arrow_shown() -> bool:
+	if tile == null or tile.mark != TeachBoard.Mark.RISES:
+		return false
+	return arrow_x(size.x, _tag_wide() if rose > 0 else 0.0) >= 0.0
+
+
+## Where the gold arrow stands in a tile `side` wide (its middle, from the tile's left edge) beside
+## a tag `tag_wide` wide in the other corner (0: none). A tile that rises still after what the
+## last run gave it keeps its arrow, moved over as far as the tag asks; below 0: a small tile has
+## no room for both, and shows the tag alone.
+static func arrow_x(side: float, tag_wide: float) -> float:
+	if tag_wide <= 0.0:
+		return 9.0
+	var room: float = side - tag_wide + 2.0
+	return minf(9.0, room - 8.0) if room >= ARROW_ROOM else -1.0
 
 
 ## The level in the lower right corner; with 「请师父安排」 pointed at, the level it would reach.

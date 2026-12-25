@@ -143,6 +143,25 @@ func _test_run_as_told() -> void:
 		_check(told.begins_with("潜能  花了 %d 点 · 还剩 %d 点\n" % [spent, left]) and told.contains("\n柳家拳 12→%d 级\n" % _state.skills.raw_level(&"liuh-ken")) and told.contains("柳淳风说道："), "cost and gains before the teacher's words: %s" % told)
 		_check(told.contains("照柳淳风的安排练了一趟（其间歇了 %d 回" % run.result.rests), "the run and its rests are told: %s" % told)
 		_check(_school.last_lines == ColoredLine.texts(run.lines), "they are the page's last lines")
+	# Lessons that raise 基本内功 raise what a rest brings back of 内力 too (heal_up(): half its
+	# level a beat): the practices after them are reckoned with the rests as the run finds them
+	# (TEST-ONLY: 内力 50 of 50, the two arts that ask 3 of it a practice far under their basics).
+	_stand({&"unarmed": 6, &"liuh-ken": 6, &"sword": 6, &"parry": 6, &"dodge": 6, &"force": 1, &"fonxanforce": 1, &"fonxansword": 2, &"chaos-steps": 2}, 300)
+	for use: Array in [[&"force", &"fonxanforce"], [&"sword", &"fonxansword"], [&"dodge", &"chaos-steps"]]:
+		_state.skills.map_skill(use[0], use[1])
+	_state.recovery.inner_force.maximum = 50
+	_state.recovery.inner_force.current = 50
+	var fed_plan: TrainingPlan = _school.arrangement()
+	var fed_told: TrainingPlan.Estimate = fed_plan.estimate()
+	var fed_run: PlayerPlanRun = _walk()
+	var fed_came: Dictionary = {}
+	var fed_same: bool = true
+	for member: TrainingPlan.Member in fed_plan.members:
+		fed_came[member.skill_id] = _state.skills.raw_level(member.skill_id)
+		fed_same = fed_same and int(fed_told.levels[member.skill_id]) == int(fed_came[member.skill_id])
+	_check(fed_plan.fed and fed_same and fed_told.short_of.is_empty() and int(fed_came[&"force"]) > 6 and int(fed_came[&"fonxansword"]) > 6 and int(fed_came[&"chaos-steps"]) > 6, "基本内功 raised on the way: told %s, came to %s (short of %s)" % [fed_told.levels, fed_came, fed_told.short_of])
+	_check(fed_run.result.rests == fed_told.rests and fed_told.rests >= 5 and fed_run.result.spent == fed_told.lessons and fed_run.training.steps == fed_told.lessons + fed_told.practices, "and as many rests as reckoned, most of them for 内力: %d, told %d (%d steps, %d + %d told)" % [fed_run.result.rests, fed_told.rests, fed_run.training.steps, fed_told.lessons, fed_told.practices])
+	_check(absi(fed_run.result.rest_minutes - fed_told.minutes) <= maxi(60, fed_told.minutes * 35 / 100), "about as long as told: %d minutes, told %d" % [fed_run.result.rest_minutes, fed_told.minutes])
 
 
 func _test_budget_is_a_cap() -> void:
@@ -283,14 +302,30 @@ func _test_page(tree: SceneTree) -> void:
 	_check(tagged and page.grid.tiles[&"literate"].rose == 0, "a red tag on every tile that rose, with how far")
 	_check(page.result_text.visible and page.result_text.text.contains("门") and page.result_text.text.contains(" · 花 %d 潜能 · 过了" % spent), "what it came to, in a line: %s" % page.result_text.text)
 	_check(page.said_text.text.begins_with("「") and page.said_text.text.ends_with("」") and not page.result.asked and page.result.said == page.said_text.text, "his word on it: %s" % page.said_text.text)
+	# It is on the school's own art where one of them rose and the school has words for it (the
+	# first such in the arrangement's order), not the words for any run.
+	var family: FamilyDefinition = GameContent.catalog().family(&"family.fonxan")
+	var about: StringName = &""
+	for member: TrainingPlan.Member in _school.arrangement().members:
+		if about.is_empty() and rising.has(member.skill_id) and family.training_skill_lines.has(member.skill_id):
+			about = member.skill_id
+	var of_art: Array = family.training_skill_lines.get(about, [])
+	_check(not about.is_empty() and of_art.any(func(line: String) -> bool: return page.said_text.text == "「%s」" % line) and not family.training_lines.has(page.said_text.text.trim_prefix("「").trim_suffix("」")), "on %s, the school's own art that rose: %s" % [about, page.said_text.text])
 	_check(_school.last_lines[0] == "潜能  花了 %d 点 · 还剩 %d 点" % [spent, _state.progression.potential - spent] and _school.last_lines.any(func(line: String) -> bool: return line.begins_with("照柳淳风的安排练了一趟")), "and the log has the run's own lines: %s" % [_school.last_lines])
 	# Pressed again with nothing changed: no more to arrange, and the plate is dark.
 	page.refresh()
 	_check(page.board.plate_price() == 0 or page.board.plate_price() <= 300 - spent, "never a price past the potential at hand")
 	_state.progression.potential = _state.progression.potential_spent # TEST-ONLY: nothing left
+	page.result = null
 	page.refresh()
-	var stuck: bool = not page.board.plate_acts()
-	_check(not stuck or (page.big_plate.disabled and not TestTeachPage.arrange(page)), "with nothing it would raise the big plate cannot be pressed")
+	page._show_zone()
+	# No potential, and practice has taken the arts as far as they go: nothing to arrange.
+	var least: int = 0
+	for tile: TeachBoard.Tile in page.board.tiles:
+		if tile.mark == TeachBoard.Mark.SHORT and tile.short > 0 and (least == 0 or tile.short < least):
+			least = tile.short
+	_check(not page.board.plate_acts() and page.big_plate.disabled and page.big_plate.price == 0 and not TestTeachPage.arrange(page) and _state.progression.potential_spent == spent, "with nothing it would raise the big plate is dark and cannot be pressed (acts %s)" % page.board.plate_acts())
+	_check(least > 0 and page.plate_text.visible and page.plate_text.text == "潜能不够再学一整级（最少还差 %d）" % least, "and says what is missing: %s" % page.plate_text.text)
 	page.close_panel()
 	await tree.process_frame
 
@@ -351,8 +386,12 @@ func _test_first_days(tree: SceneTree) -> void:
 	_check(purse >= 68 and page.big_plate.price == 2 and page.plate_text.text == "两门各学到 4 级" and page.locks_text.text.is_empty() and page.after_text.text.begins_with("余 %d · 约" % (purse - 2)), "内力 50: the locks are open, ◇2, %s, %s" % [page.plate_text.text, page.after_text.text])
 	var blade: TeachBoard.Tile = page.board.tile(&"fonxansword")
 	_check(blade.mark == TeachBoard.Mark.RISES and blade.opens and blade.price == 1 and blade.arranged == 4, "封山剑法: a lesson for its first level, practice from there: to %d" % blade.arranged)
+	var reckoned: TrainingPlan.Estimate = page.board.estimate
 	TestTeachPage.arrange(page)
 	var third: Dictionary = _levels()
+	# The rests told are the rests made, though most of them are for 内力 (the ledger keeps what
+	# each brings back as heal_up() does).
+	_check(reckoned.rests >= 3 and reckoned.practices > 40 and _school.last_lines.any(func(line: String) -> bool: return line.contains("照柳淳风的安排练了一趟（其间歇了 %d 回" % reckoned.rests)), "the rests reckoned are the rests made, most of them for 内力: %d told; %s" % [reckoned.rests, _school.last_lines])
 	# 32 practices each at 3 内力 a time, of the 50 at hand: the rests on the way bring it back
 	# (歇的时候内力也回来), so one press takes both as far as their basic skills stand.
 	_check(_state.progression.potential_spent == 33 and int(third[&"fonxansword"]) == 4 and int(third[&"chaos-steps"]) == 4, "◇2: %s" % [third])
@@ -373,6 +412,13 @@ func _test_first_days(tree: SceneTree) -> void:
 	blade = page.board.tile(&"fonxansword")
 	_check(blade.offer != null and blade.offer.ceiling == 4, "气 short too: the rests bring the 内力 back, practice to %d" % (blade.offer.ceiling if blade.offer != null else -1))
 	_check(TestTeachPage.to_top(page, &"fonxansword") and _state.skills.raw_level(&"fonxansword") == 4 and RestRules.rested(_state), "and it does: 封山剑法 %d" % _state.skills.raw_level(&"fonxansword"))
+	# A run of one of the school's own arts asked on his page: his word on that art after it.
+	var words: Array = GameContent.catalog().family(&"family.fonxan").training_skill_lines[&"fonxansword"]
+	_check(page.result != null and words.any(func(line: String) -> bool: return page.result.said == "「%s」" % line) and page.said_text.text == page.result.said and not page.result.asked, "and his word on 封山剑法 after it: %s" % page.result.said)
+	_check(_school.last_lines.any(func(line: String) -> bool: return line.begins_with("柳淳风说道：") and words.any(func(word: String) -> bool: return line.contains(word))), "in the log too: %s" % [_school.last_lines])
+	# A basic skill has no words of its own: nothing is said after a level of it.
+	_state.progression.combat_experience = 4000 # TEST-ONLY: room over level 4
+	_check(TestTeachPage.learn_level(page, &"sword") and _state.skills.raw_level(&"sword") == 5 and page.result != null and page.result.said.is_empty() and not page.said_text.visible, "基本剑法 a level: no word (%s)" % ("-" if page.result == null else page.result.said))
 	page.close_panel()
 	await tree.process_frame
 

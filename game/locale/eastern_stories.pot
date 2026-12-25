@@ -13125,7 +13125,7 @@ msgstr ""
 msgid "跳过"
 msgstr ""
 
-#. a continuous run under way: {what} 连续请教「基本剑法」 …, {count} the times done so far.
+#. a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 连续练习柳家拳, 照柳淳风的安排练功), {count} the times done so far.
 #: ui/common/training_progress.gd
 msgid "{what}：已做 {count} 次"
 msgstr ""
@@ -13308,6 +13308,16 @@ msgstr ""
 msgid "累了：歇过才往上得去"
 msgstr ""
 
+#. 请教 page, under a skill pointed at: its next level takes more 精 (or 气, 神) than the player has even rested, so it needs a rest on the way, and no rest can be taken beside the master now (the line under it says why).
+#: ui/teacher/teach_board.gd
+msgid "这一级一口气上不去：中途得歇"
+msgstr ""
+
+#. 请教 page, under the line before, while a timed errand keeps the player from resting here: come back once the errand is done.
+#: ui/teacher/teach_board.gd
+msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgstr ""
+
 #. 请教 page, what the big plate 「请师父安排」 does, with no skill pointed at: {count} skills (a number) each reach level {level}.
 #: ui/teacher/teach_board.gd
 msgid "{count}门各学到 {level} 级"
@@ -13341,6 +13351,16 @@ msgstr ""
 #. 请教 page, with no skill pointed at and nothing for the big plate to do: everything is as high as it goes for now.
 #: ui/teacher/teach_board.gd
 msgid "眼下都学到头了（指一格看为什么）"
+msgstr ""
+
+#. 请教 page, with no skill pointed at and nothing for the big plate to do, while one skill it never arranges ({skill}: 读书识字 …) can still be learned from its own tile.
+#: ui/teacher/teach_board.gd
+msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
+msgstr ""
+
+#. the same with several such skills ({count}: a number).
+#: ui/teacher/teach_board.gd
+msgid "眼下还能学的{count}门不在安排里：指一格来学"
 msgstr ""
 
 #. 请教 page, beside the big plate: {left} potential left after it, about {time} (三个半时辰 …) of game time.
@@ -13587,6 +13607,11 @@ msgstr ""
 msgid "潜能差 {short}"
 msgstr ""
 
+#. joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
+#: ui/teacher/teacher_panel.gd
+msgid " · "
+msgstr ""
+
 #. 请教 page, beside 「学一级」 of a school's art not learned yet: after this first level it rises by practice, which costs no potential.
 #: ui/teacher/teacher_panel.gd
 msgid "入了门就靠练：不花潜能"
@@ -13607,14 +13632,14 @@ msgstr ""
 msgid "照%s的安排练功"
 msgstr ""
 
-#. a continuous 练习 under way: %s the skill practised.
-#: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
-msgid "连续练习%s"
+#. 请教 page, the band over the world while a practice asked with the plate 「练到 N 级」 is under way: %s the skill practised.
+#: ui/teacher/teacher_panel.gd
+msgid "练「%s」"
 msgstr ""
 
-#. a continuous 请教 under way: %s the skill.
+#. 请教 page, the band over the world while lessons asked with the plates 「学一级」 or 「学到 N 级」 are under way: %s the skill learned.
 #: ui/teacher/teacher_panel.gd
-msgid "连续请教「%s」"
+msgid "学「%s」"
 msgstr ""
 
 #. 请教 page after a run: the one skill that rose and its level now.
@@ -13640,11 +13665,6 @@ msgstr ""
 #. 请教 page after a run: the game time that passed ({time}: 三个半时辰 …).
 #: ui/teacher/teacher_panel.gd
 msgid "过了{time}"
-msgstr ""
-
-#. joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
-#: ui/teacher/teacher_panel.gd
-msgid " · "
 msgstr ""
 
 #: ui/teacher/teacher_panel.gd ui/world/shared_ui_nearby.gd
@@ -14796,6 +14816,11 @@ msgstr ""
 
 #: ui/world/martial_arts_page.gd
 msgid "研读%s"
+msgstr ""
+
+#. a continuous 练习 under way: %s the skill practised.
+#: ui/world/martial_arts_page.gd
+msgid "连续练习%s"
 msgstr ""
 
 #. the 武学谱 over an entry that just rose a level: {level} the new level.

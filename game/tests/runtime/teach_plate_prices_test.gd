@@ -26,6 +26,8 @@ var _read_only: int = 0
 var _refused: int = 0
 var _shared: int = 0
 var _far: int = 0
+## Of those, the runs that stopped at the skill's bound (the others: the purse paid no level more).
+var _bound: int = 0
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
@@ -56,6 +58,7 @@ func _test_table(tree: SceneTree) -> void:
 	# The table met every kind of student it is there for.
 	_check(_pressed >= 60 and _shared >= 12 and _far >= 40 and _read_only >= 20 and _refused >= 40,
 		"the table: %d students pressed 「学一级」 (%d of them sharing a lesson's gain), %d of them 「学到 N 级」 too; %d read only, %d had no lesson to take" % [_pressed, _shared, _far, _read_only, _refused])
+	_check(_bound >= 5 and _far - _bound >= 5, "「学到 N 级」 stopped both ways: %d at the skill's bound, %d where the purse paid no level more" % [_bound, _far - _bound])
 
 
 func _test_student(tree: SceneTree, level: int, wits: int, experience: int, crowded: bool) -> void:
@@ -101,6 +104,7 @@ func _test_student(tree: SceneTree, level: int, wits: int, experience: int, crow
 		return
 	var told: int = _page.top_plate.price
 	var named: int = far.level
+	var bound: int = tile.top
 	_check(told == far.lessons and told <= PURSE and named > level + 1 and named <= tile.top and _page.top_plate.word == "学到 %d 级" % named, "%s: 「%s ◇%d」 within the purse and the bound %d" % [who, _page.top_plate.word, told, tile.top])
 	if not _check(TestTeachPage.to_top(_page, SKILL) and await TestTeachPage.wait(tree, _page), "%s: 「学到 N 级」 pressed" % who):
 		return
@@ -111,7 +115,9 @@ func _test_student(tree: SceneTree, level: int, wits: int, experience: int, crow
 	tile = _read()
 	var left: int = _state.progression.potential - _state.progression.potential_spent
 	_check(not tile.lesson or tile.paid == (tile.price <= left and left > 0), "%s: of the %d left the next level asks %d: %s" % [who, left, tile.price, TeachBoard.Mark.keys()[tile.mark]])
-	_check(not tile.lesson or left == PURSE - told or tile.price > PURSE - told, "%s: the purse it was pressed with paid no level more (%d left of it, the next %d)" % [who, PURSE - told, tile.price])
+	# It stopped at the skill's bound, or where the purse it was pressed with pays no level more.
+	_check(named == bound or (tile.lesson and tile.price > PURSE - told), "%s: stopped at the bound %d or for the purse (%d left of it, the next level asks %d)" % [who, bound, PURSE - told, tile.price])
+	_bound += 1 if named == bound else 0
 	_far += 1
 
 

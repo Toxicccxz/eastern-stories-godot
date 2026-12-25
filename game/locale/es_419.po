@@ -10666,8 +10666,8 @@ msgstr "Jurar"
 msgid "不试了"
 msgstr "No hacer la prueba"
 
-msgid "连续请教「%s」"
-msgstr "Aprender sin parar: %s"
+#~ msgid "连续请教「%s」"
+#~ msgstr "Aprender sin parar: %s"
 
 #~ msgid "无法计算"
 #~ msgstr "No se puede calcular"
@@ -54742,7 +54742,7 @@ msgid "和{basic}一样高了：{basic}先往上，它才练得动"
 msgstr "Ya al nivel de {basic}: para practicarlo, sube {basic}"
 
 msgid "还没激发：到武学页激发了才练得动"
-msgstr "Sin activar: actívalo en la página Artes para practicarlo"
+msgstr "Sin activar: actívalo en Artes"
 
 msgid "练它要内力上限 {need}（现在 {have}）"
 msgstr "Practicarlo requiere Fuerza interior máxima de {need} (ahora {have})"
@@ -54918,3 +54918,21 @@ msgstr "Encargo con plazo: aquí no descansas; pulsa \"Descansar del todo\" en l
 
 msgid "一个时辰"
 msgstr "1 hora doble"
+
+msgid "这一级一口气上不去：中途得歇"
+msgstr "No sale de un tirón: este nivel pide un descanso"
+
+msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgstr "Encargo con plazo: vuelve cuando lo termines"
+
+msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
+msgstr "Fuera del plan aún puedes aprender: {skill}. Señala su casilla"
+
+msgid "眼下还能学的{count}门不在安排里：指一格来学"
+msgstr "Fuera del plan aún puedes aprender {count} artes: señala una casilla"
+
+msgid "练「%s」"
+msgstr "Practicando: %s"
+
+msgid "学「%s」"
+msgstr "Aprendiendo: %s"

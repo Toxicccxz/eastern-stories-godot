@@ -40,6 +40,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_toll(tree, session)
 	session.free()
 	await tree.process_frame
+	await _test_trial_card(tree)
 	return {"assertions": _count, "failures": _failures}
 
 
@@ -345,6 +346,45 @@ func _test_trial(tree: SceneTree, session: WorldSessionController) -> void:
 		session._process(1.0) # the quick wake
 	_check(player.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE, "TEST-ONLY: up again")
 
+
+## 拜师 asked first, it waits on 於兰天武's test: the third blow told, he takes her in, and the 拜师
+## card comes with it, as after any other way in (not before the blows are told); the card read,
+## his 请教 page opens by itself. A session of its own: the player ends in 天邪派.
+func _test_trial_card(tree: SceneTree) -> void:
+	var session: WorldSessionController = Work.create_session(tree)
+	await tree.process_frame
+	session.configure_npc_ambience_random_source(SouthRoad.Still.new()) # TEST-ONLY: nobody chats or wanders
+	_check(session.handoff_to(&"waterfog.pavilion", &"waterfog.guildhall", &"waterfog.guildhall", &"waterfog.entrance.yard_arrival").succeeded() or session.handoff_to(&"waterfog.pavilion", &"waterfog.entrance", &"waterfog.entrance", &"waterfog.entrance.yard_arrival").succeeded(), "TEST-ONLY: in the pavilion again")
+	await tree.physics_frame
+	await tree.physics_frame
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	var hud: SharedGameplayUI = session.shared_ui()
+	var champion: NpcRuntimeState = _first(map, CHAMPION)
+	await _beside(tree, session, map, champion)
+	session.configure_combat_random_source(Specials.Pattern.new([])) # TEST-ONLY: every blow lands in full
+	player.state.vitality = CharacterResourceState.new(100000, 100000, 100000) # TEST-ONLY
+	var service: TeacherService = map.service(&"waterfog.pavilion.guildhall.champion") as TeacherService
+	service.request_apprentice()
+	_check(player.apprenticeship_request.is_pending_with(CHAMPION) and service.offers_trial() and not player.state.family.has_family(), "拜师 asked first: it waits on his test: %s" % [service.last_lines])
+	var taken: NpcApprenticeTrial.Result = service.take_trial()
+	_check(taken.outcome == NpcApprenticeTrial.Outcome.PASSED and taken.recruit == NpcApprenticeship.Outcome.RECRUITED and map.npc_life.trial_running(champion), "stood, and taken in with the third blow")
+	_check(not hud.life_overlay.card_shown() and not hud.life_overlay.cards_waiting(), "no card while the blows are being told")
+	map.npc_life._advance_ambience(0.75)
+	_check(not hud.life_overlay.card_shown() and not hud.life_overlay.cards_waiting(), "nor after the second")
+	map.npc_life._advance_ambience(0.75)
+	_check(not map.npc_life.trial_running(champion) and player.state.family.has_family() and (hud.life_overlay.card_shown() or hud.life_overlay.cards_waiting()), "the third told: the 拜师 card is up")
+	for _card: int in 6:
+		if not hud.life_overlay.card_shown() and not hud.life_overlay.cards_waiting():
+			break
+		hud.life_overlay.go_on()
+		for _frame: int in 20:
+			await tree.process_frame
+	for _frame: int in 30:
+		await tree.process_frame
+	_check(not hud.life_overlay.card_shown() and hud.interaction_open() and hud._presentation_layout.page() == service.ui.panel and service.ui.board != null and not service.ui.board.refused, "the card read: his 请教 page opens by itself, and he teaches her (open %s)" % hud.interaction_open())
+	session.free()
+	await tree.process_frame
 
 ## 卧龙岗: the robber shouts the moment a passer-by who owes the toll comes near; his name
 ## turns red; one who paid hears nothing.

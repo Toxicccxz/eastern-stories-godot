@@ -98,8 +98,9 @@ func request_apprentice() -> NpcApprenticeship.Outcome:
 
 
 ## Native (前两小时 A; DECISIONS「新手链与当前目标」): the moment the master takes the player
-## gets a card over the world — what they became, and where learning goes on. 请教一页 二: once it
-## is read his 请教 page opens by itself (TeacherPanel.open_after_card()).
+## gets a card over the world — what they became, and where learning goes on —, however he takes
+## them (asked, after his answer, on their oath, after his test). 请教一页 二: once it is read his
+## 请教 page opens by itself (TeacherPanel.open_after_card()).
 func _recruited_card(player: WorldPlayerRuntimeState) -> void:
 	var family: FamilyDefinition = GameContent.catalog().family(player.state.family.family_id)
 	if family == null or map.hud() == null:
@@ -170,6 +171,8 @@ func swear_oath() -> NpcApprenticeship.Outcome:
 		npc.definition(), GameContent.catalog().family(teaching().family_id), int(Time.get_unix_time_from_system()),
 	)
 	_say(player.apprenticeship_request.lines)
+	if outcome == NpcApprenticeship.Outcome.RECRUITED:
+		_recruited_card(player)
 	return outcome
 
 
@@ -193,6 +196,8 @@ func take_trial() -> NpcApprenticeTrial.Result:
 		_say_colored(result.lines)
 		if player.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
 			map.player_fall_below_zero()
+		elif result.recruit == NpcApprenticeship.Outcome.RECRUITED:
+			_recruited_card(player)
 		return result
 	tell_blow(result, 0)
 	map.npc_life.start_trial(npc, tell_blow, result, spacing)
@@ -213,6 +218,9 @@ func tell_blow(result: NpcApprenticeTrial.Result, index: int) -> void:
 		so_far.append_array(ColoredLine.texts(lines))
 	last_lines = so_far
 	ui.show_answer()
+	# The last blow is told: the master has taken the player in (the card, then his 请教 page).
+	if index == result.steps.size() - 1 and result.recruit == NpcApprenticeship.Outcome.RECRUITED:
+		_recruited_card(map.player_runtime())
 
 
 func _strike_trial() -> NpcApprenticeTrial.Result:
@@ -324,6 +332,16 @@ func take_ask() -> String:
 		return ""
 	player.state.marks[question.asked_mark] = 1
 	return question.ask
+
+
+## What this master says of a run of `skill_id` asked on his page that went its way: his school's
+## own lines for that art (families.json training.by_skill; `turn` picks among them). "" where it
+## has none for it, or his question waits (word_due(): that is said first, with a lesson).
+func art_word(skill_id: StringName, turn: int) -> String:
+	var family: FamilyDefinition = GameContent.catalog().family(teaching().family_id) if teaching() != null else null
+	if family == null or word_due() or not family.training_skill_lines.has(skill_id):
+		return ""
+	return family.training_line(skill_id, turn)
 
 
 ## How far the player can learn <skill> from <npc> and why not further (LearnQuote),

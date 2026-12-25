@@ -71,8 +71,9 @@ class Estimate:
 	## counted on a stand-in: `trials`, for a run whose rests are sure, that needs none or has
 	## none to take); the page says them without 大约.
 	var exact: bool = false
-	## The run has no rest to take and ends where 精, 气 or 神 gives out, short of what it could
-	## be; `bar`: why it has none, a TrainingLines message for the page ("" unsaid).
+	## The run has no rest to take and leaves what the 精, 气 and 神 at hand do not pay a whole
+	## level of, short of what it could be; `bar`: why it has none, a TrainingLines message for
+	## the page ("" unsaid).
 	var tired: bool = false
 	var bar: String = ""
 
@@ -118,6 +119,9 @@ class Result:
 	## lines of the skills that went no further (实战经验不足 …).
 	var kept: Array[ColoredLine] = []
 	var notes: Array[ColoredLine] = []
+	## The run had no rest to take and left what the 精, 气 and 神 at hand did not pay: why it had
+	## none (a TrainingLines message, as authored; "": it rested, or left nothing for that).
+	var bar: String = ""
 	## What the student would do next, where the run shows it: &"experience" (`next_skill` waits
 	## on 实战经验), &"potential" (none left), &"teacher" (he has no more to give); &"".
 	var next: StringName = &""
@@ -248,7 +252,7 @@ func estimate(budget: int = -1) -> Estimate:
 	var essence: Vector2i = Vector2i.ZERO
 	if trial != null:
 		trial.ledger = ledger
-		_lessons_on(trial, purse, told)
+		_lessons_on(trial, purse, told, ledger if stored else null)
 		essence = Vector2i(trial.essence, trial.dearest)
 	else:
 		essence = _lessons_likely(purse, told, ledger)
@@ -266,23 +270,25 @@ func estimate(budget: int = -1) -> Estimate:
 			after.skills.set_raw_level(entry.skill_id, told.levels[entry.skill_id])
 			if entry.level == 0 and _pacing.learned_art_enables:
 				LearnedArt.take_up(after, _catalog, _catalog.skill(entry.skill_id))
-	# With no rest to take, the 气 and 神 the practices before left: the lessons ended where 精 gave
-	# out, the practices go on while those two pay, and end at the first that finds one short.
+	# With no rest to take, the 气 and 神 the practices before left: each art is taken the whole
+	# levels those two pay, and none of a level they do not (the art after it finds them there).
 	var at_hand: Vector2i = Vector2i(after.vitality.current, after.spirit.current) if unrested else Vector2i(-1, -1)
 	var worn: bool = false
 	if stored:
 		# The lessons may have raised what a tick brings back (基本内功).
 		ledger.fed_as(after)
 	for entry: Member in practices():
-		if worn:
-			break
 		if stored:
 			# The stand-in stands as the run would here: the practice is asked of what it finds.
 			ledger.put_on(after)
 		var chosen: PracticeOffer = offer(after, entry.skill_id)
 		if chosen == null:
 			continue
-		var practice: PracticeEstimate = chosen.estimate(chosen.basic, at_hand)
+		# (With no rest to take the run's step goes to the offer's ceiling: as far as 内力 lets it.)
+		var practice: PracticeEstimate = chosen.estimate(chosen.ceiling if unrested else chosen.basic, at_hand)
+		if unrested and practice.tired:
+			worn = true
+			practice = chosen.estimate(practice.level, at_hand)
 		told.levels[entry.skill_id] = maxi(told.levels[entry.skill_id], practice.level)
 		told.practices += practice.count
 		if not practice.short_of.is_empty():
@@ -292,7 +298,6 @@ func estimate(budget: int = -1) -> Estimate:
 			after.recovery.inner_force.current -= paid.inner_force_cost * practice.count
 			after.recovery.mana.current -= paid.mana_cost * practice.count
 		if unrested:
-			worn = practice.tired
 			if paid != null:
 				at_hand -= Vector2i(paid.vitality_cost, paid.spirit_cost) * practice.count
 			continue
@@ -324,8 +329,9 @@ func estimate(budget: int = -1) -> Estimate:
 
 
 ## The run's own lessons on `trial`: a whole level of the lowest skill at a time, while `purse`
-## pays for it (PlayerPlanRun takes them so).
-func _lessons_on(trial: LessonTrial, purse: int, told: Estimate) -> void:
+## pays for it (PlayerPlanRun takes them so). `fed`: the ledger of a run whose rests are fed
+## (what they bring back follows the lessons: 基本内功 raised on the way).
+func _lessons_on(trial: LessonTrial, purse: int, told: Estimate, fed: RestLedger = null) -> void:
 	var passed: Array[StringName] = []
 	while true:
 		var next: Member = next_lesson(told.levels, passed)
@@ -339,12 +345,13 @@ func _lessons_on(trial: LessonTrial, purse: int, told: Estimate) -> void:
 		if given > 0:
 			told.lessons += given
 			told.levels[next.skill_id] = trial.student.skills.raw_level(next.skill_id)
+			if fed != null:
+				fed.fed_as(trial.student)
 			continue
 		if trial.missed == LessonTrial.Miss.TIRED:
-			# No rest to take, and every lesson asks 精: the lessons end here.
+			# No rest to take, and this level asks more 精 than is at hand.
 			told.tired = true
-			return
-		if trial.missed == LessonTrial.Miss.SHORT:
+		elif trial.missed == LessonTrial.Miss.SHORT:
 			told.short = true
 		# Its next level is not to be had now (not paid for, or its own refusal): the others go on.
 		passed.append(next.skill_id)

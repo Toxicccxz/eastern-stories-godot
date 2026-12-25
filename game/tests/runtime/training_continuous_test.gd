@@ -274,7 +274,7 @@ func _test_while_running(tree: SceneTree) -> void:
 	_check(panel.big_plate.disabled and panel.one_plate.disabled and panel.top_plate.disabled and not panel.tile_plates.visible and panel.apprentice_button.disabled, "nothing else can be pressed")
 	for frame: int in 30:
 		await tree.process_frame
-	_check(panel.progress.status.text.begins_with("连续请教「基本剑法」：已做 "), "it counts: " + panel.progress.status.text)
+	_check(panel.progress.status.text.begins_with("学「基本剑法」：已做 "), "it counts, under the plate's own word: " + panel.progress.status.text)
 	# 练功演出: once a step is taken the window stands aside and the band's 停止 has the keys.
 	_check(panel.progress.staged() and panel.get_viewport().gui_get_focus_owner() == panel.progress.band_stop, "停止 keeps the focus (the band's, the window aside)")
 	var back := InputEventAction.new()

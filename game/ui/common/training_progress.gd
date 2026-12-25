@@ -117,7 +117,7 @@ func staged() -> bool:
 	return _staged
 
 
-## Starts `run`; `what` names it (连续请教「基本剑法」). Shown under `after` (the row of the
+## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 连续练习柳家拳 on the 武学 page). Shown under `after` (the row of the
 ## button that started it) when given.
 func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	if running():
@@ -565,7 +565,7 @@ func _show() -> void:
 		count = _count_from if _done_at < 0.0 else roundi(lerpf(float(_count_from), float(training.steps), _rolled()))
 		_show_hour(_shown_hour())
 	if not _run.resting():
-		# TRANSLATORS: a continuous run under way: {what} 连续请教「基本剑法」 …, {count} the times done so far.
+		# TRANSLATORS: a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 连续练习柳家拳, 照柳淳风的安排练功), {count} the times done so far.
 		status.text = ShownText.of(tr("{what}：已做 {count} 次").format({"what": _what, "count": count}))
 	else:
 		# TRANSLATORS: a continuous run resting by itself on the way (自动歇): {what} and {count} as above, {rest} the rest's line (歇息中……已歇一盏茶的工夫).

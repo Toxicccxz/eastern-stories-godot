@@ -27,6 +27,9 @@ var board: TeachBoard
 var tiles: Dictionary[StringName, TeachTile] = {}
 ## Where ↓ from the last row goes (the page's plate).
 var below: Control
+## What stands over the tiles, left to right (the page's two numbers): ↑ from the first row goes
+## to the one on its side, ↓ from them back to that row's ends.
+var above: Array[Control] = []
 ## The rows of tiles as they lie, top to bottom, each left to right.
 var rows: Array[Array] = []
 ## A tile's side as they lie now (TeachTile.SIDE where they have the room).
@@ -195,19 +198,39 @@ func _place(shown: TeachBoard.Tile, at: Vector2) -> TeachTile:
 
 
 ## The arrows: along a row, and to the tile nearest above or below; ↓ from the last row leaves
-## for `below`, ↑ from the first stays.
+## for `below`, ↑ from the first for what stands `above` on its side (none: it stays).
 func _wire() -> void:
+	var over: Array[Control] = []
+	for control: Control in above:
+		if is_instance_valid(control) and control.is_inside_tree():
+			over.append(control)
 	for at: int in rows.size():
 		var row: Array = rows[at]
 		for index: int in row.size():
 			var view: TeachTile = row[index]
 			view.focus_neighbor_left = view.get_path_to(row[maxi(index - 1, 0)])
 			view.focus_neighbor_right = view.get_path_to(row[mini(index + 1, row.size() - 1)])
-			view.focus_neighbor_top = view.get_path_to(_nearest(rows[at - 1], view) if at > 0 else view)
+			var up: Control = view
+			if at > 0:
+				up = _nearest(rows[at - 1], view)
+			elif not over.is_empty() and view.is_inside_tree():
+				up = over[0] if index * 2 < row.size() else over[-1]
+			view.focus_neighbor_top = view.get_path_to(up)
 			var under: Control = _nearest(rows[at + 1], view) if at + 1 < rows.size() else below
 			view.focus_neighbor_bottom = view.get_path_to(under) if under != null and under.is_inside_tree() and view.is_inside_tree() else NodePath()
 			view.focus_next = NodePath()
 			view.focus_previous = NodePath()
+	if rows.is_empty() or rows[0].is_empty() or not is_inside_tree():
+		return
+	var first: Array = rows[0]
+	for index: int in over.size():
+		var figure: Control = over[index]
+		figure.focus_neighbor_top = figure.get_path_to(figure)
+		figure.focus_neighbor_left = figure.get_path_to(over[maxi(index - 1, 0)])
+		figure.focus_neighbor_right = figure.get_path_to(over[mini(index + 1, over.size() - 1)])
+		figure.focus_neighbor_bottom = figure.get_path_to(first[0] if index == 0 else first[-1])
+		figure.focus_next = NodePath()
+		figure.focus_previous = NodePath()
 
 
 func _nearest(row: Array, to: TeachTile) -> TeachTile:

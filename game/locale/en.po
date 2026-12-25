@@ -7148,8 +7148,8 @@ msgstr "Let Me Think"
 msgid "不试了"
 msgstr "Skip the Test"
 
-msgid "连续请教「%s」"
-msgstr "Keep Learning \"%s\""
+#~ msgid "连续请教「%s」"
+#~ msgstr "Keep Learning \"%s\""
 
 #~ msgid "无法计算"
 #~ msgstr "Can't calculate"
@@ -55114,3 +55114,21 @@ msgstr "On a timed errand, no rest here: press \"Rest Until Full\" on the Martia
 
 msgid "一个时辰"
 msgstr "1 double-hour"
+
+msgid "这一级一口气上不去：中途得歇"
+msgstr "Too much for one go: this level needs a rest midway"
+
+msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgstr "On a timed errand, no rest here: come back once it is done"
+
+msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
+msgstr "Only {skill} can still go up, and Shifu leaves that to you: point at its tile"
+
+msgid "眼下还能学的{count}门不在安排里：指一格来学"
+msgstr "{count} arts can still go up, and Shifu leaves those to you: point at a tile"
+
+msgid "练「%s」"
+msgstr "Practicing \"%s\""
+
+msgid "学「%s」"
+msgstr "Learning \"%s\""

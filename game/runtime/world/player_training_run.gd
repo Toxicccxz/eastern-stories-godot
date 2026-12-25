@@ -27,6 +27,9 @@ extends RefCounted
 ## the rest's (the run's drift), its time the run's; a rest that cannot begin or is cut short
 ## says its own line after the run's.
 
+## The stops of a run that went its whole way: not broken off, not refused, not stopped by hand.
+const WHOLE_WAY: Array[TrainingRun.Stop] = [TrainingRun.Stop.TARGET, TrainingRun.Stop.BUDGET, TrainingRun.Stop.LEVEL_UP]
+
 var training: TrainingRun
 ## 自动歇 for this run (pacing's knob; the suites may set it).
 var auto_rest: bool:
@@ -54,6 +57,9 @@ var _teacher: TeacherService
 ## The NPC a run with no teacher of its own is held beside (练习 asked on a teacher's page): a
 ## settled rest leaves them where they stand, as it does a run's teacher (teacher_id()).
 var beside_id: StringName = &""
+## The teacher on whose page the run of one skill was asked (TeacherPanel): where it went its way
+## and the skill rose, he has a word on a run of one of his school's own arts (art_word()).
+var watcher: TeacherService
 var _use_id: StringName = &""
 var _amount: int = 0
 ## The skill a step improves (null for cultivation) and the one the stop may name.
@@ -335,6 +341,11 @@ func finish() -> Array[ColoredLine]:
 			said = asked
 			said_question = true
 			lines.insert(0, TrainingLines.master_says(_teacher.display_name(), asked))
+	if said.is_empty() and watcher != null and is_instance_valid(watcher) and gained() and training.stop in WHOLE_WAY:
+		var word: String = watcher.art_word(training.skill_id, training.steps)
+		if not word.is_empty():
+			said = word
+			lines.append(TrainingLines.master_says(watcher.display_name(), word))
 	_session.martial_arts().last_lines = lines
 	_session.settle_debts()
 	if _teacher != null and is_instance_valid(_teacher):
@@ -435,8 +446,10 @@ func _practice_step() -> void:
 		return
 	var after: TrainingRun.Stop = TrainingRun.after_practice(result)
 	if after == TrainingRun.Stop.REFUSED:
-		# 歇的时候内力也回来: where the rest is the school's, 内力 or 法力 short is mended by it too.
-		var fed: bool = training.auto_rest and _session.school_feeds()
+		# 歇的时候内力也回来: beside a teacher, where the rest is the school's, 内力 or 法力 short is
+		# mended by it too (TeacherService.rests_fed() tells the page so). Practising by oneself
+		# is as it was: the skill's own refusal.
+		var fed: bool = beside and training.auto_rest and _session.school_feeds()
 		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, fed), TrainingRun.practice_store_short(result))
 		return
 	training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))

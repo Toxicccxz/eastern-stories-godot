@@ -11,8 +11,9 @@ extends PlayerTrainingRun
 ## 只学整级 (DECISIONS「只学整级」; with pacing learn_steady_gain): before a level's lessons the run
 ## takes them on a stand-in (LessonTrial.take_level()); a level the potential left does not pay
 ## for is passed over and the others go on, so no point is left in half a level. A run with no
-## rest to take (a timed errand, no water) passes the lessons 精 at hand does not pay for too, and
-## ends where a practice finds 气 or 神 short: that is as far as it was arranged.
+## rest to take (a timed errand, no water) passes the levels the 精 at hand does not pay for too,
+## and practises each art the whole levels the 气 and 神 at hand pay, none of a level they do
+## not: that is as far as it was arranged (TrainingPlan.estimate() tells it so beforehand).
 ## 练完是歇好的 (DECISIONS「练完是歇好的」): the rest a run ends with is the whole run's, taken once
 ## after its last step (PlayerTrainingRun._rest_at_end()); its steps do not each end with one.
 
@@ -139,10 +140,11 @@ func _begin_leg() -> bool:
 				return false
 			price = trial.take_level(next.skill_id, left)
 			if price <= 0 and trial.missed == LessonTrial.Miss.TIRED:
-				# No rest to take and every lesson asks 精: the lessons end here.
+				# No rest to take, and this level asks more 精 than is at hand: the others go on.
 				_unrested = true
 				_bar = trial.bar
-				break
+				_passed.append(next.skill_id)
+				continue
 			if price <= 0 and trial.missed == LessonTrial.Miss.SHORT:
 				_budget_out = true
 				_passed.append(next.skill_id)
@@ -159,14 +161,27 @@ func _begin_leg() -> bool:
 	if not _lessons_done:
 		_lessons_done = true
 		_queue = plan.practices()
+	# A run with no rest to take (known before it began: _rests_none()).
+	var bare: LessonTrial = _rests_none() if not _queue.is_empty() else null
 	while not _queue.is_empty():
 		var member: TrainingPlan.Member = _queue.pop_front()
 		var offer: PracticeOffer = plan.offer(state, member.skill_id)
 		if offer == null:
 			continue
+		var target: int = offer.ceiling
+		if bare != null:
+			# The whole levels the 气 and 神 at hand pay, and none of a level they do not: the art
+			# after this one finds them there.
+			var far: PracticeEstimate = offer.estimate(offer.ceiling, Vector2i(state.vitality.current, state.spirit.current))
+			if far.tired:
+				_unrested = true
+				_bar = bare.bar
+			target = far.level
+			if target <= state.skills.raw_level(member.skill_id):
+				continue
 		_leg = PlayerTrainingRun.practice(_session, offer.use_id)
 		_leg.beside_id = teacher_id()
-		_leg.training.target_level = offer.ceiling
+		_leg.training.target_level = target
 		_member = member
 		_dress()
 		return true
@@ -239,10 +254,15 @@ func _leg_over() -> bool:
 				member.closed_lines = leg.refused_lines
 				return true
 	if _goes_unrested(ended):
-		# 气 or 神 short with no rest to take: as far as it was arranged; the practices after ask
-		# the same and are left.
+		# 精, 气 or 神 short with no rest to take: as far as it was arranged.
 		_unrested = true
-		_queue.clear()
+		if leg.kind == TrainingRun.Kind.LEARN and not _lessons_done:
+			# 精 gave out inside a level (no 只学整级: nothing took the level beforehand, and every
+			# lesson asks 精): the lessons are over, the practices ask 气 and 神.
+			_lessons_done = true
+			_queue = plan.practices()
+		else:
+			_queue.clear()
 		return true
 	# A fight, 停止, the teacher out of reach, or no rest to be had: the run ends here.
 	_end_with(ended)
@@ -250,15 +270,24 @@ func _leg_over() -> bool:
 
 
 ## `ended` stopped for 精, 气 or 神 short and the run has no rest to take for a reason known
-## before it began (TeacherService.lesson_trial(): a timed errand, no water, 自动歇 off).
+## before it began (_rests_none()).
 func _goes_unrested(ended: PlayerTrainingRun) -> bool:
-	if not ended.training.rest_mends() or not is_instance_valid(_teacher):
+	if not ended.training.rest_mends():
 		return false
-	var trial: LessonTrial = _teacher.lesson_trial()
-	if trial == null or trial.resting != LessonTrial.Rests.NONE:
+	var trial: LessonTrial = _rests_none()
+	if trial == null:
 		return false
 	_bar = trial.bar
 	return true
+
+
+## The run has no rest to take for a reason known before it began (TeacherService.lesson_trial():
+## a timed errand, no water, 自动歇 off): the trial that says why (`bar`); null: it rests.
+func _rests_none() -> LessonTrial:
+	if not is_instance_valid(_teacher):
+		return null
+	var trial: LessonTrial = _teacher.lesson_trial()
+	return trial if trial != null and trial.resting == LessonTrial.Rests.NONE else null
 
 
 ## The run ends as its step `ended` did, for that step's reason.
@@ -313,13 +342,21 @@ func _told() -> Array[ColoredLine]:
 		# Broken off between two steps: told as the run's own stop.
 		result.ended_by = training
 	if _unrested and not _bar.is_empty():
+		result.bar = _bar
 		result.notes.append(ColoredLine.new(TranslationServer.translate(_bar)))
 	_look_ahead()
 	var family: FamilyDefinition = catalog.family(_teacher.teaching().family_id) if is_instance_valid(_teacher) and _teacher.teaching() != null else null
 	# The master's word on it, where the school has one and the run went its way.
 	# (One with a question to send the player off with says that, and no more: finish().)
 	if family != null and result.rose() and result.ended_by == null and not _teacher.word_due():
-		said = family.training_line(&"", result.steps)
+		# His word on the school's own art where one of them rose and the school has lines for it
+		# (families.json training.by_skill: the first such in the plan's order), else on the run.
+		var about: StringName = &""
+		for row: TrainingPlan.Row in result.rows:
+			if row.to > row.from and family.training_skill_lines.has(row.skill_id):
+				about = row.skill_id
+				break
+		said = family.training_line(about, result.steps)
 	return TrainingLines.plan(result, _teacher.display_name() if is_instance_valid(_teacher) else "", said, catalog)
 
 

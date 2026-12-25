@@ -10692,8 +10692,8 @@ msgstr "Jurar"
 msgid "不试了"
 msgstr "Não fazer o teste"
 
-msgid "连续请教「%s」"
-msgstr "Aprender sem parar: %s"
+#~ msgid "连续请教「%s」"
+#~ msgstr "Aprender sem parar: %s"
 
 #~ msgid "无法计算"
 #~ msgstr "Não dá para calcular"
@@ -55008,3 +55008,21 @@ msgstr "Encargo com prazo: aqui não se descansa. Use \"Repouso pleno\" na pági
 
 msgid "一个时辰"
 msgstr "1 hora dupla"
+
+msgid "这一级一口气上不去：中途得歇"
+msgstr "Não sai de uma vez só: este nível pede um descanso"
+
+msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgstr "Encargo com prazo: volte quando terminar"
+
+msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
+msgstr "Fora do plano ainda dá para aprender: {skill}. Aponte para o quadro"
+
+msgid "眼下还能学的{count}门不在安排里：指一格来学"
+msgstr "Fora do plano ainda dá para aprender {count} artes: aponte para um quadro"
+
+msgid "练「%s」"
+msgstr "Praticando: %s"
+
+msgid "学「%s」"
+msgstr "Aprendendo: %s"

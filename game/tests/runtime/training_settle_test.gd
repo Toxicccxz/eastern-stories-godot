@@ -428,12 +428,19 @@ func _test_practice() -> void:
 	_check(not dry.step() and not dry.resting() and dry.training.stop == TrainingRun.Stop.REFUSED and dry.training.steps == 0 and dry.training.rests == 0, "no 内力, rested: refused, no rest")
 	_check(ColoredLine.texts(dry.finish()) == ["你的气或内力不够，不能练倒乱七星步法。"], "its own line: %s" % [ColoredLine.texts(dry.lines)])
 	_check(PracticeOffer.through(_state, GameContent.catalog(), &"dodge", _session.martial_arts().preview_practice(&"dodge"), 100) == null, "and nothing to offer on a slip")
-	# 歇的时候内力也回来: tired as well where the school feeds the rest, the run rests first, and what
-	# the rest brought back of the 内力 (基本内功 / 2 a beat, heal_up()) pays the practices after it.
+	# 歇的时候内力也回来: tired as well, beside a teacher where the school feeds the rest, the run
+	# rests first, and what the rest brought back of the 内力 (基本内功 / 2 a beat, heal_up()) pays
+	# the practices after it. By oneself in the same hall it is as it was (the 武学 page's slip
+	# reckons with the 内力 at hand): the skill's own line, at once.
 	_state.skills.set_raw_level(&"force", 10) # TEST-ONLY
 	_state.vitality.current = 40
 	_state.skills.set_learned_progress(&"chaos-steps", 0)
+	var alone := PlayerTrainingRun.practice(_session, &"dodge")
+	alone.training.target_level = 6
+	_check(_session.school_feeds() and not alone.step() and not alone.resting() and alone.training.stop == TrainingRun.Stop.REFUSED and alone.training.steps == 0 and alone.training.rests == 0, "内力 2 and 气 40 by oneself in the school's hall: refused, no rest for the 内力 (stop %d, %d rests)" % [alone.training.stop, alone.training.rests])
+	_check(ColoredLine.texts(alone.finish()) == ["你的气或内力不够，不能练倒乱七星步法。"] and _state.skills.raw_level(&"chaos-steps") == 5, "with its own line: %s" % [ColoredLine.texts(alone.lines)])
 	var mended := PlayerTrainingRun.practice(_session, &"dodge")
+	mended.beside_id = _school.npc.character_id
 	mended.training.target_level = 6
 	while mended.step():
 		_check_once(not mended.resting(), "never left resting in the world here")
@@ -448,6 +455,7 @@ func _test_practice() -> void:
 	_state.recovery.inner_force.current = 2
 	_state.vitality.current = 40
 	var bare_store := PlayerTrainingRun.practice(_session, &"dodge")
+	bare_store.beside_id = _school.npc.character_id
 	bare_store.training.target_level = 6
 	while bare_store.step():
 		if bare_store.resting():
@@ -545,7 +553,10 @@ func _test_art_plates(tree: SceneTree) -> void:
 	_check(_state.skills.raw_level(&"liuh-ken") == 20 and _state.progression.potential_spent == 0 and RestRules.rested(_state), "practised to 20, no potential spent, rested after it")
 	_check(page.result != null and page.result.rises == ({&"liuh-ken": 8} as Dictionary[StringName, int]) and page.result_text.text.begins_with("柳家拳到了 20 级 · 过了"), "the page says what it came to: %s" % page.result_text.text)
 	var practised: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(practised[0].begins_with("你练习柳家拳 ") and practised[-1].contains("和基本拳脚一样高"), "and the log the run's own lines: %s" % [practised])
+	# The school's words for its own art (families.json training.by_skill) end them.
+	var of_fist: Array = GameContent.catalog().family(&"family.fonxan").training_skill_lines[&"liuh-ken"]
+	_check(practised[0].begins_with("你练习柳家拳 ") and practised[-2].contains("和基本拳脚一样高") and of_fist.any(func(line: String) -> bool: return practised[-1] == "柳淳风说道：%s" % line), "and the log the run's own lines, then his word on 柳家拳: %s" % [practised])
+	_check(of_fist.any(func(line: String) -> bool: return page.result.said == "「%s」" % line), "which the page shows: %s" % page.result.said)
 	# As high as its basic skill: practice has no more to give, a lesson has.
 	art = TestTeachPage.choose(page, &"liuh-ken")
 	_check(art.offer == null and art.lesson and art.mark == TeachBoard.Mark.RISES and art.no_practice == "和基本拳脚一样高了：基本拳脚先往上，它才练得动", "at 基本拳脚's level: no practice, and why: %s" % art.no_practice)
@@ -562,6 +573,12 @@ func _test_art_plates(tree: SceneTree) -> void:
 	art = TestTeachPage.choose(page, &"liuh-ken")
 	_check(art.mark == TeachBoard.Mark.RISES and not art.paid and art.short == art.price - 1 and page.one_plate.visible and page.one_plate.disabled and TestTeachPage.shows(page, page.top_plate), "one point: 学一级 dark (%d short), 练到 24 级 as before" % art.short)
 	_check(not TestTeachPage.learn_level(page, &"liuh-ken") and _state.skills.raw_level(&"liuh-ken") == 21, "and a press on the dark plate does nothing")
+	# Why the dark one is dark is said under the two (beside them stands the lit one's 「不花潜能」).
+	await tree.process_frame
+	await tree.process_frame
+	var missing: String = "学一级 · 潜能差 %d" % art.short
+	var said: PackedStringArray = TestTeachPage.zone_lines(page)
+	_check(page._below == missing and (said.has(missing) or page.grid.tiles[&"liuh-ken"].tooltip_text.contains(missing)) and page._asides.has("不花潜能"), "under the two plates, why the dark one is dark: %s (hover %s)" % [said, page.grid.tiles[&"liuh-ken"].tooltip_text])
 	_state.progression.potential = 300 # TEST-ONLY
 	# Not enabled: practice.c would refuse, and the page says what to do about it.
 	for use_id: StringName in [&"unarmed", &"parry"]:
