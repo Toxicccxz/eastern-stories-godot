@@ -178,13 +178,13 @@ func standard(x: float, flag: Dictionary, air: VoxelAmbience) -> void:
 		s.box(cloth,Vector3(0,y,0),Vector3(1.11,0.065,0.052),trim)
 	if flag.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(flag["text"]))
+		title.text = VoxelLettering.words(flag)
 		title.position = Vector3(0,-0.73,0.034)
 		title.font_size = 84
-		var wide := ThemeDB.fallback_font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.font_size).x
-		title.pixel_size = minf(0.012,1.02/maxf(wide,1.0))
+		title.pixel_size = 0.012
 		title.outline_size = 0
 		title.modulate = Color(String(flag.get("letters","362616")))
+		VoxelLettering.lay(title,Vector2(1.02,1.1))
 		cloth.add_child(title)
 	for i: int in range(-2,3):
 		var tail := Node3D.new()

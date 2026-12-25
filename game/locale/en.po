@@ -23787,7 +23787,7 @@ msgid "民房"
 msgstr "House"
 
 msgid "兵"
-msgstr "Soldier"
+msgstr "Weapons"
 
 msgid "绸缎"
 msgstr "Silk"
@@ -54835,6 +54835,29 @@ msgstr "Rainbow Gorge Stone Terrace"
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministry of War · Official Road Works · No Idlers"
+
+msgctxt "sign"
+msgid "面"
+msgstr "Noodles"
+
+msgctxt "topic"
+msgid "面"
+msgstr "Noodles"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "War"
+
+msgctxt "sign"
+msgid "书"
+msgstr "Books"
+
+msgctxt "sign"
+msgid "北门"
+msgstr "North Gate"
+
+msgid "尘"
+msgstr "Chen"
 
 msgid "花 {count} 点潜能，还到不了目标。"
 msgstr "{count} Potential · Falls short"

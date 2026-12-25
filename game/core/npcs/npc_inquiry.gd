@@ -300,7 +300,7 @@ static func answer(
 		"rumors", RUMORS:
 			lines.append(_t("你向{npc}问道：这位{respect}，不知最近有没有听说什麽消息？").format({"npc": npc, "respect": npc_respect}))
 		_:
-			lines.append(_t("你向{npc}打听有关『{topic}』的消息。").format({"npc": npc, "topic": _t(topic)}))
+			lines.append(_t("你向{npc}打听有关『{topic}』的消息。").format({"npc": npc, "topic": ShownText.topic(topic)}))
 	if not conscious:
 		lines.append(_t("但是很显然的，%s现在的状况没有办法给你任何答覆。") % npc)
 		return _with(result, lines)

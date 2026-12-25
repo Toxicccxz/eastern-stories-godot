@@ -111,7 +111,7 @@ func _draw() -> void:
 	if verdict == 0:
 		return
 	var font: Font = GameTheme.pixel_font()
-	var word: String = tr("克") if verdict > 0 else tr("怕")
+	var word: String = BattleWords.verdict_word(verdict)
 	var colour: Color = BattleMovePlaque.VERMILION if verdict > 0 else BattleMovePlaque.FEAR.darkened(0.25)
 	var wide: float = maxf(STAMP, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x + 8.0)
 	var box := Rect2(size.x - wide - 12.0, 9.0, wide, STAMP)

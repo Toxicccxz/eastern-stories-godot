@@ -107,6 +107,12 @@ var strength: int = -1
 var strength_line: String = ""
 
 
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether this one's settled next beat holds its
+## blade (按刀).
+func holds_next() -> bool:
+	return not beat_plan_tags.is_empty() and beat_plan_tags[0] == CombatBeatRules.COST_HOLD
+
+
 ## The translated name for selection and orders. The narration keeps ES2's wording.
 func fighter_name() -> String:
 	var title: String = tr(display_name)

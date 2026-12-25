@@ -131,23 +131,20 @@ func _notification(what: int) -> void:
 
 func _words() -> void:
 	_lock.text = tr("锁定")
-	# TRANSLATORS: which moves to pick automatically in continuous combat. Switching is free.
-	_strategy_label.text = tr("连战选招") + "\n" + tr("不耗拍")
-	var labels: Array[String] = [tr("抢攻"), tr("稳守"), tr("应变")]
-	var notes: Array[String] = [tr("有破绽就打重招，遇重招先用快招。"), tr("优先守招应敌，见破绽再追打。"), tr("看清起手就克制，平时偏用快、虚。")]
+	_strategy_label.text = BattleWords.strategy_title() + "\n" + tr("不耗拍")
+	var labels: Array[String] = BattleWords.strategy_labels()
+	var notes: Array[String] = BattleWords.strategy_notes()
 	for i: int in _strategies.size():
 		_strategies[i].text = labels[i]
-		_strategies[i].tooltip_text = notes[i] + "\n" + tr("仅影响自动选招，切换不耗拍。")
+		_strategies[i].tooltip_text = notes[i] + "\n" + BattleWords.free_note()
 	# The one button keeps the width of its longest word: the row does not shift as it changes.
 	var widest: float = 0.0
 	for word: String in labels:
 		widest = maxf(widest, _cycle.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, _cycle.get_theme_font_size("font_size")).x)
 	_cycle.custom_minimum_size.x = ceilf(widest + _cycle.get_theme_stylebox("normal").get_minimum_size().x)
-	# TRANSLATORS: a switch on the 连战 (continuous combat) bar, shown to a 鬼笠馆 fighter: on, 连战 holds the blade (按刀) for them in a round with no held move. Keep it short (a chip).
-	_hold_word = tr("蓄势", "连战")
-	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
-	var hold_hint: String = tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。")
-	var free_note: String = tr("仅影响自动选招，切换不耗拍。")
+	_hold_word = BattleWords.holds_label()
+	var hold_hint: String = BattleWords.holds_hover()
+	var free_note: String = BattleWords.free_note()
 	_hold_chip.accessibility_name = _hold_word
 	_hold_chip.tooltip_text = FocusTip.lines_of(_hold_word + "\n" + hold_hint + "\n" + free_note, self)
 	_size_hold()
@@ -198,7 +195,7 @@ func word_hold(on: bool) -> void:
 
 func _show_cycle() -> void:
 	_cycle.text = _strategies[_held].text
-	_cycle.tooltip_text = tr("连战选招") + "\n" + _strategies[_held].tooltip_text
+	_cycle.tooltip_text = BattleWords.strategy_title() + "\n" + _strategies[_held].tooltip_text
 
 
 func _select(index: int) -> void:
@@ -457,7 +454,7 @@ func _roster(p: BattlePresentationProjection, portrait: Callable, width: float) 
 		var left: int = value.beats.remaining if value.beats != null else 0
 		pick.modulate.a = 1.0 if left > 0 or value.knockout != null else 0.55
 		if value.beats != null:
-			pick.tooltip_text += " · " + tr("剩 %d 拍") % left
+			pick.tooltip_text += " · " + BattleWords.beats_left(left)
 		var count := pick.get_child(1) as Label
 		count.text = str(left) if value.beats != null else ""
 		var colour: Color = Color("bb5133") if value.hostile_to_player else UiPalette.OURS

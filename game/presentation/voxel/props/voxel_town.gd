@@ -714,12 +714,13 @@ func _cart(w: float, d: float) -> void:
 		for tooth: int in 4:
 			s.box(cloth,Vector3(0.06+tooth*0.18,-0.7,0),Vector3(0.1,0.12,0.03),String(data.get("trim","e2c25c")))
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["flag"]))
+		title.text = VoxelLettering.words(data, "flag")
 		title.position = Vector3(0.36,-0.32,0.03)
 		title.pixel_size = 0.008
 		title.font_size = 56
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","f1e3bd")))
+		VoxelLettering.lay(title,Vector2(0.62,0.58))
 		cloth.add_child(title)
 		if ambience != null:
 			ambience.flutter(cloth,root.position.x)
@@ -922,6 +923,7 @@ func _coach(w: float, d: float) -> void:
 		title.font_size = 40
 		title.outline_size = 0
 		title.modulate = Color("f1e3bd")
+		VoxelLettering.lay(title,Vector2(0.56,0.35))
 		pennant.add_child(title)
 	if ambience != null:
 		ambience.flutter(pennant,root.position.x)
@@ -1257,15 +1259,13 @@ func _gateway(w: float, d: float) -> void:
 				s.box(root,plaque+Vector3(side*(span*0.5+0.11),0.09,-0.2),Vector3(0.16,1.09,0.38),timber)
 		s.box(root,plaque,Vector3(span,0.79 if swept else 0.62,0.08),String(data.get("board","6a6a62" if stone else "2b2520")))
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = plaque+Vector3.BACK*0.05
 		title.font_size = 56
-		title.pixel_size = 0.008
-		if swept:
-			var wide := ThemeDB.fallback_font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.font_size).x
-			title.pixel_size = minf(0.0108,span*0.93/maxf(1.0,wide))
+		title.pixel_size = 0.0108 if swept else 0.008
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","ece6d6" if stone else "e6c66e")))
+		VoxelLettering.lay(title,Vector2(span*0.93,0.72 if swept else 0.56))
 		root.add_child(title)
 		var back := title.duplicate() as Label3D
 		back.position.z = plaque.z-0.23 if swept else -0.25
@@ -1437,7 +1437,7 @@ func _boundary_stone(w: float, d: float) -> void:
 	s.box(root,Vector3(0,1.44,0),Vector3(w*0.5,0.1,d*0.34),String(stone[1]))
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,0.8,d*0.21)
 		title.pixel_size = 0.006
 		title.font_size = 44
@@ -1445,6 +1445,7 @@ func _boundary_stone(w: float, d: float) -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","9b2f25")))
+		VoxelLettering.lay(title,Vector2(w*0.56,1.16),true)
 		root.add_child(title)
 
 ## A string of paper lanterns slung between two points (`points`: [[x, y, height], ...] px and
@@ -1925,12 +1926,13 @@ func _awning_sign(joint: Vector3, pole: String) -> void:
 		var length := 0.082+(i%3)*0.061
 		s.box(flag,Vector3((i-2)*0.207,-1.263-length*0.5,0),Vector3(0.183,length,0.041),"d19d4d")
 	var title := Label3D.new()
-	title.text = TranslationServer.translate(String(data["text"]))
+	title.text = VoxelLettering.words(data)
 	title.position = Vector3(0,-0.674,0.031)
 	title.font_size = 56
-	title.pixel_size = 0.015/maxf(1.0,title.text.length()*0.58)
+	title.pixel_size = 0.015
 	title.outline_size = 0
 	title.modulate = Color("37291c")
+	VoxelLettering.lay(title,Vector2(0.96,0.94))
 	flag.add_child(title)
 	if ambience!=null:
 		ambience.flutter(flag,root.position.x*0.7+root.position.z*0.3)

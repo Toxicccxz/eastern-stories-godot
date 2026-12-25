@@ -439,15 +439,16 @@ func _blade_sign(front: Node3D, spec: Dictionary, half: float, wall_z: float, wa
 	shapes.box(hung,Vector3(0,-0.12-length/2,0),Vector3(0.1,length-0.04,0.46),board)
 	for face: float in [-1.0,1.0]:
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(spec.get("text","")))
+		title.text = VoxelLettering.words(spec)
 		title.position = Vector3(face*0.056,-0.12-length/2,0)
 		title.rotation.y = face*PI/2
 		title.font_size = 56
-		title.pixel_size = minf(float(spec.get("pixel_size",0.0072)),0.9*length/(title.font_size*maxi(1,title.text.length())))
+		title.pixel_size = float(spec.get("pixel_size",0.0072))
 		title.width = 60.0
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.outline_size = 0
 		title.modulate = Color(String(spec.get("letters","e6c66e")))
+		VoxelLettering.lay(title,Vector2(0.42,length-0.06),true)
 		hung.add_child(title)
 	if ambience != null:
 		ambience.sway(hung,x+wall_z,0.04)

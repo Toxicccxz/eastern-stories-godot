@@ -18,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_resolver()
 	_catalog()
 	_service()
+	_readings()
 	_same_locale(tree)
 	_settings()
 	_pseudo_marks()
@@ -141,6 +142,23 @@ func _service() -> void:
 	service.apply("zh_Hant")
 	service.release()
 	check(TranslationServer.get_locale() == before and face.data == bundled, "release puts the locale and the face back")
+
+
+## 面 is the noodle man's topic (noodles), and the measure word of three shields: each its own
+## message, the topic's asked for by its context and else the plain one (ShownText.word()).
+func _readings() -> void:
+	var expected: Dictionary[String, Array] = {
+		"zh_CN": ["面", "面"], "zh_Hant": ["麵", "面"], "en": ["Noodles", "piece"], "ru": ["лапша", "шт."], "ja": ["麺", "枚"],
+		"ko": ["국수", "개"], "es_419": ["Fideos", "pieza"], "es_ES": ["Fideos", "pieza"], "pt_BR": ["Macarrão", "peça"],
+	}
+	var service := LocalizationService.new()
+	for language: String in expected:
+		service.apply(language)
+		var topic: String = KoreanText.without_joiners(ShownText.topic("面"))
+		check(topic == expected[language][0] and TranslationServer.translate("面") == expected[language][1], "%s: the topic 面 is %s, a shield is counted by %s: %s, %s" % [language, expected[language][0], expected[language][1], topic, TranslationServer.translate("面")])
+		check(ShownText.topic("茶") == TranslationServer.translate("茶"), "%s: a topic with one meaning keeps its plain translation" % language)
+		check(ShownText.topic("没有这个话题") == "没有这个话题" and ShownText.topic("").is_empty(), "%s: a topic no catalog has shows as it is written" % language)
+	service.release()
 
 
 ## A node that counts how often the tree was told the language changed.

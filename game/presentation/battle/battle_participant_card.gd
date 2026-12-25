@@ -6,10 +6,6 @@ signal target_requested(participant_id: StringName)
 signal finish_requested(participant_id: StringName)
 signal spare_requested(participant_id: StringName)
 
-# TRANSLATORS: the battle card of one who fell while the player was killing them: the button that kills them with the next blow.
-const FINISH_LABEL: String = "了结"
-# TRANSLATORS: the battle card of one who fell: the button that lets them live (the player's side strikes them no more).
-const SPARE_LABEL: String = "放过"
 ## An enemy the player cannot pick now (DECISIONS「战斗界面」): the whole card dimmed.
 const DIM: Color = Color(0.55, 0.55, 0.55)
 ## The current target's border (界面重做 4: the interface's lantern).
@@ -257,7 +253,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	var states := PackedStringArray()
 	if value.participant_id == queued_id:
 		# The planned action's target when it is not the current one (the gold border).
-		states.append(tr("已排定目标"))
+		states.append(BattleWords.planned_target())
 	if value.busy_value != 0:
 		# TRANSLATORS: a battle card's tag: busy for %d more beats.
 		states.append(tr("忙 %d") % value.busy_value)
@@ -271,17 +267,13 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		states.append(tr("死亡"))
 	elif unconscious:
 		states.append(tr("昏迷"))
-	if knockout != null and knockout.leaves:
-		# TRANSLATORS: a battle card's tag for one lying there whom 放过 sends away for good, in place of 约 N 秒后醒来. Keep it short.
-		states.append(tr("放过后会离开"))
-	elif knockout != null:
-		states.append(tr("约 {n} 秒后醒来").format({"n": knockout.revive_seconds}))
+	if knockout != null:
+		states.append(BattleWords.downed_line(knockout))
 	if not value.available and value.busy_value == 0 and not dead and not unconscious:
 		states.append(tr("无法行动"))
 	# 战斗拍数 B: an enemy's beats left in the round running.
 	if value.hostile_to_player and value.round_running and value.beats != null and value.beats.remaining > 0 and not dead and not unconscious:
-		# TRANSLATORS: an enemy's card: the beats it still has this round.
-		states.append(tr("剩 %d 拍") % value.beats.remaining)
+		states.append(BattleWords.beats_left(value.beats.remaining))
 	# At most TAGS_SHOWN on the card (纪要 §九: three layers at most); the rest fold.
 	var folded := PackedStringArray()
 	if states.size() > TAGS_SHOWN:
@@ -295,33 +287,23 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		# TRANSLATORS: a battle card's hover: the tags that did not fit on the card.
 		explained.append(tr("还有：%s") % " · ".join(folded))
 	explained.append_array(BattleConditionTags.descriptions(value.conditions))
+	# What it is about to do, in BattleWords' sentences (the picture interface's seal says the
+	# same ones): the first on the card, the rest in the hover.
 	var intents := PackedStringArray()
-	if holds_next(value):
-		# TRANSLATORS: an enemy's card: it will hold its blade on its next move (鬼笠刀法's 按刀: no blow; one more move next round).
-		intents.append(tr("起手：按刀"))
-		# TRANSLATORS: hover of 起手：按刀.
-		explained.append(tr("按刀：这一拍不出刀，下一回合多出一拍。"))
+	var said := PackedStringArray()
+	if value.holds_next():
+		said = BattleWords.intent_hold()
 	elif value.next_move_guard:
-		# TRANSLATORS: an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
-		intents.append(tr("起手：守势"))
-		# TRANSLATORS: hover of 起手：守势: a guarding fighter ripostes when the other misses.
-		explained.append(tr("守势：它在等你打空，打空了就反击。"))
+		said = BattleWords.intent_guard()
 	elif not value.next_move_tag.is_empty() and not value.next_move_known:
-		# TRANSLATORS: an enemy's card: its next move's tag is not read yet (识招: not watched enough).
-		intents.append(tr("起手：？"))
-		# TRANSLATORS: hover of 起手：？.
-		explained.append(tr("还没看熟这一招。"))
+		said = BattleWords.intent_unread()
 	elif not value.next_move_tag.is_empty():
-		# TRANSLATORS: an enemy's card: the tag of the move it will use next (起手式): 快 / 重 / 虚 / 守.
-		intents.append(tr("起手：%s") % CombatMoveTags.label(value.next_move_tag))
-		explained.append(CombatMoveTags.description(value.next_move_tag))
-		var weakness: StringName = MoveRecognition.weakness(value.next_move_tag)
-		if not weakness.is_empty():
-			# TRANSLATORS: hover of 起手：<tag>: the tag on the counter ring that beats it ({tag} 快 / 重 / 虚 / 守).
-			explained.append(tr("破绽：{tag}招可破。").format({"tag": CombatMoveTags.label(weakness)}))
+		said = BattleWords.intent_tag(value.next_move_tag)
+	if not said.is_empty():
+		intents.append(said[0])
+		explained.append_array(said.slice(1))
 	if not value.telegraph.is_empty():
-		# TRANSLATORS: an enemy's card: the special it announced for its next move ({move} carries its own 「」 when it has one).
-		intents.append(tr("要出 {move}").format({"move": value.telegraph}))
+		intents.append(BattleWords.telegraph(value.telegraph))
 	_intent.text = " · ".join(intents)
 	_show_rows()
 	if _hostile and _intent.text != _shown_intent:
@@ -330,7 +312,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗拍数 B: the plan's seals — the settled beat's word, then one ？ per beat it reads.
 	var first: String = ""
 	if value.hostile_to_player and not value.beat_plan_tags.is_empty() and not dead and not unconscious:
-		first = stamp_word(value)
+		first = BattleWords.plan_word(value)
 	stamps.present(first, maxi(0, value.beat_plan_tags.size() - 1) if not first.is_empty() else 0, value.beat_plan_confirmed > 0)
 	# The fall: 倒 for one unconscious (or held for the choice), 亡 for one dead; lifted when
 	# they are up again.
@@ -345,7 +327,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# the tags' meanings, then the numbers (DECISIONS「数值用到才出现」).
 	var hover := PackedStringArray()
 	if value.targetable:
-		hover.append(tr("选为目标：%s") % fighter_name)
+		hover.append(BattleWords.pick_line(fighter_name))
 	if not value.strength_line.is_empty():
 		hover.append(value.strength_line)
 	hover.append_array(explained)
@@ -355,34 +337,9 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	_fit_panel_rows()
 
 
-## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether this one's settled next beat holds its
-## blade (按刀).
-static func holds_next(value: BattleParticipantProjection) -> bool:
-	return not value.beat_plan_tags.is_empty() and value.beat_plan_tags[0] == CombatBeatRules.COST_HOLD
-
-
-## The word on the first seal: the perform's 「」 word (「封」字诀 → 封) when the settled beat is
-## one, 按 for a hold of the blade, 守 for 守势, ？ for a move not read, else the move's tag.
-static func stamp_word(value: BattleParticipantProjection) -> String:
-	if value.beat_plan_tags.is_empty():
-		return ""
-	if holds_next(value):
-		# TRANSLATORS: the one character on an enemy's plan seal when it will hold its blade next (按刀).
-		return TranslationServer.translate("按")
-	if value.beat_plan_tags[0].is_empty() and not value.telegraph.is_empty():
-		var name: String = CombatActionDefinition.name_in(value.telegraph)
-		return name.left(1) if not name.is_empty() else TranslationServer.translate("绝")
-	if value.next_move_guard:
-		return TranslationServer.translate("守")
-	if not value.next_move_known:
-		return TranslationServer.translate("？")
-	return CombatMoveTags.label(value.beat_plan_tags[0])
-
-
 ## 内力, then 加力, 法力 and 灵力 as the numbers' rule shows them.
 func _power_parts(value: BattleParticipantProjection) -> PackedStringArray:
-	# TRANSLATORS: the player's battle card: 内力, current/maximum.
-	var parts := PackedStringArray([tr("内力 {force}/{max_force}").format({"force": value.force.current, "max_force": value.force.maximum})])
+	var parts := PackedStringArray([BattleWords.force_line(value.force.current, value.force.maximum)])
 	if value.show_enforce:
 		# TRANSLATORS: the player's battle card: enforce.c's force_factor, the 内力 put into each blow.
 		parts.append(tr("加力 {factor}").format({"factor": value.force_factor}))
@@ -398,28 +355,15 @@ func _power_parts(value: BattleParticipantProjection) -> PackedStringArray:
 ## The hover's numbers: 气 with what it is (with its 有效, which the card's line leaves to the
 ## bar), and on the player's card 精, 神 and each power too.
 func _number_lines(value: BattleParticipantProjection, is_player: bool) -> PackedStringArray:
-	var lines := PackedStringArray([_track_line(&"vitality", value.vitality)])
+	var lines := PackedStringArray([BattleWords.track_line(&"vitality", value.vitality)])
 	if not is_player:
 		return lines
-	lines.append_array([_track_line(&"essence", value.essence), _track_line(&"spirit", value.spirit)])
-	lines.append(_power_line(&"force"))
+	lines.append_array([BattleWords.track_line(&"essence", value.essence), BattleWords.track_line(&"spirit", value.spirit)])
+	lines.append(BattleWords.power_line(&"force"))
 	for shown: Array in [[value.show_enforce, &"enforce"], [value.show_mana, &"mana"], [value.show_atman, &"atman"]]:
 		if shown[0]:
-			lines.append(_power_line(shown[1]))
+			lines.append(BattleWords.power_line(shown[1]))
 	return lines
-
-
-static func _power_line(stat_id: StringName) -> String:
-	# TRANSLATORS: a battle card's hover: {name} 内力 / 加力 / 法力 / 灵力, then what it is.
-	return TranslationServer.translate("{name}：{hint}").format({"name": StatCell.stat_name(stat_id), "hint": StatCell.stat_hint(stat_id)})
-
-
-static func _track_line(stat_id: StringName, track: BattleResourceProjection) -> String:
-	# TRANSLATORS: a battle card's hover: {name} 气 / 精 / 神, its three numbers (当前 / 有效 / 最大), then what it is.
-	return TranslationServer.translate("{name} {current} / 有效 {effective} / 最大 {maximum}：{hint}").format({
-		"name": StatCell.stat_name(stat_id), "current": track.current, "effective": track.effective,
-		"maximum": track.maximum, "hint": StatCell.stat_hint(stat_id),
-	})
 
 
 ## The card of one held for the player's choice: 了结 (marked when it does 朱鸿雪's task or
@@ -431,25 +375,12 @@ func _present_choice(value: BattleParticipantProjection, knockout: BattleKnockou
 	target_button.visible = knockout == null
 	if knockout == null:
 		return
+	# The choice's words are BattleWords' (the picture interface's two buttons say the same).
 	var name: String = value.fighter_name()
-	var marks := PackedStringArray()
-	if knockout.quest_target:
-		# TRANSLATORS: on the 了结 button: killing them does the task 朱鸿雪 gave.
-		marks.append(tr("任务目标"))
-	if knockout.own_master:
-		# TRANSLATORS: on the 了结 button: they are the player's own master (killing them leaves the family).
-		marks.append(tr("弑师"))
-	# TRANSLATORS: the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
-	finish_button.text = tr(FINISH_LABEL) if marks.is_empty() else tr("了结（{marks}）").format({"marks": tr("、").join(marks)})
-	# TRANSLATORS: hover on 了结: {name} lies unconscious; the next blow of the player's side (theirs or what they called) kills them.
-	finish_button.tooltip_text = tr("了结{name}：下一招就会要了{name}的命。").format({"name": name})
-	spare_button.text = tr(SPARE_LABEL)
-	if knockout.leaves:
-		# TRANSLATORS: hover on 放过 for one who leaves when spared: nobody on the player's side strikes {name} again; once this fight is over {name} goes and does not come back.
-		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。").format({"name": name})
-	else:
-		# TRANSLATORS: hover on 放过: nobody on the player's side strikes {name} again; they lie there and come to on their own.
-		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": name})
+	finish_button.text = BattleWords.finish_label(knockout)
+	finish_button.tooltip_text = BattleWords.finish_hover(name)
+	spare_button.text = BattleWords.spare_label()
+	spare_button.tooltip_text = BattleWords.spare_hover(name, knockout.leaves)
 
 
 ## 战斗演出 A: the rows the card shows — all six (the player's side: 精 · 神 and 内力; an enemy:

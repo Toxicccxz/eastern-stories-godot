@@ -144,7 +144,9 @@
 				"sign:forecast.unfavoured",
 				"sign:forecast.sure_loss",
 				"sign:reason.alarm",
-				"sign:reason.chance"
+				"sign:reason.chance",
+				"sign:state.down",
+				"sign:state.dead"
 			],
 			"accents": {
 				"sign:condition.poison": "7d9a3c",

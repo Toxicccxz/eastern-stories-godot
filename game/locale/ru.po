@@ -59399,6 +59399,29 @@ msgstr "Пэй Линъи стоит спиной к вам, опершись н
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Военное ведомство · Строительство казённой дороги · Посторонним вход воспрещён"
 
+msgctxt "sign"
+msgid "面"
+msgstr "Лапша"
+
+msgctxt "topic"
+msgid "面"
+msgstr "лапша"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "Военное"
+
+msgctxt "sign"
+msgid "书"
+msgstr "Книги"
+
+msgctxt "sign"
+msgid "酒"
+msgstr "Вино"
+
+msgid "尘"
+msgstr "Чэнь"
+
 msgid "花 {count} 点潜能，还到不了目标。"
 msgstr "Расход {count} · до цели не хватит"
 

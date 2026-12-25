@@ -23,7 +23,7 @@ func build(shapes: Shapes, root: Node3D, data: Dictionary, w: float, d: float, a
 	_cover(Color(String(data.get("cloth", "50484a"))))
 	_team(air)
 	if data.has("text"):
-		_tablet(TranslationServer.translate(String(data["text"])))
+		_tablet(VoxelLettering.words(data))
 	# The pole is pinned to the front corner, the light leaves with the cart.
 	var bracket := Node3D.new()
 	frame.add_child(bracket)
@@ -161,8 +161,7 @@ func _tablet(mark: String) -> void:
 	title.font_size = 48
 	title.outline_size = 0
 	title.modulate = Color("40211b")
-	var length := 4
-	for line: String in title.text.split("\n"):
-		length = maxi(length, line.length())
-	title.pixel_size = 0.77 / (length * title.font_size)
+	# Four characters across the board.
+	title.pixel_size = 0.77 / (4 * title.font_size)
+	VoxelLettering.lay(title, Vector2(0.775, 0.5))
 	board.add_child(title)
