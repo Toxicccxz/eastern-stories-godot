@@ -168,6 +168,9 @@ var _special_for: BattleNarrationLine
 var _special_bannered: BattleNarrationLine
 static var specials_seen: Dictionary[String, int] = {}
 var _opening_pending: bool = false
+## The development key turned the interface while the opening ran: the camera is framed for the
+## new one when the opening is over (_opening_finished()).
+var _face_turned_in_opening: bool = false
 var _head: VBoxContainer
 var _strip_row: VBoxContainer
 var _header: HBoxContainer
@@ -2026,6 +2029,8 @@ func _slide_parts() -> Array:
 func _start_opening() -> void:
 	var map := _active_map()
 	var sides: Array = _fighters(map)
+	# (Opened under the interface that is on now: nothing to follow.)
+	_face_turned_in_opening = false
 	opening.open(_voxel_view(), map, sides[0], _projection.player_id, sides[1], _projection.mode, _stage_band(), _slide_parts(), _projection.turns_offered and not _projection.manual)
 	_present_versus()
 
@@ -2275,6 +2280,10 @@ func _drop_pending_opening() -> void:
 func _opening_finished() -> void:
 	# (Skipped: the card goes with it. Run through: it has drawn back by now.)
 	versus.clear()
+	if _face_turned_in_opening:
+		_face_turned_in_opening = false
+		if _projection.active and is_visible_in_tree():
+			opening.focus(_show_band() if _given_way else _stage_band(), _given_way, 0.0)
 	if _projection.active:
 		_present_participants()
 		_tell_lines(0.0)
@@ -3045,9 +3054,13 @@ func _apply_face(during: bool = false) -> void:
 	_strip.visible = not on
 	if on:
 		hud.set_way(_faded)
-	if during and is_visible_in_tree() and _projection.active and not opening.running() and not _opening_pending:
-		opening.focus(_show_band() if _given_way else _stage_band(), _given_way, 0.0)
-		_focus_battle.call_deferred()
+	if during and is_visible_in_tree() and _projection.active:
+		if opening.running() or _opening_pending:
+			# (The opening is framed for the interface it began under: the camera follows when it is over.)
+			_face_turned_in_opening = true
+		else:
+			opening.focus(_show_band() if _given_way else _stage_band(), _given_way, 0.0)
+			_focus_battle.call_deferred()
 
 
 func _yield_world_hud() -> void:

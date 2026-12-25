@@ -66,6 +66,43 @@ var _last_key: String = ""
 ## (show_space.gdshaderinc: 0.7). Empty: none.
 var _show_corners := PackedVector3Array()
 const SHOW_RIM: float = 0.7
+## The roughness the shapes give a plain surface, which is the shaders' own (`surface_roughness`).
+const PLAIN_ROUGHNESS: float = 0.93
+## Where a figure standing by is asked whether it is before a show (figure_before_show()): its
+## middle and its head (units over its feet), at its own place and either shoulder (units aside).
+const FIGURE_HEIGHTS: Array[float] = [0.9, 1.6]
+const FIGURE_SIDES: Array[float] = [0.0, -0.3, 0.3]
+## No further than this from its middle (the first height, where it stands) is any of them.
+const FIGURE_SPAN: float = 0.8
+## On a crown stir() set stirring: its material as built.
+const STIRRED: StringName = &"stirred_from"
+## 战斗界面重做 包 3 (计划四「前景让开」): scenery that hides nobody at the map's own pitch is no
+## occluder (a tree set by hand, a burner, a lamp stand), yet under a fight's close, low lens
+## it stands before the fighters. While a show is held it borrows the see-through (lend()): the
+## geometry of `_loose` that reaches into the show's space or stands toward the eye of it, and
+## the figures of those standing by there (lend_figure()), each put back as it was when the
+## show is over (give_back(), clear_show()). Nothing is borrowed outside a show, so walking
+## the map draws exactly as before.
+## Every surface under the map that is no occluder and that the see-through can stand in for
+## (stands_in()): {"node", "original" (its material as built), "at" and "box" (where it was when
+## last asked, and its box in the world there)}.
+var _loose: Array[Dictionary] = []
+## The see-through of a colour no occluder has, kept between shows; in no per-frame work
+## unless something of it is lent.
+var _borrowed: Dictionary[String, ShaderMaterial] = {}
+var _borrowed_in_use: Array[ShaderMaterial] = []
+## What is lent now: {"node", "worn" (its material before), "cast", "shadow" (its twin)}.
+var _lent: Array[Dictionary] = []
+## The figures lent now (node id -> their surfaces, as _lent's).
+var _lent_figures: Dictionary[int, Array] = {}
+## The show and the reach the scenery was last lent for ("" none).
+var _lent_for: String = ""
+## The figures the held show is about and does not place itself (练功演出's two, standing where
+## they are): never lent, by node id. Told with each hold_show().
+var _cast: Dictionary[int, bool] = {}
+var _night: float = 0.0
+## What update() last gave the materials, for one borrowed in the middle of a frame.
+var _eye: Array = []
 
 ## `moves`: a part that swings or slides (a door's leaf, a shutter) keeps the see-through always,
 ## its box not being where it was built.
@@ -83,45 +120,12 @@ func register(root: Node3D, moves: bool = false) -> void:
 		# Smoke, mist and other transparent effects retain their own blending.
 		if original == null or original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			continue
-		var emission: Color = original.emission*original.emission_energy_multiplier if original.emission_enabled else Color.BLACK
 		# A crown's leaves stir in the wind (VoxelTree's material): a surface of their own.
 		var sways: bool = original.get_meta("sways",false)
-		var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))+("sways" if sways else "")
-		var multiply := original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY
-		if multiply:
-			key += "multiply"
-		var polished := original.has_meta("glazed") or original.metallic > 0.0
-		if polished:
-			key += "finish%s/%s" % [original.roughness, original.metallic]
+		var key: String = _key_of(original)
 		if not materials.has(key):
-			var material := ShaderMaterial.new()
-			material.shader = SHADER
-			material.set_shader_parameter("tint", original.albedo_color)
-			material.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
-			material.set_shader_parameter("emission_tint",emission)
-			material.set_shader_parameter("night_only",original.get_meta("night_only",false))
-			material.set_shader_parameter("holes", HOLES)
-			material.set_shader_parameter("feather", FEATHER)
-			_show_on(material)
-			materials[key] = material
-			var flat := ShaderMaterial.new()
-			flat.shader = PLAIN
-			flat.set_shader_parameter("tint", original.albedo_color)
-			flat.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
-			flat.set_shader_parameter("emission_tint",emission)
-			flat.set_shader_parameter("night_only",original.get_meta("night_only",false))
-			plain_materials[key] = flat
-			if multiply:
-				material.set_shader_parameter("multiply_emission", true)
-				flat.set_shader_parameter("multiply_emission", true)
-			if polished:
-				for finish: ShaderMaterial in [material, flat]:
-					finish.set_shader_parameter("surface_roughness", original.roughness)
-					finish.set_shader_parameter("surface_metallic", original.metallic)
-			if sways:
-				for stirring: ShaderMaterial in [material,flat]:
-					stirring.set_shader_parameter("sway",1.0)
-					_swaying.append(stirring)
+			materials[key] = _surface(original, SHADER)
+			plain_materials[key] = _surface(original, PLAIN)
 		# The opening's dots must not punch holes in sunlight shadows as the player moves.
 		if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			var shadow: GeometryInstance3D
@@ -144,11 +148,78 @@ func register(root: Node3D, moves: bool = false) -> void:
 	_grids.clear()
 	_chosen = false
 
+## What tells one occluder surface from another: the material's colour, glow and finish.
+## `exact` (a surface lent for a show: it must look the same in the see-through as in its own
+## material): any finish of its own counts, and its glow is _glow_of()'s.
+static func _key_of(original: StandardMaterial3D, exact: bool = false) -> String:
+	var emission: Color = _glow_of(original, exact)
+	var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))+("sways" if original.get_meta("sways",false) else "")
+	if original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY:
+		key += "multiply"
+	if _finished(original, exact):
+		key += "finish%s/%s" % [original.roughness, original.metallic]
+	return key
+
+## `original`'s glow for the shaders' `emission_tint`. `exact`: a pane that glows by night alone
+## and is no occluder has its energy set by the hour (VoxelLighting's windows), while the
+## shaders dim such a pane by the night themselves: its glow at full night.
+static func _glow_of(original: StandardMaterial3D, exact: bool) -> Color:
+	if not original.emission_enabled:
+		return Color.BLACK
+	if exact and original.get_meta("night_only",false):
+		return original.emission*VoxelLighting.WINDOW_ENERGY
+	return original.emission*original.emission_energy_multiplier
+
+## Whether `original`'s finish is told to the shaders: glazed or metal; `exact`, any that is
+## not the plain one.
+static func _finished(original: StandardMaterial3D, exact: bool) -> bool:
+	return original.has_meta("glazed") or original.metallic > 0.0 or (exact and not is_equal_approx(original.roughness, PLAIN_ROUGHNESS))
+
+## Whether the see-through can stand in for `original` with nothing else of it changed: an
+## opaque, lit, one-sided surface of plain colour — no picture on it, not turned to the eye,
+## not drawn over everything. (A glow that takes no light, a two-sided cloth, a plate with
+## words on it keep their own material through a show.)
+static func stands_in(original: StandardMaterial3D) -> bool:
+	return original.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and original.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL and original.cull_mode == BaseMaterial3D.CULL_BACK and original.albedo_texture == null and original.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED and not original.no_depth_test
+
+## `original`'s surface in `shader`: the see-through (SHADER) or the plain one (PLAIN). `exact`:
+## _key_of()'s.
+func _surface(original: StandardMaterial3D, shader: Shader, exact: bool = false) -> ShaderMaterial:
+	var emission: Color = _glow_of(original, exact)
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("tint", original.albedo_color)
+	material.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
+	material.set_shader_parameter("emission_tint",emission)
+	material.set_shader_parameter("night_only",original.get_meta("night_only",false))
+	if shader == SHADER:
+		material.set_shader_parameter("holes", HOLES)
+		material.set_shader_parameter("feather", FEATHER)
+		_show_on(material)
+	if original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY:
+		material.set_shader_parameter("multiply_emission", true)
+	if _finished(original, exact):
+		material.set_shader_parameter("surface_roughness", original.roughness)
+		material.set_shader_parameter("surface_metallic", original.metallic)
+	if original.get_meta("sways",false):
+		material.set_shader_parameter("sway",1.0)
+		_swaying.append(material)
+	return material
+
 ## Every crown under `root` that is no occluder (a tree placed by hand that hides nobody) stirs in
 ## the wind as the occluding ones do: its leaves wear the plain swaying surface, its shadow too.
+## What a show may borrow the see-through for is noted on the way (_loose): every surface that
+## is no occluder, that the see-through can stand in for (stands_in()) and that is not the
+## ground's own (`root`'s own children lie flat).
 func stir(root: Node3D) -> void:
+	_loose.clear()
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		var original := (node as GeometryInstance3D).material_override as StandardMaterial3D
+		# (Asked again: a crown already stirring is still what it was built as.)
+		if original == null and _stirring != null and (node as GeometryInstance3D).material_override == _stirring:
+			original = node.get_meta(STIRRED, null) as StandardMaterial3D
+		if original != null and node.get_parent() != root and (node is MultiMeshInstance3D or node is MeshInstance3D) and stands_in(original) and (node as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			_loose.append({"node": node, "original": original})
 		if original == null or not original.get_meta("sways",false):
 			continue
 		if _stirring == null:
@@ -158,6 +229,7 @@ func stir(root: Node3D) -> void:
 			_stirring.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 			_stirring.set_shader_parameter("sway",1.0)
 			_swaying.append(_stirring)
+		node.set_meta(STIRRED, original)
 		(node as GeometryInstance3D).material_override = _stirring
 
 ## The wind now (VoxelWind), for the surfaces that stir in it: its clock, how hard it blows
@@ -170,9 +242,14 @@ func set_wind(clock: float, strength: float, direction: Vector2) -> void:
 
 ## Holds the show's space: `stage` the stage's transform in the world (its middle and foot, its
 ## turn), `footprint` in its own frame (units; x along its x, y along its z) and `low` .. `high`
-## its height over the foot.
-func hold_show(stage: Transform3D, footprint: Rect2, low: float, high: float) -> void:
+## its height over the foot. `cast`: the figures the show is about where it does not place them
+## itself (the view never asks for those it places): they do not give way (lend_figure()).
+func hold_show(stage: Transform3D, footprint: Rect2, low: float, high: float, cast: Array[Node3D] = []) -> void:
 	show = {"inverse": Projection(stage.affine_inverse()), "box": Vector4(footprint.position.x, footprint.position.y, footprint.end.x, footprint.end.y), "span": Vector2(low, high)}
+	_cast.clear()
+	for figure: Node3D in cast:
+		return_figure(figure)
+		_cast[figure.get_instance_id()] = true
 	_show_corners = PackedVector3Array()
 	for x: float in [footprint.position.x - SHOW_RIM, footprint.end.x + SHOW_RIM]:
 		for y: float in [low - SHOW_RIM, high + SHOW_RIM]:
@@ -182,9 +259,13 @@ func hold_show(stage: Transform3D, footprint: Rect2, low: float, high: float) ->
 		_show_on(material)
 	for material: ShaderMaterial in _sharing:
 		_show_on(material)
+	for material: ShaderMaterial in _borrowed_in_use:
+		_show_on(material)
 
 ## The show is over: every occluder whole again (but where a person opens it).
 func clear_show() -> void:
+	give_back()
+	_cast.clear()
 	show = {}
 	_show_corners = PackedVector3Array()
 	for material: ShaderMaterial in materials.values():
@@ -207,8 +288,186 @@ func _show_on(material: ShaderMaterial) -> void:
 		material.set_shader_parameter("show_box", show["box"])
 		material.set_shader_parameter("show_span", show["span"])
 
+## Whether a show is lending the see-through now (lend() until give_back()).
+func lending() -> bool:
+	return not _lent_for.is_empty()
+
+## The held show lends the see-through to the scenery that is no occluder: every surface of
+## `_loose` that reaches over the show's foot and into its footprint drawn out `reach` units
+## toward the eye (the show's own +z: a fight's stage is turned to the camera), so what stands
+## before the fighters gives way as an occluder does. Asked again for the same show and reach
+## it does nothing; for another, what no longer stands there is put back first. Nothing without
+## a show.
+func lend(reach: float) -> void:
+	if show.is_empty():
+		return
+	var box: Vector4 = show["box"]
+	var span: Vector2 = show["span"]
+	var asked: String = "%s|%s|%s|%.2f" % [show["inverse"], box, span, reach]
+	if asked == _lent_for:
+		return
+	_return_scenery()
+	_lent_for = asked
+	var stage: Transform3D = Transform3D(show["inverse"] as Projection).affine_inverse()
+	var space := AABB(Vector3(box.x - SHOW_RIM, span.x, box.y - SHOW_RIM), Vector3(box.z - box.x + SHOW_RIM * 2.0, 1000.0, box.w - box.y + SHOW_RIM + reach))
+	var around: AABB = stage * space
+	var inverse: Transform3D = stage.affine_inverse()
+	for entry: Dictionary in _loose:
+		var node := entry["node"] as GeometryInstance3D
+		if not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		# (Registered as an occluder since: it gives way already, see-through or plain. A crown
+		# that only stirs is still loose.)
+		var worn := node.material_override as ShaderMaterial
+		if worn != null and worn != _stirring:
+			continue
+		# (Where it is now: a thing that moves, an animal or a cart, is not where it was.)
+		var at: Transform3D = node.global_transform
+		if not entry.has("box") or entry["at"] != at:
+			entry["at"] = at
+			entry["box"] = at * node.get_aabb()
+		var bounds: AABB = entry["box"]
+		if bounds.intersects(around) and (inverse * bounds).intersects(space):
+			_lent.append(_lend_surface(node, entry["original"]))
+
+## The figure under `root` (someone standing by, before the show's space) lent the see-through,
+## until return_figure() or the show's end. The view leaves it out of the subjects meanwhile
+## (figure_lent()): it would open over itself. Not one of the show's own (hold_show()'s `cast`).
+func lend_figure(root: Node3D) -> void:
+	if show.is_empty() or _cast.has(root.get_instance_id()) or _lent_figures.has(root.get_instance_id()):
+		return
+	if _lent_for.is_empty():
+		_lent_for = "figures"
+	var entries: Array = []
+	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var original := (node as GeometryInstance3D).material_override as StandardMaterial3D
+		if original == null or not (node is MultiMeshInstance3D or node is MeshInstance3D) or not stands_in(original) or (node as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		entries.append(_lend_surface(node as GeometryInstance3D, original))
+	_lent_figures[root.get_instance_id()] = entries
+
+func return_figure(root: Node3D) -> void:
+	var id: int = root.get_instance_id()
+	if not _lent_figures.has(id):
+		return
+	for entry: Dictionary in _lent_figures[id]:
+		_return_surface(entry)
+	_lent_figures.erase(id)
+
+func figure_lent(root: Node3D) -> bool:
+	return _lent_figures.has(root.get_instance_id())
+
+## Whether `point` (in the world) stands in the held show's space or before it for an eye
+## looking along -`to_eye`: what show_reveal() opens.
+func before_show(point: Vector3, to_eye: Vector3) -> bool:
+	if show.is_empty():
+		return false
+	var inverse := Transform3D(show["inverse"] as Projection)
+	var at: Vector3 = inverse * point
+	var space: AABB = _held_space()
+	return space.has_point(at) or space.intersects_ray(at, inverse.basis * -to_eye) != null
+
+## Whether the figure standing at `foot` (in the world) is in the held show's space or before
+## it for that eye: its middle or its head, where it stands or at either shoulder (`across`:
+## the eye's right, a unit long). A figure has a height and a width: one whose head hides a
+## fighter's feet stands before the show as much as one that hides the fighter whole.
+func figure_before_show(foot: Vector3, to_eye: Vector3, across: Vector3) -> bool:
+	if show.is_empty():
+		return false
+	var inverse := Transform3D(show["inverse"] as Projection)
+	var space: AABB = _held_space()
+	var way: Vector3 = inverse.basis * -to_eye
+	# (Asked of everyone on the map every frame of a show: most stand nowhere near it.)
+	var near: AABB = space.grow(FIGURE_SPAN)
+	var middle: Vector3 = inverse * (foot + Vector3.UP * FIGURE_HEIGHTS[0])
+	if not near.has_point(middle) and near.intersects_ray(middle, way) == null:
+		return false
+	for height: float in FIGURE_HEIGHTS:
+		for side: float in FIGURE_SIDES:
+			var at: Vector3 = inverse * (foot + Vector3.UP * height + across * side)
+			if space.has_point(at) or space.intersects_ray(at, way) != null:
+				return true
+	return false
+
+## The held show's space in the show's own frame, a little wider than what its dots open.
+func _held_space() -> AABB:
+	var box: Vector4 = show["box"]
+	var span: Vector2 = show["span"]
+	return AABB(Vector3(box.x, span.x, box.y), Vector3(box.z - box.x, span.y - span.x, box.w - box.y)).grow(SHOW_RIM * 0.5)
+
+## Everything lent is as it was: the scenery, the figures, their shadows.
+func give_back() -> void:
+	_return_scenery()
+	for id: int in _lent_figures:
+		for entry: Dictionary in _lent_figures[id]:
+			_return_surface(entry)
+	_lent_figures.clear()
+	_borrowed_in_use.clear()
+	_lent_for = ""
+
+func _return_scenery() -> void:
+	for entry: Dictionary in _lent:
+		_return_surface(entry)
+	_lent.clear()
+
+## `node` on the see-through of `original`, its shadow cast by a twin in what it wore (the
+## dots must not punch holes in the shade, as register()). The twin is under the surface
+## itself: it goes where that goes (a limb, one that walks) and is shown only while that is.
+func _lend_surface(node: GeometryInstance3D, original: StandardMaterial3D) -> Dictionary:
+	var entry: Dictionary = {"node": node, "worn": node.material_override, "cast": node.cast_shadow, "shadow": null}
+	if node.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		var shadow: GeometryInstance3D
+		if node is MultiMeshInstance3D:
+			shadow = MultiMeshInstance3D.new()
+			(shadow as MultiMeshInstance3D).multimesh = (node as MultiMeshInstance3D).multimesh
+		else:
+			shadow = MeshInstance3D.new()
+			(shadow as MeshInstance3D).mesh = (node as MeshInstance3D).mesh
+		shadow.material_override = node.material_override
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.add_child(shadow)
+		entry["shadow"] = shadow
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material_override = _borrow(original)
+	return entry
+
+func _return_surface(entry: Dictionary) -> void:
+	var shadow: Variant = entry["shadow"]
+	if is_instance_valid(shadow):
+		(shadow as Node).free()
+	var node: Variant = entry["node"]
+	if is_instance_valid(node):
+		(node as GeometryInstance3D).material_override = entry["worn"]
+		(node as GeometryInstance3D).cast_shadow = entry["cast"]
+
+## The see-through of `original`: an occluder's of the same colour, glow and finish where
+## there is one, else one of the show's own.
+func _borrow(original: StandardMaterial3D) -> ShaderMaterial:
+	var key: String = _key_of(original, true)
+	if materials.has(key):
+		return materials[key]
+	if not _borrowed.has(key):
+		_borrowed[key] = _surface(original, SHADER, true)
+	var material: ShaderMaterial = _borrowed[key]
+	if not _borrowed_in_use.has(material):
+		_borrowed_in_use.append(material)
+		_show_on(material)
+		material.set_shader_parameter("night_amount", _night)
+		if not _eye.is_empty():
+			var basis: Basis = _eye[0]
+			material.set_shader_parameter("eye_right", basis.x)
+			material.set_shader_parameter("eye_up", basis.y)
+			material.set_shader_parameter("toward_eye", basis.z)
+			material.set_shader_parameter("subjects", _eye[1])
+			material.set_shader_parameter("spines", _eye[2])
+			material.set_shader_parameter("subject_count", _eye[3])
+	return material
+
 ## `glow`: how much brighter than usual what glows by night alone (a window) glows (VoxelLighting's `window_glow`).
 func set_night(amount: float, glow: float = 1.0) -> void:
+	_night = amount*glow
+	for material: ShaderMaterial in _borrowed_in_use:
+		material.set_shader_parameter("night_amount",_night)
 	for material: ShaderMaterial in materials.values():
 		material.set_shader_parameter("night_amount",amount*glow)
 	for material: ShaderMaterial in plain_materials.values():
@@ -227,7 +486,8 @@ func update(camera: Camera3D, points: PackedVector4Array, axes: PackedVector3Arr
 		var length_sq := axis.slide(camera.global_basis.z).length_squared()
 		spines[i] = Vector4(axis.x, axis.y, axis.z, 1.0 / maxf(length_sq, 0.001))
 	_fade_inscriptions(camera.global_basis, spines)
-	for material: ShaderMaterial in materials.values() + _sharing:
+	_eye = [camera.global_basis, padded, spines, subjects.size()]
+	for material: ShaderMaterial in materials.values() + _sharing + _borrowed_in_use:
 		material.set_shader_parameter("eye_right", camera.global_basis.x)
 		material.set_shader_parameter("eye_up", camera.global_basis.y)
 		material.set_shader_parameter("toward_eye", camera.global_basis.z)

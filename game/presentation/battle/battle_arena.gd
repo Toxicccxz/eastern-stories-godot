@@ -131,17 +131,27 @@ static func free_ground(map: WorldMapController, near: Vector2, reach: float, ot
 
 ## The fight's middle on `map` (2D px): the point nearest `middle` (within arena.search_cells)
 ## from which every place of `local` (formation()'s, turned by `yaw`) stands on free ground and
-## is reached over free ground; where there is none, the one that frees the most places.
-static func settle(map: WorldMapController, middle: Vector2, yaw: float, local: Array[Vector2], others: Array[Vector2] = []) -> Vector2:
+## is reached over free ground; where there is none, the one that frees the most places. `cost`:
+## settle_on()'s.
+static func settle(map: WorldMapController, middle: Vector2, yaw: float, local: Array[Vector2], others: Array[Vector2] = [], cost: Callable = Callable()) -> Vector2:
+	var cells: int = int(data().get("arena", {}).get("search_cells", 6))
+	return settle_on(free_ground(map, middle, settle_reach(local), others), middle, yaw, local, cells, cost)
+
+
+## How far from the middle given to settle() a place of `local` may come to stand (2D px).
+static func settle_reach(local: Array[Vector2]) -> float:
 	var cells: int = int(data().get("arena", {}).get("search_cells", 6))
 	var reach: float = float(cells) * CELL + BODY
 	for spot: Vector2 in local:
 		reach = maxf(reach, float(cells) * CELL + spot.length() + BODY)
-	return settle_on(free_ground(map, middle, reach, others), middle, yaw, local, cells)
+	return reach
 
 
-## settle() over `free` (a Callable of a 2D point).
-static func settle_on(free: Callable, middle: Vector2, yaw: float, local: Array[Vector2], cells: int) -> Vector2:
+## settle() over `free` (a Callable of a 2D point). `cost` (战斗界面重做 包 3, BattleLens.cost():
+## a Callable of the places on the map for one middle, giving what standing there costs in
+## cells): among the nearest lens.foreground.candidates middles everyone stands on, the one
+## whose cost and distance (in cells) together are least; without it the nearest, as ever.
+static func settle_on(free: Callable, middle: Vector2, yaw: float, local: Array[Vector2], cells: int, cost: Callable = Callable()) -> Vector2:
 	var offsets: Array[Vector2i] = []
 	for y: int in range(-cells, cells + 1):
 		for x: int in range(-cells, cells + 1):
@@ -152,14 +162,32 @@ static func settle_on(free: Callable, middle: Vector2, yaw: float, local: Array[
 		return near < far or (near == far and a < b))
 	var best: Vector2 = middle
 	var most: int = -1
+	var least: float = INF
+	var tried: int = 0
+	var limit: int = maxi(1, int(data().get("lens", {}).get("foreground", {}).get("candidates", 24)))
 	for offset: Vector2i in offsets:
+		var far: float = Vector2(offset).length()
+		# (Nearest first: none further can cost less than its own distance.)
+		if most == local.size() and (far >= least or tried >= limit):
+			break
 		var at: Vector2 = middle + Vector2(offset) * CELL
 		var count: int = standing(free, at, yaw, local)
-		if count > most:
+		if count < local.size() or not cost.is_valid():
+			if count > most:
+				most = count
+				best = at
+			if count == local.size():
+				break
+			continue
+		var places: Array[Vector2] = []
+		for spot: Vector2 in local:
+			places.append(on_map(at, yaw, spot))
+		var price: float = far + float(cost.call(places))
+		tried += 1
+		if most < count or price < least:
 			most = count
+			least = price
 			best = at
-		if count == local.size():
-			break
 	return best
 
 
