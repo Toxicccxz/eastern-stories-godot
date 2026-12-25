@@ -38,6 +38,13 @@ A new text key in the data must be taught to the extractor: `tools/tests/test_ex
 in the template, unless its key is listed there in `NOT_SHOWN` (marks, temps, ids, comments,
 name parts). Developer output (`push_error`, `push_warning`, `print`…) is never extracted.
 
+A word on a sign or a topic may read differently from the same word elsewhere (面: noodles, and the
+"piece" shields are counted by). The extractor then gives it a second message: `msgctxt "sign"` for
+a sign's word of one or two characters that is also used off signs, `msgctxt "topic"` for a topic
+that is also a measure word. Leave those untranslated where the plain translation reads well there;
+the game falls back to it (`ShownText.word()`), and `po_batch.py todo` goes on listing them. A sign
+that reads another way again names its own `context` in its data (兵 on the 兵部's flag).
+
 ## The pseudo-locale check
 
 `snow_main_path_pseudo_test` plays Snow's main path, switches to a test language built from

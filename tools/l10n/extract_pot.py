@@ -16,6 +16,10 @@ is the one extractor. It reads:
 * The content files listed in game/data/content_manifest.json: the fields that are player
   text (names, descriptions, lines, topics...), see `_walk_json`. A document's top level may
   hold lists of records or one record (common/opening.json's `opening`).
+* The words on signs (boards, flags, steles, door marks): a furnishing's look in the scenes and
+  the voxel configs. A word of one or two characters that is also said elsewhere (面: noodles on
+  a shop's sign, the "piece" shields are counted by) comes a second time under the context
+  "sign", a topic that is also a measure word under "topic" (`Catalog.add_readings`).
 
 `tools/tests/test_extract_pot.py` checks that every string with Chinese text in game/data is
 either extracted or sits under a key listed there as never shown, so a new text key cannot be
@@ -104,6 +108,11 @@ ID_LIST_KEYS = frozenset({"asker_marks", "asker_lacks", "unmark_giver", "phase",
 # Blocks of a record that are never shown: an attitude by condition (its words are ids), the
 # ES2 values kept for the suites that pin a ported formula (`classic`: numbers and field names).
 SKIPPED_BLOCKS = frozenset({"attitude", "classic"})
+# The words a look writes on its face, and the longest that may read another way off a sign.
+SIGN_KEYS = ("text", "flag", "brand", "mark")
+SIGN_WORD = 2
+SIGN_NOTE = "on a sign: short, its first letter a capital. Leave it untranslated where the word's plain translation reads well there"
+TOPIC_NOTE = "the thing asked about, not the measure word. Leave it untranslated where the plain translation says that"
 HEADER = """\
 # Eastern Stories translation template.
 # Source language: Simplified Chinese (zh_CN); each message ID is the source text.
@@ -137,8 +146,49 @@ class Entry:
 class Catalog:
     def __init__(self) -> None:
         self._entries: dict[tuple[str, str], Entry] = {}
+        # Words on signs and topics to ask about, with where each is used; the messages said
+        # anywhere but on a sign; the measure words. add_readings() compares them.
+        self._signs: dict[str, list[str]] = {}
+        self._topics: dict[str, list[tuple[str, str]]] = {}
+        self._elsewhere: set[str] = set()
+        self._units: set[str] = set()
 
     def add(self, msgid: str, source: str, *, context: str = "", note: str = "") -> None:
+        if not context:
+            self._elsewhere.add(msgid)
+        self._put(msgid, source, context, note)
+
+    def add_sign(self, data: object, source: str, key: str = "text") -> None:
+        """What `data` (a sign's record) writes at `key`, under the `context` it names
+        (VoxelLettering.words())."""
+        # A character worn away (the lion's 「□」 brow) says nothing in any language.
+        if not isinstance(data, dict) or not isinstance(data.get(key), str) or not has_chinese(data[key]):
+            return
+        word, context = data[key], str(data.get("context", ""))
+        self._put(word, source, context, f"on a sign of the {context}, not a shop's" if context else "")
+        if not context:
+            self._signs.setdefault(word, []).append(source)
+
+    def add_topic(self, topic: str, source: str, *, note: str) -> None:
+        self.add(topic, source, note=note)
+        self._topics.setdefault(topic, []).append((source, note))
+
+    def add_unit(self, unit: str) -> None:
+        self._units.add(unit)
+
+    def add_readings(self) -> None:
+        """The second message of a word that may read differently on a sign or as a topic
+        (ShownText.word(): the context's translation first, else the plain one)."""
+        for word, sources in self._signs.items():
+            if len(word) <= SIGN_WORD and word in self._elsewhere:
+                for source in sources:
+                    self._put(word, source, "sign", SIGN_NOTE)
+        for topic, uses in self._topics.items():
+            if topic in self._units:
+                for source, note in uses:
+                    self._put(topic, source, "topic", f"{note}: {TOPIC_NOTE}")
+
+    def _put(self, msgid: str, source: str, context: str, note: str) -> None:
         if not msgid.strip():
             return
         entry = self._entries.setdefault((context, msgid), Entry(msgid, context))
@@ -326,13 +376,18 @@ _SCENE_PROPERTY = re.compile(r'^([A-Za-z0-9_/]+) = "((?:[^"\\]|\\.)*)"\s*$', re.
 
 def extract_scene(text: str, relative: str, catalog: Catalog) -> None:
     pending: list[str] = []
+    looks: list[dict] = []
     disabled = False
 
     def flush() -> None:
         if not disabled:
             for value in pending:
                 catalog.add(value, relative)
+            for look in looks:
+                for key in SIGN_KEYS:
+                    catalog.add_sign(look, relative, key)
         pending.clear()
+        looks.clear()
 
     lines = text.splitlines()
     index = 0
@@ -352,9 +407,7 @@ def extract_scene(text: str, relative: str, catalog: Catalog) -> None:
                 look = json.loads(line[len("metadata/look = "):])
             except json.JSONDecodeError as error:
                 raise ValueError(f"{relative}: a furnishing's look is not one line of JSON: {line[:60]!r}") from error
-            for key in ("text", "flag"):
-                if isinstance(look.get(key), str):
-                    pending.append(look[key])
+            looks.append(look)
             continue
         if not re.match(r'^[A-Za-z0-9_/]+ = "', line):
             continue
@@ -528,6 +581,8 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
             continue
         if key in TEXT_KEYS and isinstance(value, str):
             catalog.add(value, relative, note=note)
+            if key in ("unit", "base_unit"):
+                catalog.add_unit(value)
         elif key == "weapon" and isinstance(value, str) and path.endswith("actions"):
             # A move's own $w when bare-handed (combatd.c: 右手食指); elsewhere `weapon` is a skill type.
             catalog.add(value, relative, note=note)
@@ -578,7 +633,7 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
         elif key == "inquiry" and isinstance(value, dict):
             for topic, answer in value.items():
                 if has_chinese(topic):
-                    catalog.add(topic, relative, note=f"{record_id} inquiry topic")
+                    catalog.add_topic(topic, relative, note=f"{record_id} inquiry topic")
                 _walk_text(answer, relative, f"{record_id} inquiry.{topic}", catalog)
         elif key in ("messages", "chat_msg", "chat_msg_combat", "dodge_messages", "parry_messages", "lines", "pass_lines", "without", "shop_front", "summoned", "combat_chat_msg"):
             _walk_text(value, relative, note, catalog)
@@ -612,7 +667,7 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
                     if isinstance(text, str):
                         catalog.add(text, relative, note=f"{note} {guide.get('skill', '')} teach")
                 if isinstance(guide.get("teach_topic"), str):
-                    catalog.add(guide["teach_topic"], relative, note=f"{note} {guide.get('skill', '')} teach_topic")
+                    catalog.add_topic(guide["teach_topic"], relative, note=f"{note} {guide.get('skill', '')} teach_topic")
                 lesson = guide.get("lesson", {})
                 for field in ("accept", "earned", "not_earned", "player_earned", "refuse_hurt", "refuse_family", "refuse_elsewhere", "row", "row_hint"):
                     if isinstance(lesson.get(field), str):
@@ -726,29 +781,25 @@ def build_catalog(repository: Path = REPOSITORY) -> Catalog:
         config = json.loads(path.read_text(encoding="utf-8"))
         source = path.relative_to(root).as_posix()
         for prop in config.get("props", []):
-            for key in ("text", "flag"):
-                if isinstance(prop.get(key), str):
-                    catalog.add(prop[key], source)
+            for key in SIGN_KEYS:
+                catalog.add_sign(prop, source, key)
             # A city gate's name board (gate_tower's `plaque`).
-            plaque = prop.get("plaque")
-            if isinstance(plaque, dict) and isinstance(plaque.get("text"), str):
-                catalog.add(plaque["text"], source)
+            catalog.add_sign(prop.get("plaque"), source)
         for entrance in config.get("entrances", {}).values():
             if isinstance(entrance.get("title"), str):
                 catalog.add(entrance["title"], source)
         # A building's board over its door, the pennant hung out beside it and the sign hung
-        # square off its wall (雪亭镇立面细化's `blade_sign`). A banner pole over a roof is a
-        # layout look (`pole_banner`), its text read with the painted scene's furnishings.
+        # square off its wall (雪亭镇立面细化's `blade_sign`), the name a child's growth is notched
+        # under on the jamb (`height_marks`). A banner pole over a roof is a layout look
+        # (`pole_banner`), its text read with the painted scene's furnishings.
         for building in config.get("buildings", []):
             for key in ("signboard", "hanging_flag", "blade_sign"):
-                value = building.get(key)
-                text = value.get("text") if isinstance(value, dict) else value
-                if isinstance(text, str):
-                    catalog.add(text, source)
+                catalog.add_sign(building.get(key), source)
+            catalog.add_sign(building, source, "height_marks")
         # The great word painted on a door (the 当铺's 当).
         for look in config.get("door_looks", {}).values():
-            if isinstance(look, dict) and isinstance(look.get("text"), str):
-                catalog.add(look["text"], source)
+            catalog.add_sign(look, source)
+    catalog.add_readings()
     return catalog
 
 

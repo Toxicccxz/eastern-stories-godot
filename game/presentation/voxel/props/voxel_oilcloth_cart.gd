@@ -23,7 +23,7 @@ func build(shapes: Shapes, root: Node3D, data: Dictionary, w: float, d: float, a
 	_cover(Color(String(data.get("cloth", "50484a"))))
 	_team(air)
 	if data.has("text"):
-		_tablet(TranslationServer.translate(String(data["text"])))
+		_tablet(VoxelLettering.words(data))
 	# The pole is pinned to the front corner, the light leaves with the cart.
 	var bracket := Node3D.new()
 	frame.add_child(bracket)

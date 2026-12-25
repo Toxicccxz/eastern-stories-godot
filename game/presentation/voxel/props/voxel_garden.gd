@@ -368,7 +368,7 @@ func _screen_wall(w: float, d: float) -> void:
 				s.box(root,at+across*leg-Vector3(0,0.24,0),Vector3(0.025,0.3,0.03) if along_x else Vector3(0.03,0.3,0.025),"2a2a2a")
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = panel+(Vector3(0,0,0.03) if along_x else Vector3(0.03,0,0))
 		if not along_x:
 			title.rotation.y = PI/2
@@ -1203,7 +1203,7 @@ func _gate_tower(w: float, d: float) -> void:
 			s.box(root,Vector3(0,y,z),Vector3(wide+0.2,face_size,0.18 if faced else 0.08),String(plaque.get("frame","8a6a3a")))
 			var front := z+face*(0.1 if faced else 0.04)
 			s.box(root,Vector3(0,y,front),Vector3(wide,face_size-0.16,0.04),String(plaque.get("board","2b2520")))
-			var text := TranslationServer.translate(String(plaque["text"]))
+			var text := VoxelLettering.words(plaque)
 			var letters := String(plaque.get("letters","e6c66e"))
 			var title: GeometryInstance3D
 			if faced and VoxelLettering.solid(text):
@@ -1609,7 +1609,7 @@ func _stele(w: float, d: float) -> void:
 		var tablet := String(colors[2]) if pebbles.is_empty() else String(colors[1])
 		var letter_band := minf(width*(0.3 if pebbles.is_empty() else 0.36),0.5)
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0,base+height*0.5,thick/2+0.03)
 		title.pixel_size = 0.006
 		title.font_size = 52
@@ -2526,7 +2526,7 @@ func _gate_frame(w: float, d: float) -> void:
 				s.tilted_box(root,at+Vector3(x+0.05,0.16*cos(stroke*1.9),0.085),Vector3(0.2,0.05,0.02),"e6c66e",Vector3(0,0,0.6*cos(stroke*2.3)))
 		else:
 			var title := Label3D.new()
-			title.text = TranslationServer.translate(String(plaque.get("text","")))
+			title.text = VoxelLettering.words(plaque)
 			title.position = at+Vector3(0,0,0.08)
 			title.pixel_size = 0.008
 			title.font_size = 56

@@ -28,11 +28,22 @@ const ARBITRARY: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BO
 const WORDS: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
 
 
+## The words of a sign's `data` (its `text`, or what `key` holds) in the shown language. A word of
+## one or two characters may be something else off a sign (面: noodles over a shop, the "piece"
+## shields are counted by): the template has it a second time for signs, and what is written there
+## goes first. Data whose word reads another way again names that `context` (兵, the 兵部's flag).
+static func words(data: Dictionary, key: String = "text") -> String:
+	return ShownText.word(String(data.get(key, "")), StringName(String(data.get("context", "sign"))))
+
+
 ## Lays `label`'s words (its text, font size, pixel size and any wrap already set, and its own
 ## turn) on a face `face` wide and high, in the world's units, centred on the label.
 ## What the words then take of it, wide and high, comes back.
 static func lay(label: Label3D, face: Vector2, column: bool = false) -> Vector2:
 	label.set_meta(&"face", face)
+	# The words are in the shown language already. The label would look them up again: Japanese 兵,
+	# the 兵部's flag, is also the source of 武器.
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var text: String = label.text
 	if text.strip_edges().is_empty():
 		return Vector2.ZERO

@@ -23787,7 +23787,7 @@ msgid "民房"
 msgstr "House"
 
 msgid "兵"
-msgstr "Soldier"
+msgstr "Weapons"
 
 msgid "绸缎"
 msgstr "Silk"
@@ -54836,6 +54836,29 @@ msgstr "Rainbow Gorge Stone Terrace"
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "Ministry of War · Official Road Works · No Idlers"
 
+msgctxt "sign"
+msgid "面"
+msgstr "Noodles"
+
+msgctxt "topic"
+msgid "面"
+msgstr "Noodles"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "War"
+
+msgctxt "sign"
+msgid "书"
+msgstr "Books"
+
+msgctxt "sign"
+msgid "北门"
+msgstr "North Gate"
+
+msgid "尘"
+msgstr "Chen"
+
 msgid "战斗：按住看招名"
 msgstr "Battle: Names (Hold)"
 
@@ -54845,8 +54868,8 @@ msgstr "During a fight the world stops, and each round waits for your move. In a
 msgid "招式是下面那一排牌，牌上只画图，指上去看它叫什么；按住看招名的键（设置里的「按键一览」写着），每张牌的名字都写出来。招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。对手头顶的方印是他下一拍要出的招，指着一张牌，克得住还是怕它，场上会标出来。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
 msgstr "Your moves are the row of tiles below. A tile shows only a picture: point at it to see its name, or hold the move-names key (listed under \"Controls\" in Settings) and every tile shows its name. Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. The square seal over your opponent's head is the move coming on the next beat; point at a tile and the field marks whether it beats that move or is weak to it. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
 
-#~ msgid "运功、施法和绝招也占拍，每一样下面写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
-#~ msgstr "Exerting, casting and specials take beats too; under each one is how many it takes in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
+msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Exerting, casting and specials take beats too; the diamonds under each one are how many it takes in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
 
 msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
 msgstr "If you'd rather not click beat by beat, press the largest round medal beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you; press it again to go on. Press it while it's fighting and it hands the fight back to you."
@@ -54878,17 +54901,11 @@ msgstr "This is you. When your Qi runs out, you fall. If you can't win, Flee is 
 msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
 msgstr "This largest round medal: press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. Press it again while it's fighting and it hands the fight back to you. Press {ui_accept} to put this tip away."
 
-#~ msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面写着一共占几拍。按 {ui_accept} 继续。"
-#~ msgstr "You have a neigong now: this round medal opens its uses. They cost Inner Force, and beats too; under each one is how many beats it takes in all. Press {ui_accept} to go on."
+msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
+msgstr "You have a neigong now: this round medal opens its uses. They cost Inner Force, and beats too; the diamonds under each one are how many beats it takes in all. Press {ui_accept} to go on."
 
 msgid "气快见底了，打空就倒下。打不过就逃跑，在这枚三点小章里；换成守的姿态，挨打也轻些。"
 msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win, flee: it's in this small three-dot medal. The Guard stance also softens the blows you take."
 
 msgid "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 msgstr "These three small round medals are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
-
-msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
-msgstr "Exerting, casting and specials take beats too; the diamonds under each one are how many it takes in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
-
-msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
-msgstr "You have a neigong now: this round medal opens its uses. They cost Inner Force, and beats too; the diamonds under each one are how many beats it takes in all. Press {ui_accept} to go on."

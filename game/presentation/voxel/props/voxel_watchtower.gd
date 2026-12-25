@@ -178,7 +178,7 @@ func standard(x: float, flag: Dictionary, air: VoxelAmbience) -> void:
 		s.box(cloth,Vector3(0,y,0),Vector3(1.11,0.065,0.052),trim)
 	if flag.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(flag["text"]))
+		title.text = VoxelLettering.words(flag)
 		title.position = Vector3(0,-0.73,0.034)
 		title.font_size = 84
 		title.pixel_size = 0.012
