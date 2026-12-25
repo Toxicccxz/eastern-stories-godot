@@ -421,9 +421,7 @@ func _walks() -> bool:
 
 ## The guide's target has the focus (a confirm then presses it, nothing else).
 func _focus_on_target() -> bool:
-	var control: Control = _targets.control_of(_current)
-	var focused: Control = get_viewport().gui_get_focus_owner()
-	return control != null and focused != null and (focused == control or control.is_ancestor_of(focused))
+	return _targets.holds(_current, get_viewport().gui_get_focus_owner())
 
 
 ## keeps_focus: a press that took the focus out of the target gives it back where it was there
@@ -438,7 +436,7 @@ func _keep_focus() -> void:
 		_kept = weakref(get_viewport().gui_get_focus_owner())
 		return
 	var kept: Control = FocusNav.held(_kept)
-	if kept == null or not FocusNav.can_focus(kept) or not (kept == control or control.is_ancestor_of(kept)):
+	if kept == null or not FocusNav.can_focus(kept) or not _targets.holds(_current, kept):
 		kept = FocusNav.first_focusable(control, true)
 	FocusNav.give(kept)
 

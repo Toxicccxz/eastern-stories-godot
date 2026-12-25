@@ -98,6 +98,17 @@ func _practice_buttons() -> Array:
 	return found
 
 
+## Whether `control` is the tip's target or stands in it (a fight's tiles are no one
+## container's children: the fight says which are the target's).
+func holds(tip: TipDefinition, control: Control) -> bool:
+	if control == null:
+		return false
+	if tip.in_fight():
+		return not tip.target.is_empty() and _fight.holds(tip.target, control)
+	var target: Control = control_of(tip)
+	return target != null and (target == control or target.is_ancestor_of(control))
+
+
 ## The control `tip` is about, or null (a figure in the world, a target not shown now).
 func control_of(tip: TipDefinition) -> Control:
 	if tip.in_fight():

@@ -26,8 +26,6 @@ const WAITER: StringName = &"snow.npc.waiter"
 ## these alone are not, and why.
 const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
 	&"ask": ["任务"], # a page of the menu, as the hint says
-	&"fight_foe": ["？"], # in place of an 起手 not read yet
-	&"fight_flow": ["开战", "继续", "接管"], # one button, its word for the moment: _names_on_screen() asks for one of them
 	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
 }
 const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
@@ -46,6 +44,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var learned: PackedStringArray = NewcomerTips.learned
 	var keep: Callable = NewcomerTips.keep_learned
 	var shown: bool = NewcomerTips.shown
+	# (_test_settings() applies a settings snapshot: the fights of the suites after this one keep
+	# the opening the runner gave them.)
+	var opening: int = BattlePace.opening
 	_test_data()
 	_test_definition()
 	_test_settings()
@@ -65,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	NewcomerTips.learned = learned
 	NewcomerTips.keep_learned = keep
 	NewcomerTips.shown = shown
+	BattlePace.opening = opening
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
@@ -547,7 +549,8 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	NewcomerTips.learn(&"told")
 	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("move"))
 	var battle := session.battle_panel() as BattlePresentationController
-	var panel: BattleActionPanel = battle.action_panel
+	var hud: BattleHud = battle.hud
+	var panel: BattleHudDeck = hud.deck
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
 	# The opening: nothing over it, and not the world's walking step either.
@@ -562,13 +565,15 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 			over_opening.append(&"over the opening")
 		await tree.process_frame
 	_check(over_opening.is_empty(), "nothing over the opening, no world tip in the fight: %s" % [over_opening])
-	# 手: the strip lit under the dim, the banner at the top off the panel's buttons, read.
+	# 手: the player's beats lit under the dim, the banner off them and off the deck, read.
 	_check(coach.shown_tip() == &"fight_hands" and coach.guiding() and battle.awaits_move(), "手 at the first move choice: %s" % coach.shown_tip())
 	await _frames(tree, 3)
-	var foot: Rect2 = panel.get_global_rect()
-	_check(light.dims() and light.hole().encloses(panel.hands_rect()) and not light.hole().intersects(panel.moves_rect().grow(-8.0)), "the strip's count and slots lit: %s" % light.hole())
-	_check(screen.encloses(coach.card_rect()) and coach.card_rect().end.y < foot.position.y and coach.card_rect().position.y < screen.size.y * 0.3, "the banner at the top, off the battle panel: %s" % coach.card_rect())
-	_check(coach.skip_chip().visible and not coach.skip_chip().get_global_rect().intersects(foot) and not coach.skip_chip().get_global_rect().intersects(coach.card_rect()), "the plate off the panel and the banner")
+	var foot: Rect2 = panel.foot_rect()
+	var moves: Rect2 = panel.rect_of(panel.move_buttons.values())
+	var hands: Rect2 = hud.tip_part(&"fight_hands")[0]
+	_check(light.dims() and hands.has_area() and light.hole().encloses(hands) and not light.hole().intersects(moves.grow(-8.0)), "the player's beats lit: %s" % light.hole())
+	_check(screen.encloses(coach.card_rect()) and not coach.card_rect().intersects(foot) and not coach.card_rect().intersects(hands), "the banner off the deck and off what it speaks of: %s" % coach.card_rect())
+	_check(coach.skip_chip().visible and not coach.skip_chip().get_global_rect().intersects(foot) and not coach.skip_chip().get_global_rect().intersects(coach.card_rect()), "the plate off the deck and the banner")
 	_check(coach.shown_text().contains("【Enter】"), "it names the fight's confirm: %s" % coach.shown_text())
 	# Another key waits: the log stays shut, the target is not changed.
 	_act(tree, &"battle_log")
@@ -581,7 +586,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_act(tree, &"ui_accept", false)
 	await _frames(tree, 3)
 	_check(NewcomerTips.is_learned(&"fight_hands") and coach.shown_tip() == &"fight_foe" and battle.current_projection().player_beats.remaining == left and battle.awaits_move(), "the confirm goes on to 对手, no move chosen: %s" % coach.shown_tip())
-	_check(light.dims() and light.hole().intersects(battle.side_card(1).get_global_rect()) and not light.hole().intersects(foot), "his panel lit: %s" % light.hole())
+	_check(light.dims() and light.hole().intersects(hud.tip_part(&"fight_foe")[0]) and not light.hole().intersects(foot), "his plate lit: %s" % light.hole())
 	# Esc held skips this one step.
 	_act(tree, &"ui_cancel")
 	await _frames(tree, 70)
@@ -590,16 +595,16 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	# 选一招: the moves lit, the focus kept on them; a click elsewhere waits.
 	var focus: Control = tree.root.gui_get_focus_owner()
-	_check(light.hole().encloses(panel.moves_rect()) and focus != null and panel.move_row().is_ancestor_of(focus), "the moves lit, the focus on one: %s" % focus)
+	_check(light.hole().encloses(moves) and focus != null and panel.move_buttons.values().has(focus), "the moves lit, the focus on one: %s" % focus)
 	_act(tree, &"ui_left")
 	_act(tree, &"ui_left", false)
 	await _frames(tree, 3)
 	focus = tree.root.gui_get_focus_owner()
-	_check(focus != null and panel.move_row().is_ancestor_of(focus), "the focus does not leave the moves: %s" % focus)
+	_check(focus != null and panel.move_buttons.values().has(focus), "the focus does not leave the moves: %s" % focus)
 	# Walked to another move, a press out of the row brings the focus back there, not to the first.
 	var walked: Button = null
 	for button: Button in panel.move_buttons.values():
-		if button != FocusNav.first_focusable(panel.move_row(), true) and FocusNav.can_focus(button):
+		if button != panel.first_move_button() and FocusNav.can_focus(button):
 			walked = button
 	_check(walked != null, "a move past the first to walk to")
 	if walked != null:
@@ -612,11 +617,12 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 		focus.grab_focus()
 		await _frames(tree, 2)
 	await _until(tree, func() -> bool: return not light.nudged(), 60)
-	var flee: Vector2 = panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect().get_center()
+	# (逃跑 stands behind 「…」: a click on it opens nothing while the step waits.)
+	var flee: Vector2 = panel.more_button.get_global_rect().get_center()
 	_click(tree, flee)
 	_click(tree, flee, false)
 	await _frames(tree, 2)
-	_check(coordinator.has_active_encounter() and light.nudged() and coach.shown_tip() == &"fight_move", "a click on 逃跑 waits")
+	_check(coordinator.has_active_encounter() and light.nudged() and coach.shown_tip() == &"fight_move" and not panel.menu_open(), "a click on 「…」 (逃跑's) waits")
 	_act(tree, &"ui_accept")
 	_act(tree, &"ui_accept", false)
 	await _frames(tree, 3)
@@ -630,7 +636,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 		await tree.process_frame
 	_check(coach.shown_tip() == &"fight_ring" and not over_blow and battle.awaits_move(), "克制 at the next move choice, nothing over the blow: %s" % coach.shown_tip())
 	await _frames(tree, 3)
-	_check(light.hole().encloses(panel.ring.get_global_rect()), "the ring lit: %s" % light.hole())
+	_check(light.hole().encloses(hud.tip_part(&"fight_ring")[0]), "the tiles, under their four seals, lit: %s" % light.hole())
 	# Esc tapped: the shell's pause; the step is back after it, unlearned.
 	tree.root.push_input(_bound(&"pause_game", true))
 	await _frames(tree, 2)
@@ -644,7 +650,7 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_act(tree, &"interact")
 	_act(tree, &"interact", false)
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"fight_self" and light.hole().intersects(battle.side_card(0).get_global_rect()), "你: the player's panel lit: %s" % coach.shown_tip())
+	_check(coach.shown_tip() == &"fight_self" and light.hole().intersects(hud.tip_part(&"fight_self")[0]), "你: the player's plate lit: %s" % coach.shown_tip())
 	_click(tree, Vector2(8, 8))
 	_click(tree, Vector2(8, 8), false)
 	await _frames(tree, 2)
@@ -652,14 +658,14 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_check(NewcomerTips.is_learned(&"fight_self") and coach.shown_tip() == &"fight_flow" and coach.guiding(), "a click goes on to the big button: %s" % coach.shown_tip())
 	await _frames(tree, 3)
 	var flow: Button = panel.flow_button
-	_check(flow.is_visible_in_tree() and light.hole().encloses(flow.get_global_rect()) and flow.text == "继续" and coach.shown_text().contains("「开战」或「继续」") and coach.shown_text().contains("「接管」"), "the big button lit, named by the word on it: %s, %s" % [flow.text, coach.shown_text()])
+	_check(flow.is_visible_in_tree() and light.hole().encloses(flow.get_global_rect()) and flow.tooltip_text == "继续" and coach.shown_text().contains("最大的圆章") and not coach.shown_text().contains("「"), "「战」 lit, told by where it stands (it has no word on it): %s, %s" % [flow.tooltip_text, coach.shown_text()])
 	_check(screen.encloses(coach.card_rect()) and not coach.card_rect().intersects(foot), "its banner off the panel: %s" % coach.card_rect())
 	_act(tree, &"ui_accept")
 	_act(tree, &"ui_accept", false)
 	await _frames(tree, 3)
-	_check(NewcomerTips.is_learned(&"fight_flow") and coordinator.has_active_encounter() and battle.awaits_move() and flow.text == "继续", "read: the lesson is over, the fight not sent on: %s" % flow.text)
+	_check(NewcomerTips.is_learned(&"fight_flow") and coordinator.has_active_encounter() and battle.awaits_move() and flow.tooltip_text == "继续", "read: the lesson is over, the fight not sent on: %s" % flow.tooltip_text)
 	# 运功's step waits for a fight that offers one (nobody has an inner force yet).
-	_check(not panel.exert_menu.is_visible_in_tree() and not NewcomerTips.is_learned(&"fight_exert"), "no 运功 yet: its step waits")
+	_check(panel.exert_button == null and not NewcomerTips.is_learned(&"fight_exert"), "no 运功 yet: its step waits")
 	# TEST-ONLY: 封山派内功 known, enabled and filled in the midst of it: at the next move choice 运功's step.
 	var learner: CharacterState = session.player_runtime().state
 	learner.skills.set_raw_level(&"force", 10)
@@ -669,23 +675,23 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	learner.recovery.inner_force.current = 100
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_exert", 300)
 	await _frames(tree, 4)
-	_check(coach.shown_tip() == &"fight_exert" and coach.guiding() and panel.exert_menu.is_visible_in_tree() and light.hole().encloses(panel.exert_menu.get_global_rect()), "运功's step once there is an inner force, its button lit: %s, %s" % [coach.shown_tip(), light.hole()])
+	_check(coach.shown_tip() == &"fight_exert" and coach.guiding() and panel.exert_button != null and panel.exert_button.is_visible_in_tree() and light.hole().encloses(panel.exert_button.get_global_rect()), "运功's step once there is an inner force, its button lit: %s, %s" % [coach.shown_tip(), light.hole()])
 	_act(tree, &"ui_accept")
 	_act(tree, &"ui_accept", false)
 	await _frames(tree, 3)
 	_check(NewcomerTips.is_learned(&"fight_exert") and coordinator.has_active_encounter() and battle.awaits_move(), "read: nothing used by it")
-	# The boards: 姿态 over the panel's foot, the column framed, nothing dimmed or held.
+	# The boards: 姿态 off the deck's foot, the three medals framed, nothing dimmed or held.
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_stance", 200)
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"fight_stance" and not coach.guiding() and not light.dims() and light.hole().intersects(panel.stance_column.get_global_rect()), "姿态 is a board, the column framed: %s" % coach.shown_tip())
-	_check(screen.encloses(coach.card_rect()) and coach.card_rect().end.y <= foot.position.y and coach.card_rect().position.x > screen.size.x * 0.5, "the board over the panel's foot, on the right: %s" % coach.card_rect())
+	_check(coach.shown_tip() == &"fight_stance" and not coach.guiding() and not light.dims() and light.hole().intersects(panel.rect_of(panel.stance_buttons.values())), "姿态 is a board, the three medals framed: %s" % coach.shown_tip())
+	_check(screen.encloses(coach.card_rect()) and not coach.card_rect().intersects(panel.rect_of(panel.stance_buttons.values())) and not coach.card_rect().intersects(moves), "the board off the stances and the tiles: %s" % coach.card_rect())
 	await _frames(tree, 200)
 	_check(NewcomerTips.is_learned(&"fight_stance") and coach.shown_tip() == &"", "read its time: learned")
 	# 气低: the player's 气 at three tenths.
 	session.player_runtime().state.vitality = CharacterResourceState.new(30, 100, 100) # TEST-ONLY: hurt
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_low", 200)
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"fight_low" and not coach.guiding() and light.hole().intersects(panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect()), "气低: a board, 逃跑 framed: %s" % coach.shown_tip())
+	_check(coach.shown_tip() == &"fight_low" and not coach.guiding() and light.hole().intersects(panel.more_button.get_global_rect()), "气低: a board, 「…」 (逃跑's) framed: %s" % coach.shown_tip())
 	session.player_runtime().state.vitality = CharacterResourceState.new(100, 100, 100) # TEST-ONLY: well again
 	await _frames(tree, 4)
 	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"fight_low"), "well again: the board goes, to come back another time")
@@ -701,10 +707,9 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	_check(coordinator.held_victims().has(rat.character_id), "the rat falls, and waits on the choice")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_spare", 600)
 	await _frames(tree, 3)
-	var card: BattleParticipantCard = battle.choice_card()
-	_check(coach.shown_tip() == &"fight_spare" and not coach.guiding() and card != null and light.hole().intersects(card.choice_row.get_global_rect()), "了结 / 放过: a board, the two buttons framed: %s" % coach.shown_tip())
-	if card != null:
-		var spare: Vector2 = card.spare_button.get_global_rect().get_center()
+	_check(coach.shown_tip() == &"fight_spare" and not coach.guiding() and hud.asks_downed() and light.hole().intersects(hud.downed.get_global_rect()), "了结 / 放过: a board, the two buttons framed: %s" % coach.shown_tip())
+	if hud.asks_downed():
+		var spare: Vector2 = hud.spare_button.get_global_rect().get_center()
 		_click(tree, spare)
 		_click(tree, spare, false)
 	await _until(tree, func() -> bool: return NewcomerTips.is_learned(&"fight_spare"), 120)
@@ -1006,8 +1011,6 @@ func _names_on_screen() -> void:
 		return
 	var seen: PackedStringArray = _words_on_screen(_coach.get_tree().root)
 	var elsewhere: Array = NAMED_ELSEWHERE.get(id, [])
-	if id == &"fight_flow":
-		_check(names.any(func(name: String) -> bool: return seen.has(name)), "%s: its button says one of %s" % [id, names])
 	var rows: InteractionPanel = _coach._ui.interaction_panel
 	for name: String in names:
 		if elsewhere.has(name):
