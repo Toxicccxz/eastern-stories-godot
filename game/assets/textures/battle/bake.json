@@ -30,6 +30,63 @@
 				"es2:adm/daemons/weapond/slam"
 			]
 		},
+		"beasts": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:adm/daemons/race/beast/bite",
+				"es2:adm/daemons/race/beast/claw",
+				"es2:adm/daemons/race/beast/hoof",
+				"es2:adm/daemons/race/beast/poke",
+				"es2:adm/daemons/race/beast/default"
+			]
+		},
+		"black-flame-lash": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:native: 成长曲线 C (owner 2026-11-27「改用新办法」; DECISIONS「成长曲线 C」「侮天鬼的黑焰」) — 侮天鬼's 黑焰 strikes as its own: quick strokes only (no 虚: a whip's 抽 is 虚, which met 柳家拳's 快 every time the fist stood apart), no damage percent, no skeleton; mapped on whip at raw 1, so its power is the whip's as before; 续写/yan-she",
+				"es2:native: 成长曲线 C (owner 2026-11-27「改用新办法」; DECISIONS「成长曲线 C」「侮天鬼的黑焰」) — 侮天鬼's 黑焰 strikes as its own: quick strokes only (no 虚: a whip's 抽 is 虚, which met 柳家拳's 快 every time the fist stood apart), no damage percent, no skeleton; mapped on whip at raw 1, so its power is the whip's as before; 续写/yan-juan",
+				"es2:native: 成长曲线 C (owner 2026-11-27「改用新办法」; DECISIONS「成长曲线 C」「侮天鬼的黑焰」) — 侮天鬼's 黑焰 strikes as its own: quick strokes only (no 虚: a whip's 抽 is 虚, which met 柳家拳's 快 every time the fist stood apart), no damage percent, no skeleton; mapped on whip at raw 1, so its power is the whip's as before; 续写/yan-xing"
+			]
+		},
+		"bloodystrike": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/bloodystrike/ku-hai-duan-wu-ya",
+				"es2:daemon/skill/bloodystrike/di-yu-si-you-men",
+				"es2:daemon/skill/bloodystrike/tian-tang-que-wu-lu",
+				"es2:daemon/skill/bloodystrike/mi-zong-wei-du-zun",
+				"es2:daemon/skill/bloodystrike/wan-nian-jie-shi-kong",
+				"es2:daemon/skill/bloodystrike/fo-yun-yi-sha-zhi-sha"
+			]
+		},
+		"celestrike": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/celestrike/da-tian-luo-shi-you",
+				"es2:daemon/skill/celestrike/da-tian-luo-shi-zuo",
+				"es2:daemon/skill/celestrike/xiao-tian-luo-shi",
+				"es2:daemon/skill/celestrike/xue-yang-san-lian-yue",
+				"es2:daemon/skill/celestrike/ling-dong-wu-fang-gu",
+				"es2:daemon/skill/celestrike/feng-lei-qi-xing-duan",
+				"es2:daemon/skill/celestrike/qi-han-jiu-chong-tian"
+			]
+		},
+		"cloudstaff": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/cloudstaff/tian-guang-zha-xian",
+				"es2:daemon/skill/cloudstaff/yu-hou-chu-qing",
+				"es2:daemon/skill/cloudstaff/fu-yun-xie-yi",
+				"es2:daemon/skill/cloudstaff/you-long-chuan-yun",
+				"perform:rest_cloud",
+				"perform:linger_cloud"
+			]
+		},
 		"fonxansword": {
 			"cell": 28,
 			"columns": 8,
@@ -57,14 +114,65 @@
 				"exert:recover",
 				"exert:refresh",
 				"exert:regenerate",
-				"exert:heal"
+				"exert:heal",
+				"exert:lifeheal",
+				"exert:concentrate",
+				"exert:powerup",
+				"exert:powerfade",
+				"exert:roar",
+				"exert:focused_roar",
+				"exert:chillgaze"
 			],
 			"accents": {
 				"exert:recover": "cf4a2e",
 				"exert:refresh": "5f9bd8",
 				"exert:regenerate": "e0b03c",
-				"exert:heal": "d9a441"
+				"exert:heal": "d9a441",
+				"exert:lifeheal": "d9708a",
+				"exert:concentrate": "8c7ad0",
+				"exert:powerup": "dc5a2a",
+				"exert:powerfade": "cf4a2e",
+				"exert:roar": "e08a2e",
+				"exert:focused_roar": "e08a2e",
+				"exert:chillgaze": "5fa8dc"
 			}
+		},
+		"ghost-hat-sword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/ba-dao",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/heng-sao",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/xia-pi",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/na-dao",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/tui-bu",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 鬼笠馆's one-blow sword (ES2 maps 早川 to sword: daemon/class/ronin/master.c set_skill sword 100, its 武功 commented out), five strokes and the 一刀 (一击之内定生死: a blow of great weight, not a new mode); never taught to 铁盾会's men (`learn.forbids_marks`)/yi-dao",
+				"perform:wait_tide",
+				"perform:wait_moon"
+			]
+		},
+		"guanbei-saber": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/yang-bian",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/hui-ma",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/zhan-jiang",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/juan-sha",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/ta-xue",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/po-zhen",
+				"es2:native: 关北 D (剧情总纲 §3 第六章 ④ 选择的后果, 第七章 ① 入口, §6 关北卡 马上刀法; 计划 build/plans/关北_计划.md D 包; DECISIONS「关北 D」) — the 王府's 马上刀法 (剧情总纲 §6 关北卡), seven strokes after daemon/skill/shortsong-blade.c's form (伤害与割伤配比照春风快意刀/短歌刀法); 续写/gui-qiao"
+			]
+		},
+		"jingang-staff": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/jingang-staff/tian-guang-zha-xian",
+				"es2:daemon/skill/jingang-staff/yu-hou-chu-qing",
+				"es2:daemon/skill/jingang-staff/fu-yun-xie-yi",
+				"es2:daemon/skill/jingang-staff/you-long-chuan-yun"
+			]
 		},
 		"kinds": {
 			"cell": 28,
@@ -90,6 +198,98 @@
 				"es2:daemon/skill/liuh-ken/ao-xue-dong-mei",
 				"es2:daemon/skill/liuh-ken/gu-ya-ting-tao",
 				"es2:daemon/skill/liuh-ken/huang-shan-hu-yin"
+			]
+		},
+		"magic": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"cast:drainerbolt",
+				"cast:feeblebolt",
+				"cast:netherbolt",
+				"cast:invocation",
+				"cast:dun",
+				"cast:saveme",
+				"cast:afterimage",
+				"cast:animate",
+				"cast:astral_vision",
+				"scribe:haunt",
+				"conjure:heart_sense",
+				"conjure:drift_sense",
+				"conjure:void_sense",
+				"conjure:silent_sense"
+			]
+		},
+		"mysterrier": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"perform:hasten",
+				"perform:backstroke",
+				"perform:hiddenstroke"
+			]
+		},
+		"mystsword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/mystsword/mu-xue-san-tan",
+				"es2:daemon/skill/mystsword/chu-zi-nong-di",
+				"es2:daemon/skill/mystsword/yang-gu-bai-lian",
+				"es2:daemon/skill/mystsword/xun-rong-zhu-dian"
+			]
+		},
+		"palace-blade": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/zhi-men",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/chu-xun",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/ti-deng",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/suo-gong",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/na-xia",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/hu-jia",
+				"es2:native: 第九章 E (剧情总纲 §3 第九章 选择的后果, §6 皇城卡「大内侍卫的一门刀法（冯策）」, 第十章入口; 计划 build/plans/第九章_计划.md E 包, owner 2026-11-06「按你的推荐来」; DECISIONS「第九章 E」) — the 大内侍卫's blade (剧情总纲 §6 皇城卡: 大内侍卫的一门刀法（冯策）), seven strokes after daemon/skill/shortsong-blade.c's form (as 关北马刀); 续写/tian-ming"
+			]
+		},
+		"scratching": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/scratching/san-qing-gui-zhen",
+				"es2:daemon/skill/scratching/zhong-shi-hu-you",
+				"es2:daemon/skill/scratching/tian-ren-he-yi",
+				"es2:daemon/skill/scratching/qun-mo-pi-yi",
+				"es2:daemon/skill/scratching/xi-chu-zi-guan",
+				"es2:daemon/skill/scratching/qian-kun-yi-zhi"
+			]
+		},
+		"shield-sword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-qiang",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/ce-ci",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-zhuang",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/duan-feng",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/hui-dun",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/lian-ci",
+				"es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-xia-yi-jian",
+				"perform:spread",
+				"perform:furl"
+			]
+		},
+		"shortsong-blade": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/shortsong-blade/dui-jiu-dang-ge",
+				"es2:daemon/skill/shortsong-blade/ren-sheng-ji-he",
+				"es2:daemon/skill/shortsong-blade/pi-ru-zhao-lu",
+				"es2:daemon/skill/shortsong-blade/qu-ri-ku-duo",
+				"es2:daemon/skill/shortsong-blade/kai-dang-yi-kang",
+				"es2:daemon/skill/shortsong-blade/you-si-nan-wang",
+				"es2:daemon/skill/shortsong-blade/he-yi-jie-you"
 			]
 		},
 		"signs": {
@@ -155,6 +355,85 @@
 				"sign:condition.ice": "8fc4e8",
 				"sign:condition.bandaged": "c9b27c"
 			}
+		},
+		"six-chaos-sword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/six-chaos-sword/qun-mo-luan-wu",
+				"es2:daemon/skill/six-chaos-sword/li-gui-chan-shen",
+				"es2:daemon/skill/six-chaos-sword/bai-gui-ye-xing",
+				"es2:daemon/skill/six-chaos-sword/e-gui-lan-lu",
+				"es2:daemon/skill/six-chaos-sword/gui-ying-chuang-chuang",
+				"es2:daemon/skill/six-chaos-sword/qiu-fen-gui-chang"
+			]
+		},
+		"snowshade-sword": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/snowshade-sword/hui-guang-huan-dian",
+				"es2:daemon/skill/snowshade-sword/feng-shuang-sui-ying",
+				"es2:daemon/skill/snowshade-sword/can-yang-zhao-xue",
+				"es2:daemon/skill/snowshade-sword/bing-gu-chu-hong",
+				"es2:daemon/skill/snowshade-sword/chang-kong-lei-yin",
+				"es2:daemon/skill/snowshade-sword/duan-shi-lang-yan"
+			]
+		},
+		"snowwhip": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/snowwhip/han-feng-qi-xi",
+				"es2:daemon/skill/snowwhip/man-tian-fei-xue",
+				"es2:daemon/skill/snowwhip/xue-hua-pian-pian",
+				"es2:daemon/skill/snowwhip/ji-xue-san-chi",
+				"es2:daemon/skill/snowwhip/kuang-feng-zhou-xue",
+				"es2:daemon/skill/snowwhip/feng-xue-jiao-jia",
+				"perform:gather_snow",
+				"perform:draw_silk",
+				"perform:retract"
+			]
+		},
+		"spicyclaw": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/spicyclaw/du-long-pu-zhou",
+				"es2:daemon/skill/spicyclaw/cuan-guo-shou",
+				"es2:daemon/skill/spicyclaw/cuo-hui-shou",
+				"es2:daemon/skill/spicyclaw/qing-she-shi-duan-jin",
+				"es2:daemon/skill/spicyclaw/liang-shang-jun-zi",
+				"es2:daemon/skill/spicyclaw/bo-cao-xun-lv",
+				"es2:daemon/skill/spicyclaw/sui-gun-shang-shen",
+				"perform:untie",
+				"perform:moor"
+			]
+		},
+		"spring-blade": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/spring-blade/chun-feng-fu-ren-zui",
+				"es2:daemon/skill/spring-blade/yuan-shan-ban-ren-chi",
+				"es2:daemon/skill/spring-blade/fei-hua-zhu-ren-xiang",
+				"es2:daemon/skill/spring-blade/liu-ye-sui-ren-xiao",
+				"es2:daemon/skill/spring-blade/qian-ying-re-ren-lian",
+				"es2:daemon/skill/spring-blade/lu-xue-sui-ren-ying",
+				"es2:daemon/skill/spring-blade/cai-die-zhuo-ren-yi",
+				"perform:longpavilion",
+				"perform:lonelylamp"
+			]
+		},
+		"tenderzhi": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/tenderzhi/ju-lou-cai-yue",
+				"es2:daemon/skill/tenderzhi/xue-qiao-jian-mei",
+				"es2:daemon/skill/tenderzhi/liu-ting-zan-hua",
+				"es2:daemon/skill/tenderzhi/tao-fen-pu-die"
+			]
 		}
 	}
 }

@@ -1,8 +1,8 @@
 extends Control
 
 ## Dev only: the battle's pictures (BattlePictures), a sheet at a time, with the game's own
-## names: the basic moves, each art that is drawn with its 绝招, the tiles that stand in for
-## what is not drawn yet, the signs. To judge a drawing, and to print the sample sheets the
+## names: the basic moves, each art with its 绝招, the 运功, the spells, the beasts, the tiles of
+## the basic skills, the signs. To judge a drawing, and to print the sample sheets the
 ## owner looks at before a batch goes into the game (战斗界面重做 第五节). Open
 ## battle_pictures.tscn in the editor and press F6; ← → turn the sheets. Run with
 ## `-- --shots <folder>` it writes every sheet there as a PNG and quits. tests/ never reaches
@@ -144,16 +144,38 @@ func _build_pages() -> void:
 	# 运功: several inner arts share one function, so each is shown once, on a sheet of its own
 	var exerts := Page.new()
 	exerts.title = "运功"
-	exerts.note = "画的是它补什么，颜色跟着精气神的规矩（气红、神蓝、精金）。"
+	exerts.note = "画的是它补什么、做什么。补气、神、精的三样，颜色跟着规矩走：气红、神蓝、精金。"
 	for function_id: StringName in ExertFunctions.ORDER:
 		var id: StringName = BattlePictures.special_id(BattlePictures.EXERT, function_id)
 		if _pictures.has(id):
 			exerts.entries.append({"id": id, "name": ExertFunctions.LABELS[function_id], "word": "运功", "tag": EXERT, "cost": rules.cost_of_action(&"exert")})
 	if not exerts.entries.is_empty():
 		pages.append(exerts)
+	# 法术, 符 and 神通: on the gold tile the battle gives them, as a 绝招's
+	var magic := Page.new()
+	magic.title = "法术和神通"
+	magic.note = "茅山和绝尘的法术、一张符、山烟寺的神通。战斗里和绝招一样是金牌。"
+	for function_id: StringName in SpecialFunctions.CASTS:
+		var spell: CastFunction = SpecialFunctions.cast(function_id)
+		var named: Array[String] = [spell.label, spell.self_label, spell.world_label]
+		magic.entries.append(_magic_entry(BattlePictures.CAST, function_id, named.filter(func(label: String) -> bool: return not label.is_empty())[0], "法术"))
+	for function_id: StringName in SpecialFunctions.SCRIBES:
+		magic.entries.append(_magic_entry(BattlePictures.SCRIBE, function_id, "僵尸追魂符", "符"))
+	for function_id: StringName in SpecialFunctions.CONJURES:
+		magic.entries.append(_magic_entry(BattlePictures.CONJURE, function_id, SpecialFunctions.conjure(function_id).label, "神通"))
+	pages.append(magic)
+	var beasts := Page.new()
+	beasts.title = "野兽"
+	beasts.note = "野兽的四招；没有招名的那些，出手时用最后一张。"
+	for verb: StringName in BeastCombatActionDefinitions.VERBS:
+		beasts.entries.append(_move_entry(BeastCombatActionDefinitions.action(verb), rules))
+	var plain: Dictionary = _move_entry(BeastCombatActionDefinitions.default_action(), rules)
+	plain["name"] = "（没有招名）"
+	beasts.entries.append(plain)
+	pages.append(beasts)
 	var kinds := Page.new()
 	kinds.title = "通用牌"
-	kinds.note = "还没画的招、绝招、运功和法术，先用它所属那门基本功的牌顶着。"
+	kinds.note = "一门基本功一张。招和绝招都有自己的画；万一哪个没有，用它所属那门基本功的牌顶着。"
 	for id: StringName in _pictures.ids():
 		if String(id).begins_with("kind:"):
 			var basic_skill: SkillDefinition = catalog.skill(StringName(String(id).trim_prefix("kind:")))
@@ -170,6 +192,11 @@ func _build_pages() -> void:
 			entry.merge(words.get(id, {}), true)
 			signs.entries.append(entry)
 	pages.append(signs)
+
+
+## A 法术, a 符 or a 神通: on the gold tile, with no price (it is the art's, not the spell's).
+func _magic_entry(group: String, function_id: StringName, label: String, word: String) -> Dictionary:
+	return {"id": BattlePictures.special_id(group, function_id), "name": label, "word": word, "tag": PERFORM, "cost": 0}
 
 
 func _move_entry(action: CombatActionDefinition, rules: CombatBeatRules) -> Dictionary:
