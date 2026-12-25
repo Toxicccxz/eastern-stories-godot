@@ -48899,10 +48899,10 @@ msgid "还缺一副笔墨。京师南门里有家笔墨铺。\n"
 msgstr "Faltam pincel e tinta. Há uma loja de pincéis e tinta junto ao Portão Sul, do lado de dentro da Capital.\n"
 
 msgid "全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
-msgstr "Tudo isso é culpa daquele maldito ministro. Na casa de chá do Primeiro Portão Oeste tem um tal de Qian Jingshou que só cuida disso.\n"
+msgstr "Tudo isso é culpa daquele maldito ministro. Na casa de chá do Primeiro Portão Oeste tem um tal despachante Qian que só cuida disso.\n"
 
 msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
-msgstr "Quer comprar um futuro? Procure Qian Jingshou na casa de chá do Primeiro Portão Oeste. Para entrar por esta porta a conta é outra."
+msgstr "Quer comprar um futuro? Procure o despachante Qian na casa de chá do Primeiro Portão Oeste. Para entrar por esta porta a conta é outra."
 
 msgid "姚添水提起了铜壶。"
 msgstr "Yao Tianshui ergue a chaleira de cobre."
@@ -48929,7 +48929,7 @@ msgid "您随意。"
 msgstr "Fique à vontade."
 
 msgid "钱经手"
-msgstr "Qian Jingshou"
+msgstr "Despachante Qian"
 
 msgid "捐官"
 msgstr "Comprar um título"
@@ -49079,10 +49079,10 @@ msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说�
 msgstr "As histórias antigas vêm nos livros. As do jianghu correm de boca em boca. Só tenho uma regra. Nunca digo os nomes verdadeiros."
 
 msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
-msgstr "Qian Jingshou tem só para ele o canto da janela. À mão, três requerimentos em branco, em ordem de espessura do papel. Faz tempo que o chá esfriou.\n"
+msgstr "O despachante Qian tem só para ele o canto da janela. À mão, três requerimentos em branco, em ordem de espessura do papel. Faz tempo que o chá esfriou.\n"
 
 msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
-msgstr "Qian Jingshou seca com a manga uma gota de chá na beira de um requerimento.\n"
+msgstr "O despachante Qian seca com a manga uma gota de chá na beira de um requerimento.\n"
 
 msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
 msgstr "Estudante imperial por doação, insígnia de oitavo grau, oficial de seção. Soa bonito e nem precisa ir à repartição."
@@ -49130,7 +49130,7 @@ msgid "邵醒木 · 听书"
 msgstr "Shao Xingmu · ouvir histórias"
 
 msgid "钱经手 · 捐官"
-msgstr "Qian Jingshou · comprar um título"
+msgstr "despachante Qian · comprar um título"
 
 msgid "茶客 · 搭话"
 msgstr "freguês da casa de chá · puxar conversa"
@@ -53674,7 +53674,7 @@ msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上�
 msgstr "$N{:o} baixa a mão como se ouvisse um sino tocar ao longe, e a mente se aquieta: o que {N:te|o|a} prendia se desfaz."
 
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
-msgstr "Só quando um inimigo mantém você sob domínio (desequilíbrio por golpe pesado, selo ou feitiço que prende): gasta {cost} de Energia espiritual e corta {beats} turnos ocupados; se faltarem menos de {beats}, você se solta na hora. Não gasta turno. Uma vez por luta. Não encurta os turnos ocupados dos seus próprios golpes"
+msgstr "Só quando um inimigo mantém você sob domínio (desequilíbrio por golpe pesado, selo ou aprisionamento): gasta {cost} de Energia espiritual e corta {beats} turnos ocupados; se faltarem menos de {beats}, você se solta na hora. Não gasta turno. Uma vez por luta. Não encurta os turnos ocupados dos seus próprios golpes"
 
 msgid "孤亭剑泣"
 msgstr "A Espada Chora no Pavilhão Solitário"
@@ -53755,7 +53755,7 @@ msgid "铜钱挡住了南来的月光，西厅的珠光还在。"
 msgstr "A moeda barrou o luar que vinha do sul. A luz da pérola do salão oeste continuou."
 
 msgid "再在蒲团入座，顺着留下的光调整坐向。"
-msgstr "Sentar-se de novo nas almofadas e mudar a posição delas conforme a luz que restou."
+msgstr "Sentar-se de novo nas almofadas e se posicionar conforme a luz que restou."
 
 msgid "石壁上只剩一道影子。"
 msgstr "Na parede de pedra só restou uma sombra."
@@ -53830,7 +53830,7 @@ msgid "再叫一声。"
 msgstr "Chame de novo."
 
 msgid "弟子只想练功。"
-msgstr "Eu só quero treinar."
+msgstr "Eu só quero treinar, tia."
 
 msgid "好。山门无事。你把这四个字送回来。"
 msgstr "Muito bem. 'Tudo calmo no portão.' Mande de volta essas quatro palavras."
@@ -53920,7 +53920,7 @@ msgid "满堂都在等这一印。你暗中回哪一句？"
 msgstr "O salão inteiro espera por esse selo. O que você responde em segredo?"
 
 msgid "弟子谨遵教诲。"
-msgstr "Seguirei seus ensinamentos à risca."
+msgstr "Seguirei seus ensinamentos à risca, tia."
 
 msgid "朱印落下。她双手将验功簿递给你，郑重还了半礼。\n"
 msgstr "O selo vermelho desce. Com as duas mãos, ela te entrega o registro de provas e, solene, retribui com meia reverência.\n"
@@ -54010,7 +54010,7 @@ msgid "那可好，往后谁也不必多等。"
 msgstr "Que bom. Daqui em diante, ninguém vai precisar esperar demais."
 
 msgid "轻轻合在她掌心。"
-msgstr "Fecha a mão dela sobre a moeda, de leve."
+msgstr "Fecha a moeda, de leve, na palma da mão dela."
 
 msgid "她没再问，手也没有松开。\n"
 msgstr "Ela não pergunta mais nada. Também não solta a mão.\n"
@@ -54319,7 +54319,7 @@ msgid "龙若法王望向你。"
 msgstr "O Rei do Dharma Longruo olha para você."
 
 msgid "弟子尚有一念未能放下。"
-msgstr "Ainda há um pensamento que não consigo largar."
+msgstr "Ainda há um pensamento que não consigo largar, Shifu."
 
 msgid "肯认这一念，便还有得学。"
 msgstr "Quem admite esse pensamento ainda tem o que aprender."
@@ -54355,7 +54355,7 @@ msgid "她屈指封住你腕脉。你不去争那一扣，手腕已随钟槌荡�
 msgstr "Ela dobra os dedos e prende o seu pulso. Você não luta contra a pegada: sua mão já vai solta, levada pelo malho. O sino da manhã ressoa por todo o Bairro Estrangeiro.\n"
 
 msgid "这叫止念。让他封住你一时，莫再替他多困自己一刻。"
-msgstr "Isto se chama 'Aquietar a mente'. Deixe que ele te prenda por um instante, mas não se prenda por conta própria, no lugar dele, nem um momento a mais."
+msgstr "Isto se chama 'Aquietar a mente'. Deixe que ele te prenda por um instante. Mas não seja você a se prender, no lugar dele, nem por mais um momento."
 
 msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的。一场架里，钟只响一回。"
 msgstr "Espere que ele te prenda e só então desperte esse pensamento. Se você o desperta antes, o pensamento é vazio. Em uma luta, o sino só toca uma vez."
