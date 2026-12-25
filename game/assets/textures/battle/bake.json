@@ -30,6 +30,18 @@
 				"es2:adm/daemons/weapond/slam"
 			]
 		},
+		"cloudstaff": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/cloudstaff/tian-guang-zha-xian",
+				"es2:daemon/skill/cloudstaff/yu-hou-chu-qing",
+				"es2:daemon/skill/cloudstaff/fu-yun-xie-yi",
+				"es2:daemon/skill/cloudstaff/you-long-chuan-yun",
+				"perform:rest_cloud",
+				"perform:linger_cloud"
+			]
+		},
 		"fonxansword": {
 			"cell": 28,
 			"columns": 8,
@@ -65,6 +77,16 @@
 				"exert:regenerate": "e0b03c",
 				"exert:heal": "d9a441"
 			}
+		},
+		"jingang-staff": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/jingang-staff/tian-guang-zha-xian",
+				"es2:daemon/skill/jingang-staff/yu-hou-chu-qing",
+				"es2:daemon/skill/jingang-staff/fu-yun-xie-yi",
+				"es2:daemon/skill/jingang-staff/you-long-chuan-yun"
+			]
 		},
 		"kinds": {
 			"cell": 28,
@@ -155,6 +177,51 @@
 				"sign:condition.ice": "8fc4e8",
 				"sign:condition.bandaged": "c9b27c"
 			}
+		},
+		"snowwhip": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/snowwhip/han-feng-qi-xi",
+				"es2:daemon/skill/snowwhip/man-tian-fei-xue",
+				"es2:daemon/skill/snowwhip/xue-hua-pian-pian",
+				"es2:daemon/skill/snowwhip/ji-xue-san-chi",
+				"es2:daemon/skill/snowwhip/kuang-feng-zhou-xue",
+				"es2:daemon/skill/snowwhip/feng-xue-jiao-jia",
+				"perform:gather_snow",
+				"perform:draw_silk",
+				"perform:retract"
+			]
+		},
+		"spicyclaw": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/spicyclaw/du-long-pu-zhou",
+				"es2:daemon/skill/spicyclaw/cuan-guo-shou",
+				"es2:daemon/skill/spicyclaw/cuo-hui-shou",
+				"es2:daemon/skill/spicyclaw/qing-she-shi-duan-jin",
+				"es2:daemon/skill/spicyclaw/liang-shang-jun-zi",
+				"es2:daemon/skill/spicyclaw/bo-cao-xun-lv",
+				"es2:daemon/skill/spicyclaw/sui-gun-shang-shen",
+				"perform:untie",
+				"perform:moor"
+			]
+		},
+		"spring-blade": {
+			"cell": 28,
+			"columns": 8,
+			"pictures": [
+				"es2:daemon/skill/spring-blade/chun-feng-fu-ren-zui",
+				"es2:daemon/skill/spring-blade/yuan-shan-ban-ren-chi",
+				"es2:daemon/skill/spring-blade/fei-hua-zhu-ren-xiang",
+				"es2:daemon/skill/spring-blade/liu-ye-sui-ren-xiao",
+				"es2:daemon/skill/spring-blade/qian-ying-re-ren-lian",
+				"es2:daemon/skill/spring-blade/lu-xue-sui-ren-ying",
+				"es2:daemon/skill/spring-blade/cai-die-zhuo-ren-yi",
+				"perform:longpavilion",
+				"perform:lonelylamp"
+			]
 		}
 	}
 }

@@ -13,8 +13,7 @@ var failures: Array[String] = []
 ## on no list fails, so does a listed thing that has its picture, and each list's length is
 ## pinned where it is checked, so a list cannot grow without that number being raised too.
 const ARTS_WAITING: Array[StringName] = [
-	&"spring-blade", &"scratching", &"celestrike", &"six-chaos-sword", &"jingang-staff", &"cloudstaff",
-	&"tenderzhi", &"snowwhip", &"snowshade-sword", &"mystsword", &"spicyclaw", &"shortsong-blade",
+	&"scratching", &"celestrike", &"six-chaos-sword", &"tenderzhi", &"snowshade-sword", &"mystsword", &"shortsong-blade",
 	&"bloodystrike", &"black-flame-lash", &"palace-blade", &"guanbei-saber", &"shield-sword", &"ghost-hat-sword",
 ]
 ## The beasts' moves, by beast.c's verb (`default`: the blow of a beast that has none).
@@ -22,8 +21,7 @@ const BEASTS_WAITING: Array[StringName] = [&"bite", &"claw", &"hoof", &"poke", &
 ## The 绝招, 运功, 法术, 符 and 神通 not drawn yet.
 const SPECIALS_WAITING: Dictionary[String, Array] = {
 	BattlePictures.PERFORM: [
-		&"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp", &"untie", &"moor", &"spread",
-		&"wait_tide", &"wait_moon", &"furl", &"rest_cloud", &"linger_cloud", &"gather_snow", &"draw_silk", &"retract",
+		&"hasten", &"backstroke", &"hiddenstroke", &"spread", &"wait_tide", &"wait_moon", &"furl",
 	],
 	BattlePictures.EXERT: [
 		&"lifeheal", &"concentrate", &"powerup", &"powerfade", &"roar", &"focused_roar", &"chillgaze",
@@ -72,6 +70,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_basic_moves_are_drawn()
 	_test_beasts_are_drawn_or_waiting()
 	_test_arts_are_drawn_or_waiting()
+	_test_the_two_staff_arts_share_their_pictures()
 	_test_specials_are_drawn_or_waiting()
 	_test_what_waits_shows_its_basic_skill()
 	_test_signs_cover_the_rules()
@@ -212,8 +211,20 @@ func _test_arts_are_drawn_or_waiting() -> void:
 	_check(drawn_but_listed.is_empty(), "an art that is drawn comes off ARTS_WAITING: %s" % [drawn_but_listed])
 	var gone: Array = ARTS_WAITING.filter(func(id: StringName) -> bool: return id not in arts)
 	_check(gone.is_empty(), "ARTS_WAITING names arts the game has: %s" % [gone])
-	_check(drawn == 12 and moves - drawn == 104, "封山剑法 and 柳家拳 are drawn, %d moves of %d (104 wait)" % [drawn, moves])
-	_check(ARTS_WAITING.size() == 18, "18 arts wait (the number only falls): %d" % ARTS_WAITING.size())
+	_check(drawn == 40 and moves - drawn == 76, "7 arts are drawn, %d moves of %d (76 wait)" % [drawn, moves])
+	_check(ARTS_WAITING.size() == 13, "13 arts wait (the number only falls): %d" % ARTS_WAITING.size())
+
+
+## 金刚杖法 and 流云杖法 have the same four moves, name for name (jingang-staff.c, cloudstaff.c):
+## one picture each, so a stroke changed in one source is changed in the other.
+func _test_the_two_staff_arts_share_their_pictures() -> void:
+	var apart: Array[String] = []
+	var cloud: Array[CombatActionDefinition] = _moves_of(GameContent.catalog().skill(&"cloudstaff"))
+	for action: CombatActionDefinition in cloud:
+		var twin := StringName(String(action.action_id).replace("/cloudstaff/", "/jingang-staff/"))
+		if not _pictures.has(twin) or _pictures.image(twin, _inks()).get_data() != _pictures.image(action.action_id, _inks()).get_data():
+			apart.append(action.display_name)
+	_check(cloud.size() == 4 and apart.is_empty(), "金刚杖法's moves show 流云杖法's pictures: %s" % [apart])
 
 
 func _test_specials_are_drawn_or_waiting() -> void:
@@ -235,7 +246,7 @@ func _test_specials_are_drawn_or_waiting() -> void:
 	var waits: int = 0
 	for group: String in SPECIALS_WAITING:
 		waits += SPECIALS_WAITING[group].size()
-	_check(waits == 37, "37 specials wait (the number only falls): %d" % waits)
+	_check(waits == 28, "28 specials wait (the number only falls): %d" % waits)
 	for group: String in sources:
 		var waiting: Array = SPECIALS_WAITING.get(group, [])
 		var undrawn: Array[String] = []
@@ -346,7 +357,7 @@ func _test_the_sample_sheets_show_every_picture(tree: SceneTree) -> void:
 			# a sign nobody named would show the tail of its id
 			if String(entry["name"]).is_empty() or String(entry["name"]).contains("."):
 				unnamed.append(String(entry["id"]))
-	_check(titles == ["基本招式", "柳家拳", "封山剑法", "运功", "通用牌", "小图标"], "a sheet for the basic moves, each art that is drawn, the 运功 that are, the stand-in tiles, the signs: %s" % [titles])
+	_check(titles == ["基本招式", "柳家拳", "春风快意刀", "封山剑法", "金刚杖法", "流云杖法", "寒雪鞭法", "油流麻香手", "运功", "通用牌", "小图标"], "a sheet for the basic moves, each art that is drawn, the 运功 that are, the stand-in tiles, the signs: %s" % [titles])
 	_check(shown.size() == _pictures.ids().size(), "every picture is on a sheet: %d of %d" % [shown.size(), _pictures.ids().size()])
 	_check(unnamed.is_empty(), "every picture stands under its name: %s" % [unnamed])
 	sheets.call("turn", 1)
