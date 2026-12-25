@@ -53552,7 +53552,7 @@ msgid "亭栏 · 听风"
 msgstr "barandilla · escuchar el viento"
 
 msgid "虹谷石台"
-msgstr "Garganta del Arcoíris"
+msgstr "Terraza de piedra de la Garganta del Arcoíris"
 
 msgid "验功簿 · 验啸"
 msgstr "registro de pruebas · probar el rugido"
@@ -53561,7 +53561,7 @@ msgid "你要对谁施展「束啸」？"
 msgstr "¿Contra quién quieres usar \"Rugido dirigido\"?"
 
 msgid "$N将啸声束成一线，直送入$n耳中。"
-msgstr "$N{:el} {N:concentras|concentra} el rugido en un solo hilo y lo {N:lanzas|lanza} directo {n:a tu oído|al oído de $n{:el}}."
+msgstr "$N{:el} {N:estrechas|estrecha} el rugido hasta dejarlo en un hilo y lo {N:lanzas|lanza} directo {n:a tu oído|al oído de $n{:el}}."
 
 msgid "$N凝神守住了这一声。"
 msgstr "$N{:el} {N:concentras|concentra} la mente y {N:resistes|resiste} el rugido."
@@ -53582,13 +53582,13 @@ msgid "没有人制住你，不必起念。"
 msgstr "Nadie te tiene bajo su control; no hace falta aquietar la mente."
 
 msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制松了大半。"
-msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana y {N:se te|se le} aquieta el corazón: la traba que {N:te|lo|la} sujetaba cede casi por completo."
+msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana; {N:se te|se le} aquieta el corazón y la traba que {N:te|lo|la} sujetaba cede casi por completo."
 
 msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制脱开了。"
-msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana y {N:se te|se le} aquieta el corazón: la traba que {N:te|lo|la} sujetaba se suelta."
+msgstr "$N{:el} {N:bajas|baja} la mano como si {N:oyeras|oyera} una campanada lejana; {N:se te|se le} aquieta el corazón y la traba que {N:te|lo|la} sujetaba se suelta."
 
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
-msgstr "Solo sirve cuando un enemigo te tiene bajo su control (un golpe pesado te hizo perder el equilibrio, te sellaron o te atraparon): gasta {cost} de Poder místico y te quita {beats} {#:turno ocupado|turnos ocupados}; si te quedaban menos de {beats}, te libera en el acto. No gasta turno; una vez por combate; no deshace los turnos ocupados que dejan tus propias técnicas"
+msgstr "Solo sirve cuando un enemigo te tiene bajo su control (un golpe pesado te hizo perder el equilibrio, te sellaron o te atraparon): gasta {cost} de Poder místico y te ahorra {beats} {#:turno ocupado|turnos ocupados}; si te quedaban menos de {beats}, te libera en el acto. No gasta turno; una vez por combate; no acorta los turnos ocupados que dejan tus propias técnicas"
 
 msgid "孤亭剑泣"
 msgstr "La espada llora sola"
@@ -53657,7 +53657,7 @@ msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个�
 msgstr "Juechenzi medita en la sala oeste. Al lado hay dos cojines, y Xie Zhaowei quiere que escondas las sombras de dos personas en una sola."
 
 msgid "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。"
-msgstr "Al anochecer, sentarse en los cojines del lado sur de la cámara de piedra del este. De día también se puede esperar junto a ellos hasta que anochezca."
+msgstr "Al anochecer, sentarse en los cojines del lado sur de la cámara de piedra oriental. De día también se puede esperar junto a ellos hasta que anochezca."
 
 msgid "月光与珠光各照一道影子。她教你先分清光从哪儿来。"
 msgstr "La luna y la perla dan cada una su sombra. Ella te enseñó a distinguir, antes que nada, de dónde viene la luz."
@@ -53765,7 +53765,7 @@ msgid "他们听不见。你也试试。看绡角，风把它往碑上送。碑�
 msgstr "Ellos no lo oyen. Inténtalo tú también. Mira la punta de la gasa: el viento la lleva hacia la estela. La estela devuelve el eco; espera a que la gasa caiga y recoge el final de la voz."
 
 msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。"
-msgstr "El rango es cuenta del salón principal; fuera de él, yo no la llevo. En este templete, llámame tía y basta."
+msgstr "El rango se cuenta en el salón principal; fuera de él, yo no llevo la cuenta. En este templete, llámame tía y basta."
 
 msgid "她背过身去。怎样把一声「师叔」送到她耳边？"
 msgstr "Se vuelve de espaldas. ¿Cómo haces llegar un \"tía\" a su oído?"
@@ -53780,7 +53780,7 @@ msgid "你这一声，倒替我多收了两个师侄。再听。"
 msgstr "Con esa voz me conseguiste dos sobrinos más. Escucha otra vez."
 
 msgid "待风歇，向她收住尾音"
-msgstr "Esperar a que el viento ceda y recoger hacia ella el final de la voz"
+msgstr "Esperar a que amaine el viento y recoger la voz hacia ella"
 
 msgid "绡角一垂，你将最后一丝气收回丹田。两盏灯照旧向前，只有她偏了偏头。\n"
 msgstr "Cae la gasa y devuelves al dantian el último hilo de aliento. Los dos faroles siguen su camino; solo ella ladea la cabeza.\n"
@@ -53969,7 +53969,7 @@ msgid "谢照微用足尖按住铜钱。过了许久，门外才传来一声「�
 msgstr "Xie Zhaowei sujeta la moneda con la punta del pie. Pasa un buen rato hasta que afuera se oye: \"Mm.\"\n"
 
 msgid "你倒真能坐得住。今夜，我还在这儿。"
-msgstr "De verdad sabes estarte sin moverte. Esta noche estaré aquí otra vez."
+msgstr "De verdad que aguantas sin moverte. Esta noche estaré aquí otra vez."
 
 msgid "起身撤阵。"
 msgstr "Levantarte y deshacer la formación."
@@ -54119,28 +54119,28 @@ msgid "石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许�
 msgstr "Al sur de la cámara de piedra hay dos cojines. Entre la enea quedó la marca redonda de una moneda. Quizá puedas preguntarle a Xie Zhaowei por \"El centro de la formación\".\n"
 
 msgid "四面的黑幡被扯下来，堆在墙角。\n"
-msgstr "Los estandartes negros de los cuatro lados están arrancados y amontonados en un rincón.\n"
+msgstr "Los estandartes negros de los cuatro lados han sido arrancados y amontonados en un rincón.\n"
 
 msgid "四面黑幡垂地，没有人收。\n"
-msgstr "Por los cuatro lados cuelgan estandartes negros hasta el suelo. Nadie los ha recogido.\n"
+msgstr "Los estandartes negros cuelgan hasta el suelo por los cuatro lados, y nadie los recoge.\n"
 
 msgid "四面黑幡垂地。\n"
-msgstr "Por los cuatro lados cuelgan estandartes negros hasta el suelo.\n"
+msgstr "Los estandartes negros cuelgan hasta el suelo por los cuatro lados.\n"
 
 msgid "院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
 msgstr "En el centro del patio, el incensario de hierro negro está volcado, con la ceniza regada por el suelo y huellas de botas por todas partes.\n"
 
 msgid "院当中一只黑铁香炉，炉是冷的。\n"
-msgstr "En el centro del patio, un incensario de hierro negro. Está frío.\n"
+msgstr "En el centro del patio, un incensario de hierro negro, frío.\n"
 
 msgid "正中那张乌黑的长案被掀翻了，案上的黑皮经书不见了。\n"
-msgstr "La larga mesa negra del centro está volcada, y el libro de cubierta negra que había encima ha desaparecido.\n"
+msgstr "La larga mesa negra del centro está volcada y el libro de cubierta negra que había encima ha desaparecido.\n"
 
 msgid "正中一张乌黑的长案，案上那卷黑皮经书合上了。\n"
 msgstr "En el centro, una larga mesa negra, y encima el libro de cubierta negra está cerrado.\n"
 
 msgid "正中一张乌黑的长案，案上空了。\n"
-msgstr "En el centro, una larga mesa negra. Encima no queda nada.\n"
+msgstr "En el centro, una larga mesa negra, vacía.\n"
 
 msgid "正中一座三足的铜丹炉，炉火熄了，炉膛里只剩一层青灰。\n"
 msgstr "En el centro, un horno de elixires de bronce de tres patas, con el fuego apagado y solo una capa de ceniza azulada en la caldera.\n"
@@ -54167,7 +54167,7 @@ msgid "寂识？这第八识，老衲也要请教你师姑。寂莲跟我在天�
 msgstr "¿Percepción silenciosa? Sobre esta octava conciencia, hasta este viejo monje tendría que consultar a tu tía. Jilian y yo aprendimos el Dharma en la India con el mismo Shifu; en doctrina, ella está por encima de mí."
 
 msgid "论规矩，她比我少。她说，你若来问，就去敲院角那口钟。"
-msgstr "En materia de reglas, tiene menos que yo. Dijo que, si venías a preguntar, fueras a tocar la campana del rincón."
+msgstr "En cuanto a reglas, ella guarda menos que yo. Dijo que, si venías a preguntar, fueras a tocar la campana del rincón."
 
 msgid "铜钟"
 msgstr "Campana de bronce"
@@ -54275,7 +54275,7 @@ msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的�
 msgstr "Espera a que te haya atrapado, y solo entonces aquieta la mente. Si lo haces antes de que la traba caiga, será en vano. En cada pelea, la campana suena una sola vez."
 
 msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
-msgstr "Comprendiste \"Percepción silenciosa · Mente quieta\". Con el Poder de las ocho conciencias activado, sirve en combate solo cuando alguien te tiene bajo su control: gasta 50 de Poder místico y te quita 2 turnos ocupados. No gasta turno; una vez por combate.\n"
+msgstr "Comprendiste \"Percepción silenciosa · Mente quieta\". Con el Poder de las ocho conciencias activado, sirve en combate solo cuando alguien te tiene bajo su control: gasta 50 de Poder místico y te ahorra 2 turnos ocupados. No gasta turno; una vez por combate.\n"
 
 msgid "等师父与师姑都回院中，再来撞钟。\n"
 msgstr "Cuando tu Shifu y tu tía estén de vuelta en el patio, ven a tocar la campana.\n"
@@ -54455,7 +54455,7 @@ msgid "她就站在蒲团边，指尖轻叩着一颗空心的铜珠。\n"
 msgstr "Ella está justo al lado del cojín, dando golpecitos con la yema a una cuenta hueca de bronce.\n"
 
 msgid "看便看了。佛祖又没叫你瞎了眼。再试一次。"
-msgstr "Si miraste, miraste. Buda nunca te mandó quedarte sin ojos. Inténtalo otra vez."
+msgstr "Si miraste, miraste. Buda nunca te pidió que te sacaras los ojos. Inténtalo otra vez."
 
 msgid "东边的蒲团上还留着檀香。殿外就是日陀罗寺的铜钟。\n"
 msgstr "El cojín del este aún guarda olor a sándalo. Fuera del salón está la campana de bronce del Templo Ritola.\n"
@@ -54479,7 +54479,7 @@ msgid "龙若"
 msgstr "Longruo"
 
 msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
-msgstr "El día que partió hacia el este por el mar no llevaba más que un cuenco. Me burlé de él: del otro lado no hay ni un baniano, ¿dónde te vas a sentar a meditar? Y ya ves: la rama que plantó alguien que llegó antes ya había echado raíces por él."
+msgstr "El día que partió hacia el este por el mar no llevaba más que un cuenco. Me reí de él: al otro lado no hay ni un baniano, ¿dónde te vas a sentar a meditar? Y ya ves: la rama que plantó quien llegó antes ya había echado raíces por él."
 
 msgid "听见也好，听不见也好。下一招，手里该有余地了。"
 msgstr "Que la oigas o que no la oigas, está bien. Para el próximo golpe, ya tendrás margen en la mano."
@@ -54554,7 +54554,7 @@ msgid "想好了，去南边的蒲团上坐下，答我。"
 msgstr "Cuando lo hayas pensado, siéntate en los cojines del sur y respóndeme."
 
 msgid "我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"
-msgstr "A los dieciséis ya leía el feng shui para otros. Cuando murió mi marido, vine con esta brújula hasta Aldea Piedra Azul, y solo entonces entré de discípula. En un soplo pasaron diecinueve años, y Liaochen, cuando me ve, todavía tiene que llamarme hermana menor."
+msgstr "A los dieciséis ya leía el feng shui para otros. Cuando murió mi marido, vine con esta brújula hasta Aldea Piedra Azul, y solo entonces entré de discípula. Pasaron diecinueve años en un soplo, y Liaochen todavía tiene que llamarme hermana menor cuando me ve."
 
 msgid "罗盘"
 msgstr "Brújula"
@@ -54569,7 +54569,7 @@ msgid "天邪派第十五代弟子"
 msgstr "Discípula de la 15.ª generación de la Escuela Rebelde"
 
 msgid "裴令仪掌了二十余年刑堂，交了执法使的印，如今只替门里考校弟子。暗绛袍，乌金带，鬓边已有几缕银丝。她托着一方验功用的朱印，抬眼时，正厅里便静了。\n"
-msgstr "Pei Lingyi dirigió más de veinte años la sala de castigos. Entregó el sello de Ejecutora y hoy solo examina a los discípulos de la escuela. Túnica carmesí oscuro, cinturón negro y oro, unas hebras de plata en las sienes. Sostiene en la palma el sello rojo de las pruebas; cuando alza la vista, el salón principal calla.\n"
+msgstr "Pei Lingyi dirigió más de veinte años la sala de castigos. Entregó el sello de Ejecutora y hoy solo examina a los discípulos de la escuela. Túnica carmesí oscuro, cinturón negro y oro, unas hebras de plata en las sienes. Sostiene en la palma el sello rojo de las pruebas; cuando alza la vista, el salón principal se queda en silencio.\n"
 
 msgid "在刑堂动手？先把门规背一遍。"
 msgstr "¿Pelear en la sala de castigos? Primero recita las reglas de la escuela."
@@ -54611,22 +54611,22 @@ msgid "入夜去葬剑亭，碑东的亭栏边等我。只准你一个人来。"
 msgstr "Al anochecer, espérame en el Templete de la Tumba de Espadas, junto a la barandilla, al este de la estela. Ven sin compañía."
 
 msgid "寂莲卸了金饰，一幅薄纱从左肩斜斜绕下，收在胯旁。最后一串檀珠滑到指尖，她也不去戴回，任它随着呼吸轻晃。\n"
-msgstr "Jilian se ha quitado los adornos de oro; una gasa fina le baja en diagonal desde el hombro izquierdo y se recoge junto a la cadera. El último rosario de sándalo le ha resbalado hasta la punta de los dedos; ella no se lo vuelve a poner y lo deja mecerse con su aliento.\n"
+msgstr "Jilian se ha quitado los adornos de oro; una gasa fina le baja en diagonal desde el hombro izquierdo y se recoge junto a la cadera. El último rosario de sándalo le ha resbalado hasta la punta de los dedos; ella no se lo vuelve a poner y lo deja mecerse con su respiración.\n"
 
 msgid "寂莲侧耳背立，手指轻搭在铜钟的乳钉之间。肩背一动，月光便沿着薄纱的边滑了下去。她闭着眼，唇边却有一点笑。\n"
 msgstr "Jilian, de espaldas, aguza el oído, con los dedos posados entre los clavos de adorno de la campana. A un movimiento de sus hombros, la luz de la luna se desliza por el borde de la gasa. Tiene los ojos cerrados y, sin embargo, un asomo de sonrisa en los labios.\n"
 
 msgid "谢照微赤足立在蒲团旁，一手拢起湿发，一手垂着铜罗盘。浅青薄绢系在左胯，发梢的水滴落在盘上。你瞧见她眼下那颗小痣，才发现她也一直瞧着你。\n"
-msgstr "Xie Zhaowei está descalza junto a los cojines: con una mano se recoge el cabello mojado y de la otra le cuelga la brújula de bronce. Lleva una seda fina, verde claro, anudada en la cadera izquierda; de la punta del cabello caen gotas sobre la brújula. Al fijarte en el lunar que tiene bajo el ojo, descubres que ella tampoco ha dejado de mirarte.\n"
+msgstr "Xie Zhaowei está descalza junto a los cojines: con una mano se recoge el cabello mojado y de la otra le cuelga la brújula de bronce. Lleva una seda fina, verde claro, anudada en la cadera izquierda; de la punta del cabello caen gotas sobre la brújula. Al fijarte en el lunar que tiene bajo el ojo, descubres que ella tampoco te quita los ojos de encima.\n"
 
 msgid "谢照微背身并起两指，在空中慢慢画了个圆。她一转腰，长发和浅青绢角便跟着荡开。指尖还差一寸才合拢，她却偏过头来，似笑非笑地等你接手。\n"
-msgstr "De espaldas, Xie Zhaowei junta dos dedos y traza despacio un círculo en el aire. Al girar la cintura, la cabellera y la punta de la seda verde claro se abren con ella. Le falta una pulgada para cerrar el círculo cuando ladea la cabeza y, con media sonrisa, espera a que lo termines tú.\n"
+msgstr "De espaldas, Xie Zhaowei junta dos dedos y traza despacio un círculo en el aire. Al girar la cintura, la cabellera y la punta de la seda verde claro se abren con ella. Le falta una pulgada para cerrar el círculo cuando ladea la cabeza y, con media sonrisa, espera a que lo cierres tú.\n"
 
 msgid "裴令仪倚着亭栏，抬手将鬓发挽到耳后。一幅银灰薄绡斜斜系在腰侧，风从绡底穿过。她静静等着，仿佛你连心跳都该收住。\n"
-msgstr "Apoyada en la barandilla, Pei Lingyi se recoge un mechón detrás de la oreja. Lleva una gasa gris plata anudada en diagonal a la cintura, y el viento pasa por debajo. Espera en silencio, como si tuvieras que contener hasta los latidos.\n"
+msgstr "Apoyada en la barandilla, Pei Lingyi se recoge un mechón detrás de la oreja. Lleva una gasa gris plata anudada en diagonal a la cintura, y el viento pasa por debajo. Espera en silencio, como si tuvieras que acallar hasta los latidos.\n"
 
 msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
 msgstr "Pei Lingyi, de espaldas, apoya las manos en la barandilla de piedra, con los hombros abiertos. La cabellera y la gasa se alzan a la vez; ladea apenas la cabeza y el arete de jade verde deja de moverse.\n"
 
 msgid "兵部 · 修官道 · 闲人免进"
-msgstr "Ministerio de Guerra · Obras del camino real · Prohibido el paso"
+msgstr "Ministerio de Guerra · camino real · prohibido el paso a curiosos"
