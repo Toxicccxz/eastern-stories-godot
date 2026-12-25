@@ -54825,4 +54825,4 @@ msgid "虹谷石台"
 msgstr "Rainbow Gorge Stone Terrace"
 
 msgid "兵部 · 修官道 · 闲人免进"
-msgstr "Ministry of War · Road Building · Keep Out"
+msgstr "Ministry of War · Official Road Works · No Idlers"
