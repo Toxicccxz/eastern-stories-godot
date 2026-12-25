@@ -41,6 +41,8 @@ class Mark extends RefCounted:
 	var owed_at: float = -1.0
 	var came_at: float = -9.0
 	var order: int = 0
+	## How far its bar was raised clear of another's (dots): a thread ties it to its head.
+	var lifted: float = 0.0
 	var hit: Hit
 
 	func hostile() -> bool:
@@ -257,6 +259,12 @@ static func _gone(mark: Mark) -> bool:
 	return mark.value.knockout == null and (mark.value.life_status == CombatSliceLifeStatus.Value.DEAD or mark.value.threshold == CharacterState.LifeThreshold.DEAD)
 
 
+## How far under the middle of a bar the point is that the large seal of the one aimed at hangs
+## over (BattleHudLayer's `head`): the seal stands on the bar.
+func seal_drop() -> float:
+	return _n("seal_drop", 2.0)
+
+
 func _bar_size() -> Vector2:
 	var size_px: Array = numbers().get("bar", [84.0, 9.0])
 	return Vector2(float(size_px[0]), float(size_px[1]))
@@ -298,6 +306,7 @@ func _place() -> void:
 		while tries < 6 and settled.any(func(other: Rect2) -> bool: return other.intersects(box)):
 			box.position.y -= bar.y + 8.0 * k
 			tries += 1
+		mark.lifted = (mark.at.y - box.get_center().y) / k
 		mark.at = box.get_center()
 		settled.append(box)
 		# The pointer's: the bar and the body under it.
@@ -386,6 +395,10 @@ func _draw_bar(mark: Mark) -> void:
 		if not current and not quiet and not value.beat_plan_tags.is_empty():
 			var face: Array = BattleHud.seal_face(value)
 			stamp(Vector2(-bar.x * 0.5 - 14.0, 0.0), 20.0, face[3], String(face[1]) if worded() else "", 14, face[2], 0.0, 1.0, come)
+	if mark.lifted > 1.0:
+		# Raised clear of another's bar: a thread down to whose it is.
+		draw_line(Vector2(0.0, bar.y * 0.5 + 2.0), Vector2(0.0, mark.lifted + 2.0), Color(INKED, 0.85 * come), 2.0)
+		draw_rect(Rect2(-2.0, mark.lifted, 4.0, 4.0), Color(INKED, come))
 	if mark.order > 0 and not held:
 		_order(Vector2(bar.x * 0.5 + 15.0, 0.0), mark.order, 8.0, 11)
 	if mark.id == _planned and not current:

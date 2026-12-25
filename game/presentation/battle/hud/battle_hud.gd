@@ -480,6 +480,10 @@ func _feet_of(id: StringName) -> Variant:
 func _place_heads() -> void:
 	_my_head = _head_of(_projection.player_id)
 	var head: Variant = _head_of(_foe_id)
+	var bar: BattleHudCrowd.Mark = crowd.mark_of(_foe_id) if crowd.crowded() else null
+	if head != null and bar != null and bar.seen:
+		# 群战: their bar hangs close over their hair; the seal stands on the bar.
+		head = bar.at + Vector2(0.0, crowd.seal_drop() * k)
 	for sheet: BattleHudLayer in [under, over]:
 		sheet.head_shown = head != null
 		if head != null:

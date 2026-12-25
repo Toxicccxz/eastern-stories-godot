@@ -262,9 +262,9 @@
 		"lag_ms": 400,
 		"flight_ms": 720,
 		"crowd": {
-			"_comment": "战斗界面重做 包 4: a fight of more than two (BattleHudCrowd), in the plates' 1280×720 dots. bar: the thin stroke of 气 over each of the other side's heads [wide, tall]; bar_rise how far over the head's point it hangs; body_wide how wide the place under it that takes the pointer (a click makes them the target), body_low how thick that place is round one lying. ally_at: where the first small face of those beside the player stands, under the player's plate; ally_face its side, ally_step from one to the next. my_order_at: where the player's own place in the round's order stands, by their face.",
+			"_comment": "战斗界面重做 包 4: a fight of more than two (BattleHudCrowd), in the plates' 1280×720 dots. bar: the thin stroke of 气 over each of the other side's heads [wide, tall]; bar_rise how far over the head's point it hangs (the point is head_rise over the feet, where the large seal's foot is: the bar goes under it, close over the hair); seal_drop: in such a fight the large seal of the one aimed at hangs over the point this far under the middle of their bar, so that it stands on the bar; body_wide how wide the place under it that takes the pointer (a click makes them the target), body_low how thick that place is round one lying. ally_at: where the first small face of those beside the player stands, under the player's plate; ally_face its side, ally_step from one to the next. my_order_at: where the player's own place in the round's order stands, by their face.",
 			"bar": [84, 9],
-			"bar_rise": 4,
+			"bar_rise": -24, "seal_drop": 2,
 			"body_wide": 70, "body_low": 44,
 			"ally_at": [14, 166],
 			"ally_face": 44,

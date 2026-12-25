@@ -56,7 +56,7 @@ func _marks(tree: SceneTree) -> void:
 	_check(crowd.crowded() and bars.keys() == [&"n1", &"n2", &"n3"] and crowd.faces().keys() == [&"a1"], "more than two: a bar over each of the other side, a small face for the one beside the player: %s %s" % [bars.keys(), crowd.faces().keys()])
 	_check(hud.foe_id() == &"n1" and bars[&"n1"][1] and not bars[&"n2"][1] and not bars[&"n3"][1], "the gold corners are round the one the right plate shows")
 	var bar: Rect2 = bars[&"n2"][0]
-	_check(is_equal_approx(bar.get_center().x, 860.0) and bar.get_center().y < 280.0 and bar.size.x < 100.0 and bar.size.y < 12.0, "a thin stroke over their head: %s" % bar)
+	_check(is_equal_approx(bar.get_center().x, 860.0) and absf(bar.get_center().y - 280.0) < 40.0 and bar.size.x < 100.0 and bar.size.y < 12.0, "a thin stroke over their head: %s" % bar)
 	_check(crowd.mark_of(&"n1").order == 2 and crowd.mark_of(&"n3").order == 5 and crowd.mark_of(&"a1").order == 3 and crowd._player_order == 1, "each with their place in the round's order of blows")
 	var face: Rect2 = crowd.faces()[&"a1"]
 	_check(face.position.x < 80.0 and face.position.y > 150.0 and face.end.y < 240.0, "the small face stands under the player's plate: %s" % face)
@@ -84,6 +84,7 @@ func _marks(tree: SceneTree) -> void:
 	hud._process(0.016)
 	bars = crowd.bars()
 	_check(not (bars[&"n1"][0] as Rect2).intersects(bars[&"n2"][0]), "one standing behind another: its bar is raised clear: %s %s" % [bars[&"n1"][0], bars[&"n2"][0]])
+	_check(crowd.mark_of(&"n2").lifted > 5.0 and is_zero_approx(crowd.mark_of(&"n1").lifted), "and a thread ties it to its head: %s" % crowd.mark_of(&"n2").lifted)
 	_heads[&"n2"] = Vector2(860, 280)
 	# A blow on one of them: its bar falls when the blow lands on the screen.
 	p.participant(&"n2")._vitality = BattleResourceProjection.new(40, 100, 100) # TEST-ONLY: the next snapshot's 气
@@ -148,6 +149,8 @@ func _fight_of_four(tree: SceneTree) -> void:
 	var p: BattlePresentationProjection = ui.current_projection()
 	_check(crowd.crowded() and p.participants().size() == 4 and hud.foe_id() == p.focused_target_id and ids.has(hud.foe_id()), "four in it: the right plate shows the one aimed at: %s" % hud.foe_id())
 	_check(not hud.target_hints.shown_hints().is_empty() or InputDevices.shared().is_touch(), "the keys that step the target are told: %s" % [hud.target_hints.shown_hints()])
+	var aimed: BattleHudCrowd.Mark = crowd.mark_of(hud.foe_id())
+	_check(aimed != null and aimed.seen and hud.under.head_shown and hud.under.head.distance_to(aimed.at + Vector2(0.0, crowd.seal_drop() * hud.k)) < 2.0 * hud.k, "the large seal of the one aimed at stands on their bar: %s %s" % [hud.under.head, Vector2.ZERO if aimed == null else aimed.at])
 	# A click on another of them: the target, and the plate with it.
 	var other: StringName = ids[(ids.find(hud.foe_id()) + 1) % ids.size()]
 	crowd.mark_of(other).hit.clicked.emit()
