@@ -2,8 +2,8 @@ class_name CultivationEstimate
 extends RefCounted
 
 ## Native (请教一页 三; DECISIONS「打坐的气由游戏挑」): what 打坐, 冥思 or 修行 to a goal comes to,
-## told before it begins (CultivationOffer.estimate()). The formulas draw nothing, so the maximum,
-## the sittings and what they take are the run's own; the time is the average its rests take.
+## told before it begins (CultivationOffer.estimate()). The formulas draw nothing, so the maximum
+## and the sittings are the run's own; the time is the average its rests take.
 
 ## The maximum it comes to, and the current value then.
 var maximum: int = 0

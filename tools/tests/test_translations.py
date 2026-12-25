@@ -153,7 +153,7 @@ class TranslationsTest(unittest.TestCase):
             "not a Japanese kanji form": ("颜违，零票。", "顔違、零票。长"),
             "Chinese punctuation": ("颜违，一票。", "顔違，一票。"),
             "ASCII ...": ("多谢啦.....", "かたじけない..."),
-            "invents the slot": ("{npc}太累了", "{npc}は{item}に疲れ果てた"),
+            "invents the slot": ("{npc}{action}", "{npc}は{action}{mood}"),
             "English grammar mark": ("$N挥拳攻击$n的$l", "$Nは{N:punch|punches}$nの$lを殴る。"),
         }
         for label, entry in cases.items():
