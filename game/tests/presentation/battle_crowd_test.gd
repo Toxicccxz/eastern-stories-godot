@@ -46,7 +46,7 @@ func _marks(tree: SceneTree) -> void:
 	_heads = {&"n1": Vector2(800, 300)}
 	hud.present(_melee([&"n1"], []), flow)
 	hud._process(0.016)
-	_check(not crowd.crowded() and crowd.bars().is_empty() and crowd.faces().is_empty() and not crowd.mark_of(&"n1").hit.visible, "a fight of two: no bar over a head, no small face, nothing to click")
+	_check(not crowd.crowded() and crowd.bars().is_empty() and crowd.faces().is_empty() and crowd.mark_of(&"n1") == null and crowd.get_child_count() == 0, "a fight of two: no bar over a head, no small face, nothing to click")
 	# Three against two.
 	_heads = {&"n1": Vector2(700, 300), &"n2": Vector2(860, 280), &"n3": Vector2(1010, 310), &"a1": Vector2(300, 330)}
 	var p: BattlePresentationProjection = _melee([&"n1", &"n2", &"n3"], [&"a1"])
@@ -85,6 +85,25 @@ func _marks(tree: SceneTree) -> void:
 	bars = crowd.bars()
 	_check(not (bars[&"n1"][0] as Rect2).intersects(bars[&"n2"][0]), "one standing behind another: its bar is raised clear: %s %s" % [bars[&"n1"][0], bars[&"n2"][0]])
 	_check(crowd.mark_of(&"n2").lifted > 5.0 and is_zero_approx(crowd.mark_of(&"n1").lifted), "and a thread ties it to its head: %s" % crowd.mark_of(&"n2").lifted)
+	_check(crowd.seal_box().has_area() and crowd.seal_box().end.y <= (bars[&"n1"][0] as Rect2).position.y + 4.0 and not (bars[&"n2"][0] as Rect2).intersects(crowd.seal_box()), "raised clear of the large seal standing on the bar of the one aimed at, too: %s %s" % [crowd.seal_box(), bars[&"n2"][0]])
+	# Where two of them overlap, the pointer takes the nearer (a real click, through the window).
+	_check(crowd.mark_of(&"n1").hit.get_index() > crowd.mark_of(&"n2").hit.get_index() and crowd.mark_of(&"n1").hit.get_global_rect().intersects(crowd.mark_of(&"n2").hit.get_global_rect()), "the nearer of two that overlap lies over the farther")
+	hud.foe_wanted = &"n3"
+	hud.present(p, flow)
+	hud._process(0.016)
+	asked.clear()
+	var over_both: Vector2 = crowd.mark_of(&"n1").hit.get_global_rect().intersection(crowd.mark_of(&"n2").hit.get_global_rect()).get_center()
+	for down: bool in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = down
+		press.position = over_both
+		press.global_position = over_both
+		tree.root.push_input(press, true)
+	_check(asked == ([&"n1"] as Array[StringName]), "a click where both stand asks for the nearer: %s at %s" % [asked, over_both])
+	hud.foe_wanted = &""
+	hud.present(p, flow)
+	hud._process(0.016)
 	_heads[&"n2"] = Vector2(860, 280)
 	# A blow on one of them: its bar falls when the blow lands on the screen.
 	p.participant(&"n2")._vitality = BattleResourceProjection.new(40, 100, 100) # TEST-ONLY: the next snapshot's 气
@@ -111,10 +130,26 @@ func _marks(tree: SceneTree) -> void:
 	hud.layout()
 	var hints: Rect2 = hud.target_hints.get_global_rect()
 	_check(hud.target_hints.is_visible_in_tree() and hints.position.x > hud.size.x * 0.5 and hints.position.y > 150.0 * hud.k and hints.end.x <= hud.size.x - 20.0 * hud.k, "the stepping keys' hint stands under the other's plate, inside the screen: %s" % hints)
-	# Another fight: nobody of the last one is kept.
-	var next: BattlePresentationProjection = _melee([&"n1", &"n2"], [], {}, &"e2")
+	# The fight over: each bar as it left them (the last blow comes after the last look).
+	crowd.show_final(&"n1", CharacterResourceState.new(12, 100, 100), 0)
+	crowd.show_final(&"n2", CharacterResourceState.new(0, 100, 100), 2)
+	for frame: int in 80:
+		hud._process(0.05)
+	_check(is_equal_approx(crowd.mark_of(&"n1").shown, 12.0) and crowd.bars().has(&"n1") and not crowd.bars().has(&"n2"), "the fight over: the bar falls to what the last blow left, one killed by it wears none: %s %s" % [crowd.mark_of(&"n1").shown, crowd.bars().keys()])
+	# Another fight with the same people: nothing of the last one is kept.
+	# (One who starts it with less 气 than the last one left on their bar is not shown struck.)
+	var next: BattlePresentationProjection = _melee([&"n1", &"n2", &"n3"], [], {}, &"e2")
+	next.participant(&"n1")._vitality = BattleResourceProjection.new(5, 100, 100) # TEST-ONLY: hurt between the two fights
 	hud.present(next, flow)
-	_check(crowd.mark_of(&"a1") == null and crowd.mark_of(&"n3") == null and crowd.mark_of(&"n1").came_at < 0.0, "a new fight: the last one's people are forgotten")
+	hud._process(0.016)
+	_check(crowd.mark_of(&"a1") == null and crowd.mark_of(&"n1").ended < 0 and is_equal_approx(crowd.mark_of(&"n1").shown, 5.0) and is_equal_approx(crowd.mark_of(&"n1").lagged, 5.0) and crowd.bars().has(&"n2") and crowd.mark_of(&"n1").came_at < 0.0, "a new fight: the last one's people are forgotten (their 气 as it is now, no blow shown, nobody arriving): %s %s" % [crowd.mark_of(&"n1").shown, crowd.mark_of(&"n1").lagged])
+	# One who joins a fight of two: the one there from the first does not arrive again.
+	var two: BattlePresentationProjection = _melee([&"n1"], [], {}, &"e3")
+	hud.present(two, flow)
+	hud._process(0.016)
+	hud.present(_melee([&"n1", &"n2"], [], {}, &"e3"), flow)
+	hud._process(0.016)
+	_check(crowd.crowded() and crowd.mark_of(&"n1").came_at < 0.0 and crowd.mark_of(&"n2").came_at > 0.0, "a third joins a fight of two: only they arrive")
 	hud.free()
 
 
@@ -205,6 +240,13 @@ func _fight_of_four(tree: SceneTree) -> void:
 	for frame: int in 4:
 		await tree.process_frame
 	_check(coordinator.held_victims().size() == 1 and coordinator.has_active_encounter(), "放过 one: the other still waits, the fight goes on")
+	# The fight's end gives every bar what the last blow left (the battle's own settling).
+	var standing: NpcRuntimeState = null
+	for npc: NpcRuntimeState in lab.foes:
+		standing = npc if npc.character_id == target else standing
+	standing.character_state.vitality.current = 7 # TEST-ONLY: what a last blow would leave
+	ui._settle_final_cards()
+	_check(crowd.mark_of(target).ended == 0 and is_equal_approx(crowd.mark_of(target).final_hp, 7.0), "the fight settled: the bar of one still standing is given their last 气: %s" % crowd.mark_of(target).final_hp)
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
 	await lab.close()
 

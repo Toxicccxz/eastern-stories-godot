@@ -44,6 +44,16 @@ class Mark extends RefCounted:
 	## How far its bar was raised clear of another's (dots): a thread ties it to its head.
 	var lifted: float = 0.0
 	var hit: Hit
+	## As the finished fight left them (its last blow comes after the last look): -1 the fight
+	## goes on, 0 standing, 1 lying senseless, 2 dead; and their 气 then.
+	var ended: int = -1
+	var final_hp: float = -1.0
+
+	func hp() -> float:
+		return final_hp if ended >= 0 else float(value.vitality.current)
+
+	func down() -> bool:
+		return ended == 1 if ended >= 0 else (value.knockout != null or BattleHud.is_down(value))
 
 	func hostile() -> bool:
 		return value.hostile_to_player
@@ -84,6 +94,11 @@ var _crowded: bool = false
 var _shown_id: StringName = &""
 var _planned: StringName = &""
 var _player_order: int = 0
+## Who was in the fight while it was of two; the other side's from the farthest to the nearest,
+## as their places over one another were last set; where the large seal stands (kept clear).
+var _there: Dictionary[StringName, bool] = {}
+var _stacked: Array[StringName] = []
+var _seal_box := Rect2()
 var _locked_at: float = -9.0
 var _encounter: StringName = &""
 
@@ -138,6 +153,15 @@ func present(p: BattlePresentationProjection, shown: StringName, planned: String
 	_encounter = p.encounter_id
 	if fresh:
 		forget()
+	_crowded = p.participants().size() > 2
+	if not _crowded:
+		# A fight of two: the plates tell it all. (Who is in it is kept: should another join,
+		# they are there already.)
+		if not _marks.is_empty():
+			forget()
+		for value: BattleParticipantProjection in p.participants():
+			_there[value.participant_id] = true
+		return
 	if shown != _shown_id:
 		_shown_id = shown
 		_locked_at = now if not fresh else -9.0
@@ -160,13 +184,14 @@ func present(p: BattlePresentationProjection, shown: StringName, planned: String
 			mark = Mark.new()
 			mark.id = id
 			# (One who joins a fight under way arrives; those there from the first are there.)
-			mark.came_at = -9.0 if fresh else now
+			mark.came_at = -9.0 if fresh or _there.has(id) else now
 			mark.hit = Hit.new()
 			mark.hit.name = "Hit_" + String(id).validate_node_name()
 			mark.hit.clicked.connect(func() -> void: target_requested.emit(id))
 			add_child(mark.hit)
 			_marks[id] = mark
 		mark.value = value
+		mark.ended = -1
 		mark.face = face_of.call(value) if face_of.is_valid() else null
 		mark.order = order.find(id) + 1
 		if mark.shown < 0.0:
@@ -180,8 +205,6 @@ func present(p: BattlePresentationProjection, shown: StringName, planned: String
 		if not seen.has(id):
 			_marks[id].hit.queue_free()
 			_marks.erase(id)
-	_crowded = p.participants().size() > 2
-	_place()
 	queue_redraw()
 
 
@@ -192,6 +215,8 @@ func forget() -> void:
 	_marks.clear()
 	_theirs.clear()
 	_ours.clear()
+	_there.clear()
+	_stacked.clear()
 	_shown_id = &""
 	_locked_at = -9.0
 
@@ -219,13 +244,23 @@ static func said_of(value: BattleParticipantProjection, planned: bool, to_pick: 
 	return lines
 
 
+## The fight is over: `id` as it left them (their 气, and `state`: 0 standing, 1 lying
+## senseless, 2 dead). The last blow's fall is not in the last look the fight gave.
+func show_final(id: StringName, vitality: CharacterResourceState, state: int) -> void:
+	var mark: Mark = _marks.get(id)
+	if mark == null:
+		return
+	mark.ended = clampi(state, 0, 2)
+	mark.final_hp = float(vitality.current) if vitality != null else float(mark.value.vitality.current)
+
+
 ## A blow landed on `id` on the screen: its 气 falls to what it is now.
 func struck(id: StringName) -> void:
 	var mark: Mark = _marks.get(id)
 	if mark == null:
 		return
 	mark.struck_at = now
-	mark.shown = float(mark.value.vitality.current)
+	mark.shown = mark.hp()
 	mark.owed_at = -1.0
 	mark.settled_at = now
 
@@ -233,7 +268,7 @@ func struck(id: StringName) -> void:
 func tick(p_now: float, delta: float) -> void:
 	now = p_now
 	for mark: Mark in _marks.values():
-		var hp: float = float(mark.value.vitality.current)
+		var hp: float = mark.hp()
 		if hp < mark.shown - 0.5:
 			# A wound waits for its blow to land on the screen, a moment at most (as the plates do).
 			if now - mark.settled_at < 0.5:
@@ -256,6 +291,8 @@ func tick(p_now: float, delta: float) -> void:
 
 ## One dead, or gone from the scene: nothing stands for them.
 static func _gone(mark: Mark) -> bool:
+	if mark.ended >= 0:
+		return mark.ended == 2
 	return mark.value.knockout == null and (mark.value.life_status == CombatSliceLifeStatus.Value.DEAD or mark.value.threshold == CharacterState.LifeThreshold.DEAD)
 
 
@@ -263,6 +300,11 @@ static func _gone(mark: Mark) -> bool:
 ## over (BattleHudLayer's `head`): the seal stands on the bar.
 func seal_drop() -> float:
 	return _n("seal_drop", 2.0)
+
+
+## Where the large seal of the one the plate shows stands (empty: none), for tests.
+func seal_box() -> Rect2:
+	return _seal_box
 
 
 func _bar_size() -> Vector2:
@@ -292,14 +334,21 @@ func _place() -> void:
 		if mark.seen:
 			mark.head = head
 			mark.feet = feet
-	# The nearest first: one standing behind another has its bar raised clear of theirs.
-	front.sort_custom(func(a: Mark, b: Mark) -> bool: return a.feet.y > b.feet.y)
+	# The one the plate shows first (their bar stays put, and their large seal over it is kept
+	# clear), then the nearest: one standing behind another has its bar raised clear of theirs.
+	front.sort_custom(func(a: Mark, b: Mark) -> bool:
+		if (a.id == _shown_id) != (b.id == _shown_id):
+			return a.id == _shown_id
+		return a.feet.y > b.feet.y)
 	var bar: Vector2 = _bar_size() * k
+	_seal_box = Rect2()
+	var stack: Array[StringName] = []
 	for mark: Mark in front:
 		var shown: bool = _crowded and mark.seen and not _gone(mark)
 		mark.hit.visible = shown
 		if not shown:
 			continue
+		stack.append(mark.id)
 		mark.at = mark.head + Vector2(0.0, -_n("bar_rise", 4.0) * k)
 		var box := Rect2(mark.at - bar * 0.5, bar).grow(3.0 * k)
 		var tries: int = 0
@@ -309,6 +358,10 @@ func _place() -> void:
 		mark.lifted = (mark.at.y - box.get_center().y) / k
 		mark.at = box.get_center()
 		settled.append(box)
+		if mark.id == _shown_id and not mark.down():
+			var side: float = BattleHudLayer.SEAL_SIDE * k
+			_seal_box = Rect2(mark.at + Vector2(-side * 0.5, (seal_drop() - BattleHudLayer.SEAL_RISE) * k - side * 0.5), Vector2(side, side))
+			settled.append(_seal_box.grow(2.0 * k))
 		# The pointer's: the bar and the body under it.
 		var half: float = maxf(bar.x, _n("body_wide", 70.0) * k) * 0.5
 		var top: float = mark.at.y - bar.y
@@ -318,6 +371,13 @@ func _place() -> void:
 			body = Rect2(mark.feet, Vector2.ZERO).expand(mark.head * 2.0 - mark.feet).expand(mark.at).grow(_n("body_low", 44.0) * 0.5 * k)
 		mark.hit.position = body.position
 		mark.hit.size = body.size
+	# Where two of them overlap the pointer takes the nearer: their places over one another
+	# follow how near each stands (only when that changed).
+	stack.sort_custom(func(a: StringName, b: StringName) -> bool: return _marks[a].feet.y < _marks[b].feet.y)
+	if stack != _stacked:
+		_stacked = stack
+		for id: StringName in stack:
+			move_child(_marks[id].hit, -1)
 	for index: int in _ours.size():
 		var mark: Mark = _ours[index]
 		mark.hit.visible = _crowded
@@ -365,7 +425,7 @@ func _draw_bar(mark: Mark) -> void:
 	var jolt: float = sin(since * 70.0) * 4.0 * exp(-since * 9.0) if since < 0.6 else 0.0
 	var current: bool = mark.id == _shown_id
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, mark.at + Vector2(jolt * k, (1.0 - come) * -18.0 * k)))
-	var held: bool = value.knockout != null or BattleHud.is_down(value)
+	var held: bool = mark.down()
 	if held:
 		# One lying there: 倒 in the bar's place.
 		stamp(Vector2.ZERO, 22.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 16, &"sign:state.down", 0.0, 1.0, come)
@@ -392,14 +452,14 @@ func _draw_bar(mark: Mark) -> void:
 		if since < 0.25:
 			lay(s, at, 0.0, roundf(share * s.w), Color(1, 1, 1, 0.8 * (1.0 - since / 0.25)))
 		# What they do next, small, at the bar's left end (the one aimed at wears the large one).
-		if not current and not quiet and not value.beat_plan_tags.is_empty():
+		if not current and not quiet and mark.ended < 0 and not value.beat_plan_tags.is_empty():
 			var face: Array = BattleHud.seal_face(value)
 			stamp(Vector2(-bar.x * 0.5 - 14.0, 0.0), 20.0, face[3], String(face[1]) if worded() else "", 14, face[2], 0.0, 1.0, come)
 	if mark.lifted > 1.0:
 		# Raised clear of another's bar: a thread down to whose it is.
 		draw_line(Vector2(0.0, bar.y * 0.5 + 2.0), Vector2(0.0, mark.lifted + 2.0), Color(INKED, 0.85 * come), 2.0)
 		draw_rect(Rect2(-2.0, mark.lifted, 4.0, 4.0), Color(INKED, come))
-	if mark.order > 0 and not held:
+	if mark.order > 0 and not held and mark.ended < 0:
 		_order(Vector2(bar.x * 0.5 + 15.0, 0.0), mark.order, 8.0, 11)
 	if mark.id == _planned and not current:
 		# A waiting order is for this one: a hollow gold diamond under the bar.
@@ -437,7 +497,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	var jolt: float = sin(since * 70.0) * 3.0 * exp(-since * 9.0) if since < 0.6 else 0.0
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, box.position + Vector2((jolt - (1.0 - come) * 40.0) * k, 0.0)))
 	var c := Vector2(side, side) * 0.5
-	var down: bool = BattleHud.is_down(value)
+	var down: bool = mark.down() or _gone(mark)
 	var tint: Color = Color(0.5, 0.48, 0.46, come) if down else Color(1, 1, 1, come)
 	blot(c, side * 0.52, "ally%d" % (index % 3), Color(INKED, INKED.a * come), false)
 	if mark.face != null:
@@ -452,6 +512,6 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	rule(Vector2(1.0, side + 4.0), side - 2.0, Color(bar_colour("vitality"), come), share, 41 + index)
 	if down:
 		stamp(c, 20.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_DEAD if _gone(mark) else BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 14, &"sign:state.dead" if _gone(mark) else &"sign:state.down", 0.0, 1.0, come)
-	elif mark.order > 0:
+	elif mark.order > 0 and mark.ended < 0:
 		_order(Vector2(side - 3.0, side - 5.0), mark.order, 7.0, 10)
 	stand()

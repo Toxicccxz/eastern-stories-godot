@@ -449,6 +449,10 @@ func _settle_final_cards() -> void:
 			var left: CharacterResourceState = null if plate.who == null else _session.encounter_vitality(plate.who.participant_id)
 			if left != null:
 				plate.show_final(left)
+		# 群战: everyone's bar, and who lies there now.
+		for value: BattleParticipantProjection in _projection.participants():
+			var fell: String = _final_fallen(value.participant_id)
+			hud.crowd.show_final(value.participant_id, _session.encounter_vitality(value.participant_id), 0 if fell.is_empty() else 2 if fell == tr(BattleCardStage.STAMP_DEAD) else 1)
 	_show_end_stamp()
 	if _holding():
 		var feel: FeelDefinition = GameContent.catalog().pacing().feel

@@ -40,6 +40,7 @@ var spare_button: Button
 ## 群战: the keys that step the target, under the other's plate (the controller gives them).
 var target_hints: InputHintRow
 var _hint_bed: PanelContainer
+var _hint_row := Vector3(-1, -1, -1)
 ## Whether 了结 / 放过 take the confirm key now (the controller sets it each frame).
 var confirm_ready: bool = true
 var now: float = 0.0
@@ -432,14 +433,15 @@ func _process(delta: float) -> void:
 	if _projection == null or not is_visible_in_tree():
 		return
 	now += delta
+	# (The bars first: the seal of the one aimed at stands on theirs.)
+	crowd.quiet = under.quiet
+	crowd.tick(now, delta)
 	_place_heads()
 	deck.names_shown = _names_wanted()
 	_present_pointing()
 	under.tick(now, delta)
 	mine.tick(now, delta)
 	theirs.tick(now, delta)
-	crowd.quiet = under.quiet
-	crowd.tick(now, delta)
 	deck.tick(now, delta)
 	over.tick(now, delta)
 	var telling: bool = _way > 0.05 or now - _told_at < REPORT_STAYS
@@ -642,8 +644,13 @@ func _present_downed(foe: BattleParticipantProjection) -> void:
 	downed.visible = knockout != null
 	_downed_id = &"" if knockout == null else foe.participant_id
 	if knockout == null:
-		_place_downed()
+		# (Only when the hint's row changed: nothing is laid out again frame after frame.)
+		var row := Vector3(target_hints.get_combined_minimum_size().x, 1.0 if target_hints.visible else 0.0, float(target_hints.get_child_count()))
+		if row != _hint_row:
+			_hint_row = row
+			_place_downed()
 		return
+	_hint_row = Vector3(-1, -1, -1)
 	# The words are BattleWords', the old card's too (退场的话: one who leaves when spared is
 	# not said to come to there).
 	var who: String = foe.fighter_name()
