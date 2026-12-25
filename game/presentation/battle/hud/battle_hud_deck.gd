@@ -1,7 +1,7 @@
 class_name BattleHudDeck
 extends BattleHudPaint
 
-## 战斗界面重做 包 2: the row at the foot of the picture interface (计划二「底部一排」) — what
+## 战斗界面重做: the row at the foot of the fight's interface (计划二「底部一排」) — what
 ## the player presses. Left to right: the 绝招 in a block of their own (bare tiles, three a
 ## line), the three stances as medals, the moves as tiles in pairs by tag (a seal over each
 ## pair, gold arrows between the pairs: each beats the next), the orders that take a beat as
@@ -11,7 +11,7 @@ extends BattleHudPaint
 ## the one pointed at rises and its name is written over it (every name while Alt or the left
 ## trigger is held, and until the newcomer's tips are done).
 ##
-## Every tile and medal is a real button (Hit) with the old panel's handle names, so the
+## Every tile and medal is a real button (Hit), so the
 ## controller, the keys and the tests press them as they pressed the panel's; the deck draws
 ## them all itself, in one pass, the pointed one last.
 
@@ -65,7 +65,7 @@ const LOG_ID: StringName = &"@log"
 const MORE_ID: StringName = &"@more"
 const STANCE_SIGNS: Array[StringName] = [&"sign:stance.attack", &"sign:stance.guard", &"sign:stance.evade"]
 
-## The old panel's handles (BattleActionPanel), for the controller, the keys, the tips, the tests.
+## The deck's handles, for the controller, the keys, the tips, the tests.
 var move_buttons: Dictionary[StringName, Button] = {}
 var action_buttons: Dictionary[StringName, Button] = {}
 var stance_buttons: Dictionary[int, Button] = {}
@@ -98,6 +98,8 @@ var lit_ids: Array[StringName] = []
 var mode_hint: String = ""
 var speed_hint: String = ""
 var log_hint: String = ""
+## The key that drops the planned order, as its medal's hover names it ("" none).
+var back_key: String = ""
 var _projection: BattlePresentationProjection
 var _flow: CombatBattleFlow
 var _slots: Array[Slot] = []
@@ -213,7 +215,7 @@ func _init() -> void:
 	add_child(_prompt_box)
 	prompt = ConfirmPrompt.new()
 	prompt.custom_minimum_size.x = 420.0
-	# In a fight Esc is the pause: B / Backspace answer 取消 (as on the old panel's question).
+	# In a fight Esc is the pause: B / Backspace answer 取消.
 	prompt.cancel_action = &"battle_back"
 	_prompt_box.add_child(prompt)
 	prompt.confirmed.connect(_on_prompt_answered.bind(true))
@@ -469,7 +471,7 @@ func _build(moves: Array[StringName], specials: Array[StringName], exerts: Array
 		button.name = "Word%d" % _more_list.get_child_count()
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.custom_minimum_size = Vector2(132, 40)
-		BattleMovePlaque.dress_plain(button)
+		BattleHudPaint.dress_plain(button)
 		button.pressed.connect(_word_pressed.bind(id))
 		_more_list.add_child(button)
 		action_buttons[id] = button
@@ -491,7 +493,7 @@ func _on_fan(dx: float) -> Vector2:
 
 
 func _tag_of(id: StringName) -> StringName:
-	var move: CombatActionDefinition = BattleActionPanel._move_of(_projection, id)
+	var move: CombatActionDefinition = _projection.move(id)
 	return move.tag if move != null and CombatMoveTags.ALL.has(move.tag) else CombatMoveTags.NONE
 
 
@@ -510,7 +512,7 @@ func short_label(id: StringName) -> String:
 ## An order's hover with, below it, what it takes when that is more than its price.
 func _with_beats(id: StringName, hover: String) -> String:
 	var cost: int = _projection.action_costs.get(id, 0)
-	var takes: int = BattleActionPanel._beats_of(_projection, id)
+	var takes: int = _projection.beats_of(id)
 	if not _projection.beats_shown() or takes <= cost:
 		return hover
 	var line: String = BattleWords.takes_line(takes, cost)
@@ -540,7 +542,7 @@ func _refresh() -> void:
 	for slot: Slot in _slots:
 		match slot.kind:
 			Kind.MOVE:
-				var move: CombatActionDefinition = BattleActionPanel._move_of(p, slot.id)
+				var move: CombatActionDefinition = p.move(slot.id)
 				slot.why = p.locked_moves.get(slot.id, "")
 				if slot.why.is_empty():
 					slot.why = p.unaffordable_moves.get(slot.id, "")
@@ -554,7 +556,7 @@ func _refresh() -> void:
 				slot.why = _unavailable.get(slot.id, "")
 				slot.off = not slot.why.is_empty()
 				slot.hit.disabled = slot.off
-				slot.cost = BattleActionPanel._beats_of(p, slot.id) if beats else 0
+				slot.cost = p.beats_of(slot.id) if beats else 0
 				slot.pay = p.action_costs.get(slot.id, 0) if beats else 0
 				slot.name = short_label(slot.id)
 				slot.price = BattleWords.beats_short(slot.cost) if slot.kind == Kind.EXERT else ""
@@ -606,7 +608,7 @@ func _refresh_order(slot: Slot, open: bool, beats: bool) -> void:
 			var takes: int = 0
 			var same: bool = true
 			for id: StringName in _exert_ids:
-				var one: int = BattleActionPanel._beats_of(p, id)
+				var one: int = p.beats_of(id)
 				same = same and (takes == 0 or one == takes)
 				takes = one
 			slot.badge = str(takes) if beats and same and takes > 0 else ""
@@ -626,7 +628,7 @@ func _refresh_order(slot: Slot, open: bool, beats: bool) -> void:
 		CANCEL_ID:
 			var queued: CombatQueuedAction = p.queued_action()
 			slot.lit = true
-			slot.hit.tooltip_text = tr(BattleWords.CANCEL_PLANNED) + ("" if queued == null else "\n" + BattleWords.planned_line(catalog.label_for(queued.request.action_id, eye_refund), p.fighter_name(queued.resolved_target_id)))
+			slot.hit.tooltip_text = tr(BattleWords.CANCEL_PLANNED) + back_key + ("" if queued == null else "\n" + BattleWords.planned_line(catalog.label_for(queued.request.action_id, eye_refund), p.fighter_name(queued.resolved_target_id)))
 	# (运功 dimmed still opens its fan: each of them says there why it cannot run now.)
 	slot.hit.disabled = slot.off and slot.id != EXERT_ID
 

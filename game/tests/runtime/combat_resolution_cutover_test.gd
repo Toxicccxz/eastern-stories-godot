@@ -122,7 +122,7 @@ func _completion_return(tree: SceneTree) -> void:
 			_check(coordinator.active_encounter() == encounter and coordinator.active_scheduler() == scheduler, "failed return retains exact orchestration authorities")
 			_check(session.world_simulation_gate() == gate and gate.freeze_owner_id() == encounter.encounter_id, "same authoritative gate retains encounter owner")
 			_check(map._freeze_owner == (encounter.encounter_id if fault == 0 else &""), "release failure after local thaw still held by global gate")
-			_check(ui.visible and ui.current_projection().completion_outcome == expected and ui._title.text.contains("战斗无法正常结束"), "visible read-only failure surface")
+			_check(ui.visible and ui.current_projection().completion_outcome == expected and ui.hud.notice.contains("战斗无法正常结束") and ui.hud.report.text.contains("战斗无法正常结束"), "visible read-only failure surface")
 			_check(OldPineSaveEligibility.inspect(session).outcome == OldPineSaveEligibilityResult.Outcome.ACTIVE_COMBAT_ENCOUNTER, "failed return Save blocked by retained encounter")
 			_check(session.handoff_to(OldPineWorldDefinitions.CAVE_MAP_ID, OldPineWorldDefinitions.WATERFALL_PASSAGE_ZONE_ID, OldPineWorldDefinitions.WATERFALL_PASSAGE_ZONE_ID, OldPineWorldDefinitions.CAVE_VINE_LANDING_SPAWN_POINT_ID).outcome == OldPineMapHandoffResult.Outcome.WORLD_SIMULATION_FROZEN, "failed return traversal blocked")
 			_check(not coordinator.start(encounter.accepted_trigger()).succeeded(), "no new encounter over failed return")

@@ -817,13 +817,12 @@ func _test_drunk_stays(tree: SceneTree, session: WorldSessionController) -> void
 	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
 	ui.refresh_projection()
 	await tree.process_frame
-	ui._present_participants()
-	var index: int = ui._shown_participants.find(npc.character_id)
-	var card: BattleParticipantCard = null if index < 0 else ui._cards[index]
-	var shown: String = "" if card == null else card.status_text()
-	_check(shown.begins_with("昏迷 · 约 ") and shown.ends_with(" 秒后醒来"), "%s: his card says when he comes to: %s" % [label, shown])
-	if card != null:
-		_check(not card.spare_button.tooltip_text.contains("就走"), "%s: 放过 does not say he goes: %s" % [label, card.spare_button.tooltip_text])
+	var hud: BattleHud = ui.hud
+	var asked: bool = hud.asks_downed() and hud.theirs.who != null and hud.theirs.who.participant_id == npc.character_id
+	var shown: String = hud.downed_note.text if asked else ""
+	_check(shown.begins_with("约 ") and shown.ends_with(" 秒后醒来"), "%s: under 了结 / 放过, when he comes to: %s" % [label, shown])
+	if asked:
+		_check(not hud.spare_button.tooltip_text.contains("就走"), "%s: 放过 does not say he goes: %s" % [label, hud.spare_button.tooltip_text])
 	_check(coordinator.spare_downed(npc.character_id), "%s: 放过" % label)
 	_check(_lying(session, map, item) == 0 and _carried_by(session, map, npc, item) == 1, "%s: nothing falls, his %s stays on him (%d on the ground, %d on him)" % [label, item, _lying(session, map, item), _carried_by(session, map, npc, item)])
 	_check(not npc.has_flag(NpcDefinition.FLAG_LEAVES_WHEN_FREE) and not npc.has_flag(NpcDefinition.FLAG_DROPPED_WHEN_SPARED), "%s: neither marked to go nor as having dropped it" % label)
@@ -901,18 +900,18 @@ func _test_one_of_two(tree: SceneTree, session: WorldSessionController) -> void:
 		foe.character_state.vitality.current = -1 # TEST-ONLY: down at the next look
 		coordinator.advance_scheduler(0.0)
 	_check(foes.all(func(foe: NpcRuntimeState) -> bool: return coordinator.held_victims().has(foe.character_id)), "两个汉子: both down, both asked")
-	# The card of one who goes when spared.
+	# The plate of one who goes when spared (picked: two lie there).
 	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
 	ui.refresh_projection()
 	await tree.process_frame
-	ui._present_participants()
-	var index: int = ui._shown_participants.find(foes[0].character_id)
-	var card: BattleParticipantCard = null if index < 0 else ui._cards[index]
-	_check(card != null and card.choice_row.visible, "两个汉子: the card asks")
-	if card != null:
-		_check(card.status_text() == "昏迷 · 放过后会离开", "the card of one who goes: 昏迷 · 放过后会离开: " + card.status_text())
-		_check(card.spare_button.tooltip_text.begins_with("放") and card.spare_button.tooltip_text.ends_with("劫道的汉子就走，不再回来。") and card.spare_button.tooltip_text.contains("一条生路：你这一方不再出手，打完这一仗"), "放过 says he goes: " + card.spare_button.tooltip_text)
-		_check(card.spare_button.text == "放过" and card.finish_button.text == "了结", "the buttons as ever")
+	ui._pick(foes[0].character_id)
+	var hud: BattleHud = ui.hud
+	var asked: bool = hud.asks_downed() and hud.theirs.who != null and hud.theirs.who.participant_id == foes[0].character_id
+	_check(asked and hud.downed.is_visible_in_tree(), "两个汉子: the plate asks")
+	if asked:
+		_check(hud.downed_note.text == "放过后会离开", "under the two buttons of one who goes: 放过后会离开: " + hud.downed_note.text)
+		_check(hud.spare_button.tooltip_text.begins_with("放") and hud.spare_button.tooltip_text.ends_with("劫道的汉子就走，不再回来。") and hud.spare_button.tooltip_text.contains("一条生路：你这一方不再出手，打完这一仗"), "放过 says he goes: " + hud.spare_button.tooltip_text)
+		_check(hud.spare_button.text == "放过" and hud.finish_button.text == "了结", "the buttons as ever")
 	_check(coordinator.finish_downed(foes[0].character_id), "两个汉子: the first 了结")
 	var blows: int = 0
 	while foes[0].life_status != CharacterRuntimeLifeStatus.Value.DEAD and coordinator.has_active_encounter() and blows < 20:

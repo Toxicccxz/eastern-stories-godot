@@ -43,7 +43,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _stage_answers(tree)
 	await _specials(tree)
 	await _arts(tree)
-	_mode_title(tree)
 	_teardown(tree)
 	TestFeel.restore()
 	BattlePace.speed = BattlePace.Speed.NORMAL
@@ -263,12 +262,12 @@ func _contacts(tree: SceneTree) -> void:
 	if overlay._numbers.size() == 2:
 		var first: Dictionary = overlay._numbers[0]
 		var second: Dictionary = overlay._numbers[1]
-		check(first["text"] == "−10" and second["text"] == overlay.tr(BattleCardStage.FLOAT_PARRY), "damage and parry at the same fighter")
+		check(first["text"] == "−10" and second["text"] == overlay.tr(BattleWords.FLOAT_PARRY), "damage and parry at the same fighter")
 		check((first["contact"] as Vector2).is_equal_approx(at) and first["flash"], "contact follows the model, not its formation slot")
 		check(not (first["box"] as Rect2).intersects(second["box"]), "consecutive results have room to be read")
 	_show.play_line(dodge)
 	await tree.create_timer(0.15).timeout
-	check(not overlay._numbers.is_empty() and overlay._numbers.back()["text"] == overlay.tr(BattleCardStage.FLOAT_DODGE), "a dodge leaves its own word")
+	check(not overlay._numbers.is_empty() and overlay._numbers.back()["text"] == overlay.tr(BattleWords.FLOAT_DODGE), "a dodge leaves its own word")
 	await tree.create_timer(0.65).timeout
 	check(not overlay.showing() and not overlay.is_processing(), "all results fade and stop processing")
 	BattlePace.hit_flash = false
@@ -1083,22 +1082,6 @@ func _fall_curve() -> void:
 	check(is_zero_approx(WorldVoxelView.fall_turn(0.0, false)) and is_equal_approx(WorldVoxelView.fall_turn(1.0, false), 1.0) and is_equal_approx(WorldVoxelView.fall_turn(0.5, false), 0.5), "rising: eased both ways")
 
 
-## The mode's word in blocks (owner 2026-11-09): each pixel of the pixel face one block, from
-## the font's outlines (no rendering); a word the face cannot draw builds nothing.
-func _mode_title(tree: SceneTree) -> void:
-	var lethal: Array = BattleModeTitle.mask_of("死斗")
-	var ink: int = 0
-	for row: PackedByteArray in lethal:
-		ink += row.count(1)
-	check(lethal.size() >= 9 and lethal.size() <= 12 and (lethal[0] as PackedByteArray).size() == 24 and ink > 60, "死斗: two 12-pixel glyphs, %d rows, %d pixels of ink" % [lethal.size(), ink])
-	check(BattleModeTitle.mask_of("").is_empty() and BattleModeTitle.mask_of("͸").is_empty(), "nothing, or a glyph the face lacks: no mask")
-	var title := BattleModeTitle.new()
-	tree.root.add_child(title)
-	check(title.present("切磋", CombatEncounterMode.Value.SPAR) and title.built() and title.block_count() > 40, "切磋 builds (%d blocks)" % title.block_count())
-	check(not title.present("", -1) and not title.built(), "an empty word: nothing built (the Label shows)")
-	title.queue_free()
-
-
 # --- fixtures -------------------------------------------------------------------------------
 
 
@@ -1203,12 +1186,12 @@ static func _parts_overlaid(model: Node3D) -> int:
 
 
 static func _blow(outcome: int, tag: StringName, ring: int) -> BattleNarrationLine:
-	return BattleNarrationLine.new("x", 10 if outcome == Outcome.HIT else -1).with_blow(ME, YOU, "招", outcome, BattleVitalityBar.Band.LIGHT).with_ring(tag, ring).with_beat(1, ME)
+	return BattleNarrationLine.new("x", 10 if outcome == Outcome.HIT else -1).with_blow(ME, YOU, "招", outcome, BattleWound.Band.LIGHT).with_ring(tag, ring).with_beat(1, ME)
 
 
 ## A plain blow of `actor` at `target`, struck with the weapon of `skill`.
 static func _strike(actor: StringName, target: StringName, outcome: int, skill: StringName) -> BattleNarrationLine:
-	return BattleNarrationLine.new("x", 10 if outcome == Outcome.HIT else -1).with_blow(actor, target, "招", outcome, BattleVitalityBar.Band.LIGHT).with_ring(&"", 0).with_arms(skill, "瘀伤").with_beat(1, actor)
+	return BattleNarrationLine.new("x", 10 if outcome == Outcome.HIT else -1).with_blow(actor, target, "招", outcome, BattleWound.Band.LIGHT).with_ring(&"", 0).with_arms(skill, "瘀伤").with_beat(1, actor)
 
 
 func check(condition: bool, message: String) -> void:

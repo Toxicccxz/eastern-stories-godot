@@ -1,15 +1,13 @@
 extends RefCounted
 
-## 战斗界面重做 包 2 (单挑): the picture interface (BattleHud) beside the old panels. Which of
-## the two a fight is shown in (BattleFace: the panels, unless a development run asks); the
-## deck's tiles and medals by their handles, pressed as the panel's were — the moves and their
-## number keys, a 绝招 and its question, the 运功 fan, the stances, 收势, 加力, the words behind
-## 「…」, the keys' way along the row; the plate's beats, a press held before the round's record
-## has it and the 气 that waits for its blow; the 起手印, a stop's marks and a pressed tile's
-## flight; why 连战 stopped, one reading for both interfaces (BattleFlowReason); and one real
-## duel in the picture interface: the panels hidden and presented all the same, F9 there and
-## back, 逃跑 and 投降 asking first there only, 了结 / 放过 under the other's plate. No rule is
-## touched: every value here is a projection's.
+## 战斗界面重做: the fight's interface (BattleHud). The deck's tiles and medals by their
+## handles — the moves and their number keys, a 绝招 and its question, the 运功 fan, the stances,
+## 收势, 加力, the words behind 「…」, the keys' way along the row; the plate's beats, a press held
+## before the round's record has it and the 气 that waits for its blow; the 起手印, a stop's
+## marks and a pressed tile's flight; why 连战 stopped (BattleFlowReason); what it says, sentence
+## by sentence BattleWords'; and one real duel: 逃跑 and 投降 asking first, the keys in the lists
+## and the question, the tips' targets, 了结 / 放过 under the other's plate, the end hold. No
+## rule is touched: every value here is a projection's.
 
 const QUICK: StringName = CombatMoveTags.QUICK
 const HEAVY: StringName = CombatMoveTags.HEAVY
@@ -31,7 +29,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var turns: bool = BattlePace.manual_turns
 	var opening: int = BattlePace.opening
 	var knockout: int = BattlePace.after_knockout
-	_face()
 	_deck(tree)
 	_deck_blocks(tree)
 	_plate(tree)
@@ -40,39 +37,13 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _one_voice(tree)
 	_one_source()
 	await _duel(tree)
-	BattleFace.turn(false)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
 	BattlePace.after_knockout = knockout
 	return {"assertions": _assertions, "failures": _failures}
 
 
-## 计划九: the old panels stay the default while the new interface is built beside them.
-func _face() -> void:
-	_check(not ProjectSettings.has_setting(BattleFace.SETTING), "the shipped project does not ask for the picture interface")
-	_check(not BattleFace.picture(), "a fight is shown in the old panels unless a development run asks")
-	var key := InputEventKey.new()
-	key.keycode = BattleFace.KEY
-	key.pressed = true
-	_check(BattleFace.development() and BattleFace.switches(key), "F9 changes it in a development run")
-	key.echo = true
-	_check(not BattleFace.switches(key), "a held key's repeats do not")
-	key.echo = false
-	key.ctrl_pressed = true
-	_check(not BattleFace.switches(key), "nor Ctrl+F9")
-	key.ctrl_pressed = false
-	key.pressed = false
-	_check(not BattleFace.switches(key), "nor the key's release")
-	key.pressed = true
-	key.keycode = KEY_F8
-	_check(not BattleFace.switches(key), "nor another key")
-	BattleFace.turn(true)
-	_check(BattleFace.picture(), "the battle lab's switch turns it on")
-	BattleFace.turn(false)
-	_check(not BattleFace.picture(), "and off")
-
-
-## The deck's handles: every tile and medal is pressed as the old panel's buttons were.
+## The deck's handles: every tile and medal is a button, pressed by its handle.
 func _deck(tree: SceneTree) -> void:
 	var deck := BattleHudDeck.new()
 	deck.catalog = BattleActionPresentationCatalog.new()
@@ -429,17 +400,18 @@ func _reasons(tree: SceneTree) -> void:
 	flow.takeover = true
 	told = BattleFlowReason.of(p, flow)
 	_check(told.key == &"takeover" and told.stamp == "接管", "taken back in the middle of a blow: 接管")
-	# The old bar shows what this says (its wiring: the words themselves are pinned above).
-	var bar := BattleFlowBar.new()
-	tree.root.add_child(bar)
+	# The deck shows what this says: a slip by 「战」 for a stop that is about something.
+	var deck := BattleHudDeck.new()
+	deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(deck)
 	flow.takeover = false
 	for reason: StringName in [&"heavy", &"earned", &"low", &"opening", &""]:
 		flow.reason = reason
 		told = BattleFlowReason.of(p, flow)
-		bar.present(p, flow, func(_id: StringName, _hostile: bool) -> Texture2D: return null, 1280.0, false)
-		_check(bar._stamp.text == told.stamp and bar._reason.text == told.note and bar.strip_note == (told.note if told.about else ""), "the old bar reads the same for '%s': %s | %s" % [reason, bar._stamp.text, bar._reason.text])
-	bar.free()
-
+		deck.present(p, flow)
+		deck.set_reason(told)
+		_check(deck._slip.visible == told.about and deck._slip.tooltip_text == ("%s\n%s" % [told.stamp, told.note] if told.about else ""), "the deck's slip reads the same for '%s': %s" % [reason, deck._slip.tooltip_text])
+	deck.free()
 
 ## The whole interface from a projection: who is on the two plates, the 起手印, a stop's marks,
 ## a pressed tile's flight, the report's line, the slip of a pointed move, 了结 / 放过.
@@ -471,6 +443,37 @@ func _hud(tree: SceneTree) -> void:
 	var foe: BattleParticipantProjection = p.participant(&"n")
 	_check(hud.foe_id() == &"n" and hud.mine.who.participant_id == &"p" and hud.theirs.who == foe and hud.theirs.right, "the player's plate and the one fought")
 	_check(not hud.under.mode_word.is_empty() and not hud.under.friendly and hud.under.round_number == p.round_number, "the mode's word and the round: " + hud.under.mode_word)
+	# Every name written on its tile: for a newcomer, and while the key of 按键一览's row is held.
+	var tips_shown: bool = NewcomerTips.shown
+	var tips_learned: PackedStringArray = NewcomerTips.learned.duplicate()
+	NewcomerTips.shown = false
+	hud._process(0.016)
+	_check(not hud.deck.names_shown, "the tiles as they stand: pictures, no names")
+	Input.action_press(BattleHud.NAMES_ACTION)
+	hud._process(0.016)
+	_check(hud.deck.names_shown, "the key held: every tile's name")
+	Input.action_release(BattleHud.NAMES_ACTION)
+	hud._process(0.016)
+	_check(not hud.deck.names_shown, "let go: away again")
+	var alt := InputEventKey.new()
+	alt.keycode = KEY_ALT
+	alt.pressed = true
+	var trigger := InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_LEFT
+	trigger.axis_value = 1.0
+	var shift := InputEventKey.new()
+	shift.keycode = KEY_SHIFT
+	shift.pressed = true
+	_check(InputMap.event_is_action(alt, BattleHud.NAMES_ACTION) and InputMap.event_is_action(trigger, BattleHud.NAMES_ACTION) and not InputMap.event_is_action(shift, BattleHud.NAMES_ACTION), "the key is the input map's: Alt and the pad's left trigger as shipped")
+	NewcomerTips.shown = true
+	NewcomerTips.learned = PackedStringArray()
+	hud._process(0.016)
+	_check(hud.deck.names_shown, "a newcomer who has not been through the tip on moves: the names stand")
+	NewcomerTips.learn(&"fight_move")
+	hud._process(0.016)
+	_check(not hud.deck.names_shown, "and go once it is learned")
+	NewcomerTips.shown = tips_shown
+	NewcomerTips.learned = tips_learned
 	# The 起手印: what the one fought is about to do.
 	_check(hud.under.seal_wanted and hud.under.seal_key == "quick" and hud.under.seal_word == "快" and hud.under.seal_sign == BattlePictures.tag_sign(QUICK), "a move read: its tag's seal")
 	_check(hud._seal_tip.tooltip_text.begins_with("起手：快\n") and hud._seal_tip.tooltip_text.contains("破绽："), "its hover: the tag, what it does, what breaks it: " + hud._seal_tip.tooltip_text.replace("\n", " | "))
@@ -519,6 +522,13 @@ func _hud(tree: SceneTree) -> void:
 	var blow: BattleNarrationLine = BattleNarrationLine.new("店小二一拳打中你", 12).with_blow(&"n", &"p", "", CombatAttackResult.Outcome.HIT, 0)
 	hud.on_contact(blow)
 	_check(is_equal_approx(hud.under.hurt_at, hud.under.now) and is_equal_approx(hud.mine._struck_at, hud.mine.now), "the player hurt: the plate jolts, the screen's edges redden")
+	# 受击闪红 off (the settings' own switch): the bar still falls, nothing reddens.
+	BattlePace.hit_flash = false
+	hud.under.hurt_at = -9.0
+	hud.mine._struck_at = -9.0
+	hud.on_contact(blow)
+	_check(is_equal_approx(hud.under.hurt_at, -9.0) and is_equal_approx(hud.mine._struck_at, hud.mine.now), "受击闪红 off: the plate jolts, the screen's edges do not redden")
+	BattlePace.hit_flash = true
 	hud.under.head_shown = true
 	hud.under.head = Vector2(800, 300)
 	hud._my_head = Vector2(480, 320)
@@ -531,7 +541,7 @@ func _hud(tree: SceneTree) -> void:
 	_check(hud.report.text == "[center]你一剑刺中店小二[/center]", "the newest line of the report, in the middle")
 	hud.tell("")
 	_check(hud.report.text.is_empty(), "none: nothing")
-	# 招式签: a pointed move's slip after half a second, with what the old panel said of it.
+	# 招式签: a pointed move's slip after half a second.
 	p.player_beats = CombatRoundBeats.new(&"p", 2)
 	p.chosen_action_id = &""
 	hud.present(p, flow)
@@ -540,8 +550,8 @@ func _hud(tree: SceneTree) -> void:
 	_check(not hud.card.shown() and hud.mine.preview_cost == p.move_costs[_move(1)] and hud.mine.preview_tag == HEAVY, "pointing: its price on the player's beats at once, no slip yet")
 	hud._process(BattleHudPaint.seconds("slip_ms", 500.0) + 0.1)
 	hud._process(0.016)
-	var move: CombatActionDefinition = BattleActionPanel._move_of(p, _move(1))
-	_check(hud.card.shown() and hud.card.title() == "旭日东升" and hud.card._sub.text == BattleActionPanel.sub_line(HEAVY, p.move_costs[_move(1)], true) and hud.card._text.text.begins_with(BattleActionPanel.move_tooltip(move)), "after a moment its slip: the name, the tag and beats, the panel's own lines: %s | %s" % [hud.card.title(), hud.card._sub.text])
+	var move: CombatActionDefinition = p.move(_move(1))
+	_check(hud.card.shown() and hud.card.title() == "旭日东升" and hud.card._sub.text == BattleWords.sub_line(HEAVY, p.move_costs[_move(1)], true) and hud.card._text.text.begins_with(BattleWords.move_tooltip(move)), "after a moment its slip: the name, the tag and beats, the move's own lines: %s | %s" % [hud.card.title(), hud.card._sub.text])
 	hud.deck.move_buttons[_move(1)].mouse_exited.emit()
 	hud._process(0.016)
 	_check(not hud.card.shown() and hud.mine.preview_cost == 0, "pointed away: the slip and the preview go")
@@ -579,7 +589,8 @@ func _hud(tree: SceneTree) -> void:
 	_check(not hud._held_confirm, "once the guard has passed the key is the button's")
 	hud.present(p, flow)
 	_check(not hud.asks_downed() and hud.under.seal_wanted, "he is up again: the choice goes, the 起手印 is back")
-	# A new fight starts clean: a tile on its way, a 克 and a line stand when it comes.
+	# A new fight starts clean: a tile on its way and a 克 stand when it comes. (The report's
+	# line is the controller's to clear: it tells a fight's opening lines before this is shown.)
 	TestFeel.use()
 	p.player_beats = CombatRoundBeats.new(&"p", 2)
 	p.chosen_action_id = &""
@@ -595,13 +606,16 @@ func _hud(tree: SceneTree) -> void:
 	# (The same fighter comes to it with less 气 than the last fight left on the plate.)
 	other.participant(&"p")._vitality = BattleResourceProjection.new(50, 100, 100)
 	hud.present(other, flow)
-	_check(hud.report.text.is_empty() and not hud.filling() and not hud.over.slamming(), "a new fight: no line, no tile, no 克 left from the last")
+	_check(not hud.filling() and not hud.over.slamming(), "a new fight: no tile, no 克 left from the last")
+	_check(hud.report.text.contains("旧的一行"), "the line told is left to the one who told it: " + hud.report.text)
+	hud.tell("")
+	_check(hud.report.text.is_empty(), "who clears it with an empty one")
 	hud.mine.tick(hud.mine.now + 1.0, 1.0)
 	_check(is_equal_approx(hud.mine._shown, 50.0) and is_equal_approx(hud.mine._lagged, 50.0) and not hud.mine.owes() and hud.mine._struck_at < 0.0, "nor a blow told for the 气 lost between the two: shown %s, lagged %s, owes %s" % [hud.mine._shown, hud.mine._lagged, hud.mine.owes()])
 	hud.free()
 
 
-## One real duel shown in the picture interface.
+## One real duel.
 func _duel(tree: SceneTree) -> void:
 	BattlePace.manual_turns = true
 	BattlePace.opening = BattlePace.Opening.OFF
@@ -609,8 +623,7 @@ func _duel(tree: SceneTree) -> void:
 	var lab := BattleLabFight.new(tree)
 	await lab.make_session()
 	var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
-	_check(ui.hud == null and ui._content.visible and not ui._pictured, "the old panels by default: the picture interface is not even built")
-	BattleFace.turn(true)
+	_check(ui.hud != null and ui.hud.get_parent() == ui, "the interface is built with the fight's screen")
 	var spec: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "count": 1}], "seed": 4, "place": "latemoon.bamboo"}
 	var started: bool = await lab.setup(spec) and lab.start_live()
 	_check(started, "the duel opens: " + lab.error)
@@ -624,17 +637,13 @@ func _duel(tree: SceneTree) -> void:
 	var coordinator: CombatEncounterCoordinator = lab.session.combat_encounter_coordinator()
 	var foe: NpcRuntimeState = lab.foes[0]
 	var hud: BattleHud = ui.hud
-	_check(ui.awaits_move() and hud != null and hud.visible and ui._pictured, "the fight waits for a move, shown in the picture interface")
-	if hud == null:
-		await lab.close()
-		return
-	_check(not ui._content.visible and not ui.nameplates.visible and not ui._strip.visible, "the panels, the foot plates and the strip are hidden")
+	_check(ui.awaits_move() and hud.visible, "the fight waits for a move")
 	var deck: BattleHudDeck = hud.deck
-	_check(deck.move_buttons.size() == ui.current_projection().moves.size() and ui.action_panel.move_buttons.size() == deck.move_buttons.size() and not deck.move_buttons.is_empty(), "every move a tile; the panel is presented all the same: %d" % deck.move_buttons.size())
+	_check(deck.move_buttons.size() == ui.current_projection().moves.size() and not deck.move_buttons.is_empty(), "every move a tile: %d" % deck.move_buttons.size())
 	_check(hud.foe_id() == foe.character_id and hud.mine.who.participant_id == ui.current_projection().player_id, "the two plates: the player and the one fought")
 	_check(ui.flow_button() == deck.flow_button and ui._first_battle_button() == deck.first_move_button() and deck.first_move_button().has_focus(), "what the tips and the keys ask the battle for is the deck's: 「战」, the first move (focused)")
 	_check(ui._stage_band() == BattleHud.band(false), "the camera frames for this interface's band")
-	# 逃跑 asks first here; the old row's chip runs at a press, as ever.
+	# 逃跑 asks first.
 	deck.choose_action(FLEE)
 	_check(deck.is_asking() and ui._asking() and not ui.awaits_move() and coordinator.has_active_encounter(), "逃跑 asks before it goes; the fight is not waiting for a move meanwhile")
 	_check(deck.prompt.message.text == BattlePresentationController.FLEE_QUESTION and deck.prompt.confirm_button.text == "逃跑", "its question: " + deck.prompt.message.text)
@@ -698,20 +707,10 @@ func _duel(tree: SceneTree) -> void:
 	var parts: Dictionary[StringName, Rect2] = {}
 	for target: StringName in [&"fight_hands", &"fight_self", &"fight_foe", &"fight_moves", &"fight_ring", &"fight_stances", &"fight_flow", &"fight_flee"]:
 		parts[target] = tips.rect_of(target)
-		_check(parts[target].has_area() and screen.encloses(parts[target].grow(-TipFight.CONTROL_PAD)) and tips.control_of(target) != null and tips.control_of(target).is_visible_in_tree(), "a tip finds %s in the picture interface: %s" % [target, parts[target]])
+		_check(parts[target].has_area() and screen.encloses(parts[target].grow(-TipFight.CONTROL_PAD)) and tips.control_of(target) != null and tips.control_of(target).is_visible_in_tree(), "a tip finds %s: %s" % [target, parts[target]])
 	_check(parts[&"fight_self"].end.x < screen.size.x * 0.5 and parts[&"fight_foe"].position.x > screen.size.x * 0.5 and parts[&"fight_self"].end.y < screen.size.y * 0.3 and parts[&"fight_self"].encloses(parts[&"fight_hands"].grow(-1.0)) and parts[&"fight_hands"].size.x < parts[&"fight_self"].size.x * 0.6, "the player's plate at the top left with the beats in it, the other's at the top right: %s %s %s" % [parts[&"fight_self"], parts[&"fight_hands"], parts[&"fight_foe"]])
 	_check(parts[&"fight_moves"].position.y > screen.size.y * 0.7 and parts[&"fight_stances"].end.x < parts[&"fight_moves"].position.x + 1.0 and tips.control_of(&"fight_flee") == deck.more_button and tips.control_of(&"fight_flow") == deck.flow_button, "the tiles at the foot, the stances left of them, 逃跑 behind 「…」")
 	_check(tips.foot_rect().encloses(parts[&"fight_moves"].grow(-TipFight.CONTROL_PAD)) and tips.foot_rect().position.y > screen.size.y * 0.6 and not tips.rect_of(&"fight_choice").has_area() and not tips.choosing() and not tips.at(&"fight_choice"), "the foot a board keeps off is the deck's; no choice asked yet: %s" % tips.foot_rect())
-	# F9: the panels back, and the picture interface again.
-	var f9 := InputEventKey.new()
-	f9.keycode = BattleFace.KEY
-	f9.pressed = true
-	ui._unhandled_input(f9)
-	_check(not BattleFace.picture() and not ui._pictured and not hud.visible and ui._content.visible and ui.nameplates.visible and ui._strip.visible, "F9: the old panels in its place")
-	_check(ui._question_for(FLEE).is_empty() and ui._question_for(SURRENDER).is_empty() and ui.flow_button() == ui.action_panel.flow_button and ui._stage_band() != BattleHud.band(false), "there 逃跑 and 投降 run at a press, and the battle answers with the panel's parts")
-	ui._unhandled_input(f9)
-	await tree.process_frame
-	_check(BattleFace.picture() and ui._pictured and hud.visible and not ui._content.visible, "F9 again: the picture interface")
 	# A number key orders its move.
 	for frame: int in 240:
 		if ui.awaits_move():
@@ -729,7 +728,7 @@ func _duel(tree: SceneTree) -> void:
 		await tree.process_frame
 	_check(coordinator.held_victims() == ([foe.character_id] as Array[StringName]) and hud.asks_downed() and hud.downed.is_visible_in_tree(), "he falls and is held: the choice stands under his plate")
 	_check(hud.finish_button.text == "了结" and hud.spare_button.text == "放过", "with its words: %s / %s" % [hud.finish_button.text, hud.spare_button.text])
-	_check(hud.report.text.contains("先在右上角选「了结」或「放过」") and not hud.report.text.contains("旗"), "the report's line says where they stand here (no banner in this interface): " + hud.report.text)
+	_check(hud.report.text.contains("先在右上角选「了结」或「放过」") and not hud.report.text.contains("旗"), "the report's line says where they stand: " + hud.report.text)
 	_check(tree.root.gui_get_focus_owner() == hud.spare_button, "the focus goes to 放过: %s" % tree.root.gui_get_focus_owner())
 	_check(tips.choosing() and tips.at(&"fight_choice") and tips.control_of(&"fight_choice") == hud.downed and tips.rect_of(&"fight_choice").encloses(hud.spare_button.get_global_rect()), "the tip of 了结 / 放过 finds them under the plate: %s" % tips.rect_of(&"fight_choice"))
 	var first: Button = ui._first_battle_button()
@@ -750,16 +749,19 @@ func _duel(tree: SceneTree) -> void:
 	for frame: int in 4:
 		await tree.process_frame
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
-	# Over the end hold F9 is a key like any other: it ends the hold and changes no interface.
+	# Over the end hold a key that orders nothing ends the hold.
 	_check(ui._holding() and ui.is_visible_in_tree() and hud.visible, "(the fight's last lines are held on its screen)")
 	for frame: int in 60:
 		if ui._hold_age >= BattlePresentationController.SKIP_GUARD_SECONDS:
 			break
 		await tree.process_frame
+	var f9 := InputEventKey.new()
+	f9.keycode = KEY_F9
+	f9.pressed = true
 	ui._unhandled_input(f9)
 	for frame: int in 4:
 		await tree.process_frame
-	_check(BattleFace.picture() and ui._pictured and not ui._holding(), "F9 over the end hold: the hold ends, the interface stays")
+	_check(not ui._holding() and hud.visible, "F9 over the end hold: the hold ends")
 	pacing.feel = feel_before
 	# An opening shut in the middle of its slide: the parts are put home (no container does it).
 	hud.mine.position += Vector2(-40, 0)
@@ -769,20 +771,18 @@ func _duel(tree: SceneTree) -> void:
 	await lab.close()
 
 
-## 包 4: the two interfaces say the same sentences (BattleWords) — the old card and the picture
-## interface shown the same fighter, sentence by sentence. (#707 changed 放过's hover on the card
-## alone; the picture interface's copy was left a sentence behind.)
+## What the interface says is BattleWords', sentence by sentence: the 起手印's hover, 了结 /
+## 放过 and their hovers, the line under them. (#707 changed 放过's hover in one place alone and
+## left a copy a sentence behind: there is one home now.)
 func _one_voice(tree: SceneTree) -> void:
 	var hud := BattleHud.new()
 	hud.deck.catalog = BattleActionPresentationCatalog.new()
 	tree.root.add_child(hud)
-	var card := BattleParticipantCard.new()
-	tree.root.add_child(card)
 	await tree.process_frame
 	var flow := CombatBattleFlow.new()
-	# What the one fought does next: the card's 起手 line, then its hover's, are the seal's hover.
 	var hold: Array[StringName] = [CombatBeatRules.COST_HOLD]
 	var quick: Array[StringName] = [QUICK]
+	var heard: Dictionary[String, bool] = {}
 	for row: Array in [["a hold of the blade", hold, &"", true, false, ""], ["a guard", quick, QUICK, true, true, ""], ["a move not read", quick, QUICK, false, false, ""], ["a move read", quick, QUICK, true, false, ""], ["a move read, a special announced after it", quick, QUICK, true, false, "「封」字诀"]]:
 		var foe: BattleParticipantProjection = _one(&"n", "店小二", true)
 		foe.beat_plan_tags = row[1]
@@ -791,27 +791,25 @@ func _one_voice(tree: SceneTree) -> void:
 		foe.next_move_guard = row[4]
 		foe.telegraph = row[5]
 		hud.present(_fight(-1, [COUNTER], foe), flow)
-		card.present(foe, &"p", &"n")
 		var said: PackedStringArray = hud._seal_tip.tooltip_text.split("\n")
-		var intents: PackedStringArray = card._intent.text.split(" · ")
-		var hover: String = card.target_button.tooltip_text
-		var same: bool = said.size() >= 2 and intents[0] == said[0]
-		for line: String in said:
-			same = same and (card._intent.text.contains(line) or hover.contains(line))
-		_check(same and hud.under.seal_wanted, "%s: the seal says what the card says: %s | %s" % [row[0], " / ".join(said), card._intent.text])
-		_check(hud.under.seal_key == "?" or hud.under.seal_word == card.stamps.first_text(), "%s: and its word is the card's seal: '%s' '%s'" % [row[0], hud.under.seal_word, card.stamps.first_text()])
-	# 了结 / 放过: the two buttons, their marks and what each says.
+		_check(said.size() >= 2 and said == BattleWords.intent_lines(foe) and hud.under.seal_wanted, "%s: the seal says BattleWords' lines: %s" % [row[0], " / ".join(said)])
+		_check(hud.under.seal_key == "?" or hud.under.seal_word == BattleWords.plan_word(foe), "%s: and its word is the plan's: '%s' '%s'" % [row[0], hud.under.seal_word, BattleWords.plan_word(foe)])
+		heard[hud._seal_tip.tooltip_text] = true
+	_check(heard.size() == 5, "each of the five says its own: %d" % heard.size())
+	# 了结 / 放过: the two buttons, the line under them and what each says.
+	var notes: Dictionary[String, bool] = {}
 	for knockout: BattleKnockoutProjection in [BattleKnockoutProjection.new(30), BattleKnockoutProjection.new(30, true), BattleKnockoutProjection.new(30, true, true), BattleKnockoutProjection.new(30, false, false, true)]:
 		var fallen: BattleParticipantProjection = _one(&"n", "店小二", true, 0, 100, knockout)
 		hud.present(_fight(-1, [COUNTER], fallen), flow)
-		card.present(fallen, &"p", &"n")
-		_check(hud.asks_downed() and hud.finish_button.text == card.finish_button.text and hud.spare_button.text == card.spare_button.text, "one held: the same two buttons: %s / %s" % [hud.finish_button.text, card.finish_button.text])
-		_check(not hud.spare_button.tooltip_text.is_empty() and hud.finish_button.tooltip_text == card.finish_button.tooltip_text and hud.spare_button.tooltip_text == card.spare_button.tooltip_text, "saying the same: %s | %s" % [hud.spare_button.tooltip_text, card.spare_button.tooltip_text])
-	card.free()
+		_check(hud.asks_downed() and hud.finish_button.text == BattleWords.finish_label(knockout) and hud.spare_button.text == BattleWords.spare_label(), "one held: the two buttons: %s / %s" % [hud.finish_button.text, hud.spare_button.text])
+		_check(hud.finish_button.tooltip_text == BattleWords.finish_hover("店小二") and hud.spare_button.tooltip_text == BattleWords.spare_hover("店小二", knockout.leaves) and hud.spare_button.tooltip_text.contains("店小二"), "saying BattleWords': %s | %s" % [hud.finish_button.tooltip_text, hud.spare_button.tooltip_text])
+		_check(hud.downed_note.text == BattleWords.downed_line(knockout), "and the line under them: " + hud.downed_note.text)
+		notes["%s|%s|%s" % [hud.finish_button.text, hud.spare_button.tooltip_text, hud.downed_note.text]] = true
+	_check(notes.size() >= 3, "the kinds of fall are told apart: %d" % notes.size())
 	hud.free()
 
 
-## 包 4: no sentence is written out both in the picture interface and anywhere else in the
+## No sentence is written out both in the interface's own scripts and anywhere else in the
 ## fight's presentation — one said in two places is BattleWords'. (A script's own text, read
 ## from res://; a word of one or two characters may be a plain noun both use.)
 func _one_source() -> void:
@@ -839,11 +837,11 @@ func _one_source() -> void:
 		for path: String in said[words]:
 			here += 1 if path.contains("/hud/") else 0
 			shared = shared or path.ends_with("/battle_words.gd")
-		# In both interfaces, or in BattleWords and again beside it.
+		# In the interface's scripts and beside them, or in BattleWords and again elsewhere.
 		if (here > 0 and here < said[words].size()) or (shared and said[words].size() > 1):
 			twice.append("%s (%s)" % [words, ", ".join(said[words])])
 	_check(read > 20 and said.size() > 100, "the fight's presentation read: %d scripts, %d sentences" % [read, said.size()])
-	_check(twice.is_empty(), "no sentence written both in the picture interface and beside it, or in BattleWords and again elsewhere: " + " | ".join(twice))
+	_check(twice.is_empty(), "no sentence written both in the interface and beside it, or in BattleWords and again elsewhere: " + " | ".join(twice))
 
 
 func _move(index: int) -> StringName:

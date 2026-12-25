@@ -326,7 +326,7 @@ func _check_every_line(tree: SceneTree) -> void:
 ## small window, in every language: in lines, no word lost, and not so many of them that over the orders' row
 ## they would hide the whole fight.
 func _check_hovers(tree: SceneTree) -> void:
-	var button := BattleActionPanel.OrderButton.new()
+	var button := BattleHudDeck.Word.new()
 	button.theme = GameTheme.shared()
 	tree.root.add_child(button)
 	var battle := BattleActionPresentationCatalog.new()

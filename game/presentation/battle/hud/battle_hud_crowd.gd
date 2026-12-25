@@ -428,7 +428,7 @@ func _draw_bar(mark: Mark) -> void:
 	var held: bool = mark.down()
 	if held:
 		# One lying there: 倒 in the bar's place.
-		stamp(Vector2.ZERO, 22.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 16, &"sign:state.down", 0.0, 1.0, come)
+		stamp(Vector2.ZERO, 22.0, Color("5a4a3a"), TranslationServer.translate(BattleWords.STAMP_UNCONSCIOUS) if worded() else "", 16, &"sign:state.down", 0.0, 1.0, come)
 	else:
 		var most: float = maxf(1.0, float(value.vitality.maximum))
 		var share: float = clampf(mark.shown / most, 0.0, 1.0)
@@ -511,7 +511,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	rule(Vector2(1.0, side + 4.0), side - 2.0, Color(0, 0, 0, 0.6 * come), 1.0, 41 + index)
 	rule(Vector2(1.0, side + 4.0), side - 2.0, Color(bar_colour("vitality"), come), share, 41 + index)
 	if down:
-		stamp(c, 20.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_DEAD if _gone(mark) else BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 14, &"sign:state.dead" if _gone(mark) else &"sign:state.down", 0.0, 1.0, come)
+		stamp(c, 20.0, Color("5a4a3a"), TranslationServer.translate(BattleWords.STAMP_DEAD if _gone(mark) else BattleWords.STAMP_UNCONSCIOUS) if worded() else "", 14, &"sign:state.dead" if _gone(mark) else &"sign:state.down", 0.0, 1.0, come)
 	elif mark.order > 0 and mark.ended < 0:
 		_order(Vector2(side - 3.0, side - 5.0), mark.order, 7.0, 10)
 	stand()

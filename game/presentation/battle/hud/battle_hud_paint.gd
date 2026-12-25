@@ -1,7 +1,7 @@
 class_name BattleHudPaint
 extends Control
 
-## 战斗界面重做 包 2: what every part of the picture interface (BattleHud) draws with — its
+## 战斗界面重做: what every part of the fight's interface (BattleHud) draws with — its
 ## colours (battle_stage.json `hud`), a move's tile, a seal, a medal, a diamond, and a brush
 ## stroke whose hairs are made once and cut by share (a bar that shortens keeps its hairs).
 ## Every part is laid out on the design canvas (CANVAS) and scaled as one.
@@ -21,7 +21,7 @@ const PAPER_EDGE := Color("b99f73")
 const BLACK := Color("0d0a0a")
 const GOLD := Color("d9a441")
 const GOLD_PALE := Color("f6dc8f")
-const RED := BattleMovePlaque.VERMILION
+const RED := Color("d43a1f")
 const FEAR := Color("3b4654")
 const INKED := Color(0.055, 0.04, 0.035, 0.94)
 const WELL := Color("33221a")
@@ -30,6 +30,8 @@ const CW: float = 72.0
 const CH: float = 104.0
 const BW: float = 60.0
 const BH: float = 72.0
+## The margins inside a worded button's stroke.
+const BUTTON_PAD := Vector4(10, 4, 10, 5)
 
 static var _bright: Dictionary[StringName, Color] = {}
 static var _deep: Dictionary[StringName, Color] = {}
@@ -111,6 +113,23 @@ static func worded() -> bool:
 
 ## A part's hover, in lines (FocusTip.hover()); none at all for a part that says nothing — the
 ## engine asks even then, and an empty plaque would follow the pointer.
+## A button with words on it (了结 / 放过, 逃跑 / 投降): a stroke of the same ink, a choice that
+## stays in paper with ink on it. `accent` tints the words of what is no plain order.
+static func dress_plain(button: Button, accent: Color = UiPalette.BUTTON_BRASS) -> void:
+	BrushLook.dress(button, BrushLook.Role.TOGGLE if button.toggle_mode else BrushLook.Role.SIDE, false, BUTTON_PAD)
+	for state: String in BrushLook.STATES:
+		var box: BrushBox = button.get_theme_stylebox(state).duplicate()
+		if not box.chosen and state != "disabled":
+			box.tint = INK.lightened(0.14) if state == "hover" else (UiPalette.LACQUER if box.held else INK)
+		button.add_theme_stylebox_override(state, box)
+	if accent == UiPalette.BUTTON_BRASS:
+		return
+	var words: Color = UiPalette.BONE.lerp(accent.lightened(0.35), 0.7)
+	button.add_theme_color_override("font_color", words)
+	for state: String in ["font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, words.lightened(0.2))
+
+
 static func hover_of(shown: String, by: Control) -> Control:
 	var tip: Label = FocusTip.hover(shown, by)
 	tip.visible = not shown.strip_edges().is_empty()

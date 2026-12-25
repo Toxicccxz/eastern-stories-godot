@@ -230,33 +230,34 @@ func _target_ui(tree: SceneTree) -> void:
 	_check(coordinator.start(Multi.trigger(session, CombatEncounterMode.Value.SCRIPTED, CombatTriggerCause.Value.SCRIPTED)).succeeded(), "UI controlled start")
 	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
 	await _settle(tree)
-	_check(ui._cards.size() == 3 and ui._cards[0].target_button.disabled, "UI collection/self disabled")
 	var player: WorldPlayerRuntimeState = session.player_runtime()
-	player.busy.start_busy(2)
+	var hud: BattleHud = ui.hud
 	var a: StringName = session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).npc_runtimes()[0].character_id
 	var b: StringName = session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).npc_runtimes()[1].character_id
-	# 战斗演出 E: the target by the keys (Q / E; a name plate on the stage takes a click); the
-	# right side panel shows the current target, the left the player.
+	_check(ui.current_projection().participants().size() == 3 and hud.crowd.crowded() and hud.crowd.mark_of(a) != null and hud.crowd.mark_of(b) != null and hud.crowd.mark_of(player.character_id) == null, "UI collection: a bar over each of the two others, none to click for the player")
+	player.busy.start_busy(2)
+	# 群战: the target by the keys (Q / E; a bar over a head takes a click); the right plate shows
+	# the current target, the left the player.
 	for _step: int in 3:
 		if ui.current_projection().current_target_id == a:
 			break
 		await _press(tree, KEY_E)
 	_check(ui.current_projection().current_target_id == a, "E picks A while busy")
-	await _click(tree, ui.action_panel.first_action_button())
+	# (The fixture's orders are neither 绝招 nor 运功: they stand in the 「…」 list.)
+	await _click(tree, hud.deck.more_button)
+	await _click(tree, hud.deck.action_buttons[ui.current_projection().actions()[0].action_id])
 	await _press(tree, KEY_E)
 	_check(ui.current_projection().current_target_id == b and ui.current_projection().queued_action().resolved_target_id == a, "picked current B vs queued A")
-	# The current target is the right panel (its pole's ends gold), the planned one a tag on its card.
+	# The current target is the right plate (its bar's corners gold), the planned one marked on its bar.
 	await _settle(tree)
-	_check(_panel(ui, 1) == ui._cards[2] and ui._cards[2]._chrome.current and ui._cards[1]._status.text.contains("已排定目标"), "visibly distinct: B in the right panel, gold; A's card tagged 已排定目标")
-	_check(_panel(ui, 0) == ui._cards[0], "the player's card the left panel")
-	var first := ui.nameplates.plate(a) as BattleNameplates.Plate
-	var second := ui.nameplates.plate(b) as BattleNameplates.Plate
-	_check(first.planned and not first.current and first.tooltip_text.contains("已排定目标") and second.current and not second.planned, "the queued target stays marked separately on the field")
+	_check(hud.theirs.who.participant_id == b and hud.crowd._shown_id == b and hud.crowd.mark_of(a).hit.tooltip_text.contains("已排定目标"), "visibly distinct: B on the right plate, its bar the one shown; A's bar says 已排定目标: " + hud.crowd.mark_of(a).hit.tooltip_text)
+	_check(hud.mine.who.participant_id == player.character_id, "the player's plate at the left")
+	_check(hud.crowd._planned == a and not hud.crowd.mark_of(b).hit.tooltip_text.contains("已排定目标"), "the queued target stays marked separately on the field")
 	_check(session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).selected_interaction_target() == null, "a target key does not leak to world")
 	await _press(tree, KEY_Q)
 	_check(ui.current_projection().current_target_id == a, "Q steps back to A")
-	_check(first.current and not first.planned and not second.current, "returning to the planned fighter leaves only one selection")
-	await _click(tree, ui.log_button)
+	_check(hud.theirs.who.participant_id == a and hud.crowd._shown_id == a and hud.crowd._planned == a, "returning to the planned fighter leaves only one selection")
+	await _click(tree, hud.deck.log_button)
 	await _press(tree, KEY_BACKSPACE)
 	_check(not ui.log_panel.visible and ui.visible and not tree.paused, "返回 (Backspace) closes the log first")
 	await _press(tree, KEY_ESCAPE)
@@ -266,27 +267,18 @@ func _target_ui(tree: SceneTree) -> void:
 	var safe := FakeSafe.new()
 	safe.metrics = _window(Vector2(1280, 720), 1.5)
 	(shell.get_node("SafeAreaPresentation") as SafeAreaPresenter).set_capability(safe)
+	# (The interface fills the window itself: the window is really this size.)
+	tree.root.size = Vector2i(safe.metrics.viewport_rect().size.ceil())
 	await _settle(tree)
-	_check(ui._content_rect(safe.metrics).encloses(ui._content.get_global_rect()) and safe.metrics.safe_rect().encloses(ui._content_rect(safe.metrics)), "the battle inside a 16:9 screen at 150%")
-	# 战斗演出 E: the two side panels (the player; the current target A), B's card not shown.
-	_check(not ui._participants.visible, "no row of cards")
-	_check(_panel(ui, 0) == ui._cards[0] and _panel(ui, 1) == ui._cards[1] and not ui._cards[2].visible, "the player left, A right, B no card: visible %s" % [ui._cards.map(func(c: BattleParticipantCard) -> bool: return c.visible)])
-	for card: BattleParticipantCard in [ui._cards[0], ui._cards[1]]:
-		_check(safe.metrics.content_rect().encloses(card.laid_global_rect()), "%s wholly inside the screen: %s" % [card.name, card.laid_global_rect()])
+	var window := Rect2(Vector2.ZERO, Vector2(tree.root.size))
+	_check(Deck.outside(ui, window).is_empty(), "the battle inside a 16:9 screen at 150%: " + Deck.outside(ui, window))
+	# 群战: two plates (the player; the current target A); B has no plate, a bar over the head.
+	_check(hud.mine.who.participant_id == player.character_id and hud.theirs.who.participant_id == a and hud.crowd.mark_of(b) != null, "the player left, A right, B a bar on the field")
 	await _press(tree, KEY_E)
 	await _settle(tree)
-	_check(ui.current_projection().current_target_id == b and _panel(ui, 1) == ui._cards[2] and not ui._cards[1].visible, "E makes B the target: B's card the right panel, A's not shown")
+	_check(ui.current_projection().current_target_id == b and hud.theirs.who.participant_id == b and hud.crowd._shown_id == b, "E makes B the target: B on the right plate, A a bar on the field")
 	_check(Multi.finish(session), "UI cleanup")
 	shell.free()
 	await _settle(tree, 2)
 	tree.root.size = original
 	tree.root.content_scale_size = scale
-
-
-## 战斗演出 E: the card in the side panel (0 left, 1 right), or null.
-static func _panel(ui: BattlePresentationController, side: int) -> BattleParticipantCard:
-	for child: Node in ui._flank_slots[side].get_children():
-		var card := child as BattleParticipantCard
-		if card != null and card.visible:
-			return card
-	return null

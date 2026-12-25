@@ -1,14 +1,14 @@
 class_name BattleMoveCard
 extends PanelContainer
 
-## 招式签 (DECISIONS「小屏战斗排法」): on a short screen a move's plaque holds one line, so what the
-## move is stands on a leaf of the game's worn paper over the fight's panel while the move is
-## pointed at (hovered or focused, the mouse and the pad alike):
+## 招式签 (DECISIONS「战斗界面 · 图画」): a move's tile is a picture, so what the move is stands
+## on a leaf of the game's worn paper beside the tiles while the move is pointed at (hovered or
+## focused, the mouse and the pad alike):
 ## - its whole name;
 ## - its tag and its price (「快 · 1 拍」), in the tag's colour;
 ## - why it cannot be pressed now (够不着, 拍不够), in red;
 ## - its own ES2 line and what its tag does.
-## It stands above the panel, over the move's column, inside the panel's width; it opens in
+## It stands where its host puts it (show_for(): beside an anchor, inside bounds); it opens in
 ## POP_SECONDS and moves at once from one move to the next (no other control moves for it).
 ## Presentation only: it takes no mouse and no focus.
 
@@ -112,7 +112,7 @@ func _draw() -> void:
 		return
 	var font: Font = GameTheme.pixel_font()
 	var word: String = BattleWords.verdict_word(verdict)
-	var colour: Color = BattleMovePlaque.VERMILION if verdict > 0 else BattleMovePlaque.FEAR.darkened(0.25)
+	var colour: Color = BattleHudPaint.RED if verdict > 0 else Color("6f8496").darkened(0.25)
 	var wide: float = maxf(STAMP, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x + 8.0)
 	var box := Rect2(size.x - wide - 12.0, 9.0, wide, STAMP)
 	draw_rect(box, colour)

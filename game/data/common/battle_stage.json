@@ -32,16 +32,9 @@
 		"stagger": 0.92
 	},
 	"sides": {
-		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (旧铜), theirs the other (朱漆): the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade.",
+		"_comment": "The two sides' colours on the opening's versus card (BattleVersusCard): mine the player's side (旧铜), theirs the other (朱漆).",
 		"mine": "b0793c",
-		"theirs": "c8402a",
-		"name_mine": "f2deb2",
-		"name_theirs": "f39a80"
-	},
-	"panels": {
-		"_comment": "战斗演出 E: the two big panels at the screen's sides — the player's on the left, the current target's (or one waiting on 了结 / 放过) on the right, each with its 立绘 bust, on a voxel banner (BattleVoxelBanner: a dyed cloth on a pole, swallowtail and cords; the target's pole ends gold). width / compact_width: logical px.",
-		"width": 204,
-		"compact_width": 168
+		"theirs": "c8402a"
 	},
 	"rim": {
 		"_comment": "The thin light edge the fighters stand in (each look's `rim` its colour with alpha; alpha 0: none): px its width in pixels of a 1080-line picture; beyond: what stands within this far of the fighters' places takes it (a step toward the other).",
@@ -193,21 +186,13 @@
 		"cast/dun_self": {"kind": "vanish", "colour": "d2d2de", "pose": "cast", "seconds": 2.4, "needs": "took"}
 	},
 	"echo": {"_comment": "练功 四 (DECISIONS「入门的一问」): a line that comes back to the player in a fight, floated small beside their own head and drifting up (BattleEcho): seconds it stays (0: not shown), size its font size, ink its colour.", "seconds": 3.4, "size": 22, "ink": "f3e7c9"},
-	"camera": {
-		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) look down more steeply, so the view stays inside the room; size: the nearest the camera comes for a duel, in units of the world down the screen (a figure stands 1.8), crowd_zoom the farthest it stays back to frame a crowd, as a share of the map's own size (the controller passes the band of the screen the fighters stand in). 战斗观感 B: while the blows are told the panel gives way and the camera comes to near_size at near_pitch_degrees; focus_in_ms / focus_out_ms how long it takes in and back.",
-		"pitch_degrees": 33.0,
-		"small_pitch_degrees": 37.0,
-		"near_pitch_degrees": 28.0,
-		"size": 6.4,
-		"near_size": 5.0,
-		"crowd_zoom": 0.85,
-		"focus_in_ms": 320,
-		"focus_out_ms": 420
-	},
 	"lens": {
-		"_comment": "战斗界面重做 包 3 (计划四「近而低」): the picture interface's camera (BattleLens; the old panel keeps `camera`, whose crowd_zoom and focus times it shares). size / near_size as camera's. cases: the pitch a fight takes while the player chooses and while the blows are told — open ground; walled: the camera's side stands close against a wall or a house, or the room is small (arena.small_cells); crowd: crowd_from or more on one side; where more than one applies, the steepest. walled: so judged when what stands high on the map (walls not cut low, rock as high as the map raises it, buildings, the prop kinds listed that carry a height) would stand before `share` of the fighters' height at the open pitch, looked for `reach` units toward the camera. heights (units) of what the map only knows to block: roof over a building's height, trees for a wood's ground, thing for a blocked box (furniture), person a bystander; shoulder: half a figure's width, cover being looked for down its middle and that far to either side; trunk: how high the stem of a tree that holds up no leaves stands at full size (a bare one, a burnt one); the stem of one that does, up to where its leaves begin — each in the cell its root is in, a great tree's bole as wide as it was built. crown: the leaves a tree holds up (one set down by hand, one a cliff grew) are a drum hung over the ground, as its builder drew them (VoxelCrown) — from their underside to their top, `fill` of half their box across; the eye looks under it at who stands below, and meets it before who stands behind, as far off as the eye is. foreground: where the fight is set down — among the nearest `candidates` middles everyone stands on (arena.search_cells), the one with the least cover looked for `reach` units toward the camera, full cover costing as much as `weight` cells of distance from where the fight began; lend_reach: scenery that is no occluder gives way within this many units of the fighters' box toward the camera (the lowest pitch's sight line has left a thing of that height by then; 0: none). training: the 练功演出 looks through the lens too (计划八.1) — band the share of the screen its figures stand in ([left, top, width, height]), over the band the window leaves at the foot.",
+		"_comment": "战斗界面重做 (计划四「近而低」): the fight's camera (BattleLens). size: the nearest the camera comes for a duel while the player chooses, in units of the world down the screen (a figure stands 1.8); near_size while the blows are told (the tiles sink out of their way); crowd_zoom the farthest it stays back to frame a crowd, as a share of the map's own size (the controller passes the band of the screen the fighters stand in); focus_in_ms / focus_out_ms how long it takes in to the blows and back. cases: the pitch (41° is the map's own, atan(height / 30)) the pitch a fight takes while the player chooses and while the blows are told — open ground; walled: the camera's side stands close against a wall or a house, or the room is small (arena.small_cells); crowd: crowd_from or more on one side; where more than one applies, the steepest. walled: so judged when what stands high on the map (walls not cut low, rock as high as the map raises it, buildings, the prop kinds listed that carry a height) would stand before `share` of the fighters' height at the open pitch, looked for `reach` units toward the camera. heights (units) of what the map only knows to block: roof over a building's height, trees for a wood's ground, thing for a blocked box (furniture), person a bystander; shoulder: half a figure's width, cover being looked for down its middle and that far to either side; trunk: how high the stem of a tree that holds up no leaves stands at full size (a bare one, a burnt one); the stem of one that does, up to where its leaves begin — each in the cell its root is in, a great tree's bole as wide as it was built. crown: the leaves a tree holds up (one set down by hand, one a cliff grew) are a drum hung over the ground, as its builder drew them (VoxelCrown) — from their underside to their top, `fill` of half their box across; the eye looks under it at who stands below, and meets it before who stands behind, as far off as the eye is. foreground: where the fight is set down — among the nearest `candidates` middles everyone stands on (arena.search_cells), the one with the least cover looked for `reach` units toward the camera, full cover costing as much as `weight` cells of distance from where the fight began; lend_reach: scenery that is no occluder gives way within this many units of the fighters' box toward the camera (the lowest pitch's sight line has left a thing of that height by then; 0: none). training: the 练功演出 looks through the lens too (计划八.1) — band the share of the screen its figures stand in ([left, top, width, height]), over the band the window leaves at the foot.",
 		"size": 4.4,
 		"near_size": 3.8,
+		"crowd_zoom": 0.85,
+		"focus_in_ms": 320,
+		"focus_out_ms": 420,
 		"cases": {
 			"open": {"pitch_degrees": 20.0, "near_pitch_degrees": 17.0},
 			"walled": {"pitch_degrees": 28.0, "near_pitch_degrees": 25.0},
@@ -223,7 +208,7 @@
 		"training": {"band": [0.1, 0.12, 0.8, 0.66]}
 	},
 	"hud": {
-		"_comment": "战斗界面重做 包 2: the picture interface (BattleHud), built beside the old panel and shown only when BattleFace says so. band / show_band: the share of the screen the fighters stand in while the fight waits and while its blows are told ([left, top, width, height]: the plates are in the corners and the hand is low, so they stand taller than between the old side panels). tags: each move tag's bright and deep colour (none: 平; perform: a 绝招's gold; exert: a 运功's green): the tile's rim and ground, the seal over a pair, the stamp on a spent beat. bars: the brush bars by what they measure, as the status card has them (气 red, 内力 green, 精 gold, 神 blue), the stroke under them (empty), what wounds have taken off the top (worn), what a blow has just taken (lost). forecast: the small seal by the other's name, by CombatForecast.Verdict. emblem: the stroke under the mode's word (a fight to the death, a friendly bout). head_rise: how far over a fighter's feet the seal of their coming move hangs (the scene's units). lie_rise: how far over the middle of one lying their marks hang instead (one fallen lies away from where they stood). slip_ms: how long a tile is pointed at before its slip (招式签) opens; name_ms the name's stroke; aim_ms the ink line to the other's opening; deal_ms a tile's rise when the hand is dealt; sink_px how far the hand sinks while blows are told; lag_ms how long the white of a blow's loss waits before it drains; flight_ms how long a pressed tile takes to its beat (none when the feel's beat_fill_ms is 0).",
+		"_comment": "战斗界面重做: the fight's interface (BattleHud). band / show_band: the share of the screen the fighters stand in while the fight waits and while its blows are told ([left, top, width, height]: the plates are in the corners and the hand is low, so they stand tall). tags: each move tag's bright and deep colour (none: 平; perform: a 绝招's gold; exert: a 运功's green): the tile's rim and ground, the seal over a pair, the stamp on a spent beat. bars: the brush bars by what they measure, as the status card has them (气 red, 内力 green, 精 gold, 神 blue), the stroke under them (empty), what wounds have taken off the top (worn), what a blow has just taken (lost). forecast: the small seal by the other's name, by CombatForecast.Verdict. emblem: the stroke under the mode's word (a fight to the death, a friendly bout). head_rise: how far over a fighter's feet the seal of their coming move hangs (the scene's units). lie_rise: how far over the middle of one lying their marks hang instead (one fallen lies away from where they stood). slip_ms: how long a tile is pointed at before its slip (招式签) opens; name_ms the name's stroke; aim_ms the ink line to the other's opening; deal_ms a tile's rise when the hand is dealt; sink_px how far the hand sinks while blows are told; lag_ms how long the white of a blow's loss waits before it drains; flight_ms how long a pressed tile takes to its beat (none when the feel's beat_fill_ms is 0).",
 		"band": [0.05, 0.1, 0.9, 0.72],
 		"show_band": [0.05, 0.1, 0.9, 0.78],
 		"tags": {

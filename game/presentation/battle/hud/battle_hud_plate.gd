@@ -149,7 +149,7 @@ func _present_beats(p_beats: CombatRoundBeats, last: CombatRoundBeats) -> void:
 		earned = p_beats.earned.size()
 		var total: int = base + earned
 		for key: StringName in p_beats.spent:
-			for _n: int in BattleBeatChips._chips_of(rules, key):
+			for _n: int in _slots_of(rules, key):
 				if slots.size() < total:
 					slots.append(key)
 		for _n: int in p_beats.yielded:
@@ -352,13 +352,12 @@ func _present_tips() -> void:
 		row.size = box.size
 		var told := PackedStringArray()
 		for index: int in beats.spent.size():
-			var line: String = BattleActionPanel.beat_line(beats, index)
+			var line: String = BattleWords.beat_line(beats, index)
 			if not line.is_empty():
 				told.append(line)
 		if earnable and not earn_hint.is_empty():
 			told.append(earn_hint)
 		if beats.remaining > 0 or told.is_empty():
-			# (The old card's own words for what is left.)
 			told.append(BattleWords.beats_left(beats.remaining))
 		row.tooltip_text = "\n".join(told)
 
@@ -554,7 +553,7 @@ func _beat_spent(c: Vector2, key: StringName, index: int) -> void:
 	diamond(c, r, colour)
 	diamond(c + Vector2(0, -2), r - 4.0, colour.lightened(0.18))
 	if worded():
-		var words: String = CombatMoveTags.label(_tag_of(key)) if _is_move(key) else BattleBeatChips.glyph_of(key)
+		var words: String = CombatMoveTags.label(_tag_of(key)) if _is_move(key) else BattleWords.beat_glyph(key)
 		word(c + Vector2(0, -0.5), words, 12, LIGHT, 3, Color(BLACK, 0.7))
 	else:
 		var sign: StringName = BattlePictures.tag_sign(_tag_of(key)) if _is_move(key) else ORDER_SIGNS.get(key, &"")
@@ -589,3 +588,13 @@ func _beat_earn(c: Vector2) -> void:
 		draw_line(c + a.lerp(b, 0.58), c + a.lerp(b, 0.88), GOLD, 2.0)
 	draw_rect(Rect2(c.x - 4.0, c.y - 1.0, 8.0, 2.0), GOLD)
 	draw_rect(Rect2(c.x - 1.0, c.y - 4.0, 2.0, 8.0), GOLD)
+
+
+## How many diamonds a spent key covers: a tag's price (a 重 lies over two), an order's
+## (perform/<id>, stance, exert, item, flee, cast), one for busy, a wait and a beat given up.
+static func _slots_of(rules: CombatBeatRules, key: StringName) -> int:
+	if rules == null or key in [CombatEncounterScheduler.SPENT_BUSY, CombatEncounterScheduler.SPENT_WAIT, &"yielded"]:
+		return 1
+	if not CombatBeatRules.perform_of(key).is_empty() or BattleWords.BEAT_GLYPHS.has(key):
+		return maxi(1, rules.cost_of_action(key))
+	return maxi(1, rules.cost_of_tag(CombatMoveTags.NONE if key == CombatBeatRules.COST_PLAIN else key))

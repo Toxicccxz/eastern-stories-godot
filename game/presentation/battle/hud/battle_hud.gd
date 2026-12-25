@@ -1,12 +1,11 @@
 class_name BattleHud
 extends Control
 
-## 战斗界面重做 包 2 (单挑): the picture interface of a fight, built beside the old panels and
-## shown in their place while BattleFace.picture() is on (development builds only until the
-## group fights are done: 计划九). Two plates at the top (the player's, the one fought), the
-## deck at the foot, two sheets on the scene (BattleHudLayer) and, when more than two fight,
-## the others' bars and faces between them (BattleHudCrowd). The controller presents it from
-## the projection the old panels read and takes its orders by the same handlers.
+## 战斗界面重做 (DECISIONS「战斗界面 · 图画」): a fight's interface, in pictures. Two plates at
+## the top (the player's, the one fought), the deck at the foot, two sheets on the scene
+## (BattleHudLayer) and, when more than two fight, the others' bars and faces between them
+## (BattleHudCrowd). The controller presents it from the fight's projection and takes what is
+## pressed on it.
 ##
 ## Words stand in five places only (计划一): the pointed thing's name and its slip, the names
 ## and numbers over heads (the fight's own), the two names and the mode's word, the choices of
@@ -22,9 +21,13 @@ const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const CANVAS := BattleHudPaint.CANVAS
 ## The report's line on the deck's canvas (it goes down with the tiles as they sink).
 const REPORT_BOX := Rect2(260, 536, 760, 30)
+## The mode's word at the top middle, with its round number (what its hover covers).
+const EMBLEM_BOX := Rect2(530, 10, 220, 82)
 const REPORT_STAYS: float = 4.0
 ## How far the tiles have sunk when the seal over the head and a stop's marks go away.
 const QUIET_FROM: float = 0.3
+## Held: every tile has its name written on it (按键一览「战斗：按住看招名」).
+const NAMES_ACTION: StringName = &"battle_names"
 
 var mine: BattleHudPlate
 var theirs: BattleHudPlate
@@ -35,6 +38,7 @@ var over: BattleHudLayer
 var card: BattleMoveCard
 var report: RichTextLabel
 var downed: PanelContainer
+var downed_note: Label
 var finish_button: Button
 var spare_button: Button
 ## 群战: the keys that step the target, under the other's plate (the controller gives them).
@@ -54,6 +58,12 @@ var titles: BattleMoveTitles
 ## The one of the other side the controller wants on the right plate (one held for 了结 / 放过
 ## before the target: BattlePresentationController._foe_shown()); &"": the plate's own rule.
 var foe_wanted: StringName = &""
+## A line that stays in the report's place whatever is told (a fight that could not end): "" none.
+var notice: String = "":
+	set(value):
+		if value != notice:
+			notice = value
+			tell(value)
 var _projection: BattlePresentationProjection
 var _flow: CombatBattleFlow
 var _foe_id: StringName = &""
@@ -66,6 +76,7 @@ var _told: String = ""
 var _way: float = 0.0
 var _held_confirm: bool = false
 var _seal_tip: BattleHudPlate.Tip
+var _emblem_tip: BattleHudPlate.Tip
 var _downed_id: StringName = &""
 var _downed_pulse: Tween
 var _faces: Dictionary[StringName, Texture2D] = {}
@@ -87,6 +98,9 @@ func _init() -> void:
 	_seal_tip.name = "IntentTip"
 	_seal_tip.visible = false
 	add_child(_seal_tip)
+	_emblem_tip = BattleHudPlate.Tip.new()
+	_emblem_tip.name = "ModeTip"
+	add_child(_emblem_tip)
 	mine = BattleHudPlate.new()
 	mine.name = "Mine"
 	add_child(mine)
@@ -163,6 +177,8 @@ func layout() -> void:
 	report.scale = Vector2(k, k)
 	downed.scale = Vector2(k, k)
 	_hint_bed.scale = Vector2(k, k)
+	_emblem_tip.position = Vector2(middle, 0.0) + EMBLEM_BOX.position * k
+	_emblem_tip.size = EMBLEM_BOX.size * k
 	_place_report()
 	_place_downed()
 
@@ -185,9 +201,8 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 		_seen_spent = -1
 		_seen_round = -1
 		_aimed = &""
-		_told_at = -99.0
-		_told = ""
-		report.text = ""
+		# (The report's line is the controller's to clear: a fight's opening words are told
+		# before its first look comes here.)
 		over.clear()
 		under.clear()
 		card.put_away()
@@ -196,11 +211,12 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 	var me: BattleParticipantProjection = p.participant(p.player_id)
 	var foe: BattleParticipantProjection = _foe_of(p)
 	_foe_id = &"" if foe == null else foe.participant_id
-	mine.present(me, _face_of(me), p.player_beats, p.beat_rules, p.last_round_beats)
-	theirs.present(foe, _face_of(foe), null if foe == null else foe.beats, p.beat_rules, p.last_round_beats)
+	# (Before the plate is shown: what its row of beats says when pointed at is written there.)
 	var beats: CombatRoundBeats = p.player_beats
 	mine.earnable = beats != null and not p.player_earn.is_empty() and p.beat_rules != null and beats.earned.size() < p.beat_rules.earned_beat_cap
 	mine.earn_hint = TranslationServer.translate(CombatSchoolSkeleton.EARN_HINTS.get(p.player_earn, ""))
+	mine.present(me, _face_of(me), p.player_beats, p.beat_rules, p.last_round_beats)
+	theirs.present(foe, _face_of(foe), null if foe == null else foe.beats, p.beat_rules, p.last_round_beats)
 	deck.basic = _basic_of(me)
 	deck.names_shown = _names_wanted()
 	var told: BattleFlowReason = null if flow == null else BattleFlowReason.of(p, flow)
@@ -257,17 +273,12 @@ static func _basic_of(me: BattleParticipantProjection) -> StringName:
 	return me.weapon_skill if not me.weapon_skill.is_empty() else &"unarmed"
 
 
-## Every name written on its tile: while the key is held (Alt, the pad's left trigger), and
-## until the newcomer has been through the tip on choosing a move.
+## Every name written on its tile: while the key is held (the action NAMES_ACTION: Alt, the
+## pad's left trigger), and until the newcomer has been through the tip on choosing a move.
 func _names_wanted() -> bool:
 	if NewcomerTips.shown and not NewcomerTips.is_learned(&"fight_move"):
 		return true
-	if Input.is_key_pressed(KEY_ALT):
-		return true
-	for pad: int in Input.get_connected_joypads():
-		if Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT) > 0.5:
-			return true
-	return false
+	return Input.is_action_pressed(NAMES_ACTION)
 
 
 ## What 连战's stop is about, marked on the thing itself (the slip beside 战 names it).
@@ -284,6 +295,14 @@ func _present_marks(told: BattleFlowReason) -> void:
 	elif key == BattleFlowReason.ART and _flow != null and not _flow.reminder.is_empty():
 		lit.append(_flow.reminder)
 	deck.lit_ids = lit
+
+
+## What the tag `mine` does to `his`: 1 beats it, -1 is beaten by it, 0 neither (or one of them
+## is not known).
+static func verdict_of(mine: StringName, his: StringName) -> int:
+	if CombatMoveTags.beats(mine, his):
+		return 1
+	return -1 if CombatMoveTags.beats(his, mine) else 0
 
 
 ## Whether `value` is out of the fight for now: fallen, dead, or held for the player's choice.
@@ -308,7 +327,7 @@ static func seal_face(foe: BattleParticipantProjection) -> Array:
 
 
 ## What the one fought is about to do, for the seal over its head and what it says when
-## pointed at (BattleWords': the old card's 起手 line and its hover, sentence for sentence).
+## pointed at (BattleWords').
 func _present_seal(foe: BattleParticipantProjection) -> void:
 	under.seal_wanted = not is_down(foe) and not foe.beat_plan_tags.is_empty()
 	_seal_tip.tooltip_text = ""
@@ -397,7 +416,9 @@ func on_contact(line: BattleNarrationLine) -> void:
 		return
 	if line.target_id == _projection.player_id:
 		mine.struck()
-		under.hurt()
+		# (受击闪红 off: the bar falls and the face jolts, the screen's edges stay as they are.)
+		if BattlePace.hit_flash:
+			under.hurt()
 		return
 	crowd.struck(line.target_id)
 	if line.target_id == _foe_id:
@@ -406,8 +427,23 @@ func on_contact(line: BattleNarrationLine) -> void:
 			over.slam((under.head + (_my_head as Vector2)) * 0.5 + Vector2(0, 46.0) * k)
 
 
+## What the mode's word says when pointed at: the fight's line (点到为止 …), who means to kill
+## the player (kill_ob()'s 「看起来 X 想杀死你！」, said once in the report as it happens and kept
+## here), why the last order was not taken.
+func set_mode_hint(lines: PackedStringArray) -> void:
+	var text: String = "\n".join(lines)
+	if _emblem_tip.tooltip_text != text:
+		_emblem_tip.tooltip_text = text
+
+
+func mode_hint() -> String:
+	return _emblem_tip.tooltip_text
+
+
 ## The newest line of the report, as rich text ("" none).
 func tell(rich: String) -> void:
+	if not notice.is_empty():
+		rich = notice
 	if rich == _told:
 		return
 	_told = rich
@@ -445,7 +481,7 @@ func _process(delta: float) -> void:
 	deck.tick(now, delta)
 	over.tick(now, delta)
 	var telling: bool = _way > 0.05 or now - _told_at < REPORT_STAYS
-	var hidden: bool = not telling or report.text.is_empty() or (_way <= 0.05 and deck.pointed_slot() != null) or deck.is_asking()
+	var hidden: bool = notice.is_empty() and (not telling or report.text.is_empty() or (_way <= 0.05 and deck.pointed_slot() != null) or deck.is_asking())
 	report.modulate.a = move_toward(report.modulate.a, 0.0 if hidden else 1.0, delta * 6.0)
 
 
@@ -526,7 +562,7 @@ func _present_pointing() -> void:
 		over.aim_from = get_global_transform().affine_inverse() * deck.aim_start(slot, get_global_transform() * under.head)
 		over.aim_tag = slot.tag
 		over.aim_judged = true
-		over.aim_verdict = BattleCounterRing.verdict_of(slot.tag, foe.next_move_tag) if foe.next_move_known and not foe.next_move_guard and not foe.next_move_tag.is_empty() else 0
+		over.aim_verdict = verdict_of(slot.tag, foe.next_move_tag) if foe.next_move_known and not foe.next_move_guard and not foe.next_move_tag.is_empty() else 0
 	else:
 		_aimed = &""
 		over.aim_since = -1.0
@@ -536,7 +572,7 @@ func _present_pointing() -> void:
 		card.put_away()
 
 
-## 招式签: everything the old panel said about a move or an order, on one slip beside its name.
+## 招式签: everything said about a move or an order, on one slip beside its name.
 func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 	var p: BattlePresentationProjection = _projection
 	var title: String = slot.name
@@ -544,12 +580,12 @@ func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 	var text: String = ""
 	var takes: int = 0
 	if slot.kind == BattleHudDeck.Kind.MOVE:
-		var move: CombatActionDefinition = BattleActionPanel._move_of(p, slot.id)
+		var move: CombatActionDefinition = p.move(slot.id)
 		if move == null:
 			card.put_away()
 			return
-		sub = BattleActionPanel.sub_line(move.tag, p.move_costs.get(slot.id, 1), p.beats_shown())
-		text = BattleActionPanel.move_tooltip(move)
+		sub = BattleWords.sub_line(move.tag, p.move_costs.get(slot.id, 1), p.beats_shown())
+		text = BattleWords.move_tooltip(move)
 	else:
 		var kind: String = tr(BattleWords.EXERT) if slot.kind == BattleHudDeck.Kind.EXERT else tr(BattleWords.SPECIAL)
 		sub = kind if slot.cost <= 0 else BattleWords.tag_cost(kind, slot.cost)
@@ -558,7 +594,7 @@ func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 	if pointing and slot.pay > 0:
 		# What the old strip's sentence said: what is left after it, this round and the next.
 		var rest: int = maxi(0, p.player_beats.remaining - mine.pending_count())
-		var line: String = BattleActionPanel.pointed_line(title, slot.pay, rest, _target_beats_left(p), takes, _links(p, slot))
+		var line: String = BattleWords.pointed_line(title, slot.pay, rest, _target_beats_left(p), takes, _links(p, slot))
 		text = line if text.is_empty() else text + "\n" + line
 	# At the screen's edge on the tile's side, over the name and whatever stands at the foot
 	# there: the middle is the fighters', and the line to the one aimed at runs across it.
@@ -572,7 +608,7 @@ func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 
 
 ## The beats the one fought still holds this round; -1 when more than one of them stands (the
-## sentence then names no one) or unknown (BattleActionPanel._target_beats_left()).
+## sentence then names no one) or unknown.
 func _target_beats_left(p: BattlePresentationProjection) -> int:
 	var hostile: int = 0
 	for value: BattleParticipantProjection in p.participants():
@@ -585,7 +621,7 @@ func _target_beats_left(p: BattlePresentationProjection) -> int:
 
 
 ## 1 the move changes the player's last one and their school wins 连 by it, -1 the same move
-## again, 0 the question does not arise (BattleActionPanel._pointed_links()).
+## again, 0 the question does not arise.
 static func _links(p: BattlePresentationProjection, slot: BattleHudDeck.Slot) -> int:
 	if slot.kind != BattleHudDeck.Kind.MOVE or p.player_earn != CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE:
 		return 0
@@ -612,10 +648,23 @@ func _build_downed() -> void:
 	downed.name = "Downed"
 	downed.visible = false
 	add_child(downed)
+	var column := VBoxContainer.new()
+	column.name = "Column"
+	column.add_theme_constant_override("separation", 4)
+	downed.add_child(column)
 	var row := HBoxContainer.new()
 	row.name = "KnockoutChoice"
 	row.add_theme_constant_override("separation", 8)
-	downed.add_child(row)
+	column.add_child(row)
+	# Under the two: when they come to, or that 放过 sends them away (what the choice turns on).
+	downed_note = Label.new()
+	downed_note.name = "Note"
+	downed_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	downed_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	downed_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	downed_note.add_theme_font_size_override("font_size", GameTheme.SMALL_SIZE)
+	downed_note.add_theme_color_override("font_color", BattleHudPaint.PAPER)
+	column.add_child(downed_note)
 	finish_button = _choice_button(row, "FinishButton")
 	finish_button.pressed.connect(func() -> void: finish_requested.emit(_downed_id))
 	spare_button = _choice_button(row, "SpareButton")
@@ -629,11 +678,11 @@ func _build_downed() -> void:
 
 
 func _choice_button(row: HBoxContainer, node_name: String) -> Button:
-	var button := BattleActionPanel.OrderButton.new()
+	var button := BattleHudDeck.Word.new()
 	button.name = node_name
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.custom_minimum_size = Vector2(112, 48)
-	BattleMovePlaque.dress_plain(button)
+	BattleHudPaint.dress_plain(button)
 	button.gui_input.connect(_hold_confirm.bind(button))
 	row.add_child(button)
 	return button
@@ -651,13 +700,14 @@ func _present_downed(foe: BattleParticipantProjection) -> void:
 			_place_downed()
 		return
 	_hint_row = Vector3(-1, -1, -1)
-	# The words are BattleWords', the old card's too (退场的话: one who leaves when spared is
+	# The words are BattleWords' (退场的话: one who leaves when spared is
 	# not said to come to there).
 	var who: String = foe.fighter_name()
 	finish_button.text = BattleWords.finish_label(knockout)
 	finish_button.tooltip_text = BattleWords.finish_hover(who)
 	spare_button.text = BattleWords.spare_label()
 	spare_button.tooltip_text = BattleWords.spare_hover(who, knockout.leaves)
+	downed_note.text = BattleWords.downed_line(knockout)
 	_place_downed()
 
 
@@ -711,6 +761,21 @@ func tip_part(target: StringName) -> Array:
 	return [rect if control != null else Rect2(), control]
 
 
+## Whether `control` is one of the controls a tip's `target` names: any of the tiles for the
+## moves, any of the three for the stances (they are no one container's children), else the
+## part tip_part() answers or something in it.
+func tip_holds(target: StringName, control: Control) -> bool:
+	if control == null:
+		return false
+	match target:
+		&"fight_moves", &"fight_ring":
+			return deck.move_buttons.values().has(control)
+		&"fight_stances":
+			return deck.stance_buttons.values().has(control)
+	var part: Control = tip_part(target)[1]
+	return part != null and (part == control or part.is_ancestor_of(control))
+
+
 ## Whether the choice of one held shows now.
 func asks_downed() -> bool:
 	return downed.visible
@@ -729,7 +794,7 @@ func pulse_downed() -> void:
 
 
 ## The confirm key on 了结 / 放过 before confirm_ready: swallowed, press and release, so a key
-## pressed to order a move never chooses (BattleParticipantCard._hold_confirm). A click counts.
+## pressed to order a move never chooses. A click counts.
 func _hold_confirm(event: InputEvent, button: Button) -> void:
 	if event is InputEventMouse or not event.is_action(&"ui_accept"):
 		return
