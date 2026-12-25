@@ -23,7 +23,7 @@ const LAP: float = 0.1
 const SLACK: float = 2.0
 ## Letters whose strokes overlap in 霞鹜文楷's outlines: a TextMesh cannot fill them and leaves them
 ## out (鬼門關 read 鬼門). A sign cut in relief that has one is written flat instead.
-const OVERLAPPING: String = "關ыН"
+const OVERLAPPING: String = "關ыН" # NO_TRANSLATE
 const ARBITRARY: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND | TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
 const WORDS: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_TRIM_START_EDGE_SPACES | TextServer.BREAK_TRIM_END_EDGE_SPACES
 
