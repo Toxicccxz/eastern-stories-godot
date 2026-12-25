@@ -81,7 +81,9 @@ func build(span: Vector3, trunk: float, trees: VoxelTree, air: VoxelAmbience) ->
 			canopy.ellipsoid(shoot - pivot, Vector3(width * 0.63, 0.68, width * 0.59), greens, i * 5 + sign_side)
 	_weather()
 	_surface(wood, trees.still_material(), "CamphorWood")
-	_surface(canopy, trees.material(), "CamphorCrown").position = pivot
+	var crown := _surface(canopy, trees.material(), "CamphorCrown")
+	crown.position = pivot
+	VoxelCrown.leaves(crown)
 
 
 func _surface(cells: VoxelCellSurface, material: Material, label: String) -> MeshInstance3D:

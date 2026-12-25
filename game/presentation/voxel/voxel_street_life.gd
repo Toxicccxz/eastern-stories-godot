@@ -173,7 +173,7 @@ func advance(delta: float, view: WorldVoxelView, traffic: Dictionary[StringName,
 	var session: WorldSessionController = map.session
 	# The fair shuts after the night market and yields to a scene or a fight.
 	visible = session != null and session.day_phase_id() != &"midnight" and not (
-		view.staged or view.placing() or map.scene_running() or session.scene_held() or session.combat_encounter_coordinator().has_active_encounter()
+		view.fight_has_stage() or view.placing() or map.scene_running() or session.scene_held() or session.combat_encounter_coordinator().has_active_encounter()
 	)
 	if not visible:
 		return
