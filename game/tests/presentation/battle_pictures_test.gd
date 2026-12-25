@@ -217,7 +217,7 @@ func _test_what_waits_shows_its_basic_skill() -> void:
 		"a 运功 that is not drawn shows 内功's tile")
 	_check(_pictures.of_move(&"es2:daemon/skill/fonxansword/xu-ri-dong-sheng", &"sword") == &"es2:daemon/skill/fonxansword/xu-ri-dong-sheng",
 		"a move that is drawn shows its own picture")
-	_check(_pictures.of_move(&"es2:nothing/such") == BattlePictures.PLAIN and _pictures.of_move(&"es2:nothing/such", &"hammer") == BattlePictures.PLAIN,
+	_check(_pictures.of_move(&"es2:nothing/such") == BattlePictures.PLAIN and _pictures.of_move(&"es2:nothing/such", &"no-such-skill") == BattlePictures.PLAIN,
 		"with no tile for its basic skill, the plain one")
 	for kind: StringName in _pictures.ids():
 		if String(kind).begins_with("kind:") and kind != BattlePictures.PLAIN:

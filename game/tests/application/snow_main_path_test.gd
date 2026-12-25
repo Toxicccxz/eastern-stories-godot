@@ -375,9 +375,11 @@ func _die_and_return(tree: SceneTree, player: WorldPlayerRuntimeState) -> bool:
 	var map: WorldMapController = _map()
 	var carried: Array[StringName] = _carried(player)
 	var dog: NpcRuntimeState = _npc(map, &"snow.sroad4.crazy_dog.1")
-	# TEST-ONLY: already badly hurt, so the dog's first bite decides (a fresh
-	# character also loses to it about half the time).
+	# TEST-ONLY: already badly hurt and too busy to strike back, so the dog's first bite
+	# decides (a fresh character loses to it about half the time; with one point of kee
+	# and a dodge or two they still beat it now and then).
 	player.state.vitality.current = 1
+	player.busy.start_busy(600)
 	check(_beside(map, &"snow.sroad4", &"snow.sroad4.crazy_dog.1"), "TEST-ONLY placement beside the crazy dog")
 	map = _map()
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
@@ -388,6 +390,7 @@ func _die_and_return(tree: SceneTree, player: WorldPlayerRuntimeState) -> bool:
 	if not check(coordinator.has_active_encounter(), "the crazy dog attacks on sight"):
 		return false
 	check(_fight(), "the fight ends")
+	player.busy.restore(0, 0)
 	var flow: PlayerLifeFlow = _session.player_life_flow()
 	if not check(player.life_status == CharacterRuntimeLifeStatus.Value.DEAD and flow.is_active(), "killed by the dog"):
 		return false
