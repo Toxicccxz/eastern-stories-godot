@@ -3,7 +3,8 @@ extends RefCounted
 ## How far a teacher can take a skill (LearnQuote; DECISIONS「上限预览和拜师条件」): each of
 ## learn.c's level-bound checks as the ceiling (the teacher's level, a betrayal's 20
 ## levels, a third of the level for one not the teacher's own, valid_learn() asked at each
-## level, the experience gate), the probe leaving the student as it was, and the lines.
+## level, the experience gate), and the probe leaving the student as it was. (What the 请教 page
+## says of each: teach_page_test.)
 
 const TEACHER_ID: StringName = &"teacher.liu_chunfeng"
 const FAMILY_ID: StringName = &"family.fonxan"
@@ -19,7 +20,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_sword.display_name = "基本剑法"
 	_test_ceilings()
 	_test_probe_changes_nothing()
-	_test_lines()
+	_test_edges()
 	_test_cultivation_caps()
 	return {"assertions": _count, "failures": _failures}
 
@@ -65,38 +66,25 @@ func _test_probe_changes_nothing() -> void:
 	_check(known.skills.raw_level(&"sword") == 10 and known.skills.raw_skill_ids() == [&"sword"], "a skill begun keeps its level")
 
 
-func _test_lines() -> void:
-	var expected: Dictionary[String, Variant] = {
-		"还能学到 60 级（柳淳风自己是 60 级）。": _quote(_student(10, 100000), 60),
-		"能学到 22 级，再学须实战经验 ≥ 1064。": _quote(_student(10, 1000), 60),
-		"实战经验不足，需 1064，现有 1063。": _quote(_student(22, 1063), 60),
-		"能学到 23 级，再学须实战经验 ≥ 1216。": _quote(_student(22, 1064), 60),
-		"实战经验不足，需 100，现有 99。": _quote(_student(10, 99), 60),
-		"学不了：你已学到柳淳风的 60 级。": _quote(_student(60, 100000), 60),
-	}
-	var betrayer: CharacterState = _student(10, 100000)
-	betrayer.apprenticeship = ApprenticeshipState.new(TEACHER_ID, TEACHER_NAME, 2)
-	expected["还能学到 20 级（背叛师门 2 次，柳淳风只教到 60 - 20×2 = 20 级）。"] = _quote(betrayer, 60, true)
-	var stranger: CharacterState = _student(10, 100000)
-	stranger.apprenticeship = ApprenticeshipState.new(&"teacher.other", "别人", 0)
-	expected["还能学到 20 级（不是柳淳风的嫡传弟子，只学得到柳淳风等级（60）的三分之一左右）。"] = _quote(stranger, 60, true)
+## The edges of the experience gate, the levels betrayals leave nothing above, and what stops a
+## learn now beside the bound.
+func _test_edges() -> void:
+	var quote: LearnQuote = _quote(_student(22, 1063), 60)
+	_check(quote.ceiling == 22 and quote.level == 22 and quote.bound == LearnQuote.Bound.EXPERIENCE and quote.required_experience == 1064 and quote.experience == 1063, "one short of the gate: %d of %d" % [quote.experience, quote.required_experience])
+	quote = _quote(_student(22, 1064), 60)
+	_check(quote.ceiling == 23 and quote.required_experience == 1216, "at the gate: one level, then the next gate: %d %d" % [quote.ceiling, quote.required_experience])
 	var beyond: CharacterState = _student(25, 100000)
 	beyond.apprenticeship = ApprenticeshipState.new(TEACHER_ID, TEACHER_NAME, 2)
-	expected["学不了：背叛师门 2 次，柳淳风能教你的都教了。"] = _quote(beyond, 60, true)
+	quote = _quote(beyond, 60, true)
+	_check(quote.bound == LearnQuote.Bound.BETRAYAL and quote.ceiling <= quote.level and quote.betrayals == 2 and quote.teacher_level == 60, "two betrayals leave 20: nothing above 25")
 	var spent: CharacterState = _student(10, 100000)
 	spent.progression.potential_spent = spent.progression.potential
-	expected["还能学到 60 级（柳淳风自己是 60 级）；潜能已经用完。"] = _quote(spent, 60)
-	spent.progression.combat_experience = 1000
-	expected["能学到 22 级，再学须实战经验 ≥ 1064；潜能已经用完。"] = _quote(spent, 60)
+	quote = _quote(spent, 60)
+	_check(quote.ceiling == 60 and quote.now.failure_reason == LearnResult.FailureReason.POTENTIAL_EXHAUSTED, "no potential left: how far stays, a learn now does not go")
 	var tired: CharacterState = _student(10, 100000)
 	tired.essence.current = 30
-	expected["还能学到 60 级（柳淳风自己是 60 级）；精不够：每次耗精 30，精须多于此数。"] = _quote(tired, 60)
-	var context: TeachingContext = _context(60)
-	context.recognition_policy = ExplicitTeacherRecognitionPolicy.new(false)
-	expected["学不了：柳淳风不肯指点你。"] = LearnQuote.of(stranger, context, _sword, DefaultSkillLearnPolicy.new(&"sword"))
-	for line: String in expected:
-		var got: String = LearnLines.quote_line(expected[line], TEACHER_NAME, _sword)
-		_check(got == line, "%s, not %s" % [line, got])
+	quote = _quote(tired, 60)
+	_check(quote.ceiling == 60 and quote.now.completion == LearnResult.Completion.NO_PROGRESS_INSUFFICIENT_ESSENCE and quote.now.calculated_essence_cost == 30, "精 not above the cost: %d" % quote.now.calculated_essence_cost)
 
 
 func _test_cultivation_caps() -> void:

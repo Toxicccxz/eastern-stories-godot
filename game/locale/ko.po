@@ -37937,53 +37937,53 @@ msgstr "오늘은 너무 피곤해서 아무것도 배우지 못했다."
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "%s의 가르침을 듣고 깨달은 바가 조금 있는 듯하다."
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "{level}급까지 배울 수 있음 ({why})"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "{level}급까지 배울 수 있음 ({why})"
 
-msgid "学不了：{why}"
-msgstr "배울 수 없음: {why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "배울 수 없음: {why}"
 
 msgid "{head}。"
 msgstr "{head}."
 
-msgid "{head}；{problem}。"
-msgstr "{head}; {problem}."
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}; {problem}."
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc}의 수준이 {teacher}급"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc}의 수준이 {teacher}급"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "{npc}의 {teacher}급까지 이미 배움"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "{npc}의 {teacher}급까지 이미 배움"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "사문 배신 {count}회: {npc}은(는) {teacher} - 20×{count} = {cap}급까지만 가르침"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "사문 배신 {count}회: {npc}은(는) {teacher} - 20×{count} = {cap}급까지만 가르침"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "{npc}의 직계 제자가 아니라서 {npc}의 등급({teacher})의 3분의 1쯤까지만 배울 수 있음"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "{npc}의 직계 제자가 아니라서 {npc}의 등급({teacher})의 3분의 1쯤까지만 배울 수 있음"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "사문 배신 {count}회: {npc}이(가) 가르칠 수 있는 것은 이미 다 가르침"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "사문 배신 {count}회: {npc}이(가) 가르칠 수 있는 것은 이미 다 가르침"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "{level}급까지 학습 가능. 그 이상은 실전 경험 {required} 이상 필요"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "{level}급까지 학습 가능. 그 이상은 실전 경험 {required} 이상 필요"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "실전 경험 부족. 필요 {required}, 현재 {have}"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "실전 경험 부족. 필요 {required}, 현재 {have}"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "배울 수 없음: {npc}이(가) 가르침을 주려 하지 않음."
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "배울 수 없음: {npc}이(가) 가르침을 주려 하지 않음."
 
-msgid "潜能已经用完"
-msgstr "잠재력을 다 씀"
+#~ msgid "潜能已经用完"
+#~ msgstr "잠재력을 다 씀"
 
-msgid "{npc}太累了"
-msgstr "{npc}이(가) 너무 피곤함"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc}이(가) 너무 피곤함"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc}이(가) 지금은 질문에 답하지 않음"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc}이(가) 지금은 질문에 답하지 않음"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "정 부족: 한 번에 정 {cost} 소모, 정이 이보다 많아야 함"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "정 부족: 한 번에 정 {cost} 소모, 정이 이보다 많아야 함"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "%s이(가) 말한다. “과분한 말씀이십니다. 어찌 감당하겠습니까?”"

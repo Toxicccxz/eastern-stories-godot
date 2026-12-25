@@ -7532,50 +7532,50 @@ msgstr "Maybe it's a lack of Combat Experience, but you can't make sense of %s's
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "You listen to %s's guidance and seem to pick something up."
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "Can learn up to level {level} ({why})"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "Can learn up to level {level} ({why})"
 
-msgid "学不了：{why}"
-msgstr "Can't learn: {why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "Can't learn: {why}"
 
-msgid "{head}；{problem}。"
-msgstr "{head}; {problem}."
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}; {problem}."
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc} is level {teacher}"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc} is level {teacher}"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "You've reached {npc}'s level {teacher}"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "You've reached {npc}'s level {teacher}"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "Betrayals: {count}, so {npc} teaches only to {teacher} less 20×{count} = {cap}"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "Betrayals: {count}, so {npc} teaches only to {teacher} less 20×{count} = {cap}"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "Not {npc}'s direct disciple: you can reach only about a third of {npc}'s level ({teacher})"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "Not {npc}'s direct disciple: you can reach only about a third of {npc}'s level ({teacher})"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "Betrayals: {count}, so {npc} has taught you all {npc} will"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "Betrayals: {count}, so {npc} has taught you all {npc} will"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "To go past level {level} you need {required} Combat Experience"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "To go past level {level} you need {required} Combat Experience"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "You need {required} Combat Experience and have {have}"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "You need {required} Combat Experience and have {have}"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "Can't learn: {npc} won't guide you."
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "Can't learn: {npc} won't guide you."
 
-msgid "潜能已经用完"
-msgstr "Potential is used up"
+#~ msgid "潜能已经用完"
+#~ msgstr "Potential is used up"
 
-msgid "{npc}太累了"
-msgstr "{npc} is too tired"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc} is too tired"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc} isn't answering questions now"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc} isn't answering questions now"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "Not enough Essence: each lesson costs {cost}, and you need more than that"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "Not enough Essence: each lesson costs {cost}, and you need more than that"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "\"You're too kind,\" says %s. \"I couldn't possibly.\""

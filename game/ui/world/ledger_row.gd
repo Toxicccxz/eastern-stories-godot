@@ -1,13 +1,13 @@
 class_name LedgerRow
 extends Button
 
-## A line of a ledger on paper (the interaction popup's 购买 and 请教, DECISIONS「交互窗口」):
+## A line of a ledger on paper (the interaction popup's 购买 and 给予, DECISIONS「交互窗口」):
 ## a name, a row of dots, a figure at the right end. The line read (under the focus or the
 ## pointer) opens under itself: its small picture, a note in a few lines, a word at the left
 ## of its foot and, at the right, what pressing it does on a stroke of vermilion; its name is
 ## on a stroke of ink then (DECISIONS「一笔」). Pressing the line does it. Off paper (`ledger` false) it is the plain list row it was, its `text` shown.
 ## `companions` are controls that keep it open while one of them has the focus or the pointer
-## (连续请教 beside a skill's line); they show only while it is open.
+## (给予's count of a stack); they show only while it is open.
 ## A line that is ticked (给予, `mark` set) has a small box at its left and is a toggle: pressed,
 ## a red seal comes down in the box and the name is written in red. A line whose thing is gone
 ## (sold at the 当铺, taken from a corpse) leave()s: a seal on it, then it folds away.
@@ -68,8 +68,6 @@ var _aside_lines: TextParagraph
 var _wrap_width: float = -1.0
 var _heading_height: float = LINE
 var _last_width: float = 0.0
-## A companion the focus is handed to once the line has opened (focus_companion()).
-var _hand_on: Control
 ## Seconds since the line was ticked, and since it began to leave (< 0: it stays).
 var _marked_t: float = 9.0
 var _leave_t: float = -1.0
@@ -216,16 +214,6 @@ static func _focus_of(companion: Control) -> Control:
 	return (companion as SpinBox).get_line_edit() if companion is SpinBox else companion
 
 
-## The focus for `companion`, which shows only while the line is open: off paper (or shown
-## already) it takes it; on paper the line takes it now and hands it on once it has opened.
-func focus_companion(companion: Control) -> void:
-	if not ledger or companion.is_visible_in_tree():
-		_focus_of(companion).grab_focus()
-	elif not disabled and focus_mode != Control.FOCUS_NONE:
-		_hand_on = companion
-		grab_focus()
-
-
 ## The pointer reads the line: it takes the focus, so one line is open at a time.
 func _pointed() -> void:
 	if ledger and not disabled and focus_mode != Control.FOCUS_NONE:
@@ -353,13 +341,6 @@ func _process(delta: float) -> void:
 				held.focus_neighbor_right = held.get_path_to(held if beyond == self else beyond)
 				focus_neighbor_right = get_path_to(held)
 			beyond = held
-	# The focus promised to a companion: handed on once the line has opened far enough to show it.
-	if _hand_on != null:
-		if not is_instance_valid(_hand_on) or not has_focus():
-			_hand_on = null
-		elif _hand_on.is_visible_in_tree():
-			_focus_of(_hand_on).grab_focus()
-			_hand_on = null
 	if not is_equal_approx(_plate_end, right):
 		_plate_end = right
 		queue_redraw()

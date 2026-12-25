@@ -16382,53 +16382,53 @@ msgstr "今日は疲れすぎていて、結局何も身につかなかった。
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "%sの指導を聞いて、何かつかめた気がする。"
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "レベル{level}まで学べる（{why}）"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "レベル{level}まで学べる（{why}）"
 
-msgid "学不了：{why}"
-msgstr "学べない：{why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "学べない：{why}"
 
 msgid "{head}。"
 msgstr "{head}。"
 
-msgid "{head}；{problem}。"
-msgstr "{head}。{problem}。"
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}。{problem}。"
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc}自身がレベル{teacher}"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc}自身がレベル{teacher}"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "{npc}のレベル{teacher}まで学びきった"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "{npc}のレベル{teacher}まで学びきった"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "師門に背いた回数{count}回、{npc}が教えるのはレベル{teacher} - 20×{count} = {cap}まで"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "師門に背いた回数{count}回、{npc}が教えるのはレベル{teacher} - 20×{count} = {cap}まで"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "{npc}の直弟子ではないので、{npc}のレベル（{teacher}）の三分の一ほどまでしか学べない"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "{npc}の直弟子ではないので、{npc}のレベル（{teacher}）の三分の一ほどまでしか学べない"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "師門に背いた回数{count}回、{npc}が教えてくれることはもうない"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "師門に背いた回数{count}回、{npc}が教えてくれることはもうない"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "レベル{level}まで学べる。それ以上は実戦経験が{required}以上必要"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "レベル{level}まで学べる。それ以上は実戦経験が{required}以上必要"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "実戦経験が不足。必要値 {required}、現在値 {have}"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "実戦経験が不足。必要値 {required}、現在値 {have}"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "学べない：{npc}が教えてくれない。"
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "学べない：{npc}が教えてくれない。"
 
-msgid "潜能已经用完"
-msgstr "潜在力を使い果たした"
+#~ msgid "潜能已经用完"
+#~ msgstr "潜在力を使い果たした"
 
-msgid "{npc}太累了"
-msgstr "{npc}が疲れきっている"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc}が疲れきっている"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc}は今、問いに答えない"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc}は今、問いに答えない"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "精が足りない：一回ごとに精を{cost}使い、それより多く残っている必要がある"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "精が足りない：一回ごとに精を{cost}使い、それより多く残っている必要がある"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "%s「そんな、とんでもない。恐れ多いことです」"

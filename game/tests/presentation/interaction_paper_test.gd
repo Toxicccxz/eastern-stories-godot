@@ -107,19 +107,6 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(row.get_node_or_null(row.focus_neighbor_right) == beside and beside.get_node_or_null(beside.focus_neighbor_left) == row, "right of the line is its companion, left of it the line")
 	# DECISIONS「手柄焦点区」: → from the rightmost companion stops (not back into the line around it).
 	check(beside.get_node_or_null(beside.focus_neighbor_right) == beside, "right of the companion: nowhere")
-	# The focus promised to a companion of a closed line: the line takes it, opens, hands it on.
-	other.grab_focus()
-	for i: int in 30:
-		row._process(0.02)
-		other._process(0.02)
-	check(not beside.visible, "closed: the companion away")
-	row.focus_companion(beside)
-	check(row.has_focus(), "the line takes the focus first")
-	for i: int in 30:
-		row._process(0.02)
-		other._process(0.02)
-	check(beside.visible and beside.has_focus() and row.read(), "opened: the companion has the focus")
-	row.grab_focus()
 	beside.grab_focus()
 	row._process(0.02)
 	check(row.read() and beside.visible, "the focus on its companion keeps it open")

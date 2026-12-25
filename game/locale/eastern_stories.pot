@@ -6889,87 +6889,6 @@ msgstr ""
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr ""
 
-#. the teacher panel under a skill: the student can reach {level}; {why} says what stops it there (one of the QUOTE_ reasons below).
-#: core/learning/learn_lines.gd
-msgid "还能学到 {level} 级（{why}）"
-msgstr ""
-
-#. the teacher panel under a skill the student cannot learn now: {why} one of the QUOTE_ reasons below.
-#: core/learning/learn_lines.gd
-msgid "学不了：{why}"
-msgstr ""
-
-#. ends the teacher panel's line under a skill: {head} says how far the student can learn, or what stops them now.
-#. a continuous run's summary when nothing it shows changed: {head} what was done.
-#: core/learning/learn_lines.gd core/training/training_lines.gd
-msgid "{head}。"
-msgstr ""
-
-#. the same with what stops a learn right now: {problem} (潜能已经用完, 精不够 …).
-#: core/learning/learn_lines.gd
-msgid "{head}；{problem}。"
-msgstr ""
-
-#. why the student can learn no higher: the teacher ({npc}) is at {teacher} (learn.c: only below the teacher's level).
-#: core/learning/learn_lines.gd
-msgid "{npc}自己是 {teacher} 级"
-msgstr ""
-
-#. why the student cannot learn: they are at the teacher's ({npc}) level {teacher}.
-#: core/learning/learn_lines.gd
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr ""
-
-#. why the student can learn no higher (master.c prevent_learn()): betrayed a family {count} times, so {npc} teaches only to {teacher} - 20 × {count} = {cap}.
-#: core/learning/learn_lines.gd
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr ""
-
-#. why the student can learn no higher (master.c prevent_learn()): not {npc}'s own apprentice, taught only while {npc}'s level ({teacher}) is above three times theirs.
-#: core/learning/learn_lines.gd
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr ""
-
-#. why the student cannot learn (master.c prevent_learn()): betrayed a family {count} times, {npc} teaches them no more of it.
-#: core/learning/learn_lines.gd
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr ""
-
-#. two lines on the teacher page. The student can reach {level} now. Going beyond it needs {required} combat_exp.
-#: core/learning/learn_lines.gd
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr ""
-
-#. two lines on the teacher page. The next lesson needs {required} combat_exp, the student has only {have}.
-#: core/learning/learn_lines.gd
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr ""
-
-#. the teacher panel under a skill when the teacher ({npc}) does not teach the student (recognize_apprentice()).
-#: core/learning/learn_lines.gd
-msgid "学不了：{npc}不肯指点你。"
-msgstr ""
-
-#. what stops a learn now: no potential left.
-#: core/learning/learn_lines.gd
-msgid "潜能已经用完"
-msgstr ""
-
-#. what stops a learn now: the teacher ({npc}) is too tired.
-#: core/learning/learn_lines.gd
-msgid "{npc}太累了"
-msgstr ""
-
-#. what stops a learn now: the teacher ({npc}) answers no questions now (no_teach).
-#: core/learning/learn_lines.gd
-msgid "{npc}现在不答问题"
-msgstr ""
-
-#. what stops a learn now: gin not above the learn's cost {cost} (learn.c).
-#: core/learning/learn_lines.gd
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr ""
-
 #: core/learning/npc_recognition_policy.gd
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr ""
@@ -9124,6 +9043,11 @@ msgstr ""
 #. a continuous run's summary: {head} what was done (one of the lines above), {changes} what it changed, joined by RUN_JOIN.
 #: core/training/training_lines.gd
 msgid "{head}：{changes}。"
+msgstr ""
+
+#. a continuous run's summary when nothing it shows changed: {head} what was done.
+#: core/training/training_lines.gd
+msgid "{head}。"
 msgstr ""
 
 #. joins the changes of a continuous run's summary (精 -96，潜能 -12).

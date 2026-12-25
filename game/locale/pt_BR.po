@@ -14169,53 +14169,53 @@ msgstr "Hoje o cansaço pesa, e você não aprendeu nada."
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "Você ouve a orientação de %s e parece tirar algum proveito."
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "Pode aprender até o nível {level} ({why})"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "Pode aprender até o nível {level} ({why})"
 
-msgid "学不了：{why}"
-msgstr "Não dá para aprender: {why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "Não dá para aprender: {why}"
 
 msgid "{head}。"
 msgstr "{head}."
 
-msgid "{head}；{problem}。"
-msgstr "{head}; {problem}."
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}; {problem}."
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc}{:o} está no nível {teacher}{:0}"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc}{:o} está no nível {teacher}{:0}"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "Você já chegou ao nível {teacher}{:0} de {npc}{:o}"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "Você já chegou ao nível {teacher}{:0} de {npc}{:o}"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "Traições: {count}; {npc}{:o} ensina só até o nível {teacher}{:0} - 20×{count} = {cap}"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "Traições: {count}; {npc}{:o} ensina só até o nível {teacher}{:0} - 20×{count} = {cap}"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "Não é {jogador:discípulo direto|discípula direta} de {npc}{:o}: só pode aprender cerca de um terço do nível de {npc}{:o} ({teacher}{:0})"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "Não é {jogador:discípulo direto|discípula direta} de {npc}{:o}: só pode aprender cerca de um terço do nível de {npc}{:o} ({teacher}{:0})"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "Traições: {count}; {npc}{:o} já te ensinou tudo o que podia"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "Traições: {count}; {npc}{:o} já te ensinou tudo o que podia"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "Até o nível {level}. Para avançar, precisa de {required} de Experiência de combate"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "Até o nível {level}. Para avançar, precisa de {required} de Experiência de combate"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "Você precisa de {required} de Experiência de combate e tem {have}"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "Você precisa de {required} de Experiência de combate e tem {have}"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "Não dá para aprender: {npc}{:o} não quer te orientar."
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "Não dá para aprender: {npc}{:o} não quer te orientar."
 
-msgid "潜能已经用完"
-msgstr "Potencial esgotado"
+#~ msgid "潜能已经用完"
+#~ msgstr "Potencial esgotado"
 
-msgid "{npc}太累了"
-msgstr "{npc}{:o} está {~:cansado|cansada} demais"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc}{:o} está {~:cansado|cansada} demais"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc}{:o} não responde perguntas agora"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc}{:o} não responde perguntas agora"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "Essência insuficiente: cada lição custa {cost}, e é preciso ter mais que isso"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "Essência insuficiente: cada lição custa {cost}, e é preciso ter mais que isso"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "%s diz: \"{jogador:O senhor|A senhora} é gentil demais; eu não poderia aceitar.\""

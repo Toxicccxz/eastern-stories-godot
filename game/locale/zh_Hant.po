@@ -3299,53 +3299,53 @@ msgstr "你今天太累了，結果什麼也沒有學到。"
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "你聽了%s的指導，似乎有些心得。"
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "還能學到 {level} 級（{why}）"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "還能學到 {level} 級（{why}）"
 
-msgid "学不了：{why}"
-msgstr "學不了：{why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "學不了：{why}"
 
 msgid "{head}。"
 msgstr "{head}。"
 
-msgid "{head}；{problem}。"
-msgstr "{head}；{problem}。"
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}；{problem}。"
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc}自己是 {teacher} 級"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc}自己是 {teacher} 級"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "你已學到{npc}的 {teacher} 級"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "你已學到{npc}的 {teacher} 級"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "背叛師門 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 級"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "背叛師門 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 級"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "不是{npc}的嫡傳弟子，只學得到{npc}等級（{teacher}）的三分之一左右"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "不是{npc}的嫡傳弟子，只學得到{npc}等級（{teacher}）的三分之一左右"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "背叛師門 {count} 次，{npc}能教你的都教了"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "背叛師門 {count} 次，{npc}能教你的都教了"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "能學到 {level} 級，再學須實戰經驗 ≥ {required}"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "能學到 {level} 級，再學須實戰經驗 ≥ {required}"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "實戰經驗不足，需 {required}，現有 {have}"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "實戰經驗不足，需 {required}，現有 {have}"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "學不了：{npc}不肯指點你。"
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "學不了：{npc}不肯指點你。"
 
-msgid "潜能已经用完"
-msgstr "潛能已經用完"
+#~ msgid "潜能已经用完"
+#~ msgstr "潛能已經用完"
 
-msgid "{npc}太累了"
-msgstr "{npc}太累了"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc}太累了"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc}現在不答問題"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc}現在不答問題"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "精不夠：每次耗精 {cost}，精須多於此數"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "精不夠：每次耗精 {cost}，精須多於此數"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "%s說道：您太客氣了，這怎麼敢當？"

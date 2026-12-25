@@ -3304,53 +3304,53 @@ msgstr "Вы сегодня слишком устали и ничему не н�
 msgid "你听了%s的指导，似乎有些心得。"
 msgstr "Вы слушаете наставления %s{:род} и, кажется, кое-что понимаете."
 
-msgid "还能学到 {level} 级（{why}）"
-msgstr "Можно выучить до уровня {level} ({why})"
+#~ msgid "还能学到 {level} 级（{why}）"
+#~ msgstr "Можно выучить до уровня {level} ({why})"
 
-msgid "学不了：{why}"
-msgstr "Нельзя выучить: {why}"
+#~ msgid "学不了：{why}"
+#~ msgstr "Нельзя выучить: {why}"
 
 msgid "{head}。"
 msgstr "{head}."
 
-msgid "{head}；{problem}。"
-msgstr "{head}; {problem}."
+#~ msgid "{head}；{problem}。"
+#~ msgstr "{head}; {problem}."
 
-msgid "{npc}自己是 {teacher} 级"
-msgstr "{npc} учит не выше своего уровня"
+#~ msgid "{npc}自己是 {teacher} 级"
+#~ msgstr "{npc} учит не выше своего уровня"
 
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr "{npc} учит лишь до своего уровня, и вы его уже достигли"
+#~ msgid "你已学到{npc}的 {teacher} 级"
+#~ msgstr "{npc} учит лишь до своего уровня, и вы его уже достигли"
 
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr "{npc} из-за ваших предательств ({count}) учит лишь до уровня {cap} (свой уровень − 20×{count})"
+#~ msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
+#~ msgstr "{npc} из-за ваших предательств ({count}) учит лишь до уровня {cap} (свой уровень − 20×{count})"
 
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr "{npc} учит не личного ученика лишь примерно до трети своего уровня"
+#~ msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
+#~ msgstr "{npc} учит не личного ученика лишь примерно до трети своего уровня"
 
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr "{npc} из-за предательств ({count}) больше ничему вас не учит"
+#~ msgid "背叛师门 {count} 次，{npc}能教你的都教了"
+#~ msgstr "{npc} из-за предательств ({count}) больше ничему вас не учит"
 
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr "До уровня {level}. Дальше нужен боевой опыт ≥ {required}"
+#~ msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
+#~ msgstr "До уровня {level}. Дальше нужен боевой опыт ≥ {required}"
 
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr "Нужен боевой опыт ≥ {required} (у вас {have})"
+#~ msgid "实战经验不足，需 {required}，现有 {have}"
+#~ msgstr "Нужен боевой опыт ≥ {required} (у вас {have})"
 
-msgid "学不了：{npc}不肯指点你。"
-msgstr "Нельзя выучить. {npc} не желает вас наставлять."
+#~ msgid "学不了：{npc}不肯指点你。"
+#~ msgstr "Нельзя выучить. {npc} не желает вас наставлять."
 
-msgid "潜能已经用完"
-msgstr "потенциал исчерпан"
+#~ msgid "潜能已经用完"
+#~ msgstr "потенциал исчерпан"
 
-msgid "{npc}太累了"
-msgstr "{npc} нуждается в отдыхе"
+#~ msgid "{npc}太累了"
+#~ msgstr "{npc} нуждается в отдыхе"
 
-msgid "{npc}现在不答问题"
-msgstr "{npc} сейчас не отвечает на вопросы"
+#~ msgid "{npc}现在不答问题"
+#~ msgstr "{npc} сейчас не отвечает на вопросы"
 
-msgid "精不够：每次耗精 {cost}，精须多于此数"
-msgstr "мало Цзин: каждый урок отнимает {cost}, а нужно больше этого"
+#~ msgid "精不够：每次耗精 {cost}，精须多于此数"
+#~ msgstr "мало Цзин: каждый урок отнимает {cost}, а нужно больше этого"
 
 msgid "%s说道：您太客气了，这怎麽敢当？"
 msgstr "%s говорит: «Вы слишком любезны. Как я смею?»"
