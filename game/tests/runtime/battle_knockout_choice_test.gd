@@ -1,6 +1,6 @@
 extends RefCounted
 
-## 了结 / 放过 the player's way (review 2026-11-12, 战斗表现层; DECISIONS「了结 / 放过」「战斗演出 E」):
+## 了结 / 放过 the player's way (review 2026-11-12, 战斗表现层; DECISIONS「了结 / 放过」「战斗界面 · 图画」):
 ## in 手动, with the real buttons (mouse clicks), keys (Q / E) and pad (D-pad, A) — never a
 ## private function or an emitted signal. One against one: the question is told and its
 ## buttons pulse as the fight comes to wait on it, the focus goes to 「放过」 and the pad walks
@@ -101,7 +101,7 @@ func _test_confirm_rhythm(tree: SceneTree, session: WorldSessionController, npc_
 			presses_after += 1
 	_check(fell_at >= 0, "%s: he really falls to the blows %s ordered" % [device, device])
 	_check(presses_after == 1 and coordinator.held_victims() == [npc.character_id] and npc.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "%s: the press after he fell spared or finished nobody (held %s)" % [device, coordinator.held_victims()])
-	var card: BattleParticipantCard = ui._panel_card(1)
+	var card: Plate = _plate(ui)
 	_check(card != null and card.participant_id() == npc.character_id and tree.root.gui_get_focus_owner() == card.spare_button, "%s: the focus on 放过" % device)
 	if card == null:
 		_end_fight(coordinator) # TEST-ONLY: the fight closed, so the next part starts clean
@@ -185,7 +185,7 @@ func _test_click_then_keys(tree: SceneTree, session: WorldSessionController) -> 
 		return
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	var ui: BattlePresentationController = _ui(session)
-	var card: BattleParticipantCard = ui._panel_card(1)
+	var card: Plate = _plate(ui)
 	_check(card != null and card.choice_row.visible and not ui._confirm_ready() and _told_count(ui) == 0, "the first's panel; the question not told yet")
 	if card == null:
 		_end_fight(coordinator)
@@ -196,7 +196,7 @@ func _test_click_then_keys(tree: SceneTree, session: WorldSessionController) -> 
 	await _frames(tree, 2)
 	_check(coordinator.held_victims().size() == 1, "a click spares the first")
 	var waited: int = await _until_ready(tree, ui)
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(ui._confirm_ready() and _told_count(ui) >= 1 and card != null and coordinator.held_victims().has(card.participant_id()) and tree.root.gui_get_focus_owner() == card.spare_button, "the second asked afresh; the keys work for him (%d frames)" % waited)
 	await _key(tree, KEY_ENTER)
 	_check(coordinator.held_victims().is_empty(), "Enter spares the second")
@@ -284,18 +284,18 @@ func _test_alone(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(not coordinator.player_choice().is_empty(), "a click on a move chooses it")
 	_sof._fell(coordinator, quarryman)
 	await _frames(tree, 3)
-	var card: BattleParticipantCard = ui._panel_card(1)
+	var card: Plate = _plate(ui)
 	_check(coordinator.held_victims() == [quarryman.character_id] and card != null and card.participant_id() == quarryman.character_id and card.choice_row.visible, "he falls and is held; the right panel asks 了结 / 放过")
 	if card == null:
 		return
 	var dimmed: bool = true
-	for button: Button in ui.action_panel.move_buttons.values():
+	for button: Button in ui.hud.deck.move_buttons.values():
 		dimmed = dimmed and button.disabled
 	_check(dimmed, "nobody to strike: every move dims")
 	_check(_strip_says(ui, BattlePresentationController.CHOOSE_FIRST), "the strip asks at once, no move pressed: " + str(_strip_texts(ui)))
-	_check(card._choice_pulse != null and card._choice_pulse.is_valid(), "the buttons pulse")
+	_check(ui.hud._downed_pulse != null and ui.hud._downed_pulse.is_valid(), "the buttons pulse")
 	_check(tree.root.gui_get_focus_owner() == card.spare_button, "the focus is on 放过: %s" % tree.root.gui_get_focus_owner())
-	var first: Button = ui.action_panel.first_move_button()
+	var first: Button = ui.hud.deck.first_move_button()
 	_check(first != null and first.get_node_or_null(first.focus_neighbor_top) == card.spare_button, "up from the moves: 放过")
 	await _pad(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(tree.root.gui_get_focus_owner() == card.finish_button, "the D-pad's left: 了结: %s" % tree.root.gui_get_focus_owner())
@@ -353,7 +353,7 @@ func _test_two(tree: SceneTree, session: WorldSessionController) -> void:
 		await _frames(tree, 2)
 	# A target change the fight refuses (TEST-ONLY: the session is in a swap while the change is
 	# sent): E says why where the player looks, and the panel stays.
-	_check(ui._panel_card(1).participant_id() == man.character_id, "his panel (held) on the right")
+	_check(_plate(ui).participant_id() == man.character_id, "his panel (held) on the right")
 	var swap := func() -> void: session._session_swap_suspended = true
 	var back := func(_result: CombatTargetResult) -> void: session._session_swap_suspended = false
 	ui.target_submitting.connect(swap)
@@ -361,39 +361,39 @@ func _test_two(tree: SceneTree, session: WorldSessionController) -> void:
 	await _key(tree, KEY_E)
 	ui.target_submitting.disconnect(swap)
 	ui.target_received.disconnect(back)
-	_check(_strip_says(ui, "换目标：" + BattleFeedbackReader.target_reason(CombatTargetResult.Code.APPLICATION_BLOCKED)) and ui._panel_card(1).participant_id() == man.character_id, "the refusal in the strip; his panel stays: " + str(_strip_texts(ui)))
+	_check(_strip_says(ui, "换目标：" + BattleFeedbackReader.target_reason(CombatTargetResult.Code.APPLICATION_BLOCKED)) and _plate(ui).participant_id() == man.character_id, "the refusal in the strip; his panel stays: " + str(_strip_texts(ui)))
 	await _frames(tree, 2)
 	# E: her (the fight's target already); he is passed over.
 	await _key(tree, KEY_E)
 	await _frames(tree, 2)
-	_check(coordinator.active_encounter().current_target_for(player.character_id) == wife.character_id and ui._panel_card(1).participant_id() == wife.character_id and ui._passed_held.has(man.character_id), "E: her, the right panel hers; he is passed over")
+	_check(coordinator.active_encounter().current_target_for(player.character_id) == wife.character_id and _plate(ui).participant_id() == wife.character_id and ui._passed_held.has(man.character_id), "E: her, the right panel hers; he is passed over")
 	# He comes to: his mark goes.
 	man.set_revive_in_ms(300) # TEST-ONLY: a short call_out
 	await _round(tree, ui, coordinator)
 	_check(man.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and not ui._passed_held.has(man.character_id), "he comes to: his mark goes")
 	_sof._fell(coordinator, man)
 	await _frames(tree, 3)
-	var card: BattleParticipantCard = ui._panel_card(1)
+	var card: Plate = _plate(ui)
 	_check(card != null and card.participant_id() == man.character_id and card.choice_row.visible, "down again: his panel and its buttons")
 	# She falls too while his panel still shows, nothing pressed (the focus was on the move last
 	# clicked): the question, the focus on his 放过; Q / E reach either.
 	_sof._fell(coordinator, wife)
 	await _frames(tree, 3)
 	_check(coordinator.held_victims().size() == 2 and _strip_says(ui, BattlePresentationController.CHOOSE_FIRST), "both down: the question")
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(card != null and card.participant_id() == man.character_id and card.choice_row.visible and tree.root.gui_get_focus_owner() == card.spare_button, "his panel asks (it showed before she fell); the focus on its 放过: %s" % tree.root.gui_get_focus_owner())
 	await _key(tree, KEY_E)
 	await _frames(tree, 2)
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(card != null and card.participant_id() == wife.character_id and card.choice_row.visible, "E reaches her, held: her buttons")
 	await _key(tree, KEY_Q)
 	await _frames(tree, 2)
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(card != null and card.participant_id() == man.character_id and card.choice_row.visible, "Q: him again, his buttons")
 	_check(coordinator.active_encounter().current_target_for(player.character_id) == wife.character_id or coordinator.active_encounter().current_target_for(player.character_id).is_empty(), "the fight's target is not changed by showing them")
 	await _key(tree, KEY_E)
 	await _frames(tree, 2)
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(card != null and card.participant_id() == wife.character_id, "E: her again")
 	if card == null or card.participant_id() != wife.character_id:
 		return
@@ -407,7 +407,7 @@ func _test_two(tree: SceneTree, session: WorldSessionController) -> void:
 		await _round(tree, ui, coordinator)
 	_check(wife.life_status == CharacterRuntimeLifeStatus.Value.DEAD and coordinator.has_active_encounter(), "she dies; the fight waits on him")
 	await _frames(tree, 3)
-	card = ui._panel_card(1)
+	card = _plate(ui)
 	_check(card != null and card.participant_id() == man.character_id and card.choice_row.visible, "nobody left to strike: his panel and buttons are back (not hers, dead): %s" % (&"" if card == null else card.participant_id()))
 	if card == null or card.participant_id() != man.character_id:
 		return
@@ -447,7 +447,7 @@ func _test_auto_verdict(tree: SceneTree, session: WorldSessionController) -> voi
 			break
 		coordinator.advance_scheduler(1.0)
 		await _frames(tree, 1)
-		var shown: String = ui.action_panel._result
+		var shown: String = _beat_said(ui)
 		var last: CombatAttackResult = _last_player_blow(coordinator, player.character_id)
 		if last == null or not shown.begins_with("你出") or shown.contains("你出了"):
 			continue
@@ -506,8 +506,8 @@ func _ui(session: WorldSessionController) -> BattlePresentationController:
 
 ## The first move the player may press now, or null.
 func _enabled_move(ui: BattlePresentationController) -> Button:
-	for id: StringName in ui.action_panel.move_order():
-		var button: Button = ui.action_panel.move_buttons[id]
+	for id: StringName in ui.hud.deck.move_order():
+		var button: Button = ui.hud.deck.move_buttons[id]
 		if button.is_visible_in_tree() and not button.disabled:
 			return button
 	return null
@@ -547,13 +547,49 @@ func _told_count(ui: BattlePresentationController) -> int:
 	return count
 
 
-## The strip's lines as shown (each row's text).
+## What the report told last (it shows one line: the newest), oldest first.
 func _strip_texts(ui: BattlePresentationController) -> PackedStringArray:
 	var texts := PackedStringArray()
-	for row: Node in ui._recent.get_children():
-		if (row as Control).visible:
-			texts.append((row.get_node("Text") as RichTextLabel).get_parsed_text())
+	for line: BattleNarrationLine in ui._told:
+		texts.append(line.text)
 	return texts
+
+
+## The other's plate as this suite reads it (TEST-ONLY): who it shows, and their 了结 / 放过
+## under it (`choice_row` is shown only while they are asked about).
+class Plate extends RefCounted:
+	var hud: BattleHud
+	var spare_button: Button
+	var finish_button: Button
+	var choice_row: Control
+
+	func participant_id() -> StringName:
+		return hud.theirs.who.participant_id
+
+
+func _plate(ui: BattlePresentationController) -> Plate:
+	if ui.hud.theirs.who == null:
+		return null
+	var plate := Plate.new()
+	plate.hud = ui.hud
+	plate.spare_button = ui.hud.spare_button
+	plate.finish_button = ui.hud.finish_button
+	plate.choice_row = ui.hud.downed
+	return plate
+
+
+## What the player's last beat came to, as the round's record holds it and the beats on the
+## player's plate say it when pointed at (BattleWords.beat_line()).
+func _beat_said(ui: BattlePresentationController) -> String:
+	var projection: BattlePresentationProjection = ui.current_projection()
+	var beats: CombatRoundBeats = projection.player_beats
+	if beats != null and not beats.spent.is_empty():
+		var line: String = BattleWords.beat_line(beats, beats.spent.size() - 1)
+		var told: String = (ui.hud.mine._tips[&"beats"] as Control).tooltip_text
+		_check(line.is_empty() or told.contains(line), "the plate's beats say the last one: %s in %s" % [line, told])
+		return line
+	var last: CombatRoundBeats = projection.last_round_beats
+	return "" if last == null or last.spent.is_empty() else BattleWords.beat_line(last, last.spent.size() - 1)
 
 
 func _strip_says(ui: BattlePresentationController, text: String) -> bool:

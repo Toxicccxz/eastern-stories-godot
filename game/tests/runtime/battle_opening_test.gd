@@ -60,16 +60,17 @@ func _test_attack(tree: SceneTree) -> void:
 	var shown: BattlePresentationProjection = _ui.current_projection()
 	var trainee: StringName = MapPlaces.npc_at(_session, &"snow.school2.trainee.2").character_id
 	_check(shown.current_target_id.is_empty() and _coordinator.active_encounter().current_target_for(shown.player_id).is_empty(), "no target committed by showing the first blow")
-	_check(shown.focused_target_id == trainee and _ui._target_summary.text == "目标：武馆弟子" and _ui.target_hints.shown_hints().is_empty(), "one foe already marked, no switching hint")
-	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title: " + _warning().text)
+	_check(shown.focused_target_id == trainee and _ui.hud.theirs.who.participant_id == trainee and _ui.hud.theirs.who.fighter_name() == "武馆弟子" and _ui.hud.target_hints.shown_hints().is_empty(), "one foe already on the plate, no switching hint")
+	_check(_pinned().has(warning), "kept on the mode word's hover: " + str(_pinned()))
+	_check(_ui.hud.report.get_parsed_text() == warning and _ui.hud.report.text.contains("[color=#%s]" % SharedGameplayUI.ALERT_COLOR.to_html(false)), "and said in the report's line, red: " + _ui.hud.report.text)
 	_check(_log().begins_with("\n".join(PackedStringArray(said))), "the battle log opens with both: " + _log().left(120))
-	_check(_strip() == said and _strip_red(1) and not _strip_red(0), "the recent strip shows them, the warning in red: " + str(_strip()))
+	_check(_strip() == said and _strip_red(1) and not _strip_red(0), "the lines told are both, the warning in red: " + str(_strip()))
 	for _second: int in range(10):
 		if not _coordinator.has_active_encounter() or not _strip().has(warning):
 			break
 		_coordinator.advance_scheduler(1.0)
 		_ui.refresh_projection()
-	_check(_coordinator.has_active_encounter() and not _strip().has(warning) and _warning().is_visible_in_tree(), "still pinned once the blows push it out of the recent strip")
+	_check(_coordinator.has_active_encounter() and not _strip().has(warning) and _ui.hud.report.get_parsed_text() != warning and _pinned().has(warning), "still on the hover once the blows have taken the report's line")
 	_check_projection_is_the_queries()
 	await _finish(tree)
 	var result: String = _hud.log_lines().back()
@@ -92,8 +93,8 @@ func _test_spar(tree: SceneTree) -> void:
 	_check(_coordinator.opening_lines(id) == said and _coordinator.opening_warnings(id).is_empty(), "the opening is what the log got, no warning")
 	_ui.refresh_projection()
 	_check(_log().begins_with("\n".join(PackedStringArray(said))) and not _log().contains("想杀死你"), "the battle log opens with them, nothing from the last fight: " + _log().left(120))
-	_check(_strip() == said, "the recent strip shows them before the first blow: " + str(_strip()))
-	_check(not _warning().visible, "a spar after a lethal fight pins no warning")
+	_check(_strip() == said, "the lines told are these before the first blow: " + str(_strip()))
+	_check(not _ui.hud.mode_hint().contains("想杀死你"), "a spar after a lethal fight keeps no warning: " + _ui.hud.mode_hint())
 	_check(_coordinator.opening_lines(&"encounter:another").is_empty(), "the opening belongs to its fight")
 	await _finish(tree)
 
@@ -137,7 +138,7 @@ func _test_crazy_dog(tree: SceneTree) -> void:
 	var id: StringName = _coordinator.active_encounter().encounter_id
 	_check(_coordinator.opening_lines(id).is_empty() and _coordinator.opening_warnings(id) == [warning], "the opening is the warning alone")
 	_ui.refresh_projection()
-	_check(_warning().is_visible_in_tree() and _warning().text == warning and _log().begins_with(warning), "pinned, and the battle log opens with it")
+	_check(_pinned().has(warning) and _log().begins_with(warning), "kept on the hover, and the battle log opens with it")
 	await _finish(tree)
 
 
@@ -178,20 +179,20 @@ func _test_serpents(tree: SceneTree) -> void:
 	var id: StringName = _coordinator.active_encounter().encounter_id
 	_check(_coordinator.opening_warnings(id) == [warning], "one pinned: " + str(_coordinator.opening_warnings(id)))
 	_ui.refresh_projection()
-	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title, one line: " + _warning().text)
-	_check(_strip().count(warning) == 1, "the recent strip says it once: " + str(_strip()))
+	_check(_pinned().count(warning) == 1, "kept on the hover, one line: " + str(_pinned()))
+	_check(_strip().count(warning) == 1, "told once: " + str(_strip()))
 	var titles: Array[String] = []
 	for value: BattleParticipantProjection in _ui.current_projection().participants():
 		if value.hostile_to_player:
 			var title: String = _ui.current_projection().fighter_name(value.participant_id)
-			var plate := _ui.nameplates.plate(value.participant_id) as BattleNameplates.Plate
-			_check(plate.title == title and not titles.has(title) and title.ends_with("黑冠巨蟒"), "a unique name on each serpent: " + title)
+			var mark: BattleHudCrowd.Mark = _ui.hud.crowd.mark_of(value.participant_id)
+			_check(mark != null and mark.hit.tooltip_text.begins_with(title) and not titles.has(title) and title.ends_with("黑冠巨蟒"), "a unique name on each serpent, said when its bar is pointed at: " + title)
 			titles.append(title)
-	_check(titles.size() == 5 and _ui._counts[1].text == "5", "all five opponents counted")
+	_check(titles.size() == 5 and _ui.hud.crowd.crowded() and _ui.hud.crowd.bars().size() == 5, "all five opponents wear a bar: %d" % _ui.hud.crowd.bars().size())
 	if _ui.current_projection().current_target_id.is_empty():
-		_check(_ui._target_summary.text.contains("普通出招") and _ui._target_summary.text.contains(titles[0]), "an ordinary blow is previewed, no promise about a perform")
+		_check(_ui.current_projection().previews_one_of_many() and _ui.hud.theirs.who.fighter_name() == titles[0], "the first is on the plate before a choice, no promise about a perform")
 	var first: StringName = _ui.current_projection().focused_target_id
-	_check(_ui.current_projection().fighter_name(first) == titles[0] and not _ui.target_hints.shown_hints().is_empty(), "the first of five marked before a choice")
+	_check(_ui.current_projection().fighter_name(first) == titles[0] and not _ui.hud.target_hints.shown_hints().is_empty(), "the first of five marked before a choice")
 	_ui.step_target(1)
 	_ui.refresh_projection()
 	_check(_ui.current_projection().fighter_name(_ui.current_projection().current_target_id) == titles[1], "next goes straight to the second serpent")
@@ -215,9 +216,9 @@ func _test_annihir(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	var lines: PackedStringArray = _log().split("\n")
 	_check(lines.size() >= 3 and lines[0].begins_with("你对著安惜迩说道：") and lines[1] == "安惜迩说道：咦... 要打就真打吧，光是较量多没意思？" and lines[2] == warning, "the battle log opens with the spar, his answer and kill_ob(): " + str(lines.slice(0, 3)))
-	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under 死斗")
-	_check(_ui._title.text == "死斗" and _ui.shown_mode() == CombatEncounterMode.Value.LETHAL and _ui._shade.color == UiPalette.SCRIM_LETHAL, "the title says 死斗, in its look: " + _ui._title.text)
-	_check(_strip().back() == warning and _strip_red(2), "the recent strip ends with it, red, before the first blow")
+	_check(_pinned().has(warning), "kept on 死斗's hover")
+	_check(_ui.hud.under.mode_word == "死斗" and _ui.shown_mode() == CombatEncounterMode.Value.LETHAL and _ui._shade.color == UiPalette.SCRIM_LETHAL, "the mode's word says 死斗, in its look: " + _ui.hud.under.mode_word)
+	_check(_strip().back() == warning and _strip_red(2), "the lines told end with it, red, before the first blow")
 	# Flee at once: the result must not repeat the opening the log already has.
 	for attempt: int in range(30):
 		if not _coordinator.has_active_encounter():
@@ -285,23 +286,21 @@ func _log() -> String:
 	return _ui.log_panel._text.get_parsed_text()
 
 
-## The texts the recent strip's rows show, empty rows left out.
+## The newest lines the fight told (the report shows the last of them).
 func _strip() -> Array[String]:
 	var texts: Array[String] = []
-	for row: Node in _ui._recent.get_children():
-		var text: String = (row.get_node("Text") as RichTextLabel).get_parsed_text()
-		if not text.is_empty():
-			texts.append(text)
+	for line: BattleNarrationLine in _ui._told:
+		texts.append(line.text)
 	return texts
 
 
 func _strip_red(row: int) -> bool:
-	var label: RichTextLabel = _ui._recent.get_child(row).get_node("Text")
-	return label.text.begins_with("[color=#%s]" % SharedGameplayUI.ALERT_COLOR.to_html(false))
+	return _ui._told[row].rich_text().begins_with("[color=#%s]" % SharedGameplayUI.ALERT_COLOR.to_html(false))
 
 
-func _warning() -> Label:
-	return _ui._warning
+## What the mode's word keeps for a pointer, in lines.
+func _pinned() -> PackedStringArray:
+	return _ui.hud.mode_hint().split("\n")
 
 
 ## TEST-ONLY: whole again between fights.

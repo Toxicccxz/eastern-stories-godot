@@ -589,6 +589,13 @@ func flights() -> Array[Array]:
 	return flying
 
 
+## Whether a gang is about to fall on the player (the beat of 进门一起上, begun as a scene's
+## 动手 ends): the scene's picture — its shot, its bars — is kept until the fight takes it, not
+## given back for half a second and taken again (DECISIONS「战斗界面 · 图画」).
+func fight_nears() -> bool:
+	return _map.hostilities.alert_runs()
+
+
 ## The shot's frame now (&"": the camera follows whoever speaks).
 func shot_frame() -> StringName:
 	return &"" if _shot == null else _shot.frame

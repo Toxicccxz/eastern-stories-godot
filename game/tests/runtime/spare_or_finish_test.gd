@@ -124,13 +124,13 @@ func _test_finish(tree: SceneTree, session: WorldSessionController) -> void:
 		coordinator.advance_scheduler(1.0)
 	_check(coordinator.has_active_encounter() and worker.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and worker.revive_in_ms == revive - 3000, "three rounds: still there, his countdown down by the fight's three seconds")
 	_check(not _struck(coordinator, worker.character_id), "and nobody struck him")
-	var card: BattleParticipantCard = await _card(tree, session, worker.character_id)
-	_check(card != null and card.choice_row.visible and not card.target_button.visible, "his card shows the choice")
-	_check(_ui(session).current_projection().current_target_id.is_empty() and not card._title.text.ends_with("当前目标"), "he is nobody's target while held: " + ("" if card == null else card._title.text))
+	var card: Plate = await _card(tree, session, worker.character_id)
+	_check(card != null and card.choice_row.visible, "his plate shows the choice")
+	_check(_ui(session).current_projection().current_target_id.is_empty(), "he is nobody's target while held: %s" % _ui(session).current_projection().current_target_id)
 	if card == null:
 		return
 	_check(card.finish_button.text == "了结（任务目标）" and card.spare_button.text == "放过", "了结（任务目标） / 放过: %s / %s" % [card.finish_button.text, card.spare_button.text])
-	_check(card._status.text.ends_with("昏迷 · 约 %d 秒后醒来" % ceili(worker.revive_in_ms / 1000.0)), "the countdown: " + card._status.text)
+	_check(card.note.text == "约 %d 秒后醒来" % ceili(worker.revive_in_ms / 1000.0), "the countdown under the two buttons: " + card.note.text)
 	_check(card.spare_button.tooltip_text == "放工匠一条生路：你这一方不再出手，工匠昏在原地，到时自己醒来。", "放过 says what it does: " + card.spare_button.tooltip_text)
 	await _pseudo(tree, session, card)
 	card.finish_button.pressed.emit()
@@ -159,21 +159,22 @@ func _test_spare(tree: SceneTree, session: WorldSessionController) -> void:
 	var kills: int = player.state.progression.kills
 	var bellicosity: int = player.state.attributes.bellicosity
 	_fell(coordinator, quarryman)
-	var card: BattleParticipantCard = await _card(tree, session, quarryman.character_id)
+	var card: Plate = await _card(tree, session, quarryman.character_id)
 	_check(card != null and card.finish_button.text == "了结", "no task on him: 了结 alone")
 	if card == null:
 		return
-	# 战斗演出 E (owner 2026-11-09, the fight looked stuck): on the right side panel the choice is a row
-	# of its own over the fall's veil; the question is told as the fight comes to wait on it (no
-	# move pressed: review 2026-11-12). In 手动 every move dims; a click on one does nothing.
+	# (Owner 2026-11-09, the fight looked stuck): the choice stands under the other's plate; the
+	# question is told as the fight comes to wait on it (no move pressed: review 2026-11-12). In
+	# 手动 every move dims; a click on one does nothing.
 	var ui: BattlePresentationController = _ui(session)
-	_check(ui._panel_card(1) == card and card.choice_row.get_parent() == card._content and card.choice_row.z_index > 0 and card.choice_row.visible, "the choice a row of its own on the right panel")
-	var said: String = (ui._recent.get_child(mini(ui._told.size(), ui._recent.get_child_count()) - 1).get_child(0) as RichTextLabel).get_parsed_text()
-	_check(said == BattlePresentationController.CHOOSE_FIRST, "the question told at once, no move pressed: " + said)
+	var face: Rect2 = ui.hud.theirs.part_rect([&"face"])
+	_check(card.choice_row.is_visible_in_tree() and card.choice_row.get_global_rect().position.y >= face.end.y and card.choice_row.get_global_rect().end.x <= ui.hud.size.x, "the choice under the other's plate, at the right: %s under %s" % [card.choice_row.get_global_rect(), face])
+	var said: String = "" if ui._told.is_empty() else ui._told.back().text
+	_check(said == BattlePresentationController.CHOOSE_FIRST and ui.hud.report.get_parsed_text() == said, "the question told at once in the report, no move pressed: " + ui.hud.report.get_parsed_text())
 	coordinator.set_manual_turns(true)
 	ui.refresh_projection()
 	await tree.process_frame
-	var move: Button = ui.action_panel.first_move_button()
+	var move: Button = ui.hud.deck.first_move_button()
 	_check(move != null and move.disabled and not ui.current_projection().waiting, "手动: nobody to strike, the moves dim")
 	if move != null:
 		var click := InputEventMouseButton.new()
@@ -225,8 +226,8 @@ func _test_comes_to(tree: SceneTree, session: WorldSessionController) -> void:
 	quarryman.set_revive_in_ms(2500) # TEST-ONLY: a short call_out
 	coordinator.advance_scheduler(1.0)
 	coordinator.advance_scheduler(1.0)
-	var card: BattleParticipantCard = await _card(tree, session, quarryman.character_id)
-	_check(card != null and card._status.text.ends_with("约 1 秒后醒来") and quarryman.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "two rounds: 约 1 秒后醒来")
+	var card: Plate = await _card(tree, session, quarryman.character_id)
+	_check(card != null and card.note.text == "约 1 秒后醒来" and quarryman.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "two rounds: 约 1 秒后醒来")
 	var events_from: int = coordinator.active_scheduler().events().size()
 	var logged: int = session.shared_ui().log_lines().size()
 	# TEST-ONLY: breath enough to stand the blows that meet him as he wakes (whether they land is
@@ -423,7 +424,7 @@ func _test_es2_setting(tree: SceneTree, session: WorldSessionController) -> void
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks")
 	_fell(coordinator, kid)
 	_check(coordinator.held_victims().is_empty() and session.player_runtime().relationship.has_lethal_target(kid.character_id), "直接了结: nobody holds")
-	var card: BattleParticipantCard = await _card(tree, session, kid.character_id)
+	var card: Plate = await _card(tree, session, kid.character_id)
 	_check(card != null and not card.choice_row.visible, "no buttons")
 	_run(coordinator)
 	_check(kid.life_status == CharacterRuntimeLifeStatus.Value.DEAD, "the next blows kill (ES2)")
@@ -486,8 +487,8 @@ func _test_sheet(tree: SceneTree) -> void:
 	_check(map.attach_sheet(sheet) and coordinator.has_active_encounter() and zombie.relationship.has_lethal_target(old.character_id) and not player.relationship.is_fighting(), "贴符: it goes after %s; the player stands by" % old.definition().display_name)
 	_fell(coordinator, old)
 	_check(coordinator.held_victims() == [old.character_id] and not zombie.relationship.has_lethal_target(old.character_id), "he falls: the zombie holds its blow")
-	var card: BattleParticipantCard = await _card(tree, session, old.character_id)
-	_check(card != null and card.choice_row.visible, "his card asks the player")
+	var card: Plate = await _card(tree, session, old.character_id)
+	_check(card != null and card.choice_row.visible, "his plate asks the player")
 	_check(coordinator.spare_downed(old.character_id), "放过")
 	coordinator.advance_scheduler(0.0)
 	_check(not coordinator.has_active_encounter() and old.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS and map.find_resident_npc(zombie.character_id) == zombie, "the fight is over; he lives; the zombie stays")
@@ -559,38 +560,51 @@ func _settle(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
 
 
-func _card(tree: SceneTree, session: WorldSessionController, character_id: StringName) -> BattleParticipantCard:
+## The other's plate as this suite reads it (TEST-ONLY): their 了结 / 放过 under it (`choice_row`
+## is shown only while they are asked about) and the line under the two.
+class Plate extends RefCounted:
+	var spare_button: Button
+	var finish_button: Button
+	var choice_row: Control
+	var note: Label
+
+
+## The plate of `character_id` (null: the other's plate shows someone else, or nobody).
+func _card(tree: SceneTree, session: WorldSessionController, character_id: StringName) -> Plate:
 	var ui: BattlePresentationController = _ui(session)
 	ui.refresh_projection()
 	await tree.process_frame
-	ui._present_participants()
-	var index: int = ui._shown_participants.find(character_id)
-	return null if index < 0 else ui._cards[index]
+	if ui.hud.theirs.who == null or ui.hud.theirs.who.participant_id != character_id:
+		return null
+	var plate := Plate.new()
+	plate.spare_button = ui.hud.spare_button
+	plate.finish_button = ui.hud.finish_button
+	plate.choice_row = ui.hud.downed
+	plate.note = ui.hud.downed_note
+	return plate
 
 
-## Every word on the card goes through a translation (pseudo-language).
-func _pseudo(tree: SceneTree, session: WorldSessionController, card: BattleParticipantCard) -> void:
+## Every word of the choice goes through a translation (pseudo-language).
+func _pseudo(tree: SceneTree, session: WorldSessionController, card: Plate) -> void:
 	var translation: Translation = PseudoLocale.translation()
 	var locale: String = TranslationServer.get_locale()
 	TranslationServer.add_translation(translation)
 	TranslationServer.set_locale(PseudoLocale.CODE)
 	_ui(session).refresh_projection()
 	await tree.process_frame
-	_ui(session)._present_participants()
 	var names: PackedStringArray = []
 	for npc: NpcRuntimeState in (session.active_map() as WorldMapController).npc_runtimes():
 		names.append(npc.definition().display_name)
-	_check(VisibleTextScan.untranslated(card.choice_row).is_empty() and PseudoLocale.untranslated(card.spare_button.tooltip_text).is_empty() and PseudoLocale.untranslated(card._status.text).is_empty(), "translated: %s %s %s" % [VisibleTextScan.untranslated(card.choice_row), card.spare_button.tooltip_text, card._status.text])
+	_check(VisibleTextScan.untranslated(card.choice_row).is_empty() and PseudoLocale.untranslated(card.spare_button.tooltip_text).is_empty() and PseudoLocale.untranslated(card.note.text).is_empty(), "translated: %s %s %s" % [VisibleTextScan.untranslated(card.choice_row), card.spare_button.tooltip_text, card.note.text])
 	# The forecast's line above it was read when the fight began, in the language of then.
-	var numbers: String = card.target_button.tooltip_text.get_slice("\n", card.target_button.tooltip_text.get_slice_count("\n") - 1)
-	_check(PseudoLocale.untranslated(numbers).is_empty(), "the card's numbers in the hover too: " + numbers)
+	var numbers: String = (_ui(session).hud.theirs._tips[&"bars"] as Control).tooltip_text
+	_check(not numbers.is_empty() and PseudoLocale.untranslated(numbers).is_empty(), "the plate's numbers when pointed at too: " + numbers)
 	var spared := BattleFeedbackReader._announce(CombatLifecycleAnnouncement.new(&"x", CombatLifecycleAnnouncement.SPARED), _ui(session).current_projection())
 	var woke := BattleFeedbackReader._announce(CombatLifecycleAnnouncement.new(&"x", CombatLifecycleAnnouncement.REVIVE), _ui(session).current_projection())
 	_check(PseudoLocale.untranslated(spared[0].text.replace("x", "")).is_empty() and PseudoLocale.untranslated(woke[0].text.replace("x", "")).is_empty(), "the lines: %s %s" % [spared[0].text, woke[0].text])
 	TranslationServer.set_locale(locale)
 	TranslationServer.remove_translation(translation)
 	_ui(session).refresh_projection()
-	_ui(session)._present_participants()
 
 
 func _ui(session: WorldSessionController) -> BattlePresentationController:

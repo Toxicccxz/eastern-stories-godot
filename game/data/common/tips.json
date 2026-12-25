@@ -128,7 +128,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_hands",
-			"hint": "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
+			"hint": "一回合你有两拍：点一招就打出一拍，重招占两拍。头像下的菱格是这一回合还剩的拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_foe",
@@ -138,7 +138,7 @@
 			"after": "fight_hands",
 			"style": "guide",
 			"points_at": "fight_foe",
-			"hint": "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+			"hint": "这是对手：气还剩多少，名字旁那枚圆印是打不打得过；他头顶的方印是他下一拍要出的招，没看熟的是个问号。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_move",
@@ -156,7 +156,7 @@
 				"ui_down"
 			],
 			"keeps_focus": true,
-			"hint": "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
+			"hint": "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
 		},
 		{
 			"id": "fight_ring",
@@ -167,7 +167,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_ring",
-			"hint": "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+			"hint": "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_self",
@@ -177,7 +177,7 @@
 			"after": "fight_ring",
 			"style": "guide",
 			"points_at": "fight_self",
-			"hint": "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+			"hint": "这是你。气打空就倒下；打不过，右下角那枚三点小章里有逃跑。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_flow",
@@ -187,7 +187,7 @@
 			"after": "fight_self",
 			"style": "guide",
 			"points_at": "fight_flow",
-			"hint": "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+			"hint": "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
 		},
 		{
 			"id": "fight_exert",
@@ -198,7 +198,7 @@
 			"wait_ms": 500,
 			"style": "guide",
 			"points_at": "fight_exert",
-			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
+			"hint": "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
 		},
 		{
 			"id": "fight_spare",
@@ -216,7 +216,7 @@
 			"learned_by": "read",
 			"wait_ms": 500,
 			"points_at": "fight_flee",
-			"hint": "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+			"hint": "气快见底了，打空就倒下。打不过就逃跑，在这枚三点小章里；换成守的姿态，挨打也轻些。"
 		},
 		{
 			"id": "fight_stance",
@@ -226,7 +226,7 @@
 			"after": "fight_self",
 			"wait_ms": 1500,
 			"points_at": "fight_stances",
-			"hint": "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
+			"hint": "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
 		},
 		{
 			"id": "apprentice",

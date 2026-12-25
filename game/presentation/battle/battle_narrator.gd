@@ -113,9 +113,8 @@ func _attack(
 		var hit: NpcHitCondition = base.calculation.hit_condition
 		lines.append(BattleNarrationLine.new(tr(hit.message), -1, hit.color))
 	if not action.legacy_action_text.is_empty():
-		# TRANSLATORS: combatd.c: an attack's own line ({action}, e.g. $N用爪子往$n的$l一抓) and its "！".
 		lines.append(BattleNarrationLine.new(vision(
-			_limb_and_weapon(tr("{action}！").format({"action": tr(action.legacy_action_text)}), limb, weapon), me, victim, cast)))
+			_limb_and_weapon(BattleWords.cry(tr(action.legacy_action_text)), limb, weapon), me, victim, cast)))
 	if base.has_standard_force_result and base.standard_force_result.outcome == StandardForceHitResult.Outcome.REFLECTION:
 		# combatd.c adds the force hit's line before the damage line.
 		lines.append(BattleNarrationLine.new(vision(
@@ -157,7 +156,7 @@ func _attack(
 	lines.append(BattleNarrationLine.new(
 		vision(_limb_and_weapon(tr(outcome).format({"type": type}), limb, weapon), me, victim, cast), damage if damage > 0 else -1,
 		ColoredLine.PLAIN, summary(me, victim, action, base.outcome, damage, ratio, cast),
-	).with_blow(me, victim, shown_move_name(action), base.outcome, BattleVitalityBar.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)))
+	).with_blow(me, victim, shown_move_name(action), base.outcome, BattleWound.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)))
 	if damage <= 0:
 		return
 	if status != null:
@@ -197,7 +196,7 @@ static func summary(
 	if status_ratio < 0:
 		# TRANSLATORS: a blow's short form: it took {damage} 气 (no status line followed).
 		return _t("{who} · {move} → {whom} −{damage}").format(parts)
-	parts["wound"] = BattleVitalityBar.band_word(status_ratio)
+	parts["wound"] = BattleWound.band_word(status_ratio)
 	# TRANSLATORS: a blow's short form: it took {damage} 气 and {whom} now reads {wound} (无碍 / 受伤不轻 / 伤势沉重 / 濒死).
 	return _t("{who} · {move} → {whom} −{damage} · {wound}").format(parts)
 

@@ -1,13 +1,12 @@
 extends RefCounted
 
-## 战斗界面重做 包 3 (build/plans, 计划四「近而低」): the picture interface's camera. Its three
-## cases and their numbers (open ground, the camera's side against a wall, a crowd: each lower
-## and nearer than the old camera, the steepest of those that apply); how much of a figure
+## 战斗界面重做 (build/plans, 计划四「近而低」): the fight's camera. Its three cases and their
+## numbers (open ground, the camera's side against a wall, a crowd: each far lower than the
+## map's own view, the steepest of those that apply); how much of a figure
 ## something tall stands before, by its height and how far off it is, a figure having a width;
 ## a fight set down where the least stands before it, the nearest place as ever when no cost is
 ## given or not everyone can stand; the show's space and what is before it. Then real fights
-## from the battle lab: under the old panels the old camera and nothing lent; F9 puts the lens
-## in its place and back; scenery that is no occluder gives way before the fighters (not what
+## from the battle lab: the lens from the first frame; scenery that is no occluder gives way before the fighters (not what
 ## stands behind them, aside, or lies low), its shadow kept whole, and is as it was when the
 ## fight is over; one standing by before them gives way too and is no subject meanwhile; three
 ## on a side take the crowd's pitch; a narrow street the walled one; and the training show looks
@@ -19,11 +18,12 @@ extends RefCounted
 ## over the ground (VoxelCrown) that the eye looks under at who stands
 ## below it and over at who stands far behind, gathered for a piece of ground (those shown; not
 ## beside it, behind it, past the eye or under every sight line), and what a fight pays for
-## where it is set down among them; only a plain surface is lent, with its own finish and glow;
-## the key that turns the interface in the middle of an opening. Presentation only: nothing
-## here changes a rule.
+## where it is set down among them; only a plain surface is lent, with its own finish and glow.
+## Presentation only: nothing here changes a rule.
 
 const BANDIT: String = "oldpine.npc.bandit"
+## The map's own view looks down at this many degrees (atan(height / 30)).
+const MAP_PITCH: float = 41.0
 ## A colour no map uses, so the surfaces made here share no occluder's material.
 const ODD := Color(0.123, 0.456, 0.789)
 
@@ -44,7 +44,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_show_space(tree)
 	await _duel(tree)
 	await _crowd_and_street(tree)
-	BattleFace.turn(false)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
 	return {"assertions": _count, "failures": _failures}
@@ -54,25 +53,19 @@ func _cases() -> void:
 	var lens: Dictionary = BattleLens.data()
 	var cases: Dictionary = lens.get("cases", {})
 	_check(cases.has(BattleLens.OPEN) and cases.has(BattleLens.WALLED) and cases.has(BattleLens.CROWD), "the lens has its three cases")
-	_check(not BattleFace.picture() and not BattleLens.on(), "the old panels: the lens is off")
-	BattleFace.turn(true)
-	_check(BattleLens.on(), "the picture interface: on")
-	BattleFace.turn(false)
 	var from: int = int(lens["crowd_from"])
 	_check(BattleLens.case_of(false, 1) == BattleLens.OPEN and BattleLens.case_of(false, from - 1) == BattleLens.OPEN, "open ground, few fighters: the open case")
 	_check(BattleLens.case_of(true, 1) == BattleLens.WALLED, "the camera's side against a wall: the walled case")
 	_check(BattleLens.case_of(false, from) == BattleLens.CROWD, "%d on a side: the crowd's" % from)
 	var steeper: String = BattleLens.WALLED if BattleLens.pitch(BattleLens.WALLED, false) > BattleLens.pitch(BattleLens.CROWD, false) else BattleLens.CROWD
 	_check(BattleLens.case_of(true, from + 2) == steeper, "both: the steeper of the two (%s)" % steeper)
-	var old: Dictionary = BattleArena.data()["camera"]
-	var kept: Dictionary = old.duplicate(true)
 	for key: String in [BattleLens.OPEN, BattleLens.WALLED, BattleLens.CROWD]:
-		_check(BattleLens.pitch(key, false) < float(old["pitch_degrees"]) and BattleLens.pitch(key, true) < BattleLens.pitch(key, false), "%s: lower than the old camera, lower still while the blows are told" % key)
+		_check(BattleLens.pitch(key, false) < MAP_PITCH - 10.0 and BattleLens.pitch(key, true) < BattleLens.pitch(key, false), "%s: far lower than the map's own view, lower still while the blows are told" % key)
 	_check(BattleLens.pitch(BattleLens.OPEN, false) < BattleLens.pitch(BattleLens.CROWD, false) and BattleLens.pitch(BattleLens.OPEN, false) < BattleLens.pitch(BattleLens.WALLED, false), "open ground is the lowest")
 	var numbers: Dictionary = BattleLens.camera(BattleLens.WALLED)
-	_check(is_equal_approx(float(numbers["size"]), float(lens["size"])) and is_equal_approx(float(numbers["near_size"]), float(lens["near_size"])) and float(lens["size"]) < float(old["size"]) and float(lens["near_size"]) < float(lens["size"]), "nearer than the old camera, nearer still for the blows")
-	_check(is_equal_approx(float(numbers["pitch_degrees"]), BattleLens.pitch(BattleLens.WALLED, false)) and is_equal_approx(float(numbers["near_pitch_degrees"]), BattleLens.pitch(BattleLens.WALLED, true)) and is_equal_approx(float(numbers["small_pitch_degrees"]), BattleLens.pitch(BattleLens.WALLED, false)), "the case's pitches under the camera's own keys (a small room is the walled case)")
-	_check(numbers["crowd_zoom"] == old["crowd_zoom"] and numbers["focus_in_ms"] == old["focus_in_ms"] and old == kept, "the rest is the old camera's, which is left as it was")
+	_check(is_equal_approx(float(numbers["size"]), float(lens["size"])) and float(lens["near_size"]) < float(lens["size"]) and float(lens["size"]) < 3.0 * 1.8, "near: under three figures down the screen, nearer still while the blows are told")
+	_check(is_equal_approx(float(numbers["pitch_degrees"]), BattleLens.pitch(BattleLens.WALLED, false)) and is_equal_approx(float(numbers["near_pitch_degrees"]), BattleLens.pitch(BattleLens.WALLED, true)), "a case's numbers carry its pitches")
+	_check(float(numbers["crowd_zoom"]) > 0.0 and float(numbers["crowd_zoom"]) <= 1.0 and int(numbers["focus_in_ms"]) > 0 and int(numbers["focus_out_ms"]) > 0, "with how far it stays back for a crowd and how long it takes in to the blows and back")
 	_check(BattleLens.toward(0.0).is_equal_approx(Vector2(0, 1)) and BattleLens.toward(PI / 4.0).is_equal_approx(Vector2(1, 1).normalized()), "the way to the camera on the 2D map turns with its yaw")
 
 
@@ -323,7 +316,7 @@ func _show_space(tree: SceneTree) -> void:
 	root.free()
 
 
-## One real duel: the old camera, F9 to the lens and back, what gives way, the training show.
+## One real duel: the lens, what gives way, the training show.
 func _duel(tree: SceneTree) -> void:
 	BattlePace.manual_turns = true
 	BattlePace.opening = BattlePace.Opening.OFF
@@ -347,23 +340,13 @@ func _duel(tree: SceneTree) -> void:
 		await lab.close()
 		return
 	await _training(tree, lab, view)
-	var old: Dictionary = BattleArena.data()["camera"]
 	_check(lab.start_live(), "the duel opens: " + lab.error)
 	await _until_waiting(tree, ui)
 	var opening: BattleStageOpening = ui.opening
-	var old_pitch: float = _pitch(opening)
-	var old_size: float = float(opening.frame()[2]) * view.base_size()
-	_check(opening.lens_case().is_empty() and (is_equal_approx(old_pitch, float(old["pitch_degrees"])) or is_equal_approx(old_pitch, float(old["small_pitch_degrees"]))) and not view.occlusion.lending(), "the old panels: the old camera (%.1f°), nothing lent" % old_pitch)
-	# F9: the lens with the picture interface.
-	var f9 := InputEventKey.new()
-	f9.keycode = BattleFace.KEY
-	f9.pressed = true
-	ui._unhandled_input(f9)
-	await tree.process_frame
 	var lens: Dictionary = BattleLens.data()
-	_check(BattleFace.picture() and opening.lens_case() == BattleLens.OPEN and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "F9: the lens in its place — open ground, %.1f°" % _pitch(opening))
+	_check(opening.lens_case() == BattleLens.OPEN and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "the lens from the first: open ground, %.1f°" % _pitch(opening))
 	var size: float = float(opening.frame()[2]) * view.base_size()
-	_check(size >= float(lens["size"]) - 0.001 and size < old_size, "nearer: %.2f units down the screen for %.2f" % [size, old_size])
+	_check(size >= float(lens["size"]) - 0.001 and float(opening.frame()[2]) < 0.5, "near: %.2f units down the screen, %.2f of the map's own view" % [size, float(opening.frame()[2])])
 	_check(view.occlusion.lending(), "and what stands before the fighters may borrow the see-through")
 	_check(view.staged and not view.stage_quiet and view.fight_has_stage(), "a fight's stage takes the street")
 	_heights(view, lab, opening)
@@ -413,17 +396,9 @@ func _duel(tree: SceneTree) -> void:
 	opening.focus(ui._show_band(), true, 0.0)
 	_check(is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, true)) and float(opening.frame()[2]) * view.base_size() < size, "while the blows are told: %.1f°, nearer" % _pitch(opening))
 	opening.focus(ui._stage_band(), false, 0.0)
-	# F9 again: the old camera, everything put back.
-	ui._unhandled_input(f9)
-	await tree.process_frame
-	_check(not BattleFace.picture() and opening.lens_case().is_empty() and is_equal_approx(_pitch(opening), old_pitch) and not view.occlusion.lending() and before.material_override == worn and before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "F9 again: the old camera, the scenery whole")
-	ui._unhandled_input(f9)
-	await tree.process_frame
-	_check(before.material_override is ShaderMaterial and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "and once more: the lens")
 	# The fight's end: everything as it was.
 	opening.close(0.0)
 	_check(not view.occlusion.lending() and view.occlusion.show.is_empty() and before.material_override == worn and before.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and holder.get_child_count() == 4 and before.get_child_count() == 0, "the fight over: nothing lent, the scenery in what it wore, its shadow its own")
-	await _turned_in_opening(tree, lab, ui)
 	await lab.close()
 
 
@@ -440,12 +415,7 @@ func _training(tree: SceneTree, lab: BattleLabFight, view: WorldVoxelView) -> vo
 	var settled := func() -> bool: return view.stage_settled() and is_equal_approx(view.zoom(), rest) and view.occlusion.show.is_empty()
 	var show := TrainingShow.new()
 	tree.root.add_child(show)
-	# The old panels: the old push-in, the camera where it is.
-	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and not show.lensed() and not view.staged and view.occlusion.show.is_empty(), "the old panels: the training show pushes in as ever")
-	show.end()
-	await _until(tree, settled)
-	BattleFace.turn(true)
-	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and show.lensed() and view.staged, "the picture interface: through the fight's lens")
+	_check(show.begin(view, player, other, {"form": TrainingShow.FORM_STRIKE, "weapon": ""}) and show.lensed() and view.staged, "the training show looks through the fight's lens")
 	_check(view.stage_quiet and not view.fight_has_stage(), "a quiet stage: nobody is fighting, the street's own life goes on")
 	await _until(tree, func() -> bool: return view.stage_settled() and view.zoom() < rest)
 	await tree.process_frame
@@ -483,14 +453,12 @@ func _training(tree: SceneTree, lab: BattleLabFight, view: WorldVoxelView) -> vo
 	view.unstage(0.0)
 	view.occlusion.clear_show()
 	await _until(tree, settled)
-	BattleFace.turn(false)
 	show.free()
 
 
 ## Three on a side take the crowd's pitch; a narrow street the walled one; in a gorge what the
 ## cliffs grew on their tops are trees as any: kept, and standing over the ground beside the rock.
 func _crowd_and_street(tree: SceneTree) -> void:
-	BattleFace.turn(true)
 	BattlePace.manual_turns = true
 	BattlePace.opening = BattlePace.Opening.OFF
 	var lab := BattleLabFight.new(tree)
@@ -862,45 +830,6 @@ func _crowns(tree: SceneTree) -> void:
 	_check(is_zero_approx(float(BattleLens.cost(view, null, centre, 400.0, 0.0, nobody).call(behind))), "and nothing where the tree is not shown")
 	geometry.free()
 	view.free()
-
-
-## The development key in the middle of an opening: the opening ends as it began, and then the
-## camera is the interface's that is on.
-func _turned_in_opening(tree: SceneTree, lab: BattleLabFight, ui: BattlePresentationController) -> void:
-	BattleFace.turn(false)
-	BattlePace.opening = BattlePace.Opening.FULL
-	var spec: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "level": 30, "count": 1}], "seed": 4, "place": "latemoon.bamboo"}
-	var set_up: bool = await lab.setup(spec)
-	# (Suites run with the feel off, and an opening takes no time then.)
-	TestFeel.use()
-	BattleStageOpening.fights_opened = 0
-	var started: bool = set_up and lab.start_live()
-	_check(started, "a duel with its opening opens: " + lab.error)
-	if started:
-		ui = lab.session.get_node("BattlePresentationLayer/BattleSurface")
-		var opening: BattleStageOpening = ui.opening
-		await _until(tree, func() -> bool: return opening.running(), 120)
-		_check(opening.running() and opening.lens_case().is_empty(), "the opening runs under the old panels")
-		var f9 := InputEventKey.new()
-		f9.keycode = BattleFace.KEY
-		f9.pressed = true
-		ui._unhandled_input(f9)
-		_check(BattleFace.picture() and opening.running() and ui._face_turned_in_opening, "F9 in the middle of it: the picture interface, the opening going on, the camera owed")
-		await _until_waiting(tree, ui, 1200)
-		_check(ui.awaits_move() and not opening.running() and not ui._face_turned_in_opening and opening.lens_case() == BattleLens.OPEN and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)), "the opening over: the lens (%.1f°)" % _pitch(opening))
-		# The camera follows at the opening's end itself, whether or not a line is told after it
-		# (which moves the camera too): the same end with nothing after it.
-		BattleFace.turn(false)
-		opening.focus(ui._stage_band(), false, 0.0)
-		var old_pitch: float = _pitch(opening)
-		BattleFace.turn(true)
-		ui._face_turned_in_opening = true
-		ui._opening_finished()
-		_check(not is_equal_approx(old_pitch, BattleLens.pitch(BattleLens.OPEN, false)) and is_equal_approx(_pitch(opening), BattleLens.pitch(BattleLens.OPEN, false)) and not ui._face_turned_in_opening, "the opening's end frames the camera for the interface that is on (%.1f° to %.1f°)" % [old_pitch, _pitch(opening)])
-		opening.close(0.0)
-	TestFeel.restore()
-	BattleFace.turn(false)
-	BattlePace.opening = BattlePace.Opening.OFF
 
 
 ## Whether the view's subjects hold the one it would make of a figure whose model is `model`

@@ -11,6 +11,7 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Specials := preload("res://tests/runtime/combat_specials_test.gd")
 const Master := preload("res://tests/support/snow_master.gd")
+const Deck := preload("res://tests/support/battle_deck.gd")
 const TRAINEE: StringName = &"snow.npc.trainee"
 
 var _count: int = 0
@@ -113,11 +114,20 @@ func _test_focused_roar(tree: SceneTree) -> void:
 	_session.configure_combat_random_source(Specials.Zero.new()) # TEST-ONLY: win 束啸's force contest.
 	_ui.refresh_projection()
 	# DECISIONS「绝招和疗伤说明白」: 运功's list says it in lines too, none longer than a small window takes.
-	var told: PackedStringArray = String(_ui.action_panel.action_by_label("运功束啸")[2]).split("\n")
-	_check(told.size() >= 3 and Array(told).all(func(line: String) -> bool: return line.length() <= 30), "束啸 pointed at: %s" % [told])
-	_press(_ui.action_panel, "运功束啸")
+	var roar: Button = Deck.shown(_ui, Deck.id_of(_ui, "运功束啸"))
+	_check(roar != null and roar.is_visible_in_tree() and _ui.hud.deck.menu_open(), "束啸 stands in the open 运功 fan")
+	if roar != null:
+		roar.mouse_entered.emit()
+		_ui.hud._process(BattleHudPaint.seconds("slip_ms", 500.0) + 0.1)
+		_ui.hud._process(0.016)
+		var slip: BattleMoveCard = _ui.hud.card
+		_check(slip.shown() and slip._text.text.contains("等对手蓄势再啸") and slip._text.text.contains("耗 60 内力") and slip._text.autowrap_mode != TextServer.AUTOWRAP_OFF and slip.size.x <= BattleMoveCard.WIDTH + 1.0, "束啸 pointed at: its slip says what it does and costs, wrapped in the slip's width: %s" % slip._text.text)
+		roar.mouse_exited.emit()
+		_ui.hud._process(0.016)
+	_ui.hud.deck.close_menus()
+	_press("运功束啸")
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
-	_check(not _ui.action_panel.is_asking() and coordinator.active_encounter().queued_player_action() != null, "single target needs no mass warning")
+	_check(not _ui.hud.deck.is_asking() and coordinator.active_encounter().queued_player_action() != null, "single target needs no mass warning")
 	# A spar can finish on the first exchange. Inspect the same encounter after resolution.
 	var encounter := coordinator.active_encounter()
 	_advance()
@@ -147,20 +157,20 @@ func _test_roar(tree: SceneTree) -> void:
 	_check(coordinator.active_encounter().mode == CombatEncounterMode.Value.SPAR and coordinator.active_encounter().participants().size() == 2, "a spar of two")
 	_session.configure_combat_random_source(Specials.Pattern.new([])) # TEST-ONLY: every roll its highest: nobody withstands the roar
 	_ui.refresh_projection()
-	var panel: BattleActionPanel = _ui.action_panel
-	_press(panel, "运功天邪虎啸")
+	var panel: BattleHudDeck = _ui.hud.deck
+	_press("运功天邪虎啸")
 	_check(panel.is_asking() and panel.prompt.message.text.begins_with("天邪虎啸要耗 150 点内力，一共占你 6 拍：") and panel.prompt.confirm_button.text == "发出虎啸", "asked first: " + panel.prompt.message.text)
-	_check(not panel._actions.visible and panel.prompt.cancel_button.has_focus(), "the question stands in for the buttons; 取消 has the focus")
+	_check(panel._prompt_box.visible and not panel.menu_open() and panel.prompt.cancel_button.has_focus(), "the question stands over the tiles, the 运功 fan shut; 取消 has the focus")
 	panel.prompt.cancel_button.pressed.emit()
-	_check(not panel.is_asking() and coordinator.active_encounter().queued_player_action() == null and panel._actions.visible, "取消: nothing queued, the buttons back")
-	_press(panel, "运功压制杀气")
+	_check(not panel.is_asking() and coordinator.active_encounter().queued_player_action() == null and not panel._prompt_box.visible, "取消: nothing queued, the question gone")
+	_press("运功压制杀气")
 	_check(panel.is_asking() and panel.prompt.message.text.contains("约有 5 成会昏倒"), "压制杀气 in a fight: asked, with the odds (cps 10 * 3 / 60): " + panel.prompt.message.text)
-	_ui.log_button.grab_focus()
+	panel.log_button.grab_focus()
 	_ui._focus_battle()
 	_check(panel.prompt.cancel_button.has_focus(), "the battle's focus fallback goes back to the question's 取消")
 	panel.prompt.cancel_button.pressed.emit()
 	_check(_ui._faint_odds(0.96) == "约有 9 成会昏倒" and _ui._faint_odds(1.0) == "一定会昏倒" and _ui._faint_odds(0.04) == "昏倒的可能很小", "the odds in words: never 10 成 short of certain")
-	_press(panel, "运功天邪虎啸")
+	_press("运功天邪虎啸")
 	panel.prompt.confirm_button.pressed.emit()
 	_check(coordinator.active_encounter().queued_player_action() != null, "发出虎啸: queued")
 	var force_before: int = _state.recovery.inner_force.current
@@ -188,10 +198,10 @@ func _test_roar(tree: SceneTree) -> void:
 	# Those of one name share a line (DECISIONS「同名杀意合一行」).
 	var warned: String = "
 ".join(PackedStringArray(CombatKillWarning.lines(struck_names)))
-	_check(_ui._warning.tooltip_text == warned and _ui._warning.text == warned.replace("\n", "  "), "each warning pinned inline and kept in full in the hover: " + _ui._warning.text)
+	_check(_ui.hud.mode_hint().contains(warned), "each warning kept in full on the mode word's hover: " + _ui.hud.mode_hint())
 	_check(_player.relationship.has_opponent(first.character_id) and not _player.relationship.has_lethal_target(here[1].character_id), "the player only fights back")
 	_check(_log().contains("你深深地吸一口气，开始发出有如猛虎般的啸声！") and _log().contains("看起来武馆弟子（×"), "roar's line and kill_ob()'s warnings in the battle log")
-	_check(_ui._warning.visible and _ui._warning.text.begins_with("看起来武馆弟子（×"), "and pinned: " + _ui._warning.text)
+	_check(_ui.hud.mode_hint().contains("看起来武馆弟子（×"), "and kept where the mode's word is pointed at: " + _ui.hud.mode_hint())
 	var hurt: bool = true
 	for npc: NpcRuntimeState in struck:
 		hurt = hurt and npc.character_state.spirit.current < npc.character_state.spirit.maximum
@@ -219,8 +229,8 @@ func _test_roar_withstood(tree: SceneTree) -> void:
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
 	_session.configure_combat_random_source(Specials.Pattern.new([])) # TEST-ONLY: every roll its highest
 	_ui.refresh_projection()
-	_press(_ui.action_panel, "运功天邪虎啸")
-	_ui.action_panel.prompt.confirm_button.pressed.emit()
+	_press("运功天邪虎啸")
+	_ui.hud.deck.prompt.confirm_button.pressed.emit()
 	_advance()
 	var encounter: CombatEncounter = coordinator.active_encounter()
 	_check(encounter != null and encounter.mode == CombatEncounterMode.Value.LETHAL and encounter.participants().size() > 2, "others came in: the fight is to the death")
@@ -253,9 +263,8 @@ func _test_powerfade(tree: SceneTree) -> void:
 	_check(_map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a spar starts")
 	_session.configure_combat_random_source(Specials.Pattern.new([0])) # TEST-ONLY: random(skill) = 0
 	_ui.refresh_projection()
-	var panel: BattleActionPanel = _ui.action_panel
-	_press(panel, "运功压制杀气")
-	panel.prompt.confirm_button.pressed.emit()
+	_press("运功压制杀气")
+	_ui.hud.deck.prompt.confirm_button.pressed.emit()
 	_advance()
 	_check(_log().contains("你微一凝神，运起天邪神功，放慢呼吸，开始收敛自己的杀气 ...."), "powerfade's line")
 	_check(_player.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "out cold: %s" % CharacterRuntimeLifeStatus.Value.find_key(_player.life_status))
@@ -413,14 +422,14 @@ func _advance() -> void:
 	_ui.refresh_projection()
 
 
-## 战斗界面第二轮: an exert is an item of the 运功 menu, the rest buttons; either is chosen as
-## the player would.
-func _press(panel: BattleActionPanel, label: String) -> void:
-	var found: Array = panel.action_by_label(label)
-	if found.is_empty():
+## An exert stands in the 运功 fan, the rest are tiles or words: either is chosen as the player
+## would (a question it asks first is left for the suite to answer).
+func _press(label: String) -> void:
+	var id: StringName = Deck.id_of(_ui, label)
+	if id.is_empty() or Deck.shown(_ui, id) == null:
 		_check(false, "no %s button" % label)
 		return
-	panel.choose_action(found[0])
+	_ui.hud.deck.choose_action(id)
 
 
 func _log() -> String:

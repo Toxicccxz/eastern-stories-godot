@@ -125,13 +125,13 @@ func contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds
 	var colour: Color
 	match line.outcome:
 		Outcome.DODGE:
-			text = tr(BattleCardStage.FLOAT_DODGE)
+			text = tr(BattleWords.FLOAT_DODGE)
 			colour = DODGE
 		Outcome.PARRY:
-			text = tr(BattleCardStage.FLOAT_PARRY)
+			text = tr(BattleWords.FLOAT_PARRY)
 			colour = PARRY
 		Outcome.HIT:
-			text = "−%d" % line.damage if line.has_damage else tr(BattleCardStage.FLOAT_NOTHING)
+			text = "−%d" % line.damage if line.has_damage else tr(BattleWords.FLOAT_NOTHING)
 			colour = PARRY if line.ring > 0 else Color("ff9a80") if line.ring < 0 else LIGHT
 		_:
 			return

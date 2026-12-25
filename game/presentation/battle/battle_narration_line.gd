@@ -23,7 +23,7 @@ var has_summary: bool:
 	get: return not _summary.is_empty()
 ## 战斗决策层 3 (DECISIONS「战斗演出」): the blow behind a blow's own line, for the cards'
 ## show — who struck, whom, the move's name, how it ended (CombatAttackResult.Outcome, -1
-## for a line that is no blow), the band the one hit reads now (BattleVitalityBar.Band, -1
+## for a line that is no blow), the band the one hit reads now (BattleWound.Band, -1
 ## for none) — and, on the first line of a perform / spell / exert, its name for the
 ## attacker's gold title. Set once by the narrator; read by the presentation only.
 var _actor_id: StringName = &""

@@ -17,7 +17,7 @@ extends Node
 ## figures at their places); while it runs the panel tells no line (they wait).
 
 signal finished
-## 战斗演出 E: the panel begins to slide in, over `seconds` (0: at once).
+## The interface's parts begin to slide in, over `seconds` (0: at once).
 signal sliding(seconds: float)
 
 enum Kind { FULL, SHORT, OFF }
@@ -121,8 +121,8 @@ var instant: bool = false
 
 ## The opening of a fight on `map` shown in `p_view`: `fighters` each one's 2D point by id,
 ## `player_id` among them, `foes` those on the other side (the one the player faces first);
-## `mode` the fight's; `band` the share of the screen the fighters should stand in (战斗演出 E:
-## between the side panels, under the head, over the panel); `slide` the panel's parts to slide in, each
+## `mode` the fight's; `band` the share of the screen the fighters should stand in
+## (BattleHud.band()); `slide` the interface's parts to slide in, each
 ## [Control, from offset Vector2, delay share].
 func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[StringName, Vector2], player_id: StringName, foes: Array[StringName], mode: int, band: Rect2, slide: Array, auto: bool) -> void:
 	close(0.0)
@@ -159,9 +159,8 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 	_map = map
 	_walled = -1
 	var by: Array[Vector2] = _standing_by(map, fighters)
-	# Under the close lens the fight is set down where the foreground is clearest (the old camera:
-	# on the nearest free ground, as ever).
-	var cost: Callable = BattleLens.cost(view, map, middle, BattleArena.settle_reach(_points()), _yaw, by) if BattleLens.on() else Callable()
+	# The fight is set down where the foreground is clearest.
+	var cost: Callable = BattleLens.cost(view, map, middle, BattleArena.settle_reach(_points()), _yaw, by)
 	middle = BattleArena.settle(map, middle, _yaw, _points(), by, cost)
 	_anchor = VoxelMapGeometry.point(middle, 0.0)
 	arena = BattleArena.new()
@@ -258,15 +257,14 @@ func _hold_clear() -> void:
 	_lend()
 
 
-## 战斗界面重做 包 3 (计划四「前景让开」): under the close lens what is no occluder gives way
-## before the fighters too (VoxelOcclusion.lend(); the view lends those standing by); the old
-## camera lends nothing, and a fight changed back to it has everything put back. A lend_reach of
-## 0 turns it off.
+## 战斗界面重做 (计划四「前景让开」): under the close lens what is no occluder gives way before
+## the fighters too (VoxelOcclusion.lend(); the view lends those standing by). A lend_reach of 0
+## turns it off.
 func _lend() -> void:
 	if view == null or not is_instance_valid(view) or view.occlusion.show.is_empty():
 		return
 	var reach: float = float(BattleLens.data().get("foreground", {}).get("lend_reach", 24.0))
-	if BattleLens.on() and reach > 0.0:
+	if reach > 0.0:
 		view.occlusion.lend(reach)
 	elif view.occlusion.lending():
 		view.occlusion.give_back()
@@ -285,9 +283,9 @@ func _case(small: bool) -> String:
 	return BattleLens.case_of(small or _walled == 1, maxi(_mine.size(), _theirs.size()))
 
 
-## The lens's case now (tests, kits): "" under the old camera.
+## The lens's case now (tests, kits).
 func lens_case() -> String:
-	return _case(_small) if BattleLens.on() else ""
+	return _case(_small)
 
 
 ## Someone joined the fight (summoned, or one more of a gang): a place for them at the back of
@@ -331,11 +329,9 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 func _frame(band: Rect2, small: bool, near: bool = false) -> void:
 	_band = band
 	_near = near
-	# 战斗界面重做 包 3: the picture interface's lens in the old camera's place (its case's pitch;
-	# a small room is its walled case, near or not).
-	var lens: bool = BattleLens.on()
-	var camera_data: Dictionary = BattleLens.camera(_case(small)) if lens else BattleArena.data().get("camera", {})
-	var degrees: float = float(camera_data.get("small_pitch_degrees" if small and not lens else "near_pitch_degrees" if near else "pitch_degrees", 26.0))
+	# The lens's case gives the pitch (a small room is its walled case, near or not).
+	var camera_data: Dictionary = BattleLens.camera(_case(small))
+	var degrees: float = float(camera_data.get("near_pitch_degrees" if near else "pitch_degrees", 26.0))
 	_height = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(degrees))
 	_small = small
 	var others: Array[Vector3] = []
@@ -460,28 +456,6 @@ func frame() -> Array:
 ## Each fighter's place in the world (tests, kits).
 func spots() -> Dictionary[StringName, Vector3]:
 	return _spots
-
-
-## 战斗演出 E: whether `id` stands behind another of their side in their column (their name plate
-## goes over their head, the front one's under the feet).
-func back_rank(id: StringName) -> bool:
-	if not _local.has(id):
-		return false
-	var rows: int = maxi(1, int(BattleArena.data().get("formation", {}).get("rows", 3)))
-	for side: Array[StringName] in [_mine, _theirs]:
-		var at: int = side.find(id)
-		if at < 0:
-			continue
-		# The columns as formation() lays them: the player alone first on their side, then `rows`.
-		var start: int = 0
-		var lead: int = 1 if side == _mine else 0
-		if at < lead:
-			return false
-		start = at - (at - lead) % rows
-		for other: int in range(start, mini(side.size(), start + rows)):
-			if other != at and _local.has(side[other]) and _local[side[other]].y > _local[id].y:
-				return true
-	return false
 
 
 ## How far the fighters have stepped to their places now (0 .. 1).

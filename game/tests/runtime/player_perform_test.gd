@@ -375,10 +375,16 @@ func _test_fight(tree: SceneTree) -> void:
 	var scheduler: CombatEncounterScheduler = _coordinator.active_scheduler()
 	_check(_coordinator.active_encounter().current_target_for(_player.character_id).is_empty(), "no target picked before the first round")
 	_ui.refresh_projection()
-	var feint := _ui.action_panel.action_buttons[&"perform.fakefault"] as BattleActionPanel.OrderButton
-	var hover: Label = feint._make_custom_tooltip(feint.tooltip_text) as Label
-	_check(feint.tooltip_text.contains("卖个破绽") and hover.text.count("\n") >= 2, "pointed at, 「缺」 says it in a few lines: %s" % hover.text)
-	hover.free()
+	# Pointed at, a 绝招's slip (招式签) says what it does, wrapped in its own width.
+	var feint: Button = _ui.hud.deck.action_buttons[&"perform.fakefault"]
+	feint.mouse_entered.emit()
+	_ui.hud._process(0.016)
+	_ui.hud._process(BattleHudPaint.seconds("slip_ms", 500.0) + 0.1)
+	_ui.hud._process(0.016)
+	var slip: BattleMoveCard = _ui.hud.card
+	_check(slip.shown() and slip._text.text.contains("卖个破绽") and slip._text.autowrap_mode != TextServer.AUTOWRAP_OFF and slip._text.get_line_count() >= 2, "pointed at, 「缺」 says it on its slip, in lines: %s" % slip._text.text)
+	feint.mouse_exited.emit()
+	_ui.hud._process(0.016)
 	_check(_submit(&"perform.counterattack") == CombatTacticalResult.Code.ACCEPTED, "「封」 queued all the same (perform <action>)")
 	_coordinator.advance_scheduler(0.0)
 	_ui.refresh_projection()

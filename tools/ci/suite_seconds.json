@@ -128,7 +128,6 @@
     "res://tests/core/world_revision_test.gd": 11.9,
     "res://tests/presentation/ambience_director_test.gd": 29.6,
     "res://tests/presentation/bag_page_test.gd": 14.8,
-    "res://tests/presentation/battle_beat_fill_test.gd": 16.4,
     "res://tests/presentation/battle_crowd_test.gd": 31.7,
     "res://tests/presentation/battle_flow_test.gd": 133.1,
     "res://tests/presentation/battle_hud_test.gd": 30.3,
