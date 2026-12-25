@@ -500,6 +500,10 @@ const RUN_WASTE_ESSENCE: String = "停下：精不够了。请教一次耗精 {c
 const RUN_WASTE_ESSENCE_AUTO: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。"
 # TRANSLATORS: a continuous run that would rest by itself does not while 朱鸿雪's task runs against its time (a rest lets time pass); the player may rest by hand.
 const RUN_TASK_TIME: String = "身上有限时的差事，歇着时限照走，所以没有自己歇；要歇就点「歇到回满」。"
+# TRANSLATORS: on the slip before a run beside a teacher, under what it comes to: 朱鸿雪's task runs against its time, so the run takes no rest and goes only as far as it can without one.
+const SLIP_TASK_TIME: String = "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+# TRANSLATORS: the same where the player has no water left: a rest would bring nothing back.
+const SLIP_THIRSTY: String = "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
 # TRANSLATORS: continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
 const RUN_WASTE_EXPERIENCE: String = "停下：实战经验不足。「{skill}」{level} 级要再学，须实战经验 ≥ {required}（你 {have}）。"
 # TRANSLATORS: continuous 练习 stopped: with the basic skill not above the special one practice only adds progress, and this level's is full; {basic} must reach {level}.

@@ -6,8 +6,9 @@ extends RefCounted
 ## character takes the same lessons and leaves the character alone (LessonTrial), so the price it
 ## counts is the price paid; a first level puts the art to use where a use stands empty and it
 ## costs nothing (LearnedArt); a lent hand asks no weapon and keeps every other rule; the rests of
-## a run are reckoned to its end (RestLedger). The four knobs are on in pacing.json and ES2's
-## when left out.
+## a run are reckoned to its end (RestLedger), tick for tick as heal_up() gives them; a run with
+## no rest to take is told as far as what is at hand pays. The four knobs are on in pacing.json
+## and ES2's when left out.
 ## TEST-ONLY fixtures, marked where used: attributes, levels, potential and 内力 set directly.
 
 const TEACHER: StringName = &"teacher.test"
@@ -35,10 +36,15 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_steady_lessons()
 	_test_stand_in()
 	_test_trial_is_the_price()
+	_test_trial_across_an_attribute()
+	_test_trial_takes_up()
+	_test_trial_without_rest()
 	_test_price_grid()
 	_test_learned_art()
 	_test_lent_hand()
 	_test_rest_ledger()
+	_test_rest_ticks()
+	_test_practice_without_rest()
 	return {"assertions": _count, "failures": _failures}
 
 
@@ -418,11 +424,213 @@ func _test_rest_ledger() -> void:
 	ledger = RestLedger.of(state, pacing)
 	ledger.pay(Vector3i(0, 30, 0), Vector3i(0, 30, 0), 3)
 	_check(ledger.rests == 1, "气 60 pays two practices of 30, then a rest")
+	# heal_up() brings 气 up to what the wound left (60, from the 0 two practices leave), and the
+	# tick that reaches it begins to mend: the two are added.
 	var mend: float = ceilf(40.0 / maxi(1, pacing.player_recovery_gain))
 	ledger.finish()
-	_check(ledger.minutes(pacing) == floori((maxf(mend, ceilf(100.0 / tick)) + ceilf(30.0 / tick)) * minutes_a_tick), "the wound's forty in the first rest: %d minutes" % ledger.minutes(pacing))
+	_check(ledger.minutes(pacing) == floori((ceilf(60.0 / tick) + mend + ceilf(30.0 / tick)) * minutes_a_tick), "the wound's forty after the first rest's refill: %d minutes" % ledger.minutes(pacing))
 	# A day that stands still tells no time.
 	_check(RestLedger.of(state, pacing.copy().with_day_length(0)).minutes(pacing.copy().with_day_length(0)) == 0, "no day length: no minutes")
+
+
+## The ledger's rest is heal_up()'s own count of ticks (CharacterRecovery.apply_tick()): what is
+## short brought up, and a wound mended after it, a tick for each `gain` of it.
+func _test_rest_ticks() -> void:
+	var wrong: Array[String] = []
+	var random := RandomNumberGenerator.new()
+	random.seed = 20261224
+	# [精, 气, 神] as [current, effective]; of 100.
+	var cases: Array = [
+		[[1, 100], [100, 100], [100, 100]], # short, unhurt
+		[[100, 100], [0, 91], [100, 100]], # short and hurt: the refill, then the wound
+		[[100, 100], [60, 60], [100, 100]], # hurt only: the wound, and a tick for what it left
+		[[3, 100], [0, 91], [40, 55]],
+		[[100, 100], [100, 100], [100, 100]],
+	]
+	for _case: int in 40:
+		var drawn: Array = []
+		for _which: int in 3:
+			var sound: int = random.randi_range(1, 100)
+			drawn.append([random.randi_range(0, sound), sound])
+		cases.append(drawn)
+	for gain: int in [1, 3]:
+		# TEST-ONLY: a pacing of its own with heal_up() times `gain`.
+		var pacing: PacingDefinition = PacingDefinition.new(1000, PacingDefinition.ES2_ROOM_RESET_SECONDS, PacingDefinition.ES2_GAIN, gain).with_day_length(24)
+		for case: Array in cases:
+			for constitution: int in [9, 30]:
+				var state: CharacterState = _student(0, 24, 31)
+				state.attributes.constitution = constitution # TEST-ONLY: heal_up() gives con / 3 a tick
+				var resources: Array[CharacterResourceState] = [state.essence, state.vitality, state.spirit]
+				for which: int in 3:
+					resources[which].current = case[which][0]
+					resources[which].effective = case[which][1]
+				var ledger: RestLedger = RestLedger.of(state, pacing)
+				ledger.finish()
+				var ticks: int = 0
+				while not RestRules.rested(state) and ticks < 1000:
+					CharacterRecovery.apply_tick(state, RecoverySkillLevels.new(), true, false, gain, 1, true)
+					ticks += 1
+				if ledger.ticks() != ticks or ledger.rests != (1 if ticks > 0 else 0):
+					wrong.append("%s con %d gain %d: reckoned %d ticks in %d rests, heal_up() took %d" % [case, constitution, gain, ledger.ticks(), ledger.rests, ticks])
+	_check(wrong.is_empty(), "a rest is as long as heal_up() makes it, %d of them: %s" % [cases.size() * 4, wrong.slice(0, 6)])
+	# A step that asks more than a rest brings: the run rests once and stops there.
+	var pacing: PacingDefinition = GameContent.catalog().pacing().copy().with_day_length(24)
+	var state: CharacterState = _student(0, 24, 31)
+	state.vitality.current = 40 # TEST-ONLY
+	var ledger: RestLedger = RestLedger.of(state, pacing)
+	ledger.pay(Vector3i(0, 150, 0), Vector3i(0, 150, 0), 5)
+	var after_one: int = ledger.ticks()
+	ledger.pay(Vector3i(0, 10, 0), Vector3i(0, 10, 0), 50)
+	ledger.finish()
+	_check(ledger.rests == 1 and after_one > 0 and ledger.ticks() == after_one, "气 150 asked of 100: one rest, then nothing more is reckoned: %d rests" % ledger.rests)
+
+
+## A level that raises an attribute on the way (literate's 59 gives 悟性 to one below a quarter of
+## it) changes every lesson after it, its 精 and what it adds: the trial follows.
+func _test_trial_across_an_attribute() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var skill: SkillDefinition = catalog.skill(&"literate")
+	var state: CharacterState = _student(0, 10, 31)
+	state.skills.set_raw_level(&"literate", 58) # TEST-ONLY
+	state.skills.set_learned_progress(&"literate", 3470)
+	state.progression.potential = 5000
+	var cost_before: int = LearnService.base_essence_cost(30, state.attributes.intelligence)
+	var trial := LessonTrial.new(state, catalog, _policies(false), null, _context)
+	var told: int = trial.take_to(&"literate", 60, 5000)
+	_check(trial.student.attributes.intelligence == 12 and state.attributes.intelligence == 10 and trial.student.skills.raw_level(&"literate") == 60, "读书识字 59 gave the stand-in 悟性: %d, the character still %d" % [trial.student.attributes.intelligence, state.attributes.intelligence])
+	_check(trial.dearest == cost_before and trial.essence < told * cost_before, "and the lessons after it cost less 精: %d in %d lessons, the dearest %d" % [trial.essence, told, trial.dearest])
+	var taken: int = 0
+	var essence: int = 0
+	while state.skills.raw_level(&"literate") < 60 and taken < 5000:
+		_refill(state)
+		var result: LearnResult = LearnService.learn(state, _context(&"literate"), skill, _policies(false).policy_for(&"literate"), null, null, true)
+		if not LessonTrial.progressed(result):
+			break
+		taken += 1
+		essence += result.actual_essence_cost
+	_check(taken == told and essence == trial.essence and told > 100 and state.attributes.intelligence == 12 and state.skills.learned_progress(&"literate") == trial.student.skills.learned_progress(&"literate"), "told is taken across it: %d lessons and %d 精, took %d and %d" % [told, trial.essence, taken, essence])
+
+
+## 学会就用上 inside the trial: the art a first level puts to use opens the lesson that asks it
+## (封山剑法 wants 封山派内功 on 内功), on the stand-in as in the run, the character left alone.
+func _test_trial_takes_up() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = _student(5, 24, 31)
+	for skill_id: StringName in [&"force", &"parry"]:
+		state.skills.set_raw_level(skill_id, 3) # TEST-ONLY
+	state.recovery.inner_force.maximum = 50 # TEST-ONLY: 封山剑法 asks 内力 50; none at hand to lose
+	state.recovery.inner_force.current = 0
+	var trial := LessonTrial.new(state, catalog, _policies(true), null, _context)
+	trial.enables = true
+	var art: int = trial.take_to(&"fonxanforce", 1, 2000)
+	_check(art > 0 and trial.student.skills.mapped_skill(&"force") == &"fonxanforce" and state.skills.mapped_skill(&"force").is_empty() and not state.skills.has_raw_level(&"fonxanforce"), "the stand-in has 封山派内功 in use after %d lessons, the character nothing" % art)
+	var blade: int = trial.take_to(&"fonxansword", 2, 2000)
+	_check(blade > 0 and trial.student.skills.raw_level(&"fonxansword") == 2 and trial.student.skills.mapped_skill(&"sword") == &"fonxansword", "and 封山剑法 follows: %d lessons to %d" % [blade, trial.student.skills.raw_level(&"fonxansword")])
+	# Without the knob the same lessons stop at the art that is not in use.
+	var plain := LessonTrial.new(state, catalog, _policies(true), null, _context)
+	_check(plain.take_to(&"fonxanforce", 1, 2000) == art and plain.take_to(&"fonxansword", 2, 2000) == 0 and plain.student.skills.mapped_skill(&"force").is_empty(), "enable by hand: 封山剑法 is refused")
+	# The run: the same rule on the character (TeacherService.request_learn()).
+	var taken: Array[int] = [0, 0]
+	var goals: Array = [[&"fonxanforce", 1], [&"fonxansword", 2]]
+	for which: int in 2:
+		var skill_id: StringName = goals[which][0]
+		var skill: SkillDefinition = catalog.skill(skill_id)
+		while state.skills.raw_level(skill_id) < int(goals[which][1]):
+			_refill(state)
+			var result: LearnResult = LearnService.learn(state, _context(skill_id), skill, _policies(true).policy_for(skill_id), null, null, true)
+			if not LessonTrial.progressed(result):
+				break
+			taken[which] += 1
+			if result.student_raw_before == 0 and state.skills.raw_level(skill_id) > 0:
+				LearnedArt.take_up(state, catalog, skill)
+	_check(taken == [art, blade] and state.skills.learned_progress(&"fonxansword") == trial.student.skills.learned_progress(&"fonxansword"), "told is taken: %s, told %s" % [taken, [art, blade]])
+
+
+## A run with no rest to take (a timed errand, no water): the lessons the 精 at hand pays, the run
+## looking before each (TrainingRun.look_at_learn()) and stopping where it is short; one whose
+## rests last while the water does is the run's own only while it needs none.
+func _test_trial_without_rest() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var pacing: PacingDefinition = catalog.pacing().copy().with_day_length(24)
+	var wrong: Array[String] = []
+	var stopped: int = 0
+	# [skill, level, progress, target, 精 at hand]
+	for case: Array in [[&"sword", 12, 5, 20, 100], [&"sword", 0, 0, 5, 100], [&"literate", 3, 0, 9, 37], [&"sword", 12, 160, 13, 100], [&"sword", 12, 160, 13, 8], [&"unarmed", 9, 80, 11, 64]]:
+		var skill_id: StringName = case[0]
+		var state: CharacterState = _student(0, 24, 31)
+		if int(case[1]) > 0:
+			state.skills.set_raw_level(skill_id, case[1]) # TEST-ONLY
+			state.skills.set_learned_progress(skill_id, case[2])
+		state.essence.current = case[4]
+		var trial := LessonTrial.new(state, catalog, _policies(false), null, _context)
+		trial.resting = LessonTrial.Rests.NONE
+		trial.bar = "why"
+		var told: LearnEstimate = LearnEstimate.by_trial(state, trial, skill_id, case[3], 2000, pacing)
+		if state.essence.current != int(case[4]) or state.progression.potential_spent != 0:
+			wrong.append("%s: the trial changed the character" % [case])
+		var skill: SkillDefinition = catalog.skill(skill_id)
+		var policy: SkillLearnPolicy = _policies(false).policy_for(skill_id)
+		var taken: int = 0
+		var tired: bool = false
+		while state.skills.raw_level(skill_id) < int(case[3]):
+			if LearnPreview.next(state, _context(skill_id), skill, policy).completion == LearnResult.Completion.NO_PROGRESS_INSUFFICIENT_ESSENCE:
+				tired = true
+				break
+			if not LessonTrial.progressed(LearnService.learn(state, _context(skill_id), skill, policy, null, null, true)):
+				break
+			taken += 1
+		stopped += 1 if tired else 0
+		if told.lessons != taken or told.level != state.skills.raw_level(skill_id) or told.tired != tired or not told.exact or told.minutes != 0 or (told.bar == "why") != tired or trial.student.essence.current != state.essence.current:
+			wrong.append("%s: told %d lessons to %d (tired %s, exact %s, %d minutes, 「%s」), took %d to %d (tired %s)" % [case, told.lessons, told.level, told.tired, told.exact, told.minutes, told.bar, taken, state.skills.raw_level(skill_id), tired])
+	_check(wrong.is_empty() and stopped == 4, "told is taken with no rest to take, %d of them stopped short: %s" % [stopped, wrong])
+	# Rests that last while the water does: sure only for what needs none.
+	var state: CharacterState = _student(12, 24, 31)
+	state.skills.set_learned_progress(&"sword", 160) # TEST-ONLY: a lesson short of 13
+	var by: Dictionary = {}
+	for resting: LessonTrial.Rests in [LessonTrial.Rests.SURE, LessonTrial.Rests.LIKELY]:
+		for target: int in [13, 20]:
+			var trial := LessonTrial.new(state, catalog, _policies(false), null, _context)
+			trial.resting = resting
+			by[[resting, target]] = LearnEstimate.by_trial(state, trial, &"sword", target, 2000, pacing)
+	var near: LearnEstimate = by[[LessonTrial.Rests.LIKELY, 13]]
+	var far: LearnEstimate = by[[LessonTrial.Rests.LIKELY, 20]]
+	var sure: LearnEstimate = by[[LessonTrial.Rests.SURE, 20]]
+	_check(near.exact and near.lessons == 1 and near.level == 13 and not near.tired, "likely rests, none needed: the run's own")
+	_check(not far.exact and sure.exact and far.lessons == sure.lessons and far.level == 20 and far.minutes == sure.minutes and far.minutes > 0 and not far.tired, "likely rests, some needed: the same numbers, said as likely: %d lessons" % far.lessons)
+	# Where the run does not end rested, or the day stands still (no time told), the same.
+	var still: PacingDefinition = pacing.copy().with_day_length(0).with_teaching(true, true, true, false)
+	var unsure := LessonTrial.new(state, catalog, _policies(false), null, _context)
+	unsure.resting = LessonTrial.Rests.LIKELY
+	var quiet: LearnEstimate = LearnEstimate.by_trial(state, unsure, &"sword", 20, 2000, still)
+	_check(not quiet.exact and quiet.minutes == 0 and quiet.lessons == far.lessons, "judged by the rests it needs, not by the time told")
+
+
+## 练习 with no rest to take: the practices the 气 at hand pays, and no time.
+func _test_practice_without_rest() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var pacing: PacingDefinition = catalog.pacing().copy().with_day_length(24)
+	var policy := catalog.skill(&"liuh-ken").practice_policy() as VitalityInnerForcePracticePolicy
+	if not _check(policy != null and policy.vitality_cost > 0, "柳家拳's practice takes 气"):
+		return
+	var state: CharacterState = _student(0, 24, 31)
+	state.skills.set_raw_level(&"unarmed", 20) # TEST-ONLY
+	state.skills.set_raw_level(&"liuh-ken", 12)
+	state.skills.map_skill(&"unarmed", &"liuh-ken")
+	state.recovery.inner_force.maximum = 600
+	state.recovery.inner_force.current = 600
+	var rested: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing)
+	var ample: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing, -1, false, Vector2i(1000000, 1000000))
+	_check(rested.level == 14 and ample.level == 14 and ample.count == rested.count and not ample.tired and ample.minutes == 0 and rested.minutes > 0, "气 enough: the same practices, and no time: %d" % ample.count)
+	@warning_ignore("integer_division")
+	var paid: int = (100 - policy.required_vitality) / policy.vitality_cost + 1
+	var short: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing, -1, false, Vector2i(100, 100))
+	_check(paid < rested.count and short.tired and short.count == paid and short.level < 14 and short.short_of.is_empty() and short.minutes == 0, "气 100: %d practices of %d, to %d, and it stops there" % [short.count, rested.count, short.level])
+	# The practices themselves, one by one.
+	var taken: int = 0
+	while policy.refusal(state).is_empty() and taken < 1000:
+		policy.practice(state)
+		taken += 1
+	_check(taken == paid, "practice_skill() pays for as many: %d" % taken)
 
 
 ## TEST-ONLY: a 封山 disciple with `sword` at `level`, 精气神 100, 潜能 2000, nothing spent.

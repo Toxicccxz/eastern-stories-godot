@@ -54856,3 +54856,9 @@ msgstr "{skill} is now applied: {uses}."
 
 msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
 msgstr "{skill} is not applied yet: switching your {use} would empty your {resource}. To switch, use the Martial Arts page."
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "You're on a timed errand, so there's no resting: this run goes only as far as it can without a rest."
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "Your mouth is parched, and rest won't bring you round: this run goes only as far as it can without a rest."

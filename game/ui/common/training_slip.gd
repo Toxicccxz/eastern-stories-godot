@@ -306,7 +306,7 @@ func _tell_plan() -> void:
 						# TRANSLATORS: under the 修炼帖's lines: the 法力 at hand pays for practising {skill} up to {level} only.
 						notes.append(tr("「{skill}」：法力只够练到 {level} 级。").format({"skill": skill_name, "level": to}))
 					_:
-						if to < aim:
+						if to < aim and not likely.tired:
 							# TRANSLATORS: under the 修炼帖's lines: practice takes {skill} no higher than {basic}, the basic skill under it.
 							notes.append(tr("「{skill}」：练习最多练到和{basic}一样高。").format({"skill": skill_name, "basic": basic}))
 			_:
@@ -340,9 +340,12 @@ func _tell_plan() -> void:
 		# TRANSLATORS: estimated cost of the whole training plan, in points of potential.
 		line = tr("大约花 {count} 点潜能。").format({"count": likely.lessons})
 	estimate_text.text = ShownText.of(line)
-	estimate_text.theme_type_variation = &"" if behind.is_empty() else &"WarningLabel"
+	estimate_text.theme_type_variation = &"" if behind.is_empty() and not likely.tired else &"WarningLabel"
 	var warning: String = ""
-	if not behind.is_empty():
+	if likely.tired:
+		# No rest to take: why, in the run's own words.
+		warning = tr(likely.bar) if not likely.bar.is_empty() else ""
+	elif not behind.is_empty() and (likely.short or not likely.exact):
 		# TRANSLATORS: joins the names of skills in a sentence (基本剑法、基本招架).
 		var joint: String = tr("、")
 		if likely.exact:
@@ -399,7 +402,7 @@ func _tell() -> void:
 	else:
 		# TRANSLATORS: the likely level and estimated cost, which can differ from the target and spending limit.
 		estimate_text.text = ShownText.of(tr("多半到 {level} 级，大约花 {count} 点潜能。").format({"level": likely.level, "count": likely.lessons}))
-	_details(likely.minutes)
+	_details(likely.minutes, tr(likely.bar) if likely.tired and not likely.bar.is_empty() else "")
 
 
 ## The time and any shortfall may take several lines. Keep them below the

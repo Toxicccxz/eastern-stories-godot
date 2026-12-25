@@ -350,7 +350,31 @@ func lesson_trial() -> LessonTrial:
 	var trial := LessonTrial.new(map.player_runtime().state, catalog, learn_policies(), map.encounter_skill_effect_registry(), func(skill_id: StringName) -> TeachingContext:
 		return trial_context(skill_id) if taught.has(skill_id) else null)
 	trial.enables = catalog.pacing().learned_art_enables
+	_say_rests(trial)
 	return trial
+
+
+## How a run beside this teacher rests where a step cannot be paid (PlayerTrainingRun._rest()),
+## for the trial that stands for it. No rest to take: 自动歇 off or not offered, a timed errand
+## holding it back (TrainingRun.rest_held_back()), no water and no board (RestRules.refusal()).
+## Sure: the school's own board feeds the rest (WorldSessionController.school_feeds()); else it
+## lasts while the water does.
+func _say_rests(trial: LessonTrial) -> void:
+	var session: WorldSessionController = map.session
+	if session == null:
+		return
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var state: CharacterState = map.player_runtime().state
+	var fed: bool = session.school_feeds()
+	trial.resting = LessonTrial.Rests.NONE
+	if not pacing.training_auto_rest or not WorldSessionController.rest_offered():
+		return
+	if TrainingRun.rest_held_back(state):
+		trial.bar = TrainingLines.SLIP_TASK_TIME
+	elif not RestRules.can_recover(state, fed):
+		trial.bar = TrainingLines.SLIP_THIRSTY
+	else:
+		trial.resting = LessonTrial.Rests.SURE if fed else LessonTrial.Rests.LIKELY
 
 
 ## What a run of lessons in `skill_id` to level `target` with at most `budget` potential comes

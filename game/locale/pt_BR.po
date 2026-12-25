@@ -54746,3 +54746,9 @@ msgstr "{skill}: já em uso como {uses}."
 
 msgid "「{skill}」还没用上：换{use}会把{resource}清零。想换，去武学页。"
 msgstr "{skill}: ainda não ativado. Trocar de {use} faria {resource} voltar a zero. Para trocar, vá à página Artes."
+
+msgid "身上有限时的差事，歇不得：这一趟只练到不用歇为止。"
+msgstr "Você tem um encargo com prazo e não pode descansar: desta vez só vai até onde não for preciso descansar."
+
+msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
+msgstr "Sua boca está seca, e descansar não vai te devolver as forças: desta vez só vai até onde não for preciso descansar."

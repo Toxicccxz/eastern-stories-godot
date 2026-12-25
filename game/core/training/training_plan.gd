@@ -62,13 +62,21 @@ class Estimate:
 	var lessons: int = 0
 	var practices: int = 0
 	var minutes: int = 0
+	## The rests the run takes as reckoned step by step (the one it ends with too, where it ends
+	## rested).
+	var rests: int = 0
 	## The potential set aside likely gives out before the level aimed at.
 	var short: bool = false
 	## Skill ID -> &"force" / &"mana" where that gives out before its practice is done.
 	var short_of: Dictionary[StringName, StringName] = {}
 	## The levels and the potential are the run's own to the point (lessons that draw nothing,
-	## counted on a stand-in: `trials`); the page says them without 大约.
+	## counted on a stand-in: `trials`, for a run whose rests are sure, that needs none or has
+	## none to take); the page says them without 大约.
 	var exact: bool = false
+	## The run has no rest to take and ends where 精, 气 or 神 gives out, short of what was asked;
+	## `bar`: why it has none, a TrainingLines message for the slip ("" unsaid).
+	var tired: bool = false
+	var bar: String = ""
 
 
 ## One skill of a run that was made: where it stood and stands (level, learning progress).
@@ -240,7 +248,7 @@ func first_target(step: int) -> int:
 
 ## The potential at hand likely pays for all of it (a `whole` path is offered only then).
 func covered() -> bool:
-	return not estimate(top(), potential).short
+	return not estimate(top(), potential, true).short
 
 
 ## The skill the next lesson is for with the skills at `levels` (skill ID -> level) and `target`
@@ -270,8 +278,9 @@ func practices() -> Array[Member]:
 
 ## What a run to `target` with at most `budget` potential comes to: counted lesson by lesson on a
 ## stand-in where lessons draw nothing (`trials`, pacing learn_steady_gain: the run's own numbers),
-## else reckoned from learn.c's average (likely numbers).
-func estimate(target: int, budget: int) -> Estimate:
+## else reckoned from learn.c's average (likely numbers). `rests_aside`: what the potential pays
+## for, whether or not the run has a rest to take now (covered()).
+func estimate(target: int, budget: int, rests_aside: bool = false) -> Estimate:
 	var told := Estimate.new()
 	var progress: Dictionary[StringName, float] = {}
 	for entry: Member in members:
@@ -279,9 +288,13 @@ func estimate(target: int, budget: int) -> Estimate:
 		progress[entry.skill_id] = float(_state.skills.learned_progress(entry.skill_id))
 	var purse: int = clampi(budget, 0, potential)
 	var trial: LessonTrial = trials.call() as LessonTrial if _pacing.learn_steady_gain and trials.is_valid() else null
-	told.exact = trial != null
-	# 练完是歇好的: the time is all the run's rests', reckoned step by step.
-	var ledger: RestLedger = RestLedger.of(_state, _pacing) if LearnEstimate.ends_rested(_pacing) else null
+	if trial != null and rests_aside:
+		trial.resting = LessonTrial.Rests.SURE
+	# A run with no rest to take (PlayerPlanRun: it ends at the first step it cannot pay).
+	var unrested: bool = trial != null and trial.resting == LessonTrial.Rests.NONE
+	# The run's rests, reckoned step by step: with 练完是歇好的 the time is all of theirs.
+	var rested: bool = LearnEstimate.ends_rested(_pacing) and not unrested
+	var ledger: RestLedger = null if unrested else RestLedger.of(_state, _pacing)
 	if trial != null:
 		trial.ledger = ledger
 	var essence: int = 0
@@ -300,6 +313,9 @@ func estimate(target: int, budget: int) -> Estimate:
 			told.lessons += given
 			if trial.student.skills.raw_level(next.skill_id) > level:
 				told.levels[next.skill_id] = level + 1
+			elif trial.tired:
+				told.tired = true
+				break
 			elif given >= left:
 				told.short = true
 				break
@@ -324,30 +340,47 @@ func estimate(target: int, budget: int) -> Estimate:
 	if trial != null:
 		essence = trial.essence
 		dearest = trial.dearest
-	if ledger == null:
+	if not rested and not unrested:
 		told.minutes = LearnEstimate.run_minutes(_state, essence, dearest, _pacing)
 	# A wound is mended once, in the run's first rest.
 	var mended: bool = told.minutes > 0
 	# The practices find the skills as the lessons left them.
 	var after: CharacterState = _state if trial == null else trial.student
+	# With no rest to take, the 气 and 神 the practices before left.
+	var at_hand: Vector2i = Vector2i(after.vitality.current, after.spirit.current) if unrested else Vector2i(-1, -1)
 	for entry: Member in practices():
+		if told.tired:
+			break
 		var basic: int = told.levels.get(entry.practice_use, _state.skills.raw_level(entry.practice_use))
-		var practice: PracticeEstimate = PracticeEstimate.of(after, entry.practice_use, target, entry.practice_policy, entry.spot_percent, _pacing, basic)
+		var practice: PracticeEstimate = PracticeEstimate.of(after, entry.practice_use, target, entry.practice_policy, entry.spot_percent, _pacing, basic, false, at_hand)
 		told.levels[entry.skill_id] = maxi(entry.level, practice.level)
 		told.practices += practice.count
 		if not practice.short_of.is_empty():
 			told.short_of[entry.skill_id] = practice.short_of
-		if ledger != null:
-			var paid := entry.practice_policy as VitalityInnerForcePracticePolicy
+		var paid := entry.practice_policy as VitalityInnerForcePracticePolicy
+		if unrested:
+			told.tired = practice.tired
 			if paid != null:
-				ledger.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), practice.count)
+				at_hand -= Vector2i(paid.vitality_cost, paid.spirit_cost) * practice.count
+			continue
+		if paid != null:
+			ledger.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), practice.count)
+		if rested:
 			continue
 		told.minutes += practice.minutes - (practice.mend if mended else 0)
 		mended = mended or practice.mend > 0
-	if ledger != null:
+	if unrested:
+		# The steps what is at hand pays, and no time: the run's own.
+		told.exact = true
+		told.bar = trial.bar if told.tired else ""
+		return told
+	# A run that cannot be sure of its rests is the trial's own only while it needs none.
+	told.exact = trial != null and (trial.resting == LessonTrial.Rests.SURE or ledger.rests == 0)
+	if rested:
 		if told.lessons + told.practices > 0:
 			ledger.finish()
 		told.minutes = ledger.minutes(_pacing)
+	told.rests = ledger.rests
 	return told
 
 

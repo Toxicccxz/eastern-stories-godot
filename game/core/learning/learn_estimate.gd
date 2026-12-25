@@ -11,9 +11,16 @@ var level: int = 0
 var lessons: int = 0
 ## The game minutes the rests on the way likely take.
 var minutes: int = 0
+## The rests a run by trial takes (by_trial(): the one it ends with too, where it ends rested).
+var rests: int = 0
 ## `level` and `lessons` are the run's own to the point (by_trial(): lessons that draw nothing,
-## counted on a stand-in); the page says them without 多半.
+## counted on a stand-in, for a run whose rests are sure, that needs none or has none to take);
+## the page says them without 多半.
 var exact: bool = false
+## The run has no rest to take and stops where 精 gives out (LessonTrial.tired), short of what
+## was asked; `bar`: why it has none, a TrainingLines message for the slip ("" unsaid).
+var tired: bool = false
+var bar: String = ""
 
 
 ## `target`: the level to stop at; `budget`: the most potential to spend; `cost`: a lesson's 精
@@ -57,17 +64,27 @@ static func of(state: CharacterState, skill_id: StringName, cost: int, target: i
 ## the time is all its rests', the last one too (RestLedger).
 static func by_trial(state: CharacterState, trial: LessonTrial, skill_id: StringName, target: int, budget: int, pacing: PacingDefinition) -> LearnEstimate:
 	var estimate := LearnEstimate.new()
-	estimate.exact = true
-	if ends_rested(pacing):
+	var unrested: bool = trial.resting == LessonTrial.Rests.NONE
+	if not unrested:
+		# The rests on the way are counted whether or not the run ends with one.
 		trial.ledger = RestLedger.of(state, pacing)
 	estimate.lessons = trial.take_to(skill_id, target, budget)
 	estimate.level = trial.student.skills.raw_level(skill_id)
-	if trial.ledger != null:
+	if unrested:
+		# No rest on the way nor at the end: the lessons the 精 at hand pays, and no time.
+		estimate.exact = true
+		estimate.tired = trial.tired
+		estimate.bar = trial.bar if trial.tired else ""
+		return estimate
+	# A run that cannot be sure of its rests is the trial's own only while it needs none.
+	estimate.exact = trial.resting == LessonTrial.Rests.SURE or trial.ledger.rests == 0
+	if ends_rested(pacing):
 		if estimate.lessons > 0:
 			trial.ledger.finish()
 		estimate.minutes = trial.ledger.minutes(pacing)
 	else:
 		estimate.minutes = run_minutes(state, trial.essence, trial.dearest, pacing)
+	estimate.rests = trial.ledger.rests
 	return estimate
 
 

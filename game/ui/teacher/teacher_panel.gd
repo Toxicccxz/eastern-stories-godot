@@ -337,6 +337,9 @@ func _lay_roads() -> void:
 		elif likely.lessons > 0:
 			# TRANSLATORS: under a road's opened line: the potential a run along it likely spends.
 			row.aside = tr("约花 %d 点潜能") % likely.lessons
+		elif likely.tired and plan.next_lesson({}, aim) != null:
+			# A lesson it has no 精 for and no rest to take: the slip says why.
+			row.aside = ""
 		else:
 			# TRANSLATORS: under a road's opened line: the run would be practice alone.
 			row.aside = tr("只练习，不花潜能")

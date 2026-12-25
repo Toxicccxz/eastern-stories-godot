@@ -5,7 +5,9 @@ extends "res://tests/runtime/training_plan_test.gd"
 ## potential it spends, one skill or a road of several, and looking draws nothing; a skill's first
 ## level puts the art to use and says so; lessons and the practice held beside him ask no weapon,
 ## practice by oneself still does; a run that went its way ends rested, in the world too, and one
-## stopped by hand does not. With the four knobs off all of it is ES2's again.
+## stopped by hand does not; a run with no rest to take (a timed errand, no water) is told as far
+## as it goes, and one whose rests last while the water does is told as likely. With the four
+## knobs off all of it is ES2's again.
 ## TEST-ONLY fixtures, marked where used: levels, potential, 精, 内力 and what is enabled set directly.
 
 
@@ -17,6 +19,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_price_of_a_road()
 	_test_first_day()
 	_test_ends_rested()
+	_test_deep_wound_at_the_end()
+	_test_no_rest_to_take()
+	_test_rests_while_the_water_lasts()
 	_test_rest_at_the_end_in_the_world()
 	_test_art_taken_up()
 	_test_lent_hand()
@@ -37,6 +42,7 @@ func _test_price_of_a_skill() -> void:
 		var told: LearnEstimate = _school.estimate_learn(skill_id, case[2], case[3])
 		_check(told.exact and _lesson_stream() == stream and _state.progression.potential_spent == 0 and _state.skills.raw_level(skill_id) == int(case[1]), "%s: asking the price draws nothing and changes nothing" % skill_id)
 		var run: PlayerTrainingRun = _run_of(skill_id, case[2], case[3])
+		_check(run.training.rests == told.rests and told.rests >= 1, "%s: as many rests as reckoned: %d, told %d" % [skill_id, run.training.rests, told.rests])
 		_check(_state.progression.potential_spent == told.lessons and _state.skills.raw_level(skill_id) == told.level and run.training.steps == told.lessons, "%s %d to %d with %d: told %d lessons to %d, took %d to %d" % [skill_id, case[1], case[2], case[3], told.lessons, told.level, _state.progression.potential_spent, _state.skills.raw_level(skill_id)])
 		_check(absi(run.training.rest_minutes - told.minutes) <= maxi(60, told.minutes * 35 / 100), "%s: about as long as told: %d minutes, told %d" % [skill_id, run.training.rest_minutes, told.minutes])
 	# The same price asked twice, and after a lesson one less.
@@ -87,6 +93,9 @@ func _test_price_of_a_road() -> void:
 				as_told = as_told and int(told.levels.get(skill_id, -1)) == int(came[skill_id])
 			_check(as_told, "%s to %d with %d: told %d lessons and %s, took %d and %s" % [title, target, budget, told.lessons, told.levels, run.result.spent, came])
 			_check(told.short == (run.training.stop == TrainingRun.Stop.BUDGET) or told.lessons == 0, "%s with %d: short as told: %s, stop %d" % [title, budget, told.short, run.training.stop])
+			# Its steps do not each rest: the rests are those a step could not be paid without, and
+			# the one at its end.
+			_check(run.result.rests == told.rests and (told.rests >= 1 or told.lessons + told.practices == 0), "%s with %d: as many rests as reckoned: %d, told %d" % [title, budget, run.result.rests, told.rests])
 			_check(absi(run.result.rest_minutes - told.minutes) <= maxi(60, told.minutes * 35 / 100), "%s with %d: about as long as told: %d minutes, told %d" % [title, budget, run.result.rest_minutes, told.minutes])
 	_check(most > 30, "roads worth the comparison: %d lessons in the longest" % most)
 
@@ -108,8 +117,22 @@ func _test_first_day() -> void:
 	for member: TrainingPlan.Member in plan.members:
 		_check_once(int(told.levels.get(member.skill_id, 0)) == _state.skills.raw_level(member.skill_id), "%s as told: %d, told %s" % [member.skill_id, _state.skills.raw_level(member.skill_id), told.levels.get(member.skill_id, 0)])
 	_check(RestRules.rested(_state), "and the newcomer is rested after it")
-	if _state.skills.raw_level(&"force") > 0 and _state.skills.raw_level(&"fonxanforce") > 0:
-		_check(_state.skills.mapped_skill(&"force") == &"fonxanforce", "封山派内功 learned on the way is in use: 打坐 needs no step more")
+	# 「打牢内功」: 基本内功 and 封山派内功 from nothing, a step of the road for each level: the
+	# rests are those the 精 at hand asks and the run's last, not one a step.
+	_stand({}, 99)
+	_state.recovery.inner_force.maximum = 0 # TEST-ONLY: a newcomer has no 内力
+	_state.recovery.inner_force.current = 0
+	var inner: TrainingPlan = _road("打牢内功")
+	if not _check(inner != null and inner.member(&"force") != null and inner.member(&"fonxanforce") != null, "「打牢内功」 is offered to one who knows nothing"):
+		return
+	var aim: int = inner.first_target(TrainingSlip.FIRST_GOAL)
+	var price: TrainingPlan.Estimate = inner.estimate(aim, 99)
+	var walked: PlayerPlanRun = _walk(inner, aim, 99)
+	var texts: Array[String] = ColoredLine.texts(walked.lines)
+	_check(price.exact and price.lessons > 2 and walked.result.spent == price.lessons and _state.skills.raw_level(&"force") == int(price.levels[&"force"]) and _state.skills.raw_level(&"fonxanforce") == int(price.levels[&"fonxanforce"]) and _state.skills.raw_level(&"fonxanforce") >= 2, "「打牢内功」 to %d: told %d and %s, spent %d" % [aim, price.lessons, price.levels, walked.result.spent])
+	var legs: int = _state.skills.raw_level(&"force") + _state.skills.raw_level(&"fonxanforce")
+	_check(walked.result.rests == price.rests and price.rests >= 1 and price.rests < legs and legs >= 4 and RestRules.rested(_state), "its %d steps do not each rest: %d rests, reckoned %d" % [legs, walked.result.rests, price.rests])
+	_check(_state.skills.mapped_skill(&"force") == &"fonxanforce" and texts.count("「封山派内功」用上了：内功。") == 1, "封山派内功 learned on the way is in use, said once: 打坐 needs no step more: %s" % [texts])
 
 
 ## 练完是歇好的: the run ends with a rest, counted and told; not one stopped by hand, nor one that
@@ -157,9 +180,122 @@ func _test_ends_rested() -> void:
 	_stand({&"unarmed": 14, &"liuh-ken": 12}, 300)
 	var plan: TrainingPlan = _road(ROAD_FIST)
 	var road: PlayerPlanRun = _walk(plan, 15, 300)
-	_check(road.training.stop == TrainingRun.Stop.TARGET and RestRules.rested(_state) and road.result.rests == road.training.rests and road.result.rests >= 1, "a road ends rested: %d rests" % road.result.rests)
+	_check(road.training.stop == TrainingRun.Stop.TARGET and RestRules.rested(_state) and road.result.rests >= 1, "a road ends rested: %d rests" % road.result.rests)
 	var told: String = "\n".join(ColoredLine.texts(road.lines))
 	_check(told.contains("照「柳家拳再进一层」练了一趟（其间歇了 %d 回" % road.result.rests), "and tells its rests: %s" % told)
+
+
+## A wound too deep for one rest (TEST-ONLY: 气 of 5000, ten of it left): the rest at the end
+## goes to its longest, has brought something back, and is taken again; 停止 ends it.
+func _test_deep_wound_at_the_end() -> void:
+	_ready_for(&"sword", 15, 40)
+	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: the next lesson brings 16
+	var vitality: CharacterResourceState = _state.vitality
+	var saved: Vector3i = Vector3i(vitality.current, vitality.effective, vitality.maximum)
+	vitality.maximum = 5000
+	vitality.effective = 10
+	vitality.current = 10
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.training.target_level = 16
+	var mended: Array[int] = []
+	for _rest: int in 3:
+		_check_once(run.step() and not run.resting(), "the run goes on while its last rest brings something back")
+		mended.append(vitality.effective)
+	_check(run.training.steps == 1 and _state.skills.raw_level(&"sword") == 16 and run.training.rests == 3 and mended[0] > 10 and mended[1] > mended[0] and mended[2] > mended[1] and not RestRules.rested(_state), "one lesson, and three rests so far, each at its longest: 气 mended to %s" % [mended])
+	run.cancel()
+	_check(not run.step() and run.training.stop == TrainingRun.Stop.TARGET and run.training.rests == 3, "停止 between two of them: no further rest, the level stands")
+	run.finish()
+	vitality.maximum = saved.z
+	vitality.effective = saved.y
+	vitality.current = saved.x
+
+
+## A timed errand holds every rest back (TrainingRun.rest_held_back()): the slip tells the lessons
+## the 精 at hand pays and why no more, the run takes those and says so; what needs no rest is
+## done whole, the rest at its end held back with its line; along a road the same, the practices
+## as far as 气 goes.
+func _test_no_rest_to_take() -> void:
+	var errand := QuestDefinition.new("疯狗", QuestDefinition.KILL, 300, 20, 10, 5)
+	_ready_for(&"sword", 15, 4000)
+	_state.quest.assign(errand, 1) # TEST-ONLY: a task running
+	var time_left: int = _state.quest.remaining_ms
+	var cost: int = _cost_of(&"sword")
+	var told: LearnEstimate = _school.estimate_learn(&"sword", 20, 4000)
+	# learn.c: 精 above the cost.
+	@warning_ignore("integer_division")
+	var paid: int = (_state.essence.current - 1) / cost
+	_check(told.exact and told.tired and told.lessons == paid and paid > 3 and told.level < 20 and told.minutes == 0 and told.rests == 0 and told.bar == TrainingLines.SLIP_TASK_TIME, "the errand: %d lessons to %d told, the 精 at hand pays %d: 「%s」" % [told.lessons, told.level, paid, told.bar])
+	var run: PlayerTrainingRun = _run_of(&"sword", 20, 4000)
+	var texts: Array[String] = ColoredLine.texts(run.lines)
+	_check(_state.progression.potential_spent == told.lessons and _state.skills.raw_level(&"sword") == told.level and run.training.rests == 0 and _state.quest.remaining_ms == time_left, "and takes them: %d to %d, no rest, the errand's time untouched" % [_state.progression.potential_spent, _state.skills.raw_level(&"sword")])
+	_check(texts.has(TrainingLines.RUN_TASK_TIME), "saying why it stopped: %s" % [texts])
+	# What needs no rest is done whole; the rest at its end is held back and says so.
+	_ready_for(&"sword", 15, 4000)
+	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: the next lesson brings 16
+	told = _school.estimate_learn(&"sword", 16, 4000)
+	_check(told.exact and not told.tired and told.lessons == 1 and told.level == 16 and told.minutes == 0 and told.bar.is_empty(), "one lesson needs no rest: whole, and no time told")
+	run = _run_of(&"sword", 16, 4000)
+	texts = ColoredLine.texts(run.lines)
+	_check(run.training.stop == TrainingRun.Stop.TARGET and _state.skills.raw_level(&"sword") == 16 and run.training.rests == 0 and not RestRules.rested(_state) and texts.has(TrainingLines.RUN_TASK_TIME), "done, not rested, and why: %s" % [texts])
+	# A road: the lessons 精 pays, then it ends; the practices are not come to.
+	var levels: Dictionary = {&"unarmed": 14, &"liuh-ken": 12, &"sword": 12, &"parry": 8, &"dodge": 12, &"chaos-steps": 10, &"force": 10, &"fonxanforce": 10}
+	var tired: int = 0
+	for title: String in ["都补上", ROAD_FIST, "打牢内功"]:
+		# 「都补上」 is offered where the potential pays for all of it, errand or not.
+		_stand(levels, 20000 if title == "都补上" else 300)
+		var plan: TrainingPlan = _road(title)
+		if not _check(plan != null, "「%s」 is offered under the errand" % title):
+			continue
+		var target: int = mini(plan.top(), plan.bottom() + 4)
+		var price: TrainingPlan.Estimate = plan.estimate(target, 300)
+		var walked: PlayerPlanRun = _walk(plan, target, 300)
+		var as_told: bool = price.exact and walked.result.spent == price.lessons and walked.result.rests == 0 and price.minutes == 0 and walked.result.steps == price.lessons + price.practices
+		for member: TrainingPlan.Member in plan.members:
+			if member.how != TrainingPlan.How.NONE:
+				as_told = as_told and int(price.levels.get(member.skill_id, -1)) == _state.skills.raw_level(member.skill_id)
+		tired += 1 if price.tired and price.bar == TrainingLines.SLIP_TASK_TIME else 0
+		_check(as_told, "%s under the errand: told %d lessons, %d practices and %s (tired %s); took %d steps, spent %d, %d rests" % [title, price.lessons, price.practices, price.levels, price.tired, walked.result.steps, walked.result.spent, walked.result.rests])
+	_check(tired >= 2, "roads that stop for want of a rest: %d" % tired)
+	# Practice alone along a road: as far as 气 goes.
+	_stand({&"unarmed": 14, &"liuh-ken": 12}, 300)
+	_state.skills.set_learned_progress(&"liuh-ken", 168) # TEST-ONLY: a practice short of 13
+	var fist: TrainingPlan = _road(ROAD_FIST)
+	if _check(fist != null and fist.member(&"liuh-ken").how == TrainingPlan.How.PRACTICE, "the road practises 柳家拳"):
+		var price: TrainingPlan.Estimate = fist.estimate(14, 0)
+		var walked: PlayerPlanRun = _walk(fist, 14, 0)
+		_check(price.exact and price.tired and price.lessons == 0 and price.practices > 2 and int(price.levels[&"liuh-ken"]) == 13 and _state.skills.raw_level(&"liuh-ken") == 13 and walked.result.steps == price.practices and walked.result.rests == 0, "practice as far as 气 goes: told %d practices to %s, took %d to %d" % [price.practices, price.levels[&"liuh-ken"], walked.result.steps, _state.skills.raw_level(&"liuh-ken")])
+	_state.quest.clear_task()
+	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		resource.current = resource.maximum
+
+
+## Away from the school's board (TEST-ONLY: the knob off) a rest lasts while the water does: what
+## needs no rest is told as the run's own, what needs one as likely; with no water there is no
+## rest to take, and the slip says so.
+func _test_rests_while_the_water_lasts() -> void:
+	TestSettle.use(true, false)
+	_ready_for(&"sword", 15, 4000)
+	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: the next lesson brings 16
+	var near: LearnEstimate = _school.estimate_learn(&"sword", 16, 4000)
+	var far: LearnEstimate = _school.estimate_learn(&"sword", 20, 4000)
+	_check(near.exact and near.lessons == 1 and not far.exact and far.level == 20 and not far.tired and far.rests >= 2, "water at hand: one lesson is sure, a long run likely: %d lessons, %d rests" % [far.lessons, far.rests])
+	var run: PlayerTrainingRun = _run_of(&"sword", 20, 4000)
+	_check(_state.progression.potential_spent == far.lessons and _state.skills.raw_level(&"sword") == 20 and run.training.rests == far.rests, "and with water enough it comes to the same: %d lessons, %d rests" % [_state.progression.potential_spent, run.training.rests])
+	# No water: no rest to take.
+	_ready_for(&"sword", 15, 4000)
+	_state.recovery.water = 0 # TEST-ONLY
+	var cost: int = _cost_of(&"sword")
+	var dry: LearnEstimate = _school.estimate_learn(&"sword", 20, 4000)
+	@warning_ignore("integer_division")
+	var paid: int = (_state.essence.current - 1) / cost
+	_check(dry.exact and dry.tired and dry.lessons == paid and dry.bar == TrainingLines.SLIP_THIRSTY and dry.minutes == 0, "no water: %d lessons told, 「%s」" % [dry.lessons, dry.bar])
+	run = _run_of(&"sword", 20, 4000)
+	var texts: Array[String] = ColoredLine.texts(run.lines)
+	_check(_state.progression.potential_spent == dry.lessons and _state.skills.raw_level(&"sword") == dry.level and run.training.rests == 0 and texts.has(RestLines.REFUSE_THIRSTY), "and taken, the rest refused with its line: %s" % [texts])
+	_state.recovery.water = 400
+	TestSettle.use()
+	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		resource.current = resource.maximum
 
 
 ## Where the world goes on (跟着练): the run is over, rests in the world, and is told when rested;

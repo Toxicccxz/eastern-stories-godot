@@ -210,7 +210,7 @@ func _test_wound_goes_on_at_the_limit(tree: SceneTree) -> void:
 	_state.progression.potential_spent = _state.progression.potential - 2 # TEST-ONLY: two lessons
 	var before: int = _ended.size()
 	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
-	run.ends_rested = false # the rest on the way is this test's (the one at the end: teach_rules_test)
+	run.ends_rested = false # the rest on the way is this test's (the one at the end: lessons_as_told_test)
 	_check(run.step() and run.resting() and run.training.steps == 0, "short at once: it rests")
 	var frames: int = 0
 	while run.resting() and frames < 400:

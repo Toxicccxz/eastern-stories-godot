@@ -17,6 +17,9 @@ var mend: int = 0
 ## &"force" or &"mana" when that gives out before the level asked (PracticePolicy.refusal()'s
 ## names; a rest does not bring them back): `level` and `count` are then as far as it goes.
 var short_of: StringName = &""
+## 气 or 神 gave out with no rest to take (`at_hand`): the run stops there, `level` and `count`
+## as far as it goes.
+var tired: bool = false
 
 
 ## `use_id`: the use practised (its basic skill bounds the run); `target`: the level to stop at;
@@ -24,7 +27,9 @@ var short_of: StringName = &""
 ## (DECISIONS「练功的地方」; 100 is ES2). `basic_level` (练功 三): the basic skill's level the run would
 ## find, where lessons planned before it raise that first (TrainingPlan); -1: as it stands.
 ## `ends_rested` (练完是歇好的: a run beside a teacher): the time is all its rests', the last one too.
-static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false) -> PracticeEstimate:
+## `at_hand`: for a run with no rest to take (LessonTrial.Rests.NONE), the 气 and 神 it has: the
+## practices are those they pay, and it takes no time; below 0: it rests on the way.
+static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false, at_hand: Vector2i = Vector2i(-1, -1)) -> PracticeEstimate:
 	var estimate := PracticeEstimate.new()
 	var special_id: StringName = state.skills.mapped_skill(use_id)
 	var basic: int = state.skills.raw_level(use_id) if basic_level < 0 else basic_level
@@ -39,7 +44,7 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 	var first: int = gain if entered else CharacterSkillState.shared_improvement(amount, state.attributes.spirituality, learning)
 	var progress: int = state.skills.learned_progress(special_id)
 	var paid := policy as VitalityInnerForcePracticePolicy
-	var afforded: Array = [-1, &""] if paid == null else _afforded(state, paid)
+	var afforded: Array = [-1, &""] if paid == null else _afforded(state, paid, at_hand)
 	# practice.c: no level once the basic skill is not above (weak mode).
 	while estimate.level < mini(target, basic):
 		var next: int = estimate.level + 1
@@ -50,12 +55,17 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 			@warning_ignore("integer_division")
 			steps += (next * next - progress) / gain + 1
 		if afforded[0] >= 0 and estimate.count + steps > afforded[0]:
-			estimate.short_of = afforded[1]
+			if afforded[1] in TrainingRun.MENDED_PRACTICE:
+				# A rest would mend it and there is none: the practices paid are taken.
+				estimate.tired = true
+				estimate.count = afforded[0]
+			else:
+				estimate.short_of = afforded[1]
 			break
 		estimate.count += steps
 		estimate.level = next
 		progress = 0
-	if paid == null:
+	if paid == null or at_hand.x >= 0:
 		return estimate
 	if ends_rested:
 		var ledger: RestLedger = RestLedger.of(state, pacing)
@@ -78,17 +88,26 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 	return estimate
 
 
-## The practices the 内力 and 法力 at hand pay for, and which of the two gives out first
-## ([-1, &""]: neither is asked). practice_skill() asks `required` at hand, then takes `cost`.
-static func _afforded(state: CharacterState, paid: VitalityInnerForcePracticePolicy) -> Array:
-	var force: int = _pays(state.recovery.inner_force.current, paid.required_inner_force, paid.inner_force_cost)
-	var mana: int = _pays(state.recovery.mana.current, paid.required_mana, paid.mana_cost)
-	if force < 0 and mana < 0:
-		return [-1, &""]
-	# refusal() asks 内力 before 法力.
-	if mana < 0 or (force >= 0 and force <= mana):
-		return [force, &"force"]
-	return [mana, &"mana"]
+## The practices the 内力 and 法力 at hand pay for (and, with no rest to take, the 气 and 神 of
+## `at_hand`; below 0: a rest brings those back), and which gives out first ([-1, &""]: none is
+## asked). practice_skill() asks `required` at hand, then takes `cost`.
+static func _afforded(state: CharacterState, paid: VitalityInnerForcePracticePolicy, at_hand: Vector2i = Vector2i(-1, -1)) -> Array:
+	var kee: int = -1 if at_hand.x < 0 else _pays(at_hand.x, paid.required_vitality, paid.vitality_cost)
+	var sen: int = -1 if at_hand.y < 0 else _pays(at_hand.y, paid.required_spirit, paid.spirit_cost)
+	# refusal()'s order: 气, 内力, 法力, 神 (神 first where the skill asks it so).
+	var asked: Array = [
+		[kee, &"kee"],
+		[_pays(state.recovery.inner_force.current, paid.required_inner_force, paid.inner_force_cost), &"force"],
+		[_pays(state.recovery.mana.current, paid.required_mana, paid.mana_cost), &"mana"],
+		[sen, &"sen"],
+	]
+	if paid.spirit_first:
+		asked.push_front([sen, &"sen"])
+	var least: Array = [-1, &""]
+	for entry: Array in asked:
+		if entry[0] >= 0 and (least[0] < 0 or entry[0] < least[0]):
+			least = entry
+	return least
 
 
 ## How many times `at_hand` passes "at least `required`, then `cost` less"; -1 for no end.
