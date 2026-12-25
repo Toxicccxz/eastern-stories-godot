@@ -689,8 +689,7 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 				# A school's art that practice raises: the plate that costs no potential.
 				top_plate.show()
 				top_plate.price = 0
-				# TRANSLATORS: 请教 page, a plate (a button: keep it short) of a school's art pointed at: practise it beside the master up to level {level}; it costs no potential.
-				top_plate.word = tr("练到 {level} 级", &"plate").format({"level": shown.offer.ceiling})
+				top_plate.word = PracticeLines.plate(shown.offer.ceiling)
 				if shown.minutes > 0:
 					# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
 					_asides.append(tr("不花潜能 · 约{time}").format({"time": RestLines.duration(shown.minutes)}))
@@ -764,7 +763,7 @@ func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 	top_plate.price = 0
 	top_plate.main = main
 	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
-	var time: String = CultivationLines.time(shown.sit)
+	var time: String = RestLines.about(shown.sit.minutes)
 	if not time.is_empty():
 		_asides.append(time)
 

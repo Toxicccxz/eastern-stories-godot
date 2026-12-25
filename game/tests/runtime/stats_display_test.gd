@@ -114,7 +114,7 @@ func _test_arts_page(session: WorldSessionController) -> void:
 	# TEST-ONLY: the skill.
 	state.skills.set_raw_level(SkillIds.MAGIC, 1)
 	page.refresh()
-	_check(page.respirate_rows.all(func(row: Control) -> bool: return row.visible) and not page.meditate_button.get_parent().visible, "基本法术 brings 修行 alone")
+	_check(page.respirate_rows.all(func(row: Control) -> bool: return row.visible) and not page.sittings[TrainingRun.Kind.MEDITATE].visible, "基本法术 brings 修行 alone")
 	state.skills.remove_skill(SkillIds.MAGIC)
 	var base: PacingDefinition = GameContent.catalog().pacing()
 	GameContent.catalog().set_pacing(base.copy().with_stats_display(false))

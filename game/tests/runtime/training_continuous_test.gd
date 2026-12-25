@@ -186,8 +186,9 @@ func _test_interrupted_and_cancelled() -> void:
 	_check(not run.step() and run.training.steps == 1 and ColoredLine.texts(run.finish()).back() == "你停了下来。", "停止 after a lesson")
 
 
-## 连续练习 on the 武学 page: 柳家拳 until kee is short (its own line); in weak mode with this
-## level's progress full, nothing (kee kept).
+## 练习 with no rest to take: 柳家拳 until kee is short (its own line); in weak mode with this level's
+## progress full, nothing (kee kept). The 武学 page's plate says so before anything is pressed: it
+## goes on to whole levels only (DECISIONS「一行一块牌」).
 func _test_practice() -> void:
 	_state.skills.set_raw_level(&"unarmed", 20) # TEST-ONLY
 	_state.skills.set_raw_level(&"liuh-ken", 10) # TEST-ONLY
@@ -197,67 +198,92 @@ func _test_practice() -> void:
 	_state.vitality.current = 100 # TEST-ONLY: three practices of 30
 	_hud.open_martial_arts()
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	_check(page.buttons.has("practice_run:unarmed") and page.buttons["practice_run:unarmed"].text == "连续练习", "连续练习 beside 练习")
-	page.buttons["practice_run:unarmed"].pressed.emit()
-	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
+	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
+	_check(TestArts.dark(plate) and plate.plate.text == "练习" and plate.note.text == "这一级一口气上不去：中途得歇", "all the 气 there is is not a level's worth, and nothing rests by itself: " + TestArts.words(plate))
+	var lines: Array[String] = _practise()
 	_check(lines.size() == 2 and lines[0] == "你练习柳家拳 3 次：柳家拳进度 +15，气 -90。" and lines[1] == "你的体力不够了，休息一下再练吧。", "three practices of 20/5 + 1, then liuh-ken's line: %s" % [lines])
-	_check(page.feedback.text == "\n".join(lines), "the page repeats them")
+	_heal()
+	_state.vitality.current = 40 # TEST-ONLY: one practice, which is a level's last
+	_state.skills.set_learned_progress(&"liuh-ken", 117)
+	plate = TestArts.practice(page, &"liuh-ken")
+	_check(plate.plate.text == "练到 11 级" and not plate.time.visible and plate.note.text == "歇不得：只够练到 11 级", "one level is paid for with what is at hand: " + TestArts.words(plate))
+	_check(TestArts.press(plate) and _state.skills.raw_level(&"liuh-ken") == 11, "and pressed it is had")
+	lines = ColoredLine.texts(_session.martial_arts().last_lines)
+	_check(lines[-1] == "「柳家拳」到 11 级了，收手。" and page.feedback.text == "\n".join(lines), "the page repeats the run's lines: %s" % [lines])
+	_state.skills.set_raw_level(&"liuh-ken", 10) # TEST-ONLY
 	_state.skills.set_raw_level(&"unarmed", 10) # TEST-ONLY: weak mode
 	_state.skills.set_learned_progress(&"liuh-ken", 122)
 	_heal()
 	var kee: int = _state.vitality.current
-	page.buttons["practice_run:unarmed"].pressed.emit()
-	lines = ColoredLine.texts(_session.martial_arts().last_lines)
+	plate = TestArts.practice(page, &"liuh-ken")
+	_check(TestArts.dark(plate) and plate.note.text == "和基本拳脚一样高了：基本拳脚先往上，它才练得动", "as high as 基本拳脚: " + TestArts.words(plate))
+	lines = _practise()
 	_check(lines == ["停下：「柳家拳」这一级的进度已经攒满。先把基本拳脚提高到 11 级，再练才有长进。"] and _state.vitality.current == kee, "weak mode, progress full: %s" % [lines])
 	# Too little kee as well: the single practice's own refusal comes first.
 	_state.vitality.current = 10 # TEST-ONLY
-	page.buttons["practice_run:unarmed"].pressed.emit()
-	lines = ColoredLine.texts(_session.martial_arts().last_lines)
+	lines = _practise()
 	_check(lines == ["你的体力不够了，休息一下再练吧。"], "kee short before progress full: %s" % [lines])
 	_hud.dismiss_current_panel()
 
 
-## 连续打坐: the kee runs short; a maximum up; no gain; the bottleneck.
+## A run of 练习 with 拳脚 asked by itself (no plate), all at once: its lines.
+func _practise() -> Array[String]:
+	return ColoredLine.texts(PlayerTrainingRun.practice(_session, &"unarmed").run_to_end())
+
+
+## 打坐 with no rest to take: as far as the kee at hand goes; on to the bottleneck; at it, only the
+## store to fill; and nothing where no sitting would grow anything.
 func _test_cultivation() -> void:
 	_state.skills.set_raw_level(&"force", 5) # TEST-ONLY
 	_state.skills.set_raw_level(&"fonxanforce", 1)
 	_state.skills.map_skill(&"force", &"fonxanforce")
 	_state.attributes.constitution = 25 # TEST-ONLY: 30 kee gains 30 * 30 / 300 = 3
-	_state.recovery.inner_force.maximum = 1000
+	_state.recovery.inner_force.maximum = 30
 	_state.recovery.inner_force.current = 0
 	_heal()
 	_state.vitality.current = 95 # TEST-ONLY
 	_hud.open_martial_arts()
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	page.exercise_amount.value = 30
-	page.exercise_run_button.pressed.emit()
+	var plate: MartialPlate = TestArts.sitting(page)
+	var kind: TrainingRun.Kind = TrainingRun.Kind.EXERCISE
+	# 气 95 at 10 kee for 6 内力: 57, under the 61 the maximum rises over (exercise.c).
+	_check(TestArts.dark(plate) and plate.plate.text == "打坐" and plate.note.text == "累了：歇过才往上得去" and page.force_text.text == "内力 0 / 30", "what is at hand raises nothing, and nothing rests by itself: " + TestArts.words(plate))
+	_state.recovery.inner_force.current = 20
+	plate = TestArts.sitting(page)
+	var told: CultivationEstimate = _session.martial_arts().cultivation_offer(kind).estimate(50)
+	_check(told.tired and told.maximum > 30 and told.maximum < 50 and plate.plate.text == "打坐到 %d" % told.maximum and not plate.time.visible and plate.note.text == "歇不得：只够到 %d" % told.maximum, "with some 内力 it does: " + TestArts.words(plate))
+	_check(TestArts.press(plate) and _state.recovery.inner_force.maximum == told.maximum, "pressed, it is what it said: %d" % _state.recovery.inner_force.maximum)
 	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(lines == ["你打坐 3 次：气 -90，内力 +54。", "你现在的气太少了，无法产生内息运行全身经脉。"], "three sittings then exercise.c's line: %s" % [lines])
+	_check(lines[0].begins_with("你打坐 %d 次：" % told.sittings) and lines[-1] == "你现在的气太少了，无法产生内息运行全身经脉。", "then exercise.c's line: %s" % [lines])
 	_heal()
 	_state.recovery.inner_force.maximum = 49 # TEST-ONLY: below the cap of (5 + 3 / 5) * 10 = 50
 	_state.recovery.inner_force.current = 98
-	page.exercise_run_button.pressed.emit()
+	plate = TestArts.sitting(page)
+	_check(plate.plate.text == "打坐到 50" and TestArts.press(plate) and _state.recovery.inner_force.maximum == 50 and page.sheet_open() == page.compact(), "one more to the bottleneck: " + TestArts.words(plate))
 	lines = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(lines == ["你打坐 1 次：气 -30，内力 -48。", "你的内力增强了！"] and _state.recovery.inner_force.maximum == 50, "a maximum up stops the run: %s" % [lines])
+	_check(lines[0].begins_with("你打坐 1 次：") and lines.has("你的内力增强了！") and lines[-1] == "内力上限到 50 了，眼下只能到这里。再往上，得先把基本内功学上去。", "and why it ends there: %s" % [lines])
+	_check(TestArts.dark(plate) and plate.plate.text == "打坐" and plate.note.text == "最大内力已到瓶颈（50），先提高基本内功", "at the bottleneck: " + TestArts.words(plate))
+	# The store holds twice its maximum: the quieter plate fills it (the maximum stays).
 	_heal()
-	_state.recovery.inner_force.current = 100 # TEST-ONLY: twice the maximum, at the cap
-	var force: int = _state.recovery.inner_force.current
-	page.exercise_run_button.pressed.emit()
-	lines = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(lines == ["停下：内力的修为已到瓶颈（上限 50），再打坐，内力只会回落到 50。先提高基本内功吧。"] and _state.recovery.inner_force.current == force, "the bottleneck: %s" % [lines])
-	_state.recovery.inner_force.current = 0
+	var fill: MartialPlate = TestArts.sitting(page, kind, true)
+	told = _session.martial_arts().cultivation_offer(kind).estimate(CultivationOffer.FILL)
+	_check(TestArts.lit(fill) and fill.plate.text == "内力蓄到 %d" % told.current and fill.plate.tooltip_text == "内力可以蓄过上限，最多到上限的两倍。\n运功疗伤要比上限多出 50 点内力。", "and what it can still do: %s (%s)" % [TestArts.words(fill), fill.plate.tooltip_text])
+	_check(TestArts.press(fill) and _state.recovery.inner_force.maximum == 50 and _state.recovery.inner_force.current == told.current and told.current > 90, "filled: %d of 50" % _state.recovery.inner_force.current)
+	_check(not fill.visible, "full: nothing to fill any more (%s)" % TestArts.words(fill))
+	# Under 50 points of 内力 运功疗伤 could never be paid: filling it is no use, and not offered.
+	_state.recovery.inner_force.maximum = 49
+	_state.recovery.inner_force.current = 10
+	_check(not TestArts.sitting(page, kind, true).visible, "a small 内力 has the one plate")
+	# A press that comes to a card with nothing to do (the state moved under it) does nothing.
+	_state.recovery.inner_force.maximum = 50
 	var kee: int = _state.vitality.current
-	page.exercise_amount.value = 10
-	_state.attributes.constitution = 10 # TEST-ONLY: 10 * 15 / 300 = 0
-	page.exercise_run_button.pressed.emit()
-	lines = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(lines == ["停下：每次只花 10 点气，打坐不会有任何长进；多花一些再试。"] and _state.vitality.current == kee, "no gain: %s" % [lines])
-	page.exercise_amount.value = 30
+	page._sit(kind, false)
+	_check(not page.progress.running() and _state.vitality.current == kee and _state.recovery.inner_force.current == 10, "at the bottleneck 打坐 takes nothing")
 	_hud.dismiss_current_panel()
 
 
 ## With the feel on: steps come apart, the plates dark, 停止 holds the focus, B stops the
-## run; leaving the 武学 tab stops 连续打坐.
+## run; leaving the 武学 tab stops 打坐.
 func _test_while_running(tree: SceneTree) -> void:
 	TestFeel.use()
 	# TEST-ONLY: low enough that the 精 at hand pays several whole levels with no rest.
@@ -298,13 +324,17 @@ func _test_while_running(tree: SceneTree) -> void:
 	_heal()
 	_hud.open_martial_arts()
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	_state.recovery.inner_force.maximum = 1000 # TEST-ONLY
+	_state.skills.set_raw_level(&"force", 500) # TEST-ONLY: a long way to its bottleneck
+	_state.recovery.inner_force.maximum = 60
 	_state.recovery.inner_force.current = 0
-	page.exercise_run_button.pressed.emit()
-	_check(page.progress.running() and page.exercise_button.disabled and not page.exercise_amount.editable, "连续打坐 runs, 打坐 and its amount grey")
+	var sitting: MartialPlate = TestArts.sitting(page)
+	var said: String = sitting.plate.text
+	_check(TestArts.press(sitting), "打坐's plate: " + TestArts.words(sitting))
+	_check(page.progress.running() and sitting.plate.disabled and sitting.plate.text == said and page.fillings[TrainingRun.Kind.EXERCISE].plate.disabled and page.enforce_button.disabled, "打坐 runs, every plate dark and as it was: " + TestArts.words(sitting))
+	_check(page.progress.get_index() == sitting.get_index() + 1, "its bar under its own plate")
 	var run: PlayerTrainingRun = page.progress._run
 	page.set_compact(true)
-	_check(page.sheet_open() and page.progress._run == run and page.progress.stop_button.has_focus(), "shrinking keeps the same 连续打坐 and its 停止 on the sheet")
+	_check(page.sheet_open() and page.progress._run == run and page.progress.stop_button.has_focus(), "shrinking keeps the same 打坐 and its 停止 on the sheet")
 	page.set_compact(false)
 	_check(page.progress._run == run and page.progress.is_visible_in_tree(), "the same run continues beside the chart on widening")
 	_hud.menu.show_tab(GameMenu.Tab.CHARACTER)
@@ -314,10 +344,12 @@ func _test_while_running(tree: SceneTree) -> void:
 	_heal()
 	# 冥思 is there once there is 法力 (DECISIONS「数值用到才出现」); its card shows then.
 	_state.recovery.mana.maximum = 10 # TEST-ONLY
-	page.refresh()
-	page.meditate_run_button.pressed.emit()
-	_check(page.meditate_run_button.is_visible_in_tree() and page.progress.running() and page.progress.get_index() == page.meditate_amount.get_parent().get_index() + 1, "连续冥思's bar under 冥思's row")
+	_state.skills.set_raw_level(&"spells", 100)
+	var meditating: MartialPlate = TestArts.sitting(page, TrainingRun.Kind.MEDITATE)
+	_check(TestArts.press(meditating) and meditating.is_visible_in_tree() and page.progress.running() and page.progress.get_index() == meditating.get_index() + 1, "冥思's bar under 冥思's plate")
 	page.progress.stop()
+	_state.skills.remove_skill(&"spells")
+	_state.skills.set_raw_level(&"force", 5)
 	_hud.dismiss_current_panel()
 	TestFeel.restore()
 

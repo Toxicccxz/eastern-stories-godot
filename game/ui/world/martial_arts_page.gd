@@ -4,13 +4,15 @@ extends VBoxContainer
 ## The character panel's 武学 page (DECISIONS「武学谱」): the 武学谱 — the player's skills as a tree
 ## (MartialChart, drawn by MartialChartView) — with 下一步 over it and, beside it, the card of the
 ## entry chosen: what it is, its level and progress, how it rises (practice.c's reach, who teaches
-## it and how far), and its actions — enable.c's 激发 / 停用, 练习 and 连续练习, exert, the 神通
-## conjured at oneself (conjure.c: 空识, 游识), the spells cast at oneself (cast.c: 阴阳眼),
-## self-learning. The 内力上限 entry's card holds 修炼: exercise, enforce, meditate, respirate.
-## 研读 stays under the tree (a book is no entry yet). 练习, 打坐, 冥思 and 修行 also go on and on
-## (连续练习 …, TrainingProgress) until something stops them. PlayerMartialArts owns the rules;
-## the page shows the state and repeats the lines the log received last. Buttons are rebuilt
-## only when the set of actions changes; a level won shows on the tree when the page is in view.
+## it and how far), and its actions — 练习, enable.c's 激发 / 停用, exert, the 神通 conjured at
+## oneself (conjure.c: 空识, 游识), the spells cast at oneself (cast.c: 阴阳眼), self-learning. The
+## 内力上限 entry's card holds 修炼: exercise, enforce, meditate, respirate. 研读 stays under the tree
+## (a book is no entry yet). 练习, 打坐, 冥思 and 修行 are a plate each (MartialPlate; DECISIONS
+## 「一行一块牌」): one press goes as far as it goes now, and the plate says how far and about how
+## long that takes (PracticeOffer, CultivationOffer; a run shown by TrainingProgress).
+## PlayerMartialArts owns the rules; the page shows the state and repeats the lines the log
+## received last. Buttons are rebuilt only when the set of actions changes; a level won shows on
+## the tree when the page is in view.
 
 # TRANSLATORS: cmds/usr/skills.c: the rank of a martial skill, one per ten levels.
 const SKILL_RANKS: Array[String] = [
@@ -78,40 +80,29 @@ var _brief_rule: Control
 var _card_info: VBoxContainer
 var _card_acts: VBoxContainer
 var guide_button: Button
-## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行.
+## 练习 of the chosen art, as far as it goes now (练到 14 级).
+var practice := MartialPlate.new("Practice")
+## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行. Each of the three has a plate that sits on to the
+## bottleneck (打坐到 70; its note says what that waits on) and a quieter one that only fills the
+## store past its maximum (内力蓄到 140: 运功疗伤 asks for it, and at the bottleneck 打坐 has nothing else to give).
 var cultivation: VBoxContainer
+var sittings: Dictionary[TrainingRun.Kind, MartialPlate] = {
+	TrainingRun.Kind.EXERCISE: MartialPlate.new("Exercise"),
+	TrainingRun.Kind.MEDITATE: MartialPlate.new("Meditate"),
+	TrainingRun.Kind.RESPIRATE: MartialPlate.new("Respirate"),
+}
+var fillings: Dictionary[TrainingRun.Kind, MartialPlate] = {
+	TrainingRun.Kind.EXERCISE: MartialPlate.new("ExerciseFill", BrushLook.Role.SIDE),
+	TrainingRun.Kind.MEDITATE: MartialPlate.new("MeditateFill", BrushLook.Role.SIDE),
+	TrainingRun.Kind.RESPIRATE: MartialPlate.new("RespirateFill", BrushLook.Role.SIDE),
+}
 var force_text: StatCell
-## How far 打坐 / 冥思 / 修行 can raise their maximum (CultivationService's caps).
-var force_cap_text: Label
-var mana_cap_text: Label
-var atman_cap_text: Label
 var bellicosity_text: StatCell
-var exercise_amount: SpinBox
-var exercise_button: Button
-var exercise_run_button: Button
-## 练到 N 再停 (前两小时 A): the max_force a 连续打坐 runs on to; the id is the number, 0 不限 (with
-## 快结算: on to the bottleneck). 连续冥思 and 连续修行 have theirs with 快结算 (DECISIONS「快结算」).
-var exercise_target: OptionButton
-var meditate_target: OptionButton
-var respirate_target: OptionButton
-## 快结算: the runs of this section watched step by step, as before (跟着练).
 var reminder_button: Button
-var watch_toggle: CheckButton
-## 快结算: the slip before a 连续练习 (how far; 练, 跟着练一会儿 or 算了), on the card in its buttons' place.
-var slip: TrainingSlip
-var _slip_use: StringName = &""
-var _slip_button: Button
-const EXERCISE_TARGETS: Array[int] = [0, 10, 25, 50, 100, 200, 300, 500]
 var enforce_amount: SpinBox
 var enforce_button: Button
 var mana_text: StatCell
-var meditate_amount: SpinBox
-var meditate_button: Button
-var meditate_run_button: Button
 var atman_text: StatCell
-var respirate_amount: SpinBox
-var respirate_button: Button
-var respirate_run_button: Button
 ## DECISIONS「数值用到才出现」: the 冥思 and 修行 sections, there once 法力 and 灵力 are.
 var meditate_rows: Array[Control] = []
 var respirate_rows: Array[Control] = []
@@ -124,9 +115,8 @@ var feedback: Label
 var progress: TrainingProgress
 ## 歇到回满 (DECISIONS「歇到回满」), under the tree while 精, 气 or 神 is below full.
 var rest_button: Button
-## Action -> its button: enable:<use>:<skill>, disable:<use>, practice:<use>,
-## practice_run:<use>, exert:<function>, conjure:<function>, cast:<function>,
-## self_learn:<skill>, study:<item instance>.
+## Action -> its button: enable:<use>:<skill>, disable:<use>, exert:<function>,
+## conjure:<function>, cast:<function>, self_learn:<skill>, study:<item instance>.
 var buttons: Dictionary[String, Button] = {}
 ## Each entry's row of buttons on the card (only the chosen one's shows).
 var action_rows: Dictionary[String, HFlowContainer] = {}
@@ -343,19 +333,11 @@ func _init() -> void:
 	card_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_info.add_child(card_lines)
 	_into = _card_acts
+	_card_acts.add_child(practice)
+	practice.plate.pressed.connect(_practise)
 	card_actions = VBoxContainer.new()
 	card_actions.name = "Actions"
 	_card_acts.add_child(card_actions)
-	slip = TrainingSlip.new()
-	_card_acts.add_child(slip)
-	slip.chosen.connect(_slip_chosen)
-	slip.cancelled.connect(_slip_cancelled)
-	for label: Label in [slip.heading, slip.target_text, slip.estimate_text]:
-		Scroll.lettering(label)
-	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT)
-	Scroll.button(slip.go_button, BrushLook.Role.MAIN)
-	Scroll.button(slip.watch_button)
-	Scroll.button(slip.cancel_button, BrushLook.Role.QUIET)
 	drift_panel.bind_card(_card_acts)
 	reminder_button = _button(_card_acts, "ArtReminder", "")
 	reminder_button.toggle_mode = true
@@ -426,39 +408,8 @@ func _build_cultivation(parent: Container) -> void:
 	parent.add_child(cultivation)
 	_into = cultivation
 	force_text = _stat_line("Force")
-	force_cap_text = _label("ForceCap")
+	_add_sitting(TrainingRun.Kind.EXERCISE)
 	bellicosity_text = _stat_line("Bellicosity")
-	_label("ExerciseCost").text = "每次花费的气"
-	var exercise := HFlowContainer.new()
-	exercise.name = "Exercise"
-	exercise.add_theme_constant_override("h_separation", 8)
-	exercise.add_theme_constant_override("v_separation", 8)
-	cultivation.add_child(exercise)
-	exercise_amount = SpinBox.new()
-	exercise_amount.name = "ExerciseAmount"
-	# exercise.c's minimum; its help gives 30 as the usual amount.
-	exercise_amount.min_value = 10
-	exercise_amount.max_value = 100000
-	exercise_amount.step = 1
-	exercise_amount.value = 30
-	exercise.add_child(exercise_amount)
-	exercise_button = _button(exercise, "ExerciseButton", "打坐")
-	exercise_button.pressed.connect(_exercise)
-	# TRANSLATORS: the 武学 page's button that does 打坐 again and again until something stops it (DECISIONS「连续修炼」).
-	exercise_run_button = _button(exercise, "ExerciseRunButton", "连续打坐")
-	exercise_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.EXERCISE))
-	exercise_target = _target_box(exercise, "Exercise")
-	# TRANSLATORS: native (DECISIONS「快结算」): a switch under 打坐: the runs of 打坐, 冥思 and 修行 are shown step by step instead of settled at once.
-	watch_toggle = CheckButton.new()
-	watch_toggle.name = "Watch"
-	watch_toggle.text = "跟着练"
-	# TRANSLATORS: the hover of the 跟着练 switch.
-	watch_toggle.tooltip_text = "一遍一遍看着练，想停随时停。花费和规则都一样，没有额外好处。"
-	watch_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	watch_toggle.toggled.connect(func(_on: bool) -> void: _label_exercise_targets())
-	cultivation.add_child(watch_toggle)
-	for state_colour: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		watch_toggle.add_theme_color_override(state_colour, Scroll.PEN)
 	var enforce_title: Label = _label("EnforceTitle")
 	enforce_title.text = "加力"
 	Scroll.lettering(enforce_title, UiPalette.LACQUER)
@@ -474,64 +425,28 @@ func _build_cultivation(parent: Container) -> void:
 	enforce.add_child(enforce_amount)
 	enforce_button = _button(enforce, "EnforceButton", "加力")
 	enforce_button.pressed.connect(_enforce)
+	Scroll.number(enforce_amount)
 	var meditate_title: Label = _label("MeditateTitle")
 	meditate_title.text = "冥思"
 	Scroll.lettering(meditate_title, UiPalette.LACQUER)
 	mana_text = _stat_line("Mana")
-	mana_cap_text = _label("ManaCap")
-	var meditate_cost: Label = _label("MeditateCost")
-	meditate_cost.text = "每次花费的神"
-	meditate_amount = _cost_box("Meditate")
-	meditate_rows.append_array([meditate_title, mana_text, mana_cap_text, meditate_cost, meditate_amount.get_parent()])
-	meditate_button = _button(meditate_amount.get_parent(), "MeditateButton", "冥思")
-	meditate_button.pressed.connect(_meditate)
-	# TRANSLATORS: the 武学 page's button that does 冥思 again and again until something stops it.
-	meditate_run_button = _button(meditate_amount.get_parent(), "MeditateRunButton", "连续冥思")
-	meditate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.MEDITATE))
-	meditate_target = _target_box(meditate_amount.get_parent(), "Meditate")
+	_add_sitting(TrainingRun.Kind.MEDITATE)
+	meditate_rows.append_array([meditate_title, mana_text, sittings[TrainingRun.Kind.MEDITATE]])
 	var respirate_title: Label = _label("RespirateTitle")
 	respirate_title.text = "修行"
 	Scroll.lettering(respirate_title, UiPalette.LACQUER)
 	atman_text = _stat_line("Atman")
-	atman_cap_text = _label("AtmanCap")
-	var respirate_cost: Label = _label("RespirateCost")
-	respirate_cost.text = "每次花费的精"
-	respirate_amount = _cost_box("Respirate")
-	respirate_rows.append_array([respirate_title, atman_text, atman_cap_text, respirate_cost, respirate_amount.get_parent()])
-	respirate_button = _button(respirate_amount.get_parent(), "RespirateButton", "修行")
-	respirate_button.pressed.connect(_respirate)
-	# TRANSLATORS: the 武学 page's button that does 修行 again and again until something stops it.
-	respirate_run_button = _button(respirate_amount.get_parent(), "RespirateRunButton", "连续修行")
-	respirate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.RESPIRATE))
-	respirate_target = _target_box(respirate_amount.get_parent(), "Respirate")
-	_label_exercise_targets()
-	for spin: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
-		Scroll.number(spin)
-	for target: OptionButton in _target_boxes():
-		Scroll.button(target)
-		target.add_theme_constant_override("modulate_arrow", 1)
-	for single: Button in [exercise_button, meditate_button, respirate_button]:
-		Scroll.button(single, BrushLook.Role.MAIN)
+	_add_sitting(TrainingRun.Kind.RESPIRATE)
+	respirate_rows.append_array([respirate_title, atman_text, sittings[TrainingRun.Kind.RESPIRATE]])
 
 
-## How far a run of `kind` goes: 不限 and the 练到 N beside its 连续 button.
-func _target_box(parent: Node, kind: String) -> OptionButton:
-	var box := OptionButton.new()
-	box.name = kind + "Target"
-	box.custom_minimum_size = Vector2(120, 40)
-	for target: int in EXERCISE_TARGETS:
-		box.add_item("", target)
-	parent.add_child(box)
-	return box
-
-
-func _target_boxes() -> Array[OptionButton]:
-	return [exercise_target, meditate_target, respirate_target]
-
-
-## The runs go to their goal at once (快结算), not watched.
-func _settles() -> bool:
-	return GameContent.catalog().pacing().training_settle and not watch_toggle.button_pressed
+## The two plates of a cultivation, under its numbers.
+func _add_sitting(kind: TrainingRun.Kind) -> void:
+	cultivation.add_child(sittings[kind])
+	cultivation.add_child(fillings[kind])
+	sittings[kind].plate.pressed.connect(_sit.bind(kind, false))
+	fillings[kind].plate.pressed.connect(_sit.bind(kind, true))
+	fillings[kind].hide()
 
 
 func configure(session: WorldSessionController) -> void:
@@ -546,7 +461,6 @@ func focus_target() -> Control:
 	return item if item != null and item.is_visible_in_tree() else FocusNav.first_focusable(self)
 
 
-## The targets are filled in (练到 25): a language switch writes them again.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE:
 		_viewport = get_viewport()
@@ -556,13 +470,11 @@ func _notification(what: int) -> void:
 		if _viewport != null and _viewport.gui_focus_changed.is_connected(_on_focus_changed):
 			_viewport.gui_focus_changed.disconnect(_on_focus_changed)
 		_viewport = null
-	elif what == NOTIFICATION_TRANSLATION_CHANGED and respirate_target != null:
-		_label_exercise_targets()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and card_title != null:
 		_headings()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and not is_visible_in_tree():
 		if drift_panel.visible:
 			end_drift()
-		slip.cancel()
 		# The page opens on the tree again.
 		close_sheet()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
@@ -570,20 +482,6 @@ func _notification(what: int) -> void:
 		# Each time the page is opened the tree draws itself out again.
 		chart_view.replay_reveal()
 		_queue_wire()
-
-
-func _label_exercise_targets() -> void:
-	var settles: bool = _settles()
-	# TRANSLATORS: a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
-	var open_end: String = tr("到瓶颈") if settles else tr("不限")
-	for box: OptionButton in _target_boxes():
-		if box == exercise_target:
-			# TRANSLATORS: the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
-			box.tooltip_text = "" if settles else "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
-		for index: int in box.item_count:
-			var target: int = box.get_item_id(index)
-			# TRANSLATORS: 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
-			box.set_item_text(index, open_end if target == 0 else tr("练到 {target}").format({"target": target}))
 
 
 ## Fills the page from the current state, in the shown language.
@@ -604,21 +502,6 @@ func refresh() -> void:
 	if chosen.is_empty() or chart.entry(chosen) == null:
 		chosen = _first_choice()
 	_show_numbers(state, catalog)
-	var caps: Array = [
-		[force_cap_text, TrainingRun.Kind.EXERCISE, state.recovery.inner_force.maximum, CultivationService.exercise_cap(state, arts.apply_modifier(&"force")), SkillIds.FORCE],
-		[mana_cap_text, TrainingRun.Kind.MEDITATE, state.recovery.mana.maximum, CultivationService.meditate_cap(state), SkillIds.SPELLS],
-		[atman_cap_text, TrainingRun.Kind.RESPIRATE, state.recovery.atman.maximum, CultivationService.respirate_cap(state), SkillIds.MAGIC],
-	]
-	for cap: Array in caps:
-		(cap[0] as Label).text = _cap_line(cap[1], cap[2], cap[3], catalog.skill(cap[4]))
-	# What 打坐, 冥思 and 修行 need before they grow anything stands where the bottleneck would
-	# (DECISIONS「打坐做不了就说」), and their keys are greyed below.
-	var wanting: Array[String] = [arts.cultivation_hint(SkillIds.FORCE), arts.cultivation_hint(SkillIds.SPELLS), arts.cultivation_hint(SkillIds.MAGIC)]
-	for which: int in caps.size():
-		var line := caps[which][0] as Label
-		if not wanting[which].is_empty():
-			line.text = wanting[which]
-		Scroll.lettering(line, UiPalette.LACQUER if not wanting[which].is_empty() else Scroll.PEN)
 	enforce_amount.max_value = arts.enforce_limit()
 	# The amount follows the factor whenever the factor changes.
 	if state.attributes.force_factor != _shown_factor:
@@ -643,34 +526,11 @@ func refresh() -> void:
 		_layout_key = key
 		_rebuild(placed, books)
 	_label_buttons(learnable, books, catalog)
-	for use_id: StringName in SkillUseIds.KINDS:
-		var practice: String = "practice:%s" % use_id
-		if buttons.has(practice):
-			buttons[practice].tooltip_text = arts.practice_hint(use_id)
-			buttons["practice_run:%s" % use_id].tooltip_text = arts.practice_hint(use_id)
-	# While a run goes on, only its 停止 can be pressed; while the slip asks, only the slip.
-	var running: bool = progress.running() or slip.visible
-	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button, guide_button]:
+	# While a run goes on, only its 停止 can be pressed (the plates: _fill_plates()).
+	var running: bool = progress.running()
+	for button: Button in buttons.values() + [enforce_button, guide_button]:
 		button.disabled = running
-	for which: int in wanting.size():
-		for sitting: Button in [[exercise_button, exercise_run_button], [meditate_button, meditate_run_button], [respirate_button, respirate_run_button]][which]:
-			sitting.disabled = running or not wanting[which].is_empty()
-			sitting.tooltip_text = wanting[which]
-	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
-		amount.editable = not running
-	var maxima: Array[int] = [state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.recovery.atman.maximum]
-	for which: int in _target_boxes().size():
-		var box: OptionButton = _target_boxes()[which]
-		box.disabled = running
-		# 快结算: what is reached already is no target any more.
-		for index: int in box.item_count:
-			box.set_item_disabled(index, GameContent.catalog().pacing().training_settle and box.get_item_id(index) > 0 and box.get_item_id(index) <= maxima[which])
-		if box.selected > 0 and box.is_item_disabled(box.selected):
-			box.select(0)
-	watch_toggle.visible = GameContent.catalog().pacing().training_settle
-	watch_toggle.disabled = running
-	meditate_target.visible = watch_toggle.visible
-	respirate_target.visible = watch_toggle.visible
+	enforce_amount.editable = not running
 	rest_button.visible = WorldSessionController.rest_offered() and not RestRules.rested(state)
 	var refused: String = _session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
@@ -745,16 +605,17 @@ func _place_actions(state: CharacterState, functions: Array[StringName], conjure
 	var out: Dictionary[String, PackedStringArray] = {}
 	for item: MartialChart.Entry in chart.entries():
 		var actions := PackedStringArray()
+		var enabling: int = 0
 		if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED:
 			for use_id: StringName in item.uses:
 				if not SkillUseIds.KINDS.has(use_id) or GameContent.catalog().skill(use_id) == null:
 					continue # a use the game does not model as a skill yet (move)
+				# 激发 before 停用: the first button of a card is never the one that takes the art off.
 				if state.skills.mapped_skill(use_id) == item.id:
-					actions.append("practice:%s" % use_id)
-					actions.append("practice_run:%s" % use_id)
 					actions.append("disable:%s" % use_id)
 				else:
-					actions.append("enable:%s:%s" % [use_id, item.id])
+					actions.insert(enabling, "enable:%s:%s" % [use_id, item.id])
+					enabling += 1
 		if item.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] and learnable.has(item.id):
 			actions.append("self_learn:%s" % item.id)
 		if item.kind == MartialChart.Kind.EXERT and functions.has(item.id) and _owns_function(item):
@@ -877,8 +738,6 @@ func _choose(key: String) -> void:
 	# While a run goes on the card stays (hiding 修炼's rows would stop a 连续打坐 under them).
 	if chart == null or chart.entry(key) == null or progress.running():
 		return
-	if key != chosen:
-		slip.cancel()
 	var other: bool = key != chosen
 	chosen = key
 	chart_view.choose(key)
@@ -919,8 +778,8 @@ func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
-	# Hiding the card cancels a run. Keep it open while training or choosing a target.
-	_sheet = on and (progress.running() or slip.visible)
+	# Hiding the card cancels a run. Keep it open while training.
+	_sheet = on and progress.running()
 	_lay_out()
 
 
@@ -952,7 +811,6 @@ func close_sheet() -> bool:
 		return true
 	if progress.running():
 		return false
-	slip.cancel()
 	_sheet = false
 	_lay_out()
 	return true
@@ -1063,16 +921,16 @@ func _place_lines(under_answer: bool) -> void:
 	home.move_child(card_lines, drift_panel.last_lines.get_index() + 1 if under_answer else card_bar.get_index() + 1)
 
 
-## Where the focus goes into the card (A on its entry, → past the tree): its first button that
-## can be pressed, 修炼's 打坐, 指路, 歇, else the card's first control; null when it has none.
+## Where the focus goes into the card (A on its entry, → past the tree): its plate (练到 N 级,
+## 打坐到 N), else its first button that can be pressed and takes nothing off (停用), 指路, 歇, else
+## the card's first control; null when it has none.
 func _card_entry() -> Control:
-	var row: HFlowContainer = action_rows.get(chosen)
-	if row != null:
-		var first: Control = FocusNav.first_focusable(row)
-		if first != null:
-			return first
-	if cultivation.visible and not exercise_button.disabled:
-		return exercise_button
+	for plate: MartialPlate in ([practice] as Array[MartialPlate]) + sittings.values() + fillings.values():
+		if plate.is_visible_in_tree() and FocusNav.can_focus(plate.plate):
+			return plate.plate
+	for action: String in buttons:
+		if _action_entry.get(action, "") == chosen and not action.begins_with("disable:") and card_actions.visible and FocusNav.can_focus(buttons[action]):
+			return buttons[action]
 	if guide_button.visible and not guide_button.disabled:
 		return guide_button
 	if rest_button.visible and not rest_button.disabled:
@@ -1133,6 +991,7 @@ func _fill_card() -> void:
 	for key: String in action_rows:
 		action_rows[key].visible = key == chosen
 	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
+	_fill_plates(item)
 	detail_button.disabled = item == null
 	reminder_button.visible = item != null and item.kind in [MartialChart.Kind.PERFORM, MartialChart.Kind.EXERT, MartialChart.Kind.CAST] and CombatArtReminder.supports(item.id)
 	if reminder_button.visible:
@@ -1321,6 +1180,10 @@ func _skill_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedSt
 		if not SkillUseIds.KINDS.has(use_id):
 			continue
 		lines.append(use_text(use_id))
+		# (On the art's own card its plate says it.)
+		var reach: String = practice_line(use_id) if item.kind == MartialChart.Kind.BASIC else ""
+		if not reach.is_empty():
+			lines.append(reach)
 	if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and item.mapped_uses.is_empty():
 		# TRANSLATORS: the 武学谱 card of a learned special skill enabled for nothing.
 		lines.append(tr("还没激发：激发了才会在战斗里用上它。"))
@@ -1340,7 +1203,7 @@ func _skill_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedSt
 
 
 ## enable.c's line for `use_id`: the skill enabled for it (or 无) and the effective level, coloured
-## where apply/* changes it; under it, how far 练习 takes that skill.
+## where apply/* changes it.
 func use_text(use_id: StringName) -> String:
 	if chart == null or _session == null:
 		return ""
@@ -1354,9 +1217,7 @@ func use_text(use_id: StringName) -> String:
 		level = "[color=#%s]%s[/color]" % [colour.to_html(false), level]
 	var mapped: SkillDefinition = catalog.skill(state.skills.mapped_skill(use_id))
 	# TRANSLATORS: enable.c: a use (拳脚, 剑法 …), the skill enabled for it (or 无) and the effective level.
-	var text: String = tr("{use}：{skill} · 有效等级 {level}").format({"use": tr(SkillUseIds.KINDS[use_id]), "skill": tr(mapped.display_name) if mapped != null else tr("无"), "level": level})
-	var practice: String = _practice_line(state, catalog.skill(use_id), mapped)
-	return text + ("\n" + practice if not practice.is_empty() else "")
+	return tr("{use}：{skill} · 有效等级 {level}").format({"use": tr(SkillUseIds.KINDS[use_id]), "skill": tr(mapped.display_name) if mapped != null else tr("无"), "level": level})
 
 
 ## 指路 to the first teacher of the chosen skill the roads walked lead to: [map, zone, name] or [].
@@ -1387,42 +1248,142 @@ func _point_the_way() -> void:
 	refresh()
 
 
-## How far 练习 takes the skill enabled for `basic`'s use (practice.c: no level once
-## the basic skill is not above it, feature/skill.c: progress past (level + 1)^2 is lost);
-## "" for a skill practice refuses whatever (a force style).
-func _practice_line(state: CharacterState, basic: SkillDefinition, special: SkillDefinition) -> String:
+## How far 练习 takes the skill enabled for `use_id` (practice.c: no level once that use's basic
+## skill is not above it); "" for one practice refuses whatever (a force style), or for none.
+func practice_line(use_id: StringName) -> String:
+	if chart == null or _session == null:
+		return ""
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = _session.player_runtime().state
+	var basic: SkillDefinition = catalog.skill(use_id)
+	var special: SkillDefinition = catalog.skill(state.skills.mapped_skill(use_id))
 	if basic == null or special == null or special.practice_policy() == null or special.practice_policy() is UnpracticeablePracticePolicy:
 		return ""
-	var basic_level: int = state.skills.raw_level(basic.skill_id)
-	var special_level: int = state.skills.raw_level(special.skill_id)
-	if basic_level < 1 or special_level < 1:
+	var basic_level: int = state.skills.raw_level(use_id)
+	if basic_level < 1 or state.skills.raw_level(special.skill_id) < 1:
 		return "" # practice.c refuses (一窍不通): nothing to reach.
-	var values: Dictionary = {"basic": tr(basic.display_name), "level": basic_level if basic_level > special_level else special_level + 1}
-	if basic_level > special_level:
-		return tr(PRACTICE_UP_TO).format(values)
-	if PracticeService.weak_progress_full(state, basic.skill_id):
-		return tr(PRACTICE_FULL).format(values)
-	return tr(PRACTICE_BANKING).format(values)
+	if basic_level > state.skills.raw_level(special.skill_id):
+		return tr(PracticeLines.NOTE_BASIC).format({"basic": tr(basic.display_name), "level": basic_level})
+	return tr(PracticeLines.WHY_BASIC).format({"basic": tr(basic.display_name)})
 
 
-## How far the maximum `kind` builds can grow (`cap`, the bottleneck) and what moves it.
-func _cap_line(kind: TrainingRun.Kind, maximum: int, cap: int, basic: SkillDefinition) -> String:
-	var values: Dictionary = {
-		"resource": tr(TrainingLines.RUN_RESOURCES[kind]), "cap": cap, "basic": tr(basic.display_name) if basic != null else "",
-	}
-	return tr(CAP_UP_TO if maximum < cap else CAP_REACHED).format(values)
+# --- 一行一块牌 -------------------------------------------------------------------------------------
 
-
-# TRANSLATORS: the 武学 page under 打坐 / 冥思 / 修行: the maximum {resource} (内力 …) can grow to {cap} (the bottleneck).
-const CAP_UP_TO: String = "最大{resource}可练到 {cap}"
-# TRANSLATORS: the same at the bottleneck {cap}: {basic} (基本内功 …) must grow first.
+# TRANSLATORS: the 武学 page under a plate that sits in 打坐 / 冥思 / 修行 on to {cap}: the bottleneck; {basic} (基本内功 …) must grow first for more.
+const CAP_UP_TO: String = "到 {cap} 是瓶颈，再往上先提高{basic}"
+# TRANSLATORS: the same at the bottleneck {cap}: the maximum {resource} (内力 …) grows no further, {basic} must grow first.
 const CAP_REACHED: String = "最大{resource}已到瓶颈（{cap}），先提高{basic}"
-# TRANSLATORS: the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
-const PRACTICE_UP_TO: String = "练习可练到 {level} 级（{basic}的等级）"
-# TRANSLATORS: the same once it is not below {basic}: practice only adds progress, the level comes when {basic} reaches {level}.
-const PRACTICE_BANKING: String = "练习只攒进度，{basic}到 {level} 级才会升级"
-# TRANSLATORS: the same with this level's progress full: {basic} must reach {level} first.
-const PRACTICE_FULL: String = "这一级的进度已攒满，先把{basic}提高到 {level} 级"
+## The word on a cultivation's plate that can do nothing now.
+const SITTING_VERBS: Dictionary[TrainingRun.Kind, String] = {
+	TrainingRun.Kind.EXERCISE: "打坐", TrainingRun.Kind.MEDITATE: "冥思", TrainingRun.Kind.RESPIRATE: "修行",
+}
+
+
+## The plates of the chosen entry's card (DECISIONS「一行一块牌」): how far each goes as things
+## stand, about how long that takes, what bounds it; or why nothing comes of it. Only what the
+## card shows is reckoned, and nothing while a run goes on: its plates stay as they were, dark.
+func _fill_plates(item: MartialChart.Entry) -> void:
+	var running: bool = progress.running()
+	if not running:
+		practice.visible = item != null and item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED
+		if practice.visible:
+			_fill_practice(item.id)
+		if cultivation.visible:
+			for kind: TrainingRun.Kind in sittings:
+				_fill_sitting(kind)
+	for plate: MartialPlate in ([practice] as Array[MartialPlate]) + sittings.values() + fillings.values():
+		plate.hold(running)
+
+
+## 练习 of `skill_id` (PracticeOffer): 练到 14 级; else why not (PracticeBar). 茅山道术 with no level
+## to be had is practised all the same, for the 观想虫 that may come of it: its line says so.
+func _fill_practice(skill_id: StringName) -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var offer: PracticeOffer = arts.practice_offer(skill_id)
+	if offer != null:
+		var note: String = PracticeLines.note(offer, catalog)
+		if offer.whole.tired:
+			note = _with_rest_way(note)
+		elif not offer.whole.thirsty:
+			note = _with_supplies(note, offer.whole.supplies)
+		practice.offer(PracticeLines.plate(offer.ceiling), RestLines.about(offer.whole.minutes), note, arts.practice_hint(offer.use_id))
+		return
+	var bar: PracticeBar = arts.practice_bar(skill_id)
+	var why: String = PracticeLines.why(bar, catalog)
+	match bar.why:
+		PracticeBar.Why.NOT_ENABLED:
+			# Its card says so, over the buttons that do it.
+			practice.hide()
+		PracticeBar.Why.NEVER:
+			practice.refuse("", why)
+		PracticeBar.Why.BASIC when not arts.practice_hint(bar.through).is_empty():
+			practice.offer(tr("练习"), "", arts.practice_hint(bar.through))
+		PracticeBar.Why.TIRED:
+			practice.refuse(tr("练习"), _with_rest_way(why, bar.long))
+		PracticeBar.Why.FORCE_SPENT, PracticeBar.Why.MANA_SPENT:
+			practice.refuse(tr("练习"), why + "\n" + tr(PracticeLines.WAY_EXERCISE if bar.why == PracticeBar.Why.FORCE_SPENT else PracticeLines.WAY_MEDITATE))
+		_:
+			practice.refuse(tr("练习"), why)
+
+
+## 打坐 (冥思, 修行) on to the bottleneck (CultivationOffer): 打坐到 70; and the quieter plate that
+## only fills the store past its maximum, where that is of use (运功疗伤 asks 50 points over it: a
+## maximum under 50 never holds them).
+func _fill_sitting(kind: TrainingRun.Kind) -> void:
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var sitting: MartialPlate = sittings[kind]
+	var filling: MartialPlate = fillings[kind]
+	var verb: String = tr(SITTING_VERBS[kind])
+	filling.hide()
+	# What it needs before it grows anything (DECISIONS「打坐做不了就说」).
+	var wanting: String = arts.cultivation_hint(CultivationLines.BASICS[kind])
+	var offer: CultivationOffer = arts.cultivation_offer(kind) if wanting.is_empty() else null
+	if offer == null:
+		sitting.refuse(verb, wanting)
+		return
+	var basic: SkillDefinition = GameContent.catalog().skill(CultivationLines.BASICS[kind])
+	var values: Dictionary = {"resource": tr(TrainingLines.RUN_RESOURCES[kind]), "cap": offer.cap, "basic": tr(basic.display_name) if basic != null else ""}
+	if not offer.rises():
+		sitting.refuse(verb, tr(CAP_REACHED).format(values))
+	else:
+		var most: CultivationEstimate = offer.estimate(offer.cap)
+		if most.maximum > offer.maximum:
+			var note: String = CultivationLines.note(offer, most, offer.cap, basic)
+			if note.is_empty():
+				note = _with_supplies(tr(CAP_UP_TO).format(values), most.supplies)
+			sitting.offer(CultivationLines.plate(kind, most.maximum), RestLines.about(most.minutes), _with_rest_way(note) if most.tired else note)
+		elif most.thirsty:
+			sitting.refuse(verb, tr(PracticeLines.WHY_THIRSTY))
+		else:
+			sitting.refuse(verb, _with_rest_way(tr(PracticeLines.WHY_WORN)))
+	if not sitting.visible or (kind == TrainingRun.Kind.EXERCISE and offer.maximum < HealExertFunction.COST):
+		return
+	var full: CultivationEstimate = offer.estimate(CultivationOffer.FILL)
+	if full.current > offer.current:
+		filling.show()
+		filling.offer(CultivationLines.fill_plate(kind, full.current), RestLines.about(full.minutes), _with_supplies("", full.supplies), CultivationLines.fill_hint(kind))
+
+
+## `line`, and under it, where the rests of the run leave little to eat or drink (`left`, of what the
+## body holds; -1: somebody feeds the player), that one had better have some at hand.
+func _with_supplies(line: String, left: int) -> String:
+	var holds: int = CharacterRecovery.maximum_food_capacity(_session.player_runtime().body_facts.body_weight)
+	if left < 0 or left > holds * TipWorld.LOW_SUPPLIES_SHARE:
+		return line
+	return tr(PracticeLines.NOTE_SUPPLIES) if line.is_empty() else line + "\n" + tr(PracticeLines.NOTE_SUPPLIES)
+
+
+## `line`, of a plate that stops short for want of a rest, and under it why none is taken now and
+## where one is to be had. `long`: the level asks a rest on the way (one taken before it is no help).
+func _with_rest_way(line: String, long: bool = false) -> String:
+	var state: CharacterState = _session.player_runtime().state
+	var way: String = ""
+	if TrainingRun.rest_held_back(state):
+		way = PracticeLines.WAY_AFTER_TASK if long else PracticeLines.WAY_REST_BY_HAND
+	elif not RestRules.can_recover(state, _session.school_feeds()):
+		way = RestLines.REFUSE_THIRSTY
+	return line if way.is_empty() else line + "\n" + tr(way)
 
 
 ## A level won since the page last showed: the tree celebrates it (when the page is in view; the
@@ -1454,27 +1415,9 @@ func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[Player
 		flow.add_theme_constant_override("v_separation", 8)
 		card_actions.add_child(flow)
 		action_rows[key] = flow
-		# Stack a mapped use's three actions together. The D-pad still walks
-		# practice → continuous → disable before moving to the next use.
-		var stack: VBoxContainer
-		var uses: int = 0
 		for action: String in placed[key]:
-			if action.begins_with("practice:"):
-				uses += 1
-		for action: String in placed[key]:
-			var kind: String = action.get_slice(":", 0)
-			if kind == "practice" and uses > 1:
-				stack = VBoxContainer.new()
-				stack.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-				stack.custom_minimum_size.x = 156
-				stack.add_theme_constant_override("separation", 6)
-				flow.add_child(stack)
-			elif kind != "practice_run" and kind != "disable":
-				stack = null
 			_action_entry[action] = key
-			var parent: Node = stack if stack != null else flow
-			var role: BrushLook.Role = BrushLook.Role.MAIN if kind in ["practice", "enable"] else BrushLook.Role.SIDE
-			buttons[action] = _button(parent, action.replace(":", "_"), "", role)
+			buttons[action] = _button(flow, action.replace(":", "_"), "", BrushLook.Role.MAIN if action.begins_with("enable:") else BrushLook.Role.SIDE)
 			buttons[action].pressed.connect(_act.bind(action))
 	for book: PlayerInventoryRowProjection in books:
 		var action: String = "study:%s" % book.item_instance_id
@@ -1494,11 +1437,6 @@ func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRo
 			"enable":
 				# TRANSLATORS: the 武学谱 card: enable the chosen skill for {use} (剑法, 招架 …).
 				buttons[key].text = tr("激发为{use}").format({"use": tr(SkillUseIds.KINDS[StringName(parts[1])])})
-			"practice":
-				buttons[key].text = tr("练习") if _uses_of(parts[1]) < 2 else "%s·%s" % [tr("练习"), tr(SkillUseIds.KINDS[StringName(parts[1])])]
-			"practice_run":
-				# TRANSLATORS: the 武学 page's button that practises again and again until something stops it (DECISIONS「连续修炼」).
-				buttons[key].text = tr("连续练习") if _uses_of(parts[1]) < 2 else "%s·%s" % [tr("连续练习"), tr(SkillUseIds.KINDS[StringName(parts[1])])]
 			"disable":
 				# TRANSLATORS: the 武学谱 card: stop using the chosen skill for {use}.
 				buttons[key].text = tr("停用") if _uses_of(parts[1]) < 2 else tr("停用{use}").format({"use": tr(SkillUseIds.KINDS[StringName(parts[1])])})
@@ -1520,7 +1458,7 @@ func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRo
 		buttons["study:%s" % book.item_instance_id].text = tr("研读%s") % tr(book.display_name)
 
 
-## How many uses the skill enabled for `use` is enabled for (its 练习 buttons say which use when two).
+## How many uses the skill enabled for `use` is enabled for (its 停用 buttons say which use when two).
 func _uses_of(use: String) -> int:
 	if _session == null:
 		return 1
@@ -1549,11 +1487,6 @@ func _act(action: String) -> void:
 			arts.enable(StringName(subject.get_slice(":", 0)), StringName(subject.get_slice(":", 1)))
 		"disable":
 			arts.disable(StringName(subject))
-		"practice":
-			arts.practice(StringName(subject))
-		"practice_run":
-			_run_practice(StringName(subject), buttons[action])
-			return
 		"exert":
 			arts.exert(StringName(subject))
 		"conjure":
@@ -1574,7 +1507,7 @@ func _act(action: String) -> void:
 ## action, else the use's other buttons, else the chosen entry on the tree.
 func _refocus(action: String) -> void:
 	var use: String = action.get_slice(":", 1)
-	var wanted: Array[String] = [action, "disable:" + use, "practice:" + use]
+	var wanted: Array[String] = [action, "disable:" + use]
 	for key: String in buttons:
 		if key.begins_with("enable:%s:" % use):
 			wanted.append(key)
@@ -1647,98 +1580,47 @@ func _to_cultivation() -> void:
 		_choose(key)
 
 
-## 连续打坐 / 冥思 / 修行 with the amount in its box.
-func _cultivate(kind: TrainingRun.Kind) -> void:
-	if _session == null:
+## 打坐 (冥思, 修行) as its plate says: on to the bottleneck, or (`fill`) only until the store is as
+## full as it holds. How much each sitting spends is the run's own pick (DECISIONS「打坐的气由游戏挑」).
+func _sit(kind: TrainingRun.Kind, fill: bool) -> void:
+	if _session == null or progress.running():
 		return
 	_to_cultivation()
-	var rows: Dictionary[TrainingRun.Kind, Array] = {
-		# TRANSLATORS: a continuous 打坐 / 冥思 / 修行 under way.
-		TrainingRun.Kind.EXERCISE: [exercise_amount, exercise_run_button, "连续打坐", exercise_target],
-		TrainingRun.Kind.MEDITATE: [meditate_amount, meditate_run_button, "连续冥思", meditate_target],
-		TrainingRun.Kind.RESPIRATE: [respirate_amount, respirate_run_button, "连续修行", respirate_target],
-	}
-	var row: Array = rows[kind]
-	var amount: SpinBox = row[0]
-	var run: PlayerTrainingRun = PlayerTrainingRun.cultivate(_session, kind, int(amount.value))
-	if watch_toggle.button_pressed:
-		run.settles = false
-	var goal: OptionButton = row[3]
-	if goal.visible:
-		run.training.target_maximum = goal.get_selected_id()
-	_start_run(run, tr(row[2]), row[1], amount.get_parent() as Control)
-
-
-## 连续练习 through `use_id`. With 快结算 (pacing training_settle) the slip asks first how far
-## (PracticeOffer: no further than the use's basic skill, nor than the 内力 or 法力 at hand pays
-## for). With nothing to choose (only this level's progress to fill, or practice refusing for more
-## than 气 or 神 short: no weapon, no 内力 …), the run begins at once and says so itself, as before.
-func _run_practice(use_id: StringName, button: Button) -> void:
-	if progress.running() or slip.visible:
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var offer: CultivationOffer = arts.cultivation_offer(kind) if arts.cultivation_hint(CultivationLines.BASICS[kind]).is_empty() else null
+	# (A bottleneck of 0 is no goal: a run to 0 only fills, CultivationOffer.FILL.)
+	if offer == null or not (fill or offer.rises()):
 		return
-	var catalog: ContentCatalog = GameContent.catalog()
-	var offer: PracticeOffer = null
-	if catalog.pacing().training_settle:
-		var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
-		offer = PracticeOffer.through(_session.player_runtime().state, catalog, use_id, _session.martial_arts().preview_practice(use_id), 100 if spot == null else spot.percent)
-	if offer == null:
-		_begin_practice(use_id, button)
+	var goal: int = CultivationOffer.FILL if fill else offer.cap
+	var told: CultivationEstimate = offer.estimate(goal)
+	_start_run(PlayerTrainingRun.cultivate(_session, kind, goal), CultivationLines.fill_plate(kind, told.current) if fill else CultivationLines.plate(kind, told.maximum), fillings[kind] if fill else sittings[kind])
+
+
+## 练习 of the chosen art as its plate says: up to the level on it, over the levels between.
+func _practise() -> void:
+	var item: MartialChart.Entry = chart.entry(chosen) if chart != null else null
+	if _session == null or item == null or progress.running():
 		return
-	_slip_use = use_id
-	_slip_button = button
-	card_actions.hide()
-	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(use_id).display_name))
-	refresh()
-	_slip_in_view()
-
-
-## The slip just shown, whole in the card's view: once it is laid out (the focus on its 练 scrolled
-## the card by where the slip was before it had a size, which a long card gets wrong).
-func _slip_in_view() -> void:
-	for frame: int in 2:
-		await get_tree().process_frame
-	if slip.is_visible_in_tree():
-		card_scroll.ensure_control_visible(slip)
-		card_scroll.ensure_control_visible(slip.go_button)
-
-
-func _slip_chosen(target: int, _budget: int, watched: bool) -> void:
-	card_actions.show()
-	if is_visible_in_tree() and is_instance_valid(_slip_button):
-		_begin_practice(_slip_use, _slip_button, target, watched)
-	else:
-		refresh()
-
-
-func _slip_cancelled() -> void:
-	card_actions.show()
-	if _session == null or not is_visible_in_tree():
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var offer: PracticeOffer = arts.practice_offer(item.id)
+	var bar: PracticeBar = arts.practice_bar(item.id) if offer == null else null
+	# With no level to be had only what it may conjure is left to practise for (_fill_practice()).
+	if offer == null and (bar.why != PracticeBar.Why.BASIC or arts.practice_hint(bar.through).is_empty()):
 		return
-	refresh()
-	if is_instance_valid(_slip_button) and _slip_button.is_visible_in_tree():
-		_slip_button.grab_focus()
+	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_session, offer.use_id if offer != null else bar.through)
+	if offer != null:
+		run.training.target_level = offer.ceiling
+		run.training.through = true
+	# TRANSLATORS: 武学 page, a run of 练习 under way (the plates 「练到 N 级」): %s the skill practised.
+	_start_run(run, tr("练「%s」") % tr(item.name), practice)
 
 
-## The run itself: to level `target` (0: until practice gives no more); `watched` (跟着练一会儿):
-## step by step as before, to the next level.
-func _begin_practice(use_id: StringName, button: Button, target: int = 0, watched: bool = false) -> void:
-	var special: SkillDefinition = GameContent.catalog().skill(_session.player_runtime().state.skills.mapped_skill(use_id))
-	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_session, use_id)
-	run.training.target_level = target
-	if watched:
-		run.settles = false
-	# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
-	_start_run(run, tr("连续练习%s") % (tr(special.display_name) if special != null else ""), button, card_actions)
-
-
-func _start_run(run: PlayerTrainingRun, what: String, button: Button, after: Control) -> void:
-	if progress.running():
-		return
+func _start_run(run: PlayerTrainingRun, what: String, from: MartialPlate) -> void:
 	_last_lines = null
-	_run_button = button
+	_run_button = from.plate
 	# 自动歇: the menu holds world time; a rest of the run's own lifts that hold.
 	run.window_holds.assign([SharedGameplayUI.MENU_TIME_HOLD])
-	progress.start(run, what, after)
+	progress.start(run, what, from)
 	if is_visible_in_tree():
 		refresh()
 
@@ -1751,8 +1633,12 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 	# Stopped for want of 精, 气 or 神 (the step refused): the rest is the next thing to do.
 	if progress.last_stop in [TrainingRun.Stop.REFUSED, TrainingRun.Stop.WASTE_ESSENCE] and rest_button.visible and not rest_button.disabled:
 		rest_button.grab_focus()
-	elif is_instance_valid(_run_button) and _run_button.is_visible_in_tree():
+	elif is_instance_valid(_run_button) and _run_button.is_visible_in_tree() and FocusNav.can_focus(_run_button):
 		_run_button.grab_focus()
+	else:
+		# Its plate has nothing more to do: what else the card offers, or its entry on the tree.
+		var entry: Control = _card_entry()
+		FocusNav.give(entry if entry != null else _chosen_node())
 
 
 ## 歇到回满: the menu closes, the player rests, and it opens again on this page once full.
@@ -1762,53 +1648,12 @@ func _rest() -> void:
 	_session.shared_ui().rest(_session.shared_ui().menu.open.bind(GameMenu.Tab.MARTIAL_ARTS))
 
 
-func _exercise() -> void:
-	_last_lines = null
-	_to_cultivation()
-	if _session != null:
-		_session.martial_arts().exercise(int(exercise_amount.value))
-		refresh()
-
-
 func _enforce() -> void:
 	_last_lines = null
 	_to_cultivation()
 	if _session != null:
 		_session.martial_arts().enforce(int(enforce_amount.value))
 		refresh()
-
-
-func _meditate() -> void:
-	_last_lines = null
-	_to_cultivation()
-	if _session != null:
-		_session.martial_arts().meditate(int(meditate_amount.value))
-		refresh()
-
-
-func _respirate() -> void:
-	_last_lines = null
-	_to_cultivation()
-	if _session != null:
-		_session.martial_arts().respirate(int(respirate_amount.value))
-		refresh()
-
-
-## A row with the amount meditate.c and respirate.c spend: at least 10, 30 as their help gives.
-func _cost_box(node_name: String) -> SpinBox:
-	var row := HFlowContainer.new()
-	row.name = node_name
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
-	_into.add_child(row)
-	var amount := SpinBox.new()
-	amount.name = node_name + "Amount"
-	amount.min_value = 10
-	amount.max_value = 100000
-	amount.step = 1
-	amount.value = 30
-	row.add_child(amount)
-	return amount
 
 
 func _stat_line(node_name: String) -> StatCell:

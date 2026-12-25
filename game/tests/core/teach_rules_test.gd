@@ -45,6 +45,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_rest_ledger()
 	_test_rest_ticks()
 	_test_rest_brings_stores()
+	_test_pay_at_once()
 	_test_practice_without_rest()
 	return {"assertions": _count, "failures": _failures}
 
@@ -562,6 +563,50 @@ func _test_rest_brings_stores() -> void:
 	ledger = RestLedger.of(disciple, pacing, true)
 	ledger.pay(cost, cost, 5, Vector3i(0, 0, 2), Vector3i(0, 0, 2))
 	_check(ledger.stopped() and ledger.stopped_for == &"mana", "no 咒术: the 法力 does not come back, stopped for it (%s)" % ledger.stopped_for)
+
+
+## The steps between two rests are paid at once (a run may be tens of thousands of them): the same
+## in every number as one after another, whatever a step takes and asks; fed, on what one carries, or
+## with nothing brought back but 精, 气 and 神.
+func _test_pay_at_once() -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing().copy().with_day_length(24)
+	var random := RandomNumberGenerator.new()
+	random.seed = 20261225
+	var wrong: Array[String] = []
+	var seen: Array[int] = [0, 0, 0] # rested on the way, stopped, dry
+	for case: int in 300:
+		# TEST-ONLY states.
+		var state: CharacterState = _student(0, 24, 31)
+		for resource: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
+			resource.effective = random.randi_range(40, 100)
+			resource.current = random.randi_range(0, resource.effective)
+		state.skills.set_raw_level(&"force", random.randi_range(0, 30))
+		state.skills.set_raw_level(&"spells", random.randi_range(0, 30))
+		for store: CharacterInternalResourceState in [state.recovery.inner_force, state.recovery.mana]:
+			store.maximum = random.randi_range(0, 90)
+			store.current = random.randi_range(0, store.maximum * 2)
+		state.recovery.water = random.randi_range(0, 60)
+		state.recovery.food = random.randi_range(0, 60)
+		var cost := Vector3i(random.randi_range(0, 1) * random.randi_range(1, 20), random.randi_range(0, 30), random.randi_range(0, 1) * random.randi_range(1, 30))
+		var needs: Vector3i = cost + Vector3i(random.randi_range(0, 1), random.randi_range(0, 30), 0)
+		var store_cost := Vector3i(0, random.randi_range(0, 6), random.randi_range(0, 1) * random.randi_range(1, 10))
+		var store_needs: Vector3i = store_cost + Vector3i(0, random.randi_range(0, 1) * random.randi_range(0, 9), 0)
+		var times: int = random.randi_range(1, 60)
+		var paid: Array[RestLedger] = []
+		for _way: int in 2:
+			var ledger: RestLedger = RestLedger.of(state, pacing, case % 3 == 1)
+			if case % 3 == 2:
+				ledger.on_own_board(state)
+			paid.append(ledger)
+		paid[0].pay(cost, needs, times, store_cost, store_needs)
+		for _step: int in times:
+			paid[1].pay(cost, needs, 1, store_cost, store_needs)
+		if paid[0].mark() != paid[1].mark():
+			wrong.append("%d of %s asking %s, %s asking %s: at once %s, one by one %s" % [times, cost, needs, store_cost, store_needs, paid[0].mark(), paid[1].mark()])
+		seen[0] += 1 if paid[0].rests > 1 else 0
+		seen[1] += 1 if paid[0].stopped() and not paid[0].dry() else 0
+		seen[2] += 1 if paid[0].dry() else 0
+	_check(wrong.is_empty() and seen.min() > 10, "paid at once as one by one (%s rested, stopped, dry): %s" % [seen, wrong.slice(0, 4)])
 
 
 ## A level that raises an attribute on the way (literate's 59 gives 悟性 to one below a quarter of

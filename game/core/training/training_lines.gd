@@ -491,10 +491,7 @@ const RUN_POTENTIAL: String = "潜能"
 const RUN_RESOURCES: Dictionary[TrainingRun.Kind, String] = {
 	TrainingRun.Kind.EXERCISE: "内力", TrainingRun.Kind.MEDITATE: "法力", TrainingRun.Kind.RESPIRATE: "灵力",
 }
-# TRANSLATORS: the name of each cultivation: 打坐, 冥思, 修行 (the 武学 page's buttons).
-const RUN_ACTIONS: Dictionary[TrainingRun.Kind, String] = {
-	TrainingRun.Kind.EXERCISE: "打坐", TrainingRun.Kind.MEDITATE: "冥思", TrainingRun.Kind.RESPIRATE: "修行",
-}
+
 # TRANSLATORS: continuous 请教 stopped before a learn that would spend the gin left for nothing (learn.c: gin must be above the cost): {cost} the cost, {have} the gin left.
 const RUN_WASTE_ESSENCE: String = "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。精要时间才回得来，窗口开着时间不走：到武学页点「歇到回满」歇一会儿再来；学了内功的，也可以在那里运功恢复精。"
 # TRANSLATORS: the same stop for a run that rests by itself (it could not rest: the line after says why): {cost} the cost, {have} the gin left.

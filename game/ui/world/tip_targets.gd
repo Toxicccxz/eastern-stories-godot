@@ -44,13 +44,11 @@ func rect_of(tip: TipDefinition) -> Rect2:
 			rect = _around([_ui.player_objective, _ui.player_advice])
 		&"vitals":
 			rect = _around([_ui.player_essence, _ui.player_essence_text, _ui.player_vitality, _ui.player_vitality_text, _ui.player_spirit, _ui.player_spirit_text])
-		&"arts_practice":
-			if control != _arts_page().detail_button:
-				rect = _around(_practice_buttons())
-		&"arts_exercise":
-			var page: MartialArtsPage = _arts_page()
-			if control != page.detail_button:
-				rect = _around([page.exercise_amount, page.exercise_button, page.exercise_run_button, page.exercise_target])
+		&"arts_practice", &"arts_exercise":
+			# The plate and how long it takes, beside it.
+			var plate: MartialPlate = _arts_plate(tip.target)
+			if plate != null and control == plate.plate:
+				rect = _around([plate.plate, plate.time])
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
 
 
@@ -70,32 +68,26 @@ func _arts_page() -> MartialArtsPage:
 	return _ui.martial_arts_page()
 
 
-## On a small screen the card is a sheet behind 详情 (DECISIONS「小屏菜单排法」): the tip points
-## at that button while the tree shows.
-func _on_sheet(practice: bool) -> Control:
-	var page: MartialArtsPage = _arts_page()
-	if page == null or not page.compact() or page.sheet_open():
-		return null
-	var there: bool = page.cultivation.visible
-	if practice:
-		there = false
-		var row: Control = page.action_rows.get(page.chosen)
-		for key: String in page.buttons:
-			there = there or (key.begins_with("practice") and row != null and row.is_ancestor_of(page.buttons[key]))
-	return page.detail_button if there else null
-
-
-## 练习 and 连续练习 on the chosen skill's card (MartialArtsPage.buttons: practice:<use>,
-## practice_run:<use>), those that show.
-func _practice_buttons() -> Array:
-	var found: Array = []
+## The chosen entry's plate the target `which` is about (练习's, or 打坐's on the 内力上限 card); null
+## when its card has none.
+func _arts_plate(which: StringName) -> MartialPlate:
 	var page: MartialArtsPage = _arts_page()
 	if page == null:
-		return found
-	for key: String in page.buttons:
-		if key.begins_with("practice") and page.buttons[key].is_visible_in_tree():
-			found.append(page.buttons[key])
-	return found
+		return null
+	var plate: MartialPlate = page.practice if which == &"arts_practice" else page.sittings[TrainingRun.Kind.EXERCISE]
+	if which != &"arts_practice" and not page.cultivation.visible:
+		return null
+	return plate if plate.has_plate() and plate.acts else null
+
+
+## That plate; on a small screen, where the card is a sheet behind 详情 (DECISIONS「小屏菜单排法」),
+## that button while the tree shows.
+func _arts_control(which: StringName) -> Control:
+	var plate: MartialPlate = _arts_plate(which)
+	if plate == null:
+		return null
+	var page: MartialArtsPage = _arts_page()
+	return page.detail_button if page.compact() and not page.sheet_open() else plate.plate
 
 
 ## Whether `control` is the tip's target or stands in it (a fight's tiles are no one
@@ -140,13 +132,8 @@ func control_of(tip: TipDefinition) -> Control:
 			found = _ui.interaction_panel.page_area() if _ui.interaction_open() else null
 		&"arts_steps":
 			found = null if _arts_page() == null else _arts_page().steps_box
-		&"arts_practice":
-			var buttons: Array = _practice_buttons()
-			found = _on_sheet(true) if buttons.is_empty() else buttons[0] as Control
-		&"arts_exercise":
-			found = null if _arts_page() == null else _arts_page().exercise_button
-			if found != null and not found.is_visible_in_tree():
-				found = _on_sheet(false)
+		&"arts_practice", &"arts_exercise":
+			found = _arts_control(tip.target)
 	return found if found != null and found.is_visible_in_tree() else null
 
 

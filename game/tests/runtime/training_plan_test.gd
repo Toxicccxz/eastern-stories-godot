@@ -370,11 +370,11 @@ func _test_first_days(tree: SceneTree) -> void:
 	page.refresh()
 	page._show_zone()
 	var force: TeachBoard.Tile = page.board.tile(&"force")
-	_check(force.lesson and not force.paid and force.short > 0 and page.board.short_lessons().has(&"force") and page.big_plate.disabled, "a potential of 1 pays no whole level of 基本内功 (short by %d): %s" % [force.short, page.board.short_lessons()])
-	_check(page.next_text.text == "打坐：封山剑法要内力上限 50" and page.board.way(page.board.tile(&"fonxansword")) == "打坐：封山剑法要内力上限 50", "so the next step is not that lesson, nor the lock's way: %s / %s" % [page.next_text.text, page.board.way(page.board.tile(&"fonxansword"))])
-	# (Left to itself the 武学 page's first step is the lesson: the page's word on what the potential pays makes the difference.)
+	_check(force.lesson and not force.paid and force.short > 0 and page.big_plate.disabled, "a potential of 1 pays no whole level of 基本内功 (short by %d)" % force.short)
+	_check(page.next_text.text == "指一下「封山剑法」：在这儿打坐到 30" and page.board.way(page.board.tile(&"fonxansword")).is_empty(), "so the next step is not that lesson: the lock's own plate sits for it here, as far as the 内功 go now: %s / %s" % [page.next_text.text, page.board.way(page.board.tile(&"fonxansword"))])
+	# (The 武学 page's first step is the same sitting: both price the next whole level.)
 	var unasked: Array[MartialSteps.Step] = MartialChart.of(_state, GameContent.catalog()).next_steps(1)
-	_check(unasked.size() == 1 and unasked[0].told() == "向柳淳风请教基本内功：封山剑法要内力上限 50", "the step without it: %s" % ("" if unasked.is_empty() else unasked[0].told()))
+	_check(unasked.size() == 1 and unasked[0].told() == "打坐：封山剑法要内力上限 50", "the 武学 page says the same: %s" % ("" if unasked.is_empty() else unasked[0].told()))
 	_state.progression.potential = purse_was
 	# 实战经验 2 (a spar or two).
 	_state.progression.combat_experience = 2 # TEST-ONLY
@@ -391,7 +391,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	_check(_state.progression.potential_spent == 31 and second == {&"unarmed": 4, &"sword": 4, &"parry": 4, &"dodge": 4, &"force": 4, &"fonxanforce": 4, &"liuh-ken": 4, &"fonxansword": 0, &"chaos-steps": 0}, "◇12: %s" % [second])
 	_check(not page.result.asked and page.result_text.text.begins_with("七门到了 4 级 · 花 12 潜能"), "told, and the question is not asked twice: %s" % page.result_text.text)
 	# Nothing more to arrange for now: the next step is named (the 武学 page's first), the way to the lock.
-	_check(page.big_plate.disabled and page.result.next == "打坐：封山剑法要内力上限 50" and page.next_text.text == page.result.next, "and what to do next: %s" % page.result.next)
+	_check(page.big_plate.disabled and page.result.next == "指一下「封山剑法」：在这儿打坐到 50" and page.next_text.text == page.result.next, "and what to do next: %s" % page.result.next)
 	# Both 内功 at 4: sitting takes the 内力 to 50 (TEST-ONLY: set as the sitting leaves it), and the locks open.
 	_check(CultivationService.exercise_cap(_state) >= 50, "the two 内功 at 4 let 打坐 reach 50: %d" % CultivationService.exercise_cap(_state))
 	_state.recovery.inner_force.maximum = 50

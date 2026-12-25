@@ -85,23 +85,41 @@ func dry() -> bool:
 	return _water == 0
 
 
+## What is left to drink or to eat, whichever is less, where the rests use it up (on_own_board());
+## -1 where they do not.
+func supplies() -> int:
+	return -1 if _water < 0 else mini(_water, _food)
+
+
 ## `times` steps of the run, each taking `cost` (精, 气, 神) and asking `needs` of them at hand
 ## (a lesson: more 精 than it takes; a practice: what practice_skill() asks), and of 灵力, 内力 and
 ## 法力 `store_cost` and `store_needs` (a practice's). The run rests before a step it cannot pay;
 ## one it cannot pay rested either is where the run stops (it says so), and nothing after it is
-## reckoned.
+## reckoned. (The steps between two rests are paid at once: a run may be tens of thousands.)
 func pay(cost: Vector3i, needs: Vector3i, times: int = 1, store_cost: Vector3i = Vector3i.ZERO, store_needs: Vector3i = Vector3i.ZERO) -> void:
-	for _step: int in times:
-		if _stopped:
-			return
+	var left: int = times
+	while left > 0 and not _stopped:
 		if _short(needs) or not _lacks(store_needs).is_empty():
 			rest()
-			if _short(needs) or not _lacks(store_needs).is_empty():
+			# A rest broken off by thirst ends the run (PlayerTrainingRun), whatever it brought.
+			if dry() or _short(needs) or not _lacks(store_needs).is_empty():
 				_stopped = true
-				stopped_for = &"" if _short(needs) else _lacks(store_needs)
+				stopped_for = &"" if dry() or _short(needs) else _lacks(store_needs)
 				return
-		_at_hand -= cost
-		_store -= store_cost
+		var steps: int = maxi(1, mini(left, mini(_pays(_at_hand, needs, cost), _pays(_store, store_needs, store_cost))))
+		_at_hand -= cost * steps
+		_store -= store_cost * steps
+		left -= steps
+
+
+## How many steps `have` pays, each asking `needs` of it and taking `cost`.
+static func _pays(have: Vector3i, needs: Vector3i, cost: Vector3i) -> int:
+	var most: int = MOST_TICKS
+	for which: int in 3:
+		if cost[which] > 0:
+			@warning_ignore("integer_division")
+			most = mini(most, (have[which] - needs[which]) / cost[which] + 1)
+	return most
 
 
 ## Whether a step was more than a rest brings: nothing after it was reckoned.
@@ -205,8 +223,11 @@ func restore(kept: Array) -> void:
 	_food = kept[8]
 
 
-## What a tick of a rest brings back of the 内力 (&"force") or 法力 (&"mana"); 0: nothing.
+## What a tick of a rest brings back of the 内力 (&"force") or 法力 (&"mana"); 0: nothing (the food
+## is gone, where it is counted: heal_up()).
 func brings(which: StringName) -> int:
+	if _food == 0:
+		return 0
 	match which:
 		&"force":
 			return _store_tick.y if _store_pool.y > 0 else 0

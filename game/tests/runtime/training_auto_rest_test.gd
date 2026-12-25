@@ -259,18 +259,19 @@ func _test_run_to_end_never_rests() -> void:
 	_check(not _session.resting() and run.training.stop == TrainingRun.Stop.WASTE_ESSENCE and lines.back().contains("歇到回满"), "it stops for 精 as ever: %s" % [lines])
 
 
-## 连续练习 柳家拳: three practices, kee short (liuh-ken's own line), a rest under the menu, the level.
+## 柳家拳's plate: three practices, kee short (liuh-ken's own line), a rest under the menu, the level.
 func _test_practice(tree: SceneTree) -> void:
-	_state.skills.set_raw_level(&"unarmed", 20) # TEST-ONLY
+	_state.skills.set_raw_level(&"unarmed", 11) # TEST-ONLY
 	_state.skills.set_raw_level(&"liuh-ken", 10) # TEST-ONLY
-	_state.skills.set_learned_progress(&"liuh-ken", 106) # TEST-ONLY: four practices of 20/5 + 1 to the level
+	_state.skills.set_learned_progress(&"liuh-ken", 110) # TEST-ONLY: four practices of 11/5 + 1 to the level
 	_state.skills.map_skill(&"unarmed", &"liuh-ken")
 	_heal()
 	_state.vitality.current = 100 # TEST-ONLY: three practices of 30
 	_hud.open_martial_arts()
 	await tree.process_frame
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
+	_check(plate.plate.text == "练到 11 级" and TestArts.press(plate), "the plate goes to the level: " + TestArts.words(plate))
 	_check(page.progress.running() and _session.resting_for_training() and not _session.world_time_held(), "kee short: it rests, the menu open, the world running")
 	await _drive(tree, page.progress)
 	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
@@ -280,7 +281,8 @@ func _test_practice(tree: SceneTree) -> void:
 	await tree.process_frame
 
 
-## 连续打坐: three sittings, kee short (exercise.c's line), a rest, then two more to the maximum up.
+## 打坐's plate: sittings of what the game picks, kee short, a rest, and on to the bottleneck, in
+## the sittings and the rests its offer counted.
 func _test_exercise(tree: SceneTree) -> void:
 	_state.skills.set_raw_level(&"force", 5) # TEST-ONLY
 	_state.skills.set_raw_level(&"fonxanforce", 1)
@@ -293,13 +295,14 @@ func _test_exercise(tree: SceneTree) -> void:
 	_hud.open_martial_arts()
 	await tree.process_frame
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	page.exercise_amount.value = 30
-	page.exercise_target.select(0)
-	page.exercise_run_button.pressed.emit()
+	var offer: CultivationOffer = _session.martial_arts().cultivation_offer(TrainingRun.Kind.EXERCISE)
+	var told: CultivationEstimate = offer.estimate(offer.cap)
+	var plate: MartialPlate = TestArts.sitting(page)
+	_check(plate.plate.text == "打坐到 50" and told.rests > 0 and TestArts.press(plate), "the plate goes to the bottleneck, with %d rests: %s" % [told.rests, TestArts.words(plate)])
 	_check(page.progress.running() and _session.resting_for_training(), "kee short: it rests")
 	await _drive(tree, page.progress)
 	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
-	_check(_state.recovery.inner_force.maximum == 41 and lines.size() == 2 and lines[0].begins_with("你打坐 5 次（其间歇了 1 回") and lines[1] == "你的内力增强了！", "on to the maximum up: %s" % [lines])
+	_check(_state.recovery.inner_force.maximum == 50 and lines[0].begins_with("你打坐 %d 次（其间歇了 %d 回" % [told.sittings, told.rests]) and lines[0].contains("：内力上限 40→50。") and lines[1] == "你的内力增强了！", "on to 50, as counted: %s" % [lines])
 	_hud.dismiss_current_panel()
 	await tree.process_frame
 

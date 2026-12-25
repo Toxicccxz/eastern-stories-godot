@@ -49,6 +49,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_watched()
 	_test_practice()
 	await _test_practice_page(tree)
+	_test_practice_time()
+	await _test_page_supplies(tree)
 	await _test_art_plates(tree)
 	await _test_plates(tree)
 	await _test_show(tree)
@@ -482,18 +484,26 @@ func _test_practice() -> void:
 	var dry := PlayerTrainingRun.practice(_session, &"dodge")
 	_check(not dry.step() and not dry.resting() and dry.training.stop == TrainingRun.Stop.REFUSED and dry.training.steps == 0 and dry.training.rests == 0, "no 内力, rested: refused, no rest")
 	_check(ColoredLine.texts(dry.finish()) == ["你的气或内力不够，不能练倒乱七星步法。"], "its own line: %s" % [ColoredLine.texts(dry.lines)])
-	_check(PracticeOffer.through(_state, GameContent.catalog(), &"dodge", _session.martial_arts().preview_practice(&"dodge"), 100) == null, "and nothing to offer on a slip")
-	# 歇的时候内力也回来: tired as well, beside a teacher where the school feeds the rest, the run
-	# rests first, and what the rest brought back of the 内力 (基本内功 / 2 a beat, heal_up()) pays
-	# the practices after it. By oneself in the same hall it is as it was (the 武学 page's slip
-	# reckons with the 内力 at hand): the skill's own line, at once.
+	_check(PracticeOffer.through(_state, GameContent.catalog(), &"dodge", _session.martial_arts().preview_practice(&"dodge"), 100) == null, "and nothing to offer")
+	# 歇的时候内力也回来: tired as well, where the rest brings it back (at the school, which feeds it;
+	# or while the player's own water and food last), the run rests first, and what the rest brought
+	# back of the 内力 (基本内功 / 2 a beat, heal_up()) pays the practices after it: by oneself in the
+	# hall (请教一页 三) as beside the teacher.
 	_state.skills.set_raw_level(&"force", 10) # TEST-ONLY
 	_state.vitality.current = 40
 	_state.skills.set_learned_progress(&"chaos-steps", 0)
 	var alone := PlayerTrainingRun.practice(_session, &"dodge")
 	alone.training.target_level = 6
-	_check(_session.school_feeds() and not alone.step() and not alone.resting() and alone.training.stop == TrainingRun.Stop.REFUSED and alone.training.steps == 0 and alone.training.rests == 0, "内力 2 and 气 40 by oneself in the school's hall: refused, no rest for the 内力 (stop %d, %d rests)" % [alone.training.stop, alone.training.rests])
-	_check(ColoredLine.texts(alone.finish()) == ["你的气或内力不够，不能练倒乱七星步法。"] and _state.skills.raw_level(&"chaos-steps") == 5, "with its own line: %s" % [ColoredLine.texts(alone.lines)])
+	while alone.step():
+		_check_once(not alone.resting(), "never left resting in the world here")
+		if alone.resting():
+			alone.cancel()
+	alone.finish()
+	_check(_session.school_feeds() and alone.training.stop == TrainingRun.Stop.TARGET and alone.training.rests > 0 and _state.skills.raw_level(&"chaos-steps") == 6, "内力 2 and 气 40 by oneself in the school's hall: rested, then practised to 6 (stop %d, %d rests)" % [alone.training.stop, alone.training.rests])
+	_state.skills.set_raw_level(&"chaos-steps", 5) # TEST-ONLY: and again, beside the teacher
+	_state.skills.set_learned_progress(&"chaos-steps", 0)
+	_state.recovery.inner_force.current = 2
+	_state.vitality.current = 40
 	var mended := PlayerTrainingRun.practice(_session, &"dodge")
 	mended.beside_id = _school.npc.character_id
 	mended.training.target_level = 6
@@ -527,9 +537,7 @@ func _test_practice() -> void:
 	if offer != null:
 		var paid: PracticeEstimate = offer.estimate(offer.ceiling)
 		_check(paid.short_of.is_empty() and paid.count <= 33 and offer.estimate(offer.ceiling + 1).level == offer.ceiling, "33 practices paid for: %d to level %d, not one level more" % [paid.count, offer.ceiling])
-		var paper := TrainingSlip.new()
-		_check(paper.practice_bound(offer, "基本轻功") == "内力只够练到 %d 级" % offer.ceiling, "the slip says what holds it")
-		paper.free()
+		_check(PracticeLines.note(offer, GameContent.catalog()) == "内力只够练到 %d 级" % offer.ceiling, "the line under its plate says what holds it: %s" % PracticeLines.note(offer, GameContent.catalog()))
 		var part := PlayerTrainingRun.practice(_session, &"dodge")
 		part.training.target_level = offer.ceiling
 		while part.step():
@@ -545,46 +553,115 @@ func _test_practice() -> void:
 	_state.skills.map_skill(&"dodge", &"")
 
 
-## The 武学 page: 连续练习 asks first on the card; 算了 goes back; 练 runs to the level chosen.
+## The 武学 page (请教一页 三; DECISIONS「一行一块牌」): one plate, saying how far and about how long;
+## one press and it is that high, nothing asked in between, in the practices it had counted.
 func _test_practice_page(tree: SceneTree) -> void:
 	_practice_from(20, 12)
 	_hud.open_martial_arts()
 	await tree.process_frame
 	var page: MartialArtsPage = _hud.martial_arts_page()
-	var slip: TrainingSlip = page.slip
-	var button: Button = page.buttons["practice_run:unarmed"]
-	button.pressed.emit()
-	await tree.process_frame
-	_check(slip.is_visible_in_tree() and not page.progress.running() and not page.card_actions.visible and slip.go_button.has_focus(), "asked first, on the card")
-	_check(int(slip.target.value) == 20 and int(slip.target.min_value) == 13, "how far only, the furthest first: %d from %d" % [int(slip.target.value), int(slip.target.min_value)])
-	_check(slip.heading.text == "「柳家拳」12 级，练习不花潜能" and slip.estimate_text.text.begins_with("要练 ") and slip.estimate_text.text.contains(" 次，连练带歇约") and slip.bound_text.text == "练习可练到 20 级（基本拳脚的等级）", "said: %s / %s / %s" % [slip.heading.text, slip.estimate_text.text, slip.bound_text.text])
-	slip.target.value = 13
-	_check(slip.target_text.text == "练到 13 级" and slip.estimate_text.text.begins_with("要练 34 次"), "told anew: %s / %s" % [slip.target_text.text, slip.estimate_text.text])
+	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
+	var offer: PracticeOffer = _session.martial_arts().practice_offer(&"liuh-ken")
+	_check(offer != null and offer.ceiling == 20 and offer.whole.count > 400 and offer.whole.minutes > 0, "as high as 基本拳脚: %s" % ["none" if offer == null else "%d in %d practices, %d minutes" % [offer.ceiling, offer.whole.count, offer.whole.minutes]])
+	_check(TestArts.lit(plate) and plate.plate.text == "练到 20 级" and plate.time.text == RestLines.about(offer.whole.minutes) and plate.time.text.begins_with("约") and plate.note.text == "练习可练到 20 级（基本拳脚的等级）", "how far, how long and why no further: " + TestArts.words(plate))
+	plate.plate.grab_focus()
 	page.set_compact(true)
-	_check(page.sheet_open() and slip.is_visible_in_tree() and slip.go_button.has_focus() and int(slip.target.value) == 13, "shrinking keeps the practice offer and the chosen level on the sheet")
+	page.open_sheet()
+	_check(page.sheet_open() and plate.is_visible_in_tree() and plate.plate.has_focus() and plate.plate.text == "练到 20 级", "小屏: the same plate on the sheet, the focus on it")
+	page.close_sheet()
 	page.set_compact(false)
-	slip.cancel()
-	await tree.process_frame
-	_check(not slip.visible and page.card_actions.visible and button.has_focus() and _state.skills.learned_progress(&"liuh-ken") == 0, "算了: back on the card, nothing practised")
-	button.pressed.emit()
-	slip.target.value = 13
-	slip.go_button.pressed.emit()
-	_check(not slip.visible and not page.progress.running() and _state.skills.raw_level(&"liuh-ken") == 13 and page.card_actions.visible, "练: done at once with no show asked for")
-	_check(page.feedback.text.contains("「柳家拳」到 13 级了，收手。"), "the page says it: %s" % page.feedback.text)
-	# At the basic skill's level there is nothing to ask: the run fills the progress, as before.
-	_state.skills.set_raw_level(&"liuh-ken", 20) # TEST-ONLY
-	_state.skills.set_learned_progress(&"liuh-ken", 0)
-	page.refresh()
-	page.buttons["practice_run:unarmed"].pressed.emit()
-	_check(not slip.visible and _state.skills.learned_progress(&"liuh-ken") > 441, "nothing to choose: it runs")
-	# Leaving the page puts the slip away.
+	_check(TestArts.press(plate) and not page.progress.running() and _state.skills.raw_level(&"liuh-ken") == 20, "pressed: done at once with no show asked for (%d)" % _state.skills.raw_level(&"liuh-ken"))
+	var lines: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
+	_check(lines[0].begins_with("你练习柳家拳 %d 次（其间歇了 " % offer.whole.count) and page.feedback.text == "\n".join(lines) and lines.has("「柳家拳」到 20 级了，和基本拳脚一样高。再往上，得先把基本拳脚学上去。"), "in the practices counted, and the page says it: %s" % [lines])
+	# As high as the basic skill: nothing to practise for, and why; the focus goes to what there is.
+	_check(TestArts.dark(plate) and plate.plate.text == "练习" and not plate.time.visible and plate.note.text == "和基本拳脚一样高了：基本拳脚先往上，它才练得动", "and then: " + TestArts.words(plate))
+	var focused: Control = page.get_viewport().gui_get_focus_owner()
+	_check(focused != null and page.is_ancestor_of(focused) and not focused.name.begins_with("disable_"), "the focus is somewhere of use, not on 停用: %s" % ["none" if focused == null else String(focused.name)])
+	page._practise()
+	_check(not page.progress.running() and _state.skills.learned_progress(&"liuh-ken") == 0, "a press that finds nothing to do takes nothing")
+	# Not enabled for any use it is not practised: its card says so over what enables it.
 	_practice_from(20, 12)
-	page.refresh()
-	page.buttons["practice_run:unarmed"].pressed.emit()
-	_check(slip.visible, "asked again")
+	_state.skills.unmap_skill(&"unarmed")
+	plate = TestArts.practice(page, &"liuh-ken")
+	_check(not plate.visible and page.buttons.has("enable:unarmed:liuh-ken") and page._card_entry() == page.buttons["enable:unarmed:liuh-ken"], "not in use: no plate, 激发 is the thing to do")
 	_hud.dismiss_current_panel()
 	await tree.process_frame
-	_check(not slip.visible, "the page closed: the slip with it")
+
+
+## The time on the plate is the time it takes, within half a 时辰 on average (twelve runs of each):
+## at the school, which feeds the rests, and on the player's own water and food. TEST-ONLY: 倒乱七星
+## 步 takes 内力 too, which the rests bring back.
+func _test_practice_time() -> void:
+	for fed: bool in [true, false]:
+		TestSettle.use(true, fed)
+		_steps_ready()
+		var offer: PracticeOffer = _session.martial_arts().practice_offer(&"chaos-steps")
+		if not _check(offer != null and offer.ceiling == 9 and not offer.whole.thirsty and not offer.whole.tired, "倒乱七星步 to 9 (%s): %s" % ["fed" if fed else "on their own board", "none" if offer == null else "to %d, %d minutes" % [offer.ceiling, offer.whole.minutes]]):
+			continue
+		var minutes: int = 0
+		var as_told: bool = true
+		var rests: int = 0
+		var left: Array[int] = []
+		for round: int in 12:
+			_steps_ready()
+			var run := PlayerTrainingRun.practice(_session, &"dodge")
+			run.training.target_level = offer.ceiling
+			run.training.through = true
+			while run.step():
+				pass
+			run.finish()
+			minutes += run.training.rest_minutes
+			rests += run.training.rests
+			left.append(-1 if fed else mini(_state.recovery.water, _state.recovery.food))
+			as_told = as_told and run.training.stop == TrainingRun.Stop.TARGET and run.training.steps == offer.whole.count
+		_check(as_told and rests > 12 and absf(minutes / 12.0 - offer.whole.minutes) < 60.0, "%s: about as long as told: %.0f minutes, told %d (%d practices, %.1f rests)" % ["fed" if fed else "on their own board", minutes / 12.0, offer.whole.minutes, offer.whole.count, rests / 12.0])
+		_check(left.all(func(rest: int) -> bool: return absi(rest - offer.whole.supplies) <= 1), "%s: what is left to eat and drink as told: %s, told %d" % ["fed" if fed else "on their own board", left, offer.whole.supplies])
+	TestSettle.use()
+	_state.skills.unmap_skill(&"dodge")
+
+
+## On one's own food and water the plate says when the run leaves little of them (a fifth of what the
+## body holds, where the HUD's hint begins too), and says it is thirst that stops it where it does;
+## with plenty, or at the school's table, neither. TEST-ONLY: the food and water set.
+func _test_page_supplies(tree: SceneTree) -> void:
+	const HUNGRY: String = "这一趟下来又饿又渴：先备好吃的喝的"
+	TestSettle.use(true, false)
+	_steps_ready()
+	_hud.open_martial_arts()
+	await tree.process_frame
+	var page: MartialArtsPage = _hud.martial_arts_page()
+	var holds: int = CharacterRecovery.maximum_food_capacity(_session.player_runtime().body_facts.body_weight)
+	var uses: int = 400 - _session.martial_arts().practice_offer(&"chaos-steps").whole.supplies
+	var plate: MartialPlate = TestArts.practice(page, &"chaos-steps")
+	_check(uses > 5 and TestArts.lit(plate) and plate.plate.text == "练到 9 级" and not plate.note.text.contains(HUNGRY), "plenty of both: nothing said (%d of 400 used): %s" % [uses, TestArts.words(plate)])
+	_state.recovery.water = uses + holds / 10
+	plate = TestArts.practice(page, &"chaos-steps")
+	_check(plate.plate.text == "练到 9 级" and plate.note.text == "练习可练到 9 级（基本轻功的等级）\n" + HUNGRY, "a tenth of it left: said: " + TestArts.words(plate))
+	var sitting: MartialPlate = TestArts.sitting(page)
+	_check(TestArts.lit(sitting) and sitting.note.text.contains("口干舌燥") != sitting.note.text.contains(HUNGRY), "打坐 says one of the two: " + TestArts.words(sitting))
+	_state.recovery.water = 3
+	plate = TestArts.practice(page, &"chaos-steps")
+	_check(plate.note.text.contains("口干舌燥") and not plate.note.text.contains(HUNGRY), "three draughts: thirst is what stops it: " + TestArts.words(plate))
+	TestSettle.use(true, true)
+	_state.recovery.water = uses + holds / 10
+	plate = TestArts.practice(page, &"chaos-steps")
+	_check(TestArts.lit(plate) and not plate.note.text.contains(HUNGRY), "at the school's table: nothing said: " + TestArts.words(plate))
+	_hud.dismiss_current_panel()
+	await tree.process_frame
+	_state.recovery.water = 400
+	TestSettle.use()
+	_state.skills.unmap_skill(&"dodge")
+
+
+## 基本轻功 9 and 倒乱七星步 6, 内力 60 with 基本内功 12 under it, all whole and fed.
+func _steps_ready() -> void:
+	_ready_for(&"dodge", 9, 0) # TEST-ONLY, all of it
+	_state.skills.set_raw_level(&"force", 12)
+	_state.skills.set_raw_level(&"chaos-steps", 6)
+	_state.skills.set_learned_progress(&"chaos-steps", 0)
+	_state.skills.map_skill(&"dodge", &"chaos-steps")
+	_state.recovery.inner_force.maximum = 60
+	_state.recovery.inner_force.current = 60
 
 
 ## At the teacher's (请教一页 二, 计划 4.2): a school's art the student has is raised two ways from

@@ -446,7 +446,7 @@ func practice_offer(skill_id: StringName) -> PracticeOffer:
 	var offer: PracticeOffer = PracticeOffer.of_skill(
 		map.player_runtime().state, GameContent.catalog(), skill_id,
 		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
-		_spot_percent, rests_fed(),
+		_spot_percent, _practice_rests(),
 	)
 	if offer != null:
 		offer.ends_rested = true
@@ -465,6 +465,11 @@ func rests_fed() -> bool:
 	return not TrainingRun.rest_held_back(map.player_runtime().state) and session.school_feeds()
 
 
+## How a practice beside this teacher rests on the way.
+func _practice_rests() -> PracticeEstimate.Rests:
+	return PracticeEstimate.Rests.FED if rests_fed() else PracticeEstimate.Rests.PLAIN
+
+
 ## What holds 练习 of `skill_id` beside this teacher under its next level for want of 内力 or 法力
 ## (PracticeOffer.held(): which, and how much the level asks at hand); null where practice has a
 ## level to give or something else holds it.
@@ -475,24 +480,20 @@ func practice_held(skill_id: StringName) -> PracticeEstimate:
 	return PracticeOffer.held(
 		map.player_runtime().state, GameContent.catalog(), skill_id,
 		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
-		_spot_percent, rests_fed(),
+		_spot_percent, _practice_rests(),
 	)
 
 
 ## What practice <use> beside this teacher is refused for now (its own result: no 内力, no
 ## water …), where `skill_id` is enabled on a use; null: not refused, or enabled on none.
 func practice_refusal(skill_id: StringName) -> PracticeResult:
-	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
-	if skill == null or not can_teach() or map.session == null:
+	if not can_teach() or map.session == null:
 		return null
-	var state: CharacterState = map.player_runtime().state
-	for use_id: StringName in skill.valid_enabled_uses():
-		if state.skills.mapped_skill(use_id) != skill_id:
-			continue
-		var preview: PracticeResult = map.session.martial_arts().preview_practice(use_id, true)
-		if preview != null and preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview, rests_fed()):
-			return preview
-	return null
+	var arts: PlayerMartialArts = map.session.martial_arts()
+	return PracticeOffer.refused(
+		map.player_runtime().state, GameContent.catalog(), skill_id,
+		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true), _practice_rests(),
+	)
 
 
 ## The place's percent for 练习 through `use_id` here (DECISIONS「练功的地方」; 100: none).

@@ -7,6 +7,19 @@ extends RefCounted
 ## mind gone astray, necromancy.c, breaks a run off sooner: the run says so); the time is the
 ## average the rests on the way take. Nothing is changed by looking.
 
+## How the run rests where a practice cannot be paid (DECISIONS「歇的时候内力也回来」).
+enum Rests {
+	## 精, 气 and 神 come back; the 内力 and 法力 are those at hand (beside a teacher whose place
+	## does not feed the player).
+	PLAIN,
+	## The school feeds the rests: they bring 内力 and 法力 back as well, as heal_up() does.
+	FED,
+	## So do they by oneself (the 武学 page), while the water and food the player carries last.
+	OWN,
+	## No rest to take (a timed errand, no water): what is at hand, 气 and 神 too.
+	NONE,
+}
+
 ## The level reached, and the practices on the way.
 var level: int = 0
 var count: int = 0
@@ -21,8 +34,13 @@ var mend: int = 0
 var short_of: StringName = &""
 var asks: int = 0
 ## 气 or 神 gave out with no rest to take (`at_hand`): the run stops there, `level` and `count`
-## as far as it goes.
+## as far as it goes. `long`: all the 气 and 神 there are would not have paid that level in one go.
 var tired: bool = false
+var long: bool = false
+## The water the player carries gave out in a rest on the way (Rests.OWN): the same.
+var thirsty: bool = false
+## What the rests leave to drink or to eat, whichever is less (Rests.OWN); -1: not theirs to use.
+var supplies: int = -1
 
 
 ## `use_id`: the use practised (its basic skill bounds the run); `target`: the level to stop at;
@@ -30,12 +48,11 @@ var tired: bool = false
 ## (DECISIONS「练功的地方」; 100 is ES2). `basic_level` (练功 三): the basic skill's level the run would
 ## find, where lessons planned before it raise that first (TrainingPlan); -1: as it stands.
 ## `ends_rested` (练完是歇好的: a run beside a teacher): the time is all its rests', the last one too.
-## `at_hand`: for a run with no rest to take (LessonTrial.Rests.NONE), the 气 and 神 it has: the
-## practices are those they pay, and it takes no time; below 0: it rests on the way.
-## `fed` (DECISIONS「歇的时候内力也回来」): the run rests where the school feeds it, and its rests
-## bring 内力 and 法力 back as heal_up() does: the practices are those the rests on the way pay for
-## (RestLedger); else those the 内力 and 法力 at hand pay.
-static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false, at_hand: Vector2i = Vector2i(-1, -1), fed: bool = false) -> PracticeEstimate:
+## `at_hand`: the 气 and 神 a run with no rest to take has (Rests.NONE; below 0: the player's own):
+## the practices are those they pay, and it takes no time.
+## `rests` (DECISIONS「歇的时候内力也回来」): where they bring 内力 and 法力 back, the practices are
+## those the rests on the way pay for (RestLedger); else those the 内力 and 法力 at hand pay.
+static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1, ends_rested: bool = false, at_hand: Vector2i = Vector2i(-1, -1), rests: Rests = Rests.PLAIN) -> PracticeEstimate:
 	var estimate := PracticeEstimate.new()
 	var special_id: StringName = state.skills.mapped_skill(use_id)
 	var basic: int = state.skills.raw_level(use_id) if basic_level < 0 else basic_level
@@ -50,9 +67,15 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 	var first: int = gain if entered else CharacterSkillState.shared_improvement(amount, state.attributes.spirituality, learning)
 	var progress: int = state.skills.learned_progress(special_id)
 	var paid := policy as VitalityInnerForcePracticePolicy
+	if rests == Rests.NONE and at_hand.x < 0:
+		at_hand = Vector2i(state.vitality.current, state.spirit.current)
 	var afforded: Array = [-1, &""] if paid == null else _afforded(state, paid, at_hand)
 	# The run's rests as they go, where they bring 内力 and 法力 back.
-	var kept: RestLedger = RestLedger.of(state, pacing, true) if fed and paid != null and at_hand.x < 0 else null
+	var kept: RestLedger = null
+	if rests in [Rests.FED, Rests.OWN] and paid != null and at_hand.x < 0:
+		kept = RestLedger.of(state, pacing, true)
+		if rests == Rests.OWN:
+			kept.on_own_board(state)
 	# practice.c: no level once the basic skill is not above (weak mode).
 	while estimate.level < mini(target, basic):
 		var next: int = estimate.level + 1
@@ -66,14 +89,20 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 			var before: Array = kept.mark()
 			kept.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), steps, Vector3i(0, paid.inner_force_cost, paid.mana_cost), Vector3i(0, paid.required_inner_force, paid.required_mana))
 			if kept.stopped():
-				estimate.short_of = kept.stopped_for
-				estimate.asks = _asked(paid, estimate.short_of, 1 if kept.brings(estimate.short_of) > 0 else estimate.count + steps)
+				if kept.dry():
+					estimate.thirsty = true
+				else:
+					estimate.short_of = kept.stopped_for
+					estimate.asks = _asked(paid, estimate.short_of, 1 if kept.brings(estimate.short_of) > 0 else estimate.count + steps)
 				kept.restore(before)
 				break
 		elif afforded[0] >= 0 and estimate.count + steps > afforded[0]:
 			if afforded[1] in TrainingRun.MENDED_PRACTICE:
 				# A rest would mend it and there is none: the practices paid are taken.
 				estimate.tired = true
+				estimate.long = [
+					_pays(state.vitality.maximum, paid.required_vitality, paid.vitality_cost), _pays(state.spirit.maximum, paid.required_spirit, paid.spirit_cost),
+				].any(func(most: int) -> bool: return most >= 0 and most < steps)
 				estimate.count = afforded[0]
 			else:
 				estimate.short_of = afforded[1]
@@ -88,6 +117,7 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 		# The rests reckoned on the way; with 练完是歇好的, the last one too.
 		if kept.rests > 0:
 			estimate.mend = LearnEstimate.mend_minutes(state, pacing)
+			estimate.supplies = kept.supplies()
 		if ends_rested and estimate.count > 0:
 			kept.finish()
 		estimate.minutes = kept.minutes(pacing)

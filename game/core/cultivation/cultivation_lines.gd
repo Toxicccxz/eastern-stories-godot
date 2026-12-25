@@ -11,8 +11,12 @@ const PLATE_EXERCISE: String = "打坐到 {maximum}"
 const PLATE_MEDITATE: String = "冥思到 {maximum}"
 # TRANSLATORS: a plate (a button: keep it short): 修行 until the maximum 灵力 (atman) is {maximum}.
 const PLATE_RESPIRATE: String = "修行到 {maximum}"
-# TRANSLATORS: beside such a plate: it takes about {time} (七个时辰 …) of game time, its rests included.
-const TIME: String = "约{time}"
+# TRANSLATORS: 武学 page, a second, quieter plate (a button: keep it short): fill the {resource} (内力 …: inner force) at hand up to {amount}, past its maximum; the maximum itself stays as it is.
+const PLATE_FILL: String = "{resource}蓄到 {amount}"
+# TRANSLATORS: the hover of that plate: {resource} (内力 …) at hand may be filled past its maximum, up to twice as much.
+const FILL_HINT: String = "{resource}可以蓄过上限，最多到上限的两倍。"
+# TRANSLATORS: after the line before, for 内力 (inner force): 运功疗伤 (healing a wound with inner force) takes {cost} points more than the maximum.
+const FILL_HINT_HEAL: String = "运功疗伤要比上限多出 {cost} 点内力。"
 # TRANSLATORS: under such a plate: the maximum grows no further than {cap} for now, which is short of what is asked for; {basic} (基本内功 …) is not high enough yet for more.
 const NOTE_CAP: String = "眼下最多到 {cap}：{basic}还不够高"
 # TRANSLATORS: under such a plate where nobody feeds the player: the rests on the way use up food and water, and at {maximum} the player is too thirsty to go on.
@@ -34,9 +38,15 @@ static func plate(kind: TrainingRun.Kind, maximum: int) -> String:
 	return _fill(_PLATES[kind], {"maximum": maximum})
 
 
-## About how long it takes; "" where it takes no time worth telling.
-static func time(told: CultivationEstimate) -> String:
-	return "" if told.minutes <= 0 else _fill(TIME, {"time": RestLines.duration(told.minutes)})
+## 内力蓄到 140 (法力蓄到 …, 灵力蓄到 …): CultivationOffer.FILL.
+static func fill_plate(kind: TrainingRun.Kind, amount: int) -> String:
+	return _fill(PLATE_FILL, {"resource": TranslationServer.translate(TrainingLines.RUN_RESOURCES[kind]), "amount": amount})
+
+
+## What filling it past its maximum is good for.
+static func fill_hint(kind: TrainingRun.Kind) -> String:
+	var hint: String = _fill(FILL_HINT, {"resource": TranslationServer.translate(TrainingLines.RUN_RESOURCES[kind])})
+	return hint if kind != TrainingRun.Kind.EXERCISE else hint + "\n" + _fill(FILL_HINT_HEAL, {"cost": HealExertFunction.COST})
 
 
 ## What keeps `told` (of `offer`, towards a maximum of `need`) short of it; "" where nothing does.

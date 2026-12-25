@@ -229,7 +229,7 @@ func offer(state: CharacterState, skill_id: StringName) -> PracticeOffer:
 		state, _catalog, skill_id,
 		func(use_id: StringName) -> PracticeResult: return previews.call(state, use_id) as PracticeResult,
 		func(use_id: StringName) -> int: return int(spots.call(use_id)) if spots.is_valid() else 100,
-		fed,
+		PracticeEstimate.Rests.FED if fed else PracticeEstimate.Rests.PLAIN,
 	)
 
 

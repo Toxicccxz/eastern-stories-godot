@@ -267,6 +267,50 @@ func preview_practice_as(stand_in: CharacterState, use_id: StringName, beside_te
 	return practice(use_id, true, true, beside_teacher, stand_in)
 
 
+## 练习 of `skill_id` by oneself, here and now, through the use that takes it furthest
+## (PracticeOffer; DECISIONS「一行一块牌」), what the hands hold asked as practice.c does; null where
+## practice has no level to give (practice_bar() says why).
+func practice_offer(skill_id: StringName) -> PracticeOffer:
+	if not available():
+		return null
+	return PracticeOffer.of_skill(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests())
+
+
+## What keeps 练习 of `skill_id` by oneself from giving a level now (PracticeBar).
+func practice_bar(skill_id: StringName) -> PracticeBar:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var rests: PracticeEstimate.Rests = practice_rests()
+	return PracticeBar.of(
+		_state(), catalog, skill_id, PracticeOffer.refused(_state(), catalog, skill_id, preview_practice, rests),
+		PracticeOffer.next_level(_state(), catalog, skill_id, preview_practice, _practice_percent, rests),
+	)
+
+
+## How a practice by oneself rests on the way (DECISIONS「歇的时候内力也回来」): fed by the school
+## where that is, else on what the player carries.
+func practice_rests() -> PracticeEstimate.Rests:
+	var fed: bool = _session.school_feeds()
+	if not _rests(fed):
+		return PracticeEstimate.Rests.NONE
+	return PracticeEstimate.Rests.FED if fed else PracticeEstimate.Rests.OWN
+
+
+## A run of the player's rests by itself where it cannot pay a step (PlayerTrainingRun._rest()):
+## 自动歇 is on, no errand runs against its time, no rest of the player's own stands under the
+## window, and one brings something back (`fed`: the school's table, school_feeds()).
+func _rests(fed: bool) -> bool:
+	var state: CharacterState = _state()
+	return (
+		GameContent.catalog().pacing().training_auto_rest and WorldSessionController.rest_offered() and not _session.resting()
+		and not TrainingRun.rest_held_back(state) and RestRules.can_recover(state, fed)
+	)
+
+
+## The place's percent for 练习 through `use_id` (DECISIONS「练功的地方」; 100: none).
+func _practice_percent(use_id: StringName) -> int:
+	return _percent(_session.practice_spot(&"practice", use_id))
+
+
 ## practice <use> now would only add progress already full (PracticeService.weak_progress_full()).
 func practice_progress_full(use_id: StringName) -> bool:
 	return PracticeService.weak_progress_full(_state(), use_id)
@@ -380,10 +424,7 @@ func cultivation_offer(kind: TrainingRun.Kind) -> CultivationOffer:
 		state, kind, _session.player_runtime().facts.age, pacing, apply_modifier(CULTIVATIONS[kind][1]), _percent(_session.practice_spot(command)),
 	)
 	offer.fed = _session.school_feeds()
-	offer.rests = (
-		pacing.training_auto_rest and WorldSessionController.rest_offered() and not TrainingRun.rest_held_back(state)
-		and RestRules.can_recover(state, offer.fed)
-	)
+	offer.rests = _rests(offer.fed)
 	var spot: PracticeSpotDefinition = _session.practice_spot(command, &"", true)
 	if spot != null and not spot.phases.is_empty():
 		# The place helps in its hours only (the road's pavilion at dawn), and a run goes through them.

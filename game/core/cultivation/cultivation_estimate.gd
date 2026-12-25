@@ -20,3 +20,6 @@ var minutes: int = 0
 var reached: bool = false
 var thirsty: bool = false
 var tired: bool = false
+## What the rests leave to drink or to eat, whichever is less, where nobody feeds the player; -1
+## where somebody does, or it takes no rest.
+var supplies: int = -1

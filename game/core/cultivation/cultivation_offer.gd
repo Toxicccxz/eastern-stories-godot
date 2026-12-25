@@ -144,6 +144,7 @@ func estimate(goal: int) -> CultivationEstimate:
 		ledger.finish()
 	out.rests = ledger.rests
 	out.minutes = ledger.minutes(_pacing)
+	out.supplies = ledger.supplies() if out.rests > 0 else -1
 	return out
 
 

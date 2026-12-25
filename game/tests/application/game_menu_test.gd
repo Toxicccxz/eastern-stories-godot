@@ -154,7 +154,7 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	runtime.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE)
 	before = cadence.accumulated_seconds
 	ui.menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
-	ui.martial_arts_page().exercise_button.pressed.emit()
+	session.martial_arts().exercise(30)
 	_check(ui.log_lines().back() == "你必须先用 enable 选择你要用的内功心法。", "a 武学 action still answers under the held time")
 	ui.menu.close()
 	session._process(1.5)

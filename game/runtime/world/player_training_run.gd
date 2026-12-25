@@ -434,7 +434,7 @@ func _practice_step() -> void:
 	if preview == null:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
-	if preview.failure_reason == PracticeResult.FailureReason.NONE and arts.practice_progress_full(_use_id):
+	if preview.failure_reason == PracticeResult.FailureReason.NONE and arts.practice_progress_full(_use_id) and not _conjures():
 		training.end(TrainingRun.Stop.PROGRESS_FULL)
 		return
 	var result: PracticeResult = arts.practice(_use_id, true, false, beside)
@@ -448,15 +448,22 @@ func _practice_step() -> void:
 		return
 	var after: TrainingRun.Stop = TrainingRun.after_practice(result)
 	if after == TrainingRun.Stop.REFUSED:
-		# 歇的时候内力也回来: beside a teacher, where the rest is the school's, 内力 or 法力 short is
-		# mended by it too (TeacherService.rests_fed() tells the page so). Practising by oneself
-		# is as it was: the skill's own refusal.
-		var fed: bool = beside and training.auto_rest and _session.school_feeds()
-		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, fed), TrainingRun.practice_store_short(result))
+		# 歇的时候内力也回来: 内力 or 法力 short is mended by a rest too — by oneself on what the
+		# player carries to eat and drink (PlayerMartialArts.practice_rests()), beside a teacher where
+		# the school feeds it (TeacherService.rests_fed() tells the page so).
+		var back: bool = training.auto_rest and (not beside or _session.school_feeds())
+		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result, back), TrainingRun.practice_store_short(result))
 		return
 	training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
 	training.reach = result.basic_level
 	training.end(training.towards_goal(after))
+
+
+## The practice may conjure what it is done for (necromancy.c's 观想虫, killed for 基本咒文): with no
+## level left to give it goes on until that comes.
+func _conjures() -> bool:
+	var policy: PracticePolicy = null if _skill == null else _skill.practice_policy()
+	return policy != null and policy.conjuring != null
 
 
 func _cultivation_step() -> void:
@@ -466,8 +473,7 @@ func _cultivation_step() -> void:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
 	training.reach = offer.cap
-	# The player's own 歇到回满 may stand under this window: no other rest begins then (_rest()).
-	offer.rests = offer.rests and training.auto_rest and not _session.resting()
+	offer.rests = offer.rests and training.auto_rest
 	var amount: int = offer.pick(training.target_maximum)
 	if amount == CultivationOffer.DONE:
 		training.end(TrainingRun.Stop.TARGET)

@@ -117,30 +117,8 @@ const WHY_FAMILY: String = "只教{family}弟子"
 const WHY_OWN: String = "{npc}只教自己的徒弟"
 # TRANSLATORS: 请教 page, under such a lock where the teacher takes apprentices: 「拜师」 is the row of that name on the same window (write it as that row is translated).
 const WAY_APPRENTICE: String = "想学就先拜师：见这个窗口的「拜师」"
-# TRANSLATORS: 请教 page, under a school's art pointed at that is as high as its basic skill {basic}: practice raises it only once {basic} is higher.
-const WHY_BASIC: String = "和{basic}一样高了：{basic}先往上，它才练得动"
-# TRANSLATORS: 请教 page, under a school's art pointed at that the player has learned but put to no use (激发, on the 武学 page): practice needs that.
-const WHY_NOT_ENABLED: String = "还没激发：到武学页激发了才练得动"
-# TRANSLATORS: 请教 page, under a school's art pointed at: practising it wants a maximum 内力 of {need}; the player's is {have}.
-const WHY_PRACTICE_FORCE: String = "练它要内力上限 {need}（现在 {have}）"
-# TRANSLATORS: the same for 法力 (mana).
-const WHY_PRACTICE_MANA: String = "练它要法力上限 {need}（现在 {have}）"
-# TRANSLATORS: 请教 page, under a school's art pointed at: practising it further takes {need} 内力 at hand; the player has {have} left.
-const WHY_PRACTICE_SPENT: String = "内力不够往上练：要 {need}（现在 {have}）"
-# TRANSLATORS: the same for 法力 (mana).
-const WHY_PRACTICE_SPENT_MANA: String = "法力不够往上练：要 {need}（现在 {have}）"
-# TRANSLATORS: 请教 page, under the line before: where the 内力 comes from (打坐 is the sitting practice on the 武学 page).
-const WAY_EXERCISE: String = "打坐：内力回来了再练"
-# TRANSLATORS: the same for 法力 (冥思 is the meditation on the 武学 page).
-const WAY_MEDITATE: String = "冥思：法力回来了再练"
 # TRANSLATORS: 请教 page, under a skill pointed at that a lesson would raise, with no price to tell: there is no potential left.
 const WHY_NO_POTENTIAL: String = "潜能用完了"
-# TRANSLATORS: 请教 page, under a skill pointed at: the player is too tired for a whole level of it and cannot rest beside the master now (the line under it says why and where to rest).
-const WHY_WORN: String = "累了：歇过才往上得去"
-# TRANSLATORS: 请教 page, under a skill pointed at: its next level takes more 精 (or 气, 神) than the player has even rested, so it needs a rest on the way, and no rest can be taken beside the master now (the line under it says why).
-const WHY_LONG: String = "这一级一口气上不去：中途得歇"
-# TRANSLATORS: 请教 page, under the line before, while a timed errand keeps the player from resting here: come back once the errand is done.
-const WAY_AFTER_TASK: String = "有限时的差事在身，这里不歇：差事了结再来"
 
 # TRANSLATORS: 请教 page, what to do next: {skill} on this page is locked for want of 内力; pointing at its tile shows the plate {plate} (打坐到 50: write it as that plate is translated).
 const NEXT_SIT: String = "指一下「{skill}」：在这儿{plate}"
@@ -347,7 +325,7 @@ func _judge_art(tile: Tile, state: CharacterState) -> void:
 		# Why 「学一级」 is dark where it is not the potential that is short: said under the two
 		# plates where practice has one lit beside it.
 		if tile.worn:
-			tile.lesson_why = _fill(WHY_LONG if tile.long else WHY_WORN)
+			tile.lesson_why = _fill(PracticeLines.WHY_LONG if tile.long else PracticeLines.WHY_WORN)
 		elif tile.price <= 0:
 			tile.lesson_why = _fill(WHY_NO_POTENTIAL)
 	if tile.offer != null or tile.mark == Mark.LOCKED or not tile.lesson:
@@ -396,9 +374,9 @@ func _say_not_taught(tile: Tile, state: CharacterState) -> void:
 ## With no rest to take, what is at hand does not pay `tile` a whole level: said, with why there is
 ## no rest here and where one is to be had (way()).
 func _say_worn(tile: Tile, long: bool) -> void:
-	tile.why = _fill(WHY_LONG if long else WHY_WORN)
+	tile.why = _fill(PracticeLines.WHY_LONG if long else PracticeLines.WHY_WORN)
 	# (A rest taken elsewhere does not help a level that asks one on the way: after the errand.)
-	_ways[tile.skill_id] = _fill(WAY_AFTER_TASK if long and _errand else _rest_way)
+	_ways[tile.skill_id] = _fill(PracticeLines.WAY_AFTER_TASK if long and _errand else _rest_way)
 
 
 ## Why no lesson raises `tile` now (its quote stops where it stands), into the tile.
@@ -482,56 +460,31 @@ func _offer_of(kind: TrainingRun.Kind) -> CultivationOffer:
 	return _offers[kind]
 
 
-## A school's art that practice does not raise now: its basic skill is no higher, nothing is
-## enabled with it, or practice.c refuses (the skill's own rule, its 内力 …).
+## A school's art that practice does not raise now (PracticeBar): why; and where 打坐 or 冥思 beside
+## him is what it waits for, that.
 func _judge_practice(tile: Tile, state: CharacterState) -> void:
 	tile.mark = Mark.TOP
-	var catalog: ContentCatalog = GameContent.catalog()
-	var through: StringName = &""
-	for use_id: StringName in tile.skill.valid_enabled_uses():
-		if state.skills.mapped_skill(use_id) == tile.skill_id and (through.is_empty() or state.skills.raw_level(use_id) > state.skills.raw_level(through)):
-			through = use_id
-	if through.is_empty():
-		tile.why = _fill(WHY_NOT_ENABLED)
-		return
-	tile.top = maxi(tile.level, state.skills.raw_level(through))
-	var refusal: PracticeResult = _teacher.practice_refusal(tile.skill_id)
-	if refusal != null and refusal.failure_reason == PracticeResult.FailureReason.VALID_LEARN_REJECTED:
-		tile.mark = Mark.LOCKED
-		_say_policy(tile, refusal.skill_learn_policy_result, state)
-		return
-	var paid := tile.skill.practice_policy() as VitalityInnerForcePracticePolicy
-	if paid != null and paid.required_inner_force > state.recovery.inner_force.maximum:
-		tile.why = _fill(WHY_PRACTICE_FORCE, {"need": paid.required_inner_force, "have": state.recovery.inner_force.maximum})
-		_sit_for(tile, TrainingRun.Kind.EXERCISE, paid.required_inner_force)
-		return
-	if paid != null and paid.required_mana > state.recovery.mana.maximum:
-		tile.why = _fill(WHY_PRACTICE_MANA, {"need": paid.required_mana, "have": state.recovery.mana.maximum})
-		_sit_for(tile, TrainingRun.Kind.MEDITATE, paid.required_mana)
-		return
-	# The 内力 or 法力 at hand (and what a rest here brings back) does not pay its next level.
-	var held: PracticeEstimate = _teacher.practice_held(tile.skill_id)
-	if held != null:
-		var mana: bool = held.short_of == &"mana"
-		tile.why = _fill(WHY_PRACTICE_SPENT_MANA if mana else WHY_PRACTICE_SPENT, {
-			"need": held.asks, "have": state.recovery.mana.current if mana else state.recovery.inner_force.current,
-		})
-		_ways[tile.skill_id] = _fill(WAY_MEDITATE if mana else WAY_EXERCISE)
-		return
-	if refusal != null:
-		# practice_skill()'s own word (no water here, what an earlier practice conjured still stands …).
-		var lines: Array[ColoredLine] = TrainingLines.practice(refusal, tile.skill, refusal.standing_conjured)
-		if not lines.is_empty():
-			tile.why = ShownText.of(lines[0].text)
-			return
-	var basic: SkillDefinition = catalog.skill(through)
-	if basic != null and state.skills.raw_level(through) <= tile.level:
-		# Its basic skill stands no higher. Where 实战经验 holds its lessons back too, it holds the
-		# basic skill at that level as well: that is the thing to say.
-		if not tile.lesson and tile.quote != null and tile.quote.taught() and tile.quote.bound == LearnQuote.Bound.EXPERIENCE:
-			_say_lesson(tile, state)
-		else:
-			tile.why = _fill(WHY_BASIC, {"basic": _t(basic.display_name)})
+	var bar: PracticeBar = PracticeBar.of(state, GameContent.catalog(), tile.skill_id, _teacher.practice_refusal(tile.skill_id), _teacher.practice_held(tile.skill_id))
+	tile.why = PracticeLines.why(bar, GameContent.catalog())
+	if not bar.through.is_empty():
+		tile.top = maxi(tile.level, state.skills.raw_level(bar.through))
+	match bar.why:
+		PracticeBar.Why.POLICY:
+			tile.mark = Mark.LOCKED
+			_say_policy(tile, bar.refusal.skill_learn_policy_result, state)
+		PracticeBar.Why.FORCE_MOST:
+			_sit_for(tile, TrainingRun.Kind.EXERCISE, bar.need)
+		PracticeBar.Why.MANA_MOST:
+			_sit_for(tile, TrainingRun.Kind.MEDITATE, bar.need)
+		PracticeBar.Why.FORCE_SPENT:
+			_ways[tile.skill_id] = _fill(PracticeLines.WAY_EXERCISE)
+		PracticeBar.Why.MANA_SPENT:
+			_ways[tile.skill_id] = _fill(PracticeLines.WAY_MEDITATE)
+		PracticeBar.Why.BASIC:
+			# Where 实战经验 holds its lessons back too, it holds the basic skill at that level as
+			# well: that is the thing to say.
+			if not tile.lesson and tile.quote != null and tile.quote.taught() and tile.quote.bound == LearnQuote.Bound.EXPERIENCE:
+				_say_lesson(tile, state)
 
 
 ## The columns `tiles` (in the teacher's order) stand in: every basic skill with the first art
@@ -577,7 +530,7 @@ func way(tile: Tile) -> String:
 		return _ways[tile.skill_id]
 	var session: WorldSessionController = _teacher.map.session
 	var catalog: ContentCatalog = GameContent.catalog()
-	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, short_lessons())
+	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand)
 	var told: String = "" if step == null else ShownText.of(step.told())
 	# A step that only says the tile's reason again (a rule's own refusal: 「天邪神功眼下还不行：
 	# 你的杀气不够……」, 「向柳淳风请教柳家拳：练柳家拳法必须空手」) is nowhere to turn: the tile has said it.
@@ -600,7 +553,7 @@ func next_step() -> String:
 		_next_told = true
 		var session: WorldSessionController = _teacher.map.session
 		if session != null:
-			var steps: Array[MartialSteps.Step] = _chart_now().next_steps(1, session.player_runtime().armor.occupied_slots(), _away, short_lessons())
+			var steps: Array[MartialSteps.Step] = _chart_now().next_steps(1, session.player_runtime().armor.occupied_slots(), _away)
 			_next = "" if steps.is_empty() else ShownText.of(steps[0].told())
 			var here: Tile = null if steps.is_empty() else _sat_open(steps[0])
 			if here != null:
@@ -640,15 +593,6 @@ func opened_line(locked_before: Array[StringName]) -> String:
 		return ""
 	return _fill(OPENED, {"skill": _t(opened[0].skill.display_name)}) if opened.size() == 1 else _fill(OPENED_MANY, {"count": count_of(opened.size())})
 
-
-## The skills a lesson would raise here whose whole level the potential at hand does not pay (their
-## plates are dark, 「潜能差 N」): no step this page tells sends the player to ask for one of them.
-func short_lessons() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for shown: Tile in tiles:
-		if shown.lesson and not shown.paid and shown.short > 0:
-			out.append(shown.skill_id)
-	return out
 
 
 ## The 武学 page's chart of the player as this page was read, made once (with who is away).

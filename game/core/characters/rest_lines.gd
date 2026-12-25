@@ -100,3 +100,12 @@ static func under_way(minutes: int) -> String:
 ## A rest's length as one would say it: by the half 时辰, or 一盏茶的工夫 under it.
 static func duration(minutes: int) -> String:
 	return CoachLines.duration_text(minutes)
+
+
+# TRANSLATORS: beside a plate (a button) that trains: it takes about {time} (七个时辰 …) of game time, its rests included.
+const ABOUT: String = "约{time}"
+
+
+## About how long a run takes, beside its plate; "" where it takes no time worth telling.
+static func about(minutes: int) -> String:
+	return "" if minutes <= 0 else ShownText.of(TranslationServer.translate(ABOUT).format({"time": duration(minutes)}))

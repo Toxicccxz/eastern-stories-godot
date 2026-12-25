@@ -120,7 +120,7 @@ func _test_data() -> void:
 	for chain: JournalChainDefinition in catalog.journal_chains():
 		if chain.chain_id == &"snow.newcomer":
 			newcomer = chain
-	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 14, "the 新手链: a guide chain of 14 entries, the last final, with 14 things to do")
+	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 13, "the 新手链: a guide chain of 14 entries, the last final, with 13 things to do")
 	var fee: PackedStringArray = catalog.npc(&"snow.npc.teacher").talk().answer("学费")
 	_check(fee.size() == 6 and fee[4] == "只要五两银子。" and fee[5] == "手头紧？街东头的谷场正缺短工，干一回给一两。", "魏无极's 学费: ES2's five lines, then the native one: %s" % [fee])
 	_check(catalog.vendor(&"snow.vendor.waiter").goods_keys() == ["dagger", "wineskin", "dumpling", "chicken leg"], "waiter.c's four goods: %s" % [catalog.vendor(&"snow.vendor.waiter").goods_keys()])

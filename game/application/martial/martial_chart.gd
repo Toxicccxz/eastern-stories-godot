@@ -418,5 +418,5 @@ func teacher_level(teacher: StringName, skill_id: StringName) -> int:
 
 ## The page's 下一步: up to `most` steps (MartialSteps). `worn`: the armor types the player wears;
 ## `away`: the teachers who are nowhere to be found now.
-func next_steps(most: int = 2, worn: Array[StringName] = [], away: Array[StringName] = [], short: Array[StringName] = []) -> Array[MartialSteps.Step]:
-	return MartialSteps.of(self, _state, _catalog, worn, most, away, short)
+func next_steps(most: int = 2, worn: Array[StringName] = [], away: Array[StringName] = []) -> Array[MartialSteps.Step]:
+	return MartialSteps.of(self, _state, _catalog, worn, most, away)
