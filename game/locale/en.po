@@ -54793,3 +54793,36 @@ msgstr "{npc} steps up to stand beside you!"
 
 msgid "{npc}（×{n}）抢上前来，和你并肩而立！"
 msgstr "{npc} (×{n}) step up to stand beside you!"
+
+msgid "四面的黑幡被扯下来，堆在墙角。\n"
+msgstr "The black banners on all four sides have been torn down and heaped in a corner.\n"
+
+msgid "四面黑幡垂地，没有人收。\n"
+msgstr "Black banners hang to the ground on all four sides, and no one has taken them in.\n"
+
+msgid "四面黑幡垂地。\n"
+msgstr "Black banners hang to the ground on all four sides.\n"
+
+msgid "院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
+msgstr "The black iron censer in the middle of the courtyard has been knocked over, its ash spilled across the ground and trodden with a mess of boot prints.\n"
+
+msgid "院当中一只黑铁香炉，炉是冷的。\n"
+msgstr "In the middle of the courtyard stands a black iron censer, and the censer is cold.\n"
+
+msgid "正中那张乌黑的长案被掀翻了，案上的黑皮经书不见了。\n"
+msgstr "The long jet-black table in the center has been overturned, and the black-leather scripture that lay on it is gone.\n"
+
+msgid "正中一张乌黑的长案，案上那卷黑皮经书合上了。\n"
+msgstr "In the center is a long jet-black table, and the black-leather scripture on it has been closed.\n"
+
+msgid "正中一张乌黑的长案，案上空了。\n"
+msgstr "In the center is a long jet-black table, and the table is bare.\n"
+
+msgid "正中一座三足的铜丹炉，炉火熄了，炉膛里只剩一层青灰。\n"
+msgstr "In the center is a three-legged bronze elixir furnace, its fire out, only a layer of gray ash left in its belly.\n"
+
+msgid "虹谷石台"
+msgstr "Rainbow Gorge Stone Terrace"
+
+msgid "兵部 · 修官道 · 闲人免进"
+msgstr "Ministry of War · Road Building · Keep Out"
