@@ -124,10 +124,10 @@ func _test_beats_record_reading() -> void:
 		if beats != null and at < beats.spent.size() and not beats.against[at].is_empty():
 			pairs.append([String(next.action_id) if next != null else "", expected, beats.read[at]])
 	_check(pairs.any(func(pair: Array) -> bool: return not pair[1]) and pairs.any(func(pair: Array) -> bool: return pair[1]) and pairs.all(func(pair: Array) -> bool: return pair[1] == pair[2]), "a beat against a move not read records it unread, one read records it read, as the card showed it before the beat: %s" % [pairs])
-	_check(BattleActionPanel.result_line(CombatMoveTags.QUICK, CombatMoveTags.HEAVY, 1, false) == "你出快 · 克！" and BattleActionPanel.result_line(CombatMoveTags.QUICK, CombatMoveTags.HEAVY, 1) == "你出快，对上他的重 · 克！", "the strip: an unread move not named, the verdict kept; a read one named")
+	_check(BattleWords.result_line(CombatMoveTags.QUICK, CombatMoveTags.HEAVY, 1, false) == "你出快 · 克！" and BattleWords.result_line(CombatMoveTags.QUICK, CombatMoveTags.HEAVY, 1) == "你出快，对上他的重 · 克！", "the strip: an unread move not named, the verdict kept; a read one named")
 	var unread := CombatRoundBeats.new(PLAYER, 2)
 	unread.spend(CombatMoveTags.FEINT, 1, CombatMoveTags.GUARD, -1, false)
-	_check(BattleActionPanel.beat_line(unread, 0) == "你出虚 · 被克", "the strip reads the beat's record: " + BattleActionPanel.beat_line(unread, 0))
+	_check(BattleWords.beat_line(unread, 0) == "你出虚 · 被克", "the strip reads the beat's record: " + BattleWords.beat_line(unread, 0))
 
 
 func _test_codex_record() -> void:

@@ -403,17 +403,16 @@ func _fight_by_orders(tree: SceneTree, session: WorldSessionController, watched:
 	while coordinator.has_active_encounter() and counts["frames"] < FIGHT_FRAMES:
 		var held: Array[StringName] = coordinator.held_victims()
 		if not held.is_empty():
-			var card: BattleParticipantCard = _card(ui, held[0])
-			if card != null and card.choice_row.visible and card.finish_button.visible:
+			if _asks(ui, held[0]):
 				if held[0] == watched and not asked.has(held[0]):
 					counts["asked"] += 1
 				asked[held[0]] = true
-				card.finish_button.pressed.emit()
+				ui.hud.finish_button.pressed.emit()
 				if not coordinator.held_victims().has(held[0]):
 					counts["answered"] += 1
 			elif held[0] != watched and coordinator.finish_downed(held[0]):
-				# Another who fell (not the one watched), its card not drawn yet: 了结 as before. The
-				# one watched waits for its card: its question is what the long fight checks.
+				# Another who fell (not the one watched), not on the plate yet: 了结 as before. The
+				# one watched waits for the plate: its question is what the long fight checks.
 				counts["answered"] += 1
 		elif coordinator.waiting_for_player():
 			if not waiting:
@@ -422,10 +421,10 @@ func _fight_by_orders(tree: SceneTree, session: WorldSessionController, watched:
 					counts["short"] += 1
 			waiting = true
 			ui.refresh_projection()
-			var panel: BattleActionPanel = ui.action_panel
+			var panel: BattleHudDeck = ui.hud.deck
 			var move: StringName = _affordable_move(coordinator)
 			var yield_now: bool = yield_once and counts["yields"] == 0 and counts["orders"] >= 1 and counts["waits"] >= 2
-			if (move.is_empty() or yield_now) and panel.yield_button.visible and not panel.yield_button.disabled:
+			if (move.is_empty() or yield_now) and panel.yield_button != null and not panel.yield_button.disabled:
 				panel.yield_button.pressed.emit()
 				if not coordinator.waiting_for_player():
 					counts["yields"] += 1
@@ -443,11 +442,11 @@ func _fight_by_orders(tree: SceneTree, session: WorldSessionController, watched:
 	return counts
 
 
-func _card(ui: BattlePresentationController, character_id: StringName) -> BattleParticipantCard:
+## Whether 了结 / 放过 stand under the other's plate for `character_id` now.
+func _asks(ui: BattlePresentationController, character_id: StringName) -> bool:
 	ui.refresh_projection()
-	ui._present_participants()
-	var index: int = ui._shown_participants.find(character_id)
-	return null if index < 0 else ui._cards[index]
+	var hud: BattleHud = ui.hud
+	return hud.asks_downed() and hud.theirs.who != null and hud.theirs.who.participant_id == character_id and hud.finish_button.is_visible_in_tree()
 
 
 ## The cheapest of the player's moves they can give now (none: 收势).

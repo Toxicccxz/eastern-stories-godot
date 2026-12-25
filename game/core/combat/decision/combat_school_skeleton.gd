@@ -49,8 +49,8 @@ const WHEN_OWN_HELD: StringName = &"own_held"
 const WHENS: Array[StringName] = [WHEN_PLAYER_LAST_HEAVY_MISSED, WHEN_OWN_LAST_LANDED, WHEN_OWN_LAST_STRUCK, WHEN_OWN_LAST_GUARDED, WHEN_OWN_HELD]
 ## TRANSLATORS: the one-character word of a beat won each way: 隙 an opening the enemy gave, 压 pressing a landed hit, 连 a chained change of move, 讨 a move begged back from a blow taken, 挡 a blow met on the raised shield, 蓄 a move held back last round and let go now.
 const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙", EARN_OWN_HIT_WHILE_CLOSE: "压", EARN_CHAIN_CHANGED_MOVE: "连", EARN_OPPONENT_LANDED: "讨", EARN_OWN_GUARD_MET: "挡", EARN_HELD_BEAT: "蓄"}
-## 战斗界面第二轮: how each way wins a beat, in the player's words, written under the battle
-## panel's dashed slot (DECISIONS「战斗界面 · 节拍条」).
+## How each way wins a beat, in the player's words: what the dashed beat on the player's plate
+## says when pointed at (DECISIONS「战斗界面 · 图画」).
 ## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨 / 挡); 蓄: holding the blade one move now brings one more move next round.
 const EARN_HINTS: Dictionary[StringName, String] = {
 	EARN_OPPONENT_MISSED: "对方打空得 1 拍", EARN_OWN_HIT_WHILE_CLOSE: "近身打中得 1 拍", EARN_CHAIN_CHANGED_MOVE: "换招连打得 1 拍",

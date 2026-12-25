@@ -2153,8 +2153,8 @@ msgstr "Give up the rest of your beats this round and let your opponent act. Bea
 msgid "取消已排定的操作"
 msgstr "Cancel the queued action"
 
-msgid "现在没有可用的操作。"
-msgstr "No actions available right now."
+#~ msgid "现在没有可用的操作。"
+#~ msgstr "No actions available right now."
 
 #~ msgid "出手后自己要忙 {busy} 拍。"
 #~ msgstr "Busy for {busy} after this."
@@ -2168,26 +2168,26 @@ msgstr "{action} · target: {target}"
 msgid "%d拍"
 msgstr "×%d"
 
-msgid "{action} · {cost} 拍"
-msgstr "{action} · ×{cost}"
+#~ msgid "{action} · {cost} 拍"
+#~ msgstr "{action} · ×{cost}"
 
-msgid "等你出招"
-msgstr "Your move"
+#~ msgid "等你出招"
+#~ msgstr "Your move"
 
-msgid "排定：%s"
-msgstr "Queued: %s"
+#~ msgid "排定：%s"
+#~ msgstr "Queued: %s"
 
-msgid "还剩 %d 拍"
-msgstr "Beats left: %d"
+#~ msgid "还剩 %d 拍"
+#~ msgstr "Beats left: %d"
 
-msgid "没拍了"
-msgstr "Out of beats"
+#~ msgid "没拍了"
+#~ msgstr "Out of beats"
 
-msgid "多一拍（{word}）"
-msgstr "Extra beat ({word})"
+#~ msgid "多一拍（{word}）"
+#~ msgstr "Extra beat ({word})"
 
-msgid "多一拍"
-msgstr "Extra beat"
+#~ msgid "多一拍"
+#~ msgstr "Extra beat"
 
 msgid "这一拍你在忙"
 msgstr "You're busy this beat"
@@ -2219,11 +2219,11 @@ msgstr "?"
 msgid "守势"
 msgstr "On guard"
 
-msgid "他没拍了，你还有 {left} 拍"
-msgstr "Opponent's out of beats—you have {left} left"
+#~ msgid "他没拍了，你还有 {left} 拍"
+#~ msgstr "Opponent's out of beats—you have {left} left"
 
-msgid "他起手：%s"
-msgstr "Opponent opens with: %s"
+#~ msgid "他起手：%s"
+#~ msgstr "Opponent opens with: %s"
 
 #~ msgid "；出手后自己要忙 {busy} 拍"
 #~ msgstr "; then busy for {busy}"
@@ -2255,11 +2255,11 @@ msgstr "Switch to Manual"
 msgid "{tag} · {cost} 拍"
 msgstr "{tag} · ×{cost}"
 
-msgid "等你空下来"
-msgstr "Waiting till you're free"
+#~ msgid "等你空下来"
+#~ msgstr "Waiting till you're free"
 
-msgid "就绪"
-msgstr "Ready"
+#~ msgid "就绪"
+#~ msgstr "Ready"
 
 msgid "战斗记录"
 msgstr "Battle Log"
@@ -2297,17 +2297,17 @@ msgstr "{name} throws {count} more: {results}"
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "The fight couldn't end properly. It won't be retried on its own."
 
-msgid "普通出招 → %s　·　点名牌指定对手"
-msgstr "Normal move → %s · Pick a nameplate to target"
+#~ msgid "普通出招 → %s　·　点名牌指定对手"
+#~ msgstr "Normal move → %s · Pick a nameplate to target"
 
 msgid "尚未指定对手，绝招可能打向其他人。"
 msgstr "With no chosen target, a special may hit someone else."
 
-msgid "目标：%s"
-msgstr "Target: %s"
+#~ msgid "目标：%s"
+#~ msgstr "Target: %s"
 
-msgid "战斗描写会显示在这里。"
-msgstr "The fight's blow-by-blow shows up here."
+#~ msgid "战斗描写会显示在这里。"
+#~ msgstr "The fight's blow-by-blow shows up here."
 
 msgid "换目标"
 msgstr "Switch Target"
@@ -2342,8 +2342,8 @@ msgstr "About {tenths} in 10 that you pass out"
 msgid "下令：%s"
 msgstr "Command: %s"
 
-msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
-msgstr "Your opponent is down. First choose Finish or Spare on the banner to the right."
+#~ msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
+#~ msgstr "Your opponent is down. First choose Finish or Spare on the banner to the right."
 
 msgid "取消：%s"
 msgstr "Cancel: %s"
@@ -2948,38 +2948,38 @@ msgstr "Finish"
 msgid "放过"
 msgstr "Spare"
 
-msgid "深浅未明"
-msgstr "Unknown strength"
+#~ msgid "深浅未明"
+#~ msgstr "Unknown strength"
 
-msgid "参战"
-msgstr "In the fight"
+#~ msgid "参战"
+#~ msgstr "In the fight"
 
 msgid "已排定目标"
 msgstr "Target queued"
 
-msgid "忙 %d"
-msgstr "Busy %d"
+#~ msgid "忙 %d"
+#~ msgstr "Busy %d"
 
-msgid "死亡"
-msgstr "Dead"
+#~ msgid "死亡"
+#~ msgstr "Dead"
 
-msgid "昏迷"
-msgstr "Unconscious"
+#~ msgid "昏迷"
+#~ msgstr "Unconscious"
 
 msgid "约 {n} 秒后醒来"
 msgstr "Wakes in about {n} s"
 
-msgid "无法行动"
-msgstr "Can't act"
+#~ msgid "无法行动"
+#~ msgstr "Can't act"
 
 msgid "剩 %d 拍"
 msgstr "Beats left: %d"
 
-msgid "…+%d"
-msgstr "...+%d"
+#~ msgid "…+%d"
+#~ msgstr "...+%d"
 
-msgid "还有：%s"
-msgstr "Also: %s"
+#~ msgid "还有：%s"
+#~ msgstr "Also: %s"
 
 msgid "起手：守势"
 msgstr "Opens: Guard"
@@ -3008,14 +3008,14 @@ msgstr "Target: %s"
 msgid "内力 {force}/{max_force}"
 msgstr "Inner Force {force}/{max_force}"
 
-msgid "加力 {factor}"
-msgstr "Extra Force {factor}"
+#~ msgid "加力 {factor}"
+#~ msgstr "Extra Force {factor}"
 
-msgid "法力 {mana}/{max_mana}"
-msgstr "Arcane Power {mana}/{max_mana}"
+#~ msgid "法力 {mana}/{max_mana}"
+#~ msgstr "Arcane Power {mana}/{max_mana}"
 
-msgid "灵力 {atman}/{max_atman}"
-msgstr "Mystic Power {atman}/{max_atman}"
+#~ msgid "灵力 {atman}/{max_atman}"
+#~ msgstr "Mystic Power {atman}/{max_atman}"
 
 msgid "{name}：{hint}"
 msgstr "{name}: {hint}"
@@ -3038,14 +3038,14 @@ msgstr "Finish {name}: the next blow will take {name}'s life."
 msgid "放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。"
 msgstr "Spare {name}: your side stops attacking, and {name} stays down, unconscious, to come to in time."
 
-msgid "气 %s"
-msgstr "Qi %s"
+#~ msgid "气 %s"
+#~ msgstr "Qi %s"
 
-msgid "精 %s · 神 %s"
-msgstr "Essence %s · Spirit %s"
+#~ msgid "精 %s · 神 %s"
+#~ msgstr "Essence %s · Spirit %s"
 
-msgid "精 %d　神 %d"
-msgstr "Essence %d  Spirit %d"
+#~ msgid "精 %d　神 %d"
+#~ msgstr "Essence %d  Spirit %d"
 
 msgid "空无一物"
 msgstr "Nothing at all"
@@ -6707,8 +6707,8 @@ msgstr "Flee"
 msgid "法"
 msgstr "Spell"
 
-msgid "得"
-msgstr "Got it"
+#~ msgid "得"
+#~ msgstr "Got it"
 
 msgid "倒"
 msgstr "Down"
@@ -6761,11 +6761,11 @@ msgstr "Chill Palm poison: every heartbeat, 25 each of Essence, Qi and Spirit wo
 msgid "包扎着：每次心跳回气 3。"
 msgstr "Bandaged: recovers 3 Qi every heartbeat."
 
-msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
-msgstr "Counters: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. On the left is the kind your opponent opens with, on the right the move you are pointing at. \"Beats\" stamped between them means yours beats theirs; \"Weak to\" means theirs beats yours."
+#~ msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+#~ msgstr "Counters: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. On the left is the kind your opponent opens with, on the right the move you are pointing at. \"Beats\" stamped between them means yours beats theirs; \"Weak to\" means theirs beats yours."
 
-msgid "克制"
-msgstr "Counters"
+#~ msgid "克制"
+#~ msgstr "Counters"
 
 msgid "克"
 msgstr "Beats"
@@ -38462,11 +38462,11 @@ msgstr "Before a fight you're asked first, with a note on whether the other side
 msgid "出招"
 msgstr "Making Moves"
 
-msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍；你点一招就结算一拍，接着轮到对手。"
-msgstr "During a fight the world stops, and each round waits for your move. In a round you have two beats, and your opponent one or two depending on skill; each move you click resolves one beat, and then it's your opponent's turn."
+#~ msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍；你点一招就结算一拍，接着轮到对手。"
+#~ msgstr "During a fight the world stops, and each round waits for your move. In a round you have two beats, and your opponent one or two depending on skill; each move you click resolves one beat, and then it's your opponent's turn."
 
-msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
-msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
+#~ msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
+#~ msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
 
 #~ msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
 #~ msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Click \"Switch to Auto\" to let the fight run itself."
@@ -46100,20 +46100,20 @@ msgstr "old peace charm"
 msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr "A peace charm worn for decades, its red thread rubbed brown, the corners of its paper frayed. On the back is one character in very old ink: Eagle.\n"
 
-msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
-msgstr "You have two beats a round: each move you choose plays one beat, and a Heavy move takes two. These slots are the beats you have left this round. Press {ui_accept} to go on."
+#~ msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。这几格是这一回合还剩的拍。按 {ui_accept} 继续。"
+#~ msgstr "You have two beats a round: each move you choose plays one beat, and a Heavy move takes two. These slots are the beats you have left this round. Press {ui_accept} to go on."
 
-msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
-msgstr "This is your opponent: how much Qi is left and, beside the name, whether you can win. \"Opens\" is the move coming next; one you don't know well yet shows \"?\". Press {ui_accept} to go on."
+#~ msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一拍要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+#~ msgstr "This is your opponent: how much Qi is left and, beside the name, whether you can win. \"Opens\" is the move coming next; one you don't know well yet shows \"?\". Press {ui_accept} to go on."
 
-msgid "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
-msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Each plaque says how many beats it takes. Choose one and strike."
+#~ msgid "招分快、重、虚、守四种，牌子上写着各占几拍。选一招，打出去。"
+#~ msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Each plaque says how many beats it takes. Choose one and strike."
 
-msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
-msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the opening move and answer with the kind that beats it. Press {ui_accept} to go on."
+#~ msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+#~ msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the opening move and answer with the kind that beats it. Press {ui_accept} to go on."
 
-msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
-msgstr "This is you. When your Qi runs out, you fall. If you can't win, \"Flee\" is in the row below. Press {ui_accept} to go on."
+#~ msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+#~ msgstr "This is you. When your Qi runs out, you fall. If you can't win, \"Flee\" is in the row below. Press {ui_accept} to go on."
 
 #~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍。按 {ui_accept} 继续。"
 #~ msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too. Press {ui_accept} to go on."
@@ -46121,11 +46121,11 @@ msgstr "This is you. When your Qi runs out, you fall. If you can't win, \"Flee\"
 msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
 msgstr "Your opponent is down. \"Finish\" takes their life; \"Spare\" lets them live, and they hold no grudge."
 
-msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
-msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win, \"Flee\"; the \"Guard\" stance also softens the blows you take."
+#~ msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+#~ msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win, \"Flee\"; the \"Guard\" stance also softens the blows you take."
 
-msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
-msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
+#~ msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
+#~ msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
 
 msgid "紫衣童子 · 开口"
 msgstr "Boy in Purple · Speak Up"
@@ -50281,23 +50281,23 @@ msgstr "Livia is a Daqin woman of thirty-nine with a high-bridged nose and gray-
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Livia has undone her braid, and her chestnut hair falls to her waist. She reclines on a deep red cloak, golden gauze draped from her shoulder and fastened at her arm with a little copper clasp. She lifts her cup to her lips and pauses. Fingers long used to the hammer trace the rim with a gentle touch.\n"
 
-msgid "将用"
-msgstr "Cost"
+#~ msgid "将用"
+#~ msgstr "Cost"
 
-msgid "保留"
-msgstr "Held"
+#~ msgid "保留"
+#~ msgstr "Held"
 
-msgid "可用"
-msgstr "Free"
+#~ msgid "可用"
+#~ msgstr "Free"
 
-msgid "锁定"
-msgstr "Lock"
+#~ msgid "锁定"
+#~ msgstr "Lock"
 
 msgid "连战选招"
 msgstr "Auto moves"
 
-msgid "不耗拍"
-msgstr "0 beats"
+#~ msgid "不耗拍"
+#~ msgstr "0 beats"
 
 msgid "抢攻"
 msgstr "Rush"
@@ -50398,8 +50398,8 @@ msgstr "No ordinary move is available."
 msgid "逐拍手动"
 msgstr "By beat"
 
-msgid "关键时停"
-msgstr "Key pauses"
+#~ msgid "关键时停"
+#~ msgstr "Key pauses"
 
 msgid "慢速"
 msgstr "Slow"
@@ -50416,8 +50416,8 @@ msgstr "Auto"
 msgid "开战"
 msgstr "Fight"
 
-msgid "第 %d 回合"
-msgstr "Round %d"
+#~ msgid "第 %d 回合"
+#~ msgstr "Round %d"
 
 msgid "全自动"
 msgstr "Full auto"
@@ -50428,8 +50428,8 @@ msgstr "Full auto keeps fighting even in danger."
 msgid "切回手动，在下一拍选招。"
 msgstr "Return to manual control on the next beat."
 
-msgid "姿态"
-msgstr "Stance"
+#~ msgid "姿态"
+#~ msgstr "Stance"
 
 msgid "相识录"
 msgstr "Acquaintances"
@@ -54605,23 +54605,23 @@ msgstr "Learn Basic Neigong first; without it, meditating can't raise your Inner
 msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。动起手来换一次占一拍。"
 msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Changing stance in a fight takes a beat."
 
-msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
-msgstr "Exerting, casting and specials take beats too; the button says how many in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
+#~ msgid "运功、施法和绝招也占拍，钮上写着一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+#~ msgstr "Exerting, casting and specials take beats too; the button says how many in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
 
-msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
-msgstr "If you'd rather not click beat by beat, press the big button beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you, and the button turns to \"Continue\". While it's fighting, the button says \"Take over\"; one press stops it."
+#~ msgid "不想一拍拍点，就按招式旁边那颗大钮「开战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，钮上换成「继续」。打着的时候钮上写「接管」，按一下就停手。"
+#~ msgstr "If you'd rather not click beat by beat, press the big button beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you, and the button turns to \"Continue\". While it's fighting, the button says \"Take over\"; one press stops it."
 
-msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
-msgstr "\"Rush\", \"Play safe\" and \"Adapt\" set how it chooses moves; switch whenever you like, at no cost in beats. Click \"Key pauses\" at the top right to make it \"By beat\", and every beat waits for your choice."
+#~ msgid "「抢攻」「稳守」「应变」定它怎么挑招，随时能换，不占拍。右上角的「关键时停」点成「逐拍手动」，就每一拍都等你选。"
+#~ msgstr "\"Rush\", \"Play safe\" and \"Adapt\" set how it chooses moves; switch whenever you like, at no cost in beats. Click \"Key pauses\" at the top right to make it \"By beat\", and every beat waits for your choice."
 
-msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
-msgstr "\"Full auto\" is another matter: it makes its own moves and doesn't stop even in danger. Only \"Switch to Manual\" hands the fight back to you."
+#~ msgid "「全自动」是另一回事：它自行出招，遇险也不停，要按「改为手动」才交回给你。"
+#~ msgstr "\"Full auto\" is another matter: it makes its own moves and doesn't stop even in danger. Only \"Switch to Manual\" hands the fight back to you."
 
-msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
-msgstr "This big button says \"Fight\" or \"Continue\": press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. While it's fighting it says \"Take over\"; one press hands the fight back to you. Press {ui_accept} to put this tip away."
+#~ msgid "这颗大钮写着「开战」或「继续」：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候它写「接管」，按一下就交回给你。按 {ui_accept} 收起提示。"
+#~ msgstr "This big button says \"Fight\" or \"Continue\": press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. While it's fighting it says \"Take over\"; one press hands the fight back to you. Press {ui_accept} to put this tip away."
 
-msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
-msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too; each one says how many beats it takes in all. Press {ui_accept} to go on."
+#~ msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占拍，每一样后面写着一共占几拍。按 {ui_accept} 继续。"
+#~ msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too; each one says how many beats it takes in all. Press {ui_accept} to go on."
 
 #~ msgid "请教耗精和潜能。先选一条路，点「看帖」，定好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。想一门一门地挑，展开「我自己分」。"
 #~ msgstr "Learning costs Essence and Potential. Pick a path, press \"Read the Slip\", set the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short. To choose art by art, open \"I'll Divide It Myself\"."
@@ -54858,6 +54858,57 @@ msgstr "North Gate"
 
 msgid "尘"
 msgstr "Chen"
+
+msgid "战斗：按住看招名"
+msgstr "Battle: Names (Hold)"
+
+msgid "战斗时世界停住，回合等你出招。一回合你有两拍，对手看身手有一到两拍，各人头像下的菱格就是；你打出一招就结算一拍，接着轮到对手。"
+msgstr "During a fight the world stops, and each round waits for your move. In a round you have two beats, and your opponent one or two depending on skill: the diamonds under each portrait show them. Each move you play resolves one beat, and then it's your opponent's turn."
+
+msgid "招式是下面那一排牌，牌上只画图，指上去看它叫什么；按住看招名的键（设置里的「按键一览」写着），每张牌的名字都写出来。招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。对手头顶的方印是他下一拍要出的招，指着一张牌，克得住还是怕它，场上会标出来。重招占两拍，打实了伤得重，还能打掉对手一拍；落空了就露出空门。"
+msgstr "Your moves are the row of tiles below. A tile shows only a picture: point at it to see its name, or hold the move-names key (listed under \"Controls\" in Settings) and every tile shows its name. Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. The square seal over your opponent's head is the move coming on the next beat; point at a tile and the field marks whether it beats that move or is weak to it. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
+
+msgid "运功、施法和绝招也占拍，每一样下面的菱格是它一共占几拍。占得多的，使完以后人还要忙上几拍：恢复一次共占两拍，提升战斗力四拍，最长的要六拍。忙着的时候出不了手，也难躲难架。"
+msgstr "Exerting, casting and specials take beats too; the diamonds under each one are how many it takes in all. After the longer ones you're still busy for some beats: a recovery takes two in all, Power Up four, the longest six. While busy you can't strike, and you can hardly dodge or parry."
+
+msgid "不想一拍拍点，就按招式旁边那枚最大的圆章「战」：它替你一拍拍打下去，只出普通招。遇险、得了拍、换了对手，它自己停下来等你，再按一下接着打。打着的时候按一下，就交回给你。"
+msgstr "If you'd rather not click beat by beat, press the largest round medal beside the moves, \"Fight\": it plays your beats one after another, with ordinary moves only. When you're in danger, gain a beat or change targets, it stops by itself and waits for you; press it again to go on. Press it while it's fighting and it hands the fight back to you."
+
+msgid "「战」上面围着几枚小章，指上去都写着是什么：一枚在「抢攻」「稳守」「应变」之间换，定它怎么挑招，随时能换，不占拍；一枚把「关键时停」改成「逐拍手动」，就每一拍都等你选。"
+msgstr "Above \"Fight\" sit a few small medals; point at one to see what it is. One switches between \"Rush\", \"Play safe\" and \"Adapt\", which set how it chooses moves; switch whenever you like, at no cost in beats. One turns \"Key pauses\" into \"By beat\", and then every beat waits for your choice."
+
+msgid "小章里的「全自动」是另一回事：它自行出招，遇险也不停，要再按那一枚才交回给你。"
+msgstr "\"Full auto\", among the small medals, is another matter: it makes its own moves and doesn't stop even in danger. Only pressing that medal again hands the fight back to you."
+
+msgid "逃跑和投降都在右下角那枚三点小章里，按了先问你一句。逃跑不耗什么，脱离战斗，人还留在原地。"
+msgstr "Flee and Surrender are both in the small three-dot medal at the bottom right, and each asks you once before it acts. Fleeing costs nothing: you leave the fight and stay where you are."
+
+msgid "一回合你有两拍：点一招就打出一拍，重招占两拍。头像下的菱格是这一回合还剩的拍。按 {ui_accept} 继续。"
+msgstr "You have two beats a round: each move you choose plays one beat, and a Heavy move takes two. The diamonds under your portrait are the beats you have left this round. Press {ui_accept} to go on."
+
+msgid "这是对手：气还剩多少，名字旁那枚圆印是打不打得过；他头顶的方印是他下一拍要出的招，没看熟的是个问号。按 {ui_accept} 继续。"
+msgstr "This is your opponent: how much Qi is left, and the round seal beside the name shows whether you can win. The square seal overhead is the move coming on the next beat; one you don't know well yet is a question mark. Press {ui_accept} to go on."
+
+msgid "招分快、重、虚、守四种，每张牌下面的菱格是它占几拍，指上去看它叫什么。选一张，打出去。"
+msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. The diamonds under each tile are the beats it takes; point at a tile to see its name. Choose one and strike."
+
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他头顶的方印，出克它的那一种；指着一张牌，克得住还是怕它，场上会标出来。按 {ui_accept} 继续。"
+msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the square seal over your opponent's head and answer with the kind that beats it; point at a tile and the field marks whether it beats that move or is weak to it. Press {ui_accept} to go on."
+
+msgid "这是你。气打空就倒下；打不过，右下角那枚三点小章里有逃跑。按 {ui_accept} 继续。"
+msgstr "This is you. When your Qi runs out, you fall. If you can't win, Flee is in the small three-dot medal at the bottom right. Press {ui_accept} to go on."
+
+msgid "这枚最大的圆章：按下去，它替你一拍拍打，只出普通招，遇险自己停。打着的时候再按一下，就交回给你。按 {ui_accept} 收起提示。"
+msgstr "This largest round medal: press it and it plays your beats for you, with ordinary moves only, and stops by itself in danger. Press it again while it's fighting and it hands the fight back to you. Press {ui_accept} to put this tip away."
+
+msgid "你有内功了：这枚圆章按开，是它的各种用法；耗内力，也占拍，每一样下面的菱格是它一共占几拍。按 {ui_accept} 继续。"
+msgstr "You have a neigong now: this round medal opens its uses. They cost Inner Force, and beats too; the diamonds under each one are how many beats it takes in all. Press {ui_accept} to go on."
+
+msgid "气快见底了，打空就倒下。打不过就逃跑，在这枚三点小章里；换成守的姿态，挨打也轻些。"
+msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win, flee: it's in this small three-dot medal. The Guard stance also softens the blows you take."
+
+msgid "这三枚小圆章是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一拍。"
+msgstr "These three small round medals are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
 
 #~ msgid "花 {count} 点潜能，还到不了目标。"
 #~ msgstr "{count} Potential · Falls short"

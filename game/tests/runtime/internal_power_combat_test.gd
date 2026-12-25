@@ -9,6 +9,7 @@ extends RefCounted
 ## TEST-ONLY fixtures, each marked where used: force 10 / 封山派内功 10 enabled,
 ## max_force 50 and force 100 set directly, wounds set directly, combat experience.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
+const Deck := preload("res://tests/support/battle_deck.gd")
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -107,23 +108,31 @@ func _test_battle(tree: SceneTree) -> void:
 	# TEST-ONLY: without an enabled force there is no 加力 row and no 运功.
 	_state.skills.unmap_skill(&"force")
 	_ui.refresh_projection()
-	_check(not _ui.action_panel.enforce_row.visible and _ui.current_projection().actions().size() == 2, "no enabled force: Flee and 投降 alone, no 加力")
+	_check(_ui.hud.deck.enforce_button == null and _ui.current_projection().actions().size() == 2, "no enabled force: Flee and 投降 alone, no 加力")
 	_state.skills.map_skill(&"force", &"fonxanforce")
 	_ui.refresh_projection()
 	var labels: Array[String] = []
 	for info: CombatTacticalActionInfo in _ui.current_projection().actions():
 		labels.append(_ui.action_catalog.label_for(info.action_id))
 	_check(labels == ["逃跑", "投降", "运功疗伤", "运功恢复气", "运功恢复神", "运功恢复精"], "the battle panel: Flee, 投降 and the enabled force's functions " + str(labels))
-	var panel: BattleActionPanel = _ui.action_panel
-	_check(panel.enforce_row.visible and panel.enforce_text.text == "加力 +3" and panel.enforce_amount.max_value == 7, "加力 +3, up to 7")
-	panel.enforce_amount.value = 5
-	panel.enforce_button.pressed.emit()
+	# 加力 is a medal whose number is the factor (this fight offers no stances: with them the
+	# stance sets it); each press the next step up to the most, then none.
+	var deck: BattleHudDeck = _ui.hud.deck
+	_check(deck.enforce_button != null and deck.enforce_button.tooltip_text == "加力 +3" and deck.slot_of(BattleHudDeck.ENFORCE_ID).badge == "3" and _ui.current_projection().enforce_limit == 7, "加力 +3, up to 7")
+	deck.enforce_button.pressed.emit()
+	_check(_state.attributes.force_factor == 0 and _ui.feedback_reader().recent().back().text == "Ok.", "a press from an amount that is no step: none, at once: Ok. (%d)" % _state.attributes.force_factor)
+	_ui.refresh_projection()
+	deck.enforce_button.pressed.emit()
+	_ui.refresh_projection()
+	deck.enforce_button.pressed.emit()
+	_check(_state.attributes.force_factor == 4 and _ui.feedback_reader().recent().back().text == "Ok.", "two more presses: a quarter, then half of the most (%d)" % _state.attributes.force_factor)
+	deck.enforce_requested.emit(5)
 	_check(_state.attributes.force_factor == 5 and _ui.feedback_reader().recent().back().text == "Ok.", "enforce in the fight, at once: Ok.")
 	_check(_log().contains("Ok."), "in the battle log")
 	_ui.refresh_projection()
-	_check(panel.enforce_text.text == "加力 +5", "the panel follows")
+	_check(deck.enforce_button.tooltip_text == "加力 +5" and deck.slot_of(BattleHudDeck.ENFORCE_ID).badge == "5", "the medal follows")
 	_state.vitality.current = 50 # TEST-ONLY: hurt.
-	_press(panel, "运功恢复气")
+	_press("运功恢复气")
 	var events: Array[CombatSchedulerEvent] = _advance()
 	_check(_log().contains("你准备运功恢复气。") and _log().contains("你深深吸了几口气，脸色看起来好多了。"), "queued, then recover.c's line in the battle log")
 	# 战斗运功: the line carries the exert's art for the scene.
@@ -135,9 +144,11 @@ func _test_battle(tree: SceneTree) -> void:
 			busy_turn = true
 	_check(busy_turn and _state.vitality.current == 65, "busy 1: the player's next turn goes by; kee + 15")
 	# heal.c refuses in every fight: greyed with its line, and a press does nothing (modern fixes II).
-	var heal: Array = panel.action_by_label("运功疗伤")
-	_check(not heal.is_empty() and heal[1] and heal[2] == "战斗中运功疗伤？找死吗？", "运功疗伤 greyed with heal.c's line")
-	_press(panel, "运功疗伤")
+	var heal: StringName = Deck.id_of(_ui, "运功疗伤")
+	var heal_tile: Button = Deck.shown(_ui, heal)
+	_check(heal_tile != null and deck.slot_of(heal).off and deck.order_text(heal) == "战斗中运功疗伤？找死吗？", "运功疗伤 greyed with heal.c's line")
+	if heal_tile != null:
+		heal_tile.pressed.emit()
 	_ui.refresh_projection()
 	_check(_ui.current_projection().queued_action() == null, "a press on it queues nothing")
 	for _second: int in range(300):
@@ -210,14 +221,9 @@ func _player_hit(event: CombatSchedulerEvent) -> CombatAttackResult:
 	return ordinary.base_result
 
 
-## 战斗界面第二轮: an exert is an item of the 运功 menu, the rest buttons; either is chosen as
-## the player would.
-func _press(panel: BattleActionPanel, label: String) -> void:
-	var found: Array = panel.action_by_label(label)
-	if found.is_empty():
-		_check(false, "no %s button" % label)
-		return
-	panel.choose_action(found[0])
+## An order pressed as the player would: a 运功 from its fan, another from where it stands.
+func _press(label: String) -> void:
+	_check(Deck.press_label(_ui, label), "%s can be pressed" % label)
 
 
 func _log() -> String:

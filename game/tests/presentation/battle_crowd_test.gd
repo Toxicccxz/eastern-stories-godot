@@ -24,7 +24,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var knockout: int = BattlePace.after_knockout
 	await _marks(tree)
 	await _fight_of_four(tree)
-	BattleFace.turn(false)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
 	BattlePace.after_knockout = knockout
@@ -161,7 +160,6 @@ func _fight_of_four(tree: SceneTree) -> void:
 	var lab := BattleLabFight.new(tree)
 	await lab.make_session()
 	var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
-	BattleFace.turn(true)
 	var spec: Dictionary = {"player": {"family": "", "level": 45}, "foes": [{"npc": BANDIT, "count": 3}], "seed": 4, "place": "latemoon.bamboo"}
 	var started: bool = await lab.setup(spec) and lab.start_live()
 	_check(started, "the fight opens: " + lab.error)

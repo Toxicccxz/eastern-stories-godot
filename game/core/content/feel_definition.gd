@@ -50,8 +50,6 @@ extends RefCounted
 ## - battle_line_ms: a round's lines come this far apart (sooner when they would not
 ##   be told before the next round); 0: all at once.
 ## - bar_tween_ms: a card's 气 bar moves to its new value in this long.
-## - hit_flash_ms: a card flashes red this long when its fighter loses 气 (the setting
-##   受击闪红 turns it off).
 ## - battle_end_hold_ms: the battle panel stays this long on a fight's last lines, the
 ##   world held, before the result and the world come back.
 ## - training_step_ms: a continuous 请教 / 练习 / 打坐 takes its steps this far apart, the
@@ -72,15 +70,11 @@ extends RefCounted
 ##   nearly head-on into an edge it looks this far to either side for an opening and slips
 ##   round it (0: move_and_slide alone; DECISIONS「手感」).
 ## - 战斗决策层 3 (DECISIONS「战斗演出」), each 0 = that piece of the show is not shown:
-##   move_title_ms the move's name slammed onto the attacker's card; special_title_ms the
-##   same, gold and larger, for a perform / spell / exert; damage_float_ms the −N (or 闪 / 挡)
-##   floating off the one hit's bar; hit_shake_ms the card's sideways shake (with the flash,
-##   under the setting 受击闪红); crack_flash_ms a new wound's stretch of the bar flaring
-##   before it settles into the crack; mend_ms the gold line over a healed stretch fading;
-##   fall_ms the card sinking and the 倒 / 亡 stamp when its fighter falls; end_stamp_ms the
-##   胜 / 败 stamp over the cards during the end hold; turn_cue_ms the chosen move's bounce
-##   when the fight comes back to waiting for the player; intent_pulse_ms the 起手 / 要出
-##   line's gold flash when it changes.
+##   move_title_ms the move's name over the attacker; special_title_ms the same, gold and
+##   larger, for a perform / spell / exert; fall_ms how long one struck down takes to fall;
+##   end_stamp_ms the 胜 / 败 stamp during the end hold. (What the fight's interface plays on
+##   its plates — the white of a loss, the crack, the gold line — is timed in battle_stage.json
+##   `hud`.)
 ## - tip_ms: 新手提示 (DECISIONS「新手提示」): a tip stays up this long unless done sooner (0: no
 ##   tips at all; suites run without them, tips_test turns them on). guide_skip_ms: a 引导步 is
 ##   skipped by holding the skip this long (owner 2026-12-03: 长按跳过, one step at a time).
@@ -162,7 +156,6 @@ var _battle_slow_percent: int = 0
 var _battle_fast_percent: int = 0
 var _battle_line_ms: int = 0
 var _bar_tween_ms: int = 0
-var _hit_flash_ms: int = 0
 var _battle_end_hold_ms: int = 0
 var _training_step_ms: int = 0
 var _training_stage_ms: int = 0
@@ -182,16 +175,9 @@ var _session_start_slice_ms: int = 0
 var _coach_ride_ms: int = 0
 var _move_title_ms: int = 0
 var _special_title_ms: int = 0
-var _damage_float_ms: int = 0
-var _hit_shake_ms: int = 0
-var _crack_flash_ms: int = 0
-var _mend_ms: int = 0
 var _fall_ms: int = 0
 var _end_stamp_ms: int = 0
-var _turn_cue_ms: int = 0
-var _intent_pulse_ms: int = 0
 ## 战斗拍数 B: a beat won slides into the panel's chip groove in this long (0: at once).
-var _beat_chip_ms: int = 0
 ## 节拍填格 (the header above).
 var _beat_fill_ms: int = 0
 ## 了结 / 放过 (the header above).
@@ -271,9 +257,6 @@ var battle_line_seconds: float:
 var bar_tween_seconds: float:
 	get:
 		return float(_bar_tween_ms) / 1000.0
-var hit_flash_seconds: float:
-	get:
-		return float(_hit_flash_ms) / 1000.0
 var battle_end_hold_seconds: float:
 	get:
 		return float(_battle_end_hold_ms) / 1000.0
@@ -325,33 +308,12 @@ var move_title_seconds: float:
 var special_title_seconds: float:
 	get:
 		return float(_special_title_ms) / 1000.0
-var damage_float_seconds: float:
-	get:
-		return float(_damage_float_ms) / 1000.0
-var hit_shake_seconds: float:
-	get:
-		return float(_hit_shake_ms) / 1000.0
-var crack_flash_seconds: float:
-	get:
-		return float(_crack_flash_ms) / 1000.0
-var mend_seconds: float:
-	get:
-		return float(_mend_ms) / 1000.0
 var fall_seconds: float:
 	get:
 		return float(_fall_ms) / 1000.0
 var end_stamp_seconds: float:
 	get:
 		return float(_end_stamp_ms) / 1000.0
-var turn_cue_seconds: float:
-	get:
-		return float(_turn_cue_ms) / 1000.0
-var intent_pulse_seconds: float:
-	get:
-		return float(_intent_pulse_ms) / 1000.0
-var beat_chip_seconds: float:
-	get:
-		return float(_beat_chip_ms) / 1000.0
 var beat_fill_seconds: float:
 	get:
 		return float(_beat_fill_ms) / 1000.0
@@ -547,7 +509,6 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_battle_fast_percent = int(values.get("battle_fast_percent", _battle_fast_percent))
 	_battle_line_ms = int(values.get("battle_line_ms", _battle_line_ms))
 	_bar_tween_ms = int(values.get("bar_tween_ms", _bar_tween_ms))
-	_hit_flash_ms = int(values.get("hit_flash_ms", _hit_flash_ms))
 	_battle_end_hold_ms = int(values.get("battle_end_hold_ms", _battle_end_hold_ms))
 	_training_step_ms = int(values.get("training_step_ms", _training_step_ms))
 	_training_stage_ms = int(values.get("training_stage_ms", _training_stage_ms))
@@ -567,15 +528,8 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_coach_ride_ms = int(values.get("coach_ride_ms", _coach_ride_ms))
 	_move_title_ms = int(values.get("move_title_ms", _move_title_ms))
 	_special_title_ms = int(values.get("special_title_ms", _special_title_ms))
-	_damage_float_ms = int(values.get("damage_float_ms", _damage_float_ms))
-	_hit_shake_ms = int(values.get("hit_shake_ms", _hit_shake_ms))
-	_crack_flash_ms = int(values.get("crack_flash_ms", _crack_flash_ms))
-	_mend_ms = int(values.get("mend_ms", _mend_ms))
 	_fall_ms = int(values.get("fall_ms", _fall_ms))
 	_end_stamp_ms = int(values.get("end_stamp_ms", _end_stamp_ms))
-	_turn_cue_ms = int(values.get("turn_cue_ms", _turn_cue_ms))
-	_intent_pulse_ms = int(values.get("intent_pulse_ms", _intent_pulse_ms))
-	_beat_chip_ms = int(values.get("beat_chip_ms", _beat_chip_ms))
 	_beat_fill_ms = int(values.get("beat_fill_ms", _beat_fill_ms))
 	_knockout_choice_guard_ms = int(values.get("knockout_choice_guard_ms", _knockout_choice_guard_ms))
 	_scene_step_ms = int(values.get("scene_step_ms", _scene_step_ms))
@@ -617,11 +571,11 @@ const KEYS: Array[String] = [
 	"dialogue_auto_min_ms", "dialogue_auto_max_ms", "dialogue_press_guard_ms", "dialogue_question_guard_ms", "scene_bars_ms", "scene_bars_percent", "scene_action_ms",
 	"map_fade_out_ms", "map_fade_in_ms", "map_banner_ms", "door_fade_out_ms", "door_fade_in_ms", "camera_follow_speed", "move_accel_ms",
 	"move_stop_ms", "speech_bubble_ms", "speech_bubble_char_ms", "speech_reach_px", "dialogue_char_ms", "glance_lines", "glance_chars", "room_text_ms", "room_text_char_ms", "menu_fade_ms", "battle_slow_percent",
-	"battle_fast_percent", "battle_line_ms", "bar_tween_ms", "hit_flash_ms", "battle_end_hold_ms",
+	"battle_fast_percent", "battle_line_ms", "bar_tween_ms", "battle_end_hold_ms",
 	"training_step_ms", "training_auto_step_ms", "training_settled_ms", "training_settled_short_ms", "training_stage_ms", "growth_moment_ms", "world_fx_ms", "corner_slide_px", "phone_view_percent", "voxel_worlds_kept",
 	"map_loading_slice_ms", "map_loading_delay_ms", "map_loading_min_ms", "map_loading_fade_ms", "session_start_slice_ms", "coach_ride_ms",
-	"move_title_ms", "special_title_ms", "damage_float_ms", "hit_shake_ms", "crack_flash_ms", "mend_ms", "fall_ms", "end_stamp_ms",
-	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",
+	"move_title_ms", "special_title_ms", "fall_ms", "end_stamp_ms",
+	"beat_fill_ms", "knockout_choice_guard_ms",
 	"scene_step_ms", "scene_windup_ms", "hit_stop_ms", "scene_flash_ms", "scene_dust_ms", "afterimage_ms", "scene_return_ms", "beat_pause_ms", "battle_zoom_ms",
 	"impact_burst_ms", "arena_draw_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_step_ms", "opening_full_fights",
 	"tip_ms", "guide_skip_ms",

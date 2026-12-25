@@ -150,8 +150,8 @@ func begin(view: WorldVoxelView, player_id: StringName, teacher_id: StringName, 
 	_resting = false
 	var training: Dictionary = GrowthFx.training()
 	_zoom_before = view.zoom()
-	# Under the picture interface the fight's lens, near and low, on the one training and the
-	# master; else the old push-in.
+	# The fight's lens, near and low, on the one training and the master; the plain push-in
+	# where the view is a fight's already.
 	var figures: Array[Node3D] = [view.actors[player_id] as Node3D]
 	if is_instance_valid(_teacher) and view.actors.has(teacher_id) and (view.actors[teacher_id] as Node3D).visible:
 		figures.append(view.actors[teacher_id] as Node3D)

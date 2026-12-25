@@ -422,13 +422,13 @@ func _draw_bar(mark: Mark) -> void:
 	var bar: Vector2 = _bar_size()
 	var come: float = _come(mark)
 	var since: float = now - mark.struck_at
-	var jolt: float = sin(since * 70.0) * 4.0 * exp(-since * 9.0) if since < 0.6 else 0.0
+	var jolt: float = jolt_of(since, 4.0)
 	var current: bool = mark.id == _shown_id
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, mark.at + Vector2(jolt * k, (1.0 - come) * -18.0 * k)))
 	var held: bool = mark.down()
 	if held:
 		# One lying there: 倒 in the bar's place.
-		stamp(Vector2.ZERO, 22.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 16, &"sign:state.down", 0.0, 1.0, come)
+		stamp(Vector2.ZERO, 22.0, Color("5a4a3a"), TranslationServer.translate(BattleWords.STAMP_UNCONSCIOUS) if worded() else "", 16, &"sign:state.down", 0.0, 1.0, come)
 	else:
 		var most: float = maxf(1.0, float(value.vitality.maximum))
 		var share: float = clampf(mark.shown / most, 0.0, 1.0)
@@ -494,7 +494,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	var side: float = _n("ally_face", 44.0)
 	var come: float = _come(mark)
 	var since: float = now - mark.struck_at
-	var jolt: float = sin(since * 70.0) * 3.0 * exp(-since * 9.0) if since < 0.6 else 0.0
+	var jolt: float = jolt_of(since, 3.0)
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, box.position + Vector2((jolt - (1.0 - come) * 40.0) * k, 0.0)))
 	var c := Vector2(side, side) * 0.5
 	var down: bool = mark.down() or _gone(mark)
@@ -502,7 +502,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	blot(c, side * 0.52, "ally%d" % (index % 3), Color(INKED, INKED.a * come), false)
 	if mark.face != null:
 		draw_texture_rect(mark.face, Rect2(Vector2.ZERO, Vector2(side, side)), false, tint)
-		if since < 0.3:
+		if reddens(since):
 			draw_texture_rect(mark.face, Rect2(Vector2.ZERO, Vector2(side, side)), false, Color(1.0, 0.25, 0.15, 0.6 * (1.0 - since / 0.3)))
 	else:
 		word(c + Vector2(0, 2), value.fighter_name().left(1), 22, Color(PAPER, tint.r * come), 4, Color(BLACK, 0.85), bf)
@@ -511,7 +511,7 @@ func _draw_ally(mark: Mark, index: int) -> void:
 	rule(Vector2(1.0, side + 4.0), side - 2.0, Color(0, 0, 0, 0.6 * come), 1.0, 41 + index)
 	rule(Vector2(1.0, side + 4.0), side - 2.0, Color(bar_colour("vitality"), come), share, 41 + index)
 	if down:
-		stamp(c, 20.0, Color("5a4a3a"), TranslationServer.translate(BattleCardStage.STAMP_DEAD if _gone(mark) else BattleCardStage.STAMP_UNCONSCIOUS) if worded() else "", 14, &"sign:state.dead" if _gone(mark) else &"sign:state.down", 0.0, 1.0, come)
+		stamp(c, 20.0, Color("5a4a3a"), TranslationServer.translate(BattleWords.STAMP_DEAD if _gone(mark) else BattleWords.STAMP_UNCONSCIOUS) if worded() else "", 14, &"sign:state.dead" if _gone(mark) else &"sign:state.down", 0.0, 1.0, come)
 	elif mark.order > 0 and mark.ended < 0:
 		_order(Vector2(side - 3.0, side - 5.0), mark.order, 7.0, 10)
 	stand()

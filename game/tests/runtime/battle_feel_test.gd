@@ -35,7 +35,6 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_departed_falls()
 	await _test_scene_input(tree)
 	await _test_end_skip(tree)
-	_test_card(tree)
 	BattlePace.speed = BattlePace.Speed.NORMAL
 	BattlePace.hit_flash = true
 	TestFeel.restore()
@@ -200,34 +199,33 @@ func _test_scene_input(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	var showing: bool = not _ui._line_queue.is_empty() or not _ui.scene_show._tweens.is_empty()
 	_check(showing, "the beat's lines are still being told, the figures moving (%d lines queued, %d figures in a show)" % [_ui._line_queue.size(), _ui.scene_show._tweens.size()])
-	# 战斗观感 B: while the beat is told the panel has given way — the title and the hints faded,
-	# the camera near; the action panel stays where it is (owner 2026-12-04), its buttons the rule's.
-	var panel_home: float = _ui.action_panel.position.y
+	# 战斗界面重做: while the beat is told the interface has given way — the tiles sunk out of the
+	# fighters' way, the marks on the scene quiet, the camera near; the tiles' buttons stay the rule's.
 	# (Its own _process, the frame after the signal.)
 	await tree.process_frame
 	await tree.process_frame
-	_check(_ui.given_way() and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui.action_panel.modulate.a, 1.0) and is_zero_approx(_ui._head.modulate.a) and is_zero_approx(_ui.target_hints.modulate.a) and _ui.opening.near(), "told: the title and hints gave way, the panel where it was (%.0f / %.0f), the camera near" % [_ui.action_panel.position.y, panel_home])
-	# 节拍填格: pressed on the panel, the beat fills its slot at once — the input never waits on it.
+	_check(_ui.given_way() and is_equal_approx(_ui.hud._way, 1.0) and _ui.hud.under.quiet and _ui.opening.near(), "told: the tiles sank out of the way (%.2f), the camera near" % _ui.hud._way)
+	# 飞牌盖印: pressed, the beat fills its slot at once — the input never waits on it.
 	_check(_coordinator.waiting_for_player(), "waiting on the next beat while the first is told (%d lines queued)" % _ui._line_queue.size())
 	_ui._choose_move(cheap)
-	_check(_coordinator.player_choice() == cheap and _ui.action_panel.chips.pending_count() == 1 and _ui.action_panel.beat_fill.playing(), "and the next beat is taken all the same, its slot filling at once: the input is never locked (choice %s, held %d)" % [_coordinator.player_choice(), _ui.action_panel.chips.pending_count()])
-	# The last beat resolves the next frame and closes the round; the strip waits for the fill.
+	_check(_coordinator.player_choice() == cheap and _ui.hud.mine.pending_count() == 1 and _ui.hud.filling(), "and the next beat is taken all the same, its slot filling at once: the input is never locked (choice %s, held %d)" % [_coordinator.player_choice(), _ui.hud.mine.pending_count()])
+	# The last beat resolves the next frame and closes the round; the plate's beats wait for the tile.
 	for frame: int in 3:
 		await tree.process_frame
 	_ui.refresh_projection()
-	_check(_ui.action_panel.beat_fill.playing() and _ui.action_panel.chips.frozen() and _ui.action_panel.chips.pending_count() == 1, "a few frames on, the fill still plays over its slot (playing %s, frozen %s, held %d)" % [_ui.action_panel.beat_fill.playing(), _ui.action_panel.chips.frozen(), _ui.action_panel.chips.pending_count()])
-	await tree.create_timer(GameContent.catalog().pacing().feel.beat_fill_seconds + 0.15).timeout
+	_check(_ui.hud.filling() and _ui.hud.mine.pending_count() == 1, "a few frames on, the tile still flies to its slot (flying %s, held %d)" % [_ui.hud.filling(), _ui.hud.mine.pending_count()])
+	await tree.create_timer(BattleHud.flight_seconds() + 0.15).timeout
 	_ui.refresh_projection()
-	_check(not _ui.action_panel.beat_fill.playing() and not _ui.action_panel.chips.frozen(), "full: the strip takes the fight's record again")
+	_check(not _ui.hud.filling(), "landed: the plate takes the fight's record again")
 	# The suite runs the fight's clock itself: once the beat is resolved its slot is the record's.
 	_coordinator.advance_scheduler(1.0)
 	_ui.refresh_projection()
-	_check(_ui.action_panel.chips.pending_count() == 0, "the beat resolved: nothing held")
+	_check(_ui.hud.mine.pending_count() == 0, "the beat resolved: nothing held")
 	await tree.create_timer(1.5).timeout
 	_ui.refresh_projection()
 	_check(map.runtime_body_for_character(trainee.character_id).global_position == body_before, "the 2D body never moved: the show moved the model only")
 	await tree.process_frame
-	_check(not _ui.given_way() and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui._head.modulate.a, 1.0) and is_equal_approx(_ui.target_hints.modulate.a, 1.0) and not _ui.opening.near(), "told and the player asked again: the title and hints are back, the camera on the whole ring")
+	_check(not _ui.given_way() and is_zero_approx(_ui.hud._way) and not _ui.hud.under.quiet and not _ui.opening.near(), "told and the player asked again: the tiles are back (%.2f), the camera on the whole ring" % _ui.hud._way)
 	_check(_ui.sounds.played_kinds().has(BattleSounds.CLAPPER), "the clap of the beats played: %s" % [_ui.sounds.played_kinds()])
 	# The fight ends as the end hold's does (TEST-ONLY: the trainee falls to the next blow).
 	trainee.character_state.vitality = CharacterResourceState.new(1, 1, 100000)
@@ -271,7 +269,7 @@ func _test_scene_input(tree: SceneTree) -> void:
 		await tree.create_timer(0.6).timeout
 		_check(is_zero_approx(float(figure.get("limp"))), "awake: up again (%.2f)" % float(figure.get("limp")))
 	_check(not _ui._holding() and _ui.scene_show.view == null and is_equal_approx(view.zoom(), 1.0), "the hold over: the show is over, the camera back (holding %s, zoom %.2f)" % [_ui._holding(), view.zoom()])
-	_check(not _ui.action_panel.beat_fill.playing() and _ui.action_panel.chips.pending_count() == 0, "no fill left playing, nothing held")
+	_check(not _ui.hud.filling() and _ui.hud.mine.pending_count() == 0, "no tile left flying, nothing held")
 	_player.state.progression.combat_experience = 100
 	BattlePace.manual_turns = manual_before
 	TestFeel.restore()
@@ -367,14 +365,13 @@ func _test_end_hold(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	_check(not _coordinator.has_active_encounter() and _ui._holding() and _ui.visible and _session.world_time_held(), "over: the panel holds, the world held")
 	_check(_session.shared_ui().log_lines().size() == lines_before, "no result yet")
-	# DECISIONS「战斗演出」: once the last lines are told, the 胜 stamp over the cards and the
-	# 亡 on the trainee's card (killed by the last blow, after the cards' last refresh).
+	# DECISIONS「战斗演出」: once the last lines are told, the 胜 stamp over the fight and the
+	# trainee's plate at what the last blow left (killed by it, after the last look at the fight).
 	_ui._hold_left = 0.1 # TEST-ONLY: as if the last lines took most of the hold to drain
 	_ui._tell_lines(5.0)
-	var fallen: Array[String] = []
-	for card: BattleParticipantCard in _ui._cards:
-		fallen.append(card.fallen_text())
-	_check(_ui.end_stamp.visible and _ui.end_stamp.text == "胜" and fallen == ["", "亡"], "the end hold: 胜 over the cards, 亡 on the trainee's: %s '%s'" % [fallen, _ui.end_stamp.text])
+	var fallen: Array[String] = [_ui._final_fallen(_player.character_id), _ui._final_fallen(trainee.character_id)]
+	var left: BattleResourceProjection = _ui.hud.theirs._vital()
+	_check(_ui.end_stamp.visible and _ui.end_stamp.text == "胜" and fallen == ["", "亡"] and left.current <= 0, "the end hold: 胜 over the fight, the trainee dead, the plate's bar empty: %s '%s' %d" % [fallen, _ui.end_stamp.text, left.current])
 	# The stamp's 0.6 s, and a moment after it for the autosave's capture on a still picture
 	# (DECISIONS「等待的量」; review fix X).
 	_check(is_equal_approx(_ui._hold_left, 0.6 + BattlePresentationController.STILL_TAIL_SECONDS), "the stamp keeps its 0.6 s of the hold when the lines drained most of it: %.2f" % _ui._hold_left)
@@ -440,26 +437,6 @@ func _test_end_skip(tree: SceneTree) -> void:
 	await tree.process_frame
 
 
-## A card's 气 bar moves to a lower value and the card flashes; without 受击闪红 it does not.
-func _test_card(tree: SceneTree) -> void:
-	TestFeel.use()
-	var card := BattleParticipantCard.new()
-	tree.root.add_child(card)
-	card._vitality.max_value = 100
-	card._show_vitality(&"a", 100)
-	card._show_vitality(&"a", 60)
-	_check(card.vitality_shown() > 60.0 and card.self_modulate != Color.WHITE, "the bar on its way down, the card red")
-	BattlePace.hit_flash = false
-	card.self_modulate = Color.WHITE
-	card._show_vitality(&"a", 30)
-	_check(card.self_modulate == Color.WHITE, "受击闪红 off: no flash")
-	BattlePace.hit_flash = true
-	card._show_vitality(&"b", 10)
-	_check(card.vitality_shown() == 10.0, "someone else on the card: at once")
-	card.free()
-	TestFeel.restore()
-
-
 ## How many of the view's things on the ground are a figure lying dressed (a fresh corpse).
 static func _lying(view: WorldVoxelView) -> int:
 	var count: int = 0
@@ -510,7 +487,7 @@ func _test_departed_falls() -> void:
 		CombatLifecycleAnnouncement.new(&"home", CombatLifecycleAnnouncement.REVIVE),
 		CombatLifecycleAnnouncement.new(&"lost", CombatLifecycleAnnouncement.DEAD),
 	])
-	_check(_ui._final_fallen(&"kept") == BattleCardStage.STAMP_UNCONSCIOUS and _ui._final_fallen(&"lost") == BattleCardStage.STAMP_DEAD, "kept down and killed stay distinct after departure")
+	_check(_ui._final_fallen(&"kept") == BattleWords.STAMP_UNCONSCIOUS and _ui._final_fallen(&"lost") == BattleWords.STAMP_DEAD, "kept down and killed stay distinct after departure")
 	_ui._final_cards = true
 	var hit := BattleNarrationLine.new("hit", 9).with_blow(&"foe", &"home", "", CombatAttackResult.Outcome.HIT, 0)
 	_check(not _ui._fatal(hit) and _ui._final_fallen(&"home").is_empty(), "damage followed by dismissal is not a felling blow")

@@ -421,9 +421,7 @@ func _walks() -> bool:
 
 ## The guide's target has the focus (a confirm then presses it, nothing else).
 func _focus_on_target() -> bool:
-	var control: Control = _targets.control_of(_current)
-	var focused: Control = get_viewport().gui_get_focus_owner()
-	return control != null and focused != null and (focused == control or control.is_ancestor_of(focused))
+	return _targets.holds(_current, get_viewport().gui_get_focus_owner())
 
 
 ## keeps_focus: a press that took the focus out of the target gives it back where it was there
@@ -438,7 +436,7 @@ func _keep_focus() -> void:
 		_kept = weakref(get_viewport().gui_get_focus_owner())
 		return
 	var kept: Control = FocusNav.held(_kept)
-	if kept == null or not FocusNav.can_focus(kept) or not (kept == control or control.is_ancestor_of(kept)):
+	if kept == null or not FocusNav.can_focus(kept) or not _targets.holds(_current, kept):
 		kept = FocusNav.first_focusable(control, true)
 	FocusNav.give(kept)
 
@@ -477,6 +475,10 @@ func _place_guide(rect: Rect2) -> void:
 	var frame: Rect2 = _ui.frame_rect()
 	if frame.has_area() and frame.encloses(rect) and Rect2(place, size).intersects(frame) and frame.position.y - view.position.y >= size.y:
 		place.y = view.position.y
+	# Over a fight the words stand beside what they speak of (the seal over the foe's head), to
+	# whichever side is nearer and has the room.
+	if _current != null and _fight.on():
+		place = beside(place, size, _fight.reads(_current.target), view)
 	_card.position = place.round()
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
@@ -489,6 +491,19 @@ func _place_guide(rect: Rect2) -> void:
 	if taken.any(func(other: Rect2) -> bool: return other.has_area() and other.intersects(Rect2(chip, _chip.size).grow(CARD_GAP / 2.0))):
 		chip.y = view.position.y
 	_chip.position = chip.round()
+
+
+## Where words of `size` at `place` stand so that `read` (what they speak of; empty: nothing)
+## stays seen: to its nearer side that has the room in `view`, else where they were.
+static func beside(place: Vector2, size: Vector2, read: Rect2, view: Rect2) -> Vector2:
+	if not read.has_area() or not Rect2(place, size).intersects(read.grow(CARD_GAP)):
+		return place
+	var sides: Array[float] = [read.position.x - CARD_GAP - size.x, read.end.x + CARD_GAP]
+	sides.sort_custom(func(a: float, b: float) -> bool: return absf(a - place.x) < absf(b - place.x))
+	for x: float in sides:
+		if x >= view.position.x and x + size.x <= view.end.x:
+			return Vector2(x, place.y)
+	return place
 
 
 ## The bottom right; over the dialogue box (and the speaker's bust on it) while it shows.

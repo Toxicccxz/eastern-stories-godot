@@ -1,7 +1,7 @@
 class_name BattleHudLayer
 extends BattleHudPaint
 
-## 战斗界面重做 包 2: what the picture interface draws on the scene itself, in two sheets.
+## 战斗界面重做: what the fight's interface draws on the scene itself, in two sheets.
 ## UNDER the plates and the deck: the ink that falls from the top and rises from the foot so
 ## the row reads on any map, the red edges when the player is hurt, the mode's word on a red
 ## stroke with the round's number, the foe's 起手印 over its head (what it is about to do; the

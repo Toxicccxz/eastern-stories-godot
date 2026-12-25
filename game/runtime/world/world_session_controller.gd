@@ -1907,6 +1907,17 @@ func active_map() -> WorldResidentMapController:
 	return _resident_maps.get(_active_map_id)
 
 
+## A gang is about to fall on the player where they stand (WorldMapStaging.fight_nears()): the
+## scene's picture stays until the fight takes the screen. Asked by the interface every frame a
+## scene's bars are up, so it answers false for a session not begun or a map already freed.
+func fight_nears() -> bool:
+	var value: Variant = _resident_maps.get(_active_map_id)
+	if not _initialized or not is_instance_valid(value):
+		return false
+	var map: WorldMapController = value as WorldMapController
+	return map != null and map.staging != null and map.staging.fight_nears()
+
+
 func resident_map(map_id: StringName) -> WorldResidentMapController:
 	return _resident_maps.get(map_id)
 

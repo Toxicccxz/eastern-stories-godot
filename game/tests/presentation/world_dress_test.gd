@@ -30,32 +30,21 @@ func run_all(tree: SceneTree) -> Dictionary:
 	return {"assertions": assertions, "failures": failures}
 
 
-## 界面重做 4: the battle panel in the same theme (its own BattleVisualTheme gone): the cards
-## square slabs with the lantern for the target, the move and stance held in lacquer, 自动 a
-## chip, a risky action asked in dark lacquer.
+## 界面重做 4: the battle's interface in the same theme (no BattleVisualTheme of its own): its
+## worded buttons strokes of the interface's brush, a risky order asked in dark lacquer, its
+## colours the palette's.
 func _test_battle(tree: SceneTree) -> void:
 	check(not ResourceLoader.exists("res://presentation/battle/battle_visual_theme.gd"), "no battle theme of its own")
-	var card := BattleParticipantCard.new()
-	tree.root.add_child(card)
+	var hud := BattleHud.new()
+	hud.theme = GameTheme.shared()
+	tree.root.add_child(hud)
 	await tree.process_frame
-	check(BattleParticipantCard.GOLD == UiPalette.LANTERN and card._current_border.border_color == UiPalette.LANTERN, "the target's edge is the lantern")
-	check(card._ordinary_border.corner_radius_top_left == 0 and card._ordinary_border.border_width_bottom > card._ordinary_border.border_width_top, "a card is a square slab, thicker below")
-	card.queue_free()
-	var panel := BattleActionPanel.new()
-	tree.root.add_child(panel)
-	await tree.process_frame
-	check(panel.stance_buttons.values().all(func(button: Button) -> bool: return button.theme_type_variation == &"ToggleButton") and panel.manual_button.theme_type_variation == &"ChipButton", "the stances are toggles, 自动 a chip")
-	panel.confirm_text = func(_id: StringName) -> PackedStringArray: return PackedStringArray(["天邪虎啸会让所有人对你下杀手。", "确定"])
-	panel._action_pressed(&"roar")
-	check(panel.is_asking() and panel.prompt.confirm_button.theme_type_variation == &"DangerButton", "a risky action is asked in dark lacquer")
-	var move := BattleMovePlaque.new()
-	move.disabled = true
-	BattleActionPanel._show_chosen(move, true)
-	check(move._body_colour() == UiPalette.LACQUER, "the chosen move keeps its lacquer while the round greys the row")
-	BattleActionPanel._show_chosen(move, false)
-	check(move._body_colour() != UiPalette.LACQUER, "the others do not")
-	move.free()
-	panel.queue_free()
+	check(hud.finish_button.get_theme_stylebox("normal") is BrushBox and hud.spare_button.get_theme_stylebox("hover") is BrushBox, "了结 / 放过 are strokes of the brush every screen's buttons are")
+	check(BattleHudPaint.INK == UiPalette.STROKE_DEEP, "the interface's ink is the palette's")
+	hud.deck.confirm_text = func(_id: StringName) -> PackedStringArray: return PackedStringArray(["天邪虎啸会让所有人对你下杀手。", "确定"])
+	hud.deck.choose_action(&"roar")
+	check(hud.deck.is_asking() and hud.deck.prompt.confirm_button.theme_type_variation == &"DangerButton", "a risky action is asked in dark lacquer")
+	hud.queue_free()
 	await tree.process_frame
 
 

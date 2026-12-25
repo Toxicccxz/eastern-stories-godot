@@ -4,8 +4,7 @@ extends RefCounted
 ## What 连战 (CombatBattleFlow) is at, in words: the stamp's word (交锋 / 候招 / 危机 / 得拍 …), the
 ## sentence beside it, whether it is an alarm, whether the stop is about something (a plain hint
 ## is not: the stamp's word says as much), and the art it reminds of when that alone is what it
-## says. One reading for whoever shows it — the old panel's bar (BattleFlowBar) and the picture
-## interface's seal beside 「战」 (BattleHudDeck) — so the two never tell a stop differently.
+## says. One reading for whoever shows it (the seal beside 「战」, BattleHudDeck).
 
 ## `flow.reason`, or RUNNING / SETTLING / WAITING when the fight is not stopped for a reason.
 const RUNNING: StringName = &"running"

@@ -105,7 +105,7 @@ var _stage_tween: Tween
 ## 战斗观感 A (DECISIONS「战斗观感 A」): figures shown somewhere other than their bodies (at their
 ## places in a fight's formation): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
 ## and that place by `placed_blend` (0 at its body, 1 there), facing that way while placed; while any
-## is placed, no name over a head (战斗演出 E: the battle's name plates stand for the placed ones) and
+## is placed, no name over a head (the fight's interface names the placed ones) and
 ## nothing on the floor is named (the map is the backdrop then). The body, its collision and
 ## everything saved stay where they are.
 var _placed: Dictionary[StringName, Array] = {}

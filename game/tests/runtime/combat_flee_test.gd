@@ -219,10 +219,15 @@ func _flee_input(tree: SceneTree) -> void:
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	var ui: BattlePresentationController = session.get_node("BattlePresentationLayer/BattleSurface")
 	await _settle(tree)
-	var button: Button = ui.action_panel.first_action_button()
-	_check(button != null and button.text == "逃跑", "registry/catalog Flee button")
+	# 逃跑 stands behind 「…」 and asks first (DECISIONS「战斗界面 · 图画」).
+	var deck: BattleHudDeck = ui.hud.deck
+	var button: Button = deck.action_buttons.get(FLEE)
+	_check(button != null and button.text == "逃跑" and not button.is_visible_in_tree() and deck.first_action_button() != button, "registry/catalog Flee word, behind 「…」")
+	await _click(tree, deck.more_button)
 	await _click(tree, button)
-	_check(encounter.queued_player_action() != null and coordinator.last_completion() == null, "a click queues, never completes synchronously")
+	_check(deck.is_asking() and encounter.queued_player_action() == null and deck.prompt.message.text == BattlePresentationController.FLEE_QUESTION, "a click on 逃跑 asks first: nothing queued yet")
+	await _click(tree, deck.prompt.confirm_button)
+	_check(encounter.queued_player_action() != null and coordinator.last_completion() == null, "the answer queues, never completes synchronously")
 	_check(session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).selected_interaction_target() == null, "a click does not leak world selection")
 	if encounter.queued_player_action() == null:
 		shell.free()
@@ -230,7 +235,7 @@ func _flee_input(tree: SceneTree) -> void:
 		tree.root.content_scale_size = original_scale
 		return
 	var saved_request: StringName = encounter.queued_player_action().request.request_id
-	await _click(tree, ui.log_button)
+	await _click(tree, deck.log_button)
 	await _press(tree, KEY_BACKSPACE)
 	_check(not ui.log_panel.visible and not tree.paused and ui.visible, "返回 (Backspace) closes the log first, not Flee")
 	await _press(tree, KEY_ESCAPE)
@@ -240,17 +245,27 @@ func _flee_input(tree: SceneTree) -> void:
 	await _click(tree, shell.resume_button)
 	_check(not tree.paused and encounter.queued_player_action().request.request_id == saved_request and coordinator.active_scheduler().logical_cycle == 0, "explicit Resume keeps same request without catch-up")
 	coordinator.cancel_player_action(encounter.queued_player_action().request.request_id)
-	button.grab_focus() # Focus setup; actual semantic input below.
-	await _key(tree, KEY_ENTER, true)
-	await _key(tree, KEY_ENTER, false)
+	# The keys: 「…」, its first word (逃跑), then 「逃跑」 of the question (the focus waits on 取消).
+	deck.more_button.grab_focus() # Focus setup; actual semantic input below.
+	for step: int in 3:
+		if step == 2:
+			_check(deck.is_asking() and encounter.queued_player_action() == null, "the keys' 逃跑 asks first too")
+			deck.prompt.confirm_button.grab_focus()
+		await _key(tree, KEY_ENTER, true)
+		await _key(tree, KEY_ENTER, false)
 	_check(encounter.queued_player_action() != null, "keyboard accept uses same action")
 	coordinator.cancel_player_action(encounter.queued_player_action().request.request_id)
-	for pressed: bool in [true, false]:
-		var event := InputEventJoypadButton.new()
-		event.button_index = JOY_BUTTON_A
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _settle(tree, 2)
+	await _settle(tree, 2)
+	deck.more_button.grab_focus()
+	for step: int in 3:
+		if step == 2:
+			deck.prompt.confirm_button.grab_focus()
+		for pressed: bool in [true, false]:
+			var event := InputEventJoypadButton.new()
+			event.button_index = JOY_BUTTON_A
+			event.pressed = pressed
+			Input.parse_input_event(event)
+			await _settle(tree, 2)
 	_check(encounter.queued_player_action() != null, "controller accept uses same Flee queue")
 	coordinator.advance_scheduler(0)
 	await _settle(tree)
