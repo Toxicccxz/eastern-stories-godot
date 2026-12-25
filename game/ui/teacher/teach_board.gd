@@ -528,7 +528,7 @@ func way(tile: Tile) -> String:
 
 ## Whether `way` only carries `why` (a sentence, with or without its full stop) once more.
 static func says_again(way: String, why: String) -> bool:
-	var said: String = why.strip_edges().trim_suffix("。").trim_suffix(".")
+	var said: String = why.strip_edges().trim_suffix("。").trim_suffix(".") # NO_TRANSLATE
 	return not said.is_empty() and way.contains(said)
 
 
