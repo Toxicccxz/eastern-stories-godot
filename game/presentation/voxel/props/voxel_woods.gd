@@ -1667,6 +1667,7 @@ func _notice_post(w: float) -> void:
 		# `blur` (road3.c: 模糊的字迹): the letters nearly gone into the wood.
 		title.modulate = Color("3a2a1e",0.55 if data.get("blur",false) else 1.0)
 		title.outline_size = 0
+		VoxelLettering.lay(title,Vector2(maxf(w,0.9)-0.14,0.5))
 		root.add_child(title)
 
 ## Low tilled rows in the field beyond a cut-away building. Each ridge

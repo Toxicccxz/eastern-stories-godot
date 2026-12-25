@@ -720,6 +720,7 @@ func _cart(w: float, d: float) -> void:
 		title.font_size = 56
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","f1e3bd")))
+		VoxelLettering.lay(title,Vector2(0.62,0.58))
 		cloth.add_child(title)
 		if ambience != null:
 			ambience.flutter(cloth,root.position.x)
@@ -922,6 +923,7 @@ func _coach(w: float, d: float) -> void:
 		title.font_size = 40
 		title.outline_size = 0
 		title.modulate = Color("f1e3bd")
+		VoxelLettering.lay(title,Vector2(0.56,0.35))
 		pennant.add_child(title)
 	if ambience != null:
 		ambience.flutter(pennant,root.position.x)
@@ -1260,12 +1262,10 @@ func _gateway(w: float, d: float) -> void:
 		title.text = TranslationServer.translate(String(data["text"]))
 		title.position = plaque+Vector3.BACK*0.05
 		title.font_size = 56
-		title.pixel_size = 0.008
-		if swept:
-			var wide := ThemeDB.fallback_font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.font_size).x
-			title.pixel_size = minf(0.0108,span*0.93/maxf(1.0,wide))
+		title.pixel_size = 0.0108 if swept else 0.008
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","ece6d6" if stone else "e6c66e")))
+		VoxelLettering.lay(title,Vector2(span*0.93,0.72 if swept else 0.56))
 		root.add_child(title)
 		var back := title.duplicate() as Label3D
 		back.position.z = plaque.z-0.23 if swept else -0.25
@@ -1445,6 +1445,7 @@ func _boundary_stone(w: float, d: float) -> void:
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","9b2f25")))
+		VoxelLettering.lay(title,Vector2(w*0.56,1.16),true)
 		root.add_child(title)
 
 ## A string of paper lanterns slung between two points (`points`: [[x, y, height], ...] px and
@@ -1928,9 +1929,10 @@ func _awning_sign(joint: Vector3, pole: String) -> void:
 	title.text = TranslationServer.translate(String(data["text"]))
 	title.position = Vector3(0,-0.674,0.031)
 	title.font_size = 56
-	title.pixel_size = 0.015/maxf(1.0,title.text.length()*0.58)
+	title.pixel_size = 0.015
 	title.outline_size = 0
 	title.modulate = Color("37291c")
+	VoxelLettering.lay(title,Vector2(0.96,0.94))
 	flag.add_child(title)
 	if ambience!=null:
 		ambience.flutter(flag,root.position.x*0.7+root.position.z*0.3)
