@@ -44,6 +44,7 @@ const FREE_SIGNS: Array[StringName] = [
 	&"sign:order.choose", &"sign:order.flee", &"sign:order.surrender", &"sign:order.finish", &"sign:order.spare",
 	&"sign:order.log", &"sign:order.more", &"sign:order.names", &"sign:order.attack",
 	&"sign:reason.alarm", &"sign:reason.chance",
+	&"sign:state.down", &"sign:state.dead",
 ]
 
 ## Colours no two of which can be mistaken, to see which ink a dot took.

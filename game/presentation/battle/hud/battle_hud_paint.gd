@@ -308,8 +308,7 @@ func verdict_stamp(c: Vector2, verdict: int, side: float, px: int, turn: float =
 	draw_rect(Rect2(-side * 0.5, -side * 0.5, side, side), Color(fill, fade))
 	draw_rect(Rect2(-side * 0.5 + 3.0, -side * 0.5 + 3.0, side - 6.0, side - 6.0), Color(LIGHT, 0.55 * fade), false, 1.0 if side < 60.0 else 2.0)
 	if worded():
-		# TRANSLATORS: the one-character seal where the player's move beats the other's (克) or is beaten by it (怕).
-		var words: String = TranslationServer.translate("克") if verdict > 0 else TranslationServer.translate("怕")
+		var words: String = BattleWords.verdict_word(verdict)
 		var wide: float = pf.get_string_size(words, L, -1, px).x
 		draw_string(pf, Vector2(roundf(-wide * 0.5), roundf(px * 0.36)), words, L, -1, px, Color(LIGHT, fade))
 	else:

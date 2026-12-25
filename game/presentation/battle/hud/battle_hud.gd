@@ -4,7 +4,8 @@ extends Control
 ## 战斗界面重做 包 2 (单挑): the picture interface of a fight, built beside the old panels and
 ## shown in their place while BattleFace.picture() is on (development builds only until the
 ## group fights are done: 计划九). Two plates at the top (the player's, the one fought), the
-## deck at the foot, two sheets on the scene (BattleHudLayer). The controller presents it from
+## deck at the foot, two sheets on the scene (BattleHudLayer) and, when more than two fight,
+## the others' bars and faces between them (BattleHudCrowd). The controller presents it from
 ## the projection the old panels read and takes its orders by the same handlers.
 ##
 ## Words stand in five places only (计划一): the pointed thing's name and its slip, the names
@@ -13,24 +14,32 @@ extends Control
 
 signal finish_requested(participant_id: StringName)
 signal spare_requested(participant_id: StringName)
+## One of the other side was clicked (群战): the controller's to make the target, or to bring
+## their choice to the plate.
+signal target_requested(participant_id: StringName)
 
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const CANVAS := BattleHudPaint.CANVAS
 ## The report's line on the deck's canvas (it goes down with the tiles as they sink).
 const REPORT_BOX := Rect2(260, 536, 760, 30)
 const REPORT_STAYS: float = 4.0
 ## How far the tiles have sunk when the seal over the head and a stop's marks go away.
 const QUIET_FROM: float = 0.3
+const HINTS_WIDE: float = 320.0
 
 var mine: BattleHudPlate
 var theirs: BattleHudPlate
 var deck: BattleHudDeck
 var under: BattleHudLayer
+var crowd: BattleHudCrowd
 var over: BattleHudLayer
 var card: BattleMoveCard
 var report: RichTextLabel
 var downed: PanelContainer
 var finish_button: Button
 var spare_button: Button
+## 群战: the keys that step the target, under the other's plate (the controller gives them).
+var target_hints: InputHintRow
 ## Whether 了结 / 放过 take the confirm key now (the controller sets it each frame).
 var confirm_ready: bool = true
 var now: float = 0.0
@@ -41,6 +50,9 @@ var view_of: Callable
 var portrait_of: Callable
 ## The fight's own names of the moves over the heads: the 起手印 gives way to one over its head.
 var titles: BattleMoveTitles
+## The one of the other side the controller wants on the right plate (one held for 了结 / 放过
+## before the target: BattlePresentationController._foe_shown()); &"": the plate's own rule.
+var foe_wanted: StringName = &""
 var _projection: BattlePresentationProjection
 var _flow: CombatBattleFlow
 var _foe_id: StringName = &""
@@ -65,6 +77,11 @@ func _init() -> void:
 	under = BattleHudLayer.new()
 	under.name = "Under"
 	add_child(under)
+	crowd = BattleHudCrowd.new()
+	crowd.head_of = _seated_head
+	crowd.feet_of = _feet_of
+	crowd.target_requested.connect(func(id: StringName) -> void: target_requested.emit(id))
+	add_child(crowd)
 	_seal_tip = BattleHudPlate.Tip.new()
 	_seal_tip.name = "IntentTip"
 	_seal_tip.visible = false
@@ -98,6 +115,11 @@ func _init() -> void:
 	over.over = true
 	add_child(over)
 	_build_downed()
+	target_hints = InputHintRow.new()
+	target_hints.name = "TargetHints"
+	target_hints.alignment = FlowContainer.ALIGNMENT_END
+	target_hints.size = Vector2(HINTS_WIDE, 28.0)
+	add_child(target_hints)
 	card = BattleMoveCard.new()
 	card.name = "MoveSlip"
 	add_child(card)
@@ -124,8 +146,10 @@ func layout() -> void:
 	for sheet: BattleHudLayer in [under, over]:
 		sheet.k = k
 		sheet.canvas_at = Vector2(middle, 0.0)
+	crowd.k = k
 	report.scale = Vector2(k, k)
 	downed.scale = Vector2(k, k)
+	target_hints.scale = Vector2(k, k)
 	_place_report()
 	_place_downed()
 
@@ -177,13 +201,15 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 	over.flight = flight_seconds()
 	_present_seal(foe)
 	_present_downed(foe)
+	var queued: CombatQueuedAction = p.queued_action()
+	crowd.present(p, _foe_id, &"" if queued == null else queued.resolved_target_id, _face_of)
 	_fly_spent(p)
 
 
-## The one the right plate shows: the one aimed at, else the one the first blow would go to,
-## else whoever of the other side is there.
+## The one the right plate shows: the one the controller wants there, else the one aimed at,
+## else the one the first blow would go to, else whoever of the other side is there.
 func _foe_of(p: BattlePresentationProjection) -> BattleParticipantProjection:
-	for id: StringName in [p.focused_target_id, p.opening_target_id, _foe_id]:
+	for id: StringName in [foe_wanted, p.focused_target_id, p.opening_target_id, _foe_id]:
 		var value: BattleParticipantProjection = p.participant(id) if not id.is_empty() else null
 		if value != null and value.hostile_to_player:
 			return value
@@ -247,56 +273,40 @@ func _present_marks(told: BattleFlowReason) -> void:
 	deck.lit_ids = lit
 
 
+## Whether `value` is out of the fight for now: fallen, dead, or held for the player's choice.
+static func is_down(value: BattleParticipantProjection) -> bool:
+	return value == null or value.knockout != null or value.life_status in [CombatSliceLifeStatus.Value.DEAD, CombatSliceLifeStatus.Value.UNCONSCIOUS] or value.threshold in [CharacterState.LifeThreshold.DEAD, CharacterState.LifeThreshold.UNCONSCIOUS]
+
+
+## The seal of what `foe` (one with a plan) does next: [key, word, sign, tint] — `key` names
+## it (a change turns the seal over), the word for the languages written in them, the sign for
+## the others and for a move not read.
+static func seal_face(foe: BattleParticipantProjection) -> Array:
+	if foe.holds_next():
+		return ["hold", BattleWords.plan_word(foe), &"sign:order.hold", BattleHudPaint.bright(CombatMoveTags.NONE)]
+	if foe.beat_plan_tags[0].is_empty() and not foe.telegraph.is_empty():
+		return ["special:" + foe.telegraph, BattleWords.plan_word(foe), &"sign:order.charge", BattleHudPaint.bright(BattleHudPaint.PERFORM)]
+	if foe.next_move_guard:
+		return ["guard", BattleWords.plan_word(foe), &"sign:stance.guard", BattleHudPaint.bright(CombatMoveTags.GUARD)]
+	if not foe.next_move_known:
+		return ["?", "", BattlePictures.unread_sign(), BattleHudPaint.bright(CombatMoveTags.NONE)]
+	var tag: StringName = foe.beat_plan_tags[0]
+	return [String(tag), BattleWords.plan_word(foe), BattlePictures.tag_sign(tag), BattleHudPaint.bright(tag)]
+
+
 ## What the one fought is about to do, for the seal over its head and what it says when
-## pointed at (the old banner's 起手 line and its hover).
+## pointed at (BattleWords': the old card's 起手 line and its hover, sentence for sentence).
 func _present_seal(foe: BattleParticipantProjection) -> void:
-	var down: bool = foe == null or foe.knockout != null or foe.life_status in [CombatSliceLifeStatus.Value.DEAD, CombatSliceLifeStatus.Value.UNCONSCIOUS] or foe.threshold in [CharacterState.LifeThreshold.DEAD, CharacterState.LifeThreshold.UNCONSCIOUS]
-	under.seal_wanted = not down and not foe.beat_plan_tags.is_empty()
+	under.seal_wanted = not is_down(foe) and not foe.beat_plan_tags.is_empty()
 	_seal_tip.tooltip_text = ""
 	if not under.seal_wanted:
 		return
-	var lines := PackedStringArray()
-	if BattleParticipantCard.holds_next(foe):
-		under.seal_key = "hold"
-		under.seal_word = tr("按")
-		under.seal_sign = &"sign:order.hold"
-		under.seal_tint = BattleHudPaint.bright(CombatMoveTags.NONE)
-		lines.append(tr("起手：按刀"))
-		lines.append(tr("按刀：这一拍不出刀，下一回合多出一拍。"))
-	elif foe.beat_plan_tags[0].is_empty() and not foe.telegraph.is_empty():
-		var named: String = CombatActionDefinition.name_in(foe.telegraph)
-		under.seal_key = "special:" + foe.telegraph
-		under.seal_word = named.left(1) if not named.is_empty() else tr("绝")
-		under.seal_sign = &"sign:order.charge"
-		under.seal_tint = BattleHudPaint.bright(BattleHudPaint.PERFORM)
-	elif foe.next_move_guard:
-		under.seal_key = "guard"
-		under.seal_word = tr("守")
-		under.seal_sign = &"sign:stance.guard"
-		under.seal_tint = BattleHudPaint.bright(CombatMoveTags.GUARD)
-		lines.append(tr("起手：守势"))
-		lines.append(tr("守势：它在等你打空，打空了就反击。"))
-	elif not foe.next_move_known:
-		under.seal_key = "?"
-		under.seal_word = ""
-		under.seal_sign = BattlePictures.unread_sign()
-		under.seal_tint = BattleHudPaint.bright(CombatMoveTags.NONE)
-		lines.append(tr("起手：？"))
-		lines.append(tr("还没看熟这一招。"))
-	else:
-		var tag: StringName = foe.beat_plan_tags[0]
-		under.seal_key = String(tag)
-		under.seal_word = CombatMoveTags.label(tag)
-		under.seal_sign = BattlePictures.tag_sign(tag)
-		under.seal_tint = BattleHudPaint.bright(tag)
-		lines.append(tr("起手：%s") % CombatMoveTags.label(tag))
-		lines.append(CombatMoveTags.description(tag))
-		var weakness: StringName = MoveRecognition.weakness(tag)
-		if not weakness.is_empty():
-			lines.append(tr("破绽：{tag}招可破。").format({"tag": CombatMoveTags.label(weakness)}))
-	if not foe.telegraph.is_empty():
-		lines.append(tr("要出 {move}").format({"move": foe.telegraph}))
-	_seal_tip.tooltip_text = "\n".join(lines)
+	var face: Array = seal_face(foe)
+	under.seal_key = face[0]
+	under.seal_word = face[1]
+	under.seal_sign = face[2]
+	under.seal_tint = face[3]
+	_seal_tip.tooltip_text = "\n".join(BattleWords.intent_lines(foe))
 
 
 ## How long a pressed tile takes to its beat (0: none — the feel's beat fill is off).
@@ -375,7 +385,9 @@ func on_contact(line: BattleNarrationLine) -> void:
 	if line.target_id == _projection.player_id:
 		mine.struck()
 		under.hurt()
-	elif line.target_id == _foe_id:
+		return
+	crowd.struck(line.target_id)
+	if line.target_id == _foe_id:
 		theirs.struck()
 		if line.actor_id == _projection.player_id and line.ring > 0 and under.head_shown and _my_head != null:
 			over.slam((under.head + (_my_head as Vector2)) * 0.5 + Vector2(0, 46.0) * k)
@@ -414,6 +426,8 @@ func _process(delta: float) -> void:
 	under.tick(now, delta)
 	mine.tick(now, delta)
 	theirs.tick(now, delta)
+	crowd.quiet = under.quiet
+	crowd.tick(now, delta)
 	deck.tick(now, delta)
 	over.tick(now, delta)
 	var telling: bool = _way > 0.05 or now - _told_at < REPORT_STAYS
@@ -422,6 +436,22 @@ func _process(delta: float) -> void:
 
 
 func _head_of(id: StringName) -> Variant:
+	var rise: float = float(BattleHudPaint.look().get("head_rise", 2.15))
+	var view: WorldVoxelView = view_of.call() if view_of.is_valid() else null
+	var actor: Node3D = view.actors.get(id) if view != null and is_instance_valid(view) and not id.is_empty() else null
+	var person: Person = actor.get_child(0) as Person if actor != null and actor.get_child_count() > 0 else null
+	if person == null or person.frame == null or view.camera == null or not view.camera.is_inside_tree() or is_zero_approx(person.frame.rotation.x):
+		return _over_feet(id, rise)
+	# One fallen lies away from where they stood: over the middle of them.
+	var flat: float = clampf(absf(person.frame.rotation.x) / (PI / 2.0), 0.0, 1.0)
+	var over: Vector3 = person.frame.global_transform * Vector3(0.0, rise * lerpf(1.0, 0.5, flat), 0.0) + Vector3.UP * float(BattleHudPaint.look().get("lie_rise", 0.35)) * flat
+	if view.camera.is_position_behind(over):
+		return null
+	return get_global_transform().affine_inverse() * view.camera.unproject_position(over)
+
+
+## `id` on the screen, `rise` of the scene's units over their feet (null: not to be seen).
+func _over_feet(id: StringName, rise: float) -> Variant:
 	var view: WorldVoxelView = view_of.call() if view_of.is_valid() else null
 	if id.is_empty() or view == null or not is_instance_valid(view) or view.camera == null or not view.camera.is_inside_tree() or not view.actors.has(id):
 		return null
@@ -429,10 +459,22 @@ func _head_of(id: StringName) -> Variant:
 	var body: Node3D = actor.get_child(0) as Node3D if actor.get_child_count() > 0 else actor
 	# The body's place on the ground: a lunge moves the seal with it, a leap does not.
 	var base := Vector3(body.global_position.x, actor.global_position.y, body.global_position.z)
-	var rise: float = float(BattleHudPaint.look().get("head_rise", 2.15))
 	if view.camera.is_position_behind(base):
 		return null
 	return get_global_transform().affine_inverse() * view.camera.unproject_position(base + Vector3.UP * rise)
+
+
+## 群战's marks: the head of one on the fight's stage (one never seated stands on the map under
+## the stage, and wears none).
+func _seated_head(id: StringName) -> Variant:
+	var view: WorldVoxelView = view_of.call() if view_of.is_valid() else null
+	if view == null or not is_instance_valid(view) or not view.actors.has(id) or view.placed_at(id) == null:
+		return null
+	return _head_of(id)
+
+
+func _feet_of(id: StringName) -> Variant:
+	return _over_feet(id, 0.0)
 
 
 func _place_heads() -> void:
@@ -491,8 +533,8 @@ func _show_slip(slot: BattleHudDeck.Slot, pointing: bool) -> void:
 		sub = BattleActionPanel.sub_line(move.tag, p.move_costs.get(slot.id, 1), p.beats_shown())
 		text = BattleActionPanel.move_tooltip(move)
 	else:
-		var kind: String = tr("运功") if slot.kind == BattleHudDeck.Kind.EXERT else tr("绝招")
-		sub = kind if slot.cost <= 0 else TranslationServer.translate("{tag} · {cost} 拍").format({"tag": kind, "cost": slot.cost})
+		var kind: String = tr(BattleWords.EXERT) if slot.kind == BattleHudDeck.Kind.EXERT else tr(BattleWords.SPECIAL)
+		sub = kind if slot.cost <= 0 else BattleWords.tag_cost(kind, slot.cost)
 		text = deck.order_lines(slot.id)
 		takes = slot.cost
 	if pointing and slot.pay > 0:
@@ -584,27 +626,23 @@ func _present_downed(foe: BattleParticipantProjection) -> void:
 	downed.visible = knockout != null
 	_downed_id = &"" if knockout == null else foe.participant_id
 	if knockout == null:
+		_place_downed()
 		return
+	# The words are BattleWords', the old card's too (退场的话: one who leaves when spared is
+	# not said to come to there).
 	var who: String = foe.fighter_name()
-	var marks := PackedStringArray()
-	if knockout.quest_target:
-		marks.append(tr("任务目标"))
-	if knockout.own_master:
-		marks.append(tr("弑师"))
-	finish_button.text = tr(BattleParticipantCard.FINISH_LABEL) if marks.is_empty() else tr("了结（{marks}）").format({"marks": tr("、").join(marks)})
-	finish_button.tooltip_text = tr("了结{name}：下一招就会要了{name}的命。").format({"name": who})
-	spare_button.text = tr(BattleParticipantCard.SPARE_LABEL)
-	# The old card's two lines (退场的话): one who leaves when spared is not said to come to there.
-	if knockout.leaves:
-		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，打完这一仗{name}就走，不再回来。").format({"name": who})
-	else:
-		spare_button.tooltip_text = tr("放{name}一条生路：你这一方不再出手，{name}昏在原地，到时自己醒来。").format({"name": who})
+	finish_button.text = BattleWords.finish_label(knockout)
+	finish_button.tooltip_text = BattleWords.finish_hover(who)
+	spare_button.text = BattleWords.spare_label()
+	spare_button.tooltip_text = BattleWords.spare_hover(who, knockout.leaves)
 	_place_downed()
 
 
 func _place_downed() -> void:
 	downed.reset_size()
 	downed.position = Vector2(size.x - (downed.size.x + 24.0) * k, 168.0 * k)
+	# The keys that step the target: under the plate, under the choice while it shows.
+	target_hints.position = Vector2(size.x - (HINTS_WIDE + 24.0) * k, (168.0 + (downed.size.y + 8.0 if downed.visible else 0.0)) * k)
 
 
 ## Whether the choice of one held shows now.

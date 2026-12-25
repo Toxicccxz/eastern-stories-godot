@@ -302,8 +302,7 @@ func _ready() -> void:
 	orders.add_child(_actions)
 	exert_menu = MenuButton.new()
 	exert_menu.name = "Exerts"
-	# TRANSLATORS: the battle panel's one button for every 运功 (exert) the player can do; it opens a list.
-	exert_menu.text = "运功"
+	exert_menu.text = BattleWords.EXERT
 	exert_menu.custom_minimum_size = ACTION_SIZE
 	exert_menu.flat = false
 	exert_menu.switch_on_hover = false
@@ -327,8 +326,7 @@ func _ready() -> void:
 	BattleMovePlaque.dress_plain(fold_menu)
 	hold_button = OrderButton.new()
 	hold_button.name = "HoldBlade"
-	# TRANSLATORS: the battle panel's button of 鬼笠刀法 (蓄): hold the blade this move, strike nothing, and have one more move next round.
-	hold_button.text = "按刀"
+	hold_button.text = BattleWords.HOLD
 	hold_button.custom_minimum_size = ACTION_SIZE
 	hold_button.visible = false
 	hold_button.pressed.connect(func() -> void: hold_requested.emit())
@@ -337,10 +335,8 @@ func _ready() -> void:
 	orders.add_child(hold_button)
 	yield_button = OrderButton.new()
 	yield_button.name = "YieldRound"
-	# TRANSLATORS: the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
-	yield_button.text = "收势"
-	# TRANSLATORS: hover of 收势.
-	yield_button.tooltip_text = "放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。"
+	yield_button.text = BattleWords.YIELD
+	yield_button.tooltip_text = BattleWords.YIELD_HOVER
 	yield_button.theme_type_variation = &"ChipButton"
 	yield_button.custom_minimum_size = ACTION_SIZE
 	yield_button.visible = false
@@ -361,7 +357,7 @@ func _ready() -> void:
 	status_row.add_child(_queue)
 	_cancel = Button.new()
 	_cancel.name = "CancelQueue"
-	_cancel.text = "取消已排定的操作"
+	_cancel.text = BattleWords.CANCEL_PLANNED
 	_cancel.theme_type_variation = &"QuietButton"
 	_cancel.custom_minimum_size = Vector2(64, 36)
 	_cancel.pressed.connect(_cancel_pressed)
@@ -903,7 +899,7 @@ func present(projection: BattlePresentationProjection) -> void:
 				_fit_order_button(button)
 		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id, eye_refund)
 		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
-			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
+			button.tooltip_text += "\n" + BattleWords.unaimed_special()
 		if reason.is_empty():
 			button.tooltip_text = _with_beats(projection, info.action_id, button.tooltip_text)
 		_set_cost(button, takes if shown else 0)
@@ -913,8 +909,7 @@ func present(projection: BattlePresentationProjection) -> void:
 		# The menu's corner: the beats the exerts take, when they all take as many.
 		var one_price: int = exert_costs[0] if not exert_costs.is_empty() and exert_costs.all(func(c: int) -> bool: return c == exert_costs[0]) else 0
 		_set_cost(exert_menu, one_price if shown else 0)
-		# TRANSLATORS: hover of the battle panel's 运功 button.
-		exert_menu.tooltip_text = tr("运功：选一项内功的用法。")
+		exert_menu.tooltip_text = BattleWords.exert_hover()
 	var queued: CombatQueuedAction = projection.queued_action()
 	_displayed_request_id = &"" if queued == null else queued.request.request_id
 	_present_strip(projection, shown)
@@ -923,7 +918,7 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
-		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id, eye_refund), "target": projection.fighter_name(queued.resolved_target_id)})
+		_queue.text += "\n" + BattleWords.planned_line(catalog.label_for(queued.request.action_id, eye_refund), projection.fighter_name(queued.resolved_target_id))
 	_cancel.visible = queued != null
 	_fit_fold()
 	_wire_focus()
@@ -936,8 +931,7 @@ func _present_hold(projection: BattlePresentationProjection, shown: bool) -> voi
 	if not hold_button.visible:
 		return
 	hold_button.disabled = not (projection.waiting and projection.manual) or not projection.hold_reason.is_empty()
-	# TRANSLATORS: hover of 按刀 (鬼笠刀法's 蓄).
-	hold_button.tooltip_text = projection.hold_reason if not projection.hold_reason.is_empty() else tr("这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。")
+	hold_button.tooltip_text = projection.hold_reason if not projection.hold_reason.is_empty() else BattleWords.hold_hover()
 	_set_cost(hold_button, projection.hold_cost)
 
 
@@ -1030,8 +1024,7 @@ func _add_cost_label(button: Button) -> void:
 
 ## An order button's second line: the beats it takes in all (0: none).
 func _set_cost(button: Button, cost: int) -> void:
-	# TRANSLATORS: an order button's small print, in beats (拍) this round.
-	_order_caption(button, tr("%d拍") % cost if cost > 0 else "", false, cost)
+	_order_caption(button, BattleWords.beats_short(cost), false, cost)
 
 
 ## `pips`: the beats the caption speaks of, drawn as lozenges closed up (0: none).
@@ -1451,8 +1444,7 @@ func _with_beats(projection: BattlePresentationProjection, id: StringName, hover
 	var takes: int = _beats_of(projection, id)
 	if not projection.beats_shown() or takes <= cost:
 		return hover
-	# TRANSLATORS: hover of a battle order (an inner-force use, a spell, a special move) that keeps the player busy after it: it takes {all} moves (拍) in all, {cost} to do it and {busy} more in which the player can do nothing.
-	var line: String = tr("一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。").format({"all": takes, "cost": cost, "busy": takes - cost})
+	var line: String = BattleWords.takes_line(takes, cost)
 	return line if hover.is_empty() else hover + "\n" + line
 
 
@@ -1584,7 +1576,7 @@ static func spent_word(key: StringName) -> String:
 	var function_id: StringName = CombatBeatRules.perform_of(key)
 	if not function_id.is_empty():
 		var perform: PerformFunction = SpecialFunctions.perform(function_id)
-		return TranslationServer.translate("绝招") if perform == null else TranslationServer.translate(perform.label)
+		return TranslationServer.translate(BattleWords.SPECIAL) if perform == null else TranslationServer.translate(perform.label)
 	if BattleBeatChips.GLYPHS.has(key):
 		return TranslationServer.translate(BattleBeatChips.GLYPHS[key])
 	return CombatMoveTags.label(CombatMoveTags.NONE if key == CombatBeatRules.COST_PLAIN else key)
@@ -1835,8 +1827,7 @@ func _present_enforce(projection: BattlePresentationProjection) -> void:
 	if not enforce_row.visible:
 		return
 	enforce_amount.max_value = projection.enforce_limit
-	# TRANSLATORS: the battle panel: enforce.c's force_factor now, as hp.c shows it.
-	enforce_text.text = tr("加力 +%d") % player.force_factor
+	enforce_text.text = BattleWords.enforce_label(player.force_factor)
 	if player.force_factor != _shown_factor:
 		_shown_factor = player.force_factor
 		enforce_amount.set_value_no_signal(mini(player.force_factor, projection.enforce_limit))
@@ -1906,9 +1897,8 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 	if projection.stances_offered:
 		enforce_row.visible = false
 	manual_button.visible = projection.turns_offered
-	# TRANSLATORS: the battle panel's switch between the player's turns and ES2's auto-fight: the text names what pressing it does.
-	manual_button.text = tr("全自动") if projection.manual else tr("改为手动")
-	manual_button.tooltip_text = tr("全自动会自行出招，遇到危机也不停。") if projection.manual else tr("切回手动，在下一拍选招。")
+	manual_button.text = BattleWords.manual_label(projection.manual)
+	manual_button.tooltip_text = BattleWords.manual_hover(projection.manual)
 
 
 ## In the short layout the active plaque carries the column heading too. Reserve the same
@@ -1917,9 +1907,8 @@ func _present_stances(projection: BattlePresentationProjection) -> void:
 	var shown: bool = projection.stances_offered and not is_asking()
 	stance_column.visible = shown
 	var price: int = projection.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE) if projection.beats_shown() else 0
-	# TRANSLATORS: under the stance in use (short screen / full layout) and the charge to switch.
-	var held: String = tr("当前姿态") if _compact else tr("当前")
-	var change: String = tr("耗%d拍") % price if price > 0 else ""
+	var held: String = BattleWords.stance_held(_compact)
+	var change: String = BattleWords.stance_price(price)
 	var font: Font = get_theme_font("font", "Label")
 	var width: float = COMPACT_STANCE_WIDTH if _compact else STANCE_SIZE.x
 	if not _compact:
@@ -2081,8 +2070,7 @@ static func sub_line(tag: StringName, cost: int, beats_shown: bool) -> String:
 	var label: String = CombatMoveTags.label(tag)
 	if not beats_shown:
 		return label
-	# TRANSLATORS: a move button's sub line: {tag} the move's tag, {cost} its price in moves (拍) this round.
-	return TranslationServer.translate("{tag} · {cost} 拍").format({"tag": label, "cost": cost})
+	return BattleWords.tag_cost(label, cost)
 
 
 ## The move's lines as shown (tests).

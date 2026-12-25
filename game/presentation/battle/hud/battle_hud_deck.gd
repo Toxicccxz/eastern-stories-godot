@@ -513,7 +513,7 @@ func _with_beats(id: StringName, hover: String) -> String:
 	var takes: int = BattleActionPanel._beats_of(_projection, id)
 	if not _projection.beats_shown() or takes <= cost:
 		return hover
-	var line: String = tr("一共占 {all} 拍：出手 {cost} 拍，之后自己还要忙 {busy} 拍。").format({"all": takes, "cost": cost, "busy": takes - cost})
+	var line: String = BattleWords.takes_line(takes, cost)
 	return line if hover.is_empty() else hover + "\n" + line
 
 
@@ -521,7 +521,7 @@ func _with_beats(id: StringName, hover: String) -> String:
 func order_lines(id: StringName) -> String:
 	var text: String = catalog.tooltip_for(id, eye_refund)
 	if _projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(id).is_empty():
-		text += ("" if text.is_empty() else "\n") + tr("尚未指定对手，绝招可能打向其他人。")
+		text += ("" if text.is_empty() else "\n") + BattleWords.unaimed_special()
 	return _with_beats(id, text)
 
 
@@ -557,7 +557,7 @@ func _refresh() -> void:
 				slot.cost = BattleActionPanel._beats_of(p, slot.id) if beats else 0
 				slot.pay = p.action_costs.get(slot.id, 0) if beats else 0
 				slot.name = short_label(slot.id)
-				slot.price = tr("%d拍") % slot.cost if slot.kind == Kind.EXERT and slot.cost > 0 else ""
+				slot.price = BattleWords.beats_short(slot.cost) if slot.kind == Kind.EXERT else ""
 				slot.lit = lit_ids.has(slot.id)
 			Kind.STANCE:
 				var value: int = int(String(slot.id).trim_prefix("@stance"))
@@ -566,7 +566,7 @@ func _refresh() -> void:
 				slot.lit = active
 				slot.r = 18.0 if active else 16.0
 				slot.badge = str(price) if price > 0 and not active else ""
-				slot.hit.tooltip_text = "%s\n%s" % [tr(CombatStance.DESCRIPTIONS[value]), tr("当前姿态") if active else (tr("耗%d拍") % price if price > 0 else "")]
+				slot.hit.tooltip_text = "%s\n%s" % [tr(CombatStance.DESCRIPTIONS[value]), BattleWords.stance_held() if active else BattleWords.stance_price(price)]
 			Kind.ORDER:
 				_refresh_order(slot, open, beats)
 			Kind.SMALL:
@@ -610,23 +610,23 @@ func _refresh_order(slot: Slot, open: bool, beats: bool) -> void:
 				same = same and (takes == 0 or one == takes)
 				takes = one
 			slot.badge = str(takes) if beats and same and takes > 0 else ""
-			slot.hit.tooltip_text = tr("运功：选一项内功的用法。")
+			slot.hit.tooltip_text = BattleWords.exert_hover()
 		YIELD_ID:
 			slot.off = not open
-			slot.hit.tooltip_text = "%s\n%s" % [tr("收势"), tr("放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。")]
+			slot.hit.tooltip_text = "%s\n%s" % [tr(BattleWords.YIELD), tr(BattleWords.YIELD_HOVER)]
 		HOLD_ID:
 			slot.off = not open or not p.hold_reason.is_empty()
 			slot.badge = str(p.hold_cost) if p.hold_cost > 0 else ""
-			slot.hit.tooltip_text = "%s\n%s" % [tr("按刀"), p.hold_reason if not p.hold_reason.is_empty() else tr("这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。")]
+			slot.hit.tooltip_text = "%s\n%s" % [tr(BattleWords.HOLD), p.hold_reason if not p.hold_reason.is_empty() else BattleWords.hold_hover()]
 		ENFORCE_ID:
 			var player: BattleParticipantProjection = p.participant(p.player_id)
 			slot.badge = str(player.force_factor) if player != null else ""
 			slot.lit = player != null and player.force_factor > 0
-			slot.hit.tooltip_text = tr("加力 +%d") % (player.force_factor if player != null else 0)
+			slot.hit.tooltip_text = BattleWords.enforce_label(player.force_factor if player != null else 0)
 		CANCEL_ID:
 			var queued: CombatQueuedAction = p.queued_action()
 			slot.lit = true
-			slot.hit.tooltip_text = tr("取消已排定的操作") + ("" if queued == null else "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id, eye_refund), "target": p.fighter_name(queued.resolved_target_id)}))
+			slot.hit.tooltip_text = tr(BattleWords.CANCEL_PLANNED) + ("" if queued == null else "\n" + BattleWords.planned_line(catalog.label_for(queued.request.action_id, eye_refund), p.fighter_name(queued.resolved_target_id)))
 	# (运功 dimmed still opens its fan: each of them says there why it cannot run now.)
 	slot.hit.disabled = slot.off and slot.id != EXERT_ID
 
@@ -638,21 +638,21 @@ func _refresh_small(slot: Slot) -> void:
 	slot.hit.disabled = slot.off
 	match slot.id:
 		STRATEGY_ID:
-			var labels: Array[String] = [tr("抢攻"), tr("稳守"), tr("应变")]
-			var notes: Array[String] = [tr("有破绽就打重招，遇重招先用快招。"), tr("优先守招应敌，见破绽再追打。"), tr("看清起手就克制，平时偏用快、虚。")]
+			var labels: Array[String] = BattleWords.strategy_labels()
+			var notes: Array[String] = BattleWords.strategy_notes()
 			var held: int = clampi(_flow.strategy, 0, 2)
 			slot.sign = STANCE_SIGNS[held]
 			slot.lit = true
-			slot.hit.tooltip_text = "\n".join([tr("连战选招"), labels[held], notes[held], tr("仅影响自动选招，切换不耗拍。")])
+			slot.hit.tooltip_text = "\n".join([BattleWords.strategy_title(), labels[held], notes[held], BattleWords.free_note()])
 		HOLDS_ID:
 			slot.lit = _flow.holds
-			slot.hit.tooltip_text = "%s\n%s\n%s" % [tr("蓄势", "连战"), tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"), tr("仅影响自动选招，切换不耗拍。")]
+			slot.hit.tooltip_text = "%s\n%s\n%s" % [BattleWords.holds_label(), BattleWords.holds_hover(), BattleWords.free_note()]
 		MODE_ID:
 			slot.lit = _flow.manual
 			slot.hit.tooltip_text = mode_hint
 		AUTO_ID:
 			slot.lit = not p.manual
-			slot.hit.tooltip_text = "%s\n%s" % [tr("全自动") if p.manual else tr("改为手动"), tr("全自动会自行出招，遇到危机也不停。") if p.manual else tr("切回手动，在下一拍选招。")]
+			slot.hit.tooltip_text = "%s\n%s" % [BattleWords.manual_label(p.manual), BattleWords.manual_hover(p.manual)]
 		SPEED_ID:
 			slot.hit.tooltip_text = speed_hint
 		LOG_ID:

@@ -37,6 +37,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_plate(tree)
 	_reasons(tree)
 	await _hud(tree)
+	await _one_voice(tree)
+	_one_source()
 	await _duel(tree)
 	BattleFace.turn(false)
 	BattlePace.manual_turns = turns
@@ -754,6 +756,83 @@ func _duel(tree: SceneTree) -> void:
 	ui._close_opening()
 	_check(hud.mine.position == Vector2.ZERO and is_equal_approx(hud.deck.position.y, hud.size.y - BattleHudPaint.CANVAS.y * hud.k), "the fight's screen shut: the plates and the deck are laid out again")
 	await lab.close()
+
+
+## 包 4: the two interfaces say the same sentences (BattleWords) — the old card and the picture
+## interface shown the same fighter, sentence by sentence. (#707 changed 放过's hover on the card
+## alone; the picture interface's copy was left a sentence behind.)
+func _one_voice(tree: SceneTree) -> void:
+	var hud := BattleHud.new()
+	hud.deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(hud)
+	var card := BattleParticipantCard.new()
+	tree.root.add_child(card)
+	await tree.process_frame
+	var flow := CombatBattleFlow.new()
+	# What the one fought does next: the card's 起手 line, then its hover's, are the seal's hover.
+	var hold: Array[StringName] = [CombatBeatRules.COST_HOLD]
+	var quick: Array[StringName] = [QUICK]
+	for row: Array in [["a hold of the blade", hold, &"", true, false, ""], ["a guard", quick, QUICK, true, true, ""], ["a move not read", quick, QUICK, false, false, ""], ["a move read", quick, QUICK, true, false, ""], ["a move read, a special announced after it", quick, QUICK, true, false, "「封」字诀"]]:
+		var foe: BattleParticipantProjection = _one(&"n", "店小二", true)
+		foe.beat_plan_tags = row[1]
+		foe.next_move_tag = row[2]
+		foe.next_move_known = row[3]
+		foe.next_move_guard = row[4]
+		foe.telegraph = row[5]
+		hud.present(_fight(-1, [COUNTER], foe), flow)
+		card.present(foe, &"p", &"n")
+		var said: PackedStringArray = hud._seal_tip.tooltip_text.split("\n")
+		var intents: PackedStringArray = card._intent.text.split(" · ")
+		var hover: String = card.target_button.tooltip_text
+		var same: bool = said.size() >= 2 and intents[0] == said[0]
+		for line: String in said:
+			same = same and (card._intent.text.contains(line) or hover.contains(line))
+		_check(same and hud.under.seal_wanted, "%s: the seal says what the card says: %s | %s" % [row[0], " / ".join(said), card._intent.text])
+		_check(hud.under.seal_key == "?" or hud.under.seal_word == card.stamps.first_text(), "%s: and its word is the card's seal: '%s' '%s'" % [row[0], hud.under.seal_word, card.stamps.first_text()])
+	# 了结 / 放过: the two buttons, their marks and what each says.
+	for knockout: BattleKnockoutProjection in [BattleKnockoutProjection.new(30), BattleKnockoutProjection.new(30, true), BattleKnockoutProjection.new(30, true, true), BattleKnockoutProjection.new(30, false, false, true)]:
+		var fallen: BattleParticipantProjection = _one(&"n", "店小二", true, 0, 100, knockout)
+		hud.present(_fight(-1, [COUNTER], fallen), flow)
+		card.present(fallen, &"p", &"n")
+		_check(hud.asks_downed() and hud.finish_button.text == card.finish_button.text and hud.spare_button.text == card.spare_button.text, "one held: the same two buttons: %s / %s" % [hud.finish_button.text, card.finish_button.text])
+		_check(not hud.spare_button.tooltip_text.is_empty() and hud.finish_button.tooltip_text == card.finish_button.tooltip_text and hud.spare_button.tooltip_text == card.spare_button.tooltip_text, "saying the same: %s | %s" % [hud.spare_button.tooltip_text, card.spare_button.tooltip_text])
+	card.free()
+	hud.free()
+
+
+## 包 4: no sentence is written out both in the picture interface and anywhere else in the
+## fight's presentation — one said in two places is BattleWords'. (A script's own text, read
+## from res://; a word of one or two characters may be a plain noun both use.)
+func _one_source() -> void:
+	var said: Dictionary[String, PackedStringArray] = {}
+	var literal := RegEx.create_from_string("(?:tr|atr|translate)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var folders: Array[String] = ["res://presentation/battle", "res://presentation/battle/hud"]
+	var read: int = 0
+	for folder: String in folders:
+		for file: String in DirAccess.get_files_at(folder):
+			if not file.ends_with(".gd"):
+				continue
+			read += 1
+			for found: RegExMatch in literal.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+				var words: String = found.get_string(1)
+				if words.length() <= 2:
+					continue
+				var where: PackedStringArray = said.get(words, PackedStringArray())
+				if not where.has(folder.path_join(file)):
+					where.append(folder.path_join(file))
+				said[words] = where
+	var twice := PackedStringArray()
+	for words: String in said:
+		var here: int = 0
+		var shared: bool = false
+		for path: String in said[words]:
+			here += 1 if path.contains("/hud/") else 0
+			shared = shared or path.ends_with("/battle_words.gd")
+		# In both interfaces, or in BattleWords and again beside it.
+		if (here > 0 and here < said[words].size()) or (shared and said[words].size() > 1):
+			twice.append("%s (%s)" % [words, ", ".join(said[words])])
+	_check(read > 20 and said.size() > 100, "the fight's presentation read: %d scripts, %d sentences" % [read, said.size()])
+	_check(twice.is_empty(), "no sentence written both in the picture interface and beside it, or in BattleWords and again elsewhere: " + " | ".join(twice))
 
 
 func _move(index: int) -> StringName:

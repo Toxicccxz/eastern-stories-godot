@@ -1012,11 +1012,14 @@ func refresh_projection() -> void:
 	_present_participants()
 	var others: Array[StringName] = _choice_ids()
 	others.erase(_shown_choice_id(others))
-	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
+	var step_hints: Array = [[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else []
+	target_hints.set_hints(step_hints)
 	action_panel.eye_refund = AstralVisionSpell.closing_refund(_session.player_runtime().state, GameContent.catalog())
 	action_panel.present(_projection)
 	if _pictured:
 		hud.deck.eye_refund = action_panel.eye_refund
+		hud.foe_wanted = _foe_shown()
+		hud.target_hints.set_hints(step_hints)
 		hud.present(_projection, _flow)
 	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.
@@ -2361,8 +2364,21 @@ func _choice_ids() -> Array[StringName]:
 	return ids
 
 
+## 群战: the one of the other side the picture interface's right plate shows — one waiting on
+## 了结 / 放过 (unless the player picked another since they fell), else the current target
+## (&"": the plate's own rule; _focus_card() is the old panels' same rule).
+func _foe_shown() -> StringName:
+	for value: BattleParticipantProjection in _projection.participants():
+		if value.hostile_to_player and value.knockout != null and not _passed_held.has(value.participant_id):
+			return value.participant_id
+	return _projection.focused_target_id
+
+
 ## Who the right panel stands for among `ids`: the one held it shows, else the current target.
 func _shown_choice_id(ids: Array[StringName]) -> StringName:
+	if _pictured:
+		var plate: BattleParticipantProjection = _projection.participant(_foe_shown())
+		return plate.participant_id if plate != null and plate.knockout != null and ids.has(plate.participant_id) else _projection.focused_target_id
 	var panel: BattleParticipantCard = _panel_card(1)
 	var shown: BattleParticipantProjection = null if panel == null else _projection.participant(panel.participant_id())
 	if shown != null and shown.knockout != null and ids.has(shown.participant_id):
@@ -2392,6 +2408,9 @@ func _pick(id: StringName) -> void:
 		return
 	_pass_others(id)
 	_present_participants()
+	if _pictured:
+		hud.foe_wanted = _foe_shown()
+		hud.present(_projection, _flow)
 
 
 ## 战斗演出 E: the right panel goes to `id`; the others waiting on 了结 / 放过 give it up (their
@@ -3039,6 +3058,7 @@ func _apply_face(during: bool = false) -> void:
 		hud.deck.log_requested.connect(_open_log)
 		hud.finish_requested.connect(_finish_downed)
 		hud.spare_requested.connect(_spare_downed)
+		hud.target_requested.connect(_pick)
 		scene_show.contact.connect(func(line: BattleNarrationLine, _at: Vector2, _way: Vector2, _seconds: float) -> void: hud.on_contact(line))
 		opening.finished.connect(hud.layout)
 		add_child(hud)

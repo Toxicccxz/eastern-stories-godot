@@ -309,14 +309,14 @@ func _present_tips() -> void:
 	var bar_box: Rect2 = _mirrored(Rect2(BAR_X, 42, BAR_W + 60.0, 50))
 	bars.position = bar_box.position
 	bars.size = bar_box.size
-	var lines := PackedStringArray([BattleParticipantCard._track_line(&"vitality", _vital())])
+	var lines := PackedStringArray([BattleWords.track_line(&"vitality", _vital())])
 	if mine:
-		lines.append_array([BattleParticipantCard._track_line(&"essence", who.essence), BattleParticipantCard._track_line(&"spirit", who.spirit)])
-		lines.append(tr("内力 {force}/{max_force}").format({"force": who.force.current, "max_force": who.force.maximum}))
-		lines.append(BattleParticipantCard._power_line(&"force"))
+		lines.append_array([BattleWords.track_line(&"essence", who.essence), BattleWords.track_line(&"spirit", who.spirit)])
+		lines.append(BattleWords.force_line(who.force.current, who.force.maximum))
+		lines.append(BattleWords.power_line(&"force"))
 		for shown: Array in [[who.show_enforce, &"enforce"], [who.show_mana, &"mana"], [who.show_atman, &"atman"]]:
 			if shown[0]:
-				lines.append(BattleParticipantCard._power_line(shown[1]))
+				lines.append(BattleWords.power_line(shown[1]))
 	bars.tooltip_text = "\n".join(lines)
 	var forecast: Tip = _tips[&"forecast"]
 	forecast.visible = right and who.strength >= 0
@@ -348,7 +348,7 @@ func _present_tips() -> void:
 			told.append(earn_hint)
 		if beats.remaining > 0 or told.is_empty():
 			# (The old card's own words for what is left.)
-			told.append(tr("剩 %d 拍") % beats.remaining)
+			told.append(BattleWords.beats_left(beats.remaining))
 		row.tooltip_text = "\n".join(told)
 
 

@@ -126,7 +126,7 @@ func present(values: Array[BattleParticipantProjection], cards: Array[BattlePart
 		plate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if plate.pickable else Control.CURSOR_ARROW
 		plate.tooltip_text = card.target_button.tooltip_text
 		if plate.planned:
-			plate.tooltip_text = tr("已排定目标") + "\n" + plate.tooltip_text
+			plate.tooltip_text = BattleWords.planned_target() + "\n" + plate.tooltip_text
 		plate.queue_redraw()
 	for id: StringName in _plates.keys():
 		if not seen.has(id):

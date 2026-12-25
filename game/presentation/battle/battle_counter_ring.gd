@@ -159,7 +159,7 @@ func _fit() -> void:
 	_seal_width = maxf(_seal_width, _small_width(_mine_hint) + 4)
 	var gap: float = 20.0
 	if not _compact:
-		gap = max(52.0, _small_width(tr("克")) + 22, _small_width(tr("怕")) + 12, _small_width(CombatMoveTags.label(CombatMoveTags.NONE)) + 12)
+		gap = max(52.0, _small_width(BattleWords.verdict_word(1)) + 22, _small_width(BattleWords.verdict_word(-1)) + 12, _small_width(CombatMoveTags.label(CombatMoveTags.NONE)) + 12)
 	var board: Vector2 = COMPACT_PAIR_SIZE if _compact else PAIR_SIZE + Vector2(0, TITLE_LINE)
 	board.x = max(board.x, _seal_width * 2 + 12 + gap, 0.0 if _compact else _row_width)
 	custom_minimum_size = board
@@ -246,14 +246,14 @@ func _draw_pair() -> void:
 		if _line >= 1.0:
 			draw_colored_polygon(PackedVector2Array([to + Vector2(-6, 0), to + Vector2(3, -6), to + Vector2(3, 6)]), BattleMovePlaque.VERMILION)
 		if _line > 0.6 and not _compact:
-			_stamp((from + to) * 0.5, tr("克"), clampf((_line - 0.6) / 0.4, 0.0, 1.0))
+			_stamp((from + to) * 0.5, BattleWords.verdict_word(1), clampf((_line - 0.6) / 0.4, 0.0, 1.0))
 	elif answer < 0:
 		var reached: Vector2 = to.lerp(from, _line)
 		draw_dashed_line(to, reached, BattleMovePlaque.FEAR, 2.0, 5.0)
 		if _line >= 1.0:
 			draw_colored_polygon(PackedVector2Array([from + Vector2(5, 0), from + Vector2(-3, -5), from + Vector2(-3, 5)]), BattleMovePlaque.FEAR)
 		if not _compact:
-			_word((from + to) * 0.5 + Vector2(0, -10), tr("怕"), 12, BattleMovePlaque.FEAR.darkened(0.25))
+			_word((from + to) * 0.5 + Vector2(0, -10), BattleWords.verdict_word(-1), 12, BattleMovePlaque.FEAR.darkened(0.25))
 	else:
 		draw_line(from, to, UiPalette.DIM, 2.0)
 		if not _compact:
