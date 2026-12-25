@@ -42,9 +42,15 @@ const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
 ## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
 ## touch is cut away for the view they are cut down with it, to the same foot.
 const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
+## Kinds that hold a crown up over more ground than their own box (a tree set down by hand):
+## the roots of those drawn are kept in `crowned`, for whoever asks what stands over the ground
+## there (BattleLens: how much of a fighter a crown stands before).
+const CROWNED_KINDS: Array[String] = ["tree","great_pine","great_tree"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
+## The roots of the CROWNED_KINDS props drawn and of the trees the cliffs grew (_dress_cliffs()).
+var crowned: Array[Node3D] = []
 var cutaway_roofs: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var _cart_tracks: Array[Dictionary] = []
@@ -528,6 +534,9 @@ func _pick(colors: Array) -> String:
 ## How many ground cells between two looks at the clock: a cell takes microseconds.
 const BREATHE_CELLS: int = 64
 const BLOCKING: Array[String] = ["cliff","chasm","forest","boundary","wall","wall_wood","shutter","shop_front","blocked","water","deep_water"]
+## The ground kinds drawn as walls, and how high one cut low for the view stands (units).
+const WALLS: Array[String] = ["wall", "wall_wood", "shutter", "shop_front"]
+const LOW_WALL: float = 0.36
 
 func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}, outside_kind: String = "land") -> void:
 	var cells: Dictionary[Vector2i, String] = {}
@@ -685,7 +694,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			ground.plank(cell,style.get("colors",[]))
 			continue
 		var road: bool = kind in ["town_ground", "street", "floor_yard", "rock"]
-		var wall: bool = kind in ["wall", "wall_wood", "shutter", "shop_front"]
+		var wall: bool = kind in WALLS
 		var growth: float = meadow.get_noise_2d(pos.x, pos.y)
 		var palette: Array = ["68814e", "718a50", "799456"] if growth>0 else ["56754b", "60804b", "688550"]
 		if not flora_regions.is_empty() and kind in ["grass","forest_floor","forest","boundary"]:
@@ -743,10 +752,10 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			var left_low: bool = cuts and low_wall(pos,true)
 			var horizontal: bool = cells.get(cell+Vector2i(16,0),"") in ["wall","wall_wood"] or cells.get(cell-Vector2i(16,0),"") in ["wall","wall_wood"]
 			if right_low==left_low:
-				_wall_cell(_low_walls if right_low else _walls,p,0.36 if right_low else wall_height,horizontal)
+				_wall_cell(_low_walls if right_low else _walls,p,LOW_WALL if right_low else wall_height,horizontal)
 			else:
-				_wall_cell(side_walls[0] if right_low else _side_high_walls[0],p,0.36 if right_low else wall_height,horizontal)
-				_wall_cell(side_walls[1] if left_low else _side_high_walls[1],p,0.36 if left_low else wall_height,horizontal)
+				_wall_cell(side_walls[0] if right_low else _side_high_walls[0],p,LOW_WALL if right_low else wall_height,horizontal)
+				_wall_cell(side_walls[1] if left_low else _side_high_walls[1],p,LOW_WALL if left_low else wall_height,horizontal)
 		elif kind in flora.get("tree_kinds",["forest", "boundary"]) and not indoor and not _treeless(pos) and landmass.supports(pos,64):
 			# A cell a tree may stand on, grouped with its neighbours by `tree_spacing` (the
 			# area's or zone's own, else the map's); `_plant_trees` picks one per group.
@@ -1348,6 +1357,7 @@ func _dress_cliffs() -> void:
 			tree.scale = Vector3.ONE*size
 			tree.rotation.y = growth.randf()*TAU
 			tree_shapes.build(tree,shapes,String(choices[growth.randi_range(0,choices.size()-1)]),growth.randi_range(0,5))
+			crowned.append(tree)
 
 ## A building's operable gate shares its jambs with the facade: local x
 ## from -0.5 to 0.5 spans the opening. The 2D passage stays out in front.
@@ -1717,6 +1727,8 @@ func _prop(data: Dictionary) -> void:
 			passage_props.append({"node":root,"cover":cover,"portal":StringName(data["portal"])})
 		if occludes:
 			occluders.append({"node":root})
+		if data["kind"] in CROWNED_KINDS:
+			crowned.append(root)
 	else:
 		# A misspelt kind would otherwise leave a silent gap on the map.
 		unknown_kinds.append(String(data.get("kind","")))
