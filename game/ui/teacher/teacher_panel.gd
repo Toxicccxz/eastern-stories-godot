@@ -1367,7 +1367,8 @@ func _tell(came: Outcome, run: PlayerTrainingRun, lines: Array[ColoredLine]) -> 
 	came.said = "" if run.said.is_empty() else ShownText.of(tr("「{line}」").format({"line": tr(run.said)}))
 
 
-## Why `run` broke off before its end, in its own lines ("" where it went its whole way).
+## Why `run` broke off before its end, or the rest it ends with did, in its own lines ("" where it
+## went its whole way).
 func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var told: Array[ColoredLine] = []
@@ -1383,6 +1384,9 @@ func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
 			told = lines
 	elif not run.training.stop in WHOLE_WAY:
 		told = TrainingLines.stop_lines(run.training, run.skill(), catalog.skill(run.use_id()))
+	if told.is_empty() and run.training.rest_cut:
+		# It went its whole way, and the rest it ends with was cut short: why one is not whole.
+		told.append(ColoredLine.new(run.training.rest_line))
 	# (The run's own lines, as authored: the shown language's particles and articles are set here.)
 	return ShownText.of("\n".join(ColoredLine.texts(told)))
 

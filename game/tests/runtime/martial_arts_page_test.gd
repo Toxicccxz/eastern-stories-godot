@@ -48,6 +48,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await probe.round_trip(tree, _session, snapshot, "routes B")
 	_check(probe._failures.is_empty(), "Save/Continue keeps skills, mappings and internal power exactly: %s" % [probe._failures])
 	_test_a_master_gone()
+	_test_somebody_met()
 	_session.free()
 	await tree.process_frame
 	TestTeaching.restore(teaching)
@@ -317,6 +318,18 @@ func _test_a_master_gone() -> void:
 	_check(WorldStoryPresence.away(_session, teachers) == [MASTER], "moved, not away")
 	_page.refresh()
 	_check(_page._away.is_empty() or _page._away == [MASTER], "the page asks it of the chart's own teachers")
+
+
+## Somebody met since the page was last read may teach something the chart did not name: 下一步 is asked
+## anew; with nothing new it stands.
+func _test_somebody_met() -> void:
+	_page.refresh()
+	var before: Array[MartialSteps.Step] = _page._steps
+	_page.refresh()
+	_check(is_same(_page._steps, before), "nothing new: the steps stand")
+	_state.seen_npcs["common.npc.fist.trainee"] = _state.seen_npcs.size() + 1 # TEST-ONLY: met
+	_page.refresh()
+	_check(not is_same(_page._steps, before), "somebody met: asked anew")
 
 
 ## Lessons from 柳淳风 until the skill reaches `level`.

@@ -276,9 +276,10 @@ func practice_offer(skill_id: StringName) -> PracticeOffer:
 	return PracticeOffer.of_skill(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests())
 
 
-## What keeps 练习 of `skill_id` by oneself from giving a level now (PracticeBar).
+## What keeps 练习 of `skill_id` by oneself from giving a level now (PracticeBar) — and one that
+## conjures from being practised for that.
 func practice_bar(skill_id: StringName) -> PracticeBar:
-	return PracticeBar.of(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests())
+	return PracticeBar.of(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests(), true)
 
 
 ## Everything the judgements of this page are made from, the place and its hour with it, as one

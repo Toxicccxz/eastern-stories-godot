@@ -285,6 +285,7 @@ func _on_rest_ended(outcome: int, line: String) -> void:
 			_:
 				# 有人来袭, 掉血, 断水, 剧情, 换图 say their own line.
 				training.rest_line = line
+				training.rest_cut = not line.is_empty()
 		return
 	match outcome:
 		RestRules.Outcome.RESTED:

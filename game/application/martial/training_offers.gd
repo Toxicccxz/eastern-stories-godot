@@ -56,6 +56,13 @@ func sit(kind: TrainingRun.Kind, goal: int) -> CultivationEstimate:
 	return _told[asked]
 
 
+## The run a plate towards the maximum `goal` begins: to where sit() comes to, and it stops there. (The
+## sum to a goal the water does not last for goes on until that is out: its time is not this run's.)
+func sit_to(kind: TrainingRun.Kind, goal: int) -> CultivationEstimate:
+	var most: CultivationEstimate = sit(kind, goal)
+	return most if most == null or most.maximum >= goal else sit(kind, most.maximum)
+
+
 ## What keeps it from raising its maximum by a point now though the bottleneck would let it (no rest
 ## to take, no water), in the shown language; "" where nothing does, or it cannot be done at all.
 func sitting_why(kind: TrainingRun.Kind) -> String:

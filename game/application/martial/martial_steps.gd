@@ -90,10 +90,11 @@ class Step:
 		for name: Variant in values:
 			var value: Variant = values[name]
 			if value is Step:
-				# A rule's own refusal is a sentence: at the end of the line, without its full stop.
-				filled[name] = (value as Step).told().trim_suffix("。") # NO_TRANSLATE
-			else:
-				filled[name] = TranslationServer.translate(value) if value is String else value
+				value = (value as Step).told()
+			elif value is String:
+				value = String(TranslationServer.translate(value))
+			# A rule's own refusal is a sentence: at the end of the line, without its full stop.
+			filled[name] = (value as String).trim_suffix("。") if value is String else value # NO_TRANSLATE
 		return TranslationServer.translate(line).format(filled)
 
 
@@ -246,7 +247,10 @@ func _exercise() -> Array[Step]:
 	if cap == null or cap.cap <= 0 or _state.skills.mapped_skill(SkillUseIds.FORCE).is_empty():
 		return out
 	if cap.maximum < cap.cap:
-		out.append(_sitting(TrainingRun.Kind.EXERCISE, _step(STEP_EXERCISE, {"cap": cap.cap}, cap.key)))
+		# As far as the page's own plate takes it (the water may give out before the bottleneck).
+		var offer: CultivationOffer = null if _offers == null else _offers.sitting(TrainingRun.Kind.EXERCISE)
+		var come_to: int = cap.cap if offer == null else _offers.sit_to(TrainingRun.Kind.EXERCISE, offer.cap).maximum
+		out.append(_sitting(TrainingRun.Kind.EXERCISE, _step(STEP_EXERCISE, {"cap": come_to}, cap.key)))
 		return out
 	var basic: MartialChart.Entry = _chart.entry_of(SkillIds.FORCE)
 	var lesson: Step = _lesson(basic, STEP_LEARN_WHY, {"why": _step(WHY_BOTTLENECK, {"cap": cap.cap})})
@@ -290,9 +294,9 @@ func _practice_step(item: MartialChart.Entry, use_id: StringName, lent: bool = f
 		return _inner_force(item, paid.required_inner_force)
 	if paid != null and paid.required_mana > _state.recovery.mana.maximum:
 		return _mana(item, paid.required_mana)
-	if policy.needs_water:
-		return _waiting(STEP_PRACTICE_WHY, {"skill": item.name, "why": _step(skill.practice_refusal_lines.get(&"water", ""))}, item.key)
 	if _offers == null:
+		if policy.needs_water:
+			return _waiting(STEP_PRACTICE_WHY, {"skill": item.name, "why": _step(skill.practice_refusal_lines.get(&"water", ""))}, item.key)
 		return _step(STEP_PRACTICE, {"skill": item.name, "level": _state.skills.raw_level(use_id)}, item.key)
 	var offer: PracticeOffer = _offers.practice(item.id)
 	if offer != null:

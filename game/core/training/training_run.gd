@@ -155,6 +155,8 @@ var rest_minutes: int = 0
 ## Said after the stop: the line of a rest that ended the run (有人来袭 …), or why none could
 ## begin (no water …); "" when none.
 var rest_line: String = ""
+## The rest the run ended with (练完是歇好的) was cut short: `rest_line` says by what (断水, 有人来袭 …).
+var rest_cut: bool = false
 ## What the rests changed (精, 气, 神 back; 内力, 法力, 灵力 back by heal_up()), not the steps: the
 ## summary tells the steps' own change.
 var drift: Snapshot = Snapshot.new()

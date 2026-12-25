@@ -448,7 +448,7 @@ func _sit_for(tile: Tile, kind: TrainingRun.Kind, need: int) -> void:
 		if not _rest_way.is_empty():
 			_ways[tile.skill_id] = _fill(_rest_way)
 		return
-	tile.sit = told
+	tile.sit = _offers.sit_to(kind, mini(need, offer.cap))
 	tile.sit_kind = kind
 	tile.sit_note = CultivationLines.note(offer, told, need, GameContent.catalog().skill(CultivationLines.BASICS[kind]))
 	if told.tired and not _rest_way.is_empty():

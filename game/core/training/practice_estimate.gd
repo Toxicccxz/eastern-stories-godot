@@ -81,15 +81,9 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 			steps += (next * next - progress) / gain + 1
 		if kept != null:
 			var before: Array = kept.mark()
-			kept.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), steps, Vector3i(0, paid.inner_force_cost, paid.mana_cost), Vector3i(0, paid.required_inner_force, paid.required_mana))
+			_practise(kept, paid, steps)
 			if kept.stopped():
-				if kept.dry():
-					estimate.thirsty = true
-				else:
-					estimate.short_of = kept.stopped_for
-					var one: int = _asked(paid, estimate.short_of, 1)
-					var stored: int = state.recovery.inner_force.current if estimate.short_of == &"force" else state.recovery.mana.current
-					estimate.asks = one if kept.brings(estimate.short_of) > 0 and one > stored else _asked(paid, estimate.short_of, estimate.count + steps)
+				estimate._stop_as(kept, paid, state, estimate.count + steps)
 				kept.restore(before)
 				break
 		elif afforded[0] >= 0 and estimate.count + steps > afforded[0]:
@@ -117,6 +111,52 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 		kept.finish()
 	estimate.minutes = kept.minutes(pacing)
 	return estimate
+
+
+## A single practice with no level to give (one that conjures is done for that all the same:
+## PracticeConjuring): `count` 1 where it can be paid, a rest before it where it takes one; else what
+## it stops for, as of() says it.
+static func once(state: CharacterState, policy: PracticePolicy, pacing: PacingDefinition, rests: Rests) -> PracticeEstimate:
+	var estimate := PracticeEstimate.new()
+	var paid := policy as VitalityInnerForcePracticePolicy
+	if paid == null:
+		estimate.count = 1
+	elif rests == Rests.NONE:
+		var afforded: Array = _afforded(state, paid)
+		if afforded[0] != 0:
+			estimate.count = 1
+		elif afforded[1] in TrainingRun.MENDED_PRACTICE:
+			estimate.tired = true
+		else:
+			estimate.short_of = afforded[1]
+			estimate.asks = _asked(paid, estimate.short_of, 1)
+	else:
+		var kept: RestLedger = RestLedger.of(state, pacing)
+		if rests == Rests.OWN:
+			kept.on_own_board(state)
+		_practise(kept, paid, 1)
+		if kept.stopped():
+			estimate._stop_as(kept, paid, state, 1)
+		else:
+			estimate.count = 1
+	return estimate
+
+
+## `steps` practices on `kept`, with the rests they ask for (practice_skill() asks 气, 神, 内力 and 法力
+## at hand, then takes its own of each).
+static func _practise(kept: RestLedger, paid: VitalityInnerForcePracticePolicy, steps: int) -> void:
+	kept.pay(Vector3i(0, paid.vitality_cost, paid.spirit_cost), Vector3i(0, paid.required_vitality, paid.required_spirit), steps, Vector3i(0, paid.inner_force_cost, paid.mana_cost), Vector3i(0, paid.required_inner_force, paid.required_mana))
+
+
+## Why the run stops where `kept` did; `practices`: those on to the level it stopped short of.
+func _stop_as(kept: RestLedger, paid: VitalityInnerForcePracticePolicy, state: CharacterState, practices: int) -> void:
+	if kept.dry():
+		thirsty = true
+		return
+	short_of = kept.stopped_for
+	var one: int = _asked(paid, short_of, 1)
+	var stored: int = state.recovery.inner_force.current if short_of == &"force" else state.recovery.mana.current
+	asks = one if kept.brings(short_of) > 0 and one > stored else _asked(paid, short_of, practices)
 
 
 ## The practices what is at hand pays for with no rest to take, and which of 气, 内力, 法力 and 神

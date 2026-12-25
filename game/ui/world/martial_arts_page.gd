@@ -512,7 +512,7 @@ func refresh() -> void:
 	chart = MartialChart.of(state, catalog, modifiers)
 	_away = WorldStoryPresence.away(_session, chart.teachers())
 	var offers: TrainingOffers = _judged()
-	var asked: int = hash([_facts, _away])
+	var asked: int = hash([_facts, _away, state.seen_npcs.size()])
 	# While a run goes on they stay as they were, as the plates do: every step of it changes the facts.
 	if asked != _asked and not progress.running():
 		_asked = asked
@@ -1419,10 +1419,11 @@ func _fill_sitting(kind: TrainingRun.Kind, offers: TrainingOffers) -> bool:
 		sitting.refuse(verb, _with_rest_way(barred))
 	else:
 		var most: CultivationEstimate = offers.sit(kind, offer.cap)
+		var told: CultivationEstimate = offers.sit_to(kind, offer.cap)
 		var note: String = CultivationLines.note(offer, most, offer.cap, basic)
 		if note.is_empty():
-			note = _with_supplies(tr(CAP_UP_TO).format(values), most.supplies)
-		sitting.offer(CultivationLines.plate(kind, most.maximum), RestLines.about(most.minutes), _with_rest_way(note) if most.tired else note)
+			note = _with_supplies(tr(CAP_UP_TO).format(values), told.supplies)
+		sitting.offer(CultivationLines.plate(kind, told.maximum), RestLines.about(told.minutes), _with_rest_way(note) if most.tired else note)
 	if not sitting.visible or (kind == TrainingRun.Kind.EXERCISE and offer.maximum < HealExertFunction.COST):
 		return false
 	var full: CultivationEstimate = offers.sit(kind, CultivationOffer.FILL)
@@ -1661,7 +1662,7 @@ func _sit(kind: TrainingRun.Kind, fill: bool) -> void:
 		_start_run(PlayerTrainingRun.cultivate(_session, kind, CultivationOffer.FILL), CultivationLines.fill_plate(kind, offers.sit(kind, CultivationOffer.FILL).current), fillings[kind])
 		return
 	# To what the plate says: the bottleneck, or as far as what is at hand and the rests take it.
-	var goal: int = offers.sit(kind, offer.cap).maximum if offer.rises() else offer.maximum
+	var goal: int = offers.sit_to(kind, offer.cap).maximum if offer.rises() else offer.maximum
 	if goal > offer.maximum:
 		_start_run(PlayerTrainingRun.cultivate(_session, kind, goal), CultivationLines.plate(kind, goal), sittings[kind])
 

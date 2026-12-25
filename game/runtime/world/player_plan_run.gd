@@ -335,6 +335,9 @@ func _told() -> Array[ColoredLine]:
 	if not _bar.is_empty():
 		result.bar = _bar
 		result.notes.append(ColoredLine.new(TranslationServer.translate(_bar)))
+	if training.rest_cut and _bar != TrainingLines.PLAN_WATER:
+		# (Where the water kept a level from being begun, that line says it already.)
+		result.notes.append(ColoredLine.new(training.rest_line))
 	_look_ahead()
 	var family: FamilyDefinition = catalog.family(_teacher.teaching().family_id) if is_instance_valid(_teacher) and _teacher.teaching() != null else null
 	# The master's word on it, where the school has one and the run went its way.

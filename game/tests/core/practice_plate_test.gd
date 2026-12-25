@@ -35,6 +35,8 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_without_rest()
 	_test_notes()
 	_test_reasons()
+	_test_conjured_for()
+	_test_step_in_water()
 	return {"assertions": _count, "failures": _failures}
 
 
@@ -281,6 +283,91 @@ func _test_reasons() -> void:
 	_check(bar.why == PracticeBar.Why.MANA_MOST and PracticeLines.why(bar, GameContent.catalog()) == "练它要法力上限 10（现在 9）", "and of 法力: %s" % PracticeLines.why(bar, GameContent.catalog()))
 
 
+## 茅山道术 with 基本咒文 no higher: a page that asks after its level alone hears of 基本咒文, whatever
+## else is short; the 武学 page asks for what it may conjure up as well, and hears first what keeps a
+## single practice from being done.
+func _test_conjured_for() -> void:
+	const BASIC: String = "练习越不过基本咒文：基本咒文先往上，它才练得动"
+	var fed: PracticeEstimate.Rests = PracticeEstimate.Rests.FED
+	var state: CharacterState = _body(&"necromancy", &"spells", 10, 10)
+	_idle(state, fed, PracticeBar.Why.BASIC, BASIC)
+	# A new disciple's: no 法力 at all.
+	state.recovery.mana.maximum = 0
+	state.recovery.mana.current = 0
+	_idle(state, fed, PracticeBar.Why.MANA_MOST, "练它要法力上限 10（现在 0）")
+	state.recovery.mana.maximum = 12
+	state.recovery.mana.current = 9
+	# Whole, there is nothing to rest for, so none comes back; worn, a rest brings it.
+	_idle(state, fed, PracticeBar.Why.MANA_SPENT, "法力不够往上练：要 10（现在 9）")
+	state.spirit.current = 60
+	_idle(state, fed, PracticeBar.Why.BASIC, BASIC)
+	_idle(state, PracticeEstimate.Rests.NONE, PracticeBar.Why.MANA_SPENT, "法力不够往上练：要 10（现在 9）")
+	state.recovery.mana.current = 12
+	state.spirit.current = 20
+	_idle(state, PracticeEstimate.Rests.NONE, PracticeBar.Why.TIRED, "累了：歇过才往上得去")
+	state.recovery.water = 1
+	_idle(state, PracticeEstimate.Rests.OWN, PracticeBar.Why.THIRSTY, "口干舌燥，歇不回来：喝过水再来")
+	_idle(state, fed, PracticeBar.Why.REFUSED, "你的魂魄还没有全部收回，赶快杀死你的观想虫吧！", "观想虫")
+
+
+## Both ways of asking of 茅山道术 with no level to give: after its level, 基本咒文; for what it
+## conjures too, `why`, in the words `told`. `standing`: what it conjured before is still there.
+func _idle(state: CharacterState, rests: PracticeEstimate.Rests, why: PracticeBar.Why, told: String, standing: String = "") -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var look := func(use_id: StringName) -> PracticeResult: return _practise(state, use_id, true, true, standing)
+	var here := func(_use_id: StringName) -> int: return 100
+	var plain: PracticeBar = PracticeBar.of(state, catalog, &"necromancy", look, here, rests)
+	_check(plain.why == PracticeBar.Why.BASIC, "after its level: %s" % PracticeLines.why(plain, catalog))
+	var bar: PracticeBar = PracticeBar.of(state, catalog, &"necromancy", look, here, rests, true)
+	_check(bar.why == why and PracticeLines.why(bar, catalog) == told, "for what it conjures: %s, 「%s」 (wanted 「%s」)" % [PracticeBar.Why.find_key(bar.why), PracticeLines.why(bar, catalog), told])
+	# The word is the run's: a practice of it goes, a rest before it where one mends it, or does not.
+	var walk: Walk = _one(state, look, rests)
+	_check((walk.practices == 1) == (why == PracticeBar.Why.BASIC), "and so it goes: %s, %d practised after %d rests (%s)" % [PracticeBar.Why.find_key(why), walk.practices, walk.rests, walk.refused])
+
+
+## One practice of 茅山道术 as a run takes it, on a stand-in's numbers put back after it.
+func _one(state: CharacterState, look: Callable, rests: PracticeEstimate.Rests) -> Walk:
+	var walk := Walk.new()
+	var kept: Array[int] = [state.spirit.current, state.recovery.mana.current, state.recovery.water, state.recovery.food]
+	var next: PracticeResult = look.call(&"spells")
+	if next.failure_reason != PracticeResult.FailureReason.NONE and rests != PracticeEstimate.Rests.NONE and TrainingRun.rest_mends_practice(next, true) and not RestRules.rested(state):
+		walk.rests = 1
+		var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+		while not RestRules.rested(state) and (rests == PracticeEstimate.Rests.FED or state.recovery.water > 0):
+			CharacterRecovery.apply_tick(state, levels, true, false, _pacing.player_recovery_gain, 1, rests == PracticeEstimate.Rests.FED)
+		if RestRules.rested(state):
+			next = look.call(&"spells")
+	walk.practices = 1 if next.failure_reason == PracticeResult.FailureReason.NONE else 0
+	walk.refused = next.refusal
+	state.spirit.current = kept[0]
+	state.recovery.mana.current = kept[1]
+	state.recovery.water = kept[2]
+	state.recovery.food = kept[3]
+	return walk
+
+
+## 下一步 about 伏蛟功, practised where there is water only: in the water what its plate says, away
+## from it the word its plate is dark for; with nobody's plates to ask, the place it waits for.
+func _test_step_in_water() -> void:
+	const PLACE: String = "练习伏蛟功：伏蛟功只能在有水的地方练"
+	var catalog: ContentCatalog = GameContent.catalog()
+	var here := func(_use_id: StringName) -> int: return 100
+	var state: CharacterState = _body(&"serpentforce", &"force", 5, 10)
+	var about := func(offers: TrainingOffers) -> MartialSteps.Step:
+		return MartialSteps.about(MartialChart.of(state, catalog), state, catalog, &"serpentforce", [], [], false, offers)
+	for at_water: bool in [true, false]:
+		var look := func(use_id: StringName) -> PracticeResult: return _practise(state, use_id, true, at_water)
+		var offers := TrainingOffers.new(
+			func(skill_id: StringName) -> PracticeOffer: return PracticeOffer.of_skill(state, catalog, skill_id, look, here, PracticeEstimate.Rests.FED),
+			func(skill_id: StringName) -> PracticeBar: return PracticeBar.of(state, catalog, skill_id, look, here, PracticeEstimate.Rests.FED),
+			func(_kind: TrainingRun.Kind) -> CultivationOffer: return null)
+		var step: MartialSteps.Step = about.call(offers)
+		var offer: PracticeOffer = offers.practice(&"serpentforce")
+		_check((offer != null) == at_water and step.ready == at_water and step.told() == ("练习伏蛟功：还能练到 %d 级" % offer.ceiling if at_water else PLACE), "%s: %s" % ["in the water" if at_water else "away from it", step.told()])
+	var alone: MartialSteps.Step = about.call(null)
+	_check(not alone.ready and alone.told() == PLACE, "asked of nobody's page: %s" % alone.told())
+
+
 ## TEST-ONLY: one who knows `art` to `level` and what it goes by (`use`) to `basic`, the one enabled
 ## on the other, whole and fed, 内力 and 法力 60 of 60 with 基本内功 and 咒术 12 behind them.
 func _body(art: StringName, use: StringName, level: int, basic: int) -> CharacterState:
@@ -324,10 +411,10 @@ func _look(state: CharacterState, use_id: StringName) -> PracticeResult:
 	return _practise(state, use_id, true)
 
 
-func _practise(state: CharacterState, use_id: StringName, preview: bool = false) -> PracticeResult:
+func _practise(state: CharacterState, use_id: StringName, preview: bool = false, at_water: bool = true, standing: String = "") -> PracticeResult:
 	return PracticeService.practice(
 		state, use_id, _policy(state, use_id), MartialSteps.rules().policy_for(state.skills.mapped_skill(use_id)),
-		false, true, null, func(most: int) -> int: return most - 1, "", true, preview,
+		false, true, null, func(most: int) -> int: return most - 1, standing, at_water, preview,
 	)
 
 

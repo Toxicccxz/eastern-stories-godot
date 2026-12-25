@@ -53,7 +53,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_wounded_time()
 	_test_other_sittings()
 	_test_parched_board()
+	await _test_last_rest_cut_short(tree)
 	await _test_page_supplies(tree)
+	await _test_parched_sitting(tree)
 	await _test_next_steps(tree)
 	await _test_art_plates(tree)
 	await _test_plates(tree)
@@ -702,6 +704,87 @@ func _test_parched_board() -> void:
 	TestSettle.use()
 
 
+## The rest a run ends with, cut short because the water is out: every lesson was had, and why the
+## player is not whole is said — in the log, and on the page under what the run came to. A run of one
+## skill the same.
+func _test_last_rest_cut_short(tree: SceneTree) -> void:
+	const DRY: String = "口干舌燥，再歇也回不过来：先找水喝。"
+	TestSettle.use(true, false)
+	# TEST-ONLY: nothing put to use, so nothing to practise after the lessons.
+	var mapped: Dictionary[StringName, StringName] = {}
+	for use_id: StringName in SkillUseIds.KINDS:
+		mapped[use_id] = _state.skills.mapped_skill(use_id)
+		_state.skills.unmap_skill(use_id)
+	_school.interact()
+	await tree.process_frame
+	var page: TeacherPanel = _school.ui
+	for whole: bool in [true, false]:
+		_ready_for(&"sword", 5, 6)
+		for skill_id: StringName in [&"force", &"parry", &"dodge", &"unarmed", &"literate", &"fonxanforce", &"fonxansword", &"chaos-steps", &"liuh-ken"]:
+			_state.skills.set_raw_level(skill_id, 5) # TEST-ONLY
+			_state.skills.set_learned_progress(skill_id, 0)
+		_state.recovery.water = 2 # TEST-ONLY: a rest's first two ticks
+		page._dirty = true
+		page.refresh()
+		if whole:
+			_check(page.board.plate_acts() and not page.board.estimate.thirsty, "lessons the 精 at hand pays, the water none of them: %d" % page.board.estimate.lessons)
+			page.big_plate.pressed.emit()
+		else:
+			_check(TestTeachPage.learn_level(page, &"sword"), "「学一级」 pressed")
+		var lines: Array[String] = ColoredLine.texts(_school.last_colored)
+		_check(_state.progression.potential_spent > 0 and not RestRules.rested(_state) and _state.recovery.water == 0, "the lessons were had, and the rest after them gave out: %d spent" % _state.progression.potential_spent)
+		_check(lines.filter(func(line: String) -> bool: return line.ends_with(DRY)).size() == 1, "said once in the log: %s" % [lines])
+		_check(page.result_text.text.count(DRY) == 1, "and on the page: %s" % page.result_text.text)
+	page.close_panel()
+	await tree.process_frame
+	for use_id: StringName in mapped:
+		if not mapped[use_id].is_empty():
+			_state.skills.map_skill(use_id, mapped[use_id])
+	_state.recovery.water = 400
+	TestSettle.use()
+
+
+## 打坐 on one's own water: it stops at the number on its plate, and the time beside that is this
+## run's — not the longer one of going on until the water is out.
+func _test_parched_sitting(tree: SceneTree) -> void:
+	TestSettle.use(true, false)
+	var kind: TrainingRun.Kind = TrainingRun.Kind.EXERCISE
+	var body := func() -> void:
+		_sitting(60)
+		_state.skills.set_raw_level(&"force", 30) # TEST-ONLY
+		_state.recovery.water = 20
+		_state.recovery.inner_force.current = 60
+	body.call()
+	_hud.open_martial_arts()
+	await tree.process_frame
+	var page: MartialArtsPage = _hud.martial_arts_page()
+	var plate: MartialPlate = TestArts.sitting(page)
+	var offers: TrainingOffers = page._judged()
+	var cap: int = offers.sitting(kind).cap
+	var dry: CultivationEstimate = offers.sit(kind, cap)
+	var told: CultivationEstimate = offers.sit_to(kind, cap)
+	_check(dry.thirsty and told.maximum == dry.maximum and told.maximum < cap and not told.thirsty and told.minutes < dry.minutes, "to %d of %d: %d minutes, and %d until it is dry" % [told.maximum, cap, told.minutes, dry.minutes])
+	_check(TestArts.lit(plate) and plate.plate.text == "打坐到 %d" % told.maximum and plate.time.text == RestLines.about(told.minutes) and plate.note.text.contains("口干舌燥"), "the plate: %s" % TestArts.words(plate))
+	# (下一步 names the plate's number, not the bottleneck it cannot come to now.)
+	var steps: Array = page.chart.next_steps(20, [], [], offers).map(func(step: MartialSteps.Step) -> String: return step.told())
+	_check(steps.has("打坐：最大内力还能练到 %d" % told.maximum), "下一步 with it: %s" % [steps])
+	_hud.dismiss_current_panel()
+	await tree.process_frame
+	var minutes: int = 0
+	var as_told: bool = true
+	for round: int in 8:
+		body.call()
+		var run := PlayerTrainingRun.cultivate(_session, kind, told.maximum)
+		while run.step():
+			pass
+		run.finish()
+		as_told = as_told and [_state.recovery.inner_force.maximum, run.training.steps, run.training.rests] == [told.maximum, told.sittings, told.rests]
+		minutes += run.training.rest_minutes
+	_check(as_told and absf(minutes / 8.0 - told.minutes) < 30.0, "%d sittings, %d rests: %.0f minutes, told %d" % [told.sittings, told.rests, minutes / 8.0, told.minutes])
+	_state.recovery.water = 400
+	TestSettle.use()
+
+
 ## 下一步 over the tree and the plates on the card are one judgement (DECISIONS「下一步只说做得成的」): the
 ## level it names is the plate's, and beside a dark plate it waits, for what the plate says.
 func _test_next_steps(tree: SceneTree) -> void:
@@ -721,7 +804,8 @@ func _test_next_steps(tree: SceneTree) -> void:
 	var plate: MartialPlate = TestArts.practice(page, &"liuh-ken")
 	var told: Array = steps.call()
 	var far: String = plate.plate.text
-	_check(TestArts.lit(plate) and told.has("练习柳家拳：还能%s" % far) and told.any(func(line: String) -> bool: return line.begins_with("打坐：")), "as far as the plates: %s, and: %s" % [TestArts.words(plate), told])
+	_check(TestArts.lit(plate) and told.has("练习柳家拳：还能%s" % far), "as far as the plates: %s, and: %s" % [TestArts.words(plate), told])
+	_check(told.any(func(line: String) -> bool: return line.begins_with("打坐：")), "and 打坐: %s" % [told])
 	_state.recovery.water = 60
 	plate = TestArts.practice(page, &"liuh-ken")
 	told = steps.call()
