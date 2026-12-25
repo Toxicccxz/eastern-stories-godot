@@ -874,7 +874,6 @@ func _test_growth(tree: SceneTree) -> void:
 	# TEST-ONLY: 封山剑法 and its 内功 known and enabled, and the 内力 its practice asks, its 历练
 	# given before (nothing is gained here).
 	state.recovery.inner_force.maximum = 50
-	state.recovery.inner_force.current = 50
 	for amount: int in GameContent.catalog().progression().force_milestones:
 		state.milestones[MilestoneRewards.key_of(ProgressionRules.Kind.FORCE, StringName(str(amount)))] = 1
 	state.skills.set_raw_level(&"sword", 10)
@@ -883,6 +882,9 @@ func _test_growth(tree: SceneTree) -> void:
 	state.skills.set_raw_level(&"fonxanforce", 10)
 	_check(TestArts.arm(session), "a 竹剑 in the hand: 封山剑法 is practised with one")
 	_check(SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxansword"), &"sword").applied and SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxanforce"), &"force").applied, "封山剑法 and 封山派内功 enabled")
+	# TEST-ONLY: enabling an inner art empties the 内力; practice asks for some (its plate is dark
+	# without, and a dark plate has no board).
+	state.recovery.inner_force.current = 50
 	ui.open_martial_arts()
 	await _frames(tree, 10)
 	page._choose("skill:fonxansword")
