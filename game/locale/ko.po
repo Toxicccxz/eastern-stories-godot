@@ -17895,7 +17895,7 @@ msgid "民房"
 msgstr "민가"
 
 msgid "兵"
-msgstr "병사"
+msgstr "병기"
 
 msgid "绸缎"
 msgstr "주단"
@@ -54722,3 +54722,18 @@ msgstr "배령의가 정자 난간에 기대어 손을 들어 귀밑머리를 �
 
 msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
 msgstr "배령의가 등을 돌린 채 돌난간을 짚고 어깨와 등을 곧게 펴고 있다. 긴 머리와 얇은 비단이 함께 날아오른다. 그녀가 살짝 고개를 기울이자, 귓가의 벽옥 귀걸이가 흔들림을 멈춘다.\n"
+
+msgctxt "sign"
+msgid "面"
+msgstr "국수"
+
+msgctxt "topic"
+msgid "面"
+msgstr "국수"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "병"
+
+msgid "尘"
+msgstr "진"

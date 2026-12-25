@@ -47,7 +47,8 @@ class Rules:
     phrases: list[tuple[str, str]] = field(default_factory=list)
     chars: dict[str, str] = field(default_factory=dict)
     ui: list[tuple[str, str]] = field(default_factory=list)
-    messages: dict[str, str] = field(default_factory=dict)
+    # By (msgctxt, message): a rule with no context holds in every one.
+    messages: dict[tuple[str, str], str] = field(default_factory=dict)
 
 
 def load_rules(path: Path = RULES) -> Rules:
@@ -55,7 +56,7 @@ def load_rules(path: Path = RULES) -> Rules:
     for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not raw.strip() or raw.startswith("#"):
             continue
-        kind, source, target = raw.split("\t")[:3]
+        kind, source, target, *context = raw.split("\t")
         if kind == "phrase":
             if len(source) != len(target):
                 raise ValueError(f"{path.name}:{number}: {source} and {target} differ in length")
@@ -65,7 +66,7 @@ def load_rules(path: Path = RULES) -> Rules:
         elif kind == "ui":
             rules.ui.append((source, target))
         elif kind == "message":
-            rules.messages[source] = target
+            rules.messages[(context[0] if context else "", source)] = target
         else:
             raise ValueError(f"{path.name}:{number}: unknown kind {kind!r}")
     rules.phrases.sort(key=lambda pair: len(pair[0]))
@@ -86,9 +87,10 @@ class Converter:
         self._s2tw = opencc.OpenCC("s2tw")
         self._tw2s = opencc.OpenCC("tw2s")
 
-    def convert(self, source: str, interface: bool = False) -> str:
-        if source in self.rules.messages:
-            return self.rules.messages[source]
+    def convert(self, source: str, interface: bool = False, context: str = "") -> str:
+        for key in ((context, source), ("", source)):
+            if key in self.rules.messages:
+                return self.rules.messages[key]
         chars = list(self._s2tw.convert(source))
         if len(chars) != len(source):
             raise ValueError(f"s2tw changed the length of {source!r}")
@@ -117,7 +119,7 @@ def draft(po: list[Block], template: list[Block], converter: Converter, changed:
         have = done.get((entry.ctx, entry.msgid))
         if changed != (have is not None):
             continue
-        text = converter.convert(entry.msgid, is_interface(entry))
+        text = converter.convert(entry.msgid, is_interface(entry), entry.ctx)
         if text != have:
             lines.append(f"{key_of(entry.ctx, entry.msgid)}\t{_escape(text)}")
     return lines
@@ -130,7 +132,7 @@ def check(po: list[Block], template: list[Block], converter: Converter) -> list[
     for block in po:
         if not block.is_message or not block.msgstr or (block.ctx, block.msgid) not in interface:
             continue
-        expected = converter.convert(block.msgid, interface[(block.ctx, block.msgid)])
+        expected = converter.convert(block.msgid, interface[(block.ctx, block.msgid)], block.ctx)
         if block.msgstr == expected:
             continue
         if converter.back(block.msgstr) != converter.back(expected):

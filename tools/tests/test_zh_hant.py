@@ -84,6 +84,9 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(self.converter.convert("只"), "隻")
         self.assertEqual(self.converter.convert("坛"), "罈")
         self.assertEqual(self.converter.convert("克"), "剋")
+        self.assertEqual(self.converter.convert("面"), "面", "a shield is counted by it")
+        self.assertEqual(self.converter.convert("面", context="sign"), "麵", "over a noodle shop")
+        self.assertEqual(self.converter.convert("面", context="topic"), "麵", "asked of its keeper")
 
     def test_the_interface_speaks_taiwan(self) -> None:
         self.assertEqual(self.converter.convert("切出窗口时暂停", interface=True), "切出視窗時暫停")

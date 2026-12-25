@@ -35,6 +35,23 @@ static func finish(text: String, language: String) -> String:
 	return text
 
 
+## `text` as it reads in `context` (msgctxt), else its plain translation. translate() gives the
+## source back where the context has none, which a translation that reads like its source (兵 in
+## Japanese) could not be told from.
+static func word(text: String, context: StringName) -> String:
+	if text.is_empty():
+		return text
+	var shown: Translation = TranslationServer.get_translation_object(TranslationServer.get_locale())
+	var found: StringName = shown.get_message(text, context) if shown != null else &""
+	return TranslationServer.translate(text) if found.is_empty() else String(found)
+
+
+## A topic an NPC can be asked about (打听), as a sentence writes it: 面 is noodles there, not the
+## "piece" shields are counted by.
+static func topic(text: String) -> String:
+	return word(text, &"topic")
+
+
 ## `text` as a label that stands alone (a topic button): its first letter a capital where the
 ## shown language has capitals. Russian writes a word that is also filled into sentences (姑娘
 ## барышня, a topic and a form of address) in lower case; its button still opens with a capital.

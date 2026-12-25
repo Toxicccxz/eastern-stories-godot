@@ -1077,7 +1077,7 @@ func _banner() -> void:
 			ambience.flutter(piece,strip*0.6)
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = tr(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		title.position = Vector3(0.5,height-0.5,0.03)
 		title.pixel_size = 0.008
 		title.font_size = 48
@@ -1258,7 +1258,7 @@ func _bale(at: Vector3, span: Vector2, wood: Array, open: bool) -> void:
 	var stamp: Label3D
 	if data.has("brand"):
 		stamp = Label3D.new()
-		stamp.text = TranslationServer.translate(String(data["brand"]))
+		stamp.text = VoxelLettering.words(data, "brand")
 		stamp.font_size = 56
 		stamp.outline_size = 0
 		stamp.modulate = Color("421b10")
@@ -1739,7 +1739,7 @@ func _carved_wall(w: float) -> void:
 				s.box(root,pt,Vector3(0.142,h,0.139),Shapes.tinted(soil[shade],chips,0.075))
 	if data.has("text"):
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(data["text"]))
+		title.text = VoxelLettering.words(data)
 		var surface := 0.0
 		if data.get("quarried",false):
 			# A picked-out face under the overhang. Only the thin lip shows

@@ -191,7 +191,9 @@ func open_ask() -> void:
 		var topic: String = row[0]
 		var button := Button.new()
 		button.name = "Topic"
-		button.text = ShownText.label(tr(topic))
+		button.text = ShownText.label(ShownText.topic(topic))
+		# In the shown language already: Japanese 娘, a daughter, is also the source of 母親.
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.set_meta(&"topic", topic)
 		button.theme_type_variation = &"RowButton" if _on_paper else &"ChipButton"
 		button.custom_minimum_size = Vector2(190, 34) if _on_paper else Vector2(80, 40)
@@ -249,7 +251,7 @@ func relabel() -> void:
 		return
 	for button: Node in _ask_topics.get_children():
 		if button.has_meta(&"topic"):
-			(button as Button).text = ShownText.label(tr(String(button.get_meta(&"topic"))))
+			(button as Button).text = ShownText.label(ShownText.topic(String(button.get_meta(&"topic"))))
 	for say: Node in _ask_relay.get_children():
 		if say.has_meta(&"phrase"):
 			(say as Button).text = tr("接话：{line}").format({"line": tr(String(say.get_meta(&"phrase")))})
@@ -338,7 +340,7 @@ func _ask_topic(topic: String) -> void:
 			question += "\n" + tr(warning)
 		# TRANSLATORS: the confirm's choice for asking an NPC a topic it may turn on the player for.
 		# On paper the question takes the page: either way the topics come back after it.
-		_ui.questions.ask_first(question, tr("问"), _ask_now.bind(topic), map.can_ask_selected, _back_to_paper if _on_paper else Callable(), tr(topic))
+		_ui.questions.ask_first(question, tr("问"), _ask_now.bind(topic), map.can_ask_selected, _back_to_paper if _on_paper else Callable(), ShownText.topic(topic))
 		return
 	_ask_now(topic)
 

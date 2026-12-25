@@ -35280,7 +35280,7 @@ msgid "民房"
 msgstr "民家"
 
 msgid "兵"
-msgstr "兵"
+msgstr "武器"
 
 msgid "绸缎"
 msgstr "綢緞"
@@ -54710,3 +54710,18 @@ msgstr "裴令儀は背を向けて石の欄干に手をつき、肩と背をゆ
 
 msgid "兵部 · 修官道 · 闲人免进"
 msgstr "兵部 · 官道普請 · 立入無用"
+
+msgctxt "sign"
+msgid "面"
+msgstr "麺"
+
+msgctxt "topic"
+msgid "面"
+msgstr "麺"
+
+msgctxt "兵部"
+msgid "兵"
+msgstr "兵"
+
+msgid "尘"
+msgstr "塵"

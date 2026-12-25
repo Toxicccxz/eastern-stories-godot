@@ -439,7 +439,7 @@ func _blade_sign(front: Node3D, spec: Dictionary, half: float, wall_z: float, wa
 	shapes.box(hung,Vector3(0,-0.12-length/2,0),Vector3(0.1,length-0.04,0.46),board)
 	for face: float in [-1.0,1.0]:
 		var title := Label3D.new()
-		title.text = TranslationServer.translate(String(spec.get("text","")))
+		title.text = VoxelLettering.words(spec)
 		title.position = Vector3(face*0.056,-0.12-length/2,0)
 		title.rotation.y = face*PI/2
 		title.font_size = 56
