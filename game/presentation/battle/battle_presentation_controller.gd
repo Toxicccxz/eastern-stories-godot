@@ -2094,6 +2094,10 @@ func _focus_battle() -> void:
 		return
 	# No move and no order: 「放过」 if asked, 战斗记录 last.
 	var tile: Button = _first_battle_button()
+	# (One with no order of their own yet, while the blows are told: the keys have no place until the
+	# next hand brings the moves back — on 战斗记录 they would stay there.)
+	if tile == null and _projection.manual and not _projection.waiting and not hud.deck.move_order().is_empty() and not hud.asks_downed():
+		return
 	if tile == null:
 		tile = hud.spare_button if hud.asks_downed() else hud.deck.log_button
 	if tile != null:

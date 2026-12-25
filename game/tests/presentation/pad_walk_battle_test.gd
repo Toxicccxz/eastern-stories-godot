@@ -193,6 +193,21 @@ func _real_fight(tree: SceneTree) -> void:
 		_check(other != &"" and coordinator.player_choice() == choice_before and orders[0] == 0 and battle.log_panel.visible, "%s: a move and an order behind the open log choose nothing (choice %s, was %s; %d orders)" % [size, coordinator.player_choice(), choice_before, orders[0]])
 		await _press(tree, JOY_BUTTON_B)
 		_check(not battle.log_panel.visible and deck.is_ancestor_of(_owner(tree)), "%s: B shuts the log, the deck focused again (at %s)" % [size, _name(_owner(tree))])
+	# A hand played with A, by one who has no 绝招 and no 运功 yet: the next hand finds the keys at the
+	# first move again, not on 战斗记录 (the one medal that stands while the blows are told).
+	_check(deck.first_action_button() == null, "(a newcomer: no order of their own)")
+	for hand: int in 2:
+		await _focus(tree, deck.first_move_button())
+		await _press(tree, JOY_BUTTON_A)
+		var told: bool = false
+		for frame: int in 900:
+			coordinator.advance_scheduler(1.0 / 60.0)
+			await tree.process_frame
+			told = told or not battle.current_projection().waiting
+			if told and battle.awaits_move() and not battle._telling() and deck.first_move_button().is_visible_in_tree():
+				break
+		await _frames(tree, 20)
+		_check(told and battle.awaits_move() and _owner(tree) == deck.first_move_button(), "hand %d played with A: the next finds the keys at the first move (at %s, blows told %s)" % [hand, "战斗记录" if _owner(tree) == deck.log_button else _name(_owner(tree)), told])
 	# He falls: the keys go to 「放过」, 「了结」 beside it, the fight's word over it.
 	_sof._fell(coordinator, quarryman)
 	await _frames(tree, 3)
