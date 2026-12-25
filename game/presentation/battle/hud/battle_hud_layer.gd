@@ -16,6 +16,11 @@ const SLAM_SECONDS: float = 0.85
 const HURT_SECONDS: float = 0.45
 const SEAL_TURN: float = 0.32
 
+## The large seal of the coming move: how far over the head's point its middle hangs, and its
+## side (dots). 群战's bars keep clear of it (BattleHudCrowd).
+const SEAL_RISE: float = 44.0
+const SEAL_SIDE: float = 52.0
+
 var over: bool = false
 var now: float = 0.0
 var k: float = 1.0
@@ -179,8 +184,8 @@ func _seal_center() -> Vector2:
 
 ## Where the 起手印 hangs, on the screen (its hover and the aim's end).
 func seal_rect() -> Rect2:
-	var c: Vector2 = head + Vector2(0, -44.0) * k
-	return Rect2(c - Vector2(26, 26) * k, Vector2(52, 52) * k)
+	var c: Vector2 = head + Vector2(0, -SEAL_RISE) * k
+	return Rect2(c - Vector2(SEAL_SIDE, SEAL_SIDE) * 0.5 * k, Vector2(SEAL_SIDE, SEAL_SIDE) * k)
 
 
 func _draw_mark() -> void:
