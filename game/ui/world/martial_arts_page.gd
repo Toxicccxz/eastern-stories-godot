@@ -735,7 +735,7 @@ func _on_step_clicked(meta: Variant) -> void:
 # --- the card ------------------------------------------------------------------------------------
 
 func _choose(key: String) -> void:
-	# While a run goes on the card stays (hiding 修炼's rows would stop a 连续打坐 under them).
+	# While a run goes on the card stays (hiding 修炼's rows would stop a 打坐 under them).
 	if chart == null or chart.entry(key) == null or progress.running():
 		return
 	var other: bool = key != chosen
@@ -1171,7 +1171,7 @@ func _skill_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedSt
 			uses.append(tr(SkillUseIds.KINDS[use_id]))
 	if not uses.is_empty():
 		# TRANSLATORS: the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
-		lines.append(tr("可激发为：{uses}").format({"uses": "、".join(uses)}))
+		lines.append(tr("可激发为：{uses}").format({"uses": tr("、").join(uses)}))
 	# A basic skill's card: its use as enable.c lists it (what is enabled, the effective level).
 	var shown_uses: Array[StringName] = item.mapped_uses.duplicate()
 	if item.kind == MartialChart.Kind.BASIC and SkillUseIds.KINDS.has(item.id) and not shown_uses.has(item.id):

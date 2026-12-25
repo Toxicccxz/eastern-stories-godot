@@ -117,7 +117,7 @@ func staged() -> bool:
 	return _staged
 
 
-## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 连续练习柳家拳 on the 武学 page). Shown under `after` (the row of the
+## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 练习柳家拳 on the 武学 page). Shown under `after` (the row of the
 ## button that started it) when given.
 func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	if running():

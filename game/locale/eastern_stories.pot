@@ -8786,7 +8786,7 @@ msgstr ""
 
 #. 武学 page, under such a line, while a timed errand runs: training takes no rest by itself then; 「歇到回满」 is the button of that name on this page (write it as that button is translated).
 #: core/training/practice_lines.gd
-msgid "有限时的差事在身，不自己歇：要歇点「歇到回满」"
+msgid "有限时的差事在身，不自己歇：要歇就点「歇到回满」"
 msgstr ""
 
 #. 请教 page, under a school's art whose practice wants more 内力 (inner force) than the player has left, and 武学 page the same: where that comes from (打坐 is the sitting practice on the 武学 page).

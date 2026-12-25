@@ -41,7 +41,7 @@ var auto_rest: bool:
 ## The holds on world time of the window the run is on (SharedGameplayUI's popup or menu hold),
 ## lifted while the run rests by itself; empty: none (a run with no window holding the world).
 var window_holds: Array[StringName] = []
-## 快结算: set by the pacing for the kinds it serves; off, the run is watched (跟着练).
+## 快结算: set by the pacing for the kinds it serves; off, the run is watched step by step.
 var settles: bool = false:
 	set(value):
 		settles = value

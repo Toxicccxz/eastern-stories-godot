@@ -68,8 +68,8 @@ func _arts_page() -> MartialArtsPage:
 	return _ui.martial_arts_page()
 
 
-## The chosen entry's plate the target `which` is about (练习's, or 打坐's on the 内力上限 card); null
-## when its card has none.
+## The chosen entry's plate the target `which` is about (练习's, or 打坐's on the 内力上限 card), one
+## that can be pressed now; null when its card has none.
 func _arts_plate(which: StringName) -> MartialPlate:
 	var page: MartialArtsPage = _arts_page()
 	if page == null:

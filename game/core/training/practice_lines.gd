@@ -26,7 +26,7 @@ const WHY_THIRSTY: String = "口干舌燥，歇不回来：喝过水再来"
 # TRANSLATORS: 请教 and 武学 pages, under the line before, while a timed errand keeps the player from resting: come back once the errand is done.
 const WAY_AFTER_TASK: String = "有限时的差事在身，这里不歇：差事了结再来"
 # TRANSLATORS: 武学 page, under such a line, while a timed errand runs: training takes no rest by itself then; 「歇到回满」 is the button of that name on this page (write it as that button is translated).
-const WAY_REST_BY_HAND: String = "有限时的差事在身，不自己歇：要歇点「歇到回满」"
+const WAY_REST_BY_HAND: String = "有限时的差事在身，不自己歇：要歇就点「歇到回满」"
 
 # TRANSLATORS: 请教 page, under a school's art whose practice wants more 内力 (inner force) than the player has left, and 武学 page the same: where that comes from (打坐 is the sitting practice on the 武学 page).
 const WAY_EXERCISE: String = "打坐：内力回来了再练"
