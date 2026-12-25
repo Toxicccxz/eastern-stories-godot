@@ -32,6 +32,9 @@ const PART_ONE: Array[String] = ["common.", "latemoon."]
 const NARROW: Array[String] = ["zh_CN", "ru", "es_419"]
 ## The narrowest paper the popup gives the page (Russian's bookmarks are the widest).
 const LEAST_PAPER: float = 220.0
+## The content scale of the least interface (ApplicationUiScale.pixel_factor(): never over 150 %
+## of the window's stretch) on the suite's 1280×720 window.
+const LEAST_INTERFACE: float = 1.5
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -101,8 +104,22 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 			mine.append(definition)
 	var least: Dictionary = _least()
 	_check(mine.size() >= int(least["teachers"]), "this part's teachers: %d" % mine.size())
+	var busiest: NpcDefinition = null
 	for definition: NpcDefinition in mine:
 		await _test_teacher(tree, definition, language, codes)
+		if busiest == null or NpcTeacher.teachable_skills(definition, catalog).size() > NpcTeacher.teachable_skills(busiest, catalog).size():
+			busiest = definition
+	# The least interface the settings give (界面缩放「大」 on 2560×1440: 853×480 units, where this
+	# suite's own is 960×540): the popup's paper is no smaller there. The teacher of the most
+	# skills once more, every student and language as before.
+	var looked: int = _looked
+	tree.root.content_scale_factor = LEAST_INTERFACE
+	await _frames(tree, 3)
+	if busiest != null:
+		await _test_teacher(tree, busiest, language, codes)
+	_check(_looked >= looked + 15 and is_equal_approx(tree.root.content_scale_factor, LEAST_INTERFACE), "the least interface: %d pages more of %s" % [_looked - looked, "" if busiest == null else busiest.display_name])
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 3)
 	language.apply("zh_CN")
 	language.release()
 	_check(_marks.size() == 4 and _looked >= mine.size() * 15, "every mark met (%s), %d pages looked at" % [_marks, _looked])
