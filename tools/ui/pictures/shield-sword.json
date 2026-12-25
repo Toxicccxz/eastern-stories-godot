@@ -1,0 +1,169 @@
+{
+	"cell": 28,
+	"columns": 8,
+	"pictures": [
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-qiang",
+			"draws": "盾墙：圆盾一面压着一面，砌成一堵墙",
+			"draw": [
+				["disc", "k", 4, 8, 7],
+				["disc", "a", 4, 8, 5.6],
+				["disc", "k", 4, 8, 3.8500000000000005],
+				["disc", "m", 4, 8, 2.6500000000000004],
+				["box", "l", 3, 7, 4, 8],
+				["disc", "k", 23, 8, 7],
+				["disc", "a", 23, 8, 5.6],
+				["disc", "k", 23, 8, 3.8500000000000005],
+				["disc", "m", 23, 8, 2.6500000000000004],
+				["box", "l", 22, 7, 23, 8],
+				["disc", "k", 13.5, 7, 7.5],
+				["disc", "a", 13.5, 7, 6.1],
+				["disc", "k", 13.5, 7, 4.125],
+				["disc", "m", 13.5, 7, 2.925],
+				["box", "l", 12, 6, 13, 7],
+				["disc", "k", 3, 21, 7],
+				["disc", "a", 3, 21, 5.6],
+				["disc", "k", 3, 21, 3.8500000000000005],
+				["disc", "m", 3, 21, 2.6500000000000004],
+				["box", "l", 2, 20, 3, 21],
+				["disc", "k", 24, 21, 7],
+				["disc", "a", 24, 21, 5.6],
+				["disc", "k", 24, 21, 3.8500000000000005],
+				["disc", "m", 24, 21, 2.6500000000000004],
+				["box", "l", 23, 20, 24, 21],
+				["disc", "k", 13.5, 20, 8.4],
+				["disc", "a", 13.5, 20, 7.0],
+				["disc", "k", 13.5, 20, 4.620000000000001],
+				["disc", "m", 13.5, 20, 3.420000000000001],
+				["box", "l", 12, 19, 13, 20]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/ce-ci",
+			"draws": "侧刺：盾边上直直探出一截剑来",
+			"draw": [
+				["shape", "k", [[0, 0], [5, 1], [9, 7], [10, 14], [9, 21], [5, 27], [0, 28]]],
+				["shape", "m", [[0, 2], [4, 3], [7, 8], [8, 14], [7, 20], [4, 25], [0, 26]]],
+				["shape", "k", [[0, 8], [4, 10], [5, 14], [4, 18], [0, 20]]],
+				["box", "l", -1, 13, 0, 14],
+				["shape", "k", [[8, 11], [20, 11], [27, 14], [20, 18], [8, 18]]],
+				["shape", "a", [[9, 12], [20, 12], [25, 14], [20, 17], [9, 17]]],
+				["box", "l", 9, 14, 22, 14],
+				["line", "m", 1, 13, 8, 20, 8],
+				["line", "m", 1, 13, 21, 20, 21],
+				["line", "m", 1, 16, 5, 22, 5]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-zhuang",
+			"draws": "盾撞：整面盾迎头撞上去，撞出一片红",
+			"draw": [
+				["shape", "a", [[28, 14], [20, 11], [26, 3], [18, 7], [17, 0], [13, 7], [13, 21], [17, 28], [18, 21], [26, 25], [20, 17]]],
+				["disc", "k", 8, 14, 10.5],
+				["disc", "m", 8, 14, 9.1],
+				["disc", "k", 8, 14, 5.775],
+				["disc", "m", 8, 14, 4.575],
+				["box", "l", 7, 13, 8, 14],
+				["dots", "l", [[8, 6], [8, 22], [3, 9], [3, 19]]],
+				["dots", "a", [[24, 8], [25, 20], [22, 0], [22, 27]]]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/duan-feng",
+			"draws": "短锋：一口又宽又短的剑",
+			"draw": [
+				["shape", "k", [[25, 1], [27, 3], [26, 9], [15, 20], [8, 13], [19, 2]]],
+				["shape", "a", [[25, 3], [25, 8], [15, 18], [10, 13], [20, 3]]],
+				["line", "l", 1, 13, 15, 24, 4],
+				["line", "l", 1, 14, 15, 24, 5],
+				["line", "k", 3, 5, 12, 14, 21],
+				["disc", "k", 5, 12, 2],
+				["disc", "k", 15, 22, 2],
+				["line", "m", 3, 8, 18, 3, 23],
+				["disc", "k", 3, 24, 2.6],
+				["dots", "l", [[2, 23], [3, 23]]]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/hui-dun",
+			"draws": "回盾：盾往回一旋，挡在身前",
+			"draw": [
+				["disc", "k", 13.5, 14, 8],
+				["disc", "a", 13.5, 14, 6.6],
+				["disc", "k", 13.5, 14, 4.4],
+				["disc", "m", 13.5, 14, 3.2],
+				["box", "l", 12, 13, 13, 14],
+				["arc", "k", 2, 13.5, 13.5, 12, -80, 35],
+				["arc", "k", 2, 13.5, 13.5, 12, 100, 215],
+				["shape", "k", [[17, 23], [28, 20], [24, 27]]],
+				["shape", "k", [[10, 5], [-1, 8], [3, 1]]]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/lian-ci",
+			"draws": "连刺：一口剑连刺三下，一真两虚",
+			"draw": [
+				["shape", "k", [[1.5, 12.0], [16.0, 2.0], [24.0, -0.5], [19.0, 6.5], [4.5, 16.0]]],
+				["shape", "m", [[3.0, 12.0], [16.0, 3.5], [22.5, 1.0], [18.0, 6.0], [4.5, 15.0]]],
+				["shape", "k", [[4.5, 12.0], [19.0, 21.5], [24.0, 28.5], [16.0, 26.0], [1.5, 16.0]]],
+				["shape", "m", [[4.5, 13.0], [18.0, 22.0], [22.5, 27.0], [16.0, 24.5], [3.0, 16.0]]],
+				["shape", "k", [[3.0, 11.0], [20.5, 11.0], [28.5, 14.0], [20.5, 17.0], [3.0, 17.0]]],
+				["shape", "a", [[4.0, 12.0], [20.0, 12.0], [26.5, 14.0], [20.0, 16.0], [4.0, 16.0]]],
+				["line", "l", 1, 5, 14, 21, 14],
+				["shape", "k", [[1, 7], [4, 7], [5, 14], [4, 21], [1, 21]]],
+				["box", "m", 0, 13, 1, 15]
+			]
+		},
+		{
+			"id": "es2:native: 番坊 D (剧情总纲 §3 第七章 ⑤「学短剑加盾那一派招式树」, §6 番坊卡; 计划 build/plans/番坊_计划.md §2 三门武功 §4 要盾才能学／互斥 §6 D 包; DECISIONS「番坊 D」) — 续写; 大秦剑会's short sword behind the round shield (剧情总纲 §3 第七章 ⑤), seven strokes after daemon/skill/fonxansword.c's form; wants a shield on the arm (`learn.requires_armor_type`), never taught to 鬼笠馆's men (`learn.forbids_marks`)/dun-xia-yi-jian",
+			"draws": "盾下一剑：盾举着，剑从盾底下出来",
+			"draw": [
+				["disc", "k", 13.5, 8.5, 9.5],
+				["disc", "m", 13.5, 8.5, 8.1],
+				["disc", "k", 13.5, 8.5, 5.2250000000000005],
+				["disc", "m", 13.5, 8.5, 4.025],
+				["box", "l", 12, 7, 13, 8],
+				["shape", "k", [[10, 18], [18, 18], [18, 22], [14, 28], [10, 22]]],
+				["shape", "a", [[11, 15], [17, 15], [17, 22], [14, 27], [11, 22]]],
+				["box", "l", 13, 16, 13, 24],
+				["box", "k", 9, 16, 18, 17],
+				["line", "a", 1, 5, 20, 3, 25],
+				["line", "a", 1, 22, 20, 24, 25]
+			]
+		},
+		{
+			"id": "perform:spread",
+			"draws": "展翼：一只鹰把两只翅膀全张开",
+			"draw": [
+				["shape", "k", [[13, 8], [9, 4], [0, 2], [1, 7], [3, 12], [6, 11], [6, 16], [9, 14], [10, 18], [14, 17]]],
+				["shape", "k", [[14, 8], [18, 4], [27, 2], [26, 7], [24, 12], [21, 11], [21, 16], [18, 14], [17, 18], [13, 17]]],
+				["line", "m", 1, 2, 4, 8, 9],
+				["line", "m", 1, 4, 8, 9, 12],
+				["line", "m", 1, 25, 4, 19, 9],
+				["line", "m", 1, 23, 8, 18, 12],
+				["box", "k", 12, 5, 15, 20],
+				["disc", "k", 13.5, 4, 2.5],
+				["box", "l", 13, 6, 14, 7],
+				["shape", "l", [[12, 3], [16, 3], [14, 6]]],
+				["shape", "k", [[10, 25], [13, 19], [15, 19], [18, 25]]],
+				["line", "m", 1, 13, 20, 13, 24],
+				["line", "m", 1, 14, 20, 14, 24]
+			]
+		},
+		{
+			"id": "perform:furl",
+			"draws": "敛翼：鹰落在横木上，翅膀收在身侧",
+			"draw": [
+				["shape", "k", [[8, 6], [11, 2], [16, 2], [18, 6], [20, 12], [20, 20], [16, 26], [12, 20], [9, 14]]],
+				["shape", "m", [[12, 10], [16, 8], [19, 13], [18, 20], [16, 24], [13, 18]]],
+				["line", "k", 1, 14, 12, 16, 21],
+				["line", "k", 1, 16, 11, 17, 20],
+				["shape", "k", [[8, 4], [4, 7], [5, 9], [9, 8]]],
+				["box", "l", 9, 4, 10, 5],
+				["dots", "x", [[10, 5]]],
+				["box", "k", 2, 22, 25, 24],
+				["box", "m", 2, 25, 25, 25]
+			]
+		}
+	]
+}

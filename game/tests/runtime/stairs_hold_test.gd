@@ -161,6 +161,8 @@ func _before(tree: SceneTree, session: WorldSessionController, taken: StringName
 	var map: WorldMapController = null if from == null else MapPlaces.enter(session, from.destination_zone_id, from.destination_spawn_point_id)
 	if map == null:
 		return Vector2.ZERO
+	# Its world starts going up a frame later, and turns the keys (_press()) once it stands.
+	await _frames(tree, 2)
 	await MapPlaces.until_built(tree, session)
 	await _frames(tree, 6)
 	var passage: WorldPassageArea2D = MapPlaces.passage(map, taken)
@@ -188,7 +190,9 @@ func _let_go() -> void:
 		Input.action_release(key)
 
 
-## Physics frames with the keys as they are: how often the player's map changed.
+## Physics frames with the keys as they are: how often the player's map changed. Those a new map's
+## world takes to go up do not count: nobody walks then, and the loading screen stays by the clock
+## (map_loading_min_ms), which is hundreds of a suite's frames on a machine slow enough to show it.
 func _held(tree: SceneTree, session: WorldSessionController, frames: int) -> int:
 	var last: StringName = session.active_map_id()
 	var changes: int = 0
@@ -197,6 +201,7 @@ func _held(tree: SceneTree, session: WorldSessionController, frames: int) -> int
 		if session.active_map_id() != last:
 			last = session.active_map_id()
 			changes += 1
+		await MapPlaces.until_built(tree, session)
 	return changes
 
 

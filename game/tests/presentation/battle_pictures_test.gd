@@ -2,39 +2,12 @@ extends RefCounted
 
 ## The battle's pictures (战斗界面重做 包 1「图标一」): every picture the bake lists reads
 ## and takes the colours it is given, each ink its own; every move, a beast's too, and every
-## 绝招 has its picture or waits on a list here; what is not drawn yet falls back to the tile
-## of its basic skill; and no picture is left over from a move that is gone.
+## 绝招, 运功, 法术, 符 and 神通 has its own picture (a new one is drawn with the change that adds
+## it: tools/ui/pictures/); what has none falls back to the tile of its basic skill; and no
+## picture is left over from a move that is gone.
 var assertions: int = 0
 var failures: Array[String] = []
 
-## The arts whose moves are not drawn yet (包 7「图标二」). The lists here are meant to shrink
-## only: an art comes off in the change that draws its moves, all of them, and a new art is
-## drawn with the change that adds it. What the suite holds: a thing with no picture that is
-## on no list fails, so does a listed thing that has its picture, and each list's length is
-## pinned where it is checked, so a list cannot grow without that number being raised too.
-const ARTS_WAITING: Array[StringName] = [
-	&"spring-blade", &"scratching", &"celestrike", &"six-chaos-sword", &"jingang-staff", &"cloudstaff",
-	&"tenderzhi", &"snowwhip", &"snowshade-sword", &"mystsword", &"spicyclaw", &"shortsong-blade",
-	&"bloodystrike", &"black-flame-lash", &"palace-blade", &"guanbei-saber", &"shield-sword", &"ghost-hat-sword",
-]
-## The beasts' moves, by beast.c's verb (`default`: the blow of a beast that has none).
-const BEASTS_WAITING: Array[StringName] = [&"bite", &"claw", &"hoof", &"poke", &"default"]
-## The 绝招, 运功, 法术, 符 and 神通 not drawn yet.
-const SPECIALS_WAITING: Dictionary[String, Array] = {
-	BattlePictures.PERFORM: [
-		&"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp", &"untie", &"moor", &"spread",
-		&"wait_tide", &"wait_moon", &"furl", &"rest_cloud", &"linger_cloud", &"gather_snow", &"draw_silk", &"retract",
-	],
-	BattlePictures.EXERT: [
-		&"lifeheal", &"concentrate", &"powerup", &"powerfade", &"roar", &"focused_roar", &"chillgaze",
-	],
-	BattlePictures.CAST: [
-		&"drainerbolt", &"feeblebolt", &"netherbolt", &"invocation", &"dun", &"saveme", &"afterimage", &"animate",
-		&"astral_vision",
-	],
-	BattlePictures.SCRIBE: [&"haunt"],
-	BattlePictures.CONJURE: [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"],
-}
 ## Signs with no list in the rules to stand against: the orders of the battle's own controls,
 ## 克 / 怕 / 平, and the two a stop's slip wears. A sign leaves here when its control does.
 const FREE_SIGNS: Array[StringName] = [
@@ -70,9 +43,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_a_sign_keeps_its_own_accent()
 	_test_textures_are_made_once()
 	_test_basic_moves_are_drawn()
-	_test_beasts_are_drawn_or_waiting()
-	_test_arts_are_drawn_or_waiting()
-	_test_specials_are_drawn_or_waiting()
+	_test_beasts_are_drawn()
+	_test_arts_are_drawn()
+	_test_the_two_staff_arts_share_their_pictures()
+	_test_specials_are_drawn()
 	_test_what_waits_shows_its_basic_skill()
 	_test_signs_cover_the_rules()
 	_test_no_picture_without_its_thing()
@@ -165,58 +139,42 @@ func _test_basic_moves_are_drawn() -> void:
 	_check(missing.is_empty(), "every basic move (a race's own, weapond.c's verbs) has its picture: %s" % [missing])
 
 
-func _test_beasts_are_drawn_or_waiting() -> void:
+func _test_beasts_are_drawn() -> void:
 	var moves: Dictionary[StringName, CombatActionDefinition] = _beast_moves()
-	var undrawn: Array[String] = []
-	var drawn_but_listed: Array[String] = []
-	for verb: StringName in moves:
-		var drawn: bool = _pictures.has(moves[verb].action_id)
-		if not drawn and verb not in BEASTS_WAITING:
-			undrawn.append(String(verb))
-		elif drawn and verb in BEASTS_WAITING:
-			drawn_but_listed.append(String(verb))
 	_check(moves.size() == BeastCombatActionDefinitions.VERBS.size() + 1 and not moves.values().has(null), "beast.c's verbs each have their move, and the beast with none its own")
-	_check(undrawn.is_empty(), "a beast's move has its picture or waits in BEASTS_WAITING: %s" % [undrawn])
-	_check(drawn_but_listed.is_empty(), "a beast's move that is drawn comes off BEASTS_WAITING: %s" % [drawn_but_listed])
-	var gone: Array = BEASTS_WAITING.filter(func(verb: StringName) -> bool: return not moves.has(verb))
-	_check(gone.is_empty(), "BEASTS_WAITING names moves the beasts have: %s" % [gone])
-	_check(BEASTS_WAITING.size() == 5, "5 of the beasts' moves wait (the number only falls): %d" % BEASTS_WAITING.size())
+	var undrawn: Array = moves.keys().filter(func(verb: StringName) -> bool: return not _pictures.has(moves[verb].action_id))
+	_check(undrawn.is_empty(), "a beast's move has its picture: %s" % [undrawn])
 
 
-func _test_arts_are_drawn_or_waiting() -> void:
-	var half_drawn: Array[String] = []
+func _test_arts_are_drawn() -> void:
 	var undrawn: Array[String] = []
-	var drawn_but_listed: Array[String] = []
-	var arts: Array[StringName] = []
-	var drawn: int = 0
+	var arts: int = 0
 	var moves: int = 0
 	for skill_id: StringName in GameContent.catalog().skill_ids():
 		var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
 		var actions: Array[CombatActionDefinition] = _moves_of(skill)
-		if actions.is_empty():
-			continue
-		arts.append(skill_id)
-		var have: int = 0
-		for action: CombatActionDefinition in actions:
-			have += 1 if _pictures.has(action.action_id) else 0
+		arts += 0 if actions.is_empty() else 1
 		moves += actions.size()
-		drawn += have
-		if have > 0 and have < actions.size():
-			half_drawn.append("%s (%d of %d)" % [skill_id, have, actions.size()])
-		elif have == 0 and skill_id not in ARTS_WAITING:
-			undrawn.append("%s %s" % [skill_id, skill.display_name])
-		elif have == actions.size() and skill_id in ARTS_WAITING:
-			drawn_but_listed.append(String(skill_id))
-	_check(half_drawn.is_empty(), "an art is drawn whole, every move of it: %s" % [half_drawn])
-	_check(undrawn.is_empty(), "an art has its pictures (tools/ui/pictures/<art>.json) or waits in ARTS_WAITING: %s" % [undrawn])
-	_check(drawn_but_listed.is_empty(), "an art that is drawn comes off ARTS_WAITING: %s" % [drawn_but_listed])
-	var gone: Array = ARTS_WAITING.filter(func(id: StringName) -> bool: return id not in arts)
-	_check(gone.is_empty(), "ARTS_WAITING names arts the game has: %s" % [gone])
-	_check(drawn == 12 and moves - drawn == 104, "封山剑法 and 柳家拳 are drawn, %d moves of %d (104 wait)" % [drawn, moves])
-	_check(ARTS_WAITING.size() == 18, "18 arts wait (the number only falls): %d" % ARTS_WAITING.size())
+		for action: CombatActionDefinition in actions:
+			if not _pictures.has(action.action_id):
+				undrawn.append("%s %s" % [skill.display_name, action.display_name])
+	_check(undrawn.is_empty(), "every move of every art has its picture (tools/ui/pictures/<art>.json): %s" % [undrawn])
+	_check(arts >= 20 and moves >= 116, "the game lists its arts and their moves: %d arts, %d moves" % [arts, moves])
 
 
-func _test_specials_are_drawn_or_waiting() -> void:
+## 金刚杖法 and 流云杖法 have the same four moves, name for name (jingang-staff.c, cloudstaff.c):
+## one picture each, so a stroke changed in one source is changed in the other.
+func _test_the_two_staff_arts_share_their_pictures() -> void:
+	var apart: Array[String] = []
+	var cloud: Array[CombatActionDefinition] = _moves_of(GameContent.catalog().skill(&"cloudstaff"))
+	for action: CombatActionDefinition in cloud:
+		var twin := StringName(String(action.action_id).replace("/cloudstaff/", "/jingang-staff/"))
+		if not _pictures.has(twin) or _pictures.image(twin, _inks()).get_data() != _pictures.image(action.action_id, _inks()).get_data():
+			apart.append(action.display_name)
+	_check(cloud.size() == 4 and apart.is_empty(), "金刚杖法's moves show 流云杖法's pictures: %s" % [apart])
+
+
+func _test_specials_are_drawn() -> void:
 	var sources: Dictionary[String, Array] = _special_functions()
 	# The lists walked below are the game's whole: no skill names a special that is on none.
 	var unlisted: Array[String] = []
@@ -231,25 +189,9 @@ func _test_specials_are_drawn_or_waiting() -> void:
 				if function_id not in sources[group]:
 					unlisted.append("%s %s:%s" % [skill_id, group, function_id])
 	_check(unlisted.is_empty(), "every special a skill names is on the list of its kind: %s" % [unlisted])
-	_check(sources.keys() == SPECIALS_WAITING.keys(), "SPECIALS_WAITING has a list for each kind walked here")
-	var waits: int = 0
-	for group: String in SPECIALS_WAITING:
-		waits += SPECIALS_WAITING[group].size()
-	_check(waits == 37, "37 specials wait (the number only falls): %d" % waits)
 	for group: String in sources:
-		var waiting: Array = SPECIALS_WAITING.get(group, [])
-		var undrawn: Array[String] = []
-		var drawn_but_listed: Array[String] = []
-		for function_id: StringName in sources[group]:
-			var drawn: bool = _pictures.has(BattlePictures.special_id(group, function_id))
-			if not drawn and function_id not in waiting:
-				undrawn.append(String(function_id))
-			elif drawn and function_id in waiting:
-				drawn_but_listed.append(String(function_id))
-		_check(undrawn.is_empty(), "every %s has its picture or waits in SPECIALS_WAITING: %s" % [group, undrawn])
-		_check(drawn_but_listed.is_empty(), "a %s that is drawn comes off SPECIALS_WAITING: %s" % [group, drawn_but_listed])
-		var gone: Array = waiting.filter(func(id: StringName) -> bool: return id not in sources[group])
-		_check(gone.is_empty(), "SPECIALS_WAITING names each %s the game has: %s" % [group, gone])
+		var undrawn: Array = sources[group].filter(func(id: StringName) -> bool: return not _pictures.has(BattlePictures.special_id(group, id)))
+		_check(not sources[group].is_empty() and undrawn.is_empty(), "every %s has its picture: %s" % [group, undrawn])
 	for function_id: StringName in GameContent.catalog().skill(&"fonxansword").perform_functions:
 		_check(_pictures.of_special(BattlePictures.PERFORM, function_id, &"sword") == BattlePictures.special_id(BattlePictures.PERFORM, function_id),
 			"封山剑法's 绝招 %s has its own picture" % function_id)
@@ -346,7 +288,13 @@ func _test_the_sample_sheets_show_every_picture(tree: SceneTree) -> void:
 			# a sign nobody named would show the tail of its id
 			if String(entry["name"]).is_empty() or String(entry["name"]).contains("."):
 				unnamed.append(String(entry["id"]))
-	_check(titles == ["基本招式", "柳家拳", "封山剑法", "运功", "通用牌", "小图标"], "a sheet for the basic moves, each art that is drawn, the 运功 that are, the stand-in tiles, the signs: %s" % [titles])
+	var expected: Array[String] = ["基本招式"]
+	for skill_id: StringName in GameContent.catalog().skill_ids():
+		var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+		if not _moves_of(skill).is_empty() or not skill.perform_functions.is_empty():
+			expected.append(skill.display_name)
+	expected.append_array(["运功", "法术和神通", "野兽", "通用牌", "小图标"])
+	_check(titles == expected, "a sheet for the basic moves, each art, the 运功, the spells, the beasts, the stand-in tiles, the signs: %s" % [titles])
 	_check(shown.size() == _pictures.ids().size(), "every picture is on a sheet: %d of %d" % [shown.size(), _pictures.ids().size()])
 	_check(unnamed.is_empty(), "every picture stands under its name: %s" % [unnamed])
 	sheets.call("turn", 1)
