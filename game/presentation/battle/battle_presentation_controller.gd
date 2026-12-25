@@ -12,6 +12,10 @@ const POWERFADE_QUESTION: String = "在战斗中运功压制杀气，可能当�
 const SAVEME_QUESTION: String = "召天将要耗 {mana} 点法力和 {sen} 点神。天将一来就会对你的对手下杀手，对手也会杀它，切磋就变成生死相搏，你的对手可能会死。天将杀的人都算在你头上，杀了师父便是弑师。\n确定要召唤天将吗？"
 # TRANSLATORS: asked before 召护法 (invocation.c) in a spar: the 天将 or 阴鬼卒 kills the sparring partner, who kills it back; its kills count as the player's; {mana} 法力 and {sen} 神 it costs.
 const INVOCATION_QUESTION: String = "召护法要耗 {mana} 点法力和 {sen} 点神。来的天将或阴鬼卒会对你的对手下杀手，对手也会杀它，切磋就变成生死相搏，你的对手可能会死。它杀的人都算在你头上，杀了师父便是弑师。\n确定要召护法吗？"
+# TRANSLATORS: 战斗界面重做: the question before 逃跑, which stands behind 「…」 there (buttons: 逃跑 / 取消).
+const FLEE_QUESTION: String = "逃跑不耗什么，脱离战斗，人还留在原地。"
+# TRANSLATORS: 战斗界面重做: the question before 投降 (surrender.c; buttons: 投降 / 取消); {score} the 综合评价 it costs (50, or what the player has when that is less).
+const SURRENDER_QUESTION: String = "要你命的对手还站着，就不让你降。不然双方就此停手，扣你 {score} 点综合评价。"
 # TRANSLATORS: asked before 召天将/召护法 while fighting the 观想虫 the player's own practice conjured (mind_bug.c die()): {npc} is its name; killed by anyone but the player, the player faints and learns nothing.
 const CONJURED_SUMMON_QUESTION: String = "来相助的护法会替你杀{npc}。{npc}不是你亲手杀的，你会昏倒，也悟不到咒术的道理。\n确定要召唤吗？"
 signal intent_received(result: CombatTacticalResult)
@@ -164,6 +168,9 @@ var _special_for: BattleNarrationLine
 var _special_bannered: BattleNarrationLine
 static var specials_seen: Dictionary[String, int] = {}
 var _opening_pending: bool = false
+## The development key turned the interface while the opening ran: the camera is framed for the
+## new one when the opening is over (_opening_finished()).
+var _face_turned_in_opening: bool = false
 var _head: VBoxContainer
 var _strip_row: VBoxContainer
 var _header: HBoxContainer
@@ -209,6 +216,13 @@ const ROW_GAP: int = 8
 const SHORT_ROW_GAP: int = 4
 ## [LB][RB] 换目标 while there is more than one to choose (keys and pad).
 var target_hints: InputHintRow
+## 战斗界面重做 包 2: the picture interface (BattleHud), built beside the panels and shown in
+## their place while BattleFace.picture() says so — a development build's switch until 包 4
+## makes it the only one. The panels are presented all the same, hidden, so what is asked of
+## them here stays true; what the player presses is asked of the one shown (_asking() …).
+var hud: BattleHud
+var _pictured: bool = false
+var _hud_asked: bool = false
 
 
 func _enter_tree() -> void:
@@ -226,6 +240,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
+	_apply_face()
 	var blocker := ExplorationPresentationBlocker.new()
 	blocker.name = "ExplorationInputContext"
 	add_child(blocker)
@@ -346,8 +361,7 @@ func _end_hold() -> void:
 	action_panel.beat_fill.clear()
 	nameplates.clear()
 	scene_show.end()
-	opening.close()
-	_drop_pending_opening()
+	_close_opening()
 	if _stamp_tween != null and _stamp_tween.is_valid():
 		_stamp_tween.kill()
 	if _session != null:
@@ -355,13 +369,13 @@ func _end_hold() -> void:
 	if not _projection.active:
 		hide()
 		_restore_world_hud()
-	var hud: SharedGameplayUI = null if _session == null else _session.shared_ui()
+	var shared: SharedGameplayUI = null if _session == null else _session.shared_ui()
 	var spar: CombatSparSummary = _held_spar
 	_held_spar = null
-	if hud != null:
-		hud.show_combat_result(text)
+	if shared != null:
+		shared.show_combat_result(text)
 		if spar != null:
-			hud.show_spar_summary(spar)
+			shared.show_spar_summary(spar)
 
 
 ## The next waiting line joins the recent strip: battle_line_ms apart, closer when more wait
@@ -430,6 +444,11 @@ func _settle_final_cards() -> void:
 		if vitality != null:
 			_cards[index].show_final_vitality(vitality)
 		_cards[index].show_final_fall(_final_fallen(_shown_participants[index]))
+	if _pictured:
+		for plate: BattleHudPlate in [hud.mine, hud.theirs]:
+			var left: CharacterResourceState = null if plate.who == null else _session.encounter_vitality(plate.who.participant_id)
+			if left != null:
+				plate.show_final(left)
 	_show_end_stamp()
 	if _holding():
 		var feel: FeelDefinition = GameContent.catalog().pacing().feel
@@ -473,6 +492,8 @@ func _show_line(line: BattleNarrationLine) -> void:
 		var held: BattleParticipantCard = _panel_card(1)
 		if held != null:
 			held.pulse_choice()
+		if _pictured:
+			hud.pulse_downed()
 		return
 	if line.cue == BattleNarrationLine.CUE_EARNED:
 		scene_show.play_line(line)
@@ -730,6 +751,11 @@ func _show_end_stamp() -> void:
 	area = area.intersection(shown)
 	if not area.has_area():
 		area = shown
+	if _pictured:
+		# No cards to stamp over: the middle of the band the fighters stand in.
+		var screen: Vector2 = get_viewport_rect().size
+		var band: Rect2 = BattleHud.band(true)
+		area = Rect2(band.position * screen, band.size * screen)
 	end_stamp.global_position = area.get_center() - end_stamp.size * 0.5
 	end_stamp.modulate = Color(1, 1, 1, 0)
 	end_stamp.scale = Vector2.ONE * BattleCardStage.SLAM_FROM
@@ -856,6 +882,7 @@ func refresh_projection() -> void:
 	_projection = BattleProjectionBuilder.build(_session, _strengths, _flow)
 	var changed: bool = _displayed_id != _projection.encounter_id
 	if changed:
+		_apply_face()
 		_restore_speed()
 		# What 连战 was at in the last fight is over with it: this one opens on 开战.
 		_flow_ran = false
@@ -865,6 +892,8 @@ func refresh_projection() -> void:
 			_flow.clear()
 			flow_bar.set_alpha(0.0)
 			action_panel.set_flow("")
+			if hud != null:
+				hud.deck.set_flow("")
 			nameplates.threads(&"", &"", &"", false)
 		else:
 			flow_bar.set_alpha(1.0)
@@ -940,8 +969,7 @@ func refresh_projection() -> void:
 			_special_bannered = null
 			nameplates.clear()
 			scene_show.end()
-			opening.close()
-			_drop_pending_opening()
+			_close_opening()
 	var entries: Array[BattleFeedbackProjection] = []
 	if _session.is_initialized():
 		entries = _reader.read_new(_session.combat_encounter_coordinator(), _projection)
@@ -979,12 +1007,17 @@ func refresh_projection() -> void:
 		_queue_lines(_lines_of(entries))
 	elif changed:
 		_present_recent([BattleNarrationLine.new(tr("战斗描写会显示在这里。"))])
+		if _pictured:
+			hud.tell("")
 	_present_participants()
 	var others: Array[StringName] = _choice_ids()
 	others.erase(_shown_choice_id(others))
 	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
 	action_panel.eye_refund = AstralVisionSpell.closing_refund(_session.player_runtime().state, GameContent.catalog())
 	action_panel.present(_projection)
+	if _pictured:
+		hud.deck.eye_refund = action_panel.eye_refund
+		hud.present(_projection, _flow)
 	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.
 	var waiting: bool = _projection.waiting and _projection.manual
@@ -1028,8 +1061,8 @@ func _present_completed_result() -> void:
 	)
 	if text.is_empty():
 		return
-	var hud: SharedGameplayUI = _session.shared_ui()
-	if hud == null:
+	var shared: SharedGameplayUI = _session.shared_ui()
+	if shared == null:
 		return
 
 	_reported_completion_id = receipt.encounter_id
@@ -1053,9 +1086,9 @@ func _present_completed_result() -> void:
 		_end_hold()
 	var spar: CombatSparSummary = coordinator.spar_summary(receipt.encounter_id)
 	if hold <= 0.0 or not visible:
-		hud.show_combat_result(text)
+		shared.show_combat_result(text)
 		if spar != null:
-			hud.show_spar_summary(spar)
+			shared.show_spar_summary(spar)
 		return
 	_held_spar = spar
 	# The panel stays on the fight's last lines, the world held, then the result (the hold
@@ -1880,6 +1913,8 @@ func _strip_input(event: InputEvent) -> void:
 
 func _present_recent(lines: Array[BattleNarrationLine]) -> void:
 	_recent_lines = lines.duplicate()
+	if _pictured:
+		_tell_hud(lines)
 	_recent_widths.resize(_recent.get_child_count())
 	# Closed, the strip shows the newest line alone (the rows keep their lines).
 	var newest: int = mini(lines.size(), _recent.get_child_count()) - 1
@@ -1908,6 +1943,16 @@ func _present_recent(lines: Array[BattleNarrationLine]) -> void:
 			text.tooltip_text = "\n".join(texts)
 		else:
 			text.tooltip_text = line.text + ((" " + tr("（-%d）") % line.damage) if line.has_damage else "")
+
+
+## The picture interface's one line of the report: the newest, short as the strip has it.
+func _tell_hud(lines: Array[BattleNarrationLine]) -> void:
+	if lines.is_empty():
+		hud.tell("")
+		return
+	var line: BattleNarrationLine = lines.back()
+	var shown: BattleNarrationLine = BattleNarrationLine.new(line.summary, -1, line.color) if line.has_summary else line
+	hud.tell(_fitted(shown, hud.report, hud.report.size.x).rich_text())
 
 
 ## The line cut short with an ellipsis so that it and its damage fit `width` (the row's
@@ -1971,6 +2016,8 @@ func _show_mode(mode: int) -> void:
 ## 战斗演出 B: the panel's parts as the opening slides them in — [part, from offset, delay share]:
 ## the title from above, then the strip and the cards (down), the hints and the panel (up).
 func _slide_parts() -> Array:
+	if _pictured:
+		return hud.slide_parts()
 	return [
 		[_header, Vector2(0, -30), 0.0], [_head, Vector2.ZERO, 0.0], [_strip, Vector2.ZERO, 0.12],
 		[_card_area, Vector2(0, -24), CARD_AREA_SLIDE_DELAY], [flow_bar, Vector2(0, 36), 0.3], [action_panel, Vector2(0, 40), 0.3],
@@ -1982,6 +2029,8 @@ func _slide_parts() -> Array:
 func _start_opening() -> void:
 	var map := _active_map()
 	var sides: Array = _fighters(map)
+	# (Opened under the interface that is on now: nothing to follow.)
+	_face_turned_in_opening = false
 	opening.open(_voxel_view(), map, sides[0], _projection.player_id, sides[1], _projection.mode, _stage_band(), _slide_parts(), _projection.turns_offered and not _projection.manual)
 	_present_versus()
 
@@ -2013,7 +2062,7 @@ func _present_versus() -> void:
 			theirs.append(entry)
 	var look: BattleModeLook = BattleModeLook.of(_projection.mode)
 	var seal: Color = look.accent if BattleModeLook.friendly(_projection.mode) else BattleMovePlaque.VERMILION
-	var title_at: Vector2 = versus.get_global_transform().affine_inverse() * _title.get_global_rect().get_center()
+	var title_at: Vector2 = versus.get_global_transform().affine_inverse() * (hud.emblem_center() if _pictured else _title.get_global_rect().get_center())
 	if versus.present(mine, theirs, tr(look.title), seal, seconds, title_at, data):
 		opening.hold()
 
@@ -2043,6 +2092,8 @@ func _fighters(map: WorldMapController) -> Array:
 ## The share of the screen where the fighters should stand: (left, top) to (right, bottom) —
 ## 战斗演出 E: between the two side panels, from under the recent strip to the panel's top.
 func _stage_band() -> Rect2:
+	if _pictured:
+		return BattleHud.band(false)
 	var screen: Vector2 = get_viewport_rect().size
 	if screen.y <= 0.0 or screen.x <= 0.0:
 		return DEFAULT_BAND
@@ -2075,7 +2126,7 @@ func _wants_way() -> bool:
 		return false
 	if _holding():
 		return true
-	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking() or _flow.running:
+	if not _projection.active or not _projection.turns_offered or not _projection.manual or _asking() or _flow.running:
 		return false
 	# (The fight may ask for the next move while the last blow is still in its swing.)
 	return not _projection.waiting or not _line_queue.is_empty() or scene_show.blows_playing()
@@ -2120,13 +2171,13 @@ func awaits_move() -> bool:
 		return false
 	if _opening_pending or opening.running() or versus.showing() or _holding() or _telling():
 		return false
-	return not action_panel.is_asking() and not action_panel.menu_open() and not log_panel.visible and not _awaiting_choice()
+	return not _asking() and not _menu_open() and not log_panel.visible and not _awaiting_choice()
 
 
 ## The picture still tells the round: the panel away for its blows or on its way back, lines
 ## waiting their turn, a blow or a stamp still in its swing.
 func _telling() -> bool:
-	return _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling()
+	return _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or (hud.filling() if _pictured else action_panel.filling())
 
 
 ## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
@@ -2140,7 +2191,7 @@ func choice_card() -> BattleParticipantCard:
 ## 新手提示 B: the big button beside the moves while it reads 开战, 继续 or 接管, or null (no 连战 in
 ## this fight; or every beat waits for the player, 逐拍手动, and it reads 连战).
 func flow_button() -> Button:
-	return action_panel.flow_button if _flow.available and not _flow.manual else null
+	return (hud.deck.flow_button if _pictured else action_panel.flow_button) if _flow.available and not _flow.manual else null
 
 
 ## 新手提示 B: the side panels' cards (0: the player's, 1: the other side's in focus), or null.
@@ -2171,6 +2222,8 @@ func _move_card_room() -> Rect2:
 ## The band the fighters stand in while the panel has given way: between the side panels, from
 ## under the recent line (the title is gone) down to the action panel's top (the hints are gone).
 func _show_band() -> Rect2:
+	if _pictured:
+		return BattleHud.band(true)
 	var band: Rect2 = _stage_band()
 	var screen: Vector2 = get_viewport_rect().size
 	if screen.y <= 0.0:
@@ -2184,6 +2237,8 @@ func _set_faded(share: float) -> void:
 	if is_equal_approx(share, _faded):
 		return
 	_faded = share
+	if _pictured:
+		hud.set_way(share)
 	_head.modulate.a = 1.0 - share
 	_warning.modulate.a = 1.0 - share
 	target_hints.modulate.a = 1.0 - share
@@ -2203,6 +2258,16 @@ const PANEL_UNFURL_SECONDS: float = 0.35
 const CARD_AREA_SLIDE_DELAY: float = 0.18
 
 
+## The fight's screen goes: its opening is shut wherever it stands. The picture interface's
+## parts are no container's, so nothing would put them home after a slide cut short: they are
+## laid out again.
+func _close_opening() -> void:
+	opening.close()
+	_drop_pending_opening()
+	if hud != null:
+		hud.layout()
+
+
 ## A fight over before its opening began: the panel's parts shown again (they waited hidden).
 func _drop_pending_opening() -> void:
 	if not _opening_pending:
@@ -2215,6 +2280,10 @@ func _drop_pending_opening() -> void:
 func _opening_finished() -> void:
 	# (Skipped: the card goes with it. Run through: it has drawn back by now.)
 	versus.clear()
+	if _face_turned_in_opening:
+		_face_turned_in_opening = false
+		if _projection.active and is_visible_in_tree():
+			opening.focus(_show_band() if _given_way else _stage_band(), _given_way, 0.0)
 	if _projection.active:
 		_present_participants()
 		_tell_lines(0.0)
@@ -2230,6 +2299,13 @@ func shown_mode() -> int:
 ## Y (L) opens or closes the log, B (Backspace) goes back: the log closes, a question is
 ## answered 取消, else the planned action is dropped. Esc stays the pause.
 func _unhandled_input(event: InputEvent) -> void:
+	# A development build's key: the picture interface in the panels' place, or back (in a
+	# fight that is running: over the end hold it is a key like any other).
+	if BattleFace.switches(event) and is_visible_in_tree() and _projection.active and not _holding():
+		BattleFace.turn(not BattleFace.picture())
+		_apply_face(true)
+		get_viewport().set_input_as_handled()
+		return
 	# The end hold takes every key but the pause; a key or pad button pressed ends it
 	# (DECISIONS「打完可跳过」).
 	if _holding() and is_visible_in_tree():
@@ -2248,21 +2324,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"battle_back") and not event.is_action(&"pause_game"):
 		if log_panel.visible:
 			log_panel.close_log()
-		elif action_panel.is_asking():
-			action_panel.prompt.cancel()
-		else:
+		elif _asking():
+			_prompt().cancel()
+		elif not _pictured:
 			action_panel.cancel_planned()
+		elif not hud.deck.close_menus():
+			hud.deck.cancel_planned()
 	elif log_panel.visible:
 		return
 	elif event.is_action_pressed(&"battle_target_previous"):
 		step_target(-1)
 	elif event.is_action_pressed(&"battle_target_next"):
 		step_target(1)
-	elif event is InputEventKey and not action_panel.is_asking() and not action_panel.menu_open() and not (get_viewport().gui_get_focus_owner() is LineEdit):
+	elif event is InputEventKey and not _asking() and not _menu_open() and not (get_viewport().gui_get_focus_owner() is LineEdit):
 		var key := event as InputEventKey
 		if key.is_command_or_control_pressed() or key.alt_pressed or key.shift_pressed:
 			return
-		if key.keycode < KEY_1 or key.keycode > KEY_8 or not action_panel.press_number(key.keycode - KEY_1 + 1):
+		if key.keycode < KEY_1 or key.keycode > KEY_8:
+			return
+		var number: int = key.keycode - KEY_1 + 1
+		if not (hud.deck.press_number(number) if _pictured else action_panel.press_number(number)):
 			return
 	else:
 		return
@@ -2369,6 +2450,12 @@ func _question_for(id: StringName) -> PackedStringArray:
 	if _session == null or not _session.is_initialized() or _session.player_runtime() == null:
 		return PackedStringArray()
 	var state: CharacterState = _session.player_runtime().state
+	# 战斗界面重做: 逃跑 and 投降 stand behind 「…」 there and ask first (计划一: what costs the
+	# player is never one press on a picture). The old row's two chips run at a press, as ever.
+	if _pictured and id == CombatFleeTacticalPolicy.ACTION_ID:
+		return PackedStringArray([tr(FLEE_QUESTION), "逃跑"])
+	if _pictured and id == CombatSurrenderTacticalPolicy.ACTION_ID:
+		return PackedStringArray([tr(SURRENDER_QUESTION).format({"score": mini(SurrenderCommand.SCORE_LOSS, state.progression.score)}), "投降"])
 	# saveme.c's (invocation.c's) soldier kills the sparring partner: the spar goes on to the
 	# death. Against the player's own 观想虫 its kill makes the player faint (mind_bug.c die()).
 	var spell: StringName = CombatCastTacticalPolicy.function_for(id)
@@ -2502,7 +2589,9 @@ func _choose_move(action_id: StringName, automatic: bool = false) -> void:
 		_flow.ordered(automatic)
 		sounds.play(BattleSounds.CLAPPER)
 		# 飞牌盖印 (战斗观感 C): the move's plaque flies from its button into the strip and is stamped onto its slot.
-		if not automatic:
+		if not automatic and _pictured:
+			hud.fill_beat(action_id)
+		elif not automatic:
 			action_panel.fill_beat(action_id)
 		refresh_projection()
 	elif automatic:
@@ -2567,12 +2656,14 @@ func _push_ready() -> void:
 	var ready: bool = _confirm_ready()
 	for card: BattleParticipantCard in _cards:
 		card.confirm_ready = ready
+	if hud != null:
+		hud.confirm_ready = ready
 
 
 ## The question in the strip (after the lines still to tell); the buttons pulse as it is told.
 func _tell_choice() -> void:
 	_withdraw_choice()
-	_choice_line = BattleNarrationLine.new(tr(CHOOSE_FIRST))
+	_choice_line = BattleNarrationLine.new(tr(CHOOSE_FIRST_PICTURED if _pictured else CHOOSE_FIRST))
 	_queue_lines([_choice_line])
 
 
@@ -2581,6 +2672,19 @@ func _tell_choice() -> void:
 ## 「放过」 once as the choice comes while nobody is left to strike (`newly`: the fight just came
 ## to wait so; a panel shown earlier while someone still stood gets it then too).
 func _wire_choice(awaiting: bool, newly: bool) -> void:
+	if _pictured:
+		# The picture interface's own two buttons, under the other's plate: down to the first
+		# tile, and the focus to 「放过」 as the fight comes to wait on them.
+		var asked: bool = hud.asks_downed()
+		hud.deck.wire_above(hud.spare_button if asked else null)
+		var first: Button = _first_battle_button()
+		for button: Button in [hud.finish_button, hud.spare_button]:
+			button.focus_neighbor_bottom = button.get_path_to(first if first != null else button)
+		var fresh_ask: bool = asked and (not _hud_asked or newly)
+		_hud_asked = asked
+		if fresh_ask and awaiting and is_visible_in_tree() and not log_panel.visible and not _asking() and not get_tree().paused:
+			hud.spare_button.grab_focus()
+		return
 	var panel: BattleParticipantCard = _panel_card(1)
 	var card: BattleParticipantCard = panel if panel != null and panel.choice_row.visible else null
 	action_panel.wire_above(card.spare_button if card != null else null)
@@ -2596,12 +2700,14 @@ func _wire_choice(awaiting: bool, newly: bool) -> void:
 		card.spare_button.focus_neighbor_right = card.spare_button.get_path_to(card.spare_button)
 	var fresh: bool = card != null and (card != _wired_choice or newly)
 	_wired_choice = card
-	if fresh and awaiting and is_visible_in_tree() and not log_panel.visible and not action_panel.is_asking() and not get_tree().paused:
+	if fresh and awaiting and is_visible_in_tree() and not log_panel.visible and not _asking() and not get_tree().paused:
 		action_panel.focus_quietly(card.spare_button)
 
 
 # TRANSLATORS: the battle's line strip, when the player picks a move while one who fell waits on their choice (the buttons are on the right side's banner).
 const CHOOSE_FIRST: String = "对手倒下了，先在右边的旗上选「了结」或「放过」。"
+# TRANSLATORS: 战斗界面重做: the same line in the picture interface, where the two buttons stand under the other's portrait at the top right of the screen.
+const CHOOSE_FIRST_PICTURED: String = "对手倒下了，先在右上角选「了结」或「放过」。"
 
 
 ## The stance: set at once; enforce.c's lines (攻's 加力) join the battle log.
@@ -2693,21 +2799,28 @@ func _present_flow() -> void:
 	action_panel.flow_changed()
 	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.shown and not _flow.running and _projection.waiting)
 	var label: String = ""
+	var stops: bool = false
 	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"held"]:
 		if _flow.manual and not _flow.takeover:
 			label = tr("连战")
 		elif _flow.running or _flow.takeover or _settling:
 			label = tr("接管")
+			stops = true
 		else:
 			label = tr("继续") if _flow.started else tr("开战")
 	action_panel.set_flow(label, not _flow.takeover and not _taken_over and (_flow.running or _flow.waiting))
+	if _pictured:
+		hud.deck.mode_hint = _mode_button.tooltip_text
+		hud.deck.speed_hint = "%s\n%s" % [_speed_button.tooltip_text, _speed_button.text]
+		hud.deck.log_hint = tr("战斗记录")
+		hud.deck.set_flow(label, not _flow.takeover and not _taken_over and (_flow.running or _flow.waiting), stops)
 	if _projection.turns_offered and not _compact and _projection.completion_outcome < 0:
 		_motto.visible = true
 		_motto.text = tr("第 %d 回合") % _projection.round_number
 
 
 func _toggle_flow() -> void:
-	if _flow.available and not log_panel.visible and not action_panel.is_asking():
+	if _flow.available and not log_panel.visible and not _asking():
 		_flow.set_manual(not _flow.manual)
 		_present_flow()
 
@@ -2727,7 +2840,7 @@ func _prefer_holds(on: bool) -> void:
 
 
 func _flow_pressed() -> void:
-	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
+	if not _flow.available or not _projection.active or log_panel.visible or _asking() or _awaiting_choice():
 		return
 	if _settling:
 		# Stopped already; the button rests till the picture does.
@@ -2847,8 +2960,18 @@ func _focus_battle() -> void:
 	if not is_inside_tree() or not is_visible_in_tree() or get_tree().paused or log_panel.visible:
 		return
 	# A question stands in for the buttons: the focus goes back to its 取消.
-	if action_panel.is_asking():
-		action_panel.prompt.focus_default()
+	if _asking():
+		_prompt().focus_default()
+		return
+	if _pictured:
+		if _awaiting_choice() and hud.asks_downed():
+			hud.spare_button.grab_focus()
+			return
+		var tile: Button = _first_battle_button()
+		if tile == null:
+			tile = hud.spare_button if hud.asks_downed() else hud.deck.log_button
+		if tile != null:
+			hud.deck.focus_quietly(tile)
 		return
 	# Waiting on 了结 / 放过 with nobody to strike: 「放过」.
 	var held: BattleParticipantCard = _panel_card(1)
@@ -2865,8 +2988,79 @@ func _focus_battle() -> void:
 
 ## 等你出招: the first move (DECISIONS「战斗界面」), else the first quick action (null: neither).
 func _first_battle_button() -> Button:
+	if _pictured:
+		var tile: Button = hud.deck.first_move_button() if _projection.waiting and _projection.manual else null
+		return tile if tile != null else hud.deck.first_action_button()
 	var move: Button = action_panel.first_move_button() if _projection.waiting and _projection.manual else null
 	return move if move != null else action_panel.first_action_button()
+
+
+## The orders' surface in use — the picture interface's deck, or the panel — asks about an
+## order now; has a list of them open; its question.
+func _asking() -> bool:
+	return hud.deck.is_asking() if _pictured else action_panel.is_asking()
+
+
+func _menu_open() -> bool:
+	return hud.deck.menu_open() if _pictured else action_panel.menu_open()
+
+
+func _prompt() -> ConfirmPrompt:
+	return hud.deck.prompt if _pictured else action_panel.prompt
+
+
+## The picture interface in the panels' place, or the panels back (BattleFace: a development
+## build's project setting, the battle lab's switch, F9 during a fight). The one not shown is
+## hidden whole: nothing of it takes a press. `during`: changed in the middle of a fight (F9),
+## so the camera and the focus follow at once; a fight that starts frames for itself.
+func _apply_face(during: bool = false) -> void:
+	var on: bool = BattleFace.picture()
+	if on and hud == null:
+		hud = BattleHud.new()
+		hud.view_of = _voxel_view
+		hud.titles = move_titles
+		hud.portrait_of = _portrait_of
+		hud.deck.catalog = action_catalog
+		hud.deck.confirm_text = _question_for
+		hud.deck.action_requested.connect(_submit_action)
+		hud.deck.cancel_requested.connect(_cancel_action)
+		hud.deck.enforce_requested.connect(_enforce)
+		# (Through the panel's own signal: whoever counts the moves chosen hears these too.)
+		hud.deck.move_requested.connect(func(id: StringName) -> void: action_panel.move_requested.emit(id))
+		hud.deck.stance_requested.connect(_set_stance)
+		hud.deck.manual_toggled.connect(_set_manual)
+		hud.deck.flow_requested.connect(_flow_pressed)
+		hud.deck.yield_requested.connect(_yield_round)
+		hud.deck.hold_requested.connect(_hold_blade)
+		hud.deck.mode_requested.connect(_toggle_flow)
+		hud.deck.strategy_requested.connect(_prefer)
+		hud.deck.holds_requested.connect(_prefer_holds)
+		hud.deck.speed_requested.connect(_cycle_speed)
+		hud.deck.log_requested.connect(_open_log)
+		hud.finish_requested.connect(_finish_downed)
+		hud.spare_requested.connect(_spare_downed)
+		scene_show.contact.connect(func(line: BattleNarrationLine, _at: Vector2, _way: Vector2, _seconds: float) -> void: hud.on_contact(line))
+		opening.finished.connect(hud.layout)
+		add_child(hud)
+		move_child(hud, _content.get_index() + 1)
+	if on == _pictured and (hud == null or hud.visible == on):
+		return
+	_pictured = on
+	_hud_asked = false
+	if hud != null:
+		hud.visible = on
+	_content.visible = not on
+	nameplates.visible = not on
+	_strip.visible = not on
+	if on:
+		hud.set_way(_faded)
+	if during and is_visible_in_tree() and _projection.active:
+		if opening.running() or _opening_pending:
+			# (The opening is framed for the interface it began under: the camera follows when it is over.)
+			_face_turned_in_opening = true
+		else:
+			opening.focus(_show_band() if _given_way else _stage_band(), _given_way, 0.0)
+			_focus_battle.call_deferred()
 
 
 func _yield_world_hud() -> void:

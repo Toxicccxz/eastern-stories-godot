@@ -11,6 +11,8 @@ extends Node
 ## - 开打：the fight opened to be played with the game's own battle screen (its 自动 button plays
 ##   for the player); the result shows here when it ends;
 ## - 批量：N fights from the same setup on the game's 自动, the totals shown here (BattleLabFight.run).
+## 「图画界面」 shows the fight in the picture interface being built (战斗界面重做; BattleFace: F9
+## changes it during a fight too) instead of the panels.
 ## The setup is remembered in user://battle_lab.cfg. H hides the panel.
 
 const Roster := preload("res://tests/dev/battle_lab/battle_lab_roster.gd")
@@ -35,6 +37,7 @@ var _ally_rows: VBoxContainer
 var _foe_rows: VBoxContainer
 var _seed: SpinBox
 var _duels: SpinBox
+var _picture: CheckBox
 var _buttons: Array[Button] = []
 var _busy: bool = false
 ## A fight opened with 开打 is running.
@@ -213,6 +216,11 @@ func _build_panel() -> void:
 	_seed = _spin(dice, "种子（0 随机）", 0, 999999, 7)
 	_seed.custom_minimum_size.x = 90.0
 	_duels = _spin(dice, "场数", 1, 1000, 30)
+	_picture = CheckBox.new()
+	_picture.text = "图画界面（战斗界面重做，F9 也能切）"
+	_picture.button_pressed = BattleFace.picture()
+	_picture.toggled.connect(BattleFace.turn)
+	box.add_child(_picture)
 	var actions := HBoxContainer.new()
 	box.add_child(actions)
 	_buttons.append(_button(actions, "摆好", set_up))
@@ -354,6 +362,7 @@ func _load_settings() -> void:
 			var data: Variant = JSON.parse_string(str(settings.get_value("lab", "spec", "")))
 			spec = data if data is Dictionary else {}
 			_duels.value = int(settings.get_value("lab", "duels", _duels.value))
+			_picture.button_pressed = bool(settings.get_value("lab", "picture", _picture.button_pressed))
 	if spec.is_empty():
 		spec = {"player": {"family": "family.fonxan", "level": 30, "age": 14}, "foes": [{"family": "family.celestial", "level": 30, "count": 1}], "seed": 7}
 	_place.select(maxi(BattleLabFight.ARENAS.find(StringName(str(spec.get("place", BattleLabFight.DEFAULT_PLACE)))), 0))
@@ -376,4 +385,5 @@ func _save_settings() -> void:
 	var settings := ConfigFile.new()
 	settings.set_value("lab", "spec", JSON.stringify(current_spec()))
 	settings.set_value("lab", "duels", int(_duels.value))
+	settings.set_value("lab", "picture", _picture.button_pressed)
 	settings.save(SETTINGS_PATH)

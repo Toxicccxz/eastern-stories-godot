@@ -36,6 +36,16 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		_juggle(street)
 		_yielding(street, map)
 		_check(before.state == source.capture_random_state().state and map.player_body.global_position == player, "no gameplay draws or change of position")
+		# A fight's stage shuts the fair; a quiet show's (练功演出 under the fight's lens) leaves it open.
+		view.stage((view.actors[map.player_body.character_id] as Node3D).position, WorldVoxelView.VIEW_HEIGHT, 1.0, 0.0)
+		view._process(0.1)
+		var shut: bool = not street.visible
+		view.stage_quiet = true
+		view._process(0.1)
+		_check(shut and street.visible, "a fight's stage shuts the fair, a quiet show's leaves it open")
+		view.unstage(0.0)
+		view._process(0.1)
+		_check(street.visible and not view.staged and not view.stage_quiet, "and the map's own view again")
 		session.wait_until_phase([&"midnight"])
 		view._process(0.1)
 		_check(not street.visible and not street.act.sound.playing and not street.act.lamp.is_visible_in_tree(), "the fair packs up after the night market")

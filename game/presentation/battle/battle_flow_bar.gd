@@ -349,83 +349,13 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 	var foe: BattleParticipantProjection = p.participant(_lock_id)
 	_lock_wanted = foe != null and foe.targetable and _lock_id != p.focused_target_id and not flow.running
 	_lock.visible = _lock_wanted
-	# What the stop is about (a plain hint is not: the stamp's word says as much).
-	var about: bool = false
-	var who: String = foe.fighter_name() if foe != null else tr("对手")
-	var victim: BattleParticipantProjection = p.participant(flow.victim_id)
-	var to: String = " → " + victim.fighter_name() if victim != null else ""
-	var stamp: String = tr("交锋")
-	var note: String = tr("随时接管，在下一拍选招。")
-	var alarm: bool = false
-	if flow.takeover:
-		stamp = tr("接管")
-		note = tr("等这一招落定。")
-	elif not flow.waiting and not flow.running:
-		note = tr("等这一招落定。")
-	elif not flow.running:
-		stamp = tr("候招")
-		note = tr("点招出手，或继续交锋。")
-		match flow.reason:
-			&"opening":
-				stamp = tr("起势")
-				note = tr("点「开战」连续过招，也可直接点招。")
-			&"special", &"heavy":
-				alarm = true
-				stamp = tr("危机")
-				var move: String = tr("重招") if flow.reason == &"heavy" else tr("蓄势")
-				if flow.reason == &"special" and foe != null and not foe.telegraph.is_empty():
-					move = foe.telegraph
-				note = who + " · " + move + to
-				about = true
-			&"earned":
-				stamp = tr("得拍")
-				note = tr("赢得一拍，趁势出招。")
-				about = true
-			&"full":
-				# TRANSLATORS: the 连战 bar's stamp when the move a 鬼笠馆 fighter held back (按刀) has come: this round they have one more.
-				stamp = tr("蓄满")
-				# TRANSLATORS: the 连战 bar's note under 蓄满: the held move has come; the player chooses this round's moves (or lets 连战 go on).
-				note = tr("按着的那一拍到了，这一回合怎么出由你定。")
-				about = true
-			&"low":
-				stamp = tr("危急")
-				note = tr("精、气或神告急。")
-				about = true
-				alarm = true
-			&"exposed":
-				stamp = tr("破绽")
-				note = tr("%s 露出破绽。") % who
-				about = true
-			&"target":
-				stamp = tr("换敌")
-				note = tr("选下一位对手。")
-				about = true
-			&"school":
-				stamp = tr("追招")
-				note = tr("有招可接，趁现在。")
-				about = true
-			&"held":
-				alarm = true
-				# TRANSLATORS: the 连战 bar's stamp when the player is held by an enemy (off balance, sealed, trapped) and has a move that answers it.
-				stamp = tr("受制")
-				# TRANSLATORS: the 连战 bar's note under 受制: the player may answer the hold with the one move that is lit (寂识·止念, once a fight) or let it pass with 收势.
-				note = tr("被制住了：出手解开，或收势硬挨。")
-				about = true
-			&"blocked":
-				note = tr("没有可用的普通招式。")
-				about = true
-			&"takeover":
-				stamp = tr("接管")
-		if not flow.manual and not flow.reminder.is_empty():
-			var art: String = BattleActionPresentationCatalog.art_name(flow.reminder)
-			var ready: String = tr("{art}可用").format({"art": art})
-			if not about:
-				stamp = tr("绝学")
-				strip_art = art
-			note = note + " · " + ready if about else ready
-			about = true
-		if flow.manual and flow.reason in [&"choose", &"opening", &"takeover", &""]:
-			note = tr("逐拍手动")
+	# What the stop is about, as every interface tells it (BattleFlowReason).
+	var told: BattleFlowReason = BattleFlowReason.of(p, flow)
+	var stamp: String = told.stamp
+	var note: String = told.note
+	var alarm: bool = told.alarm
+	var about: bool = told.about
+	strip_art = told.art
 	strip_note = note if about else ""
 	_colour = UiPalette.LACQUER if alarm else UiPalette.STROKE_WOOD if flow.running else UiPalette.LACQUER.darkened(0.22)
 	_stamp.text = stamp

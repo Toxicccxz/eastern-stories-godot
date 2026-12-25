@@ -61,6 +61,10 @@ var _band: Rect2
 var _zoom: float = 1.0
 var _small: bool = false
 var _near: bool = false
+## 战斗界面重做 包 3: the map the fight stands on, and whether the camera's side there is close
+## against a wall (BattleLens.walled(): -1 not judged yet), for the lens's case.
+var _map: WorldMapController
+var _walled: int = -1
 ## The fight's middle on the ground, its turn (the camera's yaw), how far the fighters have
 ## stepped to their places (0 .. 1), and each one's place (the fight's own px) and in the world;
 ## the player's side (the player first) and the other.
@@ -152,7 +156,13 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 			sum += fighters[id]
 		middle = player.lerp(sum / float(_theirs.size()), 0.5)
 	_local = BattleArena.formation(_mine, _theirs, BattleArena.data().get("formation", {}))
-	middle = BattleArena.settle(map, middle, _yaw, _points(), _standing_by(map, fighters))
+	_map = map
+	_walled = -1
+	var by: Array[Vector2] = _standing_by(map, fighters)
+	# Under the close lens the fight is set down where the foreground is clearest (the old camera:
+	# on the nearest free ground, as ever).
+	var cost: Callable = BattleLens.cost(view, map, middle, BattleArena.settle_reach(_points()), _yaw, by) if BattleLens.on() else Callable()
+	middle = BattleArena.settle(map, middle, _yaw, _points(), by, cost)
 	_anchor = VoxelMapGeometry.point(middle, 0.0)
 	arena = BattleArena.new()
 	arena.name = "BattleArena"
@@ -245,6 +255,39 @@ func _hold_clear() -> void:
 	if view == null or not is_instance_valid(view) or arena == null or not is_instance_valid(arena) or not arena.is_inside_tree():
 		return
 	view.occlusion.hold_show(arena.global_transform, arena.standing_box(CLEAR_ROUND), CLEAR_FROM, CLEAR_OVER)
+	_lend()
+
+
+## 战斗界面重做 包 3 (计划四「前景让开」): under the close lens what is no occluder gives way
+## before the fighters too (VoxelOcclusion.lend(); the view lends those standing by); the old
+## camera lends nothing, and a fight changed back to it has everything put back. A lend_reach of
+## 0 turns it off.
+func _lend() -> void:
+	if view == null or not is_instance_valid(view) or view.occlusion.show.is_empty():
+		return
+	var reach: float = float(BattleLens.data().get("foreground", {}).get("lend_reach", 24.0))
+	if BattleLens.on() and reach > 0.0:
+		view.occlusion.lend(reach)
+	elif view.occlusion.lending():
+		view.occlusion.give_back()
+
+
+## The lens's case for this fight (BattleLens.case_of()): whether the camera's side is walled is
+## judged once the fight is set down (`small`: the room is small, which counts as walled); how
+## many stand on a side is counted as they come.
+func _case(small: bool) -> String:
+	if _walled < 0:
+		var places: Array[Vector2] = []
+		var middle := Vector2(_anchor.x, _anchor.z) * VoxelMapGeometry.UNIT
+		for id: StringName in _local:
+			places.append(BattleArena.on_map(middle, _yaw, _local[id]))
+		_walled = 1 if is_instance_valid(_map) and BattleLens.walled(view, _map, places, _yaw) else 0
+	return BattleLens.case_of(small or _walled == 1, maxi(_mine.size(), _theirs.size()))
+
+
+## The lens's case now (tests, kits): "" under the old camera.
+func lens_case() -> String:
+	return _case(_small) if BattleLens.on() else ""
 
 
 ## Someone joined the fight (summoned, or one more of a gang): a place for them at the back of
@@ -288,15 +331,13 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 func _frame(band: Rect2, small: bool, near: bool = false) -> void:
 	_band = band
 	_near = near
-	var camera_data: Dictionary = BattleArena.data().get("camera", {})
-	var degrees: float = float(camera_data.get("small_pitch_degrees" if small else "near_pitch_degrees" if near else "pitch_degrees", 26.0))
+	# 战斗界面重做 包 3: the picture interface's lens in the old camera's place (its case's pitch;
+	# a small room is its walled case, near or not).
+	var lens: bool = BattleLens.on()
+	var camera_data: Dictionary = BattleLens.camera(_case(small)) if lens else BattleArena.data().get("camera", {})
+	var degrees: float = float(camera_data.get("small_pitch_degrees" if small and not lens else "near_pitch_degrees" if near else "pitch_degrees", 26.0))
 	_height = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(degrees))
 	_small = small
-	# The nearest it comes: so many units of the world down the screen (a duel on a wide map
-	# and in a small room the same size), nearer while the blows are told.
-	var base: float = view.base_size() if view != null and is_instance_valid(view) else 24.0
-	var nearest: float = float(camera_data.get("near_size" if near else "size", 6.4)) / maxf(base, 0.001)
-	_zoom = nearest
 	var others: Array[Vector3] = []
 	for id: StringName in _spots:
 		if id != _player_id:
@@ -309,11 +350,28 @@ func _frame(band: Rect2, small: bool, near: bool = false) -> void:
 		var foot: Rect2 = arena.footprint(0.0)
 		for x: float in [foot.position.x, foot.end.x]:
 			edges.append(_anchor + turn * Vector3(x, 0.0, foot.get_center().y))
-	var fit: Array = _fit(_spots[_player_id], others, band, camera_data, edges)
-	_target = fit[0]
-	_zoom = clampf(fit[1], minf(nearest, 1.0), maxf(float(camera_data.get("crowd_zoom", 0.85)), minf(nearest, 1.0)))
-	if fit.size() > 2:
-		_target = fit[0] + (fit[2] as Vector3) * _shift(fit, band) + (fit[5] as Vector3) * _shift_across(band)
+	var at: Array = framed(view if view != null and is_instance_valid(view) else null, _yaw, _height, camera_data, near, _spots[_player_id], others, band, edges)
+	_target = at[0]
+	_zoom = at[1]
+
+
+## [target, zoom] for `shown`'s camera turned `yaw` and `height` over its target (stage()), by
+## `camera_data` (battle_stage.json camera, or the lens's): on `player_foot` and the middle of
+## `others` (feet in the world), as near as everyone still stands inside `band` and `edges` inside
+## the screen's width (the camera's zoom at the nearest, back to its crowd_zoom for a crowd), the
+## band's middle where their middle shows. A fight's opening frames by it, and so does the lens
+## held on figures outside a fight (BattleLens.hold()).
+static func framed(shown: WorldVoxelView, yaw: float, height: float, camera_data: Dictionary, near: bool, player_foot: Vector3, others: Array[Vector3], band: Rect2, edges: Array[Vector3] = []) -> Array:
+	# The nearest it comes: so many units of the world down the screen (a duel on a wide map
+	# and in a small room the same size), nearer while the blows are told.
+	var base: float = shown.base_size() if shown != null else 24.0
+	var nearest: float = float(camera_data.get("near_size" if near else "size", 6.4)) / maxf(base, 0.001)
+	var fitted: Array = fit(shown, yaw, height, nearest, player_foot, others, band, edges)
+	var zoom: float = clampf(fitted[1], minf(nearest, 1.0), maxf(float(camera_data.get("crowd_zoom", 0.85)), minf(nearest, 1.0)))
+	var target: Vector3 = fitted[0]
+	if fitted.size() > 2:
+		target += (fitted[2] as Vector3) * shift(shown, zoom, fitted, band) + (fitted[5] as Vector3) * shift_across(shown, zoom, band)
+	return [target, zoom]
 
 
 ## 战斗观感 B (DECISIONS「战斗观感 B」): the camera framed again for `band` over `seconds` — `near`
@@ -324,6 +382,7 @@ func focus(band: Rect2, near: bool, seconds: float) -> void:
 		return
 	_frame(band, _small, near)
 	view.stage(_target, _height, _zoom, seconds)
+	_lend()
 
 
 ## Whether the camera is framed near now (tests).
@@ -331,27 +390,24 @@ func near() -> bool:
 	return _near
 
 
-## [target, zoom needed, the camera's up, low, high] for the player and `others` (their feet in
-## the world), `edges` (the ring's ends) inside the screen's width: the target halfway between the
-## player and the others' middle.
-func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data: Dictionary, edges: Array[Vector3] = []) -> Array:
+## [target, zoom needed, the camera's up, low, high, the camera's right] for the player and
+## `others` (their feet in the world), `edges` (the ring's ends) inside the screen's width: the
+## target halfway between the player and the others' middle. [target, `zoom`] without a camera.
+static func fit(shown: WorldVoxelView, yaw: float, height: float, zoom: float, player_foot: Vector3, others: Array[Vector3], band: Rect2, edges: Array[Vector3] = []) -> Array:
 	var lift := Vector3.UP * 0.9
 	var player: Vector3 = player_foot + lift
 	var middle := Vector3.ZERO
 	for foot: Vector3 in others:
 		middle += foot + lift
 	var target: Vector3 = player if others.is_empty() else player.lerp(middle / float(others.size()), 0.5)
-	if view == null or view.camera == null:
-		return [target, _zoom]
+	if shown == null or shown.camera == null:
+		return [target, zoom]
 	# The camera's axes once staged (its yaw stays the map's; only the height changes).
-	var offset := Vector3(sin(_yaw) * WorldVoxelView.VIEW_RADIUS, _height, cos(_yaw) * WorldVoxelView.VIEW_RADIUS)
+	var offset := Vector3(sin(yaw) * WorldVoxelView.VIEW_RADIUS, height, cos(yaw) * WorldVoxelView.VIEW_RADIUS)
 	var forward: Vector3 = -offset.normalized()
 	var right: Vector3 = forward.cross(Vector3.UP).normalized()
 	var up: Vector3 = right.cross(forward).normalized()
-	var aspect: float = 16.0 / 9.0
-	var visible: Rect2 = view.get_viewport().get_visible_rect() if view.is_inside_tree() else Rect2()
-	if visible.size.y > 0.0:
-		aspect = visible.size.x / visible.size.y
+	var aspect: float = _aspect(shown)
 	var wide: float = 0.0
 	var across_all: float = 0.0
 	var low: float = INF
@@ -371,27 +427,29 @@ func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data
 	var bottom: float = clampf(band.end.y, top + 0.1, 0.98)
 	var across: float = clampf(band.size.x, 0.3, 1.0)
 	var size_needed: float = maxf(maxf(wide * 2.0 / (aspect * across * 0.9), across_all * 2.0 / (aspect * 0.97)), (high - low) / ((bottom - top) * 0.85))
-	return [target, size_needed / view.base_size(), up, low, high, right]
+	return [target, size_needed / shown.base_size(), up, low, high, right]
 
 
 ## How far along the camera's up the look-at point moves so that the fighters' middle shows at
-## the band's middle (the zoom chosen).
-func _shift(fit: Array, band: Rect2) -> float:
+## the band's middle (at `zoom`; `fitted` as fit() gives it).
+static func shift(shown: WorldVoxelView, zoom: float, fitted: Array, band: Rect2) -> float:
 	var top: float = clampf(band.position.y, 0.05, 0.9)
 	var bottom: float = clampf(band.end.y, top + 0.1, 0.98)
-	var size: float = view.base_size() * _zoom
-	return (float(fit[3]) + float(fit[4])) / 2.0 - size * (0.5 - (top + bottom) / 2.0)
+	var size: float = shown.base_size() * zoom
+	return (float(fitted[3]) + float(fitted[4])) / 2.0 - size * (0.5 - (top + bottom) / 2.0)
 
 
 ## How far along the camera's right the look-at point moves so the fighters' middle shows at the
 ## band's middle across (the side panels may stand unevenly).
-func _shift_across(band: Rect2) -> float:
-	var aspect: float = 16.0 / 9.0
-	var visible: Rect2 = view.get_viewport().get_visible_rect() if view.is_inside_tree() else Rect2()
-	if visible.size.y > 0.0:
-		aspect = visible.size.x / visible.size.y
-	var width: float = view.base_size() * _zoom * aspect
+static func shift_across(shown: WorldVoxelView, zoom: float, band: Rect2) -> float:
+	var width: float = shown.base_size() * zoom * _aspect(shown)
 	return -width * (band.get_center().x - 0.5)
+
+
+## The screen's width over its height as `shown` is seen.
+static func _aspect(shown: WorldVoxelView) -> float:
+	var visible: Rect2 = shown.get_viewport().get_visible_rect() if shown.is_inside_tree() else Rect2()
+	return visible.size.x / visible.size.y if visible.size.y > 0.0 else 16.0 / 9.0
 
 
 ## The camera's frame (tests): [target, height, zoom].
@@ -622,6 +680,8 @@ func close(seconds: float = -1.0) -> void:
 	else:
 		_finish_landing()
 	view = null
+	_map = null
+	_walled = -1
 	_local.clear()
 	_spots.clear()
 	_mine.clear()
