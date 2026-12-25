@@ -5108,7 +5108,7 @@ msgid "腰带"
 msgstr "Cinturón"
 
 msgid "耳环"
-msgstr "Arete enjoyado"
+msgstr "Pendiente enjoyado"
 
 msgid "钻石胸针"
 msgstr "Broche de diamantes"
@@ -11381,7 +11381,7 @@ msgid "和王府骁将郭承约好夜里潜入工地"
 msgstr "Acordaste con Guo Cheng, capitán del príncipe, entrar de noche en las obras"
 
 msgid "去草原东边兵部的工地（出马市东门，过帐篷营地和草原）。借了兵的，郭承跟着你，白天就去；约好潜入的，先在营地的篝火边等到天黑。"
-msgstr "Ir a las obras del Ministerio de Guerra, al este de la pradera (por la puerta este del mercado de caballos, pasando el campamento de tiendas y la pradera). Si pediste las tropas, Guo Cheng va contigo y van de día; si acordaste entrar a escondidas, espera primero junto a la fogata del campamento hasta que oscurezca."
+msgstr "Ir a las obras del Ministerio de Guerra, al este de la pradera (por la puerta este del mercado de caballos, pasando el campamento de tiendas y la pradera). Si pediste las tropas, Guo Cheng va contigo y vais de día; si acordaste entrar a escondidas, espera primero junto a la fogata del campamento hasta que oscurezca."
 
 msgid "草原东边的工地：一道木栅栏，三顶帐篷，两溜民夫棚，土堆得像小山。白衣的武官守着门，监工吕隼拿着名册。"
 msgstr "Las obras al este de la pradera: una empalizada de madera, tres tiendas, dos hileras de cobertizos de peones y montones de tierra como cerros. Oficiales de blanco guardan la entrada; el capataz, Lu Sun, tiene la lista."
@@ -13538,7 +13538,7 @@ msgid "还有一个：绮云镇口那块官府公告底下，有人照着公告�
 msgstr "Hay otro: bajo el aviso oficial de la entrada de Tejenubes, alguien cobra, como dice el aviso, \"un tael de oro por entrar al pueblo\". Atraparlo (seleccionarlo y elegir \"Atacar\")."
 
 msgid "绮云镇口收钱的牛四也挨了打，路引掉了一地。"
-msgstr "Niu Si, el que cobraba a la entrada de Tejenubes, también recibió una paliza, y sus salvoconductos quedaron regados por el suelo."
+msgstr "Niu Si, el que cobraba a la entrada de Tejenubes, también recibió una paliza, y sus salvoconductos quedaron esparcidos por el suelo."
 
 msgid "两个收过路费的身上都搜出了路引。带着路引回乔阴县衙，问程不平「路引」。"
 msgstr "A los dos que cobraban peaje les encontraron salvoconductos. Llevarlos al tribunal de Sombra Alta y preguntar a Cheng Buping por \"Salvoconductos\"."
@@ -30416,7 +30416,7 @@ msgid "逆灵宫的山门。黑砖砌的门楼有两丈高，门扇敞着，门�
 msgstr "El portal del Palacio Negro. Una torre de entrada de ladrillo negro, de dos zhang de altura; las hojas están abiertas y el hueco de la puerta es frío como el fondo de un pozo. Los faroles a ambos lados están apagados. Detrás de la mesa del portero no hay nadie.\n"
 
 msgid "黑砖铺地的大院子。院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。四面的黑幡被扯下来，堆在墙角。北边是前殿，殿门推一推就开；东侧一排矮房是货栈。\n"
-msgstr "Un gran patio pavimentado de ladrillo negro. En el centro, el incensario de hierro negro está volcado, con la ceniza regada por el suelo y huellas de botas por todas partes. Los estandartes negros de los cuatro lados han sido arrancados y amontonados en un rincón. Al norte está el salón delantero, cuya puerta se abre al empujarla; al este, una hilera de casas bajas es el almacén de carga.\n"
+msgstr "Un gran patio pavimentado de ladrillo negro. En el centro, el incensario de hierro negro está volcado, con la ceniza esparcida por el suelo y huellas de botas por todas partes. Los estandartes negros de los cuatro lados han sido arrancados y amontonados en un rincón. Al norte está el salón delantero, cuya puerta se abre al empujarla; al este, una hilera de casas bajas es el almacén de carga.\n"
 
 msgid "黑砖铺地的大院子，踩上去没有一点声响。院当中一只黑铁香炉，炉是冷的。四面黑幡垂地，没有人收。北边是前殿，殿门关着，推一推就开；东侧一排矮房是货栈。\n"
 msgstr "Un gran patio pavimentado de ladrillo negro, donde al pisar no se oye ni un ruido. En el centro, un incensario de hierro negro, frío. Los estandartes negros cuelgan hasta el suelo por los cuatro lados, y nadie los recoge. Al norte está el salón delantero, con la puerta cerrada, que se abre al empujarla; al este, una hilera de casas bajas es el almacén de carga.\n"
@@ -36152,7 +36152,7 @@ msgid "这是一个可以生火的火摺"
 msgstr "Es un tubo de yesca para encender fuego."
 
 msgid "这是一串用宝石镶串成的闪亮耳环。\n"
-msgstr "Es un arete de gemas engarzadas en hilera, reluciente.\n"
+msgstr "Es un pendiente de gemas engarzadas en hilera, reluciente.\n"
 
 msgid "这是一个用钻石镶成的美丽胸饰。\n"
 msgstr "Es un hermoso broche con diamantes engastados.\n"
