@@ -6440,6 +6440,42 @@ msgstr ""
 msgid "a run that rests by itself needs 歇到回满 (rest_world_scale)"
 msgstr ""
 
+#. a plate (a button: keep it short): sit in 打坐 until the maximum 内力 (inner force) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "打坐到 {maximum}"
+msgstr ""
+
+#. a plate (a button: keep it short): 冥思 until the maximum 法力 (mana) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "冥思到 {maximum}"
+msgstr ""
+
+#. a plate (a button: keep it short): 修行 until the maximum 灵力 (atman) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "修行到 {maximum}"
+msgstr ""
+
+#. beside such a plate: it takes about {time} (七个时辰 …) of game time, its rests included.
+#. the same with no room for the potential left: about {time}.
+#: core/cultivation/cultivation_lines.gd ui/teacher/teach_board.gd
+msgid "约{time}"
+msgstr ""
+
+#. under such a plate: the maximum grows no further than {cap} for now, which is short of what is asked for; {basic} (基本内功 …) is not high enough yet for more.
+#: core/cultivation/cultivation_lines.gd
+msgid "眼下最多到 {cap}：{basic}还不够高"
+msgstr ""
+
+#. under such a plate where nobody feeds the player: the rests on the way use up food and water, and at {maximum} the player is too thirsty to go on.
+#: core/cultivation/cultivation_lines.gd
+msgid "到 {maximum} 就口干舌燥了：喝过水再接着来"
+msgstr ""
+
+#. under such a plate while the player cannot rest here (the reason stands beside it): it goes as far as the 气 (神, 精) at hand pays.
+#: core/cultivation/cultivation_lines.gd
+msgid "歇不得：只够到 {maximum}"
+msgstr ""
+
 #: core/death/player_killer_reward.gd
 msgid "恭喜你！你又完成了一项任务！"
 msgstr ""
@@ -8991,6 +9027,11 @@ msgstr ""
 msgid "{skill}进度 {change}"
 msgstr ""
 
+#. a 打坐 / 冥思 / 修行 run's summary: the maximum of {resource} (内力, 法力, 灵力) went from {from} to {to}.
+#: core/training/training_lines.gd
+msgid "{resource}上限 {from}→{to}"
+msgstr ""
+
 #. gin (精) in a continuous run's summary.
 #. essence name
 #. guide.health paragraphs
@@ -9092,16 +9133,6 @@ msgstr ""
 msgid "停下：「{skill}」这一级的进度已经攒满。先把{basic}提高到 {level} 级，再练才有长进。"
 msgstr ""
 
-#. continuous 打坐/冥思/修行 stopped before a step that would gain nothing: {amount} of {source} (气, 神, 精) each time, {action} 打坐 …
-#: core/training/training_lines.gd
-msgid "停下：每次只花 {amount} 点{source}，{action}不会有任何长进；多花一些再试。"
-msgstr ""
-
-#. continuous 打坐/冥思/修行 stopped at the bottleneck: another step would take {resource} (内力 …) back to its maximum {maximum}; {basic} (基本内功 …) must grow first.
-#: core/training/training_lines.gd
-msgid "停下：{resource}的修为已到瓶颈（上限 {maximum}），再{action}，{resource}只会回落到 {maximum}。先提高{basic}吧。"
-msgstr ""
-
 #. a continuous run stopped by a fight, a fall or the teacher out of reach.
 #: core/training/training_lines.gd
 msgid "停下：你被打断了。"
@@ -9125,6 +9156,21 @@ msgstr ""
 #. a 练习 settled at once took {skill} as high as {basic}, the basic skill under it: practice gives no level past that.
 #: core/training/training_lines.gd
 msgid "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+msgstr ""
+
+#. a 打坐 / 冥思 / 修行 run came to the maximum aimed at, below what the skill allows: {resource} (内力, 法力, 灵力), its {maximum} now.
+#: core/training/training_lines.gd
+msgid "{resource}上限到 {maximum} 了，收手。"
+msgstr ""
+
+#. the same at the bottleneck: {resource}'s maximum grows no further until {basic} (基本内功, 基本咒文, 基本法术) is higher.
+#: core/training/training_lines.gd
+msgid "{resource}上限到 {maximum} 了，眼下只能到这里。再往上，得先把{basic}学上去。"
+msgstr ""
+
+#. a 打坐 / 冥思 / 修行 run that filled up what is at hand past its maximum, as far as it holds: {resource}, {have} at hand now, its {maximum}.
+#: core/training/training_lines.gd
+msgid "{resource}蓄到 {have} 了（上限 {maximum}），收手。"
 msgstr ""
 
 #. 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
@@ -9201,13 +9247,6 @@ msgstr ""
 msgid "一个时辰"
 msgstr ""
 
-#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
-#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
-#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd ui/teacher/teach_board.gd
-msgctxt "count"
-msgid "两"
-msgstr ""
-
 #. a 车马行 ride's time on the road: {count} 时辰 and a half.
 #: core/world/coach_lines.gd
 msgid "{count}个半时辰"
@@ -9216,6 +9255,23 @@ msgstr ""
 #. a 车马行 ride's time on the road: {count} 时辰.
 #: core/world/coach_lines.gd
 msgid "{count}个时辰"
+msgstr ""
+
+#. how long a training takes with its rests: {count} days and a half.
+#: core/world/coach_lines.gd
+msgid "{count}天半"
+msgstr ""
+
+#. how long a training takes with its rests: {count} days.
+#: core/world/coach_lines.gd
+msgid "{count}天"
+msgstr ""
+
+#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
+#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
+#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd ui/teacher/teach_board.gd
+msgctxt "count"
+msgid "两"
 msgstr ""
 
 #. a 车马行 fare: {coins} 文.
@@ -13130,7 +13186,7 @@ msgstr ""
 msgid "跳过"
 msgstr ""
 
-#. a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 连续练习柳家拳, 照柳淳风的安排练功), {count} the times done so far.
+#. a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 打坐到 50, 照柳淳风的安排练功), {count} the times done so far.
 #: ui/common/training_progress.gd
 msgid "{what}：已做 {count} 次"
 msgstr ""
@@ -13140,7 +13196,7 @@ msgstr ""
 msgid "{what}：已做 {count} 次，{rest}"
 msgstr ""
 
-#. a continuous 打坐 towards a maximum (前两小时 A): the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
+#. a continuous 打坐 towards a maximum: the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
 #: ui/common/training_progress.gd
 msgid "，上限 {maximum} → {target}，还差 {left}"
 msgstr ""
@@ -13323,6 +13379,21 @@ msgstr ""
 msgid "有限时的差事在身，这里不歇：差事了结再来"
 msgstr ""
 
+#. 请教 page, what to do next: {skill} on this page is locked for want of 内力; pointing at its tile shows the plate {plate} (打坐到 50: write it as that plate is translated).
+#: ui/teacher/teach_board.gd
+msgid "指一下「{skill}」：在这儿{plate}"
+msgstr ""
+
+#. 请教 page, after a run that opened a lock: {skill} can be learned now.
+#: ui/teacher/teach_board.gd
+msgid "{skill}开了锁"
+msgstr ""
+
+#. the same with several: {count} skills (a number) can be learned now.
+#: ui/teacher/teach_board.gd
+msgid "{count}门开了锁"
+msgstr ""
+
 #. 请教 page, what the big plate 「请师父安排」 does, with no skill pointed at: {count} skills (a number) each reach level {level}.
 #: ui/teacher/teach_board.gd
 msgid "{count}门各学到 {level} 级"
@@ -13376,11 +13447,6 @@ msgstr ""
 #. the same when it takes no time worth telling.
 #: ui/teacher/teach_board.gd
 msgid "余 {left}"
-msgstr ""
-
-#. the same with no room for the potential left: about {time}.
-#: ui/teacher/teach_board.gd
-msgid "约{time}"
 msgstr ""
 
 #. 请教 page, with no skill pointed at: what the big plate does ({line}: 七门各学到 3 级 …) and about how long it takes ({time}: 三个半时辰 …), where there is no room for the time beside the plate.
@@ -13632,6 +13698,11 @@ msgstr ""
 msgid "学到 {level} 级"
 msgstr ""
 
+#. 请教 page, the skill pointed at ({head}: its name, with its level once it has one) and what holds it ({why}: 内力上限到 50 再教（现在 10） …).
+#: ui/teacher/teacher_panel.gd
+msgid "{head}：{why}"
+msgstr ""
+
 #. a run a master arranged under way (the band over the world while it is shown): %s the master.
 #: ui/teacher/teacher_panel.gd
 msgid "照%s的安排练功"
@@ -13660,6 +13731,11 @@ msgstr ""
 #. 请教 page after a run: {count} skills (a number) rose, to different levels.
 #: ui/teacher/teacher_panel.gd
 msgid "{count}门涨了级"
+msgstr ""
+
+#. 请教 page after 打坐 (冥思) beside the master: the maximum of {resource} (内力, 法力) now.
+#: ui/teacher/teacher_panel.gd
+msgid "{resource}上限到了 {maximum}"
 msgstr ""
 
 #. 请教 page after a run: the potential it spent.

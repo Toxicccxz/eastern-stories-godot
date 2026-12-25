@@ -2,9 +2,10 @@ class_name PlayerTrainingRun
 extends RefCounted
 
 ## One continuous run of the player's (TrainingRun; DECISIONS「连续修炼」): each step() is
-## the call the single button makes (TeacherService.request_learn(), PlayerMartialArts'
-## practice, exercise, meditate, respirate), quiet, after a look at what it would do
-## (LearnPreview, CultivationService's preview, PracticeService.weak_progress_full()).
+## the command itself (TeacherService.request_learn(), PlayerMartialArts' practice, exercise,
+## meditate, respirate), quiet, after a look at what it would do (LearnPreview,
+## PracticeService.weak_progress_full()), a sitting with what the game picks for it
+## (CultivationOffer.pick(); DECISIONS「打坐的气由游戏挑」).
 ## It stops on what TrainingRun decides, or when the player can no longer act: a fight, a
 ## fall, the menu closed (portable actions), the teacher out of reach. finish() tells the
 ## run in a few lines (TrainingLines.run()) instead of each step's.
@@ -61,7 +62,6 @@ var beside_id: StringName = &""
 ## and the skill rose, he has a word on a run of one of his school's own arts (art_word()).
 var watcher: TeacherService
 var _use_id: StringName = &""
-var _amount: int = 0
 ## The skill a step improves (null for cultivation) and the one the stop may name.
 var _skill: SkillDefinition
 var _basic: SkillDefinition
@@ -92,10 +92,12 @@ static func practice(session: WorldSessionController, use_id: StringName) -> Pla
 	return run
 
 
-## exercise / meditate / respirate (`kind`) with `amount`, again and again.
-static func cultivate(session: WorldSessionController, kind: TrainingRun.Kind, amount: int) -> PlayerTrainingRun:
+## exercise / meditate / respirate (`kind`) again and again until the maximum is `goal`, or
+## (CultivationOffer.FILL) the current value is filled up past it. What each sitting spends is
+## picked as it comes.
+static func cultivate(session: WorldSessionController, kind: TrainingRun.Kind, goal: int) -> PlayerTrainingRun:
 	var run := PlayerTrainingRun.new(session, kind, &"")
-	run._amount = amount
+	run.training.target_maximum = goal
 	# What the bottleneck waits on: exercise.c's force, meditate.c's spells, respirate.c's magic.
 	var capped: Dictionary[TrainingRun.Kind, StringName] = {
 		TrainingRun.Kind.EXERCISE: SkillIds.FORCE, TrainingRun.Kind.MEDITATE: SkillIds.SPELLS,
@@ -196,12 +198,12 @@ func resting() -> bool:
 	return _resting and _session.resting_for_training()
 
 
-## Game minutes the run's rest under way has lasted.
-## Whether a level (or a raised limit) came of the run (TrainingProgress: the gain's moment).
+## Whether a level (or a raised maximum) came of the run (TrainingProgress: the gain's moment).
 func gained() -> bool:
-	return training.stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP] or training.after.level > training.before.level
+	return training.gained()
 
 
+## Game minutes the run's rest under way has lasted.
 func rest_minutes() -> int:
 	return _session.rest_minutes() if _resting else 0
 
@@ -366,7 +368,7 @@ func _wind_up() -> void:
 ## The run in a few lines.
 func _told() -> Array[ColoredLine]:
 	var teacher_name: String = "" if _teacher == null else _teacher.display_name()
-	return TrainingLines.run(training, _skill, teacher_name, _basic, _amount)
+	return TrainingLines.run(training, _skill, teacher_name, _basic)
 
 
 func is_finished() -> bool:
@@ -459,29 +461,36 @@ func _practice_step() -> void:
 
 func _cultivation_step() -> void:
 	var arts: PlayerMartialArts = _session.martial_arts()
-	var preview: CultivationResult = arts.preview_cultivation(training.kind, _amount)
-	if preview == null:
+	var offer: CultivationOffer = arts.cultivation_offer(training.kind)
+	if offer == null:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
-	var waste: TrainingRun.Stop = training.look_at_cultivation(preview)
-	if waste != TrainingRun.Stop.NONE:
-		training.end(waste)
+	training.reach = offer.cap
+	# The player's own 歇到回满 may stand under this window: no other rest begins then (_rest()).
+	offer.rests = offer.rests and training.auto_rest and not _session.resting()
+	var amount: int = offer.pick(training.target_maximum)
+	if amount == CultivationOffer.DONE:
+		training.end(TrainingRun.Stop.TARGET)
 		return
+	if amount == CultivationOffer.REST:
+		# Nothing to ask of the command yet: the run rests (_rest()) and picks again.
+		training.refused([], true)
+		return
+	if amount == CultivationOffer.SPENT:
+		# More than there is: the command's own word for it.
+		amount = maxi(CultivationService.MINIMUM_SOURCE_COST, offer.at_hand + 1)
 	var result: CultivationResult
 	match training.kind:
 		TrainingRun.Kind.EXERCISE:
-			result = arts.exercise(_amount, true)
+			result = arts.exercise(amount, true)
 		TrainingRun.Kind.MEDITATE:
-			result = arts.meditate(_amount, true)
+			result = arts.meditate(amount, true)
 		TrainingRun.Kind.RESPIRATE:
-			result = arts.respirate(_amount, true)
+			result = arts.respirate(amount, true)
 	if result == null:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
-	var after: TrainingRun.Stop = TrainingRun.after_cultivation(result, training.target_maximum, cultivated_maximum())
-	# 快结算: with no maximum named it goes on to the bottleneck.
-	if settles and training.target_maximum <= 0 and after == TrainingRun.Stop.MAXIMUM_UP:
-		after = TrainingRun.Stop.NONE
+	var after: TrainingRun.Stop = training.after_cultivation(result)
 	if after == TrainingRun.Stop.REFUSED:
 		training.refused(arts.last_lines, TrainingRun.rest_mends_cultivation(result))
 		return
@@ -491,14 +500,3 @@ func _cultivation_step() -> void:
 		kept = arts.last_lines.slice(1)
 	training.took_step(_state(), kept)
 	training.end(after)
-
-
-## The maximum a cultivation run raises (内力, 法力 or 灵力), now.
-func cultivated_maximum() -> int:
-	var state: CharacterState = _state()
-	match training.kind:
-		TrainingRun.Kind.MEDITATE:
-			return state.recovery.mana.maximum
-		TrainingRun.Kind.RESPIRATE:
-			return state.recovery.atman.maximum
-	return state.recovery.inner_force.maximum

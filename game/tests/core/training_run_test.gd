@@ -16,7 +16,7 @@ var _failures: Array[String] = []
 func run_all() -> Dictionary[String, Variant]:
 	_test_learn_preview_agrees_with_learn()
 	_test_learn_preview_wastes()
-	_test_cultivation_preview()
+	_test_cultivation_goal()
 	_test_weak_progress_full()
 	_test_practice_preview()
 	_test_stops()
@@ -192,31 +192,25 @@ func _test_learn_preview_wastes() -> void:
 	_check(LearnService.required_combat_experience(31) == 2979, "31^3 / 10 = 2979")
 
 
-func _test_cultivation_preview() -> void:
+## 打坐, 冥思, 修行: which store a run reads, what a rise is, and where it ends.
+func _test_cultivation_goal() -> void:
 	for kind: TrainingRun.Kind in [TrainingRun.Kind.EXERCISE, TrainingRun.Kind.MEDITATE, TrainingRun.Kind.RESPIRATE]:
-		# [current, maximum, raw skill, amount] -> what the step would do.
-		for case: Array in [[50, 100, 20, 30], [199, 100, 20, 30], [199, 200, 20, 30], [200, 200, 20, 300], [10, 100, 0, 10], [10, 100, 20, 5000]]:
-			var looked: CharacterState = _cultivator(kind, case)
-			var preview: CultivationResult = _cultivate(kind, looked, case[3], true)
-			var real: CharacterState = _cultivator(kind, case)
-			var result: CultivationResult = _cultivate(kind, real, case[3], false)
-			var same: bool = (
-				preview.failure_reason == result.failure_reason and preview.completion == result.completion
-				and preview.internal_after == result.internal_after and preview.maximum_after == result.maximum_after
-				and preview.calculated_gain == result.calculated_gain
-			)
-			_check(same, "%s %s: the preview is the command (%d/%d %d, %d/%d %d)" % [kind, case, preview.failure_reason, preview.completion, preview.internal_after, result.failure_reason, result.completion, result.internal_after])
-			_check(_cultivation_text(looked) == _cultivation_text(_cultivator(kind, case)), "%s %s: the preview changes nothing" % [kind, case])
-	# The stops the look ahead gives.
-	var run := TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", CharacterState.new())
-	var poor: CharacterState = _cultivator(TrainingRun.Kind.EXERCISE, [10, 100, 0, 10])
-	_check(run.look_at_cultivation(_cultivate(TrainingRun.Kind.EXERCISE, poor, 10, true)) == TrainingRun.Stop.NO_GAIN, "10 kee with force 0 and con 20: 200/300 = 0, NO_GAIN")
-	var capped: CharacterState = _cultivator(TrainingRun.Kind.EXERCISE, [400, 200, 10, 30])
-	_check(run.look_at_cultivation(_cultivate(TrainingRun.Kind.EXERCISE, capped, 30, true)) == TrainingRun.Stop.BOTTLENECK and run.have == 200, "at the bottleneck with force at twice the maximum: BOTTLENECK")
-	var low: CharacterState = _cultivator(TrainingRun.Kind.EXERCISE, [10, 200, 10, 300])
-	_check(run.look_at_cultivation(_cultivate(TrainingRun.Kind.EXERCISE, low, 300, true)) == TrainingRun.Stop.NONE, "at the cap but below the maximum: the step still raises force")
-	var tired: CharacterState = _cultivator(TrainingRun.Kind.EXERCISE, [10, 100, 20, 5000])
-	_check(run.look_at_cultivation(_cultivate(TrainingRun.Kind.EXERCISE, tired, 5000, true)) == TrainingRun.Stop.NONE, "a refusal costs nothing: it is taken (its line says why)")
+		var body: CharacterState = _cultivator(kind, [199, 100, 20])
+		var run := TrainingRun.new(kind, &"", body)
+		_check(run.cultivates() and run.store_in(run.before) == Vector2i(199, 100) and not run.gained(), "%s: its own store, 199 of 100" % kind)
+		run.target_maximum = 102
+		var up: CultivationResult = _cultivate(kind, body, 30)
+		_check(up.completion == CultivationResult.Completion.MAXIMUM_INCREASED and run.after_cultivation(up) == TrainingRun.Stop.NONE, "%s: 101 is short of 102: it goes on" % kind)
+		run.took_step(body)
+		_check(run.gained() and run.store_in(run.after) == Vector2i(101, 101), "%s: a raised maximum is a gain" % kind)
+		_check(run.after_cultivation(_sat(102)) == TrainingRun.Stop.TARGET and run.after_cultivation(_sat(103)) == TrainingRun.Stop.TARGET, "%s: at the maximum aimed at it stops" % kind)
+		run.target_maximum = CultivationOffer.FILL
+		_check(run.after_cultivation(_sat(103)) == TrainingRun.Stop.NONE, "%s: filling up looks at no maximum" % kind)
+	var poor: CharacterState = _cultivator(TrainingRun.Kind.EXERCISE, [10, 100, 20])
+	poor.vitality.current = 5
+	var refused: CultivationResult = _cultivate(TrainingRun.Kind.EXERCISE, poor, 30)
+	_check(TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", poor).after_cultivation(refused) == TrainingRun.Stop.REFUSED, "too little 气 stops")
+	_check(not TrainingRun.new(TrainingRun.Kind.LEARN, &"sword", poor).cultivates() and not TrainingRun.new(TrainingRun.Kind.PRACTICE, &"sword", poor).cultivates(), "a lesson and a practice are no cultivation")
 
 
 func _test_weak_progress_full() -> void:
@@ -280,16 +274,6 @@ func _test_stops() -> void:
 	_check(TrainingRun.after_practice(practised) == TrainingRun.Stop.LEVEL_UP, "practice's level stops")
 	practised = PracticeResult.new(false, PracticeResult.FailureReason.PRACTICE_FORCE_REJECTED, PracticeResult.Completion.NO_PROGRESS)
 	_check(TrainingRun.after_practice(practised) == TrainingRun.Stop.REFUSED, "too little force stops")
-	var sat := CultivationResult.new(CultivationResult.Action.EXERCISE, true, CultivationResult.FailureReason.NONE, CultivationResult.Completion.MAXIMUM_INCREASED)
-	_check(TrainingRun.after_cultivation(sat) == TrainingRun.Stop.MAXIMUM_UP, "a maximum up stops")
-	# 练到 N 再停 (前两小时 A): short of the target the run goes on; at it, it stops.
-	_check(TrainingRun.after_cultivation(sat, 50, 12) == TrainingRun.Stop.NONE, "a maximum up short of the target goes on")
-	_check(TrainingRun.after_cultivation(sat, 50, 50) == TrainingRun.Stop.MAXIMUM_UP, "the target reached stops")
-	_check(TrainingRun.after_cultivation(sat, 0, 12) == TrainingRun.Stop.MAXIMUM_UP, "no target: the first raise stops, as before")
-	sat = CultivationResult.new(CultivationResult.Action.EXERCISE, true, CultivationResult.FailureReason.NONE, CultivationResult.Completion.GAINED)
-	_check(TrainingRun.after_cultivation(sat) == TrainingRun.Stop.NONE, "a gain goes on")
-	sat = CultivationResult.new(CultivationResult.Action.EXERCISE, false, CultivationResult.FailureReason.INSUFFICIENT_VITALITY)
-	_check(TrainingRun.after_cultivation(sat) == TrainingRun.Stop.REFUSED, "too little kee stops")
 	var run := TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", CharacterState.new())
 	for step: int in TrainingRun.MAX_STEPS:
 		run.took_step(CharacterState.new())
@@ -323,7 +307,11 @@ func _test_run_lines() -> void:
 	run.after = TrainingRun.Snapshot.of(student, &"sword")
 	run.end(TrainingRun.Stop.WASTE_EXPERIENCE)
 	_check(ColoredLine.texts(TrainingLines.run(run, sword, TEACHER_NAME)) == ["停下：实战经验不足。「基本剑法」12 级要再学，须实战经验 ≥ 2979（你 1000）。"], "the experience it needs")
+	student.recovery.inner_force.maximum = 30
+	student.recovery.inner_force.current = 30
 	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
+	run.target_maximum = 35
+	run.reach = 50
 	student.vitality.current -= 60
 	student.recovery.inner_force.current += 4
 	run.took_step(student)
@@ -331,15 +319,29 @@ func _test_run_lines() -> void:
 	run.refused([ColoredLine.new("你现在的气太少了，无法产生内息运行全身经脉。")])
 	var force := SkillDefinition.new(&"force", SkillDefinition.Kind.BASIC, SkillDefinition.Type.MARTIAL)
 	force.display_name = "基本内功"
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force, 30)) == ["你打坐 2 次：气 -60，内力 +4。", "你现在的气太少了，无法产生内息运行全身经脉。"], "a refusal ends with its own line: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force, 30))])
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 2 次：内力 +4。", "你现在的气太少了，无法产生内息运行全身经脉。"], "no maximum up: what it filled; a refusal ends with its own line: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
+	var grew: Array[ColoredLine] = [ColoredLine.new("你的内力增强了！")]
 	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
-	run.have = 200
-	run.end(TrainingRun.Stop.BOTTLENECK)
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force, 30)) == ["停下：内力的修为已到瓶颈（上限 200），再打坐，内力只会回落到 200。先提高基本内功吧。"], "the bottleneck")
-	run.stop = TrainingRun.Stop.NO_GAIN
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force, 10)) == ["停下：每次只花 10 点气，打坐不会有任何长进；多花一些再试。"], "no gain")
-	run.stop = TrainingRun.Stop.CANCELLED
-	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force, 10)) == ["你停了下来。"], "cancelled")
+	run.target_maximum = 35
+	run.reach = 50
+	for most: int in [31, 32, 33, 34, 35]:
+		student.recovery.inner_force.maximum = most
+		student.recovery.inner_force.current = most
+		run.took_step(student, grew)
+	run.end(TrainingRun.Stop.TARGET)
+	run.rested(90.0, 90)
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 5 次（其间歇了 1 回，共一个时辰）：内力上限 30→35。", "你的内力增强了！", "内力上限到 35 了，收手。"], "to a maximum short of the bottleneck, its line once: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
+	run.reach = 35
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)).back() == "内力上限到 35 了，眼下只能到这里。再往上，得先把基本内功学上去。", "at the bottleneck it says what would let it grow")
+	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
+	run.reach = 35
+	student.recovery.inner_force.current = 70
+	run.took_step(student)
+	run.end(TrainingRun.Stop.TARGET)
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你打坐 1 次：内力 +35。", "内力蓄到 70 了（上限 35），收手。"], "filled up: %s" % [ColoredLine.texts(TrainingLines.run(run, null, "", force))])
+	run = TrainingRun.new(TrainingRun.Kind.EXERCISE, &"", student)
+	run.end(TrainingRun.Stop.CANCELLED)
+	_check(ColoredLine.texts(TrainingLines.run(run, null, "", force)) == ["你停了下来。"], "cancelled")
 
 
 func _draw_facts(random: RandomNumberGenerator) -> Dictionary:
@@ -419,8 +421,8 @@ func _state_text(student: CharacterState, context: TeachingContext) -> String:
 	])
 
 
-## [current, maximum, raw skill, amount]: a character whose internal power for `kind` and
-## its skill are as given; con, spi 20; every resource full.
+## [current, maximum, raw skill]: a character whose internal power for `kind` and its skill are
+## as given; con, spi 20; every resource full.
 func _cultivator(kind: TrainingRun.Kind, case: Array) -> CharacterState:
 	var character := CharacterState.new()
 	for resource: CharacterResourceState in [character.essence, character.vitality, character.spirit]:
@@ -435,28 +437,26 @@ func _cultivator(kind: TrainingRun.Kind, case: Array) -> CharacterState:
 		character.skills.map_skill(SkillIds.FORCE, SkillIds.FONXAN_FORCE)
 	if int(case[2]) > 0:
 		character.skills.set_raw_level(skill, case[2])
-	var power: CharacterInternalResourceState = TrainingProgress._internal_power(character, kind)
+	var power: CharacterInternalResourceState = character.recovery.inner_force
+	if kind != TrainingRun.Kind.EXERCISE:
+		power = character.recovery.mana if kind == TrainingRun.Kind.MEDITATE else character.recovery.atman
 	power.current = case[0]
 	power.maximum = case[1]
 	return character
 
 
-func _cultivate(kind: TrainingRun.Kind, character: CharacterState, amount: int, preview: bool) -> CultivationResult:
+func _cultivate(kind: TrainingRun.Kind, character: CharacterState, amount: int) -> CultivationResult:
 	match kind:
 		TrainingRun.Kind.MEDITATE:
-			return CultivationService.meditate(character, amount, false, 0, preview)
+			return CultivationService.meditate(character, amount, false)
 		TrainingRun.Kind.RESPIRATE:
-			return CultivationService.respirate(character, amount, false, 0, preview)
-	return CultivationService.exercise(character, amount, false, 0, preview)
+			return CultivationService.respirate(character, amount, false)
+	return CultivationService.exercise(character, amount, false)
 
 
-func _cultivation_text(character: CharacterState) -> String:
-	return str([
-		character.essence.current, character.vitality.current, character.spirit.current,
-		character.recovery.inner_force.current, character.recovery.inner_force.maximum,
-		character.recovery.mana.current, character.recovery.mana.maximum,
-		character.recovery.atman.current, character.recovery.atman.maximum,
-	])
+## A sitting that raised the maximum to `most`.
+func _sat(most: int) -> CultivationResult:
+	return CultivationResult.new(CultivationResult.Action.EXERCISE, true, CultivationResult.FailureReason.NONE, CultivationResult.Completion.MAXIMUM_INCREASED, 30, 30, 1, most * 2, most, most - 1, most)
 
 
 func _check(ok: bool, label: String) -> void:

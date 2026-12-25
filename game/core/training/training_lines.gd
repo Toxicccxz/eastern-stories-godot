@@ -298,14 +298,13 @@ static func improved(improvement: SkillImprovementResult, effect: SkillImproveme
 ## lines kept from its steps (a level, a skill_improved() effect, a maximum), then why it
 ## stopped (the refusing command's own lines, or a native one). `skill` is the skill a
 ## step improves (null for cultivation), `teacher` learn's teacher as authored, `basic`
-## practice's basic skill or the one a cultivation's bottleneck waits on, `amount` what
-## each cultivation step spends.
-static func run(training: TrainingRun, skill: SkillDefinition, teacher: String = "", basic: SkillDefinition = null, amount: int = 0) -> Array[ColoredLine]:
+## practice's basic skill or the one a cultivation's bottleneck waits on.
+static func run(training: TrainingRun, skill: SkillDefinition, teacher: String = "", basic: SkillDefinition = null) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
 	if training.steps > 0:
 		out.append(ColoredLine.new(_run_summary(training, skill, teacher)))
 	out.append_array(training.kept)
-	out.append_array(stop_lines(training, skill, basic, amount))
+	out.append_array(stop_lines(training, skill, basic))
 	return out
 
 
@@ -315,7 +314,7 @@ static func master_says(teacher: String, line: String) -> ColoredLine:
 
 
 ## Why a run stopped: the refusing command's own lines or a native one, then a rest's line.
-static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: SkillDefinition, amount: int) -> Array[ColoredLine]:
+static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: SkillDefinition) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
 	var skill_name: String = _t(skill.display_name) if skill != null else ""
 	var basic_name: String = _t(basic.display_name) if basic != null else ""
@@ -334,15 +333,7 @@ static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: Ski
 			out.append(ColoredLine.new(_t(RUN_PROGRESS_FULL).format({
 				"skill": skill_name, "basic": basic_name, "level": training.after.level + 1,
 			})))
-		TrainingRun.Stop.NO_GAIN:
-			out.append(ColoredLine.new(_t(RUN_NO_GAIN).format({
-				"amount": amount, "source": _t(RUN_SOURCES[training.kind]), "action": _t(RUN_ACTIONS[training.kind]),
-			})))
-		TrainingRun.Stop.BOTTLENECK:
-			out.append(ColoredLine.new(_t(RUN_BOTTLENECK).format({
-				"resource": _t(RUN_RESOURCES[training.kind]), "maximum": training.have,
-				"action": _t(RUN_ACTIONS[training.kind]), "basic": basic_name,
-			})))
+
 		TrainingRun.Stop.INTERRUPTED:
 			# A rest's own line says what broke it off (有人来袭 …).
 			if training.rest_line.is_empty():
@@ -350,7 +341,14 @@ static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: Ski
 		TrainingRun.Stop.CANCELLED:
 			out.append(ColoredLine.new(_t(RUN_CANCELLED)))
 		TrainingRun.Stop.TARGET:
-			if training.kind == TrainingRun.Kind.PRACTICE:
+			if training.cultivates():
+				var store: Vector2i = training.store_in(training.after)
+				var come_to: String = RUN_FILLED
+				if training.target_maximum > 0:
+					# At the bottleneck the maximum grows no further: the line says what would let it.
+					come_to = RUN_CULTIVATED_REACHED if store.y >= training.reach else RUN_CULTIVATED
+				out.append(ColoredLine.new(_t(come_to).format({"resource": _t(RUN_RESOURCES[training.kind]), "have": store.x, "maximum": store.y, "basic": basic_name})))
+			elif training.kind == TrainingRun.Kind.PRACTICE:
 				# As high as its basic skill, practice.c gives no level more: the line says what would.
 				var reached: String = RUN_PRACTICE_REACHED if training.after.level >= training.reach else RUN_PRACTICE_TARGET
 				out.append(ColoredLine.new(_t(reached).format({"skill": skill_name, "level": training.after.level, "basic": basic_name})))
@@ -382,7 +380,7 @@ static func plan(result: TrainingPlan.Result, teacher: String, said: String, cat
 			elif row.learned_to != row.learned_from:
 				out.append(ColoredLine.new(_t(RUN_PROGRESS).format({"skill": skill_name, "change": _signed(row.learned_to - row.learned_from)})))
 	if result.ended_by != null:
-		out.append_array(stop_lines(result.ended_by, result.ended_skill, result.ended_basic, 0))
+		out.append_array(stop_lines(result.ended_by, result.ended_skill, result.ended_basic))
 	elif result.budget_out:
 		out.append(ColoredLine.new(_t(PLAN_BUDGET if result.left > 0 else PLAN_SPENT)))
 	if not said.is_empty():
@@ -423,6 +421,16 @@ static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher:
 		[RUN_ATMAN, training.after.atman - training.before.atman - drift.atman],
 		[RUN_POTENTIAL, training.after.potential - training.before.potential - drift.potential],
 	]
+	if training.cultivates():
+		# What a run to a goal is for: the maximum it raised, or what it filled up.
+		deltas = []
+		var had: Vector2i = training.store_in(training.before)
+		var has: Vector2i = training.store_in(training.after)
+		var resource: String = _t(RUN_RESOURCES[training.kind])
+		if has.y != had.y:
+			changes.append(_t(RUN_MAXIMUM).format({"resource": resource, "from": had.y, "to": has.y}))
+		elif has.x != had.x:
+			changes.append(_t(RUN_CHANGE).format({"what": resource, "change": _signed(has.x - had.x)}))
 	for delta: Array in deltas:
 		if int(delta[1]) != 0:
 			changes.append(_t(RUN_CHANGE).format({"what": _t(delta[0]), "change": _signed(int(delta[1]))}))
@@ -462,6 +470,8 @@ const RUN_LEVELS: String = "{skill} {from}→{to} 级"
 const RUN_PROGRESS: String = "{skill}进度 {change}"
 # TRANSLATORS: a continuous run's summary: one of the player's numbers ({what}: 精, 气 …) changed by {change} (-96, +12).
 const RUN_CHANGE: String = "{what} {change}"
+# TRANSLATORS: a 打坐 / 冥思 / 修行 run's summary: the maximum of {resource} (内力, 法力, 灵力) went from {from} to {to}.
+const RUN_MAXIMUM: String = "{resource}上限 {from}→{to}"
 # TRANSLATORS: gin (精) in a continuous run's summary.
 const RUN_ESSENCE: String = "精"
 # TRANSLATORS: kee (气) in a continuous run's summary.
@@ -476,10 +486,7 @@ const RUN_MANA: String = "法力"
 const RUN_ATMAN: String = "灵力"
 # TRANSLATORS: potential left (潜能) in a continuous run's summary.
 const RUN_POTENTIAL: String = "潜能"
-# TRANSLATORS: what each cultivation step spends: 气 for 打坐, 神 for 冥思, 精 for 修行.
-const RUN_SOURCES: Dictionary[TrainingRun.Kind, String] = {
-	TrainingRun.Kind.EXERCISE: "气", TrainingRun.Kind.MEDITATE: "神", TrainingRun.Kind.RESPIRATE: "精",
-}
+
 # TRANSLATORS: what each cultivation builds: 内力 for 打坐, 法力 for 冥思, 灵力 for 修行.
 const RUN_RESOURCES: Dictionary[TrainingRun.Kind, String] = {
 	TrainingRun.Kind.EXERCISE: "内力", TrainingRun.Kind.MEDITATE: "法力", TrainingRun.Kind.RESPIRATE: "灵力",
@@ -504,10 +511,7 @@ const SLIP_THIRSTY: String = "口干舌燥，歇不回来：这一趟只练到�
 const RUN_WASTE_EXPERIENCE: String = "停下：实战经验不足。「{skill}」{level} 级要再学，须实战经验 ≥ {required}（你 {have}）。"
 # TRANSLATORS: continuous 练习 stopped: with the basic skill not above the special one practice only adds progress, and this level's is full; {basic} must reach {level}.
 const RUN_PROGRESS_FULL: String = "停下：「{skill}」这一级的进度已经攒满。先把{basic}提高到 {level} 级，再练才有长进。"
-# TRANSLATORS: continuous 打坐/冥思/修行 stopped before a step that would gain nothing: {amount} of {source} (气, 神, 精) each time, {action} 打坐 …
-const RUN_NO_GAIN: String = "停下：每次只花 {amount} 点{source}，{action}不会有任何长进；多花一些再试。"
-# TRANSLATORS: continuous 打坐/冥思/修行 stopped at the bottleneck: another step would take {resource} (内力 …) back to its maximum {maximum}; {basic} (基本内功 …) must grow first.
-const RUN_BOTTLENECK: String = "停下：{resource}的修为已到瓶颈（上限 {maximum}），再{action}，{resource}只会回落到 {maximum}。先提高{basic}吧。"
+
 # TRANSLATORS: a continuous run stopped by a fight, a fall or the teacher out of reach.
 const RUN_INTERRUPTED: String = "停下：你被打断了。"
 # TRANSLATORS: the player stopped a continuous run.
@@ -518,6 +522,12 @@ const RUN_TARGET: String = "「{skill}」到 {level} 级了，收手。还留着
 const RUN_PRACTICE_TARGET: String = "「{skill}」到 {level} 级了，收手。"
 # TRANSLATORS: a 练习 settled at once took {skill} as high as {basic}, the basic skill under it: practice gives no level past that.
 const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+# TRANSLATORS: a 打坐 / 冥思 / 修行 run came to the maximum aimed at, below what the skill allows: {resource} (内力, 法力, 灵力), its {maximum} now.
+const RUN_CULTIVATED: String = "{resource}上限到 {maximum} 了，收手。"
+# TRANSLATORS: the same at the bottleneck: {resource}'s maximum grows no further until {basic} (基本内功, 基本咒文, 基本法术) is higher.
+const RUN_CULTIVATED_REACHED: String = "{resource}上限到 {maximum} 了，眼下只能到这里。再往上，得先把{basic}学上去。"
+# TRANSLATORS: a 打坐 / 冥思 / 修行 run that filled up what is at hand past its maximum, as far as it holds: {resource}, {have} at hand now, its {maximum}.
+const RUN_FILLED: String = "{resource}蓄到 {have} 了（上限 {maximum}），收手。"
 # TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 # TRANSLATORS: native (请教一页, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.

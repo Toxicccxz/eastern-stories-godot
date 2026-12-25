@@ -56,6 +56,11 @@ class Tile:
 	var offer: PracticeOffer
 	var minutes: int = 0
 	var no_practice: String = ""
+	## 打坐 (冥思) beside him towards the maximum 内力 (法力) that opens what holds it: what it comes to
+	## (null: none to be had now), which of the two, and what keeps it short of that ("" nothing).
+	var sit: CultivationEstimate
+	var sit_kind: TrainingRun.Kind = TrainingRun.Kind.EXERCISE
+	var sit_note: String = ""
 	## A school's art not learned yet, with a practice of its own: a lesson gives its first level,
 	## practice the rest.
 	var opens: bool = false
@@ -137,6 +142,13 @@ const WHY_LONG: String = "这一级一口气上不去：中途得歇"
 # TRANSLATORS: 请教 page, under the line before, while a timed errand keeps the player from resting here: come back once the errand is done.
 const WAY_AFTER_TASK: String = "有限时的差事在身，这里不歇：差事了结再来"
 
+# TRANSLATORS: 请教 page, what to do next: {skill} on this page is locked for want of 内力; pointing at its tile shows the plate {plate} (打坐到 50: write it as that plate is translated).
+const NEXT_SIT: String = "指一下「{skill}」：在这儿{plate}"
+# TRANSLATORS: 请教 page, after a run that opened a lock: {skill} can be learned now.
+const OPENED: String = "{skill}开了锁"
+# TRANSLATORS: the same with several: {count} skills (a number) can be learned now.
+const OPENED_MANY: String = "{count}门开了锁"
+
 # TRANSLATORS: 请教 page, what the big plate 「请师父安排」 does, with no skill pointed at: {count} skills (a number) each reach level {level}.
 const PLATE_ALL: String = "{count}门各学到 {level} 级"
 # TRANSLATORS: the same when they end at different levels: {count} skills rise, the highest to {level}.
@@ -194,6 +206,10 @@ var _ways: Dictionary[StringName, String] = {}
 var _tops: Dictionary[StringName, LearnEstimate] = {}
 var _next: String = ""
 var _next_told: bool = false
+## 打坐 and 冥思 as they stand beside him (null: neither can be done now), and what each goal comes
+## to (Vector2i(kind, goal)): several locks ask for the same.
+var _offers: Dictionary[TrainingRun.Kind, CultivationOffer] = {}
+var _sits: Dictionary[Vector2i, CultivationEstimate] = {}
 ## plate_after() found room for the time beside the plate (plate_line() says it where not).
 var _time_beside: bool = true
 
@@ -414,15 +430,56 @@ func _say_policy(tile: Tile, refused: SkillLearnPolicyResult, state: CharacterSt
 		SkillLearnPolicyResult.Reason.MAXIMUM_INNER_FORCE_TOO_LOW:
 			tile.brief = _fill(WHY_FORCE, {"need": refused.required_value})
 			have = state.recovery.inner_force.maximum
+			_sit_for(tile, TrainingRun.Kind.EXERCISE, refused.required_value)
 		SkillLearnPolicyResult.Reason.MAXIMUM_MANA_TOO_LOW:
 			tile.brief = _fill(WHY_MANA, {"need": refused.required_value})
 			have = state.recovery.mana.maximum
+			_sit_for(tile, TrainingRun.Kind.MEDITATE, refused.required_value)
+		SkillLearnPolicyResult.Reason.STRENGTH_AND_INNER_FORCE_TOO_LOW:
+			# (Its own sentence says it: strength and a share of the maximum 内力 together.)
+			var both := TeacherService.learn_policies().policy_for(tile.skill_id) as StrengthForceSkillLearnPolicy
+			if both != null:
+				_sit_for(tile, TrainingRun.Kind.EXERCISE, (refused.required_value - state.attributes.strength) * both.inner_force_divisor)
 		SkillLearnPolicyResult.Reason.RAW_SKILL_TOO_LOW:
 			var wanted: SkillDefinition = GameContent.catalog().skill(refused.subject_id)
 			if wanted != null:
 				tile.brief = _fill(WHY_SKILL, {"skill": _t(wanted.display_name), "need": refused.required_value})
 				have = state.skills.raw_level(refused.subject_id)
 	tile.why = _fill(tile.skill.valid_learn_line(refused)) if tile.brief.is_empty() else _fill(WHY_NOW, {"why": tile.brief, "have": have})
+
+
+## 打坐 (冥思) beside him towards a maximum of `need`, for `tile` which waits for it: as far as the
+## bottleneck lets it go, and where the rests are not to be had or do not last, as far as those
+## (`sit_note`). None where it raises nothing now: what does is said instead (way()).
+func _sit_for(tile: Tile, kind: TrainingRun.Kind, need: int) -> void:
+	var offer: CultivationOffer = _offer_of(kind)
+	if offer == null or not offer.rises():
+		return
+	var goal := Vector2i(kind, mini(need, offer.cap))
+	if not _sits.has(goal):
+		_sits[goal] = offer.estimate(goal.y)
+	var told: CultivationEstimate = _sits[goal]
+	if told.maximum <= offer.maximum:
+		# Not even one point with what is at hand: where a rest is to be had.
+		if not _rest_way.is_empty():
+			_ways[tile.skill_id] = _fill(_rest_way)
+		return
+	tile.sit = told
+	tile.sit_kind = kind
+	tile.sit_note = CultivationLines.note(offer, told, need, GameContent.catalog().skill(CultivationLines.BASICS[kind]))
+	if told.tired and not _rest_way.is_empty():
+		tile.sit_note = _fill(_rest_way)
+
+
+func _offer_of(kind: TrainingRun.Kind) -> CultivationOffer:
+	if not _offers.has(kind):
+		var arts: PlayerMartialArts = _teacher.map.session.martial_arts()
+		var offer: CultivationOffer = arts.cultivation_offer(kind) if arts.cultivation_hint(CultivationLines.BASICS[kind]).is_empty() else null
+		if offer != null:
+			offer.ends_rested = true
+			offer.rests = not unrested
+		_offers[kind] = offer
+	return _offers[kind]
 
 
 ## A school's art that practice does not raise now: its basic skill is no higher, nothing is
@@ -446,9 +503,11 @@ func _judge_practice(tile: Tile, state: CharacterState) -> void:
 	var paid := tile.skill.practice_policy() as VitalityInnerForcePracticePolicy
 	if paid != null and paid.required_inner_force > state.recovery.inner_force.maximum:
 		tile.why = _fill(WHY_PRACTICE_FORCE, {"need": paid.required_inner_force, "have": state.recovery.inner_force.maximum})
+		_sit_for(tile, TrainingRun.Kind.EXERCISE, paid.required_inner_force)
 		return
 	if paid != null and paid.required_mana > state.recovery.mana.maximum:
 		tile.why = _fill(WHY_PRACTICE_MANA, {"need": paid.required_mana, "have": state.recovery.mana.maximum})
+		_sit_for(tile, TrainingRun.Kind.MEDITATE, paid.required_mana)
 		return
 	# The 内力 or 法力 at hand (and what a rest here brings back) does not pay its next level.
 	var held: PracticeEstimate = _teacher.practice_held(tile.skill_id)
@@ -512,7 +571,7 @@ static func laid(tiles: Array[Tile]) -> Array[Column]:
 ## What takes `tile` further where nothing here does (MartialSteps.about(): 打坐, another teacher,
 ## 切磋 …), in the shown language; "" when there is nothing to say.
 func way(tile: Tile) -> String:
-	if tile == null or tile.mark in [Mark.RISES, Mark.SHORT]:
+	if tile == null or tile.mark in [Mark.RISES, Mark.SHORT] or tile.sit != null:
 		return ""
 	if _ways.has(tile.skill_id):
 		return _ways[tile.skill_id]
@@ -543,7 +602,43 @@ func next_step() -> String:
 		if session != null:
 			var steps: Array[MartialSteps.Step] = _chart_now().next_steps(1, session.player_runtime().armor.occupied_slots(), _away, short_lessons())
 			_next = "" if steps.is_empty() else ShownText.of(steps[0].told())
+			var here: Tile = null if steps.is_empty() else _sat_open(steps[0])
+			if here != null:
+				# The step is 打坐, and a lock of this page has the plate for it.
+				_next = _fill(NEXT_SIT, {"skill": _t(here.skill.display_name), "plate": CultivationLines.plate(here.sit_kind, here.sit.maximum)})
 	return _next
+
+
+## The first tile whose own plate does `step` (打坐 or 冥思); null: none.
+func _sat_open(step: MartialSteps.Step) -> Tile:
+	var kinds: Dictionary[String, TrainingRun.Kind] = {
+		MartialSteps.STEP_EXERCISE: TrainingRun.Kind.EXERCISE, MartialSteps.STEP_EXERCISE_WHY: TrainingRun.Kind.EXERCISE,
+		MartialSteps.STEP_MEDITATE_WHY: TrainingRun.Kind.MEDITATE,
+	}
+	for shown: Tile in tiles:
+		if shown.sit != null and kinds.has(step.line) and kinds[step.line] == shown.sit_kind:
+			return shown
+	return null
+
+
+## The locked skills of the page; and what of `locked` (those of a page read before) is locked no
+## more, in a few words ("" none).
+func locked() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for shown: Tile in tiles:
+		if shown.mark == Mark.LOCKED:
+			out.append(shown.skill_id)
+	return out
+
+
+func opened_line(locked_before: Array[StringName]) -> String:
+	var opened: Array[Tile] = []
+	for skill_id: StringName in locked_before:
+		if tile(skill_id) != null and tile(skill_id).mark != Mark.LOCKED:
+			opened.append(tile(skill_id))
+	if opened.is_empty():
+		return ""
+	return _fill(OPENED, {"skill": _t(opened[0].skill.display_name)}) if opened.size() == 1 else _fill(OPENED_MANY, {"count": count_of(opened.size())})
 
 
 ## The skills a lesson would raise here whose whole level the potential at hand does not pay (their

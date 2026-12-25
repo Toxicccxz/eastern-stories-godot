@@ -15,7 +15,7 @@ extends RefCounted
 ## also brings 灵力, 内力 and 法力 back, half the raw 法术, 基本内功 and 咒术 a tick. The ledger
 ## keeps those three too, so a practice that asks 内力 is reckoned with what the rests before it
 ## brought back; not fed, none is reckoned (the food goes down as the rest lasts, and with it gone
-## nothing comes back).
+## nothing comes back) — but for a run that counts what it has to eat and drink (on_own_board()).
 
 ## A rest that brings nothing more is over (a body that recovers nothing): its ticks at most.
 const MOST_TICKS: int = 100000
@@ -41,6 +41,9 @@ var _store_tick: Vector3i
 var _ticks: float = 0.0
 ## A step asked more than a rest brings: the run stops there, nothing after it is reckoned.
 var _stopped: bool = false
+## What is left to drink and to eat, a point of each a tick (on_own_board()); below 0: not counted.
+var _water: int = -1
+var _food: int = -1
 
 
 ## `fed`: the run rests where the school feeds it (WorldSessionController.school_feeds()).
@@ -66,6 +69,20 @@ func fed_as(state: CharacterState) -> void:
 	var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
 	@warning_ignore("integer_division")
 	_store_tick = Vector3i(levels.raw_magic / 2, levels.raw_force / 2, levels.raw_spells / 2) * _gain
+
+
+## 请教一页 三: the rests from here are on what `state` carries in its belly (heal_up(): a point of
+## water and one of food a tick; with no water left nothing comes back, with no food left the
+## stores do not). dry() says when the water gave out.
+func on_own_board(state: CharacterState) -> void:
+	fed_as(state)
+	_water = maxi(0, state.recovery.water)
+	_food = maxi(0, state.recovery.food)
+
+
+## The water gave out in a rest (or there was none): no rest brings anything any more.
+func dry() -> bool:
+	return _water == 0
 
 
 ## `times` steps of the run, each taking `cost` (精, 气, 神) and asking `needs` of them at hand
@@ -97,6 +114,15 @@ func stopped() -> bool:
 func rest() -> void:
 	var ticks: int = 0
 	while (_at_hand != _pool or _sound != _pool) and ticks < MOST_TICKS:
+		if _water >= 0:
+			# apply_tick(): both go down first; with the water gone the tick brings nothing.
+			if _water == 0:
+				break
+			_water -= 1
+			_food = maxi(0, _food - 1)
+			if _water == 0:
+				ticks += 1
+				break
 		var before: Array[Vector3i] = [_at_hand, _sound]
 		for which: int in 3:
 			# CharacterRecovery._recover_primary_resource().
@@ -109,7 +135,7 @@ func rest() -> void:
 			_at_hand[which] = now
 		for which: int in 3:
 			# CharacterRecovery._recover_internal_resource().
-			if _store_pool[which] > 0 and _store[which] < _store_pool[which]:
+			if _food != 0 and _store_pool[which] > 0 and _store[which] < _store_pool[which]:
 				_store[which] = mini(_store[which] + _store_tick[which], _store_pool[which])
 		ticks += 1
 		if _at_hand == before[0] and _sound == before[1]:
@@ -125,6 +151,38 @@ func finish() -> void:
 	rest()
 
 
+## 请教一页 三: a sitting of 打坐 (`which` 1), 冥思 (2) or 修行 (0): `cost` of its source gone, the
+## store it fills come to `now` of a most `most`, and the three's own most with it (`pools`: a
+## quarter of each store's most goes to them, race/human.c).
+func sit(which: int, cost: int, now: int, most: int, pools: Vector3i) -> void:
+	_at_hand[which] -= cost
+	_store[which] = now
+	_store_pool[which] = most
+	_pool = pools
+
+
+## All three are whole, and no wound is left (RestRules.rested()).
+func whole() -> bool:
+	return _at_hand == _pool and _sound == _pool
+
+
+## 精, 气 or 神 (`which` 0, 1, 2) at hand and its most; the store that goes with it and its most.
+func at_hand(which: int) -> int:
+	return _at_hand[which]
+
+
+func pool(which: int) -> int:
+	return _pool[which]
+
+
+func store(which: int) -> int:
+	return _store[which]
+
+
+func store_pool(which: int) -> int:
+	return _store_pool[which]
+
+
 ## heal_up()'s ticks the rests reckoned take.
 func ticks() -> int:
 	return roundi(_ticks)
@@ -132,7 +190,7 @@ func ticks() -> int:
 
 ## The ledger as it stands, to try steps on and take them back (restore()).
 func mark() -> Array:
-	return [rests, stopped_for, _at_hand, _sound, _store, _ticks, _stopped]
+	return [rests, stopped_for, _at_hand, _sound, _store, _ticks, _stopped, _water, _food]
 
 
 func restore(kept: Array) -> void:
@@ -143,6 +201,8 @@ func restore(kept: Array) -> void:
 	_store = kept[4]
 	_ticks = kept[5]
 	_stopped = kept[6]
+	_water = kept[7]
+	_food = kept[8]
 
 
 ## What a tick of a rest brings back of the 内力 (&"force") or 法力 (&"mana"); 0: nothing.

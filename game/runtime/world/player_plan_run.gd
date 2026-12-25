@@ -244,7 +244,7 @@ func _leg_over() -> bool:
 		TrainingRun.Stop.WASTE_EXPERIENCE:
 			# This skill waits on 实战经验: the others go on.
 			member.closed = true
-			member.closed_lines = TrainingLines.stop_lines(leg, ended.skill(), null, 0)
+			member.closed_lines = TrainingLines.stop_lines(leg, ended.skill(), null)
 			return true
 		TrainingRun.Stop.REFUSED:
 			if not leg.mendable or leg.store_short:

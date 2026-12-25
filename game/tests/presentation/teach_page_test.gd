@@ -57,6 +57,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		_test_time_told()
 		await _test_pad(tree)
 		await _test_arranged(tree)
+		await _test_sit(tree)
 		await _test_a_level(tree)
 		await _test_aside_room(tree)
 		await _test_back_from_paper(tree)
@@ -271,10 +272,60 @@ func _test_arranged(tree: SceneTree) -> void:
 	_check(_ui.plate_text.visible and _ui.plate_text.text == "眼下只有读书识字还能学：它不在安排里，指它那一格" and _seen(_ui.plate_text) > 0.99, "and why it is dark, with what still rises: %s" % _ui.plate_text.text)
 	# And where to turn next (the 武学 page's first step): the master's standing question gives it
 	# its room.
-	_check(_ui.next_text.visible and _ui.next_text.text == "打坐：封山剑法要内力上限 50" and _ui.next_text.text == _ui.board.next_step() and _seen(_ui.next_text) > 0.99 and not _ui.ask_label.visible, "and what to do next, in the room of his question: %s (question shown %s)" % [_ui.next_text.text, _ui.ask_label.visible])
+	# — 打坐, which a lock of this very page has the plate for.
+	_check(_ui.next_text.visible and _ui.next_text.text == "指一下「封山剑法」：在这儿打坐到 30" and _ui.next_text.text == _ui.board.next_step() and _seen(_ui.next_text) > 0.99 and not _ui.ask_label.visible, "and what to do next, in the room of his question: %s (question shown %s)" % [_ui.next_text.text, _ui.ask_label.visible])
 	_check(_ui.grid.tiles[&"sword"].rose == 3 and _ui.grid.tiles[&"liuh-ken"].rose == 3, "the red tags stay")
 	FocusNav.give(on)
 	await _frames(tree, 2)
+
+
+## A lock 打坐 opens has its plate on it (计划 九.3): how far, about how long, and what keeps it
+## short of what the lock asks; pressed, the player sits beside the master (the school feeds the
+## rests) and the page says what it came to and what it opened.
+func _test_sit(tree: SceneTree) -> void:
+	var tile: TeachTile = _ui.grid.tiles[&"fonxansword"]
+	FocusNav.give(tile)
+	await _frames(tree, 2)
+	var shown: TeachBoard.Tile = _ui.board.tile(&"fonxansword")
+	if not _check(shown.mark == TeachBoard.Mark.LOCKED and shown.sit != null and shown.sit_kind == TrainingRun.Kind.EXERCISE and shown.sit.maximum == 30, "封山剑法 waits for 内力, and 打坐 brings some of it: %s" % [shown.sit != null]):
+		return
+	var time: String = "约%s" % RestLines.duration(shown.sit.minutes)
+	_check(_ui.name_text.text == "封山剑法：内力上限到 50 再教（现在 0）" and _ui.top_plate.word == "打坐到 30" and _ui.top_plate.main and _ui.top_plate.price == 0 and not _ui.one_plate.visible and TestTeachPage.shows(_ui, _ui.top_plate), "its name with why, and the plate: %s [%s]" % [_ui.name_text.text, _ui.top_plate.word])
+	_check(shown.sit.minutes > 60 and _ui.aside_text.visible and _ui.aside_text.text == time and _ui.why_text.visible and _ui.why_text.text == "眼下最多到 30：基本内功还不够高" and not _ui.way_text.visible, "beside it how long, under it why no further: %s / %s" % [_ui.aside_text.text, _ui.why_text.text])
+	_check_zone("a lock's plate")
+	await _press(tree, JOY_BUTTON_A)
+	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "A on the tile: its plate (on %s)" % _focused_name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "← from it stays: there is no other beside it (on %s)" % _focused_name(tree))
+	var water: int = _state.recovery.water
+	var spent: int = _state.progression.potential_spent
+	await _press(tree, JOY_BUTTON_A)
+	await _frames(tree, 4)
+	_check(not _ui.progress.running() and _state.recovery.inner_force.maximum == 30 and _state.progression.potential_spent == spent and _state.recovery.water == water and RestRules.rested(_state), "A: sat to 30 for no potential, the school's own water, rested at the end (%d)" % _state.recovery.inner_force.maximum)
+	_check(_ui.result_text.visible and _ui.result_text.text.begins_with("内力上限到了 30 · 过了") and _seen(_ui.result_text) > 0.99 and tree.root.gui_get_focus_owner() == tile, "what it came to, the focus back on its tile: %s (on %s)" % [_ui.result_text.text, _focused_name(tree)])
+	_check(not _ui.result_text.text.contains("开了锁") and _ui.next_text.visible and _ui.next_text.text == _ui.board.next_step() and not _ui.next_text.text.contains("打坐"), "the lock stands, and the next step is another: %s" % _ui.next_text.text)
+	_check_zone("after sitting")
+	# At the bottleneck no plate: what takes it further instead.
+	await _press(tree, JOY_BUTTON_A)
+	shown = _ui.board.tile(&"fonxansword")
+	_check(_ui.picked == &"fonxansword" and shown.sit == null and not _ui.tile_plates.visible and _ui.why_text.text == "内力上限到 50 再教（现在 30）" and not _ui.way_text.text.is_empty(), "at the bottleneck: no plate, why and where to turn: %s / %s" % [_ui.why_text.text, _ui.way_text.text])
+	_check_zone("a lock at the bottleneck")
+	# 基本内功 higher (TEST-ONLY): the plate goes to what the lock asks, and nothing more is said.
+	var before: int = _state.skills.raw_level(&"force")
+	_state.skills.set_raw_level(&"force", 6)
+	await _frames(tree, 3)
+	FocusNav.give(_ui.grid.tiles[&"chaos-steps"])
+	await _frames(tree, 2)
+	_check(_ui.picked == &"chaos-steps" and _ui.top_plate.word == "打坐到 50" and not _ui.why_text.visible and not _ui.next_text.visible, "基本内功 higher: 「%s」, with nothing under it (%s)" % [_ui.top_plate.word, _ui.why_text.text])
+	await _press(tree, JOY_BUTTON_A)
+	await _press(tree, JOY_BUTTON_A)
+	await _frames(tree, 4)
+	_check(_state.recovery.inner_force.maximum == 50 and _ui.result_text.text.begins_with("内力上限到了 50 · 过了") and _ui.result_text.text.ends_with(" · 两门开了锁") and _seen(_ui.result_text) > 0.99, "sat to 50, and both locks are open: %s" % _ui.result_text.text)
+	_check(_ui.board.tile(&"fonxansword").mark != TeachBoard.Mark.LOCKED and _ui.board.locked().is_empty() and _ui.board.locks_line().is_empty(), "no lock is left on the page")
+	_check_zone("after the locks opened")
+	# As the page stood for what follows (TEST-ONLY).
+	_state.skills.set_raw_level(&"force", before)
+	await _frames(tree, 3)
 
 
 ## 「学一级」 from a tile: the level for the plate's price, the focus back on the tile with the run's

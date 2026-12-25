@@ -68,6 +68,11 @@ var _unsaid: String = ""
 ## What else is to be said of the pointed tile's plates, on the reason's lines under them: why
 ## 「学一级」 is dark beside a lit practice plate, why practice raises nothing beside a dark lesson.
 var _below: String = ""
+## Why the pointed lock is one, where its own plate opens it (打坐): its name's line says so while
+## that fits the paper, else it goes under the plate before `_note`, what keeps the plate short of
+## what the lock asks (_say_head()).
+var _reason: String = ""
+var _note: String = ""
 ## What is said of the plates stands on a line of its own under them.
 var _aside_below: bool = false
 var why_text: Label
@@ -90,11 +95,12 @@ var _last_tile: StringName = &""
 ## a pointer crossing the tiles on its way to a plate picks none).
 var _hover: StringName = &""
 var _hover_for: float = 0.0
-## The run under way and the levels it began at; what the last one came to, under the tiles until
-## the player points at something else (_put_result_away()); the levels it gave (the red tags)
-## stay until the next run.
+## The run under way, the levels it began at and what was locked then; what the last one came to,
+## under the tiles until the player points at something else (_put_result_away()); the levels it
+## gave (the red tags) stay until the next run.
 var _run: PlayerTrainingRun
 var _before: Dictionary[StringName, int] = {}
+var _locked: Array[StringName] = []
 var result: Outcome
 var _rises: Dictionary[StringName, int] = {}
 ## The focus goes back to a tile or to the big plate after a run without pointing at it: the
@@ -550,7 +556,7 @@ func _enable_plates() -> void:
 	big_plate.disabled = running or board == null or not board.plate_acts()
 	var shown: TeachBoard.Tile = null if board == null else board.tile(picked)
 	one_plate.disabled = running or shown == null or not shown.paid
-	top_plate.disabled = running or shown == null or shown.mark != TeachBoard.Mark.RISES
+	top_plate.disabled = running or shown == null or (shown.mark != TeachBoard.Mark.RISES and shown.sit == null)
 
 
 ## The numbers the page was read from: a change in any of them reads it again.
@@ -669,6 +675,8 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	name_text.text = _heads[0]
 	_asides.clear()
 	_below = ""
+	_reason = ""
+	_note = ""
 	match shown.mark:
 		TeachBoard.Mark.RISES, TeachBoard.Mark.SHORT:
 			tile_plates.show()
@@ -720,6 +728,24 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 			# for no potential, else the lesson.
 			top_plate.main = shown.offer != null
 			one_plate.main = shown.offer == null
+			if shown.sit != null:
+				# Its practice waits for 内力, which 打坐 beside him brings: that plate beside the lesson's.
+				var under: PackedStringArray = [shown.no_practice, shown.sit_note]
+				if not shown.paid:
+					under.insert(0, one_plate.word + tr(" · ") + _asides[0])
+				_asides.clear()
+				_show_sit(shown, not shown.paid)
+				one_plate.main = shown.paid
+				_below = ShownText.of("\n".join(Array(under).filter(func(line: String) -> bool: return not line.is_empty())))
+		_ when shown.sit != null:
+			# A lock 打坐 (冥思) beside him opens: the plate for it.
+			tile_plates.show()
+			one_plate.hide()
+			_show_sit(shown, true)
+			_reason = shown.why
+			_note = shown.sit_note
+			# TRANSLATORS: 请教 page, the skill pointed at ({head}: its name, with its level once it has one) and what holds it ({why}: 内力上限到 50 再教（现在 10） …).
+			_heads.push_front(ShownText.of(tr("{head}：{why}").format({"head": skill if shown.level <= 0 else head, "why": shown.why})))
 		_:
 			why_text.text = shown.why
 			why_text.visible = not shown.why.is_empty()
@@ -731,12 +757,27 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	_say_aside()
 
 
-## The pointed tile's name line: with how high it goes now while that leaves what stands under it
-## (its plates, or why it goes no further) its room on the paper; else its name and level alone
-## (a long name in another language takes the line for itself).
+## The plate that sits beside him (打坐到 N) and about how long it takes; `main`: the thing to do
+## first.
+func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
+	top_plate.show()
+	top_plate.price = 0
+	top_plate.main = main
+	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
+	var time: String = CultivationLines.time(shown.sit)
+	if not time.is_empty():
+		_asides.append(time)
+
+
+## The pointed tile's name line: with how high it goes now (or why it is locked, where a plate
+## opens it) while that leaves what stands under it (its plates, or why it goes no further) its
+## room on the paper; else its name and level alone (a long name in another language takes the
+## line for itself).
 func _say_head() -> void:
 	if _heads.is_empty() or not name_text.visible:
 		return
+	if not _reason.is_empty():
+		_below = _note
 	var said: String = _heads[0]
 	var room: float = _zone_room()
 	if _heads.size() > 1 and room > 0.0 and zone.size.x > 0.0:
@@ -751,6 +792,8 @@ func _say_head() -> void:
 			said = _heads[-1]
 	if name_text.text != said:
 		name_text.text = said
+	if not _reason.is_empty() and said == _heads[-1]:
+		_below = _reason if _note.is_empty() else _reason + "\n" + _note
 
 
 ## How tall what stands under a pointed tile's name is with all of it said: its plates, what is
@@ -1179,6 +1222,9 @@ func _to_top() -> void:
 		return
 	_read()
 	var shown: TeachBoard.Tile = board.tile(picked)
+	if shown != null and shown.sit != null:
+		_sit(shown)
+		return
 	if shown == null or shown.mark != TeachBoard.Mark.RISES:
 		return
 	if shown.practised and shown.offer == null:
@@ -1198,6 +1244,14 @@ func _to_top() -> void:
 	_learn(shown, shown.top if far == null else far.level, -1 if far == null else far.lessons)
 
 
+## 「打坐到 N」 (「冥思到 N」): sitting beside him as far as what holds the skill pointed at asks.
+func _sit(shown: TeachBoard.Tile) -> void:
+	var run: PlayerTrainingRun = PlayerTrainingRun.cultivate(_contact.map.session, shown.sit_kind, shown.sit.maximum)
+	# The teacher stays where they stand while the rests are settled, and it ends rested, as a lesson.
+	run.beside_id = _contact.npc.character_id
+	_begin(run, CultivationLines.plate(shown.sit_kind, shown.sit.maximum), shown.skill_id)
+
+
 func _learn(shown: TeachBoard.Tile, target: int, budget: int) -> void:
 	var run: PlayerTrainingRun = PlayerTrainingRun.learn(_contact.map.session, _contact, shown.skill_id)
 	run.training.target_level = target
@@ -1215,6 +1269,7 @@ func _begin(run: PlayerTrainingRun, what: String, skill_id: StringName) -> void:
 	_before.clear()
 	for shown: TeachBoard.Tile in board.tiles:
 		_before[shown.skill_id] = shown.level
+	_locked = board.locked()
 	# 自动歇: the popup this page is in holds world time; a rest of the run's own lifts that hold.
 	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
 	_run = run
@@ -1240,6 +1295,10 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	# The page after the run: the tags on what rose, and what to do next from where things stand now.
 	_dirty = true
 	_read()
+	# What the run opened, after what it came to.
+	var opened: String = board.opened_line(_locked) if run != null else ""
+	if not opened.is_empty():
+		came.line = opened if came.line.is_empty() else came.line + ShownText.of(tr(" · ")) + opened
 	# What can be pressed now, before the focus is given back: a plate with nothing left to do is
 	# dark, and the focus is not put on it (the pad still walks onto it, to read why it is dark).
 	_enable_plates()
@@ -1295,6 +1354,9 @@ func _tell(came: Outcome, run: PlayerTrainingRun, lines: Array[ColoredLine]) -> 
 	elif came.rises.size() > 1:
 		# TRANSLATORS: 请教 page after a run: {count} skills (a number) rose, to different levels.
 		parts.append(tr("{count}门涨了级").format({"count": TeachBoard.count_of(came.rises.size())}))
+	if run.training.cultivates() and run.gained():
+		# TRANSLATORS: 请教 page after 打坐 (冥思) beside the master: the maximum of {resource} (内力, 法力) now.
+		parts.append(tr("{resource}上限到了 {maximum}").format({"resource": tr(TrainingLines.RUN_RESOURCES[run.training.kind]), "maximum": run.training.store_in(run.training.after).y}))
 	if spent > 0:
 		# TRANSLATORS: 请教 page after a run: the potential it spent.
 		parts.append(tr("花 {spent} 潜能").format({"spent": spent}))
@@ -1317,14 +1379,14 @@ func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
 	if plan_run != null:
 		var came: TrainingPlan.Result = plan_run.result
 		if came != null and came.ended_by != null:
-			told = TrainingLines.stop_lines(came.ended_by, came.ended_skill, came.ended_basic, 0)
+			told = TrainingLines.stop_lines(came.ended_by, came.ended_skill, came.ended_basic)
 		elif came != null and not came.bar.is_empty():
 			# It went as far as was arranged with no rest to take: why it took none.
 			told.append(ColoredLine.new(tr(came.bar)))
 		elif came == null:
 			told = lines
 	elif not run.training.stop in WHOLE_WAY:
-		told = TrainingLines.stop_lines(run.training, run.skill(), catalog.skill(run.use_id()), 0)
+		told = TrainingLines.stop_lines(run.training, run.skill(), catalog.skill(run.use_id()))
 	# (The run's own lines, as authored: the shown language's particles and articles are set here.)
 	return ShownText.of("\n".join(ColoredLine.texts(told)))
 

@@ -45,6 +45,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_world_caught_up()
 	_test_saved_midway()
 	_test_exercise()
+	_test_exercise_time()
 	_test_watched()
 	_test_practice()
 	await _test_practice_page(tree)
@@ -282,7 +283,7 @@ func _test_own_resets() -> void:
 	_state.skills.set_raw_level(&"fonxanforce", 8)
 	_state.skills.map_skill(&"force", &"fonxanforce")
 	_ready_for(&"sword", 15, 0)
-	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, _bottleneck())
 	while run.step():
 		pass
 	run.finish()
@@ -304,7 +305,7 @@ func _test_elsewhere(tree: SceneTree) -> void:
 	_ready_for(&"sword", 15, 0)
 	_state.recovery.inner_force.maximum = 30
 	_state.recovery.inner_force.current = 0
-	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, _bottleneck())
 	while run.step() and not run.resting():
 		_state.recovery.water = 400 # TEST-ONLY: the thirst is another test's
 		_state.recovery.food = 400
@@ -327,27 +328,81 @@ func _test_elsewhere(tree: SceneTree) -> void:
 	_check(not settled.quiet(), "not while the night watch walks it")
 
 
-## 打坐 to a maximum named, then with none named to the bottleneck.
+func _bottleneck() -> int:
+	return _session.martial_arts().cultivation_offer(TrainingRun.Kind.EXERCISE).cap
+
+
+## 打坐 (请教一页 三; DECISIONS「打坐的气由游戏挑」): to a maximum named, to the bottleneck, and the 内力
+## filled up past it — by the commands themselves, as many sittings and as much 气 as told beforehand.
 func _test_exercise() -> void:
+	_sitting(30)
+	var arts: PlayerMartialArts = _session.martial_arts()
+	var kind: TrainingRun.Kind = TrainingRun.Kind.EXERCISE
+	var offer: CultivationOffer = arts.cultivation_offer(kind)
+	_check(offer.fed and offer.rests and offer.cap == 50 and offer.maximum == 30, "at the school: fed, it rests by itself, the bottleneck at 50 (%d)" % offer.cap)
+	var told: CultivationEstimate = offer.estimate(35)
+	var run := PlayerTrainingRun.cultivate(_session, kind, 35)
+	while run.step():
+		_check_once(not run.resting(), "settled: never left resting in the world here")
+	_check(_state.recovery.inner_force.maximum == 35 and run.training.stop == TrainingRun.Stop.TARGET and run.gained(), "to the maximum named: %d" % _state.recovery.inner_force.maximum)
+	_check([told.maximum, told.sittings, told.rests] == [35, run.training.steps, run.training.rests], "as told: %d sittings and %d rests, told %d and %d" % [run.training.steps, run.training.rests, told.sittings, told.rests])
+	var lines: Array[String] = ColoredLine.texts(run.finish())
+	_check(lines.count("你的内力增强了！") == 1 and lines[0].contains("内力上限 30→35") and lines[-1] == "内力上限到 35 了，收手。", "its line once: %s" % [lines])
+	var on := PlayerTrainingRun.cultivate(_session, kind, 90)
+	while on.step():
+		pass
+	lines = ColoredLine.texts(on.finish())
+	_check(_state.recovery.inner_force.maximum == 50 and on.training.stop == TrainingRun.Stop.TARGET and lines[-1] == "内力上限到 50 了，眼下只能到这里。再往上，得先把基本内功学上去。", "past the bottleneck: as far as that, and why: %s" % [lines])
+	told = arts.cultivation_offer(kind).estimate(CultivationOffer.FILL)
+	var had: int = _state.recovery.inner_force.current
+	var fill := PlayerTrainingRun.cultivate(_session, kind, CultivationOffer.FILL)
+	while fill.step():
+		pass
+	lines = ColoredLine.texts(fill.finish())
+	var has: int = _state.recovery.inner_force.current
+	_check(_state.recovery.inner_force.maximum == 50 and has > 90 and has <= 100 and has == told.current and not fill.gained(), "filled up past the maximum, which stays: %d, told %d" % [has, told.current])
+	_check(lines[0].contains("内力 +%d" % (has - had)) and lines[-1] == "内力蓄到 %d 了（上限 50），收手。" % has, "and says so: %s" % [lines])
+	# 自动歇 off: what is at hand is used up, then exercise.c's own refusal.
+	_sitting(30)
+	var bare := PlayerTrainingRun.cultivate(_session, kind, 50)
+	bare.auto_rest = false
+	while bare.step():
+		pass
+	lines = ColoredLine.texts(bare.finish())
+	_check(bare.training.steps > 1 and bare.training.rests == 0 and _state.vitality.current < 30 and lines[-1] == "你现在的气太少了，无法产生内息运行全身经脉。", "no rest to take: %d sittings, 气 %d left: %s" % [bare.training.steps, _state.vitality.current, lines])
+	# A player who cannot act has nothing to look at.
+	_check(arts.cultivation_offer(TrainingRun.Kind.MEDITATE) != null and arts.cultivation_offer(TrainingRun.Kind.MEDITATE).cap == 0 and not arts.cultivation_offer(TrainingRun.Kind.MEDITATE).rises(), "no 基本咒文: 冥思 has nowhere to go")
+
+
+## The time told beforehand is the time it takes, within half a 时辰 on average: the run beside the
+## master with the rest it ends with, over twelve of them.
+func _test_exercise_time() -> void:
+	_sitting(30)
+	var offer: CultivationOffer = _session.martial_arts().cultivation_offer(TrainingRun.Kind.EXERCISE)
+	offer.ends_rested = true
+	var told: CultivationEstimate = offer.estimate(50)
+	var minutes: int = 0
+	var rested: bool = true
+	for round: int in 12:
+		_sitting(30)
+		var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 50)
+		run.beside_id = _school.npc.character_id
+		while run.step():
+			pass
+		run.finish()
+		minutes += run.training.rest_minutes
+		rested = rested and RestRules.rested(_state) and run.training.steps == told.sittings
+	_check(told.reached and rested and absf(minutes / 12.0 - told.minutes) < 60.0, "about as long as told: %.0f minutes, told %d" % [minutes / 12.0, told.minutes])
+
+
+## A student of 基本内功 5 and 封山派心法 1 with a maximum 内力 of `most`, all whole.
+func _sitting(most: int) -> void:
 	_state.skills.set_raw_level(&"force", 5) # TEST-ONLY
 	_state.skills.set_raw_level(&"fonxanforce", 1)
 	_state.skills.map_skill(&"force", &"fonxanforce")
-	_state.recovery.inner_force.maximum = 30
+	_state.recovery.inner_force.maximum = most
 	_state.recovery.inner_force.current = 0
 	_ready_for(&"sword", 15, 0)
-	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
-	run.training.target_maximum = 35
-	while run.step():
-		pass
-	_check(_state.recovery.inner_force.maximum == 35 and run.training.stop == TrainingRun.Stop.MAXIMUM_UP, "to the maximum named: %d" % _state.recovery.inner_force.maximum)
-	var lines: Array[String] = ColoredLine.texts(run.finish())
-	_check(lines.count("你的内力增强了！") == 1, "its line once: %s" % [lines])
-	var on := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
-	while on.step():
-		pass
-	on.finish()
-	var cap: int = CultivationService.exercise_cap(_state, _session.martial_arts().apply_modifier(&"force"))
-	_check(_state.recovery.inner_force.maximum == cap and on.training.stop in [TrainingRun.Stop.BOTTLENECK, TrainingRun.Stop.NO_GAIN], "with none named to the bottleneck %d: %d, stop %d" % [cap, _state.recovery.inner_force.maximum, on.training.stop])
 
 
 ## 跟着练: the same run watched stops at a level and rests in the world.

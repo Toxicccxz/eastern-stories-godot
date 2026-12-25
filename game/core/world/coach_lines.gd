@@ -11,6 +11,8 @@ extends RefCounted
 const FARE_STEP: int = 5
 ## Game minutes in half a 时辰 (an hour): the ride's time is told by the half 时辰.
 const HALF_SHICHEN_MINUTES: int = 60
+## From here on a stretch is told in days, by the half day (a long 打坐: DECISIONS「打坐的气由游戏挑」).
+const DAYS_FROM_MINUTES: int = 2 * DayClock.DAY_MINUTES
 ## Native (路甲; DECISIONS「路上的事」): one who bears this mark is owed a ride — the next one
 ## costs nothing, wherever it goes, and takes the mark (CoachService). Whoever owes it sets it.
 const OWED_RIDE_MARK: String = "欠一趟车"
@@ -136,6 +138,8 @@ static func fare(pacing: PacingDefinition, legs: int) -> int:
 ## How long the road takes, as the driver would say it: by the half 时辰 (finished for the shown
 ## language: a Russian count agrees with its number).
 static func duration_text(minutes: int) -> String:
+	if minutes >= DAYS_FROM_MINUTES:
+		return _days_text(minutes)
 	var halves: int = roundi(float(minutes) / float(HALF_SHICHEN_MINUTES))
 	if halves <= 0:
 		# TRANSLATORS: a 车马行 ride's time on the road: well under an hour.
@@ -147,16 +151,32 @@ static func duration_text(minutes: int) -> String:
 		# TRANSLATORS: a 车马行 ride's time on the road, a rest's or a lesson's length: one 时辰 (two hours), in the singular.
 		return TranslationServer.translate("一个时辰")
 	@warning_ignore("integer_division")
-	var whole: int = halves / 2
-	# Only Chinese writes 两 as the number two; elsewhere the number is digits (ChineseNumber). 两
-	# without a context is the tael (items.json), so the number has its own.
-	# TRANSLATORS: the number two before a measure word (两个时辰), not counted as 二. Not the tael.
-	var number: String = TranslationServer.translate("两", "count") if whole == 2 and MessageGrammar.shows_chinese() else ChineseNumber.of(whole)
+	var number: String = _counted(halves / 2)
 	if halves % 2 == 1:
 		# TRANSLATORS: a 车马行 ride's time on the road: {count} 时辰 and a half.
 		return ShownText.of(TranslationServer.translate("{count}个半时辰").format({"count": number}))
 	# TRANSLATORS: a 车马行 ride's time on the road: {count} 时辰.
 	return ShownText.of(TranslationServer.translate("{count}个时辰").format({"count": number}))
+
+
+static func _days_text(minutes: int) -> String:
+	@warning_ignore("integer_division")
+	var halves: int = roundi(float(minutes) / float(DayClock.DAY_MINUTES / 2))
+	@warning_ignore("integer_division")
+	var number: String = _counted(halves / 2)
+	if halves % 2 == 1:
+		# TRANSLATORS: how long a training takes with its rests: {count} days and a half.
+		return ShownText.of(TranslationServer.translate("{count}天半").format({"count": number}))
+	# TRANSLATORS: how long a training takes with its rests: {count} days.
+	return ShownText.of(TranslationServer.translate("{count}天").format({"count": number}))
+
+
+## A count before a measure word.
+static func _counted(whole: int) -> String:
+	# Only Chinese writes 两 as the number two; elsewhere the number is digits (ChineseNumber). 两
+	# without a context is the tael (items.json), so the number has its own.
+	# TRANSLATORS: the number two before a measure word (两个时辰), not counted as 二. Not the tael.
+	return TranslationServer.translate("两", "count") if whole == 2 and MessageGrammar.shows_chinese() else ChineseNumber.of(whole)
 
 
 ## A fare as the driver names it: in 文, or 两 of silver and 文 from a 两 up.

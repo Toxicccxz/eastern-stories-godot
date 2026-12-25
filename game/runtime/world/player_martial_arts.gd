@@ -325,7 +325,7 @@ func exercise(kee: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"exercise")
-	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), false, GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
+	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
 	_refresh_maxima(result)
 	_tell(_at_spot(TrainingLines.exercise(result), spot, _spot_added(result, spot)), quiet)
 	return result
@@ -336,7 +336,7 @@ func meditate(sen: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"meditate")
-	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"), false, _percent(spot))
+	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"), _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.meditate(result)
 	if result.success and _state().skills.raw_level(SkillIds.SPELLS) <= 0:
@@ -350,7 +350,7 @@ func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"respirate")
-	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"), false, _percent(spot))
+	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"), _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.respirate(result)
 	if result.success and _state().skills.raw_level(SkillIds.MAGIC) <= 0:
@@ -359,19 +359,38 @@ func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	return result
 
 
-## What exercise / meditate / respirate (TrainingRun.Kind) with `amount` would do now,
-## nothing changed (CultivationService's preview), or null when the player cannot act.
-func preview_cultivation(kind: TrainingRun.Kind, amount: int) -> CultivationResult:
+## Each cultivation's command (PracticeSpotDefinition.KINDS' name for it) and the use its skill is.
+const CULTIVATIONS: Dictionary[TrainingRun.Kind, Array] = {
+	TrainingRun.Kind.EXERCISE: [&"exercise", &"force"], TrainingRun.Kind.MEDITATE: [&"meditate", &"spells"],
+	TrainingRun.Kind.RESPIRATE: [&"respirate", &"magic"],
+}
+
+
+## 打坐, 冥思 or 修行 (`kind`) as the player and the place stand now (CultivationOffer; DECISIONS
+## 「打坐的气由游戏挑」): what a sitting spends and what a run to a goal comes to; null when the player
+## cannot act. A run rests by itself where PlayerTrainingRun may begin a rest and one brings
+## something back.
+func cultivation_offer(kind: TrainingRun.Kind) -> CultivationOffer:
 	if not available():
 		return null
-	match kind:
-		TrainingRun.Kind.EXERCISE:
-			return CultivationService.exercise(_state(), amount, _fighting(), apply_modifier(&"force"), true, GameContent.catalog().pacing().player_exercise_gain, _percent(_session.practice_spot(&"exercise")))
-		TrainingRun.Kind.MEDITATE:
-			return CultivationService.meditate(_state(), amount, _fighting(), apply_modifier(&"spells"), true, _percent(_session.practice_spot(&"meditate")))
-		TrainingRun.Kind.RESPIRATE:
-			return CultivationService.respirate(_state(), amount, _fighting(), apply_modifier(&"magic"), true, _percent(_session.practice_spot(&"respirate")))
-	return null
+	var command: StringName = CULTIVATIONS[kind][0]
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var state: CharacterState = _state()
+	var offer: CultivationOffer = CultivationOffer.of(
+		state, kind, _session.player_runtime().facts.age, pacing, apply_modifier(CULTIVATIONS[kind][1]), _percent(_session.practice_spot(command)),
+	)
+	offer.fed = _session.school_feeds()
+	offer.rests = (
+		pacing.training_auto_rest and WorldSessionController.rest_offered() and not TrainingRun.rest_held_back(state)
+		and RestRules.can_recover(state, offer.fed)
+	)
+	var spot: PracticeSpotDefinition = _session.practice_spot(command, &"", true)
+	if spot != null and not spot.phases.is_empty():
+		# The place helps in its hours only (the road's pavilion at dawn), and a run goes through them.
+		var clock: DayClock = _session.day_clock()
+		offer.percent_at = func(minutes: int) -> int:
+			return spot.percent if spot.helps(command, &"", clock.phase_id_at(clock.day_minutes() + minutes)) else 100
+	return offer
 
 
 ## Native hints (owner, modern fixes II): with no 基本咒文 (基本法术) meditate.c
