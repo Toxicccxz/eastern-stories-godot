@@ -88,6 +88,7 @@ var skeleton: CombatSchoolSkeleton = null
 ## `group` names them); empty: as the groups first appear.
 var groups: Array[String] = []
 var _actions: Array[CombatActionDefinition] = []
+var _action_set: CombatActionSet
 var _practice: PracticePolicy
 ## valid_learn()'s notify_fail() lines by the rule that refused (VALID_LEARN_KEYS).
 var _valid_learn_lines: Dictionary[String, String] = {}
@@ -149,7 +150,7 @@ func valid_enabled_uses() -> Array[StringName]:
 ## query_action(): the moves a mapped martial art draws from (combatd.c do_attack);
 ## null when the skill has none.
 func action_set() -> CombatActionSet:
-	return null if _actions.is_empty() else CombatActionSet.new(_actions)
+	return _action_set
 
 
 ## practice_skill() as a rule. A skill daemon without one makes practice.c's
@@ -322,8 +323,10 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 	var id_prefix: String = "es2:%s/" % definition.legacy_source_path.trim_suffix(".c")
 	for action: ContentRecordReader in reader.children("actions"):
 		definition._actions.append(CombatActionDefinition.from_record(action, id_prefix))
-	if not definition._actions.is_empty() and not CombatActionSet.new(definition._actions).is_valid():
-		reader.fail("actions", "action IDs must be unique")
+	if not definition._actions.is_empty():
+		definition._action_set = CombatActionSet.new(definition._actions)
+		if not definition._action_set.is_valid():
+			reader.fail("actions", "action IDs must be unique")
 	for group: String in reader.text_list("groups"):
 		definition.groups.append(group)
 	var skeleton_reader: ContentRecordReader = reader.child("skeleton")

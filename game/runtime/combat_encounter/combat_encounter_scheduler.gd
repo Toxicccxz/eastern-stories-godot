@@ -1087,12 +1087,7 @@ func next_move(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding
 		return null
 	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
 	var set: CombatActionSet = null if input == null else input.current_action_set()
-	if set == null:
-		return null
-	for action: CombatActionDefinition in set.actions():
-		if action.action_id == entry.action:
-			return action
-	return null
+	return null if set == null else set.action_named(entry.action)
 
 
 ## An NPC's plan for its next round (npc_telegraph): the first beat settled, the rest its

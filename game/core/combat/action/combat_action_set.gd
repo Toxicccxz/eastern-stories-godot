@@ -1,13 +1,18 @@
 class_name CombatActionSet
 extends RefCounted
 
+## A table of moves, copied as it is made and never changed after: whoever holds one may hand
+## it on as it is. actions() and action_at() give copies of its moves; has_action() and
+## action_named() answer for one move without copying the table (the battle panel asks for
+## every fighter, every frame).
 var _actions: Array[CombatActionDefinition] = []
+## Each move's place in the table by its ID (the first of an ID given twice).
+var _index: Dictionary[StringName, int] = {}
 var _valid: bool = false
 
 
 func _init(p_actions: Array[CombatActionDefinition] = []) -> void:
 	_valid = not p_actions.is_empty()
-	var seen_ids: Array[StringName] = []
 	for action: CombatActionDefinition in p_actions:
 		if action == null:
 			_valid = false
@@ -15,10 +20,10 @@ func _init(p_actions: Array[CombatActionDefinition] = []) -> void:
 			continue
 		var snapshot: CombatActionDefinition = action.duplicate_snapshot()
 		_actions.append(snapshot)
-		if not snapshot.is_valid() or seen_ids.has(snapshot.action_id):
+		if not snapshot.is_valid() or _index.has(snapshot.action_id):
 			_valid = false
 		else:
-			seen_ids.append(snapshot.action_id)
+			_index[snapshot.action_id] = _actions.size() - 1
 
 
 func is_valid() -> bool:
@@ -38,6 +43,23 @@ func action_at(index: int) -> CombatActionDefinition:
 		return null
 	var action: CombatActionDefinition = _actions[index]
 	return action.duplicate_snapshot() if action != null else null
+
+
+## Whether the move `action_id` is in the table.
+func has_action(action_id: StringName) -> bool:
+	return _index.has(action_id)
+
+
+## The moves' IDs, in the table's order.
+func action_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(_index.keys())
+	return ids
+
+
+## The move `action_id`, null when the table has none.
+func action_named(action_id: StringName) -> CombatActionDefinition:
+	return action_at(_index.get(action_id, -1))
 
 
 func actions() -> Array[CombatActionDefinition]:

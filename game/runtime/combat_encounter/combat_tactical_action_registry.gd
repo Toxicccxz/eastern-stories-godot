@@ -12,14 +12,9 @@ func register_policy(policy: CombatTacticalActionPolicy) -> bool:
 	return true
 
 
-func action_infos() -> Array[CombatTacticalActionInfo]:
-	var result: Array[CombatTacticalActionInfo] = []
-	for policy: CombatTacticalActionPolicy in _policies:
-		if policy.is_valid():
-			result.append(CombatTacticalActionInfo.new(
-				policy.action_id, policy.category, policy.target_rule, policy.blocks_when_busy,
-			))
-	return result
+## Every action registered (valid ones only: register_policy()), in the order they came.
+func policies() -> Array[CombatTacticalActionPolicy]:
+	return _policies.duplicate()
 
 
 func find(action_id: StringName) -> CombatTacticalActionPolicy:

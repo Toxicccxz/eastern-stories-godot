@@ -30,7 +30,7 @@ func barred_for(actor_id: StringName) -> String:
 
 
 func offered_to(state: CharacterState) -> bool:
-	return state != null and ConjureService.offered(state, GameContent.catalog()).has(_function_id)
+	return state != null and ConjureService.offers(state, GameContent.catalog(), _function_id)
 
 
 func supports_mode(mode: int) -> bool:

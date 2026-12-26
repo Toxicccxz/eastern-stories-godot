@@ -20,17 +20,19 @@ const BASIC_ROLL_MULTIPLIER: int = 4
 ## offered on the selected NPC instead (offered_at()).
 static func offered(character: CharacterState, catalog: ContentCatalog, fighting: bool = false) -> Array[StringName]:
 	var out: Array[StringName] = []
-	var mapped: StringName = character.skills.mapped_skill(BASIC_FORCE)
-	if mapped.is_empty():
-		return out
 	for function_id: StringName in ExertFunctions.ORDER:
-		if not fighting and ExertFunctions.find(function_id).fight_only:
-			continue
-		if ExertFunctions.find(function_id).targets_other:
-			continue
-		if _has(catalog.skill(mapped), function_id, character) or _has(catalog.skill(BASIC_FORCE), function_id, character):
+		if offers(character, catalog, function_id, fighting):
 			out.append(function_id)
 	return out
+
+
+## Whether offered() has `function_id`, asked of that one file alone.
+static func offers(character: CharacterState, catalog: ContentCatalog, function_id: StringName, fighting: bool = false) -> bool:
+	var function: ExertFunction = ExertFunctions.find(function_id)
+	if function == null or function.targets_other or (function.fight_only and not fighting):
+		return false
+	var mapped: StringName = character.skills.mapped_skill(BASIC_FORCE)
+	return not mapped.is_empty() and (_has(catalog.skill(mapped), function_id, character) or _has(catalog.skill(BASIC_FORCE), function_id, character))
 
 
 ## The functions the enabled force reaches that work on the one the command names

@@ -19,6 +19,11 @@ const LEFT: StringName = &"npc_left"
 var summoners: Dictionary[StringName, StringName] = {}
 var npc_presence: Dictionary[StringName, Area2D] = {}
 var _registered_npc_content: Dictionary[StringName, CombatSliceContentProfile] = {}
+## npc_content()'s profiles, each made once: of a weapon by its item definition, of what an NPC
+## comes armed with by its definition (neither changes while the game runs). What was kept of a
+## definition goes with its NPC (_forget_content()).
+var _weapon_content: Dictionary[StringName, CombatSliceContentProfile] = {}
+var _authored_content: Dictionary[NpcDefinition, CombatSliceContentProfile] = {}
 
 # The map's authorities, read as the controller reads them.
 var session: WorldSessionController:
@@ -290,6 +295,7 @@ func unregister_npc_body(character_id: StringName) -> bool:
 	npc_presence.erase(character_id)
 	_registered_npc_content.erase(character_id)
 	residents.erase(npc)
+	_forget_content(npc)
 	map_characters.remove_character(character_id)
 	_map.hostilities.aggression.clear_npc(character_id)
 	_map.hostilities.forget_npc(character_id)
@@ -544,7 +550,7 @@ func character_bodies() -> Array[WorldCharacterBody2D]:
 ## its hand is another one (萧辟尘 takes up his carried sword mid-fight, consider()): then
 ## that weapon's, so its blows are the sword's after the draw and after Continue.
 func npc_content(npc: NpcRuntimeState) -> CombatSliceContentProfile:
-	# Not get()'s default: that would build the authored profile on every call.
+	# Not get()'s default: that would look the authored profile up on every call.
 	var registered: CombatSliceContentProfile = (
 		_registered_npc_content[npc.character_id] if _registered_npc_content.has(npc.character_id)
 		else _authored_weapon_profile(npc.definition())
@@ -556,10 +562,27 @@ func npc_content(npc: NpcRuntimeState) -> CombatSliceContentProfile:
 	var content: ItemContentDefinition = null if item == null else GameContent.catalog().item(item.item_definition_id)
 	if content == null or content.weapon_definition() == null:
 		return registered
-	return CombatSliceContentProfile.new(content.item_definition_id, content.weapon_skill_type, content.weapon_damage)
+	if not _weapon_content.has(content.item_definition_id):
+		_weapon_content[content.item_definition_id] = CombatSliceContentProfile.new(content.item_definition_id, content.weapon_skill_type, content.weapon_damage)
+	return _weapon_content[content.item_definition_id]
 
 
-static func _authored_weapon_profile(definition: NpcDefinition) -> CombatSliceContentProfile:
+func _authored_weapon_profile(definition: NpcDefinition) -> CombatSliceContentProfile:
+	if not _authored_content.has(definition):
+		_authored_content[definition] = _made_authored(definition)
+	return _authored_content[definition]
+
+
+## The profiles kept of an NPC's definition, dropped as the NPC is: one named or raised for the
+## moment (a 天神兵, a 鬼卒) has a definition of its own, and they come and go all through a game.
+## Another NPC of the same definition has them made again when next asked.
+func _forget_content(npc: NpcRuntimeState) -> void:
+	_authored_content.erase(npc.definition())
+	for profile: CombatSliceContentProfile in _weapon_content.values():
+		profile.forget_npc_definition(npc.definition())
+
+
+static func _made_authored(definition: NpcDefinition) -> CombatSliceContentProfile:
 	for entry: NpcLoadoutEntry in definition.loadout_entries():
 		# A drawn weapon (worker2.c's hammer) is the weapon in hand, if it was drawn.
 		if entry.is_choice() or entry.equipment_intent != NpcLoadoutEntry.EquipmentIntent.WIELD_PRIMARY:
@@ -1170,6 +1193,7 @@ func _drop_npc(npc: NpcRuntimeState) -> void:
 	_npc_bodies.erase(character_id)
 	npc_presence.erase(character_id)
 	residents.erase(npc)
+	_forget_content(npc)
 	map_characters.remove_character(character_id)
 	_map.hostilities.aggression.clear_npc(character_id)
 	_map.hostilities.forget_npc(character_id)

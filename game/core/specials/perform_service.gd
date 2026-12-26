@@ -33,6 +33,11 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	return out
 
 
+## Whether offered() has `function_id`, asked of that one file alone.
+static func offers(character: CharacterState, catalog: ContentCatalog, function_id: StringName) -> bool:
+	return SpecialFunctions.PERFORMS.has(function_id) and not martial_for(character, catalog, function_id).is_empty()
+
+
 ## The use perform.c reaches `function_id` through: the wielded weapon's (martial_of())
 ## when its enabled skill's file or its basic skill's is the one, else the first of
 ## PREFIXED_USES whose enabled skill (or the use's own) has it; &"" when none does.

@@ -84,7 +84,7 @@ func accepts_no_target() -> bool:
 ## Shown when the enabled spells skill reaches the file (and the file does something
 ## at its caster, for the cast at oneself).
 func offered_to(state: CharacterState) -> bool:
-	if state == null or not CastService.offered(state, GameContent.catalog()).has(_function_id):
+	if state == null or not CastService.offers(state, GameContent.catalog(), _function_id):
 		return false
 	var function: CastFunction = SpecialFunctions.cast(_function_id)
 	return function != null and (not _at_self or not function.self_label.is_empty())

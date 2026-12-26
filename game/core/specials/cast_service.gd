@@ -22,6 +22,13 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	return out
 
 
+## Whether offered() has `function_id`, asked of that one file alone.
+static func offers(character: CharacterState, catalog: ContentCatalog, function_id: StringName) -> bool:
+	var mapped: StringName = character.skills.mapped_skill(SPELLS)
+	var skill: SkillDefinition = null if mapped.is_empty() else catalog.skill(mapped)
+	return skill != null and SpecialFunctions.CASTS.has(function_id) and skill.casts(function_id, character)
+
+
 ## The busy `function_id` leaves `character` in when they have cast it in a fight; 0 for none.
 static func busy_left(character: CharacterState, function_id: StringName, catalog: ContentCatalog) -> int:
 	var function: CastFunction = SpecialFunctions.cast(function_id)
