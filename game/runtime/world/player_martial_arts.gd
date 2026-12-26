@@ -225,10 +225,10 @@ func disable(use_id: StringName) -> bool:
 ## conjuring's lines open the fight and are always told. `beside_teacher` (a run held on a
 ## teacher's page; DECISIONS「跟师父学不看手里拿什么」, pacing teacher_lends_hand): valid_learn()
 ## and practice_skill() do not ask what the hands hold.
-func practice(use_id: StringName, quiet: bool = false, preview: bool = false, beside_teacher: bool = false) -> PracticeResult:
+func practice(use_id: StringName, quiet: bool = false, preview: bool = false, beside_teacher: bool = false, stand_in: CharacterState = null) -> PracticeResult:
 	if not available():
 		return null
-	var state: CharacterState = _state()
+	var state: CharacterState = stand_in if preview and stand_in != null else _state()
 	var special: SkillDefinition = GameContent.catalog().skill(state.skills.mapped_skill(use_id))
 	var standing: NpcRuntimeState = standing_conjured()
 	var location: WorldLocationState = _session.player_runtime().world_location()
@@ -259,6 +259,74 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false, be
 ## What practice <use> would do now, nothing changed (PracticeService's preview), or null.
 func preview_practice(use_id: StringName, beside_teacher: bool = false) -> PracticeResult:
 	return practice(use_id, true, true, beside_teacher)
+
+
+## The same asked of `stand_in` (CharacterState.stand_in(): the player as lessons not yet taken
+## would leave them, LessonTrial's student), here and now; nothing changed.
+func preview_practice_as(stand_in: CharacterState, use_id: StringName, beside_teacher: bool = false) -> PracticeResult:
+	return practice(use_id, true, true, beside_teacher, stand_in)
+
+
+## 练习 of `skill_id` by oneself, here and now, through the use that takes it furthest
+## (PracticeOffer; DECISIONS「一行一块牌」), what the hands hold asked as practice.c does; null where
+## practice has no level to give (practice_bar() says why).
+func practice_offer(skill_id: StringName) -> PracticeOffer:
+	if not available():
+		return null
+	return PracticeOffer.of_skill(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests())
+
+
+## What keeps 练习 of `skill_id` by oneself from giving a level now (PracticeBar) — and one that
+## conjures from being practised for that.
+func practice_bar(skill_id: StringName) -> PracticeBar:
+	return PracticeBar.of(_state(), GameContent.catalog(), skill_id, preview_practice, _practice_percent, practice_rests(), true)
+
+
+## Everything the judgements of this page are made from, the place and its hour with it, as one
+## number (TrainingFacts): the same as last time, and they would come out the same.
+func facts() -> int:
+	var player: WorldPlayerRuntimeState = _session.player_runtime()
+	var location: WorldLocationState = player.world_location()
+	var map := _session.active_map() as WorldMapController
+	var body: Node2D = null if map == null else map.runtime_player_body()
+	var seen: Array = [
+		TrainingFacts.of(player.state), player.facts.age, player.armor.occupied_slots(), available(), practice_rests(), TrainingRun.rest_held_back(player.state),
+		player.conjured_npc_id, standing_conjured() != null,
+		&"" if location == null else location.zone_id, Vector2.ZERO if body == null else body.global_position,
+	]
+	# apply_modifier() of every use: what is worn, and what was cast (what is held is among the facts).
+	var worn: ArmorNumericModifiers = player.armor.aggregate_numeric_modifiers()
+	for use_id: StringName in SkillUseIds.KINDS:
+		seen.append(worn.value(use_id) + player.state.timed_applies.value(use_id))
+	# The hour, where a place of this map helps in its own only (a run's rests go through them).
+	if map != null and GameContent.catalog().practice_spots_for_map(map.map_id()).any(func(spot: PracticeSpotDefinition) -> bool: return not spot.phases.is_empty()):
+		seen.append(_session.day_clock().day_minutes())
+	return hash(seen)
+
+
+## How a run of the player's rests on the way, here and now (DECISIONS「歇的时候内力也回来」): fed by
+## the school where that is, else on what the player carries; or not at all.
+func practice_rests() -> PracticeEstimate.Rests:
+	var fed: bool = _session.school_feeds()
+	if not _rests(fed):
+		return PracticeEstimate.Rests.NONE
+	return PracticeEstimate.Rests.FED if fed else PracticeEstimate.Rests.OWN
+
+
+## A run of the player's rests by itself where it cannot pay a step (PlayerTrainingRun._rest()):
+## 自动歇 is on, no errand runs against its time, and a rest brings something back (`fed`: the
+## school's table, school_feeds()).
+func _rests(fed: bool) -> bool:
+	var state: CharacterState = _state()
+	return (
+		GameContent.catalog().pacing().training_auto_rest and WorldSessionController.rest_offered()
+		and not TrainingRun.rest_held_back(state) and RestRules.can_recover(state, fed)
+	)
+
+
+## The place's percent for 练习 through `use_id` (DECISIONS「练功的地方」; 100: none).
+func _practice_percent(use_id: StringName) -> int:
+	return _percent(_session.practice_spot(&"practice", use_id))
 
 
 ## practice <use> now would only add progress already full (PracticeService.weak_progress_full()).
@@ -304,13 +372,10 @@ func practice_hint(use_id: StringName) -> String:
 	if policy == null or policy.conjuring == null or not policy is VitalityInnerForcePracticePolicy:
 		return ""
 	var paid := policy as VitalityInnerForcePracticePolicy
-	var names: Array[String] = []
-	for npc_id: StringName in policy.conjuring.npc_ids:
-		names.append(tr(catalog.npc(npc_id).display_name))
 	var improved: SkillDefinition = catalog.skill(catalog.npc(policy.conjuring.npc_ids[0]).conjuring().skill_id)
 	# TRANSLATORS: hover of 练习 for 茅山道术 (necromancy.c practice_skill()): {mana} mana and {sen} sen each time; {npcs} 观想虫或观想兽 may come and attack at once; while it lives no more practice; killed by the player's own hand {skill} (基本咒文) improves, killed by anyone else the player faints.
 	return tr("每次练习耗 {mana} 点法力、{sen} 点神。心神一乱会变出{npcs}，它会立刻攻击你，活着时不能再练。亲手杀了它，{skill}会有长进；被别人杀了，你会昏倒。").format({
-		"mana": paid.mana_cost, "sen": paid.spirit_cost, "npcs": tr("或").join(names), "skill": tr(improved.display_name),
+		"mana": paid.mana_cost, "sen": paid.spirit_cost, "npcs": PracticeLines.conjured(policy.conjuring, catalog), "skill": tr(improved.display_name),
 	})
 
 
@@ -319,7 +384,7 @@ func exercise(kee: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"exercise")
-	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), false, GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
+	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
 	_refresh_maxima(result)
 	_tell(_at_spot(TrainingLines.exercise(result), spot, _spot_added(result, spot)), quiet)
 	return result
@@ -330,7 +395,7 @@ func meditate(sen: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"meditate")
-	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"), false, _percent(spot))
+	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"), _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.meditate(result)
 	if result.success and _state().skills.raw_level(SkillIds.SPELLS) <= 0:
@@ -344,7 +409,7 @@ func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"respirate")
-	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"), false, _percent(spot))
+	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"), _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.respirate(result)
 	if result.success and _state().skills.raw_level(SkillIds.MAGIC) <= 0:
@@ -353,19 +418,35 @@ func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	return result
 
 
-## What exercise / meditate / respirate (TrainingRun.Kind) with `amount` would do now,
-## nothing changed (CultivationService's preview), or null when the player cannot act.
-func preview_cultivation(kind: TrainingRun.Kind, amount: int) -> CultivationResult:
-	if not available():
+## Each cultivation's command (PracticeSpotDefinition.KINDS' name for it) and the use its skill is.
+const CULTIVATIONS: Dictionary[TrainingRun.Kind, Array] = {
+	TrainingRun.Kind.EXERCISE: [&"exercise", &"force"], TrainingRun.Kind.MEDITATE: [&"meditate", &"spells"],
+	TrainingRun.Kind.RESPIRATE: [&"respirate", &"magic"],
+}
+
+
+## 打坐, 冥思 or 修行 (`kind`) as the player and the place stand now (CultivationOffer; DECISIONS
+## 「打坐的气由游戏挑」): what a sitting spends and what a run to a goal comes to; null when the player
+## cannot act, or it would grow nothing whatever is spent (cultivation_hint() says what is wanting).
+func cultivation_offer(kind: TrainingRun.Kind) -> CultivationOffer:
+	if not available() or not cultivation_hint(CultivationLines.BASICS[kind]).is_empty():
 		return null
-	match kind:
-		TrainingRun.Kind.EXERCISE:
-			return CultivationService.exercise(_state(), amount, _fighting(), apply_modifier(&"force"), true, GameContent.catalog().pacing().player_exercise_gain, _percent(_session.practice_spot(&"exercise")))
-		TrainingRun.Kind.MEDITATE:
-			return CultivationService.meditate(_state(), amount, _fighting(), apply_modifier(&"spells"), true, _percent(_session.practice_spot(&"meditate")))
-		TrainingRun.Kind.RESPIRATE:
-			return CultivationService.respirate(_state(), amount, _fighting(), apply_modifier(&"magic"), true, _percent(_session.practice_spot(&"respirate")))
-	return null
+	var command: StringName = CULTIVATIONS[kind][0]
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var state: CharacterState = _state()
+	var offer: CultivationOffer = CultivationOffer.of(
+		state, kind, _session.player_runtime().facts.age, pacing, apply_modifier(CULTIVATIONS[kind][1]), _percent(_session.practice_spot(command)),
+	)
+	var how: PracticeEstimate.Rests = practice_rests()
+	offer.rests = how != PracticeEstimate.Rests.NONE
+	offer.fed = how == PracticeEstimate.Rests.FED
+	var spot: PracticeSpotDefinition = _session.practice_spot(command, &"", true)
+	if spot != null and not spot.phases.is_empty():
+		# The place helps in its hours only (the road's pavilion at dawn), and a run goes through them.
+		var clock: DayClock = _session.day_clock()
+		offer.percent_at = func(minutes: int) -> int:
+			return spot.percent if spot.helps(command, &"", clock.phase_id_at(clock.day_minutes() + minutes)) else 100
+	return offer
 
 
 ## Native hints (owner, modern fixes II): with no 基本咒文 (基本法术) meditate.c

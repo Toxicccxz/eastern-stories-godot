@@ -3,7 +3,7 @@ extends RefCounted
 
 ## What the player is told about 歇到回满 (RestRules; DECISIONS「歇到回满」).
 
-# TRANSLATORS: the button on the 请教 and 武学 pages that lets time pass until 精, 气 and 神 are full (DECISIONS「歇到回满」).
+# TRANSLATORS: the button on the 武学 page that lets time pass until 精, 气 and 神 are full (DECISIONS「歇到回满」).
 const BUTTON: String = "歇到回满"
 # TRANSLATORS: the hover of 歇到回满: what it does.
 const HINT: String = "找个地方坐下歇着，让时间走起来：精、气、神慢慢回满就起身。世界照常运转，有人来袭会把你惊起。"
@@ -100,3 +100,12 @@ static func under_way(minutes: int) -> String:
 ## A rest's length as one would say it: by the half 时辰, or 一盏茶的工夫 under it.
 static func duration(minutes: int) -> String:
 	return CoachLines.duration_text(minutes)
+
+
+# TRANSLATORS: beside a plate (a button) that trains: it takes about {time} (七个时辰 …) of game time, its rests included.
+const ABOUT: String = "约{time}"
+
+
+## About how long a run takes, beside its plate; "" where it takes no time worth telling.
+static func about(minutes: int) -> String:
+	return "" if minutes <= 0 else ShownText.of(TranslationServer.translate(ABOUT).format({"time": duration(minutes)}))

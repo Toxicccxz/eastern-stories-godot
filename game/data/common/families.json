@@ -4,7 +4,7 @@
 			"id": "family.fonxan",
 			"name": "封山剑派",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "今天往哪边用功？不急，先说你想补哪一处。",
 				"lines": ["功课做完了。底子是一天一天垫出来的，没有哪一天是白练的。", "嗯，有长进。回去别丢下，隔几天不练，手就生了。"],
 				"by_skill": [
@@ -187,7 +187,7 @@
 			"id": "family.zhenyuan",
 			"name": "振远镖局",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "走镖的人，手上要快，脚下要稳。今天练哪样？",
 				"lines": ["行，今天就到这儿。路上用得着的功夫，都是这么一点一点攒的。", "有长进。镖局不养闲人，也不亏待肯下功夫的。"],
 				"by_skill": [
@@ -318,7 +318,7 @@
 			"id": "family.celestial",
 			"name": "天邪派",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "本门规矩严，功夫也不留情面。你今天要练哪一门？",
 				"lines": ["今天到这里。记着门规，功夫才长得久。", "有几分样子了。别贪快，底下不实，上头迟早要塌。"]
 			},
@@ -328,7 +328,7 @@
 			"id": "family.juechen",
 			"name": "绝尘派",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "修行在己。你今日想在哪一处下功夫？",
 				"lines": ["有些样子了。招式不过是皮相，练的时候心里想着什么，才要紧。", "不必求快。该通的时候，自然会通。"]
 			},
@@ -340,7 +340,7 @@
 			"id": "family.maoshan",
 			"name": "茅山派",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "修道急不得。今日想修哪一门？",
 				"lines": ["今日的功课到此。心静了，后面的才学得进去。", "有进境。记着本门的功夫是拿来治鬼除魔的，就不会走偏。"]
 			},
@@ -352,7 +352,7 @@
 			"id": "family.latemoon",
 			"name": "晚月庄",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "庄里的功夫讲究一个柔字。今天想练哪一样？",
 				"lines": ["今天就到这里。别用蛮力，咱们这一路功夫，力气越收着越见功夫。", "有长进了。回去也别荒废，身子一硬，前面的就白练了。"]
 			},
@@ -364,7 +364,7 @@
 			"id": "family.sanyen",
 			"name": "山烟寺",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "阿弥陀佛。今日的功课，想从哪一门做起？",
 				"lines": ["功课做得扎实。佛门功夫没有捷径，一日有一日的进益。", "善哉。练功时心平，气才走得通，记着这一条。"]
 			},
@@ -386,7 +386,7 @@
 			"id": "family.buxuan",
 			"name": "步玄派",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "本门功夫，一笔一划都是从字里来的。今天想写哪一笔？",
 				"lines": ["这一回有些笔意了。回去多写字，手上的功夫和脚下的是一回事。", "有长进。记着要一气呵成，中间断了，就得从头再来。"]
 			},
@@ -407,7 +407,7 @@
 			"id": "family.huazi",
 			"name": "花紫会",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "要学本事？行。先说好，在咱们这儿学，少不了挨几下。",
 				"lines": ["成了，今儿就练到这。吃饱了再来，饿着肚子练不出东西。", "有点模样了。咱们没门没户，身上这点本事就是家当，攒着。"],
 				"by_skill": [
@@ -514,7 +514,7 @@
 			"id": "family.shield_guild",
 			"name": "铁盾会",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "盾在前，剑在后。你今天练什么？",
 				"lines": ["今天够了。明天再来，一样的练法。", "好。会里的人都是这样练出来的，没有别的办法。"],
 				"by_skill": [
@@ -613,7 +613,7 @@
 			"id": "family.ghost_hat_ronin",
 			"name": "鬼笠馆浪人",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "今天要练的，是出刀，还是不出刀？",
 				"lines": ["到此为止。剩下的，明天。", "有长进。不必说谢，练给我看就是了。"],
 				"by_skill": [
@@ -712,7 +712,7 @@
 			"id": "family.ritola_temple",
 			"name": "日陀罗寺",
 			"training": {
-				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS「修炼帖」), written for the game",
+				"source": "native: 练功 三 修炼帖 (owner, 2026-12-17; DECISIONS_HISTORY「修炼帖」, kept by DECISIONS「请教一页」), written for the game",
 				"ask": "坐下说。今日要修的，是身，还是心？",
 				"lines": ["好。今日到此，去榕树下坐一坐再走。", "慢慢来。这棵榕树从一根枝条长到今天，也没有着急过。"]
 			},

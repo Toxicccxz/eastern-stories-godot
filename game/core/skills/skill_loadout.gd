@@ -35,6 +35,11 @@ func copy() -> SkillLoadout:
 	return other
 
 
+## A number that changes with what is enabled (CharacterSkillState.fingerprint()).
+func fingerprint() -> int:
+	return _enabled_skills.hash()
+
+
 func size() -> int:
 	return _enabled_skills.size()
 

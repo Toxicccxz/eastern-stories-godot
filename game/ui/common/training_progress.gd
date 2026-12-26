@@ -2,8 +2,8 @@ class_name TrainingProgress
 extends VBoxContainer
 
 ## A continuous 请教 / 练习 / 打坐 under way (PlayerTrainingRun; DECISIONS「连续修炼」): what
-## it does and the count, a bar (the skill's progress to its next level, or the internal
-## power to twice its maximum), and 停止. It takes a step each pacing.json
+## it does and the count, a bar (the skill's progress to its next level, or the store cultivated
+## to twice its maximum), and 停止. It takes a step each pacing.json
 ## `training_step_ms` (`training_auto_step_ms` for a run that rests by itself; all at once
 ## with 0, as in the suites). While such a run rests (自动歇) the count says so and how long,
 ## the page staying open; the world runs behind it. B / Esc and 停止 stop it (and the rest),
@@ -67,12 +67,13 @@ var _leave_left: float = 0.0
 ## How long the stage has stood (the least it stands: growth.json training.min_seconds).
 var _staged_for: float = 0.0
 ## 快结算: the run is being shown; its time so far, when its steps were done (< 0: not yet), when
-## the show ends; the count and the hour it began at; the gain told already.
+## the show ends; the count, the store's maximum (打坐) and the hour it began at; the gain told already.
 var _settling: bool = false
 var _shown_for: float = 0.0
 var _done_at: float = -1.0
 var _until: float = 0.0
 var _count_from: int = 0
+var _maximum_from: int = 0
 var _hour_from: float = 0.0
 ## The minutes rested before that hour: those of a rest taken in the world have been seen.
 var _minutes_from: int = 0
@@ -117,8 +118,8 @@ func staged() -> bool:
 	return _staged
 
 
-## Starts `run`; `what` names it (连续请教「基本剑法」). Shown under `after` (the row of the
-## button that started it) when given.
+## Starts `run`; `what` names it (学「基本剑法」 on the 请教 page, 练「柳家拳」 on the 武学 page). Shown
+## under `after` (the row of the button that started it) when given.
 func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	if running():
 		return
@@ -134,6 +135,7 @@ func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	_shown_for = 0.0
 	_done_at = -1.0
 	_count_from = 0
+	_maximum_from = _maximum()
 	_told = false
 	_hour_from = run.session().day_clock().day_minutes()
 	_minutes_from = 0
@@ -223,6 +225,7 @@ func _settle(delta: float) -> void:
 			_enter_stage()
 		if goes_on:
 			_count_from = _run.training.steps
+			_maximum_from = _maximum()
 			# The world goes on now where it rests there: what was gained so far shows as it comes.
 			_hold_moments(not _run.resting())
 			_show()
@@ -233,7 +236,7 @@ func _settle(delta: float) -> void:
 			return
 		_done_at = _shown_for
 		_until = maxf(_done_at + LEAST_ROLL, _run.feel_seconds(_run.training.steps <= SHORT_STEPS))
-		# 修炼帖: a school's own drill is seen whole once before the gain is told.
+		# A school's own drill (DECISIONS「请教一页」) is seen whole once before the gain is told.
 		if _staged and show_stage != null and show_stage.showing():
 			var drilled: float = TrainingShow.first_round_seconds(show_stage.form)
 			if drilled > 0.0:
@@ -248,6 +251,12 @@ func _settle(delta: float) -> void:
 		_end()
 		return
 	_show()
+
+
+## The most the store being cultivated holds as the run stands (打坐, 冥思, 修行); 0 for any other.
+func _maximum() -> int:
+	var state: CharacterState = _run.state()
+	return _run.training.store_in(TrainingRun.Snapshot.of(state, &"")).y if state != null and _run.training.cultivates() else 0
 
 
 ## How much of the show has gone by since the steps were done (0 … 1).
@@ -565,7 +574,7 @@ func _show() -> void:
 		count = _count_from if _done_at < 0.0 else roundi(lerpf(float(_count_from), float(training.steps), _rolled()))
 		_show_hour(_shown_hour())
 	if not _run.resting():
-		# TRANSLATORS: a continuous run under way: {what} 连续请教「基本剑法」 …, {count} the times done so far.
+		# TRANSLATORS: a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 打坐到 50, 照柳淳风的安排练功), {count} the times done so far.
 		status.text = ShownText.of(tr("{what}：已做 {count} 次").format({"what": _what, "count": count}))
 	else:
 		# TRANSLATORS: a continuous run resting by itself on the way (自动歇): {what} and {count} as above, {rest} the rest's line (歇息中……已歇一盏茶的工夫).
@@ -575,15 +584,17 @@ func _show() -> void:
 	var state: CharacterState = _run.state()
 	if state == null:
 		return
-	if training.skill_id.is_empty():
-		var power: CharacterInternalResourceState = _internal_power(state, training.kind)
+	if training.cultivates():
+		var store: Vector2i = training.store_in(TrainingRun.Snapshot.of(state, &""))
 		if training.target_maximum > 0:
-			# TRANSLATORS: a continuous 打坐 towards a maximum (前两小时 A): the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
+			# A run done within a frame or two counts up here as well.
+			var maximum: int = store.y if not _settling or _run.resting() or _done_at < 0.0 else roundi(lerpf(float(_maximum_from), float(store.y), _rolled()))
+			# TRANSLATORS: a continuous 打坐 towards a maximum: the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
 			status.text += ShownText.of(tr("，上限 {maximum} → {target}，还差 {left}").format({
-				"maximum": power.maximum, "target": training.target_maximum, "left": maxi(0, training.target_maximum - power.maximum),
+				"maximum": maximum, "target": training.target_maximum, "left": maxi(0, training.target_maximum - maximum),
 			}))
-		bar.max_value = maxi(1, power.maximum * 2)
-		bar.value = power.current
+		bar.max_value = maxi(1, store.y * 2)
+		bar.value = store.x
 	else:
 		var next_level: int = state.skills.raw_level(training.skill_id) + 1
 		bar.max_value = next_level * next_level + 1
@@ -598,12 +609,3 @@ func _show() -> void:
 			_fit_band()
 		band_bar.max_value = bar.max_value
 		band_bar.value = bar.value
-
-
-static func _internal_power(state: CharacterState, kind: TrainingRun.Kind) -> CharacterInternalResourceState:
-	match kind:
-		TrainingRun.Kind.MEDITATE:
-			return state.recovery.mana
-		TrainingRun.Kind.RESPIRATE:
-			return state.recovery.atman
-	return state.recovery.inner_force

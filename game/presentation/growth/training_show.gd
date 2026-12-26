@@ -9,7 +9,7 @@ extends Node
 ## The figures are the view's own (WorldVoxelView.actors); this only moves their limbs, as the
 ## fight's show does, and puts them back. Presentation only: it reads nothing of the run but
 ## what it is, takes no step of it and changes nothing saved.
-## 修炼帖 (练功 三; DECISIONS「修炼帖」): a school's art is drilled its own way (growth.json
+## 练功 三 (kept by DECISIONS「请教一页」): a school's art is drilled its own way (growth.json
 ## training.drills, by the skill): a round of beats — a stroke (its motion, a step forward with
 ## it), an answer held (a parry, a blow taken, the hand on the hilt), a pause — so 候隙 guards,
 ## waits half a beat and strikes, 抢压 presses in step by step, 按刀 holds and strikes once. The

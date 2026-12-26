@@ -16,8 +16,6 @@ const MAXIMUM_SKILL_MULTIPLIER: int = 10
 
 ## Pure domain translation of cmds/std/exercise.c. Runtime combat state and
 ## temporary skill modifiers are explicit inputs rather than service dependencies.
-## With `preview` (as in meditate() and respirate()) nothing changes: the result is what
-## the command would do now (the continuous mode looks before each step, TrainingRun).
 ## `gain_multiplier` (pacing player_exercise_gain, A2) times force_gain once it is at least
 ## 1; 1 is ES2. `spot_percent` (as in meditate() and respirate(); DECISIONS「练功的地方」): where
 ## the training goes further, that percent of the formula's gain (PracticeSpotDefinition.scaled);
@@ -27,7 +25,6 @@ static func exercise(
 	vitality_cost: int,
 	is_fighting: bool,
 	force_temporary_modifier: int = 0,
-	preview: bool = false,
 	gain_multiplier: int = 1,
 	spot_percent: int = 100,
 ) -> CultivationResultType:
@@ -77,25 +74,10 @@ static func exercise(
 			vitality_cost,
 		)
 
-	if not preview:
-		character.vitality.apply_damage(vitality_cost)
-	var raw_force: int = character.skills.raw_level(SkillIdsType.FORCE)
-	var gain: int = _legacy_int_divide(
-		vitality_cost * (raw_force + character.attributes.constitution),
-		GAIN_DIVISOR,
-	)
-	if gain >= 1:
-		gain *= maxi(gain_multiplier, 1)
-	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
+	character.vitality.apply_damage(vitality_cost)
+	var gain: int = gain_of(vitality_cost, exercise_strength(character), gain_multiplier, spot_percent)
 	var skill_cap: int = exercise_cap(character, force_temporary_modifier)
-	return _apply_gain(
-		action,
-		vitality_cost,
-		character.recovery.inner_force,
-		gain,
-		skill_cap,
-		preview,
-	)
+	return _apply_gain(action, vitality_cost, character.recovery.inner_force, gain, skill_cap)
 
 
 ## Pure domain translation of cmds/std/meditate.c.
@@ -104,7 +86,6 @@ static func meditate(
 	spirit_cost: int,
 	is_fighting: bool,
 	spells_temporary_modifier: int = 0,
-	preview: bool = false,
 	spot_percent: int = 100,
 ) -> CultivationResultType:
 	var action: int = CultivationResultType.Action.MEDITATE
@@ -147,19 +128,10 @@ static func meditate(
 			spirit_cost,
 		)
 
-	if not preview:
-		character.spirit.apply_damage(spirit_cost)
-	var effective_spells: int = character.skills.effective_level(
-		SkillIdsType.SPELLS,
-		spells_temporary_modifier,
-	)
-	var gain: int = _legacy_int_divide(
-		spirit_cost * (effective_spells + character.attributes.spirituality),
-		GAIN_DIVISOR,
-	)
-	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
+	character.spirit.apply_damage(spirit_cost)
+	var gain: int = gain_of(spirit_cost, meditate_strength(character, spells_temporary_modifier), 1, spot_percent)
 	var skill_cap: int = meditate_cap(character)
-	return _apply_gain(action, spirit_cost, character.recovery.mana, gain, skill_cap, preview)
+	return _apply_gain(action, spirit_cost, character.recovery.mana, gain, skill_cap)
 
 
 ## Pure domain translation of cmds/std/respirate.c.
@@ -168,7 +140,6 @@ static func respirate(
 	essence_cost: int,
 	is_fighting: bool,
 	magic_temporary_modifier: int = 0,
-	preview: bool = false,
 	spot_percent: int = 100,
 ) -> CultivationResultType:
 	var action: int = CultivationResultType.Action.RESPIRATE
@@ -211,19 +182,10 @@ static func respirate(
 			essence_cost,
 		)
 
-	if not preview:
-		character.essence.apply_damage(essence_cost)
-	var effective_magic: int = character.skills.effective_level(
-		SkillIdsType.MAGIC,
-		magic_temporary_modifier,
-	)
-	var gain: int = _legacy_int_divide(
-		essence_cost * (effective_magic + character.attributes.spirituality),
-		GAIN_DIVISOR,
-	)
-	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
+	character.essence.apply_damage(essence_cost)
+	var gain: int = gain_of(essence_cost, respirate_strength(character, magic_temporary_modifier), 1, spot_percent)
 	var skill_cap: int = respirate_cap(character)
-	return _apply_gain(action, essence_cost, character.recovery.atman, gain, skill_cap, preview)
+	return _apply_gain(action, essence_cost, character.recovery.atman, gain, skill_cap)
 
 
 static func _apply_gain(
@@ -232,7 +194,6 @@ static func _apply_gain(
 	internal_resource: CharacterInternalResourceStateType,
 	calculated_gain: int,
 	skill_cap: int,
-	preview: bool = false,
 ) -> CultivationResultType:
 	var internal_before: int = internal_resource.current
 	var maximum_before: int = internal_resource.maximum
@@ -251,19 +212,16 @@ static func _apply_gain(
 			internal_resource.maximum,
 		)
 
-	var current: int = internal_resource.current + calculated_gain
-	var maximum: int = internal_resource.maximum
+	var come_to: Vector2i = grown(internal_before, maximum_before, calculated_gain, skill_cap)
+	var current: int = come_to.x
+	var maximum: int = come_to.y
 	var completion: int = CultivationResultType.Completion.GAINED
-	if current > maximum * 2:
-		if maximum >= skill_cap:
-			completion = CultivationResultType.Completion.SKILL_CAP_REACHED
-		else:
-			maximum += 1
-			completion = CultivationResultType.Completion.MAXIMUM_INCREASED
-		current = maximum
-	if not preview:
-		internal_resource.current = current
-		internal_resource.maximum = maximum
+	if maximum > maximum_before:
+		completion = CultivationResultType.Completion.MAXIMUM_INCREASED
+	elif internal_before + calculated_gain > maximum_before * 2:
+		completion = CultivationResultType.Completion.SKILL_CAP_REACHED
+	internal_resource.current = current
+	internal_resource.maximum = maximum
 
 	return CultivationResultType.new(
 		action,
@@ -288,6 +246,39 @@ static func _failure(action: int, reason: int, requested_cost: int) -> Cultivati
 		CultivationResultType.Completion.NONE,
 		requested_cost,
 	)
+
+
+## What stands behind a gain: exercise.c's query_skill("force", 1) + query_con().
+static func exercise_strength(character: CharacterStateType) -> int:
+	return character.skills.raw_level(SkillIdsType.FORCE) + character.attributes.constitution
+
+
+## meditate.c's query_skill("spells") + query_spi().
+static func meditate_strength(character: CharacterStateType, spells_temporary_modifier: int = 0) -> int:
+	return character.skills.effective_level(SkillIdsType.SPELLS, spells_temporary_modifier) + character.attributes.spirituality
+
+
+## respirate.c's query_skill("magic") + query_spi().
+static func respirate_strength(character: CharacterStateType, magic_temporary_modifier: int = 0) -> int:
+	return character.skills.effective_level(SkillIdsType.MAGIC, magic_temporary_modifier) + character.attributes.spirituality
+
+
+## What `cost` spent brings (force_gain and its like): cost * `strength` / 300; from 1 on times
+## `gain_multiplier`; and the place's share of it.
+static func gain_of(cost: int, strength: int, gain_multiplier: int = 1, spot_percent: int = 100) -> int:
+	var gain: int = _legacy_int_divide(cost * strength, GAIN_DIVISOR)
+	if gain >= 1:
+		gain *= maxi(gain_multiplier, 1)
+	return PracticeSpotDefinition.scaled(gain, spot_percent)
+
+
+## What `gain` makes of `current` of a most `maximum`, as (current, maximum): over twice the
+## maximum, the maximum grows by one (up to `skill_cap`) and the current value goes back to it.
+static func grown(current: int, maximum: int, gain: int, skill_cap: int) -> Vector2i:
+	if current + gain <= maximum * 2:
+		return Vector2i(current + gain, maximum)
+	var most: int = maximum if maximum >= skill_cap else maximum + 1
+	return Vector2i(most, most)
 
 
 ## exercise.c's bottleneck: max_force grows no further than (force, 1 + force / 5) * 10.

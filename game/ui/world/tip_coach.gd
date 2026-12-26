@@ -579,7 +579,11 @@ func _moment(tip: TipDefinition) -> bool:
 		&"page", &"page_asks":
 			# The row's label is its source text, a service's its verb as shown.
 			var row: String = _ui.interaction_panel.current() if _ui.interaction_open() else ""
-			return not row.is_empty() and (row == tip.page_of or row == tr(tip.page_of)) and not _ui.dialogue_box.is_open() and not _ui.menu.is_presented()
+			if row.is_empty() or (row != tip.page_of and row != tr(tip.page_of)) or _ui.dialogue_box.is_open() or _ui.menu.is_presented():
+				return false
+			# A page may say its hint is not for it as it stands (a master who teaches the player
+			# nothing: SharedGameplayLayout.page_tip_due()); the question before a choice is.
+			return moment == &"page_asks" or _ui.page_tip_due()
 		&"gained", &"worn", &"supplies_low", &"ghost", &"autosaved":
 			return _free() and _world.at(moment)
 	return false

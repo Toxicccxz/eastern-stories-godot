@@ -44,6 +44,8 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_lent_hand()
 	_test_rest_ledger()
 	_test_rest_ticks()
+	_test_rest_brings_stores()
+	_test_pay_at_once()
 	_test_practice_without_rest()
 	return {"assertions": _count, "failures": _failures}
 
@@ -187,15 +189,18 @@ func _test_stand_in() -> void:
 				missing.append("%s %s" % [name, "shared" if own else "not carried"])
 		elif mine != theirs:
 			missing.append("%s differs" % name)
-	_check(missing.is_empty(), "every member is carried, five are its own: %s" % [missing])
+	_check(missing.is_empty(), "every member is carried, seven are its own: %s" % [missing])
 	_check(other.skills.raw_level(&"sword") == 12 and other.skills.mapped_skill(&"sword") == &"fonxansword" and other.recovery.inner_force.current == 55 and other.progression.potential == state.progression.potential and other.attributes.spirituality == 30 and other.essence.current == state.essence.current, "and they hold the same")
 	other.skills.set_raw_level(&"sword", 40)
 	other.skills.unmap_skill(&"sword")
 	other.attributes.intelligence += 2
 	other.essence.current = 1
+	other.vitality.current = 2
+	other.spirit.current = 3
 	other.progression.potential_spent += 9
 	other.recovery.inner_force.current = 0
 	_check(state.skills.raw_level(&"sword") == 12 and state.skills.mapped_skill(&"sword") == &"fonxansword" and state.attributes.intelligence == 30 and state.essence.current == 100 and state.progression.potential_spent == 0 and state.recovery.inner_force.current == 55, "what is done to it is not done to the character")
+	_check(state.vitality.current == state.vitality.maximum and state.spirit.current == state.spirit.maximum and state.vitality.current > 2 and state.spirit.current > 3, "its 气 and 神 are its own too (a run reckoned on it leaves the character's alone)")
 
 
 ## The lessons counted on a stand-in are the lessons the character then takes.
@@ -485,6 +490,126 @@ func _test_rest_ticks() -> void:
 	_check(ledger.rests == 1 and after_one > 0 and ledger.ticks() == after_one, "气 150 asked of 100: one rest, then nothing more is reckoned: %d rests" % ledger.rests)
 
 
+## 歇的时候内力也回来 (请教一页 二; DECISIONS): a fed rest brings 内力 and 法力 back as heal_up() does
+## (half the raw 基本内功 and 咒术 a tick, CharacterRecovery.apply_tick()), and the ledger with it,
+## tick for tick; with nothing to eat, it reckons none. A practice that asks 内力 is paid with what
+## the rests before it brought back; where a rest brings none the run stops there, and the ledger
+## says for what.
+func _test_rest_brings_stores() -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing().copy().with_day_length(24)
+	var gain: int = maxi(1, pacing.player_recovery_gain)
+	var wrong: Array[String] = []
+	# [raw 基本内功, raw 咒术, 内力 at hand, its most, 法力 at hand, its most, 气 at hand] (TEST-ONLY states).
+	for case: Array in [[10, 0, 2, 50, 0, 0, 40], [4, 6, 0, 600, 10, 300, 1], [1, 1, 0, 50, 0, 50, 40], [0, 9, 2, 50, 3, 40, 40], [30, 30, 199, 200, 38, 40, 99], [10, 10, 50, 50, 40, 40, 100]]:
+		var state: CharacterState = _student(0, 24, 31)
+		state.skills.set_raw_level(&"force", case[0])
+		state.skills.set_raw_level(&"spells", case[1])
+		state.recovery.inner_force.current = case[2]
+		state.recovery.inner_force.maximum = case[3]
+		state.recovery.mana.current = case[4]
+		state.recovery.mana.maximum = case[5]
+		state.vitality.current = case[6]
+		var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+		var fed: RestLedger = RestLedger.of(state, pacing)
+		var plain: RestLedger = _hungry(state, pacing)
+		@warning_ignore("integer_division")
+		var a_tick: Array[int] = [(case[0] / 2 * gain) if case[3] > 0 else 0, (case[1] / 2 * gain) if case[5] > 0 else 0]
+		if [fed.brings(&"force"), fed.brings(&"mana")] != a_tick or plain.brings(&"force") != 0 or plain.brings(&"mana") != 0:
+			wrong.append("%s: a tick brings %d / %d (fed), %d / %d (hungry)" % [case, fed.brings(&"force"), fed.brings(&"mana"), plain.brings(&"force"), plain.brings(&"mana")])
+		fed.finish()
+		plain.finish()
+		var ticks: int = 0
+		while not RestRules.rested(state) and ticks < 1000:
+			CharacterRecovery.apply_tick(state, levels, true, false, gain, 1, true)
+			ticks += 1
+		var reckoned: CharacterState = _student(0, 24, 31)
+		fed.put_on(reckoned)
+		var left: CharacterState = _student(0, 24, 31)
+		plain.put_on(left)
+		if fed.ticks() != ticks or reckoned.recovery.inner_force.current != state.recovery.inner_force.current or reckoned.recovery.mana.current != state.recovery.mana.current:
+			wrong.append("%s: reckoned %d ticks, 内力 %d, 法力 %d; heal_up() %d ticks, %d, %d" % [case, fed.ticks(), reckoned.recovery.inner_force.current, reckoned.recovery.mana.current, ticks, state.recovery.inner_force.current, state.recovery.mana.current])
+		if left.recovery.inner_force.current != case[2] or left.recovery.mana.current != case[4]:
+			wrong.append("%s: hungry, yet 内力 %d and 法力 %d after the rest" % [case, left.recovery.inner_force.current, left.recovery.mana.current])
+	_check(wrong.is_empty(), "a fed rest brings 内力 and 法力 back as heal_up() does, a hungry one none: %s" % [wrong.slice(0, 6)])
+	# Twenty practices of 气 30 and 内力 3, with 内力 2 of 50 and 气 40 at hand (TEST-ONLY states).
+	var cost := Vector3i(0, 30, 0)
+	var store := Vector3i(0, 3, 0)
+	var disciple: CharacterState = _student(0, 24, 31)
+	disciple.skills.set_raw_level(&"force", 10)
+	disciple.recovery.inner_force.maximum = 50
+	disciple.recovery.inner_force.current = 2
+	disciple.vitality.current = 40
+	var ledger: RestLedger = RestLedger.of(disciple, pacing)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(not ledger.stopped() and ledger.rests >= 6 and ledger.stopped_for.is_empty(), "fed: the rests on the way bring the 内力 back, all twenty are paid (%d rests)" % ledger.rests)
+	# Nothing to eat: the same run stops at its first practice, rested for nothing, and it is the 内力 it wants.
+	ledger = _hungry(disciple, pacing)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(ledger.stopped() and ledger.rests == 1 and ledger.stopped_for == &"force", "hungry: one rest, then stopped for the 内力 (%d rests, for %s)" % [ledger.rests, ledger.stopped_for])
+	# Fed and whole in 精, 气 and 神, with nothing to rest for: no rest is taken, it stops at once.
+	disciple.vitality.current = 100
+	ledger = RestLedger.of(disciple, pacing)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(ledger.stopped() and ledger.rests == 0 and ledger.stopped_for == &"force", "rested and short of 内力: stopped at once, no rest (%d rests)" % ledger.rests)
+	# A practice that asks more than the most there is: no rest brings it.
+	disciple.vitality.current = 40
+	ledger = RestLedger.of(disciple, pacing)
+	ledger.pay(cost, cost, 5, Vector3i(0, 60, 0), Vector3i(0, 60, 0))
+	_check(ledger.stopped() and ledger.rests == 1 and ledger.stopped_for == &"force", "内力 60 asked of 50: one rest, then stopped (%d rests)" % ledger.rests)
+	# 法力 the same way, named after 内力 is paid.
+	disciple.skills.set_raw_level(&"spells", 0)
+	disciple.recovery.mana.maximum = 30
+	disciple.recovery.mana.current = 1
+	disciple.recovery.inner_force.current = 50
+	ledger = RestLedger.of(disciple, pacing)
+	ledger.pay(cost, cost, 5, Vector3i(0, 0, 2), Vector3i(0, 0, 2))
+	_check(ledger.stopped() and ledger.stopped_for == &"mana", "no 咒术: the 法力 does not come back, stopped for it (%s)" % ledger.stopped_for)
+
+
+## The steps between two rests are paid at once (a run may be tens of thousands of them): the same
+## in every number as one after another, whatever a step takes and asks; fed, on what one carries, or
+## with nothing to eat (nothing brought back but 精, 气 and 神).
+func _test_pay_at_once() -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing().copy().with_day_length(24)
+	var random := RandomNumberGenerator.new()
+	random.seed = 20261225
+	var wrong: Array[String] = []
+	var seen: Array[int] = [0, 0, 0] # rested on the way, stopped, dry
+	for case: int in 300:
+		# TEST-ONLY states.
+		var state: CharacterState = _student(0, 24, 31)
+		for resource: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
+			resource.effective = random.randi_range(40, 100)
+			resource.current = random.randi_range(0, resource.effective)
+		state.skills.set_raw_level(&"force", random.randi_range(0, 30))
+		state.skills.set_raw_level(&"spells", random.randi_range(0, 30))
+		for store: CharacterInternalResourceState in [state.recovery.inner_force, state.recovery.mana]:
+			store.maximum = random.randi_range(0, 90)
+			store.current = random.randi_range(0, store.maximum * 2)
+		state.recovery.water = random.randi_range(0, 60)
+		state.recovery.food = random.randi_range(0, 60) if case % 3 == 2 else 0
+		var cost := Vector3i(random.randi_range(0, 1) * random.randi_range(1, 20), random.randi_range(0, 30), random.randi_range(0, 1) * random.randi_range(1, 30))
+		var needs: Vector3i = cost + Vector3i(random.randi_range(0, 1), random.randi_range(0, 30), 0)
+		var store_cost := Vector3i(0, random.randi_range(0, 6), random.randi_range(0, 1) * random.randi_range(1, 10))
+		var store_needs: Vector3i = store_cost + Vector3i(0, random.randi_range(0, 1) * random.randi_range(0, 9), 0)
+		var times: int = random.randi_range(1, 60)
+		var paid: Array[RestLedger] = []
+		for _way: int in 2:
+			var ledger: RestLedger = RestLedger.of(state, pacing)
+			if case % 3 != 1:
+				ledger.on_own_board(state)
+			paid.append(ledger)
+		paid[0].pay(cost, needs, times, store_cost, store_needs)
+		for _step: int in times:
+			paid[1].pay(cost, needs, 1, store_cost, store_needs)
+		if paid[0].mark() != paid[1].mark():
+			wrong.append("%d of %s asking %s, %s asking %s: at once %s, one by one %s" % [times, cost, needs, store_cost, store_needs, paid[0].mark(), paid[1].mark()])
+		seen[0] += 1 if paid[0].rests > 1 else 0
+		seen[1] += 1 if paid[0].stopped() and not paid[0].dry() else 0
+		seen[2] += 1 if paid[0].dry() else 0
+	_check(wrong.is_empty() and seen.min() > 10, "paid at once as one by one (%s rested, stopped, dry): %s" % [seen, wrong.slice(0, 4)])
+
+
 ## A level that raises an attribute on the way (literate's 59 gives 悟性 to one below a quarter of
 ## it) changes every lesson after it, its 精 and what it adds: the trial follows.
 func _test_trial_across_an_attribute() -> void:
@@ -586,6 +711,8 @@ func _test_trial_without_rest() -> void:
 	# Rests that last while the water does: sure only for what needs none.
 	var state: CharacterState = _student(12, 24, 31)
 	state.skills.set_learned_progress(&"sword", 160) # TEST-ONLY: a lesson short of 13
+	state.recovery.water = 400
+	state.recovery.food = 400
 	var by: Dictionary = {}
 	for resting: LessonTrial.Rests in [LessonTrial.Rests.SURE, LessonTrial.Rests.LIKELY]:
 		for target: int in [13, 20]:
@@ -597,6 +724,13 @@ func _test_trial_without_rest() -> void:
 	var sure: LearnEstimate = by[[LessonTrial.Rests.SURE, 20]]
 	_check(near.exact and near.lessons == 1 and near.level == 13 and not near.tired, "likely rests, none needed: the run's own")
 	_check(not far.exact and sure.exact and far.lessons == sure.lessons and far.level == 20 and far.minutes == sure.minutes and far.minutes > 0 and not far.tired, "likely rests, some needed: the same numbers, said as likely: %d lessons" % far.lessons)
+	# With little to drink the levels it lasts for, whole ones, and what is left is not half a level.
+	state.recovery.water = 30
+	var parched := LessonTrial.new(state, catalog, _policies(false), null, _context)
+	parched.resting = LessonTrial.Rests.LIKELY
+	var dry: LearnEstimate = LearnEstimate.by_trial(state, parched, &"sword", 20, 2000, pacing, true)
+	_check(dry.level > 13 and dry.level < 20 and parched.missed == LessonTrial.Miss.THIRSTY and parched.student.skills.learned_progress(&"sword") == 0 and dry.lessons < far.lessons and parched.ledger.supplies() > 0, "thirty draughts: to %d and no further, %d of them left" % [dry.level, parched.ledger.supplies()])
+	state.recovery.water = 400
 	# Where the run does not end rested, or the day stands still (no time told), the same.
 	var still: PacingDefinition = pacing.copy().with_day_length(0).with_teaching(true, true, true, false)
 	var unsure := LessonTrial.new(state, catalog, _policies(false), null, _context)
@@ -619,11 +753,16 @@ func _test_practice_without_rest() -> void:
 	state.recovery.inner_force.maximum = 600
 	state.recovery.inner_force.current = 600
 	var rested: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing)
-	var ample: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing, -1, false, Vector2i(1000000, 1000000))
+	var strong: CharacterState = state.stand_in()
+	for resource: CharacterResourceState in [strong.vitality, strong.spirit]:
+		resource.maximum = 1000000
+		resource.effective = 1000000
+		resource.current = 1000000
+	var ample: PracticeEstimate = PracticeEstimate.of(strong, &"unarmed", 14, policy, 100, pacing, PracticeEstimate.Rests.NONE)
 	_check(rested.level == 14 and ample.level == 14 and ample.count == rested.count and not ample.tired and ample.minutes == 0 and rested.minutes > 0, "气 enough: the same practices, and no time: %d" % ample.count)
 	@warning_ignore("integer_division")
 	var paid: int = (100 - policy.required_vitality) / policy.vitality_cost + 1
-	var short: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing, -1, false, Vector2i(100, 100))
+	var short: PracticeEstimate = PracticeEstimate.of(state, &"unarmed", 14, policy, 100, pacing, PracticeEstimate.Rests.NONE)
 	_check(paid < rested.count and short.tired and short.count == paid and short.level < 14 and short.short_of.is_empty() and short.minutes == 0, "气 100: %d practices of %d, to %d, and it stops there" % [short.count, rested.count, short.level])
 	# The practices themselves, one by one.
 	var taken: int = 0
@@ -651,6 +790,16 @@ func _student(level: int, intelligence: int, spirituality: int) -> CharacterStat
 	if level > 0:
 		student.skills.set_raw_level(&"sword", level)
 	return student
+
+
+## The rests of `state` with water enough and nothing to eat.
+func _hungry(state: CharacterState, pacing: PacingDefinition) -> RestLedger:
+	var hungry: CharacterState = state.stand_in()
+	hungry.recovery.water = 5000
+	hungry.recovery.food = 0
+	var ledger: RestLedger = RestLedger.of(hungry, pacing)
+	ledger.on_own_board(hungry)
+	return ledger
 
 
 func _refill(student: CharacterState) -> void:

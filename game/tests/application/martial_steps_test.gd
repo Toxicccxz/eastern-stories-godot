@@ -18,6 +18,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_another_force_on()
 	_no_inner_art_to_learn()
 	_what_is_in_the_way()
+	_short_of_a_level()
 	_never_for_him()
 	_a_teacher_away()
 	_the_use_not_learned()
@@ -152,6 +153,8 @@ func _about(chart: MartialChart, step: MartialSteps.Step) -> MartialChart.Entry:
 func _refusal_now(state: CharacterState, chart: MartialChart, step: MartialSteps.Step, worn: Array[StringName]) -> String:
 	if step.line == MartialSteps.STEP_POTENTIAL:
 		return "" if state.progression.potential_spent < state.progression.potential else "潜能"
+	if step.line == MartialSteps.STEP_POTENTIAL_SHORT:
+		return "" if _pays_a_level(state, chart, worn, step.values.skill) else "潜能不够一整级"
 	var item: MartialChart.Entry = _about(chart, step)
 	if item == null:
 		return ""
@@ -172,6 +175,20 @@ func _refusal_now(state: CharacterState, chart: MartialChart, step: MartialSteps
 		if asked.failure_reason != LearnResult.FailureReason.NONE:
 			return "learn.c"
 	return ""
+
+
+## 只学整级: the potential left pays the next whole level of the chart's skill named `skill`, by the
+## lessons one of its teachers gives.
+func _pays_a_level(state: CharacterState, chart: MartialChart, worn: Array[StringName], skill: String) -> bool:
+	var rules: SkillLearnPolicyRegistry = MartialSteps.lesson_rules(_catalog().pacing())
+	for item: MartialChart.Entry in chart.entries():
+		if item.name != skill:
+			continue
+		for teacher: StringName in item.teachers:
+			var lesson := func(asked: StringName) -> TeachingContext: return NpcTeacher.at_hand(_catalog().npc(teacher), asked, worn)
+			if LessonTrial.new(state, _catalog(), rules, null, lesson).take_level(item.id) > 0:
+				return true
+	return false
 
 
 ## What the player would do about it: another thing in hand, more fights. False when there is nothing.
@@ -342,6 +359,35 @@ func _what_is_in_the_way() -> void:
 	_check(steps.any(func(s: MartialSteps.Step) -> bool: return s.ready and s.line == MartialSteps.STEP_LEARN_BASIC and s.key == "skill:unarmed"), "with it the lesson is there: %s" % [_told(steps)])
 
 
+## 只学整级 (DECISIONS): lessons are sold by the whole level, so a potential that is not used up may
+## still pay none: a lesson in such a skill is not a step to take now. What needs no potential goes
+## first (打坐), and where nothing does, one line says where potential comes from.
+func _short_of_a_level() -> void:
+	var state: CharacterState = disciple(_catalog().npc(LIU), CharacterState.GENDER_MALE)
+	state.progression.combat_experience = 1000
+	for skill_id: StringName in [&"sword", &"force", &"fonxanforce"]:
+		state.skills.set_raw_level(skill_id, 3)
+	state.skills.map_skill(&"force", &"fonxanforce")
+	var chart := MartialChart.of(state, _catalog())
+	_check(CultivationService.exercise_cap(state) < 50 and state.recovery.inner_force.maximum < CultivationService.exercise_cap(state), "both 内功 at 3: sitting has room, and stops short of 50 (%d)" % CultivationService.exercise_cap(state))
+	var steps: Array[MartialSteps.Step] = chart.next_steps(1)
+	_check(steps[0].ready and steps[0].told() == "向柳淳风请教基本内功：封山剑法要内力上限 50", "the potential pays: the lesson is the step (%s)" % [_told(steps)])
+	state.progression.potential = state.progression.potential_spent + 1
+	steps = chart.next_steps(1)
+	_check(steps[0].ready and steps[0].told() == "打坐：封山剑法要内力上限 50", "it pays no whole level of the 内功: sitting is (%s)" % [_told(steps)])
+	var about: MartialSteps.Step = MartialSteps.about(chart, state, _catalog(), &"fonxansword", [], [], true)
+	_check(about != null and about.ready and about.told() == "打坐：封山剑法要内力上限 50", "and so for one who points at 封山剑法: %s" % ("" if about == null else about.told()))
+	# Every lesson out of reach, nothing else to do: one line, and where potential comes from.
+	for item: MartialChart.Entry in chart.entries():
+		if item.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL]:
+			state.skills.set_raw_level(item.id, 3)
+	state.recovery.inner_force.maximum = CultivationService.exercise_cap(state)
+	chart = MartialChart.of(state, _catalog())
+	steps = chart.next_steps(9)
+	_check(not steps.is_empty() and steps.all(func(s: MartialSteps.Step) -> bool: return not s.line.begins_with("向{teacher}请教")) and steps.any(func(s: MartialSteps.Step) -> bool: return not s.ready and s.told() == "切磋、办差都能得潜能：攒够一整级，再去请教%s" % s.values.skill), "no lesson is told, and the potential is: %s" % [_told(steps)])
+	_check(steps.filter(func(s: MartialSteps.Step) -> bool: return s.line == MartialSteps.STEP_POTENTIAL_SHORT).size() == 1, "once: %s" % [_told(steps)])
+
+
 ## 柔虹指 is for women: a man is never told to ask for it.
 func _never_for_him() -> void:
 	for school: Array in schools():
@@ -405,7 +451,7 @@ func _every_line_reads() -> void:
 	var templates: Array[String] = [
 		MartialSteps.STEP_ENABLE, MartialSteps.STEP_ENABLE_WHY, MartialSteps.STEP_PRACTICE, MartialSteps.STEP_PRACTICE_WHY,
 		MartialSteps.STEP_LEARN_NEW, MartialSteps.STEP_LEARN_WHY, MartialSteps.STEP_LEARN_BASIC, MartialSteps.STEP_EXERCISE,
-		MartialSteps.STEP_EXERCISE_WHY, MartialSteps.STEP_MEDITATE_WHY, MartialSteps.STEP_FORCE_BOTTLENECK, MartialSteps.STEP_NO_FORCE, MartialSteps.STEP_POTENTIAL,
+		MartialSteps.STEP_EXERCISE_WHY, MartialSteps.STEP_MEDITATE_WHY, MartialSteps.STEP_FORCE_BOTTLENECK, MartialSteps.STEP_NO_FORCE, MartialSteps.STEP_POTENTIAL, MartialSteps.STEP_POTENTIAL_SHORT,
 		MartialSteps.STEP_EXPERIENCE, MartialSteps.STEP_LACKS,
 	]
 	var reasons: Array[String] = [MartialSteps.WHY_FORCE, MartialSteps.WHY_MANA, MartialSteps.WHY_BOTTLENECK, MartialSteps.WHY_LEVEL, MartialSteps.WHY_HIGHER, MartialSteps.WHY_PAIR, MartialSteps.WHY_PAIR_SWITCH, MartialSteps.WHY_ENABLE]

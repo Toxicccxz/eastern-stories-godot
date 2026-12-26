@@ -603,7 +603,8 @@ func _open_page(title: String, content: Control, valid: Callable) -> void:
 		_page_foot = content.call(&"page_foot") as Control
 		if _page_foot != null:
 			_page_foot.reparent(_host.foot_mount(), false)
-	_host.show_page(page_heading(title, _title))
+	# A page that keeps itself within the paper says so (page_scrolls(): a master's tiles).
+	_host.show_page(page_heading(title, _title), not content.has_method(&"page_scrolls") or bool(content.call(&"page_scrolls")))
 	# 关闭 (B) goes back to 查看 first.
 	close_button.text = "返回"
 	ui.panel_opened()
@@ -635,6 +636,12 @@ func close_panel(restore: bool = true) -> void:
 
 ## The popup's page closes: its 查看 shows again, the focus on the row that opened the page.
 ## The page of a place that does one thing is all its popup shows: the popup closes with it.
+## The page on the popup's paper stands as its newcomer hint tells it. A page says otherwise with
+## page_tip_due() (a master's 请教 page that teaches the player nothing).
+func page_tip_due() -> bool:
+	return not is_instance_valid(_page) or not _page.has_method(&"page_tip_due") or bool(_page.call(&"page_tip_due"))
+
+
 func close_page(restore: bool = true) -> void:
 	if _page == null:
 		return

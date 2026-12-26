@@ -168,12 +168,13 @@ func _init(
 ## What a stand-in owns for itself (stand_in()): what a lesson and what follows from it write
 ## (learn.c: gin, learned_points, the skill; skill_improved(): an attribute; enable.c: the mapping
 ## and the 内力, 灵力 or 法力 it resets).
-const STAND_IN_OWN: Array[StringName] = [&"attributes", &"essence", &"skills", &"progression", &"recovery"]
+const STAND_IN_OWN: Array[StringName] = [&"attributes", &"essence", &"vitality", &"spirit", &"skills", &"progression", &"recovery"]
 
 
 ## Native (请教一页 一; DECISIONS「请教的价钱是准的」): this character once more, to try on what a
 ## rule would do without doing it (LessonTrial: lessons taken on it say what they cost). Its
-## attributes, 精, skills, progression and recovery are its own; everything else is this
+## attributes, 精, 气, 神, skills, progression and recovery are its own (a run reckoned on it
+## stands as its steps and rests would leave it: RestLedger.put_on()); everything else is this
 ## character's own (every member, whatever is added later), read by what is tried, never written.
 func stand_in() -> CharacterState:
 	var other := CharacterState.new()
@@ -182,6 +183,8 @@ func stand_in() -> CharacterState:
 			other.set(property["name"], get(property["name"]))
 	other.attributes = attributes.copy()
 	other.essence = essence.copy()
+	other.vitality = vitality.copy()
+	other.spirit = spirit.copy()
 	other.skills = skills.copy()
 	other.progression = progression.copy()
 	other.recovery = recovery.copy()

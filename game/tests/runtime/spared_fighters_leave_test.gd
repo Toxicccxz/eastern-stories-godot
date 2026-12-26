@@ -97,6 +97,9 @@ const WARD: Dictionary = {
 	"card": &"native.npc.niling_jailer_ward", "item": &"native:niling/cell_key", "bars": &"niling.cell_huo", "not_in_mood": "drunk",
 }
 
+## Longer than any part lasts: the pause before one's next stroll (`_run`).
+const NO_STROLL_MS: int = 1_000_000_000
+
 var _count: int = 0
 var _failures: Array[String] = []
 
@@ -139,16 +142,25 @@ func run_parting(tree: SceneTree) -> Dictionary[String, Variant]:
 	])
 
 
-## Each part in a world of its own, asked 了结 / 放过 as the shipped game asks.
+## Each part in a world of its own, asked 了结 / 放过 as the shipped game asks. Nobody strolls
+## (DECISIONS「街上的人会动」): the parts pass world time by hand and stop it for their walks, and one
+## stopped half-way through a stroll can stand across the only way there is (the 老农 in the five
+## cells between 老松岭南坡's road and its terraces). The rest of what people do is as shipped.
 func _run(tree: SceneTree, parts: Array[Callable]) -> Dictionary[String, Variant]:
 	var before: int = BattlePace.after_knockout
 	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
+	var idle: NpcIdleTuning = GameContent.catalog().pacing().npc_idle
+	var pauses: Vector2i = Vector2i(idle.pause_min_ms, idle.pause_max_ms)
+	idle.pause_min_ms = NO_STROLL_MS # TEST-ONLY, put back below
+	idle.pause_max_ms = NO_STROLL_MS
 	for part: Callable in parts:
 		var session: WorldSessionController = await _session(tree)
 		await part.call(tree, session)
 		_fight_out(session)
 		session.free()
 		await tree.process_frame
+	idle.pause_min_ms = pauses.x
+	idle.pause_max_ms = pauses.y
 	BattlePace.after_knockout = before
 	return {"assertions": _count, "failures": _failures.duplicate()}
 

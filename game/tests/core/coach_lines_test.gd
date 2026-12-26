@@ -79,6 +79,23 @@ func _test_fare_and_time() -> void:
 	for minutes: int in [20, 30, 60, 90, 120, 150, 270, 360]:
 		said.append(CoachLines.duration_text(minutes))
 	_check(said == ["一盏茶的工夫", "半个时辰", "半个时辰", "一个时辰", "一个时辰", "一个半时辰", "两个半时辰", "三个时辰"], "the road's time as said: %s" % [said])
+	said = []
+	for minutes: int in [2820, 2879, 2880, 3300, 3700, 4320, 20160, 20800]:
+		said.append(CoachLines.duration_text(minutes))
+	_check(said == ["二十三个半时辰", "二十四个时辰", "两天", "两天半", "两天半", "三天", "十四天", "十四天半"], "from two days on a stretch is told in days: %s" % [said])
+	# One 时辰 is a message of its own, so a language says its singular ("1 double-hour"); the
+	# counted ones fill theirs. TEST-ONLY: a language of two messages (no shipped one is "eo").
+	var words := Translation.new()
+	words.locale = "eo"
+	words.add_message("一个时辰", "ONE")
+	words.add_message("{count}个时辰", "{count} MANY")
+	TranslationServer.add_translation(words)
+	var shown: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("eo")
+	var counted: Array[String] = [CoachLines.duration_text(120), CoachLines.duration_text(240), CoachLines.duration_text(360)]
+	TranslationServer.set_locale(shown)
+	TranslationServer.remove_translation(words)
+	_check(counted == ["ONE", "2 MANY", "3 MANY"], "one 时辰 in the singular's own words: %s" % [counted])
 
 
 func _test_knobs() -> void:

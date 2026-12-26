@@ -406,15 +406,12 @@ func _test_cultivation(_tree: SceneTree, session: WorldSessionController) -> voi
 	var page: MartialArtsPage = hud.martial_arts_page()
 	page.refresh()
 	_check(page.mana_text.text == "法力 0 / 100" and page.atman_text.text == "灵力 0 / 100", "the page shows 法力 and 灵力")
-	page.meditate_amount.value = 30
-	page.meditate_button.pressed.emit()
+	session.martial_arts().meditate(30)
 	_check(state.recovery.mana.current == 3 and state.spirit.current == state.spirit.maximum - 30 and session.martial_arts().last_lines[0].text == "你盘膝而坐，静坐冥思了一会儿。", "冥思 30 sen: 30 * (0 + 30) / 300 = 3 mana")
-	page.respirate_amount.value = 30
-	page.respirate_button.pressed.emit()
+	session.martial_arts().respirate(30)
 	_check(state.recovery.atman.current == 3 and session.martial_arts().last_lines[0].text == "你闭上眼睛开始打坐。", "修行 30 gin: 3 atman")
-	page.meditate_amount.value = 10
 	state.spirit.current = 5
-	page.meditate_button.pressed.emit()
+	session.martial_arts().meditate(10)
 	_check(session.martial_arts().last_lines[0].text == "你现在精神太差了，进行冥思将会迷失，永远醒不过来！", "too little sen: meditate.c's warning")
 	hud.dismiss_current_panel()
 	hud.open_character()
@@ -422,8 +419,7 @@ func _test_cultivation(_tree: SceneTree, session: WorldSessionController) -> voi
 	# meditate.c: past twice the maximum with no spells to carry it, the bottleneck: mana back to its maximum.
 	state.recovery.mana = CharacterInternalResourceState.new(0, 0) # TEST-ONLY
 	state.spirit.current = state.spirit.maximum
-	page.meditate_amount.value = 30
-	page.meditate_button.pressed.emit()
+	session.martial_arts().meditate(30)
 	_check(state.recovery.mana.current == 0 and session.martial_arts().last_lines[1].text.begins_with("当你的法力增加的瞬间"), "no spells: the bottleneck at once (max_mana 0 >= spells * 10)")
 	hud.dismiss_current_panel()
 

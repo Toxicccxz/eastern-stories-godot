@@ -7,6 +7,8 @@ extends RefCounted
 ## leads far beyond the player; the 任务 page keeps the guide under 进行中 with 指路; 打坐 that cannot be
 ## done is greyed with its reason.
 
+const LOCK_STEP: String = "在柳淳风的请教页上指一下封山剑法的锁，按「打坐到 50」。"
+
 var _count: int = 0
 var _failures: Array[String] = []
 
@@ -15,6 +17,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_list()
 	_test_sword_by_the_hand()
 	_test_other_school()
+	_test_plate_by_name()
 	var session: WorldSessionController = await _session(tree)
 	await _test_out_of_the_south_gate(tree, session)
 	await _test_danger(tree, session)
@@ -52,29 +55,34 @@ func _test_list() -> void:
 	state.marks["店小二谢过"] = 1
 	_check(_asked(state) == "去淳风武馆拜柳淳风为师。", "on to the 武馆: " + _asked(state))
 	state.family.family_id = &"family.fonxan"
-	_check(_asked(state) == "向柳淳风请教基本剑法。", "the first lesson: " + _asked(state))
+	_check(_asked(state) == "向柳淳风请教：按「请师父安排」。", "the first lessons: " + _asked(state))
+	# 请教一页 二 (DECISIONS「师父的安排」): one press takes the sword and both 内功 with it; one of
+	# them learned by itself is not that press yet.
 	state.skills.set_raw_level(&"sword", 1)
+	_check(_asked(state) == "向柳淳风请教：按「请师父安排」。", "基本剑法 by itself is not his arrangement: " + _asked(state))
+	state.skills.set_raw_level(&"force", 1)
+	state.skills.set_raw_level(&"fonxanforce", 1)
+	# TEST-ONLY: as learning it beside him does (DECISIONS「学会就用上」).
+	state.skills.map_skill(&"force", &"fonxanforce")
 	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "where a sword is: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "a first bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
-	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "打坐's two arts before 打坐: " + _asked(state))
-	state.skills.set_raw_level(&"force", 1)
-	_check(_asked(state) == "向柳淳风请教基本内功和封山派内功。", "one of them is not enough: " + _asked(state))
-	state.skills.set_raw_level(&"fonxanforce", 1)
-	_check(_asked(state) == "到武学页点开「封山派内功」，把它激发为内功。", "then to enable it: " + _asked(state))
-	state.skills.map_skill(&"force", &"fonxanforce")
-	_check(_asked(state) == "到武学页打坐，把内力练到 10。" and CultivationService.exercise_cap(state) >= 10, "打坐 can reach 10 now: %s %d" % [_asked(state), CultivationService.exercise_cap(state)])
-	state.recovery.inner_force.maximum = 10
-	_check(_asked(state) == "把基本内功请教到 3 级，再打坐到内力 25。", "25: " + _asked(state))
+	# 请教一页 三: the rest is pressed beside 柳淳风. The bout that was won pays the 实战经验 his next
+	# arrangement asks for: level 4 of both 内功, which his first left at 3.
 	state.skills.set_raw_level(&"force", 3)
-	_check(CultivationService.exercise_cap(state) >= 25, "with 基本内功 3 the bottleneck is past 25: %d" % CultivationService.exercise_cap(state))
-	state.recovery.inner_force.maximum = 25
-	_check(_asked(state).begins_with("把基本内功请教到 5 级，再打坐到内力 50。"), "50: " + _asked(state))
-	state.skills.set_raw_level(&"force", 5)
-	_check(CultivationService.exercise_cap(state) >= 50, "with 基本内功 5 past 50: %d" % CultivationService.exercise_cap(state))
+	state.skills.set_raw_level(&"fonxanforce", 3)
+	var again: String = "再请柳淳风安排一次：实战经验多了，武功能再上一层。"
+	var fresh := CharacterState.new()
+	_check(MilestoneRewards.award(fresh, GameContent.catalog().progression(), ProgressionRules.Kind.SPAR, 0, true) != null and fresh.progression.combat_experience >= LearnService.required_combat_experience(3) and LearnService.required_combat_experience(3) > 0, "the bout pays level 4: %d of %d" % [fresh.progression.combat_experience, LearnService.required_combat_experience(3)])
+	_check(_asked(state) == again and CultivationService.exercise_cap(state) < 50, "50 wants another arrangement first (the bottleneck now: %d): %s" % [CultivationService.exercise_cap(state), _asked(state)])
+	state.recovery.inner_force.maximum = CultivationService.exercise_cap(state)
+	_check(_asked(state) == again, "sat as far as that goes, the same: " + _asked(state))
+	state.skills.set_raw_level(&"force", 4)
+	state.skills.set_raw_level(&"fonxanforce", 4)
+	_check(_asked(state) == LOCK_STEP and CultivationService.exercise_cap(state) >= 50, "with both at 4 the lock's own plate goes to 50 (%d): %s" % [CultivationService.exercise_cap(state), _asked(state)])
 	state.recovery.inner_force.maximum = 50
-	_check(_asked(state) == "向柳淳风请教封山剑法；教练场的木人也等着你。", "the 封山剑法: " + _asked(state))
+	_check(_asked(state) == "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人和李教头都等着你。", "the 封山剑法: " + _asked(state))
 	# What it asks for holds: the art's own rules let this player learn it.
 	var policies := SkillLearnPolicyRegistry.new()
 	policies.register_known_legacy_policies()
@@ -100,14 +108,28 @@ func _test_sword_by_the_hand() -> void:
 	state.marks["客栈老鼠"] = 1
 	state.marks["店小二谢过"] = 1
 	state.family.family_id = &"family.fonxan"
-	state.skills.set_raw_level(&"sword", 1)
+	for skill_id: StringName in [&"sword", &"force", &"fonxanforce"]:
+		state.skills.set_raw_level(skill_id, 1)
 	state.skills.set_raw_level(&"fonxansword", 1) # TEST-ONLY: the art before the sword
 	_check(_asked(state) == "去教练场北边的兵器储藏室拿把竹剑，装备在手里。", "封山剑法 known, the hand empty: the sword is still asked for: " + _asked(state))
 	state.equipment.wield(EquippedWeaponRef.new(&"t.sword", GameContent.catalog().item(&"es2:d/snow/obj/bamboo_sword").weapon_definition()), false)
 	_check(_asked(state) == "去武馆和弟子切磋一场，胜了算。", "in the hand: on to the bout: " + _asked(state))
 	state.milestones["spar/snow.npc.trainee"] = 1
 	state.equipment.unwield(&"t.sword")
-	_check(state.equipment.primary_weapon() == null and _asked(state) == "向柳淳风请教基本内功和封山派内功。", "the bout over, the hand empty again: not asked twice: " + _asked(state))
+	_check(state.equipment.primary_weapon() == null and _asked(state).begins_with("再请柳淳风安排一次"), "the bout over, the hand empty again: not asked twice: " + _asked(state))
+
+
+## The step that sends the player to the lock calls its plate what the plate itself says, in every
+## language, and 封山剑法 what the tile is called.
+func _test_plate_by_name() -> void:
+	var language := LocalizationService.new()
+	for shown: LanguageDefinition in language.catalog().languages():
+		_check(language.apply(shown.code), "%s applies" % shown.code)
+		var step: String = TranslationServer.translate(LOCK_STEP)
+		var plate: String = CultivationLines.plate(TrainingRun.Kind.EXERCISE, 50)
+		_check(shown.code == "zh_CN" or step != LOCK_STEP, "%s: the step is translated" % shown.code)
+		_check(step.contains(plate) and plate.contains("50"), "%s: the plate by its own words: 「%s」 in %s" % [shown.code, plate, step])
+	language.release()
 
 
 ## A member of another school is not sent to 封山's lessons.
@@ -251,17 +273,17 @@ func _test_sitting(tree: SceneTree, session: WorldSessionController) -> void:
 	ui.open_martial_arts()
 	await tree.process_frame
 	var page: MartialArtsPage = ui.martial_arts_page()
-	page.refresh()
-	_check(page.exercise_button.disabled and page.exercise_run_button.disabled and page.force_cap_text.text == "先向师父学一门内功心法，激发了才能打坐。", "no 内功 at all: " + page.force_cap_text.text)
+	var sitting: MartialPlate = TestArts.sitting(page)
+	_check(TestArts.dark(sitting) and sitting.note.text == "先向师父学一门内功心法，激发了才能打坐。", "no 内功 at all: " + TestArts.words(sitting))
 	state.skills.set_raw_level(&"fonxanforce", 1)
 	page.refresh()
-	_check(page.exercise_button.disabled and page.force_cap_text.text == "先学会基本内功，打坐才长得了内力。", "no 基本内功, without which enable.c takes none: " + page.force_cap_text.text)
+	_check(TestArts.dark(sitting) and sitting.note.text == "先学会基本内功，打坐才长得了内力。", "no 基本内功, without which enable.c takes none: " + TestArts.words(sitting))
 	state.skills.set_raw_level(&"force", 1)
 	page.refresh()
-	_check(page.exercise_button.disabled and page.force_cap_text.text == "先把封山派内功激发为内功，才能打坐。" and page.exercise_button.tooltip_text == page.force_cap_text.text, "known, not enabled: " + page.force_cap_text.text)
+	_check(TestArts.dark(sitting) and sitting.note.text == "先把封山派内功激发为内功，才能打坐。", "known, not enabled: " + TestArts.words(sitting))
 	state.skills.map_skill(&"force", &"fonxanforce")
 	page.refresh()
-	_check(not page.exercise_button.disabled and not page.exercise_run_button.disabled and page.force_cap_text.text == "最大内力可练到 10" and page.exercise_button.tooltip_text.is_empty(), "now it can: " + page.force_cap_text.text)
+	_check(TestArts.lit(sitting) and sitting.plate.text == "打坐到 10" and sitting.note.text.begins_with("到 10 是瓶颈，再往上先提高基本内功"), "now it can: " + TestArts.words(sitting))
 	for skill_id: StringName in [&"force", &"fonxanforce"]:
 		state.skills.remove_skill(skill_id)
 	state.skills.unmap_skill(&"force")

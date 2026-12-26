@@ -23,7 +23,7 @@ extends ExpPacingSim
 ##   lessons, through PlayerMartialArts; the potential goes to the five skills practice cannot raise.
 ##   Off: lessons to all seven in turn, the character the curve was first set by.
 ## - 打坐: through PlayerMartialArts (pacing's player_exercise_gain) to `force_percent` of exercise.c's
-##   bottleneck, 30 气 a time as the 武学 page's default.
+##   bottleneck, each sitting's 气 the game's own pick (DECISIONS「打坐的气由游戏挑」; 30 a time before).
 ## - Time: as TrainingRun runs it (a step holds world time: its 150 ms are counted in the report).
 ##   A 请教 run stops before a step that would waste 精 and at each level gained; an 打坐 run when
 ##   气 or the 70% of 精 / 神 it needs runs short. At each stop the player
@@ -48,7 +48,7 @@ const SKILLS: Array[StringName] = [&"sword", &"fonxansword", &"parry", &"dodge",
 const ENABLES: Dictionary[StringName, StringName] = {&"sword": &"fonxansword", &"parry": &"fonxansword", &"dodge": &"chaos-steps", &"force": &"fonxanforce"}
 ## What 自学 takes past the teacher (selflearn.c: basic skills from raw 40).
 const SELF_SKILLS: Array[StringName] = [&"force"]
-const EXERCISE_KEE: int = 30
+
 ## Real seconds the player spends at each stop of a run: pressing 歇到回满, then the run again when
 ## the rest ends (an estimate: two presses with the focus already on the button).
 const STOP_SECONDS: float = 2.0
@@ -265,7 +265,7 @@ func _self_learn_one(skill_id: StringName) -> bool:
 	return result.completion in [SelfLearningResult.Completion.PROGRESSED, SelfLearningResult.Completion.LEVEL_INCREASED]
 
 
-## 打坐 30 气 a time to `force_percent` of the bottleneck ("练到 N 再停").
+## 打坐 to `force_percent` of the bottleneck, each sitting's 气 the game's pick.
 func _exercise() -> void:
 	var arts: PlayerMartialArts = session.martial_arts()
 	var s: CharacterState = state()
@@ -276,27 +276,27 @@ func _exercise() -> void:
 	var pressed: bool = false
 	while s.recovery.inner_force.maximum < target and guard < 2000000:
 		guard += 1
-		var preview: CultivationResult = arts.preview_cultivation(TrainingRun.Kind.EXERCISE, EXERCISE_KEE)
-		if preview == null:
+		var offer: CultivationOffer = arts.cultivation_offer(TrainingRun.Kind.EXERCISE)
+		if offer == null:
 			return
-		if preview.failure_reason in [CultivationResult.FailureReason.IN_COMBAT, CultivationResult.FailureReason.FORCE_STYLE_NOT_ENABLED]:
-			push_error("growth sim: 打坐 refused (%s)" % CultivationResult.FailureReason.find_key(preview.failure_reason))
+		offer.rests = true
+		var amount: int = offer.pick(target)
+		if amount in [CultivationOffer.DONE, CultivationOffer.SPENT]:
 			return
-		if preview.failure_reason != CultivationResult.FailureReason.NONE:
+		var result: CultivationResult = null if amount == CultivationOffer.REST else arts.exercise(amount, true)
+		if result != null and result.failure_reason in [CultivationResult.FailureReason.IN_COMBAT, CultivationResult.FailureReason.FORCE_STYLE_NOT_ENABLED]:
+			push_error("growth sim: 打坐 refused (%s)" % CultivationResult.FailureReason.find_key(result.failure_reason))
+			return
+		if result == null or not result.success:
 			# 气 short, or 精 / 神 under the 70% 打坐 needs: rest.
 			if refused_after_rest > 1:
-				push_error("growth sim: 打坐 still refused after a rest (%s)" % CultivationResult.FailureReason.find_key(preview.failure_reason))
+				push_error("growth sim: 打坐 still refused after a rest")
 				return
 			refused_after_rest += 1
 			exercise_stops += 1
 			exercise_rest += await _rest_counting(&"exercise")
 			continue
 		refused_after_rest = 0
-		if preview.completion == CultivationResult.Completion.NO_GAIN:
-			return
-		if preview.completion == CultivationResult.Completion.SKILL_CAP_REACHED and preview.internal_after <= preview.internal_before:
-			return
-		arts.exercise(EXERCISE_KEE, true)
 		exercises += 1
 		if not pressed:
 			pressed = true

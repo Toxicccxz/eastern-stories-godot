@@ -887,6 +887,11 @@ func interaction_open() -> bool:
 	return _presentation_layout.hosting() and _presentation_layout._frame_content == interaction_panel
 
 
+## The popup's page stands as its newcomer hint tells it (SharedGameplayLayout.page_tip_due()).
+func page_tip_due() -> bool:
+	return _presentation_layout.page_tip_due()
+
+
 ## World time stands still while the popup shows, its pages too (owner, 2026-10-17): what
 ## needs it (an NPC's answer, a story told, a theft's moment) comes after the popup closes,
 ## which every act that starts one does.

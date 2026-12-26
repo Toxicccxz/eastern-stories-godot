@@ -62,13 +62,21 @@ static func of(state: CharacterState, skill_id: StringName, cost: int, target: i
 ## taken on a stand-in (`trial`, fresh: LessonTrial), which draw nothing, so the level and the
 ## potential are what the run comes to. Where the run ends rested (pacing training_ends_rested)
 ## the time is all its rests', the last one too (RestLedger).
-static func by_trial(state: CharacterState, trial: LessonTrial, skill_id: StringName, target: int, budget: int, pacing: PacingDefinition) -> LearnEstimate:
+## `whole` (请教一页 二; DECISIONS「只学整级」): whole levels only (LessonTrial.take_level()).
+static func by_trial(state: CharacterState, trial: LessonTrial, skill_id: StringName, target: int, budget: int, pacing: PacingDefinition, whole: bool = false) -> LearnEstimate:
 	var estimate := LearnEstimate.new()
 	var unrested: bool = trial.resting == LessonTrial.Rests.NONE
-	if not unrested:
-		# The rests on the way are counted whether or not the run ends with one.
-		trial.ledger = RestLedger.of(state, pacing)
-	estimate.lessons = trial.take_to(skill_id, target, budget)
+	# The rests on the way are counted whether or not the run ends with one.
+	trial.ledger = trial.ledger_of(state, pacing)
+	if whole:
+		# 只学整级: a level is taken where the potential pays for all of it.
+		while trial.student.skills.raw_level(skill_id) < target:
+			var given: int = trial.take_level(skill_id, budget - estimate.lessons if budget >= 0 else -1)
+			if given <= 0:
+				break
+			estimate.lessons += given
+	else:
+		estimate.lessons = trial.take_to(skill_id, target, budget)
 	estimate.level = trial.student.skills.raw_level(skill_id)
 	if unrested:
 		# No rest on the way nor at the end: the lessons the 精 at hand pays, and no time.

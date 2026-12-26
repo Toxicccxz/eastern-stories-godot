@@ -294,16 +294,16 @@ func _test_practice_spot() -> void:
 ## exercise.c, meditate.c, respirate.c and practice.c keep their formulas: the spot's percent scales
 ## what they give, and 100 is ES2.
 func _test_spot_scales_the_formulas() -> void:
-	var plain: CultivationResult = CultivationService.exercise(_cultivator(), 60, false, 0, true, 1)
-	var at_spot: CultivationResult = CultivationService.exercise(_cultivator(), 60, false, 0, true, 1, 150)
+	var plain: CultivationResult = CultivationService.exercise(_cultivator(), 60, false, 0, 1)
+	var at_spot: CultivationResult = CultivationService.exercise(_cultivator(), 60, false, 0, 1, 150)
 	_eq(plain.calculated_gain > 1, true, "the formula gives something: %d" % plain.calculated_gain)
 	_eq(at_spot.calculated_gain, PracticeSpotDefinition.scaled(plain.calculated_gain, 150), "exercise at a spot: 150%% of %d" % plain.calculated_gain)
-	_eq(CultivationService.exercise(_cultivator(), 60, false, 0, true, 6, 150).calculated_gain, PracticeSpotDefinition.scaled(plain.calculated_gain * 6, 150), "after the pacing multiplier")
-	_eq(CultivationService.exercise(_cultivator(), 60, false, 0, true, 1, 100).calculated_gain, plain.calculated_gain, "100 is ES2")
-	var meditate: CultivationResult = CultivationService.meditate(_cultivator(), 60, false, 0, true)
-	_eq(CultivationService.meditate(_cultivator(), 60, false, 0, true, 150).calculated_gain, PracticeSpotDefinition.scaled(meditate.calculated_gain, 150), "meditate at a spot")
-	var respirate: CultivationResult = CultivationService.respirate(_cultivator(), 60, false, 0, true)
-	_eq(CultivationService.respirate(_cultivator(), 60, false, 0, true, 150).calculated_gain, PracticeSpotDefinition.scaled(respirate.calculated_gain, 150), "respirate at a spot")
+	_eq(CultivationService.exercise(_cultivator(), 60, false, 0, 6, 150).calculated_gain, PracticeSpotDefinition.scaled(plain.calculated_gain * 6, 150), "after the pacing multiplier")
+	_eq(CultivationService.exercise(_cultivator(), 60, false, 0, 1, 100).calculated_gain, plain.calculated_gain, "100 is ES2")
+	var meditate: CultivationResult = CultivationService.meditate(_cultivator(), 60, false)
+	_eq(CultivationService.meditate(_cultivator(), 60, false, 0, 150).calculated_gain, PracticeSpotDefinition.scaled(meditate.calculated_gain, 150), "meditate at a spot")
+	var respirate: CultivationResult = CultivationService.respirate(_cultivator(), 60, false)
+	_eq(CultivationService.respirate(_cultivator(), 60, false, 0, 150).calculated_gain, PracticeSpotDefinition.scaled(respirate.calculated_gain, 150), "respirate at a spot")
 	_eq(meditate.calculated_gain > 1 and respirate.calculated_gain > 1, true, "both give something")
 
 
