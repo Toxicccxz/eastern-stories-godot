@@ -34,10 +34,17 @@ const Scroll := preload("res://ui/world/martial_scroll.gd")
 ## A look's button and the tree's least height: beside the card, and on a short canvas.
 const LOOK_SIZE := Vector2(78, 40)
 const COMPACT_LOOK_SIZE := Vector2(64, 32)
-const CHART_HEIGHT: float = 300.0
+const CHART_HEIGHT: float = 210.0
 ## On the sheet, what an entry is takes this much to what can be done's 1 (two buttons wide).
 const INFO_SHARE: float = 1.5
 const COMPACT_CHART_HEIGHT: float = 120.0
+## 招式排 (DECISIONS「别的界面用同一套画」): the width kept for it beside the chosen entry's line on a
+## short canvas (the longest school's eight tiles).
+const MOVES_WIDTH: float = 500.0
+## The widest the chosen entry's name goes on one line beside them (a few translations' fold).
+const NAME_WIDTH: float = 320.0
+# TRANSLATORS: the 武学 page, under the tree where the chosen skill's moves are shown as pictures: this entry (轻功, 招架, reading …) has no moves of its own.
+const NO_MOVES: String = "没有招式"
 var _scroll := Scroll.new()
 var _looks_title := Label.new()
 
@@ -61,10 +68,10 @@ var card_actions: VBoxContainer
 var drift_panel := DriftSensePanel.new()
 var _tree_rows := VBoxContainer.new()
 ## DECISIONS「小屏菜单排法」: on a short canvas the page shows one thing at a time. The tree takes
-## the whole width with a line about the chosen entry under it (`brief`); 详情, or a press on
-## the chosen entry, lays that entry's card over all of it (the sheet) in two columns: what it
+## the whole width with what is chosen named under it (`brief`, beside its moves); 详情, or a press
+## on the chosen entry, lays that entry's card over all of it (the sheet) in two columns: what it
 ## is (`_card_info`) and what can be done (`_card_acts`).
-var brief: HBoxContainer
+var brief: VBoxContainer
 var brief_name: Label
 var brief_level: Label
 var detail_button: Button
@@ -76,7 +83,14 @@ var _tree_well: PanelContainer
 var _top_row: HBoxContainer
 var _looks_row: HBoxContainer
 var _looks_rule: Control
-var _brief_rule: Control
+## 招式排: the moves of the chosen art as the fight shows them, under the tree (an art without any:
+## the 运功, 神通 or 法术 that hang on it), and what stands there now, judged anew only when that changes.
+var moves := BattleMoveRow.new()
+var _moves_foot := HBoxContainer.new()
+var _moves_rule: Control
+var _moves_key: String = "-"
+## A tile that is an entry of the tree (运功, 神通, 法术): its key there.
+var _tile_entries: Dictionary[StringName, String] = {}
 var _card_info: VBoxContainer
 var _card_acts: VBoxContainer
 var guide_button: Button
@@ -255,30 +269,50 @@ func _init() -> void:
 	chart_scroll.add_child(chart_view)
 	# Recompute after the scroll has finished sorting its children and measuring its bars.
 	chart_scroll.resized.connect(_size_chart, CONNECT_DEFERRED)
-	_brief_rule = Scroll.divider(9)
-	_tree_rows.add_child(_brief_rule)
-	brief = HBoxContainer.new()
+	_moves_rule = Scroll.divider(11)
+	_moves_rule.name = "MovesRule"
+	_moves_rule.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+	_tree_rows.add_child(_moves_rule)
+	_moves_foot.name = "MovesFoot"
+	_moves_foot.add_theme_constant_override("separation", 14)
+	_tree_rows.add_child(_moves_foot)
+	brief = VBoxContainer.new()
 	brief.name = "Brief"
-	brief.add_theme_constant_override("separation", 12)
-	_tree_rows.add_child(brief)
+	brief.alignment = BoxContainer.ALIGNMENT_CENTER
+	brief.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_moves_foot.add_child(brief)
+	# 详情 beside the name, under it where a translation's name leaves no room.
+	var brief_head := HFlowContainer.new()
+	brief_head.name = "BriefHead"
+	brief_head.set_meta(&"own_separation", true)
+	brief_head.add_theme_constant_override("h_separation", 14)
+	brief_head.add_theme_constant_override("v_separation", 0)
+	brief.add_child(brief_head)
 	brief_name = Label.new()
 	brief_name.name = "BriefName"
-	brief_name.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	brief_name.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+	brief_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Scroll.lettering(brief_name, Scroll.PEN, GameTheme.BODY_SIZE)
-	brief.add_child(brief_name)
+	brief_head.add_child(brief_name)
+	# TRANSLATORS: the 武学 page on a small screen: under the tree, beside the chosen entry's name and level; opens that entry's card (what it is, 练习, 打坐 …) over the tree.
+	detail_button = _button(brief_head, "Detail", "详情", BrushLook.Role.MAIN)
+	detail_button.custom_minimum_size = Vector2(80, 32)
+	detail_button.pressed.connect(open_sheet)
 	brief_level = Label.new()
 	brief_level.name = "BriefLevel"
-	brief_level.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	brief_level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	brief_level.clip_text = true
+	brief_level.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	brief_level.max_lines_visible = 2
 	brief_level.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	Scroll.lettering(brief_level, Color("873a1f"), GameTheme.BODY_SIZE)
 	brief.add_child(brief_level)
-	# TRANSLATORS: the 武学 page on a small screen: under the tree, beside the chosen entry's name and level; opens that entry's card (what it is, 练习, 打坐 …) over the tree.
-	detail_button = _button(brief, "Detail", "详情", BrushLook.Role.MAIN)
-	detail_button.custom_minimum_size = Vector2(80, 32)
-	detail_button.pressed.connect(open_sheet)
-	FocusZone.mark(brief, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study})
+	moves.empty = NO_MOVES
+	moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	moves.chosen.connect(_on_tile)
+	moves.resized.connect(_set_foot)
+	_moves_foot.add_child(moves)
+	# Zones (DECISIONS「手柄焦点区」): the tree over it, 研读 under it; the card, or what is chosen, beside.
+	FocusZone.mark(brief, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study, SIDE_RIGHT: moves.entry})
+	FocusZone.mark(moves, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study, SIDE_LEFT: _before_moves, SIDE_RIGHT: _after_moves}, _chosen_node)
 	card = PanelContainer.new()
 	card.name = "Card"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -879,7 +913,9 @@ func _lay_out() -> void:
 	_card_rows.add_theme_constant_override("separation", 18 if sheet else 5)
 	back_button.visible = sheet
 	brief.visible = _compact and not drift_panel.visible
-	_brief_rule.visible = brief.visible
+	moves.centred = not _compact
+	moves.custom_minimum_size.x = MOVES_WIDTH if _compact else 0.0
+	moves.size_flags_stretch_ratio = 0.0 if _compact else 1.0
 	# The looks: over the tree under its heading, or at the end of 下一步's row.
 	var looks_home: Container = _top_row if _compact else _tree_rows
 	if _looks_row.get_parent() != looks_home:
@@ -897,7 +933,8 @@ func _lay_out() -> void:
 	var paper: StyleBox = _tree_well.get_theme_stylebox("panel")
 	paper.content_margin_top = 8 if _compact else 14
 	paper.content_margin_bottom = 8 if _compact else 14
-	_brief_rule.custom_minimum_size.y = 7
+	_moves_rule.custom_minimum_size.y = 7 if _compact else 11
+	_set_foot()
 	var sheet_paper: StyleBox = card.get_theme_stylebox("panel")
 	sheet_paper.content_margin_top = 8 if _compact else 16
 	sheet_paper.content_margin_bottom = 8 if _compact else 16
@@ -911,6 +948,12 @@ func _lay_out() -> void:
 		if home == _card_acts:
 			home.move_child(card_summary, feedback.get_index() if feedback.get_parent() == home else rest_button.get_index())
 	_queue_wire()
+
+
+## The sketch on the tree's paper stands over the moves (their pictures' size comes with the screen).
+func _set_foot() -> void:
+	_tree_well.set_meta(Scroll.FOOT, moves.line_height() + _moves_rule.custom_minimum_size.y)
+	_tree_well.queue_redraw()
 
 
 func _size_chart() -> void:
@@ -945,16 +988,32 @@ func _tree_right() -> Control:
 	return detail_button if _compact and not drift_panel.visible else _into_card()
 
 
-## ↑ from 研读: the chosen entry; on a short canvas what is right over it (详情, or the sheet).
+## ← past the moves: on a short canvas 详情, beside them there.
+func _before_moves() -> Control:
+	return detail_button if _compact else null
+
+
+## → past the moves: the card beside them; on a short canvas they are the last thing.
+func _after_moves() -> Control:
+	return null if _compact else _into_card()
+
+
+## ↑ from 研读: the moves over it, else the chosen entry; on a short canvas 详情, or the sheet.
 func _over_study() -> Control:
-	if not _compact or drift_panel.visible:
+	if drift_panel.visible:
 		return _chosen_node()
+	if not _compact:
+		return moves.entry() if moves.entry() != null else _chosen_node()
 	return _under_looks() if sheet_open() else detail_button
 
 
-## ↓ past the tree: 详情 on a short canvas, else 研读.
+## ↓ past the tree: 详情 on a short canvas, else the chosen art's moves, else 研读.
 func _tree_under() -> Control:
-	return detail_button if _compact and not drift_panel.visible else _first_study()
+	if drift_panel.visible:
+		return _first_study()
+	if _compact:
+		return detail_button
+	return moves.entry() if moves.entry() != null else _first_study()
 
 
 ## The spell's lines: under the level bar; in a long language, while 游识 asks, under its last
@@ -1052,6 +1111,7 @@ func _fill_card() -> void:
 		action_rows[key].visible = key == chosen
 	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
 	_fill_plates(item)
+	_fill_moves(item)
 	detail_button.disabled = item == null
 	reminder_button.visible = item != null and item.kind in [MartialChart.Kind.PERFORM, MartialChart.Kind.EXERT, MartialChart.Kind.CAST] and CombatArtReminder.supports(item.id)
 	if reminder_button.visible:
@@ -1082,7 +1142,9 @@ func _fill_card() -> void:
 		card_level.text = tr("{level} 级 · {rank} · 这一级 {percent}%").format({"level": item.level, "rank": tr(ranks[item.rank_index()]), "percent": percent})
 		card_bar.max_value = maxi(1, item.needed)
 		card_bar.value = mini(item.progress, item.needed)
-	brief_name.text = card_title.text
+	if brief_name.text != card_title.text:
+		brief_name.text = card_title.text
+		brief_name.custom_minimum_size.x = minf(NAME_WIDTH, ceilf(brief_name.get_theme_font(&"font").get_string_size(ShownText.of(brief_name.text), HORIZONTAL_ALIGNMENT_LEFT, -1, brief_name.get_theme_font_size(&"font_size")).x) + 1.0)
 	brief_level.text = card_level.text if leveled else card_kind.text
 	card_lines.text = "\n".join(_card_lines(item, catalog))
 	# A 绝招 or 运功 is told of in its skill's entry (封山剑法's 「封」「点」「逐」「缺」).
@@ -1102,6 +1164,76 @@ func _fill_card() -> void:
 	if not _guide.is_empty():
 		# TRANSLATORS: the 武学谱 card: 指路 to {who}, who teaches the chosen skill.
 		guide_button.text = tr("指路：去找{who}").format({"who": tr(_guide[2])})
+
+
+## 招式排: the moves of the art chosen, or of the one the chosen 绝招 or 运功 hangs on, in the
+## fight's order with its keys; one not learned shows its pictures, dark. An art without moves shows
+## what hangs on it. Laid out only when that changes (the page is filled ten times a second).
+func _fill_moves(item: MartialChart.Entry) -> void:
+	var shown: MartialChart.Entry = item
+	if item != null and MartialChartNode.GROUPS.has(item.kind) and chart.entry(item.parent) != null:
+		shown = chart.entry(item.parent)
+	var state: CharacterState = _session.player_runtime().state if shown != null else null
+	var hung: Array[MartialChart.Entry] = []
+	if shown != null and shown.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL]:
+		for other: MartialChart.Entry in chart.children(shown.key):
+			if MartialChartNode.GROUPS.has(other.kind) and other.status != MartialChart.Status.SEALED:
+				hung.append(other)
+	# (What the pieces say comes from: the art learned and enabled, the moves read, by watching or by
+	# another art learned, what hangs on it, and 阴阳眼's time left.)
+	var key: String = "" if shown == null else "|".join([
+		shown.key, shown.status, shown.mapped_uses.is_empty(), TranslationServer.get_locale(), state.known_moves.hash(),
+		state.skills.raw_skill_ids().filter(func(id: StringName) -> bool: return state.skills.raw_level(id) > 0).hash(),
+		hung.map(func(other: MartialChart.Entry) -> String: return "%s/%d" % [other.key, other.status]),
+		AstralVisionSpell.closing_refund(state, GameContent.catalog())])
+	if key == _moves_key:
+		return
+	_moves_key = key
+	_tile_entries.clear()
+	var pieces: Array[BattleMoveRow.Piece] = []
+	if shown != null and shown.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL]:
+		var catalog: ContentCatalog = GameContent.catalog()
+		var skill: SkillDefinition = catalog.skill(shown.id)
+		if skill != null:
+			# (Anyone strikes with bare hands, 基本拳脚 learned or not.)
+			var owned: bool = shown.status == MartialChart.Status.LEARNED or skill.skill_id == SkillUseIds.UNARMED
+			pieces = BattleMoveRow.moves_of(BattleMoveRow.school_moves(skill, catalog), state, catalog, BattlePictures.shared().basic_of(skill), owned)
+		if pieces.is_empty():
+			for other: MartialChart.Entry in hung:
+				pieces.append(_function_piece(other, catalog))
+				_tile_entries[other.id] = other.key
+	moves.show_pieces(pieces)
+
+
+## A 运功, 神通 or 法术 as a tile: its slip has the words of the fight's own button, and where it comes
+## from or what it waits on when it is not the player's to use.
+func _function_piece(item: MartialChart.Entry, catalog: ContentCatalog) -> BattleMoveRow.Piece:
+	var beats: CombatBeatRules = catalog.pacing().beat_rules()
+	var piece := BattleMoveRow.Piece.new()
+	piece.id = item.id
+	piece.tag = BattleHudPaint.EXERT if item.kind == MartialChart.Kind.EXERT else BattleHudPaint.PERFORM
+	piece.picture = BattlePictures.shared().of_special(MartialChartNode.GROUPS[item.kind], item.id)
+	piece.name = tr(item.name)
+	piece.owned = item.status == MartialChart.Status.LEARNED
+	piece.sub = tr(KIND_NAMES[item.kind])
+	var told: PackedStringArray = []
+	var hint: String = _function_hint(item, catalog)
+	if not hint.is_empty():
+		told.append(hint)
+		# (One the fight has no order for, 疗伤, takes no beats; one not learned does not tell them.)
+		if item.kind == MartialChart.Kind.EXERT and piece.owned:
+			piece.cost = beats.cost_of_action(CombatBeatRules.COST_EXERT)
+			piece.sub = BattleWords.tag_cost(piece.sub, piece.cost)
+	if hint.is_empty() or not piece.owned:
+		told.append_array(_hang_line(item, catalog))
+	piece.text = "\n".join(told)
+	return piece
+
+
+## A tile pressed: one the tree has too is chosen there (its card tells what it waits on).
+func _on_tile(piece: BattleMoveRow.Piece) -> void:
+	if _tile_entries.has(piece.id):
+		_choose(_tile_entries[piece.id])
 
 
 func _show_reminder(on: bool) -> void:
@@ -1177,32 +1309,36 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				lines.append(tr("还有 {count} 招另有机缘，时候到了自然会知道。").format({"count": item.maximum}))
 			else:
 				var perform: PerformFunction = SpecialFunctions.perform(item.id)
-				if perform != null:
-					var hint: String = BattleActionPresentationCatalog.perform_hint(perform, catalog)
-					if not hint.is_empty():
-						lines.append(hint)
+				var hint: String = _function_hint(item, catalog)
+				if not hint.is_empty():
+					lines.append(hint)
 				if perform == null or perform.cross_weapon_art.is_empty():
 					lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.EXERT, MartialChart.Kind.CONJURE, MartialChart.Kind.CAST:
-			if item.kind == MartialChart.Kind.EXERT:
-				# What it does and costs: the fight's own hover for its button.
-				var what: String = BattleActionPresentationCatalog.new().tooltip_for(CombatExertTacticalPolicy.action_id_for(item.id))
-				if not what.is_empty():
-					lines.append(what)
-			if item.kind == MartialChart.Kind.CONJURE:
-				var conjure: ConjureFunction = SpecialFunctions.conjure(item.id)
-				var hint: String = conjure.hint(catalog) if conjure != null else ""
-				if hint.is_empty():
-					hint = tr(CONJURE_HINTS.get(item.id, ""))
-				if not hint.is_empty():
-					lines.append(hint)
-			if item.kind == MartialChart.Kind.CAST:
-				if item.id in [CharacterState.ASTRAL_VISION, CombatArtReminder.IMAGE]:
-					lines.append(_spell_hint(item.id, catalog))
+			var what: String = _function_hint(item, catalog)
+			if not what.is_empty() and (item.kind != MartialChart.Kind.CAST or item.id in [CharacterState.ASTRAL_VISION, CombatArtReminder.IMAGE]):
+				lines.append(what)
 			lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.CAP:
 			pass
 	return lines
+
+
+## What a 绝招, 运功, 神通 or 法术 does and costs: the fight's own hover for its button.
+func _function_hint(item: MartialChart.Entry, catalog: ContentCatalog) -> String:
+	match item.kind:
+		MartialChart.Kind.PERFORM:
+			var perform: PerformFunction = SpecialFunctions.perform(item.id)
+			return BattleActionPresentationCatalog.perform_hint(perform, catalog) if perform != null else ""
+		MartialChart.Kind.EXERT:
+			return BattleActionPresentationCatalog.new().tooltip_for(CombatExertTacticalPolicy.action_id_for(item.id))
+		MartialChart.Kind.CONJURE:
+			var conjure: ConjureFunction = SpecialFunctions.conjure(item.id)
+			var hint: String = conjure.hint(catalog) if conjure != null else ""
+			return hint if not hint.is_empty() else tr(CONJURE_HINTS.get(item.id, ""))
+		MartialChart.Kind.CAST:
+			return _spell_hint(item.id, catalog)
+	return ""
 
 
 ## Where a function comes from and what it waits on (the skill learned, then enabled).

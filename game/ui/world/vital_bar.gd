@@ -1,14 +1,19 @@
 class_name VitalBar
-extends Control
-## One of 精 / 气 / 神 on the 角色 page as one bar that says three things (角色页重做): the bar's
-## whole length is the maximum, the lit part what one has now, the dark groove after it what rest
-## brings back (up to the effective maximum, marked by a gold tick), and the hatched end what a
-## wound holds down until it is healed. A number with no effective maximum (内力, 可用潜能) is
-## shown with `effective` = `maximum`: no tick, no hatch.
+extends BattleHudPaint
+## One of 精 / 气 / 神 as one brush stroke that says three things (角色页重做; 笔触, DECISIONS
+## 「别的界面用同一套画」): the stroke's whole length is the maximum, the coloured part what one has
+## now, the dark ink after it what rest brings back (up to the effective maximum), and the cracked
+## end what a wound holds down until it is healed — as on the fight's plates (BattleHudPlate). A
+## number with no effective maximum (内力, 可用潜能) is shown with `effective` = `maximum`: no cracks.
+## The 角色 page and the status card's 精气神 use it.
 
-const HATCH_STEP: float = 7.0
+## From this height the stroke is wet along its top, and cracks show on what a wound holds down.
+const WET: float = 9.0
 
 var colour: Color
+## What the coloured part is written on: the fight's dark ink; a number that is no 精气神 takes a
+## pale wash on the page's paper.
+var ground: Color = bar_colour("empty")
 var current: int = 0
 var effective: int = 0
 var maximum: int = 0
@@ -21,10 +26,12 @@ var shown: float = 1.0:
 
 
 func _init(node_name: String, p_colour: Color, height: float = 14.0) -> void:
+	super()
 	name = node_name
 	colour = p_colour
 	custom_minimum_size.y = height
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(func() -> void: _strokes.clear())
 
 
 func show_track(p_current: int, p_effective: int, p_maximum: int) -> void:
@@ -46,31 +53,35 @@ func shares() -> Vector2:
 
 
 func _draw() -> void:
-	var wide: float = size.x
-	var high: float = size.y
-	if wide <= 0.0 or high <= 0.0:
+	if size.x < 8.0 or size.y < 2.0:
 		return
+	ci = get_canvas_item()
 	var share: Vector2 = shares()
-	var lit: float = roundf(wide * share.x * shown)
-	var held: float = roundf(wide * share.y)
-	draw_rect(Rect2(0, 0, wide, high).grow(1), Color("a27c4c"))
-	draw_rect(Rect2(0, 0, wide, high), Color("d4bd92"))
-	draw_rect(Rect2(0, 0, wide, 2), Color("64401d41"))
-	if held < wide - 0.5:
-		# What a wound holds down: slanted strokes in the bar's own colour, dimmed.
-		draw_rect(Rect2(held, 0, wide - held, high), colour.darkened(0.82))
-		var stroke: Color = colour.darkened(0.45)
-		var x: float = held - high
-		while x < wide:
-			var from: float = clampf((held - x) / high, 0.0, 1.0)
-			var to: float = clampf((wide - x) / high, 0.0, 1.0)
-			if to > from:
-				draw_line(Vector2(x + from * high, high - from * high), Vector2(x + to * high, high - to * high), stroke, 2.0)
-			x += HATCH_STEP
-	if lit > 0.0:
-		draw_rect(Rect2(0, 0, lit, high), colour)
-		draw_rect(Rect2(0, high - 2, lit, 2), colour.darkened(0.25))
-		draw_rect(Rect2(0, 0, lit, 2), colour.lightened(0.25))
-		draw_rect(Rect2(maxf(0.0, lit - 2), 0, minf(2.0, lit), high), colour.lightened(0.55))
-	if held < wide - 0.5:
-		draw_rect(Rect2(held - 1, -3, 2, high + 6), UiPalette.GOLD)
+	var held: float = size.x * share.y
+	var stroke: Stroke = stroke_of(name, size.x, size.y, size.y * 0.55)
+	lay(stroke, Vector2.ZERO, 0.0, stroke.w, ground)
+	var worn: bool = share.y < 0.995
+	if worn:
+		lay(stroke, Vector2.ZERO, held, stroke.w, bar_colour("worn"))
+	var lit: float = size.x * share.x * shown
+	lay(stroke, Vector2.ZERO, 0.0, lit, colour)
+	if size.y < WET:
+		return
+	var top: Stroke = stroke_of(name + "Wet", size.x, size.y * 0.36, size.y)
+	lay(top, Vector2(0.0, 1.0), 0.0, lit - size.y * 0.6, Color(colour.lightened(0.3), 0.8))
+	if worn:
+		_crack(held)
+
+
+## The wounds: cracks over what they have taken off the end.
+func _crack(from_x: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var x: float = from_x + 4.0
+	while x < size.x - 4.0:
+		var from := Vector2(x, rng.randf() * size.y * 0.2)
+		for k: int in 2 + rng.randi() % 2:
+			var to := from + Vector2(rng.randf_range(-4.0, 4.0), size.y * rng.randf_range(0.28, 0.42))
+			draw_line(from, to.min(Vector2(size.x, size.y)), Color(BLACK, 0.85), 1.5)
+			from = to
+		x += rng.randf_range(8.0, 18.0)

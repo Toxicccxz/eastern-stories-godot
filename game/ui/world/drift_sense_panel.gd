@@ -142,7 +142,7 @@ func _show_long_name() -> void:
 	if button.has_focus():
 		var font := button.get_theme_font("font", "Label")
 		var width := font.get_string_size(button.accessibility_name, HORIZONTAL_ALIGNMENT_LEFT, -1, MartialChartNode.SLIP_FONT_SIZE).x
-		question.text = button.entry.name if width > button.size.x - 34 else DriftSenseConjure.PROMPT
+		question.text = button.entry.name if width > button.size.x - MartialChartNode.SLIP_MARGIN else DriftSenseConjure.PROMPT
 
 
 func _restore_prompt() -> void:

@@ -51,7 +51,6 @@ const STANCE_STEP: float = 41.0
 const BLOCK_AT := Vector2(44, FOOT_Y)
 const BLOCK_STEP := Vector2(62, 74)
 const EXERT_HUB := Vector2(976, 700)
-const TAGS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.GUARD, CombatMoveTags.FEINT, CombatMoveTags.NONE]
 const EXERT_ID: StringName = &"@exert"
 const YIELD_ID: StringName = &"@yield"
 const HOLD_ID: StringName = &"@hold"

@@ -437,16 +437,22 @@ static func cry(action: String) -> String:
 
 
 static func move_tooltip(move: CombatActionDefinition) -> String:
+	var line: String = move_line(move)
 	var tag: String = CombatMoveTags.description(move.tag)
+	return tag if line.is_empty() else "%s\n%s" % [line, tag]
+
+
+## The move's own line alone ("" it has none): all that is said of one whose tag is not read.
+static func move_line(move: CombatActionDefinition) -> String:
 	if move.legacy_action_text.is_empty():
-		return tag
+		return ""
 	var action: String = MessageGrammar.resolve(TranslationServer.translate(move.legacy_action_text), MessageGrammar.you(), MessageGrammar.other())
 	# TRANSLATORS: the words standing for the one hit, the limb and the weapon in a move's hover line (no one is hit yet).
 	var line: String = (cry(action)
 		.replace("$N", TranslationServer.translate("你")).replace("$P", TranslationServer.translate("你"))
 		.replace("$n", TranslationServer.translate("对手")).replace("$p", TranslationServer.translate("对手"))
 		.replace("$l", TranslationServer.translate("要害")).replace("$w", TranslationServer.translate("兵刃")))
-	return "%s\n%s" % [MessageGrammar.capitalize(line), tag]
+	return MessageGrammar.capitalize(line)
 
 
 ## 「快 · 1 拍」; without the beats the tag alone.

@@ -16,9 +16,12 @@ const SECTION_TITLES: Array[String] = ["江湖常识", "武学", "物品", "门�
 
 class Paragraph:
 	extends RefCounted
-	enum Kind { BODY, HEADING, NOTE }
+	enum Kind { BODY, HEADING, NOTE, MOVES }
+	## MOVES: what its tiles say, one line a move (the page shows the tiles).
 	var text: String
 	var kind: int
+	## MOVES: a school's moves as the fight's tiles (BattleMoveRow).
+	var pieces: Array[BattleMoveRow.Piece] = []
 
 	func _init(p_text: String, p_kind: int = Kind.BODY) -> void:
 		text = p_text
@@ -138,9 +141,10 @@ static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry
 
 
 ## 见识录 (识招, DECISIONS「战斗内容」; 战斗拍数 D, DECISIONS「战斗拍数 D」): one entry per school
-## the player has met — its moves watched (MoveRecognition) or learned, listing only those,
-## each with its tag once read (「？」until then), the tag that beats it and how many times it
-## was watched; the school's way in one sentence once its style word is known; what the town
+## the player has met — its moves watched (MoveRecognition) or learned, only those, as the fight's
+## own tiles (DECISIONS「别的界面用同一套画」): each in its tag's colour once read (grey under a 「？」
+## until then), how many times it was watched in its corner, the tag that beats it on its slip;
+## the school's way in one sentence once its style word is known; what the town
 ## said of it (CombatInsights: the hearsay heard), what its guide taught and showed (the
 ## lesson's verdict), and the beat habits read of the NPCs who fight with it. Nothing unmet
 ## is listed, and no count of what is left. The race's and the weapons' moves and the beasts'
@@ -177,6 +181,7 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 		var skill_id: StringName = skill.skill_id if skill != null else (school[4] if school.size() > 4 else &"")
 		var watched: bool = false
 		var lines: Array[String] = []
+		var met: Array[CombatActionDefinition] = []
 		var known_all: bool = true
 		for action: CombatActionDefinition in set.actions():
 			var seen: int = MoveRecognition.times_seen(state, action.action_id)
@@ -184,6 +189,7 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 			if seen <= 0 and not own:
 				continue
 			watched = true
+			met.append(action)
 			var known: bool = MoveRecognition.recognised(state, action, rules, catalog)
 			known_all = known_all and known
 			# Its name in the shown language (a 「」 name is taken from its text there: BattleNarrator).
@@ -208,12 +214,30 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 		if skill != null and skill.skeleton != null and not skill.skeleton.style_line.is_empty() and MoveRecognition.style_known(state, skill, rules, catalog):
 			# TRANSLATORS: a school's way on its 见识录 entry: {word} the style word (候隙), {line} the way in one sentence.
 			entry.add(_t("打法 · {word}：{line}").format({"word": _t(skill.skeleton.style_word), "line": _t(skill.skeleton.style_line)}), Paragraph.Kind.HEADING)
-		for line: String in lines:
-			entry.add(line)
+		if watched:
+			entry.add("\n".join(lines), Paragraph.Kind.MOVES)
+			entry.paragraphs[-1].pieces = _seen_pieces(met, state, catalog, BattlePictures.shared().basic_of(skill) if skill != null else skill_id)
 		for line: String in told:
 			entry.add(line, Paragraph.Kind.NOTE)
 		result.append(entry)
 	return result
+
+
+## `met` as tiles: no key (nothing is played here), how often each was watched, and on the slip
+## what beats it.
+static func _seen_pieces(met: Array[CombatActionDefinition], state: CharacterState, catalog: ContentCatalog, basic: StringName) -> Array[BattleMoveRow.Piece]:
+	var pieces: Array[BattleMoveRow.Piece] = BattleMoveRow.moves_of(met, state, catalog, basic, false)
+	for piece: BattleMoveRow.Piece in pieces:
+		piece.owned = true
+		piece.seen = MoveRecognition.times_seen(state, piece.id)
+		var weakness: StringName = MoveRecognition.weakness(piece.tag) if piece.read else &""
+		if not weakness.is_empty():
+			piece.text += "\n" + _t("破绽：{tag}").format({"tag": CombatMoveTags.label(weakness)})
+		if piece.seen > 0:
+			var watched: String = _t("见过 {n} 次").format({"n": piece.seen})
+			# (What is said of one not read is a sentence: it comes last.)
+			piece.sub = _t(" · ").join([piece.sub, watched] if piece.read else [watched, piece.sub])
+	return pieces
 
 
 ## 战斗拍数 D: what the player was told and shown of the school `skill` (`skill_id` for a

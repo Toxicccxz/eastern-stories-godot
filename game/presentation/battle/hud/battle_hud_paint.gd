@@ -11,6 +11,8 @@ const M := HORIZONTAL_ALIGNMENT_CENTER
 const R := HORIZONTAL_ALIGNMENT_RIGHT
 const CANVAS := Vector2(1280.0, 720.0)
 ## A 绝招's and a 运功's place among the tags' colours (battle_stage.json hud.tags).
+## The order a school's moves stand in, and so their keys: each tag beats the next.
+const TAGS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.GUARD, CombatMoveTags.FEINT, CombatMoveTags.NONE]
 const PERFORM: StringName = &"perform"
 const EXERT: StringName = &"exert"
 const INK := UiPalette.STROKE_DEEP

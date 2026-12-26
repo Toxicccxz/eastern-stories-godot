@@ -23,6 +23,8 @@ var player_vitality_value: Label
 var player_spirit: ProgressBar
 var player_spirit_text: Label
 var player_vitality_text: Label
+## The conditions' pictures, before their names on that line.
+var player_conditions: ConditionSigns
 ## Under it, while the player's water or food runs low (DECISIONS「口渴和饿」): a word each, red
 ## once it is gone.
 var player_needs: Control

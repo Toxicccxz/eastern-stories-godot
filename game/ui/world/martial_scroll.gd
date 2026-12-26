@@ -7,6 +7,8 @@ const Paper := preload("res://ui/common/settings_book_art.gd")
 const BRASS := Color("bf9158")
 const PEN := Color("392819")
 const MARGIN := 20
+## Meta on the tree's panel: how much of its foot the moves take (the sketch stands over them).
+const FOOT: StringName = &"foot"
 
 var _body: HBoxContainer
 var _opening: Tween
@@ -94,7 +96,7 @@ static func _paper(c: PanelContainer, card: bool) -> void:
 	for i: int in int(w * h / 90):
 		c.draw_rect(Rect2(rng.randi_range(0, int(w) - 4), rng.randi_range(0, int(h) - 2), rng.randi_range(1, 4), 1), Color("804b1f18"))
 	if not card:
-		_sword_study(c, w, h)
+		_sword_study(c, w, h - float(c.get_meta(FOOT, 0.0)))
 		c.draw_rect(Rect2(0, 5, w, h - 10), Color("a97947"), false, 1)
 	else:
 		c.draw_rect(rect.grow(-5), Color("9f713e"), false, 1)

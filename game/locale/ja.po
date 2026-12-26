@@ -42439,6 +42439,9 @@ msgstr "経脈"
 msgid "梅枝"
 msgstr "梅の枝"
 
+msgid "没有招式"
+msgstr "技はない"
+
 msgid "基本功"
 msgstr "基本功"
 

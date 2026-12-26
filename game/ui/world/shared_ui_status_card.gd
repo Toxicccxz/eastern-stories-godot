@@ -51,6 +51,9 @@ func _update_bar(resource: CharacterResourceState, bar: ProgressBar, stat_id: St
 	bar.min_value = 0.0
 	bar.max_value = float(maxi(resource.maximum, 1))
 	bar.value = float(clampi(resource.current, 0, maxi(resource.maximum, 1)))
+	var stroke := bar.get_node_or_null(^"Stroke") as VitalBar
+	if stroke != null:
+		stroke.show_track(resource.current, resource.effective, resource.maximum)
 	# TRANSLATORS: a resource bar's tooltip: current / effective / maximum.
 	var numbers: String = tr("当前 {current} / 有效 {effective} / 最大 {maximum}").format({
 		"current": resource.current, "effective": resource.effective, "maximum": resource.maximum,
@@ -64,9 +67,7 @@ func refresh_exploration() -> void:
 	_ui.player_name.text = _player.facts.display_name
 	_ui.world_title.text = tr(location_name())
 	update_player_vitals(state)
-	# TRANSLATORS: between two conditions on the HUD (蛇毒).
-	_ui.player_vitality_text.text = tr("、").join(_conditions.shown_names(state))
-	_ui.player_vitality_text.visible = not _ui.player_vitality_text.text.is_empty()
+	_show_conditions(state)
 	refresh_needs(state)
 	refresh_objective(state)
 	refresh_hour()
@@ -78,6 +79,23 @@ func refresh_exploration() -> void:
 	_ui.message_log.describe_new_zone()
 	_ui.message_log.refresh_toasts()
 	_presentation_layout.fit_bar()
+
+
+## The conditions line: their pictures, then their names (蛇毒); the pictures' hover says what each
+## does.
+func _show_conditions(state: CharacterState) -> void:
+	var line: Label = _ui.player_vitality_text
+	var ids: Array[StringName] = ConditionSigns.of(state)
+	# TRANSLATORS: between two conditions on the HUD (蛇毒).
+	line.text = tr("、").join(ConditionSigns.names(ids, _conditions))
+	line.visible = not line.text.is_empty()
+	var before: float = _ui.player_conditions.wide()
+	_ui.player_conditions.show_conditions(ids)
+	var wide: float = _ui.player_conditions.wide()
+	if wide == before:
+		return
+	line.add_theme_stylebox_override("normal", HudArt.margins(31 if wide <= 0.0 else 37 + roundi(wide), 1, 10, 0))
+	line.custom_minimum_size.y = 0.0 if wide <= 0.0 else ConditionSigns.ROUND + 2.0
 
 
 ## 口渴 / 饿了 (DECISIONS「口渴和饿」): a word each while the player's water or food is low, in red

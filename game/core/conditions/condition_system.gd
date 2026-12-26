@@ -47,14 +47,10 @@ func register_effect(effect: ConditionEffectType) -> void:
 	_effects[effect.condition_id()] = effect
 
 
-## The HUD names of the character's shown conditions, in update order (translated).
-func shown_names(character: CharacterStateType) -> Array[String]:
-	var names: Array[String] = []
-	for condition_id: StringName in character.conditions.sorted_condition_ids():
-		var effect: ConditionEffectType = _effects.get(condition_id) as ConditionEffectType
-		if effect != null and not effect.shown_name().is_empty():
-			names.append(TranslationServer.translate(effect.shown_name()))
-	return names
+## The HUD name of `condition_id` (translated), "" where ES2 gives it none.
+func shown_name(condition_id: StringName) -> String:
+	var effect: ConditionEffectType = _effects.get(condition_id) as ConditionEffectType
+	return "" if effect == null or effect.shown_name().is_empty() else String(TranslationServer.translate(effect.shown_name()))
 
 
 ## Performs exactly one update over a stable snapshot. It does not schedule,

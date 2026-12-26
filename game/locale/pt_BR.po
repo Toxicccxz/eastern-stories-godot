@@ -42455,6 +42455,9 @@ msgstr "Meridianos"
 msgid "梅枝"
 msgstr "Galho de ameixeira"
 
+msgid "没有招式"
+msgstr "Sem golpes"
+
 msgid "基本功"
 msgstr "Arte básica"
 

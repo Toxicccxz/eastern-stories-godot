@@ -15,6 +15,14 @@ const LABEL_FONT_SIZE := GameTheme.BODY_SIZE
 const GLYPH_RADIUS: float = 11.0
 ## A label beside a glyph: this far from the glyph's centre.
 const LABEL_GAP: float = 18.0
+## A 绝招's, 运功's, 神通's or 法术's glyph is the fight's own small tile (DECISIONS「别的界面用同一套
+## 画」): its picture no wider than this, and how much further right its name starts on a slip.
+const TILE_MOST: float = 29.0
+const TILE_SHIFT: float = 9.0
+const GROUPS: Dictionary[int, String] = {
+	MartialChart.Kind.PERFORM: BattlePictures.PERFORM, MartialChart.Kind.EXERT: BattlePictures.EXERT,
+	MartialChart.Kind.CONJURE: BattlePictures.CONJURE, MartialChart.Kind.CAST: BattlePictures.CAST,
+}
 
 var entry: MartialChart.Entry
 var style: Style = Style.SCROLL
@@ -29,6 +37,8 @@ var flash: float = 0.0
 var clock: float = 0.0
 ## 经脉 / 梅枝: a 绝招 or 运功 folded beside its skill: a small bead, no label (the chosen skill's open).
 var folded: bool = false
+## The tile's picture (BattlePictures); &"" for an entry that is not a function.
+var _picture: StringName = &""
 ## The label the button was sized for (setup()).
 var shown_label: String = ""
 ## Height of the compact name when it needs the smaller, two-line setting.
@@ -54,6 +64,7 @@ func setup(p_entry: MartialChart.Entry, p_style: Style, p_flip: bool, width: flo
 	flip = p_flip
 	name = "Node_" + entry.key.replace(":", "_")
 	tooltip_text = ""
+	_picture = _picture_of(entry)
 	shown_label = label_text()
 	if style == Style.SCROLL:
 		# A resize or a change to a denser layout can shrink a previously wide slip.
@@ -77,6 +88,23 @@ func glyph_center() -> Vector2:
 	if folded:
 		return size / 2
 	return Vector2(size.x - GLYPH_RADIUS - 2 if flip else GLYPH_RADIUS + 2, size.y / 2)
+
+
+## The picture the fight's tile of `item` has; a sealed one tells nothing: 「？」. (游识's list writes
+## people's names on these slips: no function, no picture.)
+static func _picture_of(item: MartialChart.Entry) -> StringName:
+	if not GROUPS.has(item.kind) or (item.id.is_empty() and item.status != MartialChart.Status.SEALED):
+		return &""
+	if item.status == MartialChart.Status.SEALED:
+		return BattlePictures.unread_sign()
+	var skill: SkillDefinition = GameContent.catalog().skill(item.skill_id)
+	var basic: StringName = BattlePictures.shared().basic_of(skill) if skill != null and item.kind == MartialChart.Kind.PERFORM else &""
+	return BattlePictures.shared().of_special(GROUPS[item.kind], item.id, basic)
+
+
+## What of a slip's width its name does not have.
+func _slip_margin() -> float:
+	return SLIP_MARGIN if _picture.is_empty() else SLIP_MARGIN + TILE_SHIFT
 
 
 func _font() -> Font:
@@ -113,12 +141,12 @@ func _number() -> String:
 
 
 func _single_width() -> float:
-	return _font().get_string_size(_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + SLIP_MARGIN
+	return _font().get_string_size(_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + _slip_margin()
 
 
 func _name_room(width: float) -> float:
 	var number: String = _number()
-	return width - SLIP_MARGIN - (_font().get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + 4.0 if not number.is_empty() else 0.0)
+	return width - _slip_margin() - (_font().get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + 4.0 if not number.is_empty() else 0.0)
 
 
 func _wrapped(width: float) -> Vector2:
@@ -182,26 +210,27 @@ func _draw_plaque(hot: bool) -> void:
 	var level_text: String = _number()
 	var level_width: float = font.get_string_size(level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	_glyph_mark(Vector2(14, size.y / 2), hot)
+	var left: float = 26.0 + _slip_margin() - SLIP_MARGIN
 	if _wrapped_height > 0:
 		var y: float = (size.y - _wrapped_height) / 2.0 + font.get_ascent(WRAPPED_SIZE) - 1
-		draw_multiline_string(font, Vector2(26, y), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, _name_room(size.x), WRAPPED_SIZE, 2, _text_colour())
+		draw_multiline_string(font, Vector2(left, y), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, _name_room(size.x), WRAPPED_SIZE, 2, _text_colour())
 	else:
-		draw_string(font, Vector2(26, baseline), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, size.x - SLIP_MARGIN - level_width, font_size, _text_colour())
+		draw_string(font, Vector2(left, baseline), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, size.x - _slip_margin() - level_width, font_size, _text_colour())
 	if not level_text.is_empty():
 		draw_string(font, Vector2(size.x - 8 - level_width, baseline), level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _text_colour())
 
 
 ## The little mark at a board's left: what the entry is.
 func _glyph_mark(at: Vector2, hot: bool) -> void:
+	if not _picture.is_empty():
+		_draw_tile(at, hot)
+		return
 	var colour: Color = _text_colour()
 	match entry.kind:
 		MartialChart.Kind.BASIC:
 			draw_rect(Rect2(at - Vector2(4, 4), Vector2(8, 8)), colour)
 		MartialChart.Kind.SPECIAL:
 			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -6), at + Vector2(6, 0), at + Vector2(0, 6), at + Vector2(-6, 0)]), colour)
-		MartialChart.Kind.PERFORM:
-			# A blade's point.
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-5, 5), at + Vector2(5, -5), at + Vector2(2, 5)]), colour)
 		MartialChart.Kind.CAP:
 			draw_arc(at, 5, 0, TAU, 12, colour, 2.0)
 			draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), colour)
@@ -211,6 +240,37 @@ func _glyph_mark(at: Vector2, hot: bool) -> void:
 		var halo: Color = UiPalette.LANTERN
 		halo.a = 0.25 + 0.15 * sin(clock * 4.0)
 		draw_circle(at, 9, halo)
+
+
+## The fight's small tile with its middle at `at`: gold on a dark ground, a 运功's ink on paper with
+## a green rim; one not theirs yet dim, one that tells nothing a dark one with 「？」.
+func _draw_tile(at: Vector2, hot: bool) -> void:
+	var exert: bool = entry.kind == MartialChart.Kind.EXERT
+	var tag: StringName = BattleHudPaint.EXERT if exert else BattleHudPaint.PERFORM
+	var pictures: BattlePictures = BattlePictures.shared()
+	var per: float = get_viewport().get_final_transform().x.length()
+	var sealed: bool = entry.status == MartialChart.Status.SEALED
+	var window: float = BattlePictures.crisp(28, TILE_MOST, per)
+	var body := Rect2((at - Vector2(window, window) * 0.5).round(), Vector2(window, window))
+	var edge: Color = BattleHudPaint.bright(&"" if sealed else tag)
+	if hot and not sealed:
+		var halo: Color = UiPalette.LANTERN
+		halo.a = 0.35 + 0.2 * sin(clock * 4.0)
+		draw_rect(body.grow(4.0), halo)
+	draw_rect(body.grow(2.0), BattleHudPaint.BLACK)
+	draw_rect(body.grow(1.0), edge)
+	draw_rect(body, BattleHudPaint.PAPER if exert and not sealed else BattleHudPaint.deep(&"" if sealed else tag).lerp(BattleHudPaint.BLACK, 0.45))
+	var inks := BattlePictures.Inks.new(BattleHudPaint.GOLD_PALE, Color(BattleHudPaint.GOLD, 0.75), BattleHudPaint.LIGHT, edge)
+	if sealed:
+		inks = BattlePictures.Inks.new(edge, edge, edge, edge)
+	elif exert:
+		inks = BattlePictures.Inks.new(BattleHudPaint.INK, BattleHudPaint.THIN, BattleHudPaint.LIGHT)
+	var art: Texture2D = pictures.texture(_picture, inks)
+	if art != null:
+		var side: float = BattlePictures.crisp(pictures.side(_picture), window, per)
+		draw_texture_rect(art, Rect2(body.position + (body.size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
+	if entry.status == MartialChart.Status.OPEN:
+		draw_rect(body, Color(0.04, 0.03, 0.03, 0.4))
 
 
 func _dashed_rect(box: Rect2, colour: Color) -> void:
@@ -259,6 +319,9 @@ func _draw_bead(hot: bool) -> void:
 
 func _draw_point(hot: bool) -> void:
 	var centre: Vector2 = glyph_center()
+	if not _picture.is_empty():
+		_draw_leaf(centre, hot)
+		return
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
 	var core: Color = UiPalette.LANTERN if learned and _mapped() else (UiPalette.GOLD if learned else UiPalette.DIM)
 	if learned:
@@ -284,6 +347,14 @@ func _draw_point(hot: bool) -> void:
 		glow.a = flash
 		draw_circle(centre, GLYPH_RADIUS + 14 * (1.0 - flash), glow)
 	_side_label(centre, hot)
+
+
+## A 绝招 or 运功 of the skill unfolded (经脉, 梅枝): its tile, its name beside it.
+func _draw_leaf(centre: Vector2, hot: bool) -> void:
+	_side_label(centre, hot)
+	_draw_tile(centre, hot)
+	if flash > 0.0:
+		draw_rect(Rect2(centre, Vector2.ZERO).grow(GLYPH_RADIUS + 14 * (1.0 - flash)), Color(UiPalette.LANTERN, flash * 0.8), false, 3.0)
 
 
 func _side_label(centre: Vector2, hot: bool) -> void:
@@ -313,6 +384,9 @@ const STAMEN := Color("f5d76e")
 
 func _draw_blossom(hot: bool) -> void:
 	var centre: Vector2 = glyph_center()
+	if not _picture.is_empty():
+		_draw_leaf(centre, hot)
+		return
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
 	var open_amount: float = appear
 	if entry.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.CAP]:
@@ -333,13 +407,6 @@ func _draw_blossom(hot: bool) -> void:
 		draw_circle(centre, 3.5 * full + 1, PETAL_DEEP)
 		for i: int in 5:
 			draw_rect(Rect2(centre + Vector2.from_angle(spin + TAU * (i + 0.5) / 5.0) * 4.5 * full - Vector2(1, 1), Vector2(2, 2)), STAMEN)
-	elif learned:
-		# A 绝招 or 运功 that is theirs: a small open flower.
-		for i: int in 5:
-			var p: Vector2 = centre + Vector2.from_angle(TAU * i / 5.0 - PI / 2) * 4.5
-			draw_circle(p, 4.5, PETAL_EDGE)
-			draw_circle(p, 3.5, PETAL)
-		draw_circle(centre, 2.5, STAMEN)
 	else:
 		# A closed bud; sealed ones darker and smaller.
 		var r: float = 6.0 if entry.status == MartialChart.Status.OPEN else 4.5
