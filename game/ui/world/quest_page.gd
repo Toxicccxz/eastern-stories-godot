@@ -81,7 +81,7 @@ var _signature: String = "-"
 var _state: CharacterState
 var _respect: String = ""
 var _group := ButtonGroup.new()
-var _grow: Tween
+var _opening: Tween
 
 
 func _draw() -> void:
@@ -179,11 +179,15 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	# The log is a visit (消息, or its row): the page shut, the next opening is on what there is
 	# to do again.
-	if what == NOTIFICATION_VISIBILITY_CHANGED and _chosen == KEY_LOG and not is_visible_in_tree():
-		_chosen = _default_key()
-		_rebuild()
-	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+	if what != NOTIFICATION_VISIBILITY_CHANGED:
+		return
+	if is_visible_in_tree():
 		_link_right()
+	else:
+		_finish_motion()
+		if _chosen == KEY_LOG:
+			_chosen = _default_key()
+			_rebuild()
 
 
 ## `respect`: how NPCs address the player ($RESPECT in quoted lines); `task_lines` quest.c's
@@ -333,26 +337,40 @@ func set_task_lines(text: String) -> void:
 		_show(task)
 
 
-## The page is shown: its rows come in one after the other, the road is drawn again (0.3 s).
+## Opening from the world: the rows come in one after the other and the road is drawn.
+## Returning from the map or another tab keeps even the last row and mark in sight.
 func play_open() -> void:
-	if not is_inside_tree():
+	_finish_motion()
+	if not is_visible_in_tree() or MenuMotion.switching(self):
 		return
-	_turn.play()
+	_turn.play(true)
+	_opening = create_tween().set_parallel()
 	var at: int = 0
 	for part: Node in index.get_children() + _foot.get_children():
 		var control := part as Control
 		control.modulate.a = 0.0
-		var tween: Tween = control.create_tween()
-		tween.tween_interval(0.025 * float(mini(at, 12)))
-		tween.tween_property(control, "modulate:a", 1.0, 0.12)
+		_opening.tween_property(control, "modulate:a", 1.0, 0.12).set_delay(0.025 * float(mini(at, 12)))
 		at += 1
 	if road != null:
 		road.struck = 0.0
-		if _grow != null and _grow.is_valid():
-			_grow.kill()
-		_grow = create_tween()
-		_grow.tween_interval(0.08)
-		_grow.tween_property(road, "struck", 1.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_opening.tween_property(road, "struck", 1.0, 0.28).set_delay(0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func finish_opening() -> void:
+	if _opening != null:
+		_finish_motion()
+
+
+func _finish_motion() -> void:
+	_turn.finish()
+	if _opening == null:
+		return
+	_opening.kill()
+	_opening = null
+	for part: Node in index.get_children() + _foot.get_children():
+		(part as Control).modulate.a = 1.0
+	if road != null:
+		road.struck = 1.0
 
 
 ## Everything the page holds, read out one line after another whatever is chosen (tests): what
@@ -727,6 +745,7 @@ func _link_right() -> void:
 
 
 func _show(item: Item) -> void:
+	_finish_motion()
 	if road != null:
 		_leaf.remove_child(road)
 		road.queue_free()
@@ -939,14 +958,6 @@ func _road(parent: Node, item: Item) -> void:
 	else:
 		# Start at the last step recorded without scrolling away from the heading.
 		show_mark.call(line.entries - 1, false)
-	line.struck = 0.0
-	if _grow != null and _grow.is_valid():
-		_grow.kill()
-	if is_inside_tree():
-		_grow = create_tween()
-		_grow.tween_property(line, "struck", 1.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	else:
-		line.struck = 1.0
 
 
 func _reveal_sentence(box: Control) -> void:
@@ -972,18 +983,30 @@ class PageTurn:
 	extends Control
 	var progress: float = 1.0
 	var tween: Tween
+	var opening: bool = false
 
 	func _init() -> void:
 		mouse_filter = MOUSE_FILTER_IGNORE
 		clip_contents = true
 
-	func play() -> void:
-		if not is_visible_in_tree():
-			return
-		if tween != null and tween.is_valid():
+	func finish() -> void:
+		if tween != null:
 			tween.kill()
+			tween = null
+			_move(1.0)
+
+	## Only the opening covers the leaf. While browsing, the writing and the road
+	## stand still and only the outer edge of the last sheet catches the light.
+	func play(full: bool = false) -> void:
+		if not is_visible_in_tree() or (not full and GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0):
+			return
+		opening = full
 		tween = create_tween()
-		tween.tween_method(_move, 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if opening:
+			tween.tween_method(_move, 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			tween.tween_interval(MenuMotion.SETTLE_SECONDS)
+			tween.tween_method(_move, 0.0, 1.0, 0.13)
 
 	func _move(value: float) -> void:
 		progress = value
@@ -991,6 +1014,12 @@ class PageTurn:
 
 	func _draw() -> void:
 		if progress >= 1.0:
+			return
+		if not opening:
+			var edge := size.x - 17.0 * (1.0 - progress)
+			var light := sin(progress * PI)
+			Ink.grad(self, Rect2(edge - 9, 1, 9, size.y - 1), Color("fff6dc00"), Color("fff6dc", 0.8 * light))
+			Ink.grad(self, Rect2(edge, 1, 8, size.y - 1), Color("825622", 0.3 * light), Color("82562200"))
 			return
 		var x := size.x * progress
 		draw_rect(Rect2(x, 1, size.x - x, size.y - 1), Color("f5e4c3"))

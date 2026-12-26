@@ -322,6 +322,7 @@ func _init() -> void:
 	card_scroll.name = "CardScroll"
 	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card_scroll.follow_focus = true
+	card_scroll.hidden.connect(_scroll.settle_card.bind(card_scroll))
 	# The right stick scrolls a card taller than its place.
 	card_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	card.add_child(card_scroll)
@@ -522,13 +523,19 @@ func _notification(what: int) -> void:
 		# The page opens on the tree again.
 		close_sheet()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
-		_scroll.unroll()
+		var switching: bool = MenuMotion.switching(self)
+		_scroll.unroll(switching)
 		# What was told before the page opened stands in the log: here only what is done here.
 		_told_lines = _latest_lines()
 		_told_on = ""
-		# Each time the page is opened the tree draws itself out again.
-		chart_view.replay_reveal()
+		# First opening draws the tree. A tab switch brings it in fully drawn.
+		chart_view.replay_reveal(switching)
 		_queue_wire()
+
+
+func finish_opening() -> void:
+	_scroll.unroll(true)
+	chart_view.replay_reveal(true)
 
 
 ## Fills the page from the current state, in the shown language.
@@ -893,6 +900,7 @@ func close_sheet() -> bool:
 		return false
 	_sheet = false
 	_lay_out()
+	MenuMotion.returned_to(self)
 	return true
 
 

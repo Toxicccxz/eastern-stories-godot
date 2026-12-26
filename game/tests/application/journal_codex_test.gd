@@ -176,9 +176,14 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	session.record_journal()
 	_check(state.journal.has("cloud.wangyou_grass/letter") and state.known_items.has("es2:u/cloud/npc/obj/letter") and not state.known_items.has("es2:u/cloud/npc/obj/letter#master"), "the master letter records its entry under the letter's own ID")
 	_check(state.journal.has("canyon.bamboo/slipcase") and state.journal.has("canyon.bamboo/book"), "the book in the case counts as carried: %s" % [state.journal.keys()])
+	TestFeel.use()
 	ui.menu.show_tab(GameMenu.Tab.CODEX)
 	var codex: CodexPage = ui.codex_page
 	_check(codex.is_visible_in_tree() and codex.current_section() == CodexContent.Section.LORE and codex.entry_buttons.size() == GameContent.catalog().codex_topics().size() and codex.entry_list.get_node_or_null("Group0") != null, "百科 opens on 江湖常识: %d" % codex.entry_buttons.size())
+	_check(codex._turn == null and codex.scale == Vector2.ONE and codex.article_scroll.modulate.a == 1.0, "switching tabs shows an open book immediately")
+	ui.menu.show_tab(GameMenu.Tab.JOURNAL)
+	_check(ui.quest_page._turn.tween == null and ui.quest_page.focus_target().modulate.a == 1.0 and ui.quest_page.road.struck == 1.0, "returning to the journal skips the opening on both leaves")
+	ui.menu.show_tab(GameMenu.Tab.CODEX)
 	for frame: int in 33:
 		await tree.process_frame
 	var reading: Rect2 = codex.article_scroll.get_global_rect()
@@ -193,21 +198,32 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	_check(codex.open_key() == first and codex.entry_buttons[first].button_pressed and codex.article.visible and codex.shown_text().begins_with(codex.entries()[0].title), "its first entry is read at once: " + codex.shown_text().left(40))
 	codex.entry_buttons["guide.health"].pressed.emit()
 	_check(codex.open_key() == "guide.health" and codex.shown_text().begins_with("精气神") and codex.shown_text().contains("当前") and codex.list_scroll.visible and codex.entry_buttons["guide.health"].button_pressed and not codex.entry_buttons[first].button_pressed, "an entry is read beside the list: " + codex.shown_text().left(40))
+	var skipped: Tween = codex._turn
+	skipped.custom_step(PadSupport.REPEAT_SECONDS)
+	_check(codex._seal.modulate.a == 0.0 and codex.article_scroll.modulate.a == 1.0 and codex.article_scroll.position.x == codex._left, "while browsing, the text is in place and the seal waits")
 	codex.entry_buttons["help.theme"].grab_focus()
+	codex._turn.custom_step(MenuMotion.SETTLE_SECONDS + 0.05)
+	_check(not skipped.is_running() and codex._seal.modulate.a > 0.0 and codex._seal.modulate.a < 1.0 and codex.article_scroll.modulate.a == 1.0, "only the last entry is stamped")
 	await tree.process_frame
 	_check(codex.open_key() == "help.theme" and codex.entry_buttons["help.theme"].button_pressed, "moving onto an entry reads it")
 	# Back / Esc close the menu as on every tab (the shell's, game_menu_test); it opens again
 	# on the entry read.
 	ui.menu.close()
 	_check(not ui.menu.is_presented(), "the menu closes from 百科")
+	_check(codex._turn == null and codex._seal.modulate.a == 1.0 and codex._seal.scale == Vector2.ONE, "closing the book settles the seal")
 	ui.menu.open(GameMenu.Tab.CODEX)
+	codex._turn.custom_step(0.05)
+	_check(codex.scale.x < 1.0 and codex.article_scroll.modulate.a < 1.0, "opening the menu afresh still unfolds the book")
 	for i: int in 3:
 		await tree.process_frame
 	_check(codex.open_key() == "help.theme" and tree.root.gui_get_focus_owner() == codex.entry_buttons["help.theme"], "back on the entry read")
 	# Keys or pad coming onto a section show it, as on the 声望 banners (DECISIONS「手柄焦点区」).
 	codex.section_buttons[CodexContent.Section.ITEMS].grab_focus()
 	_check(codex.current_section() == CodexContent.Section.ITEMS and codex.section_buttons[CodexContent.Section.ITEMS].button_pressed, "coming onto a section shows it")
+	_check(codex.scale == Vector2.ONE and codex.modulate.a == 1.0 and codex.article_scroll.modulate.a == 1.0 and codex.article_scroll.position.x == codex._left, "choosing another section finishes even an interrupted opening")
+	TestFeel.restore()
 	codex.section_buttons[CodexContent.Section.ARTS].pressed.emit()
+	_check(codex._turn == null and codex._seal.modulate.a == 1.0, "with menu motion off, an entry is stamped at once")
 	var learned: int = codex.entry_buttons.keys().filter(func(key: String) -> bool: return not key.begins_with("moves/")).size()
 	_check(learned == state.skills.raw_skill_ids().size() and codex.entry_buttons.has("moves/race/human"), "武学: the skills learned (%d) and the 见识录 of one's own 拳脚: " % learned + codex.shown_text().left(40))
 	codex.section_buttons[CodexContent.Section.ITEMS].pressed.emit()

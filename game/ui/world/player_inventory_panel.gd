@@ -291,6 +291,10 @@ func set_compact(on: bool) -> void:
 	cloth.set_bare(on)
 
 
+func finish_opening() -> void:
+	cloth.finish_opening()
+
+
 func focus_target() -> Control:
 	if _selected == PURSE:
 		return purse_button

@@ -65,6 +65,7 @@ var system_page: SystemPage
 var system_mount: VBoxContainer
 var fight_hint: Label
 var _page_scroll: ScrollContainer
+var _page_rows: MenuMotion
 var _ui: SharedGameplayUI
 var _layout: ResponsivePanelLayout
 var _safe: SafeAreaPresenter
@@ -81,6 +82,8 @@ var _switching: bool = false
 ## Frames left in which the shown page is brought back to its top (_reveal_after_layout).
 var _reveal_frames: int = 0
 var _reveal_tree: SceneTree
+## Only a real input can cut the first opening short. Giving the page focus cannot.
+var _opening_page: bool = false
 
 
 func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, inventory_page: Control, journal_page: Control, map_page: Control, standing_page: Control, codex_page: Control) -> void:
@@ -134,7 +137,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 		button.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 		# Clicked or switched with LB/RB, never a D-pad stop (DECISIONS「手柄焦点区」).
 		button.focus_mode = Control.FOCUS_CLICK
-		button.pressed.connect(show_tab.bind(tab))
+		button.pressed.connect(_tab_pressed.bind(tab))
 		tabs.add_child(button)
 		tab_buttons.append(button)
 	tab_glyphs.append(_tab_glyph(tabs, &"menu_tab_next"))
@@ -166,13 +169,13 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	rows.add_child(_page_scroll)
-	var page_rows := VBoxContainer.new()
-	page_rows.name = "Pages"
-	page_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_page_scroll.add_child(page_rows)
+	_page_rows = MenuMotion.new()
+	_page_rows.name = "Pages"
+	_page_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page_scroll.add_child(_page_rows)
 	# A page's edges stop the D-pad: up from its top row stays on the page.
-	FocusZone.mark(page_rows, {}, _back_to_page)
+	FocusZone.mark(_page_rows, {}, _back_to_page)
 	system_page = SystemPage.new()
 	system_mount = system_page.column
 	fight_hint = _placeholder(FIGHT_HINT)
@@ -180,9 +183,9 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	system_mount.add_child(fight_hint)
 	for page: Control in [character_page, arts_page, inventory_page, journal_page, map_page, standing_page, codex_page, system_page]:
 		if page.get_parent() != null:
-			page.reparent(page_rows, false)
+			page.reparent(_page_rows, false)
 		else:
-			page_rows.add_child(page)
+			_page_rows.add_child(page)
 		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		page.hide()
 		pages.append(page)
@@ -291,15 +294,20 @@ var _fade: Tween
 ## The window fades in over the feel's menu_fade_ms (DECISIONS「手感」); it takes its keys
 ## and holds world time from the first frame, and closes at once so the player walks on.
 func _fade_in() -> void:
-	if _fade != null and _fade.is_valid():
-		_fade.kill()
+	_finish_fade()
 	var seconds: float = GameContent.catalog().pacing().feel.menu_fade_seconds
 	if seconds <= 0.0:
-		root.modulate.a = 1.0
 		return
 	root.modulate.a = 0.0
 	_fade = create_tween()
 	_fade.tween_property(root, "modulate:a", 1.0, seconds)
+
+
+func _finish_fade() -> void:
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+	_fade = null
+	root.modulate.a = 1.0
 
 
 func dismiss() -> void:
@@ -314,6 +322,9 @@ func _dismiss(from_pause: bool) -> void:
 	if focused != null and root.is_ancestor_of(focused):
 		focused.release_focus()
 	visible = false
+	_finish_fade()
+	_page_rows.cancel_turn()
+	_stop_revealing()
 	_system_only = false
 	_hide_pages()
 	if _ui != null:
@@ -420,9 +431,17 @@ static func tab_available(tab: int) -> bool:
 	return tab != Tab.MAP or GameContent.catalog().pacing().map_page
 
 
+## Clicking the lit tab leaves the current selection and any work on the page alone.
+func _tab_pressed(tab: int) -> void:
+	if tab != _current:
+		show_tab(tab)
+	else:
+		focus_page()
+
+
 ## `from_button`: the focused COMES_BACK button itself asked for it (B comes back once); any
 ## other switch (LB/RB, a tab key or click, opening the menu) drops the way back.
-func show_tab(tab: int, from_button: bool = false) -> void:
+func show_tab(tab: int, from_button: bool = false, seconds: float = MenuMotion.TURN_SECONDS) -> void:
 	if tab < 0 or tab >= pages.size() or not tab_available(tab):
 		return
 	if not from_button:
@@ -449,6 +468,8 @@ func show_tab(tab: int, from_button: bool = false) -> void:
 	var comes_back: bool = focused != null and focused.has_meta(COMES_BACK) and tab != _current
 	_back_to = weakref(focused) if comes_back else null
 	_back_tab = _current if comes_back else -1
+	var previous: int = _current
+	var turning: bool = pages[previous].visible
 	_current = tab
 	if not visible:
 		return
@@ -458,10 +479,20 @@ func show_tab(tab: int, from_button: bool = false) -> void:
 		tab_buttons[index].visible = tab_available(index) and (not _system_only or index == Tab.SYSTEM)
 	fight_hint.visible = _system_only
 	fit_tabs()
+	if turning:
+		_finish_fade()
+		_page_rows.begin_turn()
+	var direction: int = signi(tab - previous)
+	if absi(tab - previous) == pages.size() - 1:
+		direction = -direction
+	BrushBox.hand_of(tab_buttons[tab]).direction = direction if turning else 0
 	pages[tab].show()
 	_page_scroll.scroll_vertical = 0
 	if _ui != null:
 		_ui.menu_tab_shown(tab)
+	_opening_page = not turning
+	if turning:
+		_page_rows.finish_turn(seconds)
 	_layout.restyle_dynamic_content()
 	_focus_page_later.call_deferred()
 	tab_shown.emit(tab)
@@ -530,7 +561,7 @@ func _back_to_page() -> Control:
 	_back_tab = -1
 	if tab < 0 or tab == _current:
 		return null
-	show_tab(tab)
+	show_tab(tab, false, MenuMotion.BACK_SECONDS)
 	if _current != tab:
 		return null
 	if FocusNav.can_focus(to):
@@ -572,6 +603,25 @@ func _host() -> Node:
 		return null
 	var host: Node = get_tree().get_first_node_in_group(HOST_GROUP)
 	return host if host != null and host.has_method(&"request_menu") else null
+
+
+## Let the incoming press reach the controls at their resting positions. The
+## press still belongs to the GUI, including a click while the paper is unrolling.
+func _input(event: InputEvent) -> void:
+	if not visible or not _opening_page or not event.is_pressed():
+		return
+	var navigating: bool = event is InputEventMouseButton or event is InputEventScreenTouch
+	for action: StringName in PadSupport.DIRECTIONS + [&"ui_accept", &"ui_focus_next", &"ui_focus_prev"]:
+		if event.is_action_pressed(action):
+			navigating = true
+			break
+	if not navigating:
+		return
+	_opening_page = false
+	_finish_fade()
+	var page: Control = pages[_current]
+	if page.has_method(&"finish_opening"):
+		page.call(&"finish_opening")
 
 
 ## Q / E (LB / RB) switch tabs; a tab's key opens it, or closes the menu when it is

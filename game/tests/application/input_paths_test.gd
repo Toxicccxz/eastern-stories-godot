@@ -379,6 +379,13 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	_check(shell.request_settings_from_pause(), "系统 → 设置")
 	await _frames(tree, 2)
 	var book: SettingsBook = shell.settings_panel
+	TestFeel.use()
+	book.select_chapter(1)
+	var early: Tween = book._turn
+	book.select_chapter(2)
+	book.select_chapter(0)
+	_check(not early.is_running() and not book._leaf.visible and book._pages[0].position == SettingsBook.RIGHT and book._pages[0].modulate.a == 1.0, "rapid chapters: the last controls are readable in place")
+	FocusNav.give(book.first_control())
 	await _joy(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(tree.root.gui_get_focus_owner() == book.chapters[0], "left to the chapter list")
 	await _joy(tree, JOY_BUTTON_DPAD_DOWN)
@@ -405,6 +412,8 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	_check(tree.root.gui_get_focus_owner() == page.back_button, "the focus stays on the page")
 	await _joy(tree, JOY_BUTTON_B)
 	_check(not page.visible and shell.shell_state().mode() == ApplicationShellState.Mode.SETTINGS and tree.root.gui_get_focus_owner() == shell.keys_button, "B: back to 设置, on 按键一览")
+	_check(not book._leaf.visible and book._stage.modulate.a >= 0.8 and book.chapter == 1, "back to the sound chapter without a fresh opening")
+	TestFeel.restore()
 	await _key(tree, KEY_ENTER)
 	_check(page.visible, "Enter opens it")
 	# Away to another window and back: the page keeps the focus (设置 under it is hidden).

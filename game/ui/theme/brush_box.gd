@@ -44,6 +44,8 @@ class Hand extends RefCounted:
 	## The stroke worn while chosen, and how far it is written; left over, its strength.
 	var worn: BrushBox
 	var wrote: float = 1.0
+	## A tab can follow the direction of travel. Zero leaves it to the word's seed.
+	var direction: int = 0
 	var left: float = 0.0
 	var fading: bool = false
 	## A press's new stroke over the last one.
@@ -173,7 +175,8 @@ func _follow(item: Control, hand: Hand) -> void:
 	if chosen:
 		# One that comes up chosen (a page opened) has its stroke already.
 		if hand.worn == null and not hand.fresh:
-			hand.run(item, &"wrote", 0.0, 1.0, WRITE_SECONDS)
+			# The new tab's lettering changes colour immediately. Bring paper under it early.
+			hand.run(item, &"wrote", 0.0 if hand.direction == 0 else 0.45, 1.0, WRITE_SECONDS)
 		hand.stop(&"left")
 		hand.left = 0.0
 		hand.fading = false
@@ -210,8 +213,11 @@ func _follow(item: Control, hand: Hand) -> void:
 func _lay(canvas: RID, rect: Rect2, item: Control, sd: int, colour: Color, p: float) -> void:
 	if colour.a <= 0.0 or p <= 0.0:
 		return
+	var hand: Hand = null if item == null else hand_of(item)
 	var flip := sd % 3 == 1 and _centred(item)
-	var word := Vector2.ZERO if item == null else hand_of(item).word
+	if chosen and hand != null and hand.direction != 0:
+		flip = hand.direction < 0
+	var word := Vector2.ZERO if hand == null else hand.word
 	var end := tail
 	if word.y > word.x and _centred(item):
 		end = clampf((word.x if flip else rect.size.x - word.y) - 4.0, 6.0, tail)

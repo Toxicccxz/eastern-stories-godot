@@ -79,14 +79,23 @@ func _notification(what: int) -> void:
 		_arrange()
 
 
-## Puts up `house`: `sentences` what it thinks now (as authored), `picture` the face of who
-## speaks for it (null: not met, or nobody), `member` whether the player is of the house.
-## `moving`: the sentences write themselves in one after the other.
-func show_house(house: FactionDefinition, sentences: Array[String], picture: Texture2D, member: bool, moving: bool) -> void:
+func finish_writing() -> void:
+	if _writing.is_empty():
+		return
 	for tween: Tween in _writing:
 		if tween.is_valid():
 			tween.kill()
 	_writing.clear()
+	for row: Control in lines.get_children():
+		row.modulate.a = 1.0
+	for part: Control in [face, title, place]:
+		part.modulate.a = 1.0
+
+
+## Puts up `house`: `sentences` what it thinks now (as authored), `picture` the face of who
+## speaks for it (null: not met, or nobody), `member` whether the player is of the house.
+## `moving`: the sentences write themselves in one after the other.
+func show_house(house: FactionDefinition, sentences: Array[String], picture: Texture2D, member: bool, moving: bool) -> void:
 	_house = house
 	_member = member
 	face.texture = picture

@@ -27,9 +27,13 @@ func bind_panels(body: HBoxContainer, tree: PanelContainer, card: PanelContainer
 	card.draw.connect(_paper.bind(card, true))
 
 
-func unroll() -> void:
+func unroll(instant: bool) -> void:
 	if _opening:
 		_opening.kill()
+		_opening = null
+	if instant:
+		_unroll(1.0)
+		return
 	_opening = create_tween()
 	_opening.tween_method(_unroll, 0.0, 1.0, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
@@ -40,11 +44,26 @@ func _unroll(amount: float) -> void:
 
 
 func turn_card(scroll: ScrollContainer) -> void:
-	if _turn:
-		_turn.kill()
+	# The text changes at once. One light turn covers a run of D-pad presses.
+	if not scroll.is_visible_in_tree() or MenuMotion.switching(scroll):
+		return
+	if _turn != null and _turn.is_running():
+		settle_card(scroll)
+		_turn = create_tween()
+		_turn.tween_interval(MenuMotion.SETTLE_SECONDS)
+		return
 	_turn = create_tween().set_parallel()
-	_turn.tween_property(scroll, "modulate:a", 1.0, 0.26).from(0.12)
-	_turn.tween_property(scroll, "position:x", MARGIN, 0.34).from(MARGIN + 26).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_turn.tween_property(scroll, "modulate:a", 1.0, MenuMotion.SETTLE_SECONDS).from(0.84)
+	_turn.tween_property(scroll, "position:x", MARGIN, MenuMotion.SETTLE_SECONDS).from(MARGIN + 8).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+
+
+func settle_card(scroll: ScrollContainer) -> void:
+	if _turn == null:
+		return
+	_turn.kill()
+	_turn = null
+	scroll.modulate.a = 1.0
+	scroll.position.x = MARGIN
 
 
 func _draw() -> void:

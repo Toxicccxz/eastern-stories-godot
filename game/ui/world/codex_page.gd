@@ -28,7 +28,7 @@ var _rank := Label.new()
 var _icons: ItemIcons
 var _turn: Tween
 var _left: float
-var _opening: Tween
+var _first_article: bool = false
 var _seal := Control.new()
 
 var section_buttons: Array[Button] = []
@@ -152,17 +152,54 @@ func _init(icons: ItemIcons = null) -> void:
 	article.add_child(article_body)
 	article.hide()
 	resized.connect(_layout_book)
-	visibility_changed.connect(_open_book)
+	visibility_changed.connect(_book_visibility)
 
 
-func _open_book() -> void:
-	if not is_visible_in_tree():
+func _book_visibility() -> void:
+	_finish_turn()
+	_first_article = is_visible_in_tree() and not MenuMotion.switching(self)
+
+
+func finish_opening() -> void:
+	_finish_turn()
+
+
+## A new entry can be chosen even as the book opens. The text, picture and seal
+## all belong to that one turn, so they stop together when it is interrupted.
+func _finish_turn() -> void:
+	if _turn == null:
 		return
-	if _opening:
-		_opening.kill()
-	_opening = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	_opening.tween_property(self, "scale", Vector2.ONE, 0.48).from(Vector2(0.76, 1))
-	_opening.tween_property(self, "modulate:a", 1.0, 0.25).from(0.0)
+	_turn.kill()
+	_turn = null
+	scale = Vector2.ONE
+	modulate.a = 1.0
+	article_scroll.modulate.a = 1.0
+	_shift_text(0.0)
+	illustration.finish_slide()
+	_seal.scale = Vector2.ONE
+	_seal.modulate.a = 1.0
+
+
+## Full opening from the world. When the player moves down the list, each
+## article is legible immediately and only the one they stop on gets stamped.
+func _turn_page() -> void:
+	if not is_visible_in_tree() or MenuMotion.switching(self):
+		return
+	var opening := _first_article
+	_first_article = false
+	if not opening and (not article.visible or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0):
+		return
+	_turn = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if opening:
+		_turn.tween_property(self, "scale", Vector2.ONE, 0.48).from(Vector2(0.76, 1)).set_trans(Tween.TRANS_QUART)
+		_turn.tween_property(self, "modulate:a", 1.0, 0.25).from(0.0).set_trans(Tween.TRANS_QUART)
+		illustration.slide(_turn)
+		_turn.tween_property(article_scroll, "modulate:a", 1.0, 0.25).from(0.1)
+		_turn.tween_method(_shift_text, 28.0, 0.0, 0.36)
+	var delay := 0.18 if opening else MenuMotion.SETTLE_SECONDS
+	_seal.modulate.a = 0.0
+	_turn.tween_property(_seal, "scale", Vector2.ONE, 0.17 if opening else 0.13).from(Vector2.ONE * (1.6 if opening else 1.26)).set_delay(delay)
+	_turn.tween_property(_seal, "modulate:a", 1.0, 0.14 if opening else 0.1).set_delay(delay)
 
 
 func _layout_book() -> void:
@@ -373,17 +410,16 @@ func _name_of(entry: CodexContent.Entry) -> String:
 
 
 func _show_article(entry: CodexContent.Entry) -> void:
+	_finish_turn()
 	_book.section = tr(CodexContent.SECTION_TITLES[_section])
 	_book.index = "%02d / %02d" % [_entries.find(entry) + 1, _entries.size()]
 	var texture: Texture2D = PersonPortraits.full(_portrait_id(entry)) if entry != null and _section == CodexContent.Section.PEOPLE else null
 	var item: StringName = entry.key if entry != null and _section == CodexContent.Section.ITEMS else &""
 	illustration.illustrate(texture, item, _section)
-	if _turn:
-		_turn.kill()
-	article_scroll.modulate.a = 1.0
 	_layout_book()
 	empty_label.visible = entry == null
 	article.visible = entry != null
+	_turn_page()
 	article_scroll.scroll_vertical = 0
 	for child: Node in article_body.get_children():
 		article_body.remove_child(child)
@@ -421,13 +457,6 @@ func _show_article(entry: CodexContent.Entry) -> void:
 		if note:
 			label.add_theme_stylebox_override("normal", Art.box(Color("ac672215"), Color.TRANSPARENT, 1, 8))
 		article_body.add_child(label)
-	if is_visible_in_tree():
-		illustration.slide()
-		_turn = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_turn.tween_property(article_scroll, "modulate:a", 1.0, 0.25).from(0.1)
-		_turn.tween_method(_shift_text, 28.0, 0.0, 0.36)
-		_turn.tween_property(_seal, "scale", Vector2.ONE, 0.17).from(Vector2.ONE * 1.6).set_delay(0.18)
-		_turn.tween_property(_seal, "modulate:a", 1.0, 0.14).from(0.0).set_delay(0.18)
 
 
 ## Opening can start before the menu has its final size. Animate only the offset.

@@ -98,6 +98,7 @@ func _notification(what: int) -> void:
 				play_open()
 			else:
 				set_process(false)
+				_settle_paper()
 
 
 ## `test`: a condition -> whether it holds for the player now
@@ -133,10 +134,11 @@ func play_open() -> void:
 	if not _moving() or not is_visible_in_tree():
 		_still()
 		return
-	_opened = 0.0
+	var turning: bool = MenuMotion.switching(self)
+	_opened = 100.0 if turning else 0.0
 	_picked = 100.0
 	for banner: StandingBanner in banners:
-		banner.unrolled = 0.0
+		banner.unrolled = 1.0 if turning else 0.0
 	set_process(true)
 
 
@@ -170,8 +172,14 @@ func choose(id: StringName) -> void:
 	if _house(id) == null or id == _chosen:
 		return
 	_chosen = id
+	# Input outruns the opening. Never leave the chosen crest inside a rolled banner.
+	if _opened < OPEN_FIRST + OPEN_STEP * banners.size() + OPEN:
+		_opened = 100.0
+		for item: StandingBanner in banners:
+			item.unrolled = 1.0
+	var rapid: bool = _picked < MenuMotion.SETTLE_SECONDS
 	_picked = 0.0
-	_show_chosen(_moving())
+	_show_chosen(_moving() and not rapid)
 	queue_sort()
 
 
@@ -264,15 +272,21 @@ func _on_picked(faction: FactionDefinition) -> void:
 	choose(faction.faction_id)
 
 
+func _settle_paper() -> void:
+	if _rise != null and _rise.is_valid():
+		_rise.kill()
+	verdict.position.y = _paper_top
+	verdict.finish_writing()
+
+
 func _show_chosen(moving: bool) -> void:
+	_settle_paper()
 	var house: House = _house(_chosen)
 	for index: int in banners.size():
 		banners[index].lit = _houses[index] == house
 	if house == null:
 		return
 	verdict.show_house(house.faction, house.lines, house.face, house.member, moving)
-	if _rise != null and _rise.is_valid():
-		_rise.kill()
 	if moving and is_inside_tree():
 		verdict.position.y = _paper_top + RISE
 		_rise = create_tween()

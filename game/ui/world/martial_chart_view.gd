@@ -114,7 +114,7 @@ func set_style(value: Style) -> void:
 		show_chart(chart, chosen_key)
 
 
-## Shows `p_chart`; the opening reveal plays when what is on it changed shape.
+## Keep the current reveal when rebuilding, including on a change of chart style.
 func show_chart(p_chart: MartialChart, p_chosen: String) -> void:
 	chart = p_chart
 	var keys := PackedStringArray()
@@ -128,7 +128,7 @@ func show_chart(p_chart: MartialChart, p_chosen: String) -> void:
 		chosen_key = p_chosen
 		_open = _owner_of(p_chosen)
 		_rebuild()
-		replay_reveal()
+		_update_appear()
 	else:
 		var relabelled: bool = false
 		for item: MartialChart.Entry in chart.entries():
@@ -142,8 +142,10 @@ func show_chart(p_chart: MartialChart, p_chosen: String) -> void:
 	choose(p_chosen)
 
 
-func replay_reveal() -> void:
-	_reveal = 0.0
+func replay_reveal(instant: bool = false) -> void:
+	_reveal = 1.0 if instant else 0.0
+	if _moving:
+		_place(false)
 	_update_appear()
 
 

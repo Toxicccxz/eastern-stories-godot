@@ -248,6 +248,7 @@ func _test_looks() -> void:
 	# own size stays, or the scroll around it ends at what fits.
 	var canvas: Vector2 = _page.chart_view.canvas()
 	_check(canvas.x > 0.0 and _page.chart_view.get_combined_minimum_size() == canvas, "the picture keeps its size once the tab is shown: %s" % _page.chart_view.get_combined_minimum_size())
+	_page.chart_view._process(MartialChartView.REVEAL_SECONDS)
 	for style: int in [MartialChartPreference.Value.MERIDIAN, MartialChartPreference.Value.PLUM, MartialChartPreference.Value.SCROLL]:
 		_page.look_buttons[style].pressed.emit()
 		var missing: Array[String] = []
@@ -255,6 +256,7 @@ func _test_looks() -> void:
 			if _page.chart_view.node(item.key) == null:
 				missing.append(item.key)
 		_check(MartialChartPreference.style == style and _page.chart_view.style == style and _page.look_buttons[style].button_pressed and missing.is_empty(), "look %d: every entry drawn %s" % [style, missing])
+		_check(_page.chart_view.nodes.values().all(func(item: MartialChartNode) -> bool: return is_equal_approx(item.appear, 1.0)), "look %d: changing the layout does not hide the entries again" % style)
 	_page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
 	var gender: StringName = _state.gender
 	for body: StringName in [CharacterState.GENDER_FEMALE, CharacterState.GENDER_MALE]:
@@ -271,8 +273,19 @@ func _test_looks() -> void:
 	_check(_page.card_title.get_theme_font("font") == GameTheme.text_font(), "the skill name on its card uses the pixel face")
 	_page._choose("perform:fonxansword:swordjab")
 	_check(not jab.folded and _page.card_kind.text == "绝招", "a 绝招 chosen keeps its skill open")
+	if _page.compact():
+		_page.open_sheet()
+	var turn: Tween = _page._scroll._turn
+	_check(turn != null and turn.is_valid(), "the visible card turns")
+	if turn != null and turn.is_valid():
+		for key: String in ["skill:fonxansword", "perform:fonxansword:swordjab", "skill:fonxansword"]:
+			_page._scroll._turn.custom_step(PadSupport.REPEAT_SECONDS)
+			_page._choose(key)
+			_check(_page.card_scroll.modulate.a == 1.0 and _page.card_scroll.position.x == _page._scroll.MARGIN, "successive choices leave the card still on %s" % key)
+		_check(_page.card_title.text == "封山剑法", "the card shows the last choice")
 	_page.look_buttons[before].pressed.emit()
 	_hud.dismiss_current_panel()
+	_check(_page._scroll._turn == null and is_equal_approx(_page.card_scroll.modulate.a, 1.0), "leaving during a turn leaves no dimmed card behind")
 
 
 func _test_availability() -> void:

@@ -392,6 +392,7 @@ func _test_moving(tree: SceneTree, page: StandingPage, state: CharacterState) ->
 	_check(is_equal_approx(page.verdict.position.y, page._paper_top), "and the paper is back where it lies")
 	page.choose(&"fonxan")
 	page.choose(&"court")
+	_check(page.verdict.title.modulate.a == 1.0 and (page.verdict.lines.get_child(1) as Control).modulate.a == 1.0 and is_equal_approx(page.verdict.position.y, page._paper_top), "fast steps: the last house is readable at once, the paper at rest")
 	await _settle(tree, 50)
 	_check(page.verdict.sentences().size() == 2 and (page.verdict.lines.get_child(1) as Control).modulate.a == 1.0, "a choice changed twice in a frame still ends written")
 	page.hide()
