@@ -274,6 +274,14 @@ func _test_back_from_map(tree: SceneTree, hud: SharedGameplayUI, at: String) -> 
 
 func _test_back_after_waypoint(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
 	var page := await _open(tree, hud, "quest:%s" % JUST_BEGUN)
+	hud.menu.show_tab(GameMenu.Tab.STANDING)
+	hud.menu.show_tab(GameMenu.Tab.JOURNAL)
+	await _frames(tree, 3)
+	var block := page.detail.get_node("Next") as QuestPage.NextBlock
+	var label := block.heading
+	var area: Rect2 = block.get_global_transform() * block.heading_rect()
+	var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	_check(is_equal_approx(area.size.x, width) and is_equal_approx(area.get_center().y, label.get_global_rect().get_center().y), "%s: after the menu reflows, the loop encloses the words beside the map buttons" % at)
 	var way := page.detail.find_child("PointTheWay", true, false) as Button
 	_check(way != null, "%s: the side quest offers a waypoint" % at)
 	if way == null:

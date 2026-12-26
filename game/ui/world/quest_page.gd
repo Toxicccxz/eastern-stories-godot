@@ -1408,15 +1408,22 @@ class NextBlock:
 		add_theme_constant_override("margin_top", 4)
 		add_theme_constant_override("margin_bottom", 6)
 
+	## FlowContainer can centre the label beside tall buttons. The menu's
+	## responsive layout also lets it wrap, so its minimum alone may be one pixel.
+	func heading_rect() -> Rect2:
+		var area: Rect2 = get_global_transform().affine_inverse() * heading.get_global_rect()
+		var font := heading.get_theme_font("font")
+		var width := font.get_string_size(heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, heading.get_theme_font_size("font_size")).x
+		area.size.x = minf(area.size.x, width)
+		return area
+
 	func _draw() -> void:
 		var ink := Book.BROWN if past else Book.CIN
 		Ink.grad(self, Rect2(Vector2.ZERO, size), Color(ink, 0.1) if past else Color("c2954655"), Color("c2954612"))
 		draw_rect(Rect2(0, 0, 3, size.y), ink)
 		if heading != null and circle > 0.0 and circle < 1.0:
-			# The heading can grow to fill the row or wrap the buttons below it.
-			var half := heading.get_minimum_size().x * 0.5
-			var center := Vector2(14 + half, 4 + heading.size.y * 0.5)
-			Book.circle(self, center, Vector2(half + 7, 15), circle, Book.CIN)
+			var area := heading_rect()
+			Book.circle(self, area.get_center(), Vector2(area.size.x * 0.5 + 7, 15), circle, Book.CIN)
 
 
 class PlaceTag:
