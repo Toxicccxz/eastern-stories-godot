@@ -216,6 +216,8 @@ func _process(delta: float) -> void:
 	_settle_left -= delta
 	refresh_projection()
 	_tell_lines(delta)
+	_settle_when_landed()
+	_owe_blows()
 	_arm_choice(delta)
 	_give_way(_wants_way())
 	_follow_flow()
@@ -225,7 +227,7 @@ func _process(delta: float) -> void:
 		_hold_age += delta
 		_count_to_still(delta)
 		_hold_left -= delta
-		if _hold_left <= 0.0 and _line_queue.is_empty():
+		if _hold_left <= 0.0 and _line_queue.is_empty() and not _final_cards:
 			_end_hold()
 
 
@@ -258,6 +260,8 @@ func skip_hold() -> bool:
 		var line: BattleNarrationLine = _line_queue.pop_front()
 		_told.append(line)
 		_show_line(line)
+	# Nothing is waited for any more: the last blow is heard now.
+	scene_show.land_now()
 	_line_wait = 0.0
 	_paused_for = null
 	if _told.size() > BattleFeedbackReader.RECENT_LINES:
@@ -377,8 +381,26 @@ func _tell_lines(delta: float) -> void:
 		_line_wait = 0.0
 		if _projection.active:
 			_present_participants()
-		elif _final_cards:
-			_settle_final_cards()
+		else:
+			_settle_when_landed()
+
+
+## The fight's lines are all told and the last blow has landed: how it ended (the stamp and its thud
+## come with the blow or after it, never before).
+func _settle_when_landed() -> void:
+	if _final_cards and _line_queue.is_empty() and not scene_show.on_its_way():
+		_settle_final_cards()
+
+
+## Whose bars wait: those a blow not told yet, or on its way, is going to hurt.
+func _owe_blows() -> void:
+	var ids: Dictionary[StringName, bool] = {}
+	for line: BattleNarrationLine in _line_queue:
+		if BattleHud.hurts(line):
+			ids[line.target_id] = true
+	if scene_show.on_its_way():
+		ids[scene_show.landing_on()] = true
+	hud.blows_due(ids)
 
 
 func _settle_final_cards() -> void:
@@ -490,7 +512,7 @@ func _show_heavy_aftermath(line: BattleNarrationLine) -> void:
 		word = tr("露空")
 	move_titles.show_word(_voxel_view(), line.actor_id, word, BattleMoveTitles.STAGGER_COLOUR if staggered else BattleMoveTitles.EXPOSED_COLOUR)
 	if staggered:
-		sounds.play(BattleSounds.SEAL)
+		scene_show.at_landing(sounds.play.bind(BattleSounds.SEAL))
 
 
 ## Whether `line` is the first blow of a beat not told yet (a blow of another actor or
@@ -998,8 +1020,7 @@ func _present_completed_result() -> void:
 			for id: StringName in _departed_falls:
 				view.linger_fallen(id)
 	_queue_lines(_lines_of(entries))
-	if _line_queue.is_empty():
-		_settle_final_cards()
+	_settle_when_landed()
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):
 		focused.release_focus()

@@ -25,7 +25,11 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_joints()
 	_exchanges()
 	_between_blows()
+	_builds()
+	_bent()
 	await _when(tree)
+	await _wound(tree)
+	await _broken_off(tree)
 	await _landing(tree)
 	_teardown()
 	TestFeel.restore()
@@ -176,6 +180,62 @@ func _between_blows() -> void:
 	check(gap < 0.02 and jump < 0.3, "struck at on its way back: the blades meet (%.3f), it is not fetched home in a frame (%.2f)" % [gap, jump])
 
 
+## The blade is where they meet for one who holds it in the left hand (the right is full), for a child
+## and for a tall one, striking and struck at.
+func _builds() -> void:
+	for look: Dictionary in [{"coat": "4a4a50", "prop": "book"}, {"coat": "4a4a50", "height": "child", "build": "slim"}, {"coat": "4a4a50", "height": "tall", "build": "heavy"}]:
+		var actor := Node3D.new()
+		_root.add_child(actor)
+		var other := Person.new()
+		other.configure(look)
+		other.rotation.y = PI
+		actor.position = Vector3(0, 0, 2.6)
+		actor.add_child(other)
+		_stand(other, "sword")
+		var me: Person = _model(ME)
+		if look.has("prop"):
+			check(other._lead == 1, "a book in the right hand: the sword in the left")
+		for striking: bool in [true, false]:
+			for outcome: int in [Outcome.HIT, Outcome.PARRY]:
+				_stand(me, "blade")
+				_stand(other, "sword")
+				var first: Person = other if striking else me
+				var second: Person = me if striking else other
+				var direction := Vector3(0, 0, -1) if striking else Vector3(0, 0, 1)
+				var take: BattleDuelTake = BattleDuelTake.of(first, second, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, direction, 2.6, &"heavy", outcome, false, 1.0, 0.0)
+				while take.me.at < take.meets:
+					take.advance(STEP)
+				var gap: float = _to_blade(first, take.meeting)
+				if outcome == Outcome.PARRY:
+					gap = maxf(gap, _to_blade(second, take.meeting))
+				check(gap < 0.02, "%s, %s, %s: the blade is where they meet (%.3f off)" % [look, "striking" if striking else "struck at", "parried" if outcome == Outcome.PARRY else "landed", gap])
+		actor.free()
+
+
+## One a special or a reel left leaning stands straight again in the exchange, eased, and the blade
+## still meets.
+func _bent() -> void:
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
+	_stand(me, "sword")
+	_stand(you, "blade")
+	me.scale.y = 0.93
+	me.rotation.x = 0.09
+	you.rotation.x = -0.17
+	you.rotation.z = 0.1
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), 2.6, &"quick", Outcome.PARRY, false, 1.0, 0.0)
+	check(is_equal_approx(me.scale.y, 0.93) and is_equal_approx(you.rotation.x, -0.17), "worked out ahead: they stand as they did")
+	take.advance(STEP)
+	check(you.rotation.x < -0.1 and me.scale.y < 0.96, "they right themselves, not in one frame")
+	while take.me.at < take.meets:
+		take.advance(STEP)
+	check(is_zero_approx(you.rotation.x) and is_zero_approx(you.rotation.z) and is_zero_approx(me.rotation.x) and is_equal_approx(me.scale.y, 1.0), "upright before it lands")
+	check(maxf(_to_blade(me, take.meeting), _to_blade(you, take.meeting)) < 0.02, "and the blades meet")
+	while not take.over():
+		take.advance(STEP)
+	check(is_equal_approx(absf(you.rotation.y), PI), "facing where it faced")
+
+
 ## A fight is told this way while two are left, both people with a weapon the motions know; then an
 ## ordinary blow is an exchange, a special's is not, and nothing of it is left when it is over.
 func _when(tree: SceneTree) -> void:
@@ -232,6 +292,97 @@ func _when(tree: SceneTree) -> void:
 	_show.end()
 
 
+## A 重 wound up before it is told is held up until then, through the pause between beats, and struck
+## from there.
+func _wound(tree: SceneTree) -> void:
+	TestFeel.use()
+	_show.begin(_view)
+	var both: Array = [[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]]
+	var me: Person = _model(ME)
+	_show.settle(both)
+	await tree.create_timer(0.4).timeout
+	_show.windup(ME)
+	check(_show._solo != null, "wound up on its own")
+	var waited: int = 0
+	while _show._solo != null and waited < 120:
+		waited += 1
+		_show.settle(both)
+		await tree.process_frame
+	var up: VoxelFightPose = me.fight_pose
+	for frame: int in 12:
+		_show.settle(both)
+		await tree.process_frame
+	check(me.fight_pose == up and up != BattleDuelTake.guard_of(me), "held until its blow is told")
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY))
+	check(_show._take != null and is_zero_approx(_show._take.sets_off), "told: it strikes at once, not drawn back again")
+	var take: BattleDuelTake = _show._take
+	while take.me.at < take.meets and waited < 400:
+		waited += 1
+		await tree.process_frame
+	check(_to_blade(me, take.meeting) < 0.05, "and lands (%.3f off)" % _to_blade(me, take.meeting))
+	_show.end()
+
+
+## Broken off in the middle: a third comes in, a weapon is lost, a figure is taken off the map. Nobody
+## is left standing in it, and what waits for the blow still comes.
+func _broken_off(tree: SceneTree) -> void:
+	var both: Array = [[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]]
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
+	for what: String in ["a third comes in", "a weapon is lost"]:
+		_show.begin(_view)
+		_show.settle(both)
+		await tree.create_timer(0.4).timeout
+		var heard: Array[bool] = [false]
+		_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK))
+		_show.at_landing(func() -> void: heard[0] = true)
+		await tree.process_frame
+		var now: Array = both + [[THIRD, ME, false, "sword"]] if what == "a third comes in" else [both[0], [YOU, ME, false, ""]]
+		_show.settle(now)
+		await tree.create_timer(1.6).timeout
+		_show.settle(now)
+		_show.round_over()
+		await tree.create_timer(0.6).timeout
+		check(heard[0] and _show._take == null and me.fight_pose == null and you.fight_pose == null, "%s: the blow is still heard, both on the older guard after it" % what)
+		check(me.position.length() < 0.01 and you.position.length() < 0.01 and not me.poised and not you.poised, "%s: both where they stand" % what)
+		_show.end()
+		await tree.create_timer(0.4).timeout
+	# Two alone again, from the older guard: eased, not in one frame.
+	_show.begin(_view)
+	_show.settle(both + [[THIRD, ME, false, "sword"]])
+	await tree.create_timer(0.6).timeout
+	var hand: Vector3 = me.lead_hand()
+	_show.settle(both)
+	await tree.process_frame
+	await tree.process_frame
+	check(_show.dueling() and me.lead_hand().distance_to(hand) < 0.12, "into it from the older guard: no jump (%.3f)" % me.lead_hand().distance_to(hand))
+	await tree.create_timer(0.5).timeout
+	check(me.fight_pose == BattleDuelTake.guard_of(me), "and on the new guard")
+	# Taken off the map before it lands.
+	var gone: Array[bool] = [false]
+	_show.play_line(_blow(Outcome.PARRY, CombatMoveTags.HEAVY))
+	_show.at_landing(func() -> void: gone[0] = true)
+	var actor: Node3D = _view.actors[YOU]
+	_view.actors.erase(YOU)
+	actor.free()
+	await tree.create_timer(2.0).timeout
+	check(gone[0] and _show._take == null and not me.poised, "the other one gone: heard all the same, and this one lets go")
+	_show.end()
+	_person(YOU, Vector3(0, 0, 2.6), PI, {"coat": "5c3a2e", "build": "heavy"})
+	# The end skipped: what waited is heard now, once.
+	_show.begin(_view)
+	_show.settle(both)
+	var count: Array[int] = [0]
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK))
+	_show.at_landing(func() -> void: count[0] += 1)
+	check(_show.on_its_way() and _show.landing_on() == YOU and count[0] == 0, "on its way to the other")
+	_show.land_now()
+	check(count[0] == 1 and not _show.on_its_way() and _show.landing_on() == &"", "the end skipped: heard at once")
+	await tree.create_timer(0.6).timeout
+	check(count[0] == 1, "and not again as it lands")
+	_show.end()
+
+
 ## What a blow is heard by comes as it lands: in an exchange, in an older motion, and at once when
 ## nothing moves; the end of the fight drops what still waits.
 func _landing(tree: SceneTree) -> void:
@@ -248,12 +399,13 @@ func _landing(tree: SceneTree) -> void:
 			_show.impact.connect(when)
 			heard.clear()
 			_show.play_line(_blow(Outcome.HIT, tag))
-			_show.at_landing(func() -> void: heard.append("%s" % landed[0]))
+			_show.at_landing(func() -> void: heard.append("blow"))
 			check(heard.is_empty(), "%s against %s, %s: not heard as it sets off" % [weapons[0], weapons[1], tag])
 			var waited: float = 0.0
 			while heard.is_empty() and waited < 2.0:
 				await tree.process_frame
 				waited += maxf(tree.root.get_process_delta_time(), 0.001)
+			check(heard.size() == 1 and (landed[0] or await _soon(tree, landed)), "%s against %s, %s: with the blow's own effects" % [weapons[0], weapons[1], tag])
 			check(heard.size() == 1 and waited > 0.03 and waited < 0.9, "%s against %s, %s: heard after %.2f s, as it lands" % [weapons[0], weapons[1], tag, waited])
 			_show.contact.disconnect(when)
 			_show.impact.disconnect(when)
@@ -266,6 +418,12 @@ func _landing(tree: SceneTree) -> void:
 	_show.end()
 	await tree.create_timer(0.5).timeout
 	check(heard == ["now"], "the fight over before it landed: not heard")
+
+
+## Whether `flag` is set within this frame or the next (two tweens due at one moment).
+func _soon(tree: SceneTree, flag: Array[bool]) -> bool:
+	await tree.process_frame
+	return flag[0]
 
 
 func _blow(outcome: int, tag: StringName) -> BattleNarrationLine:
@@ -294,19 +452,31 @@ func _setup(tree: SceneTree) -> void:
 	_root.name = "BattleDuelTest"
 	tree.root.add_child(_root)
 	_view = WorldVoxelView.new()
-	for pair: Array in [[ME, Vector3.ZERO, 0.0, {"coat": "397c87", "prop": "sword_waist"}], [YOU, Vector3(0, 0, 2.6), PI, {"coat": "5c3a2e", "build": "stout"}], [THIRD, Vector3(2.0, 0, 1.3), -PI*0.5, {"coat": "4a4a50"}]]:
-		var actor := Node3D.new()
-		actor.name = String(pair[0])
-		actor.position = pair[1]
-		_root.add_child(actor)
-		_view.actors[pair[0]] = actor
-		var person := Person.new()
-		person.name = "Model"
-		person.configure(pair[3])
-		person.rotation.y = pair[2]
-		actor.add_child(person)
+	for pair: Array in [[ME, Vector3.ZERO, 0.0, {"coat": "397c87", "prop": "sword_waist"}], [YOU, Vector3(0, 0, 2.6), PI, {"coat": "5c3a2e", "build": "heavy"}], [THIRD, Vector3(2.0, 0, 1.3), -PI*0.5, {"coat": "4a4a50"}]]:
+		_person(pair[0], pair[1], pair[2], pair[3])
+	# (What a blow shows over the scene is placed through the camera.)
+	var camera := Camera3D.new()
+	camera.position = Vector3(6, 1, 1.3)
+	camera.rotation.y = PI*0.5
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 8.0
+	_root.add_child(camera)
+	_view.camera = camera
 	_show = BattleSceneShow.new()
 	_root.add_child(_show)
+
+
+func _person(id: StringName, at: Vector3, turned: float, look: Dictionary) -> void:
+	var actor := Node3D.new()
+	actor.name = String(id)
+	actor.position = at
+	_root.add_child(actor)
+	_view.actors[id] = actor
+	var person := Person.new()
+	person.name = "Model"
+	person.configure(look)
+	person.rotation.y = turned
+	actor.add_child(person)
 
 
 func _teardown() -> void:

@@ -1858,10 +1858,12 @@ func breast(at: Vector3 = Vector3(0, 0.98, 0.17)) -> Vector3:
 	return torso.global_transform * _at(at)
 
 
-## Into `to` within `seconds`, from however it stands now (at once when it held no pose yet: the
-## guard's own easing brings it there).
+## Into `to` within `seconds`, from however it stands now: the older guard, when it is on that (at
+## once when it is not on guard yet: the guard's own easing brings it there).
 func hold_pose(to: VoxelFightPose, seconds: float) -> void:
 	_pose_leaves = false
+	if fight_pose == null and _guard > 0.0 and seconds > 0.0:
+		fight_pose = angled(GUARD)
 	if fight_pose == null or seconds <= 0.0:
 		fight_pose = to
 		_pose_to = null

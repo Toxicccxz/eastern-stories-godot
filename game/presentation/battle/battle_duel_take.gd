@@ -23,6 +23,8 @@ const PAST_MISS: float = 0.16
 ## How fast one still away from where it stands goes back there (units a second) when the next blow
 ## finds it on its way: the blow is struck, or met, from where it has got to.
 const RETURN_SPEED: float = 7.0
+## One an older motion left leaning stands straight again within this (before any blow lands).
+const STRAIGHTENED: float = 0.12
 ## A parried blow is sent back this far (clear of the blade that parried it); a 重, thrown off, more.
 const TURNED_ASIDE: float = 0.32
 const THROWN_OFF: float = 0.42
@@ -43,6 +45,18 @@ class Part:
 	var gone: bool = false
 	## The stretch it trembles in (the blades locked).
 	var tremble := Vector2.ZERO
+	## How an older motion (a special's, a reel) left it: bent forward and sideways, and its height;
+	## upright again by `upright`.
+	var bent := Vector2.ZERO
+	var tall: float = 1.0
+	var upright: float = 0.0
+
+	## `p_person` as it stands now, straight within `seconds`.
+	func take_up(p_person: Person, seconds: float) -> void:
+		person = p_person
+		bent = Vector2(person.rotation.x, person.rotation.z)
+		tall = person.scale.y
+		upright = 0.0 if bent.is_zero_approx() and is_equal_approx(tall, 1.0) else maxf(seconds, 0.001)
 
 	func add(when: float, pose: VoxelFightPose, where: Vector3, how: StringName = &"io", aim: float = 0.0) -> void:
 		keys.append([when, pose, where, how, aim])
@@ -81,6 +95,11 @@ class Part:
 				share = smoothstep(0.0, 1.0, share)
 		person.seize_pose(VoxelFightPose.mix(from[1], to[1], share))
 		person.position = (from[2] as Vector3).lerp(to[2], share)
+		if upright > 0.0:
+			var left: float = 1.0 - smoothstep(0.0, upright, when)
+			person.rotation.x = bent.x*left
+			person.rotation.z = bent.y*left
+			person.scale.y = lerpf(1.0, tall, left)
 		if when > tremble.x and when < tremble.y:
 			person.position += person.basis.x*(0.011 if int(when*36.0) % 2 == 0 else -0.011)
 		person.aim = meeting
@@ -146,7 +165,7 @@ static func _now(person: Person) -> VoxelFightPose:
 static func wound(id: StringName, person: Person, home: Vector3, direction: Vector3, seconds: float) -> Part:
 	var part := Part.new()
 	part.id = id
-	part.person = person
+	part.take_up(person, minf(STRAIGHTENED, seconds))
 	part.add(0.0, _now(person), person.position)
 	part.add(seconds*0.75, _pose(String(cut_of(person, BattleSceneShow.TEMPLATE_HEAVY).get("wind", "guard"))), person.position.move_toward(home - direction*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
 	part.hold(seconds)
@@ -172,9 +191,9 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	var parried: VoxelFightPose = _pose(String(take.cut.get("parry", "guard")))
 	var side := Vector3(-direction.z, 0.0, direction.x)
 	var mine := Part.new()
-	mine.person = striker
+	mine.take_up(striker, STRAIGHTENED*scale)
 	var other := Part.new()
-	other.person = struck
+	other.take_up(struck, STRAIGHTENED*scale)
 	take.me = mine
 	take.you = other
 	striker.poised = true
@@ -278,6 +297,9 @@ func _solve(home: Vector3, theirs: Vector3, direction: Vector3, apart: float, me
 	var kept: Array[Array] = []
 	for part: Part in [me, you]:
 		kept.append([part.person.position, part.person.fight_pose, part.person.aim, part.person.aim_share])
+		part.person.rotation.x = 0.0
+		part.person.rotation.z = 0.0
+		part.person.scale.y = 1.0
 	you.person.position = theirs
 	you.person.seize_pose(parried if parried != null else guard_of(you.person))
 	you.person.aim = Vector3.INF
@@ -295,6 +317,10 @@ func _solve(home: Vector3, theirs: Vector3, direction: Vector3, apart: float, me
 	var step: float = along - sqrt(maxf(edge.length_squared() - across, 0.0))
 	for index: int in 2:
 		var person: Person = ([me, you][index] as Part).person
+		var part: Part = [me, you][index]
+		person.rotation.x = part.bent.x
+		person.rotation.z = part.bent.y
+		person.scale.y = part.tall
 		person.position = kept[index][0]
 		person.seize_pose(kept[index][1])
 		person.aim = kept[index][2]

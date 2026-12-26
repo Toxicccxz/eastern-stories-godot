@@ -208,15 +208,25 @@ var zoom_moves: int = 0
 var _duel: bool = false
 var _take: BattleDuelTake
 var _solo: BattleDuelTake.Part
-var _on_meeting: Array[Callable] = []
-## How long until the blow told last lands (0: it has, or it was none).
+## What waits for a blow to land: [which blow (_told), what to call].
+var _on_landing: Array[Array] = []
+## How long the blow told last takes to land (0: it has, or it was none), which one it is, and which
+## the exchange on now is.
 var _lands_in: float = 0.0
 var _told: int = 0
+var _take_told: int = 0
 
 
 func _ready() -> void:
 	_dust_rng.seed = 7
 	set_process(false)
+
+
+## (Off the map in the middle of an exchange: what it still had to do holds on to it.)
+func _exit_tree() -> void:
+	_lands_in = 0.0
+	_on_landing.clear()
+	_drop_take()
 
 
 func _process(delta: float) -> void:
@@ -252,10 +262,12 @@ func _part_done(part: BattleDuelTake.Part) -> void:
 
 
 ## `person` to the guard this fight is fought from: its weapon's own, or (no longer two alone) the older one.
-func _on_guard(person: Person) -> void:
-	var seconds: float = _seconds(_feel().scene_return_seconds)
-	if not is_instance_valid(person):
+## (It may be gone from the map by then.)
+func _on_guard(figure: Variant) -> void:
+	if not is_instance_valid(figure):
 		return
+	var person: Person = figure
+	var seconds: float = _seconds(_feel().scene_return_seconds)
 	if _duel:
 		person.hold_pose(BattleDuelTake.guard_of(person), seconds)
 	else:
@@ -310,21 +322,36 @@ func aftermath_due(line: BattleNarrationLine) -> bool:
 
 ## `then` as the blow told last lands (at once when it has, or when nothing moves).
 func at_landing(then: Callable) -> void:
-	if _take != null and _take.me.at < _take.meets:
-		_on_meeting.append(then)
-	elif _lands_in > 0.0:
-		var wait: Tween = _new_tween()
-		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
-		_contact_tweens.append(wait)
-		wait.tween_interval(_lands_in)
-		wait.tween_callback(then)
+	if on_its_way():
+		_on_landing.append([_told, then])
 	else:
 		then.call()
 
 
+## Whether the blow told last has yet to land.
+func on_its_way() -> bool:
+	return _lands_in > 0.0
+
+
+## Whom the blow on its way is for (&"": none is).
+func landing_on() -> StringName:
+	return _blow_target if on_its_way() else &""
+
+
+## The end is skipped: what still waits for its blow happens now.
+func land_now() -> void:
+	for told: int in range(_told + 1):
+		_landed(told)
+
+
+## The blow `told` lands: what waited for it.
 func _landed(told: int) -> void:
 	if told == _told:
 		_lands_in = 0.0
+	var due: Array[Array] = _on_landing.filter(func(waiting: Array) -> bool: return waiting[0] == told)
+	_on_landing = _on_landing.filter(func(waiting: Array) -> bool: return waiting[0] != told)
+	for waiting: Array in due:
+		(waiting[1] as Callable).call()
 
 
 ## Where the blow told last lands on `id`, for what is drawn over it (its chest when no exchange is on).
@@ -365,11 +392,12 @@ func _play_take(line: BattleNarrationLine, me: Person, you: Person, direction: V
 	take.you.id = line.target_id
 	_drop_take()
 	_take = take
+	_take_told = _told + 1
 	if heavy and not wound:
 		_charge(me, take.sets_off, _colour_of(line.actor_id, CHARGE_MOTE))
 		_gather(line.actor_id, me, take.sets_off)
 	take.events.append([take.sets_off, _take_sets_off.bind(line, me, take, heavy)])
-	take.events.append([take.meets, _take_meets.bind(line, me, you, direction, take, stop, fatal)])
+	take.events.append([take.meets, _take_meets.bind(line, you, direction, take, stop, fatal)])
 	if line.outcome == CombatAttackResult.Outcome.PARRY and heavy:
 		take.events.append([take.parts_at, _take_parts.bind(me, you, direction, take)])
 	if fatal:
@@ -380,14 +408,18 @@ func _play_take(line: BattleNarrationLine, me: Person, you: Person, direction: V
 
 ## The exchange on now is over with. (What it still had to do holds on to it: let go of that too.)
 func _drop_take() -> void:
-	if _take != null:
-		_take.events.clear()
+	if _take == null:
+		return
+	_take.events.clear()
 	_take = null
-	_on_meeting.clear()
+	_landed(_take_told)
 
 
-## `id`'s limbs out of the older motions, where they are.
+## `id`'s limbs out of the older motions, where they are (how it leans, the exchange straightens).
 func _still(id: StringName) -> void:
+	var reel: Tween = _side_tweens.get(id)
+	if reel != null and reel.is_valid():
+		reel.kill()
 	var limb: Tween = _limb_tweens.get(id)
 	if limb != null and limb.is_valid():
 		limb.kill()
@@ -398,7 +430,11 @@ func _still(id: StringName) -> void:
 		person.react_amount = 0.0
 
 
-func _take_sets_off(line: BattleNarrationLine, me: Person, take: BattleDuelTake, heavy: bool) -> void:
+## (Here and below: either may have been taken off the map since the blow was told.)
+func _take_sets_off(line: BattleNarrationLine, striker: Variant, take: BattleDuelTake, heavy: bool) -> void:
+	if not is_instance_valid(striker):
+		return
+	var me: Person = striker
 	_ghost(me, Color(GHOST, 0.22), 0.7)
 	if not _effects.is_empty() and is_instance_valid(_effects.back()) and String(_effects.back().name).begins_with("Afterimage"):
 		# Not over the figure itself: seen once it has left the place.
@@ -435,12 +471,13 @@ func _take_sets_off(line: BattleNarrationLine, me: Person, take: BattleDuelTake,
 
 
 ## They meet: the light, the sparks, the sound, the word over it and the flash, all in the one frame.
-func _take_meets(line: BattleNarrationLine, me: Person, you: Person, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
+func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
 	var heavy: bool = template_of(line.tag) == TEMPLATE_HEAVY
 	var seconds: float = _seconds(_feel().impact_burst_seconds)
-	for then: Callable in _on_meeting:
-		then.call()
-	_on_meeting.clear()
+	_landed(_take_told)
+	if not is_instance_valid(struck):
+		return
+	var you: Person = struck
 	match line.outcome:
 		CombatAttackResult.Outcome.HIT:
 			var colour: Color = FLASH_COUNTER if line.ring > 0 else FLASH_COUNTERED if line.ring < 0 else FLASH_HIT
@@ -469,10 +506,12 @@ func _take_meets(line: BattleNarrationLine, me: Person, you: Person, direction: 
 
 
 ## 角力 is over: thrown apart, a second, smaller light where the blades were.
-func _take_parts(me: Person, you: Person, direction: Vector3, take: BattleDuelTake) -> void:
+func _take_parts(striker: Variant, struck: Variant, direction: Vector3, take: BattleDuelTake) -> void:
+	if not is_instance_valid(striker) or not is_instance_valid(struck):
+		return
 	_sparks(take.meeting, -direction, 9, SPARK, 1.1)
-	_meeting_light(you, take.meeting, 0.8, _seconds(_feel().impact_burst_seconds) * 0.4)
-	_dust(me, 1.6)
+	_meeting_light(struck as Node3D, take.meeting, 0.8, _seconds(_feel().impact_burst_seconds) * 0.4)
+	_dust(striker as Node3D, 1.6)
 	BattleSounds.cue(BattleSounds.CLANG, 1.35, -7.0)
 
 
@@ -542,6 +581,7 @@ func begin(p_view: WorldVoxelView, camera_staged: bool = false) -> void:
 func end() -> void:
 	_duel = false
 	_lands_in = 0.0
+	_on_landing.clear()
 	_drop_take()
 	_solo = null
 	set_process(false)
@@ -664,7 +704,8 @@ func settle(stances: Array) -> void:
 				_ease_home(id, model, seconds)
 	_duel = _are_duelling(stances)
 	for id: StringName in listed:
-		if _model(id) is Person and not _in_take(id) and not _felled.has(id):
+		# (One wound up for its 重 stays so until the blow is told.)
+		if _model(id) is Person and not _in_take(id) and not _felled.has(id) and not (_duel and _wound_up.has(id)):
 			_on_guard(_model(id) as Person)
 	for id: StringName in _guards.keys():
 		if not listed.has(id):
@@ -742,7 +783,6 @@ func _gather(id: StringName, model: Node3D, seconds: float) -> void:
 ## the attacker's windup with a gold flash; a beat won is a gold flash on the one who won
 ## it, with a hop the first time in the fight.
 func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
-	_lands_in = 0.0
 	if view == null:
 		return
 	if line.is_special:
@@ -764,6 +804,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		return
 	if not line.has_blow:
 		return
+	_lands_in = 0.0
 	var me: Node3D = _model(line.actor_id)
 	if me == null:
 		return
@@ -796,10 +837,14 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		impact = _attack(line.actor_id, me, direction, template, stop, line.in_special, motion_of(line.weapon_skill, template), apart)
 		if you != null and not line.target_id.is_empty():
 			_defend(line.target_id, you, direction, line, impact, stop)
+	_told += 1
 	_lands_in = impact
-	if impact > 0.0:
-		_told += 1
-		at_landing(_landed.bind(_told))
+	if impact > 0.0 and (_take == null or _take_told != _told):
+		var arrives: Tween = _new_tween()
+		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
+		_contact_tweens.append(arrives)
+		arrives.tween_interval(impact)
+		arrives.tween_callback(_landed.bind(_told))
 	if fatal and not line.target_id.is_empty():
 		# The one felled falls as the blow lands (after its freeze), dust rising where it comes down.
 		var fall: Tween = _new_tween()

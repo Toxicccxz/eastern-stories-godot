@@ -464,6 +464,19 @@ func _plate(tree: SceneTree) -> void:
 	plate.tick(14.0, 0.016)
 	plate.tick(15.0, 1.0)
 	_check(not plate.owes() and is_equal_approx(plate._shown, 20.0), "a blow that never shows: the bar falls by itself")
+	# 打斗动作: with the blow still to come it waits, however long the exchange before it takes.
+	plate.present(_one(&"p", "雪工", false, 12), null, third, rules, next)
+	plate.blow_due = true
+	plate.tick(16.0, 0.016)
+	plate.tick(18.0, 0.016)
+	_check(plate.owes() and is_equal_approx(plate._shown, 20.0), "its blow still on its way: the bar waits for it")
+	plate.blow_due = false
+	plate.tick(18.5, 0.016)
+	_check(plate.owes(), "that one gone by: a moment more")
+	plate.tick(19.0, 0.016)
+	_check(is_equal_approx(plate._shown, 12.0), "and then by itself")
+	plate.present(worse, null, third, rules, next)
+	plate.tick(20.0, 0.016)
 	# What each part says when pointed at.
 	_check(plate._tips[&"bars"].tooltip_text.begins_with("气 20") and plate._tips[&"bars"].tooltip_text.contains("内力 40/60") and not plate._tips[&"forecast"].visible, "the player's bars tell their numbers; no forecast on the player's plate: " + plate._tips[&"bars"].tooltip_text.get_slice("\n", 0))
 	var theirs := BattleHudPlate.new()

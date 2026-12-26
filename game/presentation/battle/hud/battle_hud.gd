@@ -458,12 +458,24 @@ func set_way(share: float) -> void:
 	_place_report()
 
 
+## The blows still to be told or to land hurt `ids`: their bars wait for them.
+func blows_due(ids: Dictionary[StringName, bool]) -> void:
+	for plate: BattleHudPlate in [mine, theirs]:
+		plate.blow_due = plate.who != null and ids.has(plate.who.participant_id)
+	crowd.blows_due = ids
+
+
+## Whether `line` is a blow that takes from the 气 of the one it is at.
+static func hurts(line: BattleNarrationLine) -> bool:
+	return line.has_blow and line.outcome == CombatAttackResult.Outcome.HIT and line.has_damage and line.damage > 0
+
+
 ## A blow's moment on the screen (BattleSceneShow.contact): the bar falls and the face jolts
 ## with it; the player hurt, the screen's edges redden (the jolt and the red under the setting
 ## 受击闪红与震动); the player's move beating theirs, 克 is
 ## slammed between the two.
 func on_contact(line: BattleNarrationLine) -> void:
-	if _projection == null or not line.has_blow or line.outcome != CombatAttackResult.Outcome.HIT or not line.has_damage or line.damage <= 0:
+	if _projection == null or not hurts(line):
 		return
 	if line.target_id == _projection.player_id:
 		mine.struck()

@@ -32,17 +32,17 @@
 			"lead": [0, -1, 0], "off": [0, -1, 0], "blade": [0, -0.5, 0.85]
 		},
 		"guard": {
-			"about": "On guard with a sword: the left foot forward, the point at the other's throat, the left hand's two fingers before the breast.",
+			"_comment": "On guard with a sword: the left foot forward, the point at the other's throat, the left hand's two fingers before the breast.",
 			"lead": [0.08, -0.5, 0.52], "lead_elbow": [-0.75, -0.55, -0.35], "off": [-0.22, -0.1, 0.72], "off_elbow": [0.7, -0.7, 0], "blade": [0.1, 0.42, 0.9],
 			"body": [0.04, -0.22, 0], "hip": [0, -0.055, -0.03], "foot_lead": [-0.2, 0, -0.2], "foot_off": [0.17, 0, 0.21], "heels": [0.12, 0]
 		},
 		"guard_blade": {
-			"about": "On guard with a heavy sabre: wider, lower, the blade upright before the shoulder.",
+			"_comment": "On guard with a heavy sabre: wider, lower, the blade upright before the shoulder.",
 			"lead": [0.12, -0.42, 0.6], "lead_elbow": [-0.85, -0.4, -0.3], "off": [-0.1, -0.35, 0.62], "off_elbow": [0.9, -0.4, -0.1], "blade": [0.12, 0.72, 0.68],
 			"body": [0.05, -0.18, 0], "hip": [0, -0.075, 0], "foot_lead": [-0.23, 0, -0.22], "foot_off": [0.22, 0, 0.23]
 		},
 		"thrust_wind": {
-			"about": "刺: drawn back to the hip, the weight on the rear leg; then the whole body behind the point.",
+			"_comment": "刺: drawn back to the hip, the weight on the rear leg; then the whole body behind the point.",
 			"lead": [-0.12, -0.42, -0.35], "lead_elbow": [-0.35, 0.1, -1], "off": [-0.15, 0.05, 0.95], "off_elbow": [0.8, -0.6, 0], "blade": [0.06, 0.05, 1],
 			"body": [-0.05, -0.62, 0], "hip": [0, -0.13, -0.12], "foot_lead": [-0.2, 0, -0.24], "foot_off": [0.16, 0, 0.2], "heels": [0, 0]
 		},
@@ -55,7 +55,7 @@
 			"body": [0.33, 0.5, 0], "hip": [0, -0.2, 0.14], "foot_lead": [-0.17, 0, -0.44], "foot_off": [0.15, 0, 0.4], "heels": [0.7, 0]
 		},
 		"chop_wind": {
-			"about": "斩: up behind the head, the body drawn like a bow; then down through the other with the front knee driven over its foot.",
+			"_comment": "斩: up behind the head, the body drawn like a bow; then down through the other with the front knee driven over its foot.",
 			"lead": [0.2, 0.86, 0.02], "lead_elbow": [-0.75, 0.25, 0.6], "off": [-0.25, 0.25, 0.85], "off_elbow": [0.9, -0.4, 0], "blade": [0.1, 0.5, -0.86],
 			"body": [-0.24, -0.45, 0], "hip": [0, -0.15, -0.2], "foot_lead": [-0.21, 0, -0.26], "foot_off": [0.17, 0.17, 0.2], "heels": [0, 0.3]
 		},
@@ -68,7 +68,7 @@
 			"body": [0.42, 0.45, 0], "hip": [0, -0.21, 0.14], "foot_lead": [-0.18, 0, -0.44], "foot_off": [0.16, 0, 0.38], "heels": [0.7, 0]
 		},
 		"chop_met": {
-			"about": "斩 met by a blade on its way down, and leaning on it.",
+			"_comment": "斩 met by a blade on its way down, and leaning on it.",
 			"lead": [0.22, 0.52, 0.8], "lead_elbow": [-0.8, -0.4, 0.3], "off": [0.5, -0.1, -0.75], "off_elbow": [0.6, -0.5, -0.2], "blade": [0.1, 0.12, 1],
 			"body": [0.16, 0.22, 0], "hip": [0, -0.13, 0.1], "foot_lead": [-0.18, 0, -0.4], "foot_off": [0.16, 0, 0.36], "heels": [0.5, 0]
 		},
@@ -77,7 +77,7 @@
 			"body": [0.36, 0.1, 0], "hip": [0, -0.24, 0.17], "foot_lead": [-0.18, 0, -0.46], "foot_off": [0.16, 0, 0.38], "heels": [0.75, 0]
 		},
 		"recoil": {
-			"about": "Thrown off: the blade flung up and back, the breast open, one foot off the ground.",
+			"_comment": "Thrown off: the blade flung up and back, the breast open, one foot off the ground.",
 			"lead": [-0.35, 0.66, -0.55], "lead_elbow": [-0.7, -0.3, 0.5], "off": [0.62, 0.3, 0.6], "off_elbow": [0.5, -0.9, 0], "blade": [-0.2, 0.5, -0.85],
 			"body": [-0.38, -0.55, 0.06], "hip": [0, -0.08, -0.18], "foot_lead": [-0.22, 0, -0.38], "foot_off": [0.18, 0.16, 0.28], "heels": [0, -0.45]
 		},
@@ -86,7 +86,7 @@
 			"body": [-0.2, -0.62, 0.08], "hip": [-0.03, -0.18, -0.16], "foot_lead": [-0.24, 0, -0.4], "foot_off": [0.2, 0, 0.14], "heels": [0, 0]
 		},
 		"rise_wind": {
-			"about": "撩: low behind the hip, then up along the other's body.",
+			"_comment": "撩: low behind the hip, then up along the other's body.",
 			"lead": [-0.25, -0.8, -0.3], "lead_elbow": [-0.6, 0.1, -0.8], "off": [-0.15, -0.05, 0.8], "off_elbow": [0.9, -0.5, 0], "blade": [-0.05, -0.42, -0.6],
 			"body": [0.16, -0.55, 0], "hip": [0, -0.17, -0.06], "foot_lead": [-0.22, 0, -0.24], "foot_off": [0.2, 0, 0.22], "heels": [0, 0]
 		},
@@ -99,7 +99,7 @@
 			"body": [-0.1, 0.4, 0], "hip": [0, -0.06, 0.12], "foot_lead": [-0.2, 0, -0.38], "foot_off": [0.18, 0, 0.34], "heels": [0.6, 0]
 		},
 		"cover_wind": {
-			"about": "守, struck from behind a sword's guard: hardly drawn back, a short cut at the wrist, the guard closed again.",
+			"_comment": "守, struck from behind a sword's guard: hardly drawn back, a short cut at the wrist, the guard closed again.",
 			"lead": [0.06, -0.3, 0.42], "lead_elbow": [-0.8, -0.5, -0.3], "off": [-0.2, -0.05, 0.7], "off_elbow": [0.75, -0.65, 0], "blade": [0.2, 0.75, 0.62],
 			"body": [-0.04, -0.34, 0], "hip": [0, -0.12, -0.09], "foot_lead": [-0.2, 0, -0.24], "foot_off": [0.17, 0, 0.2]
 		},
@@ -112,7 +112,7 @@
 			"body": [0.08, 0.02, 0], "hip": [0, -0.13, 0], "foot_lead": [-0.2, 0, -0.3], "foot_off": [0.17, 0, 0.27], "heels": [0.2, 0]
 		},
 		"cover_blade_wind": {
-			"about": "守 with a sabre: the back of it pushed from the other palm.",
+			"_comment": "守 with a sabre: the back of it pushed from the other palm.",
 			"lead": [0.2, -0.12, 0.42], "lead_elbow": [-0.95, -0.3, -0.1], "off": [-0.3, 0, 0.55], "off_elbow": [0.95, -0.3, 0], "blade": [0.35, 0.75, 0.55],
 			"body": [-0.06, -0.26, 0], "hip": [0, -0.14, -0.08], "foot_lead": [-0.23, 0, -0.26], "foot_off": [0.22, 0, 0.22]
 		},
@@ -125,7 +125,7 @@
 			"body": [0.18, 0.1, 0], "hip": [0, -0.17, 0.05], "foot_lead": [-0.22, 0, -0.32], "foot_off": [0.21, 0, 0.3], "heels": [0.3, 0]
 		},
 		"parry_high": {
-			"about": "架: the blade across the way of a cut from above, the other palm behind it, both knees given.",
+			"_comment": "架: the blade across the way of a cut from above, the other palm behind it, both knees given.",
 			"lead": [0.5, 0.42, 0.74], "lead_elbow": [-0.9, -0.2, 0.3], "off": [-0.42, 0.2, 0.8], "off_elbow": [0.9, -0.5, 0.2], "blade": [0.3, 0.6, 0.74],
 			"body": [-0.08, 0.05, 0], "hip": [0, -0.13, -0.05], "foot_lead": [-0.24, 0, -0.32], "foot_off": [0.22, 0, 0.26], "heels": [0, 0]
 		},
@@ -134,12 +134,12 @@
 			"body": [-0.2, 0.05, 0], "hip": [0, -0.31, -0.12], "foot_lead": [-0.27, 0, -0.38], "foot_off": [0.24, 0, 0.27], "heels": [0.6, 0]
 		},
 		"parry_mid": {
-			"about": "A thrust or a rising cut turned aside before the breast.",
+			"_comment": "A thrust or a rising cut turned aside before the breast.",
 			"lead": [0.2, -0.1, 0.7], "lead_elbow": [-0.95, -0.3, 0], "off": [-0.25, 0.1, 0.7], "off_elbow": [0.9, -0.4, 0.1], "blade": [0.45, 0.8, 0.4],
 			"body": [-0.04, -0.1, 0], "hip": [0, -0.12, -0.05], "foot_lead": [-0.22, 0, -0.28], "foot_off": [0.2, 0, 0.2], "heels": [0, 0]
 		},
 		"throw_off": {
-			"about": "Throwing it off: up out of the knees, the blade swept aside.",
+			"_comment": "Throwing it off: up out of the knees, the blade swept aside.",
 			"lead": [-0.35, 0.6, 0.72], "lead_elbow": [-0.9, -0.3, 0], "off": [-0.1, 0.3, 0.92], "off_elbow": [0.8, -0.5, 0], "blade": [-0.35, 0.72, 0.6],
 			"body": [0.16, -0.35, 0], "hip": [0, -0.04, 0.09], "foot_lead": [-0.22, 0, -0.32], "foot_off": [0.2, 0, 0.3], "heels": [0.5, 0]
 		},
@@ -148,7 +148,7 @@
 			"body": [0.1, -0.28, 0], "hip": [0, -0.11, 0.05], "foot_lead": [-0.23, 0, -0.3], "foot_off": [0.22, 0, 0.28], "heels": [0.2, 0]
 		},
 		"struck": {
-			"about": "Struck: the breast caved in round the blow; thrown open; a foot set back to stay standing.",
+			"_comment": "Struck: the breast caved in round the blow; thrown open; a foot set back to stay standing.",
 			"lead": [-0.2, -0.45, 0.72], "lead_elbow": [-0.9, -0.2, -0.3], "off": [0, -0.15, 0.85], "off_elbow": [0.9, -0.3, 0], "blade": [-0.2, 0.75, 0.55],
 			"body": [0.24, 0.12, 0], "hip": [0, -0.1, -0.14], "foot_lead": [-0.23, 0, -0.22], "foot_off": [0.22, 0, 0.23], "heels": [0, 0]
 		},
@@ -161,12 +161,12 @@
 			"body": [0.24, -0.1, 0.05], "hip": [0, -0.21, -0.1], "foot_lead": [-0.26, 0, -0.38], "foot_off": [0.23, 0, 0.18], "heels": [0.45, 0]
 		},
 		"dodge": {
-			"about": "闪: the breast drawn out of its way, the weight all on the rear leg.",
+			"_comment": "闪: the breast drawn out of its way, the weight all on the rear leg.",
 			"lead": [-0.3, -0.7, 0.2], "lead_elbow": [-0.8, -0.3, -0.4], "off": [0.45, 0.05, 0.6], "off_elbow": [0.8, -0.6, 0], "blade": [-0.35, -0.3, 0.85],
 			"body": [-0.5, -0.35, 0.16], "hip": [-0.03, -0.2, -0.16], "foot_lead": [-0.24, 0, -0.34], "foot_off": [0.2, 0, 0.2], "heels": [0, -0.3]
 		},
 		"slip": {
-			"about": "A thrust let by: turned side on, the breast out of its line.",
+			"_comment": "A thrust let by: turned side on, the breast out of its line.",
 			"lead": [-0.42, -0.62, 0.3], "lead_elbow": [-0.8, -0.2, -0.4], "off": [0.3, 0.12, 0.75], "off_elbow": [0.7, -0.7, 0.1], "blade": [-0.3, -0.1, 0.95],
 			"body": [-0.16, -0.85, 0.14], "hip": [-0.02, -0.16, -0.1], "foot_lead": [-0.2, 0, -0.36], "foot_off": [0.14, 0, 0.16], "heels": [0, -0.15]
 		}
