@@ -31,6 +31,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var knockout: int = BattlePace.after_knockout
 	_deck(tree)
 	_deck_blocks(tree)
+	await _pointer(tree)
 	_plate(tree)
 	_reasons(tree)
 	await _hud(tree)
@@ -321,6 +322,83 @@ func _deck_blocks(tree: SceneTree) -> void:
 	pressed.clear()
 	_check(deck.move_order().size() == 3 and not deck.press_number(4) and pressed.is_empty() and deck.press_number(3) and pressed.size() == 1, "three moves: no fourth key; the third presses the third")
 	deck.free()
+
+
+## The pointer itself, through the window: a tile pointed at rises and is still under a pointer
+## that follows it up, and a press there is its press; nothing answers there while no tile is
+## raised; another's own place stays that one's, under the raised tile's edge too.
+func _pointer(tree: SceneTree) -> void:
+	var deck := BattleHudDeck.new()
+	deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(deck)
+	var specials: Array[StringName] = [&"perform.counterattack", &"perform.swordjab", &"perform.fakefault", &"perform.hasten"]
+	deck.present(_fight(-1, specials), CombatBattleFlow.new())
+	var pressed: Array[StringName] = []
+	deck.move_requested.connect(func(id: StringName) -> void: pressed.append(id))
+	var order: Array[StringName] = deck.move_order()
+	var second: BattleHudDeck.Slot = deck.slot_of(order[1])
+	await _settle(tree, deck)
+	var place: Rect2 = second.hit.get_global_rect()
+	var above := Vector2(place.get_center().x, place.position.y - 18.0)
+	_check(not place.has_point(above) and deck.raised_box(second).has_point(above), "a point over the tile's place, on the tile once it is raised: %s, %s, %s" % [above, place, deck.raised_box(second)])
+	await _point_at(tree, deck, above)
+	_check(deck.pointed_slot() == null, "no tile raised: nothing answers over the row")
+	await _click_at(tree, deck, above)
+	_check(pressed.is_empty(), "and a press there orders nothing")
+	await _point_at(tree, deck, place.get_center())
+	_check(deck.pointed_slot() == second and second.lift > 0.95 and second.hit.get_global_rect() == place, "pointed at, the tile rises; its button keeps its place")
+	await _point_at(tree, deck, above)
+	_check(deck.pointed_slot() == second, "the pointer follows it up: still the one pointed at")
+	await _click_at(tree, deck, above)
+	_check(pressed == ([order[1]] as Array[StringName]), "a press on the raised tile is its press: %s" % [pressed])
+	await _point_at(tree, deck, Vector2(above.x, deck.raised_box(second).position.y - 6.0))
+	_check(deck.pointed_slot() == null, "off its top: let go")
+	# The raised tile is wider than its place: the next one's own place is still the next one's.
+	var first: BattleHudDeck.Slot = deck.slot_of(order[0])
+	var beside: Rect2 = deck.raised_box(second).intersection(first.hit.get_global_rect())
+	_check(beside.size.x > 2.0 and beside.size.y > 2.0, "the raised tile's edge lies over its neighbour's place: %s" % beside)
+	await _point_at(tree, deck, place.get_center())
+	await _point_at(tree, deck, beside.get_center())
+	_check(deck.pointed_slot() == first, "there the neighbour is pointed at")
+	# Two lines of 绝招: the lower tile rises over the foot of the one above it.
+	var upper: BattleHudDeck.Slot = deck.slot_of(specials[0])
+	var lower: BattleHudDeck.Slot = deck.slot_of(specials[3])
+	var under: Rect2 = deck.raised_box(lower).intersection(upper.hit.get_global_rect())
+	_check(under.size.y > 2.0, "the lower 绝招 rises over the upper one's foot: %s" % under)
+	await _point_at(tree, deck, lower.hit.get_global_rect().get_center())
+	_check(deck.pointed_slot() == lower, "the lower 绝招 pointed at")
+	await _point_at(tree, deck, under.get_center())
+	_check(deck.pointed_slot() == upper, "on the upper one's foot it is the upper one's turn")
+	await _point_at(tree, deck, Vector2(640.0, 300.0))
+	deck.free()
+
+
+## The pointer moved to `at` as the window hears it, and the deck's next moments.
+func _point_at(tree: SceneTree, deck: BattleHudDeck, at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	tree.root.push_input(motion, true)
+	await _settle(tree, deck)
+
+
+func _click_at(tree: SceneTree, deck: BattleHudDeck, at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = at
+		click.global_position = at
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		click.pressed = down
+		tree.root.push_input(click, true)
+	await _settle(tree, deck)
+
+
+## A frame of the window's, then half a second of the deck's own.
+func _settle(tree: SceneTree, deck: BattleHudDeck) -> void:
+	await tree.process_frame
+	for step: int in 10:
+		deck.tick(deck.now + 0.05, 0.05)
 
 
 ## The plate's beats: the round's record, a press held before the record has it, the 气 that
@@ -804,11 +882,19 @@ func _duel(tree: SceneTree) -> void:
 		if ui.awaits_move():
 			break
 		await tree.process_frame
-	var one := InputEventKey.new()
-	one.keycode = KEY_1
-	one.pressed = true
-	ui._unhandled_input(one)
-	_check(coordinator.player_choice() == deck.move_order()[0], "key 1 orders the first tile's move: %s" % coordinator.player_choice())
+	# With another key held it is another's shortcut, and orders nothing — but the key held to
+	# read the names (Alt) leaves the tiles their numbers.
+	var none: StringName = coordinator.player_choice()
+	ui._unhandled_input(_number(KEY_2, KEY_MASK_ALT))
+	_check(coordinator.player_choice() == none, "Alt and 2, the names not being read: nothing")
+	Input.action_press(BattleHud.NAMES_ACTION)
+	for with: int in [KEY_MASK_CTRL, KEY_MASK_SHIFT, KEY_MASK_META, KEY_MASK_ALT | KEY_MASK_CTRL, KEY_MASK_ALT | KEY_MASK_SHIFT]:
+		ui._unhandled_input(_number(KEY_2, with))
+		_check(coordinator.player_choice() == none and ui.awaits_move(), "names read, but 2 with more than Alt (%d): nothing" % with)
+	ui._unhandled_input(_number(KEY_2, KEY_MASK_ALT))
+	Input.action_release(BattleHud.NAMES_ACTION)
+	_check(deck.move_order()[1] != none and coordinator.player_choice() == deck.move_order()[1], "Alt held to read the names and 2: the second tile's move: %s" % coordinator.player_choice())
+	_check(ui._alone(_number(KEY_1)) and not ui._alone(_number(KEY_1, KEY_MASK_ALT)), "a number by itself is the tiles' (battle_flow_test orders with one); let go of Alt, Alt and a number is not")
 	# He falls and is held: 了结 / 放过 under his plate.
 	foe.character_state.vitality.current = -1 # TEST-ONLY: knocked out (char.c heart_beat() at the next look)
 	coordinator.advance_scheduler(0.0)
@@ -930,6 +1016,18 @@ func _one_source() -> void:
 			twice.append("%s (%s)" % [words, ", ".join(said[words])])
 	_check(read > 20 and said.size() > 100, "the fight's presentation read: %d scripts, %d sentences" % [read, said.size()])
 	_check(twice.is_empty(), "no sentence written both in the interface and beside it, or in BattleWords and again elsewhere: " + " | ".join(twice))
+
+
+## A number key pressed, with `held` (KEY_MASK_*) down.
+static func _number(key: Key, held: int = 0) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	event.ctrl_pressed = held & KEY_MASK_CTRL != 0
+	event.alt_pressed = held & KEY_MASK_ALT != 0
+	event.shift_pressed = held & KEY_MASK_SHIFT != 0
+	event.meta_pressed = held & KEY_MASK_META != 0
+	return event
 
 
 func _move(index: int) -> StringName:

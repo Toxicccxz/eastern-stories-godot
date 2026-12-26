@@ -50,6 +50,11 @@ const STANCE_AT := Vector2(222, 610)
 const STANCE_STEP: float = 41.0
 const BLOCK_AT := Vector2(44, FOOT_Y)
 const BLOCK_STEP := Vector2(62, 74)
+## How far a tile pointed at rises, and how much larger it stands there: a move's, any other's.
+const RISE_MOVE: float = 26.0
+const RISE: float = 14.0
+const GROW_MOVE: float = 0.22
+const GROW: float = 0.1
 const EXERT_HUB := Vector2(976, 700)
 const EXERT_ID: StringName = &"@exert"
 const YIELD_ID: StringName = &"@yield"
@@ -186,9 +191,12 @@ class Slot extends RefCounted:
 
 
 ## A slot's button: nothing of its own is drawn (the deck draws the slot); what it says when
-## pointed at comes in lines.
+## pointed at comes in lines. It keeps its place while its tile stands raised (a tile that left
+## the pointer would fall and rise again), and takes the pointer on the raised tile as well.
 class Hit extends Button:
 	var id: StringName
+	## (a point of the deck) -> bool: on the tile where it stands raised (BattleHudDeck._on_raised()).
+	var raised: Callable
 
 	func _init() -> void:
 		flat = true
@@ -196,6 +204,9 @@ class Hit extends Button:
 		auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		for style: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 			add_theme_stylebox_override(style, StyleBoxEmpty.new())
+
+	func _has_point(point: Vector2) -> bool:
+		return Rect2(Vector2.ZERO, size).has_point(point) or (raised.is_valid() and raised.call(position + point))
 
 	func _make_custom_tooltip(for_text: String) -> Object:
 		return BattleHudPaint.hover_of(for_text, self)
@@ -341,6 +352,7 @@ func _slot(id: StringName, kind: int, at: Vector2) -> Slot:
 	slot.hit = Hit.new()
 	slot.hit.id = id
 	slot.hit.name = "Hit%d" % _slots.size()
+	slot.hit.raised = _on_raised.bind(slot)
 	add_child(slot.hit)
 	slot.hit.mouse_entered.connect(_point.bind(id))
 	slot.hit.mouse_exited.connect(_unpoint.bind(id))
@@ -936,6 +948,33 @@ func _clear_point() -> void:
 	_pointed = &""
 
 
+## Whether `at` (a point of the deck) is on `slot`'s tile where it stands raised: only while it is
+## the one pointed at, and never on another's own place, which stays that one's. Where the tile
+## comes to stand, not where it is on its way there: the pointer may be quicker than the tile.
+func _on_raised(at: Vector2, slot: Slot) -> bool:
+	if slot.id != _pointed or slot.r > 0.0 or not raised_box(slot).has_point(at):
+		return false
+	for other: Slot in _slots:
+		if other != slot and other.hit.visible and Rect2(other.hit.position, other.hit.size).has_point(at):
+			return false
+	return true
+
+
+## `slot`'s tile raised, in the deck's own space.
+func raised_box(slot: Slot) -> Rect2:
+	var box: Vector2 = Vector2(slot.w, slot.h) * (1.0 + _grow_of(slot))
+	return Rect2(slot.at + _rise_of(slot) + Vector2(-box.x * 0.5, _sink_px() - box.y), box)
+
+
+## How far `slot`'s tile rises when pointed at (up its own lean).
+static func _rise_of(slot: Slot) -> Vector2:
+	return Vector2(0, -1).rotated(slot.turn) * (RISE_MOVE if slot.kind == Kind.MOVE else RISE)
+
+
+static func _grow_of(slot: Slot) -> float:
+	return GROW_MOVE if slot.kind == Kind.MOVE else GROW
+
+
 ## The tile pointed at (a move, a 绝招, a 运功), or null: a medal says itself in its hover.
 func pointed_slot() -> Slot:
 	var slot: Slot = _by_id.get(_pointed)
@@ -1042,8 +1081,7 @@ func _place(slot: Slot) -> Vector2:
 	var at: Vector2 = slot.at
 	if slot.r > 0.0:
 		return at + Vector2(0, _sink_px() if slot.kind in [Kind.STANCE, Kind.ORDER] else 0.0)
-	var up := Vector2(0, -1).rotated(slot.turn)
-	at += up * (slot.lift * (14.0 if slot.kind != Kind.MOVE else 26.0)) + Vector2(0, (1.0 - _born(slot.order)) * 190.0 + _sink_px())
+	at += _rise_of(slot) * slot.lift + Vector2(0, (1.0 - _born(slot.order)) * 190.0 + _sink_px())
 	at.y += sin(now * 1.7 + slot.order * 0.9) * 1.3 * (1.0 - _dim)
 	var hop: float = clampf((now - _woke_at - slot.order * 0.028) / 0.24, 0.0, 1.0)
 	at.y -= sin(PI * hop) * 11.0
@@ -1093,7 +1131,7 @@ func _draw_tile(slot: Slot, asking: bool) -> void:
 		dim = maxf(dim, 0.62)
 	if _left.has(slot.id):
 		dim = 1.0
-	var grow: float = 1.0 + slot.lift * (0.1 if slot.kind != Kind.MOVE else 0.22)
+	var grow: float = 1.0 + slot.lift * _grow_of(slot)
 	var at: Vector2 = _place(slot)
 	var turn: float = slot.turn * (1.0 - slot.lift)
 	if slot.lit and dim < 0.5:
@@ -1210,7 +1248,7 @@ func _banner(slot: Slot) -> Array:
 	if wide > 520.0:
 		px = 18
 		wide = pf.get_string_size(slot.name, L, -1, px).x
-	var c := Vector2(clampf(at.x, wide * 0.5 + 40.0, CANVAS.x - 40.0 - wide * 0.5), at.y - slot.h * 1.22 - 34.0)
+	var c := Vector2(clampf(at.x, wide * 0.5 + 40.0, CANVAS.x - 40.0 - wide * 0.5), at.y - slot.h * (1.0 + GROW_MOVE) - 34.0)
 	if slot.kind == Kind.SPECIAL:
 		# Over the whole block: a line of them never hides behind the name of the one below.
 		c.y = FOOT_Y - BLOCK_STEP.y * ((_count(Kind.SPECIAL) + 2) / 3) - 36.0 + _sink_px()
