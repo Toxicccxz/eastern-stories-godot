@@ -314,12 +314,6 @@ func _between() -> float:
 	return SMALL_BETWEEN if small else BETWEEN
 
 
-## Where the tile of `id` stands: its picture's middle, in this control's own space (null: not here).
-func middle_of(id: StringName) -> Variant:
-	var index: int = pieces.find_custom(func(piece: Piece) -> bool: return piece.id == id)
-	return _feet[index] - Vector2(0.0, _foot() + RIM + _side * 0.5) if index >= 0 else null
-
-
 ## The width the pieces take on one line.
 func wide() -> float:
 	var out: float = 0.0
@@ -455,13 +449,6 @@ func land(id: StringName, seconds: float, from: Variant = null, stamped: bool = 
 
 func is_coming(id: StringName) -> bool:
 	return _coming.has(id)
-
-
-## Every tile in its slot at once.
-func land_all() -> void:
-	if away.is_empty():
-		return
-	away = [] as Array[StringName]
 
 
 ## The tiles on their way; true while one is, or a stamp's ring still spreads.

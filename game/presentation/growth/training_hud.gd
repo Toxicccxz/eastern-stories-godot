@@ -51,7 +51,6 @@ var _school: CombatSchoolSkeleton
 var clear_of := Rect2()
 ## The room 跳过 takes at the foot's right.
 var aside: float = 0.0
-var _ink_wide: float = 0.0
 
 
 func _init() -> void:
@@ -153,10 +152,12 @@ func layout() -> void:
 		row.size.y = tall
 		row.position = Vector2(roundf((size.x - wide) * 0.5), roundf(size.y - FOOT_ROOM - tall))
 	var foot: float = size.y - FOOT_ROOM - tall
-	_ink_wide = minf(room, maxf(row.wide() if row.visible else 0.0, 420.0 * maxf(1.0, k)))
-	ink.size = Vector2(_ink_wide, ink.custom_minimum_size.y)
+	# (A long name makes it longer, or stands over it: the stroke is no stump.)
+	ink.fit(room)
+	var ink_wide: float = minf(room, maxf(maxf(row.wide() if row.visible else 0.0, 420.0 * maxf(1.0, k)), 0.0 if ink.above else ink.least_wide()))
+	ink.size = Vector2(ink_wide, ink.custom_minimum_size.y)
 	# (Over a row it stands in the seals' own line of air.)
-	ink.position = Vector2(roundf((size.x - _ink_wide) * 0.5), roundf(foot - ink.size.y + (2.0 if row.visible else -10.0)))
+	ink.position = Vector2(roundf((size.x - ink_wide) * 0.5), roundf(foot - ink.size.y + (2.0 if row.visible else -10.0)))
 	note.visible = not note.text.is_empty()
 	if note.visible:
 		note.size = Vector2(minf(size.x - 2.0 * SIDE, 640.0), 0.0)

@@ -14,15 +14,15 @@ extends VBoxContainer
 ## 练功演出 (DECISIONS「练功演出」): with the feel's training_stage_ms the window the run was begun
 ## in stands aside once its first step is taken or its first rest begun (faded out, still open:
 ## nothing under it takes a click) and the player's figure is seen at it on the map
-## (TrainingShow), sitting out a rest the run takes by itself (自动歇); a band at the foot of the
-## screen carries the count, the bar and 停止. The run over, the stage
+## (TrainingShow), sitting out a rest the run takes by itself (自动歇); at the foot of the screen
+## stand 停止 and what is trained (跟师父学, below). The run over, the stage
 ## holds a moment (the figure is given the time for a stroke, a gain the time of its 成长时刻:
 ## a run of a few steps is over in half a second), then the window is back
 ## with the run's lines as before. Only what is shown changes: the steps and their timing are
 ## the run's own.
 ## 快结算 (DECISIONS「快结算」): a run that `settles` takes its steps as fast as they go, a slice of
 ## each frame, and is shown over the feel's training_settled_ms (the short one for SHORT_STEPS or
-## fewer): the count and the bar go from its beginning to its end, the sky over the map rolls to
+## fewer): the count (over the map, the ink) goes from its beginning to its end, the sky over the map rolls to
 ## the hour it ended at, what was gained is told in one 成长时刻 before the window is back. 停止
 ## stops the run while steps are left to take; after, 跳过 (B / Esc, a click) only cuts the show.
 ## Where it must rest in the world (WorldSessionController.settle_rest()) it goes on as above.
@@ -238,8 +238,11 @@ func _settle(delta: float) -> void:
 		if goes_on:
 			_count_from = _run.training.steps
 			_maximum_from = _maximum()
-			# The world goes on now where it rests there: what was gained so far shows as it comes.
+			# The world goes on now where it rests there: what was gained so far shows as it comes, but
+			# for an art the master has still to go through.
 			_hold_moments(not _run.resting())
+			if _run.resting():
+				_wait_with(TrainingLeg.to_go_through(_run))
 			_show()
 			return
 		# Refused at its first step, or cut short: the result at once.
@@ -344,12 +347,20 @@ func _hold_moments(on: bool) -> void:
 		moments.held = on
 
 
+## The learning of `skills` is told when the master has gone through them (none: as it comes).
+func _wait_with(skills: Array[StringName]) -> void:
+	var moments: GrowthMoments = _moments(_run.session()) if _run != null else null
+	if moments != null:
+		moments.waiting_for = skills
+
+
 ## What the run gained, looked at once: one 成长时刻 a skill however many levels it rose.
 func _tell_gain() -> void:
 	if _told:
 		return
 	_told = true
 	_hold_moments(false)
+	_wait_with([])
 	var moments: GrowthMoments = _moments(_run.session())
 	if moments != null:
 		for each: TrainingLeg in legs:
@@ -390,6 +401,7 @@ var last_stop: TrainingRun.Stop = TrainingRun.Stop.NONE
 func _end() -> void:
 	var run: PlayerTrainingRun = _run
 	_hold_moments(false)
+	_wait_with([])
 	var shown: bool = _done_at >= 0.0
 	_settling = false
 	_done_at = -1.0
@@ -477,6 +489,8 @@ func _enter_stage() -> void:
 	if show_stage == null:
 		show_stage = TrainingShow.new()
 		show_stage.name = "TrainingShow"
+		# The pause (系统, the window left) holds what is shown, as it holds the run.
+		show_stage.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(show_stage)
 		show_stage.move_shown.connect(hud.show_move)
 		show_stage.seal_lit.connect(hud.light_seal)
@@ -588,6 +602,7 @@ func _build_band() -> void:
 	sheet.gui_input.connect(_sheet_pressed)
 	band.add_child(sheet)
 	hud = TrainingHud.new()
+	hud.process_mode = Node.PROCESS_MODE_PAUSABLE
 	sheet.add_child(hud)
 	band_stop = Button.new()
 	band_stop.name = "Stop"
@@ -686,5 +701,5 @@ func _show_over_map() -> void:
 		return
 	if leg.ink_to > hud.ink.to:
 		# On over the level it was headed for: the stroke goes on to the next.
-		hud.ink.tell(leg.title, leg.ink_from, leg.ink_to, leg.by_levels)
+		hud.ink.reach(leg.ink_to)
 	hud.ink.value = leg.came_to

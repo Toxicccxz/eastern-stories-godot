@@ -88,6 +88,8 @@ var _zoom_before: float = -1.0
 ## the show it holds on the view, empty when it does not).
 var _lens_show: Dictionary = {}
 var _limbs: Dictionary[int, Tween] = {}
+## The student's next stroke, waiting its moment behind the master's (_follow()).
+var _late: Tween
 var _effects: Array[Node] = []
 var _rng := RandomNumberGenerator.new()
 ## Where each figure a drill moves stood on its own spot (instance id -> its model's place).
@@ -236,6 +238,8 @@ func _still() -> void:
 		if tween.is_valid():
 			tween.kill()
 	_limbs.clear()
+	if _late != null and _late.is_valid():
+		_late.kill()
 
 
 ## The share of the screen the figures stand in under the lens (battle_stage.json lens.training):
@@ -428,10 +432,12 @@ func _process(delta: float) -> void:
 				var piece: BattleMoveRow.Piece = moves.strike() if moves != null else null
 				if _teacher_strikes and is_instance_valid(_teacher):
 					_stroke(_teacher, round_seconds, 0.0, false, piece)
-				_stroke(_player, round_seconds, lead, true, piece)
-				if brisk():
+				if brisk() and lead > 0.0:
 					# One move after another: he is at the next while the student's last one ends.
+					_follow(piece, round_seconds, lead)
 					lead = 0.0
+				else:
+					_stroke(_player, round_seconds, lead, true, piece)
 			_next += round_seconds + lead
 		FORM_REACT:
 			_answer(_player, String(form.get("react", "dodge")), round_seconds)
@@ -443,6 +449,16 @@ func _process(delta: float) -> void:
 			_next += maxf(0.3, float(sit.get("every", 1.5)))
 		_:
 			_next += round_seconds
+
+
+## The student's stroke `after` seconds behind the master's, begun only then: the one before it is not
+## cut short by it.
+func _follow(piece: BattleMoveRow.Piece, round_seconds: float, after: float) -> void:
+	_late = create_tween()
+	_late.tween_interval(after)
+	_late.tween_callback(func() -> void:
+		if not form.is_empty() and is_instance_valid(_player):
+			_stroke(_player, round_seconds, 0.0, true, piece))
 
 
 ## The next move of the art the master goes through (the student does, where he cannot: one seated,

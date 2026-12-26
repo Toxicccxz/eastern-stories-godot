@@ -90,8 +90,9 @@ func journal_changed(state: CharacterState) -> bool:
 ## The gains since the last look, in KINDS' order. `key_items`: the definition ids of the
 ## story's things the player holds now. `taught`: the 绝招 a lesson has given them (id -> the skill it is
 ## used through; GrowthMoments). `always`: skills whose learning is told however many came at once
-## (练功演出 has just shown the master go through them).
-func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = [], taught: Dictionary[StringName, StringName] = {}, always: Array[StringName] = []) -> Array[Moment]:
+## (练功演出 has just shown the master go through them). `later`: skills he is still to go through: not
+## taken in yet, looked at again.
+func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = [], taught: Dictionary[StringName, StringName] = {}, always: Array[StringName] = [], later: Array[StringName] = []) -> Array[Moment]:
 	var found: Array[Moment] = []
 	if state == null:
 		return found
@@ -114,6 +115,8 @@ func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 
 			# (潜能, the teacher's 精): with nothing learned yet it is not learned, and is looked
 			# at again.
 			if level <= 0 and state.skills.learned_progress(skill_id) <= 0:
+				continue
+			if later.has(skill_id) and not first:
 				continue
 			found.append(Moment.new(SKILL_LEARNED, skill_id, level))
 		elif level > _levels[skill_id]:

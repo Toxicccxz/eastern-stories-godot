@@ -1,8 +1,8 @@
 class_name ArtSample
 extends HFlowContainer
 
-## An art shown to one who has not learned it (拜师's question; DECISIONS「跟师父学」): its name, the word
-## of its school's way (候隙, 抢压), and its moves as a row of small dark tiles. Folds the row under the
+## An art a master would teach (拜师's question; DECISIONS「跟师父学」): its name, the word of its school's
+## way (候隙, 抢压), and its moves as a row of small tiles, dark unless the art is theirs already. Folds the row under the
 ## name where the paper is narrow. Shows what the content says; nothing of it is pressed.
 
 ## The most a tile's picture takes; the dark over those not theirs is BattleMoveRow's.
@@ -25,7 +25,7 @@ func _init(skill: SkillDefinition, state: CharacterState) -> void:
 	row.inert = true
 	row.small = true
 	row.most = TILE
-	row.show_pieces(TrainingMoves.unlearned(skill, state, GameContent.catalog()))
+	row.show_pieces(TrainingMoves.offered(skill, state, GameContent.catalog()))
 	add_child(row)
 
 

@@ -103,6 +103,15 @@ func _check_ink(tree: SceneTree) -> void:
 	_check(not ink.jumping(), "and settle")
 	ink.value = 20.0
 	_check(ink.reached.size() == 3 and is_equal_approx(ink.share(20.0), 1.0), "the end is a level too")
+	ink.reach(20.0)
+	_check(ink.reached.size() == 3 and is_equal_approx(ink.value, 20.0), "told the same end again: nothing starts over")
+	ink.reach(21.0)
+	ink.value = 21.0
+	_check(ink._marks[-1] == 21 and ink.reached == ([18, 19, 20, 21] as Array[int]), "on over the end: one more level, the passed ones not again (%s)" % [ink.reached])
+	await tree.process_frame
+	ink.tell("倒乱七星步法", 3.0, 5.0)
+	await tree.process_frame
+	_check(is_equal_approx(ink.stroke_of("level", 0.0, 0.0, 0.0).w, ink.ink_rect().size.x), "another name before it: the stroke cut to its own length (%.0f, %.0f)" % [ink.stroke_of("level", 0.0, 0.0, 0.0).w, ink.ink_rect().size.x])
 	ink.tell("封山剑法", 0.0, 60.0)
 	_check(ink._marks.size() == 61 and ink._told.size() <= LevelInk.MARKS + 1 and ink._told[0] == 0 and ink._told[-1] == 60, "sixty levels: a mark each, few numbers (%s)" % [ink._told])
 	ink.tell("打坐到 112", 100.0, 112.0, false)
@@ -128,7 +137,6 @@ func _check_row(tree: SceneTree) -> void:
 	row.small = false
 	row.away = BattleMoveRow.ids_of(pieces)
 	var id: StringName = pieces[2].id
-	_check(row.middle_of(id) is Vector2 and row.middle_of(&"none") == null, "where a tile stands")
 	row.land(id, 0.2, Vector2(300, -200))
 	_check(row.away.has(id) and row.is_coming(id), "on its way")
 	for frame: int in 20:
@@ -136,8 +144,7 @@ func _check_row(tree: SceneTree) -> void:
 	_check(not row.away.has(id) and not row.is_coming(id) and row.away.size() == pieces.size() - 1, "in its slot, the others still empty")
 	row.land(id, 0.2)
 	_check(not row.is_coming(id), "one that is there does not come twice")
-	row.land_all()
-	_check(row.away.is_empty(), "all of them at once")
+	row.away = [] as Array[StringName]
 	row.lit = pieces[0].id
 	for frame: int in 20:
 		await tree.process_frame
@@ -175,6 +182,10 @@ func _check_watch() -> void:
 	told = loaded.look(state, [], 3, [], GrowthMoments.taught_performs(state), [&"liuh-ken"])
 	_check(told.size() == 1 and told[0].kind == GrowthWatch.SKILL_LEARNED and told[0].subject == &"liuh-ken", "four learned at once: the one gone through is told (%d)" % told.size())
 	_check(GrowthMoments.row_of(told[0], state).size() == 4, "with its row")
+	state.skills.set_raw_level(&"fonxansword", 1)
+	_check(loaded.look(state, [], 3, [], GrowthMoments.taught_performs(state), [], [&"fonxansword"]).is_empty(), "one he has still to go through is not told yet (a rest on the way)")
+	told = loaded.look(state, [], 3, [], GrowthMoments.taught_performs(state), [&"fonxansword"])
+	_check(told.size() == 1 and told[0].subject == &"fonxansword", "but as he has")
 	_check(GrowthMoments.row_of(GrowthWatch.Moment.new(GrowthWatch.SKILL_LEARNED, &"unarmed"), state).is_empty() and GrowthMoments.row_of(GrowthWatch.Moment.new(GrowthWatch.SKILL_LEVEL, &"liuh-ken"), state).is_empty(), "a basic skill's scroll and a level's: words alone")
 
 
@@ -210,7 +221,7 @@ func _check_banner(tree: SceneTree) -> void:
 	screen.free()
 
 
-## Row, ink, words and 跳过 on the canvases the interface has: 720p, 1080p, 720p at 150%.
+## Row, ink, name and 跳过 on the canvases the interface has: 720p, 1080p, 720p at 150%.
 func _check_layout(tree: SceneTree) -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var service := LocalizationService.new()
@@ -227,24 +238,26 @@ func _check_layout(tree: SceneTree) -> void:
 			screen.size = size
 			var room := Rect2(Vector2.ZERO, size)
 			var out: PackedStringArray = []
+			for frame: int in 2:
+				await tree.process_frame
 			for id: StringName in catalog.skill_ids():
 				var skill: SkillDefinition = catalog.skill(id)
-				if not TrainingLeg.has_form(skill):
-					continue
 				var leg := TrainingLeg.new()
 				leg.skill = skill
 				leg.title = TranslationServer.translate(skill.display_name)
 				leg.form = {"form": TrainingShow.FORM_STRIKE, "weapon": ""}
-				leg.moves = TrainingMoves.of(skill, _learned({skill.skill_id: 30}), catalog)
+				if TrainingLeg.has_form(skill):
+					leg.moves = TrainingMoves.of(skill, _learned({skill.skill_id: 30}), catalog)
 				leg.ink_to = 12.0
 				progress.hud.turn_to(leg)
-				await tree.process_frame
 				var hud: TrainingHud = progress.hud
 				var row: Rect2 = hud.row.get_global_rect()
 				var ink: Rect2 = hud.ink.get_global_rect()
-				if not room.encloses(row) or not room.encloses(ink) or row.intersects(progress.band_stop.get_global_rect()) or ink.intersects(progress.band_stop.get_global_rect()) or ink.position.y < size.y * 0.55:
+				if hud.ink.title_wide() > (hud.ink.size.x if hud.ink.above else hud.ink.ink_rect().position.x - LevelInk.GAP) or hud.ink.ink_rect().size.x < LevelInk.LEAST:
+					out.append("%s's name cut or its stroke a stump: %s in %s" % [leg.title, hud.ink.title_wide(), hud.ink.ink_rect()])
+				if (hud.row.visible and not room.encloses(row)) or not room.encloses(ink) or (hud.row.visible and row.intersects(progress.band_stop.get_global_rect())) or ink.intersects(progress.band_stop.get_global_rect()) or ink.position.y < size.y * 0.55:
 					out.append("%s %s %s" % [skill.skill_id, row, ink])
-			_check(out.is_empty(), "%s on %s: every art's row and ink on the screen, clear of 跳过: %s" % [code, size, ", ".join(out)])
+			_check(out.is_empty(), "%s on %s: every skill's row and ink on the screen, clear of 跳过, its name whole: %s" % [code, size, ", ".join(out)])
 	service.release()
 	screen.free()
 
@@ -276,6 +289,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	TestFeel.use()
 	TestSettle.use()
 	await _check_first_time(tree)
+	await _check_strokes(tree, view)
 	await _check_skipped(tree)
 	TestSettle.restore()
 	TestFeel.restore()
@@ -305,6 +319,12 @@ func _check_question(tree: SceneTree) -> void:
 	_check(dark and ways == (["候隙", "抢压"] as Array[String]), "dark tiles that tell no kind, the word of each way: %s" % [ways])
 	var frame_rect: Rect2 = _hud.frame_rect()
 	_check(arts.all(func(art: Control) -> bool: return art.get_global_rect().end.x <= frame_rect.end.x), "inside the paper")
+	_state.skills.set_raw_level(&"liuh-ken", 3)
+	var own: Array[bool] = []
+	for id: StringName in [&"liuh-ken", &"fonxansword"]:
+		own.append(TrainingMoves.offered(GameContent.catalog().skill(id), _state, GameContent.catalog())[0].owned)
+	_state.skills.remove_skill(&"liuh-ken")
+	_check(own == ([true, false] as Array[bool]), "one they have already is not dark")
 	_hud.confirm_prompt.cancel()
 	await tree.process_frame
 	_hud.confirm_prompt.ask("别的事？", "好")
@@ -344,6 +364,7 @@ func _check_first_time(tree: SceneTree) -> void:
 	var named: int = 0
 	var lit: bool = false
 	var numbers: String = ""
+	var still: bool = true
 	var heard: bool = false
 	var with_row: bool = false
 	var forms: Dictionary[StringName, bool] = {}
@@ -356,8 +377,9 @@ func _check_first_time(tree: SceneTree) -> void:
 			progress.show_stage.move_shown.connect(func(mine: bool, piece: BattleMoveRow.Piece, _seconds: float, told: bool) -> void:
 				if told and not mine:
 					names.append(piece.id))
-		if progress._done_at >= 0.0 and numbers.is_empty():
-			numbers = _numbers()
+		if progress._done_at >= 0.0:
+			numbers = _numbers() if numbers.is_empty() else numbers
+			still = still and numbers == _numbers()
 		if progress.leg != null and progress.leg.skill != null:
 			forms[progress.leg.skill.skill_id] = true
 			if progress.leg.first:
@@ -367,7 +389,7 @@ func _check_first_time(tree: SceneTree) -> void:
 	_check(forms.has(&"fonxansword") and named == 8 and names.size() == 8, "the master goes through all eight moves of 封山剑法, each named (%d of %d; %s)" % [names.size(), named, forms.keys()])
 	_check(lit, "all eight in the row at the end")
 	_check(_state.skills.raw_level(&"fonxansword") > 0 and with_row, "its scroll carries the row while the window is aside")
-	_check(numbers == _numbers(), "the steps were done before the show; it changes nothing: %s" % numbers)
+	_check(not numbers.is_empty() and still, "the steps were done before the show; 潜能, levels and 内力 stay as they are while it plays: %s" % numbers)
 	_check(frames < 60 * 10, "no longer than a trip's show (%d frames)" % frames)
 	page.close_panel()
 	await tree.process_frame
@@ -375,6 +397,34 @@ func _check_first_time(tree: SceneTree) -> void:
 
 func _numbers() -> String:
 	return "%d %d %d %d" % [_state.progression.potential_spent, _state.skills.raw_level(&"fonxansword"), _state.skills.learned_progress(&"fonxansword"), _state.recovery.inner_force.current]
+
+
+## An art without a drill, the master a moment ahead: each of the student's strokes is back on guard
+## before the next begins.
+func _check_strokes(tree: SceneTree, view: WorldVoxelView) -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var me: StringName = _session.player_runtime().character_id
+	var figure: Person = (view.actors[me] as Node3D).get_child(0) as Person
+	var sword: SkillDefinition = catalog.skill(&"sword")
+	var show := TrainingShow.new()
+	tree.root.add_child(show)
+	var swings: Array[float] = []
+	show.move_shown.connect(func(mine: bool, _piece: BattleMoveRow.Piece, _seconds: float, _named: bool) -> void:
+		if mine:
+			swings.append(absf(figure.swing) + absf(figure.react_amount)))
+	_check(show.begin(view, me, _school.npc.character_id, TrainingShow.at_pace(TrainingShow.form_for(TrainingRun.Kind.LEARN, sword, &"")), TrainingMoves.of(sword, _state, catalog)), "基本剑法 with the master")
+	var peak: float = 0.0
+	# The world's own hours stand still: what is drawn now, the show would have drawn.
+	_session.set_process(false)
+	var stream: int = _session.world_interaction_random_source().capture_random_state().state
+	for frame: int in 200:
+		await tree.process_frame
+		peak = maxf(peak, figure.swing)
+	_check(swings.size() >= 4 and swings.max() < 0.05 and peak > 0.95, "each stroke whole: at ease as the next begins (%s)" % [swings])
+	_check(_session.world_interaction_random_source().capture_random_state().state == stream, "the show takes nothing from the world's random stream")
+	_session.set_process(true)
+	show.free()
+	await tree.process_frame
 
 
 ## Esc, a pad's B, a click: the show is cut short at once, whatever the master is at.
@@ -409,6 +459,15 @@ func _check_skipped(tree: SceneTree) -> void:
 			await tree.process_frame
 			frames += 1
 		_check(progress.staged() and progress.leg != null and progress.leg.first and tree.root.gui_get_focus_owner() == progress.band_stop, "%s: the master is at it, 跳过 has the keys" % how)
+		if how == "Esc":
+			# The pause holds the master where he is.
+			tree.paused = true
+			var at: int = progress.show_stage.rounds
+			var empty: int = progress.hud.row.away.size()
+			for frame: int in 90:
+				await tree.process_frame
+			_check(progress.show_stage.rounds == at and progress.hud.row.away.size() == empty, "the pause holds what is shown (%d, %d)" % [progress.show_stage.rounds, at])
+			tree.paused = false
 		tree.root.push_input(presses[how], true)
 		await tree.process_frame
 		await tree.process_frame

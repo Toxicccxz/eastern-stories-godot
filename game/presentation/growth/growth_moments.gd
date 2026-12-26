@@ -103,6 +103,9 @@ var held: bool = false
 ## Skills whose learning the next look tells however many were learned at once: the ones the master
 ## has just gone through (TrainingProgress).
 var gone_through: Array[StringName] = []
+## Skills the master will go through when the run is shown (TrainingProgress): their learning is told
+## then, not while the run rests in the world on the way.
+var waiting_for: Array[StringName] = []
 
 
 func _process(delta: float) -> void:
@@ -246,7 +249,7 @@ func look_now() -> void:
 	if _looks % ITEMS_EVERY == 0 or watch.journal_changed(state):
 		_key_items = _held_key_items()
 	_looks += 1
-	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains(), taught_performs(state), gone_through):
+	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains(), taught_performs(state), gone_through, waiting_for):
 		_enqueue(moment, int(data.get("queue", 4)))
 	gone_through = []
 

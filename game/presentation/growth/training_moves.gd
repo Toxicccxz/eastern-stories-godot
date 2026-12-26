@@ -46,11 +46,11 @@ static func with_perform(p_skill: SkillDefinition, state: CharacterState, catalo
 	return out
 
 
-## The moves of an art shown to one who has not learned it: all of them, none theirs.
-static func unlearned(p_skill: SkillDefinition, state: CharacterState, catalog: ContentCatalog) -> Array[BattleMoveRow.Piece]:
+## The moves of an art a master would teach: all of them, dark unless the art is theirs already.
+static func offered(p_skill: SkillDefinition, state: CharacterState, catalog: ContentCatalog) -> Array[BattleMoveRow.Piece]:
 	var out: Array[BattleMoveRow.Piece] = of(p_skill, state, catalog).pieces
 	for piece: BattleMoveRow.Piece in out:
-		piece.owned = false
+		piece.owned = state.skills.raw_level(p_skill.skill_id) > 0
 	return out
 
 

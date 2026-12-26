@@ -61,6 +61,18 @@ static func all(run: PlayerTrainingRun, what: String) -> Array[TrainingLeg]:
 	return found.filter(func(leg: TrainingLeg) -> bool: return kept.has(leg))
 
 
+## The arts `run` teaches for the first time that a master goes through once its steps are taken: what
+## is told of them waits for that (GrowthMoments.waiting_for).
+static func to_go_through(run: PlayerTrainingRun) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if run.training.cultivates() or run.teacher_id().is_empty():
+		return out
+	for row: TrainingPlan.Row in run.rows():
+		if row.from == 0 and has_form(GameContent.catalog().skill(row.skill_id)):
+			out.append(row.skill_id)
+	return out
+
+
 ## Where `run` stands now, step by step, is taken in; false: it has gone on to another skill.
 func follows(run: PlayerTrainingRun) -> bool:
 	var step: PlayerTrainingRun = run.under_way()

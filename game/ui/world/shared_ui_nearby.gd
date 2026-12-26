@@ -651,7 +651,7 @@ func _apprentice(teacher: TeacherService) -> void:
 
 ## What `teacher` would teach, on his 拜师 page (DECISIONS「跟师父学」; ES2 tells none of it): each art
 ## with moves of its own, its name with the word of its school's way (候隙), and its moves in a row,
-## dark: none of them is the player's yet.
+## dark where the art is not the player's yet.
 func _arts(teacher: TeacherService) -> Array[Control]:
 	var rows: Array[Control] = []
 	for skill_id: StringName in teacher.teachable_skills():

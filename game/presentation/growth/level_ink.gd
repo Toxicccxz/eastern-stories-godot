@@ -13,6 +13,10 @@ const NUMBERS: float = 17.0
 const GAP: float = 10.0
 ## How long a level reached is marked.
 const JUMP: float = 0.4
+## The least the stroke itself keeps beside a long name; a name that leaves less has a line of its own
+## over it, this tall.
+const LEAST: float = 180.0
+const LINE: float = 20.0
 ## At most this many numbers along the stroke (a run over thirty levels tells every fifth).
 const MARKS: int = 8
 const STEPS: Array[int] = [1, 2, 5, 10, 20, 50, 100]
@@ -40,6 +44,9 @@ var reached: Array[int] = []
 var _marks: Array[int] = []
 var _told: Array[int] = []
 var _jumps: Dictionary[int, float] = {}
+var _by_levels: bool = true
+## The name stands over the stroke (fit()).
+var above: bool = false
 
 
 func _init() -> void:
@@ -55,15 +62,25 @@ func _init() -> void:
 func tell(p_title: String, p_from: float, p_to: float, levels: bool = true) -> void:
 	title = p_title
 	from = p_from
-	to = maxf(p_to, p_from + 0.001)
+	_by_levels = levels
 	_marks.clear()
-	_told.clear()
 	_jumps.clear()
 	reached.clear()
 	value = p_from
+	reach(p_to)
+
+
+## The stroke goes on to `p_to` from where it is (a run on over the level it was headed for): what it
+## has passed stays passed.
+func reach(p_to: float) -> void:
+	to = maxf(p_to, from + 0.001)
+	# (Its length goes by the name before it: cut afresh.)
+	_strokes.clear()
+	_marks.clear()
+	_told.clear()
 	var first: int = floori(from)
 	var last: int = ceili(to)
-	if not levels:
+	if not _by_levels:
 		_marks.assign([first, last])
 		_told.assign(_marks)
 	else:
@@ -94,12 +111,33 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+## The name beside the stroke where `room` is wide enough for both, else over it.
+func fit(room: float) -> void:
+	above = least_wide() > room
+	custom_minimum_size.y = _top() + NUMBERS + TALL + 4.0
+	_strokes.clear()
+	queue_redraw()
+
+
+func _top() -> float:
+	return LINE if above else 0.0
+
+
+## The width the name takes with the least stroke worth the name after it.
+func least_wide() -> float:
+	return title_wide() + GAP + LEAST + 16.0
+
+
+func title_wide() -> float:
+	return ceilf(pf.get_string_size(title, L, -1, GameTheme.BODY_SIZE).x) if not title.is_empty() else 0.0
+
+
 ## Where the stroke itself lies: after the name, room for a number at both ends.
 func ink_rect() -> Rect2:
 	var named: float = 0.0
-	if not title.is_empty():
-		named = minf(pf.get_string_size(title, L, -1, GameTheme.BODY_SIZE).x, size.x * 0.45) + GAP
-	return Rect2(named + 8.0, NUMBERS, maxf(40.0, size.x - named - 16.0), TALL)
+	if not title.is_empty() and not above:
+		named = title_wide() + GAP
+	return Rect2(named + 8.0, _top() + NUMBERS, maxf(40.0, size.x - named - 16.0), TALL)
 
 
 func _draw() -> void:
@@ -107,8 +145,9 @@ func _draw() -> void:
 	var ink: Rect2 = ink_rect()
 	var middle: float = ink.position.y + ink.size.y * 0.5
 	if not title.is_empty():
-		draw_string_outline(pf, Vector2(0.0, roundf(middle + GameTheme.BODY_SIZE * 0.36)), title, L, ink.position.x - GAP, GameTheme.BODY_SIZE, 5, Color(BLACK, 0.9))
-		draw_string(pf, Vector2(0.0, roundf(middle + GameTheme.BODY_SIZE * 0.36)), title, L, ink.position.x - GAP, GameTheme.BODY_SIZE, LIGHT)
+		var at_foot := Vector2(maxf(0.0, roundf((size.x - title_wide()) * 0.5)), LINE - 5.0) if above else Vector2(0.0, roundf(middle + GameTheme.BODY_SIZE * 0.36))
+		draw_string_outline(pf, at_foot, title, L, -1, GameTheme.BODY_SIZE, 5, Color(BLACK, 0.9))
+		draw_string(pf, at_foot, title, L, -1, GameTheme.BODY_SIZE, LIGHT)
 	var stroke: Stroke = stroke_of("level", ink.size.x, ink.size.y, ink.size.y * 1.2)
 	var up: float = 0.0
 	for mark: int in _jumps:
@@ -141,4 +180,4 @@ func _draw_mark(mark: int, c: Vector2) -> void:
 	diamond(c, r, GOLD_PALE.lerp(LIGHT, open) if passed else UNREACHED)
 	if told:
 		var px: int = GameTheme.BODY_SIZE
-		word(Vector2(c.x, NUMBERS * 0.5 - 1.0 - roundf(4.0 * open)), str(mark), px, LIGHT if passed else Color(LIGHT, 0.6), 4)
+		word(Vector2(c.x, _top() + NUMBERS * 0.5 - 1.0 - roundf(4.0 * open)), str(mark), px, LIGHT if passed else Color(LIGHT, 0.6), 4)
