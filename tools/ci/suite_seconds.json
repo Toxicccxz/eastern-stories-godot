@@ -134,6 +134,7 @@
     "res://tests/presentation/battle_flow_test.gd": 124.0,
     "res://tests/presentation/battle_hud_test.gd": 29.1,
     "res://tests/presentation/battle_lens_test.gd": 64.9,
+    "res://tests/presentation/battle_move_row_test.gd": 14.0,
     "res://tests/presentation/battle_pictures_test.gd": 13.9,
     "res://tests/presentation/battle_scene_show_test.gd": 17.3,
     "res://tests/presentation/battle_stage_test.gd": 31.2,

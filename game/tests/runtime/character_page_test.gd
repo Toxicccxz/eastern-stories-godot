@@ -53,6 +53,11 @@ func _test_bar() -> void:
 	bar.show_track(30, 100, 100)
 	_check(is_equal_approx(bar.shares().y, 1.0), "no wound: the whole bar is one's to fill")
 	bar.free()
+	# The fight's stroke in the fight's colours (DECISIONS「别的界面用同一套画」).
+	var sheet := CharacterSheet.new()
+	for key: String in ["essence", "vitality", "spirit", "force"]:
+		_check(sheet.resource_bars[StringName(key)].colour == BattleHudPaint.bar_colour(key), "%s in the colour it has in a fight" % key)
+	sheet.free()
 
 
 func _test_seal() -> void:

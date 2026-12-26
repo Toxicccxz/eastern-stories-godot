@@ -39,7 +39,7 @@ const MERIDIAN_INDENT: float = 15.0
 # 梅枝
 const BRANCH_SPACING: float = 165.0
 const BLOSSOM_STEP := Vector2(34, 44)
-const BUD_ROW: float = 31.0
+const BUD_ROW: float = 35.0
 ## Folded beads: this far apart, starting this far past the label.
 const BEAD_STEP: float = 17.0
 const BEAD_LEAD: float = 10.0

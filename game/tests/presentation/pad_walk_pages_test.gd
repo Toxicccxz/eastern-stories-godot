@@ -231,6 +231,20 @@ func _test_codex(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	var arts_first: Button = codex.entry_buttons.get(codex.entries()[0].key) if not codex.entries().is_empty() else null
 	_check(arts_first != null and _owner(tree) == arts_first and codex.current_section() == CodexContent.Section.ARTS, "%s: ↓ into 武学's list, on its first entry (on %s)" % [size, _name(_owner(tree))])
+	# 见识录: → goes into the entry's moves, along them; ← off the first, or B, is the entry again.
+	var known: String = "moves/race/human"
+	codex.open_entry(known)
+	await _frames(tree, 2)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(codex.moves != null and _owner(tree) == codex.moves.hits[0] and codex.open_key() == known, "%s: → from a 见识录 entry is its first move (on %s)" % [size, _name(_owner(tree))])
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(_owner(tree) == codex.moves.hits[1] and codex.moves.pointed_piece() == codex.moves.pieces[1], "%s: → along them (on %s)" % [size, _name(_owner(tree))])
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(_owner(tree) == codex.entry_buttons[known], "%s: ← off the first is the entry (on %s)" % [size, _name(_owner(tree))])
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == codex.entry_buttons[known] and menu.is_presented(), "%s: B steps back to the entry (on %s)" % [size, _name(_owner(tree))])
 	codex.show_section(CodexContent.Section.LORE)
 	menu.close()
 	await _frames(tree, 2)
