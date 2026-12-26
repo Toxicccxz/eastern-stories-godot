@@ -558,6 +558,11 @@ func frame_rect() -> Rect2:
 	return _presentation_layout.frame.get_global_rect() if panel_open() else Rect2()
 
 
+## The shared frame is to be seen: not standing aside for a training shown on the map (练功演出).
+func frame_seen() -> bool:
+	return panel_open() and _presentation_layout.frame.modulate.a > 0.0
+
+
 ## The selected thing's details (目标详情) are open.
 func details_shown() -> bool:
 	return panel_open() and _presentation_layout.details.is_visible_in_tree()

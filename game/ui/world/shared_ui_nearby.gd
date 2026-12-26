@@ -646,7 +646,19 @@ func _apprentice(teacher: TeacherService) -> void:
 	if not conditions.is_empty():
 		about += "\n" + conditions
 	var dear: bool = not question[0].is_empty() and teacher.ui.costs_dearly()
-	_ui.questions.ask_first(text, choice, teacher.ui.request_apprentice_now, teacher.can_teach, Callable(), about, dear)
+	_ui.questions.ask_first(text, choice, teacher.ui.request_apprentice_now, teacher.can_teach, Callable(), about, dear, _arts(teacher))
+
+
+## What `teacher` would teach, on his 拜师 page (DECISIONS「跟师父学」; ES2 tells none of it): each art
+## with moves of its own, its name with the word of its school's way (候隙), and its moves in a row,
+## dark where the art is not the player's yet.
+func _arts(teacher: TeacherService) -> Array[Control]:
+	var rows: Array[Control] = []
+	for skill_id: StringName in teacher.teachable_skills():
+		var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+		if TrainingLeg.has_form(skill):
+			rows.append(ArtSample.new(skill, _player.state))
+	return rows
 
 
 ## A master's conditions as the 拜师 page lists them: a heading, then a row each, met (✓)

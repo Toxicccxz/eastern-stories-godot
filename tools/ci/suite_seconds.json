@@ -168,6 +168,7 @@
     "res://tests/presentation/teach_page_teachers_test.gd": 230.1,
     "res://tests/presentation/teach_page_test.gd": 34.5,
     "res://tests/presentation/title_screen_test.gd": 39.5,
+    "res://tests/presentation/training_lesson_test.gd": 45.0,
     "res://tests/presentation/voxel_ambience_test.gd": 17.3,
     "res://tests/presentation/voxel_batching_test.gd": 18.5,
     "res://tests/presentation/voxel_camera_rotation_test.gd": 32.5,

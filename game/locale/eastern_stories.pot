@@ -11103,6 +11103,11 @@ msgstr ""
 msgid "习得　{skill}"
 msgstr ""
 
+#. 成长时刻, a master or an elder taught the player one of an art's finishing moves (a 绝招): {perform} its name.
+#: presentation/growth/growth_moments.gd
+msgid "学会绝招　{perform}"
+msgstr ""
+
 #. 成长时刻, the maximum of 内力 / 法力 / 灵力 raised: {power} which, {value} the maximum now.
 #: presentation/growth/growth_moments.gd
 msgid "{power}上限　{value}"

@@ -562,16 +562,7 @@ func _head_of(id: StringName) -> Variant:
 
 ## `id` on the screen, `rise` of the scene's units over their feet (null: not to be seen).
 func _over_feet(id: StringName, rise: float) -> Variant:
-	var view: WorldVoxelView = view_of.call() if view_of.is_valid() else null
-	if id.is_empty() or view == null or not is_instance_valid(view) or view.camera == null or not view.camera.is_inside_tree() or not view.actors.has(id):
-		return null
-	var actor: Node3D = view.actors[id]
-	var body: Node3D = actor.get_child(0) as Node3D if actor.get_child_count() > 0 else actor
-	# The body's place on the ground: a lunge moves the seal with it, a leap does not.
-	var base := Vector3(body.global_position.x, actor.global_position.y, body.global_position.z)
-	if view.camera.is_position_behind(base):
-		return null
-	return get_global_transform().affine_inverse() * view.camera.unproject_position(base + Vector3.UP * rise)
+	return BattleHudPaint.over_feet(view_of.call() if view_of.is_valid() else null, id, rise, self)
 
 
 ## 群战's marks: the head of one on the fight's stage (one never seated stands on the map under

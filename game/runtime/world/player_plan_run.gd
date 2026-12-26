@@ -97,6 +97,25 @@ func cancel() -> void:
 	super()
 
 
+func under_way() -> PlayerTrainingRun:
+	return _leg if _leg != null else self
+
+
+func rows() -> Array[TrainingPlan.Row]:
+	var state: CharacterState = _state()
+	var out: Array[TrainingPlan.Row] = []
+	for member: TrainingPlan.Member in plan.members:
+		var row := TrainingPlan.Row.new()
+		row.skill_id = member.skill_id
+		row.how = member.how
+		row.from = member.level
+		row.to = state.skills.raw_level(member.skill_id)
+		row.learned_from = _learned_from.get(member.skill_id, 0)
+		row.learned_to = state.skills.learned_progress(member.skill_id)
+		out.append(row)
+	return out
+
+
 ## Whether a level came of the run (TrainingProgress: the gain's moment on the stage).
 func gained() -> bool:
 	var state: CharacterState = _state()
@@ -305,15 +324,8 @@ func _told() -> Array[ColoredLine]:
 	var state: CharacterState = _state()
 	var catalog: ContentCatalog = GameContent.catalog()
 	result = TrainingPlan.Result.new()
+	result.rows = rows()
 	for member: TrainingPlan.Member in plan.members:
-		var row := TrainingPlan.Row.new()
-		row.skill_id = member.skill_id
-		row.how = member.how
-		row.from = member.level
-		row.to = state.skills.raw_level(member.skill_id)
-		row.learned_from = _learned_from.get(member.skill_id, 0)
-		row.learned_to = state.skills.learned_progress(member.skill_id)
-		result.rows.append(row)
 		for line: ColoredLine in member.closed_lines:
 			if not result.notes.any(func(said: ColoredLine) -> bool: return said.text == line.text):
 				result.notes.append(line)

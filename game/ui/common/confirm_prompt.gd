@@ -36,6 +36,8 @@ var cancel_action: StringName = &"ui_cancel":
 ## What the choice is about, above the question (the interaction popup's confirm pages:
 ## who the master is, what the spell does); hidden when empty.
 var detail: Label
+## Shown between them (show_exhibit(): the arts a master teaches, on his 拜师 page); empty as a rule.
+var exhibit: VBoxContainer
 var message: Label
 var confirm_button: Button
 var cancel_button: Button
@@ -56,6 +58,12 @@ func _init() -> void:
 	detail.add_theme_color_override("font_color", DETAIL_COLOR)
 	detail.hide()
 	add_child(detail)
+	exhibit = VBoxContainer.new()
+	exhibit.name = "Exhibit"
+	exhibit.add_theme_constant_override("separation", 6)
+	exhibit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	exhibit.hide()
+	add_child(exhibit)
 	message = Label.new()
 	message.name = "Message"
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -143,7 +151,18 @@ func ask_choices(text: String, choices: Array[String], cancel: String = "取消"
 	_asking = true
 
 
+## `rows` shown over the question asked last (the next question clears them).
+func show_exhibit(rows: Array[Control]) -> void:
+	for row: Control in rows:
+		exhibit.add_child(row)
+	exhibit.visible = not rows.is_empty()
+
+
 func _show(text: String) -> void:
+	exhibit.hide()
+	for row: Node in exhibit.get_children():
+		exhibit.remove_child(row)
+		row.queue_free()
 	message.text = ShownText.of(text)
 	message.visible = not text.is_empty()
 	confirm_button.show()

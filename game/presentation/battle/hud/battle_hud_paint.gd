@@ -143,6 +143,19 @@ static func dress_plain(button: Button, accent: Color = UiPalette.BUTTON_BRASS) 
 		button.add_theme_color_override(state, words.lightened(0.2))
 
 
+## The point `rise` of the scene's units over the feet of `id`'s figure on `view`, in `on`'s own space
+## (null: not to be seen): what hangs over a head hangs here. A lunge moves it along, a leap does not.
+static func over_feet(view: WorldVoxelView, id: StringName, rise: float, on: CanvasItem) -> Variant:
+	if id.is_empty() or view == null or not is_instance_valid(view) or view.camera == null or not view.camera.is_inside_tree() or not view.actors.has(id):
+		return null
+	var actor: Node3D = view.actors[id]
+	var body: Node3D = actor.get_child(0) as Node3D if actor.get_child_count() > 0 else actor
+	var base := Vector3(body.global_position.x, actor.global_position.y, body.global_position.z)
+	if view.camera.is_position_behind(base):
+		return null
+	return on.get_global_transform().affine_inverse() * view.camera.unproject_position(base + Vector3.UP * rise)
+
+
 static func hover_of(shown: String, by: Control) -> Control:
 	var tip: Label = FocusTip.hover(shown, by)
 	tip.visible = not shown.strip_edges().is_empty()

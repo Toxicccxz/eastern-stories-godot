@@ -61,7 +61,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures}
 
 
-## A rest with a target adds a long sentence. Keep the whole bar and 停止 inside after resizing.
+## A rest with a target is a long sentence. Keep it, the ink and 停止 inside after resizing.
 func _test_narrow_band(tree: SceneTree) -> void:
 	var screen := SubViewport.new()
 	screen.size = Vector2i(1440, 810)
@@ -70,15 +70,22 @@ func _test_narrow_band(tree: SceneTree) -> void:
 	screen.add_child(progress)
 	progress._build_band()
 	progress.band.visible = true
-	progress.band_status.text = "连续打坐：已做 13 次，歇息中……".repeat(4)
+	var sitting := TrainingLeg.new()
+	sitting.title = "打坐到 112"
+	sitting.form = {"form": TrainingShow.FORM_SIT}
+	sitting.ink_from = 100.0
+	sitting.ink_to = 112.0
+	sitting.by_levels = false
+	progress.hud.turn_to(sitting)
+	progress.hud.say("连续打坐：已做 13 次，歇息中……".repeat(4))
 	for size: Vector2i in [Vector2i(960, 540), Vector2i(1440, 810)]:
 		screen.size = size
 		for frame: int in 6:
 			await tree.process_frame
 		var room := screen.get_visible_rect()
-		_check(room.encloses(progress.band_status.get_global_rect()) and room.encloses(progress.band_bar.get_global_rect()) and room.encloses(progress.band_stop.get_global_rect()), "the long count, bar and 停止 fit on %s" % size)
+		_check(room.encloses(progress.hud.note.get_global_rect()) and room.encloses(progress.hud.ink.get_global_rect()) and room.encloses(progress.band_stop.get_global_rect()) and not progress.hud.note.get_global_rect().intersects(progress.band_stop.get_global_rect()), "the long count, the ink and 停止 fit on %s" % size)
 		if size.x == 960:
-			_check(progress.band_status.get_line_count() > 1, "the long count wraps on a small canvas")
+			_check(progress.hud.note.get_line_count() > 1, "the long count wraps on a small canvas")
 	screen.free()
 
 

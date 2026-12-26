@@ -26,6 +26,8 @@ const ITEMS_EVERY: int = 4
 const TEXT_SKILL_LEVEL: String = "{skill}　{level} 级"
 # TRANSLATORS: 成长时刻, a skill learned for the first time: {skill} its name.
 const TEXT_SKILL_LEARNED: String = "习得　{skill}"
+# TRANSLATORS: 成长时刻, a master or an elder taught the player one of an art's finishing moves (a 绝招): {perform} its name.
+const TEXT_PERFORM_TAUGHT: String = "学会绝招　{perform}"
 # TRANSLATORS: 成长时刻, the maximum of 内力 / 法力 / 灵力 raised: {power} which, {value} the maximum now.
 const TEXT_MAXIMUM_UP: String = "{power}上限　{value}"
 # TRANSLATORS: 成长时刻, the player became a family's pupil: {family} the family.
@@ -86,6 +88,7 @@ func _ready() -> void:
 	banner = MomentBanner.new()
 	banner.name = "Banner"
 	add_child(banner)
+	banner.stamped.connect(_stamped)
 	quest_banner = QuestBanner.new()
 	add_child(quest_banner)
 
@@ -97,6 +100,12 @@ func _exit_tree() -> void:
 ## Nothing gained is looked for while this is set: a settled run's show tells it in one look, at
 ## its own moment (TrainingProgress).
 var held: bool = false
+## Skills whose learning the next look tells however many were learned at once: the ones the master
+## has just gone through (TrainingProgress).
+var gone_through: Array[StringName] = []
+## Skills the master will go through when the run is shown (TrainingProgress): their learning is told
+## then, not while the run rests in the world on the way.
+var waiting_for: Array[StringName] = []
 
 
 func _process(delta: float) -> void:
@@ -126,10 +135,19 @@ func _process(delta: float) -> void:
 	_busy = maxf(0.0, _busy - delta)
 	if _busy > 0.0 or (_queue.is_empty() and _objectives.is_empty()) or _free < SETTLE:
 		return
-	if not _queue.is_empty():
-		_show(_queue.pop_front())
+	var next: int = _next_up()
+	if next >= 0:
+		_show(_queue.pop_at(next))
 	elif not _reading():
 		_show(_objectives.pop_front(), true)
+
+
+## The first in the queue that may be told now (-1 none): a 绝招 taught waits for an open window to be
+## shut, since its gold tile is stamped into a row there is no room for over one.
+func _next_up() -> int:
+	var hud := _session.shared_ui()
+	var covered: bool = hud.frame_seen() or hud.menu.is_presented()
+	return _queue.find_custom(func(moment: GrowthWatch.Moment) -> bool: return not covered or moment.kind != GrowthWatch.PERFORM_TAUGHT)
 
 
 ## A fight, a scene or a spoken line has taken the screen from `scroll`. Unless it had been up
@@ -178,7 +196,7 @@ func _advance_quest(delta: float) -> void:
 func _fit_hud(scroll: PaperScroll) -> void:
 	var hud := _session.shared_ui()
 	var card_right := hud.card_rect().end.x if hud.visible and not hud.menu.is_presented() else 0.0
-	scroll.fit_hud(card_right, hud.frame_rect().position.y)
+	scroll.fit_hud(card_right, hud.frame_rect().position.y if hud.frame_seen() else 0.0)
 
 
 func paper_rect() -> Rect2:
@@ -195,7 +213,7 @@ func has_screen() -> bool:
 		return false
 	if quest_banner.visible or banner.visible:
 		return true
-	return _may_show() and (not _queue.is_empty() or (not _objectives.is_empty() and not _reading()))
+	return _may_show() and (_next_up() >= 0 or (not _objectives.is_empty() and not _reading()))
 
 
 ## Going back from 打听 to 查看 is still inside the same window.
@@ -231,8 +249,23 @@ func look_now() -> void:
 	if _looks % ITEMS_EVERY == 0 or watch.journal_changed(state):
 		_key_items = _held_key_items()
 	_looks += 1
-	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains()):
+	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains(), taught_performs(state), gone_through, waiting_for):
 		_enqueue(moment, int(data.get("queue", 4)))
+	gone_through = []
+
+
+## The 绝招 a story's lesson has given `state` (SkillDefinition.perform_when) in arts it has learned:
+## id -> the skill.
+static func taught_performs(state: CharacterState) -> Dictionary[StringName, StringName]:
+	var out: Dictionary[StringName, StringName] = {}
+	for skill_id: StringName in state.skills.raw_skill_ids():
+		var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+		if skill == null or skill.perform_when.is_empty() or (state.skills.raw_level(skill_id) <= 0 and state.skills.learned_progress(skill_id) <= 0):
+			continue
+		for perform_id: StringName in skill.perform_when:
+			if skill.performs(perform_id, state):
+				out[perform_id] = skill_id
+	return out
 
 
 ## What the player is now is taken in afresh and nothing waits: a state made over by hand (the
@@ -341,6 +374,9 @@ static func _words_of(moment: GrowthWatch.Moment) -> String:
 			if moment.kind == GrowthWatch.SKILL_LEARNED:
 				return _t(TEXT_SKILL_LEARNED).format({"skill": name})
 			return _t(TEXT_SKILL_LEVEL).format({"skill": name, "level": moment.value})
+		GrowthWatch.PERFORM_TAUGHT:
+			var perform: PerformFunction = SpecialFunctions.perform(moment.subject)
+			return _t(TEXT_PERFORM_TAUGHT).format({"perform": _t(perform.label)}) if perform != null else ""
 		GrowthWatch.MAXIMUM_UP:
 			return _t(TEXT_MAXIMUM_UP).format({"power": _t(POWER_NAMES.get(moment.subject, "")), "value": moment.value})
 		GrowthWatch.APPRENTICED:
@@ -384,11 +420,12 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	else:
 		_showing_objective = false
 		_fit_hud(banner)
-		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
+		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)), row_of(moment, _session.player_runtime().state), moment.subject if moment.kind == GrowthWatch.PERFORM_TAUGHT else &"")
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
 	var sound := StringName(String(look.get("sound", "")))
-	if not sound.is_empty():
+	# (A gold tile sounds as it is stamped into its row, _stamped().)
+	if not sound.is_empty() and not (banner.visible and banner.stamping()):
 		BattleSounds.cue(sound, float(look.get("pitch", 1.0)), float(look.get("db", 0.0)))
 	var model: Node3D = _figure()
 	if model == null:
@@ -409,6 +446,29 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 		_pose.tween_interval(seconds * 0.45)
 		_pose.tween_property(person, "react_amount", 0.0, seconds * 0.25).set_ease(Tween.EASE_IN_OUT)
 		_pose.tween_callback(_stand.bind(person))
+
+
+## The row a scroll carries (DECISIONS「跟师父学」): the moves of an art first learned, and those of the
+## one a 绝招 was taught in with its gold tile at the end; none for anything else.
+static func row_of(moment: GrowthWatch.Moment, state: CharacterState) -> Array[BattleMoveRow.Piece]:
+	var catalog: ContentCatalog = GameContent.catalog()
+	match moment.kind:
+		GrowthWatch.SKILL_LEARNED:
+			var skill: SkillDefinition = catalog.skill(moment.subject)
+			if TrainingLeg.has_form(skill):
+				return TrainingMoves.of(skill, state, catalog).pieces
+		GrowthWatch.PERFORM_TAUGHT:
+			return TrainingMoves.with_perform(catalog.skill(moment.skill_id), state, catalog, moment.subject)
+	return []
+
+
+func _stamped() -> void:
+	if _current == null:
+		return
+	var look: Dictionary = GrowthFx.moments().get("kinds", {}).get(String(_current.kind), {})
+	var sound := StringName(String(look.get("sound", "")))
+	if not sound.is_empty():
+		BattleSounds.cue(sound, float(look.get("pitch", 1.0)), float(look.get("db", 0.0)))
 
 
 ## Resolve the objective when the queue reaches this scroll. The player can

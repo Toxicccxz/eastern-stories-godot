@@ -1,7 +1,7 @@
 {
 	"_comment": "练功演出 (DECISIONS「练功演出」): what a continuous 练习 / 请教 / 打坐 / 冥思 / 修行 shows on the map while its window steps aside, and the 成长时刻 a gain is marked with. Presentation only: nothing here changes a rule, a cost or what is saved. Durations of the stage and of a moment are pacing.json's feel (training_stage_ms, growth_moment_ms: 0 none).",
 	"training": {
-		"_comment": "zoom: the camera's push-in on the one training (WorldVoxelView.set_zoom: 1 the map's own, smaller closer) over zoom_seconds. round: seconds one stroke (or one dodge, one parry) takes, rest included; teacher_lead: how far ahead of the pupil a master shows the same stroke. trail: the weapon leaves its light, in the school's colour (battle_stage.json schools). whoosh_db: how loud a stroke's whoosh is (the fight's is 0). forms: how a skill is shown, by the use it is practised as or, for 请教, the first use the skill serves (a weapon's use is a stroke with that weapon and needs no entry) — form strike (weapon: the weapon's skill, \"\" bare hands), react (react: VoxelPerson.REACTIONS dodge / parry), sit (cross-legged, the 气 about it) or study (the master talks, the pupil listens); default: any other. drills (练功 三, kept by DECISIONS「请教一页」): how a school drills its own art, by the skill — round: seconds one round of it takes; beats, one after another, each over its span (a share of the round): do strike (motion: VoxelPerson.STRIKES, else the weapon's own by template plain / heavy; motions: one in turn each round; step: metres forward with the blow; power: its reach), react (react: VoxelPerson.REACTIONS, held) or hold (a pause on guard); a skill with none is stroke after stroke. drill_pair: how the master takes part in a drill — follow (shows the same round teacher_lead ahead) or feed (deals the blow the student answers, parries the student's stroke, gives ground before one stepping in). cultivation: the colour of the 气 by what is cultivated. sit: the art about one seated (BattleArts.KINDS), how often it rises (every) and how long one lasts (seconds), the light on the figure. min_seconds: the least the stage stands, from the window stepping aside (a run of a few steps is over in half a second: the figure is given the time for a stroke). hold: seconds the stage stays once the run stops — plain, or `moment` shares of the feel's growth_moment_ms when the run ended on a gain (a level, a maximum).",
+		"_comment": "zoom: the camera's push-in on the one training (WorldVoxelView.set_zoom: 1 the map's own, smaller closer) over zoom_seconds. round: seconds one stroke (or one dodge, one parry) takes, rest included; teacher_lead: how far ahead of the pupil a master shows the same stroke. trail: the weapon leaves its light, in the school's colour (battle_stage.json schools). whoosh_db: how loud a stroke's whoosh is (the fight's is 0). forms: how a skill is shown, by the use it is practised as or, for 请教, the first use the skill serves (a weapon's use is a stroke with that weapon and needs no entry) — form strike (weapon: the weapon's skill, \"\" bare hands), react (react: VoxelPerson.REACTIONS dodge / parry), sit (cross-legged, the 气 about it) or study (the master talks, the pupil listens); default: any other. drills (练功 三, kept by DECISIONS「请教一页」): how a school drills its own art, by the skill — round: seconds one round of it takes; beats, one after another, each over its span (a share of the round): do strike (motion: VoxelPerson.STRIKES, else the weapon's own by template plain / heavy; motions: one by the tag of the move it shows; step: metres forward with the blow; power: its reach), react (react: VoxelPerson.REACTIONS, held) or hold (a pause on guard); tag: the kind of move the beat shows on the row and over the head (the art's own of that tag, in turn; a strike with none takes the art's moves in turn, a react with none shows none); earn: the school's seal (its word, 隙 / 压 / 连 …) lights as the beat ends, and is spent by the next strike; a skill with none is stroke after stroke. form (跟师父学): the first time an art with moves of its own is learned, the master goes through all of them — move: seconds one takes, land: seconds a tile takes from over his head into the row, told: seconds the scroll that tells of it is up before the window is back. stroke: seconds one move takes where a settled run goes through an art that has no drill, one after another; strokes: how many of them at least are seen where a run raised several skills. leg: seconds a skill with no moves is shown for where one run raised several, trip: the most seconds all of those together take (what does not fit is only told at the end). drill_pair: how the master takes part in a drill — follow (shows the same round teacher_lead ahead) or feed (deals the blow the student answers, parries the student's stroke, gives ground before one stepping in). cultivation: the colour of the 气 by what is cultivated. sit: the art about one seated (BattleArts.KINDS), how often it rises (every) and how long one lasts (seconds), the light on the figure. min_seconds: the least the stage stands, from the window stepping aside (a run of a few steps is over in half a second: the figure is given the time for a stroke). hold: seconds the stage stays once the run stops — plain, or `moment` shares of the feel's growth_moment_ms when the run ended on a gain (a level, a maximum).",
 		"zoom": 0.45,
 		"zoom_seconds": 0.4,
 		"round": 1.1,
@@ -20,33 +20,38 @@
 		},
 		"drills": {
 			"fonxansword": {"round": 1.5, "beats": [
-				{"do": "react", "react": "parry", "span": 0.32},
+				{"do": "react", "react": "parry", "tag": "guard", "span": 0.32, "earn": true},
 				{"do": "hold", "span": 0.16},
 				{"do": "strike", "span": 0.5}
 			]},
 			"liuh-ken": {"round": 1.7, "beats": [
-				{"do": "strike", "motion": "quick", "span": 0.27, "step": 0.16, "power": 0.85},
-				{"do": "strike", "motion": "quick", "span": 0.27, "step": 0.16, "power": 1.0},
-				{"do": "strike", "motion": "fist", "span": 0.32, "step": 0.2, "power": 1.2}
+				{"do": "strike", "motion": "quick", "tag": "quick", "span": 0.27, "step": 0.16, "power": 0.85},
+				{"do": "strike", "motion": "quick", "tag": "feint", "span": 0.27, "step": 0.16, "power": 1.0, "earn": true},
+				{"do": "strike", "motion": "fist", "tag": "heavy", "span": 0.32, "step": 0.2, "power": 1.2}
 			]},
 			"spring-blade": {"round": 1.05, "beats": [
-				{"do": "strike", "span": 0.95, "motions": ["slash", "rise", "slam", "quick"]}
+				{"do": "strike", "span": 0.95, "motions": {"quick": "quick", "heavy": "slam", "guard": "slash", "feint": "rise"}, "earn": true}
 			]},
 			"spicyclaw": {"round": 1.5, "beats": [
-				{"do": "react", "react": "hit", "span": 0.36},
-				{"do": "strike", "motion": "quick", "span": 0.34, "power": 1.1},
+				{"do": "react", "react": "hit", "span": 0.36, "earn": true},
+				{"do": "strike", "motion": "quick", "tag": "quick", "span": 0.34, "power": 1.1},
 				{"do": "hold", "span": 0.24}
 			]},
 			"shield-sword": {"round": 1.6, "beats": [
-				{"do": "react", "react": "parry", "span": 0.3},
-				{"do": "strike", "motion": "quick", "span": 0.36},
-				{"do": "react", "react": "parry", "span": 0.3}
+				{"do": "react", "react": "parry", "tag": "guard", "span": 0.3, "earn": true},
+				{"do": "strike", "motion": "quick", "tag": "quick", "span": 0.36},
+				{"do": "react", "react": "parry", "tag": "guard", "span": 0.3}
 			]},
 			"ghost-hat-sword": {"round": 2.1, "beats": [
-				{"do": "react", "react": "gather", "span": 0.56},
-				{"do": "strike", "template": "heavy", "span": 0.4, "power": 1.15}
+				{"do": "react", "react": "gather", "span": 0.56, "earn": true},
+				{"do": "strike", "template": "heavy", "tag": "heavy", "span": 0.4, "power": 1.15}
 			]}
 		},
+		"form": {"move": 0.5, "land": 0.35, "told": 1.8},
+		"stroke": 0.5,
+		"strokes": 3,
+		"leg": 0.8,
+		"trip": 5.0,
 		"cultivation": {
 			"exercise": {"colour": "ffe2a8"},
 			"meditate": {"colour": "a8d4ff"},
@@ -57,7 +62,7 @@
 		"hold": {"plain": 0.2, "moment": 1.0}
 	},
 	"moments": {
-		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest or errand begun, advanced or ended (sound on opening, fold_sound when the seal flies, empty for silence), a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). The HUD paper opens between wooden rollers, with either a pixel picture or a quest seal. On the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the seal pigment on the paper for quests, the picture pigment otherwise), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
+		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a 绝招 a lesson gave (perform_taught: its scroll has the art's row, the gold tile stamped in, the sound with the stamp), a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest or errand begun, advanced or ended (sound on opening, fold_sound when the seal flies, empty for silence), a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). The HUD paper opens between wooden rollers, with either a pixel picture or a quest seal. On the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the seal pigment on the paper for quests, the picture pigment otherwise), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
 		"check_seconds": 0.25,
 		"bulk": 3,
 		"queue": 4,
@@ -65,7 +70,8 @@
 		"kinds": {
 			"skill_level": {"tier": "small", "accent": "b46a19", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
 			"maximum_up": {"tier": "small", "accent": "d46022", "art": "surge", "colour": "9fe0f0", "sound": "clapper", "pitch": 1.3, "db": -8.0},
-			"skill_learned": {"tier": "medium", "accent": "854326", "art": "descend", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
+			"skill_learned": {"tier": "medium", "accent": "854326", "art": "surge", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
+			"perform_taught": {"tier": "large", "accent": "9a6410", "art": "surge", "colour": "ffd86a", "sound": "seal", "pitch": 0.85, "db": -1.0},
 			"key_item": {"tier": "medium", "accent": "ad3820", "art": "mend", "colour": "d9c2ff", "sound": "seal", "pitch": 1.2, "db": -4.0},
 			"quest_started": {"tier": "large", "accent": "96431e", "art": "mend", "colour": "ffdc8f", "sound": "", "fold_sound": ""},
 			"quest_updated": {"tier": "medium", "accent": "a43521", "art": "mend", "colour": "edbb74", "sound": "", "fold_sound": ""},
