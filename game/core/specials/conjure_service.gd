@@ -23,6 +23,13 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	return out
 
 
+## Whether offered() has `function_id`, asked of that one file alone.
+static func offers(character: CharacterState, catalog: ContentCatalog, function_id: StringName) -> bool:
+	var mapped: StringName = character.skills.mapped_skill(MAGIC)
+	var skill: SkillDefinition = null if mapped.is_empty() else catalog.skill(mapped)
+	return skill != null and SpecialFunctions.CONJURES.has(function_id) and skill.conjures(function_id, character)
+
+
 ## conjure <function_id> for `context.me` (`context.target` the one named) in a room that is
 ## `no_magic` or not. Returns whether the file ran; its lines and what it did are in
 ## `context`, a refusal in `context.fail_line`.

@@ -10,6 +10,8 @@ var _scheduler: CombatEncounterScheduler
 var _bindings: Array[CombatSliceCharacterBinding] = []
 var _moves: Array[CombatActionDefinition] = []
 var _moves_read: bool = false
+## Whether the bindings are the fight's own, asked once (-1: not yet).
+var _matches: int = -1
 
 
 func _init(scheduler: CombatEncounterScheduler = null, p_bindings: Array[CombatSliceCharacterBinding] = []) -> void:
@@ -19,6 +21,15 @@ func _init(scheduler: CombatEncounterScheduler = null, p_bindings: Array[CombatS
 
 func bindings() -> Array[CombatSliceCharacterBinding]:
 	return _bindings
+
+
+## Whether the bindings are the fight's fighters as it knows them
+## (CombatEncounterScheduler.bindings_match_encounter()): one look for everyone the panel asks
+## CombatEncounterCoordinator.player_can_target() about.
+func matches_encounter() -> bool:
+	if _matches < 0:
+		_matches = 1 if _scheduler != null and _scheduler.bindings_match_encounter(_bindings) else 0
+	return _matches == 1
 
 
 ## The moves the player may choose from now, locked ones included.

@@ -24,6 +24,7 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 	var catalog: ContentCatalog = GameContent.catalog()
 	var decisions: CombatDecisionRules = catalog.pacing().decision_rules()
 	var player_state: CharacterState = session.player_runtime().state
+	var reader := MoveRecognition.Reader.new(player_state, decisions, catalog)
 	var running: bool = coordinator.round_running()
 	var held: Array[StringName] = coordinator.held_victims()
 	for participant: CombatParticipant in encounter.participants():
@@ -50,7 +51,7 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 				var move: CombatActionDefinition = read.next_move(binding.character_id)
 				shown.next_move_tag = &"" if move == null else move.tag
 				shown.next_move_guard = coordinator.next_move_guards(binding.character_id)
-				shown.next_move_known = MoveRecognition.recognised(player_state, move, decisions, catalog)
+				shown.next_move_known = reader.recognised(move)
 				shown.telegraph = coordinator.pending_special_label(binding.character_id)
 				if shown.telegraph.is_empty():
 					shown.telegraph = coordinator.planned_perform_label(binding.character_id)
@@ -67,7 +68,7 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 			if binding.character_id != player_id and shown.hostile_to_player:
 				var skeleton: CombatSchoolSkeleton = read.skeleton(binding.character_id)
 				var school: SkillDefinition = null if skeleton == null else catalog.skill(skeleton.skill_id)
-				if school != null and MoveRecognition.style_known(player_state, school, decisions, catalog):
+				if school != null and reader.style_known(school):
 					shown.style_word = skeleton.style_word
 			shown.conditions = state.conditions.sorted_condition_ids()
 			shown.show_mana = catalog.stat_shown(&"mana", state)

@@ -11,6 +11,9 @@ const SLASH_VERB: StringName = &"slash"
 var _race_actions: Dictionary[StringName, CombatActionSet] = {}
 var _verb_actions: Dictionary[StringName, CombatActionDefinition] = {}
 var _weapon_verbs: Dictionary[StringName, Array] = {}
+## The verbs of each weapon kind as a table of moves, made once as the data is read.
+var _weapon_sets: Dictionary[StringName, CombatActionSet] = {}
+var _slash_set: CombatActionSet
 
 
 ## The race's own moves; null for a race without any in data.
@@ -42,8 +45,13 @@ func weapon_skill_types() -> Array[StringName]:
 ## weapond.c query_action(): a verb of the weapon kind's `verbs`, drawn by the
 ## caller. A kind whose verbs are not in data attacks with `slash`.
 func weapon_action_set(skill_type: StringName) -> CombatActionSet:
+	var known: CombatActionSet = _weapon_sets.get(skill_type, _slash_set)
+	return known if known != null else _set_of([SLASH_VERB])
+
+
+func _set_of(verbs: Array) -> CombatActionSet:
 	var actions: Array[CombatActionDefinition] = []
-	for verb: StringName in _weapon_verbs.get(skill_type, [SLASH_VERB]):
+	for verb: StringName in verbs:
 		actions.append(_verb_actions.get(verb))
 	return CombatActionSet.new(actions)
 
@@ -89,4 +97,6 @@ func add_weapon_actions(reader: ContentRecordReader) -> void:
 		if verbs.is_empty() or _weapon_verbs.has(skill_type):
 			reader.fail("verbs", "'%s' needs one list of verbs" % skill_type)
 		_weapon_verbs[skill_type] = verbs
+		_weapon_sets[skill_type] = _set_of(verbs)
+	_slash_set = _set_of([SLASH_VERB])
 	reader.finish()

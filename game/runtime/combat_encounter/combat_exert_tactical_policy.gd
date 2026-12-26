@@ -73,7 +73,7 @@ func reaches_downed_target() -> bool:
 
 ## Shown only when the player's enabled force reaches the function.
 func offered_to(state: CharacterState) -> bool:
-	return state != null and ExertService.offered(state, GameContent.catalog(), true).has(_function_id)
+	return state != null and ExertService.offers(state, GameContent.catalog(), _function_id, true)
 
 
 ## heal.c refuses in every fight: shown greyed with its line, not hidden, never failing.

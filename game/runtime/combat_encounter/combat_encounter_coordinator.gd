@@ -498,8 +498,7 @@ func action_infos(read: CombatEncounterRead = null) -> Array[CombatTacticalActio
 	# The fighters' bindings once for every order's 手不够 (the battle panel asks each frame).
 	var bindings: Array[CombatSliceCharacterBinding] = []
 	var bound: bool = false
-	for info: CombatTacticalActionInfo in _tactical_registry.action_infos():
-		var policy: CombatTacticalActionPolicy = _tactical_registry.find(info.action_id)
+	for policy: CombatTacticalActionPolicy in _tactical_registry.policies():
 		if _active_encounter != null and not policy.supports_mode(_active_encounter.mode):
 			continue
 		if not policy.offered_to(player):
@@ -507,17 +506,17 @@ func action_infos(read: CombatEncounterRead = null) -> Array[CombatTacticalActio
 		var reason: String = policy.unavailable_reason(player)
 		# 战斗决策层 1B: a perform in its cooldown is greyed with the rounds left.
 		var tactical: CombatTacticalRuntime = null if _active_scheduler == null else _active_scheduler.player_tactics()
-		if reason.is_empty() and tactical != null and tactical.cooldown_left(info.action_id) > 0:
+		if reason.is_empty() and tactical != null and tactical.cooldown_left(policy.action_id) > 0:
 			# TRANSLATORS: the battle panel: a perform button greyed while it cools down; {rounds} rounds left.
-			reason = TranslationServer.translate("冷却中（还要 {rounds} 回合）").format({"rounds": tactical.cooldown_left(info.action_id)})
+			reason = TranslationServer.translate("冷却中（还要 {rounds} 回合）").format({"rounds": tactical.cooldown_left(policy.action_id)})
 		# 战斗拍数 B: one costing more beats than the player has left is greyed 手不够.
 		if reason.is_empty() and tactical != null and _active_encounter != null:
 			if not bound:
 				bound = true
 				bindings = _bindings_of(read)
-			reason = _active_scheduler.unaffordable_action_reason(CombatEncounterScheduler.cost_key_of(info.category, info.action_id), bindings, info.action_id)
+			reason = _active_scheduler.unaffordable_action_reason(CombatEncounterScheduler.cost_key_of(policy.category, policy.action_id), bindings, policy.action_id)
 		infos.append(CombatTacticalActionInfo.new(
-			info.action_id, info.category, info.target_rule, info.blocks_when_busy, reason,
+			policy.action_id, policy.category, policy.target_rule, policy.blocks_when_busy, reason,
 		))
 	return infos
 
@@ -818,9 +817,9 @@ func change_player_target(request: CombatTargetRequest) -> CombatTargetResult:
 func player_can_target(target_id: StringName, read: CombatEncounterRead = null) -> bool:
 	if not _target_input_allowed() or _world_gate.freeze_owner_id() != _active_encounter.encounter_id:
 		return false
-	var bindings: Array[CombatSliceCharacterBinding] = _bindings_of(read)
-	return _active_scheduler.bindings_match_encounter(bindings) and _active_scheduler.can_target(
-		_session.player_runtime().character_id, target_id, bindings,
+	var now: CombatEncounterRead = read if read != null else self.read()
+	return now.matches_encounter() and _active_scheduler.can_target(
+		_session.player_runtime().character_id, target_id, now.bindings(),
 	)
 
 

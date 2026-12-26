@@ -39,6 +39,11 @@ var _weapon_apply: Dictionary[StringName, int] = {}
 var _hit_condition: NpcHitCondition
 ## is_ghost() (NpcHooks.ghost): unseen by whoever is no ghost.
 var _ghost: bool = false
+## for_npc_definition()'s answers: what they are made of never changes (with_ghost() is for a
+## player's profile, as it is made), and a fight binds each of its NPCs several times a frame.
+var _for_npcs: Dictionary[NpcDefinition, CombatSliceContentProfile] = {}
+## is_valid(), worked out once for the same reason (-1: not yet).
+var _is_ready: int = -1
 
 var is_ghost: bool:
 	get:
@@ -95,8 +100,20 @@ func _init(
 
 
 ## NPC construction always resolves anatomy/intrinsics from its definition;
-## the caller's existing verified weapon projection contributes weapons only.
+## the caller's existing verified weapon projection contributes weapons only. The same
+## profile each time for the same definition.
 func for_npc_definition(definition: NpcDefinition) -> CombatSliceContentProfile:
+	if not _for_npcs.has(definition):
+		_for_npcs[definition] = _made_for(definition)
+	return _for_npcs[definition]
+
+
+## `definition`'s NPC is gone: what was kept for it goes too (WorldMapNpcs).
+func forget_npc_definition(definition: NpcDefinition) -> void:
+	_for_npcs.erase(definition)
+
+
+func _made_for(definition: NpcDefinition) -> CombatSliceContentProfile:
 	var profile := CombatSliceContentProfile.new(
 		_verified_weapon_id, _verified_weapon_skill_id, _verified_weapon_damage,
 		definition.race_id if definition != null else &"",
@@ -124,7 +141,9 @@ func hit_condition() -> NpcHitCondition:
 
 
 func is_valid() -> bool:
-	return readiness() == Readiness.READY
+	if _is_ready < 0:
+		_is_ready = 1 if readiness() == Readiness.READY else 0
+	return _is_ready == 1
 
 
 func readiness() -> Readiness:
@@ -217,7 +236,7 @@ func weapon_action() -> CombatActionDefinition:
 
 ## The verified weapon's verbs (weapond.c query_action draws one).
 func weapon_action_set() -> CombatActionSet:
-	return CombatActionSet.new(_weapon_action_set.actions())
+	return _weapon_action_set
 
 
 func unarmed_action() -> CombatActionDefinition:
@@ -225,7 +244,7 @@ func unarmed_action() -> CombatActionDefinition:
 
 
 func unarmed_action_set() -> CombatActionSet:
-	return CombatActionSet.new(_unarmed_action_set.actions())
+	return _unarmed_action_set
 
 
 func is_verified_primary(weapon: EquippedWeaponRef) -> bool:
