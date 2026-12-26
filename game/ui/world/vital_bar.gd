@@ -9,6 +9,7 @@ extends BattleHudPaint
 
 ## From this height the stroke is wet along its top, and cracks show on what a wound holds down.
 const WET: float = 9.0
+const TRACE_SECONDS := 0.36
 
 var colour: Color
 ## What the coloured part is written on: the fight's dark ink; a number that is no 精气神 takes a
@@ -17,6 +18,8 @@ var ground: Color = bar_colour("empty")
 var current: int = 0
 var effective: int = 0
 var maximum: int = 0
+var _from: float = 0.0
+var _trace: float = 0.0
 ## How far the lit part has run out as the page opens (0..1).
 var shown: float = 1.0:
 	set(value):
@@ -32,15 +35,44 @@ func _init(node_name: String, p_colour: Color, height: float = 14.0) -> void:
 	custom_minimum_size.y = height
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(func() -> void: _strokes.clear())
+	hidden.connect(_stop_trace)
+	set_process(false)
 
 
-func show_track(p_current: int, p_effective: int, p_maximum: int) -> void:
+func show_track(p_current: int, p_effective: int, p_maximum: int, live: bool = false) -> void:
 	if p_current == current and p_effective == effective and p_maximum == maximum:
 		return
+	# The HUD shows the new values immediately. Leave a little wet ink only
+	# over the part actually spent or regained, never on a change of scale.
+	if live and maximum > 0 and p_maximum == maximum and p_current != current and is_visible_in_tree() and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0:
+		var old := shares().x
+		var next := clampf(float(p_current) / maximum, 0, 1)
+		_from = _edge(old) if (old - _from) * (next - old) > 0.0 else old
+		_trace = TRACE_SECONDS
+		set_process(true)
+	else:
+		_stop_trace()
 	current = p_current
 	effective = p_effective
 	maximum = p_maximum
 	queue_redraw()
+
+
+func _edge(to: float) -> float:
+	return lerpf(to, _from, smoothstep(0.0, TRACE_SECONDS * 0.82, _trace))
+
+
+func _process(delta: float) -> void:
+	_trace = maxf(0.0, _trace - delta)
+	set_process(_trace > 0.0)
+	queue_redraw()
+
+
+func _stop_trace() -> void:
+	if _trace > 0.0:
+		_trace = 0.0
+		set_process(false)
+		queue_redraw()
 
 
 ## The lit part's share of the bar, and where the effective maximum stands on it (0..1).
@@ -65,6 +97,10 @@ func _draw() -> void:
 		lay(stroke, Vector2.ZERO, held, stroke.w, bar_colour("worn"))
 	var lit: float = size.x * share.x * shown
 	lay(stroke, Vector2.ZERO, 0.0, lit, colour)
+	if _trace > 0.0:
+		var edge := _edge(share.x) * size.x
+		var tint := Color("ffe595") if _from < share.x else Color("fa8864")
+		lay(stroke, Vector2.ZERO, minf(lit, edge), maxf(lit, edge), Color(tint, 0.85 * _trace / TRACE_SECONDS))
 	if size.y < WET:
 		return
 	var top: Stroke = stroke_of(name + "Wet", size.x, size.y * 0.36, size.y)

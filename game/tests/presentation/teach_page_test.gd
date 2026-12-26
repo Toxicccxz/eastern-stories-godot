@@ -56,10 +56,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_opened(tree)
 		_test_time_told()
 		await _test_pad(tree)
+		# Only the menu moves here. Keep the lessons instant to see the very frame they settle.
+		GameContent.catalog().pacing().feel = FeelDefinition.new().with_values({"menu_fade_ms": 120})
 		await _test_arranged(tree)
 		await _test_sit(tree)
+		TestFeel.restore()
 		await _test_a_level(tree)
 		await _test_aside_room(tree)
+		_test_repeat()
 		await _test_back_from_paper(tree)
 		await _test_by_itself(tree)
 	_check(not _layout.context_button.is_visible_in_tree(), "the 交互 button (the panel by itself) never shows")
@@ -247,9 +251,20 @@ func _test_arranged(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	_check(not _ui.progress.running() and _state.progression.potential_spent == 19 and _state.skills.raw_level(&"sword") == 3 and _state.skills.raw_level(&"liuh-ken") == 3, "A: the whole of it, for the plate's price: %d spent" % _state.progression.potential_spent)
 	var tagged: int = 0
+	var lit: bool = true
 	for skill_id: StringName in _ui.grid.tiles:
-		tagged += 1 if _ui.grid.tiles[skill_id].rose == 3 else 0
+		var tile: TeachTile = _ui.grid.tiles[skill_id]
+		tagged += 1 if tile.rose == 3 else 0
+		lit = lit and (tile._light > 0.0) == (tile.rose > 0)
 	_check(tagged == 7 and _ui.grid.tiles[&"fonxansword"].rose == 0, "a red tag 「+3」 on the seven that rose: %d" % tagged)
+	_check(lit, "the seven that rose light up together, no others")
+	var cost := ActionFeedback.of(_ui.potential_text)
+	_check(cost != null and cost.amount == -19 and _ui._potential_slot().size.x >= cost._width, "one cost for the whole run in the gap beside the potential")
+	var sword: TeachTile = _ui.grid.tiles[&"sword"]
+	var stroke: Tween = sword._glint
+	_ui._dirty = true
+	_ui.refresh()
+	_check(sword._glint == stroke and cost != null and cost.amount == -19, "reading the page again neither replays the stroke nor charges the display again")
 	_check(_ui.result != null and _ui.result.asked and _ui.said_text.visible and _ui.said_text.text.begins_with("「") and _seen(_ui.said_text) > 0.99, "the master's question first: %s" % _ui.said_text.text)
 	_check(_ui.result_text.text.begins_with("七门到了 3 级 · 花 19 潜能 · 过了") and _ui.result_text.visible and _seen(_ui.result_text) > 0.99, "then what it came to, on the paper under it: %s" % _ui.result_text.text)
 	_check_zone("after the run")
@@ -302,6 +317,7 @@ func _test_sit(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 4)
 	_check(not _ui.progress.running() and _state.recovery.inner_force.maximum == 30 and _state.progression.potential_spent == spent and _state.recovery.water == water and RestRules.rested(_state), "A: sat to 30 for no potential, the school's own water, rested at the end (%d)" % _state.recovery.inner_force.maximum)
+	_check(ActionFeedback.of(_ui.potential_text) == null and tile._light == 0.0 and _ui.grid.tiles[&"sword"]._light == 0.0, "sitting neither spends potential nor raises a skill, the preceding marks are gone")
 	_check(_ui.result_text.visible and _ui.result_text.text.begins_with("内力上限到了 30 · 过了") and _seen(_ui.result_text) > 0.99 and tree.root.gui_get_focus_owner() == tile, "what it came to, the focus back on its tile: %s (on %s)" % [_ui.result_text.text, _focused_name(tree)])
 	_check(not _ui.result_text.text.contains("开了锁") and _ui.next_text.visible and _ui.next_text.text == _ui.board.next_step() and not _ui.next_text.text.contains("打坐"), "the lock stands, and the next step is another: %s" % _ui.next_text.text)
 	_check_zone("after sitting")
@@ -351,6 +367,7 @@ func _test_a_level(tree: SceneTree) -> void:
 	# It rises still: the gold arrow keeps its corner beside the tag (a small tile with a wide
 	# tag has no room for both and shows the tag).
 	var risen: TeachTile = _ui.grid.tiles[&"sword"]
+	_check(risen._light == 0.0 and ActionFeedback.of(_ui.potential_text) == null, "with the menu still the tag and the line alone tell the gain")
 	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.arrow_shown(), "tagged and rising still: the arrow beside the tag")
 	_check(TeachTile.arrow_x(TeachTile.SIDE, 0.0) == 9.0 and TeachTile.arrow_x(TeachTile.SIDE, 22.0) == 9.0 and TeachTile.arrow_x(TeachTile.LEAST, 22.0) == 6.0 and TeachTile.arrow_x(TeachTile.LEAST, 30.0) < 0.0, "the arrow moves over for the tag, and gives way where there is no room for both")
 	# The window coming back under a pointer that rests where the big plate is leaves the run's
@@ -419,11 +436,26 @@ func _test_aside_room(tree: SceneTree) -> void:
 	_check_zone("the plates again")
 
 
+## Press twice without waiting for the ink to settle, then leave at once.
+func _test_repeat() -> void:
+	GameContent.catalog().pacing().feel = FeelDefinition.new().with_values({"menu_fade_ms": 120})
+	var spent: int = _state.progression.potential_spent
+	var sword: TeachTile = _ui.grid.tiles[&"sword"]
+	_check(TestTeachPage.learn_level(_ui, &"sword"), "another level from the tile")
+	var stroke: Tween = sword._glint
+	var cost := ActionFeedback.of(_ui.potential_text)
+	_check(TestTeachPage.learn_level(_ui, &"sword") and sword.has_focus() and sword.rose == 1, "the next level is available at once and the tile keeps focus")
+	_check(stroke != null and not stroke.is_valid() and sword._light > 0.0, "one fresh stroke replaces the last")
+	_check(cost != null and cost == ActionFeedback.of(_ui.potential_text) and cost.amount == spent - _state.progression.potential_spent, "one figure for what both presses spent")
+	TestFeel.restore()
+
+
 ## B: back to 查看, then the popup closes: the page's foot is the panel's own again.
 func _test_back_from_paper(tree: SceneTree) -> void:
 	_hud.dismiss_current_panel()
 	await _frames(tree, 2)
 	_check(_hud.interaction_open() and _layout.page() == null, "B: back to 查看")
+	_check(_ui.grid.tiles[&"sword"]._light == 0.0 and ActionFeedback.of(_ui.potential_text) == null, "leaving the page clears the stroke and the cost immediately")
 	# 查看, and the pages that scroll, have the paper's bar again.
 	_check(_popup._page_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "the paper's bar is 查看's again")
 	_layout.close_frame()

@@ -53,7 +53,7 @@ func _update_bar(resource: CharacterResourceState, bar: ProgressBar, stat_id: St
 	bar.value = float(clampi(resource.current, 0, maxi(resource.maximum, 1)))
 	var stroke := bar.get_node_or_null(^"Stroke") as VitalBar
 	if stroke != null:
-		stroke.show_track(resource.current, resource.effective, resource.maximum)
+		stroke.show_track(resource.current, resource.effective, resource.maximum, not stat_id.is_empty())
 	# TRANSLATORS: a resource bar's tooltip: current / effective / maximum.
 	var numbers: String = tr("当前 {current} / 有效 {effective} / 最大 {maximum}").format({
 		"current": resource.current, "effective": resource.effective, "maximum": resource.maximum,

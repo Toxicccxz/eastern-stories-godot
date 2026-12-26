@@ -219,6 +219,12 @@ func model_centre() -> Vector2:
 	return model_view.get_global_transform() * (model_view.size * 0.5)
 
 
+## A count beside the string stays clear of the writing even with the actions scrolled up.
+func change_slot() -> Rect2:
+	var left: float = size.x * 0.5 + 12.0
+	return Rect2(left, 0, size.x - left - CORNER, PAPER_TOP)
+
+
 func _draw() -> void:
 	if _paper.size.x < 40.0 or _paper.size.y < 60.0:
 		return

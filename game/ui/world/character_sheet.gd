@@ -119,6 +119,11 @@ var _conditions: ConditionSystem = ConditionSystem.new()
 ## Seconds since the page opened; past the last of the OPEN_ times nothing moves but the scroll's
 ## tassels and petals.
 var _opened: float = 10.0
+## A refresh of 武学 also fills this sheet while it is hidden. Only acknowledge
+## the numbers when the player actually stops here to read them.
+var _last: Dictionary[StringName, int] = {}
+var _now: Dictionary[StringName, int] = {}
+var _read_in: float = 0.0
 ## The name band's first line: the name, the title beside it or (a long name) under it.
 var _who: BoxContainer
 ## The D-pad walks the cells straight (DECISIONS「手柄焦点区」): the nearest cell that way, else
@@ -343,12 +348,57 @@ func _build_deeds() -> void:
 	trail.set_heading(title)
 
 
+## The values to compare belong to the character, not the formatted strings.
+## In particular, an increase in potential spent reduces the available amount.
+func _figures(player: WorldPlayerRuntimeState, session: WorldSessionController) -> Dictionary[StringName, int]:
+	var state := player.state
+	var attr := state.attributes
+	var numbers: Dictionary[StringName, int] = {
+		&"essence": state.essence.current, &"vitality": state.vitality.current, &"spirit": state.spirit.current,
+		&"force": state.recovery.inner_force.current, &"mana": state.recovery.mana.current, &"atman": state.recovery.atman.current,
+		&"enforce": attr.force_factor, &"food": state.recovery.food, &"water": state.recovery.water,
+		&"combat_experience": state.progression.combat_experience,
+		&"potential": state.progression.potential - state.progression.potential_spent,
+		&"bellicosity": attr.bellicosity, &"score": state.progression.score,
+		&"strength": attr.strength, &"courage": attr.courage, &"intelligence": attr.intelligence, &"spirituality": attr.spirituality,
+		&"composure": attr.composure, &"personality": attr.personality, &"constitution": attr.constitution, &"karma": attr.karma,
+	}
+	if session != null:
+		numbers[&"burden"] = session.inventory_state().contents_weight(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, player.character_id))
+	return numbers
+
+
+func remember(player: WorldPlayerRuntimeState, session: WorldSessionController) -> void:
+	_last = _figures(player, session)
+	_now = _last
+
+
+func _read_changes() -> void:
+	if not is_visible_in_tree() or _now.is_empty():
+		return
+	if not _last.is_empty() and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0:
+		for key: StringName in _now:
+			var delta: int = _now[key] - _last.get(key, _now[key])
+			if delta == 0:
+				continue
+			if resource_bars.has(key):
+				ActionFeedback.within(resource_bars[key], delta)
+				continue
+			var cell: StatCell = potential_cap if key == &"potential" else cells[key]
+			if cell is PairCell:
+				ActionFeedback.within(cell, delta, (cell as PairCell).gap)
+			else:
+				# Short runs such as food and water share one line with conditions.
+				ActionFeedback.pulse(cell, delta > 0)
+	_last = _now
+
+
 ## Fills the sheet from the player's state, in the shown language.
 func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -> void:
 	if player == null:
 		return
 	var state: CharacterState = player.state
-	var attr := state.attributes
+	var numbers := _figures(player, session)
 	identity.text = (tr("(鬼气) ") if state.ghost else "") + player.facts.display_name
 	# TRANSLATORS: the character sheet (score), under the name: gender and age.
 	about.text = tr("{gender} · {age}岁").format({"gender": tr(state.gender), "age": player.facts.age})
@@ -379,35 +429,30 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	_show_track(state, &"force", state.recovery.inner_force.current, state.recovery.inner_force.maximum, state.recovery.inner_force.maximum, false)
 	_show_track(state, &"mana", state.recovery.mana.current, state.recovery.mana.maximum, state.recovery.mana.maximum, false)
 	_show_track(state, &"atman", state.recovery.atman.current, state.recovery.atman.maximum, state.recovery.atman.maximum, false)
-	_show(state, &"enforce", str(attr.force_factor))
-	_show(state, &"food", str(state.recovery.food))
-	_show(state, &"water", str(state.recovery.water))
+	for key: StringName in [&"enforce", &"food", &"water", &"combat_experience", &"bellicosity", &"score"]:
+		_show(state, key, str(numbers[key]))
 	for supply: StringName in Supplies.BOTH:
 		HudArt.tint(cells[supply], HudArt.RED if Supplies.level(state, supply, player.body_facts.body_weight) == Supplies.Level.OUT else UiPalette.UMBER)
-	_show(state, &"combat_experience", str(state.progression.combat_experience))
 	# TRANSLATORS: the character sheet: potential and the potential spent.
 	_show(state, &"potential", tr("{potential}（已用 {spent}）").format({"potential": state.progression.potential, "spent": state.progression.potential_spent}))
-	_show_pacing(player)
-	_show(state, &"bellicosity", str(attr.bellicosity))
-	_show(state, &"score", str(state.progression.score))
+	_show_pacing(player, numbers[&"potential"])
 	# TRANSLATORS: the character sheet, score.c's line: the NPCs the player has killed.
 	kills.show_stat(tr("总共杀过 {kills} 个人。").format({"kills": state.progression.kills}), StatCell.stat_hint(&"kills"))
-	var gifts: Dictionary[StringName, int] = {
-		&"strength": attr.strength, &"courage": attr.courage, &"intelligence": attr.intelligence, &"spirituality": attr.spirituality,
-		&"composure": attr.composure, &"personality": attr.personality, &"constitution": attr.constitution, &"karma": attr.karma,
-	}
-	for stat_id: StringName in gifts:
-		_show(state, stat_id, str(gifts[stat_id]))
-		star.show_gift(stat_id, gifts[stat_id])
+	for stat_id: StringName in GiftStar.ORDER:
+		_show(state, stat_id, str(numbers[stat_id]))
+		star.show_gift(stat_id, numbers[stat_id])
 	var lines: Array[Dictionary] = milestone_lines(state)
 	lines.reverse()
 	trail.show_deeds(lines, state.milestones.size())
 	if session != null:
-		var carried: int = session.inventory_state().contents_weight(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, player.character_id))
+		var carried: int = numbers[&"burden"]
 		_show(state, &"burden", "%d / %d" % [carried, player.maximum_encumbrance])
 		burden_bar.show_track(mini(carried, player.maximum_encumbrance), player.maximum_encumbrance, player.maximum_encumbrance)
 		burden_bar.tooltip_text = StatCell.stat_hint(&"burden")
 		_show(state, &"weight", str(player.body_facts.body_weight))
+	_now = numbers
+	if _read_in <= 0.0:
+		_read_changes()
 	queue_sort()
 
 
@@ -649,6 +694,9 @@ func _rest(index: int, rect: Rect2) -> void:
 ## The page comes up: with the menu's fade off (the feel's menu_fade_ms 0: the suites) at once.
 func _open() -> void:
 	var moving: bool = not MenuMotion.switching(self) and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
+	_read_in = 0.0
+	if GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0:
+		_read_in = OPEN_FILL.x + 0.18 if moving else MenuMotion.SETTLE_SECONDS
 	_opened = 0.0 if moving else 10.0
 	_show_opening()
 	set_process(true)
@@ -656,6 +704,7 @@ func _open() -> void:
 
 func finish_opening() -> void:
 	_opened = 10.0
+	_read_in = minf(_read_in, MenuMotion.SETTLE_SECONDS)
 	_show_opening()
 
 
@@ -665,6 +714,12 @@ func _process(delta: float) -> void:
 	if _opened < 2.0:
 		_opened += delta
 		_show_opening()
+	if _read_in > 0.0:
+		_read_in = maxf(0.0, _read_in - delta)
+		if _read_in == 0.0:
+			_read_changes()
+	if _opened >= 2.0 and _read_in == 0.0:
+		set_process(false)
 
 
 func _show_opening() -> void:
@@ -725,9 +780,8 @@ func _show_track(state: CharacterState, key: StringName, current: int, effective
 
 
 ## Native (A2): the potential the player can keep unspent, and the catch-up where they are.
-func _show_pacing(player: WorldPlayerRuntimeState) -> void:
+func _show_pacing(player: WorldPlayerRuntimeState, unspent: int) -> void:
 	var state: CharacterState = player.state
-	var unspent: int = state.progression.potential - state.progression.potential_spent
 	var cap: int = WorldProgressionRewards.potential_cap(state)
 	# TRANSLATORS: the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 	var full: String = tr("（已满，先去请教或自学）") if unspent >= cap else ""

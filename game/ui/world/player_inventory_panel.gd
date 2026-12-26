@@ -116,6 +116,11 @@ var _section: int = InventorySections.Section.ALL
 var _selected: StringName = &""
 ## The item the 吃 / 喝 line under the actions is about ("" none): it goes when another is read.
 var _feedback_for: StringName = &""
+## Keys survive the tag being rebuilt. A chip's name alone cannot tell one coin's 丢下 from
+## another, or distinguish two bags to put the same thing in.
+var _chips: Dictionary[Array, Button] = {}
+var _amounts: Dictionary[StringName, SpinBox] = {}
+var _changing_coin: StringName = &""
 ## What the right side was last built for, so a rebuild of the same thing keeps its scroll.
 var _detail_of: StringName = &""
 var _row_group := ButtonGroup.new()
@@ -212,7 +217,13 @@ func set_burden(percent: int) -> void:
 func show_inventory(rows: Array[PlayerInventoryRowProjection]) -> void:
 	var focused: Control = _focus_inside()
 	# An action pressed with keys or pad (吃一份 again and again) keeps the focus on itself.
-	var chip: String = "" if focused == null or not action_rows.is_ancestor_of(focused) else String(focused.name)
+	var chip: Variant = _chips.find_key(focused) if focused is Button else null
+	# After putting two away, the next press still puts two away, up to what is left.
+	var split: Dictionary[StringName, int] = {}
+	for id: StringName in _amounts:
+		var box: SpinBox = _amounts[id]
+		if box.value < box.max_value:
+			split[id] = int(box.value)
 	var reading: StringName = _selected
 	# Where the thing read was before (on, and in which place): put on or taken off, it flies.
 	var before: PlayerInventoryRowProjection = _row(reading)
@@ -220,10 +231,11 @@ func show_inventory(rows: Array[PlayerInventoryRowProjection]) -> void:
 	_replace_rows(rows)
 	visible = true
 	_refresh(focused != null)
-	if not chip.is_empty() and _selected == reading:
-		var again: Control = action_rows.find_child(chip, true, false) as Control
-		if again != null and again.is_visible_in_tree():
-			FocusNav.give(again)
+	for id: StringName in split:
+		if _amounts.has(id):
+			_amounts[id].value = split[id]
+	if chip != null and _chips.has(chip) and _selected == reading:
+		FocusNav.give(_chips[chip])
 	if was_shown and before != null and _selected == reading:
 		_fly_between(before, _row(reading))
 
@@ -231,18 +243,20 @@ func show_inventory(rows: Array[PlayerInventoryRowProjection]) -> void:
 ## The thing read went on or came off since the rows were last shown: its picture flies from
 ## the tag to its place on the body, or back.
 func _fly_between(before: PlayerInventoryRowProjection, now: PlayerInventoryRowProjection) -> void:
-	if now == null or icons == null or not cloth.figure.is_visible_in_tree():
+	if now == null:
 		return
 	var was_on: bool = before.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE
 	var is_on: bool = now.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE
 	if was_on == is_on:
 		return
 	var place: BagFigure.Place = cloth.figure.places.get(BagFigure.place_of(now if is_on else before))
-	if place == null:
+	var picture: Texture2D = null if icons == null else icons.icon(now.item_definition_id)
+	# Where there is no body to fly to (the short canvas), mark the row's changed seal.
+	if place == null or picture == null or not cloth.figure.is_visible_in_tree():
+		ActionFeedback.pulse(row_buttons[now.item_instance_id], true)
 		return
 	var there: Vector2 = place.get_global_transform() * (place.size * 0.5)
 	var here: Vector2 = inspect_well.model_centre()
-	var picture: Texture2D = icons.icon(now.item_definition_id)
 	if is_on:
 		cloth.fly(picture, here, there, place)
 	else:
@@ -628,6 +642,8 @@ func _show_model(item_definition_id: StringName) -> void:
 
 
 func _clear_detail() -> void:
+	_chips.clear()
+	_amounts.clear()
 	for child: Node in action_rows.get_children():
 		action_rows.remove_child(child)
 		child.queue_free()
@@ -641,6 +657,8 @@ func _clear_detail() -> void:
 ## and the tag swings.
 func _detail_for(key: StringName) -> void:
 	if key != _detail_of:
+		ActionFeedback.clear_for(inspect_well)
+		ActionFeedback.clear_for(purse_button)
 		detail_scroll.scroll_vertical = 0
 		_detail_of = key
 		inspect_well.swing()
@@ -934,6 +952,7 @@ func _actions(row: PlayerInventoryRowProjection) -> VBoxContainer:
 	# Laid out (a narrower tag wraps them): the lines are linked anew.
 	flow.sort_children.connect(_link_focus)
 	var id: StringName = row.item_instance_id
+	flow.set_meta(&"bag_item", id)
 	# One chip by its role, whatever it says: after 脱掉 the keys stay on it, now 穿戴.
 	if row.can_wield:
 		_chip(flow, "Equip", "装备", func() -> void: wield_requested.emit(id))
@@ -983,12 +1002,12 @@ func _actions(row: PlayerInventoryRowProjection) -> VBoxContainer:
 			var text: String = tr("倒进{container}").format({"container": names[index]})
 			if names.count(names[index]) > 1:
 				text += " #%d" % (index + 1)
-			_chip(flow, "Pour", text, func() -> void: pour_requested.emit(id, container_id))
+			_chip(flow, "Pour", text, func() -> void: pour_requested.emit(id, container_id), container_id)
 	# get <item> from <container>: what a carried container holds (slipcase.c's book).
 	for held: Array in row.contents:
 		var held_id: StringName = held[0]
 		# TRANSLATORS: take something ({item}: 悟疾风劲竹书) out of a carried container (get.c).
-		_chip(flow, "TakeOut", tr("取出{item}").format({"item": held_label(held)}), func() -> void: take_out_requested.emit(id, held_id))
+		_chip(flow, "TakeOut", tr("取出{item}").format({"item": held_label(held)}), func() -> void: take_out_requested.emit(id, held_id), held_id)
 	# A stack can be handled in part (drop 10 throwing knives, put 5 silver in the 功德箱): how
 	# many on a line of its own above the chips, so the pad's ←/→ that step it hide no chip.
 	var amount: SpinBox = null
@@ -1000,6 +1019,7 @@ func _actions(row: PlayerInventoryRowProjection) -> VBoxContainer:
 		amount.max_value = row.amount
 		amount.value = row.amount
 		amount.rounded = true
+		_amounts[id] = amount
 		handling.add_child(amount)
 	var count: Callable = func() -> int:
 		return 0 if amount == null or int(amount.value) >= row.amount else int(amount.value)
@@ -1017,14 +1037,15 @@ func _actions(row: PlayerInventoryRowProjection) -> VBoxContainer:
 		var text: String = tr("放进%s") % carried_names[index]
 		if carried_names.count(carried_names[index]) > 1:
 			text += " #%d" % (index + 1)
-		_chip(flow, "PutCarried", text, func() -> void: put_into_requested.emit(id, count.call(), target_id))
+		_chip(flow, "PutCarried", text, func() -> void: put_into_requested.emit(id, count.call(), target_id), target_id)
 	_chip(flow, "Drop", "丢下", func() -> void: drop_requested.emit(id, count.call()))
 	handling.add_child(flow)
 	return handling
 
 
-func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Callable) -> Button:
+func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Callable, target: StringName = &"") -> Button:
 	var button := Button.new()
+	_chips[[flow.get_meta(&"bag_item"), node_name, target]] = button
 	button.name = node_name
 	button.text = text
 	button.theme_type_variation = &"ChipButton"
@@ -1037,10 +1058,59 @@ func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Calla
 
 ## 吃 / 喝 / 装水 on the item read: what it said stays under it, and the rows refresh.
 func _use(how: Callable, id: StringName) -> void:
+	var subject: PlayerInventoryRowProjection = action_subject(id)
 	var line: String = how.call(id)
 	use_feedback.text = ShownText.of(line)
 	_feedback_for = id
 	supplies_used.emit(line)
+	# An item gone before the press returns no line and leaves the previous result alone.
+	if line.is_empty():
+		return
+	if how == supplies.eat:
+		var ate: bool = supplies.last_food.outcome == FoodUseResult.Outcome.ATE
+		# food.c consumes one portion per accepted bite, independent of the food gained.
+		item_result(subject, ate, -1 if ate else 0)
+	else:
+		var liquid: LiquidUseResult = supplies.last_liquid
+		item_result(subject, liquid.succeeded(), liquid.remaining_after - liquid.remaining_before)
+
+
+## The row before the command. The map rebuilds the page synchronously before it returns
+## the outcome. A plain refresh, or a command elsewhere, must never replay a result.
+func action_subject(id: StringName) -> PlayerInventoryRowProjection:
+	if not is_visible_in_tree():
+		return null
+	var row: PlayerInventoryRowProjection = _row(id)
+	if row != null and (_selected == id or (_selected == PURSE and row.category == ItemContentDefinition.CATEGORY_CURRENCY)):
+		return row
+	return null
+
+
+## A change in portions (food/drink) or in the stack itself (use, put, drop). A vanished
+## item changes the section count: never stamp its successor with the loss.
+func item_result(before: PlayerInventoryRowProjection, accepted: bool, portions: int = 0) -> void:
+	if before == null or not is_visible_in_tree():
+		return
+	var id: StringName = before.item_instance_id
+	var now: PlayerInventoryRowProjection = _row(id)
+	if _selected == PURSE and before.category == ItemContentDefinition.CATEGORY_CURRENCY:
+		# Never add a silver and a copper as two of either.
+		if _changing_coin != id:
+			ActionFeedback.clear_for(inspect_well)
+			_changing_coin = id
+	elif _selected != id:
+		# finish_eat() may leave a bone with the same id, outside the food section.
+		if accepted and not row_buttons.has(id):
+			ActionFeedback.pulse(section_buttons[_section], true)
+		return
+	if accepted and now != null and now.item_definition_id == before.item_definition_id:
+		var delta: int = portions if portions != 0 else now.amount - before.amount
+		if delta != 0:
+			ActionFeedback.clear_for(_reading())
+			ActionFeedback.within(inspect_well, delta, inspect_well.change_slot)
+			return
+	ActionFeedback.clear_for(inspect_well)
+	ActionFeedback.pulse(_reading(), accepted)
 
 
 ## A kind's word, or the ES2 id when there is none.

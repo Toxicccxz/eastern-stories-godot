@@ -16,6 +16,7 @@ const LONGEST: float = 50.0
 const ROW: float = 30.0
 const CELL_HEIGHT: float = 24.0
 const COLUMN_LEAST: float = 72.0
+const CHANGE_ROOM: float = 34.0
 const GAP: float = 12.0
 ## The star is never smaller than this share of its own size (a column of long words takes the
 ## rest), nor larger than this.
@@ -77,7 +78,11 @@ func asked_width() -> float:
 func grow() -> float:
 	if size.y <= 0.0:
 		return 1.0
-	return clampf(minf((size.y - 6.0) * 0.5, (size.x - GAP * 2.0 - _asked_column() * 2.0) * 0.5) / (CORE + LONGEST), GROW_LEAST, GROW_MOST)
+	var side := (size.x - GAP * 2.0) * 0.5 - _asked_column()
+	# Keep the normal star on a narrow leaf. Spend only the room for an
+	# enlarged star on showing a small signed change beside each gift.
+	side = maxf(minf(side, CORE + LONGEST), side - CHANGE_ROOM)
+	return clampf(minf((size.y - 6.0) * 0.5, side) / (CORE + LONGEST), GROW_LEAST, GROW_MOST)
 
 
 func reach() -> float:
@@ -104,9 +109,10 @@ func _notification(what: int) -> void:
 		_place()
 
 
-## The width of a column of numbers.
+## Let spare paper hold a signed change between name and value. This adds
+## nothing to the minimum width of the page.
 func column() -> float:
-	return clampf((size.x - reach() * 2.0 - GAP * 2.0) * 0.5, COLUMN_LEAST, _asked_column())
+	return clampf((size.x - reach() * 2.0 - GAP * 2.0) * 0.5, COLUMN_LEAST, _asked_column() + CHANGE_ROOM)
 
 
 ## Where gift `index`'s cell stands: the first four down the left of the star, the rest down
