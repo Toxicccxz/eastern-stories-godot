@@ -33,12 +33,13 @@ const TONES: Dictionary = {
 }
 const RIVER: Array[Vector2] = [
 	Vector2(9.4, 3.4), Vector2(8.3, 4.2), Vector2(7.4, 4.9), Vector2(6.4, 5.3),
-	Vector2(5.6, 5.55), Vector2(4.7, 5.42), Vector2(4.05, 5.38), Vector2(3.55, 5.0),
-	Vector2(3.0, 4.96), Vector2(2.6, 5.22), Vector2(2.2, 6.6), Vector2(2.7, 7.6), Vector2(2.6, 9.2)
+	Vector2(5.7, 4.78), Vector2(5.15, 4.68), Vector2(4.7, 5.42), Vector2(4.05, 5.38),
+	Vector2(3.55, 5.0), Vector2(3.0, 4.96), Vector2(2.83, 5.39), Vector2(2.95, 5.98),
+	Vector2(3.58, 6.23), Vector2(4.07, 6.26), Vector2(4.36, 6.0), Vector2(4.32, 5.45)
 ]
-## 番坊's bay (番坊 A): the sea comes in from the west rim to the port's quay and under the 海崖道.
-const BAY: Array[Vector2] = [Vector2(-0.5, 5.8), Vector2(-1.05, 6.02), Vector2(-1.55, 6.45), Vector2(-2.4, 6.62), Vector2(-3.6, 6.72), Vector2(-5.2, 6.8)]
-const TRIBUTARY: Array[Vector2] = [Vector2(0.6, 1.5), Vector2(0.9, 2.9), Vector2(0.2, 4.9), Vector2(0.5, 5.8), Vector2(1.9, 6.4)]
+## 番坊's bay: the sea comes in from the west rim to the quay below the cliffs.
+const BAY: Array[Vector2] = [Vector2(-1.04, 6.68), Vector2(-1.55, 6.45), Vector2(-2.4, 6.62), Vector2(-3.6, 6.72), Vector2(-5.2, 6.8)]
+const TRIBUTARY: Array[Vector2] = [Vector2(0.6, 1.5), Vector2(0.9, 2.9), Vector2(0.2, 4.9), Vector2(0.3, 5.59), Vector2(1.55, 5.61), Vector2(2.04, 5.0), Vector2(3.0, 4.96)]
 ## Road earth per tone: rut, packed earth, worn stone.
 const ROAD: Dictionary = {
 	"green": ["a88a50", "e2c282", "f4e0a8"], "forest": ["a08648", "d8ba7c", "ecd8a0"], "teal": ["a08c60", "dcc48c", "f0e0b0"],
@@ -162,6 +163,9 @@ func _run() -> void:
 			var plane: Vector2 = centre + Vector2(i - span, j - span) * BLOCK
 			var width: float = 0.10 + warp.get_noise_2d(plane.y, plane.x) * 0.05
 			var river: float = minf(_to_line(plane / PITCH, RIVER, width), _to_line(plane / PITCH, TRIBUTARY, 0.07))
+			if plane.x < 0.0:
+				var bay := _to_line(plane / PITCH, BAY, 0.25 + warp.get_noise_2d(plane.x, plane.y) * 0.08)
+				river = minf(bay, river)
 			if river < 0.42:
 				var bed: float = -4.0 - 8.0 * (1.0 - smoothstep(0.0, 0.06, river))
 				raw[index] = lerpf(minf(raw[index], bed), raw[index], smoothstep(0.0, 0.42, river))
@@ -174,7 +178,7 @@ func _run() -> void:
 	cut_gap.fill(1e6)
 	var cut_height := PackedFloat32Array()
 	cut_height.resize(count * count)
-	var roads: Array = _lay_roads(_links(catalog), cells, trims, doors, raw, flat, distance, count, span, centre, nodes, cut_gap, cut_height)
+	var roads: Array = _lay_roads(_links(catalog, doors), cells, trims, doors, raw, flat, distance, count, span, centre, nodes, cut_gap, cut_height)
 	print("ROADS ", roads.size(), " ", Time.get_ticks_msec() - began, " ms")
 	# Columns.
 	var boxes: Array = []
@@ -215,6 +219,11 @@ func _run() -> void:
 				var heat: float = clampf(height / 92.0, 0.0, 1.0) * 3.0
 				var from: int = mini(int(heat), 2)
 				colour = Color(band[from]).lerp(Color(band[from + 1]), heat - from)
+				if tone == "steppe":
+					# Alternating sweeps of dry and green grass in the lower pastures.
+					var meadow := terrain.get_noise_2d(plane.x * 1.5, plane.y * 4.0)
+					var grass := smoothstep(-0.54, 0.46, meadow + 0.22) * (1.0 - smoothstep(8.0, 30.0, height))
+					colour = colour.lerp(Color("7d9e47"), grass * 0.78)
 				var fleck: float = grain.get_noise_2d(plane.x, plane.y) * 0.1 + rng.randf_range(-0.03, 0.03)
 				colour = colour.lightened(fleck) if fleck > 0.0 else colour.darkened(-fleck)
 				if near > 0.0 and near < 8.0:
@@ -223,6 +232,8 @@ func _run() -> void:
 			boxes.append(Vector3(plane.x, height, plane.y))
 			colours.append(colour)
 			var wisp: float = smoothstep(5.0, 34.0, gap) * rise * (1.0 - smoothstep(4.0, 46.0, height)) * clampf(0.5 + cloud.get_noise_2d(plane.x * 0.6, plane.y * 0.6) * 1.6, 0.0, 1.0)
+			if tone == "black":
+				wisp = maxf(wisp, 1.0 - smoothstep(2.0, 32.0, height))
 			var spot: Vector2i = Vector2i((seen - low) * PX / 8.0)
 			if wisp > 0.0 and spot.x >= 0 and spot.y >= 0 and spot.x < mist_size.x and spot.y < mist_size.y:
 				mist[spot.y * mist_size.x + spot.x] = maxf(mist[spot.y * mist_size.x + spot.x], wisp)
@@ -307,6 +318,8 @@ func _run() -> void:
 	# Each road alone: the land only throws its shadows on it, what the land hides is left out.
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	forest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# A little reflected light keeps the route legible on a shaded slope.
+	sun.shadow_opacity = 0.76
 	var routes: Array = []
 	for index: int in roads.size():
 		var road: Dictionary = roads[index]
@@ -429,7 +442,7 @@ func _stub(parts: Array, from_b: bool) -> Array:
 
 
 ## Pairs of places an ordinary way joins, with the doors it leaves by.
-func _links(catalog: ContentCatalog) -> Array:
+func _links(catalog: ContentCatalog, doors: Dictionary) -> Array:
 	var table: AtlasTable = catalog.atlas()
 	var found: Dictionary = {}
 	for portal: PortalDefinition in catalog.portals():
@@ -442,18 +455,43 @@ func _links(catalog: ContentCatalog) -> Array:
 		var key: String = first + "|" + second
 		if not found.has(key):
 			found[key] = {"a": first, "b": second, "door_a": null, "door_b": null, "hidden": false}
-		var link: Dictionary = found[key]
-		# Prefer a direct passage over an interior folded into the same place.
-		if String(portal.source_map_id) == first and (link["door_a"] == null or String(portal.destination_map_id) == second):
-			link["door_a"] = String(portal.destination_map_id)
-		if String(portal.source_map_id) == second and (link["door_b"] == null or String(portal.destination_map_id) == first):
-			link["door_b"] = String(portal.destination_map_id)
 	var keys: Array = found.keys()
 	keys.sort()
 	var result: Array = []
 	for key: String in keys:
-		result.append(found[key])
+		var link: Dictionary = found[key]
+		link["door_a"] = _exit_to(catalog, doors, link["a"], link["b"])
+		link["door_b"] = _exit_to(catalog, doors, link["b"], link["a"])
+		result.append(link)
 	return result
+
+
+## Prefer the direct gate. If a garden or tunnel is folded into a place, go
+## through its physical entrance rather than pointing to the centre of town.
+func _exit_to(catalog: ContentCatalog, doors: Dictionary, origin: String, target: String) -> Variant:
+	var exits: Dictionary = doors.get(origin, {})
+	var queue: Array[String] = [origin]
+	var first: Dictionary = {}
+	first[origin] = null
+	var approach: Variant = null
+	while not queue.is_empty():
+		var here: String = queue.pop_front()
+		for portal: PortalDefinition in catalog.portals_for_map(StringName(here)):
+			var there := String(portal.destination_map_id)
+			if first.has(there) or (here == origin and not exits.has(there)) or not MapAtlas.plain(catalog, portal):
+				continue
+			var home := String(catalog.atlas().home_of(catalog, portal.destination_map_id))
+			if home != origin and home != target:
+				continue
+			first[there] = there if here == origin else first[here]
+			if there == target:
+				return first[there]
+			# A hidden or scripted passage inside the far place may stop the
+			# search. The public approach still reaches its outermost map.
+			if home == target and approach == null:
+				approach = first[there]
+			queue.append(there)
+	return approach
 
 
 func _screen(plane: Vector2) -> Vector2:
@@ -489,9 +527,6 @@ func _rough(plane: Vector2, seen: Vector2, near: float, region: String, middle: 
 	# The rim falls to the sea on the south and the east, to cloud on the rest.
 	var edge: float = maxf(absf(seen.x - middle.x) / half.x, absf(seen.y - middle.y) / half.y) + warp.get_noise_2d(plane.x, plane.y) * 0.1
 	height -= smoothstep(0.80, 0.98, edge) * 90.0
-	var bay: float = _to_line(plane / PITCH, BAY, 0.34 + warp.get_noise_2d(plane.x, plane.y) * 0.08)
-	if near > 0.0 and bay < 0.5:
-		height = lerpf(minf(height, -16.0), height, smoothstep(0.0, 0.5, bay))
 	return height
 
 
