@@ -176,7 +176,7 @@ static func _has_earned_perform(scheduler: CombatEncounterScheduler, state: Char
 	return false
 
 
-## A single stop covers all simultaneous dangers. Remember the announced special
+## A single stop covers all simultaneous dangers (of two alike it names the one aimed at). Remember the announced special
 ## and the actual public plan entry, so a fighter whose next move is still waiting
 ## cannot freeze the next hand again. Never retarget the player's blow here.
 func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) -> void:
@@ -209,7 +209,7 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 		else:
 			_open.erase(id)
 		var charge: String = scheduler.pending_special_label(id)
-		if not charge.is_empty() and charge != _announced.get(id, ""):
+		if not charge.is_empty() and charge != _announced.get(id, "") and (special.is_empty() or id == _target):
 			special = id
 		_announced[id] = charge
 		var plan: CombatNpcBeatPlan = scheduler.beat_plan(id)
@@ -217,7 +217,8 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 		if entry == null or fighter.busy.is_busy() or entry == _seen.get(id):
 			continue
 		if not scheduler.planned_perform_label(id).is_empty():
-			special = id
+			if special.is_empty() or id == _target:
+				special = id
 		elif _known_tag(scheduler, read, id) == CombatMoveTags.HEAVY:
 			if heavy.is_empty() or id == _target:
 				heavy = id

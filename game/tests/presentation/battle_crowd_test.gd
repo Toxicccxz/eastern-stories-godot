@@ -23,6 +23,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var opening: int = BattlePace.opening
 	var knockout: int = BattlePace.after_knockout
 	await _marks(tree)
+	await _stopped_for_another(tree)
 	await _fight_of_four(tree)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
@@ -152,6 +153,50 @@ func _marks(tree: SceneTree) -> void:
 	hud.free()
 
 
+## 连战 stops for one the player does not aim at (three against them): the stop's mark stands at that
+## one's bar, not over the one on the plate, and a press on the slip by 「战」 asks for them.
+func _stopped_for_another(tree: SceneTree) -> void:
+	var hud := BattleHud.new()
+	hud.deck.catalog = BattleActionPresentationCatalog.new()
+	tree.root.add_child(hud)
+	await tree.process_frame
+	hud.crowd.head_of = func(id: StringName) -> Variant: return _heads.get(id)
+	hud.crowd.feet_of = func(id: StringName) -> Variant: return (_heads[id] + Vector2(0, 150)) if _heads.has(id) else null
+	_heads = {&"n1": Vector2(700, 300), &"n2": Vector2(860, 280), &"n3": Vector2(1010, 310)}
+	var asked: Array[StringName] = []
+	hud.target_requested.connect(func(id: StringName) -> void: asked.append(id))
+	var p: BattlePresentationProjection = _melee([&"n1", &"n2", &"n3"], [])
+	var flow := CombatBattleFlow.new()
+	flow.available = true
+	flow.waiting = true
+	# [reason, who, called at their bar, an alarm, the plate foe's mark, can be pressed]
+	for row: Array in [
+		[&"special", &"n3", &"n3", true, &"", true], [&"heavy", &"n2", &"n2", true, &"", true], [&"exposed", &"n3", &"n3", false, &"", true],
+		[&"heavy", &"n1", &"", false, &"danger", false], [&"exposed", &"n1", &"", false, &"exposed", false], [&"low", &"n3", &"", false, &"", false],
+	]:
+		flow.reason = row[0]
+		flow.actor_id = row[1]
+		hud.present(p, flow)
+		hud._process(0.016)
+		var slip: BattleHudDeck.Hit = hud.deck._slip
+		_check(hud.crowd.called == row[2] and hud.crowd.called_alarm == row[3] and hud.under.mark == row[4], "%s of %s: the mark stands on the one it is about: '%s' %s, the plate's '%s'" % [row[0], row[1], hud.crowd.called, hud.crowd.called_alarm, hud.under.mark])
+		_check(slip.visible and slip.disabled != row[5] and slip.tooltip_text.contains("选为目标") == row[5], "%s of %s: the slip %s: %s" % [row[0], row[1], "makes them the target" if row[5] else "only says why", slip.tooltip_text.replace("\n", " | ")])
+	flow.reason = &"special"
+	flow.actor_id = &"n3"
+	hud.present(p, flow)
+	hud.deck._slip.pressed.emit()
+	_check(asked == ([&"n3"] as Array[StringName]), "pressed: the one it stopped for is asked for: %s" % [asked])
+	# While the blows are told nothing calls; one who cannot be aimed at is not offered.
+	hud.set_way(1.0)
+	hud.present(p, flow)
+	_check(hud.crowd.called.is_empty(), "while the blows are told no mark calls")
+	hud.set_way(0.0)
+	p.participant(&"n3")._targetable = false
+	hud.present(p, flow)
+	_check(hud.deck._slip.visible and hud.deck._slip.disabled, "one who cannot be struck: the slip only says why")
+	hud.free()
+
+
 ## One real fight, the player against three, in the picture interface.
 func _fight_of_four(tree: SceneTree) -> void:
 	BattlePace.manual_turns = true
@@ -198,6 +243,42 @@ func _fight_of_four(tree: SceneTree) -> void:
 		await tree.process_frame
 	p = ui.current_projection()
 	_check(p.current_target_id != other and hud.foe_id() == p.current_target_id, "the next-target key: another of them, on the plate: %s" % p.current_target_id)
+	# 连战 stopped for another than the one aimed at: by the keys over the slip, up to the fight's word
+	# and back, a question in between, then the press: that one is the target, and on the plate.
+	var deck: BattleHudDeck = hud.deck
+	var called: StringName = ids[(ids.find(hud.foe_id()) + 1) % ids.size()]
+	ui._flow.reason = &"special" # TEST-ONLY: as if this one had just announced a 绝招
+	ui._flow.actor_id = called
+	for frame: int in 3:
+		await tree.process_frame
+	_check(crowd.called == called and not deck._slip.disabled, "stopped for %s: called at their bar, the slip can be pressed" % called)
+	deck.flow_button.grab_focus()
+	await _step(tree, &"ui_left")
+	var at_slip: Control = tree.root.gui_get_focus_owner()
+	await _step(tree, &"ui_up")
+	var over: Control = tree.root.gui_get_focus_owner()
+	await _step(tree, &"ui_down")
+	_check(at_slip == deck._slip and over == hud.emblem_spot and tree.root.gui_get_focus_owner() == deck._slip, "left from 「战」 to the slip, up to the fight's word, down to the slip again: %s > %s > %s" % [at_slip, over, tree.root.gui_get_focus_owner()])
+	deck.choose_action(CombatFleeTacticalPolicy.ACTION_ID)
+	for frame: int in 3:
+		await tree.process_frame
+	var strayed: Array[String] = []
+	for side: StringName in [&"ui_down", &"ui_right", &"ui_up", &"ui_left"]:
+		await _step(tree, side)
+		var held_by: Control = tree.root.gui_get_focus_owner()
+		if held_by == null or not deck.prompt.is_ancestor_of(held_by):
+			strayed.append("%s→%s" % [side, held_by])
+	_check(deck.is_asking() and strayed.is_empty(), "a question stands: the keys stay on its answers: %s" % [strayed])
+	deck.prompt.cancel_button.pressed.emit()
+	for frame: int in 3:
+		await tree.process_frame
+	deck._slip.grab_focus()
+	await _step(tree, &"ui_accept")
+	for frame: int in 3:
+		await tree.process_frame
+	p = ui.current_projection()
+	_check(p.current_target_id == called and hud.foe_id() == called and crowd.called.is_empty() and deck._slip.disabled, "the slip pressed: the one it stopped for is the target, and on the plate: %s" % p.current_target_id)
+	_check(tree.root.gui_get_focus_owner() == deck.first_move_button(), "and the keys are at the first move: %s" % tree.root.gui_get_focus_owner())
 	# Two of them fall and are held: the plate goes to the first held; the other's mark, clicked,
 	# brings their choice.
 	var target: StringName = p.current_target_id
@@ -213,6 +294,16 @@ func _fight_of_four(tree: SceneTree) -> void:
 	var held: Array[StringName] = coordinator.held_victims()
 	_check(held.size() == 2 and hud.asks_downed() and held.has(hud.foe_id()) and hud._downed_id == hud.foe_id(), "two fall and are held: the plate shows one of them with their choice, not the target still standing: %s of %s" % [hud.foe_id(), held])
 	var first: StringName = hud.foe_id()
+	# (One still stands: the tiles are up, and 放过 is between them and the fight's word.)
+	for frame: int in 60:
+		if deck.first_move_button().is_visible_in_tree():
+			break
+		await tree.process_frame
+	deck.first_move_button().grab_focus()
+	await _step(tree, &"ui_up")
+	var choice: Control = tree.root.gui_get_focus_owner()
+	await _step(tree, &"ui_up")
+	_check(choice == hud.spare_button and tree.root.gui_get_focus_owner() == hud.emblem_spot, "up from the moves to 放过, and on to the fight's word: %s > %s" % [choice, tree.root.gui_get_focus_owner()])
 	# One fallen lies away from where they stood: their mark is over the middle of them.
 	for frame: int in 90:
 		await tree.process_frame
@@ -247,6 +338,16 @@ func _fight_of_four(tree: SceneTree) -> void:
 	_check(crowd.mark_of(target).ended == 0 and is_equal_approx(crowd.mark_of(target).final_hp, 7.0), "the fight settled: the bar of one still standing is given their last 气: %s" % crowd.mark_of(target).final_hp)
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "no fight aborted")
 	await lab.close()
+
+
+## One press of `action`, through the window as a key's or the pad's comes.
+func _step(tree: SceneTree, action: StringName) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		tree.root.push_input(event)
+		await tree.process_frame
 
 
 ## A fight of `foes` against the player and `allies`: the player first in the order, then the

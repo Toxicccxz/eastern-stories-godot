@@ -1222,7 +1222,7 @@ func _tell_hud(lines: Array[BattleNarrationLine]) -> void:
 		return
 	var line: BattleNarrationLine = lines.back()
 	var shown: BattleNarrationLine = BattleNarrationLine.new(line.summary, -1, line.color) if line.has_summary else line
-	hud.tell(_fitted(shown, hud.report, hud.report.size.x).rich_text())
+	hud.tell(_fitted(shown, hud.report, hud.report.size.x).rich_text(), _reader.opened_with(line))
 
 
 ## The line cut short with an ellipsis so that it and its damage fit `width` (the row's
@@ -2094,6 +2094,10 @@ func _focus_battle() -> void:
 		return
 	# No move and no order: 「放过」 if asked, 战斗记录 last.
 	var tile: Button = _first_battle_button()
+	# (One with no order of their own yet, while the blows are told: the keys have no place until the
+	# next hand brings the moves back — on 战斗记录 they would stay there.)
+	if tile == null and _projection.manual and not _projection.waiting and not hud.deck.move_order().is_empty() and not hud.asks_downed():
+		return
 	if tile == null:
 		tile = hud.spare_button if hud.asks_downed() else hud.deck.log_button
 	if tile != null:

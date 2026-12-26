@@ -27,8 +27,11 @@ var k: float = 1.0
 ## The top's middle and the foot's left, in the viewport: where the 1280×720 canvas sits.
 var canvas_at := Vector2.ZERO
 var mode_word: String = ""
-## A 切磋 or a lesson: the word on a brown stroke, not the red of a fight to the death.
-var friendly: bool = false
+## The stroke under it (BattleModeLook.emblem): red for a fight to the death, brown for a 切磋, pale
+## gold for a guide's 拆招.
+var emblem: StringName = &"lethal"
+## The keys' or the pad's place is on the mode's word (what it says then stands beside it).
+var emblem_held: bool = false
 var round_number: int = 0
 ## The foe the plates show: its head on the screen, what it is about to do.
 var head := Vector2.ZERO
@@ -157,17 +160,20 @@ func emblem_center() -> Vector2:
 func _draw_emblem() -> void:
 	if mode_word.is_empty():
 		return
-	var px: int = 40
+	var px: int = _emblem_px()
 	var wide: float = bf.get_string_size(mode_word, L, -1, px).x
-	while wide > 220.0 and px > 20:
-		px -= 2
-		wide = bf.get_string_size(mode_word, L, -1, px).x
-	var half: float = maxf(74.0, wide * 0.5 + 24.0)
+	var half: float = _emblem_half()
+	var inks: Array[Color] = emblem_inks(emblem)
 	# Brush.stroke lays its own transform: the canvas's place and scale ride on its box.
-	Brush.stroke(ci, Rect2(canvas_at + Vector2(640.0 - half, 12) * k, Vector2(half * 2.0, 46) * k), Color(String((look().get("emblem", {}) as Dictionary).get("friendly" if friendly else "lethal", "a3301f"))), 1.0, Brush.seed_of(mode_word), 30.0 * k)
+	Brush.stroke(ci, Rect2(canvas_at + Vector2(640.0 - half, 12) * k, Vector2(half * 2.0, 46) * k), inks[0], 1.0, Brush.seed_of(mode_word), 30.0 * k)
 	stand(Transform2D(0.0, Vector2(k, k), 0.0, canvas_at))
-	draw_string_outline(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, 4, Color(BLACK, 0.5))
-	draw_string(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, PAPER)
+	# (A dark word on a pale stroke needs no dark edge: it would only blur it.)
+	if inks[1].get_luminance() > inks[0].get_luminance():
+		draw_string_outline(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, 4, Color(BLACK, 0.5))
+	draw_string(bf, Vector2(roundf(640.0 - wide * 0.5), 49.0 - (40 - px) * 0.3), mode_word, L, -1, px, inks[1])
+	if emblem_held:
+		var box: Rect2 = emblem_box()
+		draw_rect(Rect2(box.position, Vector2(box.size.x, 54.0)), UiPalette.FOCUS, false, 2.0)
 	if round_number > 0:
 		var c := Vector2(640, 78)
 		diamond(c, 13.0, BLACK)
@@ -176,6 +182,28 @@ func _draw_emblem() -> void:
 		var w2: float = pf.get_string_size(number, L, -1, 12).x
 		draw_string(pf, Vector2(roundf(c.x - w2 * 0.5), roundf(c.y + 4.0)), number, L, -1, 12, GOLD_PALE)
 	stand()
+
+
+func _emblem_px() -> int:
+	var px: int = 40
+	while px > 20 and bf.get_string_size(mode_word, L, -1, px).x > 220.0:
+		px -= 2
+	return px
+
+
+func _emblem_half() -> float:
+	return maxf(74.0, bf.get_string_size(mode_word, L, -1, _emblem_px()).x * 0.5 + 24.0)
+
+
+## The word with its stroke and the round's number under it, on the canvas.
+func emblem_box() -> Rect2:
+	return Rect2(636.0 - _emblem_half(), 8.0, _emblem_half() * 2.0 + 8.0, 84.0)
+
+
+## The stroke's colour and the word's on it (battle_stage.json `hud.emblem`).
+static func emblem_inks(key: StringName) -> Array[Color]:
+	var inks: Array = (look().get("emblem", {}) as Dictionary).get(String(key), ["a3301f", "efe2c2"])
+	return [Color(String(inks[0])), Color(String(inks[1]))]
 
 
 func _seal_center() -> Vector2:

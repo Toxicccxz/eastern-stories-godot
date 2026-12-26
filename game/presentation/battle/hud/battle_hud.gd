@@ -23,7 +23,6 @@ const CANVAS := BattleHudPaint.CANVAS
 const REPORT_BOX := Rect2(260, 536, 760, 30)
 ## The mode's word at the top middle, with its round number (what its hover covers).
 const EMBLEM_BOX := Rect2(530, 10, 220, 82)
-const REPORT_STAYS: float = 4.0
 ## How far the tiles have sunk when the seal over the head and a stop's marks go away.
 const QUIET_FROM: float = 0.3
 ## Held: every tile has its name written on it (按键一览「战斗：按住看招名」).
@@ -36,6 +35,9 @@ var under: BattleHudLayer
 var crowd: BattleHudCrowd
 var over: BattleHudLayer
 var card: BattleMoveCard
+## The keys' and the pad's place on the mode's word, up from the deck: what its hover says then stands
+## under it (FocusTip). It takes no pointer: the hover is _emblem_tip's.
+var emblem_spot: BattleHudPlate.Tip
 var report: RichTextLabel
 var downed: PanelContainer
 var downed_note: Label
@@ -72,6 +74,11 @@ var _aimed: StringName = &""
 var _seen_spent: int = -1
 var _seen_round: int = -1
 var _told_at: float = -99.0
+## How long the line stays, and whether it was said as the fight began: such a one is told once and
+## matters (a blade in a 切磋, who means to kill), so it stays longer, and what stands in its
+## place meanwhile (a pointed tile's name) takes none of its time.
+var _told_for: float = 0.0
+var _told_opening: bool = false
 var _told: String = ""
 var _way: float = 0.0
 var _held_confirm: bool = false
@@ -93,6 +100,13 @@ func _init() -> void:
 	_emblem_tip = BattleHudPlate.Tip.new()
 	_emblem_tip.name = "ModeTip"
 	add_child(_emblem_tip)
+	emblem_spot = BattleHudPlate.Tip.new()
+	emblem_spot.name = "ModeSpot"
+	emblem_spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: StringName in [&"focus_neighbor_left", &"focus_neighbor_right", &"focus_neighbor_top", &"focus_neighbor_bottom"]:
+		emblem_spot.set(side, NodePath("."))
+	emblem_spot.focus_entered.connect(_present_spot)
+	add_child(emblem_spot)
 	crowd = BattleHudCrowd.new()
 	crowd.head_of = _seated_head
 	crowd.feet_of = _feet_of
@@ -125,6 +139,7 @@ func _init() -> void:
 	add_child(report)
 	deck = BattleHudDeck.new()
 	deck.name = "Deck"
+	deck.target_requested.connect(func(id: StringName) -> void: target_requested.emit(id))
 	add_child(deck)
 	over = BattleHudLayer.new()
 	over.name = "Over"
@@ -224,9 +239,11 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 	# (While the blows are told a stop's marks wait: they are about what to do next.)
 	_present_marks(told if _way <= QUIET_FROM else null)
 	deck.present(p, flow)
-	deck.set_reason(told)
-	under.mode_word = tr(BattleModeLook.of(p.mode).title)
-	under.friendly = BattleModeLook.friendly(p.mode)
+	var pick: BattleParticipantProjection = _stopped_for(p, told)
+	deck.set_reason(told, &"" if pick == null else pick.participant_id, "" if pick == null else pick.fighter_name())
+	var mode_look: BattleModeLook = BattleModeLook.of(p.mode)
+	under.mode_word = tr(mode_look.title)
+	under.emblem = mode_look.emblem
 	under.round_number = p.round_number if p.beats_shown() else 0
 	over.flight = flight_seconds()
 	_present_seal(foe)
@@ -234,6 +251,33 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow) -> void:
 	var queued: CombatQueuedAction = p.queued_action()
 	crowd.present(p, _foe_id, &"" if queued == null else queued.resolved_target_id, _face_of)
 	_fly_spent(p)
+	_present_spot()
+
+
+## The one 连战 stopped for, when the player's blows go to another and could go to them; else null.
+func _stopped_for(p: BattlePresentationProjection, told: BattleFlowReason) -> BattleParticipantProjection:
+	if told == null or told.who_id.is_empty():
+		return null
+	var aimed: StringName = p.focused_target_id if not p.focused_target_id.is_empty() else p.opening_target_id
+	var foe: BattleParticipantProjection = p.participant(told.who_id)
+	return foe if foe != null and foe.hostile_to_player and foe.targetable and told.who_id != aimed else null
+
+
+## The mode's word as a place of the keys: there while the tiles are or 了结 / 放过 stand (not while
+## blows are told or a question stands) and it has something to say; up from either, down back to
+## where the keys were.
+func _present_spot() -> void:
+	var box: Rect2 = under.emblem_box()
+	emblem_spot.position = under.canvas_at + box.position * k
+	emblem_spot.size = box.size * k
+	var there: bool = not emblem_spot.tooltip_text.is_empty() and (not under.quiet or asks_downed()) and not deck.is_asking()
+	emblem_spot.focus_mode = Control.FOCUS_ALL if there else Control.FOCUS_NONE
+	deck.wire_over(emblem_spot if there else null)
+	for button: Button in [finish_button, spare_button]:
+		button.focus_neighbor_top = button.get_path_to(emblem_spot if there else button)
+	var back: Button = spare_button if asks_downed() else deck.way_back()
+	if back != null:
+		emblem_spot.focus_neighbor_bottom = emblem_spot.get_path_to(back)
 
 
 ## The one the right plate shows: the one the controller wants there, else the one aimed at,
@@ -287,7 +331,11 @@ func _present_marks(told: BattleFlowReason) -> void:
 	var key: StringName = &"" if told == null or not told.about else told.key
 	mine.mark_won = key in [&"earned", &"full"]
 	mine.mark_low = key == &"low"
-	under.mark = &"danger" if key in [&"special", &"heavy"] else (&"exposed" if key in [&"exposed", &"target"] else &"")
+	# (Its mark stands on the one it is about: the plate's foe, or another of a crowd at their bar.)
+	var other: bool = told != null and not told.who_id.is_empty() and told.who_id != _foe_id
+	crowd.called = told.who_id if other and not key.is_empty() else &""
+	crowd.called_alarm = other and told.alarm
+	under.mark = &"" if other else (&"danger" if key in [&"special", &"heavy"] else (&"exposed" if key in [&"exposed", &"target"] else &""))
 	var lit: Array[StringName] = []
 	if key in [&"school", &"held"]:
 		for id: StringName in deck.action_buttons:
@@ -405,6 +453,7 @@ func filling() -> bool:
 func set_way(share: float) -> void:
 	_way = clampf(share, 0.0, 1.0)
 	under.quiet = _way > QUIET_FROM
+	_present_spot()
 	deck.set_way(_way)
 	_place_report()
 
@@ -437,14 +486,16 @@ func set_mode_hint(lines: PackedStringArray) -> void:
 	var text: String = "\n".join(lines)
 	if _emblem_tip.tooltip_text != text:
 		_emblem_tip.tooltip_text = text
+		emblem_spot.tooltip_text = text
+		_present_spot()
 
 
 func mode_hint() -> String:
 	return _emblem_tip.tooltip_text
 
 
-## The newest line of the report, as rich text ("" none).
-func tell(rich: String) -> void:
+## The newest line of the report, as rich text ("" none); `opening`: said as the fight began.
+func tell(rich: String, opening: bool = false) -> void:
 	if not notice.is_empty():
 		rich = notice
 	if rich == _told:
@@ -452,6 +503,8 @@ func tell(rich: String) -> void:
 	_told = rich
 	report.text = "[center]%s[/center]" % rich if not rich.is_empty() else ""
 	_told_at = now
+	_told_opening = opening
+	_told_for = BattleHudPaint.seconds("report_opening_ms", 6000.0) if opening else BattleHudPaint.seconds("report_ms", 4000.0)
 
 
 ## Where the mode's word stands (the opening's seal lands on it).
@@ -483,8 +536,12 @@ func _process(delta: float) -> void:
 	theirs.tick(now, delta)
 	deck.tick(now, delta)
 	over.tick(now, delta)
-	var telling: bool = _way > 0.05 or now - _told_at < REPORT_STAYS
-	var hidden: bool = notice.is_empty() and (not telling or report.text.is_empty() or (_way <= 0.05 and deck.pointed_slot() != null) or deck.is_asking())
+	var aside: bool = (_way <= 0.05 and deck.pointed_slot() != null) or deck.is_asking()
+	if aside and _told_opening:
+		_told_at += delta
+	var telling: bool = _way > 0.05 or now - _told_at < _told_for
+	var hidden: bool = notice.is_empty() and (not telling or report.text.is_empty() or aside)
+	under.emblem_held = emblem_spot.has_focus()
 	report.modulate.a = move_toward(report.modulate.a, 0.0 if hidden else 1.0, delta * 6.0)
 
 

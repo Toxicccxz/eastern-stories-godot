@@ -4,12 +4,13 @@ extends RefCounted
 ## 「手柄焦点区」), in a real fight in 青石村 with the 采石工 (手动), at 1280×720 and shown at
 ## 133% (960×540 to lay out in): only the deck takes the D-pad (the plates and the marks over
 ## heads take a click); right and left walk the one row from end to end and stop, never out of
-## the deck; up and down from a move stay; 「战」's small medals are reached up from it and lead
+## the deck; up from a move goes to the fight's word at the top, whose hover then stands beside it,
+## and down from there back to the move left; down from a move stays; 「战」's small medals are reached up from it and lead
 ## back down; 「…」 opens its list under A with the focus on its first word, down walks the words
 ## and comes back to 「…」, up from 「…」 goes into it again, a word's sides stop, B shuts it and
 ## goes back to 「…」; 逃跑 asks first, the D-pad stays on the question, B answers 取消 and goes back; the log
 ## opened with Y keeps every D-pad press on its 关闭, a move or an order pressed behind it is no
-## choice, B shuts it; he falls and 「放过」 is reached up from the moves, 「了结」 beside it; with
+## choice, B shuts it; he falls and the keys go to 「放过」, 「了结」 beside it, the word over it; with
 ## no move and no order 「放过」 keeps the focus.
 const Interface := preload("res://tests/runtime/battle_interface_test.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
@@ -24,12 +25,14 @@ const SIDES: Array[JoyButton] = [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY
 var _count: int = 0
 var _failures: Array[String] = []
 var _sof := Sof.new()
+var _tip: FocusTip
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var size_before: Vector2i = tree.root.size
 	var pad := PadSupport.new()
 	tree.root.add_child(pad)
+	_tip = pad.focus_tip
 	await tree.process_frame
 	await _real_fight(tree)
 	tree.root.size = size_before
@@ -76,9 +79,9 @@ func _real_fight(tree: SceneTree) -> void:
 		_size(tree, small)
 		await _frames(tree, 20)
 		_check(is_equal_approx(hud.k, 0.75 if small else 1.0), "%s: the interface drawn at %.2f" % [size, hud.k])
-		# Only the deck takes the D-pad: the plates and the marks over heads take a click.
+		# Only the deck and the fight's word take the D-pad: the plates and the marks over heads take a click.
 		var strangers: Array[Control] = _focusables(battle).filter(func(control: Control) -> bool: return not deck.is_ancestor_of(control))
-		_check(strangers.is_empty() and not _focusables(deck).is_empty(), "%s: nothing but the deck takes the D-pad: %s" % [size, _names(strangers)])
+		_check(strangers == ([hud.emblem_spot] as Array[Control]) and not _focusables(deck).is_empty(), "%s: nothing but the deck and the fight's word takes the D-pad: %s" % [size, _names(strangers)])
 		# Right from the first move to the row's end, left to its start: every step in the deck,
 		# every move passed, the ends stop.
 		var first: Button = deck.first_move_button()
@@ -95,16 +98,32 @@ func _real_fight(tree: SceneTree) -> void:
 		stays = _owner(tree)
 		await _press(tree, JOY_BUTTON_DPAD_LEFT)
 		_check(left.size() >= right.size() and _owner(tree) == stays and left.all(func(control: Control) -> bool: return deck.is_ancestor_of(control)), "%s: left walks back past the first move to the row's start and stops: %s" % [size, _names(left)])
-		# Up and down from a move stay on it (nothing stands over the moves now).
+		# Up from a move to the fight's word and down to the same move; down from a move stays.
 		var escaped: Array[String] = []
 		for id: StringName in deck.move_order():
 			var move: Button = deck.move_buttons[id]
-			for side: JoyButton in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-				await _focus(tree, move)
-				await _press(tree, side)
-				if _owner(tree) != move:
-					escaped.append("%s→%s" % [move.name, _name(_owner(tree))])
-		_check(escaped.is_empty(), "%s: up and down from every move stay on it: %s" % [size, escaped])
+			await _focus(tree, move)
+			await _press(tree, JOY_BUTTON_DPAD_DOWN)
+			if _owner(tree) != move:
+				escaped.append("down %s→%s" % [move.name, _name(_owner(tree))])
+			await _press(tree, JOY_BUTTON_DPAD_UP)
+			var over: Control = _owner(tree)
+			await _press(tree, JOY_BUTTON_DPAD_DOWN)
+			if over != hud.emblem_spot or _owner(tree) != move:
+				escaped.append("up %s→%s→%s" % [move.name, _name(over), _name(_owner(tree))])
+		_check(escaped.is_empty(), "%s: down from every move stays, up goes to the fight's word and down comes back: %s" % [size, escaped])
+		# On the word: its sides and its top stop, what it says stands under it after a moment.
+		await _press(tree, JOY_BUTTON_DPAD_UP)
+		for side: JoyButton in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP]:
+			await _press(tree, side)
+		for frame: int in 60:
+			if _tip.panel.visible:
+				break
+			await tree.process_frame
+		var word_box: Rect2 = hud.emblem_spot.get_global_rect()
+		_check(_owner(tree) == hud.emblem_spot and hud.under.emblem_held and _tip.panel.visible and _tip._text.text == hud.mode_hint() and not hud.mode_hint().is_empty(), "%s: the word holds the keys, its hover stands: %s" % [size, _tip._text.text.replace("\n", " | ")])
+		_check(not _tip.panel.get_global_rect().intersects(word_box) and tree.root.get_visible_rect().encloses(_tip.panel.get_global_rect()), "%s: beside the word, on the screen: %s %s" % [size, _tip.panel.get_global_rect(), word_box])
+		await _press(tree, JOY_BUTTON_DPAD_DOWN)
 		# 「战」's small medals: up from it, along them to their ends, down to it again.
 		if deck.flow_button.visible:
 			await _focus(tree, deck.flow_button)
@@ -174,7 +193,21 @@ func _real_fight(tree: SceneTree) -> void:
 		_check(other != &"" and coordinator.player_choice() == choice_before and orders[0] == 0 and battle.log_panel.visible, "%s: a move and an order behind the open log choose nothing (choice %s, was %s; %d orders)" % [size, coordinator.player_choice(), choice_before, orders[0]])
 		await _press(tree, JOY_BUTTON_B)
 		_check(not battle.log_panel.visible and deck.is_ancestor_of(_owner(tree)), "%s: B shuts the log, the deck focused again (at %s)" % [size, _name(_owner(tree))])
-	# He falls: 「放过」 is reached up from the moves, 「了结」 beside it, the moves down from it.
+	# A hand played with A, by one who has no 绝招 and no 运功 yet: the next hand finds the keys at the
+	# first move again, not on 战斗记录 (the one medal that stands while the blows are told).
+	_check(deck.first_action_button() == null, "(a newcomer: no order of their own)")
+	for hand: int in 2:
+		await _focus(tree, deck.first_move_button())
+		await _press(tree, JOY_BUTTON_A)
+		var told: bool = not battle.current_projection().waiting
+		for frame: int in 900:
+			coordinator.advance_scheduler(1.0 / 60.0)
+			await tree.process_frame
+			if battle.awaits_move() and not battle._telling() and deck.first_move_button().is_visible_in_tree():
+				break
+		await _frames(tree, 20)
+		_check(told and battle.awaits_move() and _owner(tree) == deck.first_move_button(), "hand %d played with A: the next finds the keys at the first move (at %s, blows told %s)" % [hand, "战斗记录" if _owner(tree) == deck.log_button else _name(_owner(tree)), told])
+	# He falls: the keys go to 「放过」, 「了结」 beside it, the fight's word over it.
 	_sof._fell(coordinator, quarryman)
 	await _frames(tree, 3)
 	_check(hud.asks_downed() and hud.spare_button.is_visible_in_tree(), "he falls; 了结 / 放过 stand under his plate")
@@ -183,16 +216,19 @@ func _real_fight(tree: SceneTree) -> void:
 			var size: String = "960×540" if small else "1280×720"
 			_size(tree, small)
 			await _frames(tree, 20)
-			var move: Button = deck.first_move_button()
-			await _focus(tree, move)
-			await _press(tree, JOY_BUTTON_DPAD_UP)
+			# (Nobody else to strike: the tiles have sunk away, and the keys' place is 「放过」.)
+			await _focus(tree, deck.first_move_button())
 			var up: Control = _owner(tree)
 			await _press(tree, JOY_BUTTON_DPAD_LEFT)
 			var beside: Control = _owner(tree)
 			await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+			await _press(tree, JOY_BUTTON_DPAD_UP)
+			var over_choice: Control = _owner(tree)
+			await _press(tree, JOY_BUTTON_DPAD_DOWN)
+			_check(over_choice == hud.emblem_spot and _owner(tree) == hud.spare_button, "%s: up from 「放过」 to the fight's word, down back to it: %s > %s" % [size, _name(over_choice), _name(_owner(tree))])
 			# (Nobody else to strike: the moves wait on the choice, and down from it stays.)
 			await _press(tree, JOY_BUTTON_DPAD_DOWN)
-			_check(up == hud.spare_button and beside == hud.finish_button and _owner(tree) == hud.spare_button, "%s: up from the moves to 「放过」, left to 「了结」 and right back: %s > %s > %s" % [size, _name(up), _name(beside), _name(_owner(tree))])
+			_check(up == hud.spare_button and beside == hud.finish_button and _owner(tree) == hud.spare_button, "%s: the keys are at 「放过」, left to 「了结」 and right back: %s > %s > %s" % [size, _name(up), _name(beside), _name(_owner(tree))])
 		# No move and no order (within one frame: the next shows the fight again): 「放过」's
 		# down stays and the battle's focus is 「放过」, never 战斗记录.
 		var real: BattlePresentationProjection = battle._projection
