@@ -176,7 +176,7 @@ func _test_conditions() -> void:
 	told = system.update_once(state)
 	_check(state.essence.current == 175 and state.essence.effective == 200 and state.vitality.effective == 175 and state.spirit.current == 175 and state.spirit.effective == 200, "意寒掌毒: gin 25, a kee wound of 25, sen 25")
 	_check(told.lines[0].text == "你中的意寒掌毒发作了！" and told.lines[0].color == ColoredLine.HIB and not state.conditions.has_condition(ConditionIds.ICE_SHOCK), "told in HIB; duration 0 bites once")
-	_check(system.shown_names(_poisoned()) == ["火玫瑰毒", "意寒掌毒"] or system.shown_names(_poisoned()) == ["意寒掌毒", "火玫瑰毒"], "both shown on the HUD")
+	_check(ConditionSigns.names(ConditionSigns.of(_poisoned()), system) == ["意寒掌毒", "火玫瑰毒"], "both shown on the HUD")
 
 
 ## iceforce.c hit_ob(): after std/force.c's number, random(iceforce) over damage_bonus plus

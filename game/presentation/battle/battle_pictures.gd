@@ -143,6 +143,13 @@ func basic_of(skill: SkillDefinition) -> StringName:
 	return skill.skill_id
 
 
+## The side to draw a picture of `dots` at within `widest`, on a canvas shown at `per` screen
+## pixels to one of its own: the most whole screen pixels a dot that fit (at least one), so no
+## row of dots comes out thicker than its neighbours.
+static func crisp(dots: int, widest: float, per: float) -> float:
+	return widest if per <= 0.0 else dots * maxf(1.0, floorf(widest * per / dots + 0.001)) / per
+
+
 static func special_id(group: String, function_id: StringName) -> StringName:
 	return StringName("%s:%s" % [group, function_id])
 

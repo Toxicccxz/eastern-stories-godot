@@ -12,6 +12,9 @@ extends Container
 const Folio := preload("res://ui/world/character_folio.gd")
 const NAME_INSET := Vector2(15, 6)
 
+## The groove of a bar that is no 精气神, on the page's paper.
+const WASH := Color("cdb185")
+
 ## Under this width the page stacks and scrolls.
 const COMPACT_WIDTH: float = 900.0
 const GAP: float = 14.0
@@ -63,6 +66,8 @@ var seal: RankSeal
 var portrait: PortraitScroll
 ## What ails one (the HUD's conditions line), or that nothing does: at the foot of 精气神.
 var condition: Label
+## Its pictures, before the words.
+var condition_signs: ConditionSigns
 ## 精 / 气 / 神 and 内力 / 法力 / 灵力: each a row of its name, its bar and its numbers.
 var resource_bars: Dictionary[StringName, VitalBar] = {}
 var resource_values: Dictionary[StringName, Label] = {}
@@ -235,7 +240,7 @@ func _build_body() -> void:
 	_tracks.add_theme_constant_override("h_separation", 12)
 	_tracks.add_theme_constant_override("v_separation", 6)
 	rows.add_child(_tracks)
-	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("6f7a34"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
+	for entry: Array in [[&"essence", BattleHudPaint.bar_colour("essence"), 14.0], [&"vitality", BattleHudPaint.bar_colour("vitality"), 14.0], [&"spirit", BattleHudPaint.bar_colour("spirit"), 14.0], [&"force", BattleHudPaint.bar_colour("force"), 8.0], [&"mana", Color("a077bd"), 8.0], [&"atman", Color("c39a4c"), 8.0]]:
 		_track(entry[0], entry[1], entry[2])
 	force_bar = resource_bars[&"force"]
 	var spacer := Control.new()
@@ -247,7 +252,13 @@ func _build_body() -> void:
 	# a line of its own as the well's width tells.
 	var foot: HFlowContainer = _cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.UMBER)
 	foot.alignment = FlowContainer.ALIGNMENT_BEGIN
-	condition = _line(foot, "Condition")
+	var ails := HBoxContainer.new()
+	ails.name = "Ailments"
+	ails.add_theme_constant_override("separation", 6)
+	foot.add_child(ails)
+	condition_signs = ConditionSigns.new()
+	ails.add_child(condition_signs)
+	condition = _line(ails, "Condition")
 	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
 
@@ -263,6 +274,7 @@ func _build_progress() -> void:
 	potential_cap = PairCell.new("PotentialCap")
 	rows.add_child(potential_cap)
 	potential_bar = VitalBar.new("PotentialBar", Color("bc7922"), 8.0)
+	potential_bar.ground = WASH
 	rows.add_child(potential_bar)
 	# Full: said under the bar on a line of its own, which wraps where a language's words are long.
 	potential_full = _line(rows, "PotentialFull")
@@ -305,6 +317,7 @@ func _build_gear() -> void:
 	cells[&"burden"] = PairCell.new("Burden")
 	rows.add_child(cells[&"burden"])
 	burden_bar = VitalBar.new("BurdenBar", HudArt.BROWN, 6.0)
+	burden_bar.ground = WASH
 	rows.add_child(burden_bar)
 
 
@@ -342,7 +355,8 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	portrait.show_portrait(PersonPortraits.full(PersonPortraits.player_id(String(state.gender))))
 	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
-	var ailing: Array[String] = _conditions.shown_names(state)
+	var conditions: Array[StringName] = ConditionSigns.of(state)
+	var ailing: Array[String] = ConditionSigns.names(conditions, _conditions)
 	# With no water nothing comes back, with no food none of the inner powers (DECISIONS「口渴和饿」).
 	for supply: StringName in Supplies.BOTH:
 		if Supplies.level(state, supply, player.body_facts.body_weight) == Supplies.Level.OUT:
@@ -351,6 +365,7 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
+	condition_signs.show_conditions(conditions)
 	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.BROWN)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
 	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
@@ -900,7 +915,7 @@ func _line(parent: Node, node_name: String) -> Label:
 func _track(key: StringName, colour: Color, high: float) -> void:
 	var caption := StatCell.new(String(key).capitalize())
 	caption.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	caption.add_theme_color_override("font_color", colour.darkened(0.36))
+	caption.add_theme_color_override("font_color", colour.darkened(0.48))
 	_tracks.add_child(caption)
 	cells[key] = caption
 	_track_of[caption] = key

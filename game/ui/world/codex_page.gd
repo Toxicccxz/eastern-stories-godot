@@ -15,6 +15,8 @@ const EMPTY_LINES: Array[String] = [
 	"你还没有遇见过任何门派的人。",
 	"你还没有遇见过任何人。",
 ]
+## Meta on the row of moves: what its tiles say, one line a move (shown_text()).
+const SAID: StringName = &"said"
 const Book := preload("res://ui/world/codex_book.gd")
 const Illustration := preload("res://ui/world/codex_illustration.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
@@ -37,6 +39,8 @@ var article: VBoxContainer
 var article_scroll: ScrollContainer
 var article_title: Label
 var article_body: VBoxContainer
+## The entry's moves (a 见识录 entry's; null: the entry has none).
+var moves: BattleMoveRow
 var entry_buttons: Dictionary[String, Button] = {}
 ## The group heading above each group's first entry, by that entry's key.
 var _group_headings: Dictionary[String, Label] = {}
@@ -85,9 +89,12 @@ func _init(icons: ItemIcons = null) -> void:
 	list_scroll.follow_focus = true
 	add_child(list_scroll)
 	Book.bar(list_scroll)
-	# Up from the list's top goes to the section shown; the other edges stay (the entry read
-	# scrolls with the right stick).
-	FocusZone.mark(list_scroll, {SIDE_TOP: func() -> Control: return section_buttons[_section]})
+	# Up from the list's top goes to the section shown; right goes to the moves of a 见识录 entry,
+	# and stays where the entry has none (it scrolls with the right stick).
+	FocusZone.mark(list_scroll, {
+		SIDE_TOP: func() -> Control: return section_buttons[_section],
+		SIDE_RIGHT: func() -> Control: return moves.entry() if moves != null else null,
+	})
 	entry_list = VBoxContainer.new()
 	entry_list.name = "Entries"
 	entry_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,6 +106,9 @@ func _init(icons: ItemIcons = null) -> void:
 	article_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	add_child(article_scroll)
 	Book.bar(article_scroll)
+	# Among the moves: left of the first, or B, is the entry they belong to.
+	article_scroll.follow_focus = true
+	FocusZone.mark(article_scroll, {SIDE_LEFT: focus_target, SIDE_TOP: func() -> Control: return section_buttons[_section]}, focus_target)
 	var reading := VBoxContainer.new()
 	reading.name = "ReadingRows"
 	reading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -287,8 +297,8 @@ func shown_text() -> String:
 	if _open_key.is_empty():
 		return empty_label.text
 	var lines: Array[String] = [_rank.text + article_title.text]
-	for label: Node in article_body.get_children():
-		lines.append((label as Label).text)
+	for row: Node in article_body.get_children():
+		lines.append((row as Label).text if row is Label else String(row.get_meta(SAID, "")))
 	return "\n".join(lines)
 
 
@@ -378,6 +388,7 @@ func _show_article(entry: CodexContent.Entry) -> void:
 	for child: Node in article_body.get_children():
 		article_body.remove_child(child)
 		child.queue_free()
+	moves = null
 	if entry == null:
 		article_title.text = ""
 		return
@@ -390,6 +401,12 @@ func _show_article(entry: CodexContent.Entry) -> void:
 	_rank.visible = not _rank.text.is_empty()
 	_fit_title()
 	for paragraph: CodexContent.Paragraph in entry.paragraphs:
+		if paragraph.kind == CodexContent.Paragraph.Kind.MOVES:
+			moves = BattleMoveRow.new()
+			moves.set_meta(SAID, paragraph.text)
+			article_body.add_child(moves)
+			moves.show_pieces(paragraph.pieces)
+			continue
 		var label := Label.new()
 		label.text = ShownText.of(paragraph.text)
 		# Reflow the old fixed-column Chinese NPC descriptions to the actual column.

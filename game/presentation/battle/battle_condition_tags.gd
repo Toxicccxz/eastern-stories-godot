@@ -51,6 +51,16 @@ static func sign_of(condition_id: StringName) -> StringName:
 	return SIGNS.get(condition_id, &"")
 
 
+## The pictures of `condition_ids`, each once.
+static func signs(condition_ids: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in condition_ids:
+		var sign: StringName = sign_of(id)
+		if not sign.is_empty() and not out.has(sign):
+			out.append(sign)
+	return out
+
+
 static func description(condition_id: StringName) -> String:
 	return "" if not DESCRIPTIONS.has(condition_id) else TranslationServer.translate(DESCRIPTIONS[condition_id])
 

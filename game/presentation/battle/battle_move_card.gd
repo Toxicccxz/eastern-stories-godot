@@ -129,13 +129,18 @@ func title() -> String:
 	return _title.text
 
 
-## Above the panel, over the plaque, inside the panel's width; as tall as its lines.
+## Above the panel, over the plaque, inside the panel's width; as tall as its lines. Below it where
+## there is no room above and there is below (a page's row near the top of the screen).
 func _place() -> void:
 	if not visible:
 		return
 	var tall: float = get_combined_minimum_size().y
 	size = Vector2(WIDTH, tall)
 	var left: float = clampf(_anchor.get_center().x - WIDTH * 0.5, _bounds.position.x, maxf(_bounds.position.x, _bounds.end.x - WIDTH))
-	var top: float = maxf(2.0, _bounds.position.y - GAP - tall)
-	position = Vector2(roundf(left), roundf(top + RISE * (1.0 - _open)))
+	var top: float = _bounds.position.y - GAP - tall
+	var from: float = 1.0
+	if top < 2.0 and _bounds.end.y + GAP + tall <= get_viewport_rect().size.y:
+		top = _bounds.end.y + GAP
+		from = -1.0
+	position = Vector2(roundf(left), roundf(maxf(2.0, top) + from * RISE * (1.0 - _open)))
 	modulate.a = _open

@@ -141,13 +141,13 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	vitals.name = "Vitals"
 	vitals.add_theme_constant_override("separation", 8)
 	identity.add_child(vitals)
-	var essence: Array = _stat(vitals, "Essence", "精", ESSENCE_COLOR, 1.0)
+	var essence: Array = _stat(vitals, "Essence", "精", &"essence", 1.0)
 	ui.player_essence = essence[0]
 	ui.player_essence_text = essence[1]
-	var vitality: Array = _stat(vitals, "Vitality", "气", VITALITY_COLOR, 1.5)
+	var vitality: Array = _stat(vitals, "Vitality", "气", &"vitality", 1.5)
 	ui.player_vitality = vitality[0]
 	ui.player_vitality_value = vitality[1]
-	var spirit: Array = _stat(vitals, "Spirit", "神", SPIRIT_COLOR, 1.0)
+	var spirit: Array = _stat(vitals, "Spirit", "神", &"spirit", 1.0)
 	ui.player_spirit = spirit[0]
 	ui.player_spirit_text = spirit[1]
 	refresh_card_type()
@@ -155,6 +155,9 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	ui.player_vitality_text = _label(_bar_rows, "Resources")
 	ui.player_vitality_text.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
 	ui.player_vitality_text.hide()
+	ui.player_conditions = ConditionSigns.new()
+	ui.player_conditions.position = Vector2(31, 1)
+	ui.player_vitality_text.add_child(ui.player_conditions)
 	# 口渴 / 饿了 (DECISIONS「口渴和饿」): one row, a word each with what it means on its hover.
 	var needs := MarginContainer.new()
 	needs.name = "Needs"
@@ -817,19 +820,16 @@ const ACCENT_COLOR: Color = UiPalette.GOLD
 const HUD_TEXT_SIZE: int = 15
 const HUD_SMALL_SIZE: int = 14
 const CONDITION_COLOR: Color = Color(0.95, 0.68, 0.42)
-const ESSENCE_COLOR: Color = Color(0.86, 0.72, 0.34)
-const VITALITY_COLOR: Color = Color(0.86, 0.38, 0.33)
-const SPIRIT_COLOR: Color = Color(0.42, 0.64, 0.92)
 
 
 ## One of 精/气/神: its name and number over a thin bar. Returns [bar, number].
-func _stat(parent: Node, node_name: String, caption: String, color: Color, stretch: float) -> Array:
-	color = color.lightened(0.18)
+func _stat(parent: Node, node_name: String, caption: String, key: StringName, stretch: float) -> Array:
+	var color: Color = BattleHudPaint.bar_colour(key)
 	var column := VBoxContainer.new()
 	column.name = node_name
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_stretch_ratio = stretch
-	column.add_theme_constant_override("separation", 3)
+	column.add_theme_constant_override("separation", 1)
 	parent.add_child(column)
 	var line := HBoxContainer.new()
 	line.name = "Line"
@@ -838,7 +838,7 @@ func _stat(parent: Node, node_name: String, caption: String, color: Color, stret
 	name_label.name = "Caption"
 	name_label.text = caption
 	_captions.append(name_label)
-	name_label.add_theme_color_override("font_color", color)
+	name_label.add_theme_color_override("font_color", color.lightened(0.3))
 	line.add_child(name_label)
 	var value := Label.new()
 	value.name = "Value"
@@ -852,9 +852,14 @@ func _stat(parent: Node, node_name: String, caption: String, color: Color, stret
 	var bar_control := ProgressBar.new()
 	bar_control.name = "Bar"
 	bar_control.show_percentage = false
-	bar_control.custom_minimum_size.y = 7
-	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("22140c"), Color("987341"), 1))
-	bar_control.add_theme_stylebox_override("fill", HudArt.Book.box(color, Color("202419"), 1))
+	bar_control.custom_minimum_size.y = 11
+	# Its numbers are the bar's; what is seen is the fight's own brush stroke over it.
+	for style: String in ["background", "fill"]:
+		bar_control.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	var stroke := VitalBar.new("Stroke", color, 0.0)
+	stroke.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stroke.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bar_control.add_child(stroke)
 	column.add_child(bar_control)
 	return [bar_control, value]
 
