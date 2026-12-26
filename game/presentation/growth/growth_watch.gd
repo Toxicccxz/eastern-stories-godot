@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 成长时刻 (DECISIONS「练功演出」): what the player gained since the last look, read off their own
 ## state — a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master
-## taken, a quest begun, advanced or ended, a story's thing first come by. It asks no rule and no command what
+## taken, a 绝招 taught, a quest begun, advanced or ended, a story's thing first come by. It asks no rule and no command what
 ## happened: whatever raised the number (a master's lesson, a blow in a fight, a book, a
 ## quest's reward) is seen the same way, and nothing has to remember to tell it.
 ## A skill counts as learned once it has a level or some progress (a first lesson refused leaves
@@ -15,6 +15,8 @@ extends RefCounted
 
 const SKILL_LEVEL: StringName = &"skill_level"
 const SKILL_LEARNED: StringName = &"skill_learned"
+## A 绝招 a story's lesson gives (SkillDefinition.perform_when), its subject; `skill_id` whose it is.
+const PERFORM_TAUGHT: StringName = &"perform_taught"
 const MAXIMUM_UP: StringName = &"maximum_up"
 const APPRENTICED: StringName = &"apprenticed"
 const QUEST_STARTED: StringName = &"quest_started"
@@ -24,7 +26,7 @@ const QUEST_DONE: StringName = &"quest_done"
 const KEY_ITEM: StringName = &"key_item"
 ## Every kind, in the order one look tells them. A handover reads before
 ## the new destination, so that destination is the last thing the player sees.
-const KINDS: Array[StringName] = [APPRENTICED, SKILL_LEARNED, SKILL_LEVEL, MAXIMUM_UP, KEY_ITEM, QUEST_DONE, QUEST_LAPSED, QUEST_STARTED, QUEST_UPDATED]
+const KINDS: Array[StringName] = [APPRENTICED, SKILL_LEARNED, PERFORM_TAUGHT, SKILL_LEVEL, MAXIMUM_UP, KEY_ITEM, QUEST_DONE, QUEST_LAPSED, QUEST_STARTED, QUEST_UPDATED]
 ## The maxima watched (MAXIMUM_UP's subject).
 const INNER_FORCE: StringName = &"inner_force"
 const MANA: StringName = &"mana"
@@ -43,6 +45,8 @@ class Moment:
 	## APPRENTICED: the family now (&"" none) and the master's name as the state keeps it.
 	var family_id: StringName = &""
 	var master_name: String = ""
+	## PERFORM_TAUGHT: the skill it is used through.
+	var skill_id: StringName = &""
 	## A guide/errand on the same page as the story quests.
 	var chain: JournalChainDefinition
 	var entry: JournalEntryDefinition
@@ -61,6 +65,8 @@ var _journal_keys: int = -1
 var _quest_keys: Dictionary[String, int] = {}
 ## Each story's thing held at some look since reset(): put down and picked up, it is no gain.
 var _items: Dictionary[StringName, bool] = {}
+## Each 绝招 taught as of some look since reset(): one a later lesson took the place of stays seen.
+var _taught: Dictionary[StringName, bool] = {}
 
 
 ## What was seen is forgotten: the next look only takes the state in.
@@ -72,6 +78,7 @@ func reset() -> void:
 	_journal_keys = -1
 	_quest_keys.clear()
 	_items.clear()
+	_taught.clear()
 
 
 ## A handover and its destination should be read together even on a look
@@ -81,8 +88,10 @@ func journal_changed(state: CharacterState) -> bool:
 
 
 ## The gains since the last look, in KINDS' order. `key_items`: the definition ids of the
-## story's things the player holds now.
-func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = []) -> Array[Moment]:
+## story's things the player holds now. `taught`: the 绝招 a lesson has given them (id -> the skill it is
+## used through; GrowthMoments). `always`: skills whose learning is told however many came at once
+## (练功演出 has just shown the master go through them).
+func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = [], taught: Dictionary[StringName, StringName] = {}, always: Array[StringName] = []) -> Array[Moment]:
 	var found: Array[Moment] = []
 	if state == null:
 		return found
@@ -136,6 +145,12 @@ func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 
 		if not _items.has(item_id):
 			_items[item_id] = true
 			found.append(Moment.new(KEY_ITEM, item_id))
+	for perform_id: StringName in taught:
+		if not _taught.has(perform_id):
+			_taught[perform_id] = true
+			var given := Moment.new(PERFORM_TAUGHT, perform_id)
+			given.skill_id = taught[perform_id]
+			found.append(given)
 	if first:
 		return []
 	var counts: Dictionary[StringName, int] = {}
@@ -143,10 +158,9 @@ func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 
 		counts[moment.kind] = int(counts.get(moment.kind, 0)) + 1
 	var told: Array[Moment] = []
 	for kind: StringName in KINDS:
-		if int(counts.get(kind, 0)) > bulk:
-			continue
+		var many: bool = int(counts.get(kind, 0)) > bulk
 		for moment: Moment in found:
-			if moment.kind == kind:
+			if moment.kind == kind and (not many or (kind == SKILL_LEARNED and always.has(moment.subject))):
 				told.append(moment)
 	return told
 

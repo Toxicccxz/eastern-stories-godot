@@ -56,8 +56,14 @@ func _check_data() -> void:
 			fine = fine and TrainingShow.BEATS.has(what) and float(beat.get("span", 0.0)) >= 0.05
 			if what == TrainingShow.BEAT_STRIKE:
 				strikes += 1
-				for motion: String in beat.get("motions", [beat["motion"]] if beat.has("motion") else []):
+				var motions: Variant = beat.get("motions", [])
+				for motion: String in (motions as Dictionary).values() if motions is Dictionary else motions as Array:
 					fine = fine and Person.STRIKES.has(motion)
+				if motions is Dictionary:
+					# By the move's kind (跟师父学): one for a move of each.
+					for tag: String in motions:
+						fine = fine and (tag == "default" or CombatMoveTags.BEATS.has(StringName(tag)))
+				fine = fine and (not beat.has("motion") or Person.STRIKES.has(String(beat["motion"])))
 			elif what == TrainingShow.BEAT_REACT:
 				fine = fine and Person.REACTIONS.has(String(beat.get("react", "")))
 		drills_fine += 1 if fine and strikes > 0 and spans <= 1.0 else 0
@@ -365,7 +371,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 		await tree.process_frame
 		if progress.staged():
 			break
-	check(progress.staged() and progress.band.visible and progress.band_status.text.begins_with("练「柳家拳」：已做 ") and progress.show_stage.showing(), "a step taken: the band with the count, the show on (%s)" % progress.band_status.text)
+	check(progress.staged() and progress.band.visible and progress.hud.ink.title == "柳家拳" and progress.hud.ink.from >= 10.0 and progress.hud.ink.to == 11.0 and progress.hud.row.pieces.size() == 4 and progress.show_stage.showing(), "a step taken: the art's row and its ink over the map, the show on (%s, %.1f to %.1f)" % [progress.hud.ink.title, progress.hud.ink.from, progress.hud.ink.to])
 	check(progress.show_stage.form.get("form") == TrainingShow.FORM_STRIKE and model.fighting and model.armed.is_empty(), "the player's figure on guard, bare-handed")
 	check(tree.root.gui_get_focus_owner() == progress.band_stop, "停止 on the band has the keys")
 	var swung: float = 0.0
@@ -450,7 +456,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 		if progress.staged() and progress.show_stage.resting():
 			rested = true
 			break
-	check(rested and progress.running() and model.sitting and progress.band_status.text.contains("歇息中") and state.vitality.current < 30, "气 short: the run rests by itself, the figure sits it out, the band says so (%s)" % progress.band_status.text)
+	check(rested and progress.running() and model.sitting and progress.hud.note.text.contains("歇息中") and progress.hud.row.lit.is_empty() and state.vitality.current < 30, "气 short: the run rests by itself, the figure sits it out, the band says so, no tile lit (%s)" % progress.hud.note.text)
 	var rounds_resting: int = progress.show_stage.rounds
 	for step: int in 30:
 		await tree.process_frame

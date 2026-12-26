@@ -12,6 +12,10 @@ extends BattleHudPaint
 ##
 ## Runs fold onto further lines where the row is narrow, each run whole while it fits. The row
 ## asks for the height it takes (custom_minimum_size.y); its host gives it a width.
+##
+## 跟师父学 (DECISIONS「跟师父学」): a row only looked at (`inert`: 练功演出, a scroll, the 拜师 page) has
+## the tile of the move under way `lit` while the others `rest`, slots still empty (`away`) that a
+## tile flies into (land()) or is stamped into, and may be `small`: hardly more than the pictures.
 
 ## The piece pressed.
 signal chosen(piece: Piece)
@@ -29,6 +33,14 @@ const SEAL: float = 20.0
 ## Over a line of tiles: the seals, and where the pointed one's name is written.
 const HEAD: float = 28.0
 const RISE: float = 5.0
+## The same in a small row (the pictures, a thin rim, no seals and no foot), and how far a lit tile
+## stands out of a row at rest.
+const SMALL_WITHIN: float = 2.0
+const SMALL_BETWEEN: float = 7.0
+const LIT_RISE: float = 9.0
+## A tile stamped in: how large it comes down, and how long the ring about it takes to go.
+const STAMPED_FROM: float = 2.0
+const STAMP_RING: float = 0.45
 ## An arrow between two runs, on paper; a row on dark wood takes a paler one.
 var arrow := Color("a9761f")
 
@@ -96,6 +108,29 @@ var empty: String = "":
 		if empty != value:
 			empty = value
 			_lay_out()
+## Only looked at: nothing on it is pressed, pointed at or given the focus.
+var inert: bool = false
+## Hardly more than the pictures: no seals over the runs, no foot under them.
+var small: bool = false:
+	set(value):
+		if small != value:
+			small = value
+			_lay_out()
+## The move under way (&"": none): its tile stands out, the others dim by `rest` (0..1).
+var lit: StringName = &"":
+	set(value):
+		if lit != value:
+			lit = value
+			set_process(true)
+			queue_redraw()
+var rest: float = 0.0
+## The pieces not in their slots yet: a dark hollow each, until land().
+var away: Array[StringName] = []:
+	set(value):
+		away = value
+		_coming.clear()
+		_landed.clear()
+		queue_redraw()
 var slip := BattleMoveCard.new()
 var pieces: Array[Piece] = []
 var hits: Array[Button] = []
@@ -108,6 +143,10 @@ var _since: float = 0.0
 var _shape: String = "-"
 ## Where the row stood when its slip opened.
 var _slip_from := Vector2.ZERO
+## The tiles on their way into their slots: id -> {from, since, for, stamp}; and those stamped in
+## whose ring still spreads: id -> seconds since.
+var _coming: Dictionary[StringName, Dictionary] = {}
+var _landed: Dictionary[StringName, float] = {}
 
 
 func _init() -> void:
@@ -189,7 +228,7 @@ func show_pieces(shown: Array[Piece]) -> void:
 	if key == _shape:
 		return
 	_shape = key
-	if not shown.is_empty() and _ids(shown) == _ids(pieces):
+	if not shown.is_empty() and ids_of(shown) == ids_of(pieces):
 		# The same tiles, told otherwise (learned, enabled, the time a spell has left): they stay
 		# under the hand; an open slip opens again with the new words.
 		pieces = shown
@@ -208,6 +247,12 @@ func show_pieces(shown: Array[Piece]) -> void:
 	_lifts.clear()
 	pieces = shown
 	for index: int in pieces.size():
+		_lifts.append(0.0)
+	if inert:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_lay_out()
+		return
+	for index: int in pieces.size():
 		var hit := Hit.new(pieces[index])
 		hit.name = "Move%d" % index
 		hit.accessibility_name = pieces[index].name
@@ -218,14 +263,16 @@ func show_pieces(shown: Array[Piece]) -> void:
 		hit.focus_exited.connect(_unpoint.bind(index))
 		hit.pressed.connect(func() -> void: chosen.emit(hit.piece))
 		hits.append(hit)
-		_lifts.append(0.0)
 	_lay_out()
 	if held >= 0 and not hits.is_empty():
 		FocusNav.give(hits[mini(held, hits.size() - 1)])
 
 
-static func _ids(of: Array[Piece]) -> Array:
-	return of.map(func(piece: Piece) -> StringName: return piece.id)
+static func ids_of(shown: Array[Piece]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for piece: Piece in shown:
+		out.append(piece.id)
+	return out
 
 
 ## The first tile, or the one of `id`: where the keys and the pad come in.
@@ -244,11 +291,33 @@ func crisp(dots: int, widest: float) -> float:
 
 
 func tile_size() -> Vector2:
-	return Vector2(_side + RIM * 2.0, _side + RIM * 2.0 + FOOT)
+	return Vector2(_side + RIM * 2.0, _side + RIM * 2.0 + _foot())
 
 
 func line_height() -> float:
-	return HEAD + tile_size().y
+	return _head() + tile_size().y
+
+
+func _head() -> float:
+	return 2.0 if small else HEAD
+
+
+func _foot() -> float:
+	return 0.0 if small else FOOT
+
+
+func _within() -> float:
+	return SMALL_WITHIN if small else WITHIN
+
+
+func _between() -> float:
+	return SMALL_BETWEEN if small else BETWEEN
+
+
+## Where the tile of `id` stands: its picture's middle, in this control's own space (null: not here).
+func middle_of(id: StringName) -> Variant:
+	var index: int = pieces.find_custom(func(piece: Piece) -> bool: return piece.id == id)
+	return _feet[index] - Vector2(0.0, _foot() + RIM + _side * 0.5) if index >= 0 else null
 
 
 ## The width the pieces take on one line.
@@ -257,7 +326,7 @@ func wide() -> float:
 	var last: Piece = null
 	for piece: Piece in pieces:
 		if last != null:
-			out += WITHIN if _same(last, piece) else BETWEEN
+			out += _within() if _same(last, piece) else _between()
 		out += tile_size().x
 		last = piece
 	return out
@@ -281,8 +350,8 @@ func _lay_out() -> void:
 		var last: int = index
 		while last + 1 < pieces.size() and _same(pieces[last], pieces[last + 1]):
 			last += 1
-		var span: float = (last - index + 1) * (tile_at.x + WITHIN) - WITHIN
-		var start: float = x + (BETWEEN if x > 0.0 else 0.0)
+		var span: float = (last - index + 1) * (tile_at.x + _within()) - _within()
+		var start: float = x + (_between() if x > 0.0 else 0.0)
 		if x > 0.0 and start + span > room + 0.5:
 			lines.append([])
 			line += line_height() + LINES
@@ -301,8 +370,8 @@ func _lay_out() -> void:
 				start = 0.0
 			run.at.append(at)
 			_feet[at] = Vector2(x + tile_at.x * 0.5, line + line_height())
-			x += tile_at.x + WITHIN
-		x -= WITHIN
+			x += tile_at.x + _within()
+		x -= _within()
 		index = last + 1
 	for told: Array in lines:
 		var end: float = 0.0
@@ -355,8 +424,9 @@ func pointed_piece() -> Piece:
 func _process(delta: float) -> void:
 	_since += delta
 	var moving: bool = false
+	moving = _advance(delta)
 	for index: int in _lifts.size():
-		var toward: float = 1.0 if index == _pointed else 0.0
+		var toward: float = 1.0 if index == _pointed or (not lit.is_empty() and pieces[index].id == lit) else 0.0
 		if _lifts[index] != toward:
 			_lifts[index] = move_toward(lerpf(_lifts[index], toward, 1.0 - exp(-delta * 18.0)), toward, delta)
 			moving = true
@@ -370,6 +440,45 @@ func _process(delta: float) -> void:
 		_show_slip()
 	elif _pointed < 0 and not moving:
 		set_process(false)
+
+
+## The tile of `id` comes into its empty slot over `seconds`: from `from` (on the screen; where its
+## move was shown), or (`stamped`) down on it from above, as a seal is.
+func land(id: StringName, seconds: float, from: Variant = null, stamped: bool = false) -> void:
+	if not away.has(id):
+		return
+	var start: Variant = get_global_transform().affine_inverse() * (from as Vector2) if from is Vector2 else null
+	_coming[id] = {"from": start, "since": 0.0, "for": maxf(0.01, seconds), "stamp": stamped}
+	set_process(true)
+	queue_redraw()
+
+
+func is_coming(id: StringName) -> bool:
+	return _coming.has(id)
+
+
+## Every tile in its slot at once.
+func land_all() -> void:
+	if away.is_empty():
+		return
+	away = [] as Array[StringName]
+
+
+## The tiles on their way; true while one is, or a stamp's ring still spreads.
+func _advance(delta: float) -> bool:
+	for id: StringName in _landed.keys():
+		_landed[id] += delta
+		if _landed[id] >= STAMP_RING:
+			_landed.erase(id)
+	for id: StringName in _coming.keys():
+		var coming: Dictionary = _coming[id]
+		coming["since"] = float(coming["since"]) + delta
+		if float(coming["since"]) >= float(coming["for"]):
+			_coming.erase(id)
+			away.erase(id)
+			if bool(coming["stamp"]):
+				_landed[id] = 0.0
+	return not _coming.is_empty() or not _landed.is_empty()
 
 
 func _show_slip() -> void:
@@ -393,8 +502,12 @@ func _draw() -> void:
 	for index: int in pieces.size():
 		if index != _pointed:
 			_draw_piece(index)
-	for index: int in _runs.size():
-		_draw_clasp(index)
+	if not small:
+		for index: int in _runs.size():
+			_draw_clasp(index)
+	for index: int in pieces.size():
+		if _coming.has(pieces[index].id):
+			_draw_coming(index)
 	if _pointed >= 0:
 		_draw_piece(_pointed)
 		_draw_name(_pointed)
@@ -402,15 +515,54 @@ func _draw() -> void:
 
 func _draw_piece(index: int) -> void:
 	var piece: Piece = pieces[index]
-	var lift: float = _lifts[index]
-	var at: Vector2 = _feet[index] - Vector2(0.0, roundf(RISE * lift))
 	var tiled: Vector2 = tile_size()
-	bare(at, 0.0, Vector2.ONE, piece.tag, picture(piece.picture, piece.tag, piece.gold()), piece.cost, "", lift, 0.0 if piece.owned else 0.55, piece.gold(), tiled.x, tiled.y)
+	if away.has(piece.id):
+		_draw_hollow(index)
+		return
+	var lift: float = _lifts[index]
+	var at: Vector2 = _feet[index] - Vector2(0.0, roundf((LIT_RISE if rest > 0.0 else RISE) * lift))
+	if rest > 0.0 and lift > 0.01:
+		glow(at - Vector2(0.0, tiled.y * 0.5), tiled.y * 1.05, Color(GOLD_PALE, 0.5 * lift))
+	var dim: float = maxf(0.0 if piece.owned else 0.55, rest * (1.0 - lift))
+	bare(at, 0.0, Vector2.ONE, piece.tag, picture(piece.picture, piece.tag, piece.gold()), 0 if small else piece.cost, "", lift, dim, piece.gold(), tiled.x, tiled.y)
+	if _landed.has(piece.id):
+		var gone: float = _landed[piece.id] / STAMP_RING
+		draw_rect(Rect2(at - Vector2(tiled.x * 0.5, tiled.y), tiled).grow(2.0 + 12.0 * gone), Color(GOLD_PALE, 0.9 * (1.0 - gone)), false, 2.0)
 	var foot := Vector2(-tiled.x * 0.5, -FOOT * 0.5)
 	if not piece.number.is_empty():
 		txt(at + foot + Vector2(4.0, 0.0), piece.number, GameTheme.BODY_SIZE, Color(LIGHT, 0.85))
 	if piece.seen > 0:
 		_count(at + Vector2(tiled.x * 0.5 - RIM, -FOOT - RIM), str(piece.seen))
+
+
+## A slot whose tile has not come yet.
+func _draw_hollow(index: int) -> void:
+	var tiled: Vector2 = tile_size()
+	var slot := Rect2(_feet[index] - Vector2(tiled.x * 0.5, tiled.y), tiled)
+	draw_rect(slot, Color(BLACK, 0.34))
+	draw_rect(slot, Color(bright(pieces[index].tag), 0.4), false, 1.0)
+
+
+## A tile on its way into its slot: over from where its move was shown, in a low arc, or straight
+## down on it, large to its own size.
+func _draw_coming(index: int) -> void:
+	var piece: Piece = pieces[index]
+	var coming: Dictionary = _coming[piece.id]
+	var gone: float = clampf(float(coming["since"]) / float(coming["for"]), 0.0, 1.0)
+	var tiled: Vector2 = tile_size()
+	var at: Vector2 = _feet[index]
+	var grow: float = 1.0
+	if bool(coming["stamp"]):
+		grow = lerpf(STAMPED_FROM, 1.0, gone * gone * gone)
+		at.y += tiled.y * 0.5 * (grow - 1.0)
+	elif coming["from"] is Vector2:
+		var start: Vector2 = (coming["from"] as Vector2) + Vector2(0.0, tiled.y * 0.5)
+		var eased: float = gone * gone * (3.0 - 2.0 * gone)
+		at = start.lerp(at, eased) - Vector2(0.0, sin(eased * PI) * 26.0)
+		grow = 1.0 + 0.18 * sin(gone * PI)
+	else:
+		at.y -= 18.0 * (1.0 - gone)
+	bare(at, 0.0, Vector2(grow, grow), piece.tag, picture(piece.picture, piece.tag, piece.gold()), 0 if small else piece.cost, "", 0.6, 0.0, piece.gold(), tiled.x, tiled.y)
 
 
 ## How often it was watched, at the picture's lower right.

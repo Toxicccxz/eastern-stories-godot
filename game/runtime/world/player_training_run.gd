@@ -193,6 +193,29 @@ func resting() -> bool:
 	return _resting and _session.resting_for_training()
 
 
+## The run whose step is under way: itself, or the one a master's arrangement is at (PlayerPlanRun).
+func under_way() -> PlayerTrainingRun:
+	return self
+
+
+## What the run has come to so far, a row a skill (none for a cultivation): for the show of it
+## (TrainingLeg) before finish() tells it.
+func rows() -> Array[TrainingPlan.Row]:
+	var out: Array[TrainingPlan.Row] = []
+	if training.skill_id.is_empty():
+		return out
+	var state: CharacterState = _state()
+	var row := TrainingPlan.Row.new()
+	row.skill_id = training.skill_id
+	row.how = TrainingPlan.How.PRACTICE if training.kind == TrainingRun.Kind.PRACTICE else TrainingPlan.How.LEARN
+	row.from = training.before.level
+	row.to = state.skills.raw_level(training.skill_id)
+	row.learned_from = training.before.learned
+	row.learned_to = state.skills.learned_progress(training.skill_id)
+	out.append(row)
+	return out
+
+
 ## Whether a level (or a raised maximum) came of the run (TrainingProgress: the gain's moment).
 func gained() -> bool:
 	return training.gained()

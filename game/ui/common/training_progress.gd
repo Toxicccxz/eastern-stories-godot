@@ -26,11 +26,15 @@ extends VBoxContainer
 ## the hour it ended at, what was gained is told in one 成长时刻 before the window is back. 停止
 ## stops the run while steps are left to take; after, 跳过 (B / Esc, a click) only cuts the show.
 ## Where it must rest in the world (WorldSessionController.settle_rest()) it goes on as above.
+## 跟师父学 (DECISIONS「跟师父学」): over the map the count is the fight's own pictures (TrainingHud): the
+## art's moves in a row, the one under way lit, and one stroke of ink from the level the run began
+## at to the one it gets to. A run a master arranged is shown skill after skill (TrainingLeg), from
+## what it came to; an art learned for the first time begins with the master going through it.
 signal finished(lines: Array[ColoredLine])
 
 ## The band's layer: above the menu (60) and the shared frame's dialogs (61).
 const BAND_LAYER: int = 62
-## Around the band and between its text and 停止.
+## Around 停止.
 const BAND_GAP: int = 16
 ## 快结算: what the steps may take of a frame (more once they have gone on for LONG_AFTER seconds: a
 ## run of thousands), a run short enough for the short show, and the least the sky takes to roll
@@ -42,6 +46,8 @@ const SHORT_STEPS: int = 10
 const LEAST_ROLL: float = 0.6
 ## A settled run's show tells its gain this long before a school's drill ends its first round.
 const ROUND_MARGIN: float = 0.08
+## A stroke that would end this much late still begins.
+const FRAME: float = 0.03
 const DAY: float = float(DayClock.DAY_MINUTES)
 
 var status: Label
@@ -50,13 +56,19 @@ var stop_button: Button
 var _run: PlayerTrainingRun
 var _what: String = ""
 var _waited: float = 0.0
-## 练功演出: the figure's show, the band, and what stands aside: the window this is in (the
-## menu's, the shared frame's) and the scrim behind it; the HUD's card stays.
+## 练功演出: the figure's show, the band with what lies over the map, and what stands aside: the
+## window this is in (the menu's, the shared frame's) and the scrim behind it; the HUD's card stays.
 var show_stage: TrainingShow
 var band: CanvasLayer
-var band_status: Label
-var band_bar: ProgressBar
+var hud: TrainingHud
 var band_stop: Button
+## The part of the run on show, and those of a settled one in turn, from when.
+var leg: TrainingLeg
+var legs: Array[TrainingLeg] = []
+var _legs_from: float = 0.0
+var _legs_to: float = 0.0
+## How long before the end the gain is told.
+var _moment: float = 0.0
 var _aside: Array[Control] = []
 var _aside_tween: Tween
 var _staged: bool = false
@@ -236,21 +248,76 @@ func _settle(delta: float) -> void:
 			return
 		_done_at = _shown_for
 		_until = maxf(_done_at + LEAST_ROLL, _run.feel_seconds(_run.training.steps <= SHORT_STEPS))
-		# A school's own drill (DECISIONS「请教一页」) is seen whole once before the gain is told.
-		if _staged and show_stage != null and show_stage.showing():
-			var drilled: float = TrainingShow.first_round_seconds(show_stage.form)
-			if drilled > 0.0:
-				# A moment before its end, so the gain is told before a second round would begin.
-				_until = maxf(_until, (_shown_for - _staged_for) + drilled - ROUND_MARGIN + GameContent.catalog().pacing().feel.growth_moment_seconds)
+		_moment = GameContent.catalog().pacing().feel.growth_moment_seconds
+		_lay_out_legs()
 		_hold_moments(true)
 		# TRANSLATORS: the button that cuts short the show of a training that is already done.
 		(band_stop if _staged else stop_button).text = "跳过"
-	if _until - _shown_for <= GameContent.catalog().pacing().feel.growth_moment_seconds:
+	_follow_legs()
+	if _until - _shown_for <= _moment:
 		_tell_gain()
 	if _shown_for >= _until:
 		_end()
 		return
 	_show()
+
+
+## A settled run is over: its skills are shown one after another from here, each the time it asks
+## for — a school's own drill is seen whole once, an art learned for the first time is gone through —
+## before the gain is told.
+func _lay_out_legs() -> void:
+	legs.clear()
+	if not _staged or show_stage == null or not show_stage.showing():
+		return
+	legs = TrainingLeg.all(_run, _what)
+	if legs.is_empty():
+		return
+	_legs_from = _done_at
+	var asked: float = 0.0
+	for each: TrainingLeg in legs:
+		asked += each.seconds
+	if _moment > 0.0 and legs.any(func(each: TrainingLeg) -> bool: return each.first):
+		# The scroll that tells of the art has its row on it: time to look at it.
+		_moment = maxf(_moment, float(GrowthFx.training().get("form", {}).get("told", 0.0)))
+	var moment: float = _moment
+	if asked > 0.0:
+		# A moment before the last one's end, so the gain is told before another round would begin.
+		_until = maxf(_until, _done_at + asked - ROUND_MARGIN + moment)
+	# The ink gets where it goes before the gain is told; a short run has less than that moment.
+	_legs_to = clampf(_until - moment, _done_at + (_until - _done_at) * 0.7, _until)
+	var stretch: float = (_legs_to - _legs_from) / asked if asked > 0.0 else 1.0
+	for each: TrainingLeg in legs:
+		each.seconds = each.seconds * stretch if asked > 0.0 else (_legs_to - _legs_from) / legs.size()
+	_turn_to(legs[0], leg != null and leg.skill == legs[0].skill and not legs[0].first and _staged_for < 0.1)
+
+
+## The part of the run whose turn it is, and how far its ink is.
+func _follow_legs() -> void:
+	if legs.is_empty() or hud == null or not _staged:
+		return
+	var from: float = _legs_from
+	for index: int in legs.size():
+		var each: TrainingLeg = legs[index]
+		if _shown_for < from + each.seconds or index == legs.size() - 1:
+			if leg != each:
+				_turn_to(each)
+			# (The ink sets off as the figure is at it, and is there a moment before the turn.)
+			hud.ink.value = each.at(inverse_lerp(0.12, 0.92, (_shown_for - from) / maxf(0.01, each.seconds)))
+			if show_stage.brisk():
+				# Move after move as long as there is time for one more; the gain is told over it.
+				var ends: float = _until if index == legs.size() - 1 else from + each.seconds
+				show_stage.closing = ends - _shown_for < TrainingShow.stroke_seconds(not _run.teacher_id().is_empty()) - FRAME
+			return
+		from += each.seconds
+
+
+## The show goes on to `next`; `running`: the figure is at it already.
+func _turn_to(next: TrainingLeg, running: bool = false) -> void:
+	leg = next
+	if hud != null:
+		hud.turn_to(next)
+	if not running and show_stage != null:
+		show_stage.turn_to(next.form, next.moves)
 
 
 ## The most the store being cultivated holds as the run stands (打坐, 冥思, 修行); 0 for any other.
@@ -285,8 +352,11 @@ func _tell_gain() -> void:
 	_hold_moments(false)
 	var moments: GrowthMoments = _moments(_run.session())
 	if moments != null:
+		for each: TrainingLeg in legs:
+			if each.first:
+				moments.gone_through.append(each.skill.skill_id)
 		moments.look_now()
-	if show_stage != null:
+	if show_stage != null and not show_stage.brisk():
 		show_stage.closing = true
 
 
@@ -323,6 +393,7 @@ func _end() -> void:
 	var shown: bool = _done_at >= 0.0
 	_settling = false
 	_done_at = -1.0
+	legs.clear()
 	_show_hour(-1.0)
 	stop_button.text = "停止"
 	_run = null
@@ -399,19 +470,36 @@ func _enter_stage() -> void:
 	var view: WorldVoxelView = map.get_node_or_null(^"MapView") as WorldVoxelView if map != null else null
 	if view == null:
 		return
-	var state: CharacterState = _run.state()
-	var wielded: StringName = state.equipment.primary_weapon_skill_type() if state != null else &""
-	var shown: Dictionary = TrainingShow.form_for(_run.training.kind, _run.skill(), _run.use_id(), wielded)
+	var begun: TrainingLeg = TrainingLeg.now(_run, _what)
+	if begun == null:
+		return
+	_build_band()
 	if show_stage == null:
 		show_stage = TrainingShow.new()
 		show_stage.name = "TrainingShow"
 		add_child(show_stage)
-	if not show_stage.begin(view, session.player_runtime().character_id, _run.teacher_id(), shown):
+		show_stage.move_shown.connect(hud.show_move)
+		show_stage.seal_lit.connect(hud.light_seal)
+		show_stage.move_taught.connect(hud.take_in)
+	# (A settled run's first lesson is no more than its beginning: the master goes through the art
+	# when the parts are laid out.)
+	if _settling:
+		begun.first = false
+		begun.form.erase("first")
+	var status_card: Rect2 = session.shared_ui().card_rect() if session.shared_ui() != null else Rect2()
+	var whole: Vector2 = get_viewport().get_visible_rect().size
+	show_stage.card = Rect2(status_card.position / whole, status_card.size / whole)
+	if not show_stage.begin(view, session.player_runtime().character_id, _run.teacher_id(), begun.form, begun.moves):
 		return
 	_staged = true
 	_staged_for = 0.0
 	_view = view
-	_build_band()
+	hud.view = view
+	hud.player_id = session.player_runtime().character_id
+	hud.teacher_id = _run.teacher_id()
+	hud.clear_of = status_card
+	leg = begun
+	hud.turn_to(begun)
 	band_stop.text = "停止"
 	band.visible = true
 	band_stop.show()
@@ -431,6 +519,9 @@ func _exit_stage() -> void:
 		show_stage.end()
 	if band != null:
 		band.visible = false
+		hud.view = null
+	leg = null
+	legs.clear()
 	_fade_aside(1.0, GameContent.catalog().pacing().feel.training_stage_seconds if is_visible_in_tree() else 0.0)
 	_aside = []
 
@@ -478,9 +569,9 @@ func _fade_aside(alpha: float, seconds: float) -> void:
 		_aside_tween.tween_property(part, "modulate:a", alpha, seconds)
 
 
-## The band at the foot of the screen, on its own layer over the window that stands aside: the
-## count, the bar, 停止; and under them a sheet that takes every click, so nothing of the unseen
-## window is pressed.
+## The band over the map, on its own layer over the window that stands aside: the row, the ink and
+## the tiles over the heads (TrainingHud), 停止 at the foot's right; under them a sheet that takes
+## every click, so nothing of the unseen window is pressed.
 func _build_band() -> void:
 	if band != null:
 		return
@@ -496,59 +587,31 @@ func _build_band() -> void:
 	sheet.theme = GameTheme.shared()
 	sheet.gui_input.connect(_sheet_pressed)
 	band.add_child(sheet)
-	var foot := CenterContainer.new()
-	foot.anchor_left = 0.0
-	foot.anchor_right = 1.0
-	foot.anchor_top = 0.84
-	foot.anchor_bottom = 1.0
-	foot.offset_bottom = -BAND_GAP
-	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sheet.add_child(foot)
-	var panel := PanelContainer.new()
-	panel.name = "Band"
-	panel.theme_type_variation = &"MenuWindow"
-	foot.add_child(panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", BAND_GAP)
-	panel.add_child(row)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	column.custom_minimum_size.x = 360
-	row.add_child(column)
-	band_status = Label.new()
-	band_status.name = "Status"
-	band_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	band_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(band_status)
-	band_bar = ProgressBar.new()
-	band_bar.name = "Bar"
-	band_bar.custom_minimum_size.y = 12
-	band_bar.show_percentage = false
-	GameTheme.dress_bar(band_bar, UiPalette.GOLD)
-	column.add_child(band_bar)
+	hud = TrainingHud.new()
+	sheet.add_child(hud)
 	band_stop = Button.new()
 	band_stop.name = "Stop"
 	band_stop.text = "停止"
-	band_stop.custom_minimum_size = Vector2(120, 44)
-	band_stop.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	band_stop.custom_minimum_size = Vector2(96, 44)
+	band_stop.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	band_stop.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	band_stop.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	band_stop.offset_right = -BAND_GAP
+	band_stop.offset_bottom = -BAND_GAP
 	band_stop.pressed.connect(stop)
 	# The keys stay on it: nothing of the unseen window takes the focus.
 	for side: String in ["focus_neighbor_left", "focus_neighbor_top", "focus_neighbor_right", "focus_neighbor_bottom", "focus_next", "focus_previous"]:
 		band_stop.set(side, NodePath("."))
-	row.add_child(band_stop)
+	sheet.add_child(band_stop)
 	InputGlyphs.decorate(band_stop, &"ui_cancel")
-	sheet.resized.connect(_fit_band)
 	band_stop.minimum_size_changed.connect(_fit_band)
+	_fit_band()
 
 
-## Keep short counts on one line. A translated rest and target can run past 停止.
+## The row keeps clear of 停止 (a longer word in another language, a pad's sign on it).
 func _fit_band() -> void:
-	var rims: float = band_status.get_theme_stylebox("panel", &"MenuWindow").get_minimum_size().x
-	var room: float = get_viewport_rect().size.x - rims - band_stop.get_combined_minimum_size().x - 3 * BAND_GAP
-	var font: Font = band_status.get_theme_font("font")
-	var ink: float = font.get_string_size(band_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, band_status.get_theme_font_size("font_size")).x
-	band_status.custom_minimum_size.x = minf(ceilf(ink), maxf(0.0, room))
+	hud.aside = band_stop.get_combined_minimum_size().x + BAND_GAP
+	hud.layout()
 
 
 ## A click anywhere cuts short the show of a run that is done (快结算).
@@ -560,8 +623,8 @@ func _sheet_pressed(event: InputEvent) -> void:
 
 ## The session's 成长时刻 (GrowthMoments), if it has them.
 static func _moments(session: WorldSessionController) -> GrowthMoments:
-	var hud: SharedGameplayUI = session.shared_ui() if session != null else null
-	return hud.growth_moments if hud != null and is_instance_valid(hud.growth_moments) else null
+	var ui: SharedGameplayUI = session.shared_ui() if session != null else null
+	return ui.growth_moments if ui != null and is_instance_valid(ui.growth_moments) else null
 
 
 func _show() -> void:
@@ -603,9 +666,25 @@ func _show() -> void:
 		# The whole run on one bar: how much of it has been shown.
 		bar.max_value = 1.0
 		bar.value = _rolled()
-	if _staged and band_status != null:
-		if band_status.text != status.text:
-			band_status.text = status.text
-			_fit_band()
-		band_bar.max_value = bar.max_value
-		band_bar.value = bar.value
+	_show_over_map()
+
+
+## The same over the map: the ink where the run stands now (a settled run's parts have their own,
+## _follow_legs()), and a word where it rests on the way.
+func _show_over_map() -> void:
+	if not _staged or hud == null or leg == null:
+		return
+	hud.say(status.text if _run.resting() else "")
+	if _run.resting():
+		hud.quiet()
+	if _settling:
+		return
+	if not leg.follows(_run):
+		var next: TrainingLeg = TrainingLeg.now(_run, _what)
+		if next != null:
+			_turn_to(next)
+		return
+	if leg.ink_to > hud.ink.to:
+		# On over the level it was headed for: the stroke goes on to the next.
+		hud.ink.tell(leg.title, leg.ink_from, leg.ink_to, leg.by_levels)
+	hud.ink.value = leg.came_to
