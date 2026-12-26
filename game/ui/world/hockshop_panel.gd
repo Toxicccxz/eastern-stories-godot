@@ -108,6 +108,7 @@ func _show_parts() -> void:
 
 ## A line pressed on paper: the thing chosen, and its sale asked (what will not sell says why).
 func _line_pressed(id: StringName) -> void:
+	ActionFeedback.clear_for(ledger.line(_asked))
 	_asked = id
 	sale_asked.emit(id)
 
@@ -140,9 +141,28 @@ func write_lines(ids: Array[StringName], names: Array[String], figures: Array[St
 	ledger.keep(ids, seals)
 
 
-## `id` was sold: its line leaves sealed at the next write_lines().
-func mark_sold(id: StringName) -> void:
-	_sold = id
+## The ledger seals only a completed sale. The amount beside the purse is the actual
+## payout, never the appraisal or a payment still waiting for confirmation.
+func show_sale(result: HockshopSellResult) -> void:
+	if result.outcome != HockshopSellResult.Outcome.SOLD:
+		refuse_sale(sell_text(result))
+		return
+	_sold = result.valuation.item_id
+	feedback.text = sell_text(result)
+	feedback.show()
+	var received: int = result.payout.delivered_value
+	ActionFeedback.pulse(feedback, received == result.valuation.actual_payout)
+	ActionFeedback.beside(holdings, received, VendorService.price_string)
+
+
+func refuse_sale(reason: String) -> void:
+	feedback.text = reason
+	feedback.show()
+	ActionFeedback.clear_for(holdings)
+	ActionFeedback.pulse(feedback, false)
+	# Refocusing a line far down the ledger scrolls the receipt out of sight.
+	if _hosted:
+		ActionFeedback.pulse(ledger.line(_asked), false)
 
 
 ## Keys and pad start on 估价; on paper, on the first thing.
@@ -206,6 +226,10 @@ func enable(can_value: bool, can_sell: bool, can_pick: bool) -> void:
 ## The chosen thing's label; none chosen, the hint.
 func show_selection(label: String) -> void:
 	selection.text = NO_SELECTION if label.is_empty() else label
+	if not label.is_empty():
+		# The last receipt should not look like a payout for the next item being priced.
+		ActionFeedback.clear_for(holdings)
+		ActionFeedback.clear_for(feedback)
 
 
 ## The sale's question in place of the selection and its buttons (the question names the item).

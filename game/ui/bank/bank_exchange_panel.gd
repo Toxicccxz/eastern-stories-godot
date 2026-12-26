@@ -110,8 +110,20 @@ func _selector(rows: VBoxContainer, node_name: String) -> OptionButton:
 	selector.add_item("铜钱 · 文", CurrencyDenomination.Value.COIN)
 	selector.add_item("银子 · 两", CurrencyDenomination.Value.SILVER)
 	selector.add_item("黄金 · 两", CurrencyDenomination.Value.GOLD)
+	selector.item_selected.connect(_currency_changed)
 	rows.add_child(selector)
 	return selector
+
+
+## A receipt belongs to the two currencies that were chosen when it was issued.
+func _currency_changed(_index: int) -> void:
+	_clear_amounts()
+	ActionFeedback.clear_for(feedback)
+
+
+func _clear_amounts() -> void:
+	ActionFeedback.clear_for(_source_label)
+	ActionFeedback.clear_for(_target_label)
 
 
 func _submit() -> void:
@@ -133,7 +145,22 @@ static func positive_amount(text: String) -> int:
 	return amount if amount > 0 else -1
 
 
+## A request refused before a conversion could be attempted.
+func refuse_conversion(reason: String) -> void:
+	feedback.text = reason
+	_clear_amounts()
+	ActionFeedback.pulse(feedback, false)
+
+
 func show_conversion(result: BankConversionResult) -> void:
+	ActionFeedback.pulse(feedback, result.succeeded())
+	# The bank rounds down to whole units before charging. Exchanging a currency for
+	# itself succeeds too, but the two legs touch the same stack and nothing changes.
+	if result.succeeded() and result.source_id != result.target_id:
+		ActionFeedback.beside(_source_label, -result.source_quantity)
+		ActionFeedback.beside(_target_label, result.target_quantity)
+	else:
+		_clear_amounts()
 	match result.outcome:
 		BankConversionResult.Outcome.SUCCESS:
 			feedback.text = tr("兑换成功：扣除 {paid}，取得 {received}。").format({"paid": result.source_quantity, "received": result.target_quantity})

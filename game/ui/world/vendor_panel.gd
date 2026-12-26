@@ -15,6 +15,7 @@ var purse: Label
 var _title: Label
 var _goods_buttons: Dictionary[String, LedgerRow] = {}
 var _hosted: bool = false
+var _answered: Control
 
 
 func _init() -> void:
@@ -103,6 +104,20 @@ func present(title: String, labels: Dictionary[String, String]) -> void:
 
 ## What `buy` did with `goods_name` (in the shown language).
 func show_purchase(result: VendorPurchaseResult, goods_name: String) -> void:
+	# The goods can be well down a scrolled ledger. Answer on the line that was pressed.
+	# Its stroke says whether the thing arrived. The purse records an actual debit even
+	# when creation or delivery failed after payment.
+	var line: Control = row_of(result.goods_key)
+	if line == null:
+		line = feedback
+	if line != _answered:
+		ActionFeedback.clear_for(_answered)
+		_answered = line
+	ActionFeedback.pulse(line, result.delivered)
+	if result.paid:
+		ActionFeedback.beside(purse, -result.price, VendorService.price_string)
+	else:
+		ActionFeedback.clear_for(purse)
 	if result.delivered:
 		feedback.text = tr("已付款，%s已放入你的随身物品。") % goods_name
 	elif result.outcome == VendorPurchaseResult.Outcome.NO_EXACT_CHANGE:

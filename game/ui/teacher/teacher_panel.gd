@@ -206,6 +206,8 @@ class TeacherPage extends PanelContainer:
 class Outcome extends RefCounted:
 	## Skill -> the levels it rose.
 	var rises: Dictionary[StringName, int] = {}
+	## The lessons' own cost, independent of potential regained during a rest.
+	var spent: int = 0
 	## What it came to in one line; why it broke off (its own lines; "" where it went its whole
 	## way); what to do next; what the master said. All in the shown language.
 	var line: String = ""
@@ -607,6 +609,13 @@ func _say_numbers() -> void:
 			experience = tr("经验 %d") % board.experience
 	potential_text.words = potential
 	experience_text.words = experience
+
+
+## Potential is at the very top of the paper's scroll area. Keep its cost in the gap beside it,
+## even as the two numbers change width or the player resizes the window.
+func _potential_slot() -> Rect2:
+	var room: float = experience_text.position.x - potential_text.position.x - potential_text.size.x
+	return Rect2(potential_text.size.x + 4.0, 0.0, minf(96.0, room - 8.0), potential_text.size.y)
 
 
 ## Beside 「请师父安排」: what is left after it and how long it takes, as much as there is room for.
@@ -1291,6 +1300,14 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	# The page after the run: the tags on what rose, and what to do next from where things stand now.
 	_dirty = true
 	_read()
+	# Only here, once the stage has given the page back. Rereading the board keeps the tags still.
+	for skill_id: StringName in came.rises:
+		if grid.tiles.has(skill_id):
+			grid.tiles[skill_id].light_gain()
+	if came.spent > 0:
+		ActionFeedback.within(potential_text, -came.spent, _potential_slot)
+	else:
+		ActionFeedback.clear_for(potential_text)
 	# What the run opened, after what it came to.
 	var opened: String = board.opened_line(_locked) if run != null else ""
 	if not opened.is_empty():
@@ -1336,7 +1353,7 @@ func _tell(came: Outcome, run: PlayerTrainingRun, lines: Array[ColoredLine]) -> 
 			same = same and (highest == 0 or level == highest)
 			highest = maxi(highest, level)
 	var plan_run := run as PlayerPlanRun
-	var spent: int = plan_run.spent() if plan_run != null else (run.training.spent() if run.training.kind == TrainingRun.Kind.LEARN else 0)
+	came.spent = plan_run.spent() if plan_run != null else (run.training.spent() if run.training.kind == TrainingRun.Kind.LEARN else 0)
 	var minutes: int = run.training.rest_minutes
 	if plan_run != null and plan_run.result != null:
 		minutes = plan_run.result.rest_minutes
@@ -1353,9 +1370,9 @@ func _tell(came: Outcome, run: PlayerTrainingRun, lines: Array[ColoredLine]) -> 
 	if run.training.cultivates() and run.gained():
 		# TRANSLATORS: 请教 page after 打坐 (冥思) beside the master: the maximum of {resource} (内力, 法力) now.
 		parts.append(tr("{resource}上限到了 {maximum}").format({"resource": tr(TrainingLines.RUN_RESOURCES[run.training.kind]), "maximum": run.training.store_in(run.training.after).y}))
-	if spent > 0:
+	if came.spent > 0:
 		# TRANSLATORS: 请教 page after a run: the potential it spent.
-		parts.append(tr("花 {spent} 潜能").format({"spent": spent}))
+		parts.append(tr("花 {spent} 潜能").format({"spent": came.spent}))
 	if minutes > 0:
 		# TRANSLATORS: 请教 page after a run: the game time that passed ({time}: 三个半时辰 …).
 		parts.append(tr("过了{time}").format({"time": RestLines.duration(minutes)}))

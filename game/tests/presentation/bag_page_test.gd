@@ -49,7 +49,89 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(panel.cloth.figure.visible and panel.cloth.figure.worn_in(&"head") == null, "nothing on: the body stands with its places empty")
 	panel.queue_free()
 	await tree.process_frame
+	await _test_actions(tree)
 	return {"assertions": _count, "failures": _failures}
+
+
+## Real item commands through the chips. TEST-ONLY provisions and money, enough room to
+## eat and drink, and a full stomach for the refusal. No clock advances between presses.
+func _test_actions(tree: SceneTree) -> void:
+	var session: WorldSessionController = load("res://scenes/world/oldpine/oldpine_world_session.tscn").instantiate()
+	session.configure_source_entry("行囊", CharacterState.GENDER_MALE)
+	tree.root.add_child(session)
+	await _settle(tree)
+	var map := session.active_map() as WorldMapController
+	var ui: SharedGameplayUI = session.shared_ui()
+	var panel: PlayerInventoryPanel = ui.inventory_panel
+	var food: StringName = map.give_new_item_to_player(TestContent.DUMPLING_ITEM_ID)
+	var skin: StringName = map.give_new_item_to_player(TestContent.WINESKIN_ITEM_ID)
+	var bag: StringName = map.give_new_item_to_player(&"es2:d/choyin/npc/obj/silk_bag")
+	var silver: StringName = map.give_new_item_to_player(TestContent.SILVER_ITEM_ID)
+	var coins: StringName = map.give_new_item_to_player(TestContent.COIN_ITEM_ID)
+	CombinedStackService.set_amount(session.stack_collection(), session.inventory_state(), silver, 10)
+	CombinedStackService.set_amount(session.stack_collection(), session.inventory_state(), coins, 10)
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	player.state.recovery.food = 0
+	player.state.recovery.water = 0
+	ui.open_supplies()
+	await _settle(tree)
+	panel.select_item(skin)
+	_press(panel, "Drink")
+	_check(panel.supplies.last_liquid != null and panel.supplies.last_liquid.succeeded() and ActionFeedback.of(panel.inspect_well) == null, "still menus: a drink works without a mark")
+	TestFeel.use()
+	_press(panel, "Drink")
+	_check(_delta(panel) == -1 and panel.selected_item() == skin, "a drink shows portions, independent of the water gained")
+	panel.select_item(food)
+	_check(_delta(panel) == 0, "reading the dumpling clears the wineskin's count")
+	_press(panel, "Eat")
+	_press(panel, "Eat")
+	_check(_delta(panel) == -2 and panel.action_rows.find_child("Eat", true, false).has_focus(), "two bites count together across rebuilds, the keys still on 吃一份")
+	ui.open_inventory()
+	_check(_delta(panel) == -2, "a passive refresh never repeats the second bite")
+	player.state.recovery.food = CharacterRecovery.maximum_food_capacity(player.body_facts.body_weight)
+	_press(panel, "Eat")
+	var refused: ActionFeedback = ActionFeedback.of(panel.row_buttons.get(food))
+	_check(_delta(panel) == 0 and refused != null and not refused.success and panel.selected_item() == food and not panel.use_feedback.text.is_empty(), "too full: the refusal takes the count's place and keeps the words")
+	player.state.recovery.food = 0
+	_press(panel, "Eat")
+	var finished: ActionFeedback = ActionFeedback.of(panel.section_buttons[panel.current_section()])
+	_check(finished != null and finished.success and not panel.row_buttons.has(food) and _delta(panel) == 0 and panel.selected_item() == skin and panel.focus_target().has_focus(), "eaten up: the section changed, no loss on the next thing, back on its row")
+	panel.select_item(PlayerInventoryPanel.PURSE)
+	var boxes: Array[Node] = panel.action_rows.find_children("Amount", "SpinBox", true, false)
+	if boxes.size() == 2:
+		(boxes[1] as SpinBox).value = 2
+	_press(panel, "PutCarried", 1)
+	var puts: Array[Node] = panel.action_rows.find_children("PutCarried", "Button", true, false)
+	boxes = panel.action_rows.find_children("Amount", "SpinBox", true, false)
+	_check(puts.size() == 2 and puts[1].has_focus() and boxes.size() == 2 and int((boxes[1] as SpinBox).value) == 2 and _delta(panel) == -2, "two coins into the bag: keep this coin's chip and the chosen amount")
+	if boxes.size() == 2:
+		(boxes[0] as SpinBox).value = 3
+	_press(panel, "PutCarried", 0)
+	_check(_delta(panel) == -3, "three of another coin are never counted as five")
+	panel.select_item(bag)
+	_press(panel, "TakeOut")
+	var taken: ActionFeedback = ActionFeedback.of(panel.row_buttons.get(bag))
+	_check(taken != null and taken.success and panel.selected_item() == bag and panel.focus_target().has_focus() and _delta(panel) == 0, "取出: the bag changed, the removed chip does not turn into another command")
+	panel.close_inventory()
+	_check(ActionFeedback.of(panel.inspect_well) == null and taken != null and not taken.is_processing(), "closing stops the marks")
+	TestFeel.restore()
+	session.queue_free()
+	await _settle(tree)
+
+
+func _press(panel: PlayerInventoryPanel, chip: String, index: int = 0) -> void:
+	var buttons: Array[Node] = panel.action_rows.find_children(chip, "Button", true, false)
+	if buttons.size() <= index:
+		_check(false, "missing %s on %s" % [chip, panel.selected_item()])
+		return
+	var button := buttons[index] as Button
+	FocusNav.give(button)
+	button.pressed.emit()
+
+
+func _delta(panel: PlayerInventoryPanel) -> int:
+	var mark: ActionFeedback = ActionFeedback.of(panel.inspect_well)
+	return 0 if mark == null else mark.amount
 
 
 ## A sword in the bag and a 军刀 in hand, a hat on and one in the bag, a cake.

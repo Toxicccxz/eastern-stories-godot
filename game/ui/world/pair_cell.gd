@@ -52,6 +52,15 @@ func show_line(line: String, hint: String, after: String = "") -> void:
 	queue_redraw()
 
 
+## The leader is spare space for a change. Never shorten either half for it.
+func gap() -> Rect2:
+	var font := get_theme_font("font")
+	var px := get_theme_font_size("font_size")
+	var left := PAD + font.get_string_size(pair_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 4
+	var right := size.x - PAD - font.get_string_size(pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x - 4
+	return Rect2(left, 0, maxf(0, right - left), size.y)
+
+
 func _draw() -> void:
 	super()
 	var font: Font = get_theme_font(&"font")

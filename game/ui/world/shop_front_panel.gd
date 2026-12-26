@@ -47,6 +47,7 @@ func _init() -> void:
 ## list's lines; the last answer is cleared.
 func show_listing(lines: Array[String]) -> void:
 	_lines = lines.duplicate()
+	ActionFeedback.clear_for(answer)
 	answer.text = ""
 	_write()
 
@@ -54,6 +55,9 @@ func show_listing(lines: Array[String]) -> void:
 ## buy's lines.
 func show_answer(lines: Array[String]) -> void:
 	answer.text = "\n".join(lines)
+	# This keeper's buy_item() gives a refusal, never a payment or an item.
+	if not lines.is_empty():
+		ActionFeedback.pulse(answer, false)
 
 
 func hosted_in_popup(hosted: bool) -> void:
