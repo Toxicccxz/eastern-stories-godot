@@ -30,6 +30,39 @@ var _turn: Tween
 var _left: float
 var _first_article: bool = false
 var _seal := Control.new()
+var _rule := Control.new()
+var _unroll: Tween
+var _chapters: Array[Chapter] = []
+
+
+## A bookmark is for an entry never read this session or a move newly recognised
+## in it. Compare the IDs the book actually shows, never translated prose or counts.
+class Chapter:
+	var read: Dictionary[String, Array] = {}
+	var fresh: Dictionary[String, Array] = {}
+
+	func scan(entries: Array[CodexContent.Entry], initial: bool = false) -> void:
+		fresh.clear()
+		if initial:
+			read.clear()
+		for entry: CodexContent.Entry in entries:
+			if initial:
+				read[entry.key] = entry.read_moves
+				continue
+			var learnt: Array[StringName] = []
+			for id: StringName in entry.read_moves:
+				if not read.has(entry.key) or not read[entry.key].has(id):
+					learnt.append(id)
+			if not read.has(entry.key) or not learnt.is_empty():
+				fresh[entry.key] = learnt
+
+	func take(key: String) -> Array[StringName]:
+		var learnt: Array[StringName] = fresh[key]
+		if not read.has(key):
+			read[key] = []
+		read[key].append_array(learnt)
+		fresh.erase(key)
+		return learnt
 
 var section_buttons: Array[Button] = []
 var entry_list: VBoxContainer
@@ -68,6 +101,7 @@ func _init(icons: ItemIcons = null) -> void:
 	add_child(_sections)
 	var group := ButtonGroup.new()
 	for section: int in CodexContent.SECTION_TITLES.size():
+		_chapters.append(Chapter.new())
 		var button := Button.new()
 		button.name = "Section%d" % section
 		button.text = CodexContent.SECTION_TITLES[section]
@@ -78,6 +112,7 @@ func _init(icons: ItemIcons = null) -> void:
 		button.custom_minimum_size = Vector2(0, 42)
 		button.pressed.connect(show_section.bind(section))
 		button.focus_entered.connect(_on_section_focused.bind(section))
+		button.draw.connect(_draw_tab.bind(section))
 		_sections.add_child(button)
 		section_buttons.append(button)
 	# The D-pad (DECISIONS「手柄焦点区」): walking onto a section shows it, like a 声望 banner;
@@ -141,11 +176,10 @@ func _init(icons: ItemIcons = null) -> void:
 	_seal.draw.connect(_stamp)
 	article_title.add_child(_seal)
 	article_title.resized.connect(_place_seal)
-	var rule := Control.new()
-	rule.mouse_filter = MOUSE_FILTER_IGNORE
-	rule.custom_minimum_size.y = 11
-	rule.draw.connect(Book.rule.bind(rule))
-	article.add_child(rule)
+	_rule.mouse_filter = MOUSE_FILTER_IGNORE
+	_rule.custom_minimum_size.y = 11
+	_rule.draw.connect(_draw_rule)
+	article.add_child(_rule)
 	article_body = VBoxContainer.new()
 	article_body.name = "Body"
 	article_body.add_theme_constant_override("separation", 12)
@@ -156,6 +190,7 @@ func _init(icons: ItemIcons = null) -> void:
 
 
 func _book_visibility() -> void:
+	_stop_discovery()
 	_finish_turn()
 	_first_article = is_visible_in_tree() and not MenuMotion.switching(self)
 
@@ -267,11 +302,31 @@ func _stamp() -> void:
 	_seal.draw_string(preload(GameTheme.BRUSH_FONT_PATH), Vector2(1, 27), glyph, HORIZONTAL_ALIGNMENT_CENTER, 34, 26, Book.PAPER)
 
 
-## Fills the page for `state` (the menu shows the tab): the section and entry read stay; a
-## section opens on its first entry.
-func fill(state: CharacterState) -> void:
+func remember(state: CharacterState) -> void:
 	_state = state
+	for section: int in _chapters.size():
+		if section == CodexContent.Section.LORE:
+			continue
+		_chapters[section].scan(CodexContent.entries(section, state, GameContent.catalog(), true), true)
+
+
+## Refresh the other bookmarks only on entering the book. Inside it, a turn
+## needs just the section being opened.
+func fill(state: CharacterState) -> void:
+	if state != _state:
+		remember(state)
+	for section: int in _chapters.size():
+		if section != _section and section != CodexContent.Section.LORE:
+			_chapters[section].scan(CodexContent.entries(section, state, GameContent.catalog(), true))
+			section_buttons[section].queue_redraw()
+	_open_section()
+
+
+func _open_section() -> void:
 	_entries = CodexContent.entries(_section, _state, GameContent.catalog())
+	if _section != CodexContent.Section.LORE:
+		_chapters[_section].scan(_entries)
+		section_buttons[_section].queue_redraw()
 	for index: int in section_buttons.size():
 		section_buttons[index].set_pressed_no_signal(index == _section)
 	if _entry(_open_key) == null:
@@ -302,7 +357,7 @@ func entries() -> Array[CodexContent.Entry]:
 func show_section(section: int) -> void:
 	_section = section
 	_open_key = ""
-	fill(_state)
+	_open_section()
 
 
 ## A section the keys or pad move onto is shown (a click shows it too).
@@ -386,6 +441,8 @@ func _rebuild_list() -> void:
 		button.set_pressed_no_signal(entry.key == _open_key)
 		button.pressed.connect(open_entry.bind(entry.key))
 		button.focus_entered.connect(open_entry.bind(entry.key))
+		if _chapters[_section].fresh.has(entry.key):
+			button.draw.connect(_draw_bookmark.bind(button, entry.key))
 		entry_list.add_child(button)
 		entry_buttons[entry.key] = button
 	empty_label.text = EMPTY_LINES[_section]
@@ -410,6 +467,7 @@ func _name_of(entry: CodexContent.Entry) -> String:
 
 
 func _show_article(entry: CodexContent.Entry) -> void:
+	_stop_discovery()
 	_finish_turn()
 	_book.section = tr(CodexContent.SECTION_TITLES[_section])
 	_book.index = "%02d / %02d" % [_entries.find(entry) + 1, _entries.size()]
@@ -457,6 +515,53 @@ func _show_article(entry: CodexContent.Entry) -> void:
 		if note:
 			label.add_theme_stylebox_override("normal", Art.box(Color("ac672215"), Color.TRANSPARENT, 1, 8))
 		article_body.add_child(label)
+	if is_visible_in_tree() and _chapters[_section].fresh.has(entry.key):
+		if GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
+			_read_discovery()
+			return
+		_unroll = create_tween()
+		_unroll.tween_interval(MenuMotion.SETTLE_SECONDS)
+		_unroll.tween_callback(_read_discovery)
+		_unroll.tween_method(_unfold, 0.0, 1.0, 0.66)
+
+
+func _read_discovery() -> void:
+	var learnt := _chapters[_section].take(_open_key)
+	entry_buttons[_open_key].queue_redraw()
+	section_buttons[_section].queue_redraw()
+	if _unroll != null and moves != null:
+		moves.away = learnt
+		for id: StringName in learnt:
+			moves.land(id, 0.22, null, true)
+
+
+func _stop_discovery() -> void:
+	if _unroll == null:
+		return
+	_unroll.kill()
+	_unroll = null
+	_unfold(1.0)
+	if moves != null:
+		moves.away = []
+
+
+func _unfold(progress: float) -> void:
+	illustration.unfold(progress)
+	_rule.queue_redraw()
+
+
+func _draw_rule() -> void:
+	Book.rule(_rule, illustration.unrolled)
+
+
+func _draw_tab(section: int) -> void:
+	if not _chapters[section].fresh.is_empty():
+		Book.ribbon(section_buttons[section])
+
+
+func _draw_bookmark(button: Button, key: String) -> void:
+	if _chapters[_section].fresh.has(key):
+		Book.ribbon(button)
 
 
 ## Opening can start before the menu has its final size. Animate only the offset.

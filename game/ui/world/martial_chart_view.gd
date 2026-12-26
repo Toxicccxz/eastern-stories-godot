@@ -79,6 +79,7 @@ var _limb: PackedVector2Array = []
 var _branch_x: Array[float] = []
 ## Effects under way: {kind, at, t, life, ...}.
 var _effects: Array[Dictionary] = []
+var _activation: Activation
 var _rng := RandomNumberGenerator.new()
 ## The picture's size, its minimum: not custom_minimum_size, which the menu's layout sets back to
 ## what it first saw (nothing) each time a tab is shown, and the scroll around it then ends.
@@ -107,9 +108,9 @@ func set_room(room: Vector2, dense: bool) -> void:
 func set_style(value: Style) -> void:
 	if value == style:
 		return
+	clear_effects()
 	style = value
 	_structure = "-"
-	_effects.clear()
 	if chart != null:
 		show_chart(chart, chosen_key)
 
@@ -213,10 +214,136 @@ func _is_function(item: MartialChart.Entry) -> bool:
 
 # --- effects -------------------------------------------------------------------------------------
 
+## A single brush of gold with a bright moving tip. It breaks into a ring
+## on arrival, distinct from both the idle motes and the level-up sparks.
+class Activation:
+	extends Node2D
+
+	const TRAVEL: float = 0.42
+	const LAND: float = 0.32
+	var path: Callable
+	var elapsed: float = 0.0
+
+	func _ready() -> void:
+		hidden.connect(queue_free)
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		if elapsed >= TRAVEL + LAND or not path.is_valid():
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		if not path.is_valid():
+			return
+		var points: PackedVector2Array = path.call()
+		if points.size() < 2:
+			return
+		var head: float = smoothstep(0.0, TRAVEL, elapsed)
+		var landing: float = clampf((elapsed - TRAVEL) / LAND, 0.0, 1.0)
+		var fade: float = 1.0 - landing
+		var at: Vector2 = MartialChartView._point_along(points, head)
+		if head > 0.0:
+			var line: PackedVector2Array = MartialChartView._partial(points, head)
+			draw_polyline(line, Color("863c13", 0.72 * fade), 5.0, true)
+			draw_polyline(line, Color("ffd469", fade), 2.5, true)
+		for i: int in 6:
+			var t: float = head - i * 0.032
+			if t < 0.0:
+				break
+			var trail: Vector2 = MartialChartView._point_along(points, t)
+			draw_circle(trail, 8.0 - i, Color("ffc13a", (0.36 - 0.06 * i) * fade))
+		draw_circle(at, 4.0 * fade, Color("fffbe0", fade))
+		if landing > 0.0:
+			var radius: float = 5.0 + ease(landing, 0.4) * 15.0
+			draw_arc(at, radius, 0, TAU, 32, Color("99420e", 0.65 * fade), 5.0, true)
+			draw_arc(at, radius, 0, TAU, 32, Color("fff0a6", fade), 2.5, true)
+
+
+## An art flows into the actual use chosen. In the short layout the detail sheet
+## covers the tree, so the ink runs under the newly active use's button instead.
+func activate(art: String, use: String, button: Button) -> void:
+	stop_activation()
+	if GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0 or not nodes.has(art) or not nodes.has(use):
+		return
+	var layer: Control = self
+	var path: Callable = _activation_path.bind(art, use)
+	var scroll := get_parent() as ScrollContainer
+	if not is_visible_in_tree() or (scroll != null and not Rect2(-position, scroll.size).has_point(glyph_at(use))):
+		if button == null or not button.is_visible_in_tree():
+			return
+		layer = button
+		path = _button_path.bind(button)
+	# A child draws over the slips, stays clipped by the scroll, and takes no input.
+	_activation = Activation.new()
+	_activation.path = path
+	layer.add_child(_activation)
+
+
+func stop_activation() -> void:
+	if is_instance_valid(_activation):
+		_activation.hide()
+		_activation.queue_free()
+	_activation = null
+
+
+func clear_effects() -> void:
+	stop_activation()
+	_effects.clear()
+	for item: MartialChartNode in nodes.values():
+		item.flash = 0.0
+
+
+func _button_path(button: Button) -> PackedVector2Array:
+	var y: float = button.size.y - 5.0
+	return PackedVector2Array([Vector2(8, y), Vector2(button.size.x - 8, y)])
+
+
+## Resolve the line each frame as folds open and close. 梅枝 grows each
+## blossom from the previous one, so follow the whole branch back to the root.
+func _activation_path(art: String, use: String) -> PackedVector2Array:
+	if not nodes.has(art) or not nodes.has(use):
+		return PackedVector2Array()
+	var start: Vector2 = glyph_at(art)
+	var end: Vector2 = glyph_at(use)
+	var points := PackedVector2Array()
+	if chart.entry(art).parent == use:
+		for link: Dictionary in _links:
+			if link.from != use:
+				continue
+			if style == Style.PLUM or link.to == art:
+				if not points.is_empty():
+					points.resize(points.size() - 1)
+				points.append_array(link.points)
+			if link.to == art:
+				break
+		points.reverse()
+		if not points.is_empty():
+			points[0] = start
+			points[-1] = end
+			return points
+	# A second use has no drawn link (e.g. 封山剑法 as 招架). Cross between
+	# the columns above the slips, or through the point for this use on the figure.
+	if style == Style.SCROLL:
+		var y: float = end.y - MartialChartNode.PLAQUE_SIZE.y * 0.5 - 3.0
+		var x: float = start.x - INDENT - 14.0
+		return PackedVector2Array([start, Vector2(x, start.y), Vector2(x, y), Vector2(end.x, y), end])
+	if style == Style.MERIDIAN:
+		var root: Dictionary = _link("", use)
+		if not root.is_empty():
+			var anchor: Vector2 = root.points[0]
+			points = _curve(start, anchor, signi(roundi(anchor.x - start.x)))
+			points.resize(points.size() - 1)
+			points.append_array(root.points)
+			return points
+	return _bough(start, end)
+
+
 ## A level won on `key`: a burst, a ring and (`says_level`) the new level rising (the 成长时刻
 ## banner names it); 内力上限 grows by points, not levels: no 级 over it.
 func celebrate(key: String, level: int, says_level: bool = true) -> void:
-	if not nodes.has(key):
+	if not nodes.has(key) or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
 		return
 	var at: Vector2 = glyph_at(key)
 	nodes[key].flash = 1.0
@@ -310,6 +437,7 @@ func _update_appear() -> void:
 # --- building ------------------------------------------------------------------------------------
 
 func _rebuild() -> void:
+	stop_activation()
 	for item: MartialChartNode in nodes.values():
 		remove_child(item)
 		item.queue_free()
@@ -980,7 +1108,7 @@ func _draw_link(link: Dictionary) -> void:
 				draw_polyline(shown, hint, 2.0)
 
 
-func _partial(points: PackedVector2Array, amount: float) -> PackedVector2Array:
+static func _partial(points: PackedVector2Array, amount: float) -> PackedVector2Array:
 	if amount >= 1.0:
 		return points
 	var total: float = 0.0
@@ -1003,7 +1131,7 @@ func _dashed_poly(points: PackedVector2Array, colour: Color, width: float) -> vo
 		MartialChartNode.dashed(self, points[i], points[i + 1], colour, width, 5.0, 4.0)
 
 
-func _point_along(points: PackedVector2Array, t: float) -> Vector2:
+static func _point_along(points: PackedVector2Array, t: float) -> Vector2:
 	var total: float = 0.0
 	for i: int in range(points.size() - 1):
 		total += points[i].distance_to(points[i + 1])

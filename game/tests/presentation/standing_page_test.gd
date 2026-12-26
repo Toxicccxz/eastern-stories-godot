@@ -38,6 +38,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_names(tree, host)
 	await _test_long_names(tree, host)
 	await _test_moving(tree, page, state)
+	page.hide()
+	await _test_dealings(tree, host)
 	host.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -401,3 +403,78 @@ func _test_moving(tree: SceneTree, page: StandingPage, state: CharacterState) ->
 	page.show()
 	await _settle(tree)
 	_check(not page.is_processing() and page.banners[0].unrolled == 1.0 and page.banners[0].swing == 0.0, "the feel off again: still")
+
+
+## The menu shows the page before asking it for the current lines.
+func _turn_to(stack: MenuMotion, page: StandingPage, state: CharacterState) -> void:
+	stack.begin_turn()
+	page.show()
+	page.fill(_test_of(state), state)
+	stack.finish_turn(MenuMotion.TURN_SECONDS)
+
+
+func _quiet(page: StandingPage) -> bool:
+	return page.banners.all(func(item: StandingBanner) -> bool: return item.stitch == 1.0)
+
+
+func _test_dealings(tree: SceneTree, host: Control) -> void:
+	TestFeel.use()
+	var stack := MenuMotion.new()
+	stack.size = OWNER_PAGE
+	host.add_child(stack)
+	var page := StandingPage.new()
+	page.hide()
+	stack.add_child(page)
+	var state: CharacterState = _known()
+	state.marks.erase("陈显祖作了证")
+	page.remember(_test_of(state), state)
+	_check(page.banners.is_empty(), "loading the journey hangs no banners in advance")
+	_turn_to(stack, page, state)
+	await _settle(tree, 18)
+	_check(page.banners.size() == 4 and _quiet(page), "a loaded player's old dealings stay quiet")
+	page.hide()
+	state.marks["陈显祖作了证"] = 1
+	state.marks["安妮儿说了等"] = 1
+	_turn_to(stack, page, state)
+	await _settle(tree, 3)
+	_check(page.banner(&"court").stitch == 0.0, "no flutter during a quick pass over the tab")
+	page.hide()
+	_check(_quiet(page) and not page.is_processing(), "no embroidery runs out of sight")
+	_turn_to(stack, page, state)
+	await _settle(tree, 16)
+	var changed: StandingBanner = page.banner(&"court")
+	var added: StandingBanner = page.banner(&"dongfang")
+	_check(changed.stitch > 0.0 and changed.stitch < 1.0 and added.stitch == changed.stitch, "a new sentence and a new tie both stitch once the tab settles")
+	_check(page.banner(&"fonxan").stitch == 1.0 and page.banner(&"zhenyuan").stitch == 1.0 and page.banner(&"niling").stitch == 1.0 and page.banner(&"maoshan") == null, "no change to other houses, including an unknown one")
+	var before: float = changed.stitch
+	var target: Rect2 = changed.get_rect()
+	changed.grab_focus()
+	_check(page.chosen() == &"court" and page.verdict.sentences().size() == 2 and (page.verdict.lines.get_child(1) as Control).modulate.a == 1.0, "the new sentence can be read immediately")
+	added.grab_focus()
+	changed.grab_focus()
+	page.fill(_test_of(state), state)
+	await _settle(tree, 6)
+	_check(changed.has_focus() and changed.get_rect() == target and changed.stitch > before, "crossing the beam and refreshing neither move the target nor restart the thread")
+	await _settle(tree, 60)
+	_check(_quiet(page), "the thread fades")
+	page.hide()
+	_turn_to(stack, page, state)
+	_check(_quiet(page), "no second flutter on return")
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("eo" if locale == "en" else "en")
+	state.seen_npcs["native.npc.assembly_liu_chunfeng"] = 1
+	page.fill(_test_of(state), state)
+	_check(page.shows_face(&"fonxan") and _quiet(page), "a change of language and a new face leave the dealings alone")
+	TranslationServer.set_locale(locale)
+	page.fill(_test_of(state), state)
+	state.family.family_id = &"family.fonxan_north"
+	page.fill(_test_of(state), state)
+	await _settle(tree, 16)
+	_check(page.banner(&"fonxan").stitch > 0.0 and page.banner(&"fonxan").stitch < 1.0, "a different verdict with the same sentence count")
+	page.hide()
+	_check(_quiet(page), "leaving ends even a running flutter")
+	TestFeel.restore()
+	state.marks["守馆办完了"] = 1
+	_turn_to(stack, page, state)
+	_check(_quiet(page) and not page.is_processing() and page.shown_text().contains("是你清的。"), "feel off: new words, flags still")
+	stack.free()

@@ -99,6 +99,8 @@ func _test_pictures() -> void:
 		_check((road.at == Vector2.INF or pictures.layer(road.file) != null) and road.line.size() >= 2, "%s has its layer and its line" % road.file)
 		if road.stub_a != Vector2.INF:
 			_check(pictures.layer(road.file + "_a") != null, "%s has its stub" % road.file)
+		if road.stub_b != Vector2.INF:
+			_check(pictures.layer(road.file + "_b") != null, "%s has its reverse stub" % road.file)
 		var joined: bool = false
 		for portal: PortalDefinition in catalog.portals():
 			var ends: Array[StringName] = [catalog.atlas().home_of(catalog, portal.source_map_id), catalog.atlas().home_of(catalog, portal.destination_map_id)]
@@ -126,16 +128,50 @@ func _test_relief() -> void:
 		last_lift = lift
 		var rect := Rect2(pictures.corner(id, at), pictures.texture(id).get_size())
 		_check(rect.has_point(middle) and pictures.below(id) > 0.0, "%s has its focus and label on the raised model" % id)
-	var road: AtlasPictures.Road = pictures.road_between(&"temple.mountain", &"temple.grounds")
-	_check(road != null and road.at != Vector2.INF, "the last climb remains visible")
-	if road == null or road.line.is_empty():
-		return
-	for id: StringName in [&"temple.mountain", &"temple.grounds"]:
-		var other: StringName = road.b if road.a == id else road.a
-		var pin: Vector2 = pictures.pin(id, "door:" + String(other))
-		var door: Vector2 = pictures.corner(id, table.cell(id).at) + pin
-		var end: Vector2 = road.line[0] if road.a == id else road.line[-1]
-		_check(door.distance_to(end) < 16.0, "%s: uphill route meets the gate (%s vs %s)" % [id, door, end])
+	for id: StringName in [
+		&"goathill.mountain", &"goathill.caverns", &"waterfog.mountain", &"waterfog.terrace",
+		&"oldpine.outdoor", &"oldpine.south_slope", &"cloud.outdoor", &"green.village",
+		&"green.mountain", &"green.maze", &"canyon.clifftop", &"canyon.pass",
+		&"guanbei.gorge", &"niling.slope", &"niling.backhill",
+	]:
+		var at: Vector2 = table.cell(id).at
+		var rect := Rect2(Vector2.ZERO, pictures.texture(id).get_size())
+		_check(pictures.on_terrain(id) and rect.has_point(pictures.middle(id, at) - pictures.corner(id, at)), "%s has an inset miniature" % id)
+		_check(is_finite(pictures.below(id)) and pictures.below(id) > 0.0, "%s has a visible label below its paths" % id)
+		for zone: ZoneDefinition in GameContent.catalog().zones_for_map(id):
+			var pin := pictures.pin(id, "zone:" + String(zone.zone_id))
+			_check(rect.has_point(pin), "%s: zone outside its miniature at %s" % [zone.zone_id, pin])
+	for pair: Array in [
+		[&"temple.mountain", &"temple.grounds"], [&"waterfog.mountain", &"waterfog.terrace"],
+		[&"goathill.mountain", &"goathill.caverns"], [&"oldpine.outdoor", &"oldpine.south_slope"],
+		[&"snow.outdoor", &"cloud.outdoor"], [&"green.village", &"green.mountain"],
+		[&"green.mountain", &"green.maze"],
+		[&"canyon.pass", &"guanbei.gorge"], [&"snow.highway", &"canyon.clifftop"],
+	]:
+		var road: AtlasPictures.Road = pictures.road_between(pair[0], pair[1])
+		_check(road != null and road.at != Vector2.INF, "visible road between %s" % [pair])
+		if road == null or road.line.is_empty():
+			continue
+		for id: StringName in pair:
+			var other: StringName = road.b if road.a == id else road.a
+			var pin: Vector2 = pictures.pin(id, "door:" + String(other))
+			var door: Vector2 = pictures.corner(id, table.cell(id).at) + pin
+			var end: Vector2 = road.line[0] if road.a == id else road.line[-1]
+			_check(door.distance_to(end) < 16.0, "%s: route meets the gate (%s vs %s)" % [id, door, end])
+	_check(pictures.road_between(&"canyon.clifftop", &"canyon.pass") == null, "the iron chain is not an ordinary road")
+	# The river must not divert these roads under the neighbouring miniatures.
+	for pair: Array in [
+		[&"cloud.outdoor", &"latemoon.manor"], [&"oldpine.outdoor", &"oldpine.south_slope"],
+		[&"oldpine.south_slope", &"choyin.town"],
+	]:
+		var road := pictures.road_between(pair[0], pair[1])
+		if road == null or road.line.size() < 2:
+			_check(false, "missing route %s" % [pair])
+			continue
+		var length: float = 0.0
+		for i: int in range(1, road.line.size()):
+			length += road.line[i - 1].distance_to(road.line[i])
+		_check(length < 2.0 * road.line[0].distance_to(road.line[-1]), "%s detours around the river (%s px)" % [pair, length])
 
 
 func _test_knowing() -> void:
@@ -202,6 +238,10 @@ func _test_stubs(tree: SceneTree, session: WorldSessionController) -> void:
 		shown.append((sprite as Sprite2D).texture.resource_path)
 	_check(road != null and not shown.has(AtlasPictures.DIRECTORY + road.file + "_a.png") and not shown.has(AtlasPictures.DIRECTORY + road.file + "_b.png"), "no stub towards what the player has no road to: %s" % [shown])
 	_check(page._way.is_empty() or page._way_length > 0.0, "a way has a length")
+	page.fill(_player(["niling.slope", "niling.backhill"]), &"niling.slope", &"")
+	_check(page._sprites[&"niling.backhill"].visible, "the back hill appears after discovery")
+	page.fill(state, &"niling.slope", &"")
+	_check(not page._sprites[&"niling.backhill"].visible and not page.cell_buttons.has(&"niling.backhill"), "an earlier save still hides the back hill and its label")
 	page.fill(_player(["snow.outdoor", "snow.highway"]), &"snow.outdoor", &"")
 	_check(page._sprites[&"snow.highway"].visible and page._sprites[&"snow.highway"].get_parent() == page._relief, "walked highway shares the terrain lighting")
 	page.fill(_player(["snow.outdoor"]), &"snow.outdoor", &"")

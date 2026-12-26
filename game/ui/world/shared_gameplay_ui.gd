@@ -601,6 +601,12 @@ func _notification(what: int) -> void:
 func configure(player: WorldPlayerRuntimeType) -> bool:
 	if player == null or not player.is_valid():
 		return false
+	# Start from what this character brings into the world, including a restored game.
+	# A first visit to a page may already have news. None of these bookmarks are saved.
+	if player != _player and _session != null:
+		quest_page.remember(player.state)
+		standing_page.remember(_session.quest_condition_test(), player.state)
+		codex_page.remember(player.state)
 	_player = player
 	selection.set_selected_target(null)
 	selection.refresh_live_state()

@@ -109,7 +109,29 @@ static func bar(scroll: ScrollContainer) -> void:
 		vertical.add_theme_stylebox_override(style, Art.box(RED, FADE, 1, 3))
 
 
-static func rule(c: Control) -> void:
+## A silk bookmark in the right margin of the tab and its directory row.
+static func ribbon(c: Button) -> void:
+	var x := c.size.x - 7.0
+	var tail := PackedVector2Array([Vector2(x - 4, 1), Vector2(x + 4, 1), Vector2(x + 4, 19), Vector2(x, 15), Vector2(x - 4, 19)])
+	c.draw_colored_polygon(tail, RED)
+	c.draw_polyline(tail, GOLD, 1.0, true)
+	Ink.diamond(c, Vector2(x, 8), 3, PAPER)
+
+
+static func rule(c: Control, progress: float) -> void:
 	Art.line(c, 3, 4, c.size.x - 7, RIM)
 	c.draw_rect(Rect2(0, 3, 78, 3), RED)
 	Ink.diamond(c, Vector2(80, 4), 5, RED)
+	if progress >= 1.0 or c.size.x < 40:
+		return
+	# A narrow gilt scroll opens below the heading, leaving the text and seal clear.
+	var alpha := smoothstep(0.0, 0.10, progress) * (1.0 - smoothstep(0.63, 1.0, progress))
+	var end := 12 + (c.size.x - 18) * (1.0 - pow(1.0 - progress, 3))
+	c.draw_rect(Rect2(5, 0, end - 5, 9), Color(RED, alpha))
+	c.draw_rect(Rect2(5, 2, end - 5, 5), Color(GOLD, alpha))
+	for x: int in range(17, int(end) - 5, 18):
+		Ink.diamond(c, Vector2(x, 4), 3, Color(PAPER, alpha))
+	for x: float in [5.0, end]:
+		c.draw_rect(Rect2(x - 3, -5, 6, 19), Color(BROWN, alpha))
+		c.draw_rect(Rect2(x - 2, -3, 4, 15), Color(GOLD, alpha))
+		c.draw_rect(Rect2(x, 0, 1, 9), Color(PAPER, alpha))

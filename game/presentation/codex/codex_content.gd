@@ -35,6 +35,8 @@ class Entry:
 	## The heading it is listed under ("" none: the section is one list).
 	var group: String = ""
 	var paragraphs: Array[Paragraph] = []
+	## Stable IDs for the bookmark, independent of language and how often a move was seen.
+	var read_moves: Array[StringName] = []
 
 	func _init(p_key: String, p_title: String) -> void:
 		key = p_key
@@ -51,18 +53,20 @@ class Entry:
 		return "\n".join(lines)
 
 
-static func entries(section: int, state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+## Unopened chapters need just the keys and recognised moves. Use exactly the
+## same discovery rules, without laying out articles or making pictures for them.
+static func entries(section: int, state: CharacterState, catalog: ContentCatalog, index_only: bool = false) -> Array[Entry]:
 	match section:
 		Section.LORE:
 			return _lore(catalog)
 		Section.ARTS:
-			return _arts(state, catalog)
+			return _arts(state, catalog, index_only)
 		Section.ITEMS:
-			return _items(state, catalog)
+			return _items(state, catalog, index_only)
 		Section.FAMILIES:
-			return _families(state, catalog)
+			return _families(state, catalog, index_only)
 		Section.PEOPLE:
-			return _people(state, catalog)
+			return _people(state, catalog, index_only)
 	return []
 
 
@@ -102,7 +106,7 @@ static func _tips_review(catalog: ContentCatalog) -> Entry:
 
 
 ## Basic skills first, then the others, each by name as authored.
-static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+static func _arts(state: CharacterState, catalog: ContentCatalog, index_only: bool) -> Array[Entry]:
 	var result: Array[Entry] = []
 	if state == null:
 		return result
@@ -114,6 +118,9 @@ static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry
 	skills.sort_custom(func(a: SkillDefinition, b: SkillDefinition) -> bool:
 		return a.display_name < b.display_name if a.kind == b.kind else a.kind == SkillDefinition.Kind.BASIC)
 	for skill: SkillDefinition in skills:
+		if index_only:
+			result.append(Entry.new(String(skill.skill_id), ""))
+			continue
 		var entry := Entry.new(String(skill.skill_id), _t(skill.display_name))
 		if not skill.summary.is_empty():
 			entry.add(_t(skill.summary))
@@ -136,7 +143,7 @@ static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry
 			entry.add(_t("运功：{functions}").format({"functions": _t("、").join(functions)}))
 		entry.add(_t("你的等级：{level}").format({"level": state.skills.raw_level(skill.skill_id)}), Paragraph.Kind.NOTE)
 		result.append(entry)
-	result.append_array(_schools_seen(state, catalog))
+	result.append_array(_schools_seen(state, catalog, index_only))
 	return result
 
 
@@ -149,13 +156,17 @@ static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry
 ## lesson's verdict), and the beat habits read of the NPCs who fight with it. Nothing unmet
 ## is listed, and no count of what is left. The race's and the weapons' moves and the beasts'
 ## verbs count as schools here.
-static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+static func _schools_seen(state: CharacterState, catalog: ContentCatalog, index_only: bool = false) -> Array[Entry]:
 	var result: Array[Entry] = []
 	if state == null or catalog == null or catalog.pacing().decision_rules().recognise_after <= 0:
 		return result
 	var rules: CombatDecisionRules = catalog.pacing().decision_rules()
+	var reader := MoveRecognition.Reader.new(state, rules, catalog)
 	for rung: SparLadder.Rung in catalog.ladder.rungs:
 		if state.marks.has(rung.victory()):
+			if index_only:
+				result.append(Entry.new(rung.victory(), ""))
+				continue
 			var name: String = _t(catalog.npc(rung.opponents[0]).display_name)
 			var page := Entry.new(rung.victory(), ShownText.of(_t("较技 · {npc}").format({"npc": name})))
 			page.add(_t(rung.line))
@@ -182,15 +193,20 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 		var watched: bool = false
 		var lines: Array[String] = []
 		var met: Array[CombatActionDefinition] = []
+		var read_moves: Array[StringName] = []
 		var known_all: bool = true
 		for action: CombatActionDefinition in set.actions():
 			var seen: int = MoveRecognition.times_seen(state, action.action_id)
-			var own: bool = MoveRecognition.is_own(state, action, catalog)
+			var own: bool = reader.is_own(action.action_id)
 			if seen <= 0 and not own:
 				continue
 			watched = true
+			var known: bool = reader.recognised(action)
+			if known:
+				read_moves.append(action.action_id)
+			if index_only:
+				continue
 			met.append(action)
-			var known: bool = MoveRecognition.recognised(state, action, rules, catalog)
 			known_all = known_all and known
 			# Its name in the shown language (a 「」 name is taken from its text there: BattleNarrator).
 			var name: String = BattleNarrator.shown_move_name(action)
@@ -205,13 +221,20 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 			if seen > 0:
 				parts.append(_t("见过 {n} 次").format({"n": seen}))
 			lines.append(_t(" · ").join(parts))
-		var told: Array[String] = _school_told(state, catalog, skill, skill_id)
+		var told: Array[String] = []
+		if not index_only or not watched:
+			told = _school_told(state, catalog, skill, skill_id)
 		if not watched and told.is_empty():
 			continue
-		var entry := Entry.new(school[0], _t("见识录 · {school}").format({"school": _t(school[1])}))
+		var entry := Entry.new(school[0], "")
+		entry.read_moves = read_moves
+		result.append(entry)
+		if index_only:
+			continue
+		entry.title = _t("见识录 · {school}").format({"school": _t(school[1])})
 		if watched:
 			entry.add(_t("看熟一招（见过 {n} 次）就认得它的快、重、虚、守和破绽；自家门派的招一学就认得。").format({"n": rules.recognise_after}) if not known_all else _t("这一路的招你都认得。"))
-		if skill != null and skill.skeleton != null and not skill.skeleton.style_line.is_empty() and MoveRecognition.style_known(state, skill, rules, catalog):
+		if skill != null and skill.skeleton != null and not skill.skeleton.style_line.is_empty() and reader.style_known(skill):
 			# TRANSLATORS: a school's way on its 见识录 entry: {word} the style word (候隙), {line} the way in one sentence.
 			entry.add(_t("打法 · {word}：{line}").format({"word": _t(skill.skeleton.style_word), "line": _t(skill.skeleton.style_line)}), Paragraph.Kind.HEADING)
 		if watched:
@@ -219,7 +242,6 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 			entry.paragraphs[-1].pieces = _seen_pieces(met, state, catalog, BattlePictures.shared().basic_of(skill) if skill != null else skill_id)
 		for line: String in told:
 			entry.add(line, Paragraph.Kind.NOTE)
-		result.append(entry)
 	return result
 
 
@@ -286,13 +308,16 @@ static func _school_told(state: CharacterState, catalog: ContentCatalog, skill: 
 
 
 ## In the order first carried.
-static func _items(state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+static func _items(state: CharacterState, catalog: ContentCatalog, index_only: bool) -> Array[Entry]:
 	var result: Array[Entry] = []
 	if state == null:
 		return result
 	for item_id: String in _in_order(state.known_items):
 		var content: ItemContentDefinition = catalog.item(StringName(item_id))
 		if content == null:
+			continue
+		if index_only:
+			result.append(Entry.new(item_id, ""))
 			continue
 		var entry := Entry.new(item_id, _t(content.display_name))
 		var description: String = content.shown_description().strip_edges()
@@ -305,7 +330,7 @@ static func _items(state: CharacterState, catalog: ContentCatalog) -> Array[Entr
 
 
 ## The player's own family first, then by when one of its people was first met.
-static func _families(state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+static func _families(state: CharacterState, catalog: ContentCatalog, index_only: bool) -> Array[Entry]:
 	var result: Array[Entry] = []
 	if state == null:
 		return result
@@ -323,8 +348,12 @@ static func _families(state: CharacterState, catalog: ContentCatalog) -> Array[E
 		if not members.has(family.family_id):
 			order.append(family.family_id)
 			members[family.family_id] = []
-		members[family.family_id].append(npc.short_name())
+		if not index_only:
+			members[family.family_id].append(npc.short_name())
 	for family_id: StringName in order:
+		if index_only:
+			result.append(Entry.new(String(family_id), ""))
+			continue
 		var family: FamilyDefinition = catalog.family(family_id)
 		var entry := Entry.new(String(family_id), _t(family.display_name))
 		if not family.intro.is_empty():
@@ -345,13 +374,16 @@ static func _families(state: CharacterState, catalog: ContentCatalog) -> Array[E
 
 
 ## In the order first met.
-static func _people(state: CharacterState, catalog: ContentCatalog) -> Array[Entry]:
+static func _people(state: CharacterState, catalog: ContentCatalog, index_only: bool) -> Array[Entry]:
 	var result: Array[Entry] = []
 	if state == null:
 		return result
 	for npc_id: String in _in_order(state.seen_npcs):
 		var npc: NpcDefinition = catalog.npc(StringName(npc_id))
 		if npc == null:
+			continue
+		if index_only:
+			result.append(Entry.new(npc_id, ""))
 			continue
 		var entry := Entry.new(npc_id, npc.short_name())
 		var description: String = _t(npc.description).strip_edges()

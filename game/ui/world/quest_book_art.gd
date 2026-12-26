@@ -1,5 +1,5 @@
 extends RefCounted
-## Stationary cloth and paper. Only the birds and the traveller's mark redraw each frame.
+## Cloth, paper and pen strokes on the travel book.
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const BROWN := Color("6b4428")
 const NIGHT := Color("2f1a10")
@@ -9,6 +9,36 @@ const TEA := Color("72502d")
 const BRASS := Color("b68b50")
 const GOLD := Color("e2bf79")
 const CIN := Color("a13421")
+
+
+static func fade(at: float) -> float:
+	return 1.0 - smoothstep(0.6, 1.0, at)
+
+
+static func tick(c: Control, pt: Vector2, at: float, tint: Color) -> void:
+	var start := pt + Vector2(-8, -1)
+	var turn := pt + Vector2(-2, 6)
+	var end := pt + Vector2(10, -8)
+	var ink := Color(tint, fade(at))
+	c.draw_line(start, start.lerp(turn, minf(at / 0.14, 1.0)), ink, 3.4, true)
+	if at > 0.14:
+		c.draw_line(turn, turn.lerp(end, minf((at - 0.14) / 0.28, 1.0)), ink, 2.5, true)
+
+
+## A single loop with a short overlap where the brush lifts off. Flatten the
+## shoulders of a wide loop to keep the first and last characters clear.
+static func circle(c: Control, pt: Vector2, radius: Vector2, at: float, tint: Color) -> void:
+	if at <= 0.0 or at >= 1.0:
+		return
+	var path := PackedVector2Array()
+	var end := minf(at * 2.5, 1.0)
+	for i: int in 49:
+		var angle := -1.1 + 6.85 * end * float(i) / 48.0
+		var p := Vector2.from_angle(angle)
+		if radius.x > 20:
+			p = p.sign() * Vector2(sqrt(absf(p.x)), sqrt(absf(p.y)))
+		path.append(pt + p * radius + Vector2(0, p.x * -1.5 + sin(angle * 2.7) * 0.8))
+	c.draw_polyline(path, Color(tint, fade(at)), 2.2, true)
 
 
 static func rule(c: Control, x: float, y: float, w: float, tint: Color) -> void:

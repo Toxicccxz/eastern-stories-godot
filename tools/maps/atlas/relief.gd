@@ -2,11 +2,21 @@ extends RefCounted
 
 ## One place built on the atlas terrain. Use the very same zone centroid as
 ## bake_atlas.gd, so the scene, the pins and the road ends have one origin.
-const PAVING := ["street", "path", "town_ground", "floor_yard", "floor_wood"]
+const PAVING := {
+	"street": "bfa981", "path": "ae7742", "town_ground": "bfa981",
+	"floor_yard": "e5e0c6", "floor_wood": "9c7449", "cave_floor": "514856",
+	"forest_floor": "89613a", "bridge": "baab89", "riverbank": "b3a47a",
+	"water": "307f89", "shallow_water": "509a93", "deep_water": "275b77",
+	"stone_clearing": "8e958a", "grass_clearing": "89a15d",
+}
 const TREES := {
 	"peach": ["bc4656", "ee8986", "e86472", "f7bbaa", "718932"],
 	"blossom": ["b72343", "e14b57", "e77668", "f5b38e", "b14927"],
 	"pine": ["124538", "1f5942", "28654a", "356f45", "124b43"],
+	"maple": ["ac2915", "df4114", "ff912d", "cc611e", "7c2e1a"],
+	"autumn": ["8a5625", "d39730", "a77532", "a34324", "617037"],
+	"willow": ["497e4b", "56862b", "819e32", "297052", "99a453"],
+	"bamboo": ["226051", "41722a", "398552", "799035", "789551"],
 }
 var parts: Array = []
 var anchor: Vector2
@@ -15,6 +25,10 @@ var level: float
 var bottom: float = -INF
 var _rise: float
 var _trees: String
+var _crag := Color.TRANSPARENT
+var _props: Array = []
+var _riverside: bool
+var _clearings: bool
 var _tiles: Dictionary[Vector2i, String] = {}
 var _buildings: Array = []
 var _mid := Vector2.ZERO
@@ -35,6 +49,10 @@ func _init(scene: String, pos: Vector2, style: Dictionary) -> void:
 	level = style["height"]
 	_rise = style.get("rise", 0.0)
 	_trees = style["trees"]
+	_riverside = style.get("riverside", false)
+	_clearings = style.get("clearings", false)
+	if style.has("crag"):
+		_crag = Color(style["crag"])
 	_rng.seed = scene.hash()
 	_noise.frequency = 0.08
 	var map: WorldMapController = load(scene).instantiate()
@@ -44,6 +62,12 @@ func _init(scene: String, pos: Vector2, style: Dictionary) -> void:
 	_mid /= zones.size()
 	var view := map.get_node("MapView") as WorldVoxelView
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(view.layout_path))
+	_props = config.get("props", [])
+	var furnishings := map.get_node_or_null("Furnishings")
+	if furnishings:
+		for item: Node2D in furnishings.get_children():
+			if item.has_meta("look"):
+				_props.append(VoxelMapGeometry.furnishing(item))
 	_buildings = config.get("buildings", [])
 	for building: Dictionary in _buildings:
 		var r: Array = building["rect"]
@@ -84,6 +108,8 @@ func sculpt(raw: PackedFloat32Array, flat: PackedByteArray, centre: Vector2, cou
 			var px: Vector2 = delta * VoxelMapGeometry.UNIT / scale + _mid
 			var cell := Vector2i((px / Vector2(_tile_size)).floor())
 			var tile: String = _tiles.get(cell * _tile_size + _tile_size / 2, "")
+			if _clearings and tile in ["rock", "grass"]:
+				tile = "stone_clearing" if tile == "rock" else "grass_clearing"
 			for building: Dictionary in _buildings:
 				var footprint: Rect2 = building["footprint"]
 				if footprint.grow(1.0).has_point(delta):
@@ -116,11 +142,15 @@ func sculpt(raw: PackedFloat32Array, flat: PackedByteArray, centre: Vector2, cou
 			continue
 		var kind: String = _kinds[idx]
 		if kind in PAVING or kind == "building":
-			flat[idx] = 1
+			# Keep the ferry's water open to the channel through the valley.
+			if not (_riverside and kind == "water"):
+				flat[idx] = 1
 			_paving.append(idx)
 		elif kind in ["shop_front", "wall_wood", "wall", "shutter", "blocked"]:
 			flat[idx] = 1
-		elif d >= 3.0 and _rng.randf() < (0.13 if d < 6.0 else 0.045) + n * 0.095:
+		elif _crag.a > 0.0 and kind in ["cliff", "rock"] and d < 6.5 + n * 5.0:
+			_kinds[idx] = "crag"
+		elif _trees != "none" and d >= 3.0 and _rng.randf() < (0.13 if d < 6.0 else 0.045) + n * 0.095:
 			_kinds[idx] = "tree"
 		else:
 			_kinds[idx] = "meadow"
@@ -137,25 +167,29 @@ func clear_view(raw: PackedFloat32Array, flat: PackedByteArray, count: int, bloc
 				raw[ahead] = minf(raw[ahead], y + 0.48 * d)
 
 
-func dress(ground: PackedFloat32Array, gap: PackedFloat32Array, block: float) -> void:
+func dress(ground: PackedFloat32Array, gap: PackedFloat32Array, block: float, water_level: float) -> void:
 	for idx: int in _sites:
 		var kind: String = _kinds[idx]
 		var p: Vector2 = anchor + _local[idx]
 		var y: float = ground[idx]
+		if y <= water_level:
+			continue
 		if kind in PAVING:
 			bottom = maxf(bottom, (_local[idx].x + _local[idx].y) * 0.4631 - y * 0.7557)
-			var stone := Color("bfa981")
-			if kind == "floor_yard":
-				stone = Color("e5e0c6")
-			elif kind == "path":
-				stone = Color("ae7742")
-			elif kind == "floor_wood":
-				stone = Color("9c7449")
+			var stone := Color(PAVING[kind])
 			_box(p, y - 0.85, block, 2.65, block, stone.darkened(_rng.randf_range(0.0, 0.15)))
+		elif kind == "crag" and gap[idx] > 3.0:
+			var h := maxf(0.6, roundf(_noise.get_noise_2dv(_local[idx]) * 6.0 + 4.0))
+			if _hides_paving(idx, ground, block):
+				h = 0.8
+			_box(p, y + h * 0.5 - 1.0, block, h + 2.0, block, _crag.lightened(_rng.randf_range(0.0, 0.16)))
 		elif kind == "tree" and gap[idx] > 5.0 and not _hides_paving(idx, ground, block):
 			_tree(p, y)
 	for building: Dictionary in _buildings:
 		_house(building)
+	for prop: Dictionary in _props:
+		if prop.has("at") and prop.get("atlas", true):
+			_landmark(prop, water_level)
 
 
 func _hides_paving(idx: int, ground: PackedFloat32Array, block: float) -> bool:
@@ -178,12 +212,115 @@ func _tree(p: Vector2, base: float) -> void:
 	if pine:
 		colour = Color(TREES["pine"][_rng.randi_range(0, 4)])
 	var s: float = _rng.randf_range(0.6, 1.12)
+	if not pine and _trees == "bamboo":
+		for i: int in 3:
+			var cane := p + Vector2(_rng.randfn(0, 0.8), _rng.randfn(0, 0.8))
+			var tall := s * _rng.randf_range(4.0, 8.0)
+			_box(cane, base + tall * 0.5, 0.38, tall, 0.38, Color("656c2d"))
+			_box(cane, base + tall, 1.5, 2.8, 1.5, colour.lightened(i * 0.07))
+		return
 	var h: float = (9.0 if pine else 5.4) * s
 	_box(p, base + h * 0.48, 0.8, h, 0.8, Color("613b2b"))
 	for i: int in 4:
 		var w: float = (5.6 - i * 1.18 if pine else 4.0 - i * 0.55) * s
 		var q := p + Vector2(_rng.randfn(0, 0.6), _rng.randfn(0, 0.6)) * s
 		_box(q, base + h * (0.53 + 0.17 * i), w, s * 1.85, w, colour.lightened(i * 0.065))
+
+
+## Keep a few silhouettes at atlas scale. Read both furnishings and non-blocking
+## props from the scene and paint them only on the explored place's layer.
+func _landmark(prop: Dictionary, water_level: float) -> void:
+	var local: Vector2 = (Vector2(prop["at"][0], prop["at"][1]) - _mid) * scale / VoxelMapGeometry.UNIT
+	var p: Vector2 = anchor + local
+	var y := height(local)
+	match prop["kind"]:
+		"sky_pillar":
+			var h: float = prop["height"] * 2.1
+			var ring: Dictionary = prop["paving_ring"]
+			for i: int in 32:
+				var q := p + Vector2.from_angle(i * TAU / 32.0) * float(ring["outer"]) * scale
+				_box(q, y + 0.6, 2.2, 0.55, 2.2, Color(ring["ochre"] if i % 4 == 0 else ring["jade"]))
+			_box(p, y + 1.0, 6.0, 2.0, 6.0, Color(ring["inset"]))
+			_box(p, y + h * 0.5, 3.1, h, 3.1, Color(prop["colors"][0]))
+			for t: float in [0.16, 0.86, 1.0]:
+				_box(p, y + t * h, 3.8, 0.9, 3.8, Color(prop["bands"]))
+		"pavilion_roof":
+			var roof := Color(String(prop["roof"]).get_slice(":", 0))
+			var size := Vector2(prop["size"][0], prop["size"][1]) * scale / VoxelMapGeometry.UNIT
+			if size.x < 7.0 and size.y < 7.0:
+				size *= 1.55
+			var h: float = prop["elevation"] * 1.7
+			for corner: Vector2 in [Vector2.ONE, -Vector2.ONE, Vector2(1,-1), Vector2(-1,1)]:
+				_box(p + corner * size * 0.42, y + h * 0.5 - 1.0, 0.68, h + 2.0, 0.68, Color(prop["timber"]))
+			_roof(p, size, y + h, roof, size.x >= size.y)
+			if prop.get("double", false):
+				_roof(p, size * 0.66, y + h + 3.3, roof, true)
+		"great_pine":
+			var h: float = prop["height"] * 1.7
+			_box(p, y + h * 0.46, 1.9, h, 1.9, Color("61341e"))
+			for i: int in 5:
+				var q := p + Vector2.from_angle(i * 2.4) * (4.0 - i * 0.7)
+				_box(q, y + h * (0.59 + i * 0.11), 7.6 - 0.5 * i, 3.0, 6.5, Color("114939").lightened(i * 0.052))
+		"stone_bridge":
+			var span: float = prop["size"][0] * scale / VoxelMapGeometry.UNIT
+			var half: float = prop["size"][1] * scale / VoxelMapGeometry.UNIT * 0.5
+			for i: int in range(-5, 6):
+				var q := p + Vector2(i * 0.1 * span, 0)
+				var top := y + 2.4 - i * i * 0.07
+				_box(q, top - 1.1, span * 0.11, 2.2, 2.0 * half, Color(prop["colors"][absi(i) % 4]))
+				for side: float in [-half, half]:
+					_box(q + Vector2(0, side), top + 0.5, span * 0.11, 1.1, 0.44, Color(prop["voussoir"]))
+		"waterfall":
+			var h: float = prop["top"] * 1.55
+			for i: int in range(-5, 6):
+				var high := h * (1.04 - 0.022 * i * i) + sin(i * 1.5) * 1.3
+				var base := p + Vector2(i * 1.6, -3.3 + absf(i) * 0.4)
+				_box(base, y + high * 0.5 - 1.0, 1.7, high + 2.0, 6.0, Color("455753").lightened(0.05 * cos(i)))
+				_box(base, y + high, 1.7, 1.0, 5.8, Color("486741"))
+			for i: int in 5:
+				var q := p + Vector2(i - 2, 0.8)
+				_box(q, y + h * 0.5, 1.1, h, 1.6, Color("72c2c3") if i % 2 else Color("d2f0e3"))
+				_box(q + Vector2.DOWN, y + 1.15, 1.3, 1.0, 1.4 + sin(i), Color("cfeee5"))
+			_box(p + Vector2(0, 3), y + 0.5, 7, 0.8, 6, Color("51a9a3"))
+		"cave_mouth":
+			var h: float = prop["height"] * 2.3
+			for i: int in range(-3, 4):
+				var tall := h + 4.0 - absf(i) * 1.1
+				_box(p + Vector2(i * 1.5, 0), y + tall * 0.5, 1.55, tall, 3.4, _crag.lightened(0.16))
+			_box(p + Vector2(0, 1.8), y + h * 0.5, 4.0, h, 0.9, Color("231e27"))
+		"pool":
+			_box(p, y + 0.65, 5.0, 0.6, 3.8, Color("459c9d"))
+		"stalagmites":
+			var h: float = prop["height"] * 3.6
+			for i: int in 3:
+				var q := p + Vector2(i * 1.8 - 1.8, sin(i * 2.0))
+				var tip := h * (1.0 - absi(i - 1) * 0.36)
+				_box(q, y + tip * 0.4, 1.8, tip * 0.8, 1.8, Color(prop["colors"][1]))
+				_box(q, y + tip * 0.9, 1.0, tip * 0.2, 1.0, Color(prop["colors"][2]))
+		"standing_rock":
+			if _crag.a > 0.0:
+				var h: float = prop["height"] * 2.8
+				_box(p, y + h * 0.5, 3.5, h, 3.0, _crag)
+				_box(p + Vector2(0.4, 0.0), y + h, 2.6, 1.6, 2.6, _crag.lightened(0.22))
+		"iron_chain":
+			_box(p, y + 1.5, 3.2, 5.0, 3.2, Color("77452f"))
+			for i: int in 6:
+				_box(p + Vector2(1.0, i * 0.62), y + 3.6 - i * 0.5, 0.8, 1.0, 0.8, Color("272435") if i % 2 else Color("979898"))
+		"jetty":
+			_box(p, y + 0.92, 5.0, 1.0, 6.0, Color("96643c"))
+		"ferry", "skiff":
+			var ferry: bool = prop["kind"] == "ferry"
+			var hull := Vector2(3.7, 9.5) if ferry else Vector2(6.0, 2.2)
+			_box(p, water_level + 0.9, hull.x, 1.9, hull.y, Color(prop["colors"][0]))
+			if ferry:
+				_box(p, water_level + 2.8, 3.3, 2.0, 4.2, Color(prop["canopy"][0]))
+			else:
+				_box(p + Vector2(2, 0), water_level + 2.6, 0.8, 1.5, 0.8, Color("ff9539"))
+		"notice_post":
+			if prop.has("trigram"):
+				_box(p, y + 1.7, 0.9, 4.0, 0.9, Color("583c29"))
+				_box(p, y + 3.0, 3.3, 2.0, 0.8, Color(prop["paper"]))
+				_box(p, y + 4.3, 4.1, 0.7, 1.6, Color(prop["colors"][2]))
 
 
 ## Simplify each real footprint to plaster, timber, windows and curved tiled eaves.
@@ -194,14 +331,30 @@ func _house(b: Dictionary) -> void:
 	var p: Vector2 = anchor + local
 	var base: float = height(local)
 	var h: float = b.get("height", 3.0) * 1.65
+	var wall := Color(b["wall"] if b.has("wall") else b["brick"][0])
+	if b.get("construction") == "iron_bars":
+		for side: float in [-1.0, 1.0]:
+			_box(p + Vector2(0, side * size.y * 0.5), base + 1.0, size.x, 2.0, 0.6, wall)
+		return
 	var roof := Color(String(b["roof"]).get_slice(":", 0))
-	var wall := Color(String(b["wall"]).get_slice(":", 0))
-	if b.has("gate") and size.x > 2.5 * size.y:
+	if b.get("construction") == "cloth":
+		_box(p, base + h * 0.4, size.x, h * 0.8, size.y, wall)
+		for i: int in 4:
+			_box(p, base + h * 0.8 + i * 0.72, size.x + 0.5, 0.8, size.y * (1.0 - 0.24 * i), roof.lightened(i * 0.06))
+	elif b.get("gatehouse", false):
+		var along_x: bool = size.x >= size.y
+		var axis := Vector2.RIGHT if along_x else Vector2.DOWN
+		for side: float in [-1.0, 1.0]:
+			var pier := size - axis * size * 0.64
+			_box(p + axis * side * size * 0.32, base + h * 0.35 - 1.0, pier.x, h * 0.7 + 2.0, pier.y, wall)
+		_box(p, base + h * 0.8, size.x, h * 0.4, size.y, wall.lightened(0.08))
+		_roof(p, size, base + h, roof, along_x)
+	elif b.has("gate") and size.x > 2.5 * size.y:
 		for side: float in [-1.0, 1.0]:
 			var wing := p + Vector2(side * size.x * 0.34, 0)
 			_box(wing, base + h * 0.4 - 1.0, size.x * 0.32, h * 0.8 + 2.0, size.y, wall)
 			_box(wing, base + h * 0.8, size.x * 0.34, 0.8, size.y + 1.0, roof)
-			_box(p + Vector2(side * size.x * 0.14, 0), base + h * 0.65, 1.3, h * 1.3, size.y, Color(b["posts"]))
+			_box(p + Vector2(side * size.x * 0.14, 0), base + h * 0.65, 1.3, h * 1.3, size.y, Color(b.get("posts", b.get("timber", "853e24"))))
 		_box(p, base + h * 1.2, size.x * 0.4, 1.5, size.y, Color(b["timber"]))
 		_roof(p, Vector2(size.x * 0.4, size.y), base + h * 1.4, roof, true)
 	elif size.x > 20.0 and size.y > 20.0:

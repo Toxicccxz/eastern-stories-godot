@@ -9,6 +9,8 @@ extends Control
 
 signal picked(house: FactionDefinition)
 
+const Ink := preload("res://ui/common/new_game_ink.gd")
+const STITCH_SECONDS: float = 0.88
 ## The cloth starts this far under the control's top (cords and rod above it).
 const ROD: float = 10.0
 const TAIL: float = 22.0
@@ -45,6 +47,8 @@ var swing: float = 0.0:
 	set(value):
 		swing = value
 		queue_redraw()
+## A changed house: the two gold threads running down the hems, 0 waiting, 1 gone.
+var stitch: float = 1.0
 var _cloth := Color.WHITE
 var _hovered: bool = false
 
@@ -193,6 +197,26 @@ func _name_room(text: String) -> float:
 	return _name_to(high) - _name_from() - (_name_size() + NAME_GAP) * text.length()
 
 
+## Flutter twice as the thread runs down. Limit the travel at the foot of a long
+## banner to the gap to its neighbour. Only the drawing moves, never its target.
+func flutter(seconds: float) -> float:
+	stitch = minf(1.0, stitch + seconds / STITCH_SECONDS)
+	var reach: float = minf(0.09, 9.0 / (ROD + high + LIT_DROP))
+	return sin(stitch * TAU * 2.0) * (1.0 - stitch) * reach
+
+
+func _embroidery(half: float, hem: float) -> void:
+	var strength: float = smoothstep(0.0, 0.12, stitch) * (1.0 - smoothstep(0.58, 1.0, stitch))
+	var gold := Color(UiPalette.LANTERN, strength)
+	var from_y: float = ROD + 5.0
+	var to_y: float = lerpf(from_y, hem - 3.0, ease(minf(stitch / 0.62, 1.0), 0.68))
+	for x: float in [-half + 3.0, half - 3.0]:
+		var point := Vector2(x, to_y)
+		draw_line(Vector2(x, from_y), point, gold, 2.0)
+		Ink.diamond(self, point, 3.5, Color(UiPalette.BUTTON_LIT, strength))
+	draw_arc(_disc(), _radius() + 2.0, 0.0, TAU, 40, gold, 2.5, true)
+
+
 func _draw() -> void:
 	if house == null or size.x < 8.0:
 		return
@@ -235,6 +259,8 @@ func _draw() -> void:
 		var px: int = GameTheme.brush_size(int(radius * (1.35 if word.length() <= 1 else 0.9)))
 		var room: Vector2 = brush.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 		draw_string(brush, Vector2(disc.x - room.x * 0.5, disc.y - (brush.get_ascent(px) + brush.get_descent(px)) * 0.5 + brush.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.GOLD if _secret() else _cloth.darkened(0.25))
+		if stitch > 0.0 and stitch < 1.0:
+			_embroidery(half, ROD + length - tail)
 	# The name down the cloth: square characters one under the other, letters on their side.
 	var text: String = shown_name()
 	var font: Font = get_theme_default_font()

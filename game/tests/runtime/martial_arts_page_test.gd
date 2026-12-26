@@ -38,6 +38,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_sword_route(tree)
 	_test_self_learn_and_study()
 	_test_looks()
+	_test_activation()
 	_test_availability()
 	# Continue is ES2's login: race/human.c adds max_force 50 / 4 to max kee. With that
 	# applied first, the round trip is exact.
@@ -86,6 +87,7 @@ func _test_force_route(tree: SceneTree) -> void:
 	_hud.open_martial_arts()
 	_check(_page.buttons.has("enable:force:fonxanforce") and not TestArts.practice(_page, &"fonxanforce").visible, "激发封山派内功 offered, nothing to practise yet")
 	_page.buttons["enable:force:fonxanforce"].pressed.emit()
+	_check(not is_instance_valid(_page.chart_view._activation), "the feel off: even a successful activation draws no trail")
 	_check(_state.skills.mapped_skill(&"force") == &"fonxanforce" and _state.recovery.inner_force.current == 0, "enable force fonxanforce empties force")
 	_check(_last() == ["Ok.", "你改用另一种内功，内力必须重新锻炼。"], "enable.c's lines " + str(_last()))
 	_check(not _page.buttons.has("enable:force:fonxanforce") and _page.buttons.has("disable:force"), "the enabled skill is not offered again (it would empty force)")
@@ -286,6 +288,59 @@ func _test_looks() -> void:
 	_page.look_buttons[before].pressed.emit()
 	_hud.dismiss_current_panel()
 	_check(_page._scroll._turn == null and is_equal_approx(_page.card_scroll.modulate.a, 1.0), "leaving during a turn leaves no dimmed card behind")
+
+
+## TEST-ONLY: a second school in the sword column, with a higher level, so
+## 封山剑法 is not the first blossom. Restore the player's actual skills afterwards.
+func _test_activation() -> void:
+	var saved: CharacterSkillState = _state.skills
+	_state.skills = saved.copy()
+	_state.skills.set_raw_level(&"scratching", 20)
+	_state.skills.unmap_skill(&"sword")
+	var style_before: int = MartialChartPreference.style
+	var compact: bool = _page.compact()
+	var view: MartialChartView = _page.chart_view
+	TestFeel.use()
+	_hud.open_martial_arts()
+	_page.set_compact(false)
+	_page.finish_opening()
+	_page._choose("skill:fonxansword")
+	_check(not is_instance_valid(view._activation) and view._effects.is_empty(), "opening the page with an existing mapping and choosing a skill do not celebrate it")
+	_page._act("enable:sword:force")
+	_check(not is_instance_valid(view._activation), "a refused mapping has no trail")
+	for look: int in [MartialChartPreference.Value.SCROLL, MartialChartPreference.Value.MERIDIAN, MartialChartPreference.Value.PLUM]:
+		_page.look_buttons[look].pressed.emit()
+		for use: String in ["skill:sword", "skill:parry"]:
+			var path: PackedVector2Array = view._activation_path("skill:fonxansword", use)
+			_check(path.size() > 2 and path[0] == view.glyph_at("skill:fonxansword") and path[-1] == view.glyph_at(use), "look %d: the path lands at %s even across columns" % [look, use])
+			if look == MartialChartPreference.Value.PLUM and use == "skill:sword":
+				_check(path.has(view.glyph_at("skill:scratching")), "the full plum branch runs through the earlier blossom")
+	_page.buttons["enable:sword:fonxansword"].pressed.emit()
+	var first: MartialChartView.Activation = view._activation
+	_check(is_instance_valid(first), "enabling an idle use starts the flow")
+	_page.refresh()
+	_page._act("enable:sword:fonxansword")
+	_check(view._activation == first, "refresh and enabling the same skill do not restart it")
+	_page._choose("skill:scratching")
+	_page.buttons["enable:sword:scratching"].pressed.emit()
+	_check(is_instance_valid(view._activation) and view._activation != first and _state.skills.mapped_skill(&"sword") == &"scratching", "switching the mapping replaces the old trail")
+	_page.buttons["disable:sword"].pressed.emit()
+	_check(view._activation == null, "disabling stops the flow")
+	_page.set_compact(true)
+	_state.skills.set_raw_level(&"scratching", 21)
+	_page.refresh()
+	_check(not view._effects.is_empty(), "a real level increase still lights the tree")
+	_page.open_sheet()
+	_check(view._effects.is_empty(), "the sheet ends the old rising level instead of freezing it until Back")
+	_page.buttons["enable:sword:scratching"].pressed.emit()
+	_check(is_instance_valid(view._activation) and view._activation.get_parent() == _page.buttons["disable:sword"], "on the sheet the new use lights where it was pressed")
+	_page.step_back()
+	_page.look_buttons[style_before].pressed.emit()
+	_hud.dismiss_current_panel()
+	_check(view._activation == null, "leaving the page clears the effect")
+	_page.set_compact(compact)
+	_state.skills = saved
+	TestFeel.restore()
 
 
 func _test_availability() -> void:

@@ -26,6 +26,7 @@ const STORIES: String = "chains"
 const ACTIVE: String = "active"
 const INDEX_WIDTH: float = 239.0
 const ROW_HEIGHT: float = 42.0
+const NOTE_SECONDS: float = 0.76
 ## A row whose name takes two lines (a long language).
 const ROW_HEIGHT_TWO: float = 58.0
 
@@ -46,6 +47,9 @@ class Item:
 	var view: StoryQuestLog.Shown
 	var chain: JournalLog.Shown
 	var lines: Array[String] = []
+
+	func section() -> String:
+		return ACTIVE if not over else STORIES if kind == Kind.CHAIN else CLOSED
 
 
 ## (Target) -> void: the 地图 page on that place.
@@ -82,6 +86,13 @@ var _state: CharacterState
 var _respect: String = ""
 var _group := ButtonGroup.new()
 var _opening: Tween
+var _quest_count: int = 0
+var _journal_count: int = 0
+var _destination: String = ""
+## Elapsed time by record key, not by button: a live refill can rebuild the index.
+var _notes: Dictionary[String, float] = {}
+var _circled: String = ""
+var _circle_age: float = 0.0
 
 
 func _draw() -> void:
@@ -90,6 +101,7 @@ func _draw() -> void:
 
 func _init() -> void:
 	name = "QuestPage"
+	set_process(false)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 0)
 	var well := PanelContainer.new()
@@ -117,6 +129,8 @@ func _init() -> void:
 	_index_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_index_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_index_scroll.follow_focus = true
+	_index_scroll.get_v_scroll_bar().value_changed.connect(_resume_ink)
+	_index_scroll.resized.connect(_resume_ink)
 	column.add_child(_index_scroll)
 	CodexBook.bar(_index_scroll)
 	index = VBoxContainer.new()
@@ -185,6 +199,7 @@ func _notification(what: int) -> void:
 		_link_right()
 	else:
 		_finish_motion()
+		_end_notes(true)
 		if _chosen == KEY_LOG:
 			_chosen = _default_key()
 			_rebuild()
@@ -196,7 +211,8 @@ func _notification(what: int) -> void:
 ## `left_behind`: one line for each corpse with things in it and each follower apart
 ## (WorldLeftBehind.line()).
 func fill(state: CharacterState, respect: String, task_lines: String, test: Callable = Callable(), left_behind: Array[String] = []) -> void:
-	_state = state
+	if state != _state:
+		remember(state)
 	_respect = respect
 	var catalog: ContentCatalog = GameContent.catalog()
 	var items: Array[Item] = []
@@ -254,13 +270,166 @@ func fill(state: CharacterState, respect: String, task_lines: String, test: Call
 	var signature: String = _signed()
 	if signature == _signature:
 		_items = before
+	else:
+		_signature = signature
+		var now: Item = _item(_chosen)
+		# What was chosen is gone, or was under way and has ended: back to what there is to do.
+		if now == null or (was != null and not was.over and now.over):
+			_chosen = _default_key()
+		_rebuild()
+	if state != null and is_visible_in_tree():
+		_note_changes()
+
+
+## The two logs number their records from one as they append them. Start at the
+## loaded player's last record, even when the book itself has never been opened.
+func remember(state: CharacterState) -> void:
+	_end_notes()
+	_state = state
+	_quest_count = 0 if state == null else state.quests.size()
+	_journal_count = 0 if state == null else state.journal.size()
+	_destination = _goal_id()
+
+
+func _note_changes() -> void:
+	if GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
+		remember(_state)
 		return
-	_signature = signature
-	var now: Item = _item(_chosen)
-	# What was chosen is gone, or was under way and has ended: back to what there is to do.
-	if now == null or (was != null and not was.over and now.over):
-		_chosen = _default_key()
-	_rebuild()
+	for item: Item in _items:
+		if (item.view != null and item.view.latest > _quest_count) or (item.chain != null and item.chain.latest > _journal_count):
+			_notes[item.key] = 0.0
+			# News in another section: underline its tab, then the entry on first visit.
+			if not _rows.has(item.key):
+				_notes[item.section()] = 0.0
+	_quest_count = _state.quests.size()
+	_journal_count = _state.journal.size()
+	_note_goal()
+	_write(0.0)
+
+
+## The marker's destination, including a change of instruction in the same place.
+## Browsing the list alone never changes it. A separated follower takes precedence.
+func _goal_id() -> String:
+	if _state == null:
+		return ""
+	var catalog := GameContent.catalog()
+	var goal := MapAtlas.goal(catalog, _state, follower_goal)
+	if goal == null or goal == follower_goal:
+		return ""
+	if goal.waypoint:
+		return "way:%s/%s" % [goal.map_id, goal.zone_id]
+	var quest := StoryQuestLog.tracked(_state, catalog.story_quests())
+	var step := StoryQuestLog.current_step(_state, quest)
+	return "quest:%s/%s/%s/%s/%s" % [quest.quest_id, step.step_id, goal.map_id, goal.zone_id, goal.npc_ids]
+
+
+func _note_goal() -> void:
+	var goal := _goal_id()
+	if goal == _destination:
+		# A waypoint can stay where it was even after this step has moved on.
+		if not _circled.is_empty() and goal.begins_with("way:"):
+			var waiting := _item(_circled)
+			if waiting == null or waiting.target == null or not _way_set(waiting.target):
+				_circle(0.0)
+				_circled = ""
+		return
+	_destination = goal
+	_circle(0.0)
+	_circled = ""
+	if goal.is_empty() or not is_visible_in_tree() or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
+		return
+	if goal.begins_with("way:"):
+		# Several steps can share a place. Prefer the one whose 指路 was pressed.
+		for item: Item in _items:
+			if item.target != null and _way_set(item.target) and (_circled.is_empty() or item.key == _chosen):
+				_circled = item.key
+	else:
+		_circled = goal.get_slice("/", 0)
+	_circle_age = 0.0
+	set_process(true)
+
+
+func _circle(at: float) -> void:
+	var entry := row(_circled) as IndexRow
+	if entry != null:
+		entry.circle = at
+		entry.queue_redraw()
+	if _circled == _chosen:
+		var block := detail.get_node_or_null(^"Next") as NextBlock
+		if block != null:
+			block.circle = at
+			block.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_write(minf(delta, 0.05))
+
+
+func _marked_button(key: String) -> BookButton:
+	return (row(key) if _rows.has(key) else section_tab(key)) as BookButton
+
+
+## In a long index even the right section can open below a new record.
+## Sleep until a scroll or resize puts its row back in view.
+func _resume_ink(_offset: float = 0.0) -> void:
+	if is_visible_in_tree() and (not _notes.is_empty() or not _circled.is_empty()):
+		set_process(true)
+
+
+func _in_sight(button: Control) -> bool:
+	if button.get_parent() != index or _index_scroll.size.y <= 0.0 or button.size.y <= 0.0:
+		return true
+	return _index_scroll.get_global_rect().has_point(button.get_global_rect().get_center())
+
+
+func _write(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var writing := false
+	for key: String in _notes.keys():
+		var button := _marked_button(key)
+		if button == null:
+			continue
+		if _notes[key] <= MenuMotion.SETTLE_SECONDS and not _in_sight(button):
+			_notes[key] = 0.0
+			continue
+		var age: float = _notes[key] + delta
+		button.ink = clampf((age - MenuMotion.SETTLE_SECONDS) / NOTE_SECONDS, 0.0, 1.0)
+		button.queue_redraw()
+		if button.ink >= 1.0:
+			_notes.erase(key)
+		else:
+			_notes[key] = age
+			writing = true
+	if _rows.has(_circled) and (_circled == _chosen or _circle_age > MenuMotion.SETTLE_SECONDS or _in_sight(row(_circled))):
+		_circle_age += delta
+		var at := clampf((_circle_age - MenuMotion.SETTLE_SECONDS) / NOTE_SECONDS, 0.0, 1.0)
+		_circle(at)
+		if at >= 1.0:
+			_circled = ""
+		else:
+			writing = true
+	set_process(writing)
+
+
+## Passing through the page at pad repeat speed hasn't shown any ink yet.
+## Keep those strokes and entries in unvisited sections, but finish visible ink.
+## Loading a character or turning motion off drops even the waiting ones.
+func _end_notes(keep_waiting: bool = false) -> void:
+	set_process(false)
+	for key: String in _notes.keys():
+		if keep_waiting and _notes[key] <= MenuMotion.SETTLE_SECONDS:
+			_notes[key] = 0.0
+			continue
+		var button := _marked_button(key)
+		if button != null:
+			button.ink = 0.0
+			button.queue_redraw()
+		_notes.erase(key)
+	if not _circled.is_empty() and (not keep_waiting or _circle_age > MenuMotion.SETTLE_SECONDS):
+		_circle(0.0)
+		_circled = ""
+	_circle_age = 0.0
 
 
 ## What the page opens on: the quest the HUD follows, else the first thing under way, else the
@@ -558,6 +727,7 @@ func _rebuild() -> void:
 	var held_tab: String = (focused as SectionTab).key if had_focus and focused is SectionTab else ""
 	_build_index()
 	_show(_item(_chosen))
+	_write(0.0)
 	queue_redraw()
 	_link_right()
 	_chosen_in_sight()
@@ -598,7 +768,7 @@ func _build_index() -> void:
 		if item.kind == Kind.LOG:
 			_add_row(item, _foot)
 			continue
-		var group: String = ACTIVE if not item.over else STORIES if item.kind == Kind.CHAIN else CLOSED
+		var group: String = item.section()
 		groups[group].append(item)
 		if item.key == _chosen:
 			_section = group
@@ -848,6 +1018,7 @@ func _next_block(parent: Node, item: Item) -> void:
 	row.add_theme_constant_override("v_separation", 4)
 	words.add_child(row)
 	var small := _label(row, "◇ " + tr("下一步"), Book.CIN)
+	block.heading = small
 	small.name = "NextHeading"
 	small.autowrap_mode = TextServer.AUTOWRAP_OFF
 	small.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -889,7 +1060,11 @@ func _way_button(row: Node, target: StoryQuestDefinition.Target) -> void:
 	caption.call()
 	button.pressed.connect(func() -> void:
 		point_the_way.call(null if _way_set(target) else target)
-		caption.call())
+		caption.call()
+		# The button already reflects the waypoint. Preserve it and the map link
+		# for the pad's return focus when the rest of this page hasn't changed.
+		_signature = _signed()
+		_note_goal())
 	row.add_child(button)
 
 
@@ -1029,6 +1204,11 @@ class PageTurn:
 
 class BookButton:
 	extends Button
+	var ink: float = 0.0
+
+	func underline(left: float, right: float, tint: Color) -> void:
+		if ink > 0.0 and ink < 1.0:
+			Brush.line(get_canvas_item(), Vector2(left, size.y - 4), size.x - left - right, Color(tint, Book.fade(ink)), minf(ink * 2.4, 1.0), 23)
 
 	func _init() -> void:
 		set_meta(TitleMenuFx.NO_ARROW, true)
@@ -1053,6 +1233,7 @@ class IndexRow:
 	const INK_RIGHT := 22
 	const ICON_SPACE := 32
 	var item: Item
+	var circle: float = 0.0
 
 	func _init() -> void:
 		super()
@@ -1097,8 +1278,14 @@ class IndexRow:
 				x += ICON_SPACE
 			caption.draw(get_canvas_item(), Vector2(x, (size.y - caption.get_size().y) * 0.5).round(), tint)
 			return
-		Ink.diamond(self, pt, 6, accent)
-		Ink.diamond(self, pt, 3, Book.PALE if button_pressed else Book.BROWN)
+		underline(40, INK_RIGHT, accent)
+		var tick := ink > 0.0 and ink < 1.0 and item.view != null and item.view.done
+		var opacity := 1.0 - Book.fade(ink) * smoothstep(0, 0.12, ink) if tick else 1.0
+		Ink.diamond(self, pt, 6, Color(accent, opacity))
+		Ink.diamond(self, pt, 3, Color(Book.PALE if button_pressed else Book.BROWN, opacity))
+		if tick:
+			Book.tick(self, pt, ink, accent)
+		Book.circle(self, pt, Vector2(12, 11), circle, Book.CIN if button_pressed else Color("ff855e"))
 		var caption := _caption()
 		if caption.get_line_count() > 1:
 			caption.draw(get_canvas_item(), Vector2(40, (size.y - caption.get_size().y) * 0.5).round(), tint)
@@ -1132,6 +1319,8 @@ class SectionTab:
 		Book.words(self, shown, Rect2(Vector2.ZERO, size), Book.GOLD if open else Color("d0c6aa"))
 		if open:
 			Brush.line(get_canvas_item(), Vector2(8, size.y - 5), size.x - 16, UiPalette.STROKE_PAPER, 1.0, Brush.seed_of(caption))
+		else:
+			underline(5, 5, Color("ffac69"))
 
 
 class MapButton:
@@ -1210,6 +1399,8 @@ class HeadRow:
 class NextBlock:
 	extends MarginContainer
 	var past: bool = false
+	var heading: Label
+	var circle: float = 0.0
 
 	func _init() -> void:
 		add_theme_constant_override("margin_left", 14)
@@ -1217,10 +1408,22 @@ class NextBlock:
 		add_theme_constant_override("margin_top", 4)
 		add_theme_constant_override("margin_bottom", 6)
 
+	## FlowContainer can centre the label beside tall buttons. The menu's
+	## responsive layout also lets it wrap, so its minimum alone may be one pixel.
+	func heading_rect() -> Rect2:
+		var area: Rect2 = get_global_transform().affine_inverse() * heading.get_global_rect()
+		var font := heading.get_theme_font("font")
+		var width := font.get_string_size(heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, heading.get_theme_font_size("font_size")).x
+		area.size.x = minf(area.size.x, width)
+		return area
+
 	func _draw() -> void:
 		var ink := Book.BROWN if past else Book.CIN
 		Ink.grad(self, Rect2(Vector2.ZERO, size), Color(ink, 0.1) if past else Color("c2954655"), Color("c2954612"))
 		draw_rect(Rect2(0, 0, 3, size.y), ink)
+		if heading != null and circle > 0.0 and circle < 1.0:
+			var area := heading_rect()
+			Book.circle(self, area.get_center(), Vector2(area.size.x * 0.5 + 7, 15), circle, Book.CIN)
 
 
 class PlaceTag:
