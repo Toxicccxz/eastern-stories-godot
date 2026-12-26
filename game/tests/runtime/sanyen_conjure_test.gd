@@ -497,6 +497,7 @@ func _test_drift_session(tree: SceneTree, session: WorldSessionController) -> vo
 	player.state.recovery.atman = CharacterInternalResourceState.new(300, 300)
 	page.buttons["conjure:drift_sense"].pressed.emit()
 	_check(page.drift_panel.is_visible_in_tree() and not page.chart_scroll.is_visible_in_tree() and not hud.panel_open() and page.drift_panel.question.text == "你要移动到哪一个人身边？", "the question opens")
+	_check((page.drift_panel.focus_target() as MartialChartNode)._picture.is_empty(), "people's names, not functions: no fight tile before them")
 	_check(page.drift_panel.shown_names() == magic.drift_names().slice(0, 12) and magic.drift_names().has("玄智和尚"), "with the names met: %s" % [page.drift_panel.shown_names()])
 	_test_roster(page, magic)
 	# Someone met on another map: the first name standing elsewhere.

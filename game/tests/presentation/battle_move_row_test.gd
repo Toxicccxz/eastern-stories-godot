@@ -42,7 +42,7 @@ func _test_order() -> void:
 	var pieces: Array[BattleMoveRow.Piece] = _moves(&"fonxansword", _swordsman(), true)
 	var tags: Array = pieces.map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.tag)
 	var sorted: Array = tags.duplicate()
-	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return BattleMoveRow.TAGS.find(a) < BattleMoveRow.TAGS.find(b))
+	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return BattleHudPaint.TAGS.find(a) < BattleHudPaint.TAGS.find(b))
 	_check(pieces.size() == 8 and tags == sorted and tags[0] == CombatMoveTags.QUICK and tags[-1] == CombatMoveTags.FEINT, "quick, heavy, guard, feint: %s" % [tags])
 	_check(pieces.map(func(piece: BattleMoveRow.Piece) -> String: return piece.number) == ["1", "2", "3", "4", "5", "6", "7", "8"], "the keys of the fight")
 	_check(pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return piece.read and BattlePictures.shared().has(piece.picture) and piece.picture == piece.id and not piece.text.is_empty()), "each with its own picture and words")
@@ -97,10 +97,8 @@ func _test_pointing(tree: SceneTree) -> void:
 	row.size = Vector2(700, 100)
 	row.show_pieces(_moves(&"fonxansword", _swordsman(), true))
 	await tree.process_frame
-	var told: Array[StringName] = []
-	row.pointed.connect(func(piece: BattleMoveRow.Piece) -> void: told.append(piece.id if piece != null else &""))
 	row.hits[2].grab_focus()
-	_check(row.pointed_piece() == row.pieces[2] and told == [row.pieces[2].id] and not row.slip.shown(), "focus points at it; its slip waits")
+	_check(row.pointed_piece() == row.pieces[2] and not row.slip.shown(), "focus points at it; its slip waits")
 	row._process(BattleHudPaint.seconds("slip_ms", 500.0) + 0.05)
 	_check(row.slip.shown() and row.slip.title() == row.pieces[2].name, "then its slip: " + row.slip.title())
 	await _settle(tree, row.slip)
@@ -109,6 +107,31 @@ func _test_pointing(tree: SceneTree) -> void:
 	_check(row.pointed_piece() == row.pieces[3] and not row.slip.shown(), "the next one: the slip starts again")
 	row.show_pieces(_moves(&"fonxansword", _swordsman(), true))
 	_check(row.hits[3].has_focus(), "the same moves again: nothing is built anew")
+	# The same moves told otherwise: the tile under the hand stays, its slip opens with the new words.
+	var same: Button = row.hits[3]
+	row._process(1.0)
+	var otherwise: Array[BattleMoveRow.Piece] = _moves(&"fonxansword", _swordsman(), true)
+	otherwise[3].text = "换了一句"
+	row.show_pieces(otherwise)
+	row._process(0.01)
+	_check(is_same(row.hits[3], same) and same.has_focus() and row.slip.shown() and row.slip._text.text == "换了一句", "other words for the same moves: the slip says them (%s)" % row.slip._text.text)
+	# The page scrolled: the slip does not stay behind.
+	row.position.y -= 40.0
+	row._process(0.01)
+	_check(not row.slip.shown(), "the row moved: its slip closes")
+	row._process(1.0)
+	await _settle(tree, row.slip)
+	_check(row.slip.shown() and absf(row.slip.get_global_rect().end.y - row.hits[3].global_position.y) < 60.0, "and opens again where the row stands")
+	row.position.y += 40.0
+	# A page's other controls may hold the focus as the row changes.
+	var field := LineEdit.new()
+	tree.root.add_child(field)
+	field.grab_focus()
+	row.show_pieces(_moves(&"liuh-ken", _swordsman(), true))
+	_check(field.has_focus(), "a field holding the focus keeps it")
+	row.show_pieces(_moves(&"fonxansword", _swordsman(), true))
+	field.free()
+	row.hits[3].grab_focus()
 	row.show_pieces(_moves(&"liuh-ken", _swordsman(), true))
 	_check(tree.root.gui_get_focus_owner() == row.hits[3], "other moves: the focus stays on its place")
 	# At the top of the screen the slip goes under the row.

@@ -39,14 +39,10 @@ const CHART_HEIGHT: float = 210.0
 const INFO_SHARE: float = 1.5
 const COMPACT_CHART_HEIGHT: float = 120.0
 ## 招式排 (DECISIONS「别的界面用同一套画」): the width kept for it beside the chosen entry's line on a
-## short canvas (the longest school's eight tiles), and what hangs on an art as its tiles.
+## short canvas (the longest school's eight tiles).
 const MOVES_WIDTH: float = 500.0
 ## The widest the chosen entry's name goes on one line beside them (a few translations' fold).
 const NAME_WIDTH: float = 320.0
-const FUNCTION_GROUPS: Dictionary[int, String] = {
-	MartialChart.Kind.PERFORM: BattlePictures.PERFORM, MartialChart.Kind.EXERT: BattlePictures.EXERT,
-	MartialChart.Kind.CONJURE: BattlePictures.CONJURE, MartialChart.Kind.CAST: BattlePictures.CAST,
-}
 # TRANSLATORS: the 武学 page, under the tree where the chosen skill's moves are shown as pictures: this entry (轻功, 招架, reading …) has no moves of its own.
 const NO_MOVES: String = "没有招式"
 var _scroll := Scroll.new()
@@ -312,6 +308,7 @@ func _init() -> void:
 	moves.empty = NO_MOVES
 	moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	moves.chosen.connect(_on_tile)
+	moves.resized.connect(_set_foot)
 	_moves_foot.add_child(moves)
 	# Zones (DECISIONS「手柄焦点区」): the tree over it, 研读 under it; the card, or what is chosen, beside.
 	FocusZone.mark(brief, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study, SIDE_RIGHT: moves.entry})
@@ -937,9 +934,7 @@ func _lay_out() -> void:
 	paper.content_margin_top = 8 if _compact else 14
 	paper.content_margin_bottom = 8 if _compact else 14
 	_moves_rule.custom_minimum_size.y = 7 if _compact else 11
-	# The sketch on the tree's paper stands over the moves.
-	_tree_well.set_meta(Scroll.FOOT, moves.line_height() + _moves_rule.custom_minimum_size.y)
-	_tree_well.queue_redraw()
+	_set_foot()
 	var sheet_paper: StyleBox = card.get_theme_stylebox("panel")
 	sheet_paper.content_margin_top = 8 if _compact else 16
 	sheet_paper.content_margin_bottom = 8 if _compact else 16
@@ -953,6 +948,12 @@ func _lay_out() -> void:
 		if home == _card_acts:
 			home.move_child(card_summary, feedback.get_index() if feedback.get_parent() == home else rest_button.get_index())
 	_queue_wire()
+
+
+## The sketch on the tree's paper stands over the moves (their pictures' size comes with the screen).
+func _set_foot() -> void:
+	_tree_well.set_meta(Scroll.FOOT, moves.line_height() + _moves_rule.custom_minimum_size.y)
+	_tree_well.queue_redraw()
 
 
 func _size_chart() -> void:
@@ -1170,15 +1171,21 @@ func _fill_card() -> void:
 ## what hangs on it. Laid out only when that changes (the page is filled ten times a second).
 func _fill_moves(item: MartialChart.Entry) -> void:
 	var shown: MartialChart.Entry = item
-	if item != null and FUNCTION_GROUPS.has(item.kind) and chart.entry(item.parent) != null:
+	if item != null and MartialChartNode.GROUPS.has(item.kind) and chart.entry(item.parent) != null:
 		shown = chart.entry(item.parent)
 	var state: CharacterState = _session.player_runtime().state if shown != null else null
 	var hung: Array[MartialChart.Entry] = []
 	if shown != null and shown.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL]:
 		for other: MartialChart.Entry in chart.children(shown.key):
-			if FUNCTION_GROUPS.has(other.kind) and other.status != MartialChart.Status.SEALED:
+			if MartialChartNode.GROUPS.has(other.kind) and other.status != MartialChart.Status.SEALED:
 				hung.append(other)
-	var key: String = "" if shown == null else "|".join([shown.key, shown.status, TranslationServer.get_locale(), state.known_moves.hash(), hung.map(func(other: MartialChart.Entry) -> String: return "%s/%d" % [other.key, other.status])])
+	# (What the pieces say comes from: the art learned and enabled, the moves read, by watching or by
+	# another art learned, what hangs on it, and 阴阳眼's time left.)
+	var key: String = "" if shown == null else "|".join([
+		shown.key, shown.status, shown.mapped_uses.is_empty(), TranslationServer.get_locale(), state.known_moves.hash(),
+		state.skills.raw_skill_ids().filter(func(id: StringName) -> bool: return state.skills.raw_level(id) > 0).hash(),
+		hung.map(func(other: MartialChart.Entry) -> String: return "%s/%d" % [other.key, other.status]),
+		AstralVisionSpell.closing_refund(state, GameContent.catalog())])
 	if key == _moves_key:
 		return
 	_moves_key = key
@@ -1188,7 +1195,9 @@ func _fill_moves(item: MartialChart.Entry) -> void:
 		var catalog: ContentCatalog = GameContent.catalog()
 		var skill: SkillDefinition = catalog.skill(shown.id)
 		if skill != null:
-			pieces = BattleMoveRow.moves_of(BattleMoveRow.school_moves(skill, catalog), state, catalog, BattlePictures.shared().basic_of(skill), shown.status == MartialChart.Status.LEARNED)
+			# (Anyone strikes with bare hands, 基本拳脚 learned or not.)
+			var owned: bool = shown.status == MartialChart.Status.LEARNED or skill.skill_id == SkillUseIds.UNARMED
+			pieces = BattleMoveRow.moves_of(BattleMoveRow.school_moves(skill, catalog), state, catalog, BattlePictures.shared().basic_of(skill), owned)
 		if pieces.is_empty():
 			for other: MartialChart.Entry in hung:
 				pieces.append(_function_piece(other, catalog))
@@ -1196,13 +1205,14 @@ func _fill_moves(item: MartialChart.Entry) -> void:
 	moves.show_pieces(pieces)
 
 
-## A 运功, 神通 or 法术 as a tile, its slip what its card says it does or waits on.
+## A 运功, 神通 or 法术 as a tile: its slip has the words of the fight's own button, and where it comes
+## from or what it waits on when it is not the player's to use.
 func _function_piece(item: MartialChart.Entry, catalog: ContentCatalog) -> BattleMoveRow.Piece:
 	var beats: CombatBeatRules = catalog.pacing().beat_rules()
 	var piece := BattleMoveRow.Piece.new()
 	piece.id = item.id
 	piece.tag = BattleHudPaint.EXERT if item.kind == MartialChart.Kind.EXERT else BattleHudPaint.PERFORM
-	piece.picture = BattlePictures.shared().of_special(FUNCTION_GROUPS[item.kind], item.id)
+	piece.picture = BattlePictures.shared().of_special(MartialChartNode.GROUPS[item.kind], item.id)
 	piece.name = tr(item.name)
 	piece.owned = item.status == MartialChart.Status.LEARNED
 	piece.sub = tr(KIND_NAMES[item.kind])
@@ -1210,8 +1220,8 @@ func _function_piece(item: MartialChart.Entry, catalog: ContentCatalog) -> Battl
 	var hint: String = _function_hint(item, catalog)
 	if not hint.is_empty():
 		told.append(hint)
-		# (One the fight has no order for, 疗伤, takes no beats.)
-		if item.kind == MartialChart.Kind.EXERT:
+		# (One the fight has no order for, 疗伤, takes no beats; one not learned does not tell them.)
+		if item.kind == MartialChart.Kind.EXERT and piece.owned:
 			piece.cost = beats.cost_of_action(CombatBeatRules.COST_EXERT)
 			piece.sub = BattleWords.tag_cost(piece.sub, piece.cost)
 	if hint.is_empty() or not piece.owned:

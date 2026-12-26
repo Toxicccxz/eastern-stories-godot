@@ -90,9 +90,10 @@ func glyph_center() -> Vector2:
 	return Vector2(size.x - GLYPH_RADIUS - 2 if flip else GLYPH_RADIUS + 2, size.y / 2)
 
 
-## The picture the fight's tile of `item` has; a sealed one tells nothing: 「？」.
+## The picture the fight's tile of `item` has; a sealed one tells nothing: 「？」. (游识's list writes
+## people's names on these slips: no function, no picture.)
 static func _picture_of(item: MartialChart.Entry) -> StringName:
-	if not GROUPS.has(item.kind):
+	if not GROUPS.has(item.kind) or (item.id.is_empty() and item.status != MartialChart.Status.SEALED):
 		return &""
 	if item.status == MartialChart.Status.SEALED:
 		return BattlePictures.unread_sign()

@@ -13,11 +13,9 @@ extends BattleHudPaint
 ## Runs fold onto further lines where the row is narrow, each run whole while it fits. The row
 ## asks for the height it takes (custom_minimum_size.y); its host gives it a width.
 
-## The piece pointed at (null: none now), and the one pressed.
-signal pointed(piece: Piece)
+## The piece pressed.
 signal chosen(piece: Piece)
 
-const TAGS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.GUARD, CombatMoveTags.FEINT, CombatMoveTags.NONE]
 ## A picture's dots a side, and a sign's.
 const DOTS: int = 28
 const SIGN_DOTS: int = 16
@@ -108,6 +106,8 @@ var _side: float = 42.0
 var _pointed: int = -1
 var _since: float = 0.0
 var _shape: String = "-"
+## Where the row stood when its slip opened.
+var _slip_from := Vector2.ZERO
 
 
 func _init() -> void:
@@ -184,13 +184,23 @@ static func _listed(actions: Array[CombatActionDefinition], id: StringName) -> i
 func show_pieces(shown: Array[Piece]) -> void:
 	var shape := PackedStringArray()
 	for piece: Piece in shown:
-		shape.append("%s|%s|%s|%s|%s|%s|%d|%d" % [piece.id, piece.tag, piece.name, piece.sub, piece.read, piece.owned, piece.cost, piece.seen])
+		shape.append("|".join([piece.id, piece.tag, piece.picture, piece.name, piece.sub, piece.text, piece.number, piece.read, piece.owned, piece.cost, piece.seen]))
 	var key: String = "/".join(shape)
 	if key == _shape:
 		return
 	_shape = key
+	if not shown.is_empty() and _ids(shown) == _ids(pieces):
+		# The same tiles, told otherwise (learned, enabled, the time a spell has left): they stay
+		# under the hand; an open slip opens again with the new words.
+		pieces = shown
+		for index: int in hits.size():
+			(hits[index] as Hit).piece = pieces[index]
+			hits[index].accessibility_name = pieces[index].name
+		slip.put_away()
+		_lay_out()
+		return
 	_point(-1)
-	var held: int = hits.find(get_viewport().gui_get_focus_owner()) if is_inside_tree() else -1
+	var held: int = hits.find(get_viewport().gui_get_focus_owner() as Button) if is_inside_tree() else -1
 	for hit: Button in hits:
 		remove_child(hit)
 		hit.queue_free()
@@ -214,9 +224,8 @@ func show_pieces(shown: Array[Piece]) -> void:
 		FocusNav.give(hits[mini(held, hits.size() - 1)])
 
 
-func piece_of(hit: Control) -> Piece:
-	var at: int = hits.find(hit)
-	return pieces[at] if at >= 0 else null
+static func _ids(of: Array[Piece]) -> Array:
+	return of.map(func(piece: Piece) -> StringName: return piece.id)
 
 
 ## The first tile, or the one of `id`: where the keys and the pad come in.
@@ -332,7 +341,6 @@ func _point(index: int) -> void:
 	slip.put_away()
 	set_process(true)
 	queue_redraw()
-	pointed.emit(pieces[index] if index >= 0 else null)
 
 
 func _unpoint(index: int) -> void:
@@ -354,6 +362,10 @@ func _process(delta: float) -> void:
 			moving = true
 	if moving or (_pointed >= 0 and _since < 0.6):
 		queue_redraw()
+	if slip.shown() and get_global_transform().origin != _slip_from:
+		# (The page scrolled under it: again once the row stands.)
+		slip.put_away()
+		_since = seconds("slip_ms", 500.0) * 0.5
 	if _pointed >= 0 and _since >= seconds("slip_ms", 500.0):
 		_show_slip()
 	elif _pointed < 0 and not moving:
@@ -363,6 +375,7 @@ func _process(delta: float) -> void:
 func _show_slip() -> void:
 	if slip.shown() or not is_visible_in_tree():
 		return
+	_slip_from = get_global_transform().origin
 	var piece: Piece = pieces[_pointed]
 	var over: Rect2 = get_global_transform() * Rect2(_feet[_pointed].x - _side * 0.5, _feet[_pointed].y - line_height() - RISE, _side, line_height() + RISE)
 	var screen: Vector2 = get_viewport_rect().size

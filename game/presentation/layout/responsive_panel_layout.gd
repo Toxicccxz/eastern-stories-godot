@@ -107,7 +107,7 @@ func _prepare_controls(node: Node) -> void:
 			control.add_theme_font_size_override(key, _font_sizes[control])
 		else:
 			control.remove_theme_font_size_override(key)
-		if control is Label and control.get_parent() is FlowContainer:
+		if control is Label and not own and control.get_parent() is FlowContainer:
 			var label: Label = control as Label
 			var text_width: float = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 			control.custom_minimum_size.x = minf(text_width, maxf(64.0, _available.size.x - 80.0))

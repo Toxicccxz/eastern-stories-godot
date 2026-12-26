@@ -70,6 +70,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_wrapped_heading(tree, ui, size)
 		if small:
 			await _test_four_columns(tree, ui)
+			await _test_long_name(tree, ui)
 			await _test_sheet(tree, ui)
 	# Back on the tall canvas: the tree and the card side by side, the looks under the heading.
 	tree.root.content_scale_factor = 1.0
@@ -642,10 +643,59 @@ func _test_moves(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	page.refresh()
 	await _frames(tree, 2)
 	_check(row.pieces.size() == 8 and row.pieces[0].owned and row.pieces[0].read, "%s: learned, they light up (%s)" % [size, _told(row)])
+	# An inner art's 运功: the words follow as it is learned, then enabled; no beats before it is.
+	_state.skills.unmap_skill(&"force")
+	_state.skills.set_raw_level(&"fonxanforce", 0)
+	page.refresh()
+	await _frames(tree, 3)
+	view.node("skill:fonxanforce").grab_focus()
+	await _frames(tree, 3)
+	var before: String = row.pieces[0].text
+	_state.skills.set_raw_level(&"fonxanforce", 30)
+	page.refresh()
+	var learned: String = row.pieces[0].text
+	_state.skills.map_skill(&"force", &"fonxanforce")
+	page.refresh()
+	_check(before.contains("学会") and learned.contains("激发") and not row.pieces[0].text.contains("激发") and row.pieces[0].owned, "%s: 疗伤's slip follows: %s / %s / %s" % [size, before, learned, row.pieces[0].text])
+	_state.skills.set_raw_level(&"force", 0)
+	page.refresh()
+	await _frames(tree, 3)
+	view.node("skill:force").grab_focus()
+	await _frames(tree, 3)
+	_check(row.pieces.size() == 3 and row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return not piece.owned and piece.cost == 0 and not piece.sub.contains("拍")), "%s: 基本内功 not learned: its 运功 dark, no beats (%s)" % [size, _told(row)])
+	_state.skills.set_raw_level(&"force", 30)
+	page.refresh()
+	await _frames(tree, 3)
+	# Bare hands strike whether 基本拳脚 is learned or not.
+	view.node("skill:unarmed").grab_focus()
+	await _frames(tree, 3)
+	_check(_state.skills.raw_level(&"unarmed") == 0 and not row.pieces.is_empty() and row.pieces[0].number == "1" and row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return piece.owned and piece.read), "%s: 基本拳脚 not learned: what bare hands do, with its keys (%s)" % [size, _told(row)])
 	_state.family = family
 	_state.apprenticeship.master_teacher_id = master
 	page.refresh()
 	await _close(tree, ui)
+
+
+## A translation's long name beside the moves: the window stays on the short canvas, however often
+## the page is opened on it.
+func _test_long_name(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var language := LocalizationService.new()
+	language.apply("es_419")
+	_state.skills.set_raw_level(&"spring-blade", 1)
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	page._choose("skill:spring-blade")
+	await _frames(tree, 3)
+	for again: int in 2:
+		await _close(tree, ui)
+		page = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+		var canvas := Rect2(Vector2.ZERO, page.get_viewport_rect().size)
+		_check(page.chosen == "skill:spring-blade" and page.brief_name.size.x <= MartialArtsPage.NAME_WIDTH and canvas.encloses(page._tree_well.get_global_rect()) and page._tree_well.get_global_rect().encloses(page.moves.hits[-1].get_global_rect()), "%s's name folds, the page stays on the screen (%s, name %s, on %s)" % [page.brief_name.text, page._tree_well.get_global_rect(), page.brief_name.size, canvas])
+	_state.skills.set_raw_level(&"spring-blade", 0)
+	page._choose("skill:fonxansword")
+	await _close(tree, ui)
+	language.apply("zh_CN")
+	language.release()
+	await _frames(tree, 3)
 
 
 static func _told(row: BattleMoveRow) -> Array:

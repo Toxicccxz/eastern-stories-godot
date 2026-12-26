@@ -65,6 +65,14 @@ func _deck(tree: SceneTree) -> void:
 	var refresh: StringName = CombatExertTacticalPolicy.action_id_for(&"refresh")
 	# The hand: pairs by tag, 快 → 重 → 守 → 虚 (each beats the next).
 	_check(deck.move_order() == ([_move(0), _move(2), _move(1), _move(3), _move(6), _move(7), _move(4), _move(5)] as Array[StringName]), "the moves stand in pairs by tag, 快 重 守 虚: %s" % [deck.move_order()])
+	# The pages' row (BattleMoveRow) gives the same moves the same places and keys.
+	var catalog: ContentCatalog = GameContent.catalog()
+	var knows := CharacterState.new()
+	for move: CombatActionDefinition in p.moves:
+		for i: int in catalog.pacing().decision_rules().recognise_after:
+			MoveRecognition.note(knows, move.action_id)
+	var laid: Array[BattleMoveRow.Piece] = BattleMoveRow.moves_of(p.moves, knows, catalog, &"sword", true)
+	_check(laid.map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.id) == Array(deck.move_order()) and laid.all(func(piece: BattleMoveRow.Piece) -> bool: return piece.number == deck.slot_of(piece.id).number and piece.cost == deck.slot_of(piece.id).cost), "a page's row lays them as the deck does: order, keys, beats")
 	_check(deck.move_buttons.size() == 8 and deck.first_move_button() == deck.move_buttons[_move(0)], "every move has its tile; the first is the first 快")
 	_check(deck.slot_of(_move(0)).name == "峰回路转" and deck.slot_of(_move(0)).number == "1" and deck.slot_of(_move(5)).number == "8", "a tile knows its name and its key's number")
 	_check(deck.slot_of(_move(1)).cost == rules.cost_of_tag(HEAVY) and deck.slot_of(_move(0)).cost == rules.cost_of_tag(QUICK), "a tile's diamonds are its tag's price")
