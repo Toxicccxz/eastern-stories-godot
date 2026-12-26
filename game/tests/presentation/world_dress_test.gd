@@ -14,6 +14,7 @@ var assertions: int = 0
 var failures: Array[String] = []
 
 const WAITER_POINT: StringName = &"snow.inn.main_floor.inn.waiter.1"
+const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 
 
 func check(value: bool, message: String) -> void:
@@ -126,6 +127,31 @@ func _test_long_title(tree: SceneTree, layout: SharedGameplayLayout, short_title
 	check(title.text == short_title and title.tooltip_text.is_empty() and is_equal_approx(layout.frame_badge.position.x, roundf(short_end + SharedGameplayLayout.BADGE_GAP)), "a short title whole, the plate just after it: %s at %.0f" % [title.text, layout.frame_badge.position.x])
 
 
+func _test_buys(session: WorldSessionController, shop: VendorPanel) -> void:
+	var purse: MoneyInventoryContext = Finance.session_context(session)
+	Finance.add_money(purse, CurrencyDenomination.Value.COIN, 30, &"test.coins")
+	var row: LedgerRow = shop.row_of("dumpling")
+	row.grab_focus()
+	row.pressed.emit()
+	row.pressed.emit()
+	var spent: ActionFeedback = ActionFeedback.of(shop.purse)
+	var mark: ActionFeedback = ActionFeedback.of(row)
+	check(row.has_focus() and row.aside == "身上已有 2" and mark != null and mark.success, "two real purchases: the same row stays open and shows delivery")
+	check(spent != null and spent.amount == -30 and Finance.amount(purse, CurrencyDenomination.Value.COIN) == 0, "two debits share one purse figure")
+	row.pressed.emit()
+	mark = ActionFeedback.of(row)
+	check(row.has_focus() and mark != null and not mark.success and ActionFeedback.of(shop.purse) == null, "not enough money: refusal on the line, no debit")
+	shop.row_of("wineskin").pressed.emit()
+	check(ActionFeedback.of(row) == null and ActionFeedback.of(shop.row_of("wineskin")) != null, "a different request moves the stroke to its own line")
+	# TEST-ONLY: a missing allocator fails after the money was taken.
+	Finance.add_money(purse, CurrencyDenomination.Value.COIN, 15, &"test.last")
+	var failed: VendorPurchaseResult = VendorPurchaseService.buy(TestContent.waiter(), "dumpling", GameContent.catalog(), purse, session.food_collection(), session.liquid_collection(), null, session.player_runtime().maximum_encumbrance)
+	shop.show_purchase(failed, "包子")
+	mark = ActionFeedback.of(row)
+	spent = ActionFeedback.of(shop.purse)
+	check(failed.paid and not failed.delivered and mark != null and not mark.success and spent != null and spent.amount == -15, "paid but not delivered: a debit without a success stroke")
+
+
 func _test_world(tree: SceneTree) -> void:
 	# Bubbles and the dialogue box are the feel's (suites run with it off).
 	TestFeel.use()
@@ -199,7 +225,9 @@ func _test_world(tree: SceneTree) -> void:
 	var goods: Array[Node] = page.find_children("*", "Button", true, false).filter(func(node: Node) -> bool: return node is LedgerRow)
 	check(not goods.is_empty() and goods.all(func(node: Node) -> bool: return (node as LedgerRow).ledger and not (node as LedgerRow).title.is_empty() and not (node as LedgerRow).figure.is_empty() and not (node as LedgerRow).act.is_empty()), "the goods are a ledger's lines: a name, a price, what pressing does")
 	check((page as VendorPanel).purse.visible and (page as VendorPanel).feedback.get_index() < (page as VendorPanel).goods_rows.get_index(), "the purse and what the last purchase did are over the goods")
+	_test_buys(session, page as VendorPanel)
 	hud.dismiss_current_panel()
+	check(ActionFeedback.of((page as VendorPanel).purse) == null, "closing the shop clears its receipt")
 	check(not buy.button_pressed and look.button_pressed and goods.all(func(node: Node) -> bool: return not is_instance_valid(node) or not (node as LedgerRow).ledger), "back on 查看: its bookmark marked, the goods off the paper")
 	# 攻击: dark lacquer, the buttons under the question from its left.
 	check(hud.interaction_panel.press("攻击") and hud.is_asking(), "攻击 asks first")

@@ -323,8 +323,9 @@ func drop_item(id: StringName, amount: int) -> void:
 	var map := _session.active_map() as WorldMapController
 	if map == null:
 		return
+	var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
 	if not map.drop_destroys(id):
-		map.drop_item(id, amount)
+		_ui.inventory_panel.item_result(before, map.drop_item(id, amount).done())
 		return
 	var item_name: String = ""
 	for row: PlayerInventoryRowProjection in _session.player_inventory_rows():
@@ -332,17 +333,18 @@ func drop_item(id: StringName, amount: int) -> void:
 			var content: ItemContentDefinition = GameContent.catalog().item(row.item_definition_id)
 			item_name = "" if content == null else tr(content.display_name)
 	# 取消 goes back to the 背包 the question came from; so does 确定丢下, on the row below.
-	_ui.questions.ask_danger(tr(DROP_WORTHLESS_WARNING).format({"item": item_name}), "确定丢下", _drop_now.bind(id, amount, _neighbour(id)), func() -> bool: return _carries(id), _back_to.bind(id))
+	_ui.questions.ask_danger(tr(DROP_WORTHLESS_WARNING).format({"item": item_name}), "确定丢下", _drop_now.bind(id, amount, _neighbour(id), before), func() -> bool: return _carries(id), _back_to.bind(id))
 
 
 ## The 丢下 asked about, on whichever map the player stands on by then; the 背包 opens again
 ## where it was (its section, the row that took the dropped one's place), to drop the next.
-func _drop_now(id: StringName, amount: int, next: StringName) -> void:
+func _drop_now(id: StringName, amount: int, next: StringName, before: PlayerInventoryRowProjection) -> void:
 	var map := _session.active_map() as WorldMapController
 	if map == null:
 		return
-	map.drop_item(id, amount)
+	var result: ItemHandlingResult = map.drop_item(id, amount)
 	_back_to(id if _carries(id) else next)
+	_ui.inventory_panel.item_result(before, result.done())
 
 
 ## The row beside `id` in the section shown (below it, else above): read once `id` is gone.
@@ -363,7 +365,9 @@ func _back_to(id: StringName) -> void:
 
 func put_item(id: StringName, amount: int) -> void:
 	var map := _session.active_map() as WorldMapController
-	if map != null: map.put_in_container(id, amount)
+	if map != null:
+		var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
+		_ui.inventory_panel.item_result(before, map.put_in_container(id, amount).done())
 
 
 func play_item(id: StringName) -> void:
@@ -373,7 +377,9 @@ func play_item(id: StringName) -> void:
 
 func apply_item(id: StringName) -> void:
 	var map := _session.active_map() as WorldMapController
-	if map != null: map.apply_item(id)
+	if map != null:
+		var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
+		_ui.inventory_panel.item_result(before, map.apply_item(id))
 
 
 func act_with_item(id: StringName) -> void:
@@ -383,17 +389,23 @@ func act_with_item(id: StringName) -> void:
 
 func pour_item(id: StringName, container_id: StringName) -> void:
 	var map := _session.active_map() as WorldMapController
-	if map != null: map.pour_into(id, container_id)
+	if map != null:
+		var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
+		_ui.inventory_panel.item_result(before, map.pour_into(id, container_id))
 
 
 func take_out_item(container_id: StringName, id: StringName) -> void:
 	var map := _session.active_map() as WorldMapController
-	if map != null: map.take_from_carried_container(container_id, id)
+	if map != null:
+		var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(container_id)
+		_ui.inventory_panel.item_result(before, map.take_from_carried_container(container_id, id).done())
 
 
 func put_into_carried(id: StringName, amount: int, container_id: StringName) -> void:
 	var map := _session.active_map() as WorldMapController
-	if map != null: map.put_in_carried_container(id, amount, container_id)
+	if map != null:
+		var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
+		_ui.inventory_panel.item_result(before, map.put_in_carried_container(id, amount, container_id).done())
 
 
 func dissolve_with(id: StringName) -> void:
@@ -401,12 +413,14 @@ func dissolve_with(id: StringName) -> void:
 	if map == null:
 		return
 	var count: int = map.dissolvable_corpse_contents()
+	var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
 	if count == 0:
-		map.dissolve_selected_corpse(id)
+		_ui.inventory_panel.item_result(before, map.dissolve_selected_corpse(id))
 		return
 	var dissolve: Callable = func() -> void:
 		if map.dissolve_selected_corpse(id):
 			open_inventory()
+			_ui.inventory_panel.item_result(before, true)
 	# 取消 goes back to the 背包 the question came from.
 	_ui.questions.ask_danger(tr(DISSOLVE_WARNING).format({"name": map.dissolvable_corpse_name(), "count": count}), "确定化掉", dissolve, Callable(), open_inventory)
 
@@ -468,13 +482,11 @@ func hang_with(id: StringName) -> void:
 
 
 func wield_item(id: StringName) -> void:
-	_session.wield_player_item(id)
-	open_inventory()
+	_equipment_result(id, _session.wield_player_item(id).succeeded)
 
 
 func unwield_item(id: StringName) -> void:
-	_session.unwield_player_item(id)
-	open_inventory()
+	_equipment_result(id, _session.unwield_player_item(id).succeeded)
 
 
 func wear_item(id: StringName) -> void:
@@ -487,9 +499,16 @@ func wear_item(id: StringName) -> void:
 			_ui.message_log.append_log_lines([tr(content.wear_refusal).strip_edges()])
 		else:
 			_ui.message_log.append_log_lines([tr("这是女人的衣衫，你一个大男人也想穿，羞也不羞？")])
-	open_inventory()
+	_equipment_result(id, result != null and result.succeeded)
 
 
 func remove_item(id: StringName) -> void:
-	_session.remove_player_item(id)
+	_equipment_result(id, _session.remove_player_item(id).succeeded)
+
+
+## Putting it on or taking it off already has its flight. Only mark a refusal here.
+func _equipment_result(id: StringName, accepted: bool) -> void:
+	var before: PlayerInventoryRowProjection = _ui.inventory_panel.action_subject(id)
 	open_inventory()
+	if not accepted:
+		_ui.inventory_panel.item_result(before, false)
