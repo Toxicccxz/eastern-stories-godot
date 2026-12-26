@@ -42455,6 +42455,9 @@ msgstr "경맥"
 msgid "梅枝"
 msgstr "매화 가지"
 
+msgid "没有招式"
+msgstr "초식 없음"
+
 msgid "基本功"
 msgstr "기본 무공"
 

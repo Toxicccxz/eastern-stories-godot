@@ -66,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_cultivation(tree, ui, size)
 		await _test_meridian(tree, ui, size)
 		await _test_plum(tree, ui, size)
+		await _test_moves(tree, ui, size)
 		await _test_wrapped_heading(tree, ui, size)
 		if small:
 			await _test_four_columns(tree, ui)
@@ -204,8 +205,11 @@ func _test_four_columns(tree: SceneTree, ui: SharedGameplayUI) -> void:
 		var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
 		var view: MartialChartView = page.chart_view
 		var scroll: ScrollContainer = page.chart_scroll
-		_check(page.chart.columns.size() == 4 and not scroll.get_h_scroll_bar().visible and not scroll.get_v_scroll_bar().visible, "%s: all four uses and seven rows in view (%s in %s)" % [locale, view.canvas(), scroll.size])
+		# (The chosen art's moves stand under the tree: its last rows scroll.)
+		_check(page.chart.columns.size() == 4 and not scroll.get_h_scroll_bar().visible and scroll.size.y >= MartialChartView.TOP + 4 * MartialChartNode.PLAQUE_SIZE.y, "%s: all four uses side by side, four rows and more in view (%s in %s)" % [locale, view.canvas(), scroll.size])
 		for node: MartialChartNode in view.nodes.values():
+			scroll.ensure_control_visible(node)
+			await _frames(tree, 1)
 			_check(_shown(node, scroll) and node.plaque_width(node.size.x) <= node.size.x, "%s: the whole slip and its text fit (%s)" % [locale, node.label_text()])
 		view.node("cap:max_force").grab_focus()
 		page.open_sheet()
@@ -218,7 +222,7 @@ func _test_four_columns(tree: SceneTree, ui: SharedGameplayUI) -> void:
 		tree.root.content_scale_factor = SMALL_SCALE
 		await _frames(tree, 6)
 		var fourth: MartialChartNode = view.node("skill:chaos-steps")
-		_check(page.compact() and not scroll.get_h_scroll_bar().visible and not scroll.get_v_scroll_bar().visible and _shown(fourth, scroll), "%s: fourth column fits again after shrinking (%s in %s)" % [locale, view.canvas(), scroll.size])
+		_check(page.compact() and not scroll.get_h_scroll_bar().visible and _reached(fourth, scroll), "%s: fourth column fits again after shrinking (%s in %s)" % [locale, view.canvas(), scroll.size])
 		page.open_sheet()
 		page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
 		_check(not page.sheet_open() and view.is_visible_in_tree() and view.style == MartialChartView.Style.MERIDIAN, "%s: switching to 经脉 from the sheet shows that picture" % locale)
@@ -551,6 +555,103 @@ func _test_plum(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	await _close(tree, ui)
 
 
+## 招式排 under the tree: the chosen art's moves in the fight's order with its keys; the tree keeps
+## its height whatever is chosen. ↓ past the tree (→ from 详情 on the short canvas) comes to them,
+## ↑ and B go back to the entry, → past the last to the card; a 绝招 keeps its art's moves, an inner
+## art shows its 运功, and one of those pressed is chosen on the tree; an art not learned is dark.
+func _test_moves(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var view: MartialChartView = page.chart_view
+	var row: BattleMoveRow = page.moves
+	var entry: MartialChartNode = view.node("skill:fonxansword")
+	entry.grab_focus()
+	await _frames(tree, 3)
+	var ids: Array = row.pieces.map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.id)
+	var catalog: ContentCatalog = GameContent.catalog()
+	var wanted: Array = BattleMoveRow.moves_of(catalog.skill(&"fonxansword").action_set().actions(), _state, catalog, &"sword", true).map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.id)
+	_check(ids.size() == 8 and ids == wanted and row.pieces[7].number == "8" and row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return piece.owned and piece.read), "%s: 封山剑法's eight moves, in the fight's order with its keys %s" % [size, ids])
+	var paper: Rect2 = page._tree_well.get_global_rect()
+	_check(row.hits.all(func(hit: Button) -> bool: return paper.encloses(hit.get_global_rect())) and row.get_global_rect().position.y >= page.chart_scroll.get_global_rect().end.y and row._runs.all(func(run: BattleMoveRow.Run) -> bool: return run.top == 0.0), "%s: on one line under the tree, on its paper" % size)
+	_check(not page.brief.visible or page.brief.get_global_rect().end.x <= row.get_global_rect().position.x, "%s: beside the entry's line, not over it" % size)
+	# The way there and back.
+	var way_in: Control = entry
+	if page.compact():
+		await _press_from(tree, page.detail_button, RIGHT)
+		way_in = page.detail_button
+	else:
+		view.node("perform:fonxansword:counterattack").grab_focus()
+		for press: int in 8:
+			if row.is_ancestor_of(_owner(tree)):
+				break
+			await _press(tree, DOWN)
+	_check(_owner(tree) == row.hits[0] and row.pointed_piece() == row.pieces[0], "%s: %s comes to the first move (on %s)" % [size, "→ from 详情" if page.compact() else "↓ past the tree", _name(_owner(tree))])
+	_check(row.pieces.map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.id) == ids, "%s: a 绝招 chosen keeps its art's moves" % size)
+	await _press(tree, LEFT)
+	_check(_owner(tree) == (way_in if page.compact() else row.hits[0]), "%s: ← from the first is 详情 on the short canvas, else it stays (on %s)" % [size, _name(_owner(tree))])
+	row.hits[0].grab_focus()
+	for index: int in range(1, 8):
+		await _press(tree, RIGHT)
+		_check(_owner(tree) == row.hits[index], "%s: → along the moves, %d (on %s)" % [size, index, _name(_owner(tree))])
+	await _press_from(tree, entry, UP)
+	await _press_from(tree, row.hits[2], UP)
+	_check(_owner(tree) == view.node(page.chosen), "%s: ↑ from a move is the chosen entry (on %s)" % [size, _name(_owner(tree))])
+	entry.grab_focus()
+	await _frames(tree, 2)
+	if not page.compact():
+		await _press_from(tree, row.hits[7], RIGHT)
+		_check(page.card.is_ancestor_of(_owner(tree)) and page.chosen == "skill:fonxansword", "%s: → past the last is its card (on %s)" % [size, _name(_owner(tree))])
+	_unhandled.clear()
+	await _press_from(tree, row.hits[3], JOY_BUTTON_B)
+	_check(_owner(tree) == entry and not _unhandled.has(&"ui_cancel") and ui.menu.is_presented(), "%s: B on a move goes back to the entry, the menu stays (on %s)" % [size, _name(_owner(tree))])
+	# Nothing to show takes the same room, and is no stop.
+	var high: float = page.chart_scroll.size.y
+	view.node("skill:parry").grab_focus()
+	await _frames(tree, 3)
+	_check(row.pieces.is_empty() and row.entry() == null and is_equal_approx(page.chart_scroll.size.y, high), "%s: 基本招架 has no moves; the tree keeps its height (%s, %s)" % [size, high, page.chart_scroll.size.y])
+	# The page is filled ten times a second: the tiles stay the same ones.
+	entry.grab_focus()
+	await _frames(tree, 3)
+	var first: Button = row.hits[0]
+	page.refresh()
+	page.refresh()
+	_check(is_same(row.hits[0], first), "%s: refreshed, the tiles are not built anew" % size)
+	view.node("skill:sword").grab_focus()
+	await _frames(tree, 3)
+	_check(row.pieces.map(func(piece: BattleMoveRow.Piece) -> StringName: return piece.id).size() == catalog.combat_actions().weapon_action_set(&"sword").actions().size(), "%s: 基本剑法: the strikes of a bare sword" % size)
+	view.node("skill:force").grab_focus()
+	await _frames(tree, 3)
+	_check(row.pieces.size() == 3 and row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return piece.cost > 0 and not piece.text.is_empty()), "%s: 基本内功 shows its three 运功, with their beats (%s)" % [size, _told(row)])
+	view.node("skill:fonxanforce").grab_focus()
+	await _frames(tree, 3)
+	_check(row.pieces.size() == 1 and row.pieces[0].id == &"heal" and row.pieces[0].tag == BattleHudPaint.EXERT and row.pieces[0].cost == 0 and not row.pieces[0].text.is_empty(), "%s: 封山派内功 shows its 疗伤, no order of a fight: no beats (%s)" % [size, _told(row)])
+	row.hits[0].pressed.emit()
+	await _frames(tree, 3)
+	_check(page.chosen == "exert:fonxanforce:heal" and row.pieces.size() == 1 and page.card_title.text == row.pieces[0].name, "%s: pressed, it is chosen on the tree (%s)" % [size, page.chosen])
+	# Not learned: the pictures only.
+	var family: FamilyState = _state.family
+	var master: StringName = _state.apprenticeship.master_teacher_id
+	_state.family = FamilyState.new(&"fonxan", 14)
+	_state.apprenticeship.master_teacher_id = &"common.npc.swordsman.master"
+	_state.skills.set_raw_level(&"fonxansword", 0)
+	page.refresh()
+	await _frames(tree, 3)
+	view.node("skill:fonxansword").grab_focus()
+	await _frames(tree, 3)
+	_check(page.chosen == "skill:fonxansword" and row.pieces.size() == 8 and row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return not piece.owned and not piece.read and piece.cost == 0 and piece.number.is_empty() and piece.tag.is_empty() and BattlePictures.shared().has(piece.picture)), "%s: 封山剑法 not learned: eight dark pictures, no tag, no beats, no key (%s, %s)" % [size, page.chosen, _told(row)])
+	_state.skills.set_raw_level(&"fonxansword", 30)
+	page.refresh()
+	await _frames(tree, 2)
+	_check(row.pieces.size() == 8 and row.pieces[0].owned and row.pieces[0].read, "%s: learned, they light up (%s)" % [size, _told(row)])
+	_state.family = family
+	_state.apprenticeship.master_teacher_id = master
+	page.refresh()
+	await _close(tree, ui)
+
+
+static func _told(row: BattleMoveRow) -> Array:
+	return row.pieces.map(func(piece: BattleMoveRow.Piece) -> String: return "%s/%s/%d/%s/%s%s" % [piece.id, piece.tag, piece.cost, piece.number, "read" if piece.read else "", " owned" if piece.owned else ""])
+
+
 ## Presses `direction` from `start` until the focus stays or leaves the tree (12 at most),
 ## `frames` apart; where it was after each.
 func _walk(tree: SceneTree, start: Control, direction: JoyButton, frames: int) -> Array[Control]:
@@ -589,6 +690,12 @@ func _no_return(trail: Array[Control]) -> bool:
 ## Whether `control` is wholly inside `scroll`'s view.
 func _shown(control: Control, scroll: ScrollContainer) -> bool:
 	return control != null and scroll.get_global_rect().grow(1.0).encloses(control.get_global_rect())
+
+
+## The same once the scroll went to it.
+func _reached(control: Control, scroll: ScrollContainer) -> bool:
+	scroll.ensure_control_visible(control)
+	return _shown(control, scroll)
 
 
 ## A click of the pointer on `control`: down, a few frames, up.

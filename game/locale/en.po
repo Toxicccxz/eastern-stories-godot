@@ -42522,6 +42522,9 @@ msgstr "Meridians"
 msgid "梅枝"
 msgstr "Plum Branch"
 
+msgid "没有招式"
+msgstr "No moves"
+
 msgid "基本功"
 msgstr "Basic Skill"
 

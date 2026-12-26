@@ -42436,6 +42436,9 @@ msgstr "經脈"
 msgid "梅枝"
 msgstr "梅枝"
 
+msgid "没有招式"
+msgstr "沒有招式"
+
 msgid "基本功"
 msgstr "基本功"
 

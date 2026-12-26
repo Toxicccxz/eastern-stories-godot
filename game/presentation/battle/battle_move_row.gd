@@ -91,6 +91,13 @@ var most: float = 46.0:
 			_lay_out()
 ## The row in the middle of its width, or from its left.
 var centred: bool = false
+## What it says with nothing to show (untranslated); it then keeps a line's height, so that what
+## stands over it does not move as one thing after another is chosen. "" : it takes none.
+var empty: String = "":
+	set(value):
+		if empty != value:
+			empty = value
+			_lay_out()
 var slip := BattleMoveCard.new()
 var pieces: Array[Piece] = []
 var hits: Array[Button] = []
@@ -156,6 +163,18 @@ static func moves_of(actions: Array[CombatActionDefinition], state: CharacterSta
 	unread.sort_custom(func(a: Piece, b: Piece) -> bool: return _listed(actions, a.id) < _listed(actions, b.id))
 	out.append_array(unread)
 	return out
+
+
+## The moves `skill` strikes with: its own, or a basic skill's with nothing enabled over it (the
+## body's for 拳脚, the weapon's for a weapon's).
+static func school_moves(skill: SkillDefinition, catalog: ContentCatalog) -> Array[CombatActionDefinition]:
+	var tables: CombatActionTables = catalog.combat_actions()
+	var used: CombatActionSet = skill.action_set()
+	if used == null and skill.skill_id == SkillUseIds.UNARMED:
+		used = tables.race_action_set(NpcCharacterStateFactory.HUMAN_RACE_ID)
+	elif used == null and tables.weapon_skill_types().has(skill.skill_id):
+		used = tables.weapon_action_set(skill.skill_id)
+	return used.actions() if used != null else ([] as Array[CombatActionDefinition])
 
 
 static func _listed(actions: Array[CombatActionDefinition], id: StringName) -> int:
@@ -290,7 +309,7 @@ func _lay_out() -> void:
 	for at: int in hits.size():
 		hits[at].position = _feet[at] - Vector2(tile_at.x * 0.5, tile_at.y)
 		hits[at].size = tile_at
-	custom_minimum_size.y = 0.0 if pieces.is_empty() else line + line_height() + 2.0
+	custom_minimum_size.y = 0.0 if pieces.is_empty() and empty.is_empty() else line + line_height() + 2.0
 	queue_redraw()
 
 
@@ -354,6 +373,10 @@ func _show_slip() -> void:
 
 func _draw() -> void:
 	ci = get_canvas_item()
+	if pieces.is_empty() and not empty.is_empty():
+		var words: String = tr(empty)
+		var span: float = pf.get_string_size(words, L, -1, GameTheme.BODY_SIZE).x
+		txt(Vector2((size.x - span) * 0.5 if centred else 0.0, line_height() * 0.5).round(), words, GameTheme.BODY_SIZE, Color(UiPalette.INK_SOFT, 0.75))
 	for index: int in pieces.size():
 		if index != _pointed:
 			_draw_piece(index)

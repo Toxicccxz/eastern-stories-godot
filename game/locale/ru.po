@@ -47128,6 +47128,9 @@ msgstr "Меридианы"
 msgid "梅枝"
 msgstr "Ветвь сливы"
 
+msgid "没有招式"
+msgstr "Приёмов нет"
+
 msgid "基本功"
 msgstr "Базовое умение"
 

@@ -14397,6 +14397,11 @@ msgstr ""
 msgid "梅枝"
 msgstr ""
 
+#. the 武学 page, under the tree where the chosen skill's moves are shown as pictures: this entry (轻功, 招架, reading …) has no moves of its own.
+#: ui/world/martial_arts_page.gd
+msgid "没有招式"
+msgstr ""
+
 #: ui/world/martial_arts_page.gd
 msgid "施展「空识神通」：静思入定，有机会把灵力化为潜能（50 灵力、50 精）；也可能潜能降低，或一无所获。"
 msgstr ""

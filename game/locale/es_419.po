@@ -42369,6 +42369,9 @@ msgstr "Meridianos"
 msgid "梅枝"
 msgstr "Rama de ciruelo"
 
+msgid "没有招式"
+msgstr "Sin movimientos"
+
 msgid "基本功"
 msgstr "Arte básica"
 

@@ -84,6 +84,9 @@ func _test_layout(tree: SceneTree) -> void:
 	_check(row._runs.size() == 8 and row.hits.all(func(hit: Button) -> bool: return hit.position.x >= 0.0 and hit.get_rect().end.x <= row.size.x + 0.5), "one tile wide: a run parts under its own seal")
 	row.show_pieces([])
 	_check(row.hits.is_empty() and row.custom_minimum_size.y == 0.0 and row.entry() == null, "nothing to show: no room taken")
+	row.empty = "没有招式"
+	_check(row.custom_minimum_size.y == row.line_height() + 2.0, "with a word for it: a line's room kept")
+	row.empty = ""
 	row.free()
 
 
