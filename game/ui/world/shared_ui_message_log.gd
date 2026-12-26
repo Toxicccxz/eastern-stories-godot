@@ -278,8 +278,11 @@ func open_panel_with_lines(title: String, content: Control, validate: Callable =
 ## The menu on its 任务 page, which holds the log.
 func open_messages() -> void:
 	if _session.portable_inventory_available():
+		var first: bool = not _ui.menu.is_presented()
 		_ui.menu.open(GameMenu.Tab.JOURNAL)
 		_ui.quest_page.show_log()
+		if first:
+			_ui.quest_page.play_open()
 
 
 ## A shown panel's Feedback label (the frame's, or the menu's page: 随身补给) into the log.

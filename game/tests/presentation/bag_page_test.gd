@@ -267,8 +267,11 @@ func _test_moving(panel: PlayerInventoryPanel) -> void:
 		tag._process(0.05)
 	_check(not tag.is_processing() and is_zero_approx(tag.rotation), "the tag settles")
 	panel.select_item(&"t:sword")
+	panel.select_item(&"t:hat")
+	tag._process(0.03)
+	var swing_speed: float = tag._swing_speed
 	panel.select_item(&"t:cap")
-	_check(tag.is_processing(), "another thing read: the tag swings")
+	_check(tag.is_processing() and is_equal_approx(tag._swing_speed, swing_speed) and panel.selected_item() == &"t:cap", "the next row reads at once without kicking a swinging tag again")
 	var widest: float = 0.0
 	for step: int in 400:
 		tag._process(0.25)
@@ -276,8 +279,11 @@ func _test_moving(panel: PlayerInventoryPanel) -> void:
 	_check(not tag.is_processing() and is_zero_approx(tag.rotation) and widest < 0.1, "frames a quarter of a second long: it still settles, never thrown round (%.3f)" % widest)
 	panel.select_item(PlayerInventoryPanel.PURSE)
 	_check(tag.is_processing(), "the 钱袋 read: the tag swings too")
-	TestFeel.restore()
+	tag._process(0.03)
+	_check(not is_zero_approx(tag.rotation), "the tag is still swinging")
 	panel.close_inventory()
+	_check(not tag.is_processing() and is_zero_approx(tag.rotation), "leaving mid-swing leaves the next page straight")
+	TestFeel.restore()
 	panel.show_inventory(_rows())
 	cloth._arrange()
 	panel.select_item(&"t:sword")

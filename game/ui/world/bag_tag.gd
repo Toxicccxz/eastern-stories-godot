@@ -128,6 +128,11 @@ func _line(under: Container, node_name: String, ink: Color) -> Label:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SORT_CHILDREN:
 		_arrange()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_swing = 0.0
+		_swing_speed = 0.0
+		rotation = 0.0
+		set_process(false)
 
 
 func _arrange() -> void:
@@ -189,7 +194,8 @@ func retitle(name_text: String, ink: Color) -> void:
 
 ## Another thing is hung on the tag: it swings and settles (not where the page keeps still).
 func swing() -> void:
-	if not is_visible_in_tree() or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
+	# Reading several rows in succession must not kick the tag farther with each one.
+	if not is_visible_in_tree() or is_processing() or MenuMotion.switching(self) or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
 		return
 	if not is_finite(_swing):
 		_swing = 0.0

@@ -33,8 +33,8 @@ const FIGURE_MOST: float = 318.0
 ## The least the page stands at (the menu's page scrolls under it).
 const LEAST_HIGH: float = 340.0
 ## The page opening (seconds): the cloth unfolds a little past its size and back, then what
-## lies on it comes, the rows one after another. With the menu's fade off (the suites)
-## everything is there at once.
+## lies on it comes, the rows one after another. Switching tabs or with the menu's fade
+## off (the suites), everything is there at once.
 const OPEN_CLOTH: float = 0.34
 const OPEN_PARTS := Vector2(0.2, 0.4)
 const OPEN_ROW_STEP: float = 0.018
@@ -229,12 +229,19 @@ func show_burden(said: String) -> void:
 
 
 func _open() -> void:
-	var moving: bool = GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
+	var moving: bool = not MenuMotion.switching(self) and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
 	_opened = 0.0 if moving else 10.0
 	_show_opening()
+	queue_redraw()
 	if moving:
 		tag.swing()
 	set_process(moving or _over.flying())
+
+
+func finish_opening() -> void:
+	_opened = 10.0
+	_show_opening()
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -244,9 +251,10 @@ func _process(delta: float) -> void:
 		_opened += delta
 		if _opened >= OPEN_DONE:
 			# Open: whatever is listed from here on is there at once.
-			_opened = 10.0
-		_show_opening()
-		queue_redraw()
+			finish_opening()
+		else:
+			_show_opening()
+			queue_redraw()
 	_over.step(delta)
 	if _opened >= OPEN_DONE and not _over.flying():
 		set_process(false)

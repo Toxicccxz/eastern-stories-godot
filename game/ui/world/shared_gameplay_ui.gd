@@ -1074,6 +1074,8 @@ func _build_menu() -> void:
 		menu.show_tab(GameMenu.Tab.MAP, true)
 		if menu.current_tab() == GameMenu.Tab.MAP:
 			map_page.show_place(target.map_id)
+			# B can follow in the same frame, before the deferred focus after layout.
+			menu.focus_page()
 	quest_page.point_the_way = _point_the_way
 	# The log stands in the page's own recess, shown by its row (消息记录).
 	_presentation_layout.messages.reparent(quest_page.log_well, false)

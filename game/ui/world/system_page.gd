@@ -110,6 +110,10 @@ func adopt(resume: Button, save: Button, load_from: Button, settings: Button, ba
 		button.mouse_entered.connect(_light)
 		button.mouse_exited.connect(_light)
 	_write_notes()
+	# Already visible: the settings book is giving the pause buttons back.
+	if is_visible_in_tree():
+		_settle()
+		MenuMotion.returned_to(self)
 	queue_sort()
 
 
@@ -258,12 +262,17 @@ func _shown_changed() -> void:
 
 ## The page comes up: the rows from the left, the paper from below, the slips dealt.
 func open() -> void:
-	if not moving():
+	if MenuMotion.switching(self) or not moving():
 		_settle()
 		return
 	_clock = 0.0
 	set_process(true)
 	_pose()
+
+
+func finish_opening() -> void:
+	if opening():
+		_settle()
 
 
 static func moving() -> bool:

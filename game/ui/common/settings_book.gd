@@ -161,6 +161,7 @@ func _visibility() -> void:
 	set_process(is_visible_in_tree())
 	if not is_visible_in_tree():
 		_hover = null
+		_finish_turn()
 		return
 	_language()
 	_platform_hint()
@@ -176,18 +177,19 @@ func _sharpen() -> void:
 
 
 func _bindings() -> void:
+	_finish_turn()
 	_stage.visible = not key_page.visible
 	_hover = null
 	if _stage.is_visible_in_tree():
 		_wire()
-		_enter()
+		_enter(true)
 
 
-func _enter() -> void:
+func _enter(returning: bool = false) -> void:
 	if _arrival:
 		_arrival.kill()
 	_arrival = create_tween()
-	_arrival.tween_property(_stage, "modulate:a", 1.0, 0.28).from(0.0)
+	_arrival.tween_property(_stage, "modulate:a", 1.0, MenuMotion.BACK_SECONDS if returning else 0.28).from(0.82 if returning else 0.0)
 
 
 func select_chapter(index: int) -> void:
@@ -197,11 +199,20 @@ func select_chapter(index: int) -> void:
 	chapters[index].grab_focus()
 
 
+func _finish_turn() -> void:
+	if _turn != null and _turn.is_valid():
+		_turn.kill()
+	_leaf.hide()
+	if _arrival != null and _arrival.is_valid():
+		_arrival.kill()
+	_stage.modulate.a = 1.0
+
+
 func _show(index: int, animate: bool) -> void:
+	var rapid: bool = _turn != null and _turn.is_valid()
+	_finish_turn()
 	chapter = index
 	_hover = null
-	if _turn:
-		_turn.kill()
 	for i: int in _pages.size():
 		_pages[i].visible = i == index
 		_tabs[i].queue_redraw()
@@ -209,13 +220,15 @@ func _show(index: int, animate: bool) -> void:
 	var page: Control = _pages[index]
 	page.position = RIGHT
 	page.modulate.a = 1.0
-	_leaf.visible = animate
-	if animate:
-		_turn = create_tween().set_parallel()
-		_turn.tween_property(_leaf, "scale:x", 0.001, 0.32).from(1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_turn.tween_property(page, "position:x", RIGHT.x, 0.37).from(RIGHT.x + 47).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		_turn.tween_property(page, "modulate:a", 1.0, 0.24).from(0.0)
-		_turn.chain().tween_callback(_leaf.hide)
+	if animate and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0:
+		# Turn only a sliver along the binding. Options stay under the pointer.
+		_turn = create_tween()
+		if rapid:
+			_turn.tween_interval(MenuMotion.SETTLE_SECONDS)
+		_leaf.scale.x = 0.32
+		_turn.tween_callback(_leaf.show)
+		_turn.tween_property(_leaf, "scale:x", 0.001, MenuMotion.TURN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_turn.tween_callback(_leaf.hide)
 
 
 func _point(item: Control) -> void:

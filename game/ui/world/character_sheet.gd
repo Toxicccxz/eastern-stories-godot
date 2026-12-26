@@ -648,10 +648,15 @@ func _rest(index: int, rect: Rect2) -> void:
 
 ## The page comes up: with the menu's fade off (the feel's menu_fade_ms 0: the suites) at once.
 func _open() -> void:
-	var moving: bool = GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
+	var moving: bool = not MenuMotion.switching(self) and GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
 	_opened = 0.0 if moving else 10.0
 	_show_opening()
 	set_process(true)
+
+
+func finish_opening() -> void:
+	_opened = 10.0
+	_show_opening()
 
 
 func _process(delta: float) -> void:

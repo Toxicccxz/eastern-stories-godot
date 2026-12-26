@@ -14,6 +14,7 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_first_open_starts_at_the_top(tree)
 	await _test_tabs_and_keys(tree)
+	await _test_interrupted_turns(tree)
 	await _test_system_is_the_pause(tree)
 	await _test_pages_dressed(tree)
 	await _test_short_canvas(tree)
@@ -174,6 +175,57 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	await tree.process_frame
 
 
+## Interrupt the opening, step through several pages in one frame, then close mid-turn.
+func _test_interrupted_turns(tree: SceneTree) -> void:
+	var session: WorldSessionController = load("res://scenes/world/oldpine/oldpine_world_session.tscn").instantiate()
+	_check(session.configure_source_entry("切页", CharacterState.GENDER_MALE), "source setup for menu motion")
+	tree.root.add_child(session)
+	await _frames(tree, 2)
+	var ui: SharedGameplayUI = session.shared_ui()
+	var menu: GameMenu = ui.menu
+	TestFeel.use()
+	menu.open(GameMenu.Tab.CHARACTER)
+	_check(ui.character_sheet.portrait.unrolled < 1.0 and menu.root.modulate.a == 0.0, "from the world: the opening plays")
+	menu.step_tab(1)
+	var arts: MartialArtsPage = ui.martial_arts_page()
+	_check(menu.root.modulate.a == 1.0 and arts._scroll._roll == 1.0 and arts.chart_view._reveal == 1.0, "the first step finishes the opening and shows the whole chart")
+	_check(menu._page_rows.modulate.a > 0.8 and menu._page_rows.modulate.a < 1.0 and not MenuMotion.switching(arts), "a light turn, already accepting input")
+	menu.step_tab(1)
+	var bag: BagCloth = ui.inventory_panel.cloth
+	_check(bag.tag.modulate.a == 1.0 and bag.list_scroll.modulate.a == 1.0 and menu._page_rows.modulate.a == 1.0, "rapid steps: the bag and its contents stand still")
+	menu.step_tab(-1)
+	menu.step_tab(-1)
+	_check(ui.character_sheet.seal.struck == 1.0 and ui.character_sheet.portrait.unrolled == 1.0, "returning to the character does not replay the seal")
+	menu.step_tab(-1)
+	_check(not menu.system_page.opening() and BrushBox.hand_of(menu.tab_buttons[GameMenu.Tab.SYSTEM]).direction == -1, "wrapping left to system: plaques ready, brush follows")
+	menu.step_tab(1)
+	_check(BrushBox.hand_of(menu.tab_buttons[GameMenu.Tab.CHARACTER]).direction == 1, "wrapping right writes from the left")
+	await _frames(tree, 12)
+	_check(ui.character_sheet.is_ancestor_of(tree.root.gui_get_focus_owner()) and menu._page_rows.modulate.a == 1.0, "focus and ink stay on the last page")
+	menu.show_tab(GameMenu.Tab.INVENTORY)
+	menu.close()
+	_check(not menu.visible and menu._page_rows.modulate.a == 1.0 and menu._page_rows._turn == null, "closing mid-turn releases the menu immediately")
+	menu.open(GameMenu.Tab.INVENTORY)
+	_check(bag.tag.modulate.a == 0.0, "a fresh opening lays out the cloth again")
+	await _frames(tree, 2)
+	await _key(tree, KEY_DOWN)
+	_check(bag.tag.modulate.a == 1.0 and bag.list_scroll.modulate.a == 1.0 and menu.root.modulate.a == 1.0, "reading before the bag opens finishes it immediately")
+	menu.close()
+	menu.open(GameMenu.Tab.MARTIAL_ARTS)
+	await _frames(tree, 2)
+	_check(arts._scroll._roll < 1.0 and arts.chart_view._reveal < 1.0, "initial focus leaves the martial opening playing")
+	await _key(tree, KEY_RIGHT)
+	_check(arts._scroll._roll == 1.0 and arts.chart_view._reveal == 1.0, "real navigation uncovers the martial page")
+	menu.close()
+	TestFeel.restore()
+	menu.open(GameMenu.Tab.CHARACTER)
+	menu.step_tab(1)
+	_check(menu._page_rows.modulate.a == 1.0 and menu._page_rows._turn == null, "feel off: no page tween")
+	menu.close()
+	session.queue_free()
+	await tree.process_frame
+
+
 ## The game's shell: 系统 pauses and shows the pause's buttons; leaving it resumes.
 func _test_system_is_the_pause(tree: SceneTree) -> void:
 	var shell: ApplicationShellController = SHELL_SCENE.instantiate()
@@ -197,8 +249,10 @@ func _test_system_is_the_pause(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	var card: Control = ui._presentation_layout.bar
 	_check(card.is_visible_in_tree(), "角色: the status card stays behind the menu")
+	TestFeel.use()
 	menu.tab_buttons[GameMenu.Tab.SYSTEM].pressed.emit()
 	_check(tree.paused and shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and menu.in_pause_view() and menu.current_tab() == GameMenu.Tab.SYSTEM, "系统 pauses the world")
+	_check(not menu.system_page.opening() and shell.resume_button.modulate.a == 1.0, "switching into the real pause skips the long deal")
 	await _frames(tree, 2)
 	_check(card.is_visible_in_tree() and ui.visible, "系统 (the pause): the status card stays behind the menu, as on the other tabs")
 	_check(shell.menu_hosted() and shell.pause_visible() and not shell.pause_panel.visible and menu.system_mount.is_ancestor_of(shell.resume_button), "系统 holds the pause's buttons")
@@ -209,10 +263,15 @@ func _test_system_is_the_pause(tree: SceneTree) -> void:
 	_check(not menu.is_presented() and not tree.paused and not session.world_time_held(), "Esc closes the menu; world time runs")
 	await _key(tree, KEY_ESCAPE)
 	_check(tree.paused and menu.is_presented() and menu.current_tab() == GameMenu.Tab.SYSTEM and shell.menu_hosted(), "Esc on the open world is the pause: the menu on 系统")
+	_check(menu.system_page.opening(), "pausing from the world keeps the deal")
 	await _frames(tree, 2)
 	_check(shell.get_viewport().gui_get_focus_owner() == shell.resume_button, "继续 has the focus, as in the pause panel")
+	await _key(tree, KEY_DOWN)
+	_check(not menu.system_page.opening() and shell.save_button.has_focus() and shell.save_button.modulate.a == 1.0, "one down press finishes the deal and reaches the visible save button")
 	_check(shell.request_settings_from_pause() and not shell.menu_hosted() and menu.is_presented(), "设置 from 系统: the menu waits under it")
 	_check(shell.cancel_settings() and shell.menu_hosted() and menu.current_tab() == GameMenu.Tab.SYSTEM, "back to 系统")
+	_check(not menu.system_page.opening() and menu._page_rows.modulate.a >= 0.8 and menu._page_rows.modulate.a < 1.0, "settings returns to the settled pause page")
+	TestFeel.restore()
 	await _key(tree, KEY_ESCAPE)
 	_check(not tree.paused and not menu.is_presented() and shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING, "Esc in the pause resumes and closes")
 	await _key(tree, KEY_K)

@@ -28,6 +28,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_nothing(page)
 	var state: CharacterState = _walked()
 	await _test_under_way(tree, page, state)
+	_test_browsing(page)
 	await _test_over(tree, page, state)
 	await _test_road(tree, page, state)
 	_test_rows_of_their_own(page, state)
@@ -115,6 +116,32 @@ func _test_under_way(tree: SceneTree, page: QuestPage, state: CharacterState) ->
 	# The same again: nothing is rebuilt.
 	page.fill(state, "", "")
 	_check(page.row(key) == row and is_instance_valid(row), "filled with the same: the rows stay")
+
+
+## Interrupt the opening, move again at the pad's repeat rate, then leave
+## during the last page's edge glint. Drive only the page tween, without sleeps.
+func _test_browsing(page: QuestPage) -> void:
+	var first: String = "quest:%s" % UNDER_WAY
+	var second: String = "quest:%s" % JUST_BEGUN
+	TestFeel.use()
+	page.play_open()
+	page._turn.tween.custom_step(0.06)
+	_check(page._turn.opening and page._turn.progress < 1.0 and page.road.struck == 0.0, "opening from the world unfolds the sheet and draws the road")
+	page.choose(second)
+	var skipped: Tween = page._turn.tween
+	skipped.custom_step(PadSupport.REPEAT_SECONDS)
+	_check(page.chosen() == second and page.row(second).modulate.a == 1.0 and page.road.struck == 1.0 and page._turn.progress == 1.0, "the next entry, its row and its road are visible immediately")
+	page.choose(first)
+	_check(not skipped.is_running() and page._turn.progress == 1.0, "a held direction leaves no animation on the entry passed over")
+	page._turn.tween.custom_step(MenuMotion.SETTLE_SECONDS + 0.05)
+	_check(not page._turn.opening and page._turn.progress > 0.0 and page._turn.progress < 1.0 and page.road.struck == 1.0, "only the outer edge moves when the list comes to rest")
+	page.hide()
+	_check(page._turn.tween == null and page._turn.progress == 1.0 and page._opening == null, "closing the page finishes the turn")
+	TestFeel.restore()
+	page.show()
+	page.choose(second)
+	_check(page._turn.tween == null and page.road.struck == 1.0, "with menu motion off, a new selection needs no finishing stroke")
+	page.choose(first)
 
 
 func _test_over(tree: SceneTree, page: QuestPage, state: CharacterState) -> void:

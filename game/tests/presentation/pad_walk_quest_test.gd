@@ -227,6 +227,15 @@ func _test_back_from_map(tree: SceneTree, hud: SharedGameplayUI, at: String) -> 
 	var page: QuestPage = await _open(tree, hud, key)
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	var see: Control = _see(page)
+	(see as Button).pressed.emit()
+	_check(menu.current_tab() == GameMenu.Tab.MAP and hud.map_page.is_ancestor_of(tree.root.gui_get_focus_owner()), "%s: the map can take B in the very frame it opens" % at)
+	var back := InputEventJoypadButton.new()
+	back.button_index = JOY_BUTTON_B
+	back.pressed = true
+	tree.root.push_input(back)
+	back.pressed = false
+	tree.root.push_input(back)
+	_check(menu.current_tab() == GameMenu.Tab.JOURNAL and see.has_focus(), "%s: same-frame return goes to 在地图上看" % at)
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 2)
 	var place: Control = tree.root.gui_get_focus_owner()

@@ -13,7 +13,6 @@ var _picture: Control
 var _veil: Control
 var _petals: Control
 var _time: float = 0
-var _slide: Tween
 var _rest: float
 
 
@@ -68,12 +67,13 @@ func fit() -> float:
 	return 286 * factor
 
 
-func slide() -> void:
-	if _slide:
-		_slide.kill()
-	if _picture.visible and is_visible_in_tree():
-		_slide = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		_slide.tween_method(_shift, 98.0, 0.0, 0.48)
+func slide(opening: Tween) -> void:
+	if _picture.visible:
+		opening.tween_method(_shift, 98.0, 0.0, 0.48).set_trans(Tween.TRANS_QUART)
+
+
+func finish_slide() -> void:
+	_shift(0.0)
 
 
 func _shift(offset: float) -> void:
