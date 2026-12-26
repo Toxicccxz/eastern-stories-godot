@@ -323,10 +323,25 @@ func _tell_lines(delta: float) -> void:
 		return
 	var spacing: float = _line_spacing
 	_line_wait -= delta
+	if scene_show.dueling():
+		# 打斗动作: what a 重 left behind shows as the two come apart, whatever is told in between
+		# (what comes after another 重 in the queue is that one's).
+		for later: BattleNarrationLine in _line_queue.duplicate():
+			if later.has_blow and later.tag == CombatMoveTags.HEAVY:
+				break
+			if scene_show.aftermath_due(later):
+				_line_queue.erase(later)
+				_told.append(later)
+				_show_line(later)
 	while not _line_queue.is_empty() and (spacing <= 0.0 or _line_wait <= 0.0):
 		# 战斗拍数 C: a new beat's first blow waits the pause between beats, a 重's the windup
 		# too (the attacker crouches meanwhile); the clap of the beat landing comes with it.
 		var next: BattleNarrationLine = _line_queue[0]
+		# 打斗动作: not over the exchange still on; the pause between beats runs meanwhile, a 重's
+		# windup only from its end.
+		if scene_show.holding_lines(next):
+			_line_wait = maxf(_line_wait, 0.0 if next.tag == CombatMoveTags.HEAVY else -spacing)
+			break
 		# 战斗绝招: a special that strikes opens with a held moment — its name written, the one
 		# who opens it gathering in its school's light — before its first line is told.
 		if spacing > 0.0 and next.is_special and _special_for != next:
@@ -456,7 +471,9 @@ func _show_line(line: BattleNarrationLine) -> void:
 		else:
 			move_titles.show_title(_voxel_view(), line, line.special_title if line.is_special else line.move, line.is_special, mine)
 	scene_show.play_line(line, fatal)
-	sounds.play_all(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	# 打斗动作: heard as the blow lands, not as it sets off.
+	scene_show.at_landing(heard)
 
 
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): what a 重 left behind — 失衡 over the one it threw
@@ -531,7 +548,7 @@ func _show_impact(line: BattleNarrationLine, power: float, fatal: bool) -> void:
 	if view == null or not is_instance_valid(view) or view.camera == null or not view.actors.has(line.target_id) or seconds <= 0.0:
 		return
 	var data: Dictionary = BattleArena.data().get("impact", {}).get("burst", {})
-	var target: Vector3 = scene_show.contact_point(line.target_id)
+	var target: Vector3 = scene_show.blow_point(line.target_id)
 	if not target.is_finite():
 		return
 	var at: Vector2 = view.camera.unproject_position(target)
@@ -1032,7 +1049,7 @@ func _build() -> void:
 	add_child(end_stamp)
 	scene_show = BattleSceneShow.new()
 	scene_show.impact.connect(_show_impact)
-	scene_show.contact.connect(impact_burst.contact)
+	scene_show.contact.connect(func(line: BattleNarrationLine, at: Vector2, way: Vector2, seconds: float) -> void: impact_burst.contact(line, at, way, seconds, scene_show.crossed(line.target_id)))
 	scene_show.name = "SceneShow"
 	add_child(scene_show)
 	opening = BattleStageOpening.new()

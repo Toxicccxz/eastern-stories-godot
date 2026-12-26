@@ -347,7 +347,9 @@ func _apply() -> void:
 	# 手机稳 30 帧: a phone's 低 draws no rim (four more looks at the depth a pixel).
 	var rim: Dictionary = data().get("rim", {})
 	var beyond: float = float(rim.get("beyond", 0.6))
-	backdrop.set_rim(_box.size / 2.0 + Vector2(beyond, beyond) if GraphicsQuality.stage_lights() else Vector2.ZERO, float(rim.get("px", 2.0)))
+	# One thrown back or leaning far keeps it: `aside` further along the line they fight on.
+	var half: Vector2 = _box.size / 2.0 + Vector2(beyond + float(rim.get("aside", 0.7)), beyond)
+	backdrop.set_rim(half if GraphicsQuality.stage_lights() else Vector2.ZERO, float(rim.get("px", 2.0)), float(rim.get("apart", 0.07)))
 
 
 ## The arena moved or turned: the ring and the veil follow.

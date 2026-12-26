@@ -111,6 +111,36 @@ const OWN_EDGE: Dictionary[String, Array] = {
 	"whisk": [Vector3(0, -0.02, 0.1), Vector3(0, -0.27, 0.1)], "fan": [Vector3(0, -0.06, 0.1), Vector3(0, 0.13, 0.1)],
 }
 
+## 打斗动作 (DECISIONS「打斗动作」): elbows, knees and ankles. What is below a joint hangs from its own
+## node, in the space of the whole limb (what is drawn there keeps its place on the limb): at ease
+## the limbs are straight, as they always were, and only a fight's poses (show_pose()) bend them.
+## Lengths by the figure's height: an arm to the hand's grip, its upper part; the foot under the ankle.
+const ARM: float = 0.45
+const UPPER_ARM: float = 0.21
+const FOOT: float = 0.15
+var elbows: Array[Node3D] = []
+var knees: Array[Node3D] = []
+var ankles: Array[Node3D] = []
+## The pose the fight's show holds the figure in (null: the older motions alone: GUARD, STRIKES),
+## the one shown last, and the point in the world its blade is brought to (INF: none), how surely (0..1).
+var fight_pose: VoxelFightPose
+var shown_pose: VoxelFightPose
+var aim := Vector3.INF
+var aim_share: float = 0.0
+## Whether it is in an exchange now: its rocking and its breath are held, so that the two meet
+## where they were worked out to.
+var poised: bool = false
+## A pose on its way to another (hold_pose(), leave_pose()): from, to, how far, how long; and
+## whether the older motions take over at the end of it.
+var _pose_from: VoxelFightPose
+var _pose_to: VoxelFightPose
+var _pose_at: float = 0.0
+var _pose_seconds: float = 0.0
+var _pose_leaves: bool = false
+var _rock: float = 0.0
+var _puff: float = 0.0
+var _bent: bool = false
+
 var walking: bool = false
 ## Whether the person is in a fight (take_guard(), stand_down()): it stands on guard, its weapon
 ## in its hand.
@@ -339,23 +369,28 @@ func _ready() -> void:
 		torso.add_child(arm)
 		arms.append(arm)
 		var reach: float = _torso_k
-		_s.box(arm, Vector3(0, -0.14*reach, 0), Vector3(0.2, 0.34*reach, 0.29*_deep), _tone(coat))
-		_s.box(arm, Vector3(0, -0.37*reach, 0.02), Vector3(0.17, 0.16, 0.19), _tone(skin))
+		var fore := Node3D.new()
+		arm.add_child(fore)
+		elbows.append(fore)
+		# The sleeve in two that lap at the elbow, the hand under the lower one.
+		_s.box(arm, Vector3(0, -0.105*reach, 0), Vector3(0.2, 0.27*reach, 0.29*_deep), _tone(coat))
+		_s.box(fore, Vector3(0, -0.245*reach, 0), Vector3(0.2, 0.13*reach, 0.29*_deep), _tone(coat))
+		_s.box(fore, Vector3(0, -0.37*reach, 0.02), Vector3(0.17, 0.16, 0.19), _tone(skin))
 		if extras.has("armor"):
 			# A plate over the shoulder, wider than the sleeve.
 			_s.box(arm, Vector3(side*0.02, -0.03*reach, 0), Vector3(0.26, 0.14*reach, 0.33*_deep + 0.04), _tone(_hex("armor_color", "6a6458")))
 		if extras.has("bracers"):
 			# Over the sleeve's end, just above the hand.
-			_s.box(arm, Vector3(0, -0.25*reach, 0.005), Vector3(0.22, 0.12*reach, 0.3*_deep + 0.02), _tone(_hex("bracer_color", "4a3628")))
+			_s.box(fore, Vector3(0, -0.25*reach, 0.005), Vector3(0.22, 0.12*reach, 0.3*_deep + 0.02), _tone(_hex("bracer_color", "4a3628")))
 		if extras.has("shield") and side > 0.0:
 			# A round shield on the left forearm, held before the body with its face forward and a
 			# little out: two crossed plates for the round edge, a metal boss in the middle.
 			var face: String = _hex("shield_color", "7a6a58")
 			var turn := Vector3(0, 0.35, 0)
 			var centre := Vector3(0.05, -0.27*reach, 0.2)
-			_held_tilted(arm, centre, Vector3(0.44, 0.32, 0.05), face, turn)
-			_held_tilted(arm, centre, Vector3(0.32, 0.44, 0.05), face, turn)
-			_held_tilted(arm, centre + Vector3(sin(0.35), 0, cos(0.35))*0.035, Vector3(0.1, 0.1, 0.04), _hex("metal", "b9a26a"), turn)
+			_held_tilted(fore, centre, Vector3(0.44, 0.32, 0.05), face, turn)
+			_held_tilted(fore, centre, Vector3(0.32, 0.44, 0.05), face, turn)
+			_held_tilted(fore, centre + Vector3(sin(0.35), 0, cos(0.35))*0.035, Vector3(0.1, 0.1, 0.04), _hex("metal", "b9a26a"), turn)
 		if extras.has("lantern") and side > 0.0:
 			# A paper lantern hung from the left hand on a short cord, a little forward of the hip:
 			# the body, a dark cap above and below.
@@ -364,23 +399,32 @@ func _ready() -> void:
 			var hang := Vector3(0, -0.62*reach, 0.08)
 			var glow := _hex("lantern_glow", "")
 			if not glow.is_empty() and stone.is_empty() and rot == 0.0:
-				_hang_lamp(arm, hang, paper, cap, glow)
+				_hang_lamp(fore, hang, paper, cap, glow)
 			else:
-				_held(arm, Vector3(0, -0.47*reach, 0.05), Vector3(0.03, 0.12*reach, 0.03), cap)
-				_held(arm, hang, Vector3(0.2, 0.24, 0.2), paper)
-				_held(arm, hang + Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
-				_held(arm, hang - Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
+				_held(fore, Vector3(0, -0.47*reach, 0.05), Vector3(0.03, 0.12*reach, 0.03), cap)
+				_held(fore, hang, Vector3(0.2, 0.24, 0.2), paper)
+				_held(fore, hang + Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
+				_held(fore, hang - Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
 		var leg := Node3D.new()
 		var hip: float = 0.57*_legs_k
 		leg.position = Vector3(side*0.17*maxf(_wide, 0.9), hip, 0)
 		frame.add_child(leg)
 		legs.append(leg)
-		# The shoe stays on the ground; the leg reaches from its top to the hip.
-		_s.box(leg, Vector3(0, (0.17 - hip)/2.0, 0), Vector3(0.2, hip - 0.17, 0.23), _tone(pants))
-		_s.box(leg, Vector3(0, 0.14 - hip, 0.06), Vector3(0.23, 0.16, 0.35), _tone(_shoes(pants)))
+		var knee := Node3D.new()
+		leg.add_child(knee)
+		knees.append(knee)
+		var ankle := Node3D.new()
+		knee.add_child(ankle)
+		ankles.append(ankle)
+		# The shoe stays on the ground; the leg reaches from its top to the hip, in two that lap at
+		# the knee (the shin a hair thinner: its back would lie in one plane with the shoe's).
+		var bend: float = _shank()
+		_s.box(leg, Vector3(0, -(bend + 0.03)/2.0, 0), Vector3(0.2, bend + 0.03, 0.23), _tone(pants))
+		_s.box(knee, Vector3(0, (0.17 - hip - bend + 0.03)/2.0, 0), Vector3(0.2, hip - 0.17 - bend + 0.03, 0.228), _tone(pants))
+		_s.box(ankle, Vector3(0, 0.14 - hip, 0.06), Vector3(0.23, 0.16, 0.35), _tone(_shoes(pants)))
 		if extras.has("leg_wraps"):
 			# Round the shin from the shoe's top to below the knee.
-			_s.box(leg, Vector3(0, 0.17 - hip + 0.11*_legs_k, 0), Vector3(0.22, 0.22*_legs_k, 0.25), _tone(_hex("wrap_color", "5e4a38")))
+			_s.box(knee, Vector3(0, 0.17 - hip + 0.11*_legs_k, 0), Vector3(0.22, 0.22*_legs_k, 0.25), _tone(_hex("wrap_color", "5e4a38")))
 	if extras.has("armor"):
 		# Over the chest, below the collar; a darker band along its foot.
 		var plate: String = _hex("armor_color", "6a6458")
@@ -561,8 +605,9 @@ func _lamellar(plate: String, trim: String) -> void:
 			var width := 0.287-0.023*band
 			_held(arm,p,Vector3(width,0.078,0.392*_deep),light if band==0 else dark)
 			_held(arm,p-Vector3.UP*0.037,Vector3(width+0.007,0.027,0.397*_deep),trim)
-		_held(arm,Vector3(0,-0.28*_torso_k,0),Vector3(0.211,0.079,0.308*_deep),dark)
-		_held(arm,Vector3(0,-0.306*_torso_k,0),Vector3(0.216,0.022,0.314*_deep),trim)
+		var fore := elbows[0 if side<0 else 1]
+		_held(fore,Vector3(0,-0.28*_torso_k,0),Vector3(0.211,0.079,0.308*_deep),dark)
+		_held(fore,Vector3(0,-0.306*_torso_k,0),Vector3(0.216,0.022,0.314*_deep),trim)
 		# The skirt laps over the belt. Each plate has a narrow bright
 		# lip over the binding, with a line of shadow beneath it.
 		for row: int in 4:
@@ -621,8 +666,8 @@ func _draw_prop(prop: String) -> void:
 	if prop == "none":
 		return
 	drawn.append("prop:" + prop)
-	var hand: Node3D = arms[0]
-	var grip := Vector3(0, -0.45*_torso_k, 0.04)
+	var hand: Node3D = elbows[0]
+	var grip := _grip()
 	var metal: String = _hex("metal", "b9a26a")
 	var wood: String = _hex("wood", "6b4a30")
 	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
@@ -1146,6 +1191,16 @@ func _process(delta: float) -> void:
 	if _plume != null and not sentry:
 		_attention = 0.0
 		_turn(_plume,Vector3.ZERO)
+	if fight_pose != null and (has_meta("mounted") or (not fighting and _guard == 0.0)):
+		_drop_pose()
+	if fight_pose != null and (stance > 0.0 or limp > 0.0):
+		_ease_pose(delta)
+	if fight_pose != null and (stance > 0.0 or limp > 0.0):
+		show_pose(stance)
+		_blink()
+		return
+	if _bent:
+		_unbend()
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
 		_tremble()
@@ -1520,7 +1575,7 @@ func _staged_pose() -> void:
 func hand(index: int) -> Vector3:
 	if arms.size() < 2:
 		return global_position + Vector3.UP
-	return arms[clampi(index, 0, 1)].global_transform * Vector3(0, -0.45*_torso_k, 0.04)
+	return elbows[clampi(index, 0, 1)].global_transform * Vector3(0, -0.45*_torso_k, 0.04)
 
 
 ## The breath's rise now: a hundredth of the figure's height, in steps, a few a second; one
@@ -1687,6 +1742,8 @@ func _gesture(act: String, t: float) -> void:
 ## skill (ARMS; "" bare-handed) in its hand. A look that carries a weapon in its hand already
 ## (OWN_ARMS) fights with that; a hand full of something else leaves the weapon to the other.
 func take_guard(weapon: String, seconds: float = 0.0) -> void:
+	if not fighting:
+		_drop_pose()
 	fighting = true
 	_guard_seconds = seconds
 	var held: String = _word("prop", "none")
@@ -1706,15 +1763,17 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 		return
 	_weapon = Node3D.new()
 	_weapon.name = "Weapon"
-	_weapon.position = Vector3(0, -0.45*_torso_k, 0.04)
+	_weapon.position = _grip()
 	_weapon.visible = false
-	arms[_lead].add_child(_weapon)
+	_hand_of(_lead).add_child(_weapon)
 	_draw_weapon(wanted)
 
 
 ## The fight is over for this one: at ease within `seconds`, the weapon put away.
 func stand_down(seconds: float = 0.0) -> void:
 	fighting = false
+	aim = Vector3.INF
+	poised = false
 	_guard_seconds = seconds
 	swing = 0.0
 	react = ""
@@ -1732,8 +1791,8 @@ func strike_edge() -> Array:
 	if armed.is_empty() and OWN_EDGE.has(held) and arms.size() == 2:
 		if _sledge != null:
 			return [_sledge, Vector3(0, -0.78, 0), Vector3(0, -1.13, 0)]
-		var grip := Vector3(0, -0.45*_torso_k, 0.04)
-		return [arms[_lead], grip + (OWN_EDGE[held][0] as Vector3), grip + (OWN_EDGE[held][1] as Vector3)]
+		var grip: Vector3 = _grip()
+		return [elbows[_lead], grip + (OWN_EDGE[held][0] as Vector3), grip + (OWN_EDGE[held][1] as Vector3)]
 	return []
 
 
@@ -1741,7 +1800,7 @@ func strike_edge() -> Array:
 func striking_hand() -> Vector3:
 	if arms.size() < 2:
 		return global_position + Vector3.UP
-	return arms[_striker].global_transform * Vector3(0, -0.45*_torso_k, 0.04)
+	return _hand_of(_striker).global_transform * _grip()
 
 
 ## A blow begins: its motion (STRIKES) and reach. Bare hands strike in turn; `same_hand`: the
@@ -1757,6 +1816,252 @@ func begin_strike(p_motion: String, p_power: float = 1.0, same_hand: bool = fals
 		_striker = 1 - _striker
 	else:
 		_striker = _lead
+
+
+# --- 打斗动作: a pose by where the hands, the feet and the blade are ------------------------------
+
+
+## The thigh, and the shin: each half of the leg over the ankle.
+func _shank() -> float:
+	return (0.57*_legs_k - FOOT)*0.5
+
+
+## The node the hand `index` is part of (the forearm), and where the grip is in it.
+func _hand_of(index: int) -> Node3D:
+	return elbows[index]
+
+
+func _grip() -> Vector3:
+	return Vector3(0, -ARM*_torso_k, 0.04)
+
+
+## The weapon in its hand, or null.
+func weapon_node() -> Node3D:
+	return _weapon
+
+
+## A point of its blade, `share` along it, in the world (its breast when it holds none).
+func blade_point(share: float) -> Vector3:
+	var edge: Array = strike_edge()
+	if edge.is_empty():
+		return breast()
+	return (edge[0] as Node3D).global_transform * (edge[1] as Vector3).lerp(edge[2], share)
+
+
+## Its leading hand, in the world.
+func lead_hand() -> Vector3:
+	return _hand_of(_lead).global_transform * _grip()
+
+
+## The front of its breast, in the world.
+func breast(at: Vector3 = Vector3(0, 0.98, 0.17)) -> Vector3:
+	return torso.global_transform * _at(at)
+
+
+## Into `to` within `seconds`, from however it stands now (at once when it held no pose yet: the
+## guard's own easing brings it there).
+func hold_pose(to: VoxelFightPose, seconds: float) -> void:
+	_pose_leaves = false
+	if fight_pose == null or seconds <= 0.0:
+		fight_pose = to
+		_pose_to = null
+		return
+	if (_pose_to if _pose_to != null else fight_pose) == to:
+		return
+	_pose_from = fight_pose
+	_pose_to = to
+	_pose_at = 0.0
+	_pose_seconds = seconds
+
+
+## Back to the older guard (GUARD) within `seconds`; from there the older motions have it.
+func leave_pose(seconds: float) -> void:
+	if fight_pose == null or _pose_leaves:
+		return
+	hold_pose(angled(GUARD), seconds)
+	if _pose_to == null:
+		_drop_pose()
+	else:
+		_pose_leaves = true
+
+
+## The fight's show moves the figure itself from here on (BattleDuelTake): no pose on its way.
+func seize_pose(pose: VoxelFightPose) -> void:
+	_pose_to = null
+	_pose_leaves = false
+	fight_pose = pose
+
+
+func _drop_pose() -> void:
+	seize_pose(null)
+	shown_pose = null
+	poised = false
+	aim = Vector3.INF
+
+
+func _ease_pose(delta: float) -> void:
+	if _pose_to == null:
+		return
+	_pose_at += delta
+	fight_pose = VoxelFightPose.mix(_pose_from, _pose_to, smoothstep(0.0, 1.0, _pose_at/_pose_seconds))
+	if _pose_at >= _pose_seconds:
+		fight_pose = _pose_to
+		_pose_to = null
+		if _pose_leaves:
+			_drop_pose()
+
+
+## The pose the nine angles of an older motion (GUARD, STRIKES, LIMP; a REACTIONS' eleven) are:
+## the limbs straight, the weapon as they turn it.
+static func angled(p: Array) -> VoxelFightPose:
+	var pose := VoxelFightPose.new()
+	var side: float = float(p[9]) if p.size() > 9 else 0.0
+	var across: float = float(p[10]) if p.size() > 10 else 0.0
+	var bow := Basis.from_euler(Vector3(p[4], -float(p[5]), -side))
+	var lead: Basis = bow*Basis.from_euler(Vector3(p[0], 0.0, -float(p[1])))
+	var off: Basis = bow*Basis.from_euler(Vector3(p[2], 0.0, p[3]))
+	pose.lead = lead*Vector3.DOWN
+	pose.off = off*Vector3.DOWN
+	pose.lead_elbow = lead*Vector3.FORWARD
+	pose.off_elbow = off*Vector3.FORWARD
+	pose.blade = (lead*Basis.from_euler(Vector3(-float(p[0]) - float(p[6]), across, 0.0))).get_rotation_quaternion()
+	pose.lean = p[4]
+	pose.turn = -float(p[5])
+	pose.side = -side
+	pose.hip = Vector3(0, -0.57*(1.0 - cos(maxf(absf(p[7]), absf(p[8])))), 0)
+	pose.foot_off = Vector3(0.17, 0, -0.57*sin(p[7]))
+	pose.foot_lead = Vector3(-0.17, 0, -0.57*sin(p[8]))
+	return pose
+
+
+## The older motions over the pose it holds: a blow by `swing`, an answer by `react_amount`, all of it
+## gone slack by `limp`.
+func _with_motions(pose: VoxelFightPose) -> VoxelFightPose:
+	if not is_zero_approx(swing):
+		var strike: Array = STRIKES.get(motion, STRIKES["fist"])
+		var to: Array = strike[0] if swing < 0.0 else strike[1]
+		var reach: float = power if swing > 0.0 else 1.0
+		var ends: Array[float] = []
+		for i: int in 9:
+			ends.append(GUARD[i] + (float(to[i]) - GUARD[i])*reach)
+		pose = VoxelFightPose.mix(pose, angled(ends), minf(absf(swing), 1.0))
+	if react_amount > 0.0 and REACTIONS.has(react):
+		pose = VoxelFightPose.mix(pose, angled(REACTIONS[react]), react_amount)
+	return pose
+
+
+## The pose shown now, `stance` of the way from standing at ease: at once, so that the two in a
+## blow are seen at the same moment of it.
+func show_pose(stance: float = 1.0) -> void:
+	if fight_pose == null or arms.size() < 2 or legs.size() < 2:
+		return
+	_bent = true
+	shown_pose = _with_motions(fight_pose)
+	var p: VoxelFightPose = VoxelFightPose.mix(VoxelFightPose.named(&"rest"), shown_pose, smoothstep(0.0, 1.0, stance))
+	var slack: float = clampf(limp, 0.0, 1.0)
+	if slack > 0.0:
+		p = VoxelFightPose.mix(p, angled(LIMP), slack)
+	var awake: float = stance*(1.0 - slack)
+	if not poised:
+		_rock = sin(clock*1.6)*sway
+		_puff = sin((clock + _idle_offset)*(2.1 + 3.6*_weary*_worn[2]))*(0.007 + 0.012*_weary*_worn[2])
+	var worn: float = _weary*awake
+	var breath: float = _puff*awake
+	# One worn stoops over its guard, its arms and its blade sunk.
+	var sunk := Basis(Vector3.RIGHT, worn*_worn[1]*0.6)
+	var flip: float = 1.0 if _lead == 0 else -1.0
+	var mirror := Vector3(flip, 1, 1)
+	var top: float = 0.57*_legs_k
+	var width: float = 0.17*maxf(_wide, 0.9)
+	var feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+	var heels: Array[float] = [0.0, 0.0]
+	var spread := Vector3(_wide, _legs_k, _legs_k)
+	feet[_lead] = p.foot_lead*mirror*spread
+	feet[1 - _lead] = p.foot_off*mirror*spread
+	heels[_lead] = p.heel_lead
+	heels[1 - _lead] = p.heel_off
+	var hip: Vector3 = p.hip*mirror*_legs_k
+	hip.y -= absf(breath)
+	var bone: float = _shank()
+	var hips := Basis(Vector3.UP, p.turn*flip*0.4)
+	# As low as both feet can be reached from.
+	for i: int in 2:
+		var from: Vector3 = Vector3(0, top, 0) + hip + hips*Vector3((-width if i == 0 else width), 0, 0)
+		var ankle: Vector3 = _ankle_over(feet[i], heels[i])
+		var flat := Vector2(from.x - ankle.x, from.z - ankle.z).length()
+		var most: float = bone*2.0*0.9995
+		hip.y = minf(hip.y, ankle.y + sqrt(maxf(most*most - flat*flat, 0.0004)) - top)
+	var seat: Vector3 = Vector3(0, top, 0) + hip
+	for i: int in 2:
+		var joint: Vector3 = seat + hips*Vector3((-width if i == 0 else width), 0, 0)
+		var bend: Array[Basis] = _two_bones(joint, _ankle_over(feet[i], heels[i]), bone, bone, Vector3((-0.22 if i == 0 else 0.22), 0.0, 1.0), -1.0)
+		legs[i].transform = Transform3D(bend[0], joint)
+		_bend(knees[i], bend[0].inverse()*bend[1], -bone)
+		_bend(ankles[i], bend[1].inverse()*Basis.from_euler(Vector3(heels[i], (-0.2 if i == 0 else 0.2)*awake, 0)), -2.0*bone)
+	var bow := Basis.from_euler(Vector3(p.lean + breath*0.8 + worn*_worn[0], p.turn*flip, p.side*flip + _rock*awake))
+	var shake: float = snappedf(sin(clock*41.0)*shiver, 0.004)*awake if shiver > 0.0 else 0.0
+	torso.transform = Transform3D(bow, seat - bow*Vector3(0, top, 0) + Vector3(shake, breath*0.6, 0))
+	var unbow: Basis = bow.inverse()
+	var arm: float = ARM*_torso_k
+	var upper: float = UPPER_ARM*_torso_k
+	var holds := Basis.IDENTITY
+	for i: int in 2:
+		var leads: bool = i == _lead
+		var shoulder: Vector3 = torso.transform*arms[i].position
+		var to: Vector3 = sunk*((p.lead if leads else p.off)*mirror)
+		var bend: Array[Basis] = _two_bones(shoulder, shoulder + to*arm, upper, arm - upper, (p.lead_elbow if leads else p.off_elbow)*mirror, 1.0)
+		arms[i].basis = unbow*bend[0]
+		_bend(elbows[i], bend[0].inverse()*bend[1], -upper)
+		if leads:
+			holds = bend[1]
+	if _weapon == null:
+		return
+	var turned: Quaternion = sunk.get_rotation_quaternion()*Quaternion(p.blade.x, p.blade.y*flip, p.blade.z*flip, p.blade.w)
+	if aim.is_finite() and aim_share > 0.0:
+		var held: Vector3 = torso.transform*(arms[_lead].transform*(elbows[_lead].transform*_grip()))
+		var want: Vector3 = frame.to_local(aim) - held
+		var now: Vector3 = turned*Vector3(0, 0, 1)
+		if want.length_squared() > 0.0025 and now.dot(want.normalized()) > -0.98:
+			turned = Quaternion.IDENTITY.slerp(Quaternion(now, want.normalized()), clampf(aim_share, 0.0, 1.0))*turned
+	_weapon.basis = holds.inverse()*Basis(turned)
+
+
+## What is below a joint turned by `turn` about it: the joint is `down` its limb.
+static func _bend(part: Node3D, turn: Basis, down: float) -> void:
+	var pivot := Vector3(0, down, 0)
+	part.transform = Transform3D(turn, pivot - turn*pivot)
+
+
+## The ankle over a foot whose heel is up by `heel` (below 0: the toes).
+func _ankle_over(foot: Vector3, heel: float) -> Vector3:
+	return foot + Vector3(0, FOOT + maxf(heel, 0.0)*0.12 + maxf(-heel, 0.0)*0.05, maxf(heel, 0.0)*0.05)
+
+
+## A limb of two bones (`a`, `b` long) from `from` toward `to`, its joint out toward `pole`: the
+## turn of each bone (it hangs along its -y, `hinge`'s sign the side its x lies on).
+static func _two_bones(from: Vector3, to: Vector3, a: float, b: float, pole: Vector3, hinge: float) -> Array[Basis]:
+	var way: Vector3 = to - from
+	var far: float = clampf(way.length(), absf(a - b) + 0.02, a + b - 0.00001)
+	var n: Vector3 = way.normalized() if way.length_squared() > 0.000001 else Vector3.DOWN
+	var out: Vector3 = pole - n*pole.dot(n)
+	out = out.normalized() if out.length_squared() > 0.0001 else n.cross(Vector3.RIGHT).normalized()
+	var along: float = (a*a + far*far - b*b)/(2.0*a*far)
+	var joint: Vector3 = n*a*along + out*a*sqrt(maxf(0.0, 1.0 - along*along))
+	var x: Vector3 = n.cross(out).normalized()*hinge
+	var first: Vector3 = -joint.normalized()
+	var second: Vector3 = -(n*far - joint).normalized()
+	return [Basis(x, first, x.cross(first)), Basis(x, second, x.cross(second))]
+
+
+## Out of the fight's poses: every part back where the older poses and the everyday ones expect it.
+func _unbend() -> void:
+	_bent = false
+	for i: int in 2:
+		arms[i].basis = Basis.IDENTITY
+		legs[i].transform = Transform3D(Basis.IDENTITY, Vector3((-1.0 if i == 0 else 1.0)*0.17*maxf(_wide, 0.9), 0.57*_legs_k, 0))
+	for joint: Node3D in elbows + knees + ankles:
+		joint.transform = Transform3D.IDENTITY
+	torso.transform = Transform3D.IDENTITY
 
 
 ## The fight's pose now, `stance` far into the guard (0 at ease .. 1): the guard, the blow by

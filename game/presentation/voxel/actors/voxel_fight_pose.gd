@@ -1,0 +1,112 @@
+class_name VoxelFightPose
+extends RefCounted
+
+## 打斗动作 (DECISIONS「打斗动作」): one moment of a fighter's whole body, said by where its hands, its
+## feet and its blade are rather than by the turn of each limb (VoxelPerson.show_pose() bends the
+## elbows and the knees to reach them). The poses are data/common/fight_poses.json's, by name. In the
+## figure's own space: +z the way it faces, its right hand (the leading one) at -x; a figure that
+## leads with its left mirrors it. Presentation only.
+
+## The hands, from their shoulders, in arm's lengths (1: the arm straight).
+var lead := Vector3(0, -1, 0)
+var off := Vector3(0, -1, 0)
+## Which way each elbow points.
+var lead_elbow := Vector3(-0.5, -0.5, -0.7)
+var off_elbow := Vector3(0.5, -0.5, -0.7)
+## The blade: +z along it, from the hand.
+var blade := Quaternion.IDENTITY
+## The body over the hips: forward, turned (toward its left positive), to the side.
+var lean: float = 0.0
+var turn: float = 0.0
+var side: float = 0.0
+## The hips off their place at rest (y below 0: sunk).
+var hip := Vector3.ZERO
+## The feet on the ground (the leading hand's side, the other), and how far each heel is up (radians).
+var foot_lead := Vector3(-0.17, 0, 0)
+var foot_off := Vector3(0.17, 0, 0)
+var heel_lead: float = 0.0
+var heel_off: float = 0.0
+
+const DATA_PATH: String = "res://data/common/fight_poses.json"
+static var _data: Dictionary = {}
+static var _named: Dictionary[StringName, VoxelFightPose] = {}
+
+
+## fight_poses.json, read once.
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+		_data = parsed if parsed is Dictionary else {}
+	return _data
+
+
+## The pose called `name` (shared: mix() it, never write to it).
+static func named(name: StringName) -> VoxelFightPose:
+	if not _named.has(name):
+		var poses: Dictionary = data().get("poses", {})
+		_named[name] = _read(poses.get(String(name), poses.get("guard", {})))
+	return _named[name]
+
+
+static func _read(entry: Dictionary) -> VoxelFightPose:
+	var pose := VoxelFightPose.new()
+	pose.lead = _place(entry, "lead", pose.lead)
+	pose.off = _place(entry, "off", pose.off)
+	pose.lead_elbow = _place(entry, "lead_elbow", pose.lead_elbow)
+	pose.off_elbow = _place(entry, "off_elbow", pose.off_elbow)
+	pose.blade = along(_place(entry, "blade", Vector3(0, 0, 1)), _place(entry, "roll", Vector3(1, 0, 0)))
+	var body: Array = entry.get("body", [0.0, 0.0, 0.0])
+	pose.lean = body[0]
+	pose.turn = body[1]
+	pose.side = body[2]
+	pose.hip = _place(entry, "hip", Vector3.ZERO)
+	pose.foot_lead = _place(entry, "foot_lead", pose.foot_lead)
+	pose.foot_off = _place(entry, "foot_off", pose.foot_off)
+	var heels: Array = entry.get("heels", [0.0, 0.0])
+	pose.heel_lead = heels[0]
+	pose.heel_off = heels[1]
+	return pose
+
+
+static func _place(entry: Dictionary, key: String, otherwise: Vector3) -> Vector3:
+	var at: Array = entry.get(key, [])
+	return Vector3(at[0], at[1], at[2]) if at.size() == 3 else otherwise
+
+
+## A blade pointing along `way`, its flat's side as near `across` as that allows.
+static func along(way: Vector3, across: Vector3) -> Quaternion:
+	var z: Vector3 = way.normalized()
+	var x: Vector3 = across - z * across.dot(z)
+	if x.length_squared() < 0.0001:
+		x = Vector3.UP.cross(z)
+	x = x.normalized()
+	return Basis(x, z.cross(x), z).get_rotation_quaternion()
+
+
+## `share` of the way from `a` to `b`: the hands on an arc about their shoulders.
+static func mix(a: VoxelFightPose, b: VoxelFightPose, share: float) -> VoxelFightPose:
+	if share <= 0.0:
+		return a
+	if share >= 1.0:
+		return b
+	var pose := VoxelFightPose.new()
+	pose.lead = _swing(a.lead, b.lead, share)
+	pose.off = _swing(a.off, b.off, share)
+	pose.lead_elbow = a.lead_elbow.lerp(b.lead_elbow, share)
+	pose.off_elbow = a.off_elbow.lerp(b.off_elbow, share)
+	pose.blade = a.blade.slerp(b.blade, share)
+	pose.lean = lerpf(a.lean, b.lean, share)
+	pose.turn = lerpf(a.turn, b.turn, share)
+	pose.side = lerpf(a.side, b.side, share)
+	pose.hip = a.hip.lerp(b.hip, share)
+	pose.foot_lead = a.foot_lead.lerp(b.foot_lead, share)
+	pose.foot_off = a.foot_off.lerp(b.foot_off, share)
+	pose.heel_lead = lerpf(a.heel_lead, b.heel_lead, share)
+	pose.heel_off = lerpf(a.heel_off, b.heel_off, share)
+	return pose
+
+
+static func _swing(a: Vector3, b: Vector3, share: float) -> Vector3:
+	if a.length_squared() < 0.0001 or b.length_squared() < 0.0001 or a.normalized().dot(b.normalized()) < -0.98:
+		return a.lerp(b, share)
+	return a.slerp(b, share)

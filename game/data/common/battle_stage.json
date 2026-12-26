@@ -37,9 +37,11 @@
 		"theirs": "c8402a"
 	},
 	"rim": {
-		"_comment": "The thin light edge the fighters stand in (each look's `rim` its colour with alpha; alpha 0: none): px its width in pixels of a 1080-line picture; beyond: what stands within this far of the fighters' places takes it (a step toward the other).",
+		"_comment": "The thin light edge the fighters stand in (each look's `rim` its colour with alpha; alpha 0: none): px its width in pixels of a 1080-line picture; beyond: what stands within this far of the fighters' places takes it (a step toward the other); aside: that much further along the line they fight on (one thrown back); apart: no edge is drawn across what leaves that space unless something stands this much nearer the eye beside it (units: a figure half out of it was cut by a white line).",
 		"px": 2.0,
-		"beyond": 0.6
+		"beyond": 0.6,
+		"aside": 0.7,
+		"apart": 0.07
 	},
 	"backdrop": {
 		"_comment": "The map round the fight: no veil within `inner` ring radii of its middle, full `reach` units further out; shade: the share of the panel's own shade (the mode's scrim) kept over the whole screen while the veil is up (the veil dims the map, not the fighters). Each look's backdrop: colour (what the map dims toward), strength (0..1, how far), corners (a share more in the screen's corners).",

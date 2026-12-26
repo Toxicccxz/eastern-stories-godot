@@ -84,7 +84,8 @@ func set_ring(radius: float, ring: Dictionary, seed: float) -> void:
 
 ## The fighters' rim: what stands within `half` (units across and deep, in the show's frame) of
 ## the middle takes a light edge `px` wide (pixels of a 1080-line picture); zero: none.
-func set_rim(half: Vector2, px: float) -> void:
+func set_rim(half: Vector2, px: float, apart: float = 0.0) -> void:
+	_material.set_shader_parameter("rim_apart", apart)
 	_material.set_shader_parameter("rim_half", half)
 	_material.set_shader_parameter("rim_px", px)
 

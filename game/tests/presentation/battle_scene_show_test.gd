@@ -415,8 +415,8 @@ func _limbs(tree: SceneTree) -> void:
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	await tree.process_frame
 	await tree.process_frame
-	check(me.fighting and me.armed == "sword" and me.get_node_or_null("Frame") != null and me.arms[0].get_node_or_null("Weapon") != null and (me.arms[0].get_node("Weapon") as Node3D).visible, "on guard: the sword in the right hand")
-	check(you.fighting and you.armed.is_empty() and you.arms[0].get_node_or_null("Weapon") == null, "bare-handed: on guard with nothing")
+	check(me.fighting and me.armed == "sword" and me.get_node_or_null("Frame") != null and me.weapon_node() != null and me.weapon_node().get_parent() == me.elbows[0] and me.weapon_node().visible, "on guard: the sword in the right hand")
+	check(you.fighting and you.armed.is_empty() and you.weapon_node() == null, "bare-handed: on guard with nothing")
 	check(is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]) and is_equal_approx(me.legs[1].rotation.x, Person.GUARD[7]) and me.torso.position.y < 0.0, "the guard: the arm up, a foot forward, the body a little lower (%.2f)" % me.arms[0].rotation.x)
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0).with_arms(&"sword", "刺伤"), true)
 	await tree.process_frame
@@ -425,7 +425,7 @@ func _limbs(tree: SceneTree) -> void:
 	_show.end()
 	await tree.process_frame
 	await tree.process_frame
-	check(not me.fighting and not (me.arms[0].get_node("Weapon") as Node3D).visible and is_zero_approx(me.arms[0].rotation.z), "the end: at ease, the sword put away")
+	check(not me.fighting and not me.weapon_node().visible and is_zero_approx(me.arms[0].rotation.z), "the end: at ease, the sword put away")
 	# The feel on, slowed four times.
 	TestFeel.use()
 	_show.pace = 4.0
@@ -433,7 +433,7 @@ func _limbs(tree: SceneTree) -> void:
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	check(_view.fall_holds.has(ME) and _view.fall_holds.has(YOU), "the fight on: both figures' falls wait on their blows")
 	await tree.create_timer(1.6).timeout
-	check((me.arms[0].get_node("Weapon") as Node3D).visible and is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]), "on guard within the return's time")
+	check(me.weapon_node().visible and is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]), "on guard within the return's time")
 	# A 快 with the sword: wound up at once, through as the step lands, then back.
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0).with_arms(&"sword", "刺伤"))
 	check(me.motion == "slam" and is_equal_approx(me.swing, -1.0) and _show.limbs_running(ME), "快: the sword's own motion, wound up as the line is told")
@@ -455,7 +455,7 @@ func _limbs(tree: SceneTree) -> void:
 	var first: int = you._striker
 	check(you.motion == "fist", "the bare hand: a fist")
 	await tree.create_timer(0.5).timeout
-	check(me.react == "parry" and me.react_amount > 0.9 and absf((me.arms[0].get_node("Weapon") as Node3D).rotation.y) > 0.9, "a parry: the sword turned across the body")
+	check(me.react == "parry" and me.react_amount > 0.9 and absf(me.weapon_node().rotation.y) > 0.9, "a parry: the sword turned across the body")
 	await tree.create_timer(2.6).timeout
 	_show.play_line(_strike(YOU, ME, Outcome.DODGE, &""))
 	check(you._striker != first, "the next blow: the other hand")
@@ -543,7 +543,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	check(me.strike_edge().is_empty(), "at ease: no edge")
 	me.take_guard("sword")
 	var edge: Array = me.strike_edge()
-	check(edge.size() == 3 and edge[0] == me.arms[0].get_node("Weapon") and (edge[2] as Vector3).z > (edge[1] as Vector3).z, "a sword in the hand: its edge along the blade")
+	check(edge.size() == 3 and edge[0] == me.weapon_node() and (edge[2] as Vector3).z > (edge[1] as Vector3).z, "a sword in the hand: its edge along the blade")
 	me.take_guard("throwing")
 	check(me.strike_edge().is_empty(), "something thrown: no edge (it flies)")
 	you.take_guard("")
@@ -595,7 +595,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	var light: BattleSwingTrail = _effect_named("SwingTrail") as BattleSwingTrail
-	check(light != null and light.source == me.arms[0].get_node("Weapon"), "a sword's blow: its light follows the blade")
+	check(light != null and light.source == me.weapon_node(), "a sword's blow: its light follows the blade")
 	check(light != null and light.colour.is_equal_approx(BattleSceneShow.trail_colour(_strike(ME, YOU, Outcome.HIT, &"sword"))) and light.from.z > 0.14 and light.to.z > light.from.z, "in the blow's colour, along the outer part of the edge")
 	await tree.create_timer(0.6).timeout
 	check(light != null and is_instance_valid(light) and light.facet_count() >= 2, "swept as the arm comes down (%d facets)" % (light.facet_count() if is_instance_valid(light) else -1))
