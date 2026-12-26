@@ -148,6 +148,8 @@ const STAMP_LOST: String = "败"
 const STAMP_SIZE: int = 120
 const STAMP_RED: Color = Color(0.70, 0.23, 0.18, 0.78)
 const STAMP_SLAM_FROM: float = 1.3
+## The keys held with another, and how a key pressed with them says so.
+const MODIFIERS: Dictionary[Key, int] = {KEY_CTRL: KEY_MASK_CTRL, KEY_ALT: KEY_MASK_ALT, KEY_SHIFT: KEY_MASK_SHIFT, KEY_META: KEY_MASK_META}
 var _fade: Tween
 ## 战斗拍数 C: the pauses between beats scaled to fit the round (1: as the feel says).
 var _pause_scale: float = 1.0
@@ -1498,7 +1500,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_target(1)
 	elif event is InputEventKey and not _asking() and not _menu_open() and not (get_viewport().gui_get_focus_owner() is LineEdit):
 		var key := event as InputEventKey
-		if key.is_command_or_control_pressed() or key.alt_pressed or key.shift_pressed:
+		if not _alone(key):
 			return
 		if key.keycode < KEY_1 or key.keycode > KEY_8:
 			return
@@ -1508,6 +1510,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Whether `key` is pressed by itself: with Ctrl, Alt, Shift or the system key held it is
+## another's shortcut — unless that is the key held to read the moves' names (NAMES_ACTION, Alt
+## as shipped) and it is reading them: then the tiles just read are ordered as ever.
+static func _alone(key: InputEventKey) -> bool:
+	var held: int = key.get_modifiers_mask() & (KEY_MASK_CTRL | KEY_MASK_ALT | KEY_MASK_SHIFT | KEY_MASK_META)
+	if held != 0 and Input.is_action_pressed(BattleHud.NAMES_ACTION):
+		for event: InputEvent in InputMap.action_get_events(BattleHud.NAMES_ACTION):
+			var reads := event as InputEventKey
+			if reads != null:
+				held &= ~int(MODIFIERS.get(reads.keycode if reads.keycode != KEY_NONE else reads.physical_keycode, 0))
+	return held == 0
 
 
 ## Those Q / E and the plates step through, in the cards' order: the ones the player can
