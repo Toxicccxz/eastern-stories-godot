@@ -234,7 +234,9 @@ static func _seen_pieces(met: Array[CombatActionDefinition], state: CharacterSta
 		if not weakness.is_empty():
 			piece.text += "\n" + _t("破绽：{tag}").format({"tag": CombatMoveTags.label(weakness)})
 		if piece.seen > 0:
-			piece.sub = _t(" · ").join([piece.sub, _t("见过 {n} 次").format({"n": piece.seen})])
+			var watched: String = _t("见过 {n} 次").format({"n": piece.seen})
+			# (What is said of one not read is a sentence: it comes last.)
+			piece.sub = _t(" · ").join([piece.sub, watched] if piece.read else [watched, piece.sub])
 	return pieces
 
 
