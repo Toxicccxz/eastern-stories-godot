@@ -19,6 +19,7 @@ const FAR_WIDTH: int = 2048
 const COS_X: float = 0.7071
 const COS_Y: float = 0.4631
 const STEP_UP: float = 0.7557
+const WATER_LEVEL: float = -3.0
 const REGION: Dictionary = {
 	"snow": "green", "cloud": "green", "green": "green", "sanyen": "green", "choyin": "green", "sunhill": "forest", "latemoon": "forest",
 	"oldpine": "forest", "chuenyu": "forest", "goathill": "brown", "temple": "teal", "waterfog": "teal", "canyon": "yellow", "guanbei": "steppe",
@@ -30,7 +31,11 @@ const TONES: Dictionary = {
 	"yellow": ["d4a044", "bc7a30", "9a5028", "6a3626"], "steppe": ["c8b050", "a89c44", "708844", "447454"],
 	"ochre": ["bc9c4c", "988844", "5e7a48", "386a68"], "black": ["4a443e", "38343c", "2c2c42", "22223e"],
 }
-const RIVER: Array[Vector2] = [Vector2(9.4, 3.4), Vector2(8.3, 4.2), Vector2(7.4, 4.9), Vector2(6.4, 5.3), Vector2(5.6, 5.55), Vector2(4.7, 5.5), Vector2(3.7, 5.55), Vector2(2.6, 5.75), Vector2(2.2, 6.6), Vector2(2.7, 7.6), Vector2(2.6, 9.2)]
+const RIVER: Array[Vector2] = [
+	Vector2(9.4, 3.4), Vector2(8.3, 4.2), Vector2(7.4, 4.9), Vector2(6.4, 5.3),
+	Vector2(5.6, 5.55), Vector2(4.7, 5.42), Vector2(4.05, 5.38), Vector2(3.55, 5.0),
+	Vector2(3.0, 4.96), Vector2(2.6, 5.22), Vector2(2.2, 6.6), Vector2(2.7, 7.6), Vector2(2.6, 9.2)
+]
 ## 番坊's bay (番坊 A): the sea comes in from the west rim to the port's quay and under the 海崖道.
 const BAY: Array[Vector2] = [Vector2(-0.5, 5.8), Vector2(-1.05, 6.02), Vector2(-1.55, 6.45), Vector2(-2.4, 6.62), Vector2(-3.6, 6.72), Vector2(-5.2, 6.8)]
 const TRIBUTARY: Array[Vector2] = [Vector2(0.6, 1.5), Vector2(0.9, 2.9), Vector2(0.2, 4.9), Vector2(0.5, 5.8), Vector2(1.9, 6.4)]
@@ -147,6 +152,19 @@ func _run() -> void:
 				raw[j * count + i] = _rough(plane, seen, distance[j * count + i] * BLOCK, _region(plane, nodes), middle, half)
 	for place: Relief in _relief.values():
 		place.sculpt(raw, flat, centre, count, BLOCK)
+	# Cut the river after shaping the valleys. Otherwise the bank of a town
+	# fills the channel and its own water ends at the rectangular scene edge.
+	for j: int in count:
+		for i: int in count:
+			var index: int = j * count + i
+			if raw[index] > 1e5 or flat[index] != 0:
+				continue
+			var plane: Vector2 = centre + Vector2(i - span, j - span) * BLOCK
+			var width: float = 0.10 + warp.get_noise_2d(plane.y, plane.x) * 0.05
+			var river: float = minf(_to_line(plane / PITCH, RIVER, width), _to_line(plane / PITCH, TRIBUTARY, 0.07))
+			if river < 0.42:
+				var bed: float = -4.0 - 8.0 * (1.0 - smoothstep(0.0, 0.06, river))
+				raw[index] = lerpf(minf(raw[index], bed), raw[index], smoothstep(0.0, 0.42, river))
 	# A neighbouring high plateau can cover a lower pass. Keep the line from
 	# its paving to the camera clear before finding roads around these hills.
 	for place: Relief in _relief.values():
@@ -191,7 +209,7 @@ func _run() -> void:
 				var depth: float = clampf(-height / 40.0, 0.0, 1.0)
 				colour = Color("68d8c0").lerp(Color("1f78a4"), depth)
 				colour = colour.lerp(Color("f0c090"), clampf(grain.get_noise_2d(plane.x * 0.4, plane.y * 2.2) * 0.5, 0.0, 0.22))
-				height = -3.0
+				height = WATER_LEVEL
 			else:
 				var band: Array = TONES[tone]
 				var heat: float = clampf(height / 92.0, 0.0, 1.0) * 3.0
@@ -274,7 +292,7 @@ func _run() -> void:
 	var layers: Dictionary = {}
 	for id: String in _relief:
 		var place: Relief = _relief[id]
-		place.dress(ground, cut_gap, BLOCK)
+		place.dress(ground, cut_gap, BLOCK, WATER_LEVEL)
 		var model: MultiMeshInstance3D = _parts(place.parts)
 		world.add_child(model)
 		await _shoot(viewport, 4)
@@ -425,9 +443,10 @@ func _links(catalog: ContentCatalog) -> Array:
 		if not found.has(key):
 			found[key] = {"a": first, "b": second, "door_a": null, "door_b": null, "hidden": false}
 		var link: Dictionary = found[key]
-		if String(portal.source_map_id) == first and link["door_a"] == null:
+		# Prefer a direct passage over an interior folded into the same place.
+		if String(portal.source_map_id) == first and (link["door_a"] == null or String(portal.destination_map_id) == second):
 			link["door_a"] = String(portal.destination_map_id)
-		if String(portal.source_map_id) == second and link["door_b"] == null:
+		if String(portal.source_map_id) == second and (link["door_b"] == null or String(portal.destination_map_id) == first):
 			link["door_b"] = String(portal.destination_map_id)
 	var keys: Array = found.keys()
 	keys.sort()
@@ -460,7 +479,7 @@ func _region(plane: Vector2, nodes: Array) -> String:
 	return "forest" if best == "death" and closest > 7000.0 else best
 
 
-## The land's height before roads: ranges, the sea at the rim, rivers.
+## The ranges and sea, before the valleys, rivers and roads.
 func _rough(plane: Vector2, seen: Vector2, near: float, region: String, middle: Vector2, half: Vector2) -> float:
 	var tone: String = REGION.get(region, "green")
 	var relief: float = {"steppe": 0.32, "ochre": 0.45, "green": 0.9, "yellow": 0.95}.get(tone, 1.0)
@@ -470,9 +489,6 @@ func _rough(plane: Vector2, seen: Vector2, near: float, region: String, middle: 
 	# The rim falls to the sea on the south and the east, to cloud on the rest.
 	var edge: float = maxf(absf(seen.x - middle.x) / half.x, absf(seen.y - middle.y) / half.y) + warp.get_noise_2d(plane.x, plane.y) * 0.1
 	height -= smoothstep(0.80, 0.98, edge) * 90.0
-	var river: float = minf(_to_line(plane / PITCH, RIVER, 0.13 + warp.get_noise_2d(plane.y, plane.x) * 0.05), _to_line(plane / PITCH, TRIBUTARY, 0.07))
-	if near > 0.0 and river < 0.42:
-		height = lerpf(minf(height, -4.0), height, smoothstep(0.0, 0.42, river))
 	var bay: float = _to_line(plane / PITCH, BAY, 0.34 + warp.get_noise_2d(plane.x, plane.y) * 0.08)
 	if near > 0.0 and bay < 0.5:
 		height = lerpf(minf(height, -16.0), height, smoothstep(0.0, 0.5, bay))
@@ -501,9 +517,10 @@ func _lay_roads(links: Array, cells: Dictionary, trims: Dictionary, doors: Dicti
 				slope = absf(raw[index + 2] - here) + absf(raw[index + 2 * count] - here)
 			var weight: float = 1.0 + maxf(here, 0.0) * 0.16 + slope * 0.4 + (warp.get_noise_2d(x * 3.0, y * 3.0) + 1.0) * 0.9
 			if here < -2.0:
-				weight += 16.0
+				weight += 7.0
 			if flat[index] == 1:
-				weight += 8.0
+				# A bridge is preferable to a route hidden under another island.
+				weight += 24.0 if distance[index] == 0.0 else 8.0
 			if here >= 0.0 and _hidden(centre + Vector2(x * 2 - span, y * 2 - span) * BLOCK, here + 1.0, raw, count, span, centre):
 				weight += 9.0
 			grid.set_point_weight_scale(Vector2i(x, y), weight)
@@ -522,7 +539,11 @@ func _lay_roads(links: Array, cells: Dictionary, trims: Dictionary, doors: Dicti
 		var rough: Array[Vector2] = [from]
 		for step: Vector2i in steps:
 			rough.append(centre + Vector2(step - Vector2i(span, span) / 2) * BLOCK * 2.0)
-			grid.set_point_weight_scale(step, 0.55)
+			var index: int = step.y * 2 * count + step.x * 2
+			# Share a stretch of open road, never a shortcut through a house
+			# or an invisible stretch beneath a miniature.
+			if flat[index] == 0 and raw[index] >= -2.0:
+				grid.set_point_weight_scale(step, 0.55)
 		rough.append(to)
 		var path: Array[Vector2] = _resampled(_smoothed(rough))
 		laid.append(_road(link, path, raw, distance, count, span, centre, nodes, cut_gap, cut_height))
@@ -629,9 +650,11 @@ func _road(link: Dictionary, path: Array[Vector2], raw: PackedFloat32Array, dist
 		spans.append([start, index])
 	for run: Array in spans:
 		var length: int = run[1] - run[0]
-		var bank: float = heights[maxi(run[0] - 1, 0)]
+		var near_bank: float = heights[maxi(run[0] - 1, 0)]
+		var far_bank: float = heights[mini(run[1], heights.size() - 1)]
 		for at: int in range(run[0], run[1]):
-			heights[at] = bank + 2.0 + sin(PI * (at - run[0] + 0.5) / length) * clampf(length * 0.14, 1.0, 4.0)
+			var progress: float = (at - run[0] + 0.5) / length
+			heights[at] = lerpf(near_bank, far_bank, progress) + 0.6 + sin(PI * progress) * clampf(length * 0.12, 1.0, 3.0)
 	var seen: Dictionary = {}
 	var parts: Array = []
 	# A stub counts from where the road leaves its miniature.
@@ -680,8 +703,7 @@ func _road(link: Dictionary, path: Array[Vector2], raw: PackedFloat32Array, dist
 				if speck > 0.72:
 					colour = Color(colours[2])
 				colour = colour.darkened(_speck(cell * 0.3) * 0.12)
-			var tall: float = 1.0 if bridge else 3.0
-			parts.append([Vector3(cell.x, top - tall / 2.0, cell.y), Vector3(1.0, tall, 1.0), colour, t, true])
+			parts.append([Vector3(cell.x, top - 0.5, cell.y), Vector3.ONE, colour, t, true])
 		# Trodden verges: the road wears into the land, no ruled edge. They come with the road.
 		if not bridge and free[at] > 1.0:
 			for way: float in [-1.0, 1.0]:
@@ -690,13 +712,16 @@ func _road(link: Dictionary, path: Array[Vector2], raw: PackedFloat32Array, dist
 					if seen.has(cell) or _speck(cell * 1.3) > 0.62 - (out - wide) * 0.16:
 						continue
 					seen[cell] = true
-					parts.append([Vector3(cell.x, top - 1.8, cell.y), Vector3(1.0, 3.0, 1.0), Color(colours[0]).lerp(Color("6a7a48"), _speck(cell * 0.7) * 0.5), t, true])
+					parts.append([Vector3(cell.x, top - 0.8, cell.y), Vector3.ONE, Color(colours[0]).lerp(Color("6a7a48"), _speck(cell * 0.7) * 0.5), t, true])
+		# End piers at the water surface. Leave the fading tip of an
+		# unexplored road free of posts whose deck boards have faded away.
+		var supported: bool = minf(t, 1.0 - t) < 0.16
 		if bridge and at % 3 == 0:
 			for way: float in [-1.0, 1.0]:
-				var post: Vector2 = plane + side * way * 3.1
-				parts.append([Vector3(post.x, top + 0.5, post.y), Vector3(0.6, 1.6, 0.6), Color("5a3820"), t, true])
+				var post: Vector2 = plane + side * way * 2.2
+				parts.append([Vector3(post.x, top + 0.5, post.y), Vector3(0.6, 1.6, 0.6), Color("5a3820"), t, supported])
 		if bridge and at % 6 == 0:
-			parts.append([Vector3(plane.x, -1.0, plane.y), Vector3(1.6, maxf(top + 1.0, 1.0) * 2.0, 3.0), Color("5e4a38"), t, true])
+			parts.append([Vector3(plane.x, (top + WATER_LEVEL) * 0.5, plane.y), Vector3(1.6, top - WATER_LEVEL, 2.1), Color("5e4a38"), t, supported])
 		if not bridge and at > 30 and at < path.size() - 30 and free[at] > 12.0 and height < 26.0 and at % 62 == 0:
 			_wayside(parts, plane + side * (8.0 if at % 2 == 0 else -8.0), top, at / 62, t)
 		# The road cuts its way through what it crosses.
