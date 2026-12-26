@@ -1,8 +1,9 @@
 extends RefCounted
 
 ## Offense/defense routes, PR B, in a running Snow session: the character panel's
-## 武学 page drives enable.c, exercise.c, practice.c, selflearn.c and study.c through
-## its buttons, anywhere outside a fight; 柳淳风 teaches force, 封山派内功, 封山剑法
+## 武学 page drives enable.c, selflearn.c and study.c through its buttons, exercise.c and
+## practice.c through a plate a line (DECISIONS「一行一块牌」; one step of either is asked of
+## PlayerMartialArts here), anywhere outside a fight; 柳淳风 teaches force, 封山派内功, 封山剑法
 ## and 基本招架 with valid_learn()'s own refusals; the state survives Save/Continue.
 ## The page's own 激发 and the arts' own rule for the hands are what is pinned here, so the lessons
 ## are taken as ES2 gives them (TestTeaching: nothing put to use by itself, no hand lent); what a
@@ -47,6 +48,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await probe.round_trip(tree, _session, snapshot, "routes B")
 	_check(probe._failures.is_empty(), "Save/Continue keeps skills, mappings and internal power exactly: %s" % [probe._failures])
 	_test_a_master_gone()
+	_test_somebody_met()
 	_session.free()
 	await tree.process_frame
 	TestTeaching.restore(teaching)
@@ -61,7 +63,9 @@ func _test_page_opens() -> void:
 	_hud.menu.tab_buttons[GameMenu.Tab.MARTIAL_ARTS].pressed.emit()
 	_check(_page.is_visible_in_tree() and not _hud.character_sheet.is_visible_in_tree(), "the 武学 tab shows the page")
 	_check(_page.force_text.text == "内力 0 / 0", "the page shows internal power: " + _page.force_text.text)
-	_page.exercise_button.pressed.emit()
+	var sitting: MartialPlate = TestArts.sitting(_page)
+	_check(TestArts.dark(sitting) and sitting.note.text == "先向师父学一门内功心法，激发了才能打坐。" and not TestArts.sitting(_page, TrainingRun.Kind.EXERCISE, true).visible, "打坐's plate says what it wants before anything is pressed: " + TestArts.words(sitting))
+	_session.martial_arts().exercise(30)
 	_check(_last() == ["你必须先用 enable 选择你要用的内功心法。"], "exercise.c without an enabled force")
 	_check(_hud.log_lines().back() == "你必须先用 enable 选择你要用的内功心法。", "the line reaches the log")
 	_hud.dismiss_current_panel()
@@ -80,19 +84,20 @@ func _test_force_route(tree: SceneTree) -> void:
 	_check(_learn_to(&"force", 1) and _learn_to(&"fonxanforce", 1), "learn.c: force and 封山派内功 from 柳淳风")
 	_state.recovery.inner_force.current = 5 # TEST-ONLY: some force to lose.
 	_hud.open_martial_arts()
-	_check(_page.buttons.has("enable:force:fonxanforce") and not _page.buttons.has("practice:force"), "激发封山派内功 offered, nothing to practise yet")
+	_check(_page.buttons.has("enable:force:fonxanforce") and not TestArts.practice(_page, &"fonxanforce").visible, "激发封山派内功 offered, nothing to practise yet")
 	_page.buttons["enable:force:fonxanforce"].pressed.emit()
 	_check(_state.skills.mapped_skill(&"force") == &"fonxanforce" and _state.recovery.inner_force.current == 0, "enable force fonxanforce empties force")
 	_check(_last() == ["Ok.", "你改用另一种内功，内力必须重新锻炼。"], "enable.c's lines " + str(_last()))
-	_check(not _page.buttons.has("enable:force:fonxanforce") and _page.buttons.has("disable:force") and _page.buttons.has("practice:force"), "the enabled skill is not offered again (it would empty force)")
+	_check(not _page.buttons.has("enable:force:fonxanforce") and _page.buttons.has("disable:force"), "the enabled skill is not offered again (it would empty force)")
 	_check(_page.chart.entry("skill:fonxanforce").mapped_uses == [&"force"] and _page.chart_view.node("skill:fonxanforce") != null, "the 武学谱 marks the enabled skill")
-	_page.buttons["practice:force"].pressed.emit()
+	var never: MartialPlate = TestArts.practice(_page, &"fonxanforce")
+	_check(never.visible and not never.has_plate() and never.note.text == "封山派内功只能用学的，或是从运用中增加熟练度。", "a skill that is never practised has its own line and no plate: " + TestArts.words(never))
+	_session.martial_arts().practice(&"force")
 	_check(_last() == ["封山派内功只能用学的，或是从运用中增加熟练度。"], "fonxanforce.c refuses practice")
 	@warning_ignore("integer_division")
 	var gain: int = 30 * (_state.skills.raw_level(&"force") + _state.attributes.constitution) / 300
 	var kee: int = _state.vitality.current
-	_page.exercise_amount.value = 30
-	_page.exercise_button.pressed.emit()
+	_session.martial_arts().exercise(30)
 	_check(_last()[0] == "你坐下来运气用功，一股内息开始在体内流动。" and _state.vitality.current == kee - 30, "exercise 30 kee")
 	_check(_state.recovery.inner_force.current == gain or _last().size() == 2, "gain kee * (force + con) / 300 = %d" % gain)
 	# TEST-ONLY: an hour of exercise (run_with_max_force.gd does this for a playtest),
@@ -101,10 +106,11 @@ func _test_force_route(tree: SceneTree) -> void:
 	_state.recovery.inner_force.maximum = 49
 	_state.recovery.inner_force.current = 98
 	_heal()
-	_page.exercise_button.pressed.emit()
-	_check(_last() == ["你坐下来运气用功，一股内息开始在体内流动。", "你的内力增强了！"] and _state.recovery.inner_force.maximum == 50, "max_force 50 " + str(_last()))
-	_page.refresh()
-	_check(_page.force_text.text == "内力 50 / 50", "the page follows: " + _page.force_text.text)
+	var sitting: MartialPlate = TestArts.sitting(_page)
+	_check(TestArts.lit(sitting) and sitting.plate.text == "打坐到 50" and not sitting.time.visible and sitting.note.text == "到 50 是瓶颈，再往上先提高基本内功", "one sitting short of the bottleneck, no rest on the way: " + TestArts.words(sitting))
+	_check(TestArts.press(sitting) and _last()[0].begins_with("你打坐 1 次：") and _last().has("你的内力增强了！") and _state.recovery.inner_force.maximum == 50, "max_force 50 " + str(_last()))
+	_check(_page.force_text.text == "内力 50 / 50" and _page.feedback.text == "\n".join(_last()), "the page follows: " + _page.force_text.text)
+	_check(TestArts.dark(sitting) and sitting.plate.text == "打坐" and sitting.note.text == "最大内力已到瓶颈（50），先提高基本内功", "and there is no more to be had: " + TestArts.words(sitting))
 	_hud.dismiss_current_panel()
 	await tree.physics_frame
 
@@ -153,12 +159,23 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_check(_state.skills.mapped_skill(&"parry") == &"fonxansword" and _page.use_text(&"parry").begins_with("招架：封山剑法"), "封山剑法 enabled for parry")
 	_heal()
 	var kee: int = _state.vitality.current
-	_page.buttons["practice:sword"].pressed.emit()
+	_session.martial_arts().practice(&"sword")
 	_check(_last().slice(0, 1) == ["你按著所学练了一遍封山剑法。"] and _last().back() == "你的封山剑法进步了！", "practice sword: " + str(_last()))
 	_check(_state.vitality.current == kee - 30 and _state.recovery.inner_force.current == 47, "practice spends 30 kee and 3 force")
 	_check(_hud.combat_log.entries[-1].color == ColoredLine.HIY, "practice.c's line in HIY")
-	_page.buttons["practice:parry"].pressed.emit()
+	_session.martial_arts().practice(&"parry")
 	_check(_last().back() == "你的封山剑法进步了！", "practising parry practises 封山剑法 too")
+	# The page's own plate, whole levels only (TEST-ONLY: 基本剑法 over it, one practice short).
+	var stands: int = _state.skills.raw_level(&"fonxansword")
+	_state.skills.set_raw_level(&"sword", stands + 1)
+	_state.skills.set_learned_progress(&"fonxansword", (stands + 1) * (stands + 1))
+	_heal()
+	var practice: MartialPlate = TestArts.practice(_page, &"fonxansword")
+	_check(TestArts.lit(practice) and practice.plate.text == "练到 %d 级" % (stands + 1) and practice.note.text == "练习可练到 %d 级（基本剑法的等级）" % (stands + 1), "one plate for both its uses: " + TestArts.words(practice))
+	_check(TestArts.press(practice) and _state.skills.raw_level(&"fonxansword") == stands + 1 and _last()[0].begins_with("你练习封山剑法 1 次："), "pressed, it is that high: %s" % [_last()])
+	_check(TestArts.dark(practice) and practice.plate.text == "练习" and practice.note.text == "练习越不过基本剑法：基本剑法先往上，它才练得动", "as high as 基本剑法: dark, and why: " + TestArts.words(practice))
+	_state.skills.set_raw_level(&"sword", 2)
+	_state.skills.set_raw_level(&"fonxansword", stands)
 	# A jacket with armor_prop/dodge 6 (柳淳风's 丝绸马褂): the effective level in HIC.
 	_add_item(&"test:silk_cloth", &"es2:daemon/class/swordsman/silk_cloth") # TEST-ONLY
 	for row: PlayerInventoryRowProjection in _session.player_inventory_rows():
@@ -202,9 +219,21 @@ func _test_self_learn_and_study() -> void:
 	_page.buttons["study:test:old_book"].pressed.emit()
 	_check(_last() == ["你研读了一会儿，但是发现上面所说的对你而言都太浅了，没有学到任何东西。"], "the book teaches to 10")
 	_check(_page.feedback.is_visible_in_tree() and _page.feedback.text == _last().back(), "wide: the latest refusal is by the book")
-	_page._choose("skill:fonxanforce")
-	_page.buttons["practice:force"].pressed.emit()
-	_check(_page.card.is_ancestor_of(_page.feedback) and _page.feedback.is_visible_in_tree() and _page.feedback.text == _last().back(), "wide: the next practice result is back on the card")
+	_state.recovery.inner_force.current = 90 # TEST-ONLY: one sitting fills it, with no rest
+	_heal()
+	_check(TestArts.press(TestArts.sitting(_page, TrainingRun.Kind.EXERCISE, true)), "内力 is put by from the card: " + TestArts.words(_page.fillings[TrainingRun.Kind.EXERCISE]))
+	var told: String = "\n".join(_last())
+	_check(told.begins_with("你打坐 ") and _page.card.is_ancestor_of(_page.progress) and _page.progress.is_visible_in_tree() and _page.progress.status.text == told and not _page.feedback.visible, "wide: the next training's result is on the card, under its plate and nowhere else: " + _page.progress.status.text)
+	var cap: String = _page.chosen
+	_page._choose(_page.chart.entries().filter(func(item: MartialChart.Entry) -> bool: return item.key != cap)[0].key)
+	_check(_page.chosen != cap and not _page.progress.visible and not _page.feedback.visible, "another entry's card does not repeat it")
+	_page.refresh()
+	_check(not _page.feedback.visible, "nor once the page is filled anew")
+	_page._choose(cap)
+	_check(not _page.progress.visible and _page.card.is_ancestor_of(_page.feedback) and _page.feedback.is_visible_in_tree() and _page.feedback.text == told, "its own has it still")
+	_hud.dismiss_current_panel()
+	_hud.open_martial_arts()
+	_check(_page.chosen == cap and not _page.progress.visible and not _page.feedback.visible, "opened again, the page repeats nothing of before")
 	_page.set_compact(compact)
 	_state.skills.set_raw_level(&"force", 5)
 	_hud.dismiss_current_panel()
@@ -289,6 +318,18 @@ func _test_a_master_gone() -> void:
 	_check(WorldStoryPresence.away(_session, teachers) == [MASTER], "moved, not away")
 	_page.refresh()
 	_check(_page._away.is_empty() or _page._away == [MASTER], "the page asks it of the chart's own teachers")
+
+
+## Somebody met since the page was last read may teach something the chart did not name: 下一步 is asked
+## anew; with nothing new it stands.
+func _test_somebody_met() -> void:
+	_page.refresh()
+	var before: Array[MartialSteps.Step] = _page._steps
+	_page.refresh()
+	_check(is_same(_page._steps, before), "nothing new: the steps stand")
+	_state.seen_npcs["common.npc.fist.trainee"] = _state.seen_npcs.size() + 1 # TEST-ONLY: met
+	_page.refresh()
+	_check(not is_same(_page._steps, before), "somebody met: asked anew")
 
 
 ## Lessons from 柳淳风 until the skill reaches `level`.

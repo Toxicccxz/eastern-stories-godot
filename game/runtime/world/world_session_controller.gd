@@ -1217,8 +1217,8 @@ func walk_into_street(to_zone_id: StringName) -> RoadHappenings.Result:
 
 ## The practice spot (DECISIONS「练功的地方」) that helps the player's training of `kind`
 ## (PracticeSpotDefinition.KINDS; `skill_id` the basic skill of a practice) where they stand now, in
-## this hour; null none.
-func practice_spot(kind: StringName, skill_id: StringName = &"") -> PracticeSpotDefinition:
+## this hour (`any_hour`: in any of its own); null none.
+func practice_spot(kind: StringName, skill_id: StringName = &"", any_hour: bool = false) -> PracticeSpotDefinition:
 	var map: WorldMapController = active_map() as WorldMapController
 	var location: WorldLocationState = null if _player == null else _player.world_location()
 	if map == null or location == null:
@@ -1228,7 +1228,8 @@ func practice_spot(kind: StringName, skill_id: StringName = &"") -> PracticeSpot
 		return null
 	var phase_id: StringName = day_phase_id()
 	for spot: PracticeSpotDefinition in GameContent.catalog().practice_spots_for_map(map.map_id()):
-		if spot.zone_id != location.zone_id or not spot.helps(kind, skill_id, phase_id):
+		var hour: StringName = spot.phases[0] if any_hour and not spot.phases.is_empty() else phase_id
+		if spot.zone_id != location.zone_id or not spot.helps(kind, skill_id, hour):
 			continue
 		var marker: Node2D = map.resolve_spawn_marker(spot.point_id)
 		if marker != null and marker.global_position.distance_to(body.global_position) <= float(spot.radius):

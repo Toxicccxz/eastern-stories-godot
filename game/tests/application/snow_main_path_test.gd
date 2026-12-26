@@ -292,13 +292,13 @@ func _learn(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> bo
 	check(state.skills.raw_level(&"unarmed") > 0, "基本拳脚 learnt")
 	hud.dismiss_current_panel()
 	await _settle(tree)
-	# The menu's 武学 page: skills.c's list, and exercise.c with no force enabled.
+	# The menu's 武学 page: skills.c's list, and what 打坐 wants with no 内功 known.
 	hud._presentation_layout.menu_button.pressed.emit()
 	hud.menu.tab_buttons[GameMenu.Tab.MARTIAL_ARTS].pressed.emit()
 	var page: MartialArtsPage = hud.martial_arts_page()
 	check(page.is_visible_in_tree() and page.chart.entry("skill:unarmed") != null and page.chart.entry("skill:unarmed").status == MartialChart.Status.LEARNED, "武学谱 shows the skill learnt")
-	page.exercise_button.pressed.emit()
-	check(_plain(hud.log_lines().back()) == "你必须先用 enable 选择你要用的内功心法。", "打坐 without an enabled force (exercise.c)")
+	var sitting: MartialPlate = TestArts.sitting(page)
+	check(TestArts.dark(sitting) and _plain(sitting.note.text) == "先向师父学一门内功心法，激发了才能打坐。", "打坐 without a 内功 says what it wants: " + TestArts.words(sitting))
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	# Beside 李火狮 by the gate, which stands open with nothing to work (DECISIONS「街门常开」): he is the context.

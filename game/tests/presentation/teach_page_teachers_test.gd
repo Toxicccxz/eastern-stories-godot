@@ -20,12 +20,13 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 ## Not fewer teachers than the game had when this was written (a new one is covered as it comes).
 const LEAST_TEACHERS: int = 57
-## The suite is in two parts, so that neither outgrows the gate's time for one suite (all 57
-## teachers in one took five and a half minutes here, about twice that on the PR's machines):
-## this one looks at the teachers of these regions (the families' masters, 晚月庄's), and
-## teach_page_teachers_rest_test.gd at everyone else (a new region's teachers go there: when
-## that part grows long, a region moves here).
-const PART_ONE: Array[String] = ["common.", "latemoon."]
+## The suite is in three parts, so that none outgrows the gate's time for one suite (ten minutes; a
+## half of it took nine on a slow one of the PR's machines): this one looks at the teachers of
+## PART_ONE (the families' masters, 雪亭镇's), teach_page_teachers_latemoon_test.gd at PART_TWO's,
+## and teach_page_teachers_rest_test.gd at everyone else (a new region's teachers go there: when
+## that part grows long, a region moves to another).
+const PART_ONE: Array[String] = ["common.", "snow."]
+const PART_TWO: Array[String] = ["latemoon.", "cloud.", "temple."]
 ## The students other than "part" are looked at in the source language and on the two narrowest
 ## papers (ru 222 px, es 255 px): what only they show (a newcomer's locks and where to turn, the
 ## dark plates of one with no potential) has the least room there.
@@ -51,9 +52,9 @@ var _marks: Dictionary[int, int] = {}
 var _most_rows: int = 0
 var _least_side: float = TeachTile.SIDE
 var _looked: int = 0
-## The narrowest paper met, and the reasons cut for want of room.
+## The narrowest paper met, and the skills whose reason was cut for want of room (on how many pages).
 var _narrowest: float = 10000.0
-var _cut: int = 0
+var _cut: Dictionary[StringName, int] = {}
 ## What is said of a tile's plates that went under them in lines of its own, and what found no
 ## room on the paper (its tile's hover says it).
 var _under: int = 0
@@ -127,9 +128,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	# Most teach only their own: a stranger is told so, with the 拜师 where there is one.
 	_check(_refusing >= int(least["refusing"]) and _with_way >= int(least["with_way"]) and _own_words >= int(least["own_words"]), "%d teach a stranger nothing and say why (%d name the 拜师, %d in words of their own)" % [_refusing, _with_way, _own_words])
 	# Never more than two rows; the masters of the most skills fold into smaller tiles (TeachGrid.fold()).
-	_check(_most_rows == 2 and _least_side >= TeachTile.LEAST and (_least_side < TeachTile.SIDE) == bool(least["shrinks"]), "never more than two rows of tiles (%d), the smallest %d px" % [_most_rows, int(_least_side)])
-	# A reason is cut only on the narrowest papers, for a few skills' own long sentences.
-	_check(_narrowest >= LEAST_PAPER and _cut <= int(least["cuts"]), "the narrowest paper %d px; %d reasons cut for want of room, in %d pages (%d times what is said of the plates wrapped under them, %d times it was the tile's hover's)" % [int(_narrowest), _cut, _looked, _under, _hovered])
+	_check(_most_rows == 2 and _least_side >= TeachTile.LEAST and _least_side < TeachTile.SIDE, "never more than two rows of tiles (%d), the smallest %d px" % [_most_rows, int(_least_side)])
+	# A reason is cut only on the narrowest papers, and only these skills' own long sentences.
+	_check(_narrowest >= LEAST_PAPER and _cut.keys().all(func(skill_id: StringName) -> bool: return (least["cuts"] as Array).has(skill_id)), "the narrowest paper %d px; reasons cut for want of room: %s, in %d pages (%d times what is said of the plates wrapped under them, %d times it was the tile's hover's)" % [int(_narrowest), _cut, _looked, _under, _hovered])
 	TestSettle.restore()
 	TestDay.restore()
 	tree.root.size = size_before
@@ -139,23 +140,23 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures}
 
 
-## Whether this part of the suite looks at `definition` (PART_ONE).
+## Whether this part of the suite looks at `definition`.
 func _mine(definition: NpcDefinition) -> bool:
+	return _of(definition, PART_ONE)
+
+
+func _of(definition: NpcDefinition, regions: Array[String]) -> bool:
 	var id: String = String(definition.definition_id)
-	for prefix: String in PART_ONE:
-		if id.begins_with(prefix):
-			return true
-	return false
+	return regions.any(func(region: String) -> bool: return id.begins_with(region))
 
 
 ## What this part met at least when it was written, so that none of its checks is idle: its
 ## teachers; those who teach a stranger nothing, who name the 拜师, who refuse in words of their
-## own; the tiles with nothing to press that name where to turn; whether a grid here shrinks its
-## tiles (the masters of thirteen and fourteen skills); and at most how many reasons are cut on
-## a narrow paper (a few skills' own long sentences, in the languages of long words: their tiles
-## say them whole).
+## own; the tiles with nothing to press that name where to turn; the dark plates with the next step
+## under them. And the only skills whose reason may be cut on a narrow paper (their own long
+## sentence, in the languages of long words: their tiles say it whole).
 func _least() -> Dictionary:
-	return {"teachers": 28, "refusing": 22, "with_way": 9, "own_words": 0, "ways": 800, "nexts": 40, "shrinks": true, "cuts": 1}
+	return {"teachers": 14, "refusing": 14, "with_way": 9, "own_words": 2, "ways": 800, "nexts": 20, "cuts": []}
 
 
 ## One teacher: beside the player, their page for each student.
@@ -385,7 +386,7 @@ func _check_layout(ui: TeacherPanel, what: String) -> void:
 			# A reason may be cut at a line's end where its tile says it whole (the hover, the pad's FocusTip).
 			var view: TeachTile = ui.grid.tiles.get(ui.picked)
 			if label == ui.why_text and view != null and view.tooltip_text == label.text and label.get_visible_line_count() >= (1 if ui.tile_plates.visible else 2):
-				_cut += 1
+				_cut[ui.picked] = int(_cut.get(ui.picked, 0)) + 1
 			else:
 				wrong.append("%s is cut (%d of %d lines)" % [label.name, label.get_visible_line_count(), label.get_line_count()])
 	for skill_id: StringName in ui.grid.tiles:

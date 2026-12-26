@@ -71,7 +71,7 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - vitals: the status card's 精, 气 and 神.
 ## - page: the interaction popup's page (what the chosen row opened).
 ## - arts_steps / arts_practice / arts_exercise: on the 武学 page, the 下一步 line; the chosen
-##   skill's 练习 buttons; 打坐's row.
+##   skill's 练习 plate; 打坐's.
 ## On the battle panel (a fight's tips only; TipFight):
 ## - fight_hands: 「还剩 N 手」 and the strip's slots.
 ## - fight_moves: the move columns.

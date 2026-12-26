@@ -74,7 +74,7 @@ func _test_shield_guild(tree: SceneTree, session: WorldSessionController) -> voi
 	_check(taken == NpcApprenticeship.Outcome.RECRUITED and state.marks.get("铁盾会的弟子", 0) == 1 and state.family.has_family() and GameContent.catalog().family(state.family.family_id).display_name == "铁盾会" and teacher.last_lines.any(func(line: String) -> bool: return line.contains("盾在前，剑在后")), "拜师: taken into 铁盾会 (铁盾会的弟子): %s %s" % [taken, teacher.last_lines])
 	# No shield on the arm: 盾呢？ — the 请教 page's quote stops there too (Codex, PR #252).
 	var quote: LearnQuote = teacher.quote(&"shield-sword")
-	_check(quote != null and quote.bound == LearnQuote.Bound.AUTHORED and quote.ceiling == 0 and LearnLines.quote_line(quote, "安敦", GameContent.catalog().skill(&"shield-sword")).contains("盾呢"), "the quote: stopped by the shield rule, 盾呢 in it: %s" % ("" if quote == null else LearnLines.quote_line(quote, "安敦", GameContent.catalog().skill(&"shield-sword"))))
+	_check(quote != null and quote.bound == LearnQuote.Bound.AUTHORED and quote.ceiling == 0 and TeachBoard.of(teacher).tile(&"shield-sword").why.contains("盾呢"), "the quote: stopped by the shield rule, 盾呢 on its tile: %s" % TeachBoard.of(teacher).tile(&"shield-sword").why)
 	var refused: LearnResult = teacher.request_learn(&"shield-sword")
 	_check(refused != null and not refused.success and refused.failure_reason == LearnResult.FailureReason.ARMOR_TYPE_MISSING and teacher.last_lines.any(func(line: String) -> bool: return line.contains("盾呢")), "铁盾剑法 without a shield: 盾呢？没盾的剑法不是我们的剑法 — %s" % [teacher.last_lines])
 	# His shield, worn.

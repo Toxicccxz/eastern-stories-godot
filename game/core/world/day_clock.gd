@@ -54,6 +54,12 @@ func phase_index_at(minutes: float) -> int:
 	return _phases.size() - 1
 
 
+## Its id (&"" without phases).
+func phase_id_at(minutes: float) -> StringName:
+	var index: int = phase_index_at(minutes)
+	return &"" if index < 0 else _phases[index].phase_id
+
+
 func phase_index() -> int:
 	return phase_index_at(day_minutes())
 

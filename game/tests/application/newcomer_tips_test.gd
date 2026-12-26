@@ -871,30 +871,34 @@ func _test_growth(tree: SceneTree) -> void:
 	_check(NewcomerTips.is_learned(&"arts") and coach.shown_tip() == &"", "read; nothing to practise yet: no 练习, no 打坐 (%s)" % coach.shown_tip())
 	ui.close_menu()
 	await _frames(tree, 5)
-	# TEST-ONLY: 封山剑法 and its 内功 known and enabled.
+	# TEST-ONLY: 封山剑法 and its 内功 known and enabled, and the 内力 its practice asks, its 历练
+	# given before (nothing is gained here).
+	state.recovery.inner_force.maximum = 50
+	for amount: int in GameContent.catalog().progression().force_milestones:
+		state.milestones[MilestoneRewards.key_of(ProgressionRules.Kind.FORCE, StringName(str(amount)))] = 1
 	state.skills.set_raw_level(&"sword", 10)
 	state.skills.set_raw_level(&"fonxansword", 5)
 	state.skills.set_raw_level(&"force", 10)
 	state.skills.set_raw_level(&"fonxanforce", 10)
+	_check(TestArts.arm(session), "a 竹剑 in the hand: 封山剑法 is practised with one")
 	_check(SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxansword"), &"sword").applied and SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxanforce"), &"force").applied, "封山剑法 and 封山派内功 enabled")
+	# TEST-ONLY: enabling an inner art empties the 内力; practice asks for some (its plate is dark
+	# without, and a dark plate has no board).
+	state.recovery.inner_force.current = 50
 	ui.open_martial_arts()
 	await _frames(tree, 10)
 	page._choose("skill:fonxansword")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"practice", 120)
 	await _frames(tree, 3)
-	var practice: Button = page.buttons.get("practice:sword")
-	_check(coach.shown_tip() == &"practice" and practice != null and light.hole().encloses(practice.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its buttons framed: %s / %s" % [coach.shown_tip(), light.hole()])
+	_check(coach.shown_tip() == &"practice" and TestArts.lit(page.practice) and light.hole().encloses(page.practice.plate.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	_check(screen.encloses(coach.card_rect()), "the board on the screen: %s" % coach.card_rect())
-	TestSettle.use() # as the player gets 打坐's row, its targets named as the page is built
-	page._label_exercise_targets()
 	page._choose("cap:%s" % MartialChart.FORCE_CAP)
 	await _frames(tree, 4)
 	_check(coach.shown_tip() != &"practice" and not NewcomerTips.is_learned(&"practice"), "another card chosen: 练习's board away, not learned")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"exercise", 120)
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"exercise" and light.hole().encloses(page.exercise_run_button.get_global_rect()) and light.hole().encloses(page.exercise_target.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "打坐's board, its row framed: %s / %s" % [coach.shown_tip(), light.hole()])
-	TestSettle.restore()
-	page._label_exercise_targets()
+	var sitting: MartialPlate = page.sittings[TrainingRun.Kind.EXERCISE]
+	_check(coach.shown_tip() == &"exercise" and TestArts.lit(sitting) and light.hole().encloses(sitting.plate.get_global_rect()) and (not sitting.time.visible or light.hole().encloses(sitting.time.get_global_rect())) and not coach.card_rect().intersects(light.hole()), "打坐's board, its plate framed: %s / %s" % [coach.shown_tip(), light.hole()])
 	ui.close_menu()
 	await _frames(tree, 5)
 	_check(coach.shown_tip() == &"", "the menu shut: nothing shown")

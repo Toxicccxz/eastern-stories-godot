@@ -178,19 +178,21 @@ func _test_arts_page() -> void:
 	_hud.open_martial_arts()
 	var page: MartialArtsPage = _hud.martial_arts_page()
 	page.refresh()
-	_check(page.use_text(&"unarmed").ends_with("\n练习可练到 20 级（基本拳脚的等级）"), "practice up to the basic skill: " + page.use_text(&"unarmed"))
-	_check(not page.use_text(&"force").contains("练习"), "封山派内功 is not practised: no line")
+	page._choose("skill:unarmed")
+	_check(page.practice_line(&"unarmed") == "练习可练到 20 级（基本拳脚的等级）" and page.card_lines.get_parsed_text().contains(page.practice_line(&"unarmed")), "practice up to the basic skill, on its card: " + page.practice_line(&"unarmed"))
+	_check(page.practice_line(&"force").is_empty(), "封山派内功 is not practised: no line")
 	var cap: int = CultivationService.exercise_cap(_state, _session.martial_arts().apply_modifier(&"force"))
-	_check(page.force_cap_text.text == "最大内力可练到 %d" % cap, "the force cap: " + page.force_cap_text.text)
+	var sitting: MartialPlate = TestArts.sitting(page)
+	_check(TestArts.lit(sitting) and sitting.plate.text == "打坐到 %d" % cap and sitting.note.text.begins_with("到 %d 是瓶颈，再往上先提高基本内功" % cap), "the force cap: " + TestArts.words(sitting))
 	_state.skills.set_raw_level(&"unarmed", 10)
 	_state.recovery.inner_force.maximum = cap
-	page.refresh()
-	_check(page.use_text(&"unarmed").ends_with("\n练习只攒进度，基本拳脚到 11 级才会升级"), "weak mode: " + page.use_text(&"unarmed"))
-	_check(page.force_cap_text.text == "最大内力已到瓶颈（%d），先提高基本内功" % cap, "at the bottleneck: " + page.force_cap_text.text)
-	_state.skills.set_learned_progress(&"liuh-ken", 122)
-	page.refresh()
-	_check(page.use_text(&"unarmed").ends_with("\n这一级的进度已攒满，先把基本拳脚提高到 11 级"), "progress full: " + page.use_text(&"unarmed"))
-	_check(page.mana_cap_text.text == "需要先学会基本咒文，法力才能增长。", "no 基本咒文 yet: what is wanting (DECISIONS「打坐做不了就说」): " + page.mana_cap_text.text)
+	sitting = TestArts.sitting(page)
+	_check(page.practice_line(&"unarmed") == "练习越不过基本拳脚：基本拳脚先往上，它才练得动", "as high as it: " + page.practice_line(&"unarmed"))
+	_check(TestArts.dark(sitting) and sitting.note.text == "最大内力已到瓶颈（%d），先提高基本内功" % cap, "at the bottleneck: " + TestArts.words(sitting))
+	_state.recovery.mana.maximum = 10 # TEST-ONLY: 法力 with no 基本咒文
+	sitting = TestArts.sitting(page, TrainingRun.Kind.MEDITATE)
+	_check(TestArts.dark(sitting) and sitting.note.text == "需要先学会基本咒文，法力才能增长。", "no 基本咒文 yet: what is wanting (DECISIONS「打坐做不了就说」): " + TestArts.words(sitting))
+	_state.recovery.mana.maximum = 0
 	_hud.dismiss_current_panel()
 
 

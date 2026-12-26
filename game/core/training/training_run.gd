@@ -7,10 +7,11 @@ extends RefCounted
 ## keeps what the run did: the steps taken, the player's state before and after, the
 ## lines kept from the steps (a level's, a skill_improved() effect's, a maximum's), the
 ## refusing command's own lines, and why it stopped.
-## A step is looked at first (LearnPreview, CultivationService's preview,
-## PracticeService.weak_progress_full()): one that would spend and gain nothing is not
-## taken, and the run says why instead (owner, 2026-10-19). One that is refused at no
-## cost is taken: its own lines say why.
+## A step is looked at first (LearnPreview, PracticeService.weak_progress_full()): one that would
+## spend and gain nothing is not taken, and the run says why instead (owner, 2026-10-19). One that
+## is refused at no cost is taken: its own lines say why. A cultivation goes to a goal
+## (target_maximum), what each sitting spends picked by the game (CultivationOffer; DECISIONS
+## 「打坐的气由游戏挑」): none of them spends for nothing.
 ## 自动歇 (成长曲线 B; pacing training_auto_rest): a stop for 精, 气 or 神 short (rest_mends())
 ## need not end the run: the player rests (歇到回满) and resume() takes the same run on, its count,
 ## its summary and its look-ahead as before; the run keeps how often and how long it rested.
@@ -24,25 +25,20 @@ enum Stop {
 	REFUSED,
 	## The skill gained a level.
 	LEVEL_UP,
-	## 打坐 / 冥思 / 修行 raised the maximum.
-	MAXIMUM_UP,
 	## Looked at first: learn would spend all the gin left (gin not above the cost).
 	WASTE_ESSENCE,
 	## Looked at first: learn would spend gin on a level combat_exp does not reach yet.
 	WASTE_EXPERIENCE,
 	## Looked at first: practice in weak mode has the next level's progress already.
 	PROGRESS_FULL,
-	## Looked at first: the amount would gain nothing.
-	NO_GAIN,
-	## Looked at first: at the bottleneck, the step would take force back to the maximum.
-	BOTTLENECK,
 	## A fight, a fall, the menu or the teacher out of reach.
 	INTERRUPTED,
 	## The player stopped it.
 	CANCELLED,
 	## MAX_STEPS taken without a rest (a guard: every run ends on its own well before).
 	LIMIT,
-	## 快结算: the skill reached the level aimed at (target_level).
+	## The skill reached the level aimed at (快结算: target_level); 打坐 / 冥思 / 修行 its goal
+	## (target_maximum).
 	TARGET,
 	## 快结算: the potential set aside for the run (budget) is spent.
 	BUDGET,
@@ -64,6 +60,8 @@ const MENDED_CULTIVATION: Array[int] = [
 ## is fed, force and mana too (rest_mends_practice()). The weapon and the water it wants are not
 ## the rest's.
 const MENDED_PRACTICE: Array[StringName] = [&"kee", &"sen"]
+## 内力 and 法力 by the same names: what the rests of a run that takes them bring back as well.
+const STORES: Array[StringName] = [&"force", &"mana"]
 
 
 ## The player's numbers a run changes.
@@ -75,6 +73,10 @@ class Snapshot:
 	var inner_force: int
 	var mana: int
 	var atman: int
+	## 内力, 法力, 灵力's maxima (no rest changes them: they are not in a drift).
+	var inner_force_maximum: int
+	var mana_maximum: int
+	var atman_maximum: int
 	var potential: int
 	var level: int
 	var learned: int
@@ -99,6 +101,9 @@ class Snapshot:
 		snapshot.inner_force = state.recovery.inner_force.current
 		snapshot.mana = state.recovery.mana.current
 		snapshot.atman = state.recovery.atman.current
+		snapshot.inner_force_maximum = state.recovery.inner_force.maximum
+		snapshot.mana_maximum = state.recovery.mana.maximum
+		snapshot.atman_maximum = state.recovery.atman.maximum
 		snapshot.potential = state.progression.potential - state.progression.potential_spent
 		snapshot.level = state.skills.raw_level(skill_id) if not skill_id.is_empty() else 0
 		snapshot.learned = state.skills.learned_progress(skill_id) if not skill_id.is_empty() else 0
@@ -120,8 +125,8 @@ var refused_lines: Array[ColoredLine] = []
 var cost: int = 0
 var have: int = 0
 var required: int = 0
-## Native (前两小时 A; DECISIONS「新手链与当前目标」): a cultivation run goes on past a raised
-## maximum until the maximum reaches this (练到 N 再停); 0 stops at the first raise, as before.
+## The goal of 打坐, 冥思 and 修行: the maximum to reach; CultivationOffer.FILL (0): the current value
+## filled up past it, the maximum as it is.
 var target_maximum: int = 0
 ## Native (练功 一; DECISIONS「快结算」): the run goes on over levels and raised maxima to its goal;
 ## what its steps said alike (a level's line, a maximum's) is kept once. False: it stops at each, as
@@ -131,7 +136,8 @@ var through: bool = false
 ## spend (-1: no such cap).
 var target_level: int = 0
 var budget: int = -1
-## 练习's: the level of the basic skill practised through (practice.c gives no level past it).
+## 练习's: the level of the basic skill practised through (practice.c gives no level past it); a
+## cultivation's: the bottleneck, how far the maximum goes now.
 var reach: int = 0
 ## The player ate and drank where they rested (DECISIONS「师门管茶饭」).
 var fed: bool = false
@@ -149,6 +155,8 @@ var rest_minutes: int = 0
 ## Said after the stop: the line of a rest that ended the run (有人来袭 …), or why none could
 ## begin (no water …); "" when none.
 var rest_line: String = ""
+## The rest the run ended with (练完是歇好的) was cut short: `rest_line` says by what (断水, 有人来袭 …).
+var rest_cut: bool = false
 ## What the rests changed (精, 气, 神 back; 内力, 法力, 灵力 back by heal_up()), not the steps: the
 ## summary tells the steps' own change.
 var drift: Snapshot = Snapshot.new()
@@ -167,13 +175,33 @@ func stopped() -> bool:
 	return stop != Stop.NONE
 
 
-## A step was taken (and paid for).
+## 打坐, 冥思 or 修行, not a skill's run.
+func cultivates() -> bool:
+	return kind in [Kind.EXERCISE, Kind.MEDITATE, Kind.RESPIRATE]
+
+
+## The store the run cultivates (内力, 法力, 灵力) in `seen`: (current, maximum).
+func store_in(seen: Snapshot) -> Vector2i:
+	match kind:
+		Kind.MEDITATE:
+			return Vector2i(seen.mana, seen.mana_maximum)
+		Kind.RESPIRATE:
+			return Vector2i(seen.atman, seen.atman_maximum)
+	return Vector2i(seen.inner_force, seen.inner_force_maximum)
+
+
+## Whether the run raised the skill's level, or the maximum it cultivates.
+func gained() -> bool:
+	return after.level > before.level if not cultivates() else store_in(after).y > store_in(before).y
+
+
+## A step was taken (and paid for). (A run to a goal says a raised maximum's line once.)
 func took_step(state: CharacterState, lines: Array[ColoredLine] = []) -> void:
 	steps += 1
 	_stretch += 1
 	after = Snapshot.of(state, skill_id)
 	for line: ColoredLine in lines:
-		if not through or not kept.any(func(said: ColoredLine) -> bool: return said.text == line.text):
+		if not (through or cultivates()) or not kept.any(func(said: ColoredLine) -> bool: return said.text == line.text):
 			kept.append(line)
 	if stop == Stop.NONE and _stretch >= MAX_STEPS:
 		stop = Stop.LIMIT
@@ -271,7 +299,7 @@ static func rest_mends_practice(result: PracticeResult, fed: bool = false) -> bo
 ## A practice refused for 内力 or 法力 short (PracticePolicy.refusal()'s &"force", &"mana").
 static func practice_store_short(result: PracticeResult) -> bool:
 	return (
-		result != null and PracticeOffer.FED_BACK.has(result.refusal)
+		result != null and STORES.has(result.refusal)
 		and result.failure_reason in [PracticeResult.FailureReason.PRACTICE_HOOK_REJECTED, PracticeResult.FailureReason.PRACTICE_FORCE_REJECTED]
 	)
 
@@ -311,24 +339,8 @@ static func after_practice(result: PracticeResult) -> Stop:
 	return Stop.LEVEL_UP if result.completion == PracticeResult.Completion.LEVEL_INCREASED else Stop.NONE
 
 
-## The cultivation CultivationService's preview saw next: Stop.NONE to take it (a
-## refusal is taken: it costs nothing and says why).
-func look_at_cultivation(preview: CultivationResult) -> Stop:
-	if preview.failure_reason != CultivationResult.FailureReason.NONE:
-		return Stop.NONE
-	if preview.completion == CultivationResult.Completion.NO_GAIN:
-		return Stop.NO_GAIN
-	if preview.completion == CultivationResult.Completion.SKILL_CAP_REACHED and preview.internal_after <= preview.internal_before:
-		have = preview.maximum_before
-		return Stop.BOTTLENECK
-	return Stop.NONE
-
-
-## A cultivation taken: Stop.NONE to go on. A raised maximum stops the run, unless it
-## is still short of `target_maximum` (`maximum_after`: the maximum now).
-static func after_cultivation(result: CultivationResult, target_maximum: int = 0, maximum_after: int = 0) -> Stop:
+## A cultivation taken: Stop.NONE to go on, until the maximum is the one aimed at.
+func after_cultivation(result: CultivationResult) -> Stop:
 	if result.failure_reason != CultivationResult.FailureReason.NONE:
 		return Stop.REFUSED
-	if result.completion != CultivationResult.Completion.MAXIMUM_INCREASED:
-		return Stop.NONE
-	return Stop.NONE if target_maximum > 0 and maximum_after < target_maximum else Stop.MAXIMUM_UP
+	return Stop.TARGET if target_maximum > 0 and result.maximum_after >= target_maximum else Stop.NONE

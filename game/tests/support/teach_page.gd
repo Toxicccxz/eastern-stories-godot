@@ -24,8 +24,8 @@ static func learn_level(page: TeacherPanel, skill_id: StringName) -> bool:
 	return true
 
 
-## The tile's other plate: 「学到 N 级」 (a basic skill) or 「练到 N 级」 (a school's art), as far as
-## it goes now.
+## The tile's other plate: 「学到 N 级」 (a basic skill), 「练到 N 级」 (a school's art), as far as it
+## goes now, or 「打坐到 N」 (a lock that waits for 内力).
 static func to_top(page: TeacherPanel, skill_id: StringName) -> bool:
 	if choose(page, skill_id) == null or not shows(page, page.top_plate):
 		return false

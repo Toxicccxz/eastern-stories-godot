@@ -38,7 +38,8 @@ var bar: String = ""
 var way: String = ""
 ## A lesson found 精 short with no rest to take: the run stops there.
 var tired: bool = false
-## Where the time is wanted too: each lesson's 精 is paid from it (the rests it comes to).
+## Where the time is wanted too, or the rests are on what the player carries: each lesson's 精 is
+## paid from it (the rests it comes to; ledger_of()).
 var ledger: RestLedger
 
 ## Why take_level() took nothing.
@@ -48,6 +49,8 @@ enum Miss {
 	SHORT,
 	## 精 gives out with no rest to take (`tired`).
 	TIRED,
+	## The water the player carries gives out in a rest on the way (`ledger`, on their own board).
+	THIRSTY,
 	## A lesson gives nothing: the teacher's or the skill's own refusal, the level waits on 实战经验.
 	STUCK,
 }
@@ -124,10 +127,22 @@ func take_to(skill_id: StringName, target: int, budget: int = -1) -> int:
 	return taken
 
 
+## The rests of the run this stands for (`resting`), to be paid from: fed, or on what `state`
+## carries to eat and drink; null: none to take.
+func ledger_of(state: CharacterState, pacing: PacingDefinition) -> RestLedger:
+	if resting == Rests.NONE:
+		return null
+	var kept: RestLedger = RestLedger.of(state, pacing)
+	if resting == Rests.LIKELY:
+		kept.on_own_board(state)
+	return kept
+
+
 ## Native (请教一页 二; DECISIONS「只学整级」): the next level of `skill_id` whole or not at all —
 ## lessons until it stands one higher, kept only if `purse` points of potential pay for every one
-## (below 0: what the stand-in has) and none gives nothing on the way. Else the stand-in is as it
-## was and `missed` says why. The lessons kept: the level's price.
+## (below 0: what the stand-in has), none gives nothing on the way and the water lasts for the rests
+## (`ledger`, where it counts it). Else the stand-in is as it was and `missed` says why. The lessons
+## kept: the level's price.
 func take_level(skill_id: StringName, purse: int = -1) -> int:
 	var kept: CharacterState = student
 	var counted: Vector3i = Vector3i(lessons, essence, dearest)
@@ -140,10 +155,14 @@ func take_level(skill_id: StringName, purse: int = -1) -> int:
 	var given: int = take_to(skill_id, level + 1, purse)
 	_held = false
 	if student.skills.raw_level(skill_id) > level:
+		var before: Array = [] if ledger == null else ledger.mark()
 		for cost: int in _owed:
 			_pay(cost)
-		return given
-	if tired:
+		if ledger == null or not ledger.dry():
+			return given
+		ledger.restore(before)
+		missed = Miss.THIRSTY
+	elif tired:
 		missed = Miss.TIRED
 	elif (purse >= 0 and given >= purse) or (last != null and last.failure_reason == LearnResult.FailureReason.POTENTIAL_EXHAUSTED):
 		missed = Miss.SHORT

@@ -149,7 +149,7 @@ func _test_interaction_window(tree: SceneTree, shell: ApplicationShellController
 	await _frames(tree, 2)
 
 
-## 武学 with 连续打坐 under way: the page stays, the run stands while away and goes on after.
+## 武学 with 打坐 under way: the page stays, the run stands while away and goes on after.
 func _test_menu_page_training(tree: SceneTree, shell: ApplicationShellController) -> void:
 	var session: WorldSessionController = shell.runtime_host().current_session()
 	var ui: SharedGameplayUI = session.shared_ui()
@@ -160,17 +160,16 @@ func _test_menu_page_training(tree: SceneTree, shell: ApplicationShellController
 	ui.open_martial_arts()
 	await _frames(tree, 2)
 	var page: MartialArtsPage = ui.martial_arts_page()
-	state.skills.set_raw_level(&"force", 5) # TEST-ONLY: an enabled 内功 to 打坐 with
+	state.skills.set_raw_level(&"force", 500) # TEST-ONLY: an enabled 内功 to 打坐 with, and room to grow
 	state.skills.set_raw_level(&"fonxanforce", 1)
 	state.skills.map_skill(&"force", &"fonxanforce")
-	state.recovery.inner_force.maximum = 100000 # TEST-ONLY: room to grow
+	state.recovery.inner_force.maximum = 1
 	state.recovery.inner_force.current = 0
 	state.vitality.maximum = 100000 # TEST-ONLY: 气 for a long run
 	state.vitality.effective = 100000
 	state.vitality.current = 100000
-	page.exercise_amount.value = 30
-	page.exercise_run_button.pressed.emit()
-	_check(page.progress.running() and ui.menu.is_presented() and ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS, "连续打坐 runs on the 武学 page")
+	_check(TestArts.press(TestArts.sitting(page)), "打坐's plate: " + TestArts.words(page.sittings[TrainingRun.Kind.EXERCISE]))
+	_check(page.progress.running() and ui.menu.is_presented() and ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS, "打坐 runs on the 武学 page")
 	tree.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await _frames(tree, 2)
 	var told: String = page.progress.status.text

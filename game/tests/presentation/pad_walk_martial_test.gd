@@ -53,6 +53,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _frames(tree, 4)
 	_state = session.player_runtime().state
 	_learned(_state)
+	# TEST-ONLY: a 竹剑 in the hand: 封山剑法 is practised with one.
+	_check(TestArts.arm(session) and _state.equipment.primary_weapon() != null, "a 竹剑 in the hand")
 	var ui: SharedGameplayUI = session.shared_ui()
 	for small: bool in [false, true]:
 		tree.root.content_scale_factor = SMALL_SCALE if small else 1.0
@@ -74,6 +76,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(not tall.compact() and tall._tree_well.is_visible_in_tree() and tall.card.is_visible_in_tree() and tall._card_rows.vertical and not tall.brief.visible, "back on the tall canvas the page shows the tree and the card again")
 	_check(tall._looks_title.is_visible_in_tree() and tall._looks_row.get_parent() == tall._tree_rows and tall._looks_row.get_index() == 0 and tall.card_summary.get_parent() == tall._card_acts and tall.card_summary.get_index() < tall.feedback.get_index(), "and the looks, the heading and the card's rows are where they were")
 	await _close(tree, ui)
+	await _test_only_off(tree, ui)
+	await _test_held_press(tree, ui)
 	MartialChartPreference.style = look
 	ui.dismiss_current_panel()
 	tree.root.size = window
@@ -133,6 +137,63 @@ func _test_wrapped_heading(tree: SceneTree, ui: SharedGameplayUI, size: String) 
 	language.release()
 
 
+## A card beside the tree with nothing on it but 停用: A on its entry goes there, but the focus never
+## comes there by itself (after a run, the art as high as it goes): the next press would take it off.
+func _test_only_off(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var entry: MartialChartNode = page.chart_view.node("skill:fonxanforce")
+	await _press_from(tree, entry, JOY_BUTTON_A)
+	_check(not page.compact() and page._card_entry() == null and _owner(tree) == page.buttons["disable:force"], "wide: A on 封山派内功 is 停用, all its card has (on %s)" % _name(_owner(tree)))
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == entry, "wide: B back to its entry (on %s)" % _name(_owner(tree)))
+	page._run_finished([])
+	await _frames(tree, 2)
+	_check(_owner(tree) == entry, "wide: a run over leaves the focus on the entry, not on 停用 (on %s)" % _name(_owner(tree)))
+	await _close(tree, ui)
+
+
+## A press held on a plate while the page fills itself anew under it (ten times a second, and what it
+## says moves with the numbers) is one press.
+func _test_held_press(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	_state.skills.set_raw_level(&"fonxansword", 28) # TEST-ONLY: a level to practise for
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var before: int = _state.recovery.water
+	for pair: Array in [["skill:fonxansword", page.practice], ["cap:max_force", page.fillings[TrainingRun.Kind.EXERCISE]], ["cap:max_force", page.sittings[TrainingRun.Kind.EXERCISE]]]:
+		page.chart_view.node(pair[0]).grab_focus()
+		await _frames(tree, 3)
+		var plate: MartialPlate = pair[1]
+		var pressed: Array[int] = [0]
+		var count := func() -> void: pressed[0] += 1
+		plate.plate.pressed.connect(count)
+		_check(TestArts.lit(plate) and plate.is_visible_in_tree(), "held: %s can be pressed" % TestArts.words(plate))
+		await _pointer(tree, plate.plate, true)
+		for moment: int in 5:
+			_state.recovery.water -= 1 # TEST-ONLY: a number it is judged from moves
+			page.refresh()
+			await _frames(tree, 6)
+		_check(pressed[0] == 0 and plate.is_visible_in_tree(), "held: not let go yet")
+		await _pointer(tree, plate.plate, false)
+		_check(pressed[0] == 1, "held for half a second and let go: %s pressed once (%d)" % [plate.name, pressed[0]])
+		plate.plate.pressed.disconnect(count)
+		if page.progress.running():
+			page.progress.stop_button.pressed.emit() # its rests go by in the world here
+			await _frames(tree, 2)
+		_check(not page.progress.running(), "and what it began is stopped")
+		_heal()
+	_state.recovery.water = before
+	await _close(tree, ui)
+
+
+## TEST-ONLY: as _learned() left the numbers the runs above moved.
+func _heal() -> void:
+	for pool: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		pool.effective = pool.maximum
+		pool.current = pool.maximum
+	_state.recovery.inner_force.maximum = 200
+	_state.recovery.inner_force.current = 200
+	_state.skills.set_raw_level(&"fonxansword", 30)
+
+
 ## The common four uses without the fifth (读书识字), including long translated names.
 func _test_four_columns(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	var language := LocalizationService.new()
@@ -190,7 +251,9 @@ func _test_sheet(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	await _frames(tree, 3)
 	_check(page.sheet_open() and page.card.is_visible_in_tree() and not page._tree_well.visible, "小屏: a click on the chosen entry opens its sheet over the tree")
 	_check(not page._card_rows.vertical and page._card_info.get_global_rect().end.x <= page._card_acts.get_global_rect().position.x and page.card_summary.get_parent() == page._card_info, "小屏: the sheet reads in two columns, what it is beside what can be done")
-	_check(page.back_button.is_visible_in_tree() and page._card_acts.is_ancestor_of(_owner(tree)), "小屏: 返回 shows, the focus on what can be done (on %s)" % _name(_owner(tree)))
+	# 停用内功 is all there is to press on it, and that empties the 内力 there is: never where the
+	# focus comes by itself.
+	_check(page.back_button.is_visible_in_tree() and _owner(tree) == page.back_button and page.buttons["disable:force"].is_visible_in_tree(), "小屏: 返回 shows, the focus on it and not on 停用 (on %s)" % _name(_owner(tree)))
 	page.back_button.pressed.emit()
 	await _frames(tree, 3)
 	_check(not page.sheet_open() and page._tree_well.is_visible_in_tree() and _owner(tree) == view.node("skill:fonxanforce"), "小屏: 返回 shows the tree again, on that entry (on %s)" % _name(_owner(tree)))
@@ -215,11 +278,13 @@ func _test_sheet(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	await _frames(tree, 3)
 	_check(not page.sheet_open() and ui.menu.is_presented(), "小屏: Esc with the focus nowhere closes the sheet, not the menu")
 	# ↑ from the sheet's first control is the look over it; ↓ from the look is the sheet again.
+	_state.skills.set_raw_level(&"fonxansword", 28) # TEST-ONLY: a level to practise for
+	page.refresh()
 	await _press_from(tree, view.node("skill:fonxansword"), JOY_BUTTON_A)
 	await _press_from(tree, page.back_button, UP)
 	_check(_owner(tree) == page.look_buttons[MartialChartPreference.Value.SCROLL], "小屏: ↑ from 返回 is the look over the sheet (on %s)" % _name(_owner(tree)))
 	await _press(tree, DOWN)
-	_check(_owner(tree) == page.buttons["practice:sword"], "小屏: ↓ from the look is the sheet's first button (on %s)" % _name(_owner(tree)))
+	_check(_owner(tree) == page.practice.plate, "小屏: ↓ from the look is the sheet's first button (on %s)" % _name(_owner(tree)))
 	# 新手提示 pointing at 练习 / 打坐: 详情 while the tree shows, the button once its sheet is open.
 	var targets := TipTargets.new(ui, null)
 	for pair: Array in [[&"arts_practice", "skill:fonxansword"], [&"arts_exercise", "cap:max_force"]]:
@@ -231,14 +296,20 @@ func _test_sheet(tree: SceneTree, ui: SharedGameplayUI) -> void:
 		_check(targets.control_of(tip) == page.detail_button and targets.rect_of(tip).has_area(), "小屏: the %s tip points at 详情 while the tree shows (%s)" % [pair[0], _name(targets.control_of(tip))])
 		page.open_sheet()
 		await _frames(tree, 3)
-		var wanted: Control = page.buttons["practice:sword"] if pair[0] == &"arts_practice" else page.exercise_button
+		var wanted: Control = page.practice.plate if pair[0] == &"arts_practice" else page.sittings[TrainingRun.Kind.EXERCISE].plate
 		_check(targets.control_of(tip) == wanted, "小屏: on the sheet the %s tip points at the button itself (%s)" % [pair[0], _name(targets.control_of(tip))])
 	page.step_back()
-	view.node("skill:literate").grab_focus()
-	await _frames(tree, 3)
 	var none := TipDefinition.new()
 	none.target = &"arts_practice"
+	view.node("skill:literate").grab_focus()
+	await _frames(tree, 3)
 	_check(targets.control_of(none) == null, "小屏: an entry with nothing to practise gives the tip no 详情")
+	# A dark plate has its own reason under it: the tip waits for one that can be pressed.
+	_state.skills.set_raw_level(&"fonxansword", 30)
+	page.refresh()
+	view.node("skill:fonxansword").grab_focus()
+	await _frames(tree, 3)
+	_check(TestArts.dark(page.practice) and targets.control_of(none) == null, "小屏: nor one whose plate is dark (%s)" % TestArts.words(page.practice))
 	# Another tab and back: the tree.
 	ui.menu.show_tab(GameMenu.Tab.INVENTORY)
 	ui.menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
@@ -325,31 +396,31 @@ func _test_scroll(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	await _close(tree, ui)
 
 
-## A on 封山剑法: its first button; ↓ walks every button to 停用招架 (the scroll follows), ↑ and
-## ← from the first go back to the entry, B steps back to it and is used up there; back on the
-## first button, on the entry and on another entry the card shows its title again.
+## A on 封山剑法: its plate; ↓ walks every button under it (停用 of its two uses, side by side, and
+## what else there is; the scroll follows), ↑ and ← from the first go back to the entry, B steps
+## back to it and is used up there; back on the first button, on the entry and on another entry the
+## card shows its title again.
 func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
+	_state.skills.set_raw_level(&"fonxansword", 28) # TEST-ONLY: a level to practise for
 	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
 	var entry: MartialChartNode = page.chart_view.node("skill:fonxansword")
 	var scroll: ScrollContainer = page.card.get_node("CardScroll")
 	await _press_from(tree, entry, JOY_BUTTON_A)
-	_check(_owner(tree) == page.buttons["practice:sword"], "%s: A on 封山剑法 is 练习·剑法 (on %s)" % [size, _name(_owner(tree))])
-	if size == "1280×720":
-		var sword: Rect2 = page.buttons["practice:sword"].get_global_rect()
-		var parry: Rect2 = page.buttons["practice:parry"].get_global_rect()
-		_check(is_equal_approx(sword.position.y, parry.position.y) and sword.end.x <= parry.position.x, "the two mapped uses have separate columns at 720p")
-		_check(is_equal_approx(page.buttons["disable:sword"].global_position.x, sword.position.x), "停用 stays under its own use")
-	for action: String in ["practice_run:sword", "disable:sword", "practice:parry", "practice_run:parry", "disable:parry"]:
+	_check(_owner(tree) == page.practice.plate and page.practice.plate.text == "练到 30 级", "%s: A on 封山剑法 is 练到 30 级 (on %s)" % [size, _name(_owner(tree))])
+	var under: Array[Control] = [page.buttons["disable:sword"], page.buttons["disable:parry"]]
+	if page.guide_button.is_visible_in_tree():
+		under.append(page.guide_button)
+	for wanted: Control in under:
 		await _press(tree, DOWN)
-		_check(_owner(tree) == page.buttons[action] and _shown(_owner(tree), scroll), "%s: the card's ↓ reaches %s, in view (on %s)" % [size, action, _name(_owner(tree))])
+		_check(_owner(tree) == wanted and _shown(wanted, scroll), "%s: the card's ↓ reaches %s, in view (on %s)" % [size, _name(wanted), _name(_owner(tree))])
 	# The card's top (its title) shows again back on its first button, on its entry and on
 	# another entry's card (at 960×540 the walk down scrolled it past the title).
 	if page.compact():
 		_check(page.sheet_open() and not page._tree_well.visible, "%s: A opened the entry's sheet over the tree" % size)
-	for press: int in 5:
+	for press: int in under.size():
 		await _press(tree, UP)
-	_check(_owner(tree) == page.buttons["practice:sword"] and _shown(page.card_title, scroll), "%s: ↑ back to the card's first button shows its title (on %s, scroll %d)" % [size, _name(_owner(tree)), scroll.scroll_vertical])
-	for press: int in 5:
+	_check(_owner(tree) == page.practice.plate and _shown(page.card_title, scroll), "%s: ↑ back to the card's first button shows its title (on %s, scroll %d)" % [size, _name(_owner(tree)), scroll.scroll_vertical])
+	for press: int in under.size():
 		await _press(tree, DOWN)
 	await _press(tree, JOY_BUTTON_B)
 	if page.compact():
@@ -357,7 +428,7 @@ func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	else:
 		_check(_owner(tree) == entry and _shown(page.card_title, scroll), "%s: B back to the entry shows the card's title (on %s, scroll %d)" % [size, _name(_owner(tree)), scroll.scroll_vertical])
 	await _press(tree, JOY_BUTTON_A)
-	for press: int in 5:
+	for press: int in under.size():
 		await _press(tree, DOWN)
 	if page.compact():
 		await _press(tree, JOY_BUTTON_B)
@@ -372,14 +443,14 @@ func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	if page.compact():
 		# The sheet's first control is 返回, at its top left: ↑ and ← from the first button are it.
 		await _press(tree, JOY_BUTTON_A)
-		await _press_from(tree, page.buttons["practice:sword"], UP)
+		await _press_from(tree, page.practice.plate, UP)
 		_check(_owner(tree) == page.back_button and page.chosen == "skill:fonxansword", "%s: ↑ from the sheet's first button is 返回 (on %s)" % [size, _name(_owner(tree))])
-		await _press_from(tree, page.buttons["practice:sword"], LEFT)
+		await _press_from(tree, page.practice.plate, LEFT)
 		_check(page.card.is_ancestor_of(_owner(tree)) and page.sheet_open() and page.chosen == "skill:fonxansword", "%s: ← from the sheet stays on it (on %s, %s)" % [size, _name(_owner(tree)), page.chosen])
 	else:
-		await _press_from(tree, page.buttons["practice:sword"], UP)
+		await _press_from(tree, page.practice.plate, UP)
 		_check(_owner(tree) == entry and page.chosen == "skill:fonxansword", "%s: ↑ from the card's top is its entry (on %s)" % [size, _name(_owner(tree))])
-		await _press_from(tree, page.buttons["practice:sword"], LEFT)
+		await _press_from(tree, page.practice.plate, LEFT)
 		_check(_owner(tree) == entry and page.chosen == "skill:fonxansword", "%s: ← from the card is its entry, the card kept (on %s, %s)" % [size, _name(_owner(tree)), page.chosen])
 	_unhandled.clear()
 	await _press_from(tree, page.buttons["disable:sword"], JOY_BUTTON_B)
@@ -389,17 +460,19 @@ func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	_check(_unhandled.has(&"ui_cancel") or not ui.menu.is_presented(), "%s: B on the tree goes on (the shell closes the menu)" % size)
 	_unhandled.clear()
 	await _close(tree, ui)
+	_state.skills.set_raw_level(&"fonxansword", 30)
 
 
-## 内力上限's card: A is 打坐; ↑ the amount, 定力, 内力, then the entry; ↓ 连续打坐, 不限, 加力's
-## amount and 加力, in view.
+## 内力上限's card: A is 打坐's plate; ↑ 内力, what is over it, then the entry; ↓ the plate that fills
+## the store, 定力, 加力's amount and 加力, in view.
 func _test_cultivation(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
 	var cap: MartialChartNode = page.chart_view.node("cap:max_force")
 	var scroll: ScrollContainer = page.card.get_node("CardScroll")
 	await _press_from(tree, cap, JOY_BUTTON_A)
-	_check(_owner(tree) == page.exercise_button, "%s: A on 内力上限 is 打坐 (on %s)" % [size, _name(_owner(tree))])
-	var above: Array[Control] = [page.exercise_amount.get_line_edit(), page.bellicosity_text, page.force_text]
+	var sitting: Button = page.sittings[TrainingRun.Kind.EXERCISE].plate
+	_check(_owner(tree) == sitting and sitting.text.begins_with("打坐到 "), "%s: A on 内力上限 is 打坐 (on %s)" % [size, _name(_owner(tree))])
+	var above: Array[Control] = [page.force_text]
 	if page.guide_button.visible:
 		above.append(page.guide_button)
 	# 小屏: over the sheet's rows is its 返回, the entry is under the sheet.
@@ -407,8 +480,8 @@ func _test_cultivation(tree: SceneTree, ui: SharedGameplayUI, size: String) -> v
 	for wanted: Control in above:
 		await _press(tree, UP)
 		_check(_owner(tree) == wanted, "%s: 修炼 ↑ → %s (on %s)" % [size, _name(wanted), _name(_owner(tree))])
-	page.exercise_button.grab_focus()
-	for wanted: Control in [page.exercise_run_button, page.exercise_target, page.enforce_amount.get_line_edit(), page.enforce_button]:
+	sitting.grab_focus()
+	for wanted: Control in [page.fillings[TrainingRun.Kind.EXERCISE].plate, page.bellicosity_text, page.enforce_amount.get_line_edit(), page.enforce_button]:
 		await _press(tree, DOWN)
 		_check(_owner(tree) == wanted and _shown(wanted, scroll), "%s: 修炼 ↓ → %s, in view (on %s)" % [size, _name(wanted), _name(_owner(tree))])
 	await _close(tree, ui)
@@ -520,21 +593,27 @@ func _shown(control: Control, scroll: ScrollContainer) -> bool:
 
 ## A click of the pointer on `control`: down, a few frames, up.
 func _click(tree: SceneTree, control: Control) -> void:
+	await _pointer(tree, control, true)
+	await _pointer(tree, control, false)
+
+
+## The pointer comes to `control` and presses it (`down`), or lets it go there.
+func _pointer(tree: SceneTree, control: Control, down: bool) -> void:
 	var at: Vector2 = control.get_global_rect().get_center() * tree.root.content_scale_factor
-	var move := InputEventMouseMotion.new()
-	move.position = at
-	move.global_position = at
-	Input.parse_input_event(move)
-	await _frames(tree, 2)
-	for down: bool in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = down
-		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		event.position = at
-		event.global_position = at
-		Input.parse_input_event(event)
-		await _frames(tree, 3)
+	if down:
+		var move := InputEventMouseMotion.new()
+		move.position = at
+		move.global_position = at
+		Input.parse_input_event(move)
+		await _frames(tree, 2)
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	event.position = at
+	event.global_position = at
+	Input.parse_input_event(event)
+	await _frames(tree, 3)
 
 
 func _press_from(tree: SceneTree, from: Control, button: JoyButton) -> void:

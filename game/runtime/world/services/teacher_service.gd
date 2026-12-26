@@ -380,29 +380,29 @@ func lesson_trial() -> LessonTrial:
 	return trial
 
 
-## How a run beside this teacher rests where a step cannot be paid (PlayerTrainingRun._rest()),
-## for the trial that stands for it. No rest to take: 自动歇 off or not offered, a timed errand
-## holding it back (TrainingRun.rest_held_back()), no water and no board (RestRules.refusal()).
-## Sure: the school's own board feeds the rest (WorldSessionController.school_feeds()); else it
-## lasts while the water does.
+## How a run beside this teacher rests where a step cannot be paid (PlayerMartialArts.practice_rests():
+## one judgement for his lessons and the practices held beside him), for the trial that stands for it.
+## Sure: the school's own board feeds the rest; likely: it lasts while the water does, and the trial
+## counts that (LessonTrial.Miss.THIRSTY); none to take, and why: a timed errand holds it back
+## (TrainingRun.rest_held_back()), or there is no water.
 func _say_rests(trial: LessonTrial) -> void:
-	var session: WorldSessionController = map.session
-	if session == null:
+	if map.session == null:
 		return
-	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	var state: CharacterState = map.player_runtime().state
-	var fed: bool = session.school_feeds()
-	trial.resting = LessonTrial.Rests.NONE
-	if not pacing.training_auto_rest or not WorldSessionController.rest_offered():
-		return
-	if TrainingRun.rest_held_back(state):
-		trial.bar = TrainingLines.SLIP_TASK_TIME
-		trial.way = TrainingLines.WAY_TASK_TIME
-	elif not RestRules.can_recover(state, fed):
-		trial.bar = TrainingLines.SLIP_THIRSTY
-		trial.way = RestLines.REFUSE_THIRSTY
-	else:
-		trial.resting = LessonTrial.Rests.SURE if fed else LessonTrial.Rests.LIKELY
+	match map.session.martial_arts().practice_rests():
+		PracticeEstimate.Rests.FED:
+			trial.resting = LessonTrial.Rests.SURE
+		PracticeEstimate.Rests.OWN:
+			trial.resting = LessonTrial.Rests.LIKELY
+		PracticeEstimate.Rests.NONE:
+			trial.resting = LessonTrial.Rests.NONE
+			if TrainingRun.rest_held_back(state):
+				trial.bar = TrainingLines.SLIP_TASK_TIME
+				trial.way = TrainingLines.WAY_TASK_TIME
+			elif not RestRules.can_recover(state, map.session.school_feeds()):
+				trial.bar = TrainingLines.SLIP_THIRSTY
+				trial.way = RestLines.REFUSE_THIRSTY
+	trial.ledger = trial.ledger_of(state, GameContent.catalog().pacing())
 
 
 ## What a run of lessons in `skill_id` to level `target` with at most `budget` potential comes
@@ -431,6 +431,7 @@ func level_price(skill_id: StringName) -> int:
 		return 0
 	# A price is asked whether or not 精 pays for it now: the run rests, or the page says it cannot.
 	trial.resting = LessonTrial.Rests.SURE
+	trial.ledger = null
 	var level: int = trial.student.skills.raw_level(skill_id)
 	# improve_skill(): never more points than the level's square and one over.
 	trial.fund((level + 1) * (level + 1) + 2)
@@ -446,53 +447,24 @@ func practice_offer(skill_id: StringName) -> PracticeOffer:
 	var offer: PracticeOffer = PracticeOffer.of_skill(
 		map.player_runtime().state, GameContent.catalog(), skill_id,
 		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
-		_spot_percent, rests_fed(),
+		_spot_percent, arts.practice_rests(),
 	)
 	if offer != null:
 		offer.ends_rested = true
 	return offer
 
 
-## 歇的时候内力也回来 (DECISIONS): a run beside this teacher rests by itself and the school feeds
-## its rests (lesson_trial(): LessonTrial.Rests.SURE), so they bring 内力 and 法力 back as well.
-func rests_fed() -> bool:
-	var session: WorldSessionController = map.session
-	if session == null or not can_teach():
-		return false
-	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	if not pacing.training_auto_rest or not WorldSessionController.rest_offered():
-		return false
-	return not TrainingRun.rest_held_back(map.player_runtime().state) and session.school_feeds()
-
-
-## What holds 练习 of `skill_id` beside this teacher under its next level for want of 内力 or 法力
-## (PracticeOffer.held(): which, and how much the level asks at hand); null where practice has a
-## level to give or something else holds it.
-func practice_held(skill_id: StringName) -> PracticeEstimate:
+## What keeps 练习 of `skill_id` beside this teacher from giving a level now (PracticeBar); null when
+## he cannot be asked.
+func practice_bar(skill_id: StringName) -> PracticeBar:
 	if not can_teach() or map.session == null:
 		return null
 	var arts: PlayerMartialArts = map.session.martial_arts()
-	return PracticeOffer.held(
+	return PracticeBar.of(
 		map.player_runtime().state, GameContent.catalog(), skill_id,
 		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
-		_spot_percent, rests_fed(),
+		_spot_percent, arts.practice_rests(),
 	)
-
-
-## What practice <use> beside this teacher is refused for now (its own result: no 内力, no
-## water …), where `skill_id` is enabled on a use; null: not refused, or enabled on none.
-func practice_refusal(skill_id: StringName) -> PracticeResult:
-	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
-	if skill == null or not can_teach() or map.session == null:
-		return null
-	var state: CharacterState = map.player_runtime().state
-	for use_id: StringName in skill.valid_enabled_uses():
-		if state.skills.mapped_skill(use_id) != skill_id:
-			continue
-		var preview: PracticeResult = map.session.martial_arts().preview_practice(use_id, true)
-		if preview != null and preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview, rests_fed()):
-			return preview
-	return null
 
 
 ## The place's percent for 练习 through `use_id` here (DECISIONS「练功的地方」; 100: none).
@@ -522,7 +494,7 @@ func arrangement() -> TrainingPlan:
 	plan.previews = func(as_state: CharacterState, use_id: StringName) -> PracticeResult:
 		return arts.preview_practice_as(as_state, use_id, true)
 	plan.spots = _spot_percent
-	plan.fed = rests_fed()
+	plan.rests = arts.practice_rests()
 	return plan
 
 

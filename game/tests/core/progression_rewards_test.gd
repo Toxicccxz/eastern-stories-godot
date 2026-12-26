@@ -161,14 +161,14 @@ func _test_combat_gain_with_catch_up() -> void:
 func _test_exercise_gain() -> void:
 	for multiplier: int in [1, 6]:
 		var state := _exerciser()
-		var result: CultivationResult = CultivationService.exercise(state, 30, false, 0, false, multiplier)
+		var result: CultivationResult = CultivationService.exercise(state, 30, false, 0, multiplier)
 		# 30 * (5 + 30) / 300 = 3 force a time; ×6 = 18.
 		_assert_eq(state.recovery.inner_force.current, 3 * multiplier, "打坐 30 kee, ×%d" % multiplier)
 		_assert_true(result.success, "it is taken")
 	var none := _exerciser()
 	none.attributes.constitution = 0
 	none.skills.set_raw_level(&"force", 0)
-	CultivationService.exercise(none, 10, false, 0, false, 6)
+	CultivationService.exercise(none, 10, false, 0, 6)
 	_assert_eq(none.recovery.inner_force.current, 0, "a step that gains nothing stays nothing (全身酸麻)")
 
 

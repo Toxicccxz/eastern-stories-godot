@@ -325,10 +325,11 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	var auto_before: bool = pacing.training_auto_rest
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, false)
-	# TEST-ONLY: a school's fist to practise, 气 for three practices of 30.
+	# TEST-ONLY: a school's fist to practise, three practices of 5 short of its next level (the
+	# plate goes on to whole levels), 气 for three of 30.
 	state.skills.set_raw_level(&"unarmed", 20)
 	state.skills.set_raw_level(&"liuh-ken", 10)
-	state.skills.set_learned_progress(&"liuh-ken", 0)
+	state.skills.set_learned_progress(&"liuh-ken", 11 * 11 - 14)
 	state.skills.map_skill(&"unarmed", &"liuh-ken")
 	_heal(state)
 	state.vitality.current = 100
@@ -337,14 +338,16 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	var progress: TrainingProgress = page.progress
 	var window: Control = hud.menu.window
 	# The feel off (the suites): all at once in the page, nothing shown.
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "柳家拳's plate: " + TestArts.words(page.practice))
 	check(not progress.running() and not progress.staged() and progress.show_stage == null and is_equal_approx(window.modulate.a, 1.0) and hud.growth_moments.shown.is_empty(), "feel off: the run is over in the page, no stage, no moment")
 	check(state.vitality.current == 10, "TEST-ONLY: three practices were paid for (%d)" % state.vitality.current)
 
 	TestFeel.use()
+	hud.growth_moments.watch.look(state)
 	var zoom_before: float = view.zoom()
-	# A run refused at its first step shows nothing.
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	# A run refused at its first step shows nothing (its plate would be dark: begun by itself here).
+	check(TestArts.dark(TestArts.practice(page, &"liuh-ken")), "气 short: the plate is dark (%s)" % TestArts.words(page.practice))
+	progress.start(PlayerTrainingRun.practice(session, &"unarmed"), "练")
 	var staged_ever: bool = false
 	for step: int in 40:
 		await tree.process_frame
@@ -353,13 +356,16 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	# A run of three steps: the window aside once the first is taken, the figure at it.
 	_heal(state)
 	state.vitality.current = 100
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	state.skills.set_raw_level(&"liuh-ken", 10)
+	state.skills.set_learned_progress(&"liuh-ken", 11 * 11 - 14)
+	hud.growth_moments.watch.look(state)
+	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "柳家拳's plate, three practices: " + TestArts.words(page.practice))
 	check(progress.running() and not progress.staged(), "begun: not aside before a step is taken")
 	for step: int in 60:
 		await tree.process_frame
 		if progress.staged():
 			break
-	check(progress.staged() and progress.band.visible and progress.band_status.text.begins_with("连续练习柳家拳：已做 ") and progress.show_stage.showing(), "a step taken: the band with the count, the show on (%s)" % progress.band_status.text)
+	check(progress.staged() and progress.band.visible and progress.band_status.text.begins_with("练「柳家拳」：已做 ") and progress.show_stage.showing(), "a step taken: the band with the count, the show on (%s)" % progress.band_status.text)
 	check(progress.show_stage.form.get("form") == TrainingShow.FORM_STRIKE and model.fighting and model.armed.is_empty(), "the player's figure on guard, bare-handed")
 	check(tree.root.gui_get_focus_owner() == progress.band_stop, "停止 on the band has the keys")
 	var swung: float = 0.0
@@ -386,7 +392,10 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	# A run over at its first step (气 for one practice): the figure still gets its stroke.
 	_heal(state)
 	state.vitality.current = 40
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	state.skills.set_raw_level(&"liuh-ken", 10)
+	state.skills.set_learned_progress(&"liuh-ken", 11 * 11 - 4)
+	hud.growth_moments.watch.look(state)
+	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "and one: " + TestArts.words(page.practice))
 	swung = 0.0
 	var staged_frames: int = 0
 	for step: int in 400:
@@ -398,12 +407,14 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(state.vitality.current == 10 and swung > 0.9 and progress.show_stage.rounds == 1 and staged_frames > 60, "one step: one whole stroke before the window is back (swing %.2f, %d frames aside)" % [swung, staged_frames])
 	await tree.create_timer(0.6).timeout
 
-	# A run that ends on a level: its moment over the stage, the art on the figure.
+	# The level such a run ends on: its moment over the stage, the art on the figure.
 	_heal(state)
+	state.vitality.current = 40
+	state.skills.set_raw_level(&"liuh-ken", 10)
 	state.skills.set_learned_progress(&"liuh-ken", 11 * 11 - 4)
-	hud.growth_moments.look_now()
+	hud.growth_moments.watch.look(state)
 	var told_before: int = hud.growth_moments.shown.size()
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "again, the level looked at: " + TestArts.words(page.practice))
 	var art_seen: bool = false
 	var banner_seen: String = ""
 	var aside_with_banner: bool = false
@@ -416,7 +427,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 			aside_with_banner = aside_with_banner or progress.staged()
 		if not progress.running():
 			break
-	check(state.skills.raw_level(&"liuh-ken") == 11 and progress.last_stop == TrainingRun.Stop.LEVEL_UP, "TEST-ONLY: the run ended on the level")
+	check(state.skills.raw_level(&"liuh-ken") == 11 and progress.last_stop == TrainingRun.Stop.TARGET, "TEST-ONLY: the run ended on the level (stop %d)" % progress.last_stop)
 	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1] == [GrowthWatch.SKILL_LEVEL, "柳家拳　11 级"], "the level is told once: %s" % [hud.growth_moments.shown.slice(told_before)])
 	check(banner_seen == "柳家拳　11 级" and aside_with_banner and art_seen, "its words over the stage while the window is aside, its art on the figure (%s)" % banner_seen)
 	await tree.create_timer(2.2).timeout
@@ -432,8 +443,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	state.skills.set_learned_progress(&"liuh-ken", 0)
 	_heal(state)
 	state.vitality.current = 70
-	page.refresh()
-	page.buttons["practice_run:unarmed"].pressed.emit()
+	check(TestArts.press(TestArts.practice(page, &"liuh-ken")), "自动歇: the plate goes as far as 基本拳脚 (%s)" % TestArts.words(page.practice))
 	var rested: bool = false
 	for step: int in 240:
 		await tree.process_frame
@@ -461,18 +471,16 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	await tree.create_timer(0.8).timeout
 	hud.growth_moments.take_in()
 
-	# 连续打坐: seated while it runs; the player's own stop brings the window back at once.
-	state.skills.set_raw_level(&"force", 5)
+	# 打坐: seated while it runs; the player's own stop brings the window back at once.
+	state.skills.set_raw_level(&"force", 50)
 	state.skills.set_raw_level(&"fonxanforce", 1)
 	state.skills.map_skill(&"force", &"fonxanforce")
-	state.recovery.inner_force.maximum = 1000
+	state.recovery.inner_force.maximum = 1
 	state.recovery.inner_force.current = 0
 	_heal(state)
 	# TEST-ONLY: the set-up is taken in by the watch itself, so none of it is told as a gain.
 	hud.growth_moments.watch.look(state)
-	page.refresh()
-	page.exercise_amount.value = 10
-	page.exercise_run_button.pressed.emit()
+	check(TestArts.press(TestArts.sitting(page)), "打坐's plate: " + TestArts.words(page.sittings[TrainingRun.Kind.EXERCISE]))
 	for step: int in 60:
 		await tree.process_frame
 		if progress.staged():

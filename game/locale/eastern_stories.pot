@@ -5655,9 +5655,9 @@ msgstr ""
 msgid "潜能用完了：切磋、办差都能得，得了再去请教"
 msgstr ""
 
-#. the 武学谱's 下一步: there is 潜能 left, but less than the next whole level of a skill costs (lessons are sold by the whole level): where more comes from.
+#. the 武学谱's 下一步: there is 潜能 left, but less than the next whole level of {skill} costs (lessons are sold by the whole level): where more comes from.
 #: application/martial/martial_steps.gd
-msgid "切磋、办差都能得潜能：攒够一整级再去请教"
+msgid "切磋、办差都能得潜能：攒够一整级，再去请教{skill}"
 msgstr ""
 
 #. the 武学谱's 下一步: no lesson takes {skill} further before the player has {need} 实战经验.
@@ -6098,6 +6098,12 @@ msgstr ""
 msgid "你歇了{time}。"
 msgstr ""
 
+#. beside a plate (a button) that trains: it takes about {time} (七个时辰 …) of game time, its rests included.
+#. the same with no room for the potential left: about {time}.
+#: core/characters/rest_lines.gd ui/teacher/teach_board.gd
+msgid "约{time}"
+msgstr ""
+
 #. a short word on the status card: the player's water runs low.
 #: core/characters/supplies.gd
 msgid "口渴"
@@ -6438,6 +6444,51 @@ msgstr ""
 
 #: core/content/pacing_definition.gd
 msgid "a run that rests by itself needs 歇到回满 (rest_world_scale)"
+msgstr ""
+
+#. a plate (a button: keep it short): sit in 打坐 until the maximum 内力 (inner force) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "打坐到 {maximum}"
+msgstr ""
+
+#. a plate (a button: keep it short): 冥思 until the maximum 法力 (mana) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "冥思到 {maximum}"
+msgstr ""
+
+#. a plate (a button: keep it short): 修行 until the maximum 灵力 (atman) is {maximum}.
+#: core/cultivation/cultivation_lines.gd
+msgid "修行到 {maximum}"
+msgstr ""
+
+#. 武学 page, a second, quieter plate (a button: keep it short): fill the {resource} (内力 …: inner force) at hand up to {amount}, past its maximum; the maximum itself stays as it is.
+#: core/cultivation/cultivation_lines.gd
+msgid "{resource}蓄到 {amount}"
+msgstr ""
+
+#. the hover of that plate: {resource} (内力 …) at hand may be filled past its maximum, up to twice as much.
+#: core/cultivation/cultivation_lines.gd
+msgid "{resource}可以蓄过上限，最多到上限的两倍。"
+msgstr ""
+
+#. after the line before, for 内力 (inner force): 运功疗伤 (healing a wound with inner force) takes {cost} points more than the maximum.
+#: core/cultivation/cultivation_lines.gd
+msgid "运功疗伤要比上限多出 {cost} 点内力。"
+msgstr ""
+
+#. under such a plate: the maximum grows no further than {cap} for now, which is short of what is asked for; {basic} (基本内功 …) is not high enough yet for more.
+#: core/cultivation/cultivation_lines.gd
+msgid "眼下最多到 {cap}：{basic}还不够高"
+msgstr ""
+
+#. under such a plate where nobody feeds the player: the rests on the way use up food and water, and at {maximum} the player is too thirsty to go on.
+#: core/cultivation/cultivation_lines.gd
+msgid "到 {maximum} 就口干舌燥了：喝过水再接着来"
+msgstr ""
+
+#. under such a plate while the player cannot rest here (the reason stands beside it): it goes as far as the 气 (神, 精) at hand pays.
+#: core/cultivation/cultivation_lines.gd
+msgid "歇不得：只够到 {maximum}"
 msgstr ""
 
 #: core/death/player_killer_reward.gd
@@ -6836,87 +6887,6 @@ msgstr ""
 
 #: core/learning/learn_lines.gd
 msgid "你听了%s的指导，似乎有些心得。"
-msgstr ""
-
-#. the teacher panel under a skill: the student can reach {level}; {why} says what stops it there (one of the QUOTE_ reasons below).
-#: core/learning/learn_lines.gd
-msgid "还能学到 {level} 级（{why}）"
-msgstr ""
-
-#. the teacher panel under a skill the student cannot learn now: {why} one of the QUOTE_ reasons below.
-#: core/learning/learn_lines.gd
-msgid "学不了：{why}"
-msgstr ""
-
-#. ends the teacher panel's line under a skill: {head} says how far the student can learn, or what stops them now.
-#. a continuous run's summary when nothing it shows changed: {head} what was done.
-#: core/learning/learn_lines.gd core/training/training_lines.gd
-msgid "{head}。"
-msgstr ""
-
-#. the same with what stops a learn right now: {problem} (潜能已经用完, 精不够 …).
-#: core/learning/learn_lines.gd
-msgid "{head}；{problem}。"
-msgstr ""
-
-#. why the student can learn no higher: the teacher ({npc}) is at {teacher} (learn.c: only below the teacher's level).
-#: core/learning/learn_lines.gd
-msgid "{npc}自己是 {teacher} 级"
-msgstr ""
-
-#. why the student cannot learn: they are at the teacher's ({npc}) level {teacher}.
-#: core/learning/learn_lines.gd
-msgid "你已学到{npc}的 {teacher} 级"
-msgstr ""
-
-#. why the student can learn no higher (master.c prevent_learn()): betrayed a family {count} times, so {npc} teaches only to {teacher} - 20 × {count} = {cap}.
-#: core/learning/learn_lines.gd
-msgid "背叛师门 {count} 次，{npc}只教到 {teacher} - 20×{count} = {cap} 级"
-msgstr ""
-
-#. why the student can learn no higher (master.c prevent_learn()): not {npc}'s own apprentice, taught only while {npc}'s level ({teacher}) is above three times theirs.
-#: core/learning/learn_lines.gd
-msgid "不是{npc}的嫡传弟子，只学得到{npc}等级（{teacher}）的三分之一左右"
-msgstr ""
-
-#. why the student cannot learn (master.c prevent_learn()): betrayed a family {count} times, {npc} teaches them no more of it.
-#: core/learning/learn_lines.gd
-msgid "背叛师门 {count} 次，{npc}能教你的都教了"
-msgstr ""
-
-#. two lines on the teacher page. The student can reach {level} now. Going beyond it needs {required} combat_exp.
-#: core/learning/learn_lines.gd
-msgid "能学到 {level} 级，再学须实战经验 ≥ {required}"
-msgstr ""
-
-#. two lines on the teacher page. The next lesson needs {required} combat_exp, the student has only {have}.
-#: core/learning/learn_lines.gd
-msgid "实战经验不足，需 {required}，现有 {have}"
-msgstr ""
-
-#. the teacher panel under a skill when the teacher ({npc}) does not teach the student (recognize_apprentice()).
-#: core/learning/learn_lines.gd
-msgid "学不了：{npc}不肯指点你。"
-msgstr ""
-
-#. what stops a learn now: no potential left.
-#: core/learning/learn_lines.gd
-msgid "潜能已经用完"
-msgstr ""
-
-#. what stops a learn now: the teacher ({npc}) is too tired.
-#: core/learning/learn_lines.gd
-msgid "{npc}太累了"
-msgstr ""
-
-#. what stops a learn now: the teacher ({npc}) answers no questions now (no_teach).
-#: core/learning/learn_lines.gd
-msgid "{npc}现在不答问题"
-msgstr ""
-
-#. what stops a learn now: gin not above the learn's cost {cost} (learn.c).
-#: core/learning/learn_lines.gd
-msgid "精不够：每次耗精 {cost}，精须多于此数"
 msgstr ""
 
 #: core/learning/npc_recognition_policy.gd
@@ -8683,6 +8653,141 @@ msgstr ""
 msgid "负"
 msgstr ""
 
+#. 请教 and 武学 pages, under a school's art that is as high as its basic skill {basic}, or higher: practice takes it no higher than that; {basic} has to rise first.
+#: core/training/practice_lines.gd
+msgid "练习越不过{basic}：{basic}先往上，它才练得动"
+msgstr ""
+
+#. 请教 page, under a school's art pointed at that the player has learned but put to no use (激发, on the 武学 page): practice needs that.
+#: core/training/practice_lines.gd
+msgid "还没激发：到武学页激发了才练得动"
+msgstr ""
+
+#. 请教 and 武学 pages, under a school's art: practising it wants a maximum 内力 of {need}; the player's is {have}.
+#: core/training/practice_lines.gd
+msgid "练它要内力上限 {need}（现在 {have}）"
+msgstr ""
+
+#. the same for 法力 (mana).
+#: core/training/practice_lines.gd
+msgid "练它要法力上限 {need}（现在 {have}）"
+msgstr ""
+
+#. 请教 and 武学 pages, under a school's art: practising it further takes {need} 内力 at hand; the player has {have} left.
+#: core/training/practice_lines.gd
+msgid "内力不够往上练：要 {need}（现在 {have}）"
+msgstr ""
+
+#. the same for 法力 (mana).
+#: core/training/practice_lines.gd
+msgid "法力不够往上练：要 {need}（现在 {have}）"
+msgstr ""
+
+#. 请教 and 武学 pages, under a skill: the player is too tired for a whole level of it (or to sit in 打坐 for one point more) and no rest is taken on the way now (the line under it says why).
+#: core/training/practice_lines.gd
+msgid "累了：歇过才往上得去"
+msgstr ""
+
+#. 请教 and 武学 pages, under a skill: its next level takes more 精 (or 气, 神) than the player has even rested, so it needs a rest on the way, and no rest is taken now (the line under it says why).
+#: core/training/practice_lines.gd
+msgid "这一级一口气上不去：中途得歇"
+msgstr ""
+
+#. 武学 page, under a skill or 打坐: the player has no water left, so a rest would bring nothing back: drink first.
+#: core/training/practice_lines.gd
+msgid "口干舌燥，歇不回来：喝过水再来"
+msgstr ""
+
+#. 请教 and 武学 pages, under the line before, while a timed errand keeps the player from resting: come back once the errand is done.
+#: core/training/practice_lines.gd
+msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgstr ""
+
+#. 武学 page, under such a line, while a timed errand runs: training takes no rest by itself then; 「歇到回满」 is the button of that name on this page (write it as that button is translated).
+#: core/training/practice_lines.gd
+msgid "有限时的差事在身，不自己歇：要歇就点「歇到回满」"
+msgstr ""
+
+#. 请教 page, under a school's art whose practice wants more 内力 (inner force) than the player has left, and 武学 page the same: where that comes from (打坐 is the sitting practice on the 武学 page).
+#: core/training/practice_lines.gd
+msgid "打坐：内力回来了再练"
+msgstr ""
+
+#. the same for 法力 (冥思 is the meditation on the 武学 page).
+#: core/training/practice_lines.gd
+msgid "冥思：法力回来了再练"
+msgstr ""
+
+#. 武学 page, under a school's art whose practice wants a higher maximum of 内力 (inner force): 打坐 is what raises it.
+#: core/training/practice_lines.gd
+msgid "打坐：先把内力上限坐上去"
+msgstr ""
+
+#. the same for the maximum of 法力 (mana), which 冥思 raises.
+#: core/training/practice_lines.gd
+msgid "冥思：先把法力上限坐上去"
+msgstr ""
+
+#. 武学 page, under a plate that takes days (「练到 N 级」, 「打坐到 N」): its rests use up food and water, and at its end the player will be about out of both.
+#: core/training/practice_lines.gd
+msgid "这一趟下来又饿又渴：先备好吃的喝的"
+msgstr ""
+
+#. 武学 page, under the plate 「练到 N 级」 and on a basic skill's card: practice raises the skill to {level}, the level of its basic skill {basic}.
+#: core/training/practice_lines.gd
+msgid "练习可练到 {level} 级（{basic}的等级）"
+msgstr ""
+
+#. the same where the 内力 (inner force) at hand pays for practising up to {level} only.
+#: core/training/practice_lines.gd
+msgid "内力只够练到 {level} 级"
+msgstr ""
+
+#. the same where the 法力 (mana) at hand pays for practising up to {level} only.
+#: core/training/practice_lines.gd
+msgid "法力只够练到 {level} 级"
+msgstr ""
+
+#. the same: the rests on the way use up the food and water the player carries, and at {level} the player is too thirsty to go on.
+#: core/training/practice_lines.gd
+msgid "到 {level} 级就口干舌燥了：喝过水再接着来"
+msgstr ""
+
+#. the same while no rest is taken on the way (a timed errand runs): what the player has left pays for practising up to {level} only.
+#: core/training/practice_lines.gd
+msgid "歇不得：只够练到 {level} 级"
+msgstr ""
+
+#. the same where the art's own rule stops practice there: {why} is that rule's sentence (你的音律之学修为不够，无法领悟更高深的步玄七诀。).
+#: core/training/practice_lines.gd
+msgid "再往上：{why}"
+msgstr ""
+
+#. 请教 and 武学 pages, under the plate 「练习」 of 茅山道术: any practice may conjure up {npcs} (观想虫或观想兽), which attacks at once, and the run stops there.
+#: core/training/practice_lines.gd
+msgid "随时可能变出{npcs}：一来就停"
+msgstr ""
+
+#. guide.learn paragraphs
+#: core/training/practice_lines.gd ui/world/martial_arts_page.gd data/common/codex.json
+msgid "练习"
+msgstr ""
+
+#. 请教 and 武学 pages, a plate (a button: keep it short) of a school's art: practise it up to level {level}; it costs no potential.
+#: core/training/practice_lines.gd
+msgctxt "plate"
+msgid "练到 {level} 级"
+msgstr ""
+
+#. between two names (观想虫或观想兽): write it with the spaces the language puts around it.
+#: core/training/practice_lines.gd
+msgid "或"
+msgstr ""
+
+#: core/training/practice_lines.gd core/training/training_lines.gd
+msgid "你现在不能练习这项技能。"
+msgstr ""
+
 #. feature/skill.c improve_skill(): %s is the skill's name.
 #: core/training/training_lines.gd
 msgid "你的「%s」进步了！"
@@ -8744,10 +8849,6 @@ msgstr ""
 
 #: core/training/training_lines.gd
 msgid "你对这方面的技能还是一窍不通，最好从先从基本学起。"
-msgstr ""
-
-#: core/training/training_lines.gd
-msgid "你现在不能练习这项技能。"
 msgstr ""
 
 #: core/training/training_lines.gd
@@ -8974,6 +9075,11 @@ msgstr ""
 msgid "{head}：{changes}。"
 msgstr ""
 
+#. a continuous run's summary when nothing it shows changed: {head} what was done.
+#: core/training/training_lines.gd
+msgid "{head}。"
+msgstr ""
+
 #. joins the changes of a continuous run's summary (精 -96，潜能 -12).
 #: core/training/training_lines.gd presentation/battle/battle_echo.gd
 msgid "，"
@@ -8987,6 +9093,11 @@ msgstr ""
 #. a continuous run's summary: the skill's learning progress changed by {change} (+12), no level.
 #: core/training/training_lines.gd
 msgid "{skill}进度 {change}"
+msgstr ""
+
+#. a 打坐 / 冥思 / 修行 run's summary: the maximum of {resource} (内力, 法力, 灵力) went from {from} to {to}.
+#: core/training/training_lines.gd
+msgid "{resource}上限 {from}→{to}"
 msgstr ""
 
 #. gin (精) in a continuous run's summary.
@@ -9037,19 +9148,6 @@ msgstr ""
 msgid "潜能"
 msgstr ""
 
-#. guide.force paragraphs
-#: core/training/training_lines.gd ui/world/martial_arts_page.gd data/common/codex.json
-msgid "打坐"
-msgstr ""
-
-#: core/training/training_lines.gd ui/world/martial_arts_page.gd
-msgid "冥思"
-msgstr ""
-
-#: core/training/training_lines.gd ui/world/martial_arts_page.gd
-msgid "修行"
-msgstr ""
-
 #. continuous 请教 stopped before a learn that would spend the gin left for nothing (learn.c: gin must be above the cost): {cost} the cost, {have} the gin left.
 #: core/training/training_lines.gd
 msgid "停下：精不够了。请教一次耗精 {cost}，精须多于此数（你还有 {have}）。精要时间才回得来，窗口开着时间不走：到武学页点「歇到回满」歇一会儿再来；学了内功的，也可以在那里运功恢复精。"
@@ -9080,6 +9178,11 @@ msgstr ""
 msgid "口干舌燥，歇不回来：这一趟只练到不用歇为止。"
 msgstr ""
 
+#. on the 请教 page under what 「请师父安排」 does, and with what it came to: nobody feeds the player here, and the water they carry lasts for the rests up to there only.
+#: core/training/training_lines.gd
+msgid "带的水只够练到这里：喝过水再接着来。"
+msgstr ""
+
 #. continuous 请教 stopped before a learn that would spend gin while combat_exp is too low (learn.c: level³/10): {skill}, its {level}, the {required} combat_exp and the player's {have}.
 #: core/training/training_lines.gd
 msgid "停下：实战经验不足。「{skill}」{level} 级要再学，须实战经验 ≥ {required}（你 {have}）。"
@@ -9088,16 +9191,6 @@ msgstr ""
 #. continuous 练习 stopped: with the basic skill not above the special one practice only adds progress, and this level's is full; {basic} must reach {level}.
 #: core/training/training_lines.gd
 msgid "停下：「{skill}」这一级的进度已经攒满。先把{basic}提高到 {level} 级，再练才有长进。"
-msgstr ""
-
-#. continuous 打坐/冥思/修行 stopped before a step that would gain nothing: {amount} of {source} (气, 神, 精) each time, {action} 打坐 …
-#: core/training/training_lines.gd
-msgid "停下：每次只花 {amount} 点{source}，{action}不会有任何长进；多花一些再试。"
-msgstr ""
-
-#. continuous 打坐/冥思/修行 stopped at the bottleneck: another step would take {resource} (内力 …) back to its maximum {maximum}; {basic} (基本内功 …) must grow first.
-#: core/training/training_lines.gd
-msgid "停下：{resource}的修为已到瓶颈（上限 {maximum}），再{action}，{resource}只会回落到 {maximum}。先提高{basic}吧。"
 msgstr ""
 
 #. a continuous run stopped by a fight, a fall or the teacher out of reach.
@@ -9123,6 +9216,21 @@ msgstr ""
 #. a 练习 settled at once took {skill} as high as {basic}, the basic skill under it: practice gives no level past that.
 #: core/training/training_lines.gd
 msgid "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+msgstr ""
+
+#. a 打坐 / 冥思 / 修行 run came to the maximum aimed at, below what the skill allows: {resource} (内力, 法力, 灵力), its {maximum} now.
+#: core/training/training_lines.gd
+msgid "{resource}上限到 {maximum} 了，收手。"
+msgstr ""
+
+#. the same at the bottleneck: {resource}'s maximum grows no further until {basic} (基本内功, 基本咒文, 基本法术) is higher.
+#: core/training/training_lines.gd
+msgid "{resource}上限到 {maximum} 了，眼下只能到这里。再往上，得先把{basic}学上去。"
+msgstr ""
+
+#. a 打坐 / 冥思 / 修行 run that filled up what is at hand past its maximum, as far as it holds: {resource}, {have} at hand now, its {maximum}.
+#: core/training/training_lines.gd
+msgid "{resource}蓄到 {have} 了（上限 {maximum}），收手。"
 msgstr ""
 
 #. 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
@@ -9199,13 +9307,6 @@ msgstr ""
 msgid "一个时辰"
 msgstr ""
 
-#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
-#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
-#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd ui/teacher/teach_board.gd
-msgctxt "count"
-msgid "两"
-msgstr ""
-
 #. a 车马行 ride's time on the road: {count} 时辰 and a half.
 #: core/world/coach_lines.gd
 msgid "{count}个半时辰"
@@ -9214,6 +9315,23 @@ msgstr ""
 #. a 车马行 ride's time on the road: {count} 时辰.
 #: core/world/coach_lines.gd
 msgid "{count}个时辰"
+msgstr ""
+
+#. how long a training takes with its rests: {count} days and a half.
+#: core/world/coach_lines.gd
+msgid "{count}天半"
+msgstr ""
+
+#. how long a training takes with its rests: {count} days.
+#: core/world/coach_lines.gd
+msgid "{count}天"
+msgstr ""
+
+#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
+#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
+#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd ui/teacher/teach_board.gd
+msgctxt "count"
+msgid "两"
 msgstr ""
 
 #. a 车马行 fare: {coins} 文.
@@ -12319,10 +12437,6 @@ msgid "每次练习耗 {mana} 点法力、{sen} 点神。心神一乱会变出{n
 msgstr ""
 
 #: runtime/world/player_martial_arts.gd
-msgid "或"
-msgstr ""
-
-#: runtime/world/player_martial_arts.gd
 msgid "需要先学会基本咒文，法力才能增长。"
 msgstr ""
 
@@ -12922,7 +13036,7 @@ msgstr ""
 msgid "跳过"
 msgstr ""
 
-#. a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 连续练习柳家拳, 照柳淳风的安排练功), {count} the times done so far.
+#. a continuous run under way: {what} names it (学「基本剑法」, 练「柳家拳」, 打坐到 50, 照柳淳风的安排练功), {count} the times done so far.
 #: ui/common/training_progress.gd
 msgid "{what}：已做 {count} 次"
 msgstr ""
@@ -12932,67 +13046,9 @@ msgstr ""
 msgid "{what}：已做 {count} 次，{rest}"
 msgstr ""
 
-#. a continuous 打坐 towards a maximum (前两小时 A): the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
+#. a continuous 打坐 towards a maximum: the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
 #: ui/common/training_progress.gd
 msgid "，上限 {maximum} → {target}，还差 {left}"
-msgstr ""
-
-#. on the slip before a continuous 练习 (DECISIONS「练习快结算」): begins the training, settled at once.
-#: ui/common/training_slip.gd
-msgid "练"
-msgstr ""
-
-#. on the same slip: trains the same way but shows every lesson as it happens, for as long as the player likes.
-#: ui/common/training_slip.gd
-msgid "跟着练一会儿"
-msgstr ""
-
-#. the hover of 跟着练一会儿: {nothing more is gained or spent that way}.
-#: ui/common/training_slip.gd
-msgid "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
-msgstr ""
-
-#. on the same slip: goes back without training.
-#. closes the 行贿 panel without bribing.
-#. closes the 偷窃 list without stealing.
-#: ui/common/training_slip.gd ui/world/bribe_panel.gd ui/world/steal_panel.gd
-msgid "算了"
-msgstr ""
-
-#. on the slip before 练习: the 内力 at hand pays for practising up to {level} only.
-#: ui/common/training_slip.gd
-msgid "内力只够练到 {level} 级"
-msgstr ""
-
-#. on the slip before 练习: the 法力 at hand pays for practising up to {level} only.
-#: ui/common/training_slip.gd
-msgid "法力只够练到 {level} 级"
-msgstr ""
-
-#. on the slip before 练习: practice raises the skill to {level}, the level of {basic}.
-#. the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
-#: ui/common/training_slip.gd ui/world/martial_arts_page.gd
-msgid "练习可练到 {level} 级（{basic}的等级）"
-msgstr ""
-
-#. the head of the slip before 练习: {skill} and its {level} now; practising spends no potential.
-#: ui/common/training_slip.gd
-msgid "「{skill}」{level} 级，练习不花潜能"
-msgstr ""
-
-#. on the slip before 练习, over a slider: the level to stop at.
-#: ui/common/training_slip.gd
-msgid "练到 {level} 级"
-msgstr ""
-
-#. on the slip before 练习, what it comes to: the {count} practices and the {time} the rests on the way take (半个时辰 …).
-#: ui/common/training_slip.gd
-msgid "要练 {count} 次，连练带歇约{time}。"
-msgstr ""
-
-#. the same for a 练习 with no rest on the way.
-#: ui/common/training_slip.gd
-msgid "要练 {count} 次。"
 msgstr ""
 
 #. 请教 page, under a skill pointed at that goes no higher for now: lessons past this level want {need} 实战经验 (combat experience), the player has {have}.
@@ -13055,64 +13111,24 @@ msgstr ""
 msgid "想学就先拜师：见这个窗口的「拜师」"
 msgstr ""
 
-#. 请教 page, under a school's art pointed at that is as high as its basic skill {basic}: practice raises it only once {basic} is higher.
-#: ui/teacher/teach_board.gd
-msgid "和{basic}一样高了：{basic}先往上，它才练得动"
-msgstr ""
-
-#. 请教 page, under a school's art pointed at that the player has learned but put to no use (激发, on the 武学 page): practice needs that.
-#: ui/teacher/teach_board.gd
-msgid "还没激发：到武学页激发了才练得动"
-msgstr ""
-
-#. 请教 page, under a school's art pointed at: practising it wants a maximum 内力 of {need}; the player's is {have}.
-#: ui/teacher/teach_board.gd
-msgid "练它要内力上限 {need}（现在 {have}）"
-msgstr ""
-
-#. the same for 法力 (mana).
-#: ui/teacher/teach_board.gd
-msgid "练它要法力上限 {need}（现在 {have}）"
-msgstr ""
-
-#. 请教 page, under a school's art pointed at: practising it further takes {need} 内力 at hand; the player has {have} left.
-#: ui/teacher/teach_board.gd
-msgid "内力不够往上练：要 {need}（现在 {have}）"
-msgstr ""
-
-#. the same for 法力 (mana).
-#: ui/teacher/teach_board.gd
-msgid "法力不够往上练：要 {need}（现在 {have}）"
-msgstr ""
-
-#. 请教 page, under the line before: where the 内力 comes from (打坐 is the sitting practice on the 武学 page).
-#: ui/teacher/teach_board.gd
-msgid "打坐：内力回来了再练"
-msgstr ""
-
-#. the same for 法力 (冥思 is the meditation on the 武学 page).
-#: ui/teacher/teach_board.gd
-msgid "冥思：法力回来了再练"
-msgstr ""
-
 #. 请教 page, under a skill pointed at that a lesson would raise, with no price to tell: there is no potential left.
 #: ui/teacher/teach_board.gd
 msgid "潜能用完了"
 msgstr ""
 
-#. 请教 page, under a skill pointed at: the player is too tired for a whole level of it and cannot rest beside the master now (the line under it says why and where to rest).
+#. 请教 page, what to do next: {skill} on this page is locked for want of 内力; pointing at its tile shows the plate {plate} (打坐到 50: write it as that plate is translated).
 #: ui/teacher/teach_board.gd
-msgid "累了：歇过才往上得去"
+msgid "指一下「{skill}」：在这儿{plate}"
 msgstr ""
 
-#. 请教 page, under a skill pointed at: its next level takes more 精 (or 气, 神) than the player has even rested, so it needs a rest on the way, and no rest can be taken beside the master now (the line under it says why).
+#. 请教 page, after a run that opened a lock: {skill} can be learned now.
 #: ui/teacher/teach_board.gd
-msgid "这一级一口气上不去：中途得歇"
+msgid "{skill}开了锁"
 msgstr ""
 
-#. 请教 page, under the line before, while a timed errand keeps the player from resting here: come back once the errand is done.
+#. the same with several: {count} skills (a number) can be learned now.
 #: ui/teacher/teach_board.gd
-msgid "有限时的差事在身，这里不歇：差事了结再来"
+msgid "{count}门开了锁"
 msgstr ""
 
 #. 请教 page, what the big plate 「请师父安排」 does, with no skill pointed at: {count} skills (a number) each reach level {level}.
@@ -13168,11 +13184,6 @@ msgstr ""
 #. the same when it takes no time worth telling.
 #: ui/teacher/teach_board.gd
 msgid "余 {left}"
-msgstr ""
-
-#. the same with no room for the potential left: about {time}.
-#: ui/teacher/teach_board.gd
-msgid "约{time}"
 msgstr ""
 
 #. 请教 page, with no skill pointed at: what the big plate does ({line}: 七门各学到 3 级 …) and about how long it takes ({time}: 三个半时辰 …), where there is no room for the time beside the plate.
@@ -13383,12 +13394,6 @@ msgstr ""
 msgid "{head} · 眼下最高 {level} 级"
 msgstr ""
 
-#. 请教 page, a plate (a button: keep it short) of a school's art pointed at: practise it beside the master up to level {level}; it costs no potential.
-#: ui/teacher/teacher_panel.gd
-msgctxt "plate"
-msgid "练到 {level} 级"
-msgstr ""
-
 #. 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
 #: ui/teacher/teacher_panel.gd
 msgid "不花潜能 · 约{time}"
@@ -13424,13 +13429,19 @@ msgstr ""
 msgid "学到 {level} 级"
 msgstr ""
 
+#. 请教 page, the skill pointed at ({head}: its name, with its level once it has one) and what holds it ({why}: 内力上限到 50 再教（现在 10） …).
+#: ui/teacher/teacher_panel.gd
+msgid "{head}：{why}"
+msgstr ""
+
 #. a run a master arranged under way (the band over the world while it is shown): %s the master.
 #: ui/teacher/teacher_panel.gd
 msgid "照%s的安排练功"
 msgstr ""
 
 #. 请教 page, the band over the world while a practice asked with the plate 「练到 N 级」 is under way: %s the skill practised.
-#: ui/teacher/teacher_panel.gd
+#. 武学 page, a run of 练习 under way (the plates 「练到 N 级」): %s the skill practised.
+#: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
 msgid "练「%s」"
 msgstr ""
 
@@ -13452,6 +13463,11 @@ msgstr ""
 #. 请教 page after a run: {count} skills (a number) rose, to different levels.
 #: ui/teacher/teacher_panel.gd
 msgid "{count}门涨了级"
+msgstr ""
+
+#. 请教 page after 打坐 (冥思) beside the master: the maximum of {resource} (内力, 法力) now.
+#: ui/teacher/teacher_panel.gd
+msgid "{resource}上限到了 {maximum}"
 msgstr ""
 
 #. 请教 page after a run: the potential it spent.
@@ -13645,6 +13661,12 @@ msgstr ""
 #. the 行贿 panel when the player carries no money.
 #: ui/world/bribe_panel.gd
 msgid "你身上没有钱。"
+msgstr ""
+
+#. closes the 行贿 panel without bribing.
+#. closes the 偷窃 list without stealing.
+#: ui/world/bribe_panel.gd ui/world/steal_panel.gd
+msgid "算了"
 msgstr ""
 
 #. the 行贿 panel's question: {npc} the constable leading the player.
@@ -14409,25 +14431,6 @@ msgstr ""
 msgid "研读"
 msgstr ""
 
-#: ui/world/martial_arts_page.gd
-msgid "每次花费的气"
-msgstr ""
-
-#. the 武学 page's button that does 打坐 again and again until something stops it (DECISIONS「连续修炼」).
-#. a continuous 打坐 / 冥思 / 修行 under way.
-#: ui/world/martial_arts_page.gd
-msgid "连续打坐"
-msgstr ""
-
-#: ui/world/martial_arts_page.gd
-msgid "跟着练"
-msgstr ""
-
-#. the hover of the 跟着练 switch.
-#: ui/world/martial_arts_page.gd
-msgid "一遍一遍看着练，想停随时停。花费和规则都一样，没有额外好处。"
-msgstr ""
-
 #. enforce name
 #. guide.force paragraphs
 #: ui/world/martial_arts_page.gd data/common/stats_display.json data/common/codex.json
@@ -14435,41 +14438,11 @@ msgid "加力"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
-msgid "每次花费的神"
-msgstr ""
-
-#. the 武学 page's button that does 冥思 again and again until something stops it.
-#: ui/world/martial_arts_page.gd
-msgid "连续冥思"
+msgid "冥思"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
-msgid "每次花费的精"
-msgstr ""
-
-#. the 武学 page's button that does 修行 again and again until something stops it.
-#: ui/world/martial_arts_page.gd
-msgid "连续修行"
-msgstr ""
-
-#. a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
-#: ui/world/martial_arts_page.gd
-msgid "到瓶颈"
-msgstr ""
-
-#. a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
-#: ui/world/martial_arts_page.gd
-msgid "不限"
-msgstr ""
-
-#. the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
-#: ui/world/martial_arts_page.gd
-msgid "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
-msgstr ""
-
-#. 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
-#: ui/world/martial_arts_page.gd
-msgid "练到 {target}"
+msgid "修行"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
@@ -14568,39 +14541,24 @@ msgstr ""
 msgid "已指路：去找{who}。"
 msgstr ""
 
-#. the 武学 page under 打坐 / 冥思 / 修行: the maximum {resource} (内力 …) can grow to {cap} (the bottleneck).
+#. the 武学 page under a plate that sits in 打坐 / 冥思 / 修行 on to {cap}: the bottleneck; {basic} (基本内功 …) must grow first for more.
 #: ui/world/martial_arts_page.gd
-msgid "最大{resource}可练到 {cap}"
+msgid "到 {cap} 是瓶颈，再往上先提高{basic}"
 msgstr ""
 
-#. the same at the bottleneck {cap}: {basic} (基本内功 …) must grow first.
+#. the same at the bottleneck {cap}: the maximum {resource} (内力 …) grows no further, {basic} must grow first.
 #: ui/world/martial_arts_page.gd
 msgid "最大{resource}已到瓶颈（{cap}），先提高{basic}"
 msgstr ""
 
-#. the same once it is not below {basic}: practice only adds progress, the level comes when {basic} reaches {level}.
-#: ui/world/martial_arts_page.gd
-msgid "练习只攒进度，{basic}到 {level} 级才会升级"
-msgstr ""
-
-#. the same with this level's progress full: {basic} must reach {level} first.
-#: ui/world/martial_arts_page.gd
-msgid "这一级的进度已攒满，先把{basic}提高到 {level} 级"
+#. guide.force paragraphs
+#: ui/world/martial_arts_page.gd data/common/codex.json
+msgid "打坐"
 msgstr ""
 
 #. the 武学谱 card: enable the chosen skill for {use} (剑法, 招架 …).
 #: ui/world/martial_arts_page.gd
 msgid "激发为{use}"
-msgstr ""
-
-#. guide.learn paragraphs
-#: ui/world/martial_arts_page.gd data/common/codex.json
-msgid "练习"
-msgstr ""
-
-#. the 武学 page's button that practises again and again until something stops it (DECISIONS「连续修炼」).
-#: ui/world/martial_arts_page.gd
-msgid "连续练习"
 msgstr ""
 
 #. the 武学谱 card: stop using the chosen skill for {use}.
@@ -14619,11 +14577,6 @@ msgstr ""
 
 #: ui/world/martial_arts_page.gd
 msgid "研读%s"
-msgstr ""
-
-#. a continuous 练习 under way: %s the skill practised.
-#: ui/world/martial_arts_page.gd
-msgid "连续练习%s"
 msgstr ""
 
 #. the 武学谱 over an entry that just rose a level: {level} the new level.
@@ -27655,22 +27608,17 @@ msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "到武学页打坐，把内力练到 10。"
+msgid "再请柳淳风安排一次：实战经验多了，武功能再上一层。"
 msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "接着打坐，把内力练到 25。"
+msgid "在柳淳风的请教页上指一下封山剑法的锁，按「打坐到 50」。"
 msgstr ""
 
 #. snow.newcomer advice
 #: data/common/journal.json
-msgid "攒些实战经验，再请柳淳风安排一次，然后打坐到内力 50。中间不妨找李教头讨教一场。"
-msgstr ""
-
-#. snow.newcomer advice
-#: data/common/journal.json
-msgid "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人也等着你。"
+msgid "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人和李教头都等着你。"
 msgstr ""
 
 #. snow.newcomer advice
@@ -29272,7 +29220,7 @@ msgstr ""
 
 #. guide.rest paragraphs
 #: data/common/codex.json
-msgid "想歇就歇：武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
+msgid "想歇就歇：武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；练功练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
 msgstr ""
 
 #. guide.rest paragraphs
@@ -29387,7 +29335,7 @@ msgstr ""
 
 #. guide.learn paragraphs
 #: data/common/codex.json
-msgid "激发好的特殊武功可以在武学页练习，耗气，不花潜能。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。所以潜能先花在基本功夫和练不了的内功心法上，剑法、拳脚、身法这些自己练上去。在师父跟前，请教页上也能直接练；师父的安排就是这么排的：这类功夫只花一级的潜能入门，往后靠练。"
+msgid "激发好的特殊武功可以在武学页练习，耗气，不花潜能；牌上写着练到几级、约要多久，按一下就练到。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。所以潜能先花在基本功夫和练不了的内功心法上，剑法、拳脚、身法这些自己练上去。在师父跟前，请教页上也能直接练；师父的安排就是这么排的：这类功夫只花一级的潜能入门，往后靠练。"
 msgstr ""
 
 #. guide.learn paragraphs
@@ -29422,7 +29370,7 @@ msgstr ""
 
 #. guide.learn paragraphs
 #: data/common/codex.json
-msgid "请教、练习、打坐、冥思、修行都是一口气做下去的：精、气、神不够了就自己歇一歇，回满了接着练。请教照牌子上写的学一级，或者一直学到眼下的头；练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
+msgid "请教、练习、打坐、冥思、修行都是一块牌按到底：牌上写着练到哪里，要花工夫的旁边还写着约要多久。精、气、神不够了就自己歇一歇，回满了接着练；周围太平，一眨眼就练完，不太平就在原地歇着，有人来会把你惊起。停下来都会告诉你为什么。"
 msgstr ""
 
 #. guide.family title
@@ -29477,7 +29425,7 @@ msgstr ""
 
 #. guide.force paragraphs
 #: data/common/codex.json
-msgid "学了基本内功，再把一门特殊内功激发上去，就能在武学页打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。连续打坐可以定一个数，练到就停。"
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
 msgstr ""
 
 #. guide.force paragraphs
@@ -30100,12 +30048,12 @@ msgstr ""
 
 #. practice hint
 #: data/common/tips.json
-msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」先说好练到几级，周围太平就一口气练完。"
+msgid "激发好的武功在这里练：不花潜能，最多练到和它底下的基本功一样高。牌上写着练到几级、约要多久，按一下就一口气练到，累了自己歇。"
 msgstr ""
 
 #. exercise hint
 #: data/common/tips.json
-msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。牌上写着坐到多少、约要多久，按一下就坐到头，累了自己歇。"
 msgstr ""
 
 #. gained hint
