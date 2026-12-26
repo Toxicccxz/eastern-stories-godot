@@ -19,6 +19,9 @@ var alarm: bool = false
 var about: bool = false
 ## The art's name when the stamp reads 绝学 (the reminder is all the stop says), else "".
 var art: String = ""
+## The one a stop is about (the strong move or the 绝招 coming, the opening shown), &"" when it is
+## about nobody else.
+var who_id: StringName = &""
 
 
 static func of(p: BattlePresentationProjection, flow: CombatBattleFlow) -> BattleFlowReason:
@@ -92,6 +95,8 @@ static func of(p: BattlePresentationProjection, flow: CombatBattleFlow) -> Battl
 				told.about = true
 			&"takeover":
 				told.stamp = TranslationServer.translate("接管")
+		if told.about and flow.reason in [&"special", &"heavy", &"exposed"] and foe != null:
+			told.who_id = flow.actor_id
 		if not flow.manual and not flow.reminder.is_empty():
 			var art_name: String = BattleActionPresentationCatalog.art_name(flow.reminder)
 			var ready: String = TranslationServer.translate("{art}可用").format({"art": art_name})

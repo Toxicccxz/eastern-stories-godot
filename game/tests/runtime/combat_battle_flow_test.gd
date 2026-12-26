@@ -114,6 +114,13 @@ func _dangers() -> void:
 	var flow := CombatBattleFlow.new().update(fight)
 	_check(flow.reason == &"special" and flow.actor_id == THIRD and flow.victim_id.is_empty(), "an off-focus special does not promise its caster's ordinary target")
 	_check(f.encounter.current_target_for(PLAYER) == ENEMY, "no automatic retargeting")
+	var both: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern(), true)
+	for id: StringName in [ENEMY, THIRD]:
+		both.scheduler._pending_labels[id] = "蓄势" # TEST-ONLY: both announced a special
+	for aimed: StringName in [ENEMY, THIRD]:
+		both.encounter.set_current_target(PLAYER, aimed)
+		var told: CombatBattleFlow = CombatBattleFlow.new().update(Fight.new().use(both))
+		_check(told.reason == &"special" and told.actor_id == aimed, "two at once: the stop is about the one aimed at (%s): %s" % [aimed, told.actor_id])
 	flow.resume()
 	flow.ordered(true)
 	_check(flow.update(fight).running, "the very same announced threat does not pause again")

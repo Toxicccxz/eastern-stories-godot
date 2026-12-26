@@ -63,6 +63,7 @@ func _test_attack(tree: SceneTree) -> void:
 	_check(shown.focused_target_id == trainee and _ui.hud.theirs.who.participant_id == trainee and _ui.hud.theirs.who.fighter_name() == "武馆弟子" and _ui.hud.target_hints.shown_hints().is_empty(), "one foe already on the plate, no switching hint")
 	_check(_pinned().has(warning), "kept on the mode word's hover: " + str(_pinned()))
 	_check(_ui.hud.report.get_parsed_text() == warning and _ui.hud.report.text.contains("[color=#%s]" % SharedGameplayUI.ALERT_COLOR.to_html(false)), "and said in the report's line, red: " + _ui.hud.report.text)
+	_check(is_equal_approx(_ui.hud._told_for, BattleHudPaint.seconds("report_opening_ms", 0.0)), "it stays the opening's time, longer than a blow's line: %s" % _ui.hud._told_for)
 	_check(_log().begins_with("\n".join(PackedStringArray(said))), "the battle log opens with both: " + _log().left(120))
 	_check(_strip() == said and _strip_red(1) and not _strip_red(0), "the lines told are both, the warning in red: " + str(_strip()))
 	for _second: int in range(10):
@@ -71,6 +72,7 @@ func _test_attack(tree: SceneTree) -> void:
 		_coordinator.advance_scheduler(1.0)
 		_ui.refresh_projection()
 	_check(_coordinator.has_active_encounter() and not _strip().has(warning) and _ui.hud.report.get_parsed_text() != warning and _pinned().has(warning), "still on the hover once the blows have taken the report's line")
+	_check(is_equal_approx(_ui.hud._told_for, BattleHudPaint.seconds("report_ms", 0.0)), "a blow's line stays its own time: %s" % _ui.hud._told_for)
 	_check_projection_is_the_queries()
 	await _finish(tree)
 	var result: String = _hud.log_lines().back()
