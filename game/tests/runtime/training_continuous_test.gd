@@ -5,8 +5,11 @@ extends RefCounted
 ## buttons pressed as often), told in a summary instead of each step's lines; it stops
 ## on gin about to be spent for nothing, too little combat_exp, potential spent, a level,
 ## kee short, practice progress full, no gain, the bottleneck, a maximum up, a fall,
-## a fight, 停止 / B and the page going away; the buttons grey and the focus stays on 停止
+## a fight, 停止 / B and the page going away; the plates dark and the focus stays on 停止
 ## while it runs; under the pseudo-locale every line and label is translated.
+## The 请教 page sells whole levels (请教一页 二; DECISIONS「只学整级」): with no rest to take, a
+## level the 精 at hand does not pay has no plate, so the run that stops for 精 is asked of the
+## run itself here.
 ## TEST-ONLY fixtures, marked where used: gin/kee/sen, combat_exp, potential and skill
 ## levels set directly; 自动歇 off throughout (pacing training_auto_rest false, as ES2 and before:
 ## a run stops for 精, 气 or 神 short; the run resting by itself is training_auto_rest_test's).
@@ -79,29 +82,41 @@ func _test_narrow_band(tree: SceneTree) -> void:
 	screen.free()
 
 
-## 连续请教 on the panel: three lessons, then it stops before the fourth would take the
-## gin left for nothing; one summary in the log.
+## A run of lessons with no rest to take: three lessons, then it stops before the fourth would
+## take the gin left for nothing; one summary in the log. The page does not sell that: with 精 for
+## three lessons of a level that takes more, the tile has no plate and says why.
 func _test_learn_until_gin_would_be_wasted() -> void:
 	_lesson_ready(&"sword", 10)
 	var cost: int = _cost()
 	_state.essence.current = cost * 3 + 5 # TEST-ONLY: three lessons and 5 over
+	_school.interact()
+	var page: TeacherPanel = _school.ui
+	var tile: TeachBoard.Tile = TestTeachPage.choose(page, &"sword")
+	_check(page.panel.visible and page.board.unrested and tile.lesson and tile.price > 3 and tile.worn and not tile.paid and tile.mark == TeachBoard.Mark.TOP, "the page: a level of %d lessons, 精 for three and no rest to take: not for sale" % tile.price)
+	_check(not page.tile_plates.visible and page.why_text.visible and page.why_text.text == "累了：歇过才往上得去" and not TestTeachPage.learn_level(page, &"sword") and not TestTeachPage.to_top(page, &"sword"), "no plate under it, and why: %s" % page.why_text.text)
+	_check(_state.progression.potential_spent == 0 and _state.essence.current == cost * 3 + 5, "nothing spent by looking")
+	page.close_panel()
 	var spent: int = _state.progression.potential_spent
 	var learned: int = _state.skills.learned_progress(&"sword")
 	var logged: int = _hud.log_lines().size()
-	_school.interact()
-	_check(_school.ui.panel.visible and _school.ui.run_buttons.has(&"sword") and _school.ui.run_buttons[&"sword"].text == "连续请教", "连续请教 beside 请教基本剑法（一次）")
-	_school.ui.run_buttons[&"sword"].pressed.emit()
+	var lines: Array[String] = _learn_run(&"sword")
 	_check(_state.essence.current == 5 and _state.progression.potential_spent == spent + 3, "three lessons, the last 5 gin kept (learn.c would take them): gin %d" % _state.essence.current)
 	var gain: int = _state.skills.learned_progress(&"sword") - learned
 	var expected: Array[String] = [
 		"你向柳淳风请教「基本剑法」3 次：基本剑法进度 +%d，精 -%d，潜能 -3。" % [gain, cost * 3],
-		"停下：精不够了。请教一次耗精 %d，精须多于此数（你还有 5）。精要时间才回得来，窗口开着时间不走：点「歇到回满」歇一会儿再来；学了内功的，也可以在武学页运功恢复精。" % cost,
+		"停下：精不够了。请教一次耗精 %d，精须多于此数（你还有 5）。精要时间才回得来，窗口开着时间不走：到武学页点「歇到回满」歇一会儿再来；学了内功的，也可以在那里运功恢复精。" % cost,
 	]
-	_check(_hud.log_lines().slice(logged) == expected, "the log has the summary and why it stopped, no lesson's lines: %s" % [_hud.log_lines().slice(logged)])
-	_check(_school.ui.feedback.text == "\n".join(expected), "the panel repeats them")
-	_check(not _school.ui.progress.running() and _school.ui.progress.status.text == "\n".join(expected) and not _school.ui.progress.bar.visible, "the run is over, its lines under the row")
-	_check(not _school.ui.run_buttons[&"sword"].disabled, "the buttons back")
-	_school.ui.close_panel()
+	_check(lines == expected and _hud.log_lines().slice(logged) == expected, "the log has the summary and why it stopped, no lesson's lines: %s" % [_hud.log_lines().slice(logged)])
+	_check(_school.last_lines == expected, "and they are the teacher's last lines")
+	# With 精 for the whole level the plate is there, and its price is what the run spends.
+	_lesson_ready(&"sword", 2)
+	_school.interact()
+	tile = TestTeachPage.choose(page, &"sword")
+	var price: int = tile.price
+	_check(tile.paid and not tile.worn and tile.mark == TeachBoard.Mark.RISES and price > 0 and page.one_plate.price == price, "a level 精 pays: 「学一级 ◇%d」" % price)
+	_check(TestTeachPage.learn_level(page, &"sword") and not page.progress.running() and _state.skills.raw_level(&"sword") == 3 and _state.progression.potential_spent == price, "pressed: a level for the plate's price: %d spent" % _state.progression.potential_spent)
+	_check(page.result_text.visible and page.result_text.text.begins_with("基本剑法到了 3 级 · 花 %d 潜能" % price) and not page.big_plate.disabled, "told under the tiles, the plates back: %s" % page.result_text.text)
+	page.close_panel()
 
 
 ## A run changes the world exactly as the single 请教 pressed as many times: the whole
@@ -241,37 +256,42 @@ func _test_cultivation() -> void:
 	_hud.dismiss_current_panel()
 
 
-## With the feel on: steps come apart, the buttons grey, 停止 holds the focus, B stops the
+## With the feel on: steps come apart, the plates dark, 停止 holds the focus, B stops the
 ## run; leaving the 武学 tab stops 连续打坐.
 func _test_while_running(tree: SceneTree) -> void:
 	TestFeel.use()
-	_lesson_ready(&"sword", 11)
+	# TEST-ONLY: low enough that the 精 at hand pays several whole levels with no rest.
+	_lesson_ready(&"sword", 2)
 	_school.interact()
 	var panel: TeacherPanel = _school.ui
-	panel.run_buttons[&"sword"].grab_focus()
-	panel.run_buttons[&"sword"].pressed.emit()
-	_check(panel.progress.running() and panel.progress.visible, "the run goes on")
+	var tile: TeachBoard.Tile = TestTeachPage.choose(panel, &"sword")
+	var far: LearnEstimate = panel.board.to_top(tile)
+	_check(far != null and far.lessons >= 5 and TestTeachPage.shows(panel, panel.top_plate) and panel.top_plate.price == far.lessons, "「学到 %d 级 ◇%d」 is there: a run of several lessons" % [far.level if far != null else 0, far.lessons if far != null else 0])
+	panel.top_plate.grab_focus()
+	panel.top_plate.pressed.emit()
+	_check(panel.progress.running() and panel.progress.visible and panel.progress.get_parent() == panel.zone, "the run goes on, shown under the tiles")
 	_check(panel.get_viewport().gui_get_focus_owner() == panel.progress.stop_button, "停止 has the focus")
-	_check(panel.learn_buttons[&"sword"].disabled and panel.run_buttons[&"sword"].disabled and panel.apprentice_button.disabled, "the other buttons are grey")
-	_check(panel.progress.get_index() == panel.learn_buttons[&"sword"].get_parent().get_index() + 1, "the progress shows under the skill's row")
+	_check(panel.big_plate.disabled and panel.one_plate.disabled and panel.top_plate.disabled and not panel.tile_plates.visible and panel.apprentice_button.disabled, "nothing else can be pressed")
 	for frame: int in 30:
 		await tree.process_frame
-	_check(panel.progress.status.text.begins_with("连续请教「基本剑法」：已做 "), "it counts: " + panel.progress.status.text)
+	_check(panel.progress.status.text.begins_with("学「基本剑法」：已做 "), "it counts, under the plate's own word: " + panel.progress.status.text)
 	# 练功演出: once a step is taken the window stands aside and the band's 停止 has the keys.
 	_check(panel.progress.staged() and panel.get_viewport().gui_get_focus_owner() == panel.progress.band_stop, "停止 keeps the focus (the band's, the window aside)")
 	var back := InputEventAction.new()
 	back.action = &"ui_cancel"
 	back.pressed = true
 	panel.progress._input(back)
-	_check(not panel.progress.running() and panel.progress.status.text.ends_with("你停了下来。") and not panel.progress.stop_button.visible, "B stops it")
-	_check(panel.feedback.text.ends_with("你停了下来。") and not panel.run_buttons[&"sword"].disabled, "stopped, the buttons back: " + panel.feedback.text)
-	_check(panel.get_viewport().gui_get_focus_owner() == panel.run_buttons[&"sword"], "the focus back on 连续请教")
+	_check(not panel.progress.running() and panel.progress.last_stop == TrainingRun.Stop.CANCELLED and not panel.progress.visible, "B stops it")
+	_check(panel.result_text.visible and panel.result_text.text.ends_with("你停了下来。") and not panel.big_plate.disabled, "stopped and said so, the plates back: " + panel.result_text.text)
+	_check(panel.get_viewport().gui_get_focus_owner() == panel.grid.tiles[&"sword"], "the focus back on the tile it was asked from")
 	# The pause: the panel closes (its NPC out of reach while the tree is paused, as
 	# before), so the run stops there, after the steps it took; none is lost.
-	panel.run_buttons[&"sword"].pressed.emit()
+	_lesson_ready(&"sword", 2)
+	TestTeachPage.to_top(panel, &"sword")
+	_check(panel.progress.running(), "again")
 	tree.paused = true
 	await tree.process_frame
-	_check(not panel.progress.running() and panel.feedback.text.ends_with("你停了下来。"), "the pause closes the panel and stops the run")
+	_check(not panel.progress.running() and panel.progress.last_stop == TrainingRun.Stop.CANCELLED and _school.last_lines.back() == "你停了下来。", "the pause closes the panel and stops the run: %s" % [_school.last_lines])
 	tree.paused = false
 	await tree.process_frame
 	panel.close_panel()
@@ -302,7 +322,7 @@ func _test_while_running(tree: SceneTree) -> void:
 	TestFeel.restore()
 
 
-## Under the pseudo-locale a run's lines and the panel's labels are all translated.
+## Under the pseudo-locale a run's lines and the panel's words are all translated.
 func _test_pseudo_locale() -> void:
 	var translation: Translation = PseudoLocale.translation()
 	var locale: String = TranslationServer.get_locale()
@@ -310,14 +330,32 @@ func _test_pseudo_locale() -> void:
 	TranslationServer.set_locale(PseudoLocale.CODE)
 	_lesson_ready(&"sword", 11)
 	_state.essence.current = _cost() * 2 + 1 # TEST-ONLY
-	_school.interact()
-	_school.ui.run_buttons[&"sword"].pressed.emit()
+	_learn_run(&"sword")
 	var untranslated: Array[String] = []
 	for line: String in _school.last_lines:
 		if not PseudoLocale.untranslated(line).is_empty():
 			untranslated.append(line)
 	_check(_school.last_lines.size() == 2 and untranslated.is_empty(), "the run's lines are translated: %s" % [untranslated if not untranslated.is_empty() else _school.last_lines])
-	_check(VisibleTextScan.untranslated(_school.ui.panel).is_empty(), "the panel's labels: %s" % [VisibleTextScan.untranslated(_school.ui.panel)])
+	# The page: a tile with no rest to take and 精 short, then one with its plates.
+	_school.interact()
+	var page: TeacherPanel = _school.ui
+	for level: int in [11, 2]:
+		_lesson_ready(&"sword", level)
+		if level == 11:
+			_state.essence.current = _cost() * 2 + 1 # TEST-ONLY
+		TestTeachPage.choose(page, &"sword")
+		var words: Array[String] = [page.potential_text.words, page.experience_text.words, page.big_plate.word]
+		# A plate that is not up keeps the word it last had.
+		for plate: TeachPlate in [page.one_plate, page.top_plate]:
+			if page.tile_plates.visible and plate.visible:
+				words.append(plate.word)
+		if page.aside_text.visible:
+			words.append(page.aside_text.text)
+		var left: Array[String] = VisibleTextScan.untranslated(page.panel)
+		for word: String in words:
+			if not PseudoLocale.untranslated(word).is_empty():
+				left.append(word)
+		_check((level == 2) == page.tile_plates.visible and left.is_empty(), "the page's words at level %d: %s" % [level, left])
 	_school.ui.close_panel()
 	_hud.open_martial_arts()
 	_check(VisibleTextScan.untranslated(_hud.martial_arts_page()).is_empty(), "the 武学 page: %s" % [VisibleTextScan.untranslated(_hud.martial_arts_page())])

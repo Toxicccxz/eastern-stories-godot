@@ -4,8 +4,9 @@ extends RefCounted
 ## 拜师条件」): the thirteen masters' rows from their data (met / not met / told no more,
 ## no test, oath, letter or 桃林 told before; the 桃林 once 骆云舟 said it); in a running
 ## Snow session 柳淳风's 拜师 page lists his conditions with the player's values, 查看 counts
-## them, his 请教 page says under each skill how far and why not further, the 武学 page says
-## how far practice and cultivation go; all of it translated under the pseudo-locale.
+## them, his 请教 page says under the skill pointed at how far it goes now and, at its top, what
+## holds it there (请教一页 二; DECISIONS「请教一页」), the 武学 page says how far practice and
+## cultivation go; all of it translated under the pseudo-locale.
 ## TEST-ONLY fixtures, marked where used: attributes, combat_exp and skill levels set.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SCHOOL: StringName = &"snow.school_compound.schoolhall.master"
@@ -21,6 +22,8 @@ var _school: TeacherService
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_every_master()
+	# As shipped: a run's rests are settled within its step, so a plate pressed is done when it returns.
+	TestSettle.use()
 	_session = Work.create_session(tree)
 	await tree.process_frame
 	await _to_snow(tree)
@@ -39,6 +42,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_pseudo_locale()
 	_session.free()
 	await tree.process_frame
+	TestSettle.restore()
 	return {"assertions": _count, "failures": _failures}
 
 
@@ -117,7 +121,8 @@ func _test_apprentice_page() -> void:
 	_check(nearby.conditions_text(_school).is_empty() and not "\n".join(nearby.about(thing)[0]).contains("拜师条件"), "his own master: no conditions")
 
 
-## The 请教 page's line under each skill.
+## The 请教 page under the skill pointed at: how high it goes now; at its top, what holds it there
+## (实战经验, the teacher's own level, a betrayal); under a lock, what it wants and what there is.
 func _test_quotes() -> void:
 	var teacher_level: int = _school.npc.character_state.skills.raw_level(&"sword")
 	_check(teacher_level > 22, "柳淳风's sword: %d" % teacher_level)
@@ -126,17 +131,37 @@ func _test_quotes() -> void:
 	_state.progression.potential = 1000
 	_school.interact()
 	var panel: TeacherPanel = _school.ui
-	_check(panel.quote_labels[&"sword"].text == "能学到 22 级，再学须实战经验 ≥ 1064。", "the experience gate: " + panel.quote_labels[&"sword"].text)
-	_check(panel.quote_labels[&"sword"].get_index() + 1 == panel.learn_buttons[&"sword"].get_parent().get_index(), "right above its buttons")
-	_check(panel.quote_labels[&"fonxansword"].text == "学不了：你的内力不够，没有办法练封山剑法。", "valid_learn()'s refusal: " + panel.quote_labels[&"fonxansword"].text)
-	_state.progression.combat_experience = 100000000
-	panel._learn(&"sword")
-	_check(panel.quote_labels[&"sword"].text == "还能学到 %d 级（柳淳风自己是 %d 级）。" % [teacher_level, teacher_level], "after a lesson, again: " + panel.quote_labels[&"sword"].text)
+	var tile: TeachBoard.Tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.mark == TeachBoard.Mark.RISES and tile.top == 22 and panel.name_text.visible and panel.name_text.text == "基本剑法 10 级 · 眼下最高 22 级", "how far it goes now: " + panel.name_text.text)
+	_check(TestTeachPage.shows(panel, panel.one_plate) and panel.name_text.get_index() + 1 == panel.tile_plates.get_index(), "its plates right under its name")
+	var lock: TeachBoard.Tile = TestTeachPage.choose(panel, &"fonxansword")
+	_check(lock.mark == TeachBoard.Mark.LOCKED and not panel.tile_plates.visible and panel.why_text.visible and panel.why_text.text == "内力上限到 50 再教（现在 %d）" % _state.recovery.inner_force.maximum, "valid_learn()'s refusal, as what it wants and what there is: " + panel.why_text.text)
+	_check(panel.name_text.text == "封山剑法 0 级", "a lock names no top: " + panel.name_text.text)
+	# At its top for now: 实战经验 (learn.c asks level³/10).
+	_state.skills.set_raw_level(&"sword", 22) # TEST-ONLY
+	tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.mark == TeachBoard.Mark.TOP and not panel.tile_plates.visible and panel.why_text.text == "再往上：实战经验到 1064（现在 1000）" and panel.name_text.text == "基本剑法 22 级", "the experience gate: %s / %s" % [panel.name_text.text, panel.why_text.text])
+	_check(not panel.board.way(tile).is_empty() and panel.way_text.text == panel.board.way(tile), "and where to turn: " + panel.way_text.text)
+	# The teacher's own level.
+	_state.progression.combat_experience = 100000000 # TEST-ONLY
+	tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.top == teacher_level and panel.name_text.text == "基本剑法 22 级 · 眼下最高 %d 级" % teacher_level, "with the experience, as far as he knows it: " + panel.name_text.text)
+	_check(TestTeachPage.learn_level(panel, &"sword") and _state.skills.raw_level(&"sword") == 23 and panel.board.tile(&"sword").top == teacher_level, "after a level, read again")
+	_state.skills.set_raw_level(&"sword", teacher_level) # TEST-ONLY
+	tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.mark == TeachBoard.Mark.TOP and panel.why_text.text == "柳淳风就会到这一级", "at his level: " + panel.why_text.text)
+	# A betrayal: 20 levels less for each (master.c).
 	_state.apprenticeship.betrayer_count = 1 # TEST-ONLY
+	_state.skills.set_raw_level(&"sword", 10)
 	panel.close_panel()
 	panel.interact()
-	_check(panel.quote_labels[&"sword"].text == "还能学到 %d 级（背叛师门 1 次，柳淳风只教到 %d - 20×1 = %d 级）。" % [teacher_level - 20, teacher_level, teacher_level - 20], "a betrayal: " + panel.quote_labels[&"sword"].text)
+	tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.top == teacher_level - 20 and panel.name_text.text == "基本剑法 10 级 · 眼下最高 %d 级" % (teacher_level - 20), "a betrayal: " + panel.name_text.text)
+	_state.skills.set_raw_level(&"sword", teacher_level - 20) # TEST-ONLY
+	tile = TestTeachPage.choose(panel, &"sword")
+	_check(tile.mark == TeachBoard.Mark.TOP and panel.why_text.text == "背叛过师门：柳淳风只教到这一级", "and at that level why: " + panel.why_text.text)
 	_state.apprenticeship.betrayer_count = 0
+	_state.skills.set_raw_level(&"sword", 10)
 	panel.close_panel()
 
 
@@ -175,8 +200,23 @@ func _test_pseudo_locale() -> void:
 	TranslationServer.add_translation(translation)
 	TranslationServer.set_locale(PseudoLocale.CODE)
 	_school.interact()
-	_check(VisibleTextScan.untranslated(_school.ui.panel).is_empty(), "the 请教 page: %s" % [VisibleTextScan.untranslated(_school.ui.panel)])
+	var left: Array[String] = []
+	for skill_id: StringName in [&"", &"sword", &"fonxansword", &"literate"]:
+		if not skill_id.is_empty():
+			TestTeachPage.choose(_school.ui, skill_id)
+		left.append_array(VisibleTextScan.untranslated(_school.ui.panel))
+		var words: Array[String] = [_school.ui.potential_text.words, _school.ui.experience_text.words, _school.ui.big_plate.word]
+		# A plate that is not up keeps the word it last had.
+		for plate: TeachPlate in [_school.ui.one_plate, _school.ui.top_plate]:
+			if _school.ui.tile_plates.visible and plate.visible:
+				words.append(plate.word)
+		for word: String in words:
+			if not PseudoLocale.untranslated(word).is_empty():
+				left.append(word)
+	_check(left.is_empty(), "the 请教 page, with nothing pointed at and with a tile: %s" % [left])
 	_school.ui.close_panel()
+	# What the lesson above said was said before the language changed: not this page's to translate.
+	_session.martial_arts().last_lines = []
 	_hud.open_martial_arts()
 	_check(VisibleTextScan.untranslated(_hud.martial_arts_page()).is_empty(), "the 武学 page: %s" % [VisibleTextScan.untranslated(_hud.martial_arts_page())])
 	_hud.dismiss_current_panel()

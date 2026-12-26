@@ -22,10 +22,11 @@ const MASTER_SPAWN: StringName = &"snow.school_compound.schoolhall.master"
 const MASTER: StringName = &"common.npc.swordsman.master"
 const WAITER: StringName = &"snow.npc.waiter"
 ## 新手提示 C's tips.
-## What a hint calls by name (「看帖」) is there to be seen while the hint shows (DECISIONS「新手提示」):
+## What a hint calls by name (「请师父安排」) is there to be seen while the hint shows (DECISIONS「新手提示」):
 ## these alone are not, and why.
 const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
 	&"ask": ["任务"], # a page of the menu, as the hint says
+	&"learn": ["学一级"], # under a tile once it is pointed at, as the hint says
 	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
 }
 const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
@@ -795,6 +796,16 @@ func _test_growth(tree: SceneTree) -> void:
 	_check(await _beside(tree, session, MASTER_SPAWN, MASTER), "the master's popup")
 	await _frames(tree, 90)
 	_check(coach.shown_tip() == &"", "the popup's rows: nothing of 拜师's yet")
+	# 请教 before 拜师: the page says he teaches only his own; its board waits for a page that
+	# has something to press (TeacherPage.page_tip_due()).
+	ui.interaction_panel.press(tr("请教"))
+	await _frames(tree, 90)
+	var stranger_to := (session.active_map() as WorldMapController).service(MASTER_SPAWN) as TeacherService
+	_check(stranger_to != null and stranger_to.ui.panel.visible and stranger_to.ui.board != null and stranger_to.ui.board.refused, "a stranger's 请教 page: he teaches only his own")
+	_check(coach.shown_tip() == &"" and not light.hole().has_area() and not NewcomerTips.is_learned(&"learn"), "no board over a page with nothing to press: %s" % coach.shown_tip())
+	ui.dismiss_current_panel()
+	await _frames(tree, 5)
+	_check(ui.interaction_open() and coach.shown_tip() == &"", "back on the rows: still nothing")
 	ui.interaction_panel.press("拜师")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"apprentice", 120)
 	await _frames(tree, 3)
@@ -824,12 +835,12 @@ func _test_growth(tree: SceneTree) -> void:
 	if not ui.interaction_open():
 		ui.interact()
 		await _frames(tree, 10)
-	# As the player gets the page (DECISIONS「快结算」「修炼帖」), its roads open: what the board names is there.
+	# As the player gets the page (DECISIONS「快结算」「请教一页」): what the board names is there.
 	TestSettle.use()
 	ui.interaction_panel.press(tr("请教"))
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"learn", 120)
 	await _frames(tree, 6)
-	_check(coach.shown_tip() == &"learn" and _named.has(&"learn"), "请教's board over the roads: %s" % coach.shown_tip())
+	_check(coach.shown_tip() == &"learn" and _named.has(&"learn"), "请教's board over the page: %s" % coach.shown_tip())
 	TestSettle.restore()
 	ui.dismiss_current_panel()
 	await _frames(tree, 5)
@@ -837,11 +848,12 @@ func _test_growth(tree: SceneTree) -> void:
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"learn", 120)
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"learn" and not coach.guiding() and light.hole().has_area() and not coach.card_rect().intersects(light.hole()), "请教's board, the page framed: %s" % coach.shown_tip())
-	var lesson: Button = ui.interaction_panel.page_mount().find_child("Learn_sword", true, false) as Button
-	_check(lesson != null and not lesson.disabled, "基本剑法 can be asked for")
+	var master := (session.active_map() as WorldMapController).service(MASTER_SPAWN) as TeacherService
+	var teach: TeacherPanel = null if master == null else master.ui
+	var plate: TeachPlate = null if teach == null else teach.big_plate
+	_check(plate != null and plate.is_visible_in_tree() and not plate.disabled and plate.word == "请师父安排", "「请师父安排」 is there to be pressed, as the board says")
 	var spent: int = state.progression.potential_spent
-	if lesson != null:
-		lesson.pressed.emit()
+	_check(teach != null and TestTeachPage.learn_level(teach, &"sword"), "基本剑法 pointed at: 「学一级」 can be pressed")
 	await _frames(tree, 20)
 	_check(state.progression.potential_spent > spent and NewcomerTips.is_learned(&"learn") and coach.shown_tip() == &"", "a lesson taken: learned (%d spent)" % state.progression.potential_spent)
 	ui.dismiss_current_panel()
@@ -1061,6 +1073,9 @@ func _words_on_screen(root: Node) -> PackedStringArray:
 		elif control is LedgerRow:
 			var row := control as LedgerRow
 			out.append(" ".join([row.title, row.figure, row.note, row.act if row.ledger and row.read() else ""]))
+		elif control.has_meta(&"brush_words"):
+			# Words a brush box draws (BrushBox.words_of(): a plate of the 请教 page, a plaque).
+			out.append(String(control.get_meta(&"brush_words")))
 		elif control is Button:
 			out.append((control as Button).text)
 		elif control is Label:

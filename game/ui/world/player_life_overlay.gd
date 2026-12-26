@@ -137,6 +137,11 @@ func card_shown() -> bool:
 	return _card_held
 
 
+## A card is up or waits its turn (show_card() puts it up a frame later).
+func cards_waiting() -> bool:
+	return not _cards.is_empty()
+
+
 ## The card up is New Game's opening scroll.
 func opening_shown() -> bool:
 	return _opening != null

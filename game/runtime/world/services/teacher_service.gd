@@ -98,15 +98,18 @@ func request_apprentice() -> NpcApprenticeship.Outcome:
 
 
 ## Native (前两小时 A; DECISIONS「新手链与当前目标」): the moment the master takes the player
-## gets a card over the world — what they became, and where learning goes on.
+## gets a card over the world — what they became, and where learning goes on —, however he takes
+## them (asked, after his answer, on their oath, after his test). 请教一页 二: once it is read his
+## 请教 page opens by itself (TeacherPanel.open_after_card()).
 func _recruited_card(player: WorldPlayerRuntimeState) -> void:
 	var family: FamilyDefinition = GameContent.catalog().family(player.state.family.family_id)
 	if family == null or map.hud() == null:
 		return
-	# TRANSLATORS: the 拜师 card (前两小时 A): {master} the master, {family} the family, {generation} the generation in words (十四).
-	map.hud().show_card(tr("{master}收下了你。\n\n你成了{family}第{generation}代弟子。往后向师父请教，就能学他会的武功；请教页写着每门能学到几级，武学页能打坐练内力。").format({
+	# TRANSLATORS: the 拜师 card (前两小时 A): {master} the master, {family} the family, {generation} the generation in words (十四). The master's 请教 page opens by itself after it.
+	map.hud().show_card(tr("{master}收下了你。\n\n你成了{family}第{generation}代弟子。往后向师父请教，就能学他会的武功：一格是一门功夫，按「请师父安排」，他把眼下能教的都教到头。").format({
 		"master": tr(display_name()), "family": tr(family.display_name), "generation": ChineseNumber.of(player.state.family.generation),
 	}))
+	ui.open_after_card()
 
 
 ## taolord.c do_recruit(), when its call_out is due with the player before it
@@ -168,6 +171,8 @@ func swear_oath() -> NpcApprenticeship.Outcome:
 		npc.definition(), GameContent.catalog().family(teaching().family_id), int(Time.get_unix_time_from_system()),
 	)
 	_say(player.apprenticeship_request.lines)
+	if outcome == NpcApprenticeship.Outcome.RECRUITED:
+		_recruited_card(player)
 	return outcome
 
 
@@ -191,6 +196,8 @@ func take_trial() -> NpcApprenticeTrial.Result:
 		_say_colored(result.lines)
 		if player.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
 			map.player_fall_below_zero()
+		elif result.recruit == NpcApprenticeship.Outcome.RECRUITED:
+			_recruited_card(player)
 		return result
 	tell_blow(result, 0)
 	map.npc_life.start_trial(npc, tell_blow, result, spacing)
@@ -211,6 +218,9 @@ func tell_blow(result: NpcApprenticeTrial.Result, index: int) -> void:
 		so_far.append_array(ColoredLine.texts(lines))
 	last_lines = so_far
 	ui.show_answer()
+	# The last blow is told: the master has taken the player in (the card, then his 请教 page).
+	if index == result.steps.size() - 1 and result.recruit == NpcApprenticeship.Outcome.RECRUITED:
+		_recruited_card(map.player_runtime())
 
 
 func _strike_trial() -> NpcApprenticeTrial.Result:
@@ -307,15 +317,31 @@ func word_due() -> bool:
 ## 练功 四: the master's waiting word, as a line told now (null: none): said once in a life (its
 ## mark is set as it is told, so one who never read it hears nothing of what follows from it).
 func take_word() -> ColoredLine:
+	var asked: String = take_ask()
+	return null if asked.is_empty() else TrainingLines.master_says(display_name(), asked)
+
+
+## The same as he words it (authored; "" none), for the one that tells it its own way.
+func take_ask() -> String:
 	if _question == null:
-		return null
+		return ""
 	var question: FamilyQuestion = _question
 	_question = null
 	var player: WorldPlayerRuntimeState = map.player_runtime()
 	if player == null or player.state.marks.get(question.asked_mark, 0) != 0:
-		return null
+		return ""
 	player.state.marks[question.asked_mark] = 1
-	return TrainingLines.master_says(display_name(), question.ask)
+	return question.ask
+
+
+## What this master says of a run of `skill_id` asked on his page that went its way: his school's
+## own lines for that art (families.json training.by_skill; `turn` picks among them). "" where it
+## has none for it, or his question waits (word_due(): that is said first, with a lesson).
+func art_word(skill_id: StringName, turn: int) -> String:
+	var family: FamilyDefinition = GameContent.catalog().family(teaching().family_id) if teaching() != null else null
+	if family == null or word_due() or not family.training_skill_lines.has(skill_id):
+		return ""
+	return family.training_line(skill_id, turn)
 
 
 ## How far the player can learn <skill> from <npc> and why not further (LearnQuote),
@@ -371,92 +397,146 @@ func _say_rests(trial: LessonTrial) -> void:
 		return
 	if TrainingRun.rest_held_back(state):
 		trial.bar = TrainingLines.SLIP_TASK_TIME
+		trial.way = TrainingLines.WAY_TASK_TIME
 	elif not RestRules.can_recover(state, fed):
 		trial.bar = TrainingLines.SLIP_THIRSTY
+		trial.way = RestLines.REFUSE_THIRSTY
 	else:
 		trial.resting = LessonTrial.Rests.SURE if fed else LessonTrial.Rests.LIKELY
 
 
 ## What a run of lessons in `skill_id` to level `target` with at most `budget` potential comes
 ## to, told beforehand (LearnEstimate): counted on a stand-in where lessons draw nothing (pacing
-## learn_steady_gain: the run's own numbers), else reckoned from learn.c's average.
-func estimate_learn(skill_id: StringName, target: int, budget: int) -> LearnEstimate:
+## learn_steady_gain: the run's own numbers; `whole`: whole levels only, DECISIONS「只学整级」),
+## else reckoned from learn.c's average.
+func estimate_learn(skill_id: StringName, target: int, budget: int, whole: bool = false) -> LearnEstimate:
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	var state: CharacterState = map.player_runtime().state
 	var trial: LessonTrial = lesson_trial() if pacing.learn_steady_gain else null
 	if trial != null:
-		return LearnEstimate.by_trial(state, trial, skill_id, target, budget, pacing)
+		return LearnEstimate.by_trial(state, trial, skill_id, target, budget, pacing, whole)
 	var cost: int = LearnService.base_essence_cost(npc.character_state.attributes.intelligence, state.attributes.intelligence)
 	return LearnEstimate.of(state, skill_id, cost, target, budget, pacing)
 
 
-## The roads this teacher's 请教 page offers the player now (练功 三; DECISIONS「修炼帖」): a
-## TrainingPlan for each path of training_paths.json that gathers something he teaches and has
-## something to gain now; 「都补上」 only when the potential at hand likely pays for all of it and
-## there is a choice it spares. Nothing is changed or drawn by looking.
-func training_plans() -> Array[TrainingPlan]:
-	var out: Array[TrainingPlan] = []
-	var catalog: ContentCatalog = GameContent.catalog()
-	if not can_teach() or map.world_interaction_random_source() == null:
-		return out
+## 请教一页 二 (DECISIONS「只学整级」): what one more whole level of `skill_id` costs here, in
+## potential — its lessons taken on a stand-in that could pay for them (LessonTrial.take_level()),
+## so a page can say how much is missing. 0 where a lesson gives nothing now (quote() says why) or
+## the price cannot be told beforehand (no learn_steady_gain: ES2's draw).
+func level_price(skill_id: StringName) -> int:
+	if not GameContent.catalog().pacing().learn_steady_gain:
+		return 0
+	var trial: LessonTrial = lesson_trial()
+	if trial == null:
+		return 0
+	# A price is asked whether or not 精 pays for it now: the run rests, or the page says it cannot.
+	trial.resting = LessonTrial.Rests.SURE
+	var level: int = trial.student.skills.raw_level(skill_id)
+	# improve_skill(): never more points than the level's square and one over.
+	trial.fund((level + 1) * (level + 1) + 2)
+	return trial.take_level(skill_id)
+
+
+## 练习 of `skill_id` held beside this teacher (his hand lent, the run ending rested), through the
+## use that takes it furthest now (PracticeOffer); null where practice raises nothing now.
+func practice_offer(skill_id: StringName) -> PracticeOffer:
+	if not can_teach() or map.session == null:
+		return null
+	var arts: PlayerMartialArts = map.session.martial_arts()
+	var offer: PracticeOffer = PracticeOffer.of_skill(
+		map.player_runtime().state, GameContent.catalog(), skill_id,
+		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
+		_spot_percent, rests_fed(),
+	)
+	if offer != null:
+		offer.ends_rested = true
+	return offer
+
+
+## 歇的时候内力也回来 (DECISIONS): a run beside this teacher rests by itself and the school feeds
+## its rests (lesson_trial(): LessonTrial.Rests.SURE), so they bring 内力 and 法力 back as well.
+func rests_fed() -> bool:
+	var session: WorldSessionController = map.session
+	if session == null or not can_teach():
+		return false
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	if not pacing.training_auto_rest or not WorldSessionController.rest_offered():
+		return false
+	return not TrainingRun.rest_held_back(map.player_runtime().state) and session.school_feeds()
+
+
+## What holds 练习 of `skill_id` beside this teacher under its next level for want of 内力 or 法力
+## (PracticeOffer.held(): which, and how much the level asks at hand); null where practice has a
+## level to give or something else holds it.
+func practice_held(skill_id: StringName) -> PracticeEstimate:
+	if not can_teach() or map.session == null:
+		return null
+	var arts: PlayerMartialArts = map.session.martial_arts()
+	return PracticeOffer.held(
+		map.player_runtime().state, GameContent.catalog(), skill_id,
+		func(use_id: StringName) -> PracticeResult: return arts.preview_practice(use_id, true),
+		_spot_percent, rests_fed(),
+	)
+
+
+## What practice <use> beside this teacher is refused for now (its own result: no 内力, no
+## water …), where `skill_id` is enabled on a use; null: not refused, or enabled on none.
+func practice_refusal(skill_id: StringName) -> PracticeResult:
+	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+	if skill == null or not can_teach() or map.session == null:
+		return null
 	var state: CharacterState = map.player_runtime().state
-	var quotes: Dictionary[StringName, LearnQuote] = {}
-	var whole: TrainingPlan = null
-	for entry: Array in TrainingPlan.gather(catalog.training_paths(), teachable_skills(), state, catalog):
-		var members: Array[TrainingPlan.Member] = []
-		for skill_id: StringName in entry[2]:
-			if not quotes.has(skill_id):
-				quotes[skill_id] = quote(skill_id)
-			members.append(_plan_member(skill_id, quotes[skill_id], state, catalog))
-		var plan: TrainingPlan = TrainingPlan.of(entry[0], entry[1], members, state, catalog.pacing())
-		plan.trials = lesson_trial
-		if not plan.open():
+	for use_id: StringName in skill.valid_enabled_uses():
+		if state.skills.mapped_skill(use_id) != skill_id:
 			continue
-		if plan.path.whole:
-			whole = plan
-		else:
-			out.append(plan)
-	# All of it at once only where that spares a choice between two roads and can be paid for.
-	if whole != null and out.size() > 1 and whole.covered():
-		out.push_front(whole)
-	return out
+		var preview: PracticeResult = map.session.martial_arts().preview_practice(use_id, true)
+		if preview != null and preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview, rests_fed()):
+			return preview
+	return null
 
 
-## One skill of a plan as it stands now: the teacher's quote, a lesson's 精, and the practice that
-## would raise it (through which use, or what stands in its way).
-func _plan_member(skill_id: StringName, quoted: LearnQuote, state: CharacterState, catalog: ContentCatalog) -> TrainingPlan.Member:
+## The place's percent for 练习 through `use_id` here (DECISIONS「练功的地方」; 100: none).
+func _spot_percent(use_id: StringName) -> int:
+	var spot: PracticeSpotDefinition = null if map.session == null else map.session.practice_spot(&"practice", use_id)
+	return 100 if spot == null else spot.percent
+
+
+## 请教一页 二 (DECISIONS「师父的安排」): what this teacher arranges for the player now — every
+## martial skill he teaches them, as far as it goes (TrainingPlan) —, or null when he cannot be
+## asked. What 实战经验 does not gate (读书识字, 道术 …: LearnQuote) is not his to arrange: one
+## would take all the potential there is; the page asks those a level at a time. Nothing is
+## changed or drawn by looking.
+func arrangement() -> TrainingPlan:
+	if not can_teach() or map.world_interaction_random_source() == null or map.session == null:
+		return null
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = map.player_runtime().state
+	var members: Array[TrainingPlan.Member] = []
+	for skill_id: StringName in teachable_skills():
+		var skill: SkillDefinition = catalog.skill(skill_id)
+		if skill != null and skill.skill_type == SkillDefinition.Type.MARTIAL:
+			members.append(_plan_member(skill, quote(skill_id), state))
+	var plan: TrainingPlan = TrainingPlan.of(members, state, catalog)
+	var arts: PlayerMartialArts = map.session.martial_arts()
+	plan.trials = lesson_trial
+	plan.previews = func(as_state: CharacterState, use_id: StringName) -> PracticeResult:
+		return arts.preview_practice_as(as_state, use_id, true)
+	plan.spots = _spot_percent
+	plan.fed = rests_fed()
+	return plan
+
+
+## One skill of the arrangement as it stands now: the teacher's quote, a lesson's 精, and whether
+## practice_skill() raises it (a school's art with a practice of its own).
+func _plan_member(skill: SkillDefinition, quoted: LearnQuote, state: CharacterState) -> TrainingPlan.Member:
 	var member := TrainingPlan.Member.new()
-	member.skill_id = skill_id
+	member.skill_id = skill.skill_id
 	member.quote = quoted
 	var teacher_int: int = npc.character_state.attributes.intelligence
 	if teacher_int != 0 and state.attributes.intelligence != 0:
 		member.cost = LearnService.base_essence_cost(teacher_int, state.attributes.intelligence)
-	var skill: SkillDefinition = catalog.skill(skill_id)
 	var policy: PracticePolicy = skill.practice_policy()
-	if skill.kind != SkillDefinition.Kind.SPECIALIZED or policy == null or policy is UnpracticeablePracticePolicy or state.skills.raw_level(skill_id) <= 0:
-		return member
-	# Every use it is enabled on: the plan practises it through the one that takes it furthest.
-	var session: WorldSessionController = map.session
-	var mapped: bool = false
-	for use_id: StringName in skill.valid_enabled_uses():
-		if state.skills.mapped_skill(use_id) != skill_id:
-			continue
-		mapped = true
-		# Beside the teacher (the run's practice is held here: his hand is lent).
-		var preview: PracticeResult = session.martial_arts().preview_practice(use_id, true)
-		if preview == null:
-			continue
-		if preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview):
-			if member.refused == null:
-				member.refused = preview
-			continue
-		member.practice_uses.append(use_id)
-		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
-		member.practice_spots[use_id] = 100 if spot == null else spot.percent
-	member.unmapped = not mapped
-	if not member.practice_uses.is_empty():
-		member.refused = null
-		member.practice_policy = policy
+	member.by_practice = skill.kind == SkillDefinition.Kind.SPECIALIZED and policy != null and not policy is UnpracticeablePracticePolicy
 	return member
 
 

@@ -44,6 +44,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_lent_hand()
 	_test_rest_ledger()
 	_test_rest_ticks()
+	_test_rest_brings_stores()
 	_test_practice_without_rest()
 	return {"assertions": _count, "failures": _failures}
 
@@ -187,15 +188,18 @@ func _test_stand_in() -> void:
 				missing.append("%s %s" % [name, "shared" if own else "not carried"])
 		elif mine != theirs:
 			missing.append("%s differs" % name)
-	_check(missing.is_empty(), "every member is carried, five are its own: %s" % [missing])
+	_check(missing.is_empty(), "every member is carried, seven are its own: %s" % [missing])
 	_check(other.skills.raw_level(&"sword") == 12 and other.skills.mapped_skill(&"sword") == &"fonxansword" and other.recovery.inner_force.current == 55 and other.progression.potential == state.progression.potential and other.attributes.spirituality == 30 and other.essence.current == state.essence.current, "and they hold the same")
 	other.skills.set_raw_level(&"sword", 40)
 	other.skills.unmap_skill(&"sword")
 	other.attributes.intelligence += 2
 	other.essence.current = 1
+	other.vitality.current = 2
+	other.spirit.current = 3
 	other.progression.potential_spent += 9
 	other.recovery.inner_force.current = 0
 	_check(state.skills.raw_level(&"sword") == 12 and state.skills.mapped_skill(&"sword") == &"fonxansword" and state.attributes.intelligence == 30 and state.essence.current == 100 and state.progression.potential_spent == 0 and state.recovery.inner_force.current == 55, "what is done to it is not done to the character")
+	_check(state.vitality.current == state.vitality.maximum and state.spirit.current == state.spirit.maximum and state.vitality.current > 2 and state.spirit.current > 3, "its 气 and 神 are its own too (a run reckoned on it leaves the character's alone)")
 
 
 ## The lessons counted on a stand-in are the lessons the character then takes.
@@ -483,6 +487,81 @@ func _test_rest_ticks() -> void:
 	ledger.pay(Vector3i(0, 10, 0), Vector3i(0, 10, 0), 50)
 	ledger.finish()
 	_check(ledger.rests == 1 and after_one > 0 and ledger.ticks() == after_one, "气 150 asked of 100: one rest, then nothing more is reckoned: %d rests" % ledger.rests)
+
+
+## 歇的时候内力也回来 (请教一页 二; DECISIONS): a fed rest brings 内力 and 法力 back as heal_up() does
+## (half the raw 基本内功 and 咒术 a tick, CharacterRecovery.apply_tick()), and the ledger with it,
+## tick for tick; not fed, it reckons none. A practice that asks 内力 is paid with what the rests
+## before it brought back; where a rest brings none the run stops there, and the ledger says for what.
+func _test_rest_brings_stores() -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing().copy().with_day_length(24)
+	var gain: int = maxi(1, pacing.player_recovery_gain)
+	var wrong: Array[String] = []
+	# [raw 基本内功, raw 咒术, 内力 at hand, its most, 法力 at hand, its most, 气 at hand] (TEST-ONLY states).
+	for case: Array in [[10, 0, 2, 50, 0, 0, 40], [4, 6, 0, 600, 10, 300, 1], [1, 1, 0, 50, 0, 50, 40], [0, 9, 2, 50, 3, 40, 40], [30, 30, 199, 200, 38, 40, 99], [10, 10, 50, 50, 40, 40, 100]]:
+		var state: CharacterState = _student(0, 24, 31)
+		state.skills.set_raw_level(&"force", case[0])
+		state.skills.set_raw_level(&"spells", case[1])
+		state.recovery.inner_force.current = case[2]
+		state.recovery.inner_force.maximum = case[3]
+		state.recovery.mana.current = case[4]
+		state.recovery.mana.maximum = case[5]
+		state.vitality.current = case[6]
+		var levels: RecoverySkillLevels = RecoverySkillLevelsAdapter.create_snapshot(state.skills)
+		var fed: RestLedger = RestLedger.of(state, pacing, true)
+		var plain: RestLedger = RestLedger.of(state, pacing)
+		@warning_ignore("integer_division")
+		var a_tick: Array[int] = [(case[0] / 2 * gain) if case[3] > 0 else 0, (case[1] / 2 * gain) if case[5] > 0 else 0]
+		if [fed.brings(&"force"), fed.brings(&"mana")] != a_tick or plain.brings(&"force") != 0 or plain.brings(&"mana") != 0:
+			wrong.append("%s: a tick brings %d / %d (fed), %d / %d (not fed)" % [case, fed.brings(&"force"), fed.brings(&"mana"), plain.brings(&"force"), plain.brings(&"mana")])
+		fed.finish()
+		plain.finish()
+		var ticks: int = 0
+		while not RestRules.rested(state) and ticks < 1000:
+			CharacterRecovery.apply_tick(state, levels, true, false, gain, 1, true)
+			ticks += 1
+		var reckoned: CharacterState = _student(0, 24, 31)
+		fed.put_on(reckoned)
+		var left: CharacterState = _student(0, 24, 31)
+		plain.put_on(left)
+		if fed.ticks() != ticks or reckoned.recovery.inner_force.current != state.recovery.inner_force.current or reckoned.recovery.mana.current != state.recovery.mana.current:
+			wrong.append("%s: reckoned %d ticks, 内力 %d, 法力 %d; heal_up() %d ticks, %d, %d" % [case, fed.ticks(), reckoned.recovery.inner_force.current, reckoned.recovery.mana.current, ticks, state.recovery.inner_force.current, state.recovery.mana.current])
+		if left.recovery.inner_force.current != case[2] or left.recovery.mana.current != case[4]:
+			wrong.append("%s: not fed, yet 内力 %d and 法力 %d after the rest" % [case, left.recovery.inner_force.current, left.recovery.mana.current])
+	_check(wrong.is_empty(), "a fed rest brings 内力 and 法力 back as heal_up() does, not fed none: %s" % [wrong.slice(0, 6)])
+	# Twenty practices of 气 30 and 内力 3, with 内力 2 of 50 and 气 40 at hand (TEST-ONLY states).
+	var cost := Vector3i(0, 30, 0)
+	var store := Vector3i(0, 3, 0)
+	var disciple: CharacterState = _student(0, 24, 31)
+	disciple.skills.set_raw_level(&"force", 10)
+	disciple.recovery.inner_force.maximum = 50
+	disciple.recovery.inner_force.current = 2
+	disciple.vitality.current = 40
+	var ledger: RestLedger = RestLedger.of(disciple, pacing, true)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(not ledger.stopped() and ledger.rests >= 6 and ledger.stopped_for.is_empty(), "fed: the rests on the way bring the 内力 back, all twenty are paid (%d rests)" % ledger.rests)
+	# Not fed: the same run stops at its first practice, rested for nothing, and it is the 内力 it wants.
+	ledger = RestLedger.of(disciple, pacing)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(ledger.stopped() and ledger.rests == 1 and ledger.stopped_for == &"force", "not fed: one rest, then stopped for the 内力 (%d rests, for %s)" % [ledger.rests, ledger.stopped_for])
+	# Fed and whole in 精, 气 and 神, with nothing to rest for: no rest is taken, it stops at once.
+	disciple.vitality.current = 100
+	ledger = RestLedger.of(disciple, pacing, true)
+	ledger.pay(cost, cost, 20, store, store)
+	_check(ledger.stopped() and ledger.rests == 0 and ledger.stopped_for == &"force", "rested and short of 内力: stopped at once, no rest (%d rests)" % ledger.rests)
+	# A practice that asks more than the most there is: no rest brings it.
+	disciple.vitality.current = 40
+	ledger = RestLedger.of(disciple, pacing, true)
+	ledger.pay(cost, cost, 5, Vector3i(0, 60, 0), Vector3i(0, 60, 0))
+	_check(ledger.stopped() and ledger.rests == 1 and ledger.stopped_for == &"force", "内力 60 asked of 50: one rest, then stopped (%d rests)" % ledger.rests)
+	# 法力 the same way, named after 内力 is paid.
+	disciple.skills.set_raw_level(&"spells", 0)
+	disciple.recovery.mana.maximum = 30
+	disciple.recovery.mana.current = 1
+	disciple.recovery.inner_force.current = 50
+	ledger = RestLedger.of(disciple, pacing, true)
+	ledger.pay(cost, cost, 5, Vector3i(0, 0, 2), Vector3i(0, 0, 2))
+	_check(ledger.stopped() and ledger.stopped_for == &"mana", "no 咒术: the 法力 does not come back, stopped for it (%s)" % ledger.stopped_for)
 
 
 ## A level that raises an attribute on the way (literate's 59 gives 悟性 to one below a quarter of

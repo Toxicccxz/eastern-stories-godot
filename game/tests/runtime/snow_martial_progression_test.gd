@@ -329,15 +329,16 @@ func persistence_and_panel(tree: SceneTree) -> void:
 	session.shared_ui().dismiss_current_panel()
 	school.ui.interact()
 	check(school.ui.panel.visible,"existing Liu panel")
-	check(school.ui.status.text.contains("有效基本拳脚 2"),"the teacher's panel shows the effective level")
 	player.state.skills.set_raw_level(&"liuh-ken",0)
 	player.state.skills.set_learned_progress(&"liuh-ken",0)
 	var learn_rng_before: int = session.world_interaction_random_source().capture_random_state().state
 	var combat_rng_before: int = session.combat_random_source().capture_random_state().state
-	school.ui.learn_buttons[&"liuh-ken"].pressed.emit()
+	# 「学一级」 under 柳家拳's tile (请教一页 二); at ES2's pace a level's price is not told
+	# beforehand, and the run takes learn.c's lessons until the level comes or 精 gives out.
+	check(TestTeachPage.learn_level(school.ui, &"liuh-ken"), "「学一级」 under 柳家拳's tile")
 	check(school.last_learn.skill_id == &"liuh-ken" and school.last_learn.calculated_essence_cost == 22 and school.last_learn.success,"Liu button uses generic liuh Learn with carried inventory/armor")
 	check(session.world_interaction_random_source().capture_random_state().state != learn_rng_before and session.combat_random_source().capture_random_state().state == combat_rng_before,"Learn uses WorldInteraction, never Combat RNG")
-	check(school.ui.feedback.text.contains("柳家拳") or school.last_learn.completion == LearnResult.Completion.PROGRESSED,"liuh label follows committed Learn")
+	check(school.ui.result_text.text.contains("柳家拳") or school.last_learn.completion == LearnResult.Completion.PROGRESSED,"what the page says follows the committed Learn: " + school.ui.result_text.text)
 	for gate: String in ["busy","fight","pause"]:
 		if gate == "busy": player.busy.start_busy(1)
 		if gate == "fight": player.relationship.add_opponent(&"opponent")

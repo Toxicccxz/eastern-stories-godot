@@ -187,7 +187,24 @@
 				"kind:force",
 				"kind:spells",
 				"kind:magic",
-				"kind:dodge"
+				"kind:dodge",
+				"kind:parry",
+				"kind:literate",
+				"kind:taoism",
+				"kind:music",
+				"kind:instruments",
+				"kind:move",
+				"kind:throwing",
+				"kind:perception",
+				"kind:stealing",
+				"kind:tao-mystery",
+				"kind:buddhism",
+				"kind:chanting",
+				"kind:hammer",
+				"kind:axe",
+				"kind:dagger",
+				"kind:fork",
+				"kind:iron-cloth"
 			]
 		},
 		"liuh-ken": {

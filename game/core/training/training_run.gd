@@ -60,8 +60,9 @@ const MENDED_CULTIVATION: Array[int] = [
 	CultivationResult.FailureReason.VITALITY_BELOW_HEALTH_THRESHOLD,
 	CultivationResult.FailureReason.SPIRIT_BELOW_HEALTH_THRESHOLD,
 ]
-## practice_skill()'s checks a rest mends (PracticePolicy.refusal()): kee and sen. Force, mana, the
-## weapon and the water it wants are not the rest's.
+## practice_skill()'s checks a rest mends (PracticePolicy.refusal()): kee and sen; where the rest
+## is fed, force and mana too (rest_mends_practice()). The weapon and the water it wants are not
+## the rest's.
 const MENDED_PRACTICE: Array[StringName] = [&"kee", &"sen"]
 
 
@@ -136,6 +137,9 @@ var reach: int = 0
 var fed: bool = false
 ## The stop (WASTE_ESSENCE, or a REFUSED step's) is for 精, 气 or 神 short: a rest mends it.
 var mendable: bool = false
+## The step was refused for 内力 or 法力 short (a practice's): mended only by a rest that is fed,
+## and where that rest brought no more, the skill's own stop, not the run's.
+var store_short: bool = false
 ## 自动歇 is on for this run (the stop lines leave out the 歇到回满 hint).
 var auto_rest: bool = false
 ## 自动歇: the rests taken during the run, the world seconds and game minutes they lasted.
@@ -177,9 +181,10 @@ func took_step(state: CharacterState, lines: Array[ColoredLine] = []) -> void:
 
 ## The step was refused (or conjured): its own lines say why; `for_rest` when it was for 精, 气
 ## or 神 short (rest_mends_cultivation(), rest_mends_practice()).
-func refused(lines: Array[ColoredLine], for_rest: bool = false) -> void:
+func refused(lines: Array[ColoredLine], for_rest: bool = false, for_store: bool = false) -> void:
 	refused_lines = lines
 	mendable = for_rest
+	store_short = for_store
 	stop = Stop.REFUSED
 
 
@@ -253,8 +258,22 @@ static func rest_mends_cultivation(result: CultivationResult) -> bool:
 
 
 ## A practice refused for kee or sen short.
-static func rest_mends_practice(result: PracticeResult) -> bool:
-	return result != null and result.failure_reason == PracticeResult.FailureReason.PRACTICE_HOOK_REJECTED and MENDED_PRACTICE.has(result.refusal)
+## `fed` (DECISIONS「歇的时候内力也回来」): the rest would be had where the school feeds it, and
+## brings 内力 and 法力 back as well (heal_up()).
+static func rest_mends_practice(result: PracticeResult, fed: bool = false) -> bool:
+	if result == null:
+		return false
+	if result.failure_reason == PracticeResult.FailureReason.PRACTICE_HOOK_REJECTED and MENDED_PRACTICE.has(result.refusal):
+		return true
+	return fed and practice_store_short(result)
+
+
+## A practice refused for 内力 or 法力 short (PracticePolicy.refusal()'s &"force", &"mana").
+static func practice_store_short(result: PracticeResult) -> bool:
+	return (
+		result != null and PracticeOffer.FED_BACK.has(result.refusal)
+		and result.failure_reason in [PracticeResult.FailureReason.PRACTICE_HOOK_REJECTED, PracticeResult.FailureReason.PRACTICE_FORCE_REJECTED]
+	)
 
 
 ## The learn that LearnPreview.next() saw next for a student with `combat_experience`:

@@ -16,7 +16,6 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const SHELL := preload("res://scenes/application/application_shell.tscn")
 const COMBAT_SEED: int = 4242
-const LESSON_SEED: int = 4242
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -281,16 +280,16 @@ func _learn(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> bo
 		return false
 	# The 拜师 card over the world (前两小时 A) would hold world time until 继续.
 	hud.life_overlay.go_on()
-	var gin: int = state.essence.current
 	var spent: int = state.progression.potential_spent
-	# TEST-ONLY: the lesson's gain is random(悟性 + …) and may be 0 (nothing learnt); seeded for
-	# this one lesson, it gains, so the 武学 page below has the skill.
-	var world_random: WorldInteractionRandomSource = _session.world_interaction_random_source()
-	_session.configure_world_interaction_random_source(GodotWorldInteractionRandomSource.new(LESSON_SEED, true))
-	hall.ui.learn_buttons[&"unarmed"].pressed.emit()
-	_session.configure_world_interaction_random_source(world_random)
-	check(state.progression.potential_spent == spent + 1 and state.essence.current < gin and _plain(hall.last_lines[0]).begins_with("你向柳淳风请教"), "learn.c: a lesson in unarmed: %s" % [hall.last_lines])
-	check(state.skills.raw_level(&"unarmed") > 0, "the seeded lesson gains a level (roll %d of %d)" % [hall.last_learn.deterministic_improvement_roll, hall.last_learn.random_upper_bound])
+	# 「学一级」 on 基本拳脚's tile (请教一页 二): a whole level for the plate's price, so the 武学 page
+	# below has the skill. TEST-ONLY: the rest the run ends with is settled at once.
+	var first: TeachBoard.Tile = TestTeachPage.choose(hall.ui, &"unarmed")
+	var price: int = 0 if first == null else first.price
+	TestSettle.use()
+	check(TestTeachPage.learn_level(hall.ui, &"unarmed"), "「学一级」 under 基本拳脚's tile")
+	TestSettle.restore()
+	check(price > 0 and state.progression.potential_spent == spent + price and hall.last_learn != null and hall.last_learn.success and _plain(hall.last_lines[0]).begins_with("你向柳淳风请教「基本拳脚」"), "learn.c: a level of unarmed for the plate's price (%d): %s" % [price, hall.last_lines])
+	check(state.skills.raw_level(&"unarmed") > 0, "基本拳脚 learnt")
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	# The menu's 武学 page: skills.c's list, and exercise.c with no force enabled.
@@ -309,8 +308,11 @@ func _learn(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> bo
 	var yard: TeacherService = map.service(&"snow.school_compound.school2.fist_trainer") as TeacherService
 	hud.open_current_context()
 	if check(yard.ui.panel.visible, "李火狮's panel"):
-		yard.ui.learn_buttons[&"unarmed"].pressed.emit()
-		check(_plain(yard.last_lines[0]) == "你向李火狮请教有关「基本拳脚」的疑问。", "李火狮 teaches a 封山剑派 student: %s" % [yard.last_lines])
+		var level: int = state.skills.raw_level(&"unarmed")
+		TestSettle.use() # TEST-ONLY: as above
+		check(TestTeachPage.learn_level(yard.ui, &"unarmed"), "「学一级」 under 基本拳脚's tile, beside 李火狮")
+		TestSettle.restore()
+		check(state.skills.raw_level(&"unarmed") == level + 1 and _plain(yard.last_lines[0]).begins_with("你向李火狮请教「基本拳脚」"), "李火狮 teaches a 封山剑派 student: %s" % [yard.last_lines])
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	return true
@@ -373,9 +375,11 @@ func _die_and_return(tree: SceneTree, player: WorldPlayerRuntimeState) -> bool:
 	var map: WorldMapController = _map()
 	var carried: Array[StringName] = _carried(player)
 	var dog: NpcRuntimeState = _npc(map, &"snow.sroad4.crazy_dog.1")
-	# TEST-ONLY: already badly hurt, so the dog's first bite decides (a fresh
-	# character also loses to it about half the time).
+	# TEST-ONLY: already badly hurt and too busy to strike back, so the dog's first bite
+	# decides (a fresh character loses to it about half the time; with one point of kee
+	# and a dodge or two they still beat it now and then).
 	player.state.vitality.current = 1
+	player.busy.start_busy(600)
 	check(_beside(map, &"snow.sroad4", &"snow.sroad4.crazy_dog.1"), "TEST-ONLY placement beside the crazy dog")
 	map = _map()
 	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
@@ -386,6 +390,7 @@ func _die_and_return(tree: SceneTree, player: WorldPlayerRuntimeState) -> bool:
 	if not check(coordinator.has_active_encounter(), "the crazy dog attacks on sight"):
 		return false
 	check(_fight(), "the fight ends")
+	player.busy.restore(0, 0)
 	var flow: PlayerLifeFlow = _session.player_life_flow()
 	if not check(player.life_status == CharacterRuntimeLifeStatus.Value.DEAD and flow.is_active(), "killed by the dog"):
 		return false

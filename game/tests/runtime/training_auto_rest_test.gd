@@ -4,7 +4,7 @@ extends RefCounted
 ## 请教 / 练习 / 打坐 that comes to a step 精, 气 or 神 is short for rests by itself — the page stays
 ## open, the world runs rest_world_scale times as fast behind it (the window's hold lifted while the
 ## rest lasts), nothing is said meanwhile — and goes on with the same run once the three are full:
-## on to potential spent, a level, a maximum up. A rest at its longest with something come back goes
+## on to the level its plate sold (请教一页 二: 「学一级」), potential spent, a maximum up. A rest at its longest with something come back goes
 ## on too. A rest broken off (掉血 here; 有人来袭 is the same path) ends the run with the rest's own
 ## line; 停止 stops the rest with the run; with no water, or 朱鸿雪's task against its time, the run
 ## stops and says why; full already and still short, it stops as without 自动歇. Only the window's
@@ -76,37 +76,40 @@ func _test_knobs() -> void:
 	_check(broken.size() == 1 and broken[0].contains("training_auto_rest"), "resting by itself needs 歇到回满: %s" % [broken])
 
 
-## 连续请教 with 精 for two lessons and potential for six: two, a rest with the page open and the
-## world running behind it (nothing said), four more, then learn.c's potential line; one summary.
+## 「学一级」 with 精 for two lessons of a level that takes more: two, a rest with the page open and
+## the world running behind it (nothing said), the rest of the level's lessons, and the rest the
+## run ends with; one summary, and the plate's price is what was spent.
 func _test_learn_rests_and_goes_on(tree: SceneTree) -> void:
 	_lesson_ready(&"sword", 15)
-	_state.essence.current = _cost() * 2 + 3 # TEST-ONLY: two lessons and 3 over
-	_state.progression.potential_spent = _state.progression.potential - 6 # TEST-ONLY: six lessons
-	var learned: int = _state.skills.learned_progress(&"sword")
+	var cost: int = _cost()
+	_state.essence.current = cost * 2 + 3 # TEST-ONLY: two lessons and 3 over
 	var day_before: int = _session.day_clock().day_seconds()
 	_check(await _open_teacher_page(tree), "the 请教 page in the popup, which holds world time")
 	var panel: TeacherPanel = _school.ui
+	var tile: TeachBoard.Tile = TestTeachPage.choose(panel, &"sword")
+	var price: int = tile.price
+	var told: LearnEstimate = _school.estimate_learn(&"sword", 16, price, true)
+	_check(price > 3 and tile.paid and not panel.board.unrested and told.level == 16 and told.lessons == price and told.rests >= 2, "a level of %d lessons, more than the 精 at hand pays: %d rests reckoned" % [price, told.rests])
 	var logged: int = _hud.log_lines().size()
-	panel.run_buttons[&"sword"].pressed.emit()
+	_check(TestTeachPage.learn_level(panel, &"sword"), "「学一级 ◇%d」 pressed" % price)
 	_check(panel.progress.running() and _session.resting_for_training(), "two lessons, then it rests by itself")
-	_check(_state.progression.potential_spent == _state.progression.potential - 4, "two lessons taken first")
+	_check(_state.progression.potential_spent == 2, "two lessons taken first")
 	_check(panel.panel.visible and not _session.world_time_held(), "the page stays open and the world runs behind it")
 	_check(_session.active_map().runtime_player_body().walk_paused, "no walking while resting")
 	_check(not _hud.rest_overlay.shown(), "no band over the world: the page tells it")
 	await tree.process_frame
 	_check(panel.progress.status.text.contains("歇息中"), "the run says it rests: " + panel.progress.status.text)
 	await _drive(tree, panel.progress)
-	_check(not panel.progress.running() and _state.progression.potential_spent == _state.progression.potential, "on to the potential spent")
+	_check(not panel.progress.running() and _state.skills.raw_level(&"sword") == 16 and _state.progression.potential_spent == price, "on to the level, for the plate's price: %d spent" % _state.progression.potential_spent)
 	_check(_ended.size() >= 1 and _ended.back() == RestRules.Outcome.RESTED, "the rest ended full: %s" % [_ended])
 	var said: Array[String] = _hud.log_lines().slice(logged)
 	_check(not said.has(TranslationServer.translate(RestLines.BEGIN)) and not said.any(func(line: String) -> bool: return line.contains("精、气、神都回满了")), "the rest said nothing of its own: %s" % [said])
-	var gain: int = _state.skills.learned_progress(&"sword") - learned
 	var lines: Array[String] = ColoredLine.texts(_school.last_colored)
-	_check(said.size() >= 2 and said.slice(-2) == lines, "the run's lines in the log: %s" % [said])
-	# 练完是歇好的: the rest on the way and the one the run ends with.
+	_check(not lines.is_empty() and said.size() >= lines.size() and said.slice(-lines.size()) == lines, "the run's lines in the log: %s" % [said])
+	# 练完是歇好的: the rests on the way and the one the run ends with.
 	_check(RestRules.rested(_state), "the run ends rested")
-	_check(lines.size() == 2 and lines[0].begins_with("你向柳淳风请教「基本剑法」6 次（其间歇了 2 回，共") and lines[0].ends_with("）：基本剑法进度 +%d，精 -%d，潜能 -6。" % [gain, _cost() * 6]), "one summary, the rest in it, the six lessons' 精 (not what came back): %s" % [lines])
-	_check(lines.size() == 2 and lines[1] == "你的潜能已经发挥到极限了，没有办法再成长了。", "then learn.c's own line: %s" % [lines])
+	_check(not lines.is_empty() and lines[0].begins_with("你向柳淳风请教「基本剑法」%d 次（其间歇了 %d 回，共" % [price, told.rests]) and lines[0].ends_with("）：基本剑法 15→16 级，精 -%d，潜能 -%d。" % [cost * price, price]), "one summary, the rests in it, the lessons' own 精 (not what came back): %s" % [lines])
+	_check(panel.result_text.visible and panel.result_text.text.begins_with("基本剑法到了 16 级 · 花 %d 潜能 · 过了" % price) and panel.grid.tiles[&"sword"].rose == 1, "and under the tiles what it came to: %s" % panel.result_text.text)
 	_check(panel.panel.visible and _session.world_time_held(), "the page holds the world again")
 	_check(posmod(_session.day_clock().day_seconds() - day_before, DayClock.DAY_SECONDS) > 0, "the clock went on while resting")
 	_check(not _session.active_map().runtime_player_body().walk_paused, "on one's feet again")
@@ -120,7 +123,7 @@ func _test_rest_broken_off(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	var panel: TeacherPanel = _school.ui
-	panel.run_buttons[&"sword"].pressed.emit()
+	_check(TestTeachPage.learn_level(panel, &"sword"), "「学一级」 pressed")
 	_check(_session.resting_for_training(), "one lesson, then a rest")
 	_session._process(FRAME)
 	_state.spirit.current -= 50 # TEST-ONLY: something hurts while resting (more than a heal_up() gives)
@@ -130,6 +133,7 @@ func _test_rest_broken_off(tree: SceneTree) -> void:
 	var lines: Array[String] = ColoredLine.texts(_school.last_colored)
 	_check(not panel.progress.running() and lines.size() == 2 and lines[0].begins_with("你向柳淳风请教「基本剑法」1 次（其间歇了 1 回") and lines[1].contains("身上一阵难受，歇不下去了"), "the run ends with the rest's line: %s" % [lines])
 	_check(not lines.has("停下：你被打断了。"), "said once")
+	_check(panel.result_text.visible and panel.result_text.text.contains("身上一阵难受，歇不下去了") and _state.progression.potential_spent == 1, "and the page says why it broke off; the one lesson's progress stays: %s" % panel.result_text.text)
 	panel.close_panel()
 	await tree.process_frame
 
@@ -142,7 +146,7 @@ func _test_stopped_while_resting(tree: SceneTree) -> void:
 	_check(await _open_teacher_page(tree), "the 请教 page again")
 	var panel: TeacherPanel = _school.ui
 	_session.hold_world_time(&"test_card") # TEST-ONLY: something else holds the world (a card)
-	panel.run_buttons[&"sword"].pressed.emit()
+	_check(TestTeachPage.learn_level(panel, &"sword"), "「学一级」 pressed")
 	var day: int = _session.day_clock().day_seconds()
 	_session._process(FRAME)
 	_check(_session.resting_for_training() and panel.get_viewport().gui_get_focus_owner() == panel.progress.stop_button, "resting, 停止 has the focus")
@@ -160,7 +164,7 @@ func _test_stopped_while_resting(tree: SceneTree) -> void:
 	back.pressed = true
 	panel.progress._input(back)
 	_check(not panel.progress.running() and not _session.resting() and _ended.back() == RestRules.Outcome.CANCELLED, "B stops the run and the rest")
-	_check(panel.progress.status.text.ends_with("你停了下来。") and _session.world_time_held(), "said so, the page holds the world again")
+	_check(panel.result_text.visible and panel.result_text.text.ends_with("你停了下来。") and _session.world_time_held(), "said so, the page holds the world again: %s" % panel.result_text.text)
 	await _close_teacher_page(tree)
 
 
@@ -322,7 +326,7 @@ func _test_pseudo_locale(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	var panel: TeacherPanel = _school.ui
-	panel.run_buttons[&"sword"].pressed.emit()
+	_check(TestTeachPage.learn_level(panel, &"sword"), "「学一级」 pressed")
 	await tree.process_frame
 	var resting: String = panel.progress.status.text
 	_check(_session.resting_for_training() and PseudoLocale.untranslated(resting).is_empty(), "the resting line is translated: %s" % resting)
@@ -335,7 +339,8 @@ func _test_pseudo_locale(tree: SceneTree) -> void:
 	for line: String in ColoredLine.texts(_school.last_colored):
 		if not PseudoLocale.untranslated(line).is_empty():
 			untranslated.append(line)
-	_check(_school.last_colored.size() == 2 and untranslated.is_empty(), "the run's lines are translated: %s" % [untranslated if not untranslated.is_empty() else ColoredLine.texts(_school.last_colored)])
+	_check(_school.last_colored.size() >= 2 and untranslated.is_empty(), "the run's lines are translated: %s" % [untranslated if not untranslated.is_empty() else ColoredLine.texts(_school.last_colored)])
+	_check(panel.result_text.visible and PseudoLocale.untranslated(panel.result_text.text).is_empty(), "and what the page says of it: %s" % panel.result_text.text)
 	var run := TrainingRun.new(TrainingRun.Kind.LEARN, &"sword", _state)
 	run.auto_rest = true
 	run.cost = 30

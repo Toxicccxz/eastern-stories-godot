@@ -285,9 +285,22 @@ func _test_take_in(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(asked == NpcApprenticeship.Outcome.ASKED and _said(service.last_lines, "代收") and service.awaits_oath(), "拜师: he asks for the oath in the masters' stead: %s" % [service.last_lines])
 	var sworn: NpcApprenticeship.Outcome = service.swear_oath()
 	_check(sworn == NpcApprenticeship.Outcome.RECRUITED and state.family.family_id == &"family.celestial" and state.family.generation == 17 and NpcApprenticeship.is_master_of(state, catalog.npc(PAN)), "sworn: of 天邪派's seventeenth generation, his apprentice")
+	# The oath took them in: the 拜师 card, as after any other way in.
+	var ui: SharedGameplayUI = session.shared_ui()
+	_check(ui.life_overlay.card_shown() or ui.life_overlay.cards_waiting(), "the 拜师 card is up after the oath")
 	session.record_journal()
 	_check(state.quests.has("faction.celestial#started"), "and the line begins")
 	_check(_said(_ask(hall, pan, "山门"), "新面孔"), "潘军禅 sends them to the gate as any other")
+	# The card read, his 请教 page opens by itself, and he teaches them.
+	for _card: int in 6:
+		if not ui.life_overlay.card_shown() and not ui.life_overlay.cards_waiting():
+			break
+		ui.life_overlay.go_on()
+		for _frame: int in 20:
+			await tree.process_frame
+	for _frame: int in 20:
+		await tree.process_frame
+	_check(not ui.life_overlay.card_shown() and ui.interaction_open() and service.ui != null and ui._presentation_layout.page() == service.ui.panel and service.ui.board != null and not service.ui.board.refused, "the card read: 潘军禅's 请教 page is up, and he teaches them (open %s)" % ui.interaction_open())
 
 
 func _scene(tree: SceneTree, session: WorldSessionController) -> Array[String]:

@@ -263,7 +263,7 @@ func _test_panel(tree: SceneTree) -> void:
 	for i: int in 3:
 		await tree.process_frame
 	check(area.scroll_vertical == 50, "the reader can scroll down immediately after focusing the first topic")
-	# Resize after the initial focus tracking has stopped, as with 练 on a long 修炼帖.
+	# Resize after the initial focus tracking has stopped, as when a page grows under the focus.
 	var choice := asked.get_child(4) as Button
 	var full: Vector2 = panel.size
 	first.custom_minimum_size.y = full.y

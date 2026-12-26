@@ -120,7 +120,7 @@ func _test_data() -> void:
 	for chain: JournalChainDefinition in catalog.journal_chains():
 		if chain.chain_id == &"snow.newcomer":
 			newcomer = chain
-	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 16, "the 新手链: a guide chain of 14 entries, the last final, with 16 things to do")
+	_check(newcomer != null and newcomer.guide and newcomer.entries.size() == 14 and newcomer.entries[-1].final and newcomer.advice.size() == 14, "the 新手链: a guide chain of 14 entries, the last final, with 14 things to do")
 	var fee: PackedStringArray = catalog.npc(&"snow.npc.teacher").talk().answer("学费")
 	_check(fee.size() == 6 and fee[4] == "只要五两银子。" and fee[5] == "手头紧？街东头的谷场正缺短工，干一回给一两。", "魏无极's 学费: ES2's five lines, then the native one: %s" % [fee])
 	_check(catalog.vendor(&"snow.vendor.waiter").goods_keys() == ["dagger", "wineskin", "dumpling", "chicken leg"], "waiter.c's four goods: %s" % [catalog.vendor(&"snow.vendor.waiter").goods_keys()])
@@ -297,7 +297,7 @@ func _test_apprentice_card(tree: SceneTree, session: WorldSessionController) -> 
 	overlay.go_on()
 	await tree.process_frame
 	session.record_journal()
-	_check(state_of(session).journal.has("snow.newcomer/apprenticed") and JournalLog.objective(state_of(session), GameContent.catalog().journal_chains()) == "向柳淳风请教基本剑法。", "the 新手链 follows the family")
+	_check(state_of(session).journal.has("snow.newcomer/apprenticed") and JournalLog.objective(state_of(session), GameContent.catalog().journal_chains()) == "向柳淳风请教：按「请师父安排」。", "the 新手链 follows the family: %s" % JournalLog.objective(state_of(session), GameContent.catalog().journal_chains()))
 
 
 ## The 角色 page's 历练 block: newest first, the birthplace as where the player was born.

@@ -41,7 +41,7 @@ func _check_data() -> void:
 			fine = fine and Color.html_is_valid(String(form["colour"]))
 		forms_fine += 1 if fine else 0
 	check(forms.has("default") and forms_fine == forms.size(), "every form is one the show plays (%d of %d)" % [forms_fine, forms.size()])
-	# 修炼帖: a school's own drill is beats the figure can play, within its round.
+	# A school's own drill (DECISIONS「请教一页」) is beats the figure can play, within its round.
 	var drills: Dictionary = training.get("drills", {})
 	var drills_fine: int = 0
 	for skill_id: String in drills:
