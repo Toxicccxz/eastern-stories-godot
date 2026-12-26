@@ -81,12 +81,12 @@ static func amount_text(context: MoneyInventoryContext, denomination: CurrencyDe
 func request_conversion(from: CurrencyDenomination.Value, to: CurrencyDenomination.Value, amount_text: String) -> SnowBankInteractionResult:
 	last_result = SnowBankInteractionResult.new()
 	if not in_reach():
-		panel.feedback.text = "现在无法在此兑换。"
+		panel.refuse_conversion(tr("现在无法在此兑换。"))
 		return last_result
 	var amount: int = BankExchangePanel.positive_amount(amount_text)
 	if amount < 1:
 		last_result.outcome = SnowBankInteractionResult.Outcome.INVALID_INPUT
-		panel.feedback.text = "请输入范围内的正整数，不支持小数或自动取整。"
+		panel.refuse_conversion(tr("请输入范围内的正整数，不支持小数或自动取整。"))
 		return last_result
 	last_result.outcome = SnowBankInteractionResult.Outcome.CONVERSION
 	last_result.conversion = BankConversionService.convert(money_context(), map.item_id_allocator(), map.player_runtime().maximum_encumbrance, from, to, amount)

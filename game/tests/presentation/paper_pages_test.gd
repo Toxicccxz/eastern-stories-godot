@@ -7,6 +7,7 @@ extends RefCounted
 ## their service alone still as they were.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
+const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -179,6 +180,29 @@ func _test_bank(tree: SceneTree) -> void:
 	bank.hosted_in_popup(true)
 	check(bank.source.get_parent() == bank.target.get_parent() and bank.source.get_parent().name == "Pair", "on paper: what is paid and what is got stand side by side")
 	check(bank.feedback.get_index() == bank.holdings.get_index() + 1 and rows.get_node("Convert") != null, "on paper: the result under what is carried, 兑换 where it was")
+	TestFeel.use()
+	var cash: Finance.Fixture = Finance.amounts(0, 0, 240)
+	bank.source.select(0)
+	bank.target.select(1)
+	var coins: CurrencyDenomination.Value = CurrencyDenomination.Value.COIN
+	var silver: CurrencyDenomination.Value = CurrencyDenomination.Value.SILVER
+	bank.show_conversion(BankConversionService.convert(cash.context, cash.allocator, 150000, coins, silver, 139))
+	var paid: ActionFeedback = ActionFeedback.of(bank._source_label)
+	var received: ActionFeedback = ActionFeedback.of(bank._target_label)
+	check(paid != null and paid.amount == -100 and received != null and received.amount == 1, "139 requested: a hundred coins spent and one silver received")
+	bank.show_conversion(BankConversionService.convert(cash.context, cash.allocator, 150000, coins, silver, 39))
+	var result: ActionFeedback = ActionFeedback.of(bank.feedback)
+	check(result != null and not result.success and ActionFeedback.of(bank._source_label) == null and ActionFeedback.of(bank._target_label) == null, "rounded to zero: a refusal without either figure")
+	bank.show_conversion(BankConversionService.convert(cash.context, cash.allocator, 150000, coins, silver, 100))
+	var last_receipt := bank.feedback.text
+	bank.source.select(1)
+	bank.source.item_selected.emit(1)
+	check(ActionFeedback.of(bank._source_label) == null and ActionFeedback.of(bank._target_label) == null and ActionFeedback.of(bank.feedback) == null, "a new pair does not inherit the last pair's figures")
+	check(bank.feedback.text == last_receipt, "a selection cannot overwrite the last receipt before the log reads it")
+	bank.show_conversion(BankConversionService.convert(cash.context, cash.allocator, 150000, silver, silver, 1))
+	result = ActionFeedback.of(bank.feedback)
+	check(result != null and result.success and ActionFeedback.of(bank._source_label) == null and ActionFeedback.of(bank._target_label) == null, "same currency: a success stroke, no change in holdings")
+	TestFeel.restore()
 	bank.hosted_in_popup(false)
 	var order: Array[String] = []
 	for child: Node in rows.get_children():
@@ -290,14 +314,31 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	check(hock.panel.ledger.visible and not hock.panel.value_button.is_visible_in_tree() and sword_line != null, "on paper: the carried things as lines, no 估价")
 	check(sword_line != null and sword_line.title == "长剑" and sword_line.figure == "%d文钱" % quote.actual_payout and sword_line.act == "卖断…" and not sword_line.dull, "the sword's line says what the shop gives: %s" % ("" if sword_line == null else sword_line.figure))
 	var before: int = session.item_id_allocator().next_dynamic_sequence
+	TestFeel.use()
 	sword_line.pressed.emit()
 	check(hock.selected_id() == sword_id and hock.panel.sale_prompt.visible and session.item_instance_index().resolve(sword_id) != null and session.item_id_allocator().next_dynamic_sequence == before, "pressed: the sale is asked, nothing sold")
 	hock.panel.sale_prompt.cancelled.emit()
 	check(not hock.panel.sale_prompt.visible and hock.panel.ledger.line(sword_id) == sword_line, "取消: the line as it was")
+	check(ActionFeedback.of(hock.panel.holdings) == null and ActionFeedback.of(hock.panel.feedback) == null, "neither asking nor cancelling reports a sale")
 	sword_line.pressed.emit()
+	# TEST-ONLY: a different weight invalidates the pending quote.
+	session.inventory_state().update_own_weight(sword_id, session.inventory_state().own_weight(sword_id) + 1)
+	hock.panel.confirm_button.pressed.emit()
+	var receipt: ActionFeedback = ActionFeedback.of(hock.panel.feedback)
+	check(receipt != null and not receipt.success and sword_line.has_focus() and not sword_line.leaving() and ActionFeedback.of(hock.panel.holdings) == null, "stale quote: refused, no payout and the same line focused")
+	var refused := ActionFeedback.of(sword_line)
+	check(refused != null and not refused.success, "the refusal follows focus down a long ledger")
+	sword_line.pressed.emit()
+	check(ActionFeedback.of(sword_line) == null, "a new request clears the old refusal")
 	hock.panel.confirm_button.pressed.emit()
 	check(hock.last_sell != null and hock.last_sell.outcome == HockshopSellResult.Outcome.SOLD and hock.panel.ledger.line(sword_id) == null and sword_line.leaving(), "确认: sold, its line leaves")
 	check(hock.panel.feedback.visible and hock.panel.feedback.get_index() < hock.panel.ledger.get_index(), "what the sale did is written over the lines")
+	hock.refresh()
+	hock.panel.confirm_button.pressed.emit()
+	receipt = ActionFeedback.of(hock.panel.feedback)
+	var gained: ActionFeedback = ActionFeedback.of(hock.panel.holdings)
+	check(receipt != null and receipt.success and gained != null and gained.amount == quote.actual_payout, "the payout once, even after refresh and a second confirm")
+	TestFeel.restore()
 	hud.dismiss_current_panel()
 	await _frames(tree, 2)
 	check(not layout.frame.visible and not hock.panel.visible and not hud.interaction_open(), "back: the popup closes with its one page")

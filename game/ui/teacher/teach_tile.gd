@@ -46,13 +46,25 @@ var picked: bool = false:
 ## it would take it to shows).
 var rose: int = 0:
 	set(value):
+		if rose == value:
+			return
 		rose = value
+		if rose == 0:
+			_end_glint()
 		queue_redraw()
 var preview: bool = false:
 	set(value):
 		if preview != value:
 			preview = value
 			queue_redraw()
+
+## From the bottom left of the picture to the red tag. Only the end of a run starts this.
+var _glint: Tween
+var _light: float = 0.0:
+	set(value):
+		_light = value
+		queue_redraw()
+
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
@@ -64,6 +76,23 @@ func _init() -> void:
 		pointed.emit(self)
 		queue_redraw())
 	focus_exited.connect(queue_redraw)
+	hidden.connect(_end_glint)
+
+
+func light_gain() -> void:
+	if rose <= 0 or not is_visible_in_tree() or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
+		return
+	_end_glint()
+	_light = 1.0
+	_glint = create_tween()
+	_glint.tween_property(self, "_light", 0.0, 0.56)
+
+
+func _end_glint() -> void:
+	if _glint != null and _glint.is_valid():
+		_glint.kill()
+	_glint = null
+	_light = 0.0
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -110,6 +139,17 @@ func _draw() -> void:
 	if locked:
 		# Washed out under the lock: not to be had now.
 		draw_rect(inner, Color(DEEP if tile.art else PAPER, 0.62))
+	if _light > 0.01 and _light < 0.99:
+		# A tapered stroke rises through the picture, behind the level, arrow and tag.
+		var start := Vector2(inner.position.x + 3.0, inner.end.y - 4.0)
+		var end := Vector2(inner.end.x - 3.0, inner.position.y + 4.0)
+		var head: Vector2 = start.lerp(end, smoothstep(0.0, 0.78, 1.0 - _light))
+		var tail: Vector2 = start.lerp(end, smoothstep(0.32, 1.0, 1.0 - _light))
+		var flare: float = sin(_light * PI)
+		var wing := Vector2(4.0, 4.0) * flare
+		draw_rect(inner, Color(GOLD, 0.27 * flare))
+		draw_colored_polygon(PackedVector2Array([tail, head + wing, head - wing]), Color(GOLD, 0.88 * flare))
+		draw_line(tail, head, Color(LIGHT, flare), 2.0)
 	_level(font, px, inner)
 	# The tag of what the last run gave it, inside its own corner: the tile over it keeps its level
 	# in view.

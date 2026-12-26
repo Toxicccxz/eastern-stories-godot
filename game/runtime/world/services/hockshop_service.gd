@@ -237,7 +237,7 @@ func request_confirmation() -> void:
 		return
 	var appraisal: HockshopValuationResult = quote(_selected_id)
 	if appraisal.outcome != HockshopValuationResult.Outcome.SELLABLE:
-		panel.feedback.text = HockshopPanel.valuation_text(appraisal)
+		panel.refuse_sale(HockshopPanel.valuation_text(appraisal))
 		refresh()
 		return
 	_pending = appraisal
@@ -271,13 +271,11 @@ func confirm_sale() -> void:
 	_pending_state.clear()
 	panel.end_sale()
 	if not panel.visible or not in_reach() or not unchanged:
-		panel.feedback.text = "位置或物品状态已变化，未执行卖断；请重新选择。"
+		panel.refuse_sale(tr("位置或物品状态已变化，未执行卖断；请重新选择。"))
 		refresh()
 		return
 	last_sell = HockshopSellService.sell(context(), map.session.food_collection(), map.session.liquid_collection(), map.session.item_id_allocator(), map.session.player_runtime().maximum_encumbrance, confirmed.item_id)
-	panel.feedback.text = HockshopPanel.sell_text(last_sell)
-	if last_sell.outcome == HockshopSellResult.Outcome.SOLD:
-		panel.mark_sold(confirmed.item_id)
+	panel.show_sale(last_sell)
 	refresh()
 
 

@@ -25,6 +25,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await tree.process_frame
 	await _test_layout(tree, session)
 	_test_page(session)
+	_test_changes(session)
 	session.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -196,9 +197,14 @@ func _test_layout(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(body.is_ancestor_of(sheet.condition) and sheet.condition.global_position.y > sheet.resource_bars[&"spirit"].global_position.y, "what ails one at the foot of 精气神")
 	_check(sheet.about.autowrap_mode == TextServer.AUTOWRAP_OFF and sheet.about.get_parent() == sheet.identity.get_parent().get_parent(), "gender and age on their own line under the name")
 	_check(sheet.portrait.position.y <= sheet.identity.get_parent().get_parent().size.y + CharacterSheet.GAP + 1.0, "the scroll starts right under the name band")
+	TestFeel.use()
 	for id: StringName in GiftStar.ORDER:
 		var cell := sheet.star.cells[id] as PairCell
 		_check(cell.size.x + 0.5 >= StatCell.text_width(cell), "%s: its name and number whole" % id)
+		ActionFeedback.within(cell, 1, cell.gap)
+		var mark := ActionFeedback.of(cell)
+		_check(mark != null and cell.gap().size.x >= mark._width, "%s: room to show +1 on a full page (%s)" % [id, cell.gap()])
+	TestFeel.restore()
 	# The name: its size is the page's to set (the menu's layout takes a size override it did not
 	# see at first off again); a long one is written smaller, the title under it; one no size
 	# holds is cut short and whole in its hint.
@@ -315,6 +321,68 @@ func _test_page(session: WorldSessionController) -> void:
 	state.milestones.merge(kept)
 	# Never in the tree: freed here, or its controls and fonts leak at exit.
 	sheet.free()
+
+
+func _test_changes(session: WorldSessionController) -> void:
+	var ui := session.shared_ui()
+	var sheet := ui.character_sheet
+	var state := session.player_runtime().state
+	var xp := sheet.cells[&"combat_experience"]
+	TestFeel.use()
+	sheet.remember(session.player_runtime(), session)
+	ui.menu.open(GameMenu.Tab.CHARACTER)
+	sheet._process(1.0)
+	_check(ActionFeedback.of(xp) == null and ActionFeedback.of(sheet.potential_cap) == null, "no old rewards on entry")
+	ui.menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
+	state.progression.combat_experience += 18
+	state.progression.potential_spent += 6
+	state.attributes.strength += 1
+	ui.panels.refresh_character()
+	_check(ActionFeedback.of(xp) == null, "a hidden refresh consumes nothing")
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	sheet._process(PadSupport.REPEAT_SECONDS)
+	_check(ActionFeedback.of(xp) == null, "no flash in passing")
+	ui.menu.show_tab(GameMenu.Tab.INVENTORY)
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	sheet._process(MenuMotion.SETTLE_SECONDS + 0.01)
+	var gain := ActionFeedback.of(xp)
+	var spent := ActionFeedback.of(sheet.potential_cap)
+	var gift := ActionFeedback.of(sheet.cells[&"strength"])
+	_check(gain != null and gain.amount == 18 and gift != null and gift.amount == 1, "only the changed experience and gift light up")
+	_check(spent != null and spent.amount == -6 and ActionFeedback.of(sheet.cells[&"potential"]) == null, "spent potential belongs to the available line")
+	if gain != null:
+		gain._process(0.12)
+		ui.panels.refresh_character()
+		_check(gain._age == 0.12 and gain.amount == 18, "refresh does not restart the stroke")
+		state.progression.combat_experience += 7
+		ui.panels.refresh_character()
+		_check(ActionFeedback.of(xp) == gain and gain.amount == 25, "quick gains share one number")
+		state.progression.combat_experience -= 2
+		ui.panels.refresh_character()
+		_check(gain.amount == -2, "a reversal replaces the previous gain")
+		gain._process(ActionFeedback.LIFE)
+		_check(ActionFeedback.of(xp) == null, "settled marks stop processing")
+	ui.menu.close()
+	_check(ActionFeedback.of(sheet.potential_cap) == null, "closing clears the tags")
+	ui.menu.open(GameMenu.Tab.CHARACTER)
+	sheet._process(1.0)
+	_check(ActionFeedback.of(sheet.potential_cap) == null, "reopening never reports the same cost")
+	ui.menu.close()
+	var bar := ui.player_vitality.get_node("Stroke") as VitalBar
+	bar.show_track(90, 100, 100)
+	bar.show_track(60, 100, 100, true)
+	_check(is_equal_approx(bar._from, 0.9) and bar.current == 60 and bar.is_processing(), "the HUD leaves ink where the loss was, with the new value already in place")
+	bar._process(0.10)
+	bar.show_track(70, 100, 100, true)
+	_check(is_equal_approx(bar._from, 0.6), "recovery starts at the actual value, not the old damage")
+	bar.show_track(70, 120, 120, true)
+	_check(not bar.is_processing(), "a scale change does not look like damage")
+	TestFeel.restore()
+	state.progression.potential_spent += 1
+	ui.menu.open(GameMenu.Tab.CHARACTER)
+	bar.show_track(80, 120, 120, true)
+	_check(not bar.is_processing() and ActionFeedback.of(sheet.potential_cap) == null, "still menus show the right values without marks")
+	ui.menu.close()
 
 
 func _check(condition: bool, message: String) -> void:
