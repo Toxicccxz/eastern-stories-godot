@@ -14,6 +14,7 @@ var _veil: Control
 var _petals: Control
 var _time: float = 0
 var _rest: float
+var unrolled: float = 1.0
 
 
 func _init() -> void:
@@ -80,6 +81,12 @@ func _shift(offset: float) -> void:
 	_picture.position.x = _rest + offset
 
 
+func unfold(progress: float) -> void:
+	unrolled = progress
+	if _picture.visible:
+		queue_redraw()
+
+
 func _animate_if_visible() -> void:
 	set_process(_picture.visible and is_visible_in_tree())
 
@@ -109,6 +116,26 @@ func _draw() -> void:
 	for n: int in 5:
 		var point := centre + Vector2.from_angle(0.60 + n * 0.15) * (118 + 10 * sin(n * 5.0)) * factor
 		draw_circle(point, (1 + n % 3) * factor, Color("6b4a2f79"))
+	if unrolled < 1.0:
+		_gild(centre, factor)
+
+
+## Trace the ink ring with two tapering strokes. Keep the original picture visible
+## throughout, even when the reader changes their mind halfway through the turn.
+func _gild(centre: Vector2, factor: float) -> void:
+	var sweep := 1.0 - pow(1.0 - unrolled, 2)
+	var fade := 1.0 - smoothstep(0.54, 1.0, unrolled)
+	for side: int in 2:
+		var start := 0.66 + PI * side
+		var end := start + PI * sweep
+		for band: int in 5:
+			var radius := (107 + band * 4) * factor
+			var ink := Color("de8a24") if band != 3 else Color("fff6b3")
+			draw_arc(centre, radius, start, lerpf(start, end, 1 - absf(band - 2.0) * 0.07), 42, Color(ink, fade * 0.86), 4 * factor, true)
+		for dot: int in 9:
+			var angle := end - dot * 0.095 * sweep
+			var point := centre + Vector2.from_angle(angle) * (116 + sin(dot * 4.0) * 17) * factor
+			Ink.diamond(self, point, (6 - dot * 0.54) * factor, Color("fff4a9", fade))
 
 
 func _emblem(c: Control) -> void:

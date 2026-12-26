@@ -57,6 +57,11 @@ var _chosen: StringName = &""
 var _signature: String = "-"
 var _opened: float = 100.0
 var _picked: float = 100.0
+## Only the sentences and membership seen on this journey count as dealings. A new
+## portrait or a different translation can rebuild the page without changing either.
+var _last: Dictionary[StringName, House] = {}
+var _remembered: bool = false
+var _read_in: float = 0.0
 ## Where each layer's plaque stands on the beam: [layer, x].
 var _plaques: Array = []
 var _paper_top: float = 0.0
@@ -97,17 +102,25 @@ func _notification(what: int) -> void:
 			if is_visible_in_tree():
 				play_open()
 			else:
-				set_process(false)
+				_still()
 				_settle_paper()
 
 
-## `test`: a condition -> whether it holds for the player now
-## (WorldSessionController.quest_condition_test()); none, no banners. `state`: the player's
-## (whom they have met: the faces); none, crests alone.
-func fill(test: Callable, state: CharacterState = null) -> void:
-	var met: Dictionary[String, bool] = _met(state)
+## At the start of a journey, including a loaded one. Read no pictures and build no controls.
+func remember(test: Callable, state: CharacterState) -> void:
+	if state != null and test.is_valid():
+		_keep(_read(test))
+
+
+func _keep(houses: Array[House]) -> void:
+	_last.clear()
+	for house: House in houses:
+		_last[house.faction.faction_id] = house
+	_remembered = true
+
+
+func _read(test: Callable) -> Array[House]:
 	var houses: Array[House] = []
-	var signed: PackedStringArray = [TranslationServer.get_locale()]
 	for faction: FactionDefinition in GameContent.catalog().factions():
 		var lines: Array[String] = faction.shown(test)
 		if lines.is_empty():
@@ -116,21 +129,51 @@ func fill(test: Callable, state: CharacterState = null) -> void:
 		house.faction = faction
 		house.lines = lines
 		house.member = faction.member(test)
+		houses.append(house)
+	return houses
+
+
+## `test`: a condition -> whether it holds for the player now
+## (WorldSessionController.quest_condition_test()); none, no banners. `state`: the player's
+## (whom they have met: the faces); none, crests alone.
+func fill(test: Callable, state: CharacterState = null) -> void:
+	var met: Dictionary[String, bool] = _met(state)
+	var houses: Array[House] = _read(test)
+	var signed: PackedStringArray = [TranslationServer.get_locale()]
+	for house: House in houses:
+		var faction: FactionDefinition = house.faction
 		if not faction.face.is_empty() and met.has(faction.face):
 			house.face = PersonPortraits.bust(faction.face)
-		houses.append(house)
-		signed.append("%s|%s|%s|%s" % [faction.faction_id, house.member, house.face != null, "|".join(lines)])
+		signed.append("%s|%s|%s|%s" % [faction.faction_id, house.member, house.face != null, "|".join(house.lines)])
 	var signature: String = "\n".join(signed)
 	if signature == _signature:
 		return
 	_signature = signature
 	_houses = houses
 	_rebuild()
+	_mark_changes()
+
+
+## A quick pass through this tab leaves its news for the next visit. Wait until the
+## player has stayed and the cloth has come down before counting it as seen.
+func _mark_changes() -> void:
+	if not is_visible_in_tree() or _signature == "-":
+		return
+	if not _remembered or not _moving():
+		_keep(_houses)
+		return
+	_read_in = MenuMotion.SETTLE_SECONDS
+	for index: int in _houses.size():
+		var house: House = _houses[index]
+		var old: House = _last.get(house.faction.faction_id)
+		if old == null or old.member != house.member or old.lines != house.lines:
+			banners[index].stitch = 0.0
 
 
 ## The page is shown: the banners come down one after the other (about 0.9 s for seven, 1.2 s for all twelve),
 ## then sway a little for as long as the page is up.
 func play_open() -> void:
+	_mark_changes()
 	if not _moving() or not is_visible_in_tree():
 		_still()
 		return
@@ -208,9 +251,11 @@ func _moving() -> bool:
 
 func _still() -> void:
 	set_process(false)
+	_read_in = 0.0
 	for item: StandingBanner in banners:
 		item.unrolled = 1.0
 		item.swing = 0.0
+		item.stitch = 1.0
 
 
 func _house(id: StringName) -> House:
@@ -286,6 +331,8 @@ func _show_chosen(moving: bool) -> void:
 		banners[index].lit = _houses[index] == house
 	if house == null:
 		return
+	if banner(_chosen).stitch < 1.0:
+		moving = false # Read the changed verdict at once. The motion is on its banner.
 	verdict.show_house(house.faction, house.lines, house.face, house.member, moving)
 	if moving and is_inside_tree():
 		verdict.position.y = _paper_top + RISE
@@ -299,11 +346,17 @@ func _process(delta: float) -> void:
 	var step: float = minf(delta, 0.05)
 	_opened += step
 	_picked += step
+	if _read_in > 0.0 and _opened >= OPEN_FIRST + OPEN_STEP * (banners.size() - 1) + OPEN:
+		_read_in = maxf(0.0, _read_in - step)
+		if _read_in == 0.0:
+			_keep(_houses)
 	for index: int in banners.size():
 		var item: StandingBanner = banners[index]
 		item.unrolled = ease(clampf((_opened - OPEN_FIRST - index * OPEN_STEP) / OPEN, 0.0, 1.0), 0.35)
 		var swing: float = sin(_opened * 1.1 + index * 0.9) * 0.012
-		if item.lit:
+		if item.stitch < 1.0 and _read_in == 0.0:
+			swing += item.flutter(step)
+		elif item.lit:
 			swing += sin(_picked * 9.0) * exp(-_picked * 3.0) * 0.07
 		item.swing = swing
 
