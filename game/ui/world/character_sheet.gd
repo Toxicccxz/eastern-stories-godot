@@ -15,6 +15,9 @@ const NAME_INSET := Vector2(15, 6)
 ## The groove of a bar that is no 精气神, on the page's paper.
 const WASH := Color("cdb185")
 
+## What ails one, beside its pictures: folded beyond this width.
+const AILS_MOST: float = 230.0
+
 ## Under this width the page stacks and scrolls.
 const COMPACT_WIDTH: float = 900.0
 const GAP: float = 14.0
@@ -259,8 +262,8 @@ func _build_body() -> void:
 	condition_signs = ConditionSigns.new()
 	ails.add_child(condition_signs)
 	condition = _line(ails, "Condition")
-	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ails.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+	condition.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 
 
 ## 修为: each number a pair, its name at the left and its value at the right; what one may still
@@ -365,6 +368,8 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
+	# As wide as its words; a long list folds rather than widen the well.
+	condition.custom_minimum_size.x = minf(AILS_MOST, ceilf(condition.get_theme_font(&"font").get_string_size(condition.text, HORIZONTAL_ALIGNMENT_LEFT, -1, condition.get_theme_font_size(&"font_size")).x) + 1.0)
 	condition_signs.show_conditions(conditions)
 	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.BROWN)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
