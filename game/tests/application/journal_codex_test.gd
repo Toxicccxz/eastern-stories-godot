@@ -17,6 +17,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_journal_data()
 	_test_directory_heading()
 	await _test_menu_pages(tree)
+	_test_discoveries(tree)
 	await _test_ask_and_continue(tree)
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
 
@@ -181,6 +182,7 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	var codex: CodexPage = ui.codex_page
 	_check(codex.is_visible_in_tree() and codex.current_section() == CodexContent.Section.LORE and codex.entry_buttons.size() == GameContent.catalog().codex_topics().size() and codex.entry_list.get_node_or_null("Group0") != null, "百科 opens on 江湖常识: %d" % codex.entry_buttons.size())
 	_check(codex._turn == null and codex.scale == Vector2.ONE and codex.article_scroll.modulate.a == 1.0, "switching tabs shows an open book immediately")
+	_check(codex._chapters[CodexContent.Section.ITEMS].fresh.has("es2:u/cloud/npc/obj/letter"), "a letter found before ever opening the book already has a bookmark")
 	ui.menu.show_tab(GameMenu.Tab.JOURNAL)
 	_check(ui.quest_page._turn.tween == null and ui.quest_page.focus_target().modulate.a == 1.0 and ui.quest_page.road.struck == 1.0, "returning to the journal skips the opening on both leaves")
 	ui.menu.show_tab(GameMenu.Tab.CODEX)
@@ -278,6 +280,61 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	ui.menu.close()
 	session.queue_free()
 	await tree.process_frame
+
+
+func _test_discoveries(tree: SceneTree) -> void:
+	const PEOPLE := CodexContent.Section.PEOPLE
+	const ARTS := CodexContent.Section.ARTS
+	const SCHOOL := "moves/fonxansword"
+	var state := CharacterState.new()
+	var old := "green.npc.oldman2"
+	var head := String(GameContent.catalog().family(&"family.fonxan").head_id)
+	state.seen_npcs[old] = 1
+	var actions := GameContent.catalog().skill(&"fonxansword").action_set().actions()
+	MoveRecognition.note(state, actions[0].action_id)
+	var page := CodexPage.new()
+	page.size = Vector2(1164, 544)
+	tree.root.add_child(page)
+	page.remember(state)
+	TestFeel.use()
+	page.fill(state)
+	for chapter: CodexPage.Chapter in page._chapters:
+		_check(chapter.fresh.is_empty(), "loading a character marks no old entries")
+	state.seen_npcs[head] = 2
+	page.fill(state)
+	page.show_section(PEOPLE)
+	var people := page._chapters[PEOPLE]
+	_check(people.fresh.keys() == [head] and page._unroll == null, "only the new acquaintance has a bookmark")
+	page.open_entry(head)
+	page._unroll.custom_step(PadSupport.REPEAT_SECONDS)
+	page.open_entry(old)
+	_check(people.fresh.has(head) and page._unroll == null, "skimming a portrait leaves it unread")
+	page.open_entry(head)
+	page.hide()
+	_check(people.fresh.has(head) and page._unroll == null, "turning away before the mark leaves it unread")
+	page.show()
+	page.fill(state)
+	page._unroll.custom_step(MenuMotion.SETTLE_SECONDS + 0.20)
+	_check(people.fresh.is_empty() and page.illustration.unrolled > 0 and page.illustration.unrolled < 1 and page.article_scroll.scroll_vertical == 0, "the scroll opens once, staying at the top of the article")
+	page.open_entry(old)
+	page.open_entry(head)
+	_check(page._unroll == null and page.illustration.unrolled == 1, "moving on finishes the picture and returning does not replay it")
+	for count: int in GameContent.catalog().pacing().decision_rules().recognise_after - 1:
+		MoveRecognition.note(state, actions[0].action_id)
+	MoveRecognition.note(state, actions[2].action_id)
+	page.show_section(ARTS)
+	page.open_entry(SCHOOL)
+	page._unroll.custom_step(MenuMotion.SETTLE_SECONDS + 0.02)
+	_check(page.moves.is_coming(actions[0].action_id) and not page.moves.is_coming(actions[2].action_id) and not page.moves.pieces[1].read, "only the newly understood move is stamped, its unread neighbour stays grey")
+	MoveRecognition.note(state, actions[0].action_id)
+	page.fill(state)
+	_check(page._unroll == null and page._chapters[ARTS].fresh.is_empty(), "watching a known move again does not mark it new")
+	TestFeel.restore()
+	state.skills.set_raw_level(&"sword", 1)
+	page.fill(state)
+	page.open_entry("sword")
+	_check(not page._chapters[ARTS].fresh.has("sword") and page._unroll == null, "motion off acknowledges the entry without an animation")
+	page.free()
 
 
 ## 打听 through the real ask: an answer is recorded, an NPC out cold records nothing; the

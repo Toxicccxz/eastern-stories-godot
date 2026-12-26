@@ -29,6 +29,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var state: CharacterState = _walked()
 	await _test_under_way(tree, page, state)
 	_test_browsing(page)
+	_test_progress(host)
+	await _test_scrolled_note(tree, host)
 	await _test_over(tree, page, state)
 	await _test_road(tree, page, state)
 	_test_rows_of_their_own(page, state)
@@ -142,6 +144,136 @@ func _test_browsing(page: QuestPage) -> void:
 	page.choose(second)
 	_check(page._turn.tween == null and page.road.struck == 1.0, "with menu motion off, a new selection needs no finishing stroke")
 	page.choose(first)
+
+
+## Drive the book's pen without sleeping. A loaded history and ordinary browsing
+## are quiet; different quests and a journal chain can all change between visits.
+func _test_progress(host: Control) -> void:
+	var page := QuestPage.new()
+	var state := _walked()
+	var chapter := GameContent.catalog().story_quest(UNDER_WAY)
+	var yard := GameContent.catalog().story_quest(JUST_BEGUN)
+	var main := "quest:%s" % UNDER_WAY
+	var side := "quest:%s" % JUST_BEGUN
+	page.see_on_map = func(_target: StoryQuestDefinition.Target) -> void: pass
+	page.point_the_way = func(target: StoryQuestDefinition.Target) -> void:
+		if target == null:
+			MapAtlas.point_to(state, &"")
+		else:
+			MapAtlas.point_to(state, target.map_id, target.zone_id)
+	host.add_child(page)
+	TestFeel.use()
+	page.remember(state)
+	page.fill(state, "", "")
+	page.choose(side)
+	_check(not page.is_processing() and page._notes.is_empty() and page._circled.is_empty(), "no marks on old records or a different selection")
+	var way := page.detail.find_child("PointTheWay", true, false) as Button
+	_check(way != null, "the side quest has a choice of direction")
+	if way != null:
+		var see := page.detail.find_child("SeeOnMap", true, false) as Button
+		way.pressed.emit()
+		page._write(0.32)
+		var block := page.detail.get_node("Next") as QuestPage.NextBlock
+		_check(page._circled == side and block.circle > 0.0 and page._notes.is_empty(), "only the objective the marker now leads to gets a loop")
+		way.pressed.emit()
+		page._write(0.32)
+		_check(block.circle == 0.0 and (page.row(main) as QuestPage.IndexRow).circle > 0.0 and page.chosen() == side, "taking it back marks the automatic destination without moving the selection")
+		page.fill(state, "", "")
+		_check(see != null and see == page.detail.find_child("SeeOnMap", true, false), "after setting and cancelling the waypoint the map link still owns its return focus")
+	page.hide()
+	_check(not page.is_processing() and page._circled.is_empty(), "closing during a loop stops the pen")
+	page.show()
+	page.fill(state, "", "")
+	if way != null and way.is_inside_tree():
+		way.pressed.emit()
+		page._write(PadSupport.REPEAT_SECONDS)
+		page.hide()
+		_check(not page.is_processing() and page._circled == side, "a quick pass keeps the pending direction")
+		MapAtlas.point_to(state, &"")
+		page.show()
+		page.fill(state, "", "")
+		page._write(0.32)
+		_check(page._circled == main and (page.row(side) as QuestPage.IndexRow).circle == 0.0, "a changed destination replaces the pending one before the pen lands")
+		page.hide()
+	_write(state, _step_key(chapter, chapter.steps[2]))
+	for step: StoryQuestDefinition.Step in yard.steps:
+		_write(state, _step_key(yard, step))
+	_write(state, StoryQuestLog.key_done(yard))
+	state.journal["school.word/rain"] = 1
+	page.fill(state, "", "")
+	page.show()
+	page.fill(state, "", "")
+	page.play_open()
+	page._write(PadSupport.REPEAT_SECONDS)
+	page.hide()
+	_check(not page.is_processing() and page._notes.has(main) and page._circled == main, "skipping across the tab consumes neither record nor target")
+	page.show()
+	page.fill(state, "", "")
+	page._write(0.4)
+	var current := page.row(main) as QuestPage.IndexRow
+	_check(current.ink > 0.0 and current.circle > 0.0 and page.chosen() == main, "a hidden refresh preserves the new record and tracked step for the opening")
+	_check((page.section_tab(QuestPage.CLOSED) as QuestPage.SectionTab).ink > 0.0 and (page.section_tab(QuestPage.STORIES) as QuestPage.SectionTab).ink > 0.0, "a completion and a new story mark their own sections")
+	var ink := current.ink
+	page.fill(state, "", "来信")
+	_check(is_equal_approx((page.row(main) as QuestPage.IndexRow).ink, ink), "rebuilding during a stroke keeps its progress")
+	page._write(1.0)
+	page.hide()
+	page.show()
+	page.fill(state, "", "")
+	_check(not page.is_processing() and page._notes.has(side) and page._notes.has("chain:school.word"), "the tab strokes are finished but unseen rows wait across a closed menu")
+	page.choose(side)
+	page._write(0.36)
+	var completed := page.row(side) as QuestPage.IndexRow
+	_check(completed.item.view.done and completed.ink > 0.0 and (page.row("quest:%s" % DONE) as QuestPage.IndexRow).ink == 0.0, "only the newly completed row gets the check mark")
+	page._write(1.0)
+	page.choose(main)
+	page.fill(state, "", "")
+	_check(not page.is_processing(), "the same records do not restart the stroke")
+	page.choose("chain:school.word")
+	page._write(0.35)
+	_check((page.row("chain:school.word") as QuestPage.IndexRow).ink > 0.0, "the new story waits for its section")
+	page.hide()
+	page.show()
+	page.fill(state, "", "")
+	_check(not page.is_processing() and page._notes.is_empty(), "an interrupted mark stays finished on return")
+	_write(state, _step_key(chapter, chapter.steps[3]))
+	page.fill(state, "", "")
+	page.hide()
+	TestFeel.restore()
+	page.show()
+	page.fill(state, "", "")
+	_check(not page.is_processing() and page._notes.is_empty() and page._circled.is_empty(), "menu motion off presents the new step without strokes")
+	page.free()
+
+
+func _test_scrolled_note(tree: SceneTree, host: Control) -> void:
+	var page := QuestPage.new()
+	var state := _walked()
+	var chapter := GameContent.catalog().story_quest(UNDER_WAY)
+	var key := "quest:%s" % UNDER_WAY
+	page.size = SMALL_PAGE
+	host.add_child(page)
+	page.remember(state)
+	TestFeel.use()
+	_write(state, _step_key(chapter, chapter.steps[2]))
+	page.fill(state, "", "")
+	page.choose("quest:%s" % JUST_BEGUN)
+	# TEST-ONLY: enough distance between the two entries for only one to fit.
+	page.index.add_spacer(false).custom_minimum_size.y = SMALL_PAGE.y * 2
+	page.index.move_child(page.index.get_child(-1), 1)
+	for frame: int in 3:
+		await tree.process_frame
+	page._index_scroll.scroll_vertical = 1000
+	await tree.process_frame
+	page._write(1.0)
+	_check(not page.is_processing() and page._notes.has(key) and page._circled == key, "an offscreen record and destination wait without polling")
+	page._index_scroll.scroll_vertical = 0
+	await tree.process_frame
+	page._write(0.32)
+	var row := page.row(key) as QuestPage.IndexRow
+	_check(row.ink > 0.0 and row.circle > 0.0, "scrolling the new record into sight starts both strokes")
+	TestFeel.restore()
+	page.free()
 
 
 func _test_over(tree: SceneTree, page: QuestPage, state: CharacterState) -> void:

@@ -516,8 +516,10 @@ func _notification(what: int) -> void:
 			_viewport.gui_focus_changed.disconnect(_on_focus_changed)
 		_viewport = null
 	elif what == NOTIFICATION_TRANSLATION_CHANGED and card_title != null:
+		chart_view.clear_effects()
 		_headings()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and not is_visible_in_tree():
+		chart_view.clear_effects()
 		if drift_panel.visible:
 			end_drift()
 		# The page opens on the tree again.
@@ -915,6 +917,8 @@ func step_back() -> void:
 func _lay_out() -> void:
 	var sheet: bool = sheet_open()
 	var both: bool = not _compact or drift_panel.visible
+	if sheet and _tree_well.visible:
+		chart_view.clear_effects()
 	_tree_well.visible = both or not sheet
 	card.visible = both or sheet
 	_card_rows.vertical = not sheet
@@ -1607,7 +1611,7 @@ func _celebrate_rises() -> void:
 			continue
 		var before: int = _levels.get(item.key, -1)
 		_levels[item.key] = item.level
-		if first or before < 0 or item.level <= before or not is_visible_in_tree():
+		if first or before < 0 or item.level <= before or not chart_view.is_visible_in_tree():
 			continue
 		chart_view.celebrate(item.key, item.level, item.kind != MartialChart.Kind.CAP)
 
@@ -1690,15 +1694,21 @@ func _act(action: String) -> void:
 	var kind: String = action.get_slice(":", 0)
 	# What follows the kind; an item instance ID may itself contain colons.
 	var subject: String = action.substr(kind.length() + 1)
+	var activated: StringName = &""
 	_last_lines = null
 	# The card stays on what was acted on (a button pressed by a key the card did not show).
 	if _action_entry.has(action):
 		chosen = _action_entry[action]
 	match kind:
 		"enable":
-			arts.enable(StringName(subject.get_slice(":", 0)), StringName(subject.get_slice(":", 1)))
+			var use_id: StringName = StringName(subject.get_slice(":", 0))
+			var skills: CharacterSkillState = _session.player_runtime().state.skills
+			var previous: StringName = skills.mapped_skill(use_id)
+			if arts.enable(use_id, StringName(subject.get_slice(":", 1))) and skills.mapped_skill(use_id) != previous:
+				activated = use_id
 		"disable":
-			arts.disable(StringName(subject))
+			if arts.disable(StringName(subject)):
+				chart_view.stop_activation()
 		"exert":
 			arts.exert(StringName(subject))
 		"conjure":
@@ -1713,6 +1723,10 @@ func _act(action: String) -> void:
 				_study_lines = arts.last_lines
 	refresh()
 	_refocus(action)
+	# The button, chart and mapping are now the ones the player has after enable.c.
+	if activated != &"" and is_visible_in_tree() and not MenuMotion.switching(self):
+		var mapped: StringName = _session.player_runtime().state.skills.mapped_skill(activated)
+		chart_view.activate("skill:%s" % mapped, "skill:%s" % activated, buttons.get("disable:%s" % activated))
 
 
 ## After a rebuild the pressed button may be gone (激发 becomes 停用): focus the same

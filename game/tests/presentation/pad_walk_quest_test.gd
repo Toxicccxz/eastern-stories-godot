@@ -50,6 +50,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_road(tree, hud, at)
 		await _test_finished(tree, hud, at)
 		await _test_back_from_map(tree, hud, at)
+		await _test_back_after_waypoint(tree, hud, at)
 		await _test_switch_from_see(tree, hud, at)
 		hud.menu.dismiss()
 		await _frames(tree, 2)
@@ -269,6 +270,21 @@ func _test_back_from_map(tree: SceneTree, hud: SharedGameplayUI, at: String) -> 
 	_unhandled.clear()
 	await _press(tree, JOY_BUTTON_B)
 	_check(menu.current_tab() == GameMenu.Tab.MAP and _unhandled == [&"ui_cancel"], "%s: after another tab, B on the 地图 is the shell's (tab %d): %s" % [at, menu.current_tab(), _unhandled])
+
+
+func _test_back_after_waypoint(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
+	var page := await _open(tree, hud, "quest:%s" % JUST_BEGUN)
+	var way := page.detail.find_child("PointTheWay", true, false) as Button
+	_check(way != null, "%s: the side quest offers a waypoint" % at)
+	if way == null:
+		return
+	way.pressed.emit()
+	way.pressed.emit()
+	var see := _see(page)
+	FocusNav.give(see)
+	await _press(tree, JOY_BUTTON_A)
+	await _press(tree, JOY_BUTTON_B)
+	_check(hud.menu.current_tab() == GameMenu.Tab.JOURNAL and is_instance_valid(see) and see.has_focus(), "%s: setting and taking back a waypoint preserves the map link on return" % at)
 
 
 ## QM3: LB / RB with the focus on 在地图上看 is no press of it (RB opens the 地图 too): B on
