@@ -369,6 +369,8 @@ func _check_chart(ui: TeacherPanel, wrong: Array[String]) -> void:
 				wrong.append("%s off the chart or repeated" % id)
 			if not face.encloses(slip.get_rect()) or not face.encloses(view.figure_rect) or slip.get_rect().intersects(view.figure_rect):
 				wrong.append("%s: name %s and figure %s in %s" % [id, slip.get_rect(), view.figure_rect, view.size])
+			if view.lesson_rect.has_area() and (not face.encloses(view.lesson_rect) or slip.get_rect().intersects(view.lesson_rect) or view.lesson_rect.end.x >= view.figure_rect.position.x):
+				wrong.append("%s: lesson label %s collides with the name or price in %s" % [id, view.lesson_rect, view.size])
 			if view.figure.is_empty() or slip.entry.level != view.tile.level or not slip.label_text().begins_with(TranslationServer.translate(view.tile.skill.display_name)):
 				wrong.append("%s: wrong name, level or missing figure" % id)
 			if ui.picked == id and (not view.picked or _seen(view, ui.chart_scroll) <= 0.99):

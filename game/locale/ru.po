@@ -59972,11 +59972,23 @@ msgstr "Мало Потенциала"
 msgid "师授"
 msgstr "Урок наставника"
 
-msgid "入门 %d 潜能"
-msgstr "Азы %d пот."
+#~ msgid "入门 %d 潜能"
+#~ msgstr "Азы %d пот."
 
-msgid "师授 %d 潜能"
-msgstr "Урок %d пот."
+#~ msgid "师授 %d 潜能"
+#~ msgstr "Урок %d пот."
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "Азы"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "Урок"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "%d пот."
 
 msgid "{skill} 未学"
 msgstr "{skill} · Не изучено"

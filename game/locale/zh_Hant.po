@@ -55586,11 +55586,23 @@ msgstr "潛能不足"
 msgid "师授"
 msgstr "師授"
 
-msgid "入门 %d 潜能"
-msgstr "入門 %d 潛能"
+#~ msgid "入门 %d 潜能"
+#~ msgstr "入門 %d 潛能"
 
-msgid "师授 %d 潜能"
-msgstr "師授 %d 潛能"
+#~ msgid "师授 %d 潜能"
+#~ msgstr "師授 %d 潛能"
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "入門"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "師授"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "%d 潛能"
 
 msgid "{skill} 未学"
 msgstr "{skill} 未學"

@@ -55276,11 +55276,23 @@ msgstr "潜在力不足"
 msgid "师授"
 msgstr "師父の教え"
 
-msgid "入门 %d 潜能"
-msgstr "入門 潜在力%d"
+#~ msgid "入门 %d 潜能"
+#~ msgstr "入門 潜在力%d"
 
-msgid "师授 %d 潜能"
-msgstr "師父 潜在力%d"
+#~ msgid "师授 %d 潜能"
+#~ msgstr "師父 潜在力%d"
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "入門"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "師父"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "潜在力%d"
 
 msgid "{skill} 未学"
 msgstr "{skill} 未習得"
