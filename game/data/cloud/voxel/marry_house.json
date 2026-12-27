@@ -1,45 +1,28 @@
 {
   "note": "marry_room.c: a pair of places at the ceremony table, petals caught at the edge of the runner and a red silk canopy under the eaves.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.8,
   "detailed_people": true,
   "wall_height": 4.48,
-  "palette": {
-    "wall": "d7b994",
-    "beam": "622e25",
-    "footing": ["3d2d2f", "603d36", "7a493e", "7b5343", "996949"],
-    "wall_cap": "653529",
-    "wood_stain": {"tone": "673b2c", "strength": 0.39},
-    "floor_wear": {"floor_wood": "96684a"}
-  },
+  "palette": {"wall": "d8b390", "beam": "6c291f", "footing": ["412124", "713027", "943628", "8c4635", "b67445"]},
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["684333", "936046", "b88c64"]}
+    "floor_wood": {"style": "planks", "colors": ["733f2c", "77412a", "6c3326", "7e452f", "835038"]}
   },
   "wall_looks": [
-    {"rect": [-352, -240, 336, -178], "style": "boards", "colors": ["5c2c2a", "6b312d", "71372c"]},
-    {"rect": [-352, -178, 336, 240], "style": "plaster", "wall": "d7b994"}
+    {"rect": [-352, -240, 336, -178], "style": "boards", "colors": ["562021", "702827", "7a3224"]},
+    {"rect": [-352, -178, 336, 240], "style": "plaster", "wall": "d7b894"}
   ],
   "light": {
     "sky": {"dawn": "c89578", "day": "c19978", "dusk": "ae674f"},
-    "ambient": {"dawn": "c4b6ae", "day": "d2cdbe", "dusk": "d3ab96", "night": "acaec9", "midnight": "8790b5"},
-    "ambient_energy": {"dawn": 0.456, "day": 0.501, "dusk": 0.449, "night": 0.416, "midnight": 0.341},
-    "sun": {"dawn": "ffd2a1", "day": "ffe5c3", "dusk": "ffac76", "night": "bdbbda", "midnight": "98a6cb"},
-    "sun_energy": {"dawn": 0.476, "day": 0.553, "dusk": 0.437, "night": 0.185, "midnight": 0.137},
+    "ambient": ["dacaba", "9d8da6"],
+    "ambient_energy": [0.54, 0.42],
+    "sun": ["ffdda9", "b493c1"],
+    "sun_energy": [0.66, 0.23],
     "sun_angle": {"dawn": [-27, 58], "day": [-40, -53], "dusk": [-24, 62], "night": [-38, 54]},
-    "window_glow": 1,
-    "lamp_glow": 1,
-    "carried": {"color": "ffd79e", "range": 4.35, "day": 0, "night": 0.438},
-    "bloom": {"intensity": 0.65, "strength": 0.97, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.93, 1.93],
-      "paper": [0.054, 1.12, 0.265],
-      "specular": 0.14,
-      "window": {"colors": ["ffebc9", "c3cae0"], "energy": [1.49, 1.02]},
-      "lantern": {"scale": [0.15, 0.88], "range": [4.519, 5.38]},
-      "warm": {"scale": [0.54, 0.94]}
-    }
+    "window_glow": 1.12,
+    "lamp_glow": 1.15,
+    "carried": {"color": "ffb457", "range": 4.35, "day": 0.045, "night": 0.4}
   },
   "life": {
     "cloud.marry_room": {"hangings": ["couplet", "new_year_print", "wall_scroll:calligraphy"], "hang": 0.12, "ambience": [{"kind": "moths", "max": 1}]}
@@ -47,18 +30,18 @@
   "props": [
     {"kind": "sign", "at": [-16, -204], "size": [68, 16], "wall_mounted": true, "text": "囍", "height": 2.57, "tall": 1.41, "board": "ad1d17", "letters": "ffd886:glow", "pixel_size": 0.019, "frame": "c98842"},
     {"kind": "sign", "at": [-213, -204], "size": [134, 16], "wall_mounted": true, "text": "缔结或解除婚约", "height": 2.3, "tall": 0.78, "board": "221919", "letters": "f0cb74", "pixel_size": 0.008, "wrap": true},
-    {"kind": "silk_curtain", "at": [-87, -202], "size": [37, 16], "wall_mounted": true, "colors": ["cc3621", "9e271a", "b2311d", "ce4c2d"], "height": 3.06, "rod": "a26545"},
-    {"kind": "silk_curtain", "at": [54, -202], "size": [37, 16], "wall_mounted": true, "colors": ["cc3621", "9e271a", "b2311d", "ce4c2d"], "height": 3.06, "rod": "a26545"},
+    {"kind": "silk_curtain", "at": [-87, -202], "size": [37, 16], "wall_mounted": true, "colors": ["d5351f", "9d2317", "b62f1b", "d8502e"], "height": 3.06, "rod": "a26545"},
+    {"kind": "silk_curtain", "at": [54, -202], "size": [37, 16], "wall_mounted": true, "colors": ["d5351f", "9d2317", "b62f1b", "d8502e"], "height": 3.06, "rod": "a26545"},
     {"kind": "window", "at": [168, -204], "size": [128, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [168, -200], "size": [108, 100], "height": 2.82, "soft": true, "rays": 4, "color": "ffdfa6", "day": 1.09, "night": 0.085, "range": 4.82, "haze": [0.035, 0.009], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["ffe8bf", "c3cae0"]}},
+    {"kind": "light_shaft", "at": [168, -200], "size": [108, 100], "height": 2.82, "soft": true, "rays": 4, "color": "ffdfa6", "day": 1.09, "night": 0.085, "range": 4.82, "haze": [0.054, 0.009], "floor_patch": false},
     {"kind": "window", "at": [-316, -36], "size": [99, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "lantern_string", "at": [-300, -60], "points": [[-300, -60, 3.83], [-17, -168, 4.24], [284, -60, 3.8]], "paper": "c82a1a:glow", "silk": true, "spacing": 1.42, "sag": 0.34, "occludes": true},
-    {"kind": "hanging_lantern", "at": [-206, -76], "height": 3.6, "paper": "c33122", "glow": "ffb96e", "ribbed": 1.1, "flicker": 0.066},
-    {"kind": "hanging_lantern", "at": [181, -67], "height": 3.69, "paper": "bd3021", "glow": "ffb66c", "ribbed": 1.08, "flicker": 0.051},
-    {"kind": "hanging_lantern", "at": [-170, 88], "height": 3.35, "paper": "cf4d2b", "glow": "ffbd71", "ribbed": 0.86, "flicker": 0.054},
+    {"kind": "hanging_lantern", "at": [-206, -76], "height": 3.6, "paper": "d02a12", "glow": "ffad55", "ribbed": 1.1, "flicker": 0.066},
+    {"kind": "hanging_lantern", "at": [181, -67], "height": 3.69, "paper": "c52710", "glow": "ffa651", "ribbed": 1.08, "flicker": 0.051},
+    {"kind": "hanging_lantern", "at": [-170, 88], "height": 3.35, "paper": "e55c23", "glow": "ffb65c", "ribbed": 0.86, "flicker": 0.054},
     {"kind": "glow", "at": [-18, -135], "height": 2.26, "color": "ffc56a", "day": 0.52, "night": 0.98, "range": 4.36},
     {"kind": "wall_scroll", "at": [298, 105], "size": [68, 16], "rotation": -90, "wall_mounted": true, "birds": true, "ink": "662e21"},
-    {"kind": "runner", "at": [-16, 18], "size": [340, 106], "rotation": 90, "cloth": "992729", "border": "ce934d", "motif": "d19763", "petals": "ffb593", "weave": "peony"},
+    {"kind": "runner", "at": [-16, 18], "size": [340, 106], "rotation": 90, "cloth": "8d1721", "border": "eaa448", "motif": "f3ac67", "petals": "ffb593", "weave": "peony"},
     {"kind": "prayer_cushion", "at": [-54, -112], "size": [33, 33], "worn": false, "elevation": 0.044},
     {"kind": "prayer_cushion", "at": [22, -112], "size": [33, 33], "worn": false, "elevation": 0.044},
     {"kind": "pot", "at": [-288, -176]},

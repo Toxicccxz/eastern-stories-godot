@@ -7,7 +7,6 @@ uniform bool night_only = false;
 uniform float night_amount = 0.0;
 #include "occlusion_mask.gdshaderinc"
 #include "crown_sway.gdshaderinc"
-#include "occluder_finish.gdshaderinc"
 uniform float surface_roughness = 0.93;
 uniform float surface_metallic = 0.0;
 uniform bool multiply_emission = false;
@@ -29,8 +28,5 @@ void fragment() {
 	if (multiply_emission) EMISSION *= ALBEDO;
 	ROUGHNESS = surface_roughness;
 	METALLIC = surface_metallic;
-	if (wash) {
-		ALBEDO = wash_verdure(ALBEDO);
-	}
-	SPECULAR = wash ? 0.102 : 0.25;
+	SPECULAR = 0.25;
 }

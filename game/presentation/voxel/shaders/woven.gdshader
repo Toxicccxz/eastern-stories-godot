@@ -25,10 +25,7 @@ float band(float d, float half_width, float blur) {
 	return 1.0 - smoothstep(half_width-blur, half_width+blur, abs(d));
 }
 
-#include "room_floor.gdshaderinc"
-
 void fragment() {
-	bool aged = room_bounds.z > 0.0;
 	vec2 p = (UV-0.5)*span;
 	vec2 edge = span*0.5 - abs(p);
 	float inset = min(edge.x, edge.y);
@@ -72,38 +69,6 @@ void fragment() {
 	}
 	float chafe = fleck(p*1.84)*0.24 + fleck(p*7.0)*0.12;
 	float thread = (hash(floor(p*vec2(23,46)))-0.5)*(1.0-smoothstep(0.025,0.07,foot));
-	ALBEDO = tone*(0.87+chafe+thread*0.24) + (aged ? vec3(0.013,0.0095,0.0075) : vec3(0.031,0.019,0.012))*smoothstep(0.16,0.36,chafe);
-	if (aged) {
-		// The wool is sun-bleached, the warp broken where people cross the runner.
-		vec2 texel=floor(ft*42.)/42.;
-		float old=fleck(texel*.82)*.45+fleck(texel*2.57)*.25+fleck(texel*6.8)*.19+fleck(texel*16.4)*.11;
-		float hair=hash(floor(p*vec2(27.,49.)));
-		float seam=1.-smoothstep(.03,.26,inset);
-		float road= k<2.5?1.-smoothstep(.09,.69,abs(p.y)+.42*(old-.5)):1.-smoothstep(.1,1.9,abs(p.x)+.9*(old-.5));
-		float worn=smoothstep(.61,.81,old+road*.175+seam*.085+.16*(hair-.5));
-		float tea=1.-smoothstep(.254,.396,old+.048*(hair-.5));
-		vec3 nap=mix(ALBEDO,vec3(.238,.160,.096)*(0.74+thread*.33),worn*.46);
-		nap*=1.0-.155*tea-.19*seam;
-		nap*=.90+.22*hair+.175*(old-.5);
-		// Keep the eight petals on the central carpet. Thread each medallion with a fine faded gold stitch.
-		if (k>2.5){
-			vec2 z=p/k;
-			float rr=length(z);
-			float aa=atan(z.y,z.x+0.0001);
-			float corolla=rr-.021*cos(aa*8.+3.14159);
-			float tiny = band(corolla-.147,.0022,blur/k);
-			float turns = band(rr-.077-.006*cos(aa*16.),.0022,blur/k);
-			float dot_ring = band(rr-.253-.044*cos(aa*8.),.0029,blur/k)*smoothstep(.04,.85,cos(aa*96.));
-			float stitch = (tiny+turns+dot_ring)*.35;
-			nap=mix(nap,silk,stitch*(.72+.26*hair)*(1.-worn));
-		}
-		if(k<2.5){
-			// Worn warp at the centre. Preserve the original waves beside the gold selvedge.
-			float dust=smoothstep(.21,.93,road*(.68+old*.53+hair*.12));
-			nap=mix(nap,vec3(.205,.19,.128)*(.9+.25*(old-.5)),dust*.36);
-		}
-		ALBEDO=nap;
-		ALBEDO *= contact_shade(ft);
-	}
+	ALBEDO = tone*(0.87+chafe+thread*0.24) + vec3(0.031,0.019,0.012)*smoothstep(0.16,0.36,chafe);
 	ROUGHNESS = 0.94;
 }

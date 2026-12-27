@@ -1,11 +1,5 @@
 {
   "indoor": false,
-  "wash": {
-    "landscape": "sand",
-    "air": ["f4dab4", "6d8299"],
-    "veil": [0.107, 0.073],
-    "chroma": [0.568, 0.652]
-  },
   "camera_size": 17.6,
   "note": "马市 (native:guanbei/market; 关北 A): the open yard east of the street — the horse pen with its rails and a dozen steppe ponies, two tethered at the post just sold, the camel pen on the south side, the trader's steelyard on its frame, sacks of fodder, hay, dung and straw everywhere; 卢卡 on his cloth by the pen's south-east corner; the 塞外酒肆's low mud front on the north with its wine flag, the market's earth wall east with the 东门 in it (the camp beyond: 关北 C) and south. Old and used: churned ground, dung, straw blown into the corners, a broken rail.",
   "detailed_people": true,
@@ -20,22 +14,14 @@
     "strata": ["b28053", "8e5b3b", "a06b46"]
   },
   "light": {
-    "ambient": {"dawn": "b29cb2", "day": "cad6d6", "dusk": "7f98ca", "night": "a8b5d0", "midnight": "4362a3"},
-    "ambient_energy": {"dawn": 0.632, "day": 0.81, "dusk": 0.711, "night": 0.464, "midnight": 0.356},
-    "sun": {"dawn": "ffd398", "day": "ffe9c7", "dusk": "ffb66f", "night": "96b9e0", "midnight": "7b94f2"},
-    "sun_energy": {"dawn": 0.694, "day": 1.07, "dusk": 0.723, "night": 0.41, "midnight": 0.243},
+    "ambient": {"dawn": "b29cb2", "day": "98b7e0", "dusk": "7f98ca", "night": "6084cd", "midnight": "4362a3"},
+    "ambient_energy": {"dawn": 0.64, "day": 0.82, "dusk": 0.72, "night": 0.56, "midnight": 0.43},
+    "sun": {"dawn": "ffd398", "day": "ffdfad", "dusk": "ffb66f", "night": "86aeff", "midnight": "7b94f2"},
+    "sun_energy": {"dawn": 0.98, "day": 1.51, "dusk": 1.02, "night": 0.49, "midnight": 0.29},
     "lamp_glow": 1.4,
     "sky": {"dawn": "dfa980", "day": "8fb6c3", "dusk": "a48188", "night": "182d52", "midnight": "10223a"},
     "sun_angle": {"dawn": [-24, -77], "day": [-42, -39], "dusk": [-24, 47], "night": [-44, -61], "midnight": [-52, -65]},
-    "bloom": {"intensity": 0.61, "strength": 0.97, "bloom": 0.038, "threshold": 0.86},
-    "window_glow": 1.26,
-    "diffusion": {
-      "sun_specular": 0.29,
-      "blur": [2.26, 1.82],
-      "specular": 0.116,
-      "warm": {"tint": "ffd38e", "scale": [0.33, 0.54]},
-      "cool": {"scale": [0.79, 0.93]}
-    }
+    "bloom": {"day": 0.83, "intensity": 1.24, "strength": 1.2, "threshold": 0.49, "bloom": 0.06}
   },
   "reshape": [],
   "exit_trails": {"guanbei.market.west": {"cells": 6, "kind": "town_ground", "width": 8}, "note": "the lane west to the street; the 东门 east onto the camp's grass", "guanbei.market.east": {"cells": 6, "kind": "town_ground", "width": 8}},
@@ -89,7 +75,7 @@
     {"kind": "stakes", "at": [660, 760], "size": [40, 20], "note": "a broken rail propped on stakes"},
     {"kind": "hanging_lantern", "at": [591, 359], "paper": "f45714", "height": 2.74, "note": "lanterns either side of the 酒肆's door", "ribbed": 0.88, "flicker": 0.1},
     {"kind": "hanging_lantern", "at": [689, 359], "paper": "f45714", "height": 2.74, "ribbed": 0.88, "flicker": 0.1},
-    {"kind": "glow", "at": [640, 340], "color": "ffb070", "day": 0, "night": 0.68, "range": 6.3, "height": 2.4, "note": "the 酒肆's door at night", "spill": {"bounce": [{"offset": [0.17, 0.38, 5.155], "color": "ffd291", "night": 0.34, "range": 4.7, "attenuation": 1.34}]}},
+    {"kind": "glow", "at": [640, 340], "color": "ffb070", "day": 0, "night": 0.68, "range": 6.3, "height": 2.4, "note": "the 酒肆's door at night"},
     {"kind": "far_peak", "at": [700, 1300], "size": [500, 240], "height": 10, "elevation": -5, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's humps far south over the wall"},
     {"kind": "gateway", "at": [1144, 624], "size": [112, 48], "height": 3.38, "note": "the 东门: a plain earth gateway in the wall, its leaves open onto the grass", "rotation": 90, "timber": "612e19", "lintel": "ae2514", "occludes": true},
     {"kind": "hanging_lantern", "at": [1110, 560], "paper": "f45714", "height": 3.12, "note": "a lantern over the 东门", "ribbed": 1.25, "flicker": 0.1},

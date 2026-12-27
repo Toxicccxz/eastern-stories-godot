@@ -51,7 +51,6 @@ var geometry: VoxelMapGeometry
 var occlusion := VoxelOcclusion.new()
 var layout: Dictionary
 var lighting := VoxelLighting.new()
-var _wash: VoxelWash
 ## A frame held for a suite or a kit (set_frame()); "" follows the 昼夜 setting and the DayClock.
 var held_frame: String = ""
 ## The hour the light shows instead of the clock's (minutes into the day; < 0: the clock's): the
@@ -287,9 +286,6 @@ func _process(delta: float) -> void:
 	_update_occlusion()
 	_sync_light()
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
-	if _wash != null:
-		_wash.set_night(lighting.amount)
-		_wash.set_stage(_stage_blend)
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
 	geometry.water.set_breeze(wind, lighting.amount)
@@ -322,8 +318,6 @@ func _apply_quality() -> void:
 	lighting.lamp_shadow_limit = GraphicsQuality.lamp_shadows()
 	lighting.lamp_light_limit = GraphicsQuality.lamp_lights()
 	lighting.halo = GraphicsQuality.night_halo()
-	if _wash != null:
-		_wash.set_quality(lighting.halo)
 	if geometry.wet != null:
 		geometry.wet.mirror = GraphicsQuality.wet_reflections()
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
@@ -427,7 +421,6 @@ func _build() -> void:
 	# The screen goes dark first: the first long piece of work comes after a frame of it.
 	await geometry.breathe(true)
 	await geometry.make(map,layout)
-	occlusion.wash = geometry.wash and not geometry.indoor
 	geometry.set_view_side(_cutaway_left)
 	camera = Camera3D.new()
 	# This camera is already smoothed in _process; engine physics interpolation would
@@ -514,14 +507,10 @@ func _build() -> void:
 	await geometry.breathe()
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
-	if geometry.wash:
-		_wash = VoxelWash.new()
-		_wash.build(layout["wash"], indoor)
-		add_child(_wash)
 	_sync_light(true)
 	if layout.has("canopy_light"):
 		_canopy = CanopyLight.new()
-		_canopy.build(layout["canopy_light"], geometry.wash and not indoor)
+		_canopy.build(layout["canopy_light"])
 		world.add_child(_canopy)
 		_canopy.update_light(lighting, wind, staged)
 	if geometry.wet != null:
@@ -615,9 +604,6 @@ func release_world() -> void:
 	glints = null
 	occlusion = VoxelOcclusion.new()
 	lighting.release()
-	if _wash != null:
-		_wash.queue_free()
-		_wash = null
 	# The next build makes a new sun (four splits by default): 画质 is applied to it again.
 	_quality_applied = -1
 	geometry = null
@@ -681,8 +667,6 @@ func _sync_light(immediate: bool = false) -> void:
 		lighting.set_cloud_level(map.session.sky_level(),immediate)
 	else:
 		lighting.set_cloud_level(0,immediate)
-	if immediate and _wash != null:
-		_wash.set_night(lighting.amount)
 
 func _activate() -> void:
 	# 主线场面: what is true as the map is shown happened before the player's eyes were here.
@@ -698,8 +682,6 @@ func _activate() -> void:
 	get_viewport().msaa_3d = GraphicsQuality.msaa()
 	(map.player_body.get_node("Camera2D") as Camera2D).enabled = false
 	world.visible = true
-	if _wash != null:
-		_wash.show()
 	camera.current = true
 	_target = VoxelMapGeometry.point(map.player_body.global_position,0.7)
 	_active = true
@@ -723,8 +705,6 @@ func _deactivate() -> void:
 	world.visible = false
 	if is_instance_valid(staging_show):
 		staging_show.silence()
-	if _wash != null:
-		_wash.hide()
 	# Leaving by a passage removes the map: its camera has left the tree before this
 	# view's _exit_tree, so restore unless another map's 3D view already took over.
 	var viewport: Viewport = get_viewport()
@@ -1134,7 +1114,6 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 	_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var layer := ShaderMaterial.new()
 	layer.shader = DAPPLE
-	layer.set_shader_parameter("wash", geometry.wash and not geometry.indoor)
 	layer.set_shader_parameter("centre", centre / VoxelMapGeometry.UNIT)
 	layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
 	_shade.material_override = layer

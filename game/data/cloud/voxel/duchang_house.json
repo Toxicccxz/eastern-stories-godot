@@ -1,45 +1,28 @@
 {
   "note": "duchang.c: the ebony odds board at the door. Warm oil light pools over ochre boards and ink-blue cloth, the judge between the tables.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 15.5,
   "detailed_people": true,
   "wall_height": 4.22,
-  "palette": {
-    "wall": "b79268",
-    "beam": "4a362f",
-    "footing": ["352e2d", "483f3c", "5d4f44", "6c5141", "8c6443"],
-    "wall_cap": "594032",
-    "wood_stain": {"tone": "654735", "strength": 0.39},
-    "floor_wear": {"floor_wood": "886746"}
-  },
+  "palette": {"wall": "b0835c", "beam": "583125", "footing": ["302320", "3d3333", "574234", "6b4231", "996a38"]},
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["5f4333", "896345", "ac8a64"]}
+    "floor_wood": {"style": "planks", "colors": ["72492d", "7c5135", "835336", "71412a", "693f2b"]}
   },
   "wall_looks": [
-    {"rect": [-419, -271, 420, -201], "style": "brick", "colors": ["5e4c41", "635043", "5b4b3f", "665248"], "mortar": "372b2d"},
-    {"rect": [-418, -201, 422, 269], "style": "boards", "colors": ["5b3c29", "644632", "5e432f"]}
+    {"rect": [-419, -271, 420, -201], "style": "brick", "colors": ["594237", "61493b", "554034", "664c42"], "mortar": "372b2d"},
+    {"rect": [-418, -201, 422, 269], "style": "boards", "colors": ["5d341e", "6b452d", "614028"]}
   ],
   "light": {
     "sky": {"dawn": "b08463", "day": "9d876a", "dusk": "a56e43"},
-    "ambient": {"dawn": "c1b4ae", "day": "c9c7be", "dusk": "cfa896", "night": "9fb1c2", "midnight": "8191b2"},
-    "ambient_energy": {"dawn": 0.41, "day": 0.451, "dusk": 0.405, "night": 0.382, "midnight": 0.313},
-    "sun": {"dawn": "ffd1a0", "day": "ffe4bf", "dusk": "ffac75", "night": "abbed3", "midnight": "90a7c8"},
-    "sun_energy": {"dawn": 0.415, "day": 0.482, "dusk": 0.381, "night": 0.173, "midnight": 0.128},
+    "ambient": ["c5b6a6", "839cb0"],
+    "ambient_energy": [0.42, 0.35],
+    "sun": ["ffdeb1", "a2b6cb"],
+    "sun_energy": [0.58, 0.21],
     "sun_angle": {"dawn": [-27, 61], "day": [-38, -52], "dusk": [-30, 45], "night": [-44, 58]},
-    "window_glow": 1,
-    "lamp_glow": 1,
-    "carried": {"color": "ffdeae", "range": 4.35, "day": 0, "night": 0.467},
-    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.93, 1.93],
-      "paper": [0.09, 1.14, 0.265],
-      "specular": 0.14,
-      "window": {"colors": ["ffebc9", "afcde4"], "energy": [1.37, 1.03]},
-      "lantern": {"scale": [0.19, 0.92], "range": [4.654, 5.54]},
-      "warm": {"scale": [0.54, 0.94]}
-    }
+    "window_glow": 1.36,
+    "lamp_glow": 1.32,
+    "carried": {"color": "ffcd8f", "range": 4.35, "day": 0.045, "night": 0.49}
   },
   "life": {
     "cloud.duchang": {"hangings": ["wall_lamp", "notices", "new_year_print"], "hang": 0.115, "ambience": [{"kind": "moths", "max": 2}]}
@@ -48,18 +31,18 @@
     {"kind": "sign", "at": [-137, -235], "size": [155, 16], "wall_mounted": true, "text": "赌，胜者赢双", "height": 2.61, "tall": 0.99, "board": "211a15", "letters": "fac364", "wrap": true, "pixel_size": 0.008, "frame": "98532c"},
     {"kind": "stairs", "at": [256, 152], "size": [64, 48], "rotation": -90},
     {"kind": "window", "at": [49, -235], "size": [128, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [52, -234], "size": [101, 93], "height": 2.82, "soft": true, "rays": 5, "color": "ffd495", "day": 1.08, "night": 0.085, "range": 4.82, "haze": [0.059, 0.009], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["ffe4ba", "afcde4"]}},
+    {"kind": "light_shaft", "at": [52, -234], "size": [101, 93], "height": 2.82, "soft": true, "rays": 5, "color": "ffd495", "day": 1.08, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
     {"kind": "window", "at": [-379, 81], "size": [97, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [379, -72], "size": [91, 16], "rotation": -90, "wall_mounted": true, "shut": true},
     {"kind": "wall_scroll", "at": [246, -234], "size": [68, 16], "wall_mounted": true, "calligraphy": true, "ink": "573424"},
     {"kind": "notices", "at": [-317, -235], "size": [79, 16], "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-242, -38], "height": 3.55, "paper": "ca5527", "glow": "ffc16e", "ribbed": 0.98, "flicker": 0.092},
-    {"kind": "hanging_lantern", "at": [130, -51], "height": 3.69, "paper": "b94327", "glow": "ffc676", "ribbed": 1.09, "flicker": 0.066},
-    {"kind": "hanging_lantern", "at": [-215, 98], "height": 3.73, "paper": "be4b26", "glow": "ffc069", "ribbed": 0.85, "flicker": 0.08},
-    {"kind": "hanging_lantern", "at": [200, 148], "height": 3.21, "paper": "b13d23", "glow": "ffb66b", "ribbed": 0.8, "flicker": 0.044},
+    {"kind": "hanging_lantern", "at": [-242, -38], "height": 3.55, "paper": "dc6727", "glow": "ffaf4e", "ribbed": 0.98, "flicker": 0.092},
+    {"kind": "hanging_lantern", "at": [130, -51], "height": 3.69, "paper": "bd4728", "glow": "ffba60", "ribbed": 1.09, "flicker": 0.066},
+    {"kind": "hanging_lantern", "at": [-215, 98], "height": 3.73, "paper": "c65626", "glow": "ffac43", "ribbed": 0.85, "flicker": 0.08},
+    {"kind": "hanging_lantern", "at": [200, 148], "height": 3.21, "paper": "af3c21", "glow": "ff9648", "ribbed": 0.8, "flicker": 0.044},
     {"kind": "glow", "at": [-191, -170], "height": 2.43, "color": "ffd98f", "day": 0.72, "night": 1.82, "range": 4.95},
     {"kind": "glow", "at": [260, -193], "height": 2.27, "color": "ffc97c", "day": 0.47, "night": 1.49, "range": 4.75},
-    {"kind": "runner", "at": [-36, -8], "size": [319, 76], "cloth": "2c4647", "border": "b08656", "motif": "b28c5c", "weave": "waves", "rotation": 90},
+    {"kind": "runner", "at": [-36, -8], "size": [319, 76], "cloth": "283732", "border": "d2934f", "motif": "d09c5e", "weave": "waves", "rotation": 90},
     {"kind": "stains", "at": [-167, 177], "size": [65, 35], "count": 2, "colors": ["502e24", "583428"]},
     {"kind": "stains", "at": [103, 57], "size": [50, 30], "count": 2, "colors": ["653522", "542e21"]},
     {"kind": "clutter", "at": [272, -176], "size": [48, 32], "items": ["abacus"], "rotation": 0},

@@ -1,46 +1,28 @@
 {
   "note": "bookstore.c and wroad1.c: books for sale and four pupils' desks. Blue cloth and warm book covers in the light from opposite windows.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.7,
   "detailed_people": true,
   "wall_height": 4.12,
-  "palette": {
-    "wall": "d6d1b5",
-    "beam": "4d3e35",
-    "footing": ["343638", "464644", "5e584e", "6a5a48", "825e45"],
-    "wall_cap": "5b4634",
-    "counter_wood": "664a35",
-    "counter_cloth": "466768",
-    "floor_wear": {"floor_shop": "9b8060"}
-  },
+  "palette": {"wall": "cdceb5", "beam": "534030", "footing": ["2e3438", "394343", "59564a", "685540", "855d3e"]},
   "ground": {
-    "floor_shop": {"style": "planks", "colors": ["71533c", "997856", "bca181"]}
+    "floor_shop": {"style": "planks", "colors": ["815b3b", "73482c", "816041", "936d4c", "865b3c"]}
   },
   "wall_looks": [
-    {"rect": [-352, -240, 336, -178], "style": "plaster", "wall": "dad2b3"},
-    {"rect": [-352, -178, -289, 240], "style": "boards", "colors": ["5e4535", "5b3f30", "664936"]}
+    {"rect": [-352, -240, 336, -178], "style": "plaster", "wall": "e1d5b0"},
+    {"rect": [-352, -178, -289, 240], "style": "boards", "colors": ["614331", "5c392a", "6f4933"]}
   ],
   "light": {
     "sky": {"dawn": "b99979", "day": "83a2a6", "dusk": "be8462"},
-    "ambient": {"dawn": "c0bbb6", "day": "c7dbd6", "dusk": "ceb0a0", "night": "a5bed0", "midnight": "8497b8"},
-    "ambient_energy": {"dawn": 0.501, "day": 0.55, "dusk": 0.493, "night": 0.46, "midnight": 0.377},
-    "sun": {"dawn": "ffd5a6", "day": "fff4dc", "dusk": "ffae79", "night": "a6c4de", "midnight": "8ea9cc"},
-    "sun_energy": {"dawn": 0.504, "day": 0.585, "dusk": 0.463, "night": 0.193, "midnight": 0.143},
+    "ambient": ["cbd9ce", "7299bf"],
+    "ambient_energy": [0.58, 0.51],
+    "sun": ["fff4d5", "94bcdf"],
+    "sun_energy": [0.71, 0.29],
     "sun_angle": {"dawn": [-29, -57], "day": [-37, 63], "dusk": [-25, 36], "night": [-45, 52]},
-    "window_glow": 1,
-    "lamp_glow": 1,
-    "carried": {"color": "ffdfa8", "range": 4.35, "day": 0, "night": 0.448},
-    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.93, 1.93],
-      "paper": [0.054, 0.91, 0.265],
-      "specular": 0.14,
-      "window": {"colors": ["fff2d8", "afcde4"], "energy": [1.7, 1.2]},
-      "lantern": {"scale": [0.15, 0.8], "range": [5.006, 5.96]},
-      "warm": {"scale": [0.54, 0.94]}
-    }
+    "window_glow": 1.47,
+    "lamp_glow": 1.08,
+    "carried": {"color": "ffce78", "range": 4.35, "day": 0.045, "night": 0.43}
   },
   "life": {
     "cloud.bookstore": {"hangings": ["wall_scroll:calligraphy", "wall_shelf", "calendar"], "hang": 0.1, "ambience": [{"kind": "moths", "max": 1}, {"kind": "sunbeam", "max": 1}]}
@@ -49,12 +31,12 @@
     {"kind": "sign", "at": [36, -204], "size": [37, 16], "wall_mounted": true, "text": "书", "height": 2.86, "tall": 0.92, "board": "241e1d", "letters": "f5d596", "pixel_size": 0.012, "frame": "9f713a"},
     {"kind": "window", "at": [-316, 132], "size": [87, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [300, -24], "size": [125, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [296, -24], "size": [113, 119], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "ffedc1", "day": 1.15, "night": 0.085, "range": 4.82, "haze": [0.059, 0.009], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fff1d1", "afcde4"]}},
+    {"kind": "light_shaft", "at": [296, -24], "size": [113, 119], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "ffedc1", "day": 1.15, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
     {"kind": "wall_scroll", "at": [300, 125], "size": [68, 16], "rotation": -90, "wall_mounted": true, "birds": true, "ink": "334633"},
     {"kind": "wall_scroll", "at": [-202, -204], "size": [54, 16], "wall_mounted": true, "calligraphy": true, "ink": "352a27"},
     {"kind": "wall_scroll", "at": [165, -204], "size": [86, 16], "wall_mounted": true, "birds": true, "ink": "393526"},
-    {"kind": "hanging_lantern", "at": [-169, -81], "height": 3.67, "paper": "d4b67c", "glow": "ffd187", "ribbed": 0.81, "flicker": 0.04},
-    {"kind": "hanging_lantern", "at": [136, 119], "height": 3.52, "paper": "dcb67e", "glow": "ffd387", "ribbed": 0.86, "flicker": 0.07},
+    {"kind": "hanging_lantern", "at": [-169, -81], "height": 3.67, "paper": "ccb77d", "glow": "ffd486", "ribbed": 0.81, "flicker": 0.04},
+    {"kind": "hanging_lantern", "at": [136, 119], "height": 3.52, "paper": "dbb880", "glow": "ffd886", "ribbed": 0.86, "flicker": 0.07},
     {"kind": "glow", "at": [-256, -132], "height": 2.43, "color": "ffd78a", "day": 0.46, "night": 1.6, "range": 4.6},
     {"kind": "glow", "at": [0, 145], "height": 2.04, "color": "ffcd8b", "day": 0.69, "night": 1.27, "range": 4.8},
     {"kind": "slippers", "at": [-176, 120], "rotation": 8, "cloth": "6a5a4a"},

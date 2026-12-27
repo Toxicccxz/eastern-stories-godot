@@ -7,7 +7,7 @@ var _shade := ShaderMaterial.new()
 var _rays := ShaderMaterial.new()
 
 
-func build(settings: Dictionary, wash: bool = false) -> void:
+func build(settings: Dictionary) -> void:
 	name = "CanopyLight"
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2, 2)
@@ -33,7 +33,6 @@ func build(settings: Dictionary, wash: bool = false) -> void:
 	assert(count <= LIMIT)
 	openings.resize(LIMIT)
 	for layer: ShaderMaterial in [_shade, _rays]:
-		layer.set_shader_parameter("wash", wash)
 		layer.set_shader_parameter("count", count)
 		layer.set_shader_parameter("openings", openings)
 		layer.set_shader_parameter("height", float(settings.get("height", 10.0)))

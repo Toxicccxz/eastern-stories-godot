@@ -8,7 +8,6 @@ uniform float bend_radius = 1.05;
 // Gusts rolling across long grass (layout flora `wind`): 0 keeps the town's light sway.
 uniform float gust = 0.0;
 uniform bool seed_heads = false;
-uniform bool wash = false;
 uniform vec2 gust_dir = vec2(0.8, 0.6);
 #include "occlusion_mask.gdshaderinc"
 
@@ -61,10 +60,6 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = COLOR.rgb;
-	if (wash) {
-		float green = smoothstep(0.005, 0.23, COLOR.g - COLOR.r);
-		ALBEDO = mix(COLOR.rgb, COLOR.rgb * vec3(0.75, 0.79, 0.98) + vec3(0.013, 0.017, 0.024), green * 0.86);
-	}
 	ROUGHNESS = 0.95;
-	SPECULAR = wash ? 0.055 : 0.12;
+	SPECULAR = 0.12;
 }
