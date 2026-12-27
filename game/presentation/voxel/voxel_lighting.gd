@@ -40,7 +40,7 @@ const LAMP_SHADOW_FADE_SECONDS: float = 0.6
 const LAMP_SHADOW_HOLD: float = 0.8
 const LAMP_SHADOW_RANK_SECONDS: float = 0.2
 ## Keys that are not frame maps: merged whole (merge_profile()).
-const WHOLE_KEYS: Array[String] = ["carried", "areas", "note", "overcast", "bloom"]
+const WHOLE_KEYS: Array[String] = ["carried", "areas", "note", "overcast", "bloom", "diffusion"]
 ## The cloud (DECISIONS「天气」): how far each SkyState level greys the day (0 clear .. 1
 ## 乌云密布), how long a change blends over in real seconds, and the cloud shadow: at the
 ## levels where 白云在天空中飘来飘去, the sun dims and brightens as the clouds pass over,
@@ -59,6 +59,13 @@ var environment: Environment
 var sun: DirectionalLight3D
 var occlusion: VoxelOcclusion
 var lamps: Array[Light3D] = []
+## Reflected light belongs to its fixture, including when that wall is cut away.
+## It counts towards the light budget but never competes for a shadow.
+var _reflections: Array[Light3D] = []
+var _changing: Dictionary[Light3D, Dictionary] = {}
+var _paper: Dictionary[ShaderMaterial, Color] = {}
+var _fire: Array[StandardMaterial3D] = []
+var _last_amount: float = -1.0
 ## How many lamps may cast at most: LAMP_SHADOWS, or fewer at a lower 画质 (DECISIONS「画质」;
 ## the view sets it). A change is read at the next advance().
 var lamp_shadow_limit: int = LAMP_SHADOWS:
@@ -190,6 +197,8 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 			light.shadow_enabled = false
 			lamps.erase(light)
 			flickering.erase(light)
+	if profile.has("diffusion"):
+		_prepare_diffusion(world, profile["diffusion"])
 	var seen: Dictionary[int,bool] = {}
 	for node: Node in world.find_children("*","GeometryInstance3D",true,false):
 		var mat := (node as GeometryInstance3D).material_override as StandardMaterial3D
@@ -207,11 +216,98 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 		carried.omni_range = float(lamp.get("range",5.0))
 		carried.omni_attenuation = float(lamp.get("attenuation",1.4))
 		carried.shadow_enabled = false
+		if profile.has("diffusion"):
+			carried.light_specular = float(profile["diffusion"].get("specular", 0.13))
 		carried.set_meta("day_energy",float(lamp.get("day",0.8)))
 		carried.set_meta("night_energy",float(lamp.get("night",1.2)))
 		world.add_child(carried)
 		lamps.append(carried)
 	_apply()
+
+## A role supplies the defaults, the fixture's own spill can override them. All pairs
+## below run from day to night. Keep the original flicker on the source, never on a
+## second shadow map. Offsets are in the fixture's own axes and units.
+func _prepare_diffusion(world: Node3D, finish: Dictionary) -> void:
+	sun.light_specular = float(finish.get("sun_specular", 0.33))
+	for lamp: Light3D in lamps:
+		lamp.light_specular = float(finish.get("specular", 0.13))
+		var role: String = lamp.get_meta("light_role", "")
+		var tint := lamp.light_color
+		var warm: bool = tint.r > tint.b + 0.1 and tint.r > tint.g
+		var settings: Dictionary = finish.get(role, finish.get("warm" if warm else "cool", {}))
+		# Leave a story light its colour even where the furniture or wall carries a lamp.
+		if settings.has("near"):
+			var near_light: Dictionary = settings["near"]
+			for source: Light3D in lamps:
+				if source.get_meta("light_role", "") == near_light["role"] and source.global_position.distance_to(lamp.global_position) < float(near_light["radius"]):
+					settings = near_light
+					break
+		if lamp.has_meta("spill"):
+			settings = settings.merged(lamp.get_meta("spill"), true)
+		# A null tint on a fixture keeps its own authored colour (e.g. forge fire).
+		if settings.get("tint") is String:
+			lamp.light_color = tint.lerp(Color(String(settings["tint"])), 0.63)
+		if settings.has("scale"):
+			var scale: Array = settings["scale"]
+			lamp.set_meta("day_energy", float(lamp.get_meta("day_energy")) * float(scale[0]))
+			lamp.set_meta("night_energy", float(lamp.get_meta("night_energy")) * float(scale[1]))
+		if settings.has("energy"):
+			lamp.set_meta("day_energy", float(settings["energy"][0]))
+			lamp.set_meta("night_energy", float(settings["energy"][1]))
+		if settings.has("colors") or settings.has("range") or settings.has("turn"):
+			_changing[lamp] = settings
+		for bounce: Dictionary in settings.get("bounce", []):
+			var offset: Array = bounce["offset"]
+			var fill := OmniLight3D.new()
+			# Siblings share the fixture's visibility. The source itself can be
+			# dark by day even where the same opening admits reflected sunlight.
+			fill.position = lamp.transform * Vector3(offset[0], offset[1], offset[2])
+			fill.light_specular = 0.0
+			fill.light_color = Color(String(bounce["color"]))
+			fill.omni_range = float(bounce["range"])
+			fill.omni_attenuation = float(bounce.get("attenuation", 1.32))
+			fill.set_meta("day_energy", float(bounce.get("day", 0.0)))
+			fill.set_meta("night_energy", float(bounce["night"]) / maxf(0.001, float(profile.get("lamp_glow", 1.0))))
+			if bounce.has("colors"):
+				_changing[fill] = {"colors": bounce["colors"]}
+			lamp.get_parent().add_child(fill)
+			_reflections.append(fill)
+	lamps.append_array(_reflections)
+	if not finish.has("paper"):
+		return
+	for node: Node in world.find_children("*", "GeometryInstance3D", true, false):
+		if not node.get_parent().has_meta("light_fixture"):
+			continue
+		var surface: Material = (node as GeometryInstance3D).material_override
+		if surface is ShaderMaterial:
+			var color: Variant = surface.get_shader_parameter("tint")
+			if color is Color and color.r > 0.64 and color.b < 0.76:
+				_paper[surface as ShaderMaterial] = color
+		elif surface is StandardMaterial3D and surface.emission_enabled and not _fire.has(surface):
+			_fire.append(surface as StandardMaterial3D)
+
+## Only light-of-day changes touch the fixtures. Passing clouds, walking, and lamp
+## flicker do not rewrite the paper, the window angles or the attenuation radii.
+func _tint_lights(finish: Dictionary) -> void:
+	for lamp: Light3D in _changing:
+		var settings: Dictionary = _changing[lamp]
+		if settings.has("colors"):
+			var colors: Array = settings["colors"]
+			lamp.light_color = Color(String(colors[0])).lerp(Color(String(colors[1])), amount)
+		if lamp is OmniLight3D and settings.has("range"):
+			var reach: Array = settings["range"]
+			lamp.omni_range = lerpf(float(reach[0]), float(reach[1]), amount)
+		if lamp is SpotLight3D and settings.has("turn"):
+			lamp.rotation_degrees.y = 180.0 + float(settings["turn"]) * amount
+			lamp.spot_angle = lerpf(52.0, float(settings["angle"]), amount)
+	for material: ShaderMaterial in _paper:
+		var dye: Color = _paper[material]
+		var day := dye.lerp(Color("b49257" if dye.g > 0.53 else "a42f21"), float(finish["paper"][2]))
+		var tint := day.lerp(dye, amount)
+		material.set_shader_parameter("tint", tint)
+		material.set_shader_parameter("emission_tint", tint * lerpf(float(finish["paper"][0]), float(finish["paper"][1]), amount))
+	for material: StandardMaterial3D in _fire:
+		material.emission_energy_multiplier = lerpf(0.11, 1.2, amount)
 
 ## Lets go of a freed world's nodes and materials (WorldVoxelView.release_world()); the
 ## phases and the frame weights stay, so the next build() lights the same hour the same way.
@@ -221,6 +317,11 @@ func release() -> void:
 	occlusion = null
 	carried = null
 	lamps.clear()
+	_reflections.clear()
+	_changing.clear()
+	_paper.clear()
+	_fire.clear()
+	_last_amount = -1.0
 	casting.clear()
 	_shadows_ranked = false
 	_shadows_settled = false
@@ -429,7 +530,7 @@ func _nearest_lamps() -> Array[Light3D]:
 	if count <= 0:
 		return found
 	for lamp: Light3D in lamps:
-		if lamp == carried or not lamp.is_visible_in_tree():
+		if lamp == carried or not lamp.is_visible_in_tree() or _reflections.has(lamp):
 			continue
 		var offset: Vector3 = lamp.global_position-_player
 		var far: float = Vector2(offset.x,offset.z).length()
@@ -555,6 +656,9 @@ func _apply() -> void:
 	var sun_color: Color = _sun_color(shares)
 	var sun_energy: float = _sun_energy(shares)
 	var blur: float = 1.0
+	if profile.has("diffusion"):
+		var softness: Array = profile["diffusion"]["blur"]
+		blur = lerpf(float(softness[0]), float(softness[1]), amount)
 	if not indoor and cloud > 0.0:
 		# Under cloud (DECISIONS「天气」): the sky and the ambient go toward the region's
 		# overcast tint, the sun whitens, weakens and casts a softer shadow; the ambient comes
@@ -574,7 +678,7 @@ func _apply() -> void:
 		ambient_energy *= 1.0+0.12*cloud
 		sun_color = sun_color.lerp(over_sun,cloud*0.6)
 		sun_energy *= 1.0-0.6*cloud
-		blur = 1.0+2.5*cloud
+		blur += 2.5*cloud
 	if not indoor and _shadow > 0.0:
 		sun_energy *= 1.0-_shadow*cloud_shadow_at(_player,_clock)
 	environment.background_color = sky_color
@@ -595,6 +699,9 @@ func _apply() -> void:
 		angle += frame_angle*shares[name]
 	environment.tonemap_white = lerpf(_white, float(_source("white").get("white", _white)), _area_mix)
 	sun.rotation_degrees = angle
+	if profile.has("diffusion") and not is_equal_approx(_last_amount, amount):
+		_tint_lights(profile["diffusion"])
+		_last_amount = amount
 	_apply_lamps(amount)
 	var window_glow: float = float(profile.get("window_glow",1.0))
 	for mat: StandardMaterial3D in windows:

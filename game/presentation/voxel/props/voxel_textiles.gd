@@ -13,6 +13,8 @@ static func carpet(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float
 	s.box(root, Vector3(0,0.016,0), Vector3(w,0.026,d), wool)
 	var mat := ShaderMaterial.new()
 	mat.shader = WOVEN
+	if s.room_wash != null:
+		s.room_wash.apply(mat)
 	mat.set_shader_parameter("span", Vector2(w,d))
 	mat.set_shader_parameter("wool", s.color(wool))
 	mat.set_shader_parameter("silk", s.color(String(data["border"])))

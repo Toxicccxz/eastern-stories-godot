@@ -1,5 +1,11 @@
 {
   "indoor": false,
+  "wash": {
+    "landscape": "sand",
+    "air": ["f7dab3", "768fa9"],
+    "veil": [0.154, 0.091],
+    "chroma": [0.536, 0.627]
+  },
   "camera_size": 18.4,
   "note": "黄石隘口 and 天驼关 (canyon1–7.c, stone_forest1–3.c): the yellow-earth path between barren mountains 高耸入云, from the chain foot under the north wall south past the garrison's camp behind its iron palisade, the smooth west wall, the raised iron gate and its winch, into the valley shaped like a camel's humps; west of 隘口小路 the 黄石穿林路 through grass 三四十尺 high in fog, to the sunlit clearing and the strange mirror. 沙黄、赭石、铁灰 (美术规划 §1).",
   "edge": {"minimum_margin": 143, "maximum_margin": 205, "depth": 7, "top": "7d4936", "bottom": "422d3c", "strata": ["924f39", "814032", "644032"]},
@@ -155,27 +161,29 @@
   },
   "sunbreaks": {"rect": [-405, 105, 2660, 2688], "axis": [0.69, -0.72], "shade": "323458", "amount": 0.53, "flecks": 0.19},
   "light": {
-    "ambient": {"dawn": "c2a5bd", "day": "9dbce2", "dusk": "8492bd", "night": "728ccb", "midnight": "434f92"},
-    "ambient_energy": {"dawn": 0.75, "day": 0.85, "dusk": 0.94, "night": 0.88, "midnight": 0.54},
-    "sun": {"dawn": "ffce83", "day": "ffe7c6", "dusk": "ff9e5c", "night": "a7d8ff", "midnight": "91b9ee"},
-    "sun_energy": {"dawn": 1.32, "day": 1.69, "dusk": 1.33, "night": 0.96, "midnight": 0.52},
+    "ambient": {"dawn": "c2a5bd", "day": "bfd1dd", "dusk": "8492bd", "night": "8fa7bf", "midnight": "434f92"},
+    "ambient_energy": {"dawn": 0.775, "day": 0.878, "dusk": 0.971, "night": 0.597, "midnight": 0.366},
+    "sun": {"dawn": "ffce83", "day": "ffe6bf", "dusk": "ff9e5c", "night": "93bfe6", "midnight": "91b9ee"},
+    "sun_energy": {"dawn": 0.961, "day": 1.23, "dusk": 0.968, "night": 0.68, "midnight": 0.368},
     "sun_angle": {"dawn": [-19, -74], "day": [-43, -37], "dusk": [-25, 31], "night": [-42, -57], "midnight": [-64, -32]},
     "sky": {"dawn": "fab372", "day": "92b1c7", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
-    "fog": {
-      "color": {"dawn": "f4ba88", "day": "aba5b5", "dusk": "ba7667", "night": "2b4168", "midnight": "1c2341"},
-      "depth": [42, 80],
-      "depth_density": {"dawn": 0.42, "day": 0.28, "dusk": 0.46, "night": 0.48, "midnight": 0.5},
-      "height": -1.1,
-      "height_density": 0.42
-    },
+    "fog": {"color": {"dawn": "f4ba88", "day": "aba5b5", "dusk": "ba7667", "night": "2b4168", "midnight": "1c2341"}, "depth": [42, 80], "depth_density": {"dawn": 0.42, "day": 0.28, "dusk": 0.46, "night": 0.48, "midnight": 0.5}, "height": -1.1, "height_density": 0.42},
     "white": 2.58,
-    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
+    "bloom": {"intensity": 0.7, "strength": 0.97, "bloom": 0.038, "threshold": 0.86},
     "lamp_glow": 1.37,
-    "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12},
+    "carried": {"color": "ffdaa2", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 0.5036},
     "areas": [
       {"rect": [-200, 550, 148, 1060], "fade": 126, "sun_energy": [1.21, 0.46], "sun": ["ffe5af", "98dbfc"], "ambient": ["91c6c2", "538eb5"], "ambient_energy": [0.94, 0.86], "fog": {"color": ["99c4b5", "286284"], "depth": [42, 68], "depth_density": 0.31}, "note": "stone_forest3.c: daylight falls into the clearing."},
       {"rect": [-280, 530, 675, 1088], "fade": 94, "ambient": ["8ac6c3", "638cac"], "ambient_energy": [0.89, 0.76], "sun_energy": [0.84, 0.43], "fog": {"color": ["94bdaf", "40748a"], "depth": [36, 59], "depth_density": 0.54}, "note": "stone_forest1.c: a pale green fog between the reeds."}
-    ]
+    ],
+    "window_glow": 1.176,
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"tint": "ffbf70", "scale": [0.33, 0.76]},
+      "cool": {"scale": [0.79, 0.93]}
+    }
   },
   "buildings": [
     {
@@ -543,7 +551,7 @@
     {"kind": "baskets", "at": [1272, 1398], "size": [30, 25]},
     {"kind": "drum", "at": [1170, 1215], "size": [30, 27]},
     {"kind": "glow", "at": [1048, 2108], "size": [16, 16], "day": 0.27, "night": 1.25, "height": 3.3, "range": 6.8, "color": "ff9d40"},
-    {"kind": "glow", "at": [1000, 1810], "size": [16, 16], "day": 0.11, "night": 0.71, "height": 2.5, "range": 4.8, "color": "ffb862"},
+    {"kind": "glow", "at": [1000, 1810], "size": [16, 16], "day": 0.11, "night": 0.71, "height": 2.5, "range": 4.8, "color": "ffb862", "spill": {"bounce": [{"offset": [-5, 0.23, -1.203], "color": "ffbd79", "night": 0.94, "range": 5.14, "attenuation": 1.34}]}},
     {"kind": "glow", "at": [751, 1321], "size": [16, 16], "day": 0.27, "night": 0.33, "height": 2.18, "range": 5.2, "color": "ffbb70"},
     {"kind": "hanging_lantern", "at": [1076, 2039], "height": 3.3, "ribbed": 0.92, "paper": "ff9732", "flicker": 0.07},
     {"kind": "hanging_lantern", "at": [1076, 2151], "height": 3.3, "ribbed": 0.92, "paper": "ff9732", "flicker": 0.07}

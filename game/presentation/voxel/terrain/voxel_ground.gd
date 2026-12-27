@@ -1089,6 +1089,8 @@ func finish_surfaces(wet: VoxelWetGround) -> void:
 	for colors: Array in surfaces:
 		var material := ShaderMaterial.new()
 		material.shader = PLANKS
+		if shapes.room_wash != null:
+			shapes.room_wash.apply(material)
 		material.set_shader_parameter("dark_wood",Color(String(colors[0])))
 		material.set_shader_parameter("timber",Color(String(colors[colors.size()/2])))
 		material.set_shader_parameter("worn_wood",Color(String(colors[-1])))

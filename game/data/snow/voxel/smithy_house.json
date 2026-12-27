@@ -1,24 +1,34 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 13.72,
   "wall_height": 3.85,
   "detailed_people": true,
   "actors": {"default": {"coat": "887b56"}},
-  "palette": {"footing": ["30272c", "493d3b", "473837", "55483f", "715248"], "wall": "7a635b", "beam": "3b2928", "floor_wear": {"rock": "625c5a"}},
+  "palette": {"beam": "453e39", "floor_wear": {"rock": "686359"}, "footing": ["363435", "514843", "59504b", "66574b", "745746"], "wall": "817968", "wood_stain": {"tone": "684e39", "strength": 0.37}},
   "surfaces": {"snow.smithy": "rock"},
   "ground": {
-    "boundary": {"colors": ["302a31", "343238", "443937"]},
-    "rock": {"style": "paving", "stones": ["767f7c", "7f8782", "868c80", "7a837f", "8b8f84"], "worn": ["7f8782", "868c80"], "bed": "5f6252", "cracks": 0.1}
+    "boundary": {"colors": ["50463e", "534841", "493f39", "4a433b"]},
+    "rock": {"bed": "484645", "cracks": 0.1, "stones": ["74716a", "797975", "797970", "847f75", "858078"], "style": "paving", "worn": ["888577", "817e77"]}
   },
   "light": {
-    "ambient": {"dawn": "b999a4", "day": "b5c6d2", "dusk": "bd9391", "night": "8888c1", "midnight": "817eb8"},
-    "ambient_energy": {"dawn": 0.38, "day": 0.45, "dusk": 0.39, "night": 0.37, "midnight": 0.31},
-    "sun": {"dawn": "ffdfa7", "day": "ffeed2", "dusk": "ffa573", "night": "9bb5ec", "midnight": "97aaf1"},
-    "sun_energy": {"dawn": 0.43, "day": 0.51, "dusk": 0.38, "night": 0.21, "midnight": 0.15},
-    "lamp_glow": 1.06, "window_glow": 1.04,
-    "bloom": {"intensity": 0.94, "strength": 0.96, "threshold": 0.82, "bloom": 0.041},
-    "carried": {"day": 0, "night": 0.5, "range": 4.2, "color": "ffcb8b"}
+    "ambient": {"dawn": "b999a4", "day": "bccddd", "dusk": "bd9391", "night": "95aebe", "midnight": "817eb8"},
+    "ambient_energy": {"dawn": 0.372, "day": 0.44, "dusk": 0.381, "night": 0.37, "midnight": 0.31},
+    "sun": {"dawn": "ffdfa7", "day": "fff1d9", "dusk": "ffa573", "night": "adc6e0", "midnight": "97aaf1"},
+    "sun_energy": {"dawn": 0.379, "day": 0.45, "dusk": 0.335, "night": 0.192, "midnight": 0.137},
+    "lamp_glow": 1,
+    "window_glow": 1,
+    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.91, "bloom": 0.027},
+    "carried": {"day": 0, "night": 0.46, "range": 4.2, "color": "ffe5b8"},
+    "sun_angle": {"day": [-42, -32], "night": [-45, -55]},
+    "diffusion": {
+      "blur": [1.93, 1.93],
+      "paper": [0.04, 1.09, 0.24],
+      "window": {"colors": ["fff5dc", "a9cbea"], "energy": [1.32, 1.61]},
+      "lantern": {"scale": [0.09387, 0.5229], "range": [4.47, 4.47]},
+      "forge": {"scale": [1.32, 1.31], "bounce": [{"offset": [-0.01, 0.76, -0.72], "color": "ff6f2f", "night": 1.36, "range": 4.96}, {"offset": [-0.66, 0.48, 5.55], "color": "ffaf76", "night": 0.53, "range": 4.75}]}
+    }
   },
   "life": {
     "snow.smithy": {"hangings": ["tool_hooks:chisels"], "hang": 0.05, "ambience": [{"kind": "sparks"}, {"kind": "smoke", "color": "443b40", "count": 4}]}
@@ -31,14 +41,14 @@
     {"kind": "tool_hooks", "at": [-60, -174], "size": [50, 16], "wall_mounted": true},
     {"kind": "tool_hooks", "at": [-1, -174], "size": [44, 16], "tools": "horseshoes", "wall_mounted": true},
     {"kind": "window", "at": [117, -172], "size": [95, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [125, -162], "size": [84, 78], "rotation": 8, "height": 2.61, "rays": 4, "soft": true, "floor_patch": false, "light": "bfdfff", "color": "d2edff", "haze": [0.043, 0.008], "day": 0.85, "night": 0.23, "range": 5.8},
+    {"kind": "light_shaft", "at": [125, -162], "size": [84, 78], "rotation": 8, "height": 2.61, "rays": 4, "soft": true, "floor_patch": false, "light": "bfdfff", "color": "d2edff", "haze": [0.043, 0.008], "day": 0.85, "night": 0.23, "range": 5.8, "spill": {"scale": [0.84, 1.8], "colors": ["d6e9ee", "a7cbe3"]}},
     {"kind": "wall_shelf", "at": [201, -173], "size": [40, 16], "seed": 29, "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [-238, -22], "rotation": 90, "size": [60, 16], "wall_mounted": true},
     {"kind": "tool_hooks", "at": [-238, 47], "rotation": 90, "tools": "sickles", "wall_mounted": true},
     {"kind": "window", "at": [236, 95], "rotation": -90, "size": [74, 16], "shut": true},
     {"kind": "wall_sword", "at": [237, -92], "rotation": -90, "blade": "bfcad1:gloss", "height": 1.83, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [147, 119], "ribbed": 0.88, "height": 2.96, "paper": "ab3921", "glow": "ff972d", "flicker": 0.08},
-    {"kind": "light_shaft", "at": [-111, -101], "size": [65, 49], "height": 1.87, "rays": 0, "floor_patch": false, "light": "ff6c32", "day": 0.86, "night": 1.25, "range": 6.95, "note": "Wall bounce from the forge mouth."},
+    {"kind": "hanging_lantern", "at": [147, 119], "ribbed": 0.88, "height": 2.96, "paper": "a3482a", "glow": "ffbe77", "flicker": 0.08},
+    {"kind": "light_shaft", "at": [-111, -101], "size": [65, 49], "height": 1.87, "rays": 0, "floor_patch": false, "light": "ff6c32", "day": 0.86, "night": 1.25, "range": 6.95, "note": "Wall bounce from the forge mouth.", "spill": {"scale": [1.32, 1.31], "bounce": [{"offset": [4.479, 0.171, 1.306], "color": "ff9550", "night": 0.93, "range": 3.14}]}},
     {"kind": "stains", "at": [-135, -63], "size": [97, 59], "count": 13, "colors": ["332b2a", "483632", "483734", "5c4940"]},
     {"kind": "stains", "at": [5, -76], "size": [113, 74], "count": 8, "colors": ["473c3d", "383536", "5c4b40"]}
   ]

@@ -11,24 +11,30 @@ static func apothecary(s: Shapes, root: Node3D, w: float, d: float, herbs: Array
 	var rng := Shapes.spot_rng(root.position, 47)
 	var cols := maxi(4, floori((w - 0.22) / 0.235))
 	var pitch := (w - 0.22) / cols
+	var aged := s.room_wash != null
+	var moulding := ["724635","4f241b","764635"] if aged else ["8e5340","4f241b","ae6643"]
 	var fronts := ["683226","773827","62291e","813e2e","58251f","73301f"]
 	s.box(root,Vector3(0,1.62,-0.045),Vector3(w,3.24,d-0.09),"351b1a")
 	for i: int in 3:
-		s.box(root,Vector3(0,3.23+i*0.08,0),Vector3(w+i*0.08,0.08,d+i*0.09),["8e5340","4f241b","ae6643"][i])
+		s.box(root,Vector3(0,3.23+i*0.08,0),Vector3(w+i*0.08,0.08,d+i*0.09),moulding[i])
+	if aged:
+		var pulls := s.material("c68d4e:gloss")
+		pulls.roughness = 0.54
+		pulls.metallic = 0.23
 	for col: int in cols:
 		var x := (col - (cols-1)*0.5)*pitch
 		for row: int in 15:
 			var y := 0.265 + row*0.194
 			var pull := rng.randf_range(0.08,0.27) if row < 10 and rng.randf() < 0.022 else 0.0
 			if pull > 0:
-				s.box(root,Vector3(x,y-0.02,d/2-0.09+pull/2),Vector3(pitch-0.045,0.135,pull),"ac6e44")
+				s.box(root,Vector3(x,y-0.02,d/2-0.09+pull/2),Vector3(pitch-0.045,0.135,pull),"8a593e" if aged else "ac6e44")
 			var face := Vector3(x,y,d/2-0.038+pull)
 			s.box(root,face,Vector3(pitch-0.016,0.176,0.10),fronts[rng.randi_range(0,fronts.size()-1)])
 			s.box(root,face+Vector3(0,0.02,0.068),Vector3(0.086,0.04,0.047),"c68d4e:gloss" if row < 9 else "946338")
 	for side: float in [-1.0,1.0]:
 		s.box(root,Vector3(side*(w*0.5-0.05),1.62,d*0.5),Vector3(0.105,3.12,0.09),"8e4d36")
 	for y: float in [0.11,1.14,2.11,3.12]:
-		s.box(root,Vector3(0,y,d*0.5),Vector3(w,0.037,0.072),"ac6744")
+		s.box(root,Vector3(0,y,d*0.5),Vector3(w,0.037,0.072),"895339" if aged else "ac6744")
 	if not herbs.is_empty():
 		_herb_stock(s, root, w, d, herbs)
 

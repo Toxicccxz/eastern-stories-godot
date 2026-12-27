@@ -381,6 +381,8 @@ func entrance(front: Node3D, merge_into: Node3D, data: Dictionary, half: float, 
 		var light := OmniLight3D.new()
 		light.position = Vector3(0,1.1,wall_z-0.8)
 		light.light_color = fire
+		if glow.has("spill"):
+			light.set_meta("spill", glow["spill"])
 		light.omni_range = float(glow.get("range",4.5))
 		light.omni_attenuation = 1.4
 		light.set_meta("day_energy",float(glow.get("day",0.8)))

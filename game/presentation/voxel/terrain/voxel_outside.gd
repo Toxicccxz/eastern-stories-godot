@@ -117,6 +117,17 @@ func has_land() -> bool:
 	return float(_far.get_shader_parameter("land_share")) > 0.0
 
 
+## Linear mineral colours. The atlas still locates the land, even as it fades into paper.
+func set_wash(landscape: String, indoor: bool) -> void:
+	_far.set_shader_parameter("wash", true)
+	if landscape == "sand":
+		_far.set_shader_parameter("paper", Vector3(0.603, 0.479, 0.322))
+		_far.set_shader_parameter("ink", Vector3(0.330, 0.204, 0.127))
+	elif landscape == "jade":
+		_far.set_shader_parameter("paper", Vector3(0.365, 0.465, 0.401))
+	_near.set_shader_parameter("density", Vector2(0.10, 0.34) if indoor else Vector2(0.117, 0.28))
+
+
 ## Each frame: where the eye rests, the camera, the sky's colour now, the wind's heading and
 ## strength.
 func advance(delta: float, focus: Vector3, camera: Camera3D, sky: Color, heading: Vector2, blow: float) -> void:

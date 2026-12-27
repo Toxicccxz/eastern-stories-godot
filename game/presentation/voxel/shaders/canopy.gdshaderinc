@@ -1,4 +1,5 @@
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+uniform bool wash = false;
 uniform vec4 openings[12];
 uniform int count;
 uniform float height;
