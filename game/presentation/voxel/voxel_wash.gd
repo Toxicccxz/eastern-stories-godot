@@ -9,6 +9,7 @@ const DAY_FOG: float = 0.90
 
 var _paint := ShaderMaterial.new()
 var _night: float = -1.0
+var _stage: float = 0.0
 var _outdoor: bool
 var _air_day: Color
 var _air_night: Color
@@ -37,9 +38,17 @@ func set_quality(halo: bool) -> void:
 		return
 	_paint.shader = shader
 	_paint.set_shader_parameter("outdoor", _outdoor)
+	_paint.set_shader_parameter("grain_weight", 1.0 - _stage)
 	var current := _night
 	_night = -1.0
 	set_night(maxf(current, 0.0))
+
+## As the camera takes the stage, let the impact's flat bands replace the fine
+## paper grain. Otherwise the smallest fleck can turn into a black spot.
+func set_stage(blend: float) -> void:
+	if not is_equal_approx(_stage, blend):
+		_stage = blend
+		_paint.set_shader_parameter("grain_weight", 1.0 - blend)
 
 ## Follow the sky's existing interpolation, including a held hour and local lighting.
 func set_night(value: float) -> void:

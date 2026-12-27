@@ -288,6 +288,7 @@ func _process(delta: float) -> void:
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
 	if _wash != null:
 		_wash.set_night(lighting.amount)
+		_wash.set_stage(_stage_blend)
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
 	geometry.water.set_breeze(wind, lighting.amount)

@@ -6,6 +6,7 @@ uniform float paper_fog = 1.0;
 uniform vec3 air;
 uniform float veil;
 uniform float chroma;
+uniform float grain_weight = 1.0;
 
 float grain(vec2 p) {
 	vec3 s = fract(vec3(p.xyx) * vec3(.1031, .103, .0973));
@@ -30,9 +31,9 @@ void fragment() {
 	vec2 s = floor(FRAGCOORD.xy);
 	vec3 c = texture(page, uv).rgb;
 	float v = grey(c);
-	float noise = grain(s) - .5;
-	float fibres = paper(s * vec2(.24, .82)) - .5;
-	float fleck = paper(s * vec2(.058, .13)) - .5;
+	float noise = (grain(s) - .5) * grain_weight;
+	float fibres = (paper(s * vec2(.24, .82)) - .5) * grain_weight;
+	float fleck = (paper(s * vec2(.058, .13)) - .5) * grain_weight;
 	float mist = .6 * paper(s * vec2(.003, .009) + 36.5) + .4 * paper(s * vec2(.006, .018) + 2.7);
 	float lift = outdoor ? (.016 + .02 * (1. - night)) * smoothstep(.005, .3, v) : 0.;
 	float value = clamp(v + lift + .019 * fleck + .011 * fibres + .009 * noise, 0., 1.);
