@@ -33,7 +33,7 @@ const NOTE_LEAST: float = 300.0
 const BACK_SIZE: Vector2 = Vector2(104.0, 34.0)
 ## On the page's paper 返回 stands on the heading's line: a lower plaque.
 const BACK_SIZE_LOW: Vector2 = Vector2(96.0, 28.0)
-const BACK_LOW_MARGINS: Vector2 = Vector2(2.0, 5.0)
+const BACK_LOW_MARGINS: Vector2 = Vector2(0.0, 1.0)
 
 var _title: String = ""
 var _buttons: Array[Button] = []
@@ -450,7 +450,7 @@ func _lay() -> void:
 		_buttons[index].position = sheet.position + slip.position
 		_buttons[index].size = slip.size
 	var want: Vector2 = BACK_SIZE_LOW if _hosted else BACK_SIZE
-	var back: Rect2 = _paper.back_rect(Vector2(maxf(want.x, _back.get_combined_minimum_size().x), want.y))
+	var back: Rect2 = _paper.back_rect(want.max(_back.get_combined_minimum_size()))
 	_back.position = sheet.position + back.position
 	_back.size = back.size
 	_back.modulate.a = 1.0 if _hosted else _sheet.modulate.a

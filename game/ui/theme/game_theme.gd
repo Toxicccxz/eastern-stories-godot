@@ -41,6 +41,10 @@ const PIXEL_STEP: int = 3
 const BODY_SIZE: int = 18
 const SMALL_SIZE: int = 18
 const HUD_CHIP_PAD := Vector4(10, 4, 10, 5)
+## A key's face, clear of its bevel. The foot and shadow take two grid rows.
+const KEY_PAD := Vector4(9, 3, 9, 6)
+const KEY_LABEL_GAP := 8
+const HEADER_BACK_PAD := Vector4(16, 4, 16, 5)
 ## The 系统 page's plaques (DECISIONS「系统页」; PlaqueMark draws the picture in the room at the
 ## left and the line under the name): a tall one holds a name and a line, a low one a name.
 ## Their pads leave that room: left = the picture's box, a tall one's foot = the line.
@@ -158,7 +162,7 @@ func _init() -> void:
 	_label(&"SmallLabel", UiPalette.MUTED, SMALL_SIZE)
 	_label(&"WarningLabel", UiPalette.WARNING, 0)
 	_label(&"KeyCap", UiPalette.INK, BODY_SIZE)
-	set_stylebox("normal", &"KeyCap", _mat(KIND.BONE, UiPalette.BONE_TILE, UiPalette.BONE_TILE_SIDE, 12, 10, 4, 2, 31, Vector4(6, 1, 6, 4), false))
+	set_stylebox("normal", &"KeyCap", _mat(KIND.BONE, UiPalette.BONE_TILE, UiPalette.BONE_TILE_SIDE, 22, 16, 4, 1, 31, KEY_PAD, false))
 	_panels()
 	brush_buttons(self, false)
 	_bag_rows()

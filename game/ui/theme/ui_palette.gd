@@ -50,8 +50,8 @@ const PAPER_OFFICIAL := Color("e7e9d6")
 const PAPER_SECRET := Color("1c1714")
 const INK_SOFT := Color("6b5a44")
 const CREST_NIGHT := Color("0f0c0a")
-const BONE_TILE := Color("d8cdb6")
-const BONE_TILE_SIDE := Color("8f8574")
+const BONE_TILE := Color("f4e6c7")
+const BONE_TILE_SIDE := Color("ac8456")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
 ## Honey wood: the light boards things are laid out on (the bag's tray, 声望's wall).

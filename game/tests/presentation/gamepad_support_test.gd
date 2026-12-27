@@ -56,6 +56,15 @@ func _test_devices() -> void:
 
 
 func _test_glyphs() -> void:
+	var cap := InputGlyphs.Glyph.new(InputGlyphs.Shape.KEY, "Q").size()
+	_check(cap.x >= 30 and cap.y >= GameTheme.BODY_SIZE + 9, "a bone key leaves room for the bevel and its foot")
+	for letter: String in ["E", "W", "A", "S", "D", "I", "M"]:
+		_check(InputGlyphs.Glyph.new(InputGlyphs.Shape.KEY, letter).size() == cap, "one footprint for Q and " + letter)
+	for name: String in ["Esc", "Enter", "Space", "Backspace", "方向键"]:
+		var key := InputGlyphs.Glyph.new(InputGlyphs.Shape.KEY, name).size()
+		_check(key.y == cap.y and key.x >= InputGlyphs.text_width(name) + 18 and is_zero_approx(fmod(key.x, GameTheme.GRID)), "%s keeps both margins at the same height" % name)
+	for index: int in [JOY_BUTTON_A, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_START, JOY_BUTTON_DPAD_LEFT]:
+		_check(InputGlyphs.pad_button_glyph(index, InputDevices.PadStyle.XBOX).size().y == cap.y, "switching input keeps a hint's height")
 	var devices := InputDevices.new()
 	devices.set_kind(InputDevices.Kind.GAMEPAD, InputDevices.PadStyle.XBOX)
 	_check(_text(&"ui_accept", devices) == "A" and _text(&"ui_cancel", devices) == "B" and _text(&"nearby_focus", devices) == "Y" and _text(&"look_around", devices) == "X" and _text(&"interact", devices) == "A", "Xbox: A B Y X, interact A")
@@ -90,10 +99,13 @@ func _test_bindings_and_hints(tree: SceneTree) -> void:
 	hints.set_hints([[&"ui_accept", "开门"], [[&"menu_tab_previous", &"menu_tab_next"], "切换"], [&"menu_character", "角色"]])
 	await tree.process_frame
 	_check(button.icon is InputGlyphTexture and (button.icon as InputGlyphTexture).glyph().text == "Esc", "keys: 关闭 shows Esc")
+	_check(button.get_theme_constant("h_separation") >= 8, "a button's caption stands clear of its key")
+	var keys_height := button.icon.get_height()
 	_check(hints.visible and hints.shown_hints() == ["Enter 开门", "Q E 切换", "C 角色"], "keys: the hints: %s" % [hints.shown_hints()])
 	shared.set_kind(InputDevices.Kind.GAMEPAD, InputDevices.PadStyle.XBOX)
 	await tree.process_frame
 	_check((button.icon as InputGlyphTexture).glyph().text == "B" and button.icon.get_width() > 0, "pad: 关闭 shows B at once")
+	_check(button.icon.get_height() == keys_height, "the live icon keeps its height")
 	_check(hints.shown_hints() == ["A 开门", "LB RB 切换"], "pad: the hints follow, a key-only one goes: %s" % [hints.shown_hints()])
 	shared.set_kind(InputDevices.Kind.TOUCH)
 	await tree.process_frame

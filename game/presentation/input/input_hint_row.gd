@@ -77,7 +77,7 @@ func _rebuild() -> void:
 			continue
 		var item := HBoxContainer.new()
 		item.name = "Hint"
-		item.add_theme_constant_override("separation", 4)
+		item.add_theme_constant_override("separation", GameTheme.KEY_LABEL_GAP)
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		for texture: InputGlyphTexture in glyphs:
 			var icon := TextureRect.new()
