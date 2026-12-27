@@ -151,7 +151,9 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(_popup.foot_mount().is_ancestor_of(_ui.big_plate) and _ui.big_plate.is_visible_in_tree() and _ui.big_plate.word == "请师父安排" and _ui.big_plate.price == 19, "「请师父安排 ◇19」 at the paper's foot")
 	_check(_ui.after_text.is_visible_in_tree() and _ui.after_text.text.begins_with("扣费后余 80 潜能 · 约 "), "beside it what is left and how long: %s" % _ui.after_text.text)
 	_check(tree.root.gui_get_focus_owner() == _ui.grid.first_tile() and _ui.picked == &"unarmed" and _ui.grid.tiles[&"liuh-ken"].related, "starts on a basic skill with its art highlighted")
-	_check(_ui.grid.first_tile().figure == "入门 1 潜能" and _ui.heading.link.visible and _ui.heading.target == &"liuh-ken", "entry price and the linked art are visible")
+	var first := _ui.grid.first_tile()
+	_check(first.lesson == "入门" and first.figure == "1 潜能" and _ui.heading.link.visible and _ui.heading.target == &"liuh-ken", "entry label, price and the linked art are visible")
+	_check(first.lesson_rect.has_area() and first.lesson_rect.end.x < first.figure_rect.position.x, "the label stands clear of the amount and unit")
 	FocusNav.give(_ui.big_plate)
 	await _frames(tree, 3)
 	_check(_ui.picked.is_empty() and _ui.plate_text.visible and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "under the tiles what the plate does: %s" % _ui.plate_text.text)
@@ -170,6 +172,7 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(paper.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_NEVER and not bar.visible and bar.max_value <= bar.page + 1.0, "the page does not scroll and the paper keeps no bar for it: %d in %d" % [bar.max_value, bar.page])
 	# Pointed at, the plate shows on the tiles where it takes them.
 	_check(_ui.grid.tiles[&"sword"].preview and _ui.board.tile(&"sword").arranged == 3 and not _ui.board.tile(&"fonxansword").arranged > 0, "with the plate pointed at, the tiles show where it takes them")
+	_check(not first.lesson_rect.has_area() and first.figure == "学到 3 级", "the planned level replaces both label and price")
 
 
 func _test_compact(tree: SceneTree) -> void:
@@ -452,7 +455,7 @@ func _test_a_level(tree: SceneTree) -> void:
 	# The next price and the gain remain legible together.
 	var risen: TeachTile = _ui.grid.tiles[&"sword"]
 	_check(risen._light == 0.0 and ActionFeedback.of(_ui.potential_text) == null, "with the menu still the tag and the line alone tell the gain")
-	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.figure == "师授 %d 潜能" % risen.tile.price, "next lesson price beside the gain")
+	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.lesson == "师授" and risen.lesson_rect.has_area() and risen.figure == "%d 潜能" % risen.tile.price, "next lesson label and price beside the gain")
 	_check(not risen.plaque.get_rect().intersects(risen.figure_rect) and risen.figure_rect.end.x < risen.size.x, "the gain has space beside the price and name")
 	# The window coming back under a pointer that rests where the big plate is leaves the run's
 	# lines up; the pointer brought onto the plate puts them away for what the plate does now.

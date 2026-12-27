@@ -20,6 +20,8 @@ const RED := Color("b5301c")
 const INDENT: float = 28.0
 const DOTS: float = 14.0
 const SMALL: int = 14
+const LESSON_GAP: float = 8.0
+const LESSON_PAD: float = 5.0
 
 
 ## Say what the number counts. The longest translated names can use more than the two
@@ -70,7 +72,10 @@ var rose: int = 0:
 			_end_glint()
 		queue_redraw()
 
-## The figure on this row, or the planned level while 「请师父安排」 is pointed at.
+## Only a paid quote has a lesson label. The amount and its unit stay together.
+var lesson: String = ""
+var lesson_rect := Rect2()
+## The price or status, replaced by the planned level during 「请师父安排」.
 var figure: String = ""
 var figure_rect := Rect2()
 var _price: String = ""
@@ -114,6 +119,7 @@ func show_entry(shown: TeachBoard.Tile, entry: MartialChart.Entry) -> void:
 
 
 func _quote() -> String:
+	lesson = ""
 	if tile.mark == TeachBoard.Mark.LOCKED:
 		return tr("暂不能学")
 	if tile.mark == TeachBoard.Mark.TOP:
@@ -127,8 +133,9 @@ func _quote() -> String:
 		return tr("潜能不足")
 	if tile.price <= 0:
 		return tr("师授")
-	# TRANSLATORS: The price of the first level, or of the next one if already learned.
-	return tr("入门 %d 潜能") % tile.price if tile.level == 0 else tr("师授 %d 潜能") % tile.price
+	# TRANSLATORS: Short labels before the separate price for a first or subsequent lesson.
+	lesson = tr("入门", "lesson") if tile.level == 0 else tr("师授", "lesson")
+	return tr("%d 潜能", "lesson") % tile.price
 
 
 func highlight(selected: bool, linked: bool, need: bool) -> void:
@@ -148,7 +155,13 @@ func fit(width: float, branch: bool) -> float:
 	var room: float = width - indent
 	var font: Font = get_theme_default_font()
 	_tag_width = ceilf(font.get_string_size("+%d" % rose, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x) + 12.0 if rose > 0 else 0.0
-	figure = _ahead if preview and not _ahead.is_empty() else _price
+	var planned: bool = preview and not _ahead.is_empty()
+	figure = _ahead if planned else _price
+	lesson_rect = Rect2()
+	if not planned and not lesson.is_empty():
+		lesson_rect.size.x = ceilf(font.get_string_size(lesson, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x) + LESSON_PAD * 2.0
+		lesson_rect.size.y = ceilf(font.get_height(SMALL)) + 4.0
+		room -= lesson_rect.size.x + LESSON_GAP
 	_px = get_theme_default_font_size()
 	var wide: float = ceilf(font.get_string_size(figure, HORIZONTAL_ALIGNMENT_LEFT, -1, _px).x)
 	var slip: float = room - wide - _tag_width - DOTS
@@ -158,13 +171,15 @@ func fit(width: float, branch: bool) -> float:
 		slip = room - wide - _tag_width - DOTS
 	var separate: bool = slip < 104.0 or plaque.plaque_width(slip) > slip
 	if separate:
-		slip = room
+		slip = width - indent
 	var usual: float = 177.0 if tile.level > 0 else (154.0 if branch else 164.0)
 	plaque.position = Vector2(indent, 0)
 	plaque.fit(minf(slip, maxf(usual, plaque._single_width())))
 	var height: float = plaque.size.y
 	var line: float = ceilf(font.get_height(_px)) + 4.0 if separate else height
 	figure_rect = Rect2(width - wide - _tag_width, height if separate else 0.0, wide, line)
+	if lesson_rect.has_area():
+		lesson_rect.position = Vector2(figure_rect.position.x - LESSON_GAP - lesson_rect.size.x, roundf(figure_rect.get_center().y - lesson_rect.size.y * 0.5))
 	queue_redraw()
 	return figure_rect.end.y
 
@@ -207,8 +222,14 @@ func _draw() -> void:
 	if (picked and not dull) or (preview and not _ahead.is_empty()):
 		ink = UiPalette.LACQUER
 	draw_string(font, Vector2(figure_rect.position.x, base), figure, HORIZONTAL_ALIGNMENT_LEFT, -1, _px, ink)
+	var stop: float = figure_rect.position.x
+	if lesson_rect.has_area():
+		stop = lesson_rect.position.x
+		var label_y: float = roundf(lesson_rect.get_center().y + (font.get_ascent(SMALL) - font.get_descent(SMALL)) * 0.5)
+		draw_rect(lesson_rect, Color(UiPalette.STROKE_WASH, 0.65))
+		draw_string(font, Vector2(stop, label_y), lesson, HORIZONTAL_ALIGNMENT_CENTER, lesson_rect.size.x, SMALL, DEEP)
 	var dot: float = plaque.get_rect().end.x + 7.0
-	while figure_rect.position.y == 0.0 and dot < figure_rect.position.x - 6.0:
+	while figure_rect.position.y == 0.0 and dot < stop - 6.0:
 		draw_rect(Rect2(dot, base - 4, 2, 2), Color("98765199"))
 		dot += 7.0
 	if rose > 0:

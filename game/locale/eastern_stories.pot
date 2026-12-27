@@ -13293,14 +13293,21 @@ msgstr ""
 msgid "师授"
 msgstr ""
 
-#. The price of the first level, or of the next one if already learned.
+#. Short labels before the separate price for a first or subsequent lesson.
 #: ui/teacher/teach_tile.gd
-msgid "入门 %d 潜能"
+msgctxt "lesson"
+msgid "入门"
 msgstr ""
 
-#. The price of the first level, or of the next one if already learned.
+#. Short labels before the separate price for a first or subsequent lesson.
 #: ui/teacher/teach_tile.gd
-msgid "师授 %d 潜能"
+msgctxt "lesson"
+msgid "师授"
+msgstr ""
+
+#: ui/teacher/teach_tile.gd
+msgctxt "lesson"
+msgid "%d 潜能"
 msgstr ""
 
 #. asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
