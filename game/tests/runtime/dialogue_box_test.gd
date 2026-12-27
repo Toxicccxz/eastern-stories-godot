@@ -228,6 +228,9 @@ func _check_scene(tree: SceneTree) -> void:
 	_check(hud.scene_bars.progress >= 1.0 and hud.scene_bars.bar_height() > 0.0 and hud.scene_covered(), "the bars are in: %s" % hud.scene_bars.progress)
 	_check(is_zero_approx(hud._presentation_layout.bar.modulate.a) and is_zero_approx(hud._presentation_layout.toasts.modulate.a) and hud._presentation_layout.toasts.held, "the status card and the toasts are away, the toasts keeping what comes")
 	_check(is_equal_approx(hud.dialogue_box.modulate.a, 1.0) and box.is_open(), "the dialogue box stays")
+	var caption: Control = box.panel()
+	var screen := Rect2(Vector2.ZERO, box.get_viewport_rect().size)
+	_check(box.subtitled() and not box.typing() and screen.encloses(caption.get_global_rect()) and is_equal_approx(caption.get_global_rect().end.y, screen.end.y), "the whole subtitle on the lower bar")
 	_check(box.is_open() and box.speaker().is_empty(), "what happens is told by nobody: no name over 一名武官捧出石匣: %s" % box.speaker())
 	_check(hud._presentation_layout.toasts.lift > 0.0, "the toasts stand on the box")
 	var focus: StringName = map.npc_life.scene_focus_id
@@ -245,11 +248,16 @@ func _check_scene(tree: SceneTree) -> void:
 	var spoken: Array[String] = []
 	var lit: Dictionary[String, Array] = {}
 	var tail_bars: float = -1.0
+	var silent: bool = false
 	for _i: int in 200:
 		if not box.is_open() and not map.scene_running():
 			break
 		if box.is_open():
 			var at: String = box.line()
+			_check(box.subtitled() and not box.bust_shown(true) and not box.bust_shown(false), "the actors are in view, the scroll and both portraits put away")
+			if not box._subtitle.visible:
+				silent = true
+				_check(box._caption_hint.visible and hud.log_lines().any(func(line: String) -> bool: return line.contains(at)), "manual advance: a silent action keeps the key and its narration is in the log")
 			# A line that came after the box had shut (someone walked out in between) is read too.
 			if at != counted:
 				counted = at
@@ -257,6 +265,7 @@ func _check_scene(tree: SceneTree) -> void:
 				spoken.append(box.speaker())
 			if not box.lit_words().is_empty():
 				lit[at] = box.lit_words()
+				_check(box.lit_rect().has_area() and caption.get_global_rect().encloses(box.lit_rect()), "the lit word is inside the subtitle")
 			# The scene holds until its last line is read (过场演出 B: its steps are done before
 			# that): the bars are in for every line, the last one too.
 			tail_bars = hud.scene_bars.progress
@@ -275,6 +284,7 @@ func _check_scene(tree: SceneTree) -> void:
 		else:
 			await tree.process_frame
 	_check(read >= 10, "one press a line, every line read: %d" % read)
+	_check(silent and not box.subtitled(), "the theft played without words, the subtitles gone after the scene")
 	_check(spoken.has(tr("白道长")) and spoken.has(tr("冯策")), "each line under who says it: %s" % [spoken])
 	_check(not map.scene_running() and not session.scene_held() and not session.presentation_frozen(), "over, and the world runs again")
 	_check(hud._presentation_layout.toasts.lift == 0.0, "the toasts back at the foot")
@@ -348,6 +358,51 @@ func _check_scene(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 
 
+func _check_subtitles(tree: SceneTree, session: WorldSessionController, npc: NpcRuntimeState) -> void:
+	var hud: SharedGameplayUI = session.shared_ui()
+	var box: WorldDialogueBox = hud.dialogue_box
+	var map: WorldMapController = session.active_map() as WorldMapController
+	# A silent action has one page even if its narration would take many. No reading delay is
+	# added to the action, and the next page waits for the action to end.
+	session.hold_scene(true)
+	var cue := SceneCue.new()
+	cue.silent = true
+	var bow := SceneCue.Action.new()
+	bow.who = SceneCue.PLAYER
+	bow.act = &"bow"
+	cue.actions.append(bow)
+	var beat := map.staging.line(cue, null, session.player_runtime().world_location().zone_id)
+	var narration := "一躬到地。".repeat(100)
+	var warning := "老松岭去不得。"
+	box.say("店小二", [narration, "店小二说道：" + warning], &"told", npc, [[], ["老松岭"]], [beat, null])
+	await _frames(tree, 4)
+	_check(box.subtitled() and not box._subtitle.visible and not box._caption_hint.visible and box.line() == narration and box.pages_left() == 1 and hud.stage_left() > 0.0, "no caption or hint during an automatic silent action")
+	map.staging.finish()
+	await _frames(tree, 2)
+	_check(box.line() == warning and box.speaker() == "店小二" and box._subtitle.prefix.begins_with(box.speaker()) and box.lit_words() == ["老松岭"], "a speaker in gold leaves the key word's indexes alone")
+	_check(box.lit_rect().position.x > box.panel().size.x / 3.0 and box._subtitle.get_global_rect().encloses(box.lit_rect()), "the targeted word follows the centred words and their speaker")
+	box.close()
+	await _frames(tree, 10)
+	bow.who = &""
+	beat = map.staging.line(cue, null, session.player_runtime().world_location().zone_id)
+	box.say("", ["一躬到地。"], &"told", null, [], [beat])
+	_check(box._subtitle.visible and is_equal_approx(box.auto_left(), 0.6), "with nobody to play the action its narration is read instead")
+	box.advance()
+	# A long speech still splits at pauses, the name repeated but never part of the spoken text.
+	var long: String = warning.repeat(80)
+	box.say("店小二", ["店小二说道：" + long], &"told", npc)
+	_check(box.pages_left() > 0, "a long subtitle has several pages")
+	var read: String = ""
+	for _page: int in 30:
+		if not box.is_open():
+			break
+		read += box.line()
+		_check(box._subtitle.line_count() <= WorldDialogueBox.PAGE_ROWS and box.panel().get_global_rect().encloses(box._subtitle.get_global_rect()) and not box._subtitle.get_rect().intersects(box._caption_hint.get_rect()), "the subtitle fits the bar and clears the binding")
+		box._caption_hint.pressed.emit()
+	_check(not box.is_open() and read == long, "the button takes one page, no word of the speech lost")
+	session.hold_scene(false)
+
+
 ## Told lines go on by themselves (DECISIONS「过场读法」): after the line has typed out and its
 ## reading time has passed; a press right after is not taken; one press goes on even while the line
 ## types; the setting off, the open menu and a question hold it.
@@ -364,12 +419,14 @@ func _check_reading(tree: SceneTree) -> void:
 	var box: WorldDialogueBox = hud.dialogue_box
 	var map: WorldMapController = session.active_map() as WorldMapController
 	var npc: NpcRuntimeState = _askable(map)
+	await _check_subtitles(tree, session, npc)
 	var long: String = "第三句话很长，".repeat(12)
 	var pages: Array[String] = ["第一句话。", "第二句话。", long, "第四句话。", "第五句话。", "第六句话。"]
 	var read_out: Array[StringName] = []
 	var on_read: Callable = func(teller: StringName) -> void: read_out.append(teller)
 	box.read_out.connect(on_read)
 	box.say(tr(npc.definition().display_name), pages, &"told", npc)
+	_check(not box.subtitled(), "a conversation outside a scene uses the scroll again")
 	_check(box.line() == pages[0] and is_equal_approx(box.auto_left(), 0.6), "a told line has its reading time: %s" % box.auto_left())
 	_check(not session.reading_act(), "ordinary speech does not block a save as a paged act")
 	session.hold_presentation(WorldSessionController.WORLD_BUILD_HOLD, true)

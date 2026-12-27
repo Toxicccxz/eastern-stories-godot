@@ -28,8 +28,19 @@ var _shot_key: String = ""
 var _rng := RandomNumberGenerator.new()
 ## The soft light over what a shot looks at (scene_stage.json `light`; null: none made yet).
 var _lamp: OmniLight3D
+var motion := VoxelSceneMotion.new()
+var _sound := VoxelSceneSound.new()
 ## How many of each were shown (tests, kits): pose / flight / puff / hop / shot / fx.
 var begun: Dictionary[String, int] = {}
+
+
+func _init() -> void:
+	add_child(motion)
+	add_child(_sound)
+
+
+func silence() -> void:
+	_sound.stop()
 
 
 func sync(view: WorldVoxelView, _delta: float) -> void:
@@ -39,7 +50,9 @@ func sync(view: WorldVoxelView, _delta: float) -> void:
 		_figures(view, stage)
 	if live or not _flying.is_empty():
 		_flights(view, stage)
-	_shot(view, stage)
+	motion.sync(view, stage, _delta)
+	_sound.sync(stage)
+	_shot(view, stage, _delta)
 	_light(view, stage, _delta)
 	_fx(view, stage)
 
@@ -131,13 +144,7 @@ func _restore(model: Node3D, kept: Dictionary, view: WorldVoxelView, id: StringN
 
 ## Whether a fight has `id`'s figure now (its guard is the fight's, not to be taken off here).
 func _fights(view: WorldVoxelView, id: StringName) -> bool:
-	if view.placing():
-		return true
-	var session: WorldSessionController = view.map.session
-	if session != null and session.combat_encounter_coordinator().has_active_encounter():
-		return true
-	var npc: NpcRuntimeState = view.map.find_resident_npc(id)
-	return npc != null and npc.relationship.is_fighting()
+	return VoxelSceneMotion.fighting(view, id)
 
 
 ## The smoke of one thinning away, the gust that sets one down (`look`: scene_stage.json's
@@ -230,7 +237,7 @@ func _thing(item_id: StringName, size: float, colour: String, glint: String) -> 
 
 ## The shot's push-in: set when the frame's zoom changes, given back when the shot is over. A
 ## fight has the camera (its stage, its placed figures): nothing is set and nothing given back.
-func _shot(view: WorldVoxelView, stage: WorldMapStaging) -> void:
+func _shot(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 	var shots: Dictionary = SceneStage.part("shots")
 	var frame: StringName = stage.shot_frame()
 	var wanted: float = 0.0
@@ -263,6 +270,13 @@ func _shot(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 				view.story_fx.forget_zoom()
 		if cut:
 			view.cut_to_anchor()
+	if motion.size > 0.0:
+		# Zoom only the picture. The ordinary shot takes over when the action lets go.
+		var scale_to: float = motion.size / maxf(view.base_size(), 0.001)
+		wanted = lerpf(view.camera.size / maxf(view.base_size(), 0.001), scale_to, 1.0 - exp(-delta * (44.0 if motion.impact > 0.0 else 8.0)))
+		fresh = false
+	elif motion.impact > 0.0 and wanted > 0.0:
+		wanted *= 1.0 - motion.impact * 0.08
 	if not fresh and is_equal_approx(wanted, _shot_zoom):
 		return
 	_shot_zoom = wanted
@@ -293,7 +307,7 @@ func _light(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 		add_child(_lamp)
 	_lamp.position = to_local(view.looked_at()) + Vector3.UP * float(look.get("height", 3.2))
 	var seconds: float = maxf(0.05, float(look.get("seconds", 0.6)))
-	_lamp.light_energy = move_toward(_lamp.light_energy, energy if on else 0.0, energy * delta / seconds)
+	_lamp.light_energy = move_toward(_lamp.light_energy, energy + motion.impact if on else 0.0, energy * delta / (0.15 if motion.impact > 0.0 else seconds))
 	if not on and is_zero_approx(_lamp.light_energy):
 		_lamp.queue_free()
 		_lamp = null

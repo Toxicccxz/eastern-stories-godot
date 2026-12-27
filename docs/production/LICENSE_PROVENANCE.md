@@ -88,6 +88,12 @@ This inventory is not a guarantee about future content.
   from sines and filtered noise with the Python standard library alone, a fixed seed per file; no
   recording, sample pack or outside material went into them. Rerunning the script reproduces them
   byte for byte. Project-made: no outside licence applies.
+- `game/assets/audio/scene/` contains six stereo Ogg Vorbis sounds at 48 kHz for the story
+  scenes. Codex synthesized `wind_chime`, `dive`, `stone_impact`, `silk`, `draw_blade` and
+  `gorge_wind` from oscillators, decaying harmonics and filtered noise with NumPy (seed 12)
+  for the 隘口夺匣 rehearsal. The source is `build/pass-film-study/sounds.py` in the main
+  checkout (git-ignored). FFmpeg encoded the renders with libvorbis at quality 6.
+  No external recordings or samples went into these six sounds.
 
 ## Music (AI-assisted)
 

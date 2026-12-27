@@ -92,6 +92,10 @@ class Run:
 	var pose: StringName = &""
 	## stumble: the hops begun on its way.
 	var hopped: int = 0
+	## Same action in a group (pursuers set off in order). Landmark and delayed strike effect.
+	var index: int = 0
+	var fx: String = ""
+	var spot: Vector2 = Vector2.INF
 
 	func progress() -> float:
 		return 1.0 if seconds <= 0.0 else clampf(elapsed / seconds, 0.0, 1.0)
@@ -101,6 +105,12 @@ var _map: WorldMapController
 ## Pages told and not yet left, oldest first.
 var _beats: Array[Beat] = []
 var _runs: Array[Run] = []
+## The page's actions, including those now resting at their last pose. Never a second clock.
+var _takes: Array[Run] = []
+## A lifted prop stays in hand between lines, until taken or carried away.
+var carried: Run
+## The real dropped item waits unseen for the line that shows it falling.
+var suspended_item: StringName = &""
 ## Who waits to leave by a cue not yet shown: {character_id: true}.
 var _leaving: Dictionary[StringName, bool] = {}
 ## Where each one who walked stood before ([position, facing]); they go back there.
@@ -164,6 +174,9 @@ func line(cue: SceneCue, speaker: NpcRuntimeState, room: StringName) -> Beat:
 	beat.room = room
 	if cue != null:
 		beat.own.append(_bind(cue, [] if speaker == null else [speaker], speaker, room))
+		for action: SceneCue.Action in cue.actions:
+			if action.act == &"vault":
+				suspended_item = _map.floor_item_of(action.item, room)
 	_beats.append(beat)
 	return beat
 
@@ -171,12 +184,16 @@ func line(cue: SceneCue, speaker: NpcRuntimeState, room: StringName) -> Beat:
 ## The `cue` of a step that is no line, about `subjects` (who came, was summoned; else the act's
 ## NPC), `speaker` the act's NPC: shown once `beat` (the last line told before it; null: none)
 ## has been read, else now.
-func after(cue: SceneCue, subjects: Array[NpcRuntimeState], speaker: NpcRuntimeState, room: StringName, beat: Beat) -> void:
+func after(cue: SceneCue, subjects: Array[NpcRuntimeState], speaker: NpcRuntimeState, room: StringName, beat: Beat, summoned: bool = false) -> void:
 	if cue == null:
 		return
 	var bound: Bound = _bind(cue, subjects, speaker, room)
 	_prepare(bound)
-	_queue(bound, beat)
+	# A group called on to draw is already standing when the line describes it.
+	if summoned and cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act == &"draw" and a.who.is_empty()):
+		_with_line(bound, beat)
+	else:
+		_queue(bound, beat)
 
 
 ## `npc` leaves for good by the step's `cue` (an exit, a dissolve) once that has been shown: until
@@ -185,7 +202,22 @@ func leave_after(npc: NpcRuntimeState, cue: SceneCue, speaker: NpcRuntimeState, 
 	var bound: Bound = _bind(cue, [npc], speaker, room)
 	bound.leaves = true
 	_leaving[npc.character_id] = true
-	_queue(bound, beat)
+	# A pursuit begins on the shout, not after the reader has finished it.
+	if cue.actions.any(func(a: SceneCue.Action) -> bool: return a.act == &"chase"):
+		_with_line(bound, beat)
+	else:
+		_queue(bound, beat)
+
+
+func _with_line(bound: Bound, beat: Beat) -> void:
+	if beat != null and not beat.left and _beats.has(beat):
+		# A change of speaker may already have put the page on screen in this act.
+		if beat.shown:
+			_begin(bound)
+		else:
+			beat.own.append(bound)
+	else:
+		_queue(bound, beat)
 
 
 func _bind(cue: SceneCue, subjects: Array, speaker: NpcRuntimeState, room: StringName) -> Bound:
@@ -242,6 +274,7 @@ func page_shown(beat: Beat) -> void:
 	if beat == null or beat.shown or not _beats.has(beat):
 		return
 	beat.shown = true
+	_takes.assign(_runs)
 	var speaker: NpcRuntimeState = null if beat.speaker_id.is_empty() else _map.npcs.find_resident_npc(beat.speaker_id)
 	if speaker != null and speaker.exists_in_map:
 		_map.npc_life.scene_look_at(speaker)
@@ -325,8 +358,7 @@ func _play(delta: float) -> void:
 	if _cut_short():
 		settle()
 		return
-	var session: WorldSessionController = _map.session
-	if session.world_time_held_besides(PLAYING_HOLDS) or not is_finite(delta) or delta <= 0.0:
+	if paused() or not is_finite(delta) or delta <= 0.0:
 		return
 	for run: Run in _runs.duplicate():
 		if _runs.has(run):
@@ -436,8 +468,12 @@ func _let_go(at_once: bool) -> void:
 	if _map.player_body != null:
 		_map.player_body.facing_held = false
 	_held.clear()
+	_takes.clear()
+	carried = null
+	suspended_item = &""
 	_directed.clear()
 	_hops.clear()
+	_unseen.clear()
 	_leaving.clear()
 	_fx_claimed.clear()
 	_fx_due.clear()
@@ -457,6 +493,18 @@ func _show_props() -> void:
 
 
 # --- what the view reads ---
+
+
+func takes() -> Array[Run]:
+	return _takes
+
+
+func scene_live() -> bool:
+	return _map != null and _map.scene_running() and SceneStage.on() and not _cut_short()
+
+
+func paused() -> bool:
+	return _map.session != null and _map.session.world_time_held_besides(PLAYING_HOLDS)
 
 
 ## Whether the picture's staged props stay as they were for now (the view's restage() waits).
@@ -490,6 +538,21 @@ static func mood_pose(npc: NpcRuntimeState) -> StringName:
 		return &""
 	var mood: NpcMood = npc.mood()
 	return &"" if mood == null else StringName(mood.pose)
+
+
+## Hide a waiting entrant before even the first line is due. Only unconditional
+## directions on the opening line can be known without settling the act early.
+func prepare_opening(act: ScriptedAct, room: StringName) -> void:
+	if not SceneStage.on() or not GameContent.catalog().pacing().feel.shows_dialogue_box() or act.steps.is_empty():
+		return
+	var first: ScriptedAct.Step = act.steps.front()
+	if first.cue == null or first.only_when != null or not first.only_present.is_empty():
+		return
+	for action: SceneCue.Action in first.cue.actions:
+		if action.act == &"conceal":
+			var id := _person(action.who, room)
+			if not id.is_empty():
+				_unseen[id] = true
 
 
 ## A scene begins (WorldMapNpcLife): whoever stands in a mood's pose is in it as the scene opens and
@@ -672,21 +735,29 @@ func _begin(bound: Bound) -> void:
 		_shot_speaker_id = bound.speaker_id
 		_shot_room = bound.room
 		_shot_stood = Vector2.INF
-	if not bound.cue.fx.is_empty():
-		_fx_due.append(bound.cue.fx)
-		_fx_waited.erase(bound.cue.fx)
+	var effect: String = bound.cue.fx
 	var left: Dictionary[StringName, bool] = {}
 	for action: SceneCue.Action in bound.cue.actions:
 		for id: StringName in _doers(action, bound):
 			var run: Run = _start(action, id, bound)
+			if run != null and run.act in [&"slash", &"thrust"] and not effect.is_empty():
+				run.fx = effect
+				effect = ""
 			if run != null and run.leaves:
 				left[id] = true
+	_play_effect(effect)
 	# One who was to leave by a cue that names no way out of its own leaves as the cue begins.
 	if bound.leaves:
 		for id: StringName in bound.subject_ids:
 			if not left.has(id):
 				_leaving.erase(id)
 				_gone(id)
+
+
+func _play_effect(effect: String) -> void:
+	if not effect.is_empty():
+		_fx_due.append(effect)
+		_fx_waited.erase(effect)
 
 
 func _doers(action: SceneCue.Action, bound: Bound) -> Array[StringName]:
@@ -729,11 +800,37 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	run.seconds = SceneStage.seconds(action.act)
 	run.leaves = bound.leaves and SceneCue.LEAVING.has(action.act) and action.who.is_empty()
 	var place: Vector2 = _spot(action.place, bound.room)
+	run.spot = place
+	if action.act == &"snatch":
+		_unseen.erase(id)
 	match action.act:
+		&"conceal":
+			_unseen[id] = true
+		&"carry":
+			carried = run
+		&"snatch":
+			run.other_id = _person(action.place, bound.room)
+			if run.other_id.is_empty():
+				return null
+			_directed[run.other_id] = true
+			carried = run
+		&"vault":
+			run.from = body.global_position
+		&"chase":
+			run.from = body.global_position
+			for earlier: Run in _takes:
+				if earlier.act == run.act:
+					run.index += 1
+		&"slash", &"thrust":
+			for moving: Run in _runs:
+				if moving.id == id and moving.walks:
+					run.elapsed = -_way_left(moving) / SceneStage.walk_speed()
+			if place.is_finite() and run.elapsed >= 0.0:
+				body.face_toward(place)
 		&"face":
 			if place.is_finite():
 				body.face_toward(place)
-		&"bow", &"reach", &"push":
+		&"bow", &"reach", &"push", &"warn":
 			if place.is_finite():
 				body.face_toward(place)
 		&"punch":
@@ -822,6 +919,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			if away.is_finite():
 				body.face_toward(away)
 			body.facing_held = true
+	_takes.append(run)
 	if run.seconds <= 0.0 and not run.walks:
 		_runs.append(run)
 		_end_run(run, true)
@@ -863,7 +961,12 @@ func _advance_run(run: Run, delta: float) -> void:
 		# Nobody to move any more: the action is over, and one who was leaving by it has left.
 		_end_run(run, true)
 		return
+	if run.elapsed < 0.0 and run.elapsed + delta >= 0.0 and run.spot.is_finite():
+		body.face_toward(run.spot)
 	run.elapsed += delta
+	if not run.fx.is_empty() and run.progress() >= 0.52:
+		_play_effect(run.fx)
+		run.fx = ""
 	if run.walks:
 		var budget: float = SceneStage.walk_speed() * delta
 		while not run.path.is_empty() and budget > 0.0:
@@ -897,6 +1000,8 @@ func _advance_run(run: Run, delta: float) -> void:
 ## `at_once`: it was taken to its end (a press, a cut).
 func _end_run(run: Run, at_once: bool) -> void:
 	_runs.erase(run)
+	_play_effect(run.fx)
+	run.fx = ""
 	run.elapsed = maxf(run.elapsed, run.seconds)
 	var body: WorldCharacterBody2D = _body(run.id)
 	if body != null:
@@ -916,6 +1021,10 @@ func _end_run(run: Run, at_once: bool) -> void:
 			body.forget_step()
 			body.facing_held = false
 	match run.act:
+		&"vault":
+			carried = null
+			suspended_item = &""
+			_unseen[run.id] = true
 		&"kneel":
 			_held[run.id] = POSE_KNEEL
 		&"fall":
@@ -962,6 +1071,8 @@ func _gone(id: StringName) -> void:
 			body.facing = _homes[id][1]
 			body.placed()
 		_map.npcs.leave_for_good(npc)
+	if carried != null and carried.id == id:
+		carried = null
 	_held.erase(id)
 	_homes.erase(id)
 	_unseen.erase(id)

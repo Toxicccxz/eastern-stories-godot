@@ -22,6 +22,10 @@ extends RefCounted
 ##   startle; shiver {hold?}; reach {toward?, hold?} (both hands out, feeling for something);
 ##   fall (down on its back, until `rise`).
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
+## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
+##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
+##   shedding a different thing the act has dropped. chase {by}: rush out on the call to go.
+## - warn {toward}: put a hand up. slash / thrust {toward?}: a sword cut / downward stab.
 ## - step_back {from?}: a step away from a place (left out: from the player; the player, from
 ##   whoever speaks).
 ## - punch {toward?, hold?} (练功 五; DECISIONS「小师弟」): a blow at the empty air, the arm straight
@@ -66,6 +70,14 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"shiver": {"hold": true},
 	&"reach": {"place": "toward", "hold": true},
 	&"fall": {},
+	&"conceal": {},
+	&"carry": {"item": true},
+	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},
+	&"vault": {"place": "to", "needs": true, "item": true},
+	&"chase": {"place": "by", "needs": true, "on": ["leave"]},
+	&"warn": {"place": "toward", "needs": true},
+	&"slash": {"place": "toward"},
+	&"thrust": {"place": "toward"},
 	&"hand": {"place": "to", "needs": true, "item": true, "person": true},
 	&"toss": {"place": "to", "needs": true, "item": true, "person": true},
 	&"step_back": {"place": "from"},
@@ -78,9 +90,9 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw", &"push", &"slash", &"thrust", &"hand"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
-const LEAVING: Array[StringName] = [&"exit", &"dissolve"]
+const LEAVING: Array[StringName] = [&"exit", &"dissolve", &"chase"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
 ## The kinds of step that show nothing of their own: one that waits on the player (what follows
 ## their answer is told outside the scene's pages) and one that takes them elsewhere.
@@ -90,6 +102,8 @@ var actions: Array[Action] = []
 ## null: the camera follows whoever speaks.
 var shot: Shot = null
 var fx: String = ""
+## An action-only line stays in 消息. The page shows the action for its duration.
+var silent: bool = false
 
 
 class Action:
@@ -139,7 +153,7 @@ func places() -> Array[Array]:
 ## null when it carries none. A word that is not one, a field a word does not take, a word on the
 ## wrong kind of step: each fails here.
 static func read(reader: ContentRecordReader, kind: String) -> SceneCue:
-	if not (reader.has("do") or reader.has("shot") or reader.has("fx")):
+	if not (reader.has("do") or reader.has("shot") or reader.has("fx") or reader.has("silent")):
 		return null
 	if NO_CUE.has(kind):
 		for key: String in ["do", "shot", "fx"]:
@@ -161,6 +175,9 @@ static func read(reader: ContentRecordReader, kind: String) -> SceneCue:
 				cue.actions.append(action)
 		if cue.actions.is_empty():
 			reader.fail("do", "names at least one action")
+	cue.silent = reader.boolean("silent", false)
+	if cue.silent and (kind != "line" or not reader.has("line") or cue.actions.is_empty()):
+		reader.fail("silent", "only an action with a narrated line can play without a subtitle")
 	if reader.is_text("shot"):
 		cue.shot = Shot.new()
 		cue.shot.frame = StringName(reader.text("shot"))

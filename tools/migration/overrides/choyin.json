@@ -861,7 +861,8 @@
 							"emote": "拿起惊堂木，没有拍下去，放回了书案上。", "shot": "near"
 						},
 						{
-							"say": "堂下何人？", "shot": {"two": "choyin.npc.sergeant"}
+							"say": "堂下何人？", "shot": {"two": "choyin.npc.sergeant"},
+							"do": {"act": "face", "toward": "choyin.npc.sergeant"}
 						}
 					]
 				},
@@ -894,13 +895,16 @@
 							"by": "choyin.npc.judgeman"
 						},
 						{
-							"say": "抄本呈上来。", "shot": {"two": "player"}
+							"say": "抄本呈上来。", "shot": {"two": "player"},
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
-							"emote": "接过抄本，对着文书上的印看了半晌，提笔录供。", "shot": "near"
+							"emote": "接过抄本，对着文书上的印看了半晌，提笔录供。", "shot": {"two": "player"},
+							"do": {"who": "player", "act": "hand", "to": "choyin.npc.judgeman", "item": "native:choyin/decree_copy"}
 						},
 						{
-							"say": "印是兵部的，令不是先帝的。录了。", "shot": {"two": "choyin.npc.sergeant"}
+							"say": "印是兵部的，令不是先帝的。录了。", "shot": {"two": "choyin.npc.sergeant"},
+							"do": {"act": "face", "toward": "choyin.npc.sergeant"}
 						}
 					]
 				},
@@ -981,10 +985,12 @@
 							"by": "choyin.npc.judgeman"
 						},
 						{
-							"emote": "接过抄本，对着文书上的印看了半晌。", "shot": "near"
+							"emote": "接过抄本，对着文书上的印看了半晌。", "shot": {"two": "player"},
+							"do": {"who": "player", "act": "hand", "to": "choyin.npc.judgeman", "item": "native:choyin/decree_copy"}
 						},
 						{
-							"say": "纸能证纸，不能证人。你放他走了。", "shot": {"two": "player"}
+							"say": "纸能证纸，不能证人。你放他走了。", "shot": "near",
+							"do": {"act": "face", "toward": "player"}
 						}
 					]
 				},

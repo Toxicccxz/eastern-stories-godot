@@ -274,8 +274,8 @@ func _process(delta: float) -> void:
 	if map.traffic.book != null:
 		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
 	_sync_states(delta)
-	_sync_staging(delta)
 	_sync_objects()
+	_sync_staging(delta)
 	_sync_words()
 	geometry.sync_passages(map)
 	_reveal_entrances(arriving)
@@ -702,6 +702,8 @@ func _deactivate() -> void:
 	map.modulate = _old_modulate
 	map.player_body.movement_basis = Transform2D.IDENTITY
 	world.visible = false
+	if is_instance_valid(staging_show):
+		staging_show.silence()
 	# Leaving by a passage removes the map: its camera has left the tree before this
 	# view's _exit_tree, so restore unless another map's 3D view already took over.
 	var viewport: Viewport = get_viewport()
@@ -764,7 +766,10 @@ func _follow(delta: float) -> void:
 	var wanted: Vector3 = VoxelMapGeometry.point(at,0.7)
 	if map.scene_running():
 		_panning = true
-	if _panning:
+	if map.scene_running() and not staged and not placing() and is_instance_valid(staging_show) and staging_show.motion.focus.is_finite():
+		var motion: VoxelSceneMotion = staging_show.motion
+		_target = _target.lerp(motion.focus, 1.0 - exp(-delta * (42.0 if motion.impact > 0.0 else 9.0)))
+	elif _panning:
 		_target = _target.lerp(wanted,1.0-exp(-delta*5.0))
 		if not map.scene_running() and _target.distance_to(wanted)<0.3:
 			_panning = false
@@ -1301,7 +1306,7 @@ func _sync_actors(delta: float) -> void:
 			color.a *= float(label.get_meta("name_alpha",1.0))
 			label.modulate = color
 			var reveal_distance: float = float(label.get_meta("name_distance",-1.0))
-			label.visible = (reveal_distance<0 or at.distance_squared_to(map.player_body.global_position)<=reveal_distance*reveal_distance or id==hovered or id==map.selected_character_id()) and not placing()
+			label.visible = (reveal_distance<0 or at.distance_squared_to(map.player_body.global_position)<=reveal_distance*reveal_distance or id==hovered or id==map.selected_character_id()) and not placing() and not _scene_has_screen()
 		var mark := body.get_node_or_null("AlertMark") as Label
 		var marked: bool = mark != null and mark.visible
 		if marked and not alert_marks.has(id):
@@ -1890,12 +1895,13 @@ func _object(id: StringName, at: Vector2, title: String, corpse: bool, lying: Di
 		node.set_meta(&"corpse", corpse)
 		objects[id] = node
 	objects[id].position = VoxelMapGeometry.point(at)
+	objects[id].visible = id != map.staging.suspended_item
 	# A corpse's name changes as it decays (obj/corpse.c).
 	var label := objects[id].get_node_or_null("Title") as Label3D
 	if label != null and label.text != title:
 		label.text = title
 	if label != null:
-		label.visible = not placing()
+		label.visible = not placing() and not _scene_has_screen()
 
 ## A thing lying on the ground, drawn into `node`: a floor item by its look.
 func _draw_object(node: Node3D, id: StringName) -> void:
@@ -2093,7 +2099,7 @@ func _sync_glints(delta: float) -> void:
 			var point: MeshInstance3D = glints.points.get(StringName(id))
 			if point != null:
 				point.position.y = float(heights[id])
-	glints.advance(delta, staged or placing())
+	glints.advance(delta, _marks_away() or placing())
 
 ## The exit arrows and the quest marker are away: the view is staged for a show, or a scene has
 ## the screen.

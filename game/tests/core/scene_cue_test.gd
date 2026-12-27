@@ -34,7 +34,7 @@ func _check_words() -> void:
 		_check(errors.is_empty() and cue != null and cue.actions.size() == 1 and cue.actions[0].act == word, "'%s' reads: %s" % [word, errors])
 		if cue != null and rule.has("place"):
 			_check(cue.actions[0].place == &"player" and cue.places().size() == 1, "'%s' keeps its place under %s" % [word, rule["place"]])
-	_check(SceneCue.WORDS.size() == 21, "the list of words: %d" % SceneCue.WORDS.size())
+	_check(SceneCue.WORDS.size() == 29, "the list of words: %d" % SceneCue.WORDS.size())
 	# Alone, as a list, with who.
 	var errors: Array[String] = []
 	var alone: SceneCue = _read({"do": "kneel"}, "line", errors)
@@ -60,9 +60,13 @@ func _check_wrong() -> void:
 		var record: Dictionary = {"who": "player", "act": String(word)}
 		if SceneCue.WORDS[word].has("place"):
 			record[SceneCue.WORDS[word]["place"]] = "t.point"
+		if SceneCue.WORDS[word].has("item"):
+			record["item"] = "t:thing"
 		_check(_problems({"do": record}, "line").is_empty(), "the player may '%s'" % word)
 	_check(_problems({"do": []}, "line")[0].contains("names at least one action"), "an empty list is no cue")
 	_check(_problems({"fx": ""}, "line")[0].contains("names a scene"), "an empty fx is none")
+	_check(not _problems({"silent": true, "line": "x"}, "line").is_empty(), "no silent page without an action")
+	_check(not _problems({"silent": true, "say": "x", "do": "bow"}, "line").is_empty(), "speech stays visible")
 
 
 func _check_shots() -> void:
