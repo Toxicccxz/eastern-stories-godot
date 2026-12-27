@@ -236,7 +236,8 @@ func _cell(host: Control, glyphs: Array[InputGlyphs.Glyph], rect: Rect2) -> Stri
 		Art.label(host, "—", rect, GameTheme.BODY_SIZE, Art.DIM)
 		return "—"
 	var cell := HBoxContainer.new()
-	cell.add_theme_constant_override("separation", 6)
+	# Keep the four movement keys and the arrow key group on the same grid.
+	cell.add_theme_constant_override("separation", 5)
 	var names := PackedStringArray()
 	for glyph: InputGlyphs.Glyph in glyphs:
 		names.append(InputGlyphs.shown_name(glyph))

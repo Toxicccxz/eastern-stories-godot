@@ -477,6 +477,7 @@ func _init() -> void:
 	_close.text = "关闭"
 	_close.theme = PaperTheme.shared()
 	_close.theme_type_variation = &"QuietButton"
+	BrushLook.dress(_close, BrushLook.Role.QUIET, true, GameTheme.HEADER_BACK_PAD)
 	_close.focus_mode = Control.FOCUS_NONE
 	_close.pressed.connect(func() -> void: close_asked.emit())
 	InputGlyphs.decorate(_close, &"ui_cancel")
