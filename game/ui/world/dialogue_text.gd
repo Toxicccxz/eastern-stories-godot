@@ -68,6 +68,15 @@ var key_color: Color = UiPalette.LANTERN
 var flare: Color = Color.WHITE
 var halo := Color(1.0, 0.95, 0.8)
 
+## A scene's subtitles centre each row, with the speaker's name in gold before the first.
+## The name is outside the spoken words: indexes of a key word still refer to the line alone.
+var subtitle: bool = false
+var prefix: String = "":
+	set(value):
+		if prefix != value:
+			prefix = value
+			_shape()
+
 var _paragraph := TextParagraph.new()
 ## Each line's top, and the control's height.
 var _tops: PackedFloat32Array = []
@@ -113,7 +122,12 @@ func rows_of(other: String, width: float) -> int:
 
 ## The characters of `text` on line `index`: [start, end).
 func line_range(index: int) -> Vector2i:
-	return _paragraph.get_line_range(index)
+	var span: Vector2i = _paragraph.get_line_range(index)
+	return Vector2i(maxi(0, span.x - prefix.length()), maxi(0, span.y - prefix.length()))
+
+
+func _left(line: RID) -> float:
+	return roundf((size.x - TextServerManager.get_primary_interface().shaped_text_get_width(line)) * 0.5) if subtitle else 0.0
 
 
 ## Whether the character at `index` of `text` is lit.
@@ -131,13 +145,13 @@ func span_rect(index: int) -> Rect2:
 	var most: int = 0
 	for at: int in _paragraph.get_line_count():
 		var line: RID = _paragraph.get_line_rid(at)
-		var x: float = 0.0
+		var x: float = _left(line)
 		var from: float = -1.0
 		var to: float = 0.0
 		var count: int = 0
 		for glyph: Dictionary in server.shaped_text_get_glyphs(line):
 			var width: float = float(glyph.get("advance", 0.0)) * maxi(int(glyph.get("repeat", 1)), 1)
-			var start: int = int(glyph.get("start", 0))
+			var start: int = int(glyph.get("start", 0)) - prefix.length()
 			if start >= spans[index].x and start < spans[index].y:
 				if from < 0.0:
 					from = x
@@ -159,7 +173,7 @@ func brightness(index: int) -> float:
 func _shape() -> void:
 	_paragraph.clear()
 	if is_inside_tree() and not text.is_empty():
-		_paragraph.add_string(text, get_theme_font(&"font", &"Label"), font_size)
+		_paragraph.add_string(prefix + text, get_theme_font(&"font", &"Label"), font_size)
 	_wrap()
 
 
@@ -198,9 +212,9 @@ func _draw() -> void:
 	for index: int in _paragraph.get_line_count():
 		var line: RID = _paragraph.get_line_rid(index)
 		var baseline: float = _tops[index] + server.shaped_text_get_ascent(line)
-		var x: float = 0.0
+		var x: float = _left(line)
 		for glyph: Dictionary in server.shaped_text_get_glyphs(line):
-			var start: int = int(glyph.get("start", 0))
+			var start: int = int(glyph.get("start", 0)) - prefix.length()
 			if visible_characters >= 0 and start >= visible_characters:
 				return
 			var span: int = _span_at(start)
@@ -212,7 +226,7 @@ func _draw() -> void:
 				var at := Vector2(x + offset.x, baseline + offset.y)
 				if font.is_valid():
 					if span < 0:
-						server.font_draw_glyph(font, canvas, size_of, at, int(glyph.get("index", 0)), color)
+						server.font_draw_glyph(font, canvas, size_of, at, int(glyph.get("index", 0)), UiPalette.GOLD if start < 0 else color)
 					else:
 						_draw_lit(server, canvas, font, size_of, at, int(glyph.get("index", 0)), _light(span, start), unit)
 				x += advance

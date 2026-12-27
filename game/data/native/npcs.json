@@ -951,7 +951,7 @@
 			"scene_mark": "隘口的道士",
 			"calls": [
 				{ "after": 1, "scene": true, "not_mark": "隘口的道士", "present": "native.npc.white_officer", "steps": [
-					{ "line": "一名白衣武官从山壁下的土坑里捧出一只尺许长的石匣，匣面刻着一圈风纹。", "do": {"who": "native.npc.white_officer", "act": "reach", "toward": "native.npc.feng_ce", "hold": true}, "shot": {"two": "native.npc.white_officer"} },
+					{ "line": "一名白衣武官从山壁下的土坑里捧出一只尺许长的石匣，匣面刻着一圈风纹。", "do": [{"who": "native.npc.black_taoist_pass", "act": "conceal"}, {"who": "native.npc.white_officer", "act": "carry", "item": "native:oldpine/stone_box"}], "shot": {"two": "native.npc.white_officer"} },
 					{ "by": "native.npc.white_officer" },
 					{ "say": "总教头，挖出来了！", "shot": {"two": "native.npc.feng_ce"} }
 				] },
@@ -960,23 +960,23 @@
 					{ "say": "打开。", "do": {"act": "face", "toward": "native.npc.white_officer"}, "shot": "near" }
 				] },
 				{ "after": 8, "scene": true, "not_mark": "隘口的道士", "steps": [
-					{ "say": "冯总教头，匣子开不得。这是岚城的风铃，寻风的人才用得上，旁人开了，只会招祸。", "do": [{"act": "face", "toward": "native.npc.feng_ce"}, {"who": "native.npc.feng_ce", "act": "face", "toward": "native.npc.bai_daozhang"}], "shot": {"two": "native.npc.feng_ce"} }
+					{ "say": "冯总教头，匣子开不得。这是岚城的风铃，寻风的人才用得上，旁人开了，只会招祸。", "do": [{"act": "warn", "toward": "native.npc.feng_ce"}, {"who": "native.npc.feng_ce", "act": "face", "toward": "native.npc.bai_daozhang"}], "shot": {"two": "native.npc.feng_ce"} }
 				] },
 				{ "after": 12, "scene": true, "not_mark": "隘口的道士", "present": "native.npc.black_taoist_pass", "steps": [
-					{ "line": "崖上忽然一道黑影掠下，一个黑衣黑冠的道士落在土坑边，一把抢过石匣，转身便往山壁上纵去！", "do": [{"who": "native.npc.black_taoist_pass", "act": "walk", "to": "native.npc.white_officer", "stay": true}, {"who": "native.npc.white_officer", "act": "hand", "item": "native:oldpine/stone_box", "to": "native.npc.black_taoist_pass"}], "shot": {"two": "native.npc.white_officer"} },
+					{ "line": "崖上忽然一道黑影掠下，一个黑衣黑冠的道士落在土坑边，一把抢过石匣，转身便往山壁上纵去！", "silent": true, "do": {"who": "native.npc.black_taoist_pass", "act": "snatch", "from": "native.npc.white_officer", "item": "native:oldpine/stone_box"}, "shot": {"two": "native.npc.white_officer"} },
 					{ "by": "native.npc.black_taoist_pass" },
-					{ "say": "多谢诸位代劳！", "do": [{"who": "native.npc.white_officer", "act": "startle"}, {"who": "native.npc.feng_ce", "act": "face", "toward": "native.npc.black_taoist_pass"}], "shot": "near" },
+					{ "say": "多谢诸位代劳！", "do": {"who": "native.npc.feng_ce", "act": "face", "toward": "native.npc.black_taoist_pass"}, "shot": "near" },
 					{ "drop": "native:oldpine/cloth_strip" },
 					{ "mark": "布条落了地" },
-					{ "line": "黑衣道士衣角一扯，一块布条飘落在地。他几个起落，已经翻上山壁，往北面的老松岭去了。", "keys": ["布条", "老松岭"], "do": {"act": "walk", "to": "canyon.canyon1.black_taoist", "stay": true}, "shot": {"look": "canyon.canyon1.black_taoist"} },
+					{ "line": "黑衣道士衣角一扯，一块布条飘落在地。他几个起落，已经翻上山壁，往北面的老松岭去了。", "keys": ["布条", "老松岭"], "do": {"act": "vault", "to": "canyon.canyon1.black_taoist", "item": "native:oldpine/cloth_strip"}, "shot": {"look": "canyon.canyon1.black_taoist"} },
 					{ "leave": true, "do": {"act": "exit", "by": "canyon.canyon1.black_taoist"} }
 				] },
 				{ "after": 16, "scene": true, "not_mark": "隘口的道士", "present": "native.npc.white_officer", "steps": [
 					{ "by": "native.npc.white_officer" },
-					{ "say": "追！", "do": "draw", "shot": "near" },
-					{ "leave": true, "do": {"act": "exit", "by": "canyon.canyon1.black_taoist"} },
+					{ "say": "追！", "shot": "near" },
+					{ "leave": true, "do": {"act": "chase", "by": "canyon.canyon1.black_taoist"} },
 					{ "by": "native.npc.white_officer" },
-					{ "leave": true, "do": {"act": "exit", "by": "canyon.canyon1.black_taoist"} }
+					{ "leave": true, "do": {"act": "chase", "by": "canyon.canyon1.black_taoist"} }
 				] },
 				{ "after": 19, "scene": true, "not_mark": "隘口的道士", "present": "native.npc.feng_ce", "steps": [
 					{ "by": "native.npc.feng_ce" },
@@ -1260,7 +1260,7 @@
 							"emote": "从酒楼对面的屋檐下走出来，拦在街心。身后三个便衣的汉子散开，手都按着刀柄。", "do": {"act": "walk", "to": "player"}, "shot": "near"
 						},
 						{
-							"say": "陈显祖，兵部有令拿你。箱子留下，人跟我们走。", "do": {"act": "face", "toward": "choyin.npc.sergeant"}, "shot": {"two": "choyin.npc.sergeant"}
+							"say": "陈显祖，兵部有令拿你。箱子留下，人跟我们走。", "do": [{"act": "face", "toward": "choyin.npc.sergeant"}, {"who": "choyin.npc.sergeant", "act": "face", "toward": "native.npc.yu_steward"}], "shot": {"two": "choyin.npc.sergeant"}
 						}
 					]
 				},
@@ -1298,7 +1298,8 @@
 							"color": "HIR"
 						},
 						{
-							"summon": "native.s_street2.yu_henchmen"
+							"summon": "native.s_street2.yu_henchmen",
+							"do": [{"act": "face", "toward": "player"}, "draw"]
 						},
 						{
 							"npc_mood": "fighting"
@@ -1900,7 +1901,8 @@
 							"line": "潭口的水面上一响。商玦湿淋淋地站在封坛对面——不是来打的，手垂着。\n", "do": {"act": "face", "toward": "player"}, "shot": "near"
 						},
 						{
-							"say": "拔了它。", "shot": {"two": "player"}
+							"say": "拔了它。", "shot": {"two": "player"},
+							"do": {"act": "reach", "toward": "village.seal_altar.landmark.altar"}
 						}
 					]
 				},
@@ -1917,7 +1919,8 @@
 							"by": "native.npc.lihong"
 						},
 						{
-							"say": "他要的是鬼成形。", "shot": {"two": "player"}
+							"say": "他要的是鬼成形。", "shot": {"two": "native.npc.shang_jue_lake"},
+							"do": {"act": "face", "toward": "native.npc.shang_jue_lake"}
 						}
 					]
 				}
@@ -2095,7 +2098,8 @@
 						},
 						{
 							"line": "湖面平得像一块铁，结着一层黑冰。冰底下有光，一下一下地暗下去。\n", "shot": {"look": "village.lakeside.boat_return"},
-							"color": "HIW"
+							"color": "HIW",
+							"do": {"act": "face", "toward": "village.lakeside.boat_return"}
 						},
 						{
 							"say": "这几天岸上来了好些人。都说是来等你的。", "shot": "near"
@@ -2110,7 +2114,8 @@
 							"say": "野羊寨的弟兄都来了。村口那条黄土道，交给我们。", "shot": "near",
 							"when": {
 								"mark": "霍铮回了寨"
-							}
+							},
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2122,7 +2127,8 @@
 							"say": "王爷说：关北的骑兵欠你一阵。马在岸上，湖畔这一段，我们守。", "shot": "near",
 							"when": {
 								"mark": "关北的骑兵欠你一阵"
-							}
+							},
+							"do": {"act": "bow", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2134,7 +2140,8 @@
 							"say": "会首让我们来。卢卡说你会来。稻田那边，盾顶着。", "shot": "near",
 							"when": {
 								"mark": "大秦人留下了"
-							}
+							},
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2146,7 +2153,8 @@
 							"say": "大内侍卫营三十个人，老夫都带来了。湖底的事，算老夫一个。", "shot": "near",
 							"when": {
 								"mark": "冯策随你下湖"
-							}
+							},
+							"do": {"act": "face", "toward": "village.lakeside.boat_return"}
 						},
 						{
 							"when": {
@@ -2207,7 +2215,8 @@
 							"say": "二十年前，老松岭有人替我挡了一刀。今天我来还。", "shot": "near",
 							"when": {
 								"mark": "替南危水保密"
-							}
+							},
+							"do": {"act": "bow", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2289,7 +2298,8 @@
 							"emote": "手里的旋芒转了一转，一道白光。", "shot": "near",
 							"when": {
 								"mark": "旋芒在皇叔手里"
-							}
+							},
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"say": "老夫说过会回来。剑在这儿。", "shot": "near",
@@ -2307,7 +2317,8 @@
 							"say": "我拿旋芒来了。回不来，就回不来。", "shot": "near",
 							"when": {
 								"mark": "旋芒在萧辟尘手里"
-							}
+							},
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2332,7 +2343,7 @@
 							"by": "native.npc.yu_zijian_lake"
 						},
 						{
-							"say": "剑交给朝廷。你一个江湖人，拿着它像什么话。", "shot": "near",
+							"say": "剑交给朝廷。你一个江湖人，拿着它像什么话。", "shot": {"two": "player"},
 							"when": {
 								"all": [
 									{
@@ -2351,7 +2362,8 @@
 										}
 									}
 								]
-							}
+							},
+							"do": {"act": "reach", "toward": "player"}
 						},
 						{
 							"when": {
@@ -2401,7 +2413,8 @@
 									}
 								]
 							},
-							"say": "宋朴说，剑在皇叔手里。皇叔，朝廷的剑，该回朝廷。", "shot": "near"
+							"say": "宋朴说，剑在皇叔手里。皇叔，朝廷的剑，该回朝廷。", "shot": {"two": "native.npc.yulan_tianwu_lake"},
+							"do": {"act": "face", "toward": "native.npc.yulan_tianwu_lake"}
 						},
 						{
 							"when": {
@@ -2534,7 +2547,8 @@
 							"color": "HIY"
 						},
 						{
-							"say": "天一黑，它就上来。你什么时候下湖，我们就什么时候守。", "shot": {"two": "player"}
+							"say": "天一黑，它就上来。你什么时候下湖，我们就什么时候守。", "shot": {"two": "player"},
+							"do": {"act": "face", "toward": "player"}
 						}
 					]
 				}
@@ -3251,7 +3265,8 @@
 							"when": {
 								"cond": "niling.deep_crowned"
 							},
-							"line": "他没有回头。他以为身后站着的，都是跟他下湖的人。\n", "shot": {"look": "native.npc.shang_jue_fighting"}
+							"line": "他没有回头。他以为身后站着的，都是跟他下湖的人。\n", "shot": {"look": "native.npc.shang_jue_fighting"},
+							"do": {"who": "player", "act": "face", "toward": "native.npc.shang_jue_fighting"}
 						},
 						{
 							"when": {
@@ -3345,7 +3360,7 @@
 									}
 								]
 							},
-							"line": "四个黑冠道士从冰柱后面走出来，围住了你。\n", "shot": "wide",
+							"line": "四个黑冠道士从冰柱后面走出来，围住了你。\n", "shot": {"look": "village.lakebottom2.niling_finale.1"},
 							"color": "HIR"
 						},
 						{
@@ -3366,7 +3381,8 @@
 									}
 								]
 							},
-							"summon": "native.lakebottom2.niling_finale"
+							"summon": "native.lakebottom2.niling_finale",
+							"do": [{"act": "face", "toward": "player"}, "draw"]
 						},
 						{
 							"when": {
@@ -3379,7 +3395,7 @@
 									}
 								]
 							},
-							"line": "冰柱后面只走出来两个黑冠道士，围住了你。另外两个，茅山的人在北麓截下了。\n", "shot": "wide",
+							"line": "冰柱后面只走出来两个黑冠道士，围住了你。另外两个，茅山的人在北麓截下了。\n", "shot": {"look": "village.lakebottom2.niling_finale_two.1"},
 							"color": "HIR"
 						},
 						{
@@ -3393,20 +3409,22 @@
 									}
 								]
 							},
-							"summon": "native.lakebottom2.niling_finale_two"
+							"summon": "native.lakebottom2.niling_finale_two",
+							"do": [{"act": "face", "toward": "player"}, "draw"]
 						},
 						{
 							"when": {
 								"cond": "niling.deep_crowned"
 							},
-							"line": "你身边的四个黑冠道士一齐拔剑，先扑向了你。\n", "shot": "wide",
+							"line": "你身边的四个黑冠道士一齐拔剑，先扑向了你。\n", "shot": {"look": "village.lakebottom2.niling_finale.1"},
 							"color": "HIR"
 						},
 						{
 							"when": {
 								"cond": "niling.deep_crowned"
 							},
-							"summon": "native.lakebottom2.niling_finale"
+							"summon": "native.lakebottom2.niling_finale",
+							"do": [{"act": "face", "toward": "player"}, "draw"]
 						},
 						{
 							"when": {
@@ -4616,7 +4634,7 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": "near",
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
@@ -4637,25 +4655,25 @@
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
@@ -4741,7 +4759,7 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": "near",
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
@@ -4762,25 +4780,25 @@
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
@@ -4858,7 +4876,7 @@
 					"not_mark": "宣过诏",
 					"steps": [
 						{
-							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": "near",
+							"line": "广场上，那队白衣武官又站在了三年前那个地方。这一回，他们是来宣诏的。\n", "shot": {"two": "player"},
 							"color": "HIW"
 						},
 						{
@@ -4879,25 +4897,25 @@
 							}
 						},
 						{
-							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「瑷伦」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "瑷伦留在了冰里"
 							}
 						},
 						{
-							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「璃虹」两个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "璃虹留在了冰里"
 							}
 						},
 						{
-							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「南危水」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "南危水留在了冰里"
 							}
 						},
 						{
-							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": "near",
+							"line": "念到「萧辟尘」三个字，宣诏的人顿了一下。\n", "shot": {"look": "player"},
 							"when": {
 								"mark": "萧辟尘留在了冰里"
 							}
@@ -5205,10 +5223,13 @@
 							"by": "snow.npc.girl"
 						},
 						{
-							"emote": "握着阿桂的手腕，把他手里的竹剑往下压了半寸。"
+							"emote": "握着阿桂的手腕，把他手里的竹剑往下压了半寸。",
+							"do": {"act": "push", "toward": "native.npc.north_pupil_boy"},
+							"shot": {"two": "native.npc.north_pupil_boy"}
 						},
 						{
-							"say": "剑尖别抬。等他刺空了，你这一剑才有地方去。"
+							"say": "剑尖别抬。等他刺空了，你这一剑才有地方去。",
+							"shot": {"two": "native.npc.north_pupil_boy"}
 						}
 					]
 				},
@@ -5223,7 +5244,9 @@
 					"not_mark": "内院撞见了",
 					"steps": [
 						{
-							"say": "绘心姐，我娘说武馆的拜师钱要十两……我们家一年也攒不下。"
+							"say": "绘心姐，我娘说武馆的拜师钱要十两……我们家一年也攒不下。",
+							"do": {"act": "face", "toward": "snow.npc.girl"},
+							"shot": {"two": "snow.npc.girl"}
 						}
 					]
 				},
@@ -5242,7 +5265,9 @@
 							"by": "snow.npc.girl"
 						},
 						{
-							"say": "我不收钱。爹爹不教的，我教。"
+							"say": "我不收钱。爹爹不教的，我教。",
+							"do": {"act": "face", "toward": "native.npc.north_pupil_boy"},
+							"shot": {"two": "native.npc.north_pupil_boy"}
 						}
 					]
 				},
@@ -5262,10 +5287,13 @@
 							"by": "native.npc.shield_youth"
 						},
 						{
-							"emote": "把圆盾靠在墙根，学着她的样子把竹剑平平递出去。"
+							"emote": "把圆盾靠在墙根，学着她的样子把竹剑平平递出去。",
+							"do": {"act": "push", "toward": "native.npc.north_pupil_boy"},
+							"shot": "near"
 						},
 						{
-							"say": "会首说：我们的盾，换你们的剑。等别人先刺空——这个，大秦没有。"
+							"say": "会首说：我们的盾，换你们的剑。等别人先刺空——这个，大秦没有。",
+							"shot": {"two": "snow.npc.girl"}
 						}
 					]
 				},
@@ -5287,10 +5315,13 @@
 							"by": "common.npc.swordsman.master"
 						},
 						{
-							"emote": "站在廊下，不知已经看了多久。"
+							"emote": "站在廊下，不知已经看了多久。",
+							"shot": "near"
 						},
 						{
-							"say": "绘心。"
+							"say": "绘心。",
+							"do": [{"act": "face", "toward": "snow.npc.girl"}, {"who": "snow.npc.girl", "act": "face", "toward": "common.npc.swordsman.master"}],
+							"shot": {"two": "snow.npc.girl"}
 						}
 					]
 				},
@@ -5308,7 +5339,8 @@
 							"by": "common.npc.swordsman.master"
 						},
 						{
-							"say": "封山的剑不外传。雪亭这一支本来叫北宗；我接了掌门，才并回本宗，把这两个字去了——并回去的条件只有一条：剑不外传。"
+							"say": "封山的剑不外传。雪亭这一支本来叫北宗；我接了掌门，才并回本宗，把这两个字去了——并回去的条件只有一条：剑不外传。",
+							"shot": {"two": "snow.npc.girl"}
 						}
 					]
 				},
@@ -5327,7 +5359,8 @@
 							"by": "snow.npc.girl"
 						},
 						{
-							"say": "去了两个字，剑就不是封山的剑了么？阿桂他爹去年死在卧龙岗的强盗手里。他要是会一招「封」，死的就不是他。"
+							"say": "去了两个字，剑就不是封山的剑了么？阿桂他爹去年死在卧龙岗的强盗手里。他要是会一招「封」，死的就不是他。",
+							"shot": {"two": "common.npc.swordsman.master"}
 						}
 					]
 				},
@@ -5347,7 +5380,8 @@
 							"by": "snow.npc.girl"
 						},
 						{
-							"say": "「起迄中空立，随风飘不定」——竹子弯了才不折。爹爹，这是你二十岁自己写的。"
+							"say": "「起迄中空立，随风飘不定」——竹子弯了才不折。爹爹，这是你二十岁自己写的。",
+							"shot": "near"
 						}
 					]
 				},
@@ -5366,7 +5400,8 @@
 							"by": "common.npc.swordsman.master"
 						},
 						{
-							"say": "我二十岁也这样想过，还写成了一卷书。后来才知道：随风飘的不是竹子，是没有根的东西。"
+							"say": "我二十岁也这样想过，还写成了一卷书。后来才知道：随风飘的不是竹子，是没有根的东西。",
+							"shot": "near"
 						}
 					]
 				},
@@ -5384,10 +5419,13 @@
 							"by": "common.npc.swordsman.master"
 						},
 						{
-							"emote": "转过身来，看着你。"
+							"emote": "转过身来，看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "你是这一辈的大弟子。本宗的规矩，你守不守？"
+							"say": "你是这一辈的大弟子。本宗的规矩，你守不守？",
+							"shot": {"two": "player"}
 						}
 					]
 				},
@@ -5406,7 +5444,9 @@
 							"by": "snow.npc.girl"
 						},
 						{
-							"say": "你要是觉得我没有错，就留下来。北宗只有我一个人，我的剑也只学了个皮毛——可它是往外传的。"
+							"say": "你要是觉得我没有错，就留下来。北宗只有我一个人，我的剑也只学了个皮毛——可它是往外传的。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
 							"mark": "内院的话说完了"
@@ -6465,10 +6505,13 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "从袖子里抽出一张折好的纸，压在茶盏底下，抬眼看了看厅角。"
+							"emote": "从袖子里抽出一张折好的纸，压在茶盏底下，抬眼看了看厅角。",
+							"do": {"act": "face", "toward": "native.npc.annie_yard"},
+							"shot": "near"
 						},
 						{
-							"say": "名单上最后一个名字，向来是我亲手写的。"
+							"say": "名单上最后一个名字，向来是我亲手写的。",
+							"shot": "near"
 						}
 					]
 				},
@@ -6492,13 +6535,17 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "把那张纸翻过来，推到桌子另一头。"
+							"emote": "把那张纸翻过来，推到桌子另一头。",
+							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "宝衣烧了，封物没了。封法就只剩在人的脑子里——这样的东西，只该活在一个人的脑子里。"
+							"say": "宝衣烧了，封物没了。封法就只剩在人的脑子里——这样的东西，只该活在一个人的脑子里。",
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "名单上最后一个名字：安妮儿。"
+							"say": "名单上最后一个名字：安妮儿。",
+							"shot": "near"
 						}
 					]
 				},
@@ -6521,10 +6568,13 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"emote": "一直站在八仙桌旁，这时才开口。"
+							"emote": "一直站在八仙桌旁，这时才开口。",
+							"do": {"act": "face", "toward": "cloud.npc.god"},
+							"shot": "near"
 						},
 						{
-							"say": "封法在我脑子里，是因为这世上还有人想把湖底那东西再叫出来。要我的命，自己来拿。"
+							"say": "封法在我脑子里，是因为这世上还有人想把湖底那东西再叫出来。要我的命，自己来拿。",
+							"shot": {"two": "cloud.npc.god"}
 						}
 					]
 				},
@@ -6557,13 +6607,17 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "把那张纸翻过来，推到桌子另一头。"
+							"emote": "把那张纸翻过来，推到桌子另一头。",
+							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "宝衣在西厢。衣在谁手里，封法就在谁手里。"
+							"say": "宝衣在西厢。衣在谁手里，封法就在谁手里。",
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "名单上最后一个名字：安妮儿。"
+							"say": "名单上最后一个名字：安妮儿。",
+							"shot": "near"
 						}
 					]
 				},
@@ -6595,10 +6649,13 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"emote": "一直站在八仙桌旁，这时才开口。"
+							"emote": "一直站在八仙桌旁，这时才开口。",
+							"do": {"act": "face", "toward": "cloud.npc.god"},
+							"shot": "near"
 						},
 						{
-							"say": "衣在我这里，是因为它该在这里。你要的不是封法，是神教的香火。"
+							"say": "衣在我这里，是因为它该在这里。你要的不是封法，是神教的香火。",
+							"shot": {"two": "cloud.npc.god"}
 						}
 					]
 				},
@@ -6653,13 +6710,17 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "把那张纸翻过来，转过脸看着你。"
+							"emote": "把那张纸翻过来，转过脸看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "宝衣在你身上。封法跟着衣走——走到一个神教管不着的人手里。"
+							"say": "宝衣在你身上。封法跟着衣走——走到一个神教管不着的人手里。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "交出来，或者你的名字也在上面。"
+							"say": "交出来，或者你的名字也在上面。",
+							"shot": "near"
 						}
 					]
 				},
@@ -6712,10 +6773,13 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "把那张纸翻过来，转过脸看着你。"
+							"emote": "把那张纸翻过来，转过脸看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "宝衣在你身上。封法跟着衣走——走到一个神教管不着的人手里。"
+							"say": "宝衣在你身上。封法跟着衣走——走到一个神教管不着的人手里。",
+							"shot": {"two": "player"}
 						}
 					]
 				},
@@ -6764,10 +6828,13 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"emote": "一直站在八仙桌旁，这时才开口。"
+							"emote": "一直站在八仙桌旁，这时才开口。",
+							"do": {"act": "face", "toward": "cloud.npc.god"},
+							"shot": "near"
 						},
 						{
-							"say": "名单上写过的名字，没有一个是该死的。这一个也不是。衣在谁身上，是衣自己选的。"
+							"say": "名单上写过的名字，没有一个是该死的。这一个也不是。衣在谁身上，是衣自己选的。",
+							"shot": {"two": "cloud.npc.god"}
 						}
 					]
 				},
@@ -6838,13 +6905,17 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"emote": "把那张纸翻过来，推到桌子另一头。"
+							"emote": "把那张纸翻过来，推到桌子另一头。",
+							"do": {"act": "push", "toward": "native.npc.annie_yard"},
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "宝衣还在晚月庄，在守衣人身上。几百年了，那件衣从没出过那座庄子。"
+							"say": "宝衣还在晚月庄，在守衣人身上。几百年了，那件衣从没出过那座庄子。",
+							"shot": {"two": "native.npc.annie_yard"}
 						},
 						{
-							"say": "名单上最后一个名字：瑷伦。"
+							"say": "名单上最后一个名字：瑷伦。",
+							"shot": "near"
 						}
 					]
 				},
@@ -6914,10 +6985,13 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"emote": "一直站在八仙桌旁，这时才开口。"
+							"emote": "一直站在八仙桌旁，这时才开口。",
+							"do": {"act": "face", "toward": "cloud.npc.god"},
+							"shot": "near"
 						},
 						{
-							"say": "瑷伦守了一辈子的衣，没碰过神教一根指头。"
+							"say": "瑷伦守了一辈子的衣，没碰过神教一根指头。",
+							"shot": {"two": "cloud.npc.god"}
 						}
 					]
 				},
@@ -6953,13 +7027,17 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"say": "还有你。"
+							"say": "还有你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "西厢的话，你替她瞒过一回。湖边那个凿冰的老头，你也没动他——冰凿交到了我手里，人可没死。我的人在官道上看见过他。"
+							"say": "西厢的话，你替她瞒过一回。湖边那个凿冰的老头，你也没动他——冰凿交到了我手里，人可没死。我的人在官道上看见过他。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "我信过你一回。只信一回。"
+							"say": "我信过你一回。只信一回。",
+							"shot": "near"
 						},
 						{
 							"mark": "朱鸿雪揭穿了冰凿"
@@ -6996,10 +7074,13 @@
 							"by": "cloud.npc.god"
 						},
 						{
-							"say": "还有你。"
+							"say": "还有你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "西厢的话，你替她瞒过一回。湖边那个凿冰的老头，你也没动他——冰凿交到了我手里，人可没死。我的人在官道上看见过他。"
+							"say": "西厢的话，你替她瞒过一回。湖边那个凿冰的老头，你也没动他——冰凿交到了我手里，人可没死。我的人在官道上看见过他。",
+							"shot": {"two": "player"}
 						},
 						{
 							"mark": "朱鸿雪揭穿了冰凿"
@@ -7025,7 +7106,9 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"say": "湖边凿冰的那个老人，是你动的手。他只是看见过冰下的光，讲给孩子们听。"
+							"say": "湖边凿冰的那个老人，是你动的手。他只是看见过冰下的光，讲给孩子们听。",
+							"do": {"act": "face", "toward": "cloud.npc.god"},
+							"shot": {"two": "cloud.npc.god"}
 						}
 					]
 				},
@@ -7057,7 +7140,9 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"emote": "看了你一眼，没有说话。"
+							"emote": "看了你一眼，没有说话。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						}
 					]
 				},
@@ -7077,10 +7162,13 @@
 							"by": "native.npc.annie_yard"
 						},
 						{
-							"say": "神教不能有两个教主。"
+							"say": "神教不能有两个教主。",
+							"shot": "near"
 						},
 						{
-							"say": "你站哪一边——问我，或者问她：「教主」。", "keys": ["教主"]
+							"say": "你站哪一边——问我，或者问她：「教主」。", "keys": ["教主"],
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
 							"mark": "场院的话说完了"
@@ -7449,7 +7537,7 @@
 		{"id": "native.npc.assembly_juechenzi", "legacy_source": "native: 势力线第一批 大会 B (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7「怎么算」与大会 B, §8 跨线纠结, §11 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 B」「台上的选择」) — 绝尘子 (daemon/class/juechen/master.c) on the 虹台 that day, one more of him as 霍铮 and 卫沧澜 by the lake: the attributes the original leaves to the roll are fixed here", "name": "绝尘子", "aliases": ["master outer", "master", "outer"], "title": "绝尘派祖师", "gender": "男性", "age": 48, "long": "绝尘子坐在绝尘派的旗下，眼睛半闭着。\n", "attributes": {"str": 21, "cor": 24, "int": 30, "spi": 30, "cps": 27, "per": 28, "con": 30, "kar": 30}, "combat_exp": 2000000, "skills": {"force": 120, "dodge": 100, "parry": 120, "unarmed": 80, "sword": 100, "staff": 100, "literate": 120, "tao-mystery": 120, "perception": 100, "magic": 150, "spells": 150, "juechen-force": 120, "magic-array": 120, "jingang-staff": 100}, "attitude": "friendly", "fight_deferred": "绝尘子摆了摆手：今天是推选的日子，不动手。", "inquiry": {"虹台": ["正月十七，九派都在这里。有话，台上说。"]}},
 		{"id": "native.npc.yan_wei_chair", "legacy_source": "native: 势力线第一批 大会 B (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7「怎么算」与大会 B, §8 跨线纠结, §11 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 B」「台上的选择」) — 颜违 (d/waterfog/npc/elder7.c) in the 正厅's 太师椅 once the 虹台 made him 盟主 (the 前厅's 颜违 off the stage from then on)", "name": "颜违", "aliases": ["yen wei", "yen", "wei"], "title": "武林盟主", "gender": "男性", "age": 53, "long": "颜违坐在正厅中央那张黝黑的太师椅上。椅子是他的了，他坐得很稳。\n", "attributes": {"str": 25, "cor": 23, "int": 20, "spi": 20, "cps": 23, "per": 20, "con": 27, "kar": 20}, "combat_exp": 270000, "skills": {"force": 100, "unarmed": 80, "parry": 80, "dodge": 75, "celestial": 90, "celestrike": 80}, "attitude": "friendly", "fight_deferred": "颜违抬了抬眼：盟主不同人动手。", "inquiry": {"盟主": ["九派过半，本座坐这把椅子。二十年的旧案，到此为止。"], "虹台": ["正月十七的事，定了。"]}},
 		{"id": "native.npc.escort_runner", "legacy_source": "native: 势力线第二批 振远 A (剧情总纲 §4「振远镖局」; 计划 势力线第二批_计划.md §4 振远 A, §9 第 6 条, §11 Q1 Q6, owner 2026-11-16「都按照推荐来」; DECISIONS「振远 A」) — a 趟子手 of 振远 (u/cloud/npc/bfighter.c: 振远镖局第二代趟子手, 负责镖局的护镖任务; his shouts as written) pushing the one-wheeled 镖车 to the 京师 总局 behind the player; he follows every way, no 车马行 takes his cart (`refuses_coach`), and he cannot be killed while the 镖 is on the road (the quest's `keeps`). 续写", "name": "老周", "aliases": ["lao zhou", "escort", "趟子手", "老周"], "title": "振远趟子手", "gender": "男性", "age": 41, "long": "一个黑红脸膛的趟子手，推着一辆独轮镖车。车上用麻绳捆着两只描金的红木箱，车头插一面三角小旗，红底黄边，绣一个「镖」字。他走一步，车轱辘吱呀一声。\n", "attributes": {"str": 28, "cor": 27, "int": 16, "spi": 18, "cps": 25, "per": 15, "con": 27, "kar": 14}, "combat_exp": 10000, "score": 200, "attitude": "friendly", "skills": {"unarmed": 40, "parry": 50, "dodge": 30, "blade": 50, "spring-blade": 40}, "skill_map": {"blade": "spring-blade"}, "carry": [{"item": "es2:obj/weapon/blade", "source": "obj/weapon/blade.c", "equip": "wield"}, {"item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear"}], "chat_chance": 4, "chat_msg": ["老周蹲在镖车边上，拿袖子擦箱子上的描金。\n"], "chat_chance_combat": 30, "chat_msg_combat": ["老周喊道：教你尝尝我的厉害！\n", "老周叫道：我们镖局可不是好惹的！\n"], "follows_every_way": true, "refuses_coach": "车夫看了一眼{npc}推的镖车，直摆手：「振远的镖？小号的车拉不起，您另请高明。」", "moods": {"delivered": {"lasting": true, "title": "振远趟子手"}, "going": {"flags": ["follows_player"], "lasting": true, "chat_chance": 6, "chat_msg": ["老周推着镖车跟在你后头，车轱辘吱呀吱呀地响。\n", "老周扯开嗓子喊道：振远镖局——盛名远扬——\n"]}, "waiting": {"lasting": true, "chat_chance": 6, "chat_msg": ["老周坐在车把上，一只手按着刀，眼睛盯着路。\n"]}}, "inquiry": {"上路": {"listed_marks": ["接了振远的镖"], "rules": [{"asker_marks": ["振远的线断了"], "say": "镖局的事，不劳外人。"}, {"asker_marks": ["镖交到了总局"], "say": "镖交了。"}, {"asker_marks": ["接了振远的镖"], "mood": "going", "mark_asker": "镖车上了路", "lines": [{"emote": "往手心里啐了一口，握住车把。"}, {"say": "走！车马行不拉镖车，咱们一步一步走到京师。"}]}, {"say": "镖局的车，镖头不发话不动。"}]}, "等着": {"listed_marks": ["接了振远的镖"], "rules": [{"asker_marks": ["镖交到了总局"], "say": "镖交了，还等什么？"}, {"asker_marks": ["接了振远的镖"], "mood": "waiting", "lines": [{"say": "成，我在这儿看着车。办完了事回来，叫我一声「上路」。"}]}, {"say": "等什么？"}]}, "镖": ["两箱红货，京师振远总局收。箱子里是什么，我们不问——走镖的规矩。"], "老松岭": ["二十年前那一趟？那会儿我还没进镖局。听老人说，死了十一个，镖头、镖师、趟子手，一个都没回来。打那以后，振远的车不走老松岭。"], "劫镖": {"rules": [{"asker_marks": ["劫镖的交了官"], "say": "交了官，天驼关的人押走了。……那后生使的是振远的刀，你看出来没有？"}, {"asker_marks": ["放走了劫镖的"], "say": "放了？……也好。那后生使的是振远的刀，春风快意刀。谁教的，我不问。"}, {"asker_marks": ["劫镖的后生倒了"], "say": "那后生怎么办，你给个话：交官府，还是放他走。没个了结，这镖进不了总局的门。"}, {"say": "碎石小路那一段荒，过了铁索才是天驼关的地界。要出事，就出在那一段。"}]}}},
-		{"id": "native.npc.he_ping", "legacy_source": "native: 势力线第二批 振远 A (剧情总纲 §4「振远镖局」; 计划 势力线第二批_计划.md §4 振远 A, §9 第 6 条, §11 Q1 Q6, owner 2026-11-16「都按照推荐来」; DECISIONS「振远 A」) — the son of the 趟子手 who died with 振远's 镖 under the 老松岭 falls twenty years ago (剧情总纲 §3 第二章; u/cloud/npc/b_header.c's 振远; 镖师随从无一人生还), waiting with two men on the 碎石小路 (d/canyon/road.c: 人烟稀少，很少人会走到这里来) for 振远's next cart to 京师; he uses his father's 春风快意刀 (bfighter.c: spring-blade). Two lines and a word, then the fight (the 福林大街's way, DECISIONS「第五章 人证」); spared, he talks: 交官府 or 走吧, each asked first. 续写", "name": "蒙面后生", "aliases": ["young robber", "robber", "后生", "贺平"], "title": "劫镖的", "gender": "男性", "age": 21, "long": "一个二十出头的后生，半截黑布蒙着脸，露出来的一双眼睛熬得通红。手里一把旧腰刀，刀鞘上的漆掉了大半，护手上刻着一个「振」字。\n", "attributes": {"str": 26, "cor": 28, "int": 18, "spi": 18, "cps": 20, "per": 16, "con": 25, "kar": 12}, "combat_exp": 2500, "score": 300, "attitude": "peaceful", "skills": {"unarmed": 25, "parry": 30, "dodge": 30, "blade": 35, "spring-blade": 30}, "skill_map": {"blade": "spring-blade"}, "carry": [{"item": "es2:obj/weapon/blade", "source": "obj/weapon/blade.c", "equip": "wield"}, {"item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear"}], "chat_chance_combat": 15, "chat_msg_combat": ["蒙面后生咬着牙喝道：车留下！\n", "蒙面后生的刀一撩一抹——是振远的春风快意刀。\n"], "scene_mark": "见过劫镖", "calls": [{"after": 1, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"emote": "从路边的乱石后面站起来，半截黑布蒙着脸，横刀拦在路当中。"}, {"say": "振远的镖？车留下，人走。"}]}, {"after": 4, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"by": "native.npc.escort_runner"}, {"emote": "把镖车往路边一推，拔出了刀。"}, {"say": "哪条道上的朋友？振远的镖也敢劫？"}]}, {"after": 7, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"by": "native.npc.he_ping"}, {"say": "二十年前，振远的镖车停在老松岭底下，我爹没回来。今天我拿振远一车货，不算多。"}, {"line": "乱石后面又跳出两个汉子，抄着刀扑了上来——冲的是你。\n", "color": "HIR"}, {"summon": "native.road.robbers"}, {"npc_mood": "fighting"}]}], "spared": {"mood": "beaten", "mark": "劫镖的后生倒了"}, "moods": {"fighting": {"flags": ["aggressive"], "lasting": true, "chat_chance": 10, "chat_msg": ["蒙面后生横刀挡在路当中，刀鞘上的漆掉了大半。\n"]}, "beaten": {"lasting": true, "chat_chance": 8, "chat_msg": ["蒙面后生坐在路边的石头上，捂着肩膀，不看你。\n"]}}, "inquiry": {"爹": {"listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "mark_asker": "贺平说了他爹", "lines": [{"emote": "把脸上的黑布扯了下来。"}, {"say": "我叫贺平。我爹贺长庚，振远的趟子手。二十年前那趟镖走老松岭，他死在瀑布底下——振远说是劫匪干的。"}, {"say": "他走之前托人捎回来一封信。信上写：兵部的人在岭上等着，镖头说照走。"}, {"say": "照走。振远拿我爹的命换了兵部的一句话。我拿振远一车货，不算多。"}]}, {"say": "……"}]}, "交官府": {"confirm": "把劫镖的后生交给官府。\n过了铁索就是天驼关，守关的官兵会押他去京师——劫镖是大罪。官府的赏金，振远会转给你。\n他爹那封信，你就看不到了。\n要这么做吗？", "confirm_marks": ["劫镖的后生倒了"], "confirm_lacks": ["劫镖的交了官", "放走了劫镖的"], "listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "asker_lacks": ["劫镖的交了官", "放走了劫镖的"], "mark_asker": "劫镖的交了官", "leaves": true, "lines": [{"emote": "没有挣。"}, {"say": "交吧。振远的人，官府的人，本来就是一伙的。"}, {"line": "他让麻绳捆了，押着下了铁索。天驼关的官兵接了人，记下了振远的名字。\n"}]}, {"say": "……"}]}, "走吧": {"confirm": "放劫镖的后生走。\n他会留下他爹最后的一封家信——二十年前那趟镖，信里有一句话。\n劫镖的人从此不见官。要这么做吗？", "confirm_marks": ["劫镖的后生倒了"], "confirm_lacks": ["劫镖的交了官", "放走了劫镖的"], "listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "asker_lacks": ["劫镖的交了官", "放走了劫镖的"], "gives": "native:city/he_letter", "mark_asker": "放走了劫镖的", "leaves": true, "lines": [{"emote": "愣了半天，从怀里掏出一张折得发软的纸，塞到你手里。"}, {"say": "我爹的信。你替振远押镖——振远要是还有一个讲理的，拿给陈天星看。"}, {"emote": "捡起刀，头也不回地走了。"}]}, {"say": "……"}]}, "振远": ["振远？京师第一大镖局。二十年前死了十一个人，没一个人去问为什么。"]}},
+		{"id": "native.npc.he_ping", "legacy_source": "native: 势力线第二批 振远 A (剧情总纲 §4「振远镖局」; 计划 势力线第二批_计划.md §4 振远 A, §9 第 6 条, §11 Q1 Q6, owner 2026-11-16「都按照推荐来」; DECISIONS「振远 A」) — the son of the 趟子手 who died with 振远's 镖 under the 老松岭 falls twenty years ago (剧情总纲 §3 第二章; u/cloud/npc/b_header.c's 振远; 镖师随从无一人生还), waiting with two men on the 碎石小路 (d/canyon/road.c: 人烟稀少，很少人会走到这里来) for 振远's next cart to 京师; he uses his father's 春风快意刀 (bfighter.c: spring-blade). Two lines and a word, then the fight (the 福林大街's way, DECISIONS「第五章 人证」); spared, he talks: 交官府 or 走吧, each asked first. 续写", "name": "蒙面后生", "aliases": ["young robber", "robber", "后生", "贺平"], "title": "劫镖的", "gender": "男性", "age": 21, "long": "一个二十出头的后生，半截黑布蒙着脸，露出来的一双眼睛熬得通红。手里一把旧腰刀，刀鞘上的漆掉了大半，护手上刻着一个「振」字。\n", "attributes": {"str": 26, "cor": 28, "int": 18, "spi": 18, "cps": 20, "per": 16, "con": 25, "kar": 12}, "combat_exp": 2500, "score": 300, "attitude": "peaceful", "skills": {"unarmed": 25, "parry": 30, "dodge": 30, "blade": 35, "spring-blade": 30}, "skill_map": {"blade": "spring-blade"}, "carry": [{"item": "es2:obj/weapon/blade", "source": "obj/weapon/blade.c", "equip": "wield"}, {"item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear"}], "chat_chance_combat": 15, "chat_msg_combat": ["蒙面后生咬着牙喝道：车留下！\n", "蒙面后生的刀一撩一抹——是振远的春风快意刀。\n"], "scene_mark": "见过劫镖", "calls": [{"after": 1, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"emote": "从路边的乱石后面站起来，半截黑布蒙着脸，横刀拦在路当中。", "do": [{"act": "face", "toward": "native.npc.escort_runner"}, "draw"], "shot": "near"}, {"say": "振远的镖？车留下，人走。", "shot": {"two": "native.npc.escort_runner"}}]}, {"after": 4, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"by": "native.npc.escort_runner"}, {"emote": "把镖车往路边一推，拔出了刀。", "do": [{"act": "face", "toward": "native.npc.he_ping"}, "draw"], "shot": "near"}, {"say": "哪条道上的朋友？振远的镖也敢劫？", "shot": {"two": "native.npc.he_ping"}}]}, {"after": 7, "scene": true, "not_mark": "见过劫镖", "when": {"not": {"mark": "劫镖的后生倒了"}}, "present": "native.npc.escort_runner", "steps": [{"by": "native.npc.he_ping"}, {"say": "二十年前，振远的镖车停在老松岭底下，我爹没回来。今天我拿振远一车货，不算多。", "shot": {"two": "native.npc.escort_runner"}}, {"line": "乱石后面又跳出两个汉子，抄着刀扑了上来——冲的是你。\n", "color": "HIR", "shot": {"two": "player"}}, {"summon": "native.road.robbers", "do": [{"act": "face", "toward": "player"}, "draw"]}, {"npc_mood": "fighting"}]}], "spared": {"mood": "beaten", "mark": "劫镖的后生倒了"}, "moods": {"fighting": {"flags": ["aggressive"], "lasting": true, "chat_chance": 10, "chat_msg": ["蒙面后生横刀挡在路当中，刀鞘上的漆掉了大半。\n"]}, "beaten": {"lasting": true, "chat_chance": 8, "chat_msg": ["蒙面后生坐在路边的石头上，捂着肩膀，不看你。\n"]}}, "inquiry": {"爹": {"listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "mark_asker": "贺平说了他爹", "lines": [{"emote": "把脸上的黑布扯了下来。"}, {"say": "我叫贺平。我爹贺长庚，振远的趟子手。二十年前那趟镖走老松岭，他死在瀑布底下——振远说是劫匪干的。"}, {"say": "他走之前托人捎回来一封信。信上写：兵部的人在岭上等着，镖头说照走。"}, {"say": "照走。振远拿我爹的命换了兵部的一句话。我拿振远一车货，不算多。"}]}, {"say": "……"}]}, "交官府": {"confirm": "把劫镖的后生交给官府。\n过了铁索就是天驼关，守关的官兵会押他去京师——劫镖是大罪。官府的赏金，振远会转给你。\n他爹那封信，你就看不到了。\n要这么做吗？", "confirm_marks": ["劫镖的后生倒了"], "confirm_lacks": ["劫镖的交了官", "放走了劫镖的"], "listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "asker_lacks": ["劫镖的交了官", "放走了劫镖的"], "mark_asker": "劫镖的交了官", "leaves": true, "lines": [{"emote": "没有挣。"}, {"say": "交吧。振远的人，官府的人，本来就是一伙的。"}, {"line": "他让麻绳捆了，押着下了铁索。天驼关的官兵接了人，记下了振远的名字。\n"}]}, {"say": "……"}]}, "走吧": {"confirm": "放劫镖的后生走。\n他会留下他爹最后的一封家信——二十年前那趟镖，信里有一句话。\n劫镖的人从此不见官。要这么做吗？", "confirm_marks": ["劫镖的后生倒了"], "confirm_lacks": ["劫镖的交了官", "放走了劫镖的"], "listed_marks": ["劫镖的后生倒了"], "rules": [{"asker_marks": ["劫镖的后生倒了"], "asker_lacks": ["劫镖的交了官", "放走了劫镖的"], "gives": "native:city/he_letter", "mark_asker": "放走了劫镖的", "leaves": true, "lines": [{"emote": "愣了半天，从怀里掏出一张折得发软的纸，塞到你手里。"}, {"say": "我爹的信。你替振远押镖——振远要是还有一个讲理的，拿给陈天星看。"}, {"emote": "捡起刀，头也不回地走了。"}]}, {"say": "……"}]}, "振远": ["振远？京师第一大镖局。二十年前死了十一个人，没一个人去问为什么。"]}},
 		{"id": "native.npc.road_robber", "legacy_source": "native: 势力线第二批 振远 A (剧情总纲 §4「振远镖局」; 计划 势力线第二批_计划.md §4 振远 A, §9 第 6 条, §11 Q1 Q6, owner 2026-11-16「都按照推荐来」; DECISIONS「振远 A」) — the two men 贺平 brought to the 碎石小路 (d/canyon/road.c: 人烟稀少), summoned by his word; they fight the player (an NPC does not fight a follower, DECISIONS「第五章 人证」: the 趟子手 is not struck). 续写; 全项目复查 2026-12: spared, they are gone with the fight (DECISIONS「被放过的打手退场」)", "name": "劫道的汉子", "aliases": ["robber", "bandit", "汉子"], "gender": "男性", "age": 32, "long": "一个敞着怀的汉子，腰里扎着草绳，刀已经出了鞘。看样子不是吃这碗饭的，是被人花钱叫来的。\n", "attributes": {"str": 26, "cor": 24, "int": 14, "spi": 14, "cps": 20, "per": 12, "con": 26, "kar": 8}, "combat_exp": 1000, "score": 100, "attitude": "aggressive", "capabilities": ["aggressive_on_player_presence"], "skills": {"blade": 20, "parry": 15, "dodge": 15, "unarmed": 15}, "carry": [{"item": "es2:obj/weapon/blade", "source": "obj/weapon/blade.c", "equip": "wield"}, {"item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear"}], "chat_chance_combat": 15, "chat_msg_combat": ["劫道的汉子喝道：贺兄弟，车我们推走！\n", "劫道的汉子的刀横着扫过来。\n"], "spared": {"leave": true, "line": "劫道的汉子爬起来，把刀往腰里一别，头也不回地顺着小路跑了。", "line_many": "劫道的汉子先后爬起来，把刀往腰里一别，头也不回地顺着小路跑了。"}},
 		{
 			"id": "native.npc.latemoon_daughter",
@@ -8954,10 +9042,12 @@
 							"by": "native.npc.lu_decai_home"
 						},
 						{
-							"emote": "盘腿坐在福林大街当中，四下看了看。"
+							"emote": "盘腿坐在福林大街当中，四下看了看。",
+							"shot": "near"
 						},
 						{
-							"say": "二十年没回来了。巷子还是这几条。"
+							"say": "二十年没回来了。巷子还是这几条。",
+							"shot": "near"
 						}
 					]
 				},
@@ -9000,10 +9090,14 @@
 							"by": "common.npc.beggar.master"
 						},
 						{
-							"emote": "看见了他，站住了。半天，把腰里那只皮酒囊解下来，捧在手上。"
+							"emote": "看见了他，站住了。半天，把腰里那只皮酒囊解下来，捧在手上。",
+							"do": {"act": "face", "toward": "native.npc.lu_decai_home"},
+							"shot": {"two": "native.npc.lu_decai_home"}
 						},
 						{
-							"say": "……龙头。"
+							"say": "……龙头。",
+							"do": {"act": "bow", "toward": "native.npc.lu_decai_home"},
+							"shot": {"two": "native.npc.lu_decai_home"}
 						}
 					]
 				},
@@ -9046,10 +9140,13 @@
 							"by": "native.npc.lu_decai_home"
 						},
 						{
-							"say": "得财，这二十年辛苦你。我回来，是要带花紫会吃官饭——给官府做眼线，换叫花子不再见了巡捕就跑。"
+							"say": "得财，这二十年辛苦你。我回来，是要带花紫会吃官饭——给官府做眼线，换叫花子不再见了巡捕就跑。",
+							"do": {"act": "face", "toward": "common.npc.beggar.master"},
+							"shot": {"two": "common.npc.beggar.master"}
 						},
 						{
-							"say": "庾家的密信在我手里，程不平那里也说得上话。往后叫花子手脚不干净，巡捕也睁一只眼闭一只眼。"
+							"say": "庾家的密信在我手里，程不平那里也说得上话。往后叫花子手脚不干净，巡捕也睁一只眼闭一只眼。",
+							"shot": "near"
 						}
 					]
 				},
@@ -9092,10 +9189,12 @@
 							"by": "common.npc.beggar.master"
 						},
 						{
-							"say": "二十年，我没让一个官差进过乔阴的巷子。"
+							"say": "二十年，我没让一个官差进过乔阴的巷子。",
+							"shot": "near"
 						},
 						{
-							"say": "叫花子靠官？官今天给你一碗饭，明天就拿你的人去关北挖河。槐阳那八户，你忘了？"
+							"say": "叫花子靠官？官今天给你一碗饭，明天就拿你的人去关北挖河。槐阳那八户，你忘了？",
+							"shot": {"two": "native.npc.lu_decai_home"}
 						}
 					]
 				},
@@ -9138,13 +9237,17 @@
 							"by": "native.npc.lu_decai_home"
 						},
 						{
-							"emote": "看了看你。"
+							"emote": "看了看你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "酒囊上的结是我的，花紫会这二十年是他管的。叫花子听谁的——你替他们说一句。"
+							"say": "酒囊上的结是我的，花紫会这二十年是他管的。叫花子听谁的——你替他们说一句。",
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "（认二十三个结，问真龙头「龙头」；认这些年管事的人，问陆得财「龙头」。）\n", "keys": ["龙头"]
+							"line": "（认二十三个结，问真龙头「龙头」；认这些年管事的人，问陆得财「龙头」。）\n", "keys": ["龙头"],
+							"shot": {"two": "common.npc.beggar.master"}
 						},
 						{
 							"mark": "两个陆得财说完了话"
@@ -9674,10 +9777,13 @@
 					"present": "common.npc.taoist.taolord",
 					"steps": [
 						{
-							"emote": "站在殿门里，背贴着门框。二十年没跨过的门槛，就在他脚后跟。"
+							"emote": "站在殿门里，背贴着门框。二十年没跨过的门槛，就在他脚后跟。",
+							"shot": "near"
 						},
 						{
-							"say": "师兄。"
+							"say": "师兄。",
+							"do": {"act": "bow", "toward": "common.npc.taoist.taolord"},
+							"shot": {"two": "common.npc.taoist.taolord"}
 						}
 					]
 				},
@@ -9713,10 +9819,13 @@
 							"by": "common.npc.taoist.taolord"
 						},
 						{
-							"emote": "从香案后头站起来，金色的那只眼睛看了他很久。"
+							"emote": "从香案后头站起来，金色的那只眼睛看了他很久。",
+							"do": {"act": "face", "toward": "native.npc.maoshan_gardener"},
+							"shot": "near"
 						},
 						{
-							"say": "你进来了。"
+							"say": "你进来了。",
+							"shot": {"two": "native.npc.maoshan_gardener"}
 						}
 					]
 				},
@@ -9752,10 +9861,12 @@
 							"by": "common.npc.taoist.taolord"
 						},
 						{
-							"say": "书我看了。后半本，是逆灵宫的字。"
+							"say": "书我看了。后半本，是逆灵宫的字。",
+							"shot": {"two": "native.npc.maoshan_gardener"}
 						},
 						{
-							"say": "这种东西，茅山宁可没有。连那一函镇教秘籍一起，投进香炉。"
+							"say": "这种东西，茅山宁可没有。连那一函镇教秘籍一起，投进香炉。",
+							"shot": "near"
 						}
 					]
 				},
@@ -9788,10 +9899,12 @@
 					"present": "common.npc.taoist.taolord",
 					"steps": [
 						{
-							"say": "烧了，茅山就永远不认得他们的字。北麓那座道观还在念，念的是什么，天下只有这函书知道。"
+							"say": "烧了，茅山就永远不认得他们的字。北麓那座道观还在念，念的是什么，天下只有这函书知道。",
+							"shot": "near"
 						},
 						{
-							"say": "留着它。锁回藏经楼，我来守。"
+							"say": "留着它。锁回藏经楼，我来守。",
+							"shot": {"two": "common.npc.taoist.taolord"}
 						}
 					]
 				},
@@ -9827,16 +9940,21 @@
 							"by": "common.npc.taoist.taolord"
 						},
 						{
-							"say": "你守了庾家二十年，又要守这函书。"
+							"say": "你守了庾家二十年，又要守这函书。",
+							"shot": {"two": "native.npc.maoshan_gardener"}
 						},
 						{
-							"emote": "转过头来看着你。"
+							"emote": "转过头来看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "书是你带回山的。烧，还是留——你说。"
+							"say": "书是你带回山的。烧，还是留——你说。",
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "（烧，问林忌「烧」；留，问花匠「留」。）\n", "keys": ["烧", "留"]
+							"line": "（烧，问林忌「烧」；留，问花匠「留」。）\n", "keys": ["烧", "留"],
+							"shot": {"two": "native.npc.maoshan_gardener"}
 						},
 						{
 							"mark": "师兄弟说完了话"
@@ -9961,10 +10079,13 @@
 					},
 					"steps": [
 						{
-							"emote": "解下背上的油布包，把那函书翻到后半本。"
+							"emote": "解下背上的油布包，把那函书翻到后半本。",
+							"shot": "near"
 						},
 						{
-							"say": "他们的话，我抄了两年。今天念给他们听。"
+							"say": "他们的话，我抄了两年。今天念给他们听。",
+							"do": {"act": "face", "toward": "niling.goods_path.gate_return"},
+							"shot": "near"
 						}
 					]
 				},
@@ -9986,10 +10107,12 @@
 					},
 					"steps": [
 						{
-							"line": "花匠对着货道那头的黑砖山门念了起来。声音不大，念的是逆灵宫坛上的经，一字不差；每念完一段，他就用山下的话把那一段的意思说一遍。\n"
+							"line": "花匠对着货道那头的黑砖山门念了起来。声音不大，念的是逆灵宫坛上的经，一字不差；每念完一段，他就用山下的话把那一段的意思说一遍。\n",
+							"shot": "near"
 						},
 						{
-							"line": "山门后头的木鱼声停了。门开了一条缝。\n"
+							"line": "山门后头的木鱼声停了。门开了一条缝。\n",
+							"shot": {"look": "niling.goods_path.gate_return"}
 						}
 					]
 				},
@@ -10011,10 +10134,12 @@
 					},
 					"steps": [
 						{
-							"line": "一个、两个……穿黑衣的人顺着货道走下来，多半还是孩子。领诵的道士走在最后，手里还攥着木鱼槌。\n"
+							"line": "一个、两个……穿黑衣的人顺着货道走下来，多半还是孩子。领诵的道士走在最后，手里还攥着木鱼槌。\n",
+							"shot": "wide"
 						},
 						{
-							"say": "下山吧。茅山不打你们，也不关你们——教你们认字。"
+							"say": "下山吧。茅山不打你们，也不关你们——教你们认字。",
+							"shot": "near"
 						},
 						{
 							"mark": "招安了余孽"
@@ -10853,10 +10978,13 @@
 					"present": "native.npc.luo_jianzhang",
 					"steps": [
 						{
-							"emote": "站在厅门里，扇子没有打开。十年没回京城，他在门槛外头站了很久，才跨进来。"
+							"emote": "站在厅门里，扇子没有打开。十年没回京城，他在门槛外头站了很久，才跨进来。",
+							"do": {"act": "face", "toward": "native.npc.luo_jianzhang"},
+							"shot": "near"
 						},
 						{
-							"say": "大哥。"
+							"say": "大哥。",
+							"shot": {"two": "native.npc.luo_jianzhang"}
 						}
 					]
 				},
@@ -10892,10 +11020,13 @@
 							"by": "native.npc.luo_jianzhang"
 						},
 						{
-							"emote": "从案边抬起头，手里的笔停在半空。"
+							"emote": "从案边抬起头，手里的笔停在半空。",
+							"do": {"act": "face", "toward": "native.npc.luo_yunzhou_capital"},
+							"shot": "near"
 						},
 						{
-							"say": "建炎。……你还是那么站，一只脚在门外。"
+							"say": "建炎。……你还是那么站，一只脚在门外。",
+							"shot": {"two": "native.npc.luo_yunzhou_capital"}
 						}
 					]
 				},
@@ -10931,7 +11062,9 @@
 							"by": "native.npc.wei_zhizhong"
 						},
 						{
-							"emote": "坐在上首，端着一碗茶，看了兄弟俩一眼，没有说话。"
+							"emote": "坐在上首，端着一碗茶，看了兄弟俩一眼，没有说话。",
+							"do": {"act": "face", "toward": "native.npc.luo_yunzhou_capital"},
+							"shot": "near"
 						}
 					]
 				},
@@ -10964,10 +11097,12 @@
 					"present": "native.npc.luo_jianzhang",
 					"steps": [
 						{
-							"say": "抄本上那三句，是你的字。"
+							"say": "抄本上那三句，是你的字。",
+							"shot": {"two": "native.npc.luo_jianzhang"}
 						},
 						{
-							"say": "大哥，你上堂。是谁口述的，说出来——骆家写了五代的字，不能替人写这种东西。"
+							"say": "大哥，你上堂。是谁口述的，说出来——骆家写了五代的字，不能替人写这种东西。",
+							"shot": {"two": "native.npc.luo_jianzhang"}
 						}
 					]
 				},
@@ -11003,10 +11138,12 @@
 							"by": "native.npc.luo_jianzhang"
 						},
 						{
-							"say": "上堂？我上了堂，骆家五代的门匾就摘了。父亲的名字，要跟着庾子建一起进卷宗。"
+							"say": "上堂？我上了堂，骆家五代的门匾就摘了。父亲的名字，要跟着庾子建一起进卷宗。",
+							"shot": "near"
 						},
 						{
-							"say": "跟我回乔阴吧。抄本的事，让它烂在兵部。"
+							"say": "跟我回乔阴吧。抄本的事，让它烂在兵部。",
+							"shot": {"two": "native.npc.luo_yunzhou_capital"}
 						}
 					]
 				},
@@ -11039,13 +11176,17 @@
 					"present": "native.npc.luo_jianzhang",
 					"steps": [
 						{
-							"emote": "转过头来看着你。"
+							"emote": "转过头来看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "信是你送的，抄本也是你带来的。大哥上堂，还是跟我回家——你说。"
+							"say": "信是你送的，抄本也是你带来的。大哥上堂，还是跟我回家——你说。",
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "（作证，问骆云舟「作证」；保住骆家，问骆建章「回家」。）\n", "keys": ["作证", "回家"]
+							"line": "（作证，问骆云舟「作证」；保住骆家，问骆建章「回家」。）\n", "keys": ["作证", "回家"],
+							"shot": {"two": "native.npc.luo_jianzhang"}
 						},
 						{
 							"mark": "骆家兄弟说完了话"
@@ -11148,44 +11289,64 @@
 							"by": "sanyen.npc.monk"
 						},
 						{
-							"emote": "一低头进了流云轩，那只独眼在满墙的药柜上扫了一圈。"
+							"emote": "一低头进了流云轩，那只独眼在满墙的药柜上扫了一圈。",
+							"do": {"act": "face", "toward": "sanyen.npc.drug_bonze"},
+							"shot": "near"
 						},
 						{
-							"line": "药僧手里的药杵「当」地掉在地上：「你……外人不进流云轩！」\n"
+							"line": "药僧手里的药杵「当」地掉在地上：「你……外人不进流云轩！」\n",
+							"do": {"who": "sanyen.npc.drug_bonze", "act": "startle"},
+							"shot": {"look": "sanyen.npc.drug_bonze"}
 						},
 						{
-							"say": "让开。"
+							"say": "让开。",
+							"do": {"act": "walk", "to": "native.npc.sick_woodcutter"},
+							"shot": {"two": "sanyen.npc.drug_bonze"}
 						},
 						{
-							"emote": "在老葛身边盘膝坐下，一只手掌按在那三道青黑的爪痕上。"
+							"emote": "在老葛身边盘膝坐下，一只手掌按在那三道青黑的爪痕上。",
+							"do": [{"act": "face", "toward": "native.npc.sick_woodcutter"}, "kneel"],
+							"shot": {"two": "native.npc.sick_woodcutter"}
 						},
 						{
 							"line": "头陀的手掌一点一点红了起来，屋里一股焦味，像是什么东西烧着了。老葛浑身一抖，爪痕上冒起一缕白气。\n",
-							"color": "HIR"
+							"color": "HIR",
+							"do": [{"act": "push", "toward": "native.npc.sick_woodcutter"}, {"who": "native.npc.sick_woodcutter", "act": "shiver"}],
+							"shot": {"two": "native.npc.sick_woodcutter"}
 						},
 						{
 							"by": "native.npc.sick_woodcutter"
 						},
 						{
-							"say": "热……热乎了！"
+							"say": "热……热乎了！",
+							"shot": "near"
 						},
 						{
-							"emote": "一骨碌坐了起来，看看自己的胳膊，又看看头陀，说不出话。"
+							"emote": "一骨碌坐了起来，看看自己的胳膊，又看看头陀，说不出话。",
+							"do": {"act": "face", "toward": "sanyen.npc.monk"},
+							"shot": {"two": "sanyen.npc.monk"}
 						},
 						{
 							"by": "sanyen.npc.monk"
 						},
 						{
-							"emote": "收回手掌，长出了一口气，那只独眼里的光暗了一暗。"
+							"emote": "收回手掌，长出了一口气，那只独眼里的光暗了一暗。",
+							"do": "rise",
+							"shot": {"two": "native.npc.sick_woodcutter"}
 						},
 						{
-							"say": "赶干净了。"
+							"say": "赶干净了。",
+							"shot": "near"
 						},
 						{
-							"say": "你想问我这门内功？……这经，是从番坊来的。番坊的日陀罗寺。", "keys": ["番坊", "日陀罗寺"]
+							"say": "你想问我这门内功？……这经，是从番坊来的。番坊的日陀罗寺。", "keys": ["番坊", "日陀罗寺"],
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "药僧已经一溜烟跑去前殿报方丈了。\n"
+							"line": "药僧已经一溜烟跑去前殿报方丈了。\n",
+							"do": {"who": "sanyen.npc.drug_bonze", "act": "walk", "to": "sanyen.heal_room.inner_yard_entry"},
+							"shot": {"look": "sanyen.heal_room.inner_yard_entry"}
 						},
 						{
 							"mark": "不守寺规"
@@ -11293,13 +11454,17 @@
 					"not_mark": "老葛谢过你",
 					"steps": [
 						{
-							"emote": "扛着一捆柴从北门外进来，看见你，把柴往地上一扔。"
+							"emote": "扛着一捆柴从北门外进来，看见你，把柴往地上一扔。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "恩人！那头陀一掌按下来，烫得我叫出了声——第二天就能抡斧头了。"
+							"say": "恩人！那头陀一掌按下来，烫得我叫出了声——第二天就能抡斧头了。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "……他那只眼睛，你见过吗？瞎的那只，眼皮底下是红的，像烧过。"
+							"say": "……他那只眼睛，你见过吗？瞎的那只，眼皮底下是红的，像烧过。",
+							"shot": "near"
 						},
 						{
 							"mark": "老葛谢过你"
@@ -11313,16 +11478,21 @@
 					"not_mark": "老葛谢过你",
 					"steps": [
 						{
-							"emote": "坐在北门边的石墩上，右手吊在胸前，左手拿着柴刀，削一根木棍。"
+							"emote": "坐在北门边的石墩上，右手吊在胸前，左手拿着柴刀，削一根木棍。",
+							"shot": "near"
 						},
 						{
-							"say": "是你啊。命是方丈守回来的，三天三夜，没合眼。"
+							"say": "是你啊。命是方丈守回来的，三天三夜，没合眼。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"emote": "抬了抬那只吊着的右手，抬不起来。"
+							"emote": "抬了抬那只吊着的右手，抬不起来。",
+							"shot": "near"
 						},
 						{
-							"say": "……这只手，抡不动斧头了。往后砍柴，用左手。"
+							"say": "……这只手，抡不动斧头了。往后砍柴，用左手。",
+							"shot": "near"
 						},
 						{
 							"mark": "老葛谢过你"
@@ -11531,25 +11701,35 @@
 					"not_mark": "孩子回了家",
 					"steps": [
 						{
-							"emote": "看见你身后的阿牛，手里的长勺「当」地掉在地上。"
+							"emote": "看见你身后的阿牛，手里的长勺「当」地掉在地上。",
+							"do": [{"act": "face", "toward": "native.npc.green_cave_kid"}, "startle"],
+							"shot": "near"
 						},
 						{
 							"by": "native.npc.green_cave_kid"
 						},
 						{
-							"say": "娘……"
+							"say": "娘……",
+							"do": {"act": "face", "toward": "native.npc.green_mother"},
+							"shot": {"two": "native.npc.green_mother"}
 						},
 						{
 							"by": "native.npc.green_mother"
 						},
 						{
-							"emote": "扑过去把两个孩子搂在怀里，又哭又骂，巴掌举起来，落下去的时候只是摸了摸他们冰凉的脸。"
+							"emote": "扑过去把两个孩子搂在怀里，又哭又骂，巴掌举起来，落下去的时候只是摸了摸他们冰凉的脸。",
+							"do": [{"act": "walk", "to": "native.npc.green_cave_kid"}, {"act": "reach", "toward": "native.npc.green_cave_kid"}],
+							"shot": {"two": "native.npc.green_cave_kid"}
 						},
 						{
-							"say": "叫你们别去！叫你们别去！……"
+							"say": "叫你们别去！叫你们别去！……",
+							"do": "kneel",
+							"shot": {"two": "native.npc.green_cave_kid"}
 						},
 						{
-							"say": "恩人……这、这让我怎么谢你。"
+							"say": "恩人……这、这让我怎么谢你。",
+							"do": ["rise", {"act": "face", "toward": "player"}],
+							"shot": {"two": "player"}
 						},
 						{
 							"by": "native.npc.green_cave_kid"
@@ -11567,10 +11747,13 @@
 							"by": "native.npc.green_mother"
 						},
 						{
-							"say": "村长那边，你替我说一声吧。这洞……往后谁也别想再去。"
+							"say": "村长那边，你替我说一声吧。这洞……往后谁也别想再去。",
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "妇人一手拉着一个孩子，往村里去了。\n"
+							"line": "妇人一手拉着一个孩子，往村里去了。\n",
+							"do": {"act": "face", "toward": "native.npc.green_cave_kid"},
+							"shot": {"two": "native.npc.green_cave_kid"}
 						},
 						{
 							"leave": "native.npc.green_cave_kid",
@@ -11601,16 +11784,22 @@
 					},
 					"steps": [
 						{
-							"emote": "一把拉住你的袖子。"
+							"emote": "一把拉住你的袖子。",
+							"do": {"act": "reach", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "你是往山上去的？我家阿牛，背着他妹妹，又钻到北边那个山洞里去了！"
+							"say": "你是往山上去的？我家阿牛，背着他妹妹，又钻到北边那个山洞里去了！",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "那洞闹鬼，村长拿铁链拴了门的……天都快黑了，还没出来。"
+							"say": "那洞闹鬼，村长拿铁链拴了门的……天都快黑了，还没出来。",
+							"shot": "near"
 						},
 						{
-							"say": "求你……去问问村长，那门里头到底有什么……", "keys": ["村长"]
+							"say": "求你……去问问村长，那门里头到底有什么……", "keys": ["村长"],
+							"do": {"act": "bow", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
 							"mark": "妇人喊了孩子"
@@ -12281,10 +12470,13 @@
 					"present": "common.npc.bonze.master",
 					"steps": [
 						{
-							"emote": "站在佛前，把那片贝叶放在香案上，退后一步。"
+							"emote": "站在佛前，把那片贝叶放在香案上，退后一步。",
+							"do": {"act": "step_back", "from": "common.npc.bonze.master"},
+							"shot": "near"
 						},
 						{
-							"line": "大殿里念经的声音停了。几个僧人从蒲团上抬起头来，看着这个从金门外进来的人。\n"
+							"line": "大殿里念经的声音停了。几个僧人从蒲团上抬起头来，看着这个从金门外进来的人。\n",
+							"shot": "wide"
 						}
 					]
 				},
@@ -12320,10 +12512,13 @@
 							"by": "common.npc.bonze.master"
 						},
 						{
-							"emote": "放下念珠，看着香案上那片贝叶，很久没有说话。"
+							"emote": "放下念珠，看着香案上那片贝叶，很久没有说话。",
+							"do": {"act": "face", "toward": "native.npc.toutuo_hall"},
+							"shot": "near"
 						},
 						{
-							"say": "你进来了。"
+							"say": "你进来了。",
+							"shot": {"two": "native.npc.toutuo_hall"}
 						}
 					]
 				},
@@ -12356,10 +12551,12 @@
 					"present": "common.npc.bonze.master",
 					"steps": [
 						{
-							"say": "我师父说：收不收，是山烟寺的事。"
+							"say": "我师父说：收不收，是山烟寺的事。",
+							"shot": {"two": "common.npc.bonze.master"}
 						},
 						{
-							"say": "十年前我带着这部经来，你没让我进门。今天我站到殿上来，就问一句——收，还是不收。"
+							"say": "十年前我带着这部经来，你没让我进门。今天我站到殿上来，就问一句——收，还是不收。",
+							"shot": {"two": "common.npc.bonze.master"}
 						}
 					]
 				},
@@ -12395,10 +12592,12 @@
 							"by": "common.npc.bonze.master"
 						},
 						{
-							"say": "三十年前，师父说本寺一脉，不收外来的经。玄尘师弟跟着那位天竺来的法师走了，再没有回来。"
+							"say": "三十年前，师父说本寺一脉，不收外来的经。玄尘师弟跟着那位天竺来的法师走了，再没有回来。",
+							"shot": {"two": "native.npc.toutuo_hall"}
 						},
 						{
-							"say": "老衲守了三十年寺规。守到今天，流云轩里一个樵夫的寒，都赶不出去。"
+							"say": "老衲守了三十年寺规。守到今天，流云轩里一个樵夫的寒，都赶不出去。",
+							"shot": "near"
 						}
 					]
 				},
@@ -12437,10 +12636,13 @@
 							"by": "common.npc.bonze.master"
 						},
 						{
-							"emote": "看了你一眼。"
+							"emote": "看了你一眼。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "施主破过一回寺规，领他进了流云轩。今天又是施主把他领上了殿。"
+							"say": "施主破过一回寺规，领他进了流云轩。今天又是施主把他领上了殿。",
+							"shot": {"two": "player"}
 						}
 					]
 				},
@@ -12476,13 +12678,17 @@
 							"by": "common.npc.bonze.master"
 						},
 						{
-							"emote": "转过头来看着你。"
+							"emote": "转过头来看着你。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "番坊是施主去的，这片叶子也是施主带回来的。施主说吧。"
+							"say": "番坊是施主去的，这片叶子也是施主带回来的。施主说吧。",
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "（收经，问玄智「收经」；守寺，问玄智「守寺」。）\n", "keys": ["收经", "守寺"]
+							"line": "（收经，问玄智「收经」；守寺，问玄智「守寺」。）\n", "keys": ["收经", "守寺"],
+							"shot": {"two": "player"}
 						},
 						{
 							"mark": "玄智和头陀说完了话"
@@ -12820,10 +13026,13 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"line": "了尘走到佛像前，跪了下来，把那根金刚杖横放在身前的地上。\n"
+							"line": "了尘走到佛像前，跪了下来，把那根金刚杖横放在身前的地上。\n",
+							"do": [{"act": "face", "toward": "common.npc.juechen.master"}, "kneel"],
+							"shot": {"two": "common.npc.juechen.master"}
 						},
 						{
-							"say": "师父。"
+							"say": "师父。",
+							"shot": "near"
 						}
 					]
 				},
@@ -12859,10 +13068,12 @@
 							"by": "common.npc.juechen.master"
 						},
 						{
-							"emote": "坐在佛像下，眼睛半闭着。"
+							"emote": "坐在佛像下，眼睛半闭着。",
+							"shot": "near"
 						},
 						{
-							"say": "说。"
+							"say": "说。",
+							"shot": {"two": "native.npc.liaochen_kneel"}
 						}
 					]
 				},
@@ -12895,10 +13106,12 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"say": "三十年前，是师父领我出的山门。今天，我想回去。"
+							"say": "三十年前，是师父领我出的山门。今天，我想回去。",
+							"shot": {"two": "common.npc.juechen.master"}
 						},
 						{
-							"say": "山洞里出来了东西，山下的人一个一个地冻死。阵守得住石室，守不住山下。"
+							"say": "山洞里出来了东西，山下的人一个一个地冻死。阵守得住石室，守不住山下。",
+							"shot": "near"
 						}
 					]
 				},
@@ -12934,7 +13147,8 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"say": "番坊的经，师伯收下了。流云轩现在治得了鬼卒的寒——可只有一个头陀，一双手。"
+							"say": "番坊的经，师伯收下了。流云轩现在治得了鬼卒的寒——可只有一个头陀，一双手。",
+							"shot": "near"
 						}
 					]
 				},
@@ -12970,7 +13184,8 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"say": "师伯守着本寺一脉，流云轩还是赶不出那股寒。我是流云轩出来的人，我回去，不算外人。"
+							"say": "师伯守着本寺一脉，流云轩还是赶不出那股寒。我是流云轩出来的人，我回去，不算外人。",
+							"shot": "near"
 						}
 					]
 				},
@@ -13006,10 +13221,13 @@
 							"by": "common.npc.juechen.master"
 						},
 						{
-							"say": "阵守得住石室，就守得住青石村。老道把阵往外推，推到洞口——青石村北边，往后什么都进不来。"
+							"say": "阵守得住石室，就守得住青石村。老道把阵往外推，推到洞口——青石村北边，往后什么都进不来。",
+							"do": {"act": "face", "toward": "native.npc.liaochen_kneel"},
+							"shot": {"two": "native.npc.liaochen_kneel"}
 						},
 						{
-							"say": "你留下，跟着老道守阵。"
+							"say": "你留下，跟着老道守阵。",
+							"shot": {"two": "native.npc.liaochen_kneel"}
 						}
 					]
 				},
@@ -13042,10 +13260,12 @@
 					"present": "common.npc.juechen.master",
 					"steps": [
 						{
-							"emote": "伏在地上，没有起来。"
+							"emote": "伏在地上，没有起来。",
+							"shot": "near"
 						},
 						{
-							"say": "流云轩缺的是人手。……师父，我想下山。"
+							"say": "流云轩缺的是人手。……师父，我想下山。",
+							"shot": "near"
 						}
 					]
 				},
@@ -13081,13 +13301,17 @@
 							"by": "common.npc.juechen.master"
 						},
 						{
-							"emote": "睁开眼睛，看着跪在地上的了尘，又转过头来看着你。"
+							"emote": "睁开眼睛，看着跪在地上的了尘，又转过头来看着你。",
+							"shot": {"two": "native.npc.liaochen_kneel"}
 						},
 						{
-							"say": "这孩子跟了老道三十年，头一回开口要走。你走过老道的阵，进过那个洞——你说吧。"
+							"say": "这孩子跟了老道三十年，头一回开口要走。你走过老道的阵，进过那个洞——你说吧。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": {"two": "player"}
 						},
 						{
-							"line": "（守阵，问绝尘子「守阵」；下山，问了尘「下山」。）\n", "keys": ["守阵", "下山"]
+							"line": "（守阵，问绝尘子「守阵」；下山，问了尘「下山」。）\n", "keys": ["守阵", "下山"],
+							"shot": {"two": "native.npc.liaochen_kneel"}
 						},
 						{
 							"mark": "绝尘子和了尘说完了话"
@@ -15069,7 +15293,7 @@
 		{"id": "native.npc.city_pilferer", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "惯窃", "aliases": ["pilferer", "惯窃"], "gender": "男性", "age": 31, "long": "他盘腿坐在铁栅后，露在草席外头的十根脚趾，一根一根地在数数。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["铁栅后有人轻轻叫了一声。狱卒一回头，那人已经睡熟了。\n"], "inquiry": {"盘缠": ["南门那个举子，盘缠丢过一回。去笔墨铺门口瞧瞧，他还缺什么。"], "出路": ["看雪亭驿的榜，找不到差事就来这儿？这儿的纸也是从那边抄的。"]}, "fight_deferred": "铁栅横在当中。那人笑着往里缩了缩。"},
 		{"id": "native.npc.city_watch", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "看场老卒", "aliases": ["watch", "看场老卒"], "gender": "男性", "age": 61, "long": "草鞋上全是白土。老卒拿半截枯枝，蹲在木台底下逗一队蚂蚁绕路。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["老卒屈指敲敲台板，侧耳听里面有没有虫。\n"], "inquiry": {"刑场": ["有事那天，天不亮就有人来占地儿。你瞧今儿，蚂蚁都走得从容。"], "木台": ["三年换一遍台板。底下这根梁，还是我当小兵那年抬来的。"]}},
 		{"id": "native.npc.city_clerk", "legacy_source": "native: 京师·四地（京师活起来 §5，owner 2026-12-11；续写）", "name": "武选司书办", "aliases": ["clerk", "武选司书办"], "gender": "男性", "age": 36, "long": "右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n", "combat_exp": 1000, "attitude": "friendly", "always_kept": true, "chat_chance": 3, "chat_msg": ["书办呵了一口气，拿袖子擦去名牌上的浮土。\n"], "inquiry": {"较技榜": ["揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"], "彩头": ["三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"]}},
-		{"id": "native.npc.junior_brother", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n", "chat_chance": 4, "chat_msg": ["小师弟仰着脸，等你开口。\n", "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"], "inquiry": {"那一问": {"rules": [{"asker_marks": ["小师弟听了那一句"], "say": "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"}, {"asker_marks": ["小师弟推过了"], "say": "胳膊到头了，脚还想往前。我现在出拳，先看脚。"}, {"say": "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"}]}}, "scene_mark": "小师弟来问了", "moods": {"asking": {"passing": true}, "arm_out": {"pose": "punch", "passing": true, "chat_chance": 8, "chat_msg": ["小师弟伸着胳膊，一动也不敢动。\n", "小师弟的拳头悬在半空，微微发抖。\n"]}, "reciting": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟背着手念：胳膊伸直了，人还在往前走。\n", "小师弟掰着指头，把那一句又数了一遍。\n"]}, "pondering": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟低头看着自己的脚，把前脚往回收了半步。\n", "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"]}}, "calls": [{"after": 1, "scene": true, "not_mark": "小师弟来问了", "not_gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": "wide"}, {"say": "师兄！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}, {"after": 1, "scene": true, "not_mark": "小师弟来问了", "gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": "wide"}, {"say": "师姐！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}], "offers": [{"label": "告诉你。", "hint": "把那一句直接说给他听。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：胳膊伸直了，人还在往前走。", "shot": {"two": "player"}}, {"emote": "跟着念了一遍，又念了一遍，一个字一个字地数。", "shot": {"two": "player"}}, {"say": "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……", "shot": {"two": "player"}}, {"mark": "小师弟听了那一句"}, {"npc_mood": "reciting"}, {"emote": "嘴里念着这一句，转身跑开了。", "do": {"act": "walk", "to": "snow.school2.junior_brother.recite", "stay": true}, "shot": {"two": "player"}}]}, {"label": "你对着空处打一拳。", "hint": "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：先别问。你对着空处，使足了劲打一拳。", "shot": {"two": "player"}}, {"emote": "侧过身，憋足一口气，一拳打了出去。", "do": {"act": "punch", "hold": true}, "shot": {"two": "player"}}, {"npc_mood": "arm_out"}, {"line": "他打完了，胳膊还伸着，人定在那里，不知道该不该收。", "shot": {"two": "player"}}]}, {"label": "轻轻一推", "hint": "在他肩上轻轻推一下。", "direct": true, "mood": "arm_out", "scene": true, "steps": [{"line": "你走过去，在他肩上轻轻一推。", "do": [{"who": "player", "act": "push", "toward": "native.npc.junior_brother"}, {"act": "stumble"}], "shot": {"two": "player"}}, {"emote": "踉跄了半步，两只手在空里抓了一把，才站住。", "shot": {"two": "player"}}, {"say": "……哦！人还在往前走！", "shot": {"two": "player"}}, {"mark": "小师弟推过了"}, {"npc_mood": "pondering"}, {"emote": "收了拳，低头看着自己的脚。", "shot": {"two": "player"}}]}]},
+		{"id": "native.npc.junior_brother", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n", "chat_chance": 4, "chat_msg": ["小师弟仰着脸，等你开口。\n", "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"], "inquiry": {"那一问": {"rules": [{"asker_marks": ["小师弟听了那一句"], "say": "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"}, {"asker_marks": ["小师弟推过了"], "say": "胳膊到头了，脚还想往前。我现在出拳，先看脚。"}, {"say": "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"}]}}, "scene_mark": "小师弟来问了", "moods": {"asking": {"passing": true}, "arm_out": {"pose": "punch", "passing": true, "chat_chance": 8, "chat_msg": ["小师弟伸着胳膊，一动也不敢动。\n", "小师弟的拳头悬在半空，微微发抖。\n"]}, "reciting": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟背着手念：胳膊伸直了，人还在往前走。\n", "小师弟掰着指头，把那一句又数了一遍。\n"]}, "pondering": {"lasting": true, "chat_chance": 8, "chat_msg": ["小师弟低头看着自己的脚，把前脚往回收了半步。\n", "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"]}}, "calls": [{"after": 1, "scene": true, "not_mark": "小师弟来问了", "not_gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": {"two": "player"}}, {"say": "师兄！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}, "do": {"act": "face", "toward": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}, {"after": 1, "scene": true, "not_mark": "小师弟来问了", "gender": "女性", "steps": [{"emote": "从院子那头跑过来，在你跟前站住，还喘着。", "do": {"act": "walk", "to": "player", "stay": true}, "shot": {"two": "player"}}, {"say": "师姐！师父让我问你，拳头打空，什么时候最难收回去？", "shot": {"two": "player"}, "do": {"act": "face", "toward": "player"}}, {"line": "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。", "shot": {"two": "player"}}, {"npc_mood": "asking"}]}], "offers": [{"label": "告诉你。", "hint": "把那一句直接说给他听。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：胳膊伸直了，人还在往前走。", "shot": {"two": "player"}}, {"emote": "跟着念了一遍，又念了一遍，一个字一个字地数。", "shot": "near"}, {"say": "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……", "shot": "near"}, {"mark": "小师弟听了那一句"}, {"npc_mood": "reciting"}, {"emote": "嘴里念着这一句，转身跑开了。", "do": {"act": "walk", "to": "snow.school2.junior_brother.recite", "stay": true}, "shot": {"two": "player"}}]}, {"label": "你对着空处打一拳。", "hint": "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。", "not_mood": "arm_out", "scene": true, "mark": "小师弟来问了", "when": {"not": {"any": [{"mark": "小师弟听了那一句"}, {"mark": "小师弟推过了"}]}}, "steps": [{"line": "你说：先别问。你对着空处，使足了劲打一拳。", "shot": {"two": "player"}}, {"emote": "侧过身，憋足一口气，一拳打了出去。", "do": {"act": "punch", "hold": true}, "shot": {"two": "player"}}, {"npc_mood": "arm_out"}, {"line": "他打完了，胳膊还伸着，人定在那里，不知道该不该收。", "shot": {"two": "player"}}]}, {"label": "轻轻一推", "hint": "在他肩上轻轻推一下。", "direct": true, "mood": "arm_out", "scene": true, "steps": [{"line": "你走过去，在他肩上轻轻一推。", "do": [{"who": "player", "act": "push", "toward": "native.npc.junior_brother"}, {"act": "stumble"}], "shot": {"two": "player"}}, {"emote": "踉跄了半步，两只手在空里抓了一把，才站住。", "shot": {"two": "player"}}, {"say": "……哦！人还在往前走！", "shot": "near"}, {"mark": "小师弟推过了"}, {"npc_mood": "pondering"}, {"emote": "收了拳，低头看着自己的脚。", "shot": "near"}]}]},
 		{"id": "native.npc.junior_brother_reciting", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n", "chat_chance": 8, "chat_msg": ["小师弟背着手念：胳膊伸直了，人还在往前走。\n", "小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n", "小师弟背完一遍，自己点了点头，又从头背起。\n"], "inquiry": {"那一问": ["胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"]}},
 		{"id": "native.npc.junior_brother_drilling", "legacy_source": "native: 练功 五 小师弟回访 (owner, 2026-12-17「小师弟回访也批准」, 2026-12-18「开始第五包」; plan 练功_计划 §6.2; DECISIONS「小师弟」), written for the game; the 武馆, its master and its pupils are ES2's (d/snow/school2.c, d/snow/npc/trainee.c)", "name": "小师弟", "aliases": ["xiao shidi", "shidi", "junior"], "gender": "男性", "age": 11, "attributes": {"str": 11, "cor": 16, "int": 15, "spi": 14, "cps": 14, "per": 16, "con": 12, "kar": 18}, "combat_exp": 20, "skills": {"dodge": 4}, "attitude": "friendly", "always_kept": true, "fight_deferred": "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。", "long": "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n", "chat_chance": 8, "chat_msg": ["小师弟一拳打空，停住，低头看自己的脚。\n", "小师弟把前脚往回收了半步，又打了一拳。\n", "小师弟小声说：人还在往前走……\n"], "inquiry": {"那一问": ["胳膊到头了，脚还想往前。我现在出拳，先看脚。"]}}
 	]

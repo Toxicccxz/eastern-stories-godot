@@ -248,6 +248,7 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 	var box: WorldDialogueBox = session.shared_ui().dialogue_box
 	var pages: Array[Array] = []
 	var player: Vector2 = map.player_body.global_position
+	var caught: bool = false
 	while box.is_open() and pages.size() < 60:
 		_check_quiet(session.scene_held() and map.scene_running(), "held while a page is open")
 		pages.append([box.speaker(), box.line(), box.lit_words()])
@@ -274,9 +275,26 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 				_check(map.staging._stood_on(whirl, body).is_equal_approx(player) and body.global_position.distance_to(whirl) > 2.0, "%s: the spot is the player's, he stands off it: %s" % [label, body.global_position.distance_to(whirl)])
 			else:
 				_check(not map.staging._stood_on(whirl, body).is_finite() and body.global_position.distance_to(whirl) < 2.0, "%s: the spot is free, he stands on it: %s" % [label, body.global_position.distance_to(whirl)])
+		var blade: Node3D
+		if CASES[key]["zone"] == WHIRL and box.line().contains("落进"):
+			# Halfway through the reach the old whirlwind has gone, the hilt is in this taker's hand.
+			map.staging.advance(SceneStage.seconds(&"reach") * 0.45)
+			await _settle(tree)
+			var view := map.get_node("MapView") as WorldVoxelView
+			var show: VoxelStaging = view.staging_show
+			blade = show.get_node_or_null("Takeable") as Node3D if show != null else null
+			var taker: StringName = session.player_runtime().character_id if key == "self" else _first(map, WHIRL, GONE[key][0]).character_id
+			if blade != null and blade.visible and blade.get_child_count() > 0:
+				var grip: Vector3 = blade.get_meta(&"grip")
+				caught = (blade.transform * grip).distance_to(show._hand(view, taker, 0)) < 0.08
 		var before: int = box.pages_left()
 		box.advance()
 		_check_quiet(not box.is_open() or box.pages_left() == before - 1, "one press, one line")
+		if is_instance_valid(blade):
+			await _settle(tree)
+			_check(not is_instance_valid(blade), "%s: one press removes the temporary sword on the next page" % label)
+	if CASES[key]["zone"] == WHIRL:
+		_check(caught, "%s: 旋芒 reached the taker's hand before the page turned" % label)
 	for _i: int in 80:
 		if not map.scene_running():
 			break

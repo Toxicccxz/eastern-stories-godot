@@ -1116,6 +1116,7 @@ func _start_own_calls(npc: NpcRuntimeState, waking: bool = false) -> void:
 				continue
 			if not staged and scene_npc_id.is_empty():
 				_scene_calls.clear()
+				_map.staging.prepare_opening(call.act, npc.world_location().zone_id)
 			staged = true
 			if scene_npc_id.is_empty():
 				_scene_calls[index] = true

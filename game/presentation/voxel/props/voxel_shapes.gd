@@ -11,6 +11,8 @@ var cube := BoxMesh.new()
 const GLAZED_CLAY := ":glazed_clay"
 var stones: Dictionary[int, ArrayMesh] = {}
 var _pooled: StandardMaterial3D
+const RoomWash = preload("res://presentation/voxel/voxel_room_wash.gd")
+var room_wash: RoomWash
 ## The material of the ground's pooled boxes (a parent with meta `flat`) in place of the plain
 ## one: the wet ground's (VoxelWetGround), the same picture while dry. Null: the plain one.
 var ground_material: Material
@@ -630,6 +632,8 @@ func _add_batch(entry: Dictionary, transforms: Array, colors: PackedColorArray) 
 	instance.multimesh = multi
 	if colors.is_empty() or String(entry["color"]).ends_with(GLAZED_CLAY):
 		instance.material_override = material(entry["color"])
+	elif parent.has_meta("room_wall"):
+		instance.material_override = parent.get_meta("room_wall")
 	else:
 		instance.material_override = ground_material if ground_material != null and parent.get_meta("flat",false) else _plain_material()
 	# The ground's own boxes and stones lie flat: their shadows would fall on nothing, yet they

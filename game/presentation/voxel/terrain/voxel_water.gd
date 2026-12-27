@@ -31,6 +31,7 @@ const BED_DEPTH: Dictionary = {"water": 1.1, "deep_water": 1.8, "shallow_water":
 const MURK: Dictionary = {"water": 0.85, "deep_water": 0.75, "shallow_water": 0.9}
 const DEFAULT_BED: Array = ["7a7058","6b6450","857a60","6e6a52"]
 var config: Dictionary = {}
+var wash: bool = false
 var root: Node3D
 ## Cell -> the height of the bed under it.
 var beds: Dictionary[Vector2i, float] = {}
@@ -326,6 +327,7 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var sparkle: float = float(look.get("sparkle",0.0))
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
+	material.set_shader_parameter("wash", wash)
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
 		if config.has("eddy"):

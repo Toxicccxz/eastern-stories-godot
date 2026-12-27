@@ -7,6 +7,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_
 #include "res://presentation/voxel/shaders/outside.gdshaderinc"
 
 uniform vec2 shadow_reach = vec2(1.6, 1.0);
+uniform vec2 density = vec2(0.58, 0.84);
 
 varying vec3 world;
 
@@ -28,5 +29,5 @@ void fragment() {
 	float foot = 1.0 - smoothstep(0.4, 3.0, off_map(at));
 	ALBEDO = colour;
 	// None under the land itself: a pit in the land is open down to its own floor.
-	ALPHA = max(body * 0.58, foot * 0.84) * smoothstep(0.05, 0.45, away);
+	ALPHA = max(body * density.x, foot * density.y) * smoothstep(0.05, 0.45, away);
 }

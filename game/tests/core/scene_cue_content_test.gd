@@ -11,8 +11,8 @@ extends RefCounted
 ##   somewhere earlier in the scene as written, whichever of its ways is played;
 ## - nothing is asked of one the same call sends off with a plain `leave` (he is gone as the call
 ##   begins: where a fighting self is summoned in his place, the cue names that one);
-## - a scene that frames its lines frames every line (a line without a shot falls back to the
-##   map's own distance in the middle of the scene);
+## - every page of a scene gets a shot, including faction scenes and an NPC's offered scenes
+##   (a line without a shot falls back to the map's own distance in the middle of the scene);
 ## - the scenes of the main story listed here are staged.
 ## Steps told after a question or a choice are not gone through (they show no cue: SceneCue.NO_CUE).
 ##
@@ -73,6 +73,11 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		var hooks: NpcHooks = npc.hooks()
 		if hooks == null:
 			continue
+		for offer: NpcHooks.Offer in hooks.offers:
+			if offer.act.scene:
+				for step: ScriptedAct.Step in offer.act.steps:
+					if step.kind == ScriptedAct.Kind.LINE or (step.kind == ScriptedAct.Kind.GIVE and not step.lines.is_empty()):
+						_check(step.cue != null and step.cue.shot != null, "%s: every page of '%s' is framed" % [npc.definition_id, offer.label])
 		var calls: Array[NpcHooks.Call] = []
 		for call: NpcHooks.Call in hooks.calls:
 			if call.scene:
@@ -153,6 +158,11 @@ func _check_room_scene(catalog: ContentCatalog, service: ServiceDefinition, act:
 		if not step.cue.fx.is_empty():
 			_check(pages, "%s: the 主线场面 '%s' is named on a line (it plays as the line shows)" % [where, step.cue.fx])
 			_check(not played.has(step.cue.fx), "%s: the 主线场面 '%s' is named once" % [where, step.cue.fx])
+			if step.cue.fx == "demon_slain":
+				var strikes: bool = step.cue.actions.any(func(action: SceneCue.Action) -> bool:
+					return action.act == &"thrust" and action.who == SceneCue.PLAYER
+				)
+				_check(strikes, "%s: the head splits on the player's downstroke" % where)
 			played[step.cue.fx] = true
 			named[step.cue.fx] = true
 		for action: SceneCue.Action in step.cue.actions:
@@ -213,6 +223,8 @@ func _check_scene(catalog: ContentCatalog, teller: NpcDefinition, calls: Array[N
 					shots += 1
 			if step.cue != null:
 				cued += 1
+	if lines > 0:
+		_check(shots == lines, "%s: every line of the scene is framed (%d of %d)" % [at, shots, lines])
 	if cued == 0:
 		return false
 	# Who kneels, lies or stands on guard as the scene goes: the speaker changes with `by` and `comes`.
@@ -254,6 +266,11 @@ func _check_scene(catalog: ContentCatalog, teller: NpcDefinition, calls: Array[N
 			if step.cue == null:
 				continue
 			var subject: StringName = step.npc_id if step.kind == ScriptedAct.Kind.LEAVE and not step.npc_id.is_empty() else speaker
+			if step.kind == ScriptedAct.Kind.SUMMON:
+				# Actions without a named doer belong to the arriving group, even when the teller leaves.
+				var arriving: NpcSpawnDefinition = catalog.spawn(step.spawn_id)
+				if arriving != null:
+					subject = NpcDefinition.unnamed_id(arriving.npc_definition_id)
 			if step.cue.shot != null and step.cue.shot.frame in [&"near", &"two"]:
 				_check(not gone.has(speaker), "%s: a %s shot on '%s', whom this call has already sent off (look at who stands there instead)" % [where, step.cue.shot.frame, speaker])
 			for action: SceneCue.Action in step.cue.actions:
@@ -277,8 +294,6 @@ func _check_scene(catalog: ContentCatalog, teller: NpcDefinition, calls: Array[N
 				if place != SceneCue.PLAYER and catalog.npc(place) != null:
 					_check(cast.has(place), "%s: '%s' (%s) is of the scene's cast" % [where, place, named[0]])
 					_check(not gone.has(place), "%s: '%s' (%s) is named, but this call has already sent him off" % [where, place, named[0]])
-	if shots > 0:
-		_check(shots == lines, "%s: a scene that frames its lines frames every line (%d of %d)" % [at, shots, lines])
 	return shots > 0
 
 
