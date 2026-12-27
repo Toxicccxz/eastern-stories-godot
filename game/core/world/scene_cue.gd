@@ -21,6 +21,7 @@ extends RefCounted
 ## - bow {toward?}; kneel; rise (up from kneeling or lying); draw / sheathe (its weapon);
 ##   startle; shiver {hold?}; reach {toward?, hold?} (both hands out, feeling for something);
 ##   fall (down on its back, until `rise`).
+## - embrace {to}: bend down to someone, gather them close, then let go.
 ## - hand / toss {item, to}: a small thing goes from its hand to another's — straight, or in an arc.
 ## - conceal: out of sight until the next action. carry {item}: lift it in both hands.
 ##   snatch {from, item}: plunge down and wrest it away. vault {to, item}: spring away,
@@ -70,6 +71,7 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"shiver": {"hold": true},
 	&"reach": {"place": "toward", "hold": true},
 	&"fall": {},
+	&"embrace": {"place": "to", "needs": true, "person": true},
 	&"conceal": {},
 	&"carry": {"item": true},
 	&"snatch": {"place": "from", "needs": true, "person": true, "item": true},

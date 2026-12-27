@@ -374,7 +374,7 @@ static func _reading_share(beat: Variant) -> float:
 
 
 static func _prefix(speaker_name: String) -> String:
-	return "" if speaker_name.is_empty() else speaker_name + "　"
+	return "" if speaker_name.is_empty() else speaker_name + "  "
 
 
 static func _words(text: String, speaker_name: String) -> String:

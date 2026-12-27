@@ -21,6 +21,10 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 var _touched: Dictionary[StringName, Dictionary] = {}
 ## The things in the air, by "from>to:item".
 var _flying: Dictionary[String, Node3D] = {}
+## A staged prop leaving the spot of a named effect for an outstretched hand.
+var _taking: WorldMapStaging.Run
+var _taken: Node3D
+var _start: Transform3D
 ## The push-in the shot set (0: none: the camera is the map's own).
 var _shot_zoom: float = 0.0
 ## The shot shown last, to tell a new one (a cut goes there at once).
@@ -55,6 +59,8 @@ func sync(view: WorldVoxelView, _delta: float) -> void:
 	_shot(view, stage, _delta)
 	_light(view, stage, _delta)
 	_fx(view, stage)
+	if is_instance_valid(_taken):
+		_catch(view, stage)
 
 
 func _figures(view: WorldVoxelView, stage: WorldMapStaging) -> void:
@@ -348,3 +354,57 @@ func _fx(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 		# Under a shot the scene's own push-in is left out: the shot frames it.
 		if scenes.get(name) is Dictionary and story.play_named(name, scenes[name], view if stage.shot_frame().is_empty() else null):
 			begun["fx"] = int(begun.get("fx", 0)) + 1
+			_take_prop(view, stage, scenes[name])
+
+
+## The old prop is hidden as the effect starts. Copy its moving part at the very angle
+## it had, leaving the original on its own clock for the next visit.
+func _take_prop(view: WorldVoxelView, stage: WorldMapStaging, scene: Dictionary) -> void:
+	if view.geometry == null or not scene.has("at") or is_instance_valid(_taken):
+		return
+	var at: Array = scene["at"]
+	var spot: Vector3 = VoxelMapGeometry.point(Vector2(float(at[0]), float(at[1])))
+	for entry: Dictionary in view.geometry.staged_props:
+		var prop: Node3D = entry["node"]
+		if not to_local(prop.global_position).slide(Vector3.UP).is_equal_approx(spot):
+			continue
+		var part := prop.get_node_or_null("Takeable") as Node3D
+		if part == null:
+			continue
+		for run: WorldMapStaging.Run in stage.takes():
+			if run.act != &"reach" or run.progress() >= 1.0:
+				continue
+			_taking = run
+			_taken = part.duplicate() as Node3D
+			# Mobile needs a material fade. The prop's materials are shared with the scenery.
+			for child: GeometryInstance3D in _taken.get_children():
+				child.material_override = child.material_override.duplicate() as StandardMaterial3D
+			add_child(_taken)
+			_start = global_transform.affine_inverse() * part.global_transform
+			return
+
+
+## Hilt first. Turn the point out and up as the hand closes, then let it thin with the wind.
+func _catch(view: WorldVoxelView, stage: WorldMapStaging) -> void:
+	var hand: Vector3 = _hand(view, _taking.id, 0)
+	var t: float = _taking.progress()
+	if t >= 0.8 or not hand.is_finite() or not stage.takes().has(_taking) or not stage.scene_live():
+		_taken.queue_free()
+		_taken = null
+		_taking = null
+		return
+	var grip: Vector3 = _taken.get_meta(&"grip")
+	var start: Vector3 = _start * grip
+	var flight: float = smoothstep(0.02, 0.29, t)
+	var out: Vector3 = (start - hand).slide(Vector3.UP).normalized()
+	if out.is_zero_approx():
+		out = view.camera.basis.x
+	var angle: float = lerp_angle(_start.basis.get_euler().y, atan2(-out.z, out.x), flight)
+	var lift: float = flight * 1.24 + smoothstep(0.26, 0.43, t) * 0.66
+	_taken.basis = Basis(Vector3.DOWN.cross(out), lift) * Basis(Vector3.UP, angle)
+	_taken.position = start.lerp(hand, flight) + Vector3.UP * 0.32 * sin(PI * flight) - _taken.basis * grip
+	if t > 0.59:
+		for child: GeometryInstance3D in _taken.get_children():
+			var material := child.material_override as StandardMaterial3D
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			material.albedo_color.a = 1.0 - smoothstep(0.59, 0.8, t)

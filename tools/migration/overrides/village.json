@@ -90,7 +90,7 @@
 							"say": "石头！我的儿！", "do": {"act": "walk", "to": "native.npc.shitou"}, "shot": {"two": "native.npc.shitou"}
 						},
 						{
-							"line": "农妇扑过来一把抱住石头，哭得说不出话。石头的脸埋在她怀里，抓着你衣角的手慢慢松开了。", "do": ["kneel", {"who": "native.npc.shitou", "act": "shiver"}], "shot": {"two": "native.npc.shitou"}
+							"line": "农妇扑过来一把抱住石头，哭得说不出话。石头的脸埋在她怀里，抓着你衣角的手慢慢松开了。", "do": {"act": "embrace", "to": "native.npc.shitou"}, "shot": {"two": "native.npc.shitou"}
 						},
 						{
 							"leave": "native.npc.shitou", "do": {"act": "exit", "by": "village.fmhousback.shitou.1"}
@@ -110,7 +110,7 @@
 					"not_mark": "石头回家了",
 					"steps": [
 						{
-							"say": "恩公……恩公，你是哪里来的神仙？", "do": ["rise", {"act": "face", "toward": "player"}], "shot": {"two": "player"}
+							"say": "恩公……恩公，你是哪里来的神仙？", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
 						},
 						{
 							"emote": "拉着你的手，一个劲地往屋里让。", "do": [{"act": "walk", "to": "player"}, {"act": "reach", "toward": "player"}], "shot": {"two": "player"}

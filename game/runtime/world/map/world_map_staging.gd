@@ -895,7 +895,7 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			_held.erase(id)
 		&"startle":
 			_hops[id] = int(_hops.get(id, 0)) + 1
-		&"hand", &"toss":
+		&"hand", &"toss", &"embrace":
 			run.other_id = _person(action.place, bound.room)
 			var other: WorldCharacterBody2D = _body(run.other_id)
 			if other == null:

@@ -43,6 +43,8 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 			if run.elapsed < 0.0:
 				continue
 			match run.act:
+				&"embrace":
+					_embrace(run)
 				&"warn":
 					_warn(run)
 				&"chase":
@@ -154,6 +156,46 @@ func _clear_way(held: WorldMapStaging.Run, stage: WorldMapStaging, delta: float)
 			if _view.actors.has(centre_id):
 				var at: Vector3 = _view.actors[id].position
 				_pose(id, at, _view.actors[centre_id].position - at, Pose.named(&"rest"))
+
+
+## Let the two silhouettes meet in profile. The lower figure leans in a beat later.
+## Ease both back to their own feet before either starts their next walk.
+func _embrace(run: WorldMapStaging.Run) -> void:
+	if not _view.actors.has(run.id) or not _view.actors.has(run.other_id) or run.id == run.other_id:
+		return
+	var a: Vector3 = _view.actors[run.id].position
+	var b: Vector3 = _view.actors[run.other_id].position
+	var t: float = run.progress()
+	var settle: float = smoothstep(0.01, 0.18, t) - smoothstep(0.84, 1.0, t)
+	var close: float = smoothstep(0.13, 0.25, t) - smoothstep(0.76, 0.92, t)
+	var answer: float = smoothstep(0.20, 0.37, t) - smoothstep(0.80, 0.96, t)
+	var tremble: float = sin(t * 43.0) * close * (1.0 - smoothstep(0.34, 0.76, t))
+	var across: Vector3 = _right if (b - a).dot(_right) >= 0.0 else -_right
+	var centre: Vector3 = a.lerp(b, 0.62)
+	var reach: Vector3 = across * (0.47 - 0.16 * close)
+	var near: Vector3 = a.lerp(centre - reach, settle)
+	var far: Vector3 = b.lerp(centre + reach + _front * 0.19, settle)
+	var face: Vector3 = (b - a).normalized().lerp(across, settle)
+	var hug: Pose = Pose.named(&"rest").copy()
+	hug.hip.y = -0.29 * settle
+	hug.lean = 0.14 * settle + 0.04 * close + 0.014 * tremble
+	hug.head.x = 0.24 * settle
+	hug.foot_lead.z = 0.19 * settle
+	hug.foot_off.z = -0.30 * settle
+	hug.heel_off = 1.05 * settle
+	hug.lead = hug.lead.lerp(Vector3(-0.24 + 0.38 * close, -0.17, 0.92), settle)
+	hug.off = hug.off.lerp(Vector3(0.24 - 0.38 * close, -0.38, 0.85), settle)
+	hug.lead_elbow = Vector3(-1, -0.25, 0)
+	hug.off_elbow = Vector3(1, -0.25, 0)
+	var lean: Pose = Pose.named(&"rest").copy()
+	lean.lean = 0.16 * answer + 0.02 * tremble
+	lean.head.x = 0.08 * close
+	lean.lead = lean.lead.lerp(Vector3(-0.26, -0.15, 0.94), answer)
+	lean.off = lean.off.lerp(Vector3(0.26, -0.15, 0.94), answer)
+	_pose(run.id, near, face, hug)
+	_pose(run.other_id, far, -face, lean)
+	focus = near.lerp(far, 0.5) + UP * 0.72
+	size = 5.2 - 1.25 * smoothstep(0.0, 0.50, t) + 1.25 * smoothstep(0.79, 1.0, t)
 
 
 func _warn(run: WorldMapStaging.Run) -> void:

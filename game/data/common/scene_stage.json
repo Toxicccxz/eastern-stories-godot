@@ -13,6 +13,7 @@
 		"face": 0.8,
 		"conceal": 0.1,
 		"carry": 2.4,
+		"embrace": 14.0,
 		"warn": 10.0,
 		"snatch": 4.65,
 		"vault": 5.9,

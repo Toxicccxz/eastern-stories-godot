@@ -503,6 +503,13 @@ func _check_figures(tree: SceneTree, session: WorldSessionController) -> void:
 	_end(map, box)
 	await _frames(tree, 30)
 	_check(is_zero_approx(figure.limp) and figure.staged.is_empty() and is_zero_approx(figure.staged_amount), "over: the figure stands as ever")
+	_tell(map, shang, [{"emote": "抱", "do": {"act": "embrace", "to": String(XUAN)}}])
+	await _frames(tree, int(SceneStage.seconds(&"embrace") * 0.40 * 60.0))
+	_check(giver.fight_pose != null and figure.fight_pose != null and giver.global_position.distance_to(figure.global_position) < 0.85, "both figures close the gap and lean in")
+	box.advance()
+	_end(map, box)
+	await _frames(tree, 3)
+	_check(giver.fight_pose == null and figure.fight_pose == null, "skipping the embrace releases both figures")
 	_tell(map, shang, [{"emote": "抛", "do": {"act": "toss", "item": String(KEY), "to": String(XUAN)}}])
 	var seen: int = 0
 	var highest: float = -INF
