@@ -54942,8 +54942,8 @@ msgstr "Saldo {left}"
 msgid "约{time}"
 msgstr "~{time}"
 
-msgid "潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。"
-msgstr "O Potencial é o que você gasta para aprender artes: a placa diz quanto custa cada nível. Ganhe mais em treinos e encargos."
+#~ msgid "潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。"
+#~ msgstr "O Potencial é o que você gasta para aprender artes: a placa diz quanto custa cada nível. Ganhe mais em treinos e encargos."
 
 msgid "实战经验决定功夫能学多高：每一级都要够数才教。打过的架越多，它越高。"
 msgstr "A Experiência de combate decide até onde suas artes podem chegar: cada nível só é ensinado quando ela é suficiente. Quanto mais lutas, mais alta ela fica."
@@ -54951,8 +54951,8 @@ msgstr "A Experiência de combate decide até onde suas artes podem chegar: cada
 msgid "请师父安排"
 msgstr "Plano do Shifu"
 
-msgid "学一级"
-msgstr "+1 nível"
+#~ msgid "学一级"
+#~ msgstr "+1 nível"
 
 msgid "「{line}」"
 msgstr "\"{line}\""
@@ -54976,8 +54976,8 @@ msgctxt "plate"
 msgid "练到 {level} 级"
 msgstr "Praticar até {level}"
 
-msgid "不花潜能 · 约{time}"
-msgstr "Sem Pot. · ~{time}"
+#~ msgid "不花潜能 · 约{time}"
+#~ msgstr "Sem Pot. · ~{time}"
 
 msgid "不花潜能"
 msgstr "Sem Pot."
@@ -54985,11 +54985,11 @@ msgstr "Sem Pot."
 msgid "潜能差 {short}"
 msgstr "Falta Pot.: {short}"
 
-msgid "入了门就靠练：不花潜能"
-msgstr "O resto é prática: sem Pot."
+#~ msgid "入了门就靠练：不花潜能"
+#~ msgstr "O resto é prática: sem Pot."
 
-msgid "往后靠练"
-msgstr "Resto: prática"
+#~ msgid "往后靠练"
+#~ msgstr "Resto: prática"
 
 msgid "学到 {level} 级"
 msgstr "Até o nível {level}"
@@ -55042,8 +55042,8 @@ msgstr "Você não pode aprender mais do que quem ensina, e a Experiência de co
 #~ msgid "请教、练习、打坐、冥思、修行都是一口气做下去的：精、气、神不够了就自己歇一歇，回满了接着练。请教照牌子上写的学一级，或者一直学到眼下的头；练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
 #~ msgstr "Aprender, Praticar, Meditar, Contemplar e Cultivar são feitos de um fôlego só: quando faltam Essência, Qi ou Espírito, você descansa por conta própria e continua quando enchem. Para Aprender, você sobe um nível, como diz a placa, ou vai direto até onde dá por enquanto; para Praticar, primeiro você escolhe até que nível ir; para Meditar, Contemplar e Cultivar, até onde ir. Se tudo estiver tranquilo, o treino é feito de uma só vez; para ver passo a passo, escolha \"Acompanhar o treino\". Sempre que você para, dizem a você por quê."
 
-msgid "一格是一门功夫。按「请师父安排」，师父把眼下能教的都教到头；想自己挑，指着一格按「学一级」。上了锁的，指一下看差什么。"
-msgstr "Cada quadro é uma arte. Pressione \"Plano do Shifu\", e seu Shifu ensina tudo o que dá para ensinar por enquanto; para escolher por conta própria, aponte para um quadro e pressione \"+1 nível\". Nas trancadas, aponte para ver o que falta."
+#~ msgid "一格是一门功夫。按「请师父安排」，师父把眼下能教的都教到头；想自己挑，指着一格按「学一级」。上了锁的，指一下看差什么。"
+#~ msgstr "Cada quadro é uma arte. Pressione \"Plano do Shifu\", e seu Shifu ensina tudo o que dá para ensinar por enquanto; para escolher por conta própria, aponte para um quadro e pressione \"+1 nível\". Nas trancadas, aponte para ver o que falta."
 
 msgid "只教{family}弟子"
 msgstr "Só discípulos de {family}{:o}"
@@ -55215,3 +55215,33 @@ msgstr "Depois de aprender Neigong básico e ativar sobre ele um neigong especia
 
 msgid "学会绝招　{perform}"
 msgstr "Golpe especial aprendido  {perform}"
+
+msgid "选一门功夫，再选学到几级。牌上写的是这次总共要花的潜能。自己练不花潜能。想一次学多门，按「请师父安排」。"
+msgstr "Escolha uma arte e o nível que quer alcançar. A placa mostra o custo total em Potencial. Praticar por conta própria não gasta Potencial. Para aprender várias artes de uma vez, pressione \"Plano do Shifu\"."
+
+msgid "先学到 1 级才能自练，自练不花潜能。"
+msgstr "Treino grátis a partir do nv. 1"
+
+msgid "{head} · 实战经验够学到 {level} 级"
+msgstr "{head} · Exp. de combate permite até {level}"
+
+msgid "{head} · 这次能学到 {level} 级"
+msgstr "{head} · desta vez, até {level}"
+
+msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
+msgstr "Aprender artes custa Potencial. A placa mostra o custo total. Ganhe Potencial em treinos e encargos."
+
+#~ msgid "自练约{time}"
+#~ msgstr "Treino de ~{time}"
+
+msgid "{head} · 自练最高与{basic}同级"
+msgstr "{head} · Limite de treino conforme {basic}{:o}"
+
+msgid "不耗时"
+msgstr "Na hora"
+
+msgid "约 {minutes} 分钟"
+msgstr "~{minutes} min"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "Cerca de {minutes} minutos no jogo (incluindo as pausas para descanso)"

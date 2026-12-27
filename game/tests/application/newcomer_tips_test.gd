@@ -26,7 +26,6 @@ const WAITER: StringName = &"snow.npc.waiter"
 ## these alone are not, and why.
 const NAMED_ELSEWHERE: Dictionary[StringName, Array] = {
 	&"ask": ["任务"], # a page of the menu, as the hint says
-	&"learn": ["学一级"], # under a tile once it is pointed at, as the hint says
 	&"worn": ["歇到回满"], # on the 武学 page, as the hint says
 }
 const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
@@ -853,7 +852,7 @@ func _test_growth(tree: SceneTree) -> void:
 	var plate: TeachPlate = null if teach == null else teach.big_plate
 	_check(plate != null and plate.is_visible_in_tree() and not plate.disabled and plate.word == "请师父安排", "「请师父安排」 is there to be pressed, as the board says")
 	var spent: int = state.progression.potential_spent
-	_check(teach != null and TestTeachPage.learn_level(teach, &"sword"), "基本剑法 pointed at: 「学一级」 can be pressed")
+	_check(teach != null and TestTeachPage.learn_level(teach, &"sword"), "基本剑法 pointed at: a lesson can be pressed")
 	await _frames(tree, 20)
 	_check(state.progression.potential_spent > spent and NewcomerTips.is_learned(&"learn") and coach.shown_tip() == &"", "a lesson taken: learned (%d spent)" % state.progression.potential_spent)
 	ui.dismiss_current_panel()

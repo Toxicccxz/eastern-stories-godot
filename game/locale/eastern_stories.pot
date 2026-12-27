@@ -13196,6 +13196,35 @@ msgstr ""
 msgid "{line} · 约{time}"
 msgstr ""
 
+#. 请教 page after a run: the potential it spent.
+#: ui/teacher/teach_board.gd ui/teacher/teacher_panel.gd
+msgid "花 {spent} 潜能"
+msgstr ""
+
+#: ui/teacher/teach_board.gd
+msgid "不花潜能"
+msgstr ""
+
+#. A lesson or practice with no rest. No game time passes.
+#: ui/teacher/teach_plate.gd
+msgid "不耗时"
+msgstr ""
+
+#. Short alternative for a duration too wide for the button.
+#: ui/teacher/teach_plate.gd
+msgid "约 {minutes} 分钟"
+msgstr ""
+
+#. Hovering a lesson or practice. Its total is game time, including the final rest.
+#: ui/teacher/teach_plate.gd
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr ""
+
+#. joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
+#: ui/teacher/teach_plate.gd ui/teacher/teacher_panel.gd
+msgid " · "
+msgstr ""
+
 #. asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
 #: ui/teacher/teacher_panel.gd
 msgid ""
@@ -13351,7 +13380,7 @@ msgstr ""
 
 #. 请教 page, the hover of the potential over the tiles.
 #: ui/teacher/teacher_panel.gd
-msgid "潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。"
+msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
 msgstr ""
 
 #. 请教 page, the hover of 实战经验 over the tiles.
@@ -13362,11 +13391,6 @@ msgstr ""
 #. 请教 page, the big plate at the foot: the master arranges lessons and practice for every skill he teaches, as far as each goes now.
 #: ui/teacher/teacher_panel.gd
 msgid "请师父安排"
-msgstr ""
-
-#. 请教 page, a plate of the skill pointed at: lessons for one whole level.
-#: ui/teacher/teacher_panel.gd
-msgid "学一级"
 msgstr ""
 
 #. 请教 page after a run: what the master said, in the language's own quotation marks ({line}: his words).
@@ -13394,19 +13418,27 @@ msgstr ""
 msgid "{skill} {level} 级"
 msgstr ""
 
-#. 请教 page, after the pointed skill's name and level: how high it can go now.
+#. Practice can only raise this art to the level of its active basic skill.
+#: ui/teacher/teacher_panel.gd
+msgid "{head} · 自练最高与{basic}同级"
+msgstr ""
+
 #: ui/teacher/teacher_panel.gd
 msgid "{head} · 眼下最高 {level} 级"
 msgstr ""
 
-#. 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
+#. This visit's lessons stop short of the teacher's limit (budget, no rests…).
 #: ui/teacher/teacher_panel.gd
-msgid "不花潜能 · 约{time}"
+msgid "{head} · 这次能学到 {level} 级"
 msgstr ""
 
-#. 请教 page, beside the practice plate: practice costs no potential.
+#. The current combat experience caps lessons at this level.
 #: ui/teacher/teacher_panel.gd
-msgid "不花潜能"
+msgid "{head} · 实战经验够学到 {level} 级"
+msgstr ""
+
+#: ui/teacher/teacher_panel.gd
+msgid "学到 {level} 级"
 msgstr ""
 
 #. 请教 page, beside a plate that cannot be pressed: the potential is {short} short of a whole level.
@@ -13414,24 +13446,9 @@ msgstr ""
 msgid "潜能差 {short}"
 msgstr ""
 
-#. joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
+#. The first level of an art with its own practice must be taught.
 #: ui/teacher/teacher_panel.gd
-msgid " · "
-msgstr ""
-
-#. 请教 page, beside 「学一级」 of a school's art not learned yet: after this first level it rises by practice, which costs no potential.
-#: ui/teacher/teacher_panel.gd
-msgid "入了门就靠练：不花潜能"
-msgstr ""
-
-#. the same with less room: after this first level, by practice.
-#: ui/teacher/teacher_panel.gd
-msgid "往后靠练"
-msgstr ""
-
-#. 请教 page, a plate of the skill pointed at: lessons up to level {level}, as far as it goes and the potential pays.
-#: ui/teacher/teacher_panel.gd
-msgid "学到 {level} 级"
+msgid "先学到 1 级才能自练，自练不花潜能。"
 msgstr ""
 
 #. 请教 page, the skill pointed at ({head}: its name, with its level once it has one) and what holds it ({why}: 内力上限到 50 再教（现在 10） …).
@@ -13450,7 +13467,7 @@ msgstr ""
 msgid "练「%s」"
 msgstr ""
 
-#. 请教 page, the band over the world while lessons asked with the plates 「学一级」 or 「学到 N 级」 are under way: %s the skill learned.
+#. 请教 page, the band over the world while lessons are under way: %s the skill learned.
 #: ui/teacher/teacher_panel.gd
 msgid "学「%s」"
 msgstr ""
@@ -13473,11 +13490,6 @@ msgstr ""
 #. 请教 page after 打坐 (冥思) beside the master: the maximum of {resource} (内力, 法力) now.
 #: ui/teacher/teacher_panel.gd
 msgid "{resource}上限到了 {maximum}"
-msgstr ""
-
-#. 请教 page after a run: the potential it spent.
-#: ui/teacher/teacher_panel.gd
-msgid "花 {spent} 潜能"
 msgstr ""
 
 #. 请教 page after a run: the game time that passed ({time}: 三个半时辰 …).
@@ -30038,7 +30050,7 @@ msgstr ""
 
 #. learn hint
 #: data/common/tips.json
-msgid "一格是一门功夫。按「请师父安排」，师父把眼下能教的都教到头；想自己挑，指着一格按「学一级」。上了锁的，指一下看差什么。"
+msgid "选一门功夫，再选学到几级。牌上写的是这次总共要花的潜能。自己练不花潜能。想一次学多门，按「请师父安排」。"
 msgstr ""
 
 #. spar hint

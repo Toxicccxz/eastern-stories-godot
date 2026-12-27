@@ -187,6 +187,7 @@ var _chart: MartialChart
 var _away: Array[StringName] = []
 var _ways: Dictionary[StringName, String] = {}
 var _tops: Dictionary[StringName, LearnEstimate] = {}
+var _next_levels: Dictionary[StringName, LearnEstimate] = {}
 var _next: String = ""
 var _next_told: bool = false
 ## 练习, 打坐 and 冥思 as they stand beside him, each asked once: several locks ask for the same.
@@ -325,7 +326,7 @@ func _judge_art(tile: Tile, state: CharacterState) -> void:
 	if tile.lesson:
 		tile.top = maxi(tile.top, tile.quote.ceiling)
 	if tile.lesson and not tile.paid:
-		# Why 「学一级」 is dark where it is not the potential that is short: said under the two
+		# Why a lesson is dark where it is not the potential that is short: said under the two
 		# plates where practice has one lit beside it.
 		if tile.worn or tile.parched:
 			tile.lesson_why = _worn_word(tile, tile.long)
@@ -617,6 +618,21 @@ func to_top(tile: Tile) -> LearnEstimate:
 	return _tops[tile.skill_id]
 
 
+## Time to buy just the next level, including its own final rest. Ask only for the selected
+## skill, once per board. A dark plate has no run to time (-1), unlike a run without rests (0).
+func lesson_minutes(tile: Tile) -> int:
+	if not tile.lesson or not tile.paid or tile.price <= 0:
+		return -1
+	var target: int = tile.level + 1
+	var far: LearnEstimate = _tops.get(tile.skill_id)
+	if far != null and far.level == target:
+		return far.minutes
+	if not _next_levels.has(tile.skill_id):
+		_next_levels[tile.skill_id] = _teacher.estimate_learn(tile.skill_id, target, tile.price, true)
+	var next: LearnEstimate = _next_levels[tile.skill_id]
+	return next.minutes if next.level == target else -1
+
+
 ## What 「请师父安排」 spends, and whether it does anything.
 func plate_price() -> int:
 	return 0 if estimate == null else estimate.lessons
@@ -624,6 +640,11 @@ func plate_price() -> int:
 
 func plate_acts() -> bool:
 	return not rising.is_empty()
+
+
+## The whole cost of pressing a plate with a known price, in the shown language.
+static func cost_line(price: int) -> String:
+	return _fill("花 {spent} 潜能", {"spent": price}) if price > 0 else _t("不花潜能")
 
 
 ## With no skill pointed at: what the big plate does, or why it does nothing.
@@ -642,6 +663,8 @@ func plate_line() -> String:
 		var does: String = _fill(PLATE_ALL if same else PLATE_MIXED, {"count": count_of(rising.size()), "level": highest})
 		if rising.size() == 1:
 			does = _fill(PLATE_ONE, {"skill": _t(tile(rising[0]).skill.display_name), "level": highest})
+		# The diamond at the foot is the cost of the whole arrangement, not a per-skill rate.
+		does = _t(" · ").join([does, cost_line(estimate.lessons)])
 		# How long it takes is told beside the plate; where that has no room for it, here.
 		if not _time_beside and estimate.minutes > 0:
 			return _fill(PLATE_LINE_TIME, {"line": does, "time": RestLines.duration(estimate.minutes)})
