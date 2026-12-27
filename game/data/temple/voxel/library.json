@@ -39,7 +39,7 @@
     {"kind": "stairwell", "at": [352, 256], "size": [48, 48], "note": "the ladder down"},
     {"kind": "window", "at": [102, 68], "size": [62, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [384, 142], "size": [84, 16], "wall_mounted": true, "paper_lattice": true, "rotation": -90},
-    {"kind": "light_shaft", "at": [375, 135], "size": [68, 79], "height": 3.16, "soft": true, "rotation": -78, "rays": 3, "color": "c8e0e3", "light": "b5ddff", "day": 1.12, "night": 0.77, "range": 4.5, "haze": [0.022, 0.004], "floor_patch": false, "spill": {"colors": ["c8e0e3", "a6cae2"], "scale": [1, 0.95]}},
+    {"kind": "light_shaft", "at": [375, 135], "size": [68, 79], "height": 3.16, "rotation": -78, "rays": 0, "light": "b5ddff", "day": 1.12, "night": 0.77, "range": 4.5, "floor_patch": false, "spill": {"colors": ["c8e0e3", "a6cae2"], "scale": [1, 0.95]}},
     {"kind": "light_shaft", "at": [99, 72], "size": [44, 96], "height": 2.74, "soft": true, "rotation": 11, "rays": 4, "color": "ffedc4", "light": "ffe5b6", "day": 1.05, "night": 0.14, "range": 4.55, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["ffedc4", "c6d5d5"], "scale": [0.91, 0.91]}},
     {"kind": "hanging_lantern", "at": [128, 239], "height": 3.37, "ribbed": 0.86, "paper": "994031", "glow": "ffbb77", "flicker": 0.07},
     {"kind": "glow", "at": [222, 133], "color": "ffbe69", "day": 0.67, "night": 1.25, "range": 4.32, "height": 2.66, "flicker": 0.074},

@@ -53,7 +53,7 @@
   },
   "props": [
     {"kind": "window", "at": [236, -44], "rotation": -90, "size": [81, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 90], "rays": 4, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffebc9", "light": "ffebc9", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.024, 0.004]},
+    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 90], "rays": 0, "floor_patch": false, "height": 2.7, "light": "ffebc9", "day": 1.45, "night": 0.11, "range": 5.4},
     {"kind": "window", "at": [-164, -173], "size": [69, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "light_shaft", "at": [-164, -167], "size": [61, 68], "rays": 3, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffebc9", "light": "ffebc9", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.019, 0.004]},
     {"kind": "animal_hide", "at": [139, -174], "size": [48, 12], "fur": [["b87742", "8a522d"]], "elevation": 0.52, "wall_mounted": true},

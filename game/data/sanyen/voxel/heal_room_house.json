@@ -75,7 +75,7 @@
     {"kind": "window", "at": [299, 148], "size": [56, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
     {"kind": "window", "at": [100, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
     {"kind": "window", "at": [-144, 204], "size": [90, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 2, "soft": true, "haze": [0.016, 0], "color": "f4f0d7", "light": "faf4ce", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false, "spill": {"colors": ["f4f0d7", "afcfe0"], "scale": [0.93, 0.9]}},
+    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 0, "light": "faf4ce", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false, "spill": {"colors": ["f4f0d7", "afcfe0"], "scale": [0.93, 0.9]}},
     {"kind": "light_shaft", "at": [292, -140], "size": [88, 114], "height": 2.78, "rotation": -93, "rays": 0, "light": "ffe8b1", "day": 1.18, "night": 0.14, "range": 5.44, "floor_patch": false, "spill": {"colors": ["ffefcd", "b8d0dd"], "scale": [1, 0.95]}},
     {"kind": "wall_scroll", "at": [-314, -179], "size": [36, 12], "wall_mounted": true, "rotation": 90, "chart": true},
     {"kind": "string_hang", "at": [-314, 167], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.28, "seed": 3},

@@ -40,7 +40,7 @@
   },
   "props": [
     {"kind": "window", "at": [-237, 95], "size": [88, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "bce1df", "bands": ["668372", "9bbf72", "cf796a", "487754"]}},
-    {"kind": "light_shaft", "at": [-232, 95], "size": [84, 92], "rotation": 106, "soft": true, "rays": 4, "height": 2.79, "color": "f6efcb", "light": "ffebae", "range": 4.7, "day": 1.26, "night": 0.14, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["f6efcb", "b6d5db"], "scale": [1, 0.98]}},
+    {"kind": "light_shaft", "at": [-232, 95], "size": [84, 92], "rotation": 106, "rays": 0, "height": 2.79, "light": "ffebae", "range": 4.7, "day": 1.26, "night": 0.14, "floor_patch": false, "spill": {"colors": ["f6efcb", "b6d5db"], "scale": [1, 0.98]}},
     {"kind": "window", "at": [74, -173], "size": [94, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "light_shaft", "at": [74, -168], "size": [85, 109], "rotation": -19, "soft": true, "height": 2.86, "rays": 4, "color": "ffecc0", "light": "ffde9b", "range": 4.9, "day": 1.42, "night": 0.23, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["ffecc0", "adcbd5"], "scale": [0.91, 0.9]}},
     {"kind": "window", "at": [237, -1], "size": [55, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},

@@ -70,7 +70,7 @@
     {"kind": "notices", "at": [446, 120], "size": [96, 16], "rotation": -90, "wall_mounted": true, "note": "temple.c: bonze_b"},
     {"kind": "banner_cloth", "at": [-446, 75], "size": [46, 16], "rotation": 90, "wall_mounted": true, "cloth": "d0912f"},
     {"kind": "window", "at": [-446, -209], "size": [112, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-442, -202], "size": [95, 148], "height": 4.16, "rotation": 69, "soft": true, "rays": 2, "floor_patch": false, "light": "ffdda7", "color": "ffebc0", "range": 8.3, "day": 1.16, "night": 0.16, "haze": [0.018, 0], "spill": {"colors": ["ffebc0", "b4cfde"], "scale": [1.03, 0.92]}},
+    {"kind": "light_shaft", "at": [-442, -202], "size": [95, 148], "height": 4.16, "rotation": 69, "rays": 0, "floor_patch": false, "light": "ffdda7", "range": 8.3, "day": 1.16, "night": 0.16, "spill": {"colors": ["ffebc0", "b4cfde"], "scale": [1.03, 0.92]}},
     {"kind": "window", "at": [-446, 192], "size": [103, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [446, -198], "size": [104, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [178, -318], "size": [101, 16], "rotation": 0, "wall_mounted": true, "paper_lattice": true},

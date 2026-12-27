@@ -388,6 +388,10 @@ func _check_inn(tree: SceneTree, map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["cauldron", "counter", "chopping_block", "table", "bench_seat", "crocks", "meat_rack", "animal_hide", "meat_hooks", "window", "glow"]:
 		_check(kind in kinds, "the 酒肆 has its %s" % kind)
+	for prop: Dictionary in view.layout.get("props", []):
+		if prop["kind"] == "light_shaft" and absf(float(prop.get("rotation", 0))) > 45.0:
+			_check(int(prop.get("rays", 4)) == 0 and float(prop.get("day", 0)) > 0.0,
+				"side windows light the inn without floating streaks across the hay when the wall is cut away")
 	var fire := view.geometry.find_child("Cookfire",true,false) as MultiMeshInstance3D
 	_check(fire!=null and fire.multimesh!=null and fire.multimesh.instance_count>0, "the suspended cauldron has a live hearth")
 	var earth: int = 0
