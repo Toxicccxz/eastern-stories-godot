@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.057, 0.039], "chroma": [0.681, 0.701], "landscape": "jade"},
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.057, 0.039], "chroma": [0.681, 0.701], "landscape": "jade", "wear": 0.98},
   "camera_size": 13.7,
   "note": "melonguard.c: 茅草铺顶，竹竿作架的棚子: no walls, bamboo poles and a low rail, the melon field north through them; the watchmen's pallet and jar.",
   "palette": {
@@ -25,7 +25,9 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "wall_height": 2.8,

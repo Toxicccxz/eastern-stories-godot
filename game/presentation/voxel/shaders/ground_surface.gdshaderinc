@@ -17,21 +17,25 @@ uniform float pool_sky = 2.0;
 uniform float sheen_cap = 0.05;
 uniform float sky_cap = 0.13;
 
+#define GROUND_SURFACE
+#include "room_floor.gdshaderinc"
+
 // Fix dust and worn paths to the very same stones as the rain, even when the camera turns.
-vec3 aged_ground(vec3 base, vec2 place) {
+vec3 aged_ground(vec3 base, vec2 place, float shelter) {
 	vec2 p = floor(place * 51.0) / 51.0;
 	float dust = wet_noise(p * 0.54) * 0.37 + wet_noise(p * 2.46) * 0.27
 			+ wet_noise(p * 6.4) * 0.23 + wet_noise(p * 19.0) * 0.13;
 	float fleck = wet_noise(p * 16.0) * 0.42 + wet_noise(p * 4.3) * 0.36 + wet_noise(p * 32.0) * 0.22;
 	float grit = wet_hash(floor(p * 68.0));
-	float tea = smoothstep(0.535, 0.76, dust + 0.043 * (grit - 0.5));
-	float track = 1.0 - smoothstep(0.335, 0.447, dust + fleck * 0.06);
+	// Dust gathers where sweeping misses the foot of a wall or a bench.
+	float tea = smoothstep(0.535, 0.76, dust + 0.043 * (grit - 0.5) + 0.18 * shelter);
+	float track = (1.0 - shelter) * (1.0 - smoothstep(0.335, 0.447, dust + fleck * 0.06));
 	float patina = smoothstep(0.592, 0.62, dust * 0.74 + fleck * 0.26);
 	float glint = smoothstep(0.814, 0.887, fleck + 0.075 * (grit - 0.5));
 	float luminance = dot(base, vec3(0.31, 0.6, 0.09));
 	vec3 clay = mix(base, luminance * vec3(1.05, 0.95, 0.85), 0.22);
-	clay *= 1.028 - 0.24 * tea - 0.09 * patina + 0.3 * (fleck - 0.5) + 0.112 * (grit - 0.5);
-	return clay + vec3(0.044, 0.032, 0.022) * track + vec3(0.068, 0.06, 0.039) * glint;
+	clay *= 1.028 - room_wear * (0.24 * tea + 0.09 * patina) + 0.3 * (fleck - 0.5) + 0.112 * (grit - 0.5);
+	return clay + room_wear * (vec3(0.044, 0.032, 0.022) * track + vec3(0.068, 0.06, 0.039) * glint);
 }
 
 void fragment() {
@@ -48,7 +52,12 @@ void fragment() {
 	}
 #endif
 	if (wash) {
-		base = aged_ground(base, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+		vec2 place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+		float shelter = 0.0;
+		if (room_bounds.z > 0.0 && all(lessThanEqual(abs(place - room_bounds.xy), room_bounds.zw))) {
+			shelter = floor_shade(place);
+		}
+		base = aged_ground(base, place, shelter) * contact_tint(shelter);
 		dry_roughness = max(0.93, dry_roughness);
 		SPECULAR = 0.08;
 	}

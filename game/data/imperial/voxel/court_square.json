@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.071, 0.048], "chroma": [0.708, 0.728]},
+  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.071, 0.048], "chroma": [0.708, 0.728], "wear": 0.31},
   "cutaway_rooms": true,
   "camera_size": 22.35,
   "note": "太和殿广场 (native:imperial/square; 第九章 A): the endless paving, the 御道 down its middle worn to a shine, rows of bronze vats green with age with a rim rubbed bright, the three-tiered marble terrace on the north with the 太和殿 on it (金瓦红柱), the sundial and the bronze tortoise before it. On court mornings it fills; otherwise the wind goes over it and there is nothing.",

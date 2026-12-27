@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.059, 0.04], "chroma": [0.644, 0.664]},
+  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.059, 0.04], "chroma": [0.644, 0.664], "wear": 0.86},
   "cutaway_rooms": true,
   "camera_size": 13.05,
   "note": "冷宫、偏屋 (native:imperial/cold_yard, cold_room; 第九章 B): a yard gone to waste — weeds to the knee, saplings in the steps, paper windows half torn, a broken vat; the dry well, its stone rim worn into rope grooves, the iron rungs bright at the top. North, 钟嬷嬷's room: clean, a narrow bed, the embroidery frame with its faded peony, an oil lamp and a stack of yellowed papers in a careful hand.",

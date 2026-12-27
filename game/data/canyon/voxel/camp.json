@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["f4dab4", "6d8299"], "veil": [0.038, 0.026], "chroma": [0.693, 0.713], "landscape": "sand"},
+  "wash": {"air": ["f4dab4", "6d8299"], "veil": [0.038, 0.026], "chroma": [0.693, 0.713], "landscape": "sand", "wear": 0.95},
   "cutaway_rooms": true,
   "camera_size": 14.55,
   "note": "黄石隘口驻军，camp1–8.c。铁栅间两处露天院。自西向东，补过的灰麻帐、镶边的队长毡帐、绛红副帐和双顶金绦大帐。走近揭开帐顶，保留围布、系绳和帐内的光影。",
@@ -54,7 +54,9 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "props": [

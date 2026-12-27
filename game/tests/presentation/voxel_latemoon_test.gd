@@ -148,6 +148,7 @@ func _check_cloud_seam() -> void:
 
 func _check_manor(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	_check_manor_finish(view)
 	var kinds: Array[String] = _kinds(view)
 	var plums: int = 0
 	var white: bool = false
@@ -191,6 +192,40 @@ func _check_manor(map: WorldMapController) -> void:
 	_check(phoenix.get("body", "") == "statue" and not (phoenix.get("wings", []) as Array).is_empty(), "fireangel.c: 护庄神像, 火神「凤凰」")
 	_check(view.geometry.ambience._falling.size() >= 20, "plum petals on the wind (latemoonc.c: 清风徐来)")
 	_check(view.lighting.lamps.size() >= 20, "lanterns for the night in the halls and the lanes")
+
+
+func _check_manor_finish(view: WorldVoxelView) -> void:
+	var geometry := view.geometry
+	var finish := geometry.shapes.room_wash
+	_check(geometry.landscape_wash and finish != null and finish.wear > 0.0 and finish.wear <= 0.35,
+		"晚月庄 keeps the hall lightly worn under the courtyard daylight")
+	var paving := geometry.shapes.ground_material as ShaderMaterial
+	_check(geometry.wet == null and paving != null and paving.shader == VoxelWetGround.GROUND
+		and paving.get_shader_parameter("wash"), "the manor's cobbles and green tiles stay dry and matte")
+	_check(paving != null and finish != null and finish.contact != null
+		and paving.get_shader_parameter("floor_contact") == finish.contact
+		and paving.get_shader_parameter("room_bounds") == finish.bounds,
+		"the manor's paving receives the hall's contact shadows")
+	if finish == null or finish.contact == null:
+		return
+	# Read the same mask the floor sees across the hall's north wall and its open passage.
+	var field := finish.contact.get_image()
+	var bounds := finish.bounds
+	var shade := func(at: Vector2) -> float:
+		var offset := at / VoxelMapGeometry.UNIT - Vector2(bounds.x, bounds.y)
+		var uv := offset / (2.0 * Vector2(bounds.z, bounds.w)) + Vector2(0.5, 0.5)
+		return field.get_pixelv(Vector2i(uv * Vector2(field.get_size()))).r
+	var hall := view.map.physical_zone(&"latemoon.latemoon1").global_rect()
+	var passage := Vector2(hall.get_center().x, hall.position.y + 8.0)
+	var wall := passage + Vector2.RIGHT * hall.size.x * 0.25
+	_check(geometry.ground_kind(wall) in VoxelMapGeometry.WALLS and shade.call(wall) > 0.5
+		and shade.call(passage) < 0.05, "only the wall casts a shadow across the threshold")
+	var screen_shadow := false
+	for piece: Node2D in view.map.get_node("Furnishings").get_children():
+		if piece.get_meta("look")["kind"] == "folding_screen" and hall.has_point(piece.global_position):
+			screen_shadow = shade.call(piece.global_position) > 0.5
+			break
+	_check(screen_shadow, "the hall's screen casts a shadow away from the walls")
 
 
 func _check_secret(map: WorldMapController) -> void:

@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.026, 0.018], "chroma": [0.681, 0.701], "landscape": "jade"},
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.026, 0.018], "chroma": [0.681, 0.701], "landscape": "jade", "wear": 0.44},
   "cutaway_rooms": true,
   "camera_size": 16.7,
   "note": "lordhouse1.c: 灰色的低矮院墙围着三间屋子, the great locust's shade, the black gate; lordhouse2.c: the great table, 关公 pointing at the wall, three thick sticks burning, the iron stick; the open east window, the road and 黑松山 far off; lordhouse3.c: the study, the shelf with its eight books, windows south on 京城's towers and west on the fields.",
@@ -26,7 +26,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "wall_looks": [

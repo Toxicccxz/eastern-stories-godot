@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.051, 0.035], "chroma": [0.708, 0.728]},
+  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.051, 0.035], "chroma": [0.708, 0.728], "wear": 0.58},
   "cutaway_rooms": true,
   "camera_size": 15.7,
   "note": "大内侍卫营、值房 (native:imperial/guard_yard, duty_room; 第九章 B): a square yard of trodden earth behind the red wall, the posts hacked to the core, the racks with their paint gone and their blades bright, 冯策's narrow duty room with its lamp always lit, the duty book on the desk, a white robe on the wall. Used hard every day.",
@@ -110,7 +110,10 @@
       "blur": [2.14, 1.71],
       "specular": 0.132,
       "warm": {"scale": [0.59, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "sunbreaks": {"rect": [-760, -940, 760, 970], "axis": [-0.86, 0.52], "shade": "434366", "amount": 0.73, "flecks": 0.55, "stone_wear": 0.17},

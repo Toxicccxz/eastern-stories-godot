@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.026, 0.018], "chroma": [0.702, 0.722]},
+  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.026, 0.018], "chroma": [0.702, 0.722], "wear": 0.32},
   "cutaway_rooms": true,
   "camera_size": 14.9,
   "note": "shangshu/: the 庭院 paved in great slabs of one blue stone, 规规整整; the 客厅 all agarwood, the great chair under the white tiger skin; paths through the shrubbery to the 客房 (books by the window, a sword on the wall) and the shut 小屋, black inside; the 花园's peonies and 琼花, the kitchen's roaring fire, the 内宅 plain and fair, the 废屋 dark, damp, its door fallen, cobwebs everywhere.",
@@ -29,7 +29,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["fff1d0", "b6d6f0"], "energy": [1.29, 0.57]},
+      "lantern": {"scale": [0.19, 0.81], "range": [5.1, 5.5]},
+      "paper": [0.046, 0.76, 0.24]
     }
   },
   "wall_height": 3.46,

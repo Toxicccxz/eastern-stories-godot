@@ -2,7 +2,7 @@
   "indoor": true,
   "outside": "mist",
   "courtyard": true,
-  "wash": {},
+  "wash": {"wear": 0.84},
   "cutaway_rooms": true,
   "camera_size": 12.8,
   "note": "洞内石室 (train.c): 飕飕的风不停地向你身上袭卷而来; four great holes in the walls, east, south, west and north, look out on bamboo bending in the gale; the stone bookcase on the north wall glows blue (正气的来源). The way out is the gap by the great yellow stone.",

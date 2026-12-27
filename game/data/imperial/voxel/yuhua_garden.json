@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.052, 0.035], "chroma": [0.702, 0.722]},
+  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.052, 0.035], "chroma": [0.702, 0.722], "wear": 0.25},
   "cutaway_rooms": true,
   "camera_size": 15.65,
   "note": "御花园、西北角门 (native:imperial/garden, cold_gate; 第九章 B): Taihu rocks piled on each other with grass in their holes, old cypresses with bark split in strips, a pebble path with half its pattern gone, a small hall north with its lacquer flaking; the narrow north-west gate, its lock rusted, its hinges oiled, one trodden line through the weeds beyond. At night the wind in the cypresses; dark behind every rock.",

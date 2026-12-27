@@ -300,8 +300,6 @@ func _check_bridge_court(view: WorldVoxelView) -> void:
 	var geometry := view.geometry
 	_check(view._wash != null and view._wash._outdoor and geometry.indoor,
 		"金水桥 takes open-air colour without changing the courtyard's roof and weather rules")
-	_check(geometry.wet != null and geometry.shapes.ground_material == geometry.wet.material,
-		"the imperial road retains its original paving material")
 	var nest := geometry.find_child("SwallowNest",true,false) as Nest
 	_check(nest!=null and geometry.find_children("CurrentSurface","MeshInstance3D",true,false).size()==6,
 		"the swallow has a home above the gate and six stretches of running water")
@@ -353,8 +351,7 @@ func _check_map(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	var view: WorldVoxelView = _view_of(map)
 	_check(map.projected_view and view.camera.current, "%s uses its voxel view" % place)
 	if view.layout.get("courtyard", false):
-		_check(view._wash != null and view.geometry.shapes.room_wash == null,
-			"%s keeps its own stone, timber and wall finishes under the wash" % place)
+		_check_court_finish(view, place)
 		for area: Dictionary in view.lighting.profile.get("areas", []):
 			_check(float(area.get("fade", 0)) > 0.0, "%s blends light at the threshold" % place)
 		for prop: Dictionary in view.layout.get("props", []):
@@ -430,6 +427,23 @@ func _terrace_tiers(view: WorldVoxelView) -> Array[int]:
 		if building.has("platform"):
 			tiers.append(int(building["platform"]["tiers"]))
 	return tiers
+
+
+func _check_court_finish(view: WorldVoxelView, place: String) -> void:
+	var geometry := view.geometry
+	var finish := geometry.shapes.room_wash
+	_check(view._wash != null and geometry.landscape_wash and finish != null and finish.wear > 0.0,
+		"%s combines daylight on the court with wear on the walls and furnishings" % place)
+	if finish == null:
+		return
+	if view.map.map_id() not in [&"imperial.cold_palace", &"imperial.guard_camp"]:
+		_check(finish.wear <= 0.35, "%s keeps its swept finish" % place)
+	var paving := geometry.shapes.ground_material as ShaderMaterial
+	_check(geometry.wet != null and paving == geometry.wet.material and paving.shader == VoxelWetGround.STONE
+		and paving.get_shader_parameter("wash"), "%s retains its worn paving under the matte finish" % place)
+	_check(paving != null and finish.contact != null and paving.get_shader_parameter("floor_contact") == finish.contact
+		and is_equal_approx(paving.get_shader_parameter("room_wear"), finish.wear),
+		"%s carries the wall and furniture shadows onto the paving" % place)
 
 
 func _check_hall_finish(view: WorldVoxelView) -> void:

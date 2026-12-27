@@ -4,7 +4,7 @@
   "camera_size": 17.4,
   "detailed_people": true,
   "courtyard": true,
-  "wash": {"air": ["e8ebd9", "709da3"], "veil": [0.028, 0.019], "chroma": [0.691, 0.711]},
+  "wash": {"air": ["e8ebd9", "709da3"], "veil": [0.028, 0.019], "chroma": [0.691, 0.711], "wear": 0.66},
   "npc_reveal": 1.44,
   "light": {
     "white": 1.53,
@@ -21,7 +21,8 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]}
     }
   },
   "ambience": {"dust": [{"rect": [47, -293, 201, -60], "count": 14, "color": "f7ce87", "wind": [0.03, -0.1], "size": [0.028, 0.036, 0.024]}]},

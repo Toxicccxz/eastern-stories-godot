@@ -426,7 +426,7 @@ func _build() -> void:
 	# The screen goes dark first: the first long piece of work comes after a frame of it.
 	await geometry.breathe(true)
 	await geometry.make(map,layout)
-	occlusion.wash = geometry.wash and not geometry.indoor
+	occlusion.wash = geometry.landscape_wash
 	geometry.set_view_side(_cutaway_left)
 	camera = Camera3D.new()
 	# This camera is already smoothed in _process; engine physics interpolation would
@@ -520,7 +520,7 @@ func _build() -> void:
 	_sync_light(true)
 	if layout.has("canopy_light"):
 		_canopy = CanopyLight.new()
-		_canopy.build(layout["canopy_light"], geometry.wash and not indoor)
+		_canopy.build(layout["canopy_light"], geometry.landscape_wash)
 		world.add_child(_canopy)
 		_canopy.update_light(lighting, wind, staged)
 	if geometry.wet != null:
@@ -1130,7 +1130,7 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 	_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var layer := ShaderMaterial.new()
 	layer.shader = DAPPLE
-	layer.set_shader_parameter("wash", geometry.wash and not geometry.indoor)
+	layer.set_shader_parameter("wash", geometry.landscape_wash)
 	layer.set_shader_parameter("centre", centre / VoxelMapGeometry.UNIT)
 	layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
 	_shade.material_override = layer

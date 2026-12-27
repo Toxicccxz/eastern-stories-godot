@@ -17,7 +17,7 @@
     "cloud.npc.box_waiter": {"coat": "4a6260", "waist": "apron", "apron_color": "75503b"}
   },
   "courtyard": true,
-  "wash": {"air": ["f2e8d7", "7c949f"], "veil": [0.03, 0.02], "chroma": [0.672, 0.692]},
+  "wash": {"air": ["f2e8d7", "7c949f"], "veil": [0.03, 0.02], "chroma": [0.672, 0.692], "wear": 0.71},
   "surfaces": {"cloud.god1": "grass"},
   "reshape": [{"rect": [-272, -16, 560, 16], "from": ["grass"], "to": "path"}],
   "ground": {
@@ -50,7 +50,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "life": {

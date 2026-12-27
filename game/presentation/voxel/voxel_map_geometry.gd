@@ -56,6 +56,8 @@ var footprints: Array[Rect2] = []
 var _cart_tracks: Array[Dictionary] = []
 var indoor: bool = false
 var wash: bool = false
+## Courtyards share both the roofed rooms' finishes and the outdoor surfaces.
+var landscape_wash: bool = false
 var foliage: VoxelFoliage
 ## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
 var leaf_fall: VoxelLeafFall
@@ -211,6 +213,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.settle_for_map = true
 	indoor = layout.get("indoor", false)
 	wash = layout.has("wash")
+	landscape_wash = wash and (not indoor or layout.get("courtyard", false))
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -287,13 +290,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var high: Node3D = _node(Vector3.ZERO,group)
 		_side_high_walls.append(high)
 		occluders.append({"node":high})
-	# A courtyard can span a garden, covered walks and furnished rooms. Keep
-	# their own ground and wall finishes, including any rain-worn paving.
-	if indoor and wash and not layout.get("courtyard", false):
-		shapes.room_wash = Shapes.RoomWash.new(areas, map.get_node_or_null("Furnishings"), UNIT,
-			float(layout["wash"].get("wear", 1.0)))
+	if indoor and wash:
+		shapes.room_wash = Shapes.RoomWash.new(areas, UNIT, float(layout["wash"].get("wear", 1.0)))
 		_low_walls.set_meta("room_wall", shapes.room_wash.low)
 		_walls.set_meta("room_wall", shapes.room_wash.high)
+		if landscape_wash:
+			for side: Node3D in side_walls:
+				side.set_meta("room_wall", shapes.room_wash.low)
 		for high: Node3D in _side_high_walls:
 			high.set_meta("room_wall", shapes.room_wash.high)
 	if not indoor or layout.get("courtyard",false):
@@ -319,13 +322,14 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
-		wet.material.set_shader_parameter("wash", wash and not indoor)
+		wet.material.set_shader_parameter("wash", landscape_wash)
 		shapes.ground_material = wet.material
-	elif shapes.room_wash != null:
-		for style: Dictionary in ground_styles.values():
-			if style.get("style", "") in ["slabs", "paving"]:
-				shapes.ground_material = shapes.room_wash.stone()
-				break
+	elif landscape_wash:
+		# Dry courts use the same matte stone and soil without adding rain.
+		var dry := ShaderMaterial.new()
+		dry.shader = VoxelWetGround.GROUND
+		dry.set_shader_parameter("wash", true)
+		shapes.ground_material = dry
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -491,7 +495,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.batches.clear()
 	if foliage != null:
 		foliage.finish()
-		foliage.material.set_shader_parameter("wash", wash and not indoor)
+		foliage.material.set_shader_parameter("wash", landscape_wash)
 		await breathe()
 	if leaf_fall != null:
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
@@ -630,7 +634,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 	for cell: Vector2i in _excavated:
 		cells.erase(cell)
 	water = VoxelWater.new(water_config)
-	water.wash = wash and not indoor
+	water.wash = landscape_wash
 	waterside.water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
@@ -684,6 +688,16 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			cells.erase(cell)
 	var step: int = 0
 	terrain_cells = cells
+	if shapes.room_wash != null:
+		var finish := shapes.room_wash
+		finish.bake_contact(map.get_node_or_null("Furnishings"), UNIT, cells, WALLS if landscape_wash else [])
+		if landscape_wash:
+			finish.apply(shapes.ground_material as ShaderMaterial)
+		else:
+			for style: Dictionary in ground_styles.values():
+				if style.get("style", "") in ["slabs", "paving"]:
+					shapes.ground_material = finish.stone()
+					break
 	if indoor and not ground_styles.has("blocked"):
 		for floor_kind: String in ["floor_wood","floor_shop"]:
 			if ground_styles.get(floor_kind,{}).get("style","")=="slabs":

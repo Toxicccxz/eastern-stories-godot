@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.043, 0.029], "chroma": [0.681, 0.701], "landscape": "jade"},
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.043, 0.029], "chroma": [0.681, 0.701], "landscape": "jade", "wear": 0.78},
   "cutaway_rooms": true,
   "camera_size": 14.59,
   "note": "顾停云's 草堂 (native:choyin/cottage_clearing, native:choyin/cottage; 师娘彩蛋第二批 B1): a clearing deep in the 桃林, soft grass under a fall of peach petals, a low woven fence with the peach trees crowding over it, a stone pool by the door gone grey-black from washing brushes, dried peach sprigs under the low thatch; inside, straw-and-daub walls, a writing desk with felt and a paperweight and the ink still wet, a shelf of books, a narrow bed, and on every wall 楷书, not one scroll of 狂草. 乔阴's warm peach pinks and earth; the room lamplit and quiet.",
@@ -94,7 +94,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "sunbreaks": {"rect": [-413, -65, 408, 509], "axis": [-0.67, 0.54], "shade": "7b7688", "amount": 0.52, "flecks": 0.56, "stone_wear": 0.51, "clearings": ["choyin.cottage_clearing"]}

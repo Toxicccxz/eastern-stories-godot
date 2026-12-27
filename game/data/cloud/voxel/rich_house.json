@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["f2e8d7", "7c949f"], "veil": [0.035, 0.024], "chroma": [0.672, 0.692]},
+  "wash": {"air": ["f2e8d7", "7c949f"], "veil": [0.035, 0.024], "chroma": [0.672, 0.692], "wear": 0.36},
   "cutaway_rooms": true,
   "camera_size": 15.9,
   "sunbreaks": {"rect": [-522, -34, 506, 622], "axis": [-0.76, 0.61], "shade": "759eb4", "amount": 0.63, "flecks": 0.51, "stone_wear": 0.68, "clearings": ["cloud.rich"]},
@@ -83,7 +83,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["fff1d0", "b6d6f0"], "energy": [1.29, 0.57]},
+      "lantern": {"scale": [0.19, 0.81], "range": [5.1, 5.5]},
+      "paper": [0.046, 0.76, 0.24]
     }
   },
   "ambience": {

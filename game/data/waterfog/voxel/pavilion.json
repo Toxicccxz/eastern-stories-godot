@@ -2,7 +2,7 @@
   "indoor": true,
   "cutaway_rooms": true,
   "courtyard": true,
-  "wash": {},
+  "wash": {"wear": 0.28},
   "camera_size": 17.2,
   "detailed_people": true,
   "player_reveal": 2.16,
@@ -29,7 +29,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.928]},
-      "cool": {"scale": [0.863, 0.918]}
+      "cool": {"scale": [0.863, 0.918]},
+      "window": {"colors": ["eee9d7", "abc9e1"], "energy": [1.15, 0.66]},
+      "lantern": {"scale": [0.19, 0.81], "range": [5.1, 5.5]},
+      "paper": [0.046, 0.76, 0.24]
     }
   },
   "surfaces": {

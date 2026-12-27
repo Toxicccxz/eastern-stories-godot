@@ -14,7 +14,7 @@ var forge := Vector3.ZERO
 var high := StandardMaterial3D.new()
 var low := ShaderMaterial.new()
 
-func _init(areas: Array, furnishings: Node, unit: float, wear_amount: float) -> void:
+func _init(areas: Array, unit: float, wear_amount: float) -> void:
 	wear = clampf(wear_amount, 0.0, 1.0)
 	var room := Rect2()
 	for area: Node in areas:
@@ -30,8 +30,25 @@ func _init(areas: Array, furnishings: Node, unit: float, wear_amount: float) -> 
 	high.vertex_color_use_as_albedo = true
 	high.set_meta("room_bounds", bounds)
 	high.set_meta("room_wear", wear)
+
+## A change of zone across an open court casts no shadow. Use the actual wall
+## runs after openings and visual terrain overrides have been resolved.
+func bake_contact(furnishings: Node, unit: float, cells: Dictionary[Vector2i, String], walls: Array) -> void:
+	var centre := Vector2(bounds.x, bounds.y)
+	var half := Vector2(bounds.z, bounds.w)
 	var size := Vector2i((2.0 * half * DENSITY).ceil())
 	var field := Image.create(size.x, size.y, false, Image.FORMAT_R8)
+	if not walls.is_empty():
+		var step := Vector2i(16, 0)
+		for first: Vector2i in cells:
+			if cells[first] not in walls or cells.get(first - step, "") in walls:
+				continue
+			var last := first
+			while cells.get(last + step, "") in walls:
+				last += step
+			var mid := Vector2(first + last) * (0.5 / unit)
+			var span := Vector2(last.x - first.x + step.x, step.x) * (0.5 / unit)
+			_contact(field, mid - centre + half, span)
 	if furnishings != null:
 		for node: Node2D in furnishings.get_children():
 			var at := node.global_position / unit

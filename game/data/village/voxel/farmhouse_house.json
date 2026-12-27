@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.027, 0.018], "chroma": [0.681, 0.701], "landscape": "jade"},
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.027, 0.018], "chroma": [0.681, 0.701], "landscape": "jade", "wear": 0.92},
   "cutaway_rooms": true,
   "camera_size": 15.5,
   "note": "farmhouse1.c: plain and in good order, the spinning wheel in its corner in the light through the window's crack, clay toys and a wooden sword on the table, a big bed and a small one; fmhousback.c: the sty on the left, little white pigs, the coops on the right, two red eggs in the trough.",
@@ -26,7 +26,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "wall_height": 3.31,

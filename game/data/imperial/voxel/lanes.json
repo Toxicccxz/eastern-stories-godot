@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.057, 0.039], "chroma": [0.708, 0.728]},
+  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.057, 0.039], "chroma": [0.708, 0.728], "wear": 0.34},
   "cutaway_rooms": true,
   "camera_size": 15.9,
   "note": "西长街、养心门外 (native:imperial/lanes_south, lanes_north, yangxin_gate; 第九章 B): two red walls and a strip of sky, palace lanterns on iron hooks at the wall heads with torn paper, moss in a line at the walls' foot, the brick worn down the middle, shut side gates between their cheeks; the north end wider, cracked vats full of rain by the west wall, the garden's 垂花门 north; the 养心门's faded gold board, a light in the crack. By night: the lanterns' pools of light and the dark between them — the 禁军's lantern going up and down.",

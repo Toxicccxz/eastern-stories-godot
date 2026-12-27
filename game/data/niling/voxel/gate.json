@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.032, 0.022], "chroma": [0.644, 0.664]},
+  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.032, 0.022], "chroma": [0.644, 0.664], "wear": 0.76},
   "cutaway_rooms": true,
   "camera_size": 17.5,
   "note": "黑砖山门、前院、货栈 (native:niling/gatehouse, yard, store; 逆灵宫 A): the gate tower in black brick, two red lanterns lit by day, the 门房's table and his ledger; the yard paved in black brick that gives no sound, the iron burner in its middle burning black grounds with a bitter smoke, black banners on poles at the four corners, the stone steps either side of the hall door on the north (殿门, a WorldDoor into niling_hall); the low 货栈 east of the yard, crates branded 羊, some open on silk and salt meat, the sealed ones with charms in the corner. Old and used: ash round the burner, rope ends, the brick worn to grey where the carts come in.",
@@ -50,7 +50,9 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.928]},
-      "cool": {"scale": [0.863, 0.918]}
+      "cool": {"scale": [0.863, 0.918]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "life": {

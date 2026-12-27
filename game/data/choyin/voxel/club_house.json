@@ -1,7 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
-  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.042, 0.029], "chroma": [0.681, 0.701], "landscape": "jade"},
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.042, 0.029], "chroma": [0.681, 0.701], "landscape": "jade", "wear": 0.64},
   "cutaway_rooms": true,
   "camera_size": 15.11,
   "note": "club.c, yard.c: 一间由白茅草搭成的草堂, 室内仅有一竹榻, 一矮几, 四把竹椅; 堂前一幅拓片装裱精致 — the hermit's hall of straw and bamboo, the rubbing on its wall, the books on the low table; the empty yard behind its wicket.",
@@ -59,7 +59,10 @@
       "blur": [1.84, 1.64],
       "specular": 0.114,
       "warm": {"scale": [0.76, 0.972]},
-      "cool": {"scale": [0.804, 0.918]}
+      "cool": {"scale": [0.804, 0.918]},
+      "window": {"colors": ["ffeac3", "b6d6f0"], "energy": [1.48, 0.78]},
+      "lantern": {"scale": [0.22, 0.86], "range": [5.4, 5.85]},
+      "paper": [0.046, 0.8, 0.24]
     }
   },
   "flora": {"grass_density": 0.5, "flower_threshold": 0.2, "tree_types": [], "tree_chance": 0, "butterflies": 2, "density": {"floor_yard": 0.05, "floor_wood": 0}},
