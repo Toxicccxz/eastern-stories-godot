@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.032, 0.022], "chroma": [0.644, 0.664]},
   "cutaway_rooms": true,
   "camera_size": 17.5,
   "note": "黑砖山门、前院、货栈 (native:niling/gatehouse, yard, store; 逆灵宫 A): the gate tower in black brick, two red lanterns lit by day, the 门房's table and his ledger; the yard paved in black brick that gives no sound, the iron burner in its middle burning black grounds with a bitter smoke, black banners on poles at the four corners, the stone steps either side of the hall door on the north (殿门, a WorldDoor into niling_hall); the low 货栈 east of the yard, crates branded 羊, some open on silk and salt meat, the sealed ones with charms in the corner. Old and used: ash round the burner, rope ends, the brick worn to grey where the carts come in.",
@@ -35,13 +36,22 @@
     "butterflies": 0
   },
   "light": {
-    "areas": [{"rect": [-688, -480, 128, 128], "sky": ["576577", "1c0e1c"], "ambient": ["b8bfdb", "7889be"], "ambient_energy": [0.57, 0.5], "sun": ["fff2df", "87a2cf"], "sun_energy": [0.75, 0.46], "note": "the yard lies open to the sky"}],
+    "areas": [
+      {"rect": [-688, -480, 128, 128], "sky": ["576577", "1c0e1c"], "ambient": ["bac3d3", "7d8fb8"], "ambient_energy": [0.553, 0.463], "sun": ["f9e9d1", "94aed1"], "sun_energy": [0.681, 0.335], "note": "the yard lies open to the sky", "fade": 72}
+    ],
     "sky": ["343340", "1c0e1c"],
-    "ambient": ["9fa5ae", "998795"],
-    "ambient_energy": [0.6, 0.54],
-    "sun": ["ffdbc0", "bea8bc"],
-    "sun_energy": [0.47, 0.24],
-    "lamp_glow": 1.28
+    "ambient": ["aeb7bf", "8c8fa5"],
+    "ambient_energy": [0.563, 0.49],
+    "sun": ["f9dec3", "adb1c8"],
+    "sun_energy": [0.447, 0.225],
+    "lamp_glow": 1.16,
+    "diffusion": {
+      "sun_specular": 0.235,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.928]},
+      "cool": {"scale": [0.863, 0.918]}
+    }
   },
   "life": {
     "niling.gatehouse": {"walls": "brick"},

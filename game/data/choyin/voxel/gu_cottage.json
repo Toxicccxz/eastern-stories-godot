@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.043, 0.029], "chroma": [0.681, 0.701], "landscape": "jade"},
   "cutaway_rooms": true,
   "camera_size": 14.59,
   "note": "顾停云's 草堂 (native:choyin/cottage_clearing, native:choyin/cottage; 师娘彩蛋第二批 B1): a clearing deep in the 桃林, soft grass under a fall of peach petals, a low woven fence with the peach trees crowding over it, a stone pool by the door gone grey-black from washing brushes, dried peach sprigs under the low thatch; inside, straw-and-daub walls, a writing desk with felt and a paperweight and the ink still wet, a shelf of books, a narrow bed, and on every wall 楷书, not one scroll of 狂草. 乔阴's warm peach pinks and earth; the room lamplit and quiet.",
@@ -51,9 +52,9 @@
     {"kind": "clutter", "at": [200, -40], "size": [48, 32], "items": ["bucket", "broom"], "rotation": 0},
     {"kind": "clutter", "at": [-140, 0], "size": [48, 32], "items": ["basket", "gourd"], "rotation": 0, "note": "a basket of fallen petals swept up by the door"},
     {"kind": "straw_patch", "at": [40, 200], "size": [64, 48]},
-    {"kind": "light_shaft", "at": [-251, -200], "size": [77, 115], "height": 2.67, "rotation": 90, "soft": true, "rays": 4, "day": 1.8, "night": 0.17, "range": 5.23, "color": "ffde99", "light": "ffde99", "haze": [0.068, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-251, -200], "size": [77, 115], "height": 2.67, "rotation": 90, "rays": 0, "day": 1.8, "night": 0.17, "range": 5.23, "light": "ffde99", "floor_patch": false},
     {"kind": "window", "at": [74, -479], "size": [94, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [76, -475], "size": [92, 79], "height": 2.76, "rotation": -17, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffe1b1", "light": "ffe1b1", "haze": [0.033, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [76, -475], "size": [92, 79], "height": 2.76, "rotation": -17, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffe1b1", "light": "ffe1b1", "haze": [0.022, 0.003], "floor_patch": false},
     {"kind": "trail", "points": [[-323, 194], [-245, 200], [-174, 185], [-109, 173], [-62, 136], [-36, 76], [-17, 13], [-16, -58]], "stepping_stones": ["786e66", "908473", "8c8676", "96907a", "989b84"]},
     {"kind": "leaf_drift", "at": [-235, 17], "size": [112, 67], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": -30, "elevation": 0.046},
     {"kind": "leaf_drift", "at": [205, 46], "size": [89, 64], "colors": ["fb9691", "ffd1c2", "d87779", "f5b5b0", "f4ab86"], "rotation": 24, "elevation": 0.046},
@@ -77,15 +78,24 @@
   "actors": {"default": {"coat": "6e7a62"}},
   "detailed_people": true,
   "light": {
-    "ambient": ["b8c4cc", "7e9bcb"],
-    "ambient_energy": [0.62, 0.52],
-    "sun": {"dawn": "ffdaa4", "day": "fff0ca", "dusk": "ffb166", "night": "a6c9fc", "midnight": "86a9da"},
-    "sun_energy": [1.08, 0.43],
+    "ambient": ["bdcbc9", "88a5c3"],
+    "ambient_energy": [0.588, 0.401],
+    "sun": {"dawn": "ffddaa", "day": "ffeec9", "dusk": "ffbb77", "night": "a6c7e4", "midnight": "92b4d6"},
+    "sun_energy": [0.827, 0.262],
     "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
-    "window_glow": 1.53,
-    "lamp_glow": 1.22,
+    "window_glow": 1.113,
+    "lamp_glow": 1.157,
     "carried": {"color": "ffe2ac", "range": 4.95, "day": 0.07, "night": 0.55},
-    "areas": [{"rect": [-308, -517, 285, -60], "fade": 83, "sun_energy": [0.53, 0.21], "ambient_energy": [0.47, 0.39], "ambient": ["d9baae", "9d8da9"]}]
+    "areas": [
+      {"rect": [-308, -517, 285, -60], "fade": 83, "sun_energy": [0.481, 0.194], "ambient_energy": [0.456, 0.381], "ambient": ["cdc6bc", "969eb4"]}
+    ],
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "sunbreaks": {"rect": [-413, -65, 408, 509], "axis": [-0.67, 0.54], "shade": "7b7688", "amount": 0.52, "flecks": 0.56, "stone_wear": 0.51, "clearings": ["choyin.cottage_clearing"]}
 }

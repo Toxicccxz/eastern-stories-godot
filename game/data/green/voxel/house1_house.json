@@ -15,7 +15,7 @@
   "props": [
     {"kind": "window", "at": [12, -172], "size": [84, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [-235, 88], "size": [67, 16], "wall_mounted": true, "rotation": 90, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-231, 88], "size": [69, 103], "height": 2.85, "soft": true, "rotation": 101, "rays": 4, "color": "ffe7bc", "light": "ffdc95", "day": 1.87, "night": 0.25, "range": 4.8, "haze": [0.068, 0.038], "floor_patch": false, "spill": {"colors": ["ffe7bc", "b2cdd6"], "scale": [0.71, 1.14]}},
+    {"kind": "light_shaft", "at": [-231, 88], "size": [69, 103], "height": 2.85, "rotation": 101, "rays": 0, "light": "ffdc95", "day": 1.87, "night": 0.25, "range": 4.8, "floor_patch": false, "spill": {"colors": ["ffe7bc", "b2cdd6"], "scale": [0.71, 1.14]}},
     {"kind": "light_shaft", "at": [12, -170], "size": [76, 83], "height": 2.85, "soft": true, "rotation": -17, "rays": 3, "color": "d9ece4", "light": "9bdcf3", "day": 0.85, "night": 0.53, "range": 4.8, "haze": [0.027, 0.022], "floor_patch": false, "spill": {"colors": ["d9ece4", "a4cbdc"], "scale": [0.8, 1.08]}},
     {"kind": "hanging_lantern", "at": [-155, -66], "paper": "97442d", "glow": "ffc582", "height": 2.92, "ribbed": 0.94, "flicker": 0.095},
     {"kind": "glow", "at": [-194, -7], "color": "ff9f4c", "day": 0.58, "night": 1.55, "range": 5.1, "height": 1.97},

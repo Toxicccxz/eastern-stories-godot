@@ -298,6 +298,10 @@ func _check_vat_flight(view: WorldVoxelView) -> void:
 func _check_bridge_court(view: WorldVoxelView) -> void:
 	const Nest = preload("res://presentation/voxel/props/voxel_nest_flight.gd")
 	var geometry := view.geometry
+	_check(view._wash != null and view._wash._outdoor and geometry.indoor,
+		"金水桥 takes open-air colour without changing the courtyard's roof and weather rules")
+	_check(geometry.wet != null and geometry.shapes.ground_material == geometry.wet.material,
+		"the imperial road retains its original paving material")
 	var nest := geometry.find_child("SwallowNest",true,false) as Nest
 	_check(nest!=null and geometry.find_children("CurrentSurface","MeshInstance3D",true,false).size()==6,
 		"the swallow has a home above the gate and six stretches of running water")
@@ -348,6 +352,14 @@ func _check_map(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	_seen[map.map_id()] = true
 	var view: WorldVoxelView = _view_of(map)
 	_check(map.projected_view and view.camera.current, "%s uses its voxel view" % place)
+	if view.layout.get("courtyard", false):
+		_check(view._wash != null and view.geometry.shapes.room_wash == null,
+			"%s keeps its own stone, timber and wall finishes under the wash" % place)
+		for area: Dictionary in view.lighting.profile.get("areas", []):
+			_check(float(area.get("fade", 0)) > 0.0, "%s blends light at the threshold" % place)
+		for prop: Dictionary in view.layout.get("props", []):
+			if prop["kind"] == "light_shaft" and absf(float(prop.get("rotation", 0))) > 45.0:
+				_check(int(prop.get("rays", 4)) == 0, "%s has no floating beams when the wall is cut away" % place)
 	_check(view.geometry.unknown_kinds.is_empty(), "every prop kind in %s is drawn: %s" % [place, view.geometry.unknown_kinds])
 	_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() > 0, "%s has a light for the night" % place)
 	var passages: int = 0

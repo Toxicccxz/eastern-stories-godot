@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e0e7d2", "6d99a2"], "veil": [0.057, 0.039], "chroma": [0.681, 0.701], "landscape": "jade"},
   "camera_size": 13.7,
   "note": "melonguard.c: 茅草铺顶，竹竿作架的棚子: no walls, bamboo poles and a low rail, the melon field north through them; the watchmen's pallet and jar.",
   "palette": {
@@ -11,14 +12,21 @@
     "floor_wear": {"floor_yard": "ad8b57"}
   },
   "light": {
-    "ambient": ["b4cabc", "8897b8"],
-    "ambient_energy": [0.52, 0.405],
-    "sun": ["ffebc6", "abbddd"],
-    "sun_energy": [0.69, 0.32],
+    "ambient": ["bccec2", "8ca3bb"],
+    "ambient_energy": [0.543, 0.434],
+    "sun": ["ffecc7", "a8c2d5"],
+    "sun_energy": [0.643, 0.263],
     "sun_angle": {"day": [-37, 51], "night": [-43, -52]},
-    "window_glow": 1.03,
-    "lamp_glow": 1.06,
-    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44}
+    "window_glow": 0.948,
+    "lamp_glow": 1.005,
+    "carried": {"color": "ffda9d", "range": 4.3, "attenuation": 1.35, "day": 0, "night": 0.44},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "wall_height": 2.8,
   "life": {

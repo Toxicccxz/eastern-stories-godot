@@ -368,6 +368,19 @@ func _check_map(tree: SceneTree, session: WorldSessionController, map: WorldMapC
 	_seen[map.map_id()] = true
 	var view: WorldVoxelView = _view_of(map)
 	_check(map.projected_view and view.camera.current, "%s uses its voxel view" % place)
+	if map.map_id() == &"cloud.tearoom_house":
+		var side_lights: int = 0
+		var north_light: bool = false
+		for prop: Dictionary in view.layout["props"]:
+			if prop["kind"] != "light_shaft":
+				continue
+			if absf(float(prop.get("rotation", 0))) > 45.0:
+				_check(int(prop.get("rays", 4)) == 0 and not prop.get("floor_patch", true),
+					"no streaks across the tea tables when the side walls are cut away")
+				side_lights += 1 if float(prop.get("day", 0)) > 0.0 else 0
+			else:
+				north_light = int(prop.get("rays", 4)) > 0
+		_check(side_lights == 3 and north_light, "香茗坊 keeps light from both sides and shafts at the north window")
 	_check(view.geometry.unknown_kinds.is_empty(), "every prop kind in %s is drawn: %s" % [place, view.geometry.unknown_kinds])
 	_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() > 0, "%s has a light for the night" % place)
 	var passages: int = 0

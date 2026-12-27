@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e2e1d9", "648097"], "veil": [0.059, 0.04], "chroma": [0.644, 0.664]},
   "cutaway_rooms": true,
   "camera_size": 13.05,
   "note": "冷宫、偏屋 (native:imperial/cold_yard, cold_room; 第九章 B): a yard gone to waste — weeds to the knee, saplings in the steps, paper windows half torn, a broken vat; the dry well, its stone rim worn into rope grooves, the iron rungs bright at the top. North, 钟嬷嬷's room: clean, a narrow bed, the embroidery frame with its faded peony, an oil lamp and a stack of yellowed papers in a careful hand.",
@@ -122,8 +123,8 @@
     {"kind": "glow", "at": [-31, -226], "color": "ffad66", "height": 1.26, "day": 0.26, "night": 1, "range": 4.35},
     {"kind": "vines", "at": [-236, 81], "size": [84, 12], "height": 3.81, "length": [1.26, 3.47], "runner": 0.12, "count": 9, "rotation": 90, "wall_mounted": true, "colors": ["515431", "616726", "8e8723", "a34c16"]},
     {"kind": "slippers", "at": [94, -144], "size": [16, 15], "cloth": "814534", "rotation": 89},
-    {"kind": "light_shaft", "at": [-103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.063, 0.012]},
-    {"kind": "light_shaft", "at": [103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.063, 0.012]}
+    {"kind": "light_shaft", "at": [-103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.022, 0.003]},
+    {"kind": "light_shaft", "at": [103, -336], "size": [69, 81], "height": 2.79, "rays": 5, "day": 0.47, "night": 0.055, "range": 3.84, "soft": true, "floor_patch": false, "wall_mounted": true, "haze": [0.022, 0.003]}
   ],
   "detailed_people": true,
   "player_reveal": 2.06,
@@ -134,15 +135,22 @@
     "native.npc.zhong_momo": {"prop": "needle", "prop_color": "bc5e61"}
   },
   "light": {
-    "ambient": {"dawn": "8a94ba", "day": "a6b9cf", "dusk": "927ebe", "night": "838bd5", "midnight": "6477b1"},
-    "ambient_energy": {"dawn": 0.7, "day": 0.72, "dusk": 0.6, "night": 0.66, "midnight": 0.46},
-    "sun": {"dawn": "ffc87f", "day": "ffe5b1", "dusk": "ff9552", "night": "91bfff", "midnight": "91a3f6"},
-    "sun_energy": {"dawn": 1.42, "day": 1.55, "dusk": 1.43, "night": 0.65, "midnight": 0.46},
+    "ambient": {"dawn": "929dbd", "day": "b1c0ce", "dusk": "998ac1", "night": "8290c2", "midnight": "6f82b1"},
+    "ambient_energy": {"dawn": 0.566, "day": 0.582, "dusk": 0.485, "night": 0.437, "midnight": 0.305},
+    "sun": {"dawn": "fdcc8b", "day": "f9e3bc", "dusk": "fda266", "night": "99bce7", "midnight": "96abe9"},
+    "sun_energy": {"dawn": 0.824, "day": 0.899, "dusk": 0.829, "night": 0.309, "midnight": 0.219},
     "sun_angle": {"dawn": [-23, -43], "day": [-49, -34], "dusk": [-22, 73], "night": [-48, -54], "midnight": [-45, 33]},
     "sky": {"dawn": "b08069", "day": "456567", "dusk": "8e4944"},
-    "lamp_glow": 1.08,
+    "lamp_glow": 1.024,
     "carried": {"day": 0.05, "night": 0.54, "range": 3.75, "color": "ffc37c"},
-    "bloom": {"day": 0.82, "intensity": 1.1, "strength": 1.05, "threshold": 0.66, "bloom": 0.031}
+    "bloom": {"day": 0.82, "intensity": 0.572, "strength": 0.895, "threshold": 0.883, "bloom": 0.021},
+    "diffusion": {
+      "sun_specular": 0.235,
+      "blur": [2.14, 1.71],
+      "specular": 0.114,
+      "warm": {"scale": [0.59, 0.928]},
+      "cool": {"scale": [0.863, 0.918]}
+    }
   },
   "outside": "mist",
   "sunbreaks": {"rect": [-322, -456, 373, 437], "axis": [-0.74, 0.65], "shade": "39345a", "amount": 0.78, "flecks": 0.67, "stone_wear": 0.47},

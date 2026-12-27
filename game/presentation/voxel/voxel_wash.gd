@@ -19,7 +19,9 @@ var _chroma: Vector2
 func build(profile: Dictionary, indoor: bool) -> void:
 	hide()
 	layer = -1
-	_outdoor = not indoor
+	# Open courts can use the outdoor paper and air without changing how
+	# their roofs, weather, or room lights behave.
+	_outdoor = not indoor or profile.has("air")
 	if _outdoor:
 		_air_day = Color(profile["air"][0])
 		_air_night = Color(profile["air"][1])

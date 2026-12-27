@@ -63,7 +63,7 @@
     {"kind": "string_hang", "at": [-232, 117], "rotation": 90, "goods": "garlic", "seed": 3, "wall_mounted": true},
     {"kind": "string_hang", "at": [-232, 135], "rotation": 90, "goods": "garlic", "seed": 4, "wall_mounted": true},
     {"kind": "window", "at": [-236, 53], "size": [74, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-229, 53], "size": [64, 89], "rotation": 79, "height": 2.86, "rays": 5, "soft": true, "floor_patch": false, "color": "ffe3b4", "light": "ffe3b4", "day": 1.13, "night": 0.12, "range": 5.65, "haze": [0.041, 0.013], "spill": {"scale": [0.68, 1.38], "colors": ["ffeece", "afcde4"]}},
+    {"kind": "light_shaft", "at": [-229, 53], "size": [64, 89], "rotation": 79, "height": 2.86, "rays": 0, "floor_patch": false, "light": "ffe3b4", "day": 1.13, "night": 0.12, "range": 5.65, "spill": {"scale": [0.68, 1.38], "colors": ["ffeece", "afcde4"]}},
     {"kind": "window", "at": [219, 95], "size": [67, 16], "rotation": -90, "paper_lattice": true, "shut": true, "wall_mounted": true},
     {"kind": "steelyard", "at": [-204, 1], "height": 2.26},
     {"kind": "hanging_lantern", "at": [137, -80], "height": 3.06, "paper": "b6472c", "glow": "ffb772", "ribbed": 1.11, "flicker": 0.075},

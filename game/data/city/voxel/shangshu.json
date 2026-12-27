@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.026, 0.018], "chroma": [0.702, 0.722]},
   "cutaway_rooms": true,
   "camera_size": 14.9,
   "note": "shangshu/: the 庭院 paved in great slabs of one blue stone, 规规整整; the 客厅 all agarwood, the great chair under the white tiger skin; paths through the shrubbery to the 客房 (books by the window, a sword on the wall) and the shut 小屋, black inside; the 花园's peonies and 琼花, the kitchen's roaring fire, the 内宅 plain and fair, the 废屋 dark, damp, its door fallen, cobwebs everywhere.",
@@ -8,21 +9,28 @@
   "light": {
     "sun_angle": {"dawn": [-17, -55], "day": [-43, -57], "dusk": [-20, 65], "night": [-43, -65], "midnight": [-51, -56]},
     "sky": {"dawn": "90786f", "day": "81929a", "dusk": "a16656", "night": "1c1d38", "midnight": "14132a"},
-    "ambient": ["b5b5cd", "7b8fda"],
-    "ambient_energy": [0.54, 0.45],
-    "sun": ["ffdda3", "a2bafb"],
-    "sun_energy": [0.66, 0.29],
-    "lamp_glow": 1.31,
-    "window_glow": 1.42,
-    "bloom": {"intensity": 0.85, "strength": 1.04, "threshold": 0.71, "bloom": 0.05},
+    "ambient": ["bbc5cc", "89a2c9"],
+    "ambient_energy": [0.51, 0.426],
+    "sun": ["ffe7bc", "a3c3e3"],
+    "sun_energy": [0.587, 0.256],
+    "lamp_glow": 1.16,
+    "window_glow": 1.113,
+    "bloom": {"intensity": 0.572, "strength": 0.895, "threshold": 0.883, "bloom": 0.021},
     "areas": [
-      {"rect": [-752, -1248, 480, 1184], "ambient": {"dawn": "95aace", "day": "9cb6cd", "dusk": "8a85bb", "night": "7488ce", "midnight": "4a5b9b"}, "ambient_energy": [0.69, 0.75], "sun": {"day": "ffedc6", "dawn": "ffc88a", "dusk": "ff9453", "night": "96beff", "midnight": "83a2ea"}, "sun_energy": {"day": 1.27, "dawn": 1.12, "dusk": 1.21, "night": 0.55, "midnight": 0.37}},
-      {"rect": [480, -1248, 974, -848], "ambient": ["74778b", "7884b4"], "ambient_energy": [0.29, 0.26], "sun_energy": [0.13, 0.07]},
-      {"rect": [-1330, 642, -752, 1175], "ambient": ["718699", "5d87a7"], "ambient_energy": [0.46, 0.52], "sun": ["c6e7fd", "84bdd3"], "sun_energy": [0.63, 0.3]},
-      {"rect": [480, 144, 1060, 610], "ambient": ["cbb1ae", "ab9abb"], "ambient_energy": [0.56, 0.42], "sun_energy": [0.44, 0.2]},
-      {"rect": [480, 614, 1212, 1148], "ambient": ["cdc3bd", "9c96c3"], "sun": ["ffe6cc", "bbcfff"], "sun_energy": [0.79, 0.32]}
+      {"rect": [-752, -1248, 480, 1184], "ambient": {"dawn": "9cb1ce", "day": "b0c5cc", "dusk": "9392be", "night": "859fc3", "midnight": "667ca7"}, "ambient_energy": [0.65, 0.463], "sun": {"day": "ffefcc", "dawn": "ffcf96", "dusk": "ffa469", "night": "9ec4e5", "midnight": "90b1df"}, "sun_energy": {"day": 0.963, "dawn": 0.849, "dusk": 0.918, "night": 0.335, "midnight": 0.225}, "fade": 72},
+      {"rect": [480, -1248, 974, -848], "ambient": ["9ea8ae", "879db7"], "ambient_energy": [0.281, 0.254], "sun_energy": [0.118, 0.065], "fade": 72},
+      {"rect": [-1330, 642, -752, 1175], "ambient": ["9cafb5", "7b9fb1"], "ambient_energy": [0.446, 0.463], "sun": ["e5ece6", "95c4d0"], "sun_energy": [0.572, 0.278], "fade": 72},
+      {"rect": [480, 144, 1060, 610], "ambient": ["c6c3be", "9fa8ba"], "ambient_energy": [0.543, 0.41], "sun_energy": [0.4, 0.185], "fade": 72},
+      {"rect": [480, 614, 1212, 1148], "ambient": ["c7cbc5", "98a6be"], "sun": ["ffebcf", "afcce5"], "sun_energy": [0.717, 0.296], "fade": 72}
     ],
-    "carried": {"color": "ffe1a7", "range": 5.2, "attenuation": 1.15, "day": 0.13, "night": 0.54}
+    "carried": {"color": "ffe1a7", "range": 5.2, "attenuation": 1.15, "day": 0.13, "night": 0.54},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "wall_height": 3.46,
   "wall_looks": [

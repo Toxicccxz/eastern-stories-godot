@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f4dab4", "6d8299"], "veil": [0.038, 0.026], "chroma": [0.693, 0.713], "landscape": "sand"},
   "cutaway_rooms": true,
   "camera_size": 14.55,
   "note": "黄石隘口驻军，camp1–8.c。铁栅间两处露天院。自西向东，补过的灰麻帐、镶边的队长毡帐、绛红副帐和双顶金绦大帐。走近揭开帐顶，保留围布、系绳和帐内的光影。",
@@ -37,17 +38,24 @@
   "light": {
     "sun_angle": {"day": [-33, -53], "dawn": [-20, -78], "dusk": [-18, 64], "night": [-38, -46], "midnight": [-58, -44]},
     "sky": {"dawn": "987f7e", "day": "968c8c", "dusk": "bc6e52", "night": "161d39", "midnight": "101833"},
-    "sun": ["ffda98", "abc5f4"],
-    "sun_energy": [0.56, 0.18],
-    "ambient": ["b6acb3", "7586b8"],
-    "ambient_energy": [0.61, 0.6],
-    "lamp_glow": 1.37,
-    "bloom": {"day": 0.78, "intensity": 0.89, "strength": 1.08, "threshold": 0.67, "bloom": 0.035},
+    "sun": ["ffdfa8", "abc0e3"],
+    "sun_energy": [0.514, 0.183],
+    "ambient": ["c5bcb9", "8b9bbd"],
+    "ambient_energy": [0.534, 0.426],
+    "lamp_glow": 1.16,
+    "bloom": {"day": 0.78, "intensity": 0.572, "strength": 0.895, "threshold": 0.883, "bloom": 0.021},
     "areas": [
-      {"rect": [-1504, -304, 128, 304], "sky": {"day": "e4be94", "dawn": "db9881", "dusk": "d48260", "night": "161d39", "midnight": "101838"}, "ambient": ["b8b8d4", "728ad8"], "ambient_energy": [0.39, 0.36], "sun": {"day": "fff0c5", "dawn": "ffbc8d", "dusk": "ff9054", "night": "92beff", "midnight": "89a4ec"}, "sun_energy": {"day": 0.89, "dawn": 0.74, "dusk": 0.87, "night": 0.42, "midnight": 0.31}},
-      {"rect": [128, -240, 816, 240], "ambient": ["a99da9", "9495c8"], "sun_energy": [0.4, 0.16]},
-      {"rect": [816, -240, 1504, 240], "ambient": ["dbcac0", "9da7dc"], "ambient_energy": [0.61, 0.49], "sun_energy": [0.52, 0.22]}
-    ]
+      {"rect": [-1504, -304, 128, 304], "sky": {"day": "e4be94", "dawn": "db9881", "dusk": "d48260", "night": "161d39", "midnight": "101838"}, "ambient": ["c6c1c9", "8a9ccc"], "ambient_energy": [0.378, 0.351], "sun": {"day": "ffeabc", "dawn": "ffc394", "dusk": "ff9e64", "night": "a0bce8", "midnight": "96ade3"}, "sun_energy": {"day": 0.808, "dawn": 0.672, "dusk": 0.79, "night": 0.335, "midnight": 0.247}, "fade": 72},
+      {"rect": [128, -240, 816, 240], "ambient": ["bfb5b5", "99a1c4"], "sun_energy": [0.363, 0.148], "fade": 72},
+      {"rect": [816, -240, 1504, 240], "ambient": ["d6c9bf", "9eaacd"], "ambient_energy": [0.592, 0.463], "sun_energy": [0.472, 0.204], "fade": 72}
+    ],
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "props": [
     {"kind": "straw_patch", "at": [-1230, 179], "size": [182, 88]},

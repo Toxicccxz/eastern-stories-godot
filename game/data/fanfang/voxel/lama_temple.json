@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f5dfc4", "8287a8"], "veil": [0.034, 0.023], "chroma": [0.694, 0.714]},
   "cutaway_rooms": true,
   "camera_size": 17.2,
   "detailed_people": true,
@@ -20,15 +21,22 @@
   "flora": {"grass_density": 0.12, "density": {"floor_yard": 0.052, "floor_wood": 0, "boundary": 0.24}, "grass_colors": ["557738", "789138", "788547", "92a142"], "flower_threshold": 0.93, "tree_kinds": [], "wind": 0.38, "butterflies": 2},
   "light": {
     "sun_angle": {"dawn": [-27, -57], "day": [-46, -49], "dusk": [-29, 55], "night": [-44, 35]},
-    "ambient": ["c0b5a5", "839fbd"],
-    "ambient_energy": [0.5, 0.43],
-    "sun": {"dawn": "ffcf86", "day": "ffde92", "dusk": "ff9959", "night": "8cc5e1"},
-    "sun_energy": [0.45, 0.23],
-    "bloom": {"intensity": 0.77, "strength": 0.87, "threshold": 0.8, "bloom": 0.048},
+    "ambient": ["ccc0b3", "96a8c0"],
+    "ambient_energy": [0.502, 0.406],
+    "sun": {"dawn": "ffd28e", "day": "ffe1a5", "dusk": "ffa669", "night": "9ec2df"},
+    "sun_energy": [0.437, 0.219],
+    "bloom": {"intensity": 0.572, "strength": 0.87, "threshold": 0.883, "bloom": 0.021},
     "carried": {"color": "ffde9a", "range": 4.3, "day": 0.04, "night": 0.54},
     "areas": [
-      {"rect": [-624, -240, 64, 240], "fade": 78, "sky": {"day": "8baea8", "dusk": "ab6951", "night": "0e2a34"}, "ambient": ["98b4b4", "75a1b5"], "ambient_energy": [0.69, 0.57], "sun_energy": {"dawn": 0.84, "day": 1.15, "dusk": 0.88, "night": 0.49}}
-    ]
+      {"rect": [-624, -240, 64, 240], "fade": 78, "sky": {"day": "8baea8", "dusk": "ab6951", "night": "0e2a34"}, "ambient": ["bac0b9", "8fa9bd"], "ambient_energy": [0.65, 0.463], "sun_energy": {"dawn": 0.703, "day": 0.963, "dusk": 0.737, "night": 0.335}}
+    ],
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "life": {
     "fanfang.temple_yard": {"walls": "plaster"},
@@ -55,7 +63,7 @@
     {"kind": "banner_cloth", "at": [160, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30", "note": "a strip of ochre cloth with a 梵 letter"},
     {"kind": "banner_cloth", "at": [512, -176], "size": [48, 12], "wall_mounted": true, "cloth": "a85a30"},
     {"kind": "window", "at": [575, 20], "wall_mounted": true, "size": [70, 16], "rotation": -90, "paper_lattice": true, "note": "A window in the shrine's east wall."},
-    {"kind": "light_shaft", "at": [573, 22], "size": [65, 108], "rotation": -99, "soft": true, "rays": 4, "height": 2.8, "color": "ffe09c", "light": "ffde99", "day": 1.48, "night": 0.09, "range": 5.6, "haze": [0.068, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [573, 22], "size": [65, 108], "rotation": -99, "rays": 0, "height": 2.8, "light": "ffde99", "day": 1.48, "night": 0.09, "range": 5.6, "floor_patch": false},
     {"kind": "slippers", "at": [120, 120], "rotation": -10, "cloth": "8a5a3a", "note": "a monk's sandals inside the door"},
     {"kind": "far_ground", "at": [-280, -600], "size": [1400, 400], "colors": ["b09a6a", "bca676", "a48e60"], "elevation": 0.0, "trees": 0, "note": "the lane's beaten earth beyond the gate"}
   ],

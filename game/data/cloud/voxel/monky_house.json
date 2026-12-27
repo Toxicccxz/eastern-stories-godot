@@ -45,7 +45,7 @@
   "props": [
     {"kind": "sign", "at": [40, -204], "size": [53, 16], "wall_mounted": true, "text": "善", "height": 2.3, "tall": 1.19, "board": "242021", "letters": "e4c88b", "pixel_size": 0.015, "frame": "75532f"},
     {"kind": "window", "at": [-79, -204], "size": [118, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-313, 92], "size": [84, 124], "height": 2.82, "soft": true, "rays": 5, "color": "fff1c1", "day": 1.22, "night": 0.085, "range": 4.82, "haze": [0.059, 0.009], "floor_patch": false, "rotation": 90, "spill": {"scale": [0.68, 1.38], "colors": ["fff2d1", "afcde4"]}},
+    {"kind": "light_shaft", "at": [-313, 92], "size": [84, 124], "height": 2.82, "rays": 0, "day": 1.22, "night": 0.085, "range": 4.82, "floor_patch": false, "rotation": 90, "spill": {"scale": [0.68, 1.38], "colors": ["fff2d1", "afcde4"]}},
     {"kind": "window", "at": [-316, 92], "size": [93, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "wall_scroll", "at": [-224, -204], "size": [53, 16], "wall_mounted": true, "calligraphy": true, "ink": "423928"},
     {"kind": "paper_charms", "at": [272, -205], "size": [45, 16], "height": 2.29, "count": 5, "wall_mounted": true},

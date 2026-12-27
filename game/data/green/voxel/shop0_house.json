@@ -46,11 +46,11 @@
   },
   "props": [
     {"kind": "window", "at": [-316, -104], "size": [89, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-311, -103], "size": [77, 87], "height": 2.79, "rotation": 78, "soft": true, "rays": 3, "floor_patch": false, "light": "fff0ca", "color": "fff0cb", "range": 6.4, "day": 1.21, "night": 0.12, "haze": [0.031, 0.012], "spill": {"colors": ["fff0cb", "b4d4e1"], "scale": [0.75, 1.14]}},
+    {"kind": "light_shaft", "at": [-311, -103], "size": [77, 87], "height": 2.79, "rotation": 78, "rays": 0, "floor_patch": false, "light": "fff0ca", "range": 6.4, "day": 1.21, "night": 0.12, "spill": {"colors": ["fff0cb", "b4d4e1"], "scale": [0.75, 1.14]}},
     {"kind": "window", "at": [-49, -204], "size": [96, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "light_shaft", "at": [-47, -199], "size": [84, 117], "height": 2.82, "rotation": 16, "soft": true, "rays": 5, "floor_patch": false, "light": "ffdeac", "color": "ffe6bb", "range": 6.1, "day": 1.03, "night": 0.12, "haze": [0.071, 0.015], "spill": {"colors": ["ffe6bb", "adccda"], "scale": [0.76, 1.25]}},
     {"kind": "window", "at": [300, -79], "size": [93, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [298, -76], "size": [78, 65], "height": 2.8, "rotation": -81, "soft": true, "rays": 3, "floor_patch": false, "light": "d7eff6", "color": "dbecea", "range": 5.7, "day": 0.81, "night": 0.33, "haze": [0.019, 0.017], "spill": {"colors": ["dbecea", "b2d1dc"], "scale": [0.86, 1.01]}},
+    {"kind": "light_shaft", "at": [298, -76], "size": [78, 65], "height": 2.8, "rotation": -81, "rays": 0, "floor_patch": false, "light": "d7eff6", "range": 5.7, "day": 0.81, "night": 0.33, "spill": {"colors": ["dbecea", "b2d1dc"], "scale": [0.86, 1.01]}},
     {"kind": "hanging_lantern", "at": [-153, -95], "height": 3.47, "ribbed": 0.96, "paper": "ad402f", "glow": "ffb16b", "flicker": 0.051},
     {"kind": "hanging_lantern", "at": [138, -63], "height": 3.58, "ribbed": 1.13, "paper": "c89b52", "glow": "ffca85", "flicker": 0.042, "spill": {"scale": [0.14, 0.87]}},
     {"kind": "hanging_lantern", "at": [78, 112], "height": 3.36, "ribbed": 0.85, "paper": "a7402f", "glow": "ffbe79", "flicker": 0.058},

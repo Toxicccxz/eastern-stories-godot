@@ -53,7 +53,7 @@
     {"kind": "wall_shelf", "at": [270, -206], "size": [38, 16], "seed": 18, "wall_mounted": true},
     {"kind": "window", "at": [-316, 96], "size": [110, 16], "rotation": 90, "paper_lattice": true},
     {"kind": "window", "at": [300, 103], "size": [94, 16], "rotation": -90, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [292, 94], "size": [109, 109], "rotation": -105, "height": 2.88, "rays": 5, "soft": true, "floor_patch": false, "day": 1.2, "night": 0.25, "haze": [0.074, 0.008], "light": "f4f8cd", "color": "fcf5b4", "range": 6.57, "spill": {"scale": [0.84, 1.8], "colors": ["ffefcf", "a7cbe3"]}},
+    {"kind": "light_shaft", "at": [292, 94], "size": [109, 109], "rotation": -105, "height": 2.88, "rays": 0, "floor_patch": false, "day": 1.2, "night": 0.25, "light": "f4f8cd", "range": 6.57, "spill": {"scale": [0.84, 1.8], "colors": ["ffefcf", "a7cbe3"]}},
     {"kind": "wall_scroll", "at": [-316, -128], "size": [48, 16], "rotation": 90, "chart": true},
     {"kind": "ledger_hook", "at": [302, -83], "rotation": -90, "wall_mounted": true},
     {"kind": "wall_shelf", "at": [302, -136], "rotation": -90, "size": [46, 16], "seed": 59, "wall_mounted": true},

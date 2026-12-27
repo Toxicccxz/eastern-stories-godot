@@ -1,18 +1,27 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f6ecd9", "708998"], "veil": [0.053, 0.036], "chroma": [0.668, 0.688]},
   "cutaway_rooms": true,
   "camera_size": 17.7,
   "detailed_people": true,
   "note": "biaoju.c · 振远总局。看旗认镖号，车上趟子手拢好行李，地上蹄印从门边一直到西车。",
   "palette": {"wood": ["6b4832", "79452b", "522f26"], "wall": "888580", "beam": "6f261d", "footing": ["373c46", "42434a", "5b5046", "684833", "584637"]},
   "light": {
-    "ambient": ["c6d6e0", "718dd0"], "ambient_energy": [0.58, 0.48],
-    "sun": {"dawn": "ffd299", "day": "ffe4ad", "dusk": "ff803f", "night": "a1c5ef"},
-    "sun_energy": {"dawn": 0.87, "day": 1.19, "dusk": 0.93, "night": 0.37},
+    "ambient": ["c3d5da", "8ca5cf"],
+    "ambient_energy": [0.603, 0.437],
+    "sun": {"dawn": "ffd6a1", "day": "ffe8bb", "dusk": "ff9256", "night": "a4c4e6"},
+    "sun_energy": {"dawn": 0.666, "day": 0.911, "dusk": 0.712, "night": 0.293},
     "sun_angle": {"dawn": [-21, -53], "day": [-38, -57], "dusk": [-22, 58], "night": [-42, 41]},
-    "lamp_glow": 1.33,
-    "carried": {"color": "ffd9a0", "range": 5.25, "attenuation": 1.3, "day": 0.02, "night": 0.5}
+    "lamp_glow": 1.16,
+    "carried": {"color": "ffd9a0", "range": 5.25, "attenuation": 1.3, "day": 0.02, "night": 0.5},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [2.14, 1.71],
+      "specular": 0.114,
+      "warm": {"scale": [0.59, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "wall_height": 3.38,
   "wall_looks": [

@@ -287,7 +287,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var high: Node3D = _node(Vector3.ZERO,group)
 		_side_high_walls.append(high)
 		occluders.append({"node":high})
-	if indoor and wash:
+	# A courtyard can span a garden, covered walks and furnished rooms. Keep
+	# their own ground and wall finishes, including any rain-worn paving.
+	if indoor and wash and not layout.get("courtyard", false):
 		shapes.room_wash = Shapes.RoomWash.new(areas, map.get_node_or_null("Furnishings"), UNIT,
 			float(layout["wash"].get("wear", 1.0)))
 		_low_walls.set_meta("room_wall", shapes.room_wash.low)

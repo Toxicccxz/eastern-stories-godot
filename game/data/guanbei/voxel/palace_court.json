@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f4dab4", "6d8299"], "veil": [0.074, 0.05], "chroma": [0.693, 0.713], "landscape": "sand"},
   "cutaway_rooms": true,
   "camera_size": 16.8,
   "detailed_people": true,
@@ -23,9 +24,19 @@
   "sunbreaks": {"rect": [-790, -332, 770, 320], "axis": [-0.72, 0.58], "shade": "424579", "amount": 0.58, "flecks": 0.24},
   "ambience": {"dust": [{"rect": [122, -143, 601, 70], "height": [0.1, 1.65], "wind": [1.27, 0.21], "day": true, "color": "efc58c", "count": 49, "size": [0.042, 0.034, 0.034]}]},
   "light": {
-    "ambient": ["a2b8df", "7590ce"], "ambient_energy": [0.68, 0.52], "sun": ["ffdda2", "a6caff"], "sun_energy": [1.19, 0.42],
+    "ambient": ["bcc1ce", "8b9fc7"],
+    "ambient_energy": [0.618, 0.431],
+    "sun": ["ffe1ac", "a9c2e8"],
+    "sun_energy": [0.943, 0.318],
     "sun_angle": {"dawn": [-18, -56], "day": [-43, -42], "dusk": [-21, 63], "night": [-41, 37]},
-    "carried": {"color": "ffc777", "range": 4.0, "day": 0, "night": 0.49}
+    "carried": {"color": "ffc777", "range": 4, "day": 0, "night": 0.49},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [2.14, 1.71],
+      "specular": 0.114,
+      "warm": {"scale": [0.59, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "life": {
     "guanbei.palace_yard": {"walls": "earth"},

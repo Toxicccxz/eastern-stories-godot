@@ -64,7 +64,7 @@
     {"kind": "hanging_lantern", "at": [35, -168], "height": 3.12, "ribbed": 0.96, "paper": "c58447", "glow": "ffca74", "flicker": 0.077},
     {"kind": "hanging_lantern", "at": [-225, 125], "height": 3.21, "ribbed": 0.82, "paper": "ba7542", "glow": "ffd083", "flicker": 0.062},
     {"kind": "hanging_lantern", "at": [-268, -136], "height": 3.18, "ribbed": 0.72, "paper": "a56038", "glow": "ffc872", "flicker": 0.05},
-    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "soft": true, "color": "fff0ce", "haze": [0.032, 0.013], "rays": 4, "light": "fff0ce", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "rays": 0, "light": "fff0ce", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
     {"kind": "light_shaft", "at": [-210, -231], "size": [70, 70], "height": 2.82, "rays": 0, "light": "fff0ce", "day": 1.13, "night": 0.12, "range": 4.9, "floor_patch": false},
     {"kind": "light_shaft", "at": [-228, 230], "size": [92, 88], "height": 2.82, "rays": 0, "light": "fff0ce", "day": 1.22, "night": 0.15, "range": 5.18, "floor_patch": false},
     {"kind": "light_shaft", "at": [358, -38], "size": [71, 82], "height": 2.82, "rays": 0, "light": "c7e4f0", "day": 1.13, "night": 0.23, "range": 5, "floor_patch": false}

@@ -48,7 +48,7 @@
     {"kind": "pot", "at": [-330, -200]},
     {"kind": "pot", "at": [340, 200]},
     {"kind": "window", "at": [379, 0], "size": [102, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [376, 4], "size": [90, 111], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "f6edd8", "day": 1.54, "night": 0.085, "range": 4.82, "haze": [0.059, 0.009], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fceccd", "c3cae0"]}},
+    {"kind": "light_shaft", "at": [376, 4], "size": [90, 111], "rotation": -90, "height": 2.82, "rays": 0, "day": 1.54, "night": 0.085, "range": 4.82, "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fceccd", "c3cae0"]}},
     {"kind": "silk_curtain", "at": [377, 70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["81515a", "a66c71", "ba8586", "ba837d"], "height": 3.24, "rod": "a26545"},
     {"kind": "silk_curtain", "at": [377, -70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["a6706d", "9a5d5d", "bb827a"], "height": 3.24, "rod": "a26545"},
     {"kind": "window", "at": [-285, -235], "size": [108, 16], "wall_mounted": true, "paper_lattice": true},

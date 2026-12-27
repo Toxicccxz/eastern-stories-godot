@@ -43,7 +43,7 @@
     {"kind": "sign", "at": [-80, -238], "size": [40, 16], "text": "镖", "wall_mounted": true, "board": "211c19", "letters": "edbf67:gloss", "height": 3.53, "tall": 0.81, "frame": "aa6036", "pixel_size": 0.011},
     {"kind": "sign", "at": [-224, -238], "size": [160, 16], "text": "振远镖局", "wall_mounted": true, "board": "252124", "letters": "efcd6c:glow", "height": 3.53, "tall": 0.81, "frame": "b89548", "pixel_size": 0.011},
     {"kind": "window", "at": [-382, -60], "size": [103, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-379, -60], "size": [89, 121], "rotation": 90, "height": 3.01, "soft": true, "rays": 6, "day": 1.78, "night": 0.17, "range": 5.22, "color": "fff2ce", "haze": [0.047, 0.014], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fff2d5", "afcde4"]}},
+    {"kind": "light_shaft", "at": [-379, -60], "size": [89, 121], "rotation": 90, "height": 3.01, "rays": 0, "day": 1.78, "night": 0.17, "range": 5.22, "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fff2d5", "afcde4"]}},
     {"kind": "window", "at": [366, -66], "size": [86, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "ledger_hook", "at": [366, 7], "rotation": -90, "wall_mounted": true},
     {"kind": "wall_sword", "at": [366, 87], "size": [72, 8], "height": 2.32, "rotation": -90, "sheath": "58231c", "wall_mounted": true},

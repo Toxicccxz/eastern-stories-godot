@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f2e8d7", "7c949f"], "veil": [0.039, 0.027], "chroma": [0.672, 0.692]},
   "cutaway_rooms": true,
   "camera_size": 14.5,
   "sunbreaks": {"rect": [-363, -392, 347, 392], "axis": [0.77, -0.61], "shade": "6b839f", "amount": 0.55, "flecks": 0.46, "clearings": ["cloud.biaoju_yard"]},
@@ -44,7 +45,7 @@
   "props": [
     {"kind": "window", "at": [-317, -98], "size": [80, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true, "note": "the 账房 window on the posts"},
     {"kind": "window", "at": [-618, -174], "size": [109, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-617, -171], "size": [87, 96], "height": 2.67, "soft": true, "rays": 5, "day": 1.48, "night": 0.15, "range": 4.9, "color": "ffe6ae", "haze": [0.104, 0.017], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-617, -171], "size": [87, 96], "height": 2.67, "soft": true, "rays": 5, "day": 1.48, "night": 0.15, "range": 4.9, "color": "ffe6ae", "haze": [0.022, 0.003], "floor_patch": false},
     {"kind": "wall_sword", "at": [-760, -174], "size": [68, 8], "height": 2.3, "sheath": "6c3527", "wall_mounted": true, "note": "陈剑秋's blade on the 账房 wall, its red tassel faded"},
     {"kind": "ledger_hook", "at": [-487, -173], "wall_mounted": true},
     {"kind": "candlestick", "at": [-664, -83], "size": [12, 12], "elevation": 1.26, "height": 0.39, "day": 0.39, "night": 1.65, "range": 4.9, "note": "the lamp on the ledger table"},
@@ -54,7 +55,7 @@
     {"kind": "hanging_lantern", "at": [-436, 62], "height": 2.93, "paper": "cb753b", "glow": "ffaf5e", "ribbed": 0.77, "flicker": 0.057},
     {"kind": "wall_scroll", "at": [710, -174], "size": [76, 8], "ink": "425262", "reeds": "fffef1", "wall_mounted": true, "note": "the old painting of reeds over her bed, the 芦花 white as snow"},
     {"kind": "window", "at": [530, -174], "size": [89, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [530, -171], "size": [77, 92], "height": 2.72, "soft": true, "rays": 6, "day": 1.42, "night": 0.17, "range": 4.91, "color": "fff2cf", "haze": [0.094, 0.021], "floor_patch": false},
+    {"kind": "light_shaft", "at": [530, -171], "size": [77, 92], "height": 2.72, "soft": true, "rays": 6, "day": 1.42, "night": 0.17, "range": 4.91, "color": "fff2cf", "haze": [0.022, 0.003], "floor_patch": false},
     {"kind": "curtain", "at": [336, 40], "size": [64, 16], "rotation": 90, "note": "the bamboo blind over the 厢房 door"},
     {"kind": "rug", "at": [713, -33], "size": [122, 48], "cloth": "314d54", "border": "ccb37b", "motif": "9cbdab", "weave": "leaf"},
     {"kind": "slippers", "at": [688, -31], "rotation": -18, "size": [24, 16], "cloth": "596783"},
@@ -73,15 +74,24 @@
   ],
   "light": {
     "sun_angle": {"dawn": [-25, -50], "day": [-39, 53], "dusk": [-23, 64], "night": [-46, -51]},
-    "sun": {"day": "ffe7bd", "dawn": "ffd092", "dusk": "ffa669", "night": "a7c7ff", "midnight": "7796da"},
-    "sun_energy": [0.93, 0.44],
-    "ambient": ["98bad3", "7794d3"], "ambient_energy": [0.66, 0.71],
-    "window_glow": 1.39, "lamp_glow": 1.15,
+    "sun": {"day": "ffe9c0", "dawn": "ffd49a", "dusk": "ffb278", "night": "a4c4ea", "midnight": "87a6da"},
+    "sun_energy": [0.81, 0.276],
+    "ambient": ["b1c7d1", "8aa3ce"],
+    "ambient_energy": [0.61, 0.46],
+    "window_glow": 1.113,
+    "lamp_glow": 1.09,
     "carried": {"color": "ffdeaa", "range": 4.3, "day": 0.03, "night": 0.63},
     "areas": [
-      {"rect": [-896, -207, -350, 207], "sun_energy": [0.57, 0.24], "ambient": ["c9c3b0", "8d94b8"], "ambient_energy": [0.51, 0.41]},
-      {"rect": [336, -207, 880, 207], "sun_energy": [0.67, 0.29], "ambient": ["c4d6de", "8c9ac5"], "ambient_energy": [0.63, 0.54]}
-    ]
+      {"rect": [-896, -207, -350, 207], "sun_energy": [0.518, 0.222], "ambient": ["c7cbc1", "95a3c1"], "ambient_energy": [0.495, 0.4], "fade": 72},
+      {"rect": [336, -207, 880, 207], "sun_energy": [0.608, 0.268], "ambient": ["c5d4d6", "94a6c7"], "ambient_energy": [0.611, 0.463], "fade": 72}
+    ],
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "ambience": {
     "fall": [{"rect": [93, -195, 283, 46], "count": 8, "height": 3.7, "colors": ["d28935", "edaf49", "a66d3f"], "wind": [-0.39, 0.25]}],

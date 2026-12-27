@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["e7eddb", "76a0a7"], "veil": [0.052, 0.035], "chroma": [0.702, 0.722]},
   "cutaway_rooms": true,
   "camera_size": 15.65,
   "note": "御花园、西北角门 (native:imperial/garden, cold_gate; 第九章 B): Taihu rocks piled on each other with grass in their holes, old cypresses with bark split in strips, a pebble path with half its pattern gone, a small hall north with its lacquer flaking; the narrow north-west gate, its lock rusted, its hinges oiled, one trodden line through the weeds beyond. At night the wind in the cypresses; dark behind every rock.",
@@ -203,14 +204,21 @@
   "player_reveal": 2.04,
   "npc_reveal": 1.62,
   "light": {
-    "ambient": {"dawn": "9da7cd", "day": "a7bdd4", "dusk": "828ac6", "night": "768be1", "midnight": "5165ad"},
-    "ambient_energy": {"dawn": 0.74, "day": 0.72, "dusk": 0.74, "night": 0.71, "midnight": 0.56},
-    "sun": {"dawn": "ffc285", "day": "ffdfae", "dusk": "ff975f", "night": "9ac7ff", "midnight": "99adfb"},
-    "sun_energy": {"dawn": 1.26, "day": 1.36, "dusk": 1.3, "night": 0.64, "midnight": 0.45},
+    "ambient": {"dawn": "a3aecd", "day": "b5c8d0", "dusk": "8d96c7", "night": "86a1cc", "midnight": "6a83b2"},
+    "ambient_energy": {"dawn": 0.673, "day": 0.655, "dusk": 0.673, "night": 0.478, "midnight": 0.377},
+    "sun": {"dawn": "ffca92", "day": "ffe8c1", "dusk": "ffa673", "night": "9fc9e5", "midnight": "9db8ea"},
+    "sun_energy": {"dawn": 0.915, "day": 0.988, "dusk": 0.944, "night": 0.354, "midnight": 0.249},
     "sun_angle": {"dawn": [-19, -76], "day": [-46, -52], "dusk": [-17, 57], "night": [-54, -62], "midnight": [-40, -27]},
     "sky": {"dawn": "a18082", "day": "557676", "dusk": "944d4b"},
-    "lamp_glow": 1.15,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+    "lamp_glow": 1.09,
+    "bloom": {"day": 0.79, "intensity": 0.572, "strength": 0.895, "threshold": 0.883, "bloom": 0.021},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [2.14, 1.71],
+      "specular": 0.114,
+      "warm": {"scale": [0.59, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "outside": "mist",
   "sunbreaks": {"rect": [-768, -580, 768, 420], "axis": [-0.87, 0.47], "shade": "334565", "amount": 0.74, "flecks": 0.56, "stone_wear": 0.32},

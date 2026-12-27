@@ -49,7 +49,7 @@
     {"kind": "sign", "at": [36, -204], "size": [37, 16], "wall_mounted": true, "text": "书", "height": 2.86, "tall": 0.92, "board": "241e1d", "letters": "f5d596", "pixel_size": 0.012, "frame": "9f713a"},
     {"kind": "window", "at": [-316, 132], "size": [87, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [300, -24], "size": [125, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [296, -24], "size": [113, 119], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "ffedc1", "day": 1.15, "night": 0.085, "range": 4.82, "haze": [0.059, 0.009], "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fff1d1", "afcde4"]}},
+    {"kind": "light_shaft", "at": [296, -24], "size": [113, 119], "rotation": -90, "height": 2.82, "rays": 0, "day": 1.15, "night": 0.085, "range": 4.82, "floor_patch": false, "spill": {"scale": [0.68, 1.38], "colors": ["fff1d1", "afcde4"]}},
     {"kind": "wall_scroll", "at": [300, 125], "size": [68, 16], "rotation": -90, "wall_mounted": true, "birds": true, "ink": "334633"},
     {"kind": "wall_scroll", "at": [-202, -204], "size": [54, 16], "wall_mounted": true, "calligraphy": true, "ink": "352a27"},
     {"kind": "wall_scroll", "at": [165, -204], "size": [86, 16], "wall_mounted": true, "birds": true, "ink": "393526"},

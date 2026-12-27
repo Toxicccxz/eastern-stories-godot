@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f6e8ce", "778ea5"], "veil": [0.062, 0.042], "chroma": [0.708, 0.728]},
   "cutaway_rooms": true,
   "camera_size": 19.5,
   "note": "午门内、金水桥、太和门 (native:imperial/gate_court, bridges, taihe_gate; 第九章 A): three walled courts in a line behind the 午门's 铁门 — red walls to the sky with dark gold coping, the paving in great worn slabs with dry grass in the joints; the 金水河 green under its five marble bridges (a dragon rail missing claws, moss in the gaps); the bronze lions with their heads rubbed bright; the 太和门's double eaves, faded paint, swallows' nests. Old and used, never tidy: the bloom at the walls' foot, the worn way down the middle.",
@@ -61,14 +62,21 @@
   "npc_reveal": 1.32,
   "player_reveal": 1.52,
   "light": {
-    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
-    "ambient_energy": {"dawn": 0.65, "day": 0.73, "dusk": 0.68, "night": 0.64, "midnight": 0.45},
-    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
-    "sun_energy": {"dawn": 1.28, "day": 1.39, "dusk": 1.12, "night": 0.55, "midnight": 0.33},
+    "ambient": {"dawn": "a1a8d2", "day": "b4c1d9", "dusk": "9d9dcc", "night": "7c95c4", "midnight": "6c81af"},
+    "ambient_energy": {"dawn": 0.6, "day": 0.674, "dusk": 0.628, "night": 0.467, "midnight": 0.328},
+    "sun": {"dawn": "ffc589", "day": "ffe5bb", "dusk": "ffa771", "night": "9fcdee", "midnight": "9cbae2"},
+    "sun_energy": {"dawn": 0.939, "day": 1.02, "dusk": 0.822, "night": 0.339, "midnight": 0.203},
     "sun_angle": {"dawn": [-16, -81], "day": [-38, -37], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
     "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
-    "lamp_glow": 1.28,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+    "lamp_glow": 1.16,
+    "bloom": {"day": 0.79, "intensity": 0.572, "strength": 0.895, "threshold": 0.883, "bloom": 0.021},
+    "diffusion": {
+      "sun_specular": 0.295,
+      "blur": [2.14, 1.71],
+      "specular": 0.132,
+      "warm": {"scale": [0.59, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "sunbreaks": {
     "rect": [-600, -1200, 600, 1200],

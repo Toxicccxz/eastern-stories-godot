@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f6ecd9", "708998"], "veil": [0.038, 0.026], "chroma": [0.668, 0.688]},
   "cutaway_rooms": true,
   "camera_size": 13.1,
   "note": "镇外小院 (native:snow/rain_yard, rain_house; 师娘彩蛋 A): a small yard inside a low earth wall with grass on its top, the woodpile against the east wall, the middle trodden bare in a ring; three tiled rooms north of it — an old desk by the window, an empty scabbard on a peg, a blue curtain to the inner room, a kettle on the stove, a string of dried chillies under the eaves. Poor, plain, swept, used every day.",
@@ -65,18 +66,25 @@
   "detailed_people": true,
   "light": {
     "sun_angle": {"dawn": [-19, -44], "day": [-43, -52], "dusk": [-22, 57], "night": [-47, -57]},
-    "sun": {"day": "ffedbd", "dawn": "ffd78e", "dusk": "ff9e60", "night": "a2c1ff", "midnight": "7891d3"},
-    "sun_energy": [0.99, 0.52],
+    "sun": {"day": "ffecc2", "dawn": "ffda98", "dusk": "ffab72", "night": "a4c2ee", "midnight": "89a4d8"},
+    "sun_energy": [0.82, 0.29],
     "sky": {"day": "739192", "dawn": "ab8874", "dusk": "95534a"},
-    "ambient": ["97b8c6", "7392d6"],
-    "ambient_energy": [0.71, 0.72],
-    "bloom": {"threshold": 0.8, "intensity": 0.79, "strength": 0.93, "bloom": 0.043},
-    "window_glow": 1.51,
-    "lamp_glow": 1.26,
+    "ambient": ["aec8ce", "8da8d2"],
+    "ambient_energy": [0.64, 0.472],
+    "bloom": {"threshold": 0.883, "intensity": 0.572, "strength": 0.895, "bloom": 0.021},
+    "window_glow": 1.113,
+    "lamp_glow": 1.16,
     "carried": {"color": "ffe2a7", "range": 4.2, "day": 0.03, "night": 0.57},
     "areas": [
-      {"rect": [-330, -493, 309, -29], "sun_energy": [0.59, 0.32], "ambient": ["bbb9c7", "84829f"], "ambient_energy": [0.53, 0.39]}
-    ]
+      {"rect": [-330, -493, 309, -29], "sun_energy": [0.536, 0.296], "ambient": ["bec8cf", "95a0b8"], "ambient_energy": [0.514, 0.381], "fade": 72}
+    ],
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [1.84, 1.64],
+      "specular": 0.114,
+      "warm": {"scale": [0.76, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "ambience": {
     "fall": [

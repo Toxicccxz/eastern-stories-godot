@@ -1,6 +1,7 @@
 {
   "indoor": true,
   "courtyard": true,
+  "wash": {"air": ["f6ecd9", "708998"], "veil": [0.042, 0.029], "chroma": [0.668, 0.688]},
   "cutaway_rooms": true,
   "camera_size": 15.95,
   "detailed_people": true,
@@ -16,21 +17,28 @@
   "light": {
     "sun_angle": {"dawn": [-20, -61], "day": [-40, -50], "dusk": [-24, 65], "night": [-42, -55]},
     "sky": {"dawn": "ad7570", "day": "879fa0", "dusk": "aa5c4e"},
-    "sun": {"dawn": "ffd698", "day": "ffe8bc", "dusk": "ff9459", "night": "a3c3ff", "midnight": "7891cc"},
-    "sun_energy": [1.13, 0.54],
-    "ambient": ["aab3c9", "8295d1"],
-    "ambient_energy": [0.69, 0.69],
-    "window_glow": 1.37,
-    "lamp_glow": 1.28,
-    "bloom": {"intensity": 0.78, "strength": 0.88, "threshold": 0.75, "bloom": 0.044},
+    "sun": {"dawn": "ffdaa0", "day": "ffeac2", "dusk": "ffa36c", "night": "a5c3ee", "midnight": "89a4d3"},
+    "sun_energy": [0.87, 0.309],
+    "ambient": ["b6c5cf", "94a9cf"],
+    "ambient_energy": [0.624, 0.454],
+    "window_glow": 1.113,
+    "lamp_glow": 1.16,
+    "bloom": {"intensity": 0.572, "strength": 0.88, "threshold": 0.883, "bloom": 0.021},
     "areas": [
-      {"rect": [-1520, -780, -938, -367], "ambient": ["9aafbd", "7181a6"], "ambient_energy": [0.56, 0.42], "sun": ["c8e5f4", "a4b5e8"], "sun_energy": [0.46, 0.23]},
-      {"rect": [-753, -284, 51, 252], "ambient": ["c6aba2", "94859f"], "ambient_energy": [0.49, 0.36], "sun_energy": [0.51, 0.22]},
-      {"rect": [189, -778, 740, -365], "ambient": ["bac4d7", "7185a9"], "sun_energy": [0.68, 0.27], "ambient_energy": [0.62, 0.47]},
-      {"rect": [184, 354, 756, 769], "ambient": ["d8b3b2", "9482a4"], "ambient_energy": [0.54, 0.37], "sun_energy": [0.73, 0.25]},
-      {"rect": [-1712, -346, -754, 336], "sun_energy": [0.97, 0.54], "ambient_energy": [0.63, 0.72]}
+      {"rect": [-1520, -780, -938, -367], "ambient": ["afc4ca", "8ca0bc"], "ambient_energy": [0.543, 0.41], "sun": ["e6e8dc", "a5bde3"], "sun_energy": [0.418, 0.213], "fade": 72},
+      {"rect": [-753, -284, 51, 252], "ambient": ["c3c2be", "9ca2b8"], "ambient_energy": [0.475, 0.351], "sun_energy": [0.463, 0.204], "fade": 72},
+      {"rect": [189, -778, 740, -365], "ambient": ["becdd6", "8ca2bd"], "sun_energy": [0.617, 0.25], "ambient_energy": [0.601, 0.459], "fade": 72},
+      {"rect": [184, 354, 756, 769], "ambient": ["ccc5c5", "9ca0bb"], "ambient_energy": [0.524, 0.361], "sun_energy": [0.663, 0.231], "fade": 72},
+      {"rect": [-1712, -346, -754, 336], "sun_energy": [0.881, 0.335], "ambient_energy": [0.611, 0.463], "fade": 72}
     ],
-    "carried": {"color": "ffcf91", "range": 4.6, "day": 0.08, "night": 0.61}
+    "carried": {"color": "ffcf91", "range": 4.6, "day": 0.08, "night": 0.61},
+    "diffusion": {
+      "sun_specular": 0.26,
+      "blur": [2.14, 1.71],
+      "specular": 0.114,
+      "warm": {"scale": [0.59, 0.972]},
+      "cool": {"scale": [0.804, 0.918]}
+    }
   },
   "wall_height": 3.58,
   "wall_looks": [

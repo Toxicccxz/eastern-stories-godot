@@ -72,9 +72,9 @@
     {"kind": "clutter", "at": [130, 210], "size": [32, 24], "items": ["bundle", "jar"]},
     {"kind": "pot", "at": [340, 120]},
     {"kind": "light_shaft", "at": [237, -230], "size": [85, 122], "height": 2.89, "soft": true, "rotation": -13, "rays": 5, "color": "ffe6a5", "light": "ffe6a5", "day": 1.63, "night": 0.1, "range": 5.1, "haze": [0.072, 0.011], "floor_patch": false},
-    {"kind": "light_shaft", "at": [358, 59], "size": [85, 66], "height": 2.89, "soft": true, "rotation": -108, "rays": 3, "color": "ffe8b7", "light": "ffe8b7", "day": 1.24, "night": 0.1, "range": 5.1, "haze": [0.024, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [358, 59], "size": [85, 66], "height": 2.89, "rotation": -108, "rays": 0, "light": "ffe8b7", "day": 1.24, "night": 0.1, "range": 5.1, "floor_patch": false},
     {"kind": "window", "at": [-381, 12], "size": [95, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-375, 12], "size": [85, 84], "height": 2.89, "soft": true, "rotation": 88, "rays": 4, "color": "ffdaad", "light": "ffdaad", "day": 1.08, "night": 0.1, "range": 5.1, "haze": [0.043, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-375, 12], "size": [85, 84], "height": 2.89, "rotation": 88, "rays": 0, "light": "ffdaad", "day": 1.08, "night": 0.1, "range": 5.1, "floor_patch": false},
     {"kind": "wall_scroll", "at": [-146, -94], "size": [53, 8], "wall_mounted": true, "ink": "404c47", "birds": true, "bloom": "cf6644"},
     {"kind": "wall_scroll", "at": [-214, -94], "size": [43, 8], "wall_mounted": true, "ink": "5a4131", "calligraphy": true}
   ],

@@ -43,7 +43,7 @@
   "props": [
     {"kind": "sign", "at": [25, -202], "size": [40, 12], "text": "衣", "board": "382539", "frame": "9e603e", "letters": "ffda87:gloss", "tall": 1.08, "height": 3.04, "pixel_size": 0.017, "wall_mounted": true},
     {"kind": "window", "at": [-316, -32], "size": [111, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-307, -30], "size": [93, 119], "rotation": 78, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "ffdfad", "light": "ffdfad", "day": 1.36, "night": 0.18, "range": 5.65, "haze": [0.05, 0.013], "spill": {"scale": [0.68, 1.38], "colors": ["ffeccc", "afcde4"]}},
+    {"kind": "light_shaft", "at": [-307, -30], "size": [93, 119], "rotation": 78, "height": 2.86, "rays": 0, "floor_patch": false, "light": "ffdfad", "day": 1.36, "night": 0.18, "range": 5.65, "spill": {"scale": [0.68, 1.38], "colors": ["ffeccc", "afcde4"]}},
     {"kind": "silk_curtain", "at": [-312, 110], "rotation": 90, "size": [81, 12], "colors": ["743d57", "a95b65", "ab6b62", "8d465a"], "height": 2.92, "rod": "693229", "wall_mounted": true},
     {"kind": "wall_scroll", "at": [-316, -126], "rotation": 90, "size": [51, 8], "birds": true, "bloom": "de846d", "bird": "394b50", "wall_mounted": true},
     {"kind": "silk_curtain", "at": [298, 112], "rotation": -90, "size": [71, 12], "colors": ["404f69", "4f5d7c", "4f6b84", "4f7674", "466d75"], "height": 3.08, "rod": "7f4530", "wall_mounted": true},
