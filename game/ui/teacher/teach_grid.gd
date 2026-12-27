@@ -1,43 +1,35 @@
 class_name TeachGrid
 extends Container
 
-## Native (请教一页 二; DECISIONS「请教一页」): the tiles of a master's 请教 page, laid by columns — a
-## basic skill with the school's art under it. Where the columns do not fit side by side they
-## fold into two rows: the pairs as they are, the basic skills without an art half over half; and
-## where even that is too wide the tiles are smaller. The page does not scroll: a master of
-## fourteen skills fits the smallest paper in two rows of tiles, and the lines and plates of the
-## tile pointed at keep their room under them.
-
+## The master's part of the 武学谱. Each branch stays together, including a basic skill's
+## second and later arts. Only the chart scrolls; the page keeps its explanation and actions.
 signal pointed(skill_id: StringName)
-signal hovered(skill_id: StringName)
 signal chosen(skill_id: StringName)
 
-## Between the two rows (a basic skill and its art), between two bands, over the first row (a
-## pointed tile lifts, a tag stands over its corner) and under the last.
-const PAIR_GAP: float = 2.0
-const BAND_GAP: float = 6.0
-const TOP: float = 3.0
-const FOOT: float = 1.0
-## Between two columns: as much as there is room for, within these.
-const MIN_GAP: float = 2.0
-const MAX_GAP: float = 14.0
+const MIN_COLUMN: float = 292.0
+const GUTTER: float = 32.0
+const SIDE: float = 3.0
+const HEAD: float = 25.0
+const GAP: float = 3.0
+
+class Branch:
+	var use_id: StringName
+	var title: String
+	var basic: TeachTile
+	var members: Array[TeachTile] = []
+	var heading := Rect2()
+
 
 var board: TeachBoard
-## The tiles shown, by skill.
 var tiles: Dictionary[StringName, TeachTile] = {}
-## Where ↓ from the last row goes (the page's plate).
-var below: Control
-## What stands over the tiles, left to right (the page's two numbers): ↑ from the first row goes
-## to the one on its side, ↓ from them back to that row's ends.
-var above: Array[Control] = []
-## The rows of tiles as they lie, top to bottom, each left to right.
+## The entries in each row, from left to right.
 var rows: Array[Array] = []
-## A tile's side as they lie now (TeachTile.SIDE where they have the room).
-var side: float = TeachTile.SIDE
+var above: Array[Control] = []
+var below: Control
 
+var _branches: Array[Branch] = []
 var _height: float = 0.0
 var _picked: StringName = &""
-static var _soft: GradientTexture2D
 
 
 func _init() -> void:
@@ -45,11 +37,12 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
-## Shows `p_board`'s tiles; a tile already shown stays the control it was (and keeps the focus).
+## An entry already shown keeps its control and its focus.
 func show_board(p_board: TeachBoard) -> void:
 	board = p_board
 	var kept: Dictionary[StringName, TeachTile] = {}
 	if board != null:
+		var chart: MartialChart = board._chart_now() if board._teacher != null else null
 		for shown: TeachBoard.Tile in board.tiles:
 			var view: TeachTile = tiles.get(shown.skill_id)
 			if view == null:
@@ -58,89 +51,96 @@ func show_board(p_board: TeachBoard) -> void:
 				add_child(view)
 				view.pointed.connect(func(which: TeachTile) -> void: pointed.emit(which.tile.skill_id))
 				view.chosen.connect(func(which: TeachTile) -> void: chosen.emit(which.tile.skill_id))
-				view.mouse_entered.connect(func() -> void: hovered.emit(view.tile.skill_id))
-			view.tile = shown
+			var entry: MartialChart.Entry = chart.entry_of(shown.skill_id) if chart != null else null
+			if entry == null:
+				# A standalone board need not have a world or a player's chart behind it.
+				entry = MartialChart.Entry.new()
+				entry.key = "skill:%s" % shown.skill_id
+				entry.kind = MartialChart.Kind.SPECIAL if shown.art else MartialChart.Kind.BASIC
+				entry.name = shown.skill.display_name if shown.skill != null else ""
+				entry.level = shown.level
+				entry.status = MartialChart.Status.LEARNED if shown.level > 0 else MartialChart.Status.OPEN
+			view.show_entry(shown, entry)
 			kept[shown.skill_id] = view
 	for skill_id: StringName in tiles:
 		if not kept.has(skill_id):
+			tiles[skill_id].hide()
 			tiles[skill_id].queue_free()
 	tiles = kept
+	_group()
+	pick(_picked if tiles.has(_picked) else &"")
 	_lay()
 	queue_sort()
 
 
-## The tile pointed at (&"": none).
+## As on the 武学谱, an art belongs under its first use, even when the teacher does not
+## teach that use. Bases with arts come first, then the smaller branches, in teaching order.
+func _group() -> void:
+	_branches.clear()
+	if board == null:
+		return
+	var ordered: Array[TeachBoard.Tile] = []
+	for column: TeachBoard.Column in board.columns:
+		ordered.append_array(column.tiles())
+	if ordered.is_empty():
+		ordered = board.tiles
+	var groups: Dictionary[StringName, Branch] = {}
+	for shown: TeachBoard.Tile in ordered:
+		var use: StringName = shown.skill_id
+		if shown.art and shown.skill != null:
+			var uses: Array[StringName] = shown.skill.valid_enabled_uses()
+			use = uses[0] if not uses.is_empty() else MartialChart.LORE
+		if not SkillUseIds.KINDS.has(use):
+			use = MartialChart.LORE
+		if not groups.has(use):
+			var branch := Branch.new()
+			branch.use_id = use
+			branch.title = tr(SkillUseIds.KINDS.get(use, MartialChart.LORE_TITLE))
+			groups[use] = branch
+		var group: Branch = groups[use]
+		var view: TeachTile = tiles[shown.skill_id]
+		if not shown.art and use != MartialChart.LORE:
+			group.basic = view
+			group.members.push_front(view)
+		else:
+			group.members.append(view)
+	for paired: bool in [true, false]:
+		for group: Branch in groups.values():
+			if (group.basic != null and group.members.size() > 1) == paired:
+				_branches.append(group)
+
+
+## The selected slip and its own branch. Moving the mouse only washes the row under it.
 func pick(skill_id: StringName) -> void:
 	_picked = skill_id
-	for id: StringName in tiles:
-		tiles[id].picked = id == skill_id
+	relate(&"", false)
+
+
+## The page can also point across the chart to a requirement (for example, 基本内功).
+func relate(skill_id: StringName, required: bool) -> void:
+	for branch: Branch in _branches:
+		var same: bool = branch.use_id != MartialChart.LORE and branch.members.has(tiles.get(_picked))
+		for view: TeachTile in branch.members:
+			var id: StringName = view.tile.skill_id
+			view.highlight(id == _picked, id != _picked and (same or id == skill_id), id == skill_id and required)
 	queue_redraw()
 
 
-## 「请师父安排」 is pointed at: the tiles show where it takes them.
 func preview(on: bool) -> void:
-	for id: StringName in tiles:
-		tiles[id].preview = on
+	for view: TeachTile in tiles.values():
+		if view.preview != on:
+			view.preview = on
+			queue_sort()
 
 
-## The levels the last run gave (skill -> levels; none: the tags go).
 func show_rises(rises: Dictionary[StringName, int]) -> void:
 	for id: StringName in tiles:
 		tiles[id].rose = rises.get(id, 0)
+	queue_sort()
 
 
 func first_tile() -> TeachTile:
-	return null if rows.is_empty() or rows[0].is_empty() else rows[0][0]
-
-
-## How the tiles lie in a grid of some width.
-class Fold extends RefCounted:
-	## A tile's side.
-	var side: float = TeachTile.SIDE
-	## What stands in each place, left to right: [the upper tile, the lower one] (TeachBoard.Tile;
-	## either may be null).
-	var stacks: Array[Array] = []
-	## How many stand side by side (more than that: the next band, which today's masters never need).
-	var per: int = 1
-
-
-## `columns` as they lie in a grid `wide`. Side by side where they fit: a basic skill with its art
-## under it (an art without its basic skill in the lower row, or all in one row where no basic
-## skill is taught). Else folded: the pairs, an art beside its basic skill's first (nothing over
-## it: what is over an art is its basic skill), then the skills that stand alone half over half
-## in reading order; with smaller tiles where that is still too wide.
-static func fold(columns: Array[TeachBoard.Column], wide: float) -> Fold:
-	var out := Fold.new()
-	out.per = _per(wide, TeachTile.SIDE)
-	var based: bool = false
-	for column: TeachBoard.Column in columns:
-		based = based or column.basic != null
-	if columns.size() <= out.per:
-		for column: TeachBoard.Column in columns:
-			if column.basic != null:
-				out.stacks.append([column.basic, column.art])
-			else:
-				out.stacks.append([null, column.art] if based else [column.art, null])
-		return out
-	var alone: Array[TeachBoard.Tile] = []
-	for column: TeachBoard.Column in columns:
-		if column.basic != null and column.art != null:
-			out.stacks.append([column.basic, column.art])
-		elif column.basic == null and based:
-			out.stacks.append([null, column.art])
-		else:
-			alone.append(column.basic if column.basic != null else column.art)
-	var half: int = ceili(alone.size() / 2.0)
-	for index: int in half:
-		out.stacks.append([alone[index], alone[index + half] if index + half < alone.size() else null])
-	if out.stacks.size() > out.per:
-		out.side = maxf(TeachTile.LEAST, floorf((wide + MIN_GAP) / out.stacks.size() - MIN_GAP))
-		out.per = _per(wide, out.side)
-	return out
-
-
-static func _per(wide: float, tile: float) -> int:
-	return maxi(1, floori((wide + MIN_GAP) / (tile + MIN_GAP)))
+	return null if _branches.is_empty() else _branches[0].members[0]
 
 
 func _notification(what: int) -> void:
@@ -149,40 +149,39 @@ func _notification(what: int) -> void:
 
 
 func _get_minimum_size() -> Vector2:
-	return Vector2(TeachTile.LEAST, _height)
+	return Vector2(0, _height)
 
 
+## Keep corresponding rows in neighbouring branches level even when a translation wraps.
 func _lay() -> void:
 	rows.clear()
-	var y: float = TOP
-	side = TeachTile.SIDE
-	if board != null and size.x > 0.0:
-		var folded: Fold = fold(board.columns, size.x)
-		side = folded.side
-		for from: int in range(0, folded.stacks.size(), folded.per):
-			var band: Array[Array] = folded.stacks.slice(from, from + folded.per)
-			var count: int = band.size()
-			var gap: float = MAX_GAP if count <= 1 else clampf(floorf((size.x - count * side) / (count - 1)), MIN_GAP, MAX_GAP)
-			# A band with nothing in its upper row is one row.
-			var drop: float = 0.0
-			for stack: Array in band:
-				if stack[0] != null:
-					drop = side + PAIR_GAP
-			var upper: Array[TeachTile] = []
-			var lower: Array[TeachTile] = []
-			for index: int in count:
-				var x: float = index * (side + gap)
-				if band[index][0] != null:
-					upper.append(_place(band[index][0], Vector2(x, y)))
-				if band[index][1] != null:
-					lower.append(_place(band[index][1], Vector2(x, y + drop)))
-			if not upper.is_empty():
-				rows.append(upper)
-			if not lower.is_empty():
-				rows.append(lower)
-			y += side + (0.0 if lower.is_empty() else drop) + BAND_GAP
-		y -= BAND_GAP
-	var height: float = 0.0 if rows.is_empty() else y + FOOT
+	var y: float = 1.0
+	if size.x >= 120.0:
+		var across: int = 2 if _branches.size() > 1 and size.x >= 2 * (MIN_COLUMN + SIDE) + GUTTER else 1
+		var width: float = floorf((size.x - SIDE * 2.0 - GUTTER * (across - 1)) / across)
+		for start: int in range(0, _branches.size(), across):
+			var pair: Array[Branch] = _branches.slice(start, start + across)
+			var count: int = 0
+			for index: int in pair.size():
+				var branch: Branch = pair[index]
+				branch.heading = Rect2(SIDE + index * (width + GUTTER), y, width, HEAD)
+				count = maxi(count, branch.members.size())
+			y += HEAD
+			for i: int in count:
+				var row: Array[TeachTile] = []
+				var row_height: float = 0.0
+				for branch: Branch in pair:
+					if i >= branch.members.size():
+						continue
+					var view: TeachTile = branch.members[i]
+					row.append(view)
+					var tall: float = view.fit(width, branch.basic != null and i > 0)
+					fit_child_in_rect(view, Rect2(branch.heading.position.x, y, width, tall))
+					row_height = maxf(row_height, tall)
+				y += row_height + GAP
+				rows.append(row)
+			y += GAP
+	var height: float = 0.0 if rows.is_empty() else y - GAP
 	if not is_equal_approx(height, _height):
 		_height = height
 		update_minimum_size()
@@ -190,72 +189,74 @@ func _lay() -> void:
 	queue_redraw()
 
 
-func _place(shown: TeachBoard.Tile, at: Vector2) -> TeachTile:
-	var view: TeachTile = tiles[shown.skill_id]
-	view.custom_minimum_size = Vector2(side, side)
-	fit_child_in_rect(view, Rect2(at, Vector2(side, side)))
-	return view
-
-
-## The arrows: along a row, and to the tile nearest above or below; ↓ from the last row leaves
-## for `below`, ↑ from the first for what stands `above` on its side (none: it stays).
+## Left/right cross the gutter. Up/down stay on their side past a shorter branch.
 func _wire() -> void:
+	if rows.is_empty() or not is_inside_tree():
+		return
 	var over: Array[Control] = []
 	for control: Control in above:
 		if is_instance_valid(control) and control.is_inside_tree():
 			over.append(control)
-	for at: int in rows.size():
-		var row: Array = rows[at]
+	var previous: Dictionary[int, TeachTile] = {}
+	for row: Array in rows:
 		for index: int in row.size():
 			var view: TeachTile = row[index]
-			view.focus_neighbor_left = view.get_path_to(row[maxi(index - 1, 0)])
-			view.focus_neighbor_right = view.get_path_to(row[mini(index + 1, row.size() - 1)])
-			var up: Control = view
-			if at > 0:
-				up = _nearest(rows[at - 1], view)
-			elif not over.is_empty() and view.is_inside_tree():
-				up = over[0] if index * 2 < row.size() else over[-1]
-			view.focus_neighbor_top = view.get_path_to(up)
-			var under: Control = _nearest(rows[at + 1], view) if at + 1 < rows.size() else below
-			view.focus_neighbor_bottom = view.get_path_to(under) if under != null and under.is_inside_tree() and view.is_inside_tree() else NodePath()
-			view.focus_next = NodePath()
-			view.focus_previous = NodePath()
-	if rows.is_empty() or rows[0].is_empty() or not is_inside_tree():
-		return
-	var first: Array = rows[0]
+			var lane: int = 0 if view.position.x < size.x * 0.5 else 1
+			view.focus_neighbor_left = view.get_path_to(row[0])
+			view.focus_neighbor_right = view.get_path_to(row[-1])
+			if previous.has(lane):
+				var before: TeachTile = previous[lane]
+				view.focus_neighbor_top = view.get_path_to(before)
+				before.focus_neighbor_bottom = before.get_path_to(view)
+			else:
+				view.focus_neighbor_top = view.get_path_to(over[0 if lane == 0 else -1] if not over.is_empty() else view)
+			view.focus_neighbor_bottom = view.get_path_to(below) if is_instance_valid(below) and below.is_inside_tree() else NodePath()
+			previous[lane] = view
 	for index: int in over.size():
 		var figure: Control = over[index]
 		figure.focus_neighbor_top = figure.get_path_to(figure)
 		figure.focus_neighbor_left = figure.get_path_to(over[maxi(index - 1, 0)])
 		figure.focus_neighbor_right = figure.get_path_to(over[mini(index + 1, over.size() - 1)])
-		figure.focus_neighbor_bottom = figure.get_path_to(first[0] if index == 0 else first[-1])
-		figure.focus_next = NodePath()
-		figure.focus_previous = NodePath()
-
-
-func _nearest(row: Array, to: TeachTile) -> TeachTile:
-	var best: TeachTile = row[0]
-	for view: TeachTile in row:
-		if absf(view.position.x - to.position.x) < absf(best.position.x - to.position.x):
-			best = view
-	return best
+		figure.focus_neighbor_bottom = figure.get_path_to(rows[0][0 if index == 0 else -1])
 
 
 func _draw() -> void:
-	var view: TeachTile = tiles.get(_picked)
-	if view == null:
+	if rows.is_empty():
 		return
-	if _soft == null:
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(1, 1, 1, 1))
-		gradient.set_color(1, Color(1, 1, 1, 0))
-		_soft = GradientTexture2D.new()
-		_soft.gradient = gradient
-		_soft.fill = GradientTexture2D.FILL_RADIAL
-		_soft.fill_from = Vector2(0.5, 0.5)
-		_soft.fill_to = Vector2(1.0, 0.5)
-		_soft.width = 96
-		_soft.height = 96
-	var c: Vector2 = view.position + view.size * 0.5 - Vector2(0.0, TeachTile.LIFT)
-	var reach: float = roundf(view.size.x * 0.83)
-	draw_texture_rect(_soft, Rect2(c - Vector2(reach, reach), Vector2(reach, reach) * 2.0), false, Color(TeachTile.GOLD_PALE, 0.7))
+	var font: Font = get_theme_default_font()
+	var px: int = get_theme_default_font_size()
+	for branch: Branch in _branches:
+		var active: bool = branch.members.has(tiles.get(_picked))
+		var head: Rect2 = branch.heading
+		var colour: Color = UiPalette.LACQUER if active else UiPalette.INK
+		var wide: float = font.get_string_size(branch.title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var base: float = head.position.y + (HEAD + font.get_ascent(px) - font.get_descent(px)) * 0.5
+		draw_string(font, Vector2(head.position.x + 2, base), branch.title, HORIZONTAL_ALIGNMENT_LEFT, head.size.x - 10, px, colour)
+		var end := Vector2(head.end.x - 3, head.position.y + 12)
+		if wide + 16.0 < head.size.x:
+			draw_line(Vector2(head.position.x + wide + 12, end.y), end, Color("b49261"))
+		draw_rect(Rect2(end - Vector2(3, 3), Vector2(6, 6)), UiPalette.LACQUER)
+		if branch.basic != null:
+			_links(branch)
+
+
+## Shared stem for several arts of one basic skill. Both ends must be learned for a
+## solid line; the route to the selected entry lights up.
+func _links(branch: Branch) -> void:
+	var root: TeachTile = branch.basic
+	var stem := root.position + Vector2(root.plaque.glyph_center().x, root.plaque.size.y - 5)
+	for view: TeachTile in branch.members:
+		if view == root:
+			continue
+		var corner := Vector2(stem.x, view.position.y + view.plaque.glyph_center().y)
+		var end := Vector2(view.position.x + view.plaque.position.x + 4.0, corner.y)
+		var active: bool = root.picked or view.picked
+		if root.tile.level > 0 and view.tile.level > 0:
+			var points := PackedVector2Array([stem, corner, end])
+			draw_polyline(points, Color("85501d"), 3.0)
+			draw_polyline(points, UiBlocks.GILT if active else UiBlocks.GILT.darkened(0.25), 2.0)
+		else:
+			var ink: Color = UiPalette.LACQUER if active else Color("986d3d")
+			MartialChartNode.dashed(self, stem, corner, ink, 2.0, 4.0, 3.0)
+			MartialChartNode.dashed(self, corner, end, ink, 2.0, 4.0, 3.0)
+		stem = corner

@@ -730,7 +730,7 @@ func _test_last_rest_cut_short(tree: SceneTree) -> void:
 			_check(page.board.plate_acts() and not page.board.estimate.thirsty, "lessons the 精 at hand pays, the water none of them: %d" % page.board.estimate.lessons)
 			page.big_plate.pressed.emit()
 		else:
-			_check(TestTeachPage.learn_level(page, &"sword"), "「学一级」 pressed")
+			_check(TestTeachPage.learn_level(page, &"sword"), "「学到 6 级」 pressed")
 		var lines: Array[String] = ColoredLine.texts(_school.last_colored)
 		_check(_state.progression.potential_spent > 0 and not RestRules.rested(_state) and _state.recovery.water == 0, "the lessons were had, and the rest after them gave out: %d spent" % _state.progression.potential_spent)
 		_check(lines.filter(func(line: String) -> bool: return line.ends_with(DRY)).size() == 1, "said once in the log: %s" % [lines])
@@ -883,7 +883,7 @@ func _steps_ready() -> void:
 
 
 ## At the teacher's (请教一页 二, 计划 4.2): a school's art the student has is raised two ways from
-## its tile — 「练到 N 级」 for no potential, the plate the page leads with, and 「学一级」 for
+## its tile — 「自练到 N 级」 for no potential, the plate the page leads with, and 「跟师父学到 M 级」 for
 ## potential beside it. At its basic skill's level practice has no more to give: the lesson's plate
 ## alone, with why. Not enabled, nothing is practised and the page says so.
 func _test_art_plates(tree: SceneTree) -> void:
@@ -893,13 +893,13 @@ func _test_art_plates(tree: SceneTree) -> void:
 	await tree.process_frame
 	var page: TeacherPanel = _school.ui
 	var basic: TeachBoard.Tile = TestTeachPage.choose(page, &"sword")
-	_check(basic != null and not basic.practised and basic.offer == null and TestTeachPage.shows(page, page.one_plate) and page.one_plate.main, "a basic skill: lessons only, 学一级 the thing to do")
+	_check(basic != null and not basic.practised and basic.offer == null and TestTeachPage.shows(page, page.one_plate) and page.one_plate.main, "a basic skill: the next level by lesson")
 	var art: TeachBoard.Tile = TestTeachPage.choose(page, &"liuh-ken")
 	_check(art != null and art.practised and art.mark == TeachBoard.Mark.RISES and art.offer != null and art.offer.ceiling == 20 and art.lesson and art.paid and art.price > 0, "柳家拳 12 under 基本拳脚 20: practice to 20, or a lesson for %d" % (art.price if art != null else -1))
-	_check(TestTeachPage.shows(page, page.top_plate) and page.top_plate.word == "练到 20 级" and page.top_plate.price == 0 and page.top_plate.main, "the practice's plate leads, and names no price: %s" % page.top_plate.word)
-	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学到 13 级" and page.one_plate.price == art.price and not page.one_plate.main, "学一级 beside it, with the level's price: %d" % page.one_plate.price)
-	_check(page.name_text.text == "柳家拳 12 级 · 自练最高与基本拳脚同级" and art.top >= 20 and page.top_plate.cost_text == "不花潜能" and page.top_plate.time_text == "约 %d 游戏分钟" % art.offer.minutes(), "said under the tiles: %s / %s" % [page.name_text.text, page.top_plate.time_text])
-	_check(TestTeachPage.to_top(page, &"liuh-ken") and not page.progress.running(), "练到 20 级, done at once with no show asked for")
+	_check(TestTeachPage.shows(page, page.top_plate) and page.top_plate.word == "自练到 20 级" and page.top_plate.price == 0 and page.top_plate.main, "the practice's plate leads, and names no price: %s" % page.top_plate.word)
+	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "跟师父学到 13 级" and page.one_plate.price == art.price and not page.one_plate.main, "the next level by lesson, with its price: %d" % page.one_plate.price)
+	_check(page.name_text.text == "柳家拳 12 级 · 自练最高与基本拳脚同级（20 级）" and art.top >= 20 and page.top_plate.cost_text == "不花潜能" and page.top_plate.time_text == "约 %d 游戏分钟" % art.offer.minutes(), "said under the tiles: %s / %s" % [page.name_text.text, page.top_plate.time_text])
+	_check(TestTeachPage.to_top(page, &"liuh-ken") and not page.progress.running(), "自练到 20 级, done at once with no show asked for")
 	_check(_state.skills.raw_level(&"liuh-ken") == 20 and _state.progression.potential_spent == 0 and RestRules.rested(_state), "practised to 20, no potential spent, rested after it")
 	_check(page.result != null and page.result.rises == ({&"liuh-ken": 8} as Dictionary[StringName, int]) and page.result_text.text.begins_with("柳家拳到了 20 级 · 过了"), "the page says what it came to: %s" % page.result_text.text)
 	var practised: Array[String] = ColoredLine.texts(_session.martial_arts().last_lines)
@@ -910,23 +910,23 @@ func _test_art_plates(tree: SceneTree) -> void:
 	# As high as its basic skill: practice has no more to give, a lesson has.
 	art = TestTeachPage.choose(page, &"liuh-ken")
 	_check(art.offer == null and art.lesson and art.mark == TeachBoard.Mark.RISES and art.no_practice == "练习越不过基本拳脚：基本拳脚先往上，它才练得动", "at 基本拳脚's level: no practice, and why: %s" % art.no_practice)
-	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.main and not page.top_plate.visible and page._asides == [art.no_practice], "学一级 alone, the reason beside it: %s" % [page._asides])
+	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.main and not page.top_plate.visible and page._asides == [art.no_practice], "only a lesson, with the reason beside it: %s" % [page._asides])
 	var price: int = art.price
-	_check(TestTeachPage.learn_level(page, &"liuh-ken") and _state.skills.raw_level(&"liuh-ken") == 21 and _state.progression.potential_spent == price, "学一级: 21 for the %d on the plate (%d spent)" % [price, _state.progression.potential_spent])
+	_check(TestTeachPage.learn_level(page, &"liuh-ken") and _state.skills.raw_level(&"liuh-ken") == 21 and _state.progression.potential_spent == price, "level 21 for the %d on the plate (%d spent)" % [price, _state.progression.potential_spent])
 	# Lessons in the basic skill leave the art behind it: its tile offers the practice again.
 	_state.skills.set_raw_level(&"unarmed", 24) # TEST-ONLY
 	_state.skills.set_learned_progress(&"unarmed", 0) # TEST-ONLY
 	art = TestTeachPage.choose(page, &"liuh-ken")
-	_check(art.offer != null and art.offer.ceiling == 24 and page.top_plate.word == "练到 24 级" and page.top_plate.main, "基本拳脚 24: 练到 24 级 again: %s" % page.top_plate.word)
+	_check(art.offer != null and art.offer.ceiling == 24 and page.top_plate.word == "自练到 24 级" and page.top_plate.main, "基本拳脚 24: 自练到 24 级 again: %s" % page.top_plate.word)
 	# Short of a level's price the lesson's plate is dark; the practice beside it is not.
 	_state.progression.potential = _state.progression.potential_spent + 1 # TEST-ONLY: one point left
 	art = TestTeachPage.choose(page, &"liuh-ken")
-	_check(art.mark == TeachBoard.Mark.RISES and not art.paid and art.short == art.price - 1 and page.one_plate.visible and page.one_plate.disabled and TestTeachPage.shows(page, page.top_plate), "one point: 学一级 dark (%d short), 练到 24 级 as before" % art.short)
+	_check(art.mark == TeachBoard.Mark.RISES and not art.paid and art.short == art.price - 1 and page.one_plate.visible and page.one_plate.disabled and TestTeachPage.shows(page, page.top_plate), "one point: lesson dark (%d short), 自练到 24 级 as before" % art.short)
 	_check(not TestTeachPage.learn_level(page, &"liuh-ken") and _state.skills.raw_level(&"liuh-ken") == 21, "and a press on the dark plate does nothing")
 	# Why the dark one is dark is said under the two (beside them stands the lit one's 「不花潜能」).
 	await tree.process_frame
 	await tree.process_frame
-	var missing: String = "学到 22 级 · 潜能差 %d" % art.short
+	var missing: String = "跟师父学到 22 级 · 潜能差 %d" % art.short
 	var said: PackedStringArray = TestTeachPage.zone_lines(page)
 	_check(page._below == missing and (said.has(missing) or page.grid.tiles[&"liuh-ken"].tooltip_text.contains(missing)) and page.top_plate.cost_text == "不花潜能", "under the two plates, why the dark one is dark: %s (hover %s)" % [said, page.grid.tiles[&"liuh-ken"].tooltip_text])
 	_state.progression.potential = 300 # TEST-ONLY
@@ -958,9 +958,9 @@ func _practise(target: int) -> PlayerTrainingRun:
 	return run
 
 
-## The page's plates for a basic skill (请教一页 二, 计划 4.2): 「学一级 ◇N」 takes the level for the
-## N it shows; 「学到 M 级 ◇K」 goes as far as the skill does now and the potential pays, for the K
-## it shows. Nothing is asked twice, the run ends rested, and every word of it is translated.
+## The page's plates for a basic skill (请教一页 二, 计划 4.2): each names its goal and total price,
+## one for the next level and one as far as the skill and potential allow. Nothing is asked twice,
+## the run ends rested, and every word of it is translated.
 func _test_plates(tree: SceneTree) -> void:
 	_ready_for(&"sword", 12, 300)
 	_school.interact()
@@ -968,13 +968,13 @@ func _test_plates(tree: SceneTree) -> void:
 	var page: TeacherPanel = _school.ui
 	var tile: TeachBoard.Tile = TestTeachPage.choose(page, &"sword")
 	_check(tile != null and tile.mark == TeachBoard.Mark.RISES and tile.lesson and tile.paid and tile.price > 0 and _state.progression.potential_spent == 0, "pointed at: nothing spent, a level costs %d" % (tile.price if tile != null else -1))
-	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学到 13 级" and page.one_plate.price == tile.price and page.one_plate.main, "学一级 with its price: %d" % page.one_plate.price)
+	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学到 13 级" and page.one_plate.price == tile.price and page.one_plate.main, "学到 13 级 with its price: %d" % page.one_plate.price)
 	var far: LearnEstimate = page.board.to_top(tile)
 	_check(far != null and far.level < tile.top and page.name_text.text == "基本剑法 12 级 · 这次能学到 %d 级" % far.level, "the actual affordable target: %s" % page.name_text.text)
 	_check(far != null and far.exact and far.level > 13 and TestTeachPage.shows(page, page.top_plate) and page.top_plate.word == "学到 %d 级" % far.level and page.top_plate.price == far.lessons and not page.top_plate.main, "学到 %d 级 with its price: %s ◇%d" % [far.level if far != null else -1, page.top_plate.word, page.top_plate.price])
 	# DECISIONS「请教的价钱是准的」「只学整级」: the number on the plate is the number spent.
 	var price: int = tile.price
-	_check(TestTeachPage.learn_level(page, &"sword") and not page.progress.running() and _state.skills.raw_level(&"sword") == 13, "学一级: done at once with no show asked for")
+	_check(TestTeachPage.learn_level(page, &"sword") and not page.progress.running() and _state.skills.raw_level(&"sword") == 13, "学到 13 级: done at once with no show asked for")
 	_check(_state.progression.potential_spent == price and _state.skills.learned_progress(&"sword") < 14 * 14 and RestRules.rested(_state), "what the plate said is what was spent, and the run ends rested: %d on the plate, %d spent" % [price, _state.progression.potential_spent])
 	_check(page.result != null and page.result.rises == ({&"sword": 1} as Dictionary[StringName, int]) and page.result_text.text.begins_with("基本剑法到了 13 级 · 花 %d 潜能 · 过了" % price) and page.picked.is_empty(), "the page says what it came to: %s" % page.result_text.text)
 	_check(page.grid.tiles[&"sword"].rose == 1 and page.grid.tiles[&"sword"].has_focus(), "a red tag on the tile, the focus back on it")
