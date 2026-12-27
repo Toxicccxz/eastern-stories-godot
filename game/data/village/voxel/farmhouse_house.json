@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rural", "wear": 0.32},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -12,10 +13,11 @@
     "floor_wear": {"floor_wood": "be8859", "floor_yard": "997349"}
   },
   "light": {
-    "ambient": ["c8dac9", "8d9fc3"],
-    "ambient_energy": [0.51, 0.39],
-    "sun": ["fff1c9", "abbddd"],
-    "sun_energy": [0.71, 0.27],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["c6ddd2", "8eabc6"],
+    "ambient_energy": [0.581, 0.452],
+    "sun": ["fff1c8", "a6c9e2"],
+    "sun_energy": [0.653, 0.244],
     "sun_angle": {"day": [-43, -39], "night": [-51, 44]},
     "window_glow": 1.03,
     "lamp_glow": 1.06,

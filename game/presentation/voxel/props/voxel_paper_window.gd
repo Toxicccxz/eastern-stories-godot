@@ -52,6 +52,8 @@ static func draw(s: Shapes, root: Node3D, air: VoxelAmbience, width: float) -> v
 		_quad(sheet, 3+j, at, Vector3.RIGHT*size, Vector3.UP*size)
 	var material := ShaderMaterial.new()
 	material.shader = PAPER
+	if s.interior_finish != null:
+		material.set_shader_parameter("soft_light", true)
 	material.set_shader_parameter("phase", rng.randf_range(0.0,TAU))
 	if air != null:
 		air.carry(material)

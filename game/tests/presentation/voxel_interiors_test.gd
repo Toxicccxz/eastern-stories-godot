@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Mill = preload("res://presentation/voxel/props/voxel_grain_mill.gd")
+const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
+const PaperWindow = preload("res://presentation/voxel/props/voxel_paper_window.gd")
 const Work = preload("res://tests/runtime/snow_work_income_test.gd")
 const Still = preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing = preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -40,6 +42,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				worn = true
 				break
 	_check(worn,"travel through the inn polishes the planks underfoot")
+	_check_inn_finish(view, true)
 	var petals := view.geometry.find_child("Windfall",true,false) as MeshInstance3D
 	var wind := petals.material_override as ShaderMaterial if petals!=null else null
 	_check(wind!=null and Vector2(wind.get_shader_parameter("walker")).is_equal_approx(inn.player_body.global_position/VoxelMapGeometry.UNIT),"petals follow the walker in map space after a camera turn")
@@ -51,6 +54,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var landing := MapPlaces.enter(session,&"snow.inn_2f",&"snow.inn_2f.stairs_arrival")
 	await _frames(tree,4)
 	var upper := landing.get_node("MapView") as WorldVoxelView
+	_check_inn_finish(upper, false)
 	_check(upper.geometry.find_children("BedDrapes","MeshInstance3D",true,false).size()==4,"four canopies follow the upstairs beds")
 	_check(upper.geometry.ambience.walker_materials.is_empty(),"the corridor has no petals from downstairs")
 	var furnishings := Existing.new()
@@ -202,6 +206,57 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree,2)
 	_check(tree.root.get_camera_3d()==null and tree.root.msaa_3d==initial_msaa,"leaving the world restores the viewport's camera and MSAA")
 	return {"assertions":assertions,"failures":failures}
+
+## Both floors use the same three shaders. The downstairs finish belongs to its
+## materials and must not follow the player upstairs through a shared resource.
+func _check_inn_finish(view: WorldVoxelView, enabled: bool) -> void:
+	var finish := view.geometry.shapes.interior_finish
+	var place := String(view.map.map_id())
+	_check((finish != null) == enabled, "%s: only the hall has a finish" % place)
+	var materials: Dictionary[Shader, ShaderMaterial] = {}
+	for mesh: MeshInstance3D in view.geometry.find_children("*", "MeshInstance3D", true, false):
+		var mat := mesh.material_override as ShaderMaterial
+		if mat != null and mat.shader in [VoxelGround.PLANKS, Textiles.WOVEN, PaperWindow.PAPER]:
+			materials[mat.shader] = mat
+	_check(materials.size() == 3, "%s: the original boards, woven cloth and paper windows" % place)
+	if materials.size() != 3 or (finish != null) != enabled:
+		return
+	_check((materials[PaperWindow.PAPER].get_shader_parameter("soft_light") == true) == enabled,
+		"%s: the paper softens the window light only downstairs" % place)
+	for shader: Shader in [VoxelGround.PLANKS, Textiles.WOVEN]:
+		var mat: ShaderMaterial = materials[shader]
+		var mask: Variant = mat.get_shader_parameter("finish_contact_map")
+		var wear: Variant = mat.get_shader_parameter("interior_wear")
+		if enabled:
+			_check(mask == finish.contact and mat.get_shader_parameter("finish_contact_rect") == finish.bounds
+				and wear is float and wear > 0.0 and is_equal_approx(wear, view.layout["finish"]["wear"]),
+				"%s: the hall's boards and rugs share contact and wear" % shader.resource_path)
+		else:
+			_check(mask == null and (wear == null or wear < 0.0), "%s: no wear or contact upstairs" % shader.resource_path)
+	if not enabled:
+		return
+	_check(finish.style == "warm" and finish.contact != null, "the inn's warm finish has a contact field")
+	if finish.contact == null:
+		return
+	var image := finish.contact.get_image()
+	var area := finish.bounds
+	var sample := func(at: Vector2) -> Color:
+		var uv := (at / VoxelMapGeometry.UNIT - Vector2(area.x, area.y)) * Vector2(area.z, area.w)
+		return image.get_pixelv(Vector2i(uv * Vector2(image.get_size())))
+	var aisle: Color = sample.call(view.map.player_body.global_position)
+	_check(is_zero_approx(aisle.r) and is_zero_approx(aisle.g), "no contact in the open aisle beside the waiter")
+	for table: Dictionary in view.geometry.life._tables:
+		var under: Color = sample.call(Vector2(table["at"][0], table["at"][1]))
+		_check(under.r > 0.9, "the table at %s shelters the floor" % str(table["at"]))
+	var cells := view.geometry.terrain_cells
+	var wall := false
+	for cell: Vector2i in cells:
+		if cells[cell] in VoxelMapGeometry.WALLS:
+			var edge: Color = sample.call(Vector2(cell))
+			wall = edge.g > 0.9
+			break
+	_check(wall, "the wall channel follows the inn's actual wall cells")
+
 
 func _check_mill(view: WorldVoxelView) -> void:
 	var mill := view.geometry.find_child("RunningMill",true,false) as Mill

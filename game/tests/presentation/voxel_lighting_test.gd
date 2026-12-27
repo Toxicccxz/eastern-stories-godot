@@ -96,6 +96,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_lamp_light_limit(tree)
 	_check_frames(tree)
 	_check_cloud(tree)
+	_check_finishes(tree)
 	_check_far_haze(tree)
 	# The headless dummy renderer returns identity for every MultiMesh transform.
 	# Check generated mesh bounds/volume in the native windowed rendering pass.
@@ -337,6 +338,71 @@ func _check_cloud(tree: SceneTree) -> void:
 	fogged.set_frame("night",true)
 	_check(is_zero_approx(fogged.environment.fog_density) and fogged.environment.fog_height<0.0,"none by night, and no height fog unless written")
 	misty.free()
+
+## A cloudy sky softens the window onto the tiles. The brazier beside it
+## follows the hour alone. Reuse the same lighting as when changing maps.
+func _check_finishes(tree: SceneTree) -> void:
+	var light := VoxelLighting.new()
+	for finish: Dictionary in [{"style": "clear"}, {}]:
+		var world := Node3D.new()
+		tree.root.add_child(world)
+		var window := SpotLight3D.new()
+		window.light_energy = 1.2
+		window.set_meta("night_energy", 0.1)
+		world.add_child(window)
+		var fire := OmniLight3D.new()
+		fire.light_color = Color("ff8c34")
+		fire.light_energy = 1.0
+		fire.light_specular = 0.7
+		fire.set_meta("night_energy", 2.0)
+		world.add_child(fire)
+		light.build(world, VoxelOcclusion.new(), true, {"bloom": {"intensity": 0.52}}, finish)
+		light.set_frame("day", true)
+		light.set_cloud_level(0, true)
+		var sun := light.sun.light_energy
+		var clear := window.light_energy
+		if finish.is_empty():
+			light.set_cloud_level(4, true)
+			_check(is_equal_approx(clear, 1.2) and is_equal_approx(window.light_energy, clear)
+				and is_equal_approx(fire.light_energy, 1.0) and is_equal_approx(fire.light_specular, 0.7)
+				and is_equal_approx(light.sun.shadow_blur, 1.0), "the next room without a finish keeps its original lights in any weather")
+		else:
+			_check(is_equal_approx(clear, 1.2 * 0.855) and is_equal_approx(light.sun.shadow_blur, 1.70)
+				and is_equal_approx(light.sun.light_specular, 0.225) and is_equal_approx(fire.light_specular, 0.108)
+				and not light.environment.glow_enabled, "清爽 keeps the window shadow soft and the fire matte by day")
+			light.set_cloud_level(2)
+			light.advance(VoxelLighting.CLOUD_FADE_SECONDS * 0.5, Vector3.ZERO)
+			var midway := window.light_energy
+			light.advance(VoxelLighting.CLOUD_FADE_SECONDS * 0.5, Vector3.ZERO)
+			_check(clear > midway and midway > window.light_energy and is_equal_approx(window.light_energy, 1.2 * 0.654)
+				and is_zero_approx(light.cloud) and is_equal_approx(light.sun.light_energy, sun)
+				and is_equal_approx(fire.light_energy, 0.48), "clouds fade the window light alone indoors")
+			light.set_frame("night")
+			light.advance(VoxelLighting.FRAME_FADE_SECONDS * 0.5, Vector3.ZERO)
+			_check(is_equal_approx(fire.light_energy, 1.5 * lerpf(0.48, 0.775, 0.5)), "the lamp's strength follows the same blend as the hour")
+			light.advance(VoxelLighting.FRAME_FADE_SECONDS * 0.5, Vector3.ZERO)
+			_check(light.environment.glow_enabled and is_equal_approx(fire.light_energy, 2.0 * 0.775)
+				and fire.light_color.is_equal_approx(Color("ff8c34")), "at night the original fire colour comes through")
+			light.halo = false
+			_check(not light.environment.glow_enabled and is_equal_approx(fire.light_energy, 2.0 * 0.775),
+				"switching off the halo leaves the source alone")
+			light.halo = true
+		light.release()
+		world.free()
+
+	var yard := Node3D.new()
+	tree.root.add_child(yard)
+	light.build(yard, VoxelOcclusion.new(), false, {
+		"sun_energy": [1.0, 0.3], "areas": [{"rect": [32, 0, 320, 320], "fade": 64, "sun_energy": [0.6, 0.2]}]
+	}, {"style": "rough"})
+	light.set_frame("day", true)
+	light.advance(0.1, VoxelMapGeometry.point(Vector2(64, 160)))
+	_check(is_equal_approx(light.sun.light_energy, 0.8) and is_equal_approx(light.sun.shadow_blur, 1.46),
+		"粗粝 keeps the halfway light on the way into a shaded yard")
+	light.set_cloud_level(4, true)
+	_check(is_equal_approx(light.sun.light_energy, 0.8 * 0.4) and is_equal_approx(light.sun.shadow_blur, 3.5),
+		"the original overcast still softens the local sunlight")
+	yard.free()
 
 ## What no light reaches (":haze": far hills in the mist, the ground far below a balcony, drawn
 ## unshaded) darkens by night as the land does and in the night's own colour, or it stands pale

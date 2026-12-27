@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.04},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 17.7,
@@ -83,8 +84,9 @@
     }
   },
   "light": {
-    "ambient": ["a1b4cd", "7978ad"], "ambient_energy": [0.39, 0.36],
-    "sun": ["ffe1ae", "b4b9ef"], "sun_energy": [0.32, 0.16],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["b4c8d3", "8a97be"], "ambient_energy": [0.432, 0.367],
+    "sun": ["ffeac4", "b2c1ee"], "sun_energy": [0.36, 0.182],
     "sun_angle": {"dawn": [-28, 122], "day": [-47, 150], "dusk": [-24, -138], "night": [-52, -109], "midnight": [-44, -158]},
     "window_glow": 0.57, "lamp_glow": 1.03,
     "carried": {"color": "ffc877", "range": 4.83, "day": 0.18, "night": 0.61}
@@ -98,7 +100,7 @@
   },
   "props": [
     {"kind": "runner", "at": [-8, -171], "size": [112, 74], "cloth": "781c1a", "border": "c58e48", "motif": "a13b20", "weave": "waves", "elevation": 0.081, "note": "a short tab of silk at the foot of the seven steps"},
-    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 149], "height": 4.9, "rotation": 194, "soft": true, "rays": 6, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.033, 0.007], "note": "the high doors open on the bright court"},
+    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 149], "height": 4.9, "rotation": 194, "soft": true, "rays": 0, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.033, 0.007], "note": "the high doors open on the bright court"},
     {"kind": "window", "at": [-446, -145], "rotation": 90, "size": [125, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "glow", "at": [-426, -141], "color": "b9cbe9", "height": 3.06, "range": 6.84, "day": 0.58, "night": 0.46},
     {"kind": "window", "at": [-446, 91], "rotation": 90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},

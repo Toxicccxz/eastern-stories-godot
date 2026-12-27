@@ -79,6 +79,8 @@ var _low_walls: Node3D
 var ground: VoxelGround
 ## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
 var wet: VoxelWetGround
+var finish: VoxelMapFinish
+var _finish_config: Dictionary
 ## DECISIONS「地图外面」: the land far below and the mist at the map's foot.
 var outside: VoxelOutside
 ## The lowest thing the map shows under itself (a pit's floor, a prop set down by `elevation`).
@@ -209,6 +211,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.spatial_batching = true
 	shapes.settle_for_map = true
 	indoor = layout.get("indoor", false)
+	_finish_config = layout.get("finish", {})
+	if not _finish_config.is_empty():
+		finish = VoxelMapFinish.new(map, _finish_config)
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -307,8 +312,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	set_meta("flat",true)
 	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
-		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
+		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)), float(_finish_config.get("wet_shine", 1.0)))
 		shapes.ground_material = wet.material
+	elif finish != null:
+		# Bind the same surface with wetness fixed at zero under a roof.
+		var dry := ShaderMaterial.new()
+		dry.shader = VoxelWetGround.GROUND
+		shapes.ground_material = dry
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -470,10 +480,14 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.batches.clear()
 	if foliage != null:
 		foliage.finish()
+		if finish != null and foliage.material != null:
+			finish.apply(foliage.material)
 		await breathe()
 	if leaf_fall != null:
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	if outside != null:
+		if finish != null and _finish_config["style"] != "clear":
+			outside.soften()
 		outside.lower(lowest)
 	set_view_side(false)
 	sync_passages(map)
@@ -607,7 +621,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		cliffs.remember(cells)
 	for cell: Vector2i in _excavated:
 		cells.erase(cell)
-	water = VoxelWater.new(water_config)
+	water = VoxelWater.new(water_config, float(_finish_config.get("water_shine", 1.0)))
 	waterside.water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
@@ -661,6 +675,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			cells.erase(cell)
 	var step: int = 0
 	terrain_cells = cells
+	if finish != null:
+		var surface := shapes.ground_material as ShaderMaterial
+		finish.apply_ground(surface)
+		if indoor or not finish.bounds.is_empty():
+			var contacts := VoxelInteriorFinish.new(_finish_config, map.get_node_or_null("Furnishings"), cells, WALLS, UNIT)
+			contacts.bind_contact(surface)
+			if indoor:
+				shapes.interior_finish = contacts
 	if indoor and not ground_styles.has("blocked"):
 		for floor_kind: String in ["floor_wood","floor_shop"]:
 			if ground_styles.get(floor_kind,{}).get("style","")=="slabs":

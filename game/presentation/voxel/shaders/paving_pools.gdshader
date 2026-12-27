@@ -5,6 +5,7 @@ render_mode unshaded, blend_mix, depth_draw_never, fog_disabled;
 uniform sampler2D under_colour : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D under_depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float falling = 0.0;
+uniform float wet_shine = 1.0;
 
 // Individual impacts disturb the reflected scene only while drops fall.
 vec2 ripple(vec2 p) {
@@ -42,5 +43,5 @@ void fragment() {
 	vec2 uv = SCREEN_UV + disturbance / VIEWPORT_SIZE;
 	vec4 reflection = planar_reflection(uv, VERTEX.z, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, 32, 1.0);
 	ALBEDO = reflection.rgb;
-	ALPHA = 0.74 * amount * reflection.a;
+	ALPHA = 0.74 * amount * reflection.a * wet_shine;
 }

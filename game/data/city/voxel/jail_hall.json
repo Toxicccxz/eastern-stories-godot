@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.73},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 16.4,
@@ -17,9 +18,10 @@
     {"rect": [-440, -278, 428, 271], "style": "brick", "colors": ["555252", "62584e", "4f4c4b", "5c5854", "4c4b4c"], "mortar": "352f2e", "capstones": ["353033", "322929", "403a37"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-29, -46], "day": [-43, -35], "dusk": [-23, 61], "night": [-42, 55]},
-    "sun": ["dee7f6", "a4bded"], "sun_energy": [0.69, 0.33],
-    "ambient": ["bfc6d9", "889bbf"], "ambient_energy": [0.61, 0.5],
+    "sun": ["e2e4e2", "9bb7dd"], "sun_energy": [0.485, 0.229],
+    "ambient": ["bcc4c8", "7f9bb8"], "ambient_energy": [0.525, 0.428],
     "lamp_glow": 1.17, "window_glow": 1.12,
     "carried": {"color": "ffddb0", "range": 4.8, "attenuation": 1.28, "day": 0.03, "night": 0.63}
   },

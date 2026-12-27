@@ -181,6 +181,24 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 	_check(int(banyan.get("aerial_roots", 0)) >= 10 and banyan.get("occludes", false) and pillars >= 4,
 		"the great banyan in the square, its roots grown into posts like a pavilion's, each on its own blocked cell (field0.c)")
 	_check(stone_carts == 2, "station0.c: 空地上停著几辆载满石料的车")
+	var finish := view.geometry.finish
+	var ground := view.geometry.wet.material
+	_check(finish != null and ground.get_shader_parameter("map_style") == VoxelMapFinish.STYLES.find("rural")
+		and ground.get_shader_parameter("district_style") == VoxelMapFinish.STYLES.find("rough"),
+		"the village stays rural around the rough quarry and cart yards")
+	if finish != null:
+		var yards: Array[StringName] = [&"green.field1", &"green.station0", &"green.station1"]
+		var districts: Variant = ground.get_shader_parameter("district_boxes")
+		_check(districts is PackedVector4Array and ground.get_shader_parameter("district_count") == yards.size()
+			and districts.slice(0, yards.size()) == finish.bounds, "all three working areas reach the ground material")
+		for id: StringName in yards:
+			var rect := MapPlaces.zone_rect(map, id)
+			var centre := VoxelMapGeometry.point(rect.get_center())
+			var half := VoxelMapGeometry.point(rect.size * 0.5)
+			_check(Vector4(centre.x, centre.z, half.x, half.z) in finish.bounds, "%s follows its physical yard" % id)
+		var wear: Variant = ground.get_shader_parameter("surface_wear")
+		_check(wear is Vector2 and wear.y > wear.x and wear.is_equal_approx(Vector2(finish.wear, finish.local_wear)),
+			"the stone workers' ground takes more wear than the village square")
 	var crown := view.geometry.find_child("BanyanCrown", true, false) as MeshInstance3D
 	_check(crown != null and view.geometry.woods.pillar_tops.size() == pillars,
 		"the crown is supported by the actual posts, irrespective of furnishing order")

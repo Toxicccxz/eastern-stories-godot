@@ -116,7 +116,10 @@ void fragment() {
 	float dusk = rapids > 0.0 ? 0.008 : 0.06;
 	water = mix(water, sunset.rgb, min(1.0, sunset_amount * (dusk + 1.26 * ember)));
 	vec3 flash = mix(glint.rgb, sunset.rgb * vec3(1.15, 0.70, 0.56), min(1.0, sunset_amount * 1.68));
-	water = mix(water, foam.rgb, COLOR.a * smoothstep(0.24, 0.85, roll));
+	// Keep the breaking wave's coverage for refraction and the bank reflection.
+	bool matte = water_shine < 1.0;
+	bool soft_surf = matte && surf > 0.0;
+	water = mix(water, foam.rgb, (soft_surf ? 0.53 : 1.0) * COLOR.a * smoothstep(0.24, 0.85, roll));
 	float froth = 0.0;
 	if (rapids > 0.0) {
 		vec2 ripple = current(p, shoal, chop) * rapids;
@@ -141,7 +144,7 @@ void fragment() {
 			0.57 * fold * smoothstep(0.45, 0.88, lace) * smoothstep(0.3, 0.72, glass));
 		froth = clamp(froth + COLOR.a * lace, 0.0, 1.0);
 		water *= 0.88 + 0.20 * wave + 0.27 * drift_line;
-		water = mix(water, foam.rgb, froth);
+		water = mix(water, foam.rgb, soft_surf ? froth * 0.214 : froth);
 		sheen += (0.09 + 1.55 * thin) * fold * smoothstep(0.36, 0.84, glass);
 	}
 	vec3 albedo;
@@ -156,13 +159,15 @@ void fragment() {
 		vec2 offset = (mat3(VIEW_MATRIX) * vec3(slope.x, 0.0, slope.y)).xy;
 		vec2 uv = SCREEN_UV + offset * vec2(64.0, 128.0) / VIEWPORT_SIZE;
 		vec4 reflected = planar_reflection(uv, VERTEX.z, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, 16, 2.0);
-		float weight = reflected.a * (1.0 - smoothstep(3.6, 6.0, UV.x)) * 0.64 * (1.0 - froth);
+		float weight = reflected.a * (1.0 - smoothstep(3.6, 6.0, UV.x)) * 0.64 * (1.0 - froth) * water_shine;
 		albedo *= 1.0 - weight;
 		light = mix(light, reflected.rgb * tint.rgb, weight);
 	}
 	ALBEDO = albedo;
-	EMISSION = light + flash * sparkle * sheen * mix(1.35, 0.21, night);
-	EMISSION += froth * mix(foam.rgb * 0.13, vec3(0.016, 0.17, 0.24), night);
+	float gleam = matte ? mix(0.348, 0.086, night) : mix(1.35, 0.21, night);
+	vec3 night_foam = soft_surf ? vec3(0.008, 0.048, 0.073) : vec3(0.016, 0.17, 0.24);
+	EMISSION = light + flash * sparkle * sheen * gleam;
+	EMISSION += froth * mix(foam.rgb * (soft_surf ? 0.039 : 0.13), night_foam, night);
 	if (moon.z > 0.0 && night > 0.0) {
 		// Resolve wavelets along the current horizon on either camera side.
 		vec2 q = (mat3(VIEW_MATRIX) * vec3(p.x - moon.x, 0.0, p.y - moon.y)).xy / moon.z;
@@ -176,9 +181,9 @@ void fragment() {
 		float crest = smoothstep(0.31, 0.71, roll * 0.43 + shard * 0.47 + 0.21 * sin(phase - t));
 		float face = (1.0 - smoothstep(0.56, 1.14, length(q))) * (0.04 + 0.94 * crest);
 		float trail = exp(-dot(q * q, vec2(1.4, 0.085))) * (0.05 + thin * 0.63) * (0.4 + crest);
-		EMISSION += night * night * (vec3(0.85, 0.85, 0.74) * (face + trail) + vec3(0.07, 0.17, 0.28) * exp(-length(q)));
+		EMISSION += night * night * (vec3(0.85, 0.85, 0.74) * (face + trail) * (matte ? 0.62 : 1.0) + vec3(0.07, 0.17, 0.28) * exp(-length(q)));
 	}
 	ALPHA = 1.0;
-	ROUGHNESS = 0.23;
-	SPECULAR = 0.52;
+	ROUGHNESS = matte ? 0.59 : 0.23;
+	SPECULAR = matte ? 0.18 : 0.52;
 }

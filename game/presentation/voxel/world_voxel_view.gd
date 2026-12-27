@@ -50,6 +50,7 @@ var geometry: VoxelMapGeometry
 var occlusion := VoxelOcclusion.new()
 var layout: Dictionary
 var lighting := VoxelLighting.new()
+var _tone: VoxelSceneTone
 ## A frame held for a suite or a kit (set_frame()); "" follows the 昼夜 setting and the DayClock.
 var held_frame: String = ""
 ## The hour the light shows instead of the clock's (minutes into the day; < 0: the clock's): the
@@ -285,6 +286,8 @@ func _process(delta: float) -> void:
 	_update_occlusion()
 	_sync_light()
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
+	if _tone != null:
+		_tone.sync(lighting, camera, _stage_blend)
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
 	geometry.water.set_breeze(wind, lighting.amount)
@@ -420,6 +423,7 @@ func _build() -> void:
 	# The screen goes dark first: the first long piece of work comes after a frame of it.
 	await geometry.breathe(true)
 	await geometry.make(map,layout)
+	occlusion.finish = geometry.finish
 	geometry.set_view_side(_cutaway_left)
 	camera = Camera3D.new()
 	# This camera is already smoothed in _process; engine physics interpolation would
@@ -505,7 +509,10 @@ func _build() -> void:
 		occlusion.share_show(geometry.foliage.material)
 	await geometry.breathe()
 	var indoor: bool = layout.get("indoor",false)
-	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
+	lighting.build(world, occlusion, indoor, VoxelLighting.merge_profile(_region_light(indoor), layout.get("light", {})), layout.get("finish", {}))
+	if geometry.finish != null and layout["finish"]["style"] != "clear":
+		_tone = VoxelSceneTone.new(geometry.finish, indoor and not layout.get("courtyard", false), float(layout["finish"].get("haze_scale", 1.0)))
+		add_child(_tone)
 	_sync_light(true)
 	if layout.has("canopy_light"):
 		_canopy = CanopyLight.new()
@@ -602,6 +609,9 @@ func release_world() -> void:
 		glints.queue_free()
 	glints = null
 	occlusion = VoxelOcclusion.new()
+	if _tone != null:
+		_tone.queue_free()
+		_tone = null
 	lighting.release()
 	# The next build makes a new sun (four splits by default): 画质 is applied to it again.
 	_quality_applied = -1
@@ -666,6 +676,8 @@ func _sync_light(immediate: bool = false) -> void:
 		lighting.set_cloud_level(map.session.sky_level(),immediate)
 	else:
 		lighting.set_cloud_level(0,immediate)
+	if immediate and _tone != null:
+		_tone.sync(lighting, camera, _stage_blend)
 
 func _activate() -> void:
 	# 主线场面: what is true as the map is shown happened before the player's eyes were here.
@@ -681,6 +693,8 @@ func _activate() -> void:
 	get_viewport().msaa_3d = GraphicsQuality.msaa()
 	(map.player_body.get_node("Camera2D") as Camera2D).enabled = false
 	world.visible = true
+	if _tone != null:
+		_tone.show()
 	camera.current = true
 	_target = VoxelMapGeometry.point(map.player_body.global_position,0.7)
 	_active = true
@@ -702,6 +716,8 @@ func _deactivate() -> void:
 	map.modulate = _old_modulate
 	map.player_body.movement_basis = Transform2D.IDENTITY
 	world.visible = false
+	if _tone != null:
+		_tone.hide()
 	if is_instance_valid(staging_show):
 		staging_show.silence()
 	# Leaving by a passage removes the map: its camera has left the tree before this

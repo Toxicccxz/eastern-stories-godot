@@ -18,6 +18,8 @@ void vertex() {
 	VERTEX = crown_sway(MODEL_MATRIX, VERTEX);
 }
 
+#include "leaf_colour.gdshaderinc"
+
 void fragment() {
 	ALBEDO = tint.rgb * (vertex_tint ? COLOR.rgb : vec3(1.0));
 	EMISSION = emission_tint.rgb * (night_only ? night_amount : 1.0);
@@ -25,4 +27,13 @@ void fragment() {
 	ROUGHNESS = surface_roughness;
 	METALLIC = surface_metallic;
 	SPECULAR = 0.25;
+	if (map_style != 0) {
+		ALBEDO = leaf_colour(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+		SPECULAR = mix(0.102, 0.223, surface_metallic);
+		ROUGHNESS = max(ROUGHNESS, 0.84 - 0.37 * surface_metallic);
+		if (abs(surface_roughness - 0.32) < 0.01) {
+			ROUGHNESS = 0.445;
+			SPECULAR = 0.226;
+		}
+	}
 }

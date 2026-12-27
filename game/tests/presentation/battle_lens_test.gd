@@ -196,6 +196,7 @@ func _setting_down() -> void:
 ## The show's space on a bare VoxelOcclusion: what is before it, what is lent and put back.
 func _show_space(tree: SceneTree) -> void:
 	var occlusion := VoxelOcclusion.new()
+	occlusion.finish = VoxelMapFinish.new(null, {"style": "rural", "wear": 0.4})
 	var to_eye := Vector3(0, 0.5, 1).normalized()
 	_check(not occlusion.before_show(Vector3.ZERO, to_eye) and not occlusion.figure_before_show(Vector3.ZERO, to_eye, Vector3.RIGHT) and not occlusion.lending(), "no show: nothing is before it, nothing lent")
 	occlusion.lend(24.0)
@@ -276,6 +277,7 @@ func _show_space(tree: SceneTree) -> void:
 	var window := pane.material_override as ShaderMaterial
 	_check(window != null and bool(window.get_shader_parameter("night_only")) and (window.get_shader_parameter("emission_tint") as Color).is_equal_approx(Color(1.0, 0.8, 0.4) * VoxelLighting.WINDOW_ENERGY), "a pane that glows by night alone: its glow at full night, whatever the hour has set its energy to")
 	var leaves := crown.material_override as ShaderMaterial
+	_check(leaves != null and leaves.get_shader_parameter("map_style") == occlusion.finish.style, "a borrowed crown still wears the landscape's colours")
 	_check(stirring is ShaderMaterial and (stirring as ShaderMaterial).shader == VoxelOcclusion.PLAIN and leaves != null and leaves != stirring and leaves.shader == VoxelOcclusion.SHADER and is_equal_approx(float(leaves.get_shader_parameter("sway")), 1.0), "a crown that stirs gives way too (asked to stir twice or once), stirring still")
 	for kept: Array in [[behind, "behind the show"], [aside, "off to the side"], [low, "lying low"], [beyond, "beyond the reach"], [ground, "the ground's own"]]:
 		_check((kept[0] as MeshInstance3D).material_override is StandardMaterial3D, "%s: left as it is" % kept[1])
@@ -291,10 +293,16 @@ func _show_space(tree: SceneTree) -> void:
 	var figure := Node3D.new()
 	root.add_child(figure)
 	var limb: MeshInstance3D = _box(figure, Vector3(0, 1.0, 2.0))
+	var wall := Node3D.new()
+	root.add_child(wall)
+	var board := _box(wall, Vector3(1.0, 1.0, 2.0))
+	board.material_override = limb.material_override
+	occlusion.register(wall)
 	# (What it carries that takes no light, a lantern's flame, keeps its own material.)
 	var flame: MeshInstance3D = _box(figure, Vector3(0.3, 1.0, 2.0))
 	(flame.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	occlusion.lend_figure(figure)
+	_check(limb.material_override != board.material_override and (limb.material_override as ShaderMaterial).get_shader_parameter("map_style") == null, "a passerby keeps their own colours even with the same base material as a wall")
 	_check(occlusion.figure_lent(figure) and limb.material_override is ShaderMaterial and flame.material_override is StandardMaterial3D and flame.get_child_count() == 0, "one standing by wears it too, but for what takes no light")
 	occlusion.return_figure(figure)
 	_check(not occlusion.figure_lent(figure) and limb.material_override is StandardMaterial3D and limb.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and is as before once put back")

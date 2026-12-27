@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.738},
   "indoor": true,
   "cutaway_rooms": true,
   "detailed_people": true,
@@ -19,12 +20,12 @@
   "light": {
     "sky": ["122237", "122237"],
     "carried": {"color": "cef5fc", "range": 4.9, "attenuation": 1.35, "day": 0.5, "night": 0.5},
-    "ambient": ["84a9d1", "84a9d1"],
-    "ambient_energy": [0.58, 0.58],
-    "sun": ["7fdde9", "7fdde9"],
+    "ambient": ["82a7cc", "82a7cc"],
+    "ambient_energy": [0.49, 0.49],
+    "sun": ["82d6e5", "82d6e5"],
     "sun_angle": {"night": [-34, -68]},
-    "sun_energy": [0.46, 0.46],
-    "bloom": {"intensity": 0.79, "strength": 1.2, "threshold": 0.59, "bloom": 0.03},
+    "sun_energy": [0.395, 0.395],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "note": "相当冷清"
   },
   "life": {

@@ -150,6 +150,23 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		water += 1 if view.geometry.water.looks[cell]["kind"] == "water" else 0
 	_check(water > 1500, "玉螺湖 takes a great part of the map: %d cells" % water)
 	_check(TerrainProbe.blocks_at(map, Vector2(384, 1500)) and TerrainProbe.blocks_at(map, Vector2(476, 1136)), "the lake blocks, in its bays too")
+	var finish := view.geometry.finish
+	var surface := view.geometry.wet.material
+	_check(finish != null and surface.get_shader_parameter("map_style") == VoxelMapFinish.STYLES.find("rural")
+		and surface.get_shader_parameter("district_style") == VoxelMapFinish.STYLES.find("clear"),
+		"the clear finish is local to the shore in the rural village")
+	if finish != null:
+		var shore := MapPlaces.zone_rect(map, &"village.lakeside")
+		var centre := VoxelMapGeometry.point(shore.get_center())
+		var half := VoxelMapGeometry.point(shore.size * 0.5)
+		var districts: Variant = surface.get_shader_parameter("district_boxes")
+		_check(districts is PackedVector4Array and surface.get_shader_parameter("district_count") == 1
+			and districts.slice(0, 1) == finish.bounds
+			and finish.bounds == PackedVector4Array([Vector4(centre.x, centre.z, half.x, half.z)]),
+			"the clear finish fits the physical landing and leaves the rice field alone")
+		var wear: Variant = surface.get_shader_parameter("surface_wear")
+		_check(wear is Vector2 and wear.y < wear.x and wear.is_equal_approx(Vector2(finish.wear, finish.local_wear)),
+			"the landing is less worn than the village paths")
 	# 稻田, 瓜地, 大沟.
 	_check(String(view.geometry._ground_style(Vector2(600, 1880), "grass").get("style", "")) == "paddy", "field.c: the field's ground is rice")
 	_check(cells.get(Vector2i(1192, 1304), "") == "shallow_water" and TerrainProbe.blocks_at(map, Vector2(1192, 1304)), "road7.c: 一条大沟, water in it, and no way over")

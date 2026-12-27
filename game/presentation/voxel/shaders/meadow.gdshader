@@ -49,6 +49,8 @@ void vertex() {
 	world_vertex = world + displacement;
 }
 
+#include "leaf_colour.gdshaderinc"
+
 void fragment() {
 	// A tuft in front of a fight's stage gives way with the ground it grows on.
 	if (show_reveal(world_vertex, INV_VIEW_MATRIX[2].xyz) >= 0.75) {
@@ -62,4 +64,8 @@ void fragment() {
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.12;
+	if (map_style != 0) {
+		ALBEDO = leaf_colour(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+		SPECULAR = 0.051;
+	}
 }

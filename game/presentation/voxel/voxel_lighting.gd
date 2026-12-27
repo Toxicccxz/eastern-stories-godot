@@ -55,6 +55,22 @@ const CLOUD_SHADOW_SPEED: float = 0.045
 ## grey-teal sky and ambient, a white sun. A region's own keeps its tint (美术规划 §2).
 const OVERCAST_DEFAULT: Dictionary[String, String] = {"sky": "8e9aa0", "ambient": "9aa6ac", "sun": "d8dde0"}
 
+## Shadow softness in clear air and the day/night strength of warm fixtures.
+## Each region and light area keeps its own sky, sun, colour and exposure.
+const FINISHES: Dictionary[String, Dictionary] = {
+	"clear": {"blur": 1.70, "warm": Vector2(0.48, 0.775)},
+	"ash": {"blur": 2.15, "warm": Vector2(0.35, 0.792)},
+	"warm": {"blur": 1.87, "warm": Vector2(0.365, 0.886)},
+	"rough": {"blur": 1.46, "warm": Vector2(0.40, 0.80)},
+	"rural": {"blur": 1.96, "warm": Vector2(0.425, 0.895)},
+}
+var _sun_blur: float = 1.0
+var _window_emission: float = 1.0
+var _lamp_scales: Dictionary[Light3D, Vector2] = {}
+var _has_window_light: bool = false
+var _window_cloud: float = 0.0
+var _window_target: float = 0.0
+
 var environment: Environment
 var sun: DirectionalLight3D
 var occlusion: VoxelOcclusion
@@ -144,7 +160,7 @@ var phases: Array[DayPhaseDefinition] = []
 ## Resolved frame maps by area and key (cleared with the profile).
 var _resolved: Dictionary[String, Dictionary] = {}
 
-func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dictionary = {}) -> void:
+func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dictionary = {}, finish: Dictionary = {}) -> void:
 	indoor = interior
 	profile = settings
 	_resolved.clear()
@@ -211,7 +227,32 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 		carried.set_meta("night_energy",float(lamp.get("night",1.2)))
 		world.add_child(carried)
 		lamps.append(carried)
+	_finish_lights(finish)
 	_apply()
+
+## Keep each source's original colour, reach, flicker and authored energies.
+## Lightning and other self-lit effects have already left the lamp list.
+func _finish_lights(finish: Dictionary) -> void:
+	var style: Dictionary = FINISHES.get(String(finish.get("style", "")), {})
+	if style.is_empty():
+		return
+	_sun_blur = style["blur"]
+	_window_emission = 0.91
+	sun.light_specular = 0.225
+	for lamp: Light3D in lamps:
+		lamp.light_specular = 0.108
+		if finish.has("lamp_scale"):
+			# A fixed storm or perpetual night can keep the balance between all its lights.
+			_lamp_scales[lamp] = Vector2.ONE * float(finish["lamp_scale"])
+		elif lamp == carried:
+			_lamp_scales[lamp] = Vector2.ONE * 0.81
+		elif lamp is SpotLight3D:
+			# VoxelFixtures._window_light shines through an open or paper window.
+			_has_window_light = true
+			_lamp_scales[lamp] = Vector2(0.855, 0.654)
+		else:
+			var tint := lamp.light_color
+			_lamp_scales[lamp] = style["warm"] if tint.r > tint.b + 0.1 and tint.r > tint.g else Vector2.ONE * 0.897
 
 ## Lets go of a freed world's nodes and materials (WorldVoxelView.release_world()); the
 ## phases and the frame weights stay, so the next build() lights the same hour the same way.
@@ -221,6 +262,12 @@ func release() -> void:
 	occlusion = null
 	carried = null
 	lamps.clear()
+	_lamp_scales.clear()
+	_sun_blur = 1.0
+	_window_emission = 1.0
+	_has_window_light = false
+	_window_cloud = 0.0
+	_window_target = 0.0
 	casting.clear()
 	_shadows_ranked = false
 	_shadows_settled = false
@@ -251,9 +298,16 @@ func set_night(enabled: bool, immediate: bool = false) -> void:
 	set_frame("night" if enabled else "day", immediate)
 
 ## The cloud's level (SkyState, 0 .. 4): the light greys and dims toward it over
-## CLOUD_FADE_SECONDS, at once when `immediate`. Indoors nothing changes.
+## CLOUD_FADE_SECONDS, at once when `immediate`. Indoors only the incoming
+## light through a window follows the sky, reaching its softest at level 2.
 func set_cloud_level(level: int, immediate: bool = false) -> void:
-	var index: int = 0 if indoor else clampi(level, 0, CLOUD_AMOUNTS.size() - 1)
+	var index := clampi(level, 0, CLOUD_AMOUNTS.size() - 1)
+	if _has_window_light:
+		_window_target = minf(1.0, CLOUD_AMOUNTS[index] / CLOUD_AMOUNTS[2])
+		if immediate:
+			_window_cloud = _window_target
+	if indoor:
+		index = 0
 	_cloud_target = CLOUD_AMOUNTS[index]
 	_shadow_target = CLOUD_SHADOWS[index]
 	if immediate:
@@ -361,6 +415,9 @@ func advance(delta: float, player: Vector3) -> void:
 		if not is_equal_approx(weights[name],goal):
 			weights[name] = move_toward(weights[name],goal,step)
 			changed = true
+	if not is_equal_approx(_window_cloud, _window_target):
+		_window_cloud = move_toward(_window_cloud, _window_target, delta / CLOUD_FADE_SECONDS)
+		changed = true
 	if not indoor:
 		var cloud_step: float = delta/CLOUD_FADE_SECONDS
 		if not is_equal_approx(cloud,_cloud_target):
@@ -512,6 +569,9 @@ func _unlimited_energy(lamp: Light3D, blend: float) -> float:
 	var fade: float = 1.0
 	if not indoor:
 		fade = 1.0-smoothstep(LAMP_FADE_BEGIN,LAMP_FADE_END,_planar_distance(lamp))
+	if _lamp_scales.has(lamp):
+		var scale: Vector2 = _lamp_scales[lamp]
+		fade *= lerpf(scale.x, scale.y, _window_cloud if lamp is SpotLight3D else blend)
 	return lerpf(float(lamp.get_meta("day_energy")),float(lamp.get_meta("night_energy"))*float(profile.get("lamp_glow",1.0)),blend)*fade
 
 func _planar_distance(lamp: Light3D) -> float:
@@ -554,7 +614,7 @@ func _apply() -> void:
 	var ambient_energy: float = _ambient_energy(shares)
 	var sun_color: Color = _sun_color(shares)
 	var sun_energy: float = _sun_energy(shares)
-	var blur: float = 1.0
+	var blur: float = _sun_blur
 	if not indoor and cloud > 0.0:
 		# Under cloud (DECISIONS「天气」): the sky and the ambient go toward the region's
 		# overcast tint, the sun whitens, weakens and casts a softer shadow; the ambient comes
@@ -574,7 +634,7 @@ func _apply() -> void:
 		ambient_energy *= 1.0+0.12*cloud
 		sun_color = sun_color.lerp(over_sun,cloud*0.6)
 		sun_energy *= 1.0-0.6*cloud
-		blur = 1.0+2.5*cloud
+		blur = lerpf(_sun_blur, 3.5, cloud)
 	if not indoor and _shadow > 0.0:
 		sun_energy *= 1.0-_shadow*cloud_shadow_at(_player,_clock)
 	environment.background_color = sky_color
@@ -596,7 +656,7 @@ func _apply() -> void:
 	environment.tonemap_white = lerpf(_white, float(_source("white").get("white", _white)), _area_mix)
 	sun.rotation_degrees = angle
 	_apply_lamps(amount)
-	var window_glow: float = float(profile.get("window_glow",1.0))
+	var window_glow: float = float(profile.get("window_glow",1.0)) * _window_emission
 	for mat: StandardMaterial3D in windows:
 		mat.emission_energy_multiplier = amount*WINDOW_ENERGY*window_glow
 	_apply_bloom()
