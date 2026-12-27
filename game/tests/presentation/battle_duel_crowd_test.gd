@@ -19,9 +19,9 @@ const FOURTH: StringName = &"fourth"
 const TAGS: Array[StringName] = [&"quick", &"heavy", &"feint", &"guard", &"plain"]
 const STEP: float = 1.0/60.0
 ## Every shape a beast of the game has, about as big as they come.
-const SHAPES: Array[String] = ["dog", "big dog", "rat", "tiger", "snake", "small snake", "crawler", "leech", "flyer", "dragon"]
-## What the beasts' own moves say, and what strikes.
-const SAID: Dictionary[String, StringName] = {"": &"jaws", "$N扑上来张嘴往$n的$l狠狠地一咬": &"jaws", "$N举起爪子往$n的$l抓了过来": &"paw", "$N后腿往$n的$l一蹬": &"hoof", "$N往$n的$l一啄": &"jaws"}
+const SHAPES: Array[String] = ["dog", "big dog", "rat", "tiger", "snake", "small snake", "crawler", "leech", "flyer", "butterfly", "dragon"]
+## What a beast's own move is called, and what strikes ("": one of no such move).
+const STRIKES_WITH: Dictionary[StringName, StringName] = {&"": &"jaws", &"bite": &"jaws", &"claw": &"paw", &"hoof": &"hoof", &"poke": &"jaws"}
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -87,6 +87,11 @@ func _told_aside() -> void:
 	check(_aside([_blow(THIRD, YOU), _blow(ME, FOURTH)], free) == null, "the player's own blow never comes before its turn")
 	check(_aside([first, BattleNarrationLine.new("x"), theirs], free) == null, "nothing past a line about nobody")
 	check(_aside([first, _blow(THIRD, FOURTH).with_special_blow()], free) == null and _aside([first, BattleNarrationLine.new("x").with_special(THIRD, "「封」")], free) == null, "no special")
+	# Words go with the blow they lead up to; a spell has its aim as a blow its target.
+	var says: BattleNarrationLine = BattleNarrationLine.new("x").with_beat(1, THIRD)
+	check(_aside([first, says, theirs], free) == says and _aside([first, says, _blow(THIRD, YOU)], free) == null and _aside([first, says, _blow(THIRD, ME)], free) == null, "the words before a blow: only when the blow may be told")
+	check(_aside([first, says, theirs], func(line: BattleNarrationLine) -> bool: return line == theirs) == null, "nor while its blow would wait")
+	check(_aside([first, BattleNarrationLine.new("x").with_art(THIRD, &"cast/netherbolt", FOURTH), _blow(&"fifth", FOURTH)], free) == null, "not before the spell at the same one")
 	check(BattlePresentationController.line_aside([first, theirs] as Array[BattleNarrationLine], ME, first, free) == null, "nor past the line a choice stands on")
 
 
@@ -122,8 +127,23 @@ func _from_afar() -> void:
 		_guard(you, "blade")
 		var take: BattleDuelTake = _take(me, you, apart, &"quick", "", Outcome.PARRY, true, true)
 		check(take.run_up > 0.05 and take.run_up < 0.45, "%.1f away: it runs up (%.2f s)" % [apart, take.run_up])
-		check(is_equal_approx(BattleDuelTake.lands_in(me, &"quick", true, false, BattleDuelTake.run_for(Vector3.ZERO, Vector3(0, 0, 1), apart), 1.0), take.meets), "%.1f away: how long that takes is known before" % apart)
+		check(is_equal_approx(BattleDuelTake.lands_in(me, &"quick", "", true, false, BattleDuelTake.run_for(Vector3.ZERO, Vector3(0, 0, 1), apart), 1.0), take.meets), "%.1f away: how long that takes is known before" % apart)
 		_see_out(take, "%.1f away" % apart, 0.03, 0.55)
+		# Wound up already: it comes up all the same.
+		_guard(me, "sword")
+		_guard(you, "blade")
+		take = _take(me, you, apart, &"heavy", "", Outcome.PARRY, true, false, true)
+		check(take.sets_off > 0.05 and is_equal_approx(take.sets_off, take.run_up) and take.step > apart - 2.2, "%.1f away, wound up: it runs up (%.2f s)" % [apart, take.sets_off])
+		take.me.show(take.sets_off, Vector3.INF)
+		check(take.me.figure.position.distance_to(take.there) < 1.6, "%.1f away, wound up: near by the time it strikes (%.2f)" % [apart, take.me.figure.position.distance_to(take.there)])
+		take.me.show(0.0, Vector3.INF)
+		_see_out(take, "%.1f away, wound up" % apart, 0.03, 0.55)
+		# What is thrown goes there itself.
+		_guard(me, "throwing")
+		_guard(you, "blade")
+		take = _take(me, you, apart, &"quick", "", Outcome.HIT, true, true)
+		check(take.run_up == 0.0 and take.released > 0.0 and take.meets > take.released, "%.1f away, thrown: from where it stands" % apart)
+		take.advance(5.0)
 	you.get_parent_node_3d().position = Vector3(0, 0, 2.6)
 
 
@@ -141,14 +161,31 @@ func _beast_fights(shape: String) -> void:
 		for outcome: int in [Outcome.HIT, Outcome.PARRY, Outcome.DODGE]:
 			_guard(me, "sword")
 			_see_out(_take(me, beast, 2.6, tag, "", outcome), "a sword against a %s, %s, %s" % [shape, tag, ["dodged", "parried", "landed"][outcome]], 0.13)
-	for words: String in SAID:
+	for verb: StringName in STRIKES_WITH:
+		var words: String = "" if verb.is_empty() else BeastCombatActionDefinitions.action(verb).legacy_action_text
 		for outcome: int in [Outcome.HIT, Outcome.PARRY, Outcome.DODGE]:
 			for tag: StringName in [&"quick", &"heavy"]:
 				_guard(me, "sword")
 				var take: BattleDuelTake = BattleDuelTake.of(beast, me, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, -1), 2.6, tag, words, outcome, false, 1.0, 0.0)
-				check(take.with == SAID[words], "a %s, %s: with its %s (%s)" % [shape, words, SAID[words], take.with])
-				_see_out(take, "a %s, %s, %s, %s" % [shape, tag, words, ["dodged", "parried", "landed"][outcome]], 0.13)
+				check(take.with == STRIKES_WITH[verb], "a %s, %s: with its %s (%s)" % [shape, verb, STRIKES_WITH[verb], take.with])
+				_see_out(take, "a %s, %s, %s, %s" % [shape, tag, verb, ["dodged", "parried", "landed"][outcome]], 0.13)
+	# Taken hold of and let go: no jerk of the head.
 	beast.leave_fight(0.0)
+	if beast.has_method("_process"):
+		beast.call("_process", 0.0)
+	var crown: Vector3 = beast.part_at(&"crown")
+	beast.show_fight(VoxelBeastPose.named(&"rest"))
+	check(beast.part_at(&"crown").distance_to(crown) < 0.001, "a %s: at rest in a fight as out of it (%.3f)" % [shape, beast.part_at(&"crown").distance_to(crown)])
+	# Wound up from the middle of being thrown back: from where it is.
+	beast.show_fight(VoxelBeastPose.named(&"thrown"))
+	beast.rotation.x = VoxelBeastPose.named(&"thrown").pitch if beast.stands_on() > 0.0 else 0.0
+	beast.position.y = absf(sin(beast.rotation.x))*beast.stands_on()
+	var stood: Vector3 = beast.position
+	var winds: BattleDuelTake.Part = BattleDuelTake.wound(&"b", beast, Vector3.ZERO, Vector3(0, 0, -1), 0.3, BeastCombatActionDefinitions.action(&"claw").legacy_action_text)
+	winds.show(0.0, Vector3.INF)
+	check(beast.position.distance_to(stood) < 0.001, "a %s: wound up from where it is (%.3f)" % [shape, beast.position.distance_to(stood)])
+	beast.leave_fight(0.0)
+	beast.transform = Transform3D(Basis.from_euler(Vector3(0, PI, 0)).scaled(size), Vector3.ZERO)
 	check(beast.fight == null and beast.scale.is_equal_approx(size) and beast.position.is_zero_approx() and is_zero_approx(beast.rotation.x), "a %s: as it was (%s, %s)" % [shape, beast.scale, beast.position])
 	for segment: Node3D in beast.get("_segments") if beast.get("_segments") != null else []:
 		check(shape == "leech" or is_zero_approx(segment.rotation.x), "a %s: lying flat again" % shape)
@@ -161,6 +198,7 @@ func _see_out(take: BattleDuelTake, what: String, near: float, most: float = 0.4
 	var gap: float = -1.0
 	var jump: float = 0.0
 	var tail: float = 0.0
+	var body: float = 0.0
 	var was: Array[Vector3] = [take.me.figure.position, take.you.figure.position]
 	var home: Vector3 = take.home
 	while take.me.at < 4.0 and not take.over():
@@ -168,6 +206,7 @@ func _see_out(take: BattleDuelTake, what: String, near: float, most: float = 0.4
 			# (The very moment, between two frames.)
 			take.advance(take.meets - take.me.at)
 			gap = _off(take)
+			body = _from_breast(take)
 			tail = _tail(take.me.figure)
 		take.advance(STEP)
 		for side: int in 2:
@@ -176,7 +215,9 @@ func _see_out(take: BattleDuelTake, what: String, near: float, most: float = 0.4
 				jump = maxf(jump, part.figure.position.distance_to(was[side]))
 			was[side] = part.figure.position
 	if take.outcome != Outcome.DODGE:
-		check(gap < near, "%s: they meet (%.3f off)" % [what, gap])
+		check(gap >= 0.0 and gap < near, "%s: they meet (%.3f off)" % [what, gap])
+	if take.outcome == Outcome.HIT:
+		check(body < 0.5*maxf(1.0, take.you.figure.scale.x), "%s: on the one it lands on (%.2f from its breast)" % [what, body])
 	check(jump < most, "%s: nobody is moved in a frame (%.2f)" % [what, jump])
 	check(tail < 0.2, "%s: its hinder part on the ground (%.2f up)" % [what, tail])
 	check(take.over() and take.me.figure.position.distance_to(home) < 0.001 and take.you.figure.position.distance_to(take.thrown if take.outcome == Outcome.HIT else take.theirs) < 0.001, "%s: both back where they stand (%s, %s)" % [what, take.me.figure.position, take.you.figure.position])
@@ -189,6 +230,12 @@ func _off(take: BattleDuelTake) -> float:
 	else:
 		off = take.me.person.limb(take.with, take.share_on, take.in_units)[1].distance_to(take.meeting)
 	return maxf(off, take._parried_at().distance_to(take.meeting)) if take.outcome == Outcome.PARRY else off
+
+
+## How far to the side and before the struck one's breast the point is.
+func _from_breast(take: BattleDuelTake) -> float:
+	var breast: Vector3 = take.you.person.breast(Vector3(0.0, 1.0, 0.17)) if take.you.person != null else (take.you.figure as VoxelBeast).part_at(&"breast")
+	return Vector2(take.meeting.x - breast.x, take.meeting.z - breast.z).length()
 
 
 ## How high the end of a long body is over the ground (0: no long body).
@@ -205,7 +252,7 @@ func _two_pairs(tree: SceneTree) -> void:
 	_show.begin(_view)
 	_show.settle(_four())
 	await tree.create_timer(0.5).timeout
-	check(not _show.dueling() and [ME, YOU, THIRD, FOURTH].all(func(id: StringName) -> bool: return _model(id).fight_pose == BattleDuelTake.guard_of(_model(id))), "four in it: each on its weapon's guard")
+	check(not _show._duel and [ME, YOU, THIRD, FOURTH].all(func(id: StringName) -> bool: return _model(id).fight_pose == BattleDuelTake.guard_of(_model(id))), "four in it: each on its weapon's guard")
 	var landed: Array[StringName] = []
 	var heard: Callable = func(line: BattleNarrationLine, _a: Vector2, _b: Vector2, _c: float) -> void: landed.append(line.actor_id)
 	_show.contact.connect(heard)
@@ -249,15 +296,17 @@ func _struck_by_two(tree: SceneTree) -> void:
 		var was: Vector3 = _model(YOU).position
 		var jump: float = 0.0
 		var gap: float = -1.0
+		var in_time: bool = false
 		waited = 0
 		while not _show._takes.is_empty() and waited < 240:
 			waited += 1
 			await tree.process_frame
 			jump = maxf(jump, _model(YOU).position.distance_to(was))
 			was = _model(YOU).position
+			in_time = in_time or (not take.you.waits and take.me.at < take.meets)
 			if gap < 0.0 and take.me.at >= take.meets:
 				gap = _off(take)
-		check(not take.you.waits and not first.you.gone or first.over(), "%s: then it is in the second" % what)
+		check(in_time, "%s: it is in the second before that lands" % what)
 		if outcome == Outcome.PARRY:
 			check(gap < 0.3, "%s: and stops it (%.2f off a frame after)" % [what, gap])
 		check(jump < 0.45, "%s: it is not moved in a frame (%.2f)" % [what, jump])
@@ -282,7 +331,7 @@ func _beast_in_a_fight(tree: SceneTree) -> void:
 		_show.settle([[ME, &"beast", false, "sword"], [&"beast", ME, false, ""]])
 		await tree.create_timer(0.4).timeout
 		var landed: Array[bool] = [false]
-		_show.play_line(_blow(&"beast", ME, Outcome.HIT).with_way("$N扑上来张嘴往$n的$l狠狠地一咬"))
+		_show.play_line(_blow(&"beast", ME, Outcome.HIT).with_way(BeastCombatActionDefinitions.action(&"bite").legacy_action_text))
 		_show.at_landing(func() -> void: landed[0] = true)
 		check(_show._takes.size() == 1 and _view.led.has(&"beast"), "a %s: its bite is an exchange" % shape)
 		await tree.create_timer(1.6).timeout
@@ -292,13 +341,23 @@ func _beast_in_a_fight(tree: SceneTree) -> void:
 		_show.end()
 		await tree.create_timer(0.6).timeout
 		check(beast.scale.is_equal_approx(size) and beast.position.length() < 0.01 and beast.fight == null and _view.led.is_empty(), "a %s: the fight over, its own size (%s of %s), where it was, let go" % [shape, beast.scale, size])
+		# Cut short with its claw drawn back: let go too.
+		_view.actors[&"beast"] = actor
+		_show.begin(_view)
+		_show.settle([[ME, &"beast", false, "sword"], [&"beast", ME, false, ""]])
+		_show.windup(&"beast", BeastCombatActionDefinitions.action(&"claw").legacy_action_text)
+		await tree.create_timer(1.2).timeout
+		check(beast.fight != null and _show._solos.is_empty(), "a %s: its claw drawn back" % shape)
+		_show.end()
+		await tree.create_timer(0.5).timeout
+		check(beast.fight == null and _view.led.is_empty(), "a %s: the fight cut short, it stands free" % shape)
 		_view.actors.erase(&"beast")
 		actor.free()
 
 
 ## A beast as the map's view makes it.
 func _beast(shape: String, actor: Node3D) -> VoxelBeast:
-	var size: float = {"big dog": 1.35, "rat": 0.55, "snake": 2.3, "crawler": 1.4, "leech": 1.9, "flyer": 0.5, "dragon": 2.94}.get(shape, 1.0)
+	var size: float = {"big dog": 1.35, "rat": 0.55, "snake": 2.3, "crawler": 1.4, "leech": 1.9, "flyer": 0.5, "butterfly": 1.6, "dragon": 2.94}.get(shape, 1.0)
 	var beast: VoxelBeast
 	match shape:
 		"dog", "big dog", "rat":
@@ -319,7 +378,8 @@ func _beast(shape: String, actor: Node3D) -> VoxelBeast:
 			beast = crawler
 		_:
 			var flyer := Flyer.new()
-			flyer.hover = 1.6
+			flyer.swallowtail = shape == "butterfly"
+			flyer.hover = 0.81 if flyer.swallowtail else 1.6
 			beast = flyer
 	beast.scale = Vector3.ONE*size
 	beast.set_meta("size", beast.scale.x)
@@ -330,8 +390,8 @@ func _beast(shape: String, actor: Node3D) -> VoxelBeast:
 	return beast
 
 
-func _take(me: Node3D, you: Node3D, apart: float, tag: StringName, words: String, outcome: int, crowd: bool = false, brief: bool = false) -> BattleDuelTake:
-	return BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), apart, tag, words, outcome, false, 1.0, 0.0, crowd, brief)
+func _take(me: Node3D, you: Node3D, apart: float, tag: StringName, words: String, outcome: int, crowd: bool = false, brief: bool = false, drawn: bool = false) -> BattleDuelTake:
+	return BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), apart, tag, words, outcome, drawn, 1.0, 0.0, crowd, brief)
 
 
 func _four(both_at: StringName = &"") -> Array:

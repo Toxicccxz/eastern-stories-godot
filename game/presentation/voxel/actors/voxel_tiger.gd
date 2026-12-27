@@ -170,7 +170,7 @@ func _take_pose() -> void:
 ## Over how it stands: the neck, the forelegs and the haunches as the fight has them.
 func _fight_pose(p: VoxelBeastPose) -> void:
 	_head.position += Vector3(0,0.02,0.2)*p.head
-	_head.rotation = Vector3(0.05+p.nod-p.gape*0.2,0,0)
+	_head.rotation = _head.rotation.lerp(Vector3(0.05+p.nod-p.gape*0.2,0,0),p.still)
 	for i: int in _legs.size():
 		var front := i%2==0
 		var swing := -p.fore*1.05 if front else p.hind*0.95

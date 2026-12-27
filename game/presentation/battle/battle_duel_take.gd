@@ -116,7 +116,7 @@ class Part:
 		return keys.back()[2]
 
 	func over() -> bool:
-		return gone or (not waits and at >= length())
+		return gone or not here() or (not waits and at >= length())
 
 	## Its figure is still there to be moved.
 	func here() -> bool:
@@ -174,6 +174,10 @@ class Part:
 		if is_instance_valid(person):
 			person.poised = false
 			person.aim = Vector3.INF
+
+	## Where it stands now.
+	func feet() -> Vector3:
+		return figure.position
 
 	## Its guard; how it stands now; the cut a blow of it is; how long each part of that takes.
 	func guard() -> RefCounted:
@@ -393,8 +397,9 @@ static func wound(id: StringName, figure: Node3D, p_home: Vector3, way: Vector3,
 	part.id = id
 	if part.person == null:
 		part.turn_to(way, seconds*0.5)
-	part.add(0.0, part.now(), figure.position)
-	part.add(seconds*0.75, part.pose(String(part.cut(BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard"))), figure.position.move_toward(p_home - way*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
+	var feet: Vector3 = part.feet()
+	part.add(0.0, part.now(), feet)
+	part.add(seconds*0.75, part.pose(String(part.cut(BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard"))), feet.move_toward(p_home - way*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
 	part.hold(seconds)
 	return part
 
@@ -438,7 +443,7 @@ static func of(striker: Node3D, struck: Node3D, p_home: Vector3, p_theirs: Vecto
 	take.tempo = take.me.tempo(template, is_brief)
 	take.joins = busy
 	take.you.waits = busy > 0.0
-	if crowd:
+	if crowd and String(take.cut.get("with", "")) != "thrown":
 		take.run_up = run_for(striker.position - p_home, way, apart)*p_scale
 	take._lay_out(apart, take.heavy and is_wound, stop)
 	return take
@@ -449,13 +454,15 @@ static func run_for(off: Vector3, way: Vector3, apart: float) -> float:
 	return maxf(0.0, apart - off.dot(way) - NEAR_BY)/RUN_UP
 
 
-## How long a blow of `figure` takes to land, at the least (`run`: run_for()).
-static func lands_in(figure: Node3D, template: StringName, is_brief: bool, drawn: bool, run: float, p_scale: float) -> float:
+## How long a blow of `figure` takes to land, at the least (`words`: the move's own text; `run`: run_for()).
+static func lands_in(figure: Node3D, template: StringName, words: String, is_brief: bool, drawn: bool, run: float, p_scale: float) -> float:
 	var part: Part = BattleBeastPart.new() if figure is VoxelBeast else Part.new()
 	var own: Dictionary = part.tempo(template, is_brief)
 	var long: float = float(own.get("strike", 0.0))
-	if not (drawn and template == BattleSceneShow.TEMPLATE_HEAVY):
+	# (What is thrown goes that way itself.)
+	if not figure is Person or String(cut_of(figure as Person, template, words).get("with", "")) != "thrown":
 		long += run
+	if not (drawn and template == BattleSceneShow.TEMPLATE_HEAVY):
 		for key: String in ["draw", "hang", "half", "pull"]:
 			long += float(own.get(key, 0.0))
 	return long*p_scale
@@ -485,9 +492,8 @@ func _lay_out(apart: float, drawn: bool, stop: float) -> void:
 	for part: Part in [me, you]:
 		if part.person != null and not part.waits:
 			part.person.poised = true
-	var until: float = beat("strike")
+	var until: float = beat("strike") + run_up
 	if not drawn:
-		until += run_up
 		for key: String in ["draw", "hang", "half", "pull"]:
 			until += beat(key)
 	met_at = theirs if you.waits else you.figure.position.move_toward(theirs, speed*maxf(0.0, until - 0.04*scale))
@@ -545,10 +551,12 @@ func _comes(apart: float, drawn: bool, meet: VoxelFightPose) -> float:
 		enter = maxf(enter, 1.0 - LUNGE/step)
 	meet = _bent(meet)
 	me.add(0.0, _now(striker), striker.position)
-	var t: float = 0.0
-	if not drawn:
-		t = beat("draw") + run_up
-		var starts: Vector3 = home + direction*(step*enter - (DRAWN_HEAVY if heavy else DRAWN))
+	var t: float = run_up
+	var starts: Vector3 = home + direction*(step*enter - (DRAWN_HEAVY if heavy else DRAWN))
+	if drawn and run_up > 0.0:
+		me.add(t, wind, starts, &"io", 0.0, striker.position.distance_to(starts)*BOUND)
+	elif not drawn:
+		t += beat("draw")
 		if run_up > 0.0:
 			me.add(t, wind, starts, &"io", 0.0, striker.position.distance_to(starts)*BOUND)
 		else:
@@ -815,6 +823,14 @@ func advance(delta: float) -> void:
 	me.show(me.at, meeting)
 	while not events.is_empty() and float(events[0][0]) <= me.at:
 		(events.pop_front()[1] as Callable).call()
+
+
+## `what` is called at `when`.
+func then(when: float, what: Callable) -> void:
+	var index: int = events.size()
+	while index > 0 and float(events[index - 1][0]) > when:
+		index -= 1
+	events.insert(index, [when, what])
 
 
 func part_of(id: StringName) -> Part:

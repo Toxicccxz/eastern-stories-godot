@@ -325,11 +325,6 @@ func _in_take(id: StringName) -> bool:
 	return false
 
 
-## Whether two people the exchanges know are alone in the fight now.
-func dueling() -> bool:
-	return _duel
-
-
 ## Whether an exchange is on now.
 func exchanging() -> bool:
 	return not _takes.is_empty()
@@ -356,7 +351,7 @@ func _lands_in(next: BattleNarrationLine, mine: bool) -> float:
 	if next.in_special or me == null or you == null or not _exchanges(me) or not _exchanges(you):
 		return 0.0
 	var way: Vector3 = _between(next.actor_id, me, next.target_id, you)
-	return BattleDuelTake.lands_in(me, template_of(next.tag), not mine, _wound_up.has(next.actor_id), BattleDuelTake.run_for(me.position - _stand(next.actor_id), way.normalized(), way.length()), _scale())
+	return BattleDuelTake.lands_in(me, template_of(next.tag), next.way, not mine, _wound_up.has(next.actor_id), BattleDuelTake.run_for(me.position - _stand(next.actor_id), way.normalized(), way.length()), _scale())
 
 
 ## The show's pace against the one the exchanges are written for.
@@ -375,13 +370,14 @@ func _held_until(take: BattleDuelTake, next: BattleNarrationLine, lead: float) -
 		return take.free_at if next.has_blow else take.parts_at
 	if next.cue == BattleNarrationLine.CUE_STAGGER or next.cue == BattleNarrationLine.CUE_EXPOSED:
 		return take.parts_at if take.heavy and take.part_of(next.actor_id) != null else 0.0
-	if not next.has_blow and not next.is_special:
+	if not next.has_blow and not next.is_special and next.art.is_empty():
 		return 0.0
 	if take.me.id == next.actor_id:
 		return take.free_at
 	if take.you.id == next.actor_id:
 		return take.parts_at + ANSWERS_AFTER
-	return take.parts_at - lead if take.part_of(next.target_id) != null else 0.0
+	# (A spell has its aim, not a blow's target.)
+	return take.parts_at - lead if take.part_of(next.target_id if next.has_blow else next.art_target) != null else 0.0
 
 
 ## Whether what `line` tells of (失衡, 露空) is seen now: its blow's exchange is still on, and the two have
@@ -490,12 +486,12 @@ func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: V
 	if heavy and not wound and not brief:
 		_charge(me, take.sets_off, _colour_of(line.actor_id, CHARGE_MOTE))
 		_gather(line.actor_id, me, take.sets_off)
-	take.events.append([take.sets_off, _take_sets_off.bind(line, me, take, heavy)])
+	take.then(take.sets_off, _take_sets_off.bind(line, me, take, heavy))
 	if take.released >= 0.0:
-		take.events.append([take.released, _take_throws.bind(line, me, take, take.meeting)])
-	take.events.append([take.meets, _tell_meeting.bind(line, you, direction, take, stop, fatal)])
+		take.then(take.released, _take_throws.bind(line, me, take, take.meeting))
+	take.then(take.meets, _tell_meeting.bind(line, you, direction, take, stop, fatal))
 	if take.pressed:
-		take.events.append([take.parts_at, _take_parts.bind(me, you, direction, take)])
+		take.then(take.parts_at, _take_parts.bind(me, you, direction, take))
 	if fatal:
 		_approach(line, true, take.meets)
 	set_process(true)
@@ -507,7 +503,8 @@ func _drop(take: BattleDuelTake, stands: bool = true) -> void:
 	take.events.clear()
 	_takes.erase(take)
 	for part: BattleDuelTake.Part in [take.me, take.you]:
-		if not part.gone:
+		# (One that waits is in another yet.)
+		if not part.gone and not part.waits:
 			part.let_go()
 			if stands:
 				_on_guard(part.figure)
@@ -550,7 +547,7 @@ func _take_sets_off(line: BattleNarrationLine, striker: Variant, take: BattleDue
 		# Not over the figure itself: seen once it has left the place.
 		var left_behind: Node3D = _effects.back()
 		left_behind.visible = false
-		take.events.push_front([take.sets_off + (take.meets - take.sets_off) * 0.4, _unveil.bind(left_behind)])
+		take.then(take.sets_off + (take.meets - take.sets_off) * 0.4, _unveil.bind(left_behind))
 	var fade: float = _seconds(_feel().afterimage_seconds)
 	var edge: Array = (me as Person).strike_edge() if me is Person else (me as VoxelBeast).strike_edge(take.with)
 	if edge.is_empty() or fade <= 0.0:
@@ -734,6 +731,9 @@ func end() -> void:
 	_duel = false
 	_due.clear()
 	_on_landing.clear()
+	# (Wound up for a 重 that is never told now.)
+	for id: StringName in _wound_up.keys():
+		_let_go(id)
 	_drop_all()
 	set_process(false)
 	for id: StringName in _tweens.keys():

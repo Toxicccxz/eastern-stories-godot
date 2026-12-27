@@ -448,10 +448,10 @@ func _when(tree: SceneTree) -> void:
 	me.leave_pose(0.0)
 	you.leave_pose(0.0)
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
-	check(_show.dueling() and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "against bare hands: they have a guard too")
+	check(_show._duel and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "against bare hands: they have a guard too")
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]])
 	await tree.create_timer(0.4).timeout
-	check(_show.dueling() and me.fight_pose == VoxelFightPose.named(&"guard") and you.fight_pose == VoxelFightPose.named(&"guard_blade"), "sword against sabre: each on its weapon's guard")
+	check(_show._duel and me.fight_pose == VoxelFightPose.named(&"guard") and you.fight_pose == VoxelFightPose.named(&"guard_blade"), "sword against sabre: each on its weapon's guard")
 	_show.play_line(_blow(Outcome.PARRY, CombatMoveTags.QUICK))
 	var next: BattleNarrationLine = _blow(Outcome.HIT, CombatMoveTags.QUICK)
 	check(_take() != null and _show.holding_lines(next) and _show.blows_playing(), "a blow: an exchange, and the next one waits for it")
@@ -473,16 +473,16 @@ func _when(tree: SceneTree) -> void:
 	await tree.create_timer(0.8).timeout
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"], [THIRD, ME, false, "sword"]])
 	await tree.create_timer(0.7).timeout
-	check(not _show.dueling() and [me, you, _model(THIRD)].all(func(person: Person) -> bool: return person.fight_pose == BattleDuelTake.guard_of(person)), "a third in it: no more two alone, each on its weapon's guard")
+	check(not _show._duel and [me, you, _model(THIRD)].all(func(person: Person) -> bool: return person.fight_pose == BattleDuelTake.guard_of(person)), "a third in it: no more two alone, each on its weapon's guard")
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]])
-	check(_show.dueling() and me.fight_pose != null, "gone again: two alone")
+	check(_show._duel and me.fight_pose != null, "gone again: two alone")
 	# A felling blow, and the end of the fight in the middle of an exchange.
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY), true)
 	check(_take() != null and _show._falling.has(YOU), "a felling blow is an exchange too")
 	_show.end()
 	await tree.process_frame
 	await tree.process_frame
-	check(_take() == null and not _show.dueling() and me.position.is_zero_approx() and you.position.is_zero_approx() and not me.poised, "the fight's end lets both go where they are")
+	check(_take() == null and not _show._duel and me.position.is_zero_approx() and you.position.is_zero_approx() and not me.poised, "the fight's end lets both go where they are")
 	await tree.create_timer(0.5).timeout
 	check(me.fight_pose == null and me.elbows[0].transform.is_equal_approx(Transform3D.IDENTITY) and me.knees[0].transform.is_equal_approx(Transform3D.IDENTITY), "and at ease, every joint straight")
 	# The feel off: no exchange, nobody moves.
@@ -490,7 +490,7 @@ func _when(tree: SceneTree) -> void:
 	_show.begin(_view)
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]])
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK))
-	check(not _show.dueling() and _take() == null and me.position.is_zero_approx(), "the feel off: nothing moves")
+	check(not _show._duel and _take() == null and me.position.is_zero_approx(), "the feel off: nothing moves")
 	_show.end()
 
 
@@ -561,7 +561,7 @@ func _broken_off(tree: SceneTree) -> void:
 	_show.settle(bare)
 	_show.round_over()
 	await tree.create_timer(0.6).timeout
-	check(_show.dueling() and _take() == null and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "a weapon is lost: on with bare hands")
+	check(_show._duel and _take() == null and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "a weapon is lost: on with bare hands")
 	check(you.position.distance_to(_show._stand(YOU)) < 0.01 and you.position.z < -0.1 and me.position.z > 0.1, "and nearer to each other than the formation has them (%.2f, %.2f)" % [me.position.z, you.position.z])
 	# One of them down: the one left stands where it stood, and so does the other as it falls.
 	var stood: Array[Vector3] = [_show._stand(ME), _show._stand(YOU)]
@@ -594,7 +594,7 @@ func _broken_off(tree: SceneTree) -> void:
 	_show.settle(both)
 	await tree.process_frame
 	await tree.process_frame
-	check(_show.dueling() and me.lead_hand().distance_to(hand) < 0.12, "two alone again: no jump (%.3f)" % me.lead_hand().distance_to(hand))
+	check(_show._duel and me.lead_hand().distance_to(hand) < 0.12, "two alone again: no jump (%.3f)" % me.lead_hand().distance_to(hand))
 	await tree.create_timer(0.5).timeout
 	check(me.fight_pose == BattleDuelTake.guard_of(me), "and on guard")
 	# Taken off the map before it lands.

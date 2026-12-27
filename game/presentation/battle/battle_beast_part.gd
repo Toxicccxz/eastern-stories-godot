@@ -147,12 +147,14 @@ func leaps_to(take: BattleDuelTake, from: Vector3, meet: RefCounted, on_body: bo
 ## As the striker: gathered, up, and on the point; when that is.
 func comes(take: BattleDuelTake, drawn: bool, meet: RefCounted) -> float:
 	var wind: RefCounted = pose(String(take.cut.get("wind", "rest")))
-	add(0.0, now(), _feet())
-	var t: float = 0.0
+	add(0.0, now(), feet())
+	var t: float = take.run_up
 	var enter: float = maxf(0.0, 1.0 - 1.9/maxf(take.step, 0.01))
-	if not drawn:
-		t = take.beat("draw") + take.run_up
-		var starts: Vector3 = take.home + take.direction*(take.step*enter - 0.1)
+	var starts: Vector3 = take.home + take.direction*(take.step*enter - 0.1)
+	if drawn and take.run_up > 0.0:
+		_leap(t, wind, starts, &"io")
+	elif not drawn:
+		t += take.beat("draw")
 		if take.run_up > 0.0:
 			_leap(t, wind, starts, &"io")
 		else:
@@ -203,7 +205,7 @@ func goes(take: BattleDuelTake, leans: RefCounted) -> void:
 func meets(take: BattleDuelTake, parried: RefCounted) -> void:
 	var scale: float = take.scale
 	var t: float = take.meets
-	add(since, now(), _feet())
+	add(since, now(), feet())
 	if last().distance_to(take.met_at) > 0.05:
 		var by_then: float = maxf(0.001, t - 0.13*scale - since)
 		add(since + by_then, VoxelBeastPose.mix(now(), guard(), 0.6), last().move_toward(take.met_at, take.speed*by_then), &"even")
@@ -246,5 +248,5 @@ func goes_on(take: BattleDuelTake) -> void:
 
 
 ## Where it is now, however its nose is turned (_stand() puts it higher by that).
-func _feet() -> Vector3:
+func feet() -> Vector3:
 	return beast.position - Vector3(0, absf(sin(_pitched(now())))*beast.stands_on(), 0)

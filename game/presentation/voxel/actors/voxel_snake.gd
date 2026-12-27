@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 			clock += delta*(1.7 if walking else 1.0)
 		_dragon.pose(clock, walking, delta, fallen)
 		if fight != null:
-			_dragon.strike(fight.head, fight.nod, fight.gape)
+			_dragon.strike(fight.head, fight.nod, fight.gape, fight.still)
 		return
 	if fight == null:
 		clock += delta*(3.0 if walking else 1.0)

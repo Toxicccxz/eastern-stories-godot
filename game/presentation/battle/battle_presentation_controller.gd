@@ -331,11 +331,13 @@ func _tell_lines(delta: float) -> void:
 	_line_wait -= delta
 	if scene_show.exchanging():
 		# 打斗动作: what a 重 left behind shows as the two come apart, whatever is told in between
-		# (what comes after another 重 in the queue is that one's).
+		# (what comes after another 重 of theirs in the queue is that one's).
+		var to_come: Dictionary[StringName, bool] = {}
 		for later: BattleNarrationLine in _line_queue.duplicate():
 			if later.has_blow and later.tag == CombatMoveTags.HEAVY:
-				break
-			if scene_show.aftermath_due(later):
+				to_come[later.actor_id] = true
+				to_come[later.target_id] = true
+			elif not to_come.has(later.actor_id) and scene_show.aftermath_due(later):
 				_line_queue.erase(later)
 				_told.append(later)
 				_show_line(later)
@@ -396,8 +398,9 @@ func _tell_lines(delta: float) -> void:
 
 
 ## 打斗动作: while the line at the head waits for its two to be done with each other, the first one behind it
-## about others altogether: a blow between two of whom no line before it tells (or what is said after such a
-## blow). Never one the player is in, a special or what comes of one, or anything past a line about nobody.
+## about others altogether: a blow between two of whom no line before it tells, the words that lead up to such a
+## blow, or what is said after one. Never one the player is in, a special or what comes of one, or anything past
+## a line about nobody.
 ## (`player_id`; `last`: the line a choice stands on, nothing is told past it; `held`: whether one must wait yet.)
 static func line_aside(queue: Array[BattleNarrationLine], player_id: StringName, last: BattleNarrationLine, held: Callable) -> BattleNarrationLine:
 	var waiting: Dictionary[StringName, bool] = {}
@@ -405,12 +408,29 @@ static func line_aside(queue: Array[BattleNarrationLine], player_id: StringName,
 		var line: BattleNarrationLine = queue[index]
 		if line.actor_id.is_empty() or line == last:
 			return null
-		var plain: bool = not line.is_special and not line.in_special and line.cue.is_empty() and line.art.is_empty()
-		if plain and index > 0 and not waiting.has(line.actor_id) and not waiting.has(line.target_id) and not BattleSounds.mine(line, player_id) and not held.call(line):
-			return line
-		waiting[line.actor_id] = true
-		if not line.target_id.is_empty():
-			waiting[line.target_id] = true
+		if index > 0 and not waiting.has(line.actor_id) and _is_plain(line) and not BattleSounds.mine(line, player_id):
+			var blow: BattleNarrationLine = _blow_about(queue, index)
+			if blow == null or (_is_plain(blow) and not BattleSounds.mine(blow, player_id) and not waiting.has(blow.actor_id) and not waiting.has(blow.target_id) and not held.call(blow)):
+				return line
+		for id: StringName in [line.actor_id, line.target_id, line.art_target]:
+			if not id.is_empty():
+				waiting[id] = true
+	return null
+
+
+static func _is_plain(line: BattleNarrationLine) -> bool:
+	return not line.is_special and not line.in_special and line.cue.is_empty() and line.art.is_empty()
+
+
+## The blow the line at `index` tells of, or that its words lead up to (null: they come after one).
+static func _blow_about(queue: Array[BattleNarrationLine], index: int) -> BattleNarrationLine:
+	var who: StringName = queue[index].actor_id
+	for next: int in range(index, queue.size()):
+		var line: BattleNarrationLine = queue[next]
+		if line.has_blow:
+			return line if line.actor_id == who or line.target_id == who else null
+		if line.actor_id != who:
+			break
 	return null
 
 
