@@ -68,7 +68,7 @@ func _data() -> void:
 				used[String(own[key])] = true
 		for tag: StringName in TAGS:
 			cuts[String(own["moves"].get(String(tag), "?"))] = true
-		for word: Array in own.get("words", []):
+		for word: Array in own.get("contains", []):
 			cuts[String(word[1])] = true
 		for way: String in ["high", "mid"]:
 			check(own["parries"].has(way), "%s: parries a %s one" % [kind, way])

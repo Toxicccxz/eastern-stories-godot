@@ -1,7 +1,7 @@
 {
 	"_comment": "打斗动作 (DECISIONS「打斗动作」): how two people who fight each other alone move. Presentation only: nothing here touches a rule, a beat, a number or a saved value. Read by VoxelFightPose (poses) and BattleDuelTake (arms, cuts, parries, tempo).",
 	"arms": {
-		"_comment": "What one fights with (VoxelPerson.fights_with(): the weapon's skill, what the look carries, hand: bare hands). as: fights as that one does. guard: how it stands. moves: the cut a blow is, by the move's tag (plain: no tag); words: by what the move's own text says instead, the first that is in it. parries: how it stops a blow, by what that is struck with (hand, off, both, foot, lash, thrown; short, and haft: one with a haft from above), else by how high it comes (the cut's height). recoil, open: how it is thrown off, and stands open after (else those poses). hard: steel or wood (what meets it rings and gives sparks). grabbed: how far from the hand a bare hand stops it (0: at the wrist). short: it is no longer than a forearm (parried as a fist is, by the `short` way). passed: how a long one is held once the other is past its point. passed_close: the same, only against one who fights from close by (has a stand). near: how close its blows bring the two, middle to middle. stand: how far apart one who fights with it stands from the other, on guard (left out: as far as the formation has them; of two, half each). enter: the share of the step taken while it draws back.",
+		"_comment": "What one fights with (VoxelPerson.fights_with(): the weapon's skill, what the look carries, hand: bare hands). as: fights as that one does. guard: how it stands. moves: the cut a blow is, by the move's tag (plain: no tag); contains: by what the move's own text says instead, the first that is in it. parries: how it stops a blow, by what that is struck with (hand, off, both, foot, lash, thrown; short, and haft: one with a haft from above), else by how high it comes (the cut's height). recoil, open: how it is thrown off, and stands open after (else those poses). hard: steel or wood (what meets it rings and gives sparks). grabbed: how far from the hand a bare hand stops it (0: at the wrist). short: it is no longer than a forearm (parried as a fist is, by the `short` way). passed: how a long one is held once the other is past its point. passed_close: the same, only against one who fights from close by (has a stand). near: how close its blows bring the two, middle to middle. stand: how far apart one who fights with it stands from the other, on guard (left out: as far as the formation has them; of two, half each). enter: the share of the step taken while it draws back.",
 		"sword": {
 			"guard": "guard", "passed_close": "sword_passed", "hard": true, "near": 0.95,
 			"moves": {"quick": "thrust", "heavy": "chop", "feint": "thrust", "guard": "cover", "plain": "thrust"},
@@ -74,7 +74,7 @@
 		"hand": {
 			"guard": "guard_hand", "hard": false, "near": 0.66, "stand": 1.9, "enter": 0.45,
 			"moves": {"quick": "jab", "heavy": "punch", "feint": "punch", "guard": "hook", "plain": "punch"},
-			"words": [["双掌", "palms"], ["双手一翻", "palms"], ["踢", "kick"], ["抓", "rake"], ["爪", "rake"], ["点", "jab"], ["指", "jab"], ["掌", "palm"], ["拍", "palm"]],
+			"contains": [["双掌", "palms"], ["双手一翻", "palms"], ["踢", "kick"], ["抓", "rake"], ["爪", "rake"], ["点", "jab"], ["指", "jab"], ["掌", "palm"], ["拍", "palm"]],
 			"parries": {"high": "hand_cross", "mid": "hand_turn", "hand": "hand_catch", "off": "hand_catch", "both": "hand_catch", "foot": "hand_low", "haft": "hand_shove"}
 		}
 	},

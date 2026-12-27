@@ -193,14 +193,14 @@ static func stand_off(one: Person, other: Person, apart: float) -> float:
 	return minf(apart, wish*minf(1.0, (one.grown() + other.grown())*0.5))
 
 
-## The cut a blow of `person` is: by what the move's own text says (`words`), where its arms go by that;
+## The cut a blow of `person` is: by what the move's own text says (`contains`), where its arms go by that;
 ## else by its `template` (BattleSceneShow.template_of()).
 static func cut_of(person: Person, template: StringName, words: String = "") -> Dictionary:
 	var own: Dictionary = arms(person.fights_with())
 	var moves: Dictionary = own.get("moves", {})
 	var named: String = String(moves.get(String(template), moves.get("plain", "")))
 	if not words.is_empty():
-		for word: Array in own.get("words", []):
+		for word: Array in own.get("contains", []):
 			if words.contains(String(word[0])):
 				named = String(word[1])
 				break
