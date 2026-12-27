@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["e3ebdf", "839cb7"], "veil": [0.071, 0.05], "chroma": [0.663, 0.673], "wear": 0.54, "paving_wear": 0.29, "landscape": "jade"},
   "camera_size": 16.9,
   "note": "虹台 (native:waterfog/terrace_stair, terrace, terrace_edge; 大会 A): the white stair up a narrow ridge from 葬剑亭, gorges either side and the mist coming up them; the round top of the peak paved with old white slabs, cracked and sunk, grass in the joints, worn smooth where feet go; the 擎天柱 in the middle with a cold censer before it, nine stone flag seats round the rim with bare poles and a rag or two of last year's flags, the 盟主's stone chair with leaves on its seat; west the rough lip over 虹谷, a cairn and a dead pine log, the mist rising and by day a faint rainbow in it. 水烟阁 across the gorge to the north-east. Deep valleys on three sides. Empty but on the day; no one lives here: old, weathered, not tidy.",
   "edge": {
@@ -11,17 +12,24 @@
     "strata": ["495467", "506574", "788a81", "536473"]
   },
   "light": {
-    "ambient": {"dawn": "b1c8da", "day": "aec1dd", "dusk": "a8a0d7", "night": "779ccf", "midnight": "778bd3"},
-    "ambient_energy": {"dawn": 0.7, "day": 0.79, "dusk": 0.64, "night": 0.6, "midnight": 0.38},
-    "sun": {"dawn": "ffe1be", "day": "ffe1ae", "dusk": "ffaa5a", "night": "a2e1ff", "midnight": "93b9ff"},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.86]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "b3c9d9", "day": "b6c7d5", "dusk": "aaa5d6", "night": "86a4cd", "midnight": "869acf"},
+    "ambient_energy": {"dawn": 0.554, "day": 0.625, "dusk": 0.506, "night": 0.441, "midnight": 0.279},
+    "sun": {"dawn": "ffe2bf", "day": "ffe6b9", "dusk": "ffb165", "night": "a7d5f2", "midnight": "9ebff2"},
     "sun_angle": {"dawn": [-24, -67], "day": [-41, -64], "dusk": [-24, 61], "night": [-38, -57], "midnight": [-47, -49]},
-    "sun_energy": {"dawn": 0.99, "day": 1.46, "dusk": 1.39, "night": 0.48, "midnight": 0.28},
+    "sun_energy": {"dawn": 0.631, "day": 0.93, "dusk": 0.885, "night": 0.328, "midnight": 0.191},
     "sky": {"dawn": "f9af89", "day": "6091ac", "dusk": "ee886a", "night": "213154", "midnight": "161d39"},
     "white": 3.1,
-    "lamp_glow": 1.52,
-    "window_glow": 1.42,
-    "bloom": {"intensity": 0.92, "strength": 1.03, "threshold": 0.74, "bloom": 0.023},
-    "areas": [{"rect": [0, 550, 213, 1110], "fade": 180, "ambient": {"day": "98bdd9", "dusk": "b0b1ea"}, "sun": {"day": "fff0d1"}}],
+    "lamp_glow": 1.19,
+    "window_glow": 1.348,
+    "bloom": {"intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.023},
+    "areas": [{"rect": [0, 550, 213, 1110], "fade": 180, "ambient": {"day": "a4c2d5", "dusk": "b2b4e7"}, "sun": {"day": "ffefce"}}],
     "carried": {"color": "ffb45f", "day": 0, "night": 1.52, "attenuation": 1.18, "range": 5.5},
     "fog": {"color": {"dawn": "c0dbde", "day": "98c4cc", "dusk": "e7a08a", "night": "243558", "midnight": "1e2345"}, "depth": [45, 84], "depth_density": {"dawn": 0.44, "day": 0, "dusk": 0, "night": 0, "midnight": 0}, "height": -4.7, "height_density": 0.08}
   },
@@ -159,7 +167,7 @@
   "canopy_light": {
     "height": 11.6,
     "mist": "bbded7",
-    "haze": 0.069,
+    "haze": 0.038,
     "openings": [
       [644, 179, 91, 0.77],
       [564, 397, 96, 0.87],

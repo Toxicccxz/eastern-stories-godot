@@ -323,6 +323,11 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
 		wet.material.set_shader_parameter("wash", landscape_wash)
+		if landscape_wash and not indoor:
+			var finish: Dictionary = layout["wash"]
+			wet.material.set_shader_parameter("room_wear", float(finish.get("wear", 1.0)))
+			if finish.has("paving_wear"):
+				wet.material.set_shader_parameter("paving_wear", float(finish["paving_wear"]))
 		shapes.ground_material = wet.material
 	elif landscape_wash:
 		# Dry courts use the same matte stone and soil without adding rain.

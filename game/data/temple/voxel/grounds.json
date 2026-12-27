@@ -1,11 +1,12 @@
 {
   "indoor": false,
+  "wash": {"air": ["eee8d9", "838fa8"], "veil": [0.082, 0.058], "chroma": [0.657, 0.675], "wear": 0.53, "paving_wear": 0.29},
   "camera_size": 18.4,
   "note": "灵心观 inside its 山门: the square of white quartz with its lions, dragon pillars and great censer (square.c); the main hall with its red door and the round arches east and west (temple1.c, corridor1/2.c); the covered walkways of vermilion columns round the courtyard of flowers and trees with its well (inneryard.c, corridor5-7.c); the closed red door of the rear hall, the training hall, the guest rooms, the locked room west; the path of blue stones under the pines, moss creeping onto them (road1.c), round to the two-storey 藏经楼 under its blue glazed board, every door and window shut, and its tablet (road2.c). Old: the walls stained, moss in the joints, the paving worn where the feet go.",
   "detailed_people": true,
   "player_reveal": 1.98,
   "sunbreaks": {"rect": [0, -320, 1860, 3160], "axis": [-0.68, 0.51], "shade": "506983", "amount": 0.49, "flecks": 0.41, "stone_wear": 0.84, "clearings": ["temple.inneryard", "temple.square"]},
-  "canopy_light": {"height": 9.65, "mist": "c6d0bc", "haze": 0.14, "openings": [[636, 2301, 125, 0.8], [920, 2491, 86, 0.87], [785, 1530, 141, 0.94], [641, 1360, 65, 0.9], [1014, 1458, 90, 0.75], [760, 1082, 87, 0.77], [1152, 861, 57, 0.74], [897, 480, 103, 0.84]]},
+  "canopy_light": {"height": 9.65, "mist": "c6d0bc", "haze": 0.077, "openings": [[636, 2301, 125, 0.8], [920, 2491, 86, 0.87], [785, 1530, 141, 0.94], [641, 1360, 65, 0.9], [1014, 1458, 90, 0.75], [760, 1082, 87, 0.77], [1152, 861, 57, 0.74], [897, 480, 103, 0.84]]},
   "edge": {
     "minimum_margin": 40,
     "maximum_margin": 108,
@@ -15,20 +16,27 @@
     "strata": ["708078", "4a5f53", "637262"]
   },
   "light": {
-    "ambient": {"dawn": "a4adc7", "day": "a6bdef", "dusk": "8e89c0", "night": "698acd", "midnight": "4860b1"},
-    "ambient_energy": {"dawn": 0.58, "day": 0.88, "dusk": 0.71, "night": 0.61, "midnight": 0.39},
-    "sun": {"dawn": "ffd9ac", "day": "ffdfa8", "dusk": "ffa65e", "night": "a7caff", "midnight": "98bcff"},
-    "sun_energy": {"dawn": 0.86, "day": 1.5, "dusk": 0.98, "night": 0.54, "midnight": 0.3},
-    "lamp_glow": 1.32,
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.78]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "a7b1c8", "day": "b2c5df", "dusk": "9390c1", "night": "7f9acc", "midnight": "6c83bc"},
+    "ambient_energy": {"dawn": 0.41, "day": 0.622, "dusk": 0.502, "night": 0.424, "midnight": 0.271},
+    "sun": {"dawn": "ffdbaf", "day": "ffe4b6", "dusk": "ffad69", "night": "a9c9f2", "midnight": "a1c1f2"},
+    "sun_energy": {"dawn": 0.499, "day": 0.87, "dusk": 0.568, "night": 0.298, "midnight": 0.166},
+    "lamp_glow": 1.19,
     "sky": {"dawn": "d2d2c6", "day": "a7c7d0", "dusk": "b78690", "night": "1a3150", "midnight": "101e3a"},
     "sun_angle": {"dawn": [-28, -69], "day": [-44, -54], "dusk": [-28, 42], "night": [-48, -54], "midnight": [-49, -64]},
-    "bloom": {"day": 0.85, "intensity": 1.3, "strength": 1.18, "threshold": 0.47, "bloom": 0.048},
+    "bloom": {"day": 0, "intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
     "white": 3.35,
     "carried": {"color": "ffce81", "range": 5.7, "attenuation": 1.2, "day": 0, "night": 0.83},
-    "window_glow": 1.35,
+    "window_glow": 1.348,
     "areas": [
-      {"rect": [448, 2048, 1168, 2656], "fade": 180, "ambient": {"dawn": "9cb1c8", "day": "94b4cb", "dusk": "ad8680", "night": "768bb8", "midnight": "546987"}, "ambient_energy": {"dawn": 0.66, "day": 0.77, "dusk": 0.76, "night": 0.65, "midnight": 0.47}, "sun": {"dawn": "ffbe7f", "day": "ffdb9d", "dusk": "ff945c", "night": "b9d8ff", "midnight": "90abea"}, "sun_energy": {"dawn": 1.26, "day": 1.51, "dusk": 1.3, "night": 0.56, "midnight": 0.31}},
-      {"rect": [303, 993, 1400, 1750], "fade": 186, "ambient": {"dawn": "95a9be", "day": "99bcbd", "dusk": "97849b", "night": "6889af", "midnight": "496197"}, "ambient_energy": {"dawn": 0.65, "day": 0.87, "dusk": 0.77, "night": 0.67, "midnight": 0.49}, "sun": {"dawn": "ffbd81", "day": "ffe4af", "dusk": "ffb869", "night": "a7d3ff", "midnight": "93baff"}, "sun_energy": {"dawn": 1.2, "day": 1.65, "dusk": 1.31, "night": 0.61, "midnight": 0.34}}
+      {"rect": [448, 2048, 1168, 2656], "fade": 180, "ambient": {"dawn": "a0b4c8", "day": "a1bccb", "dusk": "af8e88", "night": "8095bd", "midnight": "697d9b"}, "ambient_energy": {"dawn": 0.467, "day": 0.544, "dusk": 0.537, "night": 0.452, "midnight": 0.327}, "sun": {"dawn": "ffc386", "day": "ffe0aa", "dusk": "ff9d67", "night": "b5d3f6", "midnight": "98b3e8"}, "sun_energy": {"dawn": 0.731, "day": 0.876, "dusk": 0.754, "night": 0.309, "midnight": 0.171}},
+      {"rect": [303, 993, 1400, 1750], "fade": 186, "ambient": {"dawn": "99adbf", "day": "a5c2c1", "dusk": "9b8ca0", "night": "7794b7", "midnight": "6178a6"}, "ambient_energy": {"dawn": 0.459, "day": 0.615, "dusk": 0.544, "night": 0.466, "midnight": 0.341}, "sun": {"dawn": "ffc288", "day": "ffe6b6", "dusk": "ffbd73", "night": "a8cff6", "midnight": "9abef6"}, "sun_energy": {"dawn": 0.696, "day": 0.957, "dusk": 0.76, "night": 0.334, "midnight": 0.188}}
     ]
   },
   "ground": {

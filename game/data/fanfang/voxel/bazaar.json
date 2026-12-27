@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["f2e5cd", "718ca3"], "veil": [0.107, 0.08], "chroma": [0.687, 0.695], "wear": 0.821},
   "camera_size": 19.6,
   "npc_reveal": 1.54,
   "sunbreaks": {
@@ -13,15 +14,22 @@
   },
   "detailed_people": true,
   "light": {
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.755]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
     "white": 1.52,
     "sun_angle": {"dawn": [-33, -65], "day": [-39, -52], "dusk": [-33, 31], "night": [-41, -43], "midnight": [-55, -45]},
-    "ambient": {"dawn": "beafbc", "day": "99cbe9", "dusk": "ae8891", "night": "799ae8", "midnight": "6178ad"},
-    "ambient_energy": {"dawn": 0.59, "day": 0.71, "dusk": 0.59, "night": 0.59, "midnight": 0.38},
-    "sun": {"dawn": "ffc78b", "day": "ffdda0", "dusk": "ff864d", "night": "9cc5f5", "midnight": "8ca6df"},
-    "sun_energy": {"dawn": 1.11, "day": 1.52, "dusk": 1.38, "night": 0.52, "midnight": 0.4},
+    "ambient": {"dawn": "beb2be", "day": "abcddc", "dusk": "b08f97", "night": "87a3db", "midnight": "7a90ba"},
+    "ambient_energy": {"dawn": 0.529, "day": 0.636, "dusk": 0.529, "night": 0.418, "midnight": 0.269},
+    "sun": {"dawn": "ffcb91", "day": "ffe3b2", "dusk": "ff915a", "night": "a3c6ec", "midnight": "9ab5e0"},
+    "sun_energy": {"dawn": 0.677, "day": 0.927, "dusk": 0.842, "night": 0.292, "midnight": 0.225},
     "carried": {"color": "ffe2b0", "range": 5.8, "day": 0, "night": 0.78},
     "fog": {"color": ["93afb2", "20364c"], "density": [0, 0], "height": -3, "height_density": 0.11},
-    "bloom": {"intensity": 0.8, "strength": 1.06, "threshold": 0.82, "bloom": 0.035}
+    "bloom": {"intensity": 0.595, "strength": 0.89, "threshold": 0.881, "bloom": 0.03}
   },
   "note": "市集西头、市集东头、铁盾会门前 (native:fanfang/bazaar_west, bazaar_east, bazaar_north; 番坊 A): the bazaar's one street of beaten yellow earth, crowded — west the glass stall with its beads catching the sun under a turquoise-and-gold awning, carpets hung on poles and stacked, the old storyteller on his felt with his copper bowl; the 市舶司's grey compound wall on the south side with its board; east the spice sacks open-mouthed under an ochre-and-violet awning, the coppersmith's rack of kettles and plates, a hostel for the merchants; the black-stone 拜火祠 squat across the street's east end, smoke curling from its roof where the fire has burned three hundred years; north up a short lane 铁盾会's heavy gate with the two great shields either side. The houses mixed: flat-roofed mud-brick ones the 胡商 built, tiled ones the port's own; patterned cloth draped over the stalls. Old and used: spice dust and straw in the ruts, a broken cart, water jars, washing on lines.",
   "edge": {"minimum_margin": 54, "maximum_margin": 121, "depth": 3.8, "top": "716442", "bottom": "373d39", "strata": ["846340", "9f744c", "625442"]},

@@ -179,6 +179,7 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		lions += 1 if look["kind"] == "stone_lion" else 0
 	_check(lions == 2, "wumen.c: 大门的两侧放着一对石狮")
 	_check(String(view.layout["ground"]["street"].get("style", "")) == "slabs", "street12.c: 青石铺道 — old flags in rows")
+	_check_street_finish(view)
 	# Every lamp has something to shine from; the roofs deep in the blocks light no street.
 	var bare: Array[String] = []
 	for prop: Dictionary in view.layout["props"]:
@@ -284,6 +285,27 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right on the crossing from the %s side" % ("left" if left else "right"))
 		_check(map.place_player(&"city.street7", start), "back at the crossing")
 		await _frames(tree, 2)
+
+
+func _check_street_finish(view: WorldVoxelView) -> void:
+	var areas: Array = view.lighting.profile.get("areas", [])
+	_check(areas.size() == 4, "the market, north and west streets and palace wall keep their local light")
+	for area: Dictionary in areas:
+		_check(is_zero_approx(float(area.get("bloom", {}).get("day", 0.0))),
+			"the street at %s has no daylight halo" % str(area["rect"]))
+	var wet := view.geometry.wet
+	var stone := view.geometry.shapes.ground_material as ShaderMaterial
+	_check(wet != null and stone != null and stone == wet.material and stone.shader == VoxelWetGround.STONE
+		and stone.get_shader_parameter("wash"), "the matte street still wears its rain-polished stone")
+	if stone == null:
+		return
+	var wash: Dictionary = view.layout.get("wash", {})
+	var wear: Variant = stone.get_shader_parameter("room_wear")
+	var paving: Variant = stone.get_shader_parameter("paving_wear")
+	_check(wear is float and paving is float and wear > paving and paving >= 0.0
+		and stone.get_shader_parameter("paved") is Texture2D
+		and is_equal_approx(wear, wash.get("wear", -1.0)) and is_equal_approx(paving, wash.get("paving_wear", -1.0)),
+		"street12.c: the swept flags take less dust than the earth beside them")
 
 
 ## The lit strings hang from the real posts and leave the middle open. A

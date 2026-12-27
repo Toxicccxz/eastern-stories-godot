@@ -2,6 +2,7 @@ shader_type spatial;
 
 uniform float wet = 0.0;
 uniform float earth_darken = 0.8;
+uniform bool wash = false;
 
 // All patches share map coordinates, including those split at a light boundary.
 varying vec2 soil;
@@ -64,7 +65,13 @@ void fragment() {
 		clay *= (0.87+0.26*dust)*(1.0-gap*(0.18+0.33*bank));
 		ground = mix(ground,clay,sand*0.91);
 	}
+	if (wash) {
+		// Windblown silt settles along the undisturbed banks. Leave the
+		// trodden centre and the exposed clay plates in the channel clear.
+		float silt = smoothstep(0.44, 0.76, bank*0.56 + drift*0.27 + dust*0.17);
+		ground *= 1.0 - 0.16*silt*(1.0-wear)*(1.0-sand);
+	}
 	ALBEDO = ground * mix(1.0, earth_darken, wet);
-	ROUGHNESS = 0.98 - wear*0.28;
-	SPECULAR = 0.16;
+	ROUGHNESS = 0.98 - wear*(wash ? 0.05 : 0.28);
+	SPECULAR = wash ? 0.08 : 0.16;
 }

@@ -1,14 +1,23 @@
 {
   "indoor": false,
+  "wash": {"air": ["f4dcbd", "758699"], "veil": [0.111, 0.072], "chroma": [0.593, 0.644], "wear": 0.824, "landscape": "sand"},
   "camera_size": 18.6,
   "detailed_people": true,
   "sunbreaks": {"rect": [-220, -256, 1950, 1200], "axis": [-0.96, -0.28], "shade": "59454a", "amount": 0.3, "flecks": 0.16},
   "light": {
-    "ambient": {"dawn": "b8accc", "day": "acbfcb", "dusk": "ae8cac", "night": "678dc0", "midnight": "405986"},
-    "ambient_energy": {"dawn": 0.61, "day": 0.78, "dusk": 0.61, "night": 0.48, "midnight": 0.34},
-    "sun": {"dawn": "ffda97", "day": "ffedc6", "dusk": "ff9954", "night": "a1c4e4", "midnight": "88aada"},
-    "sun_energy": {"dawn": 0.9, "day": 1.04, "dusk": 0.91, "night": 0.38, "midnight": 0.25},
-    "lamp_glow": 1.4,
+    "bloom": {"intensity": 0.521, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.705]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "b9b0cc", "day": "b5c6cb", "dusk": "b093af", "night": "7e9bc5", "midnight": "687fa5"},
+    "ambient_energy": {"dawn": 0.483, "day": 0.617, "dusk": 0.483, "night": 0.426, "midnight": 0.302},
+    "sun": {"dawn": "ffdc9c", "day": "ffecc6", "dusk": "ffa260", "night": "a6c5e3", "midnight": "98b7de"},
+    "sun_energy": {"dawn": 0.765, "day": 0.884, "dusk": 0.774, "night": 0.298, "midnight": 0.196},
+    "lamp_glow": 1.19,
     "sky": {"dawn": "dfa980", "day": "8fb6c3", "dusk": "b76c61", "night": "182d52", "midnight": "10223a"}
   },
   "note": "帐篷营地 (native:guanbei/camp, camp_east; 关北 C): five felt yurts in a loose ring on the grass outside 槐阳城's east wall — white and grey felt girdled with coloured hair rope, door flaps south with the families' stitched patterns, smoke from the crown holes; the fire in the middle where the families sit, dung and firewood stacked by it, felt mats and rugs at the doors, milk pails upturned on a rack, meat on the drying frame, saddles and halters on the ground, the sheep in their willow pen, the hitching rail and the stone trough at the east mouth where the cart road goes out over the steppe. Old and lived in: trodden grass round the fire, dung, a broken saddle, ash.",

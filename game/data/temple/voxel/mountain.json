@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["e4e9d5", "8395ae"], "veil": [0.11, 0.085], "chroma": [0.615, 0.64], "wear": 0.67, "paving_wear": 0.37, "landscape": "jade"},
   "camera_size": 18.9,
   "detailed_people": true,
   "player_reveal": 2.26,
@@ -7,19 +8,26 @@
   "note": "茅山's climb: the broad 青石官道 from Snow's mountain road along the slope and on south down the hill (sroad.c), the white quartz stairs zigzagging up the mountain between rows of tall pines, 一条纯白色的巨龙 in the green (ladder5.c), worn by the years; 雪亭镇 far below to the west (ladder3/4.c); the white tower on the cloudy peak north-east (ladder2.c); the 山门 inscribed 「灵心观」 at the stairs' end, the roofs of the temple over its wall (entrance.c), the mountain wind cold up there (ladder1.c).",
   "edge": {"minimum_margin": 42, "maximum_margin": 101, "depth": 7.1, "top": "344e39", "bottom": "243445", "strata": ["576254", "495953", "35464c", "485251"]},
   "light": {
-    "ambient": {"dawn": "85a4b9", "day": "95aec6", "dusk": "ac8698", "night": "587cb4", "midnight": "515886"},
-    "ambient_energy": {"dawn": 0.82, "day": 0.86, "dusk": 0.86, "night": 0.83, "midnight": 0.69},
-    "sun": {"dawn": "ffbf73", "day": "ffdc98", "dusk": "ff873b", "night": "99c7ff", "midnight": "b9c8f4"},
-    "sun_energy": {"dawn": 1.38, "day": 1.55, "dusk": 1.34, "night": 0.55, "midnight": 0.34},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.83]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "8ba8bb", "day": "a8bdc9", "dusk": "ae8e9d", "night": "7592be", "midnight": "717ea5"},
+    "ambient_energy": {"dawn": 0.596, "day": 0.625, "dusk": 0.625, "night": 0.448, "midnight": 0.372},
+    "sun": {"dawn": "ffc47c", "day": "ffe3ad", "dusk": "ff914a", "night": "a2c7f2", "midnight": "b3c8ec"},
+    "sun_energy": {"dawn": 0.792, "day": 0.89, "dusk": 0.769, "night": 0.318, "midnight": 0.197},
     "sun_angle": {"dawn": [-27, -42], "day": [-41, -59], "dusk": [-24, 37], "night": [-40, 33], "midnight": [-52, 15]},
     "sky": {"dawn": "f2bdae", "day": "a9cfe4", "dusk": "d88858", "night": "233b5a", "midnight": "152143"},
     "fog": {"color": {"dawn": "ffd7ad", "day": "a2c4d8", "dusk": "f9ad80", "night": "253757", "midnight": "1a2640"}, "depth": [43, 86], "depth_density": {"dawn": 0.53, "day": 0.43, "dusk": 0.58, "night": 0.57, "midnight": 0.48}},
-    "bloom": {"intensity": 1.07, "strength": 1.07, "threshold": 0.82, "bloom": 0.022},
+    "bloom": {"intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.022},
     "white": 3.74,
-    "lamp_glow": 1.42,
-    "window_glow": 1.68,
+    "lamp_glow": 1.19,
+    "window_glow": 1.348,
     "carried": {"color": "ffd590", "range": 5.65, "attenuation": 1.24, "day": 0, "night": 1.07},
-    "areas": [{"rect": [440, 992, 1232, 2112], "fade": 207, "ambient": {"dawn": "79aac7", "day": "6996b5", "dusk": "9e7d97", "night": "5082b6", "midnight": "455a89"}, "ambient_energy": {"dawn": 0.8, "day": 0.83, "dusk": 0.89, "night": 0.83, "midnight": 0.69}, "sun": {"dawn": "ffd088", "day": "ffdfaa", "dusk": "ffa053", "night": "9ad4ff", "midnight": "98c5fa"}, "sun_energy": {"dawn": 1.43, "day": 1.69, "dusk": 1.48, "night": 0.56, "midnight": 0.39}}, {"rect": [1080, 320, 1740, 992], "fade": 158, "ambient": {"dawn": "9399c1", "day": "94afc7", "dusk": "c57f80", "night": "6178b5", "midnight": "565282"}, "ambient_energy": {"dawn": 0.94, "day": 0.79, "dusk": 0.91, "night": 0.92, "midnight": 0.65}, "sun": {"dawn": "ffc27b", "day": "ffddad", "dusk": "ff9852", "night": "9bc9ff", "midnight": "a0c5ea"}, "sun_energy": {"dawn": 1.41, "day": 1.66, "dusk": 1.29, "night": 0.6, "midnight": 0.34}}]
+    "areas": [{"rect": [440, 992, 1232, 2112], "fade": 207, "ambient": {"dawn": "80aec8", "day": "83a7bc", "dusk": "a2869d", "night": "668fbc", "midnight": "5e739c"}, "ambient_energy": {"dawn": 0.581, "day": 0.603, "dusk": 0.647, "night": 0.448, "midnight": 0.372}, "sun": {"dawn": "ffd38f", "day": "ffe3b3", "dusk": "ffa85f", "night": "9fd0f6", "midnight": "9ec6f3"}, "sun_energy": {"dawn": 0.821, "day": 0.97, "dusk": 0.85, "night": 0.324, "midnight": 0.225}}, {"rect": [1080, 320, 1740, 992], "fade": 158, "ambient": {"dawn": "989fc2", "day": "a1b9c8", "dusk": "c48788", "night": "7288bb", "midnight": "6a6d97"}, "ambient_energy": {"dawn": 0.683, "day": 0.574, "dusk": 0.661, "night": 0.497, "midnight": 0.351}, "sun": {"dawn": "ffc683", "day": "ffe1b5", "dusk": "ffa15e", "night": "a0c8f6", "midnight": "a4c6e8"}, "sun_energy": {"dawn": 0.81, "day": 0.953, "dusk": 0.741, "night": 0.347, "midnight": 0.197}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -189,5 +197,5 @@
     "temple.entrance.north": {"title": "灵心观", "label_height": 1.7}
   },
   "sunbreaks": {"rect": [-140, 190, 2060, 2400], "axis": [-0.74, 0.44], "shade": "293756", "amount": 0.52, "flecks": 0.42, "stone_wear": 0.72},
-  "canopy_light": {"height": 9.78, "mist": "b4cebf", "haze": 0.25, "openings": [[186, 1824, 122, 0.81], [432, 1825, 108, 0.69], [708, 1800, 100, 0.8], [725, 1622, 131, 1.24], [828, 1463, 136, 0.96], [1044, 1503, 105, 0.71], [1042, 1268, 81, 0.79], [1150, 1197, 136, 1.16], [1334, 1249, 105, 0.94], [1391, 992, 117, 0.69], [1310, 828, 106, 1.23], [1410, 675, 111, 1.06]]}
+  "canopy_light": {"height": 9.78, "mist": "b4cebf", "haze": 0.078, "openings": [[186, 1824, 122, 0.81], [432, 1825, 108, 0.69], [708, 1800, 100, 0.8], [725, 1622, 131, 1.24], [828, 1463, 136, 0.96], [1044, 1503, 105, 0.71], [1042, 1268, 81, 0.79], [1150, 1197, 136, 1.16], [1334, 1249, 105, 0.94], [1391, 992, 117, 0.69], [1310, 828, 106, 1.23], [1410, 675, 111, 1.06]]}
 }

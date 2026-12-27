@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["f0e5d2", "76879e"], "veil": [0.094, 0.071], "chroma": [0.655, 0.668], "wear": 0.81, "paving_wear": 0.414},
   "camera_size": 24,
   "note": "京师 (d/city): the 青石 驿道 from 玉螺湖村 between its two small woods to the 北门, old and red (大红颜色), its gold words; the city behind its grey walls, roofs packed close in dark tiles, the streets of worn blue-grey stone; 护国道 from the 西一门 to the 东一门 past the 钱庄 and the 武器店, the ochre walls and green roofs of 护国寺; down the axis the empty altar square, the 紫禁城's vermilion wall and gold roofs between 神武门 in its chains and 午门 between its lions, the trodden yellow of the 校武场, the 天桥's stalls and lanterns; the 西街's 太白酒楼 all gilt, the 东街 pressed between the palace wall and the 尚书府's; the 南街, the 监狱's high wall, the 刑场, the 民宅's smoke, the 南门. Five outer gates shut, each its own.",
   "street_life": {
@@ -31,18 +32,32 @@
     "strata": ["6a6050", "746a58", "5e5648"]
   },
   "light": {
+    "sun": {"dawn": "ffd8b6", "day": "ffefd3", "dusk": "ffa257", "night": "aabee6", "midnight": "a6bae6"},
+    "ambient": {"dawn": "c7ccd0", "day": "c9d3d4", "dusk": "ddb393", "night": "828ec4", "midnight": "7d89c1"},
+    "sun_energy": {"dawn": 0.531, "day": 0.916, "dusk": 0.824, "night": 0.294, "midnight": 0.257},
+    "ambient_energy": {"dawn": 0.554, "day": 0.604, "dusk": 0.604, "night": 0.44, "midnight": 0.412},
+    "bloom": {"intensity": 0.595, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "window_glow": 1.348,
+    "lamp_glow": 1.19,
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.864]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
     "areas": [{
       "rect": [720, 3232, 1872, 4160], "fade": 320, "white": 3.3,
-      "bloom": {"day": 0.92, "intensity": 1.29, "strength": 1.29, "threshold": 0.38, "bloom": 0.068},
+      "bloom": {"day": 0, "intensity": 0.66, "strength": 0.88, "threshold": 0.905, "bloom": 0.029},
       "sun_angle": {"dawn": [-36, -74], "day": [-43, -54], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]},
-      "ambient": {"dawn": "a1bbdb", "day": "a6c6f0", "dusk": "bf9ec2", "night": "788cdb", "midnight": "687dc4"},
-      "ambient_energy": {"dawn": 0.56, "day": 0.69, "dusk": 0.49, "night": 0.48, "midnight": 0.37},
-      "sun": {"dawn": "ffbf90", "day": "ffddaa", "dusk": "ff9146", "night": "a3bafa", "midnight": "8fa8ed"},
-      "sun_energy": {"dawn": 0.72, "day": 1.42, "dusk": 1.04, "night": 0.36, "midnight": 0.27}
+      "ambient": {"dawn": "a4bdd9", "day": "aec9e5", "dusk": "bfa3c3", "night": "8296d6", "midnight": "778bc6"},
+      "ambient_energy": {"dawn": 0.659, "day": 0.659, "dusk": 0.6, "night": 0.479, "midnight": 0.479},
+      "sun": {"dawn": "ffc496", "day": "ffe1b3", "dusk": "ff9a53", "night": "a6bef3", "midnight": "98b1ea"},
+      "sun_energy": {"dawn": 0.513, "day": 0.797, "dusk": 0.74, "night": 0.297, "midnight": 0.224}
     },
-    {"rect": [1440, 1272, 2392, 1888], "fade": 212, "white": 3.47, "bloom": {"day": 0.9, "intensity": 1.15, "threshold": 0.41, "bloom": 0.05}, "sun_angle": {"dawn": [-28, -66], "day": [-47, -48], "dusk": [-30, 38], "night": [-50, -49]}, "ambient": {"dawn": "98b1d3", "day": "94b6da", "dusk": "ad95be", "night": "708de1", "midnight": "5d72ab"}, "ambient_energy": {"dawn": 0.6, "day": 0.71, "dusk": 0.51, "night": 0.48, "midnight": 0.38}, "sun": {"dawn": "ffb472", "day": "ffe5bb", "dusk": "ffa65d", "night": "94acfc"}, "sun_energy": {"dawn": 0.7, "day": 1.42, "dusk": 0.91, "night": 0.35}},
-    {"rect": [502, 2136, 1072, 2928], "fade": 212, "white": 3.6, "bloom": {"day": 0.86, "intensity": 1.17, "threshold": 0.4, "bloom": 0.056}, "sun_angle": {"dawn": [-29, -57], "day": [-44, -31], "dusk": [-28, -47], "night": [-48, 24]}, "ambient": {"dawn": "bdacd2", "day": "a7c3e4", "dusk": "b390ac", "night": "8284ce", "midnight": "6564a0"}, "ambient_energy": {"dawn": 0.57, "day": 0.69, "dusk": 0.49, "night": 0.48, "midnight": 0.38}, "sun": {"dawn": "ffbd8e", "day": "ffda94", "dusk": "ff9245", "night": "97affb"}, "sun_energy": {"dawn": 0.85, "day": 1.39, "dusk": 1.1, "night": 0.34}},
-    {"rect": [1456, 1952, 1944, 2712], "fade": 220, "white": 3.4, "sun_angle": {"day": [-47, -46], "dusk": [-37, 29], "night": [-46, -38]}, "ambient": {"day": "a1bfdf", "dusk": "b392b4", "night": "6d87cd"}, "ambient_energy": {"day": 0.72, "dusk": 0.53, "night": 0.52}, "sun": {"day": "ffe4bf", "dusk": "ffab58", "night": "a2b9ff"}, "sun_energy": {"day": 1.39, "dusk": 0.93, "night": 0.37}}],
+    {"rect": [1440, 1272, 2392, 1888], "fade": 212, "white": 3.47, "bloom": {"day": 0, "intensity": 0.584, "threshold": 0.905, "bloom": 0.029}, "sun_angle": {"dawn": [-28, -66], "day": [-47, -48], "dusk": [-30, 38], "night": [-50, -49]}, "ambient": {"dawn": "9cb4d2", "day": "a1bdd6", "dusk": "af9bbf", "night": "7c97da", "midnight": "6f84b4"}, "ambient_energy": {"dawn": 0.586, "day": 0.586, "dusk": 0.556, "night": 0.483, "midnight": 0.483}, "sun": {"dawn": "ffba7b", "day": "ffe7bf", "dusk": "ffad68", "night": "9bb4f4"}, "sun_energy": {"dawn": 0.482, "day": 0.772, "dusk": 0.627, "night": 0.293}},
+    {"rect": [502, 2136, 1072, 2928], "fade": 212, "white": 3.6, "bloom": {"day": 0, "intensity": 0.584, "threshold": 0.905, "bloom": 0.029}, "sun_angle": {"dawn": [-29, -57], "day": [-44, -31], "dusk": [-28, -47], "night": [-48, 24]}, "ambient": {"dawn": "bdb0d1", "day": "aec7dd", "dusk": "b497af", "night": "8990cd", "midnight": "747aad"}, "ambient_energy": {"dawn": 0.608, "day": 0.608, "dusk": 0.554, "night": 0.506, "midnight": 0.506}, "sun": {"dawn": "ffc294", "day": "ffdfa3", "dusk": "ff9b53", "night": "9db6f4"}, "sun_energy": {"dawn": 0.612, "day": 0.806, "dusk": 0.792, "night": 0.276}},
+    {"rect": [1456, 1952, 1944, 2712], "fade": 220, "white": 3.4, "sun_angle": {"day": [-47, -46], "dusk": [-37, 29], "night": [-46, -38]}, "ambient": {"day": "aac4d9", "dusk": "b498b6", "night": "7a92cc"}, "ambient_energy": {"day": 0.599, "dusk": 0.591, "night": 0.465}, "sun": {"day": "ffe6c1", "dusk": "ffb264", "night": "a5bdf6"}, "sun_energy": {"day": 0.762, "dusk": 0.632, "night": 0.287}}],
     "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.45}
   },
   "cliffs": {

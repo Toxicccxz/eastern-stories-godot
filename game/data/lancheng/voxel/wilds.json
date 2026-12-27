@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["dfe8db", "888cab"], "veil": [0.084, 0.066], "chroma": [0.653, 0.681], "wear": 0.675},
   "camera_size": 15.65,
   "note": "寻风地带 (native:lancheng/huanying … calm_east; 第十章 A): up the mirror's polished yellow-stone way (幻影道: incense, a mist lying on the ground, the walls shining) onto a high field under low cloud; wind-worn pillars of warm white stone standing like people, grooved on the windward face, moss on the lee; waist-high grass combed one way, mist in long streaks running with the wind between the pillars (all of it reads the map's guiding wind: WorldMapWinds); three sheltered hollows north, still and flowered; the 逆灵宫's black altar at the downwind west edge, black banners, charm ash and the rings they drew; the 兵部's dead camp on the east, its tents in strips, a broken flag, a cold stove of stones, a frozen scout. Old and used: trodden trails, bleached stumps, a cairn someone built on the way up.",
   "edge": {"minimum_margin": 80, "maximum_margin": 140, "depth": 5.9, "top": "586652", "bottom": "342f42", "strata": ["8f886b", "736a60", "4c475b", "405164"]},
@@ -215,10 +216,17 @@
   "player_reveal": 1.68,
   "sunbreaks": {"rect": [-32, 36, 1728, 1580], "axis": [0.93, -0.33], "shade": "243050", "amount": 0.34, "flecks": 0.18},
   "light": {
-    "ambient": {"dawn": "7984b1", "day": "98bcdd", "dusk": "847ba7", "night": "878ada", "midnight": "6a73a6"},
-    "ambient_energy": {"dawn": 0.86, "day": 0.88, "dusk": 0.93, "night": 0.94, "midnight": 0.8},
-    "sun": {"dawn": "ffd586", "day": "ffeca8", "dusk": "ff8755", "night": "aac4ff", "midnight": "8799d8"},
-    "sun_energy": {"dawn": 1.38, "day": 1.76, "dusk": 1.59, "night": 0.89, "midnight": 0.47},
+    "diffusion": {
+      "sun_specular": 0.32,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.768]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "808cb4", "day": "aac5d5", "dusk": "8a84ab", "night": "8f9ad3", "midnight": "7f8db6"},
+    "ambient_energy": {"dawn": 0.635, "day": 0.65, "dusk": 0.687, "night": 0.514, "midnight": 0.437},
+    "sun": {"dawn": "ffd78d", "day": "ffecb6", "dusk": "ff9161", "night": "abc5f2", "midnight": "98aedd"},
+    "sun_energy": {"dawn": 0.734, "day": 0.936, "dusk": 0.846, "night": 0.426, "midnight": 0.234},
     "sun_angle": {"dawn": [-18, -72], "day": [-39, -49], "dusk": [-21, 42], "night": [-45, -70], "midnight": [-55, -31]},
     "sky": {"dawn": "eaad90", "day": "8bbfc7", "dusk": "b1718e", "night": "332969", "midnight": "261e4a"},
     "fog": {
@@ -229,15 +237,15 @@
       "height_density": 0.41
     },
     "white": 2.63,
-    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
-    "lamp_glow": 1.33,
+    "bloom": {"intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "lamp_glow": 1.19,
     "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12},
     "areas": [
-      {"rect": [596, 1571, 1056, 1904], "fade": 123, "sky": ["655468", "2f223f"], "ambient": ["9785b3", "9377af"], "ambient_energy": [0.88, 0.69], "sun": ["ffcd72", "ddb9e9"], "sun_energy": [1.36, 0.52], "fog": {"color": ["af8179", "543d59"], "depth": [35, 57], "depth_density": 0.52}},
-      {"rect": [-124, 618, 175, 1137], "fade": 178, "ambient": ["ac8796", "986b9a"], "ambient_energy": [0.68, 0.75], "sun": ["ffc478", "ab93d0"], "sun_energy": [1.21, 0.72], "fog": {"color": ["a88c8b", "462e54"], "depth": [35, 52], "depth_density": 0.54}},
-      {"rect": [1474, 610, 1880, 1140], "fade": 186, "ambient": ["7e8fad", "737eaa"], "ambient_energy": [0.92, 0.89], "sun": ["ffdaa1", "aeb9ff"], "sun_energy": [1.54, 0.97], "fog": {"color": ["a9afb5", "495987"], "depth": [40, 62], "depth_density": 0.61}},
-      {"rect": [245, 101, 545, 404], "fade": 142, "ambient": ["b19ca2", "b4889d"], "sun": ["ffcc74", "ffc187"], "sun_energy": [1.68, 0.95]},
-      {"rect": [702, 98, 988, 404], "fade": 139, "ambient": ["7caad0", "5f8ec9"], "sun": ["dcfcff", "96e5ff"], "sun_energy": [1.46, 0.92]}
+      {"rect": [596, 1571, 1056, 1904], "fade": 123, "sky": ["655468", "2f223f"], "ambient": ["a39bba", "9587b7"], "ambient_energy": [0.65, 0.377], "sun": ["ffd68b", "cebde7"], "sun_energy": [0.723, 0.249], "fog": {"color": ["af8179", "543d59"], "depth": [35, 57], "depth_density": 0.52}},
+      {"rect": [-124, 618, 175, 1137], "fade": 178, "ambient": ["b29ca6", "987fa8"], "ambient_energy": [0.502, 0.41], "sun": ["ffd090", "aba2d5"], "sun_energy": [0.644, 0.345], "fog": {"color": ["a88c8b", "462e54"], "depth": [35, 52], "depth_density": 0.54}},
+      {"rect": [1474, 610, 1880, 1140], "fade": 186, "ambient": ["92a2b6", "7e8cb4"], "ambient_energy": [0.68, 0.487], "sun": ["ffdfac", "adbdf6"], "sun_energy": [0.819, 0.464], "fog": {"color": ["a9afb5", "495987"], "depth": [40, 62], "depth_density": 0.61}},
+      {"rect": [245, 101, 545, 404], "fade": 142, "ambient": ["b5abaf", "ac93aa"], "sun": ["ffd58d", "e6c3a2"], "sun_energy": [0.893, 0.455]},
+      {"rect": [702, 98, 988, 404], "fade": 139, "ambient": ["90b5cf", "7097c9"], "sun": ["e6f7ee", "9ddcf6"], "sun_energy": [0.776, 0.44]}
     ]
   },
   "glint_heights": {"lancheng.calm_west.lie_down": 2.86, "lancheng.calm_east.lie_down": 2.86, "lancheng.calm_north.lie_down": 2.86}

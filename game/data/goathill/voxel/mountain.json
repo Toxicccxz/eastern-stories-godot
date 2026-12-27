@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["efdbba", "817e94"], "veil": [0.118, 0.076], "chroma": [0.574, 0.625], "wear": 0.93, "landscape": "sand"},
   "camera_size": 16.8,
   "detailed_people": true,
   "edge": {
@@ -11,8 +12,18 @@
     "strata": ["8a7559", "9a8464", "7a6650"]
   },
   "light": {
-    "ambient": {"dawn": "ceb1a5", "day": "b6bed1", "dusk": "c78580", "night": "888ee6", "midnight": "7d81d8"},
-    "ambient_energy": {"dawn": 0.44, "day": 0.49, "dusk": 0.45, "night": 0.44, "midnight": 0.31},
+    "sun": {"dawn": "ffd29f", "day": "ffe6bf", "dusk": "ff9453", "night": "a7bce6", "midnight": "9eb4de"},
+    "sun_energy": {"dawn": 0.515, "day": 0.89, "dusk": 0.675, "night": 0.32, "midnight": 0.226},
+    "bloom": {"intensity": 0.521, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.79]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "cdb4a9", "day": "bbc6cf", "dusk": "c68d88", "night": "909cd9", "midnight": "8a95d2"},
+    "ambient_energy": {"dawn": 0.503, "day": 0.56, "dusk": 0.514, "night": 0.435, "midnight": 0.306},
     "carried": {"day": 0.05, "night": 0.53, "range": 4.3, "color": "ffe1b7"}
   },
   "cliffs": {

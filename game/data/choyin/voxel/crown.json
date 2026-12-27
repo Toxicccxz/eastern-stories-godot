@@ -1,16 +1,24 @@
 {
   "indoor": false,
+  "wash": {"air": ["d9ead4", "73a1aa"], "veil": [0.115, 0.092], "chroma": [0.621, 0.62], "wear": 0.5, "landscape": "jade"},
   "camera_size": 15.4,
   "note": "craneroom.c: 古树果非寻常之物, 树冠白雾升腾, 上接霄汉, 如仙境一般 — a floor of boughs and leaves in the crown of the ancient tree, white mist rising all round, the cranes standing in it.",
   "edge": {"minimum_margin": 16, "maximum_margin": 16, "depth": 4.1, "top": "3e5132", "bottom": "232538", "strata": ["4a3531", "583f35", "3e3530"], "note": "the trunk falls away below the crown", "rim": "354926", "inclusions": "46512a"},
   "light": {
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.76]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
     "sky": {"dawn": "efb099", "day": "91c7d1", "dusk": "ea8e67", "night": "16485a", "midnight": "10203b"},
-    "ambient": {"dawn": "beabcb", "day": "8aaabc", "dusk": "956589", "night": "5472ad", "midnight": "455597"},
-    "ambient_energy": {"dawn": 0.83, "day": 0.9, "dusk": 0.92, "night": 0.94, "midnight": 0.79},
-    "sun": {"dawn": "ffd185", "day": "ffe7a4", "dusk": "ffa348", "night": "90e4ff", "midnight": "b5d6fc"},
-    "sun_energy": {"dawn": 1.55, "day": 1.67, "dusk": 1.61, "night": 0.72, "midnight": 0.47},
+    "ambient": {"dawn": "beafcb", "day": "a2bbc3", "dusk": "997090", "night": "738dba", "midnight": "6b7dae"},
+    "ambient_energy": {"dawn": 0.572, "day": 0.62, "dusk": 0.634, "night": 0.485, "midnight": 0.408},
+    "sun": {"dawn": "ffd48c", "day": "ffe9b4", "dusk": "ffaa55", "night": "9dd7f2", "midnight": "b1cff0"},
+    "sun_energy": {"dawn": 0.793, "day": 0.854, "dusk": 0.823, "night": 0.376, "midnight": 0.245},
     "sun_angle": {"dawn": [-23, -41], "day": [-49, -47], "dusk": [-28, 63], "night": [-48, 56], "midnight": [-61, 17]},
-    "bloom": {"intensity": 0.97, "strength": 0.92, "threshold": 0.89, "bloom": 0.03},
+    "bloom": {"intensity": 0.643, "strength": 0.89, "threshold": 0.89, "bloom": 0.03},
     "white": 3.6,
     "carried": {"color": "ffd381", "range": 4.7, "day": 0, "night": 0.92, "attenuation": 1.22}
   },
@@ -87,5 +95,5 @@
   "player_reveal": 2.1,
   "npc_reveal": 1.74,
   "sunbreaks": {"rect": [-6, -29, 420, 344], "axis": [-0.61, 0.73], "shade": "24274f", "amount": 0.54, "flecks": 0.67, "stone_wear": 0},
-  "canopy_light": {"height": 6.2, "mist": "d8e6ba", "haze": 0.17, "openings": [[70, 87, 54, 0.92], [164, 147, 77, 1.16], [258, 95, 46, 0.73], [102, 248, 55, 0.66]]}
+  "canopy_light": {"height": 6.2, "mist": "d8e6ba", "haze": 0.078, "openings": [[70, 87, 54, 0.92], [164, 147, 77, 1.16], [258, 95, 46, 0.73], [102, 248, 55, 0.66]]}
 }

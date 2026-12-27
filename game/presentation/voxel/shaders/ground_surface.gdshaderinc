@@ -20,8 +20,16 @@ uniform float sky_cap = 0.13;
 #define GROUND_SURFACE
 #include "room_floor.gdshaderinc"
 
+// A swept stone road can cross dusty ground. Reuse the rain mask so the
+// transition follows the laid stones, including the frayed edges of paths.
+uniform float paving_wear = -1.0;
+
 // Fix dust and worn paths to the very same stones as the rain, even when the camera turns.
 vec3 aged_ground(vec3 base, vec2 place, float shelter) {
+	float deposits = room_wear;
+	if (paving_wear >= 0.0) {
+		deposits = mix(room_wear, paving_wear, paved_at(place));
+	}
 	vec2 p = floor(place * 51.0) / 51.0;
 	float dust = wet_noise(p * 0.54) * 0.37 + wet_noise(p * 2.46) * 0.27
 			+ wet_noise(p * 6.4) * 0.23 + wet_noise(p * 19.0) * 0.13;
@@ -34,8 +42,8 @@ vec3 aged_ground(vec3 base, vec2 place, float shelter) {
 	float glint = smoothstep(0.814, 0.887, fleck + 0.075 * (grit - 0.5));
 	float luminance = dot(base, vec3(0.31, 0.6, 0.09));
 	vec3 clay = mix(base, luminance * vec3(1.05, 0.95, 0.85), 0.22);
-	clay *= 1.028 - room_wear * (0.24 * tea + 0.09 * patina) + 0.3 * (fleck - 0.5) + 0.112 * (grit - 0.5);
-	return clay + room_wear * (vec3(0.044, 0.032, 0.022) * track + vec3(0.068, 0.06, 0.039) * glint);
+	clay *= 1.028 - deposits * (0.24 * tea + 0.09 * patina) + 0.3 * (fleck - 0.5) + 0.112 * (grit - 0.5);
+	return clay + deposits * (vec3(0.044, 0.032, 0.022) * track + vec3(0.068, 0.06, 0.039) * glint);
 }
 
 void fragment() {

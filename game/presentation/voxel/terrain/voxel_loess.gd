@@ -55,6 +55,8 @@ func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2
 	if wet != null:
 		wet.earth.append(material)
 		material.set_shader_parameter("earth_darken",wet.material.get_shader_parameter("earth_darken"))
+		if shader == SOIL:
+			material.set_shader_parameter("wash", wet.material.get_shader_parameter("wash"))
 	for chunk: SurfaceTool in chunks.values():
 		chunk.index()
 		var soil := MeshInstance3D.new()

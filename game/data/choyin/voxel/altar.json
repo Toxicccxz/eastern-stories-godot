@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "wash": {"air": ["f2ead6", "7c91a1"], "veil": [0.085, 0.063], "chroma": [0.65, 0.665], "wear": 0.48},
   "cutaway_rooms": true,
   "camera_size": 13.55,
   "note": "altar.c: 奉祀火龙将军的大殿 — the terrace over the street: the general's tall image with his tiger, leopard, bear and eagle generals beside him, offerings and incense before him, the parapet you look over at the street below, the stairs down.",
@@ -15,10 +16,18 @@
     "note": "the temple's red walls fall away below the terrace"
   },
   "light": {
-    "ambient": ["a7c1c9", "7291c8"],
-    "ambient_energy": [0.68, 0.58],
-    "sun": {"dawn": "ffbf81", "day": "ffe5b6", "dusk": "ff8f52", "night": "b4d4ff", "midnight": "89afe6"},
-    "sun_energy": [1.2, 0.44],
+    "bloom": {"intensity": 0.521, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.88]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": ["b2c7ca", "849ec9"],
+    "ambient_energy": [0.638, 0.439],
+    "sun": {"dawn": "ffc488", "day": "ffe8be", "dusk": "ff995e", "night": "b0cef2", "midnight": "99bae4"},
+    "sun_energy": [0.93, 0.32],
     "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
     "window_glow": 1.15,
     "lamp_glow": 0.89,

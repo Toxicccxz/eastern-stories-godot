@@ -36,6 +36,11 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var view: WorldVoxelView = map.get_node("MapView") as WorldVoxelView
 		# The 皇城 suite's checks, but for a wild map (no rooms to be lived in: 野外, as its NO_ROOMS).
 		_check(map.projected_view and view.camera.current, "the 寻风地带 uses its voxel view")
+		var areas: Array = view.lighting.profile.get("areas", [])
+		_check(view._wash != null and view.geometry.foliage.material.get_shader_parameter("wash"),
+			"the windblown grass takes the wash")
+		_check(areas.size() == 5 and areas.filter(func(area: Dictionary) -> bool: return area.has("fog")).size() == 3,
+			"the five light areas keep local mist in the pass, at the altar and in the camp")
 		_check(view.geometry.unknown_kinds.is_empty(), "every prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 		_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() > 0, "a light for the night (the 迷香, the altar's ember, the moon in the hollow)")
 		var passages: int = 0
@@ -85,6 +90,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var view: WorldVoxelView = town.get_node("MapView") as WorldVoxelView
 		var place: String = String(town.map_id())
 		_check(town.projected_view and view.camera.current, "%s uses its voxel view" % place)
+		if town.map_id() in [&"lancheng.street", &"lancheng.terrace"]:
+			_check(view._wash != null and view._wash._outdoor and view.geometry.wet != null
+				and view.geometry.wet.material.get_shader_parameter("wash"),
+				"%s takes the open sky on its white stone" % place)
 		_check(view.geometry.unknown_kinds.is_empty(), "every prop kind in %s is drawn: %s" % [place, view.geometry.unknown_kinds])
 		_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() > 0, "%s has a light for the night" % place)
 		var passages: int = 0

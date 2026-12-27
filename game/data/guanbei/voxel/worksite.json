@@ -1,18 +1,26 @@
 {
   "indoor": false,
+  "wash": {"air": ["f0d6ad", "77859c"], "veil": [0.128, 0.077], "chroma": [0.559, 0.628], "wear": 0.99, "landscape": "sand"},
   "camera_size": 17.85,
   "note": "工地 (native:guanbei/fence_gate, tents, sheds, diggings; 关北 C): the 兵部's camp on the steppe — a stake fence across the grass with the gate in it and the board over it, 吕隼's table with his ledgers, three white tents under the 兵部's white flags with the three-legged bird, two long thatched sheds open at the front with the shackle posts in a row before them and the watch fire, the diggings east: pits with ladders, the windlass over the deep one, spoil heaps, baskets and poles dropped where the men stopped, cart ruts to the barrow. Trodden yellow earth over the grass, dung, broken carrying poles, blood on the posts.",
   "detailed_people": true,
   "player_reveal": 1.36,
   "light": {
-    "ambient": {"dawn": "ad9fb3", "day": "9bbbe1", "dusk": "8f99cc", "night": "6588c5", "midnight": "4c6099"},
-    "ambient_energy": {"dawn": 0.61, "day": 0.82, "dusk": 0.64, "night": 0.65, "midnight": 0.39},
-    "sun": {"dawn": "ffd096", "day": "ffe1b7", "dusk": "ffa15e", "night": "8fb6fa", "midnight": "7599df"},
-    "sun_energy": {"dawn": 1.12, "day": 1.31, "dusk": 1.13, "night": 0.55, "midnight": 0.34},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.721]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "afa4b6", "day": "acc4d8", "dusk": "949fcc", "night": "7c99c7", "midnight": "6f83af"},
+    "ambient_energy": {"dawn": 0.439, "day": 0.59, "dusk": 0.46, "night": 0.401, "midnight": 0.241},
+    "sun": {"dawn": "ffd39b", "day": "ffe6be", "dusk": "ffa969", "night": "9cbeef", "midnight": "8eaee0"},
+    "sun_energy": {"dawn": 0.792, "day": 0.926, "dusk": 0.799, "night": 0.296, "midnight": 0.183},
     "sun_angle": {"dawn": [-23, -78], "day": [-47, -26], "dusk": [-20, 54], "night": [-45, -55], "midnight": [-66, -40]},
     "sky": {"dawn": "dba171", "day": "9cbec9", "dusk": "a56050", "night": "223456", "midnight": "17263e"},
-    "lamp_glow": 1.28,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+    "lamp_glow": 1.19,
+    "bloom": {"day": 0, "intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.03}
   },
   "sunbreaks": {"rect": [-160, -110, 1840, 1260], "axis": [-0.91, 0.41], "shade": "3d446c", "amount": 0.79, "flecks": 0.59},
   "edge": {

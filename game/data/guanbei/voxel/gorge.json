@@ -1,14 +1,22 @@
 {
   "indoor": false,
+  "wash": {"air": ["f2d8af", "798ba2"], "veil": [0.127, 0.088], "chroma": [0.554, 0.629], "wear": 0.92, "landscape": "sand"},
   "camera_size": 18.85,
   "detailed_people": true,
   "player_reveal": 1.42,
   "note": "关外山道、风沙道、关北界碑 (native:guanbei/gate_road, dust_road, boundary; 关北 A): the military road out of the valley's east gate — the gate's stone back with 严廷殷's yellow flag over it, pale low cliffs that fall away northward, cart ruts deep in the gravel, dust blowing low over the ground, the grass beginning in tufts and then as steppe, the boundary stone 关北封国界 by the road, and 槐阳城's rammed-earth wall across the north with the gate tower over the way in. Old and used: ruts, a broken cart by the gate, a cairn of travellers' stones, bones of a pack animal in the dust.",
   "light": {
-    "ambient": {"dawn": "c79888", "day": "b1c4e0", "dusk": "b7a5c5", "night": "7c99c0", "midnight": "44578e"},
-    "ambient_energy": {"dawn": 0.73, "day": 0.92, "dusk": 0.85, "night": 0.79, "midnight": 0.52},
-    "sun": {"dawn": "ffcb7c", "day": "fff1cc", "dusk": "ffaf6d", "night": "9ecaff", "midnight": "889ee4"},
-    "sun_energy": {"dawn": 1.38, "day": 1.51, "dusk": 1.23, "night": 0.71, "midnight": 0.47},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.735]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "c69e8f", "day": "b8c9d7", "dusk": "b8a9c6", "night": "89a2c5", "midnight": "6a7ea9"},
+    "ambient_energy": {"dawn": 0.483, "day": 0.609, "dusk": 0.563, "night": 0.423, "midnight": 0.278},
+    "sun": {"dawn": "ffce84", "day": "ffeeca", "dusk": "ffb576", "night": "a4c9f2", "midnight": "98b0e3"},
+    "sun_energy": {"dawn": 0.865, "day": 0.946, "dusk": 0.771, "night": 0.334, "midnight": 0.221},
     "sun_angle": {"dawn": [-21, -78], "day": [-49, -51], "dusk": [-25, 57], "night": [-46, -50], "midnight": [-61, -42]},
     "sky": {"dawn": "fab372", "day": "9dcae0", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
     "fog": {
@@ -17,11 +25,11 @@
       "depth_density": {"dawn": 0.42, "day": 0.28, "dusk": 0.46, "night": 0.48, "midnight": 0.5}
     },
     "white": 2.42,
-    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
-    "lamp_glow": 1.38,
+    "bloom": {"intensity": 0.643, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "lamp_glow": 1.19,
     "carried": {"color": "ffb75f", "range": 5.4, "attenuation": 1.2, "day": 0, "night": 1.26},
     "areas": [
-      {"rect": [0, 1145, 1112, 1820], "fade": 272, "ambient": {"dawn": "b39ea6", "day": "b3c0d4", "dusk": "b1a1bd", "night": "7387b8", "midnight": "36376c"}, "sun": {"dawn": "ffb75a", "day": "ffecbf", "dusk": "ffa45f", "night": "879ef2", "midnight": "7b91e4"}, "sun_energy": {"dawn": 1.13, "day": 1.32, "dusk": 1.13, "night": 0.74, "midnight": 0.37}}
+      {"rect": [0, 1145, 1112, 1820], "fade": 272, "ambient": {"dawn": "b4a3aa", "day": "b7c4d2", "dusk": "b3a6bf", "night": "7e92bd", "midnight": "545a88"}, "sun": {"dawn": "ffbc65", "day": "ffecc1", "dusk": "ffab6a", "night": "92aaed", "midnight": "8aa1e3"}, "sun_energy": {"dawn": 0.708, "day": 0.827, "dusk": 0.708, "night": 0.348, "midnight": 0.174}}
     ]
   },
   "sunbreaks": {"rect": [-100, 0, 1250, 1750], "axis": [0.29, 0.95], "shade": "384273", "amount": 0.7, "flecks": 0.26},

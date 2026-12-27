@@ -1,5 +1,6 @@
 {
 	"indoor": false,
+	"wash": {"air": ["f1e9de", "8797b6"], "veil": [0.066, 0.05], "chroma": [0.691, 0.703], "wear": 0.33, "paving_wear": 0.169},
 	"camera_size": 18.5,
 	"detailed_people": true,
 	"note": "云台 (native:lancheng/deck, whirl, cloud_edge; 第十章 C): a white stone shelf hung over the cloud sea on top of the 风铃阁, no rail, worn smooth by the wind, moss in the joints on the lee; the whirlwind in its north middle with 旋芒 turning point down in it, lit white by itself (a layout stage prop: gone once the sword has its hand, the worn ring left); the cloud lapping at every lip, far mountains slipping back below (the town moving on the wind); stone lanterns, pale 风灯 at night; strings of small bells from the pavilion's top eave over the stair's head. Warm white and verdigris and faded red cord, never a flat grey.",
@@ -429,6 +430,13 @@
 		}
 	},
 	"light": {
+		"diffusion": {
+			"sun_specular": 0.32,
+			"blur": [2.26, 1.82],
+			"specular": 0.116,
+			"warm": {"scale": [0.33, 0.915]},
+			"cool": {"scale": [0.79, 0.93]}
+		},
 		"sky": {
 			"dawn": "dfaabc",
 			"day": "87bcca",
@@ -437,37 +445,37 @@
 			"midnight": "101732"
 		},
 		"ambient": {
-			"dawn": "98a8cd",
-			"day": "8faaca",
-			"dusk": "a382b5",
-			"night": "6075ad",
-			"midnight": "4e5990"
+			"dawn": "9caccd",
+			"day": "a5bbcb",
+			"dusk": "a68ab7",
+			"night": "7a8eba",
+			"midnight": "707faa"
 		},
 		"ambient_energy": {
-			"dawn": 0.54,
-			"day": 0.78,
-			"dusk": 0.52,
-			"night": 0.45,
-			"midnight": 0.37
+			"dawn": 0.457,
+			"day": 0.66,
+			"dusk": 0.44,
+			"night": 0.446,
+			"midnight": 0.367
 		},
 		"sun": {
-			"dawn": "ffd5ae",
-			"day": "ffedcc",
-			"dusk": "ffab76",
-			"night": "abbfff",
-			"midnight": "8d99dc"
+			"dawn": "ffd7b1",
+			"day": "ffecca",
+			"dusk": "ffb27e",
+			"night": "abc3f2",
+			"midnight": "9baedf"
 		},
 		"sun_energy": {
-			"dawn": 0.72,
-			"day": 0.81,
-			"dusk": 0.81,
-			"night": 0.45,
-			"midnight": 0.3
+			"dawn": 0.742,
+			"day": 0.835,
+			"dusk": 0.835,
+			"night": 0.34,
+			"midnight": 0.227
 		},
-		"window_glow": 1.42,
-		"lamp_glow": 1.3,
+		"window_glow": 1.348,
+		"lamp_glow": 1.19,
 		"bloom": {
-			"intensity": 0.39,
+			"intensity": 0.29,
 			"strength": 0.68,
 			"threshold": 1.06,
 			"bloom": 0.03

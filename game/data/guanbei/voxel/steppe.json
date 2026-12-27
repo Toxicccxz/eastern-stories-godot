@@ -1,14 +1,23 @@
 {
   "indoor": false,
+  "wash": {"air": ["ecdfbc", "739298"], "veil": [0.118, 0.089], "chroma": [0.612, 0.659], "wear": 0.76, "landscape": "sand"},
   "camera_size": 19.2,
   "detailed_people": true,
   "sunbreaks": {"rect": [-220, -256, 1950, 1200], "axis": [-0.96, -0.28], "shade": "27494a", "amount": 0.34, "flecks": 0.16},
   "light": {
-    "ambient": {"dawn": "b8accc", "day": "a3c0d4", "dusk": "ae8cac", "night": "678dc0", "midnight": "405986"},
-    "ambient_energy": {"dawn": 0.61, "day": 0.78, "dusk": 0.61, "night": 0.48, "midnight": 0.34},
-    "sun": {"dawn": "ffda97", "day": "ffedc6", "dusk": "ff9954", "night": "a1c4e4", "midnight": "88aada"},
-    "sun_energy": {"dawn": 0.9, "day": 1.04, "dusk": 0.91, "night": 0.38, "midnight": 0.25},
-    "lamp_glow": 1.4,
+    "bloom": {"intensity": 0.521, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"scale": [0.33, 0.842]},
+      "cool": {"scale": [0.79, 0.93]}
+    },
+    "ambient": {"dawn": "b9b0cc", "day": "b0c7d0", "dusk": "b093af", "night": "7e9bc5", "midnight": "687fa5"},
+    "ambient_energy": {"dawn": 0.502, "day": 0.642, "dusk": 0.502, "night": 0.427, "midnight": 0.302},
+    "sun": {"dawn": "ffdc9c", "day": "ffecc6", "dusk": "ffa260", "night": "a6c5e3", "midnight": "98b7de"},
+    "sun_energy": {"dawn": 0.803, "day": 0.928, "dusk": 0.812, "night": 0.311, "midnight": 0.205},
+    "lamp_glow": 1.19,
     "sky": {"dawn": "dfa980", "day": "8fb6c3", "dusk": "b76c61", "night": "182d52", "midnight": "10223a"}
   },
   "note": "草原 (native:guanbei/steppe_road, cairn, rise; 关北 C): the cart road east over open grey-green grass under a wide sky — the 敖包 on its knoll with its branches and faded strips, the stones travellers left, the shepherd on his rock on the rise with his flock about him, the 工地's dust standing on the eastern horizon. Nothing built: wind, grass, sheep, a dead poplar, a few rocks.",

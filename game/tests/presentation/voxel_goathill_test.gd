@@ -8,6 +8,7 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
 const Crawler := preload("res://presentation/voxel/actors/voxel_crawler.gd")
+const Loess := preload("res://presentation/voxel/terrain/voxel_loess.gd")
 const BANDITS: Array[StringName] = [&"goathill.npc.bandit", &"goathill.npc.bandit_leader"]
 var assertions: int = 0
 var failures: Array[String] = []
@@ -119,8 +120,13 @@ func _check_loess(view: WorldVoxelView, place: String) -> void:
 	var patch := view.geometry.find_child("Loess*", true, false) as MeshInstance3D
 	_check(patch != null and patch.mesh != null and patch.mesh.get_surface_count() > 0, "weathered ground on the " + place)
 	var wet := view.geometry.wet
-	if wet != null and patch != null:
-		var material := patch.material_override as ShaderMaterial
+	if patch == null:
+		return
+	var material := patch.material_override as ShaderMaterial
+	if not view.geometry.indoor:
+		_check(wet != null and material != null and material.shader == Loess.SOIL and material.get_shader_parameter("wash"),
+			"the mountain road takes the wash on its own continuous earth surface")
+	if wet != null:
 		for rain: float in [1.0, 0.0]:
 			wet.advance(INF, rain, null, view.lighting)
 			_check(material != null and is_equal_approx(float(material.get_shader_parameter("wet")), rain),
