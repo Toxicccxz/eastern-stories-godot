@@ -42,7 +42,7 @@ const GESTURE_TOOLS: Dictionary[String, String] = {
 ## hand free for a gesture's tool).
 const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "needle", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## Of those, what is too long or too heavy to fight with in the hand: put down for a fight (both
-## hands are free), taken up again after it.
+## hands are free), taken up again after it; a gesture's tool is put down too, whatever it is.
 const PUT_DOWN: Array[String] = ["haw_pole", "hoe", "pick", "broom", "rod", "barrow"]
 ## Seconds one round of a gesture takes.
 const GESTURE_SECONDS: Dictionary[String, float] = {
@@ -255,7 +255,7 @@ var _lash: Lash
 ## pose turns it in the hand (0 as it is carried .. 1).
 var _carried: Node3D
 var _drawn_out: float = 0.0
-## What it puts down for a fight (PUT_DOWN), on its own node.
+## What it puts down for a fight (PUT_DOWN, a gesture's tool), on its own node.
 var _laid: Node3D
 var _drawn_from: float = 0.0
 ## How long until the hand that threw something has the next one.
@@ -715,7 +715,7 @@ func _draw_prop(prop: String) -> void:
 	drawn.append("prop:" + prop)
 	var hand: Node3D = elbows[0]
 	var grip := _grip()
-	if OWN_ARMS.has(prop) and not (prop == "hammer" and not irons.is_empty()):
+	if OWN_ARMS.has(prop) and _word("prop", "none") == prop and not (prop == "hammer" and not irons.is_empty()):
 		# On its own node at the grip: a fight turns it in the hand.
 		_carried = Node3D.new()
 		_carried.name = "Carried"
@@ -723,7 +723,7 @@ func _draw_prop(prop: String) -> void:
 		hand.add_child(_carried)
 		hand = _carried
 		grip = Vector3.ZERO
-	elif PUT_DOWN.has(prop):
+	elif PUT_DOWN.has(prop) or prop == _tool:
 		_laid = Node3D.new()
 		_laid.name = "Laid"
 		_laid.visible = not fighting
@@ -2184,7 +2184,7 @@ func show_pose(stance: float = 1.0) -> void:
 	turned = _off_the_ground(turned, held)
 	shoulder = torso.transform*arms[1 - _lead].position
 	to = shoulder + sunk*(p.off*mirror)*arm + raised
-	if p.pin > 0.0 and _off_hand_free():
+	if p.pin > 0.0 and off_hand_free():
 		to = to.lerp(_along_shaft(held, turned*Vector3(0, 0, 1), clampf(p.pin_at, _shaft().x, _shaft().y), shoulder, arm*0.985), p.pin)
 	if aimed > 0.0 and (aim_with == &"off" or aim_with == &"both"):
 		to = to.lerp(target + (Vector3(PALMS*flip, 0, 0) if aim_with == &"both" else Vector3.ZERO), aimed)
@@ -2264,16 +2264,14 @@ static func _along_shaft(held: Vector3, way: Vector3, at: float, shoulder: Vecto
 
 
 ## Whether its other hand holds nothing of its look's (a book, a pot, a lamp).
-func _off_hand_free() -> bool:
-	return _lead == 0 or _right_hand_free()
+func off_hand_free() -> bool:
+	return _right_hand_free() if _lead == 1 else not (look.get("extras", []) as Array).has("lantern")
 
 
 ## Whether its right hand holds nothing in a fight (what it put down for it is out of the hand).
 func _right_hand_free() -> bool:
-	for held: String in [_word("prop", "none"), _tool]:
-		if IN_HAND.has(held) and not PUT_DOWN.has(held):
-			return false
-	return true
+	var held: String = _word("prop", "none")
+	return not IN_HAND.has(held) or PUT_DOWN.has(held)
 
 
 ## The stretch of the haft another hand can take, from the leading one.

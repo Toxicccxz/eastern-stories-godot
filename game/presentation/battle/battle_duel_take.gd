@@ -204,7 +204,11 @@ static func cut_of(person: Person, template: StringName, words: String = "") -> 
 			if words.contains(String(word[0])):
 				named = String(word[1])
 				break
-	return _block("cuts").get(named, {})
+	var cut_named: Dictionary = _block("cuts").get(named, {})
+	# (Not with a book, a pot or a lamp in the hand it would take.)
+	if cut_named.has("one_hand") and not person.off_hand_free():
+		return _block("cuts").get(String(cut_named["one_hand"]), {})
+	return cut_named
 
 
 ## How `person` stops the blow `p_cut` of `striker`.
@@ -285,7 +289,9 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	apart += (met_at - theirs).dot(direction)
 	# Out of the blow's line, away from the side that hand of the striker's is on.
 	var steps: Array = take.parry.get("aside", take.cut.get("aside", [0.0, 0.0]) if is_parry else [0.0, 0.0])
-	var aside: Vector3 = side*(-float(steps[0]) if striker.leads() == 0 else float(steps[0])) + direction*float(steps[1])
+	# (Out to the side of the hand that turns it: the other side when only the far hand is empty.)
+	var far: bool = take.mirrored and striker.leads() == struck.leads()
+	var aside: Vector3 = side*(-float(steps[0]) if (striker.leads() == 0) != far else float(steps[0])) + direction*float(steps[1])
 	var step: float = take._solve(home, met_at + aside, direction, side, apart, meet, parried)
 	var there: Vector3 = home + direction*step + side*take._shift
 	var pressed: bool = is_parry and float(tempo.get("press", 0.0)) > 0.0 and take.cut.has("press")
@@ -426,8 +432,9 @@ func _choose(striker: Person, struck: Person, is_parry: bool) -> VoxelFightPose:
 		parried_with = StringName(String(parry.get("with", "blade")))
 		parried = _pose(String(parry.get("pose", "parry_mid")))
 		rings = rings and parried_with == &"blade"
-		if parry.has("aside") and striker.leads() != struck.leads():
-			# Turned aside with the hand on that side, whichever hand it leads with itself.
+		if parry.has("aside") and (striker.leads() != struck.leads() or not struck.off_hand_free()):
+			# Turned aside with the hand on that side, whichever hand it leads with itself (or the one with
+			# nothing in it).
 			mirrored = true
 			parried = parried.swapped()
 			parried_with = &"hand" if parried_with == &"off" else &"off" if parried_with == &"hand" else parried_with

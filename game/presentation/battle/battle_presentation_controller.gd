@@ -1315,6 +1315,8 @@ func _start_opening() -> void:
 	var map := _active_map()
 	var sides: Array = _fighters(map)
 	opening.open(_voxel_view(), map, sides[0], _projection.player_id, sides[1], _projection.mode, _stage_band(), _slide_parts(), _projection.turns_offered and not _projection.manual)
+	# 打斗动作: the places are known now: two alone with short weapons stand nearer than them.
+	_present_participants()
 	_present_versus()
 
 

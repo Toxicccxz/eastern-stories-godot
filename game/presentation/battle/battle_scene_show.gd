@@ -206,6 +206,8 @@ var zoom_moves: int = 0
 ## 打斗动作: whether the fight is two such fighters' now; the exchange on, one winding up a 重 alone,
 ## and what waits for the blades to meet.
 var _duel: bool = false
+## How much nearer to the other each stands than its place in the formation (_nearer()).
+var _near: Dictionary[StringName, Vector3] = {}
 var _take: BattleDuelTake
 var _solo: BattleDuelTake.Part
 ## What waits for a blow to land: [which blow (_told), what to call].
@@ -398,7 +400,7 @@ func _play_take(line: BattleNarrationLine, me: Person, you: Person, direction: V
 		_gather(line.actor_id, me, take.sets_off)
 	take.events.append([take.sets_off, _take_sets_off.bind(line, me, take, heavy)])
 	if take.released >= 0.0:
-		take.events.append([take.released, _take_throws.bind(line, me, take)])
+		take.events.append([take.released, _take_throws.bind(line, me, take, take.meeting)])
 	take.events.append([take.meets, _take_meets.bind(line, you, direction, take, stop, fatal)])
 	if line.outcome == CombatAttackResult.Outcome.PARRY and heavy:
 		take.events.append([take.parts_at, _take_parts.bind(me, you, direction, take)])
@@ -476,12 +478,13 @@ func _unveil(left_behind: Variant) -> void:
 		(left_behind as Node3D).visible = true
 
 
-## What is thrown leaves the hand, and gets there as the two meet.
-func _take_throws(line: BattleNarrationLine, striker: Variant, take: BattleDuelTake) -> void:
-	if not is_instance_valid(striker) or not take.meeting.is_finite():
+## What is thrown leaves the hand, and gets there as the two meet (`to`: where what turns it aside will be then,
+## not where it is now).
+func _take_throws(line: BattleNarrationLine, striker: Variant, take: BattleDuelTake, to: Vector3) -> void:
+	if not is_instance_valid(striker) or not to.is_finite():
 		return
 	(striker as Person).let_fly()
-	_throw(line.actor_id, line.target_id, line.outcome, maxf(take.meets - take.released, 0.01), take.meeting)
+	_throw(line.actor_id, line.target_id, line.outcome, maxf(take.meets - take.released, 0.01), to)
 
 
 ## They meet: the light, the sparks, the sound, the word over it and the flash, all in the one frame.
@@ -538,8 +541,10 @@ func _take_parts(striker: Variant, struck: Variant, direction: Vector3, take: Ba
 
 
 ## Whether a parry of `line`'s blow rings: not where a bare hand, a lash or a whisk is all one of the two
-## has (a beast's claws on a blade do).
+## has. In a fight of more, every parry does (as 战斗特效 has it).
 func rings(line: BattleNarrationLine) -> bool:
+	if not _duel:
+		return true
 	if _take != null and _take_told == _told and _take.me.id == line.actor_id:
 		return _take.rings
 	for id: StringName in [line.actor_id, line.target_id]:
@@ -652,6 +657,7 @@ func end() -> void:
 	_contact_tweens.clear()
 	_falling.clear()
 	_felled.clear()
+	_near.clear()
 	stage = null
 	_schools.clear()
 	_special_hits.clear()
@@ -756,23 +762,28 @@ func settle(stances: Array) -> void:
 
 
 ## 打斗动作: how much nearer `id` stands to the other of the two than its place in the formation: bare hands
-## and short weapons fight from close by (the figure only: its body on the map stays where it is).
+## and short weapons fight from close by (the figure only: its body on the map stays where it is). From the
+## one place to the other, not from where the figures are: they may be on their way there, or in the middle of
+## a blow. Until both have a place, none; the last one up, and the one down, stay where they were.
 func _nearer(id: StringName, stances: Array) -> Vector3:
-	if not _duel or _felled.has(id):
+	if not _duel:
+		_near.erase(id)
 		return Vector3.ZERO
 	for stance: Array in stances:
-		if stance[0] == id or _felled.has(stance[0]):
+		if stance[0] == id or _felled.has(id) or _felled.has(stance[0]):
 			continue
 		var me: Person = _model(id) as Person
 		var you: Person = _model(stance[0]) as Person
-		if me == null or you == null:
-			return Vector3.ZERO
-		# (From place to place: either may be in the middle of a blow.)
-		var way: Vector3 = (you.get_parent() as Node3D).global_position - (me.get_parent() as Node3D).global_position
+		var here: Variant = view.placed_at(id)
+		var there: Variant = view.placed_at(stance[0])
+		if me == null or you == null or here == null or there == null:
+			break
+		var way: Vector3 = there - here
 		way.y = 0.0
 		var apart: float = way.length()
-		return Vector3.ZERO if apart < 0.01 else way/apart*(apart - BattleDuelTake.stand_off(me, you, apart))*0.5
-	return Vector3.ZERO
+		_near[id] = Vector3.ZERO if apart < 0.01 else way/apart*(apart - BattleDuelTake.stand_off(me, you, apart))*0.5
+		break
+	return _near.get(id, Vector3.ZERO)
 
 
 ## 打斗动作: whether those still up of `stances` are two alone, each a person on foot with a weapon the

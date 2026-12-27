@@ -222,7 +222,7 @@ static func for_line(line: BattleNarrationLine, fatal: bool, first_earned: bool,
 			cues.append([WHOOSH, pitch, 0.0 if mine_too else OTHERS_MISS_DB])
 		CombatAttackResult.Outcome.PARRY:
 			if not rings:
-				cues.append([THUD, SOFT_PARRY_PITCH, SOFT_PARRY_DB if mine_too else PLAIN_HIT_DB])
+				cues.append([THUD, SOFT_PARRY_PITCH, SOFT_PARRY_DB])
 				return cues
 			cues.append([CLANG, 1.0, 0.0])
 			var parry_layer: Array = layer_of(line)
