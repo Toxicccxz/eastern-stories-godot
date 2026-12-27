@@ -7,7 +7,7 @@ extends RefCounted
 ## leads far beyond the player; the 任务 page keeps the guide under 进行中 with 指路; 打坐 that cannot be
 ## done is greyed with its reason.
 
-const LOCK_STEP: String = "在柳淳风的请教页上指一下封山剑法的锁，按「打坐到 50」。"
+const LOCK_STEP: String = "在柳淳风的请教页选中「封山剑法」，按「打坐到 50」。"
 
 var _count: int = 0
 var _failures: Array[String] = []

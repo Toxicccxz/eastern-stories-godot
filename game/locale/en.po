@@ -55030,17 +55030,17 @@ msgstr "{skill} reaches level {level}"
 msgid "{count}门上了锁：{why}"
 msgstr "{count} locked: {why}"
 
-msgid "{count}门上了锁（指一下看为什么）"
-msgstr "{count} locked (point to see why)"
+#~ msgid "{count}门上了锁（指一下看为什么）"
+#~ msgstr "{count} locked (point to see why)"
 
 msgid "潜能不够再学一整级（最少还差 {short}）"
 msgstr "Potential is short of a whole level (by at least {short})"
 
-msgid "眼下都学到头了（指一格看为什么）"
-msgstr "No more to learn for now (point at a tile to see why)"
+#~ msgid "眼下都学到头了（指一格看为什么）"
+#~ msgstr "No more to learn for now (point at a tile to see why)"
 
-msgid "余 {left} · 约{time}"
-msgstr "{left} left · about {time}"
+#~ msgid "余 {left} · 约{time}"
+#~ msgstr "{left} left · about {time}"
 
 msgid "余 {left}"
 msgstr "{left} left"
@@ -55136,8 +55136,8 @@ msgstr "Ask Liu Chunfeng to teach you: press \"Let Shifu Decide.\""
 msgid "武功分两层。基本拳脚、基本剑法、基本内功这些「基本功夫」是根基；柳家拳、封山剑法这些「特殊武功」要「激发」到对应的基本功夫上才用得出来：头一回学会时，对应的位置空着就自动用上，想换到武学页去换。真打起来，看的是两者合起来的等级。"
 msgstr "Martial arts come in two layers. Basic Fist, Basic Sword, Basic Neigong and the like are \"Basic Arts\", the foundation; the Liu Family Fist, Empty Mountain Sword and the like are special arts, which must be applied (\"Apply\") to the matching basic art before you can use them: when you first learn one, it is applied by itself if nothing is applied there yet, and to switch you use the Martial Arts page. In a real fight, what counts is the two levels combined."
 
-msgid "向师父或肯教你的人请教，花潜能，也耗精。请教页上一格是一门功夫：带金色箭头的现在能往上学，牌子上写着这一级花多少潜能，写多少就花多少；只学整级，精不够了中间自己歇。上了锁的、到头了的，指一下就说差什么、该去哪。「请师父安排」一次把眼下能教的都教到头。"
-msgstr "Learn from a Shifu or anyone willing to teach you. It costs Potential, and Essence too. On the Learn page each tile is one art: a tile with a gold arrow can go higher now, the plaque says how much Potential the level costs, and you pay exactly that; you learn whole levels only, resting by yourself when Essence runs short. Point at one that is locked or at its top, and it tells you what is missing and where to go. \"Let Shifu Decide\" teaches you everything that can be taught for now in one go."
+#~ msgid "向师父或肯教你的人请教，花潜能，也耗精。请教页上一格是一门功夫：带金色箭头的现在能往上学，牌子上写着这一级花多少潜能，写多少就花多少；只学整级，精不够了中间自己歇。上了锁的、到头了的，指一下就说差什么、该去哪。「请师父安排」一次把眼下能教的都教到头。"
+#~ msgstr "Learn from a Shifu or anyone willing to teach you. It costs Potential, and Essence too. On the Learn page each tile is one art: a tile with a gold arrow can go higher now, the plaque says how much Potential the level costs, and you pay exactly that; you learn whole levels only, resting by yourself when Essence runs short. Point at one that is locked or at its top, and it tells you what is missing and where to go. \"Let Shifu Decide\" teaches you everything that can be taught for now in one go."
 
 msgid "学到的不能超过教你的人，也受实战经验限制：等级越高，要的实战经验越多。"
 msgstr "You can't learn beyond the one teaching you, and Combat Experience limits you too: the higher the level, the more Combat Experience it takes."
@@ -55160,8 +55160,8 @@ msgstr "{npc} only teaches direct disciples"
 msgid "想学就先拜师：见这个窗口的「拜师」"
 msgstr "To learn, first see \"Become a Disciple\" in this window"
 
-msgid "{line} · 约{time}"
-msgstr "{line} · about {time}"
+#~ msgid "{line} · 约{time}"
+#~ msgstr "{line} · about {time}"
 
 msgid "有限时的差事在身，这里不歇；要歇到武学页点「歇到回满」"
 msgstr "On a timed errand, no rest here: press \"Rest Until Full\" on the Martial Arts page"
@@ -55175,11 +55175,11 @@ msgstr "Too much for one go: this level needs a rest midway"
 msgid "有限时的差事在身，这里不歇：差事了结再来"
 msgstr "On a timed errand, no rest here: come back once it is done"
 
-msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
-msgstr "Only {skill} can still go up, and Shifu leaves that to you: point at its tile"
+#~ msgid "眼下只有{skill}还能学：它不在安排里，指它那一格"
+#~ msgstr "Only {skill} can still go up, and Shifu leaves that to you: point at its tile"
 
-msgid "眼下还能学的{count}门不在安排里：指一格来学"
-msgstr "{count} arts can still go up, and Shifu leaves those to you: point at a tile"
+#~ msgid "眼下还能学的{count}门不在安排里：指一格来学"
+#~ msgstr "{count} arts can still go up, and Shifu leaves those to you: point at a tile"
 
 msgid "练「%s」"
 msgstr "Practicing \"%s\""
@@ -55250,8 +55250,8 @@ msgstr "{count} and a half days"
 msgid "{count}天"
 msgstr "{count} days"
 
-msgid "指一下「{skill}」：在这儿{plate}"
-msgstr "Point at {skill}, then press \"{plate}\""
+#~ msgid "指一下「{skill}」：在这儿{plate}"
+#~ msgstr "Point at {skill}, then press \"{plate}\""
 
 msgid "{skill}开了锁"
 msgstr "{skill} unlocked"
@@ -55271,8 +55271,8 @@ msgstr "{cap} is its limit: to go higher, raise {basic} first"
 msgid "再请柳淳风安排一次：实战经验多了，武功能再上一层。"
 msgstr "Let Liu Chunfeng decide your lessons once more: with more Combat Experience, your arts can climb higher."
 
-msgid "在柳淳风的请教页上指一下封山剑法的锁，按「打坐到 50」。"
-msgstr "On Liu Chunfeng's Learn page, point at the lock on Empty Mountain Sword and press \"Meditate to 50.\""
+#~ msgid "在柳淳风的请教页上指一下封山剑法的锁，按「打坐到 50」。"
+#~ msgstr "On Liu Chunfeng's Learn page, point at the lock on Empty Mountain Sword and press \"Meditate to 50.\""
 
 msgid "封山剑法的锁开了：再请柳淳风安排一次。教练场的木人和李教头都等着你。"
 msgstr "Empty Mountain Sword is unlocked: let Liu Chunfeng decide your lessons once more. The wooden dummies on the training ground and Instructor Li are both waiting for you."
@@ -55316,8 +55316,8 @@ msgstr "A {npcs} may appear at any moment, and practice stops there"
 msgid "带的水只够练到这里：喝过水再接着来。"
 msgstr "Your water lasts only this far: drink, then carry on."
 
-msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
-msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. On the Martial Arts page, one plaque takes you as far as you can go for now; an art that asks for a certain max Inner Force is locked on the Learn page: point at the lock and a Meditate plaque shows below it; reach the number it asks for and the lock opens."
+#~ msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。武学页上一块牌坐到眼下的头；要内力上限才学得了的武功，请教页上锁着：指着那把锁，底下就有打坐的牌，坐到它要的数，锁就开。"
+#~ msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. On the Martial Arts page, one plaque takes you as far as you can go for now; an art that asks for a certain max Inner Force is locked on the Learn page: point at the lock and a Meditate plaque shows below it; reach the number it asks for and the lock opens."
 
 msgid "学会绝招　{perform}"
 msgstr "Special Move Learned  {perform}"
@@ -55340,8 +55340,8 @@ msgstr "Learning arts costs Potential. Each plaque shows the total cost. Earn Po
 #~ msgid "自练约{time}"
 #~ msgstr "Practice takes about {time}"
 
-msgid "{head} · 自练最高与{basic}同级"
-msgstr "{head} · Practice is capped by {basic}"
+#~ msgid "{head} · 自练最高与{basic}同级"
+#~ msgstr "{head} · Practice is capped by {basic}"
 
 msgid "不耗时"
 msgstr "Instant"
@@ -55354,3 +55354,99 @@ msgstr "Instant"
 
 msgid "约 {minutes} 游戏分钟"
 msgstr "~{minutes} game min"
+
+msgid "扣费后余 {left} 潜能"
+msgstr "After cost: {left} Potential"
+
+msgid "回到{skill}查看修炼条件。"
+msgstr "Go back to {skill} to see training requirements."
+
+msgid "{art}自练时，等级不能超过{basic}。"
+msgstr "Practice can't raise {art} above {basic}."
+
+msgid "{art}可激发为{use}。"
+msgstr "You can apply {art} to {use}."
+
+msgid "{basic}已到 {level} 级，入门后可自练到 {cap} 级。"
+msgstr "{basic} is Lv. {level}. After your first lesson, practice up to Lv. {cap}."
+
+msgid "想自练升级，先把{basic}学到 {level} 级。"
+msgstr "To improve by practice, raise {basic} to Lv. {level} first."
+
+msgid "也可以直接向师父学。"
+msgstr "You can also learn from Shifu."
+
+msgid "同样升到 {level} 级，师授约省 {minutes} 游戏分钟。"
+msgstr "To reach Lv. {level}, Shifu saves you ~{minutes} game min."
+
+msgid "门派功法"
+msgstr "School Art"
+
+msgid "查看{skill}"
+msgstr "View {skill}"
+
+msgid "查看关联"
+msgstr "View link"
+
+msgid "%d 级"
+msgstr "Lv. %d"
+
+msgid "暂不能学"
+msgstr "Unavailable"
+
+msgid "已到上限"
+msgstr "At limit"
+
+msgid "可自练"
+msgstr "Can practice"
+
+msgid "还差 %d 潜能"
+msgstr "Short %d Potential"
+
+msgid "潜能不足"
+msgstr "Low Potential"
+
+msgid "师授"
+msgstr "Shifu's lesson"
+
+msgid "入门 %d 潜能"
+msgstr "Start %d Potential"
+
+msgid "师授 %d 潜能"
+msgstr "Shifu %d Potential"
+
+msgid "{skill} 未学"
+msgstr "{skill} · Unlearned"
+
+msgid "{head} · 自练最高与{basic}同级（{level} 级）"
+msgstr "{head} · Practice cap: {basic} (Lv. {level})"
+
+msgid "跟师父学到 {level} 级"
+msgstr "Lesson to Lv. {level}"
+
+msgid "自练到 {level} 级"
+msgstr "Practice to Lv. {level}"
+
+msgid "选中「{skill}」后可{plate}"
+msgstr "Select {skill}, then press \"{plate}\""
+
+msgid "{count}门暂不能学（选中查看原因）"
+msgstr "{count} unavailable (select to see why)"
+
+msgid "眼下都学到头了（选中功法查看原因）"
+msgstr "At your limit for now (select an art to see why)"
+
+msgid "眼下只有{skill}还能学，需单独选中请教"
+msgstr "Only {skill} can improve. Select it for a lesson."
+
+msgid "眼下还能学的{count}门需单独选中请教"
+msgstr "Select the {count} remaining arts one at a time for lessons."
+
+msgid "在柳淳风的请教页选中「封山剑法」，按「打坐到 50」。"
+msgstr "On Liu Chunfeng's Learn page, select \"Empty Mountain Sword\" and press \"Meditate to 50\"."
+
+msgid "请教页把门派功法列在相应的基本功下。选中一门，就能看师父能教到几级、花多少潜能、要多少游戏分钟。跟师父学耗精，只学整级，精不够会自行歇息。能自练时，两种练法并排列出，自练不花潜能。暂不能学的，选中看还差什么。想一气学几门，就按「请师父安排」。"
+msgstr "On the Learn page, each school art appears under its basic skill. Select an art to see how far Shifu can teach you, the Potential cost and the time in game minutes. Lessons take Essence and cover whole levels only. If you run low on Essence, you rest automatically. When you can practice on your own, both options appear side by side. Practice costs no Potential. Select an unavailable art to see what you lack. To learn several arts at once, press \"Let Shifu Decide\"."
+
+msgid "学了基本内功，再把一门特殊内功激发上去，就能打坐，耗气把内力存起来。存过了上限再坐下去，上限就慢慢往上长。能长多高，看基本内功的等级。武学页上可以一口气坐到眼下的头。若一门功夫要求更高的内力上限，在请教页选中它，底下就能看到打坐的牌或还缺的条件。"
+msgstr "Learn Basic Neigong and apply a special neigong to it. You can then Meditate, spending Qi to build up Inner Force. Once you store more than your cap, keep meditating to raise the cap little by little. How far it can rise depends on your Basic Neigong level. On the Martial Arts page, you can meditate to your current limit in one go. If an art requires a higher Inner Force cap, select it on the Learn page. Below it you'll see the Meditate plaque or the requirements you still need to meet."
