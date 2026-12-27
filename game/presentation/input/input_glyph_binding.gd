@@ -12,6 +12,8 @@ var texture: InputGlyphTexture
 static func attach(button: Button, action: StringName) -> InputGlyphBinding:
 	var binding := button.get_node_or_null(NODE_NAME) as InputGlyphBinding
 	if binding == null:
+		if not button.has_theme_constant_override("h_separation"):
+			button.add_theme_constant_override("h_separation", GameTheme.KEY_LABEL_GAP)
 		binding = InputGlyphBinding.new()
 		binding.name = NODE_NAME
 		binding.texture = InputGlyphTexture.new(action)

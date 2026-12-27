@@ -50,7 +50,7 @@ func _ready() -> void:
 	add_child(_prompt)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", GameTheme.KEY_LABEL_GAP)
 	_prompt.add_child(row)
 	var glyph: TextureRect = TextureRect.new()
 	glyph.texture = InputGlyphTexture.new(&"interact")

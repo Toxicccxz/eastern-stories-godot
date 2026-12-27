@@ -11,11 +11,12 @@ extends RefCounted
 
 enum Shape { DISC, KEY, CROSS, RING, SQUARE, TRIANGLE, MENU, VIEW, HOME, DPAD, STICK, SHOULDER, TRIGGER }
 
-## A pad glyph is this many texels (GameTheme.GRID logical pixels) high.
-const TEXELS: int = 14
+## Keys and pad buttons share a line. A cap keeps its bevel outside the letters.
+const TEXELS: int = 18
 const HEIGHT: float = TEXELS * GameTheme.GRID
+const KEY_MIN_WIDTH: float = 22 * GameTheme.GRID
 ## 像素界面: the pixel face at its one crisp size (GameTheme.BODY_SIZE).
-const FONT_SIZE: int = 18
+const FONT_SIZE: int = GameTheme.BODY_SIZE
 
 ## The face buttons' colours, the palette's (worn, not toy-bright).
 const _XBOX_FACES: Dictionary[int, Array] = {
@@ -98,7 +99,11 @@ class Glyph:
 		var grid: float = GameTheme.GRID
 		match shape:
 			Shape.KEY:
-				return Vector2(maxf(HEIGHT, InputGlyphs.text_width(text) + 12.0), HEIGHT)
+				# Keep Q, E and the movement keys alike. Grow longer names by
+				# pairs of texels, so both the icon and its centre stay on the grid.
+				var wide := InputGlyphs.text_width(text) + GameTheme.KEY_PAD.x + GameTheme.KEY_PAD.z
+				var step := grid * 2.0
+				return Vector2(maxf(KEY_MIN_WIDTH, ceilf(wide / step) * step), HEIGHT)
 			Shape.SHOULDER, Shape.TRIGGER:
 				return Vector2(maxi(TEXELS + 4, ceili(InputGlyphs.text_width(text) / grid) + 8) * grid, HEIGHT)
 			Shape.MENU, Shape.VIEW:
@@ -224,7 +229,8 @@ static func draw(item: RID, rect: Rect2, glyph: Glyph, modulate: Color) -> void:
 		return
 	if glyph.shape == Shape.KEY:
 		_cap(modulate).draw(item, rect)
-		_text(item, rect.grow_side(SIDE_BOTTOM, -GameTheme.GRID * 2.0), glyph.text, UiPalette.INK * Color(1, 1, 1, modulate.a))
+		var face := rect.grow_side(SIDE_BOTTOM, GameTheme.KEY_PAD.y - GameTheme.KEY_PAD.w)
+		_text(item, face, glyph.text, UiPalette.INK * Color(1, 1, 1, modulate.a))
 		return
 	var pixels := Pixels.new(item, rect, modulate)
 	var light: Color = UiPalette.LIGHT_TEXT
@@ -294,8 +300,8 @@ class Pixels:
 		_disc_rows(n, Vector2i(left, 0), n, UiPalette.OUTLINE)
 		_disc_rows(n - 2, Vector2i(left + 1, 1), n - 2, face.darkened(0.45))
 		_disc_rows(n - 2, Vector2i(left + 1, 1), n - 4, face)
-		cell(left + 4, 2, 2, 1, face.lightened(0.28))
-		cell(left + 3, 3, 1, 1, face.lightened(0.28))
+		cell(left + 5, 2, 2, 1, face.lightened(0.28))
+		cell(left + 4, 3, 1, 1, face.lightened(0.28))
 
 	## A ring inside the disc (a stick's cap).
 	func ring(colour: Color) -> void:
@@ -391,7 +397,9 @@ static func _text(item: RID, rect: Rect2, text: String, color: Color, offset: Ve
 	var width: float = shown_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var ascent: float = shown_font.get_ascent(FONT_SIZE)
 	var descent: float = shown_font.get_descent(FONT_SIZE)
-	var baseline := Vector2(rect.get_center().x - width / 2.0, rect.position.y + (rect.size.y - ascent - descent) / 2.0 + ascent)
+	# The pixel font leaves a row over its capitals. Centre their ink on
+	# the face, clear of the bevel under Q and the tails in Space.
+	var baseline := rect.get_center() + Vector2(-width * 0.5, (ascent - descent) * 0.5 - GameTheme.GRID)
 	shown_font.draw_string(item, (baseline + offset).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
 
 
