@@ -64,12 +64,15 @@ static func _load() -> void:
 
 
 ## Draws `look` into `parent` about the origin. False when its kind is not drawn by any of
-## the item props files: a wrapped parcel stands in.
-static func build(parent: Node3D, data: Dictionary) -> bool:
+## the item props files: a wrapped parcel stands in. For a weapon in the hand,
+## `held` takes its grip and point from the same shapes that draw it.
+static func build(parent: Node3D, data: Dictionary, held: Arms = null) -> bool:
 	var shapes := Shapes.new()
 	var drawn: bool = false
 	if data.has("kind"):
-		drawn = Arms.new().draw(shapes, parent, data) or Wear.new().draw(shapes, parent, data) or Goods.new().draw(shapes, parent, data)
+		var arms := held if held != null else Arms.new()
+		arms.in_hand = held != null
+		drawn = arms.draw(shapes, parent, data) or Wear.new().draw(shapes, parent, data) or Goods.new().draw(shapes, parent, data)
 	if not drawn:
 		Goods.new().draw(shapes, parent, {"kind": "parcel"})
 	# The box round what was drawn, from the boxes themselves: a renderer that draws nothing

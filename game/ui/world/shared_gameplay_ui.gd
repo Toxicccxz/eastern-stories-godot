@@ -89,6 +89,7 @@ var confirm_prompt: ConfirmPrompt
 const MASTER_ATTACK_WARNING: String = "{master}是你的师父。攻击就是生死相搏；若你亲手杀了{master}，便是弑师，等同背叛师门：\n· 被逐出{family}，门派、师父和称号都没有了。\n· 综合评价清零（现在是 {score}）。\n· 背叛师门的次数变成 {next} 次。\n确定要攻击吗？"
 
 var _player: WorldPlayerRuntimeType
+var _player_picture := PlayerBust.new()
 const ALERT_COLOR: Color = Color("ff7a66")
 ## Plain log text is a light grey, so ES2's HIW (bright white) stands out from it
 ## (owner, modern fixes II); toasts and the battle log share it. MessageLedger uses darker inks.
@@ -1162,6 +1163,7 @@ func menu_dismissed(from_pause: bool) -> void:
 	_fade_hud()
 	_presentation_layout.close_frame()
 	_presentation_layout.lower_frame()
+	refresh_player_bust()
 	if _session != null:
 		_session.release_world_time(MENU_TIME_HOLD)
 	if not from_pause:
@@ -1444,6 +1446,21 @@ func open_messages() -> void:
 
 
 # --- forwarded to SharedUiStatusCard (card) ---
+
+
+func player_bust() -> Texture2D:
+	if _player == null:
+		return null
+	return _player_picture.picture(PersonPortraits.player_id(String(_player.state.gender)), PlayerOutfit.equipped(_player))
+
+
+## The corner card and an open dialogue share one image, including on returning
+## from the bag to the same line. Leave the speaker's expression and lighting alone.
+func refresh_player_bust() -> void:
+	var picture := player_bust()
+	_presentation_layout.show_portrait(picture)
+	if dialogue_box != null and dialogue_box.bust_shown(true):
+		dialogue_box.show_player_bust(picture)
 
 
 func refresh_exploration() -> void:

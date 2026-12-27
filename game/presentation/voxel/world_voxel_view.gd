@@ -1537,6 +1537,18 @@ static func fall_turn(fall: float, falling: bool) -> float:
 		return pow(fall/0.8,2.0)
 	return 1.0 - 0.07*sin((fall - 0.8)/0.2*PI)
 
+
+## A battle can start or change weapons between two checks of the walking figures.
+## Use the same outfit before the guard pose takes a weapon out of its sheath.
+func sync_player_outfit(id: StringName, person: Person) -> void:
+	if map == null or map.player_body == null or id != map.player_body.character_id:
+		return
+	var player := map.player_runtime()
+	if player != null and person.stone.is_empty():
+		person.dress_player(PlayerOutfit.equipped(player))
+		_looks[id] = person.look
+
+
 ## 状态挂在身上 (DECISIONS「战斗运功」): a few times a second each figure's conditions, its open
 ## wound and how worn it is are read off its character's state (the rules' own: this only shows
 ## them) and handed to the figure — the marks it wears (voxel_states.gd, a "States" node under
@@ -1568,6 +1580,10 @@ func _sync_states(delta: float) -> void:
 		var person: Person = model as Person
 		if person != null and not person.stone.is_empty():
 			continue
+		# During a fight the guard changes between blows. The rules may have
+		# spent the last knife before its throw reaches the screen.
+		if id == player_id and state != null and person != null and not person.fighting:
+			sync_player_outfit(id, person)
 		# One lying at rest (asleep on its bed) shows nothing rising off where it would stand.
 		var up: bool = state != null and life == CharacterRuntimeLifeStatus.Value.ACTIVE and not (person != null and person.pose == Person.LIE and person.at_ease and not person.walking)
 		var ids: Array[StringName] = []
@@ -1790,6 +1806,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model = Person.new()
 		model.coat = look.get("coat","817755")
 		model.configure(look)
+		if body == map.player_body and map.player_runtime() != null:
+			(model as Person).dress_player(PlayerOutfit.equipped(map.player_runtime()))
+			look = (model as Person).look
 		# What the person does while it stands (DECISIONS「街上的人会动」): its work's gesture and tool,
 		# a stool or the ground it sits on.
 		var npc_life: NpcRuntimeState = map.npcs.find_resident_npc(body.character_id) if body != map.player_body else null

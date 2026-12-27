@@ -15,6 +15,8 @@ var lead_elbow := Vector3(-0.5, -0.5, -0.7)
 var off_elbow := Vector3(0.5, -0.5, -0.7)
 ## The blade: +z along it, from the hand.
 var blade := Quaternion.IDENTITY
+## Off-hand choreography: wind (-1) to strike (+1), and how firmly it blocks.
+var support := Vector2.ZERO
 ## The body over the hips: forward, turned (toward its left positive), to the side.
 var lean: float = 0.0
 var turn: float = 0.0
@@ -40,7 +42,7 @@ var lash_bow := Vector3(0, 0.1, -0.3)
 ## How far the lash trails straight from its handle instead (1: an older motion's angles).
 var lash_trails: float = 0.0
 
-const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow", &"lash_trails"]
+const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"support", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow", &"lash_trails"]
 const DATA_PATH: String = "res://data/common/fight_poses.json"
 static var _data: Dictionary = {}
 static var _named: Dictionary[StringName, VoxelFightPose] = {}
@@ -132,9 +134,17 @@ func holding_as(other: VoxelFightPose) -> VoxelFightPose:
 	pose.lead_elbow = other.lead_elbow
 	pose.off_elbow = other.off_elbow
 	pose.blade = other.blade
+	pose.support = other.support
 	pose.pin = other.pin
 	pose.pin_at = other.pin_at
 	return pose
+
+
+## Named poses are shared, including by enemies using the same move.
+func supported(swing: float, block: float = 0.0) -> VoxelFightPose:
+	var held := copy()
+	held.support = Vector2(swing, block)
+	return held
 
 
 func copy() -> VoxelFightPose:
@@ -156,6 +166,7 @@ static func mix(a: VoxelFightPose, b: VoxelFightPose, share: float) -> VoxelFigh
 	pose.lead_elbow = a.lead_elbow.lerp(b.lead_elbow, share)
 	pose.off_elbow = a.off_elbow.lerp(b.off_elbow, share)
 	pose.blade = a.blade.slerp(b.blade, share)
+	pose.support = a.support.lerp(b.support, share)
 	pose.lean = lerpf(a.lean, b.lean, share)
 	pose.turn = lerpf(a.turn, b.turn, share)
 	pose.side = lerpf(a.side, b.side, share)

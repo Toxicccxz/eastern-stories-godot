@@ -115,8 +115,39 @@ func _test_actions(tree: SceneTree) -> void:
 	panel.close_inventory()
 	_check(ActionFeedback.of(panel.inspect_well) == null and taken != null and not taken.is_processing(), "closing stops the marks")
 	TestFeel.restore()
+	_test_outfit(ui, map)
 	session.queue_free()
 	await _settle(tree)
+
+
+## The same player seen through the bag's rows and the scroll's equipment references.
+func _test_outfit(ui: SharedGameplayUI, map: WorldMapController) -> void:
+	var sword: StringName = map.give_new_item_to_player(SWORD)
+	var hat: StringName = map.give_new_item_to_player(HAT)
+	var panel: PlayerInventoryPanel = ui.inventory_panel
+	var figure: BagFigure = panel.cloth.figure
+	ui.open_inventory()
+	var original: PackedByteArray = figure.figure_art.texture.get_image().get_data()
+	panel.select_item(sword)
+	_check(figure.figure_art.texture.get_image().get_data() == original, "reading the sword leaves it in the bag")
+	_press(panel, "Equip")
+	var armed: PackedByteArray = figure.figure_art.texture.get_image().get_data()
+	_check(armed != original and figure.worn_in(BagFigure.PRIMARY) != null, "wielding changes the picture immediately")
+	panel.select_item(hat)
+	_press(panel, "Equip")
+	var crowned: PackedByteArray = figure.figure_art.texture.get_image().get_data()
+	_check(crowned != armed and figure.worn_in(&"head") != null, "wearing the crown changes the armed picture")
+	ui.open_character()
+	_check(ui.character_sheet.portrait.figure_art.texture.get_image().get_data() == crowned, "the scroll shows the same sword and crown")
+	ui.open_inventory()
+	panel.select_item(hat)
+	_press(panel, "Equip")
+	_check(figure.figure_art.texture.get_image().get_data() == armed, "taking off the crown leaves the sword")
+	panel.select_item(sword)
+	_press(panel, "Equip")
+	_check(figure.figure_art.texture.get_image().get_data() == original, "putting the sword away restores the starting picture")
+	ui.open_character()
+	_check(ui.character_sheet.portrait.figure_art.texture.get_image().get_data() == original, "the scroll keeps no stale equipment")
 
 
 func _press(panel: PlayerInventoryPanel, chip: String, index: int = 0) -> void:
