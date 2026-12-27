@@ -1,4 +1,4 @@
-extends Node3D
+extends VoxelBeast
 
 ## A crawling, segmented body (a rock leech): low on the ground and never still, its
 ## segments rippling (蠕蠕而动). Faces +z like the other figures; colours from the look.
@@ -6,6 +6,8 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 var colors: Array = ["8f8c84","a29f96","7b786f"]
 var spots: String = "dedad0"
 var mouth: String = "e8e2d0"
+## How far its joints come apart as it strikes.
+const LINK: float = 0.175
 var clock: float = 0.0
 var walking: bool = false
 var _segments: Array[Node3D] = []
@@ -46,16 +48,27 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if leech:
 		if not fallen or delta == 0.0:
-			clock += delta*_pace*(1.9 if walking else 1.0)
+			if fight == null:
+				clock += delta*_pace*(1.9 if walking else 1.0)
 			_attention = move_toward(_attention, proximity, delta*2.5)
 			_pose_leech()
 		return
-	clock += delta*(2.6 if walking else 1.0)
+	if fight == null:
+		clock += delta*(2.6 if walking else 1.0)
+	var lies := PackedVector3Array()
 	for i: int in _segments.size():
 		var wave: float = sin(clock*3.0-i*0.9)
-		_segments[i].position.x = wave*0.05
-		_segments[i].position.y = maxf(0.0,wave)*0.05
+		lies.append(Vector3(wave*0.05, maxf(0.0,wave)*0.05, 0.42-i*0.16))
+		_segments[i].transform = Transform3D(Basis.IDENTITY, lies[i])
 		_segments[i].scale = Vector3(1.0-wave*0.06,1.0+wave*0.08,1.0)
+	if fight == null:
+		return
+	# The head end thrown up and out at the other, the rest drawn along after it.
+	var to: PackedVector3Array = lies.duplicate()
+	for i: int in to.size():
+		var near: float = pow(maxf(0.0,1.0-i/3.0),2.0)
+		to[i] += Vector3(0, 0.16*absf(fight.head)*near-_up()*(1.0-near), 0.13*fight.head*near)
+	_draw_along(_segments, lies, to, LINK, minf(1.0,(absf(fight.head)+_up())*2.0))
 
 
 func _build_leech() -> void:
@@ -105,6 +118,29 @@ func _build_leech() -> void:
 	s.flush()
 
 
+func _take_pose() -> void:
+	_process(0.0)
+
+
+func part_at(part: StringName) -> Vector3:
+	if leech:
+		return _sucker.global_transform*Vector3(0,0,0.09) if part in [&"jaws",&"paw",&"hoof"] else _segments[1].global_transform*Vector3(0,0.05,0.05)
+	match part:
+		&"jaws", &"paw", &"hoof":
+			return _segments[0].global_transform*Vector3(0,0.13,0.16)
+		&"crown":
+			return _segments[0].global_transform*Vector3(0,0.24,0.03)
+	return _segments[0].global_transform*Vector3(0,0.12,0.1)
+
+
+func leaps() -> float:
+	return (0.35 if leech else 0.55)*size()
+
+
+func is_hard() -> bool:
+	return false
+
+
 ## The sucker and the tail can reach past the usual pick rectangle, particularly
 ## on a tight bend. Track the arc in screen space without moving the NPC.
 func pick_distance(camera: Camera3D, at: Vector2) -> float:
@@ -148,6 +184,14 @@ func _pose_leech() -> void:
 			y += (0.014+0.10*gather+0.012*ripple)*(1.0-u*u)
 		var z: float = u*(0.472-0.158*gather)-0.035+0.025*ripple
 		_segments[i].position = Vector3(x,y,z)
+	if fight != null:
+		# The head end reared, then thrown out at the other.
+		for i: int in 6:
+			var near: float = pow(1.0-i/6.0,2.0)
+			_segments[i].position += Vector3(0,0.42*absf(fight.head),(0.24 if fight.head > 0.0 else 0.16)*fight.head)*near
+		# (Its hinder part stays on the ground, however high the head goes.)
+		for i: int in _segments.size():
+			_segments[i].position.y -= _up()*(1.0-pow(1.0-float(i)/(_segments.size()-1),2.0))
 	# Turn along the actual arc. Stretch the join on the outside of tight bends.
 	for i: int in _segments.size():
 		var ring: Node3D = _segments[i]
