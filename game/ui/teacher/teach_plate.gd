@@ -145,7 +145,12 @@ func _draw() -> void:
 	var from: float = maxf(PAD, (size.x - 6.0 - content) * 0.5)
 	var below: bool = layout in [Cost.BELOW, Cost.SMALL_TIME]
 	var stroke := Vector2(size.x, HEIGHT if below else size.y)
-	(BrushLook.of(role, paper)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, stroke), self, null, Vector2(from, from + content))
+	var span := Vector2(from, from + content)
+	if compact:
+		# Keep the brush solid behind both lines, including a longer duration.
+		var inset: float = (size.x - font.get_string_size(time_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x) * 0.5
+		span = Vector2(minf(span.x, inset), maxf(span.y, size.x - inset))
+	(BrushLook.of(role, paper)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, stroke), self, null, span)
 	var ink: Color = UiPalette.LIGHT_TEXT if main or not paper else UiPalette.INK
 	if disabled:
 		ink = Color(UiPalette.INK_SOFT, 0.8) if paper else Color(UiPalette.LIGHT_TEXT, 0.45)
