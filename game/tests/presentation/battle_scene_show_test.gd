@@ -12,8 +12,6 @@ const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const ME: StringName = &"me"
 const YOU: StringName = &"you"
-## A third in the fight: two alone fight by exchanges (打斗动作, battle_duel_test.gd), more by the motions here.
-const THIRD: StringName = &"third"
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -410,6 +408,8 @@ func _limbs(tree: SceneTree) -> void:
 	_setup(tree, true)
 	var me: Person = _model(ME) as Person
 	var you: Person = _model(YOU) as Person
+	for person: Person in [me, you]:
+		person.remove_meta("mounted")
 	await tree.process_frame
 	await tree.process_frame
 	# The feel off: on guard at once, the weapon drawn; a blow swings nothing.
@@ -429,10 +429,12 @@ func _limbs(tree: SceneTree) -> void:
 	await tree.process_frame
 	check(not me.fighting and not me.weapon_node().visible and is_zero_approx(me.arms[0].rotation.z), "the end: at ease, the sword put away")
 	# The feel on, slowed four times.
+	for person: Person in [me, you]:
+		person.set_meta("mounted", true)
 	TestFeel.use()
 	_show.pace = 4.0
 	_show.begin(_view)
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""], [THIRD, ME, false, ""]])
+	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	check(_view.fall_holds.has(ME) and _view.fall_holds.has(YOU), "the fight on: both figures' falls wait on their blows")
 	await tree.create_timer(1.6).timeout
 	check(me.weapon_node().visible and is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]), "on guard within the return's time")
@@ -483,7 +485,7 @@ func _limbs(tree: SceneTree) -> void:
 	check(_view.fall_holds.has(ME), "the lines all told, the felling blow not landed: its victim still stands")
 	await tree.create_timer(1.2).timeout
 	check(not _view.fall_holds.has(ME), "landed: let go")
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""], [THIRD, ME, false, ""]])
+	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	check(not _view.fall_holds.has(YOU), "and it is not held again this fight")
 	# One no longer listed stands down; the fight's end lets everyone go.
 	_show.settle([[ME, &"", false, "sword"]])
@@ -581,7 +583,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	# The feel off: a blow leaves nothing.
 	_show.begin(_view)
 	_show.blood_chips = 3
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""], [THIRD, ME, false, ""]])
+	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword"))
 	await tree.process_frame
 	check(_show.effect_count() == 0, "the feel off: no light, no chips")
@@ -591,7 +593,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.pace = 4.0
 	_show.begin(_view)
 	_show.blood_chips = 3
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""], [THIRD, ME, false, ""]])
+	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	await tree.create_timer(1.6).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword"))
 	await tree.process_frame
@@ -1094,7 +1096,7 @@ func _setup(tree: SceneTree, people: bool = false) -> void:
 	_root.name = "SceneShowTest"
 	tree.root.add_child(_root)
 	_view = WorldVoxelView.new()
-	for pair: Array in [[ME, Vector3(0, 0, 0)], [YOU, Vector3(0, 0, 1.5)]] + ([[THIRD, Vector3(3, 0, 0.7)]] if people else []):
+	for pair: Array in [[ME, Vector3(0, 0, 0)], [YOU, Vector3(0, 0, 1.5)]]:
 		var actor := Node3D.new()
 		actor.name = String(pair[0])
 		actor.position = pair[1]
@@ -1104,6 +1106,8 @@ func _setup(tree: SceneTree, people: bool = false) -> void:
 			var person := Person.new()
 			person.name = "Model"
 			person.configure({"coat": "397c87", "prop": "sword_waist"})
+			# (On horseback: those on foot fight by exchanges, battle_duel_test.gd, not by the motions here.)
+			person.set_meta("mounted", true)
 			actor.add_child(person)
 			continue
 		var model := Node3D.new()

@@ -122,6 +122,8 @@ func _be(from: Array, to: Array, share: float, where: Vector3, when: float, meet
 	var aim: float = lerpf(from[4], to[4], share)
 	if aim > 0.0 and meeting.is_finite():
 		beast.position += (meeting - beast.part_at(with))*aim
+		# (What stays on the ground stays there.)
+		beast.show_fight(p_pose)
 
 
 func _leap(when: float, p_pose: RefCounted, where: Vector3, how: StringName, aim: float = 0.0) -> void:

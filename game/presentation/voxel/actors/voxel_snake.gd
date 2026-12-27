@@ -116,20 +116,32 @@ func _process(delta: float) -> void:
 		_strike_pose(fight)
 	elif _struck_out:
 		_struck_out = false
-		_segments[0].rotation.x = 0.0
+		for segment: Node3D in _segments:
+			segment.rotation.x = 0.0
 
 
-## The fore-body reared and drawn back in a bend (head below 0), or shot out straight at the other.
+## The fore-body reared and drawn back in a bend (head below 0), or shot out at the other, the rest drawn along
+## after it (_draw_along()).
+const FORE: int = 5
+const LINK: float = 0.185
 var _struck_out: bool = false
 
 func _strike_pose(p: VoxelBeastPose) -> void:
 	_struck_out = true
-	const FORE: int = 5
-	for i: int in FORE:
-		var near: float = 1.0-float(i)/FORE
-		var reared: float = absf(p.head)*(0.52 if p.head > 0.0 else 0.66)*near*near
-		_segments[i].position = Vector3(_segments[i].position.x*(1.0-absf(p.head)), maxf(_segments[i].position.y,reared), 0.2-i*0.17+(0.42*near if p.head > 0.0 else 0.2*near)*p.head)
-		_segments[i].rotation.y *= 1.0-absf(p.head)
+	var out: float = absf(p.head)
+	var up: float = _up()
+	var lies := PackedVector3Array()
+	var to := PackedVector3Array()
+	for i: int in _segments.size():
+		var at: Vector3 = _segments[i].position
+		lies.append(at)
+		var near: float = maxf(0.0, 1.0-float(i)/FORE)
+		if near > 0.0:
+			at = Vector3(at.x*(1.0-out), maxf(at.y,out*(0.52 if p.head > 0.0 else 0.66)*near*near), at.z+(0.42*near if p.head > 0.0 else 0.2*near)*p.head)
+			_segments[i].rotation.y *= 1.0-out
+		at.y -= up*(1.0-near*near)
+		to.append(at)
+	_draw_along(_segments, lies, to, LINK, minf(1.0, (out + up)*2.0))
 	_segments[0].rotation.x = p.nod-p.gape*0.3
 	_tongue.visible = p.gape > 0.3
 

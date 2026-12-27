@@ -61,6 +61,23 @@ func _take_pose() -> void:
 	pass
 
 
+## How high the whole of it is over where it stands, by its own measure: a long body leaves its hinder part on the
+## ground.
+func _up() -> float:
+	return maxf(0.0, position.y/maxf(scale.y, 0.01))
+
+
+## A long body drawn along by its head: joint after joint goes `to` its place, but no farther behind the one before
+## it than `link` (or than they are as it `lies`), turned along the line by `bent`.
+static func _draw_along(joints: Array[Node3D], lies: PackedVector3Array, to: PackedVector3Array, link: float, bent: float) -> void:
+	joints[0].position = to[0]
+	for i: int in range(1, joints.size()):
+		var ahead: Vector3 = joints[i - 1].position
+		joints[i].position = ahead + (to[i] - ahead).limit_length(maxf(link, lies[i].distance_to(lies[i - 1])))
+		var way: Vector3 = ahead - joints[i].position
+		joints[i].rotation.x = -atan2(way.y, maxf(0.01, way.z))*bent
+
+
 ## Where that part of it is now, in the world: &"jaws", &"paw", &"hoof" (a hind foot), &"crown" (what a blow from
 ## above lands on), &"breast".
 func part_at(_part: StringName) -> Vector3:

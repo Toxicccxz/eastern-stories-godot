@@ -6,6 +6,8 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 var colors: Array = ["8f8c84","a29f96","7b786f"]
 var spots: String = "dedad0"
 var mouth: String = "e8e2d0"
+## How far its joints come apart as it strikes.
+const LINK: float = 0.175
 var clock: float = 0.0
 var walking: bool = false
 var _segments: Array[Node3D] = []
@@ -53,13 +55,20 @@ func _process(delta: float) -> void:
 		return
 	if fight == null:
 		clock += delta*(2.6 if walking else 1.0)
+	var lies := PackedVector3Array()
 	for i: int in _segments.size():
 		var wave: float = sin(clock*3.0-i*0.9)
-		_segments[i].position = Vector3(wave*0.05, maxf(0.0,wave)*0.05, 0.42-i*0.16)
-		if fight != null:
-			var near: float = maxf(0.0,1.0-i/3.0)
-			_segments[i].position += Vector3(0, 0.16*absf(fight.head), 0.13*fight.head)*near*near
+		lies.append(Vector3(wave*0.05, maxf(0.0,wave)*0.05, 0.42-i*0.16))
+		_segments[i].transform = Transform3D(Basis.IDENTITY, lies[i])
 		_segments[i].scale = Vector3(1.0-wave*0.06,1.0+wave*0.08,1.0)
+	if fight == null:
+		return
+	# The head end thrown up and out at the other, the rest drawn along after it.
+	var to: PackedVector3Array = lies.duplicate()
+	for i: int in to.size():
+		var near: float = pow(maxf(0.0,1.0-i/3.0),2.0)
+		to[i] += Vector3(0, 0.16*absf(fight.head)*near-_up()*(1.0-near), 0.13*fight.head*near)
+	_draw_along(_segments, lies, to, LINK, minf(1.0,(absf(fight.head)+_up())*2.0))
 
 
 func _build_leech() -> void:
@@ -180,6 +189,9 @@ func _pose_leech() -> void:
 		for i: int in 6:
 			var near: float = pow(1.0-i/6.0,2.0)
 			_segments[i].position += Vector3(0,0.42*absf(fight.head),(0.24 if fight.head > 0.0 else 0.16)*fight.head)*near
+		# (Its hinder part stays on the ground, however high the head goes.)
+		for i: int in _segments.size():
+			_segments[i].position.y -= _up()*(1.0-pow(1.0-float(i)/(_segments.size()-1),2.0))
 	# Turn along the actual arc. Stretch the join on the outside of tight bends.
 	for i: int in _segments.size():
 		var ring: Node3D = _segments[i]
