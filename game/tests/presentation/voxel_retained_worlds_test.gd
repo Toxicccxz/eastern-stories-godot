@@ -21,6 +21,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var inn := session.active_map() as WorldMapController
 	var view := inn.get_node("MapView") as WorldVoxelView
 	_check(view._built and view.world != null and view.camera.current and inn.projected_view, "the inn's world is built on New Game")
+	_check(view._wash != null and view._wash.visible and view._wash.layer < 0, "the inn's wash sits under the HUD")
+	_check((view._wash.get_child(0) as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "the wash never takes a click")
 	_check(session.recent_maps() == ([&"snow.inn"] as Array[StringName]), "the first map opens the recent list: %s" % [session.recent_maps()])
 	view.set_frame("night", true)
 	await _frames(tree, 2)
@@ -34,7 +36,11 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var other := map.get_node("MapView") as WorldVoxelView
 		_check(other._built and other.world != null and other.camera.current, "%s shows its own world" % stop[0])
 		views.append(other)
+		_check(view._wash == null or not view._wash.visible, "a retained world does not tint the next map")
+		if stop[0] == &"snow.inn_2f":
+			_check(other._wash == null, "an unconfigured floor keeps its own rendering")
 		if stop[0] == &"snow.square":
+			_check_sky(other)
 			_check(view._built and view.world != null, "two maps on, the inn's world is still kept")
 	_check(session.recent_maps() == ([&"snow.smithy_house", &"snow.outdoor", &"snow.inn_upstairs"] as Array[StringName]), "the last three maps are kept: %s" % [session.recent_maps()])
 	_check(not view._built and view.world == null and view.camera == null and view.geometry == null, "the inn's world is freed after three other maps")
@@ -42,6 +48,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(view.lighting.sun == null and view.lighting.lamps.is_empty() and view.lighting.windows.is_empty() and view.occlusion.materials.is_empty() and view.occlusion.roots.is_empty(), "the inn's lights and occlusion materials are let go")
 	_check(view.get_child_count() == 0, "no 3D node is left under the inn's view: %d" % view.get_child_count())
 	_check(view.held_frame == "night", "the held frame survives the freeing")
+	_check(view._wash == null, "the released map lets its canvas go")
 	for other: WorldVoxelView in views.slice(1):
 		_check(other._built and other.world != null, "the kept maps' worlds stay built")
 	_check(_inn_state(inn) == inn_before, "freeing the world changed nothing on the 2D inn: %s vs %s" % [inn_before, _inn_state(inn)])
@@ -52,6 +59,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree, 4)
 	_check(view._built and view.world != null and view.camera != null and view.camera.current and inn.projected_view, "the inn's world is built again and live")
 	var again: Dictionary = _portrait(view)
+	_check(view._wash.visible and view._wash._night == 1.0, "the rebuilt inn takes the held night at once")
 	_check(again == first, "the rebuilt inn matches the first build: %s vs %s" % [first, again])
 	_check(view.actors.has(inn.player_body.character_id) and view.actors.size() == 1 + inn.npc_runtimes().size(), "the player and every NPC have their 3D body again: %d" % view.actors.size())
 	_check(session.recent_maps() == ([&"snow.inn", &"snow.smithy_house", &"snow.outdoor"] as Array[StringName]), "the inn is the latest again: %s" % [session.recent_maps()])
@@ -68,6 +76,24 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.queue_free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+func _check_sky(view: WorldVoxelView) -> void:
+	var wash := view._wash
+	_check(wash != null and wash.visible, "the street has its own wash")
+	if wash == null:
+		return
+	view.set_frame("day", true)
+	_check(is_equal_approx(wash._paint.get_shader_parameter("paper_fog"), 0.9), "only nine tenths of the added veil by day")
+	view.set_frame("dawn", true)
+	_check(is_equal_approx(wash._paint.get_shader_parameter("paper_fog"), 0.95), "the sky eases the veil through dawn")
+	var air: Vector3 = wash._paint.get_shader_parameter("air")
+	wash.set_quality(false)
+	_check(wash._paint.shader == VoxelWash.LIGHT and wash._paint.get_shader_parameter("air") == air, "low drops extra samples without changing the sky")
+	view.set_frame("night", true)
+	wash.set_quality(true)
+	_check(wash._paint.shader == VoxelWash.FULL and wash._paint.get_shader_parameter("paper_fog") == 1.0, "full veil at night after switching quality")
+	wash.set_quality(GraphicsQuality.night_halo())
+	view.set_frame("", true)
 
 ## What the build made, in counts: the same layout and seed make the same world.
 func _portrait(view: WorldVoxelView) -> Dictionary:

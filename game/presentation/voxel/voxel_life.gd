@@ -523,7 +523,7 @@ func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 				# Grey fluff in the floor's own colour, a shade darker.
 				shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.18,0.32),0.008,random.randf_range(0.14,0.26)),base.darkened(0.12).lerp(Color("8a8478"),0.25).to_html(false),Vector3(0,random.randf()*TAU,0))
 			else:
-				household.scatter(shapes,geometry,p,kind,random.randi())
+				household.scatter(shapes, geometry, p, kind, random.randi(), String(geometry.palette.get("floor_dust", "")))
 		elif wear<0.3 and random.randf()<grime*0.04:
 			# A stain where something was spilt.
 			shapes.tilted_box(geometry,patch+Vector3(0,0.005,0),Vector3(random.randf_range(0.2,0.45),0.008,random.randf_range(0.15,0.35)),base.darkened(0.2).to_html(false),Vector3(0,random.randf()*TAU,0))
@@ -628,7 +628,10 @@ func _walls(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 				var strength: float = 1.0-gap/56.0
 				for band: int in 4:
 					var y: float = 1.4+band*0.4
-					shapes.box(parent,at+Vector3(into.x,0,into.y)*(0.003*band)+Vector3(0,y+0.2,0),flat+Vector3(0,0.4,0),wall_color.darkened(0.25+0.45*strength*(0.5+band*0.15)).to_html(false))
+					var soot := wall_color.darkened(0.25+0.45*strength*(0.5+band*0.15))
+					if geometry.palette.has("plaster_wear"):
+						soot = soot.srgb_to_linear().lerp(Color(geometry.palette.plaster_wear).srgb_to_linear(), 0.60).linear_to_srgb()
+					shapes.box(parent,at+Vector3(into.x,0,into.y)*(0.003*band)+Vector3(0,y+0.2,0),flat+Vector3(0,0.4,0),soot.to_html(false))
 
 func _room_wall(room: Dictionary) -> String:
 	var r: Rect2 = (room["rect"] as Rect2)

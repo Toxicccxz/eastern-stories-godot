@@ -105,7 +105,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					var p := Vector3(-w/2+(x+0.5)*w/cols,0.22+y*0.25,d/2+0.025)
 					s.box(root,p,Vector3(w/cols-0.035,0.215,0.05),["82573f","906348","774d38"][(x+y*3)%3])
 					s.box(root,p+Vector3(0,0,0.04),Vector3(0.07,0.035,0.04),"b29b64")
-			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"936a49")
+			s.box(root,Vector3(0,3.34,0),Vector3(w+0.10,0.13,d+0.10),"805b40" if s.room_wash != null else "936a49")
 		"bookcase", "empty_shelf", "weapon_rack":
 			var kind: String = String(data["kind"])
 			if kind == "weapon_rack" and data.has("arsenal"):
@@ -124,7 +124,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w/2+0.07,w/2-0.07]:
 				s.box(root,Vector3(x,height/2,0),Vector3(0.14,height,d),wood)
 			for y: float in [0.18,height*0.49,height]:
-				s.box(root,Vector3(0,y,0),Vector3(w,0.12,d),"9b7851")
+				s.box(root,Vector3(0,y,0),Vector3(w,0.12,d),"866444" if s.room_wash != null else "9b7851")
 			if kind=="bookcase":
 				# `books`: only so many on the shelves (lordhouse3.c: 上面很摆了几本书), spaced out.
 				var shelved: int = int(data.get("books",0))
@@ -148,7 +148,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"forge":
 			if data.get("bellows",false):
 				Fittings.hearth(s,root,ambience,w,d)
-				_lamp(Vector3(0,1.13,d*0.34),"ff6b29",2.45,2.84,8.4)
+				_lamp(Vector3(0,1.13,d*0.34),"ff6b29",2.45,2.84,8.4,"forge")
 				return true
 			s.box(root,Vector3(0,0.28,0),Vector3(w,0.55,d),"555b54")
 			for x: float in [-w*0.38,w*0.38]:
@@ -236,7 +236,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"altar":
 			if data.get("magistrate",false):
 				Magistrate.draw(s,root,ambience,w,d)
-				_lamp(Vector3(0,2.24,d*0.64),"ffab5c",0.94,1.48,6.3)
+				_lamp(Vector3(0,2.24,d*0.64),"ffab5c",0.94,1.48,6.3,"altar")
 				return true
 			s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"4b372e")
 			s.box(root,Vector3(0,1.23,0),Vector3(w+0.08,0.15,d+0.08),"806344")
@@ -511,8 +511,10 @@ func _disk(at: Vector3, r: float, h: float, tone: String) -> void:
 		var half: float = floorf(sqrt(maxf(0,r*r-z*z))/step)*step
 		s.box(root,at+Vector3(0,0,z),Vector3(half*2,h,step-0.002),tone)
 
-func _lamp(at: Vector3, tone: String, day: float, night: float, reach: float) -> void:
+func _lamp(at: Vector3, tone: String, day: float, night: float, reach: float, role: String = "") -> void:
 	var light := OmniLight3D.new()
+	if not role.is_empty():
+		light.set_meta("light_role", role)
 	light.position = at
 	light.light_color = Color(tone)
 	light.light_energy = day

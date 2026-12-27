@@ -7,6 +7,10 @@ uniform vec3 gold : source_color;
 uniform float haze;
 
 void fragment() {
+	// The distant mountains write no depth and receive no local shade.
+	if (wash && textureLod(depth_texture, SCREEN_UV, 0.0).r < 0.001) {
+		discard;
+	}
 	vec3 hit = hit_point(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec3 view = INV_VIEW_MATRIX[2].xyz;
 	// Project the visible part of the sight line along the sunlight onto

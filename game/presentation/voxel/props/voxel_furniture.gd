@@ -642,21 +642,23 @@ func _table(w: float, d: float, h: float, wood: String = "") -> void:
 ## A wine merchant's bar. Fit whole panels between the end posts and hang
 ## a brass pull on each pair of cupboard doors.
 func _serving_bar(w: float, d: float) -> void:
-	s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"55281c")
-	s.box(root,Vector3(0,1.216,0),Vector3(w+0.046,0.105,d+0.063),"7d3923")
-	s.box(root,Vector3(0,1.282,0),Vector3(w+0.12,0.086,d+0.12),"ad6134")
+	var aged := s.room_wash != null
+	var inset := ["7b4c36", "865839"] if aged else ["974528", "a3542e"]
+	s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"49352c" if aged else "55281c")
+	s.box(root,Vector3(0,1.216,0),Vector3(w+0.046,0.105,d+0.063),"694730" if aged else "7d3923")
+	s.box(root,Vector3(0,1.282,0),Vector3(w+0.12,0.086,d+0.12),"936845" if aged else "ad6134")
 	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(0,1.198,d*0.5*side+side*0.038),Vector3(w,0.034,0.026),"d7924d")
-		s.box(root,Vector3(side*(w*0.5-0.07),0.586,0),Vector3(0.132,1.172,d+0.074),"78402b")
+		s.box(root,Vector3(0,1.198,d*0.5*side+side*0.038),Vector3(w,0.034,0.026),"ba8a53" if aged else "d7924d")
+		s.box(root,Vector3(side*(w*0.5-0.07),0.586,0),Vector3(0.132,1.172,d+0.074),"674231" if aged else "78402b")
 	var count := maxi(1,roundi(w/1.58))
 	var step := (w-0.28)/count
 	for i: int in count:
 		var x := (i-(count-1)*0.5)*step
 		for side: float in [-1.0,1.0]:
 			var mid := x+side*step*0.25
-			s.box(root,Vector3(mid,0.658,d*0.5),Vector3(step*0.47,0.91,0.074),"884327")
-			s.box(root,Vector3(mid,0.658,d*0.5+0.039),Vector3(step*0.37,0.76,0.028),"64311e")
-			s.box(root,Vector3(mid,0.658,d*0.5+0.056),Vector3(step*0.33,0.68,0.028),"a3542e" if i%3 else "974528")
+			s.box(root,Vector3(mid,0.658,d*0.5),Vector3(step*0.47,0.91,0.074),"745139" if aged else "884327")
+			s.box(root,Vector3(mid,0.658,d*0.5+0.039),Vector3(step*0.37,0.76,0.028),"523729" if aged else "64311e")
+			s.box(root,Vector3(mid,0.658,d*0.5+0.056),Vector3(step*0.33,0.68,0.028),inset[1 if i % 3 else 0])
 			s.box(root,Vector3(x+side*step*0.094,0.767,d*0.5+0.08),Vector3(0.098,0.119,0.034),"d69441")
 			s.box(root,Vector3(x+side*step*0.094,0.717,d*0.5+0.103),Vector3(0.046,0.104,0.039),"fad28a")
 	Tableware.new(s,root,ambience).counter(1.325,w,d)

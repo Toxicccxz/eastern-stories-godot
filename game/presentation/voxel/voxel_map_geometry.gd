@@ -55,6 +55,7 @@ var cutaway_roofs: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var _cart_tracks: Array[Dictionary] = []
 var indoor: bool = false
+var wash: bool = false
 var foliage: VoxelFoliage
 ## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
 var leaf_fall: VoxelLeafFall
@@ -209,6 +210,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.spatial_batching = true
 	shapes.settle_for_map = true
 	indoor = layout.get("indoor", false)
+	wash = layout.has("wash")
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -285,6 +287,12 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var high: Node3D = _node(Vector3.ZERO,group)
 		_side_high_walls.append(high)
 		occluders.append({"node":high})
+	if indoor and wash:
+		shapes.room_wash = Shapes.RoomWash.new(areas, map.get_node_or_null("Furnishings"), UNIT)
+		_low_walls.set_meta("room_wall", shapes.room_wash.low)
+		_walls.set_meta("room_wall", shapes.room_wash.high)
+		for high: Node3D in _side_high_walls:
+			high.set_meta("room_wall", shapes.room_wash.high)
 	if not indoor or layout.get("courtyard",false):
 		foliage = VoxelFoliage.new()
 		foliage.greens = flora.get("grass_colors",foliage.greens)
@@ -308,7 +316,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
+		wet.material.set_shader_parameter("wash", wash and not indoor)
 		shapes.ground_material = wet.material
+	elif shapes.room_wash != null:
+		for style: Dictionary in ground_styles.values():
+			if style.get("style", "") in ["slabs", "paving"]:
+				shapes.ground_material = shapes.room_wash.stone()
+				break
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -357,6 +371,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if furnishings != null:
 		for node: Node in furnishings.get_children():
 			var piece := furnishing(node as Node2D)
+			if shapes.room_wash != null:
+				Shapes.RoomWash.stain(piece, palette)
 			pieces.append(piece)
 			if piece.has("paving_ring"):
 				ground.set_ring((node as Node2D).global_position, piece["paving_ring"])
@@ -376,6 +392,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
+	if wash and outside.has_land():
+		outside.set_wash(String(layout["wash"].get("landscape", "")), indoor)
 	# Roofs lift before the player can reach anyone inside. The walls
 	# supply their dimensions and position for both cloth and tile.
 	for i: int in _wall_rects.size():
@@ -470,6 +488,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	shapes.batches.clear()
 	if foliage != null:
 		foliage.finish()
+		foliage.material.set_shader_parameter("wash", wash and not indoor)
 		await breathe()
 	if leaf_fall != null:
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
@@ -608,6 +627,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 	for cell: Vector2i in _excavated:
 		cells.erase(cell)
 	water = VoxelWater.new(water_config)
+	water.wash = wash and not indoor
 	waterside.water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
@@ -929,7 +949,7 @@ func _wall_cell(into: Node3D, p: Vector3, height: float, horizontal: bool) -> vo
 			_styled_wall_cell(into,p,height,wall_looks[i],horizontal)
 			return
 	shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),String(palette.get("wall","c9b997" if indoor else "83917b")))
-	shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"78513b" if indoor else "607a60")
+	shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),String(palette.get("wall_cap", "78513b")) if indoor else "607a60")
 	if indoor:
 		_interior_wall(into,p,height,horizontal)
 
@@ -940,7 +960,7 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 	match String(look.get("style","rock")):
 		"plaster":
 			shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),String(look["wall"]))
-			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"78513b")
+			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),String(palette.get("wall_cap", "78513b")))
 			_interior_wall(into,p,height,horizontal)
 			return
 		"palace":
@@ -981,7 +1001,7 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 				var at := p+(Vector3(offset,0,0) if horizontal else Vector3(0,0,offset))
 				shapes.box(into,at+Vector3(0,height/2,0),Vector3(0.235 if horizontal else 0.5,height,0.5 if horizontal else 0.235),_pick(colors))
 			shapes.box(into,p+Vector3(0,0.16,0),Vector3(0.54,0.30,0.54),"654b38")
-			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"78513b")
+			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),String(palette.get("wall_cap", "78513b")))
 			if height>1.0:
 				shapes.box(into,p+Vector3(0,2.9,0),Vector3(0.55,0.09,0.55),"72503a")
 			return
