@@ -55213,11 +55213,23 @@ msgstr "Falta Potencial"
 msgid "师授"
 msgstr "Clase de Shifu"
 
-msgid "入门 %d 潜能"
-msgstr "Inicio %d Pot."
+#~ msgid "入门 %d 潜能"
+#~ msgstr "Inicio %d Pot."
 
-msgid "师授 %d 潜能"
-msgstr "Shifu %d Pot."
+#~ msgid "师授 %d 潜能"
+#~ msgstr "Shifu %d Pot."
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "Inicio"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "Shifu"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "%d Pot."
 
 msgid "{skill} 未学"
 msgstr "{skill} · Sin aprender"

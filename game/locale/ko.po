@@ -55288,11 +55288,23 @@ msgstr "잠재력 부족"
 msgid "师授"
 msgstr "사부의 가르침"
 
-msgid "入门 %d 潜能"
-msgstr "입문 잠재력 %d"
+#~ msgid "入门 %d 潜能"
+#~ msgstr "입문 잠재력 %d"
 
-msgid "师授 %d 潜能"
-msgstr "사부 잠재력 %d"
+#~ msgid "师授 %d 潜能"
+#~ msgstr "사부 잠재력 %d"
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "입문"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "사부"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "잠재력 %d"
 
 msgid "{skill} 未学"
 msgstr "{skill} 미습득"

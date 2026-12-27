@@ -55409,11 +55409,23 @@ msgstr "Low Potential"
 msgid "师授"
 msgstr "Shifu's lesson"
 
-msgid "入门 %d 潜能"
-msgstr "Start %d Potential"
+#~ msgid "入门 %d 潜能"
+#~ msgstr "Start %d Potential"
 
-msgid "师授 %d 潜能"
-msgstr "Shifu %d Potential"
+#~ msgid "师授 %d 潜能"
+#~ msgstr "Shifu %d Potential"
+
+msgctxt "lesson"
+msgid "入门"
+msgstr "Start"
+
+msgctxt "lesson"
+msgid "师授"
+msgstr "Shifu"
+
+msgctxt "lesson"
+msgid "%d 潜能"
+msgstr "%d Potential"
 
 msgid "{skill} 未学"
 msgstr "{skill} · Unlearned"
