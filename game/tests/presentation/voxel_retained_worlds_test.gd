@@ -44,7 +44,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 		views.append(other)
 		_check(view._wash == null or not view._wash.visible, "a retained world does not tint the next map")
 		if stop[0] == &"snow.inn_2f":
-			_check(other._wash == null, "an unconfigured floor keeps its own rendering")
+			_check(other._wash != null and other._wash.visible and other._wash != view._wash, "the guest floor has its own active wash")
+			other.set_frame("day", true)
+			_check(other._wash._night == 0.0 and view._wash._night == 1.0, "the guest floor does not change the held night downstairs")
 		if stop[0] == &"snow.square":
 			_check_sky(other)
 			_check(view._built and view.world != null, "two maps on, the inn's world is still kept")
@@ -78,6 +80,12 @@ func run_all(tree: SceneTree) -> Dictionary:
 		await _frames(tree, 3)
 	_check(view._built and views[1]._built and views[2]._built and views[3]._built, "with the knob at 0 every map keeps its world")
 	_check(session.recent_maps().size() == 4, "the recent list keeps every map when nothing is freed: %s" % [session.recent_maps()])
+	var cellar := MapPlaces.enter(session, &"snow.secret_storage", &"snow.secret_storage.stairs_arrival")
+	await _frames(tree, 4)
+	var cellar_view := cellar.get_node("MapView") as WorldVoxelView
+	_check(cellar_view._built and cellar_view._wash == null, "a map outside the rollout keeps its own rendering")
+	for kept: WorldVoxelView in views:
+		_check(kept._wash != null and not kept._wash.visible, "no retained wash covers the cellar")
 	TestFeel.restore()
 	session.queue_free()
 	await _frames(tree, 2)
