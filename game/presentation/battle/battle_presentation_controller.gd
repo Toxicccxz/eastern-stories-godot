@@ -408,7 +408,7 @@ static func line_aside(queue: Array[BattleNarrationLine], player_id: StringName,
 		var line: BattleNarrationLine = queue[index]
 		if line.actor_id.is_empty() or line == last:
 			return null
-		if index > 0 and not waiting.has(line.actor_id) and _is_plain(line) and not BattleSounds.mine(line, player_id):
+		if index > 0 and not waiting.has(line.actor_id) and _is_plain(line) and not BattleSounds.mine(line, player_id) and not held.call(line):
 			var blow: BattleNarrationLine = _blow_about(queue, index)
 			if blow == null or (_is_plain(blow) and not BattleSounds.mine(blow, player_id) and not waiting.has(blow.actor_id) and not waiting.has(blow.target_id) and not held.call(blow)):
 				return line

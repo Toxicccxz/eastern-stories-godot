@@ -91,6 +91,8 @@ func _told_aside() -> void:
 	var says: BattleNarrationLine = BattleNarrationLine.new("x").with_beat(1, THIRD)
 	check(_aside([first, says, theirs], free) == says and _aside([first, says, _blow(THIRD, YOU)], free) == null and _aside([first, says, _blow(THIRD, ME)], free) == null, "the words before a blow: only when the blow may be told")
 	check(_aside([first, says, theirs], func(line: BattleNarrationLine) -> bool: return line == theirs) == null, "nor while its blow would wait")
+	var after: BattleNarrationLine = BattleNarrationLine.new("x").with_beat(1, THIRD)
+	check(_aside([first, after], free) == after and _aside([first, after], held) == null, "what is said after a blow: unless that waits too")
 	check(_aside([first, BattleNarrationLine.new("x").with_art(THIRD, &"cast/netherbolt", FOURTH), _blow(&"fifth", FOURTH)], free) == null, "not before the spell at the same one")
 	check(BattlePresentationController.line_aside([first, theirs] as Array[BattleNarrationLine], ME, first, free) == null, "nor past the line a choice stands on")
 
