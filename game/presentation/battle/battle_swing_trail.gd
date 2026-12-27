@@ -22,6 +22,10 @@ var to: Vector3
 var colour: Color = Color.WHITE
 var sampling: float = 0.1
 var fade: float = 0.18
+## 打斗动作: laid by the exchange's own clock (push()), tapering to the edge's far end as it ages, hardly older
+## for the `held` seconds the blow stands still.
+var led: bool = false
+var held: float = 0.0
 ## Each sample: [the edge's near end, its far end (world), its age in seconds].
 var _samples: Array[Array] = []
 var _age: float = 0.0
@@ -54,18 +58,28 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	if _done:
 		return
+	if led and held > 0.0 and _age >= sampling:
+		held -= delta
+		delta *= 0.2
 	_age += delta
 	for sample: Array in _samples:
 		sample[2] = float(sample[2]) + delta
 	while not _samples.is_empty() and float(_samples[0][2]) >= fade:
 		_samples.pop_front()
-	if _age <= sampling:
+	if _age <= sampling and not led:
 		_sample()
 	_draw()
 	if _age > sampling and _samples.size() < 2:
 		_done = true
 		_shape.clear_surfaces()
 		finished.emit()
+
+
+## The edge where it is now, `late` seconds ago (a led trail).
+func push(late: float) -> void:
+	_sample()
+	if not _samples.is_empty() and float(_samples.back()[2]) == 0.0:
+		_samples.back()[2] = maxf(late, 0.0001)
 
 
 ## How many facets are drawn now (tests).
@@ -93,9 +107,27 @@ func _draw() -> void:
 	for index: int in range(1, _samples.size()):
 		var old: Array = _samples[index - 1]
 		var new: Array = _samples[index]
+		if led:
+			_draw_led(old, new)
+			continue
 		# One flat shade to a facet (its newer edge's): the steps of the sweep show.
 		var shade := Color(colour, colour.a * clampf(1.0 - float(new[2]) / fade, 0.0, 1.0))
 		for corner: Vector3 in [old[0], old[1], new[1], old[0], new[1], new[0]]:
 			_shape.surface_set_color(shade)
 			_shape.surface_add_vertex(corner)
 	_shape.surface_end()
+
+
+func _draw_led(old: Array, new: Array) -> void:
+	var ends: Array[Vector3] = []
+	var shades: Array[Color] = []
+	for sample: Array in [old, new]:
+		# Gone at the tail by the time the blow lands, however short its way.
+		var left: float = clampf(1.0 - float(sample[2])/minf(fade, sampling*0.95), 0.0, 1.0)
+		ends.append((sample[1] as Vector3).lerp(sample[0], left))
+		ends.append(sample[1])
+		shades.append(Color(colour, colour.a*left*left*0.12))
+		shades.append(Color(colour.lerp(Color.WHITE, 0.7*left), minf(1.0, colour.a*1.4)*left*left))
+	for corner: int in [0, 1, 3, 0, 3, 2]:
+		_shape.surface_set_color(shades[corner])
+		_shape.surface_add_vertex(ends[corner])

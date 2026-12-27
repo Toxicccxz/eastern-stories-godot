@@ -49,6 +49,9 @@ uniform float specks : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 rim_colour : source_color = vec4(1.0, 0.94, 0.8, 0.0);
 uniform float rim_px = 2.0;
 uniform vec2 rim_half = vec2(0.0);
+// How much nearer the eye what stands beside has to be (units): above 0, no edge is drawn across
+// one and the same thing where it leaves the space the rim is for (0: it is).
+uniform float rim_apart = 0.0;
 // What stands: between these heights over the middle's (the grass and a low stone do not).
 const float RIM_FROM = 0.45;
 const float RIM_TO = 2.7;
@@ -169,7 +172,7 @@ void fragment() {
 			vec4 beside = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, texture(depth_texture, uv).x, 1.0);
 			beside.xyz /= beside.w;
 			vec3 there = (INV_VIEW_MATRIX * vec4(beside.xyz, 1.0)).xyz;
-			if (standing(there) > 0.5 && (here < 0.5 || beside.z > view.z + RIM_STEP)) {
+			if (standing(there) > 0.5 && ((here < 0.5 && (rim_apart <= 0.0 || beside.z > view.z + rim_apart)) || beside.z > view.z + RIM_STEP)) {
 				rim = 1.0;
 			}
 		}

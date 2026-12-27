@@ -216,6 +216,8 @@ func _process(delta: float) -> void:
 	_settle_left -= delta
 	refresh_projection()
 	_tell_lines(delta)
+	_settle_when_landed()
+	_owe_blows()
 	_arm_choice(delta)
 	_give_way(_wants_way())
 	_follow_flow()
@@ -225,7 +227,7 @@ func _process(delta: float) -> void:
 		_hold_age += delta
 		_count_to_still(delta)
 		_hold_left -= delta
-		if _hold_left <= 0.0 and _line_queue.is_empty():
+		if _hold_left <= 0.0 and _line_queue.is_empty() and not _final_cards:
 			_end_hold()
 
 
@@ -258,6 +260,8 @@ func skip_hold() -> bool:
 		var line: BattleNarrationLine = _line_queue.pop_front()
 		_told.append(line)
 		_show_line(line)
+	# Nothing is waited for any more: the last blow is heard now.
+	scene_show.land_now()
 	_line_wait = 0.0
 	_paused_for = null
 	if _told.size() > BattleFeedbackReader.RECENT_LINES:
@@ -323,10 +327,25 @@ func _tell_lines(delta: float) -> void:
 		return
 	var spacing: float = _line_spacing
 	_line_wait -= delta
+	if scene_show.dueling():
+		# 打斗动作: what a 重 left behind shows as the two come apart, whatever is told in between
+		# (what comes after another 重 in the queue is that one's).
+		for later: BattleNarrationLine in _line_queue.duplicate():
+			if later.has_blow and later.tag == CombatMoveTags.HEAVY:
+				break
+			if scene_show.aftermath_due(later):
+				_line_queue.erase(later)
+				_told.append(later)
+				_show_line(later)
 	while not _line_queue.is_empty() and (spacing <= 0.0 or _line_wait <= 0.0):
 		# 战斗拍数 C: a new beat's first blow waits the pause between beats, a 重's the windup
 		# too (the attacker crouches meanwhile); the clap of the beat landing comes with it.
 		var next: BattleNarrationLine = _line_queue[0]
+		# 打斗动作: not over the exchange still on; the pause between beats runs meanwhile, a 重's
+		# windup only from its end.
+		if scene_show.holding_lines(next):
+			_line_wait = maxf(_line_wait, 0.0 if next.tag == CombatMoveTags.HEAVY else -spacing)
+			break
 		# 战斗绝招: a special that strikes opens with a held moment — its name written, the one
 		# who opens it gathering in its school's light — before its first line is told.
 		if spacing > 0.0 and next.is_special and _special_for != next:
@@ -362,8 +381,26 @@ func _tell_lines(delta: float) -> void:
 		_line_wait = 0.0
 		if _projection.active:
 			_present_participants()
-		elif _final_cards:
-			_settle_final_cards()
+		else:
+			_settle_when_landed()
+
+
+## The fight's lines are all told and the last blow has landed: how it ended (the stamp and its thud
+## come with the blow or after it, never before).
+func _settle_when_landed() -> void:
+	if _final_cards and _line_queue.is_empty() and not scene_show.on_its_way():
+		_settle_final_cards()
+
+
+## Whose bars wait: those a blow not told yet, or on its way, is going to hurt.
+func _owe_blows() -> void:
+	var ids: Dictionary[StringName, bool] = {}
+	for line: BattleNarrationLine in _line_queue:
+		if BattleHud.hurts(line):
+			ids[line.target_id] = true
+	if scene_show.on_its_way():
+		ids[scene_show.landing_on()] = true
+	hud.blows_due(ids)
 
 
 func _settle_final_cards() -> void:
@@ -456,7 +493,9 @@ func _show_line(line: BattleNarrationLine) -> void:
 		else:
 			move_titles.show_title(_voxel_view(), line, line.special_title if line.is_special else line.move, line.is_special, mine)
 	scene_show.play_line(line, fatal)
-	sounds.play_all(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	# 打斗动作: heard as the blow lands, not as it sets off.
+	scene_show.at_landing(heard)
 
 
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): what a 重 left behind — 失衡 over the one it threw
@@ -473,7 +512,7 @@ func _show_heavy_aftermath(line: BattleNarrationLine) -> void:
 		word = tr("露空")
 	move_titles.show_word(_voxel_view(), line.actor_id, word, BattleMoveTitles.STAGGER_COLOUR if staggered else BattleMoveTitles.EXPOSED_COLOUR)
 	if staggered:
-		sounds.play(BattleSounds.SEAL)
+		scene_show.at_landing(sounds.play.bind(BattleSounds.SEAL))
 
 
 ## Whether `line` is the first blow of a beat not told yet (a blow of another actor or
@@ -531,7 +570,7 @@ func _show_impact(line: BattleNarrationLine, power: float, fatal: bool) -> void:
 	if view == null or not is_instance_valid(view) or view.camera == null or not view.actors.has(line.target_id) or seconds <= 0.0:
 		return
 	var data: Dictionary = BattleArena.data().get("impact", {}).get("burst", {})
-	var target: Vector3 = scene_show.contact_point(line.target_id)
+	var target: Vector3 = scene_show.blow_point(line.target_id)
 	if not target.is_finite():
 		return
 	var at: Vector2 = view.camera.unproject_position(target)
@@ -981,8 +1020,7 @@ func _present_completed_result() -> void:
 			for id: StringName in _departed_falls:
 				view.linger_fallen(id)
 	_queue_lines(_lines_of(entries))
-	if _line_queue.is_empty():
-		_settle_final_cards()
+	_settle_when_landed()
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):
 		focused.release_focus()
@@ -1032,7 +1070,7 @@ func _build() -> void:
 	add_child(end_stamp)
 	scene_show = BattleSceneShow.new()
 	scene_show.impact.connect(_show_impact)
-	scene_show.contact.connect(impact_burst.contact)
+	scene_show.contact.connect(func(line: BattleNarrationLine, at: Vector2, way: Vector2, seconds: float) -> void: impact_burst.contact(line, at, way, seconds, scene_show.crossed(line.target_id)))
 	scene_show.name = "SceneShow"
 	add_child(scene_show)
 	opening = BattleStageOpening.new()

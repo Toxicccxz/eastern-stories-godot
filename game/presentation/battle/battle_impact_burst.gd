@@ -118,7 +118,7 @@ func _add_number(entry: Dictionary) -> void:
 
 
 ## A short, local answer to a blow. With flashes off the words stay, without the sparks or pop.
-func contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds: float) -> void:
+func contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds: float, crossed: bool = false) -> void:
 	if seconds <= 0.0 or not line.has_blow:
 		return
 	var text: String
@@ -143,7 +143,7 @@ func contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds
 	var baseline: Vector2 = box.get_center() + Vector2(0, font.get_ascent(figure) - extent.y * 0.5)
 	_add_number({
 		"at": baseline, "box": box, "text": text, "colour": colour, "size": figure, "seconds": seconds, "age": 0.0,
-		"contact": at, "way": way, "outcome": line.outcome, "flash": BattlePace.hit_flash,
+		"contact": at, "way": way, "outcome": line.outcome, "crossed": crossed, "flash": BattlePace.hit_flash,
 	})
 
 
@@ -312,7 +312,12 @@ func _draw_contact(entry: Dictionary) -> void:
 			_glint(centre, way.rotated(-0.16), (44.0 - absf(lane) * 12.0) * (1.0 - 0.6 * t), 1.6, glow, fade)
 		return
 	var parry: bool = entry["outcome"] == Outcome.PARRY
-	if parry:
+	if parry and entry["crossed"]:
+		# Where the two blades are, not a shield before the chest.
+		way = -way
+		_glint(at, way.rotated(0.9), 58.0 - travel * 34.0, 4.0, glow, fade)
+		_glint(at, way.rotated(-0.7), 40.0 - travel * 26.0, 3.0, glow, fade)
+	elif parry:
 		at -= way * 18.0
 		way = -way
 		_draw_crescent(at, way.angle(), 38.0 + travel * 10.0, t, glow, true)

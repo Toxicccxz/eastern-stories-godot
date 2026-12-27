@@ -91,6 +91,8 @@ var feet_of: Callable
 var called: StringName = &""
 var called_alarm: bool = false
 var _marks: Dictionary[StringName, Mark] = {}
+## Those a blow is still to be told of or to land on (as the plates' blow_due).
+var blows_due: Dictionary[StringName, bool] = {}
 ## The other side's, and the player's side's, in the fight's order.
 var _theirs: Array[Mark] = []
 var _ours: Array[Mark] = []
@@ -274,10 +276,10 @@ func tick(p_now: float, delta: float) -> void:
 	for mark: Mark in _marks.values():
 		var hp: float = mark.hp()
 		if hp < mark.shown - 0.5:
-			# A wound waits for its blow to land on the screen, a moment at most (as the plates do).
+			# A wound waits for its blow to land on the screen (as the plates do).
 			if now - mark.settled_at < 0.5:
 				mark.shown = hp
-			elif mark.owed_at < 0.0:
+			elif mark.owed_at < 0.0 or blows_due.has(mark.id):
 				mark.owed_at = now
 			elif now - mark.owed_at > 0.8:
 				struck(mark.id)

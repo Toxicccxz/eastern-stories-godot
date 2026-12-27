@@ -56,6 +56,8 @@ var _shown: float = -1.0
 var _lagged: float = -1.0
 var _struck_at: float = -9.0
 var _owed_at: float = -1.0
+## Whether a blow at this one is still to be told or to land: its loss waits for that, however long.
+var blow_due: bool = false
 var _settled_at: float = -9.0
 var _mended_at: float = -9.0
 var _mended_from: float = 0.0
@@ -262,10 +264,10 @@ func tick(p_now: float, delta: float) -> void:
 		_shown = hp
 		_lagged = hp
 	if hp < _shown - 0.5:
-		# A wound waits for its blow to land on the screen, a moment at most.
+		# A wound waits for its blow to land on the screen (with none on its way, a moment at most).
 		if now - _settled_at < 0.5:
 			_shown = hp
-		elif _owed_at < 0.0:
+		elif _owed_at < 0.0 or blow_due:
 			_owed_at = now
 		elif now - _owed_at > 0.8:
 			struck()

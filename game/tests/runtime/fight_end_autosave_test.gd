@@ -72,6 +72,8 @@ func _fight_end(tree: SceneTree, session: WorldSessionController) -> void:
 	session._process(0.1)
 	_check(moments.is_empty(), "not while the last lines are still told: %d" % moments.size())
 	ui._tell_lines(5.0)
+	ui.scene_show.land_now() # TEST-ONLY: the last blow lands (its own time is the scene's)
+	ui._settle_when_landed()
 	_check(ui.end_stamp.visible and ui.end_stamp.text == "胜", "the lines told, the 胜 stamp comes down: %s" % ui.end_stamp.text)
 	session._process(0.1)
 	_check(moments.is_empty(), "not while the stamp lands")
@@ -147,6 +149,8 @@ func _rats(tree: SceneTree, session: WorldSessionController) -> void:
 		coordinator.advance_scheduler(1.0)
 	ui.refresh_projection()
 	ui._tell_lines(5.0)
+	ui.scene_show.land_now() # TEST-ONLY: the last blow lands (its own time is the scene's)
+	ui._settle_when_landed()
 	ui._process(0.62)
 	session._process(0.1)
 	if _check(worlds.size() == 1, "the rat fight's moment: %d" % worlds.size()):
