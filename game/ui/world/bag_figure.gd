@@ -10,8 +10,8 @@ extends Container
 signal place_read(key: StringName)
 
 ## The hand's keys; an armour's place is its armor_type.
-const PRIMARY: StringName = PlayerPortrait.PRIMARY
-const SECONDARY: StringName = PlayerPortrait.SECONDARY
+const PRIMARY: StringName = PlayerOutfit.PRIMARY
+const SECONDARY: StringName = PlayerOutfit.SECONDARY
 ## The places down the left and the right of the body, by key.
 const LEFT: Array[StringName] = [&"head", &"neck", &"cloth", &"armor", &"surcoat", &"waist", &"boots"]
 const RIGHT: Array[StringName] = [PRIMARY, SECONDARY, &"shield", &"wrists", &"finger", &"hands", &"feet"]

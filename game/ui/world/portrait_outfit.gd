@@ -1,24 +1,18 @@
 extends PortraitPixels
 ## Dress the two full-body paintings from their own palettes. Only the clothing pixels
 ## change dye: the face, fingers, hair and the shading in the source stay intact.
-const Arms := preload("res://ui/world/portrait_arms.gd")
+const Grip := preload("res://ui/world/portrait_grip.gd")
 const Jewels := preload("res://ui/world/portrait_jewels.gd")
 
 var _female: bool
 var _belt: Vector2i
-var _palm: Vector2i
-var _other: Vector2i
 var _held: Image
 
 
 func paint(source: Image, female: bool, items: Dictionary[StringName, StringName]) -> void:
 	_female = female
 	_belt = Vector2i(55, 116) if female else Vector2i(66, 102)
-	_palm = Vector2i(21, 150) if female else Vector2i(37, 134)
-	_other = Vector2i(92, 149) if female else Vector2i(95, 133)
-	var looks: Dictionary[StringName, Dictionary] = {}
-	for slot: StringName in items:
-		looks[slot] = VoxelItemLook.look(items[slot])
+	var looks := PlayerOutfit.looks(items)
 	var armor: Dictionary = looks.get(&"armor", {})
 	var cloth: Dictionary = looks.get(&"cloth", {})
 	var waist: Dictionary = looks.get(&"waist", {})
@@ -27,6 +21,8 @@ func paint(source: Image, female: bool, items: Dictionary[StringName, StringName
 	canvas = source.duplicate()
 	canvas.convert(Image.FORMAT_RGBA8)
 	_remove_painted_sword()
+	var grip := Grip.new(female, items.get(PlayerOutfit.PRIMARY, &""))
+	grip.uncover(canvas, looks)
 	_shoes(looks.get(&"boots", {}), looks.get(&"feet", {}))
 	if armor.get("kind") == "garment":
 		_tunic(armor)
@@ -47,7 +43,7 @@ func paint(source: Image, female: bool, items: Dictionary[StringName, StringName
 	var jewels := Jewels.new()
 	jewels.canvas = canvas
 	jewels.adorn(female, looks.get(&"head", {}), looks.get(&"neck", {}), armor if armor.get("kind") == "helmet" else {})
-	_hands(looks)
+	_held = grip.layer(looks)
 
 
 ## The original paintings have a sword even when unarmed. Trim the hilt above the
@@ -65,37 +61,6 @@ func _remove_painted_sword() -> void:
 		box(Vector2i(90, 147), 16, 5, Color.TRANSPARENT)
 		box(Vector2i(89, 152), 16, 10, Color.TRANSPARENT)
 		box(Vector2i(88, 162), 16, 23, Color.TRANSPARENT)
-
-
-## A hand stays on the hilt throughout a breath. Hold these in front of the body.
-func _hands(looks: Dictionary[StringName, Dictionary]) -> void:
-	_held = Image.create_empty(128, 256, false, Image.FORMAT_RGBA8)
-	var arms := Arms.new()
-	arms.canvas = _held
-	for side: int in [-1, 1]:
-		var weapon: Dictionary = looks.get(PlayerPortrait.PRIMARY if side < 0 else PlayerPortrait.SECONDARY, {})
-		if weapon.is_empty():
-			continue
-		var hand: Vector2i = _palm if side < 0 else _other
-		arms.hold(hand, side, weapon)
-		# The fingers close over the grip; keep the original shading on the knuckles.
-		var fingers := Rect2i(hand - Vector2i(4, 4), Vector2i(9, 9))
-		_held.blit_rect(canvas, fingers, fingers.position)
-	if looks.has(&"shield"):
-		arms.hold(_other, 1, looks[&"shield"])
-	if looks.has(&"wrists"):
-		var bead := ink(looks[&"wrists"], "color", "b8452f")
-		for i: int in 6:
-			var p := _palm + Vector2i(i * 2 - 10, -10 - absi(3 - i))
-			arms.oval(p, 2, 2, bead.darkened(0.28))
-			arms.oval(p, 1, 1, bead)
-			arms.dot(p - Vector2i.ONE, bead.lightened(0.55))
-	if looks.has(&"finger"):
-		var ring: Dictionary = looks[&"finger"]
-		var at := _palm + Vector2i(-1, 3)
-		arms.line(at, at + Vector2i(3, -2), ink(ring, "band", "d8bf7a"), 2)
-		arms.oval(at, 1, 1, ink(ring, "gem", "cfe8e4"))
-		arms.dot(at - Vector2i.ONE, Color.WHITE)
 
 
 ## Five pixel poses. The shoulders rise with the ribs and the chin follows by

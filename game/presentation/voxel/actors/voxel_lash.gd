@@ -38,6 +38,12 @@ func plait(hex: String) -> void:
 	rest()
 
 
+## All links share their leather. Keep the tip and any trail following it in place.
+func dye(hex: String) -> void:
+	var first := _links[0] as MeshInstance3D
+	(first.material_override as StandardMaterial3D).albedo_color = Color(hex)
+
+
 ## Its end, in the world.
 func tip() -> Vector3:
 	return end.global_position

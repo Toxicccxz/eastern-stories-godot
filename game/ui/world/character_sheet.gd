@@ -470,18 +470,7 @@ func _seen_through(state: CharacterState) -> PackedStringArray:
 
 ## What one has on, weapons first: a picture and a name each; made again only when it changes.
 func _show_gear(player: WorldPlayerRuntimeState) -> void:
-	var worn_ids: Dictionary[StringName, StringName] = {}
-	var equipment: EquipmentState = player.state.equipment
-	if equipment != null:
-		if equipment.primary_weapon() != null:
-			worn_ids[PlayerPortrait.PRIMARY] = equipment.primary_weapon().weapon_id
-		if equipment.secondary_weapon() != null:
-			worn_ids[PlayerPortrait.SECONDARY] = equipment.secondary_weapon().weapon_id
-	if player.armor != null:
-		for slot: StringName in player.armor.occupied_slots():
-			var worn: EquippedArmorRef = player.armor.equipped_ref_in_slot(slot)
-			if worn != null:
-				worn_ids[slot] = worn.item_definition_id
+	var worn_ids := PlayerOutfit.equipped(player)
 	portrait.figure_art.dress(PersonPortraits.player_id(String(player.state.gender)), worn_ids)
 	var ids: Array[StringName] = worn_ids.values()
 	var shown: String = "%s|%s" % [ids, TranslationServer.get_locale()]

@@ -21,13 +21,14 @@ func _test_looks(id: String, female: bool) -> void:
 	outfit.paint(source, female, {})
 	var plain: Image = outfit.pose(0)
 	_check(plain.get_pixel(96, 180).a == 0.0, "%s has no scabbard when unarmed" % id)
+	_test_grips(source, female, plain)
 	var missing: Array[StringName] = []
 	for item: ItemContentDefinition in GameContent.catalog().items():
 		if String(item.item_definition_id).contains("#"):
 			continue
 		var slot: StringName
 		if item.weapon_definition() != null:
-			slot = PlayerPortrait.PRIMARY
+			slot = PlayerOutfit.PRIMARY
 		elif item.armor_definition() != null:
 			slot = item.armor_definition().armor_type
 		else:
@@ -46,10 +47,10 @@ func _test_looks(id: String, female: bool) -> void:
 	gear.erase(&"armor")
 	outfit.paint(source, female, gear)
 	var shirt: Image = outfit.pose(0)
-	gear[PlayerPortrait.SECONDARY] = &"es2:d/oldpine/obj/short_sword"
+	gear[PlayerOutfit.SECONDARY] = &"es2:d/oldpine/obj/short_sword"
 	outfit.paint(source, female, gear)
 	var short_sword: Image = outfit.pose(0)
-	gear[PlayerPortrait.PRIMARY] = &"es2:obj/longsword"
+	gear[PlayerOutfit.PRIMARY] = &"es2:obj/longsword"
 	outfit.paint(source, female, gear)
 	var both: Image = outfit.pose(0)
 	var right := Rect2i(82, 135, 46, 110)
@@ -64,6 +65,38 @@ func _test_looks(id: String, female: bool) -> void:
 		var lifted: Image = outfit.pose(step)
 		_check(lifted.get_data() != rest.get_data() and lifted.get_region(still).get_data() == rest.get_region(still).get_data(), "head and shoulders move, hands and feet stay planted at pose %d" % step)
 	_check(source.get_data() == original, "no outfit changes the shared original")
+
+
+func _test_grips(source: Image, female: bool, plain: Image) -> void:
+	var outfit := PlayerPortrait.Outfit.new()
+	var gear: Dictionary[StringName, StringName] = {PlayerOutfit.PRIMARY: &"es2:obj/longsword"}
+	outfit.paint(source, female, gear)
+	var sword := outfit.pose(0)
+	var old_hand := Vector2i(19, 150) if female else Vector2i(35, 134)
+	_check(plain.get_pixelv(old_hand).a == 1.0 and sword.get_pixelv(old_hand).a == 0.0, "a raised sword leaves no hanging hand")
+	var grip := Rect2i(32, 118, 20, 20) if female else Rect2i(44, 107, 20, 20)
+	gear[&"finger"] = &"es2:d/latemoon/park/npc/obj/ring"
+	outfit.paint(source, female, gear)
+	_check(outfit.pose(0).get_region(grip).get_data() != sword.get_region(grip).get_data(), "the ring moves with the curled fingers")
+	gear.erase(&"finger")
+	gear[PlayerOutfit.PRIMARY] = &"es2:daemon/class/bonze/buddha_staff"
+	outfit.paint(source, female, gear)
+	var staff := outfit.pose(0)
+	var fingers := Rect2i(9, 84, 9, 7)
+	var pole := Rect2i(3, 120, 14, 128)
+	_check(staff.get_pixel(7, 246).a == 1.0 and staff.get_pixel(13, 89).a == 1.0, "a staff reaches from the raised hand to the floor")
+	var inhale := outfit.pose(4)
+	_check(inhale.get_region(fingers).get_data() == staff.get_region(fingers).get_data() and inhale.get_region(pole).get_data() == staff.get_region(pole).get_data(), "staff and fingers stay together through a breath")
+	outfit.paint(source, female, {&"shield": &"es2:d/snow/obj/shield"})
+	var shield := outfit.pose(0)
+	_check(shield.get_pixel(104, 102).a == 1.0 and shield.get_pixel(96, 158).a == 0.0, "shield is raised to guard the torso")
+	var off_hand := Vector2i(94, 149) if female else Vector2i(96, 131)
+	outfit.paint(source, female, {PlayerOutfit.PRIMARY: &"es2:d/goathill/obj/hand_axe"})
+	_check(outfit.pose(0).get_pixelv(off_hand) == plain.get_pixelv(off_hand), "a hand axe leaves the other hand at rest")
+	outfit.paint(source, female, {PlayerOutfit.PRIMARY: &"es2:d/snow/obj/lumber_axe"})
+	_check(outfit.pose(0).get_pixelv(off_hand).a == 0.0, "both hands lift to hold the two-handed axe")
+	outfit.paint(source, female, {})
+	_check(outfit.pose(0).get_data() == plain.get_data(), "putting everything away restores both relaxed arms")
 
 
 func _test_motion(tree: SceneTree, id: String) -> void:

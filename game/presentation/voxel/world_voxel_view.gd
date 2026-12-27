@@ -1542,6 +1542,9 @@ func _sync_states(delta: float) -> void:
 		var person: Person = model as Person
 		if person != null and not person.stone.is_empty():
 			continue
+		if id == player_id and state != null and person != null:
+			person.dress_player(PlayerOutfit.equipped(map.player_runtime()))
+			_looks[id] = person.look
 		# One lying at rest (asleep on its bed) shows nothing rising off where it would stand.
 		var up: bool = state != null and life == CharacterRuntimeLifeStatus.Value.ACTIVE and not (person != null and person.pose == Person.LIE and person.at_ease and not person.walking)
 		var ids: Array[StringName] = []
@@ -1764,6 +1767,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model = Person.new()
 		model.coat = look.get("coat","817755")
 		model.configure(look)
+		if body == map.player_body and map.player_runtime() != null:
+			(model as Person).dress_player(PlayerOutfit.equipped(map.player_runtime()))
+			look = (model as Person).look
 		# What the person does while it stands (DECISIONS「街上的人会动」): its work's gesture and tool,
 		# a stool or the ground it sits on.
 		var npc_life: NpcRuntimeState = map.npcs.find_resident_npc(body.character_id) if body != map.player_body else null

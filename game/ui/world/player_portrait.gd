@@ -4,8 +4,6 @@ extends TextureRect
 ## poses. Reading another row, switching language or refreshing stats never repaints it.
 
 const Outfit := preload("res://ui/world/portrait_outfit.gd")
-const PRIMARY: StringName = &"#primary"
-const SECONDARY: StringName = &"#secondary"
 const CYCLE: float = 3.8
 const RISE: float = 0.42
 

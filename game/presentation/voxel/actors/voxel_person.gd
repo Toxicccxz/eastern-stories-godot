@@ -9,6 +9,7 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const TradeSample = preload("res://presentation/voxel/actors/voxel_trade_sample.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
+const PlayerGear = preload("res://presentation/voxel/actors/voxel_player_gear.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
 const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd")
 const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
@@ -301,6 +302,7 @@ var look: Dictionary = {}
 var drawn: PackedStringArray = []
 
 var costume: Costume
+var _gear: PlayerGear
 var peek: DoorPeek
 var _idle_offset: float = 0.0
 var _sample: TradeSample
@@ -365,7 +367,6 @@ func _ready() -> void:
 	clock = float(get_index()) * 1.73
 	var worn: Dictionary = States.data().get("weary", {})
 	_worn = [float(worn.get("lean", 0.22)), float(worn.get("arms", 0.35)), float(worn.get("pant", 1.0))]
-	_s = Shapes.new()
 	var tall: Dictionary = HEIGHTS.get(_word("height", "standard"), HEIGHTS["standard"])
 	var broad: Dictionary = BUILDS.get(_word("build", "standard"), BUILDS["standard"])
 	_legs_k = float(tall["legs"])
@@ -373,9 +374,6 @@ func _ready() -> void:
 	_head_k = float(tall["head"])
 	_wide = float(broad["width"]) * float(tall["width"])
 	_deep = float(broad["depth"]) * float(tall["width"])
-	var skin: String = _hex("skin", "d7a36c")
-	var pants: String = _hex("pants", "344047")
-	var waist: String = _word("waist", "belt")
 	frame = Node3D.new()
 	frame.name = "Frame"
 	add_child(frame)
@@ -383,6 +381,64 @@ func _ready() -> void:
 	frame.add_child(torso)
 	neck = Node3D.new()
 	torso.add_child(neck)
+	eyes = Node3D.new()
+	neck.add_child(eyes)
+	eyes.position = _at(Vector3(0, 1.45, 0.235))
+	for side: float in [-1.0, 1.0]:
+		var arm := Node3D.new()
+		arm.position = Vector3(side*(0.36 + 0.275*(_wide - 1.0)), _y(1.12), 0)
+		torso.add_child(arm)
+		arms.append(arm)
+		var fore := Node3D.new()
+		arm.add_child(fore)
+		elbows.append(fore)
+		var leg := Node3D.new()
+		leg.position = Vector3(side*0.17*maxf(_wide, 0.9), 0.57*_legs_k, 0)
+		frame.add_child(leg)
+		legs.append(leg)
+		var knee := Node3D.new()
+		leg.add_child(knee)
+		knees.append(knee)
+		var ankle := Node3D.new()
+		knee.add_child(ankle)
+		ankles.append(ankle)
+	_draw_figure()
+
+
+## Only the player's clothes change in place. Keep the same bones and their transforms:
+## a condition follows the neck, a blow follows the hand, and a walk keeps its stride.
+func dress_player(items: Dictionary[StringName, StringName]) -> void:
+	if _gear == null:
+		_gear = PlayerGear.new(look)
+	elif _gear.items == items:
+		return
+	var changed_weapon: bool = _gear.items.get(PlayerOutfit.PRIMARY) != items.get(PlayerOutfit.PRIMARY)
+	configure(_gear.dress(items))
+	if frame == null:
+		return
+	var detail := costume != null and costume.visible
+	if costume != null:
+		costume.free()
+		costume = null
+	var bones: Array = [torso, neck, eyes] + arms + elbows + legs + knees + ankles
+	if changed_weapon and _weapon != null:
+		bones.append(_weapon)
+	for bone: Node3D in bones:
+		for child: Node in bone.get_children():
+			if child is MultiMeshInstance3D:
+				child.free()
+	drawn.clear()
+	_draw_figure()
+	if changed_weapon and _weapon != null:
+		_draw_weapon(armed)
+	set_detail(detail)
+
+
+func _draw_figure() -> void:
+	_s = Shapes.new()
+	var skin: String = _hex("skin", "d7a36c")
+	var pants: String = _hex("pants", "344047")
+	var waist: String = _word("waist", "belt")
 	_box(torso, Vector3(0, 0.91, 0), Vector3(0.55, 0.58, 0.34), coat)
 	_box(torso, Vector3(0, 0.6, 0), Vector3(0.62, 0.22, 0.41), coat)
 	if waist == "belt":
@@ -403,22 +459,15 @@ func _ready() -> void:
 		_box(torso, Vector3(0, 1.22, 0), Vector3(0.24, 0.1, 0.22), "3a1a2a")
 	else:
 		_head(skin)
-	eyes = Node3D.new()
-	neck.add_child(eyes)
-	eyes.position = _at(Vector3(0, 1.45, 0.235))
 	for x: float in [-0.09, 0.09]:
 		if not headless:
 			_s.box(eyes, Vector3(x, 0, 0)*_head_k, Vector3(0.055, 0.06, 0.035)*_head_k, _tone("242d30"))
 	var extras: Array = look.get("extras", [])
-	for side: float in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(side*(0.36 + 0.275*(_wide - 1.0)), _y(1.12), 0)
-		torso.add_child(arm)
-		arms.append(arm)
+	for index: int in 2:
+		var side: float = -1.0 if index == 0 else 1.0
+		var arm: Node3D = arms[index]
 		var reach: float = _torso_k
-		var fore := Node3D.new()
-		arm.add_child(fore)
-		elbows.append(fore)
+		var fore: Node3D = elbows[index]
 		# The sleeve in two that lap at the elbow, the hand under the lower one.
 		_s.box(arm, Vector3(0, -0.105*reach, 0), Vector3(0.2, 0.27*reach, 0.29*_deep), _tone(coat))
 		_s.box(fore, Vector3(0, -0.245*reach, 0), Vector3(0.2, 0.13*reach, 0.29*_deep), _tone(coat))
@@ -452,17 +501,10 @@ func _ready() -> void:
 				_held(fore, hang, Vector3(0.2, 0.24, 0.2), paper)
 				_held(fore, hang + Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
 				_held(fore, hang - Vector3(0, 0.135, 0), Vector3(0.14, 0.03, 0.14), cap)
-		var leg := Node3D.new()
+		var leg: Node3D = legs[index]
 		var hip: float = 0.57*_legs_k
-		leg.position = Vector3(side*0.17*maxf(_wide, 0.9), hip, 0)
-		frame.add_child(leg)
-		legs.append(leg)
-		var knee := Node3D.new()
-		leg.add_child(knee)
-		knees.append(knee)
-		var ankle := Node3D.new()
-		knee.add_child(ankle)
-		ankles.append(ankle)
+		var knee: Node3D = knees[index]
+		var ankle: Node3D = ankles[index]
 		# The shoe stays on the ground; the leg reaches from its top to the hip, in two that lap at
 		# the knee (the shin a hair thinner: its back would lie in one plane with the shoe's).
 		var bend: float = _shank()
@@ -479,6 +521,8 @@ func _ready() -> void:
 		_box(torso, Vector3(0, 0.8, 0.19), Vector3(0.48, 0.04, 0.04), Color(plate).darkened(0.25).to_html(false))
 		if look.has("sentry") and not headless and _word("headwear","")=="helmet":
 			_lamellar(plate,_hex("sentry","dcad56"))
+	if _gear != null:
+		_gear.draw(_s, torso, neck, elbows[0], ankles)
 	_prop()
 	if look.get("sample", "") in TradeSample.KINDS and _word("prop","none") in ["none", "sword_waist"] and _tool.is_empty() and stone.is_empty():
 		_sample = TradeSample.new(_s, arms[0], _torso_k, look["sample"])
@@ -1173,6 +1217,8 @@ func _process(delta: float) -> void:
 		_seat.visible = posed
 	# 战斗肢体: on guard (or fallen) the fight's pose is the whole body's.
 	_guard = move_toward(_guard, 1.0 if fighting else 0.0, delta/_guard_seconds if _guard_seconds > 0.0 else 1.0)
+	if _gear != null and _gear.primary != null:
+		_gear.primary.visible = _guard <= 0.5 or _weapon == null
 	if _weapon != null:
 		_flown = maxf(0.0, _flown - delta)
 		var out: bool = _guard > 0.5 and limp < 0.5 and _flown <= 0.0
@@ -2387,11 +2433,19 @@ func _fight_pose(stance: float) -> void:
 ## pose turns it), `kind` one of ARMS.
 func _draw_weapon(kind: String) -> void:
 	var s := Shapes.new()
-	var steel: String = _hex("blade_color", "c9ced2")
-	var edge: String = Color(steel).darkened(0.25).to_html(false)
-	var metal: String = _hex("metal", "b9a26a")
+	# The motions own the reach and edge. Carry the item's colours over to that shape.
+	var item: Dictionary = _gear.weapon if _gear != null else {}
+	var steel: String = item.get("blade", _hex("blade_color", "c9ced2"))
+	if item.get("kind") == "fork":
+		steel = item.get("head", steel)
+	var edge: String = Color(steel.get_slice(":", 0)).darkened(0.25).to_html(false)
+	var metal: String = item.get("guard", item.get("cap", _hex("metal", "b9a26a")))
 	var wood: String = _hex("wood", "6b4a30")
-	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
+	for key: String in ["grip", "shaft", "haft", "handle"]:
+		if item.has(key):
+			wood = item[key]
+			break
+	var tassel: String = item.get("tassel", _hex("tassel_color", _hex("accent", "a8322a")))
 	match kind:
 		"sword":
 			s.box(_weapon, Vector3(0, 0, -0.03), Vector3(0.05, 0.05, 0.2), wood)
@@ -2415,7 +2469,8 @@ func _draw_weapon(kind: String) -> void:
 			s.box(_weapon, Vector3(0, -0.2, 0.5), Vector3(0.03, 0.03, 0.2), edge)
 		"hammer":
 			s.box(_weapon, Vector3(0, 0, 0.22), Vector3(0.05, 0.05, 0.7), wood)
-			s.box(_weapon, Vector3(0, 0, 0.56), Vector3(0.17, 0.26, 0.17), _hex("prop_color", "4a4a50"))
+			var head: String = item.get("head", "4a4a50") if item.get("kind") == "hammer" else _hex("prop_color", "4a4a50")
+			s.box(_weapon, Vector3(0, 0, 0.56), Vector3(0.17, 0.26, 0.17), head)
 		"staff":
 			s.box(_weapon, Vector3(0, 0, 0.25), Vector3(0.05, 0.05, 1.7), wood)
 			for end: float in [-0.56, 1.06]:
@@ -2429,9 +2484,13 @@ func _draw_weapon(kind: String) -> void:
 		"whip":
 			# A handle, and the lash that trails from it.
 			s.box(_weapon, Vector3(0, 0, 0.0), Vector3(0.05, 0.05, 0.2), wood)
-			_lash = Lash.new()
-			_weapon.add_child(_lash)
-			_lash.plait(_tone(_hex("prop_color", "3a2a22")))
+			var line: String = _tone(String(item.get("lash", _hex("prop_color", "3a2a22"))).get_slice(":", 0))
+			if _lash == null:
+				_lash = Lash.new()
+				_weapon.add_child(_lash)
+				_lash.plait(line)
+			else:
+				_lash.dye(line)
 		"throwing":
 			s.box(_weapon, Vector3(0, 0, 0.07), Vector3(0.025, 0.025, 0.16), steel)
 			s.box(_weapon, Vector3(0, 0, -0.03), Vector3(0.05, 0.05, 0.04), tassel)

@@ -4,6 +4,8 @@ extends PortraitPixels
 ## the player's full portrait. Work outwards from either palm. Positive y is down.
 const STEEL := "c9d1d6"
 const BRASS := "a88447"
+const LOWER_GRIP := Vector2i(17, 30)
+enum Carry { BACK, HAND, BOTH }
 
 var _palm: Vector2i
 var _side: int
@@ -11,7 +13,7 @@ var _room: int
 var _lean: float
 
 
-func hold(hand: Vector2i, side: int, look: Dictionary) -> void:
+func hold(hand: Vector2i, side: int, look: Dictionary, carry: Carry = Carry.BACK) -> void:
 	_palm = hand
 	_side = side
 	_room = (hand.x if side < 0 else canvas.get_width() - 1 - hand.x) - 3
@@ -21,9 +23,9 @@ func hold(hand: Vector2i, side: int, look: Dictionary) -> void:
 		"sword", "saber", "dagger":
 			_blade(look, kind)
 		"axe", "hammer":
-			_haft(look, kind)
+			_haft(look, kind, carry == Carry.BOTH)
 		"staff", "fork":
-			_pole(look, kind)
+			_pole(look, kind, carry != Carry.BACK)
 		"whip", "rope", "whisk", "broom":
 			_strands(look, kind)
 		"cleaver", "scissors", "ruler", "fan":
@@ -72,7 +74,7 @@ func _blade(data: Dictionary, kind: String) -> void:
 	var sweep := roundi(length * float(data.get("curve", 0.06))) if curved else 0
 	var guard_y: int = 9 if short else 13
 	var broken := bool(data.get("broken", false))
-	_lean = minf(0.4, float(_room - sweep - 2) / (length + guard_y))
+	_lean = minf(0.55, float(_room - sweep - 2) / (length + guard_y))
 	var steel := ink(data, "blade", STEEL)
 	var ridge := ink(data, "back" if curved else "ridge", "8e979d")
 	var edge := steel.lightened(0.46)
@@ -128,13 +130,14 @@ func _blade(data: Dictionary, kind: String) -> void:
 			line(knot + Vector2i(0, 3), knot + Vector2i(_side * (5 + i), 17 - absi(i)), silk.lightened(0.12) if i == 1 else silk.darkened(absf(i) * 0.13))
 
 
-func _haft(data: Dictionary, kind: String) -> void:
-	var y := -roundi(49.0 * float(data.get("length", 0.9)))
-	_lean = -minf(0.35, float(_room - 15) / (10 - y))
+func _haft(data: Dictionary, kind: String, both: bool) -> void:
+	var y := -roundi((38.0 if both else 49.0) * float(data.get("length", 0.9)))
+	_lean = -float(LOWER_GRIP.x) / LOWER_GRIP.y if both else -minf(0.35, float(_room - 15) / (10 - y))
+	var end_y: int = LOWER_GRIP.y + 12 if both else 15
 	var head := ink(data, "head", "8f979b")
 	var band := ink(data, "band", "4c5356")
-	_rod(y - 9, 15, ink(data, "haft", "6b4a2e"))
-	_rod(13, 16, ink(data, "cap", "4b3a2c"), 3)
+	_rod(y - 9, end_y, ink(data, "haft", "6b4a2e"))
+	_rod(end_y - 2, end_y + 1, ink(data, "cap", "4b3a2c"), 3)
 	if kind == "axe":
 		poly([_p(-6, y - 4), _p(5, y - 5), _p(13, y - 11), _p(15, y), _p(12, y + 11), _p(4, y + 5), _p(-6, y + 4)], head)
 		poly([_p(13, y - 11), _p(15, y), _p(12, y + 11), _p(10, y + 9), _p(12, y), _p(11, y - 9)], ink(data, "edge", "d4dadd"))
@@ -154,12 +157,15 @@ func _haft(data: Dictionary, kind: String) -> void:
 		_rod(y + end * (radius - 2) - 1, y + end * (radius - 2), band, 8 if not square else 13)
 
 
-func _pole(data: Dictionary, kind: String) -> void:
-	var y := -roundi(74.0 * float(data.get("length", 1.0)))
-	_lean = -minf(0.18, float(_room - 11) / (26 - y))
+func _pole(data: Dictionary, kind: String, grounded: bool) -> void:
+	var y := -roundi((51.0 if grounded else 74.0) * float(data.get("length", 1.0)))
+	var bottom: int = 246 - _palm.y if grounded else 74
+	if data.get("head") == "vajra":
+		bottom -= 17
+	_lean = 0.04 if grounded else -minf(0.18, float(_room - 11) / (26 - y))
 	var cap := ink(data, "cap", BRASS)
-	_rod(y, 74, ink(data, "shaft", "8a6a3e"), roundi(39.0 * float(data.get("thick", 0.05))))
-	_rod(68, 75, cap, 3)
+	_rod(y, bottom, ink(data, "shaft", "8a6a3e"), roundi(39.0 * float(data.get("thick", 0.05))))
+	_rod(bottom - 6, bottom + 1, cap, 3)
 	if kind == "fork":
 		var steel := ink(data, "head", STEEL)
 		var half := floori(float(data.get("prongs", 5)) * 0.5)
@@ -176,7 +182,7 @@ func _pole(data: Dictionary, kind: String) -> void:
 	match String(data.get("head", "")):
 		"vajra":
 			for end: int in [-1, 1]:
-				var at: int = y if end < 0 else 74
+				var at: int = y if end < 0 else bottom
 				for x: int in [-6, 0, 6]:
 					line(_p(0, at), _p(x, at + end * 8), cap, 3)
 					line(_p(x, at + end * 8), _p(0, at + end * 17), cap.lightened(0.25), 2)

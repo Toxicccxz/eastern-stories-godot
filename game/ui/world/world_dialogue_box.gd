@@ -558,18 +558,18 @@ func _rows(text: String) -> int:
 ## player alone). Lit: the player's when `player_lit`, the NPC's when `npc_lit`.
 func _show_busts(player_lit: bool, npc_lit: bool, portrait: Texture2D = null) -> void:
 	var npc_picture: Texture2D = portrait
-	var player_picture: Texture2D = null
 	var session: WorldSessionController = null if _ui == null else _ui.session()
 	if npc_picture == null and _who != null:
 		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
-	if npc_picture != null:
-		var player: WorldPlayerRuntimeState = null if session == null or session.active_map() == null else (session.active_map() as WorldMapController).player_runtime()
-		if player != null:
-			player_picture = PersonPortraits.bust(PersonPortraits.player_id(String(player.state.gender)))
 	_npc_bust.texture = npc_picture
-	_player_bust.texture = player_picture
+	show_player_bust(null if npc_picture == null or _ui == null else _ui.player_bust())
 	_npc_bust.modulate = Color.WHITE if npc_lit else BUST_DIM
 	_player_bust.modulate = Color.WHITE if player_lit else BUST_DIM
+
+
+func show_player_bust(picture: Texture2D) -> void:
+	if _player_bust.texture != picture:
+		_player_bust.texture = picture
 
 
 func _bust(node_name: String) -> TextureRect:
