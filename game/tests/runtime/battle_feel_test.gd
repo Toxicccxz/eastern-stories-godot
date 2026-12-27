@@ -368,10 +368,11 @@ func _test_end_hold(tree: SceneTree) -> void:
 	# DECISIONS「战斗演出」: once the last lines are told, the 胜 stamp over the fight and the
 	# trainee's plate at what the last blow left (killed by it, after the last look at the fight).
 	_ui._hold_left = 0.1 # TEST-ONLY: as if the last lines took most of the hold to drain
-	_ui._tell_lines(5.0)
+	TestFeel.tell_all(_ui, true)
 	# 打斗动作: how it ended is not shown before the last blow has landed.
 	_check(_ui.scene_show.on_its_way() and not _ui.end_stamp.visible, "the last blow told and on its way: no stamp yet")
 	_ui.scene_show.land_now() # TEST-ONLY: it lands (its own time is the scene's)
+	TestFeel.tell_all(_ui)
 	_ui._settle_when_landed()
 	var fallen: Array[String] = [_ui._final_fallen(_player.character_id), _ui._final_fallen(trainee.character_id)]
 	var left: BattleResourceProjection = _ui.hud.theirs._vital()

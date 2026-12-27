@@ -349,7 +349,7 @@ func _check_detail(stage: Node3D) -> void:
 		var stride: float = person.pace
 		person.set_detail(true)
 		var clothing: Node3D = person.costume
-		_check(clothing.get_parent() == person.torso and clothing.find_children("*", "MultiMeshInstance3D", true, false).size() == 2, "%s: cloth and loose ribbon, one batch each" % id)
+		_check(clothing.get_parent() == person.torso and clothing.find_children("*", "MultiMeshInstance3D", true, false).size() == 3, "%s: the cloth, what turns with the head and the loose ribbon, one batch each" % id)
 		for detail: MultiMeshInstance3D in clothing.find_children("*", "MultiMeshInstance3D", true, false):
 			_check(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s: only the body casts the silhouette" % id)
 		person.set_detail(false)
@@ -401,7 +401,8 @@ func _check_light_figures(tree: SceneTree) -> void:
 		for index: int in batch.instance_count:
 			if batch.use_colors:
 				colours[batch.get_instance_color(index).linear_to_srgb().to_html(false)] = true
-	_check(batches <= 12 and boxes >= 30, "the waiter is %d boxes in %d batches: a limb's plain colours are one" % [boxes, batches])
+	# (The head is one more: it turns by itself in a fight, 打斗动作.)
+	_check(batches <= 13 and boxes >= 30, "the waiter is %d boxes in %d batches: a limb's plain colours are one" % [boxes, batches])
 	# The headless dummy renderer keeps no instance colours: the windowed pass reads them.
 	if DisplayServer.get_name() != "headless":
 		for key: String in ["coat", "pants", "skin", "hair"]:

@@ -41,6 +41,9 @@ const GESTURE_TOOLS: Dictionary[String, String] = {
 ## What the look carries in its hand (the rest hang at the waist or ride on the back, leaving the
 ## hand free for a gesture's tool).
 const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "needle", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
+## Of those, what is too long or too heavy to fight with in the hand: put down for a fight (both
+## hands are free), taken up again after it.
+const PUT_DOWN: Array[String] = ["haw_pole", "hoe", "pick", "broom", "rod", "barrow"]
 ## Seconds one round of a gesture takes.
 const GESTURE_SECONDS: Dictionary[String, float] = {
 	"hoe": 1.9, "pick": 1.7, "chop": 1.4, "hammer": 1.0, "sweep": 1.6, "fish": 5.0, "drill": 1.3,
@@ -252,6 +255,8 @@ var _lash: Lash
 ## pose turns it in the hand (0 as it is carried .. 1).
 var _carried: Node3D
 var _drawn_out: float = 0.0
+## What it puts down for a fight (PUT_DOWN), on its own node.
+var _laid: Node3D
 var _drawn_from: float = 0.0
 ## How long until the hand that threw something has the next one.
 var _flown: float = 0.0
@@ -718,6 +723,12 @@ func _draw_prop(prop: String) -> void:
 		hand.add_child(_carried)
 		hand = _carried
 		grip = Vector3.ZERO
+	elif PUT_DOWN.has(prop):
+		_laid = Node3D.new()
+		_laid.name = "Laid"
+		_laid.visible = not fighting
+		(torso if prop == "barrow" else hand).add_child(_laid)
+		hand = _laid
 	var metal: String = _hex("metal", "b9a26a")
 	var wood: String = _hex("wood", "6b4a30")
 	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
@@ -902,18 +913,18 @@ func _draw_prop(prop: String) -> void:
 			var chest: String = _hex("prop_color", "8a2a1e")
 			var cloth: String = _hex("tassel_color", "c8382a")
 			for x: float in [-0.2, 0.2]:
-				_box(torso, Vector3(x, 0.56, 0.62), Vector3(0.05, 0.05, 0.66), wood)
-				_box(torso, Vector3(x, 0.24, 0.84), Vector3(0.05, 0.4, 0.05), Color(wood).darkened(0.2).to_html(false))
-			_box(torso, Vector3(0, 0.5, 1.06), Vector3(0.5, 0.06, 0.56), wood)
-			_box(torso, Vector3(0, 0.68, 0.94), Vector3(0.42, 0.3, 0.28), chest)
-			_box(torso, Vector3(0, 0.66, 1.22), Vector3(0.38, 0.26, 0.24), Color(chest).darkened(0.12).to_html(false))
-			_box(torso, Vector3(0, 0.84, 0.94), Vector3(0.44, 0.03, 0.3), _hex("metal", "c8a44a"))
-			_box(torso, Vector3(0, 0.8, 1.08), Vector3(0.03, 0.04, 0.56), "6a5a3a")
-			_box(torso, Vector3(0, 0.2, 1.36), Vector3(0.07, 0.4, 0.4), Color(wood).darkened(0.35).to_html(false))
-			_box(torso, Vector3(0, 0.2, 1.36), Vector3(0.1, 0.1, 0.1), _hex("metal", "8a7a5a"))
-			_box(torso, Vector3(0.18, 0.98, 1.3), Vector3(0.03, 0.9, 0.03), wood)
-			_box(torso, Vector3(0.18, 1.3, 1.46), Vector3(0.02, 0.24, 0.3), cloth)
-			_box(torso, Vector3(0.18, 1.18, 1.46), Vector3(0.025, 0.03, 0.31), _hex("accent", "e2c25c"))
+				_box(_laid, Vector3(x, 0.56, 0.62), Vector3(0.05, 0.05, 0.66), wood)
+				_box(_laid, Vector3(x, 0.24, 0.84), Vector3(0.05, 0.4, 0.05), Color(wood).darkened(0.2).to_html(false))
+			_box(_laid, Vector3(0, 0.5, 1.06), Vector3(0.5, 0.06, 0.56), wood)
+			_box(_laid, Vector3(0, 0.68, 0.94), Vector3(0.42, 0.3, 0.28), chest)
+			_box(_laid, Vector3(0, 0.66, 1.22), Vector3(0.38, 0.26, 0.24), Color(chest).darkened(0.12).to_html(false))
+			_box(_laid, Vector3(0, 0.84, 0.94), Vector3(0.44, 0.03, 0.3), _hex("metal", "c8a44a"))
+			_box(_laid, Vector3(0, 0.8, 1.08), Vector3(0.03, 0.04, 0.56), "6a5a3a")
+			_box(_laid, Vector3(0, 0.2, 1.36), Vector3(0.07, 0.4, 0.4), Color(wood).darkened(0.35).to_html(false))
+			_box(_laid, Vector3(0, 0.2, 1.36), Vector3(0.1, 0.1, 0.1), _hex("metal", "8a7a5a"))
+			_box(_laid, Vector3(0.18, 0.98, 1.3), Vector3(0.03, 0.9, 0.03), wood)
+			_box(_laid, Vector3(0.18, 1.3, 1.46), Vector3(0.02, 0.24, 0.3), cloth)
+			_box(_laid, Vector3(0.18, 1.18, 1.46), Vector3(0.025, 0.03, 0.31), _hex("accent", "e2c25c"))
 
 
 func _cangue(wood: String) -> void:
@@ -1802,7 +1813,9 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 	_guard_seconds = seconds
 	var held: String = _word("prop", "none")
 	var own: bool = OWN_ARMS.has(held)
-	_lead = 1 if not own and (IN_HAND.has(held) or not _tool.is_empty()) else 0
+	_lead = 0 if own or _right_hand_free() else 1
+	if _laid != null:
+		_laid.visible = false
 	_striker = _lead
 	var wanted: String = "" if own or not ARMS.has(weapon) else weapon
 	if wanted == armed and (_weapon != null or wanted.is_empty()):
@@ -1827,6 +1840,8 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 ## The fight is over for this one: at ease within `seconds`, the weapon put away.
 func stand_down(seconds: float = 0.0) -> void:
 	fighting = false
+	if _laid != null:
+		_laid.visible = true
 	aim = Vector3.INF
 	hands_up = 0.0
 	poised = false
@@ -2250,7 +2265,15 @@ static func _along_shaft(held: Vector3, way: Vector3, at: float, shoulder: Vecto
 
 ## Whether its other hand holds nothing of its look's (a book, a pot, a lamp).
 func _off_hand_free() -> bool:
-	return _lead == 0 or (_tool.is_empty() and not IN_HAND.has(_word("prop", "none")))
+	return _lead == 0 or _right_hand_free()
+
+
+## Whether its right hand holds nothing in a fight (what it put down for it is out of the hand).
+func _right_hand_free() -> bool:
+	for held: String in [_word("prop", "none"), _tool]:
+		if IN_HAND.has(held) and not PUT_DOWN.has(held):
+			return false
+	return true
 
 
 ## The stretch of the haft another hand can take, from the leading one.

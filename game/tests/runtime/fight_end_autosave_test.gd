@@ -71,7 +71,7 @@ func _fight_end(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(not coordinator.has_active_encounter() and ui._holding() and session.presentation_frozen(), "over: the panel holds its last lines, nothing advances (fighting %s, holding %s, frozen %s, visible %s, moments %s)" % [coordinator.has_active_encounter(), ui._holding(), session.presentation_frozen(), ui.visible, moments.map(func(m: Dictionary) -> Array: return [m["holding"], m["fighting"], m["allowed"], m["began"]])])
 	session._process(0.1)
 	_check(moments.is_empty(), "not while the last lines are still told: %d" % moments.size())
-	ui._tell_lines(5.0)
+	TestFeel.tell_all(ui)
 	ui.scene_show.land_now() # TEST-ONLY: the last blow lands (its own time is the scene's)
 	ui._settle_when_landed()
 	_check(ui.end_stamp.visible and ui.end_stamp.text == "胜", "the lines told, the 胜 stamp comes down: %s" % ui.end_stamp.text)
@@ -148,7 +148,7 @@ func _rats(tree: SceneTree, session: WorldSessionController) -> void:
 			break
 		coordinator.advance_scheduler(1.0)
 	ui.refresh_projection()
-	ui._tell_lines(5.0)
+	TestFeel.tell_all(ui)
 	ui.scene_show.land_now() # TEST-ONLY: the last blow lands (its own time is the scene's)
 	ui._settle_when_landed()
 	ui._process(0.62)

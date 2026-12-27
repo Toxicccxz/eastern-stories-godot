@@ -32,6 +32,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_bare_hands()
 	_between_blows()
 	_builds()
+	_put_down()
 	_bent()
 	await _when(tree)
 	await _wound(tree)
@@ -359,6 +360,23 @@ func _builds() -> void:
 					gap = maxf(gap, _to_blade(second, take.meeting))
 				check(gap < 0.02, "%s, %s, %s: the blade is where they meet (%.3f off)" % [look, "striking" if striking else "struck at", "parried" if outcome == Outcome.PARRY else "landed", gap])
 		actor.free()
+
+
+## A barrow, a broom, a rod are put down for a fight, both hands free for it, and taken up again after;
+## a book stays in the hand.
+func _put_down() -> void:
+	for prop: String in ["barrow", "broom", "rod", "haw_pole", "book"]:
+		var other := Person.new()
+		other.configure({"coat": "4a4a50", "prop": prop})
+		_root.add_child(other)
+		var stays: bool = prop == "book"
+		var laid: Node3D = other._laid
+		check(stays == (laid == null) and (stays or laid.visible), "%s: carried at ease" % prop)
+		_stand(other, "staff")
+		check(other.leads() == (1 if stays else 0) and other._off_hand_free() != stays and (stays or not laid.visible), "%s: %s in a fight" % [prop, "kept" if stays else "put down"])
+		other.stand_down()
+		check(stays or laid.visible, "%s: taken up again" % prop)
+		other.free()
 
 
 ## One a special or a reel left leaning stands straight again in the exchange, eased, and the blade
