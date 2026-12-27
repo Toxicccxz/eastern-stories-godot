@@ -121,6 +121,7 @@ func _test_learn_until_gin_would_be_wasted() -> void:
 	tile = TestTeachPage.choose(page, &"sword")
 	var price: int = tile.price
 	_check(tile.paid and not tile.worn and tile.mark == TeachBoard.Mark.RISES and price > 0 and page.one_plate.price == price, "a level 精 pays: 「学一级 ◇%d」" % price)
+	_check(page.one_plate.time_text == "不耗时", "a lesson without a rest takes no game time")
 	_check(TestTeachPage.learn_level(page, &"sword") and not page.progress.running() and _state.skills.raw_level(&"sword") == 3 and _state.progression.potential_spent == price, "pressed: a level for the plate's price: %d spent" % _state.progression.potential_spent)
 	_check(page.result_text.visible and page.result_text.text.begins_with("基本剑法到了 3 级 · 花 %d 潜能" % price) and not page.big_plate.disabled, "told under the tiles, the plates back: %s" % page.result_text.text)
 	page.close_panel()

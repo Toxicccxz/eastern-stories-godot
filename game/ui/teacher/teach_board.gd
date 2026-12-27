@@ -187,6 +187,7 @@ var _chart: MartialChart
 var _away: Array[StringName] = []
 var _ways: Dictionary[StringName, String] = {}
 var _tops: Dictionary[StringName, LearnEstimate] = {}
+var _next_levels: Dictionary[StringName, LearnEstimate] = {}
 var _next: String = ""
 var _next_told: bool = false
 ## 练习, 打坐 and 冥思 as they stand beside him, each asked once: several locks ask for the same.
@@ -615,6 +616,21 @@ func to_top(tile: Tile) -> LearnEstimate:
 	if not _tops.has(tile.skill_id):
 		_tops[tile.skill_id] = _teacher.estimate_learn(tile.skill_id, tile.top, potential, true)
 	return _tops[tile.skill_id]
+
+
+## Time to buy just the next level, including its own final rest. Ask only for the selected
+## skill, once per board. A dark plate has no run to time (-1), unlike a run without rests (0).
+func lesson_minutes(tile: Tile) -> int:
+	if not tile.lesson or not tile.paid or tile.price <= 0:
+		return -1
+	var target: int = tile.level + 1
+	var far: LearnEstimate = _tops.get(tile.skill_id)
+	if far != null and far.level == target:
+		return far.minutes
+	if not _next_levels.has(tile.skill_id):
+		_next_levels[tile.skill_id] = _teacher.estimate_learn(tile.skill_id, target, tile.price, true)
+	var next: LearnEstimate = _next_levels[tile.skill_id]
+	return next.minutes if next.level == target else -1
 
 
 ## What 「请师父安排」 spends, and whether it does anything.

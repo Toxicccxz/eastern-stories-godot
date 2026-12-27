@@ -55141,8 +55141,17 @@ msgstr "{head} · esta vez, hasta {level}"
 msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
 msgstr "Aprender artes cuesta Potencial. La tablilla muestra el costo total. Ganas Potencial en combates amistosos y encargos."
 
-msgid "自练约{time}"
-msgstr "Práctica de {time} aprox."
+#~ msgid "自练约{time}"
+#~ msgstr "Práctica de {time} aprox."
 
 msgid "{head} · 自练最高与{basic}同级"
 msgstr "{head} · Límite de práctica según {basic}"
+
+msgid "不耗时"
+msgstr "Al instante"
+
+msgid "约 {minutes} 分钟"
+msgstr "~{minutes} min"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "Unos {minutes} minutos de juego (incluidos los descansos)"

@@ -341,6 +341,7 @@ func _ready() -> void:
 	name_text = _line("Pointed")
 	tile_plates = HFlowContainer.new()
 	tile_plates.name = "TilePlates"
+	tile_plates.set_meta(FocusTip.KEEP_CLEAR, true)
 	tile_plates.set_meta(&"own_separation", true)
 	tile_plates.add_theme_constant_override("h_separation", 8)
 	tile_plates.add_theme_constant_override("v_separation", 2)
@@ -697,16 +698,13 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 			# Both buttons name the resulting level. Each price is the total from here.
 			one_plate.visible = shown.lesson
 			one_plate.word = tr("学到 {level} 级").format({"level": shown.level + 1})
-			one_plate.show_cost(shown.price)
+			one_plate.show_cost(shown.price, false, board.lesson_minutes(shown))
 			top_plate.hide()
 			if shown.offer != null:
 				# A school's art that practice raises: the plate that costs no potential.
 				top_plate.show()
-				top_plate.show_cost(0, true)
+				top_plate.show_cost(0, true, shown.minutes if shown.offer.conjuring == null else -1)
 				top_plate.word = PracticeLines.plate(shown.offer)
-				if shown.minutes > 0:
-					# TRANSLATORS: Estimated in-game time for practice, not the paid lesson beside it.
-					_asides.append(tr("自练约{time}").format({"time": RestLines.duration(shown.minutes)}))
 				# What stops the practice before its basic skill does, where something does.
 				var under: PackedStringArray = [] if shown.bound.is_empty() else [shown.bound]
 				if shown.lesson and not shown.paid:
@@ -731,7 +729,7 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 					# TRANSLATORS: The first level of an art with its own practice must be taught.
 					_asides.append(tr("先学到 1 级才能自练，自练不花潜能。"))
 				if top_plate.visible:
-					top_plate.show_cost(0 if far == null else far.lessons)
+					top_plate.show_cost(0 if far == null else far.lessons, false, -1 if far == null else far.minutes)
 					top_plate.word = tr("学到 {level} 级").format({"level": target})
 			# The thing to do first (vermilion, and where A lands): practice where it raises the skill
 			# for no potential, else the lesson.
@@ -771,9 +769,13 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 ## first.
 func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 	top_plate.show()
-	top_plate.show_cost(0)
 	top_plate.main = main
 	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
+	if one_plate.visible:
+		# A lesson alongside it has its own duration. Keep both times under their targets.
+		top_plate.show_cost(0, true, shown.sit.minutes)
+		return
+	top_plate.show_cost(0)
 	var time: String = RestLines.about(shown.sit.minutes)
 	if not time.is_empty():
 		_asides.append(time)
@@ -861,6 +863,15 @@ func _say_aside() -> void:
 	aside_text.text = said
 	aside_text.visible = not said.is_empty()
 	if tile_plates.visible:
+		# The mouse tooltip would cover the adjoining price. Use a spare line for the minutes
+		# when one is available. The pad's FocusTip already keeps the two plates clear.
+		for plate: TeachPlate in [one_plate, top_plate]:
+			plate.hint_on_paper = false
+			if not plate.visible or not plate.is_hovered() or plate.tooltip_text.is_empty() or InputDevices.shared().kind != InputDevices.Kind.KEYBOARD_MOUSE:
+				continue
+			if _asides.is_empty() and _below.is_empty() and _line_under_plates() and _tall(why_text, plate.tooltip_text) <= _aside_line():
+				plate.hint_on_paper = true
+				under.append(plate.tooltip_text)
 		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
 		var lines: String = "\n".join(under)
 		if why_text.text != lines:
@@ -901,20 +912,24 @@ func _aside_wants_line() -> bool:
 func _fit_prices() -> void:
 	if not tile_plates.visible:
 		return
-	var gap: float = tile_plates.get_theme_constant("h_separation")
-	var width: float = -gap
-	for plate: TeachPlate in [one_plate, top_plate]:
-		if plate.visible:
-			width += plate.wanted(TeachPlate.Cost.BELOW).x + gap
 	var wraps: bool = not _asides.is_empty() and _aside_wide(_asides[0]) > zone.size.x
 	var pair: bool = one_plate.visible and top_plate.visible
-	var fits: bool = zone.size.x <= 0.0 or (width <= zone.size.x and (pair or (not wraps and _below.is_empty())))
+	if zone.size.x <= 0.0 or pair or (not wraps and _below.is_empty()):
+		# Give both prices and both times the same rows, even when one translation is long.
+		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.BRIEF]:
+			var gap: float = tile_plates.get_theme_constant("h_separation")
+			var width: float = -gap
+			for plate: TeachPlate in [one_plate, top_plate]:
+				if plate.visible:
+					width += plate.wanted(mode).x + gap
+			if zone.size.x <= 0.0 or width <= zone.size.x:
+				one_plate.layout = mode
+				top_plate.layout = mode
+				return
 	for plate: TeachPlate in [one_plate, top_plate]:
 		if not plate.visible:
 			continue
-		if fits:
-			plate.layout = TeachPlate.Cost.BELOW
-		elif plate.wanted(TeachPlate.Cost.INLINE).x <= zone.size.x:
+		if plate.wanted(TeachPlate.Cost.INLINE).x <= zone.size.x:
 			plate.layout = TeachPlate.Cost.INLINE
 		else:
 			plate.layout = TeachPlate.Cost.DIAMOND

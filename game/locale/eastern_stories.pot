@@ -13205,6 +13205,21 @@ msgstr ""
 msgid "不花潜能"
 msgstr ""
 
+#. A lesson or practice with no rest. No game time passes.
+#: ui/teacher/teach_plate.gd
+msgid "不耗时"
+msgstr ""
+
+#. Short alternative for a duration too wide for the button.
+#: ui/teacher/teach_plate.gd
+msgid "约 {minutes} 分钟"
+msgstr ""
+
+#. Hovering a lesson or practice. Its total is game time, including the final rest.
+#: ui/teacher/teach_plate.gd
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr ""
+
 #. joins the parts of the line that says what a run came to (七门到了 3 级 · 花 19 潜能 · 过了三个半时辰).
 #: ui/teacher/teach_plate.gd ui/teacher/teacher_panel.gd
 msgid " · "
@@ -13424,11 +13439,6 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "学到 {level} 级"
-msgstr ""
-
-#. Estimated in-game time for practice, not the paid lesson beside it.
-#: ui/teacher/teacher_panel.gd
-msgid "自练约{time}"
 msgstr ""
 
 #. 请教 page, beside a plate that cannot be pressed: the potential is {short} short of a whole level.

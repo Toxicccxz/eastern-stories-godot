@@ -55204,8 +55204,17 @@ msgstr "{head} · 今回は{level}まで"
 msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
 msgstr "武功を学ぶには潜在力が必要です。札には今回使う潜在力の合計が書いてあります。手合わせや頼み事で得られます。"
 
-msgid "自练约{time}"
-msgstr "自主稽古に約{time}"
+#~ msgid "自练约{time}"
+#~ msgstr "自主稽古に約{time}"
 
 msgid "{head} · 自练最高与{basic}同级"
 msgstr "{head} · 自主練習は{basic}と同じレベルまで"
+
+msgid "不耗时"
+msgstr "即時"
+
+msgid "约 {minutes} 分钟"
+msgstr "約{minutes}分"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "ゲーム内で約{minutes}分（休憩込み）"

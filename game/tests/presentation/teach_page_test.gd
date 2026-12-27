@@ -168,7 +168,7 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(_ui.grid.tiles[&"sword"].preview and _ui.board.tile(&"sword").arranged == 3 and not _ui.board.tile(&"fonxansword").arranged > 0, "with the plate pointed at, the tiles show where it takes them")
 
 
-## TEST-ONLY: a disciple who has just learned 柳家拳 and spent the last point of potential.
+## TEST-ONLY: a disciple who has just learned 柳家拳, first with potential and then without.
 func _test_shortfall(tree: SceneTree) -> void:
 	var before: CharacterSkillState = _state.skills
 	var spent: int = _state.progression.potential_spent
@@ -176,11 +176,30 @@ func _test_shortfall(tree: SceneTree) -> void:
 	_state.skills.set_raw_level(&"unarmed", 3)
 	_state.skills.set_raw_level(&"liuh-ken", 1)
 	_state.skills.map_skill(&"unarmed", &"liuh-ken")
-	_state.progression.potential_spent = _state.progression.potential
 	_ui._point(&"liuh-ken")
 	await _frames(tree, 4)
+	var lesson: LearnEstimate = _school.estimate_learn(&"liuh-ken", 2, 1, true)
+	var practice: int = _ui.board.tile(&"liuh-ken").offer.minutes()
+	_check(lesson.minutes > 0 and lesson.minutes < practice and _ui.one_plate.time_text == RestLines.about(lesson.minutes) and _ui.top_plate.time_text == RestLines.about(practice), "柳家拳: each target shows its own time, including the last rest")
+	_check(_ui.one_plate.layout == TeachPlate.Cost.BELOW and _ui.top_plate.layout == TeachPlate.Cost.BELOW and _ui.one_plate.tooltip_text.contains(str(lesson.minutes)) and _ui.top_plate.tooltip_text.contains(str(practice)), "times below both prices, with game minutes on hover")
+	_check_zone("comparing a lesson with practice")
+	var motion := InputEventMouseMotion.new()
+	motion.position = _ui.one_plate.get_global_rect().get_center()
+	motion.global_position = motion.position
+	motion.relative = Vector2(0, 30)
+	tree.root.push_input(motion, true)
+	await _frames(tree, 3)
+	var tip := _ui.one_plate._make_custom_tooltip(_ui.one_plate.tooltip_text) as Label
+	_check(_ui.why_text.visible and _ui.why_text.text == _ui.one_plate.tooltip_text and not tip.visible, "the detailed minutes fit below the pair without a popup across the other price")
+	tip.free()
+	_check_zone("precise lesson time")
+	motion.position = Vector2.ZERO
+	motion.global_position = motion.position
+	tree.root.push_input(motion, true)
+	_state.progression.potential_spent = _state.progression.potential
+	await _frames(tree, 4)
 	_check(_ui.one_plate.disabled and _ui.one_plate.cost_text == "花 1 潜能" and _ui.why_text.visible and _ui.why_text.text == "学到 2 级 · 潜能差 1", "a dark lesson says exactly how much is missing without hovering")
-	_check(_ui.top_plate.visible and not _ui.top_plate.disabled and _ui.top_plate.cost_text == "不花潜能" and _ui.aside_text.visible and _ui.aside_text.text.begins_with("自练约"), "practice stays available with its own cost and time")
+	_check(_ui.one_plate.time_text.is_empty() and _ui.one_plate.tooltip_text.is_empty() and _ui.top_plate.visible and not _ui.top_plate.disabled and _ui.top_plate.cost_text == "不花潜能" and _ui.top_plate.time_text == RestLines.about(practice), "only practice stays available with its own cost and time")
 	_check_zone("lesson shortfall and practice time")
 	_state.skills = before
 	_state.progression.potential_spent = spent
@@ -230,6 +249,7 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == art and _ui.picked == &"liuh-ken", "↓: the art under it (on %s)" % _focused_name(tree))
 	_check(_ui.one_plate.visible and _ui.one_plate.word == "学到 1 级" and _ui.one_plate.cost_text == "花 1 潜能" and not _ui.top_plate.visible, "柳家拳 starts with a single paid lesson")
+	_check(not _ui.one_plate.time_text.is_empty() and _ui.one_plate.time_text == RestLines.about(_school.estimate_learn(&"liuh-ken", 1, 1, true).minutes), "time for the first lesson even before practice opens")
 	_check(_ui.aside_text.visible and _ui.aside_text.text == "先学到 1 级才能自练，自练不花潜能。" and art.tooltip_text.is_empty(), "the first lesson and practice explained in full on the paper")
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(tree.root.gui_get_focus_owner() == basic, "↑: back (on %s)" % _focused_name(tree))
@@ -239,6 +259,7 @@ func _test_pad(tree: SceneTree) -> void:
 	_check(_seen(_ui.one_plate) > 0.99 and _ui.top_plate.visible and _ui.top_plate.word == "学到 3 级" and _ui.top_plate.price == 3 and _seen(_ui.top_plate) > 0.99, "with 「学到 3 级」 beside it: %s ◇%d" % [_ui.top_plate.word, _ui.top_plate.price])
 	_check(_ui.name_text.text == "基本拳脚 0 级 · 实战经验够学到 3 级", "the experience limit explains the offer")
 	_check(_ui.one_plate.layout == TeachPlate.Cost.BELOW and _ui.top_plate.layout == TeachPlate.Cost.BELOW and _ui.one_plate.cost_text == "花 1 潜能" and _ui.top_plate.cost_text == "花 3 潜能", "both totals on the page without hovering")
+	_check(_ui.one_plate.time_text == RestLines.about(_school.estimate_learn(&"unarmed", 1, 1, true).minutes) and _ui.top_plate.time_text == RestLines.about(_school.estimate_learn(&"unarmed", 3, 3, true).minutes), "one level and three use independent estimates")
 	_check_zone("a tile's plates")
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "→: the other plate (on %s)" % _focused_name(tree))

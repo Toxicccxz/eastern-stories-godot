@@ -55337,8 +55337,17 @@ msgstr "{head} · up to Lv. {level} now"
 msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
 msgstr "Learning arts costs Potential. Each plaque shows the total cost. Earn Potential by sparring and running errands."
 
-msgid "自练约{time}"
-msgstr "Practice takes about {time}"
+#~ msgid "自练约{time}"
+#~ msgstr "Practice takes about {time}"
 
 msgid "{head} · 自练最高与{basic}同级"
 msgstr "{head} · Practice is capped by {basic}"
+
+msgid "不耗时"
+msgstr "Instant"
+
+msgid "约 {minutes} 分钟"
+msgstr "~{minutes} min"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "About {minutes} in-game minutes (including rests)"

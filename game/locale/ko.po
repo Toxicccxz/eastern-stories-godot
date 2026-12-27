@@ -55216,8 +55216,17 @@ msgstr "{head} · 이번에는 {level}급까지"
 msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
 msgstr "무공을 배우려면 잠재력이 듭니다. 패에는 이번에 쓸 잠재력의 총량이 적혀 있습니다. 잠재력은 비무와 일감으로 얻습니다."
 
-msgid "自练约{time}"
-msgstr "혼자 수련 약 {time}"
+#~ msgid "自练约{time}"
+#~ msgstr "혼자 수련 약 {time}"
 
 msgid "{head} · 自练最高与{basic}同级"
 msgstr "{head} · 혼자 연습은 {basic} 등급까지"
+
+msgid "不耗时"
+msgstr "즉시"
+
+msgid "约 {minutes} 分钟"
+msgstr "약 {minutes}분"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "게임 시간으로 약 {minutes}분 (휴식 포함)"
