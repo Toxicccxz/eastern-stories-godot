@@ -55523,8 +55523,11 @@ msgstr "{head} · 自練最高與{basic}同級"
 msgid "不耗时"
 msgstr "不耗時"
 
-msgid "约 {minutes} 分钟"
-msgstr "約 {minutes} 分鐘"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "約 {minutes} 分鐘"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "約 {minutes} 遊戲分鐘（含歇息）"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "約 {minutes} 遊戲分鐘（含歇息）"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "約 {minutes} 遊戲分鐘"
