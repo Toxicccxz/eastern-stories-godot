@@ -13,7 +13,6 @@ uniform vec4 emission_tint : source_color = vec4(0.0);
 uniform bool night_only = false;
 uniform float night_amount = 0.0;
 #include "crown_sway.gdshaderinc"
-#include "occluder_finish.gdshaderinc"
 
 void vertex() {
 	VERTEX = crown_sway(MODEL_MATRIX, VERTEX);
@@ -25,8 +24,5 @@ void fragment() {
 	if (multiply_emission) EMISSION *= ALBEDO;
 	ROUGHNESS = surface_roughness;
 	METALLIC = surface_metallic;
-	if (wash) {
-		ALBEDO = wash_verdure(ALBEDO);
-	}
-	SPECULAR = wash ? 0.102 : 0.25;
+	SPECULAR = 0.25;
 }

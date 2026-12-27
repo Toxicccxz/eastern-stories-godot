@@ -2,7 +2,6 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 #include "wet_ground.gdshaderinc"
-uniform bool wash = false;
 #define WORN_STONE
 // For MultiMesh the individual slab's transform is available in vertex only.
 // Keep local metres on each tilted or chipped stone when changing viewpoints.
@@ -47,11 +46,10 @@ void dress_flag(inout vec3 stone, inout vec3 normal, inout float roughness,
 	surface += vec3(0.056, 0.053, 0.045) * vein * smoothstep(0.35, 0.85, seed);
 	surface = mix(surface, vec3(0.059, 0.092, 0.036), film * (1.0 - swept) * (0.55 + 0.35 * rim));
 	vec2 side = dist.x < dist.y ? x_axis * sign(uv.x) : z_axis * sign(uv.y);
-	vec2 bevel = side * rim * (wash ? 0.23 : 0.38) + vec2(grain - 0.5, grit - 0.5) * (wash ? 0.073 : 0.115);
+	vec2 bevel = side * rim * 0.38 + vec2(grain - 0.5, grit - 0.5) * 0.115;
 	normal = normalize(normal + mat3(view) * vec3(bevel.x, 0.0, bevel.y) * amount);
 	stone = mix(stone, surface, amount);
-	float polish = wash ? 0.95 - 0.08 * swept : 0.85 - 0.24 * swept;
-	roughness = mix(roughness, polish + 0.13 * rim, amount);
+	roughness = mix(roughness, 0.85 - 0.24 * swept + 0.13 * rim, amount);
 }
 
 #include "ground_surface.gdshaderinc"

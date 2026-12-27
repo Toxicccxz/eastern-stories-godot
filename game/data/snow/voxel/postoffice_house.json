@@ -1,46 +1,21 @@
 {
   "note": "postoffice.c: the couriers have mostly taken the other road. Open pigeonholes, two sealed letters and an almanac by the clerk.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 12.65,
   "detailed_people": true,
   "wall_height": 3.96,
-  "palette": {
-    "footing": ["383134", "4b3e38", "615144", "6b594c", "7a5b43"],
-    "wood": ["746048", "806b50", "77634a", "886e51"],
-    "beam": "514437",
-    "wall": "cabea1",
-    "wall_cap": "615041",
-    "wood_stain": {"kinds": ["bookcase"], "tone": "674f3a", "strength": 0.54},
-    "counter_wood": "644a35",
-    "counter_cloth": "4a5e62",
-    "floor_wear": {"floor_wood": "947651"},
-    "floor_dust": "947651",
-    "plaster_wear": "cabea1"
-  },
+  "palette": {"footing": ["342a28", "4b3e34", "774e38", "675249", "815b43"], "wood": ["8b7856", "978660", "96805c", "a68f66"], "beam": "604432"},
   "life": {"snow.postoffice": {"hangings": ["straw_cape", "clothes_peg"], "hang": 0.14}},
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["624b3a", "856849", "a58760"]},
-    "boundary": {"colors": ["504336", "463d36", "443932"]}
+    "floor_wood": {"style": "planks", "colors": ["644731", "8b6844", "b88b54"]},
+    "boundary": {"colors": ["4a372e", "493532", "42322f"]}
   },
   "light": {
-    "ambient": {"dawn": "c5b2ac", "day": "c3d2d4", "dusk": "c59891", "night": "9fadc9", "midnight": "8887ae"},
-    "ambient_energy": {"dawn": 0.433, "day": 0.481, "dusk": 0.42, "night": 0.414, "midnight": 0.337},
-    "sun": {"dawn": "ffdba7", "day": "ffedcf", "dusk": "ffae79", "night": "a5c0e2", "midnight": "949ed4"},
-    "sun_energy": {"dawn": 0.468, "day": 0.538, "dusk": 0.42, "night": 0.19, "midnight": 0.144},
-    "window_glow": 1,
-    "lamp_glow": 1,
-    "carried": {"color": "ffe1b1", "range": 4.2, "day": 0, "night": 0.445},
-    "bloom": {"intensity": 0.63, "strength": 0.96, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [2.01, 2.08],
-      "paper": [0.085, 1.14, 0.32],
-      "specular": 0.15,
-      "window": {"colors": ["fff1ce", "b1cde7"], "energy": [1.74, 1.12]},
-      "lantern": {"scale": [0.12, 0.96], "range": [4.54, 5.65]},
-      "warm": {"scale": [0.89, 1.12]}
-    }
+    "ambient": ["b9cad0", "96a5ce"], "ambient_energy": [0.46, 0.39],
+    "sun": ["ffdf9f", "91b6f4"], "sun_energy": [0.68, 0.27],
+    "window_glow": 1.25, "lamp_glow": 1.21,
+    "carried": {"color": "ffdb97", "range": 4.2, "day": 0.03, "night": 0.54}
   },
   "ambience": {
     "dust": [{"rect": [33, -160, 171, -24], "color": "fff6af", "count": 29, "size": [0.021, 0.035, 0.019], "height": [0.16, 2.8], "beam": true, "soft": true, "beam_from": [118, -168], "wind": [-0.09, 0.065]}]
@@ -53,10 +28,10 @@
     {"kind": "calendar", "at": [-61, -171], "wall_mounted": true},
     {"kind": "notices", "at": [236, -77], "size": [62, 8], "rotation": -90, "wall_mounted": true},
     {"kind": "sign", "at": [-18, -171], "size": [78, 16], "height": 3.01, "tall": 0.84, "text": "驿站", "board": "283e4b", "frame": "885833", "letters": "f0d197", "pixel_size": 0.011, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-156, -38], "height": 3.43, "ribbed": 1.17, "paper": "ba6335", "glow": "ffc278"},
+    {"kind": "hanging_lantern", "at": [-156, -38], "height": 3.43, "ribbed": 1.17, "paper": "dd6b2f", "glow": "ffac54"},
     {"kind": "candle_ends", "at": [235, 90], "size": [22, 12], "height": 1.31, "flame": 1.12, "moth": "e0d1a2", "rotation": -90, "wall_mounted": true},
-    {"kind": "glow", "at": [23, -64], "height": 2.19, "color": "ffd295", "day": 0.54, "night": 1.43, "range": 4.36, "spill": {"scale": [0.43, 0.95]}},
-    {"kind": "rug", "at": [73, 26], "size": [174, 76], "medallion": "405c63", "cloth": "364d58", "border": "a48457", "motif": "879990"},
+    {"kind": "glow", "at": [23, -64], "height": 2.19, "color": "ffd295", "day": 0.54, "night": 1.43, "range": 4.36},
+    {"kind": "rug", "at": [73, 26], "size": [174, 76], "medallion": "375672", "cloth": "283f52", "border": "ad8d5c", "motif": "a3aba2"},
     {"kind": "rope_coil", "at": [-143, 99], "size": [32, 37], "elevation": 0.03}
   ],
   "actors": {"default": {"coat": "887b56"}}

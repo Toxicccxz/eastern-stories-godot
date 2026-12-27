@@ -279,7 +279,6 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			var light := OmniLight3D.new()
 			light.position = Vector3(0,1.3,0.4)
 			light.light_color = Color("e4f3e8")
-			light.set_meta("light_role", "threshold")
 			light.light_energy = 0.4
 			light.set_meta("night_energy",0.55)
 			light.omni_range = 3.5
@@ -311,7 +310,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				return true
 			if data.get("paper_lattice",false) and not data.get("shut",false) and not data.has("open_view"):
 				PaperWindow.draw(s,root,ambience,w)
-				_window_light(data)
+				_window_light()
 				return true
 			s.box(root,Vector3(0,2,0),Vector3(w,1.65,0.18),"745438")
 			s.box(root,Vector3(0,2,0.10),Vector3(w-0.18,1.46,0.04),"a4b7af")
@@ -339,7 +338,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(leaf*(w/4-0.02),2,0.19),Vector3(w/2-0.06,1.5,0.05),"6e5038")
 				s.box(root,Vector3(0,2,0.23),Vector3(w-0.1,0.08,0.04),"4a3626")
 				return true
-			_window_light(data)
+			_window_light()
 		"stairwell":
 			# A real recess in the floor; entering still uses the authored 2D portal.
 			s.box(root,Vector3(0,-1.30,0),Vector3(w,0.12,d),"302b26")
@@ -848,11 +847,8 @@ func _leftovers() -> void:
 		s.box(root,p,Vector3(0.06,0.016,0.044),"612b20")
 
 
-func _window_light(data: Dictionary) -> void:
+func _window_light() -> void:
 	var light := SpotLight3D.new()
-	light.set_meta("light_role", "window")
-	if data.has("spill"):
-		light.set_meta("spill", data["spill"])
 	light.position = Vector3(0,2.4,0.40)
 	light.rotation_degrees = Vector3(-35,180,0)
 	light.light_color = Color("e1d7ae")
@@ -886,7 +882,6 @@ func _seal(w: float) -> void:
 	rim.position = Vector3(0,1.31,0.192)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://presentation/voxel/shaders/door_halo.gdshader")
-	mat.set_shader_parameter("aged", s.room_wash != null)
 	rim.material_override = mat
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rim)
@@ -1539,9 +1534,6 @@ func _paper_lamp(data: Dictionary, post: bool) -> void:
 		var lamp := OmniLight3D.new()
 		root.add_child(lamp)
 		lamp.position = hook-Vector3.UP*0.94
-		lamp.set_meta("light_role", "lantern")
-		if data.has("spill"):
-			lamp.set_meta("spill", data["spill"])
 		lamp.light_color = Color(String(data.get("glow","ff6533")))
 		_set_lamp(root,1.25,2.25,5.8,0.07)
 

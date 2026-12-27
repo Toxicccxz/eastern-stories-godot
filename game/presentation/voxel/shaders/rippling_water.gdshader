@@ -141,7 +141,7 @@ void fragment() {
 			0.57 * fold * smoothstep(0.45, 0.88, lace) * smoothstep(0.3, 0.72, glass));
 		froth = clamp(froth + COLOR.a * lace, 0.0, 1.0);
 		water *= 0.88 + 0.20 * wave + 0.27 * drift_line;
-		water = mix(water, foam.rgb, wash ? froth * 0.69 : froth);
+		water = mix(water, foam.rgb, froth);
 		sheen += (0.09 + 1.55 * thin) * fold * smoothstep(0.36, 0.84, glass);
 	}
 	vec3 albedo;
@@ -161,15 +161,8 @@ void fragment() {
 		light = mix(light, reflected.rgb * tint.rgb, weight);
 	}
 	ALBEDO = albedo;
-	if (wash) {
-		float grey = dot(albedo, vec3(0.3, 0.6, 0.1));
-		ALBEDO = mix(albedo, grey * vec3(0.77, 0.98, 1.0), 0.36);
-		ALBEDO += vec3(0.034, 0.042, 0.031) * (1.0 - night * 0.78);
-	}
-	float glimmer = wash ? mix(0.55, 0.125, night) : mix(1.35, 0.21, night);
-	vec3 night_foam = wash ? vec3(0.026, 0.091, 0.114) : vec3(0.016, 0.17, 0.24);
-	EMISSION = light + flash * sparkle * sheen * glimmer;
-	EMISSION += froth * mix(foam.rgb * 0.13, night_foam, night);
+	EMISSION = light + flash * sparkle * sheen * mix(1.35, 0.21, night);
+	EMISSION += froth * mix(foam.rgb * 0.13, vec3(0.016, 0.17, 0.24), night);
 	if (moon.z > 0.0 && night > 0.0) {
 		// Resolve wavelets along the current horizon on either camera side.
 		vec2 q = (mat3(VIEW_MATRIX) * vec3(p.x - moon.x, 0.0, p.y - moon.y)).xy / moon.z;
@@ -186,6 +179,6 @@ void fragment() {
 		EMISSION += night * night * (vec3(0.85, 0.85, 0.74) * (face + trail) + vec3(0.07, 0.17, 0.28) * exp(-length(q)));
 	}
 	ALPHA = 1.0;
-	ROUGHNESS = wash ? 0.59 : 0.23;
-	SPECULAR = wash ? 0.18 : 0.52;
+	ROUGHNESS = 0.23;
+	SPECULAR = 0.52;
 }

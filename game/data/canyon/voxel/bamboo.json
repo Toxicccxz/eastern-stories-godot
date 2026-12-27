@@ -1,10 +1,5 @@
 {
   "indoor": false,
-  "wash": {
-    "air": ["e4ead5", "68a4ad"],
-    "veil": [0.161, 0.131],
-    "chroma": [0.581, 0.578]
-  },
   "camera_size": 15.6,
   "note": "梦幻迷境 and 竹林道 (fantasy1.c, bamboo1–3.c): inside the mirror a dark chamber where three ways part, the upper one the 幻影道 up to the 寻风地带 (第十章 A; dream/tmp.c was only 整修中), the lower one sealed (evil/tmp.c: 整修中), the middle one smelling of bamboo; north of it the 竹林道 between tall straight bamboo in a strange wind (风狂无形, 怪异的强风), 黄莺 singing, small animals about, to the great yellow stone that blocks the way, 洋洋洒洒的蓝光 seeping round it.",
   "edge": {"minimum_margin": 120, "maximum_margin": 199, "depth": 6, "top": "3d562f", "bottom": "202e38", "strata": ["555d45", "2d4c3f", "233d39"]},
@@ -72,29 +67,27 @@
     ]
   },
   "light": {
-    "ambient": {"dawn": "84b4cd", "day": "b5cfc6", "dusk": "849cd6", "night": "91adc3", "midnight": "4a638a"},
-    "ambient_energy": {"dawn": 0.83, "day": 0.83, "dusk": 0.887, "night": 0.59, "midnight": 0.371},
-    "sun": {"dawn": "ffe78c", "day": "ffedc5", "dusk": "ffa05a", "night": "92c1e5", "midnight": "8edbff"},
-    "sun_energy": {"dawn": 1.119, "day": 1.22, "dusk": 0.998, "night": 0.61, "midnight": 0.437},
+    "ambient": {"dawn": "84b4cd", "day": "90cada", "dusk": "849cd6", "night": "829cd1", "midnight": "4a638a"},
+    "ambient_energy": {"dawn": 0.88, "day": 0.88, "dusk": 0.94, "night": 0.97, "midnight": 0.61},
+    "sun": {"dawn": "ffe78c", "day": "fff0bd", "dusk": "ffa05a", "night": "a4dcff", "midnight": "8edbff"},
+    "sun_energy": {"dawn": 1.66, "day": 1.81, "dusk": 1.48, "night": 0.88, "midnight": 0.63},
     "sun_angle": {"dawn": [-19, -74], "day": [-43, -37], "dusk": [-25, 31], "night": [-42, -57], "midnight": [-64, -32]},
     "sky": {"dawn": "eebb77", "day": "90cdc3", "dusk": "b78c82", "night": "203954", "midnight": "12243a"},
-    "fog": {"color": {"dawn": "f4c68d", "day": "87bda6", "dusk": "b58984", "night": "255671", "midnight": "243546"}, "depth": [41, 66], "depth_density": {"dawn": 0.56, "day": 0.51, "dusk": 0.52, "night": 0.63, "midnight": 0.63}, "height": -1.05, "height_density": 0.56},
+    "fog": {
+      "color": {"dawn": "f4c68d", "day": "87bda6", "dusk": "b58984", "night": "255671", "midnight": "243546"},
+      "depth": [41, 66],
+      "depth_density": {"dawn": 0.56, "day": 0.51, "dusk": 0.52, "night": 0.63, "midnight": 0.63},
+      "height": -1.05,
+      "height_density": 0.56
+    },
     "white": 2.58,
-    "bloom": {"intensity": 0.7, "strength": 0.97, "bloom": 0.038, "threshold": 0.86},
+    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
     "lamp_glow": 1.37,
-    "carried": {"color": "ffdaa2", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 0.5036},
+    "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12},
     "areas": [
       {"rect": [-324, 785, 760, 1260], "fade": 98, "ambient": ["869dd5", "8499c6"], "ambient_energy": [0.84, 0.65], "sun": ["a7f5ef", "90beff"], "sun_energy": [0.61, 0.35], "sky": ["293c62", "12172b"], "fog": {"color": ["3e5465", "1b243f"], "depth": [44, 63], "depth_density": 0.58}},
       {"rect": [-340, -260, 720, 190], "fade": 174, "ambient": ["66a3bc", "4c70a9"], "ambient_energy": [0.86, 0.76], "sun": ["eaf8c3", "9ce6fc"], "sun_energy": [1.24, 0.74], "fog": {"color": ["5ea89c", "206385"], "depth": [40, 64], "depth_density": 0.47}}
-    ],
-    "window_glow": 1.176,
-    "diffusion": {
-      "sun_specular": 0.29,
-      "blur": [2.26, 1.82],
-      "specular": 0.116,
-      "warm": {"tint": "ffbf70", "scale": [0.33, 0.91]},
-      "cool": {"scale": [0.79, 0.93]}
-    }
+    ]
   },
   "props": [
     {"kind": "glow", "at": [150, 70], "color": "6aa8ff", "day": 0.98, "night": 1.31, "range": 3.6, "height": 1.2, "flicker": 0.06, "note": "bamboo3.c: 洋洋洒洒的蓝光从大黄石的四周漫漫而出"},
@@ -265,7 +258,7 @@
     {"kind": "mossy_log", "at": [54, 656], "size": [106, 38], "rotation": 74},
     {"kind": "mossy_log", "at": [346, 270], "size": [97, 34], "rotation": 107},
     {"kind": "glow", "at": [160, 483], "color": "a1dbaf", "day": 0.18, "night": 0.68, "range": 5.36, "height": 1.6},
-    {"kind": "glow", "at": [240, 313], "color": "90ead3", "day": 0.17, "night": 0.54, "range": 4.5, "height": 1.7, "spill": {"bounce": [{"offset": [-1.569, 2.4, 0.033], "color": "fff1b3", "night": 0.82, "range": 7.35, "day": 1.44, "colors": ["fff1b3", "bee3ea"], "attenuation": 1.34}]}},
+    {"kind": "glow", "at": [240, 313], "color": "90ead3", "day": 0.17, "night": 0.54, "range": 4.5, "height": 1.7},
     {"kind": "rubble", "at": [7, 888], "size": [104, 49], "count": 4, "colors": ["425056", "515266", "463859"]},
     {"kind": "rubble", "at": [364, 932], "size": [88, 40], "count": 5, "colors": ["425056", "515266", "463859"]},
     {"kind": "rubble", "at": [66, 1020], "size": [72, 38], "count": 4, "colors": ["425056", "515266", "463859"]},
