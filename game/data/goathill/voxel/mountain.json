@@ -12,7 +12,7 @@
     "strata": ["8a7559", "9a8464", "7a6650"]
   },
   "light": {
-    "sun": {"dawn": "ffd29f", "day": "ffe6bf", "dusk": "ff9453", "night": "a7bce6", "midnight": "9eb4de"},
+    "sun": {"dawn": "ffd29f", "day": "ffe6bf", "dusk": "ffcea3", "night": "a7bce6", "midnight": "9eb4de"},
     "sun_energy": {"dawn": 0.515, "day": 0.89, "dusk": 0.675, "night": 0.32, "midnight": 0.226},
     "bloom": {"intensity": 0.521, "strength": 0.89, "threshold": 0.881, "bloom": 0.03},
     "diffusion": {
@@ -22,7 +22,7 @@
       "warm": {"scale": [0.33, 0.79]},
       "cool": {"scale": [0.79, 0.93]}
     },
-    "ambient": {"dawn": "cdb4a9", "day": "bbc6cf", "dusk": "c68d88", "night": "909cd9", "midnight": "8a95d2"},
+    "ambient": {"dawn": "cdb4a9", "day": "bbc6cf", "dusk": "a9b2c9", "night": "909cd9", "midnight": "8a95d2"},
     "ambient_energy": {"dawn": 0.503, "day": 0.56, "dusk": 0.514, "night": 0.435, "midnight": 0.306},
     "carried": {"day": 0.05, "night": 0.53, "range": 4.3, "color": "ffe1b7"}
   },
