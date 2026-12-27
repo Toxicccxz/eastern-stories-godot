@@ -326,6 +326,9 @@ func _ready() -> void:
 	chart_scroll.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 	chart_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	chart_scroll.follow_focus = true
+	# Reveal only after the new scroll range is known. Scrolling by hand changes
+	# the value, not the range, so it never snaps back to the focused entry.
+	chart_scroll.get_v_scroll_bar().changed.connect(_reveal_chart_focus, CONNECT_DEFERRED)
 	chart_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	_rows.add_child(chart_scroll)
 	grid = TeachGrid.new()
@@ -800,14 +803,7 @@ func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 	top_plate.show()
 	top_plate.main = main
 	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
-	if one_plate.visible:
-		# A lesson alongside it has its own duration. Keep both times under their targets.
-		top_plate.show_cost(0, true, shown.sit.minutes)
-		return
-	top_plate.show_cost(0)
-	var time: String = RestLines.about(shown.sit.minutes)
-	if not time.is_empty():
-		_asides.append(time)
+	top_plate.show_cost(0, true, shown.sit.minutes)
 
 
 ## The pointed tile's name line: with how high it goes now (or why it is locked, where a plate
@@ -825,7 +821,8 @@ func _say_head() -> void:
 		under = _under_wanted()
 	elif why_text.visible:
 		under = _tall(why_text) + zone.get_theme_constant("separation")
-	heading.fit(zone.size.x, room - under if room > 0 else DETAIL_HEIGHT, _heads)
+	# A standalone, scrolling page has no fixed-height detail slot.
+	heading.fit(zone.size.x, room - under if room > 0 else INF, _heads)
 	if not _reason.is_empty() and name_text.text == _heads[-1]:
 		_below = _reason if _note.is_empty() else _reason + "\n" + _note
 
@@ -1133,6 +1130,15 @@ func _size_chart() -> void:
 			height = maxf(48.0, floorf(area.size.y - numbers.get_combined_minimum_size().y - gaps - DETAIL_HEIGHT))
 	if chart_scroll.custom_minimum_size.y != height:
 		chart_scroll.custom_minimum_size.y = height
+
+
+## A change of column count moves the focused row without a focus_entered signal.
+func _reveal_chart_focus() -> void:
+	if not chart_scroll.is_visible_in_tree():
+		return
+	var focused: Control = chart_scroll.get_viewport().gui_get_focus_owner()
+	if focused != null and grid.is_ancestor_of(focused):
+		chart_scroll.ensure_control_visible(focused)
 
 
 func _zone_room() -> float:

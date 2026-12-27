@@ -55222,8 +55222,8 @@ msgstr "即時"
 msgid "约 {minutes} 游戏分钟"
 msgstr "ゲーム内で約{minutes}分"
 
-msgid "安排后余 {left} 潜能"
-msgstr "一括学習後の潜在力 {left}"
+msgid "扣费后余 {left} 潜能"
+msgstr "消費後の潜在力 {left}"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "{skill}に戻って修練の条件を確認できます。"

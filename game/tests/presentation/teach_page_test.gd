@@ -111,13 +111,13 @@ func _test_stranger(tree: SceneTree) -> void:
 func _test_time_told() -> void:
 	var board: TeachBoard = _ui.board
 	var time: String = "%d 游戏分钟" % board.estimate.minutes
-	_check(board.estimate.minutes > 0 and board.plate_after(func(_text: String) -> bool: return true) == "安排后余 80 潜能 · 约 %s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for both beside the plate: %s" % board.plate_line())
+	_check(board.estimate.minutes > 0 and board.plate_after(func(_text: String) -> bool: return true) == "扣费后余 80 潜能 · 约 %s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for both beside the plate: %s" % board.plate_line())
 	_check(board.plate_after(func(text: String) -> bool: return not text.contains("余")) == "约 %s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for the time alone: the time")
 	_check(board.plate_after(func(text: String) -> bool: return not text.contains("约")) == "余 80" and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约 %s" % time, "no room for the time: what is left beside the plate, the time under the tiles (%s)" % board.plate_line())
 	_check(board.plate_after(func(_text: String) -> bool: return false).is_empty() and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约 %s" % time, "no room at all: the time under the tiles still")
 	# As the page stands again.
 	_ui._say_after()
-	_check(_ui.after_text.text.begins_with("安排后余 80 潜能 · 约 ") and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "and the page as it was: %s / %s" % [_ui.after_text.text, _ui.plate_text.text])
+	_check(_ui.after_text.text.begins_with("扣费后余 80 潜能 · 约 ") and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "and the page as it was: %s / %s" % [_ui.after_text.text, _ui.plate_text.text])
 
 
 ## 拜师 took the player in: its card first, nothing under it; the card read, the 请教 page opens by
@@ -149,7 +149,7 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(_ui.grid.tiles.size() == _school.teachable_skills().size() and whole, "a tile for every skill he teaches, each whole on the paper")
 	_check(int(marked.get(TeachBoard.Mark.RISES, 0)) == 8 and int(marked.get(TeachBoard.Mark.LOCKED, 0)) == 2, "eight skills are available, two are locked: %s" % [marked])
 	_check(_popup.foot_mount().is_ancestor_of(_ui.big_plate) and _ui.big_plate.is_visible_in_tree() and _ui.big_plate.word == "请师父安排" and _ui.big_plate.price == 19, "「请师父安排 ◇19」 at the paper's foot")
-	_check(_ui.after_text.is_visible_in_tree() and _ui.after_text.text.begins_with("安排后余 80 潜能 · 约 "), "beside it what is left and how long: %s" % _ui.after_text.text)
+	_check(_ui.after_text.is_visible_in_tree() and _ui.after_text.text.begins_with("扣费后余 80 潜能 · 约 "), "beside it what is left and how long: %s" % _ui.after_text.text)
 	_check(tree.root.gui_get_focus_owner() == _ui.grid.first_tile() and _ui.picked == &"unarmed" and _ui.grid.tiles[&"liuh-ken"].related, "starts on a basic skill with its art highlighted")
 	_check(_ui.grid.first_tile().figure == "入门 1 潜能" and _ui.heading.link.visible and _ui.heading.target == &"liuh-ken", "entry price and the linked art are visible")
 	FocusNav.give(_ui.big_plate)
@@ -173,13 +173,13 @@ func _test_opened(tree: SceneTree) -> void:
 
 
 func _test_compact(tree: SceneTree) -> void:
-	tree.root.content_scale_factor = 4.0 / 3.0
-	await _frames(tree, 8)
 	var last: TeachTile = _ui.grid.rows[-1][-1]
 	FocusNav.give(last)
 	await _frames(tree, 4)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 8)
 	var window: Rect2 = _ui.chart_scroll.get_global_rect().grow(1.0)
-	_check(_ui.grid.rows[0].size() == 1 and _ui.chart_scroll.scroll_vertical > 0 and window.encloses(last.get_global_rect()), "on narrow paper the chart follows focus to the last skill")
+	_check(_ui.grid.rows[0].size() == 1 and _ui.chart_scroll.scroll_vertical > 0 and window.encloses(last.get_global_rect()), "on narrow paper the chart follows focus to the last skill: %s / %s / %s / %d" % [_focused_name(tree), window, last.get_global_rect(), _ui.chart_scroll.scroll_vertical])
 	_check(_seen(_ui.potential_text) > 0.99 and _seen(_ui.one_plate) > 0.99 and _ui.big_plate.is_visible_in_tree(), "potential, actions and arrangement stay on the paper")
 	FocusNav.give(_ui.grid.first_tile())
 	await _frames(tree, 3)
@@ -389,9 +389,9 @@ func _test_sit(tree: SceneTree) -> void:
 	var shown: TeachBoard.Tile = _ui.board.tile(&"fonxansword")
 	if not _check(shown.mark == TeachBoard.Mark.LOCKED and shown.sit != null and shown.sit_kind == TrainingRun.Kind.EXERCISE and shown.sit.maximum == 30, "封山剑法 waits for 内力, and 打坐 brings some of it: %s" % [shown.sit != null]):
 		return
-	var time: String = "约%s" % RestLines.duration(shown.sit.minutes)
+	var time: String = "约 %d 游戏分钟" % shown.sit.minutes
 	_check(_ui.name_text.text == "封山剑法：内力上限到 50 再教（现在 0）" and _ui.top_plate.word == "打坐到 30" and _ui.top_plate.main and _ui.top_plate.price == 0 and not _ui.one_plate.visible and TestTeachPage.shows(_ui, _ui.top_plate), "its name with why, and the plate: %s [%s]" % [_ui.name_text.text, _ui.top_plate.word])
-	_check(shown.sit.minutes > 60 and _ui.aside_text.visible and _ui.aside_text.text == time and _ui.why_text.visible and _ui.why_text.text == "眼下最多到 30：基本内功还不够高" and not _ui.way_text.visible, "beside it how long, under it why no further: %s / %s" % [_ui.aside_text.text, _ui.why_text.text])
+	_check(shown.sit.minutes > 60 and _ui.top_plate.cost_text == "不花潜能" and _ui.top_plate.time_text == time and _ui.why_text.visible and _ui.why_text.text == "眼下最多到 30：基本内功还不够高" and not _ui.way_text.visible, "minutes and the reason to stop: %s / %s" % [_ui.top_plate.time_text, _ui.why_text.text])
 	_check_zone("a lock's plate")
 	await _press(tree, JOY_BUTTON_A)
 	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "A on the tile: its plate (on %s)" % _focused_name(tree))

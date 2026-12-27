@@ -59918,8 +59918,8 @@ msgstr "Сразу"
 msgid "约 {minutes} 游戏分钟"
 msgstr "≈{minutes} мин в игре"
 
-msgid "安排后余 {left} 潜能"
-msgstr "После занятий — {left} Потенциала"
+msgid "扣费后余 {left} 潜能"
+msgstr "После оплаты — {left} Потенциала"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "Вернитесь к «{skill}», чтобы узнать условия тренировки."

@@ -55234,8 +55234,8 @@ msgstr "즉시"
 msgid "约 {minutes} 游戏分钟"
 msgstr "게임 내 약 {minutes}분"
 
-msgid "安排后余 {left} 潜能"
-msgstr "맡긴 뒤 남는 잠재력 {left}"
+msgid "扣费后余 {left} 潜能"
+msgstr "소모 후 남는 잠재력 {left}"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "{skill}(으)로 돌아가 수련 조건을 확인하십시오."

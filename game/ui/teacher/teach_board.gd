@@ -153,7 +153,7 @@ const PLATE_OUTSIDE_ONE: String = "眼下只有{skill}还能学，需单独选�
 # TRANSLATORS: the same with several such skills ({count}: a number).
 const PLATE_OUTSIDE: String = "眼下还能学的{count}门需单独选中请教"
 # TRANSLATORS: 请教 page, beside the big plate: {left} potential left after the whole arrangement.
-const PLATE_AFTER: String = "安排后余 {left} 潜能"
+const PLATE_AFTER: String = "扣费后余 {left} 潜能"
 # TRANSLATORS: the same where space is tight.
 const PLATE_LEFT: String = "余 {left}"
 
@@ -670,7 +670,8 @@ func _step_for(shown: Tile) -> MartialSteps.Step:
 	if not _steps.has(shown.skill_id):
 		var player: WorldPlayerRuntimeState = _teacher.map.session.player_runtime()
 		var catalog: ContentCatalog = GameContent.catalog()
-		_steps[shown.skill_id] = MartialSteps.about(_chart_now(), player.state, catalog, shown.skill_id, player.armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, _offers)
+		var lesson_only: bool = not shown.prerequisite.is_empty() and not shown.needs_sitting
+		_steps[shown.skill_id] = MartialSteps.about(_chart_now(), player.state, catalog, shown.skill_id, player.armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, _offers, lesson_only)
 	return _steps[shown.skill_id]
 
 

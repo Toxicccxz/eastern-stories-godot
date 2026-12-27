@@ -55249,8 +55249,8 @@ msgstr "Na hora"
 msgid "约 {minutes} 游戏分钟"
 msgstr "~{minutes} min no jogo"
 
-msgid "安排后余 {left} 潜能"
-msgstr "Após o plano: {left} de Potencial"
+msgid "扣费后余 {left} 潜能"
+msgstr "Após o gasto: {left} de Potencial"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "Volte a {skill} para ver os requisitos de treino."

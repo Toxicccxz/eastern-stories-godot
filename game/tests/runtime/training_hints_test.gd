@@ -133,10 +133,10 @@ func _test_quotes() -> void:
 	var panel: TeacherPanel = _school.ui
 	var tile: TeachBoard.Tile = TestTeachPage.choose(panel, &"sword")
 	_check(tile.mark == TeachBoard.Mark.RISES and tile.top == 22 and panel.name_text.visible and panel.name_text.text == "基本剑法 10 级 · 实战经验够学到 22 级", "how far it goes now: " + panel.name_text.text)
-	_check(TestTeachPage.shows(panel, panel.one_plate) and panel.name_text.get_index() + 1 == panel.tile_plates.get_index(), "its plates right under its name")
+	_check(TestTeachPage.shows(panel, panel.one_plate) and panel.name_text.get_parent() == panel.heading and panel.heading.get_index() + 1 == panel.tile_plates.get_index(), "its plates right under its name")
 	var lock: TeachBoard.Tile = TestTeachPage.choose(panel, &"fonxansword")
 	_check(lock.mark == TeachBoard.Mark.LOCKED and not panel.tile_plates.visible and panel.why_text.visible and panel.why_text.text == "内力上限到 50 再教（现在 %d）" % _state.recovery.inner_force.maximum, "valid_learn()'s refusal, as what it wants and what there is: " + panel.why_text.text)
-	_check(panel.name_text.text == "封山剑法 0 级", "a lock names no top: " + panel.name_text.text)
+	_check(panel.name_text.text == "封山剑法 未学", "a lock names no top: " + panel.name_text.text)
 	# At its top for now: 实战经验 (learn.c asks level³/10).
 	_state.skills.set_raw_level(&"sword", 22) # TEST-ONLY
 	tile = TestTeachPage.choose(panel, &"sword")

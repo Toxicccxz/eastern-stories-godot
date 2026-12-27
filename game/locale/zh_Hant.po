@@ -55532,8 +55532,8 @@ msgstr "不耗時"
 msgid "约 {minutes} 游戏分钟"
 msgstr "約 {minutes} 遊戲分鐘"
 
-msgid "安排后余 {left} 潜能"
-msgstr "安排後餘 {left} 潛能"
+msgid "扣费后余 {left} 潜能"
+msgstr "扣費後餘 {left} 潛能"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "回到{skill}查看修煉條件。"

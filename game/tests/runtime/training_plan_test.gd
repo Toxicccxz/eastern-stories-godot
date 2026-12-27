@@ -279,7 +279,7 @@ func _test_page(tree: SceneTree) -> void:
 	var told: TrainingPlan.Estimate = board.estimate
 	_check(page.panel.visible and not page.big_plate.disabled and page.big_plate.word == "请师父安排" and page.big_plate.price == told.lessons and told.lessons > 100, "「请师父安排 ◇%d」" % page.big_plate.price)
 	_check(page.picked.is_empty() and page.plate_text.visible and page.plate_text.text == board.plate_line() and page.plate_text.text.contains("门"), "with nothing pointed at, what it does: %s" % page.plate_text.text)
-	_check(told.minutes > 0 and page.after_text.text == "安排后余 %d 潜能 · 约 %d 游戏分钟" % [300 - told.lessons, told.minutes], "the remaining potential and estimated game time: %s" % page.after_text.text)
+	_check(told.minutes > 0 and page.after_text.text == "扣费后余 %d 潜能 · 约 %d 游戏分钟" % [300 - told.lessons, told.minutes], "the remaining potential and estimated game time: %s" % page.after_text.text)
 	_check(page.potential_text.words == "潜能 300" and page.experience_text.words == "实战经验 4000" and page.ask_label.text == "「今天往哪边用功？不急，先说你想补哪一处。」", "the two numbers over the tiles, his standing word: %s / %s / %s" % [page.potential_text.words, page.experience_text.words, page.ask_label.text])
 	# Pointed at, the tiles show where it takes them.
 	page.big_plate.grab_focus()
@@ -344,7 +344,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	var page: TeacherPanel = _school.ui
-	_check(page.big_plate.price == 19 and page.plate_text.text == "七门各学到 3 级 · 花 19 潜能" and page.after_text.text == "安排后余 80 潜能 · 约 %d 游戏分钟" % page.board.estimate.minutes, "the first visit: ◇19, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(page.big_plate.price == 19 and page.plate_text.text == "七门各学到 3 级 · 花 19 潜能" and page.after_text.text == "扣费后余 80 潜能 · 约 %d 游戏分钟" % page.board.estimate.minutes, "the first visit: ◇19, %s, %s" % [page.plate_text.text, page.after_text.text])
 	_check(page.locks_text.text == "两门上了锁：内力上限到 50 再教" and page.board.tile(&"fonxansword").mark == TeachBoard.Mark.LOCKED and page.board.tile(&"chaos-steps").mark == TeachBoard.Mark.LOCKED, "two locks, and why: %s" % page.locks_text.text)
 	_check(page.board.tile(&"fonxansword").why == "内力上限到 50 再教（现在 0）" and not page.board.way(page.board.tile(&"fonxansword")).is_empty(), "pointed at, a lock says what it wants, what there is, and where to turn: %s / %s" % [page.board.tile(&"fonxansword").why, page.board.way(page.board.tile(&"fonxansword"))])
 	var opens: TeachBoard.Tile = page.board.tile(&"liuh-ken")
@@ -385,7 +385,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	# What is left counts the purse as it stands: a reset of the player's on the way may have put a
 	# point in it (obj/user.c reset(): while fewer than 100 are unspent).
 	var purse: int = _state.progression.potential - _state.progression.potential_spent
-	_check(purse >= 80 and page.big_plate.price == 12 and page.plate_text.text == "七门各学到 4 级 · 花 12 潜能" and page.after_text.text == "安排后余 %d 潜能 · 约 %d 游戏分钟" % [purse - 12, page.board.estimate.minutes], "实战经验 2: ◇12, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(purse >= 80 and page.big_plate.price == 12 and page.plate_text.text == "七门各学到 4 级 · 花 12 潜能" and page.after_text.text == "扣费后余 %d 潜能 · 约 %d 游戏分钟" % [purse - 12, page.board.estimate.minutes], "实战经验 2: ◇12, %s, %s" % [page.plate_text.text, page.after_text.text])
 	TestTeachPage.arrange(page)
 	var second: Dictionary = _levels()
 	_check(_state.progression.potential_spent == 31 and second == {&"unarmed": 4, &"sword": 4, &"parry": 4, &"dodge": 4, &"force": 4, &"fonxanforce": 4, &"liuh-ken": 4, &"fonxansword": 0, &"chaos-steps": 0}, "◇12: %s" % [second])
@@ -400,7 +400,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	page.refresh()
 	page._show_zone()
 	purse = _state.progression.potential - _state.progression.potential_spent
-	_check(purse >= 68 and page.big_plate.price == 2 and page.plate_text.text == "两门各学到 4 级 · 花 2 潜能" and page.locks_text.text.is_empty() and page.after_text.text == "安排后余 %d 潜能 · 约 %d 游戏分钟" % [purse - 2, page.board.estimate.minutes], "内力 50: the locks are open, ◇2, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(purse >= 68 and page.big_plate.price == 2 and page.plate_text.text == "两门各学到 4 级 · 花 2 潜能" and page.locks_text.text.is_empty() and page.after_text.text == "扣费后余 %d 潜能 · 约 %d 游戏分钟" % [purse - 2, page.board.estimate.minutes], "内力 50: the locks are open, ◇2, %s, %s" % [page.plate_text.text, page.after_text.text])
 	var blade: TeachBoard.Tile = page.board.tile(&"fonxansword")
 	_check(blade.mark == TeachBoard.Mark.RISES and blade.opens and blade.price == 1 and blade.arranged == 4, "封山剑法: a lesson for its first level, practice from there: to %d" % blade.arranged)
 	var reckoned: TrainingPlan.Estimate = page.board.estimate
@@ -436,6 +436,12 @@ func _test_first_days(tree: SceneTree) -> void:
 	# A basic skill has no words of its own: nothing is said after a level of it.
 	_state.progression.combat_experience = 4000 # TEST-ONLY: room over level 4
 	_check(TestTeachPage.learn_level(page, &"sword") and _state.skills.raw_level(&"sword") == 5 and page.result != null and page.result.said.is_empty() and not page.said_text.visible, "基本剑法 a level: no word (%s)" % ("-" if page.result == null else page.result.said))
+	# A missing pairing takes precedence over the practice cap in the same branch.
+	_stand({&"sword": 4, &"parry": 4, &"fonxansword": 4, &"force": 4, &"fonxanforce": 4}, 99)
+	_state.progression.combat_experience = 4000 # TEST-ONLY
+	_state.skills.map_skill(&"sword", &"fonxansword")
+	blade = TestTeachPage.choose(page, &"fonxansword")
+	_check(page.board.related(blade) == &"fonxanforce" and not page.board.way(blade).contains("基本剑法"), "restore the required force pairing before suggesting more sword lessons: %s / %s / %s" % [blade.why, page.board.related(blade), page.board.way(blade)])
 	# An art with two possible uses. Enabling it on 招架 already suffices to practise.
 	_stand({&"sword": 1, &"parry": 3, &"fonxansword": 1, &"force": 4, &"fonxanforce": 4}, 99)
 	_state.skills.map_skill(&"force", &"fonxanforce") # TEST-ONLY

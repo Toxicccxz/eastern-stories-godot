@@ -13182,7 +13182,7 @@ msgstr ""
 
 #. 请教 page, beside the big plate: {left} potential left after the whole arrangement.
 #: ui/teacher/teach_board.gd
-msgid "安排后余 {left} 潜能"
+msgid "扣费后余 {left} 潜能"
 msgstr ""
 
 #. the same where space is tight.

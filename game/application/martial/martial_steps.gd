@@ -151,7 +151,9 @@ static func of(chart: MartialChart, state: CharacterState, catalog: ContentCatal
 ## lesson waits for (the same judgements as of(), about one entry). `lent`: asked beside a teacher
 ## who lends a hand (pacing teacher_lends_hand: what the hands hold is not asked). Null where
 ## nothing on the chart takes it further.
-static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false, offers: TrainingOffers = null) -> Step:
+## A teacher quoting a specific lesson prerequisite needs the path to that lesson,
+## even when the next ordinary practice would start by raising a basic skill.
+static func about(chart: MartialChart, state: CharacterState, catalog: ContentCatalog, skill_id: StringName, worn: Array[StringName] = [], away: Array[StringName] = [], lent: bool = false, offers: TrainingOffers = null, lesson_only: bool = false) -> Step:
 	var steps := MartialSteps.new()
 	steps._chart = chart
 	steps._state = state
@@ -162,7 +164,7 @@ static func about(chart: MartialChart, state: CharacterState, catalog: ContentCa
 	var item: MartialChart.Entry = chart.entry_of(skill_id)
 	if item == null:
 		return null
-	if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and steps._practised(item):
+	if not lesson_only and item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and steps._practised(item):
 		if item.mapped_uses.is_empty():
 			var enable: Step = steps._enable_step(item)
 			if enable != null:

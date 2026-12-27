@@ -55355,8 +55355,8 @@ msgstr "Instant"
 msgid "约 {minutes} 游戏分钟"
 msgstr "~{minutes} game min"
 
-msgid "安排后余 {left} 潜能"
-msgstr "{left} Potential left after plan"
+msgid "扣费后余 {left} 潜能"
+msgstr "After cost: {left} Potential"
 
 msgid "回到{skill}查看修炼条件。"
 msgstr "Go back to {skill} to see training requirements."
