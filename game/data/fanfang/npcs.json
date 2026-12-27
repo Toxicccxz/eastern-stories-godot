@@ -311,7 +311,7 @@
 					"npc_in": "fanfang.shield_yard",
 					"not_mark": "争地过了",
 					"steps": [
-						{ "emote": "站在院门里，手里举着那纸文书，身后四个戴斗笠的浪人。", "shot": "near" },
+						{ "emote": "站在院门里，手里举着那纸文书，身后四个戴斗笠的浪人。", "shot": "near", "do": "reach" },
 						{ "say": "兵部的令在此：番坊大秦人等，聚众持械，着市舶司即日清出！——安敦，出来说话。", "shot": "near" }
 					]
 				},
@@ -324,7 +324,7 @@
 						{ "comes": "native.npc.andun", "from": "fanfang.hall", "do": {"act": "enter", "from": "fanfang.hall.andun.1"} },
 						{ "by": "native.npc.andun" },
 						{ "emote": "从屋里出来，左腿先，慢。", "shot": "near" },
-						{ "say": "冯大人。三十年，税没拖过一文。令，我看过——那方镇国大将军的印，不是真印盖的。", "shot": {"two": "native.npc.feng_lu"} }
+						{ "say": "冯大人。三十年，税没拖过一文。令，我看过——那方镇国大将军的印，不是真印盖的。", "shot": {"two": "native.npc.feng_lu"}, "do": {"act": "face", "toward": "native.npc.feng_lu"} }
 					]
 				},
 				{
@@ -334,10 +334,10 @@
 					"not_mark": "争地过了",
 					"steps": [
 						{ "by": "native.npc.feng_lu" },
-						{ "say": "印是不是，不是你一个番人说了算！", "shot": {"two": "native.npc.andun"} },
+						{ "say": "印是不是，不是你一个番人说了算！", "shot": {"two": "native.npc.andun"}, "do": {"act": "face", "toward": "native.npc.andun"} },
 						{ "by": "native.npc.andun" },
 						{ "emote": "转过头来看你。", "do": {"act": "face", "toward": "player"}, "shot": "near" },
-						{ "say": "你有一块印模——卢卡说的。拿出来，对一对。拿不出来……那就看你的了。", "keys": ["印模"], "shot": {"two": "player"} }
+						{ "say": "你有一块印模——卢卡说的。拿出来，对一对。拿不出来……那就看你的了。", "keys": ["印模"], "shot": {"two": "player"}, "do": {"act": "reach", "toward": "player"} }
 					]
 				}
 			]
@@ -1688,8 +1688,8 @@
 					"npc_in": "fanfang.fire_hall",
 					"not_mark": "铜牒到手",
 					"steps": [
-						{ "emote": "从火坛后头站起来，手里一片发黑的铜。", "shot": "near" },
-						{ "line": "净室里传出一声骂，是波斯话。门没有开。\n", "shot": {"look": "fanfang.priest_room.fire_priest.1"} }
+						{ "emote": "从火坛后头站起来，手里一片发黑的铜。", "shot": "near", "do": {"act": "face", "toward": "player"} },
+						{ "line": "净室里传出一声骂，是波斯话。门没有开。\n", "shot": {"look": "fanfang.priest_room.fire_priest.1"}, "do": {"act": "face", "toward": "fanfang.priest_room.fire_priest.1"} }
 					]
 				},
 				{

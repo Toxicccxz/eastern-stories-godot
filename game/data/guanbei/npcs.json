@@ -2155,7 +2155,7 @@
 							"by": "native.npc.cheng_shuo"
 						},
 						{
-							"emote": "从交椅上站起来，看着弟弟。", "do": {"act": "face", "toward": "native.npc.nan_weishui_guest"}, "shot": "near"
+							"emote": "从交椅上站起来，看着弟弟。", "do": [{"act": "face", "toward": "native.npc.nan_weishui_guest"}, {"who": "native.npc.nan_weishui_guest", "act": "face", "toward": "native.npc.cheng_shuo"}], "shot": "near"
 						},
 						{
 							"say": "危水。二十年。", "do": {"act": "walk", "to": "native.npc.nan_weishui_guest"}, "shot": {"two": "native.npc.nan_weishui_guest"}
@@ -2186,7 +2186,7 @@
 							"by": "native.npc.cheng_shuo"
 						},
 						{
-							"say": "找。关北帮你找。", "shot": "near"
+							"say": "找。关北帮你找。", "shot": {"two": "native.npc.nan_weishui_guest"}
 						},
 						{
 							"emote": "转过头来看你。", "do": {"act": "face", "toward": "player"}, "shot": "near"
@@ -2352,7 +2352,7 @@
 							"by": "native.npc.guo_cheng"
 						},
 						{
-							"emote": "把刀抽出半截。", "do": "draw", "shot": "near"
+							"emote": "把刀抽出半截。", "do": ["draw", {"act": "face", "toward": "native.npc.lu_sun"}], "shot": "near"
 						},
 						{
 							"say": "王府的人。", "shot": {"two": "native.npc.lu_sun"}
@@ -2376,7 +2376,7 @@
 							"say": "拿下！", "do": "draw", "shot": "near"
 						},
 						{
-							"line": "六个白衣武官抽了剑围上来。栅栏外马蹄声炸响——王府的六骑冲了进来！\n", "shot": {"two": "native.npc.huaiyang_rider"},
+							"line": "六个白衣武官抽了剑围上来。栅栏外马蹄声炸响——王府的六骑冲了进来！\n", "shot": {"look": "guanbei.fence_gate.officer_fighting.5"},
 							"color": "HIR"
 						},
 						{
@@ -2401,7 +2401,8 @@
 							"summon": "guanbei.fence_gate.riders"
 						},
 						{
-							"summon": "guanbei.fence_gate.officers_fighting"
+							"summon": "guanbei.fence_gate.officers_fighting",
+							"do": [{"act": "face", "toward": "player"}, "draw"]
 						},
 						{
 							"unmark": "吕隼倒了"
@@ -2416,7 +2417,8 @@
 							"unmark": "裴照倒了"
 						},
 						{
-							"say": "二十年前就该把你们这些人都料理干净。", "shot": "near"
+							"say": "二十年前就该把你们这些人都料理干净。", "shot": "near",
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"npc_mood": "fighting"
@@ -3407,7 +3409,8 @@
 						},
 						{
 							"line": "骡车从你身边过去，往西、往南去了。油布底下的人没有再出声。\n", "shot": "near",
-							"color": "HIW"
+							"color": "HIW",
+							"do": {"act": "face", "toward": "guanbei.steppe_road.shepherd.1"}
 						},
 						{
 							"leave": "native.npc.passing_taoist", "do": {"act": "exit", "by": "guanbei.steppe_road.shepherd.1"}

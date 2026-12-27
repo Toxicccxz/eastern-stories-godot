@@ -105,7 +105,8 @@
 								"emote": "手里的酒碗啪地掉在地上。", "do": "startle", "shot": "near"
 							},
 							{
-								"say": "大哥……大哥你还活着！", "shot": {"two": "native.npc.huo_zheng"}
+								"say": "大哥……大哥你还活着！", "shot": {"two": "native.npc.huo_zheng"},
+								"do": {"act": "face", "toward": "native.npc.huo_zheng"}
 							}
 						]
 					},
@@ -160,7 +161,7 @@
 							},
 							{
 								"present": "native.npc.shitou",
-								"say": "这娃娃是傅家坡的，派两个弟兄送他回家，少一根头发老子找你。", "do": {"act": "face", "toward": "native.npc.shitou"}, "shot": {"two": "native.npc.shitou"}
+								"say": "这娃娃是傅家坡的，派两个弟兄送他回家，少一根头发老子找你。", "do": [{"act": "face", "toward": "native.npc.shitou"}, {"who": "native.npc.shitou", "act": "face", "toward": "native.npc.huo_zheng"}], "shot": {"two": "native.npc.shitou"}
 							},
 							{
 								"present": "native.npc.shitou",
@@ -190,7 +191,8 @@
 								"emote": "转过身来，看着你。", "do": {"act": "face", "toward": "player"}, "shot": "near"
 							},
 							{
-								"say": "兄弟，野羊寨欠你一条命。以后野羊山的路，你横着走。", "shot": {"two": "player"}
+								"say": "兄弟，野羊寨欠你一条命。以后野羊山的路，你横着走。", "shot": {"two": "player"},
+								"do": {"act": "bow", "toward": "player"}
 							},
 							{
 								"mark": "霍铮回了寨"

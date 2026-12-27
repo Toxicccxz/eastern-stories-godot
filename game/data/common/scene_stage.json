@@ -1,10 +1,25 @@
 {
 	"_comment": "过场动作 (过场演出 B; DECISIONS「过场动作」): how a scene's actions and shots (SceneCue: a step's `do`, `shot`, `fx`) are timed and framed. Positions are the 2D map's (a walk moves the body); poses, the flying thing and the camera are the picture only. Off with the feel's scene_action_ms at 0 (the suites). seconds: each word's time in units of scene_action_ms (a walk takes what its way takes at walk_speed).",
 	"walk_speed": 105,
+	"reading": {"vault": 0.65},
+	"strike": {
+		"_comment": "Aerial cuts and downward stabs at a raised landmark. Height of the point to meet, gap between feet and target at contact (voxel units).",
+		"height": 2.8,
+		"gap": 1.5
+	},
 	"step_back_px": 30,
 	"seconds": {
 		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; punch: the blow out (and back, without `hold`); push: the hand out and back; stumble: the lurch and the standing again; emerge: rising out of the ground; dissolve: thinning away.",
 		"face": 0.8,
+		"conceal": 0.1,
+		"carry": 2.4,
+		"embrace": 14.0,
+		"warn": 10.0,
+		"snatch": 4.65,
+		"vault": 5.9,
+		"chase": 6.75,
+		"slash": 3.1,
+		"thrust": 3.1,
 		"bow": 3.6,
 		"kneel": 1.6,
 		"rise": 1.6,
