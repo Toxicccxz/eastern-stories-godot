@@ -26,6 +26,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_cards()
 	_check_portrait_files()
+	_check_player_busts()
 	_check_changes()
 	_check_resolve()
 	_check_spawned_looks()
@@ -34,6 +35,31 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _check_in_the_inn(tree)
 	await _check_big_screen(tree)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_player_busts() -> void:
+	var painter := PlayerBust.new()
+	var gear: Dictionary[StringName, StringName] = {
+		&"head": &"es2:daemon/class/taoist/hat", &"neck": &"native:fanfang/glass_beads",
+		&"cloth": &"es2:obj/cloth", &"armor": &"es2:obj/npc/obj/steel_armor",
+		&"surcoat": &"es2:d/snow/obj/raincoat", &"shield": &"es2:obj/weapon/shield",
+		PlayerOutfit.PRIMARY: &"es2:obj/longsword", PlayerOutfit.SECONDARY: &"es2:daemon/class/bonze/buddha_staff",
+	}
+	for id: String in ["player.male", "player.female"]:
+		var original := PersonPortraits.bust(id).get_image()
+		var before := original.get_data()
+		var plain := painter.picture(id, {}).get_image()
+		if id == "player.male":
+			_check(plain.get_pixel(12, 50).a == 0.0 and plain.get_pixel(32, 48).a == 1.0, "remove the painted sword but keep the ribbon")
+		var eyes := Rect2i(58 if id == "player.female" else 77, 45, 25, 18)
+		for slot: StringName in gear:
+			var one: Dictionary[StringName, StringName] = {slot: gear[slot]}
+			var dressed := painter.picture(id, one).get_image()
+			_check(dressed.get_data() != plain.get_data(), "%s bust shows %s" % [id, slot])
+			_check(dressed.get_region(eyes).get_data() == plain.get_region(eyes).get_data(), "%s keeps the same face with %s" % [id, slot])
+		var both := painter.picture(id, gear)
+		_check(painter.picture(id, gear) == both, "another line reuses the same bust")
+		_check(original.get_data() == before, "the shared source picture stays unchanged")
 
 
 ## Every card uses the closed list the figure draws, its colours are colours, and it belongs to
@@ -490,7 +516,8 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	var figure: Node3D = view.actors[waiter_body.character_id].get_child(0) as Node3D
 	_check(figure is Person and (figure as Person).drawn.has("apron") and (figure as Person).coat == "e9dcc3", "the waiter's figure wears his card")
 	var player_figure: Node3D = view.actors[inn.player_body.character_id].get_child(0) as Node3D
-	_check(player_figure is Person and (player_figure as Person).coat == String(PersonLooks.player(String(CharacterState.GENDER_FEMALE)).get("coat")), "the player wears the female player's card")
+	var cloth := String(VoxelItemLook.look(NewPlayerInventoryComposition.STARTING_CLOTH_ITEM_ID).cloth)
+	_check(player_figure is Person and (player_figure as Person).coat == cloth, "the player figure wears the starting shirt")
 	var waiter: NpcRuntimeState = inn.npcs.find_resident_npc(waiter_body.character_id)
 	# 旅客 draw their gender (traveller.c): each wears the card and shows the pictures of the one
 	# it drew.
@@ -514,8 +541,21 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	_check(box.is_open() and box.who() == waiter, "the waiter's line is read in the box")
 	_check(box.bust_texture(false) == PersonPortraits.bust("snow.npc.waiter", "smile"), "his smiling bust on the right (a friendly man)")
-	_check(box.bust_texture(true) == PersonPortraits.bust("player.female"), "the player's bust on the left")
+	var dressed := box.bust_texture(true)
+	_check(dressed != null and dressed.get_image().get_pixel(21, 101) == Color(cloth), "the same shirt on the player's bust on the left")
 	_check(box.bust_lit(false) and not box.bust_lit(true), "the speaker lit, the listener dimmed")
+	var sword := inn.give_new_item_to_player(&"es2:obj/longsword")
+	hud.open_inventory()
+	_check(session.wield_player_item(sword).succeeded, "wield the sword while reading the same line")
+	hud.menu.dismiss()
+	var armed := box.bust_texture(true)
+	_check(armed != null and dressed != null and armed.get_image().get_data() != dressed.get_image().get_data(), "returning from the bag adds the sword")
+	_check(hud._presentation_layout._portrait == armed, "the corner card and dialogue share the new picture immediately")
+	_check(box.bust_texture(false) == PersonPortraits.bust("snow.npc.waiter", "smile") and box.bust_lit(false) and not box.bust_lit(true), "the waiter still speaks and smiles")
+	hud.open_inventory()
+	_check(session.unwield_player_item(sword).succeeded, "put the sword away")
+	hud.menu.dismiss()
+	_check(box.bust_texture(true) != null and dressed != null and box.bust_texture(true).get_image().get_data() == dressed.get_image().get_data(), "the sword disappears from the same line")
 	var lifted: float = hud._presentation_layout.toasts.lift
 	box.close()
 	await _frames(tree, 2)

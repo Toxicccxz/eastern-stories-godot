@@ -301,6 +301,9 @@ func foe_id() -> StringName:
 func _face_of(value: BattleParticipantProjection) -> Texture2D:
 	if value == null or not portrait_of.is_valid():
 		return null
+	# The player's portrait is already cached by outfit, which can change during a fight.
+	if value.participant_id == _projection.player_id:
+		return portrait_of.call(value.participant_id, value.hostile_to_player)
 	if not _faces.has(value.participant_id):
 		_faces[value.participant_id] = portrait_of.call(value.participant_id, value.hostile_to_player)
 	return _faces[value.participant_id]

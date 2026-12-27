@@ -58,7 +58,6 @@ var _return_focus: WeakRef
 var _valid: Callable
 var _heading: PanelContainer
 var _captions: Array[Label] = []
-var _portrait_id: String
 var _portrait: Texture2D
 var _bar_rows: VBoxContainer
 var _bar_scroll: ScrollContainer
@@ -380,11 +379,9 @@ func refresh_card_type() -> void:
 		label.add_theme_font_size_override("font_size", HudArt.Book.fitted(tr(label.text), 60, GameTheme.BODY_SIZE))
 
 
-func show_portrait(gender: String) -> void:
-	var id := PersonPortraits.player_id(gender)
-	if _portrait_id != id:
-		_portrait_id = id
-		_portrait = PersonPortraits.bust(id)
+func show_portrait(picture: Texture2D) -> void:
+	if _portrait != picture:
+		_portrait = picture
 		_heading.queue_redraw()
 
 

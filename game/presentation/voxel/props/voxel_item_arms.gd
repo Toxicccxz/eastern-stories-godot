@@ -9,6 +9,11 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const STEEL := "c9d1d6:gloss"
 var s: Shapes
 var root: Node3D
+## In the hand, a lash uncoils under the fight's poses. The shape also gives the
+## hand and (for a curved or reversed weapon) the point in the model's space.
+var in_hand: bool = false
+var grip_at := Vector3.ZERO
+var tip_at := Vector3.INF
 
 
 func draw(shapes: Shapes, parent: Node3D, data: Dictionary) -> bool:
@@ -84,7 +89,8 @@ func _t(at: Vector3, size: Vector3, hex: String, angles: Vector3) -> void:
 
 ## A grip from `bottom` up `length`, wrapped in bands, with a pommel under it.
 func _grip(bottom: float, length: float, thick: float, grip: String, wrap: String, pommel: String) -> void:
-	_b(Vector3(0, bottom + length / 2, 0), Vector3(thick, length, thick), grip)
+	grip_at = Vector3(0, bottom + length / 2, 0)
+	_b(grip_at, Vector3(thick, length, thick), grip)
 	var bands: int = maxi(2, roundi(length / 0.06))
 	for i: int in bands:
 		_b(Vector3(0, bottom + (i + 0.5) * length / bands, 0), Vector3(thick + 0.012, 0.014, thick + 0.012), wrap)
@@ -168,7 +174,9 @@ func _saber(data: Dictionary) -> void:
 	if data.get("broken", false):
 		_snapped(Vector3(curve * 0.25, start + reach, 0), width, blade)
 	else:
-		_t(Vector3(curve + width * 0.15, length / 2 - 0.01, 0), Vector3(width * 0.5, 0.05, 0.02), blade, Vector3(0, 0, -0.6))
+		var point := Vector3(curve + width * 0.15, length / 2 - 0.01, 0)
+		_t(point, Vector3(width * 0.5, 0.05, 0.02), blade, Vector3(0, 0, -0.6))
+		tip_at = point + Vector3(0, 0.025, 0).rotated(Vector3.BACK, -0.6)
 	if data.has("notch"):
 		_b(Vector3(-width / 2 + 0.02, start + reach * 0.6, 0), Vector3(0.03, 0.05, 0.03), String(data["notch"]))
 	if data.has("tassel"):
@@ -194,11 +202,13 @@ func _dagger(data: Dictionary) -> void:
 ## 菜刀: a broad square blade straight off a short wooden handle, no guard.
 func _cleaver(data: Dictionary) -> void:
 	var blade: String = _c(data, "blade", "a9b0b3:gloss")
-	_b(Vector3(0, -0.24, 0), Vector3(0.07, 0.36, 0.06), _c(data, "grip", "7a5634"))
+	grip_at = Vector3(0, -0.24, 0)
+	_b(grip_at, Vector3(0.07, 0.36, 0.06), _c(data, "grip", "7a5634"))
 	_b(Vector3(0, -0.05, 0), Vector3(0.08, 0.04, 0.07), _c(data, "band", "4b3a2c"))
 	_b(Vector3(0.06, 0.2, 0), Vector3(0.3, 0.46, 0.025), blade)
 	_b(Vector3(-0.08, 0.2, 0), Vector3(0.03, 0.46, 0.04), _c(data, "back", "6f777b:gloss"))
 	_b(Vector3(0.2, 0.2, 0.0), Vector3(0.02, 0.44, 0.02), _c(data, "edge", "dfe5e8:gloss"))
+	tip_at = Vector3(0.2, 0.42, 0)
 	if data.has("hole"):
 		_b(Vector3(0.12, 0.38, 0), Vector3(0.05, 0.05, 0.03), String(data["hole"]))
 
@@ -206,10 +216,13 @@ func _cleaver(data: Dictionary) -> void:
 ## 斧: a haft with a head near the top, one bit or two.
 func _axe(data: Dictionary) -> void:
 	var length: float = _f(data, "length", 0.9)
+	grip_at.y = -length * 0.32
 	var haft: String = _c(data, "haft", "7a5634")
 	_b(Vector3(0, 0, 0), Vector3(0.05, length, 0.05), haft)
 	_b(Vector3(0, -length / 2 + 0.03, 0), Vector3(0.065, 0.06, 0.065), _c(data, "cap", "4b3a2c"))
 	var top: float = length / 2 - 0.12
+	# The blow lands at the far corner of the cutting edge, not the end of the haft.
+	tip_at = Vector3(0.23, top + 0.13, 0)
 	var head: String = _c(data, "head", "8f979b:gloss")
 	var edge: String = _c(data, "edge", "d4dadd:gloss")
 	_b(Vector3(0, top, 0), Vector3(0.1, 0.16, 0.08), head)
@@ -226,6 +239,7 @@ func _axe(data: Dictionary) -> void:
 ## 锤 and 槌: a haft and a heavy head, round (two crossed blocks), eight-sided or square.
 func _hammer(data: Dictionary) -> void:
 	var length: float = _f(data, "length", 0.9)
+	grip_at.y = -length * 0.32
 	var size: float = _f(data, "size", 0.24)
 	var head: String = _c(data, "head", "6f777b:gloss")
 	_b(Vector3(0, -0.08, 0), Vector3(0.05, length - 0.16, 0.05), _c(data, "haft", "6b4a2e"))
@@ -251,6 +265,7 @@ func _hammer(data: Dictionary) -> void:
 ## vajra's prongs or a dragon knob on top.
 func _staff(data: Dictionary) -> void:
 	var length: float = _f(data, "length", 1.0)
+	grip_at.y = -length * 0.15
 	var shaft: String = _c(data, "shaft", "8a6a3e")
 	var cap: String = _c(data, "cap", "a88447")
 	var thick: float = _f(data, "thick", 0.05)
@@ -280,6 +295,7 @@ func _staff(data: Dictionary) -> void:
 ## 叉: a pole with a crossbar and its prongs.
 func _fork(data: Dictionary) -> void:
 	var length: float = _f(data, "length", 1.0)
+	grip_at.y = -length * 0.18
 	var metal: String = _c(data, "head", "9aa2a6:gloss")
 	_b(Vector3(0, -0.06, 0), Vector3(0.05, length - 0.12, 0.05), _c(data, "shaft", "7a5634"))
 	var prongs: int = int(data.get("prongs", 5))
@@ -299,20 +315,30 @@ func _whip(data: Dictionary) -> void:
 	var handle: String = _c(data, "handle", "4a3426")
 	match String(data.get("style", "soft")):
 		"segmented":
-			_b(Vector3(0, -0.4, 0), Vector3(0.05, 0.2, 0.05), handle)
+			grip_at = Vector3(0, -0.4, 0)
+			_b(grip_at, Vector3(0.05, 0.2, 0.05), handle)
+			if in_hand:
+				return
 			for i: int in 8:
 				_b(Vector3(0, -0.27 + i * 0.09, 0), Vector3(0.06 - i * 0.003, 0.07, 0.06 - i * 0.003), colour)
 		"tail":
+			grip_at.y = -0.35
 			for i: int in 7:
 				var w: float = 0.11 - i * 0.012
 				_b(Vector3(sin(i * 0.5) * 0.03, -0.35 + i * 0.09, 0), Vector3(w, 0.1, w), colour)
+				if in_hand and i == 1:
+					return
 			for i: int in 5:
 				_t(Vector3((i - 2) * 0.02, 0.32, 0), Vector3(0.025, 0.2, 0.025), _c(data, "tuft", "2e2119"), Vector3(0, 0, (i - 2) * 0.2))
 		_:
 			# The handle stands up out of the coiled lash: three loops, each a little smaller.
-			_b(Vector3(0, 0.16, 0), Vector3(0.055, 0.4, 0.055), handle)
+			grip_at = Vector3(0, 0.16, 0)
+			_b(grip_at, Vector3(0.055, 0.4, 0.055), handle)
 			_b(Vector3(0, 0.37, 0), Vector3(0.07, 0.04, 0.07), _c(data, "cap", "a88447"))
 			_b(Vector3(0, -0.05, 0), Vector3(0.07, 0.05, 0.07), _c(data, "cap", "a88447"))
+			if in_hand:
+				tip_at = Vector3(0, -0.075, 0)
+				return
 			for i: int in 54:
 				var a: float = i * TAU / 18
 				var r: float = 0.3 - i * 0.003
@@ -322,8 +348,12 @@ func _whip(data: Dictionary) -> void:
 
 ## 拂尘: a short handle and a fall of white hair.
 func _whisk(data: Dictionary) -> void:
-	_b(Vector3(0, 0.2, 0), Vector3(0.04, 0.5, 0.04), _c(data, "handle", "8a5a35"))
+	grip_at = Vector3(0, 0.2, 0)
+	_b(grip_at, Vector3(0.04, 0.5, 0.04), _c(data, "handle", "8a5a35"))
 	_b(Vector3(0, -0.06, 0), Vector3(0.07, 0.05, 0.07), _c(data, "cap", "a88447"))
+	if in_hand:
+		tip_at = Vector3(0, -0.085, 0)
+		return
 	var hair: String = _c(data, "hair", "eee8dc")
 	for i: int in 9:
 		var a: float = i * TAU / 9
@@ -348,7 +378,9 @@ func _brush(data: Dictionary) -> void:
 
 ## 扫把: a long handle and a fan of bristles.
 func _broom(data: Dictionary) -> void:
-	_b(Vector3(0, 0.12, 0), Vector3(0.04, 0.76, 0.04), _c(data, "handle", "b39257"))
+	grip_at = Vector3(0, 0.12, 0)
+	tip_at = Vector3(0, -0.51, 0)
+	_b(grip_at, Vector3(0.04, 0.76, 0.04), _c(data, "handle", "b39257"))
 	var bristle: String = _c(data, "bristle", "c9a95e")
 	for i: int in 7:
 		_t(Vector3((i - 3) * 0.035, -0.36, 0), Vector3(0.03, 0.3, 0.05), bristle, Vector3(0, 0, (i - 3) * 0.1))
@@ -364,7 +396,8 @@ func _fan(data: Dictionary) -> void:
 		var dir := Vector3(sin(a), cos(a), 0)
 		_t(dir * 0.32 + Vector3(0, -0.25, 0), Vector3(0.11, 0.34, 0.012), leaf if i % 2 == 0 else _c(data, "leaf2", leaf), Vector3(0, 0, -a))
 		_t(dir * 0.24 + Vector3(0, -0.25, 0.01), Vector3(0.016 if i in [0, 10] else 0.01, 0.48, 0.012), rib, Vector3(0, 0, -a))
-	_b(Vector3(0, -0.26, 0.012), Vector3(0.05, 0.05, 0.03), _c(data, "pin", "a88447"))
+	grip_at = Vector3(0, -0.26, 0.012)
+	_b(grip_at, Vector3(0.05, 0.05, 0.03), _c(data, "pin", "a88447"))
 	if data.has("tassel"):
 		_tassel(Vector3(0, -0.33, 0.01), String(data["tassel"]))
 
@@ -374,6 +407,7 @@ func _scissors(data: Dictionary) -> void:
 	var blade: String = _c(data, "blade", STEEL)
 	var handle: String = _c(data, "handle", "3d3530")
 	var long_arms: bool = String(data.get("style", "loops")) == "long"
+	grip_at.y = -0.25 if long_arms else -0.2
 	for side: float in [-1.0, 1.0]:
 		_t(Vector3(side * 0.04, 0.2, side * 0.01), Vector3(0.05, 0.5, 0.015), blade, Vector3(0, 0, side * 0.16))
 		if long_arms:
@@ -387,6 +421,7 @@ func _scissors(data: Dictionary) -> void:
 
 ## 尺: a long flat strip with its marks.
 func _ruler(data: Dictionary) -> void:
+	grip_at.y = -0.36
 	_b(Vector3.ZERO, Vector3(0.09, 1.0, 0.02), _c(data, "wood", "c9a35e"))
 	for i: int in 20:
 		_b(Vector3(-0.03 + (0.015 if i % 5 == 0 else 0.0), -0.475 + i * 0.05, 0.011), Vector3(0.03 if i % 5 == 0 else 0.018, 0.008, 0.004), _c(data, "marks", "3a2618"))
@@ -487,18 +522,22 @@ func _meat(data: Dictionary) -> void:
 	var bone: String = _c(data, "bone", "ece2c8")
 	match String(data.get("style", "drumstick")):
 		"leg":
+			grip_at.y = -0.38
 			_b(Vector3(0, 0.12, 0), Vector3(0.36, 0.46, 0.3), meat)
 			_b(Vector3(0, 0.18, 0), Vector3(0.3, 0.32, 0.34), crust)
 			_b(Vector3(0, -0.2, 0), Vector3(0.24, 0.2, 0.22), meat)
 			_b(Vector3(0, -0.38, 0), Vector3(0.08, 0.2, 0.08), bone)
 			_b(Vector3(0, -0.48, 0), Vector3(0.14, 0.06, 0.12), bone)
 		"roast":
+			grip_at = Vector3(0.36, -0.05, 0)
+			tip_at = Vector3(-0.31, -0.05, 0)
 			_b(Vector3(0, -0.05, 0), Vector3(0.62, 0.3, 0.42), meat)
 			_b(Vector3(0, 0.06, 0), Vector3(0.58, 0.12, 0.38), crust)
 			for i: int in 3:
 				_b(Vector3(-0.18 + i * 0.18, 0.13, 0), Vector3(0.04, 0.03, 0.4), _c(data, "score", "3e1d0c"))
 			_b(Vector3(0.36, -0.05, 0), Vector3(0.12, 0.08, 0.08), bone)
 		_:
+			grip_at.y = -0.22
 			_b(Vector3(0, 0.12, 0), Vector3(0.3, 0.38, 0.28), meat)
 			_t(Vector3(0, 0.16, 0), Vector3(0.26, 0.3, 0.3), crust, Vector3(0, PI / 4, 0))
 			_b(Vector3(0, -0.2, 0), Vector3(0.07, 0.3, 0.07), bone)

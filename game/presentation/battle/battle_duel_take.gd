@@ -213,6 +213,15 @@ static func cut_of(person: Person, template: StringName, words: String = "") -> 
 
 ## How `person` stops the blow `p_cut` of `striker`.
 static func parry_of(person: Person, striker: Person, p_cut: Dictionary) -> Dictionary:
+	var cover := person.off_guard()
+	if cover != &"":
+		# The knees and torso still answer the incoming cut's height. The
+		# second edge or shield catches it instead of a bare hand or wrist.
+		var height := "low" if p_cut.get("with") == "foot" else String(p_cut.get("height", "mid"))
+		var parry_key := "blade_" + height if height in ["high", "low"] else "blade_mid"
+		var guard: Dictionary = _block("parries")[parry_key].duplicate()
+		guard["with"] = cover
+		return guard
 	var ways: Dictionary = arms(person.fights_with()).get("parries", {})
 	var by: String = String(p_cut.get("with", "blade"))
 	if by == "blade" and bool(arms(striker.fights_with()).get("short", false)):
@@ -247,7 +256,10 @@ static func wound(id: StringName, person: Person, home: Vector3, direction: Vect
 	part.id = id
 	part.take_up(person, minf(STRAIGHTENED, seconds))
 	part.add(0.0, _now(person), person.position)
-	part.add(seconds*0.75, _pose(String(cut_of(person, BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard"))), person.position.move_toward(home - direction*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
+	var wind := _pose(String(cut_of(person, BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard")))
+	if person.off_guard() != &"":
+		wind = wind.supported(-1.0)
+	part.add(seconds*0.75, wind, person.position.move_toward(home - direction*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
 	part.hold(seconds)
 	return part
 
@@ -272,6 +284,10 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	if is_parry:
 		meet = _pose(String(take.cut.get("caught" if take.caught else "met", take.cut.get("meet", "guard"))))
 	var through: VoxelFightPose = _pose(String(take.cut.get("through", "guard")))
+	if striker.off_guard() != &"":
+		wind = wind.supported(-1.0)
+		meet = meet.supported(1.0)
+		through = through.supported(0.85)
 	var side := Vector3(-direction.z, 0.0, direction.x)
 	var mine := Part.new()
 	mine.take_up(striker, STRAIGHTENED*scale)
@@ -297,6 +313,8 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	var pressed: bool = is_parry and float(tempo.get("press", 0.0)) > 0.0 and take.cut.has("press")
 	var sunk: VoxelFightPose = take._answering("sunk", "parry_sunk")
 	var leans: VoxelFightPose = _pose(String(take.cut.get("press_caught" if take.caught else "press", take.cut.get("press", "press"))))
+	if pressed and striker.off_guard() != &"":
+		leans = leans.supported(0.65)
 	var under: Vector3 = met_at + aside + direction*(-0.12 if take.with == &"lash" else 0.14)
 	var over_it: Vector3 = there
 	if pressed:
@@ -417,6 +435,8 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 ## A pose of its own parry, on the hand it parried with.
 func _answering(key: String, otherwise: String) -> VoxelFightPose:
 	var pose: VoxelFightPose = _pose(String(parry.get(key, otherwise)))
+	if parried_with in [&"shield", &"second"]:
+		return pose.supported(0.0, 1.0 if key == "sunk" else 0.55 if key == "throw" else 0.2)
 	return pose.swapped() if mirrored else pose
 
 
@@ -431,7 +451,9 @@ func _choose(striker: Person, struck: Person, is_parry: bool) -> VoxelFightPose:
 		parry = parry_of(struck, striker, cut)
 		parried_with = StringName(String(parry.get("with", "blade")))
 		parried = _pose(String(parry.get("pose", "parry_mid")))
-		rings = rings and parried_with == &"blade"
+		if parried_with in [&"shield", &"second"]:
+			parried = parried.supported(0.0, 1.0)
+		rings = rings and parried_with in [&"blade", &"second"]
 		if parry.has("aside") and (striker.leads() != struck.leads() or not struck.off_hand_free()):
 			# Turned aside with the hand on that side, whichever hand it leads with itself (or the one with
 			# nothing in it).

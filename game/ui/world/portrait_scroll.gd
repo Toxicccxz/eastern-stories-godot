@@ -6,8 +6,8 @@ extends Control
 ## drawn on the picture's own pixel grid and the picture shown at a whole multiple of its pixels,
 ## so every pixel stays square. What one has seen through is struck on the paper as small seals
 ## up its left edge, over the seal of what one is: the longer one plays, the more of them. Once
-## it hangs, a light crosses the paper once; afterwards only the tassels sway and a few petals
-## drift over the paper. Presentation only.
+## it hangs, a light crosses the paper once; the figure breathes, the tassels sway and a few
+## petals drift over the paper. Presentation only.
 
 const ROD: float = 12.0
 const TOP: float = 12.0
@@ -27,7 +27,7 @@ const SILK := Color("95602f")
 const SILK_LIGHT := Color("b8844a")
 const PETAL := Color("cf8a63")
 
-var picture: Texture2D
+var figure_art := PlayerPortrait.new()
 ## How far the scroll has been let down as the page opens (0 rolled up .. 1 hanging; a little
 ## over 1 as it bounces).
 var unrolled: float = 1.0
@@ -70,6 +70,7 @@ func _init() -> void:
 	_sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sheet.draw.connect(_draw_sheet)
 	add_child(_sheet)
+	_sheet.add_child(figure_art)
 	_live = Control.new()
 	_live.name = "Live"
 	_live.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,12 +81,6 @@ func _init() -> void:
 	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_front.draw.connect(_draw_front)
 	add_child(_front)
-
-
-func show_portrait(texture: Texture2D) -> void:
-	if texture != picture:
-		picture = texture
-		queue_redraw()
 
 
 ## The newest of what one has seen through (`kinds` oldest first), as seals on the paper.
@@ -120,11 +115,14 @@ func _foot() -> float:
 ## A picture pixel in this control's units (the painting's grid), and the picture's rect.
 func _picture_rect() -> Rect2:
 	var sheet: Rect2 = paper()
-	if picture == null:
+	if figure_art.texture == null:
 		return Rect2(sheet.position, Vector2.ZERO)
 	var scale_now: float = maxf(1.0, get_viewport().get_stretch_transform().get_scale().x) if is_inside_tree() else 1.0
-	var shown: Vector2 = PersonPortraits.fitted(Vector2i(picture.get_size()), (sheet.size - Vector2(8, 4)) * scale_now, scale_now)
-	return Rect2(Vector2(roundf(sheet.position.x + (sheet.size.x - shown.x) * 0.5), sheet.end.y - 2.0 - shown.y), shown)
+	var shown: Vector2 = PersonPortraits.fitted(PersonPortraits.FULL_SIZE, (sheet.size - Vector2(8, 4)) * scale_now, scale_now)
+	# Leave the sword tip and the leading foot clear of the rank seal when there is room.
+	var space: float = sheet.size.x - shown.x
+	var left: float = maxf(space * 0.5, minf(corner.x + 5.0, space - 3.0))
+	return Rect2(Vector2(roundf(sheet.position.x + left), sheet.end.y - 2.0 - shown.y), shown)
 
 
 func _process(delta: float) -> void:
@@ -147,9 +145,12 @@ func _process(delta: float) -> void:
 	_front.size = size
 	# The silk and the paper are some thousands of small rects: drawn again only when what they
 	# show changes (the roller coming down only cuts them off).
-	var painted: Array = [silk, _picture_rect(), picture, seals, struck, corner]
+	var shown: Rect2 = _picture_rect()
+	var painted: Array = [silk, shown]
 	if painted != _painted:
 		_painted = painted
+		figure_art.position = shown.position - silk.position
+		figure_art.size = shown.size
 		_sheet.queue_redraw()
 	var hung: float = _foot()
 	if not is_equal_approx(hung, _hung):
@@ -215,15 +216,13 @@ func _draw_sheet() -> void:
 	for index: int in 60:
 		var grain := Vector2(sheet.position.x + fposmod(_noise[index] * 7.31 + float(index) * 0.137, 1.0) * sheet.size.x, sheet.position.y + fposmod(_noise[(index + 31) % _noise.size()] * 5.17 + float(index) * 0.291, 1.0) * sheet.size.y)
 		_sheet.draw_rect(Rect2(grain, Vector2(unit, unit)), Color(1, 1, 1, 0.1) if index % 2 == 0 else Color(UiPalette.PAPER_SIDE, 0.16))
-	if picture != null and shown.size.x > 0.0:
-		_sheet.draw_texture_rect(picture, shown, false)
-	_paint_seals(sheet)
 
 
 ## Over the paper: the petals and the one light.
 func _draw_live() -> void:
 	var sheet := Rect2(paper().position - _silk().position, paper().size)
 	var unit: float = maxf(1.0, _picture_rect().size.x / float(maxi(1, PersonPortraits.FULL_SIZE.x)))
+	_paint_seals(sheet)
 	_paint_petals(sheet, unit)
 	_paint_sheen(sheet)
 
@@ -242,9 +241,9 @@ func _paint_seals(sheet: Rect2) -> void:
 			continue
 		var askew: float = (_noise[20 + index] - 0.5) * 0.14
 		var at := Vector2(x + (_noise[30 + index] - 0.5) * 4.0, y - float(index) * step)
-		_sheet.draw_set_transform(at, askew, Vector2.ONE * lerpf(1.7, 1.0, came))
-		DeedTrail.draw_seal(_sheet, seals[index], Vector2.ZERO, minf(SEAL_HALF, step * 0.38), came * 0.92)
-		_sheet.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_live.draw_set_transform(at, askew, Vector2.ONE * lerpf(1.7, 1.0, came))
+		DeedTrail.draw_seal(_live, seals[index], Vector2.ZERO, minf(SEAL_HALF, step * 0.38), came * 0.92)
+		_live.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Two canes behind the sitter. Work in paper coordinates, letting the longer
