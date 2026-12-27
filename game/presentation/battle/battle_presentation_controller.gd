@@ -365,7 +365,7 @@ func _tell_lines(delta: float) -> void:
 			if pause > 0.0:
 				_line_wait += pause
 				if next.tag == CombatMoveTags.HEAVY:
-					scene_show.windup(next.actor_id)
+					scene_show.windup(next.actor_id, next.way)
 				if _line_wait > 0.0:
 					break
 		var line: BattleNarrationLine = _line_queue.pop_front()
@@ -493,7 +493,7 @@ func _show_line(line: BattleNarrationLine) -> void:
 		else:
 			move_titles.show_title(_voxel_view(), line, line.special_title if line.is_special else line.move, line.is_special, mine)
 	scene_show.play_line(line, fatal)
-	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine, scene_show.rings(line)), BattleSounds.priority_of(line, fatal, _projection.player_id))
 	# 打斗动作: heard as the blow lands, not as it sets off.
 	scene_show.at_landing(heard)
 
@@ -1315,6 +1315,8 @@ func _start_opening() -> void:
 	var map := _active_map()
 	var sides: Array = _fighters(map)
 	opening.open(_voxel_view(), map, sides[0], _projection.player_id, sides[1], _projection.mode, _stage_band(), _slide_parts(), _projection.turns_offered and not _projection.manual)
+	# 打斗动作: the places are known now: two alone with short weapons stand nearer than them.
+	_present_participants()
 	_present_versus()
 
 

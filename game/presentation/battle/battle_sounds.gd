@@ -57,6 +57,8 @@ const WHOOSH_QUICK_PITCH: float = 1.3
 const WHOOSH_HEAVY_PITCH: float = 0.75
 ## The ration, in dB: a plain hit under a 克 hit, a 被克 hit under that; the drum louder on
 ## a felling blow; the clap of a beat won after the first, quieter.
+const SOFT_PARRY_PITCH: float = 1.35
+const SOFT_PARRY_DB: float = -4.0
 const PLAIN_HIT_DB: float = -2.0
 const COUNTERED_HIT_DB: float = -6.0
 const DRUM_DB: float = -2.0
@@ -205,7 +207,8 @@ static func cue(kind: StringName, pitch: float = 1.0, db: float = 0.0) -> void:
 ## only when it fells), its miss quieter, no weapon's layer. The player's own: the weapon's layer
 ## (battle_stage.json moves) over a hit and, quieter, over a parry; a whip's or a thrown
 ## weapon's miss at its own pitch.
-static func for_line(line: BattleNarrationLine, fatal: bool, first_earned: bool, mine_too: bool = true) -> Array[Array]:
+## `rings` false: a parry with no steel or wood on one side of it (a bare hand, a lash) is a dull knock.
+static func for_line(line: BattleNarrationLine, fatal: bool, first_earned: bool, mine_too: bool = true, rings: bool = true) -> Array[Array]:
 	var cues: Array[Array] = []
 	if line.cue == BattleNarrationLine.CUE_EARNED:
 		cues.append([CLAPPER, EARNED_PITCH, EARNED_FIRST_DB if first_earned else EARNED_AGAIN_DB])
@@ -218,6 +221,9 @@ static func for_line(line: BattleNarrationLine, fatal: bool, first_earned: bool,
 			var pitch: float = float(arms["miss_pitch"]) if arms.has("miss_pitch") and mine_too else whoosh_pitch(line.tag)
 			cues.append([WHOOSH, pitch, 0.0 if mine_too else OTHERS_MISS_DB])
 		CombatAttackResult.Outcome.PARRY:
+			if not rings:
+				cues.append([THUD, SOFT_PARRY_PITCH, SOFT_PARRY_DB])
+				return cues
 			cues.append([CLANG, 1.0, 0.0])
 			var parry_layer: Array = layer_of(line)
 			if mine_too and not parry_layer.is_empty():

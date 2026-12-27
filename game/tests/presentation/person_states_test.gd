@@ -222,7 +222,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	state.conditions.add_or_replace_duration(ConditionIds.BANDAGED, 30)
 	await tree.create_timer(0.6).timeout
 	var worn: States = model.get_node_or_null(^"States") as States
-	check(worn != null and worn.shown.size() == 1 and worn.shown[0][0] == "band" and worn.body == model.torso, "bandaged: the cloth on the figure (%s)" % [worn.shown if worn != null else []])
+	check(worn != null and worn.shown.size() == 1 and worn.shown[0][0] == "band" and worn.body == model.neck, "bandaged: the cloth on the figure (%s)" % [worn.shown if worn != null else []])
 	check(worn != null and worn.height > 0.6 and worn.height < 1.2, "a person's marks go by its own height (%.2f)" % (worn.height if worn != null else -1.0))
 	# Every figure of the map: its kind's height beside a person, its own scale not counted twice.
 	var heights_fine: int = 0

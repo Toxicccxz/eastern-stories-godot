@@ -26,7 +26,21 @@ var foot_lead := Vector3(-0.17, 0, 0)
 var foot_off := Vector3(0.17, 0, 0)
 var heel_lead: float = 0.0
 var heel_off: float = 0.0
+## The head: how surely it keeps facing the other over a turned body (0..1), and its own nod (down) and
+## turn (radians).
+var look: float = 1.0
+var head := Vector2.ZERO
+## The other hand on the shaft of what the leading one holds (0 not .. 1), `pin_at` along it from there.
+var pin: float = 0.0
+var pin_at: float = 0.0
+## A whip's lash: where its end is (the figure's space, units; the ground at 0), and which way it bends
+## before that end.
+var lash := Vector3(-0.3, 0.05, 0.75)
+var lash_bow := Vector3(0, 0.1, -0.3)
+## How far the lash trails straight from its handle instead (1: an older motion's angles).
+var lash_trails: float = 0.0
 
+const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow", &"lash_trails"]
 const DATA_PATH: String = "res://data/common/fight_poses.json"
 static var _data: Dictionary = {}
 static var _named: Dictionary[StringName, VoxelFightPose] = {}
@@ -65,6 +79,13 @@ static func _read(entry: Dictionary) -> VoxelFightPose:
 	var heels: Array = entry.get("heels", [0.0, 0.0])
 	pose.heel_lead = heels[0]
 	pose.heel_off = heels[1]
+	pose.look = entry.get("look", 1.0)
+	var nod: Array = entry.get("head", [0.0, 0.0])
+	pose.head = Vector2(nod[0], nod[1])
+	pose.pin = 1.0 if entry.has("both") else 0.0
+	pose.pin_at = entry.get("both", 0.0)
+	pose.lash = _place(entry, "lash", pose.lash)
+	pose.lash_bow = _place(entry, "lash_bow", pose.lash_bow)
 	return pose
 
 
@@ -81,6 +102,46 @@ static func along(way: Vector3, across: Vector3) -> Quaternion:
 		x = Vector3.UP.cross(z)
 	x = x.normalized()
 	return Basis(x, z.cross(x), z).get_rotation_quaternion()
+
+
+## The same stance with the hands' and the feet's parts changed over: one that leads with the other hand
+## stands in it as this one does.
+func swapped() -> VoxelFightPose:
+	var over := Vector3(-1, 1, 1)
+	var pose: VoxelFightPose = copy()
+	pose.lead = off*over
+	pose.off = lead*over
+	pose.lead_elbow = off_elbow*over
+	pose.off_elbow = lead_elbow*over
+	pose.turn = -turn
+	pose.side = -side
+	pose.hip = hip*over
+	pose.foot_lead = foot_off*over
+	pose.foot_off = foot_lead*over
+	pose.heel_lead = heel_off
+	pose.heel_off = heel_lead
+	pose.head = Vector2(head.x, -head.y)
+	return pose
+
+
+## This stance with what the hands do in `other`.
+func holding_as(other: VoxelFightPose) -> VoxelFightPose:
+	var pose: VoxelFightPose = copy()
+	pose.lead = other.lead
+	pose.off = other.off
+	pose.lead_elbow = other.lead_elbow
+	pose.off_elbow = other.off_elbow
+	pose.blade = other.blade
+	pose.pin = other.pin
+	pose.pin_at = other.pin_at
+	return pose
+
+
+func copy() -> VoxelFightPose:
+	var pose := VoxelFightPose.new()
+	for property: StringName in FIELDS:
+		pose.set(property, get(property))
+	return pose
 
 
 ## `share` of the way from `a` to `b`: the hands on an arc about their shoulders.
@@ -103,6 +164,13 @@ static func mix(a: VoxelFightPose, b: VoxelFightPose, share: float) -> VoxelFigh
 	pose.foot_off = a.foot_off.lerp(b.foot_off, share)
 	pose.heel_lead = lerpf(a.heel_lead, b.heel_lead, share)
 	pose.heel_off = lerpf(a.heel_off, b.heel_off, share)
+	pose.look = lerpf(a.look, b.look, share)
+	pose.head = a.head.lerp(b.head, share)
+	pose.pin = lerpf(a.pin, b.pin, share)
+	pose.pin_at = b.pin_at if a.pin == 0.0 else a.pin_at if b.pin == 0.0 else lerpf(a.pin_at, b.pin_at, share)
+	pose.lash = a.lash.lerp(b.lash, share)
+	pose.lash_bow = a.lash_bow.lerp(b.lash_bow, share)
+	pose.lash_trails = lerpf(a.lash_trails, b.lash_trails, share)
 	return pose
 
 

@@ -92,6 +92,10 @@ var weapon_skill: StringName:
 var _damage_type: String = ""
 var damage_type: String:
 	get: return _damage_type
+## 打斗动作: the move's own text as ES2 has it, untranslated: which way the blow is struck (拳, 掌, 踢).
+var _way: String = ""
+var way: String:
+	get: return _way
 
 
 ## 战斗运功: the art of the exert or spell this line tells (&"" none), whom it is aimed at, and
@@ -135,6 +139,12 @@ func with_ring(p_tag: StringName, p_ring: int) -> BattleNarrationLine:
 func with_arms(p_weapon_skill: StringName, p_damage_type: String) -> BattleNarrationLine:
 	_weapon_skill = p_weapon_skill
 	_damage_type = p_damage_type
+	return self
+
+
+## The move's own text, untranslated (the narrator, once).
+func with_way(text_of_move: String) -> BattleNarrationLine:
+	_way = text_of_move
 	return self
 
 

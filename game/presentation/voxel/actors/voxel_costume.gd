@@ -8,6 +8,8 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SEGMENTS: int = 11
 
 var tray: Node3D
+## The face and the hair: they turn with the head (VoxelPerson.neck), about the costume's own origin.
+var crown: Node3D
 var _ribbon: MultiMesh
 var _lift: float = 0.0
 
@@ -15,6 +17,9 @@ var _lift: float = 0.0
 func dress(card: Dictionary, coat: String, body: Vector3, head: float) -> void:
 	# The body already casts this silhouette. A held tray keeps its own shadow.
 	set_meta("no_shadow", true)
+	crown = Node3D.new()
+	crown.set_meta("no_shadow", true)
+	add_child(crown)
 	var s := Shapes.new()
 	s.frame = Transform3D(Basis.from_scale(body), Vector3.DOWN*1.2*body.y)
 	_clothes(s, card, Color(coat))
@@ -82,37 +87,37 @@ func _hair(s: Shapes, card: Dictionary, head: float) -> void:
 	var tie: String = card.get("hair_tie", card.get("accent", "b5573f"))
 	var skin: String = card.get("skin", "d7a36c")
 	# Break the long square fringe at the eyes. Keep the lids exposed to blink.
-	s.box(self, Vector3(0, 1.477, 0.233), Vector3(0.326, 0.105, 0.015), skin)
+	s.box(crown, Vector3(0, 1.477, 0.233), Vector3(0.326, 0.105, 0.015), skin)
 	if card.get("beard", "none") == "none":
 		var lips: String = Color(skin).darkened(0.36).to_html(false)
-		s.box(self, Vector3(0, 1.291, 0.225), Vector3(0.073, 0.018, 0.021), lips)
+		s.box(crown, Vector3(0, 1.291, 0.225), Vector3(0.073, 0.018, 0.021), lips)
 		if card.has("serve"):
 			for side: float in [-1.0, 1.0]:
-				s.box(self, Vector3(0.05*side, 1.303, 0.225), Vector3(0.032, 0.024, 0.021), lips)
+				s.box(crown, Vector3(0.05*side, 1.303, 0.225), Vector3(0.032, 0.024, 0.021), lips)
 	for side: float in [-1.0, 1.0]:
-		s.box(self, Vector3(side*0.221, 1.393, 0.002), Vector3(0.06, 0.087, 0.09), skin)
-		s.tilted_box(self, Vector3(side*0.099, 1.504, 0.242), Vector3(0.087, 0.024, 0.026), hair.to_html(false), Vector3(0, 0, -side*0.14))
+		s.box(crown, Vector3(side*0.221, 1.393, 0.002), Vector3(0.06, 0.087, 0.09), skin)
+		s.tilted_box(crown, Vector3(side*0.099, 1.504, 0.242), Vector3(0.087, 0.024, 0.026), hair.to_html(false), Vector3(0, 0, -side*0.14))
 		if style != "bald":
-			s.box(self, Vector3(side*0.214, 1.49, 0.105), Vector3(0.053, 0.193, 0.066), hair.to_html(false))
-			s.box(self, Vector3(side*0.208, 1.492, -0.117), Vector3(0.048, 0.173, 0.116), sheen)
+			s.box(crown, Vector3(side*0.214, 1.49, 0.105), Vector3(0.053, 0.193, 0.066), hair.to_html(false))
+			s.box(crown, Vector3(side*0.208, 1.492, -0.117), Vector3(0.048, 0.173, 0.116), sheen)
 		if style == "double_bun":
-			s.tilted_box(self, Vector3(side*0.264, 1.615, -0.084), Vector3(0.058, 0.213, 0.062), tie, Vector3(-0.48, 0, 0.27*side))
+			s.tilted_box(crown, Vector3(side*0.264, 1.615, -0.084), Vector3(0.058, 0.213, 0.062), tie, Vector3(-0.48, 0, 0.27*side))
 	if cap == "cloth_cap":
 		var fabric := Color(String(card.get("headwear_color", "2c2c30")))
-		s.box(self, Vector3(0, 1.786, -0.024), Vector3(0.378, 0.044, 0.338), fabric.lightened(0.13).to_html(false))
-		s.box(self, Vector3(0, 1.64, 0.223), Vector3(0.066, 0.063, 0.028), "d4ab67")
+		s.box(crown, Vector3(0, 1.786, -0.024), Vector3(0.378, 0.044, 0.338), fabric.lightened(0.13).to_html(false))
+		s.box(crown, Vector3(0, 1.64, 0.223), Vector3(0.066, 0.063, 0.028), "d4ab67")
 	elif cap == "none" and style != "bald":
-		s.box(self, Vector3(0, 1.669, -0.022), Vector3(0.411, 0.062, 0.358), sheen)
-		s.tilted_box(self, Vector3(-0.13, 1.639, 0.153), Vector3(0.143, 0.064, 0.178), hair.to_html(false), Vector3(0.25, 0.18, 0.0))
+		s.box(crown, Vector3(0, 1.669, -0.022), Vector3(0.411, 0.062, 0.358), sheen)
+		s.tilted_box(crown, Vector3(-0.13, 1.639, 0.153), Vector3(0.143, 0.064, 0.178), hair.to_html(false), Vector3(0.25, 0.18, 0.0))
 		if card.has("hair_tie") and style in ["topknot", "ponytail"]:
 			if style == "ponytail":
-				s.tilted_box(self, Vector3(0.041, 1.733, -0.191), Vector3(0.193, 0.176, 0.219), hair.to_html(false), Vector3(-0.15, 0, 0.22))
-				s.tilted_box(self, Vector3(0.043, 1.41, -0.33), Vector3(0.152, 0.534, 0.112), sheen, Vector3(0.24, 0, 0.22))
-				s.tilted_box(self, Vector3(0.102, 1.157, -0.413), Vector3(0.141, 0.241, 0.108), hair.to_html(false), Vector3(0.38, 0, 0.1))
+				s.tilted_box(crown, Vector3(0.041, 1.733, -0.191), Vector3(0.193, 0.176, 0.219), hair.to_html(false), Vector3(-0.15, 0, 0.22))
+				s.tilted_box(crown, Vector3(0.043, 1.41, -0.33), Vector3(0.152, 0.534, 0.112), sheen, Vector3(0.24, 0, 0.22))
+				s.tilted_box(crown, Vector3(0.102, 1.157, -0.413), Vector3(0.141, 0.241, 0.108), hair.to_html(false), Vector3(0.38, 0, 0.1))
 			else:
-				s.box(self, Vector3(0, 1.578, -0.019), Vector3(0.497, 0.061, 0.46), tie)
-				s.box(self, Vector3(0, 1.578, 0.223), Vector3(0.495, 0.061, 0.041), tie)
-			s.box(self, Vector3(-0.12, 1.61, -0.239), Vector3(0.127, 0.098, 0.083), tie)
+				s.box(crown, Vector3(0, 1.578, -0.019), Vector3(0.497, 0.061, 0.46), tie)
+				s.box(crown, Vector3(0, 1.578, 0.223), Vector3(0.495, 0.061, 0.041), tie)
+			s.box(crown, Vector3(-0.12, 1.61, -0.239), Vector3(0.127, 0.098, 0.083), tie)
 			_tie(s, head, Color(tie))
 
 
@@ -121,7 +126,7 @@ func _tie(s: Shapes, head: float, colour: Color) -> void:
 	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	strip.position = s.frame*Vector3(-0.111, 1.606, -0.243)
 	strip.scale = Vector3.ONE*head
-	add_child(strip)
+	crown.add_child(strip)
 	_ribbon = MultiMesh.new()
 	_ribbon.transform_format = MultiMesh.TRANSFORM_3D
 	_ribbon.mesh = s.cube

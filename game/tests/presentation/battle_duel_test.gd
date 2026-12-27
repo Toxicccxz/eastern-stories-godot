@@ -10,12 +10,16 @@ const YOU: StringName = &"you"
 const THIRD: StringName = &"third"
 const TAGS: Array[StringName] = [&"quick", &"heavy", &"feint", &"guard", &"plain"]
 const STEP: float = 1.0/60.0
+## Everything a figure fights with (VoxelPerson.fights_with()); those its look carries, by the look's prop.
+const KINDS: Array[String] = ["sword", "blade", "dagger", "axe", "hammer", "staff", "fork", "whip", "throwing", "hand", "own staff", "spear", "glaive", "own hammer", "own axe", "cleaver", "whisk", "fan", "sledge"]
+const OWN: Dictionary[String, String] = {"own staff": "staff", "spear": "spear", "glaive": "glaive", "own hammer": "hammer", "own axe": "axe", "cleaver": "cleaver", "whisk": "whisk", "fan": "fan", "sledge": "hammer"}
 
 var assertions: int = 0
 var failures: Array[String] = []
 var _root: Node3D
 var _view: WorldVoxelView
 var _show: BattleSceneShow
+var _made: Dictionary[String, Person] = {}
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
@@ -24,8 +28,11 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await tree.process_frame
 	_joints()
 	_exchanges()
+	_everything()
+	_bare_hands()
 	_between_blows()
 	_builds()
+	_put_down()
 	_bent()
 	await _when(tree)
 	await _wound(tree)
@@ -36,30 +43,61 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": assertions, "failures": failures}
 
 
-## Every weapon of the guards has a cut for each kind of move, every cut its poses, every kind its
-## times; no pose is misspelt (a name nothing has would show the guard).
+## Everything one fights with has a guard, a cut for each kind of move and a way to stop every kind of
+## blow; every cut and parry its poses, every kind of move its times; no name is misspelt (one nothing has
+## would show the guard), and none is left over.
 func _data() -> void:
 	var data: Dictionary = VoxelFightPose.data()
 	var poses: Dictionary = data.get("poses", {})
-	check(poses.size() >= 30 and poses.has("rest") and poses.has("guard"), "the poses are read (%d)" % poses.size())
+	check(poses.size() >= 150 and poses.has("rest") and poses.has("guard"), "the poses are read (%d)" % poses.size())
 	var used: Dictionary = {}
-	for name: String in ["rest", "press", "parry_sunk", "struck", "thrown_open", "stagger", "recoil", "open", "throw_off", "after_parry"]:
+	var cuts: Dictionary = {}
+	var parries: Dictionary = {}
+	for name: String in ["rest", "parry_sunk", "struck", "thrown_open", "stagger", "recoil", "open", "throw_off", "after_parry"]:
 		used[name] = true
-	for weapon: String in data["guards"]:
-		if weapon.begins_with("_"):
+	for kind: String in KINDS:
+		check(BattleDuelTake.knows("staff" if kind == "own staff" else kind), "%s: known" % kind)
+	for kind: String in data["arms"]:
+		if kind.begins_with("_"):
 			continue
-		check(Person.ARMS.has(weapon) and BattleDuelTake.knows(weapon), "%s: a weapon a hand can hold, with its cuts" % weapon)
-		used[String(data["guards"][weapon])] = true
+		check(KINDS.has(kind), "%s: something a figure can fight with" % kind)
+		var own: Dictionary = BattleDuelTake.arms(kind)
+		used[String(own.get("guard", "?"))] = true
+		for key: String in ["recoil", "open", "passed", "passed_close"]:
+			if own.has(key):
+				used[String(own[key])] = true
 		for tag: StringName in TAGS:
-			check(data["cuts"].has(data["moves"][weapon].get(String(tag), "")), "%s, %s: a cut" % [weapon, tag])
+			cuts[String(own["moves"].get(String(tag), "?"))] = true
+		for word: Array in own.get("contains", []):
+			cuts[String(word[1])] = true
+		for way: String in ["high", "mid"]:
+			check(own["parries"].has(way), "%s: parries a %s one" % [kind, way])
+		for way: String in own["parries"]:
+			parries[String(own["parries"][way])] = true
+	for cut: String in cuts:
+		check(data["cuts"].has(cut), "the cut %s is there" % cut)
 	for cut: String in data["cuts"]:
 		if cut.begins_with("_"):
 			continue
-		for key: String in ["wind", "meet", "met", "through", "parry", "dodge"]:
+		check(cuts.has(cut), "the cut %s is used" % cut)
+		for key: String in ["wind", "meet", "through", "dodge"]:
 			used[String(data["cuts"][cut].get(key, "?"))] = true
-		for key: String in ["reach", "parried"]:
-			var at: float = data["cuts"][cut].get(key, -1.0)
-			check(at > 0.0 and at <= 1.0, "%s: %s on the blade (%.2f)" % [cut, key, at])
+		for key: String in ["met", "caught", "press", "press_caught"]:
+			if data["cuts"][cut].has(key):
+				used[String(data["cuts"][cut][key])] = true
+		if String(data["cuts"][cut].get("with", "blade")) == "blade":
+			check(data["cuts"][cut].has("caught"), "%s: how it looks held by the wrist" % cut)
+			for key: String in ["reach", "parried"]:
+				var at: float = data["cuts"][cut].get(key, -1.0)
+				check(at > 0.0 and at <= 1.0, "%s: %s on the blade (%.2f)" % [cut, key, at])
+	for parry: String in parries:
+		check(data["parries"].has(parry), "the parry %s is there" % parry)
+	for parry: String in data["parries"]:
+		if parry.begins_with("_"):
+			continue
+		check(parries.has(parry), "the parry %s is used" % parry)
+		for key: String in ["pose", "sunk", "throw", "after"]:
+			used[String(data["parries"][parry].get(key, "?"))] = true
 	for name: String in used:
 		check(poses.has(name), "the pose %s is there" % name)
 	for name: String in poses:
@@ -68,7 +106,7 @@ func _data() -> void:
 		var tempo: Dictionary = data["tempo"][String(tag)]
 		for key: String in ["draw", "strike", "stop_hit", "stop_parry", "after_hit", "after_parry", "after_miss", "back"]:
 			check(float(tempo.get(key, 0.0)) > 0.0, "%s: %s takes a while" % [tag, key])
-	check(not BattleDuelTake.knows("") and not BattleDuelTake.knows("whip"), "bare hands and a whip: not yet")
+	check(not BattleDuelTake.knows("") and not BattleDuelTake.knows("lute"), "nothing else is known")
 
 
 ## At ease every joint is straight: what hangs on it is where one limb had it. An older motion as a
@@ -122,7 +160,7 @@ func _exchange(mine: String, theirs: String, tag: StringName, outcome: int) -> v
 	var what: String = "%s against %s, %s, %s" % [mine, theirs, tag, ["dodged", "parried", "landed"][outcome]]
 	var direction := Vector3(0, 0, 1)
 	var thrown: Vector3 = direction*0.3
-	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, thrown, direction, 2.6, tag, outcome, false, 1.0, 0.0)
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, thrown, direction, 2.6, tag, "", outcome, false, 1.0, 0.0)
 	take.me.id = ME
 	take.you.id = YOU
 	check(take.sets_off > 0.0 and take.meets > take.sets_off and take.parts_at >= take.meets + take.freeze and take.free_at > take.parts_at, "%s: drawn back, met, apart, free, in that order" % what)
@@ -156,6 +194,121 @@ func _exchange(mine: String, theirs: String, tag: StringName, outcome: int) -> v
 	check(me.fight_pose == BattleDuelTake.guard_of(me) and you.fight_pose == BattleDuelTake.guard_of(you), "%s: both on guard again" % what)
 
 
+## Whatever one fights with against a sabre and against bare hands, and struck at by a sword, a fist, a
+## staff and a whip: what strikes and what parries are both where they meet, nothing goes into the ground, and
+## both come back.
+func _everything() -> void:
+	for kind: String in KINDS:
+		for foe: String in ["blade", "hand"]:
+			for tag: StringName in TAGS:
+				_meets(kind, foe, tag, "", Outcome.HIT)
+				_meets(kind, foe, tag, "", Outcome.PARRY)
+			_meets(kind, foe, &"quick", "", Outcome.DODGE)
+		for striker: String in ["sword", "hand", "staff", "whip"]:
+			for tag: StringName in [&"quick", &"heavy"]:
+				_meets(striker, kind, tag, "", Outcome.PARRY)
+
+
+## A bare-handed blow goes by what its text says; a hand that stops a weapon takes it by the wrist or the
+## haft, never on the edge.
+func _bare_hands() -> void:
+	var said: Dictionary[String, StringName] = {
+		"$N挥拳攻击$n的$l": &"off", "$N提起拳头往$n的$l捶去": &"hand", "$N往$n的$l一抓": &"hand", "$N双掌平推": &"both", "$N一掌拍向$n": &"hand", "$N往$n的$l狠狠地踢了一脚": &"foot",
+	}
+	var ways: Dictionary = {}
+	for words: String in said:
+		var tag: StringName = &"quick" if words.contains("挥拳") else &"heavy"
+		var take: BattleDuelTake = _meets("hand", "hand", tag, words, Outcome.PARRY)
+		check(take.with == said[words] and not take.rings, "%s: struck with the %s, and no steel rings" % [words, said[words]])
+		_meets("hand", "sword", tag, words, Outcome.HIT)
+		ways[take.cut["wind"]] = true
+	check(ways.size() == 6, "six ways of striking (%d)" % ways.size())
+	for kind: String in KINDS:
+		for tag: StringName in [&"quick", &"heavy"]:
+			var take: BattleDuelTake = _meets(kind, "hand", tag, "", Outcome.PARRY)
+			if StringName(String(take.cut.get("with", "blade"))) != &"blade":
+				continue
+			check(take.caught and take.parried_with != &"blade" and not take.rings, "%s, %s: a bare hand takes it by the wrist or the haft" % [kind, tag])
+			if take.in_units and take.share_on > 0.0:
+				var edge: Array = take.me.person.strike_edge()
+				var near: float = take.me.person.lead_hand().distance_to((edge[0] as Node3D).global_transform*(edge[1] as Vector3))
+				check(take.share_on <= near + 0.3, "%s: on the haft (%.2f from the hand)" % [kind, take.share_on])
+
+
+## One exchange of a figure with `mine` and one with `theirs`, to the end.
+func _meets(mine: String, theirs: String, tag: StringName, words: String, outcome: int) -> BattleDuelTake:
+	var me: Person = _armed(mine, ME)
+	var you: Person = _armed(theirs, YOU)
+	var what: String = "%s against %s, %s%s, %s" % [mine, theirs, tag, words, ["dodged", "parried", "landed"][outcome]]
+	# (Each as much nearer as the show has them stand.)
+	var nearer := Vector3(0, 0, (2.6 - BattleDuelTake.stand_off(me, you, 2.6))*0.5)
+	me.position = nearer
+	you.position = -nearer
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, nearer, -nearer, -nearer, Vector3(0, 0, 1), 2.6 - nearer.z*2.0, tag, words, outcome, false, 1.0, 0.0)
+	check(take.free_at < 1.3, "%s: the next may be told within about a second (%.2f)" % [what, take.free_at])
+	var gap: float = -1.0
+	var low: float = 1.0
+	# (Something thrown is sent there as it leaves the hand.)
+	var sent: Vector3 = take.meeting
+	for frame: int in 240:
+		take.advance(STEP)
+		if gap < 0.0 and take.me.at >= take.meets:
+			gap = maxf(_off(take), sent.distance_to(take.meeting) if take.with == &"thrown" and outcome == Outcome.PARRY else 0.0)
+		for person: Person in [me, you]:
+			var edge: Array = person.strike_edge()
+			if not edge.is_empty():
+				low = minf(low, ((edge[0] as Node3D).global_transform*(edge[2] as Vector3)).y)
+		if take.over():
+			break
+	if outcome != Outcome.DODGE:
+		check(gap < 0.08, "%s: they meet (%.3f off)" % [what, gap])
+	check(low > -0.09, "%s: nothing in the ground (%.2f)" % [what, low])
+	check(take.over() and me.position.distance_to(nearer) < 0.001 and you.position.distance_to(-nearer) < 0.001 and me.fight_pose == BattleDuelTake.guard_of(me), "%s: both back where they stand, on guard" % what)
+	return take
+
+
+## How far what strikes and what parries in `take` are from where they meet (a lash winds round the point).
+func _off(take: BattleDuelTake) -> float:
+	var off: float = 0.0
+	if take.with == &"lash":
+		off = INF
+		for link: Node3D in take.me.person._lash._links:
+			off = minf(off, maxf(0.0, link.global_position.distance_to(take.meeting) - 0.08))
+	elif take.with != &"thrown":
+		off = take.me.person.limb(take.with, take.share_on, take.in_units)[1].distance_to(take.meeting)
+	if take.outcome == Outcome.PARRY:
+		off = maxf(off, take._parried_at().distance_to(take.meeting))
+	return off
+
+
+## A figure that fights with `kind`, on guard, in `id`'s place (made once).
+func _armed(kind: String, id: StringName) -> Person:
+	var key: String = "%s %s" % [id, kind]
+	if not _made.has(key):
+		var look: Dictionary = {"coat": "5c3a2e"}
+		if OWN.has(kind):
+			look["prop"] = OWN[kind]
+		var actor := Node3D.new()
+		actor.position = Vector3(0, 0, 2.6 if id == YOU else 0.0)
+		_root.add_child(actor)
+		var person := Person.new()
+		person.configure(look)
+		if kind == "sledge":
+			# (The smith at the forge: his hammer is the long one.)
+			var iron := Person.HotIron.new()
+			actor.add_child(iron)
+			iron.add_child(iron._light)
+			person.irons = [iron]
+		person.rotation.y = PI if id == YOU else 0.0
+		actor.add_child(person)
+		_made[key] = person
+	var person: Person = _made[key]
+	_stand(person, "" if OWN.has(kind) or kind == "hand" else kind)
+	person._drawn_out = 1.0
+	check(person.fights_with() == ("staff" if kind == "own staff" else kind), "%s: that is what it fights with (%s)" % [kind, person.fights_with()])
+	return person
+
+
 ## A blow told while both are still on their way back is struck, and met, from where they are.
 func _between_blows() -> void:
 	var me: Person = _model(ME)
@@ -163,12 +316,12 @@ func _between_blows() -> void:
 	_stand(me, "sword")
 	_stand(you, "blade")
 	var direction := Vector3(0, 0, 1)
-	var first: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, direction, 2.6, &"quick", Outcome.HIT, false, 1.0, 0.0)
+	var first: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, direction, 2.6, &"quick", "", Outcome.HIT, false, 1.0, 0.0)
 	while first.me.at < first.free_at:
 		first.advance(STEP)
 	check(me.position.z > 0.5, "one that has struck is still over there (%.2f)" % me.position.z)
 	var was: Vector3 = me.global_position
-	var next: BattleDuelTake = BattleDuelTake.of(you, me, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, -direction, 2.6, &"quick", Outcome.PARRY, false, 1.0, 0.0)
+	var next: BattleDuelTake = BattleDuelTake.of(you, me, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, -direction, 2.6, &"quick", "", Outcome.PARRY, false, 1.0, 0.0)
 	var jump: float = 0.0
 	var gap: float = INF
 	while not next.over():
@@ -202,13 +355,62 @@ func _builds() -> void:
 				var first: Person = other if striking else me
 				var second: Person = me if striking else other
 				var direction := Vector3(0, 0, -1) if striking else Vector3(0, 0, 1)
-				var take: BattleDuelTake = BattleDuelTake.of(first, second, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, direction, 2.6, &"heavy", outcome, false, 1.0, 0.0)
+				var take: BattleDuelTake = BattleDuelTake.of(first, second, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, direction, 2.6, &"heavy", "", outcome, false, 1.0, 0.0)
 				while take.me.at < take.meets:
 					take.advance(STEP)
 				var gap: float = _to_blade(first, take.meeting)
 				if outcome == Outcome.PARRY:
 					gap = maxf(gap, _to_blade(second, take.meeting))
 				check(gap < 0.02, "%s, %s, %s: the blade is where they meet (%.3f off)" % [look, "striking" if striking else "struck at", "parried" if outcome == Outcome.PARRY else "landed", gap])
+		actor.free()
+
+
+## A barrow, a broom, a rod are put down for a fight, both hands free for it, and taken up again after;
+## a book stays in the hand.
+func _put_down() -> void:
+	for prop: String in ["barrow", "broom", "rod", "haw_pole", "book"]:
+		var other := Person.new()
+		other.configure({"coat": "4a4a50", "prop": prop})
+		_root.add_child(other)
+		var stays: bool = prop == "book"
+		var laid: Node3D = other._laid
+		check(stays == (laid == null) and (stays or laid.visible), "%s: carried at ease" % prop)
+		_stand(other, "staff")
+		check(other.leads() == (1 if stays else 0) and other.off_hand_free() != stays and (stays or not laid.visible), "%s: %s in a fight" % [prop, "kept" if stays else "put down"])
+		other.stand_down()
+		check(stays or laid.visible, "%s: taken up again" % prop)
+		other.free()
+	# One who chops wood puts the axe down too, and fights with bare hands.
+	var worker := Person.new()
+	worker.configure({"coat": "4a4a50"})
+	worker.activity("chop", "stand")
+	_root.add_child(worker)
+	_stand(worker, "")
+	check(worker.fights_with() == "hand" and worker.leads() == 0 and worker._carried == null and worker._laid != null and not worker._laid.visible, "a gesture's axe: put down")
+	worker.free()
+	# With something in the other hand it strikes, and turns a weapon aside, with the free one.
+	for look: Dictionary in [{"coat": "4a4a50", "prop": "book"}, {"coat": "4a4a50", "extras": ["lantern"]}]:
+		var full := Person.new()
+		full.configure(look)
+		full.rotation.y = PI
+		var actor := Node3D.new()
+		actor.position = Vector3(0, 0, 2.6)
+		_root.add_child(actor)
+		actor.add_child(full)
+		_stand(full, "")
+		check(not full.off_hand_free(), "%s: a full hand" % look)
+		for words: String in ["", "$N双掌平推"]:
+			check(StringName(String(BattleDuelTake.cut_of(full, &"quick", words)["with"])) == &"hand", "%s: strikes with the free hand (%s)" % [look, words])
+		for foe: String in ["sword", "staff"]:
+			var me: Person = _armed(foe, ME)
+			for tag: StringName in [&"quick", &"heavy"]:
+				var nearer := Vector3(0, 0, (2.6 - BattleDuelTake.stand_off(me, full, 2.6))*0.5)
+				me.position = nearer
+				full.position = -nearer
+				var take: BattleDuelTake = BattleDuelTake.of(me, full, nearer, -nearer, -nearer, Vector3(0, 0, 1), 2.6 - nearer.z*2.0, tag, "", Outcome.PARRY, false, 1.0, 0.0)
+				while take.me.at < take.meets:
+					take.advance(STEP)
+				check(take.parried_with in [&"hand", &"both"] and _off(take) < 0.08, "%s against %s, %s: stopped with the free hand (%s, %.3f off)" % [look, foe, tag, take.parried_with, _off(take)])
 		actor.free()
 
 
@@ -223,7 +425,7 @@ func _bent() -> void:
 	me.rotation.x = 0.09
 	you.rotation.x = -0.17
 	you.rotation.z = 0.1
-	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), 2.6, &"quick", Outcome.PARRY, false, 1.0, 0.0)
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), 2.6, &"quick", "", Outcome.PARRY, false, 1.0, 0.0)
 	check(is_equal_approx(me.scale.y, 0.93) and is_equal_approx(you.rotation.x, -0.17), "worked out ahead: they stand as they did")
 	take.advance(STEP)
 	check(you.rotation.x < -0.1 and me.scale.y < 0.96, "they right themselves, not in one frame")
@@ -246,8 +448,9 @@ func _when(tree: SceneTree) -> void:
 	me.leave_pose(0.0)
 	you.leave_pose(0.0)
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
-	check(not _show.dueling() and me.fight_pose == null, "against bare hands: the older motions")
+	check(_show.dueling() and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "against bare hands: they have a guard too")
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]])
+	await tree.create_timer(0.4).timeout
 	check(_show.dueling() and me.fight_pose == VoxelFightPose.named(&"guard") and you.fight_pose == VoxelFightPose.named(&"guard_blade"), "sword against sabre: each on its weapon's guard")
 	_show.play_line(_blow(Outcome.PARRY, CombatMoveTags.QUICK))
 	var next: BattleNarrationLine = _blow(Outcome.HIT, CombatMoveTags.QUICK)
@@ -323,13 +526,13 @@ func _wound(tree: SceneTree) -> void:
 	_show.end()
 
 
-## Broken off in the middle: a third comes in, a weapon is lost, a figure is taken off the map. Nobody
+## Broken off in the middle: a third comes in, a figure is taken off the map. Nobody
 ## is left standing in it, and what waits for the blow still comes.
 func _broken_off(tree: SceneTree) -> void:
 	var both: Array = [[ME, YOU, false, "sword"], [YOU, ME, false, "blade"]]
 	var me: Person = _model(ME)
 	var you: Person = _model(YOU)
-	for what: String in ["a third comes in", "a weapon is lost"]:
+	for what: String in ["a third comes in", "another does"]:
 		_show.begin(_view)
 		_show.settle(both)
 		await tree.create_timer(0.4).timeout
@@ -337,7 +540,7 @@ func _broken_off(tree: SceneTree) -> void:
 		_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK))
 		_show.at_landing(func() -> void: heard[0] = true)
 		await tree.process_frame
-		var now: Array = both + [[THIRD, ME, false, "sword"]] if what == "a third comes in" else [both[0], [YOU, ME, false, ""]]
+		var now: Array = both + [[THIRD, ME if what == "a third comes in" else YOU, false, "sword" if what == "a third comes in" else ""]]
 		_show.settle(now)
 		await tree.create_timer(1.6).timeout
 		_show.settle(now)
@@ -347,6 +550,43 @@ func _broken_off(tree: SceneTree) -> void:
 		check(me.position.length() < 0.01 and you.position.length() < 0.01 and not me.poised and not you.poised, "%s: both where they stand" % what)
 		_show.end()
 		await tree.create_timer(0.4).timeout
+	# A weapon is lost: the blow is seen out, and then that one stands on bare hands' guard.
+	_show.begin(_view)
+	_show.settle(both)
+	await tree.create_timer(0.4).timeout
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK))
+	await tree.process_frame
+	var bare: Array = [both[0], [YOU, ME, false, ""]]
+	_show.settle(bare)
+	await tree.create_timer(1.6).timeout
+	_show.settle(bare)
+	_show.round_over()
+	await tree.create_timer(0.6).timeout
+	check(_show.dueling() and _show._take == null and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "a weapon is lost: on with bare hands")
+	check(you.position.distance_to(_show._stand(YOU)) < 0.01 and you.position.z < -0.1 and me.position.z > 0.1, "and nearer to each other than the formation has them (%.2f, %.2f)" % [me.position.z, you.position.z])
+	# One of them down: the one left stands where it stood, and so does the other as it falls.
+	var stood: Array[Vector3] = [_show._stand(ME), _show._stand(YOU)]
+	_show._felled[YOU] = true
+	_show.settle(bare)
+	check(_show._stand(ME) == stood[0] and _show._stand(YOU) == stood[1], "one down: neither slides back")
+	_show.settle([[ME, &"", false, "sword"]])
+	check(_show._stand(ME) == stood[0], "nor when it is gone from the fight")
+	_show.end()
+	await tree.create_timer(0.4).timeout
+	# The fight begins as they walk to their places: how near they stand goes by the places, and there is
+	# none before those are known.
+	var other: Node3D = _view.actors[YOU]
+	other.position = Vector3(5, 0, 0)
+	_view.unplace(YOU)
+	_show.begin(_view)
+	_show.settle(bare)
+	check(_show._rest[ME] == Vector3.ZERO and _show._rest[YOU] == Vector3.ZERO, "no place yet: where they are")
+	_view.place_actor(YOU, Vector3(0, 0, 2.6), PI)
+	_show.settle(bare)
+	check(_show._rest[ME].is_equal_approx(stood[0]) and _show._rest[YOU].is_equal_approx(stood[1]), "on their way: nearer along the line of the places (%.2v, %.2v)" % [_show._rest[ME], _show._rest[YOU]])
+	_show.end()
+	other.position = Vector3(0, 0, 2.6)
+	await tree.create_timer(0.4).timeout
 	# Two alone again, from the older guard: eased, not in one frame.
 	_show.begin(_view)
 	_show.settle(both + [[THIRD, ME, false, "sword"]])
@@ -389,8 +629,9 @@ func _landing(tree: SceneTree) -> void:
 	TestFeel.use()
 	var heard: Array[String] = []
 	_show.begin(_view)
-	for weapons: Array in [["sword", "blade"], ["sword", ""]]:
-		_show.settle([[ME, YOU, false, weapons[0]], [YOU, ME, false, weapons[1]]])
+	for weapons: Array in [["sword", "blade"], ["sword", ""], ["throwing", "sword"], ["sword", "a third"]]:
+		# (With a third in it: the older motions.)
+		_show.settle([[ME, YOU, false, weapons[0]], [YOU, ME, false, "" if weapons[1] == "a third" else weapons[1]]] + ([[THIRD, ME, false, "sword"]] if weapons[1] == "a third" else []))
 		await tree.create_timer(0.5).timeout
 		for tag: StringName in [CombatMoveTags.QUICK, CombatMoveTags.HEAVY]:
 			var landed: Array[bool] = [false]
@@ -472,6 +713,7 @@ func _person(id: StringName, at: Vector3, turned: float, look: Dictionary) -> vo
 	actor.position = at
 	_root.add_child(actor)
 	_view.actors[id] = actor
+	_view.place_actor(id, at, turned)
 	var person := Person.new()
 	person.name = "Model"
 	person.configure(look)

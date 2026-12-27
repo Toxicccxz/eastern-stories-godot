@@ -58,3 +58,13 @@ static func read_pages(box: WorldDialogueBox, faces: Dictionary[String, Texture2
 		faces[box.line()] = box.bust_texture(false)
 		box.advance()
 	return pages
+
+
+## Every line waiting told, each exchange of two alone (打斗动作) seen through before the next blow;
+## `to_the_last_blow`: only so far as that one, just told.
+static func tell_all(ui: BattlePresentationController, to_the_last_blow: bool = false) -> void:
+	for step: int in 600:
+		ui._tell_lines(5.0)
+		if ui._line_queue.is_empty() or (to_the_last_blow and not ui._line_queue.any(func(line: BattleNarrationLine) -> bool: return line.has_blow)):
+			return
+		ui.scene_show._process(0.05)

@@ -1557,7 +1557,7 @@ func _sync_states(delta: float) -> void:
 				# how tall its kind is, a person's by its own height and head.
 				worn.height = float(actor.get_meta("mark_height", 1.0))
 				if person != null:
-					worn.body = person.torso
+					worn.body = person.neck
 					worn.height = person.head_point(Vector3(0.0, 1.68, 0.035)).y / 1.68
 					worn.head_lift = person.head_point(Vector3(0.0, 1.2, 0.035)).y - 1.2
 					worn.head_scale = person.head_scale()
