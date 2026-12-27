@@ -195,6 +195,7 @@ func _surface(original: StandardMaterial3D, shader: Shader, exact: bool = false)
 	if original.has_meta("room_bounds"):
 		material.shader = ROOM_REVEAL if shader == SHADER else ROOM_WALL
 		material.set_shader_parameter("room_bounds", original.get_meta("room_bounds"))
+		material.set_shader_parameter("room_wear", original.get_meta("room_wear"))
 		if shader == SHADER:
 			material.set_shader_parameter("holes", HOLES)
 			material.set_shader_parameter("feather", FEATHER)

@@ -1,4 +1,5 @@
 uniform vec4 room_bounds;
+uniform float room_wear : hint_range(0.0, 1.0) = 1.0;
 varying vec3 place;
 varying vec3 normal_room;
 void vertex(){
@@ -57,6 +58,7 @@ void fragment(){
 		timber*=.74+.46*s;
 		timber*=1.-.43*(1.-smoothstep(.005,.019,abs(fract(run*.27+bed*.006)-.5)));
 	}
-	ALBEDO=mix(timber,clay,lime);
+	vec3 clean=COLOR.rgb*(1.+.12*(bed-.5)-.07*lower-.06*upper);
+	ALBEDO=mix(clean,mix(timber,clay,lime),room_wear);
 	ROUGHNESS=.98;
 }

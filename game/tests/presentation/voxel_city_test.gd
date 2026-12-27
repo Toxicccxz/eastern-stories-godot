@@ -573,6 +573,7 @@ func _check_weapon(map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	var brick := Color(String(view.layout["ground"]["floor_shop"]["stones"][0]))
 	_check(brick.r > brick.g + 0.15 and brick.r > brick.b + 0.15, "weapon.c: 红砖铺地")
+	_check("window" in kinds and "light_shaft" not in kinds, "the weapons catch window light without beams hanging over the rack when the wall is cut away")
 	_check(kinds.count("weapon_rack") >= 3 and "shop_counter" in kinds and kinds.count("armor_stand") == 2, "racks on the walls, the counter, armour")
 
 

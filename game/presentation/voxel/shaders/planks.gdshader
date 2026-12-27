@@ -75,7 +75,7 @@ void fragment() {
 		dry+=vec3(.127,.109,.082)*scratch;
 		dry*=mix(vec3(1.),vec3(.70,.79,.81),edge_soil*.63);
 		dry+=vec3(.036,.028,.021)*polish;
-		ALBEDO=dry*(.856+.315*basin);
+		ALBEDO=mix(ALBEDO,dry*(.856+.315*basin),room_wear);
 		ALBEDO *= contact_shade(ft);
 	}
 	ROUGHNESS = (aged ? 0.96 - polish * 0.06 - 0.04 * batch.y : 0.74 - polish * 0.26 - 0.13 * batch.y) + 0.068 * ribbon + 0.10 * joint;

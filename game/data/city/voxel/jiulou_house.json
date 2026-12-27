@@ -1,7 +1,7 @@
 {
   "note": "jiulou.c · 太白一楼。门前铺牡丹迎宾毯，朱漆明金，南边是酒柜。客人面前的西湖醋鱼、雪花糕与状元红见 npc/waiter.c。",
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.21},
   "cutaway_rooms": true,
   "camera_size": 17.8,
   "detailed_people": true,
@@ -62,10 +62,10 @@
     {"kind": "hanging_lantern", "at": [-267, 146], "paper": "d8452f", "glow": "ffac4f", "height": 3.43, "ribbed": 1.02},
     {"kind": "hanging_lantern", "at": [-43, 168], "paper": "d8452f", "glow": "ffbd62", "height": 3.55, "ribbed": 1.12},
     {"kind": "hanging_lantern", "at": [232, 193], "paper": "d8452f", "glow": "ffaf55", "height": 3.46, "ribbed": 1.02},
-    {"kind": "light_shaft", "at": [-74, -232], "size": [92, 127], "height": 2.85, "soft": true, "rotation": 18, "rays": 5, "color": "ffebc0", "light": "ffebc0", "day": 1.45, "night": 0.08, "range": 5.2, "haze": [0.05, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [204, -232], "size": [82, 83], "height": 2.91, "soft": true, "rotation": 17, "rays": 3, "color": "ffebc0", "light": "ffebc0", "day": 1.34, "night": 0.08, "range": 5.3, "haze": [0.024, 0.007], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-74, -232], "size": [92, 127], "height": 2.85, "soft": true, "rotation": 18, "rays": 5, "color": "ffebc0", "light": "ffebc0", "day": 1.45, "night": 0.08, "range": 5.2, "haze": [0.024, 0.004], "floor_patch": false},
+    {"kind": "light_shaft", "at": [204, -232], "size": [82, 83], "height": 2.91, "soft": true, "rotation": 17, "rays": 3, "color": "ffebc0", "light": "ffebc0", "day": 1.34, "night": 0.08, "range": 5.3, "haze": [0.024, 0.004], "floor_patch": false},
     {"kind": "light_shaft", "at": [-375, -69], "size": [86, 140], "height": 2.86, "rays": 0, "light": "ffebc0", "day": 1.29, "night": 0.13, "range": 5.4, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-375, 87], "size": [83, 93], "height": 2.84, "soft": true, "rotation": 71, "rays": 4, "color": "ffebc0", "light": "ffebc0", "day": 1.36, "night": 0.1, "range": 5.3, "haze": [0.028, 0.01], "floor_patch": false}
+    {"kind": "light_shaft", "at": [-375, 87], "size": [83, 93], "height": 2.84, "soft": true, "rotation": 71, "rays": 4, "color": "ffebc0", "light": "ffebc0", "day": 1.36, "night": 0.1, "range": 5.3, "haze": [0.024, 0.004], "floor_patch": false}
   ],
   "ambience": {
     "dust": [

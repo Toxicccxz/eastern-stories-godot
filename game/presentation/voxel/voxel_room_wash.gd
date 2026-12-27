@@ -6,12 +6,16 @@ const WALL = preload("res://presentation/voxel/shaders/room_wall.gdshader")
 const SLAB = preload("res://presentation/voxel/shaders/room_slab.gdshader")
 const DENSITY := 8.0
 var bounds: Vector4
+## wash.wear scales scuffs, stains and flaking. The matte finish, wood grain and
+## furniture contact shadows stay even on a freshly swept floor.
+var wear: float
 var contact: ImageTexture
 var forge := Vector3.ZERO
 var high := StandardMaterial3D.new()
 var low := ShaderMaterial.new()
 
-func _init(areas: Array, furnishings: Node, unit: float) -> void:
+func _init(areas: Array, furnishings: Node, unit: float, wear_amount: float) -> void:
+	wear = clampf(wear_amount, 0.0, 1.0)
 	var room := Rect2()
 	for area: Node in areas:
 		if area is WorldPhysicalZoneArea2D:
@@ -22,8 +26,10 @@ func _init(areas: Array, furnishings: Node, unit: float) -> void:
 	bounds = Vector4(centre.x, centre.y, half.x, half.y)
 	low.shader = WALL
 	low.set_shader_parameter("room_bounds", bounds)
+	low.set_shader_parameter("room_wear", wear)
 	high.vertex_color_use_as_albedo = true
 	high.set_meta("room_bounds", bounds)
+	high.set_meta("room_wear", wear)
 	var size := Vector2i((2.0 * half * DENSITY).ceil())
 	var field := Image.create(size.x, size.y, false, Image.FORMAT_R8)
 	if furnishings != null:
@@ -51,6 +57,7 @@ static func _contact(field: Image, centre: Vector2, half: Vector2) -> void:
 
 func apply(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("room_bounds", bounds)
+	material.set_shader_parameter("room_wear", wear)
 	material.set_shader_parameter("floor_contact", contact)
 
 func stone() -> ShaderMaterial:

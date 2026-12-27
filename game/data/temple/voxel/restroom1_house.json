@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.4},
   "cutaway_rooms": true,
   "detailed_people": true,
   "camera_size": 14.4,
@@ -40,9 +40,9 @@
   },
   "props": [
     {"kind": "window", "at": [-237, 106], "size": [73, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "b2ced0", "bands": ["809480", "4c704f", "819755", "446448"]}},
-    {"kind": "light_shaft", "at": [-232, 106], "size": [62, 73], "rotation": 103, "soft": true, "rays": 3, "height": 2.73, "color": "d7ebce", "light": "d1ecd5", "range": 4.1, "day": 0.64, "night": 0.17, "haze": [0.026, 0.014], "floor_patch": false, "spill": {"colors": ["d7ebce", "adccd5"], "scale": [1.04, 1]}},
+    {"kind": "light_shaft", "at": [-232, 106], "size": [62, 73], "rotation": 103, "soft": true, "rays": 3, "height": 2.73, "color": "d7ebce", "light": "d1ecd5", "range": 4.1, "day": 0.64, "night": 0.17, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["d7ebce", "adccd5"], "scale": [1.04, 1]}},
     {"kind": "window", "at": [-53, -173], "size": [79, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-53, -168], "size": [74, 97], "rotation": 14, "soft": true, "rays": 4, "height": 2.89, "color": "ffeec3", "light": "ffe1a5", "range": 5.2, "day": 1.54, "night": 0.2, "haze": [0.059, 0.015], "floor_patch": false, "spill": {"colors": ["ffeec3", "b6ced7"], "scale": [0.95, 0.94]}},
+    {"kind": "light_shaft", "at": [-53, -168], "size": [74, 97], "rotation": 14, "soft": true, "rays": 4, "height": 2.89, "color": "ffeec3", "light": "ffe1a5", "range": 5.2, "day": 1.54, "night": 0.2, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["ffeec3", "b6ced7"], "scale": [0.95, 0.94]}},
     {"kind": "wall_scroll", "at": [62, -173], "size": [48, 16], "wall_mounted": true, "calligraphy": true, "ink": "394444"},
     {"kind": "wall_shelf", "at": [237, -12], "size": [74, 16], "rotation": -90, "wall_mounted": true},
     {"kind": "straw_cape", "at": [-237, -78], "size": [48, 16], "rotation": 90, "wall_mounted": true},

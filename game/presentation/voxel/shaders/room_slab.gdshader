@@ -41,7 +41,9 @@ void fragment(){
 	col+=vec3(.058,.051,.038)*seam*smoothstep(.36,.8,grain);
 	col+=vec3(.049,.040,.031)*smoothstep(.72,.93,grain+powder*.13);
 	col=mix(col,vec3(.047,.043,.039),.51*smoothstep(.70,.78,soot+.12*edge+.09*workshop));
-	ALBEDO=mix(COLOR.rgb*.85,col,smoothstep(.0,.9,face.y));
+	// A cared-for slab keeps fine grain, dressed edges and relief at the wall.
+	vec3 stone=COLOR.rgb*(1.0+.11*(grain-.5)-.085*bead-.095*edge);
+	ALBEDO=mix(COLOR.rgb*.85,mix(stone,col,room_wear),smoothstep(.0,.9,face.y));
 	ROUGHNESS=.99;
 	ALBEDO *= contact_shade(ft);
 }

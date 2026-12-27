@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.19},
   "cutaway_rooms": true,
   "camera_size": 15.7,
   "detailed_people": true,
@@ -14,12 +14,12 @@
   },
   "wall_height": 3.6,
   "wall_looks": [
-    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["ad8c67", "b6936e", "a17b59", "c09d79"], "note": "rammed earth, limewashed once and worn through"}
+    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["b79570", "b99773", "b0906c", "bc9b78"], "note": "limewashed rammed earth"}
   ],
   "door_looks": {},
   "ground": {
-    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [1, 1], "cracks": 0.1, "broken": 0.04, "sunk": 0, "tufts": 0, "stones": ["857565", "827361", "736357", "8f7966", "948272"], "worn": ["ac9579", "a2927e"], "bed": "473e34", "joint": 0.04, "mud": "7a6a52", "crack": "5a4a3a", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
-    "floor_wood": {"style": "planks", "colors": ["543b2d", "714e37", "916543"], "note": "the side hall's boards"},
+    "floor_yard": {"style": "slabs", "rough": 0.18, "lengths": [2, 2], "depths": [1, 1], "cracks": 0.016, "broken": 0, "sunk": 0, "tufts": 0, "stones": ["857465", "827263", "7d6c5f", "897765", "8b7a69"], "worn": ["9b876f", "94816f"], "bed": "5c5045", "joint": 0.023, "mud": "807060", "crack": "655646", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
+    "floor_wood": {"style": "planks", "colors": ["633f2d", "785039", "8b5f42"], "note": "the side hall's boards"},
     "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
   },
   "flora": {"grass_density": 0.0, "density": {"floor_yard": 0.0, "floor_wood": 0.0, "boundary": 0.2}, "grass_colors": ["9a8c52", "8a9458"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},
@@ -40,29 +40,28 @@
     },
     "bloom": {"intensity": 0.67, "strength": 0.91, "threshold": 0.92, "bloom": 0.024}
   },
-  "ambience": {"dust": [{"rect": [-505, -210, -281, -42], "count": 21, "height": [0.12, 3.2], "size": [0.04, 0.042, 0.042], "day": true, "color": "ffdb93", "wind": [0.31, 0.1]}]},
+  "ambience": {"dust": [{"rect": [-505, -210, -281, -42], "count": 6, "height": [0.12, 3.2], "size": [0.023, 0.025, 0.024], "day": true, "alpha": 0.42, "color": "ffe7bb", "wind": [0.31, 0.1]}]},
   "life": {
-    "guanbei.palace_hall": {"walls": "earth"},
+    "guanbei.palace_hall": {"walls": "earth", "grime": 0.1},
     "guanbei.side_hall": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}], "walls": "boards"}
   },
   "props": [
     {"kind": "rug", "at": [-280, -113], "size": [163, 237], "elevation": 0.064, "cloth": "2f4b53", "border": "d19f5d", "medallion": "9c3223", "motif": "eed090", "note": "Stone-blue saddle felt, its gold worn off the edges by the dais."},
     {"kind": "window", "at": [-470, -238], "size": [114, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-470, -234], "size": [94, 149], "soft": true, "rays": 5, "height": 3.42, "rotation": 29, "color": "ffdc9c", "light": "ffdfa4", "range": 7.25, "day": 1.55, "night": 0.16, "haze": [0.05, 0.008], "floor_patch": false},
+    {"kind": "glow", "at": [-470, -234], "height": 2.39, "color": "ffe8bb", "range": 7.25, "day": 1.15, "night": 0.13},
     {"kind": "window", "at": [-63, -238], "size": [104, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-63, -234], "size": [92, 96], "soft": true, "rays": 3, "height": 3.43, "rotation": 19, "color": "ffe3af", "light": "ffe8ba", "range": 7.5, "day": 1.16, "night": 0.12, "haze": [0.023, 0.007], "floor_patch": false},
+    {"kind": "glow", "at": [-63, -234], "height": 2.4, "color": "ffe8ba", "range": 7.5, "day": 0.94, "night": 0.12},
     {"kind": "window", "at": [-654, 106], "size": [92, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-650, 106], "size": [89, 77], "soft": true, "rays": 3, "height": 3.3, "rotation": 79, "color": "cddef3", "light": "d7e4f0", "range": 6.87, "day": 0.93, "night": 0.51, "haze": [0.013, 0.012], "floor_patch": false},
+    {"kind": "glow", "at": [-650, 106], "height": 2.31, "color": "d7e4f0", "range": 6.87, "day": 0.81, "night": 0.36},
     {"kind": "wall_sword", "at": [-283, -238], "size": [92, 16], "height": 2.85, "wall_mounted": true, "sheath": "733124"},
     {"kind": "hanging_lantern", "at": [-410, -174], "paper": "c5602f", "height": 3.53, "ribbed": 1.04, "flicker": 0.058, "glow": "ffc368"},
     {"kind": "hanging_lantern", "at": [-153, -174], "paper": "c05f33", "height": 3.53, "ribbed": 1.04, "flicker": 0.041, "glow": "ffc76e"},
     {"kind": "hanging_lantern", "at": [-111, 158], "paper": "be4828", "height": 3.41, "ribbed": 0.94, "flicker": 0.081, "glow": "ffb55e"},
     {"kind": "glow", "at": [-289, -180], "color": "ffc47b", "day": 0.38, "night": 0.94, "range": 4.62, "height": 2.2},
-    {"kind": "stains", "at": [-286, 110], "size": [146, 196], "count": 6, "colors": ["ad8a6b", "a9896b"]},
     {"kind": "rug", "at": [400, -45], "size": [177, 157], "cloth": "6e3426", "border": "bf955e", "medallion": "2e4d54", "motif": "ceac79"},
     {"kind": "wall_scroll", "at": [533, -174], "size": [156, 16], "wall_mounted": true, "terrain": "e6ba79", "marker": "east", "note": "native:guanbei/side_hall: the field map pinned in the north-east corner by the candle. A red ring at the eastern dig."},
     {"kind": "window", "at": [330, -176], "size": [125, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [332, -172], "size": [118, 116], "soft": true, "rays": 5, "height": 3.25, "rotation": 21, "color": "ffe7b4", "light": "ffe1a3", "range": 6.4, "day": 1.24, "night": 0.2, "haze": [0.042, 0.014], "floor_patch": false},
+    {"kind": "glow", "at": [332, -172], "height": 2.28, "color": "ffe7b4", "range": 6.4, "day": 1.03, "night": 0.16},
     {"kind": "glow", "at": [540, -110], "color": "ffd790", "day": 0.41, "night": 1.1, "range": 4.5, "height": 2.14},
     {"kind": "hanging_lantern", "at": [245, 63], "paper": "b45d32", "height": 3.32, "ribbed": 0.82, "glow": "ffc16b"},
     {"kind": "paper_slip", "at": [489, 40], "size": [14, 18], "rotation": 25, "note": "a sheet of the 王府's accounts"}

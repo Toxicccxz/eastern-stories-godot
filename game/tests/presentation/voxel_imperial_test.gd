@@ -73,6 +73,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check(maples >= 4 and kept == maples, "the maples on the beds outside the square are kept with the map's trees (%d of %d)" % [kept, maples])
 			&"imperial.taihe_hall":
 				_check(kinds.count("dragon_pillar") == 12 and "throne_dais" in kinds, "the 太和殿: 十几根金漆的柱子 and the seven-step dais")
+				_check_hall_finish(_view_of(map))
 			&"city.xiangguo":
 				_check("herb_bed" in kinds and "writing_desk" in kinds and "bedding" in kinds, "相国府: cabbages, the desk, the couch")
 			&"imperial.lanes":
@@ -417,6 +418,20 @@ func _terrace_tiers(view: WorldVoxelView) -> Array[int]:
 		if building.has("platform"):
 			tiers.append(int(building["platform"]["tiers"]))
 	return tiers
+
+
+func _check_hall_finish(view: WorldVoxelView) -> void:
+	var finish := view.geometry.shapes.room_wash
+	_check(finish != null and finish.wear < 0.2, "the throne room is looked after")
+	if finish == null:
+		return
+	var floor_look := view.geometry.shapes.ground_material as ShaderMaterial
+	_check(floor_look != null and is_equal_approx(floor_look.get_shader_parameter("room_wear"), finish.wear)
+		and floor_look.get_shader_parameter("floor_contact") == finish.contact, "swept stone keeps the furniture shadows")
+	for wall: ShaderMaterial in [finish.low, view.occlusion._surface(finish.high, VoxelOcclusion.PLAIN),
+			view.occlusion._surface(finish.high, VoxelOcclusion.SHADER)]:
+		_check(is_equal_approx(wall.get_shader_parameter("room_wear"), finish.wear),
+			"full, cut-away and see-through walls keep the same finish")
 
 
 func _view_of(map: WorldMapController) -> WorldVoxelView:

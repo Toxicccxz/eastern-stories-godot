@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.2},
   "cutaway_rooms": true,
   "camera_size": 15.5,
   "wall_height": 4.18,
@@ -23,8 +23,8 @@
     {"rect": [-320, 64, -176, 176], "from": ["blocked", "floor_wood"], "to": "floor_yard", "note": "石铺护住熬药炉边的木地板。"}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["614935", "886a4b", "b8996c"]},
-    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["6b6a58", "706d60", "625f54", "766f5d"], "bed": "473c30", "joint": 0.038, "cracks": 0.068, "broken": 0.021, "sunk": 0, "tufts": 0, "worn": ["8b836b", "a1977d"]},
+    "floor_wood": {"style": "planks", "colors": ["70553a", "8d6c4b", "a88760"]},
+    "floor_yard": {"style": "slabs", "rough": 0.21, "lengths": [2, 3], "depths": [1, 2], "stones": ["716f62", "726f61", "676357", "797260"], "bed": "534c41", "joint": 0.025, "cracks": 0.015, "broken": 0, "sunk": 0, "tufts": 0, "worn": ["817967", "8b836d"]},
     "boundary": {"colors": ["453334", "514139", "392a2a"]}
   },
   "light": {
@@ -49,9 +49,9 @@
   "life": {
     "sanyen.heal_room": {
       "hangings": [],
-      "grime": 0.23,
-      "scatter": ["dust", "paper"],
-      "spread": 0.019,
+      "grime": 0.09,
+      "scatter": ["paper"],
+      "spread": 0.005,
       "ambience": [
         {"kind": "incense", "max": 1},
         {"kind": "moths", "max": 1, "count": 1}
@@ -75,7 +75,7 @@
     {"kind": "window", "at": [299, 148], "size": [56, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
     {"kind": "window", "at": [100, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
     {"kind": "window", "at": [-144, 204], "size": [90, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "e3efc8", "light": "e7f3bc", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false, "spill": {"colors": ["e3efc8", "afcfe0"], "scale": [0.93, 0.9]}},
+    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 2, "soft": true, "haze": [0.016, 0], "color": "f4f0d7", "light": "faf4ce", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false, "spill": {"colors": ["f4f0d7", "afcfe0"], "scale": [0.93, 0.9]}},
     {"kind": "light_shaft", "at": [292, -140], "size": [88, 114], "height": 2.78, "rotation": -93, "rays": 0, "light": "ffe8b1", "day": 1.18, "night": 0.14, "range": 5.44, "floor_patch": false, "spill": {"colors": ["ffefcd", "b8d0dd"], "scale": [1, 0.95]}},
     {"kind": "wall_scroll", "at": [-314, -179], "size": [36, 12], "wall_mounted": true, "rotation": 90, "chart": true},
     {"kind": "string_hang", "at": [-314, 167], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.28, "seed": 3},
@@ -97,7 +97,7 @@
   ],
   "ambience": {
     "dust": [
-      {"rect": [-299, -115, -171, 0], "count": 11, "color": "e6f5c3", "wind": [0.085, 0.024], "height": [0.38, 2.72], "alpha": 0.64, "day": true, "size": [0.028, 0.024, 0.028]}
+      {"rect": [-299, -115, -171, 0], "count": 4, "color": "e6f5c3", "wind": [0.085, 0.024], "height": [0.38, 2.72], "alpha": 0.36, "day": true, "size": [0.028, 0.024, 0.028]}
     ]
   },
   "actors": {

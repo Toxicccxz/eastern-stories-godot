@@ -1,7 +1,7 @@
 {
   "note": "jiulou_2.c · 太白雅座。沿楼梯上来，先见案上的名帖，穿过画屏是两席酒。北墙留粉壁题字。",
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.16},
   "cutaway_rooms": true,
   "camera_size": 17.5,
   "detailed_people": true,
@@ -62,9 +62,9 @@
     {"kind": "hanging_lantern", "at": [209, 162], "paper": "d8452f", "glow": "ffb764", "height": 3.24, "ribbed": 0.87},
     {"kind": "hanging_lantern", "at": [66, -148], "paper": "eda743", "glow": "ffce81", "height": 3.49, "ribbed": 0.73},
     {"kind": "hanging_lantern", "at": [88, 141], "paper": "eda743", "glow": "ffce81", "height": 3.38, "ribbed": 0.73},
-    {"kind": "light_shaft", "at": [-138, -232], "size": [87, 102], "height": 2.83, "soft": true, "rotation": -26, "rays": 4, "color": "ffefcf", "light": "ffefcf", "day": 1.35, "night": 0.11, "range": 5.2, "haze": [0.033, 0.007], "floor_patch": false},
-    {"kind": "light_shaft", "at": [131, -232], "size": [96, 138], "height": 2.82, "soft": true, "rotation": -28, "rays": 5, "color": "ffefcf", "light": "ffefcf", "day": 1.41, "night": 0.09, "range": 5.4, "haze": [0.05, 0.007], "floor_patch": false},
-    {"kind": "light_shaft", "at": [358, 93], "size": [103, 78], "height": 2.87, "soft": true, "rotation": -109, "rays": 3, "color": "adddf5", "light": "a6e1fb", "day": 1.11, "night": 0.17, "range": 5.4, "haze": [0.014, 0.013], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-138, -232], "size": [87, 102], "height": 2.83, "soft": true, "rotation": -26, "rays": 4, "color": "ffefcf", "light": "ffefcf", "day": 1.35, "night": 0.11, "range": 5.2, "haze": [0.024, 0.004], "floor_patch": false},
+    {"kind": "light_shaft", "at": [131, -232], "size": [96, 138], "height": 2.82, "soft": true, "rotation": -28, "rays": 5, "color": "ffefcf", "light": "ffefcf", "day": 1.41, "night": 0.09, "range": 5.4, "haze": [0.024, 0.004], "floor_patch": false},
+    {"kind": "light_shaft", "at": [358, 93], "size": [103, 78], "height": 2.87, "soft": true, "rotation": -109, "rays": 3, "color": "adddf5", "light": "a6e1fb", "day": 1.11, "night": 0.17, "range": 5.4, "haze": [0.014, 0.004], "floor_patch": false},
     {"kind": "light_shaft", "at": [-375, 88], "size": [90, 160], "height": 2.91, "rays": 0, "light": "bfe1e6", "day": 1.17, "night": 0.12, "range": 5.2, "floor_patch": false}
   ],
   "ambience": {

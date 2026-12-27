@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {"landscape": "jade"},
+  "wash": {"landscape": "jade", "wear": 0.4},
   "cutaway_rooms": true,
   "camera_size": 15.6,
   "detailed_people": true,
@@ -50,7 +50,7 @@
   ],
   "ground": {
     "floor_wood": {"style": "planks", "colors": ["614832", "825d3e", "9a724a"]},
-    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["595449", "655947", "6a5f51", "695d4d", "624f40"], "bed": "3d332d", "joint": 0.038, "cracks": 0.104, "broken": 0.034, "sunk": 0, "tufts": 0, "moss": "506338", "worn": ["a49879", "93886c"]},
+    "floor_yard": {"style": "slabs", "rough": 0.25, "lengths": [2, 3], "depths": [1, 2], "stones": ["595449", "655947", "6a5f51", "695d4d", "624f40"], "bed": "3d332d", "joint": 0.038, "cracks": 0.045, "broken": 0.012, "sunk": 0, "tufts": 0, "moss": "506338", "worn": ["a49879", "93886c"]},
     "boundary": {"colors": ["382b29", "47342a", "63422d"]}
   },
   "reshape": [
@@ -76,7 +76,7 @@
     {"kind": "slippers", "at": [530, 483], "size": [28, 14], "rotation": -21},
     {"kind": "window", "at": [192, 226], "size": [89, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [482, 226], "size": [103, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [470, 244], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffecc6", "day": 0.24, "night": 0.012, "soft": true, "haze": [0.025, 0.001], "floor_patch": false, "range": 4.83},
+    {"kind": "light_shaft", "at": [470, 244], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffecc6", "day": 0.24, "night": 0.012, "soft": true, "haze": [0.024, 0.001], "floor_patch": false, "range": 4.83},
     {"kind": "window", "at": [98, 909], "size": [74, 12], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "hanging_lantern", "at": [258, 353], "height": 3.36, "ribbed": 0.78, "paper": "be6e33", "glow": "ffcb85"},
     {"kind": "hanging_lantern", "at": [521, 284], "height": 3.31, "ribbed": 0.78, "paper": "a6452d", "glow": "ffcb85"},

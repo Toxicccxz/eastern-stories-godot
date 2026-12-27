@@ -1,5 +1,6 @@
 // Centre and half extents in world units. Zero on maps using the original finish.
 uniform vec4 room_bounds = vec4(0.0);
+uniform float room_wear : hint_range(0.0, 1.0) = 1.0;
 uniform sampler2D floor_contact : hint_default_black, filter_linear, repeat_disable;
 varying vec2 ft;
 

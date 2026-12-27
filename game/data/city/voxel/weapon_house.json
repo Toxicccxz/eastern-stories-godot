@@ -1,12 +1,12 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.27},
   "cutaway_rooms": true,
   "camera_size": 16.75,
   "wall_height": 4.34,
   "detailed_people": true,
   "actors": {"city.npc.weaponor": {"sample": "edge"}},
-  "note": "weapon.c: 京师武器店。红砖铺地，老青砖墙上错挂刀剑。北柜前暖灯，东窗一束冷光照亮枪戟的刃口。",
+  "note": "weapon.c: 京师武器店。红砖铺地，老青砖墙上错挂刀剑。北柜前暖灯，东窗的天光映在枪戟的刃口。",
   "palette": {
     "wood": ["54362a", "61402e", "45302d", "6c452f"],
     "beam": "3d2c2c",
@@ -18,7 +18,7 @@
   "ground": {
     "floor_shop": {
       "style": "slabs",
-      "rough": 0.25,
+      "rough": 0.18,
       "lengths": [2, 3],
       "depths": [1, 1],
       "stones": ["96513f", "a25f48", "8e4d3d", "a4664d", "9c5440", "94503b"],
@@ -26,9 +26,9 @@
       "bed": "503b33",
       "joint": 0.031,
       "mud": "784934",
-      "cracks": 0.055,
+      "cracks": 0.02,
       "crack": "633730",
-      "broken": 0.027,
+      "broken": 0.005,
       "sunk": 0,
       "tufts": 0
     },
@@ -58,17 +58,11 @@
     }
   },
   "life": {
-    "city.weapon": {"hangings": ["weapon_pegs", "weapon_pegs", "tool_hooks:chisels"], "hang": 0.24, "grime": 0.29, "spread": 0.025, "scatter": ["stone_chips", "dust"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
-  },
-  "ambience": {
-    "dust": [{"rect": [129, -57, 283, 56], "count": 14, "height": [0.65, 2.9], "size": [0.021, 0.022, 0.019], "color": "d9f6ff", "wind": [-0.26, 0.021], "day": true, "alpha": 0.78}]
+    "city.weapon": {"hangings": ["weapon_pegs", "weapon_pegs", "tool_hooks:chisels"], "hang": 0.24, "grime": 0.12, "spread": 0.009, "scatter": ["stone_chips", "dust"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
   },
   "props": [
-    {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true, "spill": {"colors": ["c4f1ff", "8fc6ee"], "energy": [1.75, 1.32]}},
-    {"kind": "light_shaft", "at": [292, 6], "rotation": -83, "size": [98, 117], "height": 3.04, "rays": 5, "soft": true, "floor_patch": false, "color": "9ce5ff", "light": "90dfff", "range": 6.35, "day": 2.65, "night": 1.22, "haze": [0.246, 0.108]},
-    {"kind": "glow", "at": [270, 40], "height": 2.51, "color": "b7f3ff", "range": 3.92, "day": 0.94, "night": 1.16},
+    {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [-173, -203], "size": [101, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-174, -197], "rotation": 15, "size": [90, 80], "height": 2.81, "rays": 3, "soft": true, "floor_patch": false, "color": "fff0ce", "light": "fff0ce", "range": 5.65, "day": 1.23, "night": 0.12, "haze": [0.017, 0.01]},
     {"kind": "wall_sword", "at": [-49, -202], "height": 3.51, "size": [82, 12], "blade": "d0e6f4:gloss", "wall_mounted": true},
     {"kind": "wall_sword", "at": [55, -202], "height": 3.51, "size": [82, 12], "sheath": "b03929", "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [195, -202], "size": [65, 16], "elevation": 0.5, "wall_mounted": true},

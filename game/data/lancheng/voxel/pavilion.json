@@ -1,24 +1,24 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.16},
   "camera_size": 17.2,
   "detailed_people": true,
   "note": "风铃阁 (native:lancheng/bell_hall, quiet_room; 第十章 B): a tall timber hall, its beams dark with age, a thousand small bells hanging from them on faded red cords, longer and shorter, down to head height (strings of bells across the hall); along the north wall the 十铃架 — ten great bells, dark bronze and silent, or bright gold where someone trusts you (the layout's stage props by the trust marks); a lamp or two, swept boards, cushions; 岚翁 on his cushion under them; the quiet room east with its low table and dry books, an empty hook on its wall.",
   "palette": {
     "wall": "72503e",
     "timber": "4d2823",
-    "plank_wear": 0.22,
-    "floor_wear": {"floor_wood": "886747"}
+    "plank_wear": 0.08,
+    "floor_wear": {"floor_wood": "825c43"}
   },
   "wall_height": 4.18,
   "ground": {
     "floor_wood": {
       "style": "boards",
       "colors": [
-        "815e44",
-        "694933",
-        "8f6a4e",
-        "77503a"
+        "82583e",
+        "764f39",
+        "875f45",
+        "7d553e"
       ],
       "note": "old boards, worn pale where the door's wind sweeps them"
     },
@@ -134,9 +134,9 @@
         -95
       ],
       "color": "f0d890",
-      "day": 1.12,
-      "night": 2.2,
-      "range": 10.4,
+      "day": 0.83,
+      "night": 1.54,
+      "range": 9.6,
       "height": 2.65,
       "note": "the light off the bright bells"
     },
@@ -246,8 +246,8 @@
       "height": 2,
       "range": 7,
       "color": "e5edcd",
-      "day": 1.62,
-      "night": 0.43
+      "day": 1.18,
+      "night": 0.37
     },
     {
       "kind": "hanging_lantern",
@@ -347,17 +347,13 @@
           -477,
           19
         ],
-        "beam_from": [
-          -608,
-          -110
-        ],
         "height": [
           0.1,
           3.96
         ],
         "day": true,
-        "count": 27,
-        "beam": true,
+        "count": 7,
+        "alpha": 0.38,
         "color": "ffd89d",
         "size": [
           0.036,
@@ -376,17 +372,13 @@
           257,
           53
         ],
-        "beam_from": [
-          184,
-          -184
-        ],
         "height": [
           0.1,
           3.64
         ],
         "day": true,
-        "count": 24,
-        "beam": true,
+        "count": 6,
+        "alpha": 0.36,
         "color": "f0d7b3",
         "size": [
           0.042,

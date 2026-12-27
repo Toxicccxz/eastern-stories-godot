@@ -31,6 +31,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(view.actors[waiter.character_id].find_child("HandTowel",true,false)!=null,"the working hand carries the towel")
 	_check(view.geometry.find_children("Tableware","Node3D",true,false).size()==7,"the six meals and the counter follow the seven furnishings")
 	var planks := view.geometry.find_children("Planks*","MeshInstance3D",true,false)
+	_check(is_equal_approx(view.geometry.shapes.room_wash.wear, 1.0), "the inn keeps its well-used finish without a wear override")
 	var worn := false
 	for patch: MeshInstance3D in planks:
 		var box := patch.mesh.get_aabb()

@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.25},
   "cutaway_rooms": true,
   "camera_size": 17.1,
   "wall_height": 4.84,
@@ -14,7 +14,7 @@
     "wall_cap": "593831"
   },
   "surfaces": {"temple.temple1": "rock"},
-  "ground": {"rock": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [2, 2], "stones": ["918d7f", "9e9989", "8b9188", "a8a693", "939081"], "bed": "534c40", "joint": 0.034, "worn": ["b6a788", "ac9e88"], "moss_chance": 0, "cracks": 0.08, "broken": 0.041, "sunk": 0, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
+  "ground": {"rock": {"style": "slabs", "rough": 0.18, "lengths": [2, 2], "depths": [2, 2], "stones": ["918d7f", "9e9989", "8b9188", "a8a693", "939081"], "bed": "534c40", "joint": 0.034, "worn": ["b6a788", "ac9e88"], "moss_chance": 0, "cracks": 0.02, "broken": 0.005, "sunk": 0, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
   "light": {
     "ambient": {"dawn": "bdbbb2", "day": "bfd4d4", "dusk": "cdb194", "night": "a4bdcb", "midnight": "879fb8"},
     "ambient_energy": {"dawn": 0.42, "day": 0.482, "dusk": 0.438, "night": 0.401, "midnight": 0.332},
@@ -47,13 +47,13 @@
     {"kind": "runner", "at": [0, 80], "size": [120, 400], "elevation": 0.064, "weave": "peony", "cloth": "89372b", "motif": "b25e42", "border": "c39b60", "note": "a red runner from the door to the altar"},
     {"kind": "stains", "at": [0, -120], "size": [200, 60], "count": 5, "colors": ["a8a69c", "b0aea4"], "note": "the tiles worn pale where they kneel"},
     {"kind": "window", "at": [-446, -200], "size": [115, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-443, -197], "size": [104, 167], "height": 3.83, "rotation": 76, "soft": true, "rays": 6, "floor_patch": false, "light": "ffe5b5", "color": "ffefc1", "range": 8.6, "day": 1.34, "night": 0.13, "haze": [0.05, 0.014], "spill": {"colors": ["ffefc1", "b9d0da"], "scale": [1, 0.91]}},
+    {"kind": "light_shaft", "at": [-443, -197], "size": [104, 167], "height": 3.83, "rotation": 76, "soft": true, "rays": 6, "floor_patch": false, "light": "ffe5b5", "color": "ffefc1", "range": 8.6, "day": 1.34, "night": 0.13, "haze": [0.024, 0.004], "spill": {"colors": ["ffefc1", "b9d0da"], "scale": [1, 0.91]}},
     {"kind": "window", "at": [446, -200], "size": [112, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [443, -197], "size": [100, 98], "height": 3.76, "rotation": -74, "soft": true, "rays": 3, "floor_patch": false, "light": "bfddfc", "color": "cee2dc", "range": 7.2, "day": 0.79, "night": 0.47, "haze": [0.019, 0.023], "spill": {"colors": ["cee2dc", "abcce6"], "scale": [1.04, 1.05]}},
+    {"kind": "light_shaft", "at": [443, -197], "size": [100, 98], "height": 3.76, "rotation": -74, "soft": true, "rays": 3, "floor_patch": false, "light": "bfddfc", "color": "cee2dc", "range": 7.2, "day": 0.79, "night": 0.47, "haze": [0.019, 0.004], "spill": {"colors": ["cee2dc", "abcce6"], "scale": [1.04, 1.05]}},
     {"kind": "window", "at": [-446, 200], "size": [96, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [446, 200], "size": [94, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [235, -318], "size": [86, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [235, -315], "size": [82, 141], "height": 3.74, "rotation": -28, "soft": true, "rays": 5, "floor_patch": false, "light": "ffe2af", "color": "ffebbf", "range": 8.45, "day": 1.14, "night": 0.15, "haze": [0.041, 0.014], "spill": {"colors": ["ffebbf", "b9ced4"], "scale": [0.95, 0.91]}},
+    {"kind": "light_shaft", "at": [235, -315], "size": [82, 141], "height": 3.74, "rotation": -28, "soft": true, "rays": 5, "floor_patch": false, "light": "ffe2af", "color": "ffebbf", "range": 8.45, "day": 1.14, "night": 0.15, "haze": [0.024, 0.004], "spill": {"colors": ["ffebbf", "b9ced4"], "scale": [0.95, 0.91]}},
     {"kind": "glow", "at": [0, -208], "color": "ffd38c", "range": 5.56, "height": 3.78, "day": 0.72, "night": 1.08},
     {"kind": "banner_cloth", "at": [-152, -318], "size": [48, 16], "wall_mounted": true, "cloth": "be903e"},
     {"kind": "banner_cloth", "at": [152, -318], "size": [48, 16], "wall_mounted": true, "cloth": "be903e"},

@@ -288,7 +288,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		_side_high_walls.append(high)
 		occluders.append({"node":high})
 	if indoor and wash:
-		shapes.room_wash = Shapes.RoomWash.new(areas, map.get_node_or_null("Furnishings"), UNIT)
+		shapes.room_wash = Shapes.RoomWash.new(areas, map.get_node_or_null("Furnishings"), UNIT,
+			float(layout["wash"].get("wear", 1.0)))
 		_low_walls.set_meta("room_wall", shapes.room_wash.low)
 		_walls.set_meta("room_wall", shapes.room_wash.high)
 		for high: Node3D in _side_high_walls:

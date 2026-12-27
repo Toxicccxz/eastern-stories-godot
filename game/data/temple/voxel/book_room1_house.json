@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.48},
   "cutaway_rooms": true,
   "camera_size": 16.1,
   "detailed_people": true,
@@ -37,7 +37,7 @@
     {"kind": "stairs", "at": [-248, -104], "size": [48, 48], "rotation": 90, "note": "book_room1.c: 角落里有一座小小的木梯通往二楼"},
     {"kind": "window", "at": [-105, 204], "size": [66, 16], "wall_mounted": true, "rotation": 180, "shut": true, "note": "road2.c: 屋子四周的门窗都紧紧的关著"},
     {"kind": "window", "at": [-219, -204], "size": [78, 16], "wall_mounted": true, "shut": true},
-    {"kind": "light_shaft", "at": [-218, -203], "size": [65, 113], "height": 2.96, "soft": true, "rotation": 15, "rays": 4, "color": "fff0cf", "light": "fff3d5", "day": 1.38, "night": 0.11, "range": 5.25, "haze": [0.06, 0.01], "floor_patch": false, "spill": {"colors": ["fff0cf", "b6d2e0"], "scale": [0.89, 0.9]}},
+    {"kind": "light_shaft", "at": [-218, -203], "size": [65, 113], "height": 2.96, "soft": true, "rotation": 15, "rays": 4, "color": "fff0cf", "light": "fff3d5", "day": 1.38, "night": 0.11, "range": 5.25, "haze": [0.024, 0.004], "floor_patch": false, "spill": {"colors": ["fff0cf", "b6d2e0"], "scale": [0.89, 0.9]}},
     {"kind": "glow", "at": [-119, 122], "color": "8fbaf1", "day": 0.58, "night": 0.72, "range": 5.63, "height": 2.37},
     {"kind": "candle_ends", "at": [-101, -204], "size": [24, 12], "wall_mounted": true, "height": 1.51, "flame": 1.06, "moth": "ffe193"},
     {"kind": "hanging_lantern", "at": [125, -116], "height": 3.28, "paper": "ca8944", "glow": "ffba75", "ribbed": 0.87, "flicker": 0.063},

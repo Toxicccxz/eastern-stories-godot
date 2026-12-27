@@ -1,6 +1,6 @@
 {
   "indoor": true,
-  "wash": {},
+  "wash": {"wear": 0.85},
   "cutaway_rooms": true,
   "camera_size": 15.6,
   "detailed_people": true,
@@ -39,14 +39,14 @@
   },
   "ambience": {
     "dust": [{"rect": [-300, -66, -146, 87], "count": 16, "height": [0.13, 2.38], "size": [0.028, 0.036, 0.024], "day": true, "color": "ffdd93", "wind": [0.38, 0.08]}],
-    "fall": [{"rect": [-27, 136, 7, 180], "count": 11, "height": 3.14, "up": true, "glow": true, "halo": 0.36, "colors": ["ffa729", "ff6c22", "ffcf56"], "wind": [-0.22, 0.11]}]
+    "fall": [{"rect": [-27, 136, 7, 180], "count": 5, "height": 2.58, "up": true, "glow": true, "halo": 0.23, "colors": ["ffa729", "ff6c22", "ffcf56"], "wind": [-0.22, 0.11]}]
   },
   "life": {
     "guanbei.inn_hall": {"walls": "earth"},
     "guanbei.inn_back": {"walls": "earth"}
   },
   "props": [
-    {"kind": "glow", "at": [-8, 160], "color": "ff8423", "day": 0.29, "night": 0.44, "range": 6, "height": 1.4, "note": "the hearth's fire (native:guanbei/inn_hall: 羊粪火不旺，却一直不灭)", "spill": {"energy": [2.25, 2.56], "range": [6.2, 6.51]}},
+    {"kind": "glow", "at": [-8, 160], "color": "ff8423", "day": 0.29, "night": 0.44, "range": 6, "height": 1.4, "note": "the hearth's fire (native:guanbei/inn_hall: 羊粪火不旺，却一直不灭)", "spill": {"energy": [1.02, 1.36], "range": [4.8, 5.35]}},
     {"kind": "stains", "at": [-8, 160], "size": [260, 200], "count": 10, "colors": ["5a4a38", "6a5a44", "4a3c2c"], "note": "grease and ash round the hearth, the floor worn glossy"},
     {"kind": "stains", "at": [-8, -80], "size": [700, 60], "count": 8, "colors": ["3a3028", "4a4034"], "note": "smoke-black along the north beam"},
     {"kind": "hanging_lantern", "at": [-326, -21], "paper": "b76735", "glow": "ffc070", "ribbed": 0.87, "height": 2.88, "flicker": 0.052},
