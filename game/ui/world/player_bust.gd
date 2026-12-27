@@ -141,7 +141,7 @@ func _back(female: bool, looks: Dictionary[StringName, Dictionary], silhouette: 
 		elif kind in ["axe", "hammer"]:
 			grip = Vector2i(28 if side < 0 else 94, 107)
 		elif kind == "fan":
-			grip = Vector2i(23 if female else 33, 80) if side < 0 else Vector2i(86 if female else 106, 85)
+			grip = Vector2i(28 if female else 36, 99) if side < 0 else Vector2i(92 if female else 99, 103)
 		elif kind in ["whip", "rope", "whisk", "broom", "ruler", "cleaver", "scissors"]:
 			grip = Vector2i(18, 72) if side < 0 else Vector2i(106, 72)
 			turn = -side

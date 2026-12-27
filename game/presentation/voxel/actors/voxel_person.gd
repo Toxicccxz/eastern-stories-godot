@@ -10,6 +10,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const TradeSample = preload("res://presentation/voxel/actors/voxel_trade_sample.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const PlayerGear = preload("res://presentation/voxel/actors/voxel_player_gear.gd")
+const OffHand := preload("res://presentation/voxel/actors/voxel_off_hand.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
 const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd")
 const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
@@ -304,6 +305,7 @@ var drawn: PackedStringArray = []
 
 var costume: Costume
 var _gear: PlayerGear
+var _off_hand: OffHand
 var peek: DoorPeek
 var _idle_offset: float = 0.0
 var _sample: TradeSample
@@ -437,8 +439,7 @@ func dress_player(items: Dictionary[StringName, StringName]) -> void:
 				if child is MultiMeshInstance3D or child.name == &"Item":
 					child.free()
 			_draw_weapon(armed)
-	if _gear.primary != null:
-		_gear.primary.visible = _guard <= 0.5 or _weapon == null
+	_show_equipment()
 	set_detail(detail)
 
 
@@ -486,7 +487,7 @@ func _draw_figure() -> void:
 		if extras.has("bracers"):
 			# Over the sleeve's end, just above the hand.
 			_s.box(fore, Vector3(0, -0.25*reach, 0.005), Vector3(0.22, 0.12*reach, 0.3*_deep + 0.02), _tone(_hex("bracer_color", "4a3628")))
-		if extras.has("shield") and side > 0.0:
+		if extras.has("shield") and side > 0.0 and _gear == null:
 			# A round shield on the left forearm, held before the body with its face forward and a
 			# little out: two crossed plates for the round edge, a metal boss in the middle.
 			var face: String = _hex("shield_color", "7a6a58")
@@ -531,6 +532,11 @@ func _draw_figure() -> void:
 			_lamellar(plate,_hex("sentry","dcad56"))
 	if _gear != null:
 		_gear.draw(_s, torso, neck, elbows[0], ankles)
+		if _off_hand != null:
+			_off_hand.clear()
+			_off_hand = null
+		if _gear.secondary != null or not _gear.shield_look().is_empty():
+			_off_hand = OffHand.new(_gear, elbows[1], _grip(), WEAPON_EDGE.get(_gear.second_skill, [0.0, 0.0]), _s)
 	_prop()
 	if look.get("sample", "") in TradeSample.KINDS and _word("prop","none") in ["none", "sword_waist"] and _tool.is_empty() and stone.is_empty():
 		_sample = TradeSample.new(_s, arms[0], _torso_k, look["sample"])
@@ -1225,8 +1231,7 @@ func _process(delta: float) -> void:
 		_seat.visible = posed
 	# 战斗肢体: on guard (or fallen) the fight's pose is the whole body's.
 	_guard = move_toward(_guard, 1.0 if fighting else 0.0, delta/_guard_seconds if _guard_seconds > 0.0 else 1.0)
-	if _gear != null and _gear.primary != null:
-		_gear.primary.visible = _guard <= 0.5 or _weapon == null
+	_show_equipment()
 	if _weapon != null:
 		_flown = maxf(0.0, _flown - delta)
 		var out: bool = _guard > 0.5 and limp < 0.5 and _flown <= 0.0
@@ -1318,7 +1323,15 @@ func _process(delta: float) -> void:
 		show_pose(stance)
 		_blink()
 		return
+	# A crowd uses the angle-based blows. With a second grip, solve those
+	# same movements through the elbows as well, including a raised shield.
+	if _off_hand != null and stance > 0.0 and not has_meta("mounted"):
+		show_pose(stance)
+		_blink()
+		return
 	if _bent:
+		if _off_hand != null:
+			_off_hand.lower()
 		_unbend()
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
@@ -1874,6 +1887,24 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 	_arm("" if own or not ARMS.has(weapon) else weapon)
 
 
+func _show_equipment() -> void:
+	if _gear == null:
+		return
+	if _gear.primary != null:
+		_gear.primary.visible = _guard <= 0.5 or _weapon == null
+	if _gear.secondary != null:
+		_gear.secondary.visible = _guard <= 0.5
+		_off_hand.weapon.visible = _guard > 0.5 and limp < 0.5
+
+
+## What meets a blow on the player's other arm. A shield takes precedence
+## over the blade carried on the same side.
+func off_guard() -> StringName:
+	if _off_hand == null:
+		return &""
+	return &"shield" if _off_hand.shield != null else &"second"
+
+
 func _arm(wanted: String) -> void:
 	if wanted == armed and (_weapon != null or wanted.is_empty()):
 		return
@@ -1928,6 +1959,8 @@ func strike_edge() -> Array:
 ## What it fights with: the weapon drawn in its hand, what its look carries, or its bare hands (&"hand").
 func fights_with() -> String:
 	if not armed.is_empty():
+		if _gear != null and armed == _gear.skill and _gear.weapon.get("kind") == "fan":
+			return "fan"
 		return armed
 	var held: String = _word("prop", "none")
 	if not OWN_ARMS.has(held) or _carried == null:
@@ -1951,7 +1984,7 @@ func begin_strike(p_motion: String, p_power: float = 1.0, same_hand: bool = fals
 	react_amount = 0.0
 	if same_hand:
 		return
-	if motion == "fist" and armed.is_empty() and not OWN_ARMS.has(_word("prop", "none")):
+	if motion == "fist" and armed.is_empty() and _off_hand == null and not OWN_ARMS.has(_word("prop", "none")):
 		_striker = 1 - _striker
 	else:
 		_striker = _lead
@@ -2006,6 +2039,10 @@ func leads() -> int:
 
 ## Which way what it parries `with` runs, in the world: its blade, or that forearm.
 func held_along(with: StringName) -> Vector3:
+	if with == &"shield" and off_guard() == with:
+		return _off_hand.shield.global_basis.y.normalized()
+	if with == &"second" and off_guard() == with:
+		return _off_hand.weapon.global_basis.z
 	if with == &"blade":
 		return blade_point(1.0) - blade_point(0.0)
 	var index: int = 1 - _lead if with == &"off" else _lead
@@ -2031,6 +2068,8 @@ func sole(index: int) -> Vector3:
 ## far from the hand instead).
 func limb(with: StringName, share: float = 1.0, units: bool = false) -> Array[Vector3]:
 	match with:
+		&"shield", &"second":
+			return [fist(1 - _lead), _off_hand.contact() if _off_hand != null else fist(1 - _lead)]
 		&"hand":
 			return [arms[_lead].global_position, fist(_lead)]
 		&"off":
@@ -2153,20 +2192,28 @@ func _with_motions(pose: VoxelFightPose) -> VoxelFightPose:
 		var ends: Array[float] = []
 		for i: int in 9:
 			ends.append(GUARD[i] + (float(to[i]) - GUARD[i])*reach)
-		pose = VoxelFightPose.mix(pose, angled(ends), minf(absf(swing), 1.0))
+		var strike_pose := angled(ends)
+		strike_pose.support.x = signf(swing)
+		pose = VoxelFightPose.mix(pose, strike_pose, minf(absf(swing), 1.0))
 	if react_amount > 0.0 and REACTIONS.has(react):
-		pose = VoxelFightPose.mix(pose, angled(REACTIONS[react]), react_amount)
+		var reaction := angled(REACTIONS[react])
+		if react == "parry":
+			reaction.support.y = 1.0
+		pose = VoxelFightPose.mix(pose, reaction, react_amount)
 	return pose
 
 
 ## The pose shown now, `stance` of the way from standing at ease: at once, so that the two in a
 ## blow are seen at the same moment of it.
 func show_pose(stance: float = 1.0) -> void:
-	if fight_pose == null or arms.size() < 2 or legs.size() < 2:
+	if (fight_pose == null and _off_hand == null) or arms.size() < 2 or legs.size() < 2:
 		return
 	_bent = true
-	shown_pose = _with_motions(fight_pose)
-	var p: VoxelFightPose = VoxelFightPose.mix(VoxelFightPose.named(&"rest"), shown_pose, smoothstep(0.0, 1.0, stance))
+	shown_pose = _with_motions(fight_pose if fight_pose != null else angled(GUARD))
+	var carried := shown_pose
+	if _off_hand != null:
+		carried = _off_hand.pose(shown_pose)
+	var p: VoxelFightPose = VoxelFightPose.mix(VoxelFightPose.named(&"rest"), carried, smoothstep(0.0, 1.0, stance))
 	var slack: float = clampf(limp, 0.0, 1.0)
 	if slack > 0.0:
 		p = VoxelFightPose.mix(p, angled(LIMP), slack)
@@ -2245,7 +2292,9 @@ func show_pose(stance: float = 1.0) -> void:
 		to = to.lerp(_along_shaft(held, turned*Vector3(0, 0, 1), clampf(p.pin_at, _shaft().x, _shaft().y), shoulder, arm*0.985), p.pin)
 	if aimed > 0.0 and (aim_with == &"off" or aim_with == &"both"):
 		to = to.lerp(target + (Vector3(PALMS*flip, 0, 0) if aim_with == &"both" else Vector3.ZERO), aimed)
-	_set_arm(1 - _lead, bow, shoulder, to, upper, arm - upper, p.off_elbow*mirror)
+	var other := _set_arm(1 - _lead, bow, shoulder, to, upper, arm - upper, p.off_elbow*mirror)
+	if _off_hand != null:
+		_off_hand.turn(other, p.support, awake)
 	if _weapon != null:
 		_weapon.basis = holds.inverse()*Basis(turned)
 		if _lash != null:
@@ -2322,6 +2371,8 @@ static func _along_shaft(held: Vector3, way: Vector3, at: float, shoulder: Vecto
 
 ## Whether its other hand holds nothing of its look's (a book, a pot, a lamp).
 func off_hand_free() -> bool:
+	if _off_hand != null:
+		return false
 	return _right_hand_free() if _lead == 1 else not (look.get("extras", []) as Array).has("lantern")
 
 

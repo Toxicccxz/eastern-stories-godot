@@ -6,6 +6,8 @@ const SWORD: StringName = &"es2:obj/longsword"
 const SHORT: StringName = &"es2:d/oldpine/obj/short_sword"
 const LINEN: StringName = &"es2:d/snow/obj/linen"
 const ARMOR: StringName = &"es2:obj/npc/obj/golden_armor"
+const SHIELD: StringName = &"es2:d/snow/obj/shield"
+const AXE: StringName = &"es2:d/goathill/obj/hand_axe"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -16,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		_check_dress(tree, gender)
 		_check_catalog(tree, gender)
 	_check_actions(tree)
+	_check_off_hand(tree)
 	await _check_map(tree)
 	return {"assertions": _count, "failures": _failures}
 
@@ -45,7 +48,10 @@ func _check_dress(tree: SceneTree, gender: StringName) -> void:
 	model.take_guard("sword")
 	model._process(0.1)
 	var blade := model.weapon_node()
-	_check(blade.visible and not (carried.get_node("Primary") as Node3D).visible and (carried.get_node("Secondary") as Node3D).visible, "only the drawn blade comes off the back")
+	var second := model.elbows[1].get_node("SecondWeapon") as Node3D
+	_check(blade.visible and second.visible and blade.get_parent() != second.get_parent(), "one drawn blade in each hand")
+	_check(not (carried.get_node("Primary") as Node3D).visible and not (carried.get_node("Secondary") as Node3D).visible, "neither drawn blade is left on the back")
+	_check(second.position == blade.position and not model.off_hand_free(), "both hilts at their grips")
 	var long_reach := model.lead_hand().distance_to(model.blade_point(1.0))
 	items[PlayerOutfit.PRIMARY] = &"es2:obj/npc/obj/golden_sword"
 	model.dress_player(items)
@@ -61,10 +67,11 @@ func _check_dress(tree: SceneTree, gender: StringName) -> void:
 	items[PlayerOutfit.PRIMARY] = SHORT
 	items[PlayerOutfit.SECONDARY] = SWORD
 	model.dress_player(items)
-	_check(model.lead_hand().distance_to(model.blade_point(1.0)) < long_reach and (model.torso.get_node("Stowed/Secondary") as Node3D).visible, "swapping hands draws the shorter blade and keeps the other stowed")
+	second = model.elbows[1].get_node("SecondWeapon") as Node3D
+	_check(model.lead_hand().distance_to(model.blade_point(1.0)) < long_reach and second.visible and not (model.torso.get_node("Stowed/Secondary") as Node3D).visible, "the shorter blade now leads, the other stays drawn")
 	model.stand_down()
 	model._process(0.1)
-	_check(not blade.visible and (model.torso.get_node("Stowed/Primary") as Node3D).visible, "put away after the fight")
+	_check(not blade.visible and not second.visible and (model.torso.get_node("Stowed/Primary") as Node3D).visible and (model.torso.get_node("Stowed/Secondary") as Node3D).visible, "both put away after the fight")
 	model.dress_player({})
 	_check(model.coat == before.coat and not model.torso.has_node("Stowed"), "removing everything restores the plain clothes")
 	_check(model.neck == neck and model.arms[0] == arm and model.costume.visible, "same bones and detail level")
@@ -104,7 +111,7 @@ func _check_actions(tree: SceneTree) -> void:
 	model._process(0.5)
 	_check(model.weapon_node().visible, "another throw is ready")
 	model.dress_player({PlayerOutfit.SECONDARY: SHORT})
-	_check(model.weapon_node() == null and model.torso.has_node("Stowed/Secondary"), "unwielding the primary leaves the hand empty")
+	_check(model.weapon_node() == null and model.off_guard() == &"second" and not (model.torso.get_node("Stowed/Secondary") as Node3D).visible, "unwielding the primary leaves only the other grip occupied")
 	model.dress_player({PlayerOutfit.PRIMARY: SHORT})
 	model._process(0.1)
 	_check(model.weapon_node().visible and model.armed == "sword", "a new primary is drawn while still on guard")
@@ -120,6 +127,98 @@ func _check_actions(tree: SceneTree) -> void:
 	var axe := model.weapon_node().get_node("Item") as Node3D
 	_check(axe.to_global(Vector3(0.23, 0.36, 0)).is_equal_approx(model.blade_point(1.0)), "the hand axe lands at its cutting edge")
 	model.free()
+
+
+## The guard, the draw and the meeting, including the older crowd motion.
+func _check_off_hand(tree: SceneTree) -> void:
+	var player := Person.new()
+	player.configure(PersonLooks.player(String(CharacterState.GENDER_FEMALE)))
+	tree.root.add_child(player)
+	var enemy := Person.new()
+	enemy.configure({"coat": "734322"})
+	var other := Node3D.new()
+	tree.root.add_child(other)
+	other.position.z = 2.6
+	other.add_child(enemy)
+	enemy.rotation.y = PI
+	var items: Dictionary[StringName, StringName] = {PlayerOutfit.PRIMARY: SWORD}
+	for gear: StringName in [SHORT, AXE, &"es2:d/goathill/obj/sledge_hammer", SHIELD]:
+		var shield := gear == SHIELD
+		var cover := &"shield" if shield else &"second"
+		items.erase(PlayerOutfit.SECONDARY)
+		items[&"shield" if shield else PlayerOutfit.SECONDARY] = gear
+		player.dress_player(items)
+		player.take_guard("sword")
+		player.seize_pose(null)
+		player._process(0.1)
+		var rest := player.limb(cover)[1]
+		player.react = "parry"
+		player.react_amount = 1.0
+		player._process(0.1)
+		_check(rest.distance_to(player.limb(cover)[1]) > 0.08, "%s moves to parry in a crowd" % gear)
+		player.react_amount = 0.0
+		player.swing = -1.0
+		player._process(0.1)
+		var wind := player.fist(1)
+		player.swing = 1.0
+		player._process(0.1)
+		_check(player.fist(1).distance_to(wind) > 0.16, "%s clears the lead cut" % gear)
+		player.swing = 0.0
+		for tag: StringName in [&"quick", &"heavy"]:
+			for fighter: Person in [player, enemy]:
+				fighter.position = Vector3.ZERO
+				fighter.aim = Vector3.INF
+				fighter.take_guard("sword")
+				fighter.seize_pose(BattleDuelTake.guard_of(fighter))
+				fighter.show_pose()
+			var take := BattleDuelTake.of(enemy, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.FORWARD, 2.6, tag, "", CombatAttackResult.Outcome.PARRY, false, 1.0, 0.0)
+			take.advance(take.meets)
+			_check(take.parried_with == cover and take.meeting.is_equal_approx(player.limb(cover)[1]), "%s takes %s on the actual guard" % [gear, tag])
+			var gap := enemy.limb(take.with, take.share_on, take.in_units)[1].distance_to(take.meeting)
+			_check(gap < 0.08, "%s meets %s at contact, gap %.3f" % [gear, tag, gap])
+			_check(BattleSceneShow._guard_point(player, Vector3.INF).is_equal_approx(take.meeting), "crowd sparks follow the same guard as the duel")
+			if shield:
+				var face := player.elbows[1].get_node("Shield") as Node3D
+				_check(face.global_basis.z.normalized().z > 0.9 and take.meeting.is_equal_approx(face.to_global(Vector3(0, 0, 0.08))), "the raised shield faces the attack, met on the boss")
+			else:
+				_check(player.held_along(cover).x < -0.4 and player.held_along(&"blade").x > 0.0, "the blades cross before the chest")
+				var item := player.elbows[1].get_node("SecondWeapon/Item") as Node3D
+				var at := item.to_local(take.meeting)
+				if gear == AXE:
+					_check(at.is_equal_approx(Vector3(0.23, 0.36, 0)), "the short axe catches on its edge")
+				elif gear != SHORT:
+					_check(at.distance_to(Vector3(0, 0.3, 0)) < 0.14, "the hammer catches on its head")
+		player.position = Vector3.ZERO
+		enemy.position = Vector3.ZERO
+		var attack := BattleDuelTake.of(player, enemy, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.BACK, 2.6, &"quick", "", CombatAttackResult.Outcome.HIT, false, 1.0, 0.0)
+		attack.advance(attack.sets_off)
+		wind = player.fist(1)
+		attack.advance(attack.meets - attack.sets_off)
+		_check(attack.with == &"blade" and player.fist(1).distance_to(wind) > 0.16, "the second hand clears the leading sword in a duel")
+		_check(player.limb(attack.with, attack.share_on, attack.in_units)[1].distance_to(attack.meeting) < 0.08, "the leading blade still reaches the target")
+	# A shield may be worn after both weapons are drawn.
+	items[PlayerOutfit.SECONDARY] = SHORT
+	player.dress_player(items)
+	_check(player.off_guard() == &"shield" and player.elbows[1].has_node("SecondWeapon"), "forearm strap leaves the second grip intact")
+	player.dress_player({&"shield": SHIELD})
+	player.take_guard("")
+	player.begin_strike("fist")
+	_check(player.striking_hand().is_equal_approx(player.lead_hand()) and player.off_guard() == &"shield", "a shield leaves only the leading fist free")
+	player.dress_player({})
+	_check(player.off_hand_free() and not player.elbows[1].has_node("SecondWeapon") and not player.elbows[1].has_node("Shield"), "removing both frees the hand")
+	# Finish aiming at the last blow's target before checking a fresh guard.
+	player.stand_down()
+	player.dress_player({PlayerOutfit.PRIMARY: &"es2:d/canyon/npc/obj/fan_sword"})
+	player.take_guard("sword")
+	player.seize_pose(BattleDuelTake.guard_of(player))
+	player.show_pose()
+	var fan := player.weapon_node().get_node("Item") as Node3D
+	_check(player.fights_with() == "fan" and player.armed == "sword", "the iron fan has a fan stance and keeps its sword skill")
+	_check(fan.to_global(Vector3(0, -0.26, 0.012)).is_equal_approx(player.lead_hand()), "the hand is at the fan's pivot")
+	_check(fan.global_basis.y.y > 0.5, "the ribs open upward in guard (%s)" % fan.global_basis.y)
+	_check(VoxelFightPose.named(&"thrust").support == Vector2.ZERO, "off-hand motions leave the shared cuts alone")
+	player.free()
+	other.free()
 
 
 ## An equipped item changes a dye or adds a shape. Count boxes too, even in the

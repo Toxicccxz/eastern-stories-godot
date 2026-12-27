@@ -22,6 +22,7 @@ func _test_looks(id: String, female: bool) -> void:
 	var plain: Image = outfit.pose(0)
 	_check(plain.get_pixel(96, 180).a == 0.0, "%s has no scabbard when unarmed" % id)
 	_test_grips(source, female, plain)
+	_test_fan(source, female, plain)
 	var painter := PlayerBust.new()
 	var face := painter.picture(id, {}).get_image()
 	var eyes := Rect2i(54, 38, 21, 6) if female else Rect2i(65, 26, 14, 5)
@@ -114,6 +115,29 @@ func _test_grips(source: Image, female: bool, plain: Image) -> void:
 	_check(outfit.pose(0).get_pixelv(off_hand).a == 0.0, "both hands lift to hold the two-handed axe")
 	outfit.paint(source, female, {})
 	_check(outfit.pose(0).get_data() == plain.get_data(), "putting everything away restores both relaxed arms")
+
+
+func _test_fan(source: Image, female: bool, plain: Image) -> void:
+	var item := &"es2:d/canyon/npc/obj/fan_sword"
+	var look := VoxelItemLook.look(item)
+	var leaf := Color(String(look.leaf).get_slice(":", 0))
+	var outfit := PlayerPortrait.Outfit.new()
+	var face := Rect2i(0, 0, 128, 60)
+	for slot: StringName in [PlayerOutfit.PRIMARY, PlayerOutfit.SECONDARY]:
+		outfit.paint(source, female, {slot: item})
+		var fan := outfit.pose(0)
+		var pin := Vector2i(40, 105) if female else Vector2i(52, 94)
+		if slot == PlayerOutfit.SECONDARY:
+			pin.x = 63 if female else 75
+		var leaves := 0
+		for x: int in range(pin.x - 14, pin.x + 15):
+			if fan.get_pixel(x, pin.y - 20).is_equal_approx(leaf):
+				leaves += 1
+		_check(leaves >= 4 and fan.get_pixelv(pin).is_equal_approx(Color(look.pin)), "the fan opens above the hand, with the pin below the fingers")
+		_check(fan.get_region(face).get_data() == plain.get_region(face).get_data(), "the fan clears the chin")
+		var grip := Rect2i(pin - Vector2i(3, 11), Vector2i(7, 8))
+		var inhale := outfit.pose(4)
+		_check(inhale.get_region(grip).get_data() == fan.get_region(grip).get_data() and inhale.get_pixelv(pin) == fan.get_pixelv(pin), "the fan and hand stay together through a breath")
 
 
 func _test_motion(tree: SceneTree, id: String) -> void:

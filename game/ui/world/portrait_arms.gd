@@ -28,7 +28,9 @@ func hold(hand: Vector2i, side: int, look: Dictionary, carry: Carry = Carry.BACK
 			_pole(look, kind, carry != Carry.BACK)
 		"whip", "rope", "whisk", "broom":
 			_strands(look, kind)
-		"cleaver", "scissors", "ruler", "fan":
+		"fan":
+			_fan(look)
+		"cleaver", "scissors", "ruler":
 			_tool(look, kind)
 		"meat":
 			_roast(look)
@@ -254,15 +256,34 @@ func _tool(data: Dictionary, kind: String) -> void:
 					_loop(_p(-5 * i, -4), 4, 6, handle, 2)
 				poly([_p(-2, 10), _p(2, 10), _p(7 * i, 50 if long_arms else 33)], steel)
 			oval(_p(0, 11), 2, 2, ink(data, "pin", BRASS))
-		"fan":
-			_lean = 0.0
-			var previous := _p(-19, 12)
-			for i: int in range(-4, 6):
-				var edge := _p(roundi(21 * sin(i * 0.22)), 3 + roundi(21 * cos(i * 0.22)))
-				poly([_p(0, 3), previous, edge], ink(data, "leaf" if i % 2 == 0 else "leaf2", STEEL))
-				line(_p(0, 3), previous, ink(data, "ribs", "4c5356"))
-				previous = edge
-			oval(_p(0, 6), 2, 2, ink(data, "pin", BRASS))
+
+
+## Splay the ribs above the hand, exposing the joint below the little finger.
+func _fan(data: Dictionary) -> void:
+	var ribs := ink(data, "ribs", "4c5356")
+	var pin := ink(data, "pin", BRASS)
+	var hinge := _p(1, 8)
+	var previous := hinge
+	var inner := hinge
+	for i: int in 11:
+		var angle := -1.36 + i * 0.225
+		var axis := Vector2(_side * sin(angle) * 0.83, -cos(angle))
+		var edge := hinge + Vector2i((axis * 32.0).round())
+		var fold := hinge + Vector2i((axis * 13.0).round())
+		if i > 0:
+			var leaf := ink(data, "leaf" if i % 2 == 0 else "leaf2", STEEL)
+			poly([inner, previous, edge, fold], leaf)
+			line(previous, edge, leaf.lightened(0.52), 2)
+			line(inner, fold, leaf.darkened(0.2))
+			line(inner + (previous - inner) / 4, fold + (edge - fold) / 4, leaf.lightened(0.28))
+			line(hinge, previous, ribs, 2 if i == 1 else 1)
+			line(previous + (hinge - previous) / 8, edge + (hinge - edge) / 8, leaf.darkened(0.15))
+		previous = edge
+		inner = fold
+	line(hinge, previous, ribs, 2)
+	oval(hinge, 3, 3, ribs.darkened(0.3))
+	oval(hinge, 2, 2, pin)
+	dot(hinge - Vector2i.ONE, pin.lightened(0.6))
 
 
 func _roast(data: Dictionary) -> void:

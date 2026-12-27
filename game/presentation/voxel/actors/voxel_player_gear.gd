@@ -8,8 +8,10 @@ const HATS := {"cap": "cloth_cap", "scarf": "headscarf", "tall": "official_cap",
 
 var items: Dictionary[StringName, StringName] = {}
 var primary: Node3D
+var secondary: Node3D
 var weapon: Dictionary = {}
 var skill: String = ""
+var second_skill: String = ""
 var _stowed: Node3D
 var _base: Dictionary
 var _looks: Dictionary[StringName, Dictionary] = {}
@@ -29,6 +31,8 @@ func dress(worn: Dictionary[StringName, StringName]) -> Dictionary:
 	weapon = _looks.get(PlayerOutfit.PRIMARY, {})
 	var equipped := GameContent.catalog().item(items[PlayerOutfit.PRIMARY]) if items.has(PlayerOutfit.PRIMARY) else null
 	skill = String(equipped.weapon_skill_type) if equipped != null else ""
+	var other := GameContent.catalog().item(items[PlayerOutfit.SECONDARY]) if items.has(PlayerOutfit.SECONDARY) else null
+	second_skill = String(other.weapon_skill_type) if other != null else ""
 	var card := _base.duplicate(true)
 	card.prop = "none"
 	var extras: Array = card.get("extras", [])
@@ -78,43 +82,52 @@ static func _rgb(color: String) -> String:
 ## The hand turns +z towards the target. Put the grip at its origin and the
 ## point on that axis, with a sabre's cutting edge down and a sword's flat up.
 ## A short sword stays short: give the pose and its trail the resulting reach.
-func wield(parent: Node3D, edge: Vector2, lash: Lash) -> Vector2:
+func wield(parent: Node3D, edge: Vector2, lash: Lash, second: bool = false) -> Vector2:
+	var item: Dictionary = _looks[PlayerOutfit.SECONDARY] if second else weapon
+	var thrown := (second_skill if second else skill) == "throwing"
 	var model := Node3D.new()
 	model.name = "Item"
 	parent.add_child(model)
 	var held := VoxelItemLook.Arms.new()
-	VoxelItemLook.build(model, weapon, held)
+	VoxelItemLook.build(model, item, held)
 	var box := VoxelItemLook.bounds(model)
 	var grip := held.grip_at
 	var tip := held.tip_at if held.tip_at.is_finite() else Vector3(0, box.end.y, 0)
-	var kind: String = weapon.kind
+	var kind: String = item.kind
 	if kind == "rope":
 		# Hold the last turn, the free end running out to the moving line.
 		grip = Vector3(0.3, -0.15, 0.1)
 		tip = Vector3(0.36, -0.44, 0.1)
-	elif skill == "throwing" and kind not in ["knives", "darts"]:
+	elif thrown and kind not in ["knives", "darts"]:
 		grip = box.get_center()
 		tip = grip + Vector3.UP
 	var along := tip - grip
-	var roll := -PI/2 if kind in ["saber", "cleaver", "axe", "hammer"] else PI
+	# An open fan is held upright, its ribs in the plane of the sweep.
+	var roll := PI/2 if kind == "fan" else -PI/2 if kind in ["saber", "cleaver", "axe", "hammer"] else PI
 	var turn := Basis(Vector3.BACK, roll) * Basis(Quaternion(along.normalized(), Vector3.BACK))
 	var size_by: float
-	if skill == "throwing":
+	if thrown:
 		size_by = 0.32 / box.size[box.size.max_axis_index()]
 	elif lash != null:
 		size_by = 0.68 if kind == "rope" else 1.0
-		var line: String = weapon.get("lash", weapon.get("hair", weapon.get("color", "6b4a33")))
-		lash.plait(line, weapon, along.length() * size_by)
+		var line: String = item.get("lash", item.get("hair", item.get("color", "6b4a33")))
+		lash.plait(line, item, along.length() * size_by)
 	else:
 		var reach := edge.y
 		if kind in ["sword", "saber"]:
-			reach *= float(weapon.get("length", 1.0))
+			reach *= float(item.get("length", 1.0))
 		# A spread fan should fit a hand and a snapped blade should stay snapped.
-		size_by = minf(reach / along.length(), 1.25) if kind in ["sword", "saber", "fan"] else reach / along.length()
+		size_by = reach / along.length()
+		if kind in ["sword", "saber", "fan"]:
+			size_by = minf(size_by, 0.78 if kind == "fan" else 1.25)
 		edge *= along.length() * size_by / edge.y
 	model.basis = turn.scaled(Vector3.ONE * size_by)
 	model.position = -(model.basis * grip)
 	return edge
+
+
+func shield_look() -> Dictionary:
+	return _looks.get(&"shield", {})
 
 
 ## Fine pieces join the existing limb batches. The feet still move independently
@@ -172,6 +185,7 @@ func _stow(s: Shapes, torso: Node3D) -> void:
 		_stowed.free()
 		_stowed = null
 		primary = null
+		secondary = null
 	for slot: StringName in [PlayerOutfit.PRIMARY, PlayerOutfit.SECONDARY]:
 		if not _looks.has(slot):
 			continue
@@ -183,6 +197,8 @@ func _stow(s: Shapes, torso: Node3D) -> void:
 		var first := slot == PlayerOutfit.PRIMARY
 		if first:
 			primary = model
+		else:
+			secondary = model
 		model.name = "Primary" if first else "Secondary"
 		_stowed.add_child(model)
 		var item: Dictionary = _looks[slot].duplicate()

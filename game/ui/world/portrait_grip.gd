@@ -67,7 +67,10 @@ func layer(looks: Dictionary[StringName, Dictionary]) -> Image:
 		oval(hand, 7, 6, _shadow)
 		if side < 0 or not _both:
 			arms.hold(hand, side, weapon, Arms.Carry.BOTH if _both else Arms.Carry.HAND)
-		_fingers(hand, -1 if hand.x > elbow.x else 1)
+		if weapon.kind == "fan":
+			_fan_grip(hand, side)
+		else:
+			_fingers(hand, -1 if hand.x > elbow.x else 1)
 		if side < 0:
 			palm = hand
 			wrist = cuff
@@ -104,6 +107,8 @@ func _grip(elbow: Vector2i, side: int, kind: String) -> Vector2i:
 			return elbow + Vector2i(-13 * side, 25)
 		"whip", "whisk", "rope", "broom":
 			return elbow + Vector2i(-9 * side, 23)
+		"fan":
+			return elbow + Vector2i(-21 * side, -14)
 		_:
 			return elbow + Vector2i(-24 * side, -8)
 
@@ -129,6 +134,22 @@ func _bracer(elbow: Vector2i, cuff: Vector2i, across: Vector2) -> void:
 	line(elbow - wide / 2, middle + narrow / 2, dark, 2)
 	line(middle + narrow / 2, cuff - narrow / 2, dark, 2)
 	dot(middle + narrow / 2, Color("ba9569"))
+
+
+## A fan rests on the fingers. The thumb presses the ribs just above the pin.
+func _fan_grip(hand: Vector2i, side: int) -> void:
+	var heel := hand + Vector2i(3 * side, 2)
+	oval(heel, 4, 4, _shade)
+	oval(heel - Vector2i(0, 1), 3, 4, _skin)
+	for i: int in 3:
+		var knuckle := hand + Vector2i(0, i * 3 - 1)
+		var tip := knuckle + Vector2i((i - 6) * side, -1)
+		line(knuckle, tip, _shadow, 3)
+		line(knuckle, tip, _skin if i < 2 else _shade, 2)
+	var thumb := hand - Vector2i(side * 4, 4)
+	line(heel, thumb, _shadow, 4)
+	line(heel - Vector2i(0, 1), thumb - Vector2i(0, 1), _skin, 3)
+	dot(thumb - Vector2i(0, 1), _skin.lightened(0.48))
 
 
 ## Three curled fingers and the opposing thumb wrap over the haft.

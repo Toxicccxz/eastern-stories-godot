@@ -1161,6 +1161,8 @@ func contact_point(id: StringName) -> Vector3:
 
 func _contact(line: BattleNarrationLine, direction: Vector3) -> void:
 	var chest: Vector3 = blow_point(line.target_id)
+	if line.outcome == CombatAttackResult.Outcome.PARRY and not crossed(line.target_id):
+		chest = _guard_point(_model(line.target_id), chest)
 	if not chest.is_finite() or not is_instance_valid(view.camera) or not view.camera.is_inside_tree():
 		return
 	var at: Vector2 = view.camera.unproject_position(chest)
@@ -1618,6 +1620,15 @@ func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void
 	tween.chain().tween_callback(_drop_effect.bind(gather))
 
 
+## A crowd has no duel solving the meeting. Follow the visible guard
+## for the arc and the ink, just as the duel follows it for the sparks.
+static func _guard_point(model: Node3D, fallback: Vector3) -> Vector3:
+	var person := model as Person
+	if person != null and person.is_inside_tree() and person.off_guard() != &"":
+		return person.limb(person.off_guard())[1]
+	return fallback
+
+
 ## A parry: an arc of light before the chest, facing `toward`, and three sparks off it.
 func _parry_arc(model: Node3D, toward: Vector3) -> void:
 	var seconds: float = _seconds(_feel().scene_step_seconds)
@@ -1625,8 +1636,8 @@ func _parry_arc(model: Node3D, toward: Vector3) -> void:
 		return
 	var arc := Node3D.new()
 	arc.name = "ParryArc"
-	arc.position = model.position + Vector3.UP * 1.1 + toward * 0.35
 	model.get_parent().add_child(arc)
+	arc.global_position = _guard_point(model, model.global_position + Vector3.UP * 1.1 + toward * 0.35)
 	_effects.append(arc)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
