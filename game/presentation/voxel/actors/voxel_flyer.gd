@@ -1,4 +1,4 @@
-extends Node3D
+extends VoxelBeast
 
 ## A small flying thing (a butterfly): a body hovering at head height and bobbing, wings
 ## beating. The 2D body still decides where it is; this only floats above that spot.
@@ -50,9 +50,32 @@ func _process(delta: float) -> void:
 		_flutter(delta)
 		return
 	_body.position = Vector3(sin(clock*1.3)*0.15,hover+sin(clock*2.4)*0.18,cos(clock*1.1)*0.1)
+	if fight != null:
+		_take_pose()
 	var beat: float = sin(clock*19.0)*0.9
 	_wings[0].rotation.z = beat
 	_wings[1].rotation.z = -beat
+
+
+## In an exchange it goes straight at the other instead of bobbing about.
+func _take_pose() -> void:
+	if fight == null:
+		return
+	_body.position = Vector3(sin(clock*1.3)*0.15,hover+sin(clock*2.4)*0.18,cos(clock*1.1)*0.1).lerp(Vector3(0,hover,0.12*fight.head),fight.still)
+	_body.rotation.x = fight.nod
+
+
+func part_at(part: StringName) -> Vector3:
+	return _body.global_transform*(Vector3(0,0,0.12) if part in [&"jaws",&"paw",&"hoof"] else Vector3.ZERO)
+
+
+## It flies: as high as it likes, and down to the grass.
+func leaps() -> float:
+	return 2.0
+
+
+func drops() -> float:
+	return maxf(0.0,(hover-0.35)*size())
 
 
 func _insect(s: Shapes) -> void:

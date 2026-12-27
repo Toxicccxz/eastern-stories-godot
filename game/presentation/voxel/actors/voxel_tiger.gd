@@ -1,4 +1,4 @@
-extends Node3D
+extends VoxelBeast
 
 ## Tiger, facing +Z. The world supplies the same walk, turn, pounce and roll as
 ## for other beasts. These joints only pose the animal about its existing feet.
@@ -136,10 +136,10 @@ func _process(delta: float) -> void:
 	# the shoulder is centred, with the side of the cheek on the ground.
 	var shoulder := Vector3(0.49,0.299,0)*absf(sin(rotation.z))
 	_body.position = shoulder.rotated(Vector3.BACK,-rotation.z)*_body.scale.x
-	if not down:
+	if not down and fight == null:
 		_time += delta
 		_stride += delta*10.8
-	_attention = 0.0 if down else move_toward(_attention,proximity,delta*2.9)
+	_attention = 0.0 if down else _attention if fight != null else move_toward(_attention,proximity,delta*2.9)
 	_moving = 0.0 if down else move_toward(_moving,1.0 if walking else 0.0,delta*7.0)
 	var breath := sin(_time*2.27)*0.012
 	_chest.position.y = breath+absf(sin(_stride))*0.035*_moving
@@ -159,6 +159,49 @@ func _process(delta: float) -> void:
 		var wave := sin(_time*2.76-0.69*i+sin(_time*1.72))
 		var curl := -0.85 if i==0 else (0.57 if i>=4 else 0.128)
 		_tail[i].rotation = Vector3(curl+0.059*wave,0.221*wave,0.0)
+	if fight != null:
+		_fight_pose(fight)
+
+
+func _take_pose() -> void:
+	_process(0.0)
+
+
+## Over how it stands: the neck, the forelegs and the haunches as the fight has them.
+func _fight_pose(p: VoxelBeastPose) -> void:
+	_head.position += Vector3(0,0.02,0.2)*p.head
+	_head.rotation = Vector3(0.05+p.nod-p.gape*0.2,0,0)
+	for i: int in _legs.size():
+		var front := i%2==0
+		var swing := -p.fore*1.05 if front else p.hind*0.95
+		if i==0 and p.paw>0.0:
+			swing = minf(swing,-p.paw)
+		_legs[i].rotation.x = swing
+
+
+func part_at(part: StringName) -> Vector3:
+	match part:
+		&"jaws":
+			return _head.global_transform*Vector3(0,-0.08,0.33)
+		&"paw":
+			return _legs[0].global_transform*Vector3(0,-0.47,0.17)
+		&"hoof":
+			return _legs[1].global_transform*Vector3(0,-0.47,-0.06)
+		&"crown":
+			return _head.global_transform*Vector3(0,0.2,0.08)
+	return _chest.global_transform*Vector3(0,0.55,0.62)
+
+
+func strike_edge(part: StringName) -> Array:
+	return [_legs[0],Vector3(0,-0.2,0.12),Vector3(0,-0.5,0.2)] if part == &"paw" else []
+
+
+func leaps() -> float:
+	return 0.5*_body.scale.x
+
+
+func stands_on() -> float:
+	return 0.4*_body.scale.x
 
 
 func muzzle() -> Vector3:

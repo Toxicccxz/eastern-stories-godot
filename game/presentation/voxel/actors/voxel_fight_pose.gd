@@ -137,6 +137,18 @@ func holding_as(other: VoxelFightPose) -> VoxelFightPose:
 	return pose
 
 
+## This stance brought down (`by` 0..1) to strike at something low: the knees bent, the back bowed, the eyes on
+## it.
+func lowered(by: float) -> VoxelFightPose:
+	if by <= 0.0:
+		return self
+	var pose: VoxelFightPose = copy()
+	pose.hip += Vector3(0, -0.24, -0.05)*by
+	pose.lean += 0.6*by
+	pose.head += Vector2(-0.15*by, 0)
+	return pose
+
+
 func copy() -> VoxelFightPose:
 	var pose := VoxelFightPose.new()
 	for property: StringName in FIELDS:

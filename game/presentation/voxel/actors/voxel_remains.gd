@@ -11,6 +11,7 @@ const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
 const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
+const Quadruped = preload("res://presentation/voxel/actors/voxel_quadruped.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const BONE: String = "d6cdb4"
 const BONE_SHADE: String = "b8ad92"
@@ -129,14 +130,8 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 
 ## The four-legged beast of a look (`fur` colours, `tail`), facing +z, standing on y = 0.
 static func quadruped(s: Shapes, model: Node3D, look: Dictionary, rotten: bool = false) -> void:
-	var fur: Array = _rotted(look.get("fur", ["a88a60", "846747", "725638"]), rotten)
-	s.box(model, Vector3(0, 0.45, 0), Vector3(0.5, 0.45, 0.95), String(fur[0]))
-	s.box(model, Vector3(0, 0.72, 0.5), Vector3(0.4, 0.4, 0.42), String(fur[1]))
-	for x: float in [-0.18, 0.18]:
-		for z: float in [-0.3, 0.3]:
-			s.box(model, Vector3(x, 0.18, z), Vector3(0.12, 0.36, 0.13), String(fur[2]))
-	if look.get("tail", false):
-		s.tilted_box(model, Vector3(0, 0.34, -0.82), Vector3(0.08, 0.08, 0.78), String(fur[1]), Vector3(-0.35, 0, 0))
+	var fur: Array = _rotted(look.get("fur", Quadruped.FUR), rotten)
+	Quadruped.lay(s, fur, look.get("tail", false), model)
 
 static func _rot(hex: String, rotten: bool) -> String:
 	if not rotten or not hex.get_slice(":", 0).is_valid_html_color():

@@ -1,4 +1,4 @@
-extends Node3D
+extends VoxelBeast
 
 ## A snake: a long body laid in an S on the ground that ripples as it goes, its head held
 ## low or reared up to strike (`rear`: 昂首吐信), a forked tongue flicking. Faces +z like
@@ -89,10 +89,14 @@ func _process(delta: float) -> void:
 		# Remains are posed once with delta zero after their clock is seeded.
 		if fallen and delta > 0.0:
 			return
-		clock += delta*(1.7 if walking else 1.0)
+		if fight == null:
+			clock += delta*(1.7 if walking else 1.0)
 		_dragon.pose(clock, walking, delta, fallen)
+		if fight != null:
+			_dragon.strike(fight.head, fight.nod, fight.gape)
 		return
-	clock += delta*(3.0 if walking else 1.0)
+	if fight == null:
+		clock += delta*(3.0 if walking else 1.0)
 	for i: int in _segments.size():
 		var z: float = 0.2-i*0.17
 		var wave: float = sin(clock*2.2-i*0.75)*(0.09+i*0.012)
@@ -108,3 +112,42 @@ func _process(delta: float) -> void:
 		_segments[i].position = Vector3(wave,lift,z+(0.1 if rear and i<3 else 0.0))
 		_segments[i].rotation.y = cos(clock*2.2-i*0.75)*0.35
 	_tongue.visible = fposmod(clock*0.7,1.0) < 0.3
+	if fight != null:
+		_strike_pose(fight)
+	elif _struck_out:
+		_struck_out = false
+		_segments[0].rotation.x = 0.0
+
+
+## The fore-body reared and drawn back in a bend (head below 0), or shot out straight at the other.
+var _struck_out: bool = false
+
+func _strike_pose(p: VoxelBeastPose) -> void:
+	_struck_out = true
+	const FORE: int = 5
+	for i: int in FORE:
+		var near: float = 1.0-float(i)/FORE
+		var reared: float = absf(p.head)*(0.52 if p.head > 0.0 else 0.66)*near*near
+		_segments[i].position = Vector3(_segments[i].position.x*(1.0-absf(p.head)), maxf(_segments[i].position.y,reared), 0.2-i*0.17+(0.42*near if p.head > 0.0 else 0.2*near)*p.head)
+		_segments[i].rotation.y *= 1.0-absf(p.head)
+	_segments[0].rotation.x = p.nod-p.gape*0.3
+	_tongue.visible = p.gape > 0.3
+
+
+func _take_pose() -> void:
+	_process(0.0)
+
+
+func part_at(part: StringName) -> Vector3:
+	if _dragon != null:
+		return _dragon.part_at(part)
+	match part:
+		&"jaws", &"paw", &"hoof":
+			return _segments[0].global_transform*Vector3(0,0.1,0.24)
+		&"crown":
+			return _segments[0].global_transform*Vector3(0,0.2,0.12)
+	return _segments[1].global_transform*Vector3(0,0.12,0.1)
+
+
+func leaps() -> float:
+	return (0.2 if _dragon != null else 0.5)*size()

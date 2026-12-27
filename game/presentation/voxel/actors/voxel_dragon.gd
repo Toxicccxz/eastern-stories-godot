@@ -107,6 +107,27 @@ func pose(clock: float, walking: bool, delta: float, fallen: bool) -> void:
 		_whiskers[i].rotation.x = 0.16*sin(clock*1.9 + i*0.8)
 
 
+## Over how it lies: the neck shot out at the other (`out` 1) or drawn back in a bend (below 0).
+func strike(out: float, nod: float, gape: float) -> void:
+	const NECK: int = 7
+	for i: int in NECK:
+		var near: float = 1.0 - float(i)/NECK
+		_bones[i].position += Vector3(0, 0.05*absf(out), 0.3*out if out > 0.0 else 0.16*out)*near*near
+	_bones[0].rotation = Vector3(nod - gape*0.25, _bones[0].rotation.y*(1.0 - minf(1.0, absf(out))), 0)
+
+
+## Where that part of it is, in the world.
+func part_at(part: StringName) -> Vector3:
+	match part:
+		&"jaws":
+			return _bones[0].global_transform*Vector3(0, -0.03, 0.3)
+		&"paw":
+			return _bones[4].global_transform*Vector3(0.24, -0.15, 0.15)
+		&"crown":
+			return _bones[0].global_transform*Vector3(0, 0.12, 0.05)
+	return _bones[2].global_position
+
+
 func _scales(s: Shapes, bone: Node3D, i: int) -> void:
 	# The bright upper edges overlap their blue under-scales like roof tiles.
 	var r: float = 0.115 - 0.084*smoothstep(9.0, 20.0, float(i))
