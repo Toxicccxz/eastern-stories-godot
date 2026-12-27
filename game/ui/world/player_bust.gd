@@ -1,8 +1,10 @@
 class_name PlayerBust
 extends PortraitPixels
-## The dialogue paintings have their own faces, collars and palettes. Keep one
-## finished texture for the box, including across pages and changes of speaker.
+## The busts have their own faces, collars and palettes. The HUD, dialogue and
+## battle use one finished texture until the wearer or the equipment changes.
 const Arms := preload("res://ui/world/portrait_arms.gd")
+const Armor := preload("res://ui/world/portrait_armor.gd")
+const Headwear := preload("res://ui/world/portrait_headwear.gd")
 const Jewels := preload("res://ui/world/portrait_jewels.gd")
 
 var _wearer: String
@@ -38,11 +40,12 @@ func picture(wearer: String, items: Dictionary[StringName, StringName]) -> Textu
 	if looks.has(&"surcoat") or armor.has("cloak"):
 		_mantle(collar, looks.get(&"surcoat", {}), armor)
 	if armor.get("kind") == "armor_suit":
-		_plates(collar, armor)
+		Armor.new().paint(canvas, armor, collar + Vector2i(0, 36), true)
 	var head: Dictionary = looks.get(&"head", {})
 	# Let the loose scarf ends fly behind the grips, keeping its knot on the hair.
 	var silhouette := canvas.duplicate() as Image if head.get("style") == "scarf" else canvas
-	_ornaments(collar, head, looks.get(&"neck", {}), armor if armor.get("kind") == "helmet" else {})
+	Headwear.new().paint(canvas, female, true, head, armor)
+	_ornaments(collar, head if head.get("kind") != "headwear" else {}, looks.get(&"neck", {}))
 	_back(female, looks, silhouette)
 	_texture = ImageTexture.create_from_image(canvas)
 	return _texture
@@ -96,46 +99,21 @@ func _mantle(collar: Vector2i, cape: Dictionary, armor: Dictionary) -> void:
 				oval(at - Vector2i(2, 3), 4, 3 + i % 4, light)
 
 
-func _plates(collar: Vector2i, data: Dictionary) -> void:
-	var metal := ink(data, "plate", "8e979d")
-	var shade := ink(data, "plate2", "6f777b")
-	var cord := ink(data, "trim", "6b1c12")
-	var mirror := ink(data, "mirror", "d6dcdf")
-	var heart := collar + Vector2i(6, 38)
-	for side: int in [-1, 1]:
-		var shoulder := collar + Vector2i(-36, 12) if side < 0 else collar + Vector2i(27, 18)
-		line(shoulder, heart, cord, 10)
-		line(shoulder, heart, shade, 6)
-		for i: int in 3:
-			var at := shoulder + Vector2i(side * 3 * i, 8 * i)
-			var radius := 19 if side < 0 else 13
-			oval(at + Vector2i.DOWN, radius, 9, cord)
-			oval(at, radius, 8, shade)
-			oval(at - Vector2i(1, 2), radius - 2, 6, metal)
-			line(at - Vector2i(5, 5), at + Vector2i(3, -6), metal.lightened(0.32), 2)
-			for stud: int in [-1, 0, 1]:
-				oval(at + Vector2i(stud * (radius - 6), 3 - absi(stud)), 1, 1, mirror)
-	oval(heart, 20, 20, cord)
-	oval(heart, 17, 17, mirror)
-	oval(heart, 14, 14, metal)
-	oval(heart, 10, 10, mirror)
-
-
 ## Both near ears here are 16 px left and 28 px below the brow. Double the
 ## smaller portrait's ornaments there, with a shorter drop below the collar.
-func _ornaments(collar: Vector2i, head: Dictionary, neck: Dictionary, helmet: Dictionary) -> void:
-	if head.is_empty() and neck.is_empty() and helmet.is_empty():
+func _ornaments(collar: Vector2i, head: Dictionary, neck: Dictionary) -> void:
+	if head.is_empty() and neck.is_empty():
 		return
 	var jewels := Jewels.new()
 	jewels.canvas = Image.create_empty(128, 96, false, Image.FORMAT_RGBA8)
-	if not head.is_empty() or not helmet.is_empty():
-		jewels.adorn(false, head, {}, helmet)
+	if not head.is_empty():
+		jewels.adorn(false, head, {})
 		var hat := jewels.canvas.get_region(Rect2i(31, 2, 56, 44))
 		hat.resize(112, 88, Image.INTERPOLATE_NEAREST)
 		canvas.blend_rect(hat, Rect2i(0, 0, 112, 88), Vector2i(collar.x - 63, 0))
 	if not neck.is_empty():
 		jewels.canvas.fill(Color.TRANSPARENT)
-		jewels.adorn(false, {}, neck, {})
+		jewels.adorn(false, {}, neck)
 		var pendant := jewels.canvas.get_region(Rect2i(47, 43, 36, 40))
 		pendant.resize(45, 50, Image.INTERPOLATE_NEAREST)
 		canvas.blend_rect(pendant, Rect2i(0, 0, 45, 50), collar - Vector2i(25, 5))

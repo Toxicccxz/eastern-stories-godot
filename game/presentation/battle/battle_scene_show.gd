@@ -642,6 +642,7 @@ func end() -> void:
 		var person: Person = _model(id) as Person
 		if person != null:
 			person.stand_down(_seconds(_feel().scene_return_seconds))
+			view.sync_player_outfit(id, person)
 	_guards.clear()
 	for tween: Tween in _fall_tweens:
 		if tween.is_valid():
@@ -711,7 +712,7 @@ func end() -> void:
 ## projection; the weapon may be left out: bare-handed); a figure close to its target stands
 ## CLOSE_STANCE nearer it. One not in a show eases there. 战斗肢体: each stands on guard with that
 ## weapon in its hand; one no longer listed (it walked out of the fight) stands down.
-func settle(stances: Array) -> void:
+func settle(stances: Array, keep_weapon_of: StringName = &"") -> void:
 	if view == null:
 		return
 	var seconds: float = _seconds(_feel().scene_return_seconds)
@@ -726,7 +727,8 @@ func settle(stances: Array) -> void:
 			view.hold_fall(id)
 		_schools[id] = StringName(String(stance[4])) if stance.size() > 4 else &""
 		var person: Person = model as Person
-		if person != null:
+		if person != null and not (id == keep_weapon_of and person.fighting):
+			view.sync_player_outfit(id, person)
 			var weapon: String = String(stance[3]) if stance.size() > 3 else ""
 			if _guards.get(id) != weapon or not person.fighting:
 				person.take_guard(weapon, seconds)

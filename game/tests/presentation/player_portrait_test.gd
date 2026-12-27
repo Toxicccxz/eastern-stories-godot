@@ -22,6 +22,11 @@ func _test_looks(id: String, female: bool) -> void:
 	var plain: Image = outfit.pose(0)
 	_check(plain.get_pixel(96, 180).a == 0.0, "%s has no scabbard when unarmed" % id)
 	_test_grips(source, female, plain)
+	var painter := PlayerBust.new()
+	var face := painter.picture(id, {}).get_image()
+	var eyes := Rect2i(54, 38, 21, 6) if female else Rect2i(65, 26, 14, 5)
+	var close_eyes := Rect2i(63, 46, 23, 11) if female else Rect2i(78, 45, 24, 11)
+	var knot := Rect2i(41, 6, 11, 5) if female else Rect2i(57, 5, 5, 3)
 	var missing: Array[StringName] = []
 	for item: ItemContentDefinition in GameContent.catalog().items():
 		if String(item.item_definition_id).contains("#"):
@@ -35,8 +40,20 @@ func _test_looks(id: String, female: bool) -> void:
 			continue
 		var items: Dictionary[StringName, StringName] = {slot: item.item_definition_id}
 		outfit.paint(source, female, items)
-		if outfit.pose(0).get_data() == plain.get_data():
+		var figure := outfit.pose(0)
+		if figure.get_data() == plain.get_data():
 			missing.append(item.item_definition_id)
+		var look := VoxelItemLook.look(item.item_definition_id)
+		if look.get("kind") not in ["helmet", "headwear"]:
+			continue
+		var close := painter.picture(id, items).get_image()
+		_check(figure.get_used_rect().position.y >= 2, "%s stays in frame through an inhale" % item.item_definition_id)
+		_check(figure.get_region(eyes).get_data() == plain.get_region(eyes).get_data(), "%s keeps the original eyes" % item.item_definition_id)
+		_check(close.get_region(close_eyes).get_data() == face.get_region(close_eyes).get_data(), "%s clears the eyes on the battle portrait" % item.item_definition_id)
+		if look.get("style") == "scarf":
+			_check(figure.get_region(knot).get_data() == plain.get_region(knot).get_data(), "a wrapped scarf leaves the bun out")
+		elif look.get("style") in ["crown", "tall"]:
+			_check(figure.get_region(knot).get_data() != plain.get_region(knot).get_data(), "a crown fits over the bun")
 	_check(missing.is_empty(), "%s every equipped item shows on the body, missing %s" % [id, missing])
 	var gear: Dictionary[StringName, StringName] = {&"armor": &"es2:d/waterfog/obj/guard_suit"}
 	outfit.paint(source, female, gear)

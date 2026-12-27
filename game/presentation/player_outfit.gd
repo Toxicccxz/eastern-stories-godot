@@ -1,7 +1,7 @@
 class_name PlayerOutfit
 extends RefCounted
 ## Appearance only. A slot's item definition determines what shows on the map, the
-## dialogue bust and the menu scroll. The bag already has the same slots in its rows.
+## dialogue and battle busts and the menu scroll. The bag has the same slots in its rows.
 
 const PRIMARY: StringName = &"#primary"
 const SECONDARY: StringName = &"#secondary"
@@ -11,10 +11,12 @@ static func equipped(player: WorldPlayerRuntimeState) -> Dictionary[StringName, 
 	var items: Dictionary[StringName, StringName] = {}
 	var equipment: EquipmentState = player.state.equipment
 	if equipment != null:
-		if equipment.primary_weapon() != null:
-			items[PRIMARY] = equipment.primary_weapon().weapon_id
-		if equipment.secondary_weapon() != null:
-			items[SECONDARY] = equipment.secondary_weapon().weapon_id
+		var primary := equipment.primary_weapon()
+		var secondary := equipment.secondary_weapon()
+		if primary != null:
+			items[PRIMARY] = primary.weapon_id
+		if secondary != null:
+			items[SECONDARY] = secondary.weapon_id
 	if player.armor != null:
 		for slot: StringName in player.armor.occupied_slots():
 			var worn: EquippedArmorRef = player.armor.equipped_ref_in_slot(slot)

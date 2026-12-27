@@ -250,6 +250,7 @@ var frame: Node3D
 ## The weapon drawn in its hand ("" none) and the node that holds it.
 var armed: String = ""
 var _weapon: Node3D
+var _edge := Vector2.ZERO
 ## A whip's lash (in the weapon's node).
 var _lash: Lash
 ## What its look carries as a weapon (OWN_ARMS), on its own node at the grip, and how far a fight's
@@ -413,6 +414,7 @@ func dress_player(items: Dictionary[StringName, StringName]) -> void:
 	elif _gear.items == items:
 		return
 	var changed_weapon: bool = _gear.items.get(PlayerOutfit.PRIMARY) != items.get(PlayerOutfit.PRIMARY)
+	var drawn_primary := _gear.skill == armed
 	configure(_gear.dress(items))
 	if frame == null:
 		return
@@ -421,16 +423,22 @@ func dress_player(items: Dictionary[StringName, StringName]) -> void:
 		costume.free()
 		costume = null
 	var bones: Array = [torso, neck, eyes] + arms + elbows + legs + knees + ankles
-	if changed_weapon and _weapon != null:
-		bones.append(_weapon)
 	for bone: Node3D in bones:
 		for child: Node in bone.get_children():
 			if child is MultiMeshInstance3D:
 				child.free()
 	drawn.clear()
 	_draw_figure()
-	if changed_weapon and _weapon != null:
-		_draw_weapon(armed)
+	if changed_weapon:
+		if drawn_primary and _gear.skill != armed:
+			_arm(_gear.skill if fighting and ARMS.has(_gear.skill) else "")
+		elif _weapon != null:
+			for child: Node in _weapon.get_children():
+				if child is MultiMeshInstance3D or child.name == &"Item":
+					child.free()
+			_draw_weapon(armed)
+	if _gear.primary != null:
+		_gear.primary.visible = _guard <= 0.5 or _weapon == null
 	set_detail(detail)
 
 
@@ -1863,10 +1871,14 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 	if _laid != null:
 		_laid.visible = false
 	_striker = _lead
-	var wanted: String = "" if own or not ARMS.has(weapon) else weapon
+	_arm("" if own or not ARMS.has(weapon) else weapon)
+
+
+func _arm(wanted: String) -> void:
 	if wanted == armed and (_weapon != null or wanted.is_empty()):
 		return
 	armed = wanted
+	_flown = 0.0
 	if _weapon != null:
 		# Out of the arm at once: the next one takes its name.
 		_weapon.get_parent().remove_child(_weapon)
@@ -1904,8 +1916,7 @@ func strike_edge() -> Array:
 	if _lash != null and fight_pose != null:
 		return [_lash.end, Vector3(0, -0.05, 0), Vector3(0, 0.05, 0)]
 	if _weapon != null and WEAPON_EDGE.has(armed):
-		var along: Array = WEAPON_EDGE[armed]
-		return [_weapon, Vector3(0, 0, float(along[0])), Vector3(0, 0, float(along[1]))]
+		return [_weapon, Vector3(0, 0, _edge.x), Vector3(0, 0, _edge.y)]
 	var held: String = _word("prop", "none")
 	if armed.is_empty() and OWN_EDGE.has(held) and _carried != null:
 		if _sledge != null:
@@ -2263,7 +2274,7 @@ func _long() -> float:
 	if _lash != null:
 		return 0.0
 	if _weapon != null and WEAPON_EDGE.has(armed):
-		return float(WEAPON_EDGE[armed][1])
+		return _edge.y
 	return LONG.get(_word("prop", "none"), 0.0) if armed.is_empty() and _carried != null else 0.0
 
 
@@ -2432,20 +2443,21 @@ func _fight_pose(stance: float) -> void:
 ## The weapon in the hand, in its own node at the grip: it lies along +z from the hand (the
 ## pose turns it), `kind` one of ARMS.
 func _draw_weapon(kind: String) -> void:
+	var along: Array = WEAPON_EDGE.get(kind, [0.0, 0.0])
+	_edge = Vector2(along[0], along[1])
+	if kind == "whip" and _lash == null:
+		_lash = Lash.new()
+		_weapon.add_child(_lash)
+	if _gear != null and not _gear.weapon.is_empty() and kind == _gear.skill:
+		_edge = _gear.wield(_weapon, _edge, _lash)
+		return
+	# A scripted pose, or a fighter without a specific item.
 	var s := Shapes.new()
-	# The motions own the reach and edge. Carry the item's colours over to that shape.
-	var item: Dictionary = _gear.weapon if _gear != null else {}
-	var steel: String = item.get("blade", _hex("blade_color", "c9ced2"))
-	if item.get("kind") == "fork":
-		steel = item.get("head", steel)
+	var steel: String = _hex("blade_color", "c9ced2")
 	var edge: String = Color(steel.get_slice(":", 0)).darkened(0.25).to_html(false)
-	var metal: String = item.get("guard", item.get("cap", _hex("metal", "b9a26a")))
+	var metal: String = _hex("metal", "b9a26a")
 	var wood: String = _hex("wood", "6b4a30")
-	for key: String in ["grip", "shaft", "haft", "handle"]:
-		if item.has(key):
-			wood = item[key]
-			break
-	var tassel: String = item.get("tassel", _hex("tassel_color", _hex("accent", "a8322a")))
+	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
 	match kind:
 		"sword":
 			s.box(_weapon, Vector3(0, 0, -0.03), Vector3(0.05, 0.05, 0.2), wood)
@@ -2469,7 +2481,7 @@ func _draw_weapon(kind: String) -> void:
 			s.box(_weapon, Vector3(0, -0.2, 0.5), Vector3(0.03, 0.03, 0.2), edge)
 		"hammer":
 			s.box(_weapon, Vector3(0, 0, 0.22), Vector3(0.05, 0.05, 0.7), wood)
-			var head: String = item.get("head", "4a4a50") if item.get("kind") == "hammer" else _hex("prop_color", "4a4a50")
+			var head: String = _hex("prop_color", "4a4a50")
 			s.box(_weapon, Vector3(0, 0, 0.56), Vector3(0.17, 0.26, 0.17), head)
 		"staff":
 			s.box(_weapon, Vector3(0, 0, 0.25), Vector3(0.05, 0.05, 1.7), wood)
@@ -2484,13 +2496,7 @@ func _draw_weapon(kind: String) -> void:
 		"whip":
 			# A handle, and the lash that trails from it.
 			s.box(_weapon, Vector3(0, 0, 0.0), Vector3(0.05, 0.05, 0.2), wood)
-			var line: String = _tone(String(item.get("lash", _hex("prop_color", "3a2a22"))).get_slice(":", 0))
-			if _lash == null:
-				_lash = Lash.new()
-				_weapon.add_child(_lash)
-				_lash.plait(line)
-			else:
-				_lash.dye(line)
+			_lash.plait(_tone(_hex("prop_color", "3a2a22")))
 		"throwing":
 			s.box(_weapon, Vector3(0, 0, 0.07), Vector3(0.025, 0.025, 0.16), steel)
 			s.box(_weapon, Vector3(0, 0, -0.03), Vector3(0.05, 0.05, 0.04), tassel)

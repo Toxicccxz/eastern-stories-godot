@@ -1,7 +1,9 @@
 extends PortraitPixels
-## Dress the two full-body paintings from their own palettes. Only the clothing pixels
-## change dye: the face, fingers, hair and the shading in the source stay intact.
+## Dress the full-body paintings from their own palettes, preserving the original
+## face and folds. The headwear and the grip are fitted to each pose.
 const Grip := preload("res://ui/world/portrait_grip.gd")
+const Armor := preload("res://ui/world/portrait_armor.gd")
+const Headwear := preload("res://ui/world/portrait_headwear.gd")
 const Jewels := preload("res://ui/world/portrait_jewels.gd")
 
 var _female: bool
@@ -35,14 +37,16 @@ func paint(source: Image, female: bool, items: Dictionary[StringName, StringName
 	if waist.get("kind") == "skirt":
 		_skirt(waist, true)
 	if armor.get("kind") == "armor_suit":
-		_plates(armor)
+		Armor.new().paint(canvas, armor, _belt - Vector2i(0, 28), false)
 	if waist.get("kind") == "belt":
 		_buckle(waist)
 	if not cape.is_empty() or armor.has("cloak"):
 		_mantle(cape, armor)
+	var head: Dictionary = looks.get(&"head", {})
+	Headwear.new().paint(canvas, female, false, head, armor)
 	var jewels := Jewels.new()
 	jewels.canvas = canvas
-	jewels.adorn(female, looks.get(&"head", {}), looks.get(&"neck", {}), armor if armor.get("kind") == "helmet" else {})
+	jewels.adorn(female, head, looks.get(&"neck", {}))
 	_held = grip.layer(looks)
 
 
@@ -209,37 +213,6 @@ func _skirt(data: Dictionary, separate: bool) -> void:
 			dot(at, tone)
 	if separate:
 		_band(hem)
-
-
-func _plates(data: Dictionary) -> void:
-	var metal := ink(data, "plate", "8e979d")
-	var shade := ink(data, "plate2", "6f777b")
-	var cord := ink(data, "trim", "6b1c12")
-	var mirror := ink(data, "mirror", "d6dcdf")
-	var heart := _belt - Vector2i(0, 28)
-	for side: int in [-1, 1]:
-		var p := heart + Vector2i(side * 24 - 3, -9)
-		for i: int in 3:
-			var at := p + Vector2i(side * (i * 2), i * 5)
-			oval(at, 12, 6, cord)
-			oval(at - Vector2i.DOWN, 11, 5, shade)
-			oval(at + Vector2i(-2, -3), 8, 2, metal)
-			dot(at + Vector2i(side * 8, 0), mirror)
-		line(p + Vector2i(4 * side, -3), heart, cord, 6)
-	for row: int in 5:
-		var y: int = heart.y - 12 + row * 7
-		for col: int in 6:
-			var p := Vector2i(heart.x - 19 + col * 7, y + absi(3 - col) - 2)
-			box(p, 8, 8, shade.darkened(0.32))
-			box(p + Vector2i.ONE, 6, 6, shade if col < 2 else metal)
-			line(p + Vector2i(1, 1), p + Vector2i(5, 1), metal.lightened(0.24))
-			dot(p + Vector2i(3, 4), cord)
-	oval(heart, 14, 15, cord)
-	oval(heart, 12, 13, shade)
-	oval(heart - Vector2i.ONE, 11, 12, mirror)
-	oval(heart, 9, 10, metal)
-	oval(heart, 6, 7, mirror)
-	oval(heart - Vector2i(2, 3), 3, 3, mirror.lightened(0.58))
 
 
 func _mantle(cape: Dictionary, armor: Dictionary) -> void:

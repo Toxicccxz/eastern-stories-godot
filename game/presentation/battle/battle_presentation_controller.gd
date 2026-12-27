@@ -1005,6 +1005,8 @@ func _present_completed_result() -> void:
 	if opening.running():
 		opening.skip()
 	_final_cards = true
+	# The last blow can consume or knock away a weapon without another active projection.
+	hud.mine.bust = shared.player_bust()
 	_held_result = text
 	_hold_left = hold
 	_hold_age = 0.0
@@ -1174,14 +1176,13 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 
 
 
-## The bust a side panel shows for `id`: the player's by their gender, an NPC's by its
-## definition (an enemy's angry face when it has one); null when there is none.
+## The opening, plates and specials share the player's dressed bust with the world HUD.
+## A final special may still be playing after the active projection has cleared.
 func _portrait_of(id: StringName, hostile: bool) -> Texture2D:
 	if _session == null or not _session.is_initialized():
 		return null
-	if id == _projection.player_id:
-		var player: WorldPlayerRuntimeState = _session.player_runtime() as WorldPlayerRuntimeState
-		return PersonPortraits.bust(PersonPortraits.player_id(String(player.state.gender))) if player != null else null
+	if id == _session.player_runtime().character_id:
+		return _session.shared_ui().player_bust()
 	var map: WorldMapController = _active_map()
 	var npc: NpcRuntimeState = map.find_resident_npc(id) if map != null else null
 	if npc == null:
@@ -1219,7 +1220,10 @@ func _present_participants() -> void:
 	var stances: Array = []
 	for value: BattleParticipantProjection in values:
 		stances.append([value.participant_id, value.current_target_id, value.close, String(value.weapon_skill), String(value.school)])
-	scene_show.settle(stances)
+	# Preserve the weapon of an outstanding blow through its release. The
+	# equipment slots can already reflect the outcome of the entire round.
+	var still_acting: bool = not told or scene_show.on_its_way() or scene_show.blows_playing()
+	scene_show.settle(stances, _projection.player_id if still_acting else &"")
 	scene_show.lines_told(told)
 	# 战斗特效: the ground that answers the blows, and the dark chips of the fight's look as it
 	# stands now (a 切磋 turned 死斗 has them from then on).
