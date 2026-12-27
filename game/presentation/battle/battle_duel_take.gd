@@ -195,6 +195,10 @@ class Part:
 	func pose(name: String) -> RefCounted:
 		return VoxelBeastPose.named(StringName(name)) if person == null else VoxelFightPose.named(StringName(name))
 
+	## `p_pose` of its blow with what its other hand holds going along: drawn back (-1) to struck (1).
+	func backed(p_pose: RefCounted, swing: float) -> RefCounted:
+		return (p_pose as VoxelFightPose).supported(swing) if person != null and person.off_guard() != &"" else p_pose
+
 	## To see where a pose puts it (try_on()), and back to how it stands now.
 	func keep() -> void:
 		_kept = [person.position, person.fight_pose, person.aim, person.aim_share, person.aim_with, person.aim_far, person.hands_up]
@@ -359,6 +363,15 @@ static func cut_of(person: Person, template: StringName, words: String = "") -> 
 ## How `person` stops the blow `p_cut` of `striker`.
 ## (null: a beast; its cut says what it is stopped as: `as`.)
 static func parry_of(person: Person, striker: Person, p_cut: Dictionary) -> Dictionary:
+	var cover := person.off_guard()
+	if cover != &"":
+		# The knees and torso still answer the incoming cut's height. The
+		# second edge or shield catches it instead of a bare hand or wrist.
+		var height := "low" if String(p_cut.get("as", p_cut.get("with", ""))) == "foot" else String(p_cut.get("height", "mid"))
+		var parry_key := "blade_" + height if height in ["high", "low"] else "blade_mid"
+		var guard: Dictionary = _block("parries")[parry_key].duplicate()
+		guard["with"] = cover
+		return guard
 	var ways: Dictionary = arms(person.fights_with()).get("parries", {})
 	var by: String = String(p_cut.get("as", p_cut.get("with", "blade")))
 	if striker == null:
@@ -399,7 +412,7 @@ static func wound(id: StringName, figure: Node3D, p_home: Vector3, way: Vector3,
 		part.turn_to(way, seconds*0.5)
 	var feet: Vector3 = part.feet()
 	part.add(0.0, part.now(), feet)
-	part.add(seconds*0.75, part.pose(String(part.cut(BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard"))), feet.move_toward(p_home - way*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
+	part.add(seconds*0.75, part.backed(part.pose(String(part.cut(BattleSceneShow.TEMPLATE_HEAVY, words).get("wind", "guard"))), -1.0), feet.move_toward(p_home - way*DRAWN_HEAVY, RETURN_SPEED*seconds*0.75), &"out")
 	part.hold(seconds)
 	return part
 
@@ -488,6 +501,7 @@ func _lay_out(apart: float, drawn: bool, stop: float) -> void:
 	var meet: RefCounted = me.pose(String(cut.get("meet", "guard")))
 	if is_parry:
 		meet = me.pose(String(cut.get("caught" if caught else "met", cut.get("meet", "guard"))))
+	meet = me.backed(meet, 1.0)
 	_parried = parried
 	for part: Part in [me, you]:
 		if part.person != null and not part.waits:
@@ -509,7 +523,7 @@ func _lay_out(apart: float, drawn: bool, stop: float) -> void:
 	var steps_in: float = step
 	under = met_at + aside + direction*(-0.12 if with == &"lash" else 0.14)
 	over_it = there
-	var leans: RefCounted = me.pose(String(cut.get("press_caught" if caught else "press", cut.get("press", "press"))))
+	var leans: RefCounted = me.backed(me.pose(String(cut.get("press_caught" if caught else "press", cut.get("press", "press")))), 0.65)
 	if pressed:
 		over_it = _solve(home, under, apart + (under - met_at - aside).dot(direction), leans, answering("sunk", "parry_sunk"), false)
 	step = steps_in
@@ -544,7 +558,7 @@ func _struck_side() -> void:
 ## The striker: drawn back, in, and the moment they meet; when that is.
 func _comes(apart: float, drawn: bool, meet: VoxelFightPose) -> float:
 	var striker: Person = me.person
-	var wind: VoxelFightPose = _bent(_pose(String(cut.get("wind", "guard"))), 0.5)
+	var wind: VoxelFightPose = _bent(me.backed(_pose(String(cut.get("wind", "guard"))), -1.0), 0.5)
 	var is_hit: bool = outcome == Outcome.HIT
 	var enter: float = float(arms(striker.fights_with()).get("enter", 0.0))
 	if run_up > 0.0 and step > LUNGE:
@@ -576,7 +590,7 @@ func _comes(apart: float, drawn: bool, meet: VoxelFightPose) -> float:
 		# Let go at the end of the arm's swing; they meet when it gets there.
 		released = t
 		me.add(t, meet, there, &"in")
-		me.add(t + 0.07*scale, _bent(_pose(String(cut.get("through", "guard")))), there + direction*0.05, &"out")
+		me.add(t + 0.07*scale, _through(), there + direction*0.05, &"out")
 		t += maxf(0.02, (apart - step - 0.5)/FLIGHT)*scale
 		me.hold(t)
 	else:
@@ -627,11 +641,16 @@ func _steps_aside() -> float:
 	return 0.2 if me.person != null else 0.4
 
 
+## The striker past where they met.
+func _through() -> VoxelFightPose:
+	return _bent(me.backed(_pose(String(cut.get("through", "guard"))), 0.85))
+
+
 ## The striker once they have met.
 func _goes(leans: VoxelFightPose, meet: VoxelFightPose) -> void:
 	var own: Dictionary = arms(me.person.fights_with())
 	var open: VoxelFightPose = _pose(String(own.get("open", "open")))
-	var through: VoxelFightPose = _bent(_pose(String(cut.get("through", "guard"))))
+	var through: VoxelFightPose = _through()
 	var flies: bool = with == &"thrown"
 	var m: float = meets + freeze
 	if pressed:
@@ -694,6 +713,8 @@ func _goes_on() -> void:
 ## A pose of its own parry, on the hand it parried with.
 func answering(key: String, otherwise: String) -> RefCounted:
 	var pose: RefCounted = you.pose(String(parry.get(key, otherwise)))
+	if parried_with in [&"shield", &"second"]:
+		return (pose as VoxelFightPose).supported(0.0, 1.0 if key == "sunk" else 0.55 if key == "throw" else 0.2)
 	return (pose as VoxelFightPose).swapped() if mirrored else pose
 
 
@@ -715,7 +736,9 @@ func _choose(is_parry: bool) -> RefCounted:
 		parry = parry_of(struck, striker, cut) if struck != null else BattleBeastPart.parry()
 		parried_with = StringName(String(parry.get("with", "blade")))
 		parried = you.pose(String(parry.get("pose", "parry_mid")))
-		rings = edged and (parried_with == &"blade" and is_hard(struck) if struck != null else (you as BattleBeastPart).beast.is_hard())
+		if parried_with in [&"shield", &"second"]:
+			parried = (parried as VoxelFightPose).supported(0.0, 1.0)
+		rings = edged and (parried_with in [&"blade", &"second"] and is_hard(struck) if struck != null else (you as BattleBeastPart).beast.is_hard())
 		if struck != null and parry.has("aside") and ((striker != null and striker.leads() != struck.leads()) or not struck.off_hand_free()):
 			# Turned aside with the hand on that side, whichever hand it leads with itself (or the one with
 			# nothing in it).

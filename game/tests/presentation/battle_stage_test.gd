@@ -252,6 +252,9 @@ func _fight(tree: SceneTree) -> void:
 	for state: CharacterState in [session.player_runtime().state, trainee.character_state]:
 		state.vitality = CharacterResourceState.new(100000, 100000, 100000) # TEST-ONLY: nobody falls
 	var trainee_body: WorldCharacterBody2D = map.runtime_body_for_character(trainee.character_id)
+	var sword := map.give_new_item_to_player(&"es2:obj/longsword")
+	_check(OldPineTestMap.wield(map, sword).succeeded, "the player takes a sword into the fight")
+	var armed := session.shared_ui().player_bust()
 	map.select_npc(trainee.character_id)
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "an attack starts")
 	await tree.process_frame
@@ -259,6 +262,7 @@ func _fight(tree: SceneTree) -> void:
 	await tree.process_frame
 	var opening: BattleStageOpening = ui.opening
 	_check(opening.running() and opening.kind == BattleStageOpening.Kind.FULL, "the first fight opens in full")
+	_check(armed != null and ui.versus.showing() and ui.versus._mine.get("bust") == armed, "the opening shows the same armed player as the world HUD")
 	var arena: BattleArena = opening.arena
 	_check(arena != null and arena.get_parent() == view.world and arena.laying() and arena.backdrop.ring_drawn < 1.0, "the ring is being drawn in the map's voxel world")
 	var player_at: Vector2 = map.player_body.global_position
@@ -313,7 +317,11 @@ func _fight(tree: SceneTree) -> void:
 	var hud: BattleHud = ui.hud
 	var mine_box: Rect2 = hud.tip_part(&"fight_self")[0]
 	var theirs_box: Rect2 = hud.tip_part(&"fight_foe")[0]
-	_check(hud.mine.who != null and hud.mine.who.participant_id == player_id and hud.mine.bust != null and String(hud.mine.bust.resource_path).contains("player."), "the player's plate, their bust chosen")
+	_check(hud.mine.who != null and hud.mine.who.participant_id == player_id and hud.mine.bust == armed, "the player's plate keeps the opening portrait")
+	# TEST-ONLY: the same player loses the weapon while the encounter is still active.
+	_check(session.player_runtime().state.equipment.unwield(sword).succeeded, "the sword comes off")
+	ui.refresh_projection()
+	_check(hud.mine.bust != armed and hud.mine.bust == session.shared_ui().player_bust(), "the plate follows the player's equipment in the same fight")
 	_check(hud.theirs.who != null and hud.theirs.who.participant_id == trainee_id and theirs_box.position.x > mine_box.end.x and mine_box.position.x < 16.0 and theirs_box.end.x > ui.get_viewport_rect().size.x - 16.0, "the trainee's plate at the right, the player's at the left: %s | %s" % [mine_box, theirs_box])
 	# A blow told: the tiles sink out of the fighters' way.
 	ui._show_line(_blow(trainee_id, player_id, CombatAttackResult.Outcome.DODGE, &"", "瘀伤"))
@@ -442,6 +450,7 @@ func _fight(tree: SceneTree) -> void:
 	BattleStageOpening.fights_opened = GameContent.catalog().pacing().feel.opening_full_fights
 	for _frame: int in 60:
 		await tree.process_frame
+	_check(OldPineTestMap.wield(map, sword).succeeded, "the player takes up the sword again")
 	map.select_npc(trainee.character_id)
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a second fight")
 	for _frame: int in 3:
@@ -453,7 +462,13 @@ func _fight(tree: SceneTree) -> void:
 	ui.opening._input(key)
 	_check(not ui.opening.running() and ui.opening.arena != null and not ui.opening.arena.laying() and is_equal_approx(ui.hud.deck.modulate.a, 1.0) and is_equal_approx(ui.hud.mine.modulate.a, 1.0), "a key: everything in place at once")
 	_check(is_equal_approx(ui.opening.stepped(), 1.0) and is_equal_approx(ui.opening.backdrop.ring_drawn, 1.0) and is_equal_approx(ui.opening.backdrop.amount, 1.0), "a key: the fighters in their places, the ring whole and the veil in at once")
-	Multi.finish(session)
+	# TEST-ONLY: a weapon lost on the last blow, before the next frame.
+	var last_bust := hud.mine.bust
+	_check(session.player_runtime().state.equipment.unwield(sword).succeeded, "the player loses the sword")
+	_check(Multi.finish(session), "the second fight ends")
+	ui.refresh_projection()
+	var final_bust := session.shared_ui().player_bust()
+	_check(ui._holding() and hud.mine.bust != last_bust and hud.mine.bust == final_bust and ui._portrait_of(player_id, false) == final_bust, "the last lines show the player without the sword")
 	for _frame: int in 60:
 		ui.refresh_projection()
 		await tree.process_frame

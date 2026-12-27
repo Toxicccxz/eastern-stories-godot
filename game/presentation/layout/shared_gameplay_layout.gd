@@ -58,7 +58,6 @@ var _return_focus: WeakRef
 var _valid: Callable
 var _heading: PanelContainer
 var _captions: Array[Label] = []
-var _portrait_id: String
 var _portrait: Texture2D
 var _bar_rows: VBoxContainer
 var _bar_scroll: ScrollContainer
@@ -380,11 +379,9 @@ func refresh_card_type() -> void:
 		label.add_theme_font_size_override("font_size", HudArt.Book.fitted(tr(label.text), 60, GameTheme.BODY_SIZE))
 
 
-func show_portrait(gender: String) -> void:
-	var id := PersonPortraits.player_id(gender)
-	if _portrait_id != id:
-		_portrait_id = id
-		_portrait = PersonPortraits.bust(id)
+func show_portrait(picture: Texture2D) -> void:
+	if _portrait != picture:
+		_portrait = picture
 		_heading.queue_redraw()
 
 
@@ -457,6 +454,10 @@ func _apply_frame_width() -> void:
 	if _panel_metrics != null:
 		var area: Vector2 = _panel_area.size
 		_frame_layout.fixed_size = Vector2.ZERO if _host == null else Vector2(maxf(area.x * HOST_SHARE.x, HOST_MIN.x), maxf(area.y * HOST_SHARE.y, HOST_MIN.y))
+		# A chart needs room for its branches and its pinned actions. The frame
+		# still fits inside the safe area and returns to the usual size on Back.
+		if _host != null and is_instance_valid(_page) and _page.has_method(&"page_room"):
+			_frame_layout.fixed_size = _frame_layout.fixed_size.max(_page.call(&"page_room"))
 		if _frame_content is QuestionSlip:
 			_frame_layout.apply(_panel_metrics, _panel_area, true, (_frame_content as QuestionSlip).fit(_panel_area))
 		elif _frame_content == room:
@@ -611,6 +612,8 @@ func _open_page(title: String, content: Control, valid: Callable) -> void:
 	# 关闭 (B) goes back to 查看 first.
 	close_button.text = "返回"
 	ui.panel_opened()
+	if content.has_method(&"page_room"):
+		_apply_frame_width()
 	_frame_layout.restyle_dynamic_content()
 	_host.dress_page()
 	focus_content()
@@ -681,6 +684,8 @@ func _close_page() -> void:
 		PaperTheme.undress(content)
 	_page = null
 	_page_parent = null
+	if is_instance_valid(content) and content.has_method(&"page_room"):
+		_apply_frame_width()
 	_page_valid = Callable()
 	_content = _frame_content
 	if is_instance_valid(content):

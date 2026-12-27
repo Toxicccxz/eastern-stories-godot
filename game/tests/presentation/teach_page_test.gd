@@ -1,10 +1,10 @@
 extends RefCounted
 
 ## The 请教 page on the interaction popup's paper (请教一页 二; DECISIONS「请教一页」「交互窗口」), at
-## the small window (960×540): once the 拜师 card is read it opens by itself; the two numbers, a
-## tile for every skill, the lines under them and 「请师父安排」 at the paper's foot, all of it on
-## the paper with nothing to scroll and nothing of the page it was (no 离开, no title, no 歇到回满,
-## no skill's name until one is pointed at). The pad: ↑ from the plate to the tiles, along a row
+## the regular window: the chart opens at the first skill with its actions and price. The
+## numbers and 「请师父安排」 stay fixed while a shorter paper scrolls the chart. No
+## controls from the previous page remain. The pad walks between related skills,
+## from the plate to the tiles, along a row
 ## and between rows, A into a tile's plates, ↓ back to the plate. A on 「请师父安排」 runs it: the
 ## tiles that rose are tagged, the lines say what it came to and what the master asked, the focus
 ## stays on the page. 请教一级 leaves the focus on its tile with the run's lines up. Back to 查看
@@ -29,11 +29,11 @@ var _ui: TeacherPanel
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	TestDay.use()
 	TestSettle.use()
-	# The small window (1280×720 at the default UI scale: 960×540), where the page is tightest.
+	# Start with both columns on screen and resize the same page to 960×540 as well.
 	var size_before: Vector2i = tree.root.size
 	var scale_before: float = tree.root.content_scale_factor
 	tree.root.size = Vector2i(1280, 720)
-	tree.root.content_scale_factor = 4.0 / 3.0
+	tree.root.content_scale_factor = 1.0
 	# The shell's (ApplicationShellController): the pad's presses go by the windows' focus zones.
 	var pad := PadSupport.new()
 	tree.root.add_child(pad)
@@ -55,6 +55,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	if _check(_ui.panel.visible and _ui.panel.on_paper, "the page is up for what follows"):
 		await _test_opened(tree)
 		_test_time_told()
+		await _test_compact(tree)
 		await _test_shortfall(tree)
 		await _test_pad(tree)
 		# Only the menu moves here. Keep the lessons instant to see the very frame they settle.
@@ -95,7 +96,7 @@ func _test_stranger(tree: SceneTree) -> void:
 	_check_zone("a stranger, nothing pointed at")
 	var tile: TeachBoard.Tile = TestTeachPage.choose(_ui, &"sword")
 	await _frames(tree, 2)
-	_check(not _ui.tile_plates.visible and _ui.name_text.text == "基本剑法 0 级" and _ui.why_text.visible and _ui.why_text.text == "只教封山剑派弟子", "a tile pointed at: no plate, the same reason (%s)" % _ui.why_text.text)
+	_check(not _ui.tile_plates.visible and _ui.name_text.text == "基本剑法 未学" and _ui.why_text.visible and _ui.why_text.text == "只教封山剑派弟子", "a tile pointed at: no plate, the same reason (%s)" % _ui.why_text.text)
 	_check(_ui.way_text.visible and _ui.way_text.text == "想学就先拜师：见这个窗口的「拜师」" and board.way(tile) == _ui.way_text.text, "and the way under it: %s" % _ui.way_text.text)
 	_check(not TestTeachPage.learn_level(_ui, &"sword") and not TestTeachPage.arrange(_ui) and _state.progression.potential_spent == 0, "nothing to press, nothing spent")
 	_check_zone("a stranger, a tile pointed at")
@@ -109,14 +110,14 @@ func _test_stranger(tree: SceneTree) -> void:
 ## time; with no room for either, the line still does.
 func _test_time_told() -> void:
 	var board: TeachBoard = _ui.board
-	var time: String = RestLines.duration(board.estimate.minutes)
-	_check(board.estimate.minutes > 0 and board.plate_after(func(_text: String) -> bool: return true) == "余 80 · 约%s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for both beside the plate: %s" % board.plate_line())
-	_check(board.plate_after(func(text: String) -> bool: return not text.contains("余")) == "约%s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for the time alone: the time")
-	_check(board.plate_after(func(text: String) -> bool: return not text.contains("约")) == "余 80" and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约%s" % time, "no room for the time: what is left beside the plate, the time under the tiles (%s)" % board.plate_line())
-	_check(board.plate_after(func(_text: String) -> bool: return false).is_empty() and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约%s" % time, "no room at all: the time under the tiles still")
+	var time: String = "%d 游戏分钟" % board.estimate.minutes
+	_check(board.estimate.minutes > 0 and board.plate_after(func(_text: String) -> bool: return true) == "扣费后余 80 潜能 · 约 %s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for both beside the plate: %s" % board.plate_line())
+	_check(board.plate_after(func(text: String) -> bool: return not text.contains("余")) == "约 %s" % time and board.plate_line() == "七门各学到 3 级 · 花 19 潜能", "room for the time alone: the time")
+	_check(board.plate_after(func(text: String) -> bool: return not text.contains("约")) == "余 80" and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约 %s" % time, "no room for the time: what is left beside the plate, the time under the tiles (%s)" % board.plate_line())
+	_check(board.plate_after(func(_text: String) -> bool: return false).is_empty() and board.plate_line() == "七门各学到 3 级 · 花 19 潜能 · 约 %s" % time, "no room at all: the time under the tiles still")
 	# As the page stands again.
 	_ui._say_after()
-	_check(_ui.after_text.text.begins_with("余 80 · 约") and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "and the page as it was: %s / %s" % [_ui.after_text.text, _ui.plate_text.text])
+	_check(_ui.after_text.text.begins_with("扣费后余 80 潜能 · 约 ") and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "and the page as it was: %s / %s" % [_ui.after_text.text, _ui.plate_text.text])
 
 
 ## 拜师 took the player in: its card first, nothing under it; the card read, the 请教 page opens by
@@ -146,10 +147,15 @@ func _test_opened(tree: SceneTree) -> void:
 		whole = whole and _seen(_ui.grid.tiles[skill_id]) > 0.99
 		marked[_ui.board.tile(skill_id).mark] = int(marked.get(_ui.board.tile(skill_id).mark, 0)) + 1
 	_check(_ui.grid.tiles.size() == _school.teachable_skills().size() and whole, "a tile for every skill he teaches, each whole on the paper")
-	_check(int(marked.get(TeachBoard.Mark.RISES, 0)) == 8 and int(marked.get(TeachBoard.Mark.LOCKED, 0)) == 2, "arrows on what rises now, locks on the two that wait: %s" % [marked])
+	_check(int(marked.get(TeachBoard.Mark.RISES, 0)) == 8 and int(marked.get(TeachBoard.Mark.LOCKED, 0)) == 2, "eight skills are available, two are locked: %s" % [marked])
 	_check(_popup.foot_mount().is_ancestor_of(_ui.big_plate) and _ui.big_plate.is_visible_in_tree() and _ui.big_plate.word == "请师父安排" and _ui.big_plate.price == 19, "「请师父安排 ◇19」 at the paper's foot")
-	_check(_ui.after_text.is_visible_in_tree() and _ui.after_text.text.begins_with("余 80 · 约"), "beside it what is left and how long: %s" % _ui.after_text.text)
-	_check(tree.root.gui_get_focus_owner() == _ui.big_plate, "and the plate has the focus (on %s)" % _focused_name(tree))
+	_check(_ui.after_text.is_visible_in_tree() and _ui.after_text.text.begins_with("扣费后余 80 潜能 · 约 "), "beside it what is left and how long: %s" % _ui.after_text.text)
+	_check(tree.root.gui_get_focus_owner() == _ui.grid.first_tile() and _ui.picked == &"unarmed" and _ui.grid.tiles[&"liuh-ken"].related, "starts on a basic skill with its art highlighted")
+	var first := _ui.grid.first_tile()
+	_check(first.lesson == "入门" and first.figure == "1 潜能" and _ui.heading.link.visible and _ui.heading.target == &"liuh-ken", "entry label, price and the linked art are visible")
+	_check(first.lesson_rect.has_area() and first.lesson_rect.end.x < first.figure_rect.position.x, "the label stands clear of the amount and unit")
+	FocusNav.give(_ui.big_plate)
+	await _frames(tree, 3)
 	_check(_ui.picked.is_empty() and _ui.plate_text.visible and _ui.plate_text.text == "七门各学到 3 级 · 花 19 潜能", "under the tiles what the plate does: %s" % _ui.plate_text.text)
 	_check_zone("nothing pointed at")
 	var named: Array[String] = []
@@ -166,6 +172,24 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(paper.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_NEVER and not bar.visible and bar.max_value <= bar.page + 1.0, "the page does not scroll and the paper keeps no bar for it: %d in %d" % [bar.max_value, bar.page])
 	# Pointed at, the plate shows on the tiles where it takes them.
 	_check(_ui.grid.tiles[&"sword"].preview and _ui.board.tile(&"sword").arranged == 3 and not _ui.board.tile(&"fonxansword").arranged > 0, "with the plate pointed at, the tiles show where it takes them")
+	_check(not first.lesson_rect.has_area() and first.figure == "学到 3 级", "the planned level replaces both label and price")
+
+
+func _test_compact(tree: SceneTree) -> void:
+	var last: TeachTile = _ui.grid.rows[-1][-1]
+	FocusNav.give(last)
+	await _frames(tree, 4)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	await _frames(tree, 8)
+	var window: Rect2 = _ui.chart_scroll.get_global_rect().grow(1.0)
+	_check(_ui.grid.rows[0].size() == 1 and _ui.chart_scroll.scroll_vertical > 0 and window.encloses(last.get_global_rect()), "on narrow paper the chart follows focus to the last skill: %s / %s / %s / %d" % [_focused_name(tree), window, last.get_global_rect(), _ui.chart_scroll.scroll_vertical])
+	_check(_seen(_ui.potential_text) > 0.99 and _seen(_ui.one_plate) > 0.99 and _ui.big_plate.is_visible_in_tree(), "potential, actions and arrangement stay on the paper")
+	FocusNav.give(_ui.grid.first_tile())
+	await _frames(tree, 3)
+	tree.root.content_scale_factor = 1.0
+	await _frames(tree, 8)
+	FocusNav.give(_ui.big_plate)
+	await _frames(tree, 3)
 
 
 ## TEST-ONLY: a disciple who has just learned 柳家拳, first with potential and then without.
@@ -180,8 +204,10 @@ func _test_shortfall(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	var lesson: LearnEstimate = _school.estimate_learn(&"liuh-ken", 2, 1, true)
 	var practice: int = _ui.board.tile(&"liuh-ken").offer.minutes()
-	_check(lesson.minutes > 0 and lesson.minutes < practice and _ui.one_plate.time_text == RestLines.about(lesson.minutes) and _ui.top_plate.time_text == RestLines.about(practice), "柳家拳: each target shows its own time, including the last rest")
-	_check(_ui.one_plate.layout == TeachPlate.Cost.BELOW and _ui.top_plate.layout == TeachPlate.Cost.BELOW and _ui.one_plate.tooltip_text.contains(str(lesson.minutes)) and _ui.top_plate.tooltip_text.contains(str(practice)), "times below both prices, with game minutes on hover")
+	_check(lesson.minutes > 0 and lesson.minutes < practice and _ui.one_plate.time_text == "约 %d 游戏分钟" % lesson.minutes and _ui.top_plate.time_text == "约 %d 游戏分钟" % practice, "柳家拳: both totals in game minutes, including the last rest")
+	_check(_ui.one_plate.layout == TeachPlate.Cost.BELOW and _ui.top_plate.layout == TeachPlate.Cost.BELOW and _ui.one_plate.tooltip_text.is_empty() and _ui.top_plate.tooltip_text.is_empty(), "minutes below both prices without hovering")
+	var saved: int = _ui.board.tile(&"liuh-ken").offer.estimate(2).minutes - lesson.minutes
+	_check(saved > 0 and _ui.heading.note.is_visible_in_tree() and _ui.heading.note.text == "同样升到 2 级，师授约省 %d 游戏分钟。" % saved, "compare both methods at the same level")
 	_check_zone("comparing a lesson with practice")
 	var motion := InputEventMouseMotion.new()
 	motion.position = _ui.one_plate.get_global_rect().get_center()
@@ -190,16 +216,24 @@ func _test_shortfall(tree: SceneTree) -> void:
 	tree.root.push_input(motion, true)
 	await _frames(tree, 3)
 	var tip := _ui.one_plate._make_custom_tooltip(_ui.one_plate.tooltip_text) as Label
-	_check(_ui.why_text.visible and _ui.why_text.text == _ui.one_plate.tooltip_text and not tip.visible, "the detailed minutes fit below the pair without a popup across the other price")
+	_check(not _ui.why_text.visible and not tip.visible, "hover does not repeat the time on the paper or cover either price")
 	tip.free()
 	_check_zone("precise lesson time")
 	motion.position = Vector2.ZERO
 	motion.global_position = motion.position
 	tree.root.push_input(motion, true)
+	# TEST-ONLY: fit this same pair to the narrowest paper before the container lays it out again.
+	var width: float = _ui.zone.size.x
+	_ui.zone.size.x = 220.0
+	_ui._fit_prices()
+	_check(_ui.one_plate.layout == TeachPlate.Cost.DIAMOND and _ui.top_plate.layout == TeachPlate.Cost.DIAMOND and _ui._plates_tall() <= 74.0, "two compact plates fit in the same height on narrow paper")
+	_check(_ui.one_plate._compact(_ui.one_plate.layout) and _ui.top_plate._compact(_ui.top_plate.layout) and _ui.one_plate.wanted().x <= 220.0 and _ui.top_plate.wanted().x <= 220.0, "each compact plate reserves a second line for its game minutes")
+	_ui.zone.size.x = width
+	_ui._fit_prices()
 	_state.progression.potential_spent = _state.progression.potential
 	await _frames(tree, 4)
-	_check(_ui.one_plate.disabled and _ui.one_plate.cost_text == "花 1 潜能" and _ui.why_text.visible and _ui.why_text.text == "学到 2 级 · 潜能差 1", "a dark lesson says exactly how much is missing without hovering")
-	_check(_ui.one_plate.time_text.is_empty() and _ui.one_plate.tooltip_text.is_empty() and _ui.top_plate.visible and not _ui.top_plate.disabled and _ui.top_plate.cost_text == "不花潜能" and _ui.top_plate.time_text == RestLines.about(practice), "only practice stays available with its own cost and time")
+	_check(_ui.one_plate.disabled and _ui.one_plate.cost_text == "花 1 潜能" and _ui.why_text.visible and _ui.why_text.text == "跟师父学到 2 级 · 潜能差 1", "a dark lesson says exactly how much is missing without hovering")
+	_check(_ui.one_plate.time_text.is_empty() and _ui.one_plate.tooltip_text.is_empty() and _ui.top_plate.visible and not _ui.top_plate.disabled and _ui.top_plate.cost_text == "不花潜能" and _ui.top_plate.time_text == "约 %d 游戏分钟" % practice, "only practice stays available with its own cost and time")
 	_check_zone("lesson shortfall and practice time")
 	_state.skills = before
 	_state.progression.potential_spent = spent
@@ -234,7 +268,7 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	_check(tree.root.gui_get_focus_owner() == _ui.experience_text and not _ui.experience_text.tooltip_text.is_empty(), "→: 实战经验 (on %s)" % _focused_name(tree))
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
-	_check(row.size() > 2 and tree.root.gui_get_focus_owner() == row[-1] and _ui.picked == (row[-1] as TeachTile).tile.skill_id, "↓ from it: the first row's last tile (on %s)" % _focused_name(tree))
+	_check(row.size() == 2 and tree.root.gui_get_focus_owner() == row[-1] and _ui.picked == (row[-1] as TeachTile).tile.skill_id, "↓ from it: the first row's last tile (on %s)" % _focused_name(tree))
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(tree.root.gui_get_focus_owner() == _ui.experience_text, "↑ from the row's right half: 实战经验 again (on %s)" % _focused_name(tree))
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
@@ -248,8 +282,8 @@ func _test_pad(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == art and _ui.picked == &"liuh-ken", "↓: the art under it (on %s)" % _focused_name(tree))
-	_check(_ui.one_plate.visible and _ui.one_plate.word == "学到 1 级" and _ui.one_plate.cost_text == "花 1 潜能" and not _ui.top_plate.visible, "柳家拳 starts with a single paid lesson")
-	_check(not _ui.one_plate.time_text.is_empty() and _ui.one_plate.time_text == RestLines.about(_school.estimate_learn(&"liuh-ken", 1, 1, true).minutes), "time for the first lesson even before practice opens")
+	_check(_ui.one_plate.visible and _ui.one_plate.word == "跟师父学到 1 级" and _ui.one_plate.cost_text == "花 1 潜能" and not _ui.top_plate.visible, "柳家拳 starts with a single paid lesson")
+	_check(_ui.one_plate.time_text == "约 %d 游戏分钟" % _school.estimate_learn(&"liuh-ken", 1, 1, true).minutes, "time for the first lesson even before practice opens")
 	_check(_ui.aside_text.visible and _ui.aside_text.text == "先学到 1 级才能自练，自练不花潜能。" and art.tooltip_text.is_empty(), "the first lesson and practice explained in full on the paper")
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(tree.root.gui_get_focus_owner() == basic, "↑: back (on %s)" % _focused_name(tree))
@@ -257,9 +291,9 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_A)
 	_check(tree.root.gui_get_focus_owner() == _ui.one_plate and _ui.picked == &"unarmed" and _ui.one_plate.word == "学到 1 级" and _ui.one_plate.price == 1, "A: 「学到 1 级」 under it has the focus (on %s)" % _focused_name(tree))
 	_check(_seen(_ui.one_plate) > 0.99 and _ui.top_plate.visible and _ui.top_plate.word == "学到 3 级" and _ui.top_plate.price == 3 and _seen(_ui.top_plate) > 0.99, "with 「学到 3 级」 beside it: %s ◇%d" % [_ui.top_plate.word, _ui.top_plate.price])
-	_check(_ui.name_text.text == "基本拳脚 0 级 · 实战经验够学到 3 级", "the experience limit explains the offer")
+	_check(_ui.name_text.text == "基本拳脚 未学 · 实战经验够学到 3 级", "the experience limit explains the offer")
 	_check(_ui.one_plate.layout == TeachPlate.Cost.BELOW and _ui.top_plate.layout == TeachPlate.Cost.BELOW and _ui.one_plate.cost_text == "花 1 潜能" and _ui.top_plate.cost_text == "花 3 潜能", "both totals on the page without hovering")
-	_check(_ui.one_plate.time_text == RestLines.about(_school.estimate_learn(&"unarmed", 1, 1, true).minutes) and _ui.top_plate.time_text == RestLines.about(_school.estimate_learn(&"unarmed", 3, 3, true).minutes), "one level and three use independent estimates")
+	_check(_ui.one_plate.time_text == "约 %d 游戏分钟" % _school.estimate_learn(&"unarmed", 1, 1, true).minutes and _ui.top_plate.time_text == "约 %d 游戏分钟" % _school.estimate_learn(&"unarmed", 3, 3, true).minutes, "one level and three use independent estimates")
 	_check_zone("a tile's plates")
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "→: the other plate (on %s)" % _focused_name(tree))
@@ -280,12 +314,20 @@ func _test_pad(tree: SceneTree) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(far != _ui.grid.first_tile() and in_plates and at_foot and tree.root.gui_get_focus_owner() == far and _ui.picked == far.tile.skill_id, "↑ from 「请师父安排」: the tile last pointed at, %s (plates %s, foot %s; on %s)" % [far.tile.skill_id, in_plates, at_foot, _focused_name(tree)])
 	# A lock: no plates, why and where to turn.
-	FocusNav.give(_ui.grid.tiles[&"fonxansword"])
+	FocusNav.give(_ui.grid.tiles[&"sword"])
 	await _frames(tree, 2)
-	_check(_ui.picked == &"fonxansword" and not _ui.tile_plates.visible and _ui.why_text.visible and _ui.why_text.text == "内力上限到 50 再教（现在 0）" and _ui.name_text.text == "封山剑法 0 级", "a lock pointed at: %s / %s" % [_ui.name_text.text, _ui.why_text.text])
+	_check(_ui.heading.target == &"fonxansword", "the art belongs to the sword group")
+	_ui.heading.link.pressed.emit()
+	await _frames(tree, 2)
+	_check(_ui.picked == &"fonxansword" and not _ui.tile_plates.visible and _ui.why_text.visible and _ui.why_text.text == "内力上限到 50 再教（现在 0）" and _ui.name_text.text == "封山剑法 未学", "a lock pointed at: %s / %s" % [_ui.name_text.text, _ui.why_text.text])
 	_check_zone("a lock pointed at")
 	await _press(tree, JOY_BUTTON_A)
-	_check(tree.root.gui_get_focus_owner() == _ui.grid.tiles[&"fonxansword"] and _state.progression.potential_spent == 0, "A on it does nothing (on %s)" % _focused_name(tree))
+	_check(tree.root.gui_get_focus_owner() == _ui.heading.link and _ui.heading.target == &"force" and _ui.grid.tiles[&"force"].required, "the actual prerequisite takes priority over the return link")
+	await _press(tree, JOY_BUTTON_A)
+	_check(tree.root.gui_get_focus_owner() == _ui.grid.tiles[&"force"] and _ui.heading.target == &"fonxansword" and _state.progression.potential_spent == 0, "viewing the prerequisite does not buy a lesson")
+	_ui.heading.link.pressed.emit()
+	await _frames(tree, 2)
+	_check(_ui.picked == &"fonxansword" and _ui.heading.target == &"force", "return to the exact art from its prerequisite")
 	FocusNav.give(_ui.big_plate)
 	await _frames(tree, 2)
 
@@ -327,14 +369,14 @@ func _test_arranged(tree: SceneTree) -> void:
 	# What the run came to has given way for good: down on 「请师父安排」 (dark: the pad reads why
 	# there) the page says how things stand now — what still rises is not his to arrange. The red
 	# tags stay until the next run.
-	await _press(tree, JOY_BUTTON_DPAD_DOWN)
-	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	for i: int in _ui.grid.rows.size():
+		await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(tree.root.gui_get_focus_owner() == _ui.big_plate and _ui.big_plate.disabled and _ui.result == null and not _ui.result_text.visible and not _ui.said_text.visible, "↓ to the dark plate: the run's lines are gone (on %s)" % _focused_name(tree))
-	_check(_ui.plate_text.visible and _ui.plate_text.text == "眼下只有读书识字还能学：它不在安排里，指它那一格" and _seen(_ui.plate_text) > 0.99, "and why it is dark, with what still rises: %s" % _ui.plate_text.text)
+	_check(_ui.plate_text.visible and _ui.plate_text.text == "眼下只有读书识字还能学，需单独选中请教" and _seen(_ui.plate_text) > 0.99, "and why it is dark, with what still rises: %s" % _ui.plate_text.text)
 	# And where to turn next (the 武学 page's first step): the master's standing question gives it
 	# its room.
 	# — 打坐, which a lock of this very page has the plate for.
-	_check(_ui.next_text.visible and _ui.next_text.text == "指一下「封山剑法」：在这儿打坐到 30" and _ui.next_text.text == _ui.board.next_step() and _seen(_ui.next_text) > 0.99 and not _ui.ask_label.visible, "and what to do next, in the room of his question: %s (question shown %s)" % [_ui.next_text.text, _ui.ask_label.visible])
+	_check(_ui.next_text.visible and _ui.next_text.text == "选中「封山剑法」后可打坐到 30" and _ui.next_text.text == _ui.board.next_step() and _seen(_ui.next_text) > 0.99 and _seen(_ui.ask_label) > 0.99, "the next step fits alongside the master's question: %s" % _ui.next_text.text)
 	_check(_ui.grid.tiles[&"sword"].rose == 3 and _ui.grid.tiles[&"liuh-ken"].rose == 3, "the red tags stay")
 	FocusNav.give(on)
 	await _frames(tree, 2)
@@ -350,9 +392,9 @@ func _test_sit(tree: SceneTree) -> void:
 	var shown: TeachBoard.Tile = _ui.board.tile(&"fonxansword")
 	if not _check(shown.mark == TeachBoard.Mark.LOCKED and shown.sit != null and shown.sit_kind == TrainingRun.Kind.EXERCISE and shown.sit.maximum == 30, "封山剑法 waits for 内力, and 打坐 brings some of it: %s" % [shown.sit != null]):
 		return
-	var time: String = "约%s" % RestLines.duration(shown.sit.minutes)
+	var time: String = "约 %d 游戏分钟" % shown.sit.minutes
 	_check(_ui.name_text.text == "封山剑法：内力上限到 50 再教（现在 0）" and _ui.top_plate.word == "打坐到 30" and _ui.top_plate.main and _ui.top_plate.price == 0 and not _ui.one_plate.visible and TestTeachPage.shows(_ui, _ui.top_plate), "its name with why, and the plate: %s [%s]" % [_ui.name_text.text, _ui.top_plate.word])
-	_check(shown.sit.minutes > 60 and _ui.aside_text.visible and _ui.aside_text.text == time and _ui.why_text.visible and _ui.why_text.text == "眼下最多到 30：基本内功还不够高" and not _ui.way_text.visible, "beside it how long, under it why no further: %s / %s" % [_ui.aside_text.text, _ui.why_text.text])
+	_check(shown.sit.minutes > 60 and _ui.top_plate.cost_text == "不花潜能" and _ui.top_plate.time_text == time and _ui.why_text.visible and _ui.why_text.text == "眼下最多到 30：基本内功还不够高" and not _ui.way_text.visible, "minutes and the reason to stop: %s / %s" % [_ui.top_plate.time_text, _ui.why_text.text])
 	_check_zone("a lock's plate")
 	await _press(tree, JOY_BUTTON_A)
 	_check(tree.root.gui_get_focus_owner() == _ui.top_plate, "A on the tile: its plate (on %s)" % _focused_name(tree))
@@ -410,12 +452,11 @@ func _test_a_level(tree: SceneTree) -> void:
 	# There is more to arrange: the plate at the foot is lit, and no other next step is named.
 	_check(not _ui.big_plate.disabled and _ui.big_plate.price > 0 and _ui.result.next.is_empty() and not _ui.next_text.visible, "「请师父安排 ◇%d」 is the next step: none written (%s)" % [_ui.big_plate.price, _ui.result.next])
 	_check_zone("after a level")
-	# It rises still: the gold arrow keeps its corner beside the tag (a small tile with a wide
-	# tag has no room for both and shows the tag).
+	# The next price and the gain remain legible together.
 	var risen: TeachTile = _ui.grid.tiles[&"sword"]
 	_check(risen._light == 0.0 and ActionFeedback.of(_ui.potential_text) == null, "with the menu still the tag and the line alone tell the gain")
-	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.arrow_shown(), "tagged and rising still: the arrow beside the tag")
-	_check(TeachTile.arrow_x(TeachTile.SIDE, 0.0) == 9.0 and TeachTile.arrow_x(TeachTile.SIDE, 22.0) == 9.0 and TeachTile.arrow_x(TeachTile.LEAST, 22.0) == 6.0 and TeachTile.arrow_x(TeachTile.LEAST, 30.0) < 0.0, "the arrow moves over for the tag, and gives way where there is no room for both")
+	_check(risen.tile.mark == TeachBoard.Mark.RISES and risen.rose == 1 and risen.lesson == "师授" and risen.lesson_rect.has_area() and risen.figure == "%d 潜能" % risen.tile.price, "next lesson label and price beside the gain")
+	_check(not risen.plaque.get_rect().intersects(risen.figure_rect) and risen.figure_rect.end.x < risen.size.x, "the gain has space beside the price and name")
 	# The window coming back under a pointer that rests where the big plate is leaves the run's
 	# lines up; the pointer brought onto the plate puts them away for what the plate does now.
 	_ui.big_plate.mouse_entered.emit()

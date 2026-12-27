@@ -879,16 +879,17 @@
 							"line": "太监尖着嗓子喊：「武状元上殿——」百官分成两列，你从当中走过去，跪下。\n", "do": {"who": "player", "act": "kneel"}, "shot": "wide"
 						},
 						{
-							"say": "你……你就是今年的武状元？抬起头来。", "shot": "near"
+							"say": "你……你就是今年的武状元？抬起头来。", "shot": "near",
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
-							"emote": "看了你一会儿，又看了一眼百官最前头那个人。", "do": {"act": "face", "toward": "native.npc.yu_zijian_court"}, "shot": "near"
+							"emote": "看了你一会儿，又看了一眼百官最前头那个人。", "do": {"act": "face", "toward": "native.npc.yu_zijian_court"}, "shot": {"two": "native.npc.yu_zijian_court"}
 						},
 						{
 							"by": "native.npc.yu_zijian_court"
 						},
 						{
-							"say": "陛下，校武场三场，臣的武选司亲眼看着打的。此人武艺尚可，出身不明。", "do": {"act": "bow", "toward": "native.npc.yulan_zhao"}, "shot": "near"
+							"say": "陛下，校武场三场，臣的武选司亲眼看着打的。此人武艺尚可，出身不明。", "do": {"act": "bow", "toward": "native.npc.yulan_zhao"}, "shot": {"two": "native.npc.yulan_zhao"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -906,7 +907,7 @@
 							"by": "native.npc.feng_ce"
 						},
 						{
-							"say": "陛下，大内侍卫营归臣管。人，臣来看。", "do": {"act": "bow", "toward": "native.npc.yulan_zhao"}, "shot": "near"
+							"say": "陛下，大内侍卫营归臣管。人，臣来看。", "do": {"act": "bow", "toward": "native.npc.yulan_zhao"}, "shot": {"two": "native.npc.yulan_zhao"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -915,7 +916,7 @@
 							"emote": "像是松了一口气。", "shot": "near"
 						},
 						{
-							"say": "准。赐御前侍卫腰牌——冯总教头，人归你。", "do": [{"act": "face", "toward": "native.npc.feng_ce"}, {"who": "native.npc.fu_an", "act": "walk", "to": "player"}], "shot": "near"
+							"say": "准。赐御前侍卫腰牌——冯总教头，人归你。", "do": [{"act": "face", "toward": "native.npc.feng_ce"}, {"who": "native.npc.fu_an", "act": "walk", "to": "player"}], "shot": {"two": "native.npc.fu_an"}
 						},
 						{
 							"give": "native:imperial/guard_token", "do": {"who": "native.npc.fu_an", "act": "hand", "item": "native:imperial/guard_token", "to": "player"},
@@ -929,7 +930,7 @@
 							"by": "native.npc.yu_zijian_court"
 						},
 						{
-							"emote": "笑了笑，没有再说话。", "shot": {"two": "player"}
+							"emote": "笑了笑，没有再说话。", "shot": {"two": "native.npc.fu_an"}
 						},
 						{
 							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "do": {"who": "player", "act": "rise"}, "shot": "wide"
@@ -1157,10 +1158,12 @@
 							"by": "native.npc.yulan_zhao"
 						},
 						{
-							"emote": "手按在龙椅的扶手上，看看相国，又看看尚书。", "shot": "near"
+							"emote": "手按在龙椅的扶手上，看看相国，又看看尚书。", "shot": "near",
+							"do": {"act": "face", "toward": "native.npc.wei_zhizhong"}
 						},
 						{
-							"say": "……容朕想想。退、退朝。", "shot": "near"
+							"say": "……容朕想想。退、退朝。", "shot": "near",
+							"do": {"act": "face", "toward": "native.npc.yu_zijian_court"}
 						},
 						{
 							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide"
@@ -1206,10 +1209,12 @@
 							"by": "native.npc.yulan_zhao"
 						},
 						{
-							"emote": "手按在龙椅的扶手上，看看相国，又看看尚书。", "shot": "near"
+							"emote": "手按在龙椅的扶手上，看看相国，又看看尚书。", "shot": "near",
+							"do": {"act": "face", "toward": "native.npc.wei_zhizhong"}
 						},
 						{
-							"say": "……容朕想想。退朝。", "shot": "near"
+							"say": "……容朕想想。退朝。", "shot": "near",
+							"do": {"act": "face", "toward": "native.npc.yu_zijian_court"}
 						},
 						{
 							"line": "太监喊：「退朝——」百官鱼贯而出。\n", "shot": "wide"
@@ -1830,7 +1835,8 @@
 					"not_mark": "见了皇帝",
 					"steps": [
 						{
-							"emote": "把手札合上，示意福安退到门外。", "shot": "near"
+							"emote": "把手札合上，示意福安退到门外。", "shot": "near",
+							"do": {"act": "face", "toward": "native.npc.fu_an"}
 						},
 						{
 							"say": "坐。……白天殿上，朕不敢说话。你也看见了。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
@@ -2295,11 +2301,13 @@
 							"say": "……先听他说。", "do": {"act": "face", "toward": "player"}, "shot": "near"
 						},
 						{
-							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"}
+							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"},
+							"do": {"who": "player", "act": "hand", "to": "native.npc.yulan_zhao", "item": "native:choyin/decree_copy"}
 						},
 						{
 							"line": "「寻剑，不得扰民一户。」朝臣们一个一个伸长了脖子。\n", "shot": "wide",
-							"color": "HIY"
+							"color": "HIY",
+							"do": {"who": "native.npc.yu_zijian_drawn", "act": "face", "toward": "player"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -2314,7 +2322,8 @@
 							"by": "native.npc.yu_zijian_accused"
 						},
 						{
-							"emote": "脸色变了，半晌没有出声。", "shot": {"look": "native.npc.yu_zijian_drawn"}
+							"emote": "脸色变了，半晌没有出声。", "shot": {"look": "native.npc.yu_zijian_drawn"},
+							"do": {"who": "native.npc.yu_zijian_drawn", "act": "shiver"}
 						},
 						{
 							"say": "陛下年幼，被人蒙蔽——", "do": {"who": "native.npc.yu_zijian_drawn", "act": "face", "toward": "native.npc.yulan_zhao"}, "shot": {"look": "native.npc.yu_zijian_drawn"}
@@ -2378,11 +2387,13 @@
 							"say": "朕……朕有话说。", "shot": "near"
 						},
 						{
-							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"}
+							"line": "你走到御案前，把先帝的原令和兵部的抄本并排摊开，又把人证物证一样一样摆上去。\n", "shot": {"two": "player"},
+							"do": {"who": "player", "act": "hand", "to": "native.npc.yulan_zhao", "item": "native:choyin/decree_copy"}
 						},
 						{
 							"line": "「寻剑，不得扰民一户。」朝臣们一个一个伸长了脖子。\n", "shot": "wide",
-							"color": "HIY"
+							"color": "HIY",
+							"do": {"who": "native.npc.yu_zijian_drawn", "act": "face", "toward": "player"}
 						},
 						{
 							"by": "native.npc.yulan_zhao"
@@ -2394,7 +2405,8 @@
 							"by": "native.npc.yu_zijian_accused"
 						},
 						{
-							"emote": "脸色变了，半晌没有出声。", "shot": {"look": "native.npc.yu_zijian_drawn"}
+							"emote": "脸色变了，半晌没有出声。", "shot": {"look": "native.npc.yu_zijian_drawn"},
+							"do": {"who": "native.npc.yu_zijian_drawn", "act": "shiver"}
 						},
 						{
 							"say": "陛下年幼，被人蒙蔽——", "do": {"who": "native.npc.yu_zijian_drawn", "act": "face", "toward": "native.npc.yulan_zhao"}, "shot": {"look": "native.npc.yu_zijian_drawn"}

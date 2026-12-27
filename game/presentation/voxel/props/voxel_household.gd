@@ -1065,7 +1065,7 @@ func table_set(shapes: Shapes, parent: Node3D, top: float, w: float, d: float, c
 
 ## A little litter at `at` (floor level): food scraps, grains, chips, straw, paper, cinders,
 ## iron scale, husks, ash. Flat; nothing to walk round.
-func scatter(shapes: Shapes, parent: Node3D, at: Vector3, kind: String, variant: int) -> void:
+func scatter(shapes: Shapes, parent: Node3D, at: Vector3, kind: String, variant: int, dust: String = "") -> void:
 	s = shapes
 	rng.seed = hash(variant)
 	var colors: Array
@@ -1100,5 +1100,9 @@ func scatter(shapes: Shapes, parent: Node3D, at: Vector3, kind: String, variant:
 				s.tilted_box(parent,at+Vector3(_jitter(0.22),0.02,_jitter(0.22)),Vector3(0.05,0.035,0.1),_pick(["e0c89a","d4b888","ead4a8"]),Vector3(rng.randf_range(-0.5,0.5),rng.randf()*TAU,rng.randf_range(-0.5,0.5)))
 			colors = ["d4b888","c9ad7c"]; size = Vector2(0.08,0.04); count = 2
 		_: return
+	if not dust.is_empty():
+		var tint := Color(dust).srgb_to_linear()
+		for i: int in colors.size():
+			colors[i] = Color(colors[i]).srgb_to_linear().lerp(tint, 0.55).linear_to_srgb().to_html(false)
 	for i: int in count:
 		s.tilted_box(parent,at+Vector3(_jitter(0.24),0.008+i*0.0004,_jitter(0.24)),Vector3(size.x*rng.randf_range(0.7,1.3),0.01,size.y*rng.randf_range(0.7,1.3)),_pick(colors),Vector3(0,rng.randf()*TAU,0))

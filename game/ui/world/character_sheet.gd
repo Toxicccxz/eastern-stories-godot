@@ -405,7 +405,6 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	# rankd.c's rank (【 武  者 】) is the seal on the scroll; the title stands beside the name.
 	seal.show_rank(tr(RankWords.query_rank(state.gender, state.affiliation.class_id, CrimeRecord.thief(state), state.ghost)), "")
 	rank.text = player.shown_title()
-	portrait.show_portrait(PersonPortraits.full(PersonPortraits.player_id(String(state.gender))))
 	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
 	var conditions: Array[StringName] = ConditionSigns.of(state)
@@ -471,17 +470,9 @@ func _seen_through(state: CharacterState) -> PackedStringArray:
 
 ## What one has on, weapons first: a picture and a name each; made again only when it changes.
 func _show_gear(player: WorldPlayerRuntimeState) -> void:
-	var ids: Array[StringName] = []
-	var equipment: EquipmentState = player.state.equipment
-	if equipment != null:
-		for weapon: EquippedWeaponRef in [equipment.primary_weapon(), equipment.secondary_weapon()]:
-			if weapon != null:
-				ids.append(weapon.weapon_id)
-	if player.armor != null:
-		for slot: StringName in player.armor.occupied_slots():
-			var worn: EquippedArmorRef = player.armor.equipped_ref_in_slot(slot)
-			if worn != null:
-				ids.append(worn.item_definition_id)
+	var worn_ids := PlayerOutfit.equipped(player)
+	portrait.figure_art.dress(PersonPortraits.player_id(String(player.state.gender)), worn_ids)
+	var ids: Array[StringName] = worn_ids.values()
 	var shown: String = "%s|%s" % [ids, TranslationServer.get_locale()]
 	if shown == _gear_shown:
 		return

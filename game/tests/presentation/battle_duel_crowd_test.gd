@@ -39,6 +39,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_from_afar()
 	for shape: String in SHAPES:
 		_beast_fights(shape)
+	_off_hand()
 	await _two_pairs(tree)
 	await _struck_by_two(tree)
 	await _beast_in_a_fight(tree)
@@ -192,6 +193,50 @@ func _beast_fights(shape: String) -> void:
 	for segment: Node3D in beast.get("_segments") if beast.get("_segments") != null else []:
 		check(shape == "leech" or is_zero_approx(segment.rotation.x), "a %s: lying flat again" % shape)
 	actor.free()
+
+
+## The player's shield or second blade: it stops a beast's jaws and claws too, and a blow that had to wait for
+## an earlier one; a 重 wound up on its own draws it back as well.
+func _off_hand() -> void:
+	var spot := Node3D.new()
+	_root.add_child(spot)
+	var player := Person.new()
+	player.configure(PersonLooks.player(String(CharacterState.GENDER_MALE)))
+	spot.add_child(player)
+	var sword: Dictionary[StringName, StringName] = {PlayerOutfit.PRIMARY: &"es2:obj/longsword"}
+	for cover: StringName in [&"shield", &"second"]:
+		var items: Dictionary[StringName, StringName] = sword.duplicate()
+		items[&"shield" if cover == &"shield" else PlayerOutfit.SECONDARY] = &"es2:d/snow/obj/shield" if cover == &"shield" else &"es2:d/oldpine/obj/short_sword"
+		player.dress_player(items)
+		check(player.off_guard() == cover, "the player's other hand: its %s (%s)" % [cover, player.off_guard()])
+		for shape: String in ["dog", "tiger", "snake", "rat"]:
+			var actor := Node3D.new()
+			actor.position = Vector3(0, 0, 2.6)
+			_root.add_child(actor)
+			var beast: VoxelBeast = _beast(shape, actor)
+			beast.rotation.y = PI
+			for verb: StringName in [&"bite", &"claw"]:
+				for tag: StringName in [&"quick", &"heavy"]:
+					_guard(player, "sword")
+					var bites: BattleDuelTake = BattleDuelTake.of(beast, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, -1), 2.6, tag, BeastCombatActionDefinitions.action(verb).legacy_action_text, Outcome.PARRY, false, 1.0, 0.0)
+					check(bites.parried_with == cover, "a %s, %s, %s: stopped with the %s (%s)" % [shape, tag, verb, cover, bites.parried_with])
+					_see_out(bites, "a %s, %s, %s, on the %s" % [shape, tag, verb, cover], 0.13)
+			_guard(player, "sword")
+			_see_out(_take(player, beast, 2.6, &"quick", "", Outcome.HIT), "a sword and the %s against a %s" % [cover, shape], 0.13)
+			actor.free()
+		var foe: Person = _model(YOU)
+		for brief: bool in [false, true]:
+			_guard(player, "sword")
+			_guard(foe, "sword")
+			var second: BattleDuelTake = BattleDuelTake.of(foe, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, -1), 2.6, &"quick", "", Outcome.PARRY, false, 1.0, 0.0, true, brief, 0.1)
+			second.advance(0.1)
+			second.join()
+			check(second.parried_with == cover, "one that waited: stopped with the %s (%s)" % [cover, second.parried_with])
+			_see_out(second, "one that waited, on the %s" % cover, 0.13)
+		var winds: BattleDuelTake.Part = BattleDuelTake.wound(&"p", player, Vector3.ZERO, Vector3(0, 0, 1), 0.3)
+		check(is_equal_approx((winds.keys.back()[1] as VoxelFightPose).support.x, -1.0), "a 重 wound up draws the %s back too" % cover)
+	_all_home()
+	spot.free()
 
 
 ## To the end of `take`: they meet within `near` of the point, nobody outside the blow moves more than `most` in

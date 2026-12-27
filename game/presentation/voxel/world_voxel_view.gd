@@ -51,6 +51,7 @@ var geometry: VoxelMapGeometry
 var occlusion := VoxelOcclusion.new()
 var layout: Dictionary
 var lighting := VoxelLighting.new()
+var _wash: VoxelWash
 ## A frame held for a suite or a kit (set_frame()); "" follows the 昼夜 setting and the DayClock.
 var held_frame: String = ""
 ## The hour the light shows instead of the clock's (minutes into the day; < 0: the clock's): the
@@ -275,8 +276,8 @@ func _process(delta: float) -> void:
 	if map.traffic.book != null:
 		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
 	_sync_states(delta)
-	_sync_staging(delta)
 	_sync_objects()
+	_sync_staging(delta)
 	_sync_words()
 	geometry.sync_passages(map)
 	_reveal_entrances(arriving)
@@ -286,6 +287,9 @@ func _process(delta: float) -> void:
 	_update_occlusion()
 	_sync_light()
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
+	if _wash != null:
+		_wash.set_night(lighting.amount)
+		_wash.set_stage(_stage_blend)
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
 	geometry.water.set_breeze(wind, lighting.amount)
@@ -318,6 +322,8 @@ func _apply_quality() -> void:
 	lighting.lamp_shadow_limit = GraphicsQuality.lamp_shadows()
 	lighting.lamp_light_limit = GraphicsQuality.lamp_lights()
 	lighting.halo = GraphicsQuality.night_halo()
+	if _wash != null:
+		_wash.set_quality(lighting.halo)
 	if geometry.wet != null:
 		geometry.wet.mirror = GraphicsQuality.wet_reflections()
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
@@ -421,6 +427,7 @@ func _build() -> void:
 	# The screen goes dark first: the first long piece of work comes after a frame of it.
 	await geometry.breathe(true)
 	await geometry.make(map,layout)
+	occlusion.wash = geometry.wash and not geometry.indoor
 	geometry.set_view_side(_cutaway_left)
 	camera = Camera3D.new()
 	# This camera is already smoothed in _process; engine physics interpolation would
@@ -507,10 +514,14 @@ func _build() -> void:
 	await geometry.breathe()
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
+	if geometry.wash:
+		_wash = VoxelWash.new()
+		_wash.build(layout["wash"], indoor)
+		add_child(_wash)
 	_sync_light(true)
 	if layout.has("canopy_light"):
 		_canopy = CanopyLight.new()
-		_canopy.build(layout["canopy_light"])
+		_canopy.build(layout["canopy_light"], geometry.wash and not indoor)
 		world.add_child(_canopy)
 		_canopy.update_light(lighting, wind, staged)
 	if geometry.wet != null:
@@ -604,6 +615,9 @@ func release_world() -> void:
 	glints = null
 	occlusion = VoxelOcclusion.new()
 	lighting.release()
+	if _wash != null:
+		_wash.queue_free()
+		_wash = null
 	# The next build makes a new sun (four splits by default): 画质 is applied to it again.
 	_quality_applied = -1
 	geometry = null
@@ -667,6 +681,8 @@ func _sync_light(immediate: bool = false) -> void:
 		lighting.set_cloud_level(map.session.sky_level(),immediate)
 	else:
 		lighting.set_cloud_level(0,immediate)
+	if immediate and _wash != null:
+		_wash.set_night(lighting.amount)
 
 func _activate() -> void:
 	# 主线场面: what is true as the map is shown happened before the player's eyes were here.
@@ -682,6 +698,8 @@ func _activate() -> void:
 	get_viewport().msaa_3d = GraphicsQuality.msaa()
 	(map.player_body.get_node("Camera2D") as Camera2D).enabled = false
 	world.visible = true
+	if _wash != null:
+		_wash.show()
 	camera.current = true
 	_target = VoxelMapGeometry.point(map.player_body.global_position,0.7)
 	_active = true
@@ -703,6 +721,10 @@ func _deactivate() -> void:
 	map.modulate = _old_modulate
 	map.player_body.movement_basis = Transform2D.IDENTITY
 	world.visible = false
+	if is_instance_valid(staging_show):
+		staging_show.silence()
+	if _wash != null:
+		_wash.hide()
 	# Leaving by a passage removes the map: its camera has left the tree before this
 	# view's _exit_tree, so restore unless another map's 3D view already took over.
 	var viewport: Viewport = get_viewport()
@@ -765,7 +787,10 @@ func _follow(delta: float) -> void:
 	var wanted: Vector3 = VoxelMapGeometry.point(at,0.7)
 	if map.scene_running():
 		_panning = true
-	if _panning:
+	if map.scene_running() and not staged and not placing() and is_instance_valid(staging_show) and staging_show.motion.focus.is_finite():
+		var motion: VoxelSceneMotion = staging_show.motion
+		_target = _target.lerp(motion.focus, 1.0 - exp(-delta * (42.0 if motion.impact > 0.0 else 9.0)))
+	elif _panning:
 		_target = _target.lerp(wanted,1.0-exp(-delta*5.0))
 		if not map.scene_running() and _target.distance_to(wanted)<0.3:
 			_panning = false
@@ -1109,6 +1134,7 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 	_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var layer := ShaderMaterial.new()
 	layer.shader = DAPPLE
+	layer.set_shader_parameter("wash", geometry.wash and not geometry.indoor)
 	layer.set_shader_parameter("centre", centre / VoxelMapGeometry.UNIT)
 	layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
 	_shade.material_override = layer
@@ -1306,7 +1332,7 @@ func _sync_actors(delta: float) -> void:
 			color.a *= float(label.get_meta("name_alpha",1.0))
 			label.modulate = color
 			var reveal_distance: float = float(label.get_meta("name_distance",-1.0))
-			label.visible = (reveal_distance<0 or at.distance_squared_to(map.player_body.global_position)<=reveal_distance*reveal_distance or id==hovered or id==map.selected_character_id()) and not placing()
+			label.visible = (reveal_distance<0 or at.distance_squared_to(map.player_body.global_position)<=reveal_distance*reveal_distance or id==hovered or id==map.selected_character_id()) and not placing() and not _scene_has_screen()
 		var mark := body.get_node_or_null("AlertMark") as Label
 		var marked: bool = mark != null and mark.visible
 		if marked and not alert_marks.has(id):
@@ -1516,6 +1542,18 @@ static func fall_turn(fall: float, falling: bool) -> float:
 		return pow(fall/0.8,2.0)
 	return 1.0 - 0.07*sin((fall - 0.8)/0.2*PI)
 
+
+## A battle can start or change weapons between two checks of the walking figures.
+## Use the same outfit before the guard pose takes a weapon out of its sheath.
+func sync_player_outfit(id: StringName, person: Person) -> void:
+	if map == null or map.player_body == null or id != map.player_body.character_id:
+		return
+	var player := map.player_runtime()
+	if player != null and person.stone.is_empty():
+		person.dress_player(PlayerOutfit.equipped(player))
+		_looks[id] = person.look
+
+
 ## 状态挂在身上 (DECISIONS「战斗运功」): a few times a second each figure's conditions, its open
 ## wound and how worn it is are read off its character's state (the rules' own: this only shows
 ## them) and handed to the figure — the marks it wears (voxel_states.gd, a "States" node under
@@ -1547,6 +1585,10 @@ func _sync_states(delta: float) -> void:
 		var person: Person = model as Person
 		if person != null and not person.stone.is_empty():
 			continue
+		# During a fight the guard changes between blows. The rules may have
+		# spent the last knife before its throw reaches the screen.
+		if id == player_id and state != null and person != null and not person.fighting:
+			sync_player_outfit(id, person)
 		# One lying at rest (asleep on its bed) shows nothing rising off where it would stand.
 		var up: bool = state != null and life == CharacterRuntimeLifeStatus.Value.ACTIVE and not (person != null and person.pose == Person.LIE and person.at_ease and not person.walking)
 		var ids: Array[StringName] = []
@@ -1767,6 +1809,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model = Person.new()
 		model.coat = look.get("coat","817755")
 		model.configure(look)
+		if body == map.player_body and map.player_runtime() != null:
+			(model as Person).dress_player(PlayerOutfit.equipped(map.player_runtime()))
+			look = (model as Person).look
 		# What the person does while it stands (DECISIONS「街上的人会动」): its work's gesture and tool,
 		# a stool or the ground it sits on.
 		var npc_life: NpcRuntimeState = map.npcs.find_resident_npc(body.character_id) if body != map.player_body else null
@@ -1895,12 +1940,13 @@ func _object(id: StringName, at: Vector2, title: String, corpse: bool, lying: Di
 		node.set_meta(&"corpse", corpse)
 		objects[id] = node
 	objects[id].position = VoxelMapGeometry.point(at)
+	objects[id].visible = id != map.staging.suspended_item
 	# A corpse's name changes as it decays (obj/corpse.c).
 	var label := objects[id].get_node_or_null("Title") as Label3D
 	if label != null and label.text != title:
 		label.text = title
 	if label != null:
-		label.visible = not placing()
+		label.visible = not placing() and not _scene_has_screen()
 
 ## A thing lying on the ground, drawn into `node`: a floor item by its look.
 func _draw_object(node: Node3D, id: StringName) -> void:
@@ -2098,7 +2144,7 @@ func _sync_glints(delta: float) -> void:
 			var point: MeshInstance3D = glints.points.get(StringName(id))
 			if point != null:
 				point.position.y = float(heights[id])
-	glints.advance(delta, staged or placing())
+	glints.advance(delta, _marks_away() or placing())
 
 ## The exit arrows and the quest marker are away: the view is staged for a show, or a scene has
 ## the screen.

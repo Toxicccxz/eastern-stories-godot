@@ -17,6 +17,8 @@ extends Control
 ## 对白自动继续), and one press of E / A / a click takes it on at once, typed out or not. What the
 ## box hosts (打听's answers, a question's answers) never goes on by itself. The words the player
 ## acts on after are lit (DialogueText, KeySpans).
+## While the bars frame a scene the same pages stand on the lower bar as subtitles. A question
+## still opens the scroll, as does a conversation outside a scene.
 ## DECISIONS「长话进对话框」: a line longer than PAGE_ROWS is several pages (TextPages).
 
 ## The box closed: what `teller` was telling goes on (the HUD hurries its next line).
@@ -70,7 +72,13 @@ var _shut_at: int = -1000
 ## The stroke the speaker's name is written on, over the box's top edge (shown while a name is).
 var _plate: PanelContainer
 var _name: Label
-var _text: DialogueText
+var _paper: DialogueText
+var _caption: ColorRect
+var _subtitle: DialogueText
+var _caption_hint: Button
+var _text: DialogueText:
+	get:
+		return _subtitle if subtitled() else _paper
 var _hint: Button
 ## The drop of ink beside it.
 var _drop: InkDrop
@@ -104,6 +112,8 @@ class Page:
 	var speaker_name: String = ""
 	var text: String = ""
 	var said: bool = false
+	## Share of this page's reading time. Zero for an action played without words.
+	var reading: float = 1.0
 	var who: NpcRuntimeState
 	## Its marked words (ColoredLine.keys).
 	var keys: Array[String] = []
@@ -165,43 +175,66 @@ func _ready() -> void:
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_plate.add_child(_name)
 	# Laid out whole: the box keeps its size and no word jumps as the line types out.
-	_text = DialogueText.new()
-	_text.name = "Line"
-	_text.font_size = TEXT_SIZE
-	_text.key_color = KEY_COLOR
-	_text.flare = KEY_FLARE
-	_text.halo = KEY_HALO
-	rows.add_child(_text)
+	_paper = DialogueText.new()
+	_paper.name = "Line"
+	_paper.font_size = TEXT_SIZE
+	_paper.key_color = KEY_COLOR
+	_paper.flare = KEY_FLARE
+	_paper.halo = KEY_HALO
+	rows.add_child(_paper)
 	_mount = VBoxContainer.new()
 	_mount.name = "Choices"
 	rows.add_child(_mount)
-	_hint = Button.new()
-	_hint.name = "Continue"
-	# TRANSLATORS: at the foot of the dialogue box, after the key's glyph (E): goes to the next line.
-	_hint.text = "下一句"
-	var by_drop := StyleBoxEmpty.new()
-	by_drop.content_margin_right = InkDrop.ROOM
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		_hint.add_theme_stylebox_override(state, by_drop)
-	for state: String in ["font_color", "font_pressed_color"]:
-		_hint.add_theme_color_override(state, UiPalette.INK_SOFT)
-	_hint.add_theme_color_override("font_hover_color", UiPalette.LACQUER)
-	_hint.focus_mode = Control.FOCUS_NONE
-	_hint.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_hint.pressed.connect(advance)
-	InputGlyphs.decorate(_hint, &"interact")
+	_hint = _continue_button(false)
 	rows.add_child(_hint)
 	_drop = InkDrop.new()
 	_hint.add_child(_drop)
 	_panel.hide()
 	_plate.hide()
+	_caption = ColorRect.new()
+	_caption.name = "Subtitles"
+	_caption.color = Color.BLACK
+	_caption.gui_input.connect(_on_panel_input)
+	_caption.hide()
+	add_child(_caption)
+	_subtitle = DialogueText.new()
+	_subtitle.name = "Line"
+	_subtitle.subtitle = true
+	_caption.add_child(_subtitle)
+	_caption_hint = _continue_button(true)
+	_caption.add_child(_caption_hint)
+	_caption_hint.minimum_size_changed.connect(_place)
+	_subtitle.minimum_size_changed.connect(_place)
 	get_viewport().size_changed.connect(_place)
 	_panel.minimum_size_changed.connect(_place)
 	_place()
 
 
+func _continue_button(on_black: bool) -> Button:
+	var hint := Button.new()
+	hint.name = "Continue"
+	# TRANSLATORS: at the foot of the dialogue box, after the key's glyph (E): goes to the next line.
+	hint.text = "下一句"
+	var by_drop := StyleBoxEmpty.new()
+	by_drop.content_margin_right = 0.0 if on_black else InkDrop.ROOM
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		hint.add_theme_stylebox_override(state, by_drop)
+	for state: String in ["font_color", "font_pressed_color"]:
+		hint.add_theme_color_override(state, UiPalette.MUTED if on_black else UiPalette.INK_SOFT)
+	hint.add_theme_color_override("font_hover_color", UiPalette.LANTERN if on_black else UiPalette.LACQUER)
+	hint.focus_mode = Control.FOCUS_NONE
+	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+	hint.pressed.connect(advance)
+	InputGlyphs.decorate(hint, &"interact")
+	return hint
+
+
+func subtitled() -> bool:
+	return _caption != null and _caption.visible
+
+
 func is_open() -> bool:
-	return _panel != null and _panel.visible
+	return _panel != null and (_panel.visible or subtitled())
 
 
 ## How high the box reaches at the screen's right end (its top, or the speaker's bust and name
@@ -209,7 +242,7 @@ func is_open() -> bool:
 func right_top() -> float:
 	if not is_open():
 		return INF
-	var top: float = _panel.get_global_rect().position.y
+	var top: float = panel().get_global_rect().position.y
 	var screen := Rect2(Vector2.ZERO, get_viewport_rect().size)
 	for part: Control in [_npc_bust, _plate]:
 		# Only what stands on the screen (a bust not yet placed has no place there).
@@ -220,7 +253,7 @@ func right_top() -> float:
 
 ## The box itself (TipTargets).
 func panel() -> Control:
-	return _panel
+	return _caption if subtitled() else _panel
 
 
 ## 打听 and the like: the box stays until closed, its choices under the text.
@@ -288,6 +321,7 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 		return
 	_teller = teller
 	var unread: bool = not _pages.is_empty()
+	var scene: bool = subtitled() if unread else _ui.session().scene_held() and GameContent.catalog().pacing().feel.scene_bars_share() > 0.0
 	for index: int in lines.size():
 		var text: String = lines[index]
 		var page: String = _words(text, speaker_name)
@@ -296,12 +330,19 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 			if index < keys.size():
 				marked.assign(keys[index])
 			var beat: Variant = beats[index] if index < beats.size() else null
-			var parts: Array[String] = _parts(page)
+			var said: bool = WorldSpeechBubbles.is_speech(text, speaker_name)
+			var reading: float = _reading_share(beat) if scene else 1.0
+			var parts: Array[String] = [page]
+			if scene and reading > 0.0:
+				parts = TextPages.split(page, PAGE_ROWS, _subtitle_rows.bind(_prefix(speaker_name if said else "")))
+			elif not scene:
+				parts = _parts(page)
 			for part: int in parts.size():
 				var added := Page.new()
 				added.speaker_name = speaker_name
 				added.text = parts[part]
-				added.said = WorldSpeechBubbles.is_speech(text, speaker_name)
+				added.said = said
+				added.reading = reading
 				added.who = who
 				added.keys = marked
 				added.begins = beat if part == 0 else null
@@ -312,8 +353,28 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 			# A line with nothing to read has no page: what it shows is gone through at once.
 			_ui.stage_page_left(beats[index])
 	if not _pages.is_empty() and not unread:
-		_open()
+		_open(scene)
 		_show_page()
+
+
+## A staged action can help tell its own line (scene_stage.json's reading) or tell the
+## whole of it (silent). The original stays in 消息. Page advance always waits for the action.
+static func _reading_share(beat: Variant) -> float:
+	var share: float = 1.0
+	if beat is WorldMapStaging.Beat and SceneStage.on():
+		var reading: Dictionary = SceneStage.part("reading")
+		for bound: WorldMapStaging.Bound in beat.own:
+			if bound.cue.silent:
+				return 0.0
+			for action: SceneCue.Action in bound.cue.actions:
+				var rate: float = float(reading.get(String(action.act), 1.0))
+				if rate > 0.0:
+					share = minf(share, rate)
+	return share
+
+
+static func _prefix(speaker_name: String) -> String:
+	return "" if speaker_name.is_empty() else speaker_name + "  "
 
 
 static func _words(text: String, speaker_name: String) -> String:
@@ -504,6 +565,7 @@ func _shut() -> void:
 	_who = null
 	_release_hosted()
 	if _panel != null:
+		_caption.hide()
 		if _panel.visible:
 			_shut_at = Time.get_ticks_msec()
 			_roll(0.0, ROLL_SECONDS)
@@ -514,12 +576,19 @@ func _shut() -> void:
 		session.hold_presentation(HOLD, false)
 
 
-func _open() -> void:
-	if not _panel.visible:
+func _open(scene: bool = false) -> void:
+	_caption.visible = scene
+	if scene:
+		# A conversation can turn straight into a scene before the scroll has rolled up.
+		if _rolling != null and _rolling.is_valid():
+			_rolling.kill()
+		_unroll(0.0)
+		_caption.modulate.a = _ui.scene_bars.progress
+	elif not _panel.visible:
 		# Shut and opened again at once (a question after the line that led to it): no second roll.
 		var again: bool = Time.get_ticks_msec() - _shut_at < 120
 		_roll(1.0, UNROLL_SECONDS, _unrolled if not again else 1.0)
-	_panel.show()
+	_panel.visible = not scene
 	_hint.visible = not hosting()
 	_ui.session().hold_presentation(HOLD, true)
 	_place()
@@ -531,16 +600,24 @@ func _show_page() -> void:
 	_write_name(page.speaker_name if page.said else "")
 	_text.text = page.text
 	_text.spans = KeySpans.find(page.text, page.keys, _found_terms())
-	_text.visible = true
-	_text.color = TEXT_COLOR if page.said else DEED_COLOR
-	_read_left = GameContent.catalog().pacing().feel.dialogue_read_seconds(_read_length(page.text), _read_language(page.text))
 	if page.who != null:
 		_who = page.who
-	_show_busts(false, page.said, page.portrait)
-	_start_typing()
-	_place()
-	# 过场演出 B: what this line's step shows begins with its page.
+	# What this step shows begins with its page. If the actor is missing the narration must
+	# still be read: there is no action to watch in its place.
 	_ui.stage_page_shown(page.begins)
+	var share: float = page.reading
+	if share == 0.0 and _ui.stage_left() <= 0.0:
+		share = 1.0
+	_text.visible = share > 0.0
+	_read_left = share * GameContent.catalog().pacing().feel.dialogue_read_seconds(_read_length(page.text), _read_language(page.text))
+	if subtitled():
+		_subtitle.prefix = _prefix(_name.text)
+		_caption_hint.visible = _subtitle.visible or not _auto()
+	else:
+		_text.color = TEXT_COLOR if page.said else DEED_COLOR
+		_show_busts(false, page.said, page.portrait)
+		_start_typing()
+	_place()
 
 
 ## `text` as pages of at most PAGE_ROWS rows at the box's width now.
@@ -550,7 +627,11 @@ func _parts(text: String) -> Array[String]:
 
 ## How many rows `text` takes in the box at its width now.
 func _rows(text: String) -> int:
-	return _text.rows_of(text, _panel.custom_minimum_size.x - TEXT_SIDE * 2.0)
+	return _paper.rows_of(text, _panel.custom_minimum_size.x - TEXT_SIDE * 2.0)
+
+
+func _subtitle_rows(text: String, prefix: String) -> int:
+	return _subtitle.rows_of(prefix + text, _subtitle_width())
 
 
 ## The busts for the box now: the NPC's (its face by its attitude) and the player's, when the
@@ -558,18 +639,18 @@ func _rows(text: String) -> int:
 ## player alone). Lit: the player's when `player_lit`, the NPC's when `npc_lit`.
 func _show_busts(player_lit: bool, npc_lit: bool, portrait: Texture2D = null) -> void:
 	var npc_picture: Texture2D = portrait
-	var player_picture: Texture2D = null
 	var session: WorldSessionController = null if _ui == null else _ui.session()
 	if npc_picture == null and _who != null:
 		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
-	if npc_picture != null:
-		var player: WorldPlayerRuntimeState = null if session == null or session.active_map() == null else (session.active_map() as WorldMapController).player_runtime()
-		if player != null:
-			player_picture = PersonPortraits.bust(PersonPortraits.player_id(String(player.state.gender)))
 	_npc_bust.texture = npc_picture
-	_player_bust.texture = player_picture
+	show_player_bust(null if npc_picture == null or _ui == null else _ui.player_bust())
 	_npc_bust.modulate = Color.WHITE if npc_lit else BUST_DIM
 	_player_bust.modulate = Color.WHITE if player_lit else BUST_DIM
+
+
+func show_player_bust(picture: Texture2D) -> void:
+	if _player_bust.texture != picture:
+		_player_bust.texture = picture
 
 
 func _bust(node_name: String) -> TextureRect:
@@ -612,7 +693,11 @@ func _process(delta: float) -> void:
 			_focus_later = null
 	if not is_open():
 		return
-	_drop.visible = not _typing()
+	if subtitled():
+		_caption.modulate.a = _ui.scene_bars.progress
+		_caption_hint.visible = _subtitle.visible or not _auto()
+	else:
+		_drop.visible = not _typing()
 	# A fight, a fall or a death takes the screen: the lines are in 消息.
 	var session: WorldSessionController = _ui.session()
 	if session == null or session.combat_encounter_coordinator().has_active_encounter() or session.player_runtime().life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
@@ -717,7 +802,7 @@ func _write_name(speaker_name: String) -> void:
 	_name.add_theme_font_override("font", GameTheme.brush_font() if GameTheme.brush_writes(speaker_name) else GameTheme.text_font())
 	_name.add_theme_font_size_override("font_size", NAME_SIZE if GameTheme.brush_writes(speaker_name) else GameTheme.BODY_SIZE)
 	_plate.set_meta(&"brush_words", speaker_name)
-	if other and _name.visible:
+	if other and _name.visible and not subtitled():
 		BrushBox.write(_plate)
 
 
@@ -756,6 +841,9 @@ func _place() -> void:
 	if _panel == null:
 		return
 	var view: Rect2 = get_viewport_rect()
+	if subtitled():
+		_place_subtitle(view.size)
+		return
 	var width: float = clampf(view.size.x * WIDTH_SHARE, minf(MIN_WIDTH, view.size.x - 16.0), MAX_WIDTH)
 	_panel.custom_minimum_size = Vector2(width, 0.0)
 	_panel.reset_size()
@@ -789,6 +877,27 @@ func _place() -> void:
 		# there, so a new message never covers the player's face.
 		var standing: float = bust_size.y - BUST_SINK if _player_bust.visible else 0.0
 		_ui.toasts_lift(height + BOTTOM_MARGIN + standing if _panel.visible else 0.0)
+
+
+## Leave the binding and its translated label at the right, the same space at the left.
+func _subtitle_width() -> float:
+	var width: float = get_viewport_rect().size.x
+	var side: float = _caption_hint.get_combined_minimum_size().x + 32.0
+	return maxf(1.0, width - 2.0 * side)
+
+
+## One line fits the lower bar. A wrapped page extends it upward just enough for the words.
+func _place_subtitle(view: Vector2) -> void:
+	_subtitle.size.x = _subtitle_width()
+	_subtitle.size.y = _subtitle.get_combined_minimum_size().y
+	_caption_hint.reset_size()
+	var words: float = _subtitle.size.y if _subtitle.visible else 0.0
+	var height: float = maxf(roundf(view.y * GameContent.catalog().pacing().feel.scene_bars_share()), maxf(words, _caption_hint.size.y) + 16.0)
+	_caption.size = Vector2(view.x, height)
+	_caption.position = Vector2(0.0, view.y - height)
+	_subtitle.position = ((_caption.size - _subtitle.size) * 0.5).round()
+	_caption_hint.position = Vector2(view.x - _caption_hint.size.x - 16.0, (height - _caption_hint.size.y) * 0.5).round()
+	_ui.toasts_lift(height)
 
 
 ## The drop of ink that falls beside 下一句 once the line is typed out, again and again. It is

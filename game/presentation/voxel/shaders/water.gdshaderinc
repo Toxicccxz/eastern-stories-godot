@@ -2,6 +2,7 @@
 // vertex alpha says a bank or a rock is near. water.gdshader sees through it to the bed.
 // Presentation only; TIME drives it.
 uniform vec2 flow = vec2(0.0, 0.0);
+uniform bool wash = false;
 uniform float speed = 0.35;
 uniform float rapids = 0.0;
 uniform vec4 glint : source_color = vec4(0.82, 0.9, 0.9, 1.0);

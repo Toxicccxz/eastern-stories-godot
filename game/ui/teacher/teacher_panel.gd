@@ -46,6 +46,10 @@ var numbers: HBoxContainer
 var potential_text: Figure
 var experience_text: Figure
 var grid: TeachGrid
+var chart_scroll: ScrollContainer
+var heading: TeachHeading
+## Follow a dependency such as a lock on 内力, with a way straight back to the art.
+var _return_to: StringName = &""
 ## Under the tiles: what the thing pointed at would do.
 var zone: VBoxContainer
 ## Nothing pointed at: the master's standing word, what the big plate does, what holds it back
@@ -93,10 +97,6 @@ var after_text: Label
 ## The skill pointed at (&"": none, 「请师父安排」 speaks), and the tile last pointed at.
 var picked: StringName = &""
 var _last_tile: StringName = &""
-## The tile the pointer came onto, and for how long it has rested there (HOVER_SECONDS picks it:
-## a pointer crossing the tiles on its way to a plate picks none).
-var _hover: StringName = &""
-var _hover_for: float = 0.0
 ## The run under way, the levels it began at and what was locked then; what the last one came to,
 ## under the tiles until the player points at something else (_put_result_away()); the levels it
 ## gave (the red tags) stay until the next run.
@@ -157,8 +157,8 @@ const TRIAL_OFFERS: String = "· 三招都接住，{master}便愿意收你为徒
 const TRAITOR_WARNING: String = "{master}只收没有门派的普通百姓为徒。你现在是{title}，向{pronoun}拜师：\n· {pronoun}会当你要背叛师门，当众大声喝破。\n· 然后当场出手要杀你，这是一场生死之战。\n确定要向{pronoun}拜师吗？"
 
 
-## How long the pointer rests on a tile before it is the one pointed at.
-const HOVER_SECONDS: float = 0.12
+## Room for the selected skill, explanation and two three-line action buttons.
+const DETAIL_HEIGHT: float = 146.0
 ## Between two readings of the page while a run goes on (`_read_ago`).
 const READ_SECONDS: float = 0.5
 ## The stops a run of this page ends with when it went its whole way.
@@ -185,9 +185,10 @@ class TeacherPage extends PanelContainer:
 	func page_foot() -> Control:
 		return foot if on_paper else null
 
-	## The paper never scrolls under this page (TeacherPanel._fit_zone() keeps it within it).
-	## The tiles are smaller on a narrower paper and the page shorter for it: a bar coming over
-	## the paper would narrow it, go again, widen it, come again, sorted without end.
+	## Keep the main page and its quote still; only the skill chart scrolls.
+	func page_room() -> Vector2:
+		return Vector2(1100, 650)
+
 	func page_scrolls() -> bool:
 		return false
 
@@ -314,20 +315,28 @@ func _ready() -> void:
 	potential_text.name = "Potential"
 	potential_text.diamond = true
 	numbers.add_child(potential_text)
-	var between := Control.new()
-	between.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	numbers.add_child(between)
+	numbers.add_child(TeachHeading.Legend.new())
 	experience_text = Figure.new()
 	experience_text.name = "Experience"
 	numbers.add_child(experience_text)
 	for figure: Figure in [potential_text, experience_text]:
 		figure.focus_entered.connect(_figure_pointed)
+	chart_scroll = ScrollContainer.new()
+	chart_scroll.name = "SkillChart"
+	chart_scroll.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+	chart_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	chart_scroll.follow_focus = true
+	# Reveal only after the new scroll range is known. Scrolling by hand changes
+	# the value, not the range, so it never snaps back to the focused entry.
+	chart_scroll.get_v_scroll_bar().changed.connect(_reveal_chart_focus, CONNECT_DEFERRED)
+	chart_scroll.add_to_group(PadSupport.SCROLL_GROUP)
+	_rows.add_child(chart_scroll)
 	grid = TeachGrid.new()
 	grid.name = "Tiles"
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.above.assign([potential_text, experience_text])
-	_rows.add_child(grid)
+	chart_scroll.add_child(grid)
 	grid.pointed.connect(_tile_pointed)
-	grid.hovered.connect(_tile_hovered)
 	grid.chosen.connect(_tile_chosen)
 	zone = VBoxContainer.new()
 	zone.name = "Zone"
@@ -338,9 +347,13 @@ func _ready() -> void:
 	plate_text = _line("PlateDoes")
 	bar_text = _line("HeldBack", true)
 	locks_text = _line("Locks", true)
-	name_text = _line("Pointed")
+	heading = TeachHeading.new()
+	heading.link.pressed.connect(_view_related)
+	zone.add_child(heading)
+	name_text = heading.title
 	tile_plates = HFlowContainer.new()
 	tile_plates.name = "TilePlates"
+	tile_plates.alignment = FlowContainer.ALIGNMENT_CENTER
 	tile_plates.set_meta(FocusTip.KEEP_CLEAR, true)
 	tile_plates.set_meta(&"own_separation", true)
 	tile_plates.add_theme_constant_override("h_separation", 8)
@@ -381,6 +394,7 @@ func _ready() -> void:
 	after_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	after_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	after_text.clip_text = true
+	after_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	after_text.theme_type_variation = &"MutedLabel"
 	_foot.add_child(after_text)
 	_foot.resized.connect(_say_after)
@@ -450,7 +464,8 @@ func interact() -> void:
 	_rises.clear()
 	_pointer_moved = true
 	picked = &""
-	_hover = &""
+	_return_to = &""
+	chart_scroll.scroll_vertical = 0
 	_dirty = true
 	if apprentice_feedback != null:
 		apprentice_feedback.text = ""
@@ -461,14 +476,19 @@ func interact() -> void:
 	focus_default()
 
 
-## What the page opens on: 拜师 where it is this panel's own, else 「请师父安排」 while it does
-## something, else the first tile.
+## Start on a disciple's first skill. A visitor sees the master's response;
+## after an arrangement it is the result that stays on the page.
 func focus_default() -> void:
 	if not is_instance_valid(panel) or not panel.visible:
 		return
 	if apprentice_button != null and apprentice_button.is_visible_in_tree():
 		_focus_due = false
 		apprentice_button.grab_focus()
+	elif panel.on_paper and board != null and not board.refused and result == null and grid.first_tile() != null and grid.first_tile().is_visible_in_tree():
+		_focus_due = false
+		var first: TeachTile = grid.first_tile()
+		first.grab_focus()
+		_point(first.tile.skill_id)
 	elif not big_plate.disabled:
 		if big_plate.is_visible_in_tree():
 			_focus_due = false
@@ -509,7 +529,6 @@ func _process(delta: float) -> void:
 	if panel.visible and not _contact.can_teach():
 		close_panel()
 	if panel.visible:
-		_rest_pointer(delta)
 		_read_ago += delta
 		refresh()
 		if _focus_due:
@@ -543,7 +562,7 @@ func refresh() -> void:
 		oath_button.visible = here and _contact.awaits_oath() and not asking
 	if trial_button != null:
 		trial_button.visible = here and _contact.offers_trial() and not asking
-	for part: Control in [numbers, grid, zone, _foot]:
+	for part: Control in [numbers, chart_scroll, zone, _foot]:
 		part.visible = not asking
 	# While a run goes on only its 停止 (and 离开) can be pressed.
 	for button: Button in [apprentice_button, cancel_button, oath_button, trial_button]:
@@ -649,7 +668,10 @@ func _show_zone() -> void:
 		bar_text.text = board.bar_line()
 		locks_text.text = board.locks_line()
 		next_text.text = _next_plain()
+	heading.visible = shown != null
 	name_text.visible = shown != null
+	if shown == null:
+		grid.relate(&"", false)
 	tile_plates.visible = false
 	why_text.visible = false
 	way_text.visible = false
@@ -669,7 +691,16 @@ func _show_zone() -> void:
 func _show_tile(shown: TeachBoard.Tile) -> void:
 	var skill: String = tr(shown.skill.display_name)
 	# TRANSLATORS: 请教 page, under the tiles for the skill pointed at: its name and level.
-	var head: String = tr("{skill} {level} 级").format({"skill": skill, "level": shown.level})
+	var head: String = tr("{skill} {level} 级").format({"skill": skill, "level": shown.level}) if shown.level > 0 else tr("{skill} 未学").format({"skill": skill})
+	var related: StringName = _return_to if board.tile(_return_to) != null else board.related(shown)
+	var hint: String = board.saving_line(shown)
+	if hint.is_empty():
+		hint = board.relation_line(shown, _return_to)
+	if board.refused:
+		related = &""
+		hint = ""
+	grid.relate(related, board.requires_other(shown))
+	heading.show_skill(shown, board.tile(related), hint)
 	_heads = [ShownText.of(head)]
 	# A teacher's ceiling may exceed what this visit buys. Practice has its own limit.
 	var far: LearnEstimate = board.to_top(shown) if not shown.opens else null
@@ -677,7 +708,7 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	if shown.offer != null and shown.bound.is_empty():
 		var basic: SkillDefinition = GameContent.catalog().skill(shown.offer.use_id)
 		# TRANSLATORS: Practice can only raise this art to the level of its active basic skill.
-		_heads.push_front(ShownText.of(tr("{head} · 自练最高与{basic}同级").format({"head": head, "basic": tr(basic.display_name)})))
+		_heads.push_front(ShownText.of(tr("{head} · 自练最高与{basic}同级（{level} 级）").format({"head": head, "basic": tr(basic.display_name), "level": shown.offer.ceiling})))
 	elif shown.paid and not shown.opens and not shown.practised and target > shown.level:
 		var title: String = tr("{head} · 眼下最高 {level} 级")
 		if target < shown.top:
@@ -697,14 +728,15 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 			tile_plates.show()
 			# Both buttons name the resulting level. Each price is the total from here.
 			one_plate.visible = shown.lesson
-			one_plate.word = tr("学到 {level} 级").format({"level": shown.level + 1})
+			var lesson: String = tr("跟师父学到 {level} 级") if shown.opens or shown.offer != null else tr("学到 {level} 级")
+			one_plate.word = lesson.format({"level": shown.level + 1})
 			one_plate.show_cost(shown.price, false, board.lesson_minutes(shown))
 			top_plate.hide()
 			if shown.offer != null:
 				# A school's art that practice raises: the plate that costs no potential.
 				top_plate.show()
 				top_plate.show_cost(0, true, shown.minutes if shown.offer.conjuring == null else -1)
-				top_plate.word = PracticeLines.plate(shown.offer)
+				top_plate.word = tr("自练到 {level} 级").format({"level": shown.offer.ceiling}) if shown.offer.conjuring == null else PracticeLines.plate(shown.offer)
 				# What stops the practice before its basic skill does, where something does.
 				var under: PackedStringArray = [] if shown.bound.is_empty() else [shown.bound]
 				if shown.lesson and not shown.paid:
@@ -771,14 +803,7 @@ func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 	top_plate.show()
 	top_plate.main = main
 	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
-	if one_plate.visible:
-		# A lesson alongside it has its own duration. Keep both times under their targets.
-		top_plate.show_cost(0, true, shown.sit.minutes)
-		return
-	top_plate.show_cost(0)
-	var time: String = RestLines.about(shown.sit.minutes)
-	if not time.is_empty():
-		_asides.append(time)
+	top_plate.show_cost(0, true, shown.sit.minutes)
 
 
 ## The pointed tile's name line: with how high it goes now (or why it is locked, where a plate
@@ -786,25 +811,19 @@ func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 ## room on the paper; else its name and level alone (a long name in another language takes the
 ## line for itself).
 func _say_head() -> void:
-	if _heads.is_empty() or not name_text.visible:
+	if _heads.is_empty() or not heading.visible:
 		return
 	if not _reason.is_empty():
 		_below = _note
-	var said: String = _heads[0]
 	var room: float = _zone_room()
-	if _heads.size() > 1 and room > 0.0 and zone.size.x > 0.0:
-		var under: float = 0.0
-		if tile_plates.visible:
-			# (What is said of the plates comes before how high the skill goes now, which the
-			# plates say too.)
-			under = _under_wanted()
-		elif why_text.visible:
-			under = _tall(why_text) + zone.get_theme_constant("separation")
-		if _tall(name_text, said) + under > room:
-			said = _heads[-1]
-	if name_text.text != said:
-		name_text.text = said
-	if not _reason.is_empty() and said == _heads[-1]:
+	var under: float = 0.0
+	if tile_plates.visible:
+		under = _under_wanted()
+	elif why_text.visible:
+		under = _tall(why_text) + zone.get_theme_constant("separation")
+	# A standalone, scrolling page has no fixed-height detail slot.
+	heading.fit(zone.size.x, room - under if room > 0 else INF, _heads)
+	if not _reason.is_empty() and name_text.text == _heads[-1]:
 		_below = _reason if _note.is_empty() else _reason + "\n" + _note
 
 
@@ -863,15 +882,6 @@ func _say_aside() -> void:
 	aside_text.text = said
 	aside_text.visible = not said.is_empty()
 	if tile_plates.visible:
-		# The mouse tooltip would cover the adjoining price. Use a spare line for the minutes
-		# when one is available. The pad's FocusTip already keeps the two plates clear.
-		for plate: TeachPlate in [one_plate, top_plate]:
-			plate.hint_on_paper = false
-			if not plate.visible or not plate.is_hovered() or plate.tooltip_text.is_empty() or InputDevices.shared().kind != InputDevices.Kind.KEYBOARD_MOUSE:
-				continue
-			if _asides.is_empty() and _below.is_empty() and _line_under_plates() and _tall(why_text, plate.tooltip_text) <= _aside_line():
-				plate.hint_on_paper = true
-				under.append(plate.tooltip_text)
 		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
 		var lines: String = "\n".join(under)
 		if why_text.text != lines:
@@ -914,9 +924,15 @@ func _fit_prices() -> void:
 		return
 	var wraps: bool = not _asides.is_empty() and _aside_wide(_asides[0]) > zone.size.x
 	var pair: bool = one_plate.visible and top_plate.visible
+	# Give the two ways to train equal weight when there is room. Leave long
+	# translations at their measured widths, and stack only on narrow paper.
+	var spread: bool = pair and zone.size.x >= 500.0 and _asides.is_empty() and maxf(one_plate.wanted(TeachPlate.Cost.BELOW).x, top_plate.wanted(TeachPlate.Cost.BELOW).x) <= 208.0
+	var spacing: int = 22 if spread else 8
+	if tile_plates.get_theme_constant("h_separation") != spacing:
+		tile_plates.add_theme_constant_override("h_separation", spacing)
 	if zone.size.x <= 0.0 or pair or (not wraps and _below.is_empty()):
 		# Give both prices and both times the same rows, even when one translation is long.
-		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.BRIEF]:
+		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.SMALL_TIME]:
 			var gap: float = tile_plates.get_theme_constant("h_separation")
 			var width: float = -gap
 			for plate: TeachPlate in [one_plate, top_plate]:
@@ -925,6 +941,8 @@ func _fit_prices() -> void:
 			if zone.size.x <= 0.0 or width <= zone.size.x:
 				one_plate.layout = mode
 				top_plate.layout = mode
+				for plate: TeachPlate in [one_plate, top_plate]:
+					plate.custom_minimum_size.x = 208.0 if spread else plate.wanted().x
 				return
 	for plate: TeachPlate in [one_plate, top_plate]:
 		if not plate.visible:
@@ -966,6 +984,7 @@ func _line_under_plates(before: int = 0) -> bool:
 ## his word, or what to do next where his word is the question he asks once). Reckoned from the
 ## words and the width, so nothing is shown first to be measured. The window by itself scrolls.
 func _fit_zone() -> void:
+	_size_chart()
 	_say_numbers()
 	_say_after()
 	_fit_prices()
@@ -1084,6 +1103,8 @@ func _came_lines() -> Array[Label]:
 
 ## How tall `label` stands at the zone's width (saying `words` where they are given).
 func _tall(label: Label, words: String = "") -> float:
+	if label == name_text:
+		return heading.custom_minimum_size.y
 	var shape: Vector2 = _shape(label, words)
 	return shape.x + maxf(0.0, shape.y - 1.0) * label.get_theme_constant("line_spacing")
 
@@ -1098,14 +1119,30 @@ func _shape(label: Label, words: String = "") -> Vector2:
 	return Vector2(lines, maxf(1.0, roundf(lines / font.get_height(px))))
 
 
-## The height the lines under the tiles have on the paper (down to its foot); 0: no bound.
+## The whole quote stays below the scroller. Changing the selected skill never
+## moves the rows under the pointer, even when the previous skill had no buttons.
+func _size_chart() -> void:
+	var height: float = 270.0
+	if panel.on_paper:
+		var area: Control = _contact.map.session.shared_ui().interaction_panel.page_area()
+		if area != null:
+			var gaps: float = 2 * _rows.get_theme_constant("separation")
+			height = maxf(48.0, floorf(area.size.y - numbers.get_combined_minimum_size().y - gaps - DETAIL_HEIGHT))
+	if chart_scroll.custom_minimum_size.y != height:
+		chart_scroll.custom_minimum_size.y = height
+
+
+## A change of column count moves the focused row without a focus_entered signal.
+func _reveal_chart_focus() -> void:
+	if not chart_scroll.is_visible_in_tree():
+		return
+	var focused: Control = chart_scroll.get_viewport().gui_get_focus_owner()
+	if focused != null and grid.is_ancestor_of(focused):
+		chart_scroll.ensure_control_visible(focused)
+
+
 func _zone_room() -> float:
-	if not panel.on_paper or not zone.is_visible_in_tree():
-		return 0.0
-	var area: Control = _contact.map.session.shared_ui().interaction_panel.page_area()
-	if area == null or area.size.y <= 0.0:
-		return 0.0
-	return area.global_position.y + area.size.y - zone.global_position.y
+	return DETAIL_HEIGHT if panel.on_paper and zone.is_visible_in_tree() else 0.0
 
 
 ## The arrows round the plates: ↑ from a tile's plates is the tile, ↓ the big plate; a tile's
@@ -1120,7 +1157,16 @@ func _wire_plates() -> void:
 	one_plate.focus_neighbor_left = one_plate.get_path_to(one_plate)
 	one_plate.focus_neighbor_right = one_plate.get_path_to(top_plate if top_plate.visible else one_plate)
 	top_plate.focus_neighbor_left = top_plate.get_path_to(one_plate if one_plate.visible else top_plate)
-	top_plate.focus_neighbor_right = top_plate.get_path_to(top_plate)
+	var link: TeachPlate = heading.link
+	if heading.visible and link.visible and view != null:
+		var last: TeachPlate = top_plate if top_plate.visible else one_plate
+		last.focus_neighbor_right = last.get_path_to(link)
+		link.focus_neighbor_top = link.get_path_to(view)
+		link.focus_neighbor_bottom = link.get_path_to(big_plate)
+		link.focus_neighbor_left = link.get_path_to(last if tile_plates.visible else view)
+		link.focus_neighbor_right = link.get_path_to(link)
+	else:
+		top_plate.focus_neighbor_right = top_plate.get_path_to(top_plate)
 	if not panel.on_paper and big_plate.is_inside_tree():
 		# On the paper ↑ from its foot is the popup's own (back to what was last focused on the page).
 		var back: TeachTile = grid.tiles.get(_last_tile, grid.first_tile())
@@ -1136,9 +1182,23 @@ func _tile_pointed(skill_id: StringName) -> void:
 	_point(skill_id)
 
 
-func _tile_hovered(skill_id: StringName) -> void:
-	_hover = skill_id
-	_hover_for = 0.0
+## A related slip is a navigation target only. Re-read the target after a
+## request is settled, as a newly learned skill can change which one it points at.
+func _view_related() -> void:
+	if not _may_start() or not heading.visible:
+		return
+	var target: TeachTile = grid.tiles.get(heading.target)
+	if target == null or not target.is_visible_in_tree():
+		return
+	var back: StringName = picked
+	var from_lock: bool = board.requires_other(board.tile(back))
+	_point(target.tile.skill_id)
+	# A second use (e.g. parry) must not displace the actual practice skill or a lock.
+	if (from_lock or not target.tile.art) and not board.requires_other(target.tile) and board.related(target.tile) != back:
+		_return_to = back
+		_show_zone()
+	target.grab_focus()
+	chart_scroll.ensure_control_visible(target)
 
 
 ## A (or a click) on a tile: into its plates, the thing to do first before the other.
@@ -1151,20 +1211,8 @@ func _tile_chosen(skill_id: StringName) -> void:
 		if plate.is_visible_in_tree() and not plate.disabled:
 			plate.grab_focus()
 			return
-
-
-## The pointer resting on a tile points at it.
-func _rest_pointer(delta: float) -> void:
-	if _hover.is_empty():
-		return
-	var view: TeachTile = grid.tiles.get(_hover)
-	if view == null or not view.is_visible_in_tree() or not view.get_global_rect().has_point(view.get_global_mouse_position()):
-		_hover = &""
-		return
-	_hover_for += delta
-	if _hover_for >= HOVER_SECONDS:
-		_hover = &""
-		_point(view.tile.skill_id, _pointer_moved)
+	if heading.visible and heading.link.visible:
+		heading.link.grab_focus()
 
 
 ## `own_move`: the player's own pointing (a step of the pad, a click, the pointer brought there):
@@ -1178,6 +1226,7 @@ func _point(skill_id: StringName, own_move: bool = true) -> void:
 			result = null
 	if picked == skill_id:
 		return
+	_return_to = &""
 	picked = skill_id
 	grid.pick(skill_id)
 	grid.preview(skill_id.is_empty() and (big_plate.has_focus() or big_plate.is_hovered()))
@@ -1344,6 +1393,7 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 	_rises = came.rises
 	_pointer_moved = false
 	picked = &""
+	_return_to = &""
 	# The page after the run: the tags on what rose, and what to do next from where things stand now.
 	_dirty = true
 	_read()
@@ -1459,7 +1509,7 @@ func _why_stopped(run: PlayerTrainingRun, lines: Array[ColoredLine]) -> String:
 
 ## The page goes onto the popup's paper, or comes back from it (TeacherPage.hosted_in_popup()).
 func _seat(hosted: bool) -> void:
-	for plate: TeachPlate in [big_plate, one_plate, top_plate]:
+	for plate: TeachPlate in [big_plate, one_plate, top_plate, heading.link]:
 		plate.paper = hosted
 	for figure: Figure in [potential_text, experience_text]:
 		figure.paper = hosted

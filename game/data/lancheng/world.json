@@ -924,7 +924,7 @@
 						"scene": true,
 						"steps": [
 							{
-								"line": "你走进旋风。风刃从四面八方削过来，削到身上，却不再伤人——它认得你了。\n", "do": {"who": "player", "act": "face", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"}
+								"line": "你走进旋风。风刃从四面八方削过来，削到身上，却不再伤人——它认得你了。\n", "do": [{"who": "player", "act": "face", "toward": "lancheng.whirl.landmark.whirl"}, {"who": "player", "act": "shiver"}], "shot": {"look": "lancheng.whirl.landmark.whirl"}
 							},
 							{
 								"line": "你伸手。剑柄落进掌心，凉的，又是暖的。风一下子散了。\n", "fx": "xuanmang_out", "do": {"who": "player", "act": "reach", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"},
@@ -940,7 +940,7 @@
 								"by": "native.npc.lan_weng_terrace"
 							},
 							{
-								"emote": "看着台心的风散尽，点了点头。", "do": {"act": "face", "toward": "lancheng.whirl.landmark.whirl"}, "shot": "near"
+								"emote": "看着台心的风散尽，点了点头。", "do": [{"act": "face", "toward": "lancheng.whirl.landmark.whirl"}, {"who": "player", "act": "face", "toward": "native.npc.lan_weng_terrace"}], "shot": "near"
 							},
 							{
 								"say": "十口铃里有人信你，剑就认你。拿去吧——不扰民的剑，你们先帝要对了。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
@@ -1674,14 +1674,14 @@
 								"say": "三百年前，於兰家拔错了一把剑。这一把，我来。", "do": {"act": "walk", "to": "lancheng.whirl.landmark.whirl"}, "shot": {"two": "player"}
 							},
 							{
-								"line": "於兰天武走进旋风。风刃削过他的朝服，他一步也没停。他伸手，剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": "reach", "shot": {"look": "lancheng.whirl.landmark.whirl"},
+								"line": "於兰天武走进旋风。风刃削过他的朝服，他一步也没停。他伸手，剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": {"act": "reach", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"},
 								"color": "HIW"
 							},
 							{
 								"mark": "旋芒在皇叔手里"
 							},
 							{
-								"say": "昭儿还在殿上等我。剑我带回去——决战那日，你来叫我。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
+								"say": "昭儿还在殿上等我。剑我带回去——决战那日，你来叫我。", "do": [{"act": "face", "toward": "player"}, {"who": "player", "act": "face", "toward": "native.npc.yulan_tianwu_wind"}], "shot": {"two": "player"}
 							},
 							{
 								"leave": true, "do": {"act": "dissolve", "as": "wind"}
@@ -1777,7 +1777,8 @@
 								"by": "native.npc.xiao_pichen_home"
 							},
 							{
-								"emote": "四下看，看了很久。", "shot": "near"
+								"emote": "四下看，看了很久。", "shot": "near",
+								"do": {"act": "face", "toward": "lancheng.whirl.landmark.whirl"}
 							},
 							{
 								"say": "……城还是这个样子。", "shot": "wide"
@@ -1786,14 +1787,14 @@
 								"say": "铃在，风认人。你替我把铃带回来了。", "do": {"act": "walk", "to": "lancheng.whirl.landmark.whirl"}, "shot": {"two": "player"}
 							},
 							{
-								"line": "萧辟尘走进旋风。风绕着他转，转得慢了，像是认得他。剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": "reach", "shot": {"look": "lancheng.whirl.landmark.whirl"},
+								"line": "萧辟尘走进旋风。风绕着他转，转得慢了，像是认得他。剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": {"act": "reach", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"},
 								"color": "HIW"
 							},
 							{
 								"mark": "旋芒在萧辟尘手里"
 							},
 							{
-								"say": "我回水烟阁。决战那日，剑跟我下湖。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}, "keys": ["水烟阁"]
+								"say": "我回水烟阁。决战那日，剑跟我下湖。", "do": [{"act": "face", "toward": "player"}, {"who": "player", "act": "face", "toward": "native.npc.xiao_pichen_home"}], "shot": {"two": "player"}, "keys": ["水烟阁"]
 							},
 							{
 								"leave": true, "do": {"act": "dissolve", "as": "wind"}

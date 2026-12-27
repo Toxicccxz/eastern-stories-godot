@@ -1,52 +1,58 @@
 {
   "note": "hotel1.c: 乔阴县驰名远近的福林酒楼, 一家近百年老店 — the ground floor: the counter and its wine, the regulars at their tables, the square stairs in the north-east corner, the door west onto the street. A hundred years of use on everything.",
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 16.8,
   "detailed_people": true,
   "wall_height": 4.23,
-  "palette": {"wall": "b68555", "wood": ["5b3024", "6e3826", "6e452a", "7a432a"], "beam": "6c3d27", "footing": ["302329", "46352c", "74563c", "92704f", "79513c"]},
+  "palette": {
+    "wall": "c6a378",
+    "wood": ["593c2c", "6f4533", "684830", "77503a"],
+    "beam": "543b2e",
+    "footing": ["383134", "4b3e38", "615144", "6b594c", "7a5b43"],
+    "wall_cap": "513932",
+    "floor_wear": {"floor_wood": "876344"},
+    "floor_dust": "876344",
+    "plaster_wear": "c6a378"
+  },
   "wall_looks": [
-    {"rect": [-426, -287, 407, -218], "style": "boards", "colors": ["6c3d27", "7b4729", "713720"], "grime": 0.19},
-    {"rect": [-427, -218, 413, 290], "style": "plaster", "wall": "c9a175"}
+    {"rect": [-426, -287, 407, -218], "style": "boards", "colors": ["543a2f", "684631", "623729"], "grime": 0.19},
+    {"rect": [-427, -218, 413, 290], "style": "plaster", "wall": "c6a378"}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["5b3024", "6e3826", "6e452a", "7a432a"], "worn": ["a97f56", "a57143"]},
-    "floor_yard": {
-      "style": "slabs",
-      "rough": 0.5,
-      "stones": ["684c40", "6c5244", "6b554a", "7c5b4a", "66534c", "755947"],
-      "lengths": [2, 3],
-      "depths": [1, 2],
-      "bed": "433430",
-      "joint": 0.038,
-      "cracks": 0.125,
-      "broken": 0.05,
-      "sunk": 0,
-      "tufts": 0,
-      "worn": ["ac8656", "986a49"]
-    }
+    "floor_wood": {"style": "planks", "colors": ["563a2b", "765039", "9c7755"]},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "stones": ["67574a", "6c5c4c", "6a5c50", "79634d", "62554c", "6e5b4a"], "lengths": [2, 3], "depths": [1, 2], "bed": "443932", "joint": 0.038, "cracks": 0.125, "broken": 0.05, "sunk": 0, "tufts": 0, "worn": ["a18464", "8e7358"]}
   },
   "light": {
-    "ambient": ["dcb793", "6998ae"],
-    "ambient_energy": [0.47, 0.34],
-    "sun": ["ffdb99", "8dbdec"],
-    "sun_energy": [0.6, 0.22],
+    "ambient": {"dawn": "b6b5af", "day": "c5d3cb", "dusk": "c7a78e", "night": "86a9af", "midnight": "6e8b9c"},
+    "ambient_energy": {"dawn": 0.441, "day": 0.49, "dusk": 0.428, "night": 0.407, "midnight": 0.331},
+    "sun": {"dawn": "ffd5aa", "day": "ffebcb", "dusk": "ffa76b", "night": "98c5d8", "midnight": "82a9bd"},
+    "sun_energy": {"dawn": 0.45, "day": 0.517, "dusk": 0.404, "night": 0.185, "midnight": 0.14},
     "sun_angle": {"dawn": [-21, -54], "day": [-39, -45], "dusk": [-21, 65], "night": [-38, 55], "midnight": [-50, 54]},
-    "lamp_glow": 1.25,
-    "window_glow": 1.28,
-    "carried": {"color": "ffdd93", "range": 4.4, "day": 0.04, "night": 0.42}
+    "lamp_glow": 1,
+    "window_glow": 1,
+    "carried": {"color": "ffe0ac", "range": 4.4, "day": 0, "night": 0.42},
+    "bloom": {"intensity": 0.63, "strength": 0.96, "threshold": 0.92, "bloom": 0.027},
+    "diffusion": {
+      "blur": [1.98, 2.04],
+      "paper": [0.09, 1.15, 0.31],
+      "specular": 0.15,
+      "window": {"colors": ["fff2d1", "a4c9d1"], "energy": [1.43, 0.89]},
+      "lantern": {"scale": [0.151, 0.914], "range": [4.04, 5.2]},
+      "warm": {"scale": [0.76, 1.5]}
+    }
   },
   "props": [
     {"kind": "sign", "at": [0, -236], "size": [179, 16], "text": "福林酒楼", "wall_mounted": true, "board": "2a3431", "letters": "efcd6c:glow", "height": 2.79, "tall": 0.7, "frame": "c2833b", "pixel_size": 0.009, "note": "hotel1.c: the old sign over the counter"},
     {"kind": "stairs", "at": [328, -216], "size": [64, 48], "rotation": -90, "note": "hotel1.c: 东北边有一道方梯通往楼上雅座"},
     {"kind": "menu_boards", "at": [-200, -236], "size": [64, 16], "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-225, -166], "flicker": 0.071, "paper": "c93f22", "height": 3.56, "ribbed": 1.12, "glow": "ff9838"},
-    {"kind": "hanging_lantern", "at": [-14, -146], "flicker": 0.049, "paper": "bb3421", "height": 3.63, "ribbed": 1.12, "glow": "ff9838"},
-    {"kind": "hanging_lantern", "at": [164, -158], "flicker": 0.071, "paper": "c93f22", "height": 3.5, "ribbed": 1.12, "glow": "ff9838"},
-    {"kind": "hanging_lantern", "at": [-269, 135], "flicker": 0.049, "paper": "bb3421", "height": 3.54, "ribbed": 1.12, "glow": "ff9838"},
-    {"kind": "hanging_lantern", "at": [-72, 147], "flicker": 0.071, "paper": "c93f22", "height": 3.64, "ribbed": 1.12, "glow": "ff9838"},
-    {"kind": "hanging_lantern", "at": [150, 158], "flicker": 0.049, "paper": "bb3421", "height": 3.52, "ribbed": 1.12, "glow": "ff9838"},
+    {"kind": "hanging_lantern", "at": [-225, -166], "flicker": 0.071, "paper": "b3422d", "height": 3.56, "ribbed": 1.12, "glow": "ffb86a", "spill": {"scale": [0.17, 1.04]}},
+    {"kind": "hanging_lantern", "at": [-14, -146], "flicker": 0.049, "paper": "a7392b", "height": 3.63, "ribbed": 1.12, "glow": "ffc478"},
+    {"kind": "hanging_lantern", "at": [164, -158], "flicker": 0.071, "paper": "b3422d", "height": 3.5, "ribbed": 1.12, "glow": "ffb86a"},
+    {"kind": "hanging_lantern", "at": [-269, 135], "flicker": 0.049, "paper": "a7392b", "height": 3.54, "ribbed": 1.12, "glow": "ffc478"},
+    {"kind": "hanging_lantern", "at": [-72, 147], "flicker": 0.071, "paper": "b3422d", "height": 3.64, "ribbed": 1.12, "glow": "ffb86a"},
+    {"kind": "hanging_lantern", "at": [150, 158], "flicker": 0.049, "paper": "a7392b", "height": 3.52, "ribbed": 1.12, "glow": "ffc478"},
     {"kind": "window", "at": [-380, -150], "size": [93, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [-380, 150], "size": [93, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [-200, 236], "size": [93, 16], "rotation": 180, "paper_lattice": true, "wall_mounted": true},

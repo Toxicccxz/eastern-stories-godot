@@ -754,6 +754,7 @@ func end() -> void:
 		var person: Person = _model(id) as Person
 		if person != null:
 			person.stand_down(_seconds(_feel().scene_return_seconds))
+			view.sync_player_outfit(id, person)
 	_guards.clear()
 	for tween: Tween in _fall_tweens:
 		if tween.is_valid():
@@ -828,7 +829,7 @@ static func _tall(model: Node3D) -> float:
 ## projection; the weapon may be left out: bare-handed); a figure close to its target stands
 ## CLOSE_STANCE nearer it. One not in a show eases there. 战斗肢体: each stands on guard with that
 ## weapon in its hand; one no longer listed (it walked out of the fight) stands down.
-func settle(stances: Array) -> void:
+func settle(stances: Array, keep_weapon_of: StringName = &"") -> void:
 	if view == null:
 		return
 	var seconds: float = _seconds(_feel().scene_return_seconds)
@@ -843,7 +844,8 @@ func settle(stances: Array) -> void:
 			view.hold_fall(id)
 		_schools[id] = StringName(String(stance[4])) if stance.size() > 4 else &""
 		var person: Person = model as Person
-		if person != null:
+		if person != null and not (id == keep_weapon_of and person.fighting):
+			view.sync_player_outfit(id, person)
 			var weapon: String = String(stance[3]) if stance.size() > 3 else ""
 			if _guards.get(id) != weapon or not person.fighting:
 				person.take_guard(weapon, seconds)
@@ -1282,6 +1284,8 @@ func contact_point(id: StringName) -> Vector3:
 
 func _contact(line: BattleNarrationLine, direction: Vector3) -> void:
 	var chest: Vector3 = blow_point(line.target_id)
+	if line.outcome == CombatAttackResult.Outcome.PARRY and not crossed(line.target_id):
+		chest = _guard_point(_model(line.target_id), chest)
 	if not chest.is_finite() or not is_instance_valid(view.camera) or not view.camera.is_inside_tree():
 		return
 	var at: Vector2 = view.camera.unproject_position(chest)
@@ -1739,6 +1743,15 @@ func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void
 	tween.chain().tween_callback(_drop_effect.bind(gather))
 
 
+## A blow told outside an exchange (one on horseback) has nothing solving the meeting. Follow
+## the visible guard for the arc and the ink, just as an exchange follows it for the sparks.
+static func _guard_point(model: Node3D, fallback: Vector3) -> Vector3:
+	var person := model as Person
+	if person != null and person.is_inside_tree() and person.off_guard() != &"":
+		return person.limb(person.off_guard())[1]
+	return fallback
+
+
 ## A parry: an arc of light before the chest, facing `toward`, and three sparks off it.
 func _parry_arc(model: Node3D, toward: Vector3) -> void:
 	var seconds: float = _seconds(_feel().scene_step_seconds)
@@ -1746,8 +1759,8 @@ func _parry_arc(model: Node3D, toward: Vector3) -> void:
 		return
 	var arc := Node3D.new()
 	arc.name = "ParryArc"
-	arc.position = model.position + Vector3.UP * 1.1 + toward * 0.35
 	model.get_parent().add_child(arc)
+	arc.global_position = _guard_point(model, model.global_position + Vector3.UP * 1.1 + toward * 0.35)
 	_effects.append(arc)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

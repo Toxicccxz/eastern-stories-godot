@@ -170,7 +170,7 @@ func _test_world(tree: SceneTree) -> void:
 	var map: WorldMapController = session.active_map() as WorldMapController
 	session.set_process(false) # TEST-ONLY: nobody wanders while the player is placed
 	check(layout.overlay.theme == GameTheme.shared() and layout.bar.get_theme_stylebox("panel") is StyleBoxEmpty, "the HUD keeps the game theme under its painted paper")
-	var portrait := PersonPortraits.bust(PersonPortraits.player_id(CharacterState.GENDER_FEMALE))
+	var portrait := hud.player_bust()
 	check(portrait != null and layout._portrait == portrait and layout._heading.is_ancestor_of(hud.player_name), "the card carries this player's portrait beside the name")
 	check(hud.player_name.get_theme_font("font") == GameTheme.text_font() and hud.player_objective.get_theme_color("font_color") == HudArt.PEN, "the name in the pixel face, the objective in ink on paper")
 	check(hud.view_overlay._room_title.get_theme_font("font") == GameTheme.text_font(), "the arrival slip uses the same face for a place name")

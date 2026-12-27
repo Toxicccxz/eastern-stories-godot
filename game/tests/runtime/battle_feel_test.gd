@@ -326,8 +326,9 @@ func _test_special_moment(tree: SceneTree, trainee: NpcRuntimeState) -> void:
 	_check(_ui.opening.dimmed() and _ui.scene_show.pushed(), "the map under the stage darker, the camera pushed in (dimmed %s, pushed %s)" % [_ui.opening.dimmed(), _ui.scene_show.pushed()])
 	# 战斗观感 B: in its full moment its owner is cut in across the screen (one with a bust), the
 	# name written in that band.
-	var bust: Texture2D = _ui._portrait_of(me, false)
-	_check(_ui.cut_in.showing() == (bust != null) and (bust == null or _ui.cut_in.band().has_point(_ui.special_banner.box().get_center())), "its owner cut in, the name in the band (bust %s, showing %s)" % [bust != null, _ui.cut_in.showing()])
+	var bust := _session.shared_ui().player_bust()
+	_check(bust != null and _ui.cut_in._bust == bust and _ui.hud.mine.bust == bust, "the special and the plate share the player's current portrait")
+	_check(_ui.cut_in.showing() and _ui.cut_in.band().has_point(_ui.special_banner.box().get_center()), "its owner cut in, the name in the band")
 	_ui._tell_lines(full * 0.5)
 	_check(_ui._line_queue.size() == 2, "half way through: still held")
 	_ui._tell_lines(full * 0.5 + 0.02)

@@ -53,6 +53,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await tree.process_frame
 	await _check_fight(tree)
 	await _check_the_scene(tree)
+	await _check_snatch(tree)
 	TestFeel.restore()
 	await _check_feel_off(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -502,6 +503,13 @@ func _check_figures(tree: SceneTree, session: WorldSessionController) -> void:
 	_end(map, box)
 	await _frames(tree, 30)
 	_check(is_zero_approx(figure.limp) and figure.staged.is_empty() and is_zero_approx(figure.staged_amount), "over: the figure stands as ever")
+	_tell(map, shang, [{"emote": "抱", "do": {"act": "embrace", "to": String(XUAN)}}])
+	await _frames(tree, int(SceneStage.seconds(&"embrace") * 0.40 * 60.0))
+	_check(giver.fight_pose != null and figure.fight_pose != null and giver.global_position.distance_to(figure.global_position) < 0.85, "both figures close the gap and lean in")
+	box.advance()
+	_end(map, box)
+	await _frames(tree, 3)
+	_check(giver.fight_pose == null and figure.fight_pose == null, "skipping the embrace releases both figures")
 	_tell(map, shang, [{"emote": "抛", "do": {"act": "toss", "item": String(KEY), "to": String(XUAN)}}])
 	var seen: int = 0
 	var highest: float = -INF
@@ -784,6 +792,73 @@ func _check_fight(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	session.free()
 	await tree.process_frame
+
+
+## The shipped call crosses two changes of speaker. A press during contact, the leap
+## or the shout must never strand a model, make a second prop or cost another press.
+func _check_snatch(tree: SceneTree) -> void:
+	var session: WorldSessionController = Work.create_session(tree)
+	session.configure_npc_ambience_random_source(Still.Still.new())
+	await _frames(tree, 4)
+	var state: CharacterState = session.player_runtime().state
+	for key: String in ["main.prologue#started", "main.prologue/waiter", "main.prologue/square/official"]:
+		state.quests[key] = state.quests.size() + 1
+	session.record_journal()
+	const PASS := &"canyon.canyon1"
+	var map := MapPlaces.enter(session, PASS, &"canyon.canyon1.chain_arrival")
+	var hud := session.shared_ui()
+	var box := hud.dialogue_box
+	var stage := map.staging
+	var view := map.get_node("MapView") as WorldVoxelView
+	var pages: int = 0
+	var last: String = ""
+	var pursued: Array[StringName] = []
+	var entrant := map.npcs.first_npc_in_zone(&"native.npc.black_taoist_pass", PASS, true)
+	var hidden_before_line: bool = false
+	var seized: bool = false
+	var vault: bool = false
+	var saw_case: bool = false
+	for tick: int in 1800:
+		await tree.process_frame
+		if not box.is_open():
+			if pages == 0 and map.scene_running() and entrant != null:
+				hidden_before_line = stage.unseen(entrant.character_id)
+			if pages > 0 and not map.scene_running():
+				break
+			continue
+		if last == box.line() or box.guarded():
+			continue
+		last = box.line()
+		pages += 1
+		await _frames(tree, 3)
+		if pages == 1 and stage.carried != null:
+			saw_case = stage.carried.action.item == &"native:oldpine/stone_box"
+			var thief := map.npcs.first_npc_in_zone(&"native.npc.black_taoist_pass", PASS, true)
+			_check(thief != null and stage.unseen(thief.character_id), "the thief waits out of sight")
+		if pages == 5:
+			await _frames(tree, 34)
+			seized = stage.carried != null and stage.carried.act == &"snatch" and stage.left_seconds() > 0.0
+			_check(view.staging_show.motion.impact > 0.0, "the lens accents contact")
+		if pages == 7:
+			vault = not stage.suspended_item.is_empty() and not view.objects[stage.suspended_item].visible
+		if pages == 8:
+			for run: WorldMapStaging.Run in stage.takes():
+				if run.act == &"chase":
+					_check(run.index == pursued.size(), "pursuers stagger their strides")
+					pursued.append(run.id)
+		if pages == 9:
+			for id: StringName in pursued:
+				var npc := map.find_resident_npc(id)
+				_check(npc == null or not npc.exists_in_map, "both gone on one press")
+		_press(hud)
+	_check(pages == 11 and saw_case and seized and vault, "the lifted case, snatch and falling strip on their pages (%d)" % pages)
+	_check(hidden_before_line, "the waiting entrant never appears in the opening shot")
+	_check(pursued.size() == 2 and pursued[0] != pursued[1], "both officers run on the shout")
+	_check(not map.scene_running() and not session.scene_held() and stage.takes().is_empty() and stage.carried == null, "the scene releases every action")
+	var item := map.floor_item_of(&"native:oldpine/cloth_strip", PASS)
+	_check(state.marks.has("布条落了地") and view.objects.has(item) and view.objects[item].visible, "one real strip on the ground")
+	session.queue_free()
+	await _frames(tree, 3)
 
 
 # --- 唤首, whole ---

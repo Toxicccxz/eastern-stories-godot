@@ -314,6 +314,7 @@ func _check_question(tree: SceneTree) -> void:
 	var dark: bool = true
 	for art: ArtSample in arts:
 		ways.append(art.way.text)
+		_check(art.title.size.x > 20 and art.way.size.x > 20 and not art.title.get_global_rect().intersects(art.way.get_global_rect()), "name and style both have room to be read")
 		dark = dark and art.row.hits.is_empty() and art.row.pieces.size() >= 4 and art.row.pieces.all(func(piece: BattleMoveRow.Piece) -> bool: return not piece.owned and not piece.read and piece.tag == CombatMoveTags.NONE)
 	ways.sort()
 	_check(dark and ways == (["候隙", "抢压"] as Array[String]), "dark tiles that tell no kind, the word of each way: %s" % [ways])

@@ -1498,6 +1498,8 @@ func _light_shaft(w: float, d: float) -> void:
 		s.shard(root,Vector3(0,0.006,d*0.2),Vector3(w,0.01,d*0.8),String(data.get("floor","a6987a")),rng.randi())
 	var light := OmniLight3D.new()
 	light.position = Vector3(0,height*0.7,0)
+	if data.has("spill"):
+		light.set_meta("spill", data["spill"])
 	light.light_color = Color(String(data.get("light","ffe7b5")))
 	light.omni_range = float(data.get("range",7.0))
 	light.set_meta("day_energy",float(data.get("day",1.6)))
@@ -1558,6 +1560,8 @@ func _torch() -> void:
 ## Light from somewhere unseen (a doorway's candles, a glow off wet rock): only a light.
 func _glow() -> void:
 	var light := OmniLight3D.new()
+	if data.has("spill"):
+		light.set_meta("spill", data["spill"])
 	light.position = Vector3(0,float(data.get("height",1.2)),0)
 	light.light_color = Color(String(data.get("color","ffb867")))
 	light.omni_range = float(data.get("range",3.5))
@@ -1942,6 +1946,9 @@ func _whirl(w: float, d: float) -> void:
 			s.tilted_box(turning,Vector3(cos(a)*r,y,sin(a)*r),Vector3(r*0.75,0.1,0.14),_pick(mist)+":mist",Vector3(0,-a-PI/2,0.18))
 	var sword := Node3D.new()
 	sword.position = Vector3(0,1.9,0)
+	# At the change of stage props the reach can take this very blade by its wrapped grip.
+	sword.name = "Takeable"
+	sword.set_meta(&"grip", Vector3(0,0.36,0))
 	root.add_child(sword)
 	var blade: String = String(data.get("blade","f4f6f8:glow"))
 	s.box(sword,Vector3(0,-0.55,0),Vector3(0.1,1.3,0.035),blade)

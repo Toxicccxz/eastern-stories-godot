@@ -342,7 +342,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					if not came.has(again):
 						_map.hostilities.call_again(again)
 				if staged:
-					stage.after(step.cue, came, npc, room, told)
+					stage.after(step.cue, came, npc, room, told, true)
 			ScriptedAct.Kind.NPC_MOOD:
 				var hooks: NpcHooks = null if npc == null else npc.definition().hooks()
 				if hooks != null and hooks.moods.has(step.flag):

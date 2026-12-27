@@ -1216,7 +1216,8 @@
 						},
 						{
 							"say": "祭品自己走上坛来，是劫的意思。",
-							"shot": "near"
+							"shot": "near",
+							"do": {"act": "face", "toward": "player"}
 						},
 						{
 							"summon": "niling.altar.shade",
@@ -1252,7 +1253,8 @@
 						{
 							"say": "它在找头。找了五千年。子时开坛，带祭品上来，它便安静一夜。",
 							"keys": ["子时"],
-							"shot": {"two": "native.npc.headless_shade"}
+							"shot": {"two": "native.npc.headless_shade"},
+							"do": {"act": "face", "toward": "native.npc.headless_shade"}
 						}
 					]
 				},
@@ -1269,7 +1271,8 @@
 						},
 						{
 							"say": "去，告诉底下的人：子时。",
-							"shot": "near"
+							"shot": {"two": "native.npc.xuan_mingzi"},
+							"do": {"who": "native.npc.xuan_mingzi", "act": "face", "toward": "native.npc.shang_jue"}
 						}
 					]
 				},
@@ -2461,51 +2464,62 @@
 					"not_mark": "被识破",
 					"steps": [
 						{
-							"emote": "看着你从门口走进来，没有动。"
+							"emote": "看着你从门口走进来，没有动。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "你戴着我们的冠，却不是我们的人。"
+							"say": "你戴着我们的冠，却不是我们的人。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "第一眼我就说过。我留着你，是想看你替谁做事。"
+							"say": "第一眼我就说过。我留着你，是想看你替谁做事。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "残卷没回宫"
 							},
-							"say": "那卷残卷没有回宫。宫里等了它很久。"
+							"say": "那卷残卷没有回宫。宫里等了它很久。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "那一夜丢了人"
 							},
-							"say": "那一夜地牢空了。闯进来的人，就是你。"
+							"say": "那一夜地牢空了。闯进来的人，就是你。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "子时在后殿外被撞见"
 							},
-							"say": "子时贴在北门外听的，也是你。"
+							"say": "子时贴在北门外听的，也是你。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "名册不见了"
 							},
-							"say": "铁匣里那本名册，是你拿走的。"
+							"say": "铁匣里那本名册，是你拿走的。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "拿下。"
+							"say": "拿下。",
+							"shot": "near"
 						},
 						{
 							"line": "前院里的道士都转过身来。你头上那顶冠，不灵了。\n",
-							"color": "HIR"
+							"color": "HIR",
+							"shot": {"look": "native.npc.niling_gate_guard"}
 						},
 						{
 							"mark": "被识破"
 						},
 						{
 							"line": "他的剑还垂着，没有动。这一仗你打不过——守门的道士不等他开口——一动手就逃（战斗里选「逃跑」）：出了前院的门，下山去。逃得出去，就算过了这一关。\n", "keys": ["逃跑"],
-							"color": "HIY"
+							"color": "HIY",
+							"shot": {"two": "player"}
 						}
 					]
 				},
@@ -2586,51 +2600,62 @@
 					"not_mark": "被识破",
 					"steps": [
 						{
-							"emote": "抬起头来看你。这是他头一回抬头。"
+							"emote": "抬起头来看你。这是他头一回抬头。",
+							"do": {"act": "face", "toward": "player"},
+							"shot": "near"
 						},
 						{
-							"say": "你戴着我们的冠，却不是我们的人。"
+							"say": "你戴着我们的冠，却不是我们的人。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "大弟子那一夜在后殿就说过。我一直记着。"
+							"say": "大弟子那一夜在后殿就说过。我一直记着。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "残卷没回宫"
 							},
-							"say": "那卷残卷没有回宫。宫里等了它很久。"
+							"say": "那卷残卷没有回宫。宫里等了它很久。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "那一夜丢了人"
 							},
-							"say": "那一夜地牢空了。闯进来的人，就是你。"
+							"say": "那一夜地牢空了。闯进来的人，就是你。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "子时在后殿外被撞见"
 							},
-							"say": "子时贴在北门外听的，也是你。"
+							"say": "子时贴在北门外听的，也是你。",
+							"shot": {"two": "player"}
 						},
 						{
 							"when": {
 								"mark": "名册不见了"
 							},
-							"say": "铁匣里那本名册，是你拿走的。"
+							"say": "铁匣里那本名册，是你拿走的。",
+							"shot": {"two": "player"}
 						},
 						{
-							"say": "拿下。"
+							"say": "拿下。",
+							"shot": "near"
 						},
 						{
 							"line": "前院里的道士都转过身来。你头上那顶冠，不灵了。\n",
-							"color": "HIR"
+							"color": "HIR",
+							"shot": {"look": "native.npc.niling_gate_guard"}
 						},
 						{
 							"mark": "被识破"
 						},
 						{
 							"line": "他的剑还垂着，没有动。宫里的人都在这儿，这一仗不必打——守门的道士不等他开口——一动手就逃（战斗里选「逃跑」）：出了前院的门，下山去。逃得出去，就算过了这一关。\n", "keys": ["逃跑"],
-							"color": "HIY"
+							"color": "HIY",
+							"shot": {"two": "player"}
 						}
 					]
 				},
