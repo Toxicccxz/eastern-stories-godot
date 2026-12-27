@@ -55225,8 +55225,11 @@ msgstr "{head} · 혼자 연습은 {basic} 등급까지"
 msgid "不耗时"
 msgstr "즉시"
 
-msgid "约 {minutes} 分钟"
-msgstr "약 {minutes}분"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "약 {minutes}분"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "게임 시간으로 약 {minutes}분 (휴식 포함)"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "게임 시간으로 약 {minutes}분 (휴식 포함)"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "게임 내 약 {minutes}분"

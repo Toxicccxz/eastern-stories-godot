@@ -55213,8 +55213,11 @@ msgstr "{head} · 自主練習は{basic}と同じレベルまで"
 msgid "不耗时"
 msgstr "即時"
 
-msgid "约 {minutes} 分钟"
-msgstr "約{minutes}分"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "約{minutes}分"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "ゲーム内で約{minutes}分（休憩込み）"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "ゲーム内で約{minutes}分（休憩込み）"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "ゲーム内で約{minutes}分"

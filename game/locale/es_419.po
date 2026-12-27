@@ -55150,8 +55150,11 @@ msgstr "{head} · Límite de práctica según {basic}"
 msgid "不耗时"
 msgstr "Al instante"
 
-msgid "约 {minutes} 分钟"
-msgstr "~{minutes} min"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "~{minutes} min"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "Unos {minutes} minutos de juego (incluidos los descansos)"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "Unos {minutes} minutos de juego (incluidos los descansos)"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "~{minutes} min de juego"
