@@ -91,7 +91,7 @@ func _test_learn_rests_and_goes_on(tree: SceneTree) -> void:
 	var price: int = tile.price
 	var told: LearnEstimate = _school.estimate_learn(&"sword", 16, price, true)
 	_check(price > 3 and tile.paid and not panel.board.unrested and told.level == 16 and told.lessons == price and told.rests >= 2, "a level of %d lessons, more than the 精 at hand pays: %d rests reckoned" % [price, told.rests])
-	_check(panel.one_plate.time_text == RestLines.about(told.minutes), "the next level's time includes every rest along the way")
+	_check(panel.one_plate.time_text == "约 %d 游戏分钟" % told.minutes, "the next level's time includes every rest along the way")
 	var logged: int = _hud.log_lines().size()
 	_check(TestTeachPage.learn_level(panel, &"sword"), "「学一级 ◇%d」 pressed" % price)
 	_check(panel.progress.running() and _session.resting_for_training(), "two lessons, then it rests by itself")

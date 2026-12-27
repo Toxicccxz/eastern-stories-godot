@@ -59909,8 +59909,11 @@ msgstr "{head} · Предел упражнений — уровень «{basic}
 msgid "不耗时"
 msgstr "Сразу"
 
-msgid "约 {minutes} 分钟"
-msgstr "≈{minutes} мин"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "≈{minutes} мин"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "Около {minutes} игровых минут (с учётом отдыха)"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "Около {minutes} игровых минут (с учётом отдыха)"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "≈{minutes} мин в игре"

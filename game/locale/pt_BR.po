@@ -55240,8 +55240,11 @@ msgstr "{head} · Limite de treino conforme {basic}{:o}"
 msgid "不耗时"
 msgstr "Na hora"
 
-msgid "约 {minutes} 分钟"
-msgstr "~{minutes} min"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "~{minutes} min"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "Cerca de {minutes} minutos no jogo (incluindo as pausas para descanso)"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "Cerca de {minutes} minutos no jogo (incluindo as pausas para descanso)"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "~{minutes} min no jogo"

@@ -863,15 +863,6 @@ func _say_aside() -> void:
 	aside_text.text = said
 	aside_text.visible = not said.is_empty()
 	if tile_plates.visible:
-		# The mouse tooltip would cover the adjoining price. Use a spare line for the minutes
-		# when one is available. The pad's FocusTip already keeps the two plates clear.
-		for plate: TeachPlate in [one_plate, top_plate]:
-			plate.hint_on_paper = false
-			if not plate.visible or not plate.is_hovered() or plate.tooltip_text.is_empty() or InputDevices.shared().kind != InputDevices.Kind.KEYBOARD_MOUSE:
-				continue
-			if _asides.is_empty() and _below.is_empty() and _line_under_plates() and _tall(why_text, plate.tooltip_text) <= _aside_line():
-				plate.hint_on_paper = true
-				under.append(plate.tooltip_text)
 		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
 		var lines: String = "\n".join(under)
 		if why_text.text != lines:
@@ -916,7 +907,7 @@ func _fit_prices() -> void:
 	var pair: bool = one_plate.visible and top_plate.visible
 	if zone.size.x <= 0.0 or pair or (not wraps and _below.is_empty()):
 		# Give both prices and both times the same rows, even when one translation is long.
-		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.BRIEF]:
+		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.SMALL_TIME]:
 			var gap: float = tile_plates.get_theme_constant("h_separation")
 			var width: float = -gap
 			for plate: TeachPlate in [one_plate, top_plate]:

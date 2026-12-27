@@ -55346,8 +55346,11 @@ msgstr "{head} · Practice is capped by {basic}"
 msgid "不耗时"
 msgstr "Instant"
 
-msgid "约 {minutes} 分钟"
-msgstr "~{minutes} min"
+#~ msgid "约 {minutes} 分钟"
+#~ msgstr "~{minutes} min"
 
-msgid "约 {minutes} 游戏分钟（含歇息）"
-msgstr "About {minutes} in-game minutes (including rests)"
+#~ msgid "约 {minutes} 游戏分钟（含歇息）"
+#~ msgstr "About {minutes} in-game minutes (including rests)"
+
+msgid "约 {minutes} 游戏分钟"
+msgstr "~{minutes} game min"
