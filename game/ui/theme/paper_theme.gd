@@ -26,6 +26,8 @@ static func shared() -> PaperTheme:
 
 func _init() -> void:
 	set_color("font_color", "Label", UiPalette.INK)
+	# The tooltip keeps the game's dark wooden panel even over the paper.
+	set_color("font_color", &"TooltipLabel", UiPalette.BONE)
 	set_color("default_color", "RichTextLabel", UiPalette.INK)
 	_label(&"HeadingLabel", UiPalette.INK)
 	_label(&"MutedLabel", UiPalette.INK_SOFT)

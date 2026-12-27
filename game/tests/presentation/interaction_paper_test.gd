@@ -55,6 +55,7 @@ func _test_ink() -> void:
 	PaperTheme.undress(page)
 	check(gold.get_theme_color("font_color") == UiPalette.GOLD and not gold.has_meta(PaperTheme.INKED), "undressed: gold again")
 	var theme: PaperTheme = PaperTheme.shared()
+	check(theme.get_color("font_color", &"TooltipLabel") == UiPalette.BONE, "tooltips over the paper keep light lettering on dark wood")
 	check(theme.get_color("font_color", "Label") == UiPalette.INK and (theme.get_stylebox("pressed", &"RowButton") as BrushBox).tint == UiPalette.STROKE_INK and theme.get_color("font_color", &"RowButton") == UiPalette.INK and theme.get_color("font_pressed_color", &"RowButton") == UiPalette.LIGHT_TEXT, "the paper's theme: ink words; a chosen line light words on a stroke of ink")
 	page.free()
 

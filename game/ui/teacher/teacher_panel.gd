@@ -588,7 +588,7 @@ func _read() -> void:
 
 
 ## The two numbers over the tiles, as wide as the paper lets them be: the potential with its word,
-## or the number alone after its diamond (every price on the page is a number after that diamond);
+## or the number alone after its diamond (also used on the plate at the foot);
 ## the experience with its word, or with the shorter one.
 func _say_numbers() -> void:
 	if board == null:

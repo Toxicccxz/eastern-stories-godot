@@ -10,7 +10,7 @@ extends RefCounted
 ## stays on the page. 请教一级 leaves the focus on its tile with the run's lines up. Back to 查看
 ## the foot is the panel's own again; opened by itself (the suites call the service) it is a panel
 ## with its title and 离开. The hidden 交互 button, the only other way to that panel, never shows.
-## TEST-ONLY fixtures, marked where used: 实战经验 set directly; a run's rests settled at once
+## TEST-ONLY fixtures, marked where used: levels, potential and 实战经验 set directly; a run's rests settled at once
 ## (TestSettle).
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SCHOOL: StringName = &"snow.school_compound.schoolhall.master"
@@ -55,6 +55,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	if _check(_ui.panel.visible and _ui.panel.on_paper, "the page is up for what follows"):
 		await _test_opened(tree)
 		_test_time_told()
+		await _test_shortfall(tree)
 		await _test_pad(tree)
 		# Only the menu moves here. Keep the lessons instant to see the very frame they settle.
 		GameContent.catalog().pacing().feel = FeelDefinition.new().with_values({"menu_fade_ms": 120})
@@ -165,6 +166,26 @@ func _test_opened(tree: SceneTree) -> void:
 	_check(paper.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_NEVER and not bar.visible and bar.max_value <= bar.page + 1.0, "the page does not scroll and the paper keeps no bar for it: %d in %d" % [bar.max_value, bar.page])
 	# Pointed at, the plate shows on the tiles where it takes them.
 	_check(_ui.grid.tiles[&"sword"].preview and _ui.board.tile(&"sword").arranged == 3 and not _ui.board.tile(&"fonxansword").arranged > 0, "with the plate pointed at, the tiles show where it takes them")
+
+
+## TEST-ONLY: a disciple who has just learned 柳家拳 and spent the last point of potential.
+func _test_shortfall(tree: SceneTree) -> void:
+	var before: CharacterSkillState = _state.skills
+	var spent: int = _state.progression.potential_spent
+	_state.skills = before.copy()
+	_state.skills.set_raw_level(&"unarmed", 3)
+	_state.skills.set_raw_level(&"liuh-ken", 1)
+	_state.skills.map_skill(&"unarmed", &"liuh-ken")
+	_state.progression.potential_spent = _state.progression.potential
+	_ui._point(&"liuh-ken")
+	await _frames(tree, 4)
+	_check(_ui.one_plate.disabled and _ui.one_plate.cost_text == "花 1 潜能" and _ui.why_text.visible and _ui.why_text.text == "学到 2 级 · 潜能差 1", "a dark lesson says exactly how much is missing without hovering")
+	_check(_ui.top_plate.visible and not _ui.top_plate.disabled and _ui.top_plate.cost_text == "不花潜能" and _ui.aside_text.visible and _ui.aside_text.text.begins_with("自练约"), "practice stays available with its own cost and time")
+	_check_zone("lesson shortfall and practice time")
+	_state.skills = before
+	_state.progression.potential_spent = spent
+	_ui._point(&"")
+	await _frames(tree, 3)
 
 
 ## The pad on the paper: ↑ from the plate to the tiles; along a row; down to the art under a basic

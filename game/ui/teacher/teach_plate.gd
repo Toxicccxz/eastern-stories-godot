@@ -9,7 +9,7 @@ extends Button
 enum Cost { DIAMOND, BELOW, INLINE }
 
 const HEIGHT: float = 34.0
-const COST_HEIGHT: float = 24.0
+const COST_HEIGHT: float = 20.0
 const PAD: float = 14.0
 const GAP: float = 7.0
 const DIAMOND: float = 6.0
