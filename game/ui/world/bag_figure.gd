@@ -10,8 +10,8 @@ extends Container
 signal place_read(key: StringName)
 
 ## The hand's keys; an armour's place is its armor_type.
-const PRIMARY: StringName = &"#primary"
-const SECONDARY: StringName = &"#secondary"
+const PRIMARY: StringName = PlayerPortrait.PRIMARY
+const SECONDARY: StringName = PlayerPortrait.SECONDARY
 ## The places down the left and the right of the body, by key.
 const LEFT: Array[StringName] = [&"head", &"neck", &"cloth", &"armor", &"surcoat", &"waist", &"boots"]
 const RIGHT: Array[StringName] = [PRIMARY, SECONDARY, &"shield", &"wrists", &"finger", &"hands", &"feet"]
@@ -32,8 +32,7 @@ var burden_label: Label
 ## The rows' pictures (ItemIcons), shared with the list; null: the places show names' marks only.
 var icons: ItemIcons
 
-## PersonPortraits' id of the one carrying ("" none).
-var _wearer: String = ""
+var figure_art := PlayerPortrait.new()
 ## What is on, by place.
 var _worn: Dictionary[StringName, PlayerInventoryRowProjection] = {}
 ## The thing read (its place is ringed).
@@ -45,6 +44,7 @@ var _named: StringName = &""
 
 func _init() -> void:
 	name = "BagFigure"
+	add_child(figure_art)
 	heading = Label.new()
 	heading.name = "Heading"
 	heading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -157,11 +157,14 @@ static func place_of(row: PlayerInventoryRowProjection) -> StringName:
 ## Who carries (PersonPortraits' id), what they have on and what is read; `burden` inventory.c's
 ## 负重 in percent (below 0: none shown).
 func show_body(wearer: String, rows: Array[PlayerInventoryRowProjection], read: StringName, burden: int) -> void:
-	_wearer = wearer
+	var items: Dictionary[StringName, StringName] = {}
 	_worn.clear()
 	for row: PlayerInventoryRowProjection in rows:
 		if row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE:
-			_worn[place_of(row)] = row
+			var slot: StringName = place_of(row)
+			_worn[slot] = row
+			items[slot] = row.item_definition_id
+	figure_art.dress(wearer, items)
 	_read = read
 	_burden = burden
 	# TRANSLATORS: inventory.c's 负重: how much of the most the player can carry they carry, in percent.
@@ -244,15 +247,23 @@ func _arrange() -> void:
 		fit_child_in_rect(places[RIGHT[index]], Rect2(size.x - SIDE - cell, y, cell, cell))
 	var asked: Vector2 = burden_label.get_combined_minimum_size()
 	fit_child_in_rect(burden_label, Rect2(16.0, size.y - FOOT + floorf((FOOT - asked.y) * 0.5) - 2.0, asked.x, asked.y))
+	var area: Rect2 = _figure_room()
+	var scale_now: float = clampf(get_viewport().get_final_transform().get_scale().x, 0.5, 4.0)
+	var shown: Vector2 = PersonPortraits.fitted(PersonPortraits.FULL_SIZE, area.size * scale_now, scale_now)
+	fit_child_in_rect(figure_art, Rect2((area.get_center() - shown * 0.5).floor(), shown))
 	queue_redraw()
+
+
+func _figure_room() -> Rect2:
+	var edge: float = SIDE + places[LEFT[0]].size.x + 2.0
+	return Rect2(edge, HEAD + 2.0, size.x - edge * 2.0, size.y - HEAD - FOOT - 4.0)
 
 
 func _draw() -> void:
 	if size.x < 60.0 or size.y < 60.0:
 		return
 	BagCloth.draw_patch(self, Rect2(Vector2.ZERO, size))
-	var cell: float = places[LEFT[0]].size.x
-	var room := Rect2(SIDE + cell + 2.0, HEAD + 2.0, size.x - (SIDE + cell + 2.0) * 2.0, size.y - HEAD - FOOT - 4.0)
+	var room: Rect2 = _figure_room()
 	var middle: Vector2 = room.get_center()
 	# A thread from each place to the body: stitches, red where something is on.
 	for index: int in LEFT.size():
@@ -268,17 +279,11 @@ func _draw() -> void:
 				x += 7.0
 			if on:
 				draw_rect(Rect2(to - 2.0, y - 2.0, 4, 4), UiPalette.LACQUER)
-	# One's own picture, at whole multiples of its pixels.
-	var picture: Texture2D = null if _wearer.is_empty() else PersonPortraits.full(_wearer)
-	if picture != null:
-		var scale_now: float = minf(get_viewport().get_final_transform().get_scale().x, 4.0) if is_inside_tree() else 1.0
-		scale_now = maxf(scale_now, 0.5)
-		var shown: Vector2 = PersonPortraits.fitted(Vector2i(picture.get_size()), room.size * scale_now, scale_now)
-		var rect := Rect2((middle - shown * 0.5).floor(), shown)
-		# A pale moon behind, so that white cloth stands off the paper.
-		draw_circle(Vector2(middle.x, rect.position.y + shown.y * 0.36), minf(room.size.x * 0.5, shown.y * 0.34), Color(UiPalette.BAG_SELECTED, 0.55))
+	# A pale moon behind, so that white cloth stands off the paper.
+	if figure_art.texture != null:
+		var rect: Rect2 = figure_art.get_rect()
+		draw_circle(Vector2(middle.x, rect.position.y + rect.size.y * 0.36), minf(room.size.x * 0.5, rect.size.y * 0.34), Color(UiPalette.BAG_SELECTED, 0.55))
 		draw_rect(Rect2(rect.position.x - 6.0, rect.end.y - 4.0, rect.size.x + 12.0, 6.0), Color(UiPalette.WOOD_SIDE, 0.35))
-		draw_texture_rect(picture, rect, false)
 	# The steelyard along the foot: the load is where its weight hangs.
 	draw_rect(Rect2(12.0, size.y - FOOT - 2.0, size.x - 24.0, 1), Color(UiPalette.BAG_INK, 0.35))
 	if _burden < 0:
