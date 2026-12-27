@@ -55048,8 +55048,8 @@ msgstr "{left} left"
 msgid "约{time}"
 msgstr "About {time}"
 
-msgid "潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。"
-msgstr "Potential is what you spend to learn arts: each plaque says how much a level of lessons costs. You earn it from spars and errands."
+#~ msgid "潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。"
+#~ msgstr "Potential is what you spend to learn arts: each plaque says how much a level of lessons costs. You earn it from spars and errands."
 
 msgid "实战经验决定功夫能学多高：每一级都要够数才教。打过的架越多，它越高。"
 msgstr "Combat Experience decides how high an art can be learned: each level is taught only once you have enough. The more fights you've fought, the higher it is."
@@ -55057,8 +55057,8 @@ msgstr "Combat Experience decides how high an art can be learned: each level is 
 msgid "请师父安排"
 msgstr "Let Shifu Decide"
 
-msgid "学一级"
-msgstr "Learn +1"
+#~ msgid "学一级"
+#~ msgstr "Learn +1"
 
 msgid "「{line}」"
 msgstr "\"{line}\""
@@ -55082,8 +55082,8 @@ msgctxt "plate"
 msgid "练到 {level} 级"
 msgstr "Practice to {level}"
 
-msgid "不花潜能 · 约{time}"
-msgstr "Free · about {time}"
+#~ msgid "不花潜能 · 约{time}"
+#~ msgstr "Free · about {time}"
 
 msgid "不花潜能"
 msgstr "Free"
@@ -55091,11 +55091,11 @@ msgstr "Free"
 msgid "潜能差 {short}"
 msgstr "Short by {short}"
 
-msgid "入了门就靠练：不花潜能"
-msgstr "Then practice: free"
+#~ msgid "入了门就靠练：不花潜能"
+#~ msgstr "Then practice: free"
 
-msgid "往后靠练"
-msgstr "Then practice"
+#~ msgid "往后靠练"
+#~ msgstr "Then practice"
 
 msgid "学到 {level} 级"
 msgstr "Learn to {level}"
@@ -55148,8 +55148,8 @@ msgstr "You can't learn beyond the one teaching you, and Combat Experience limit
 #~ msgid "请教、练习、打坐、冥思、修行都是一口气做下去的：精、气、神不够了就自己歇一歇，回满了接着练。请教照牌子上写的学一级，或者一直学到眼下的头；练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
 #~ msgstr "Learn, Practice, Meditate, Contemplate and Cultivate are all done in one go: when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you take one level as the plaque says, or keep going to the top for now; for Practice, you first choose the level to reach; for Meditate, Contemplate and Cultivate, how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Whenever you stop, you're told why."
 
-msgid "一格是一门功夫。按「请师父安排」，师父把眼下能教的都教到头；想自己挑，指着一格按「学一级」。上了锁的，指一下看差什么。"
-msgstr "Each tile is one art. Press \"Let Shifu Decide\" and your Shifu teaches you everything that can be taught for now; to choose for yourself, point at a tile and use its \"Learn +1\" plaque. Point at a locked one to see what is missing."
+#~ msgid "一格是一门功夫。按「请师父安排」，师父把眼下能教的都教到头；想自己挑，指着一格按「学一级」。上了锁的，指一下看差什么。"
+#~ msgstr "Each tile is one art. Press \"Let Shifu Decide\" and your Shifu teaches you everything that can be taught for now; to choose for yourself, point at a tile and use its \"Learn +1\" plaque. Point at a locked one to see what is missing."
 
 msgid "只教{family}弟子"
 msgstr "{family} only"
@@ -55321,3 +55321,33 @@ msgstr "Once you've learned Basic Neigong and applied a special neigong to it, y
 
 msgid "学会绝招　{perform}"
 msgstr "Special Move Learned  {perform}"
+
+msgid "选一门功夫，再选学到几级。牌上写的是这次总共要花的潜能。自己练不花潜能。想一次学多门，按「请师父安排」。"
+msgstr "Choose an art, then a target level. Each plaque shows the total Potential cost. Practicing on your own costs no Potential. To learn several arts at once, press \"Let Shifu Decide\"."
+
+msgid "先学到 1 级才能自练，自练不花潜能。"
+msgstr "Free practice from Lv. 1"
+
+msgid "{head} · 实战经验够学到 {level} 级"
+msgstr "{head} · Combat Exp. allows Lv. {level}"
+
+msgid "{head} · 这次能学到 {level} 级"
+msgstr "{head} · up to Lv. {level} now"
+
+msgid "学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。"
+msgstr "Learning arts costs Potential. Each plaque shows the total cost. Earn Potential by sparring and running errands."
+
+#~ msgid "自练约{time}"
+#~ msgstr "Practice takes about {time}"
+
+msgid "{head} · 自练最高与{basic}同级"
+msgstr "{head} · Practice is capped by {basic}"
+
+msgid "不耗时"
+msgstr "Instant"
+
+msgid "约 {minutes} 分钟"
+msgstr "~{minutes} min"
+
+msgid "约 {minutes} 游戏分钟（含歇息）"
+msgstr "About {minutes} in-game minutes (including rests)"

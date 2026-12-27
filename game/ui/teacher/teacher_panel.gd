@@ -68,7 +68,7 @@ var _asides: Array[String] = []
 ## What is said of the pointed tile's plates and found no room on the paper (its tile's hover).
 var _unsaid: String = ""
 ## What else is to be said of the pointed tile's plates, on the reason's lines under them: why
-## 「学一级」 is dark beside a lit practice plate, why practice raises nothing beside a dark lesson.
+## a lesson is dark beside a lit practice plate, why practice raises nothing beside a dark lesson.
 var _below: String = ""
 ## Why the pointed lock is one, where its own plate opens it (打坐): its name's line says so while
 ## that fits the paper, else it goes under the plate before `_note`, what keeps the plate short of
@@ -341,6 +341,7 @@ func _ready() -> void:
 	name_text = _line("Pointed")
 	tile_plates = HFlowContainer.new()
 	tile_plates.name = "TilePlates"
+	tile_plates.set_meta(FocusTip.KEEP_CLEAR, true)
 	tile_plates.set_meta(&"own_separation", true)
 	tile_plates.add_theme_constant_override("h_separation", 8)
 	tile_plates.add_theme_constant_override("v_separation", 2)
@@ -393,13 +394,11 @@ func _ready() -> void:
 func _present() -> void:
 	_title.text = _contact.npc.definition().short_name()
 	# TRANSLATORS: 请教 page, the hover of the potential over the tiles.
-	potential_text.tooltip_text = tr("潜能是学功夫花的：请教一级花多少，牌子上写着。切磋、办差都能得。")
+	potential_text.tooltip_text = tr("学功夫要花潜能，牌上写的是本次总花费。切磋、办差都能得潜能。")
 	# TRANSLATORS: 请教 page, the hover of 实战经验 over the tiles.
 	experience_text.tooltip_text = tr("实战经验决定功夫能学多高：每一级都要够数才教。打过的架越多，它越高。")
 	# TRANSLATORS: 请教 page, the big plate at the foot: the master arranges lessons and practice for every skill he teaches, as far as each goes now.
 	big_plate.word = tr("请师父安排")
-	# TRANSLATORS: 请教 page, a plate of the skill pointed at: lessons for one whole level.
-	one_plate.word = tr("学一级")
 	var family: FamilyDefinition = GameContent.catalog().family(_contact.teaching().family_id) if _contact.teaching() != null else null
 	ask_label.text = "" if family == null or family.training_ask.is_empty() else ShownText.of(tr("「{line}」").format({"line": tr(family.training_ask)}))
 
@@ -584,13 +583,13 @@ func _read() -> void:
 	grid.pick(picked)
 	grid.show_rises(_rises)
 	_say_numbers()
-	big_plate.price = board.plate_price()
+	big_plate.show_cost(board.plate_price(), board.plate_acts())
 	_say_after()
 	_show_zone()
 
 
 ## The two numbers over the tiles, as wide as the paper lets them be: the potential with its word,
-## or the number alone after its diamond (every price on the page is a number after that diamond);
+## or the number alone after its diamond (also used on the plate at the foot);
 ## the experience with its word, or with the shorter one.
 func _say_numbers() -> void:
 	if board == null:
@@ -672,9 +671,22 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	# TRANSLATORS: 请教 page, under the tiles for the skill pointed at: its name and level.
 	var head: String = tr("{skill} {level} 级").format({"skill": skill, "level": shown.level})
 	_heads = [ShownText.of(head)]
-	if shown.top > shown.level and not shown.opens:
-		# TRANSLATORS: 请教 page, after the pointed skill's name and level: how high it can go now.
-		_heads.push_front(ShownText.of(tr("{head} · 眼下最高 {level} 级").format({"head": head, "level": shown.top})))
+	# A teacher's ceiling may exceed what this visit buys. Practice has its own limit.
+	var far: LearnEstimate = board.to_top(shown) if not shown.opens else null
+	var target: int = shown.top if far == null else far.level
+	if shown.offer != null and shown.bound.is_empty():
+		var basic: SkillDefinition = GameContent.catalog().skill(shown.offer.use_id)
+		# TRANSLATORS: Practice can only raise this art to the level of its active basic skill.
+		_heads.push_front(ShownText.of(tr("{head} · 自练最高与{basic}同级").format({"head": head, "basic": tr(basic.display_name)})))
+	elif shown.paid and not shown.opens and not shown.practised and target > shown.level:
+		var title: String = tr("{head} · 眼下最高 {level} 级")
+		if target < shown.top:
+			# TRANSLATORS: This visit's lessons stop short of the teacher's limit (budget, no rests…).
+			title = tr("{head} · 这次能学到 {level} 级")
+		elif shown.quote != null and shown.quote.bound == LearnQuote.Bound.EXPERIENCE and shown.quote.ceiling == target:
+			# TRANSLATORS: The current combat experience caps lessons at this level.
+			title = tr("{head} · 实战经验够学到 {level} 级")
+		_heads.push_front(ShownText.of(title.format({"head": head, "level": target})))
 	name_text.text = _heads[0]
 	_asides.clear()
 	_below = ""
@@ -683,26 +695,21 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	match shown.mark:
 		TeachBoard.Mark.RISES, TeachBoard.Mark.SHORT:
 			tile_plates.show()
-			# 「学一级」 wherever a lesson is to be had: a whole level for potential (dark where the
-			# potential does not pay it).
+			# Both buttons name the resulting level. Each price is the total from here.
 			one_plate.visible = shown.lesson
-			one_plate.price = shown.price
+			one_plate.word = tr("学到 {level} 级").format({"level": shown.level + 1})
+			one_plate.show_cost(shown.price, false, board.lesson_minutes(shown))
 			top_plate.hide()
 			if shown.offer != null:
 				# A school's art that practice raises: the plate that costs no potential.
 				top_plate.show()
-				top_plate.price = 0
+				top_plate.show_cost(0, true, shown.minutes if shown.offer.conjuring == null else -1)
 				top_plate.word = PracticeLines.plate(shown.offer)
-				if shown.minutes > 0:
-					# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential; about {time} (五个时辰 …) of game time.
-					_asides.append(tr("不花潜能 · 约{time}").format({"time": RestLines.duration(shown.minutes)}))
-				# TRANSLATORS: 请教 page, beside the practice plate: practice costs no potential.
-				_asides.append(tr("不花潜能"))
 				# What stops the practice before its basic skill does, where something does.
 				var under: PackedStringArray = [] if shown.bound.is_empty() else [shown.bound]
 				if shown.lesson and not shown.paid:
 					# The lesson beside it is dark: why, on a line under the two plates, after the
-					# dark plate's own word (「学一级 · 潜能差 4」).
+					# dark plate's own word.
 					var why: String = shown.lesson_why if not shown.lesson_why.is_empty() else tr("潜能差 {short}").format({"short": shown.short})
 					under.append(ShownText.of(one_plate.word + tr(" · ") + why))
 				_below = "\n".join(under)
@@ -717,18 +724,13 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 				if not shown.no_practice.is_empty():
 					_asides.append(shown.no_practice)
 			else:
-				var far: LearnEstimate = board.to_top(shown)
-				var further: bool = shown.top > shown.level + 1 and (far == null or far.level > shown.level + 1)
-				top_plate.visible = further
+				top_plate.visible = target > shown.level + 1
 				if shown.opens:
-					# TRANSLATORS: 请教 page, beside 「学一级」 of a school's art not learned yet: after this first level it rises by practice, which costs no potential.
-					_asides.append(tr("入了门就靠练：不花潜能"))
-					# TRANSLATORS: the same with less room: after this first level, by practice.
-					_asides.append(tr("往后靠练"))
-				if further:
-					top_plate.price = 0 if far == null else far.lessons
-					# TRANSLATORS: 请教 page, a plate of the skill pointed at: lessons up to level {level}, as far as it goes and the potential pays.
-					top_plate.word = tr("学到 {level} 级").format({"level": shown.top if far == null else far.level})
+					# TRANSLATORS: The first level of an art with its own practice must be taught.
+					_asides.append(tr("先学到 1 级才能自练，自练不花潜能。"))
+				if top_plate.visible:
+					top_plate.show_cost(0 if far == null else far.lessons, false, -1 if far == null else far.minutes)
+					top_plate.word = tr("学到 {level} 级").format({"level": target})
 			# The thing to do first (vermilion, and where A lands): practice where it raises the skill
 			# for no potential, else the lesson.
 			top_plate.main = shown.offer != null
@@ -758,6 +760,7 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 	_enable_plates()
 	for index: int in _asides.size():
 		_asides[index] = ShownText.of(_asides[index])
+	_fit_prices()
 	_say_head()
 	_say_aside()
 
@@ -766,9 +769,13 @@ func _show_tile(shown: TeachBoard.Tile) -> void:
 ## first.
 func _show_sit(shown: TeachBoard.Tile, main: bool) -> void:
 	top_plate.show()
-	top_plate.price = 0
 	top_plate.main = main
 	top_plate.word = CultivationLines.plate(shown.sit_kind, shown.sit.maximum)
+	if one_plate.visible:
+		# A lesson alongside it has its own duration. Keep both times under their targets.
+		top_plate.show_cost(0, true, shown.sit.minutes)
+		return
+	top_plate.show_cost(0)
 	var time: String = RestLines.about(shown.sit.minutes)
 	if not time.is_empty():
 		_asides.append(time)
@@ -856,6 +863,15 @@ func _say_aside() -> void:
 	aside_text.text = said
 	aside_text.visible = not said.is_empty()
 	if tile_plates.visible:
+		# The mouse tooltip would cover the adjoining price. Use a spare line for the minutes
+		# when one is available. The pad's FocusTip already keeps the two plates clear.
+		for plate: TeachPlate in [one_plate, top_plate]:
+			plate.hint_on_paper = false
+			if not plate.visible or not plate.is_hovered() or plate.tooltip_text.is_empty() or InputDevices.shared().kind != InputDevices.Kind.KEYBOARD_MOUSE:
+				continue
+			if _asides.is_empty() and _below.is_empty() and _line_under_plates() and _tall(why_text, plate.tooltip_text) <= _aside_line():
+				plate.hint_on_paper = true
+				under.append(plate.tooltip_text)
 		# (Beside plates the reason's lines hold nothing else: a tile shows its plates or its why.)
 		var lines: String = "\n".join(under)
 		if why_text.text != lines:
@@ -892,18 +908,48 @@ func _aside_wants_line() -> bool:
 	return beside != _asides[0] and (beside.is_empty() or _aside_wide(_asides[0]) <= zone.size.x)
 
 
+## Leave space for a wrapped explanation or a second reason, e.g. why neither action works.
+func _fit_prices() -> void:
+	if not tile_plates.visible:
+		return
+	var wraps: bool = not _asides.is_empty() and _aside_wide(_asides[0]) > zone.size.x
+	var pair: bool = one_plate.visible and top_plate.visible
+	if zone.size.x <= 0.0 or pair or (not wraps and _below.is_empty()):
+		# Give both prices and both times the same rows, even when one translation is long.
+		for mode: TeachPlate.Cost in [TeachPlate.Cost.BELOW, TeachPlate.Cost.BRIEF]:
+			var gap: float = tile_plates.get_theme_constant("h_separation")
+			var width: float = -gap
+			for plate: TeachPlate in [one_plate, top_plate]:
+				if plate.visible:
+					width += plate.wanted(mode).x + gap
+			if zone.size.x <= 0.0 or width <= zone.size.x:
+				one_plate.layout = mode
+				top_plate.layout = mode
+				return
+	for plate: TeachPlate in [one_plate, top_plate]:
+		if not plate.visible:
+			continue
+		if plate.wanted(TeachPlate.Cost.INLINE).x <= zone.size.x:
+			plate.layout = TeachPlate.Cost.INLINE
+		else:
+			plate.layout = TeachPlate.Cost.DIAMOND
+
+
 ## How tall a tile's plates stand at the zone's width: side by side, or one over the other where
 ## they are too wide for that.
 func _plates_tall() -> float:
 	var gap: float = tile_plates.get_theme_constant("h_separation")
 	var wide: float = -gap
 	var count: int = 0
+	var height: float = 0.0
 	for plate: TeachPlate in [one_plate, top_plate]:
 		if plate.visible:
-			wide += plate.wanted().x + gap
+			var wanted: Vector2 = plate.wanted()
+			wide += wanted.x + gap
+			height = maxf(height, wanted.y)
 			count += 1
 	var rows: int = mini(count, 2 if zone.size.x > 0.0 and wide > zone.size.x else 1)
-	return rows * TeachPlate.HEIGHT + maxi(rows - 1, 0) * tile_plates.get_theme_constant("v_separation")
+	return rows * height + maxi(rows - 1, 0) * tile_plates.get_theme_constant("v_separation")
 
 
 ## A line under a tile's plates still stands on the paper, `before` lines standing there already.
@@ -922,6 +968,7 @@ func _line_under_plates(before: int = 0) -> bool:
 func _fit_zone() -> void:
 	_say_numbers()
 	_say_after()
+	_fit_prices()
 	_say_head()
 	_say_aside()
 	_clip_why()
@@ -1210,7 +1257,7 @@ func _arrange() -> void:
 	_begin(run, tr("照%s的安排练功") % tr(_contact.display_name()), &"")
 
 
-## 「学一级」: lessons in the skill pointed at for one whole level.
+## Lessons in the skill pointed at for one whole level.
 func _learn_level() -> void:
 	if not _may_start():
 		return
@@ -1264,7 +1311,7 @@ func _learn(shown: TeachBoard.Tile, target: int, budget: int) -> void:
 	# The plate names its level and its price: the run goes there over the levels between.
 	run.training.through = true
 	run.watcher = _contact
-	# TRANSLATORS: 请教 page, the band over the world while lessons asked with the plates 「学一级」 or 「学到 N 级」 are under way: %s the skill learned.
+	# TRANSLATORS: 请教 page, the band over the world while lessons are under way: %s the skill learned.
 	_begin(run, tr("学「%s」") % tr(shown.skill.display_name), shown.skill_id)
 
 

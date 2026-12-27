@@ -73,7 +73,7 @@ func _test_student(tree: SceneTree, level: int, wits: int, experience: int, crow
 		_check(silent and _page.why_text.visible and _page.why_text.text.contains(str(experience)), "%s: no lesson, no plate, and why (%s)" % [who, "" if tile == null else tile.why])
 		return
 	var price: int = tile.price
-	_check(price > 0 and _page.one_plate.visible and _page.one_plate.price == price, "%s: 「学一级」 with its price %d" % [who, price])
+	_check(price > 0 and _page.one_plate.visible and _page.one_plate.word == "学到 %d 级" % (level + 1) and _page.one_plate.price == price and _page.one_plate.cost_text == "花 %d 潜能" % price, "%s: next level and total price %d" % [who, price])
 	if price > 1:
 		# A point short: dark, and by how much.
 		_dress(level, wits, experience, crowded, price - 1)
@@ -105,6 +105,7 @@ func _test_student(tree: SceneTree, level: int, wits: int, experience: int, crow
 	var told: int = _page.top_plate.price
 	var named: int = far.level
 	var bound: int = tile.top
+	_check(_page.top_plate.cost_text == "花 %d 潜能" % told, "%s: the full run's price in potential" % who)
 	_check(told == far.lessons and told <= PURSE and named > level + 1 and named <= tile.top and _page.top_plate.word == "学到 %d 级" % named, "%s: 「%s ◇%d」 within the purse and the bound %d" % [who, _page.top_plate.word, told, tile.top])
 	if not _check(TestTeachPage.to_top(_page, SKILL) and await TestTeachPage.wait(tree, _page), "%s: 「学到 N 级」 pressed" % who):
 		return

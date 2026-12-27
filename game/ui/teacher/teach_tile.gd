@@ -106,9 +106,12 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## (A reason the page had to cut is said whole here: TeacherPanel._clip_why().)
+## Show the whole reason cut by TeacherPanel._clip_why(). Godot asks even when nothing was
+## cut. A hidden control suppresses the popup, as in BattleHudPaint.hover_of().
 func _make_custom_tooltip(for_text: String) -> Object:
-	return FocusTip.hover(for_text, self)
+	var tip: Label = FocusTip.hover(for_text, self)
+	tip.visible = not for_text.strip_edges().is_empty()
+	return tip
 
 
 func _draw() -> void:
