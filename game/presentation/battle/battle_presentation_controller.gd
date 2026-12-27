@@ -137,7 +137,9 @@ var _opening_pending: bool = false
 var _shade_tween: Tween
 var _last_beat: Array = []
 ## How many waiting lines line_aside() looks through.
-const LOOKS_AHEAD: int = 14
+const LOOKS_AHEAD: int = 30
+## How much of the time a line had to wait for its two is made up for by those after it, in a crowd (seconds).
+const MADE_UP: float = 0.3
 var _paused_for: BattleNarrationLine = null
 var _earned_told: bool = false
 var _round_was_running: bool = false
@@ -356,7 +358,7 @@ func _tell_lines(delta: float) -> void:
 				_show_line(aside, true)
 				_line_wait = maxf(_line_wait, 0.0) + spacing
 				continue
-			_line_wait = maxf(_line_wait, 0.0 if next.tag == CombatMoveTags.HEAVY else -spacing)
+			_line_wait = made_up(_line_wait, spacing, next.tag == CombatMoveTags.HEAVY, scene_show.crowded())
 			break
 		# 战斗绝招: a special that strikes opens with a held moment — its name written, the one
 		# who opens it gathering in its school's light — before its first line is told.
@@ -395,6 +397,13 @@ func _tell_lines(delta: float) -> void:
 			_present_participants()
 		else:
 			_settle_when_landed()
+
+
+## 打斗动作: how long after a line that has to wait (`heavy`: a 重's blow, which has its windup first) the next
+## is due (below 0: that much of the wait is made up for). Two alone keep their beat; in a crowd the lines
+## behind catch up, or each wait would put the whole round back.
+static func made_up(wait: float, spacing: float, heavy: bool, crowded: bool) -> float:
+	return maxf(wait, 0.0 if heavy else -maxf(spacing, MADE_UP) if crowded else -spacing)
 
 
 ## 打斗动作: while the line at the head waits for its two to be done with each other, the first one behind it

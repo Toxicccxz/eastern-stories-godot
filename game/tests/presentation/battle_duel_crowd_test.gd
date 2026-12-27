@@ -33,6 +33,7 @@ var _show: BattleSceneShow
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_data()
 	_told_aside()
+	_made_up()
 	_setup(tree)
 	await tree.process_frame
 	_brief()
@@ -96,6 +97,21 @@ func _told_aside() -> void:
 	check(_aside([first, after], free) == after and _aside([first, after], held) == null, "what is said after a blow: unless that waits too")
 	check(_aside([first, BattleNarrationLine.new("x").with_art(THIRD, &"cast/netherbolt", FOURTH), _blow(&"fifth", FOURTH)], free) == null, "not before the spell at the same one")
 	check(BattlePresentationController.line_aside([first, theirs] as Array[BattleNarrationLine], ME, first, free) == null, "nor past the line a choice stands on")
+
+
+## What a wait at the head cost is made up for in a crowd, never between two alone or before a 重.
+func _made_up() -> void:
+	var due := func(heavy: bool, crowded: bool) -> float: return BattlePresentationController.made_up(-0.9, 0.05, heavy, crowded)
+	check(is_equal_approx(due.call(false, true), -BattlePresentationController.MADE_UP), "a crowd: the lines after a wait catch up (%.2f)" % due.call(false, true))
+	check(is_equal_approx(due.call(false, false), -0.05), "two alone: they keep their beat (%.2f)" % due.call(false, false))
+	check(is_zero_approx(due.call(true, true)) and is_zero_approx(due.call(true, false)), "a 重 has its whole windup")
+	check(is_equal_approx(BattlePresentationController.made_up(0.2, 0.05, false, true), 0.2), "nothing is made up before it was waited")
+	# A round of nine: the last two's blow is told however many of the others' wait before it.
+	var many: Array[BattleNarrationLine] = []
+	for index: int in 24:
+		many.append(_blow(ME, YOU))
+	many.append(_blow(THIRD, FOURTH))
+	check(_aside(many, func(_line: BattleNarrationLine) -> bool: return false) == many.back(), "another two's blow is found at the end of a full round")
 
 
 func _aside(lines: Array[BattleNarrationLine], held: Callable) -> BattleNarrationLine:

@@ -325,6 +325,11 @@ func _in_take(id: StringName) -> bool:
 	return false
 
 
+## Whether more than two are in the fight (blows of different ones are told at once).
+func crowded() -> bool:
+	return not _duel
+
+
 ## Whether an exchange is on now.
 func exchanging() -> bool:
 	return not _takes.is_empty()
