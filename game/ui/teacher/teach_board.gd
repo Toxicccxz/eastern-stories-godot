@@ -59,6 +59,10 @@ class Tile:
 	var minutes: int = 0
 	var bound: String = ""
 	var no_practice: String = ""
+	## What blocks this skill now (never a future limit on a lesson still on offer): the other
+	## skill to learn, or the basic skill that governs the needed 打坐 or 冥思.
+	var prerequisite: StringName = &""
+	var needs_sitting: bool = false
 	## 打坐 (冥思) beside him towards the maximum 内力 (法力) that opens what holds it: what it comes to
 	## (null: none to be had now), which of the two, and what keeps it short of that ("" nothing).
 	var sit: CultivationEstimate
@@ -124,7 +128,7 @@ const WAY_APPRENTICE: String = "想学就先拜师：见这个窗口的「拜师
 const WHY_NO_POTENTIAL: String = "潜能用完了"
 
 # TRANSLATORS: 请教 page, what to do next: {skill} on this page is locked for want of 内力; pointing at its tile shows the plate {plate} (打坐到 50: write it as that plate is translated).
-const NEXT_SIT: String = "指一下「{skill}」：在这儿{plate}"
+const NEXT_SIT: String = "选中「{skill}」后可{plate}"
 # TRANSLATORS: 请教 page, after a run that opened a lock: {skill} can be learned now.
 const OPENED: String = "{skill}开了锁"
 # TRANSLATORS: the same with several: {count} skills (a number) can be learned now.
@@ -139,23 +143,19 @@ const PLATE_ONE: String = "{skill}学到 {level} 级"
 # TRANSLATORS: 请教 page, with no skill pointed at: {count} skills are locked, all for the one reason {why} (内力上限到 50 再教 …).
 const LOCKS_WHY: String = "{count}门上了锁：{why}"
 # TRANSLATORS: the same when their reasons differ: pointing at one says why.
-const LOCKS: String = "{count}门上了锁（指一下看为什么）"
+const LOCKS: String = "{count}门暂不能学（选中查看原因）"
 # TRANSLATORS: 请教 page, with no skill pointed at and nothing for the big plate to do: no potential pays a whole level; the cheapest is {short} short.
 const PLATE_SHORT: String = "潜能不够再学一整级（最少还差 {short}）"
 # TRANSLATORS: 请教 page, with no skill pointed at and nothing for the big plate to do: everything is as high as it goes for now.
-const PLATE_DONE: String = "眼下都学到头了（指一格看为什么）"
+const PLATE_DONE: String = "眼下都学到头了（选中功法查看原因）"
 # TRANSLATORS: 请教 page, with no skill pointed at and nothing for the big plate to do, while one skill it never arranges ({skill}: 读书识字 …) can still be learned from its own tile.
-const PLATE_OUTSIDE_ONE: String = "眼下只有{skill}还能学：它不在安排里，指它那一格"
+const PLATE_OUTSIDE_ONE: String = "眼下只有{skill}还能学，需单独选中请教"
 # TRANSLATORS: the same with several such skills ({count}: a number).
-const PLATE_OUTSIDE: String = "眼下还能学的{count}门不在安排里：指一格来学"
-# TRANSLATORS: 请教 page, beside the big plate: {left} potential left after it, about {time} (三个半时辰 …) of game time.
-const PLATE_AFTER: String = "余 {left} · 约{time}"
-# TRANSLATORS: the same when it takes no time worth telling.
+const PLATE_OUTSIDE: String = "眼下还能学的{count}门需单独选中请教"
+# TRANSLATORS: 请教 page, beside the big plate: {left} potential left after the whole arrangement.
+const PLATE_AFTER: String = "安排后余 {left} 潜能"
+# TRANSLATORS: the same where space is tight.
 const PLATE_LEFT: String = "余 {left}"
-# TRANSLATORS: the same with no room for the potential left: about {time}.
-const PLATE_TIME: String = "约{time}"
-# TRANSLATORS: 请教 page, with no skill pointed at: what the big plate does ({line}: 七门各学到 3 级 …) and about how long it takes ({time}: 三个半时辰 …), where there is no room for the time beside the plate.
-const PLATE_LINE_TIME: String = "{line} · 约{time}"
 
 ## The teacher's name, the potential at hand and the 实战经验.
 var teacher_name: String = ""
@@ -185,9 +185,11 @@ var _teacher: TeacherService
 var _by_id: Dictionary[StringName, Tile] = {}
 var _chart: MartialChart
 var _away: Array[StringName] = []
+var _steps: Dictionary[StringName, MartialSteps.Step] = {}
 var _ways: Dictionary[StringName, String] = {}
 var _tops: Dictionary[StringName, LearnEstimate] = {}
 var _next_levels: Dictionary[StringName, LearnEstimate] = {}
+var _after_entry: Dictionary[StringName, PracticeOffer] = {}
 var _next: String = ""
 var _next_told: bool = false
 ## 练习, 打坐 and 冥思 as they stand beside him, each asked once: several locks ask for the same.
@@ -255,6 +257,124 @@ static func blank(skill: SkillDefinition) -> Tile:
 
 func tile(skill_id: StringName) -> Tile:
 	return _by_id.get(skill_id)
+
+
+## A current prerequisite takes precedence over the pair in the chart. Never send the player to
+## a skill this teacher does not show, or back to the selected skill itself.
+func requires_other(shown: Tile) -> bool:
+	return shown != null and not shown.prerequisite.is_empty() and not related(shown).is_empty()
+
+
+func related(shown: Tile) -> StringName:
+	if shown == null or refused:
+		return &""
+	if not shown.prerequisite.is_empty():
+		# Follow the same next step as way(): e.g. once 基本内功 is learned, 打坐 may be
+		# waiting for an 内功心法. Keep the direct link when the step is not on this page.
+		if shown.sit == null:
+			var step: MartialSteps.Step = _step_for(shown)
+			var entry: MartialChart.Entry = null if step == null else _chart.entry(step.key)
+			if entry != null and entry.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] and entry.id != shown.skill_id and _by_id.has(entry.id):
+				return entry.id
+		return shown.prerequisite if shown.prerequisite != shown.skill_id and _by_id.has(shown.prerequisite) else &""
+	if shown.art:
+		var use_id: StringName = _practice_through(shown)
+		if not use_id.is_empty():
+			return use_id if use_id != shown.skill_id and _by_id.has(use_id) else &""
+		for candidate: StringName in shown.skill.valid_enabled_uses():
+			if candidate != shown.skill_id and _by_id.has(candidate):
+				return candidate
+		return &""
+	# Prefer the art in this branch. A second use (such as 招架) can have an art elsewhere.
+	for column: Column in columns:
+		if column.basic == shown and column.art != null:
+			return column.art.skill_id
+	for other: Tile in tiles:
+		if other.art and other.skill.can_enable_for(shown.skill_id):
+			return other.skill_id
+	return &""
+
+
+## The actual use can differ from the first one in the chart when several are enabled.
+func _practice_through(shown: Tile) -> StringName:
+	if shown.offer != null:
+		return shown.offer.use_id
+	if shown.practised:
+		return _offers.bar(shown.skill_id).through
+	var after: PracticeOffer = _entry_practice(shown)
+	return &"" if after == null else after.use_id
+
+
+## Look past the very first lesson on a stand-in only. Learning need not enable the art (another
+## may already occupy its use), and a weapon, a rule or running out of water may limit practice.
+func _entry_practice(shown: Tile) -> PracticeOffer:
+	if not shown.opens or not shown.paid or shown.price <= 0 or plan == null:
+		return null
+	var id: StringName = shown.skill_id
+	if not _after_entry.has(id):
+		_after_entry[id] = null
+		var trial: LessonTrial = _teacher.lesson_trial()
+		if trial != null:
+			var state: CharacterState = _teacher.map.player_runtime().state
+			var first: LearnEstimate = LearnEstimate.by_trial(state, trial, id, 1, shown.price, GameContent.catalog().pacing(), true)
+			_next_levels[id] = first
+			if first.level == 1:
+				if trial.ledger != null:
+					trial.ledger.put_on(trial.student)
+				_after_entry[id] = plan.offer(trial.student, id)
+	return _after_entry[id]
+
+
+## What the other skill has to do with this one. Keep the way back when the player followed
+## a prerequisite across branches. The current offer's own heading already names its basic skill.
+func relation_line(shown: Tile, back: StringName = &"") -> String:
+	if shown == null or refused:
+		return ""
+	var origin: Tile = tile(back)
+	if origin != null and not origin.prerequisite.is_empty() and related(origin) == shown.skill_id:
+		return _fill("回到{skill}查看修炼条件。", {"skill": _t(origin.skill.display_name)})
+	if shown.needs_sitting and shown.sit == null:
+		var arts: PlayerMartialArts = _teacher.map.session.martial_arts()
+		if shown.sit_kind == TrainingRun.Kind.EXERCISE and _teacher.map.player_runtime().state.skills.raw_level(SkillIds.FORCE) == 0:
+			return _t(PlayerMartialArts.EXERCISE_NEEDS_FORCE)
+		return arts.cultivation_hint(shown.prerequisite)
+	if not shown.prerequisite.is_empty() or shown.offer != null:
+		return ""
+	var other: Tile = tile(related(shown))
+	if not shown.art and origin != null and origin.art and origin.skill.can_enable_for(shown.skill_id):
+		other = origin
+	if other == null:
+		return ""
+	if shown.art:
+		return _practice_line(shown, other)
+	var art: String = _t(other.skill.display_name)
+	if (other.opens or other.practised) and other.skill.valid_enabled_uses().size() == 1:
+		return _fill("{art}自练时，等级不能超过{basic}。", {"art": art, "basic": _t(shown.skill.display_name)})
+	if SkillUseIds.KINDS.has(shown.skill_id):
+		return _fill("{art}可激发为{use}。", {"art": art, "use": _t(SkillUseIds.KINDS[shown.skill_id])})
+	return ""
+
+
+func _practice_line(shown: Tile, basic: Tile) -> String:
+	var use_name: String = _t(basic.skill.display_name)
+	var after: PracticeOffer = _entry_practice(shown)
+	if after != null and after.conjuring == null:
+		# TRANSLATORS: Training after the first lesson. {level} is the basic skill's level, {cap} the reachable practice level.
+		return _fill("{basic}已到 {level} 级，入门后可自练到 {cap} 级。", {"basic": use_name, "level": basic.level, "cap": after.ceiling})
+	var goal: int = maxi(2, shown.level + 1)
+	# A chart branch is not a prerequisite. Another use (e.g. 招架 instead of 剑法)
+	# may already let this art practise higher once enabled.
+	if basic.level >= goal or not (shown.opens or shown.practised) or shown.skill.valid_enabled_uses().size() != 1:
+		return ""
+	if shown.practised:
+		var why: PracticeBar.Why = _offers.bar(shown.skill_id).why
+		# Until its sole basic skill is learned, even enabling the art is impossible.
+		if why != PracticeBar.Why.BASIC and not (why == PracticeBar.Why.NOT_ENABLED and basic.level == 0):
+			return ""
+	var line: String = _fill("想自练升级，先把{basic}学到 {level} 级。", {"basic": use_name, "level": goal})
+	if shown.practised and shown.paid:
+		line += ("" if MessageGrammar.shows_chinese() else " ") + _t("也可以直接向师父学。")
+	return line
 
 
 ## What `tile` can do now and why not more.
@@ -429,10 +549,15 @@ func _say_policy(tile: Tile, refused: SkillLearnPolicyResult, state: CharacterSt
 			if both != null:
 				_sit_for(tile, TrainingRun.Kind.EXERCISE, (refused.required_value - state.attributes.strength) * both.inner_force_divisor)
 		SkillLearnPolicyResult.Reason.RAW_SKILL_TOO_LOW:
+			tile.prerequisite = refused.subject_id
 			var wanted: SkillDefinition = GameContent.catalog().skill(refused.subject_id)
 			if wanted != null:
 				tile.brief = _fill(WHY_SKILL, {"skill": _t(wanted.display_name), "need": refused.required_value})
 				have = state.skills.raw_level(refused.subject_id)
+		SkillLearnPolicyResult.Reason.EFFECTIVE_SKILL_TOO_LOW:
+			tile.prerequisite = refused.subject_id
+		SkillLearnPolicyResult.Reason.MAPPED_SKILL_MISMATCH:
+			tile.prerequisite = refused.required_id
 	tile.why = _fill(tile.skill.valid_learn_line(refused)) if tile.brief.is_empty() else _fill(WHY_NOW, {"why": tile.brief, "have": have})
 
 
@@ -440,6 +565,9 @@ func _say_policy(tile: Tile, refused: SkillLearnPolicyResult, state: CharacterSt
 ## bottleneck lets it go, and where the rests are not to be had or do not last, as far as those
 ## (`sit_note`). None where it raises nothing now: what does is said instead (way()).
 func _sit_for(tile: Tile, kind: TrainingRun.Kind, need: int) -> void:
+	tile.needs_sitting = true
+	tile.sit_kind = kind
+	tile.prerequisite = CultivationLines.BASICS[kind]
 	var offer: CultivationOffer = _offers.sitting(kind)
 	if offer == null or not offer.rises():
 		return
@@ -450,7 +578,6 @@ func _sit_for(tile: Tile, kind: TrainingRun.Kind, need: int) -> void:
 			_ways[tile.skill_id] = _fill(_rest_way)
 		return
 	tile.sit = _offers.sit_to(kind, mini(need, offer.cap))
-	tile.sit_kind = kind
 	tile.sit_note = CultivationLines.note(offer, told, need, GameContent.catalog().skill(CultivationLines.BASICS[kind]))
 	if told.tired and not _rest_way.is_empty():
 		tile.sit_note = _fill(_rest_way)
@@ -529,9 +656,7 @@ func way(tile: Tile) -> String:
 		return ""
 	if _ways.has(tile.skill_id):
 		return _ways[tile.skill_id]
-	var session: WorldSessionController = _teacher.map.session
-	var catalog: ContentCatalog = GameContent.catalog()
-	var step: MartialSteps.Step = MartialSteps.about(_chart_now(), session.player_runtime().state, catalog, tile.skill_id, session.player_runtime().armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, _offers)
+	var step: MartialSteps.Step = _step_for(tile)
 	var told: String = "" if step == null else ShownText.of(step.told())
 	# A step that only says the tile's reason again (a rule's own refusal: 「天邪神功眼下还不行：
 	# 你的杀气不够……」, 「向柳淳风请教柳家拳：练柳家拳法必须空手」) is nowhere to turn: the tile has said it.
@@ -539,6 +664,14 @@ func way(tile: Tile) -> String:
 		told = ""
 	_ways[tile.skill_id] = told
 	return told
+
+
+func _step_for(shown: Tile) -> MartialSteps.Step:
+	if not _steps.has(shown.skill_id):
+		var player: WorldPlayerRuntimeState = _teacher.map.session.player_runtime()
+		var catalog: ContentCatalog = GameContent.catalog()
+		_steps[shown.skill_id] = MartialSteps.about(_chart_now(), player.state, catalog, shown.skill_id, player.armor.occupied_slots(), _away, catalog.pacing().teacher_lends_hand, _offers)
+	return _steps[shown.skill_id]
 
 
 ## Whether `way` only carries `why` (a sentence, with or without its full stop) once more.
@@ -633,6 +766,22 @@ func lesson_minutes(tile: Tile) -> int:
 	return next.minutes if next.level == target else -1
 
 
+## The free plate can run for several levels. Compare only the next whole level, with the
+## teacher's final rest on both sides. A conjuring may end the run at any practice.
+func saving_line(shown: Tile) -> String:
+	if shown == null or shown.offer == null or shown.offer.conjuring != null:
+		return ""
+	var lesson: int = lesson_minutes(shown)
+	if lesson < 0:
+		return ""
+	var goal: int = shown.level + 1
+	var practice: PracticeEstimate = shown.offer.estimate(goal)
+	if practice.level != goal or practice.minutes <= lesson:
+		return ""
+	# TRANSLATORS: Game minutes saved by buying the next level instead of practising to that same level.
+	return _fill("同样升到 {level} 级，师授约省 {minutes} 游戏分钟。", {"level": goal, "minutes": practice.minutes - lesson})
+
+
 ## What 「请师父安排」 spends, and whether it does anything.
 func plate_price() -> int:
 	return 0 if estimate == null else estimate.lessons
@@ -666,9 +815,7 @@ func plate_line() -> String:
 		# The diamond at the foot is the cost of the whole arrangement, not a per-skill rate.
 		does = _t(" · ").join([does, cost_line(estimate.lessons)])
 		# How long it takes is told beside the plate; where that has no room for it, here.
-		if not _time_beside and estimate.minutes > 0:
-			return _fill(PLATE_LINE_TIME, {"line": does, "time": RestLines.duration(estimate.minutes)})
-		return does
+		return does if _time_beside else _t(" · ").join([does, _plate_time()])
 	# What still rises is not his to arrange (读书识字 …: TeacherService.arrangement()): its own tile.
 	var outside: Array[Tile] = []
 	for shown: Tile in tiles:
@@ -717,18 +864,19 @@ func plate_after(fits: Callable) -> String:
 	if not plate_acts():
 		return ""
 	var left: int = maxi(0, potential - estimate.lessons)
-	var time: String = "" if estimate.minutes <= 0 else RestLines.duration(estimate.minutes)
-	var wanted: Array[String] = []
-	if not time.is_empty():
-		wanted.append(_fill(PLATE_AFTER, {"left": left, "time": time}))
-		wanted.append(_fill(PLATE_TIME, {"time": time}))
-	wanted.append(_fill(PLATE_LEFT, {"left": left}))
-	for index: int in wanted.size():
-		if fits.call(wanted[index]):
-			_time_beside = time.is_empty() or index < wanted.size() - 1
-			return wanted[index]
-	_time_beside = time.is_empty()
-	return ""
+	var full: String = _fill(PLATE_AFTER, {"left": left})
+	var brief: String = _fill(PLATE_LEFT, {"left": left})
+	var time: String = _plate_time()
+	var joiner: String = _t(" · ")
+	for line: String in [joiner.join([full, time]), joiner.join([brief, time]), time]:
+		if fits.call(line):
+			return line
+	_time_beside = false
+	return brief if fits.call(brief) else ""
+
+
+func _plate_time() -> String:
+	return _fill("约 {minutes} 游戏分钟", {"minutes": estimate.minutes}) if estimate.minutes > 0 else _t("不耗时")
 
 
 ## `count` before a measure word (七门 …): Chinese writes two there as 两, other languages the digits

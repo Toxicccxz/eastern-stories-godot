@@ -5,8 +5,8 @@ extends RefCounted
 ## the page opened on the interaction popup at the tightest window (1280×720 at the default
 ## interface size: 960×540). For three students — one who knows nothing, one part of the way with
 ## potential to spend (in every language), one with no potential left; the first and the last in
-## the source language and on the two narrowest papers — the page never scrolls; the numbers over
-## the tiles, the tiles, the lines under them and the plates lie whole on the paper and apart, a
+## the source language and on the two narrowest papers — only the chart may scroll. The numbers over
+## it, the chosen skill, the lines under it and the plates lie whole on the paper and apart, a
 ## plate's word has its room; what 「请师父安排」 does is said, or why it does nothing; and every
 ## tile says what can be done with it: one that rises has a lit plate (「学一级」 at the level's
 ## price where a lesson is to be had, 「练到 N 级」 for nothing where practice raises it; a lesson
@@ -47,10 +47,9 @@ var _map: WorldMapController
 var _kept: Dictionary = {}
 ## The marks a teacher's own condition asked for (TEST-ONLY, taken back with the teacher).
 var _granted: Array[String] = []
-## What was seen: the marks met, the most rows of tiles and the smallest tile, the pages looked at.
+## What was seen: the marks met, the widest row, the pages looked at.
 var _marks: Dictionary[int, int] = {}
-var _most_rows: int = 0
-var _least_side: float = TeachTile.SIDE
+var _most_columns: int = 0
 var _looked: int = 0
 ## The narrowest paper met, and the skills whose reason was cut for want of room (on how many pages).
 var _narrowest: float = 10000.0
@@ -127,8 +126,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(_ways >= int(least["ways"]) and _nexts >= int(least["nexts"]), "tiles with nothing to press name where to turn: %d; dark plates with the next step under them: %d" % [_ways, _nexts])
 	# Most teach only their own: a stranger is told so, with the 拜师 where there is one.
 	_check(_refusing >= int(least["refusing"]) and _with_way >= int(least["with_way"]) and _own_words >= int(least["own_words"]), "%d teach a stranger nothing and say why (%d name the 拜师, %d in words of their own)" % [_refusing, _with_way, _own_words])
-	# Never more than two rows; the masters of the most skills fold into smaller tiles (TeachGrid.fold()).
-	_check(_most_rows == 2 and _least_side >= TeachTile.LEAST and _least_side < TeachTile.SIDE, "never more than two rows of tiles (%d), the smallest %d px" % [_most_rows, int(_least_side)])
+	_check(_most_columns in [1, 2], "branches stand in one or two columns: %d across" % _most_columns)
 	# A reason is cut only on the narrowest papers, and only these skills' own long sentences.
 	_check(_narrowest >= LEAST_PAPER and _cut.keys().all(func(skill_id: StringName) -> bool: return (least["cuts"] as Array).has(skill_id)), "the narrowest paper %d px; reasons cut for want of room: %s, in %d pages (%d times what is said of the plates wrapped under them, %d times it was the tile's hover's)" % [int(_narrowest), _cut, _looked, _under, _hovered])
 	TestSettle.restore()
@@ -239,14 +237,13 @@ func _test_page(tree: SceneTree, ui: TeacherPanel, what: String) -> void:
 	ui.refresh()
 	if not _check(ui.board != null and ui.panel.visible and ui.panel.on_paper, "%s: the page is up on the paper" % what):
 		return
-	_most_rows = maxi(_most_rows, ui.grid.rows.size())
-	_least_side = minf(_least_side, ui.grid.side)
 	ui._point(&"")
 	await _frames(tree, 2)
 	_check_layout(ui, "%s, nothing pointed at" % what)
 	_test_plate_line(ui, what)
 	for tile: TeachBoard.Tile in ui.board.tiles:
 		_marks[tile.mark] = int(_marks.get(tile.mark, 0)) + 1
+		ui.grid.tiles[tile.skill_id].grab_focus()
 		ui._point(tile.skill_id)
 		await _frames(tree, 2)
 		var at: String = "%s, %s pointed at" % [what, tile.skill_id]
@@ -355,20 +352,46 @@ func _said_of_plates(ui: TeacherPanel, words: String) -> bool:
 	return false
 
 
-## Nothing scrolls, everything shown lies whole on the paper and apart, the plates' words fit.
+## Every branch is on the chart, with room for the names, levels and figures. Focusing a
+## skill scrolls it into view without taking the prices and the detail off the paper.
+func _check_chart(ui: TeacherPanel, wrong: Array[String]) -> void:
+	var chart: TeachGrid = ui.grid
+	if ui.chart_scroll.get_h_scroll_bar().visible or chart.size.x > ui.chart_scroll.size.x + 0.5:
+		wrong.append("the chart is wider than its scroll")
+	var placed: Array[TeachTile] = []
+	for row: Array in chart.rows:
+		_most_columns = maxi(_most_columns, row.size())
+		for view: TeachTile in row:
+			var id: StringName = view.tile.skill_id
+			var slip: MartialChartNode = view.plaque
+			var face := Rect2(Vector2.ZERO, view.size).grow(0.5)
+			if _seen(view, chart) <= 0.99 or placed.has(view):
+				wrong.append("%s off the chart or repeated" % id)
+			if not face.encloses(slip.get_rect()) or not face.encloses(view.figure_rect) or slip.get_rect().intersects(view.figure_rect):
+				wrong.append("%s: name %s and figure %s in %s" % [id, slip.get_rect(), view.figure_rect, view.size])
+			if view.figure.is_empty() or slip.entry.level != view.tile.level or not slip.label_text().begins_with(TranslationServer.translate(view.tile.skill.display_name)):
+				wrong.append("%s: wrong name, level or missing figure" % id)
+			if ui.picked == id and (not view.picked or _seen(view, ui.chart_scroll) <= 0.99):
+				wrong.append("%s: selected row outside the visible chart" % id)
+			for previous: TeachTile in placed:
+				if previous.get_rect().intersects(view.get_rect()):
+					wrong.append("%s overlaps %s" % [previous.name, id])
+			placed.append(view)
+	if placed.size() != ui.board.tiles.size():
+		wrong.append("%d of %d skills placed" % [placed.size(), ui.board.tiles.size()])
+
+
+## The paper itself stays fixed, with the plates and the chart in their own rooms.
 func _check_layout(ui: TeacherPanel, what: String) -> void:
 	var area: Control = _popup.page_area()
 	var over: float = ui._rows.get_combined_minimum_size().y - area.size.y
 	var wrong: Array[String] = []
 	if over > 0.5:
 		wrong.append("the page is %.0f px taller than the paper" % over)
-	# (A bar would narrow the paper: the tiles of a master of many skills shrink with it, the
-	# page is shorter, the bar goes, and so round without end.)
 	if (area as ScrollContainer).vertical_scroll_mode != ScrollContainer.SCROLL_MODE_SHOW_NEVER or (area as ScrollContainer).get_v_scroll_bar().visible:
 		wrong.append("the paper keeps a bar for the page")
-	var parts: Array[Control] = [ui.potential_text, ui.experience_text]
-	for skill_id: StringName in ui.grid.tiles:
-		parts.append(ui.grid.tiles[skill_id])
+	_check_chart(ui, wrong)
+	var parts: Array[Control] = [ui.potential_text, ui.experience_text, ui.chart_scroll, ui.heading]
 	for child: Node in ui.zone.get_children():
 		if child is Label:
 			parts.append(child as Control)
