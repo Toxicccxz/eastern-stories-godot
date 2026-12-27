@@ -62,6 +62,7 @@
   },
   "props": [
     {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true},
+    {"kind": "glow", "at": [270, 40], "height": 2.51, "color": "eeeae2", "range": 2.2, "day": 0.22, "night": 0.045, "note": "东窗下枪戟刃口的微弱反光。"},
     {"kind": "window", "at": [-173, -203], "size": [101, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "wall_sword", "at": [-49, -202], "height": 3.51, "size": [82, 12], "blade": "d0e6f4:gloss", "wall_mounted": true},
     {"kind": "wall_sword", "at": [55, -202], "height": 3.51, "size": [82, 12], "sheath": "b03929", "wall_mounted": true},
