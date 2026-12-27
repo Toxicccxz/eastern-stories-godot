@@ -2,11 +2,14 @@ class_name TeachPlate
 extends Button
 
 ## Native (请教一页 二; DECISIONS「请教一页」): a plate of a master's 请教 page — one brush stroke
-## (一笔: vermilion for the thing to do first, tea for the other) with its word and, where it costs
-## potential, a gold diamond and the number after it. Pressed, it does the whole of what it says:
-## no slip, no question.
+## (一笔: vermilion for the thing to do first, tea for the other). A tile's two actions show
+## their total costs directly underneath. A long explanation moves the cost onto the stroke.
+## The foot and the narrowest rows use the header's diamond.
+
+enum Cost { DIAMOND, BELOW, INLINE }
 
 const HEIGHT: float = 34.0
+const COST_HEIGHT: float = 24.0
 const PAD: float = 14.0
 const GAP: float = 7.0
 const DIAMOND: float = 6.0
@@ -18,11 +21,13 @@ var word: String = "":
 			word = value
 			set_meta(&"brush_words", value)
 			_resize()
-## What it costs in potential (0: nothing is shown).
-var price: int = 0:
+## A zero price alone does not mean free (e.g. an unquoted lesson or a meditation).
+var price: int = 0
+var cost_text: String = ""
+var layout: Cost = Cost.DIAMOND:
 	set(value):
-		if price != value:
-			price = value
+		if layout != value:
+			layout = value
 			_resize()
 ## The thing to do first (vermilion); else tea.
 var main: bool = true:
@@ -55,17 +60,31 @@ func _notification(what: int) -> void:
 		_resize()
 
 
-## The room the word and the price need.
-func wanted() -> Vector2:
+func show_cost(amount: int, free_practice: bool = false) -> void:
+	price = amount
+	cost_text = TeachBoard.cost_line(price) if price > 0 or free_practice else ""
+	_resize()
+
+
+func _caption(mode: Cost) -> String:
+	return tr(" · ").join([word, cost_text]) if mode == Cost.INLINE and not cost_text.is_empty() else word
+
+
+## The room the word and the price need, including the clickable cost line.
+func wanted(mode: Cost = layout) -> Vector2:
 	var font: Font = get_theme_default_font()
 	var px: int = get_theme_default_font_size()
-	var wide: float = PAD + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + PAD + 6.0
-	if price > 0:
+	var wide: float = PAD + font.get_string_size(_caption(mode), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + PAD + 6.0
+	if mode == Cost.BELOW and not cost_text.is_empty():
+		var cost: float = font.get_string_size(cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		return Vector2(ceilf(maxf(wide, cost + PAD * 2.0)), HEIGHT + COST_HEIGHT)
+	if mode == Cost.DIAMOND and not cost_text.is_empty():
 		wide += GAP + DIAMOND * 2.0 + 4.0 + font.get_string_size(str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return Vector2(ceilf(wide), HEIGHT)
 
 
 func _resize() -> void:
+	tooltip_text = cost_text if layout == Cost.DIAMOND else ""
 	if is_inside_tree():
 		custom_minimum_size = wanted()
 		update_minimum_size()
@@ -77,19 +96,26 @@ func _draw() -> void:
 	var px: int = get_theme_default_font_size()
 	var state: String = "disabled" if disabled else ("pressed" if get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED] else ("hover" if is_hovered() or has_focus() else "normal"))
 	var role: BrushLook.Role = BrushLook.Role.MAIN if main else BrushLook.Role.SIDE
-	var words: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var caption: String = _caption(layout)
+	var words: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var number: String = str(price)
 	var content: float = words
-	if price > 0:
+	if layout == Cost.DIAMOND and not cost_text.is_empty():
 		content += GAP + DIAMOND * 2.0 + 4.0 + font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var from: float = maxf(PAD, (size.x - 6.0 - content) * 0.5)
-	(BrushLook.of(role, paper)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, size), self, null, Vector2(from, from + content))
+	var stroke := Vector2(size.x, HEIGHT if layout == Cost.BELOW else size.y)
+	(BrushLook.of(role, paper)[state] as BrushBox).paint(get_canvas_item(), Rect2(Vector2.ZERO, stroke), self, null, Vector2(from, from + content))
 	var ink: Color = UiPalette.LIGHT_TEXT if main or not paper else UiPalette.INK
 	if disabled:
 		ink = Color(UiPalette.INK_SOFT, 0.8) if paper else Color(UiPalette.LIGHT_TEXT, 0.45)
-	var base: float = roundf((size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px))
-	draw_string(font, Vector2(roundf(from), base), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
-	if price <= 0:
+	var base: float = roundf((stroke.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px))
+	draw_string(font, Vector2(roundf(from), base), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+	if cost_text.is_empty() or layout == Cost.INLINE:
+		return
+	if layout == Cost.BELOW:
+		var cost_ink: Color = UiPalette.INK if paper else UiPalette.LIGHT_TEXT
+		var y: float = base + (HEIGHT + COST_HEIGHT) * 0.5
+		draw_string(font, Vector2(0.0, y), cost_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, ink if disabled else cost_ink)
 		return
 	var c := Vector2(roundf(from + words + GAP + DIAMOND), roundf(size.y * 0.5))
 	var fade: float = 0.5 if disabled else 1.0

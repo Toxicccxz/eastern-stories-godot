@@ -897,8 +897,8 @@ func _test_art_plates(tree: SceneTree) -> void:
 	var art: TeachBoard.Tile = TestTeachPage.choose(page, &"liuh-ken")
 	_check(art != null and art.practised and art.mark == TeachBoard.Mark.RISES and art.offer != null and art.offer.ceiling == 20 and art.lesson and art.paid and art.price > 0, "柳家拳 12 under 基本拳脚 20: practice to 20, or a lesson for %d" % (art.price if art != null else -1))
 	_check(TestTeachPage.shows(page, page.top_plate) and page.top_plate.word == "练到 20 级" and page.top_plate.price == 0 and page.top_plate.main, "the practice's plate leads, and names no price: %s" % page.top_plate.word)
-	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学一级" and page.one_plate.price == art.price and not page.one_plate.main, "学一级 beside it, with the level's price: %d" % page.one_plate.price)
-	_check(page.name_text.text == "柳家拳 12 级 · 眼下最高 %d 级" % art.top and art.top >= 20 and page._asides.has("不花潜能"), "said under the tiles: %s / %s" % [page.name_text.text, page._asides])
+	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学到 13 级" and page.one_plate.price == art.price and not page.one_plate.main, "学一级 beside it, with the level's price: %d" % page.one_plate.price)
+	_check(page.name_text.text == "柳家拳 12 级 · 自练最高与基本拳脚同级" and art.top >= 20 and page.top_plate.cost_text == "不花潜能" and page._asides[0].begins_with("自练约"), "said under the tiles: %s / %s" % [page.name_text.text, page._asides])
 	_check(TestTeachPage.to_top(page, &"liuh-ken") and not page.progress.running(), "练到 20 级, done at once with no show asked for")
 	_check(_state.skills.raw_level(&"liuh-ken") == 20 and _state.progression.potential_spent == 0 and RestRules.rested(_state), "practised to 20, no potential spent, rested after it")
 	_check(page.result != null and page.result.rises == ({&"liuh-ken": 8} as Dictionary[StringName, int]) and page.result_text.text.begins_with("柳家拳到了 20 级 · 过了"), "the page says what it came to: %s" % page.result_text.text)
@@ -926,9 +926,9 @@ func _test_art_plates(tree: SceneTree) -> void:
 	# Why the dark one is dark is said under the two (beside them stands the lit one's 「不花潜能」).
 	await tree.process_frame
 	await tree.process_frame
-	var missing: String = "学一级 · 潜能差 %d" % art.short
+	var missing: String = "学到 22 级 · 潜能差 %d" % art.short
 	var said: PackedStringArray = TestTeachPage.zone_lines(page)
-	_check(page._below == missing and (said.has(missing) or page.grid.tiles[&"liuh-ken"].tooltip_text.contains(missing)) and page._asides.has("不花潜能"), "under the two plates, why the dark one is dark: %s (hover %s)" % [said, page.grid.tiles[&"liuh-ken"].tooltip_text])
+	_check(page._below == missing and (said.has(missing) or page.grid.tiles[&"liuh-ken"].tooltip_text.contains(missing)) and page.top_plate.cost_text == "不花潜能", "under the two plates, why the dark one is dark: %s (hover %s)" % [said, page.grid.tiles[&"liuh-ken"].tooltip_text])
 	_state.progression.potential = 300 # TEST-ONLY
 	# Not enabled: practice.c would refuse, and the page says what to do about it.
 	for use_id: StringName in [&"unarmed", &"parry"]:
@@ -968,9 +968,9 @@ func _test_plates(tree: SceneTree) -> void:
 	var page: TeacherPanel = _school.ui
 	var tile: TeachBoard.Tile = TestTeachPage.choose(page, &"sword")
 	_check(tile != null and tile.mark == TeachBoard.Mark.RISES and tile.lesson and tile.paid and tile.price > 0 and _state.progression.potential_spent == 0, "pointed at: nothing spent, a level costs %d" % (tile.price if tile != null else -1))
-	_check(page.name_text.text == "基本剑法 12 级 · 眼下最高 %d 级" % tile.top and tile.top > 13, "its name, level and how far it goes now: %s" % page.name_text.text)
-	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学一级" and page.one_plate.price == tile.price and page.one_plate.main, "学一级 with its price: %d" % page.one_plate.price)
+	_check(TestTeachPage.shows(page, page.one_plate) and page.one_plate.word == "学到 13 级" and page.one_plate.price == tile.price and page.one_plate.main, "学一级 with its price: %d" % page.one_plate.price)
 	var far: LearnEstimate = page.board.to_top(tile)
+	_check(far != null and far.level < tile.top and page.name_text.text == "基本剑法 12 级 · 这次能学到 %d 级" % far.level, "the actual affordable target: %s" % page.name_text.text)
 	_check(far != null and far.exact and far.level > 13 and TestTeachPage.shows(page, page.top_plate) and page.top_plate.word == "学到 %d 级" % far.level and page.top_plate.price == far.lessons and not page.top_plate.main, "学到 %d 级 with its price: %s ◇%d" % [far.level if far != null else -1, page.top_plate.word, page.top_plate.price])
 	# DECISIONS「请教的价钱是准的」「只学整级」: the number on the plate is the number spent.
 	var price: int = tile.price
@@ -1000,7 +1000,7 @@ func _test_plates(tree: SceneTree) -> void:
 	var said: PackedStringArray = [page.potential_text.words, page.experience_text.words, page.potential_text.tooltip_text, page.experience_text.tooltip_text, page.big_plate.word, page.after_text.text]
 	said.append_array(TestTeachPage.zone_lines(page))
 	TestTeachPage.choose(page, &"sword")
-	said.append_array([page.name_text.text, page.one_plate.word, page.top_plate.word])
+	said.append_array([page.name_text.text, page.one_plate.word, page.top_plate.word, page.one_plate.cost_text, page.top_plate.cost_text])
 	said.append_array(PackedStringArray(page._asides))
 	TestTeachPage.choose(page, &"fonxansword")
 	said.append_array(TestTeachPage.zone_lines(page))

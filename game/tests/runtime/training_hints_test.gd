@@ -132,7 +132,7 @@ func _test_quotes() -> void:
 	_school.interact()
 	var panel: TeacherPanel = _school.ui
 	var tile: TeachBoard.Tile = TestTeachPage.choose(panel, &"sword")
-	_check(tile.mark == TeachBoard.Mark.RISES and tile.top == 22 and panel.name_text.visible and panel.name_text.text == "基本剑法 10 级 · 眼下最高 22 级", "how far it goes now: " + panel.name_text.text)
+	_check(tile.mark == TeachBoard.Mark.RISES and tile.top == 22 and panel.name_text.visible and panel.name_text.text == "基本剑法 10 级 · 实战经验够学到 22 级", "how far it goes now: " + panel.name_text.text)
 	_check(TestTeachPage.shows(panel, panel.one_plate) and panel.name_text.get_index() + 1 == panel.tile_plates.get_index(), "its plates right under its name")
 	var lock: TeachBoard.Tile = TestTeachPage.choose(panel, &"fonxansword")
 	_check(lock.mark == TeachBoard.Mark.LOCKED and not panel.tile_plates.visible and panel.why_text.visible and panel.why_text.text == "内力上限到 50 再教（现在 %d）" % _state.recovery.inner_force.maximum, "valid_learn()'s refusal, as what it wants and what there is: " + panel.why_text.text)
@@ -142,7 +142,8 @@ func _test_quotes() -> void:
 	tile = TestTeachPage.choose(panel, &"sword")
 	_check(tile.mark == TeachBoard.Mark.TOP and not panel.tile_plates.visible and panel.why_text.text == "再往上：实战经验到 1064（现在 1000）" and panel.name_text.text == "基本剑法 22 级", "the experience gate: %s / %s" % [panel.name_text.text, panel.why_text.text])
 	_check(not panel.board.way(tile).is_empty() and panel.way_text.text == panel.board.way(tile), "and where to turn: " + panel.way_text.text)
-	# The teacher's own level.
+	# The teacher's own level, with enough potential to reach it.
+	_state.progression.potential = 1000000 # TEST-ONLY
 	_state.progression.combat_experience = 100000000 # TEST-ONLY
 	tile = TestTeachPage.choose(panel, &"sword")
 	_check(tile.top == teacher_level and panel.name_text.text == "基本剑法 22 级 · 眼下最高 %d 级" % teacher_level, "with the experience, as far as he knows it: " + panel.name_text.text)

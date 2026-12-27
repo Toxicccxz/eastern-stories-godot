@@ -344,7 +344,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	var page: TeacherPanel = _school.ui
-	_check(page.big_plate.price == 19 and page.plate_text.text == "七门各学到 3 级" and page.after_text.text.begins_with("余 80 · 约"), "the first visit: ◇19, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(page.big_plate.price == 19 and page.plate_text.text == "七门各学到 3 级 · 花 19 潜能" and page.after_text.text.begins_with("余 80 · 约"), "the first visit: ◇19, %s, %s" % [page.plate_text.text, page.after_text.text])
 	_check(page.locks_text.text == "两门上了锁：内力上限到 50 再教" and page.board.tile(&"fonxansword").mark == TeachBoard.Mark.LOCKED and page.board.tile(&"chaos-steps").mark == TeachBoard.Mark.LOCKED, "two locks, and why: %s" % page.locks_text.text)
 	_check(page.board.tile(&"fonxansword").why == "内力上限到 50 再教（现在 0）" and not page.board.way(page.board.tile(&"fonxansword")).is_empty(), "pointed at, a lock says what it wants, what there is, and where to turn: %s / %s" % [page.board.tile(&"fonxansword").why, page.board.way(page.board.tile(&"fonxansword"))])
 	var opens: TeachBoard.Tile = page.board.tile(&"liuh-ken")
@@ -385,7 +385,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	# What is left counts the purse as it stands: a reset of the player's on the way may have put a
 	# point in it (obj/user.c reset(): while fewer than 100 are unspent).
 	var purse: int = _state.progression.potential - _state.progression.potential_spent
-	_check(purse >= 80 and page.big_plate.price == 12 and page.plate_text.text == "七门各学到 4 级" and page.after_text.text.begins_with("余 %d · 约" % (purse - 12)), "实战经验 2: ◇12, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(purse >= 80 and page.big_plate.price == 12 and page.plate_text.text == "七门各学到 4 级 · 花 12 潜能" and page.after_text.text.begins_with("余 %d · 约" % (purse - 12)), "实战经验 2: ◇12, %s, %s" % [page.plate_text.text, page.after_text.text])
 	TestTeachPage.arrange(page)
 	var second: Dictionary = _levels()
 	_check(_state.progression.potential_spent == 31 and second == {&"unarmed": 4, &"sword": 4, &"parry": 4, &"dodge": 4, &"force": 4, &"fonxanforce": 4, &"liuh-ken": 4, &"fonxansword": 0, &"chaos-steps": 0}, "◇12: %s" % [second])
@@ -400,7 +400,7 @@ func _test_first_days(tree: SceneTree) -> void:
 	page.refresh()
 	page._show_zone()
 	purse = _state.progression.potential - _state.progression.potential_spent
-	_check(purse >= 68 and page.big_plate.price == 2 and page.plate_text.text == "两门各学到 4 级" and page.locks_text.text.is_empty() and page.after_text.text.begins_with("余 %d · 约" % (purse - 2)), "内力 50: the locks are open, ◇2, %s, %s" % [page.plate_text.text, page.after_text.text])
+	_check(purse >= 68 and page.big_plate.price == 2 and page.plate_text.text == "两门各学到 4 级 · 花 2 潜能" and page.locks_text.text.is_empty() and page.after_text.text.begins_with("余 %d · 约" % (purse - 2)), "内力 50: the locks are open, ◇2, %s, %s" % [page.plate_text.text, page.after_text.text])
 	var blade: TeachBoard.Tile = page.board.tile(&"fonxansword")
 	_check(blade.mark == TeachBoard.Mark.RISES and blade.opens and blade.price == 1 and blade.arranged == 4, "封山剑法: a lesson for its first level, practice from there: to %d" % blade.arranged)
 	var reckoned: TrainingPlan.Estimate = page.board.estimate
