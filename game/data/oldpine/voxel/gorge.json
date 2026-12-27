@@ -1,5 +1,11 @@
 {
   "indoor": false,
+  "wash": {
+    "landscape": "jade",
+    "air": ["d4e5d3", "709db1"],
+    "veil": [0.161, 0.136],
+    "chroma": [0.657, 0.645]
+  },
   "camera_size": 22,
   "detailed_people": true,
   "canopy_light": {
@@ -15,15 +21,23 @@
     "strata": ["5a5c54", "4c4e47", "3e403a"]
   },
   "light": {
-    "ambient": {"dawn": "93b2b0", "day": "86b4ba", "dusk": "8297a2", "night": "497c96", "midnight": "376485"},
-    "ambient_energy": {"dawn": 0.74, "day": 0.86, "dusk": 0.74, "night": 0.8, "midnight": 0.55},
-    "sun": {"dawn": "ffe0a2", "day": "d8fff4", "dusk": "ffaa69", "night": "76c7fa", "midnight": "67b4ea"},
-    "sun_energy": {"dawn": 1.0, "day": 1.15, "dusk": 1.1, "night": 0.74, "midnight": 0.47},
-    "carried": {"color": "ffcf87", "range": 5.2, "attenuation": 1.2, "day": 0.0, "night": 1.3},
-    "bloom": {"intensity": 0.53, "strength": 0.95, "threshold": 0.82},
+    "ambient": {"dawn": "93b2b0", "day": "c3d4c3", "dusk": "8297a2", "night": "89aabe", "midnight": "376485"},
+    "ambient_energy": {"dawn": 0.8, "day": 0.93, "dusk": 0.8, "night": 0.88, "midnight": 0.605},
+    "sun": {"dawn": "ffe0a2", "day": "ffeed1", "dusk": "ffaa69", "night": "a9d7ec", "midnight": "67b4ea"},
+    "sun_energy": {"dawn": 1.122, "day": 1.29, "dusk": 1.234, "night": 0.69, "midnight": 0.438},
+    "carried": {"color": "ffdaa2", "range": 5.2, "attenuation": 1.2, "day": 0, "night": 0.575},
+    "bloom": {"intensity": 0.7, "strength": 0.97, "bloom": 0.038, "threshold": 0.86},
     "sky": {"day": "527771", "night": "142f35"},
-    "fog": {"color": ["426264", "0b1923"], "density": [0.0, 0.0], "height": -2.0, "height_density": 0.12},
-    "note": "deep in the gorge: softer sun, the walls in shade"
+    "fog": {"color": ["426264", "0b1923"], "density": [0, 0], "height": -2, "height_density": 0.12},
+    "note": "deep in the gorge: softer sun, the walls in shade",
+    "window_glow": 1.176,
+    "diffusion": {
+      "sun_specular": 0.29,
+      "blur": [2.26, 1.82],
+      "specular": 0.116,
+      "warm": {"tint": "ffbf70", "scale": [0.33, 0.91]},
+      "cool": {"scale": [0.79, 0.93]}
+    }
   },
   "cliffs": {
     "low": 1.2,
@@ -126,7 +140,7 @@
     {"kind": "reeds", "at": [1420, 2652], "size": [48, 40], "count": 5, "height": 0.9, "note": "lake.c: 水潭边长满了黄色叶子的怪草"},
     {"kind": "bones", "at": [1460, 2520], "size": [36, 28], "skull": false, "on_cliff": true, "note": "the serpents' leavings"},
     {"kind": "mossy_rock", "at": [1494, 2600], "size": [36, 36], "on_cliff": true, "tall": 0.7, "fern": false},
-    {"kind": "glow", "at": [1220, 820], "color": "a9c0f0", "day": 0.0, "night": 1.2, "range": 8.0, "height": 6.0},
+    {"kind": "glow", "at": [1220, 820], "color": "a9c0f0", "day": 0, "night": 1.2, "range": 8, "height": 6, "spill": {"bounce": [{"offset": [0.41, -2.82, -2.455], "color": "fff6e0", "night": 1.09, "range": 7.19, "day": 1.66, "colors": ["fff6e0", "c7eef6"], "attenuation": 1.34}, {"offset": [-3.46, -3.49, 4.575], "color": "ffe4b5", "night": 0.58, "range": 6.25, "day": 0.93, "colors": ["ffe4b5", "a2c9f2"], "attenuation": 1.34}]}},
     {"kind": "glow", "at": [1300, 1500], "color": "a9c0f0", "day": 0.0, "night": 1.2, "range": 8.0, "height": 6.0},
     {"kind": "glow", "at": [1300, 2100], "color": "a9c0f0", "day": 0.0, "night": 1.2, "range": 8.0, "height": 6.0},
     {"kind": "glow", "at": [1250, 2620], "color": "a9c0f0", "day": 0.0, "night": 1.2, "range": 8.0, "height": 6.0}

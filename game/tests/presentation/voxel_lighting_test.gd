@@ -93,6 +93,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(window.visible and window.shadow_enabled and is_equal_approx(window.light_energy,1.2) and is_zero_approx(indoor.amount) and indoor.lamp_shadow_count() == VoxelLighting.LAMP_SHADOWS,"interior windows retain stable authored lighting across a large compound, and cast by day too (indoors the lamps are the light)")
 	interior.free()
 	_check_street_fade(tree)
+	_check_diffusion(tree)
 	_check_lamp_light_limit(tree)
 	_check_frames(tree)
 	_check_cloud(tree)
@@ -102,6 +103,44 @@ func run_all(tree: SceneTree) -> Dictionary:
 	if DisplayServer.get_name()!="headless":
 		await _check_light_batches(tree)
 	return {"assertions":assertions,"failures":failures}
+
+func _check_diffusion(tree: SceneTree) -> void:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var fixture := Node3D.new()
+	world.add_child(fixture)
+	var lamp := OmniLight3D.new()
+	fixture.add_child(lamp)
+	lamp.position = Vector3(0, 2, 0)
+	lamp.set_meta("light_role", "lantern")
+	lamp.set_meta("spill", {"bounce": [{"color": "fff1b3", "offset": [2, -1, 0],
+		"range": 5.0, "day": 0.7, "night": 0.5}]})
+	var light := VoxelLighting.new()
+	light.build(world, VoxelOcclusion.new(), false, {"lamp_glow": 1.25, "diffusion": {
+		"blur": [2.2, 1.8], "lantern": {"energy": [0.0, 1.6], "range": [4.0, 6.0]}}})
+	_check(light.lamps.size() == 2, "the fixture brings its own reflected light")
+	if light.lamps.size() == 2:
+		var reflected: Light3D = light.lamps[1]
+		_check(not lamp.visible and reflected.is_visible_in_tree() and is_equal_approx(reflected.light_energy, 0.7),
+			"the opening can catch sunlight even when its night light is off")
+		fixture.position = Vector3(3, 0, 0)
+		_check(reflected.global_position.is_equal_approx(Vector3(5, 1, 0)), "the light follows the fixture")
+		light.set_frame("dusk", true)
+		_check(is_equal_approx(lamp.omni_range, 4.9) and is_equal_approx(light.sun.shadow_blur, 2.02),
+			"lamp reach and shadow softness blend at dusk")
+		light.set_cloud_level(4, true)
+		_check(light.sun.shadow_blur > 2.02, "the clouds soften the dusk shadow further")
+		light.set_cloud_level(0, true)
+		_check(is_equal_approx(light.sun.shadow_blur, 2.02), "the same sky returns to the map's softness")
+		light.set_frame("night", true)
+		light.advance(1.0, Vector3.ZERO)
+		_check(is_equal_approx(lamp.light_energy, 2.0) and is_equal_approx(reflected.light_energy, 0.5)
+			and lamp.shadow_enabled and not reflected.shadow_enabled, "only the source casts a shadow")
+		light.lamp_light_limit = 1
+		light.advance(1.0, Vector3.ZERO)
+		_check(lamp.visible and not reflected.visible, "reflected light shares the outdoor lamp budget")
+	light.release()
+	world.free()
 
 func _check_street_fade(tree: SceneTree) -> void:
 	var world := Node3D.new()

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 // From the same air as the wind outside the building.
+uniform bool aged = false;
 uniform vec4 air;
 uniform vec2 travel;
 uniform float clock;
@@ -35,7 +36,7 @@ vec2 twig(vec2 p, vec2 a, vec2 b, float width) {
 
 void fragment() {
 	float light = (1.0-air.x)*(1.0-0.58*air.z);
-	vec3 tint = mix(vec3(0.27,0.44,0.91),vec3(1.0,0.77,0.4),light);
+	vec3 tint = aged ? mix(vec3(0.36,0.59,0.74),vec3(1.0,0.854,0.567),light) : mix(vec3(0.27,0.44,0.91),vec3(1.0,0.77,0.4),light);
 	float t = clock*0.9+phase+0.13*travel.x;
 	vec2 p = UV;
 	float border = max(abs(p.x-0.5),abs(p.y-0.5));
@@ -49,7 +50,7 @@ void fragment() {
 		mark = max(mark,twig(p,vec2(0.38,0.68),vec2(0.26,0.77),0.012));
 		mark = max(mark,twig(p,vec2(0.6,0.53),vec2(0.69,0.71),0.011));
 		mark = max(mark,twig(p,vec2(0.18,0.35),vec2(0.09,0.61),0.019));
-		vec3 paper = mix(vec3(0.077,0.15,0.32),vec3(0.76,0.605,0.4),light);
+		vec3 paper = aged ? mix(vec3(0.096,0.177,0.236),vec3(0.95,0.835,0.588),light) : mix(vec3(0.077,0.15,0.32),vec3(0.76,0.605,0.4),light);
 		paper *= 0.69+0.12*grain(floor(UV*vec2(128.0,80.0)))+0.26*UV.y;
 		// Blossoms on the outer side of the paper, breaking up at the edges.
 		float petals = mark.y*(0.58+0.42*grain(floor(p*vec2(25.0,17.0))));
@@ -64,12 +65,13 @@ void fragment() {
 		float gap = smoothstep(0.0,0.066,min(min(cross,fret),0.17*(0.5-bars)));
 		float shade = 0.77+0.23*sin(p.x*13.4+p.y*7.0+0.45*sin(t));
 		ALBEDO = tint;
-		ALPHA = (0.058+light*0.184)*shade*(0.18+gap*0.82)*(1.0-smoothstep(0.39,0.5,border));
+		ALPHA = (aged ? 0.034+light*0.088 : 0.058+light*0.184)*shade*(0.18+gap*0.82)*(1.0-smoothstep(0.39,0.5,border));
 	} else if (UV2.x < 2.5) {
 		ALBEDO = tint;
-		ALPHA = 0.048*light*(1.0-p.y)*(1.0-smoothstep(0.24,0.5,abs(p.x-0.5)));
+		float shaft = aged ? (0.010+0.065*light)*(0.48+0.52*smoothstep(0.015,0.17,abs(fract(p.x*6.0)-0.5))) : 0.048*light;
+		ALPHA = shaft*(1.0-p.y)*(1.0-smoothstep(0.24,0.5,abs(p.x-0.5)));
 	} else {
 		ALBEDO = tint*1.23;
-		ALPHA = gleam*light*(1.0-smoothstep(0.17,0.48,length(p-0.5)));
+		ALPHA = gleam*(aged ? 0.74 : 1.0)*light*(1.0-smoothstep(0.17,0.48,length(p-0.5)));
 	}
 }
