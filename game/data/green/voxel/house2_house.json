@@ -1,38 +1,15 @@
 {
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.2,
   "note": "house2.c: 一间简陋的民宅, 屋顶隐约还可以看到一些破洞. 墙角堆著些柴火, 墙壁上还可以看到烟熏的痕迹. 除了一些简陋的家具外屋内空空荡荡的. Daylight falls through the holes in the roof.",
-  "palette": {
-    "wood": ["6d5c46", "72624e", "61503c", "756451"],
-    "wall": "907e63",
-    "beam": "46382f",
-    "floor_wear": {"floor_wood": "8a6e4f"},
-    "floor_dust": "8a6e4f",
-    "wall_cap": "46382f"
-  },
-  "light": {
-    "ambient": {"dawn": "b4b8b0", "day": "c1d1c9", "dusk": "c9aa89", "night": "90afc0", "midnight": "7795a9"},
-    "ambient_energy": {"dawn": 0.398, "day": 0.432, "dusk": 0.39, "night": 0.37, "midnight": 0.318},
-    "sun": {"dawn": "ffdb9f", "day": "fff1d6", "dusk": "ffb577", "night": "a3cdde", "midnight": "83acbe"},
-    "sun_energy": {"dawn": 0.404, "day": 0.506, "dusk": 0.38, "night": 0.196, "midnight": 0.143},
-    "sun_angle": {"dawn": [-27, -41], "day": [-43, 36], "dusk": [-24, 68], "night": [-54, 53]},
-    "window_glow": 1,
-    "carried": {"color": "ffe1b2", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49},
-    "lamp_glow": 1,
-    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.91, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.93, 1.93],
-      "specular": 0.14,
-      "window": {"colors": ["f8ebce", "aecfdd"], "energy": [1.05, 0.69]}
-    }
-  },
+  "palette": {"wood": ["665640", "705e46", "5e503c", "786449"], "wall": "8c7c60", "beam": "372522"},
+  "light": {"ambient": ["96a4bd", "7788aa"], "ambient_energy": [0.42, 0.4], "sun": ["ffe4be", "93c2f7"], "sun_energy": [0.6, 0.31], "sun_angle": {"dawn": [-27, -41], "day": [-43, 36], "dusk": [-24, 68], "night": [-54, 53]}, "window_glow": 1.03, "carried": {"color": "ffc581", "range": 4.2, "attenuation": 1.24, "day": 0, "night": 0.49}},
   "life": {"green.house2": {"ambience": [{"kind":"dust", "color":"e8dcc0", "count":12, "height":[0.3, 2.6]}], "note": "house2.c: 屋顶隐约还可以看到一些破洞 — dust turning in the light that falls through them; the hearth is cold, so no smoke", "hang": 0, "hangings": []}},
   "props": [
-    {"kind": "light_shaft", "at": [-86, -118], "size": [55, 67], "height": 3.55, "soft": true, "rotation": 5, "rays": 5, "color": "ffe4af", "light": "ffd179", "day": 1.87, "night": 0.22, "range": 4.8, "haze": [0.092, 0.021], "floor_patch": false, "spill": {"colors": ["ffe4af", "abd6e8"], "scale": [0.92, 1.72]}},
-    {"kind": "light_shaft", "at": [87, -46], "size": [39, 65], "height": 3.54, "soft": true, "rotation": 19, "rays": 4, "color": "ffebbd", "light": "ffdb85", "day": 1.61, "night": 0.2, "range": 4.8, "haze": [0.065, 0.024], "floor_patch": false, "spill": {"colors": ["ffebbd", "b2dbed"], "scale": [0.84, 1.68]}},
-    {"kind": "light_shaft", "at": [-181, 62], "size": [29, 50], "height": 3.53, "soft": true, "rotation": 9, "rays": 3, "color": "ffe9c6", "light": "eccaa4", "day": 1.03, "night": 0.19, "range": 4.8, "haze": [0.046, 0.018], "floor_patch": false, "spill": {"colors": ["ffe9c6", "a2c5d7"], "scale": [0.74, 1.4]}},
+    {"kind": "light_shaft", "at": [-86, -118], "size": [55, 67], "height": 3.55, "soft": true, "rotation": 5, "rays": 5, "color": "ffd179", "light": "ffd179", "day": 1.87, "night": 0.22, "range": 4.8, "haze": [0.092, 0.021], "floor_patch": false},
+    {"kind": "light_shaft", "at": [87, -46], "size": [39, 65], "height": 3.54, "soft": true, "rotation": 19, "rays": 4, "color": "ffdb85", "light": "ffdb85", "day": 1.61, "night": 0.2, "range": 4.8, "haze": [0.065, 0.024], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-181, 62], "size": [29, 50], "height": 3.53, "soft": true, "rotation": 9, "rays": 3, "color": "eccaa4", "light": "eccaa4", "day": 1.03, "night": 0.19, "range": 4.8, "haze": [0.046, 0.018], "floor_patch": false},
     {"kind": "rubble", "at": [-60, -30], "size": [48, 40], "count": 6, "colors": ["8a7a58", "a49264", "6e5e44"], "note": "thatch and dirt fallen through"},
     {"kind": "stains", "at": [130, 70], "size": [64, 48], "count": 4, "colors": ["4e4436", "5a4e3c"], "note": "rain comes in"},
     {"kind": "window", "at": [77, -172], "size": [47, 16], "wall_mounted": true, "paper_lattice": true},
@@ -43,7 +20,7 @@
   "actors": {"default": {"coat": "b3a98c"}},
   "detailed_people": true,
   "wall_height": 3.65,
-  "wall_looks": [{"rect": [-272, -208, 272, 208], "style": "boards", "colors": ["584438", "57453b", "6b553e", "5a4736", "594739"]}],
-  "ground": {"floor_wood": {"style": "planks", "colors": ["554235", "896e52", "ae9069"]}},
+  "wall_looks": [{"rect":[-272, -208, 272, 208], "style":"boards", "colors":["564138", "533f39", "6c4e36", "593f34", "594635"]}],
+  "ground": {"floor_wood": {"style": "planks", "colors": ["83654b", "87684f", "74523e", "70533f", "7d6050"]}},
   "ambience": {"dust": [{"rect": [-124, -127, -41, 14], "color": "ffe0aa", "count": 17, "day": true, "wind": [0.11, 0.02], "height": [0.34, 2.9], "size": [0.028, 0.036, 0.024]}, {"rect": [82, -30, 151, 80], "color": "fff1e3", "count": 9, "day": true, "wind": [0.11, 0.02], "height": [0.34, 2.9], "size": [0.028, 0.036, 0.024]}]}
 }

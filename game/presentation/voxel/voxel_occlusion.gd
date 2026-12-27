@@ -18,10 +18,7 @@ const CROWN_PAD: float = 1.32
 const FEATHER: float = 0.56
 ## Keep one fine dot in thirty-two across the figure, two on the rim of a fight's stage.
 const HOLES: float = 0.97
-const ROOM_WALL = preload("res://presentation/voxel/shaders/room_wall.gdshader")
-const ROOM_REVEAL = preload("res://presentation/voxel/shaders/room_wall_reveal.gdshader")
 var materials: Dictionary[String, ShaderMaterial] = {}
-var wash: bool = false
 var subjects := PackedVector4Array()
 var roots: Array[Node3D] = []
 ## 战斗演出 (owner, 2026-11-12: the gorge's walls hid the fight in it): a show's space — a
@@ -159,8 +156,6 @@ static func _key_of(original: StandardMaterial3D, exact: bool = false) -> String
 	var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))+("sways" if original.get_meta("sways",false) else "")
 	if original.emission_enabled and original.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY:
 		key += "multiply"
-	if original.has_meta("room_bounds"):
-		key += "room_wall"
 	if _finished(original, exact):
 		key += "finish%s/%s" % [original.roughness, original.metallic]
 	return key
@@ -192,17 +187,7 @@ static func stands_in(original: StandardMaterial3D) -> bool:
 func _surface(original: StandardMaterial3D, shader: Shader, exact: bool = false) -> ShaderMaterial:
 	var emission: Color = _glow_of(original, exact)
 	var material := ShaderMaterial.new()
-	if original.has_meta("room_bounds"):
-		material.shader = ROOM_REVEAL if shader == SHADER else ROOM_WALL
-		material.set_shader_parameter("room_bounds", original.get_meta("room_bounds"))
-		if shader == SHADER:
-			material.set_shader_parameter("holes", HOLES)
-			material.set_shader_parameter("feather", FEATHER)
-			_show_on(material)
-		return material
 	material.shader = shader
-	# A borrowed surface (e.g. a fighter's clothing) keeps its own finish.
-	material.set_shader_parameter("wash", wash and not exact)
 	material.set_shader_parameter("tint", original.albedo_color)
 	material.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 	material.set_shader_parameter("emission_tint",emission)
@@ -240,7 +225,6 @@ func stir(root: Node3D) -> void:
 		if _stirring == null:
 			_stirring = ShaderMaterial.new()
 			_stirring.shader = PLAIN
-			_stirring.set_shader_parameter("wash", wash)
 			_stirring.set_shader_parameter("tint", original.albedo_color)
 			_stirring.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
 			_stirring.set_shader_parameter("sway",1.0)
@@ -460,7 +444,7 @@ func _return_surface(entry: Dictionary) -> void:
 ## there is one, else one of the show's own.
 func _borrow(original: StandardMaterial3D) -> ShaderMaterial:
 	var key: String = _key_of(original, true)
-	if not wash and materials.has(key):
+	if materials.has(key):
 		return materials[key]
 	if not _borrowed.has(key):
 		_borrowed[key] = _surface(original, SHADER, true)

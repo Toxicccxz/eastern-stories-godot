@@ -9,6 +9,6 @@ void fragment() {
 	ALBEDO = albedo;
 	EMISSION = through + albedo * sky;
 	ALPHA = 1.0;
-	ROUGHNESS = wash ? 0.57 : 0.12;
-	SPECULAR = wash ? 0.17 : 0.6;
+	ROUGHNESS = 0.12;
+	SPECULAR = 0.6;
 }

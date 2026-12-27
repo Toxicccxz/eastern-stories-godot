@@ -1,45 +1,22 @@
 {
   "note": "bank.c: a scholar's tidy counting room. Celadon silk, paired windows and two racks of silver on the lacquer counter.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.4,
   "wall_height": 4.28,
   "detailed_people": true,
-  "palette": {
-    "footing": ["383134", "4b3e38", "615144", "6b594c", "7a5b43"],
-    "wall": "d9d0b5",
-    "beam": "4a4037",
-    "wall_cap": "55483a",
-    "counter_wood": "543e33",
-    "counter_cloth": "486e68",
-    "floor_wear": {"floor_shop": "aa8f69", "floor_wood": "aa8f69"},
-    "floor_dust": "aa8f69",
-    "plaster_wear": "d9d0b5"
-  },
+  "palette": {"footing": ["292633", "443637", "523f3c", "67584f", "956842"], "wall": "dbcda8", "beam": "5b3425"},
   "ground": {
-    "floor_shop": {"style": "planks", "colors": ["725640", "997a59", "b59b78"]},
-    "floor_wood": {"style": "planks", "colors": ["725640", "997a59", "b59b78"]},
-    "boundary": {"colors": ["453c38", "403731", "473e38"]}
+    "floor_shop": {"style": "planks", "colors": ["653825", "925737", "c08b58"]},
+    "floor_wood": {"style": "planks", "colors": ["653825", "925737", "c08b58"]},
+    "boundary": {"colors": ["3a2821", "37241c", "41302b"]}
   },
   "light": {
-    "ambient": {"dawn": "c5b2ac", "day": "c2d6d8", "dusk": "c59891", "night": "a3bace", "midnight": "8887ae"},
-    "ambient_energy": {"dawn": 0.484, "day": 0.537, "dusk": 0.469, "night": 0.441, "midnight": 0.359},
-    "sun": {"dawn": "ffdba7", "day": "ffefd5", "dusk": "ffae79", "night": "aac8e0", "midnight": "949ed4"},
-    "sun_energy": {"dawn": 0.492, "day": 0.565, "dusk": 0.441, "night": 0.195, "midnight": 0.148},
+    "ambient": ["d7d7c2", "819dbe"], "ambient_energy": [0.49, 0.43],
+    "sun": ["ffedc3", "aecce8"], "sun_energy": [0.69, 0.25],
     "sun_angle": {"dawn": [-21, -53], "day": [-38, -49], "dusk": [-21, 62], "night": [-38, 55], "midnight": [-51, 55]},
-    "lamp_glow": 1,
-    "window_glow": 1,
-    "carried": {"color": "ffe1b1", "range": 4.5, "day": 0, "night": 0.4},
-    "bloom": {"intensity": 0.63, "strength": 0.96, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.9, 2.04],
-      "paper": [0.075, 1.06, 0.23],
-      "specular": 0.15,
-      "window": {"colors": ["fff1ce", "b1cde7"], "energy": [1.46, 0.96]},
-      "lantern": {"scale": [0.13, 0.82], "range": [4.75, 5.4]},
-      "warm": {"scale": [0.78, 0.94]}
-    }
+    "lamp_glow": 1.16, "window_glow": 1.37,
+    "carried": {"color": "ffe3b1", "range": 4.5, "day": 0.06, "night": 0.5}
   },
   "ambience": {
     "dust": [{"rect": [103, -199, 211, -47], "height": [0.19, 3.1], "count": 28, "size": [0.021, 0.035, 0.019], "wind": [0.08, 0.035], "color": "ffe5a8", "beam": true, "soft": true, "beam_from": [161, -202]}]
@@ -55,10 +32,10 @@
     {"kind": "wall_scroll", "at": [-316, 20], "size": [68, 8], "rotation": 90, "birds": true, "bloom": "b7332a", "bird": "397c77", "wall_mounted": true},
     {"kind": "wall_scroll", "at": [-316, 85], "size": [34, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
     {"kind": "window", "at": [300, 109], "size": [83, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-216, -67], "height": 3.69, "paper": "ad4932", "glow": "ffbf7e", "ribbed": 1.13},
-    {"kind": "hanging_lantern", "at": [200, -67], "height": 3.69, "paper": "ad4932", "glow": "ffbf7e", "ribbed": 1.13},
-    {"kind": "glow", "at": [-6, -122], "height": 2.45, "color": "ffdf94", "day": 0.92, "night": 1.67, "range": 4.8, "spill": {"scale": [0.39, 0.84]}},
-    {"kind": "rug", "at": [-8, 17], "size": [296, 183], "cloth": "274954", "border": "b39762", "motif": "78a7a0", "weave": "waves"}
+    {"kind": "hanging_lantern", "at": [-216, -67], "height": 3.69, "paper": "c6411e", "glow": "ffae59", "ribbed": 1.13},
+    {"kind": "hanging_lantern", "at": [200, -67], "height": 3.69, "paper": "c6411e", "glow": "ffae59", "ribbed": 1.13},
+    {"kind": "glow", "at": [-6, -122], "height": 2.45, "color": "ffdf94", "day": 0.92, "night": 1.67, "range": 4.8},
+    {"kind": "rug", "at": [-8, 17], "size": [296, 183], "cloth": "17354a", "border": "dec286", "motif": "70b5c2", "weave": "waves"}
   ],
   "actors": {"default": {"coat": "887b56"}}
 }

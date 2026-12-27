@@ -6,10 +6,6 @@ uniform vec3 shade : source_color;
 uniform float cover;
 
 void fragment() {
-	// The distant mountains write no depth and receive no local shade.
-	if (wash && textureLod(depth_texture, SCREEN_UV, 0.0).r < 0.001) {
-		discard;
-	}
 	vec3 hit = hit_point(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec2 p = hit.xz - hit.y * slope;
 	float gap = 0.0;

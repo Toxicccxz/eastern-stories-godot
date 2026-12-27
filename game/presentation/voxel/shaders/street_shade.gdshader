@@ -1,7 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mul, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
-uniform bool wash = false;
 uniform vec2 centre;
 uniform float night;
 uniform float amount;
@@ -35,10 +34,6 @@ float shade(vec2 uv, float z, vec2 step_uv, mat4 inv) {
 }
 
 void fragment() {
-	// The distant mountains write no depth and receive no local shade.
-	if (wash && textureLod(depth_texture, SCREEN_UV, 0.0).r < 0.001) {
-		discard;
-	}
 	float z = depth_at(SCREEN_UV, INV_PROJECTION_MATRIX);
 	vec2 xy = (SCREEN_UV * 2.0 - 1.0) * vec2(INV_PROJECTION_MATRIX[0].x, INV_PROJECTION_MATRIX[1].y);
 	vec3 world = (INV_VIEW_MATRIX * vec4(xy, z, 1.0)).xyz;

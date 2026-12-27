@@ -1,20 +1,18 @@
 {
   "note": "tearoom2.c: scholars at tea,  the zither and a game still on the board. Cooler light on the worn gallery boards.",
   "indoor": true,
-  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.85,
   "wall_height": 4.14,
   "detailed_people": true,
   "palette": {
-    "footing": ["353032", "4d4646", "5e5853", "6f6258", "88604a"],
-    "wall": "d1c4a2",
-    "beam": "46352d",
-    "wood": ["683f32", "7c4c36", "6d4b3b"],
-    "floor_wear": {"floor_wood": "95745c", "floor_shop": "97704d"},
-    "wall_cap": "563f31"
+    "footing": ["30292c", "484348", "595654", "726760", "916247"],
+    "wall": "ccb893",
+    "beam": "522b20",
+    "wood": ["67372d", "824932", "6d4739"],
+    "floor_wear": {"floor_wood": "9a6d41", "floor_yard": "7c7365"}
   },
-  "wall_looks": [{"rect": [-420, -300, 404, 300], "style": "plaster", "wall": "d4c5a1"}],
+  "wall_looks": [{"rect": [-420, -300, 404, 300], "style": "plaster", "wall": "d9c7a0"}],
   "surfaces": {"cloud.tearoom2": "floor_wood"},
   "reshape": [
     {"rect": [-272, -176, 208, 128], "from": ["floor_wood"], "to": "floor_shop", "note": "A lighter field of boards under the writing tables."},
@@ -23,28 +21,19 @@
     {"rect": [64, -224, 208, -144], "from": ["floor_wood"], "to": "floor_shop"}
   ],
   "ground": {
-    "boundary": {"colors": ["483932", "413834", "4e433c"]},
-    "floor_wood": {"style": "planks", "colors": ["654738", "926b51", "b79474"]},
-    "floor_shop": {"style": "planks", "colors": ["6b4b36", "97704d", "b8956e"]}
+    "boundary": {"colors": ["422820", "302524", "52413a"]},
+    "floor_wood": {"style": "planks", "colors": ["653829", "693f2d", "7c4735", "754838"], "worn": ["90614b", "9b725a"]},
+    "floor_shop": {"style": "planks", "colors": ["905b36", "9c6940", "8a5733", "865731"], "worn": ["aa774e", "a5805a"]}
   },
   "light": {
-    "ambient": {"dawn": "beb9b5", "day": "c1d7d3", "dusk": "ccaf9f", "night": "9fbad3", "midnight": "8195b9"},
-    "ambient_energy": {"dawn": 0.48, "day": 0.528, "dusk": 0.474, "night": 0.432, "midnight": 0.354},
-    "sun": {"dawn": "ffd4a5", "day": "fff2d6", "dusk": "ffad78", "night": "a5c8e2", "midnight": "8eabce"},
-    "sun_energy": {"dawn": 0.483, "day": 0.561, "dusk": 0.444, "night": 0.192, "midnight": 0.142},
+    "ambient": ["b9cfc5", "7792c5"],
+    "ambient_energy": [0.54, 0.41],
+    "sun": ["ffedca", "a2c4ef"],
+    "sun_energy": [0.7, 0.22],
     "sun_angle": {"dawn": [-21, -54], "day": [-38, -42], "dusk": [-21, 65], "night": [-38, 55], "midnight": [-51, 55]},
-    "lamp_glow": 1,
-    "window_glow": 1,
-    "carried": {"color": "ffe3b0", "range": 4.32, "day": 0, "night": 0.467},
-    "bloom": {"intensity": 0.65, "strength": 0.97, "threshold": 0.92, "bloom": 0.027},
-    "diffusion": {
-      "blur": [1.93, 1.93],
-      "paper": [0.09, 1.05, 0.265],
-      "specular": 0.14,
-      "window": {"colors": ["fff2d8", "abcde3"], "energy": [1.49, 1.12]},
-      "lantern": {"scale": [0.15, 0.86], "range": [4.99, 5.94]},
-      "warm": {"scale": [0.67, 0.94]}
-    }
+    "lamp_glow": 1.28,
+    "window_glow": 1.37,
+    "carried": {"color": "ffdf98", "range": 4.32, "day": 0.08, "night": 0.49}
   },
   "props": [
     {"kind": "stairwell", "at": [280, -184], "size": [48, 48]},
@@ -53,10 +42,10 @@
     {"kind": "window", "at": [-382, -40], "size": [89, 16], "rotation": 90, "paper_lattice": true},
     {"kind": "window", "at": [-382, 140], "size": [89, 16], "rotation": 90, "paper_lattice": true},
     {"kind": "window", "at": [120, 238], "size": [89, 16], "rotation": 180, "paper_lattice": true},
-    {"kind": "hanging_lantern", "at": [-210, -100], "flicker": 0.06, "paper": "dba565", "ribbed": 0.95, "height": 3.55, "glow": "ffce7e"},
-    {"kind": "hanging_lantern", "at": [227, -132], "flicker": 0.06, "paper": "dba565", "ribbed": 0.95, "height": 3.55, "glow": "ffce7e"},
-    {"kind": "hanging_lantern", "at": [-69, 112], "flicker": 0.06, "paper": "dba565", "ribbed": 0.95, "height": 3.55, "glow": "ffce7e"},
-    {"kind": "hanging_lantern", "at": [300, 20], "flicker": 0.06, "ribbed": 0.95, "paper": "dba565", "height": 3.55, "glow": "ffce7e"},
+    {"kind": "hanging_lantern", "at": [-210, -100], "flicker": 0.06, "paper": "d99953", "ribbed": 0.95, "height": 3.55, "glow": "ffcc73"},
+    {"kind": "hanging_lantern", "at": [227, -132], "flicker": 0.06, "paper": "d99953", "ribbed": 0.95, "height": 3.55, "glow": "ffcc73"},
+    {"kind": "hanging_lantern", "at": [-69, 112], "flicker": 0.06, "paper": "d99953", "ribbed": 0.95, "height": 3.55, "glow": "ffcc73"},
+    {"kind": "hanging_lantern", "at": [300, 20], "flicker": 0.06, "ribbed": 0.95, "paper": "d99953", "height": 3.55, "glow": "ffcc73"},
     {"kind": "wall_scroll", "at": [-382, 40], "size": [40, 8], "calligraphy": true, "rotation": 90, "wall_mounted": true, "note": "the scholars' verses (品茗作赋)"},
     {"kind": "wall_scroll", "at": [-140, -238], "size": [40, 8], "rotation": 0, "wall_mounted": true},
     {"kind": "wall_scroll", "at": [100, -238], "size": [56, 10], "calligraphy": false, "wall_mounted": true, "birds": true, "bloom": "c57b72", "bird": "295352"},
@@ -67,9 +56,9 @@
     {"kind": "clutter", "at": [-300, -200], "size": [48, 24], "items": ["books", "cups"], "rotation": 0, "note": "a scholar's books by the desk"},
     {"kind": "clutter", "at": [60, 200], "size": [48, 24], "items": ["cups", "jar"], "rotation": 0},
     {"kind": "slippers", "at": [-160, 190], "rotation": 30, "cloth": "4e6967"},
-    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 4, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.19, "night": 0.12, "range": 5.4, "haze": [0.031, 0.01], "floor_patch": false, "spill": {"scale": [0.58, 1.38], "colors": ["fff1ce", "abcde3"]}},
-    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 3, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.04, "night": 0.12, "range": 5.4, "haze": [0.024, 0.01], "floor_patch": false, "spill": {"scale": [0.58, 1.38], "colors": ["fff2d0", "abcde3"]}},
-    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 3, "soft": true, "color": "ffe598", "light": "ffe598", "day": 0.95, "night": 0.12, "range": 5.4, "haze": [0.021, 0.01], "floor_patch": false, "spill": {"scale": [0.58, 1.38], "colors": ["ffeec5", "abcde3"]}},
+    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 4, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.19, "night": 0.12, "range": 5.4, "haze": [0.047, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 3, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.04, "night": 0.12, "range": 5.4, "haze": [0.037, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 3, "soft": true, "color": "ffe598", "light": "ffe598", "day": 0.95, "night": 0.12, "range": 5.4, "haze": [0.033, 0.01], "floor_patch": false},
     {"kind": "glow", "at": [-305, 173], "height": 2.4, "color": "ffc765", "day": 0.48, "night": 1.47, "range": 3.48},
     {"kind": "glow", "at": [127, -199], "height": 1.5, "color": "ff8321", "day": 0.5, "night": 1.25, "range": 2.84, "flicker": 0.08}
   ],

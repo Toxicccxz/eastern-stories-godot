@@ -1,32 +1,19 @@
 {
   "indoor": false,
-  "wash": {
-    "air": ["f1e9cf", "7290a2"],
-    "veil": [0.111, 0.083],
-    "chroma": [0.659, 0.668]
-  },
   "camera_size": 18.6,
   "npc_reveal": 1.48,
   "detailed_people": true,
   "sunbreaks": {"rect": [-64, 80, 1632, 1200], "axis": [0.84, -0.39], "shade": "4a7493", "amount": 0.56, "flecks": 0.28, "stone_wear": 0.78},
   "light": {
-    "ambient": {"dawn": "86b5ce", "day": "c7d9dd", "dusk": "a6add9", "night": "94adbb", "midnight": "40618b"},
-    "ambient_energy": {"dawn": 0.763, "day": 0.819, "dusk": 0.673, "night": 0.6, "midnight": 0.355},
-    "sun": {"dawn": "ffce98", "day": "ffe9c6", "dusk": "ff9651", "night": "98b8da", "midnight": "86afdf"},
+    "ambient": {"dawn": "86b5ce", "day": "94c6e4", "dusk": "a6add9", "night": "8392d0", "midnight": "40618b"},
+    "ambient_energy": {"dawn": 0.68, "day": 0.73, "dusk": 0.6, "night": 0.71, "midnight": 0.42},
+    "sun": {"dawn": "ffce98", "day": "ffe2ab", "dusk": "ff9651", "night": "a5dcea", "midnight": "86afdf"},
     "sun_angle": {"dawn": [-21, -63], "day": [-32, -63], "dusk": [-17, 65], "night": [-40, -55], "midnight": [-48, -60]},
-    "sun_energy": {"dawn": 0.717, "day": 1.05, "dusk": 1.022, "night": 0.395, "midnight": 0.273},
-    "carried": {"color": "ffdaa2", "range": 5.8, "attenuation": 1.3, "day": 0, "night": 0.575},
+    "sun_energy": {"dawn": 1.01, "day": 1.48, "dusk": 1.44, "night": 0.55, "midnight": 0.38},
+    "carried": {"color": "ffbf73", "range": 5.8, "attenuation": 1.3, "day": 0, "night": 0.99},
     "white": 1.48,
-    "bloom": {"intensity": 0.7, "strength": 0.97, "bloom": 0.038, "threshold": 0.86},
-    "fog": {"color": {"dawn": "e8dad4", "day": "aad6e1", "dusk": "eea47c", "night": "12334c", "midnight": "0b1d35"}, "height": -7, "height_density": 0, "depth": [40, 106], "depth_density": {"dawn": 0.53, "day": 0.17, "dusk": 0.32, "night": 0.29, "midnight": 0.31}},
-    "window_glow": 1.26,
-    "diffusion": {
-      "sun_specular": 0.29,
-      "blur": [2.26, 1.82],
-      "specular": 0.116,
-      "warm": {"tint": "ffbf70", "scale": [0.33, 0.85]},
-      "cool": {"scale": [0.79, 0.93]}
-    }
+    "bloom": {"intensity": 0.81, "strength": 1.1, "threshold": 0.67, "bloom": 0.05},
+    "fog": {"color": {"dawn": "e8dad4", "day": "aad6e1", "dusk": "eea47c", "night": "12334c", "midnight": "0b1d35"}, "height": -7, "height_density": 0, "depth": [40, 106], "depth_density": {"dawn": 0.53, "day": 0.17, "dusk": 0.32, "night": 0.29, "midnight": 0.31}}
   },
   "note": "番坊码头、船工棚 (native:fanfang/dock, shed; 番坊 A): the port at the sea cliff's foot — the steps come down at the north-west onto a quay of big worn stones crusted white with salt, crates and bales up from the boats, salt in sacks waiting for the porters, a derrick, the 市舶司's table with its ledger and steelyard under a lantern; two wooden jetties on piles out into a grey-blue sea, three flat-bottomed boats with mat sails rolled tied up beside them (the boats are others': theme:4); west under the cliff the boatmen's thatched lean-to with nets drying, oars, coils of rope and a pot of fish soup on stones; gulls on the posts. Old and used: tar and fish-scale stains, broken crates, a net torn and patched, weed on the piles.",
   "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 2.4, "top": "6a7458", "bottom": "3a3630", "strata": ["4e4842", "5a544c", "443e38"]},
@@ -114,8 +101,8 @@
     {"kind": "glow", "at": [1200, 400], "color": "ffb070", "day": 0.24, "night": 1.72, "range": 8, "height": 1.86},
     {"kind": "torch", "at": [560, 1048], "size": [16, 16], "height": 1.6, "note": "a torch on a pile at the west jetty's head"},
     {"kind": "glow", "at": [616, 1020], "color": "ffa860", "day": 0, "night": 1.45, "range": 6, "height": 1.6},
-    {"kind": "glow", "at": [960, 922], "color": "ff934e", "day": 0, "night": 1.65, "range": 8.3, "height": 2.4, "spill": {"bounce": [{"offset": [-1.428, -0.57, -4.19], "color": "ffbe70", "night": 0.68, "range": 4.65, "attenuation": 1.34}]}},
-    {"kind": "glow", "at": [706, 710], "color": "ff9855", "day": 0, "night": 1.4, "range": 6.6, "height": 2.6, "spill": {"bounce": [{"offset": [-0.8, -0.48, 3.025], "color": "ffce8a", "night": 0.91, "range": 4.45, "attenuation": 1.34}]}},
+    {"kind": "glow", "at": [960, 922], "color": "ff934e", "day": 0, "night": 1.65, "range": 8.3, "height": 2.4},
+    {"kind": "glow", "at": [706, 710], "color": "ff9855", "day": 0, "night": 1.4, "range": 6.6, "height": 2.6},
     {"kind": "glow", "at": [536, 848], "color": "ff914e", "day": 0, "night": 1.6, "range": 7.6, "height": 1.6},
     {"kind": "glow", "at": [300, 600], "color": "ffa860", "day": 0.34, "night": 2.44, "range": 5, "height": 1.38, "note": "the fire under the soup pot"},
     {"kind": "far_peak", "at": [-500, 1800], "size": [400, 240], "height": 4, "elevation": -0.3, "colors": ["7a8a90", "86969a", "6e7e86"], "note": "a headland across the bay, in the haze"},
