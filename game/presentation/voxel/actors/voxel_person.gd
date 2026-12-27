@@ -14,6 +14,7 @@ const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd"
 const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
 const DoorPeek = preload("res://presentation/voxel/actors/voxel_door_peek.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
+const Lash = preload("res://presentation/voxel/actors/voxel_lash.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
 const HEIGHTS: Dictionary = {
 	"child": {"legs": 0.7, "torso": 0.72, "head": 0.9, "width": 0.82},
@@ -111,6 +112,19 @@ const OWN_EDGE: Dictionary[String, Array] = {
 	"whisk": [Vector3(0, -0.02, 0.1), Vector3(0, -0.27, 0.1)], "fan": [Vector3(0, -0.06, 0.1), Vector3(0, 0.13, 0.1)],
 }
 
+## From the leading hand along the haft: where the other one can take it (else right beside it).
+const SHAFTS: Dictionary[String, Vector2] = {
+	"axe": Vector2(-0.11, 0.38), "hammer": Vector2(-0.11, 0.38), "staff": Vector2(-0.5, 1.0), "fork": Vector2(-0.5, 0.85), "whip": Vector2(-0.07, 0.0),
+	"own staff": Vector2(-0.5, 1.0), "own spear": Vector2(-0.5, 0.9), "own glaive": Vector2(-0.5, 0.8), "own sledge": Vector2(-0.2, 0.8), "own hammer": Vector2(0.0, 0.14), "own axe": Vector2(0.0, 0.12),
+}
+
+const LONG: Dictionary[String, float] = {
+	"staff": 1.2, "spear": 1.38, "glaive": 1.44, "hammer": 0.37, "axe": 0.4, "cleaver": 0.32, "whisk": 0.27, "fan": 0.13,
+}
+
+## The way each of those lies in the hand as it is carried: up along the arm, or hanging below it.
+const OWN_UP: Array[String] = ["staff", "spear", "glaive", "fan"]
+
 ## 打斗动作 (DECISIONS「打斗动作」): elbows, knees and ankles. What is below a joint hangs from its own
 ## node, in the space of the whole limb (what is drawn there keeps its place on the limb): at ease
 ## the limbs are straight, as they always were, and only a fight's poses (show_pose()) bend them.
@@ -118,15 +132,32 @@ const OWN_EDGE: Dictionary[String, Array] = {
 const ARM: float = 0.45
 const UPPER_ARM: float = 0.21
 const FOOT: float = 0.15
+## The middle of the sole from the ankle; how far to each side of the point two palms are put; how far
+## the head turns over the shoulders (radians).
+const SOLE := Vector3(0, -0.15, 0.07)
+const PALMS: float = 0.1
+const NECK_TURN: float = 1.0
 var elbows: Array[Node3D] = []
 var knees: Array[Node3D] = []
 var ankles: Array[Node3D] = []
+## The head and what is on it, over the neck (a joint like the others: the torso's space).
+var neck: Node3D
 ## The pose the fight's show holds the figure in (null: the older motions alone: GUARD, STRIKES),
 ## the one shown last, and the point in the world its blade is brought to (INF: none), how surely (0..1).
 var fight_pose: VoxelFightPose
 var shown_pose: VoxelFightPose
 var aim := Vector3.INF
 var aim_share: float = 0.0
+## What is brought to that point: &"blade" (it turns in the hand), &"hand", &"off" (the other hand),
+## &"both" (the palms, side by side), &"foot" (the leading hand's side) or &"lash"; and, for a lash
+## that winds round something there, which way that runs (ZERO: it does not).
+var aim_with: StringName = &"blade"
+var aim_round := Vector3.ZERO
+## A blade: how far from the hand along it the point is (the hand gives way for that); below 0: anywhere.
+var aim_far: float = -1.0
+## Both hands put this much higher than the pose has them (units, times aim_share): it parries one much
+## taller or smaller than itself.
+var hands_up: float = 0.0
 ## Whether it is in an exchange now: its rocking and its breath are held, so that the two meet
 ## where they were worked out to.
 var poised: bool = false
@@ -215,6 +246,15 @@ var frame: Node3D
 ## The weapon drawn in its hand ("" none) and the node that holds it.
 var armed: String = ""
 var _weapon: Node3D
+## A whip's lash (in the weapon's node).
+var _lash: Lash
+## What its look carries as a weapon (OWN_ARMS), on its own node at the grip, and how far a fight's
+## pose turns it in the hand (0 as it is carried .. 1).
+var _carried: Node3D
+var _drawn_out: float = 0.0
+var _drawn_from: float = 0.0
+## How long until the hand that threw something has the next one.
+var _flown: float = 0.0
 ## How far into the guard it is (0 at ease .. 1 on guard) and how long the change takes.
 var _guard: float = 0.0
 var _guard_seconds: float = 0.0
@@ -336,6 +376,8 @@ func _ready() -> void:
 	add_child(frame)
 	torso = Node3D.new()
 	frame.add_child(torso)
+	neck = Node3D.new()
+	torso.add_child(neck)
 	_box(torso, Vector3(0, 0.91, 0), Vector3(0.55, 0.58, 0.34), coat)
 	_box(torso, Vector3(0, 0.6, 0), Vector3(0.62, 0.22, 0.41), coat)
 	if waist == "belt":
@@ -357,7 +399,7 @@ func _ready() -> void:
 	else:
 		_head(skin)
 	eyes = Node3D.new()
-	torso.add_child(eyes)
+	neck.add_child(eyes)
 	eyes.position = _at(Vector3(0, 1.45, 0.235))
 	for x: float in [-0.09, 0.09]:
 		if not headless:
@@ -501,38 +543,38 @@ func set_detail(enabled: bool) -> void:
 ## The head and what is on it: hair, beard, headwear.
 func _head(skin: String) -> void:
 	var hair: String = _hex("hair", "30323b")
-	_box(torso, Vector3(0, 1.42, 0.035), Vector3(0.43, 0.43, 0.38), skin, true)
-	_box(torso, Vector3(0, 1.37, 0.25), Vector3(0.08, 0.08, 0.09), "e5b77d" if not look.has("skin") else Color(skin).lightened(0.1).to_html(false), true)
+	_box(neck, Vector3(0, 1.42, 0.035), Vector3(0.43, 0.43, 0.38), skin, true)
+	_box(neck, Vector3(0, 1.37, 0.25), Vector3(0.08, 0.08, 0.09), "e5b77d" if not look.has("skin") else Color(skin).lightened(0.1).to_html(false), true)
 	var style: String = _word("hair_style", "topknot")
 	var headwear: String = _word("headwear", "straw_hat" if hat else "none")
 	if style != "bald":
-		_box(torso, Vector3(0, 1.59, -0.035), Vector3(0.48, 0.18, 0.43), hair, true)
-		_box(torso, Vector3(0, 1.4, -0.19), Vector3(0.45, 0.37, 0.1), hair, true)
-		_box(torso, Vector3(-0.17, 1.46, 0.17), Vector3(0.1, 0.2, 0.07), hair, true)
-		_box(torso, Vector3(0.12, 1.53, 0.21), Vector3(0.14, 0.12, 0.05), hair, true)
+		_box(neck, Vector3(0, 1.59, -0.035), Vector3(0.48, 0.18, 0.43), hair, true)
+		_box(neck, Vector3(0, 1.4, -0.19), Vector3(0.45, 0.37, 0.1), hair, true)
+		_box(neck, Vector3(-0.17, 1.46, 0.17), Vector3(0.1, 0.2, 0.07), hair, true)
+		_box(neck, Vector3(0.12, 1.53, 0.21), Vector3(0.14, 0.12, 0.05), hair, true)
 	else:
-		_box(torso, Vector3(0, 1.6, 0.0), Vector3(0.44, 0.06, 0.36), Color(skin).darkened(0.04).to_html(false), true)
+		_box(neck, Vector3(0, 1.6, 0.0), Vector3(0.44, 0.06, 0.36), Color(skin).darkened(0.04).to_html(false), true)
 	var covered: bool = headwear in ["cloth_cap", "official_cap", "straw_hat", "helmet"]
 	match style:
 		"topknot":
 			if not covered:
-				_box(torso, Vector3(0, 1.75, -0.08), Vector3(0.2, 0.19, 0.2), hair, true)
-				_box(torso, Vector3(0, 1.67, -0.08), Vector3(0.22, 0.06, 0.22), _hex("hair_tie", _hex("accent", "b5573f")), true)
+				_box(neck, Vector3(0, 1.75, -0.08), Vector3(0.2, 0.19, 0.2), hair, true)
+				_box(neck, Vector3(0, 1.67, -0.08), Vector3(0.22, 0.06, 0.22), _hex("hair_tie", _hex("accent", "b5573f")), true)
 		"ponytail":
 			# Tied high at the back of the crown, the tail down the back of the head.
 			if not covered:
-				_box(torso, Vector3(0, 1.7, -0.17), Vector3(0.16, 0.14, 0.16), hair, true)
-				_box(torso, Vector3(0, 1.62, -0.2), Vector3(0.18, 0.05, 0.18), _hex("hair_tie", _hex("accent", "b5573f")), true)
+				_box(neck, Vector3(0, 1.7, -0.17), Vector3(0.16, 0.14, 0.16), hair, true)
+				_box(neck, Vector3(0, 1.62, -0.2), Vector3(0.18, 0.05, 0.18), _hex("hair_tie", _hex("accent", "b5573f")), true)
 				drawn.append("ponytail_tie")
-			_box(torso, Vector3(0, 1.38, -0.27), Vector3(0.13, 0.46, 0.08), hair, true)
+			_box(neck, Vector3(0, 1.38, -0.27), Vector3(0.13, 0.46, 0.08), hair, true)
 			drawn.append("ponytail")
 		"double_bun":
 			for x: float in [-0.17, 0.17]:
-				_box(torso, Vector3(x, 1.72, -0.04), Vector3(0.17, 0.17, 0.17), hair, true)
-				_box(torso, Vector3(x, 1.66, -0.04), Vector3(0.19, 0.05, 0.19), _hex("hair_tie", _hex("accent", "b5573f")), true)
+				_box(neck, Vector3(x, 1.72, -0.04), Vector3(0.17, 0.17, 0.17), hair, true)
+				_box(neck, Vector3(x, 1.66, -0.04), Vector3(0.19, 0.05, 0.19), _hex("hair_tie", _hex("accent", "b5573f")), true)
 			drawn.append("double_bun")
 		"long":
-			_box(torso, Vector3(0, 1.12, -0.21), Vector3(0.42, 0.5, 0.08), hair, true)
+			_box(neck, Vector3(0, 1.12, -0.21), Vector3(0.42, 0.5, 0.08), hair, true)
 			drawn.append("long_hair")
 		"short":
 			drawn.append("short_hair")
@@ -541,18 +583,18 @@ func _head(skin: String) -> void:
 		drawn.append("beard:" + beard)
 	match beard:
 		"moustache":
-			_box(torso, Vector3(0, 1.315, 0.235), Vector3(0.2, 0.04, 0.04), hair, true)
+			_box(neck, Vector3(0, 1.315, 0.235), Vector3(0.2, 0.04, 0.04), hair, true)
 		"chin_three":
-			_box(torso, Vector3(0, 1.2, 0.21), Vector3(0.08, 0.16, 0.06), hair, true)
+			_box(neck, Vector3(0, 1.2, 0.21), Vector3(0.08, 0.16, 0.06), hair, true)
 			for x: float in [-0.13, 0.13]:
-				_box(torso, Vector3(x, 1.24, 0.2), Vector3(0.05, 0.12, 0.05), hair, true)
+				_box(neck, Vector3(x, 1.24, 0.2), Vector3(0.05, 0.12, 0.05), hair, true)
 		"full":
-			_box(torso, Vector3(0, 1.26, 0.2), Vector3(0.43, 0.14, 0.06), hair, true)
+			_box(neck, Vector3(0, 1.26, 0.2), Vector3(0.43, 0.14, 0.06), hair, true)
 			for x: float in [-0.2, 0.2]:
-				_box(torso, Vector3(x, 1.34, 0.12), Vector3(0.05, 0.16, 0.14), hair, true)
+				_box(neck, Vector3(x, 1.34, 0.12), Vector3(0.05, 0.16, 0.14), hair, true)
 		"long":
-			_box(torso, Vector3(0, 1.16, 0.22), Vector3(0.18, 0.26, 0.06), hair, true)
-			_box(torso, Vector3(0, 1.315, 0.235), Vector3(0.22, 0.04, 0.04), hair, true)
+			_box(neck, Vector3(0, 1.16, 0.22), Vector3(0.18, 0.26, 0.06), hair, true)
+			_box(neck, Vector3(0, 1.315, 0.235), Vector3(0.22, 0.04, 0.04), hair, true)
 	if headwear != "none":
 		drawn.append("headwear:" + headwear)
 	match headwear:
@@ -560,34 +602,34 @@ func _head(skin: String) -> void:
 			var straw: String = _hex("headwear_color", "")
 			for layer: int in 4:
 				var shade: String = ["ad8147", "b28d50", "bc985d", "caa76b"][layer] if straw.is_empty() else Color(straw).lightened(layer*0.06).to_html(false)
-				_box(torso, Vector3(0, 1.7 + layer*0.08, 0), Vector3(1.0 - layer*0.2, 0.08, 0.9 - layer*0.18), shade, true)
+				_box(neck, Vector3(0, 1.7 + layer*0.08, 0), Vector3(1.0 - layer*0.2, 0.08, 0.9 - layer*0.18), shade, true)
 		"cloth_cap":
 			var cap: String = _hex("headwear_color", "2c2c30")
-			_box(torso, Vector3(0, 1.69, -0.02), Vector3(0.5, 0.16, 0.45), cap, true)
-			_box(torso, Vector3(0, 1.62, 0.19), Vector3(0.5, 0.06, 0.06), Color(cap).darkened(0.25).to_html(false), true)
+			_box(neck, Vector3(0, 1.69, -0.02), Vector3(0.5, 0.16, 0.45), cap, true)
+			_box(neck, Vector3(0, 1.62, 0.19), Vector3(0.5, 0.06, 0.06), Color(cap).darkened(0.25).to_html(false), true)
 		"headscarf":
 			var cloth: String = _hex("headwear_color", _hex("accent", "6a5a8a"))
-			_box(torso, Vector3(0, 1.6, -0.01), Vector3(0.5, 0.1, 0.45), cloth, true)
-			_box(torso, Vector3(0, 1.66, -0.24), Vector3(0.14, 0.12, 0.08), cloth, true)
-			_box(torso, Vector3(0.05, 1.5, -0.27), Vector3(0.06, 0.18, 0.04), cloth, true)
+			_box(neck, Vector3(0, 1.6, -0.01), Vector3(0.5, 0.1, 0.45), cloth, true)
+			_box(neck, Vector3(0, 1.66, -0.24), Vector3(0.14, 0.12, 0.08), cloth, true)
+			_box(neck, Vector3(0.05, 1.5, -0.27), Vector3(0.06, 0.18, 0.04), cloth, true)
 		"crown":
-			_box(torso, Vector3(0, 1.75, -0.08), Vector3(0.2, 0.19, 0.2), hair, true)
-			_box(torso, Vector3(0, 1.8, -0.08), Vector3(0.16, 0.12, 0.24), _hex("headwear_color", "7fb39a"), true)
-			_box(torso, Vector3(0, 1.79, -0.08), Vector3(0.3, 0.03, 0.03), "d8c48a", true)
+			_box(neck, Vector3(0, 1.75, -0.08), Vector3(0.2, 0.19, 0.2), hair, true)
+			_box(neck, Vector3(0, 1.8, -0.08), Vector3(0.16, 0.12, 0.24), _hex("headwear_color", "7fb39a"), true)
+			_box(neck, Vector3(0, 1.79, -0.08), Vector3(0.3, 0.03, 0.03), "d8c48a", true)
 		"official_cap":
 			var black: String = _hex("headwear_color", "1e1e24")
-			_box(torso, Vector3(0, 1.71, -0.03), Vector3(0.5, 0.2, 0.46), black, true)
-			_box(torso, Vector3(0, 1.79, -0.2), Vector3(0.3, 0.16, 0.12), black, true)
+			_box(neck, Vector3(0, 1.71, -0.03), Vector3(0.5, 0.2, 0.46), black, true)
+			_box(neck, Vector3(0, 1.79, -0.2), Vector3(0.3, 0.16, 0.12), black, true)
 			for x: float in [-0.42, 0.42]:
-				_box(torso, Vector3(x, 1.72, -0.12), Vector3(0.36, 0.04, 0.1), black, true)
+				_box(neck, Vector3(x, 1.72, -0.12), Vector3(0.36, 0.04, 0.1), black, true)
 		"helmet":
 			# A soldier's bronze or iron helmet (军盔): the bowl over the hair, a rim at the brow,
 			# the knob on top (缨钮) in the tassel's colour.
 			var bronze: String = _hex("headwear_color", "8a6a3a")
-			_box(torso, Vector3(0, 1.66, -0.02), Vector3(0.5, 0.14, 0.45), bronze, true)
-			_box(torso, Vector3(0, 1.75, -0.02), Vector3(0.34, 0.05, 0.31), Color(bronze).lightened(0.08).to_html(false), true)
-			_box(torso, Vector3(0, 1.6, 0.2), Vector3(0.5, 0.04, 0.06), Color(bronze).darkened(0.25).to_html(false), true)
-			_box(torso, Vector3(0, 1.81, -0.02), Vector3(0.07, 0.08, 0.07), _hex("tassel_color", _hex("accent", "a8322a")), true)
+			_box(neck, Vector3(0, 1.66, -0.02), Vector3(0.5, 0.14, 0.45), bronze, true)
+			_box(neck, Vector3(0, 1.75, -0.02), Vector3(0.34, 0.05, 0.31), Color(bronze).lightened(0.08).to_html(false), true)
+			_box(neck, Vector3(0, 1.6, 0.2), Vector3(0.5, 0.04, 0.06), Color(bronze).darkened(0.25).to_html(false), true)
+			_box(neck, Vector3(0, 1.81, -0.02), Vector3(0.07, 0.08, 0.07), _hex("tassel_color", _hex("accent", "a8322a")), true)
 
 
 ## A sentry's parade harness. Keep the polearm in its original hand.
@@ -619,15 +661,15 @@ func _lamellar(plate: String, trim: String) -> void:
 				_box(torso,at+Vector3(x,0,side*0.025),Vector3(width*0.17,0.13 if row==0 else 0.075,0.034),light if (i+row)%3==0 else plate)
 			if row<2:
 				_box(torso,at+Vector3(0,-0.067 if row==0 else -0.037,side*0.029),Vector3(width,0.024,0.037),trim)
-		_box(torso,Vector3(side*0.24,1.51,-0.062),Vector3(0.064,0.225,0.236),dark,true)
-		_box(torso,Vector3(side*0.249,1.408,-0.062),Vector3(0.068,0.047,0.245),trim,true)
-	_box(torso,Vector3(0,1.625,-0.008),Vector3(0.53,0.041,0.484),trim,true)
-	_box(torso,Vector3(0,1.705,0.163),Vector3(0.077,0.13,0.121),trim,true)
-	_box(torso,Vector3(0,1.797,-0.02),Vector3(0.137,0.082,0.145),trim,true)
+		_box(neck,Vector3(side*0.24,1.51,-0.062),Vector3(0.064,0.225,0.236),dark,true)
+		_box(neck,Vector3(side*0.249,1.408,-0.062),Vector3(0.068,0.047,0.245),trim,true)
+	_box(neck,Vector3(0,1.625,-0.008),Vector3(0.53,0.041,0.484),trim,true)
+	_box(neck,Vector3(0,1.705,0.163),Vector3(0.077,0.13,0.121),trim,true)
+	_box(neck,Vector3(0,1.797,-0.02),Vector3(0.137,0.082,0.145),trim,true)
 	_plume = Node3D.new()
 	_plume.name = "HelmetPlume"
 	_plume.position = _at(Vector3(0,1.834,-0.02),true)
-	torso.add_child(_plume)
+	neck.add_child(_plume)
 	var red := _hex("tassel_color","b52d23")
 	var tip := Color(red).lightened(0.19).to_html(false)
 	for i: int in 6:
@@ -668,6 +710,14 @@ func _draw_prop(prop: String) -> void:
 	drawn.append("prop:" + prop)
 	var hand: Node3D = elbows[0]
 	var grip := _grip()
+	if OWN_ARMS.has(prop) and not (prop == "hammer" and not irons.is_empty()):
+		# On its own node at the grip: a fight turns it in the hand.
+		_carried = Node3D.new()
+		_carried.name = "Carried"
+		_carried.position = grip
+		hand.add_child(_carried)
+		hand = _carried
+		grip = Vector3.ZERO
 	var metal: String = _hex("metal", "b9a26a")
 	var wood: String = _hex("wood", "6b4a30")
 	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
@@ -762,6 +812,7 @@ func _draw_prop(prop: String) -> void:
 				_sledge = Node3D.new()
 				hand.add_child(_sledge)
 				_sledge.position = grip
+				_carried = _sledge
 				_held(_sledge, Vector3(0, -0.4, 0), Vector3(0.066, 1.31, 0.066), wood)
 				_held(_sledge, Vector3(0, -1.04, 0), Vector3(0.16, 0.18, 0.36), "343240")
 				_held(_sledge, Vector3(0, -1.04, -0.18), Vector3(0.16, 0.16, 0.056), "bcb0a0")
@@ -1111,8 +1162,11 @@ func _process(delta: float) -> void:
 		_seat.visible = posed
 	# 战斗肢体: on guard (or fallen) the fight's pose is the whole body's.
 	_guard = move_toward(_guard, 1.0 if fighting else 0.0, delta/_guard_seconds if _guard_seconds > 0.0 else 1.0)
-	if _weapon != null and _weapon.visible != (_guard > 0.5 and limp < 0.5):
-		_weapon.visible = not _weapon.visible
+	if _weapon != null:
+		_flown = maxf(0.0, _flown - delta)
+		var out: bool = _guard > 0.5 and limp < 0.5 and _flown <= 0.0
+		if _weapon.visible != out:
+			_weapon.visible = out
 	var stance: float = 0.0 if walking or posed else _guard
 	if _ledger != null or _lap_sword != null or _needlework != null:
 		var resting := at_ease and not fighting and _guard == 0.0 and limp == 0.0 and not sitting and _sit == 0.0 \
@@ -1759,6 +1813,7 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 		_weapon.get_parent().remove_child(_weapon)
 		_weapon.queue_free()
 		_weapon = null
+		_lash = null
 	if wanted.is_empty() or arms.size() < 2:
 		return
 	_weapon = Node3D.new()
@@ -1773,6 +1828,7 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 func stand_down(seconds: float = 0.0) -> void:
 	fighting = false
 	aim = Vector3.INF
+	hands_up = 0.0
 	poised = false
 	_guard_seconds = seconds
 	swing = 0.0
@@ -1784,16 +1840,27 @@ func stand_down(seconds: float = 0.0) -> void:
 ## that node's own space — the weapon drawn in its hand, or the look's own; [] when it strikes
 ## with nothing (a bare hand, something thrown).
 func strike_edge() -> Array:
+	if _lash != null and fight_pose != null:
+		return [_lash.end, Vector3(0, -0.05, 0), Vector3(0, 0.05, 0)]
 	if _weapon != null and WEAPON_EDGE.has(armed):
 		var along: Array = WEAPON_EDGE[armed]
 		return [_weapon, Vector3(0, 0, float(along[0])), Vector3(0, 0, float(along[1]))]
 	var held: String = _word("prop", "none")
-	if armed.is_empty() and OWN_EDGE.has(held) and arms.size() == 2:
+	if armed.is_empty() and OWN_EDGE.has(held) and _carried != null:
 		if _sledge != null:
 			return [_sledge, Vector3(0, -0.78, 0), Vector3(0, -1.13, 0)]
-		var grip: Vector3 = _grip()
-		return [elbows[_lead], grip + (OWN_EDGE[held][0] as Vector3), grip + (OWN_EDGE[held][1] as Vector3)]
+		return [_carried, OWN_EDGE[held][0], OWN_EDGE[held][1]]
 	return []
+
+
+## What it fights with: the weapon drawn in its hand, what its look carries, or its bare hands (&"hand").
+func fights_with() -> String:
+	if not armed.is_empty():
+		return armed
+	var held: String = _word("prop", "none")
+	if not OWN_ARMS.has(held) or _carried == null:
+		return "hand"
+	return "sledge" if _sledge != null else "own " + held if held in ["hammer", "axe"] else held
 
 
 ## Where its striking hand is now (the world's space): what it throws leaves from here.
@@ -1848,9 +1915,67 @@ func blade_point(share: float) -> Vector3:
 	return (edge[0] as Node3D).global_transform * (edge[1] as Vector3).lerp(edge[2], share)
 
 
+## What it held to throw is gone from its hand; another is there a moment later.
+func let_fly() -> void:
+	_flown = 0.45
+	if _weapon != null:
+		_weapon.visible = false
+
+
+## How long its arms are, by a grown one's.
+func grown() -> float:
+	return _torso_k
+
+
+## The hand it leads with: 0 the right, 1 the left (its right is full).
+func leads() -> int:
+	return _lead
+
+
+## Which way what it parries `with` runs, in the world: its blade, or that forearm.
+func held_along(with: StringName) -> Vector3:
+	if with == &"blade":
+		return blade_point(1.0) - blade_point(0.0)
+	var index: int = 1 - _lead if with == &"off" else _lead
+	return fist(index) - elbows[index].global_transform*Vector3(0, -UPPER_ARM*_torso_k, 0)
+
+
 ## Its leading hand, in the world.
 func lead_hand() -> Vector3:
 	return _hand_of(_lead).global_transform * _grip()
+
+
+## The end of a limb, in the world: the fist of the hand `index`, the sole of the foot on that side.
+func fist(index: int) -> Vector3:
+	return elbows[index].global_transform*Vector3(0, -ARM*_torso_k, 0)
+
+
+func sole(index: int) -> Vector3:
+	return ankles[index].global_transform*(Vector3(0, FOOT - 0.57*_legs_k, 0) + SOLE)
+
+
+## What a blow is struck (or met) `with` (aim_with), in the world, as it stands now: where that limb
+## hangs from, and its end. A blade: from the hand, to the point `share` along its edge (`units`: that
+## far from the hand instead).
+func limb(with: StringName, share: float = 1.0, units: bool = false) -> Array[Vector3]:
+	match with:
+		&"hand":
+			return [arms[_lead].global_position, fist(_lead)]
+		&"off":
+			return [arms[1 - _lead].global_position, fist(1 - _lead)]
+		&"both":
+			return [(arms[0].global_position + arms[1].global_position)*0.5, (fist(0) + fist(1))*0.5]
+		&"foot":
+			return [legs[_lead].global_position, sole(_lead)]
+		&"lash":
+			return [lead_hand(), _lash.tip() if _lash != null else lead_hand()]
+	if units:
+		var edge: Array = strike_edge()
+		if edge.is_empty():
+			return [lead_hand(), lead_hand()]
+		var place: Transform3D = (edge[0] as Node3D).global_transform
+		return [lead_hand(), lead_hand() + (place*(edge[2] as Vector3) - place*(edge[1] as Vector3)).normalized()*share]
+	return [lead_hand(), blade_point(share)]
 
 
 ## The front of its breast, in the world.
@@ -1864,6 +1989,9 @@ func hold_pose(to: VoxelFightPose, seconds: float) -> void:
 	_pose_leaves = false
 	if fight_pose == null and _guard > 0.0 and seconds > 0.0:
 		fight_pose = angled(GUARD)
+		_drawn_out = 0.0
+	elif fight_pose == null:
+		_drawn_out = 1.0
 	if fight_pose == null or seconds <= 0.0:
 		fight_pose = to
 		_pose_to = null
@@ -1871,6 +1999,7 @@ func hold_pose(to: VoxelFightPose, seconds: float) -> void:
 	if (_pose_to if _pose_to != null else fight_pose) == to:
 		return
 	_pose_from = fight_pose
+	_drawn_from = _drawn_out
 	_pose_to = to
 	_pose_at = 0.0
 	_pose_seconds = seconds
@@ -1889,6 +2018,7 @@ func leave_pose(seconds: float) -> void:
 
 ## The fight's show moves the figure itself from here on (BattleDuelTake): no pose on its way.
 func seize_pose(pose: VoxelFightPose) -> void:
+	_drawn_out = 1.0 if fight_pose == null else move_toward(_drawn_out, 1.0, 0.1)
 	_pose_to = null
 	_pose_leaves = false
 	fight_pose = pose
@@ -1896,6 +2026,7 @@ func seize_pose(pose: VoxelFightPose) -> void:
 
 func _drop_pose() -> void:
 	seize_pose(null)
+	_drawn_out = 0.0
 	shown_pose = null
 	poised = false
 	aim = Vector3.INF
@@ -1905,7 +2036,9 @@ func _ease_pose(delta: float) -> void:
 	if _pose_to == null:
 		return
 	_pose_at += delta
-	fight_pose = VoxelFightPose.mix(_pose_from, _pose_to, smoothstep(0.0, 1.0, _pose_at/_pose_seconds))
+	var share: float = smoothstep(0.0, 1.0, _pose_at/_pose_seconds)
+	fight_pose = VoxelFightPose.mix(_pose_from, _pose_to, share)
+	_drawn_out = lerpf(_drawn_from, 0.0 if _pose_leaves else 1.0, share)
 	if _pose_at >= _pose_seconds:
 		fight_pose = _pose_to
 		_pose_to = null
@@ -1933,6 +2066,8 @@ static func angled(p: Array) -> VoxelFightPose:
 	pose.hip = Vector3(0, -0.57*(1.0 - cos(maxf(absf(p[7]), absf(p[8])))), 0)
 	pose.foot_off = Vector3(0.17, 0, -0.57*sin(p[7]))
 	pose.foot_lead = Vector3(-0.17, 0, -0.57*sin(p[8]))
+	pose.look = 0.0
+	pose.lash_trails = 1.0
 	return pose
 
 
@@ -1973,15 +2108,22 @@ func show_pose(stance: float = 1.0) -> void:
 	var sunk := Basis(Vector3.RIGHT, worn*_worn[1]*0.6)
 	var flip: float = 1.0 if _lead == 0 else -1.0
 	var mirror := Vector3(flip, 1, 1)
+	var aimed: float = clampf(aim_share, 0.0, 1.0) if aim.is_finite() else 0.0
+	var target: Vector3 = frame.to_local(aim) if aimed > 0.0 else Vector3.ZERO
 	var top: float = 0.57*_legs_k
 	var width: float = 0.17*maxf(_wide, 0.9)
-	var feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
-	var heels: Array[float] = [0.0, 0.0]
 	var spread := Vector3(_wide, _legs_k, _legs_k)
-	feet[_lead] = p.foot_lead*mirror*spread
-	feet[1 - _lead] = p.foot_off*mirror*spread
+	var heels: Array[float] = [0.0, 0.0]
 	heels[_lead] = p.heel_lead
 	heels[1 - _lead] = p.heel_off
+	var ankles_at: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+	ankles_at[_lead] = _ankle_over(p.foot_lead*mirror*spread, p.heel_lead)
+	ankles_at[1 - _lead] = _ankle_over(p.foot_off*mirror*spread, p.heel_off)
+	var soles: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY]
+	for i: int in 2:
+		soles[i] = Basis.from_euler(Vector3(heels[i], (-0.2 if i == 0 else 0.2)*awake, 0))
+	if aim_with == &"foot" and aimed > 0.0:
+		ankles_at[_lead] = ankles_at[_lead].lerp(target - soles[_lead]*SOLE, aimed)
 	var hip: Vector3 = p.hip*mirror*_legs_k
 	hip.y -= absf(breath)
 	var bone: float = _shank()
@@ -1989,43 +2131,136 @@ func show_pose(stance: float = 1.0) -> void:
 	# As low as both feet can be reached from.
 	for i: int in 2:
 		var from: Vector3 = Vector3(0, top, 0) + hip + hips*Vector3((-width if i == 0 else width), 0, 0)
-		var ankle: Vector3 = _ankle_over(feet[i], heels[i])
-		var flat := Vector2(from.x - ankle.x, from.z - ankle.z).length()
+		var flat := Vector2(from.x - ankles_at[i].x, from.z - ankles_at[i].z).length()
 		var most: float = bone*2.0*0.9995
-		hip.y = minf(hip.y, ankle.y + sqrt(maxf(most*most - flat*flat, 0.0004)) - top)
+		hip.y = minf(hip.y, ankles_at[i].y + sqrt(maxf(most*most - flat*flat, 0.0004)) - top)
 	var seat: Vector3 = Vector3(0, top, 0) + hip
 	for i: int in 2:
 		var joint: Vector3 = seat + hips*Vector3((-width if i == 0 else width), 0, 0)
-		var bend: Array[Basis] = _two_bones(joint, _ankle_over(feet[i], heels[i]), bone, bone, Vector3((-0.22 if i == 0 else 0.22), 0.0, 1.0), -1.0)
+		var bend: Array[Basis] = _two_bones(joint, ankles_at[i], bone, bone, Vector3((-0.22 if i == 0 else 0.22), 0.0, 1.0), -1.0)
 		legs[i].transform = Transform3D(bend[0], joint)
 		_bend(knees[i], bend[0].inverse()*bend[1], -bone)
-		_bend(ankles[i], bend[1].inverse()*Basis.from_euler(Vector3(heels[i], (-0.2 if i == 0 else 0.2)*awake, 0)), -2.0*bone)
+		_bend(ankles[i], bend[1].inverse()*soles[i], -2.0*bone)
 	var bow := Basis.from_euler(Vector3(p.lean + breath*0.8 + worn*_worn[0], p.turn*flip, p.side*flip + _rock*awake))
 	var shake: float = snappedf(sin(clock*41.0)*shiver, 0.004)*awake if shiver > 0.0 else 0.0
 	torso.transform = Transform3D(bow, seat - bow*Vector3(0, top, 0) + Vector3(shake, breath*0.6, 0))
-	var unbow: Basis = bow.inverse()
+	_face(p, bow, flip)
+	# The leading arm, what it holds, and then the other arm (it may hold that too).
 	var arm: float = ARM*_torso_k
 	var upper: float = UPPER_ARM*_torso_k
-	var holds := Basis.IDENTITY
-	for i: int in 2:
-		var leads: bool = i == _lead
-		var shoulder: Vector3 = torso.transform*arms[i].position
-		var to: Vector3 = sunk*((p.lead if leads else p.off)*mirror)
-		var bend: Array[Basis] = _two_bones(shoulder, shoulder + to*arm, upper, arm - upper, (p.lead_elbow if leads else p.off_elbow)*mirror, 1.0)
-		arms[i].basis = unbow*bend[0]
-		_bend(elbows[i], bend[0].inverse()*bend[1], -upper)
-		if leads:
-			holds = bend[1]
-	if _weapon == null:
-		return
+	var shoulder: Vector3 = torso.transform*arms[_lead].position
+	var raised := Vector3(0, hands_up*clampf(aim_share, 0.0, 1.0)*stance, 0)
+	var to: Vector3 = shoulder + sunk*(p.lead*mirror)*arm + raised
+	if aimed > 0.0 and (aim_with == &"hand" or aim_with == &"both"):
+		to = to.lerp(target + (Vector3(-PALMS*flip, 0, 0) if aim_with == &"both" else Vector3.ZERO), aimed)
 	var turned: Quaternion = sunk.get_rotation_quaternion()*Quaternion(p.blade.x, p.blade.y*flip, p.blade.z*flip, p.blade.w)
-	if aim.is_finite() and aim_share > 0.0:
-		var held: Vector3 = torso.transform*(arms[_lead].transform*(elbows[_lead].transform*_grip()))
-		var want: Vector3 = frame.to_local(aim) - held
-		var now: Vector3 = turned*Vector3(0, 0, 1)
+	var tip: Vector3 = _points_along() if aimed > 0.0 and aim_with == &"blade" else Vector3(0, 0, 1)
+	if aimed > 0.0 and aim_with == &"blade" and aim_far >= 0.0:
+		var out_to: Vector3 = target - (shoulder + (to - shoulder).limit_length(arm))
+		if out_to.length_squared() > 0.0025 and (turned*tip).dot(out_to.normalized()) > -0.98:
+			to = to.lerp(target - out_to.normalized()*aim_far, aimed)
+	var holds: Basis = _set_arm(_lead, bow, shoulder, to, upper, arm - upper, p.lead_elbow*mirror)
+	var held: Vector3 = torso.transform*(arms[_lead].transform*(elbows[_lead].transform*_grip()))
+	if aimed > 0.0 and aim_with == &"blade":
+		var want: Vector3 = target - held
+		var now: Vector3 = turned*tip
 		if want.length_squared() > 0.0025 and now.dot(want.normalized()) > -0.98:
-			turned = Quaternion.IDENTITY.slerp(Quaternion(now, want.normalized()), clampf(aim_share, 0.0, 1.0))*turned
-	_weapon.basis = holds.inverse()*Basis(turned)
+			turned = Quaternion.IDENTITY.slerp(Quaternion(now, want.normalized()), aimed)*turned
+	turned = _off_the_ground(turned, held)
+	shoulder = torso.transform*arms[1 - _lead].position
+	to = shoulder + sunk*(p.off*mirror)*arm + raised
+	if p.pin > 0.0 and _off_hand_free():
+		to = to.lerp(_along_shaft(held, turned*Vector3(0, 0, 1), clampf(p.pin_at, _shaft().x, _shaft().y), shoulder, arm*0.985), p.pin)
+	if aimed > 0.0 and (aim_with == &"off" or aim_with == &"both"):
+		to = to.lerp(target + (Vector3(PALMS*flip, 0, 0) if aim_with == &"both" else Vector3.ZERO), aimed)
+	_set_arm(1 - _lead, bow, shoulder, to, upper, arm - upper, p.off_elbow*mirror)
+	if _weapon != null:
+		_weapon.basis = holds.inverse()*Basis(turned)
+		if _lash != null:
+			_lash.lay(_weapon.global_transform.affine_inverse()*frame.global_transform, held, turned*Vector3(0, 0, 1), p, mirror, target, aimed if aim_with == &"lash" else 0.0, frame.global_basis.inverse()*aim_round)
+	elif _carried != null and armed.is_empty():
+		var out: Quaternion = (holds.inverse()*Basis(turned)*_lies()).get_rotation_quaternion()
+		_carried.basis = Basis(_carried_rest().slerp(out, _drawn_out*smoothstep(0.0, 1.0, stance)*(1.0 - slack)))
+
+
+## `turned` with the end of what it holds (from `held`) no lower than the ground.
+func _off_the_ground(turned: Quaternion, held: Vector3) -> Quaternion:
+	var long: float = _long()
+	var way: Vector3 = turned*Vector3(0, 0, 1)
+	if long <= 0.0 or held.y + way.y*long >= 0.03:
+		return turned
+	var flat := Vector2(way.x, way.z)
+	if flat.length_squared() < 0.0004:
+		flat = Vector2(0, 1)
+	var down: float = clampf((0.03 - held.y)/long, -0.999, 0.999)
+	flat = flat.normalized()*sqrt(1.0 - down*down)
+	return Quaternion(way, Vector3(flat.x, down, flat.y).normalized())*turned
+
+
+## How far what it holds reaches from the hand (0: nothing stiff).
+func _long() -> float:
+	if _lash != null:
+		return 0.0
+	if _weapon != null and WEAPON_EDGE.has(armed):
+		return float(WEAPON_EDGE[armed][1])
+	return LONG.get(_word("prop", "none"), 0.0) if armed.is_empty() and _carried != null else 0.0
+
+
+## How what it carries is turned so that it runs along +z, as a weapon in its hand does.
+func _lies() -> Basis:
+	return Basis(Vector3.RIGHT, PI/2.0) if OWN_UP.has(_word("prop", "none")) else Basis(Vector3.BACK, PI)*Basis(Vector3.RIGHT, -PI/2.0)
+
+
+## Which way what strikes of it is from the hand, in that same space (a cleaver's edge is beside its handle).
+func _points_along() -> Vector3:
+	if _carried == null or not armed.is_empty():
+		return Vector3(0, 0, 1)
+	var edge: Array = strike_edge()
+	return (_lies()*(edge[1] as Vector3).lerp(edge[2], 0.75)).normalized()
+
+
+## The head over the turned body: it keeps facing the other (`p`.look), and nods as the pose has it.
+func _face(p: VoxelFightPose, bow: Basis, flip: float) -> void:
+	var back: Quaternion = Quaternion.IDENTITY.slerp(bow.inverse().get_rotation_quaternion(), 0.88*p.look)
+	var far: float = back.get_angle()
+	if far > NECK_TURN:
+		back = Quaternion.IDENTITY.slerp(back, NECK_TURN/far)
+	var turn := Basis(back)*Basis.from_euler(Vector3(p.head.x, p.head.y*flip, 0.0))
+	_bend(neck, turn, _y(1.2))
+	if costume != null:
+		costume.crown.basis = turn
+
+
+## An arm (`index`) from its shoulder to `to` (the frame's space); the turn of its forearm.
+func _set_arm(index: int, bow: Basis, shoulder: Vector3, to: Vector3, upper: float, fore: float, pole: Vector3) -> Basis:
+	var bend: Array[Basis] = _two_bones(shoulder, to, upper, fore, pole, 1.0)
+	arms[index].basis = bow.inverse()*bend[0]
+	_bend(elbows[index], bend[0].inverse()*bend[1], -upper)
+	return bend[1]
+
+
+## Where the other hand takes a shaft that runs `way` from `held`: `at` along it, or as near to that as
+## an arm `most` long comes from `shoulder`.
+static func _along_shaft(held: Vector3, way: Vector3, at: float, shoulder: Vector3, most: float) -> Vector3:
+	var middle: float = (shoulder - held).dot(way)
+	var off: float = (held + way*middle).distance_squared_to(shoulder)
+	var half: float = sqrt(maxf(most*most - off, 0.0))
+	return held + way*clampf(at, middle - half, middle + half)
+
+
+## Whether its other hand holds nothing of its look's (a book, a pot, a lamp).
+func _off_hand_free() -> bool:
+	return _lead == 0 or (_tool.is_empty() and not IN_HAND.has(_word("prop", "none")))
+
+
+## The stretch of the haft another hand can take, from the leading one.
+func _shaft() -> Vector2:
+	return SHAFTS.get(armed if not armed.is_empty() else "own " + fights_with().trim_prefix("own "), Vector2(-0.06, 0.0))
+
+
+## How what it carries lies in the hand when no fight turns it.
+func _carried_rest() -> Quaternion:
+	return Quaternion(Vector3.RIGHT, -1.17) if _sledge != null else Quaternion.IDENTITY
 
 
 ## What is below a joint turned by `turn` about it: the joint is `down` its limb.
@@ -2061,9 +2296,15 @@ func _unbend() -> void:
 	for i: int in 2:
 		arms[i].basis = Basis.IDENTITY
 		legs[i].transform = Transform3D(Basis.IDENTITY, Vector3((-1.0 if i == 0 else 1.0)*0.17*maxf(_wide, 0.9), 0.57*_legs_k, 0))
-	for joint: Node3D in elbows + knees + ankles:
+	for joint: Node3D in elbows + knees + ankles + [neck]:
 		joint.transform = Transform3D.IDENTITY
 	torso.transform = Transform3D.IDENTITY
+	if costume != null:
+		costume.crown.basis = Basis.IDENTITY
+	if _carried != null:
+		_carried.basis = Basis(_carried_rest())
+	if _lash != null:
+		_lash.rest()
 
 
 ## The fight's pose now, `stance` far into the guard (0 at ease .. 1): the guard, the blow by
@@ -2165,11 +2406,11 @@ func _draw_weapon(kind: String) -> void:
 				s.box(_weapon, Vector3(prong, 0, 1.15), Vector3(0.03, 0.03, 0.24 if is_zero_approx(prong) else 0.2), steel)
 			s.box(_weapon, Vector3(0, 0, 0.96), Vector3(0.08, 0.08, 0.05), tassel)
 		"whip":
-			# A handle and the lash trailing from it, each length thinner and hanging lower.
+			# A handle, and the lash that trails from it.
 			s.box(_weapon, Vector3(0, 0, 0.0), Vector3(0.05, 0.05, 0.2), wood)
-			var lash: String = _hex("prop_color", "3a2a22")
-			for link: int in 5:
-				s.tilted_box(_weapon, Vector3(0, -0.02*link*link, 0.2 + 0.2*link), Vector3(0.04 - 0.005*link, 0.04 - 0.005*link, 0.22), lash, Vector3(0.1*link, 0, 0))
+			_lash = Lash.new()
+			_weapon.add_child(_lash)
+			_lash.plait(_tone(_hex("prop_color", "3a2a22")))
 		"throwing":
 			s.box(_weapon, Vector3(0, 0, 0.07), Vector3(0.025, 0.025, 0.16), steel)
 			s.box(_weapon, Vector3(0, 0, -0.03), Vector3(0.05, 0.05, 0.04), tassel)

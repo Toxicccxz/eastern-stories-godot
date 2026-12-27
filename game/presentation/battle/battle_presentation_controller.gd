@@ -365,7 +365,7 @@ func _tell_lines(delta: float) -> void:
 			if pause > 0.0:
 				_line_wait += pause
 				if next.tag == CombatMoveTags.HEAVY:
-					scene_show.windup(next.actor_id)
+					scene_show.windup(next.actor_id, next.way)
 				if _line_wait > 0.0:
 					break
 		var line: BattleNarrationLine = _line_queue.pop_front()
@@ -493,7 +493,7 @@ func _show_line(line: BattleNarrationLine) -> void:
 		else:
 			move_titles.show_title(_voxel_view(), line, line.special_title if line.is_special else line.move, line.is_special, mine)
 	scene_show.play_line(line, fatal)
-	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine), BattleSounds.priority_of(line, fatal, _projection.player_id))
+	var heard: Callable = sounds.play_all.bind(BattleSounds.for_line(line, fatal, false, mine, scene_show.rings(line)), BattleSounds.priority_of(line, fatal, _projection.player_id))
 	# 打斗动作: heard as the blow lands, not as it sets off.
 	scene_show.at_landing(heard)
 

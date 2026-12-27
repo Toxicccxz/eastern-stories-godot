@@ -23,7 +23,7 @@ static var _data: Dictionary = {}
 
 ## How tall the figure is beside a person (a dog's marks sit lower and closer).
 var height: float = 1.0
-## What is bound on the body hangs from this (a person's torso: it leans and lies with it);
+## What is bound on the body hangs from this (a person's neck: it turns, leans and lies with the head);
 ## unset: from this node. `head_lift` and `head_scale`: how much higher than the plain figure's
 ## this body's neck is, and its head's size beside the plain one's (what is bound round the head
 ## goes by them, not by `height`); `headless`: it has no head to bind.

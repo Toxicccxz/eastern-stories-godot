@@ -156,7 +156,7 @@ func _attack(
 	lines.append(BattleNarrationLine.new(
 		vision(_limb_and_weapon(tr(outcome).format({"type": type}), limb, weapon), me, victim, cast), damage if damage > 0 else -1,
 		ColoredLine.PLAIN, summary(me, victim, action, base.outcome, damage, ratio, cast),
-	).with_blow(me, victim, shown_move_name(action), base.outcome, BattleWound.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)))
+	).with_blow(me, victim, shown_move_name(action), base.outcome, BattleWound.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)).with_way(action.legacy_action_text))
 	if damage <= 0:
 		return
 	if status != null:
