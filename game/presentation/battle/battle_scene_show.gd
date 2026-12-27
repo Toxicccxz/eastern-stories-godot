@@ -725,10 +725,17 @@ func settle(stances: Array) -> void:
 			if _guards.get(id) != weapon or not person.fighting:
 				person.take_guard(weapon, seconds)
 			_guards[id] = weapon
+	_duel = _are_duelling(stances)
+	for stance: Array in stances:
+		var id: StringName = stance[0]
+		var model: Node3D = _model(id)
+		if model == null:
+			continue
 		var rest := Vector3.ZERO
 		if bool(stance[2]):
 			var target: Node3D = _model(stance[1])
 			rest = _direction(model, target) * CLOSE_STANCE
+		rest += _nearer(id, stances)
 		var changed: bool = not _rest.has(id) or not _rest[id].is_equal_approx(rest)
 		_rest[id] = rest
 		if changed:
@@ -736,7 +743,6 @@ func settle(stances: Array) -> void:
 				_go_home[id] = true
 			else:
 				_ease_home(id, model, seconds)
-	_duel = _are_duelling(stances)
 	for id: StringName in listed:
 		# (One wound up for its 重 stays so until the blow is told.)
 		if _model(id) is Person and not _in_take(id) and not _felled.has(id) and not (_duel and _wound_up.has(id)):
@@ -747,6 +753,26 @@ func settle(stances: Array) -> void:
 			var gone: Person = _model(id) as Person
 			if gone != null:
 				gone.stand_down(seconds)
+
+
+## 打斗动作: how much nearer `id` stands to the other of the two than its place in the formation: bare hands
+## and short weapons fight from close by (the figure only: its body on the map stays where it is).
+func _nearer(id: StringName, stances: Array) -> Vector3:
+	if not _duel or _felled.has(id):
+		return Vector3.ZERO
+	for stance: Array in stances:
+		if stance[0] == id or _felled.has(stance[0]):
+			continue
+		var me: Person = _model(id) as Person
+		var you: Person = _model(stance[0]) as Person
+		if me == null or you == null:
+			return Vector3.ZERO
+		# (From place to place: either may be in the middle of a blow.)
+		var way: Vector3 = (you.get_parent() as Node3D).global_position - (me.get_parent() as Node3D).global_position
+		way.y = 0.0
+		var apart: float = way.length()
+		return Vector3.ZERO if apart < 0.01 else way/apart*(apart - BattleDuelTake.stand_off(me, you, apart))*0.5
+	return Vector3.ZERO
 
 
 ## 打斗动作: whether those still up of `stances` are two alone, each a person on foot with a weapon the

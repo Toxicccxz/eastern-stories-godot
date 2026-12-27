@@ -62,7 +62,7 @@ func _data() -> void:
 		check(KINDS.has(kind), "%s: something a figure can fight with" % kind)
 		var own: Dictionary = BattleDuelTake.arms(kind)
 		used[String(own.get("guard", "?"))] = true
-		for key: String in ["recoil", "open", "passed"]:
+		for key: String in ["recoil", "open", "passed", "passed_close"]:
 			if own.has(key):
 				used[String(own[key])] = true
 		for tag: StringName in TAGS:
@@ -239,7 +239,11 @@ func _meets(mine: String, theirs: String, tag: StringName, words: String, outcom
 	var me: Person = _armed(mine, ME)
 	var you: Person = _armed(theirs, YOU)
 	var what: String = "%s against %s, %s%s, %s" % [mine, theirs, tag, words, ["dodged", "parried", "landed"][outcome]]
-	var take: BattleDuelTake = BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), 2.6, tag, words, outcome, false, 1.0, 0.0)
+	# (Each as much nearer as the show has them stand.)
+	var nearer := Vector3(0, 0, (2.6 - BattleDuelTake.stand_off(me, you, 2.6))*0.5)
+	me.position = nearer
+	you.position = -nearer
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, nearer, -nearer, -nearer, Vector3(0, 0, 1), 2.6 - nearer.z*2.0, tag, words, outcome, false, 1.0, 0.0)
 	check(take.free_at < 1.3, "%s: the next may be told within about a second (%.2f)" % [what, take.free_at])
 	var gap: float = -1.0
 	var low: float = 1.0
@@ -256,7 +260,7 @@ func _meets(mine: String, theirs: String, tag: StringName, words: String, outcom
 	if outcome != Outcome.DODGE:
 		check(gap < 0.08, "%s: they meet (%.3f off)" % [what, gap])
 	check(low > -0.09, "%s: nothing in the ground (%.2f)" % [what, low])
-	check(take.over() and me.position.length() < 0.001 and you.position.length() < 0.001 and me.fight_pose == BattleDuelTake.guard_of(me), "%s: both back where they stand, on guard" % what)
+	check(take.over() and me.position.distance_to(nearer) < 0.001 and you.position.distance_to(-nearer) < 0.001 and me.fight_pose == BattleDuelTake.guard_of(me), "%s: both back where they stand, on guard" % what)
 	return take
 
 
@@ -505,7 +509,8 @@ func _broken_off(tree: SceneTree) -> void:
 	_show.settle(bare)
 	_show.round_over()
 	await tree.create_timer(0.6).timeout
-	check(_show.dueling() and _show._take == null and you.fight_pose == VoxelFightPose.named(&"guard_hand") and you.position.length() < 0.01, "a weapon is lost: on with bare hands")
+	check(_show.dueling() and _show._take == null and you.fight_pose == VoxelFightPose.named(&"guard_hand"), "a weapon is lost: on with bare hands")
+	check(you.position.distance_to(_show._stand(YOU)) < 0.01 and you.position.z < -0.1 and me.position.z > 0.1, "and nearer to each other than the formation has them (%.2f, %.2f)" % [me.position.z, you.position.z])
 	_show.end()
 	await tree.create_timer(0.4).timeout
 	# Two alone again, from the older guard: eased, not in one frame.

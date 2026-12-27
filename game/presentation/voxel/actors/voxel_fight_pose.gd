@@ -40,6 +40,7 @@ var lash_bow := Vector3(0, 0.1, -0.3)
 ## How far the lash trails straight from its handle instead (1: an older motion's angles).
 var lash_trails: float = 0.0
 
+const FIELDS: Array[StringName] = [&"lead", &"off", &"lead_elbow", &"off_elbow", &"blade", &"lean", &"turn", &"side", &"hip", &"foot_lead", &"foot_off", &"heel_lead", &"heel_off", &"look", &"head", &"pin", &"pin_at", &"lash", &"lash_bow", &"lash_trails"]
 const DATA_PATH: String = "res://data/common/fight_poses.json"
 static var _data: Dictionary = {}
 static var _named: Dictionary[StringName, VoxelFightPose] = {}
@@ -107,7 +108,7 @@ static func along(way: Vector3, across: Vector3) -> Quaternion:
 ## stands in it as this one does.
 func swapped() -> VoxelFightPose:
 	var over := Vector3(-1, 1, 1)
-	var pose: VoxelFightPose = mix(self, self, 0.0)
+	var pose: VoxelFightPose = copy()
 	pose.lead = off*over
 	pose.off = lead*over
 	pose.lead_elbow = off_elbow*over
@@ -120,6 +121,26 @@ func swapped() -> VoxelFightPose:
 	pose.heel_lead = heel_off
 	pose.heel_off = heel_lead
 	pose.head = Vector2(head.x, -head.y)
+	return pose
+
+
+## This stance with what the hands do in `other`.
+func holding_as(other: VoxelFightPose) -> VoxelFightPose:
+	var pose: VoxelFightPose = copy()
+	pose.lead = other.lead
+	pose.off = other.off
+	pose.lead_elbow = other.lead_elbow
+	pose.off_elbow = other.off_elbow
+	pose.blade = other.blade
+	pose.pin = other.pin
+	pose.pin_at = other.pin_at
+	return pose
+
+
+func copy() -> VoxelFightPose:
+	var pose := VoxelFightPose.new()
+	for property: StringName in FIELDS:
+		pose.set(property, get(property))
 	return pose
 
 

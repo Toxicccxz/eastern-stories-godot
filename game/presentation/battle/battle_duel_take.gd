@@ -35,12 +35,13 @@ const NEAREST: float = 0.95
 const NEAREST_CAUGHT: float = 0.66
 ## How far a lash strikes from the hand; the step behind a throw, and how fast it flies (units a second).
 const LASH: float = 1.45
+const SHORT_REACH: float = 0.35
 const THROW_STEP: float = 0.3
 const FLIGHT: float = 15.0
 
 
 ## One fighter's part: its keys, each [when, the pose, where its model is, how it comes there (&"in",
-## &"out", &"draw", &"io"), how surely its blade is on the meeting point].
+## &"out", &"draw", &"even", &"io"), how surely its blade is on the meeting point].
 class Part:
 	var id: StringName
 	var person: Person
@@ -75,6 +76,10 @@ class Part:
 	func length() -> float:
 		return keys.back()[0]
 
+	## Where the last key has it.
+	func last() -> Vector3:
+		return keys.back()[2]
+
 	func over() -> bool:
 		return gone or at >= length()
 
@@ -96,6 +101,8 @@ class Part:
 				share = 1.0 - pow(1.0 - share, 3.0)
 			&"draw":
 				share = 1.0 - pow(1.0 - share, 2.0)
+			&"even":
+				pass
 			_:
 				share = smoothstep(0.0, 1.0, share)
 		person.seize_pose(VoxelFightPose.mix(from[1], to[1], share))
@@ -122,6 +129,8 @@ var cut: Dictionary = {}
 var parry: Dictionary = {}
 var parried_with: StringName = &"blade"
 var caught: bool = false
+## It is parried with the other hand than the pose is written for.
+var mirrored: bool = false
 var rings: bool = false
 ## What of the striker is brought there: the limb, how far along it (in units from the hand, or a share).
 var with: StringName = &"blade"
@@ -173,6 +182,15 @@ static func arms(kind: String) -> Dictionary:
 ## The guard `person` stands on.
 static func guard_of(person: Person) -> VoxelFightPose:
 	return _pose(String(arms(person.fights_with()).get("guard", "guard")))
+
+
+## How far apart the two stand on guard, who are `apart` in the formation: one with little reach fights from
+## nearer, the other gives half of it (and two small ones nearer still).
+static func stand_off(one: Person, other: Person, apart: float) -> float:
+	var wish: float = 0.0
+	for person: Person in [one, other]:
+		wish += minf(apart, float(arms(person.fights_with()).get("stand", apart)))*0.5
+	return minf(apart, wish*minf(1.0, (one.grown() + other.grown())*0.5))
 
 
 ## The cut a blow of `person` is: by what the move's own text says (`words`), where its arms go by that;
@@ -271,7 +289,7 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	var step: float = take._solve(home, met_at + aside, direction, side, apart, meet, parried)
 	var there: Vector3 = home + direction*step + side*take._shift
 	var pressed: bool = is_parry and float(tempo.get("press", 0.0)) > 0.0 and take.cut.has("press")
-	var sunk: VoxelFightPose = _pose(String(take.parry.get("sunk", "parry_sunk")))
+	var sunk: VoxelFightPose = take._answering("sunk", "parry_sunk")
 	var leans: VoxelFightPose = _pose(String(take.cut.get("press_caught" if take.caught else "press", take.cut.get("press", "press"))))
 	var under: Vector3 = met_at + aside + direction*(-0.12 if take.with == &"lash" else 0.14)
 	var over_it: Vector3 = there
@@ -292,9 +310,9 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 		if float(tempo.get("half", 0.0)) > 0.0:
 			# 虚: half the blow, taken back, and then the blow.
 			t += beat.call("half")
-			mine.add(t, VoxelFightPose.mix(wind, meet, 0.6), home + direction*step*lerpf(0.4, 1.0, enter), &"draw")
+			mine.add(t, VoxelFightPose.mix(wind, meet, 0.6), mine.last().move_toward(home + direction*step*lerpf(0.4, 1.0, enter), speed*1.6*beat.call("half")), &"draw")
 			t += beat.call("pull")
-			mine.add(t, wind, home + direction*step*lerpf(0.25, 1.0, enter) + side*0.1)
+			mine.add(t, wind, mine.last().move_toward(home + direction*step*lerpf(0.25, 1.0, enter), speed*beat.call("pull")) + side*0.1)
 	take.sets_off = t
 	t += beat.call("strike")
 	if flies:
@@ -312,22 +330,27 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 	# The other: up in time to meet it, or on guard until it lands.
 	other.add(0.0, _now(struck), struck.position)
 	var guard: VoxelFightPose = guard_of(struck)
-	# A long point is out of the way of one who gets past it.
-	var passed: VoxelFightPose = _pose(String(arms(struck.fights_with()).get("passed", ""))) if arms(struck.fights_with()).has("passed") else guard
+	# A point is out of the way of one who gets past it: a long one of anyone's, a blade of who has little reach.
+	var past: String = String(arms(struck.fights_with()).get("passed", arms(struck.fights_with()).get("passed_close", "") if own.has("stand") else ""))
+	var passed: VoxelFightPose = guard if past.is_empty() else _pose(past)
 	if struck.position.distance_to(met_at) > 0.05:
-		other.add(maxf(0.001, t - 0.13*scale), VoxelFightPose.mix(_now(struck), guard, 0.6), struck.position.lerp(met_at, 0.75))
+		# (Still on its way back: on at the pace it goes, not home in a frame.)
+		var by_then: float = maxf(0.001, t - 0.13*scale)
+		other.add(by_then, VoxelFightPose.mix(_now(struck), guard, 0.6*minf(1.0, by_then/(0.06*scale))), struck.position.move_toward(met_at, speed*by_then), &"even")
 	if is_parry:
 		other.hold(t - 0.13*scale)
 		other.add(maxf(0.002, t - 0.02*scale), parried, met_at + aside, &"draw", 1.0)
 		other.hold(t)
 		other.add(t + 0.02*scale, VoxelFightPose.mix(parried, sunk, 0.35) if pressed else parried, met_at + aside + direction*0.03, &"out", 1.0)
 	elif hit:
-		other.add(maxf(other.length() + 0.001, minf(0.1*scale, t*0.6)), passed, met_at)
+		var on_guard: float = minf(0.1*scale, t*0.6) if other.keys.size() == 1 else t - 0.04*scale
+		other.add(maxf(other.length() + 0.001, on_guard), passed, met_at)
 		other.hold(t)
 		other.add(t + 0.02*scale, VoxelFightPose.mix(passed, _pose("struck"), lerpf(0.6, 1.0, float(tempo.get("weight", 1.0)))), met_at + direction*0.04, &"out")
 	else:
 		other.hold(t - 0.09*scale)
-		other.add(t + 0.01*scale, _pose(String(take.cut.get("dodge", "guard"))), met_at + side*0.2 + direction*0.16, &"out")
+		var slips: VoxelFightPose = _pose(String(take.cut.get("dodge", "guard")))
+		other.add(t + 0.01*scale, slips if passed == guard else slips.holding_as(passed), met_at + side*0.2 + direction*0.16, &"out")
 	other.hold(t + maxf(take.freeze, 0.021*scale))
 	# What comes of it: they part, and go on to where it leaves them while the next blow is told.
 	var m: float = t + take.freeze
@@ -359,13 +382,15 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 		there = there.lerp(over_it, 0.5)
 		mine.add(m + 0.1*scale, _pose(String(own.get("recoil", "recoil"))), there - direction*THROWN_OFF*0.76, &"out")
 		mine.add(m + 0.26*scale, open, there - direction*THROWN_OFF)
-		other.add(o + 0.09*scale, _pose(String(take.parry.get("throw", "throw_off"))), met_at + aside*0.5 + direction*0.02, &"out")
-		other.add(o + 0.27*scale, _pose(String(take.parry.get("after", "after_parry"))), met_at)
+		other.add(o + 0.09*scale, take._answering("throw", "throw_off"), met_at + aside*0.5 + direction*0.02, &"out")
+		other.add(o + 0.27*scale, take._answering("after", "after_parry"), met_at)
 	elif is_parry:
 		take.free_at = m + beat.call("after_parry")
 		if not flies:
 			mine.add(m + 0.09*scale, VoxelFightPose.mix(meet, open, 0.5), there - direction*TURNED_ASIDE, &"out")
-		other.add(o + 0.07*scale, _pose(String(take.parry.get("after", "after_parry"))), met_at + aside*0.6, &"out")
+		# (Out of the way until the other's weapon is.)
+		other.hold(o + 0.03*scale)
+		other.add(o + 0.12*scale, take._answering("after", "after_parry"), met_at + aside, &"out")
 		mine.hold(take.free_at)
 		other.hold(take.free_at)
 	else:
@@ -374,9 +399,19 @@ static func of(striker: Person, struck: Person, home: Vector3, theirs: Vector3, 
 			mine.add(m + 0.08*scale, through, there + direction*PAST_MISS, &"out")
 		mine.hold(take.free_at)
 		other.hold(o + 0.12*scale)
-	mine.add(mine.length() + back, guard_of(striker), home)
+		if passed != guard:
+			# (Not levelled again while the other is still inside its point.)
+			other.add(o + 0.24*scale, passed, met_at + side*0.2)
+			other.hold(take.free_at + back*0.5)
+	mine.add(mine.length() + maxf(back, mine.last().distance_to(home)/(speed*0.75)), guard_of(striker), home)
 	other.add(other.length() + back, guard, thrown if hit else theirs)
 	return take
+
+
+## A pose of its own parry, on the hand it parried with.
+func _answering(key: String, otherwise: String) -> VoxelFightPose:
+	var pose: VoxelFightPose = _pose(String(parry.get(key, otherwise)))
+	return pose.swapped() if mirrored else pose
 
 
 ## What the two meet with; how the other stands to parry (null: it does not).
@@ -393,6 +428,7 @@ func _choose(striker: Person, struck: Person, is_parry: bool) -> VoxelFightPose:
 		rings = rings and parried_with == &"blade"
 		if parry.has("aside") and striker.leads() != struck.leads():
 			# Turned aside with the hand on that side, whichever hand it leads with itself.
+			mirrored = true
 			parried = parried.swapped()
 			parried_with = &"hand" if parried_with == &"off" else &"off" if parried_with == &"hand" else parried_with
 		caught = with == &"blade" and bool(parry.get("wrist", false))
@@ -455,7 +491,8 @@ func _solve(home: Vector3, theirs: Vector3, direction: Vector3, side: Vector3, a
 			meeting = _parried_at()
 	if first:
 		me.person.aim_far = reach if with == &"blade" else -1.0
-	if first and parried != null and (caught or cut.has("aside")):
+	# (A long edge comes to it by turning in the hand; an arm, or something no longer than one, by a step aside.)
+	if (first and parried != null and (caught or cut.has("aside"))) or (not caught and (with in [&"hand", &"off", &"both", &"foot"] or (with == &"blade" and reach < SHORT_REACH))):
 		_shift = clampf((meeting - limb[1]).dot(side), -0.3, 0.3)
 	var way: Vector3 = meeting - hand - side*_shift
 	var along: float = way.dot(direction)
@@ -475,8 +512,8 @@ func _solve(home: Vector3, theirs: Vector3, direction: Vector3, side: Vector3, a
 	var near: float = float(cut.get("near", arms(me.person.fights_with()).get("near", NEAREST)))
 	if caught:
 		near = minf(near, NEAREST_CAUGHT)
-	# (Two small ones stand closer.)
-	near *= minf(1.0, (me.person.grown() + you.person.grown())*0.5)
+	# (A small one comes in closer.)
+	near *= minf(1.0, (me.person.grown()*2.0 + you.person.grown())/3.0)
 	return clampf(step, -0.2, maxf(0.0, apart - near))
 
 
