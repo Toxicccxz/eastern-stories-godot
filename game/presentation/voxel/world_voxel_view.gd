@@ -1804,7 +1804,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 	var low: bool = crawler or look.get("animal",false)
 	if low:
 		model.set_meta("pounce",POUNCE*size)
-		model.set_meta("size",size)
+		# (As it is scaled itself: a tiger's size is inside it.)
+		model.set_meta("size",model.scale.x)
 	if body_kind != "statue":
 		_looks[body.character_id] = look
 	var label_height: float = (0.55*size+0.35 if crawler else 0.4+0.9*size) if low else 2.2+float(look.get("plinth",0.5) if body_kind=="statue" else 0.0)

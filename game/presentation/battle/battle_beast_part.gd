@@ -189,8 +189,10 @@ func goes(take: BattleDuelTake, leans: RefCounted) -> void:
 				m = take.parts_at
 				hold(m)
 				tremble = Vector2(take.meets, m)
-			_leap(m + 0.14*scale, pose("thrown"), from - take.direction*(0.75 if take.pressed else 0.5), &"out")
-			add(m + 0.26*scale, pose("stagger"), last() - take.direction*0.05)
+			# (One that kicked is turned about: it stays so until it is on its way back.)
+			var kicked: bool = with == &"hoof"
+			_leap(m + 0.14*scale, pose(String(take.cut["through"]) if kicked else "thrown"), from - take.direction*(0.75 if take.pressed else 0.5), &"out")
+			add(m + 0.26*scale, keys.back()[1] if kicked else pose("stagger"), last() - take.direction*0.05)
 		_:
 			_leap(m + 0.14*scale, pose(String(take.cut.get("through", "rest"))), from - take.side*PASSES + take.direction*GOES_PAST, &"out")
 	hold(take.free_at)

@@ -110,10 +110,12 @@ func pose(clock: float, walking: bool, delta: float, fallen: bool) -> void:
 ## Over how it lies: the neck shot out at the other (`out` 1) or drawn back in a bend (below 0).
 func strike(out: float, nod: float, gape: float) -> void:
 	const NECK: int = 7
+	# (Its head is over theirs as it is: what puts another's nose up brings its down to them.)
+	var bows: float = maxf(0.0, -nod)*0.62
 	for i: int in NECK:
 		var near: float = 1.0 - float(i)/NECK
-		_bones[i].position += Vector3(0, 0.05*absf(out), 0.3*out if out > 0.0 else 0.16*out)*near*near
-	_bones[0].rotation = Vector3(nod - gape*0.25, _bones[0].rotation.y*(1.0 - minf(1.0, absf(out))), 0)
+		_bones[i].position += Vector3(0, 0.05*absf(out) - bows, 0.3*out if out > 0.0 else 0.16*out)*near*near
+	_bones[0].rotation = Vector3(maxf(0.0, nod) - gape*0.25, _bones[0].rotation.y*(1.0 - minf(1.0, absf(out))), 0)
 
 
 ## Where that part of it is, in the world.

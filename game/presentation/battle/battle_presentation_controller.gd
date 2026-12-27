@@ -136,7 +136,7 @@ static var specials_seen: Dictionary[String, int] = {}
 var _opening_pending: bool = false
 var _shade_tween: Tween
 var _last_beat: Array = []
-## How many waiting lines _line_aside() looks through.
+## How many waiting lines line_aside() looks through.
 const LOOKS_AHEAD: int = 14
 var _paused_for: BattleNarrationLine = null
 var _earned_told: bool = false
@@ -347,7 +347,7 @@ func _tell_lines(delta: float) -> void:
 		# meanwhile, a 重's windup only from its end.
 		if scene_show.holding_lines(next, BattleSounds.mine(next, _projection.player_id)):
 			# (Another two's blow meanwhile, if one waits further on.)
-			var aside: BattleNarrationLine = _line_aside()
+			var aside: BattleNarrationLine = line_aside(_line_queue, _projection.player_id, _choice_line, scene_show.holding_lines.bind(false))
 			if aside != null:
 				_line_queue.erase(aside)
 				_told.append(aside)
@@ -398,14 +398,15 @@ func _tell_lines(delta: float) -> void:
 ## 打斗动作: while the line at the head waits for its two to be done with each other, the first one behind it
 ## about others altogether: a blow between two of whom no line before it tells (or what is said after such a
 ## blow). Never one the player is in, a special or what comes of one, or anything past a line about nobody.
-func _line_aside() -> BattleNarrationLine:
+## (`player_id`; `last`: the line a choice stands on, nothing is told past it; `held`: whether one must wait yet.)
+static func line_aside(queue: Array[BattleNarrationLine], player_id: StringName, last: BattleNarrationLine, held: Callable) -> BattleNarrationLine:
 	var waiting: Dictionary[StringName, bool] = {}
-	for index: int in mini(_line_queue.size(), LOOKS_AHEAD):
-		var line: BattleNarrationLine = _line_queue[index]
-		if line.actor_id.is_empty() or line == _choice_line:
+	for index: int in mini(queue.size(), LOOKS_AHEAD):
+		var line: BattleNarrationLine = queue[index]
+		if line.actor_id.is_empty() or line == last:
 			return null
 		var plain: bool = not line.is_special and not line.in_special and line.cue.is_empty() and line.art.is_empty()
-		if plain and index > 0 and not waiting.has(line.actor_id) and not waiting.has(line.target_id) and not BattleSounds.mine(line, _projection.player_id) and not scene_show.holding_lines(line, false):
+		if plain and index > 0 and not waiting.has(line.actor_id) and not waiting.has(line.target_id) and not BattleSounds.mine(line, player_id) and not held.call(line):
 			return line
 		waiting[line.actor_id] = true
 		if not line.target_id.is_empty():
@@ -478,7 +479,7 @@ func _final_fallen(id: StringName) -> String:
 ## title, the one hit's float, flash, shake and the bar stepping down). 战斗拍数 C: and in the
 ## scene (BattleSceneShow) and the sounds (BattleSounds), the same frame; a blow that fells
 ## its target is told as fatal (the hit-stop, the drum, the camera's last move).
-## (`aside`: told before its turn, _line_aside(): the beat at the head goes on after it as if it had not been.)
+## (`aside`: told before its turn, line_aside(): the beat at the head goes on after it as if it had not been.)
 func _show_line(line: BattleNarrationLine, aside: bool = false) -> void:
 	if line == _choice_line:
 		_choice_line = null

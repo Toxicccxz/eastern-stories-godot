@@ -40,7 +40,7 @@ func _hold(pose: VoxelBeastPose) -> void:
 	_take_pose()
 
 
-## How big its look has it (the view's word; the show leans and sinks it from that).
+## How it is scaled at rest (the view's word; the show leans and sinks it from that).
 func size() -> float:
 	return get_meta(&"size", 1.0)
 

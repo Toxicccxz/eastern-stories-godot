@@ -789,7 +789,8 @@ func _solve(from: Vector3, other_at: Vector3, apart: float, meet: RefCounted, pa
 		near = minf(near, NEAREST_CAUGHT)
 	# (A small one comes in closer.)
 	near *= minf(1.0, (me.grown()*2.0 + you.grown())/3.0)
-	step = clampf(step, -0.2, maxf(0.0, apart - near))
+	# (Back from jaws that come this far out.)
+	step = clampf(step, -0.2 if you.person != null else -1.0, maxf(0.0, apart - near))
 	return from + direction*step + side*_shift
 
 
