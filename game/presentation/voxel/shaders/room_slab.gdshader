@@ -37,13 +37,12 @@ void fragment(){
 	float smoke=smoothstep(.58,.72,soot+.17*edge+.17*workshop+.056*(powder-.5));
 	float seam=1.-smoothstep(.003,.038,abs(chalk(cell*vec2(2.9,5.6)+soot*1.2)+grain*.23-.62));
 	col*=.69+.35*soot+.24*grain+.17*(powder-.5);
-	col*=1.-.35*smoke-.24*edge-.24*workshop-.12*bead;
+	// Cleaning lifts smoke and deposits only. The stone, grain and joints stay put.
+	col*=1.-.35*smoke*room_wear-.24*edge-.24*workshop-.12*bead;
 	col+=vec3(.058,.051,.038)*seam*smoothstep(.36,.8,grain);
 	col+=vec3(.049,.040,.031)*smoothstep(.72,.93,grain+powder*.13);
-	col=mix(col,vec3(.047,.043,.039),.51*smoothstep(.70,.78,soot+.12*edge+.09*workshop));
-	// A cared-for slab keeps fine grain, dressed edges and relief at the wall.
-	vec3 stone=COLOR.rgb*(1.0+.11*(grain-.5)-.085*bead-.095*edge);
-	ALBEDO=mix(COLOR.rgb*.85,mix(stone,col,room_wear),smoothstep(.0,.9,face.y));
+	col=mix(col,vec3(.047,.043,.039),.51*room_wear*smoothstep(.70,.78,soot+.12*edge+.09*workshop));
+	ALBEDO=mix(COLOR.rgb*.85,col,smoothstep(.0,.9,face.y));
 	ROUGHNESS=.99;
 	ALBEDO *= contact_shade(ft);
 }

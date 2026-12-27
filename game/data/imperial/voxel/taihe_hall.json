@@ -7,9 +7,9 @@
   "player_reveal": 2.16,
   "note": "太和殿 (native:imperial/throne_hall; 第九章 A): high and dark, the gilded dragon pillars with their lacquer gone in places to the red, 金砖 worn to a shine and cracked at the edges, the seven-step dais and the dragon throne with a thick cushion on it and a footstool before it (the boy's feet do not reach the floor); a carved dragon screen behind. Lamps on tall stands; the light falls in from the door.",
   "palette": {
-    "wood": ["822d24", "8c3328", "7d2d24"],
-    "wall": "883127",
-    "beam": "592921",
+    "wood": ["772c26", "85382d", "712c26"],
+    "wall": "7e3127",
+    "beam": "512e22",
     "floor_wear": {"floor_wood": "433932"}
   },
   "wall_height": 5.34,
@@ -22,7 +22,13 @@
         2000
       ],
       "style": "plaster",
-      "wall": "883127",
+      "wall": "78342d",
+      "colors": [
+        "8a3026",
+        "963a2c",
+        "7e2c22",
+        "a04032"
+      ],
       "note": "red-lacquered walls, dark with age"
     }
   ],
@@ -31,9 +37,9 @@
   "ground": {
     "rock": {
       "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2],
-      "joint": 0.015, "bed": "2f3036", "broken": 0.01, "crack": "313139",
-      "stones": ["44474e:glazed_clay", "464850:glazed_clay", "4b4e53:glazed_clay", "484a51:glazed_clay", "474a50:glazed_clay", "43464d:glazed_clay"],
-      "worn": ["525359:glazed_clay", "505257:glazed_clay", "4e5055:glazed_clay"],
+      "joint": 0.018, "bed": "252327", "broken": 0.036, "crack": "23252a",
+      "stones": ["414445:glazed_clay", "3f4147:glazed_clay", "4c4e50:glazed_clay", "4b4a4c:glazed_clay", "494b4e:glazed_clay", "434549:glazed_clay"],
+      "worn": ["5f5e5c:glazed_clay", "585758:glazed_clay", "505154:glazed_clay"],
       "note": "金砖 (native:imperial/throne_hall: 其实是深灰的，磨得能照见人影，边上几块裂了缝)"
     },
     "boundary": {

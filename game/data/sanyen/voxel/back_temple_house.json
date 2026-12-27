@@ -20,7 +20,7 @@
   "surfaces": {"sanyen.back_temple": "rock"},
   "ground": {
     "boundary": {"colors": ["685047", "6e5746", "564b46"]},
-    "rock": {"style": "slabs", "rough": 0.18, "lengths": [2, 3], "depths": [2, 2], "joint": 0.024, "bed": "505853", "broken": 0, "crack": "595f5b", "stones": ["6e7a73", "717871", "6e7771", "68746f", "6a7670", "728076"], "worn": ["80887c", "878579"], "moss_chance": 0, "tufts": 0, "cracks": 0.012, "sunk": 0}
+    "rock": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [2, 2], "joint": 0.038, "bed": "40473e", "broken": 0.048, "crack": "414549", "stones": ["68756c", "6a7169", "676e67", "5d6964", "636f69", "6c786f"], "worn": ["899181", "948c74"], "moss_chance": 0, "tufts": 0, "cracks": 0.08, "sunk": 0}
   },
   "light": {
     "ambient": {"dawn": "b6c3b4", "day": "c5d8cd", "dusk": "c7b59f", "night": "9ebfc4", "midnight": "85a4b3"},
@@ -41,7 +41,6 @@
       "warm": {"scale": [0.905, 1]}
     }
   },
-  "life": {"sanyen.back_temple": {"grime": 0.38, "scatter": ["ash"], "spread": 0.012}},
   "ambience": {
     "dust": [{"rect": [184, -104, 355, 54], "count": 7, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "f6e6c8", "wind": [-0.09, 0.037], "alpha": 0.37, "day": true}]
   },
@@ -59,12 +58,12 @@
     {"kind": "runner", "at": [-8, 105], "size": [76, 184], "elevation": 0.06, "weave": "waves", "cloth": "284a46", "border": "a38759", "motif": "497b6d"},
     {"kind": "prayer_cushion", "at": [-63, 42], "size": [38, 38], "elevation": 0.05, "rotation": 1, "worn": true},
     {"kind": "prayer_cushion", "at": [-10, 49], "size": [37, 37], "elevation": 0.104, "rotation": -2, "worn": false},
-    {"kind": "prayer_cushion", "at": [45, 44], "size": [38, 38], "elevation": 0.05, "rotation": 6, "worn": false},
+    {"kind": "prayer_cushion", "at": [45, 44], "size": [38, 38], "elevation": 0.05, "rotation": 6, "worn": true},
     {"kind": "slippers", "at": [-71, 99], "size": [23, 19], "rotation": 9, "cloth": "443936"},
     {"kind": "hanging_lantern", "at": [-227, 41], "height": 3.24, "ribbed": 1.09, "paper": "bf975d", "glow": "ffc885", "flicker": 0.04},
     {"kind": "hanging_lantern", "at": [202, 49], "height": 3.17, "ribbed": 1.02, "paper": "bd9156", "glow": "ffc580", "flicker": 0.047},
     {"kind": "glow", "at": [-18, -103], "height": 2.79, "range": 5.2, "color": "ffd077", "day": 0.51, "night": 0.66},
-    {"kind": "leaf_drift", "at": [300, 56], "size": [34, 19], "rotation": -21, "colors": ["b98934", "bea951", "9a8c54", "83582b"]}
+    {"kind": "leaf_drift", "at": [300, 56], "size": [64, 32], "rotation": -21, "colors": ["b98934", "bea951", "9a8c54", "83582b"]}
   ],
   "actors": {"default": {"coat": "8a7a5a"}},
   "entrances": {"sanyen.back_temple.east": {"title": "塔林"}, "sanyen.back_temple.south": {"title": "走廊"}}

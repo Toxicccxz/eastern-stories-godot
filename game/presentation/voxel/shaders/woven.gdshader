@@ -82,10 +82,9 @@ void fragment() {
 		float road= k<2.5?1.-smoothstep(.09,.69,abs(p.y)+.42*(old-.5)):1.-smoothstep(.1,1.9,abs(p.x)+.9*(old-.5));
 		float worn=smoothstep(.61,.81,old+road*.175+seam*.085+.16*(hair-.5));
 		float tea=1.-smoothstep(.254,.396,old+.048*(hair-.5));
-		worn*=room_wear;
-		vec3 nap=mix(ALBEDO,vec3(.238,.160,.096)*(0.74+thread*.33),worn*.46);
+		vec3 nap=mix(ALBEDO,vec3(.238,.160,.096)*(0.74+thread*.33),worn*.46*room_wear);
 		nap*=1.0-.155*tea*room_wear-.19*seam;
-		nap*=.90+.22*hair+.175*(old-.5)*room_wear;
+		nap*=.90+.22*hair+.175*(old-.5);
 		// Keep the eight petals on the central carpet. Thread each medallion with a fine faded gold stitch.
 		if (k>2.5){
 			vec2 z=p/k;

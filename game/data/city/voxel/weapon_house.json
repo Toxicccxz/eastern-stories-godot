@@ -18,7 +18,7 @@
   "ground": {
     "floor_shop": {
       "style": "slabs",
-      "rough": 0.18,
+      "rough": 0.25,
       "lengths": [2, 3],
       "depths": [1, 1],
       "stones": ["96513f", "a25f48", "8e4d3d", "a4664d", "9c5440", "94503b"],
@@ -26,9 +26,9 @@
       "bed": "503b33",
       "joint": 0.031,
       "mud": "784934",
-      "cracks": 0.02,
+      "cracks": 0.055,
       "crack": "633730",
-      "broken": 0.005,
+      "broken": 0.027,
       "sunk": 0,
       "tufts": 0
     },
@@ -58,7 +58,7 @@
     }
   },
   "life": {
-    "city.weapon": {"hangings": ["weapon_pegs", "weapon_pegs", "tool_hooks:chisels"], "hang": 0.24, "grime": 0.12, "spread": 0.009, "scatter": ["stone_chips", "dust"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
+    "city.weapon": {"hangings": ["weapon_pegs", "weapon_pegs", "tool_hooks:chisels"], "hang": 0.24, "grime": 0.29, "spread": 0.025, "scatter": ["stone_chips", "dust"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
   },
   "props": [
     {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true},

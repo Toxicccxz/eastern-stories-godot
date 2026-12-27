@@ -18,7 +18,7 @@
   ],
   "surfaces": {"fanfang.fire_hall": "floor_yard", "fanfang.priest_room": "floor_yard"},
   "ground": {
-    "floor_yard": {"style": "slabs", "rough": 0.21, "lengths": [3, 5], "depths": [2, 3], "stones": ["3a3938", "44403c", "353438", "494949", "3b3c3d"], "worn": ["585550", "5b5753"], "bed": "292629", "joint": 0.033, "broken": 0.008, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel.", "cracks": 0.027, "sunk": 0, "tufts": 0},
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [3, 5], "depths": [2, 3], "stones": ["3a3938", "44403c", "353438", "494949", "3b3c3d"], "worn": ["585550", "5b5753"], "bed": "292629", "joint": 0.033, "broken": 0.053, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel.", "cracks": 0.08, "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },
   "flora": {

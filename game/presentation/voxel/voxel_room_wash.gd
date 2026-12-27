@@ -6,8 +6,8 @@ const WALL = preload("res://presentation/voxel/shaders/room_wall.gdshader")
 const SLAB = preload("res://presentation/voxel/shaders/room_slab.gdshader")
 const DENSITY := 8.0
 var bounds: Vector4
-## wash.wear scales scuffs, stains and flaking. The matte finish, wood grain and
-## furniture contact shadows stay even on a freshly swept floor.
+## wash.wear scales deposits on the original finish. Keep the same paving,
+## grain, joints, weave and furniture contact shadows at every setting.
 var wear: float
 var contact: ImageTexture
 var forge := Vector3.ZERO

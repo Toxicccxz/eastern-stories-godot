@@ -14,7 +14,7 @@
     "wall_cap": "593831"
   },
   "surfaces": {"temple.temple1": "rock"},
-  "ground": {"rock": {"style": "slabs", "rough": 0.18, "lengths": [2, 2], "depths": [2, 2], "stones": ["918d7f", "9e9989", "8b9188", "a8a693", "939081"], "bed": "534c40", "joint": 0.034, "worn": ["b6a788", "ac9e88"], "moss_chance": 0, "cracks": 0.02, "broken": 0.005, "sunk": 0, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
+  "ground": {"rock": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [2, 2], "stones": ["918d7f", "9e9989", "8b9188", "a8a693", "939081"], "bed": "534c40", "joint": 0.034, "worn": ["b6a788", "ac9e88"], "moss_chance": 0, "cracks": 0.08, "broken": 0.041, "sunk": 0, "tufts": 0, "crack": "645752", "note": "square grey floor tiles (方砖)"}},
   "light": {
     "ambient": {"dawn": "bdbbb2", "day": "bfd4d4", "dusk": "cdb194", "night": "a4bdcb", "midnight": "879fb8"},
     "ambient_energy": {"dawn": 0.42, "day": 0.482, "dusk": 0.438, "night": 0.401, "midnight": 0.332},

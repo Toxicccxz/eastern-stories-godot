@@ -15,12 +15,12 @@
     "wall_cap": "50392c"
   },
   "wall_looks": [
-    {"rect": [-530, -400, 512, 384], "style": "boards", "colors": ["855739", "8d6142", "84593b", "815238", "956949"], "grime": 0.06}
+    {"rect": [-530, -400, 512, 384], "style": "boards", "colors": ["855739", "8d6142", "84593b", "815238", "956949"], "grime": 0.18}
   ],
   "surfaces": {"sanyen.temple": "rock"},
   "ground": {
     "boundary": {"colors": ["7a5643", "654535", "77605a"]},
-    "rock": {"style": "slabs", "rough": 0.15, "lengths": [3, 3], "depths": [3, 3], "joint": 0.022, "bed": "625b50", "sunk": 0, "broken": 0, "cracks": 0.012, "crack": "72685b", "stones": ["847e70", "868071", "847d70", "8f8978", "80796f", "8a8374"], "worn": ["9c9078", "9b9079", "9e917a"], "moss_chance": 0, "tufts": 0}
+    "rock": {"style": "slabs", "rough": 0.35, "lengths": [3, 3], "depths": [3, 3], "joint": 0.034, "bed": "51493c", "sunk": 0, "broken": 0.038, "cracks": 0.079, "crack": "4c4441", "stones": ["807968", "827a69", "7e7769", "908975", "77726a", "867f6d"], "worn": ["aa9978", "a7987c", "aa9a7f"], "moss_chance": 0, "tufts": 0}
   },
   "light": {
     "ambient": {"dawn": "c5beac", "day": "c5d3cd", "dusk": "d4b091", "night": "a7bbca", "midnight": "889db7"},
@@ -41,7 +41,6 @@
       "warm": {"scale": [0.93, 1.02]}
     }
   },
-  "life": {"sanyen.temple": {"grime": 0.4, "scatter": ["ash"], "spread": 0.025}},
   "ambience": {
     "dust": [{"rect": [-421, -182, -220, -75], "count": 7, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "f6d69c", "wind": [0.11, 0.045], "alpha": 0.36, "day": true}, {"rect": [174, -243, 334, -110], "count": 5, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "ffe7ba", "wind": [-0.07, 0.083], "alpha": 0.36, "day": true}]
   },
@@ -49,16 +48,16 @@
     {"kind": "silk_curtain", "at": [0, -320], "size": [112, 16], "height": 3.29, "colors": ["b07422", "d09325", "daac3b", "e7b954"], "selvedge": "975829", "note": "temple.c: 在佛像的右侧有道黄布幔, 布幔后似乎是条通道"},
     {"kind": "runner", "at": [0, 150], "size": [94, 288], "elevation": 0.058, "weave": "peony", "cloth": "82362b", "border": "b7884c", "motif": "ad5031", "petals": "ffb4a7", "note": "A few petals from the peonies by the entrance."},
     {"kind": "rug", "at": [181, 12], "size": [206, 126], "elevation": 0.053, "weave": "leaf", "cloth": "604d37", "border": "b98b51", "motif": "805935"},
-    {"kind": "prayer_cushion", "at": [-224, 101], "size": [35, 35], "elevation": 0.05, "rotation": -2, "worn": false},
+    {"kind": "prayer_cushion", "at": [-224, 101], "size": [35, 35], "elevation": 0.05, "rotation": -2, "worn": true},
     {"kind": "prayer_cushion", "at": [-176, 109], "size": [36, 36], "elevation": 0.05, "rotation": 4, "worn": true},
     {"kind": "prayer_cushion", "at": [-128, 107], "size": [36, 36], "elevation": 0.05, "rotation": -2, "worn": false},
-    {"kind": "prayer_cushion", "at": [-80, 107], "size": [35, 35], "elevation": 0.05, "rotation": 8, "worn": false},
-    {"kind": "prayer_cushion", "at": [-200, 160], "size": [36, 36], "elevation": 0.05, "rotation": 1, "worn": false},
+    {"kind": "prayer_cushion", "at": [-80, 107], "size": [35, 35], "elevation": 0.05, "rotation": 8, "worn": true},
+    {"kind": "prayer_cushion", "at": [-200, 160], "size": [36, 36], "elevation": 0.05, "rotation": 1, "worn": true},
     {"kind": "prayer_cushion", "at": [-105, 166], "size": [35, 35], "elevation": 0.05, "rotation": -10, "worn": true},
-    {"kind": "prayer_cushion", "at": [120, -23], "size": [37, 37], "elevation": 0.097, "rotation": -5, "worn": false},
+    {"kind": "prayer_cushion", "at": [120, -23], "size": [37, 37], "elevation": 0.097, "rotation": -5, "worn": true},
     {"kind": "prayer_cushion", "at": [179, -18], "size": [36, 36], "elevation": 0.097, "rotation": 4, "worn": true},
     {"kind": "prayer_cushion", "at": [244, -22], "size": [37, 37], "elevation": 0.097, "rotation": -3, "worn": false},
-    {"kind": "prayer_cushion", "at": [121, 40], "size": [36, 36], "elevation": 0.097, "rotation": -6, "worn": false},
+    {"kind": "prayer_cushion", "at": [121, 40], "size": [36, 36], "elevation": 0.097, "rotation": -6, "worn": true},
     {"kind": "prayer_cushion", "at": [178, 47], "size": [35, 35], "elevation": 0.097, "rotation": 2, "worn": false},
     {"kind": "prayer_cushion", "at": [243, 38], "size": [36, 36], "elevation": 0.097, "rotation": 5, "worn": true},
     {"kind": "slippers", "at": [88, 92], "size": [27, 21], "rotation": 22, "cloth": "453d37"},

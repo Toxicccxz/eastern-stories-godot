@@ -14,12 +14,12 @@
   },
   "wall_height": 3.6,
   "wall_looks": [
-    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["b79570", "b99773", "b0906c", "bc9b78"], "note": "limewashed rammed earth"}
+    {"rect": [-1000, -1000, 1000, 1000], "style": "earth", "colors": ["ad8c67", "b6936e", "a17b59", "c09d79"], "note": "rammed earth, limewashed once and worn through"}
   ],
   "door_looks": {},
   "ground": {
-    "floor_yard": {"style": "slabs", "rough": 0.18, "lengths": [2, 2], "depths": [1, 1], "cracks": 0.016, "broken": 0, "sunk": 0, "tufts": 0, "stones": ["857465", "827263", "7d6c5f", "897765", "8b7a69"], "worn": ["9b876f", "94816f"], "bed": "5c5045", "joint": 0.023, "mud": "807060", "crack": "655646", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
-    "floor_wood": {"style": "planks", "colors": ["633f2d", "785039", "8b5f42"], "note": "the side hall's boards"},
+    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 2], "depths": [1, 1], "cracks": 0.1, "broken": 0.04, "sunk": 0, "tufts": 0, "stones": ["857565", "827361", "736357", "8f7966", "948272"], "worn": ["ac9579", "a2927e"], "bed": "473e34", "joint": 0.04, "mud": "7a6a52", "crack": "5a4a3a", "note": "the hall's brick floor (native:guanbei/palace_hall: 地上铺的是砖，踩上去有声音), worn pale from the door to the dais"},
+    "floor_wood": {"style": "planks", "colors": ["543b2d", "714e37", "916543"], "note": "the side hall's boards"},
     "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
   },
   "flora": {"grass_density": 0.0, "density": {"floor_yard": 0.0, "floor_wood": 0.0, "boundary": 0.2}, "grass_colors": ["9a8c52", "8a9458"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},
@@ -42,7 +42,7 @@
   },
   "ambience": {"dust": [{"rect": [-505, -210, -281, -42], "count": 6, "height": [0.12, 3.2], "size": [0.023, 0.025, 0.024], "day": true, "alpha": 0.42, "color": "ffe7bb", "wind": [0.31, 0.1]}]},
   "life": {
-    "guanbei.palace_hall": {"walls": "earth", "grime": 0.1},
+    "guanbei.palace_hall": {"walls": "earth"},
     "guanbei.side_hall": {"ambience": [{"kind": "dust", "count": 4, "size": [0.024, 0.03, 0.02], "wind": [0.09, 0.04]}], "walls": "boards"}
   },
   "props": [

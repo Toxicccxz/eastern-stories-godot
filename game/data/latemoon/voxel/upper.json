@@ -23,9 +23,9 @@
     {"rect": [768, 1440, 1152, 1776], "style": "boards", "colors": ["93724d", "9c7c55", "937453", "997957"]}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["704736", "865838", "9b6c48"]},
-    "floor_shop": {"style": "planks", "colors": ["845d41", "9a704b", "ae825d"]},
-    "floor_yard": {"style": "slabs", "rough": 0.15, "lengths": [2, 3], "depths": [2, 2], "joint": 0.022, "broken": 0, "stones": ["959589", "a09f90", "97998c", "8e948c"], "worn": ["a7a692", "a1a491"], "bed": "646860", "crack": "766f65", "cracks": 0.008, "sunk": 0, "tufts": 0},
+    "floor_wood": {"style": "planks", "colors": ["604331", "795439", "976c4e"]},
+    "floor_shop": {"style": "planks", "colors": ["795841", "956e4b", "b58960"]},
+    "floor_yard": {"style": "slabs", "rough": 0.35, "lengths": [2, 3], "depths": [1, 2], "joint": 0.034, "broken": 0.041, "stones": ["8b8978", "999687", "8b8c7c", "82867e"], "worn": ["a5a189", "9a9c87"], "bed": "535650", "crack": "665b53", "cracks": 0.08, "sunk": 0, "tufts": 0},
     "boundary": {"style": "void", "note": "beyond the railings: the courts below"}
   },
   "light": {
@@ -67,9 +67,9 @@
   },
   "life": {
     "latemoon.upstar.uproom": {"ambience": [{"kind": "moths", "count": 1, "max": 1}]},
-    "latemoon.upstar.uproom2": {"ambience": [{"kind": "dust", "count": 3}]},
-    "latemoon.upstar.upstarc": {"ambience": [{"kind": "dust", "count": 4}]},
-    "latemoon.upstar.uproom3": {"grime": 0.15, "spread": 0.014, "ambience": [{"kind": "dust", "count": 2}]}
+    "latemoon.upstar.uproom2": {"ambience": [{"kind": "dust", "count": 6}]},
+    "latemoon.upstar.upstarc": {"ambience": [{"kind": "dust", "count": 8}]},
+    "latemoon.upstar.uproom3": {"ambience": [{"kind": "dust", "count": 4}]}
   },
   "ambience": {
     "fall": [{"rect": [1168, 694, 1494, 988], "count": 13, "height": 3.6, "colors": ["ffe0cf", "ed9da0", "ca6e78"], "wind": [-0.46, 0.22]}, {"rect": [402, 1135, 653, 1394], "count": 9, "height": 3.35, "colors": ["ea967d", "ffd8c1", "e96a77"], "wind": [0.46, 0.28]}],
@@ -91,7 +91,7 @@
     {"kind": "stairwell", "at": [456, 408], "size": [48, 48], "note": "upstar1-2.c: the stairs down to the rear hall's lanes"},
     {"kind": "stairwell", "at": [456, 1368], "size": [48, 48]},
     {"kind": "prayer_cushion", "at": [160, 880], "size": [32, 32], "worn": true},
-    {"kind": "prayer_cushion", "at": [224, 880], "size": [32, 32], "worn": false},
+    {"kind": "prayer_cushion", "at": [224, 880], "size": [32, 32], "worn": true},
     {"kind": "candles", "at": [192, 850], "size": [32, 32], "count": 3, "range": 2.36},
     {"kind": "banner_cloth", "at": [192, 706], "size": [96, 16], "wall_mounted": true, "cloth": "c8a15d", "note": "uproom.c: 四周置陈神像佛像"},
     {"kind": "banner_cloth", "at": [80, 706], "size": [48, 16], "wall_mounted": true, "cloth": "326562"},
@@ -102,7 +102,7 @@
     {"kind": "wall_scroll", "at": [802, 200], "rotation": 90, "size": [40, 8], "calligraphy": true, "wall_mounted": true},
     {"kind": "wall_scroll", "at": [1118, 200], "rotation": -90, "size": [40, 8], "calligraphy": true, "wall_mounted": true},
     {"kind": "prayer_cushion", "at": [912, 1600], "size": [32, 32], "worn": true},
-    {"kind": "prayer_cushion", "at": [1008, 1600], "size": [32, 32], "worn": false},
+    {"kind": "prayer_cushion", "at": [1008, 1600], "size": [32, 32], "worn": true},
     {"kind": "wall_scroll", "at": [900, 706], "size": [40, 8], "portrait": true, "robe": "5a7a5a", "wall_mounted": true},
     {"kind": "far_ground", "at": [810, 846], "size": [2632, 2896], "elevation": -9, "atlas": false, "colors": ["abbba0"], "crowns": ["475c54", "546958", "5d7564", "728365", "819274"], "trees": 674, "clearing": [25, -7, 11, 17], "hamlet": true, "roofs": 10, "clearing_color": "908676", "walls": ["cbc1ac", "bcaa9c", "aebaa8"], "roof_colors": ["33494a", "4e5565", "434458"], "note": "uplook.c: 正下方是前院", "pines": true},
     {"kind": "far_peak", "at": [1660, 453], "size": [350, 370], "height": 10.1, "tower": 1, "haze": true, "colors": ["738c86", "7b938c", "94a397"], "elevation": -9, "atlas": false, "note": "uplook.c: 远处山寺的钟声"},
@@ -116,7 +116,7 @@
     {"kind": "slippers", "at": [860, 1485], "size": [32, 18], "cloth": "80575a", "rotation": 71},
     {"kind": "wall_scroll", "at": [802, 1595], "rotation": 90, "size": [64, 8], "wall_mounted": true, "calligraphy": true},
     {"kind": "window", "at": [1080, 1474], "size": [67, 12], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [1080, 1480], "size": [60, 50], "height": 3.15, "rays": 0, "day": 0.43, "night": 0.022, "floor_patch": false},
+    {"kind": "light_shaft", "at": [1080, 1480], "size": [60, 50], "height": 3.15, "rays": 0, "day": 0.43, "night": 0.022},
     {"kind": "silk_fan", "at": [861, 254], "size": [33, 32], "rotation": 143, "silk": "91bdb2", "ribbon": "d6a33c"},
     {"kind": "leaf_drift", "at": [1078, 56], "size": [47, 52], "colors": ["eb9883", "d77465", "ebbfa7"]},
     {"kind": "runner", "at": [576, 881], "size": [123, 308], "cloth": "5c4a55", "motif": "946664", "border": "c39451", "weave": "peony", "petals": "eba582"},

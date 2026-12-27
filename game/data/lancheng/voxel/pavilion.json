@@ -7,18 +7,18 @@
   "palette": {
     "wall": "72503e",
     "timber": "4d2823",
-    "plank_wear": 0.08,
-    "floor_wear": {"floor_wood": "825c43"}
+    "plank_wear": 0.22,
+    "floor_wear": {"floor_wood": "886747"}
   },
   "wall_height": 4.18,
   "ground": {
     "floor_wood": {
       "style": "boards",
       "colors": [
-        "82583e",
-        "764f39",
-        "875f45",
-        "7d553e"
+        "815e44",
+        "694933",
+        "8f6a4e",
+        "77503a"
       ],
       "note": "old boards, worn pale where the door's wind sweeps them"
     },

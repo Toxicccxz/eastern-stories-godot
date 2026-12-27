@@ -23,8 +23,8 @@
     {"rect": [-320, 64, -176, 176], "from": ["blocked", "floor_wood"], "to": "floor_yard", "note": "石铺护住熬药炉边的木地板。"}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["70553a", "8d6c4b", "a88760"]},
-    "floor_yard": {"style": "slabs", "rough": 0.21, "lengths": [2, 3], "depths": [1, 2], "stones": ["716f62", "726f61", "676357", "797260"], "bed": "534c41", "joint": 0.025, "cracks": 0.015, "broken": 0, "sunk": 0, "tufts": 0, "worn": ["817967", "8b836d"]},
+    "floor_wood": {"style": "planks", "colors": ["614935", "886a4b", "b8996c"]},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["6b6a58", "706d60", "625f54", "766f5d"], "bed": "473c30", "joint": 0.038, "cracks": 0.068, "broken": 0.021, "sunk": 0, "tufts": 0, "worn": ["8b836b", "a1977d"]},
     "boundary": {"colors": ["453334", "514139", "392a2a"]}
   },
   "light": {
@@ -49,9 +49,9 @@
   "life": {
     "sanyen.heal_room": {
       "hangings": [],
-      "grime": 0.09,
-      "scatter": ["paper"],
-      "spread": 0.005,
+      "grime": 0.23,
+      "scatter": ["dust", "paper"],
+      "spread": 0.019,
       "ambience": [
         {"kind": "incense", "max": 1},
         {"kind": "moths", "max": 1, "count": 1}

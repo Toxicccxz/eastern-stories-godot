@@ -69,13 +69,13 @@ void fragment() {
 		float grit=smoothstep(.66,.88,dirt*.6+basin*.38+tooth*.18);
 		vec3 dry=ALBEDO*(.91+.20*dirt+.21*(fibre-.5));
 		dry*=1.0-.16*joint;
-		dry*=1.-.13*spill-.075*bleed-.105*pit;
-		dry=mix(dry,vec3(.067,.047,.032),grit*.28);
+		dry*=1.-.13*spill*room_wear-.075*bleed*room_wear-.105*pit*room_wear;
+		dry=mix(dry,vec3(.067,.047,.032),grit*.28*room_wear);
 		float scratch=smoothstep(.78,.89,fold(p*vec2(1.9,75.))*.63+fibre*.37)*detail;
 		dry+=vec3(.127,.109,.082)*scratch;
-		dry*=mix(vec3(1.),vec3(.70,.79,.81),edge_soil*.63);
+		dry*=mix(vec3(1.),vec3(.70,.79,.81),edge_soil*.63*room_wear);
 		dry+=vec3(.036,.028,.021)*polish;
-		ALBEDO=mix(ALBEDO,dry*(.856+.315*basin),room_wear);
+		ALBEDO=dry*(.856+.315*basin);
 		ALBEDO *= contact_shade(ft);
 	}
 	ROUGHNESS = (aged ? 0.96 - polish * 0.06 - 0.04 * batch.y : 0.74 - polish * 0.26 - 0.13 * batch.y) + 0.068 * ribbon + 0.10 * joint;

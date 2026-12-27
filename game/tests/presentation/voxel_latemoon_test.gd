@@ -224,6 +224,11 @@ func _check_upper(tree: SceneTree, map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("balustrade") >= 7 and kinds.count("lamp_stand") >= 4, "upstar1-4.c: the galleries' railings and golden lamp stands")
 	_check(kinds.count("far_peak") >= 2, "uplook.c: 瀚烟山美丽景色尽收眼里, 远处山寺")
+	var paving: Dictionary = view.layout["ground"][view.layout["surfaces"]["latemoon.upstar.uplook"]]
+	var courses: Array = paving.get("depths", [])
+	_check(paving.get("style") == "slabs" and not courses.is_empty() and courses.min() < courses.max()
+		and float(paving.get("broken", 0)) > 0.0 and float(paving.get("cracks", 0)) > 0.0,
+		"the lookout keeps its mixed courses and chipped slabs when surface stains are lightened")
 	var steps: int = 0
 	for prop: Dictionary in view.layout.get("props", []):
 		steps += 1 if prop["kind"] == "wall_scroll" and prop.get("steps", false) else 0

@@ -42,23 +42,22 @@ void fragment(){
 	vec3 clay=COLOR.rgb;
 	float lime=smoothstep(.16,.29,clay.g);
 	vec3 brown=vec3(.51,.40,.31);
-	clay*=mix(vec3(1.02,1.0,.989),brown,wash*lime);
+	clay*=mix(vec3(1.02,1.0,.989),brown,wash*lime*room_wear);
 	clay*=1.+(bed-.5)*.32+(grit-.5)*.10;
 	float patch=bed+flow*.105+grit*.065+lower*.14+upper*.12;
 	float salt=smoothstep(.76,.775,patch)*(1.-smoothstep(.787,.812,patch));
-	clay=mix(clay,vec3(.115,.088,.057),smoothstep(.811,.854,patch)*lime*.34);
-	clay+=vec3(.048,.043,.027)*salt*lime;
+	clay=mix(clay,vec3(.115,.088,.057),smoothstep(.811,.854,patch)*lime*.34*room_wear);
+	clay+=vec3(.048,.043,.027)*salt*lime*room_wear;
 	float flake=stain(p*5.7+vec2(8.2,3.1))*.7+flow*.14+grit*.16;
 	float loss=smoothstep(.73,.80,flake);
 	vec3 timber=COLOR.rgb*(.85+.21*bed+.14*flow-.14*old);
-	timber=mix(timber,vec3(.265,.18,.103),loss*.46);
+	timber=mix(timber,vec3(.265,.18,.103),loss*.46*room_wear);
 	if (abs(normal_room.y)>.6) {
 		float run=abs(place.z-room_bounds.y)>wall_extent.y-0.05?place.x:place.z;
 		float s=stain(p*vec2(2.0,17.0))*.45+stain(p*vec2(8.0,38.0))*.55;
 		timber*=.74+.46*s;
 		timber*=1.-.43*(1.-smoothstep(.005,.019,abs(fract(run*.27+bed*.006)-.5)));
 	}
-	vec3 clean=COLOR.rgb*(1.+.12*(bed-.5)-.07*lower-.06*upper);
-	ALBEDO=mix(clean,mix(timber,clay,lime),room_wear);
+	ALBEDO=mix(timber,clay,lime);
 	ROUGHNESS=.98;
 }
