@@ -231,6 +231,11 @@ func _check_upper(tree: SceneTree, map: WorldMapController) -> void:
 	_check(view.layout.get("detailed_people", false) and "silk_fan" in kinds and "lantern_string" in kinds,
 		"the practice fan and rows of court lanterns upstairs")
 	var roofs := view.geometry.cutaway_roofs
+	var light := view.lighting
+	var lookout := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"latemoon.upstar.uplook").global_rect().get_center()))
+	var hall := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"latemoon.upstar.upstarc").global_rect().get_center()))
+	_check(hall == -1 and lookout >= 0 and float(light.profile["areas"][lookout].get("fade", 0)) > 0.0,
+		"the light blends across the threshold from 前堂楼 to 观景台")
 	_check(roofs.size() == 1, "uproom.c: a liftable glazed roof over the shrine")
 	if roofs.size() != 1:
 		return

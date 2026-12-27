@@ -31,6 +31,8 @@ var _liquids: Dictionary[String, StandardMaterial3D] = {}
 var _falling: Array[Dictionary] = []
 var _fireflies: Array[Dictionary] = []
 var _glow: StandardMaterial3D
+var _halos: Array[SwarmHalo] = []
+var _halo_quality: int = -1
 var _sprays: Array[Dictionary] = []
 var _bubbles: Array[Dictionary] = []
 var _swaying: Array[Dictionary] = []
@@ -110,7 +112,8 @@ var _flame_entries: Array[Dictionary] = []
 ## `dust`: [{"rect": [x0, y0, x1, y1] px, "count": n, "color": hex, "wind": [x, z], "height": [low, high]}],
 ## `fall`: pine needles or leaves drifting down from the canopy, [{"rect", "count",
 ## "colors", "height", "wind"}] (`up`: sparks rising from a fire instead, `glow`: lit by
-## themselves), `fireflies`: [{"rect", "count", "color", "height"}]; dust may have a `size`
+## themselves), `fireflies`: [{"rect", "count", "color", "height"}]. For embers or
+## fireflies, `halo` is the radius of their glow in world units. Dust may have a `size`
 ## (units: a long streak of mist on the wind; `alpha`: seen through), `flit` (moths: quick darting about a lamp),
 ## `day` (seen only while it is light: motes in a sunbeam), `follows_wind` (carried along the
 ## map's guiding wind, `guiding_wind`, its `wind` only how fast), `beam` (a faint slanting shaft of
@@ -263,12 +266,16 @@ func add(data: Dictionary) -> void:
 		# One MultiMesh for the whole drift (a draw call, not one per needle).
 		var needles: MultiMesh = _swarm(Vector3(0.18,0.018,0.035) if not drift.get("up",false) else Vector3(0.06,0.06,0.06),int(drift.get("count",20)),false,drift.get("glow",false),false,
 			_within(r,0.0,float(drift.get("height",5.0)),Vector3(0.4,0.2,0.2)))
+		var radius: float = float(drift.get("halo", 0.0)) if drift.get("glow", false) and drift.get("up", false) else 0.0
+		_add_halo(radius, false)
 		for i: int in needles.instance_count:
 			needles.set_instance_color(i,Color(String(colors[i%colors.size()])))
 			var phase: float = i*7.3121+index*3.1
 			_falling.append({"multi":needles,"index":i,"x0":float(r[0])/32.0,"z0":float(r[1])/32.0,"w":(float(r[2])-float(r[0]))/32.0,"d":(float(r[3])-float(r[1]))/32.0,
 				"u":fposmod(sin(phase)*43758.5,1.0),"v":fposmod(sin(phase*1.9)*24634.6,1.0),"t":fposmod(sin(phase*2.7)*9137.1,1.0),
 				"height":float(drift.get("height",5.0)),"wind":Vector2(float(wind[0]),float(wind[1])),"rate":0.09+fposmod(sin(phase*3.3)*512.9,1.0)*0.06,"up":drift.get("up",false),"top":float(drift.get("height",5.0))})
+			if radius > 0.0:
+				_falling.back()["ember"] = true
 		index += 1
 	for swarm: Dictionary in data.get("fireflies",[]):
 		var r: Array = swarm["rect"]
@@ -280,10 +287,19 @@ func add(data: Dictionary) -> void:
 		var flies: MultiMesh = _swarm(Vector3.ONE*0.07,int(swarm.get("count",12)),true,false,false,
 			_within(r,float(swarm.get("height",1.0)),float(swarm.get("height",1.0)),Vector3(0.1,0.45,0.1)))
 		var holder := get_child(get_child_count()-1) as MultiMeshInstance3D
+		var radius := float(swarm.get("halo", 0.0))
+		_add_halo(radius, true)
 		for i: int in flies.instance_count:
 			var phase: float = i*5.137+index*1.3
+			var u := fposmod(sin(phase)*43758.5,1.0)
+			var v := fposmod(sin(phase*1.3)*24634.6,1.0)
+			if radius > 0.0:
+				# Keep room for the full sway in _fly_pose: a bright point must
+				# never wrap to the opposite side of the flower bed mid-flight.
+				u = lerpf(0.112, 0.888, u)
+				v = lerpf(0.082, 0.918, v)
 			_fireflies.append({"node":holder,"multi":flies,"index":i,"x0":float(r[0])/32.0,"z0":float(r[1])/32.0,"w":(float(r[2])-float(r[0]))/32.0,"d":(float(r[3])-float(r[1]))/32.0,
-				"u":fposmod(sin(phase)*43758.5,1.0),"v":fposmod(sin(phase*1.3)*24634.6,1.0),"h":float(swarm.get("height",1.0)),"phase":phase,"top":float(swarm.get("height",1.0))+0.5})
+				"u":u,"v":v,"h":float(swarm.get("height",1.0)),"phase":phase,"top":float(swarm.get("height",1.0))+0.5})
 		index += 1
 	for school: Dictionary in data.get("fish",[]):
 		_school(school,index,shapes)
@@ -481,6 +497,52 @@ func _swarm(size: Vector3, count: int, glowing: bool, lit: bool = false, see_thr
 		instance.material_override = needle
 	add_child(instance)
 	return multi
+
+## Keep the same MultiMesh, clock, depth test and per-particle colours. On high,
+## each point and its halo share a single camera-facing quad. No lights per spark.
+class SwarmHalo:
+	var holder: MultiMeshInstance3D
+	var cube: Mesh
+	var plain: StandardMaterial3D
+	var quad := QuadMesh.new()
+	var soft: StandardMaterial3D
+	var nocturnal: bool
+
+	func set_detail(enabled: bool) -> void:
+		holder.multimesh.mesh = quad if enabled else cube
+		holder.material_override = soft if enabled else plain
+
+
+func _add_halo(radius: float, nocturnal: bool) -> void:
+	if radius <= 0.0:
+		return
+	var halo := SwarmHalo.new()
+	halo.holder = get_child(get_child_count()-1) as MultiMeshInstance3D
+	halo.cube = halo.holder.multimesh.mesh
+	halo.plain = halo.holder.material_override as StandardMaterial3D
+	halo.nocturnal = nocturnal
+	halo.quad.size = Vector2.ONE * radius * 2.0
+	var texture := GradientTexture2D.new()
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 96
+	texture.height = 96
+	texture.use_hdr = true
+	texture.gradient = Gradient.new()
+	texture.gradient.offsets = PackedFloat32Array([0.0, 0.068, 0.11, 0.21, 0.5, 1.0])
+	texture.gradient.colors = PackedColorArray([Color(4,4,4), Color(3,3,3),
+		Color(0.83,0.83,0.83), Color(0.3,0.3,0.3), Color(0.065,0.065,0.065), Color.BLACK])
+	halo.soft = halo.plain.duplicate() as StandardMaterial3D
+	halo.soft.albedo_texture = texture
+	halo.soft.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo.soft.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	halo.soft.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.soft.billboard_keep_scale = true
+	halo.holder.multimesh.custom_aabb = halo.holder.multimesh.custom_aabb.grow(radius)
+	halo.set_detail(GraphicsQuality.level != GraphicsQuality.Value.LOW)
+	_halos.append(halo)
+
 
 ## Spray and mist where falling water strikes (a waterfall's foot): pale puffs billowing
 ## out across `radius` (units) about a (local) point and rising as they thin.
@@ -771,6 +833,10 @@ func _needle_pose(needle: Dictionary) -> Transform3D:
 	var v: float = fposmod(float(needle["v"])+life*wind.y*0.08,1.0)
 	var at := Vector3(float(needle["x0"])+u*float(needle["w"])+sin(clock*1.7+float(needle["t"])*9.0)*0.2,float(needle["height"])*(life if needle["up"] else 1.0-life),float(needle["z0"])+v*float(needle["d"]))
 	var turn := Basis.from_euler(Vector3(sin(clock*2.1+float(needle["u"])*7.0)*0.6,clock*1.3+float(needle["v"])*6.0,0))
+	if needle.has("ember"):
+		# Catch at the coals, cool on the way up, vanish before the path wraps.
+		var heat := smoothstep(0.0, 0.18, life) * (1.0 - smoothstep(0.52, 1.0, life))
+		turn = turn.scaled(Vector3.ONE * maxf(0.001, heat))
 	return Transform3D(turn,at)
 
 ## A firefly now: where it is, and its glow as its size.
@@ -898,6 +964,13 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	var dark: float = clampf((night-0.35)/0.5,0.0,1.0)
 	if _glow != null:
 		_glow.albedo_color.a = dark
+	if not _halos.is_empty():
+		for halo: SwarmHalo in _halos:
+			if _halo_quality != GraphicsQuality.revision:
+				halo.set_detail(GraphicsQuality.level != GraphicsQuality.Value.LOW)
+			if halo.nocturnal and not is_equal_approx(halo.soft.albedo_color.a, dark):
+				halo.soft.albedo_color.a = dark
+		_halo_quality = GraphicsQuality.revision
 	for fly: Dictionary in _fireflies:
 		var node: MultiMeshInstance3D = fly["node"]
 		node.visible = dark > 0.01

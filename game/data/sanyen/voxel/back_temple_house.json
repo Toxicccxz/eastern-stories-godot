@@ -1,28 +1,49 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 15.8,
   "wall_height": 5.2,
   "detailed_people": true,
   "player_reveal": 2.19,
   "note": "后殿 (back_temple.c): a wide hall, 药师如来's gilt statue in the middle, the eighteen arhats painted round the walls as if alive, beside each the story of how he won through.",
-  "palette": {"footing": ["392b26", "4e342d", "694a38", "715341"], "wood": ["5c3830", "58362e", "53322c"], "wall": "ad9474", "beam": "482e27"},
+  "palette": {
+    "footing": ["392b26", "4e342d", "694a38", "715341"],
+    "wood": ["594032", "57382f", "50352d"],
+    "wall": "bfae8f",
+    "beam": "4c392e",
+    "wall_cap": "4c392e"
+  },
   "wall_looks": [
-    {"rect": [-434, -290, 452, 323], "style": "plaster", "wall": "bda481"}
+    {"rect": [-434, -290, 452, 323], "style": "plaster", "wall": "bfae8f"}
   ],
   "surfaces": {"sanyen.back_temple": "rock"},
   "ground": {
     "boundary": {"colors": ["685047", "6e5746", "564b46"]},
-    "rock": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [2, 2], "joint": 0.038, "bed": "3e4546", "broken": 0.048, "crack": "414549", "stones": ["687472", "686f6d", "626e6e", "5b6769", "5e6d70", "697773"], "worn": ["8a9186", "928e79"], "moss_chance": 0.0, "tufts": 0, "cracks": 0.08, "sunk": 0}
+    "rock": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [2, 2], "joint": 0.038, "bed": "40473e", "broken": 0.048, "crack": "414549", "stones": ["68756c", "6a7169", "676e67", "5d6964", "636f69", "6c786f"], "worn": ["899181", "948c74"], "moss_chance": 0, "tufts": 0, "cracks": 0.08, "sunk": 0}
   },
   "light": {
-    "ambient": ["b0c5c9", "7d96ae"],
-    "ambient_energy": [0.48, 0.405],
-    "sun": ["ffe4c5", "a5c2ee"],
-    "sun_energy": [0.32, 0.22],
-    "window_glow": 0.48,
+    "ambient": {"dawn": "b6c3b4", "day": "c5d8cd", "dusk": "c7b59f", "night": "9ebfc4", "midnight": "85a4b3"},
+    "ambient_energy": {"dawn": 0.455, "day": 0.499, "dusk": 0.447, "night": 0.414, "midnight": 0.338},
+    "sun": {"dawn": "ffe4b6", "day": "fef3d6", "dusk": "ffc085", "night": "a6d0dc", "midnight": "8ab0c7"},
+    "sun_energy": {"dawn": 0.343, "day": 0.408, "dusk": 0.303, "night": 0.192, "midnight": 0.141},
+    "window_glow": 0.84,
     "lamp_glow": 0.94,
-    "carried": {"color": "ffe0a5", "range": 4.75, "attenuation": 1.28, "day": 0.115, "night": 0.52}
+    "carried": {"color": "ffe1af", "range": 4.75, "attenuation": 1.28, "day": 0.115, "night": 0.52},
+    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.91, "bloom": 0.027},
+    "diffusion": {
+      "blur": [1.93, 1.93],
+      "specular": 0.18,
+      "sun_specular": 0.386,
+      "paper": [0.05, 1.03, 0.26],
+      "window": {
+        "colors": ["8cf9ca", "6cead4"],
+        "energy": [3.38, 2.34],
+        "bounce": [{"offset": [-1.32, 0.44, -1.53], "color": "62efd0", "day": 4.28, "night": 2.94, "range": 4.84, "attenuation": 1.06}]
+      },
+      "lantern": {"scale": [0.184, 0.877], "range": [5.01, 5.94]},
+      "warm": {"scale": [0.905, 1]}
+    }
   },
   "ambience": {
     "dust": [{"rect": [184, -104, 355, 54], "count": 17, "height": [0.5, 3.85], "size": [0.021, 0.028, 0.018], "color": "f6e6c8", "wind": [-0.09, 0.037], "alpha": 0.56, "day": true}]
@@ -30,22 +51,22 @@
   "props": [
     {"kind": "mural", "at": [-266, -238], "size": [208, 16], "rotation": 0, "wall_mounted": true, "figures": 3, "seed": 0, "mineral": "382a25", "gold": "d89f50", "ground": "294c50", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
     {"kind": "mural", "at": [248, -238], "size": [208, 16], "rotation": 0, "wall_mounted": true, "figures": 3, "seed": 3, "mineral": "382a25", "gold": "d89f50", "ground": "354d4c", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
-    {"kind": "mural", "at": [-382, -92], "size": [237, 16], "rotation": 90, "wall_mounted": true, "figures": 4, "seed": 6, "mineral": "382a25", "gold": "d89f50", "ground": "344a56", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
+    {"kind": "mural", "at": [-382, -92], "size": [237, 16], "rotation": 90, "wall_mounted": true, "figures": 4, "seed": 6, "mineral": "382a25", "gold": "d89f50", "ground": "28615c", "robes": ["bb5330", "cc8523", "53a990", "964438", "6f7988", "c5894f"]},
     {"kind": "mural", "at": [-382, 144], "size": [155, 16], "rotation": 90, "wall_mounted": true, "figures": 2, "seed": 10, "mineral": "382a25", "gold": "d89f50", "ground": "3d5d56", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
     {"kind": "mural", "at": [366, -140], "size": [162, 16], "rotation": -90, "wall_mounted": true, "figures": 3, "seed": 12, "mineral": "382a25", "gold": "d89f50", "ground": "284d4b", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
     {"kind": "mural", "at": [366, 148], "size": [168, 16], "rotation": -90, "wall_mounted": true, "figures": 3, "seed": 15, "mineral": "382a25", "gold": "d89f50", "ground": "345962", "robes": ["bb5330", "cc8523", "538c84", "964438", "6f7988", "c5894f"]},
     {"kind": "window", "at": [-382, 46], "size": [33, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "wall_lamp", "at": [-139, -238], "size": [15, 16], "rotation": 0, "wall_mounted": true},
     {"kind": "wall_lamp", "at": [115, -238], "size": [15, 16], "rotation": 0, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [361, -6], "size": [80, 136], "height": 3.49, "rotation": -76, "soft": true, "rays": 4, "floor_patch": false, "light": "d4e8eb", "color": "d4e8eb", "range": 7.73, "day": 1.26, "night": 0.24, "haze": [0.04, 0.013]},
-    {"kind": "runner", "at": [-8, 105], "size": [76, 184], "elevation": 0.06, "weave": "waves", "cloth": "1e4349", "border": "ae8955", "motif": "347472"},
+    {"kind": "light_shaft", "at": [361, -6], "size": [80, 136], "height": 3.49, "rotation": -76, "soft": true, "rays": 4, "floor_patch": false, "light": "d4e8eb", "color": "ddeade", "range": 7.73, "day": 1.26, "night": 0.24, "haze": [0.04, 0.013], "spill": {"colors": ["ddeade", "aacddf"], "scale": [1.01, 0.95]}},
+    {"kind": "runner", "at": [-8, 105], "size": [76, 184], "elevation": 0.06, "weave": "waves", "cloth": "284a46", "border": "a38759", "motif": "497b6d"},
     {"kind": "prayer_cushion", "at": [-63, 42], "size": [38, 38], "elevation": 0.05, "rotation": 1, "worn": true},
     {"kind": "prayer_cushion", "at": [-10, 49], "size": [37, 37], "elevation": 0.104, "rotation": -2, "worn": false},
     {"kind": "prayer_cushion", "at": [45, 44], "size": [38, 38], "elevation": 0.05, "rotation": 6, "worn": true},
     {"kind": "slippers", "at": [-71, 99], "size": [23, 19], "rotation": 9, "cloth": "443936"},
-    {"kind": "hanging_lantern", "at": [-227, 41], "height": 3.24, "ribbed": 1.09, "paper": "d6a053", "glow": "ffc984", "flicker": 0.04},
-    {"kind": "hanging_lantern", "at": [202, 49], "height": 3.17, "ribbed": 1.02, "paper": "d39550", "glow": "ffc077", "flicker": 0.047},
-    {"kind": "glow", "at": [-18, -103], "height": 2.79, "range": 5.2, "color": "ffdc8a", "day": 0.47, "night": 0.81},
+    {"kind": "hanging_lantern", "at": [-227, 41], "height": 3.24, "ribbed": 1.09, "paper": "bf975d", "glow": "ffc885", "flicker": 0.04},
+    {"kind": "hanging_lantern", "at": [202, 49], "height": 3.17, "ribbed": 1.02, "paper": "bd9156", "glow": "ffc580", "flicker": 0.047},
+    {"kind": "glow", "at": [-18, -103], "height": 2.79, "range": 5.2, "color": "ffd077", "day": 0.78, "night": 0.98},
     {"kind": "stains", "at": [-144, -17], "size": [61, 31], "count": 4, "colors": ["747a73", "857e77", "5e5a53"]},
     {"kind": "leaf_drift", "at": [300, 56], "size": [64, 32], "rotation": -21, "colors": ["b98934", "bea951", "9a8c54", "83582b"]}
   ],

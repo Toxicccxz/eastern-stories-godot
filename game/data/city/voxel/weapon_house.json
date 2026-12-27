@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 16.75,
   "wall_height": 4.34,
@@ -7,8 +8,12 @@
   "actors": {"city.npc.weaponor": {"sample": "edge"}},
   "note": "weapon.c: 京师武器店。红砖铺地，老青砖墙上错挂刀剑。北柜前暖灯，东窗一束冷光照亮枪戟的刃口。",
   "palette": {
-    "wood": ["552e24", "653929", "432629", "6b3c2a"], "beam": "39232b", "wall": "746965",
-    "footing": ["2b2324", "463439", "624844", "824735"], "floor_wear": {"floor_shop": "b5654d"}
+    "wood": ["54362a", "61402e", "45302d", "6c452f"],
+    "beam": "3d2c2c",
+    "wall": "736a65",
+    "footing": ["2b2324", "463439", "624844", "824735"],
+    "counter_wood": "593c30",
+    "counter_cloth": "643229"
   },
   "ground": {
     "floor_shop": {
@@ -16,28 +21,41 @@
       "rough": 0.25,
       "lengths": [2, 3],
       "depths": [1, 1],
-      "stones": ["a0513e", "aa5c46", "9c4a3a", "b25f46", "a6523c", "994a39"],
-      "worn": ["c57858", "b57553"],
-      "bed": "4c3431",
+      "stones": ["96513f", "a25f48", "8e4d3d", "a4664d", "9c5440", "94503b"],
+      "worn": ["b77b5d", "af7556"],
+      "bed": "503b33",
       "joint": 0.031,
       "mud": "784934",
       "cracks": 0.055,
       "crack": "633730",
       "broken": 0.027,
       "sunk": 0,
-      "tufts": 0.0
+      "tufts": 0
     },
     "boundary": {"colors": ["413544", "49383a", "45383d"]}
   },
   "wall_looks": [
-    {"rect": [-400, -288, 384, 288], "style": "brick", "colors": ["595860", "625c5b", "555961", "686266", "696561"], "mortar": "383236", "capstones": ["393438", "3a3b46", "47434a"]}
+    {"rect": [-400, -288, 384, 288], "style": "brick", "colors": ["575b5b", "615e5b", "565b5e", "686560", "6a6662"], "mortar": "3e3c39", "capstones": ["393438", "3a3b46", "47434a"]}
   ],
   "light": {
+    "ambient": {"dawn": "c3b3a9", "day": "c3d6dc", "dusk": "d6a18b", "night": "a3b8d6", "midnight": "8193bb"},
+    "ambient_energy": {"dawn": 0.454, "day": 0.513, "dusk": 0.444, "night": 0.457, "midnight": 0.397},
+    "sun": {"dawn": "ffdcb0", "day": "fff3d9", "dusk": "ffb16f", "night": "a8c8ec", "midnight": "8da3d2"},
+    "sun_energy": {"dawn": 0.49, "day": 0.57, "dusk": 0.446, "night": 0.218, "midnight": 0.164},
     "sun_angle": {"dawn": [-27, -53], "day": [-39, -57], "dusk": [-29, 69], "night": [-45, 47]},
-    "sun": ["e5ecee", "a9c4ff"], "sun_energy": [0.76, 0.32],
-    "ambient": ["c4c8df", "8294c7"], "ambient_energy": [0.52, 0.51],
-    "lamp_glow": 1.27, "window_glow": 1.53,
-    "carried": {"color": "ffe3b1", "range": 4.6, "day": 0.04, "night": 0.62}
+    "window_glow": 1,
+    "lamp_glow": 1,
+    "carried": {"color": "ffe1b2", "range": 4.6, "day": 0.04, "night": 0.62},
+    "bloom": {"intensity": 0.666, "strength": 0.965, "threshold": 0.923, "bloom": 0.028},
+    "diffusion": {
+      "blur": [1.81, 1.89],
+      "specular": 0.246,
+      "sun_specular": 0.49,
+      "paper": [0.081, 1.045, 0.3],
+      "window": {"colors": ["eff1d9", "a9c9ed"], "energy": [1.41, 0.96]},
+      "lantern": {"scale": [0.13, 0.86], "range": [4.51, 5.36]},
+      "warm": {"scale": [0.63, 1.06]}
+    }
   },
   "life": {
     "city.weapon": {"hangings": ["weapon_pegs", "weapon_pegs", "tool_hooks:chisels"], "hang": 0.24, "grime": 0.29, "spread": 0.025, "scatter": ["stone_chips", "dust"], "ambience": [{"kind": "moths", "max": 1, "count": 2}]}
@@ -46,20 +64,20 @@
     "dust": [{"rect": [129, -57, 283, 56], "count": 14, "height": [0.65, 2.9], "size": [0.021, 0.022, 0.019], "color": "d9f6ff", "wind": [-0.26, 0.021], "day": true, "alpha": 0.78}]
   },
   "props": [
-    {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [292, 6], "rotation": -83, "size": [98, 117], "height": 3.04, "rays": 5, "soft": true, "floor_patch": false, "color": "bcdeff", "light": "acd9ff", "range": 5.8, "day": 1.56, "night": 0.41, "haze": [0.064, 0.019]},
-    {"kind": "glow", "at": [270, 40], "height": 2.51, "color": "cbeeff", "range": 4.27, "day": 0.54, "night": 0.97},
+    {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true, "spill": {"colors": ["c4f1ff", "8fc6ee"], "energy": [1.75, 1.32]}},
+    {"kind": "light_shaft", "at": [292, 6], "rotation": -83, "size": [98, 117], "height": 3.04, "rays": 5, "soft": true, "floor_patch": false, "color": "9ce5ff", "light": "90dfff", "range": 6.35, "day": 2.65, "night": 1.22, "haze": [0.246, 0.108]},
+    {"kind": "glow", "at": [270, 40], "height": 2.51, "color": "b7f3ff", "range": 3.92, "day": 0.94, "night": 1.16},
     {"kind": "window", "at": [-173, -203], "size": [101, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-174, -197], "rotation": 15, "size": [90, 80], "height": 2.81, "rays": 3, "soft": true, "floor_patch": false, "color": "ffe1b3", "light": "ffe1b3", "range": 5.65, "day": 1.23, "night": 0.12, "haze": [0.024, 0.014]},
+    {"kind": "light_shaft", "at": [-174, -197], "rotation": 15, "size": [90, 80], "height": 2.81, "rays": 3, "soft": true, "floor_patch": false, "color": "fff0ce", "light": "fff0ce", "range": 5.65, "day": 1.23, "night": 0.12, "haze": [0.017, 0.01]},
     {"kind": "wall_sword", "at": [-49, -202], "height": 3.51, "size": [82, 12], "blade": "d0e6f4:gloss", "wall_mounted": true},
     {"kind": "wall_sword", "at": [55, -202], "height": 3.51, "size": [82, 12], "sheath": "b03929", "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [195, -202], "size": [65, 16], "elevation": 0.5, "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [299, -99], "rotation": -90, "size": [63, 16], "elevation": 0.59, "wall_mounted": true},
     {"kind": "wall_sword", "at": [299, 111], "rotation": -90, "size": [64, 12], "height": 2.41, "blade": "9db6cf:gloss", "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [-316, 114], "rotation": 90, "size": [53, 16], "elevation": 0.31, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [136, -103], "height": 3.59, "ribbed": 1.18, "paper": "ab351b", "glow": "ff9d51", "flicker": 0.064},
-    {"kind": "hanging_lantern", "at": [-222, 63], "height": 3.41, "ribbed": 1.03, "paper": "922821", "glow": "ff9053", "flicker": 0.073},
-    {"kind": "hanging_lantern", "at": [120, 148], "height": 3.31, "ribbed": 0.88, "paper": "bb3823", "glow": "ff9d63", "flicker": 0.041},
+    {"kind": "hanging_lantern", "at": [136, -103], "height": 3.59, "ribbed": 1.18, "paper": "ab351b", "glow": "ffb654", "flicker": 0.064, "spill": {"scale": [0.11, 0.97], "range": [4.4, 5.02]}},
+    {"kind": "hanging_lantern", "at": [-222, 63], "height": 3.41, "ribbed": 1.03, "paper": "922821", "glow": "ffa767", "flicker": 0.073},
+    {"kind": "hanging_lantern", "at": [120, 148], "height": 3.31, "ribbed": 0.88, "paper": "bb3823", "glow": "ffaf71", "flicker": 0.041},
     {"kind": "glow", "at": [-22, -102], "height": 2.21, "color": "ffe5bd", "day": 0.28, "night": 1.22, "range": 5.17},
     {"kind": "glow", "at": [-12, 86], "height": 1.95, "color": "ffce91", "day": 0.13, "night": 0.86, "range": 4.33}
   ]

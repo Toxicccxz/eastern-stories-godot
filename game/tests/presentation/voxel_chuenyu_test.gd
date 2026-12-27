@@ -160,6 +160,11 @@ func _check_upstairs(map: WorldMapController) -> void:
 		if look["kind"] == "cutting_table":
 			carving = look.get("workpiece") == "roast"
 	_check(rails == 1, "one wind bell and railing over the existing blocked edge of the balcony")
+	var light := _view_of(map).lighting
+	var balcony := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"chuenyu.yiantai").global_rect().get_center()))
+	var bedroom := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"chuenyu.bedroom").global_rect().get_center()))
+	_check(bedroom == -1 and balcony >= 0 and float(light.profile["areas"][balcony].get("fade", 0)) > 0.0,
+		"the light opens up gradually on the way from the bedroom to the balcony")
 	_check(carving and _view_of(map).find_child("RoastingSpit",true,false) != null, "kitchen.c: roasting boar and carving board")
 
 

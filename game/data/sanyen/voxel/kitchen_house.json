@@ -1,37 +1,47 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 14.55,
   "wall_height": 3.92,
   "detailed_people": true,
   "note": "kitchen.c · 香积厨，西北角两座砖灶，一锅小米粥和一笼馒头。",
   "palette": {
-    "wood": ["815838", "764f32", "704331", "7e4b2e"],
-    "wall": "ae8960",
-    "beam": "4c3028",
+    "wood": ["7a593d", "6f5037", "694535", "75503c"],
+    "wall": "a18666",
+    "beam": "4a362c",
     "footing": ["453637", "564238", "6b5142", "7d5a42"],
-    "floor_wear": {"floor_wood": "a67d4f", "floor_yard": "948369"}
+    "wood_stain": {"tone": "735039", "strength": 0.46}
   },
   "wall_looks": [
-    {"rect": [-368, -256, 352, 256], "style": "brick", "wall": "927158"}
+    {"rect": [-368, -256, 352, 256], "style": "brick", "wall": "806953", "colors": ["786556", "82715c", "706254", "8e7e67"], "mortar": "5d5245"}
   ],
   "reshape": [
     {"rect": [-320, -224, -66, -80], "from": ["floor_yard"], "to": "rock", "note": "烟熏的青砖环着两眼灶。"}
   ],
   "ground": {
-    "floor_yard": {"style": "slabs", "rough": 0.8, "lengths": [1, 3], "depths": [1, 2], "stones": ["8a7e6c", "948874", "807462", "8e8270"], "worn": ["8a7e6c", "948874", "807462", "8e8270"], "bed": "5c5243", "joint": 0.045, "cracks": 0.15, "broken": 0.08, "sunk": 0, "tufts": 0},
-    "rock": {"style": "slabs", "rough": 0.8, "lengths": [1, 3], "depths": [1, 2], "stones": ["665d55", "5d5650", "62594f"], "worn": ["665d55", "5d5650", "62594f"], "bed": "3f3833", "joint": 0.045, "cracks": 0.15, "broken": 0.08, "sunk": 0, "tufts": 0},
+    "floor_yard": {"style": "slabs", "rough": 0.8, "lengths": [1, 3], "depths": [1, 2], "stones": ["867d68", "8d846d", "817665", "8c826d"], "worn": ["92866d", "a0957b", "8a7f6a", "948975"], "bed": "534c41", "joint": 0.045, "cracks": 0.15, "broken": 0.08, "sunk": 0, "tufts": 0},
+    "rock": {"style": "slabs", "rough": 0.8, "lengths": [1, 3], "depths": [1, 2], "stones": ["60594c", "5c5347", "675d4e"], "worn": ["766857", "685e4e", "74634f"], "bed": "3d352e", "joint": 0.045, "cracks": 0.15, "broken": 0.08, "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["44302a", "503930", "362529"]}
   },
   "light": {
-    "ambient": ["c8d1cb", "9296ad"],
-    "ambient_energy": [0.46, 0.39],
-    "sun": ["ffe0a5", "a7c3e7"],
-    "sun_energy": [0.49, 0.205],
+    "ambient": {"dawn": "c5beac", "day": "c5d3cd", "dusk": "d4b091", "night": "a7bbca", "midnight": "889db7"},
+    "ambient_energy": {"dawn": 0.452, "day": 0.505, "dusk": 0.45, "night": 0.415, "midnight": 0.339},
+    "sun": {"dawn": "ffe0ac", "day": "fff1ca", "dusk": "ffb475", "night": "accbe3", "midnight": "92adc9"},
+    "sun_energy": {"dawn": 0.434, "day": 0.509, "dusk": 0.401, "night": 0.182, "midnight": 0.142},
     "sun_angle": {"day": [-40, 39], "night": [-44, 54]},
-    "window_glow": 1.07,
+    "window_glow": 0.92,
     "lamp_glow": 1.09,
-    "carried": {"color": "ffdcab", "range": 4.2, "day": 0, "night": 0.47}
+    "carried": {"color": "ffe1af", "range": 4.2, "day": 0, "night": 0.47},
+    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.91, "bloom": 0.027},
+    "diffusion": {
+      "blur": [1.93, 1.93],
+      "specular": 0.145,
+      "paper": [0.05, 1.03, 0.26],
+      "window": {"colors": ["fff0c8", "abcdda"], "energy": [1.46, 0.887]},
+      "lantern": {"scale": [0.143, 0.862], "range": [4.78, 5.61]},
+      "warm": {"scale": [1.038, 1.077]}
+    }
   },
   "life": {
     "sanyen.kitchen": {
@@ -56,11 +66,11 @@
     {"kind": "window", "at": [-315, 51], "size": [107, 12], "wall_mounted": true, "rotation": 90, "paper_lattice": true},
     {"kind": "window", "at": [-160, 204], "size": [83, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
     {"kind": "window", "at": [108, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [48, -200], "size": [94, 126], "height": 2.78, "rotation": 14, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "fff1bc", "light": "fff1bc", "day": 1.43, "night": 0.12, "range": 5.55, "floor_patch": false},
-    {"kind": "light_shaft", "at": [294, 106], "size": [86, 98], "height": 2.78, "rotation": -86, "rays": 0, "light": "ffe8a9", "day": 1.26, "night": 0.17, "range": 5.91, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-310, 51], "size": [108, 94], "height": 2.78, "rotation": 90, "rays": 0, "light": "ffe7bd", "day": 1.11, "night": 0.15, "range": 5.5, "floor_patch": false},
-    {"kind": "hanging_lantern", "at": [-48, 74], "height": 3.26, "ribbed": 0.88, "paper": "b5682b", "glow": "ffae56", "flicker": 0.054},
-    {"kind": "hanging_lantern", "at": [157, -59], "height": 3.23, "ribbed": 0.76, "paper": "cb7041", "glow": "ffaa50", "flicker": 0.04},
+    {"kind": "light_shaft", "at": [48, -200], "size": [94, 126], "height": 2.78, "rotation": 14, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "fff2cc", "light": "fff1bc", "day": 1.43, "night": 0.12, "range": 5.55, "floor_patch": false, "spill": {"colors": ["fff2cc", "b3ced5"], "scale": [0.93, 0.94]}},
+    {"kind": "light_shaft", "at": [294, 106], "size": [86, 98], "height": 2.78, "rotation": -86, "rays": 0, "light": "ffe8a9", "day": 1.26, "night": 0.17, "range": 5.91, "floor_patch": false, "spill": {"colors": ["ffebbb", "b3cfd9"], "scale": [0.96, 0.93]}},
+    {"kind": "light_shaft", "at": [-310, 51], "size": [108, 94], "height": 2.78, "rotation": 90, "rays": 0, "light": "ffe7bd", "day": 1.11, "night": 0.15, "range": 5.5, "floor_patch": false, "spill": {"colors": ["ffedbf", "b2cdda"], "scale": [0.97, 0.94]}},
+    {"kind": "hanging_lantern", "at": [-48, 74], "height": 3.26, "ribbed": 0.88, "paper": "a56736", "glow": "ffb673", "flicker": 0.054},
+    {"kind": "hanging_lantern", "at": [157, -59], "height": 3.23, "ribbed": 0.76, "paper": "b66d45", "glow": "ffb879", "flicker": 0.04},
     {"kind": "string_hang", "at": [113, -205], "size": [9, 12], "wall_mounted": true, "goods": "garlic", "elevation": 0.2, "seed": 1},
     {"kind": "string_hang", "at": [129, -205], "size": [9, 12], "wall_mounted": true, "goods": "chili", "elevation": 0.43, "seed": 5},
     {"kind": "string_hang", "at": [145, -205], "size": [9, 12], "wall_mounted": true, "goods": "garlic", "elevation": 0.34, "seed": 3},

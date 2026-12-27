@@ -1,19 +1,16 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 17.7,
   "detailed_people": true,
   "player_reveal": 2.16,
   "note": "太和殿 (native:imperial/throne_hall; 第九章 A): high and dark, the gilded dragon pillars with their lacquer gone in places to the red, 金砖 worn to a shine and cracked at the edges, the seven-step dais and the dragon throne with a thick cushion on it and a footstool before it (the boy's feet do not reach the floor); a carved dragon screen behind. Lamps on tall stands; the light falls in from the door.",
   "palette": {
-    "wood": [
-      "8a2a22",
-      "9a3428",
-      "7a2420"
-    ],
-    "wall": "85271f",
-    "beam": "51271d",
-    "floor_wear": {"rock": "232328", "floor_wood": "443830"}
+    "wood": ["772c26", "85382d", "712c26"],
+    "wall": "7e3127",
+    "beam": "512e22",
+    "floor_wear": {"floor_wood": "433932"}
   },
   "wall_height": 5.34,
   "wall_looks": [
@@ -25,7 +22,7 @@
         2000
       ],
       "style": "plaster",
-      "wall": "8a3026",
+      "wall": "78342d",
       "colors": [
         "8a3026",
         "963a2c",
@@ -40,9 +37,9 @@
   "ground": {
     "rock": {
       "style": "slabs", "hewn": true, "lengths": [2, 2], "depths": [2, 2],
-      "joint": 0.018, "bed": "211f25", "broken": 0.036, "crack": "23252a",
-      "stones": ["414650:glazed_clay", "404453:glazed_clay", "4d4f58:glazed_clay", "4b4b52:glazed_clay", "494d55:glazed_clay", "424550:glazed_clay"],
-      "worn": ["5f5c60:glazed_clay", "55555d:glazed_clay", "4d4f58:glazed_clay"],
+      "joint": 0.018, "bed": "252327", "broken": 0.036, "crack": "23252a",
+      "stones": ["414445:glazed_clay", "3f4147:glazed_clay", "4c4e50:glazed_clay", "4b4a4c:glazed_clay", "494b4e:glazed_clay", "434549:glazed_clay"],
+      "worn": ["5f5e5c:glazed_clay", "585758:glazed_clay", "505154:glazed_clay"],
       "note": "金砖 (native:imperial/throne_hall: 其实是深灰的，磨得能照见人影，边上几块裂了缝)"
     },
     "boundary": {
@@ -83,11 +80,23 @@
     }
   },
   "light": {
-    "ambient": ["a1b4cd", "7978ad"], "ambient_energy": [0.39, 0.36],
-    "sun": ["ffe1ae", "b4b9ef"], "sun_energy": [0.32, 0.16],
+    "ambient": {"dawn": "b49f94", "day": "b1c1c8", "dusk": "bf9788", "night": "929fb8", "midnight": "747f98"},
+    "ambient_energy": {"dawn": 0.386, "day": 0.429, "dusk": 0.383, "night": 0.386, "midnight": 0.34},
+    "sun": {"dawn": "ffdcab", "day": "ffe7b7", "dusk": "fcb676", "night": "b5c7e1", "midnight": "91a3c3"},
+    "sun_energy": {"dawn": 0.247, "day": 0.307, "dusk": 0.215, "night": 0.151, "midnight": 0.113},
     "sun_angle": {"dawn": [-28, 122], "day": [-47, 150], "dusk": [-24, -138], "night": [-52, -109], "midnight": [-44, -158]},
-    "window_glow": 0.57, "lamp_glow": 1.03,
-    "carried": {"color": "ffc877", "range": 4.83, "day": 0.18, "night": 0.61}
+    "window_glow": 0.57,
+    "lamp_glow": 1.03,
+    "carried": {"color": "ffdba1", "range": 4.83, "day": 0.18, "night": 0.61},
+    "diffusion": {
+      "blur": [1.73, 1.88],
+      "specular": 0.205,
+      "sun_specular": 0.39,
+      "window": {"colors": ["ffefce", "becce3"], "energy": [1.27, 0.77]},
+      "lantern": {"scale": [0.23, 0.94], "range": [5.08, 5.58]},
+      "warm": {"scale": [0.94, 0.98]}
+    },
+    "bloom": {"intensity": 0.67, "strength": 0.93, "threshold": 0.944, "bloom": 0.022}
   },
   "ambience": {
     "dust": [
@@ -97,8 +106,8 @@
     ]
   },
   "props": [
-    {"kind": "runner", "at": [-8, -171], "size": [112, 74], "cloth": "781c1a", "border": "c58e48", "motif": "a13b20", "weave": "waves", "elevation": 0.081, "note": "a short tab of silk at the foot of the seven steps"},
-    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 149], "height": 4.9, "rotation": 194, "soft": true, "rays": 6, "floor_patch": false, "light": "fff3d3", "color": "fff4df", "range": 10.24, "day": 1.44, "night": 0.12, "haze": [0.033, 0.007], "note": "the high doors open on the bright court"},
+    {"kind": "runner", "at": [-8, -171], "size": [112, 74], "cloth": "7b2521", "border": "c08c4a", "motif": "a04126", "weave": "waves", "elevation": 0.081, "note": "a short tab of silk at the foot of the seven steps"},
+    {"kind": "light_shaft", "at": [-3, 298], "size": [137, 149], "height": 4.9, "rotation": 194, "soft": true, "rays": 6, "floor_patch": false, "light": "fff3d3", "color": "fff4de", "range": 10.24, "day": 1.66, "night": 0.33, "haze": [0.04, 0.009], "note": "the high doors open on the bright court", "spill": {"colors": ["fff0c7", "9fc7ed"]}},
     {"kind": "window", "at": [-446, -145], "rotation": 90, "size": [125, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "glow", "at": [-426, -141], "color": "b9cbe9", "height": 3.06, "range": 6.84, "day": 0.58, "night": 0.46},
     {"kind": "window", "at": [-446, 91], "rotation": 90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
@@ -106,15 +115,15 @@
     {"kind": "window", "at": [446, 91], "rotation": -90, "size": [146, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "glow", "at": [425, 93], "color": "adc7e0", "height": 3.22, "range": 6.27, "day": 0.52, "night": 0.24},
     {"kind": "window", "at": [272, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [271, -315], "size": [93, 128], "height": 4.19, "rotation": -48, "soft": true, "rays": 4, "floor_patch": false, "light": "ffe3aa", "color": "ffda96", "range": 9.6, "day": 1.39, "night": 0.19, "haze": [0.029, 0.009]},
+    {"kind": "light_shaft", "at": [271, -315], "size": [93, 128], "height": 4.19, "rotation": -48, "soft": true, "rays": 4, "floor_patch": false, "light": "ffce65", "color": "ffdf81", "range": 9.6, "day": 3.38, "night": 0.82, "haze": [0.23, 0.045], "spill": {"colors": ["ffce65", "9ccef6"]}},
     {"kind": "window", "at": [-288, -318], "size": [104, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "banner_cloth", "at": [-143, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},
     {"kind": "banner_cloth", "at": [127, -318], "size": [54, 12], "cloth": "b4771f", "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [-290, -96], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.049},
-    {"kind": "hanging_lantern", "at": [274, -96], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.053},
-    {"kind": "hanging_lantern", "at": [-290, 153], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.04},
-    {"kind": "hanging_lantern", "at": [274, 153], "paper": "cf3a1c", "glow": "ffc45e", "ribbed": 1.52, "height": 4.46, "flicker": 0.032},
-    {"kind": "glow", "at": [-8, -225], "color": "ffcf77", "day": 1.07, "night": 1.43, "range": 6.83, "height": 3.94, "note": "the lamps by the throne"}
+    {"kind": "hanging_lantern", "at": [-290, -96], "paper": "c94325", "glow": "ffca6d", "ribbed": 1.52, "height": 4.46, "flicker": 0.049},
+    {"kind": "hanging_lantern", "at": [274, -96], "paper": "c94325", "glow": "ffca6d", "ribbed": 1.52, "height": 4.46, "flicker": 0.053},
+    {"kind": "hanging_lantern", "at": [-290, 153], "paper": "c94325", "glow": "ffca6d", "ribbed": 1.52, "height": 4.46, "flicker": 0.04},
+    {"kind": "hanging_lantern", "at": [274, 153], "paper": "c94325", "glow": "ffca6d", "ribbed": 1.52, "height": 4.46, "flicker": 0.032},
+    {"kind": "glow", "at": [-8, -225], "color": "ffb635", "day": 2.95, "night": 4.05, "range": 7.6, "height": 3.94, "note": "the lamps by the throne", "spill": {"bounce": [{"offset": [0, -2.01, 1.94], "color": "ffb340", "range": 3.65, "day": 1.15, "night": 1.35}]}}
   ],
   "actors": {
     "default": {

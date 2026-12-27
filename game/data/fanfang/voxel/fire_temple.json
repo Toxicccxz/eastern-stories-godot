@@ -1,18 +1,24 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 16.6,
   "detailed_people": true,
   "note": "拜火祠、祭司的净室 (native:fanfang/fire_hall, priest_room; 番坊 B): a dark hall of black stone glossed by three hundred years of smoke, one thing in it — the chest-high black altar in the middle with the fire on it, no wood, no oil, the smoke going up through the square hole in the roof (a shaft of light falls back down it by day); the stone before the altar worn white by knees; a water vat for the washing of hands, a stone bench by the door, jars of oil nobody has seen used. East the priest's bare cell: a narrow couch, a chest, a lamp, the black slab with a flame cut in it, not a speck of dust. Old and used: soot up every wall, ash drifted round the altar's foot, the white kneeling-place; the cell swept clean to the point of strangeness.",
-  "palette": {"wood": ["3a2a22", "4a3a2e", "2e221c"], "beam": "302933", "wall": "2b252d", "footing": ["181824", "24212d", "38333d", "514649"], "floor_wear": {"floor_yard": "49434a"}},
+  "palette": {
+    "wood": ["392e25", "4a3d33", "30271e"],
+    "beam": "332e30",
+    "wall": "302d30",
+    "footing": ["1f1f24", "28282c", "393639", "504b49"]
+  },
   "wall_height": 3.66,
   "wall_looks": [
-    {"rect": [-576, -240, 112, 240], "style": "brick", "mortar": "171926", "colors": ["302b32", "393337", "282831", "41393d"], "note": "四壁的黑石让烟熏得发亮: black stone, smoke-glossed"},
-    {"rect": [112, -176, 560, 160], "style": "brick", "mortar": "3a3634", "colors": ["4a4644", "56524e", "3e3a38", "605c58"], "note": "the cell's grey stone"}
+    {"rect": [-576, -240, 112, 240], "style": "brick", "mortar": "1d1f23", "colors": ["343132", "413937", "2c2b2f", "423c39"], "note": "四壁的黑石让烟熏得发亮: black stone, smoke-glossed"},
+    {"rect": [112, -176, 560, 160], "style": "brick", "mortar": "3a3634", "colors": ["504e49", "5b5950", "41403c", "666456"], "note": "the cell's grey stone"}
   ],
   "surfaces": {"fanfang.fire_hall": "floor_yard", "fanfang.priest_room": "floor_yard"},
   "ground": {
-    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [3, 5], "depths": [2, 3], "stones": ["3d3842", "443e43", "352f39", "47454b", "3c3b42"], "worn": ["545258", "575157"], "bed": "24212c", "joint": 0.033, "broken": 0.053, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel.", "cracks": 0.08, "sunk": 0, "tufts": 0},
+    "floor_yard": {"style": "slabs", "rough": 0.3, "lengths": [3, 5], "depths": [2, 3], "stones": ["3a3938", "44403c", "353438", "494949", "3b3c3d"], "worn": ["585550", "5b5753"], "bed": "292629", "joint": 0.033, "broken": 0.053, "crack": "2d2730", "note": "Long blocks of black basalt, lightened where the worshippers kneel.", "cracks": 0.08, "sunk": 0, "tufts": 0},
     "boundary": {"colors": ["7a7a5a", "868662", "6e6e50"]}
   },
   "flora": {
@@ -23,27 +29,39 @@
     ]
   },
   "light": {
-    "ambient": ["9d9fbd", "8c8db9"],
-    "ambient_energy": [0.49, 0.45],
-    "sun": ["c8ddff", "a1b4ee"],
-    "sun_energy": [0.32, 0.19],
+    "ambient": {"dawn": "aa9f9e", "day": "a9b4ba", "dusk": "b89787", "night": "96a6b6", "midnight": "8090a2"},
+    "ambient_energy": {"dawn": 0.434, "day": 0.473, "dusk": 0.421, "night": 0.414, "midnight": 0.374},
+    "sun": {"dawn": "f5d5b7", "day": "f2ecdc", "dusk": "f1ae74", "night": "b7c7de", "midnight": "9db1c8"},
+    "sun_energy": {"dawn": 0.22, "day": 0.287, "dusk": 0.203, "night": 0.152, "midnight": 0.129},
     "white": 2.34,
     "sun_angle": {"day": [-67, -24], "night": [-51, 36]},
     "sky": {"day": "443e4e", "night": "101422", "midnight": "0f101c"},
-    "carried": {"color": "ffce9b", "range": 3.6, "day": 0.19, "night": 0.43},
-    "bloom": {"intensity": 0.86, "strength": 0.87, "threshold": 0.82, "bloom": 0.045},
+    "carried": {"color": "ffdeb3", "range": 3.6, "day": 0.19, "night": 0.43},
+    "bloom": {"intensity": 0.72, "strength": 0.92, "threshold": 0.86, "bloom": 0.031},
     "areas": [
-      {"rect": [112, -176, 560, 160], "sun_energy": [0.31, 0.18], "ambient": ["a3b5ce", "8490b4"], "ambient_energy": [0.51, 0.47]}
+      {
+        "rect": [112, -176, 560, 160],
+        "fade": 82,
+        "ambient": {"dawn": "bcb6af", "day": "c3d1cd", "dusk": "c5ad95", "night": "a5b6c5", "midnight": "92a1b3"},
+        "ambient_energy": {"dawn": 0.486, "day": 0.519, "dusk": 0.478, "night": 0.458, "midnight": 0.402},
+        "sun_energy": {"dawn": 0.266, "day": 0.323, "dusk": 0.223, "night": 0.174, "midnight": 0.134}
+      }
     ],
-    "note": "the hall is dark but for the fire; the shaft from the smoke-hole by day"
+    "note": "the hall is dark but for the fire; the shaft from the smoke-hole by day",
+    "diffusion": {
+      "blur": [1.78, 1.9],
+      "specular": 0.18,
+      "sun_specular": 0.335,
+      "warm": {"scale": [0.93, 0.96]}
+    }
   },
   "life": {
     "fanfang.fire_hall": {"walls": "brick", "grime": 0.62, "scatter": ["dust"], "spread": 0.012, "ambience": [{"kind": "incense", "max": 1}]},
     "fanfang.priest_room": {"walls": "brick", "hang": 0, "spread": 0, "grime": 0.0, "ambience": [{"kind": "smoke", "anchor": "lamp", "max": 1}]}
   },
   "props": [
-    {"kind": "light_shaft", "at": [-184, -8], "size": [63, 49], "height": 4.2, "soft": true, "rays": 5, "rotation": 28, "color": "b6cde4", "light": "b6d6ff", "day": 0.68, "night": 0.03, "range": 5.7, "floor_patch": false, "haze": [0.117, 0.003], "note": "Daylight through the square smoke vent, faintly blue against the fire."},
-    {"kind": "glow", "at": [-175, 38], "color": "ff7627", "day": 1.45, "night": 1.78, "range": 10.5, "height": 0.96, "flicker": 0.148, "note": "Reflected firelight across the black basalt steps and the priest's robe."},
+    {"kind": "light_shaft", "at": [-184, -8], "size": [63, 49], "height": 4.2, "soft": true, "rays": 5, "rotation": 28, "color": "a1dfe8", "light": "87d3ed", "day": 1.5, "night": 0.265, "range": 5.7, "floor_patch": false, "haze": [0.177, 0.043], "note": "Daylight through the square smoke vent, faintly blue against the fire."},
+    {"kind": "glow", "at": [-175, 38], "color": "ff8121", "day": 1.45, "night": 1.78, "range": 10.5, "height": 0.96, "flicker": 0.148, "note": "Reflected firelight across the black basalt steps and the priest's robe.", "spill": {"energy": [3.64, 3.35], "range": [8.16, 8.76], "bounce": [{"offset": [-0.22, 1.12, -0.94], "color": "ffab32", "range": 3.86, "day": 2.84, "night": 2.67}]}},
     {"kind": "glow", "at": [-461, -8], "height": 1.65, "day": 0.48, "night": 0.07, "range": 5.4, "color": "a2cbed", "note": "Sea light at the western threshold."},
     {"kind": "stains", "at": [-184, -8], "size": [200, 200], "count": 15, "elevation": 0.057, "colors": ["46423e", "504c48"], "note": "ash drifted round the altar's foot"},
     {"kind": "stains", "at": [-232, -201], "size": [600, 20], "count": 8, "elevation": 0.053, "colors": ["1a1816", "222020"], "note": "soot up the north wall"},
@@ -56,7 +74,7 @@
     {"kind": "slippers", "at": [288, -60], "rotation": 0, "cloth": "e8e4dc", "note": "the priest's white slippers set straight by the couch"}
   ],
   "ambience": {
-    "fall": [{"rect": [-204, -26, -164, 9], "count": 10, "up": true, "glow": true, "height": 3.25, "colors": ["ff9e41", "ffde76", "f26927"], "wind": [-0.07, 0.11]}],
+    "fall": [{"rect": [-204, -26, -164, 9], "count": 16, "halo": 0.445, "up": true, "glow": true, "height": 4.13, "colors": ["ff9e41", "ffe480", "f26927"], "wind": [-0.07, 0.11]}],
     "dust": [{"rect": [-286, -81, -116, 95], "count": 16, "size": [0.032, 0.041, 0.031], "height": [0.75, 3.68], "color": "d3b59a", "wind": [-0.04, -0.18], "note": "Ash on the air, confined to the hall."}]
   },
   "actors": {

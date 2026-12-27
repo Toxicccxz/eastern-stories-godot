@@ -18,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_only_what_is_seen_moves(tree)
 	_test_slow_sway_written_by_steps(tree)
 	_test_swarms_keep_in_their_box()
+	_test_local_glow()
 	_test_swarm_out_of_sight_is_left(tree)
 	_test_flag_shadow_still_under_lamps(tree)
 	_test_flag_on_occluder(tree)
@@ -188,6 +189,54 @@ func _test_swarms_keep_in_their_box() -> void:
 			break
 	_check(strays.is_empty(), "every thing stays in its swarm's box: %s" % [strays.slice(0, 3)])
 	ambience.free()
+
+
+func _test_local_glow() -> void:
+	var previous := GraphicsQuality.level
+	GraphicsQuality.apply(GraphicsQuality.Value.HIGH)
+	var ambience := Ambience.new()
+	ambience.configure({
+		"fall": [{"rect": [0, 0, 32, 32], "count": 3, "up": true, "glow": true, "halo": 0.6}],
+		"fireflies": [{"rect": [32, 0, 212, 96], "count": 12, "halo": 0.8}],
+	})
+	ambience.advance(0.0)
+	_check(ambience._halos.size() == 2 and ambience.get_child_count() == 2,
+		"the embers and the fireflies still draw in one batch each")
+	if ambience._halos.size() == 2:
+		var fire := ambience._halos[0]
+		var flies := ambience._halos[1]
+		_check(fire.holder.multimesh.mesh is QuadMesh and fire.soft.albedo_color.a > 0.0
+			and not flies.holder.visible, "only the fire burns in daylight")
+		var spark := ambience._falling[0].duplicate()
+		spark["t"] = 0.38
+		var hot := ambience._needle_pose(spark).basis.x.length()
+		spark["t"] = 0.99
+		_check(hot > 0.9 and ambience._needle_pose(spark).basis.x.length() < 0.01,
+			"embers cool before wrapping back to the hearth")
+		ambience.night = 0.6
+		ambience.advance(0.1)
+		_check(flies.holder.visible and is_equal_approx(flies.soft.albedo_color.a, 0.5),
+			"firefly halos fade in with their cores at dusk")
+		GraphicsQuality.apply(GraphicsQuality.Value.LOW)
+		ambience.advance(0.1)
+		_check(fire.holder.multimesh.mesh is BoxMesh and flies.holder.multimesh.mesh is BoxMesh
+			and flies.holder.visible, "low quality keeps the points without the halos")
+		GraphicsQuality.apply(GraphicsQuality.Value.HIGH)
+		ambience.advance(0.1)
+		_check(flies.holder.multimesh.mesh == flies.quad and fire.holder.material_override == fire.soft,
+			"switching back restores the same batches")
+		var farthest := 0.0
+		for fly: Dictionary in ambience._fireflies:
+			ambience.clock = 0.0
+			var last := ambience._fly_pose(fly).origin
+			for frame: int in range(1, 601):
+				ambience.clock = frame / 30.0
+				var at := ambience._fly_pose(fly).origin
+				farthest = maxf(farthest, at.distance_to(last))
+				last = at
+		_check(farthest < 0.05, "no glowing fly jumps across the swarm at an edge")
+	ambience.free()
+	GraphicsQuality.apply(previous)
 
 
 func _test_swarm_out_of_sight_is_left(tree: SceneTree) -> void:

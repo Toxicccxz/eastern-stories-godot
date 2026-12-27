@@ -1,35 +1,56 @@
 {
   "indoor": true,
+  "wash": {"landscape": "jade"},
   "cutaway_rooms": true,
   "camera_size": 15.6,
   "detailed_people": true,
   "player_reveal": 2.15,
   "note": "bedroom.c: 淳于堡主起居的地方, between its two stairs; yiantai.c: 从这里你可以一直望到山脚。强劲的山风; kitchen.c: 上等竹叶青的酒香和令人垂滟欲滴的烤山猪的香气.",
   "palette": {
-    "wood": ["7a472e", "845335", "905b38", "824e30", "8c5132"],
-    "wall": "c2936b",
-    "beam": "552722",
-    "footing": ["3f2b24", "583226", "743921", "854327"],
-    "floor_wear": {"floor_wood": "ab6940", "floor_yard": "927f5d"}
+    "wood": ["704f37", "79583c", "86633e", "77543b", "8c6142"],
+    "wall": "b6926c",
+    "beam": "512f28",
+    "footing": ["3f3027", "51372c", "653f2c", "795035"],
+    "floor_wear": {"floor_wood": "946949"},
+    "floor_dust": "836648"
   },
   "light": {
-    "ambient": ["c4d7d4", "8ca4ba"],
-    "ambient_energy": [0.503, 0.397],
-    "sun": ["fff0cf", "a0ccdc"],
-    "sun_energy": [0.617, 0.28],
+    "ambient": {"dawn": "beb8a3", "day": "bbd1c8", "dusk": "cd9d81", "night": "95aec2", "midnight": "8097aa"},
+    "ambient_energy": {"dawn": 0.49, "day": 0.51, "dusk": 0.45, "night": 0.427, "midnight": 0.38},
+    "sun": {"dawn": "ffda9e", "day": "ffebc2", "dusk": "ffba7e", "night": "b3d2e0", "midnight": "91b1c9"},
+    "sun_energy": {"dawn": 0.433, "day": 0.56, "dusk": 0.383, "night": 0.215, "midnight": 0.16},
     "sun_angle": {"day": [-46, -41], "night": [-51, 44]},
     "window_glow": 1.03,
     "lamp_glow": 1.025,
-    "carried": {"color": "ffdc9f", "range": 4.36, "attenuation": 1.32, "day": 0, "night": 0.437}
+    "carried": {"color": "ffe6b6", "range": 4.36, "attenuation": 1.32, "day": 0, "night": 0.437},
+    "diffusion": {
+      "blur": [1.9, 2],
+      "specular": 0.15,
+      "sun_specular": 0.31,
+      "window": {"colors": ["ffefce", "b4d2d9"], "energy": [1.42, 0.93]},
+      "lantern": {"scale": [0.21, 0.93], "range": [4.9, 5.4]},
+      "warm": {"scale": [0.92, 1.02]}
+    },
+    "bloom": {"intensity": 0.67, "strength": 0.91, "threshold": 0.92, "bloom": 0.024},
+    "areas": [
+      {
+        "rect": [30, -96, 660, 235],
+        "fade": 96,
+        "ambient": {"dawn": "bcbcaa", "day": "bcd5d5", "dusk": "cea486", "night": "91b4c9", "midnight": "7896b5"},
+        "ambient_energy": {"dawn": 0.527, "day": 0.552, "dusk": 0.49, "night": 0.468, "midnight": 0.421},
+        "sun": {"dawn": "ffe1ad", "day": "fff2d5", "dusk": "ffc38c", "night": "b4d8eb", "midnight": "8bb4d5"},
+        "sun_energy": {"dawn": 0.512, "day": 0.688, "dusk": 0.45, "night": 0.268, "midnight": 0.212}
+      }
+    ]
   },
   "wall_height": 3.34,
   "wall_looks": [
-    {"rect": [32, 688, 640, 1104], "style": "brick", "colors": ["726058", "6a5950", "765d49", "715649", "80695d"], "seam": "59463c", "grime": 0.72},
-    {"rect": [-32, 163, 712, 678], "style": "boards", "colors": ["8a5235", "995638", "754331", "914d34"]}
+    {"rect": [32, 688, 640, 1104], "style": "brick", "colors": ["706158", "685949", "776555", "6e6056", "847265"], "seam": "59463c", "grime": 0.72},
+    {"rect": [-32, 163, 712, 678], "style": "boards", "colors": ["865b3c", "8e5d3e", "7b533a", "8a593c"]}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["7a472e", "845335", "905b38", "824e30", "8c5132"], "worn": ["a46642", "98542d"]},
-    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["564942", "654b3b", "635041", "655142", "634538"], "bed": "3b2921", "joint": 0.038, "cracks": 0.104, "broken": 0.034, "sunk": 0, "tufts": 0, "moss": "506338", "worn": ["a99b79", "978863"]},
+    "floor_wood": {"style": "planks", "colors": ["614832", "825d3e", "9a724a"]},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["595449", "655947", "6a5f51", "695d4d", "624f40"], "bed": "3d332d", "joint": 0.038, "cracks": 0.104, "broken": 0.034, "sunk": 0, "tufts": 0, "moss": "506338", "worn": ["a49879", "93886c"]},
     "boundary": {"colors": ["382b29", "47342a", "63422d"]}
   },
   "reshape": [
@@ -49,18 +70,18 @@
     "chuenyu.bedroom.door": {"kind": "closed_door", "color": "336157", "trim": "bc9f65", "note": "kitchen.c: 玉帘门"}
   },
   "props": [
-    {"kind": "far_ground", "at": [344, -323], "size": [1952, 1190], "elevation": -9.5, "colors": ["405f50"], "trees": 292, "crowns": ["26463c", "345547", "425e4c", "516f55"], "pines": true, "note": "yiantai.c: 从这里你可以一直望到山脚"},
-    {"kind": "rug", "at": [344, 420], "size": [282, 167], "cloth": "712b29", "motif": "c46441", "border": "cf9753", "weave": "peony"},
-    {"kind": "rug", "at": [538, 481], "size": [79, 37], "cloth": "29574e", "motif": "678777", "border": "a57d42", "weave": "waves"},
+    {"kind": "far_ground", "at": [344, -323], "size": [1952, 1190], "elevation": -9.5, "colors": ["a3b8a3"], "trees": 292, "crowns": ["4e695c", "567162", "5e7765", "67806a"], "pines": true, "note": "yiantai.c: 从这里你可以一直望到山脚"},
+    {"kind": "rug", "at": [344, 420], "size": [282, 167], "cloth": "763731", "motif": "bc6745", "border": "c59254", "weave": "peony"},
+    {"kind": "rug", "at": [538, 481], "size": [79, 37], "cloth": "3a5c50", "motif": "6e8473", "border": "a27c46", "weave": "waves"},
     {"kind": "slippers", "at": [530, 483], "size": [28, 14], "rotation": -21},
     {"kind": "window", "at": [192, 226], "size": [89, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [482, 226], "size": [103, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [470, 244], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffeac0", "day": 0.24, "night": 0.012, "soft": true, "haze": [0.031, 0.001], "floor_patch": false, "range": 4.83},
+    {"kind": "light_shaft", "at": [470, 244], "size": [54, 72], "height": 2.76, "rays": 2, "light": "ffecc6", "day": 0.24, "night": 0.012, "soft": true, "haze": [0.025, 0.001], "floor_patch": false, "range": 4.83},
     {"kind": "window", "at": [98, 909], "size": [74, 12], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "hanging_lantern", "at": [258, 353], "height": 3.36, "ribbed": 0.78, "paper": "c66b29", "glow": "ffc079"},
-    {"kind": "hanging_lantern", "at": [521, 284], "height": 3.31, "ribbed": 0.78, "paper": "a63621", "glow": "ffc079"},
-    {"kind": "hanging_lantern", "at": [473, 882], "height": 3.15, "ribbed": 0.69, "paper": "bd6229", "glow": "ffc079"},
-    {"kind": "hanging_lantern", "at": [219, 173], "height": 3.12, "ribbed": 0.86, "paper": "b93924", "glow": "ffc079"},
+    {"kind": "hanging_lantern", "at": [258, 353], "height": 3.36, "ribbed": 0.78, "paper": "be6e33", "glow": "ffcb85"},
+    {"kind": "hanging_lantern", "at": [521, 284], "height": 3.31, "ribbed": 0.78, "paper": "a6452d", "glow": "ffcb85"},
+    {"kind": "hanging_lantern", "at": [473, 882], "height": 3.15, "ribbed": 0.69, "paper": "b76733", "glow": "ffcb85"},
+    {"kind": "hanging_lantern", "at": [219, 173], "height": 3.12, "ribbed": 0.86, "paper": "b4482f", "glow": "ffcb85"},
     {"kind": "gallery_eaves", "at": [211, 170], "size": [226, 66], "rotation": 180, "elevation": 3.35, "battens": "793124", "moss": "8a8137", "tiles": ["324048", "3c5256", "434e57", "3e4c51", "3b585f"], "wear": 0.12, "occludes": true, "wall_mounted": true},
     {"kind": "leaf_drift", "at": [231, 90], "size": [91, 59], "colors": ["967d37", "978d46", "a86f36", "b7954d"]}
   ]

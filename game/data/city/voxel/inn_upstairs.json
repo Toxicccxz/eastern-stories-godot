@@ -1,39 +1,52 @@
 {
   "note": "西二门上房 · 木梯尽头的旧床帐。隔扇外一灯，洗脸架旁搭着旧巾；窗边书案留给旅人写家信。",
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 15.9,
   "detailed_people": true,
   "wall_height": 3.88,
   "palette": {
-    "wood": ["83563a", "805942", "8c6040", "72503a", "865334"],
-    "wall": "a18a69",
-    "beam": "573628",
+    "wood": ["7b5a40", "805c42", "866246", "724f3a", "815839"],
+    "wall": "baa783",
+    "beam": "513b2c",
     "footing": ["3d2c2b", "51382c", "6c4830", "95653f"],
-    "floor_wear": {"floor_wood": "b78653"}
+    "wall_cap": "5a4131",
+    "wood_stain": {"tone": "70523e", "strength": 0.37, "kinds": ["bench", "writing_desk"]},
+    "plaster_wear": "baa783",
+    "floor_wear": {"floor_wood": "976f51"}
   },
-  "wall_looks": [{"rect": [-464, -320, 448, 320], "style": "plaster", "wall": "af9871"}],
+  "wall_looks": [{"rect": [-464, -320, 448, 320], "style": "plaster", "wall": "baa783"}],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["83563a", "805942", "8c6040", "72503a", "865334"], "worn": ["b5834f", "be945f"]},
+    "floor_wood": {"style": "planks", "colors": ["6d503a", "8e694a", "b69168"]},
     "boundary": {"colors": ["40302c", "382d29", "5b4237"]}
   },
   "light": {
-    "ambient": ["ced2ca", "8493ba"],
-    "ambient_energy": [0.465, 0.42],
-    "sun": ["ffe4b1", "b9d5ff"],
-    "sun_energy": [0.55, 0.27],
+    "ambient": {"dawn": "c8b6a8", "day": "c9d5d0", "dusk": "d2a189", "night": "a1b3ce", "midnight": "8394b4"},
+    "ambient_energy": {"dawn": 0.433, "day": 0.475, "dusk": 0.42, "night": 0.42, "midnight": 0.353},
+    "sun": {"dawn": "ffdbab", "day": "ffefd2", "dusk": "ffb379", "night": "abc9ef", "midnight": "92a8d1"},
+    "sun_energy": {"dawn": 0.424, "day": 0.491, "dusk": 0.397, "night": 0.186, "midnight": 0.144},
     "sun_angle": {"dawn": [-25, -65], "day": [-39, 43], "dusk": [-26, 67], "night": [-48, 38]},
-    "window_glow": 1.14,
-    "lamp_glow": 1.1,
-    "carried": {"color": "ffda9d", "range": 3.95, "attenuation": 1.3, "day": 0, "night": 0.37}
+    "window_glow": 1,
+    "lamp_glow": 1,
+    "carried": {"color": "ffe1b2", "range": 3.95, "attenuation": 1.3, "day": 0, "night": 0.37},
+    "bloom": {"intensity": 0.612, "strength": 0.965, "threshold": 0.923, "bloom": 0.028},
+    "diffusion": {
+      "blur": [1.95, 2.01],
+      "specular": 0.141,
+      "paper": [0.071, 1.031, 0.309],
+      "window": {"colors": ["fff2ce", "abc7ec"], "energy": [1.3, 0.91]},
+      "lantern": {"scale": [0.134, 0.846], "range": [4.41, 5.28]},
+      "warm": {"scale": [0.65, 1.115]}
+    }
   },
   "life": {
     "city.guestroom": {"hangings": ["clothes_peg", "plaques"], "hang": 0.08, "grime": 0.32, "scatter": ["shreds", "dust"], "spread": 0.021, "ambience": [{"kind": "moths", "max": 1, "count": 1}]}
   },
   "props": [
     {"kind": "stairwell", "at": [-296, -184], "size": [56, 56]},
-    {"kind": "rug", "at": [16, 45], "size": [259, 153], "elevation": 0.05, "cloth": "263f57", "motif": "668889", "border": "bd9257", "weave": "waves"},
-    {"kind": "rug", "at": [219, -88], "size": [116, 47], "elevation": 0.05, "cloth": "8e613e", "motif": "bea169", "border": "60422b", "weave": "leaf"},
+    {"kind": "rug", "at": [16, 45], "size": [259, 153], "elevation": 0.05, "cloth": "334b5b", "motif": "748c8c", "border": "af8e59", "weave": "waves"},
+    {"kind": "rug", "at": [219, -88], "size": [116, 47], "elevation": 0.05, "cloth": "8a6749", "motif": "b3a074", "border": "664a32", "weave": "leaf"},
     {"kind": "slippers", "at": [196, -84], "cloth": "3b455c", "rotation": -9, "elevation": 0.074},
     {"kind": "window", "at": [-210, -236], "size": [81, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [-380, -57], "size": [120, 16], "rotation": 90, "wall_mounted": true, "open_view": {"sky": "bfced2", "bands": ["81a3ae", "597486", "6f917e", "3c5a4d"]}},
@@ -48,12 +61,12 @@
     {"kind": "wall_scroll", "at": [183, -236], "size": [111, 10], "wall_mounted": true, "ink": "3d5556", "reeds": "c8b785"},
     {"kind": "wall_scroll", "at": [-29, 236], "size": [65, 10], "rotation": 180, "wall_mounted": true, "calligraphy": true, "ink": "32444e"},
     {"kind": "clothes_peg", "at": [364, 91], "size": [56, 10], "rotation": -90, "wall_mounted": true},
-    {"kind": "hanging_lantern", "at": [35, -168], "height": 3.12, "ribbed": 0.96, "paper": "c58447", "glow": "ffc967", "flicker": 0.077},
-    {"kind": "hanging_lantern", "at": [-225, 125], "height": 3.21, "ribbed": 0.82, "paper": "ba7542", "glow": "ffd180", "flicker": 0.062},
-    {"kind": "hanging_lantern", "at": [-268, -136], "height": 3.18, "ribbed": 0.72, "paper": "a56038", "glow": "ffc565", "flicker": 0.05},
-    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "soft": true, "color": "ffeec4", "haze": [0.047, 0.019], "rays": 4, "light": "ffeec4", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-210, -231], "size": [70, 70], "height": 2.82, "rays": 0, "light": "ffdba9", "day": 1.13, "night": 0.12, "range": 4.9, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-228, 230], "size": [92, 88], "height": 2.82, "rays": 0, "light": "ffedc2", "day": 1.22, "night": 0.15, "range": 5.18, "floor_patch": false},
+    {"kind": "hanging_lantern", "at": [35, -168], "height": 3.12, "ribbed": 0.96, "paper": "c58447", "glow": "ffca74", "flicker": 0.077},
+    {"kind": "hanging_lantern", "at": [-225, 125], "height": 3.21, "ribbed": 0.82, "paper": "ba7542", "glow": "ffd083", "flicker": 0.062},
+    {"kind": "hanging_lantern", "at": [-268, -136], "height": 3.18, "ribbed": 0.72, "paper": "a56038", "glow": "ffc872", "flicker": 0.05},
+    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "soft": true, "color": "fff0ce", "haze": [0.032, 0.013], "rays": 4, "light": "fff0ce", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-210, -231], "size": [70, 70], "height": 2.82, "rays": 0, "light": "fff0ce", "day": 1.13, "night": 0.12, "range": 4.9, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-228, 230], "size": [92, 88], "height": 2.82, "rays": 0, "light": "fff0ce", "day": 1.22, "night": 0.15, "range": 5.18, "floor_patch": false},
     {"kind": "light_shaft", "at": [358, -38], "size": [71, 82], "height": 2.82, "rays": 0, "light": "c7e4f0", "day": 1.13, "night": 0.23, "range": 5, "floor_patch": false}
   ],
   "ambience": {

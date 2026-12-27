@@ -368,6 +368,11 @@ func _check_fire_temple(tree: SceneTree, map: WorldMapController) -> void:
 		black = black or Color(String((look.get("colors", ["ffffff"]) as Array)[0])).v < 0.25
 	_check(black, "the hall's walls are black stone")
 	_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() >= 2, "the fire lights the hall, the lamp the cell")
+	var light := view.lighting
+	var cell := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"fanfang.priest_room").global_rect().get_center()))
+	var hall := light._area_at(VoxelMapGeometry.point(map.physical_zone(&"fanfang.fire_hall").global_rect().get_center()))
+	_check(hall == -1 and cell >= 0 and float(light.profile["areas"][cell].get("fade", 0)) > 0.0,
+		"the light of the clean cell fades into the dark hall at the low door")
 	_check(await MapPlaces.drive_through(tree, map, [&"fanfang.priest_room", &"fanfang.fire_hall"]), "walk into the cell and back")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"fanfang.fire_hall.questions")), "and up to the fire")
 

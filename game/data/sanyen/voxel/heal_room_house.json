@@ -1,37 +1,50 @@
 {
   "indoor": true,
+  "wash": {},
   "cutaway_rooms": true,
   "camera_size": 15.5,
   "wall_height": 4.18,
   "detailed_people": true,
   "note": "heal_room.c · 流云轩，药柜前一张诊案，两面檀木匾之间是候诊和休养的地方。",
   "palette": {
-    "wood": ["734c36", "815239", "784936", "72442e", "825d3e"],
-    "wall": "91aa94",
-    "beam": "4e3228",
+    "wood": ["6d4c39", "795838", "764e39", "684835", "805b43"],
+    "wall": "a2b59d",
+    "beam": "493b30",
     "footing": ["3a2825", "603e2f", "79492f", "8c603c"],
-    "floor_wear": {"floor_wood": "a67d4f", "floor_yard": "7a7564"}
+    "floor_wear": {"floor_wood": "886a4b"},
+    "wall_cap": "493b30",
+    "floor_dust": "886a4b",
+    "wood_stain": {"tone": "714f3a", "strength": 0.35}
   },
   "wall_looks": [
-    {"rect": [-368, -256, 352, 256], "style": "plaster", "wall": "91aa94"}
+    {"rect": [-368, -256, 352, 256], "style": "plaster", "wall": "a2b59d"}
   ],
   "reshape": [
     {"rect": [-320, 64, -176, 176], "from": ["blocked", "floor_wood"], "to": "floor_yard", "note": "石铺护住熬药炉边的木地板。"}
   ],
   "ground": {
-    "floor_wood": {"style": "planks", "colors": ["734c36", "815239", "784936", "72442e", "825d3e"], "worn": ["aa7851", "b48a5d"]},
-    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["6c6256", "6d6359", "655c55", "766754"], "bed": "43372e", "joint": 0.038, "cracks": 0.068, "broken": 0.021, "sunk": 0, "tufts": 0, "worn": ["8b7f69", "9c9275"]},
+    "floor_wood": {"style": "planks", "colors": ["614935", "886a4b", "b8996c"]},
+    "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["6b6a58", "706d60", "625f54", "766f5d"], "bed": "473c30", "joint": 0.038, "cracks": 0.068, "broken": 0.021, "sunk": 0, "tufts": 0, "worn": ["8b836b", "a1977d"]},
     "boundary": {"colors": ["453334", "514139", "392a2a"]}
   },
   "light": {
-    "ambient": ["c5d6ca", "919ebd"],
-    "ambient_energy": [0.51, 0.42],
-    "sun": ["fff1ca", "a4bfde"],
-    "sun_energy": [0.56, 0.22],
+    "ambient": {"dawn": "b6c3b4", "day": "c5d8cd", "dusk": "c7b59f", "night": "9ebfc4", "midnight": "85a4b3"},
+    "ambient_energy": {"dawn": 0.473, "day": 0.534, "dusk": 0.465, "night": 0.439, "midnight": 0.358},
+    "sun": {"dawn": "ffe4b6", "day": "fef3d6", "dusk": "ffc085", "night": "a6d0dc", "midnight": "8ab0c7"},
+    "sun_energy": {"dawn": 0.474, "day": 0.541, "dusk": 0.41, "night": 0.194, "midnight": 0.149},
     "sun_angle": {"day": [-46, -42], "night": [-44, 54]},
-    "window_glow": 1.07,
+    "window_glow": 0.98,
     "lamp_glow": 1.09,
-    "carried": {"color": "ffdcab", "range": 4.2, "day": 0, "night": 0.47}
+    "carried": {"color": "ffe1af", "range": 4.2, "day": 0, "night": 0.47},
+    "bloom": {"intensity": 0.63, "strength": 0.97, "threshold": 0.91, "bloom": 0.027},
+    "diffusion": {
+      "blur": [1.93, 1.93],
+      "specular": 0.145,
+      "paper": [0.05, 0.975, 0.26],
+      "window": {"colors": ["faf0ce", "b4d4db"], "energy": [1.56, 0.94]},
+      "lantern": {"scale": [0.14, 0.861], "range": [4.98, 5.83]},
+      "warm": {"scale": [0.86, 0.96]}
+    }
   },
   "life": {
     "sanyen.heal_room": {
@@ -62,8 +75,8 @@
     {"kind": "window", "at": [299, 148], "size": [56, 12], "wall_mounted": true, "rotation": -90, "paper_lattice": true},
     {"kind": "window", "at": [100, 204], "size": [85, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
     {"kind": "window", "at": [-144, 204], "size": [90, 12], "wall_mounted": true, "rotation": 180, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "e7f3bc", "light": "e7f3bc", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false},
-    {"kind": "light_shaft", "at": [292, -140], "size": [88, 114], "height": 2.78, "rotation": -93, "rays": 0, "light": "ffe8b1", "day": 1.18, "night": 0.14, "range": 5.44, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-310, -104], "size": [91, 115], "height": 2.78, "rotation": 73, "rays": 4, "soft": true, "haze": [0.04, 0.007], "color": "e3efc8", "light": "e7f3bc", "day": 1.46, "night": 0.11, "range": 5.68, "floor_patch": false, "spill": {"colors": ["e3efc8", "afcfe0"], "scale": [0.93, 0.9]}},
+    {"kind": "light_shaft", "at": [292, -140], "size": [88, 114], "height": 2.78, "rotation": -93, "rays": 0, "light": "ffe8b1", "day": 1.18, "night": 0.14, "range": 5.44, "floor_patch": false, "spill": {"colors": ["ffefcd", "b8d0dd"], "scale": [1, 0.95]}},
     {"kind": "wall_scroll", "at": [-314, -179], "size": [36, 12], "wall_mounted": true, "rotation": 90, "chart": true},
     {"kind": "string_hang", "at": [-314, 167], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.28, "seed": 3},
     {"kind": "string_hang", "at": [-314, 180], "size": [9, 12], "wall_mounted": true, "rotation": 90, "goods": "herbs", "elevation": 0.42, "seed": 8},
@@ -71,11 +84,11 @@
     {"kind": "string_hang", "at": [270, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.37, "seed": 4},
     {"kind": "string_hang", "at": [285, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.59, "seed": 3},
     {"kind": "string_hang", "at": [300, -205], "size": [9, 12], "wall_mounted": true, "goods": "herbs", "elevation": 0.22, "seed": 1},
-    {"kind": "hanging_lantern", "at": [-160, -119], "height": 3.41, "ribbed": 0.83, "paper": "d2a04a", "glow": "ffbd63", "flicker": 0.037},
-    {"kind": "hanging_lantern", "at": [160, -110], "height": 3.36, "ribbed": 0.83, "paper": "c99243", "glow": "ffc565", "flicker": 0.041},
-    {"kind": "hanging_lantern", "at": [-148, 131], "height": 3.34, "ribbed": 0.86, "paper": "be7338", "glow": "ffa655", "flicker": 0.04},
-    {"kind": "rug", "at": [-97, -6], "size": [158, 122], "cloth": "305555", "border": "a47a4e", "motif": "819d72", "weave": "leaf", "elevation": 0.05},
-    {"kind": "rug", "at": [29, 43], "size": [48, 80], "cloth": "b89a62", "border": "8a6a3e", "elevation": 0.05, "note": "山烟寺 A 老葛原有的草铺。"},
+    {"kind": "hanging_lantern", "at": [-160, -119], "height": 3.41, "ribbed": 0.83, "paper": "c19650", "glow": "ffc481", "flicker": 0.037},
+    {"kind": "hanging_lantern", "at": [160, -110], "height": 3.36, "ribbed": 0.83, "paper": "bb8b49", "glow": "ffc67a", "flicker": 0.041},
+    {"kind": "hanging_lantern", "at": [-148, 131], "height": 3.34, "ribbed": 0.86, "paper": "b27543", "glow": "ffb775", "flicker": 0.04},
+    {"kind": "rug", "at": [-97, -6], "size": [158, 122], "cloth": "3a5c52", "border": "9c7951", "motif": "819975", "weave": "leaf", "elevation": 0.05},
+    {"kind": "rug", "at": [29, 43], "size": [48, 80], "cloth": "bba274", "border": "816745", "elevation": 0.05, "note": "山烟寺 A 老葛原有的草铺。"},
     {"kind": "crocks", "at": [-299, 121], "size": [32, 32]},
     {"kind": "tea_basket", "at": [-300, 79], "leaves": "97ac41"},
     {"kind": "tea_basket", "at": [-280, 66], "leaves": "ca8e44"},

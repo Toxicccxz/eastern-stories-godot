@@ -1,30 +1,32 @@
 {
   "indoor": true,
+  "wash": {},
   "camera_size": 17.2,
   "detailed_people": true,
   "note": "风铃阁 (native:lancheng/bell_hall, quiet_room; 第十章 B): a tall timber hall, its beams dark with age, a thousand small bells hanging from them on faded red cords, longer and shorter, down to head height (strings of bells across the hall); along the north wall the 十铃架 — ten great bells, dark bronze and silent, or bright gold where someone trusts you (the layout's stage props by the trust marks); a lamp or two, swept boards, cushions; 岚翁 on his cushion under them; the quiet room east with its low table and dry books, an empty hook on its wall.",
   "palette": {
-    "wall": "75452e",
+    "wall": "72503e",
     "timber": "4d2823",
-    "plank_wear": 0.22
+    "plank_wear": 0.22,
+    "floor_wear": {"floor_wood": "886747"}
   },
   "wall_height": 4.18,
   "ground": {
     "floor_wood": {
       "style": "boards",
       "colors": [
-        "8c563a",
-        "734332",
-        "985d43",
-        "7b4633"
+        "815e44",
+        "694933",
+        "8f6a4e",
+        "77503a"
       ],
       "note": "old boards, worn pale where the door's wind sweeps them"
     },
     "wall_wood": {
       "style": "boards",
       "colors": [
-        "6a4a34",
-        "5a4030"
+        "664f39",
+        "523e32"
       ]
     },
     "boundary": {
@@ -184,10 +186,10 @@
         187,
         116
       ],
-      "cloth": "24514f",
+      "cloth": "365751",
       "medallion": "d2ab66",
-      "border": "ae7c4b",
-      "motif": "a34133"
+      "border": "aa7b4e",
+      "motif": "a04a3a"
     },
     {
       "kind": "rug",
@@ -199,10 +201,10 @@
         136,
         100
       ],
-      "cloth": "783b32",
+      "cloth": "7c4539",
       "medallion": "e7c88a",
-      "border": "c0865d",
-      "motif": "4a8379"
+      "border": "b9845d",
+      "motif": "568174"
     },
     {
       "kind": "stairs",
@@ -254,7 +256,7 @@
         -65
       ],
       "height": 2.96,
-      "paper": "ffbe68:glow",
+      "paper": "eaae64:glow",
       "flicker": 0.06,
       "occludes": true
     },
@@ -265,7 +267,7 @@
         -56
       ],
       "height": 2.96,
-      "paper": "ffbe68:glow",
+      "paper": "eaae64:glow",
       "flicker": 0.06,
       "occludes": true
     },
@@ -276,7 +278,7 @@
         144
       ],
       "height": 2.96,
-      "paper": "ffbe68:glow",
+      "paper": "eaae64:glow",
       "flicker": 0.06,
       "occludes": true
     },
@@ -287,7 +289,7 @@
         144
       ],
       "height": 2.96,
-      "paper": "ffbe68:glow",
+      "paper": "eaae64:glow",
       "flicker": 0.06,
       "occludes": true
     },
@@ -298,7 +300,7 @@
         -85
       ],
       "height": 2.96,
-      "paper": "ffbe68:glow",
+      "paper": "eaae64:glow",
       "flicker": 0.06,
       "occludes": true
     },
@@ -323,35 +325,18 @@
     }
   },
   "light": {
-    "ambient": {
-      "dawn": "939bb6",
-      "day": "bac6cf",
-      "dusk": "ab78a1",
-      "night": "6482aa",
-      "midnight": "50608b"
+    "ambient": {"dawn": "ada6b6", "day": "becdd1", "dusk": "c99099", "night": "829eb9", "midnight": "7188a8"},
+    "ambient_energy": {"dawn": 0.503, "day": 0.531, "dusk": 0.456, "night": 0.45, "midnight": 0.396},
+    "sun": {"dawn": "ffdeae", "day": "ffebc8", "dusk": "ffb977", "night": "b2c5e5", "midnight": "9aaed3"},
+    "sun_energy": {"dawn": 0.262, "day": 0.351, "dusk": 0.217, "night": 0.126, "midnight": 0.097},
+    "lamp_glow": 1.32,
+    "diffusion": {
+      "blur": [1.89, 1.91],
+      "specular": 0.178,
+      "sun_specular": 0.34,
+      "warm": {"scale": [0.84, 0.88]}
     },
-    "ambient_energy": {
-      "dawn": 0.54,
-      "day": 0.52,
-      "dusk": 0.44,
-      "night": 0.43,
-      "midnight": 0.37
-    },
-    "sun": {
-      "dawn": "ffda9c",
-      "day": "ffe3b5",
-      "dusk": "ffb579",
-      "night": "adbaff",
-      "midnight": "96a8cf"
-    },
-    "sun_energy": {
-      "dawn": 0.25,
-      "day": 0.35,
-      "dusk": 0.21,
-      "night": 0.1,
-      "midnight": 0.09
-    },
-    "lamp_glow": 1.32
+    "bloom": {"intensity": 0.65, "strength": 0.91, "threshold": 0.919, "bloom": 0.023}
   },
   "ambience": {
     "dust": [
