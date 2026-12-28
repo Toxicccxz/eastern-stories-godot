@@ -168,11 +168,11 @@ func _check_bearing(tree: SceneTree) -> void:
 	spent.take_guard("sword")
 	for step: int in 20:
 		await tree.process_frame
-	check(spent.torso.rotation.x > fresh.torso.rotation.x + 0.15 and spent.arms[0].rotation.x > fresh.arms[0].rotation.x + 0.2, "on guard: stooped over it, the arms sunk (%.2f / %.2f, %.2f / %.2f)" % [spent.torso.rotation.x, fresh.torso.rotation.x, spent.arms[0].rotation.x, fresh.arms[0].rotation.x])
+	check(spent.torso.rotation.x > fresh.torso.rotation.x + 0.15 and spent.hand(0).y < fresh.hand(0).y - 0.05, "on guard: stooped over it, the hands sunk (%.2f / %.2f, %.2f / %.2f)" % [spent.torso.rotation.x, fresh.torso.rotation.x, spent.hand(0).y, fresh.hand(0).y])
 	spent.weary = 0.0
 	for step: int in 60:
 		await tree.process_frame
-	check(is_equal_approx(spent.torso.rotation.x, fresh.torso.rotation.x), "its 气 back: it straightens")
+	check(absf(spent.torso.rotation.x - fresh.torso.rotation.x) < 0.02, "its 气 back: it straightens")
 	fresh.stand_down()
 	spent.stand_down()
 	spent.sway = 0.1
@@ -191,7 +191,7 @@ func _check_bearing(tree: SceneTree) -> void:
 	check(is_zero_approx(spent.torso.rotation.z) and is_zero_approx(spent.torso.position.x), "sober and warm: still")
 	# The new stances are whole poses.
 	for pose: String in ["gather", "cast", "roar"]:
-		check(Person.REACTIONS.has(pose) and (Person.REACTIONS[pose] as Array).size() == 11, "%s: a pose of the eleven angles" % pose)
+		check(not VoxelFightPose.act(pose).is_empty(), "%s: what one does alone in a fight" % pose)
 	root.queue_free()
 	await tree.process_frame
 

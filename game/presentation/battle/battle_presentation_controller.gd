@@ -1844,6 +1844,7 @@ func _finish_downed(id: StringName) -> void:
 func _spare_downed(id: StringName) -> void:
 	if _intent != null and _projection.active:
 		_chose()
+		scene_show.spare(_session.player_runtime().character_id, id)
 		_intent.spare_downed(id)
 
 

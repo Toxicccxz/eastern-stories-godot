@@ -1,8 +1,8 @@
 extends RefCounted
 
 ## 战斗拍数 C (DECISIONS「战斗拍数 C」): the fight in the scene and its sounds, off a session —
-## the figures are bare models under a view's actor nodes. The templates by tag (快 / 重 / 虚 /
-## 守 / 平), every duration from the feel and 0 = nothing moves, the three signatures of a hit
+## two people under a view's actor nodes. A blow of each tag (快 / 重 / 虚 / 守) as an exchange (the exchanges
+## themselves: battle_duel_test.gd), every duration from the feel and 0 = nothing moves, the three signatures of a hit
 ## (克 / 相持 / 被克: the flash's colour and how far the one hit falls back), the hit-stop only
 ## where it belongs, the camera moving twice, 柳家拳's close as the figures standing nearer,
 ## everyone home between rounds; the sounds rationed by weight and a beat won in full only the
@@ -12,6 +12,10 @@ const ShellTests := preload("res://tests/application/application_shell_test.gd")
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const ME: StringName = &"me"
 const YOU: StringName = &"you"
+## The two of them: a sword against bare hands.
+const APART: float = 2.4
+const BOTH: Array = [[ME, YOU, false, "sword"], [YOU, ME, false, ""]]
+const Quadruped := preload("res://presentation/voxel/actors/voxel_quadruped.gd")
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -60,10 +64,12 @@ func _feel_keys() -> void:
 	var off := FeelDefinition.new()
 	check(off.scene_step_seconds == 0.0 and off.hit_stop_seconds == 0.0 and off.battle_zoom_seconds == 0.0, "left out: 0")
 	check(feel.hit_stop_seconds >= 0.08 and feel.hit_stop_seconds <= 0.12, "the hit-stop within 80–120 ms")
-	# 战斗拍数 E: a 重 is two beats and looks it — the windup, the long lunge and the longer freeze
-	# within 0.7 s; a 快's lunge is over in a tenth of that.
-	check(feel.scene_windup_seconds + feel.scene_step_seconds * 1.3 + feel.hit_stop_seconds * BattleSceneShow.HEAVY_STOP <= 0.7, "a 重 that lands plays out within 0.7 s")
-	check(feel.scene_step_seconds * BattleSceneShow.QUICK_LUNGE <= 0.07, "a 快 lands within 0.07 s")
+	# 战斗拍数 E: a 重 is two beats and looks it — the windup, the blow and the longer freeze within
+	# 0.7 s; a 快 lands within a fifth of one.
+	var heavy: Dictionary = BattleDuelTake.tempo_of(CombatMoveTags.HEAVY)
+	var quick: Dictionary = BattleDuelTake.tempo_of(CombatMoveTags.QUICK)
+	check(feel.scene_windup_seconds + float(heavy["strike"]) + feel.hit_stop_seconds * BattleSceneShow.HEAVY_STOP <= 0.7, "a 重 that lands plays out within 0.7 s")
+	check(float(quick["draw"]) + float(quick["strike"]) <= 0.2, "a 快 lands within 0.2 s")
 
 
 ## The sounds a told line asks for, by weight: 普通 < 克制 < 绝招 < 致命; a miss by its tag; a
@@ -147,57 +153,65 @@ func _templates(tree: SceneTree) -> void:
 	TestFeel.use()
 	_show.pace = 4.0
 	_show.begin(_view)
-	var me: Node3D = _model(ME)
-	var you: Node3D = _model(YOU)
-	# 快: a short dash with a ghost left behind.
-	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0))
-	check(_show.effect_count() == 1 and _ghost() != null and _ghost().position == Vector3.ZERO, "快: a ghost where it stood")
-	await tree.create_timer(0.3).timeout
-	check(me.position.z > 0.15 and me.position.z <= BattleSceneShow.STEP_QUICK + 0.01 and is_zero_approx(me.position.x), "快: a short step toward the target (%.2f)" % me.position.z)
+	_show.settle(BOTH)
 	await tree.create_timer(1.6).timeout
-	check(me.position.is_equal_approx(Vector3.ZERO) and _show.effect_count() == 0, "then home, the ghost gone (%s)" % me.position)
-	# 重: the crouch first, held, then the long lunge and the freeze with the shake.
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
+	# 快: out and in, a ghost left behind.
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0))
+	check(_take() != null and _show.blows_playing(), "快: an exchange of the two")
+	await _landed(tree)
+	check(_ghost() != null and me.position.z > _ghost().position.z, "快: a ghost where it stood, the striker nearer (%.2f)" % me.position.z)
+	check(you.fight_pose != you.guard_pose(), "the one hit no more on guard")
+	await _all_told(tree)
+	await tree.create_timer(1.4).timeout
+	check(_home(ME) and me.fight_pose == me.guard_pose() and _show.effect_count() == 0, "then home, on guard, the ghost gone (%s)" % me.position)
+	# 重: drawn back first, then through, and the freeze.
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0))
-	check(_show.played.back()[1] == BattleSceneShow.TEMPLATE_HEAVY and _show.played.back()[3] == true, "重 landing: the hit-stop")
-	await tree.create_timer(0.7).timeout
-	check(me.scale.y < 0.95 and me.scale.y >= BattleSceneShow.CROUCH - 0.001 and me.position.z < 0.05, "重: crouched (%.3f), not yet moving" % me.scale.y)
+	check(_show.played.back()[1] == BattleSceneShow.TEMPLATE_HEAVY and _show.played.back()[3] == true and _take().freeze > 0.0, "重 landing: the hit-stop")
 	check(_effect_named("Charge") != null, "重: the 气 gathering round the figure")
-	await tree.create_timer(1.1).timeout
-	check(me.position.z > BattleSceneShow.STEP_HEAVY - 0.1, "重: the long lunge (%.2f)" % me.position.z)
-	await tree.create_timer(2.6).timeout
-	check(me.position.is_equal_approx(Vector3.ZERO) and is_equal_approx(me.scale.y, 1.0), "home and upright again")
-	# 虚: half a dash stopped short, the ghost where it started, the body aside.
-	_show.play_line(_blow(Outcome.DODGE, CombatMoveTags.FEINT, 0))
-	check(_show.played.back()[1] == BattleSceneShow.TEMPLATE_FEINT and _ghost() != null and _ghost().position == Vector3.ZERO, "虚: the ghost left where it started")
-	await tree.create_timer(0.55).timeout
-	check(absf(me.position.x) > 0.05 and me.position.z <= BattleSceneShow.STEP_FEINT * 0.5 + 0.01, "虚: stopped half way and slid aside (%s)" % me.position)
-	await tree.create_timer(2.0).timeout
-	# 守: the sink; on a parry the arc before the chest.
-	_show.play_line(_blow(Outcome.PARRY, CombatMoveTags.GUARD, 0))
 	await tree.create_timer(0.5).timeout
-	check(me.scale.y <= BattleSceneShow.SINK + 0.01 and me.position.z < 0.05, "守: sunk, not stepping (%.3f)" % me.scale.y)
-	check(_show.effect_count() >= 1 and _effect_named("ParryArc") != null, "the parry's arc before the one who parried")
-	await tree.create_timer(2.0).timeout
-	# A windup asked before the line (the strip's half beat): the lunge follows from the crouch.
+	check(_take().me.at < _take().sets_off and me.position.z < 0.05, "重: drawn back, not yet moving (%.2f)" % me.position.z)
+	await _landed(tree)
+	await _all_told(tree)
+	await tree.create_timer(1.4).timeout
+	check(_home(ME) and is_equal_approx(me.scale.y, 1.0), "home and upright again")
+	# 虚 and 守, dodged and parried.
+	_show.play_line(_blow(Outcome.DODGE, CombatMoveTags.FEINT, 0))
+	check(_show.played.back()[1] == BattleSceneShow.TEMPLATE_FEINT and _show.played.back()[3] == false, "虚: no hit-stop on a miss")
+	await _all_told(tree)
+	_show.play_line(_blow(Outcome.PARRY, CombatMoveTags.GUARD, 0))
+	await _landed(tree)
+	check(_show.played.back()[1] == BattleSceneShow.TEMPLATE_GUARD and _effect_named("Sparks") != null, "守, parried: sparks where the two met")
+	await _all_told(tree)
+	await tree.create_timer(1.4).timeout
+	# A windup asked before the line (the strip's half beat): the blow follows from there.
 	_show.windup(ME)
 	await tree.create_timer(0.7).timeout
-	check(me.scale.y < 0.95, "the windup crouches before the line is told")
+	check(_show._solos.has(ME) and me.fight_pose != me.guard_pose(), "the windup draws back before the line is told")
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0))
-	await tree.create_timer(0.3).timeout
-	check(me.position.z > 0.1, "told: the lunge goes at once, no second crouch (%.2f)" % me.position.z)
-	await tree.create_timer(2.2).timeout
-	check(you.position.length() < BattleSceneShow.KNOCKBACK_CAP + 0.01, "the one hit never farther than the cap (%.2f)" % you.position.length())
+	check(_take() != null and _take().sets_off < 0.2, "told: the blow goes at once, not drawn back a second time (%.2f)" % _take().sets_off)
+	await _all_told(tree)
+	check(you.position.length() < BattleSceneShow.KNOCKBACK_CAP + 0.01 and you.position.length() > 0.1, "the one hit thrown back, never farther than the cap (%.2f)" % you.position.length())
 	_show.round_over()
 	await tree.create_timer(1.6).timeout
-	check(you.position.is_equal_approx(Vector3.ZERO), "the round over: the one hit home again (%s)" % you.position)
+	check(_home(YOU) and not _show._knock.has(YOU), "the round over: the one hit home again (%s)" % you.position)
 	# The round ends on the blow itself (the strip's last line): home once its show is done.
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0))
 	_show.round_over()
 	check(_show._running(YOU) and not _show._knock.has(YOU), "knocked and the round over in one frame: the show goes on")
-	await tree.create_timer(0.6).timeout
-	check(you.position.z > 0.1, "knocked back first (%.2f)" % you.position.z)
-	await tree.create_timer(2.5).timeout
-	check(you.position.is_equal_approx(Vector3.ZERO), "then home on its own (%s)" % you.position)
+	await _landed(tree)
+	await tree.create_timer(0.5).timeout
+	check(you.position.length() > 0.1, "knocked back first (%.2f)" % you.position.length())
+	await _all_told(tree)
+	await tree.create_timer(1.6).timeout
+	check(_home(YOU), "then home on its own (%s)" % you.position)
+	# Nobody left there to be struck: through the air, and back on guard.
+	_show.play_line(_strike(ME, &"departed", Outcome.HIT, &"sword"))
+	check(_take() == null and _show._solos.has(ME) and _show.on_its_way(), "nobody there: the blow goes through the air")
+	await _until(tree, func() -> bool: return not _show._running(ME))
+	await tree.create_timer(1.4).timeout
+	check(_home(ME) and me.fight_pose == me.guard_pose() and not _show.on_its_way(), "and the striker is on guard again")
 	_show.end()
 	_show.pace = 1.0
 	TestFeel.restore()
@@ -209,6 +223,8 @@ func _signatures(tree: SceneTree) -> void:
 	TestFeel.use()
 	_show.pace = 4.0
 	_show.begin(_view)
+	_show.settle(BOTH)
+	await tree.create_timer(1.6).timeout
 	var you: Node3D = _model(YOU)
 	var knocks: Array[float] = []
 	var flashes: Array[Color] = []
@@ -216,18 +232,18 @@ func _signatures(tree: SceneTree) -> void:
 		_show.round_over()
 		_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, ring))
 		knocks.append(_show._knock[YOU].length())
-		# The flash lands at the impact (0.084 s × 4) and stays 0.24 s.
-		await tree.create_timer(0.45).timeout
+		await _landed(tree)
 		flashes.append(_flash_colour(you))
-		await tree.create_timer(2.0).timeout
+		await _all_told(tree)
 	check(is_equal_approx(knocks[0], BattleSceneShow.KNOCKBACK[1]) and is_equal_approx(knocks[1], BattleSceneShow.KNOCKBACK[0]) and is_equal_approx(knocks[2], BattleSceneShow.KNOCKBACK[-1]) and knocks[0] > knocks[1] and knocks[1] > knocks[2], "克 farthest, 相持 half a step, 被克 barely: %s" % [knocks])
-	check(flashes == [BattleSceneShow.FLASH_COUNTER, BattleSceneShow.FLASH_HIT, BattleSceneShow.FLASH_COUNTERED], "gold, white, dim red: %s" % [flashes])
+	var meant: Array[Color] = [BattleSceneShow.FLASH_COUNTER, BattleSceneShow.FLASH_HIT, BattleSceneShow.FLASH_COUNTERED]
+	check(flashes == meant.map(func(colour: Color) -> Color: return Color(colour, colour.a * 0.5)), "gold, white, dim red: %s" % [flashes])
 	check(not you.has_meta("battle_flash") and _parts_overlaid(you) == 0, "the flash is one moment: gone after")
 	_show.round_over()
 	_show.play_line(_blow(Outcome.DODGE, CombatMoveTags.QUICK, 0))
-	await tree.create_timer(0.55).timeout
+	await _landed(tree)
 	check(absf(you.position.x) > 0.05 and not you.has_meta("battle_flash"), "a dodge: aside, no flash (%s)" % you.position)
-	await tree.create_timer(1.6).timeout
+	await _all_told(tree)
 	_show.end()
 	_show.pace = 1.0
 	TestFeel.restore()
@@ -248,27 +264,28 @@ func _contacts(tree: SceneTree) -> void:
 	_root.add_child(camera)
 	_show.begin(_view)
 	_view.camera = camera
+	_show.settle(BOTH)
+	await tree.create_timer(0.4).timeout
 	_show.contact.connect(overlay.contact)
 	var dodge: BattleNarrationLine = _blow(Outcome.DODGE, CombatMoveTags.QUICK, 0)
 	var hit: BattleNarrationLine = _blow(Outcome.HIT, CombatMoveTags.QUICK, 1)
 	var parry: BattleNarrationLine = _blow(Outcome.PARRY, CombatMoveTags.QUICK, 0)
-	_model(YOU).position.z = 0.3
-	var at: Vector2 = camera.unproject_position(_model(YOU).global_position + Vector3.UP)
 	_show.play_line(hit)
-	_show.play_line(parry)
 	check(not overlay.showing(), "the step begins before its result appears")
-	await tree.create_timer(0.16).timeout
-	check(overlay.shown() == [0, 2, false], "both answers survived the second step, neither a heavy burst")
+	await _landed(tree)
+	var at: Vector2 = camera.unproject_position(_take().meeting)
+	check(overlay._numbers.size() == 1 and overlay._numbers[0]["text"] == "−10" and overlay._numbers[0]["flash"], "the wound, as it lands")
+	check(overlay._numbers.size() == 1 and (overlay._numbers[0]["contact"] as Vector2).distance_to(at) < 2.0, "where the two met, not at the formation slot")
+	_show.play_line(parry)
+	await _landed(tree)
+	check(overlay._numbers.size() == 2 and overlay._numbers[1]["text"] == overlay.tr(BattleWords.FLOAT_PARRY) and not overlay.shown()[2], "damage and parry at the same fighter, neither a heavy burst")
 	if overlay._numbers.size() == 2:
-		var first: Dictionary = overlay._numbers[0]
-		var second: Dictionary = overlay._numbers[1]
-		check(first["text"] == "−10" and second["text"] == overlay.tr(BattleWords.FLOAT_PARRY), "damage and parry at the same fighter")
-		check((first["contact"] as Vector2).is_equal_approx(at) and first["flash"], "contact follows the model, not its formation slot")
-		check(not (first["box"] as Rect2).intersects(second["box"]), "consecutive results have room to be read")
+		check(not (overlay._numbers[0]["box"] as Rect2).intersects(overlay._numbers[1]["box"]), "consecutive results have room to be read")
+	await _all_told(tree)
 	_show.play_line(dodge)
-	await tree.create_timer(0.15).timeout
+	await _landed(tree)
 	check(not overlay._numbers.is_empty() and overlay._numbers.back()["text"] == overlay.tr(BattleWords.FLOAT_DODGE), "a dodge leaves its own word")
-	await tree.create_timer(0.65).timeout
+	await tree.create_timer(0.75).timeout
 	check(not overlay.showing() and not overlay.is_processing(), "all results fade and stop processing")
 	BattlePace.hit_flash = false
 	overlay.contact(hit, at, Vector2.ZERO, 0.0)
@@ -285,10 +302,9 @@ func _contacts(tree: SceneTree) -> void:
 	overlay.clear()
 	_impacts.clear()
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0))
-	_show.play_line(hit)
-	# Wait through the heavy wind-up and lunge, while the quick answer is still visible.
-	await tree.create_timer(0.52).timeout
-	check(_impacts.size() == 1 and overlay._numbers.size() == 1, "an interrupted heavy then a quick hit: %d burst(s), %d local answer(s)" % [_impacts.size(), overlay._numbers.size()])
+	await _landed(tree)
+	check(_impacts.size() == 1 and overlay._numbers.is_empty(), "a heavy that lands: its burst, no small answer beside it (%d, %d)" % [_impacts.size(), overlay._numbers.size()])
+	await _all_told(tree)
 	overlay.clear()
 	_show.play_line(hit)
 	var vanished := Node3D.new()
@@ -298,7 +314,7 @@ func _contacts(tree: SceneTree) -> void:
 	vanished.free()
 	_view.camera = null
 	_show.end()
-	check(_show._contact_tweens.is_empty() and not overlay.showing(), "closing cancels the next contact and clears existing numbers")
+	check(_take() == null and not _show.on_its_way() and not overlay.showing(), "closing cancels the next contact and clears existing numbers")
 	_show.contact.disconnect(overlay.contact)
 	overlay.queue_free()
 	camera.queue_free()
@@ -313,6 +329,7 @@ func _camera_and_stance(tree: SceneTree) -> void:
 	TestFeel.use()
 	_show.pace = 4.0
 	_show.begin(_view)
+	_show.settle(BOTH)
 	check(_show.zoom_moves == 1 and is_equal_approx(_view.zoom(), BattleSceneShow.ZOOM_OPEN), "the opening: the camera a little nearer")
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0), false)
 	check(_show.zoom_moves == 1, "an ordinary blow: the camera still")
@@ -320,6 +337,9 @@ func _camera_and_stance(tree: SceneTree) -> void:
 	check(_show.zoom_moves == 2 and is_equal_approx(_view.zoom(), BattleSceneShow.ZOOM_FINAL) and _show.played.back()[3] == true, "the felling blow: nearer again, with the hit-stop")
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0), true)
 	check(_show.zoom_moves == 2, "and never a third time")
+	_show.end()
+	_show.begin(_view)
+	_show.settle(BOTH)
 	await tree.create_timer(2.5).timeout
 	# A beat won.
 	var earned := BattleNarrationLine.new("你抢得一拍（隙）！").with_cue(BattleNarrationLine.CUE_EARNED).with_beat(1, ME)
@@ -333,12 +353,13 @@ func _camera_and_stance(tree: SceneTree) -> void:
 	# Close: standing nearer the target (the round over first: the blows above knocked it back).
 	_show.round_over()
 	await tree.create_timer(1.6).timeout
-	_show.settle([[ME, YOU, true], [YOU, ME, false]])
+	var stood: Vector3 = me.position
+	_show.settle([[ME, YOU, true, "sword"], [YOU, ME, false, ""]])
 	await tree.create_timer(1.6).timeout
-	check(is_equal_approx(me.position.z, BattleSceneShow.CLOSE_STANCE) and _model(YOU).position.is_equal_approx(Vector3.ZERO), "close: a third of a unit nearer (%s)" % me.position)
-	_show.settle([[ME, YOU, false], [YOU, ME, false]])
+	check(is_equal_approx(me.position.z - stood.z, BattleSceneShow.CLOSE_STANCE) and _home(YOU), "close: a third of a unit nearer (%s)" % me.position)
+	_show.settle(BOTH)
 	await tree.create_timer(1.6).timeout
-	check(me.position.is_equal_approx(Vector3.ZERO), "apart again")
+	check(me.position.is_equal_approx(stood), "apart again")
 	_show.end()
 	await tree.create_timer(0.8).timeout
 	check(is_equal_approx(_view.zoom(), 1.0) and is_equal_approx(_view.nudged(), 1.0) and _show.effect_count() == 0, "the end: the camera back, nothing left in the scene")
@@ -390,129 +411,73 @@ func _heavy_aftermath(tree: SceneTree) -> void:
 	TestFeel.restore()
 
 
-## 战斗肢体 (DECISIONS「战斗肢体」): real figures. Everyone listed stands on guard with the weapon
-## of its skill in its hand; a blow swings the arm by the weapon's motion (a 重 with a sword: the
-## two-handed blow), wound up, through and back; the one struck at is thrown open, leans away or
-## parries; one no longer listed and the fight's end put the weapon away; a beast leaps.
+## Real figures: everyone listed stands on guard with the weapon of its skill in its hand; one no longer listed
+## and the fight's end put it away; the one a blow fells stays up until it lands.
 func _limbs(tree: SceneTree) -> void:
-	check(BattleSceneShow.motion_of(&"sword", BattleSceneShow.TEMPLATE_QUICK) == "slam" and BattleSceneShow.motion_of(&"blade", BattleSceneShow.TEMPLATE_PLAIN) == "slash" and BattleSceneShow.motion_of(&"", BattleSceneShow.TEMPLATE_PLAIN) == "fist", "the motion is the weapon's (battle_stage.json)")
-	check(BattleSceneShow.motion_of(&"sword", BattleSceneShow.TEMPLATE_HEAVY) == "heavy" and BattleSceneShow.motion_of(&"", BattleSceneShow.TEMPLATE_HEAVY) == "fist" and BattleSceneShow.motion_of(&"whip", BattleSceneShow.TEMPLATE_HEAVY) == "whip", "a 重 with a sword is the two-handed blow; a fist and a whip keep theirs")
 	for skill: String in BattleArena.data()["moves"]["weapons"]:
-		check(Person.STRIKES.has(String(BattleArena.data()["moves"]["weapons"][skill]["motion"])), "the motion of %s has its strike" % skill)
 		check(skill.is_empty() or Person.ARMS.has(skill), "%s can be held in a hand" % skill)
-	for motion: String in Person.STRIKES:
-		check(Person.STRIKES[motion].size() == 2 and Person.STRIKES[motion][0].size() == Person.GUARD.size() and Person.STRIKES[motion][1].size() == Person.GUARD.size(), "%s: a windup and a blow of the guard's angles" % motion)
-	for answer: String in Person.REACTIONS:
-		check(Person.REACTIONS[answer].size() == Person.GUARD.size() + 2, "%s: the guard's angles and two more" % answer)
-	_teardown(tree)
-	_setup(tree, true)
-	var me: Person = _model(ME) as Person
-	var you: Person = _model(YOU) as Person
-	for person: Person in [me, you]:
-		person.remove_meta("mounted")
-	await tree.process_frame
-	await tree.process_frame
-	# The feel off: on guard at once, the weapon drawn; a blow swings nothing.
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
+	# The feel off: on guard at once, the weapon drawn; a blow moves nobody.
 	_show.begin(_view)
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
+	_show.settle(BOTH)
 	await tree.process_frame
 	await tree.process_frame
 	check(me.fighting and me.armed == "sword" and me.get_node_or_null("Frame") != null and me.weapon_node() != null and me.weapon_node().get_parent() == me.elbows[0] and me.weapon_node().visible, "on guard: the sword in the right hand")
 	check(you.fighting and you.armed.is_empty() and you.weapon_node() == null, "bare-handed: on guard with nothing")
-	check(is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]) and is_equal_approx(me.legs[1].rotation.x, Person.GUARD[7]) and me.torso.position.y < 0.0, "the guard: the arm up, a foot forward, the body a little lower (%.2f)" % me.arms[0].rotation.x)
+	check(me.elbows[0].transform != Transform3D.IDENTITY and me.torso.position.y < 0.0, "the guard: the elbow bent, the body a little lower (%.2f)" % me.torso.position.y)
+	var hand: Vector3 = me.hand(0)
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0).with_arms(&"sword", "刺伤"), true)
 	await tree.process_frame
-	check(is_zero_approx(me.swing) and is_zero_approx(you.react_amount) and not _show.limbs_running(ME), "the feel off: no swing, no answer")
+	check(me.hand(0).distance_to(hand) < 0.05 and _take() == null and not _show.blows_playing(), "the feel off: no swing, no answer")
 	check(_view.fall_holds.is_empty(), "and nobody's fall waits")
 	_show.end()
 	await tree.process_frame
 	await tree.process_frame
-	check(not me.fighting and not me.weapon_node().visible and is_zero_approx(me.arms[0].rotation.z), "the end: at ease, the sword put away")
+	check(not me.fighting and not me.weapon_node().visible and me.elbows[0].transform.is_equal_approx(Transform3D.IDENTITY), "the end: at ease, the arm straight, the sword put away")
 	# The feel on, slowed four times.
-	for person: Person in [me, you]:
-		person.set_meta("mounted", true)
 	TestFeel.use()
 	_show.pace = 4.0
 	_show.begin(_view)
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
+	_show.settle(BOTH)
 	check(_view.fall_holds.has(ME) and _view.fall_holds.has(YOU), "the fight on: both figures' falls wait on their blows")
 	await tree.create_timer(1.6).timeout
-	check(me.weapon_node().visible and is_equal_approx(me.arms[0].rotation.x, Person.GUARD[0]), "on guard within the return's time")
-	# A 快 with the sword: wound up at once, through as the step lands, then back.
-	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0).with_arms(&"sword", "刺伤"))
-	check(me.motion == "slam" and is_equal_approx(me.swing, -1.0) and _show.limbs_running(ME), "快: the sword's own motion, wound up as the line is told")
-	await tree.create_timer(0.3).timeout
-	check(me.swing > 0.9 and me.arms[0].rotation.x > -1.2 and you.react == "hit" and you.react_amount > 0.5, "through, the one hit thrown open (swing %.2f, answer %.2f)" % [me.swing, you.react_amount])
-	check(you.arms[0].rotation.z < -0.1 and you.arms[1].rotation.z > 0.1, "its arms flung outward")
-	await tree.create_timer(2.6).timeout
-	check(is_zero_approx(me.swing) and is_zero_approx(you.react_amount) and not _show.limbs_running(ME) and not _show.limbs_running(YOU), "then both back on guard")
-	# A 重 with the sword: the two-handed blow, raised with the crouch.
-	_show.windup(ME)
-	await tree.create_timer(0.8).timeout
-	check(me.motion == "heavy" and me.swing < -0.9 and me.arms[1].rotation.x < -2.0, "重: both arms up over the head as it gathers (%.2f)" % me.arms[1].rotation.x)
-	_show.play_line(_blow(Outcome.DODGE, CombatMoveTags.HEAVY, 0).with_arms(&"sword", "刺伤"))
-	await tree.create_timer(0.75).timeout
-	check(me.swing > 0.9 and you.react == "dodge" and you.react_amount > 0.2 and not is_zero_approx(you.torso.rotation.z), "it comes down; the other leans out of its way")
-	await tree.create_timer(3.0).timeout
-	# Bare hands strike in turn; a parry brings the sword across.
-	_show.play_line(_strike(YOU, ME, Outcome.PARRY, &""))
-	var first: int = you._striker
-	check(you.motion == "fist", "the bare hand: a fist")
-	await tree.create_timer(0.5).timeout
-	check(me.react == "parry" and me.react_amount > 0.9 and absf(me.weapon_node().rotation.y) > 0.9, "a parry: the sword turned across the body")
-	await tree.create_timer(2.6).timeout
-	_show.play_line(_strike(YOU, ME, Outcome.DODGE, &""))
-	check(you._striker != first, "the next blow: the other hand")
-	await tree.create_timer(2.6).timeout
-	# A bare-handed 重: the hand raised in its half beat is the hand that strikes.
-	_show.windup(YOU)
-	await tree.create_timer(0.8).timeout
-	var raised: int = you._striker
-	_show.play_line(_strike(YOU, ME, Outcome.DODGE, &"").with_ring(CombatMoveTags.HEAVY, 0))
-	check(you._striker == raised and you.swing < 0.0, "a bare-handed 重: the hand that was raised strikes")
-	await tree.create_timer(3.4).timeout
+	check(me.weapon_node().visible and me.fight_pose == me.guard_pose(), "on guard within the return's time")
 	# A felling blow: the one felled is let go as it lands.
 	_view.linger_fallen(YOU)
 	_view.linger_fallen(&"departed")
 	check(_view._lingering.has(YOU) and not _view._lingering.has(&"departed"), "one gone without a corpse waits for the blow, no absent figure added")
-	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0).with_arms(&"sword", "刺伤"), true)
-	check(_view.fall_holds.has(YOU), "the felling blow told: the one felled still stands")
-	await tree.create_timer(1.2).timeout
-	check(not _view.fall_holds.has(YOU) and _view.fall_holds.has(ME), "it lands: that one's fall waits no more, the striker's still does")
-	# All told while a felling blow is still on its way: the one it fells waits for it.
 	_show.play_line(_strike(YOU, ME, Outcome.HIT, &""), true)
+	check(_view.fall_holds.has(ME), "the felling blow told: the one felled still stands")
+	await _landed(tree)
+	await tree.create_timer(0.5).timeout
+	check(not _view.fall_holds.has(ME) and _view.fall_holds.has(YOU), "it lands: that one's fall waits no more, the striker's still does")
+	await _all_told(tree)
+	_show.end()
+	_show.begin(_view)
+	_show.settle(BOTH)
+	# All told while a felling blow is still on its way: the one it fells waits for it.
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0), true)
 	_show.lines_told(true)
-	check(_view.fall_holds.has(ME), "the lines all told, the felling blow not landed: its victim still stands")
-	await tree.create_timer(1.2).timeout
-	check(not _view.fall_holds.has(ME), "landed: let go")
-	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
+	check(_view.fall_holds.has(YOU), "the lines all told, the felling blow not landed: its victim still stands")
+	await _landed(tree)
+	await tree.create_timer(0.5).timeout
+	check(not _view.fall_holds.has(YOU), "landed: let go")
+	_show.settle(BOTH)
 	check(not _view.fall_holds.has(YOU), "and it is not held again this fight")
 	# One no longer listed stands down; the fight's end lets everyone go.
 	_show.settle([[ME, &"", false, "sword"]])
 	check(not you.fighting and me.fighting, "one who left the fight stands down")
 	_show.end()
 	check(not me.fighting and _view.fall_holds.is_empty(), "the end: at ease, nobody held")
-	# A beast (the view marks its model) leaps at its target.
-	var beast := Node3D.new()
-	beast.set_meta("pounce", 0.24)
-	var actor := Node3D.new()
-	_root.add_child(actor)
-	actor.add_child(beast)
-	_view.actors[&"dog"] = actor
-	_show.begin(_view)
-	_show.play_line(_strike(&"dog", YOU, Outcome.HIT, &""))
-	await tree.create_timer(0.25).timeout
-	check(beast.position.y > 0.05 and beast.position.z > 0.05, "a beast: off the ground on its way (%s)" % beast.position)
-	await tree.create_timer(3.0).timeout
-	check(beast.position.is_equal_approx(Vector3.ZERO) and is_zero_approx(beast.rotation.x), "and home again, level")
-	_show.end()
 	_show.pace = 1.0
 	TestFeel.restore()
+	await tree.create_timer(1.6).timeout
 	# A figure's fall: slack limbs, the body turned onto its back and raised to lie on the ground.
 	me.limp = 1.0
 	await tree.process_frame
 	await tree.process_frame
-	check(is_equal_approx(me.frame.rotation.x, -PI / 2.0) and is_equal_approx(me.frame.position.y, Person.LIE_LIFT) and is_equal_approx(me.arms[0].rotation.z, -Person.LIMP[1]), "fallen: on its back, the arms slack")
+	check(is_equal_approx(me.frame.rotation.x, -PI / 2.0) and is_equal_approx(me.frame.position.y, Person.LIE_LIFT) and me.hand(0).y < 0.45 and me.hand(1).y < 0.45, "fallen: on its back, the hands on the ground (%.2f, %.2f)" % [me.hand(0).y, me.hand(1).y])
 	me.limp = 0.0
 	await tree.process_frame
 	await tree.process_frame
@@ -530,20 +495,11 @@ func _blow_effects(tree: SceneTree) -> void:
 	var special_colour: Color = BattleSceneShow.trail_colour(_strike(ME, YOU, Outcome.HIT, &"sword").with_special_blow())
 	check(stab_colour.is_equal_approx(Color(Color("efc77b"), 0.6)) and not whip_colour.is_equal_approx(stab_colour) and special_colour.is_equal_approx(Color(Color("ffd98a"), 0.6)), "the light's colour: by the wound, a special's its own (%s %s %s)" % [stab_colour, whip_colour, special_colour])
 	check(BattleSceneShow.blood_for(CombatEncounterMode.Value.LETHAL) == 3 and BattleSceneShow.blood_for(CombatEncounterMode.Value.SPAR) == 0 and BattleSceneShow.blood_for(CombatEncounterMode.Value.LESSON) == 0, "dark chips: three in a 死斗, none in a 切磋 or a 拆招")
-	check(is_equal_approx(BattleSceneShow._beast_reach(0.42, 2.4), 1.55) and is_equal_approx(BattleSceneShow._beast_reach(0.42, 0.9), 0.42) and is_equal_approx(BattleSceneShow._beast_reach(0.42, 9.0), 2.4), "a beast's leap: to within the gap, never short of the step nor past its reach")
-	var normal: float = BattleSceneShow._advance(&"quick", "fist", 2.4, false)
-	var strong: float = BattleSceneShow._advance(&"heavy", "heavy", 2.4, false)
-	check(normal > 1.0 and strong > normal and strong < 2.0, "a melee blow closes the distance in a duel, the heavy reaching further")
-	check(is_zero_approx(BattleSceneShow._advance(&"heavy", "heavy", 0.65, false)), "already close: do not step through the target")
-	check(BattleSceneShow._advance(&"plain", "slash", 8.0, true) < 3.0, "a special cannot dash through an entire formation")
-	check(is_equal_approx(BattleSceneShow._advance(&"quick", "thrown", 8.0, false), BattleSceneShow.STEP_QUICK), "a thrown attack stays at range")
-	# The edge a blow's light follows.
+	# The edge a blow's light follows (two who have drawn nothing yet).
 	_teardown(tree)
-	_setup(tree, true)
-	var me: Person = _model(ME) as Person
-	var you: Person = _model(YOU) as Person
-	await tree.process_frame
-	await tree.process_frame
+	_setup(tree)
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
 	check(me.strike_edge().is_empty(), "at ease: no edge")
 	me.take_guard("sword")
 	var edge: Array = me.strike_edge()
@@ -596,12 +552,11 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.settle([[ME, YOU, false, "sword"], [YOU, ME, false, ""]])
 	await tree.create_timer(1.6).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword"))
-	await tree.process_frame
-	await tree.process_frame
+	await _set_off(tree)
 	var light: BattleSwingTrail = _effect_named("SwingTrail") as BattleSwingTrail
 	check(light != null and light.source == me.weapon_node(), "a sword's blow: its light follows the blade")
-	check(light != null and light.colour.is_equal_approx(BattleSceneShow.trail_colour(_strike(ME, YOU, Outcome.HIT, &"sword"))) and light.from.z > 0.14 and light.to.z > light.from.z, "in the blow's colour, along the outer part of the edge")
-	await tree.create_timer(0.6).timeout
+	check(light != null and light.colour.is_equal_approx(BattleSceneShow.trail_colour(_strike(ME, YOU, Outcome.HIT, &"sword"))) and light.to != light.from, "in the blow's colour, along the outer part of the edge")
+	await _landed(tree)
 	check(light != null and is_instance_valid(light) and light.facet_count() >= 2, "swept as the arm comes down (%d facets)" % (light.facet_count() if is_instance_valid(light) else -1))
 	var chips: Node3D = _effect_named("Chips")
 	var counts: Dictionary = BattleArena.data()["impact"]["chips"]
@@ -611,7 +566,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	# The bare hand: chips, no light. No dark chips where the fight has none.
 	_show.blood_chips = 0
 	_show.play_line(_strike(YOU, ME, Outcome.HIT, &""))
-	await tree.create_timer(0.7).timeout
+	await _landed(tree)
 	chips = _effect_named("Chips")
 	check(_effect_named("SwingTrail") == null and chips != null and chips.get_child_count() == int(counts["count"]), "a fist: no light; chips, none dark")
 	await tree.create_timer(3.0).timeout
@@ -619,29 +574,33 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0))
-	await tree.create_timer(0.9).timeout
+	await _landed(tree)
 	chips = _effect_named("Chips")
 	check(chips != null and chips.get_child_count() == int(counts["heavy_count"]), "a 重: more chips (%d)" % (chips.get_child_count() if chips != null else -1))
 	await tree.create_timer(4.0).timeout
 	# Something thrown flies to the one struck at; on past one who dodged.
+	_show.settle([[ME, YOU, false, "throwing"], [YOU, ME, false, ""]])
+	await tree.create_timer(1.6).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.DODGE, &"throwing"))
-	await tree.process_frame
-	await tree.process_frame
+	await _until(tree, func() -> bool: return _effect_named("Thrown") != null)
 	var dart: Node3D = _effect_named("Thrown")
-	check(me.motion == "thrown" and dart != null and _effect_named("SwingTrail") == null, "thrown: it leaves the hand, and no light")
+	check(_take().released > 0.0 and dart != null and _effect_named("SwingTrail") == null, "thrown: it leaves the hand, and no light")
 	var start: float = dart.global_position.z if dart != null else 0.0
-	await tree.create_timer(0.3).timeout
+	await _landed(tree)
 	check(dart != null and is_instance_valid(dart) and dart.global_position.z > start + 0.2, "on its way to the one struck at (%.2f from %.2f)" % [dart.global_position.z if is_instance_valid(dart) else -1.0, start])
 	await tree.create_timer(0.4).timeout
-	check(dart != null and is_instance_valid(dart) and dart.global_position.z > 1.5, "dodged: it flies on past (%.2f)" % (dart.global_position.z if is_instance_valid(dart) else -1.0))
+	check(dart != null and is_instance_valid(dart) and dart.global_position.z > APART, "dodged: it flies on past (%.2f)" % (dart.global_position.z if is_instance_valid(dart) else -1.0))
 	await tree.create_timer(3.0).timeout
 	check(_effect_named("Thrown") == null, "and is gone")
 	# Parried: it spins up and away.
 	_show.play_line(_strike(ME, YOU, Outcome.PARRY, &"throwing"))
-	await tree.create_timer(0.75).timeout
+	await _landed(tree)
+	await tree.create_timer(0.5).timeout
 	dart = _effect_named("Thrown")
 	check(dart != null and dart.global_position.y > 1.3, "parried: it flies up off the guard (%.2f)" % (dart.global_position.y if dart != null else -1.0))
 	await tree.create_timer(3.0).timeout
+	_show.settle(BOTH)
+	await tree.create_timer(1.6).timeout
 	# The ground answers through the show: a 重 that lands sends a ripple out from the ring, a
 	# special's opening and a felling blow light it.
 	var arena := BattleArena.new()
@@ -654,7 +613,8 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), true)
-	await tree.create_timer(1.0).timeout
+	await _landed(tree)
+	await tree.create_timer(0.45).timeout
 	check(arena.rippling() and arena.backdrop.ring_wave > 0.0 and arena.backdrop.ring_wave < 1.0, "a 重 that lands: a ripple is going out from the ring (%.2f)" % arena.backdrop.ring_wave)
 	check(arena.flaring() and arena.backdrop.ring_glow > 0.0, "a felling blow: the ring is lit")
 	# 战斗观感 B: the moment it landed — the map darker and the dark drawn in to the ring, the
@@ -700,7 +660,8 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), false)
-	await tree.create_timer(1.0).timeout
+	await _landed(tree)
+	await tree.create_timer(0.45).timeout
 	check(_impacts.size() == 1 and _impacts[0][1] == false and is_equal_approx(float(_impacts[0][0]), float(burst_data["powers"]["heavy"])) and _show.punched() and _show.blows_playing(), "a 重 that lands: its moment, the camera in: %s" % [_impacts])
 	await tree.create_timer(4.0).timeout
 	check(not _show.punched() and is_equal_approx(_view.nudged(), 1.0) and not _show.blows_playing(), "then the camera is back (%.2f)" % _view.nudged())
@@ -715,7 +676,8 @@ func _blow_effects(tree: SceneTree) -> void:
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), false)
-	await tree.create_timer(1.0).timeout
+	await _landed(tree)
+	await tree.create_timer(0.45).timeout
 	check(_impacts.is_empty() and not _show.punched() and not arena.pulsing(), "impact_burst_ms 0: no moment")
 	TestFeel.use()
 	await tree.create_timer(3.0).timeout
@@ -730,23 +692,22 @@ func _blow_effects(tree: SceneTree) -> void:
 	check(arena.radius() > before and is_equal_approx(float(arena.backdrop.parameter("ring_radius")), arena.radius()) and not arena.flaring() and not arena.rippling() and is_zero_approx(arena.backdrop.ring_glow), "one who joins mid-flare: the ring wider (%.2f), at rest" % arena.radius())
 	_show.stage = null
 	arena.queue_free()
-	# A beast leaps all the way to the one it strikes at.
-	var beast := Node3D.new()
-	beast.set_meta("pounce", 0.24)
+	# A beast leaps all the way to the one it strikes at, and does it again straight after.
+	var beast := Quadruped.new()
 	var actor := Node3D.new()
 	actor.position = Vector3(0, 0, -1.0)
 	_root.add_child(actor)
 	actor.add_child(beast)
+	beast.build({"animal": true, "tail": true})
 	_view.actors[&"wolf"] = actor
-	_show.play_line(_strike(&"wolf", YOU, Outcome.DODGE, &""))
-	await tree.create_timer(0.52).timeout
-	check(beast.position.z > 1.3, "a beast: its leap comes down beside the one it strikes at (%.2f of 2.5)" % beast.position.z)
-	# Its next blow, told while it is still out there: from its place all the same, not backward.
-	_show.play_line(_strike(&"wolf", YOU, Outcome.DODGE, &""))
-	await tree.create_timer(0.52).timeout
-	check(beast.position.z > 1.3, "and again straight after: the same leap, not a hop backward (%.2f)" % beast.position.z)
+	_view.place_actor(&"wolf", actor.position, 0.0)
+	for time: String in ["a beast", "and again straight after"]:
+		_show.play_line(_strike(&"wolf", YOU, Outcome.DODGE, &""))
+		await _landed(tree)
+		check(beast.position.z > APART - 0.6, "%s: its leap comes down beside the one it strikes at (%.2f of %.1f)" % [time, beast.position.z, APART + 1.0])
+		await _until(tree, func() -> bool: return not _show.holding_lines(_strike(&"wolf", YOU, Outcome.DODGE, &"")))
 	await tree.create_timer(3.0).timeout
-	check(beast.position.is_equal_approx(Vector3.ZERO), "and home again")
+	check(beast.position.is_zero_approx() and is_zero_approx(beast.rotation.x), "and home again, level")
 	_show.end()
 	check(_show.effect_count() == 0, "the end: nothing left in the scene")
 	_show.pace = 1.0
@@ -844,11 +805,7 @@ func _specials(tree: SceneTree) -> void:
 	check(not banner.showing() and banner.shown_text().is_empty(), "cleared")
 	banner.queue_free()
 	# In the scene: real figures, 封山's sword against 柳家拳's fist.
-	_teardown(tree)
-	_setup(tree, true)
-	var me: Person = _model(ME) as Person
-	await tree.process_frame
-	await tree.process_frame
+	var me: Person = _model(ME)
 	var blue: Color = BattleSceneShow.school_colour(&"fonxansword")
 	# The feel off: a special's opening leaves nothing.
 	_show.begin(_view)
@@ -893,11 +850,10 @@ func _specials(tree: SceneTree) -> void:
 	await tree.create_timer(4.0).timeout
 	# A special's blow: its light the school's colour, the school's figure round the one struck.
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_special_blow())
-	await tree.process_frame
-	await tree.process_frame
+	await _set_off(tree)
 	var trail: BattleSwingTrail = _effect_named("SwingTrail") as BattleSwingTrail
 	check(trail != null and Color(trail.colour, 1.0).is_equal_approx(blue) and trail.colour.a < 1.0, "a special's blow: the blade's light is the school's colour")
-	await tree.create_timer(0.7).timeout
+	await _landed(tree)
 	var figure: Node3D = _effect_named("Motif")
 	check(figure != null and figure.find_children("*", "MeshInstance3D", true, false).size() == 5, "it lands: 封山's bars round the one struck (%d)" % (figure.find_children("*", "MeshInstance3D", true, false).size() if figure != null else -1))
 	await tree.create_timer(0.45).timeout
@@ -910,11 +866,11 @@ func _specials(tree: SceneTree) -> void:
 	check(_effect_named("Motif") == null, "the figure played out")
 	# A plain blow leaves no figure; a special's that misses, none either.
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword"))
-	await tree.create_timer(0.7).timeout
+	await _landed(tree)
 	check(_effect_named("Motif") == null, "a plain blow: no figure")
 	await tree.create_timer(3.0).timeout
 	_show.play_line(_strike(YOU, ME, Outcome.DODGE, &"").with_special_blow())
-	await tree.create_timer(0.9).timeout
+	await _landed(tree)
 	check(_effect_named("Motif") == null and is_equal_approx(_show.pace_now(), 1.0) and not _show.punched(), "a special's blow dodged: no motif, slowdown or punch-in")
 	await tree.create_timer(3.0).timeout
 	# A short moment: the light and the 气, no push.
@@ -943,7 +899,7 @@ func _arts(tree: SceneTree) -> void:
 			continue
 		var look: Dictionary = arts[key]
 		check(String(look.get("colour", "")).is_valid_html_color() and BattleArts.KINDS.has(String(look.get("kind", ""))), "%s: a colour and a figure the library draws" % key)
-		check(String(look.get("pose", "")).is_empty() or Person.REACTIONS.has(String(look["pose"])), "%s: a stance the figure has" % key)
+		check(String(look.get("pose", "")).is_empty() or VoxelFightPose.act(String(look["pose"])).size() > 0, "%s: a stance the figure has" % key)
 		var function_id: StringName = StringName(key.get_slice("/", 1)) if key.contains("/") else &""
 		# A spell's form cast at oneself ("cast/dun_self"): only where the spell has one.
 		var at_self: CastFunction = SpecialFunctions.cast(StringName(String(function_id).trim_suffix("_self"))) if String(function_id).ends_with("_self") else null
@@ -992,12 +948,8 @@ func _arts(tree: SceneTree) -> void:
 			check(not play.is_running(), "%s: played out" % kind)
 			holder.queue_free()
 	# In the scene: two real figures.
-	_teardown(tree)
-	_setup(tree, true)
-	await tree.process_frame
-	await tree.process_frame
-	var me: Person = _model(ME) as Person
-	var you: Person = _model(YOU) as Person
+	var me: Person = _model(ME)
+	var you: Person = _model(YOU)
 	var recover := BattleNarrationLine.new("x").with_special(ME, "运功恢复气").with_art(ME, &"exert/recover", YOU)
 	# The feel off: nothing.
 	_show.begin(_view)
@@ -1005,7 +957,7 @@ func _arts(tree: SceneTree) -> void:
 	check(not _show.play_art(recover), "the feel off: no art")
 	_show.play_line(recover)
 	await tree.process_frame
-	check(_show.effect_count() == 0 and is_zero_approx(me.react_amount), "nor anything left by its line")
+	check(_show.effect_count() == 0 and not _show._solos.has(ME), "nor anything left by its line")
 	_show.end()
 	TestFeel.use()
 	_show.pace = 4.0
@@ -1020,22 +972,22 @@ func _arts(tree: SceneTree) -> void:
 	check(art != null and art.get_meta(&"art") == &"exert/recover" and art.get_parent() == _view.actors[ME] and art.position.is_equal_approx(me.position), "恢复气: its figure about the one who does it")
 	check(light != null and light.light_color.is_equal_approx(gold) and _effect_named("Charge") == null, "a light of its colour; no blow's gathering")
 	await tree.create_timer(1.0).timeout
-	check(me.react == "gather" and me.react_amount > 0.5 and is_zero_approx(you.react_amount), "the doer stands to work its 气 (%s %.2f); the other as it was" % [me.react, me.react_amount])
+	check(_doing(ME, "gather") and me.fight_pose != me.guard_pose() and you.fight_pose == you.guard_pose(), "the doer stands to work its 气; the other as it was")
 	await tree.create_timer(4.5).timeout
-	check(_effect_named("Art") == null and _effect_named("ArtLight") == null and is_zero_approx(me.react_amount), "played out: gone, the doer on guard again")
+	check(_effect_named("Art") == null and _effect_named("ArtLight") == null and me.fight_pose == me.guard_pose(), "played out: gone, the doer on guard again")
 	# A bolt that goes home: the one it passes through flinches when it gets there, not before.
 	_show.play_line(BattleNarrationLine.new("x").with_special(ME, "施法「紫光」").with_art(ME, &"cast/drainerbolt", YOU, true))
 	await tree.create_timer(1.0).timeout
-	check(me.react == "cast" and me.react_amount > 0.5 and is_zero_approx(you.react_amount) and _flash_colour(you) == Color.BLACK, "a bolt: the caster's hand flung out; not there yet, the other unmoved")
+	check(_doing(ME, "cast") and me.fight_pose != me.guard_pose() and you.fight_pose == you.guard_pose() and _flash_colour(you) == Color.BLACK, "a bolt: the caster's hand flung out; not there yet, the other unmoved")
 	check(not _show.side_running(YOU), "the wait is its own: the other's reel and lurch are not taken")
 	await tree.create_timer(1.3).timeout
-	check(you.react == "hit" and you.react_amount > 0.3, "it goes through them: they flinch (%s %.2f)" % [you.react, you.react_amount])
+	check(_doing(YOU, "flinch") and you.fight_pose != you.guard_pose(), "it goes through them: they flinch")
 	await tree.create_timer(4.0).timeout
-	check(is_zero_approx(you.react_amount) and _effect_named("Art") == null, "and stand again")
+	check(you.fight_pose == you.guard_pose() and _effect_named("Art") == null, "and stand again")
 	# One that misses: no flinch.
 	_show.play_line(BattleNarrationLine.new("x").with_special(ME, "施法「白光」").with_art(ME, &"cast/feeblebolt", YOU, false))
 	await tree.create_timer(2.4).timeout
-	check(_effect_named("Art") != null and is_zero_approx(you.react_amount) and _flash_colour(you) == Color.BLACK, "a bolt that misses: the light flies, nobody flinches")
+	check(_effect_named("Art") != null and you.fight_pose == you.guard_pose() and _flash_colour(you) == Color.BLACK, "a bolt that misses: the light flies, nobody flinches")
 	await tree.create_timer(2.5).timeout
 	# 疗伤他人: about the one healed. A plain line with an art plays too.
 	_show.play_line(BattleNarrationLine.new("x").with_art(ME, &"exert/lifeheal", YOU))
@@ -1070,11 +1022,11 @@ func _arts(tree: SceneTree) -> void:
 	# The fight over in the middle of one: the doer's stance let go, a bolt's wait dropped.
 	_show.play_line(BattleNarrationLine.new("x").with_art(ME, &"cast/drainerbolt", YOU, true))
 	await tree.create_timer(0.9).timeout
-	check(me.react_amount > 0.5 and _show.arts_waiting() == 1, "mid-art: the stance held, the bolt on its way")
+	check(_doing(ME, "cast") and _show.arts_waiting() == 1, "mid-art: the stance held, the bolt on its way")
 	_show.end()
-	check(_show.effect_count() == 0 and _show.arts_waiting() == 0 and is_zero_approx(me.react_amount), "the end: nothing left, the stance let go")
+	check(_show.effect_count() == 0 and _show.arts_waiting() == 0 and not _show._solos.has(ME) and not me.poised, "the end: nothing left, the stance let go")
 	await tree.create_timer(1.6).timeout
-	check(is_zero_approx(you.react_amount) and _flash_colour(you) == Color.BLACK, "and nobody flinches for a bolt that never came")
+	check(not _show._solos.has(YOU) and you.fight_pose == null and _flash_colour(you) == Color.BLACK, "and nobody flinches for a bolt that never came")
 	_show.pace = 1.0
 	TestFeel.restore()
 
@@ -1089,34 +1041,24 @@ func _fall_curve() -> void:
 # --- fixtures -------------------------------------------------------------------------------
 
 
-## Two figures a unit and a half apart along z, each a box under an actor node (`people`: a
-## real person), in a view that is only their holder (no map).
-func _setup(tree: SceneTree, people: bool = false) -> void:
+## Two people facing each other along z, in a view that is only their holder (no map).
+func _setup(tree: SceneTree) -> void:
 	_root = Node3D.new()
 	_root.name = "SceneShowTest"
 	tree.root.add_child(_root)
 	_view = WorldVoxelView.new()
-	for pair: Array in [[ME, Vector3(0, 0, 0)], [YOU, Vector3(0, 0, 1.5)]]:
+	for one: Array in [[ME, Vector3.ZERO, 0.0], [YOU, Vector3(0, 0, APART), PI]]:
 		var actor := Node3D.new()
-		actor.name = String(pair[0])
-		actor.position = pair[1]
+		actor.name = String(one[0])
+		actor.position = one[1]
 		_root.add_child(actor)
-		_view.actors[pair[0]] = actor
-		if people:
-			var person := Person.new()
-			person.name = "Model"
-			person.configure({"coat": "397c87", "prop": "sword_waist"})
-			# (On horseback: those on foot fight by exchanges, battle_duel_test.gd, not by the motions here.)
-			person.set_meta("mounted", true)
-			actor.add_child(person)
-			continue
-		var model := Node3D.new()
-		model.name = "Model"
-		actor.add_child(model)
-		var body := MeshInstance3D.new()
-		body.mesh = BoxMesh.new()
-		body.position = Vector3(0, 0.9, 0)
-		model.add_child(body)
+		_view.actors[one[0]] = actor
+		_view.place_actor(one[0], one[1], one[2])
+		var person := Person.new()
+		person.name = "Model"
+		person.configure({"coat": "397c87", "prop": "sword_waist"})
+		person.rotation.y = one[2]
+		actor.add_child(person)
 	_show = BattleSceneShow.new()
 	_show.impact.connect(func(_line: BattleNarrationLine, power: float, fatal: bool) -> void: _impacts.append([power, fatal]))
 	_root.add_child(_show)
@@ -1131,8 +1073,47 @@ func _teardown(tree: SceneTree) -> void:
 		_view = null
 
 
-func _model(id: StringName) -> Node3D:
-	return _view.actors[id].get_child(0) as Node3D
+func _model(id: StringName) -> Person:
+	return _view.actors[id].get_child(0) as Person
+
+
+## The exchange told last, if it is still on.
+func _take() -> BattleDuelTake:
+	return _show._takes.back() if not _show._takes.is_empty() else null
+
+
+func _until(tree: SceneTree, done: Callable) -> void:
+	for frame: int in 900:
+		if done.call():
+			return
+		await tree.process_frame
+	check(false, "waited too long")
+
+
+## Until the striker of the exchange told last moves off, until its blow lands, until every exchange is over.
+func _set_off(tree: SceneTree) -> void:
+	var take: BattleDuelTake = _take()
+	await _until(tree, func() -> bool: return take == null or take.me.at > take.sets_off)
+
+
+func _landed(tree: SceneTree) -> void:
+	var take: BattleDuelTake = _take()
+	await _until(tree, func() -> bool: return take == null or take.me.at >= take.meets)
+
+
+func _all_told(tree: SceneTree) -> void:
+	await _until(tree, func() -> bool: return _show._takes.is_empty())
+
+
+## Whether `id` is where it stands in this fight.
+func _home(id: StringName) -> bool:
+	return _model(id).position.distance_to(_show._stand(id)) < 0.01
+
+
+## Whether `id` is in what fight_poses.json's `acts` calls `named`, on its own.
+func _doing(id: StringName, named: String) -> bool:
+	var part: BattleDuelTake.Part = _show._solos.get(id)
+	return part != null and part.keys.any(func(key: Array) -> bool: return key[1] == _model(id).stance_of(String(VoxelFightPose.act(named)[0][1])))
 
 
 func _ghost() -> Node3D:

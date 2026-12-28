@@ -33,6 +33,7 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		var holder := Node3D.new()
 		holder.name = "Remains"
 		holder.rotation.y = turn
+		holder.position = _off_the_horse(look, holder)
 		node.add_child(holder)
 		var s := Shapes.new()
 		if kind == "snake":
@@ -106,6 +107,9 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		body = person
 	node.add_child(body)
 	body.rotation.y = turn
+	if body is Person and look.has("mount"):
+		(body as Person).frame.scale = Vector3.ONE*Person.RIDER_SIZE
+		body.position = _off_the_horse(look, body)
 	if body is Tiger:
 		# Already posed on its side in _ready().
 		body.set_process(false)
@@ -123,10 +127,14 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 			(body.get("_body") as Node3D).position = Vector3(0, 0.03, 0)
 	if rotten:
 		var flies := Flies.new()
-		flies.position = Vector3(0, 0.35, 0)
+		flies.position = Vector3(0, 0.35, 0) + _off_the_horse(look, body)
 		flies.spread = 0.45*size if kind != "" or look.get("animal", false) else 0.6
 		node.add_child(flies)
 	return body
+
+## How far `body`, turned as it lies, is from where it stood: a rider falls to the side of the horse.
+static func _off_the_horse(look: Dictionary, body: Node3D) -> Vector3:
+	return body.basis.x.normalized()*Person.OFF_THE_HORSE if look.has("mount") else Vector3.ZERO
 
 ## The four-legged beast of a look (`fur` colours, `tail`), facing +z, standing on y = 0.
 static func quadruped(s: Shapes, model: Node3D, look: Dictionary, rotten: bool = false) -> void:

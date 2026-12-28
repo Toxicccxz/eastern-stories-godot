@@ -3,19 +3,19 @@ extends Node
 
 ## 练功演出 (DECISIONS「练功演出」): what a continuous 练习 / 请教 / 打坐 / 冥思 / 修行 shows on the
 ## map while its window stands aside (TrainingProgress): the player's own figure at it where it
-## stands — the fight's guard and strokes with the skill's weapon and its school's light, the
-## fight's dodge or parry, or seated cross-legged with its 气 climbing about it — and for 请教
+## stands — the fight's guard and strokes (打斗动作: BattleDuelTake) with the skill's weapon and its school's
+## light, the fight's dodge or parry, or seated cross-legged with its 气 climbing about it — and for 请教
 ## the master showing the stroke a moment ahead (one seated or stone talks instead).
 ## The figures are the view's own (WorldVoxelView.actors); this only moves their limbs, as the
 ## fight's show does, and puts them back. Presentation only: it reads nothing of the run but
 ## what it is, takes no step of it and changes nothing saved.
 ## 练功 三 (kept by DECISIONS「请教一页」): a school's art is drilled its own way (growth.json
-## training.drills, by the skill): a round of beats — a stroke (its motion, a step forward with
-## it), an answer held (a parry, a blow taken, the hand on the hilt), a pause — so 候隙 guards,
+## training.drills, by the skill): a round of beats — a stroke (a step forward with it), an answer held (a parry, a blow taken, the hand on the hilt), a pause — so 候隙 guards,
 ## waits half a beat and strikes, 抢压 presses in step by step, 按刀 holds and strikes once. The
 ## master either shows the same round a moment ahead or feeds it (training.drill_pair "feed":
 ## the blow the student answers, a parry under the student's stroke, a step back before the one
-## pressing in). A skill with no drill is stroke after stroke.
+## pressing in): near enough to each other, with nothing between them, each such beat is one exchange, blade
+## on blade; else each does its own side of it in the air. A skill with no drill is stroke after stroke.
 ## 跟师父学 (DECISIONS「跟师父学」): each beat is one of the art's moves (TrainingMoves): the figure
 ## strikes as the fight strikes with a move of that kind, a 守 one is held as an answer, and what is
 ## under way is told as it begins (move_shown), with the school's seal as a beat wins it (seal_lit),
@@ -37,7 +37,7 @@ const FORM_REACT: String = "react"
 const FORM_SIT: String = "sit"
 const FORM_STUDY: String = "study"
 const FORMS: Array[String] = [FORM_STRIKE, FORM_REACT, FORM_SIT, FORM_STUDY]
-## What a drill's beat does: a stroke, an answer held (VoxelPerson.REACTIONS), a pause on guard.
+## What a drill's beat does: a stroke, an answer held (one of ANSWERS), a pause on guard.
 const BEAT_STRIKE: String = "strike"
 const BEAT_REACT: String = "react"
 const BEAT_HOLD: String = "hold"
@@ -46,21 +46,25 @@ const BEATS: Array[String] = [BEAT_STRIKE, BEAT_REACT, BEAT_HOLD]
 const PAIR_FOLLOW: String = "follow"
 const PAIR_FEED: String = "feed"
 const PAIRS: Array[String] = [PAIR_FOLLOW, PAIR_FEED]
-## A fed blow's parts, as shares of its beat: it lands as the answer to it is up.
-const FED_DRAW: float = 0.12
-const FED_STRIKE: float = 0.12
-## The answers a blow is fed for (the others are held alone: the hand on the hilt).
-const FED_ANSWERS: Array[String] = ["parry", "hit", "dodge"]
-## A stroke's parts, as shares of its round: drawn back, held, struck, held, back on guard.
-const DRAW: float = 0.22
-const HOLD: float = 0.08
-const STRIKE: float = 0.13
-const STAY: float = 0.15
-const BACK: float = 0.27
-## The strokes of a run are not all alike: each one's reach in turn.
-const POWERS: Array[float] = [1.0, 0.85, 1.12]
+## What an answer is (BattleDuelTake.answer_of()), and those a blow is fed for (the hand on the hilt is held alone).
+const ANSWERS: Array[String] = ["parry", "dodge", "hit", "gather"]
+const FED_ANSWERS: Dictionary[String, int] = {"parry": CombatAttackResult.Outcome.PARRY, "hit": CombatAttackResult.Outcome.HIT, "dodge": CombatAttackResult.Outcome.DODGE}
+## A stroke's parts, as shares of its time: drawn back, held, struck, held; the rest back on guard. A drill's
+## beat; a fed blow in the air (it lands as the answer to it is up).
+const STROKE: Array[float] = [0.22, 0.08, 0.13, 0.15]
+const BEAT: Array[float] = [0.26, 0.08, 0.16, 0.18]
+const FED: Array[float] = [0.12, 0.02, 0.12, 0.18]
+## The strokes of an art with no moves of its own are not all alike: the kind of each in turn.
+const KINDS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT]
+## A pair drills blade on blade this near to each other (voxel units); one nearer than ROOM gives ground for it, each
+## half of it. An exchange is told no faster or slower than this.
+const IN_REACH := Vector2(1.0, 3.4)
+const ROOM: float = 2.2
+const EXCHANGE_PACE := Vector2(0.5, 1.15)
 ## The limbs come on guard and stand down over this long.
 const SETTLE: float = 0.25
+## One in nothing of its own goes back to where it stands at this pace.
+const WALK_BACK: float = 1.6
 
 ## What is shown now ({}: nothing): form, weapon / react / colour, drill (form_for()); first: the
 ## master goes through the art's moves before anything else.
@@ -87,13 +91,19 @@ var _zoom_before: float = -1.0
 ## 战斗界面重做 包 3 (计划八.1): the show is seen through the fight's lens (BattleLens.hold():
 ## the show it holds on the view, empty when it does not).
 var _lens_show: Dictionary = {}
-var _limbs: Dictionary[int, Tween] = {}
-## The student's next stroke, waiting its moment behind the master's (_follow()).
-var _late: Tween
+## What each figure does by itself now (its instance id -> its part), the exchange of the two, and what is due:
+## [by the show's clock, what to call], in order.
+var _solos: Dictionary[int, BattleDuelTake.Part] = {}
+var _exchange: BattleDuelTake
+var _due: Array[Array] = []
 var _effects: Array[Node] = []
 var _rng := RandomNumberGenerator.new()
 ## Where each figure a drill moves stood on its own spot (instance id -> its model's place).
 var _home: Dictionary[int, Vector3] = {}
+## The two stand as far apart as an exchange asks for (ROOM), each a little off its own spot.
+var _apart: bool = false
+## Those still on their way back to their own spots after the show (instance id -> [tween, spot]).
+var _homeward: Dictionary[int, Array] = {}
 ## The figures turned to face each other for a fed drill (WorldVoxelView.turn_actor()).
 var _turned: Array[StringName] = []
 ## The status card's share of the screen (lens_band()).
@@ -168,6 +178,8 @@ func begin(view: WorldVoxelView, player_id: StringName, teacher_id: StringName, 
 	_player_id = player_id
 	_teacher_id = teacher_id
 	_teacher = _person(view, teacher_id) if not teacher_id.is_empty() else null
+	for figure: Person in [_player, _teacher]:
+		_arrive(figure)
 	_clock = 0.0
 	_resting = false
 	_take(shown, with)
@@ -192,7 +204,6 @@ func turn_to(shown: Dictionary, with: TrainingMoves = null) -> void:
 	if form.is_empty() or not is_instance_valid(_player) or not FORMS.has(String(shown.get("form", ""))):
 		return
 	_still()
-	_step_home()
 	for figure: Variant in [_player, _teacher]:
 		if is_instance_valid(figure):
 			(figure as Person).stand_down(SETTLE)
@@ -212,6 +223,7 @@ func _take(shown: Dictionary, with: TrainingMoves) -> void:
 	_next = _clock + SETTLE
 	rounds = 0
 	closing = false
+	_apart = false
 	_to_show.clear()
 	if bool(form.get("first", false)) and moves != null:
 		_to_show.assign(moves.pieces)
@@ -232,14 +244,62 @@ func _face() -> void:
 		_turned = [_player_id, _teacher_id]
 
 
-## The limbs stop where they are.
+## The limbs stop where they are, and nothing more is to come.
 func _still() -> void:
-	for tween: Tween in _limbs.values():
-		if tween.is_valid():
-			tween.kill()
-	_limbs.clear()
-	if _late != null and _late.is_valid():
-		_late.kill()
+	_due.clear()
+	_part()
+	for solo: BattleDuelTake.Part in _solos.values():
+		solo.let_go()
+	_solos.clear()
+
+
+## The exchange on now is over with.
+func _part() -> void:
+	if _exchange != null:
+		_exchange.events.clear()
+		_exchange.me.let_go()
+		_exchange.you.let_go()
+		_exchange = null
+
+
+## `what` is called `after` seconds from now.
+func _then(after: float, what: Callable) -> void:
+	var when: float = _clock + after
+	var index: int = _due.size()
+	while index > 0 and float(_due[index - 1][0]) > when:
+		index -= 1
+	_due.insert(index, [when, what])
+
+
+## What is due happens, and who moves goes on by `delta`.
+func _advance(delta: float) -> void:
+	while not _due.is_empty() and float(_due[0][0]) <= _clock:
+		(_due.pop_front()[1] as Callable).call()
+	if _exchange != null:
+		_exchange.advance(delta)
+		if _exchange != null and _exchange.over():
+			_part()
+	for key: int in _solos.keys():
+		var solo: BattleDuelTake.Part = _solos[key]
+		solo.at += delta
+		solo.show(solo.at, Vector3.INF)
+		if solo.over():
+			solo.let_go()
+			_solos.erase(key)
+	for figure: Variant in [_player, _teacher]:
+		if is_instance_valid(figure) and _home.has((figure as Person).get_instance_id()) and not moving(figure == _player):
+			(figure as Person).position = (figure as Person).position.move_toward(_ground(figure), WALK_BACK * delta)
+
+
+## Whether the one training (`mine`), or the master, is in a stroke or an answer now (tests, kits).
+func moving(mine: bool) -> bool:
+	var person: Person = _player if mine else _teacher
+	return is_instance_valid(person) and (_solos.has(person.get_instance_id()) or (_exchange != null and (_exchange.me.figure == person or _exchange.you.figure == person)))
+
+
+## The exchange the two are in now, null between two and where each drills in the air (tests, kits).
+func exchange() -> BattleDuelTake:
+	return _exchange
 
 
 ## The share of the screen the figures stand in under the lens (battle_stage.json lens.training):
@@ -341,7 +401,7 @@ func rest(on: bool) -> void:
 		_next = _clock + SETTLE
 		return
 	_still()
-	_step_home()
+	_apart = false
 	_player.stand_down(SETTLE)
 	_player.sitting = true
 	if is_instance_valid(_teacher):
@@ -367,6 +427,9 @@ func end() -> void:
 	_seal = false
 	_resting = false
 	_still()
+	if is_instance_valid(_view) and not _lens_show.is_empty():
+		BattleLens.release(_view, _lens_show, float(GrowthFx.training().get("zoom_seconds", 0.0)))
+	_lens_show = {}
 	_step_home()
 	_home.clear()
 	# Either may be gone with its map (one freed cannot be handed to a typed variable).
@@ -383,9 +446,6 @@ func end() -> void:
 		for id: StringName in _turned:
 			_view.release_turn(id)
 	_turned.clear()
-	if is_instance_valid(_view) and not _lens_show.is_empty():
-		BattleLens.release(_view, _lens_show, float(GrowthFx.training().get("zoom_seconds", 0.0)))
-	_lens_show = {}
 	# (A view staged by now is a fight's that opened over the show: its camera is its own.)
 	if is_instance_valid(_view) and _zoom_before > 0.0 and not _view.staged:
 		_view.set_zoom(_zoom_before, float(GrowthFx.training().get("zoom_seconds", 0.0)))
@@ -405,7 +465,8 @@ func _process(delta: float) -> void:
 		end()
 		return
 	_clock += delta
-	if _clock < _next or _resting:
+	_advance(delta)
+	if form.is_empty() or _clock < _next or _resting:
 		return
 	if not _to_show.is_empty():
 		_show_next()
@@ -425,19 +486,22 @@ func _process(delta: float) -> void:
 				if paired:
 					lead = 0.0
 				var beats: Array = cast(drill.get("beats", []), moves)
-				if _teacher_strikes and is_instance_valid(_teacher):
-					_drill(_teacher, fed_beats(beats) if paired else beats, round_seconds, 0.0, false)
-				_drill(_player, beats, round_seconds, lead, true)
+				_apart = paired and _in_reach()
+				if _apart:
+					_exchanges(beats, round_seconds)
+				else:
+					if _teacher_strikes and is_instance_valid(_teacher):
+						_drill(_teacher, fed_beats(beats) if paired else beats, round_seconds, false)
+					_then(lead, _drill.bind(_player, beats, round_seconds, true))
 			else:
 				var piece: BattleMoveRow.Piece = moves.strike() if moves != null else null
 				if _teacher_strikes and is_instance_valid(_teacher):
-					_stroke(_teacher, round_seconds, 0.0, false, piece)
-				if brisk() and lead > 0.0:
+					_stroke(_teacher, round_seconds, false, piece)
+				# (Begun only then: the student's one before it is not cut short by it.)
+				_then(lead, _stroke.bind(_player, round_seconds, true, piece))
+				if brisk():
 					# One move after another: he is at the next while the student's last one ends.
-					_follow(piece, round_seconds, lead)
 					lead = 0.0
-				else:
-					_stroke(_player, round_seconds, lead, true, piece)
 			_next += round_seconds + lead
 		FORM_REACT:
 			_answer(_player, String(form.get("react", "dodge")), round_seconds)
@@ -451,16 +515,6 @@ func _process(delta: float) -> void:
 			_next += round_seconds
 
 
-## The student's stroke `after` seconds behind the master's, begun only then: the one before it is not
-## cut short by it.
-func _follow(piece: BattleMoveRow.Piece, round_seconds: float, after: float) -> void:
-	_late = create_tween()
-	_late.tween_interval(after)
-	_late.tween_callback(func() -> void:
-		if not form.is_empty() and is_instance_valid(_player):
-			_stroke(_player, round_seconds, 0.0, true, piece))
-
-
 ## The next move of the art the master goes through (the student does, where he cannot: one seated,
 ## a stone, a book): shown, named, and its tile on its way as the blow is over.
 func _show_next() -> void:
@@ -468,10 +522,8 @@ func _show_next() -> void:
 	var seconds: float = _form_move()
 	var by_master: bool = _teacher_strikes and is_instance_valid(_teacher)
 	rounds += 1
-	_stroke(_teacher if by_master else _player, seconds, 0.0, not by_master, piece, true)
-	var taught: Tween = create_tween()
-	taught.tween_interval(seconds * 0.78)
-	taught.tween_callback(func() -> void:
+	_stroke(_teacher if by_master else _player, seconds, not by_master, piece, true)
+	_then(seconds * 0.78, func() -> void:
 		if not form.is_empty() and moves != null and moves.pieces.has(piece):
 			move_taught.emit(piece))
 	_next += seconds
@@ -482,40 +534,69 @@ func _show_next() -> void:
 			_player.take_guard(String(form.get("weapon", "")), _form_land())
 
 
-## How a blow with the move `piece` is swung with `weapon` (VoxelPerson.STRIKES): as the fight swings
-## one of its kind; bare hands, whose blows all share one motion there, jab with a 快 and come up from
-## below with a 虚, so that a row of them is not one blow over and over.
-static func motion_for(weapon: StringName, piece: BattleMoveRow.Piece) -> String:
-	var tag: StringName = piece.tag if piece != null else &""
-	var motion: String = BattleSceneShow.motion_of(weapon, BattleSceneShow.template_of(tag))
-	if motion == "fist":
-		return {CombatMoveTags.QUICK: "quick", CombatMoveTags.FEINT: "rise"}.get(tag, motion)
-	return motion
+## `person` begins something by itself, from how it stands now.
+func _solo(person: Person) -> BattleDuelTake.Part:
+	var key: int = person.get_instance_id()
+	if _exchange != null and (_exchange.me.figure == person or _exchange.you.figure == person):
+		# (The other one of the two is not left as the blow had it.)
+		var other: Variant = _exchange.you.figure if _exchange.me.figure == person else _exchange.me.figure
+		_part()
+		if is_instance_valid(other):
+			var back: BattleDuelTake.Part = _solo(other)
+			back.add(SETTLE, back.guard(), _ground(other))
+	if _solos.has(key):
+		_solos[key].let_go()
+	var part := BattleDuelTake.Part.new()
+	part.take_up(person, SETTLE)
+	part.add(0.0, part.now(), part.feet())
+	person.poised = true
+	_solos[key] = part
+	return part
 
 
-## One stroke of `person`'s, `after` seconds from now, within `round_seconds`: drawn back, struck
-## (its edge leaving its light, the whoosh for the player's own), back on guard. `piece`: the move it
-## is (null: none to tell); a 守 one is held up before the body instead.
-func _stroke(person: Person, round_seconds: float, after: float, mine: bool, piece: BattleMoveRow.Piece = null, named: bool = false) -> void:
-	var motion: String = motion_for(StringName(String(form.get("weapon", ""))), piece)
-	var tween: Tween = _limb(person)
-	if after > 0.0:
-		tween.tween_interval(after)
+## Where `person` stands on its own spot.
+func _spot(person: Person) -> Vector3:
+	var key: int = person.get_instance_id()
+	if not _home.has(key):
+		_home[key] = person.position
+	return _home[key]
+
+
+## Where `person` stands between two motions: its own spot, or a little off it to make room for the other's blows.
+func _ground(person: Person) -> Vector3:
+	var spot: Vector3 = _spot(person)
+	if not _apart or closing or not is_instance_valid(_player) or not is_instance_valid(_teacher):
+		return spot
+	var way: Vector3 = _between()
+	return spot + way.normalized() * maxf(0.0, ROOM - way.length()) * (-0.5 if person == _player else 0.5)
+
+
+## The kind of blow `piece` is (null, or one whose kind is not read: the next in turn).
+func _kind(piece: BattleMoveRow.Piece) -> StringName:
+	return BattleSceneShow.template_of(piece.tag if piece != null and not piece.tag.is_empty() else KINDS[rounds % KINDS.size()])
+
+
+## One stroke of `person`'s within `round_seconds`: drawn back, struck (its edge leaving its light, the whoosh for
+## the player's own), back on guard. `piece`: the move it is (null: none to tell); a 守 one is held up before the
+## body instead.
+func _stroke(person: Variant, round_seconds: float, mine: bool, piece: BattleMoveRow.Piece = null, named: bool = false) -> void:
+	if form.is_empty() or not is_instance_valid(person):
+		return
 	if piece != null:
-		tween.tween_callback(_tell_move.bind(mine, piece, round_seconds, named))
-		if piece.tag == CombatMoveTags.GUARD:
-			tween.tween_callback(_begin_answer.bind(person, "parry"))
-			tween.tween_property(person, "react_amount", 1.0, round_seconds * 0.2).set_ease(Tween.EASE_OUT)
-			tween.tween_interval(round_seconds * 0.4)
-			tween.tween_property(person, "react_amount", 0.0, round_seconds * 0.25).set_ease(Tween.EASE_IN_OUT)
-			return
-	tween.tween_callback(_begin_stroke.bind(person, motion, POWERS[rounds % POWERS.size()]))
-	tween.tween_property(person, "swing", -1.0, round_seconds * DRAW).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(round_seconds * HOLD)
-	tween.tween_callback(_trail.bind(person, round_seconds * STRIKE, mine))
-	tween.tween_property(person, "swing", 1.0, round_seconds * STRIKE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_interval(round_seconds * STAY)
-	tween.tween_property(person, "swing", 0.0, round_seconds * BACK).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+		_tell_move(mine, piece, round_seconds, named)
+	var part: BattleDuelTake.Part = _solo(person)
+	var spot: Vector3 = _spot(person)
+	if piece != null and piece.tag == CombatMoveTags.GUARD:
+		part.answers("parry", round_seconds * 0.85, 0.24, 0.3, spot)
+	else:
+		_swings(part, piece, round_seconds * 0.85, STROKE, spot, mine)
+
+
+## The next blow of `part`, `seconds` long, to `to`; when it lands.
+func _swings(part: BattleDuelTake.Part, piece: BattleMoveRow.Piece, seconds: float, shares: Array[float], to: Vector3, mine: bool) -> float:
+	var when: Vector2 = part.strikes(part.cut(_kind(piece), piece.way if piece != null else ""), seconds, shares, to, to)
+	_then(when.x, _trail.bind(part.person, when.y - when.x, mine))
+	return when.y
 
 
 ## The drill a form is shown by (growth.json training.drills), {} for stroke after stroke.
@@ -534,7 +615,7 @@ static func fed_beats(beats: Array) -> Array:
 			BEAT_STRIKE:
 				fed.append({"do": BEAT_REACT, "react": "parry", "span": span, "step": -float(beat.get("step", 0.0))})
 			BEAT_REACT when FED_ANSWERS.has(String(beat.get("react", ""))):
-				fed.append({"do": BEAT_STRIKE, "span": span, "power": 0.9, "fed": true, "piece": beat.get("theirs")})
+				fed.append({"do": BEAT_STRIKE, "span": span, "fed": true, "piece": beat.get("theirs")})
 			_:
 				fed.append({"do": BEAT_HOLD, "span": span})
 	return fed
@@ -565,77 +646,147 @@ static func cast(beats: Array, with: TrainingMoves) -> Array:
 	return out
 
 
-## One round of `person`'s drill, `after` seconds from now, within `round_seconds`: its `beats` one
-## after another, each over its `span` (a share of the round) — a stroke (by its `motion`, one of
-## `motions` by the kind of its move, or as the fight swings that kind; a `step` along the way it
-## faces with the blow; `fed`: a quick one, landing as its answer is up), an answer held (`react`; a
-## `step` with it), a pause. The move each is (`piece`) is told as it begins, the school's seal as
-## a beat wins it (`earn`) and the stroke after has spent it. The figure is back on its spot as the
-## round ends.
-func _drill(person: Person, beats: Array, round_seconds: float, after: float, mine: bool) -> void:
-	var key: int = person.get_instance_id()
-	if not _home.has(key):
-		_home[key] = person.position
-	var home: Vector3 = _home[key]
-	var ahead := Vector3(sin(person.rotation.y), 0.0, cos(person.rotation.y))
-	var tween: Tween = _limb(person)
-	if after > 0.0:
-		tween.tween_interval(after)
+## One round of `person`'s drill by itself, within `round_seconds`: its `beats` one after another, each over its
+## `span` (a share of the round) — a stroke (a `step` along the way it faces with the blow; `fed`: a quick one,
+## landing as its answer is up), an answer held (`react`; a `step` with it), a pause. The move each is (`piece`) is
+## told as it begins, the school's seal as a beat wins it (`earn`) and the stroke after has spent it. The figure is
+## back on its spot as the round ends.
+func _drill(person: Variant, beats: Array, round_seconds: float, mine: bool) -> void:
+	if form.is_empty() or not is_instance_valid(person):
+		return
+	var spot: Vector3 = _spot(person)
+	var ahead: Vector3 = (person as Person).basis.z.normalized()
+	var part: BattleDuelTake.Part = _solo(person)
 	var stepped: float = 0.0
-	for index: int in beats.size():
-		var beat: Dictionary = beats[index]
-		var span: float = round_seconds * clampf(float(beat.get("span", 0.3)), 0.05, 1.0)
-		var step: float = float(beat.get("step", 0.0))
+	for beat: Dictionary in beats:
+		var begins: float = part.length()
+		var span: float = _span(beat, round_seconds)
 		var piece: BattleMoveRow.Piece = beat.get("piece") as BattleMoveRow.Piece
+		stepped += float(beat.get("step", 0.0))
+		var to: Vector3 = spot + ahead * stepped
 		if piece != null:
-			tween.tween_callback(_tell_move.bind(mine, piece, span, false))
-		var earns: bool = mine and bool(beat.get("earn", false)) and _earned()
+			_then(begins, _tell_move.bind(mine, piece, span, false))
+		var done: float = begins + span
 		match String(beat.get("do", BEAT_HOLD)):
 			BEAT_STRIKE:
-				var motions: Dictionary = beat.get("motions", {})
-				var motion: String = String(beat.get("motion", ""))
-				if piece != null and motions.has(String(piece.tag)):
-					motion = String(motions[String(piece.tag)])
-				elif motion.is_empty() and beat.has("template"):
-					motion = BattleSceneShow.motion_of(StringName(String(form.get("weapon", ""))), StringName(String(beat["template"])))
-				elif motion.is_empty():
-					motion = motion_for(StringName(String(form.get("weapon", ""))), piece)
-				var quick: bool = bool(beat.get("fed", false))
-				var draw: float = FED_DRAW if quick else 0.26
-				var strike: float = FED_STRIKE if quick else 0.16
-				var hold: float = 0.02 if quick else 0.08
-				tween.tween_callback(_begin_stroke.bind(person, motion, float(beat.get("power", POWERS[rounds % POWERS.size()]))))
-				tween.tween_property(person, "swing", -1.0, span * draw).set_ease(Tween.EASE_OUT)
-				tween.tween_interval(span * hold)
-				tween.tween_callback(_trail.bind(person, span * strike, mine))
-				tween.tween_property(person, "swing", 1.0, span * strike).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				if step != 0.0:
-					stepped += step
-					tween.parallel().tween_property(person, "position", home + ahead * stepped, span * strike).set_ease(Tween.EASE_OUT)
-				if earns:
-					tween.tween_callback(_tell_seal.bind(true))
-				tween.tween_interval(span * 0.18)
-				tween.tween_property(person, "swing", 0.0, span * (0.82 - draw - hold - strike)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
-				if mine and _seal and not earns:
-					tween.tween_callback(_tell_seal.bind(false))
-					_seal = false
+				done = _swings(part, piece, span, FED if bool(beat.get("fed", false)) else BEAT, to, mine)
 			BEAT_REACT:
-				tween.tween_callback(_begin_answer.bind(person, String(beat.get("react", "parry"))))
-				tween.tween_property(person, "react_amount", 1.0, span * 0.25).set_ease(Tween.EASE_OUT)
-				if step != 0.0:
-					stepped += step
-					tween.tween_property(person, "position", home + ahead * stepped, span * 0.3).set_ease(Tween.EASE_OUT)
-					tween.tween_interval(span * 0.15)
-				else:
-					tween.tween_interval(span * 0.45)
-				if earns:
-					tween.tween_callback(_tell_seal.bind(true))
-				tween.tween_property(person, "react_amount", 0.0, span * 0.3).set_ease(Tween.EASE_IN_OUT)
+				part.answers(String(beat.get("react", "parry")), span, 0.25, 0.3, to)
+				done = begins + span * 0.7
 			_:
-				tween.tween_interval(span)
-		_seal = _seal or earns
+				part.hold(begins + span)
+		if mine:
+			_seals(beat, done, begins + span)
 	if stepped != 0.0:
-		tween.tween_property(person, "position", home, round_seconds * 0.12).set_ease(Tween.EASE_IN_OUT)
+		part.add(part.length() + round_seconds * 0.12, part.guard(), spot)
+
+
+static func _span(beat: Dictionary, round_seconds: float) -> float:
+	return round_seconds * clampf(float(beat.get("span", 0.3)), 0.05, 1.0)
+
+
+## The seal as the student's `beat` leaves it: won as it is `done`, spent by the stroke once that is `over` (seconds
+## from now).
+func _seals(beat: Dictionary, done: float, over: float) -> void:
+	if bool(beat.get("earn", false)) and _earned():
+		_seal = true
+		_then(done, _tell_seal.bind(true))
+	elif _seal and beat.get("do") == BEAT_STRIKE:
+		_seal = false
+		_then(over, _tell_seal.bind(false))
+
+
+## From the one training to the master, over the ground, as each stands on its own spot.
+func _between() -> Vector3:
+	var way: Vector3 = (_teacher.global_position - _teacher.position + _spot(_teacher)) - (_player.global_position - _player.position + _spot(_player))
+	return Vector3(way.x, 0.0, way.z)
+
+
+## Whether the two can strike at each other where they stand: near enough, with nothing between them.
+func _in_reach() -> bool:
+	if not is_instance_valid(_teacher) or not BattleDuelTake.fights(_player) or not BattleDuelTake.fights(_teacher):
+		return false
+	var apart: float = _between().length()
+	if apart < IN_REACH.x or apart > IN_REACH.y:
+		return false
+	var one: WorldCharacterBody2D = _view.map.player_body
+	var other: WorldCharacterBody2D = _view.map.runtime_body_for_character(_teacher_id)
+	if one == null or other == null:
+		return true
+	var line := PhysicsRayQueryParameters2D.create(one.global_position, other.global_position, one.collision_mask, [one.get_rid(), other.get_rid()])
+	return one.get_world_2d().direct_space_state.intersect_ray(line).is_empty()
+
+
+## One round of a fed drill, the two together: a stroke of the student's is parried by the master, the master's blow
+## meets the student's answer; what is held alone is held alone.
+func _exchanges(beats: Array, round_seconds: float) -> void:
+	var begins: float = 0.0
+	var stepped: float = 0.0
+	for beat: Dictionary in beats:
+		var span: float = _span(beat, round_seconds)
+		var piece: BattleMoveRow.Piece = beat.get("piece") as BattleMoveRow.Piece
+		if piece != null:
+			_then(begins, _tell_move.bind(true, piece, span, false))
+		var react: String = String(beat.get("react", "parry"))
+		match String(beat.get("do", BEAT_HOLD)):
+			BEAT_STRIKE:
+				_then(begins, _meet.bind(true, piece, CombatAttackResult.Outcome.PARRY, span, stepped))
+			BEAT_REACT when FED_ANSWERS.has(react):
+				var theirs: BattleMoveRow.Piece = beat.get("theirs") as BattleMoveRow.Piece
+				if theirs != null:
+					_then(begins, _tell_move.bind(false, theirs, span, false))
+				_then(begins, _meet.bind(false, theirs, FED_ANSWERS[react], span, stepped))
+			BEAT_REACT:
+				_then(begins, _holds.bind(react, span))
+		_seals(beat, begins + span * 0.7, begins + span)
+		stepped += float(beat.get("step", 0.0))
+		begins += span
+	if stepped != 0.0:
+		_then(begins, _step_back.bind(round_seconds * 0.12))
+
+
+## One of the two strikes at the other (`mine`: the student at the master), within `seconds`, both `stepped` along
+## the way from the student to the master.
+func _meet(mine: bool, piece: BattleMoveRow.Piece, outcome: int, seconds: float, stepped: float) -> void:
+	if form.is_empty() or not is_instance_valid(_player) or not is_instance_valid(_teacher):
+		return
+	_part()
+	for person: Person in [_player, _teacher]:
+		if _solos.has(person.get_instance_id()):
+			_solos[person.get_instance_id()].let_go()
+			_solos.erase(person.get_instance_id())
+	var way: Vector3 = _between()
+	var apart: float = way.length()
+	way /= apart
+	var room: float = maxf(0.0, ROOM - apart) * 0.5
+	var student: Vector3 = _spot(_player) + way * (stepped - room)
+	var master: Vector3 = _spot(_teacher) + way * (stepped + room)
+	var striker: Person = _player if mine else _teacher
+	var struck: Person = _teacher if mine else _player
+	var home: Vector3 = student if mine else master
+	var theirs: Vector3 = master if mine else student
+	var at: Vector3 = way if mine else -way
+	var kind: StringName = _kind(piece)
+	var words: String = piece.way if piece != null else ""
+	var pace: float = clampf(seconds / BattleDuelTake.takes(striker, kind, words, outcome), EXCHANGE_PACE.x, EXCHANGE_PACE.y)
+	_exchange = BattleDuelTake.of(striker, struck, home, theirs, theirs + at * 0.1, at, apart + room * 2.0, kind, words, outcome, false, pace, 0.0)
+	_exchange.then(_exchange.sets_off, _trail.bind(striker, _exchange.meets - _exchange.sets_off, mine, _exchange))
+	if _exchange.rings:
+		_exchange.then(_exchange.meets, BattleSounds.cue.bind(BattleSounds.CLANG, 1.2, float(GrowthFx.training().get("clang_db", -16.0))))
+
+
+## The student holds `react` with no blow to it.
+func _holds(react: String, seconds: float) -> void:
+	if not form.is_empty() and is_instance_valid(_player):
+		_solo(_player).answers(react, seconds, 0.25, 0.3, _ground(_player))
+
+
+## The two back where they began the round within `seconds`.
+func _step_back(seconds: float) -> void:
+	for figure: Variant in [_player, _teacher]:
+		if not form.is_empty() and is_instance_valid(figure):
+			var part: BattleDuelTake.Part = _solo(figure)
+			part.add(seconds, part.guard(), _ground(figure))
 
 
 ## Whether a beat that wins the school's seal wins it now: 连 asks a move to change from.
@@ -652,41 +803,57 @@ func _tell_seal(on: bool) -> void:
 	seal_lit.emit(on)
 
 
-## The figures a drill moved stand on their own spots again.
+## The figures a drill moved go back to their own spots, at once where a fight has the view by now.
 func _step_home() -> void:
 	for figure: Variant in [_player, _teacher]:
-		if is_instance_valid(figure) and _home.has((figure as Person).get_instance_id()):
-			(figure as Person).position = _home[(figure as Person).get_instance_id()]
+		if not is_instance_valid(figure) or not _home.has((figure as Person).get_instance_id()):
+			continue
+		var person: Person = figure
+		var home: Vector3 = _home[person.get_instance_id()]
+		if person.position.is_equal_approx(home) or not person.is_inside_tree() or not is_instance_valid(_view) or _view.staged or _view.placing():
+			person.position = home
+			continue
+		var back: Tween = person.create_tween()
+		back.tween_method(_carry.bind(person), person.position, home, minf(person.position.distance_to(home) / WALK_BACK, SETTLE * 1.5))
+		_homeward[person.get_instance_id()] = [back, home]
 
 
-func _begin_stroke(person: Variant, motion: String, power: float) -> void:
-	if is_instance_valid(person):
-		(person as Person).begin_strike(motion, power)
+## (A fight begun meanwhile has it where it wants it.)
+func _carry(at: Vector3, person: Person) -> void:
+	if not person.fighting:
+		person.position = at
 
 
-## One dodge or parry of `person`'s within `round_seconds`.
-func _answer(person: Person, react: String, round_seconds: float) -> void:
-	if not Person.REACTIONS.has(react):
+## `person` is on its own spot now, if it was still on its way there.
+func _arrive(person: Person) -> void:
+	if person == null or not _homeward.has(person.get_instance_id()):
 		return
-	var tween: Tween = _limb(person)
-	tween.tween_callback(_begin_answer.bind(person, react))
-	tween.tween_property(person, "react_amount", 1.0, round_seconds * 0.18).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(round_seconds * 0.22)
-	tween.tween_property(person, "react_amount", 0.0, round_seconds * 0.3).set_ease(Tween.EASE_IN_OUT)
-	if react == "dodge":
-		BattleSounds.cue(BattleSounds.WHOOSH, BattleSounds.WHOOSH_QUICK_PITCH, float(GrowthFx.training().get("whoosh_db", -12.0)))
+	var back: Array = _homeward[person.get_instance_id()]
+	_homeward.erase(person.get_instance_id())
+	if (back[0] as Tween).is_valid():
+		(back[0] as Tween).kill()
+		person.position = back[1]
 
 
-func _begin_answer(person: Variant, react: String) -> void:
-	if is_instance_valid(person):
-		(person as Person).swing = 0.0
-		(person as Person).react = react
-		(person as Person).react_amount = 0.0
+## One dodge or parry of `person`'s within `round_seconds`, a dodge to one side and then the other.
+func _answer(person: Person, react: String, round_seconds: float) -> void:
+	if not ANSWERS.has(react):
+		return
+	var spot: Vector3 = _spot(person)
+	var part: BattleDuelTake.Part = _solo(person)
+	if react != "dodge":
+		part.answers(react, round_seconds * 0.7, 0.26, 0.42, spot)
+		return
+	var other: bool = rounds % 2 == 0
+	part.add(round_seconds * 0.16, part.pose("slip" if other else "dodge"), spot + person.basis.x.normalized() * (0.16 if other else -0.16), &"out")
+	part.hold(round_seconds * 0.4)
+	part.add(round_seconds * 0.7, part.guard(), spot)
+	BattleSounds.cue(BattleSounds.WHOOSH, BattleSounds.WHOOSH_QUICK_PITCH, float(GrowthFx.training().get("whoosh_db", -12.0)))
 
 
 ## The light `person`'s edge leaves over `seconds` (the blow's travel), in the school's colour,
-## and the whoosh of the player's own stroke.
-func _trail(person: Variant, seconds: float, mine: bool) -> void:
+## and the whoosh of the player's own stroke. `of`: the exchange that lays it by its own clock.
+func _trail(person: Variant, seconds: float, mine: bool, of: BattleDuelTake = null) -> void:
 	var training: Dictionary = GrowthFx.training()
 	if mine:
 		BattleSounds.cue(BattleSounds.WHOOSH, 1.0, float(training.get("whoosh_db", -12.0)))
@@ -705,21 +872,16 @@ func _trail(person: Variant, seconds: float, mine: bool) -> void:
 	trail.colour = Color(_colour, float(look.get("alpha", 0.6)))
 	trail.sampling = seconds
 	trail.fade = fade
+	if of != null:
+		trail.led = true
+		trail.held = of.freeze
+		of.trail = trail
 	(person as Person).get_parent().add_child(trail)
 	_effects = GrowthFx.live(_effects)
 	_effects.append(trail)
 	var tween: Tween = create_tween()
 	tween.tween_interval(seconds + fade + 0.05)
 	tween.tween_callback(GrowthFx.drop.bind(trail))
-
-
-## A fresh tween for `person`'s limbs (the one before, still running, is cut short).
-func _limb(person: Person) -> Tween:
-	var key: int = person.get_instance_id()
-	if _limbs.has(key) and _limbs[key].is_valid():
-		_limbs[key].kill()
-	_limbs[key] = create_tween()
-	return _limbs[key]
 
 
 static func _person(view: WorldVoxelView, id: StringName) -> Person:

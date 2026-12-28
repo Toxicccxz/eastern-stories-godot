@@ -70,7 +70,6 @@ func sync(view: WorldVoxelView, stage: WorldMapStaging, delta: float) -> void:
 			continue
 		var person: Person = _posed[id]
 		if is_instance_valid(person) and not fighting(view, id):
-			person.leave_pose(0.0)
 			person.aim_share = 0.0
 			if stage.pose(id) == WorldMapStaging.POSE_GUARD:
 				person.take_guard(stage.weapon_of(id))

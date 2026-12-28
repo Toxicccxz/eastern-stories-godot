@@ -131,7 +131,7 @@ func _brief() -> void:
 			full.advance(5.0)
 			_guard(me, "sword")
 			_guard(you, "blade")
-			var take: BattleDuelTake = _take(me, you, 2.6, tag, "", outcome, true, true)
+			var take: BattleDuelTake = _take(me, you, 2.6, tag, "", outcome, true, BattleDuelTake.BRIEF)
 			check(take.free_at < full.free_at and take.free_at < 0.45 and take.freeze <= 0.021 and not take.pressed, "%s: over sooner (%.2f, %.2f), no stop to speak of" % [what, take.free_at, full.free_at])
 			_see_out(take, what, 0.03)
 
@@ -144,14 +144,14 @@ func _from_afar() -> void:
 		you.get_parent_node_3d().position = Vector3(0, 0, apart)
 		_guard(me, "sword")
 		_guard(you, "blade")
-		var take: BattleDuelTake = _take(me, you, apart, &"quick", "", Outcome.PARRY, true, true)
+		var take: BattleDuelTake = _take(me, you, apart, &"quick", "", Outcome.PARRY, true, BattleDuelTake.BRIEF)
 		check(take.run_up > 0.05 and take.run_up < 0.45, "%.1f away: it runs up (%.2f s)" % [apart, take.run_up])
-		check(is_equal_approx(BattleDuelTake.lands_in(me, &"quick", "", true, false, BattleDuelTake.run_for(Vector3.ZERO, Vector3(0, 0, 1), apart), 1.0), take.meets), "%.1f away: how long that takes is known before" % apart)
+		check(is_equal_approx(BattleDuelTake.lands_in(me, &"quick", "", BattleDuelTake.BRIEF, false, BattleDuelTake.run_for(Vector3.ZERO, Vector3(0, 0, 1), apart), 1.0), take.meets), "%.1f away: how long that takes is known before" % apart)
 		_see_out(take, "%.1f away" % apart, 0.03, 0.55)
 		# Wound up already: it comes up all the same.
 		_guard(me, "sword")
 		_guard(you, "blade")
-		take = _take(me, you, apart, &"heavy", "", Outcome.PARRY, true, false, true)
+		take = _take(me, you, apart, &"heavy", "", Outcome.PARRY, true, BattleDuelTake.FULL, true)
 		check(take.sets_off > 0.05 and is_equal_approx(take.sets_off, take.run_up) and take.step > apart - 2.2, "%.1f away, wound up: it runs up (%.2f s)" % [apart, take.sets_off])
 		take.me.show(take.sets_off, Vector3.INF)
 		check(take.me.figure.position.distance_to(take.there) < 1.6, "%.1f away, wound up: near by the time it strikes (%.2f)" % [apart, take.me.figure.position.distance_to(take.there)])
@@ -160,7 +160,7 @@ func _from_afar() -> void:
 		# What is thrown goes there itself.
 		_guard(me, "throwing")
 		_guard(you, "blade")
-		take = _take(me, you, apart, &"quick", "", Outcome.HIT, true, true)
+		take = _take(me, you, apart, &"quick", "", Outcome.HIT, true, BattleDuelTake.BRIEF)
 		check(take.run_up == 0.0 and take.released > 0.0 and take.meets > take.released, "%.1f away, thrown: from where it stands" % apart)
 		take.advance(5.0)
 	you.get_parent_node_3d().position = Vector3(0, 0, 2.6)
@@ -244,7 +244,7 @@ func _off_hand() -> void:
 		for brief: bool in [false, true]:
 			_guard(player, "sword")
 			_guard(foe, "sword")
-			var second: BattleDuelTake = BattleDuelTake.of(foe, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, -1), 2.6, &"quick", "", Outcome.PARRY, false, 1.0, 0.0, true, brief, 0.1)
+			var second: BattleDuelTake = BattleDuelTake.of(foe, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, -1), 2.6, &"quick", "", Outcome.PARRY, false, 1.0, 0.0, true, BattleDuelTake.BRIEF if brief else BattleDuelTake.FULL, 0.1)
 			second.advance(0.1)
 			second.join()
 			check(second.parried_with == cover, "one that waited: stopped with the %s (%s)" % [cover, second.parried_with])
@@ -446,15 +446,14 @@ func _beast(shape: String, actor: Node3D) -> VoxelBeast:
 			beast = flyer
 	beast.scale = Vector3.ONE*size
 	beast.set_meta("size", beast.scale.x)
-	beast.set_meta("pounce", 0.24*size)
 	actor.add_child(beast)
 	if beast is Quadruped:
 		(beast as Quadruped).build({"animal": true, "tail": true})
 	return beast
 
 
-func _take(me: Node3D, you: Node3D, apart: float, tag: StringName, words: String, outcome: int, crowd: bool = false, brief: bool = false, drawn: bool = false) -> BattleDuelTake:
-	return BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), apart, tag, words, outcome, drawn, 1.0, 0.0, crowd, brief)
+func _take(me: Node3D, you: Node3D, apart: float, tag: StringName, words: String, outcome: int, crowd: bool = false, manner: StringName = BattleDuelTake.FULL, drawn: bool = false) -> BattleDuelTake:
+	return BattleDuelTake.of(me, you, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 1), apart, tag, words, outcome, drawn, 1.0, 0.0, crowd, manner)
 
 
 func _four(both_at: StringName = &"") -> Array:
@@ -477,7 +476,7 @@ func _guard(person: Person, weapon: String) -> void:
 func _all_home() -> void:
 	for id: StringName in [ME, YOU, THIRD, FOURTH]:
 		_model(id).position = Vector3.ZERO
-		_model(id).leave_pose(0.0)
+		_model(id).seize_pose(null)
 
 
 func _setup(tree: SceneTree) -> void:
