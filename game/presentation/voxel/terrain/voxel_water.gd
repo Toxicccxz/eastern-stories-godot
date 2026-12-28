@@ -30,9 +30,13 @@ const BED_DEPTH: Dictionary = {"water": 1.1, "deep_water": 1.8, "shallow_water":
 ## How much of the water's colour is in a unit of it, by kind (the shader's `murk`).
 const MURK: Dictionary = {"water": 0.85, "deep_water": 0.75, "shallow_water": 0.9}
 const DEFAULT_BED: Array = ["7a7058","6b6450","857a60","6e6a52"]
+## Below 30% reflection, soften the sun and moon glints as well.
+const GLINT_LIMIT := 0.30
 var config: Dictionary = {}
 ## Reflection strength of the finished surface. A value of 1 keeps the original water.
 var _shine: float = 1.0
+var _glints: Array[ShaderMaterial] = []
+var _wetness: float = 0.0
 var root: Node3D
 ## Cell -> the height of the bed under it.
 var beds: Dictionary[Vector2i, float] = {}
@@ -57,9 +61,25 @@ func _init(settings: Dictionary = {}, water_shine: float = 1.0) -> void:
 	config = settings
 	_shine = clampf(water_shine, 0.0, 1.0)
 
-## Canal spans and tiled water use different shaders but the same map setting.
+## Canal spans, falls and tiled water use the same map setting.
 func bind_shine(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("water_shine", _shine)
+	if _shine < GLINT_LIMIT:
+		_glints.append(material)
+		material.set_shader_parameter("glint_light", _glint_light())
+
+## Diffuse sky during a shower, recovering as rain clears and the banks dry.
+func set_weather(wetness: float) -> void:
+	if _glints.is_empty() or is_equal_approx(wetness, _wetness):
+		return
+	_wetness = clampf(wetness, 0.0, 1.0)
+	var light := _glint_light()
+	for material: ShaderMaterial in _glints:
+		material.set_shader_parameter("glint_light", light)
+
+func _glint_light() -> float:
+	var clear := minf(1.0, _shine / GLINT_LIMIT)
+	return clear * lerpf(1.0, clear * clear, _wetness)
 
 ## Every water kind cell, plus `extra` cells (cell -> {"kind", "level"}) such as a pit's bed.
 func collect(cells: Dictionary[Vector2i, String], extra: Dictionary = {}) -> void:

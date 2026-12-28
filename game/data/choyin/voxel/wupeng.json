@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.414, "haze_scale": 0.581, "wet_shine": 0.153, "water_shine": 0.245, "paving_only": true, "shelters": ["ferry"], "dust": {"sources": ["mooring_post", "rope_coil"], "color": "594235", "amount": 0.188}},
   "indoor": false,
   "camera_size": 14.8,
   "player_reveal": 1.39,
@@ -10,13 +11,13 @@
     "none": true
   },
   "light": {
-    "ambient": {"dawn": "96b7d9", "day": "97c9dd", "dusk": "ad92b1", "night": "638dbc", "midnight": "506c9b"},
-    "ambient_energy": {"dawn": 0.54, "day": 0.63, "dusk": 0.51, "night": 0.5, "midnight": 0.41},
-    "sun": {"dawn": "ffba73", "day": "ffdea4", "dusk": "ff9851", "night": "95dffe", "midnight": "75b0db"},
-    "sun_energy": {"dawn": 0.84, "day": 1.53, "dusk": 1.26, "night": 0.42, "midnight": 0.3},
+    "ambient": {"dawn": "9eb9d4", "day": "b0c8cb", "dusk": "b299b1", "night": "798fb1", "midnight": "6e7b9d"},
+    "ambient_energy": {"dawn": 0.484, "day": 0.558, "dusk": 0.458, "night": 0.462, "midnight": 0.379},
+    "sun": {"dawn": "ffbf7a", "day": "ffdea8", "dusk": "ffa15d", "night": "9acfeb", "midnight": "86b3d5"},
+    "sun_energy": {"dawn": 0.623, "day": 1.091, "dusk": 0.935, "night": 0.348, "midnight": 0.249},
     "sun_angle": {"dawn": [-32, -72], "day": [-42, -46], "dusk": [-31, 47], "night": [-43, -42], "midnight": [-54, -44]},
     "carried": {"color": "ffd9a0", "range": 4.5, "attenuation": 1.2, "day": 0, "night": 0.5},
-    "bloom": {"intensity": 1.04, "strength": 1.1, "threshold": 0.51, "bloom": 0.035}
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}
   },
   "ground": {
     "grass": {"colors": ["4e6e3a", "58783f", "628246", "6a8a4c"], "note": "the shore's grass, trodden thin by the path"},

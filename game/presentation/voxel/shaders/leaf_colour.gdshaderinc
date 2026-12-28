@@ -18,7 +18,13 @@ vec3 leaf_tint(vec3 c, int style) {
 vec3 leaf_colour(vec3 c, vec2 at) {
 	float leaf = smoothstep(0.005, 0.088, c.g - c.r) * smoothstep(0.003, 0.087, c.g - c.b);
 	vec3 result = leaf_tint(c, map_style);
-	if (district_count > 0) {
+	if (district_rect.z > 0.0) {
+		vec3 w = districts_at(at, 2.0);
+		result *= district_base(w);
+		for (int i = 0; i < 3; i++) {
+			result += w[i] * leaf_tint(c, district_styles[i]);
+		}
+	} else if (district_count > 0) {
 		result = mix(result, leaf_tint(c, district_style), district_at(at, 2.0));
 	}
 	return mix(c, result, leaf);

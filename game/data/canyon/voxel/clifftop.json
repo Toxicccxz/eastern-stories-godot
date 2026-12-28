@@ -1,14 +1,15 @@
 {
+  "finish": {"style": "rough", "wear": 0.586, "haze_scale": 0.42, "water_shine": 0.233},
   "indoor": false,
   "camera_size": 14.7,
   "detailed_people": true,
   "player_reveal": 1.45,
   "note": "碎石小路 (road.c): the barren clifftop where the 青石官道 from 雪亭镇 ends and a gravel path crosses to the half-round mound at the cliff's edge; the iron chain hangs from it down the rock face to the pass 十七、八丈 below. 荒凉的景色, 人烟稀少.",
   "light": {
-    "ambient": {"dawn": "c2a5bd", "day": "9dbce2", "dusk": "8492bd", "night": "728ccb", "midnight": "434f92"},
-    "ambient_energy": {"dawn": 0.75, "day": 0.89, "dusk": 0.94, "night": 1, "midnight": 0.54},
-    "sun": {"dawn": "ffce83", "day": "ffe7c6", "dusk": "ffb478", "night": "a7d8ff", "midnight": "91b9ee"},
-    "sun_energy": {"dawn": 1.32, "day": 1.53, "dusk": 1.33, "night": 0.96, "midnight": 0.52},
+    "ambient": {"dawn": "c0a7bc", "day": "a3b9d3", "dusk": "8a96bc", "night": "788cbb", "midnight": "586294"},
+    "ambient_energy": {"dawn": 0.614, "day": 0.711, "dusk": 0.77, "night": 0.702, "midnight": 0.379},
+    "sun": {"dawn": "fcce86", "day": "f8dfb9", "dusk": "fcb77d", "night": "a2caed", "midnight": "93b4e1"},
+    "sun_energy": {"dawn": 1.096, "day": 1.241, "dusk": 1.104, "night": 0.66, "midnight": 0.358},
     "sun_angle": {"dawn": [-19, -74], "day": [-35, -44], "dusk": [-22, 73], "night": [-42, -57], "midnight": [-64, -32]},
     "sky": {"dawn": "fab372", "day": "9dcae0", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
     "fog": {
@@ -19,8 +20,8 @@
       "height_density": 0.33
     },
     "white": 2.42,
-    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
-    "lamp_glow": 1.37,
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
+    "lamp_glow": 1.07,
     "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12}
   },
   "sunbreaks": {"rect": [-96, -150, 768, 440], "axis": [0.84, -0.5], "shade": "373963", "amount": 0.56, "flecks": 0.18},

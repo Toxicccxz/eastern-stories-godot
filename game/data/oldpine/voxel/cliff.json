@@ -1,14 +1,16 @@
 {
+  "finish": {"style": "clear", "wear": 0.126, "wet_shine": 0.155, "water_shine": 0.248, "bank_shine": 0.257, "paving_only": true},
   "indoor": false,
   "camera_size": 12.2,
   "edge": {"minimum_margin": 16, "maximum_margin": 21, "depth": 5.9, "top": "525954", "bottom": "24261f", "strata": ["3a484a", "445053", "525954"]},
   "light": {
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "sun_angle": {"dawn": [-25, -46], "day": [-56, -30], "dusk": [-24, 55], "night": [-51, -45]},
     "sky": ["8cbaba", "203e53"],
-    "ambient": ["accdc8", "7d9cc6"],
-    "ambient_energy": [0.63, 0.58],
-    "sun": ["fff1c9", "9fd7fa"],
-    "sun_energy": [0.96, 0.45],
+    "ambient": ["b1cfce", "819dc3"],
+    "ambient_energy": [0.57, 0.496],
+    "sun": ["fff1cb", "a3d3f4"],
+    "sun_energy": [0.902, 0.403],
     "fog": {"color": ["527976", "1b3145"], "density": [0.0, 0.0], "height": -3.4, "height_density": 0.045},
     "carried": {"color": "ffd585", "day": 0.0, "night": 0.44, "range": 4.52}
   },
@@ -55,7 +57,7 @@
   "props": [
     {"kind": "crack", "at": [432, 1776], "size": [21, 8], "from": 0.16, "to": 3.16, "handholds": ["34484a", "405256", "586463", "626e66", "819080"], "nest": true},
     {"kind": "rubble", "at": [486, 1891], "size": [54, 22], "count": 7, "colors": ["324748", "405453", "475b5b", "536566", "41545b", "526564", "586e6d"]},
-    {"kind": "glow", "at": [440, 1894], "height": 3.5, "range": 6.1, "day": 0.24, "night": 0.64, "color": "b8e6ff"},
+    {"wet_streak": false, "kind": "glow", "at": [440, 1894], "height": 3.5, "range": 6.1, "day": 0.185, "night": 0.493, "color": "b8e6ff"},
     {"kind": "ferns", "at": [498, 1852], "size": [31, 15], "count": 5, "scale": 1.07},
     {"kind": "ferns", "at": [352, 1880], "size": [21, 29], "count": 3, "scale": 0.78},
     {"kind": "bones", "at": [386, 1886], "size": [24, 20], "skull": false, "ribs": false, "count": 2},

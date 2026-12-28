@@ -5179,24 +5179,24 @@
   "waterfog.terrace": {
    "anchor": [
     100.0,
-    51.1
+    52.1
    ],
    "pins": {
     "door:waterfog.mountain": [
      166.0,
-     27.0
+     28.0
     ],
     "zone:waterfog.terrace_edge": [
      54.3,
-     42.8
+     43.8
     ],
     "zone:waterfog.terrace_stair": [
      149.0,
-     38.2
+     39.2
     ],
     "zone:waterfog.terrace_top": [
      96.7,
-     72.4
+     73.4
     ]
    },
    "relief": {
@@ -5231,12 +5231,12 @@
    },
    "size": [
     205,
-    157
+    158
    ]
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "0782edef6864377c6ea33c301ecc58d5b39dbd82f62f6f435b8b4777bb912933",
+ "fingerprint": "bd2b850598368200ae95a23922e48b501fad1c9ecb1cbf941922802b32f5469a",
  "frame": [
   -769.1,
   14.6,
@@ -5247,26 +5247,26 @@
  "places": "9c38a020aa095955e7296edbb85159144efa8e579fc0ea23ad2fcdef35c1f151",
  "px": 4.0,
  "regions": {
-  "canyon": "12d3fc59972058c42030aeeda733d35b9ca4c06b19b7b0f8e550dd639050682a",
-  "choyin": "4b0d3ce3242c6cb8f7bc3caaf78887dd423559433bbe349473a0a8c48051ee74",
-  "chuenyu": "8871ba0585dc853384db406a3dabd3f66fca1898c4a01e77c37495c99dd321d6",
-  "city": "d57c7f4aa199c9c4a1634fa5526afe8a84d1e3e82603eeac9d3b51833e5f6d62",
-  "cloud": "db86e97dd736a25604b7a6f20fa34669a91146c72bf0890cd7ab02ab1c55aad1",
+  "canyon": "3275770885df26c6eb8774469612eb67f187f29a62cabb69ffa4453654813ac9",
+  "choyin": "a5ccaa247b53ced283d7ee0886cc56061bbd2bcbec7856e0dd15533f211ef7e1",
+  "chuenyu": "00cc52cbff355e4427a1f45c52cdc879616299cd1bbb3da0db03a2e03c56f013",
+  "city": "02138231d1ef33efe6db7d5f8c279290aa62778cdacde6e718320f54fdd15473",
+  "cloud": "f27fc69a7180d2559785d6892e3061d134e19b183e09e294ce8eb696b8db6e44",
   "death": "60e49f46dcc15a2187f13c442518397219014869748f2d2852ef791efb2354c1",
-  "fanfang": "0e7a7aed83b6ab074031a6929c28cfc247749e1becf25a70c0564a945bf117a9",
+  "fanfang": "089a36eab4b3c74d19daf453fdc4051cd26acda1d74683337508705a7e01d41a",
   "goathill": "888a9bc24c396fe71dcb6f048eee7976c80bd39850cdf6af3857489bf694a241",
-  "green": "4a6f3cfdc36b7de027b164e0635e13b14982a6a818ed387b924e097ff7f7b491",
+  "green": "1b882eaf7c15ef5c3fb2a487c1f5cd498ea5da3b62554d8b08ec306e6c7b2bdc",
   "guanbei": "284b0d67ec2cb59d987915f3715d084176d8f455ac96d86772ecb3d20614a24c",
   "imperial": "027b24fdb19e784ef19ab6aefe159a7ce9e9e9947a10e6e1b0a1ba44f6f4282e",
   "lancheng": "edb284a4b3fcc7cc67f87760534e8c2e8c33184298b0ebfca2481545a1f33dc4",
   "latemoon": "d90593c7a3ae88161ae48820df96623ccc9c03bbea7a40f6327a4c1a1af583d1",
   "niling": "9f0cb67f3cf75ab0364529c7ecf4ec3bb89f5b71f67bc875cddd4fc5086d159a",
-  "oldpine": "7fcb6c106553c5ede4a7c4d935b17461bf6621a65c0e5fba17581f2ca8e08cb7",
-  "sanyen": "16aa81518c31437bd2a46297456b07cb85188dca4394405e43ca4d294e6f8ed6",
+  "oldpine": "54486d514641c35f159f7f378b5fcfc31c0ab17cb12cfde7ad311d8b9a0280b6",
+  "sanyen": "dc8f4f04dfc65aa0de365726847e4c82d47cdaa925e7ef74f5466488e6e27233",
   "snow": "1b0818842b17c67bf4b11393d43f0cae226207bc09c3d98a2579a8b048dd2a37",
   "temple": "4ca21a5b85263ef3b8a728b5cf25c2b4a2c1b36411a6fd25e2a32e9a55a2d4f0",
-  "village": "3443a477f62c5e3c3a5f9ed1976f92c8cc5049796641fd881de83e8c9c20050f",
-  "waterfog": "7b79861be1eaa58dca9953fe25b063920c28b8e26e48eb99d1417e408aa7dff8"
+  "village": "c624b14317135ddc922a9f42f9dcf810f5b3030fe63e50a53d4f04eaf635e44e",
+  "waterfog": "087c1a5232e717f095f911cbae3fff2fc0d203c6b0beea866210c6d6204c42aa"
  },
  "roads": [
   {

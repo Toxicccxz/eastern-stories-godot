@@ -126,6 +126,13 @@ func _check_own_colours() -> void:
 ## The city: its walls and gates, the axis, the roofs, the widths the voxel view needs, walked.
 func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var wet := view.geometry.wet.material
+	var mask := (wet.get_shader_parameter("paved") as Texture2D).get_image()
+	var bounds: Vector4 = wet.get_shader_parameter("paved_rect")
+	var yard := MapPlaces.zone_rect(map, &"city.jiaowu").get_center() / VoxelMapGeometry.UNIT
+	var uv := (yard - Vector2(bounds.x, bounds.y)) * Vector2(bounds.z, bounds.w)
+	var soil := mask.get_pixelv(Vector2i(uv * Vector2(mask.get_size())))
+	_check(soil.r < 0.01 and soil.g > 0.99, "rain reaches the drill ground without turning the packed soil into a mirror")
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["city_wall", "gate_tower", "compound_wall", "altar_terrace", "stone_lion", "weapon_rack", "stall", "lantern_string", "lantern_post", "pagoda",
 			"temple_bell", "incense_burner", "flagpole", "stone_lantern", "training_post", "tethered_horse", "notices", "far_peak", "camellia_bed", "rubble", "reeds"]:

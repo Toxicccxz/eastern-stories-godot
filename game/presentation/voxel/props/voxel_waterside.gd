@@ -12,6 +12,7 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var water: VoxelWater
+var bank_shine: float = 1.0
 var data: Dictionary
 ## Unpaired bows and posts in the same batch, in either order. Keep the
 ## floating hull until we can run a line to a fixed point on shore.
@@ -228,6 +229,9 @@ func _jetty(w: float, d: float) -> void:
 	var span: float = w if along_z else d
 	var count: int = ceili(length/0.27)
 	var wear: float = float(data.get("wear",0.0))
+	if wear > 0.0:
+		s.temper_patch("485339:gloss", bank_shine)
+		s.temper_patch("60432c:gloss", bank_shine)
 	var grain: RandomNumberGenerator = Shapes.spot_rng(root.position,149) if wear>0.0 else null
 	for i: int in count:
 		var t: float = -length/2+0.135+i*length/count

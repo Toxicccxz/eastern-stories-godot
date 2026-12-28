@@ -258,6 +258,44 @@ func _check_town(map: WorldMapController) -> void:
 	_check(view.lighting.lamps.size() >= 20, "lanterns along the streets for the night")
 	_check_facades(view.layout, _looks(map))
 	_check_facade_view(view)
+	_check_street_finishes(map, view)
+
+
+func _check_street_finishes(map: WorldMapController, view: WorldVoxelView) -> void:
+	var finish := view.geometry.finish
+	_check(finish != null and finish.district_map != null and view._tone != null, "乔阴: distinct streets on one map")
+	if finish == null or finish.district_map == null or view._tone == null:
+		return
+	var field := finish.district_map.get_image()
+	var area := finish.district_rect
+	_check(field.has_mipmaps(), "the air can use a wider transition than the stone")
+	var surfaces: Array[ShaderMaterial] = [view.geometry.wet.material, view._tone._paint]
+	for surface: ShaderMaterial in surfaces:
+		_check(surface.get_shader_parameter("district_map") == finish.district_map
+			and surface.get_shader_parameter("district_rect") == area, "pavement and air agree on the location of every district")
+	var expected := {&"choyin.tree_tomb": "ash", &"choyin.taolin": "rural", &"choyin.court1": "clear",
+		&"choyin.s_gate": "clear", &"choyin.n_street1": "warm"}
+	var previous := Vector2.INF
+	for id: StringName in [&"choyin.bridge1", &"choyin.bridge2", &"choyin.bridge3", &"choyin.bridge4", &"choyin.bridge5"]:
+		expected[id] = "clear"
+		var centre := MapPlaces.zone_rect(map, id).get_center()
+		if previous.is_finite():
+			_check(_street_style(finish, field, previous.lerp(centre, 0.5)) == "clear", "no warm seam at a bend in the bridge")
+		previous = centre
+	for id: StringName in expected:
+		_check(_street_style(finish, field, MapPlaces.zone_rect(map, id).get_center()) == expected[id], "the finish of %s" % id)
+
+
+func _street_style(finish: VoxelMapFinish, field: Image, point: Vector2) -> String:
+	var rect := finish.district_rect
+	var uv := (point / VoxelMapGeometry.UNIT - Vector2(rect.x, rect.y)) * Vector2(rect.z, rect.w)
+	var style := finish.style
+	if Rect2(Vector2.ZERO, Vector2.ONE).has_point(uv):
+		var sample := field.get_pixelv(Vector2i(uv * Vector2(field.get_size())))
+		for i: int in 3:
+			if sample[i] > 0.99:
+				style = finish.district_styles[i]
+	return VoxelMapFinish.STYLES[style]
 
 
 ## Check rendered rails against the walkable surface, including the two

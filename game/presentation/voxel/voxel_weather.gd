@@ -94,20 +94,50 @@ static func courts(map: WorldMapController, config: Dictionary) -> Array[Rect2]:
 
 ## A cut-away pavilion or cloth awning still shelters its paving. Read the
 ## same footprint and eaves as the prop, in world units, before any cutaway.
-static func roof_boxes(props: Array, kinds: Array) -> Array[AABB]:
+static func roof_boxes(props: Array, kinds: Array, furnishings: Node = null) -> Array[AABB]:
 	var boxes: Array[AABB] = []
+	var roofs: Array[Dictionary] = []
 	for prop: Dictionary in props:
-		if not prop.get("kind", "") in kinds:
+		if prop.get("kind", "") in kinds:
+			roofs.append(prop)
+	if furnishings != null:
+		for piece: Node2D in furnishings.get_children():
+			var look: Dictionary = piece.get_meta("look", {})
+			if look.get("kind", "") in kinds:
+				roofs.append(VoxelMapGeometry.furnishing(piece))
+	for prop: Dictionary in roofs:
+		if prop.has("present") or prop.has("until") or prop.has("damage") or prop.get("ruined", false):
 			continue
 		var at: Array = prop["at"]
 		var size: Array = prop["size"]
 		var centre := VoxelMapGeometry.point(Vector2(at[0], at[1]))
 		var span := Vector2(size[0], size[1]) / VoxelMapGeometry.UNIT
+		var top := float(prop.get("elevation", 0.0))
+		match String(prop["kind"]):
+			"lean_to":
+				span.x += 0.3
+				top += float(prop.get("height", 1.9))
+			"pavilion":
+				if prop.get("swept", false):
+					span = Vector2.ONE * (maxf(span.x, span.y) + 0.34)
+				else:
+					span += Vector2.ONE * 0.8
+				top += 0.3 + float(prop.get("height", 2.6))
+			"ferry":
+				# Only the fixed bamboo arch over the middle, never the bow or stern.
+				if not prop.get("bent_bamboo", false) or prop.get("burnt", false) or prop.has("rig"):
+					continue
+				span *= Vector2(0.36, 0.84) if span.x > span.y else Vector2(0.84, 0.36)
+				top += float(prop.get("float", -0.12)) + 1.42
+			_:
+				# The swept single-point canopy is square even on a narrower plinth.
+				if prop.get("swept", false) and maxf(span.x, span.y) < 2.0 * minf(span.x, span.y):
+					span = Vector2.ONE * maxf(span.x, span.y)
+				span += Vector2.ONE * float(prop.get("overhang", 0.0))
 		if int(prop.get("rotation", 0)) % 180 != 0:
 			span = Vector2(span.y, span.x)
-		span += Vector2.ONE * float(prop.get("overhang", 0.0))
 		var corner := centre - Vector3(span.x * 0.5, 1.0, span.y * 0.5)
-		boxes.append(AABB(corner, Vector3(span.x, float(prop["elevation"]) + 1.0, span.y)))
+		boxes.append(AABB(corner, Vector3(span.x, top + 1.0, span.y)))
 	return boxes
 
 

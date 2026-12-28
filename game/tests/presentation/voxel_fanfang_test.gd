@@ -162,6 +162,13 @@ func _check_surf(view: WorldVoxelView) -> void:
 ## The port: the quay, the jetties and the boats, the derrick and the tax table, the lean-to.
 func _check_port(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var wet := view.geometry.wet
+	_check(view.geometry.rain_shelters.size() == 1 and wet.paving_only, "only the lean-to shelters the dock from rain")
+	_check(view.geometry.water._shine < 0.3 and view.geometry.ground.bank_shine < 0.3,
+		"foam stays bright without turning the sea or the shingle into a mirror")
+	for key: String in ["485339:gloss", "60432c:gloss"]:
+		var wood := view.geometry.shapes.materials.get(key) as StandardMaterial3D
+		_check(wood != null and wood.roughness > 0.5 and wood.metallic < 0.1, "damp timber on the jetty stays matte")
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["jetty", "ferry", "skiff", "mooring_post", "lean_to", "fishing_net", "derrick", "cargo", "steelyard", "cauldron", "hanging_lantern", "torch", "far_peak"]:
 		_check(kind in kinds, "the port has its %s" % kind)

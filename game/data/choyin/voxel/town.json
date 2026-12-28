@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.417, "haze_scale": 0.677, "wet_shine": 0.191, "water_shine": 0.239, "paving_only": true, "shelters": ["pavilion_roof"], "districts": [{"style": "ash", "zones": ["choyin.tree_tomb"], "wear": 0.552}, {"style": "clear", "zones": ["choyin.court1", "choyin.s_gate", "choyin.bridge1", "choyin.bridge2", "choyin.bridge3", "choyin.bridge4", "choyin.bridge5"], "wear": 0.048}, {"style": "rural", "zones": ["choyin.taolin"], "wear": 0.308}], "dust": {"sources": ["cart", "sacks", "firewood"], "color": "765742", "amount": 0.187}},
   "indoor": false,
   "cutaway_rooms": true,
   "camera_size": 19.8,
@@ -17,20 +18,20 @@
   "note": "乔阴县城 (d/choyin): grey brick and grey tiles, 青石 flags, willows at the lake, vermilion on the gates and the bridge. The 福林大街 from the stone arch of the 北门 (two stone lions, the yellow road west, the pines north) past 老姚布庄 and the three-storey tavern to the ring of flagstones round the 树王坟 (the great stump and its hole, the little brick shrine, steps on four sides, the stele); the 西大街 to the standing lion and the shut 西门, the 东大街 to the 东门's arch and iron lion; the market, 福林楼 three storeys high, the square with its great well and the vendors, 翠柳湖 ringed with willows and the zigzag bridge over its lilies to the 曼雩台's pillars; the 承安街's shops, the 县府衙门's gate, drum and lions, the rebuilt 南门, the 火龙将军庙 with its terrace over the road, the lake road, the peach woods. Old and used: flags worn and cracked, plaster stained, lanterns faded.",
   "edge": {"minimum_margin": 48, "maximum_margin": 112, "depth": 2.4, "top": "4e5a3c", "bottom": "3a3a2e", "strata": ["6a5a44", "74634a", "5e5040"]},
   "light": {
-    "ambient": {"dawn": "9baae4", "day": "aed0e9", "dusk": "ba95bc", "night": "688ac6", "midnight": "677ac5"},
-    "ambient_energy": {"dawn": 0.54, "day": 0.78, "dusk": 0.51, "night": 0.57, "midnight": 0.41},
-    "sun": {"dawn": "ffbf79", "day": "ffe3ad", "dusk": "ff9c57", "night": "9de1f2", "midnight": "84bbdd"},
-    "sun_energy": {"dawn": 0.92, "day": 1.46, "dusk": 1.33, "night": 0.44, "midnight": 0.27},
+    "ambient": {"dawn": "a3aedd", "day": "bdccd4", "dusk": "be9bba", "night": "7b8db8", "midnight": "7a83b7"},
+    "ambient_energy": {"dawn": 0.451, "day": 0.637, "dusk": 0.426, "night": 0.473, "midnight": 0.34},
+    "sun": {"dawn": "ffc380", "day": "ffe2ad", "dusk": "ffa562", "night": "9ed1e4", "midnight": "8fbad7"},
+    "sun_energy": {"dawn": 0.732, "day": 1.128, "dusk": 1.058, "night": 0.368, "midnight": 0.226},
     "sun_angle": {"dawn": [-32, -72], "day": [-42, -49], "dusk": [-31, 47], "night": [-43, -42], "midnight": [-54, -44]},
     "carried": {"color": "ffe7bb", "range": 5.4, "attenuation": 1.26, "day": 0, "night": 0.64},
-    "bloom": {"intensity": 1.04, "strength": 1.1, "threshold": 0.51, "bloom": 0.035},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "areas": [
-      {"rect": [1670, 2160, 2800, 2870], "fade": 190, "ambient": {"dawn": "8abece", "day": "8fd6e0", "dusk": "8992b3", "night": "538cb7", "midnight": "4981ad"}, "sun": {"dawn": "ffbc71", "day": "fff0c9", "dusk": "ffaa61", "night": "93ddff", "midnight": "93bded"}, "bloom": {"day": 0.62, "intensity": 1.18, "strength": 1.16, "threshold": 0.41, "bloom": 0.053}, "sun_energy": {"dawn": 0.92, "day": 1.47, "dusk": 1.33, "night": 0.44, "midnight": 0.27}},
-      {"rect": [1270, 1460, 2000, 2200], "fade": 295, "bloom": {"day": 0.88, "intensity": 1.18, "strength": 1.16, "threshold": 0.41, "bloom": 0.053}, "sun_angle": {"dawn": [-36, -74], "day": [-43, -45], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]}, "ambient": {"dawn": "a1bbdb", "day": "a6c6f0", "dusk": "bf9ec2", "night": "788cdb", "midnight": "687dc4"}, "ambient_energy": {"dawn": 0.56, "day": 0.77, "dusk": 0.49, "night": 0.57, "midnight": 0.37}, "sun": {"dawn": "ffbf90", "day": "ffe1ad", "dusk": "ff9146", "night": "a3bafa", "midnight": "8fa8ed"}, "sun_energy": {"dawn": 0.72, "day": 1.62, "dusk": 1.04, "night": 0.36, "midnight": 0.27}},
-      {"rect": [2800, 2000, 4352, 2880], "fade": 200, "ambient": {"day": "c8b0dc", "dawn": "daa8c0", "dusk": "d997a5", "night": "9d84cb", "midnight": "796bbc"}, "sun": {"day": "fff1ce", "dawn": "ffc694", "dusk": "ff9e63", "night": "96cffa", "midnight": "85abee"}, "sun_energy": {"dawn": 0.96, "day": 1.7, "dusk": 1.36, "night": 0.61, "midnight": 0.46}}
+      {"rect": [1670, 2160, 2800, 2870], "fade": 190, "ambient": {"dawn": "94bfca", "day": "a4d1d2", "dusk": "9399b3", "night": "688db0", "midnight": "6186a9"}, "sun": {"dawn": "ffc179", "day": "ffebc1", "dusk": "ffb16b", "night": "97d2f0", "midnight": "97bbe4"}, "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}, "sun_energy": {"dawn": 0.732, "day": 1.136, "dusk": 1.058, "night": 0.368, "midnight": 0.226}},
+      {"rect": [1270, 1460, 2000, 2200], "fade": 295, "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}, "sun_angle": {"dawn": [-36, -74], "day": [-43, -45], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]}, "ambient": {"dawn": "a8bcd5", "day": "b4c6dd", "dusk": "c2a3c0", "night": "828dca", "midnight": "7783ba"}, "ambient_energy": {"dawn": 0.468, "day": 0.629, "dusk": 0.409, "night": 0.473, "midnight": 0.307}, "sun": {"dawn": "ffc394", "day": "ffe0ad", "dusk": "ff9b53", "night": "a2b9ed", "midnight": "94ace4"}, "sun_energy": {"dawn": 0.573, "day": 1.252, "dusk": 0.827, "night": 0.301, "midnight": 0.226}},
+      {"rect": [2800, 2000, 4352, 2880], "fade": 200, "ambient": {"day": "ccb6cf", "dawn": "d9acbe", "dusk": "d99da6", "night": "9c88bf", "midnight": "8376b4"}, "sun": {"day": "ffecc4", "dawn": "ffc997", "dusk": "ffa66d", "night": "99c8ed", "midnight": "8daee4"}, "sun_energy": {"dawn": 0.764, "day": 1.313, "dusk": 1.082, "night": 0.51, "midnight": 0.385}}
     ],
-    "lamp_glow": 1.44,
-    "window_glow": 1.38
+    "lamp_glow": 1.07,
+    "window_glow": 1.085
   },
   "reshape": [
     {"rect": [448, 1472, 768, 1792], "from": ["wall"], "to": "floor_yard", "note": "县府衙门 behind its wall: its court and halls drawn below"},
@@ -287,7 +288,7 @@
     {"kind": "trail", "at": [4032, 2336], "points": [[4032, 2336], [4032, 2784]], "color": "9a8a62", "note": "taolin.c: 阡陌纵横 — the paths through the grove"},
     {"kind": "trail", "at": [3808, 2560], "points": [[3808, 2560], [4256, 2560]], "color": "9a8a62"},
     {"kind": "trail", "at": [3816, 2344], "points": [[3816, 2344], [4032, 2560], [4248, 2776]], "color": "9a8a62"},
-    {"kind": "glow", "at": [4032, 2620], "size": [16, 16], "color": "ffdda7", "day": 2.35, "night": 1.85, "range": 6.5, "height": 2.9, "note": "Light falls through the clearing onto the peach and the tied note."},
+    {"kind": "glow", "at": [4032, 2620], "size": [16, 16], "color": "ffdda7", "day": 1.725, "night": 1.358, "range": 6.5, "height": 2.9, "note": "Light falls through the clearing onto the peach and the tied note."},
     {"kind": "lantern_string", "at": [800, 2072], "points": [[800, 2072, 3.4], [1312, 2072, 3.4]], "silk": true, "sag": 0.27, "spacing": 1.68, "paper": "da4826", "night": 4.1, "reach": 5.25},
     {"kind": "lantern", "at": [952, 2056], "size": [16, 16]},
     {"kind": "lantern", "at": [1112, 2056], "size": [16, 16]},
@@ -331,9 +332,9 @@
     {"kind": "trail", "at": [1440, 2688], "points": [[1440, 2688], [1470, 2800], [1520, 2900]], "color": "a8885a", "note": "sw_road1.c: 往南是一条小路继续沿著湖岸 (no room)"},
     {"kind": "bank_stones", "at": [1570, 2600], "points": [[1570, 2448], [1570, 2688]], "height": 0.5, "note": "the shore beside the lake road"},
     {"kind": "reeds", "at": [1600, 2560], "size": [40, 240], "count": 10, "height": 1, "colors": ["6f8a44", "7f9a50", "8faa5a"], "elevation": -0.1},
-    {"kind": "glow", "at": [1696, 1344], "size": [16, 16], "color": "a8c0e8", "day": 0, "night": 0.8, "range": 9, "height": 5, "note": "moonlight on the 树王坟"},
-    {"kind": "glow", "at": [2200, 2500], "size": [16, 16], "color": "a8c0e8", "day": 0, "night": 1, "range": 10, "height": 5, "note": "moonlight on the lake"},
-    {"kind": "glow", "at": [1600, 2240], "size": [16, 16], "color": "ffd9a0", "day": 0, "night": 0.6, "range": 7, "height": 4},
+    {"wet_streak": false, "kind": "glow", "at": [1696, 1344], "size": [16, 16], "color": "a8c0e8", "day": 0, "night": 0.587, "range": 9, "height": 5, "note": "moonlight on the 树王坟"},
+    {"wet_streak": false, "kind": "glow", "at": [2200, 2500], "size": [16, 16], "color": "a8c0e8", "day": 0, "night": 0.734, "range": 10, "height": 5, "note": "moonlight on the lake"},
+    {"wet_streak": false, "kind": "glow", "at": [1600, 2240], "size": [16, 16], "color": "ffd9a0", "day": 0, "night": 0.44, "range": 7, "height": 4},
     {"kind": "crocks", "at": [1587, 466], "size": [24, 24], "note": "n_street1.c: 街上卖的也多半是一些日用品 — jars set out at the sundries shop's door, baskets at the tavern's"},
     {"kind": "baskets", "at": [1831, 564], "size": [26, 23]},
     {"kind": "clutter", "at": [1528, 549], "size": [24, 24], "rotation": 90, "items": ["basket", "bucket"]},

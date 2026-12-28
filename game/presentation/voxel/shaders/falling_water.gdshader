@@ -7,6 +7,8 @@ uniform vec4 water : source_color = vec4(0.82, 0.9, 0.93, 1.0);
 uniform vec4 shade : source_color = vec4(0.55, 0.68, 0.74, 1.0);
 uniform float speed = 3.0;
 uniform float opacity = 0.92;
+uniform float water_shine = 1.0;
+uniform float glint_light = 1.0;
 varying vec3 world;
 
 void vertex() {
@@ -22,5 +24,6 @@ void fragment() {
 	EMISSION = water.rgb * 0.12;
 	float edge = min(UV.x, 1.0 - UV.x) * 2.0;
 	ALPHA = opacity * mix(0.55, 1.0, smoothstep(0.0, 0.35, edge)) * (0.75 + bright * 0.25);
-	ROUGHNESS = 0.2;
+	ROUGHNESS = mix(0.68, 0.2, water_shine);
+	SPECULAR = 0.5 * water_shine * glint_light;
 }

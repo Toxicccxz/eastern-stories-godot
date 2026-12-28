@@ -6,6 +6,8 @@ render_mode cull_disabled, blend_mix, depth_draw_never;
 uniform vec4 water : source_color;
 uniform vec4 shade : source_color;
 uniform vec4 backlight : source_color = vec4(0.0);
+uniform float water_shine = 1.0;
+uniform float glint_light = 1.0;
 uniform float opacity = 0.92;
 uniform float speed = 3.0;
 uniform float drop;
@@ -70,7 +72,8 @@ void fragment() {
 	vec2 gap = vec2((sheet.x + 0.10 - 0.15 * wave) * 2.5, (remaining + above_pool - 1.45) * 0.83);
 	float lamp = max(0.0, 1.0 - dot(gap, gap)) * (1.0 - froth);
 	ALBEDO = mix(shade.rgb * vec3(0.46, 0.69, 0.73), water.rgb, 0.15 + 0.85 * froth);
-	EMISSION = water.rgb * (0.04 + froth * 0.16) + backlight.rgb * (2.4 * lamp);
-	ROUGHNESS = 0.34;
+	EMISSION = water.rgb * (0.04 + froth * 0.16) + backlight.rgb * (2.4 * lamp * water_shine);
+	ROUGHNESS = mix(0.71, 0.34, water_shine);
+	SPECULAR = 0.5 * water_shine * glint_light;
 	ALPHA = opacity * cover * (0.42 + 0.58 * froth);
 }

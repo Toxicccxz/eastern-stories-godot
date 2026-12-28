@@ -16,6 +16,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_bed(pond)
 	_test_fish(pond)
 	_test_water_finish()
+	_test_rain_on_water()
 	await _test_stream_seam(pond["holder"])
 	(pond["holder"] as Node).queue_free()
 	_test_remains(tree)
@@ -35,6 +36,37 @@ func _test_water_finish() -> void:
 	_check(stream.shader == VoxelWater.SHADER and is_equal_approx(float(stream.get_shader_parameter("water_shine")), 0.535)
 		and is_equal_approx(float(stream.get_shader_parameter("rapids")), 0.21)
 		and is_equal_approx(float(stream.get_shader_parameter("caustics")), 0.8), "the current and the net of light on the stream bed stay intact")
+
+
+func _test_rain_on_water() -> void:
+	var water := VoxelWater.new({"kinds": {
+		"water": {"sparkle": 0.49, "moon": [96, 32, 64]},
+		"deep_water": {"sparkle": 1.26, "surf": 0.91},
+		"shallow_water": {"rapids": 0.9, "speed": 0.6},
+	}}, 0.24)
+	var pool := water._material(water.look_at(Vector2i.ZERO, "water"))
+	var sea := water._material(water.look_at(Vector2i.ZERO, "deep_water"))
+	var stream := water._material(water.look_at(Vector2i.ZERO, "shallow_water"))
+	var falls := ShaderMaterial.new()
+	falls.shader = preload("res://presentation/voxel/shaders/cascade.gdshader")
+	water.bind_shine(falls)
+	var clear: float = pool.get_shader_parameter("glint_light")
+	water.set_weather(1.0)
+	var rain: float = pool.get_shader_parameter("glint_light")
+	water.set_weather(0.5)
+	var drying: float = pool.get_shader_parameter("glint_light")
+	_check(0.0 < rain and rain < drying and drying < clear and clear < 1.0,
+		"dull reflections recover gradually as the banks dry")
+	for surface: ShaderMaterial in [pool, sea, stream, falls]:
+		_check(is_equal_approx(float(surface.get_shader_parameter("glint_light")), drying),
+			"pool, surf, stream and falls see the same clearing sky")
+	_check(pool.get_shader_parameter("moon") == Vector3(3, 1, 2)
+		and is_equal_approx(float(sea.get_shader_parameter("surf")), 0.91)
+		and is_equal_approx(float(stream.get_shader_parameter("rapids")), 0.9),
+		"the moon, breaking waves and current keep their shapes")
+	water.set_weather(0.0)
+	_check(is_equal_approx(float(stream.get_shader_parameter("glint_light")), clear),
+		"clear weather restores the original highlight level")
 
 
 ## Two cells in different chunks share a bank corner. A rock further along

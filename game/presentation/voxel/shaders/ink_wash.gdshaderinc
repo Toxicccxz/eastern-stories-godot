@@ -28,21 +28,12 @@ float grey(vec3 c) {
 	return dot(c, vec3(.26, .63, .11));
 }
 
-void fragment() {
-	vec2 uv = SCREEN_UV;
-	float local = district_at(ground_origin + ground_x * uv.x + ground_y * uv.y, 3.2);
-	// A clear courtyard only needs the wash inside its working rooms or drill yard.
-	// Fade the complete result, including the paper and the air, just once.
-	if (map_style == CLEAR && local <= 0.) {
-		discard;
+vec3 wash(vec3 c, vec2 uv, vec2 pixel, vec2 s, int wash_style, float rough) {
+	if (wash_style == CLEAR) {
+		return c;
 	}
-	int wash_style = map_style == CLEAR ? district_style : map_style;
-	float clear = map_style == CLEAR ? 1. - local : (district_style == CLEAR ? local : 0.);
-	float rough = wash_style == ROUGH ? 1. : (district_style == ROUGH ? local : 0.);
 	float rural = wash_style == RURAL ? 1. - rough : 0.;
 	bool ash = wash_style == ASH;
-	vec2 s = floor(FRAGCOORD.xy);
-	vec3 c = texture(page, uv).rgb;
 	float v = grey(c);
 	float noise = (grain(s) - .5) * grain_weight;
 #ifdef WASH_DETAIL
@@ -114,8 +105,8 @@ void fragment() {
 	}
 	vec3 ink = mono + (c - vec3(v)) * pigment + tint;
 #ifdef WASH_DETAIL
-	vec2 x = vec2(SCREEN_PIXEL_SIZE.x, 0.);
-	vec2 y = vec2(0., SCREEN_PIXEL_SIZE.y);
+	vec2 x = vec2(pixel.x, 0.);
+	vec2 y = vec2(0., pixel.y);
 	float high = max(max(grey(texture(page, uv + x).rgb), grey(texture(page, uv - x).rgb)),
 		max(grey(texture(page, uv + y).rgb), grey(texture(page, uv - y).rgb)));
 	ink = mix(ink, black, smoothstep(.062, .48, high - v) * outline);
@@ -145,5 +136,39 @@ void fragment() {
 	}
 	ink *= 1. - edge * smoothstep(.33,.73,length((uv - .5) * vec2(.95,1.)));
 	ink += dot(stock, grain_rgb) * (1. - .32 * night);
-	COLOR = vec4(mix(ink, c, clear), 1.);
+	return ink;
+}
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec2 at = ground_origin + ground_x * uv.x + ground_y * uv.y;
+	vec2 s = floor(FRAGCOORD.xy);
+	vec3 c = texture(page, uv).rgb;
+	if (district_rect.z > 0.) {
+		// A wider transition for the air than for wear on the ground. Only
+		// at a boundary does more than one style contribute to the same pixel.
+		vec3 w = districts_at(at, 2.6);
+		// Keep the centre of a narrow gate or bridge clear of paper even
+		// when the coarser air mask spans a few cells of the next street.
+		vec4 shares = smoothstep(vec4(0.11), vec4(0.89), vec4(w, district_base(w)));
+		shares /= dot(shares, vec4(1.0));
+		vec3 result = vec3(0.);
+		for (int i = 0; i < 4; i++) {
+			float weight = shares[i];
+			if (weight > 0.) {
+				int style = ivec4(district_styles, map_style)[i];
+				result += weight * wash(c, uv, SCREEN_PIXEL_SIZE, s, style, style == ROUGH ? 1. : 0.);
+			}
+		}
+		COLOR = vec4(result, 1.);
+	} else {
+		float local = district_at(at, 3.2);
+		if (map_style == CLEAR && local <= 0.) {
+			discard;
+		}
+		int style = map_style == CLEAR ? district_style : map_style;
+		float clear = map_style == CLEAR ? 1. - local : (district_style == CLEAR ? local : 0.);
+		float rough = style == ROUGH ? 1. : (district_style == ROUGH ? local : 0.);
+		COLOR = vec4(mix(wash(c, uv, SCREEN_PIXEL_SIZE, s, style, rough), c, clear), 1.);
+	}
 }

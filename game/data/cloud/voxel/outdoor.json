@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.427, "haze_scale": 0.621, "wet_shine": 0.187, "water_shine": 0.249, "paving_only": true, "shelters": ["pavilion", "ferry"], "districts": [{"style": "rural", "zones": ["cloud.dragonhill.nhillfoot", "cloud.dragonhill.shillfoot", "cloud.eroad4"], "wear": 0.358}, {"style": "rough", "zones": ["cloud.dukou"], "wear": 0.618}, {"style": "clear", "zones": ["cloud.park"], "wear": 0.038}], "dust": {"sources": ["cargo", "coach"], "color": "785841", "amount": 0.168}},
   "indoor": false,
   "camera_size": 18.6,
   "detailed_people": true,
@@ -14,19 +15,19 @@
     "strata": ["6a5a44", "74634a", "5e5040"]
   },
   "light": {
-    "ambient": {"dawn": "9baae4", "day": "a9c5eb", "dusk": "ba95bc", "night": "798fdb", "midnight": "677ac5"},
-    "ambient_energy": {"dawn": 0.54, "day": 0.63, "dusk": 0.51, "night": 0.5, "midnight": 0.41},
-    "sun": {"dawn": "ffbf79", "day": "ffe8bb", "dusk": "ff934b", "night": "9de1f2", "midnight": "84bbdd"},
-    "sun_energy": {"dawn": 0.92, "day": 1.52, "dusk": 1.33, "night": 0.44, "midnight": 0.27},
+    "ambient": {"dawn": "a3aedd", "day": "b9c5d7", "dusk": "be9bba", "night": "8590c7", "midnight": "7982b8"},
+    "ambient_energy": {"dawn": 0.512, "day": 0.594, "dusk": 0.484, "night": 0.471, "midnight": 0.386},
+    "sun": {"dawn": "ffc380", "day": "ffe5b6", "dusk": "ff9d58", "night": "9ed2e5", "midnight": "8ebad7"},
+    "sun_energy": {"dawn": 0.709, "day": 1.132, "dusk": 1.024, "night": 0.372, "midnight": 0.228},
     "sun_angle": {"dawn": [-32, -72], "day": [-46, -53], "dusk": [-31, 47], "night": [-43, -42], "midnight": [-54, -44]},
     "carried": {"color": "ffe7bb", "range": 5.4, "attenuation": 1.26, "day": 0, "night": 0.64},
-    "bloom": {"intensity": 1.04, "strength": 1.1, "threshold": 0.51, "bloom": 0.035},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "areas": [
-      {"rect": [832, 3016, 2856, 3904], "fade": 280, "ambient": {"dawn": "8abece", "day": "a8d4eb", "dusk": "8992b3", "night": "538cb7", "midnight": "4981ad"}, "sun": {"dawn": "ffbc71", "day": "fff0c9", "dusk": "ffaa61", "night": "93ddff", "midnight": "93bded"}, "bloom": {"day": 0.62, "intensity": 1.18, "strength": 1.16, "threshold": 0.41, "bloom": 0.053}, "sun_energy": {"dawn": 0.92, "day": 1.47, "dusk": 1.33, "night": 0.44, "midnight": 0.27}},
-      {"rect": [812, 1216, 2056, 2156], "fade": 295, "bloom": {"day": 0.88, "intensity": 1.18, "strength": 1.16, "threshold": 0.41, "bloom": 0.053}, "sun_angle": {"dawn": [-36, -74], "day": [-43, -45], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]}, "ambient": {"dawn": "a1bbdb", "day": "a6c6f0", "dusk": "bf9ec2", "night": "788cdb", "midnight": "687dc4"}, "ambient_energy": {"dawn": 0.56, "day": 0.65, "dusk": 0.49, "night": 0.48, "midnight": 0.37}, "sun": {"dawn": "ffbf90", "day": "ffdda8", "dusk": "ff9146", "night": "a3bafa", "midnight": "8fa8ed"}, "sun_energy": {"dawn": 0.72, "day": 1.6, "dusk": 1.04, "night": 0.36, "midnight": 0.27}}
+      {"rect": [832, 3016, 2856, 3904], "fade": 280, "ambient": {"dawn": "94bfca", "day": "b4d0db", "dusk": "9399b3", "night": "668db1", "midnight": "5f85a9"}, "sun": {"dawn": "ffc179", "day": "ffebc1", "dusk": "ffb16b", "night": "97d3f2", "midnight": "97bbe4"}, "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}, "sun_energy": {"dawn": 0.709, "day": 1.095, "dusk": 1.024, "night": 0.372, "midnight": 0.228}},
+      {"rect": [812, 1216, 2056, 2156], "fade": 295, "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}, "sun_angle": {"dawn": [-36, -74], "day": [-43, -45], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]}, "ambient": {"dawn": "a8bcd5", "day": "b3c6df", "dusk": "c2a3c0", "night": "818dcb", "midnight": "7682ba"}, "ambient_energy": {"dawn": 0.531, "day": 0.613, "dusk": 0.465, "night": 0.452, "midnight": 0.349}, "sun": {"dawn": "ffc394", "day": "ffdea9", "dusk": "ff9b53", "night": "a2b9ee", "midnight": "94ace4"}, "sun_energy": {"dawn": 0.555, "day": 1.192, "dusk": 0.801, "night": 0.304, "midnight": 0.228}}
     ],
-    "lamp_glow": 1.44,
-    "window_glow": 1.38
+    "lamp_glow": 1.07,
+    "window_glow": 1.085
   },
   "cliffs": {
     "kinds": ["cliff"],

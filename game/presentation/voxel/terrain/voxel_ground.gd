@@ -16,6 +16,8 @@ const PavingRing = preload("res://presentation/voxel/terrain/voxel_paving_ring.g
 var _ring: PavingRing
 var footprints: Array[Rect2] = []
 var weather: Array = []
+## Specular response of the existing damp seams in loose rock and shingle.
+var bank_shine: float = 1.0
 ## Map colours for shoulders and chips (layout `ground_tints`); defaults are the town's.
 var tints: Dictionary = {}
 ## Ground kinds drawn as loose scree (layout `ground`): no paved shoulders or curbs.
@@ -823,11 +825,8 @@ func puddles(shine: float = 1.0) -> void:
 		var water: bool = patch.get("water",false)
 		var clay := Color(String(tints.get("mud","796b58")))
 		var tones: Array[String] = [clay.lightened(0.14).to_html(false),clay.lightened(0.07).to_html(false),clay.darkened(0.04).to_html(false),"617579:gloss"]
-		if water and shine < 1.0:
-			var surface := shapes.material(tones[3])
-			surface.roughness = lerpf(0.71, 0.08, shine)
-			surface.metallic = 0.3 * shine
-			surface.metallic_specular = 0.5 * shine
+		if water:
+			shapes.temper_patch(tones[3], shine)
 		var levels: Array[float] = [0.017,0.026,0.021,0.032]
 		# Offset the entire bed a quarter pixel. Its vertical faces would
 		# otherwise coincide with the 16 px ground cells under the mud.
@@ -1292,7 +1291,9 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 		if mark&128:
 			span = Vector3(span.z,span.y,span.x)
 		if growth<0.11 or damp<0.24:
-			_sediment(where,span,String(style.get("sheen","4c5a5c"))+":gloss",mark,damp)
+			var sheen := String(style.get("sheen","4c5a5c")) + ":gloss"
+			shapes.temper_patch(sheen, bank_shine)
+			_sediment(where,span,sheen,mark,damp)
 
 
 ## Traffic packs the middle flat. Loose soil banks up against the actual

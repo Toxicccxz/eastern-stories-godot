@@ -19,7 +19,40 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_regions()
 	_check_wet(tree)
 	_check_road_shelter()
+	_check_waterside()
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_waterside() -> void:
+	var furniture := Node2D.new()
+	var shed := Node2D.new()
+	furniture.add_child(shed)
+	shed.position = Vector2(320, 160)
+	shed.set_meta("footprint", Vector2(96, 64))
+	shed.set_meta("look", {"kind": "lean_to", "height": 3.2})
+	var boat := {"kind": "ferry", "at": [64, 96], "size": [320, 96], "bent_bamboo": true}
+	var roofs := VoxelWeather.roof_boxes([boat], ["ferry", "lean_to"], furniture)
+	_check(roofs.size() == 2 and roofs[0].has_point(Vector3(2, 1, 3)) and not roofs[0].has_point(Vector3(5, 0, 3)),
+		"the canopy protects the middle of the boat and leaves the bow in the rain")
+	_check(roofs.size() == 2 and roofs[1].has_point(Vector3(11.6, 2, 5)) and not roofs[1].has_point(Vector3(11.7, 0, 5)),
+		"the shed shelters its furnishing footprint plus its straw eaves")
+	furniture.free()
+	var canopy := {"kind": "pavilion", "at": [32, 32], "size": [112, 80], "swept": true}
+	var cover := VoxelWeather.roof_boxes([canopy], ["pavilion"])
+	_check(is_equal_approx(cover[0].size.x, 3.84) and is_equal_approx(cover[0].size.z, 3.84),
+		"the swept canopy is square even when the base is narrower")
+	var bank := VoxelGround.new()
+	bank.shapes = Shapes.new()
+	bank.parent = Node3D.new()
+	bank.rng = RandomNumberGenerator.new()
+	bank.rng.seed = 32
+	bank.bank_shine = 0.23
+	var seam := {"wet": true, "wet_chance": 1.0, "sheen": "5a6a6e", "gravel": 0, "stones": 0}
+	bank.scree(Vector2i.ZERO, Vector3.ZERO, ["766451"], 0.0, seam, {})
+	var damp := bank.shapes.material("5a6a6e:gloss")
+	_check(damp.roughness > 0.5 and damp.metallic < 0.1 and damp.albedo_color.is_equal_approx(Color("5a6a6e")),
+		"wet seams in the shingle keep their tint without a mirror finish")
+	bank.parent.free()
 
 
 func _check_road_shelter() -> void:
