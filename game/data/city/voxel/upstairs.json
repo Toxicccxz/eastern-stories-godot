@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.046},
   "note": "jiulou_2.c · 太白雅座。沿楼梯上来，先见案上的名帖，穿过画屏是两席酒。北墙留粉壁题字。",
   "indoor": true,
   "cutaway_rooms": true,
@@ -16,10 +17,11 @@
     "floor_wood": {"style": "planks", "colors": ["573432", "68413a", "6b3d31", "794634"], "worn": ["976d51", "a97a5f"]}
   },
   "light": {
-    "ambient": ["cfdee5", "789ac6"],
-    "ambient_energy": [0.55, 0.46],
-    "sun": ["fff1cb", "8accff"],
-    "sun_energy": [0.66, 0.27],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["c9dae1", "819cc0"],
+    "ambient_energy": [0.53, 0.435],
+    "sun": ["fff1ce", "9acaf3"],
+    "sun_energy": [0.49, 0.209],
     "sun_angle": {"dawn": [-23, -72], "day": [-46, 51], "dusk": [-24, 79], "night": [-42, 50], "midnight": [-54, 55]},
     "window_glow": 1.3,
     "lamp_glow": 1.07,
@@ -48,9 +50,9 @@
     {"kind": "hanging_lantern", "at": [209, 162], "paper": "d8452f", "glow": "ffaa4e", "height": 3.24, "ribbed": 0.87},
     {"kind": "hanging_lantern", "at": [66, -148], "paper": "eda743", "glow": "ffcf7d", "height": 3.49, "ribbed": 0.73},
     {"kind": "hanging_lantern", "at": [88, 141], "paper": "eda743", "glow": "ffcf7d", "height": 3.38, "ribbed": 0.73},
-    {"kind": "light_shaft", "at": [-138, -232], "size": [87, 102], "height": 2.83, "soft": true, "rotation": -26, "rays": 4, "color": "fff6d3", "light": "fff3cc", "day": 1.35, "night": 0.11, "range": 5.2, "haze": [0.045, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [131, -232], "size": [96, 138], "height": 2.82, "soft": true, "rotation": -28, "rays": 5, "color": "fff3cd", "light": "fff3cc", "day": 1.41, "night": 0.09, "range": 5.4, "haze": [0.068, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [358, 93], "size": [103, 78], "height": 2.87, "soft": true, "rotation": -109, "rays": 3, "color": "adddf5", "light": "a6e1fb", "day": 1.11, "night": 0.17, "range": 5.4, "haze": [0.019, 0.017], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-138, -232], "size": [87, 102], "height": 2.83, "soft": true, "rotation": -26, "rays": 4, "color": "fff6d3", "light": "fff3cc", "day": 1.35, "night": 0.11, "range": 5.2, "haze": [0.008, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [131, -232], "size": [96, 138], "height": 2.82, "soft": true, "rotation": -28, "rays": 5, "color": "fff3cd", "light": "fff3cc", "day": 1.41, "night": 0.09, "range": 5.4, "haze": [0.012, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [358, 93], "size": [103, 78], "height": 2.87, "soft": true, "rotation": -109, "rays": 3, "color": "adddf5", "light": "a6e1fb", "day": 1.11, "night": 0.17, "range": 5.4, "haze": [0, 0], "floor_patch": false},
     {"kind": "light_shaft", "at": [-375, 88], "size": [90, 160], "height": 2.91, "rays": 0, "light": "bfe1e6", "day": 1.17, "night": 0.12, "range": 5.2, "floor_patch": false}
   ],
   "ambience": {

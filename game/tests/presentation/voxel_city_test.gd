@@ -573,6 +573,12 @@ func _check_weapon(map: WorldMapController) -> void:
 	var kinds: Array[String] = _kinds(view)
 	var brick := Color(String(view.layout["ground"]["floor_shop"]["stones"][0]))
 	_check(brick.r > brick.g + 0.15 and brick.r > brick.b + 0.15, "weapon.c: 红砖铺地")
+	var lit_rack := false
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] == "light_shaft" and prop["at"][0] > 0:
+			var haze: Array = prop.get("haze", [])
+			lit_rack = float(prop["day"]) > 0.0 and haze.size() == 2 and is_zero_approx(haze[0]) and is_zero_approx(haze[1])
+	_check(lit_rack, "the east light catches the blades without projecting a streak over the rack")
 	_check(kinds.count("weapon_rack") >= 3 and "shop_counter" in kinds and kinds.count("armor_stand") == 2, "racks on the walls, the counter, armour")
 
 

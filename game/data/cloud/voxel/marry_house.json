@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.033},
   "note": "marry_room.c: a pair of places at the ceremony table, petals caught at the edge of the runner and a red silk canopy under the eaves.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -14,11 +15,12 @@
     {"rect": [-352, -178, 336, 240], "style": "plaster", "wall": "d7b894"}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": {"dawn": "c89578", "day": "c19978", "dusk": "ae674f"},
-    "ambient": ["dacaba", "9d8da6"],
-    "ambient_energy": [0.54, 0.42],
-    "sun": ["ffdda9", "b493c1"],
-    "sun_energy": [0.66, 0.23],
+    "ambient": ["d2cdc5", "9892ac"],
+    "ambient_energy": [0.522, 0.428],
+    "sun": ["ffe3b6", "b3a4cb"],
+    "sun_energy": [0.465, 0.194],
     "sun_angle": {"dawn": [-27, 58], "day": [-40, -53], "dusk": [-24, 62], "night": [-38, 54]},
     "window_glow": 1.12,
     "lamp_glow": 1.15,
@@ -33,7 +35,7 @@
     {"kind": "silk_curtain", "at": [-87, -202], "size": [37, 16], "wall_mounted": true, "colors": ["d5351f", "9d2317", "b62f1b", "d8502e"], "height": 3.06, "rod": "a26545"},
     {"kind": "silk_curtain", "at": [54, -202], "size": [37, 16], "wall_mounted": true, "colors": ["d5351f", "9d2317", "b62f1b", "d8502e"], "height": 3.06, "rod": "a26545"},
     {"kind": "window", "at": [168, -204], "size": [128, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [168, -200], "size": [108, 100], "height": 2.82, "soft": true, "rays": 4, "color": "ffdfa6", "day": 1.09, "night": 0.085, "range": 4.82, "haze": [0.054, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [168, -200], "size": [108, 100], "height": 2.82, "soft": true, "rays": 4, "color": "ffdfa6", "day": 1.09, "night": 0.085, "range": 4.82, "haze": [0.01, 0], "floor_patch": false},
     {"kind": "window", "at": [-316, -36], "size": [99, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "lantern_string", "at": [-300, -60], "points": [[-300, -60, 3.83], [-17, -168, 4.24], [284, -60, 3.8]], "paper": "c82a1a:glow", "silk": true, "spacing": 1.42, "sag": 0.34, "occludes": true},
     {"kind": "hanging_lantern", "at": [-206, -76], "height": 3.6, "paper": "d02a12", "glow": "ffad55", "ribbed": 1.1, "flicker": 0.066},
@@ -49,6 +51,6 @@
     {"kind": "clutter", "at": [-280, 176], "size": [64, 32], "items": ["bundle", "bundle", "jar"], "rotation": 0},
     {"kind": "clutter", "at": [200, 176], "size": [64, 32], "items": ["cups", "basket"], "rotation": 0}
   ],
-  "ambience": {"dust": [{"rect": [112, -196, 227, -48], "height": [0.18, 2.98], "count": 17, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "ffd39c", "beam": true, "soft": true, "beam_from": [168, -201]}]},
+  "ambience": {"dust": [{"rect": [112, -196, 227, -48], "height": [0.18, 2.98], "count": 17, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "ffd39c", "beam": false, "soft": true, "beam_from": [168, -201]}]},
   "actors": {"default": {"coat": "7d7a62"}}
 }

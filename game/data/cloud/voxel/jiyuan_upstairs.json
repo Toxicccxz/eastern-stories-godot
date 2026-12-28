@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.036},
   "note": "jiyuan2.c and npc/girl.c: tea and poetry, the Go board and a zither by the east window. A quieter, pearl-coloured room above the red hall.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -14,11 +15,12 @@
     {"rect": [-414, -178, 416, 288], "style": "boards", "colors": ["70443a", "713837", "733836"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": {"dawn": "dfac90", "day": "b2aca3", "dusk": "c48070"},
-    "ambient": ["ded5cc", "8f9bb9"],
-    "ambient_energy": [0.59, 0.44],
-    "sun": ["ffecd0", "96bdd4"],
-    "sun_energy": [0.67, 0.36],
+    "ambient": ["d3d5d2", "8e9cb9"],
+    "ambient_energy": [0.54, 0.429],
+    "sun": ["ffeed1", "a0c1d9"],
+    "sun_energy": [0.501, 0.238],
     "sun_angle": {"dawn": [-29, -55], "day": [-41, 63], "dusk": [-20, -43], "night": [-37, 57]},
     "window_glow": 1.54,
     "lamp_glow": 1.13,
@@ -32,7 +34,7 @@
     {"kind": "pot", "at": [-330, -200]},
     {"kind": "pot", "at": [340, 200]},
     {"kind": "window", "at": [379, 0], "size": [102, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [376, 4], "size": [90, 111], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "f6edd8", "day": 1.54, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [376, 4], "size": [90, 111], "rotation": -90, "height": 2.82, "soft": true, "rays": 5, "color": "f6edd8", "day": 1.54, "night": 0.085, "range": 4.82, "haze": [0, 0], "floor_patch": false},
     {"kind": "silk_curtain", "at": [377, 70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["7f4b58", "ad6c74", "c58a8e", "c58883"], "height": 3.24, "rod": "a26545"},
     {"kind": "silk_curtain", "at": [377, -70], "size": [40, 16], "rotation": -90, "wall_mounted": true, "colors": ["ad716f", "9e595b", "c6877f"], "height": 3.24, "rod": "a26545"},
     {"kind": "window", "at": [-285, -235], "size": [108, 16], "wall_mounted": true, "paper_lattice": true},
@@ -55,7 +57,7 @@
     {"kind": "clutter", "at": [60, -60], "size": [48, 24], "items": ["cups", "books"], "rotation": 0, "note": "books left by the Go table"},
     {"kind": "clutter", "at": [300, 170], "size": [48, 24], "items": ["jar", "gourd"], "rotation": 0}
   ],
-  "ambience": {"dust": [{"rect": [182, -57, 372, 57], "height": [0.18, 2.98], "count": 28, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "fff5db", "beam": true, "soft": true, "beam_from": [375, 0]}]},
+  "ambience": {"dust": [{"rect": [182, -57, 372, 57], "height": [0.18, 2.98], "count": 28, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "fff5db", "beam": false, "soft": true, "beam_from": [375, 0]}]},
   "actors": {"default": {"coat": "7d7a62"}},
   "entrances": {"cloud.jiyuan2.down": {"title": "楼梯 · 下楼", "label_height": 1.5, "floor_guides": false}}
 }

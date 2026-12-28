@@ -339,6 +339,8 @@ func _check_interior(map: WorldMapController) -> void:
 			_check("light_shaft" in kinds, "courtyard light reaches both guest rooms")
 			_check("bed" in kinds and "window" in kinds, "%s: 屋子里只是简单地摆放著几件家俱" % map.map_id())
 		&"temple.book_room1_house":
+			var lower := _view_of(map).geometry.finish
+			_check(lower != null and lower.style == VoxelMapFinish.STYLES.find("ash"), "closed windows and old books downstairs")
 			_check(kinds.count("bookcase") >= 4 and "stairs" in kinds, "book_room1.c: 四周的书架上堆了满满的书; 角落里有一座小小的木梯")
 			var shut: bool = true
 			for prop: Dictionary in _view_of(map).layout.get("props", []):
@@ -350,6 +352,8 @@ func _check_interior(map: WorldMapController) -> void:
 					shelves += 1
 			_check(shelves == 4, "all four banks of shelves hold bound books and scrolls")
 		&"temple.library":
+			var upper := _view_of(map).geometry.finish
+			_check(upper != null and upper.style == VoxelMapFinish.STYLES.find("clear"), "the orderly upstairs archive keeps its clear light")
 			var portrait: bool = false
 			for look: Dictionary in looks:
 				portrait = portrait or look["kind"] == "wall_scroll" and look.get("portrait", false)

@@ -363,6 +363,17 @@ func _check_fire_temple(tree: SceneTree, map: WorldMapController) -> void:
 	for kind: String in ["fire_altar", "light_shaft", "glow", "water_vat", "stone_seat", "wine_jars", "bed", "travel_chest", "lamp_stand", "wall_lamp", "plaques", "paper_charms"]:
 		_check(kind in kinds, "the 拜火祠 has its %s" % kind)
 	_check(kinds.count("fire_altar") == 1, "one fire, three hundred years")
+	var finish := view.geometry.finish
+	var ground := view.geometry.shapes.ground_material as ShaderMaterial
+	var cell := map.physical_zone(&"fanfang.priest_room").global_rect()
+	var centre := cell.get_center() / VoxelMapGeometry.UNIT
+	var half := cell.size * (0.5 / VoxelMapGeometry.UNIT)
+	_check(finish != null and finish.style == VoxelMapFinish.STYLES.find("ash")
+		and finish.dust_sources == ["fire_altar"] and finish.wear > 0.0, "only the altar sheds ash")
+	_check(finish != null and finish.bounds.size() == 1
+		and finish.bounds[0].is_equal_approx(Vector4(centre.x, centre.y, half.x, half.y))
+		and ground.get_shader_parameter("surface_wear") == Vector2(finish.wear, 0.0),
+		"the priest's cell is swept clean within the same hall")
 	var black: bool = false
 	for look: Dictionary in view.layout.get("wall_looks", []):
 		black = black or Color(String((look.get("colors", ["ffffff"]) as Array)[0])).v < 0.25

@@ -468,7 +468,19 @@ func _check_hotel_2f(map: WorldMapController) -> void:
 	_check(kinds.count("square_table") == 6 and kinds.count("window") >= 7 and "zither_table" in kinds, "hotel2.c: 二楼雅座, 从这里可以眺望乔阴县城的市景")
 	var view: WorldVoxelView = _view_of(map)
 	_check("folding_screen" in kinds and kinds.count("clutter") >= 4, "hotel2.c: 雅座 — a screen, wine and books among the cups")
-	_check(view.geometry.life.ambience_made.get(&"choyin.hotel2", 0) >= 2 and view.geometry.ambience._sunbeams.size() >= 1, "雅座: moths at the lanterns, the afternoon in at the windows (no kitchen steam: the preset overridden)")
+	var air := view.geometry.ambience
+	_check(view.geometry.life.ambience_made.get(&"choyin.hotel2", 0) >= 2
+		and air._motes.any(func(m: Dictionary) -> bool: return m["flit"] > 0.0)
+		and air._motes.any(func(m: Dictionary) -> bool: return is_zero_approx(m["flit"])),
+		"雅座: moths at the lanterns and dust by the windows, in place of kitchen steam")
+	# The window shafts supply the afternoon light. A second shaft attached to
+	# dust would hang in mid-air when the side wall cuts away.
+	var daylight := false
+	for material: StandardMaterial3D in view.lighting.hazes:
+		var haze: Array = material.get_meta("haze")
+		daylight = daylight or haze[0] > 0.0
+		_check(is_zero_approx(haze[1]), "雅座: window shafts fade out at night")
+	_check(daylight and air._sunbeams.is_empty(), "雅座: afternoon light without a floating side beam")
 
 
 func _check_hotel_3f(map: WorldMapController) -> void:

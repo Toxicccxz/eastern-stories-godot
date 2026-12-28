@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.079, "local": {"zones": ["lancheng.quiet_room"], "wear": 0.024}},
   "indoor": true,
   "camera_size": 17.2,
   "detailed_people": true,
@@ -323,33 +324,34 @@
     }
   },
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "ambient": {
-      "dawn": "939bb6",
-      "day": "bac6cf",
-      "dusk": "ab78a1",
-      "night": "6482aa",
-      "midnight": "50608b"
+      "dawn": "97a1ba",
+      "day": "bccad2",
+      "dusk": "ad81a7",
+      "night": "6f89ae",
+      "midnight": "607097"
     },
     "ambient_energy": {
-      "dawn": 0.54,
-      "day": 0.52,
-      "dusk": 0.44,
-      "night": 0.43,
-      "midnight": 0.37
+      "dawn": 0.53,
+      "day": 0.51,
+      "dusk": 0.432,
+      "night": 0.416,
+      "midnight": 0.358
     },
     "sun": {
-      "dawn": "ffda9c",
-      "day": "ffe3b5",
-      "dusk": "ffb579",
-      "night": "adbaff",
-      "midnight": "96a8cf"
+      "dawn": "ffdca1",
+      "day": "ffe6bd",
+      "dusk": "ffbb82",
+      "night": "aebef7",
+      "midnight": "9db0d4"
     },
     "sun_energy": {
-      "dawn": 0.25,
-      "day": 0.35,
-      "dusk": 0.21,
-      "night": 0.1,
-      "midnight": 0.09
+      "dawn": 0.228,
+      "day": 0.319,
+      "dusk": 0.191,
+      "night": 0.095,
+      "midnight": 0.085
     },
     "lamp_glow": 1.32
   },
@@ -372,7 +374,7 @@
         ],
         "day": true,
         "count": 27,
-        "beam": true,
+        "beam": false,
         "color": "ffd89d",
         "size": [
           0.036,
@@ -401,7 +403,7 @@
         ],
         "day": true,
         "count": 24,
-        "beam": true,
+        "beam": false,
         "color": "f0d7b3",
         "size": [
           0.042,

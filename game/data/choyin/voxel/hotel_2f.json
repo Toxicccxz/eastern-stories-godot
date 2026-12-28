@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.053},
   "note": "hotel2.c: 二楼雅座 — tables by the lattice windows that look over the town and the lake, the gentry and scholars at them, a zither, wine, the square stairs in the corner up and down. Rich, kept, a little worn.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -9,10 +10,11 @@
   "wall_looks": [{"rect": [-426, -287, 408, 294], "style": "plaster", "wall": "dfc896"}],
   "ground": {"floor_wood": {"style": "planks", "colors": ["734527", "815730", "805137", "77523b"], "worn": ["a97f56", "a57143"]}},
   "light": {
-    "ambient": ["c1cbc0", "7f9fb8"],
-    "ambient_energy": [0.49, 0.38],
-    "sun": ["ffe7ba", "8cc6ed"],
-    "sun_energy": [0.63, 0.22],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["c1ceca", "849fb8"],
+    "ambient_energy": [0.514, 0.408],
+    "sun": ["ffeac3", "99c7e9"],
+    "sun_energy": [0.482, 0.185],
     "sun_angle": {"dawn": [-21, -54], "day": [-39, -45], "dusk": [-21, 65], "night": [-38, 55], "midnight": [-50, 54]},
     "lamp_glow": 1.13,
     "window_glow": 1.39,
@@ -54,14 +56,14 @@
     {"kind": "slippers", "at": [-330, -40], "rotation": -30, "cloth": "6a3a4a"},
     {"kind": "stains", "at": [-60, 0], "size": [400, 240], "count": 6, "colors": ["6a5040", "74583a"], "note": "spilt wine under the 雅座"},
     {"kind": "light_shaft", "at": [-374, 118], "size": [85, 158], "height": 2.89, "rays": 0, "light": "ffecab", "day": 1.23, "night": 0.1, "range": 5.1, "floor_patch": false},
-    {"kind": "light_shaft", "at": [-98, -232], "size": [85, 97], "height": 2.89, "soft": true, "rotation": 19, "rays": 3, "color": "fff4c5", "light": "fff4c5", "day": 1.43, "night": 0.1, "range": 5.1, "haze": [0.039, 0.011], "floor_patch": false},
-    {"kind": "light_shaft", "at": [177, -232], "size": [85, 125], "height": 2.89, "soft": true, "rotation": 15, "rays": 5, "color": "ffeabb", "light": "ffeabb", "day": 1.44, "night": 0.1, "range": 5.1, "haze": [0.065, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [358, 0], "size": [85, 67], "height": 2.89, "soft": true, "rotation": -114, "rays": 3, "color": "bfece5", "light": "bfece5", "day": 0.88, "night": 0.1, "range": 5.1, "haze": [0.024, 0.011], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-98, -232], "size": [85, 97], "height": 2.89, "soft": true, "rotation": 19, "rays": 3, "color": "fff4c5", "light": "fff4c5", "day": 1.43, "night": 0.1, "range": 5.1, "haze": [0.007, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [177, -232], "size": [85, 125], "height": 2.89, "soft": true, "rotation": 15, "rays": 5, "color": "ffeabb", "light": "ffeabb", "day": 1.44, "night": 0.1, "range": 5.1, "haze": [0.012, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [358, 0], "size": [85, 67], "height": 2.89, "soft": true, "rotation": -114, "rays": 3, "color": "bfece5", "light": "bfece5", "day": 0.88, "night": 0.1, "range": 5.1, "haze": [0, 0], "floor_patch": false},
     {"kind": "silk_curtain", "at": [-21, -235], "size": [43, 16], "wall_mounted": true, "height": 3.22, "colors": ["3b6053", "47756b", "477269", "56857f"], "rod": "93663b"}
   ],
   "ambience": {
     "dust": [
-      {"rect": [-362, 82, -292, 153], "count": 9, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffecab", "wind": [0.061, 0.052], "beam": true, "soft": true, "beam_from": [-374, 118]},
+      {"rect": [-362, 82, -292, 153], "count": 9, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffecab", "wind": [0.061, 0.052], "beam": false, "soft": true, "beam_from": [-374, 118]},
       {"rect": [-126, -222, -30, -126], "count": 8, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "fff4c5", "wind": [0.061, 0.052]},
       {"rect": [111, -221, 207, -125], "count": 12, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "ffeabb", "wind": [0.061, 0.052]},
       {"rect": [262, -69, 358, 27], "count": 5, "height": [0.26, 3.11], "size": [0.023, 0.036, 0.017], "color": "bfece5", "wind": [0.061, 0.052]}

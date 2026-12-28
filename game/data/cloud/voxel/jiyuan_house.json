@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.043},
   "note": "jiyuan.c: the ebony sign above a painted screen, a plum carpet and rose silk opening on a hall for music and wine.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -14,11 +15,12 @@
     {"rect": [-421, -191, 429, 279], "style": "boards", "colors": ["622934", "69323a", "5f272c", "773732"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": {"dawn": "bf8674", "day": "a78d8b", "dusk": "af6a60"},
-    "ambient": ["d9c5c3", "9d8fb0"],
-    "ambient_energy": [0.47, 0.44],
-    "sun": ["ffddbc", "bca5d8"],
-    "sun_energy": [0.58, 0.25],
+    "ambient": ["d1cacb", "9894b3"],
+    "ambient_energy": [0.479, 0.413],
+    "sun": ["ffe3c3", "b8b1db"],
+    "sun_energy": [0.424, 0.186],
     "sun_angle": {"dawn": [-23, 45], "day": [-48, -53], "dusk": [-27, 51], "night": [-42, -45]},
     "window_glow": 1.27,
     "lamp_glow": 1.24,
@@ -31,7 +33,7 @@
     {"kind": "sign", "at": [-75, -235], "size": [118, 16], "wall_mounted": true, "text": "怡红院", "height": 3.16, "tall": 0.91, "board": "201720", "letters": "f5c16e:glow", "frame": "9c5f36", "pixel_size": 0.011},
     {"kind": "stairs", "at": [256, -168], "size": [64, 48], "rotation": -90},
     {"kind": "window", "at": [-277, -235], "size": [113, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [-278, -233], "size": [96, 126], "height": 2.82, "soft": true, "rays": 5, "color": "ffefce", "day": 0.98, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-278, -233], "size": [96, 126], "height": 2.82, "soft": true, "rays": 5, "color": "ffefce", "day": 0.98, "night": 0.085, "range": 4.82, "haze": [0.012, 0], "floor_patch": false},
     {"kind": "window", "at": [-379, -56], "size": [99, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [379, -46], "size": [135, 16], "rotation": -90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "silk_curtain", "at": [113, -233], "size": [74, 16], "wall_mounted": true, "colors": ["702438", "a83e4e", "c75969", "8f2a45"], "height": 3.06, "rod": "a26545"},
@@ -53,6 +55,6 @@
     {"kind": "clutter", "at": [-60, 200], "size": [32, 32], "items": ["sandals"], "rotation": 0},
     {"kind": "pot", "at": [339, 28]}
   ],
-  "ambience": {"dust": [{"rect": [-333, -228, -217, -41], "height": [0.18, 2.98], "count": 19, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "ffd7c5", "beam": true, "soft": true, "beam_from": [-277, -233]}]},
+  "ambience": {"dust": [{"rect": [-333, -228, -217, -41], "height": [0.18, 2.98], "count": 19, "size": [0.025, 0.036, 0.019], "wind": [0.099, 0.04], "color": "ffd7c5", "beam": false, "soft": true, "beam_from": [-277, -233]}]},
   "actors": {"default": {"coat": "7d7a62"}}
 }

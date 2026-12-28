@@ -195,6 +195,10 @@ func _check_manor(map: WorldMapController) -> void:
 
 func _check_secret(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var finish := view.geometry.finish
+	_check(finish != null and finish.style == VoxelMapFinish.STYLES.find("clear")
+		and finish.dust_sources.is_empty() and view._tone == null,
+		"carved jade paving and the trigrams keep their own colours without a paper overlay")
 	var kinds: Array[String] = _kinds(view)
 	_check("stone_bed" in kinds and "bagua" in kinds and "bookcase" in kinds and "folding_screen" in kinds,
 		"miroom2.c: 左一架书, 右一架屏; miroom.c: 大理石床, 先天八卦图")
