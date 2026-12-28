@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "contact.gdshaderinc"
 
 uniform float wet = 0.0;
 uniform float earth_darken = 0.8;
@@ -67,4 +68,14 @@ void fragment() {
 	ALBEDO = ground * mix(1.0, earth_darken, wet);
 	ROUGHNESS = 0.98 - wear*0.28;
 	SPECULAR = 0.16;
+	// Follow the existing silt shelves, worn tracks and dry stream bed.
+	// Hold dust near the furniture and let the rain wash the open path.
+	if (map_style != 0) {
+		float use = finish_wear(district_at(soil, 1.6));
+		float shade = finish_contact(soil);
+		float earth = (1.0 - wet) * (1.0 - sand) * use;
+		ALBEDO *= 1.0 - shade * 0.18 - earth * (0.11 * dust + 0.08 * drift) * (1.0 - wear);
+		ROUGHNESS = max(ROUGHNESS, 0.91);
+		SPECULAR = 0.08;
+	}
 }

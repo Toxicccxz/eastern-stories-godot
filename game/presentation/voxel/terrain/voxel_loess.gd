@@ -3,6 +3,7 @@ extends RefCounted
 ## A continuous surface under loose stones. Share ground tint, worn trails and silt
 ## at corners, including across the small meshes used for Mobile's light limit.
 const SOIL = preload("res://presentation/voxel/shaders/loess.gdshader")
+var contacts: VoxelInteriorFinish
 var cells: Dictionary[Vector2i,bool] = {}
 var _tones: Dictionary[Vector2i,Color] = {}
 var _wash: Dictionary[Vector2i,float] = {}
@@ -52,6 +53,8 @@ func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2
 			mesh.add_vertex(Vector3(p.x/32.0,0,p.y/32.0))
 	var material := ShaderMaterial.new()
 	material.shader = shader
+	if contacts != null:
+		contacts.bind_floor(material)
 	if wet != null:
 		wet.earth.append(material)
 		material.set_shader_parameter("earth_darken",wet.material.get_shader_parameter("earth_darken"))

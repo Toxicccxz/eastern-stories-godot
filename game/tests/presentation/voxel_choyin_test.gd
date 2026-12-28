@@ -452,6 +452,11 @@ func _check_yamen(map: WorldMapController) -> void:
 
 func _check_altar(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var surface := view.geometry.wet.material
+	var contacts := surface.get_shader_parameter("finish_contact_map") as Texture2D
+	_check(contacts != null and (surface.get_shader_parameter("settled_dust") as Color).a > 0.0,
+		"even with no second district, the altar and incense burner leave ash close to their feet")
+	_check(view.geometry.rain_shelters.size() == 1, "the roof over the general still shelters the altar when cut away")
 	var beasts: Array[String] = []
 	var general: bool = false
 	for look: Dictionary in _looks(map):

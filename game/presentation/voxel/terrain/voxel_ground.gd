@@ -814,7 +814,7 @@ func _lay_sediment(centre: Vector3, size: Vector3, tint: String) -> void:
 
 ## In a hollow the water lies level. The local wear field that sank the
 ## flags shapes the exposed shoulders, drying from the outside in.
-func puddles() -> void:
+func puddles(shine: float = 1.0) -> void:
 	for patch: Dictionary in weather:
 		var pos: Array = patch["at"]
 		var radius: Array = patch["radius"]
@@ -823,6 +823,11 @@ func puddles() -> void:
 		var water: bool = patch.get("water",false)
 		var clay := Color(String(tints.get("mud","796b58")))
 		var tones: Array[String] = [clay.lightened(0.14).to_html(false),clay.lightened(0.07).to_html(false),clay.darkened(0.04).to_html(false),"617579:gloss"]
+		if water and shine < 1.0:
+			var surface := shapes.material(tones[3])
+			surface.roughness = lerpf(0.71, 0.08, shine)
+			surface.metallic = 0.3 * shine
+			surface.metallic_specular = 0.5 * shine
 		var levels: Array[float] = [0.017,0.026,0.021,0.032]
 		# Offset the entire bed a quarter pixel. Its vertical faces would
 		# otherwise coincide with the 16 px ground cells under the mud.

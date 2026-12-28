@@ -25,6 +25,7 @@ var streak_material: ShaderMaterial
 var amount: float = 0.0
 ## Whether the pools and the streaks are drawn (画质: GraphicsQuality.wet_reflections()).
 var mirror: bool = true
+var paving_only: bool = false
 ## The lights that leave a streak: {"at", "tint", "day", "night"} (their strength by day and night).
 var lights: Array[Dictionary] = []
 var streaks: MultiMeshInstance3D
@@ -71,7 +72,7 @@ func paved_share(kind: String, style: String) -> float:
 
 
 ## The paved map from the terrain's cells (centre px -> kind) and each cell's ground style.
-func lay(cells: Dictionary[Vector2i, String], style_at: Callable, yards: Array[Rect2] = []) -> void:
+func lay(cells: Dictionary[Vector2i, String], style_at: Callable, yards: Array[Rect2] = [], roofs: Array[AABB] = []) -> void:
 	if cells.is_empty():
 		return
 	var low := Vector2i(1 << 30, 1 << 30)
@@ -82,24 +83,32 @@ func lay(cells: Dictionary[Vector2i, String], style_at: Callable, yards: Array[R
 	var size: Vector2i = (high - low) / 16 + Vector2i.ONE
 	# R always describes the stone, even when dry. In a compound G
 	# separately marks where rain reaches that stone, soil or grass.
-	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_R8 if yards.is_empty() else Image.FORMAT_RG8)
+	var masked := not yards.is_empty() or not roofs.is_empty()
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RG8 if masked else Image.FORMAT_R8)
 	for cell: Vector2i in cells:
 		var kind: String = cells[cell]
 		var style: Dictionary = style_at.call(cell, kind) if style_at.is_valid() else {}
 		var share := 0.0 if style.has("timber") else paved_share(kind, String(style.get("style", "")))
 		# Packed sand and loose stones darken like soil. Only a paved court
 		# holds a pool or reflects a lamp after the rain.
-		if not yards.is_empty() and share < 1.0:
+		if (paving_only or not yards.is_empty()) and share < 1.0:
 			share = 0.0
 		var exposed := 0.0
-		for yard: Rect2 in yards:
-			if yard.has_point(Vector2(cell) / VoxelMapGeometry.UNIT):
-				exposed = 1.0
-				break
+		if masked:
+			var pos := Vector2(cell) / VoxelMapGeometry.UNIT
+			exposed = 1.0 if yards.is_empty() else 0.0
+			for yard: Rect2 in yards:
+				if yard.has_point(pos):
+					exposed = 1.0
+					break
+			for roof: AABB in roofs:
+				if roof.has_point(Vector3(pos.x, 0.0, pos.y)):
+					exposed = 0.0
+					break
 		if share > 0.0 or exposed > 0.0:
 			var at: Vector2i = (cell - low) / 16
 			image.set_pixel(at.x, at.y, Color(share, exposed, 0.0))
-	_both("has_yards", not yards.is_empty())
+	_both("has_yards", masked)
 	_both("paved", ImageTexture.create_from_image(image))
 	# A texel's middle is its cell's middle: the map begins half a cell before the first.
 	var origin: Vector2 = (Vector2(low) - Vector2(8.0, 8.0)) / 32.0

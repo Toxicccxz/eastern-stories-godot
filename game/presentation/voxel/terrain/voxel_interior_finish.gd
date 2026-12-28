@@ -50,12 +50,16 @@ func _init(finish: VoxelMapFinish, furnishings: Node, cells: Dictionary[Vector2i
 	if furnishings != null:
 		for piece: Node2D in furnishings.get_children():
 			if piece.has_meta("footprint"):
+				# Bake the default set only, as for the atlas. A visiting cart
+				# must not leave a stain. Paired replacements share the base.
+				var look: Dictionary = piece.get_meta("look", {})
+				if look.has("present"):
+					continue
 				var footprint: Vector2 = piece.get_meta("footprint")
 				var centre := piece.global_position / unit - origin
 				var half := footprint * (0.5 / unit)
 				_stamp(pixels, size, centre, half, stride, Layer.CONTACT)
 				if not finish.dust_sources.is_empty():
-					var look: Dictionary = piece.get_meta("look", {})
 					if look.get("kind", "") in finish.dust_sources:
 						_stamp(pixels, size, centre, half, stride, Layer.DUST)
 	var format := Image.FORMAT_RG8 if stride == 2 else Image.FORMAT_RGB8

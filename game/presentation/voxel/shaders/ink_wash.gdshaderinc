@@ -85,7 +85,7 @@ void fragment() {
 	vec3 tint = rim * vec3(-.032, .031, .04) + blue * vec3(-.009, .002, .017) + red * vec3(.019, -.007, -.004);
 	float outline = .185;
 	float edge = .09;
-	float haze = .029 + mist * .079;
+	float haze = (.029 + mist * .079) * haze_scale;
 	vec3 stock = vec3(.025, .020, .010);
 	if (ash) {
 		red = smoothstep(.106, .29, c.r - c.g);
@@ -109,7 +109,7 @@ void fragment() {
 		tint += pink * vec3(.047,.004,.018) + night * (1. - smoothstep(.15,.61,v)) * vec3(-.014,.001,.024);
 		outline = mix(.22,.102,rural);
 		edge = mix(.066,.029,rural);
-		haze = mix(.026 + mist * .062, .009 + mist * .047, rural);
+		haze = mix(.026 + mist * .062, .009 + mist * .047, rural) * haze_scale;
 		stock = mix(vec3(.034,.033,.016),vec3(.011,.009,.006),rural);
 	}
 	vec3 ink = mono + (c - vec3(v)) * pigment + tint;
@@ -140,7 +140,7 @@ void fragment() {
 		float streak = .5;
 		float small = .5;
 #endif
-		float strength = air_scale * veil * (.23 + .77 * upper) * (.50 + mist * .68 + streak * .19 + small * .11);
+		float strength = haze_scale * air_scale * veil * (.23 + .77 * upper) * (.50 + mist * .68 + streak * .19 + small * .11);
 		ink = mix(ink, air, strength * (1. - .4 * flame));
 	}
 	ink *= 1. - edge * smoothstep(.33,.73,length((uv - .5) * vec2(.95,1.)));

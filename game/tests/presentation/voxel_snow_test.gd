@@ -187,6 +187,9 @@ func _check_door_looks(view: WorldVoxelView) -> void:
 
 ## The smithy's forge lights its doorway, more by night than by day.
 func _check_lights(view: WorldVoxelView) -> void:
+	var pool := view.geometry.shapes.materials.get("617579:gloss") as StandardMaterial3D
+	_check(pool != null and pool.roughness > 0.5 and pool.metallic < 0.1,
+		"the original pools beside the trail keep the colour of water without a polished metal shine")
 	var forge: bool = false
 	for node: Node in view.geometry.find_children("*", "OmniLight3D", true, false):
 		var light := node as OmniLight3D

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.622, "haze_scale": 0.606, "wet_shine": 0.116, "paving_only": true, "local": {"zones": ["goathill.canyon1", "goathill.canyon2", "goathill.canyon3"], "wear": 0.796}},
   "indoor": false,
   "camera_size": 16.8,
   "detailed_people": true,
@@ -11,8 +12,13 @@
     "strata": ["8a7559", "9a8464", "7a6650"]
   },
   "light": {
-    "ambient": {"dawn": "ceb1a5", "day": "b6bed1", "dusk": "c78580", "night": "888ee6", "midnight": "7d81d8"},
-    "ambient_energy": {"dawn": 0.44, "day": 0.49, "dusk": 0.45, "night": 0.44, "midnight": 0.31},
+    "sun": {"dawn": "fccf9a", "day": "f6d9ad", "dusk": "fc9351", "night": "9eafda", "midnight": "94a6d2"},
+    "sun_energy": {"dawn": 0.48, "day": 0.815, "dusk": 0.628, "night": 0.291, "midnight": 0.205},
+    "lamp_glow": 1.07,
+    "window_glow": 1.085,
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
+    "ambient": {"dawn": "cab1a7", "day": "b4b9c4", "dusk": "c48b86", "night": "878dc6", "midnight": "8085bd"},
+    "ambient_energy": {"dawn": 0.404, "day": 0.446, "dusk": 0.414, "night": 0.408, "midnight": 0.287},
     "carried": {"day": 0.05, "night": 0.53, "range": 4.3, "color": "ffe1b7"}
   },
   "cliffs": {
