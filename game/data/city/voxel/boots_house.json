@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.473},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 14.6,
@@ -15,9 +16,10 @@
     "boundary": {"colors": ["3f3331", "392e2a", "43352f"]}
   },
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-26, -55], "day": [-43, -63], "dusk": [-19, 63], "night": [-52, 41]},
-    "sun": ["ffdaa5", "9bb9ed"], "sun_energy": [0.64, 0.28],
-    "ambient": ["c4b7a8", "878bb7"], "ambient_energy": [0.58, 0.5],
+    "sun": ["ffe1b3", "a0bde7"], "sun_energy": [0.603, 0.236],
+    "ambient": ["c3c3ba", "939ec0"], "ambient_energy": [0.573, 0.509],
     "carried": {"color": "ffd199", "range": 4.55, "day": 0.05, "night": 0.63}
   },
   "wall_looks": [
@@ -31,9 +33,9 @@
   },
   "props": [
     {"kind": "window", "at": [236, -44], "rotation": -90, "size": [81, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 90], "rays": 4, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffe0b3", "light": "ffdeb3", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.061, 0.012]},
+    {"kind": "light_shaft", "at": [231, -45], "rotation": -78, "size": [75, 90], "rays": 4, "soft": true, "floor_patch": false, "height": 2.7, "color": "ffe0b3", "light": "ffdeb3", "day": 1.45, "night": 0.11, "range": 5.4, "haze": [0.015, 0]},
     {"kind": "window", "at": [-164, -173], "size": [69, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-164, -167], "size": [61, 68], "rays": 3, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffeac2", "light": "ffeac2", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.026, 0.012]},
+    {"kind": "light_shaft", "at": [-164, -167], "size": [61, 68], "rays": 3, "soft": true, "floor_patch": false, "height": 2.81, "color": "ffeac2", "light": "ffeac2", "day": 1.05, "night": 0.14, "range": 4.7, "haze": [0.006, 0]},
     {"kind": "animal_hide", "at": [139, -174], "size": [48, 12], "fur": [["b87742", "8a522d"]], "elevation": 0.52, "wall_mounted": true},
     {"kind": "animal_hide", "at": [191, -174], "size": [48, 12], "fur": [["9f7651", "603b30"]], "elevation": 0.73, "wall_mounted": true},
     {"kind": "tool_hooks", "tools": "chisels", "at": [236, 48], "rotation": -90, "size": [57, 12], "wall_mounted": true},

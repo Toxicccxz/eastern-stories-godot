@@ -1,14 +1,14 @@
 #include "contact.gdshaderinc"
-#include "map_finish.gdshaderinc"
 
-uniform vec2 surface_wear = vec2(0.0);
+uniform vec4 settled_dust : source_color = vec4(0.0);
 
 // Dry residue on top of the authored colour and dress_flag relief. It gathers
 // in sheltered spots and recedes in the rain. Never move a seam or cut a stone.
 vec3 worn_ground(vec3 base, vec2 at, float rain) {
 	float local = district_at(at, 1.6);
-	float wear = mix(surface_wear.x, surface_wear.y, local);
-	float shelter = finish_contact(at);
+	float wear = finish_wear(local);
+	vec3 layers = finish_layers(at);
+	float shelter = layers.r;
 	vec2 p = floor(at * 51.0) / 51.0;
 	float dust = wet_noise(p * 0.54) * 0.37 + wet_noise(p * 2.46) * 0.27
 			+ wet_noise(p * 6.4) * 0.23 + wet_noise(p * 19.0) * 0.13;
@@ -38,5 +38,9 @@ vec3 worn_ground(vec3 base, vec2 at, float rain) {
 		earth += vec3(0.035, 0.027, 0.018) * (1.0 - mud) * track;
 		soil = mix(soil, earth, map_style == ROUGH ? 1.0 : local);
 	}
-	return mix(base, soil, wear * (1.0 - 0.43 * rain)) * (1.0 - (0.12 + 0.22 * wear) * shelter);
+	vec3 worn = mix(base, soil, wear * (1.0 - 0.43 * rain));
+	// Keep the original joints and stone colours visible under the dust.
+	float residue = smoothstep(0.4, 0.76, fleck + 0.24 * grit + 0.08 * stain);
+	worn = mix(worn, settled_dust.rgb, layers.b * settled_dust.a * residue * (1.0 - rain));
+	return worn * (1.0 - (0.12 + 0.22 * wear) * shelter);
 }

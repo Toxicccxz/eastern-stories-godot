@@ -677,9 +677,11 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 	terrain_cells = cells
 	if finish != null:
 		var surface := shapes.ground_material as ShaderMaterial
-		finish.apply_ground(surface)
+		finish.apply(surface, true)
+		if not finish.dust_sources.is_empty():
+			surface.set_shader_parameter("settled_dust", finish.dust_colour)
 		if indoor or not finish.bounds.is_empty():
-			var contacts := VoxelInteriorFinish.new(_finish_config, map.get_node_or_null("Furnishings"), cells, WALLS, UNIT)
+			var contacts := VoxelInteriorFinish.new(finish, map.get_node_or_null("Furnishings"), cells, WALLS, UNIT)
 			contacts.bind_contact(surface)
 			if indoor:
 				shapes.interior_finish = contacts

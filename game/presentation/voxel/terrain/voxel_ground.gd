@@ -1091,7 +1091,6 @@ func finish_surfaces(wet: VoxelWetGround) -> void:
 		material.shader = PLANKS
 		if shapes.interior_finish != null:
 			shapes.interior_finish.bind_floor(material)
-			material.set_shader_parameter("interior_ash", shapes.interior_finish.style == "ash")
 		material.set_shader_parameter("dark_wood",Color(String(colors[0])))
 		material.set_shader_parameter("timber",Color(String(colors[colors.size()/2])))
 		material.set_shader_parameter("worn_wood",Color(String(colors[-1])))

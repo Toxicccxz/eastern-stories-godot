@@ -7,13 +7,11 @@ render_mode depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 uniform vec3 dark_wood : source_color;
 uniform vec3 timber : source_color;
 uniform vec3 worn_wood : source_color;
-uniform float interior_wear = -1.0;
-uniform bool interior_clear = false;
-uniform bool interior_ash = false;
 
 // Dust collects across boards but is rubbed off on the paths already worn
 // smooth. Scratches and dirt in the joints follow the original board grain.
 vec3 weathered_wood(vec3 wood, vec2 at, float wall, vec2 p, float polish, float fibre, float joint, float detail) {
+	bool interior_ash = map_style == ASH;
 	vec2 surface = floor(at * 44.0) / 44.0;
 	float basin = fold(surface * vec2(0.47, 0.63) + 3.1) * 0.46 + fold(surface * 1.83) * 0.275
 		+ fold(surface * 4.6) * 0.16 + fold(surface * 10.15) * 0.105;
@@ -84,11 +82,12 @@ void fragment() {
 	ALBEDO = wood;
 	ROUGHNESS = 0.74 - polish * 0.26 - 0.13 * batch.y + 0.068 * ribbon + 0.10 * joint;
 	SPECULAR = 0.27 + 0.12 * polish + 0.36 * nail;
-	if (interior_wear >= 0.0) {
+	if (map_style != 0) {
 		vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+		float interior_wear = finish_wear(district_at(at, 1.6));
 		float wall = finish_wall_distance(at);
 		wood *= mix(vec3(0.61, 0.65, 0.71), vec3(1.0), smoothstep(-0.2, 1.8, wall));
-		if (!interior_clear && interior_wear > 0.0) {
+		if (map_style != CLEAR && interior_wear > 0.0) {
 			wood = mix(wood, weathered_wood(wood, at, wall, p, polish, fibre, joint, detail), interior_wear);
 		}
 		ALBEDO = wood * (1.0 - finish_contact(at) * (0.22 + 0.23 * interior_wear));

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.59},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 15.7,
@@ -13,8 +14,9 @@
     "floor_yard": {"style": "slabs", "rough": 0.5, "lengths": [2, 3], "depths": [1, 2], "stones": ["55575d", "555e62", "6f6761", "636462", "696f6e"], "bed": "393635", "joint": 0.038, "broken": 0.075, "crack": "3c4142", "worn": ["736b62", "75796f", "81817c"], "moss": "5e713f", "moss_chance": 0.04, "cracks": 0.08, "sunk": 0, "tufts": 0}
   },
   "light": {
-    "ambient": ["bed4d5", "8aa1c9"], "ambient_energy": [0.47, 0.45],
-    "sun": ["ffebbe", "94b9ed"], "sun_energy": [0.65, 0.29],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["c1cfc9", "8ba0c3"], "ambient_energy": [0.548, 0.469],
+    "sun": ["ffe8b9", "99bae6"], "sun_energy": [0.586, 0.239],
     "sun_angle": {"dawn": [-26, -59], "day": [-43, -66], "dusk": [-22, 57], "night": [-40, 54]},
     "lamp_glow": 1.17, "window_glow": 1.35,
     "carried": {"color": "ffe0a6", "range": 4.3, "day": 0.04, "night": 0.59}
@@ -23,7 +25,7 @@
     {"kind": "sign", "at": [-80, -238], "size": [40, 16], "text": "镖", "wall_mounted": true, "board": "211c19", "letters": "edbf67:gloss", "height": 3.53, "tall": 0.81, "frame": "aa6036", "pixel_size": 0.011},
     {"kind": "sign", "at": [-224, -238], "size": [160, 16], "text": "振远镖局", "wall_mounted": true, "board": "252124", "letters": "efcd6c:glow", "height": 3.53, "tall": 0.81, "frame": "b89548", "pixel_size": 0.011},
     {"kind": "window", "at": [-382, -60], "size": [103, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-379, -60], "size": [89, 121], "rotation": 90, "height": 3.01, "soft": true, "rays": 6, "day": 1.78, "night": 0.17, "range": 5.22, "color": "fff2ce", "haze": [0.072, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-379, -60], "size": [89, 121], "rotation": 90, "height": 3.01, "soft": true, "rays": 6, "day": 1.78, "night": 0.17, "range": 5.22, "color": "fff2ce", "haze": [0, 0], "floor_patch": false},
     {"kind": "window", "at": [366, -66], "size": [86, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
     {"kind": "ledger_hook", "at": [366, 7], "rotation": -90, "wall_mounted": true},
     {"kind": "wall_sword", "at": [366, 87], "size": [72, 8], "height": 2.32, "rotation": -90, "sheath": "58231c", "wall_mounted": true},
@@ -46,7 +48,7 @@
   "life": {"cloud.biaoju": {"walls": "plaster", "grime": 0.26}},
   "ambience": {
     "dust": [
-      {"rect": [-375, -107, -199, -11], "height": [0.14, 3.11], "count": 32, "size": [0.022, 0.036, 0.019], "wind": [0.04, 0.065], "color": "ffe6b3", "beam": true, "soft": true, "beam_from": [-379, -60]},
+      {"rect": [-375, -107, -199, -11], "height": [0.14, 3.11], "count": 32, "size": [0.022, 0.036, 0.019], "wind": [0.04, 0.065], "color": "ffe6b3", "beam": false, "soft": true, "beam_from": [-379, -60]},
       {"rect": [-254, 113, -186, 181], "count": 4, "color": "e1c981", "wind": [0.9, 0.6], "size": [0.065, 0.031, 0.079], "height": [2.09, 2.97], "note": "moths round the cargo lamp"}
     ]
   },

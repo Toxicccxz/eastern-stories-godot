@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rural", "wear": 0.598, "local": {"zones": ["village.smallstorage"], "wear": 0.853}},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 14.5,
@@ -11,10 +12,11 @@
     "floor_wear": {"floor_wood": "946840", "floor_yard": "5b4735"}
   },
   "light": {
-    "ambient": ["b7c7c2", "8d9fc3"],
-    "ambient_energy": [0.48, 0.365],
-    "sun": ["f8e2b9", "abbddd"],
-    "sun_energy": [0.47, 0.18],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["bbcfca", "8ea7c5"],
+    "ambient_energy": [0.544, 0.412],
+    "sun": ["fae7bd", "a8c5e0"],
+    "sun_energy": [0.529, 0.183],
     "sun_angle": {"day": [-47, -38], "night": [-54, 42]},
     "window_glow": 1.03,
     "lamp_glow": 1.06,
@@ -39,7 +41,7 @@
     {"kind": "window", "at": [37, -207], "size": [78, 12], "rotation": 0, "wall_mounted": true, "paper_lattice": true},
     {"kind": "hanging_lantern", "at": [271, -67], "height": 2.97, "ribbed": 0.8, "paper": "b2672c", "glow": "ffc27a"},
     {"kind": "hanging_lantern", "at": [-314, 14], "height": 2.78, "ribbed": 0.72, "paper": "ab3f21", "glow": "ffc27a"},
-    {"kind": "light_shaft", "at": [57, -181], "size": [33, 57], "height": 2.57, "rays": 1, "light": "deedcb", "day": 0.36, "night": 0.027, "soft": true, "haze": [0.026, 0.003], "floor_patch": false, "range": 4.1},
+    {"kind": "light_shaft", "at": [57, -181], "size": [33, 57], "height": 2.57, "rays": 1, "light": "deedcb", "day": 0.36, "night": 0.027, "soft": true, "haze": [0.006, 0], "floor_patch": false, "range": 4.1},
     {"kind": "bones", "at": [-263, 79], "size": [32, 24], "colors": ["bdac8c", "92836d"]},
     {"kind": "bones", "at": [-404, -65], "size": [21, 14]},
     {"kind": "meat_hooks", "at": [-380, -143], "size": [69, 12], "wall_mounted": true, "cured": true, "gnawed": true},

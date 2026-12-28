@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.875, "dust": {"sources": ["forge", "anvil", "coal_heap"], "color": "352b29", "amount": 0.38}},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 13.72,
@@ -12,12 +13,12 @@
     "rock": {"style": "paving", "stones": ["767f7c", "7f8782", "868c80", "7a837f", "8b8f84"], "worn": ["7f8782", "868c80"], "bed": "5f6252", "cracks": 0.1}
   },
   "light": {
-    "ambient": {"dawn": "b999a4", "day": "b5c6d2", "dusk": "bd9391", "night": "8888c1", "midnight": "817eb8"},
-    "ambient_energy": {"dawn": 0.38, "day": 0.45, "dusk": 0.39, "night": 0.37, "midnight": 0.31},
-    "sun": {"dawn": "ffdfa7", "day": "ffeed2", "dusk": "ffa573", "night": "9bb5ec", "midnight": "97aaf1"},
-    "sun_energy": {"dawn": 0.43, "day": 0.51, "dusk": 0.38, "night": 0.21, "midnight": 0.15},
+    "ambient": {"dawn": "bb9ea5", "day": "bbc5c7", "dusk": "be9995", "night": "8a8fbd", "midnight": "8588b7"},
+    "ambient_energy": {"dawn": 0.385, "day": 0.492, "dusk": 0.395, "night": 0.394, "midnight": 0.33},
+    "sun": {"dawn": "ffdfa8", "day": "ffeac7", "dusk": "ffad7b", "night": "9eb7e5", "midnight": "9bafe9"},
+    "sun_energy": {"dawn": 0.385, "day": 0.48, "dusk": 0.34, "night": 0.176, "midnight": 0.126},
     "lamp_glow": 1.06, "window_glow": 1.04,
-    "bloom": {"intensity": 0.94, "strength": 0.96, "threshold": 0.82, "bloom": 0.041},
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "carried": {"day": 0, "night": 0.5, "range": 4.2, "color": "ffcb8b"}
   },
   "life": {
@@ -31,7 +32,7 @@
     {"kind": "tool_hooks", "at": [-60, -174], "size": [50, 16], "wall_mounted": true},
     {"kind": "tool_hooks", "at": [-1, -174], "size": [44, 16], "tools": "horseshoes", "wall_mounted": true},
     {"kind": "window", "at": [117, -172], "size": [95, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [125, -162], "size": [84, 78], "rotation": 8, "height": 2.61, "rays": 4, "soft": true, "floor_patch": false, "light": "bfdfff", "color": "d2edff", "haze": [0.043, 0.008], "day": 0.85, "night": 0.23, "range": 5.8},
+    {"kind": "light_shaft", "at": [125, -162], "size": [84, 78], "rotation": 8, "height": 2.61, "rays": 4, "soft": true, "floor_patch": false, "light": "bfdfff", "color": "d2edff", "haze": [0.01, 0], "day": 0.85, "night": 0.23, "range": 5.8},
     {"kind": "wall_shelf", "at": [201, -173], "size": [40, 16], "seed": 29, "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [-238, -22], "rotation": 90, "size": [60, 16], "wall_mounted": true},
     {"kind": "tool_hooks", "at": [-238, 47], "rotation": 90, "tools": "sickles", "wall_mounted": true},

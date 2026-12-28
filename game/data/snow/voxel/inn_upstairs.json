@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.246, "local": {"zones": ["snow.inn_2f"], "wear": 0.548}},
   "indoor": true,
   "camera_size": 16.9,
   "low_walls": [[-576, 224, 576, 256], [544, -480, 576, 256], [192, -480, 224, 256], [-224, -96, -192, 256], [-224, -128, 224, -96]],
@@ -9,7 +10,7 @@
   "wall_height": 3.55,
   "palette": {"wall": "d4b78f", "beam": "603729"},
   "ground": {"boundary": {"colors": ["4b2e24", "422e27", "513525"]}, "floor_wood": {"style": "planks", "colors": ["6c4739", "93654d", "bea17a"]}},
-  "light": {"ambient": {"dawn": "cbaaaa", "day": "dcc2a5", "dusk": "cf9298", "night": "9293cf", "midnight": "8985c8"}, "ambient_energy": {"dawn": 0.38, "day": 0.43, "dusk": 0.38, "night": 0.33, "midnight": 0.31}, "sun": {"dawn": "ffe2a2", "day": "ffe7bd", "dusk": "ffae7a", "night": "a4bcec", "midnight": "969ed8"}, "sun_energy": {"dawn": 0.42, "day": 0.46, "dusk": 0.35, "night": 0.18, "midnight": 0.13}, "lamp_glow": 1.12, "carried": {"day": 0.04, "night": 0.54, "range": 4.3, "color": "ffe6c0"}},
+  "light": {"bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016}, "ambient": {"dawn": "cab0b0", "day": "d0cbbb", "dusk": "cd9ba0", "night": "9aa5cf", "midnight": "959dcb"}, "ambient_energy": {"dawn": 0.385, "day": 0.524, "dusk": 0.385, "night": 0.428, "midnight": 0.402}, "sun": {"dawn": "ffe3a7", "day": "ffe9c2", "dusk": "ffb684", "night": "a5bfe6", "midnight": "9dafdb"}, "sun_energy": {"dawn": 0.376, "day": 0.51, "dusk": 0.313, "night": 0.196, "midnight": 0.142}, "lamp_glow": 1.12, "carried": {"day": 0.04, "night": 0.54, "range": 4.3, "color": "ffe6c0"}},
   "props": [
     {"kind": "rug", "at": [0, -264], "size": [160, 112], "cloth": "936346", "border": "c7ac78", "motif": "c39a68", "weave": "peony"},
     {"kind": "rug", "at": [-400, 96], "size": [128, 96], "cloth": "687b61", "border": "b4ae83", "motif": "96a07b", "weave": "leaf"},

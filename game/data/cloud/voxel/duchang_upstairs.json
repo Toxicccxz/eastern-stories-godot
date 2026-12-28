@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.505},
   "note": "duchang2.c: several tables draw a crowd upstairs. Lamps hung to one side of each table leave the crossing and stairs clear.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -13,11 +14,12 @@
     {"rect": [-410, -266, 412, 285], "style": "boards", "colors": ["5d3b2f", "6e4933", "623f2a", "69402d"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": {"dawn": "c79b75", "day": "98a29d", "dusk": "b1784c"},
-    "ambient": ["c1b3ae", "7492ad"],
-    "ambient_energy": [0.49, 0.39],
-    "sun": ["ffe1b9", "92bed9"],
-    "sun_energy": [0.5, 0.29],
+    "ambient": ["c1c0bc", "85a1b9"],
+    "ambient_energy": [0.531, 0.441],
+    "sun": ["ffe5be", "99c0db"],
+    "sun_energy": [0.523, 0.248],
     "sun_angle": {"dawn": [-19, 52], "day": [-44, -34], "dusk": [-24, 57], "night": [-41, 55]},
     "window_glow": 1.59,
     "lamp_glow": 1.17,
@@ -31,7 +33,7 @@
     {"kind": "sign", "at": [330, 70], "size": [64, 16], "text": "", "wall_mounted": false, "board": "1e1a16", "height": 1.6, "tall": 0.5, "frame": "3a3028", "note": "duchang2.c promises two taels for one, but only the downstairs judge takes bets (DECISIONS). Keep the carved board without advertising a wager."},
     {"kind": "window", "at": [-196, -235], "size": [107, 16], "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [98, -235], "size": [99, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [99, -234], "size": [84, 109], "height": 2.82, "soft": true, "rays": 5, "color": "fff0c8", "day": 1.13, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [99, -234], "size": [84, 109], "height": 2.82, "soft": true, "rays": 5, "color": "fff0c8", "day": 1.13, "night": 0.085, "range": 4.82, "haze": [0.019, 0], "floor_patch": false},
     {"kind": "window", "at": [-379, 115], "size": [86, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [-379, -113], "size": [96, 16], "rotation": 90, "wall_mounted": true, "shut": true},
     {"kind": "wall_scroll", "at": [377, -85], "size": [58, 16], "rotation": -90, "wall_mounted": true, "calligraphy": true, "ink": "2c302d"},

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.743},
   "note": "butchery.c: a north-facing rack of cuts, a bone sign at the east door, flies in the air. Damp, patched stone by the block; drying garlic at the high window.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -29,11 +30,12 @@
     "boundary": {"colors": ["4d3833", "543f39", "473432"]}
   },
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-20, -57], "day": [-39, 41], "dusk": [-25, 64], "night": [-41, -46]},
-    "ambient": ["bbd0d2", "90a1c3"],
-    "ambient_energy": [0.49, 0.38],
-    "sun": ["ffeec9", "b2c4e7"],
-    "sun_energy": [0.55, 0.31],
+    "ambient": ["becdc8", "8fa0bf"],
+    "ambient_energy": [0.505, 0.425],
+    "sun": ["ffeac2", "aec2e3"],
+    "sun_energy": [0.465, 0.245],
     "lamp_glow": 1.06,
     "window_glow": 1.36,
     "carried": {"color": "ffca98", "range": 4.35, "day": 0.06, "night": 0.57}
@@ -47,7 +49,7 @@
     {"kind": "string_hang", "at": [-232, 117], "rotation": 90, "goods": "garlic", "seed": 3, "wall_mounted": true},
     {"kind": "string_hang", "at": [-232, 135], "rotation": 90, "goods": "garlic", "seed": 4, "wall_mounted": true},
     {"kind": "window", "at": [-236, 53], "size": [74, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-229, 53], "size": [64, 89], "rotation": 79, "height": 2.86, "rays": 5, "soft": true, "floor_patch": false, "color": "ffe3b4", "light": "ffe3b4", "day": 1.13, "night": 0.12, "range": 5.65, "haze": [0.063, 0.013]},
+    {"kind": "light_shaft", "at": [-229, 53], "size": [64, 89], "rotation": 79, "height": 2.86, "rays": 5, "soft": true, "floor_patch": false, "color": "ffe3b4", "light": "ffe3b4", "day": 1.13, "night": 0.12, "range": 5.65, "haze": [0.015, 0]},
     {"kind": "window", "at": [219, 95], "size": [67, 16], "rotation": -90, "paper_lattice": true, "shut": true, "wall_mounted": true},
     {"kind": "steelyard", "at": [-204, 1], "height": 2.26},
     {"kind": "hanging_lantern", "at": [137, -80], "height": 3.06, "paper": "b74e31", "glow": "ff9957", "ribbed": 1.11, "flicker": 0.075},
