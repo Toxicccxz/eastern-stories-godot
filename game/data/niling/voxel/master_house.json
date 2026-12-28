@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.382, "haze_scale": 0.487, "dust": {"sources": ["brazier"], "color": "674736", "amount": 0.18, "planks": true}},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 12.8,
@@ -22,13 +23,13 @@
   "flora": {"grass_density": 0.0, "density": {"floor_wood": 0.0, "boundary": 0.2}, "grass_colors": ["766c46", "8c8254"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},
   "light": {
     "sky": ["30252b", "181622"],
-    "ambient": ["dbc3b0", "b5a3ae"],
-    "ambient_energy": [0.672, 0.429],
-    "sun": ["ffe2bb", "c7b0bd"],
-    "sun_energy": [0.504, 0.201],
+    "ambient": ["d9c4b0", "ad9daa"],
+    "ambient_energy": [0.612, 0.421],
+    "sun": ["ffe1b7", "bbb2c2"],
+    "sun_energy": [0.435, 0.189],
     "sun_angle": {"day": [-51, -52], "night": [-44, 17]},
-    "lamp_glow": 1.11,
-    "bloom": {"threshold": 1.13, "intensity": 0.38, "strength": 0.74, "bloom": 0.035}
+    "lamp_glow": 1.07,
+    "bloom": {"threshold": 1.13, "intensity": 0.38, "strength": 0.74, "bloom": 0.012}
   },
   "life": {
     "niling.master": {"walls": "brick", "tidy": true, "hangings": [], "hang": 0.0, "ambience": []}

@@ -322,6 +322,13 @@ func _check_icecave(tree: SceneTree, map: WorldMapController) -> void:
 	_check(view.geometry.ambience._fish.size() >= 8, "lakebottom2.c: 顶外的小鱼游来游去")
 	for part: String in ["Glacier","FrozenFilm","DeepWater","Vault","SpiralIce","BrokenIce","LuminousFronds","Incisions"]:
 		_check(view.geometry.find_child(part,true,false) != null, "built the ice cave's %s" % part)
+	_check_vault(view)
+	var sheet := view.geometry.find_child("Glacier", true, false) as MeshInstance3D
+	if sheet != null:
+		var ice := sheet.material_override as ShaderMaterial
+		_check(ice != null and is_equal_approx(ice.get_shader_parameter("bank_shine"), view.geometry.ground.bank_shine)
+			and ice.get_shader_parameter("frost") == Color(String(view.layout["ground"]["cave_floor"]["colors"][-1])),
+			"the glacier tempers the reflection while keeping its own white frost")
 	_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() >= 4, "lakebottom1.c: 发光的藻类植物 are the cave's light")
 	_check(float(view.layout.get("flora", {}).get("cliff_foot_tufts", 1.0)) == 0.0, "no grass on the ice")
 	var hall: Rect2 = MapPlaces.zone_rect(map, &"village.lakebottom2")
@@ -330,6 +337,15 @@ func _check_icecave(tree: SceneTree, map: WorldMapController) -> void:
 	_check(await MapPlaces.drive_to_zone(tree, map, &"village.lakebottom2"), "walk from the frozen way in into the hall")
 	await _check_guardians(tree, view)
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"village.lakebottom2", Vector2(176, 288), 48.0)), "across it to the ice stair")
+
+
+func _check_vault(view: WorldVoxelView) -> void:
+	var vault := view.geometry.find_child("Vault", true, false) as MeshInstance3D
+	var shell := vault.material_override as StandardMaterial3D if vault != null else null
+	var shine := view.geometry.ground.bank_shine
+	_check(shell != null and shell.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		and shine > 0.0 and shine < 1.0 and is_equal_approx(shell.metallic_specular, 0.5 * shine),
+		"the half-clear ice catches a little light over the silhouettes")
 
 
 func _check_guardians(tree: SceneTree, view: WorldVoxelView) -> void:
@@ -366,6 +382,7 @@ func _check_seal_chamber(tree: SceneTree, map: WorldMapController) -> void:
 	_check(view.layout["ground"]["cave_floor"]["style"] == "ice" and view.layout["cliffs"]["strata"][0] == "d8eaf4", "the cave's ice, floor and walls")
 	var lit_pillar: bool = view.layout["props"].any(func(prop: Dictionary) -> bool: return prop["kind"] == "ice_pillar" and prop.get("light", false) and String(prop.get("glow", "")).begins_with("fff"))
 	_check(lit_pillar, "璃虹's pillar carries the warm light")
+	_check_vault(view)
 	_check(view.geometry.ambience._fish.size() >= 3 and view.geometry.find_children("*", "OmniLight3D", true, false).size() >= 2, "the shadows over the vault, the pillar's light and the weed's")
 	_check(view.layout["actors"]["native.npc.lihong"]["body"] == "statue", "璃虹 in the ice never stirs")
 	var room: Rect2 = MapPlaces.zone_rect(map, &"village.seal_altar")

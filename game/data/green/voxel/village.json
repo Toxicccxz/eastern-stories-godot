@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "rural", "wear": 0.436, "wet_shine": 0.471, "local": {"style": "rough", "wear": 0.82, "zones": ["green.field1", "green.station0", "green.station1"]}},
+  "finish": {"style": "rural", "wear": 0.436, "wet_shine": 0.471, "paving_only": true, "local": {"style": "rough", "wear": 0.82, "zones": ["green.field1", "green.station0", "green.station1"]}},
   "indoor": false,
   "camera_size": 17.8,
   "sunbreaks": {"rect": [-240, -160, 2440, 2304], "axis": [0.8, -0.6], "shade": "8aa9bd", "amount": 0.42, "clearings": ["green.field0", "green.path4", "green.station0", "green.field1"], "flecks": 0.18, "stone_wear": 0.56},

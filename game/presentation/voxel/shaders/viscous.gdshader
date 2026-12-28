@@ -7,6 +7,7 @@ uniform sampler2D under_depth : hint_depth_texture, filter_nearest, repeat_disab
 #include "cloud_noise.gdshaderinc"
 
 uniform bool mirror = false;
+uniform float bank_shine = 1.0;
 uniform vec3 lamp = vec3(0.0);
 uniform vec3 tint : source_color;
 uniform vec2 walker = vec2(9999.0);
@@ -56,14 +57,14 @@ void fragment() {
 		vec4 edges = smoothstep(vec4(0.48),vec4(0.90),vec4(-side.x,side.x,-side.y,side.y))*COLOR;
 		float lip = max(max(edges.x,edges.y),max(edges.z,edges.w));
 		float rim = lip*smoothstep(0.41,0.80,width+0.22*ridge);
-		float film = scene.a*(0.21+0.14*width);
+		float film = scene.a*(0.21+0.14*width)*bank_shine;
 		ALBEDO *= 1.0-film*0.7;
 		vec3 glint = vec3(0.057,0.085,0.11) + lamp*light*(0.12+0.12*drift);
 		EMISSION = scene.rgb*film + vec3(0.05,0.10,0.13)*width*width*0.28;
-		EMISSION += glint*(0.84*streak+0.69*rim+0.09*drift*light)*(1.0-0.64*pressure);
+		EMISSION += glint*(0.84*streak*bank_shine+0.69*rim+0.09*drift*light)*(1.0-0.64*pressure);
 		ALBEDO *= 1.0-0.33*lip;
 		NORMAL = normalize(NORMAL + vec3(tilt*0.38,0.0));
-		ROUGHNESS = 0.26+0.10*(1.0-width);
-		SPECULAR = 0.40;
+		ROUGHNESS = mix(0.64,0.26,bank_shine)+0.10*(1.0-width);
+		SPECULAR = 0.40*bank_shine;
 	}
 }

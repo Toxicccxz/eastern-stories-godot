@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "rough", "wear": 0.622, "haze_scale": 0.606, "wet_shine": 0.116, "paving_only": true, "local": {"zones": ["goathill.canyon1", "goathill.canyon2", "goathill.canyon3"], "wear": 0.796}},
+  "finish": {"style": "rough", "wear": 0.622, "haze_scale": 0.606, "wet_shine": 0.116, "bank_shine": 0.346, "paving_only": true, "shelters": ["lean_to"], "local": {"zones": ["goathill.canyon1", "goathill.canyon2", "goathill.canyon3"], "wear": 0.796}},
   "indoor": false,
   "camera_size": 16.8,
   "detailed_people": true,

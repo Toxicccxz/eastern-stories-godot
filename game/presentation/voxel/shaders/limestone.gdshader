@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "cloud_noise.gdshaderinc"
 uniform float wet = 0.0;
 uniform float earth_darken = 0.8;
+uniform float bank_shine = 1.0;
 varying vec2 rock;
 
 void vertex() {
@@ -54,6 +55,8 @@ void fragment() {
 	// Water lodged in fissures and worn hollows catches the moving lamp.
 	float gloss = smoothstep(0.54,0.79,cloud*0.74+crumbs*0.29+crack*0.27+UV.x*0.15);
 	ALBEDO = color * mix(1.0,earth_darken,wet) * (1.0-gloss*0.23);
-	ROUGHNESS = mix(0.84,0.29,gloss);
-	SPECULAR = 0.24;
+	// A trace of moving light stays in damp joints and calcite veins.
+	float sheen = mix(bank_shine, 1.0, max(calcite, crack) * 0.42);
+	ROUGHNESS = mix(0.84,0.29,gloss*sheen);
+	SPECULAR = 0.24 * sheen;
 }

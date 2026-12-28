@@ -20,7 +20,51 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_wet(tree)
 	_check_road_shelter()
 	_check_waterside()
+	_check_court("imperial/imperial_guard_camp", &"imperial.guard_yard", &"imperial.duty_room")
+	_check_court("imperial/imperial_cold_palace", &"imperial.cold_yard", &"imperial.cold_room")
+	_check_court("village/farmhouse_house", &"village.fmhousback", &"village.farmhouse1")
+	_check_shelters("latemoon/latemoon_garden", 1)
+	_check_shelters("imperial/imperial_guard_camp", 2)
+	_check_shelters("choyin/choyin_yamen", 2)
+	_check_shelters("chuenyu/castle", 2)
+	_check_shelters("goathill/goathill_mountain", 1)
+	_check_shelters("choyin/huxin", 1)
+	_check_village_paths()
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_court(scene: String, yard: StringName, room: StringName) -> void:
+	var map := (load("res://scenes/world/%s.tscn" % scene) as PackedScene).instantiate() as WorldMapController
+	var view := map.get_node("MapView") as WorldVoxelView
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(view.layout_path))
+	var rain := VoxelWeather.new()
+	rain.open_air = VoxelWeather.courts(map, config["finish"])
+	var outside := VoxelMapGeometry.point(map.physical_zone(yard).global_rect().get_center())
+	var inside := VoxelMapGeometry.point(map.physical_zone(room).global_rect().get_center())
+	_check(not rain._sheltered(outside) and rain._sheltered(inside), "%s takes rain but %s stays dry" % [yard, room])
+	rain.free()
+	map.free()
+
+
+func _check_shelters(scene: String, expected: int) -> void:
+	var map := (load("res://scenes/world/%s.tscn" % scene) as PackedScene).instantiate() as WorldMapController
+	var view := map.get_node("MapView") as WorldVoxelView
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(view.layout_path))
+	var boxes := VoxelWeather.roof_boxes(config.get("props", []), config["finish"].get("shelters", []), map.get_node_or_null("Furnishings"))
+	_check(boxes.size() == expected, "%s shelters the ground under every intact pavilion or shed" % scene)
+	map.free()
+
+
+func _check_village_paths() -> void:
+	for path: String in ["green/voxel/village", "village/voxel/main"]:
+		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % path))
+		var wet := VoxelWetGround.new()
+		wet.paving_only = config["finish"].get("paving_only", false)
+		var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "street", Vector2i(24, 8): "path"}
+		wet.lay(cells, func(_at: Vector2i, kind: String) -> Dictionary: return config["ground"][kind])
+		var mask := (wet.material.get_shader_parameter("paved") as Texture2D).get_image()
+		_check(mask.get_pixel(0, 0).r > 0.99 and mask.get_pixel(1, 0).r < 0.01,
+			"%s: stone reflects a lamp, packed earth and loose gravel only darken" % path)
 
 
 func _check_waterside() -> void:
@@ -63,7 +107,7 @@ func _check_road_shelter() -> void:
 	var roof := {"kind": "cloth_roof", "at": [8, 8], "size": [12, 12], "elevation": 2.3}
 	var roofs := VoxelWeather.roof_boxes([roof], ["cloth_roof"])
 	var rain := VoxelWeather.new()
-	rain.configure("rain", false, [], roofs)
+	rain.configure("rain", false, roofs)
 	var wet := VoxelWetGround.new()
 	wet.paving_only = true
 	var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "street", Vector2i(24, 8): "street", Vector2i(40, 8): "path"}

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.039, "wet_shine": 0.163, "paving_only": true, "open_air": ["imperial.garden", "imperial.cold_gate"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -203,21 +204,21 @@
   "player_reveal": 2.04,
   "npc_reveal": 1.62,
   "light": {
-    "ambient": {"dawn": "9da7cd", "day": "a7bdd4", "dusk": "828ac6", "night": "768be1", "midnight": "5165ad"},
-    "ambient_energy": {"dawn": 0.74, "day": 0.72, "dusk": 0.74, "night": 0.71, "midnight": 0.56},
-    "sun": {"dawn": "ffc285", "day": "ffdfae", "dusk": "ff975f", "night": "9ac7ff", "midnight": "99adfb"},
-    "sun_energy": {"dawn": 1.26, "day": 1.36, "dusk": 1.3, "night": 0.64, "midnight": 0.45},
+    "ambient": {"dawn": "a1adcf", "day": "adc2d6", "dusk": "8a94c9", "night": "7b8fd8", "midnight": "5f72b0"},
+    "ambient_energy": {"dawn": 0.708, "day": 0.685, "dusk": 0.708, "night": 0.674, "midnight": 0.532},
+    "sun": {"dawn": "ffc88f", "day": "ffe3b6", "dusk": "ffa26e", "night": "9fc7f8", "midnight": "9eb3f5"},
+    "sun_energy": {"dawn": 1.096, "day": 1.163, "dusk": 1.131, "night": 0.537, "midnight": 0.378},
     "sun_angle": {"dawn": [-19, -76], "day": [-46, -52], "dusk": [-17, 57], "night": [-54, -62], "midnight": [-40, -27]},
     "sky": {"dawn": "a18082", "day": "557676", "dusk": "944d4b"},
-    "lamp_glow": 1.15,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+    "lamp_glow": 1.07,
+    "bloom": {"day": 0.182, "intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "outside": "mist",
   "sunbreaks": {"rect": [-768, -580, 768, 420], "axis": [-0.87, 0.47], "shade": "334565", "amount": 0.74, "flecks": 0.56, "stone_wear": 0.32},
   "canopy_light": {
     "height": 8,
     "mist": "ffcf86",
-    "haze": 0.185,
+    "haze": 0.018,
     "openings": [[-587, -211, 55, 0.74], [-146, 136, 84, 0.91], [154, -33, 56, 1.35], [275, 170, 66, 0.85], [123, -268, 78, 0.83], [498, 145, 75, 1.12], [332, -137, 68, 1.25], [-165, -230, 95, 0.62]]
   },
   "ambience": {

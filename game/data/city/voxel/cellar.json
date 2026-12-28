@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.56, "haze_scale": 0.293, "keep_sky": true, "ink_strength": 0.786},
   "note": "midao1.c, jitan.c: a cell under the altar, nothing but a broken bed and straw. The stone in the ceiling slides back to let down the stair. Chapter 9: looking under the bed discloses the other slab.",
   "indoor": true,
   "outside": "mist",
@@ -9,13 +10,13 @@
   "edge": {"none": true},
   "light": {
     "sky": ["141822", "080c17"],
-    "ambient": ["958c89", "7e84a4"],
-    "ambient_energy": [0.51, 0.45],
-    "sun": ["beb9ac", "91a8d1"],
-    "sun_energy": [0.49, 0.24],
+    "ambient": ["999493", "7f87a5"],
+    "ambient_energy": [0.484, 0.437],
+    "sun": ["c3c0b3", "96acd0"],
+    "sun_energy": [0.427, 0.223],
     "sun_angle": {"day": [-54, 71], "dawn": [-54, 60], "dusk": [-26, -68], "night": [-42, 63], "midnight": [-42, 63]},
     "carried": {"color": "ffd18d", "range": 3.5, "attenuation": 1.4, "day": 0.37, "night": 0.69},
-    "bloom": {"intensity": 0.96, "strength": 1.04, "threshold": 0.81, "bloom": 0.024}
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "entrances": {
     "city.midao1.up": {"floor_guides": false, "label_height": 4.11, "arrow_height": 3.39, "arrow_scale": 0.56},
@@ -57,7 +58,7 @@
     {"kind": "coffer_bay", "at": [225, 96], "size": [130, 24], "height": 3.23, "wood": "623325", "rotation": -90, "occludes": true, "wall_mounted": true},
     {"kind": "folding_stair", "on_passage": "city.midao1.up", "height": 2.87, "stone": "897969"},
     {"kind": "straw_patch", "on_passage": "city.midao1.down", "uncover_at": "city.midao1.landmark.bed", "stone": "625447"},
-    {"kind": "light_shaft", "at": [95, 55], "size": [29, 55], "height": 3.02, "rotation": 18, "soft": true, "color": "9cdfff", "light": "b5e7ff", "haze": [0.092, 0.052], "day": 1.93, "night": 0.91, "range": 4.72, "rays": 5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [95, 55], "size": [29, 55], "height": 3.02, "rotation": 18, "soft": true, "color": "9cdfff", "light": "b5e7ff", "haze": [0.034, 0.015], "day": 1.53, "night": 0.647, "range": 4.72, "rays": 5, "floor_patch": false},
     {"kind": "glow", "at": [98, 93], "size": [1, 1], "height": 1.3, "day": 1.82, "night": 1.05, "range": 3.97, "color": "85cdee"},
     {"kind": "candle_ends", "at": [162, 40], "size": [22, 12], "height": 0.97, "flame": 1.24, "wall_mounted": true},
     {"kind": "glow", "at": [192, 113], "height": 1.11, "color": "ffab55", "day": 1.05, "night": 1.14, "range": 3.4},

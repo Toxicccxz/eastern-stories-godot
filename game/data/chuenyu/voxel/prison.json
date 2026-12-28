@@ -1,16 +1,18 @@
 {
+  "finish": {"style": "ash", "wear": 0.706, "haze_scale": 0.367, "bank_shine": 0.344, "keep_sky": true, "ink_strength": 0.897, "local": {"zones": ["chuenyu.tortureroom", "chuenyu.tortureroom2"], "wear": 0.776}, "dust": {"sources": ["haystack", "chained_bones"], "color": "5c4634", "amount": 0.251}},
   "indoor": true,
   "outside": "mist",
   "camera_size": 13.6,
   "note": "tunnel1–6.c: 这里黑黑暗暗，几乎伸手不见五指。唯一的光亮来自墙上忽明忽暗的松油灯 — rock, damp, old blood gone black on the floor, a torch each; the 刑房 with their chains and instruments and bones; in tunnel4 sunlight through the slab's cracks. A cave: no lived-in layer.",
   "edge": {"none": true},
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "carried": {"color": "ffd9a5", "range": 4.2, "attenuation": 1.25, "day": 0.31, "night": 0.31},
-    "ambient": ["a6adbf", "a6adbf"],
-    "ambient_energy": [0.69, 0.69],
+    "ambient": ["a6afbf", "9fa8ba"],
+    "ambient_energy": [0.647, 0.647],
     "sky": ["151925", "151925"],
-    "sun": ["b6cce1", "b6cce1"],
-    "sun_energy": [0.27, 0.27],
+    "sun": ["bdcfdd", "b3c9dd"],
+    "sun_energy": [0.249, 0.249],
     "note": "underground: no day or night, the torches"
   },
   "cliffs": {
@@ -117,7 +119,7 @@
     {"kind": "straw_patch", "at": [1662, 2000], "size": [72, 46]},
     {"kind": "overhang", "at": [1436, 1791], "size": [90, 35], "height": 2.34, "colors": ["504d54", "373941", "534c45", "444653"], "rootlets": ["785241", "53372e", "694334"], "occludes": true},
     {"kind": "mushrooms", "at": [1436, 1812], "size": [59, 24], "count": 4, "caps": true, "colors": ["a75c35", "d78847", "bc7247"]},
-    {"kind": "light_shaft", "at": [1536, 1868], "size": [178, 107], "height": 4.55, "rays": 3, "soft": true, "haze": [0.083, 0.009], "floor_patch": false, "color": "fff2cb", "light": "fbe5b9", "day": 2.45, "night": 0.19, "range": 5.53, "note": "tunnel4.c: 从石板的缝隙间射进几束阳光"},
+    {"kind": "light_shaft", "at": [1536, 1868], "size": [178, 107], "height": 4.55, "rays": 3, "soft": true, "haze": [0.034, 0.005], "floor_patch": false, "color": "fff2cb", "light": "fbe5b9", "day": 1.943, "night": 0.135, "range": 5.53, "note": "tunnel4.c: 从石板的缝隙间射进几束阳光"},
     {"kind": "torch", "at": [2522, 1784], "size": [16, 16], "height": 1.54, "sconce": "4a4143", "range": 7.7, "day": 2.02, "night": 2.02, "note": "tortureroom2.c"},
     {"kind": "stains", "at": [2634, 1987], "size": [151, 105], "colors": ["502528", "602e28", "442528"], "count": 21},
     {"kind": "straw_patch", "at": [2444, 2006], "size": [72, 46]},

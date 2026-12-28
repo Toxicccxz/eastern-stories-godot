@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "rural", "wear": 0.518, "wet_shine": 0.462, "water_shine": 0.575, "local": {"style": "clear", "wear": 0.135, "zones": ["village.lakeside"]}},
+  "finish": {"style": "rural", "wear": 0.518, "wet_shine": 0.462, "water_shine": 0.575, "paving_only": true, "bank_shine": 0.272, "puddle_shine": 0.26, "local": {"style": "clear", "wear": 0.135, "zones": ["village.lakeside"]}},
   "indoor": false,
   "camera_size": 24,
   "note": "傅家坡与玉螺湖 (d/village): down from 天驼关's yellow valley the 黄土大道, wide enough for eight carts, greens as it goes south to the 三叉路口; the 青石小路 worn bright west past the farmhouse, 刘家's garden and the great melon field behind its ditch to the wall of tall grass; south between willows past the lakeside and its boats, the rice and 田老财's grey walls with the great locust; 玉螺湖 wide and misty, 忘情谷's ridges beyond it with the small path along its far shore.",

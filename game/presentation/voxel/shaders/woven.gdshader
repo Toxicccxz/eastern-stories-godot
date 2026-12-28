@@ -75,10 +75,10 @@ void fragment() {
 	ROUGHNESS = 0.94;
 	if (map_style != 0) {
 		vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
-		float local = district_at(at, 1.6);
-		float scuffs = finish_scuffs(local);
+		float wear, scuffs, ash;
+		interior_wear(at, wear, scuffs, ash);
 		float shelter = finish_contact(at);
-		ALBEDO *= 1.0 - shelter * (0.22 + 0.23 * finish_wear(local));
+		ALBEDO *= 1.0 - shelter * (0.22 + 0.23 * wear);
 		if (scuffs > 0.0) {
 			float dust = fleck(floor(at * 33.0) / 11.0) * 0.36 + fleck(at * 0.89) * 0.64;
 			float abrasion = smoothstep(0.49, 0.80, dust + 0.11 * thread + 0.07 * shelter);

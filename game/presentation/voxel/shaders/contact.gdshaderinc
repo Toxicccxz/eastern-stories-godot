@@ -3,6 +3,17 @@
 // Boards, paving and rugs follow one continuous wear field, even if
 // a piece straddles the threshold. Preserve the material's own grain.
 uniform vec2 surface_wear = vec2(0.0);
+uniform vec3 district_wear = vec3(0.0);
+
+float style_share(int style, vec3 weights) {
+	float share = map_style == style ? district_base(weights) : 0.0;
+	for (int i = 0; i < 3; i++) {
+		if (district_styles[i] == style) {
+			share += weights[i];
+		}
+	}
+	return share;
+}
 
 float finish_wear(float local) {
 	return mix(surface_wear.x, surface_wear.y, local);
@@ -18,6 +29,21 @@ float finish_scuffs(float local) {
 		return surface_wear.y * local * dirt;
 	}
 	return finish_wear(local);
+}
+
+// Use the same district field and sampling width as the adjoining stone.
+void interior_wear(vec2 at, out float wear, out float scuffs, out float ash) {
+	if (district_rect.z > 0.0) {
+		vec3 weights = districts_at(at, 1.7);
+		wear = surface_wear.x * district_base(weights) + dot(weights, district_wear);
+		scuffs = wear * (1.0 - style_share(CLEAR, weights));
+		ash = style_share(ASH, weights);
+	} else {
+		float local = district_at(at, 1.6);
+		wear = finish_wear(local);
+		scuffs = finish_scuffs(local);
+		ash = map_style == ASH ? 1.0 : 0.0;
+	}
 }
 
 // Red holds furniture contact, green fades out over 4.25 units from real walls.

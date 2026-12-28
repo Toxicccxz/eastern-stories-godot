@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "clear", "wear": 0.028, "wet_shine": 0.196, "open_air": ["chuenyu.west_garden", "chuenyu.north_garden", "chuenyu.east_garden", "chuenyu.south_garden"], "local": {"zones": ["chuenyu.storage"], "wear": 0.39}},
+  "finish": {"style": "clear", "wear": 0.028, "wet_shine": 0.196, "shelters": ["pavilion"], "open_air": ["chuenyu.west_garden", "chuenyu.north_garden", "chuenyu.east_garden", "chuenyu.south_garden"], "local": {"zones": ["chuenyu.storage"], "wear": 0.39}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,

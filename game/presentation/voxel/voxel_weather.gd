@@ -147,17 +147,23 @@ static func falls(level: int, indoor: bool, takes_weather: bool) -> float:
 	return 1.0 if not indoor and takes_weather and level >= int(part("weather").get("from_level", 4)) else 0.0
 
 
-## Builds the drops and rings of `p_kind` (kind_for()); nothing for "". `dry`: the voxel config's
-## roofed places, each [x0, y0, x1, y1] in map px and the roof's height in units after it (3 if none).
-func configure(p_kind: String, low_quality: bool, dry: Array = [], roofs: Array[AABB] = []) -> void:
-	kind = p_kind
-	_dry.assign(roofs)
+## Resolve the shelter once for drops and wet ground alike. The four
+## bounds are in map pixels, the optional roof height is in world units.
+static func dry_boxes(dry: Array) -> Array[AABB]:
+	var boxes: Array[AABB] = []
 	for rect: Variant in dry:
 		if rect is Array and (rect as Array).size() >= 4:
 			var from: Vector3 = VoxelMapGeometry.point(Vector2(float(rect[0]), float(rect[1])))
 			var to: Vector3 = VoxelMapGeometry.point(Vector2(float(rect[2]), float(rect[3])))
 			var top: float = float(rect[4]) if (rect as Array).size() > 4 else 3.0
-			_dry.append(AABB(Vector3(minf(from.x, to.x), -1.0, minf(from.z, to.z)), Vector3(absf(to.x - from.x), top + 1.0, absf(to.z - from.z))))
+			boxes.append(AABB(Vector3(minf(from.x, to.x), -1.0, minf(from.z, to.z)), Vector3(absf(to.x - from.x), top + 1.0, absf(to.z - from.z))))
+	return boxes
+
+
+## Builds the drops and rings of `p_kind` (kind_for()); nothing for "".
+func configure(p_kind: String, low_quality: bool, roofs: Array[AABB] = []) -> void:
+	kind = p_kind
+	_dry.assign(roofs)
 	_look = part("weather").get("kinds", {}).get(kind, {})
 	if _look.is_empty():
 		kind = ""

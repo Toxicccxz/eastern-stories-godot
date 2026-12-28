@@ -10,7 +10,7 @@ var _height: float
 var _depth: float
 
 
-func draw(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float) -> void:
+func draw(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float, bank_shine: float = 1.0) -> void:
 	_width = w
 	_height = float(data.get("height",10.0))
 	_depth = d
@@ -27,6 +27,8 @@ func draw(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float) -> void
 	glaze.vertex_color_use_as_albedo = true
 	glaze.cull_mode = BaseMaterial3D.CULL_DISABLED
 	glaze.roughness = 0.24
+	# Soften the reflection on the shell without obscuring the shoals behind it.
+	glaze.metallic_specular *= bank_shine
 	_skin(root,0.0,ribs,glaze,"Vault")
 	# Tapering seams of ice following the vault's meridians.
 	for i: int in ribs+1:

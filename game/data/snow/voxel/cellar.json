@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.58, "haze_scale": 0.37, "keep_sky": true, "ink_strength": 0.89, "dust": {"sources": ["crocks", "old_furniture"], "color": "5a4638", "amount": 0.166}},
   "note": "secret_storage.c: little more than an old cot and straw. Water slowly collects by the wall. A shaft of daylight through the stairwell.",
   "indoor": true,
   "outside": "mist",
@@ -19,8 +20,9 @@
     "boundary": {"colors": ["1a1e26", "24222a", "1c1b22"]}
   },
   "light": {
-    "sky": ["19242e", "101320"], "ambient": ["94a2ac", "7a8abd"], "ambient_energy": [0.41, 0.31],
-    "sun": ["becfdb", "9fabc9"], "sun_energy": [0.32, 0.15], "lamp_glow": 1.07,
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
+    "sky": ["19242e", "101320"], "ambient": ["98a6af", "7c8cb9"], "ambient_energy": [0.396, 0.322],
+    "sun": ["c3d1d9", "a1aeca"], "sun_energy": [0.289, 0.142], "lamp_glow": 1.07,
     "carried": {"color": "ffc489", "range": 3.34, "attenuation": 1.29, "day": 0.38, "night": 0.59}
   },
   "ambience": {
@@ -29,7 +31,7 @@
   "entrances": {"snow.secret_storage.up": {"arrow_scale": 0.57, "arrow_height": 2.15, "label_height": 2.81, "floor_guides": false}},
   "props": [
     {"kind": "stairs", "at": [-104, 104], "size": [48, 48], "rotation": 180, "colors": ["67503c", "453126", "a58458"]},
-    {"kind": "light_shaft", "at": [-96, 104], "rotation": 161, "size": [51, 82], "height": 2.94, "light": "9dcbee", "color": "a5deff", "day": 1.62, "night": 0.91, "haze": [0.112, 0.046], "range": 5.05, "soft": true, "rays": 5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-96, 104], "rotation": 161, "size": [51, 82], "height": 2.94, "light": "9dcbee", "color": "a5deff", "day": 1.285, "night": 0.647, "haze": [0.034, 0.015], "range": 5.05, "soft": true, "rays": 5, "floor_patch": false},
     {"kind": "glow", "at": [76, -48], "height": 1.81, "color": "ffc979", "day": 0.82, "night": 0.64, "range": 4.42},
     {"kind": "coffer_bay", "at": [0, -126], "height": 3.45, "size": [228, 18], "wood": "513626", "occludes": true, "wall_mounted": true},
     {"kind": "scratches", "at": [79, -122], "size": [38, 8], "height": 1.53, "rows": 2, "color": "b09065", "wall_mounted": true},

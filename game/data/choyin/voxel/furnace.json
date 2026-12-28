@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.812, "haze_scale": 0.381, "keep_sky": true, "ink_strength": 0.762, "lamp_scale": 0.933, "dust": {"sources": ["pill_furnace", "coal_heap"], "color": "3b2c26", "amount": 0.353}},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -21,16 +22,16 @@
   },
   "light": {
     "sky": ["362a3b", "191629"],
-    "ambient": ["a7a6ba", "8792b6"],
-    "ambient_energy": [0.52, 0.46],
-    "sun": ["ffdcb0", "91a6c2"],
-    "sun_energy": [0.54, 0.28],
+    "ambient": ["a9a9b8", "8790af"],
+    "ambient_energy": [0.475, 0.447],
+    "sun": ["fad8ac", "92a7c3"],
+    "sun_energy": [0.47, 0.26],
     "sun_angle": {"day": [-51, -32], "night": [-39, 20]},
     "carried": {"color": "ffdbab", "range": 4.78, "day": 0.86, "night": 1.13, "attenuation": 1.12},
-    "bloom": {"intensity": 0.78, "strength": 0.84, "threshold": 0.93, "bloom": 0.012}
+    "bloom": {"intensity": 0.531, "strength": 0.84, "threshold": 0.941, "bloom": 0.012}
   },
   "props": [
-    {"kind": "light_shaft", "at": [193, 294], "size": [85, 96], "height": 3.32, "rotation": 180, "rays": 4, "soft": true, "haze": [0.061, 0.02], "floor_patch": false, "color": "e7dabe", "light": "e9d6bc", "range": 7.8, "day": 2.18, "night": 0.44, "note": "stove.c: 炉门好象开着 — the door onto the mountain"},
+    {"kind": "light_shaft", "at": [193, 294], "size": [85, 96], "height": 3.32, "rotation": 180, "rays": 4, "soft": true, "haze": [0.032, 0.011], "floor_patch": false, "color": "e7dabe", "light": "e9d6bc", "range": 7.8, "day": 1.729, "night": 0.313, "note": "stove.c: 炉门好象开着 — the door onto the mountain"},
     {"kind": "overhang", "at": [80, -3], "size": [108, 19], "height": 3.88, "count": 7, "drips": false, "colors": ["4e4243", "635554", "56434a", "493e40"], "flowstone": ["854632", "a35d34", "bf8451"]},
     {"kind": "overhang", "at": [270, -2], "size": [108, 18], "height": 3.6, "count": 8, "drips": false, "colors": ["413c46", "51454c", "63494b", "55464a"], "flowstone": ["6c4645", "884e39", "ac6749"]},
     {"kind": "tool_hooks", "at": [344, 0], "size": [55, 10], "tools": "chisels", "wall_mounted": true},

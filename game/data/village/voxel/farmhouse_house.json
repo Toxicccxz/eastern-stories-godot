@@ -1,5 +1,5 @@
 {
-  "finish": {"style": "rural", "wear": 0.32},
+  "finish": {"style": "rural", "wear": 0.32, "open_air": ["village.fmhousback"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,

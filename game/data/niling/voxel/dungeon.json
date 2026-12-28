@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.64, "haze_scale": 0.271, "bank_shine": 0.348, "keep_sky": true, "ink_strength": 0.809, "lamp_scale": 0.919, "dust": {"sources": ["bedding", "wine_jars"], "color": "58433a", "amount": 0.212}},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -7,12 +8,13 @@
   "palette": {"wood": ["2a2422", "342c28", "1e1a18"], "wall": "1a1918"},
   "wall_height": 2.89,
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "note": "No daylight. The last lamp goes out once the compound has been cleared.",
-    "ambient": ["adb6cc", "adb6cc"],
-    "ambient_energy": [0.71, 0.71],
+    "ambient": ["acb6c9", "a4afc4"],
+    "ambient_energy": [0.677, 0.677],
     "sky": ["10131e", "10131e"],
-    "sun": ["8b9ec8", "8b9ec8"],
-    "sun_energy": [0.21, 0.21],
+    "sun": ["9babc9", "91a4c9"],
+    "sun_energy": [0.19, 0.19],
     "carried": {"color": "ffddab", "range": 4.4, "attenuation": 1.26, "day": 0.42, "night": 0.42}
   },
   "wall_looks": [

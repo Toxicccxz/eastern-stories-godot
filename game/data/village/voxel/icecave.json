@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.055, "water_shine": 0.247, "bank_shine": 0.53, "lamp_scale": 0.972},
   "indoor": false,
   "outside": "mist",
   "camera_size": 17.35,
@@ -13,11 +14,12 @@
     "rim": "385b8a"
   },
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "sky": ["072f4c", "08192d"],
-    "ambient": ["8ac6ee", "8f9fea"],
-    "ambient_energy": [0.43, 0.39],
-    "sun": ["c0eaff", "aac7ff"],
-    "sun_energy": [0.31, 0.26],
+    "ambient": ["8dc7ed", "8f9fe7"],
+    "ambient_energy": [0.407, 0.388],
+    "sun": ["c4eafc", "aac7fd"],
+    "sun_energy": [0.268, 0.224],
     "carried": {"color": "ffe0b5", "range": 4.8, "day": 0.69, "night": 1.03, "attenuation": 1.4},
     "note": "under the lake: no day or night, the weed's light"
   },

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.044, "wet_shine": 0.153, "paving_only": true, "shelters": ["gallery_eaves"], "local": {"zones": ["waterfog.storage", "waterfog.kitchen"], "wear": 0.233}, "dust": {"sources": ["firewood", "cauldron"], "color": "6c4c38", "amount": 0.14, "planks": true}},
   "indoor": true,
   "cutaway_rooms": true,
   "courtyard": true,
@@ -15,10 +16,11 @@
     "floor_wear": {"floor_wood": "a96542", "floor_shop": "a5774a", "town_ground": "454746", "street": "706f68", "floor_yard": "adbbaf", "cave_floor": "714529", "rock": "adbaae", "path": "713e2d", "riverbank": "b9ab95"}
   },
   "light": {
-    "ambient": ["ccd5cf", "83a8ba"],
-    "ambient_energy": [0.491, 0.376],
-    "sun": ["fff4d5", "99cfe2"],
-    "sun_energy": [0.72, 0.29],
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
+    "ambient": ["c9d5d2", "85a6ba"],
+    "ambient_energy": [0.479, 0.365],
+    "sun": ["fff3d4", "9ecde2"],
+    "sun_energy": [0.648, 0.279],
     "sun_angle": {"day": [-48, 39], "night": [-57, 32]},
     "lamp_glow": 1.02,
     "window_glow": 1.01,
@@ -50,9 +52,9 @@
     "floor_wood": {"style": "planks", "colors": ["733b2b", "88472b", "81442e", "75402e", "8f4e35"], "worn": ["a75e36", "b77e4f"]}
   },
   "reshape": [
-    {"rect": [480, 544, 576, 1104], "from": ["blocked"], "to": "grass", "note": "the light wells either side of the main hall"},
-    {"rect": [1360, 544, 1456, 1104], "from": ["blocked"], "to": "grass"},
-    {"rect": [1168, 96, 1456, 544], "from": ["blocked"], "to": "grass", "note": "the kitchen court"},
+    {"open_air": true, "rect": [480, 544, 576, 1104], "from": ["blocked"], "to": "grass", "note": "the light wells either side of the main hall"},
+    {"open_air": true, "rect": [1360, 544, 1456, 1104], "from": ["blocked"], "to": "grass"},
+    {"open_air": true, "rect": [1168, 96, 1456, 544], "from": ["blocked"], "to": "grass", "note": "the kitchen court"},
     {"rect": [1824, 560, 1904, 1088], "from": ["blocked", "boundary", "floor_wood"], "to": "chasm", "note": "eaststair.c: 东边隔著栏杆就是深不见底的深谷"},
     {"rect": [32, 704, 112, 976], "from": ["blocked", "boundary", "rock"], "to": "chasm", "note": "weststair.c: the balcony looks over the valley"}
   ],
@@ -67,9 +69,9 @@
     {"kind": "leaf_drift", "at": [1745, 1241], "size": [84, 33], "colors": ["dd572e", "ee7947", "a6331a", "9b3735"], "elevation": 0.055},
     {"kind": "leaf_drift", "at": [1610, 1440], "size": [127, 23], "colors": ["dd572e", "ee7947", "a6331a", "9b3735"], "elevation": 0.055},
     {"kind": "leaf_drift", "at": [1771, 772], "size": [39, 93], "colors": ["ad7f37", "905328", "935c25", "d4a963"]},
-    {"kind": "light_shaft", "at": [794, 142], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.21, "night": 0.01, "soft": true, "haze": [0.024, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
-    {"kind": "light_shaft", "at": [326, 143], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.21, "night": 0.01, "soft": true, "haze": [0.024, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
-    {"kind": "light_shaft", "at": [717, 645], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.21, "night": 0.01, "soft": true, "haze": [0.024, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
+    {"kind": "light_shaft", "at": [794, 142], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.167, "night": 0.007, "soft": true, "haze": [0.013, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
+    {"kind": "light_shaft", "at": [326, 143], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.167, "night": 0.007, "soft": true, "haze": [0.013, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
+    {"kind": "light_shaft", "at": [717, 645], "size": [62, 81], "height": 2.75, "rays": 2, "light": "fff1c6", "day": 0.167, "night": 0.007, "soft": true, "haze": [0.013, 0.001], "floor_patch": false, "range": 4.7, "rotation": 0},
     {"kind": "window", "at": [720, 621], "size": [97, 12], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [1216, 621], "size": [106, 12], "rotation": 0, "paper_lattice": true, "wall_mounted": true},
     {"kind": "gallery_eaves", "at": [567, 818], "size": [362, 44], "rotation": -90, "elevation": 3.62, "battens": "76332a", "moss": "818644", "tiles": ["204a52", "20646a", "327176", "254f5d", "317573"], "wear": 0.054, "occludes": true, "wall_mounted": true},

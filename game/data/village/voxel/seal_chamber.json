@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.157, "haze_scale": 0.073, "water_shine": 0.233, "bank_shine": 0.5, "keep_sky": true, "ink_strength": 0.353, "lamp_scale": 0.969},
   "indoor": false,
   "outside": "mist",
   "camera_size": 12.6,
@@ -15,11 +16,12 @@
     "rim": "2f6284"
   },
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "sky": ["082537", "071828"],
-    "ambient": ["8eacc8", "829cc0"],
-    "ambient_energy": [0.4, 0.37],
-    "sun": ["c5ebff", "aac9ed"],
-    "sun_energy": [0.26, 0.21],
+    "ambient": ["8fadc8", "829cbf"],
+    "ambient_energy": [0.39, 0.362],
+    "sun": ["c6eafd", "aac8ec"],
+    "sun_energy": [0.242, 0.204],
     "carried": {"color": "cee5ec", "range": 4.0, "day": 0.54, "night": 0.64, "attenuation": 1.46},
     "note": "Under the pool only a hint of daylight reaches the steps. The keeper is the one warm light."
   },

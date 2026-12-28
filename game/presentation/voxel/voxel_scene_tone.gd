@@ -30,6 +30,7 @@ func sync(light: VoxelLighting, camera: Camera3D, stage: float) -> void:
 		_paint.shader = shader
 		_finish.apply(_paint)
 		_paint.set_shader_parameter("haze_scale", _haze)
+		_paint.set_shader_parameter("ink_strength", _finish.ink_strength)
 	_paint.set_shader_parameter("night", light.amount)
 	_paint.set_shader_parameter("dawn", light.weights["dawn"])
 	var air := (0.44 if _interior else 1.0) * (1.0 - 0.38 * light.cloud)

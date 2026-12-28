@@ -191,6 +191,13 @@ func _check_caverns(tree: SceneTree, session: WorldSessionController, mountain: 
 	_check(view.geometry.unknown_kinds.is_empty(), "every cave prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 	_check(view.lighting.carried != null and view.geometry.cliffs != null, "a light goes with the player among the cave walls")
 	_check(view.lighting.carried != null and not view.lighting.carried.shadow_enabled, "the carried light casts no moving shadow")
+	var shine := view.geometry.ground.bank_shine
+	_check(shine > 0.0 and shine < 1.0, "the wet caverns retain a little reflected light")
+	for part: String in ["Limestone*", "ViscousSlime", "SeepPool"]:
+		var patch := view.geometry.find_child(part, true, false) as MeshInstance3D
+		var surface := patch.material_override as ShaderMaterial if patch != null else null
+		_check(surface != null and is_equal_approx(surface.get_shader_parameter("bank_shine"), shine),
+			"the cave finish reaches %s under the moving lamp" % part)
 	_check_access_and_saves(session, map, view)
 	var shelf := view.geometry.find_child("KarstShelf", true, false) as MeshInstance3D
 	_check(shelf != null and shelf.mesh != null and shelf.mesh.get_surface_count() > 0 and shelf.get_parent_node_3d() in view.occlusion.roots,

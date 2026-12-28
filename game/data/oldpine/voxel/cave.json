@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.476, "haze_scale": 0.25, "water_shine": 0.238, "bank_shine": 0.32, "keep_sky": true, "ink_strength": 0.64, "lamp_scale": 0.894},
   "indoor": false,
   "outside": "mist",
   "camera_size": 11.35,
@@ -13,13 +14,13 @@
   },
   "light": {
     "sky": ["0f131b", "080b12"],
-    "ambient": ["8b9ca5", "7185a2"],
-    "ambient_energy": [0.7, 0.59],
-    "sun": ["c0cbd1", "a8c4df"],
-    "sun_energy": [0.31, 0.25],
+    "ambient": ["8fa0a8", "7487a3"],
+    "ambient_energy": [0.661, 0.567],
+    "sun": ["c3cdd1", "a8c3dd"],
+    "sun_energy": [0.293, 0.234],
     "sun_angle": {"day": [-58, 68], "dawn": [-49, 57], "dusk": [-38, -53], "night": [-52, 51], "midnight": [-48, 59]},
     "carried": {"color": "ffd6a6", "range": 5.47, "day": 0.91, "night": 1.06, "attenuation": 0.95},
-    "bloom": {"intensity": 0.92, "strength": 1.01, "threshold": 0.9, "bloom": 0.012}
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012}
   },
   "cliffs": {
     "low": 1.57,
@@ -71,9 +72,9 @@
     {"kind": "waterfall", "cascade": true, "at": [0, 425], "size": [143, 16], "rotation": 180, "top": 3.38, "bottom": -0.2, "puffs": 9, "speed": 3.4, "color": "b6d6e0", "shade": "4d7884", "opacity": 0.34, "note": "帘幕后面传来阵阵轰隆隆的水声: the falls seen from behind", "backlight": "1b353f", "foam": ["b8d0cd", "c3d6d2", "d9e6df"], "lip": "506c6e"},
     {"kind": "glow", "at": [6, 411], "height": 1.53, "color": "b2e1fa", "range": 5.6, "day": 1.78, "night": 0.89},
     {"kind": "glow", "at": [-47, 246], "height": 1.95, "color": "ffbb72", "range": 6.2, "day": 0.53, "night": 0.62},
-    {"kind": "light_shaft", "at": [15, 123], "size": [65, 54], "height": 3.74, "rotation": 11, "color": "9ccfc9", "light": "9ccfc9", "haze": [0.045, 0.022], "soft": true, "rays": 5, "floor_patch": false, "day": 1.33, "night": 0.73, "range": 5.6},
+    {"kind": "light_shaft", "at": [15, 123], "size": [65, 54], "height": 3.74, "rotation": 11, "color": "9ccfc9", "light": "9ccfc9", "haze": [0.024, 0.012], "soft": true, "rays": 5, "floor_patch": false, "day": 1.055, "night": 0.519, "range": 5.6},
     {"kind": "glow", "at": [-18, -44], "height": 1.65, "color": "79bea9", "range": 5.55, "day": 0.93, "night": 0.63},
-    {"kind": "light_shaft", "at": [54, -454], "size": [96, 94], "height": 4.25, "rotation": -23, "color": "b8deea", "light": "b8deea", "haze": [0.04, 0.021], "soft": true, "rays": 5, "floor_patch": false, "day": 2.36, "night": 1.22, "range": 7.4},
+    {"kind": "light_shaft", "at": [54, -454], "size": [96, 94], "height": 4.25, "rotation": -23, "color": "b8deea", "light": "b8deea", "haze": [0.021, 0.011], "soft": true, "rays": 5, "floor_patch": false, "day": 1.871, "night": 0.867, "range": 7.4},
     {"kind": "glow", "at": [6, -383], "height": 1.25, "color": "b4d4c0", "range": 4.17, "day": 1.19, "night": 0.94},
     {"kind": "cobweb", "at": [-160, 168], "size": [40, 8], "rotation": 45, "height": 2.6, "fan": true, "color": "958674"},
     {"kind": "cobweb", "at": [168, 176], "size": [36, 8], "rotation": -45, "height": 2.4, "fan": true, "color": "958674"},

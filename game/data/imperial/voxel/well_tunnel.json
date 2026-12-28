@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.592, "haze_scale": 0.321, "bank_shine": 0.325, "keep_sky": true, "ink_strength": 0.773, "dust": {"sources": ["fallen_bricks"], "color": "664635", "amount": 0.215}},
   "note": "井底、密道、密道北头 (native:imperial/well_bottom, tunnel, cellar_end; 第九章 B): wet mud with footprints under the well, iron rungs up; the brick tunnel north, dripping, candle stubs in its joints, a black cord off a 逆灵宫 crown; steps up at its end to the stone under the 地下密室's bed, straw falling through the crack.",
   "indoor": true,
   "outside": "mist",
@@ -102,12 +103,12 @@
   },
   "light": {
     "sky": ["101523", "060711"],
-    "ambient": ["99adb9", "8d96c3"],
-    "ambient_energy": [0.48, 0.43],
-    "sun": ["b6dce7", "9fb5f3"],
-    "sun_energy": [0.41, 0.245],
+    "ambient": ["9cafba", "8b95be"],
+    "ambient_energy": [0.459, 0.421],
+    "sun": ["bcdce2", "a1b6ec"],
+    "sun_energy": [0.366, 0.23],
     "sun_angle": {"day": [-62, 83], "dawn": [-48, -60], "dusk": [-22, -69], "night": [-42, 74], "midnight": [-33, 32]},
-    "bloom": {"day": 0.62, "intensity": 1.03, "strength": 1.02, "threshold": 0.78, "bloom": 0.029},
+    "bloom": {"day": 0.182, "intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "carried": {"day": 0.37, "night": 0.75, "range": 4.41, "color": "ffca80", "attenuation": 1.14}
   },
   "ambience": {
@@ -184,7 +185,7 @@
     {"kind": "mud_print", "at": [28, 325], "size": [8, 16], "sole": "cloth", "left": true, "rotation": 153, "mud": "966d4e", "elevation": 0.009},
     {"kind": "mud_print", "at": [9, 311], "size": [8, 16], "sole": "cloth", "left": false, "rotation": 165, "mud": "966d4e", "elevation": 0.009},
     {"kind": "mud_print", "at": [12, 286], "size": [8, 16], "sole": "cloth", "left": true, "rotation": 177, "mud": "966d4e", "elevation": 0.009},
-    {"kind": "light_shaft", "at": [-23, 408], "size": [77, 63], "rotation": 168, "soft": true, "height": 4.39, "day": 1.1, "night": 0.64, "color": "a8e5ff", "light": "b8dfff", "rays": 6, "haze": [0.088, 0.042], "floor_patch": false, "range": 6.23},
+    {"kind": "light_shaft", "at": [-23, 408], "size": [77, 63], "rotation": 168, "soft": true, "height": 4.39, "day": 0.872, "night": 0.455, "color": "a8e5ff", "light": "b8dfff", "rays": 6, "haze": [0.034, 0.015], "floor_patch": false, "range": 6.23},
     {"kind": "glow", "at": [12, 347], "size": [1, 1], "height": 1.86, "color": "8ce9f9", "day": 2.84, "night": 1.22, "range": 4.77},
     {"kind": "glow", "at": [0, -430], "size": [1, 1], "height": 2.18, "color": "ffca75", "day": 2.1, "night": 1.52, "range": 4.5},
     {"kind": "glow", "at": [-134, -23], "size": [1, 1], "height": 1.32, "color": "65959c", "day": 1.21, "night": 0.87, "range": 2.83},
@@ -194,7 +195,7 @@
     {"kind": "drain_course", "at": [54, 1], "size": [23, 403], "colors": ["454248", "51493f", "494339", "615249"]},
     {"kind": "glow", "color": "6992a1", "range": 3.27, "at": [-190, 115], "height": 1.96, "day": 0.91, "night": 0.75},
     {"kind": "glow", "color": "fb843a", "range": 2.62, "at": [136, 97], "height": 1.96, "day": 1.52, "night": 1.24},
-    {"kind": "light_shaft", "at": [-201, -113], "size": [53, 54], "rotation": 63, "soft": true, "height": 4.17, "day": 2.52, "night": 0.62, "color": "9bdfff", "light": "a1e7ff", "rays": 6, "haze": [0.074, 0.031], "floor_patch": false, "range": 4.79},
+    {"kind": "light_shaft", "at": [-201, -113], "size": [53, 54], "rotation": 63, "soft": true, "height": 4.17, "day": 1.998, "night": 0.441, "color": "9bdfff", "light": "a1e7ff", "rays": 6, "haze": [0.034, 0.015], "floor_patch": false, "range": 4.79},
     {"kind": "glow", "color": "6992a1", "range": 4.9, "at": [-64, -370], "height": 1.96, "day": 0.67, "night": 0.55},
     {"kind": "glow", "color": "6992a1", "range": 4.9, "at": [48, -407], "height": 1.96, "day": 0.61, "night": 0.5},
     {"kind": "ferns", "at": [-109, 394], "size": [50, 84], "count": 12, "scale": 0.73},

@@ -223,6 +223,16 @@ func _check_tunnel(view: WorldVoxelView, kinds: Array[String]) -> void:
 
 func _check_sewing_room(view: WorldVoxelView, kinds: Array[String]) -> void:
 	var scene := view.geometry
+	var finish := scene.finish
+	_check(finish.style == VoxelMapFinish.STYLES.find("ash") and finish.district_map != null
+			and finish.district_styles.x == VoxelMapFinish.STYLES.find("warm"),
+		"the lived-in sewing room keeps its warmth beside the ash-grey court")
+	var boards := scene.find_child("Planks", true, false) as MeshInstance3D
+	var surface := boards.material_override as ShaderMaterial if boards != null else null
+	_check(surface != null and surface.get_shader_parameter("district_map") == finish.district_map
+			and surface.get_shader_parameter("district_wear") == finish.district_wear
+			and finish.district_wear.x < finish.wear,
+		"the sewing room's planks use the lighter local wear")
 	var way: StringName = &"imperial.cold_yard.down"
 	var opening := (view.entrances[way]["passage"] as WorldPassageArea2D).global_rect()
 	var clear := true

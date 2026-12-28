@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.711, "haze_scale": 0.715, "dust": {"sources": ["campfire", "incense_burner"], "color": "544135", "amount": 0.324}},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -12,9 +13,10 @@
     "floor_wear": {"path": "78533e"}
   },
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "sky": ["39323b", "131320"],
-    "ambient": ["c0b0aa", "8d95cd"],
-    "ambient_energy": [0.47, 0.47],
+    "ambient": ["bbb1ad", "8a92bc"],
+    "ambient_energy": [0.44, 0.452],
     "carried": {"day": 0.14, "night": 0.44, "range": 4.0, "color": "ffdcad"}
   },
   "surfaces": {

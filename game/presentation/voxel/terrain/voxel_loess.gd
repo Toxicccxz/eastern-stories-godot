@@ -32,7 +32,8 @@ func channel(data: Dictionary) -> void:
 				if distance<radius:
 					_wash[corner] = maxf(_wash.get(corner,0.0),1.0-distance/radius)
 
-func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2i,float], wet: VoxelWetGround, shader: Shader = SOIL) -> void:
+func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2i,float], wet: VoxelWetGround,
+		shader: Shader = SOIL, bank_shine: float = 1.0) -> void:
 	if cells.is_empty():
 		return
 	var chunks: Dictionary[Vector2i,SurfaceTool] = {}
@@ -53,6 +54,8 @@ func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2
 			mesh.add_vertex(Vector3(p.x/32.0,0,p.y/32.0))
 	var material := ShaderMaterial.new()
 	material.shader = shader
+	if shader != SOIL:
+		material.set_shader_parameter("bank_shine", bank_shine)
 	if contacts != null:
 		contacts.bind_floor(material)
 	if wet != null:

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "ash", "wear": 0.546, "haze_scale": 0.219, "bank_shine": 0.371, "keep_sky": true, "ink_strength": 0.612, "lamp_scale": 0.943},
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
@@ -16,8 +17,9 @@
     {"rect": [-272, 0, 272, 416], "style": "rock", "colors": ["323742", "4d555d", "41444d", "464e5d", "52515b"], "seam": "282532"}
   ],
   "light": {
+    "bloom": {"intensity": 0.531, "strength": 0.848, "threshold": 0.941, "bloom": 0.012},
     "carried": {"color": "ffe1bc", "range": 5.0, "attenuation": 1.42, "day": 0.86, "night": 1.0},
-    "sky": ["0c1221", "080c17"], "ambient": ["7997ae", "7685ad"], "ambient_energy": [0.41, 0.36], "sun": ["b5cde8", "91b7dc"], "sun_energy": [0.14, 0.09]
+    "sky": ["0c1221", "080c17"], "ambient": ["809cb0", "7887ac"], "ambient_energy": [0.401, 0.355], "sun": ["bacfe4", "94b8da"], "sun_energy": [0.132, 0.093]
   },
   "props": [
     {"kind": "overhang", "at": [-152, -389], "size": [138, 61], "height": 2.9, "count": 16, "wall_mounted": true, "colors": ["435775", "475e78", "627c93", "779497"], "rime": "96d7e7"},
@@ -35,8 +37,8 @@
     {"kind": "pool", "at": [81, -182], "size": [50, 39], "color": "1b4153", "rim": "3b495e", "ripples": true, "drip": false},
     {"kind": "glow", "at": [-145, 168], "height": 1.71, "range": 4.24, "day": 0.95, "night": 0.81, "color": "79bfd4"},
     {"kind": "glow", "at": [136, -133], "height": 1.58, "range": 5.16, "day": 1.04, "night": 0.91, "color": "70c2de"},
-    {"kind": "light_shaft", "at": [0, -369], "size": [116, 91], "height": 3.15, "day": 2.16, "night": 1.12, "light": "bce5f2", "range": 7.3, "soft": true, "floor_patch": false, "rays": 5, "color": "b3eefe", "haze": [0.17, 0.092], "note": "cave2: 北面是一出口"},
-    {"kind": "light_shaft", "at": [-5, 381], "size": [37, 43], "height": 1.99, "rotation": 180, "day": 1.03, "night": 0.24, "light": "ffc984", "range": 4.6, "soft": true, "floor_patch": false, "rays": 3, "color": "ffe89d", "haze": [0.09, 0.012], "note": "Daylight through the gaps in the boards"}
+    {"kind": "light_shaft", "at": [0, -369], "size": [116, 91], "height": 3.15, "day": 1.713, "night": 0.796, "light": "bce5f2", "range": 7.3, "soft": true, "floor_patch": false, "rays": 5, "color": "b3eefe", "haze": [0.034, 0.015], "note": "cave2: 北面是一出口"},
+    {"kind": "light_shaft", "at": [-5, 381], "size": [37, 43], "height": 1.99, "rotation": 180, "day": 0.817, "night": 0.171, "light": "ffc984", "range": 4.6, "soft": true, "floor_patch": false, "rays": 3, "color": "ffe89d", "haze": [0.034, 0.006], "note": "Daylight through the gaps in the boards"}
   ],
   "ambience": {
     "dust": [
