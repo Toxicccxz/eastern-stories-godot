@@ -19,6 +19,7 @@ var _bamboo: Bamboo
 var pillar_tops := PackedVector3Array()
 ## 落叶: where a tree placed by hand sheds its leaves too; null where nothing grows.
 var leaf_fall: VoxelLeafFall
+var water: VoxelWater
 var data: Dictionary
 var _flecks: Dictionary[String, StandardMaterial3D] = {}
 
@@ -890,6 +891,8 @@ func _waterfall(w: float, d: float) -> void:
 	if cascade:
 		_cascade(w,d,top,bottom,material)
 	else:
+		if water != null:
+			water.bind_shine(material)
 		_waterfall_sheet(w,d,top,bottom,material)
 	if not cascade and ambience != null:
 		ambience.mist(root,Vector3(0,bottom,0.2),maxf(0.8,w*0.6),String(data.get("mist","e8f0f2")),int(data.get("puffs",10)))
@@ -945,6 +948,8 @@ func _cascade(w: float, d: float, top: float, bottom: float, material: ShaderMat
 		var drop: float = levels[tier]-levels[tier+1]
 		var z: float = -d*0.3+tier*reach
 		var flow := material.duplicate() as ShaderMaterial
+		if water != null:
+			water.bind_shine(flow)
 		flow.set_shader_parameter("drop",drop)
 		flow.set_shader_parameter("reach",reach)
 		flow.set_shader_parameter("above_pool",levels[tier+1]-bottom)

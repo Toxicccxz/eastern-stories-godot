@@ -1,21 +1,22 @@
 {
+  "finish": {"style": "rural", "wear": 0.359, "haze_scale": 0.58, "wet_shine": 0.201, "water_shine": 0.257, "bank_shine": 0.272, "paving_only": true, "local": {"zones": ["oldpine.south_slope.terraces"], "wear": 0.462}, "dust": {"sources": ["haystack", "millstone"], "color": "b99656", "amount": 0.197}},
   "indoor": false,
   "camera_size": 20.5,
   "note": "老松岭南坡 (native, 路乙; DECISIONS「老松岭南坡」): 老松林's own colours at the top — tall pines over a floor of brown needles, grey rock at the inner corners of the yellow road's three bends — the 山涧 down the east side to a pool under a man-high ledge; below, the pines thin into flooded terraces between stone bunds, three earth-walled farmhouses under thatch, and at the foot the belt of pines 乔阴's 北门 looks north into (n_gate.c: 一条黄土路往北穿过一片松树林，青郁郁地通往北边的山上), the 土地龛 under its crooked locust. What blocks is the layout's; here the roofs, the water, the fields, the small things and the stage props of the slope's three 路上的事.",
   "edge": {"minimum_margin": 228, "maximum_margin": 314, "depth": 3.8, "top": "403f34", "bottom": "292d32", "strata": ["574932", "65543d", "433b32"]},
   "light": {
-    "ambient": {"dawn": "7eb4cd", "day": "95a6c7", "dusk": "aa8789", "night": "5985ca", "midnight": "475385"},
-    "ambient_energy": {"dawn": 0.7, "day": 0.96, "dusk": 0.89, "night": 0.74, "midnight": 0.56},
-    "sun": {"dawn": "ffcf8e", "day": "ffdc9e", "dusk": "ffa050", "night": "9dcfe6", "midnight": "7490b7"},
-    "sun_energy": {"dawn": 1.12, "day": 1.6, "dusk": 1.24, "night": 0.54, "midnight": 0.26},
+    "ambient": {"dawn": "85b7cc", "day": "a2b6c6", "dusk": "ab9091", "night": "668db8", "midnight": "5b7090"},
+    "ambient_energy": {"dawn": 0.574, "day": 0.768, "dusk": 0.73, "night": 0.597, "midnight": 0.452},
+    "sun": {"dawn": "ffd495", "day": "ffe5ae", "dusk": "ffab5f", "night": "9cc6e1", "midnight": "84a1c5"},
+    "sun_energy": {"dawn": 0.875, "day": 1.211, "dusk": 0.969, "night": 0.418, "midnight": 0.201},
     "sun_angle": {"dawn": [-22, -45], "day": [-46, -54], "dusk": [-24, 38], "night": [-50, 33]},
     "sky": {"dawn": "95b4bc", "day": "98c4d4", "dusk": "d88f5c", "night": "293756", "midnight": "1b2744"},
-    "bloom": {"intensity": 0.97, "strength": 1.09, "threshold": 0.79, "bloom": 0.026},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "white": 3.25,
-    "lamp_glow": 1.23,
-    "window_glow": 1.4,
+    "lamp_glow": 1.07,
+    "window_glow": 1.085,
     "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0, "night": 1.22, "note": "under the pines at night the way still shows round the player"},
-    "areas": [{"rect": [2072, 600, 2856, 1440], "fade": 205, "sun": {"day": "ffe4b0", "dusk": "f3b784"}, "ambient": {"day": "8bc1d2", "night": "558cda"}, "ambient_energy": {"day": 1, "night": 0.94}, "bloom": {"day": 0.59, "strength": 1.06, "threshold": 0.71}}, {"rect": [208, 2310, 2900, 3392], "fade": 320, "ambient": {"dawn": "a6c0c8", "day": "aecee4", "dusk": "afb0c5", "night": "6093e4"}, "sun": {"day": "fff1be", "dusk": "ff9a49"}, "ambient_energy": {"dawn": 0.92, "day": 1, "dusk": 0.9, "night": 0.89}, "sun_energy": {"day": 1.42, "dusk": 1.41}, "bloom": {"day": 0.48, "threshold": 0.85}}]
+    "areas": [{"rect": [2072, 600, 2856, 1440], "fade": 205, "sun": {"day": "ffe9b7", "dusk": "f5bf8c"}, "ambient": {"day": "99c5cd", "night": "6090c7"}, "ambient_energy": {"day": 0.8, "night": 0.758}, "bloom": {"day": 0.182, "strength": 0.834, "threshold": 0.964}}, {"rect": [208, 2310, 2900, 3392], "fade": 320, "ambient": {"dawn": "a8c2c7", "day": "b0ceda", "dusk": "b0b4c5", "night": "6895ce"}, "sun": {"day": "fff1c0", "dusk": "ffa559"}, "ambient_energy": {"dawn": 0.754, "day": 0.8, "dusk": 0.738, "night": 0.718}, "sun_energy": {"day": 1.075, "dusk": 1.101}, "bloom": {"day": 0.182, "threshold": 0.964}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -219,17 +220,17 @@
     {"kind": "tracks", "points": [[1472, 3420], [1472, 3600], [1472, 3780]], "print": "boot", "color": "5a4532", "note": "the road level at the foot, trodden by the fields' people"},
     {"kind": "scoop_wheel", "at": [2440, 2408], "size": [112, 176], "speed": 0.39, "colors": ["492c21", "86502c", "b7783a", "d7a956", "55774a"], "note": "The stream turns the bamboo scoops lifting water into the first field."},
     {"kind": "duck_family", "at": [1856, 2878], "roost": [2016, 2920], "size": [34, 34], "reach": 7.2, "count": 3, "atlas": false, "colors": ["ad6435", "5b3526", "fff2cc", "ffd05b"]},
-    {"kind": "glow", "at": [2410, 976], "size": [12, 12], "height": 2.3, "day": 0.29, "night": 1.48, "color": "96e4ed", "range": 7},
-    {"kind": "glow", "at": [2518, 964], "size": [12, 12], "height": 1.42, "day": 0.38, "night": 1.28, "color": "67deee", "range": 4.3},
-    {"kind": "glow", "at": [1466, 2688], "size": [12, 12], "height": 2.36, "day": 0.3, "night": 1.68, "color": "ff9945", "range": 5.2, "flicker": 0.06},
-    {"kind": "glow", "at": [1540, 3070], "size": [12, 12], "height": 2.19, "day": 0.21, "night": 1.68, "color": "ff8c3b", "range": 5.2, "flicker": 0.06},
-    {"kind": "glow", "at": [1098, 3048], "size": [12, 12], "height": 1.95, "day": 0.14, "night": 0.68, "color": "ffc15b", "range": 4.8},
-    {"kind": "glow", "at": [2320, 2468], "size": [12, 12], "height": 4.2, "day": 0.17, "night": 1.51, "color": "9abbee", "range": 8},
-    {"kind": "glow", "at": [1702, 2944], "size": [12, 12], "height": 3.2, "day": 0, "night": 0.91, "color": "8cbeff", "range": 7.4},
-    {"kind": "glow", "at": [1672, 3418], "size": [12, 12], "height": 1.12, "day": 0.62, "night": 2.45, "color": "ffaf45", "range": 4.6},
-    {"kind": "glow", "at": [756, 1960], "size": [12, 12], "height": 3.2, "day": 0, "night": 1.28, "color": "93b3fa", "range": 5.3},
-    {"kind": "glow", "at": [861, 835], "size": [12, 12], "height": 3.15, "day": 0.48, "night": 0.58, "color": "ffbf67", "range": 5.5},
-    {"kind": "glow", "at": [1911, 1354], "size": [12, 12], "height": 2.76, "day": 0, "night": 1.16, "color": "aadaff", "range": 6.6},
+    {"kind": "glow", "at": [2410, 976], "size": [12, 12], "height": 2.3, "day": 0.246, "night": 1.257, "color": "96e4ed", "range": 7},
+    {"kind": "glow", "at": [2518, 964], "size": [12, 12], "height": 1.42, "day": 0.323, "night": 1.087, "color": "67deee", "range": 4.3},
+    {"kind": "glow", "at": [1466, 2688], "size": [12, 12], "height": 2.36, "day": 0.255, "night": 1.426, "color": "ff9945", "range": 5.2, "flicker": 0.06},
+    {"kind": "glow", "at": [1540, 3070], "size": [12, 12], "height": 2.19, "day": 0.178, "night": 1.426, "color": "ff8c3b", "range": 5.2, "flicker": 0.06},
+    {"kind": "glow", "at": [1098, 3048], "size": [12, 12], "height": 1.95, "day": 0.119, "night": 0.577, "color": "ffc15b", "range": 4.8},
+    {"wet_streak": false, "kind": "glow", "at": [2320, 2468], "size": [12, 12], "height": 4.2, "day": 0.144, "night": 1.282, "color": "9abbee", "range": 8},
+    {"wet_streak": false, "kind": "glow", "at": [1702, 2944], "size": [12, 12], "height": 3.2, "day": 0, "night": 0.773, "color": "8cbeff", "range": 7.4},
+    {"kind": "glow", "at": [1672, 3418], "size": [12, 12], "height": 1.12, "day": 0.526, "night": 2.08, "color": "ffaf45", "range": 4.6},
+    {"wet_streak": false, "kind": "glow", "at": [756, 1960], "size": [12, 12], "height": 3.2, "day": 0, "night": 1.087, "color": "93b3fa", "range": 5.3},
+    {"wet_streak": false, "kind": "glow", "at": [861, 835], "size": [12, 12], "height": 3.15, "day": 0.408, "night": 0.492, "color": "ffbf67", "range": 5.5},
+    {"kind": "glow", "at": [1911, 1354], "size": [12, 12], "height": 2.76, "day": 0, "night": 0.985, "color": "aadaff", "range": 6.6},
     {"kind": "gateway", "stone": true, "at": [1472, 3824], "size": [224, 32], "height": 3.6, "text": "北门", "rotation": 0, "occludes": true, "note": "south_foot: the stone arch of Choyin beyond the exit.", "roof": "675f4b", "carving": "ac9e83", "board": "544536", "letters": "efdbad", "lanterns": false},
     {"kind": "stone_lion", "at": [1328, 3824], "size": [32, 32], "rotation": 180, "colors": ["686861", "8a8779", "a89d83"], "mirror": false, "occludes": true},
     {"kind": "stone_lion", "at": [1616, 3824], "size": [32, 32], "rotation": 180, "colors": ["686861", "8a8779", "a89d83"], "mirror": true, "occludes": true},
@@ -257,7 +258,7 @@
     {"kind": "ferns", "at": [1586, 3370], "size": [54, 36], "count": 3, "scale": 0.78},
     {"kind": "tree", "at": [896, 3072], "species": "willow", "occludes": true, "scale": 1.12},
     {"kind": "great_pine", "at": [780, 1475], "ancient": true, "height": 7.2, "canopy": 4.25, "trunk": 0.78, "occludes": true},
-    {"kind": "glow", "at": [1440, 3776], "size": [12, 12], "height": 3.2, "day": 0.18, "night": 1.07, "color": "9dc3f2", "range": 6.7}
+    {"wet_streak": false, "kind": "glow", "at": [1440, 3776], "size": [12, 12], "height": 3.2, "day": 0.153, "night": 0.908, "color": "9dc3f2", "range": 6.7}
   ],
   "actors": {
     "default": {"coat": "6d5a44"},
@@ -268,7 +269,7 @@
   "player_reveal": 2.25,
   "npc_reveal": 1.66,
   "sunbreaks": {"rect": [220, -128, 3000, 4050], "axis": [-0.68, 0.56], "shade": "424a71", "amount": 0.39, "flecks": 0.48, "stone_wear": 0.7},
-  "canopy_light": {"height": 9.35, "mist": "afc3c2", "haze": 0.172, "openings": [[1472, 221, 140, 0.76], [1308, 508, 114, 0.71], [943, 800, 162, 0.98], [1192, 1160, 147, 0.78], [1838, 1374, 136, 0.93], [2440, 972, 170, 1.1], [1668, 1676, 95, 0.81], [805, 1964, 134, 0.94], [1444, 2264, 162, 0.9], [2120, 2716, 154, 0.53], [1572, 3422, 157, 0.85], [1472, 3680, 136, 0.76]]},
+  "canopy_light": {"height": 9.35, "mist": "afc3c2", "haze": 0.012, "openings": [[1472, 221, 140, 0.76], [1308, 508, 114, 0.71], [943, 800, 162, 0.98], [1192, 1160, 147, 0.78], [1838, 1374, 136, 0.93], [2440, 972, 170, 1.1], [1668, 1676, 95, 0.81], [805, 1964, 134, 0.94], [1444, 2264, 162, 0.9], [2120, 2716, 154, 0.53], [1572, 3422, 157, 0.85], [1472, 3680, 136, 0.76]]},
   "reshape": [
     {"rect": [2400, 2384, 2480, 2432], "from": ["forest"], "to": "water", "note": "A headrace under the bamboo scoops."}
   ]

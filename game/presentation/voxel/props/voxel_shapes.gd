@@ -665,6 +665,15 @@ func _plain_material() -> StandardMaterial3D:
 		_pooled.roughness = 0.93
 	return _pooled
 
+## Damp patches on shingle, plank ends and puddles sit above the ground
+## shader. Keep their colours while softening reflected light.
+func temper_patch(key: String, shine: float) -> void:
+	if shine < 1.0:
+		var surface := material(key)
+		surface.roughness = lerpf(0.71, 0.08, shine)
+		surface.metallic = 0.3 * shine
+		surface.metallic_specular = 0.5 * shine
+
 func material(hex: String) -> StandardMaterial3D:
 	if not materials.has(hex):
 		var mat := StandardMaterial3D.new()

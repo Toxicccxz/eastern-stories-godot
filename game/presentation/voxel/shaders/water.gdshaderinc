@@ -3,6 +3,7 @@
 // Presentation only; TIME drives it.
 uniform vec2 flow = vec2(0.0, 0.0);
 uniform float water_shine = 1.0;
+uniform float glint_light = 1.0;
 uniform float speed = 0.35;
 uniform float rapids = 0.0;
 uniform vec4 glint : source_color = vec4(0.82, 0.9, 0.9, 1.0);
@@ -47,7 +48,7 @@ vec3 river_color(vec3 base, float edge, vec2 drift) {
 	float streak = smoothstep(0.64, 0.96, 0.58 * curl + 0.28 * wave + 0.24 * broken);
 	float fleck = smoothstep(0.79, 1.0, 0.69 * wave + 0.32 * broken);
 	float gleam = water_shine < 1.0 ? 0.16 * fleck + 0.28 * streak : 0.22 * fleck + 0.35 * streak;
-	vec3 water = mix(base, glint.rgb, gleam * rapids);
+	vec3 water = mix(base, glint.rgb, gleam * rapids * glint_light);
 	float churn = smoothstep(0.14, 0.92, 0.46 * wave + 0.34 * curl + 0.26 * broken);
 	return mix(water, foam.rgb, edge * (0.08 + 0.84 * churn));
 }
@@ -61,7 +62,7 @@ vec3 water_color(vec3 base, float edge) {
 	float a = sin(cell.x * 2.3 + cell.y * 1.1 + TIME * 0.9) * 0.5 + 0.5;
 	float b = sin(cell.y * 3.1 - cell.x * 1.7 - TIME * 1.2) * 0.5 + 0.5;
 	float ripple = smoothstep(0.78, 0.97, a * b);
-	vec3 color = mix(base, glint.rgb, ripple * (water_shine < 1.0 ? 0.258 : 0.45));
+	vec3 color = mix(base, glint.rgb, ripple * (water_shine < 1.0 ? 0.258 : 0.45) * glint_light);
 	// Foam churns where the water meets rock, in blocks that slide downstream.
 	float churn = sin(cell.x * 5.3 + cell.y * 4.1 - TIME * 2.6) * 0.5 + 0.5;
 	color = mix(color, foam.rgb, clamp(edge * (0.35 + churn * 0.65), 0.0, 1.0) * (water_shine < 1.0 ? 0.71 : 0.85));
@@ -119,6 +120,6 @@ void see_through(vec3 surface, float edge, vec2 screen_uv, vec3 vertex, mat4 inv
 	float seen = exp(-below * murk) * (1.0 - clamp(edge * 0.9, 0.0, 0.9));
 	vec3 light = texture(under_colour, uv).rgb;
 	float net = caustic_net(under_world.xz) * caustics * exp(-below * 1.1) * smoothstep(0.0, 0.08, below);
-	through = light * tint.rgb * (1.0 + net * 1.6) * seen;
+	through = light * tint.rgb * (1.0 + net * 1.6 * glint_light) * seen;
 	albedo = surface * (1.0 - seen);
 }

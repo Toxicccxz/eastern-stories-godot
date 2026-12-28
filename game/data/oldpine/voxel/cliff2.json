@@ -1,14 +1,16 @@
 {
+  "finish": {"style": "rough", "wear": 0.508, "haze_scale": 0.474, "wet_shine": 0.153, "water_shine": 0.238, "paving_only": true},
   "indoor": false,
   "camera_size": 12.95,
   "edge": {"minimum_margin": 16, "maximum_margin": 21, "depth": 5.9, "top": "775646", "bottom": "24261f", "strata": ["57413a", "674f48", "775646"]},
   "light": {
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "sun_angle": {"dawn": [-25, -46], "day": [-43, 42], "dusk": [-24, 55], "night": [-51, -45]},
     "sky": ["b3b89e", "243454"],
-    "ambient": ["bbc2d0", "969ec5"],
-    "ambient_energy": [0.62, 0.58],
-    "sun": ["ffe4c4", "b3cafa"],
-    "sun_energy": [0.96, 0.53],
+    "ambient": ["b8bdc7", "9198b7"],
+    "ambient_energy": [0.533, 0.497],
+    "sun": ["f8ddb8", "aac0ea"],
+    "sun_energy": [0.871, 0.435],
     "fog": {"color": ["856349", "232239"], "density": [0.0, 0.0], "height": -3.4, "height_density": 0.045},
     "carried": {"color": "ffd585", "day": 0.0, "night": 0.44, "range": 4.52}
   },
@@ -51,7 +53,7 @@
   "props": [
     {"kind": "crack", "at": [240, 224], "size": [21, 8], "from": 0.16, "to": 3.08, "handholds": ["5c4536", "7a5444", "805c48", "926645", "b58356"], "twine": "ac3721"},
     {"kind": "rubble", "at": [294, 343], "size": [54, 22], "count": 7, "colors": ["653c31", "834939", "995733", "995132", "9f6242", "864838", "7a4838", "96563a"]},
-    {"kind": "glow", "at": [248, 346], "height": 3.5, "range": 6.1, "day": 0.24, "night": 0.64, "color": "ffcd81"},
+    {"wet_streak": false, "kind": "glow", "at": [248, 346], "height": 3.5, "range": 6.1, "day": 0.166, "night": 0.444, "color": "ffcd81"},
     {"kind": "far_ground", "at": [244, 402], "size": [1520, 1408], "elevation": -8.44, "trees": 305, "colors": ["30452c", "425b31"], "pines": true, "crowns": ["1d3a33", "2b4636", "4a5a35", "344931", "445236"]},
     {"kind": "tree", "at": [348, 260], "size": [16, 16], "on_cliff": true, "species": "maple", "scale": 0.87, "variant": 3, "occludes": true, "colors": ["67251d", "8b311b", "b4371c", "c96021", "d48330"]},
     {"kind": "mossy_log", "at": [318, 297], "size": [71, 15], "thick": 0.22, "roots": true, "colors": ["513522", "784024", "845030"]},

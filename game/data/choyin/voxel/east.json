@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rural", "wear": 0.399, "haze_scale": 0.449, "wet_shine": 0.174, "water_shine": 0.248, "bank_shine": 0.253, "paving_only": true, "districts": [{"style": "ash", "zones": ["choyin.cloudpool"], "wear": 0.477}], "dust": {"sources": ["dead_log"], "color": "574937", "amount": 0.166}},
   "indoor": false,
   "camera_size": 19.8,
   "detailed_people": true,
@@ -7,18 +8,18 @@
   "note": "solidpath1-2.c, cloudpool.c, rockpath1-2.c, rockyu.c, fence.c, tongbhill.c: the yellow-earth road from the 东城门 (muddy in rain), the wild path north into the fog of the 云梦大泽 where the serpents are; the blue-stone path south half lost in reeds up to the 青石峪 and its slopes of mottled bamboo, the bamboo grove with its wicket gate and the hermit's thatched hall; 桐柏山 bare and scorched by the furnace in its east cliff, the old pine on the great rock.",
   "edge": {"minimum_margin": 228, "maximum_margin": 314, "depth": 4, "top": "364539", "bottom": "262332", "strata": ["604635", "715540", "564636"]},
   "light": {
-    "ambient": {"dawn": "849fbb", "day": "9fb5d0", "dusk": "aa8496", "night": "5473b6", "midnight": "4a5888"},
-    "ambient_energy": {"dawn": 0.81, "day": 0.95, "dusk": 0.87, "night": 0.84, "midnight": 0.68},
-    "sun": {"dawn": "ffb46a", "day": "ffdc98", "dusk": "ff883f", "night": "97c6f2", "midnight": "adc2e8"},
-    "sun_energy": {"dawn": 1.34, "day": 1.61, "dusk": 1.34, "night": 0.49, "midnight": 0.34},
+    "ambient": {"dawn": "8aa5bc", "day": "a8bfcb", "dusk": "ab8d9c", "night": "6383ac", "midnight": "5d7392"},
+    "ambient_energy": {"dawn": 0.653, "day": 0.745, "dusk": 0.701, "night": 0.602, "midnight": 0.487},
+    "sun": {"dawn": "ffbc76", "day": "ffe5ab", "dusk": "ff9650", "night": "99c1e8", "midnight": "a6bfe2"},
+    "sun_energy": {"dawn": 1.07, "day": 1.249, "dusk": 1.07, "night": 0.39, "midnight": 0.271},
     "sun_angle": {"dawn": [-23, -54], "day": [-42, -48], "dusk": [-20, 38], "night": [-44, 32], "midnight": [-55, 8]},
     "sky": {"dawn": "edb99e", "day": "a1c8d5", "dusk": "e89663", "night": "233958", "midnight": "17213a"},
-    "bloom": {"intensity": 0.96, "strength": 1.07, "threshold": 0.76, "bloom": 0.028},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "white": 3.19,
-    "lamp_glow": 1.24,
-    "window_glow": 1.38,
+    "lamp_glow": 1.07,
+    "window_glow": 1.085,
     "carried": {"color": "ffd694", "range": 5.9, "attenuation": 1.15, "day": 0, "night": 1.12},
-    "areas": [{"rect": [870, -48, 1872, 807], "fade": 140, "ambient": {"dawn": "80acbf", "day": "8dbaca", "dusk": "9f8ca7", "night": "648fbd", "midnight": "425689"}, "ambient_energy": {"dawn": 0.93, "day": 1.01, "dusk": 0.91, "night": 0.83, "midnight": 0.7}, "sun": {"dawn": "ffe0ac", "day": "fff2c6", "dusk": "ffad78", "night": "98ddfe", "midnight": "85badc"}, "sun_energy": {"dawn": 1.34, "day": 1.46, "dusk": 1.27, "night": 0.58, "midnight": 0.35}, "bloom": {"day": 0.42, "threshold": 0.78}, "note": "cloudpool.c: 雾气沼沼 — the fog thick over the marsh"}, {"rect": [0, 1495, 1232, 1984], "fade": 138, "ambient": {"dawn": "80a5b8", "day": "8bafbf", "dusk": "aa8294", "night": "527dbe", "midnight": "43578b"}, "ambient_energy": {"dawn": 0.78, "day": 0.92, "dusk": 0.88, "night": 0.85, "midnight": 0.68}, "sun": {"dawn": "ffca80", "day": "ffdf92", "dusk": "ff9c47", "night": "a3cafa", "midnight": "84bbec"}, "sun_energy": {"dawn": 1.42, "day": 1.85, "dusk": 1.47, "night": 0.5, "midnight": 0.36}, "bloom": {"day": 0.46, "threshold": 0.74}}, {"rect": [505, 1984, 1370, 2610], "fade": 110, "ambient": {"dawn": "aa8caa", "day": "a6a4bc", "dusk": "b37a87", "night": "7f76ab", "midnight": "705e83"}, "ambient_energy": {"dawn": 0.8, "day": 0.92, "dusk": 0.81, "night": 0.8, "midnight": 0.69}, "sun": {"dawn": "ff9855", "day": "ffc17e", "dusk": "ff7434", "night": "a5befa", "midnight": "a4b1e0"}, "sun_energy": {"dawn": 1.16, "day": 1.34, "dusk": 1.2, "night": 0.46, "midnight": 0.31}}]
+    "areas": [{"rect": [870, -48, 1872, 807], "fade": 140, "ambient": {"dawn": "87b0c0", "day": "9ac0c8", "dusk": "a294ab", "night": "6a92b3", "midnight": "546c90"}, "ambient_energy": {"dawn": 0.749, "day": 0.792, "dusk": 0.733, "night": 0.595, "midnight": 0.502}, "sun": {"dawn": "ffe2af", "day": "fff2c6", "dusk": "ffb682", "night": "99d2f2", "midnight": "8cbadb"}, "sun_energy": {"dawn": 1.07, "day": 1.133, "dusk": 1.014, "night": 0.462, "midnight": 0.279}, "bloom": {"day": 0.182, "threshold": 0.964}, "note": "cloudpool.c: 雾气沼沼 — the fog thick over the marsh"}, {"rect": [0, 1495, 1232, 1984], "fade": 138, "ambient": {"dawn": "87aaba", "day": "99b9c1", "dusk": "ab8c9a", "night": "5e86b4", "midnight": "546c91"}, "ambient_energy": {"dawn": 0.629, "day": 0.721, "dusk": 0.709, "night": 0.609, "midnight": 0.487}, "sun": {"dawn": "ffcf89", "day": "ffe5a3", "dusk": "ffa757", "night": "a0c5ef", "midnight": "8bbbe6"}, "sun_energy": {"dawn": 1.133, "day": 1.435, "dusk": 1.173, "night": 0.398, "midnight": 0.287}, "bloom": {"day": 0.182, "threshold": 0.964}}, {"rect": [505, 1984, 1370, 2610], "fade": 110, "ambient": {"dawn": "ab94ad", "day": "abb1bf", "dusk": "b3858f", "night": "7d81a7", "midnight": "73718c"}, "ambient_energy": {"dawn": 0.645, "day": 0.721, "dusk": 0.653, "night": 0.573, "midnight": 0.494}, "sun": {"dawn": "ffa463", "day": "ffd195", "dusk": "ff8447", "night": "a2bdef", "midnight": "a1b4de"}, "sun_energy": {"dawn": 0.926, "day": 1.04, "dusk": 0.958, "night": 0.366, "midnight": 0.247}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -119,7 +120,7 @@
     {"kind": "reeds", "at": [1300, 150], "size": [600, 120], "count": 40, "height": 1.7, "colors": ["395831", "788345", "a3a65f", "8b6e37"], "elevation": -0.05},
     {"kind": "dead_log", "at": [1000, 300], "size": [80, 24], "rotation": 30, "note": "drowned trees"},
     {"kind": "dead_log", "at": [1520, 420], "size": [64, 24], "rotation": -50},
-    {"kind": "glow", "at": [1280, 400], "size": [16, 16], "color": "9ab0c8", "day": 0, "night": 0.9, "range": 10, "height": 4, "note": "moon through the fog"},
+    {"wet_streak": false, "kind": "glow", "at": [1280, 400], "size": [16, 16], "color": "9ab0c8", "day": 0, "night": 0.688, "range": 10, "height": 4, "note": "moon through the fog"},
     {"kind": "tracks", "at": [768, 1024], "size": [200, 120], "note": "solidpath1.c: 阴雨天, 泥泞难行 — ruts and hoofprints"},
     {"kind": "cairn", "at": [700, 1104], "size": [24, 24], "note": "where the stone path turns off south"},
     {"kind": "boulder", "at": [944, 808], "size": [48, 40], "colors": ["6a6a5a", "76766a"]},
@@ -140,7 +141,7 @@
     {"kind": "tree", "at": [896, 2144], "size": [48, 48], "species": "old_pine", "elevation": 1.45, "scale": 1.17, "variant": 3, "note": "tongbhill.c: 一株老松仍枝繁叶茂, 立于巨石(stone)之上", "layered": true, "occludes": true, "rotation": 56, "colors": ["173432", "204138", "2c5940", "4e7140", "768c42", "ad9f4f"]},
     {"kind": "cave_mouth", "at": [1007, 2126], "size": [106, 58], "rotation": 23, "height": 4.02, "colors": ["453436", "63443b", "392b34", "68514a"], "note": "tongbhill.c: 东边山壁天成一洞, 据传是姑射山的仙人炼丹之所", "scorched": ["a3341e", "e84e1d", "ff8431"], "occludes": true, "elevation": 0.05},
     {"kind": "flames", "at": [991, 2155], "size": [54, 44], "height": 2.29, "count": 13, "range": 9.7, "day": 2.58, "note": "tongbhill.c: 终日烈焰雄雄", "elevation": 0.43, "glow": "ff6a23"},
-    {"kind": "glow", "at": [942, 2188], "size": [16, 16], "color": "ff702f", "day": 1.64, "night": 2.73, "range": 6.6, "height": 2.43, "flicker": 0.3},
+    {"kind": "glow", "at": [942, 2188], "size": [16, 16], "color": "ff702f", "day": 1.253, "night": 2.086, "range": 6.6, "height": 2.43, "flicker": 0.3},
     {"kind": "rock_pile", "at": [760, 2080], "size": [48, 32], "colors": ["4a4440", "56504a", "3e3a36"]},
     {"kind": "rock_pile", "at": [900, 2300], "size": [48, 32], "colors": ["4a4440", "56504a", "3e3a36"]},
     {"kind": "bones", "at": [720, 2200], "size": [40, 24]},
@@ -158,7 +159,7 @@
     {"kind": "tree", "at": [1033, 1602], "size": [24, 24], "species": "bamboo", "mottled": true, "height": 5.2, "variant": 3, "rotation": 65, "occludes": true},
     {"kind": "tree", "at": [646, 1560], "size": [24, 24], "species": "bamboo", "mottled": true, "height": 5.7, "variant": 2, "rotation": 18, "occludes": true},
     {"kind": "hanging_lantern", "at": [402, 1781], "size": [16, 16], "paper": "ec974c", "ribbed": 1, "height": 2.13, "lit": true},
-    {"kind": "glow", "at": [422, 1788], "size": [16, 16], "height": 1.68, "day": 0.16, "night": 1.58, "range": 5.1, "color": "ffac54"},
+    {"kind": "glow", "at": [422, 1788], "size": [16, 16], "height": 1.68, "day": 0.122, "night": 1.207, "range": 5.1, "color": "ffac54"},
     {"kind": "tea_basket", "at": [411, 1882], "size": [16, 16], "leaves": "779845"},
     {"kind": "herb_mortar", "at": [430, 1898], "size": [16, 16]},
     {"kind": "tea_basket", "at": [425, 1874], "size": [16, 16], "leaves": "94984f"},
@@ -178,12 +179,12 @@
     {"kind": "rock_pile", "at": [813, 2288], "size": [32, 18], "colors": ["43373c", "625049", "3a3337"]},
     {"kind": "rock_pile", "at": [927, 2072], "size": [34, 23], "colors": ["43373c", "625049", "3a3337"]},
     {"kind": "rock_pile", "at": [924, 2250], "size": [30, 30], "colors": ["43373c", "625049", "3a3337"]},
-    {"kind": "glow", "at": [459, 1817], "size": [16, 16], "height": 2.45, "day": 0.48, "night": 0.25, "range": 3.25, "color": "ffe5a1"},
+    {"wet_streak": false, "kind": "glow", "at": [459, 1817], "size": [16, 16], "height": 2.45, "day": 0.367, "night": 0.191, "range": 3.25, "color": "ffe5a1"},
     {"kind": "tree", "at": [992, 144], "size": [24, 24], "species": "willow", "scale": 1.15, "variant": 1, "occludes": true},
     {"kind": "tree", "at": [1456, 80], "size": [24, 24], "species": "willow", "scale": 1.53, "variant": 2, "occludes": true},
     {"kind": "tree", "at": [1592, 380], "size": [24, 24], "species": "willow", "scale": 0.89, "variant": 3, "occludes": true},
-    {"kind": "glow", "at": [898, 1784], "size": [16, 16], "height": 3, "day": 0.48, "night": 0.54, "range": 4.29, "color": "ffe9ab"},
-    {"kind": "glow", "at": [1045, 343], "size": [16, 16], "height": 3.1, "day": 0.67, "night": 0.24, "range": 5.1, "color": "b4f3ff"}
+    {"wet_streak": false, "kind": "glow", "at": [898, 1784], "size": [16, 16], "height": 3, "day": 0.367, "night": 0.413, "range": 4.29, "color": "ffe9ab"},
+    {"wet_streak": false, "kind": "glow", "at": [1045, 343], "size": [16, 16], "height": 3.1, "day": 0.512, "night": 0.183, "range": 5.1, "color": "b4f3ff"}
   ],
   "ambience": {
     "birds": [{"at": [1280, 400], "radius": 300, "count": 3, "height": 6, "color": "d8d4cc", "note": "herons over the marsh"}, {"at": [760, 1300], "radius": 200, "count": 2, "height": 9, "color": "3a3029"}],
@@ -204,6 +205,6 @@
     "choyin.fence.west": {"title": "草堂"}
   },
   "sunbreaks": {"rect": [-80, -80, 1860, 2580], "axis": [-0.68, 0.56], "shade": "383a63", "amount": 0.44, "flecks": 0.56, "stone_wear": 0.78},
-  "canopy_light": {"height": 9.3, "mist": "adcabc", "haze": 0.21, "openings": [[795, 1001, 136, 1.04], [723, 775, 95, 0.94], [1104, 480, 128, 0.85], [1431, 546, 146, 0.79], [752, 1192, 98, 0.81], [801, 1402, 118, 0.9], [761, 1604, 101, 1.04], [921, 1825, 124, 1.02], [655, 1814, 80, 0.94], [473, 1820, 87, 1.07], [811, 2045, 92, 0.52]]},
+  "canopy_light": {"height": 9.3, "mist": "adcabc", "haze": 0.015, "openings": [[795, 1001, 136, 1.04], [723, 775, 95, 0.94], [1104, 480, 128, 0.85], [1431, 546, 146, 0.79], [752, 1192, 98, 0.81], [801, 1402, 118, 0.9], [761, 1604, 101, 1.04], [921, 1825, 124, 1.02], [655, 1814, 80, 0.94], [473, 1820, 87, 1.07], [811, 2045, 92, 0.52]]},
   "door_looks": {"choyin.fence.door": {"kind": "fence", "style": "palisade", "height": 1.32}}
 }

@@ -10,5 +10,5 @@ void fragment() {
 	EMISSION = through + albedo * sky;
 	ALPHA = 1.0;
 	ROUGHNESS = water_shine < 1.0 ? 0.57 : 0.12;
-	SPECULAR = water_shine < 1.0 ? 0.17 : 0.6;
+	SPECULAR = water_shine < 1.0 ? 0.17 * glint_light : 0.6;
 }

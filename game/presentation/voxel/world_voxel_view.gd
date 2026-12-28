@@ -296,6 +296,8 @@ func _process(delta: float) -> void:
 	if geometry.outside != null:
 		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
+	if geometry.wet != null:
+		geometry.water.set_weather(geometry.wet.amount)
 	if _canopy != null:
 		_canopy.update_light(lighting, wind, staged)
 	_sync_story(delta)
@@ -510,7 +512,7 @@ func _build() -> void:
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world, occlusion, indoor, VoxelLighting.merge_profile(_region_light(indoor), layout.get("light", {})), layout.get("finish", {}))
 	lighting.open_air = geometry.open_air
-	if geometry.finish != null and (layout["finish"]["style"] != "clear" or geometry.finish.local_style != 0):
+	if geometry.finish != null and (layout["finish"]["style"] != "clear" or geometry.finish.has_local_style()):
 		_tone = VoxelSceneTone.new(geometry.finish, indoor and not layout.get("courtyard", false), float(layout["finish"].get("haze_scale", 1.0)))
 		add_child(_tone)
 	_sync_light(true)

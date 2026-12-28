@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.039, "wet_shine": 0.126, "water_shine": 0.267},
   "indoor": false,
   "camera_size": 17.65,
   "note": "lake.c: 这里是玉螺湖的湖心，湖面上丝丝雾气蒸起，周围静得出奇. The boat alone on the water, the mist on it, the far mountains west; east, small on the shore, the fishermen waving. Under the boat now and then 白光一闪.",
@@ -7,12 +8,13 @@
   },
   "sunbreaks": {"rect": [-960, -800, 1280, 960], "axis": [0.38, 0.92], "shade": "428aa4", "amount": 0.46, "flecks": 0},
   "light": {
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "note": "美术增补。湖心比岸边深，舟旁的灯映在青碧水中，远处留白雾，水下白光仍由原有两处湖光表现。",
-    "ambient": {"dawn": "8fbccc", "day": "9ad5dd", "dusk": "9a9fcd", "night": "659cdc", "midnight": "5379ba"},
-    "ambient_energy": {"dawn": 0.58, "day": 0.66, "dusk": 0.57, "night": 0.44, "midnight": 0.33},
-    "sun": {"dawn": "ffe3be", "day": "fff3d4", "dusk": "ffb164", "night": "98dcf7", "midnight": "72bcf0"},
+    "ambient": {"dawn": "95bfce", "day": "a4d5dd", "dusk": "9fa6cf", "night": "6f9dd3", "midnight": "6283ba"},
+    "ambient_energy": {"dawn": 0.529, "day": 0.596, "dusk": 0.52, "night": 0.421, "midnight": 0.316},
+    "sun": {"dawn": "ffe5c1", "day": "fff2d3", "dusk": "ffb972", "night": "9ed7f2", "midnight": "82bfec"},
     "sun_angle": {"dawn": [-26, -68], "day": [-39, -54], "dusk": [-26, 35], "night": [-48, -36], "midnight": [-52, -55]},
-    "sun_energy": {"dawn": 0.62, "day": 1.04, "dusk": 1.18, "night": 0.48, "midnight": 0.32},
+    "sun_energy": {"dawn": 0.552, "day": 0.913, "dusk": 1.05, "night": 0.382, "midnight": 0.255},
     "carried": {"color": "ffd9a0", "range": 4, "attenuation": 1.2, "day": 0, "night": 0.5},
     "fog": {"color": {"dawn": "d8e4e6", "day": "d0e2ea", "dusk": "e8b89a", "night": "16263a", "midnight": "122034"}, "density": {"dawn": 0, "day": 0, "dusk": 0, "night": 0, "midnight": 0}, "depth": [26, 74], "depth_density": {"dawn": 0.78, "day": 0.3, "dusk": 0.4, "night": 0.42, "midnight": 0.46}}
   },

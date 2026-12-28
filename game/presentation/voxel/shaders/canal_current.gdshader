@@ -7,6 +7,7 @@ uniform vec3 jade : source_color = vec3(0.02,0.18,0.15);
 uniform vec2 extent;
 uniform float rate;
 uniform float water_shine = 1.0;
+uniform float glint_light = 1.0;
 uniform float offset;
 uniform float clock;
 uniform float touch = -20.0;
@@ -42,9 +43,9 @@ void fragment() {
 	vec3 sky = mix(vec3(0.48,0.75,0.93),vec3(0.09,0.22,0.38),air.x);
 	ALBEDO = water*(0.40+0.6*open);
 	ROUGHNESS = mix(0.69, 0.23, water_shine);
-	SPECULAR = 0.48 * water_shine;
+	SPECULAR = 0.48 * water_shine * glint_light;
 	NORMAL = normalize(NORMAL + VIEW*0.046*chop);
 	// Dim sharp reflections without losing the ring where a wing touched down.
-	EMISSION = (sky*(0.036+0.10*light+sparkle*0.68*water_shine+ripple*0.81)
-		+ vec3(1.0,0.52,0.14)*gold*(0.13+0.26*air.x)*water_shine)*(0.38+open*0.62);
+	EMISSION = (sky*(0.036+0.10*light+sparkle*0.68*water_shine*glint_light+ripple*0.81)
+		+ vec3(1.0,0.52,0.14)*gold*(0.13+0.26*air.x)*water_shine*glint_light)*(0.38+open*0.62);
 }

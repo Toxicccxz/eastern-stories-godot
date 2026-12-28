@@ -36,7 +36,7 @@ func sync(light: VoxelLighting, camera: Camera3D, stage: float) -> void:
 	_paint.set_shader_parameter("air_scale", air * lerpf(0.9, 1.0, light.amount))
 	# Do not let a fleck turn into a black spot in a close-up battle shot.
 	_paint.set_shader_parameter("grain_weight", 1.0 - stage)
-	if _finish.local_style == 0 or _finish.bounds.is_empty() or not camera.is_inside_tree():
+	if not _finish.has_local_style() or not camera.is_inside_tree():
 		return
 	# Orthographic rays are parallel. Project three corners to the floor once,
 	# including during camera rotation. Both districts can be in shot together.

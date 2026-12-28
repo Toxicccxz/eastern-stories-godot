@@ -220,7 +220,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		if layout.get("courtyard", false):
 			open_air = VoxelWeather.courts(map, _finish_config)
 		if _finish_config.has("shelters"):
-			rain_shelters = VoxelWeather.roof_boxes(layout["props"], _finish_config["shelters"])
+			rain_shelters = VoxelWeather.roof_boxes(layout.get("props", []), _finish_config["shelters"], map.get_node_or_null("Furnishings"))
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -246,6 +246,15 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	surfaces = layout.get("surfaces", {})
 	wall_looks = layout.get("wall_looks", [])
 	wall_height = float(layout.get("wall_height", 3.2))
+	# Use the same room outline for the masonry, the lifted roof and the
+	# ground beneath it. The rain mask is laid before any wall cells are drawn.
+	for look: Dictionary in wall_looks:
+		var r: Array = look["rect"]
+		var rect := Rect2(r[0], r[1], r[2]-r[0], r[3]-r[1])
+		_wall_rects.append(rect)
+		if finish != null and layout.get("cutaway_rooms", false) and look.has("tile_roof"):
+			var span := rect.size / UNIT
+			rain_shelters.append(AABB(point(rect.position, -1.0), Vector3(span.x, wall_height + 1.35, span.y)))
 	edge_config = layout.get("edge", {})
 	ground_styles = layout.get("ground", {})
 	water_config = layout.get("water", {})
@@ -315,6 +324,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var a: Array = building["rect"]
 		footprints.append(Rect2(Vector2(a[0],a[1]), Vector2(a[2]-a[0],a[3]-a[1])))
 	ground = VoxelGround.new()
+	ground.bank_shine = float(_finish_config.get("bank_shine", 1.0))
+	waterside.bank_shine = ground.bank_shine
 	ground.parent = self
 	set_meta("flat",true)
 	if not indoor or not open_air.is_empty() or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
@@ -631,6 +642,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		cells.erase(cell)
 	water = VoxelWater.new(water_config, float(_finish_config.get("water_shine", 1.0)))
 	waterside.water = water
+	woods.water = water
 	garden.canal_water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
@@ -689,7 +701,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		finish.apply(surface, true)
 		if not finish.dust_sources.is_empty():
 			surface.set_shader_parameter("settled_dust", finish.dust_colour)
-		if indoor or not finish.bounds.is_empty() or not finish.dust_sources.is_empty():
+		if indoor or not finish.bounds.is_empty() or finish.district_map != null or not finish.dust_sources.is_empty():
 			var contacts := VoxelInteriorFinish.new(finish, map.get_node_or_null("Furnishings"), cells, WALLS, UNIT)
 			contacts.bind_contact(surface)
 			ground.loess.contacts = contacts
@@ -952,11 +964,6 @@ func low_wall(at: Vector2, left: bool = false) -> bool:
 func _wall_cell(into: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
 	if indoor and height>3.3 and palette.has("beam"):
 		_cornice(into,p,height,horizontal,String(palette["beam"]))
-	if _wall_rects.size() != wall_looks.size():
-		_wall_rects.clear()
-		for look: Dictionary in wall_looks:
-			var r: Array = look["rect"]
-			_wall_rects.append(Rect2(r[0],r[1],r[2]-r[0],r[3]-r[1]))
 	var at: Vector2 = Vector2(p.x,p.z)*UNIT
 	for i: int in _wall_rects.size():
 		if _wall_rects[i].has_point(at):

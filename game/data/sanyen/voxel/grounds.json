@@ -1,21 +1,22 @@
 {
+  "finish": {"style": "clear", "wear": 0.047, "wet_shine": 0.211, "water_shine": 0.254, "paving_only": true, "shelters": ["pavilion_roof", "pavilion"], "districts": [{"style": "rural", "zones": ["sanyen.drug_field"], "wear": 0.323}], "dust": {"sources": ["herb_bed", "drying_rack"], "color": "776443", "amount": 0.163}},
   "indoor": false,
   "camera_size": 17.7,
   "note": "Inside the 山门 (front_yard.c, door.c, road1/2.c, drug_field.c, temple.c from outside, inner_yard.c, corridor.c, corridor1.c, tower.c): the training ground ringed with white poplars, the pile of bricks on its north side; the gate hall under gilt tiles, its jade plaque, the great door shut and the side doors open; the flagstone road between peonies to the golden 大雄宝殿 (four gilt dragons on its corners, gold bells under its eaves); the small stone path east to the herb garden laid out bed by bed; the garden west of the hall with its brook, little bridge, rockery and pavilion, 流云轩 north of it; the laurel walk to the 后殿; the walkway along the painted walls to the 香积厨; the two pagodas of the 塔林. Rich (修整得金碧辉煌) but old and used: the paving worn, the gilt dulled, the walls stained.",
   "edge": {"minimum_margin": 86, "maximum_margin": 159, "depth": 2.9, "top": "405843", "bottom": "1a3433", "strata": ["516852", "51625f", "535949"]},
   "light": {
-    "ambient": {"dawn": "aab8d8", "day": "a5c3eb", "dusk": "a599c4", "night": "759bde", "midnight": "5279c1"},
-    "ambient_energy": {"dawn": 0.65, "day": 0.96, "dusk": 0.75, "night": 0.74, "midnight": 0.45},
-    "sun": {"dawn": "ffe7b7", "day": "ffe3af", "dusk": "ffa45e", "night": "a8d5ff", "midnight": "91beff"},
-    "sun_energy": {"dawn": 0.98, "day": 1.52, "dusk": 1.03, "night": 0.53, "midnight": 0.27},
+    "ambient": {"dawn": "adbcd9", "day": "aec9e7", "dusk": "a8a1c7", "night": "7d9cd1", "midnight": "6686be"},
+    "ambient_energy": {"dawn": 0.547, "day": 0.791, "dusk": 0.631, "night": 0.584, "midnight": 0.355},
+    "sun": {"dawn": "ffe8ba", "day": "ffe7bb", "dusk": "ffae6d", "night": "abd1f5", "midnight": "9cc1f5"},
+    "sun_energy": {"dawn": 0.793, "day": 1.198, "dusk": 0.834, "night": 0.447, "midnight": 0.228},
     "sun_angle": {"dawn": [-27, -63], "day": [-48, -37], "dusk": [-26, 45], "night": [-44, -60], "midnight": [-52, -39]},
     "sky": {"dawn": "a0b8b0", "day": "8eb7bb", "dusk": "bd837a", "night": "253e51", "midnight": "10192e"},
-    "bloom": {"day": 0.8, "intensity": 1.24, "strength": 1.17, "threshold": 0.5, "bloom": 0.04},
+    "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "white": 3.34,
-    "lamp_glow": 1.33,
-    "window_glow": 1.25,
+    "lamp_glow": 1.07,
+    "window_glow": 1.085,
     "carried": {"color": "ffd28b", "range": 5.5, "attenuation": 1.2, "day": 0.0, "night": 0.78},
-    "areas": [{"rect": [1280, 859, 1732, 1300], "fade": 220, "ambient": {"day": "b1d0ee", "dusk": "a2a0c2"}, "ambient_energy": {"day": 1.11, "dusk": 0.88}, "sun": {"day": "ffecb3"}, "sun_angle": {"day": [-58, -27]}}]
+    "areas": [{"rect": [1280, 859, 1732, 1300], "fade": 220, "ambient": {"day": "b5d1ea", "dusk": "a6a7c6"}, "ambient_energy": {"day": 0.915, "dusk": 0.741}, "sun": {"day": "ffedbb"}, "sun_angle": {"day": [-58, -27]}}]
   },
   "ground": {
     "street": {"style": "slabs", "rough": 0.5, "lengths": [2, 4], "depths": [1, 2], "cracks": 0.066, "broken": 0.03, "sunk": 0.003, "tufts": 0.015, "stones": ["879d9a", "748587", "718188", "6a7c81", "859395", "798e8c"], "worn": ["9faead", "a6b1ab"], "bed": "354646", "joint": 0.038, "mud": "736c58", "crack": "444d52", "moss": "516639", "moss_chance": 0.048, "note": "road1.c: 一条铺著青石板的大道"},
@@ -129,7 +130,7 @@
   "canopy_light": {
     "height": 11,
     "mist": "b8dcbe",
-    "haze": 0.096,
+    "haze": 0.007,
     "openings": [[860, 1980, 104, 0.84], [1025, 2165, 105, 0.88], [951, 1513, 112, 0.89], [1211, 1405, 91, 0.76], [1410, 1160, 134, 0.69], [478, 1119, 135, 1.02], [875, 756, 94, 1.15], [1323, 304, 121, 0.84]]
   }
 }

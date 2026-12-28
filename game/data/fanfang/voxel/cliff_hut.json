@@ -1,15 +1,17 @@
 {
+  "finish": {"style": "rough", "wear": 0.492, "haze_scale": 0.487, "wet_shine": 0.151, "water_shine": 0.216, "paving_only": true, "dust": {"sources": ["brazier", "firewood"], "color": "4c4036", "amount": 0.236}},
   "indoor": false,
   "cutaway_rooms": true,
   "camera_size": 17.8,
   "detailed_people": true,
   "sunbreaks": {"rect": [200, 36, 910, 718], "axis": [0.86, 0.32], "amount": 0.49, "flecks": 0.3, "stone_wear": 0.45, "shade": "31587d"},
   "light": {
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "sun_angle": {"dawn": [-19, -73], "day": [-34, 63], "dusk": [-18, 60], "night": [-44, -55], "midnight": [-57, -52]},
-    "sun": {"dawn": "ffcc92", "day": "ffe4b1", "dusk": "ff8645", "night": "90c2ff", "midnight": "759cdc"},
-    "sun_energy": {"dawn": 1.09, "day": 1.39, "dusk": 1.48, "night": 0.52, "midnight": 0.39},
-    "ambient": ["93bedb", "8393ba"],
-    "ambient_energy": [0.69, 0.57],
+    "sun": {"dawn": "fccc93", "day": "f8dcab", "dusk": "fc8f50", "night": "92baed", "midnight": "80a1d5"},
+    "sun_energy": {"dawn": 0.895, "day": 1.113, "dusk": 1.215, "night": 0.431, "midnight": 0.323},
+    "ambient": ["9dbace", "8490af"],
+    "ambient_energy": [0.607, 0.488],
     "carried": {"color": "ffcf88", "day": 0, "night": 1.04, "range": 5.4},
     "white": 1.42,
     "fog": {"color": ["aabacc", "1c3357"], "height": -5, "depth": [40, 88], "depth_density": [0.27, 0.32]}
@@ -78,7 +80,7 @@
   },
   "props": [
     {"kind": "trail", "points": [[784, 640], [744, 600], [704, 560], [656, 480], [736, 360], [728, 304]], "color": "8a8880", "note": "the track worn up from the lip to the hut's door"},
-    {"kind": "glow", "at": [608, 288], "color": "ff722c", "day": 0.94, "night": 2.38, "range": 6.2, "height": 1.41, "flicker": 0.6, "note": "the fire basin's glow on the stone, the light the boats from the west would see"},
+    {"kind": "glow", "at": [608, 288], "color": "ff722c", "day": 0.722, "night": 1.828, "range": 6.2, "height": 1.41, "flicker": 0.6, "note": "the fire basin's glow on the stone, the light the boats from the west would see"},
     {"kind": "stains", "at": [608, 288], "size": [72, 64], "count": 6, "colors": ["2e2a26", "36322e", "26221e"], "note": "a ring burnt black on the flags round the basin"},
     {"kind": "rope_coil", "at": [688, 208], "size": [20, 20], "colors": ["a8925a", "8f7a48", "b8a26a"]},
     {"kind": "clutter", "at": [544, 208], "size": [40, 24], "items": ["basket", "bundle"], "note": "a basket of charcoal and a rolled blanket by the sea wall"},
