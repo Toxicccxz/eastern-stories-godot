@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.66, "dust": {"sources": ["millstone"], "color": "d6b772", "amount": 0.3}},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 15.12,
@@ -17,12 +18,12 @@
     "floor_yard": {"style": "slabs", "rough": 0.8, "lengths": [2, 2], "depths": [1, 1], "stones": ["7d6660", "8c7362", "896951", "806459", "97765f", "8e715d"], "bed": "543e2e", "joint": 0.045, "cracks": 0.11, "broken": 0.028, "sunk": 0, "tufts": 0, "worn": ["ad8663", "b08c6b"]}
   },
   "light": {
-    "ambient": {"dawn": "cfbaa4", "day": "d1d1bf", "dusk": "d2a386", "night": "9699c9", "midnight": "868dc5"},
-    "ambient_energy": {"dawn": 0.45, "day": 0.43, "dusk": 0.41, "night": 0.38, "midnight": 0.35},
-    "sun": {"dawn": "ffd38c", "day": "ffe5a1", "dusk": "ff984e", "night": "a5b6de", "midnight": "a8b2dd"},
-    "sun_energy": {"dawn": 0.52, "day": 0.45, "dusk": 0.52, "night": 0.24, "midnight": 0.19},
+    "ambient": {"dawn": "cebba5", "day": "ceccb9", "dusk": "d1a78b", "night": "939bc2", "midnight": "8993bf"},
+    "ambient_energy": {"dawn": 0.455, "day": 0.54, "dusk": 0.415, "night": 0.439, "midnight": 0.404},
+    "sun": {"dawn": "ffd590", "day": "ffe3a6", "dusk": "ffa15a", "night": "a5b8db", "midnight": "a7b5db"},
+    "sun_energy": {"dawn": 0.465, "day": 0.536, "dusk": 0.465, "night": 0.214, "midnight": 0.169},
     "lamp_glow": 1.12, "window_glow": 1.26,
-    "bloom": {"intensity": 0.78, "strength": 0.81, "threshold": 0.91, "bloom": 0.032},
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "carried": {"day": 0.03, "night": 0.51, "range": 4.28, "color": "ffdb9b"}
   },
   "life": {
@@ -37,7 +38,7 @@
   "props": [
     {"kind": "window", "at": [-15, -204], "size": [87, 16], "paper_lattice": true},
     {"kind": "window", "at": [78, -204], "size": [84, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [26, -191], "size": [167, 126], "rotation": 12, "height": 2.74, "soft": true, "rays": 4, "floor_patch": false, "haze": [0.064, 0.018], "light": "ffedb1", "color": "ffedaa", "day": 0.91, "night": 0.21, "range": 6.2},
+    {"kind": "light_shaft", "at": [26, -191], "size": [167, 126], "rotation": 12, "height": 2.74, "soft": true, "rays": 4, "floor_patch": false, "haze": [0.015, 0], "light": "ffedb1", "color": "ffedaa", "day": 0.91, "night": 0.21, "range": 6.2},
     {"kind": "window", "at": [300, 46], "size": [83, 16], "rotation": -90},
     {"kind": "sign", "at": [-316, -108], "size": [83, 16], "rotation": 90, "height": 2.86, "frame": "97652d", "letters": "2f251c", "board": "deb265", "pixel_size": 0.014, "tall": 0.72, "text": "米厂", "wall_mounted": true},
     {"kind": "notices", "at": [-318, -106], "size": [67, 16], "rotation": 90, "elevation": -0.22, "colors": ["ddcc97", "e5d6ae", "e0b679"], "wall_mounted": true},

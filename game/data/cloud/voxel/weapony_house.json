@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.495},
   "note": "weapony.c: long polearms below an ebony board, short blades in the clear light. A worn strike post in the corner, straw underfoot and tassels for sale.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -26,11 +27,12 @@
     "boundary": {"colors": ["3c3438", "413a37", "3c3435"]}
   },
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-20, -57], "day": [-37, 60], "dusk": [-25, 64], "night": [-41, -46]},
-    "ambient": ["b9c8d8", "7381be"],
-    "ambient_energy": [0.52, 0.41],
-    "sun": ["f0ecdb", "aecfff"],
-    "sun_energy": [0.69, 0.25],
+    "ambient": ["bdc7cc", "7b89bb"],
+    "ambient_energy": [0.551, 0.456],
+    "sun": ["f4e9ce", "abc9f3"],
+    "sun_energy": [0.592, 0.226],
     "lamp_glow": 1.23,
     "window_glow": 1.44,
     "carried": {"color": "ffd5ad", "range": 4.35, "day": 0.06, "night": 0.57}
@@ -47,10 +49,10 @@
     {"kind": "wall_sword", "at": [-21, -202], "size": [61, 12], "height": 3.57, "blade": "cfe9ff:gloss", "wall_mounted": true},
     {"kind": "wall_sword", "at": [60, -202], "size": [61, 12], "height": 3.57, "sheath": "753029", "wall_mounted": true},
     {"kind": "window", "at": [-317, -122], "size": [93, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-310, -119], "size": [89, 122], "rotation": 84, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "cde5ff", "light": "cde5ff", "day": 1.3, "night": 0.28, "range": 5.65, "haze": [0.084, 0.013]},
+    {"kind": "light_shaft", "at": [-310, -119], "size": [89, 122], "rotation": 84, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "cde5ff", "light": "cde5ff", "day": 1.3, "night": 0.28, "range": 5.65, "haze": [0.019, 0]},
     {"kind": "weapon_pegs", "at": [-317, 99], "size": [51, 16], "rotation": 90, "elevation": 1.12, "wall_mounted": true},
     {"kind": "window", "at": [300, -96], "size": [75, 16], "rotation": -90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [293, -94], "size": [69, 91], "rotation": -83, "height": 2.86, "rays": 4, "soft": true, "floor_patch": false, "color": "acd9f2", "light": "acd9f2", "day": 1.05, "night": 0.23, "range": 5.65, "haze": [0.061, 0.013]},
+    {"kind": "light_shaft", "at": [293, -94], "size": [69, 91], "rotation": -83, "height": 2.86, "rays": 4, "soft": true, "floor_patch": false, "color": "acd9f2", "light": "acd9f2", "day": 1.05, "night": 0.23, "range": 5.65, "haze": [0.015, 0]},
     {"kind": "tool_hooks", "at": [299, -13], "tools": "chisels", "size": [58, 14], "rotation": -90, "elevation": 0.57, "wall_mounted": true},
     {"kind": "wall_sword", "at": [299, 61], "size": [53, 12], "rotation": -90, "sheath": "442325", "height": 2.54, "wall_mounted": true},
     {"kind": "hanging_lantern", "at": [145, -124], "height": 3.2, "paper": "bc381f", "glow": "ff984c", "ribbed": 1.08, "flicker": 0.05},

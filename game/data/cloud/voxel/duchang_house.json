@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.666},
   "note": "duchang.c: the ebony odds board at the door. Warm oil light pools over ochre boards and ink-blue cloth, the judge between the tables.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -14,11 +15,12 @@
     {"rect": [-418, -201, 422, 269], "style": "boards", "colors": ["5d341e", "6b452d", "614028"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sky": {"dawn": "b08463", "day": "9d876a", "dusk": "a56e43"},
-    "ambient": ["c5b6a6", "839cb0"],
-    "ambient_energy": [0.42, 0.35],
-    "sun": ["ffdeb1", "a2b6cb"],
-    "sun_energy": [0.58, 0.21],
+    "ambient": ["c3c2b8", "8fa7bb"],
+    "ambient_energy": [0.507, 0.408],
+    "sun": ["ffe3b9", "a4bbd3"],
+    "sun_energy": [0.503, 0.19],
     "sun_angle": {"dawn": [-27, 61], "day": [-38, -52], "dusk": [-30, 45], "night": [-44, 58]},
     "window_glow": 1.36,
     "lamp_glow": 1.32,
@@ -31,7 +33,7 @@
     {"kind": "sign", "at": [-137, -235], "size": [155, 16], "wall_mounted": true, "text": "赌，胜者赢双", "height": 2.61, "tall": 0.99, "board": "211a15", "letters": "fac364", "wrap": true, "pixel_size": 0.008, "frame": "98532c"},
     {"kind": "stairs", "at": [256, 152], "size": [64, 48], "rotation": -90},
     {"kind": "window", "at": [49, -235], "size": [128, 16], "wall_mounted": true, "paper_lattice": true},
-    {"kind": "light_shaft", "at": [52, -234], "size": [101, 93], "height": 2.82, "soft": true, "rays": 5, "color": "ffd495", "day": 1.08, "night": 0.085, "range": 4.82, "haze": [0.09, 0.009], "floor_patch": false},
+    {"kind": "light_shaft", "at": [52, -234], "size": [101, 93], "height": 2.82, "soft": true, "rays": 5, "color": "ffd495", "day": 1.08, "night": 0.085, "range": 4.82, "haze": [0.019, 0], "floor_patch": false},
     {"kind": "window", "at": [-379, 81], "size": [97, 16], "rotation": 90, "wall_mounted": true, "paper_lattice": true},
     {"kind": "window", "at": [379, -72], "size": [91, 16], "rotation": -90, "wall_mounted": true, "shut": true},
     {"kind": "wall_scroll", "at": [246, -234], "size": [68, 16], "wall_mounted": true, "calligraphy": true, "ink": "573424"},

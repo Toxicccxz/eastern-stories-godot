@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.724, "dust": {"sources": ["altar"], "color": "372826", "amount": 0.39}},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 15.55,
@@ -15,14 +16,14 @@
   "surfaces": {"snow.temple": "floor_yard"},
   "light": {
     "sun_angle": {"dawn": [-25, 64], "day": [-46, 51], "dusk": [-27, -41], "night": [-45, -65]},
-    "sun": ["ffc786", "abbef7"],
-    "sun_energy": [0.52, 0.25],
-    "ambient": ["b2999d", "8a86b8"],
-    "ambient_energy": [0.41, 0.37],
+    "sun": ["ffd199", "aabff0"],
+    "sun_energy": [0.436, 0.198],
+    "ambient": ["b6aaad", "9195be"],
+    "ambient_energy": [0.47, 0.415],
     "window_glow": 1.11,
     "lamp_glow": 1.36,
     "sky": {"dawn": "80585c", "day": "846c60", "dusk": "814e43", "night": "1a1529"},
-    "bloom": {"threshold": 0.78, "intensity": 0.74, "strength": 0.94, "bloom": 0.04},
+    "bloom": {"threshold": 0.96, "intensity": 0.52, "strength": 0.85, "bloom": 0.016},
     "carried": {"color": "ffc17a", "range": 4.3, "day": 0.08, "night": 0.52}
   },
   "ground": {

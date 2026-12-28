@@ -3,8 +3,6 @@ render_mode diffuse_lambert, specular_disabled;
 
 #include "contact.gdshaderinc"
 
-uniform float interior_wear = -1.0;
-uniform bool interior_clear = false;
 uniform vec3 wool : source_color;
 uniform vec3 silk : source_color;
 uniform vec3 sprig : source_color;
@@ -75,11 +73,12 @@ void fragment() {
 	float thread = (hash(floor(p*vec2(23,46)))-0.5)*(1.0-smoothstep(0.025,0.07,foot));
 	ALBEDO = tone*(0.87+chafe+thread*0.24) + vec3(0.031,0.019,0.012)*smoothstep(0.16,0.36,chafe);
 	ROUGHNESS = 0.94;
-	if (interior_wear >= 0.0) {
+	if (map_style != 0) {
 		vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+		float interior_wear = finish_wear(district_at(at, 1.6));
 		float shelter = finish_contact(at);
 		ALBEDO *= 1.0 - shelter * (0.22 + 0.23 * interior_wear);
-		if (!interior_clear && interior_wear > 0.0) {
+		if (map_style != CLEAR && interior_wear > 0.0) {
 			float dust = fleck(floor(at * 33.0) / 11.0) * 0.36 + fleck(at * 0.89) * 0.64;
 			float abrasion = smoothstep(0.49, 0.80, dust + 0.11 * thread + 0.07 * shelter);
 			vec3 faded = ALBEDO * vec3(0.71, 0.73, 0.77) + vec3(0.025, 0.019, 0.013);

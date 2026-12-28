@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.317},
   "note": "西二门上房 · 木梯尽头的旧床帐。隔扇外一灯，洗脸架旁搭着旧巾；窗边书案留给旅人写家信。",
   "indoor": true,
   "cutaway_rooms": true,
@@ -18,10 +19,11 @@
     "boundary": {"colors": ["40302c", "382d29", "5b4237"]}
   },
   "light": {
-    "ambient": ["ced2ca", "8493ba"],
-    "ambient_energy": [0.465, 0.42],
-    "sun": ["ffe4b1", "b9d5ff"],
-    "sun_energy": [0.55, 0.27],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["cad3ce", "8ea0c1"],
+    "ambient_energy": [0.518, 0.462],
+    "sun": ["ffe6b8", "b3cff4"],
+    "sun_energy": [0.495, 0.229],
     "sun_angle": {"dawn": [-25, -65], "day": [-39, 43], "dusk": [-26, 67], "night": [-48, 38]},
     "window_glow": 1.14,
     "lamp_glow": 1.1,
@@ -51,7 +53,7 @@
     {"kind": "hanging_lantern", "at": [35, -168], "height": 3.12, "ribbed": 0.96, "paper": "c58447", "glow": "ffc967", "flicker": 0.077},
     {"kind": "hanging_lantern", "at": [-225, 125], "height": 3.21, "ribbed": 0.82, "paper": "ba7542", "glow": "ffd180", "flicker": 0.062},
     {"kind": "hanging_lantern", "at": [-268, -136], "height": 3.18, "ribbed": 0.72, "paper": "a56038", "glow": "ffc565", "flicker": 0.05},
-    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "soft": true, "color": "ffeec4", "haze": [0.047, 0.019], "rays": 4, "light": "ffeec4", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
+    {"kind": "light_shaft", "at": [-375, -57], "size": [99, 135], "height": 2.82, "rotation": 70, "soft": true, "color": "ffeec4", "haze": [0.011, 0], "rays": 4, "light": "ffeec4", "day": 1.28, "night": 0.18, "range": 5.5, "floor_patch": false},
     {"kind": "light_shaft", "at": [-210, -231], "size": [70, 70], "height": 2.82, "rays": 0, "light": "ffdba9", "day": 1.13, "night": 0.12, "range": 4.9, "floor_patch": false},
     {"kind": "light_shaft", "at": [-228, 230], "size": [92, 88], "height": 2.82, "rays": 0, "light": "ffedc2", "day": 1.22, "night": 0.15, "range": 5.18, "floor_patch": false},
     {"kind": "light_shaft", "at": [358, -38], "size": [71, 82], "height": 2.82, "rays": 0, "light": "c7e4f0", "day": 1.13, "night": 0.23, "range": 5, "floor_patch": false}
