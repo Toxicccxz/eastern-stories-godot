@@ -176,6 +176,9 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 	environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# No reflection of the background colour: Godot gave black for it before 4.8, and every map's
+	# light was tuned on that (4.8 brightens floors, wall tops and steps by day, up to 3% a picture).
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_white = environment.tonemap_white
 	sky.environment = environment
