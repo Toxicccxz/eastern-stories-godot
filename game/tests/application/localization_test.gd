@@ -19,7 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_catalog()
 	_service()
 	_readings()
-	_sign_letters()
+	await _sign_letters(tree)
 	_same_locale(tree)
 	_settings()
 	_pseudo_marks()
@@ -146,20 +146,29 @@ func _service() -> void:
 
 
 ## 霞鹜文楷, the hand of every sign, has no hangul: with no system font to lend it (as here, and on
-## a Linux without a Korean font) the bundled Korean face does, and goes with the language.
-func _sign_letters() -> void:
+## a Linux without a Korean font) the bundled Korean face does, and goes with the language, without
+## an error from the words on screen (theirs is the pixel face, which falls back to 文楷).
+func _sign_letters(tree: SceneTree) -> void:
+	GameTheme.pixel_font()
+	var shown := Label.new()
+	shown.text = "饮风客栈"
+	tree.root.add_child(shown)
 	var signs: FontFile = LocalizationService.sign_font()
 	var service := LocalizationService.new()
 	signs.allow_system_fallback = false
 	check(not LocalizationService.draws(signs, "한국어") and LocalizationService.draws(signs, "饮风客栈"), "the signs' own face writes Chinese and no hangul")
 	for language: LanguageDefinition in service.catalog().languages():
 		service.apply(language.code)
+		await tree.process_frame
 		check(LocalizationService.draws(signs, language.name), "%s: the signs can be written with no system font" % language.code)
 		check(signs.fallbacks.is_empty() == (language.code != "ko"), "%s: only hangul is lent a face (%d)" % [language.code, signs.fallbacks.size()])
 	service.apply("ko")
+	await tree.process_frame
 	service.release()
 	check(signs.fallbacks.is_empty(), "release takes the lent face back")
 	signs.allow_system_fallback = true
+	shown.queue_free()
+	await tree.process_frame
 
 
 ## 面 is the noodle man's topic (noodles), and the measure word of three shields: each its own

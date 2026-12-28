@@ -14,6 +14,9 @@ const FOLLOW_SYSTEM: String = ""
 ## The theme face's own glyphs, kept the first time another language's face goes in.
 static var _bundled_face: PackedByteArray = PackedByteArray()
 static var _face_shown: String = ""
+## The face last lent to the signs (_lend_to_signs), kept after it is taken back: what is on screen
+## is laid out once more with the old list of fonts, and one freed by then is an error a letter.
+static var _lent_face: Font
 
 var _catalog: LanguageCatalog
 var _system_locale: String
@@ -144,7 +147,8 @@ static func _lend_to_signs(language: LanguageDefinition) -> void:
 	if not font.fallbacks.is_empty():
 		font.fallbacks = []
 	if language != null and not language.face_path.is_empty() and not draws(font, language.name):
-		font.fallbacks = [load(language.face_path) as Font]
+		_lent_face = load(language.face_path) as Font
+		font.fallbacks = [_lent_face]
 
 
 ## The font of the words written in the world (the theme's Label3D).
