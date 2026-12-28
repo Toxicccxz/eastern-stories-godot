@@ -1563,6 +1563,8 @@ func _glow() -> void:
 	light.omni_range = float(data.get("range",3.5))
 	light.set_meta("day_energy",float(data.get("day",0.2)))
 	light.set_meta("night_energy",float(data.get("night",1.2)))
+	if not data.get("wet_streak", true):
+		light.set_meta("wet_streak", false)
 	if data.has("flicker"):
 		light.set_meta("flicker",float(data["flicker"]))
 	root.add_child(light)

@@ -79,6 +79,7 @@ var _low_walls: Node3D
 var ground: VoxelGround
 ## A compound keeps its room lighting. Only these yards see the sky (world x,z).
 var open_air: Array[Rect2] = []
+var rain_shelters: Array[AABB] = []
 ## DECISIONS「夜色与雨后」: the ground wet in the rain.
 var wet: VoxelWetGround
 var finish: VoxelMapFinish
@@ -218,6 +219,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		finish = VoxelMapFinish.new(map, _finish_config)
 		if layout.get("courtyard", false):
 			open_air = VoxelWeather.courts(map, _finish_config)
+		if _finish_config.has("shelters"):
+			rain_shelters = VoxelWeather.roof_boxes(layout["props"], _finish_config["shelters"])
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -317,6 +320,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if not indoor or not open_air.is_empty() or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)), float(_finish_config.get("wet_shine", 1.0)))
+		wet.paving_only = _finish_config.get("paving_only", false)
 		shapes.ground_material = wet.material
 	elif finish != null:
 		# Bind the same surface with wetness fixed at zero under a roof.
@@ -685,9 +689,10 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		finish.apply(surface, true)
 		if not finish.dust_sources.is_empty():
 			surface.set_shader_parameter("settled_dust", finish.dust_colour)
-		if indoor or not finish.bounds.is_empty():
+		if indoor or not finish.bounds.is_empty() or not finish.dust_sources.is_empty():
 			var contacts := VoxelInteriorFinish.new(finish, map.get_node_or_null("Furnishings"), cells, WALLS, UNIT)
 			contacts.bind_contact(surface)
+			ground.loess.contacts = contacts
 			if indoor:
 				shapes.interior_finish = contacts
 	if indoor and not ground_styles.has("blocked"):
@@ -822,9 +827,9 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 				# Trodden dirt on paths and banks, unless the ground is kept clean (`clean`: a floor).
 				if cells[edge_cell] in ["path","riverbank"] and not ground_styles.get(cells[edge_cell],{}).get("clean",false):
 					ground.dirt(edge_cell)
-		ground.puddles()
+		ground.puddles(float(_finish_config.get("puddle_shine", 1.0)))
 	if wet != null:
-		wet.lay(cells, ground.style_at, open_air)
+		wet.lay(cells, ground.style_at, open_air, rain_shelters)
 
 ## A blocked box takes the nearest open ground along the four axes. Indoors
 ## only continue stone floors. An explicit stone course takes precedence.
@@ -1715,6 +1720,10 @@ func _prop(data: Dictionary) -> void:
 		var overhang := float(data.get("overhang",0.0))
 		cutaway_roofs.append({"node":drawing,"half":Vector2(w,d)*0.5+Vector2.ONE*overhang})
 	if _draw_kind(shapes,drawing,data,w,d):
+		if staged:
+			# A fixed reflection would remain after the prop and its light depart.
+			for lamp: Light3D in root.find_children("*", "Light3D", true, false):
+				lamp.set_meta("wet_streak", false)
 		if (staged or data.has("awning")) and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
 			life.set_table(data,root)
 		if stub:

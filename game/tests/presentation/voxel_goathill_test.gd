@@ -54,6 +54,12 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(view.geometry.unknown_kinds.is_empty(), "every mountain prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 	_check_access_and_saves(session, map, view)
 	_check_loess(view, "mountain road")
+	var loess := view.geometry.find_child("Loess*", true, false) as MeshInstance3D
+	if loess != null:
+		var surface := loess.material_override as ShaderMaterial
+		_check(surface.get_shader_parameter("map_style") == VoxelMapFinish.STYLES.find("rough")
+			and surface.get_shader_parameter("finish_contact_map") is Texture2D,
+			"the mountain's continuous silt keeps its tracks and takes the same local wear as the stones")
 	var plumes := view.geometry.find_child("Plumes*", true, false) as MultiMeshInstance3D
 	_check(plumes != null and plumes.multimesh != null and plumes.multimesh.mesh != null and plumes.multimesh.instance_count > 0,
 		"the long grass on the mountain has instanced seed heads")

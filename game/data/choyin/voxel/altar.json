@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.487, "haze_scale": 0.674, "wet_shine": 0.182, "shelters": ["pavilion_roof"], "dust": {"sources": ["altar_table", "incense_burner"], "color": "48362c", "amount": 0.281}},
   "indoor": false,
   "cutaway_rooms": true,
   "camera_size": 13.55,
@@ -15,12 +16,13 @@
     "note": "the temple's red walls fall away below the terrace"
   },
   "light": {
-    "ambient": ["a7c1c9", "7291c8"],
-    "ambient_energy": [0.68, 0.58],
-    "sun": {"dawn": "ffbf81", "day": "ffe5b6", "dusk": "ff8f52", "night": "b4d4ff", "midnight": "89afe6"},
-    "sun_energy": [1.2, 0.44],
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
+    "ambient": ["bcc3be", "8491b6"],
+    "ambient_energy": [0.603, 0.52],
+    "sun": {"dawn": "ffc387", "day": "ffe2b2", "dusk": "ff995e", "night": "acc7e9", "midnight": "94b3db"},
+    "sun_energy": [0.943, 0.342],
     "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
-    "window_glow": 1.15,
+    "window_glow": 1.085,
     "lamp_glow": 0.89,
     "carried": {"color": "ffe2ac", "range": 3.6, "day": 0, "night": 0.24}
   },

@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.724, "haze_scale": 0.402, "local": {"zones": ["canyon.stone_forest2", "canyon.stone_forest3"], "wear": 0.475}, "dust": {"sources": ["winch"], "color": "916f4d", "amount": 0.27}},
   "indoor": false,
   "camera_size": 18.4,
   "note": "黄石隘口 and 天驼关 (canyon1–7.c, stone_forest1–3.c): the yellow-earth path between barren mountains 高耸入云, from the chain foot under the north wall south past the garrison's camp behind its iron palisade, the smooth west wall, the raised iron gate and its winch, into the valley shaped like a camel's humps; west of 隘口小路 the 黄石穿林路 through grass 三四十尺 high in fog, to the sunlit clearing and the strange mirror. 沙黄、赭石、铁灰 (美术规划 §1).",
@@ -155,10 +156,10 @@
   },
   "sunbreaks": {"rect": [-405, 105, 2660, 2688], "axis": [0.69, -0.72], "shade": "323458", "amount": 0.53, "flecks": 0.19},
   "light": {
-    "ambient": {"dawn": "c2a5bd", "day": "9dbce2", "dusk": "8492bd", "night": "728ccb", "midnight": "434f92"},
-    "ambient_energy": {"dawn": 0.75, "day": 0.85, "dusk": 0.94, "night": 0.88, "midnight": 0.54},
-    "sun": {"dawn": "ffce83", "day": "ffe7c6", "dusk": "ff9e5c", "night": "a7d8ff", "midnight": "91b9ee"},
-    "sun_energy": {"dawn": 1.32, "day": 1.69, "dusk": 1.33, "night": 0.96, "midnight": 0.52},
+    "ambient": {"dawn": "c0a7bc", "day": "a3b9d4", "dusk": "8a96bc", "night": "788cbc", "midnight": "576194"},
+    "ambient_energy": {"dawn": 0.653, "day": 0.728, "dusk": 0.819, "night": 0.687, "midnight": 0.422},
+    "sun": {"dawn": "fcce86", "day": "f8dfba", "dusk": "fca464", "night": "a2caee", "midnight": "93b4e2"},
+    "sun_energy": {"dawn": 1.008, "day": 1.246, "dusk": 1.016, "night": 0.706, "midnight": 0.382},
     "sun_angle": {"dawn": [-19, -74], "day": [-43, -37], "dusk": [-25, 31], "night": [-42, -57], "midnight": [-64, -32]},
     "sky": {"dawn": "fab372", "day": "92b1c7", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
     "fog": {
@@ -169,12 +170,12 @@
       "height_density": 0.42
     },
     "white": 2.58,
-    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
-    "lamp_glow": 1.37,
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
+    "lamp_glow": 1.07,
     "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12},
     "areas": [
-      {"rect": [-200, 550, 148, 1060], "fade": 126, "sun_energy": [1.21, 0.46], "sun": ["ffe5af", "98dbfc"], "ambient": ["91c6c2", "538eb5"], "ambient_energy": [0.94, 0.86], "fog": {"color": ["99c4b5", "286284"], "depth": [42, 68], "depth_density": 0.31}, "note": "stone_forest3.c: daylight falls into the clearing."},
-      {"rect": [-280, 530, 675, 1088], "fade": 94, "ambient": ["8ac6c3", "638cac"], "ambient_energy": [0.89, 0.76], "sun_energy": [0.84, 0.43], "fog": {"color": ["94bdaf", "40748a"], "depth": [36, 59], "depth_density": 0.54}, "note": "stone_forest1.c: a pale green fog between the reeds."}
+      {"rect": [-200, 550, 148, 1060], "fade": 126, "sun_energy": [0.892, 0.338], "sun": ["fadfab", "98cfef"], "ambient": ["99c1be", "5f8dae"], "ambient_energy": [0.805, 0.671], "fog": {"color": ["99c4b5", "286284"], "depth": [42, 68], "depth_density": 0.31}, "note": "stone_forest3.c: daylight falls into the clearing."},
+      {"rect": [-280, 530, 675, 1088], "fade": 94, "ambient": ["93c1bf", "6b8ca7"], "ambient_energy": [0.762, 0.593], "sun_energy": [0.619, 0.316], "fog": {"color": ["94bdaf", "40748a"], "depth": [36, 59], "depth_density": 0.54}, "note": "stone_forest1.c: a pale green fog between the reeds."}
     ]
   },
   "buildings": [
@@ -487,14 +488,14 @@
     {"kind": "reeds", "at": [174, 689], "size": [26, 80], "count": 6, "height": 3.4, "colors": ["226148", "407844", "94a94e", "78a765", "a8ae55", "476828"]},
     {"kind": "glow", "at": [200, 848], "color": "ffdf9a", "day": 0.48, "night": 0.47, "range": 5, "height": 2, "note": "stone_forest2.c: 西侧亮光逐渐显明"},
     {
-      "kind": "light_shaft",
+      "haze": [0.022, 0], "kind": "light_shaft",
       "at": [16, 724],
       "size": [114, 46],
       "height": 4.4,
       "rays": 6,
       "light": "fff2ac",
-      "day": 1.37,
-      "night": 0.12,
+      "day": 1.225,
+      "night": 0.059,
       "note": "stone_forest3.c: 一束极大的光注猛然照射到你的身上",
       "soft": true,
       "range": 5.12,

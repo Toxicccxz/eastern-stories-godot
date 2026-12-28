@@ -92,6 +92,25 @@ static func courts(map: WorldMapController, config: Dictionary) -> Array[Rect2]:
 	return yards
 
 
+## A cut-away pavilion or cloth awning still shelters its paving. Read the
+## same footprint and eaves as the prop, in world units, before any cutaway.
+static func roof_boxes(props: Array, kinds: Array) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	for prop: Dictionary in props:
+		if not prop.get("kind", "") in kinds:
+			continue
+		var at: Array = prop["at"]
+		var size: Array = prop["size"]
+		var centre := VoxelMapGeometry.point(Vector2(at[0], at[1]))
+		var span := Vector2(size[0], size[1]) / VoxelMapGeometry.UNIT
+		if int(prop.get("rotation", 0)) % 180 != 0:
+			span = Vector2(span.y, span.x)
+		span += Vector2.ONE * float(prop.get("overhang", 0.0))
+		var corner := centre - Vector3(span.x * 0.5, 1.0, span.y * 0.5)
+		boxes.append(AABB(corner, Vector3(span.x, float(prop["elevation"]) + 1.0, span.y)))
+	return boxes
+
+
 ## How much falls (0 or 1) on a map with the sky at `level`: only outdoors, only where the map
 ## takes weather, only from the data's level on.
 static func falls(level: int, indoor: bool, takes_weather: bool) -> float:
@@ -100,9 +119,9 @@ static func falls(level: int, indoor: bool, takes_weather: bool) -> float:
 
 ## Builds the drops and rings of `p_kind` (kind_for()); nothing for "". `dry`: the voxel config's
 ## roofed places, each [x0, y0, x1, y1] in map px and the roof's height in units after it (3 if none).
-func configure(p_kind: String, low_quality: bool, dry: Array = []) -> void:
+func configure(p_kind: String, low_quality: bool, dry: Array = [], roofs: Array[AABB] = []) -> void:
 	kind = p_kind
-	_dry.clear()
+	_dry.assign(roofs)
 	for rect: Variant in dry:
 		if rect is Array and (rect as Array).size() >= 4:
 			var from: Vector3 = VoxelMapGeometry.point(Vector2(float(rect[0]), float(rect[1])))

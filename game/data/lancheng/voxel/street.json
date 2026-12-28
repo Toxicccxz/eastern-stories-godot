@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.056, "wet_shine": 0.218, "paving_only": true, "local": {"zones": ["lancheng.bellsmith"], "wear": 0.154}, "dust": {"sources": ["anvil"], "color": "b77a47", "amount": 0.258}},
   "indoor": false,
   "camera_size": 20.2,
   "detailed_people": true,
@@ -1138,40 +1139,40 @@
       "midnight": "101732"
     },
     "ambient": {
-      "dawn": "98a8cd",
-      "day": "8faaca",
-      "dusk": "a382b5",
-      "night": "6075ad",
-      "midnight": "4e5990"
+      "dawn": "9daecf",
+      "day": "9eb7d0",
+      "dusk": "a78dba",
+      "night": "6e82b1",
+      "midnight": "626f9d"
     },
     "ambient_energy": {
-      "dawn": 0.54,
-      "day": 0.78,
-      "dusk": 0.52,
-      "night": 0.45,
-      "midnight": 0.37
+      "dawn": 0.48,
+      "day": 0.683,
+      "dusk": 0.462,
+      "night": 0.432,
+      "midnight": 0.355
     },
     "sun": {
-      "dawn": "ffd5ae",
-      "day": "ffedcc",
-      "dusk": "ffab76",
-      "night": "abbfff",
-      "midnight": "8d99dc"
+      "dawn": "ffd8b3",
+      "day": "ffeece",
+      "dusk": "ffb482",
+      "night": "adc2f6",
+      "midnight": "98a8de"
     },
     "sun_energy": {
-      "dawn": 0.72,
-      "day": 0.81,
-      "dusk": 0.81,
-      "night": 0.45,
-      "midnight": 0.3
+      "dawn": 0.657,
+      "day": 0.731,
+      "dusk": 0.739,
+      "night": 0.365,
+      "midnight": 0.243
     },
-    "window_glow": 1.42,
-    "lamp_glow": 1.3,
+    "window_glow": 1.085,
+    "lamp_glow": 1.07,
     "bloom": {
       "intensity": 0.39,
       "strength": 0.68,
       "threshold": 1.06,
-      "bloom": 0.03
+      "bloom": 0.014
     }
   },
   "sunbreaks": {

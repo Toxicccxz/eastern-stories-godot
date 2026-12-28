@@ -1,4 +1,6 @@
 {
+  "light": {"sun": {"dawn": "ffd4a9", "day": "ffebcb", "dusk": "ffa573", "night": "a5aceb", "midnight": "9399dc"}, "ambient": {"dawn": "c3bac1", "day": "bec5c2", "dusk": "bca0b7", "night": "908bcb", "midnight": "807bb8"}, "sun_energy": {"dawn": 0.495, "day": 0.755, "dusk": 0.63, "night": 0.287, "midnight": 0.219}, "ambient_energy": {"dawn": 0.397, "day": 0.423, "dusk": 0.441, "night": 0.353, "midnight": 0.307}, "lamp_glow": 1.07, "window_glow": 1.085, "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014}},
+  "finish": {"style": "warm", "wear": 0.391, "haze_scale": 0.76, "wet_shine": 0.278, "paving_only": true, "puddle_shine": 0.26, "local": {"zones": ["snow.eroad1", "snow.eroad2", "snow.eroad3"], "wear": 0.657}, "dust": {"sources": ["coal_heap"], "color": "463331", "amount": 0.188}},
   "indoor": false,
   "camera_size": 17.4,
   "sunbreaks": {"rect": [-1540, -2840, 1800, 1440], "axis": [0.87, -0.49], "shade": "464470", "amount": 0.31, "flecks": 0.19, "stone_wear": 0.62},

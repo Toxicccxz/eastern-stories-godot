@@ -1,16 +1,17 @@
 {
+  "finish": {"style": "clear", "wear": 0.028, "wet_shine": 0.135},
   "indoor": false,
   "camera_size": 15.4,
   "note": "craneroom.c: 古树果非寻常之物, 树冠白雾升腾, 上接霄汉, 如仙境一般 — a floor of boughs and leaves in the crown of the ancient tree, white mist rising all round, the cranes standing in it.",
   "edge": {"minimum_margin": 16, "maximum_margin": 16, "depth": 4.1, "top": "3e5132", "bottom": "232538", "strata": ["4a3531", "583f35", "3e3530"], "note": "the trunk falls away below the crown", "rim": "354926", "inclusions": "46512a"},
   "light": {
     "sky": {"dawn": "efb099", "day": "91c7d1", "dusk": "ea8e67", "night": "16485a", "midnight": "10203b"},
-    "ambient": {"dawn": "beabcb", "day": "8aaabc", "dusk": "956589", "night": "5472ad", "midnight": "455597"},
-    "ambient_energy": {"dawn": 0.83, "day": 0.9, "dusk": 0.92, "night": 0.94, "midnight": 0.79},
-    "sun": {"dawn": "ffd185", "day": "ffe7a4", "dusk": "ffa348", "night": "90e4ff", "midnight": "b5d6fc"},
-    "sun_energy": {"dawn": 1.55, "day": 1.67, "dusk": 1.61, "night": 0.72, "midnight": 0.47},
+    "ambient": {"dawn": "beb0cd", "day": "9db9c8", "dusk": "9a7394", "night": "6982b1", "midnight": "5f70a3"},
+    "ambient_energy": {"dawn": 0.701, "day": 0.745, "dusk": 0.777, "night": 0.735, "midnight": 0.618},
+    "sun": {"dawn": "ffd58f", "day": "ffeab5", "dusk": "ffad5a", "night": "9cdaf4", "midnight": "b3d1f3"},
+    "sun_energy": {"dawn": 1.211, "day": 1.264, "dusk": 1.258, "night": 0.526, "midnight": 0.343},
     "sun_angle": {"dawn": [-23, -41], "day": [-49, -47], "dusk": [-28, 63], "night": [-48, 56], "midnight": [-61, 17]},
-    "bloom": {"intensity": 0.97, "strength": 0.92, "threshold": 0.89, "bloom": 0.03},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "white": 3.6,
     "carried": {"color": "ffd381", "range": 4.7, "day": 0, "night": 0.92, "attenuation": 1.22}
   },
@@ -60,19 +61,19 @@
     {"kind": "leaf_drift", "at": [128, 98], "size": [72, 31], "colors": ["d3973c", "c9ab57", "81973a"]},
     {"kind": "leaf_drift", "at": [237, 196], "size": [41, 24], "colors": ["d9bf65", "949e49", "b1873d"]},
     {"kind": "sun_flecks", "at": [150, 146], "size": [243, 203], "alpha": 0.13, "count": 13},
-    {"kind": "glow", "at": [169, 145], "size": [16, 16], "color": "ffdf89", "day": 1.12, "night": 0.08, "range": 5.3, "height": 2.62},
-    {"kind": "glow", "at": [230, 78], "size": [16, 16], "color": "aff9f5", "day": 0.4, "night": 1.57, "range": 7, "height": 3.5},
-    {"kind": "glow", "at": [58, 262], "size": [16, 16], "color": "9ce8fa", "day": 0.14, "night": 1.33, "range": 4.6, "height": 2.2},
+    {"wet_streak": false, "kind": "glow", "at": [169, 145], "size": [16, 16], "color": "ffdf89", "day": 0.605, "night": 0.043, "range": 5.3, "height": 2.62},
+    {"wet_streak": false, "kind": "glow", "at": [230, 78], "size": [16, 16], "color": "aff9f5", "day": 0.216, "night": 0.848, "range": 7, "height": 3.5},
+    {"wet_streak": false, "kind": "glow", "at": [58, 262], "size": [16, 16], "color": "9ce8fa", "day": 0.076, "night": 0.718, "range": 4.6, "height": 2.2},
     {"kind": "vines", "at": [98, 357], "size": [122, 8], "height": 0.12, "length": [0.6, 2.77], "runner": 0.073, "rotation": 0, "count": 10, "colors": ["486234", "759639", "3e7442", "8fb44d"]},
     {"kind": "vines", "at": [421, 184], "size": [154, 8], "height": 0.12, "length": [0.6, 2.77], "runner": 0.073, "rotation": 90, "count": 12, "colors": ["486234", "759639", "3e7442", "8fb44d"]},
     {"kind": "vines", "at": [-37, 183], "size": [161, 8], "height": 0.12, "length": [0.6, 2.77], "runner": 0.073, "rotation": -90, "count": 11, "colors": ["486234", "759639", "3e7442", "8fb44d"]},
     {"kind": "cloud_sea", "at": [-8, 197], "size": [197, 625], "vapour": true, "atlas": false, "elevation": -0.36, "drift": 1.45, "colors": ["cfe6e0", "34598c"]},
-    {"kind": "glow", "at": [155, 79], "size": [16, 16], "color": "fff3ca", "day": 1.16, "night": 1.02, "range": 5, "height": 2.37}
+    {"wet_streak": false, "kind": "glow", "at": [155, 79], "size": [16, 16], "color": "fff3ca", "day": 0.626, "night": 0.551, "range": 5, "height": 2.37}
   ],
   "ambience": {
     "birds": [{"at": [192, 160], "radius": 370, "count": 2, "height": 8, "color": "f4f4f0", "note": "crane.c: 白羽如雪 — cranes circling the crown"}],
     "fall": [{"rect": [0, 0, 384, 320], "count": 16, "height": 5, "colors": ["b8d65c", "f2d268", "fcfff5"], "wind": [0.58, 0.21], "note": "leaves and feathers"}],
-    "dust": [{"rect": [15, 20, 319, 219], "beam_from": [84, 61], "count": 26, "color": "fff2ac", "wind": [0.42, 0.12], "height": [0.15, 3.4], "beam": true, "soft": true, "day": true}]
+    "dust": [{"rect": [15, 20, 319, 219], "beam_from": [84, 61], "count": 26, "color": "fff2ac", "wind": [0.42, 0.12], "height": [0.15, 3.4], "beam": false, "soft": true, "day": true}]
   },
   "actors": {
     "default": {"coat": "7a7462"},
@@ -87,5 +88,5 @@
   "player_reveal": 2.1,
   "npc_reveal": 1.74,
   "sunbreaks": {"rect": [-6, -29, 420, 344], "axis": [-0.61, 0.73], "shade": "24274f", "amount": 0.54, "flecks": 0.67, "stone_wear": 0},
-  "canopy_light": {"height": 6.2, "mist": "d8e6ba", "haze": 0.17, "openings": [[70, 87, 54, 0.92], [164, 147, 77, 1.16], [258, 95, 46, 0.73], [102, 248, 55, 0.66]]}
+  "canopy_light": {"height": 6.2, "mist": "d8e6ba", "haze": 0.009, "openings": [[70, 87, 54, 0.92], [164, 147, 77, 1.16], [258, 95, 46, 0.73], [102, 248, 55, 0.66]]}
 }

@@ -1497,7 +1497,8 @@ func _sync_weather(delta: float) -> void:
 		weather.name = "Weather"
 		world.add_child(weather)
 		weather.open_air = geometry.open_air
-		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW, layout.get("dry", []))
+		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()),
+			GraphicsQuality.level == GraphicsQuality.Value.LOW, layout.get("dry", []), geometry.rain_shelters)
 		_weather_fresh = true
 	var roofed := geometry.indoor and geometry.open_air.is_empty()
 	var falling := VoxelWeather.falls(_sky_level(), roofed, not weather.kind.is_empty())

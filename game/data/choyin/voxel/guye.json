@@ -1,20 +1,21 @@
 {
+  "finish": {"style": "rough", "wear": 0.718, "haze_scale": 0.61, "wet_shine": 0.117, "paving_only": true, "local": {"zones": ["choyin.guyehill"], "wear": 0.477}},
   "indoor": false,
   "camera_size": 17.8,
   "note": "spath.c, rockroad.c, guyehill.c: the earth road south of the 南门 between ruined houses, the gravel road climbing to the broken stele 「姑射山」 under a mountain wrapped in cloud, the 绝壁 with its ten-thousand-year tree and tangled vines over the deep valley, the cave half way up the cliff with clouds drifting out of it.",
   "edge": {"minimum_margin": 32, "maximum_margin": 78, "depth": 7.8, "top": "28453c", "bottom": "192635", "strata": ["3c5455", "3c4749", "263746", "343e47"]},
   "light": {
-    "ambient": {"dawn": "b5a6c5", "day": "8eabce", "dusk": "b78895", "night": "586ab1", "midnight": "3e4a80"},
-    "ambient_energy": {"dawn": 0.8, "day": 0.91, "dusk": 0.88, "night": 0.9, "midnight": 0.76},
-    "sun": {"dawn": "ffb767", "day": "ffdc90", "dusk": "ff8135", "night": "99d7ff", "midnight": "b0d6ff"},
-    "sun_energy": {"dawn": 1.43, "day": 1.66, "dusk": 1.47, "night": 0.58, "midnight": 0.39},
+    "ambient": {"dawn": "b4a8c3", "day": "9caec2", "dusk": "b68d99", "night": "6b78a7", "midnight": "5b658a"},
+    "ambient_energy": {"dawn": 0.639, "day": 0.707, "dusk": 0.703, "night": 0.666, "midnight": 0.562},
+    "sun": {"dawn": "fcba6e", "day": "f6d595", "dusk": "fc8b42", "night": "98c4e8", "midnight": "a5c4e8"},
+    "sun_energy": {"dawn": 1.092, "day": 1.224, "dusk": 1.123, "night": 0.444, "midnight": 0.299},
     "sun_angle": {"dawn": [-24, -34], "day": [-46, -57], "dusk": [-22, 58], "night": [-45, 48], "midnight": [-54, 26]},
     "sky": {"dawn": "ffb08e", "day": "9acedb", "dusk": "e6845a", "night": "262c56", "midnight": "0d152c"},
     "fog": {"color": {"dawn": "e1c6ae", "day": "adcace", "dusk": "f59a77", "night": "233760", "midnight": "141a40"}, "depth": [42, 80], "depth_density": {"dawn": 0.56, "day": 0.5, "dusk": 0.54, "night": 0.65, "midnight": 0.56}},
-    "bloom": {"intensity": 1.04, "strength": 0.94, "threshold": 0.84, "bloom": 0.024},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "white": 3.76,
     "carried": {"color": "ffbd67", "range": 5.8, "attenuation": 1.22, "day": 0, "night": 1.33},
-    "areas": [{"rect": [100, 631, 960, 1250], "fade": 263, "ambient": {"dawn": "7c9bb7", "day": "71a9bc", "dusk": "938ace", "night": "397e9e", "midnight": "405786"}, "ambient_energy": {"dawn": 0.91, "day": 1.04, "dusk": 0.91, "night": 0.94, "midnight": 0.69}, "sun": {"dawn": "ffdaaa", "day": "ecffcd", "dusk": "ffb577", "night": "90d3ff", "midnight": "93ccfb"}, "sun_energy": {"dawn": 1.25, "day": 1.52, "dusk": 1.46, "night": 0.82, "midnight": 0.46}}]
+    "areas": [{"rect": [100, 631, 960, 1250], "fade": 263, "ambient": {"dawn": "839eb6", "day": "86acb9", "dusk": "978fca", "night": "51829c", "midnight": "56688c"}, "ambient_energy": {"dawn": 0.727, "day": 0.808, "dusk": 0.727, "night": 0.696, "midnight": 0.511}, "sun": {"dawn": "fcd8a8", "day": "ebefbe", "dusk": "fcb87c", "night": "92c6ed", "midnight": "94c1ea"}, "sun_energy": {"dawn": 0.955, "day": 1.121, "dusk": 1.115, "night": 0.628, "midnight": 0.352}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -104,8 +105,8 @@
     {"kind": "ferns", "at": [700, 880], "size": [32, 24], "count": 3},
     {"kind": "mossy_rock", "at": [420, 900], "size": [40, 28]},
     {"kind": "mushrooms", "at": [380, 860], "size": [40, 24], "caps": true, "count": 6, "colors": ["b06b23", "963b1e", "d4893b"]},
-    {"kind": "glow", "at": [401, 484], "size": [16, 16], "color": "ffc266", "day": 1.03, "night": 2.27, "range": 4.66, "height": 3.36},
-    {"kind": "glow", "at": [367, 852], "size": [16, 16], "color": "c6efd5", "day": 1.73, "night": 2.42, "range": 5.48, "height": 3.45},
+    {"kind": "glow", "at": [401, 484], "size": [16, 16], "color": "ffc266", "day": 0.618, "night": 1.362, "range": 4.66, "height": 3.36},
+    {"kind": "glow", "at": [367, 852], "size": [16, 16], "color": "c6efd5", "day": 1.038, "night": 1.452, "range": 5.48, "height": 3.45},
     {"kind": "far_peak", "at": [886, 1220], "size": [332, 342], "height": 11.5, "elevation": -9.5, "atlas": false, "colors": ["273e51", "4b617d", "739c9d"], "receding": true},
     {"kind": "cloud_sea", "at": [566, 1063], "size": [1664, 777], "elevation": -1.42, "vapour": true, "atlas": false, "colors": ["b4dfdf", "3f70a4"], "drift": 0.84},
     {"kind": "tree", "at": [274, 112], "size": [23, 24], "species": "mountain_pine", "scale": 0.8, "variant": 2, "rotation": 75, "layered": true, "occludes": true},
@@ -117,11 +118,11 @@
     {"kind": "tree", "at": [653, 717], "size": [23, 24], "species": "mountain_pine", "scale": 0.69, "variant": 5, "rotation": 57, "layered": true, "occludes": true},
     {"kind": "tree", "at": [196, 765], "size": [23, 24], "species": "mountain_pine", "scale": 0.84, "variant": 2, "rotation": 14, "layered": true, "occludes": true},
     {"kind": "tree", "at": [776, 792], "size": [23, 24], "species": "mountain_pine", "scale": 0.81, "variant": 4, "rotation": 84, "layered": true, "occludes": true},
-    {"kind": "glow", "at": [411, 174], "size": [16, 16], "height": 3.2, "color": "ffab4d", "day": 1.45, "night": 2.55, "range": 4.45},
-    {"kind": "glow", "at": [559, 302], "size": [16, 16], "height": 3.13, "color": "e99b50", "day": 1.1, "night": 2.94, "range": 3.96},
-    {"kind": "glow", "at": [513, 1056], "size": [16, 16], "height": 1.41, "color": "72e9ed", "day": 1.75, "night": 3.11, "range": 4.23},
-    {"kind": "glow", "at": [663, 839], "size": [16, 16], "height": 2.74, "color": "fadc92", "day": 0.91, "night": 1.92, "range": 4.33},
-    {"kind": "glow", "at": [504, 517], "size": [16, 16], "height": 4.61, "color": "b4cbe7", "day": 1.19, "night": 0.27, "range": 7.2}
+    {"kind": "glow", "at": [411, 174], "size": [16, 16], "height": 3.2, "color": "ffab4d", "day": 0.87, "night": 1.53, "range": 4.45},
+    {"kind": "glow", "at": [559, 302], "size": [16, 16], "height": 3.13, "color": "e99b50", "day": 0.66, "night": 1.764, "range": 3.96},
+    {"wet_streak": false, "kind": "glow", "at": [513, 1056], "size": [16, 16], "height": 1.41, "color": "72e9ed", "day": 1.05, "night": 1.866, "range": 4.23},
+    {"kind": "glow", "at": [663, 839], "size": [16, 16], "height": 2.74, "color": "fadc92", "day": 0.546, "night": 1.152, "range": 4.33},
+    {"kind": "glow", "at": [504, 517], "size": [16, 16], "height": 4.61, "color": "b4cbe7", "day": 0.714, "night": 0.162, "range": 7.2}
   ],
   "ambience": {
     "fall": [{"rect": [192, 704, 768, 960], "count": 18, "height": 5, "colors": ["6f7a3e", "8a8a48"], "wind": [0.3, 0.1]}, {"rect": [325, 56, 630, 485], "count": 21, "height": 5.96, "colors": ["cb9341", "ab6e21", "827834"], "wind": [-0.48, 0.28]}],
@@ -143,7 +144,7 @@
   "player_reveal": 2.25,
   "npc_reveal": 1.8,
   "sunbreaks": {"rect": [-110, -110, 1120, 1152], "axis": [-0.66, 0.48], "shade": "36325c", "amount": 0.43, "flecks": 0.51, "stone_wear": 0.42},
-  "canopy_light": {"height": 9.25, "mist": "c9d2ac", "haze": 0.195, "openings": [[360, 141, 94, 1.06], [489, 246, 104, 0.92], [540, 319, 79, 0.77], [392, 469, 84, 1.08], [476, 614, 96, 0.72], [320, 822, 123, 0.84], [542, 825, 91, 0.81], [634, 879, 68, 1.04]]},
+  "canopy_light": {"height": 9.25, "mist": "c9d2ac", "haze": 0.008, "openings": [[360, 141, 94, 1.06], [489, 246, 104, 0.92], [540, 319, 79, 0.77], [392, 469, 84, 1.08], [476, 614, 96, 0.72], [320, 822, 123, 0.84], [542, 825, 91, 0.81], [634, 879, 68, 1.04]]},
   "reshape": [
     {"rect": [0, 944, 960, 1090], "from": ["forest"], "to": "boundary", "note": "Look over the edge of the escarpment into the valley."},
     {"rect": [0, 680, 160, 965], "from": ["forest"], "to": "boundary"},

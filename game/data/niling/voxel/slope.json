@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.608, "haze_scale": 0.574, "wet_shine": 0.129, "paving_only": true, "local": {"zones": ["niling.side_door"], "wear": 0.366}, "dust": {"sources": ["winch"], "color": "766456", "amount": 0.219}},
   "indoor": false,
   "camera_size": 20.7,
   "note": "北麓货道 (native:niling/winch, goods_path, side_door; 逆灵宫 A): the crack's top on 野羊山's north slope — the winch platform at the rim where 黄霸's tribute comes up the rope, the boxes stacked a man high and branded 羊, the goods road north along the ridge between dry grass and black-grey weathered rock, the black-brick 道观 standing across the north end with its gate open and black banners inside, the nook under its east wall with the 货栈's low side door. The south edge is the drop into the crack (mroad4's turn far below). Cold, grey, lived-in: the road rutted by carts, the platform worn flat, lanterns red by day.",
@@ -118,12 +119,13 @@
   "actors": {"default": {"coat": "1a1818", "hat": true}},
   "detailed_people": true,
   "light": {
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "sky": ["808994", "24192e"],
-    "ambient": ["b4bed7", "7285bc"],
-    "ambient_energy": [0.81, 0.65],
-    "sun": ["fff0d0", "859cc7"],
-    "sun_energy": [1.05, 0.49],
-    "lamp_glow": 1.28
+    "ambient": ["b3bacb", "7887b1"],
+    "ambient_energy": [0.677, 0.538],
+    "sun": ["f8e5c0", "8aa0c7"],
+    "sun_energy": [0.867, 0.39],
+    "lamp_glow": 1.07
   },
   "sunbreaks": {
     "rect": [80, 0, 1200, 1300],

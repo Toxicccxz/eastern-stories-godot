@@ -234,6 +234,17 @@ func _check_climbers(view: WorldVoxelView) -> void:
 
 func _check_grounds(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var wet := view.geometry.wet
+	var mask := (wet.material.get_shader_parameter("paved") as Texture2D).get_image()
+	var bounds: Vector4 = wet.material.get_shader_parameter("paved_rect")
+	var origin := Vector2(bounds.x, bounds.y)
+	_check(view.geometry.rain_shelters.size() == 3, "three runs of gallery around the open court")
+	for roof: AABB in view.geometry.rain_shelters:
+		var centre := roof.get_center()
+		var texel := Vector2i((Vector2(centre.x, centre.z) - origin) * 2.0)
+		_check(is_zero_approx(mask.get_pixelv(texel).g), "gallery paving stays dry under the roof")
+	var court := map.physical_zone(&"temple.inneryard").global_rect().get_center() / VoxelMapGeometry.UNIT
+	_check(mask.get_pixelv(Vector2i((court - origin) * 2.0)).g > 0.9, "the well yard still takes rain")
 	var kinds: Array[String] = _kinds(view)
 	_check(kinds.count("stone_lion") == 2, "square.c: 一对雄伟的石狮子站在庙门的两侧")
 	_check(kinds.count("censer") == 1, "square.c: 广场的中央还有一个大香炉")

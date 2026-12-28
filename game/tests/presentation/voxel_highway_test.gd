@@ -26,6 +26,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 			_check(points.has(id) and points[id].position.y > 2.7, "the pavilion glint clears the walker: %s" % id)
 		var saved := GameSaveJsonCodec.encode(Work.capture(session)).text
 		_check_cart(map, view)
+		_check_cart_dust(map, view)
 		var seller := MapPlaces.npc_at(session, &"snow.sroad3.tea_seller.1")
 		_check(seller != null and view.actors.has(seller.character_id), "the tea seller is on the road")
 		if seller != null and view.actors.has(seller.character_id):
@@ -34,6 +35,25 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_cart_dust(map: WorldMapController, view: WorldVoxelView) -> void:
+	var material := view.geometry.wet.material
+	var area: Vector4 = material.get_shader_parameter("finish_contact_rect")
+	var field := (material.get_shader_parameter("finish_contact_map") as Texture2D).get_image()
+	var carts := 0
+	for piece: Node2D in map.get_node("Furnishings").get_children():
+		var look: Dictionary = piece.get_meta("look", {})
+		if look.get("kind", "") != "cart":
+			continue
+		carts += 1
+		var uv := (piece.global_position / VoxelMapGeometry.UNIT - Vector2(area.x, area.y)) * Vector2(area.z, area.w)
+		var sample := field.get_pixelv(Vector2i(uv * Vector2(field.get_size())))
+		if look.has("present"):
+			_check(sample.b < 0.01 and sample.r < 0.01, "a visiting cart leaves no permanent shadow or dust")
+		else:
+			_check(sample.b > 0.9 and sample.r > 0.9, "dust stays by the parked cart")
+	_check(carts == 2, "checked the parked and visiting carts")
 
 
 func _check_cart(map: WorldMapController, view: WorldVoxelView) -> void:

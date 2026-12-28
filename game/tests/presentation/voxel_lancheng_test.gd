@@ -38,6 +38,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		_check(map.projected_view and view.camera.current, "the 寻风地带 uses its voxel view")
 		_check(view.geometry.unknown_kinds.is_empty(), "every prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 		_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() > 0, "a light for the night (the 迷香, the altar's ember, the moon in the hollow)")
+		_check_wilds_glows(view)
 		var passages: int = 0
 		for node: Node in map.find_children("*", "Area2D", true, false):
 			if node is WorldPassageArea2D:
@@ -119,6 +120,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 					_check(posts.size() == 2 and view.geometry.fixtures.ties.has(posts[0]) and view.geometry.fixtures.ties.has(posts[1]), "both ends tied to the actual lanterns")
 			var spinning: Array = view.geometry.ambience.get("_spinning")
 			_check(spinning.size() == 2, "the whirl and the sword in it turn: %d" % spinning.size())
+			_check_whirl_light(view)
 		else:
 			var rooms: Dictionary = town.get_node("RoomLife").get_meta("rooms", {}) if town.has_node("RoomLife") else {}
 			_check(not rooms.is_empty(), "the 风铃阁 says what its rooms are used for")
@@ -132,6 +134,42 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_wilds_glows(view: WorldVoxelView) -> void:
+	var fills := 0
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] != "glow":
+			continue
+		var pos: Array = prop["at"]
+		var at := VoxelMapGeometry.point(Vector2(pos[0], pos[1]), float(prop.get("height", 1.2)))
+		var reflects := bool(prop.get("wet_streak", true))
+		if not reflects:
+			fills += 1
+		var lit := view.lighting.lamps.any(func(lamp: Light3D) -> bool: return lamp.global_position.is_equal_approx(at))
+		_check(lit and _has_streak(view, at) == reflects, "the glow at %s lights the mist and respects its reflection setting" % [pos])
+	_check(fills > 0, "the mist has fill light without lamp streaks")
+
+
+func _check_whirl_light(view: WorldVoxelView) -> void:
+	for entry: Dictionary in view.geometry.staged_props:
+		var look: Dictionary = entry["look"]
+		if look["kind"] != "whirl" or look.get("calm", false):
+			continue
+		var whirl := entry["node"] as Node3D
+		for lamp: OmniLight3D in whirl.find_children("*", "OmniLight3D", true, false):
+			_check(lamp in view.lighting.lamps and not _has_streak(view, lamp.global_position),
+				"旋芒 lights the whirl without leaving a fixed reflection on the stone")
+			return
+	_check(false, "the turning sword has its own light")
+
+
+func _has_streak(view: WorldVoxelView, at: Vector3) -> bool:
+	for streak: Dictionary in view.geometry.wet.lights:
+		var origin: Vector3 = streak["at"]
+		if origin.is_equal_approx(at):
+			return true
+	return false
 
 
 ## 美术规划 §1 岚城: the pillars are warm white stone (never a flat grey); the region's light has its five

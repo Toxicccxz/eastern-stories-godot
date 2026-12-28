@@ -1,21 +1,22 @@
 {
+  "finish": {"style": "ash", "wear": 0.612, "haze_scale": 0.579, "wet_shine": 0.187, "paving_only": true, "local": {"zones": ["guanbei.stone_door"], "wear": 0.402}, "dust": {"sources": ["dig_pit", "mound"], "color": "674638", "amount": 0.218}},
   "indoor": false,
   "camera_size": 17.95,
   "detailed_people": true,
   "player_reveal": 1.62,
   "note": "古冢口、石门、车 (native:guanbei/barrow_mouth, stone_door, cart_stand) — fresh spoil over the old rammed earth. The last intact paving leads into the cold shadow of the three-legged sun bird. The southern wagon stands abandoned after the raid. Only the baggage remains after the night rescue.",
   "light": {
-    "ambient": {"dawn": "ad9fb3", "day": "adc0d0", "dusk": "b1a4cb", "night": "6d92b6", "midnight": "4c6099"},
-    "ambient_energy": {"dawn": 0.76, "day": 0.89, "dusk": 0.87, "night": 0.88, "midnight": 0.5},
-    "sun": {"dawn": "ffd096", "day": "ffedcc", "dusk": "ffac68", "night": "8fb6fa", "midnight": "7599df"},
-    "sun_energy": {"dawn": 1.21, "day": 1.4, "dusk": 1.18, "night": 0.83, "midnight": 0.39},
+    "ambient": {"dawn": "aca2b5", "day": "abbdc9", "dusk": "b0a7c9", "night": "7692b0", "midnight": "62749e"},
+    "ambient_energy": {"dawn": 0.626, "day": 0.716, "dusk": 0.717, "night": 0.664, "midnight": 0.377},
+    "sun": {"dawn": "fad19d", "day": "efe6cd", "dusk": "fab275", "night": "99b8e9", "midnight": "89a6d8"},
+    "sun_energy": {"dawn": 0.882, "day": 0.978, "dusk": 0.86, "night": 0.58, "midnight": 0.273},
     "sun_angle": {"dawn": [-23, -78], "day": [-43, -46], "dusk": [-23, 54], "night": [-45, -55], "midnight": [-66, -40]},
     "sky": {"dawn": "dba171", "day": "9cbec9", "dusk": "a56050", "night": "223456", "midnight": "17263e"},
-    "lamp_glow": 1.28,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037},
+    "lamp_glow": 1.07,
+    "bloom": {"day": 0.182, "intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
     "areas": [
-      {"rect": [543, 0, 1120, 542], "fade": 193, "ambient": {"dawn": "8290ab", "day": "92b3c5", "dusk": "9898bd", "night": "6996bd", "midnight": "384b71"}, "sun": {"dawn": "ffd497", "day": "fff6d8", "dusk": "ffbc7f", "night": "a6c6eb", "midnight": "819fd9"}, "sun_energy": {"dawn": 1.08, "day": 1.31, "dusk": 0.96, "night": 0.84, "midnight": 0.32}},
-      {"rect": [60, 673, 672, 968], "fade": 131, "ambient": {"day": "aec6bf", "dusk": "bda0a6", "night": "7b8bb9", "dawn": "b894a3", "midnight": "465887"}, "sun": {"day": "ffe4ab", "dusk": "ff9964", "night": "9cb8ec", "dawn": "ffc886", "midnight": "7f94e3"}, "sun_energy": {"dawn": 1.19, "day": 1.34, "dusk": 1.05, "night": 0.74, "midnight": 0.42}}
+      {"rect": [543, 0, 1120, 542], "fade": 193, "ambient": {"dawn": "8795ae", "day": "99b5c3", "dusk": "9a9cbd", "night": "7195b6", "midnight": "4f6181"}, "sun": {"dawn": "fad59e", "day": "f3eed5", "dusk": "fac089", "night": "a7c3e2", "midnight": "8da7d6"}, "sun_energy": {"dawn": 0.787, "day": 0.915, "dusk": 0.7, "night": 0.587, "midnight": 0.224}},
+      {"rect": [60, 673, 672, 968], "fade": 131, "ambient": {"day": "acc2bf", "dusk": "baa3a9", "night": "7e8db4", "dawn": "b699a7", "midnight": "596a91"}, "sun": {"day": "f3e1b6", "dusk": "faa272", "night": "a0b9e3", "dawn": "faca8f", "midnight": "8ca0dd"}, "sun_energy": {"dawn": 0.867, "day": 0.936, "dusk": 0.765, "night": 0.517, "midnight": 0.293}}
     ]
   },
   "sunbreaks": {"rect": [-200, -120, 1340, 1190], "axis": [-0.68, 0.71], "shade": "363657", "amount": 0.56, "flecks": 0.33},
@@ -178,9 +179,9 @@
     {"kind": "straw_patch", "at": [392, 763], "size": [80, 40], "note": "the mule's fodder"},
     {"kind": "torch", "at": [816, 272], "size": [16, 16], "height": 2.3, "rotation": -90, "sconce": "30464a", "day": 0.2, "night": 2.0, "note": "torches in the piers", "wall_mounted": true},
     {"kind": "torch", "at": [816, 432], "size": [16, 16], "height": 2.3, "rotation": -90, "sconce": "30464a", "day": 0.2, "night": 2.0, "wall_mounted": true},
-    {"kind": "glow", "at": [759, 288], "color": "ff9039", "day": 0.48, "night": 2.2, "range": 4.6, "height": 2.56, "note": "the torches at night"},
-    {"kind": "glow", "at": [759, 416], "color": "ff9039", "day": 0.48, "night": 2.2, "range": 4.6, "height": 2.56, "note": "the torches at night"},
-    {"kind": "glow", "at": [924, 352], "color": "73bfce", "day": 0.57, "night": 0.98, "range": 6.35, "height": 4.6},
+    {"kind": "glow", "at": [759, 288], "color": "ff9039", "day": 0.409, "night": 1.874, "range": 4.6, "height": 2.56, "note": "the torches at night"},
+    {"kind": "glow", "at": [759, 416], "color": "ff9039", "day": 0.409, "night": 1.874, "range": 4.6, "height": 2.56, "note": "the torches at night"},
+    {"wet_streak": false, "kind": "glow", "at": [924, 352], "color": "73bfce", "day": 0.364, "night": 0.625, "range": 6.35, "height": 4.6},
     {
       "kind": "trail",
       "points": [[115, 416], [221, 419], [301, 426], [337, 467], [354, 547], [339, 640], [360, 717], [390, 751]],

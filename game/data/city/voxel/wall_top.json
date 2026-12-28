@@ -1,15 +1,17 @@
 {
+  "finish": {"style": "clear", "wear": 0.148, "wet_shine": 0.19},
   "indoor": false,
   "camera_size": 14.6,
   "detailed_people": true,
   "note": "wall.c · 登临尚书府院墙。脚下青砖墁顶，北望东街店面，南望府内的红廊和往来提灯人。",
   "edge": {"none": true},
   "light": {
-    "ambient": ["b4cfdf", "8095db"], "ambient_energy": [0.55, 0.43],
-    "sun": {"dawn": "ffd097", "day": "ffe5ae", "dusk": "ff803a", "night": "a4bdf8"},
-    "sun_energy": {"dawn": 0.78, "day": 1.18, "dusk": 0.93, "night": 0.46},
+    "bloom": {"intensity": 0.513, "strength": 0.834, "threshold": 0.964, "bloom": 0.014},
+    "ambient": ["b8d1df", "8598ce"], "ambient_energy": [0.534, 0.453],
+    "sun": {"dawn": "ffd49f", "day": "ffe9bb", "dusk": "ff8e4e", "night": "a8c1f0"},
+    "sun_energy": {"dawn": 0.664, "day": 0.985, "dusk": 0.792, "night": 0.402},
     "sun_angle": {"dawn": [-19, -62], "day": [-41, -44], "dusk": [-21, 60], "night": [-35, -58]},
-    "window_glow": 1.43,
+    "window_glow": 1.085,
     "carried": {"color": "ffd9a0", "range": 4.75, "attenuation": 1.2, "day": 0.0, "night": 0.41}
   },
   "reshape": [

@@ -18,7 +18,32 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_light(tree)
 	_check_regions()
 	_check_wet(tree)
+	_check_road_shelter()
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_road_shelter() -> void:
+	var gallery := {"kind": "pavilion_roof", "at": [32, 32], "size": [32, 48], "elevation": 3.0, "overhang": 0.42}
+	var eaves := VoxelWeather.roof_boxes([gallery], ["pavilion_roof"])
+	_check(eaves[0].has_point(Vector3(1.70, 1, 1)) and not eaves[0].has_point(Vector3(1.72, 1, 1)),
+		"the total overhang is split between both sides of the roof")
+	var roof := {"kind": "cloth_roof", "at": [8, 8], "size": [12, 12], "elevation": 2.3}
+	var roofs := VoxelWeather.roof_boxes([roof], ["cloth_roof"])
+	var rain := VoxelWeather.new()
+	rain.configure("rain", false, [], roofs)
+	var wet := VoxelWetGround.new()
+	wet.paving_only = true
+	var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "street", Vector2i(24, 8): "street", Vector2i(40, 8): "path"}
+	wet.lay(cells, Callable(), [], roofs)
+	var mask := (wet.material.get_shader_parameter("paved") as Texture2D).get_image()
+	var stone := mask.get_pixel(0, 0)
+	_check(stone.r > 0.99 and stone.g < 0.01 and rain._sheltered(Vector3(0.25, 1, 0.25)),
+		"the cloth shelters the same stone from drops, pools and lamp streaks")
+	_check(mask.get_pixel(1, 0).g > 0.99 and not rain._sheltered(Vector3(0.75, 1, 0.25)),
+		"exposed stone beside it takes rain")
+	var soil := mask.get_pixel(2, 0)
+	_check(soil.r < 0.01 and soil.g > 0.99, "the open path darkens without holding a mirror")
+	rain.free()
 
 
 ## 雪亭镇's light out of doors (data/snow/voxel/light.json).
