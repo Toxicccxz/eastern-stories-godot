@@ -35,7 +35,7 @@ no missing, differing, or extra files. That was an HTTPS release-manifest compar
 not an independent signature verification or a fresh comparison of the current tree.
 The release's `godot-ai-v4-plugin.zip` SHA-256 is
 `3de4e9844ec2511a5646347e10d280b4a6fcf94a05881bd0912cb58968873ec0`.
-The historical release required Godot 4.7+, compatible with the project's pinned 4.7.2 editor.
+The historical release required Godot 4.7+, compatible with the 4.7.2 editor the project pinned then.
 
 ## Development and production separation
 
