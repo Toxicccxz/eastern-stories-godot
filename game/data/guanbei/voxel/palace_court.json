@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.069, "wet_shine": 0.207, "open_air": ["guanbei.palace_yard", "guanbei.drill"], "dust": {"sources": ["training_post"], "color": "927550", "amount": 0.177}, "local": {"zones": ["guanbei.drill"], "wear": 0.648, "style": "rough"}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -23,7 +24,8 @@
   "sunbreaks": {"rect": [-790, -332, 770, 320], "axis": [-0.72, 0.58], "shade": "424579", "amount": 0.58, "flecks": 0.24},
   "ambience": {"dust": [{"rect": [122, -143, 601, 70], "height": [0.1, 1.65], "wind": [1.27, 0.21], "day": true, "color": "efc58c", "count": 49, "size": [0.042, 0.034, 0.034]}]},
   "light": {
-    "ambient": ["a2b8df", "7590ce"], "ambient_energy": [0.68, 0.52], "sun": ["ffdda2", "a6caff"], "sun_energy": [1.19, 0.42],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["b0c5de", "8096c5"], "ambient_energy": [0.614, 0.483], "sun": ["ffe6b8", "abc9f2"], "sun_energy": [0.971, 0.328],
     "sun_angle": {"dawn": [-18, -56], "day": [-43, -42], "dusk": [-21, 63], "night": [-41, 37]},
     "carried": {"color": "ffc777", "range": 4.0, "day": 0, "night": 0.49}
   },

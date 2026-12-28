@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.702, "wet_shine": 0.164, "open_air": ["cloud.biaoju_yard"], "dust": {"sources": ["training_post"], "color": "937345", "amount": 0.205}, "local": {"zones": ["cloud.biaoju_account", "cloud.biaoju_wing"], "wear": 0.202}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -44,7 +45,7 @@
   "props": [
     {"kind": "window", "at": [-317, -98], "size": [80, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true, "note": "the 账房 window on the posts"},
     {"kind": "window", "at": [-618, -174], "size": [109, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-617, -171], "size": [87, 96], "height": 2.67, "soft": true, "rays": 5, "day": 1.48, "night": 0.15, "range": 4.9, "color": "ffe6ae", "haze": [0.104, 0.017], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-617, -171], "size": [87, 96], "height": 2.67, "soft": true, "rays": 5, "day": 1.48, "night": 0.15, "range": 4.9, "color": "ffe6ae", "haze": [0.012, 0], "floor_patch": false},
     {"kind": "wall_sword", "at": [-760, -174], "size": [68, 8], "height": 2.3, "sheath": "6c3527", "wall_mounted": true, "note": "陈剑秋's blade on the 账房 wall, its red tassel faded"},
     {"kind": "ledger_hook", "at": [-487, -173], "wall_mounted": true},
     {"kind": "candlestick", "at": [-664, -83], "size": [12, 12], "elevation": 1.26, "height": 0.39, "day": 0.39, "night": 1.65, "range": 4.9, "note": "the lamp on the ledger table"},
@@ -54,7 +55,7 @@
     {"kind": "hanging_lantern", "at": [-436, 62], "height": 2.93, "paper": "cb753b", "glow": "ffaf5e", "ribbed": 0.77, "flicker": 0.057},
     {"kind": "wall_scroll", "at": [710, -174], "size": [76, 8], "ink": "425262", "reeds": "fffef1", "wall_mounted": true, "note": "the old painting of reeds over her bed, the 芦花 white as snow"},
     {"kind": "window", "at": [530, -174], "size": [89, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [530, -171], "size": [77, 92], "height": 2.72, "soft": true, "rays": 6, "day": 1.42, "night": 0.17, "range": 4.91, "color": "fff2cf", "haze": [0.094, 0.021], "floor_patch": false},
+    {"kind": "light_shaft", "at": [530, -171], "size": [77, 92], "height": 2.72, "soft": true, "rays": 6, "day": 1.42, "night": 0.17, "range": 4.91, "color": "fff2cf", "haze": [0.012, 0], "floor_patch": false},
     {"kind": "curtain", "at": [336, 40], "size": [64, 16], "rotation": 90, "note": "the bamboo blind over the 厢房 door"},
     {"kind": "rug", "at": [713, -33], "size": [122, 48], "cloth": "314d54", "border": "ccb37b", "motif": "9cbdab", "weave": "leaf"},
     {"kind": "slippers", "at": [688, -31], "rotation": -18, "size": [24, 16], "cloth": "596783"},
@@ -72,15 +73,16 @@
     {"kind": "tree", "at": [248, -216], "size": [12, 12], "species": "maple", "layered": true, "variant": 4, "scale": 0.87, "colors": ["532f2a", "724332", "88452c", "b15c26", "cd772a", "d98a2a", "e8ae45", "ecc868"], "rotation": 31, "occludes": true, "wall_mounted": true}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-25, -50], "day": [-39, 53], "dusk": [-23, 64], "night": [-46, -51]},
-    "sun": {"day": "ffe7bd", "dawn": "ffd092", "dusk": "ffa669", "night": "a7c7ff", "midnight": "7796da"},
-    "sun_energy": [0.93, 0.44],
-    "ambient": ["98bad3", "7794d3"], "ambient_energy": [0.66, 0.71],
-    "window_glow": 1.39, "lamp_glow": 1.15,
+    "sun": {"day": "f5dbaf", "dawn": "fdd093", "dusk": "fdaa6e", "night": "9fbae6", "midnight": "859fd1"},
+    "sun_energy": [0.776, 0.322],
+    "ambient": ["a3b6c4", "7d90b9"], "ambient_energy": [0.584, 0.533],
+    "window_glow": 1.088, "lamp_glow": 1.075,
     "carried": {"color": "ffdeaa", "range": 4.3, "day": 0.03, "night": 0.63},
     "areas": [
-      {"rect": [-896, -207, -350, 207], "sun_energy": [0.57, 0.24], "ambient": ["c9c3b0", "8d94b8"], "ambient_energy": [0.51, 0.41]},
-      {"rect": [336, -207, 880, 207], "sun_energy": [0.67, 0.29], "ambient": ["c4d6de", "8c9ac5"], "ambient_energy": [0.63, 0.54]}
+      {"rect": [-896, -207, -350, 207], "fade": 75, "sun_energy": [0.525, 0.221], "ambient": ["c2beb1", "8b91ae"], "ambient_energy": [0.51, 0.423]},
+      {"rect": [336, -207, 880, 207], "fade": 75, "sun_energy": [0.617, 0.267], "ambient": ["becbd1", "8a95b7"], "ambient_energy": [0.591, 0.507]}
     ]
   },
   "ambience": {
@@ -88,8 +90,8 @@
     "orioles": [{"at": [156, -65], "cover": [243, -163], "size": 0.67}],
     "fireflies": [{"rect": [174, 60, 283, 182], "count": 5, "height": 0.79, "color": "d5f59c"}],
     "dust": [
-      {"rect": [-670, -169, -557, -44], "height": [0.2, 2.82], "count": 21, "size": [0.023, 0.031, 0.02], "wind": [0.058, 0.036], "color": "ffe3a5", "beam": true, "soft": true, "beam_from": [-617, -171]},
-      {"rect": [482, -167, 574, -38], "height": [0.23, 2.89], "count": 15, "size": [0.02, 0.029, 0.019], "wind": [-0.052, 0.057], "color": "fff0be", "beam": true, "soft": true, "beam_from": [530, -171]}
+      {"rect": [-670, -169, -557, -44], "height": [0.2, 2.82], "count": 21, "size": [0.023, 0.031, 0.02], "wind": [0.058, 0.036], "color": "ffe3a5", "beam": false, "soft": true, "beam_from": [-617, -171]},
+      {"rect": [482, -167, 574, -38], "height": [0.23, 2.89], "count": 15, "size": [0.02, 0.029, 0.019], "wind": [-0.052, 0.057], "color": "fff0be", "beam": false, "soft": true, "beam_from": [530, -171]}
     ]
   },
   "actors": {

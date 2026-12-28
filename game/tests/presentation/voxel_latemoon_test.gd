@@ -148,6 +148,13 @@ func _check_cloud_seam() -> void:
 
 func _check_manor(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var finish := view.geometry.finish
+	_check(finish != null and finish.style == VoxelMapFinish.STYLES.find("clear")
+		and finish.local_style == VoxelMapFinish.STYLES.find("warm") and view._tone != null
+		and view.layout["finish"]["local"]["zones"] == ["latemoon.room.eat1", "latemoon.room.eat2", "latemoon.room.kitchen"],
+		"only the two dining rooms and the kitchen take the warm finish")
+	_check(view.layout["finish"]["open_air"].size() == 3 and view.geometry.open_air.size() == 3,
+		"the cobbled approach and the two gardens take rain while the galleries shelter the lamps")
 	var kinds: Array[String] = _kinds(view)
 	var plums: int = 0
 	var white: bool = false

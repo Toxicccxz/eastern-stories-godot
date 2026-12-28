@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rural", "wear": 0.506, "wet_shine": 0.14, "open_air": ["snow.rain_yard"], "dust": {"sources": ["chopping_block"], "color": "b89364", "amount": 0.216}, "local": {"zones": ["snow.rain_house"], "wear": 0.144}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -65,17 +66,17 @@
   "detailed_people": true,
   "light": {
     "sun_angle": {"dawn": [-19, -44], "day": [-43, -52], "dusk": [-22, 57], "night": [-47, -57]},
-    "sun": {"day": "ffedbd", "dawn": "ffd78e", "dusk": "ff9e60", "night": "a2c1ff", "midnight": "7891d3"},
-    "sun_energy": [0.99, 0.52],
+    "sun": {"day": "fff0c1", "dawn": "ffda93", "dusk": "ffa66a", "night": "9ebdec", "midnight": "8aa6d6"},
+    "sun_energy": [0.847, 0.391],
     "sky": {"day": "739192", "dawn": "ab8874", "dusk": "95534a"},
-    "ambient": ["97b8c6", "7392d6"],
-    "ambient_energy": [0.71, 0.72],
-    "bloom": {"threshold": 0.8, "intensity": 0.79, "strength": 0.93, "bloom": 0.043},
-    "window_glow": 1.51,
-    "lamp_glow": 1.26,
+    "ambient": ["a6c3c5", "7696ba"],
+    "ambient_energy": [0.653, 0.585],
+    "bloom": {"threshold": 0.96, "intensity": 0.52, "strength": 0.85, "bloom": 0.016},
+    "window_glow": 1.088,
+    "lamp_glow": 1.075,
     "carried": {"color": "ffe2a7", "range": 4.2, "day": 0.03, "night": 0.57},
     "areas": [
-      {"rect": [-330, -493, 309, -29], "sun_energy": [0.59, 0.32], "ambient": ["bbb9c7", "84829f"], "ambient_energy": [0.53, 0.39]}
+      {"rect": [-330, -493, 309, -29], "fade": 84, "sun_energy": [0.543, 0.295], "ambient": ["b9c0c6", "808a9f"], "ambient_energy": [0.497, 0.402]}
     ]
   },
   "ambience": {

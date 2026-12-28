@@ -23,10 +23,11 @@ void vertex() {
 
 void fragment() {
 	float stone = paved_at(world_vertex.xz);
-	float soaked = wet * stone;
+	float water = wet_at(world_vertex.xz);
+	float soaked = water * stone;
 	vec2 block = wet_block(world_vertex.xz);
 	float grain = wet_hash(block);
-	float pool = pool_at(block, stone);
+	float pool = pool_at(block, stone, water);
 	// Across (x) and along (y) the piece, 2.2 spreads to its edge; a pool holds the image tighter.
 	vec2 q = (UV * 2.0 - 1.0) * 2.2;
 	// A stone lying askew mirrors a place a little off: the streak breaks stone by stone.

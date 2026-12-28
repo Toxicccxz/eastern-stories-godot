@@ -17,5 +17,8 @@ float district_at(vec2 at, float fringe) {
 		vec2 gap = abs(at - box.xy) - box.zw;
 		distance_to_box = min(distance_to_box, max(gap.x, gap.y));
 	}
-	return 1.0 - smoothstep(-fringe, fringe, distance_to_box);
+	// In a clean courtyard keep the whole transition inside the work area.
+	// A wear-only change keeps the usual blend across the threshold.
+	float outer = map_style == CLEAR && district_style != 0 ? 0.0 : fringe;
+	return 1.0 - smoothstep(-fringe, outer, distance_to_box);
 }

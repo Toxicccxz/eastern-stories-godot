@@ -29,8 +29,9 @@ void fragment() {
 	// after the warm streaks have started to dry away.
 	float hollow = wet_noise(p.xz * vec2(0.38, 0.54)) * 0.64 +
 		wet_noise(p.xz * 0.88) * 0.22 + wet_noise(p.xz * 3.3) * 0.09 + grain * 0.05;
-	float pool = smoothstep(0.50, 0.61, hollow - 0.20 * (1.0 - wet));
-	float amount = stone * pool * wet * (1.0 - smoothstep(0.31, 0.50, edge));
+	float water = wet_at(p.xz);
+	float pool = smoothstep(0.50, 0.61, hollow - 0.20 * (1.0 - water));
+	float amount = stone * pool * water * (1.0 - smoothstep(0.31, 0.50, edge));
 	if (amount < 0.01) {
 		discard;
 	}

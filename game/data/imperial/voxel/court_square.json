@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.027, "wet_shine": 0.245, "open_air": ["imperial.square"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -128,17 +129,17 @@
   "npc_reveal": 1.31,
   "player_reveal": 1.48,
   "light": {
-    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
-    "ambient_energy": {"dawn": 0.65, "day": 0.73, "dusk": 0.68, "night": 0.66, "midnight": 0.45},
-    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
-    "sun_energy": {"dawn": 1.28, "day": 1.52, "dusk": 1.12, "night": 0.62, "midnight": 0.33},
+    "ambient": {"dawn": "9ea4d3", "day": "aebfde", "dusk": "9898cc", "night": "768cbd", "midnight": "6e81ac"},
+    "ambient_energy": {"dawn": 0.56, "day": 0.629, "dusk": 0.586, "night": 0.547, "midnight": 0.373},
+    "sun": {"dawn": "ffc285", "day": "ffe7bf", "dusk": "ffa16b", "night": "a2cff2", "midnight": "a2bce3"},
+    "sun_energy": {"dawn": 0.975, "day": 1.158, "dusk": 0.853, "night": 0.431, "midnight": 0.229},
     "sun_angle": {"dawn": [-16, -81], "day": [-30, -32], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
     "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
-    "lamp_glow": 1.28,
-    "bloom": {"day": 0.79, "intensity": 0.86, "strength": 1.16, "threshold": 0.76, "bloom": 0.037}
+    "lamp_glow": 1.075,
+    "bloom": {"day": 0.218, "intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016}
   },
   "sunbreaks": {"rect": [-760, -940, 760, 970], "axis": [-0.86, 0.52], "shade": "434470", "amount": 0.63, "flecks": 0.55, "stone_wear": 0.37},
-  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0.088, "openings": [[-158, 239, 166, 1.21], [287, -341, 182, 0.96], [-411, -321, 94, 1.26]]},
+  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0, "openings": [[-158, 239, 166, 1.21], [287, -341, 182, 0.96], [-411, -321, 94, 1.26]]},
   "ambience": {
     "birds": [{"at": [220, 7], "radius": 442, "count": 4, "height": 6.2, "color": "382838", "size": 0.73}],
     "dust": [{"rect": [-555, -377, 415, 340], "count": 74, "color": "ffd589", "height": [0.26, 3.6], "wind": [0.87, -0.31], "day": true}],

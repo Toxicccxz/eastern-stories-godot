@@ -1,6 +1,7 @@
 // DECISIONS「夜色与雨后」 (VoxelWetGround): what the wet ground and the streaks lights leave on it share —
 // how wet the ground is, which of it is paved, and where the pools lie.
 uniform float wet = 0.0;
+uniform bool has_yards = false;
 // 1: pools gather on the paving (the trial's third look).
 uniform float mirror = 0.0;
 // The paved map, a texel a cell (1 paving .. 0 earth and grass), and the map's place: its
@@ -32,9 +33,16 @@ float paved_at(vec2 at) {
 	return texture(paved, (at - paved_rect.xy) * paved_rect.zw).r;
 }
 
+float wet_at(vec2 at) {
+	if (!has_yards || wet <= 0.0) {
+		return wet;
+	}
+	return wet * texture(paved, (at - paved_rect.xy) * paved_rect.zw).g;
+}
+
 // How much of a pool lies on the paving at `block` (wet_block()): where the low noise says the
 // ground dips, spreading as it gets wetter and shrinking as it dries.
-float pool_at(vec2 block, float stone) {
+float pool_at(vec2 block, float stone, float water) {
 	float low = wet_noise(block * pool_scale) * 0.65 + wet_noise(block * pool_scale * 2.7 + 11.0) * 0.35;
-	return mirror * stone * smoothstep(0.0, 0.07, low - mix(1.0, pool_level, wet));
+	return mirror * stone * smoothstep(0.0, 0.07, low - mix(1.0, pool_level, water));
 }

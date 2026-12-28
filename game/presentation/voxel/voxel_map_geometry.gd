@@ -77,7 +77,9 @@ var _walls: Node3D
 ## Cut-away walls are knee height and hide nothing, so they are not occluders.
 var _low_walls: Node3D
 var ground: VoxelGround
-## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
+## A compound keeps its room lighting. Only these yards see the sky (world x,z).
+var open_air: Array[Rect2] = []
+## DECISIONS「夜色与雨后」: the ground wet in the rain.
 var wet: VoxelWetGround
 var finish: VoxelMapFinish
 var _finish_config: Dictionary
@@ -214,6 +216,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	_finish_config = layout.get("finish", {})
 	if not _finish_config.is_empty():
 		finish = VoxelMapFinish.new(map, _finish_config)
+		if layout.get("courtyard", false):
+			open_air = VoxelWeather.courts(map, _finish_config)
 	shapes.spatial_cell_size = 6.0 if indoor else 12.0
 	flora = layout.get("flora", {})
 	tree_shapes.palettes = flora.get("crown_colors",{})
@@ -310,7 +314,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground = VoxelGround.new()
 	ground.parent = self
 	set_meta("flat",true)
-	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
+	if not indoor or not open_air.is_empty() or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)), float(_finish_config.get("wet_shine", 1.0)))
 		shapes.ground_material = wet.material
@@ -623,6 +627,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		cells.erase(cell)
 	water = VoxelWater.new(water_config, float(_finish_config.get("water_shine", 1.0)))
 	waterside.water = water
+	garden.canal_water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
 		# A stream along the bottom of a gorge, a little above its floor.
@@ -819,7 +824,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 					ground.dirt(edge_cell)
 		ground.puddles()
 	if wet != null:
-		wet.lay(cells,ground.style_at)
+		wet.lay(cells, ground.style_at, open_air)
 
 ## A blocked box takes the nearest open ground along the four axes. Indoors
 ## only continue stone floors. An explicit stone course takes precedence.

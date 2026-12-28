@@ -19,6 +19,7 @@ var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
+var canal_water: VoxelWater
 var ties: Dictionary[String, Array] = {}
 var _vat_perches: Dictionary[String, Vector3] = {}
 var data: Dictionary
@@ -1695,6 +1696,8 @@ func _canal(w: float, d: float) -> void:
 		var sheet := Current.new()
 		root.add_child(sheet)
 		sheet.build(s,ambience,Vector2(w,d-0.48),String(data["color"]),float(data["current"]),leaves)
+		if canal_water != null:
+			canal_water.bind_shine(sheet.material_override as ShaderMaterial)
 	else:
 		s.box(root,Vector3(0,0.015,0),Vector3(w,0.03,d-0.5),String(data.get("color","3a5a4a"))+":gloss")
 		for glint: int in maxi(2,roundi(w)):

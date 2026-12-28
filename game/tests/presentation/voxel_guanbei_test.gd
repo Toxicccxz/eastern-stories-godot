@@ -411,6 +411,11 @@ func _check_inn(tree: SceneTree, map: WorldMapController) -> void:
 ## The 王府's court: the screen wall, the swept yard, the posts with their hacked shoulders.
 func _check_court(tree: SceneTree, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
+	var finish := view.geometry.finish
+	_check(finish != null and finish.style == VoxelMapFinish.STYLES.find("clear")
+		and finish.local_style == VoxelMapFinish.STYLES.find("rough") and view._tone != null
+		and view.layout["finish"]["local"]["zones"] == ["guanbei.drill"] and finish.local_wear > finish.wear,
+		"the practice ground takes the wear, the swept court keeps its own stone")
 	var kinds: Array[String] = _kinds(view)
 	for kind: String in ["screen_wall", "training_post", "weapon_rack", "stakes", "water_vat", "post", "fence", "stone_blocks"]:
 		_check(kind in kinds, "the court has its %s" % kind)

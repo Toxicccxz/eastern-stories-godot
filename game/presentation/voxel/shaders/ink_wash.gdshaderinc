@@ -30,13 +30,19 @@ float grey(vec3 c) {
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
+	float local = district_at(ground_origin + ground_x * uv.x + ground_y * uv.y, 3.2);
+	// A clear courtyard only needs the wash inside its working rooms or drill yard.
+	// Fade the complete result, including the paper and the air, just once.
+	if (map_style == CLEAR && local <= 0.) {
+		discard;
+	}
+	int wash_style = map_style == CLEAR ? district_style : map_style;
+	float clear = map_style == CLEAR ? 1. - local : (district_style == CLEAR ? local : 0.);
+	float rough = wash_style == ROUGH ? 1. : (district_style == ROUGH ? local : 0.);
+	float rural = wash_style == RURAL ? 1. - rough : 0.;
+	bool ash = wash_style == ASH;
 	vec2 s = floor(FRAGCOORD.xy);
 	vec3 c = texture(page, uv).rgb;
-	float local = district_at(ground_origin + ground_x * uv.x + ground_y * uv.y, 3.2);
-	float clear = district_style == CLEAR ? local : 0.;
-	float rough = map_style == ROUGH ? 1. : (district_style == ROUGH ? local : 0.);
-	float rural = map_style == RURAL ? 1. - rough : 0.;
-	bool ash = map_style == ASH;
 	float v = grey(c);
 	float noise = (grain(s) - .5) * grain_weight;
 #ifdef WASH_DETAIL
@@ -91,7 +97,7 @@ void fragment() {
 		edge = .10;
 		haze = (.05 + mist * .145) * haze_scale;
 		stock = vec3(.037,.028,.014);
-	} else if (map_style != WARM) {
+	} else if (wash_style != WARM) {
 		float green = smoothstep(.035,.23,c.g-c.b) * smoothstep(.018,.148,c.g-c.r);
 		float pink = smoothstep(.061,.29,c.r-c.g) * smoothstep(.024,.168,c.b-c.g);
 		float chroma = mix(mix(.595, .664, night), mix(.825, .757, night), rural);
@@ -122,7 +128,7 @@ void fragment() {
 		haze *= (1. - .31 * night) * (1. - smoothstep(.47, .83, v));
 		ink = mix(ink, mix(vec3(.793,.723,.578), vec3(.244,.279,.315), night), haze * (1. - .55 * red));
 	}
-	if (map_style == ROUGH || map_style == RURAL) {
+	if (wash_style == ROUGH || wash_style == RURAL) {
 		vec3 air = mix(mix(vec3(.875,.741,.549),vec3(.439,.498,.58),night),
 				mix(vec3(.906,.937,.839),vec3(.42,.6,.65),night), rural);
 		float veil = mix(mix(.084,.058,night), mix(.069,.045,night) + dawn * .054, rural);

@@ -57,6 +57,10 @@ func _init(settings: Dictionary = {}, water_shine: float = 1.0) -> void:
 	config = settings
 	_shine = clampf(water_shine, 0.0, 1.0)
 
+## Canal spans and tiled water use different shaders but the same map setting.
+func bind_shine(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("water_shine", _shine)
+
 ## Every water kind cell, plus `extra` cells (cell -> {"kind", "level"}) such as a pit's bed.
 func collect(cells: Dictionary[Vector2i, String], extra: Dictionary = {}) -> void:
 	for cell: Vector2i in cells:
@@ -329,7 +333,7 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var sparkle: float = float(look.get("sparkle",0.0))
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
-	material.set_shader_parameter("water_shine", _shine)
+	bind_shine(material)
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
 		if config.has("eddy"):

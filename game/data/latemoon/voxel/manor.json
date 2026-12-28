@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.032, "wet_shine": 0.194, "open_air": ["latemoon.entrance", "latemoon.front_yard", "latemoon.latemoonc"], "eaves": 1.75, "water_shine": 0.355, "dust": {"sources": ["cauldron"], "color": "472e25", "amount": 0.193}, "local": {"zones": ["latemoon.room.eat1", "latemoon.room.eat2", "latemoon.room.kitchen"], "wear": 0.307, "style": "warm"}},
   "indoor": true,
   "courtyard": true,
   "camera_size": 18.65,
@@ -37,11 +38,12 @@
     "kinds": {"water": {"colors": ["6aa8a8", "4e8e92", "3a7478"], "depth": 48, "clear": true, "flow": [0.05, 0.05], "speed": 0.1, "sky": 0.2, "bed": ["5e7a70", "6a867a", "54706a"], "stones": 0.15, "note": "bathroom.c: 清澈的池水含著淡淡的幽香"}}
   },
   "light": {
-    "ambient": ["dacabd", "9588b7"],
-    "ambient_energy": [0.53, 0.45],
-    "sun": ["ffedcd", "ccaac5"],
-    "sun_energy": [0.78, 0.32],
-    "lamp_glow": 1.22
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["d1cec9", "9290b8"],
+    "ambient_energy": [0.529, 0.442],
+    "sun": ["ffeecf", "c2b5d0"],
+    "sun_energy": [0.691, 0.288],
+    "lamp_glow": 1.075
   },
   "flora": {
     "grass_density": 0.72,
