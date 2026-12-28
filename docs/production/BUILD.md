@@ -3,11 +3,12 @@
 ## Supported toolchain
 
 - Python 3.12 (standard library only; local validation used 3.12.13).
-- Godot **4.7.2** exactly, with matching `4.7.2.stable` standard export templates.
+- Godot **4.8** exactly (4.8.stable, not a later patch), with matching `4.8.stable` standard export templates.
 - Windows target: Windows x86_64, unsigned Release ZIP.
 - Android target: Temurin JDK 17.0.18+8; Android SDK Platform-Tools 35.0.0 or newer,
   Build-Tools 35.0.1, Platform 35, Command-line Tools 20.0, CMake 3.10.2.4988404, and NDK r28b
-  (28.1.13356709). These are the Godot 4.7 requirements pinned by Phase 10A.
+  (28.1.13356709). These are the Godot 4.7 requirements
+  pinned by Phase 10A; Android is paused and they were not checked again for 4.8.
 - iOS target: macOS with Xcode. CI uses `macos-15` and explicitly selects Xcode 26.3
   (iOS 26.2 SDK). The recorded remote proof is listed under GitHub Actions below.
 
@@ -21,7 +22,7 @@ Godot writes `game/project.godot` itself: the editor and the Godot AI plugin sav
 from memory, dropping comments and every setting at Godot's own default. Keep the file in that form
 (change settings in the editor, or let `ProjectSettings.save()` write it) so a save leaves it
 unchanged; reasons go here, not into the file. `tests/application/project_settings_test.gd` fails
-when the file is not as Godot writes it, and pins three settings:
+when the file is not as Godot writes it, and pins four settings:
 
 - **Vulkan on Windows.** Godot's D3D12 driver reserves at least 64 KB of GPU memory per buffer, and
   a voxel map holds thousands of small MultiMesh buffers (乔阴县城 1.2 GB under D3D12, 0.1 GB under
@@ -29,12 +30,15 @@ when the file is not as Godot writes it, and pins three settings:
   grey screens, torn floors, low frame rates; `build/leak/census.gd` measures it). Now only the
   last three maps visited keep their voxel world (`feel.voxel_worlds_kept`); the rest are built
   again on return. Vulkan is Godot
-  4.7.2's built-in default, so the file does not list it (new projects get `d3d12` from the
+  4.8's built-in default, so the file does not list it (new projects get `d3d12` from the
   project template). If an engine upgrade changes the default, the test fails: write
   `rendering_device/driver.windows="vulkan"` back under `[rendering]`.
 - **The mobile renderer** (`renderer/rendering_method="mobile"`).
 - **Canvas textures drawn nearest** (`textures/canvas_textures/default_texture_filter=0`): pixel text
   and frames stay sharp squares wherever a control lands (DECISIONS「像素界面」).
+- **No built-in full-screen key** (`window/size/enable_toggle_fullscreen_shortcut=false`): since 4.8
+  Godot turns the window into a full screen on Alt+Enter by itself; only the 设置 page may
+  (DECISIONS「窗口就是窗口」).
 
 ## Official Godot bootstrap
 
@@ -46,7 +50,7 @@ python tools/ci/bootstrap_godot.py --platform linux --output build/toolchain
 python tools/ci/bootstrap_godot.py --platform macos --output build/toolchain
 ```
 
-The script downloads from the official `godotengine/godot-builds` 4.7.2-stable release, verifies each
+The script downloads from the official `godotengine/godot-builds` 4.8-stable release, verifies each
 archive against the SHA-512 pinned in `tools/ci/bootstrap_godot.py` (`PINNED_SHA512`, copied from the
 release's `SHA512-SUMS.txt` once), and prints the resolved `godot` and `templates` paths. It fetches no
 sums file: a sums file from the same page as the archives would prove nothing if that page changed.
@@ -55,7 +59,7 @@ A new Godot version pins its own hashes. The script does not commit downloaded f
 ## Verify the repository
 
 ```text
-python tools/ci/verify.py --godot <path-to-godot-4.7.2>
+python tools/ci/verify.py --godot <path-to-godot-4.8>
 ```
 
 The steps are:
@@ -218,7 +222,7 @@ mobile contract.
 Windows:
 
 ```text
-python tools/build/build.py --target windows --godot <path-to-godot-4.7.2> --templates <path-to-4.7.2.stable-templates>
+python tools/build/build.py --target windows --godot <path-to-godot-4.8> --templates <path-to-4.8.stable-templates>
 ```
 
 Output:
@@ -249,7 +253,7 @@ picture and the video memory (`Performance.RENDER_VIDEO_MEM_USED`; the kit is
 Android:
 
 ```text
-python tools/build/build.py --target android --godot <path-to-godot-4.7.2> --templates <path-to-4.7.2.stable-templates> --android-sdk <android-sdk> --java-sdk <temurin-jdk-17.0.18+8>
+python tools/build/build.py --target android --godot <path-to-godot-4.8> --templates <path-to-4.8.stable-templates> --android-sdk <android-sdk> --java-sdk <temurin-jdk-17.0.18+8>
 ```
 
 The build writes Android SDK/JDK paths to an isolated generated EditorSettings tree instead of
@@ -284,7 +288,7 @@ the instrumented artifact as a pristine release or ARM64/Vulkan hardware qualifi
 iOS (macOS only):
 
 ```text
-python tools/build/build.py --target ios --godot <path-to-godot-4.7.2> --templates <path-to-4.7.2.stable-templates>
+python tools/build/build.py --target ios --godot <path-to-godot-4.8> --templates <path-to-4.8.stable-templates>
 ```
 
 The command fails clearly on non-macOS hosts. On macOS it exports the generated Xcode project,
@@ -349,7 +353,7 @@ round:
 2. **Fetch.** When the run is green, `python tools/build/playtest_round.py fetch playtest-<date>`
    downloads the artifact into `build/playtest/<tag>/` and unpacks `game/` there: that `.exe` is the
    game of the round, from New Game or Continue, in the release save slot. Beside it,
-   `build/playtest/<tag>/source` is a detached worktree of the tag: open its `game/` in Godot 4.7.2
+   `build/playtest/<tag>/source` is a detached worktree of the tag: open its `game/` in Godot 4.8
    for the dev starts (`tests/dev/chapter_start.tscn` + F6, 「起点 N」 in the checklist) on the same
    code; those saves go to the development slot, which every checkout of the project shares (manual
    saves stay, but a chapter start's first autosave replaces that slot's autosave). Nothing is deleted; a finished round's folder and
@@ -397,7 +401,7 @@ work locally. Until then CI also ran `Android Release Build` (`ubuntu-24.04`, Te
 keeps both jobs.
 
 The Windows build runs beside `Godot Verify`, not after it; the gameplay suites run only in its
-shard jobs. All jobs use Godot 4.7.2 and repository scripts. No project secret is required.
+shard jobs. All jobs use Godot 4.8 and repository scripts. No project secret is required.
 
 Artifact name: `eastern-stories-godot-windows-x86_64`.
 
@@ -431,13 +435,13 @@ local PASS.
 ## Clean rebuild and diagnostics
 
 If Godot is missing, resolution priority is `--godot`, `GODOT_BIN`, then `godot`/`godot4` on PATH.
-The build rejects any version other than 4.7.2 and reports the exact missing target template. Android
+The build rejects any version other than 4.8 and reports the exact missing target template. Android
 also reports each missing pinned SDK/JDK dependency. iOS reports the macOS/Xcode requirement.
 
 The committed-HEAD clean-checkout simulation is:
 
 ```text
-python tools/ci/clean_checkout_smoke.py --godot <path-to-godot-4.7.2> --templates <path-to-4.7.2.stable-templates>
+python tools/ci/clean_checkout_smoke.py --godot <path-to-godot-4.8> --templates <path-to-4.8.stable-templates>
 ```
 
 It creates only `build/clean-checkout/` from `git archive HEAD`, so untracked files, dirty working-tree

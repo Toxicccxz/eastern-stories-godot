@@ -154,6 +154,7 @@ static func furnish(viewport: SubViewport) -> Node3D:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_CLEAR_COLOR
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED # As the maps' (VoxelLighting).
 	environment.ambient_light_color = Color("a39280")
 	environment.ambient_light_energy = 0.95
 	var world := WorldEnvironment.new()

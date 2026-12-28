@@ -22,7 +22,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## What Godot 4.7.2 does by itself: a D-pad held for a second moves the focus once.
+## What Godot (4.7.2, 4.8) does by itself: a D-pad held for a second moves the focus once.
 func _test_engine_alone(tree: SceneTree) -> void:
 	var column: VBoxContainer = _column(tree)
 	column.get_child(0).grab_focus()

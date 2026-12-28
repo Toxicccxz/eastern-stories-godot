@@ -15,16 +15,16 @@ Local license: `game/addons/godot_ai/LICENSE`
 The addon is excluded from the sanitized production project and from release builds; its version is
 `game/addons/godot_ai/plugin.cfg`.
 
-## Godot Engine 4.7.2
+## Godot Engine 4.8
 
-Platform artifacts use the official Godot 4.7.2 export runtime.
+Platform artifacts use the official Godot 4.8 export runtime.
 
 License: MIT License
 
 Copyright: Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan
 Linietsky, Ariel Manzur.
 
-Upstream license: `godotengine/godot` tag `4.7.2-stable`, `LICENSE.txt`.
+Upstream license: `godotengine/godot` tag `4.8-stable`, `LICENSE.txt`.
 
 Godot binaries and export templates are downloaded during build and are not committed here.
 

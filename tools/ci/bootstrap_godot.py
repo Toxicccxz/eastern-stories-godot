@@ -18,24 +18,27 @@ import zipfile
 from pathlib import Path
 
 
-VERSION = "4.7.2"
+VERSION = "4.8"
 STATUS = "stable"
 TAG = f"{VERSION}-{STATUS}"
+# What the templates' version.txt says, and the name of their folder.
+TEMPLATE_VERSION = f"{VERSION}.{STATUS}"
 RELEASE_BASE = f"https://github.com/godotengine/godot-builds/releases/download/{TAG}"
 TEMPLATE_ARCHIVE = f"Godot_v{TAG}_export_templates.tpz"
 EDITOR_ARCHIVES = {
     "windows": f"Godot_v{TAG}_win64.exe.zip",
     "linux": f"Godot_v{TAG}_linux.x86_64.zip",
-    "macos": f"Godot_v{TAG}_macos.universal.zip",
+    # 4.8 has no universal archive any more; the CI's macOS machines are Apple silicon.
+    "macos": f"Godot_v{TAG}_macos.arm64.zip",
 }
-# SHA-512 of each archive, from the release's SHA512-SUMS.txt (2026-11-13), kept here: a sums
+# SHA-512 of each archive, from the release's SHA512-SUMS.txt (2026-12-28), kept here: a sums
 # file fetched from the same page as the archives proves nothing if that page is altered.
 # A new Godot version pins its own.
 PINNED_SHA512 = {
-    TEMPLATE_ARCHIVE: "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079",
-    EDITOR_ARCHIVES["windows"]: "83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993",
-    EDITOR_ARCHIVES["linux"]: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65",
-    EDITOR_ARCHIVES["macos"]: "38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7b9818255d44532ea8ef94b5aef56c4b407c2d634fa4f657e4ebe681ebbf59b7bac69ca",
+    TEMPLATE_ARCHIVE: "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307",
+    EDITOR_ARCHIVES["windows"]: "77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a",
+    EDITOR_ARCHIVES["linux"]: "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b",
+    EDITOR_ARCHIVES["macos"]: "3df1db4f3b3ecfaf9d759166e3129881a3cf88e3c2ad9190cbd6d7831c42826aa13aa468e71d83c27368c6fabd0f5689b6902ce3ce350e60a04ac081ae8991b5",
 }
 
 
@@ -143,7 +146,7 @@ def _extract_editor(archive: Path, destination: Path, target: str) -> Path:
 
 
 def _extract_templates(archive: Path, destination: Path) -> Path:
-    version_dir = destination / "4.7.2.stable"
+    version_dir = destination / TEMPLATE_VERSION
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
@@ -162,7 +165,7 @@ def _extract_templates(archive: Path, destination: Path) -> Path:
         if source_dir != version_dir:
             source_dir.rename(version_dir)
     version_text = (version_dir / "version.txt").read_text(encoding="utf-8").strip()
-    if version_text != "4.7.2.stable":
+    if version_text != TEMPLATE_VERSION:
         raise BootstrapError(f"unexpected template version: {version_text!r}")
     return version_dir
 

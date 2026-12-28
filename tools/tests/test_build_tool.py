@@ -48,23 +48,24 @@ class BuildToolTest(unittest.TestCase):
 
     def test_version_accepts_official_and_steam_suffixes(self) -> None:
         executable = self._file("godot")
-        for value in ("4.7.2.stable.official.abc", "4.7.2.stable.steam.ed1daf0bf"):
+        for value in ("4.8.stable.official.abc", "4.8.stable.steam.6b1d9928d"):
             completed = subprocess.CompletedProcess([str(executable)], 0, stdout=value + "\n")
             with mock.patch.object(build, "_run", return_value=completed):
                 self.assertEqual(value, build.validate_godot_version(executable))
 
     def test_version_rejects_another_patch(self) -> None:
         executable = self._file("godot")
-        completed = subprocess.CompletedProcess([str(executable)], 0, stdout="4.7.1.stable.official\n")
-        with mock.patch.object(build, "_run", return_value=completed):
-            with self.assertRaises(build.BuildError):
-                build.validate_godot_version(executable)
+        for value in ("4.7.2.stable.official", "4.8.1.stable.official", "4.8.rc3.official"):
+            completed = subprocess.CompletedProcess([str(executable)], 0, stdout=value + "\n")
+            with mock.patch.object(build, "_run", return_value=completed):
+                with self.assertRaises(build.BuildError):
+                    build.validate_godot_version(executable)
 
     def test_missing_template_reports_filename(self) -> None:
         executable = self._file("godot")
         templates = self.root / "templates"
         templates.mkdir()
-        (templates / "version.txt").write_text("4.7.2.stable\n", encoding="utf-8")
+        (templates / "version.txt").write_text("4.8.stable\n", encoding="utf-8")
         with self.assertRaises(build.BuildError) as context:
             build.resolve_template("windows", executable, templates)
         self.assertIn("windows_release_x86_64.exe", str(context.exception))
@@ -73,7 +74,7 @@ class BuildToolTest(unittest.TestCase):
         executable = self._file("godot")
         templates = self.root / "templates"
         templates.mkdir()
-        (templates / "version.txt").write_text("4.7.2.stable\n", encoding="utf-8")
+        (templates / "version.txt").write_text("4.8.stable\n", encoding="utf-8")
         template = templates / "windows_release_x86_64.exe"
         template.write_bytes(b"exe")
         self.assertEqual(template.resolve(), build.resolve_template("windows", executable, templates))
@@ -91,11 +92,11 @@ class BuildToolTest(unittest.TestCase):
         executable = self._file("godot")
         templates = self.root / "templates"
         templates.mkdir()
-        (templates / "version.txt").write_text("4.7.1.stable\n", encoding="utf-8")
+        (templates / "version.txt").write_text("4.7.2.stable\n", encoding="utf-8")
         (templates / "windows_release_x86_64.exe").write_bytes(b"exe")
         with self.assertRaises(build.BuildError) as context:
             build.resolve_template("windows", executable, templates)
-        self.assertIn("4.7.1.stable", str(context.exception))
+        self.assertIn("4.7.2.stable", str(context.exception))
 
     def test_set_preset_option_updates_only_selected_preset(self) -> None:
         config = self.root / "export_presets.cfg"

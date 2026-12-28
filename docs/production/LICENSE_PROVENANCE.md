@@ -56,9 +56,9 @@ The facts on file (no conclusion about what they permit is drawn here):
 
 ## Godot Engine/runtime
 
-- CI downloads the official Godot 4.7.2 editor/templates from the `godotengine/godot-builds`
+- CI downloads the official Godot 4.8 editor/templates from the `godotengine/godot-builds`
   release and verifies the official `SHA512-SUMS.txt` entry.
-- Godot 4.7.2 `LICENSE.txt` is MIT and identifies “Copyright (c) 2014-present Godot Engine
+- Godot 4.8 `LICENSE.txt` is MIT and identifies “Copyright (c) 2014-present Godot Engine
   contributors” and “Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.”
 - Exported platform artifacts contain the Godot runtime even though engine binaries/templates are not
   committed to this repository. A future distributable release must carry the required notice.

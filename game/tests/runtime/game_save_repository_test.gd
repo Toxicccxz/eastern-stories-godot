@@ -311,7 +311,7 @@ func _test_actual_godot_rename_contract() -> void:
 	_assert_ne(files.rename_file(source, profile.directory_path + "/missing-target"), OK, "Godot missing-source rename fails")
 	_assert_eq(files.write_bytes(source, "new".to_utf8_buffer()), OK, "Godot recreates source")
 	var destination_exists_result: int = files.rename_file(source, destination)
-	_assert_eq(destination_exists_result, OK, "Godot 4.7.2 rename replaces an existing destination on Windows")
+	_assert_eq(destination_exists_result, OK, "Godot rename replaces an existing destination on Windows")
 	var destination_bytes: SaveFileReadResult = files.read_bytes(destination, 100)
 	_assert_eq(destination_bytes.bytes.get_string_from_utf8(), "new", "destination replacement contains source bytes")
 	if files.file_exists(source): files.remove_file(source)

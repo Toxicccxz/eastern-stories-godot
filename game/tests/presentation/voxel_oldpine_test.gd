@@ -166,7 +166,8 @@ func _check_forest(tree: SceneTree, session: WorldSessionController, map: WorldM
 	for kind: String in ["great_pine", "stone_bridge", "waterfall", "plank_road", "vines", "bone_gate", "notice_post", "sandbags", "stakes", "mossy_log", "mossy_rock", "tracks", "sun_flecks"]:
 		_check(kind in kinds, "the forest has its %s" % kind)
 	_check(view.layout.get("light", {}).has("fog") and view.lighting.environment.fog_enabled, "haze settles into the gorge")
-	# Godot 4.7.2 resets `fog_density` to 1.0 whenever `fog_mode` is assigned: the map's own density
+	_check(view.lighting.environment.reflected_light_source == Environment.REFLECTION_SOURCE_DISABLED, "no surface mirrors the background colour: the maps' light was tuned without it")
+	# Godot (4.7.2, 4.8) resets `fog_density` to 1.0 whenever `fog_mode` is assigned: the map's own density
 	# (0 by day, the height fog alone) must survive the light being applied, or the forest is a
 	# flat silhouette of fog colour.
 	view.set_frame("day", true)

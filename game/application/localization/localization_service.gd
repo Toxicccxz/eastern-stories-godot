@@ -14,6 +14,9 @@ const FOLLOW_SYSTEM: String = ""
 ## The theme face's own glyphs, kept the first time another language's face goes in.
 static var _bundled_face: PackedByteArray = PackedByteArray()
 static var _face_shown: String = ""
+## The face last lent to the signs (_lend_to_signs), kept after it is taken back: what is on screen
+## is laid out once more with the old list of fonts, and one freed by then is an error a letter.
+static var _lent_face: Font
 
 var _catalog: LanguageCatalog
 var _system_locale: String
@@ -70,6 +73,7 @@ func apply(preference: String) -> bool:
 	_set_locale(language.code)
 	_apply_font(language.font_names)
 	_apply_face(language.face_path)
+	_lend_to_signs(language)
 	GameTheme.brush_hand = language.brush
 	_active = language
 	return true
@@ -87,6 +91,7 @@ func release() -> void:
 	_set_locale(_locale_before)
 	_apply_font(PackedStringArray())
 	_apply_face("")
+	_lend_to_signs(null)
 	GameTheme.brush_hand = true
 
 
@@ -130,6 +135,36 @@ static func _apply_face(face_path: String) -> void:
 		return
 	face.data = glyphs
 	_face_shown = face_path
+
+
+## Signs, boards and steles are written in 霞鹜文楷, which has no hangul: the system's fonts lend
+## it. Where the system has none to lend (a Linux without a Korean font) the language's own
+## bundled face does, or every sign would be a row of boxes with the letters' codes in them.
+static func _lend_to_signs(language: LanguageDefinition) -> void:
+	var font: FontFile = sign_font()
+	if font == null:
+		return
+	if not font.fallbacks.is_empty():
+		font.fallbacks = []
+	if language != null and not language.face_path.is_empty() and not draws(font, language.name):
+		_lent_face = load(language.face_path) as Font
+		font.fallbacks = [_lent_face]
+
+
+## The font of the words written in the world (the theme's Label3D).
+static func sign_font() -> FontFile:
+	var theme: Theme = ThemeDB.get_project_theme()
+	return null if theme == null else theme.get_font(&"font", &"Label3D") as FontFile
+
+
+## Whether `font`, with what the system lends it, has every letter of `text`.
+static func draws(font: Font, text: String) -> bool:
+	var line := TextLine.new()
+	line.add_string(text, font, 16)
+	for glyph: Dictionary in TextServerManager.get_primary_interface().shaped_text_get_glyphs(line.get_rid()):
+		if not (glyph["font_rid"] as RID).is_valid():
+			return false
+	return true
 
 
 ## The bundled pixel face the theme draws its text in: its default font, or the face under

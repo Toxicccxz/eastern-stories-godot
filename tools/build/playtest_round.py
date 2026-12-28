@@ -193,7 +193,7 @@ def fetch(tag: str, source: bool) -> int:
         run(["git", "worktree", "add", "--detach", str(folder / "source"), tag], capture=False)
     print(f"play: {game}  (the commit: {row['headSha']})")
     if source:
-        print(f"chapter starts: open {folder / 'source' / 'game'} in Godot 4.7.2, tests/dev/chapter_start.tscn, F6")
+        print(f"chapter starts: open {folder / 'source' / 'game'} in Godot 4.8, tests/dev/chapter_start.tscn, F6")
     return 0
 
 

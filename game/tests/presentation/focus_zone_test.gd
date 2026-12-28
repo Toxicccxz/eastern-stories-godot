@@ -36,6 +36,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_held_stops(tree)
 	await _test_beam(tree)
 	await _test_beam_nearer_below(tree)
+	await _test_nested_scrolls(tree)
 	await _test_recall(tree)
 	await _test_wiring_helpers(tree)
 	await _test_tab_past_chain(tree)
@@ -46,7 +47,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## Godot 4.7.2: the focus owner's gui_input signal runs before its own handling (an accepted
+## Godot (4.7.2, 4.8): the focus owner's gui_input signal runs before its own handling (an accepted
 ## → leaves a slider as it was) and a press does not bubble to the parent's gui_input.
 func _test_engine_facts(tree: SceneTree) -> void:
 	var box := _box(tree)
@@ -300,6 +301,48 @@ func _test_beam(tree: SceneTree) -> void:
 	_check(cells[9].has_focus(), "← stays in the row (at %s)" % _focused(tree))
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(cells[9].has_focus(), "the row's start stops (at %s)" % _focused(tree))
+	await _free(tree, box)
+
+
+## A scroll in a scroll: the outer one follows the focus into rows the inner one has not brought
+## into view (rebuilt this very frame), without a word from Godot 4.8 (NestingScroll), and the
+## inner one's own follow_focus still does its part.
+func _test_nested_scrolls(tree: SceneTree) -> void:
+	var box := _box(tree)
+	var outer := NestingScroll.new()
+	outer.custom_minimum_size = Vector2(320, 120)
+	box.add_child(outer)
+	var page := VBoxContainer.new()
+	outer.add_child(page)
+	var above: Button = _button(page, "Above")
+	above.custom_minimum_size.y = 200
+	var inner := ScrollContainer.new()
+	inner.custom_minimum_size = Vector2(300, 90)
+	inner.follow_focus = true
+	page.add_child(inner)
+	var rows := VBoxContainer.new()
+	inner.add_child(rows)
+	await _frames(tree, 3)
+	var row: Button
+	for index: int in 12:
+		row = _button(rows, "Row%d" % index)
+		row.custom_minimum_size = Vector2(80, 30)
+	row.grab_focus()
+	_check(outer.scroll_vertical > 0, "the outer scroll follows at once, its rows not laid out yet (at %d)" % outer.scroll_vertical)
+	await _frames(tree, 3)
+	inner.ensure_control_visible(row)
+	await _frames(tree, 2)
+	outer.reveal(row)
+	await _frames(tree, 2)
+	_check(outer.get_global_rect().grow(1.0).encloses(row.get_global_rect()), "the last row is in the outer view (%s in %s)" % [row.get_global_rect(), outer.get_global_rect()])
+	above.grab_focus()
+	await _frames(tree, 2)
+	var under: Button = _button(page, "Under")
+	await _frames(tree, 2)
+	_check(not outer.get_global_rect().intersects(under.get_global_rect()) and inner.find_valid_focus_neighbor(SIDE_BOTTOM) == under, "a row out of the outer view is still the next one down (%s)" % inner.find_valid_focus_neighbor(SIDE_BOTTOM))
+	var back: int = outer.scroll_vertical
+	outer.reveal(above)
+	_check(back < 200 and outer.scroll_vertical == back, "back up with the focus, and no further once it shows (at %d, then %d)" % [back, outer.scroll_vertical])
 	await _free(tree, box)
 
 

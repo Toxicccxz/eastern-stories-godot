@@ -310,7 +310,7 @@ class GameplaySuiteTests(unittest.TestCase):
         self.assertEqual(["lake_test.gd: undeclared ERROR something broke @ res://runtime/x.gd:3"], run.failures)
 
     def test_suite_without_a_summary_returned_no_result(self) -> None:
-        run = self._judge("Godot Engine v4.7.2\n", 1)
+        run = self._judge("Godot Engine v4.8\n", 1)
         self.assertFalse(run.passed)
         self.assertIn("returned no result", run.problems[0])
 
@@ -483,7 +483,7 @@ class ReleaseStepTests(unittest.TestCase):
         errors = io.StringIO()
         with mock.patch.object(verify, "_run", side_effect=record_run), \
                 mock.patch.object(verify, "resolve_godot", return_value=Path("godot")), \
-                mock.patch.object(verify, "validate_godot_version", return_value="4.7.2"), \
+                mock.patch.object(verify, "validate_godot_version", return_value="4.8"), \
                 mock.patch.object(verify, "_godot_environment", return_value={}), \
                 mock.patch.object(verify, "prepare_release_project"), \
                 mock.patch.object(verify, "validate_release_project", return_value=[]), \

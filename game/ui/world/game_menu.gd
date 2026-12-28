@@ -64,7 +64,7 @@ var pages: Array[Control] = []
 var system_page: SystemPage
 var system_mount: VBoxContainer
 var fight_hint: Label
-var _page_scroll: ScrollContainer
+var _page_scroll: NestingScroll
 var _page_rows: MenuMotion
 var _ui: SharedGameplayUI
 var _layout: ResponsivePanelLayout
@@ -163,10 +163,9 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	rule.custom_minimum_size.y = 2
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(rule)
-	_page_scroll = ScrollContainer.new()
+	_page_scroll = NestingScroll.new()
 	_page_scroll.name = "PageScroll"
 	_page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_page_scroll.follow_focus = true
 	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	rows.add_child(_page_scroll)
@@ -539,7 +538,7 @@ func _reveal_after_layout() -> void:
 	_page_scroll.scroll_vertical = 0
 	var focused: Control = root.get_viewport().gui_get_focus_owner()
 	if focused != null and _page_scroll.is_ancestor_of(focused):
-		_page_scroll.ensure_control_visible(focused)
+		_page_scroll.reveal(focused)
 
 
 func _stop_revealing() -> void:
