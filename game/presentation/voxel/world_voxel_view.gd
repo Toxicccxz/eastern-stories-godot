@@ -11,6 +11,7 @@ const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
 const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
+const Quadruped = preload("res://presentation/voxel/actors/voxel_quadruped.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
@@ -1018,6 +1019,9 @@ func unplace(id: StringName) -> void:
 func turn_actor(id: StringName, yaw: float) -> void:
 	_turned[id] = yaw
 
+## Whose figure the fight turns itself now (BattleSceneShow, for an exchange): left as it has it.
+var led: Dictionary[StringName, bool] = {}
+
 func release_turn(id: StringName) -> void:
 	_turned.erase(id)
 
@@ -1272,7 +1276,8 @@ func _sync_actors(delta: float) -> void:
 				if not model.has_meta(&"lie_turn"):
 					model.set_meta(&"lie_turn", direction)
 				direction = float(model.get_meta(&"lie_turn"))
-			model.rotation.y = lerp_angle(model.rotation.y,direction,minf(1.0,delta*17))
+			if not led.has(id):
+				model.rotation.y = lerp_angle(model.rotation.y,direction,minf(1.0,delta*17))
 			var npc: NpcRuntimeState = residents.get(id)
 			var life: CharacterRuntimeLifeStatus.Value = map.player_runtime().life_status if body == map.player_body else (npc.life_status if npc != null else CharacterRuntimeLifeStatus.Value.ACTIVE)
 			var dead: bool = life == CharacterRuntimeLifeStatus.Value.DEAD
@@ -1769,12 +1774,10 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.configure(look)
 		actor.add_child(model)
 	elif look.get("animal",false):
-		model = Node3D.new()
+		model = Quadruped.new()
 		model.scale = Vector3.ONE*size
 		actor.add_child(model)
-		var s := Shapes.new()
-		Remains.quadruped(s,model,look)
-		s.flush()
+		model.build(look)
 	elif body_kind=="statue":
 		# 神像 (an NPC that is a statue: 晚月庄's 区冥, its 火神凤凰): the figure in one stone or
 		# gilt (`stone`), never stirring, on a plinth (`plinth` high, `base`), wings spread
@@ -1841,6 +1844,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 	var low: bool = crawler or look.get("animal",false)
 	if low:
 		model.set_meta("pounce",POUNCE*size)
+		# (As it is scaled itself: a tiger's size is inside it.)
+		model.set_meta("size",model.scale.x)
 	if body_kind != "statue":
 		_looks[body.character_id] = look
 	var label_height: float = (0.55*size+0.35 if crawler else 0.4+0.9*size) if low else 2.2+float(look.get("plinth",0.5) if body_kind=="statue" else 0.0)

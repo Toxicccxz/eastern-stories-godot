@@ -1323,7 +1323,7 @@ func _process(delta: float) -> void:
 		show_pose(stance)
 		_blink()
 		return
-	# A crowd uses the angle-based blows. With a second grip, solve those
+	# A special uses the angle-based blows. With a second grip, solve those
 	# same movements through the elbows as well, including a raised shield.
 	if _off_hand != null and stance > 0.0 and not has_meta("mounted"):
 		show_pose(stance)

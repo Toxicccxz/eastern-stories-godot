@@ -1,4 +1,4 @@
-extends Node3D
+extends VoxelBeast
 
 ## A small flying thing (a butterfly): a body hovering at head height and bobbing, wings
 ## beating. The 2D body still decides where it is; this only floats above that spot.
@@ -9,6 +9,9 @@ var hover: float = 1.1
 var clock: float = 0.0
 var walking: bool = false
 var swallowtail: bool = false
+## Where it is, and how it leans, of itself (an exchange has it elsewhere).
+var _hovers := Vector3.ZERO
+var _banks := Vector3.ZERO
 var proximity: float = 0.0
 var flowers := PackedVector3Array()
 var _search_at := Vector3.INF
@@ -28,7 +31,8 @@ func _ready() -> void:
 		# by the actor's index so they don't flap or settle in unison.
 		clock = get_parent().get_index() * 2.39996
 		_stroke = clock
-		_body.position.y = hover
+		_hovers.y = hover
+		_body.position = _hovers
 		_insect(s)
 	else:
 		s.box(_body,Vector3.ZERO,Vector3(0.05,0.05,0.2),body_color)
@@ -48,11 +52,35 @@ func _process(delta: float) -> void:
 	clock += delta
 	if swallowtail:
 		_flutter(delta)
+	else:
+		_hovers = Vector3(sin(clock*1.3)*0.15,hover+sin(clock*2.4)*0.18,cos(clock*1.1)*0.1)
+		_body.position = _hovers
+		var beat: float = sin(clock*19.0)*0.9
+		_wings[0].rotation.z = beat
+		_wings[1].rotation.z = -beat
+	if fight != null:
+		_take_pose()
+
+
+## In an exchange it goes straight at the other instead of bobbing about.
+func _take_pose() -> void:
+	if fight == null:
 		return
-	_body.position = Vector3(sin(clock*1.3)*0.15,hover+sin(clock*2.4)*0.18,cos(clock*1.1)*0.1)
-	var beat: float = sin(clock*19.0)*0.9
-	_wings[0].rotation.z = beat
-	_wings[1].rotation.z = -beat
+	_body.position = _hovers.lerp(Vector3(0,hover,0.12*fight.head),fight.still)
+	_body.rotation = _banks.lerp(Vector3(fight.nod,0,0),fight.still)
+
+
+func part_at(part: StringName) -> Vector3:
+	return _body.global_transform*(Vector3(0,0,0.12) if part in [&"jaws",&"paw",&"hoof"] else Vector3.ZERO)
+
+
+## It flies: as high as it likes, and down to the grass.
+func leaps() -> float:
+	return 2.0
+
+
+func drops() -> float:
+	return maxf(0.0,(hover-0.35)*size())
 
 
 func _insect(s: Shapes) -> void:
@@ -118,8 +146,10 @@ func _flutter(delta: float) -> void:
 	var fold := lerpf(0.17 + 0.91 * sin(_stroke), 0.86 + 0.27 * sin(clock * 3.8), _feeding)
 	_wings[0].rotation.z = -fold
 	_wings[1].rotation.z = fold
-	_body.position = _body.position.lerp(drift.lerp(perch, _feeding), 1.0 - exp(-13.0 * delta))
-	_body.rotation = Vector3(0.32 * _feeding, 0.5 * sin(clock * 1.8), 0.21 * sin(clock * 2.5) * (1.0 - _feeding))
+	_hovers = _hovers.lerp(drift.lerp(perch, _feeding), 1.0 - exp(-13.0 * delta))
+	_banks = Vector3(0.32 * _feeding, 0.5 * sin(clock * 1.8), 0.21 * sin(clock * 2.5) * (1.0 - _feeding))
+	_body.position = _hovers
+	_body.rotation = _banks
 
 
 func pick_distance(camera: Camera3D, at: Vector2) -> float:

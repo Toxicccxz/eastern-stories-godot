@@ -57,11 +57,12 @@ extends Node
 ## light in that colour, and each that lands leaves the school's figure round the one struck
 ## (BattleSchoolMotifs).
 
-## 打斗动作 (DECISIONS「打斗动作」): two alone against each other, each a person on foot with whatever they
-## fight with (fight_poses.json `arms`; bare hands too), fight with bent elbows and knees: they stand on
-## that weapon's own guard, and an ordinary blow is one exchange of both on one clock (BattleDuelTake),
-## from which everything it leaves in the scene comes. Their specials and arts still go by the older
-## motions, over the new guard. Every other fight is as it was.
+## 打斗动作 (DECISIONS「打斗动作」): people on foot, whatever they fight with (fight_poses.json `arms`; bare
+## hands too), stand on that weapon's own guard with bent elbows and knees, and an ordinary blow between two of
+## them, or a beast and anyone, is one exchange of both on one clock (BattleDuelTake), from which everything it
+## leaves in the scene comes. Each pair has its own: in a crowd they go on side by side (holding_lines()), the
+## player's whole, those between others short. Specials and arts still go by the older motions, over the new
+## guard; so does one on a horse.
 ## The sounds of a blow are heard as it lands (at_landing()), in every fight.
 
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
@@ -203,20 +204,22 @@ var played: Array[Array] = []
 var zoom_moves: int = 0
 
 
-## 打斗动作: whether the fight is two such fighters' now; the exchange on, one winding up a 重 alone,
-## and what waits for the blades to meet.
+## 打斗动作: whether the fight is two people's alone now, both such as the exchanges know.
 var _duel: bool = false
 ## How much nearer to the other each stands than its place in the formation (_nearer()).
 var _near: Dictionary[StringName, Vector3] = {}
-var _take: BattleDuelTake
-var _solo: BattleDuelTake.Part
+## The exchanges on now, oldest first; those winding up a 重 alone.
+var _takes: Array[BattleDuelTake] = []
+var _solos: Dictionary[StringName, BattleDuelTake.Part] = {}
+## The exchange whose meeting is being told now.
+var _meeting: BattleDuelTake
+## In a crowd one struck may strike back this long after the two came apart.
+const ANSWERS_AFTER: float = 0.05
 ## What waits for a blow to land: [which blow (_told), what to call].
 var _on_landing: Array[Array] = []
-## How long the blow told last takes to land (0: it has, or it was none), which one it is, and which
-## the exchange on now is.
-var _lands_in: float = 0.0
+## The blows told that have yet to land: which, and whom each is for. How many were told.
+var _due: Dictionary[int, StringName] = {}
 var _told: int = 0
-var _take_told: int = 0
 
 
 func _ready() -> void:
@@ -226,158 +229,240 @@ func _ready() -> void:
 
 ## (Off the map in the middle of an exchange: what it still had to do holds on to it.)
 func _exit_tree() -> void:
-	_lands_in = 0.0
+	_due.clear()
 	_on_landing.clear()
-	_drop_take()
+	_drop_all()
 
 
 func _process(delta: float) -> void:
 	delta *= _slow
-	if _solo != null and not _solo.gone:
-		_solo.at += delta
-		_solo.show(_solo.at, Vector3.INF)
-		if _solo.over():
-			var wound: BattleDuelTake.Part = _solo
-			_solo = null
-			if not _duel:
-				_on_guard(wound.person)
-	if _take != null:
-		var take: BattleDuelTake = _take
+	for id: StringName in _solos.keys():
+		var solo: BattleDuelTake.Part = _solos[id]
+		solo.at += delta
+		solo.show(solo.at, Vector3.INF)
+		if solo.over():
+			# (Held as it is until its blow is told.)
+			_solos.erase(id)
+	for take: BattleDuelTake in _takes.duplicate():
+		if take.you.waits and take.me.at + delta >= take.joins and take.you.here():
+			_stop(take.you.id)
+			_still(take.you.id)
+			take.join()
+			view.led[take.you.id] = true
 		take.advance(delta)
 		for part: BattleDuelTake.Part in [take.me, take.you]:
 			if not part.gone and part.over():
 				_part_done(part)
-		if _take == take and take.over():
-			_take = null
-	if _take == null and _solo == null:
+		if take.over():
+			_takes.erase(take)
+	if _takes.is_empty() and _solos.is_empty():
 		set_process(false)
 
 
 ## `part` has come to its end: its figure stands on guard again, and eases home if it was asked to.
 func _part_done(part: BattleDuelTake.Part) -> void:
-	part.gone = true
-	if is_instance_valid(part.person):
-		part.person.poised = false
-		part.person.aim = Vector3.INF
-		_on_guard(part.person)
+	part.let_go()
+	_on_guard(part.figure)
+	_unlead(part.id)
 	_done(part.id)
 
 
-## `person` to the guard this fight is fought from: its weapon's own, or (no longer two alone) the older one.
-## (It may be gone from the map by then.)
+## `figure` to the guard this fight is fought from: its weapon's own, or (one the exchanges do not know) the older
+## one. (It may be gone from the map by then; a beast stands as it always does.)
 func _on_guard(figure: Variant) -> void:
-	if not is_instance_valid(figure):
+	if not is_instance_valid(figure) or not figure is Person:
 		return
 	var person: Person = figure
 	var seconds: float = _seconds(_feel().scene_return_seconds)
-	if _duel:
+	if _exchanges(person):
 		person.hold_pose(BattleDuelTake.guard_of(person), seconds)
 	else:
 		person.leave_pose(seconds)
 
 
-## `id`'s part in the exchange (or its windup) stops where it is: something else moves it from here.
+## Whether `figure` fights by exchanges (with the feel off nobody does).
+func _exchanges(figure: Node3D) -> bool:
+	return BattleDuelTake.fights(figure) and _seconds(_feel().scene_step_seconds) > 0.0
+
+
+## `id`'s part in an exchange (or its windup) stops where it is: something else moves it from here.
 func _let_go(id: StringName) -> void:
-	for part: BattleDuelTake.Part in [_solo, _take.part_of(id) if _take != null else null]:
-		if part == null or part.id != id or part.gone:
-			continue
-		part.gone = true
-		if part == _solo:
-			_solo = null
-		if is_instance_valid(part.person):
-			part.person.poised = false
-			part.person.aim = Vector3.INF
-			_on_guard(part.person)
+	var parts: Array[BattleDuelTake.Part] = []
+	if _solos.has(id):
+		parts.append(_solos[id])
+		_solos.erase(id)
+	for take: BattleDuelTake in _takes:
+		var part: BattleDuelTake.Part = take.part_of(id)
+		if part != null and not part.gone and not part.waits:
+			parts.append(part)
+	for part: BattleDuelTake.Part in parts:
+		part.let_go()
+		_on_guard(part.figure)
+	for take: BattleDuelTake in _takes.duplicate():
+		# (Its own blow stopped before it landed: the other stands ready for nothing.)
+		if take.me.gone and (take.you.gone or take.you.waits or take.me.at < take.meets):
+			_drop(take)
+	var beast: VoxelBeast = _model(id) as VoxelBeast
+	if beast != null:
+		beast.leave_fight(0.2)
+	_unlead(id)
+
+
+## The view turns `id`'s figure again.
+func _unlead(id: StringName) -> void:
+	if view != null and is_instance_valid(view):
+		view.led.erase(id)
 
 
 ## Whether `id`'s figure is in an exchange, or winding up for one, now.
 func _in_take(id: StringName) -> bool:
-	if _solo != null and _solo.id == id:
+	if _solos.has(id):
 		return true
-	var part: BattleDuelTake.Part = _take.part_of(id) if _take != null else null
-	return part != null and not part.over()
+	for take: BattleDuelTake in _takes:
+		var part: BattleDuelTake.Part = take.part_of(id)
+		if part != null and not part.over() and not part.waits:
+			return true
+	return false
 
 
-## Whether the fight is told by exchanges now (two alone, each with a weapon the motions know).
-func dueling() -> bool:
-	return _duel
+## Whether more than two are in the fight (blows of different ones are told at once).
+func crowded() -> bool:
+	return not _duel
 
 
-## Whether the next line has to wait for the exchange on now: a blow until both have shown what came
-## of it, what a 重 left behind until the two come apart.
-func holding_lines(next: BattleNarrationLine) -> bool:
-	return _take != null and _take.me.at < (_take.free_at if next.has_blow else _take.parts_at)
+## Whether an exchange is on now.
+func exchanging() -> bool:
+	return not _takes.is_empty()
 
 
-## Whether what `line` tells of (失衡, 露空) is seen now: its blow is the exchange on, and the two have
+## Whether the next line has to wait for an exchange on now. Two alone: a blow until both have shown what came of
+## the last, what a 重 left behind until the two come apart. In a crowd only for those it is about: its striker's
+## own last blow is over, and by the time it lands the one struck at has met what came before. `mine`: as
+## play_line() has it.
+func holding_lines(next: BattleNarrationLine, mine: bool = true) -> bool:
+	if _takes.is_empty():
+		return false
+	var lead: float = 0.0 if _duel or not next.has_blow else maxf(0.0, _lands_in(next, mine) - BattleDuelTake.READY*_scale())
+	for take: BattleDuelTake in _takes:
+		if take.me.at < _held_until(take, next, lead):
+			return true
+	return false
+
+
+## How long the blow of `next` will take to land (0: it is no exchange).
+func _lands_in(next: BattleNarrationLine, mine: bool) -> float:
+	var me: Node3D = _model(next.actor_id)
+	var you: Node3D = _model(next.target_id)
+	if next.in_special or me == null or you == null or not _exchanges(me) or not _exchanges(you):
+		return 0.0
+	var way: Vector3 = _between(next.actor_id, me, next.target_id, you)
+	return BattleDuelTake.lands_in(me, template_of(next.tag), next.way, not mine, _wound_up.has(next.actor_id), BattleDuelTake.run_for(me.position - _stand(next.actor_id), way.normalized(), way.length()), _scale())
+
+
+## The show's pace against the one the exchanges are written for.
+func _scale() -> float:
+	return _seconds(_feel().scene_step_seconds)/BattleDuelTake.STEP_SECONDS
+
+
+## From where `id` stands to where `other` does (each may be on its way back from a blow), along the ground.
+func _between(id: StringName, me: Node3D, other: StringName, you: Node3D) -> Vector3:
+	var way: Vector3 = (you.global_position - you.position + _stand(other)) - (me.global_position - me.position + _stand(id))
+	return Vector3(way.x, 0.0, way.z)
+
+
+func _held_until(take: BattleDuelTake, next: BattleNarrationLine, lead: float) -> float:
+	if _duel:
+		return take.free_at if next.has_blow else take.parts_at
+	if next.cue == BattleNarrationLine.CUE_STAGGER or next.cue == BattleNarrationLine.CUE_EXPOSED:
+		return take.parts_at if take.heavy and take.part_of(next.actor_id) != null else 0.0
+	if not next.has_blow and not next.is_special and next.art.is_empty():
+		return 0.0
+	if take.me.id == next.actor_id:
+		return take.free_at
+	if take.you.id == next.actor_id:
+		return take.parts_at + ANSWERS_AFTER
+	# (A spell has its aim, not a blow's target.)
+	return take.parts_at - lead if take.part_of(next.target_id if next.has_blow else next.art_target) != null else 0.0
+
+
+## Whether what `line` tells of (失衡, 露空) is seen now: its blow's exchange is still on, and the two have
 ## come apart.
 func aftermath_due(line: BattleNarrationLine) -> bool:
-	if _take == null or not _take.heavy or _take.me.at < _take.parts_at:
-		return false
-	match line.cue:
-		BattleNarrationLine.CUE_EXPOSED:
-			return line.actor_id == _take.me.id
-		BattleNarrationLine.CUE_STAGGER:
-			return line.actor_id == _take.you.id
+	for take: BattleDuelTake in _takes:
+		if not take.heavy or take.me.at < take.parts_at:
+			continue
+		if line.cue == BattleNarrationLine.CUE_EXPOSED and line.actor_id == take.me.id:
+			return true
+		if line.cue == BattleNarrationLine.CUE_STAGGER and line.actor_id == take.you.id:
+			return true
 	return false
 
 
 ## `then` as the blow told last lands (at once when it has, or when nothing moves).
 func at_landing(then: Callable) -> void:
-	if on_its_way():
+	if _due.has(_told):
 		_on_landing.append([_told, then])
 	else:
 		then.call()
 
 
-## Whether the blow told last has yet to land.
+## Whether a blow told has yet to land.
 func on_its_way() -> bool:
-	return _lands_in > 0.0
+	return not _due.is_empty()
 
 
-## Whom the blow on its way is for (&"": none is).
-func landing_on() -> StringName:
-	return _blow_target if on_its_way() else &""
+## Whom the blows on their way are for.
+func landing_on() -> Array[StringName]:
+	return _due.values()
 
 
 ## The end is skipped: what still waits for its blow happens now.
 func land_now() -> void:
-	for told: int in range(_told + 1):
+	for told: int in _due.keys():
 		_landed(told)
 
 
 ## The blow `told` lands: what waited for it.
 func _landed(told: int) -> void:
-	if told == _told:
-		_lands_in = 0.0
+	_due.erase(told)
 	var due: Array[Array] = _on_landing.filter(func(waiting: Array) -> bool: return waiting[0] == told)
 	_on_landing = _on_landing.filter(func(waiting: Array) -> bool: return waiting[0] != told)
 	for waiting: Array in due:
 		(waiting[1] as Callable).call()
 
 
+## The exchange `id` is struck at in: the one whose meeting is being told, or the last one on.
+func _struck_in(id: StringName) -> BattleDuelTake:
+	if _meeting != null and _meeting.you.id == id:
+		return _meeting
+	for index: int in range(_takes.size() - 1, -1, -1):
+		if _takes[index].you.id == id and not _takes[index].you.over():
+			return _takes[index]
+	return null
+
+
 ## Where the blow told last lands on `id`, for what is drawn over it (its chest when no exchange is on).
 func blow_point(id: StringName) -> Vector3:
-	return _take.meeting if crossed(id) and _take.meeting.is_finite() else contact_point(id)
+	var take: BattleDuelTake = _struck_in(id)
+	return take.meeting if take != null and take.meeting.is_finite() else contact_point(id)
 
 
-## Whether `id` is the one struck at in the exchange on now.
+## Whether `id` is the one struck at in an exchange on now.
 func crossed(id: StringName) -> bool:
-	return _take != null and _take.you.id == id and not _take.you.over()
+	return _struck_in(id) != null
 
 
 ## `line`'s blow as one take of both; how long until it lands. The effects are the show's own, each
 ## called at its moment of the one clock.
-func _play_take(line: BattleNarrationLine, me: Person, you: Person, direction: Vector3, apart: float, template: StringName, stop: float, fatal: bool) -> float:
-	var feel: FeelDefinition = _feel()
-	var scale: float = _seconds(feel.scene_step_seconds)/BattleDuelTake.STEP_SECONDS
+## (`brief`: one between others in a crowd: no gathering, no afterimage, no stop.)
+func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: Vector3, apart: float, template: StringName, stop: float, fatal: bool, brief: bool) -> float:
+	var scale: float = _scale()
 	var hit: bool = line.outcome == CombatAttackResult.Outcome.HIT
 	var heavy: bool = template == TEMPLATE_HEAVY
 	var home: Vector3 = _stand(line.actor_id)
 	var theirs: Vector3 = _stand(line.target_id)
 	# From stand to stand: the one struck at may still be on its way back from its own blow.
-	var between: Vector3 = (you.global_position - you.position + theirs) - (me.global_position - me.position + home)
-	between.y = 0.0
+	var between: Vector3 = _between(line.actor_id, me, line.target_id, you)
 	if between.length() > 0.01:
 		apart = between.length()
 		direction = between / apart
@@ -386,37 +471,59 @@ func _play_take(line: BattleNarrationLine, me: Person, you: Person, direction: V
 		_knock[line.target_id] = knocked.limit_length(KNOCKBACK_CAP)
 	var wound: bool = _wound_up.get(line.actor_id, false)
 	_wound_up.erase(line.actor_id)
-	for id: StringName in [line.actor_id, line.target_id]:
+	# (In a crowd the one struck at may have an earlier blow to meet yet: it is in this one from then on.)
+	var busy: float = 0.0
+	if not _duel:
+		for earlier: BattleDuelTake in _takes:
+			if earlier.part_of(line.target_id) != null and earlier.part_of(line.actor_id) == null:
+				busy = maxf(busy, earlier.parts_at - earlier.me.at)
+	for id: StringName in [line.actor_id] if busy > 0.0 else [line.actor_id, line.target_id]:
 		_stop(id)
 		_still(id)
-	var take: BattleDuelTake = BattleDuelTake.of(me, you, home, theirs, _stand(line.target_id), direction, apart, template, line.way, line.outcome, wound, scale, stop)
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, home, theirs, _stand(line.target_id), direction, apart, template, line.way, line.outcome, wound, scale, stop, not _duel, brief, busy)
 	take.me.id = line.actor_id
 	take.you.id = line.target_id
-	_drop_take()
-	_take = take
-	_take_told = _told + 1
-	if heavy and not wound:
+	take.told = _told + 1
+	_takes.append(take)
+	for part: BattleDuelTake.Part in [take.me, take.you]:
+		if part.turned_by > 0.0 and not part.waits:
+			view.led[part.id] = true
+	if heavy and not wound and not brief:
 		_charge(me, take.sets_off, _colour_of(line.actor_id, CHARGE_MOTE))
 		_gather(line.actor_id, me, take.sets_off)
-	take.events.append([take.sets_off, _take_sets_off.bind(line, me, take, heavy)])
+	take.then(take.sets_off, _take_sets_off.bind(line, me, take, heavy))
 	if take.released >= 0.0:
-		take.events.append([take.released, _take_throws.bind(line, me, take, take.meeting)])
-	take.events.append([take.meets, _take_meets.bind(line, you, direction, take, stop, fatal)])
-	if line.outcome == CombatAttackResult.Outcome.PARRY and heavy:
-		take.events.append([take.parts_at, _take_parts.bind(me, you, direction, take)])
+		take.then(take.released, _take_throws.bind(line, me, take, take.meeting))
+	take.then(take.meets, _tell_meeting.bind(line, you, direction, take, stop, fatal))
+	if take.pressed:
+		take.then(take.parts_at, _take_parts.bind(me, you, direction, take))
 	if fatal:
 		_approach(line, true, take.meets)
 	set_process(true)
 	return take.meets
 
 
-## The exchange on now is over with. (What it still had to do holds on to it: let go of that too.)
-func _drop_take() -> void:
-	if _take == null:
-		return
-	_take.events.clear()
-	_take = null
-	_landed(_take_told)
+## `take` is over with. (What it still had to do holds on to it: let go of that too.)
+func _drop(take: BattleDuelTake, stands: bool = true) -> void:
+	take.events.clear()
+	_takes.erase(take)
+	for part: BattleDuelTake.Part in [take.me, take.you]:
+		# (One that waits is in another yet.)
+		if not part.gone and not part.waits:
+			part.let_go()
+			if stands:
+				_on_guard(part.figure)
+			_unlead(part.id)
+	_landed(take.told)
+
+
+func _drop_all() -> void:
+	for take: BattleDuelTake in _takes.duplicate():
+		_drop(take, false)
+	for solo: BattleDuelTake.Part in _solos.values():
+		solo.let_go()
+		_unlead(solo.id)
+	_solos.clear()
 
 
 ## `id`'s limbs out of the older motions, where they are (how it leans, the exchange straightens).
@@ -438,15 +545,16 @@ func _still(id: StringName) -> void:
 func _take_sets_off(line: BattleNarrationLine, striker: Variant, take: BattleDuelTake, heavy: bool) -> void:
 	if not is_instance_valid(striker):
 		return
-	var me: Person = striker
-	_ghost(me, Color(GHOST, 0.22), 0.7)
-	if not _effects.is_empty() and is_instance_valid(_effects.back()) and String(_effects.back().name).begins_with("Afterimage"):
+	var me: Node3D = striker
+	if not take.brief:
+		_ghost(me, Color(GHOST, 0.22), 0.7)
+	if not take.brief and not _effects.is_empty() and is_instance_valid(_effects.back()) and String(_effects.back().name).begins_with("Afterimage"):
 		# Not over the figure itself: seen once it has left the place.
 		var left_behind: Node3D = _effects.back()
 		left_behind.visible = false
-		take.events.push_front([take.sets_off + (take.meets - take.sets_off) * 0.4, _unveil.bind(left_behind)])
+		take.then(take.sets_off + (take.meets - take.sets_off) * 0.4, _unveil.bind(left_behind))
 	var fade: float = _seconds(_feel().afterimage_seconds)
-	var edge: Array = me.strike_edge()
+	var edge: Array = (me as Person).strike_edge() if me is Person else (me as VoxelBeast).strike_edge(take.with)
 	if edge.is_empty() or fade <= 0.0:
 		return
 	var trail := BattleSwingTrail.new()
@@ -487,21 +595,27 @@ func _take_throws(line: BattleNarrationLine, striker: Variant, take: BattleDuelT
 	_throw(line.actor_id, line.target_id, line.outcome, maxf(take.meets - take.released, 0.01), to)
 
 
+func _tell_meeting(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
+	_meeting = take
+	_take_meets(line, struck, direction, take, stop, fatal)
+	_meeting = null
+
+
 ## They meet: the light, the sparks, the sound, the word over it and the flash, all in the one frame.
 func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
 	var heavy: bool = template_of(line.tag) == TEMPLATE_HEAVY
 	var seconds: float = _seconds(_feel().impact_burst_seconds)
-	_landed(_take_told)
+	_landed(take.told)
 	if not is_instance_valid(struck):
 		return
-	var you: Person = struck
+	var you: Node3D = struck
 	match line.outcome:
 		CombatAttackResult.Outcome.HIT:
 			var colour: Color = FLASH_COUNTER if line.ring > 0 else FLASH_COUNTERED if line.ring < 0 else FLASH_HIT
 			_flash(you, Color(colour, colour.a * 0.5), _seconds(_feel().scene_flash_seconds) * 0.35)
 			_dust(you, 2.0 if heavy else 1.0)
 			_chips(line.target_id, direction, heavy)
-			_sparks(take.meeting, direction, 4, FLASH_HIT, 0.7)
+			_sparks(take, direction, 4, FLASH_HIT, 0.7)
 			if line.in_special:
 				_motif(line.target_id, line.actor_id, direction)
 			if stop > 0.0:
@@ -511,13 +625,13 @@ func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3,
 			_meeting_light(you, take.meeting, 0.6, seconds)
 		CombatAttackResult.Outcome.PARRY:
 			if take.rings:
-				_sparks(take.meeting, -direction, 14 if heavy else 7, SPARK, 1.25 if heavy else 0.9)
+				_sparks(take, -direction, 14 if heavy else 7, SPARK, 1.25 if heavy else 0.9)
 				_meeting_light(you, take.meeting, 1.3 if heavy else 0.7, take.freeze + seconds * 0.4)
 			else:
 				# A hand on a wrist, a lash round a haft: no steel, no sparks.
-				_sparks(take.meeting, -direction, 5 if heavy else 3, FLASH_HIT, 0.6)
+				_sparks(take, -direction, 5 if heavy else 3, FLASH_HIT, 0.6)
 				_meeting_light(you, take.meeting, 0.5 if heavy else 0.3, take.freeze + seconds * 0.4)
-			if heavy:
+			if heavy and not take.brief:
 				_dust(you, 1.4)
 				if BattlePace.hit_flash:
 					view.shake(0.05, take.freeze)
@@ -535,18 +649,18 @@ func _take_parts(striker: Variant, struck: Variant, direction: Vector3, take: Ba
 	if not take.rings:
 		BattleSounds.cue(BattleSounds.WHOOSH, 0.8, -6.0)
 		return
-	_sparks(take.meeting, -direction, 9, SPARK, 1.1)
+	_sparks(take, -direction, 9, SPARK, 1.1)
 	_meeting_light(struck as Node3D, take.meeting, 0.8, _seconds(_feel().impact_burst_seconds) * 0.4)
 	BattleSounds.cue(BattleSounds.CLANG, 1.35, -7.0)
 
 
 ## Whether a parry of `line`'s blow rings: not where a bare hand, a lash or a whisk is all one of the two
-## has. In a fight of more, every parry does (as 战斗特效 has it).
+## has. In a fight of more, one told by the older motions always does (as 战斗特效 has it).
 func rings(line: BattleNarrationLine) -> bool:
+	if not _takes.is_empty() and _takes.back().told == _told and _takes.back().me.id == line.actor_id:
+		return _takes.back().rings
 	if not _duel:
 		return true
-	if _take != null and _take_told == _told and _take.me.id == line.actor_id:
-		return _take.rings
 	for id: StringName in [line.actor_id, line.target_id]:
 		var person: Person = _model(id) as Person
 		if person != null and not BattleDuelTake.is_hard(person):
@@ -559,12 +673,13 @@ func _meeting_light(beside: Node3D, at: Vector3, power: float, seconds: float) -
 		_light("ImpactLight", beside.get_parent(), (beside.get_parent() as Node3D).to_local(at), Color("ffe2a0"), {"range": 3.2, "energy": 3.0 * power}, seconds)
 
 
-## `count` bits of hot metal off `at`, mostly the way `toward` and up.
-func _sparks(at: Vector3, toward: Vector3, count: int, colour: Color, speed: float) -> void:
+## `count` bits of hot metal off where `take`'s two meet, mostly the way `toward` and up.
+func _sparks(take: BattleDuelTake, toward: Vector3, count: int, colour: Color, speed: float) -> void:
 	var seconds: float = _seconds(_feel().scene_dust_seconds) * CHIP_FLIGHT
-	if seconds <= 0.0 or _take == null or not is_instance_valid(_take.you.person) or not at.is_finite():
+	var at: Vector3 = take.meeting
+	if seconds <= 0.0 or not take.you.here() or not at.is_finite():
 		return
-	var parent: Node3D = _take.you.person.get_parent() as Node3D
+	var parent: Node3D = take.you.figure.get_parent() as Node3D
 	var burst := Node3D.new()
 	burst.name = "Sparks"
 	parent.add_child(burst)
@@ -619,10 +734,12 @@ func begin(p_view: WorldVoxelView, camera_staged: bool = false) -> void:
 ## The fight is over (or the panel left it): everything back, the camera back.
 func end() -> void:
 	_duel = false
-	_lands_in = 0.0
+	_due.clear()
 	_on_landing.clear()
-	_drop_take()
-	_solo = null
+	# (Wound up for a 重 that is never told now.)
+	for id: StringName in _wound_up.keys():
+		_let_go(id)
+	_drop_all()
 	set_process(false)
 	for id: StringName in _tweens.keys():
 		_stop(id)
@@ -684,7 +801,7 @@ func end() -> void:
 		var model: Node3D = _model(id)
 		if model != null:
 			model.position = Vector3.ZERO
-			model.scale = Vector3.ONE
+			model.scale = Vector3.ONE * _tall(model)
 			model.rotation.x = 0.0
 			model.rotation.z = 0.0
 			_unflash(model)
@@ -706,6 +823,11 @@ func end() -> void:
 	if view != null and is_instance_valid(view) and not is_equal_approx(view.zoom(), view.rest_zoom) and not view.staged:
 		_zoom(view.rest_zoom)
 	view = null
+
+
+## How big `model`'s look has it (a beast; a person's size is in its limbs).
+static func _tall(model: Node3D) -> float:
+	return model.get_meta(&"size", 1.0)
 
 
 ## Where the fighters stand: `stances` is [id, target_id, close, weapon skill] each (the
@@ -753,7 +875,7 @@ func settle(stances: Array, keep_weapon_of: StringName = &"") -> void:
 				_ease_home(id, model, seconds)
 	for id: StringName in listed:
 		# (One wound up for its 重 stays so until the blow is told.)
-		if _model(id) is Person and not _in_take(id) and not _felled.has(id) and not (_duel and _wound_up.has(id)):
+		if _model(id) is Person and not _in_take(id) and not _felled.has(id) and not _wound_up.has(id):
 			_on_guard(_model(id) as Person)
 	for id: StringName in _guards.keys():
 		if not listed.has(id):
@@ -791,15 +913,13 @@ func _nearer(id: StringName, stances: Array) -> Vector3:
 ## 打斗动作: whether those still up of `stances` are two alone, each a person on foot with a weapon the
 ## new motions know (or bare hands); the last one up stands as it did.
 func _are_duelling(stances: Array) -> bool:
-	if _seconds(_feel().scene_step_seconds) <= 0.0:
-		return false
 	var up: int = 0
 	for stance: Array in stances:
 		if _felled.has(stance[0]):
 			continue
 		up += 1
 		var person: Person = _model(stance[0]) as Person
-		if person == null or person.has_meta("mounted") or not BattleDuelTake.knows(person.fights_with()):
+		if person == null or not _exchanges(person):
 			return false
 	return up == 2 or (up == 1 and _duel)
 
@@ -832,14 +952,16 @@ func windup(actor_id: StringName, words: String = "") -> void:
 	_wound_up[actor_id] = true
 	_charge(model, seconds, _colour_of(actor_id, CHARGE_MOTE))
 	_gather(actor_id, model, seconds)
-	if _duel and model is Person:
-		_solo = BattleDuelTake.wound(actor_id, model as Person, _stand(actor_id), model.basis.z, seconds, words)
+	if _exchanges(model):
+		_solos[actor_id] = BattleDuelTake.wound(actor_id, model, _stand(actor_id), model.basis.z.normalized(), seconds, words)
+		if _solos[actor_id].turned_by > 0.0:
+			view.led[actor_id] = true
 		set_process(true)
 		return
 	_raise(actor_id, model, TEMPLATE_HEAVY, seconds * 0.5)
 	var tween: Tween = _tween(actor_id)
 	tween.set_parallel(true)
-	tween.tween_property(model, "scale:y", CROUCH, seconds * 0.5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(model, "scale:y", CROUCH * _tall(model), seconds * 0.5).set_ease(Tween.EASE_OUT)
 	tween.tween_property(model, "rotation:x", LEAN * 0.5, seconds * 0.5).set_ease(Tween.EASE_OUT)
 
 
@@ -854,8 +976,8 @@ func _gather(id: StringName, model: Node3D, seconds: float) -> void:
 ## hit answers (flash, dust, recoil, or the dodge aside, or the parry's arc); `fatal`: the
 ## blow fells its target (the hit-stop, the camera's last move). A special's opening line is
 ## the attacker's windup with a gold flash; a beat won is a gold flash on the one who won
-## it, with a hop the first time in the fight.
-func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
+## it, with a hop the first time in the fight. `mine`: the player is in it (in a crowd the others' are short).
+func play_line(line: BattleNarrationLine, fatal: bool = false, mine: bool = true) -> void:
 	if view == null:
 		return
 	if line.is_special:
@@ -877,7 +999,6 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		return
 	if not line.has_blow:
 		return
-	_lands_in = 0.0
 	var me: Node3D = _model(line.actor_id)
 	if me == null:
 		return
@@ -889,6 +1010,10 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 	var stop: float = _seconds(_feel().hit_stop_seconds) if landed and (template == TEMPLATE_HEAVY or line.in_special or fatal) else 0.0
 	if template == TEMPLATE_HEAVY:
 		stop *= HEAVY_STOP
+	var taken: bool = not line.in_special and you != null and _exchanges(me) and _exchanges(you) and not _felled.has(line.target_id)
+	var brief: bool = taken and not mine and not _duel and not fatal
+	if brief:
+		stop = 0.0
 	played.append([line.actor_id, template, line.outcome, stop > 0.0])
 	if played.size() > 64:
 		played.pop_front()
@@ -904,15 +1029,16 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		# A second strike may start before the previous lunge has come home.
 		direction = Vector3(you.global_position.x - stand.x, 0.0, you.global_position.z - stand.z) / apart
 	var impact: float = 0.0
-	if _duel and not line.in_special and me is Person and you is Person:
-		impact = _play_take(line, me as Person, you as Person, direction, apart, template, stop, fatal)
+	if taken:
+		impact = _play_take(line, me, you, direction, apart, template, stop, fatal, brief)
 	else:
 		impact = _attack(line.actor_id, me, direction, template, stop, line.in_special, motion_of(line.weapon_skill, template), apart)
 		if you != null and not line.target_id.is_empty():
 			_defend(line.target_id, you, direction, line, impact, stop)
 	_told += 1
-	_lands_in = impact
-	if impact > 0.0 and (_take == null or _take_told != _told):
+	if impact > 0.0:
+		_due[_told] = line.target_id
+	if impact > 0.0 and not taken:
 		var arrives: Tween = _new_tween()
 		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
 		_contact_tweens.append(arrives)
@@ -988,7 +1114,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 	if step <= 0.0 and windup_seconds <= 0.0 and stop <= 0.0:
 		# The feel off: nothing moves.
 		model.position = home
-		model.scale = Vector3.ONE
+		model.scale = Vector3.ONE * _tall(model)
 		model.rotation.x = 0.0
 		return 0.0
 	var tween: Tween = _tween(id)
@@ -1014,19 +1140,19 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 				lead_in = windup_seconds
 				_charge(model, windup_seconds, _colour_of(id, CHARGE_MOTE))
 				_gather(id, model, windup_seconds)
-				_together(tween).tween_property(model, "scale:y", CROUCH, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
+				_together(tween).tween_property(model, "scale:y", CROUCH * _tall(model), windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 				tween.tween_property(model, "rotation:x", LEAN * 0.5, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 				tween.set_parallel(false)
 				tween.tween_interval(windup_seconds * 0.5)
 				impact += windup_seconds
 			if pounce > 0.0:
-				_together(tween).tween_property(model, "scale:y", 1.0, step * 1.3)
+				_together(tween).tween_property(model, "scale:y", _tall(model), step * 1.3)
 				landing = home + direction * _beast_reach(STEP_HEAVY, apart)
 				_leap(tween, model, landing, step * 1.3, pounce * HEAVY_POUNCE)
 			else:
 				_rush_ghosts(id, model, lead_in, step * 1.3)
 				_together(tween).tween_property(model, "position", home + direction * reach, step * 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				tween.tween_property(model, "scale:y", 1.0, step * 1.3)
+				tween.tween_property(model, "scale:y", _tall(model), step * 1.3)
 				tween.tween_property(model, "rotation:x", LEAN, step * 1.3)
 			tween.set_parallel(false)
 			impact += step * 1.3
@@ -1038,7 +1164,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 			impact = step * 0.6
 		TEMPLATE_GUARD:
 			reach = 0.0
-			_together(tween).tween_property(model, "scale:y", SINK, step).set_ease(Tween.EASE_OUT)
+			_together(tween).tween_property(model, "scale:y", SINK * _tall(model), step).set_ease(Tween.EASE_OUT)
 			tween.tween_property(model, "rotation:x", -LEAN * 0.4, step).set_ease(Tween.EASE_OUT)
 			tween.set_parallel(false)
 			tween.tween_interval(step)
@@ -1064,7 +1190,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 	if template == TEMPLATE_QUICK:
 		back *= 0.6 # 快 is back on guard at once.
 	_together(tween).tween_property(model, "position", home, back).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(model, "scale:y", 1.0, back)
+	tween.tween_property(model, "scale:y", _tall(model), back)
 	tween.tween_property(model, "rotation:x", 0.0, back)
 	tween.set_parallel(false)
 	tween.tween_callback(_done.bind(id))
@@ -1124,23 +1250,23 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 				tween.tween_interval(stop)
 			_together(tween).tween_property(model, "position", _stand(id), step).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 			tween.tween_property(model, "rotation:x", 0.0, back).set_ease(Tween.EASE_OUT)
-			tween.tween_property(model, "scale:y", 1.0, back)
+			tween.tween_property(model, "scale:y", _tall(model), back)
 			tween.set_parallel(false)
 		CombatAttackResult.Outcome.DODGE:
 			var home: Vector3 = _stand(id)
 			tween.tween_property(model, "position", home + side * DODGE_SIDE, step * 0.5).set_ease(Tween.EASE_OUT)
 			tween.tween_callback(_dust.bind(model))
 			_together(tween).tween_property(model, "position", home, back * 0.5).set_ease(Tween.EASE_IN_OUT)
-			tween.tween_property(model, "scale:y", 1.0, back * 0.5)
+			tween.tween_property(model, "scale:y", _tall(model), back * 0.5)
 			tween.tween_property(model, "rotation:x", 0.0, back * 0.5)
 			tween.set_parallel(false)
 		CombatAttackResult.Outcome.PARRY:
 			var home: Vector3 = _stand(id)
 			tween.tween_callback(_parry_arc.bind(model, -direction))
 			_together(tween).tween_property(model, "position", home + direction * PARRY_BACK, step * 0.5).set_ease(Tween.EASE_OUT)
-			tween.tween_property(model, "scale:y", SINK, step * 0.5)
+			tween.tween_property(model, "scale:y", SINK * _tall(model), step * 0.5)
 			_together(tween).tween_property(model, "position", home, back * 0.6).set_ease(Tween.EASE_IN_OUT)
-			tween.tween_property(model, "scale:y", 1.0, back * 0.6)
+			tween.tween_property(model, "scale:y", _tall(model), back * 0.6)
 			tween.tween_property(model, "rotation:x", 0.0, back * 0.6)
 			tween.set_parallel(false)
 	tween.tween_callback(_done.bind(id))
@@ -1150,6 +1276,8 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 ## and the ink. A beast's centre is much lower than a person's.
 func contact_point(id: StringName) -> Vector3:
 	var model: Node3D = _model(id)
+	if model is VoxelBeast and model.is_inside_tree():
+		return (model as VoxelBeast).part_at(&"breast")
 	if model != null and model.is_inside_tree():
 		return model.global_position + Vector3.UP * (0.55 if model.has_meta("pounce") else 1.0)
 	if is_instance_valid(view) and view.actors.has(id):
@@ -1182,7 +1310,7 @@ func _special_opening(actor_id: StringName, target_id: StringName) -> void:
 	var direction: Vector3 = _direction(model, _model(target_id))
 	var tween: Tween = _tween(actor_id)
 	tween.set_parallel(true)
-	tween.tween_property(model, "scale:y", CROUCH, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
+	tween.tween_property(model, "scale:y", CROUCH * _tall(model), windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 	tween.tween_property(model, "rotation:x", LEAN * 0.5, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 	tween.tween_property(model, "position", _stand(actor_id) - direction * 0.1, windup_seconds * 0.5)
 	tween.set_parallel(false)
@@ -1196,7 +1324,7 @@ func _earned(actor_id: StringName) -> void:
 	var flash_seconds: float = _seconds(_feel().scene_flash_seconds)
 	if model == null or flash_seconds <= 0.0:
 		return
-	_flash(model, Color(FLASH_EARNED, 0.3) if _duel else FLASH_EARNED, flash_seconds * 3.0)
+	_flash(model, Color(FLASH_EARNED, 0.3) if _exchanges(model) else FLASH_EARNED, flash_seconds * 3.0)
 	if _earned_shown or _running(actor_id):
 		return
 	_earned_shown = true
@@ -1433,17 +1561,17 @@ static func _direction(me: Node3D, you: Node3D) -> Vector3:
 
 func _ease_home(id: StringName, model: Node3D, seconds: float) -> void:
 	var home: Vector3 = _stand(id)
-	if model.position.is_equal_approx(home) and model.scale.is_equal_approx(Vector3.ONE) and is_zero_approx(model.rotation.x):
+	if model.position.is_equal_approx(home) and model.scale.is_equal_approx(Vector3.ONE * _tall(model)) and is_zero_approx(model.rotation.x):
 		return
 	if seconds <= 0.0:
 		model.position = home
-		model.scale = Vector3.ONE
+		model.scale = Vector3.ONE * _tall(model)
 		model.rotation.x = 0.0
 		return
 	var tween: Tween = _tween(id)
 	tween.set_parallel(true)
 	tween.tween_property(model, "position", home, seconds).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(model, "scale:y", 1.0, seconds)
+	tween.tween_property(model, "scale:y", _tall(model), seconds)
 	tween.tween_property(model, "rotation:x", 0.0, seconds)
 	tween.set_parallel(false)
 	tween.tween_callback(_done.bind(id))
@@ -1482,7 +1610,7 @@ func _done(id: StringName) -> void:
 ## Whether a blow is still playing in the scene: a figure in its swing or its answer, the camera
 ## in for a blow or a special (战斗观感 B: the panel stays out of the way until it is over).
 func blows_playing() -> bool:
-	if punched() or _pushed or (_take != null and _take.me.at < _take.free_at):
+	if punched() or _pushed or _takes.any(func(take: BattleDuelTake) -> bool: return take.me.at < take.free_at):
 		return true
 	for tween: Tween in _tweens.values():
 		if tween != null and tween.is_valid() and tween.is_running():
@@ -1590,7 +1718,7 @@ func _dust(model: Node3D, amount: float = 1.0) -> void:
 func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void:
 	if seconds <= 0.0 or not is_instance_valid(model) or model.get_parent() == null:
 		return
-	_flash(model, Color(FLASH_CHARGE, 0.12) if _duel else FLASH_CHARGE, seconds)
+	_flash(model, Color(FLASH_CHARGE, 0.12) if _exchanges(model) else FLASH_CHARGE, seconds)
 	var gather := Node3D.new()
 	gather.name = "Charge"
 	gather.position = model.position
@@ -1620,8 +1748,8 @@ func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void
 	tween.chain().tween_callback(_drop_effect.bind(gather))
 
 
-## A crowd has no duel solving the meeting. Follow the visible guard
-## for the arc and the ink, just as the duel follows it for the sparks.
+## A blow told outside an exchange (one on horseback) has nothing solving the meeting. Follow
+## the visible guard for the arc and the ink, just as an exchange follows it for the sparks.
 static func _guard_point(model: Node3D, fallback: Vector3) -> Vector3:
 	var person := model as Person
 	if person != null and person.is_inside_tree() and person.off_guard() != &"":
@@ -2018,6 +2146,8 @@ func _chips(id: StringName, direction: Vector3, heavy: bool) -> void:
 	var burst := Node3D.new()
 	burst.name = "Chips"
 	burst.position = model.position + Vector3.UP * (1.0 if model is Person else 0.45)
+	if model is VoxelBeast:
+		burst.position = (model.get_parent() as Node3D).to_local(contact_point(id))
 	model.get_parent().add_child(burst)
 	_effects.append(burst)
 	var shades: Array[Color] = []
