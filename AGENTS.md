@@ -163,14 +163,41 @@ as richly as 饮风客栈's upper floor.** Long-term rules:
     a shop: counter, goods, stock), plus lived-in detail (slippers, teapots, books, jars).
   - Repeated rooms differ (theme, furniture, colours); each region keeps its palette and
     materials ([美术规划](docs/design/美术规划.md)).
-  - Light for day and night (windows, lamps, lanterns); outdoor maps get flora and ground detail.
+  - Light for the times and weather the map actually has. Outdoors, add flora and ground detail.
   - Doors, exits, spawn points and NPC reach stay clear; added furniture is blocked in the layout
     and the walk-through tests still pass.
-  - **Old and lived-in, never modern-tidy** (owner, 2026-10-26, the house style for every map):
-    each region recognisable by its own colours and plants; paving in rows of uneven, worn,
-    cracked stones (`slabs`); no ruled line where two ground kinds meet (`_fray_seams`); rooms
-    worn, cluttered and used for their purpose (`room_life.json`); warm, saturated and layered,
-    never a flat grey. Details: [美术规划](docs/design/美术规划.md) §2 items 6–7.
+  - **Old and lived-in** (owner, 2026-10-26). Preserve regional colours and plants. Build new
+    paving in uneven, staggered rows (`slabs`) with wear suited to its upkeep. Blend ground
+    edges (`_fray_seams`). Furnish rooms for their use and care (`room_life.json`). See
+    [美术规划](docs/design/美术规划.md) §2 items 6–7.
+* **Five map styles** (required for every new or revised map). Follow
+  [地图的五种风格](docs/design/美术规划.md#地图的五种风格). Read the room text, identify what
+  makes the place recognisable and compare a finished map with similar use and upkeep. Set
+  one `finish.style` and its `wear` in the map's voxel JSON. Keep approved assignments when
+  revising maps. Use existing physical zones for exceptions and blend across thresholds.
+  - **清爽 `clear`** for maintained halls, gardens and retreats (太和殿, 晚月庄, 山烟寺正殿).
+    Keep white stone, lacquer and gold distinct. Minimal dirt, no added paper grain or grey veil.
+  - **烟灰 `ash`** for shadowed places. Keep cool layers, readable paths, people and clues.
+    Choose the lightest treatment that fits. **轻烟灰** (冰下封坛) preserves distinctive light
+    and colour. **中烟灰** (姑射山半山洞) softens saturation and glare while keeping depth.
+    **重烟灰** (淳于堡地牢) deepens shadows and shows age and damp along the base of walls.
+    All three use `ash`. Tune `ink_strength`, `haze_scale`, `wear` and reflections separately.
+    Reduce extra haze where fog already exists.
+  - **暖旧 `warm`** for inns, shops and homes. Wear at counters, dust under tables, warmth
+    near lamps and stoves. Keep wood grain and cloth visible.
+  - **粗粝 `rough`** for camps, stockades and quarries. Place dust, soot and mud where work
+    leaves them. Guard barracks are better kept than bandit camps.
+  - **田园 `rural`** for villages and fields. Separate yellow-green leaves, cool shade, warm
+    soil and water. Let occupied windows stand out at night.
+* **Finish and review.** Preserve textures, paving patterns, geometry, furnishings and regional
+  hues. Tame glare per material first, then add local signs of use and only as much atmosphere
+  as needed. A screen filter alone is insufficient. Accent light needs a source. Check for
+  stray beams on props or cut walls. Respect time and weather locks, local fog and special light.
+  Keep sheltered ground dry and damp soil matte. Subdue reflections on water and wet paving.
+  In Godot compare day and night with the reference, using only time and weather states the
+  map supports. For revisions match the original camera and conditions. Check rain and drying
+  where applicable, roof cuts, both camera angles and zone crossings. Give
+  the style, ash weight where applicable and any local exceptions in the PR.
 * **Assets.** Today all forms are code-built boxes; `game/assets/textures/atlas/` is baked from them.
   Imported art goes under `game/assets/<kind>/`
   (`models/`, `textures/`, `audio/`, `fonts/`), named by what it is, with its source in
