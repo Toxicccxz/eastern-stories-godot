@@ -297,9 +297,25 @@ func _check_vat_flight(view: WorldVoxelView) -> void:
 func _check_bridge_court(view: WorldVoxelView) -> void:
 	const Nest = preload("res://presentation/voxel/props/voxel_nest_flight.gd")
 	var geometry := view.geometry
+	var bridges := view.map.physical_zone(&"imperial.bridges").global_rect()
+	for edge: float in [bridges.position.y, bridges.end.y]:
+		var seam := Vector2(bridges.get_center().x, edge) / VoxelMapGeometry.UNIT
+		var joined := false
+		for yard: Rect2 in geometry.open_air:
+			if yard.has_point(seam - Vector2.DOWN) and yard.has_point(seam + Vector2.DOWN):
+				joined = true
+		_check(joined, "rain crosses the open passage at the end of the bridges")
 	var nest := geometry.find_child("SwallowNest",true,false) as Nest
-	_check(nest!=null and geometry.find_children("CurrentSurface","MeshInstance3D",true,false).size()==6,
+	var spans := geometry.find_children("CurrentSurface","MeshInstance3D",true,false)
+	_check(nest!=null and spans.size()==6,
 		"the swallow has a home above the gate and six stretches of running water")
+	var shine := float(view.layout.get("finish", {}).get("water_shine", 1.0))
+	_check(shine > 0.0 and shine < 1.0, "the bridge court keeps a subdued glint on the canal")
+	for span: MeshInstance3D in spans:
+		var sheet := span.material_override as ShaderMaterial
+		var glint: Variant = sheet.get_shader_parameter("water_shine") if sheet != null else null
+		_check(glint is float and is_equal_approx(glint, shine) and float(sheet.get_shader_parameter("rate")) > 0.0,
+			"each stretch follows the map's shine and keeps flowing")
 	if nest==null:
 		return
 	var air := geometry.ambience

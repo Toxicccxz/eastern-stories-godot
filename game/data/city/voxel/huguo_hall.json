@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "warm", "wear": 0.291, "wet_shine": 0.232, "open_air": ["city.huguo"], "dust": {"sources": ["altar_table"], "color": "524737", "amount": 0.155, "planks": true}, "local": {"zones": ["city.dadian"], "wear": 0.16}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -28,15 +29,16 @@
     "petal_drifts": {"colors": ["ece3b5", "d8cb84", "fff5cb", "d8d58e"], "runs": [[-331, 46, -237, 97, 38, 41], [-246, 158, -181, 247, 60, 39], [-197, 189, -113, 161, 27, 21], [-320, 174, -312, 324, 36, 55]]}
   },
   "light": {
-    "ambient": ["c3b4a3", "9284a8"],
-    "ambient_energy": [0.48, 0.43],
-    "sun": ["ffda9a", "aab9eb"],
-    "sun_energy": [0.48, 0.23],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["cabba8", "9589a5"],
+    "ambient_energy": [0.484, 0.427],
+    "sun": ["ffdca1", "a7b8df"],
+    "sun_energy": [0.427, 0.214],
     "sun_angle": {"dawn": [-26, -32], "day": [-48, -39], "dusk": [-24, 66], "night": [-46, -57], "midnight": [-48, -62]},
     "window_glow": 0.7,
     "lamp_glow": 1.01,
     "areas": [
-      {"rect": [-416, -32, 400, 576], "ambient": ["a6bfca", "818abb"], "ambient_energy": [0.7, 0.6], "sun": ["ffebc7", "99c6f2"], "sun_energy": [1.39, 0.53]}
+      {"rect": [-416, -32, 400, 576], "fade": 84, "ambient": ["b3c1c3", "888cb4"], "ambient_energy": [0.617, 0.563], "sun": ["ffe8c0", "9bc2e8"], "sun_energy": [1.077, 0.411]}
     ],
     "carried": {"color": "ffd6a1", "range": 4.7, "attenuation": 1.3, "day": 0.07, "night": 0.53}
   },
@@ -78,7 +80,7 @@
     {"kind": "leaf_drift", "at": [-329, 290], "rotation": 16, "size": [58, 93], "colors": ["a49247", "737836", "8c9840", "716438"]},
     {"kind": "window", "at": [-162, -528], "size": [96, 16], "paper_lattice": true, "wall_mounted": true},
     {"kind": "window", "at": [145, -528], "size": [98, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [143, -474], "size": [76, 101], "height": 3.54, "rotation": 23, "soft": true, "rays": 4, "floor_patch": false, "light": "ffe6b5", "color": "ffd98e", "range": 7.32, "day": 1.28, "night": 0.17, "haze": [0.049, 0.007]},
+    {"kind": "light_shaft", "at": [143, -474], "size": [76, 101], "height": 3.54, "rotation": 23, "soft": true, "rays": 4, "floor_patch": false, "light": "ffe6b5", "color": "ffd98e", "range": 7.32, "day": 1.28, "night": 0.17, "haze": [0.008, 0]},
     {"kind": "glow", "at": [-5, -431], "color": "ffc575", "day": 0.58, "night": 1.31, "range": 4.92, "height": 2.41, "flicker": 0.036},
     {"kind": "hanging_lantern", "at": [-196, -414], "height": 3.44, "ribbed": 1.09, "flicker": 0.05, "paper": "bd4124", "glow": "ffb55f"},
     {"kind": "hanging_lantern", "at": [176, -414], "height": 3.44, "ribbed": 1.09, "flicker": 0.046, "paper": "bb3923", "glow": "ffb55f"},

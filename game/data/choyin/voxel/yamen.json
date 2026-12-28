@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.081, "wet_shine": 0.215, "open_air": ["choyin.yamen_yard"], "water_shine": 0.32},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -68,17 +69,18 @@
     {"rect": [-32, -16, 544, 320], "style": "plaster", "wall": "e5cfa8", "tile_roof": "scroll", "tiles": ["405953", "52655a", "688170", "807a58"]}
   ],
   "light": {
-    "ambient": ["a4bac4", "81a7c3"],
-    "ambient_energy": [0.73, 0.57],
-    "sun": {"dawn": "ffd394", "day": "ffefc9", "dusk": "ffa46a", "night": "91c5ef", "midnight": "8fa8cd"},
-    "sun_energy": [1.08, 0.45],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["aec3cc", "85a4c0"],
+    "ambient_energy": [0.653, 0.499],
+    "sun": {"dawn": "ffd69a", "day": "ffefcc", "dusk": "ffab74", "night": "9bc6eb", "midnight": "9ab3d4"},
+    "sun_energy": [0.901, 0.357],
     "sun_angle": {"dawn": [-24, -61], "day": [-43, -52], "dusk": [-18, 49], "night": [-47, 66], "midnight": [-54, 71]},
-    "window_glow": 1.36,
-    "lamp_glow": 1.22,
+    "window_glow": 1.088,
+    "lamp_glow": 1.075,
     "carried": {"color": "ffe2ac", "range": 4.95, "day": 0.07, "night": 0.55},
     "areas": [
-      {"rect": [0, -32, 512, 320], "fade": 76, "ambient": ["d5c5aa", "95a4be"], "ambient_energy": [0.48, 0.39], "sun_energy": [0.54, 0.25]},
-      {"rect": [0, 320, 512, 703], "fade": 90, "ambient": ["b3b7bd", "87a1b8"], "ambient_energy": [0.53, 0.4], "sun_energy": [0.45, 0.22]}
+      {"rect": [0, -32, 512, 320], "fade": 76, "ambient": ["d0c8b6", "93a3bd"], "ambient_energy": [0.48, 0.402], "sun_energy": [0.497, 0.23]},
+      {"rect": [0, 320, 512, 703], "fade": 90, "ambient": ["b6bec4", "88a0b8"], "ambient_energy": [0.497, 0.413], "sun_energy": [0.414, 0.203]}
     ]
   },
   "water": {
@@ -142,10 +144,10 @@
     {"kind": "ferns", "at": [440, 1040], "size": [32, 24], "count": 3},
     {"kind": "stains", "at": [256, 928], "size": [120, 400], "count": 8, "colors": ["b2b4ae", "acaea8"], "note": "the path worn to the hall"},
     {"kind": "lantern_string", "at": [176, 720], "points": [[176, 720, 3], [336, 720, 3]], "silk": true, "lined": true, "spacing": 1.33, "paper": "cf442c", "sag": 0.23, "night": 2.1, "reach": 4.6},
-    {"kind": "light_shaft", "at": [36, 520], "size": [62, 94], "height": 2.84, "rotation": 90, "soft": true, "rays": 4, "day": 1.74, "night": 0.17, "range": 5.23, "color": "ffd397", "light": "ffd397", "haze": [0.053, 0.014], "floor_patch": false},
-    {"kind": "light_shaft", "at": [476, 520], "size": [62, 69], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffdfb1", "light": "ffdfb1", "haze": [0.021, 0.014], "floor_patch": false},
-    {"kind": "light_shaft", "at": [476, 160], "size": [62, 111], "height": 2.84, "rotation": -90, "soft": true, "rays": 5, "day": 1.55, "night": 0.17, "range": 5.23, "color": "ffeaac", "light": "ffeaac", "haze": [0.068, 0.014], "floor_patch": false},
-    {"kind": "light_shaft", "at": [476, 250], "size": [62, 78], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.19, "night": 0.17, "range": 5.23, "color": "fceabd", "light": "fceabd", "haze": [0.035, 0.014], "floor_patch": false},
+    {"kind": "light_shaft", "at": [36, 520], "size": [62, 94], "height": 2.84, "rotation": 90, "soft": true, "rays": 4, "day": 1.74, "night": 0.17, "range": 5.23, "color": "ffd397", "light": "ffd397", "haze": [0, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 520], "size": [62, 69], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.31, "night": 0.17, "range": 5.23, "color": "ffdfb1", "light": "ffdfb1", "haze": [0, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 160], "size": [62, 111], "height": 2.84, "rotation": -90, "soft": true, "rays": 5, "day": 1.55, "night": 0.17, "range": 5.23, "color": "ffeaac", "light": "ffeaac", "haze": [0, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [476, 250], "size": [62, 78], "height": 2.84, "rotation": -90, "soft": true, "rays": 3, "day": 1.19, "night": 0.17, "range": 5.23, "color": "fceabd", "light": "fceabd", "haze": [0, 0], "floor_patch": false},
     {"kind": "glow", "at": [256, 368], "size": [12, 12], "color": "ffd78a", "day": 0.6, "night": 1.37, "range": 3.86, "height": 2.32},
     {"kind": "leaf_drift", "at": [171, 950], "size": [51, 77], "colors": ["84702f", "97683e", "d1b34b", "6f8537"], "rotation": -24, "elevation": 0.056}
   ],

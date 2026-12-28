@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.036, "wet_shine": 0.242, "open_air": ["imperial.gate_court", "imperial.bridges", "imperial.taihe_gate"], "water_shine": 0.31},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -61,14 +62,14 @@
   "npc_reveal": 1.32,
   "player_reveal": 1.52,
   "light": {
-    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
-    "ambient_energy": {"dawn": 0.65, "day": 0.73, "dusk": 0.68, "night": 0.64, "midnight": 0.45},
-    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
-    "sun_energy": {"dawn": 1.28, "day": 1.39, "dusk": 1.12, "night": 0.55, "midnight": 0.33},
+    "ambient": {"dawn": "9ea4d3", "day": "adbfde", "dusk": "9898cc", "night": "758cbe", "midnight": "6d7fab"},
+    "ambient_energy": {"dawn": 0.572, "day": 0.642, "dusk": 0.598, "night": 0.539, "midnight": 0.379},
+    "sun": {"dawn": "ffc285", "day": "ffe6be", "dusk": "ffa16b", "night": "a1cff3", "midnight": "a1bbe3"},
+    "sun_energy": {"dawn": 1.009, "day": 1.096, "dusk": 0.883, "night": 0.402, "midnight": 0.241},
     "sun_angle": {"dawn": [-16, -81], "day": [-38, -37], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
     "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
-    "lamp_glow": 1.28,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 1.16, "threshold": 0.65, "bloom": 0.037}
+    "lamp_glow": 1.075,
+    "bloom": {"day": 0.218, "intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016}
   },
   "sunbreaks": {
     "rect": [-600, -1200, 600, 1200],
@@ -84,7 +85,7 @@
   "canopy_light": {
     "height": 11,
     "mist": "ffbb74",
-    "haze": 0.115,
+    "haze": 0,
     "openings": [[-225, 675, 108, 1.05], [172, 866, 95, 0.8], [262, 42, 138, 1.05], [-185, -186, 104, 1.26], [-213, -635, 165, 1.1], [151, -895, 141, 1.22]]
   }
 }

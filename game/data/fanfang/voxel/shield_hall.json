@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.677, "wet_shine": 0.142, "open_air": ["fanfang.shield_yard"], "dust": {"sources": ["brazier", "anvil"], "color": "392d26", "amount": 0.255}, "local": {"zones": ["fanfang.hall"], "wear": 0.177}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -24,15 +25,15 @@
   },
   "light": {
     "sun_angle": {"dawn": [-24, -42], "day": [-43, -42], "dusk": [-21, 66], "night": [-33, -39]},
-    "ambient": ["beb2ab", "8191af"],
-    "ambient_energy": [0.53, 0.43],
-    "sun": {"day": "ffe1a1", "dusk": "ff9b58", "night": "b4baea"},
-    "sun_energy": [0.51, 0.25],
-    "bloom": {"intensity": 0.75, "strength": 0.91, "threshold": 0.8, "bloom": 0.036},
+    "ambient": ["b8b2ae", "838ea5"],
+    "ambient_energy": [0.509, 0.42],
+    "sun": {"day": "f6d89f", "dusk": "fda05f", "night": "a7b3db"},
+    "sun_energy": [0.458, 0.235],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "carried": {"color": "ffca85", "range": 4.3, "day": 0.07, "night": 0.61},
     "areas": [
-      {"rect": [-208, -144, 752, 544], "fade": 89, "sky": ["a7b6bd", "0e2a34"], "ambient": ["9caaca", "758eb6"], "ambient_energy": [0.61, 0.5], "sun": {"dawn": "ffc595", "day": "ffe1ac", "dusk": "ff8b42", "night": "9cb5ed"}, "sun_energy": {"dawn": 0.72, "day": 1.02, "dusk": 0.86, "night": 0.5}},
-      {"rect": [-752, -16, -208, 400], "fade": 59, "ambient": ["a29499", "7b849f"], "ambient_energy": [0.58, 0.5], "sun_energy": [0.41, 0.21]}
+      {"rect": [-208, -144, 752, 544], "fade": 89, "sky": ["a7b6bd", "0e2a34"], "ambient": ["a2acc3", "7a8dad"], "ambient_energy": [0.572, 0.5], "sun": {"dawn": "fdc696", "day": "f9dba8", "dusk": "fd914b", "night": "9ab2e2"}, "sun_energy": {"dawn": 0.558, "day": 0.791, "dusk": 0.667, "night": 0.388}},
+      {"rect": [-752, -16, -208, 400], "fade": 59, "ambient": ["a69da0", "7e869d"], "ambient_energy": [0.544, 0.5], "sun_energy": [0.378, 0.193]}
     ]
   },
   "life": {
@@ -63,7 +64,7 @@
     {"kind": "notices", "at": [326, -527], "size": [40, 12], "wall_mounted": true, "note": "the wooden tablet with the guild's one rule, by the old shield (fanfang.hall.landmark.tablet)"},
     {"kind": "weapon_pegs", "at": [152, -527], "size": [48, 12], "wall_mounted": true, "note": "short swords hung on pegs"},
     {"kind": "window", "at": [449, -527], "size": [61, 16], "note": "A barred window above the rolled bedding."},
-    {"kind": "light_shaft", "at": [446, -515], "size": [67, 107], "rotation": -31, "soft": true, "rays": 4, "color": "ffce83", "light": "ffe5b7", "day": 1.32, "night": 0.05, "height": 2.78, "range": 4.9, "haze": [0.065, 0.008], "floor_patch": false},
+    {"kind": "light_shaft", "at": [446, -515], "size": [67, 107], "rotation": -31, "soft": true, "rays": 4, "color": "ffce83", "light": "ffe5b7", "day": 1.32, "night": 0.05, "height": 2.78, "range": 4.9, "haze": [0.01, 0], "floor_patch": false},
     {"kind": "wall_lamp", "at": [511, -400], "size": [16, 12], "rotation": -90, "wall_mounted": true},
     {"kind": "glow", "at": [492, -400], "color": "ffc078", "day": 0.1, "night": 0.6, "range": 5.0, "height": 1.8},
     {"kind": "stains", "at": [272, -540], "size": [400, 20], "count": 5, "colors": ["5a524a", "6a625a"], "note": "the wall smoked over the lamp"},
@@ -71,7 +72,7 @@
     {"kind": "stains", "at": [272, -200], "size": [140, 60], "count": 3, "colors": ["5e5a52", "66625a"], "note": "the flags worn inside the hut's door"},
     {"kind": "curtain", "at": [-233, 192], "size": [64, 16], "rotation": 90, "note": "native:fanfang/shield_workshop: 门上没有门板，只挂一块油布帘子"},
     {"kind": "window", "at": [-414, 16], "size": [98, 16], "note": "the window the long bench stands under (窗下一张长案子)"},
-    {"kind": "light_shaft", "at": [-419, 23], "size": [99, 99], "rotation": -12, "soft": true, "rays": 5, "color": "f3e7c5", "light": "e0edff", "day": 2.08, "night": 0.12, "height": 2.8, "range": 5.94, "haze": [0.089, 0.012], "floor_patch": false, "note": "The shield painter's one good light comes across the long bench."},
+    {"kind": "light_shaft", "at": [-419, 23], "size": [99, 99], "rotation": -12, "soft": true, "rays": 5, "color": "f3e7c5", "light": "e0edff", "day": 2.08, "night": 0.12, "height": 2.8, "range": 5.94, "haze": [0.012, 0], "floor_patch": false, "note": "The shield painter's one good light comes across the long bench."},
     {"kind": "tool_hooks", "at": [-508, 17], "size": [47, 12], "wall_mounted": true, "tools": "chisels"},
     {"kind": "wall_lamp", "at": [-720, 260], "size": [16, 12], "rotation": 90, "wall_mounted": true},
     {"kind": "glow", "at": [-700, 260], "color": "ffc078", "day": 0.1, "night": 0.6, "range": 5.0, "height": 1.8},

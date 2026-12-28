@@ -88,6 +88,12 @@ func _check_rain(tree: SceneTree) -> void:
 	check(not roofed._sheltered(Vector3(19.0, 6.0, 12.0)), "no camera given: only what is under the roof")
 	roofed.advance(fade * 2.0, 1.0, Vector3(8.0, 0.0, 5.0), Vector2.ZERO, Vector3(-0.53, -0.65, -0.53))
 	check(roofed._sheltered(Vector3(19.0, 6.0, 12.0)) and not roofed._sheltered(Vector3(-6.0, 6.0, -6.0)) and not roofed._sheltered(Vector3(30.0, 6.0, 30.0)), "seen over the roofed place: left out; behind it or away from it: falls")
+	rain.open_air = [Rect2(0, 0, 10, 10), Rect2(12, 0, 10, 10)]
+	var drop := Vector3(8, 6, 5)
+	rain.advance(0.0, 1.0, drop, Vector2.ZERO, Vector3(1, -1, 0))
+	check(rain._sheltered(drop), "a drop seen across a roof between two courts is hidden")
+	rain.advance(0.0, 1.0, drop, Vector2.ZERO, Vector3(-1, -1, 0))
+	check(not rain._sheltered(drop) and rain._sheltered(Vector3(11, 1, 5)), "the other way around the same drop is clear but the passage stays dry")
 	root.free()
 	await tree.process_frame
 
@@ -199,6 +205,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 		TestFeel.restore()
 		session.free()
 		return
+	_check_training_yard(map, view)
 	var id: StringName = map.doors_by_id.keys()[0]
 	var door: WorldDoor = map.doors_by_id[id]
 	var leaf: Node3D = view.shutters[id]
@@ -255,6 +262,38 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(not view.weather.visible, "feel off again: the rain is not drawn")
 	session.free()
 	await tree.process_frame
+
+
+func _check_training_yard(map: WorldMapController, view: WorldVoxelView) -> void:
+	view.set_cloud(0, true)
+	var court := VoxelMapGeometry.point(map.physical_zone(&"snow.school2").global_rect().get_center())
+	var hall := VoxelMapGeometry.point(map.physical_zone(&"snow.schoolhall").global_rect().get_center())
+	view.lighting.advance(0.0, court)
+	var sunny := view.lighting.sun.light_energy
+	view.set_cloud(SkyState.LEVELS - 1, true)
+	check(view.lighting.sun.light_energy < sunny, "cloud softens direct sunlight in the open yard")
+	view.lighting.advance(0.0, hall)
+	var indoors := view.lighting.sun.light_energy
+	view.set_cloud(0, true)
+	check(is_equal_approx(view.lighting.sun.light_energy, indoors), "under the roof only the window light follows the cloud")
+	view.lighting.advance(0.0, court)
+	view.set_cloud(SkyState.LEVELS - 1, true)
+	view._sync_weather(INF)
+	var wet := view.geometry.wet
+	if check(wet != null and is_equal_approx(view.weather.amount, 1.0) and is_equal_approx(wet.amount, 1.0), "rain reaches the 武馆 despite the adjoining rooms"):
+		var rect: Vector4 = wet.material.get_shader_parameter("paved_rect")
+		var mask := (wet.material.get_shader_parameter("paved") as Texture2D).get_image()
+		check(wet.streak_material.get_shader_parameter("has_yards") == true, "wet lamp streaks respect the roof too")
+		for zone: StringName in [&"snow.school2", &"snow.inneryard", &"snow.schoolhall", &"snow.nyard"]:
+			var centre := map.physical_zone(zone).global_rect().get_center()
+			var foot := VoxelMapGeometry.point(centre)
+			var cell := Vector2i((Vector2(foot.x, foot.z) - Vector2(rect.x, rect.y)) * 2.0)
+			var exposed := zone in [&"snow.school2", &"snow.inneryard"]
+			check((mask.get_pixelv(cell).g > 0.5) == exposed and view.weather._sheltered(foot) != exposed, "%s: the rain and ground agree through the doorway" % zone)
+			if zone == &"snow.school2":
+				check(is_zero_approx(mask.get_pixelv(cell).r), "wet sand darkens without mirroring the lamps")
+	view.set_cloud(-1, true)
+	view._sync_weather(INF)
 
 
 func check(condition: bool, message: String) -> bool:

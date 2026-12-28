@@ -71,7 +71,7 @@ func paved_share(kind: String, style: String) -> float:
 
 
 ## The paved map from the terrain's cells (centre px -> kind) and each cell's ground style.
-func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
+func lay(cells: Dictionary[Vector2i, String], style_at: Callable, yards: Array[Rect2] = []) -> void:
 	if cells.is_empty():
 		return
 	var low := Vector2i(1 << 30, 1 << 30)
@@ -80,14 +80,26 @@ func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
 		low = low.min(cell)
 		high = high.max(cell)
 	var size: Vector2i = (high - low) / 16 + Vector2i.ONE
-	var image: Image = Image.create_empty(size.x, size.y, false, Image.FORMAT_R8)
+	# R always describes the stone, even when dry. In a compound G
+	# separately marks where rain reaches that stone, soil or grass.
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_R8 if yards.is_empty() else Image.FORMAT_RG8)
 	for cell: Vector2i in cells:
 		var kind: String = cells[cell]
 		var style: Dictionary = style_at.call(cell, kind) if style_at.is_valid() else {}
 		var share := 0.0 if style.has("timber") else paved_share(kind, String(style.get("style", "")))
-		if share > 0.0:
+		# Packed sand and loose stones darken like soil. Only a paved court
+		# holds a pool or reflects a lamp after the rain.
+		if not yards.is_empty() and share < 1.0:
+			share = 0.0
+		var exposed := 0.0
+		for yard: Rect2 in yards:
+			if yard.has_point(Vector2(cell) / VoxelMapGeometry.UNIT):
+				exposed = 1.0
+				break
+		if share > 0.0 or exposed > 0.0:
 			var at: Vector2i = (cell - low) / 16
-			image.set_pixel(at.x, at.y, Color(share, 0.0, 0.0))
+			image.set_pixel(at.x, at.y, Color(share, exposed, 0.0))
+	_both("has_yards", not yards.is_empty())
 	_both("paved", ImageTexture.create_from_image(image))
 	# A texel's middle is its cell's middle: the map begins half a cell before the first.
 	var origin: Vector2 = (Vector2(low) - Vector2(8.0, 8.0)) / 32.0
@@ -167,7 +179,7 @@ func reflect_street(world: Node3D, street: Rect2) -> void:
 		material.set_shader_parameter("stone_rect", Vector4(centre.x, centre.y, patch.size.x * 0.5, patch.size.y * 0.5))
 	var film := ShaderMaterial.new()
 	film.shader = POOLS
-	for key: String in ["paved", "paved_rect", "wet_shine"]:
+	for key: String in ["paved", "paved_rect", "has_yards", "wet_shine"]:
 		film.set_shader_parameter(key, material.get_shader_parameter(key))
 	pools = MeshInstance3D.new()
 	pools.name = "PavingPools"

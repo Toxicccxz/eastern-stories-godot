@@ -509,7 +509,8 @@ func _build() -> void:
 	await geometry.breathe()
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world, occlusion, indoor, VoxelLighting.merge_profile(_region_light(indoor), layout.get("light", {})), layout.get("finish", {}))
-	if geometry.finish != null and layout["finish"]["style"] != "clear":
+	lighting.open_air = geometry.open_air
+	if geometry.finish != null and (layout["finish"]["style"] != "clear" or geometry.finish.local_style != 0):
 		_tone = VoxelSceneTone.new(geometry.finish, indoor and not layout.get("courtyard", false), float(layout["finish"].get("haze_scale", 1.0)))
 		add_child(_tone)
 	_sync_light(true)
@@ -1495,9 +1496,12 @@ func _sync_weather(delta: float) -> void:
 		weather = VoxelWeather.new()
 		weather.name = "Weather"
 		world.add_child(weather)
+		weather.open_air = geometry.open_air
 		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW, layout.get("dry", []))
 		_weather_fresh = true
-	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength, -camera.global_basis.z if camera != null else Vector3.ZERO)
+	var roofed := geometry.indoor and geometry.open_air.is_empty()
+	var falling := VoxelWeather.falls(_sky_level(), roofed, not weather.kind.is_empty())
+	weather.advance(INF if _weather_fresh else delta, falling, _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength, -camera.global_basis.z if camera != null else Vector3.ZERO)
 	if geometry.wet != null:
 		geometry.wet.advance(INF if _weather_fresh else delta, weather.amount, camera, lighting)
 	_weather_fresh = false

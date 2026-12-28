@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "rough", "wear": 0.633, "wet_shine": 0.164, "open_air": ["snow.school2", "snow.inneryard", "snow.innerhall"], "dust": {"sources": ["weapon_rack"], "color": "a1845a", "amount": 0.144}, "local": {"zones": ["snow.guestroom", "snow.nyard", "snow.schoolhall"], "wear": 0.133}},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -16,19 +17,19 @@
   "light": {
     "sun_angle": {"dawn": [-20, -61], "day": [-40, -50], "dusk": [-24, 65], "night": [-42, -55]},
     "sky": {"dawn": "ad7570", "day": "879fa0", "dusk": "aa5c4e"},
-    "sun": {"dawn": "ffd698", "day": "ffe8bc", "dusk": "ff9459", "night": "a3c3ff", "midnight": "7891cc"},
-    "sun_energy": [1.13, 0.54],
-    "ambient": ["aab3c9", "8295d1"],
-    "ambient_energy": [0.69, 0.69],
-    "window_glow": 1.37,
-    "lamp_glow": 1.28,
-    "bloom": {"intensity": 0.78, "strength": 0.88, "threshold": 0.75, "bloom": 0.044},
+    "sun": {"dawn": "fdd598", "day": "f6dcaf", "dusk": "fd9960", "night": "9eb9e7", "midnight": "859cc9"},
+    "sun_energy": [0.884, 0.371],
+    "ambient": ["adb3bf", "8391b9"],
+    "ambient_energy": [0.604, 0.535],
+    "window_glow": 1.088,
+    "lamp_glow": 1.075,
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "areas": [
-      {"rect": [-1520, -780, -938, -367], "ambient": ["9aafbd", "7181a6"], "ambient_energy": [0.56, 0.42], "sun": ["c8e5f4", "a4b5e8"], "sun_energy": [0.46, 0.23]},
-      {"rect": [-753, -284, 51, 252], "ambient": ["c6aba2", "94859f"], "ambient_energy": [0.49, 0.36], "sun_energy": [0.51, 0.22]},
-      {"rect": [189, -778, 740, -365], "ambient": ["bac4d7", "7185a9"], "sun_energy": [0.68, 0.27], "ambient_energy": [0.62, 0.47]},
-      {"rect": [184, 354, 756, 769], "ambient": ["d8b3b2", "9482a4"], "ambient_energy": [0.54, 0.37], "sun_energy": [0.73, 0.25]},
-      {"rect": [-1712, -346, -754, 336], "sun_energy": [0.97, 0.54], "ambient_energy": [0.63, 0.72]}
+      {"rect": [-1520, -780, -938, -367], "fade": 74, "ambient": ["a1b0ba", "7784a2"], "ambient_energy": [0.525, 0.433], "sun": ["d2dedb", "a0b2de"], "sun_energy": [0.424, 0.212]},
+      {"rect": [-753, -284, 51, 252], "fade": 84, "ambient": ["c0ada7", "90879d"], "ambient_energy": [0.49, 0.372], "sun_energy": [0.47, 0.203]},
+      {"rect": [189, -778, 740, -365], "fade": 74, "ambient": ["b7bfcc", "7787a4"], "sun_energy": [0.626, 0.249], "ambient_energy": [0.582, 0.47]},
+      {"rect": [184, 354, 756, 769], "fade": 75, "ambient": ["cdb3b2", "9085a1"], "ambient_energy": [0.507, 0.382], "sun_energy": [0.593, 0.203]},
+      {"rect": [-1712, -346, -754, 336], "fade": 84, "sun_energy": [0.788, 0.438], "ambient_energy": [0.591, 0.635]}
     ],
     "carried": {"color": "ffcf91", "range": 4.6, "day": 0.08, "night": 0.61}
   },

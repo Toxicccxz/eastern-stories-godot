@@ -89,3 +89,5 @@ func bind_contact(material: ShaderMaterial) -> void:
 func bind_floor(material: ShaderMaterial) -> void:
 	bind_contact(material)
 	_finish.apply(material, true)
+	if _finish.dust_on_planks and material.shader == VoxelGround.PLANKS:
+		material.set_shader_parameter("settled_dust", _finish.dust_colour)

@@ -14,6 +14,7 @@ var wear: float
 var local_wear: float
 var dust_sources: Array[String] = []
 var dust_colour := Color.TRANSPARENT
+var dust_on_planks: bool = false
 
 
 func _init(map: WorldMapController, config: Dictionary) -> void:
@@ -26,6 +27,7 @@ func _init(map: WorldMapController, config: Dictionary) -> void:
 		var dust: Dictionary = config["dust"]
 		dust_sources.assign(dust["sources"])
 		dust_colour = Color(Color(String(dust["color"])), float(dust["amount"]))
+		dust_on_planks = bool(dust.get("planks", false))
 	assert(style > 0 and local_style >= 0)
 	for id: String in district.get("zones", []):
 		var zone := map.physical_zone(StringName(id))

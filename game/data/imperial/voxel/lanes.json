@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.093, "wet_shine": 0.218, "open_air": ["imperial.lanes_south", "imperial.lanes_north", "imperial.yangxin_gate"]},
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
@@ -131,18 +132,18 @@
   "npc_reveal": 1.31,
   "player_reveal": 1.48,
   "light": {
-    "ambient": {"dawn": "9a9fd2", "day": "9eafe0", "dusk": "9492ca", "night": "637ec1", "midnight": "5569a1"},
-    "ambient_energy": {"dawn": 0.65, "day": 0.79, "dusk": 0.68, "night": 0.73, "midnight": 0.45},
-    "sun": {"dawn": "ffbd7d", "day": "ffdfaf", "dusk": "ff9960", "night": "96d4ff", "midnight": "96b2e4"},
-    "sun_energy": {"dawn": 1.28, "day": 1.53, "dusk": 1.12, "night": 0.5, "midnight": 0.33},
+    "ambient": {"dawn": "9ea4d3", "day": "adbede", "dusk": "9898cc", "night": "758bbe", "midnight": "6c7fab"},
+    "ambient_energy": {"dawn": 0.537, "day": 0.653, "dusk": 0.562, "night": 0.584, "midnight": 0.36},
+    "sun": {"dawn": "ffc285", "day": "ffe6be", "dusk": "ffa16b", "night": "a1cff3", "midnight": "a1bbe3"},
+    "sun_energy": {"dawn": 0.939, "day": 1.122, "dusk": 0.821, "night": 0.391, "midnight": 0.258},
     "sun_angle": {"dawn": [-16, -81], "day": [-49, -22], "dusk": [-16, 63], "night": [-48, -61], "midnight": [-57, -20]},
     "sky": {"dawn": "b77f67", "day": "698082", "dusk": "9e5642", "night": "1e1733", "midnight": "150f25"},
     "lamp_glow": 1.06,
-    "bloom": {"day": 0.79, "intensity": 1.03, "strength": 0.88, "threshold": 0.65, "bloom": 0.024},
+    "bloom": {"day": 0.218, "intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "carried": {"color": "ffbd7d", "range": 3.7, "day": 0, "night": 0.39}
   },
   "sunbreaks": {"rect": [-760, -940, 760, 970], "axis": [-0.86, 0.52], "shade": "383655", "amount": 0.64, "flecks": 0.55, "stone_wear": 0.36},
-  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0.104, "openings": [[-264, 531, 80, 0.97], [-266, 124, 68, 1.13], [-263, -201, 74, 1.24], [-314, -684, 130, 0.81], [190, -567, 74, 1.06], [387, -545, 94, 1.24]]},
+  "canopy_light": {"height": 10.4, "mist": "ffca87", "haze": 0, "openings": [[-264, 531, 80, 0.97], [-266, 124, 68, 1.13], [-263, -201, 74, 1.24], [-314, -684, 130, 0.81], [190, -567, 74, 1.06], [387, -545, 94, 1.24]]},
   "ambience": {
     "dust": [{"rect": [-382, -704, -160, 696], "count": 82, "color": "ffca7c", "height": [0.33, 4.1], "wind": [0.08, 0.59], "day": true}],
     "fall": [{"rect": [-499, -742, -310, -481], "count": 11, "height": 4.4, "colors": ["ad5636", "ffbc38", "b27831"], "wind": [0.37, 0.24]}]

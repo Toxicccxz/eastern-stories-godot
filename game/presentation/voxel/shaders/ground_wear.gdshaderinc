@@ -9,6 +9,11 @@ vec3 worn_ground(vec3 base, vec2 at, float rain) {
 	float wear = finish_wear(local);
 	vec3 layers = finish_layers(at);
 	float shelter = layers.r;
+	float contact = 1.0 - (0.12 + 0.22 * wear) * shelter;
+	bool clear_court = map_style == CLEAR && district_style != 0;
+	if (clear_court && local <= 0.0) {
+		return base * contact;
+	}
 	vec2 p = floor(at * 51.0) / 51.0;
 	float dust = wet_noise(p * 0.54) * 0.37 + wet_noise(p * 2.46) * 0.27
 			+ wet_noise(p * 6.4) * 0.23 + wet_noise(p * 19.0) * 0.13;
@@ -36,11 +41,13 @@ vec3 worn_ground(vec3 base, vec2 at, float rain) {
 		float mud = smoothstep(0.47, 0.72, dust * 0.58 + fleck * 0.42 + 0.16 * shelter + 0.08 * grit);
 		vec3 earth = clay * mix(vec3(0.98, 0.943, 0.864), vec3(0.657, 0.61, 0.571), mud);
 		earth += vec3(0.035, 0.027, 0.018) * (1.0 - mud) * track;
-		soil = mix(soil, earth, map_style == ROUGH ? 1.0 : local);
+		soil = mix(soil, earth, map_style == ROUGH || clear_court ? 1.0 : local);
 	}
-	vec3 worn = mix(base, soil, wear * (1.0 - 0.43 * rain));
+	float scuffs = clear_court ? finish_scuffs(local) : wear;
+	vec3 worn = mix(base, soil, scuffs * (1.0 - 0.43 * rain));
 	// Keep the original joints and stone colours visible under the dust.
 	float residue = smoothstep(0.4, 0.76, fleck + 0.24 * grit + 0.08 * stain);
-	worn = mix(worn, settled_dust.rgb, layers.b * settled_dust.a * residue * (1.0 - rain));
-	return worn * (1.0 - (0.12 + 0.22 * wear) * shelter);
+	float reach = layers.b * (clear_court ? local : 1.0);
+	worn = mix(worn, settled_dust.rgb, reach * settled_dust.a * residue * (1.0 - rain));
+	return worn * contact;
 }

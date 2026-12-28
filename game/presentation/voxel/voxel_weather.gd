@@ -36,6 +36,7 @@ var _ring_tone := Color.WHITE
 ## out where it would be seen over the box: where the camera's line through it, on down to the
 ## ground, passes through the box (`view`: the camera's looking direction, zero for none).
 var _dry: Array[AABB] = []
+var open_air: Array[Rect2] = []
 var _view := Vector3.ZERO
 
 
@@ -60,6 +61,35 @@ static func kind_for(region_id: StringName, map_id: StringName = &"") -> String:
 	var named: String = String(weather.get("regions", {}).get(String(region_id), weather.get("default", "")))
 	named = String(weather.get("maps", {}).get(String(map_id), named))
 	return named if weather.get("kinds", {}).has(named) else ""
+
+
+## Shared by the rain, the ground and the light. Inset the perimeter under
+## the eaves, but bridge a shared edge between two open courts. Keep only
+## the common width there so a turn in a lane never exposes its inside corner.
+static func courts(map: WorldMapController, config: Dictionary) -> Array[Rect2]:
+	var yards: Array[Rect2] = []
+	var zones: Array[Rect2] = []
+	var inset := float(config.get("eaves", 0.5))
+	for id: String in config.get("open_air", []):
+		var zone := map.physical_zone(StringName(id))
+		assert(zone != null)
+		var rect := zone.global_rect()
+		var yard := Rect2(rect.position / VoxelMapGeometry.UNIT, rect.size / VoxelMapGeometry.UNIT)
+		yards.append(yard.grow(-inset))
+		for other: Rect2 in zones:
+			if not yard.intersects(other, true):
+				continue
+			var span := yard.merge(other)
+			for axis: int in 2:
+				var lo := maxf(yard.position[axis], other.position[axis])
+				var hi := minf(yard.end[axis], other.end[axis])
+				if hi - lo > 2.0 * inset:
+					span.position[axis] = lo
+					span.size[axis] = hi - lo
+					yards.append(span.grow(-inset))
+					break
+		zones.append(yard)
+	return yards
 
 
 ## How much falls (0 or 1) on a map with the sky at `level`: only outdoors, only where the map
@@ -159,6 +189,20 @@ func advance(delta: float, falling: float, centre: Vector3, wind: Vector2, view:
 
 ## Whether `at` is under one of the map's roofs (`dry`), or seen over one: nothing falls there.
 func _sheltered(at: Vector3) -> bool:
+	if not open_air.is_empty():
+		var foot := Vector2(at.x, at.z)
+		var seen := foot
+		if _view.y < 0.0 and at.y > 0.0:
+			seen += Vector2(_view.x, _view.z) * (at.y / -_view.y)
+		# Both ends in the same convex yard keep the whole sightline
+		# outside a cut-away room, including while turning the camera.
+		var exposed := false
+		for yard: Rect2 in open_air:
+			if yard.has_point(foot) and yard.has_point(seen):
+				exposed = true
+				break
+		if not exposed:
+			return true
 	if _dry.is_empty():
 		return false
 	for box: AABB in _dry:

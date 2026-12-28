@@ -33,27 +33,27 @@ void fragment() {
 		}
 	}
 #endif
+	vec2 ground_at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+	float water = wet_at(ground_at);
 	if (map_style != 0) {
-		vec2 ground_at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
-		base = worn_ground(base, ground_at, wet);
+		base = worn_ground(base, ground_at, water);
 		dry_roughness = max(0.91, dry_roughness);
 	}
 	SPECULAR = map_style == 0 ? 0.5 : 0.08;
 	ALBEDO = base;
 	ROUGHNESS = dry_roughness;
-	if (wet > 0.001) {
+	if (water > 0.001) {
 		// The place in the world from the fragment: a vertex function of its own would take the
 		// ground off the renderer's shared shadow pass, and its shadows would no longer be the
 		// plain material's to the pixel.
-		vec3 world_vertex = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float top = smoothstep(0.6, 0.9, normal.y);
-		float stone = paved_at(world_vertex.xz);
-		vec2 block = wet_block(world_vertex.xz);
+		float stone = paved_at(ground_at);
+		vec2 block = wet_block(ground_at);
 		float grain = wet_hash(block);
-		float soaked = wet * stone;
-		float pool = top * pool_at(block, stone);
-		vec3 damp = base * mix(1.0, darken, soaked) * mix(1.0, earth_darken, wet * (1.0 - stone));
+		float soaked = water * stone;
+		float pool = top * pool_at(block, stone, water);
+		vec3 damp = base * mix(1.0, darken, soaked) * mix(1.0, earth_darken, water * (1.0 - stone));
 		ALBEDO = mix(damp, damp * 0.5, pool);
 		// The water in a hollow stays smoother than the wet grain around it.
 		float flag_roughness = wet_shine < 1.0 ? mix(0.79, gloss, wet_shine) : gloss;

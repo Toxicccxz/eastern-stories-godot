@@ -114,6 +114,8 @@ var hazes: Array[StandardMaterial3D] = []
 ## How far into night the light is now (0 day .. 1 night): the frames' FRAME_NIGHT by weight.
 var amount: float = 0.0
 var indoor: bool = false
+var open_air: Array[Rect2] = []
+var _sky_share: float = 0.0
 ## The cloud now (0 clear .. 1 overcast), where it goes and the shadow's reach (set_cloud_level()).
 var cloud: float = 0.0
 var _cloud_target: float = 0.0
@@ -268,6 +270,8 @@ func release() -> void:
 	_has_window_light = false
 	_window_cloud = 0.0
 	_window_target = 0.0
+	open_air = []
+	_sky_share = 0.0
 	casting.clear()
 	_shadows_ranked = false
 	_shadows_settled = false
@@ -306,7 +310,7 @@ func set_cloud_level(level: int, immediate: bool = false) -> void:
 		_window_target = minf(1.0, CLOUD_AMOUNTS[index] / CLOUD_AMOUNTS[2])
 		if immediate:
 			_window_cloud = _window_target
-	if indoor:
+	if indoor and open_air.is_empty():
 		index = 0
 	_cloud_target = CLOUD_AMOUNTS[index]
 	_shadow_target = CLOUD_SHADOWS[index]
@@ -418,7 +422,17 @@ func advance(delta: float, player: Vector3) -> void:
 	if not is_equal_approx(_window_cloud, _window_target):
 		_window_cloud = move_toward(_window_cloud, _window_target, delta / CLOUD_FADE_SECONDS)
 		changed = true
-	if not indoor:
+	if not open_air.is_empty():
+		# Cross the doorway without changing the hall's lamps or waiting
+		# for a whole sky transition before the roof shelters the player.
+		var share := 0.0
+		for yard: Rect2 in open_air:
+			var edge := yard.size * 0.5 - (Vector2(player.x, player.z) - yard.get_center()).abs()
+			share = maxf(share, smoothstep(0.0, 2.0, minf(edge.x, edge.y)))
+		if not is_equal_approx(_sky_share, share):
+			_sky_share = share
+			changed = true
+	if not indoor or not open_air.is_empty():
 		var cloud_step: float = delta/CLOUD_FADE_SECONDS
 		if not is_equal_approx(cloud,_cloud_target):
 			cloud = move_toward(cloud,_cloud_target,cloud_step)
@@ -615,7 +629,8 @@ func _apply() -> void:
 	var sun_color: Color = _sun_color(shares)
 	var sun_energy: float = _sun_energy(shares)
 	var blur: float = _sun_blur
-	if not indoor and cloud > 0.0:
+	var cover := cloud * _sky_share if indoor else cloud
+	if cover > 0.0:
 		# Under cloud (DECISIONS「天气」): the sky and the ambient go toward the region's
 		# overcast tint, the sun whitens, weakens and casts a softer shadow; the ambient comes
 		# up a little so that 乌云密布 is the darkest day but the road still reads. By night
@@ -629,12 +644,12 @@ func _apply() -> void:
 		var over_sky: Color = Color(String(over.get("sky",OVERCAST_DEFAULT["sky"]))).lerp(Color(String(by_night["sky"])) if by_night.has("sky") else sky_color,deep)
 		var over_ambient: Color = Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"]))).lerp(Color(String(by_night["ambient"])) if by_night.has("ambient") else ambient_color,deep)
 		var over_sun: Color = Color(String(over.get("sun",OVERCAST_DEFAULT["sun"]))).lerp(Color(String(by_night["sun"])) if by_night.has("sun") else sun_color,deep)
-		sky_color = sky_color.lerp(over_sky,cloud*0.85)
-		ambient_color = ambient_color.lerp(over_ambient,cloud*0.8)
-		ambient_energy *= 1.0+0.12*cloud
-		sun_color = sun_color.lerp(over_sun,cloud*0.6)
-		sun_energy *= 1.0-0.6*cloud
-		blur = lerpf(_sun_blur, 3.5, cloud)
+		sky_color = sky_color.lerp(over_sky,cover*0.85)
+		ambient_color = ambient_color.lerp(over_ambient,cover*0.8)
+		ambient_energy *= 1.0+0.12*cover
+		sun_color = sun_color.lerp(over_sun,cover*0.6)
+		sun_energy *= 1.0-0.6*cover
+		blur = lerpf(_sun_blur, 3.5, cover)
 	if not indoor and _shadow > 0.0:
 		sun_energy *= 1.0-_shadow*cloud_shadow_at(_player,_clock)
 	environment.background_color = sky_color
