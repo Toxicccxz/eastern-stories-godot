@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_catalog()
 	_service()
 	_readings()
+	_sign_letters()
 	_same_locale(tree)
 	_settings()
 	_pseudo_marks()
@@ -142,6 +143,23 @@ func _service() -> void:
 	service.apply("zh_Hant")
 	service.release()
 	check(TranslationServer.get_locale() == before and face.data == bundled, "release puts the locale and the face back")
+
+
+## 霞鹜文楷, the hand of every sign, has no hangul: with no system font to lend it (as here, and on
+## a Linux without a Korean font) the bundled Korean face does, and goes with the language.
+func _sign_letters() -> void:
+	var signs: FontFile = LocalizationService.sign_font()
+	var service := LocalizationService.new()
+	signs.allow_system_fallback = false
+	check(not LocalizationService.draws(signs, "한국어") and LocalizationService.draws(signs, "饮风客栈"), "the signs' own face writes Chinese and no hangul")
+	for language: LanguageDefinition in service.catalog().languages():
+		service.apply(language.code)
+		check(LocalizationService.draws(signs, language.name), "%s: the signs can be written with no system font" % language.code)
+		check(signs.fallbacks.is_empty() == (language.code != "ko"), "%s: only hangul is lent a face (%d)" % [language.code, signs.fallbacks.size()])
+	service.apply("ko")
+	service.release()
+	check(signs.fallbacks.is_empty(), "release takes the lent face back")
+	signs.allow_system_fallback = true
 
 
 ## 面 is the noodle man's topic (noodles), and the measure word of three shields: each its own
