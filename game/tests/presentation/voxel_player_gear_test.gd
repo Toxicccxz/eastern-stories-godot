@@ -129,7 +129,7 @@ func _check_actions(tree: SceneTree) -> void:
 	model.free()
 
 
-## The guard, the draw and the meeting, including the older crowd motion.
+## The guard, the draw and the meeting.
 func _check_off_hand(tree: SceneTree) -> void:
 	var player := Person.new()
 	player.configure(PersonLooks.player(String(CharacterState.GENDER_FEMALE)))
@@ -152,18 +152,6 @@ func _check_off_hand(tree: SceneTree) -> void:
 		player.seize_pose(null)
 		player._process(0.1)
 		var rest := player.limb(cover)[1]
-		player.react = "parry"
-		player.react_amount = 1.0
-		player._process(0.1)
-		_check(rest.distance_to(player.limb(cover)[1]) > 0.08, "%s moves to parry in a crowd" % gear)
-		player.react_amount = 0.0
-		player.swing = -1.0
-		player._process(0.1)
-		var wind := player.fist(1)
-		player.swing = 1.0
-		player._process(0.1)
-		_check(player.fist(1).distance_to(wind) > 0.16, "%s clears the lead cut" % gear)
-		player.swing = 0.0
 		for tag: StringName in [&"quick", &"heavy"]:
 			for fighter: Person in [player, enemy]:
 				fighter.position = Vector3.ZERO
@@ -173,10 +161,10 @@ func _check_off_hand(tree: SceneTree) -> void:
 				fighter.show_pose()
 			var take := BattleDuelTake.of(enemy, player, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.FORWARD, 2.6, tag, "", CombatAttackResult.Outcome.PARRY, false, 1.0, 0.0)
 			take.advance(take.meets)
+			_check(rest.distance_to(player.limb(cover)[1]) > 0.08, "%s moves to parry" % gear)
 			_check(take.parried_with == cover and take.meeting.is_equal_approx(player.limb(cover)[1]), "%s takes %s on the actual guard" % [gear, tag])
 			var gap := enemy.limb(take.with, take.share_on, take.in_units)[1].distance_to(take.meeting)
 			_check(gap < 0.08, "%s meets %s at contact, gap %.3f" % [gear, tag, gap])
-			_check(BattleSceneShow._guard_point(player, Vector3.INF).is_equal_approx(take.meeting), "crowd sparks follow the same guard as the duel")
 			if shield:
 				var face := player.elbows[1].get_node("Shield") as Node3D
 				_check(face.global_basis.z.normalized().z > 0.9 and take.meeting.is_equal_approx(face.to_global(Vector3(0, 0, 0.08))), "the raised shield faces the attack, met on the boss")
@@ -192,7 +180,7 @@ func _check_off_hand(tree: SceneTree) -> void:
 		enemy.position = Vector3.ZERO
 		var attack := BattleDuelTake.of(player, enemy, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.BACK, 2.6, &"quick", "", CombatAttackResult.Outcome.HIT, false, 1.0, 0.0)
 		attack.advance(attack.sets_off)
-		wind = player.fist(1)
+		var wind := player.fist(1)
 		attack.advance(attack.meets - attack.sets_off)
 		_check(attack.with == &"blade" and player.fist(1).distance_to(wind) > 0.16, "the second hand clears the leading sword in a duel")
 		_check(player.limb(attack.with, attack.share_on, attack.in_units)[1].distance_to(attack.meeting) < 0.08, "the leading blade still reaches the target")
@@ -202,7 +190,6 @@ func _check_off_hand(tree: SceneTree) -> void:
 	_check(player.off_guard() == &"shield" and player.elbows[1].has_node("SecondWeapon"), "forearm strap leaves the second grip intact")
 	player.dress_player({&"shield": SHIELD})
 	player.take_guard("")
-	player.begin_strike("fist")
 	_check(player.striking_hand().is_equal_approx(player.lead_hand()) and player.off_guard() == &"shield", "a shield leaves only the leading fist free")
 	player.dress_player({})
 	_check(player.off_hand_free() and not player.elbows[1].has_node("SecondWeapon") and not player.elbows[1].has_node("Shield"), "removing both frees the hand")

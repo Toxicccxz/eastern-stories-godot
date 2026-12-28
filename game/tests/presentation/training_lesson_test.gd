@@ -84,7 +84,6 @@ func _check_beats() -> void:
 		_check(fine and earns >= 1, "%s: a move to each stroke, its seal won by a beat (%d)" % [skill_id, earns])
 	var plain: Array = [{"do": TrainingShow.BEAT_STRIKE, "span": 1.0}]
 	_check(TrainingShow.cast(plain, null) == plain, "no moves known: the beats as they are")
-	_check(TrainingShow.motion_for(&"", null) == "fist" and Person.STRIKES.has(TrainingShow.motion_for(&"sword", null)), "a stroke without a move: the plain blow")
 
 
 ## A mark at every level, one told every so many where they are many, each passed one jumping once.
@@ -290,6 +289,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	TestSettle.use()
 	await _check_first_time(tree)
 	await _check_strokes(tree, view)
+	await _check_pair(tree, view)
 	await _check_skipped(tree)
 	TestSettle.restore()
 	TestFeel.restore()
@@ -400,6 +400,17 @@ func _numbers() -> String:
 	return "%d %d %d %d" % [_state.progression.potential_spent, _state.skills.raw_level(&"fonxansword"), _state.skills.learned_progress(&"fonxansword"), _state.recovery.inner_force.current]
 
 
+## Where its leading hand is while it stands on guard: looked at with the figure put back after.
+static func _hand_on_guard(figure: Person) -> Vector3:
+	var pose: VoxelFightPose = figure.fight_pose
+	figure.seize_pose(figure.guard_pose())
+	figure.show_pose()
+	var hand: Vector3 = figure.hand(0)
+	figure.seize_pose(pose)
+	figure.show_pose()
+	return hand
+
+
 ## An art without a drill, the master a moment ahead: each of the student's strokes is back on guard
 ## before the next begins.
 func _check_strokes(tree: SceneTree, view: WorldVoxelView) -> void:
@@ -409,19 +420,19 @@ func _check_strokes(tree: SceneTree, view: WorldVoxelView) -> void:
 	var sword: SkillDefinition = catalog.skill(&"sword")
 	var show := TrainingShow.new()
 	tree.root.add_child(show)
-	var swings: Array[float] = []
+	var off_guard: Array[bool] = []
 	show.move_shown.connect(func(mine: bool, _piece: BattleMoveRow.Piece, _seconds: float, _named: bool) -> void:
 		if mine:
-			swings.append(absf(figure.swing) + absf(figure.react_amount)))
+			off_guard.append(figure.hand(0).distance_to(_hand_on_guard(figure)) > 0.12))
 	_check(show.begin(view, me, _school.npc.character_id, TrainingShow.at_pace(TrainingShow.form_for(TrainingRun.Kind.LEARN, sword, &"")), TrainingMoves.of(sword, _state, catalog)), "基本剑法 with the master")
-	var peak: float = 0.0
+	var reach: float = 0.0
 	# The world's own hours stand still: what is drawn now, the show would have drawn.
 	_session.set_process(false)
 	var stream: int = _session.world_interaction_random_source().capture_random_state().state
 	for frame: int in 200:
 		await tree.process_frame
-		peak = maxf(peak, figure.swing)
-	_check(swings.size() >= 4 and swings.max() < 0.05 and peak > 0.95, "each stroke whole: at ease as the next begins (%s)" % [swings])
+		reach = maxf(reach, figure.frame.to_local(figure.hand(0)).z)
+	_check(off_guard.size() >= 4 and not off_guard.has(true) and reach > 0.6, "each stroke whole: on guard as the next begins (%s, reaching %.2f)" % [off_guard, reach])
 	_check(_session.world_interaction_random_source().capture_random_state().state == stream, "the show takes nothing from the world's random stream")
 	_session.set_process(true)
 	show.free()
@@ -429,6 +440,53 @@ func _check_strokes(tree: SceneTree, view: WorldVoxelView) -> void:
 
 
 ## Esc, a pad's B, a click: the show is cut short at once, whatever the master is at.
+## 打斗动作: a drill with the master near enough is an exchange of the two; standing too near they make room for
+## each other, and go back when it is over; too far apart, each goes through his own part in the air.
+func _check_pair(tree: SceneTree, view: WorldVoxelView) -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var me: StringName = _session.player_runtime().character_id
+	var map: WorldMapController = _session.active_map() as WorldMapController
+	var student: Person = view.actors[me].get_child(0)
+	var master: Person = view.actors[_school.npc.character_id].get_child(0)
+	var there: Vector2 = map.runtime_body_for_character(_school.npc.character_id).global_position
+	var stood: Vector2 = map.runtime_player_body().global_position
+	_session.set_process(false)
+	for apart: float in [36.0, 48.0, 130.0]:
+		map.runtime_player_body().global_position = there + (stood - there).normalized() * apart # TEST-ONLY
+		for skill_id: StringName in [&"fonxansword", &"ghost-hat-sword", &"liuh-ken"]:
+			var note: String = "%s %.1f apart" % [skill_id, apart/32.0]
+			for frame: int in 20:
+				await tree.process_frame
+			var skill: SkillDefinition = catalog.skill(skill_id)
+			var show := TrainingShow.new()
+			tree.root.add_child(show)
+			_check(show.begin(view, me, _school.npc.character_id, TrainingShow.form_for(TrainingRun.Kind.LEARN, skill, &""), TrainingMoves.of(skill, _state, catalog)), note)
+			var met: int = 0
+			var moved: bool = false
+			var idle: int = 0
+			var longest: int = 0
+			for frame: int in 300:
+				await tree.process_frame
+				met += 1 if show.exchange() != null else 0
+				moved = moved or show.moving(true)
+				idle = 0 if show.moving(false) or master.holds(master.guard_pose()) else idle + 1
+				longest = maxi(longest, idle)
+			_check(moved and (met > 30) == (apart < 100.0), "%s: %s (%d frames)" % [note, "the two meet" if apart < 100.0 else "each in the air", met])
+			_check(longest < 20, "%s: the master is not left as a blow had him (%d frames)" % [note, longest])
+			var jump: float = 0.0
+			var before: Vector3 = student.position
+			show.end()
+			for frame: int in 60:
+				await tree.process_frame
+				jump = maxf(jump, student.position.distance_to(before))
+				before = student.position
+			_check(student.position.is_zero_approx() and master.position.is_zero_approx() and jump < 0.1, "%s: over, both back where they stood, no jump (%s, %s, %.2f in a frame)" % [note, student.position, master.position, jump])
+			show.free()
+	map.runtime_player_body().global_position = stood
+	_session.set_process(true)
+	await tree.process_frame
+
+
 func _check_skipped(tree: SceneTree) -> void:
 	var presses: Dictionary[String, InputEvent] = {}
 	var key := InputEventKey.new()

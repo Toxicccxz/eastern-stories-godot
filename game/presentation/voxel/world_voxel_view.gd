@@ -135,8 +135,6 @@ var _lingering: Dictionary[StringName, float] = {}
 const LINGER_AFTER: float = 0.5
 ## The way each figure that fell so was turned: what lies there lies the same way.
 var _fell_facing: Dictionary[StringName, float] = {}
-## A beast's leap at its target, in its own heights (BattleSceneShow reads the model's `pounce`).
-const POUNCE: float = 0.24
 var entrances: Dictionary[StringName, Dictionary] = {}
 var shutters: Dictionary[StringName, Node3D] = {}
 ## A door look's `open` look, shown instead of the shut one while its door is open (the
@@ -961,6 +959,10 @@ func stage(target: Vector3, height: float, zoom_factor: float, seconds: float) -
 	_ease_stage(1.0, height, seconds)
 	set_zoom(zoom_factor, seconds)
 
+## The point the fight's camera looks at before any close-up.
+func stage_target() -> Vector3:
+	return _stage_target
+
 ## The camera back on the player at the map's own pitch and size over `seconds`.
 func unstage(seconds: float) -> void:
 	staged = false
@@ -1037,6 +1039,16 @@ func linger_fallen(id: StringName) -> void:
 		_lingering[id] = LINGER_AFTER
 
 
+## `id`, who lies there, keeps its figure for `seconds` (INF: until told again, or the fight is over) though it
+## dies now, the blow that finishes it yet to be seen, or is let go and leaves the map: only then does what is
+## left of it take its place, lying the same way. (0: it is up again.)
+func keep_lying(id: StringName, seconds: float = LINGER_AFTER) -> void:
+	if seconds <= 0.0:
+		_lingering.erase(id)
+	elif actors.has(id) and GameContent.catalog().pacing().feel.fall_seconds > 0.0:
+		_lingering[id] = seconds
+
+
 ## `id` falls now if it has fallen (the blow that felled it is told).
 func release_fall(id: StringName) -> void:
 	fall_holds.erase(id)
@@ -1048,7 +1060,7 @@ func release_fall(id: StringName) -> void:
 func release_fallen(waiting: Dictionary[StringName, bool] = {}) -> Array[StringName]:
 	var let_go: Array[StringName] = []
 	for id: StringName in fall_holds.keys():
-		if not waiting.has(id) and not _stands(id):
+		if not waiting.has(id) and not stands(id):
 			fall_holds.erase(id)
 			let_go.append(id)
 	return let_go
@@ -1071,8 +1083,14 @@ func _killed(id: StringName) -> bool:
 	return false
 
 
+## Whether `id`, an NPC, is on the map and not dead.
+func lives(id: StringName) -> bool:
+	var npc: NpcRuntimeState = null if map == null else map.find_resident_npc(id)
+	return npc != null and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD
+
+
 ## Whether `id` is on the map and on its feet.
-func _stands(id: StringName) -> bool:
+func stands(id: StringName) -> bool:
 	if map == null:
 		return false
 	if map.player_body != null and id == map.player_body.character_id:
@@ -1311,7 +1329,7 @@ func _sync_actors(delta: float) -> void:
 			# (One that left for good by an act's `leave` was not felled: its figure is simply gone.)
 			if dead and fall_seconds > 0.0 and not fresh and not bool(body.get_meta(WorldMapNpcs.LEFT, false)):
 				if fall_holds.has(id) or fall < 1.0:
-					_lingering[id] = LINGER_AFTER
+					_lingering[id] = maxf(_lingering.get(id, 0.0), LINGER_AFTER)
 				elif _lingering.has(id):
 					_lingering[id] -= delta
 					if _lingering[id] <= 0.0:
@@ -1319,6 +1337,11 @@ func _sync_actors(delta: float) -> void:
 						_fell_facing[id] = model.rotation.y
 				if _lingering.has(id):
 					actor.visible = true
+			elif _lingering.has(id) and not dead and not fall_holds.has(id):
+				# (Let live, and still there: nothing was to take its place.)
+				_lingering[id] -= delta
+				if _lingering[id] <= 0.0:
+					_lingering.erase(id)
 		var name_label := body.get_node_or_null("NameLabel") as Label
 		if name_label != null:
 			var label: Label3D = labels[id]
@@ -1823,8 +1846,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		if look.has("mount"):
 			var mount: Dictionary = look.get("mount",{}) if look.get("mount") is Dictionary else {}
 			var horse := Node3D.new()
+			horse.name = "Horse"
 			horse.position = Vector3(0,0,-0.1)
-			actor.add_child(horse)
 			var town := Town.new()
 			var s := Shapes.new()
 			town.s = s
@@ -1836,14 +1859,9 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 			town._horse_tail(horse,body_h,1.8,mane)
 			s.box(horse,Vector3(0,body_h+0.28,-0.05),Vector3(0.56,0.06,0.5),String(mount.get("cloth","8a3a2a")))
 			s.flush()
-			model.position.y = body_h+0.2
-			model.scale = Vector3.ONE*0.92
-			for leg: Node3D in model.legs:
-				leg.rotation.x = 0.0
-			model.set_meta("mounted",true)
+			(model as Person).mount(horse,body_h+0.32)
 	var low: bool = crawler or look.get("animal",false)
 	if low:
-		model.set_meta("pounce",POUNCE*size)
 		# (As it is scaled itself: a tiger's size is inside it.)
 		model.set_meta("size",model.scale.x)
 	if body_kind != "statue":
