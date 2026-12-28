@@ -354,7 +354,7 @@ func persistence_and_panel(tree: SceneTree) -> void:
 		await tree.process_frame
 		check(session.shared_ui()._presentation_layout.frame.visible and session.shared_ui()._presentation_layout.mount.is_ancestor_of(school.ui.panel),"teaching form uses visible shared frame")
 		check(metrics.content_rect().encloses(session.shared_ui()._presentation_layout.frame.get_global_rect()),"panel confined " + str(size))
-		check(session.shared_ui()._presentation_layout._frame_layout.scroll.follow_focus,"scroll follows input focus")
+		check(session.shared_ui()._presentation_layout._frame_layout.scroll is NestingScroll,"scroll follows input focus")
 	school.ui.close_panel()
 	session.free()
 	await tree.process_frame

@@ -31,7 +31,7 @@ static func top_interaction_panel(tree: SceneTree) -> ResponsivePanelLayout:
 	return result
 
 var panel: PanelContainer
-var scroll: ScrollContainer
+var scroll: NestingScroll
 var content: Control
 var _available: Rect2
 var _preferred_width: float = 520.0
@@ -47,10 +47,9 @@ func initialize(target: PanelContainer) -> void:
 	panel = target
 	panel.custom_minimum_size = Vector2.ZERO
 	content = panel.get_child(0) as Control
-	scroll = ScrollContainer.new()
+	scroll = NestingScroll.new()
 	scroll.name = "ResponsiveScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
 	scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	panel.add_child(scroll)
 	reparent_content(content, scroll)
@@ -161,7 +160,7 @@ func _reveal_focused() -> void:
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	if focused != null and panel.is_visible_in_tree() and scroll.is_ancestor_of(focused):
-		scroll.ensure_control_visible(focused)
+		scroll.reveal(focused)
 
 
 ## The content's authors gave it new sizes of its own: what was learnt of the old ones goes.
