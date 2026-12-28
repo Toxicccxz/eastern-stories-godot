@@ -76,7 +76,7 @@ slow, opaque or punishing.
 
 ## Technology
 
-* Godot 4.7.2, modern fully typed GDScript. Prefer Godot-native APIs and composition.
+* Godot 4.8, modern fully typed GDScript. Prefer Godot-native APIs and composition.
 * Pure domain logic in `RefCounted` classes. Use `Node` only for scene lifecycle, signals, timers,
   physics, rendering or editor integration.
 * Autoloads only for genuinely global lifecycle services. Dev/QA helpers must be opt-in, never
@@ -310,7 +310,7 @@ fail closed on unsupported files. Never delete save files automatically. Details
 
 ## Commands
 
-Godot 4.7.2 lives at `build/toolchain/editor/` (git-ignored; do not delete `build/toolchain/`).
+Godot 4.8 lives at `build/toolchain/editor/` (git-ignored; do not delete `build/toolchain/`).
 
 ```text
 python tools/ci/verify.py --godot <godot>                                 # full gate (~20 min)

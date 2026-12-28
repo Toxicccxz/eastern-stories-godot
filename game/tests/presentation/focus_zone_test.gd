@@ -337,6 +337,9 @@ func _test_nested_scrolls(tree: SceneTree) -> void:
 	_check(outer.get_global_rect().grow(1.0).encloses(row.get_global_rect()), "the last row is in the outer view (%s in %s)" % [row.get_global_rect(), outer.get_global_rect()])
 	above.grab_focus()
 	await _frames(tree, 2)
+	var under: Button = _button(page, "Under")
+	await _frames(tree, 2)
+	_check(not outer.get_global_rect().intersects(under.get_global_rect()) and inner.find_valid_focus_neighbor(SIDE_BOTTOM) == under, "a row out of the outer view is still the next one down (%s)" % inner.find_valid_focus_neighbor(SIDE_BOTTOM))
 	var back: int = outer.scroll_vertical
 	outer.reveal(above)
 	_check(back < 200 and outer.scroll_vertical == back, "back up with the focus, and no further once it shows (at %d, then %d)" % [back, outer.scroll_vertical])

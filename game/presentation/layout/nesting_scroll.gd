@@ -2,14 +2,28 @@ class_name NestingScroll
 extends ScrollContainer
 ## A scroll that holds other scrolls and keeps the focused control in sight.
 ##
-## Godot 4.8's own `follow_focus` and `ensure_control_visible` need the inner scroll to have moved
-## first: while its rows are not laid out yet (a page just opened, a list just rebuilt) the outer
-## one prints an error and stays where it is. This one scrolls as Godot 4.7.2 did, just far enough
-## to show the control's whole place. A scroll with no other inside keeps `follow_focus`.
+## Godot 4.8's own `ensure_control_visible` needs the inner scroll to have moved first: while its
+## rows are not laid out yet (a page just opened, a list just rebuilt) the outer one prints an
+## error and stays where it is. This one scrolls as Godot 4.7.2 did, just far enough to show the
+## control's whole place. A scroll with no other inside is a plain ScrollContainer.
 
 
-func _ready() -> void:
-	get_viewport().gui_focus_changed.connect(_follow)
+func _init() -> void:
+	# Stays on: Godot's search for the next control looks at rows out of view only where it is.
+	follow_focus = true
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_READY:
+		return
+	# Godot connects its own follower in this same notification, just before this but after
+	# `_ready`; ours takes its place.
+	var focus_changed: Signal = get_viewport().gui_focus_changed
+	for connection: Dictionary in focus_changed.get_connections():
+		var follower: Callable = connection["callable"]
+		if follower.get_object() == self:
+			focus_changed.disconnect(follower)
+	focus_changed.connect(_follow)
 
 
 func _follow(control: Control) -> void:
