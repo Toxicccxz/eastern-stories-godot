@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.077},
   "note": "tearoom2.c: scholars at tea,  the zither and a game still on the board. Cooler light on the worn gallery boards.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -26,10 +27,11 @@
     "floor_shop": {"style": "planks", "colors": ["905b36", "9c6940", "8a5733", "865731"], "worn": ["aa774e", "a5805a"]}
   },
   "light": {
-    "ambient": ["b9cfc5", "7792c5"],
-    "ambient_energy": [0.54, 0.41],
-    "sun": ["ffedca", "a2c4ef"],
-    "sun_energy": [0.7, 0.22],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["bcd1cf", "8197c0"],
+    "ambient_energy": [0.522, 0.418],
+    "sun": ["ffeecd", "a8c6e9"],
+    "sun_energy": [0.515, 0.186],
     "sun_angle": {"dawn": [-21, -54], "day": [-38, -42], "dusk": [-21, 65], "night": [-38, 55], "midnight": [-51, 55]},
     "lamp_glow": 1.28,
     "window_glow": 1.37,
@@ -56,17 +58,17 @@
     {"kind": "clutter", "at": [-300, -200], "size": [48, 24], "items": ["books", "cups"], "rotation": 0, "note": "a scholar's books by the desk"},
     {"kind": "clutter", "at": [60, 200], "size": [48, 24], "items": ["cups", "jar"], "rotation": 0},
     {"kind": "slippers", "at": [-160, 190], "rotation": 30, "cloth": "4e6967"},
-    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 4, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.19, "night": 0.12, "range": 5.4, "haze": [0.047, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 3, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.04, "night": 0.12, "range": 5.4, "haze": [0.037, 0.01], "floor_patch": false},
-    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 3, "soft": true, "color": "ffe598", "light": "ffe598", "day": 0.95, "night": 0.12, "range": 5.4, "haze": [0.033, 0.01], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-235, -234], "size": [88, 146], "height": 2.95, "rotation": 16, "rays": 4, "soft": true, "color": "ffedb6", "light": "ffedb6", "day": 1.19, "night": 0.12, "range": 5.4, "haze": [0.009, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-34, -234], "size": [82, 141], "height": 2.95, "rotation": 7, "rays": 3, "soft": true, "color": "fff1bb", "light": "fff1bb", "day": 1.04, "night": 0.12, "range": 5.4, "haze": [0.007, 0], "floor_patch": false},
+    {"kind": "light_shaft", "at": [-378, 141], "size": [88, 108], "height": 2.95, "rotation": 87, "rays": 3, "soft": true, "color": "ffe598", "light": "ffe598", "day": 0.95, "night": 0.12, "range": 5.4, "haze": [0, 0], "floor_patch": false},
     {"kind": "glow", "at": [-305, 173], "height": 2.4, "color": "ffc765", "day": 0.48, "night": 1.47, "range": 3.48},
     {"kind": "glow", "at": [127, -199], "height": 1.5, "color": "ff8321", "day": 0.5, "night": 1.25, "range": 2.84, "flicker": 0.08}
   ],
   "ambience": {
     "dust": [
-      {"rect": [-268, -219, -164, -115], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "ffedb6", "beam": true, "soft": true, "beam_from": [-235, -234]},
-      {"rect": [-78, -219, 26, -115], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "fff1bb", "beam": true, "soft": true, "beam_from": [-34, -234]},
-      {"rect": [-378, 92, -274, 196], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "ffe598", "beam": true, "soft": true, "beam_from": [-378, 141]},
+      {"rect": [-268, -219, -164, -115], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "ffedb6", "beam": false, "soft": true, "beam_from": [-235, -234]},
+      {"rect": [-78, -219, 26, -115], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "fff1bb", "beam": false, "soft": true, "beam_from": [-34, -234]},
+      {"rect": [-378, 92, -274, 196], "height": [0.26, 3.22], "count": 25, "size": [0.021, 0.035, 0.016], "wind": [0.075, 0.048], "color": "ffe598", "beam": false, "soft": true, "beam_from": [-378, 141]},
       {"rect": [-60, -140, 20, -60], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"},
       {"rect": [130, 60, 210, 140], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the lamp"}
     ],

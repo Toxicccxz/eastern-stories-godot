@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.019},
   "indoor": true,
   "cutaway_rooms": true,
   "camera_size": 16.75,
@@ -33,9 +34,10 @@
     {"rect": [-400, -288, 384, 288], "style": "brick", "colors": ["595860", "625c5b", "555961", "686266", "696561"], "mortar": "383236", "capstones": ["393438", "3a3b46", "47434a"]}
   ],
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-27, -53], "day": [-39, -57], "dusk": [-29, 69], "night": [-45, 47]},
-    "sun": ["e5ecee", "a9c4ff"], "sun_energy": [0.76, 0.32],
-    "ambient": ["c4c8df", "8294c7"], "ambient_energy": [0.52, 0.51],
+    "sun": ["f0eee3", "acc6f3"], "sun_energy": [0.568, 0.206],
+    "ambient": ["c3cdde", "8798c1"], "ambient_energy": [0.528, 0.459],
     "lamp_glow": 1.27, "window_glow": 1.53,
     "carried": {"color": "ffe3b1", "range": 4.6, "day": 0.04, "night": 0.62}
   },
@@ -47,10 +49,10 @@
   },
   "props": [
     {"kind": "window", "at": [299, 4], "rotation": -90, "size": [108, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [292, 6], "rotation": -83, "size": [98, 117], "height": 3.04, "rays": 5, "soft": true, "floor_patch": false, "color": "bcdeff", "light": "acd9ff", "range": 5.8, "day": 1.56, "night": 0.41, "haze": [0.064, 0.019]},
+    {"kind": "light_shaft", "at": [292, 6], "rotation": -83, "size": [98, 117], "height": 3.04, "rays": 5, "soft": true, "floor_patch": false, "color": "bcdeff", "light": "acd9ff", "range": 5.8, "day": 1.56, "night": 0.41, "haze": [0, 0]},
     {"kind": "glow", "at": [270, 40], "height": 2.51, "color": "cbeeff", "range": 4.27, "day": 0.54, "night": 0.97},
     {"kind": "window", "at": [-173, -203], "size": [101, 16], "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-174, -197], "rotation": 15, "size": [90, 80], "height": 2.81, "rays": 3, "soft": true, "floor_patch": false, "color": "ffe1b3", "light": "ffe1b3", "range": 5.65, "day": 1.23, "night": 0.12, "haze": [0.024, 0.014]},
+    {"kind": "light_shaft", "at": [-174, -197], "rotation": 15, "size": [90, 80], "height": 2.81, "rays": 3, "soft": true, "floor_patch": false, "color": "ffe1b3", "light": "ffe1b3", "range": 5.65, "day": 1.23, "night": 0.12, "haze": [0.004, 0]},
     {"kind": "wall_sword", "at": [-49, -202], "height": 3.51, "size": [82, 12], "blade": "d0e6f4:gloss", "wall_mounted": true},
     {"kind": "wall_sword", "at": [55, -202], "height": 3.51, "size": [82, 12], "sheath": "b03929", "wall_mounted": true},
     {"kind": "weapon_pegs", "at": [195, -202], "size": [65, 16], "elevation": 0.5, "wall_mounted": true},

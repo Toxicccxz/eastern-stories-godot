@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.036},
   "note": "tailory.c, npc/tailor.c: the 衣 board by the entrance. Indigo, jade and rose silk. The west casement lights the winder, cloth and scissors.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -9,11 +10,12 @@
   "actors": {"default": {"coat": "7d7a62"}},
   "ground": {"floor_shop": {"style": "planks", "colors": ["774732", "945e42", "7e4235", "87503c", "764638"], "worn": ["af7154", "bd8355"]}, "boundary": {"colors": ["413338", "4f3534", "503933"]}},
   "light": {
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
     "sun_angle": {"dawn": [-20, -57], "day": [-41, 46], "dusk": [-25, 64], "night": [-41, -46]},
-    "ambient": ["dcc5b8", "a194c4"],
-    "ambient_energy": [0.49, 0.43],
-    "sun": ["ffedc3", "ccb8fa"],
-    "sun_energy": [0.68, 0.24],
+    "ambient": ["cfccc9", "9799bf"],
+    "ambient_energy": [0.515, 0.432],
+    "sun": ["ffeeca", "bec0ee"],
+    "sun_energy": [0.523, 0.189],
     "lamp_glow": 1.19,
     "window_glow": 1.44,
     "carried": {"color": "ffd294", "range": 4.35, "day": 0.06, "night": 0.57}
@@ -23,7 +25,7 @@
   "props": [
     {"kind": "sign", "at": [25, -202], "size": [40, 12], "text": "衣", "board": "382539", "frame": "9e603e", "letters": "ffda87:gloss", "tall": 1.08, "height": 3.04, "pixel_size": 0.017, "wall_mounted": true},
     {"kind": "window", "at": [-316, -32], "size": [111, 16], "rotation": 90, "paper_lattice": true, "wall_mounted": true},
-    {"kind": "light_shaft", "at": [-307, -30], "size": [93, 119], "rotation": 78, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "ffdfad", "light": "ffdfad", "day": 1.36, "night": 0.18, "range": 5.65, "haze": [0.077, 0.013]},
+    {"kind": "light_shaft", "at": [-307, -30], "size": [93, 119], "rotation": 78, "height": 2.86, "rays": 6, "soft": true, "floor_patch": false, "color": "ffdfad", "light": "ffdfad", "day": 1.36, "night": 0.18, "range": 5.65, "haze": [0, 0]},
     {"kind": "silk_curtain", "at": [-312, 110], "rotation": 90, "size": [81, 12], "colors": ["6f3354", "b05765", "b36b61", "8e3e58"], "height": 2.92, "rod": "693229", "wall_mounted": true},
     {"kind": "wall_scroll", "at": [-316, -126], "rotation": 90, "size": [51, 8], "birds": true, "bloom": "de846d", "bird": "394b50", "wall_mounted": true},
     {"kind": "silk_curtain", "at": [298, 112], "rotation": -90, "size": [71, 12], "colors": ["30486a", "435981", "436b8b", "427877", "376d79"], "height": 3.08, "rod": "7f4530", "wall_mounted": true},

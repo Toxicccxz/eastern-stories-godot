@@ -1,4 +1,5 @@
 {
+  "finish": {"style": "clear", "wear": 0.026},
   "note": "bank.c: a scholar's tidy counting room. Celadon silk, paired windows and two racks of silver on the lacquer counter.",
   "indoor": true,
   "cutaway_rooms": true,
@@ -12,19 +13,20 @@
     "boundary": {"colors": ["3a2821", "37241c", "41302b"]}
   },
   "light": {
-    "ambient": ["d7d7c2", "819dbe"], "ambient_energy": [0.49, 0.43],
-    "sun": ["ffedc3", "aecce8"], "sun_energy": [0.69, 0.25],
+    "bloom": {"intensity": 0.52, "strength": 0.85, "threshold": 0.96, "bloom": 0.016},
+    "ambient": ["ced6cd", "869dbc"], "ambient_energy": [0.523, 0.435],
+    "sun": ["ffeec9", "afcae6"], "sun_energy": [0.514, 0.202],
     "sun_angle": {"dawn": [-21, -53], "day": [-38, -49], "dusk": [-21, 62], "night": [-38, 55], "midnight": [-51, 55]},
     "lamp_glow": 1.16, "window_glow": 1.37,
     "carried": {"color": "ffe3b1", "range": 4.5, "day": 0.06, "night": 0.5}
   },
   "ambience": {
-    "dust": [{"rect": [103, -199, 211, -47], "height": [0.19, 3.1], "count": 28, "size": [0.021, 0.035, 0.019], "wind": [0.08, 0.035], "color": "ffe5a8", "beam": true, "soft": true, "beam_from": [161, -202]}]
+    "dust": [{"rect": [103, -199, 211, -47], "height": [0.19, 3.1], "count": 28, "size": [0.021, 0.035, 0.019], "wind": [0.08, 0.035], "color": "ffe5a8", "beam": false, "soft": true, "beam_from": [161, -202]}]
   },
   "props": [
     {"kind": "window", "at": [-176, -204], "size": [106, 16], "paper_lattice": true},
     {"kind": "window", "at": [160, -204], "size": [106, 16], "paper_lattice": true},
-    {"kind": "light_shaft", "at": [161, -202], "size": [93, 92], "height": 2.91, "soft": true, "rays": 6, "day": 1.57, "night": 0.12, "range": 5.12, "color": "fff1c7", "haze": [0.105, 0.013], "floor_patch": false},
+    {"kind": "light_shaft", "at": [161, -202], "size": [93, 92], "height": 2.91, "soft": true, "rays": 6, "day": 1.57, "night": 0.12, "range": 5.12, "color": "fff1c7", "haze": [0.012, 0], "floor_patch": false},
     {"kind": "sign", "at": [-8, -202], "size": [101, 12], "height": 3.13, "tall": 1.01, "text": "钱庄", "board": "143638", "frame": "88562c", "letters": "ffcf70:gloss", "pixel_size": 0.012, "wall_mounted": true},
     {"kind": "ledger_hook", "at": [-87, -204], "wall_mounted": true},
     {"kind": "steelyard", "at": [73, -201], "height": 2.47, "wall_mounted": true},
