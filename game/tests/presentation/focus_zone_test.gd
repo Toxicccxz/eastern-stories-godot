@@ -47,7 +47,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
-## Godot 4.7.2: the focus owner's gui_input signal runs before its own handling (an accepted
+## Godot (4.7.2, 4.8): the focus owner's gui_input signal runs before its own handling (an accepted
 ## → leaves a slider as it was) and a press does not bubble to the parent's gui_input.
 func _test_engine_facts(tree: SceneTree) -> void:
 	var box := _box(tree)

@@ -316,7 +316,7 @@ var _look_mark: Bookmark
 var _sheet: Sheet
 var _heading: Label
 var _kind_label: Label
-var _page_scroll: ScrollContainer
+var _page_scroll: NestingScroll
 var _page: VBoxContainer
 var _status: VBoxContainer
 var _about: VBoxContainer
@@ -1520,11 +1520,11 @@ static func _texts(box: VBoxContainer) -> Array[String]:
 
 
 ## A column that scrolls up and down, `content` filling its width.
-static func _scroll(node_name: String, content: Control) -> ScrollContainer:
-	var scroll := ScrollContainer.new()
+## A page may hold a scroll of its own (请教's tiles).
+static func _scroll(node_name: String, content: Control) -> NestingScroll:
+	var scroll := NestingScroll.new()
 	scroll.name = node_name
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
 	return scroll

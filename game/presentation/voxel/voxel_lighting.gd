@@ -697,7 +697,7 @@ func _apply() -> void:
 		environment.fog_enabled = true
 		# `depth`: [begin, end] units from the camera — what lies far behind the place (another of
 		# the 迷阵's illusions on the same line of sight) fades out into the fog by `depth_density`.
-		# The mode goes first, and only when it changes: assigning `fog_mode` in Godot 4.7.2 resets
+		# The mode goes first, and only when it changes: assigning `fog_mode` in Godot (4.7.2, 4.8) resets
 		# `fog_density` to 1.0, which set after the density here fogged every outdoor map solid.
 		var depth_fog: bool = fog.has("depth")
 		var mode: Environment.FogMode = Environment.FOG_MODE_DEPTH if depth_fog else Environment.FOG_MODE_EXPONENTIAL
