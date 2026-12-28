@@ -62,8 +62,8 @@ func cut(_template: StringName, words: String) -> Dictionary:
 
 
 ## (A leap takes longer than a blade does to come round.)
-func tempo(template: StringName, brief: bool) -> Dictionary:
-	var own: Dictionary = super(template, brief)
+func tempo(template: StringName, manner: StringName) -> Dictionary:
+	var own: Dictionary = super(template, manner)
 	return own.merged({"strike": float(own.get("strike", 0.0))*float(_beasts().get("leap", 1.0))}, true)
 
 
@@ -233,6 +233,10 @@ func goes_on(take: BattleDuelTake) -> void:
 			_leap(o + 0.13*scale, pose("thrown"), take.thrown + take.direction*0.1, &"out")
 			add(o + 0.27*scale, pose("stagger"), take.thrown + take.direction*0.12)
 			hold(take.free_at + 0.06*scale)
+			if take.fells:
+				# (It rolls over from there: the view's.)
+				hold(o + 1.0*scale)
+				return
 		BattleDuelTake.Outcome.PARRY:
 			if take.pressed:
 				var press: float = take.beat("press")

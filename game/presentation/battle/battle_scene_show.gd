@@ -2,41 +2,32 @@ class_name BattleSceneShow
 extends Node
 
 ## 战斗拍数 C (DECISIONS「战斗拍数 C」): the fight shown in the scene — the fighters' voxel
-## figures (WorldVoxelView.actors) lunge, crouch, lean, recoil, flash and leave dust and
-## afterimages as the battle strip tells each line, the frame the cards play it
-## (BattlePresentationController._show_line()). Four things and no more (纪要 §九):
-## - the hit-stop: a freeze with a 2 px shake, only on a 重 that lands, a special's blow
-##   and a felling blow;
-## - the step: the attacker slides toward the target (快 short, 重 long), the one hit falls
-##   back half a step to one by the ring's verdict (克 farther, 被克 barely), everyone eases
+## figures (WorldVoxelView.actors) strike and answer as the battle strip tells each line, the frame the
+## cards play it (BattlePresentationController._show_line()).
+## 打斗动作 (DECISIONS「打斗动作」): everyone stands on guard with the weapon it has in its hand (settle(): the
+## weapon's skill from the projection), and every blow is one exchange of both on one clock (BattleDuelTake),
+## from which everything it leaves in the scene comes: the light along the edge, the sparks, the hit-stop, the
+## word over it, the sound. Each pair has its own: in a crowd they go on side by side (holding_lines()), the
+## player's whole, those between others short; a special's come on each other's heels; the last one finishes who
+## lies there. A blow with nobody left to be struck goes through the air. What one does alone (gathering for a 重,
+## opening a special, 运功, a spell, letting the weapon down) is a Part of its own. The sounds of a blow are heard
+## as it lands (at_landing()), in every fight.
+## Over it lies what tells how it went:
+## - the hit-stop: a freeze, only on a 重 that lands, a special's blow and a felling blow;
+## - the step back: the one hit falls back by the ring's verdict (克 farther, 被克 barely), and everyone eases
 ##   back to where they stand between rounds; 柳家拳's close is the two standing nearer;
-## - the lean, about 10°: forward in a windup, back when hit;
-## - the flash: one frame of white on the one hit (gold for 克, dim red for 被克), a puff of
-##   dust where feet land.
-## Templates by tag: 快 a short dash leaving a fading ghost; 重 a crouch (0.92 tall) held
-## half a beat, then the lunge, the freeze and the shake; 虚 a dash stopped half way, the
-## ghost left where it started, the body sliding aside; 守 a sink, and on a parry an arc of
-## light with sparks before the chest. The camera moves twice: a little nearer as the fight
-## begins, nearer again on its last blow (WorldVoxelView.set_zoom()).
+## - the flash: one frame of white on the one hit (gold for 克, dim red for 被克), a puff of dust where feet land.
+## The camera moves twice: a little nearer as the fight begins, nearer again on its last blow
+## (WorldVoxelView.set_zoom()).
 ## Presentation only: it moves each figure's model (the child of the view's actor node,
 ## whose own position the view sets from the 2D body every frame — or, in a fight, from its place
 ## round the fight's middle, WorldVoxelView.place_actor()), never the 2D body, a
 ## rule, a draw or a saved value. Every duration is pacing.json's feel, 0 = that piece is
 ## not shown; all scale with the 战斗速度 (BattlePace) and the 自动 pace the strip uses.
-## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): a 重 is two beats and looks it — a longer crouch
-## with the 气 gathering into the figure (motes drawn in, a warm glow), then a freeze HEAVY_STOP
-## times longer, the one hit thrown HEAVY_KNOCK times farther in a bigger burst of dust; a 快 is
-## quicker and sharper. A 重 that lands throws the one hit off balance (失衡: they reel side to
-## side in a dull red), one dodged or parried leaves its striker open (露空: a stumble forward
-## in a cold flash).
-## 战斗肢体 (DECISIONS「战斗肢体」): the figures fight with their limbs. Everyone in the fight
-## stands on guard with its weapon in its hand (settle(): the weapon's skill from the projection;
-## VoxelPerson.take_guard()); a blow swings the arm by the weapon's motion (battle_stage.json
-## moves.weapons, the one the move's name over the head drops in by; a 重 with a sword, a sabre
-## or a staff is the two-handed blow from overhead): wound up as the line is told, through as
-## the step lands, held over the hit-stop, back on guard; the one struck at is thrown open by a
-## hit, leans out of a miss, or brings its weapon across for a parry. A beast (the view marks its
-## model `pounce`) leaps at its target instead of sliding. The figures stand down as the fight ends.
+## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): a 重 is two beats and looks it — the 气 gathers into the
+## figure (motes drawn in, a warm glow), then a freeze HEAVY_STOP times longer, the one hit thrown HEAVY_KNOCK
+## times farther in a bigger burst of dust. A 重 that lands throws the one hit off balance (失衡: they reel in a
+## dull red), one dodged or parried leaves its striker open (露空: a stumble forward in a cold flash).
 ## The rules fell a fighter as its round is worked out and the blow that did it is told later:
 ## the figure stands until then (WorldVoxelView.hold_fall(); with the feel's fall_ms 0 nothing is
 ## held) and falls as that blow lands (`fatal`), or once the lines are all told (lines_told()).
@@ -47,7 +38,7 @@ extends Node
 ## a dodge, up off a parry); chips fly off the one hit, the colours of its coat (dark ones among
 ## them in a 死斗, `blood_chips`); the ground answers — a ripple goes out from the ring under a
 ## 重, a special's blow and a felling blow, the ring is lit at a special's opening and a felling
-## blow (BattleArena.ripple(), flare()); a beast leaps all the way to the one it strikes at.
+## blow (BattleArena.ripple(), flare()).
 
 ## 战斗绝招 (DECISIONS「战斗绝招」): each school has its colour (battle_stage.json `schools`, by
 ## the skill a fighter has enabled for what is in its hand; settle() takes it from the
@@ -57,42 +48,18 @@ extends Node
 ## light in that colour, and each that lands leaves the school's figure round the one struck
 ## (BattleSchoolMotifs).
 
-## 打斗动作 (DECISIONS「打斗动作」): people on foot, whatever they fight with (fight_poses.json `arms`; bare
-## hands too), stand on that weapon's own guard with bent elbows and knees, and an ordinary blow between two of
-## them, or a beast and anyone, is one exchange of both on one clock (BattleDuelTake), from which everything it
-## leaves in the scene comes. Each pair has its own: in a crowd they go on side by side (holding_lines()), the
-## player's whole, those between others short. Specials and arts still go by the older motions, over the new
-## guard; so does one on a horse.
-## The sounds of a blow are heard as it lands (at_landing()), in every fight.
-
 const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
-## Steps, in voxel units (a figure is about 1.8 tall).
-const STEP_QUICK: float = 0.35
-const STEP_HEAVY: float = 0.6
-const STEP_FEINT: float = 0.5
-const STEP_PLAIN: float = 0.42
-const STEP_SPECIAL: float = 0.3
 ## The one hit falls back this far by the ring's verdict (1 克, 0 相持, -1 被克), never
 ## farther than KNOCKBACK_CAP from where it stands.
 const KNOCKBACK: Dictionary[int, float] = {1: 0.5, 0: 0.3, -1: 0.15}
 const KNOCKBACK_CAP: float = 1.0
-## 战斗拍数 E: a 重's freeze and throw against an ordinary blow's; a 快's lunge as a part of the step.
+## 战斗拍数 E: a 重's freeze and throw against an ordinary blow's.
 const HEAVY_STOP: float = 1.8
 const HEAVY_KNOCK: float = 1.7
-const QUICK_LUNGE: float = 0.5
-## 失衡's reel (radians, side to side) and 露空's stumble (forward, voxel units).
+## 失衡's reel (radians, side to side).
 const REEL: float = 14.0 * PI / 180.0
-const STUMBLE: float = 0.18
-const DODGE_SIDE: float = 0.25
-const PARRY_BACK: float = 0.1
-const FEINT_SIDE: float = 0.2
 ## Standing close (柳家拳): this much nearer the target.
 const CLOSE_STANCE: float = 0.3
-## The crouch and the sink: never squashed past 10 %.
-const CROUCH: float = 0.92
-const SINK: float = 0.95
-const LEAN: float = 10.0 * PI / 180.0
-const SHAKE: float = 0.04
 ## The flashes: white for a hit, gold for 克, dim red for 被克, gold for a beat won.
 const FLASH_HIT: Color = Color(1.0, 1.0, 1.0, 0.75)
 const FLASH_COUNTER: Color = Color(1.0, 0.86, 0.45, 0.9)
@@ -107,7 +74,6 @@ const FLASH_EXPOSED: Color = Color(0.62, 0.78, 0.95, 0.55)
 const GHOST: Color = Color(0.78, 0.86, 0.95, 0.35)
 const DUST: Color = Color("b8a080")
 const SPARK: Color = Color("ffe9a0")
-const ARC: Color = Color(0.95, 0.9, 0.7, 0.8)
 ## The camera: a little nearer as the fight begins, nearer on its last blow. 战斗演出 B: when
 ## the fight's opening stages the camera (BattleStageOpening), the begin leaves it to that, and
 ## the last blow pushes FINAL_PUSH nearer than wherever the opening left it (never farther out
@@ -115,14 +81,14 @@ const ARC: Color = Color(0.95, 0.9, 0.7, 0.8)
 const ZOOM_OPEN: float = 0.9
 const ZOOM_FINAL: float = 0.8
 const FINAL_PUSH: float = 0.05
-## 战斗肢体: how far a blow's swing goes by its template (a feint and a guarded blow stop short)
-## and how much farther than the plain one its pose reaches (a 重 more, a 快 less); where a feint
-## draws back to; a beast's leap as a share of the model's `pounce` height.
-const SWING_REACH: Dictionary[StringName, float] = {&"feint": 0.55, &"guard": 0.6}
-const SWING_POWER: Dictionary[StringName, float] = {&"heavy": 1.15, &"quick": 0.9}
-const FEINT_DRAW: float = -0.25
-const HEAVY_POUNCE: float = 1.5
-const POUNCE_PITCH: float = 0.28
+## A 绝招 that strikes no blow: its flourish, in windups.
+const FLOURISH: float = 2.6
+## 放过: how long the weapon is let down, in returns.
+const SPARES: float = 3.4
+## How far past one lying there the close-up aims, as a share of how far it lies from the stage's middle.
+const LYING_IN: float = 1.1
+## An art's stance, as a share of the art itself.
+const ART_STANCE: float = 0.95
 ## The templates, by tag (play_line() reports which played, for the suites).
 const TEMPLATE_QUICK: StringName = &"quick"
 const TEMPLATE_HEAVY: StringName = &"heavy"
@@ -146,8 +112,7 @@ var _tweens: Dictionary[StringName, Tween] = {}
 ## 战斗拍数 E: 失衡's reel and 露空's stumble, apart from the blow's own show (rotation:z, a lean).
 var _side_tweens: Dictionary[StringName, Tween] = {}
 var _wound_up: Dictionary[StringName, bool] = {}
-## 战斗肢体: who stands on guard and with what (the weapon's skill, "" bare-handed), and each
-## figure's limbs in a blow or an answer (apart from its step: easing home does not stop them).
+## 战斗肢体: who stands on guard and with what (the weapon's skill, "" bare-handed).
 var _guards: Dictionary[StringName, String] = {}
 ## 战斗绝招: each fighter's school (the skill; &"" none), and whether the camera is pushed in for
 ## a special now.
@@ -165,26 +130,19 @@ var _rush_tweens: Array[Tween] = []
 var _slow: float = 1.0
 var _made: Array[Tween] = []
 var _slow_tween: Tween
-var _blow_fatal: bool = false
 var _push_tween: Tween
 ## 战斗特效: a chip is in the air this many times the dust's time.
 const CHIP_FLIGHT: float = 1.4
 ## 战斗特效: how many dark chips fly with the others off one hit (the controller sets it by the
-## fight's look; 0 none), the fight's base (the controller hands it over; null: none laid), and
-## the blow being shown now: the colour of its light, whom it is struck at and how it ended
-## (_swing() binds them into the blow's own show as it is laid out).
+## fight's look; 0 none), and the fight's base (the controller hands it over; null: none laid).
 var blood_chips: int = 0
 var stage: BattleArena
-var _blow_colour: Color = Color.WHITE
-var _blow_target: StringName = &""
-var _blow_outcome: int = -1
 ## Whose fall the show has let go already this fight (its felling blow was told), and the falls
 ## still waiting on their blow to land.
 var _felled: Dictionary[StringName, bool] = {}
 var _fall_tweens: Array[Tween] = []
 ## Whose felling blow is told and has yet to land: they stand until it does.
 var _falling: Dictionary[StringName, bool] = {}
-var _limb_tweens: Dictionary[StringName, Tween] = {}
 ## Figures to ease home once the show they are in ends (the round ended on their blow).
 var _go_home: Dictionary[StringName, bool] = {}
 var _effects: Array[Node3D] = []
@@ -241,8 +199,10 @@ func _process(delta: float) -> void:
 		solo.at += delta
 		solo.show(solo.at, Vector3.INF)
 		if solo.over():
-			# (Held as it is until its blow is told.)
+			# (Held as it is until its blow is told; what one does alone ends on guard.)
 			_solos.erase(id)
+			if solo.ends:
+				_part_done(solo)
 	for take: BattleDuelTake in _takes.duplicate():
 		if take.you.waits and take.me.at + delta >= take.joins and take.you.here():
 			_stop(take.you.id)
@@ -262,22 +222,18 @@ func _process(delta: float) -> void:
 ## `part` has come to its end: its figure stands on guard again, and eases home if it was asked to.
 func _part_done(part: BattleDuelTake.Part) -> void:
 	part.let_go()
-	_on_guard(part.figure)
+	if not _felled.has(part.id):
+		_on_guard(part.figure)
 	_unlead(part.id)
 	_done(part.id)
 
 
-## `figure` to the guard this fight is fought from: its weapon's own, or (one the exchanges do not know) the older
-## one. (It may be gone from the map by then; a beast stands as it always does.)
+## `figure` to its weapon's own guard. (It may be gone from the map by then; a beast stands as it always does.)
 func _on_guard(figure: Variant) -> void:
 	if not is_instance_valid(figure) or not figure is Person:
 		return
 	var person: Person = figure
-	var seconds: float = _seconds(_feel().scene_return_seconds)
-	if _exchanges(person):
-		person.hold_pose(BattleDuelTake.guard_of(person), seconds)
-	else:
-		person.leave_pose(seconds)
+	person.hold_pose(person.guard_pose(), _seconds(_feel().scene_return_seconds))
 
 
 ## Whether `figure` fights by exchanges (with the feel off nobody does).
@@ -297,7 +253,8 @@ func _let_go(id: StringName) -> void:
 			parts.append(part)
 	for part: BattleDuelTake.Part in parts:
 		part.let_go()
-		_on_guard(part.figure)
+		if not _felled.has(id):
+			_on_guard(part.figure)
 	for take: BattleDuelTake in _takes.duplicate():
 		# (Its own blow stopped before it landed: the other stands ready for nothing.)
 		if take.me.gone and (take.you.gone or take.you.waits or take.me.at < take.meets):
@@ -353,10 +310,17 @@ func holding_lines(next: BattleNarrationLine, mine: bool = true) -> bool:
 func _lands_in(next: BattleNarrationLine, mine: bool) -> float:
 	var me: Node3D = _model(next.actor_id)
 	var you: Node3D = _model(next.target_id)
-	if next.in_special or me == null or you == null or not _exchanges(me) or not _exchanges(you):
+	if me == null or you == null or not _exchanges(me) or not _exchanges(you):
 		return 0.0
 	var way: Vector3 = _between(next.actor_id, me, next.target_id, you)
-	return BattleDuelTake.lands_in(me, template_of(next.tag), next.way, not mine, _wound_up.has(next.actor_id), BattleDuelTake.run_for(me.position - _stand(next.actor_id), way.normalized(), way.length()), _scale())
+	return BattleDuelTake.lands_in(me, template_of(next.tag), next.way, _manner(next, mine), _wound_up.has(next.actor_id), BattleDuelTake.run_for(me.position - _stand(next.actor_id), way.normalized(), way.length()), _scale())
+
+
+## How the blow of `line` is told (BattleDuelTake.FULL, BRIEF, CHAIN).
+func _manner(line: BattleNarrationLine, mine: bool, fatal: bool = false) -> StringName:
+	if line.in_special:
+		return BattleDuelTake.CHAIN
+	return BattleDuelTake.BRIEF if not mine and not _duel and not fatal else BattleDuelTake.FULL
 
 
 ## The show's pace against the one the exchanges are written for.
@@ -372,7 +336,7 @@ func _between(id: StringName, me: Node3D, other: StringName, you: Node3D) -> Vec
 
 func _held_until(take: BattleDuelTake, next: BattleNarrationLine, lead: float) -> float:
 	if _duel:
-		return take.free_at if next.has_blow else take.parts_at
+		return take.free_at if next.has_blow or next.is_special or not next.art.is_empty() else take.parts_at
 	if next.cue == BattleNarrationLine.CUE_STAGGER or next.cue == BattleNarrationLine.CUE_EXPOSED:
 		return take.parts_at if take.heavy and take.part_of(next.actor_id) != null else 0.0
 	if not next.has_blow and not next.is_special and next.art.is_empty():
@@ -454,8 +418,8 @@ func crossed(id: StringName) -> bool:
 
 ## `line`'s blow as one take of both; how long until it lands. The effects are the show's own, each
 ## called at its moment of the one clock.
-## (`brief`: one between others in a crowd: no gathering, no afterimage, no stop.)
-func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: Vector3, apart: float, template: StringName, stop: float, fatal: bool, brief: bool) -> float:
+## (`manner`: a brief one, between others in a crowd: no gathering, no afterimage, no stop.)
+func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: Vector3, apart: float, template: StringName, stop: float, fatal: bool, manner: StringName) -> float:
 	var scale: float = _scale()
 	var hit: bool = line.outcome == CombatAttackResult.Outcome.HIT
 	var heavy: bool = template == TEMPLATE_HEAVY
@@ -466,7 +430,7 @@ func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: V
 	if between.length() > 0.01:
 		apart = between.length()
 		direction = between / apart
-	if hit:
+	if hit and manner != BattleDuelTake.FINISH:
 		var knocked: Vector3 = _knock.get(line.target_id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
 		_knock[line.target_id] = knocked.limit_length(KNOCKBACK_CAP)
 	var wound: bool = _wound_up.get(line.actor_id, false)
@@ -480,7 +444,7 @@ func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: V
 	for id: StringName in [line.actor_id] if busy > 0.0 else [line.actor_id, line.target_id]:
 		_stop(id)
 		_still(id)
-	var take: BattleDuelTake = BattleDuelTake.of(me, you, home, theirs, _stand(line.target_id), direction, apart, template, line.way, line.outcome, wound, scale, stop, not _duel, brief, busy)
+	var take: BattleDuelTake = BattleDuelTake.of(me, you, home, theirs, _stand(line.target_id), direction, apart, template, line.way, line.outcome, wound, scale, stop, not _duel, manner, busy, fatal)
 	take.me.id = line.actor_id
 	take.you.id = line.target_id
 	take.told = _told + 1
@@ -488,19 +452,42 @@ func _play_take(line: BattleNarrationLine, me: Node3D, you: Node3D, direction: V
 	for part: BattleDuelTake.Part in [take.me, take.you]:
 		if part.turned_by > 0.0 and not part.waits:
 			view.led[part.id] = true
-	if heavy and not wound and not brief:
+	# A 绝招's first hit has the close-up; its first blow is a rush from where it was opened.
+	var first: bool = hit and line.in_special and not _special_hits.has(line.actor_id)
+	if first:
+		_special_hits[line.actor_id] = true
+	if line.in_special and wound:
+		_rush_ghosts(line.actor_id, me, take.sets_off, take.meets - take.sets_off)
+	if heavy and not wound and manner == BattleDuelTake.FULL:
 		_charge(me, take.sets_off, _colour_of(line.actor_id, CHARGE_MOTE))
 		_gather(line.actor_id, me, take.sets_off)
 	take.then(take.sets_off, _take_sets_off.bind(line, me, take, heavy))
 	if take.released >= 0.0:
 		take.then(take.released, _take_throws.bind(line, me, take, take.meeting))
-	take.then(take.meets, _tell_meeting.bind(line, you, direction, take, stop, fatal))
+	if manner == BattleDuelTake.FINISH:
+		view.keep_lying(line.target_id, take.free_at + take.scale)
+		take.then(take.free_at, _finished.bind(line.target_id))
+	take.then(take.meets, _tell_meeting.bind(line, you, direction, take, stop, fatal, first))
 	if take.pressed:
 		take.then(take.parts_at, _take_parts.bind(me, you, direction, take))
-	if fatal:
-		_approach(line, true, take.meets)
+	if fatal or first:
+		_approach(line, fatal, take.meets)
 	set_process(true)
 	return take.meets
+
+
+## `line`'s blow with nobody there to be struck (gone from the map, or down already): through the air, and on guard
+## again; how long until it would have landed.
+func _play_miss(line: BattleNarrationLine, me: Node3D, direction: Vector3, template: StringName) -> float:
+	_stop(line.actor_id)
+	_still(line.actor_id)
+	_wound_up.erase(line.actor_id)
+	var part: BattleDuelTake.Part = BattleDuelTake.in_the_air(line.actor_id, me, _stand(line.actor_id), direction, template, line.way, _scale())
+	_solos[line.actor_id] = part
+	if part.turned_by > 0.0:
+		view.led[line.actor_id] = true
+	set_process(true)
+	return part.lands
 
 
 ## `take` is over with. (What it still had to do holds on to it: let go of that too.)
@@ -526,19 +513,11 @@ func _drop_all() -> void:
 	_solos.clear()
 
 
-## `id`'s limbs out of the older motions, where they are (how it leans, the exchange straightens).
+## `id` out of its reel, where it is (how it leans, the exchange straightens).
 func _still(id: StringName) -> void:
 	var reel: Tween = _side_tweens.get(id)
 	if reel != null and reel.is_valid():
 		reel.kill()
-	var limb: Tween = _limb_tweens.get(id)
-	if limb != null and limb.is_valid():
-		limb.kill()
-	var person: Person = _model(id) as Person
-	if person != null:
-		person.swing = 0.0
-		person.react = ""
-		person.react_amount = 0.0
 
 
 ## (Here and below: either may have been taken off the map since the blow was told.)
@@ -547,7 +526,7 @@ func _take_sets_off(line: BattleNarrationLine, striker: Variant, take: BattleDue
 		return
 	var me: Node3D = striker
 	if not take.brief:
-		_ghost(me, Color(GHOST, 0.22), 0.7)
+		_ghost(me, Color(_colour_of(line.actor_id, GHOST), 0.34) if line.in_special else Color(GHOST, 0.22), 0.7)
 	if not take.brief and not _effects.is_empty() and is_instance_valid(_effects.back()) and String(_effects.back().name).begins_with("Afterimage"):
 		# Not over the figure itself: seen once it has left the place.
 		var left_behind: Node3D = _effects.back()
@@ -595,14 +574,14 @@ func _take_throws(line: BattleNarrationLine, striker: Variant, take: BattleDuelT
 	_throw(line.actor_id, line.target_id, line.outcome, maxf(take.meets - take.released, 0.01), to)
 
 
-func _tell_meeting(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
+func _tell_meeting(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool, first: bool) -> void:
 	_meeting = take
-	_take_meets(line, struck, direction, take, stop, fatal)
+	_take_meets(line, struck, direction, take, stop, fatal, first)
 	_meeting = null
 
 
 ## They meet: the light, the sparks, the sound, the word over it and the flash, all in the one frame.
-func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool) -> void:
+func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3, take: BattleDuelTake, stop: float, fatal: bool, first: bool) -> void:
 	var heavy: bool = template_of(line.tag) == TEMPLATE_HEAVY
 	var seconds: float = _seconds(_feel().impact_burst_seconds)
 	_landed(take.told)
@@ -620,7 +599,7 @@ func _take_meets(line: BattleNarrationLine, struck: Variant, direction: Vector3,
 				_motif(line.target_id, line.actor_id, direction)
 			if stop > 0.0:
 				_jolt_stage(line.target_id, heavy)
-				_burst(line, fatal, stop, false)
+				_burst(line, fatal, stop, first)
 				return
 			_meeting_light(you, take.meeting, 0.6, seconds)
 		CombatAttackResult.Outcome.PARRY:
@@ -655,12 +634,10 @@ func _take_parts(striker: Variant, struck: Variant, direction: Vector3, take: Ba
 
 
 ## Whether a parry of `line`'s blow rings: not where a bare hand, a lash or a whisk is all one of the two
-## has. In a fight of more, one told by the older motions always does (as 战斗特效 has it).
+## has.
 func rings(line: BattleNarrationLine) -> bool:
 	if not _takes.is_empty() and _takes.back().told == _told and _takes.back().me.id == line.actor_id:
 		return _takes.back().rings
-	if not _duel:
-		return true
 	for id: StringName in [line.actor_id, line.target_id]:
 		var person: Person = _model(id) as Person
 		if person != null and not BattleDuelTake.is_hard(person):
@@ -751,10 +728,6 @@ func end() -> void:
 		if reeled != null:
 			reeled.rotation.z = 0.0
 	_side_tweens.clear()
-	for tween: Tween in _limb_tweens.values():
-		if tween.is_valid():
-			tween.kill()
-	_limb_tweens.clear()
 	for id: StringName in _guards.keys():
 		var person: Person = _model(id) as Person
 		if person != null:
@@ -845,6 +818,10 @@ func settle(stances: Array, keep_weapon_of: StringName = &"") -> void:
 		if model == null:
 			continue
 		listed[id] = true
+		if _felled.has(id) and view.stands(id):
+			# (Nobody chose, and it came to: it fights on.)
+			_felled.erase(id)
+			view.keep_lying(id, 0.0)
 		if _feel().fall_seconds > 0.0 and not _felled.has(id):
 			view.hold_fall(id)
 		_schools[id] = StringName(String(stance[4])) if stance.size() > 4 else &""
@@ -957,12 +934,6 @@ func windup(actor_id: StringName, words: String = "") -> void:
 		if _solos[actor_id].turned_by > 0.0:
 			view.led[actor_id] = true
 		set_process(true)
-		return
-	_raise(actor_id, model, TEMPLATE_HEAVY, seconds * 0.5)
-	var tween: Tween = _tween(actor_id)
-	tween.set_parallel(true)
-	tween.tween_property(model, "scale:y", CROUCH * _tall(model), seconds * 0.5).set_ease(Tween.EASE_OUT)
-	tween.tween_property(model, "rotation:x", LEAN * 0.5, seconds * 0.5).set_ease(Tween.EASE_OUT)
 
 
 ## 战斗观感 B: a 重 gathers light as it is wound up — a light of its school's colour on the one
@@ -995,7 +966,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false, mine: bool = true
 	if not line.art.is_empty() and not line.has_blow and play_art(line):
 		return
 	if line.is_special and not line.has_blow:
-		_special_opening(line.actor_id, line.target_id)
+		_special_opening(line.actor_id)
 		return
 	if not line.has_blow:
 		return
@@ -1010,17 +981,15 @@ func play_line(line: BattleNarrationLine, fatal: bool = false, mine: bool = true
 	var stop: float = _seconds(_feel().hit_stop_seconds) if landed and (template == TEMPLATE_HEAVY or line.in_special or fatal) else 0.0
 	if template == TEMPLATE_HEAVY:
 		stop *= HEAVY_STOP
-	var taken: bool = not line.in_special and you != null and _exchanges(me) and _exchanges(you) and not _felled.has(line.target_id)
-	var brief: bool = taken and not mine and not _duel and not fatal
-	if brief:
+	# One who lies there already can only be finished.
+	var lying: bool = _felled.has(line.target_id)
+	var taken: bool = you != null and _exchanges(me) and _exchanges(you) and (landed or not lying)
+	var manner: StringName = BattleDuelTake.FINISH if lying else _manner(line, mine, fatal)
+	if taken and manner == BattleDuelTake.BRIEF:
 		stop = 0.0
 	played.append([line.actor_id, template, line.outcome, stop > 0.0])
 	if played.size() > 64:
 		played.pop_front()
-	_blow_colour = blow_colour(line)
-	_blow_target = line.target_id
-	_blow_outcome = line.outcome
-	_blow_fatal = fatal
 	# How far the one struck at is from where the striker stands (not from where a blow just
 	# before left it: a beast still coming back leaps from its place all the same).
 	var stand: Vector3 = me.global_position - me.position + _stand(line.actor_id)
@@ -1030,11 +999,9 @@ func play_line(line: BattleNarrationLine, fatal: bool = false, mine: bool = true
 		direction = Vector3(you.global_position.x - stand.x, 0.0, you.global_position.z - stand.z) / apart
 	var impact: float = 0.0
 	if taken:
-		impact = _play_take(line, me, you, direction, apart, template, stop, fatal, brief)
-	else:
-		impact = _attack(line.actor_id, me, direction, template, stop, line.in_special, motion_of(line.weapon_skill, template), apart)
-		if you != null and not line.target_id.is_empty():
-			_defend(line.target_id, you, direction, line, impact, stop)
+		impact = _play_take(line, me, you, direction, apart, template, stop, fatal, manner)
+	elif _exchanges(me):
+		impact = _play_miss(line, me, direction, template)
 	_told += 1
 	if impact > 0.0:
 		_due[_told] = line.target_id
@@ -1044,12 +1011,14 @@ func play_line(line: BattleNarrationLine, fatal: bool = false, mine: bool = true
 		_contact_tweens.append(arrives)
 		arrives.tween_interval(impact)
 		arrives.tween_callback(_landed.bind(_told))
-	if fatal and not line.target_id.is_empty():
+	if fatal and lying and taken:
+		_flare_stage()
+	elif fatal and not line.target_id.is_empty():
 		# The one felled falls as the blow lands (after its freeze), dust rising where it comes down.
 		var fall: Tween = _new_tween()
 		_fall_tweens = _fall_tweens.filter(func(tween: Tween) -> bool: return tween.is_valid() and tween.is_running())
 		_fall_tweens.append(fall)
-		_falling[line.target_id] = true
+		_falling[line.target_id] = view.lives(line.target_id)
 		fall.tween_interval(maxf(impact, 0.001))
 		fall.tween_callback(_flare_stage)
 		fall.tween_interval(maxf(stop, 0.001))
@@ -1076,210 +1045,16 @@ static func template_of(tag: StringName) -> StringName:
 	return TEMPLATE_PLAIN
 
 
-## 战斗肢体: the motion a blow with `weapon_skill` swings by (VoxelPerson.STRIKES): the weapon's
-## own (battle_stage.json), or for a 重 with a weapon that cuts down, sideways or up, the
-## two-handed blow from overhead.
-static func motion_of(weapon_skill: StringName, template: StringName) -> String:
-	var motion: String = String(BattleSounds.weapon_look(weapon_skill).get("motion", "fist"))
-	if template == TEMPLATE_HEAVY and motion in ["slam", "slash", "rise"]:
-		return "heavy"
-	return motion
-
-
-## Stop at arm's length instead of swinging at empty air. Never rush across the whole
-## formation or through an opponent already in close. A throw keeps its small step.
-static func _advance(template: StringName, motion: String, apart: float, special: bool) -> float:
-	var step: float = STEP_SPECIAL if special else STEP_PLAIN
-	if template == TEMPLATE_QUICK:
-		step = STEP_QUICK
-	elif template == TEMPLATE_HEAVY:
-		step = STEP_HEAVY
-	if motion == "thrown" or apart <= 0.0:
-		return step
-	var data: Dictionary = _impact("advance")
-	var gap: float = float(data.get("special" if special else String(template), 1.0))
-	return clampf(apart - gap, 0.0, float(data.get("reach", step)))
-
-
-## The attacker's step by `template`; returns when its blow lands (seconds from now). 战斗肢体:
-## its arm swings by `motion` with the step; a beast leaps.
-func _attack(id: StringName, model: Node3D, direction: Vector3, template: StringName, stop: float, special: bool, motion: String = "fist", apart: float = 0.0) -> float:
-	var feel: FeelDefinition = _feel()
-	var step: float = _seconds(feel.scene_step_seconds)
-	var windup_seconds: float = _seconds(feel.scene_windup_seconds)
-	var back: float = _seconds(feel.scene_return_seconds)
-	var home: Vector3 = _stand(id)
-	var side := Vector3(-direction.z, 0.0, direction.x)
-	_stop(id)
-	if step <= 0.0 and windup_seconds <= 0.0 and stop <= 0.0:
-		# The feel off: nothing moves.
-		model.position = home
-		model.scale = Vector3.ONE * _tall(model)
-		model.rotation.x = 0.0
-		return 0.0
-	var tween: Tween = _tween(id)
-	var impact: float = 0.0
-	var pounce: float = float(model.get_meta("pounce", 0.0))
-	var reach: float = _advance(template, motion, apart, special)
-	# Where a beast's leap comes down (INF: no leap).
-	var landing := Vector3.INF
-	var wound: bool = _wound_up.get(id, false)
-	var lead_in: float = 0.0
-	match template:
-		TEMPLATE_QUICK:
-			_ghost(model)
-			if pounce > 0.0:
-				landing = home + direction * _beast_reach(STEP_QUICK, apart)
-				_leap(tween, model, landing, step, pounce * 0.6)
-				impact = step
-			else:
-				tween.tween_property(model, "position", home + direction * reach, step * QUICK_LUNGE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
-				impact = step * QUICK_LUNGE
-		TEMPLATE_HEAVY:
-			if not wound and windup_seconds > 0.0:
-				lead_in = windup_seconds
-				_charge(model, windup_seconds, _colour_of(id, CHARGE_MOTE))
-				_gather(id, model, windup_seconds)
-				_together(tween).tween_property(model, "scale:y", CROUCH * _tall(model), windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
-				tween.tween_property(model, "rotation:x", LEAN * 0.5, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
-				tween.set_parallel(false)
-				tween.tween_interval(windup_seconds * 0.5)
-				impact += windup_seconds
-			if pounce > 0.0:
-				_together(tween).tween_property(model, "scale:y", _tall(model), step * 1.3)
-				landing = home + direction * _beast_reach(STEP_HEAVY, apart)
-				_leap(tween, model, landing, step * 1.3, pounce * HEAVY_POUNCE)
-			else:
-				_rush_ghosts(id, model, lead_in, step * 1.3)
-				_together(tween).tween_property(model, "position", home + direction * reach, step * 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				tween.tween_property(model, "scale:y", _tall(model), step * 1.3)
-				tween.tween_property(model, "rotation:x", LEAN, step * 1.3)
-			tween.set_parallel(false)
-			impact += step * 1.3
-		TEMPLATE_FEINT:
-			reach = STEP_FEINT * 0.5
-			_ghost(model)
-			tween.tween_property(model, "position", home + direction * STEP_FEINT * 0.5, step * 0.6).set_trans(Tween.TRANS_LINEAR)
-			tween.tween_property(model, "position", home + direction * STEP_FEINT * 0.5 + side * FEINT_SIDE, step * 0.5).set_ease(Tween.EASE_OUT)
-			impact = step * 0.6
-		TEMPLATE_GUARD:
-			reach = 0.0
-			_together(tween).tween_property(model, "scale:y", SINK * _tall(model), step).set_ease(Tween.EASE_OUT)
-			tween.tween_property(model, "rotation:x", -LEAN * 0.4, step).set_ease(Tween.EASE_OUT)
-			tween.set_parallel(false)
-			tween.tween_interval(step)
-			impact = step
-		_:
-			if pounce > 0.0:
-				landing = home + direction * _beast_reach(STEP_SPECIAL if special else STEP_PLAIN, apart)
-				_leap(tween, model, landing, step, pounce)
-			else:
-				if special:
-					_rush_ghosts(id, model, lead_in, step)
-				tween.tween_property(model, "position", home + direction * reach, step).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			impact = step
-	_wound_up.erase(id)
-	_swing(id, model, motion, template, wound, lead_in, impact - lead_in, stop, back)
-	if stop > 0.0:
-		# The hit-stop: held at the lunge's end, a 2 px shake across it.
-		var struck: Vector3 = landing if landing.is_finite() else home + direction * reach
-		for shake: int in 2:
-			tween.tween_property(model, "position", struck + side * SHAKE, stop * 0.25)
-			tween.tween_property(model, "position", struck - side * SHAKE, stop * 0.25)
-		tween.tween_property(model, "position", struck, 0.0)
-	if template == TEMPLATE_QUICK:
-		back *= 0.6 # 快 is back on guard at once.
-	_together(tween).tween_property(model, "position", home, back).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(model, "scale:y", _tall(model), back)
-	tween.tween_property(model, "rotation:x", 0.0, back)
-	tween.set_parallel(false)
-	tween.tween_callback(_done.bind(id))
-	return impact
-
-
-## The one hit answers the blow at `impact`: a hit flashes (by the ring), raises dust,
-## leans back and falls back after the hit-stop; a dodge steps aside; a parry shows the
-## arc and sparks and gives a little.
-func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarrationLine, impact: float, stop: float) -> void:
-	var feel: FeelDefinition = _feel()
-	var step: float = _seconds(feel.scene_step_seconds)
-	var back: float = _seconds(feel.scene_return_seconds)
-	var flash_seconds: float = _seconds(feel.scene_flash_seconds)
-	var side := Vector3(-direction.z, 0.0, direction.x)
-	_stop(id)
-	if step <= 0.0 and flash_seconds <= 0.0 and back <= 0.0:
-		model.position = _stand(id)
-		return
-	_answer(id, model, line.outcome, impact, stop, step, back)
-	# A heavy, special or felling hit has its own burst during the stop.
-	var burst: bool = stop > 0.0 and line.outcome == CombatAttackResult.Outcome.HIT
-	if _seconds(feel.impact_burst_seconds) > 0.0 and (burst or is_instance_valid(view.camera)):
-		var arrival: Tween = _new_tween()
-		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
-		_contact_tweens.append(arrival)
-		arrival.tween_interval(impact)
-		if burst:
-			var first: bool = line.in_special and not _special_hits.has(line.actor_id)
-			if first:
-				_special_hits[line.actor_id] = true
-			if _blow_fatal or first:
-				_approach(line, _blow_fatal, impact)
-			arrival.tween_callback(_burst.bind(line, _blow_fatal, stop, first))
-		else:
-			arrival.tween_callback(_contact.bind(line, direction))
-	var tween: Tween = _tween(id)
-	if impact > 0.0:
-		tween.tween_interval(impact)
-	match line.outcome:
-		CombatAttackResult.Outcome.HIT:
-			var colour: Color = FLASH_COUNTER if line.ring > 0 else FLASH_COUNTERED if line.ring < 0 else FLASH_HIT
-			var heavy: bool = template_of(line.tag) == TEMPLATE_HEAVY
-			tween.tween_callback(_flash.bind(model, colour, flash_seconds * (2.0 if heavy else 1.0)))
-			tween.tween_callback(_dust.bind(model, 2.0 if heavy else 1.0))
-			tween.tween_callback(_chips.bind(id, direction, heavy))
-			if line.in_special:
-				tween.tween_callback(_motif.bind(id, line.actor_id, direction))
-			if stop > 0.0:
-				tween.tween_callback(_jolt_stage.bind(id, heavy))
-			var knocked: Vector3 = _knock.get(id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
-			if knocked.length() > KNOCKBACK_CAP:
-				knocked = knocked.normalized() * KNOCKBACK_CAP
-			_knock[id] = knocked
-			tween.tween_property(model, "rotation:x", -LEAN, 0.0)
-			if stop > 0.0:
-				tween.tween_interval(stop)
-			_together(tween).tween_property(model, "position", _stand(id), step).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			tween.tween_property(model, "rotation:x", 0.0, back).set_ease(Tween.EASE_OUT)
-			tween.tween_property(model, "scale:y", _tall(model), back)
-			tween.set_parallel(false)
-		CombatAttackResult.Outcome.DODGE:
-			var home: Vector3 = _stand(id)
-			tween.tween_property(model, "position", home + side * DODGE_SIDE, step * 0.5).set_ease(Tween.EASE_OUT)
-			tween.tween_callback(_dust.bind(model))
-			_together(tween).tween_property(model, "position", home, back * 0.5).set_ease(Tween.EASE_IN_OUT)
-			tween.tween_property(model, "scale:y", _tall(model), back * 0.5)
-			tween.tween_property(model, "rotation:x", 0.0, back * 0.5)
-			tween.set_parallel(false)
-		CombatAttackResult.Outcome.PARRY:
-			var home: Vector3 = _stand(id)
-			tween.tween_callback(_parry_arc.bind(model, -direction))
-			_together(tween).tween_property(model, "position", home + direction * PARRY_BACK, step * 0.5).set_ease(Tween.EASE_OUT)
-			tween.tween_property(model, "scale:y", SINK * _tall(model), step * 0.5)
-			_together(tween).tween_property(model, "position", home, back * 0.6).set_ease(Tween.EASE_IN_OUT)
-			tween.tween_property(model, "scale:y", _tall(model), back * 0.6)
-			tween.tween_property(model, "rotation:x", 0.0, back * 0.6)
-			tween.set_parallel(false)
-	tween.tween_callback(_done.bind(id))
-
-
 ## Track the moving chest, not the actor's place in the formation, for both the camera
 ## and the ink. A beast's centre is much lower than a person's.
 func contact_point(id: StringName) -> Vector3:
 	var model: Node3D = _model(id)
 	if model is VoxelBeast and model.is_inside_tree():
 		return (model as VoxelBeast).part_at(&"breast")
+	if model is Person and model.is_inside_tree() and (model as Person).limp > 0.5:
+		return (model as Person).breast()
 	if model != null and model.is_inside_tree():
-		return model.global_position + Vector3.UP * (0.55 if model.has_meta("pounce") else 1.0)
+		return model.global_position + Vector3.UP
 	if is_instance_valid(view) and view.actors.has(id):
 		var actor: Node3D = view.actors[id]
 		if is_instance_valid(actor) and actor.is_inside_tree():
@@ -1289,33 +1064,47 @@ func contact_point(id: StringName) -> Vector3:
 
 func _contact(line: BattleNarrationLine, direction: Vector3) -> void:
 	var chest: Vector3 = blow_point(line.target_id)
-	if line.outcome == CombatAttackResult.Outcome.PARRY and not crossed(line.target_id):
-		chest = _guard_point(_model(line.target_id), chest)
 	if not chest.is_finite() or not is_instance_valid(view.camera) or not view.camera.is_inside_tree():
 		return
 	var at: Vector2 = view.camera.unproject_position(chest)
 	contact.emit(line, at, view.camera.unproject_position(chest + direction) - at, _seconds(_feel().impact_burst_seconds))
 
 
-## A special's opening line: the attacker gathers (the crouch and lean) in a gold flash.
-func _special_opening(actor_id: StringName, target_id: StringName) -> void:
+## A special's opening line: a gold flash on the one who opens it, gathered for it already (special_gather()); one
+## that strikes no blow is a flourish and back on guard.
+func _special_opening(actor_id: StringName) -> void:
 	var model: Node3D = _model(actor_id)
-	var windup_seconds: float = _seconds(_feel().scene_windup_seconds)
-	if model == null or windup_seconds <= 0.0:
+	var seconds: float = _seconds(_feel().scene_windup_seconds)
+	if model == null or seconds <= 0.0:
 		return
-	_stop(actor_id)
-	_flash(model, FLASH_SPECIAL, _seconds(_feel().scene_flash_seconds) * 2.0)
-	_raise(actor_id, model, TEMPLATE_PLAIN, windup_seconds * 0.5)
+	if not _wound_up.has(actor_id):
+		_act(actor_id, "flourish", seconds * FLOURISH)
+	_flash(model, Color(FLASH_SPECIAL, 0.28), _seconds(_feel().scene_flash_seconds) * 2.0)
 	_flare_stage()
-	var direction: Vector3 = _direction(model, _model(target_id))
-	var tween: Tween = _tween(actor_id)
-	tween.set_parallel(true)
-	tween.tween_property(model, "scale:y", CROUCH * _tall(model), windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
-	tween.tween_property(model, "rotation:x", LEAN * 0.5, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
-	tween.tween_property(model, "position", _stand(actor_id) - direction * 0.1, windup_seconds * 0.5)
-	tween.set_parallel(false)
-	tween.tween_callback(_done.bind(actor_id))
-	_wound_up[actor_id] = true
+
+
+## 放过 is chosen: `id` lets its weapon down; `spared` lies there meanwhile (it may be off the map at once).
+func spare(id: StringName, spared: StringName) -> void:
+	var seconds: float = _seconds(_feel().scene_return_seconds) * SPARES
+	if view == null or not is_instance_valid(view) or seconds <= 0.0:
+		return
+	if _felled.has(spared):
+		view.keep_lying(spared, seconds)
+	if not _in_take(id):
+		_act(id, "spare", seconds)
+
+
+## `id` in what one does alone (BattleDuelTake.act()), for `seconds`.
+func _act(id: StringName, named: String, seconds: float) -> void:
+	var model: Node3D = _model(id)
+	if not model is Person or seconds <= 0.0 or _felled.has(id):
+		return
+	_stop(id)
+	_still(id)
+	var part: BattleDuelTake.Part = BattleDuelTake.act(id, model, _stand(id), named, seconds)
+	if part != null:
+		_solos[id] = part
+		set_process(true)
 
 
 ## A beat won: the winner flashes gold; the first time in a fight, a hop with it.
@@ -1403,129 +1192,36 @@ func earned_shown() -> bool:
 func lines_told(told: bool) -> void:
 	if told and view != null and is_instance_valid(view):
 		for id: StringName in view.release_fallen(_falling):
-			_felled[id] = true
+			_lies(id, view.lives(id))
 
 
 ## `id`'s felling blow has landed: its figure falls.
 func _fell(id: StringName) -> void:
+	var lived: bool = _falling.get(id, false)
 	_falling.erase(id)
-	_felled[id] = true
 	if view != null and is_instance_valid(view):
 		view.release_fall(id)
+		_lies(id, lived)
+
+
+## `id` is down. One who `lives` lies there, dead since or not, until the blow that finishes it has been seen, it
+## is let go, it comes to, or the fight is over.
+func _lies(id: StringName, lives: bool) -> void:
+	_felled[id] = true
+	if lives and _seconds(_feel().scene_step_seconds) > 0.0:
+		view.keep_lying(id, INF)
+
+
+## A blow at `id`, who lies there, has been seen: what is left of it takes its place, if it is dead.
+func _finished(id: StringName) -> void:
+	if view != null and is_instance_valid(view):
+		view.keep_lying(id, INF if view.lives(id) else WorldVoxelView.LINGER_AFTER)
 
 
 func _dust_of(id: StringName, amount: float) -> void:
 	var model: Node3D = _model(id)
 	if model != null:
 		_dust(model, amount)
-
-
-## The arm goes up before the blow (a 重's half beat, a special's opening line): wound up within
-## `seconds`, by the motion of the weapon the figure stands on guard with.
-func _raise(id: StringName, model: Node3D, template: StringName, seconds: float) -> void:
-	var person: Person = model as Person
-	if person == null or seconds <= 0.0:
-		return
-	person.begin_strike(motion_of(StringName(_guards.get(id, "")), template), SWING_POWER.get(template, 1.0))
-	_limb(id).tween_property(person, "swing", -1.0, seconds).set_ease(Tween.EASE_OUT)
-
-
-## The blow's swing: wound up (over `lead_in`, or at once when the figure is `wound` up already or
-## the blow has no windup of its own: the travel is what is seen), through within `strike`, held
-## over the hit-stop and a moment more, back on guard within `back`.
-func _swing(id: StringName, model: Node3D, motion: String, template: StringName, wound: bool, lead_in: float, strike: float, stop: float, back: float) -> void:
-	var person: Person = model as Person
-	if person == null or strike <= 0.0:
-		return
-	# Wound up already (a 重's half beat, a special's opening): the hand that is up strikes.
-	person.begin_strike(motion, SWING_POWER.get(template, 1.0), wound and person.swing < 0.0)
-	var tween: Tween = _limb(id)
-	if lead_in > 0.0:
-		tween.tween_property(person, "swing", -1.0, lead_in * 0.5).set_ease(Tween.EASE_OUT)
-		tween.tween_interval(lead_in * 0.5)
-	elif not wound or person.swing > -1.0:
-		person.swing = -1.0
-	# 战斗特效: as the blow sets off its edge leaves its light; what is thrown leaves the hand.
-	if motion == "thrown":
-		tween.tween_callback(_throw.bind(id, _blow_target, _blow_outcome, strike))
-	else:
-		tween.tween_callback(_trail.bind(id, strike, _blow_colour))
-	tween.tween_property(person, "swing", float(SWING_REACH.get(template, 1.0)), strike).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_interval(stop + _seconds(_feel().scene_step_seconds))
-	if template == TEMPLATE_FEINT:
-		tween.tween_property(person, "swing", FEINT_DRAW, back * 0.3).set_ease(Tween.EASE_OUT)
-	tween.tween_property(person, "swing", 0.0, back).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
-
-
-## The one struck at answers with its limbs at `impact`: thrown open by a hit (held over the
-## hit-stop), leaning out of a miss, the weapon across for a parry (up a little before the blow).
-func _answer(id: StringName, model: Node3D, outcome: int, impact: float, stop: float, step: float, back: float) -> void:
-	var person: Person = model as Person
-	if person == null or back <= 0.0:
-		return
-	var tween: Tween = _limb(id)
-	person.swing = 0.0
-	match outcome:
-		CombatAttackResult.Outcome.HIT:
-			tween.tween_interval(impact)
-			tween.tween_callback(_react.bind(id, "hit", 1.0))
-			tween.tween_interval(stop + step)
-			tween.tween_property(person, "react_amount", 0.0, back).set_ease(Tween.EASE_OUT)
-		CombatAttackResult.Outcome.DODGE:
-			tween.tween_interval(impact)
-			tween.tween_callback(_react.bind(id, "dodge", 0.0))
-			tween.tween_property(person, "react_amount", 1.0, step * 0.5).set_ease(Tween.EASE_OUT)
-			tween.tween_property(person, "react_amount", 0.0, back * 0.5).set_ease(Tween.EASE_IN_OUT)
-		CombatAttackResult.Outcome.PARRY:
-			tween.tween_interval(impact * 0.5)
-			tween.tween_callback(_react.bind(id, "parry", 0.0))
-			tween.tween_property(person, "react_amount", 1.0, impact * 0.5).set_ease(Tween.EASE_OUT)
-			tween.tween_interval(stop + step * 0.5)
-			tween.tween_property(person, "react_amount", 0.0, back * 0.6).set_ease(Tween.EASE_IN_OUT)
-		_:
-			tween.tween_interval(impact)
-
-
-## `id`'s figure answers a blow now (the figure may be gone by then).
-func _react(id: StringName, kind: String, amount: float) -> void:
-	var person: Person = _model(id) as Person
-	if person != null:
-		person.swing = 0.0
-		person.react = kind
-		person.react_amount = amount
-
-
-## A new show for `id`'s limbs (the one before it stops where it is).
-func _limb(id: StringName) -> Tween:
-	var old: Tween = _limb_tweens.get(id)
-	if old != null and old.is_valid():
-		old.kill()
-	var tween: Tween = _new_tween()
-	_limb_tweens[id] = tween
-	return tween
-
-
-## Whether `id`'s limbs are in a blow or an answer now (tests).
-func limbs_running(id: StringName) -> bool:
-	var tween: Tween = _limb_tweens.get(id)
-	return tween != null and tween.is_valid() and tween.is_running()
-
-
-## A beast's leap to `to` within `seconds`: an arc `height` high from where it is, nose up as it
-## leaves the ground and down as it lands.
-func _leap(tween: Tween, model: Node3D, to: Vector3, seconds: float, height: float) -> void:
-	tween.tween_method(_leap_step.bind(model, [], to, height), 0.0, 1.0, seconds)
-
-
-## One moment `t` (0..1) of a leap (`model` may be gone by then; `from` holds where it began).
-func _leap_step(t: float, model: Variant, from: Array, to: Vector3, height: float) -> void:
-	if not is_instance_valid(model):
-		return
-	var beast: Node3D = model
-	if from.is_empty():
-		from.append(beast.position)
-	beast.position = (from[0] as Vector3).lerp(to, t) + Vector3.UP * height * sin(t * PI)
-	beast.rotation.x = lerpf(-POUNCE_PITCH, POUNCE_PITCH, t)
 
 
 # --- the figures ----------------------------------------------------------------------------
@@ -1611,6 +1307,8 @@ func _done(id: StringName) -> void:
 ## in for a blow or a special (战斗观感 B: the panel stays out of the way until it is over).
 func blows_playing() -> bool:
 	if punched() or _pushed or _takes.any(func(take: BattleDuelTake) -> bool: return take.me.at < take.free_at):
+		return true
+	if _solos.values().any(func(solo: BattleDuelTake.Part) -> bool: return solo.lands > 0.0):
 		return true
 	for tween: Tween in _tweens.values():
 		if tween != null and tween.is_valid() and tween.is_running():
@@ -1748,60 +1446,6 @@ func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void
 	tween.chain().tween_callback(_drop_effect.bind(gather))
 
 
-## A blow told outside an exchange (one on horseback) has nothing solving the meeting. Follow
-## the visible guard for the arc and the ink, just as an exchange follows it for the sparks.
-static func _guard_point(model: Node3D, fallback: Vector3) -> Vector3:
-	var person := model as Person
-	if person != null and person.is_inside_tree() and person.off_guard() != &"":
-		return person.limb(person.off_guard())[1]
-	return fallback
-
-
-## A parry: an arc of light before the chest, facing `toward`, and three sparks off it.
-func _parry_arc(model: Node3D, toward: Vector3) -> void:
-	var seconds: float = _seconds(_feel().scene_step_seconds)
-	if seconds <= 0.0 or not is_instance_valid(model) or model.get_parent() == null:
-		return
-	var arc := Node3D.new()
-	arc.name = "ParryArc"
-	model.get_parent().add_child(arc)
-	arc.global_position = _guard_point(model, model.global_position + Vector3.UP * 1.1 + toward * 0.35)
-	_effects.append(arc)
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow.albedo_color = ARC
-	glow.render_priority = VoxelBackdrop.OVER_BACKDROP
-	var side := Vector3(-toward.z, 0.0, toward.x)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.1, 0.1, 0.04)
-	for index: int in 5:
-		var angle: float = (float(index) - 2.0) * 0.4
-		var part := MeshInstance3D.new()
-		part.mesh = mesh
-		part.material_override = glow
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		part.position = side * sin(angle) * 0.45 + Vector3.UP * (cos(angle) * 0.45 - 0.3)
-		arc.add_child(part)
-	var spark := StandardMaterial3D.new()
-	spark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spark.albedo_color = SPARK
-	var tween: Tween = _new_tween().set_parallel(true)
-	_effect_tweens[arc] = tween
-	for index: int in 3:
-		var bit := MeshInstance3D.new()
-		bit.mesh = mesh
-		bit.scale = Vector3.ONE * 0.5
-		bit.material_override = spark
-		bit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		arc.add_child(bit)
-		var fly: Vector3 = (side * (float(index) - 1.0) * 0.5 + Vector3.UP * 0.6 + toward * 0.3)
-		tween.tween_property(bit, "position", fly, seconds * 1.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		tween.tween_property(bit, "scale", Vector3.ZERO, seconds * 1.5).set_ease(Tween.EASE_IN)
-	tween.tween_property(glow, "albedo_color:a", 0.0, seconds * 1.2)
-	tween.chain().tween_callback(_drop_effect.bind(arc))
-
-
 # --- 战斗绝招: the schools' colours, a special's opening, its figure --------------------------------
 
 
@@ -1845,6 +1489,14 @@ func special_gather(actor_id: StringName, seconds: float) -> void:
 	if model == null or model.get_parent() == null or seconds <= 0.0:
 		return
 	var colour: Color = _colour_of(actor_id, school_colour(&"default"))
+	_stop(actor_id)
+	_still(actor_id)
+	if _exchanges(model):
+		_wound_up[actor_id] = true
+		_solos[actor_id] = BattleDuelTake.gathered(actor_id, model, _stand(actor_id), model.basis.z.normalized(), seconds)
+		if _solos[actor_id].turned_by > 0.0:
+			view.led[actor_id] = true
+		set_process(true)
 	_charge(model, seconds, colour)
 	if BattlePace.hit_flash:
 		var turn: Tween = _new_tween().set_parallel(true)
@@ -1981,14 +1633,7 @@ func play_art(line: BattleNarrationLine) -> bool:
 	var glow: Dictionary = arts.get("light", {})
 	if float(glow.get("energy", 0.0)) > 0.0:
 		_light("ArtLight", parent, at + Vector3.UP * 1.3, colour, glow, seconds)
-	var person: Person = me as Person
-	var pose: String = String(look.get("pose", ""))
-	if person != null and Person.REACTIONS.has(pose):
-		var limb: Tween = _limb(line.actor_id)
-		limb.tween_callback(_react.bind(line.actor_id, pose, 0.0))
-		limb.tween_property(person, "react_amount", 1.0, seconds * 0.2).set_ease(Tween.EASE_OUT)
-		limb.tween_interval(seconds * 0.45)
-		limb.tween_property(person, "react_amount", 0.0, seconds * 0.3).set_ease(Tween.EASE_IN_OUT)
+	_act(line.actor_id, String(look.get("pose", "")), seconds * ART_STANCE)
 	match String(look.get("stage", "")):
 		"jolt":
 			_jolt_stage(line.actor_id, true)
@@ -2015,13 +1660,9 @@ func _art_struck(id: StringName) -> void:
 	if model == null:
 		return
 	_flash(model, FLASH_HIT, _seconds(_feel().scene_flash_seconds) * 2.0)
-	var person: Person = model as Person
-	if person == null:
-		return
-	var limb: Tween = _limb(id)
-	limb.tween_callback(_react.bind(id, "hit", 0.7))
-	limb.tween_interval(_seconds(_feel().scene_step_seconds))
-	limb.tween_property(person, "react_amount", 0.0, maxf(0.01, _seconds(_feel().scene_return_seconds))).set_ease(Tween.EASE_OUT)
+	# (One in an exchange has its hands full.)
+	if not _in_take(id):
+		_act(id, "flinch", _seconds(_feel().scene_step_seconds) + _seconds(_feel().scene_return_seconds))
 
 
 # --- 战斗特效: the light of a swing, what is thrown, the chips, the ground -------------------------
@@ -2048,39 +1689,6 @@ static func trail_colour(line: BattleNarrationLine) -> Color:
 ## the fight's look: none in a 切磋 or a 拆招).
 static func blood_for(mode: int) -> int:
 	return int(_impact("blood").get(BattleArena.look_for(mode), 0))
-
-
-## How far a beast leaps at one `apart` away: to within the gap of it, never short of the
-## step a blow takes anyway (`step`) nor past its reach.
-static func _beast_reach(step: float, apart: float) -> float:
-	var beast: Dictionary = _impact("beast")
-	return maxf(step, minf(apart - float(beast.get("gap", 0.85)), float(beast.get("reach", 2.4))))
-
-
-## `id`'s weapon leaves its light for the `seconds` its blow travels (nothing for a bare hand).
-func _trail(id: StringName, seconds: float, colour: Color) -> void:
-	var person: Person = _model(id) as Person
-	var fade: float = _seconds(_feel().afterimage_seconds)
-	if person == null or fade <= 0.0 or seconds <= 0.0 or person.get_parent() == null:
-		return
-	var edge: Array = person.strike_edge()
-	if edge.is_empty():
-		return
-	var trail := BattleSwingTrail.new()
-	trail.name = "SwingTrail"
-	trail.source = edge[0]
-	# The outer part of the edge: a band of light, not a filled fan.
-	trail.from = (edge[1] as Vector3).lerp(edge[2], float(_impact("trail").get("inner", 0.5)))
-	trail.to = edge[2]
-	trail.colour = colour
-	trail.sampling = seconds
-	trail.fade = fade
-	person.get_parent().add_child(trail)
-	_effects.append(trail)
-	var tween: Tween = _new_tween()
-	_effect_tweens[trail] = tween
-	tween.tween_interval(seconds + fade + 0.05)
-	tween.tween_callback(_drop_effect.bind(trail))
 
 
 ## What `id` throws flies from its hand to `target_id`'s chest within `seconds` (the blow's
@@ -2234,7 +1842,7 @@ func _burst(line: BattleNarrationLine, fatal: bool, stop: float, first: bool) ->
 	var slowing: Dictionary = data.get("slow", {}) if fatal else focus
 	var stretch: float = seconds * float(slowing.get("seconds", 0.0)) if fatal or first else 0.0
 	if not line.in_special or first or fatal:
-		_punch(_impact_zoom(line, fatal), stop + maxf(seconds * 0.25, stretch * 0.75), seconds * 0.6, contact_point(line.target_id), power)
+		_punch(_impact_zoom(line, fatal), stop + maxf(seconds * 0.25, stretch * 0.75), seconds * 0.6, _framed(line.target_id), power)
 	# The ground thrown out round the one struck, a white light where it landed, the camera shaken
 	# the way the blow went (not with the setting's 闪光 off).
 	_shock(line.target_id, power, seconds * float(data.get("shock", {}).get("seconds", 0.7)))
@@ -2311,13 +1919,17 @@ func _rush_ghosts(id: StringName, model: Node3D, after: float, seconds: float) -
 	var count: int = int(_impact("burst").get("rush_ghosts", 3))
 	if count <= 0 or seconds <= 0.0 or _seconds(_feel().afterimage_seconds) <= 0.0 or _seconds(_feel().impact_burst_seconds) <= 0.0:
 		return
-	var colour: Color = Color(_colour_of(id, Color(GHOST.r, GHOST.g, GHOST.b)), 0.45)
+	var colour: Color = Color(_colour_of(id, Color(GHOST.r, GHOST.g, GHOST.b)), 0.26)
 	var tween: Tween = _new_tween()
 	_rush_tweens = _rush_tweens.filter(func(running: Tween) -> bool: return running.is_valid() and running.is_running())
 	_rush_tweens.append(tween)
 	tween.tween_interval(maxf(after, 0.001))
+	var left_at: float = 0.0
 	for index: int in count:
-		tween.tween_interval(seconds * (0.3 if index == 0 else 0.6 / float(count)))
+		# (Evenly along the way: it goes the faster the nearer it comes.)
+		var along: float = pow((index + 0.4) / count, 1.0 / 2.2)
+		tween.tween_interval(seconds * (along - left_at))
+		left_at = along
 		tween.tween_callback(_ghost.bind(model, colour, 1.6))
 
 
@@ -2415,13 +2027,20 @@ static func _impact_zoom(line: BattleNarrationLine, fatal: bool) -> float:
 	return float(_impact("focus").get("fatal" if fatal else "special", normal))
 
 
+## What a close-up on `id` keeps in its place: where it is struck; one lying there is brought in toward the middle
+## (it lies at the stage's edge, with the one finishing it over it).
+func _framed(id: StringName) -> Vector3:
+	var at: Vector3 = contact_point(id)
+	return at + (at - view.stage_target()) * LYING_IN if _felled.has(id) and at.is_finite() and view.staged else at
+
+
 ## Start moving during the lunge so the main camera move finishes before the impact
 ## ink is placed. Nothing more to do for later strikes in the same rush.
 func _approach(line: BattleNarrationLine, fatal: bool, travel: float) -> void:
 	if travel <= 0.0 or punched() or _pushed or _feel().battle_zoom_seconds <= 0.0:
 		return
 	var share: float = lerpf(1.0, _impact_zoom(line, fatal), float(_impact("focus").get("approach", 0.7)))
-	view.nudge(share, travel, contact_point(line.target_id))
+	view.nudge(share, travel, _framed(line.target_id))
 
 
 ## Hold one framing through a rapid combination. A heavier blow may take over;

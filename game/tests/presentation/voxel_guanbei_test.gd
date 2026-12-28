@@ -559,12 +559,13 @@ func _check_worksite(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(rider.has("mount"), "the riders sit a horse in the view (owner Q3: the view only)")
 	var summoned: Array[NpcRuntimeState] = map.summon(&"guanbei.fence_gate.riders") # TEST-ONLY: the riders in, to see them seated
 	await _frames(tree, 3)
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 	var mounted: int = 0
 	for npc: NpcRuntimeState in summoned:
 		var actor: Node3D = view.actors.get(npc.character_id)
 		if actor != null:
 			for child: Node in actor.get_children():
-				mounted += 1 if child.has_meta("mounted") else 0
+				mounted += 1 if child is Person and (child as Person).saddle > 0.0 else 0
 	_check(summoned.size() == 6 and mounted == 6, "six riders, each on a pony: %d %d" % [summoned.size(), mounted])
 	for npc: NpcRuntimeState in summoned:
 		map.npcs.leave_for_good(npc) # TEST-ONLY: and gone again

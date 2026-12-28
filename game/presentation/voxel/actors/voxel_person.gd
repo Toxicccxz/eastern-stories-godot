@@ -63,41 +63,12 @@ const BREATH_STEP: float = 0.004
 ## strapped to the left forearm; lantern (灯笼, 巡夜禁军): hung from the left hand.
 const EXTRAS: Array[String] = ["towel_neck", "bracers", "leg_wraps", "armor", "shield", "lantern"]
 
-## 战斗肢体 (DECISIONS「战斗肢体」): how a fighter stands and strikes. A pose is nine angles
-## (radians): the striking arm forward (negative: forward and up) and outward, the other arm
-## forward and outward, the body's lean forward and its turn toward the striking side, the
-## weapon's tip over the level (0 straight ahead, PI/2 straight up), the front leg and the rear.
-const GUARD: Array[float] = [-0.85, -0.15, -0.55, -0.25, 0.0, 0.2, 0.7, -0.24, 0.22]
-## A strike by its motion (battle_stage.json moves.weapons: the weapon's skill → its motion):
-## where the body winds up to and where the blow ends. `swing` goes from the guard (0) back to the
-## windup (-1) and through the guard to the blow's end (1).
-const STRIKES: Dictionary[String, Array] = {
-	"slam": [[-2.5, 0.1, -0.3, -0.1, -0.06, 0.4, 2.4, -0.2, 0.25], [-0.95, -0.25, 0.3, 0.3, 0.14, -0.15, -0.15, -0.5, 0.42]],
-	"slash": [[-2.1, 0.7, -0.35, -0.1, -0.04, 0.45, 2.0, -0.2, 0.25], [-0.8, -0.9, 0.2, 0.4, 0.1, -0.25, 0.0, -0.5, 0.42]],
-	"heavy": [[-2.9, 0.0, -2.7, 0.0, -0.1, 0.2, 2.6, -0.15, 0.2], [-0.6, -0.1, -0.5, -0.1, 0.2, -0.05, -0.3, -0.6, 0.5]],
-	"rise": [[0.0, 0.2, -0.3, -0.1, 0.1, 0.4, -0.5, -0.2, 0.25], [-1.9, -0.1, -0.2, 0.2, -0.08, -0.1, 1.2, -0.45, 0.4]],
-	"quick": [[0.35, 0.15, -0.9, -0.2, 0.0, 0.4, 0.1, -0.2, 0.25], [-1.5, -0.15, 0.2, 0.3, 0.1, -0.2, 0.0, -0.55, 0.45]],
-	"whip": [[-1.6, 1.1, -0.4, -0.1, 0.0, 0.45, 1.2, -0.2, 0.25], [-1.2, -0.7, 0.1, 0.4, 0.08, -0.25, 0.0, -0.45, 0.4]],
-	"thrown": [[-2.5, 0.2, -0.8, -0.2, -0.06, 0.4, 1.5, -0.2, 0.25], [-1.25, -0.2, 0.2, 0.3, 0.1, -0.15, 0.0, -0.45, 0.4]],
-	"fist": [[0.3, 0.2, -1.0, -0.25, 0.0, 0.4, 0.7, -0.2, 0.25], [-1.5, -0.1, 0.1, 0.1, 0.08, -0.2, 0.7, -0.5, 0.42]],
-}
-## How the one struck at answers (`react`, by `react_amount` 0..1): thrown open by a hit, leaning
-## out of a blow's way, the weapon (or both forearms) across the chest. The same nine angles,
-## then the body's lean to the side and the weapon's turn across the body.
-const REACTIONS: Dictionary[String, Array] = {
-	"hit": [-0.3, 0.5, -0.2, 0.5, -0.15, 0.4, 1.1, -0.2, 0.4, 0.0, 0.0],
-	"dodge": [-0.4, 0.3, -0.9, 0.8, 0.1, 0.1, 0.9, -0.6, 0.5, 0.18, 0.0],
-	"parry": [-1.35, -0.35, -1.2, -0.3, -0.04, 0.15, 0.9, -0.36, 0.34, 0.0, 1.1],
-	# 战斗运功: how one stands to work its 气 (both hands before the belly, square on), to cast
-	# (the off hand flung out ahead: 左手一挥) and to roar (the chest thrown out, the arms wide).
-	"gather": [-0.62, -0.32, -0.62, -0.32, 0.0, -0.2, 1.3, -0.1, 0.1, 0.0, 0.0],
-	"cast": [-0.25, 0.2, -1.5, 0.05, 0.06, -0.3, 0.9, -0.3, 0.28, 0.0, 0.0],
-	"roar": [-0.45, 0.95, -0.45, 0.95, -0.2, -0.2, 0.9, -0.2, 0.2, 0.0, 0.0],
-	# 练功演出: the bow to a master (both hands joined before the breast, the body bent low).
-	"bow": [-1.15, -0.4, -1.15, -0.4, 0.8, 0.0, 0.7, -0.05, 0.05, 0.0, 0.0],
-}
-## One lying senseless: the arms fallen outward, the legs a little apart.
-const LIMP: Array[float] = [0.0, 0.35, 0.0, 0.35, 0.0, 0.0, 0.7, -0.15, 0.15]
+## One that falls has gone through its buckling knees by this share of the fall; one off a horse comes down this
+## far to its side.
+const BUCKLES_BY: float = 0.4
+const OFF_THE_HORSE: float = 1.0
+## How big a rider is beside one on foot.
+const RIDER_SIZE: float = 0.92
 ## What a fighter's hand may hold, by the weapon's skill ("" bare-handed: nothing).
 const ARMS: Array[String] = ["sword", "blade", "dagger", "axe", "hammer", "staff", "fork", "whip", "throwing"]
 ## What a look carries in its hand that is a weapon already: nothing more is drawn there.
@@ -147,8 +118,7 @@ var knees: Array[Node3D] = []
 var ankles: Array[Node3D] = []
 ## The head and what is on it, over the neck (a joint like the others: the torso's space).
 var neck: Node3D
-## The pose the fight's show holds the figure in (null: the older motions alone: GUARD, STRIKES),
-## the one shown last, and the point in the world its blade is brought to (INF: none), how surely (0..1).
+## The pose the fight's show holds the figure in (null: none: its guard's own), the one shown last, and the point in the world its blade is brought to (INF: none), how surely (0..1).
 var fight_pose: VoxelFightPose
 var shown_pose: VoxelFightPose
 var aim := Vector3.INF
@@ -166,13 +136,11 @@ var hands_up: float = 0.0
 ## Whether it is in an exchange now: its rocking and its breath are held, so that the two meet
 ## where they were worked out to.
 var poised: bool = false
-## A pose on its way to another (hold_pose(), leave_pose()): from, to, how far, how long; and
-## whether the older motions take over at the end of it.
+## A pose on its way to another (hold_pose()): from, to, how far, how long.
 var _pose_from: VoxelFightPose
 var _pose_to: VoxelFightPose
 var _pose_at: float = 0.0
 var _pose_seconds: float = 0.0
-var _pose_leaves: bool = false
 var _rock: float = 0.0
 var _puff: float = 0.0
 var _bent: bool = false
@@ -181,17 +149,13 @@ var walking: bool = false
 ## Whether the person is in a fight (take_guard(), stand_down()): it stands on guard, its weapon
 ## in its hand.
 var fighting: bool = false
-## Where its blow is: -1 wound up, 0 on guard, 1 struck through (BattleSceneShow moves it).
-var swing: float = 0.0
-## The blow's motion (STRIKES) and how far it reaches past the plain one (a 重: more).
-var motion: String = "fist"
-var power: float = 1.0
-## How it answers a blow struck at it (REACTIONS, "" none) and how far (0..1).
-var react: String = ""
-var react_amount: float = 0.0
 ## How far over it lies, fallen senseless (0 upright .. 1 flat on its back; the view moves it):
 ## the whole body turns back about its heels and its limbs go slack.
 var limp: float = 0.0
+## How high it sits on a horse (0: it is on foot; mount()).
+var saddle: float = 0.0
+var _seated: bool = false
+var _lying: VoxelFightPose
 ## How far the body has rotted (0 none .. 1): every part gone toward a grey-green and darker
 ## (VoxelRemains). Before it enters the tree.
 var rot: float = 0.0
@@ -266,10 +230,8 @@ var _flown: float = 0.0
 ## How far into the guard it is (0 at ease .. 1 on guard) and how long the change takes.
 var _guard: float = 0.0
 var _guard_seconds: float = 0.0
-## The arm that holds the weapon (0 the figure's right) and the one striking now (bare hands
-## strike in turn).
+## The arm that holds the weapon (0 the figure's right).
 var _lead: int = 0
-var _striker: int = 0
 ## What the hands do while the person stands at work ("" none; NpcLifeBook.GESTURES) and how it
 ## stays put ("stand", "sit", "sit_ground", "lie"); set before it is added (activity()).
 var gesture: String = ""
@@ -1257,7 +1219,8 @@ func _process(delta: float) -> void:
 	var lying := Vector3(-PI/2.0*flat, 0.0, 0.0)
 	if not frame.rotation.is_equal_approx(lying):
 		frame.rotation = lying
-		frame.position.y = LIE_LIFT*flat
+		# (Off its horse to the side of it.)
+		frame.position = Vector3(OFF_THE_HORSE*flat if saddle > 0.0 else 0.0, lerpf(saddle, LIE_LIFT, flat), 0.0)
 	var serving: bool = false
 	if costume != null and costume.visible:
 		costume.flutter(clock, delta, walking, flat)
@@ -1315,29 +1278,24 @@ func _process(delta: float) -> void:
 	if _plume != null and not sentry:
 		_attention = 0.0
 		_turn(_plume,Vector3.ZERO)
-	if fight_pose != null and (has_meta("mounted") or (not fighting and _guard == 0.0)):
+	if fight_pose != null and not fighting and _guard == 0.0:
 		_drop_pose()
-	if fight_pose != null and (stance > 0.0 or limp > 0.0):
+	if stance > 0.0 or limp > 0.0:
+		_seated = false
 		_ease_pose(delta)
-	if fight_pose != null and (stance > 0.0 or limp > 0.0):
 		show_pose(stance)
 		_blink()
 		return
-	# A special uses the angle-based blows. With a second grip, solve those
-	# same movements through the elbows as well, including a raised shield.
-	if _off_hand != null and stance > 0.0 and not has_meta("mounted"):
-		show_pose(stance)
+	if saddle > 0.0:
+		if not _seated:
+			_seated = true
+			show_pose(0.0)
 		_blink()
 		return
 	if _bent:
 		if _off_hand != null:
 			_off_hand.lower()
 		_unbend()
-	if stance > 0.0 or limp > 0.0:
-		_fight_pose(stance)
-		_tremble()
-		_blink()
-		return
 	_sit = move_toward(_sit, 1.0 if sitting and not walking else 0.0, delta/SIT_SECONDS)
 	if _sit > 0.0:
 		_sit_pose()
@@ -1883,8 +1841,8 @@ func take_guard(weapon: String, seconds: float = 0.0) -> void:
 	_lead = 0 if own or _right_hand_free() else 1
 	if _laid != null:
 		_laid.visible = false
-	_striker = _lead
 	_arm("" if own or not ARMS.has(weapon) else weapon)
+	hold_pose(guard_pose(), seconds)
 
 
 func _show_equipment() -> void:
@@ -1926,6 +1884,14 @@ func _arm(wanted: String) -> void:
 	_draw_weapon(wanted)
 
 
+## Up on `horse`, whose back is `high`: it moves and turns with its rider.
+func mount(horse: Node3D, high: float) -> void:
+	frame.scale = Vector3.ONE*RIDER_SIZE
+	saddle = high - 0.57*_legs_k*frame.scale.y
+	add_child(horse)
+	frame.position.y = saddle
+
+
 ## The fight is over for this one: at ease within `seconds`, the weapon put away.
 func stand_down(seconds: float = 0.0) -> void:
 	fighting = false
@@ -1935,9 +1901,6 @@ func stand_down(seconds: float = 0.0) -> void:
 	hands_up = 0.0
 	poised = false
 	_guard_seconds = seconds
-	swing = 0.0
-	react = ""
-	react_amount = 0.0
 
 
 ## 战斗特效: the stretch of its weapon a blow's light follows, as [node, near end, far end] in
@@ -1972,22 +1935,7 @@ func fights_with() -> String:
 func striking_hand() -> Vector3:
 	if arms.size() < 2:
 		return global_position + Vector3.UP
-	return _hand_of(_striker).global_transform * _grip()
-
-
-## A blow begins: its motion (STRIKES) and reach. Bare hands strike in turn; `same_hand`: the
-## blow the hand is raised for already (its windup came first).
-func begin_strike(p_motion: String, p_power: float = 1.0, same_hand: bool = false) -> void:
-	motion = p_motion if STRIKES.has(p_motion) else "fist"
-	power = p_power
-	react = ""
-	react_amount = 0.0
-	if same_hand:
-		return
-	if motion == "fist" and armed.is_empty() and _off_hand == null and not OWN_ARMS.has(_word("prop", "none")):
-		_striker = 1 - _striker
-	else:
-		_striker = _lead
+	return lead_hand()
 
 
 # --- 打斗动作: a pose by where the hands, the feet and the blade are ------------------------------
@@ -2089,19 +2037,49 @@ func limb(with: StringName, share: float = 1.0, units: bool = false) -> Array[Ve
 	return [lead_hand(), blade_point(share)]
 
 
+## The guard of what it fights with (fight_poses.json `arms`).
+func guard_pose() -> VoxelFightPose:
+	return VoxelFightPose.named(StringName(String(VoxelFightPose.arms(fights_with()).get("guard", "guard"))))
+
+
+## The pose called `name`, or its weapon's own: "guard", "gather" (how it opens a 绝招).
+func stance_of(name: String) -> VoxelFightPose:
+	match name:
+		"guard":
+			return guard_pose()
+		"gather":
+			name = String(VoxelFightPose.arms(fights_with()).get("gather", "guard"))
+	return VoxelFightPose.named(StringName(name))
+
+
+## How it lies when it is down (`lies`): by its coat, so that what is left of it lies as it fell.
+func lies_as() -> VoxelFightPose:
+	if _lying == null:
+		var ways: Array = VoxelFightPose.block("lies").get("ways", ["fallen"])
+		var which: int = absi(hash(coat))
+		_lying = VoxelFightPose.named(StringName(String(ways[which % ways.size()])))
+		if (which / ways.size()) % 2 == 1:
+			_lying = _lying.swapped()
+	return _lying
+
+
+## `pose` going slack, `slack` of the way (0..1): its knees give, and it lies where it falls.
+func _going_down(pose: VoxelFightPose, slack: float) -> VoxelFightPose:
+	var buckles: VoxelFightPose = VoxelFightPose.named(StringName(String(VoxelFightPose.block("lies").get("falls", "buckle"))))
+	if slack < BUCKLES_BY:
+		return VoxelFightPose.mix(pose, buckles, slack/BUCKLES_BY)
+	return VoxelFightPose.mix(buckles, lies_as(), (slack - BUCKLES_BY)/(1.0 - BUCKLES_BY))
+
+
 ## The front of its breast, in the world.
 func breast(at: Vector3 = Vector3(0, 0.98, 0.17)) -> Vector3:
 	return torso.global_transform * _at(at)
 
 
-## Into `to` within `seconds`, from however it stands now: the older guard, when it is on that (at
-## once when it is not on guard yet: the guard's own easing brings it there).
+## Into `to` within `seconds`, from however it stands now (at once when it is not on guard yet: the guard's own
+## easing brings it there).
 func hold_pose(to: VoxelFightPose, seconds: float) -> void:
-	_pose_leaves = false
-	if fight_pose == null and _guard > 0.0 and seconds > 0.0:
-		fight_pose = angled(GUARD)
-		_drawn_out = 0.0
-	elif fight_pose == null:
+	if fight_pose == null:
 		_drawn_out = 1.0
 	if fight_pose == null or seconds <= 0.0:
 		fight_pose = to
@@ -2116,23 +2094,16 @@ func hold_pose(to: VoxelFightPose, seconds: float) -> void:
 	_pose_seconds = seconds
 
 
-## Back to the older guard (GUARD) within `seconds`; from there the older motions have it.
-func leave_pose(seconds: float) -> void:
-	if fight_pose == null or _pose_leaves:
-		return
-	hold_pose(angled(GUARD), seconds)
-	if _pose_to == null:
-		_drop_pose()
-	else:
-		_pose_leaves = true
-
-
 ## The fight's show moves the figure itself from here on (BattleDuelTake): no pose on its way.
 func seize_pose(pose: VoxelFightPose) -> void:
 	_drawn_out = 1.0 if fight_pose == null else move_toward(_drawn_out, 1.0, 0.1)
 	_pose_to = null
-	_pose_leaves = false
 	fight_pose = pose
+
+
+## Whether it is still in `pose`, as it was given it: nothing else has it on its way to another.
+func holds(pose: VoxelFightPose) -> bool:
+	return fight_pose == pose and _pose_to == null
 
 
 func _drop_pose() -> void:
@@ -2149,74 +2120,28 @@ func _ease_pose(delta: float) -> void:
 	_pose_at += delta
 	var share: float = smoothstep(0.0, 1.0, _pose_at/_pose_seconds)
 	fight_pose = VoxelFightPose.mix(_pose_from, _pose_to, share)
-	_drawn_out = lerpf(_drawn_from, 0.0 if _pose_leaves else 1.0, share)
+	_drawn_out = lerpf(_drawn_from, 1.0, share)
 	if _pose_at >= _pose_seconds:
 		fight_pose = _pose_to
 		_pose_to = null
-		if _pose_leaves:
-			_drop_pose()
-
-
-## The pose the nine angles of an older motion (GUARD, STRIKES, LIMP; a REACTIONS' eleven) are:
-## the limbs straight, the weapon as they turn it.
-static func angled(p: Array) -> VoxelFightPose:
-	var pose := VoxelFightPose.new()
-	var side: float = float(p[9]) if p.size() > 9 else 0.0
-	var across: float = float(p[10]) if p.size() > 10 else 0.0
-	var bow := Basis.from_euler(Vector3(p[4], -float(p[5]), -side))
-	var lead: Basis = bow*Basis.from_euler(Vector3(p[0], 0.0, -float(p[1])))
-	var off: Basis = bow*Basis.from_euler(Vector3(p[2], 0.0, p[3]))
-	pose.lead = lead*Vector3.DOWN
-	pose.off = off*Vector3.DOWN
-	pose.lead_elbow = lead*Vector3.FORWARD
-	pose.off_elbow = off*Vector3.FORWARD
-	pose.blade = (lead*Basis.from_euler(Vector3(-float(p[0]) - float(p[6]), across, 0.0))).get_rotation_quaternion()
-	pose.lean = p[4]
-	pose.turn = -float(p[5])
-	pose.side = -side
-	pose.hip = Vector3(0, -0.57*(1.0 - cos(maxf(absf(p[7]), absf(p[8])))), 0)
-	pose.foot_off = Vector3(0.17, 0, -0.57*sin(p[7]))
-	pose.foot_lead = Vector3(-0.17, 0, -0.57*sin(p[8]))
-	pose.look = 0.0
-	pose.lash_trails = 1.0
-	return pose
-
-
-## The older motions over the pose it holds: a blow by `swing`, an answer by `react_amount`, all of it
-## gone slack by `limp`.
-func _with_motions(pose: VoxelFightPose) -> VoxelFightPose:
-	if not is_zero_approx(swing):
-		var strike: Array = STRIKES.get(motion, STRIKES["fist"])
-		var to: Array = strike[0] if swing < 0.0 else strike[1]
-		var reach: float = power if swing > 0.0 else 1.0
-		var ends: Array[float] = []
-		for i: int in 9:
-			ends.append(GUARD[i] + (float(to[i]) - GUARD[i])*reach)
-		var strike_pose := angled(ends)
-		strike_pose.support.x = signf(swing)
-		pose = VoxelFightPose.mix(pose, strike_pose, minf(absf(swing), 1.0))
-	if react_amount > 0.0 and REACTIONS.has(react):
-		var reaction := angled(REACTIONS[react])
-		if react == "parry":
-			reaction.support.y = 1.0
-		pose = VoxelFightPose.mix(pose, reaction, react_amount)
-	return pose
 
 
 ## The pose shown now, `stance` of the way from standing at ease: at once, so that the two in a
 ## blow are seen at the same moment of it.
 func show_pose(stance: float = 1.0) -> void:
-	if (fight_pose == null and _off_hand == null) or arms.size() < 2 or legs.size() < 2:
+	if arms.size() < 2 or legs.size() < 2:
 		return
 	_bent = true
-	shown_pose = _with_motions(fight_pose if fight_pose != null else angled(GUARD))
+	shown_pose = fight_pose if fight_pose != null else guard_pose()
 	var carried := shown_pose
 	if _off_hand != null:
 		carried = _off_hand.pose(shown_pose)
 	var p: VoxelFightPose = VoxelFightPose.mix(VoxelFightPose.named(&"rest"), carried, smoothstep(0.0, 1.0, stance))
 	var slack: float = clampf(limp, 0.0, 1.0)
 	if slack > 0.0:
-		p = VoxelFightPose.mix(p, angled(LIMP), slack)
+		p = _going_down(p, slack)
+	if saddle > 0.0 and slack < 0.5:
+		p = p.astride()
 	var awake: float = stance*(1.0 - slack)
 	if not poised:
 		_rock = sin(clock*1.6)*sway
@@ -2256,7 +2181,7 @@ func show_pose(stance: float = 1.0) -> void:
 	var seat: Vector3 = Vector3(0, top, 0) + hip
 	for i: int in 2:
 		var joint: Vector3 = seat + hips*Vector3((-width if i == 0 else width), 0, 0)
-		var bend: Array[Basis] = _two_bones(joint, ankles_at[i], bone, bone, Vector3((-0.22 if i == 0 else 0.22), 0.0, 1.0), -1.0)
+		var bend: Array[Basis] = _two_bones(joint, ankles_at[i], bone, bone, Vector3((-0.22 if i == 0 else 0.22), 0.0, 1.0) if saddle <= 0.0 or slack > 0.5 else Vector3((-1.0 if i == 0 else 1.0), 0.3, 0.8), -1.0)
 		legs[i].transform = Transform3D(bend[0], joint)
 		_bend(knees[i], bend[0].inverse()*bend[1], -bone)
 		_bend(ankles[i], bend[1].inverse()*soles[i], -2.0*bone)
@@ -2419,7 +2344,7 @@ static func _two_bones(from: Vector3, to: Vector3, a: float, b: float, pole: Vec
 	return [Basis(x, first, x.cross(first)), Basis(x, second, x.cross(second))]
 
 
-## Out of the fight's poses: every part back where the older poses and the everyday ones expect it.
+## Out of the fight's poses: every part back where the everyday ones expect it.
 func _unbend() -> void:
 	_bent = false
 	for i: int in 2:
@@ -2434,61 +2359,6 @@ func _unbend() -> void:
 		_carried.basis = Basis(_carried_rest())
 	if _lash != null:
 		_lash.rest()
-
-
-## The fight's pose now, `stance` far into the guard (0 at ease .. 1): the guard, the blow by
-## `swing`, the answer by `react_amount`, and all of it gone slack by `limp`. Written only where
-## it differs from what is shown.
-func _fight_pose(stance: float) -> void:
-	var p: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-	for i: int in 9:
-		p[i] = GUARD[i]
-	if not is_zero_approx(swing):
-		var strike: Array = STRIKES.get(motion, STRIKES["fist"])
-		var to: Array = strike[0] if swing < 0.0 else strike[1]
-		var amount: float = absf(swing)*(power if swing > 0.0 else 1.0)
-		var swapped: bool = _striker != _lead
-		for i: int in 9:
-			var change: float = (float(to[i]) - GUARD[i])*amount
-			# The other hand's blow: the arms change parts, the body turns the other way (about
-			# straight ahead, not about the guard).
-			var at: int = i
-			if swapped and i < 4:
-				at = (i + 2) % 4
-			elif swapped and i == 5:
-				change = (-float(to[i]) - GUARD[i])*amount
-			p[at] += change
-	if react_amount > 0.0 and REACTIONS.has(react):
-		var answer: Array = REACTIONS[react]
-		for i: int in 11:
-			p[i] = lerpf(p[i], float(answer[i]), react_amount)
-	# One worn stoops over its guard, its arms and its weapon's tip sunk; one that sways rocks.
-	if _weary > 0.0:
-		p[4] += _weary*_worn[0]
-		p[0] += _weary*_worn[1]
-		p[2] += _weary*_worn[1]
-		p[6] -= _weary*_worn[1]
-	if sway > 0.0:
-		p[9] += sin(clock*1.6)*sway
-	var slack: float = clampf(limp, 0.0, 1.0)
-	for i: int in 11:
-		p[i] = lerpf(p[i]*stance, LIMP[i] if i < 9 else 0.0, slack)
-	# The lead arm's outward is the figure's right (arms[0], at -x) or its left.
-	var out: float = -1.0 if _lead == 0 else 1.0
-	_turn(arms[_lead], Vector3(p[0], 0.0, out*p[1]))
-	_turn(arms[1 - _lead], Vector3(p[2], 0.0, -out*p[3]))
-	_turn(torso, Vector3(p[4], out*p[5], out*p[9]))
-	if _weapon != null:
-		_turn(_weapon, Vector3(-p[0] - p[6], -out*p[10], 0.0))
-	var hip: float = 0.57*_legs_k
-	var sink: float = 0.0
-	if not has_meta("mounted"):
-		sink = hip*(1.0 - cos(maxf(absf(p[7]), absf(p[8]))))
-		_place(legs[1 - _lead], Vector3(p[7], 0.0, 0.0), hip - sink)
-		_place(legs[_lead], Vector3(p[8], 0.0, 0.0), hip - sink)
-	var rise: float = _breath()*(1.0 - slack) - sink
-	if not is_equal_approx(torso.position.y, rise):
-		torso.position.y = rise
 
 
 ## The weapon in the hand, in its own node at the grip: it lies along +z from the hand (the

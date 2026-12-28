@@ -1,28 +1,33 @@
 {
-	"_comment": "打斗动作 (DECISIONS「打斗动作」): how people on foot, and beasts, move in a fight. Presentation only: nothing here touches a rule, a beat, a number or a saved value. Read by VoxelFightPose (poses), BattleDuelTake (arms, cuts, parries, tempo), VoxelBeastPose and BattleBeastPart (beasts).",
+	"_comment": "打斗动作 (DECISIONS「打斗动作」): how people on foot, and beasts, move in a fight. Presentation only: nothing here touches a rule, a beat, a number or a saved value. Read by VoxelFightPose (poses), BattleDuelTake (arms, cuts, parries, tempo, acts), VoxelPerson (arms, lies), VoxelBeastPose and BattleBeastPart (beasts).",
 	"arms": {
-		"_comment": "What one fights with (VoxelPerson.fights_with(): the weapon's skill, what the look carries, hand: bare hands). as: fights as that one does. guard: how it stands. moves: the cut a blow is, by the move's tag (plain: no tag); contains: by what the move's own text says instead, the first that is in it. parries: how it stops a blow, by what that is struck with (hand, off, both, foot, lash, thrown; short, and haft: one with a haft from above), else by how high it comes (the cut's height). recoil, open: how it is thrown off, and stands open after (else those poses). hard: steel or wood (what meets it rings and gives sparks). grabbed: how far from the hand a bare hand stops it (0: at the wrist). short: it is no longer than a forearm (parried as a fist is, by the `short` way). passed: how a long one is held once the other is past its point. passed_close: the same, only against one who fights from close by (has a stand). near: how close its blows bring the two, middle to middle. stand: how far apart one who fights with it stands from the other, on guard (left out: as far as the formation has them; of two, half each). enter: the share of the step taken while it draws back.",
+		"_comment": "What one fights with (VoxelPerson.fights_with(): the weapon's skill, what the look carries, hand: bare hands). as: fights as that one does. guard: how it stands. moves: the cut a blow is, by the move's tag (plain: no tag); contains: by what the move's own text says instead, the first that is in it. parries: how it stops a blow, by what that is struck with (hand, off, both, foot, lash, thrown; short, and haft: one with a haft from above), else by how high it comes (the cut's height). recoil, open: how it is thrown off, and stands open after (else those poses). hard: steel or wood (what meets it rings and gives sparks). grabbed: how far from the hand a bare hand stops it (0: at the wrist). short: it is no longer than a forearm (parried as a fist is, by the `short` way). passed: how a long one is held once the other is past its point. passed_close: the same, only against one who fights from close by (has a stand). gather: how it opens a 绝招. finish: the cut that finishes one lying there (left out: its 重). near: how close its blows bring the two, middle to middle. stand: how far apart one who fights with it stands from the other, on guard (left out: as far as the formation has them; of two, half each). enter: the share of the step taken while it draws back.",
 		"sword": {
+			"gather": "gather_sword", "finish": "plunge",
 			"guard": "guard", "passed_close": "sword_passed", "hard": true, "near": 0.95,
 			"moves": {"quick": "thrust", "heavy": "chop", "feint": "thrust", "guard": "cover", "plain": "thrust"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "blade_fist", "off": "blade_fist", "both": "blade_fist", "foot": "blade_low", "lash": "blade_lash", "short": "blade_fist"}
 		},
 		"blade": {
+			"gather": "gather_blade", "finish": "plunge",
 			"guard": "guard_blade", "passed_close": "blade_passed", "hard": true, "near": 0.95,
 			"moves": {"quick": "rise", "heavy": "chop", "feint": "chop", "guard": "cover_blade", "plain": "chop"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "blade_fist", "off": "blade_fist", "both": "blade_fist", "foot": "blade_low", "lash": "blade_lash", "short": "blade_fist"}
 		},
 		"dagger": {
+			"gather": "gather_dagger", "finish": "plunge",
 			"guard": "guard_dagger", "short": true, "hard": true, "near": 0.8, "stand": 2.2, "enter": 0.35,
 			"moves": {"quick": "stab", "heavy": "plunge", "feint": "slit", "guard": "slit", "plain": "stab"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "short_fist", "off": "short_fist", "both": "short_fist", "foot": "hand_low", "lash": "blade_lash", "short": "short_fist", "haft": "hand_shove"}
 		},
 		"axe": {
+			"gather": "gather_heft", "finish": "smash",
 			"guard": "guard_heft", "recoil": "recoil_haft", "open": "open_haft", "hard": true, "near": 0.9, "grabbed": 0.24,
 			"moves": {"quick": "hew", "heavy": "smash", "feint": "swing", "guard": "swing", "plain": "hew"},
 			"parries": {"high": "haft_high", "mid": "haft_mid", "hand": "haft_bar", "off": "haft_bar", "both": "haft_bar", "foot": "blade_low", "lash": "haft_lash", "short": "haft_bar"}
 		},
 		"hammer": {
+			"gather": "gather_heft", "finish": "smash",
 			"guard": "guard_heft", "recoil": "recoil_haft", "open": "open_haft", "hard": true, "near": 0.9, "grabbed": 0.24,
 			"moves": {"quick": "hew", "heavy": "smash", "feint": "swing", "guard": "swing", "plain": "swing"},
 			"parries": {"high": "haft_high", "mid": "haft_mid", "hand": "haft_bar", "off": "haft_bar", "both": "haft_bar", "foot": "blade_low", "lash": "haft_lash", "short": "haft_bar"}
@@ -31,47 +36,56 @@
 		"own axe": {"as": "axe", "short": true, "near": 0.78, "stand": 2.2, "enter": 0.35},
 		"sledge": {"as": "hammer", "grabbed": 0.45, "moves": {"quick": "sweep", "heavy": "beat", "feint": "sweep", "guard": "knock", "plain": "sweep"}},
 		"staff": {
+			"gather": "gather_staff", "finish": "beat",
 			"guard": "guard_staff", "recoil": "recoil_haft", "open": "open_haft", "passed": "staff_passed", "hard": true, "near": 0.95, "grabbed": 0.5,
 			"moves": {"quick": "sweep", "heavy": "beat", "feint": "poke", "guard": "knock", "plain": "sweep"},
 			"parries": {"high": "staff_high", "mid": "staff_mid", "foot": "staff_low", "lash": "staff_lash", "hand": "staff_bar", "off": "staff_bar", "both": "staff_bar", "short": "staff_bar"}
 		},
 		"fork": {
+			"gather": "gather_spear", "finish": "impale",
 			"guard": "guard_spear", "recoil": "recoil_haft", "open": "open_haft", "passed": "spear_passed", "hard": true, "near": 0.95, "grabbed": 0.55,
 			"moves": {"quick": "lunge", "heavy": "impale", "feint": "pick", "guard": "prod", "plain": "lunge"},
 			"parries": {"high": "staff_high", "mid": "staff_mid", "foot": "staff_low", "lash": "staff_lash", "hand": "staff_bar", "off": "staff_bar", "both": "staff_bar", "short": "staff_bar"}
 		},
 		"spear": {"as": "fork"},
 		"glaive": {
+			"gather": "gather_spear", "finish": "beat",
 			"guard": "guard_glaive", "recoil": "recoil_haft", "open": "open_haft", "passed": "spear_passed", "hard": true, "near": 0.95, "grabbed": 0.55,
 			"moves": {"quick": "pick", "heavy": "beat", "feint": "sweep", "guard": "prod", "plain": "sweep"},
 			"parries": {"high": "staff_high", "mid": "staff_mid", "foot": "staff_low", "lash": "staff_lash", "hand": "staff_bar", "off": "staff_bar", "both": "staff_bar", "short": "staff_bar"}
 		},
 		"cleaver": {
+			"gather": "gather_dagger", "finish": "plunge",
 			"guard": "guard_cleaver", "short": true, "hard": true, "near": 0.78, "stand": 2.2, "enter": 0.35,
 			"moves": {"quick": "slit", "heavy": "chop", "feint": "hew", "guard": "cover_blade", "plain": "chop"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "short_fist", "off": "short_fist", "both": "short_fist", "foot": "hand_low", "lash": "blade_lash", "short": "short_fist", "haft": "hand_shove"}
 		},
 		"whisk": {
+			"gather": "gather_sword",
 			"guard": "guard_whisk", "short": true, "hard": false, "near": 0.76, "stand": 2.2, "enter": 0.35,
 			"moves": {"quick": "slit", "heavy": "whisk", "feint": "rise", "guard": "cover", "plain": "slit"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "short_fist", "off": "short_fist", "both": "short_fist", "foot": "hand_low", "lash": "blade_lash", "short": "short_fist", "haft": "hand_shove"}
 		},
 		"fan": {
+			"gather": "gather_sword",
 			"guard": "guard_fan", "short": true, "hard": true, "near": 0.74, "stand": 2.1, "enter": 0.35,
 			"moves": {"quick": "thrust", "heavy": "chop", "feint": "slit", "guard": "cover", "plain": "thrust"},
 			"parries": {"high": "blade_high", "mid": "blade_mid", "hand": "short_fist", "off": "short_fist", "both": "short_fist", "foot": "hand_low", "lash": "blade_lash", "short": "short_fist", "haft": "hand_shove"}
 		},
 		"whip": {
+			"gather": "gather_whip",
 			"guard": "guard_whip", "hard": false, "near": 1.3,
 			"moves": {"quick": "snap", "heavy": "crack", "feint": "coil", "guard": "coil", "plain": "crack"},
 			"parries": {"high": "whip_high", "mid": "whip_mid", "foot": "hand_low"}
 		},
 		"throwing": {
+			"gather": "gather_throw",
 			"guard": "guard_throw", "hard": true, "near": 1.6,
 			"moves": {"quick": "flick", "heavy": "hurl", "feint": "hurl", "guard": "flick", "plain": "flick"},
 			"parries": {"high": "hand_cross", "mid": "hand_turn", "hand": "hand_catch", "off": "hand_catch", "both": "hand_catch", "foot": "hand_low", "haft": "hand_shove"}
 		},
 		"hand": {
+			"gather": "gather_hand", "finish": "punch",
 			"guard": "guard_hand", "hard": false, "near": 0.66, "stand": 1.9, "enter": 0.45,
 			"moves": {"quick": "jab", "heavy": "punch", "feint": "punch", "guard": "hook", "plain": "punch"},
 			"contains": [["双掌", "palms"], ["双手一翻", "palms"], ["踢", "kick"], ["抓", "rake"], ["爪", "rake"], ["点", "jab"], ["指", "jab"], ["掌", "palm"], ["拍", "palm"]],
@@ -79,7 +93,7 @@
 		}
 	},
 	"cuts": {
-		"_comment": "A cut: drawn back (wind), as it meets (meet; met: when a weapon stops it; caught: when a hand does) and gone through (through). with: what strikes — blade (else), hand, off (the other hand), both (the palms), foot, lash, thrown. reach / parried: how far along the blade it lands and is parried. height: how high it comes (high, mid), for the parry; at: where on the other's body it lands (else the breast); dodge: how the other gets out of its way; press: how the two lean on it when a 重 is parried (none: they do not; press_caught: when it is held by the wrist). aside: a long one parried goes by the other's side: how far that one steps out of its way (to the side, and back). line: it leaves the line its point drew, not the sweep of its edge. one_hand: the cut struck instead by one whose other hand is full (a book, a pot, a lamp).",
+		"_comment": "A cut: drawn back (wind), as it meets (meet; met: when a weapon stops it; caught: when a hand does) and gone through (through). with: what strikes — blade (else), hand, off (the other hand), both (the palms), foot, lash, thrown. reach / parried: how far along the blade it lands and is parried. height: how high it comes (high, mid), for the parry; at: where on the other's body it lands (else the breast); dodge: how the other gets out of its way; press: how the two lean on it when a 重 is parried (none: they do not; press_caught: when it is held by the wrist). aside: a long one parried goes by the other's side: how far that one steps out of its way (to the side, and back). line: it leaves the line its point drew, not the sweep of its edge. one_hand: the cut struck instead by one whose other hand is full (a book, a pot, a lamp). over: how far back from one lying there it is struck (else a pace).",
 		"thrust": {"wind": "thrust_wind", "meet": "thrust", "caught": "thrust_caught", "through": "thrust_through", "reach": 0.96, "parried": 0.6, "height": "mid", "dodge": "slip", "press": "press", "press_caught": "thrust_caught", "line": true},
 		"chop": {"wind": "chop_wind", "meet": "chop", "met": "chop_met", "caught": "chop_caught", "through": "chop_through", "reach": 0.78, "parried": 0.6, "height": "high", "dodge": "dodge", "press": "press", "press_caught": "chop_held"},
 		"whisk": {"wind": "whisk_wind", "meet": "chop", "met": "chop_met", "caught": "chop_caught", "through": "chop_through", "reach": 0.78, "parried": 0.6, "height": "high", "dodge": "dodge", "press": "press", "press_caught": "chop_held"},
@@ -91,7 +105,7 @@
 		"plunge": {"wind": "plunge_wind", "meet": "plunge", "met": "chop_met", "caught": "chop_caught", "through": "plunge_through", "reach": 0.95, "parried": 0.5, "height": "high", "dodge": "dodge", "press": "press", "press_caught": "chop_held"},
 		"hew": {"wind": "hew_wind", "meet": "hew", "met": "hew_met", "caught": "hew_caught", "through": "hew_through", "reach": 0.7, "parried": 0.3, "height": "high", "dodge": "dodge", "press": "press", "press_caught": "hew_caught"},
 		"sweep": {"wind": "sweep_wind", "meet": "sweep", "caught": "sweep_caught", "met": "sweep_caught", "aside": [0.18, 0.02], "through": "sweep_through", "reach": 0.82, "parried": 0.5, "height": "mid", "dodge": "dodge", "press": "press_staff", "press_caught": "sweep_caught"},
-		"beat": {"wind": "beat_wind", "meet": "beat", "met": "beat_met", "caught": "beat_caught", "through": "beat_through", "reach": 0.82, "parried": 0.5, "height": "high", "dodge": "dodge", "press": "press_staff", "press_caught": "beat_held"},
+		"beat": {"over": 1.3, "wind": "beat_wind", "meet": "beat", "met": "beat_met", "caught": "beat_caught", "through": "beat_through", "reach": 0.82, "parried": 0.5, "height": "high", "dodge": "dodge", "press": "press_staff", "press_caught": "beat_held"},
 		"smash": {"wind": "smash_wind", "meet": "smash", "met": "smash_met", "caught": "smash_caught", "through": "smash_through", "reach": 0.75, "parried": 0.25, "height": "high", "dodge": "dodge", "press": "press_smash", "press_caught": "smash_held"},
 		"swing": {"wind": "swing_wind", "meet": "swing", "caught": "swing_caught", "through": "swing_through", "reach": 0.75, "parried": 0.25, "height": "mid", "dodge": "dodge", "press": "press_smash", "press_caught": "swing_caught"},
 		"poke": {"wind": "poke_wind", "meet": "poke", "caught": "sweep_caught", "met": "sweep_caught", "aside": [0.18, 0.02], "through": "poke_through", "reach": 1.0, "parried": 0.6, "height": "mid", "dodge": "slip", "press": "press_staff", "press_caught": "sweep_caught", "line": true},
@@ -139,13 +153,30 @@
 		"whip_mid": {"pose": "whip_mid", "with": "both", "sunk": "whip_sunk", "throw": "throw_off", "after": "guard_whip"}
 	},
 	"tempo": {
-		"_comment": "Seconds, at the show's own pace (pacing.json scene_step_ms 120 at 战斗速度 标准; they follow both). draw: back before the blow (a 重 told with its windup is back already), hang: held there, half and pull: a 虚's false blow and its taking back, strike: on its way, stop_hit / stop_parry: still as it lands or is met (a weighty hit's own stop is pacing.json hit_stop_ms), press: the two leaning on it (a 重 parried), after_hit / after_parry / after_miss: from their coming apart until the next blow may be told, back: home on guard. weight: how far one hit by it is thrown open (0..1). brief: over any of them, a blow between two others in a crowd: no hanging, no feint, no leaning on it, still for no more than a frame is seen.",
+		"_comment": "Seconds, at the show's own pace (pacing.json scene_step_ms 120 at 战斗速度 标准; they follow both). draw: back before the blow (a 重 told with its windup is back already), hang: held there, half and pull: a 虚's false blow and its taking back, strike: on its way, stop_hit / stop_parry: still as it lands or is met (a weighty hit's own stop is pacing.json hit_stop_ms), press: the two leaning on it (a 重 parried), after_hit / after_parry / after_miss: from their coming apart until the next blow may be told, back: home on guard. weight: how far one hit by it is thrown open (0..1). brief: over any of them, a blow between two others in a crowd: no hanging, no feint, no leaning on it, still for no more than a frame is seen. chain: over any of them, a 绝招's blows, one on the heels of the other. finish: the blow that finishes one lying there.",
 		"quick": {"draw": 0.1, "strike": 0.09, "stop_hit": 0.07, "stop_parry": 0.06, "after_hit": 0.16, "after_parry": 0.14, "after_miss": 0.16, "back": 0.3, "weight": 0.8},
 		"heavy": {"draw": 0.24, "hang": 0.07, "strike": 0.13, "stop_hit": 0.09, "stop_parry": 0.17, "press": 0.27, "after_hit": 0.24, "after_parry": 0.16, "after_miss": 0.26, "back": 0.38, "weight": 1.0},
 		"feint": {"draw": 0.1, "half": 0.08, "pull": 0.1, "strike": 0.09, "stop_hit": 0.07, "stop_parry": 0.06, "after_hit": 0.16, "after_parry": 0.14, "after_miss": 0.16, "back": 0.32, "weight": 0.85},
 		"guard": {"draw": 0.12, "strike": 0.1, "stop_hit": 0.06, "stop_parry": 0.06, "after_hit": 0.12, "after_parry": 0.12, "after_miss": 0.12, "back": 0.28, "weight": 0.5},
 		"plain": {"draw": 0.1, "strike": 0.09, "stop_hit": 0.07, "stop_parry": 0.06, "after_hit": 0.16, "after_parry": 0.14, "after_miss": 0.18, "back": 0.32, "weight": 0.85},
-		"brief": {"hang": 0, "half": 0, "pull": 0, "press": 0, "draw": 0.12, "strike": 0.09, "stop_hit": 0.02, "stop_parry": 0.02, "after_hit": 0.12, "after_parry": 0.1, "after_miss": 0.1, "back": 0.3}
+		"brief": {"hang": 0, "half": 0, "pull": 0, "press": 0, "draw": 0.12, "strike": 0.09, "stop_hit": 0.02, "stop_parry": 0.02, "after_hit": 0.12, "after_parry": 0.1, "after_miss": 0.1, "back": 0.3},
+		"chain": {"hang": 0, "half": 0, "pull": 0, "press": 0, "draw": 0.08, "strike": 0.08, "stop_parry": 0.05, "after_hit": 0.05, "after_parry": 0.05, "after_miss": 0.06, "back": 0.34},
+		"finish": {"draw": 0.2, "hang": 0.06, "strike": 0.1, "after_hit": 0.3, "back": 0.4}
+	},
+	"acts": {
+		"_comment": "What one does alone in a fight, and in 练功: moments of it, each [when, as a share of its time; the pose; how it comes there: in, out, io], or [when] alone: held until then. guard and gather: its weapon's own. gather: 运功. cast: 施法. roar: a roar, 运功 that bursts out. bow: 抱拳 and a bow. flinch: reached by an art. flourish: a 绝招 that strikes no blow. spare: the fight let go of (放过).",
+		"gather": [[0.16, "art_rise", "out"], [0.34, "art_sink", "io"], [0.74], [1, "guard", "io"]],
+		"cast": [[0.12, "cast_wind", "out"], [0.2], [0.27, "cast", "in"], [0.68], [1, "guard", "io"]],
+		"roar": [[0.15, "roar_wind", "out"], [0.21], [0.29, "roar", "in"], [0.7], [1, "guard", "io"]],
+		"bow": [[0.16, "salute", "out"], [0.34, "salute_bow", "io"], [0.62], [0.8, "salute", "io"], [1, "rest", "io"]],
+		"flinch": [[0.12, "struck", "out"], [0.42, "stagger", "io"], [1, "guard", "io"]],
+		"flourish": [[0.24, "gather", "out"], [0.6], [1, "guard", "io"]],
+		"spare": [[0.3, "lowered", "io"], [0.86], [1, "guard", "io"]]
+	},
+	"lies": {
+		"_comment": "How one who falls comes to lie (VoxelPerson.limp): through buckle, then one of these by its look, the left and the right changed over for every other one.",
+		"falls": "buckle",
+		"ways": ["fallen", "fallen_wide"]
 	},
 	"beasts": {
 		"_comment": "A beast's side of an exchange (BattleBeastPart), whatever its shape (VoxelBeast). contains: the cut a blow is by what the move's own text says, else plain. A cut: with what (jaws, paw, hoof: a hind foot), gathered (wind), on its way (leap), as it meets (meet), what it does then (through), leaning on what stops it (press); as: how a person stops it (fight_poses `parries`); dodge: how one gets out of its way. parry: how it stops a blow, in its jaws. leap: how much longer than a blade's its strike takes. Poses: head: thrown out (1) or drawn back; nod: down (radians); gape: the mouth open; fore, hind: the legs reaching out before and behind it; paw: one raised (radians); pitch: nose down (radians); sunk: toward the ground (a share of its height); turn: turned about.",
@@ -977,6 +1008,112 @@
 		"blade_passed": {
 			"lead": [-0.12, -0.42, 0.34], "lead_elbow": [-0.85, -0.4, -0.3], "off": [-0.05, -0.2, 0.62], "off_elbow": [0.9, -0.4, -0.1], "blade": [-0.45, 0.87, 0.18],
 			"body": [0.03, -0.28, 0], "hip": [0, -0.09, -0.03], "foot_lead": [-0.23, 0, -0.24], "foot_off": [0.22, 0, 0.22], "heels": [0, 0]
+		},
+		"gather_sword": {
+			"_comment": "绝招起手, a sword: 剑诀 — low and side on, the sword level over the head, two fingers of the other hand at the one before it.",
+			"lead": [0.12, 0.93, -0.2], "lead_elbow": [-0.8, 0.35, -0.4], "off": [-0.16, 0.16, 0.96], "off_elbow": [0.6, -0.8, 0], "blade": [0.1, -0.05, 1],
+			"body": [-0.05, -0.72, -0.04], "hip": [0, -0.21, -0.12], "foot_lead": [-0.24, 0, -0.34], "foot_off": [0.15, 0, 0.4], "heels": [0, 0]
+		},
+		"gather_blade": {
+			"_comment": "绝招起手, a sabre: hidden behind the hip, the empty palm held out before it.",
+			"lead": [-0.52, -0.72, -0.38], "lead_elbow": [-0.6, 0.2, -0.8], "off": [-0.1, 0.22, 0.95], "off_elbow": [0.6, -0.8, 0], "blade": [-0.38, -0.12, -0.92],
+			"body": [0.06, -0.78, 0], "hip": [0, -0.22, -0.08], "foot_lead": [-0.22, 0, -0.36], "foot_off": [0.15, 0, 0.38], "heels": [0, 0]
+		},
+		"gather_heft": {
+			"_comment": "绝招起手, an axe or a hammer: swung back past the knee, the other arm across the breast.",
+			"lead": [-0.5, -0.62, -0.5], "lead_elbow": [-0.7, 0.1, -0.7], "off": [-0.62, -0.05, 0.6], "off_elbow": [0.5, -0.8, 0.2], "blade": [-0.3, -0.1, -0.95],
+			"body": [0.12, -0.85, 0.05], "hip": [0, -0.24, -0.06], "foot_lead": [-0.26, 0, -0.36], "foot_off": [0.17, 0, 0.38], "heels": [0, 0]
+		},
+		"gather_staff": {
+			"_comment": "绝招起手, a staff: level across the breast in both hands, the feet wide.",
+			"lead": [0.13, 0.22, 0.69], "lead_elbow": [-0.7, -0.6, -0.2], "off": [-0.2, -0.1, 0.7], "off_elbow": [0.7, -0.6, -0.2], "blade": [1, 0.1, 0.06], "both": 0.56,
+			"body": [0.02, 0, 0], "hip": [0, -0.2, 0], "foot_lead": [-0.36, 0, -0.06], "foot_off": [0.36, 0, 0.06], "heels": [0, 0]
+		},
+		"gather_spear": {
+			"_comment": "绝招起手, a spear or a fork: the butt high behind, the point let down before the feet.",
+			"lead": [-0.2, 0.65, 0.63], "lead_elbow": [-0.7, -0.6, -0.2], "off": [-0.2, -0.1, 0.7], "off_elbow": [0.7, -0.6, -0.2], "blade": [0.2, -0.46, 0.86], "both": 0.42,
+			"body": [0.02, -0.95, 0], "hip": [0, -0.22, -0.12], "foot_lead": [-0.24, 0, -0.36], "foot_off": [0.14, 0, 0.4], "heels": [0, 0]
+		},
+		"gather_dagger": {
+			"_comment": "绝招起手, a short blade: low, both forearms crossed before the breast.",
+			"lead": [0.66, 0.02, 0.55], "lead_elbow": [-0.5, -0.85, 0.1], "off": [-0.6, -0.12, 0.62], "off_elbow": [0.5, -0.85, 0.1], "blade": [0.62, 0.66, 0.4],
+			"body": [0.24, 0.1, 0], "hip": [0, -0.26, 0], "foot_lead": [-0.24, 0, -0.3], "foot_off": [0.2, 0, 0.26], "heels": [0.4, 0]
+		},
+		"gather_whip": {
+			"_comment": "绝招起手, a whip: the handle over the head, the lash thrown out behind.",
+			"lead": [-0.2, 0.95, 0.1], "lead_elbow": [-0.85, 0.2, 0.3], "off": [-0.2, 0.05, 0.9], "off_elbow": [0.6, -0.8, 0], "blade": [-0.45, 0.7, -0.5],
+			"body": [-0.08, -0.5, 0], "hip": [0, -0.17, -0.12], "foot_lead": [-0.22, 0, -0.32], "foot_off": [0.16, 0, 0.34], "heels": [0, 0],
+			"lash": [-1, 1.35, -0.75], "lash_bow": [-0.1, 0.5, -0.2]
+		},
+		"gather_hand": {
+			"_comment": "绝招起手, bare hands: one palm over the other, the 气 held between them.",
+			"lead": [0.56, -0.62, 0.5], "lead_elbow": [-0.75, -0.55, -0.2], "off": [-0.5, 0.08, 0.66], "off_elbow": [0.85, -0.45, 0.1], "blade": [0, 0.2, 1],
+			"body": [0.06, -0.3, 0], "hip": [0, -0.22, -0.02], "foot_lead": [-0.28, 0, -0.2], "foot_off": [0.24, 0, 0.26], "heels": [0, 0]
+		},
+		"gather_throw": {
+			"_comment": "绝招起手, what is thrown: both hands at the belt, crossed over.",
+			"lead": [0.62, -0.66, 0.34], "lead_elbow": [-0.7, -0.4, -0.4], "off": [-0.6, -0.6, 0.42], "off_elbow": [0.7, -0.4, -0.4], "blade": [0.5, 0.4, 0.7],
+			"body": [0.2, -0.35, 0], "hip": [0, -0.22, -0.06], "foot_lead": [-0.22, 0, -0.3], "foot_off": [0.18, 0, 0.32], "heels": [0, 0]
+		},
+		"art_rise": {
+			"_comment": "运功: both hands lifted before the breast, the elbows out.",
+			"lead": [0.42, 0.04, 0.5], "lead_elbow": [-1, -0.1, -0.1], "off": [-0.42, 0.04, 0.5], "off_elbow": [1, -0.1, -0.1], "blade": [-0.45, 0.86, -0.15],
+			"body": [-0.08, 0, 0], "head": [-0.1, 0], "hip": [0, -0.04, -0.02], "foot_lead": [-0.27, 0, 0], "foot_off": [0.27, 0, 0.02], "heels": [0, 0]
+		},
+		"art_sink": {
+			"_comment": "运功: then pressed down before the belly, the knees bent.",
+			"lead": [0.36, -0.74, 0.36], "lead_elbow": [-1, 0.05, -0.1], "off": [-0.36, -0.74, 0.36], "off_elbow": [1, 0.05, -0.1], "blade": [-0.5, 0.84, -0.1],
+			"body": [0.04, 0, 0], "head": [0.16, 0], "hip": [0, -0.21, -0.02], "foot_lead": [-0.33, 0, 0], "foot_off": [0.33, 0, 0.02], "heels": [0, 0]
+		},
+		"cast_wind": {
+			"_comment": "施法: two fingers before the lips.",
+			"lead": [0.1, -0.5, 0.35], "lead_elbow": [-0.8, -0.5, -0.3], "off": [-0.6, 0.38, 0.5], "off_elbow": [0.55, -0.8, 0.1], "blade": [-0.5, 0.84, -0.1],
+			"body": [-0.06, -0.28, 0], "head": [0.1, 0], "hip": [0, -0.09, -0.08], "foot_lead": [-0.2, 0, -0.26], "foot_off": [0.17, 0, 0.2], "heels": [0, 0]
+		},
+		"cast": {
+			"_comment": "施法: flung out at the other.",
+			"lead": [-0.42, -0.42, -0.3], "lead_elbow": [-0.4, 0, -1], "off": [-0.12, 0.14, 0.97], "off_elbow": [0.5, -0.85, 0], "blade": [-0.5, 0.8, -0.3],
+			"body": [0.16, -0.6, 0], "hip": [0, -0.16, 0.1], "foot_lead": [-0.18, 0, -0.4], "foot_off": [0.15, 0, 0.4], "heels": [0.5, 0]
+		},
+		"roar_wind": {
+			"_comment": "怒吼: curled over, both fists drawn in.",
+			"lead": [0.52, -0.24, 0.42], "lead_elbow": [-0.6, -0.8, -0.1], "off": [-0.52, -0.24, 0.42], "off_elbow": [0.6, -0.8, -0.1], "blade": [-0.45, 0.85, -0.2],
+			"body": [0.42, 0, 0], "head": [0.3, 0], "hip": [0, -0.24, -0.06], "foot_lead": [-0.3, 0, -0.06], "foot_off": [0.3, 0, 0.06], "heels": [0, 0]
+		},
+		"roar": {
+			"_comment": "怒吼: the breast thrown out, the arms flung wide, the elbows behind them.",
+			"lead": [-0.78, -0.08, -0.02], "lead_elbow": [-0.3, -0.5, -1], "off": [0.78, -0.08, -0.02], "off_elbow": [0.3, -0.5, -1], "blade": [-0.6, 0.75, 0.2],
+			"body": [-0.3, 0, 0], "head": [-0.32, 0], "hip": [0, -0.13, 0.08], "foot_lead": [-0.36, 0, -0.08], "foot_off": [0.36, 0, 0.04], "heels": [0, 0]
+		},
+		"salute": {
+			"_comment": "抱拳: the fist in the palm before the breast, the elbows out.",
+			"lead": [0.74, -0.14, 0.48], "lead_elbow": [-0.9, -0.35, 0.1], "off": [-0.74, -0.12, 0.5], "off_elbow": [0.9, -0.35, 0.1], "blade": [-0.3, 0.72, -0.6],
+			"body": [0.05, 0, 0], "hip": [0, -0.01, 0], "foot_lead": [-0.13, 0, -0.03], "foot_off": [0.13, 0, 0.03], "heels": [0, 0]
+		},
+		"salute_bow": {
+			"_comment": "抱拳, bowed over it.",
+			"lead": [0.74, -0.02, 0.5], "lead_elbow": [-0.9, -0.3, 0.2], "off": [-0.74, 0, 0.52], "off_elbow": [0.9, -0.3, 0.2], "blade": [-0.3, 0.72, -0.6],
+			"body": [0.68, 0, 0], "head": [0.25, 0], "look": 0, "hip": [0, -0.05, -0.1], "foot_lead": [-0.13, 0, -0.03], "foot_off": [0.13, 0, 0.03], "heels": [0, 0]
+		},
+		"lowered": {
+			"_comment": "放过: the point let down beside the foot, the other palm up before it: no more.",
+			"lead": [-0.3, -0.86, 0.2], "lead_elbow": [-0.6, 0.1, -0.8], "off": [-0.25, -0.1, 0.75], "off_elbow": [0.7, -0.7, 0], "blade": [-0.3, -0.6, 0.6],
+			"body": [-0.03, -0.16, 0], "hip": [0, -0.02, 0], "foot_lead": [-0.16, 0, -0.1], "foot_off": [0.15, 0, 0.12], "heels": [0, 0]
+		},
+		"buckle": {
+			"_comment": "倒地: the knees give, the arms hang.",
+			"lead": [-0.16, -0.78, 0.36], "lead_elbow": [-0.8, -0.2, -0.5], "off": [0.12, -0.6, 0.5], "off_elbow": [0.8, -0.2, -0.5], "blade": [-0.2, -0.3, 0.9],
+			"body": [0.3, 0.08, 0.05], "head": [0.4, 0.1], "look": 0, "hip": [0, -0.3, 0.02], "foot_lead": [-0.24, 0, -0.2], "foot_off": [0.22, 0.02, 0.12], "heels": [0.7, 0.3]
+		},
+		"fallen": {
+			"_comment": "倒在地上: one arm flung out past the head, the other on the belly, a knee up.",
+			"lead": [-0.66, 0.7, -0.24], "lead_elbow": [-0.9, -0.2, 0.2], "off": [-0.5, -0.62, 0.46], "off_elbow": [0.9, 0.1, 0.2], "blade": [-0.6, 0.6, -0.2],
+			"body": [0, 0, 0.06], "head": [-0.05, 0.5], "look": 0, "hip": [0, 0, 0], "foot_lead": [-0.2, 0.24, -0.1], "foot_off": [0.3, 0, -0.02], "heels": [0, -0.4]
+		},
+		"fallen_wide": {
+			"_comment": "倒在地上: both arms out, a leg drawn aside.",
+			"lead": [-0.88, -0.1, -0.22], "lead_elbow": [-0.3, -0.6, -0.4], "off": [0.68, 0.62, -0.24], "off_elbow": [0.9, -0.2, 0.2], "blade": [-0.7, 0.5, -0.2],
+			"body": [0, 0, -0.07], "head": [-0.05, -0.45], "look": 0, "hip": [0, 0, 0], "foot_lead": [-0.34, 0.02, -0.02], "foot_off": [0.42, 0.16, -0.06], "heels": [-0.3, 0]
 		}
 	}
 }

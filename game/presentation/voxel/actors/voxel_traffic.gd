@@ -6,7 +6,12 @@ extends RefCounted
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 
+## The street performer's blows, one after another, the kind of each in turn, and the one it is at.
+const ROUTINE: Array[StringName] = [CombatMoveTags.HEAVY, CombatMoveTags.QUICK, CombatMoveTags.FEINT, CombatMoveTags.GUARD]
+const SHARES: Array[float] = [0.3, 0.08, 0.14, 0.18]
 var _performer: Person
+var _blow: BattleDuelTake.Part
+var _blow_at: int = -1
 var models: Dictionary[StringName, Node3D] = {}
 
 
@@ -105,8 +110,11 @@ func show(actors: Dictionary, traffic: WorldMapTraffic, fighting: bool) -> void:
 	var artist: NpcRuntimeState = traffic.artist
 	if artist == null or not actors.has(artist.character_id) or fighting:
 		if is_instance_valid(_performer) and not fighting:
+			if _blow != null:
+				_blow.let_go()
 			_performer.stand_down(0.18)
 		_performer = null
+		_blow = null
 		return
 	var actor: Node3D = actors[artist.character_id]
 	var person: Person = actor.get_child(0) as Person
@@ -114,9 +122,14 @@ func show(actors: Dictionary, traffic: WorldMapTraffic, fighting: bool) -> void:
 		return
 	if _performer != person:
 		_performer = person
-		person.take_guard(traffic.book.show.weapon, 0.12)
+		_blow_at = -1
+		person.take_guard(traffic.book.show.weapon)
 	var at: float = traffic.elapsed / traffic.book.show.beat
 	var t: float = fposmod(at, 1.0)
-	var motions: Array[String] = ["slash", "rise", "quick", "heavy"]
-	person.begin_strike(motions[int(at) % motions.size()])
-	person.swing = -sin(PI * t / 0.38) if t < 0.38 else sin(PI * (t - 0.38) / 0.62)
+	if _blow == null or _blow_at != int(at):
+		_blow_at = int(at)
+		_blow = BattleDuelTake.Part.new()
+		_blow.take_up(person, 0.0)
+		_blow.add(0.0, person.guard_pose(), person.position)
+		_blow.strikes(_blow.cut(BattleSceneShow.template_of(ROUTINE[_blow_at % ROUTINE.size()]), ""), 1.0, SHARES, person.position, person.position)
+	_blow.show(t, Vector3.INF)
